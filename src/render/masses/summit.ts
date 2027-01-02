@@ -175,6 +175,47 @@ const cairn: ShapeFn = (p) => {
   return [{ mat: 'rock', geo: fuse(still) }, { mat: 'rock', geo: fuse(going) }];
 };
 
+/** A hewn block from `low` to `high`, in courses that do not quite meet, its tread worn hollow, snow on it. */
+function hewn(w: number, d: number, low: number, high: number, seed: number): THREE.BufferGeometry {
+  const r = (k: number): number => rnd(seed, k);
+  const points: V3[] = [];
+  const faces: [number, number, number][] = [];
+  const courses = Math.max(1, Math.round((high - low) / 0.95));
+  const around = [[-1, -1], [-0.3, -1], [0.35, -1], [1, -1], [1, 1], [0.35, 1], [-0.3, 1], [-1, 1]] as const;
+  for (let c = 0; c < courses; c++) for (const end of [0, 1]) {
+    const y = low + ((high - low) * (c + end)) / courses;
+    const out = (c + end === courses ? 0.96 : 1) + 0.03 * (r(c) - 0.5);
+    around.forEach(([x, z], k) => points.push([x * w * out + 0.07 * (r(c * 9 + k + 20) - 0.5) * w, y - (c + end === courses && Math.abs(x) < 0.5 ? 0.09 : 0) + 0.05 * r(c * 7 + k + 60), z * d * out + 0.08 * (r(c * 5 + k + 90) - 0.5) * d]));
+  }
+  const rows = courses * 2;
+  for (let q = 0; q + 1 < rows; q++) for (let k = 0; k < 8; k++) {
+    const [a, b] = [q * 8 + k, q * 8 + ((k + 1) % 8)];
+    faces.push([a, a + 8, b + 8], [a, b + 8, b]);
+  }
+  for (const [at, turned] of [[(rows - 1) * 8, false], [0, true]] as const) for (const [a, b, c, e] of [[0, 1, 6, 7], [1, 2, 5, 6], [2, 3, 4, 5]] as const) {
+    if (turned) faces.push([at + a, at + b, at + c], [at + a, at + c, at + e]);
+    else faces.push([at + a, at + c, at + b], [at + a, at + e, at + c]);
+  }
+  return faced(points, faces, ([, y], up, k) => {
+    const own = scaleRgb(mixRgb(ROCK, PALE_BED, 0.4 + 0.5 * rnd(seed + 2, Math.floor((y - low) * 1.05))), (0.84 + 0.24 * r(200 + k)) * (0.74 + 0.26 * Math.min(1, Math.max(0, y / 2))));
+    return up > 0.6 ? mixRgb(own, SNOW, 0.72) : own;
+  });
+}
+const step: ShapeFn = (p) => [{ mat: 'rock', geo: hewn(p.w, p.d, -0.5, p.h, p.seed) }];
+/** Those that go on from the last that stands, away (-z) and up, each a little more out of its place than the one before. */
+const loose: ShapeFn = (p) => {
+  const r = (k: number): number => rnd(p.seed, k);
+  const parts: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < 6; k++) {
+    const t = k / 5;
+    const at: V3 = [(r(k) - 0.5) * 1.6 * t * p.w, p.h * (0.02 + 0.13 * k + 0.35 * t * t), -p.d * (0.02 + 0.29 * k + 0.1 * t * t)];
+    const block = hewn(p.w * (1 - 0.3 * t), p.d * 0.16 * (1 - 0.2 * t), -p.h * (0.07 - 0.015 * t), p.h * 0.05, p.seed + k).rotateZ((r(20 + k) - 0.5) * 0.7 * t).rotateX((r(40 + k) - 0.5) * 0.5 * t).translate(...at);
+    block.computeVertexNormals();
+    parts.push(moving(block, { pivot: at, axis: [0.2, 1, 0.1], spin: 0, swing: 0.02 + 0.16 * t, rate: 0.17, phase: r(60 + k) * 6, bob: 0.05 + 0.3 * t, bobRate: 0.28 + 0.1 * r(80 + k) }));
+  }
+  return [{ mat: 'rock', geo: fuse(parts) }];
+};
+
 /** Ice that stands up as it should hang: a fan of spikes out of one foot, each in two lengths, the upper clear. */
 const ice: ShapeFn = (p) => {
   const r = (k: number): number => rnd(p.seed, k);
@@ -267,5 +308,5 @@ const keel: ShapeFn = (p) => {
 export const SUMMIT_SHAPES: Readonly<Record<string, ShapeFn>> = {
   pk_crag: (p) => [{ mat: 'rock', geo: crag(p) }],
   pk_adrift: (p) => [{ mat: 'rock', geo: adrift(p) }],
-  pk_cairn: cairn, pk_ice: ice, pk_rib: rib, pk_keel: keel,
+  pk_step: step, pk_loose: loose, pk_cairn: cairn, pk_ice: ice, pk_rib: rib, pk_keel: keel,
 };

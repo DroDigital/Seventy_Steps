@@ -187,7 +187,7 @@ function far(b: Brush, r: Rng): void {
   }
 }
 
-const FOOT: readonly [number, number] = [0.52, 1.05];
+const FOOT: readonly [number, number] = [0.34, 0.98];
 const STIFF: Make = { flex: 0.16, flutter: 0 };
 /** A leaf that hangs in the air at `at`, turned any way. */
 function adrift(b: Sprout, r: Rng, at: readonly [number, number, number], long: number, half: number, cell: string, o: Make = {}): void {
@@ -226,7 +226,7 @@ const combs: Form = {
 const grass: Form = {
   variants: [5, 3, 2], uneven: 0.1,
   make(b, level, r, n) {
-    stand(b, r, n % 2 ? ['grass', 'heads'] : ['heads', 'grass'], by(level, 4, 2, 2), by(level, 0.4, 0.46, 0.66), 1, 0.16, by(level, 4, 2, 1), { light: [0.46, 1.06], flex: 0.6, flutter: 0 });
+    stand(b, r, n % 2 ? ['grass', 'heads'] : ['heads', 'grass'], by(level, 4, 2, 2), by(level, 0.4, 0.46, 0.66), 1, 0.16, by(level, 4, 2, 1), { light: [0.34, 1.02], flex: 0.6, flutter: 0 });
   },
 };
 /** Bare branches in angles of sixty degrees, and on them the plates, all of them turned the same way. */

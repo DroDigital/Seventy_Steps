@@ -10,7 +10,7 @@ import type { Group, Grown, Planting } from '../plantings';
 export const GUST = 0.9;
 
 const moss = (share: number, low = 0.1, high = 0.26, thick = 0.85): Grown => ({ form: 'moss', share, tall: [low, high], thick });
-const combs = (share: number, low = 0.22, high = 0.46, thick = 0.8): Grown => ({ form: 'combs', share, tall: [low, high], thick });
+const combs = (share: number, low = 0.22, high = 0.46, thick = 0.5): Grown => ({ form: 'combs', share, tall: [low, high], thick });
 const grass = (share: number, low = 0.35, high = 0.8, thick = 0.9): Grown => ({ form: 'grass', share, tall: [low, high], thick });
 const plates = (share: number, low = 0.8, high = 1.5, thick = 0.75): Grown => ({ form: 'plates', share, tall: [low, high], thick });
 const clock = (share: number, low = 0.7, high = 1.5, thick = 0.75): Grown => ({ form: 'clock', share, tall: [low, high], thick });
@@ -35,8 +35,8 @@ export const PALE_LATTICE: Planting = {
     },
     { // round the foot of what is built: combs on moss, and the plates over them
       id: 'foot', weight: 1.3, likes: { wall: [0.1, 0.5] },
-      floor: [moss(0.48, 0.14, 0.34, 0.95), combs(0.34, 0.26, 0.6, 0.9), paving(0.18)],
-      drifts: [plates(0.34), combs(0.22, 0.4, 0.75, 0.9), grass(0.24), clock(0.2)],
+      floor: [moss(0.48, 0.14, 0.34, 0.95), combs(0.34, 0.26, 0.6, 0.55), paving(0.18)],
+      drifts: [plates(0.34), combs(0.22, 0.4, 0.75, 0.6), grass(0.24), clock(0.2)],
       tall: { share: 0.3, of: [{ ...THICKET, share: 0.6 }, { ...GREAT, share: 0.4 }] },
     },
     { // the road: moss for its kerb, then beds of the hours, then the clocks over them
@@ -48,7 +48,7 @@ export const PALE_LATTICE: Planting = {
         [paving(0.2), clock(0.34, 0.8, 1.5, 0.9), plates(0.24, 0.9, 1.5), hours(0.22)],
         [paving(0.2), grass(0.44, 0.5, 1, 1), clock(0.36, 1, 1.9)],
       ],
-      tall: { share: 0.36, of: [{ ...FLIGHT, share: 0.6, tall: [2.6, 4.4] }, { ...GREAT, share: 0.4, tall: [1.8, 2.8] }] },
+      tall: { share: 0.55, of: [{ ...FLIGHT, share: 0.5, tall: [2.6, 4.4] }, { ...GREAT, share: 0.5, tall: [1.8, 3.1] }] },
     },
   ],
   glades: { // the hours: a ring of them about a bare middle, and in that one clock as tall as a house's door
@@ -71,7 +71,7 @@ export const PALE_LATTICE: Planting = {
     { form: 'cliff', per: 110, size: [1, 1.8], apart: 30 },
     { form: 'steps', per: 100, size: [0.7, 1.25], apart: 20 },
   ],
-  solids: [{ form: 'prism_foot', per: 140, many: [1, 1, 3], tall: [1, 2], likes: {} }],
+  solids: [{ form: 'prism_foot', per: 190, many: [1, 1, 3], tall: [1, 2], likes: {} }],
   climbs: {
     up: [
       { on: 'pillar', form: 'lichen', share: 0.7, tall: [0.8, 3] }, { on: 'ruin', form: 'lichen', share: 0.7, tall: [0.6, 2.2] },

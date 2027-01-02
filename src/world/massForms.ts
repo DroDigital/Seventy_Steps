@@ -72,6 +72,17 @@ const ship: MassForm = (r, s) => {
   return out;
 };
 
+/** Steps cut for a greater stride than ours: up to where there is nothing, and the last of them go on without it. */
+const stair: MassForm = (r, s) => {
+  const out: MassPiece[] = [];
+  const many = 5 + Math.floor(r() * 2);
+  for (let k = 0; k < many; k++) out.push({ id: 'pk_step', x: (r() - 0.5) * 0.3 * s, z: (many / 2 - k) * 1.5 * s, size: [2.3 * s * (1 - 0.035 * k), 0.8 * s, (0.8 + 0.78 * k) * s], yaw: (r() - 0.5) * 0.08, boxy: true });
+  out.reverse(); // (the highest first)
+  const top = out[0]!;
+  out.push({ id: 'pk_loose', x: top.x, z: top.z - 1.5 * s, y: top.size[2] + 0.35 * s, size: [2 * s, 5 * s, 6 * s], of: 0 });
+  return out;
+};
+
 /** The searchers' cairns: one great, or two or three. */
 const cairns: MassForm = (r, s) => {
   const n = 1 + Math.floor(r() * 2.6);
@@ -154,7 +165,7 @@ const gate: MassForm = (r, s) => {
 export const MASS_FORMS: Readonly<Record<string, MassForm>> = __DEMO__ ? {} : {
   ridge: ridge([5, 8], 1),
   needles: ridge([2, 4], 2),
-  ship, cairns, ices,
+  ship, stair, cairns, ices,
   cliff: rank(5, 4, 9),
   steps: rank(3, 3, 2.6),
   felled, burst, gate,

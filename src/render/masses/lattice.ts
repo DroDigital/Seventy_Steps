@@ -10,7 +10,7 @@ import type { ShapeFn } from '../lore/types';
 import { mixRgb, scaleRgb, type Rgb } from '../palette';
 import { faced } from './summit';
 
-const [CHALK, BONE, LILAC, GLASS, SEAM]: readonly Rgb[] = [[0.84, 0.82, 0.8], [0.74, 0.7, 0.63], [0.6, 0.58, 0.66], [0.52, 0.6, 0.68], [0.34, 0.32, 0.37]] as const;
+const [CHALK, BONE, LILAC, GLASS, SEAM]: readonly Rgb[] = [[1, 0.98, 0.95], [0.93, 0.88, 0.8], [0.78, 0.76, 0.85], [0.66, 0.77, 0.87], [0.36, 0.34, 0.4]] as const;
 
 interface Shaft {
   readonly half: number; // from its middle to a side
@@ -65,7 +65,7 @@ function shaft({ half, from, to, seed, broken = 0, under = false }: Shaft): THRE
     if (q >= 0 && marks[q]) return SEAM!;
     const bed = rnd(seed + 7, q + 1);
     const c = broken && (up > 0.5 || q >= rings.length - 2) ? mixRgb(own, GLASS!, 0.55) : own;
-    return scaleRgb(c, (0.86 + 0.16 * bed) * (up > 0.5 ? 1.08 : 1) * (0.5 + 0.5 * Math.min(1, Math.max(0, (y + 0.2) / 2.4))));
+    return scaleRgb(c, (0.86 + 0.16 * bed) * (up > 0.5 ? 1.08 : 1) * (0.6 + 0.4 * Math.min(1, Math.max(0, (y + 0.2) / 2.4))));
   });
 }
 

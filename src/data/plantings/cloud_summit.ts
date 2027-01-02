@@ -71,11 +71,12 @@ export const CLOUD_SUMMIT: Planting = {
     { form: 'needles', per: 0, size: [0.66, 1.1], apart: 26, road: { every: 44, off: [8, 22] } },
     { form: 'cairns', per: 60, size: [0.9, 1.6], apart: 15, road: { every: 34, off: [3.2, 5.5] } },
     { form: 'ship', per: 34, size: [0.95, 1.4], apart: 30, road: { every: 170, off: [10, 19] }, likes: { slope: [0.3, 0.12] } },
+    { form: 'stair', per: 26, size: [0.85, 1.25], apart: 30, road: { every: 190, off: [7, 17] } },
     { form: 'ridge', per: 90, size: [0.85, 1.5], apart: 32 },
     { form: 'needles', per: 90, size: [0.8, 1.4], apart: 24 },
     { form: 'ices', per: 120, size: [0.7, 1.35], apart: 14 },
   ],
-  solids: [{ form: 'sky_lobelia', per: 110, many: [1, 1, 3], tall: [2, 3.6], likes: { slope: [0.5, 0.2] } }],
+  solids: [{ form: 'sky_lobelia', per: 185, many: [1, 1, 3], tall: [2, 3.6], likes: { slope: [0.5, 0.2] } }],
   climbs: {
     up: [
       { on: 'pillar', form: 'beard', share: 0.8, tall: [1, 4] }, { on: 'ruin', form: 'beard', share: 0.8, tall: [0.8, 2.6] },
