@@ -195,11 +195,19 @@ Slid before and now, as they go, of the height a second (a man's planted foot: a
 
 What the blow did is told by the game (`modelBlows.ts`): the part, the place, the way it drove, how heavy, blade or club or shot. Then, in this order:
 
-1. **The struck part is thrown** (`throw.ts`). Every joint between the place and the hips is turned by the lever it has there against the weight that hangs from it
-   (`mass.ts`, read off the body's own volumes): a hand is flung, a head whipped aside, a trunk gives a little. The nearest joint first, the next one after it. The lightest ends shiver no quicker than an end does (4.5 times a second).
+1. **The struck part is driven off at once** (`throw.ts`, `jolt.ts`). Every joint between the place and the hips is turned by the lever it has there against the weight that hangs from it
+   (`mass.ts`, read off the body's own volumes): a hand is flung, a head whipped aside, a trunk gives a little. The nearest joint first, the next one after it.
+   - **Seven tenths of it is there two pictures after the blow, nine tenths after three** (`JOLT.over`; the trunk of a giant takes its own weight's time, the limb or the plate the blade found does not). It hangs there while the blow
+     hangs in it (`JOLT.stays`), which is the pause the fight itself makes, and is let go from rest, each joint coming back at its own pace; the body's own answer (4) grows out of it in that time. Until 2027-01-02 each joint was given speed and left
+     to its spring, and a spring is furthest off a quarter of its turn later: six pictures for a man, half a second for a giant. The pause held it where it had not yet moved, and seven judges of seven saw "a remembered pain and not an impact".
+   - **The very place goes so far that it is seen** (`JOLT.seen`, of its height; less the bigger it is, but never less than the picture shows): the joints near it turn further for that while they have a lever there and no further than `JOLT.bends`; what they leave over the flesh
+     itself gives (`shove.ts`), never wood. A blow in the middle of a breast has no lever and does not wring it round.
+   - **A leg gives**: its knee bends at once, the hips drop after it (`JOLT.sags`, twice the time), and its flesh is shoved last of all, where its foot already stands. **A foot, a paw, a stick that is leaned on is knocked from under it**, off the ground in the next
+     picture, along the way the blow drove, and set down with care (`LAMED.starts`, `LAMED.knocked`). Through the tails of a coat the blade finds the leg that is in them (`JOLT.through`).
+   - What lies on the ground (a tail, a rope, a train) is knocked aside along it.
 2. **All of it is driven** over its feet (`KNOCK`). By a heavy blow a man is driven further than he will bear, and **a foot goes out to catch him**. What hangs in the air
    is spun about its own middle by the lever the blow had. One that a blow takes off the ground (the rat) leaves it with its feet, and has them under it again when it is down.
-3. **Flesh with no bone in it is dented** (`flesh.ts`): in where the blade went, and a ring runs out through it; a vapour opens round the blade and closes. Feelers, eyes and pods near the place shrink from it.
+3. **Flesh with no bone in it is dented** (`flesh.ts`): in where the blade went, at once, and a ring runs out through it from there; low down, where its foot is held to the floor, the lobe that was struck flinches in and up from the blade and the two beside it with it (`layFlinch`); a vapour opens round the blade and closes. Feelers, eyes and pods near the place shrink from it.
    **What hangs loose there is knocked** (`render/models/modelKnock.ts`): hair, cords, a tail's end and the skirts of a coat fly the way the blow drove, and swing back of themselves, as chains and as cloth.
 4. **The body answers for that part** (`UPRIGHT`, `LEVEL`, `SOFT` in `woundTuning.ts`).
 
@@ -214,7 +222,7 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
 | a leg | the knee is knocked aside and gives, that hip drops, the foot is snatched up and set down again; the arms go out for its balance | that quarter of it drops |
 | a tentacle, a tail, a wing | it bends away from the blow and what lies beyond the wound curls up on itself, joint by joint, and slowly uncurls | the same |
 
-5. **A free hand goes to the place** and lies on it, palm to the flesh, and **its look goes down to it** (`guard.ts`). A hand that carries something does not let it go.
+5. **A free hand goes to the place** and lies on it, palm to the flesh, and **its look goes down to it** (`guard.ts`). A hand that carries something does not let it go. It sets out softly (`HANDS.sets`): the jolt is the blow's, the hand is the body's own.
    - It takes hold where a hand can (`hold.ts`): of what faces the front of its own body, square to the way the part runs, never behind the back or up between an arm and the ribs. Of a body bent double it takes the breast, not the top of the shoulders under the chin.
    - It goes round its shoulder and before the breast, never through the body, and struck again elsewhere it goes over from the one place to the other the same way. The shoulder comes along with a long reach.
    - The forearm rolls so that the palm comes to lie on the flesh (80 degrees each way), the wrist bends no further than a wrist does (66), and the elbow finds its own way (`elbow.ts`): hanging, clear of the ribs and the head, the arm turned in its
@@ -326,6 +334,8 @@ wound (`<part>:<side>:heavy`, and `:ahead`, `:turning`, `:after=<ticks>` for one
 ## What holds it
 
 - `tests/bossMotion.test.ts`: every name in the data is a bone or a clip of that body; it stands alive or is still on purpose; its feet stand whichever way it goes; in the frames that strike, its trunk and head are where its clip has them.
+- `tests/bossOnset.test.ts`: wherever it is struck the very place is off in the next picture and far enough to be seen within four, and is there as the fight stops; what was driven off is let go from rest; a giant's trunk does not jump for a cut in the arm; a struck foot is off the ground and down again; and a blow
+  of its own that it is in the midst of still goes where it was going.
 - `tests/bossWounds.test.ts`: each is answered in a way of its own, each part otherwise, and the struck part goes the most.
 - `tests/bossMade.test.ts`: what is one thing stays one, wood does not bend, a leaf keeps to its hinge, a curtain does not throw the house; a polyp goes the way it was driven and down over the limb that was cut; a mouth gapes, an eye goes out and comes again, and no shape goes further
   than it goes; eyes stay in the skin, jelly clings to the floor, and no tail cracks like a whip at its end.
