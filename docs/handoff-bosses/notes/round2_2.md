@@ -10,3 +10,4 @@ was files: scratchpad/was_r2b/<id>.ts; films: film/round2/b/
 - film tool never says 'aloft' (tools/motion/play.mjs): hovering bodies filmed in idle, game plays fly. Private copy with it: r2b/t/tools/motion_strips.mjs. whisperer edited uncommitted; whisperer_eldritch in work
 - whisperer (wh_1..4), whisperer_eldritch (wm_1..4; wm_3/4 with aloft) committed. next the_outsider
 - the_outsider committed (ou_1..3). next shoggoth, shoggoth_boss, then tests+report
+- shoggoth (sh_1..4), shoggoth_boss (sb_1..4) committed; left: pod floating look, final tests, report

@@ -12,3 +12,4 @@
 - KEZIAH done (kez_1/2 old, kez_3 new; death hips pitch -17 lies her flat v.png). HYDRA next
 - HYDRA maws/roots/tails done; crest head being tuned (hyd_4). YOG round 1 being applied
 - HYDRA, YOG done. tsc clean. Committing; running tests/boss*.test.ts -> scratchpad/r4_tests.log
+- tests: dr_munoz death softened; bossCloth 'stiff in its hand' red for keziah, orne, old man (time or fault?): checking
