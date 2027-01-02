@@ -14,3 +14,4 @@
 - withdraw.ts `buds`: bud or limb settled once, as it is struck (shoggoth_boss podR5 11% jump at 0.75 of its size). tests/bossJoins.test.ts (169; 27 red on the base). Docs done, f_mends.png looked at, good. Committed.
 - Left: brown_jenkin foreL flicker ticks 32-38 after foreR (old, ~3 px); Hound in bossSolid.
 - Final halves: join2/t1b.log, t2b.log (no source edits while they run)
+- Halves: 1271/1271 and 1928/1929; red: bossSolid the_hound (head leads the turn, comes 3 cm into him at probe 7; test's own clause allows 0.03; for the owner of solid). All committed at 0eb40750e.
