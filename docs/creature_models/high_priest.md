@@ -375,23 +375,15 @@ Set aside:
 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
-It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`high_priest`, `high_priest_flute_384` (384 px),
-`high_priest_eldritch`; 2048 px a side where nothing else is said), on one sheet of 2560 × 4096: 432 texels to the metre where the baked page had 152. The
-triangles that no cut could put right, 16 % of its surface, wear a picture sampled anew from the originals' own colours (`high_priest_laid.jpg`). Cut along
-the pictures' islands, its three levels have 33,988 / 13,951 / 6,623 triangles (they had 13,960 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as
-they were. The file is 3,974 kB (was 3,181). Put right on the generator's own picture, at its full size and no further than this
-(`tools/creatures/mends/high_priest_eldritch.py`): “one of the greyish-white paws” (The Dream-Quest of Unknown Kadath): the paws came dark and the belly a
-reddish brown. And between the breast and the forelimbs, that lay close on it and stand well out from it here, the generator had painted their shade all but
-black: its back's hide is laid on there.
-
 `high_priest_eldritch` (its eldritch form) wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`high_priest_eldritch`,
 `high_priest_1792` (1792 px), `high_priest_flute_256` (256 px), `high_priest_lamp_320` (320 px); 2048 px a side where nothing else is said), on one sheet of
-2688 × 3840: 330 texels to the metre where the baked page had 173. The triangles that no cut could put right, 27 % of its surface, wear a picture sampled anew
-from the originals' own colours (`high_priest_eldritch_laid.jpg`). Cut along the pictures' islands, its three levels have 32,376 / 14,391 / 6,479 triangles
-(they had 13,945 / 6,799 / 2,999); shape, bones, clips and hurt shapes are as they were. The file is 4,816 kB (was 2,664). Put right on the generator's own
+2560 × 3840: 331 texels to the metre where the baked page had 173. The triangles that no cut could put right, 26 % of its surface, wear a picture sampled anew
+from the originals' own colours (`high_priest_eldritch_laid.jpg`). Cut along the pictures' islands, its three levels have 32,528 / 14,435 / 6,497 triangles
+(they had 13,945 / 6,799 / 2,999); shape, bones, clips and hurt shapes are as they were. The file is 4,841 kB (was 2,664). Put right on the generator's own
 picture, at its full size and no further than this (`tools/creatures/mends/high_priest_eldritch.py`): “one of the greyish-white paws” (The Dream-Quest of
 Unknown Kadath): the paws came dark and the belly a reddish brown. And between the breast and the forelimbs, that lay close on it and stand well out from it
-here, the generator had painted their shade all but black: its back's hide is laid on there.
+here, the generator had painted their shade all but black: its back's hide is laid on there, and where the fringe of its own silk hung, for it wears the mask
+of the first body, and its shoulders came out from under it.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

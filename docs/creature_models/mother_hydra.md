@@ -333,17 +333,19 @@ their snap.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`mother_hydra_torso_1792` (1792 px), `mother_hydra_neck_960` (960
-px)), on one sheet of 4096 × 4016: 136 texels to the metre where the baked page had 32. The pieces laid on it many times, and the triangles that no cut could
+px)), on one sheet of 4096 × 4048: 137 texels to the metre where the baked page had 32. The pieces laid on it many times, and the triangles that no cut could
 put right, 52 % of its surface, wear a picture sampled anew from the originals' own colours (`mother_hydra_laid.jpg`). Cut along the pictures' islands, its
-three levels have 46,980 / 27,451 / 12,228 triangles (they had 19,000 / 9,000 / 3,600); shape, bones, clips and hurt shapes are as they were. The file is
-5,663 kB (was 3,600). What no generator made of it, 5 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put
+three levels have 47,038 / 26,830 / 12,106 triangles (they had 19,000 / 9,000 / 3,600); shape, bones, clips and hurt shapes are as they were. The file is
+5,620 kB (was 3,600). What no generator made of it, 5 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put
 right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/mother_hydra.py`): Her back and arms came out a blue
 near violet, the scales of her breast an emerald that nothing else on her has; the reds of fins and mouth and the bone of the belly are left alone. Her hide
 came near black, and the green of it was seen on its gleams alone: it is let up by a quarter, and the plates of her “white belly” a little, and made one bone.
 “Prodigious bulging eyes that never closed”: the balls came the grey of old glass, and are let up until they are found in the dark, one small wet light on
 each. The eel's yellow belly is as pale as hers and its blue back is hers; the red of the mouth stays. Its tail half was cut away (mother_hydra_pieces.CUT):
-what was its middle is rooted in her back, and goes into the dark of it. Turquoise as painted china: the scales take her back's hue, their lights and darks
-and the gold of the suckers' rims stay.
+what was its middle is rooted in her back, and is a little darker there. (No more than a little: a ring of it wears the hide from nearer the head, which is
+not darkened, and half as dark the two met in a torn edge. The dark between her shoulders is the game's own.) Turquoise as painted china: the scales take her
+back's hue, their lights and darks and the gold of the suckers' rims stay. “They were mostly shiny and slippery”: each scale has its wet edge, and the gaps
+between them are as dark as they are deep.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

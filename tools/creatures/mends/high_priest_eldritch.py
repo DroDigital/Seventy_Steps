@@ -29,7 +29,9 @@ def _fringed(p, silk):
     cloth = here & (silk > 0.5)
     far = np.full(p.L.shape, 9.0, np.float32)
     far[here] = cKDTree(q[cloth][::3]).query(q[here], workers=-1)[0]
-    return ramp(0.058, 0.044, far[tuple(distance_transform_edt(~p.laid, return_distances=False, return_indices=True))])
+    near = ramp(0.058, 0.044, far[tuple(distance_transform_edt(~p.laid, return_distances=False, return_indices=True))])
+    hem = 0.524 + 0.83 * (q[..., 0] - 0.092)  # (over its left shoulder, which both of them are of, as high as the fringe hangs: threads are not told from hide by their colour)
+    return np.maximum(near, ramp(-0.014, -0.004, q[..., 1] - hem) * ramp(0.05, 0.07, q[..., 0]) * ramp(-0.01, 0.01, q[..., 2]) * ramp(0.68, 0.66, q[..., 1]))
 
 
 def _priest_hide(p):
@@ -48,7 +50,8 @@ def _priest_hide(p):
     fringe = _fringed(p, ramp(74, 80, hue) * ramp(0.040, 0.055, p.strength))
     cold = ramp(0.014, 0.004, p.ab[..., 1])  # (bluish, in what was shade)
     pit = skin * ramp(0.06, 0.08, x) * ramp(0.19, 0.16, x) * ramp(0.44, 0.47, y) * ramp(0.58, 0.55, y) * ramp(0.10, 0.13, z)  # where the forelimb leaves the breast
-    black = np.maximum.reduce([skin * ramp(0.44, 0.30, broad), fringe, pit * ramp(0.018, 0.010, p.ab[..., 1])])
+    gash = skin * p.ball((0.182, 0.494, 0.162), 0.040, soft=0.5)  # (the lit edge of that crease)
+    black = np.maximum.reduce([skin * ramp(0.44, 0.30, broad), fringe, pit * ramp(0.018, 0.010, p.ab[..., 1]), gash])
     p.evened(0.60, 0.80, paws, wide=0.05, most=2.8)
     p.evened(0.62, 0.90, skin * ramp(0.58, 0.44, broad), wide=0.05, most=3.5)
     p.evened(0.65, 0.45, skin, wide=0.08, most=1.8)

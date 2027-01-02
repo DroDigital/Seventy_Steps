@@ -326,9 +326,9 @@ come down, so he lands nowhere.
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`hastur_robe`, `hastur_hand_256` (256 px), `hastur_sleeve_768`
 (768 px), `hastur_face_256` (256 px), `hastur_clasp_128` (128 px); 2048 px a side where nothing else is said), on one sheet of 4096 × 3792: 153 texels to the
-metre where the baked page had 72. The pieces laid on it many times, and the triangles that no cut could put right, 54 % of its surface, wear a picture
-sampled anew from the originals' own colours (`hastur_laid.jpg`). Cut along the pictures' islands, its three levels have 38,694 / 21,702 / 9,337 triangles
-(they had 17,072 / 8,700 / 3,699); shape, bones, clips and hurt shapes are as they were. The file is 7,109 kB (was 5,513). What no generator made of it, 4 %
+metre where the baked page had 72. The pieces laid on it many times, and the triangles that no cut could put right, 55 % of its surface, wear a picture
+sampled anew from the originals' own colours (`hastur_laid.jpg`). Cut along the pictures' islands, its three levels have 38,488 / 21,703 / 9,337 triangles
+(they had 17,072 / 8,700 / 3,699); shape, bones, clips and hurt shapes are as they were. The file is 7,100 kB (was 5,513). What no generator made of it, 4 %
 of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size
 and no further than this (`tools/creatures/mends/hastur.py`): The King in Yellow. It came greenish behind, and slate and violet low in the middle of its
 front, where it shows between the tatters. “long, thin, grey-black” (his sheet): it came with the blue of slate in it, which the moon makes bluer. The yellow

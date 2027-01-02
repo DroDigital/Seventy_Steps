@@ -158,9 +158,11 @@ nothing else is said), on one sheet of 4096 × 2768: 188 texels to the metre whe
 of its surface, wear a picture sampled anew from the originals' own colours (`tsathoggua_laid.jpg`). Cut along the pictures' islands, its three levels have
 48,193 / 25,274 / 20,278 triangles (they had 13,800 / 7,000 / 5,658); shape, bones, clips and hurt shapes are as they were. The file is 5,418 kB (was 2,041).
 What no generator made of it, 12 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the
-generator's own picture, at its full size and no further than this (`tools/creatures/mends/tsathoggua.py`): “an imitation of short fur, giving somehow a vague
-suggestion of both the bat and the sloth” (Clark Ashton Smith), sooty black on the sheet: the ear came of a blue leather, and is of the hide's own brownish
-black, each fold as light as it was.
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/tsathoggua.py`): “His sleepy lids were half-lowered over his
+globular eyes” (Clark Ashton Smith, The Tale of Satampra Zeiros): a bright window stood mirrored in the one, and nothing in the other, so that by night a
+white heart hung beside its slit. It is as dim as the other now, with one small wet light. “an imitation of short fur, giving somehow a vague suggestion of
+both the bat and the sloth” (Clark Ashton Smith), sooty black on the sheet: the ear came of a blue leather, and is of the hide's own brownish black, each fold
+as light as it was.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

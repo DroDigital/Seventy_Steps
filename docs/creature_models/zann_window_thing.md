@@ -360,12 +360,17 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`zann_frame`, `zann_curtain_960` (960 px), `zann_boards`,
-`zann_man_1024` (1024 px); 2048 px a side where nothing else is said), on one sheet of 4096 × 4032: 375 texels to the metre where the baked page had 113. The
-pieces laid on it many times, and the triangles that no cut could put right, 35 % of its surface, wear a picture sampled anew from the originals' own colours
-(`zann_window_thing_laid.jpg`). Cut along the pictures' islands, its three levels have 41,451 / 18,673 / 9,140 triangles (they had 16,080 / 7,516 / 3,544);
-shape, bones, clips and hurt shapes are as they were. The file is 5,172 kB (was 3,942). What no generator made of it, 11 % of its surface, is painted by its
+`zann_man_1024` (1024 px); 2048 px a side where nothing else is said), on one sheet of 4096 × 4032: 374 texels to the metre where the baked page had 113. The
+pieces laid on it many times, and the triangles that no cut could put right, 36 % of its surface, wear a picture sampled anew from the originals' own colours
+(`zann_window_thing_laid.jpg`). Cut along the pictures' islands, its three levels have 41,574 / 18,390 / 8,882 triangles (they had 16,080 / 7,516 / 3,544);
+shape, bones, clips and hurt shapes are as they were. The file is 5,210 kB (was 3,942). What no generator made of it, 11 % of its surface, is painted by its
 painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
-(`tools/creatures/mends/zann_window_thing.py`): The paper lighter and hardly yellow; the ink on it as black as it was.
+(`tools/creatures/mends/zann_window_thing.py`): “nondescript curtains”, old and faded: they came a clear violet, and dark. Most of the violet is out of them
+and they are dusty, palest down the ridges of their folds. “the ice-cold, stiffened, unbreathing face whose glassy eyes bulged uselessly into the void”: the
+generator gave a dead man a living one's pink face and hands, the palm as red as if he had bled. His skin is tallow, and only about his eyes, in his ears and
+down the folds of his face does some of the red stay. The gust “caught up the manuscript and bore it toward the window”, written that same night: the sheets
+came as brown and gold as a treasure map, and by lantern they were taken for gold leaf. The paper is lighter and hardly yellow; the ink on it as black as it
+was.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

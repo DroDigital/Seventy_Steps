@@ -204,11 +204,11 @@ of it, 3 % of its surface, is painted by its painter, at the new grain and in th
 full size and no further than this (`tools/creatures/mends/azathoth.py`): “the monstrous nuclear chaos beyond angled space which the Necronomicon had
 mercifully cloaked under the name of Azathoth” (The Whisperer in Darkness). “blasphemes and bubbles at the centre of all infinity” (The Dream-Quest of Unknown
 Kadath): of his bubbles one side came the tan of a drum-skin with a fire inside, the other its shadow, and the whole a dull grey ball. It is his own black,
-drawn tight, its pits and stains as they were and each with a wet edge; where it is thinnest the tar shows brown; and the light on it is what black glass has:
-one great gleam up there, with an edge, for each of the four looks out of him and up, a streak under it, and low down the pale of the horizon. (Until
-2027-01-02 it was a third lighter and had the one gleam alone: in the game, by the moon, it was the dullest thing on him, where his old domes had been black
-and white.) “who gnaws hungrily in inconceivable, unlighted chambers beyond time” (The Dream-Quest of Unknown Kadath). The gum came the pink of a living
-mouth: “the mouths’ insides a dead violet” (his sheet); and it goes down into nothing.
+drawn tight, its pits and stains as they were and each with a wet edge; the light lies broad on the third of it that looks up and out of him, as on black
+glass, with one harder gleam in it and a streak under that; where the light runs out the tar shows brown, and low down stands the pale of the horizon. (Until
+2027-01-02 it was a third lighter with one gleam alone, then black with a spot and a streak: in the game both were the dullest thing on him from ahead, where
+his old domes had been half white.) “who gnaws hungrily in inconceivable, unlighted chambers beyond time” (The Dream-Quest of Unknown Kadath). The gum came
+the pink of a living mouth: “the mouths’ insides a dead violet” (his sheet); and it goes down into nothing.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

@@ -335,10 +335,10 @@ stamping.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`rhan_tegoth`, `rhan_head_1216` (1216 px), `rhan_hide_1024` (1024
-px); 2048 px a side where nothing else is said), on one sheet of 3072 × 3264: 360 texels to the metre where the baked page had 178. The pieces laid on it many
+px); 2048 px a side where nothing else is said), on one sheet of 3072 × 3264: 359 texels to the metre where the baked page had 178. The pieces laid on it many
 times, and the triangles that no cut could put right, 72 % of its surface, wear a picture sampled anew from the originals' own colours
-(`rhan_tegoth_laid.jpg`). Cut along the pictures' islands, its three levels have 29,615 / 12,792 / 5,547 triangles (they had 16,618 / 8,199 / 3,499); shape,
-bones, clips and hurt shapes are as they were. The file is 4,313 kB (was 3,940). Put right on the generator's own picture, at its full size and no further
+(`rhan_tegoth_laid.jpg`). Cut along the pictures' islands, its three levels have 29,970 / 12,672 / 5,605 triangles (they had 16,618 / 8,199 / 3,499); shape,
+bones, clips and hurt shapes are as they were. The file is 4,327 kB (was 3,940). Put right on the generator's own picture, at its full size and no further
 than this (`tools/creatures/mends/rhan_tegoth.py`): “an almost globular torso”, "the skin between the tufts a dull tan" (docs/creature_models/rhan_tegoth.md).
 The crown and the backs of the gills, which the generator left nearly white, go into the globe's skin; the face keeps the blue it came in, a third less of it,
 for the game's moon and lantern made it a kingfisher's on a black beast. What he feeds on is "riddled with a million punctures" (The Horror in the Museum);
