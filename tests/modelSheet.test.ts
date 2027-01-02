@@ -97,8 +97,7 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', (run: () => void) => setTimeout(run, 16));
   vi.stubGlobal('fetch', async (url: string) => {
     asked.push(url.split('/').pop()!.replace('.jpg', ''));
-    if (refused-- > 0) return { ok: false, status: 503 };
-    return { ok: true, status: 200, blob: async () => url };
+    return refused-- > 0 ? new Response(null, { status: 503 }) : new Response(url); // (a picture's bytes are its own address here)
   });
   let opened = 0;
   vi.stubGlobal('createImageBitmap', async () => {
@@ -288,7 +287,8 @@ describe('a body and its sheet', () => {
   it('asks for it as it is first drawn, so that a loading waits for it', async () => {
     const model = read('public/creatures/models/deep_one.s7m');
     const sizes = new Map(model.sheet!.pieces.map((p) => [p.texture, p.size]));
-    vi.stubGlobal('createImageBitmap', async (url: string) => {
+    vi.stubGlobal('createImageBitmap', async (picture: Blob) => {
+      const url = await picture.text();
       const [width, height] = sizes.get(url.split('/').pop()!.replace('.jpg', ''))!;
       return { width, height, close() {} };
     });
