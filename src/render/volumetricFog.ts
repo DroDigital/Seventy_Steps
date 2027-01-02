@@ -18,6 +18,7 @@ import { dungeonFogOf, FOGS, THRESHOLD, type FogDef } from '../data/fogs';
 import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { BANKS, FORMATION, NO_BANKS, type BankDef } from '../data/fogBanks';
+import { createArrival } from './arrival';
 import { coverLevel, formationAt, type BankField } from './fogBankField';
 import { lookOf } from '../data/looks';
 import { FOG, SKY, SLUMBER } from '../data/tuning';
@@ -123,6 +124,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
   let ground = 0;
   let feet = 0; // the feet as the last frame had them
   const stood = { x: 0, z: 0 }; // ...and where they stood
+  const arrived = createArrival();
   let roof = 0; // how far the lens has come in under a roof, eased: the wind that carries the mist dies down there
   const depth = { open: 0, room: 0 }; // how deep the night lies on each mist: eased, and held while the lens is with the other
   let veil = 1; // the share of its own light it keeps: less where a horror is fought (FOG.stage), eased the same way
@@ -138,7 +140,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
     update(_camera, time, f) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      if (f.at && Math.hypot(f.at.x - stood.x, f.at.z - stood.z) > SKY.jump) now = room = banks = null; // (a journey, 2026-12-30: that land's own mist hangs there as it is first seen, as its sky does; it was the last land's for seconds, and no land came as its gate had shown it)
+      if (arrived(time, f.region, !!f.at && Math.hypot(f.at.x - stood.x, f.at.z - stood.z) > SKY.jump)) now = room = banks = null; // (a journey, 2026-12-30: that land's own mist hangs there as it is first seen, as its sky does; it was the last land's for seconds, and no land came as its gate had shown it)
       if (f.at) [stood.x, stood.z] = [f.at.x, f.at.z];
       const [under, bare] = f.enclosed ? [f.hall, null] : [null, f.hall]; // (a boss's hall has a roof or has none)
       const want = fogOf(f.region, false, f.court, bare);
