@@ -14,6 +14,7 @@ import { hash2 } from '../core/rng';
 import { COMPANY, COMPANY_DEFS, COMPANY_KINDS, companyKey, keepsAt, type CompanyKind, type CompanyLine, type Keeps } from '../data/companyStirs';
 import { STIRS } from '../data/limbStirs';
 import { SIM } from '../data/tuning';
+import { bareNear } from '../world/bareGround';
 import { chunkContent } from '../world/chunks';
 import { hasLineOfSight, raycast } from '../world/colliders';
 import { coveredAt } from '../world/openings';
@@ -125,6 +126,9 @@ function narrowBefore(g: Game, me: V3, yaw: number): { spot: V3; way: { x: numbe
 
 type Found = Partial<Pick<Visit, 'spot' | 'way' | 'target' | 'thing' | 'sign'>>;
 
+/** Whether there is a wall near by, for it to walk along. */
+const walls = (me: V3): boolean => [-1, 0, 1].some((i) => [-1, 0, 1].some((k) => chunkContent(chunkOf(me.x) + i, chunkOf(me.z) + k).props.some((p) => p.kind === 'wall' && Math.hypot(p.x - me.x, p.z - me.z) < COMPANY.wall)));
+
 /** What is about him that a kind needs; null where there is none. */
 function finds(g: Game, kind: CompanyKind, me: V3, yaw: number, keeps: Keeps): Found | null {
   const c = g.ecs.c;
@@ -132,7 +136,7 @@ function finds(g: Game, kind: CompanyKind, me: V3, yaw: number, keeps: Keeps): F
   const cats = alive && keeps !== 'penguin';
   switch (kind) {
     case 'walk':
-      return alive ? {} : null;
+      return alive && (keeps === 'penguin' || bareNear(me.x, me.z, COMPANY.bare) || walls(me)) ? {} : null; // (in the long grass it would not be seen)
     case 'stare': {
       if (!cats) return null;
       const near: [Entity, number][] = [];
@@ -289,6 +293,9 @@ export function companySystem(g: Game): void {
 /** The step at which it first comes, and the step lost: call once per game. */
 export function registerCompany(g: Game): void {
   if (!g.overworld) return;
+  g.events.on('Rested', () => {
+    if (g.overworld!.told.has(companyKey('button'))) tell(g, 'sewn');
+  });
   g.events.on('Stands', ({ step: on, first }) => {
     if (on !== 2 || !first) return;
     const { pos } = g.ecs.c.transform.get(hostId(g))!;

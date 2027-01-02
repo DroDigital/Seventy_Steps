@@ -295,6 +295,7 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'company.same': "Es ist dasselbe. Es ist gewachsen.",
   'company.rat': "Es hat mir eine Ratte gebracht. Es erwartet, dass ich mich freue.",
   'company.button': "Es hat mir einen Knopf gebracht. Er ist von meinem eigenen Mantel.",
+  'company.sewn': "Ich habe den Knopf wieder angenäht.",
   'company.strap': "Ich nehme an, dass jemand an mich gedacht hat.",
   'company.missing': "Hier fehlt etwas. Es dauerte eine Weile, bis ich wusste, was.",
   'company.penguin': "Er hatte denselben Weg. Ich glaube nicht, dass er mich bemerkt hat.",

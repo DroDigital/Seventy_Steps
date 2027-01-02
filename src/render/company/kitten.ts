@@ -15,12 +15,13 @@ import type { Game } from '../../systems/components';
 import { hostId } from '../../systems/seats';
 import { strikeAt } from '../../systems/stance';
 import { coated } from '../models/lifeCoats';
+import { bareAt } from '../../world/bareGround';
 import { createLentKind, type LentKind } from '../models/lentBodies';
 import { neckOf, type Neck } from '../models/lifeGaze';
 import { lifeModel, loadLifeModels } from '../models/lifeLoad';
 import { createLifeShine } from '../models/lifeShine';
 import { bandless, grownBody } from './companyBody';
-import { bareAt, footAt, hidden, ledgesNear, Sight, type Ledge } from './footing';
+import { footAt, hidden, ledgesNear, Sight, type Ledge } from './footing';
 import { Walker } from './walker';
 
 interface Kind { lent: LentKind; neck: Neck; build: KittenBuild }

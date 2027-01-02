@@ -13,8 +13,6 @@ import { chunkContent } from '../../world/chunks';
 import { colliderGap, raycast, type Collider } from '../../world/colliders';
 import { inlandWater } from '../../world/inlandWater';
 import type { Prop } from '../../world/props';
-import { roadShare } from '../../world/regionPlan';
-import { trodden } from '../../world/shutInAt';
 import { inDungeon } from '../../world/terrain';
 import { chunkOf } from '../../world/worldMap';
 import { drawnOf, under } from '../perches';
@@ -32,12 +30,6 @@ export function footAt(g: Game, x: number, z: number, room = 0.14): number | nul
     if (solid(c) && !g.world.off.has(c) && y0 < y + 0.3 && y1 > y + 0.06 && colliderGap(c, x, z) < room) return null;
   }
   return y;
-}
-
-/** Whether the ground there is bare (a road, a street, a worn place), so that grass does not hide something a hand high. */
-export function bareAt(x: number, z: number): boolean {
-  const { roads, region } = chunkContent(chunkOf(x), chunkOf(z));
-  return roadShare(roads, x, z) > 0.05 || (!!region && trodden(region, x, z));
 }
 
 /** Whether it gets from the one to the other straight on: nothing between, and no bank too steep. */

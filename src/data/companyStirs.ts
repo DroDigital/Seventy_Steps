@@ -44,6 +44,8 @@ export const COMPANY = {
   doorway: [2.4, 7] as const, // metres before him a narrow way is that it lies down in
   window: [4, 15] as const, // ...and a window with somebody behind it
   yard: 20, // ...and a house with a dog
+  bare: 5, // ...and a road or a street, or...
+  wall: 9, // ...a wall, without one of which it is not seen, and does not come for a walk
   people: 3, // ...and how near nobody else may be, or it does not come out
   heard: 12, // metres a dog carries: as far as a jar on the floor
   apart: 9, // metres behind his back, or behind something, at which it comes out and goes
@@ -59,5 +61,5 @@ export const LAND_KEEPS: Readonly<Record<string, Keeps>> = __DEMO__ ? { hub: 'ca
 export const keepsAt = (region: string | undefined): Keeps => LAND_KEEPS[region ?? ''] ?? 'nothing';
 
 /** What is written down of one the first time in a life (data/lang/outside/): under a key of its own in what has been told. */
-export type CompanyLine = 'same' | 'rat' | 'button' | 'strap' | 'missing' | 'penguin';
+export type CompanyLine = 'same' | 'rat' | 'button' | 'sewn' | 'strap' | 'missing' | 'penguin';
 export const companyKey = (line: CompanyLine): string => `company:${line}`;

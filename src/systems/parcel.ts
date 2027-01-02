@@ -4,6 +4,7 @@
  */
 
 import type { V3 } from '../core/geom';
+import type { Dir } from '../data/dungeons';
 import { PLINTH } from '../world/shrine';
 import { yawOfDir } from '../world/worldMap';
 import type { Game } from './components';

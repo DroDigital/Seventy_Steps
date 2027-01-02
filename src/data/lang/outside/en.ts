@@ -296,6 +296,7 @@ export const EN_OUTSIDE = {
   'company.same': "It is the same one. It has grown.",
   'company.rat': "It has brought me a rat. It expects me to be pleased.",
   'company.button': "It has brought me a button. It is off my own coat.",
+  'company.sewn': "I have sewn the button on again.",
   'company.strap': "I suppose that somebody was thinking of me.",
   'company.missing': "Something is missing here. It was some time before I knew what.",
   'company.penguin': "It was going the same way. I do not believe that it had noticed me.",

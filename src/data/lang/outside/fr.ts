@@ -295,6 +295,7 @@ export const FR_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'company.same': "C’est le même. Il a grandi.",
   'company.rat': "Il m’a apporté un rat. Il s’attend à ce que cela me fasse plaisir.",
   'company.button': "Il m’a apporté un bouton. Il vient de mon propre manteau.",
+  'company.sewn': "J’ai recousu le bouton.",
   'company.strap': "Je suppose que quelqu’un pensait à moi.",
   'company.missing': "Il manque quelque chose ici. J’ai mis un moment à comprendre quoi.",
   'company.penguin': "Il allait du même côté. Je ne crois pas qu’il ait fait attention à moi.",
