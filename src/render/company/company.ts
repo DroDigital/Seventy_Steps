@@ -15,6 +15,7 @@ import { createCompanySound, type Crash } from './companySound';
 import { Sight } from './footing';
 import { createSameWay } from './goesTheSameWay';
 import { createKitten, type KittenView } from './kitten';
+import { createMidst, type MidstView } from './midst';
 import { createThings } from './things';
 import { createWindowSigns, type WindowSigns } from './windowSigns';
 
@@ -26,6 +27,7 @@ export interface Company {
   update(camera: THREE.Camera, time: number, seen: boolean): void;
   readonly kitten: KittenView;
   readonly windows: WindowSigns;
+  readonly midst: MidstView;
   /** What else than the small one there is to look at (tools/company_shots.mjs). */
   at(): { x: number; y: number; z: number } | null;
 }
@@ -36,6 +38,7 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
   const windows = createWindowSigns(scene, g);
   const sameWay = __DEMO__ ? null : createSameWay(scene, g); // (the demo has no Mountains)
   const things = createThings(scene, g);
+  const midst = createMidst(scene, g, (seconds) => sound.purrs(seconds));
   const sight = new Sight(g);
   const eye = new THREE.Vector3();
   let falls = false; // something is about to be knocked over, as soon as it is somewhere
@@ -89,10 +92,12 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
   return {
     kitten,
     windows,
+    midst,
     at: () => windows.at() ?? sameWay?.at() ?? null,
     update(camera, time, seen) {
       eye.setFromMatrixPosition(camera.matrixWorld);
-      kitten.update(camera, time, seen);
+      midst.update(camera, time, seen);
+      kitten.update(camera, time, seen && !midst.on());
       windows.update(eye, time, seen);
       sameWay?.update(camera, time, seen);
       sight.look(camera);

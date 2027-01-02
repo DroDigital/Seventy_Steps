@@ -71,6 +71,8 @@ export interface CompanySound {
   /** Fetches the cats' voices, for when one is wanted a moment from now. */
   ready(at: V3): void;
   cat(what: 'mew' | 'purr' | 'spit', at: V3, size: number, gain?: number): void;
+  /** A hundred of them, for so many seconds: more felt than heard. */
+  purrs(seconds: number): void;
   crash(what: Crash, at: V3): void;
   dog(at: V3, n: number): void;
   behindDoor(what: 'prayer' | 'hymn', at: V3): void;
@@ -86,6 +88,13 @@ export function createCompanySound(audio: GameAudio): CompanySound {
         if (!audio.sampleAt('cat.call' as never, at, { gain: 0.9 * gain, pitch: small, range: 26 })) audio.cry('meow', at, 0.8 * gain, 'cat');
       } else if (what === 'purr') audio.recipe('company:purr', PURR, { at, gain: 0.5 * gain, range: 9, pitch: 1 / small ** 0.3, vary: 0.3 });
       else audio.recipe('company:spit', SPIT, { at, gain: 0.55 * gain, range: 24, pitch: small ** 0.5, vary: 0.4 });
+    },
+    purrs(seconds) {
+      const many = [23.4, 25.1, 26.3, 27.7, 29.2].flatMap((hz, i): Layer[] => [
+        tone('sawtooth', hz, seconds, 0.17, { at: i * 0.35, to: hz * 1.02, attack: seconds * 0.4, vibrato: [0.31 + i * 0.07, 40], filter: { type: 'lowpass', hz: 120 + 26 * i, to: 210 + 26 * i, q: 1 } }),
+        tone('sine', hz * 2, seconds, 0.1, { at: i * 0.2, attack: seconds * 0.45, vibrato: [0.27 + i * 0.05, 30] }),
+      ]);
+      audio.recipe('company:purrs', [...many, noise('lowpass', 210, seconds, 0.05, { to: 320, attack: seconds * 0.5 })], { gain: 0.8, vary: 0 });
     },
     crash: (what, at) => void audio.recipe(`company:${what}`, CRASHES[what], { at, gain: 1, range: 60, vary: 0.3 }),
     dog: (at, n) => void audio.recipe('company:dog', DOG[n % DOG.length]!, { at, gain: 0.8, range: 46, vary: 0.5 }),

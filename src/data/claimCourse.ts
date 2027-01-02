@@ -73,17 +73,17 @@ export interface ClaimNow {
 /** What the whole picture is graded to while it is there, one after another: gold, gold and carmine in one sky, carmine, indigo. (At full, as every land's look is: the night takes of these what it takes of them, render/realmLook.ts `darkened`.) */
 export const CLAIM_LOOKS: readonly Look[] = [
   look({
-    grade: ['#090a18', '#2a2340', '#a8824c', '#ffe9b0'], native: 0.74, accents: ['#8a5a2c', '#4a3c70'], mist: '#4c4560',
+    grade: ['#090a18', '#2a2340', '#a8824c', '#ffe9b0'], native: 0.74, accents: ['#8a5a2c', '#4a3c70'], mist: '#403b4b',
     sky: ['#9687e0', '#1e1b44'], ambient: ['#5c5878', 0.5], moon: ['#ffd890', 1], far: '#100e1c',
     tones: ['#0a0808', '#110d0e', '#161113', '#1c1618', '#211b1c', '#251f22', '#2a2529', '#2f2a2f', '#31221e', '#353036', '#3d2b24', '#3f3a38', '#493429', '#583b2c', '#5c4635', '#6e4832', '#7a573a', '#8d6843', '#a27a49', '#b98c53', '#d4a45f', '#e6bd7a', '#f3d9a0', '#fff2cf'],
   }),
   look({ // (the tones of both, for a colour that is half of each is neither)
-    grade: ['#0c0710', '#33182c', '#a4583e', '#ffd8a2'], native: 0.9, accents: ['#8a5a2c', '#b02434'], mist: '#50323e',
+    grade: ['#0c0710', '#33182c', '#a4583e', '#ffd8a2'], native: 0.9, accents: ['#8a5a2c', '#b02434'], mist: '#452d37',
     sky: ['#a64a70', '#210f21'], ambient: ['#634454', 0.5], moon: ['#ffb074', 1], far: '#120a12',
     tones: ['#161113', '#251f22', '#31221e', '#3d2b24', '#583b2c', '#6e4832', '#8d6843', '#a27a49', '#b98c53', '#d4a45f', '#e6bd7a', '#f3d9a0', '#140d19', '#241c40', '#230e0f', '#3f0e12', '#521016', '#641218', '#770f1a', '#8a0f1b', '#9e1420', '#b21a26', '#c42e36', '#612e29'],
   }),
   look({
-    grade: ['#0e0408', '#3c0e1a', '#a03430', '#ffc896'], native: 0.74, accents: ['#b02434', '#5a1a2c'], mist: '#56202c',
+    grade: ['#0e0408', '#3c0e1a', '#a03430', '#ffc896'], native: 0.74, accents: ['#b02434', '#5a1a2c'], mist: '#471b25',
     sky: ['#962133', '#1e090f'], ambient: ['#6a3040', 0.5], moon: ['#ff8a5c', 1], far: '#14060a',
     tones: ['#140607', '#230e0f', '#301014', '#3f0e12', '#521016', '#641218', '#770f1a', '#8a0f1b', '#9e1420', '#b21a26', '#c42e36', '#b94239', '#d17555', '#8a4236', '#9e6350', '#612e29', '#412424', '#301818', '#140d19', '#251d2d', '#241c40', '#392648', '#787088', '#b9abc9'],
   }),
@@ -155,7 +155,7 @@ const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   change: [[42, 0], [44.3, 0.42], [48.4, 0.74], [50.4, 1]],
   // his shadow turns a little before there is anything to be seen; then all of them, as the gold comes up; and while it is dark they are back where they were
   turns: [[1, 0], [6, 0.07], [9, 0.1], [22, 1], [58.4, 1], [59.3, 0]],
-  lights: [[2, 1], [8, 0.55], [14, 0.5], [24, 0.8], [38, 1.25], [46, 1.1], [54, 1.1], [55.1, 1.05], [58.3, 0.03], [60, 0.04], [62, 0.3], [67, 0.3], [70, 0.4], [75, 1]],
+  lights: [[2, 1], [8, 0.7], [14, 0.66], [24, 0.86], [38, 1.25], [46, 1.1], [54, 1.1], [55.1, 1.05], [58.3, 0.03], [60, 0.04], [62, 0.3], [67, 0.3], [70, 0.4], [75, 1]],
   gold: [[7, 0], [20, 1]],
   both: [[40.5, 0], [42.5, 1]],
   carmine: [[48.5, 0], [51, 1]],

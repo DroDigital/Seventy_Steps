@@ -3,6 +3,8 @@
  * behind them. A canvas of the game's own coarse pixels over the picture, under the bars and the words of a scene; it takes no click and is gone when the scene is.
  */
 
+import { PICTURE_LAYER } from './uiScale';
+
 /** A pair of eyes: where on the picture, 0..1 each way, how far apart and how large, in the coarse picture's pixels, and how bright. */
 export interface Eyes { x: number; y: number; apart: number; size: number; bright: number }
 

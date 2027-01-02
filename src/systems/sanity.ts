@@ -171,9 +171,9 @@ export function fighting(g: Game): boolean {
 /** What the mind mends a second in the dark: slow, but Unmoored it clings harder (round 58), so that the lantern's return is never a long wait in the dark. */
 export const darkRate = (m: Mind): number => (m.band === 'unmoored' ? SANITY.mend.clinging : SANITY.mend.rate);
 
-/** Sanity mended a second now: none in a fight, or fallen, or whole; else the dark's rate, more the better lit the ground they stand on. */
+/** Sanity mended a second now: none in a fight, or fallen, or whole, or under what sings in the night sky (claim.ts, 2027-01-02); else the dark's rate, more the better lit the ground they stand on. */
 export function mendRate(g: Game): number {
-  if (g.mind.sanity >= SANITY.max || g.ecs.c.actor.get(g.player.id)?.move === 'death' || fighting(g)) return 0;
+  if (g.mind.sanity >= SANITY.max || g.ecs.c.actor.get(g.player.id)?.move === 'death' || g.overworld?.claiming?.stage === 'scene' || fighting(g)) return 0;
   const lit = Math.min(1, Math.max(0, g.lit?.(g.ecs.c.transform.get(g.player.id)!.pos) ?? 0));
   const dark = darkRate(g.mind);
   return (dark + (Math.max(dark, SANITY.mend.lit) - dark) * lit) * boon(g, 'mend');

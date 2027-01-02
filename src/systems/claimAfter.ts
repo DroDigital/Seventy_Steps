@@ -65,8 +65,8 @@ export function idleGaze(g: Game): 'up' | 'down' | null {
 function looksAtIt(g: Game): boolean {
   const { yaw, pitch, pos } = g.camera;
   if (-pitch < AFTER.up * DEG || Math.abs(wrapAngle(yaw - CLAIM.bearing)) > AFTER.aside * DEG || !pointIsUp(g)) return false;
-  const [flat, far] = [Math.cos(CLAIM.elevation * DEG), 90];
-  return raycast(g.world, pos, { x: pos.x + Math.sin(CLAIM.bearing) * flat * far, y: pos.y + Math.sin(CLAIM.elevation * DEG) * far, z: pos.z + Math.cos(CLAIM.bearing) * flat * far }) >= 1;
+  const [flat, far] = [Math.cos(CLAIM.elevation), 90];
+  return raycast(g.world, pos, { x: pos.x + Math.sin(CLAIM.bearing) * flat * far, y: pos.y + Math.sin(CLAIM.elevation) * far, z: pos.z + Math.cos(CLAIM.bearing) * flat * far }) >= 1;
 }
 
 /** Every step, once it has been seen. */
