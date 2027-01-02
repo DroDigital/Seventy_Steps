@@ -53,6 +53,27 @@ npx vitest run tests/placeBodies.test.ts tests/figureModels.test.ts
 - Pictures of the running game are read late: the first one after a load may lack the person. Take a second.
 - A page that a server serves is loaded anew when a file changes: no edit while pictures are being taken.
 
+## The ten things every new body is looked at for
+
+Written on 2 January 2027, after the first three (`ed`, `iwanicki`, `alice`) had been looked at in the running game by somebody who did not believe in them. Each of these was wrong with one of them, or
+was nearly. The light table shows the first six in half a minute; the last four are seen in the game alone, at 640 x 360, by night.
+
+1. **Forty seconds in ten pictures** (`--from 3 --to 43 --frames 10`), in every standing and not only the first. If eight of the ten are one picture, they are a statue that has a trick. The standings after the
+   end are the ones forgotten: what the act did with the thing that is gone leaves a hole of ten seconds.
+2. **Somebody who only stands by.** The table sends a visitor at second 20, and a player stands there reading. Nobody looks at one for a quarter of a minute without a blink: they look, and then elsewhere.
+3. **Two hands that are one the mirror of the other**: at the belt, on the knees, at the sides. One hand has something to do and the other lets it; where both set out for one place, the second a quarter of a second later.
+4. **Hands that should meet, near by** (`--size 400`). Fists are baked and a palm is four centimetres from its wrist: what reads as a ring being turned at 180 lines is two hands a hand's breadth apart at 400.
+   And what is done in a lap is hidden once something lies on it.
+5. **What is broken off.** They are spoken to, left, and given something in the midst of it, and the next round begins with the hand where the last one had it. `personActs.test.ts` speaks with them at twenty moments; do not
+   widen its limits before you know which two lines fight over the hand.
+6. **The cloth in a crouch and in the getting up**, from the side and quarter-back, a tenth of a second apart: a knee through it, a hem that stands out like a board, its lining between the feet. Then hem, neck and soles from half a metre.
+7. **Their own lantern.** It stands an arm's length from them, which no street lamp does. Black must be black beside it, a face have its features at 640 x 360, linen not be paler than the flame. Never mend it on the picture, which is
+   Tripo's: `PEOPLE_LIGHT` in `src/data/fxTuning.ts`, and the power in the act.
+8. **Four metres off in the rain, and eleven on a dry night.** Whoever sits, kneels or lies is in the mist to the eyes (`src/render/mistWakes.ts` thins it about them). Is there somebody? Is it this one, and no other?
+9. **In the talk, over his shoulder and from the front, a row of six.** Head, chest and hands all have a part, they get up or turn for him, and the camera of the talk shows it: a gesture below a wall or behind the investigator is none.
+10. **Beside Gilman, Morgan, Peaslee and Zadok** (`beside.py`, and in the journal, where they are pictured by the same light): one height of head, one grain of cloth, one depth of colour. Who does not belong? Then the tale's own words
+    beside the picture, one by one.
+
 ## Whoever speaks
 
 `src/render/speakingNow.ts` moves everybody with a recording: head, chest and, where one is free, a hand, by how loud the voice is. Nothing is to be done for a new person who has no

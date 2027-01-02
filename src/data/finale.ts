@@ -26,8 +26,8 @@ export const KEY_TRIAL = { reach: 0.55, degrees: 64, stop: 0.42, held: 0.74, ove
 /** Seconds from the trying until it is stopped, and until his hand is his own again. */
 export const [KEY_STOPS, KEY_DONE] = [KEY_TRIAL.reach + KEY_TRIAL.stop, KEY_TRIAL.reach + KEY_TRIAL.over + KEY_TRIAL.lets] as const;
 
-/** The camera, for as long as the key is tried (and a moment after) or a hand is held out to it: so many radians to one side of it, so that it does not hang hidden behind the investigator's own back. A hand on the camera has it at once. */
-export const KEY_VIEW = { turn: 0.88, after: 1.1 } as const;
+/** The camera, for as long as the key is tried (and a moment after) or a hand is held out to it: so many radians to one side of it, so that it does not hang hidden behind the investigator's own back (and no more than that: at 0.88 the tall man stood exactly behind his hat, and what grows on him looked like the hat's). A hand on the camera has it at once. */
+export const KEY_VIEW = { turn: 0.7, after: 1.1 } as const;
 
 /** How far round the tried key is, in degrees, `age` seconds after it began to turn. */
 export function keyTurn(age: number): number {

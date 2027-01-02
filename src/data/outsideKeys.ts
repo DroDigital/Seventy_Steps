@@ -43,6 +43,8 @@ export const deedKey = (id: string): string => `deed:${id}`;
 export const turnedKey = (id: string): string => `turned:${id}`;
 /** Somebody was stood by. */
 export const stoodKey = (who: string): string => `stood:${who}`;
+/** A step of the road that is counted in those was taken on at a rest (data/standing.ts; systems/standing.ts). */
+export const standingKey = (n: number): string => `standing:${n}`;
 /** One of the three steps is taken; or was, and was undone. */
 export const stepTaken = (n: number): string => `step:${n}`;
 export const stepStruck = (n: number): string => `struck:${n}`;

@@ -484,8 +484,8 @@ those of the people he meets, every pitch is an overtone of one tone of 36.7 Hz,
 - **Made** of six designed voices of the cast, three readings each, Gilman's and the narrator's, and three songs by one voice alone. Each was taken apart into pitch, spectrum and breath (WORLD), its syllables laid on the tune, other throats and small errors given
   it, and put together again. The long dark tail is noise made for it: no church's.
 - **Measured.** The real player rendered in Chromium: the cut falls within 1 ms of 54.0 by a true clock and 20 ms before it by one that runs 7% slow; through the game's last compressor it stands 0.4 dB higher than it was mixed, true peak -3 dB. In mono it loses 1.6 to 2.8 dB. Over
-  120 Hz alone the muttering is 2 dB weaker. Long notes stand within about 3 cents of their overtone, the short ones lean up to 11 toward their neighbours, as sung ones do. A recogniser of speech (Whisper small) finds no word in lines 1 to 5, "Shamber, washer" in the hush, and most
-  words of three couplets; "with a sweet forgetfulness" it does not.
+  120 Hz alone the muttering is 2 dB weaker. Long notes stand within about 3 cents of their overtone, the short ones lean up to 11 toward their neighbours, as sung ones do. A recogniser of speech (Whisper small) finds no word in lines 1 to 5, "Shamber, washer" in the hush,
+  and of the couplets most of the second and the third ("... and I return to the spot where now I burn"), about half of the first, and of the fourth its first line; "with a sweet forgetfulness" it does not: the words belong in a caption, too.
 - **Nobody has heard it**: it was made and set by spectrogram, level and recogniser. The opening's narrator speaks at -19 LUFS, so the last line before the silence is some 5 louder than he is.
 
 ## Every made sound recorded (2026-12-31)

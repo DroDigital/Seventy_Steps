@@ -12,7 +12,7 @@ import { DEEDS } from '../data/deeds';
 import type { EndingId } from '../data/endings';
 import { npcDef } from '../data/npcs';
 import { OUTSIDE, WEIGHT } from '../data/outside';
-import { CLAIM, heardKey, HE_SPOKE, ledKey, pickedKey, replyKey, roadKey, ROADS_TOLD, turningKey, voiceKey, wholeKey } from '../data/outsideKeys';
+import { CLAIM, heardKey, HE_SPOKE, ledKey, pickedKey, replyKey, roadKey, ROADS_TOLD, stoodKey, turnedKey, turningKey, voiceKey, wholeKey } from '../data/outsideKeys';
 import { placePerson } from '../data/placePeople';
 import { QUESTS } from '../data/quests';
 import { REGIONS } from '../data/regions';
@@ -28,7 +28,7 @@ import { stands } from './conditions';
 import { copyDue } from './fairCopy';
 import { COURT_SIGN, courtOpen, ended } from './endings';
 import { foundIn } from './offers';
-import { byHisCopy, canTurn, claimed, freeHand, heraldOpen, isDone as deedDone, isTurned, namesRead, outsideness, remeasure, signed, stoodBy, toldNow, type Step } from './outsideness';
+import { byHisCopy, canTurn, claimed, freeHand, heraldOpen, isDone as deedDone, isTurned, namesRead, outsideness, remeasure, signed, toldNow, type Step } from './outsideness';
 import { isDone, stageOf, UNSTARTED } from './quests';
 import { landsFallen, wanting } from './steps';
 import { PASSAGES } from './veil';
@@ -51,6 +51,7 @@ type Told = Pick<Game, 'overworld'>;
 interface Known {
   token: object; // of what has been told (outsideness.ts `toldNow`)
   count: string; // of what else it is read from
+  names: readonly string[];
   standing: readonly string[];
   turnings: readonly Turning[];
   ahead: Map<EndingId, { at: number; list: readonly Ahead[] }>;
@@ -65,7 +66,8 @@ function known(g: Game): Known {
   const [token, count] = [toldNow(g), `${ow.quests.size}|${stages}|${ow.read.size}|${ow.slain.size}|${ow.met.size}|${g.mind.insight}`];
   const was = kept.get(ow);
   if (was && was.token === token && was.count === count) return was;
-  const now: Known = { token, count, standing: whoStands(g), turnings: whichTurnings(g), ahead: new Map() };
+  const names = whoIsNamed(g);
+  const now: Known = { token, count, names, standing: whoStands(g, names), turnings: whichTurnings(g), ahead: new Map() };
   kept.set(ow, now);
   return now;
 }
@@ -124,23 +126,39 @@ function deedsTo(who: string): readonly string[] {
 export const wrongsTo = (g: Told, who: string): readonly string[] => deedsTo(who).filter((id) => deedDone(g, id) && !isTurned(g, id));
 export const wronged = (g: Told, who: string): boolean => wrongsTo(g, who).length > 0;
 
-/** Whether somebody was of use to: stood by in an answer, or a favour of theirs done to its end. (Whether something was done to them besides is `wronged`.) */
-const served = (g: Game, who: string, stood: ReadonlySet<string>): boolean => stood.has(who) || favoursOf(who).some((id) => isDone(g, id));
+/** Each once, in the order in which it was done: whoever he stood by, with a word or with the hand, and whoever he put everything right with again. Less whoever is gone, and whom he has wronged since. */
+function whoIsNamed(g: Game): string[] {
+  const seen = new Set<string>();
+  return [...g.overworld!.told].flatMap((key) => {
+    const who = key.startsWith(STOOD) ? key.slice(STOOD.length) : key.startsWith(TURNED) ? DEEDS[key.slice(TURNED.length)]?.about : undefined;
+    if (!who || seen.has(voiceOf(who)) || isGone(g, who) || wronged(g, who)) return [];
+    seen.add(voiceOf(who));
+    return [who];
+  });
+}
+const STOOD = stoodKey('');
+const TURNED = turnedKey('');
 
-function whoStands(g: Game): string[] {
-  const stood = new Set(stoodBy(g));
-  const everybody = [...SPEAKERS.map((s) => s.id), ...[...stood].filter((id) => !SPEAKERS.some((s) => s.id === id))];
+/** The names on the page *Those I stood by* (docs/OUTSIDENESS.md 8.1; counted in standing.ts). A favour alone brings nobody onto it. */
+export const namesStoodBy = (g: Game): readonly string[] => (g.overworld ? known(g).names : []);
+
+/** Whether somebody was of use to: one of those names, or a favour of theirs done to its end. (Whether something was done to them besides is `wronged`.) */
+const served = (g: Game, who: string, named: ReadonlySet<string>): boolean => named.has(voiceOf(who)) || favoursOf(who).some((id) => isDone(g, id));
+
+function whoStands(g: Game, names: readonly string[]): string[] {
+  const named = new Set(names.map(voiceOf));
+  const everybody = [...SPEAKERS.map((s) => s.id), ...names.filter((id) => !SPEAKERS.some((s) => s.id === id))];
   const seen = new Set<string>();
   return everybody
     .filter((id) => {
-      if (isGone(g, id) || seen.has(voiceOf(id)) || !served(g, id, stood) || wronged(g, id)) return false; // (whoever was lost notices nobody's going, whatever one had done for them before)
+      if (isGone(g, id) || seen.has(voiceOf(id)) || !served(g, id, named) || wronged(g, id)) return false; // (whoever was lost notices nobody's going, whatever one had done for them before)
       seen.add(voiceOf(id));
       return true;
     })
     .sort((a, b) => landRank(a) - landRank(b));
 }
 
-/** Who would notice if he did not wake, by the order of the lands: everybody he stood by, and everybody whose favour is done, less those he has wronged and not put it right with. */
+/** Who would notice if he did not wake, by the order of the lands: everybody he stood by or has put things right with, and everybody whose favour is done, less those he has wronged and not put it right with. */
 export const standing = (g: Game): readonly string[] => (g.overworld ? known(g).standing : []);
 
 /** Whether somebody is one of them. */
@@ -151,8 +169,8 @@ export const voices = (g: Game): readonly string[] => (namesRead(g) ? [] : stand
 
 /** The same, those he did most for first: whoever he stood by with a word and with the hand, then by the length of what was done for them. For the key at the Court, which shows seven of them. */
 export function dearest(g: Game): readonly string[] {
-  const stood = new Set(stoodBy(g));
-  const much = (id: string): number => favoursOf(id).filter((q) => isDone(g, q)).reduce((n, q) => n + QUESTS[q]!.stages.length, 0) + (stood.has(id) ? 2 : 0);
+  const named = new Set(namesStoodBy(g).map(voiceOf));
+  const much = (id: string): number => favoursOf(id).filter((q) => isDone(g, q)).reduce((n, q) => n + QUESTS[q]!.stages.length, 0) + (named.has(voiceOf(id)) ? 2 : 0);
   return [...voices(g)].sort((a, b) => much(b) - much(a)); // (at a tie, the order of the lands)
 }
 
@@ -265,15 +283,12 @@ function favour(g: Game, who: string): Ahead | null {
 }
 
 /** Whether a deed can be told of now, to whoever it was done to, and how that stands with them afterwards. */
-function wayBack(g: Game, who: string, deed: string): { stood: boolean } | null {
-  if (!canTurn(g, deed)) return null;
+function wayBack(g: Game, who: string, deed: string): boolean {
+  if (!canTurn(g, deed)) return false;
   for (const id of [who, ...Object.keys(SAME_VOICE).filter((k) => SAME_VOICE[k] === voiceOf(who)), voiceOf(who)]) {
-    const row = asksOf(id)?.inquiries.find((q) => q.turn === deed && stands(g, q, id));
-    if (row) return { stood: !!row.stood };
-    const reply = openQuestion(g, id)?.replies.find((r) => r.turn === deed);
-    if (reply) return { stood: !!reply.stood };
+    if (asksOf(id)?.inquiries.some((q) => q.turn === deed && stands(g, q, id)) || openQuestion(g, id)?.replies.some((r) => r.turn === deed)) return true;
   }
-  return null;
+  return false;
 }
 
 /** Whether what somebody has asked can be answered so that one has stood by them. */
@@ -283,12 +298,8 @@ const canStandBy = (g: Game, who: string, q: Question | null): boolean => !!q &&
 function toVoice(g: Game, who: string): Ahead | null {
   if (isVoice(g, who) || isGone(g, who)) return null;
   const wrongs = wrongsTo(g, who);
-  const stood = new Set(stoodBy(g));
-  if (wrongs.length) {
-    const back = wrongs.map((id) => wayBack(g, who, id));
-    if (back.some((b) => !b)) return null;
-    const after = back.some((b) => b!.stood) || served(g, who, stood) ? 0 : favour(g, who)?.cost;
-    return after === undefined ? null : { need: 'voices', how: 'right', cost: wrongs.length * ERRANDS_OF.talk + after, who, deed: wrongs[0]! };
+  if (wrongs.length) { // (whoever has had it all put right stands by him, and asks nothing more for it: 2027-01-02)
+    return wrongs.every((id) => wayBack(g, who, id)) ? { need: 'voices', how: 'right', cost: wrongs.length * ERRANDS_OF.talk, who, deed: wrongs[0]! } : null;
   }
   if (canStandBy(g, who, openQuestion(g, who))) return { need: 'voices', how: g.overworld!.met.has(who) ? 'answer' : 'ask', cost: ERRANDS_OF.talk, who };
   return favour(g, who);
