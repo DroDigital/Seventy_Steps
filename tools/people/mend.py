@@ -68,7 +68,7 @@ class Page:
 # The investigator's leathers, as their tint against their light (Oklab's a and b over its L): his belt is of one hide with the strap and the satchel he carries
 # (tools/player/body/surface.py `tan`), his boots the quieter one that is on their own fronts, a little stronger.
 TAN = np.array([0.110, 0.136])
-BOOT = np.array([0.072, 0.104])
+BOOT = np.array([0.063, 0.102])
 # His belt, all round him from the middle of his back (-pi) over his right side to it again: the height of its upper and its lower edge there, by his own height.
 BELT = np.array([[-3.142, 0.6325, 0.6093], [-2.44, 0.6350, 0.6112], [-1.75, 0.6361, 0.6121], [-1.05, 0.6343, 0.6110], [-0.38, 0.6313, 0.6082],
                  [0.40, 0.6290, 0.6069], [1.15, 0.6293, 0.6070], [1.95, 0.6300, 0.6075], [2.60, 0.6318, 0.6085], [3.142, 0.6325, 0.6093]])
@@ -138,10 +138,10 @@ def cloth(p):
 
 def legs(p):
     """The investigator's trousers below his coat, which the generator left nearly black: khaki again, and as light as they have always been, so that their folds are seen."""
-    of = p.on & (p.at[..., 1] > 0.118) & (p.at[..., 1] < 0.45)
+    of = p.on & (p.at[..., 1] > 0.118) & (p.at[..., 1] < 0.29)  # (above, the coat hides them, and lies nearer to them than they are wide)
     at = p.at[of]
     x, back, far = LEGS
-    share = ramp(0.126, 0.134, at[:, 1]) * ramp(far + 0.002, far - 0.002, np.hypot(np.abs(at[:, 0]) - x, at[:, 2] - back))
+    share = ramp(0.1295, 0.1325, at[:, 1]) * ramp(0.284, 0.276, at[:, 1]) * ramp(far + 0.002, far - 0.002, np.hypot(np.abs(at[:, 0]) - x, at[:, 2] - back))
     ok = lab(p.rgb[of])
     L = 0.345 * np.power(np.maximum(ok[:, 0], 0.05) / 0.215, 1.15)
     L = np.minimum(L, 0.50 + 0.35 * (L - 0.50))
@@ -169,23 +169,34 @@ def head(p):
     at, way, ok = p.at[of], p.way[of], lab(p.rgb[of])
     L = np.maximum(ok[:, 0], 0.03)
     red = ok[:, 1] / L
-    # his hair
-    share = ramp(0.085, 0.115, red) * ramp(0.40, 0.32, L) * ramp(0.040, 0.030, at[:, 2]) * ramp(0.868, 0.874, at[:, 1])
-    light = 1.45 * L
+    # his hair: behind his ears down to the line of his nape, and above them and before them what is as dark as hair
+    x, y, z = at.T
+    behind = ramp(-0.008, -0.014, z) * ramp(-0.002, 0.002, y - np.maximum(0.898 + 0.52 * (z + 0.009), 0.884)) * ramp(0.38, 0.30, L)
+    beside = ramp(0.036, 0.028, z) * ramp(0.898, 0.903, y) * ramp(0.27, 0.19, L)
+    whisker = ramp(0.034, 0.028, z) * ramp(0.010, 0.014, z) * ramp(0.890, 0.896, y) * ramp(0.42, 0.34, L) * ramp(0.095, 0.115, red)
+    share = np.maximum(np.maximum(behind, beside) * ramp(0.055, 0.080, red), whisker)
+    light = L * (1 + 0.45 * ramp(0.27, 0.17, L))
     ok += (np.column_stack([light, light[:, None] * BROWN]) - ok) * share[:, None]
     # the band of his hat, but for what shines on it
-    top = 0.9455 + 0.0085 * np.clip((0.085 - at[:, 2]) / 0.17, 0, 1)
-    share = ramp(top + 0.0006, top - 0.0006, at[:, 1]) * ramp(0.925, 0.929, at[:, 1]) * ramp(0.62, 0.50, np.abs(way[:, 1])) * ramp(1.06, 1.0, np.hypot(at[:, 0] / 0.073, (at[:, 2] - 0.006) / 0.094))
-    share *= ramp(0.47, 0.40, L)
+    back = np.clip((0.066 - z) / 0.12, 0, 1)
+    round_ = np.hypot(x / 0.0525, (z - 0.006) / 0.060)
+    share = ramp(0.0005, -0.0005, y - 0.9485 - 0.008 * back) * ramp(-0.001, 0.001, y - 0.929 - 0.009 * back) * ramp(0.90, 0.94, round_) * ramp(1.20, 1.14, round_)
+    share *= ramp(0.72, 0.60, np.abs(way[:, 1])) * ramp(0.48, 0.41, L)
     light = 0.62 * L
     ok += (np.column_stack([light, light[:, None] * BAND]) - ok) * share[:, None]
-    # his face: its light and its shadow as they are, drawn harder
-    whole = np.zeros(p.on.shape, np.float32)
-    skin = np.zeros(p.on.shape, np.float32)
-    whole[of] = np.log(np.maximum(ok[:, 0], 0.05))
-    skin[of] = ramp(0.045, 0.065, red) * ramp(0.20, 0.28, L) * ramp(-0.020, 0.0, at[:, 2]) * ramp(0.925, 0.915, at[:, 1])
-    about = (p.even(whole * skin, 34) / np.maximum(p.even(skin, 34), 1e-3))[of]
-    ok[:, 0] *= np.exp(0.65 * np.clip(whole[of] - about, -0.5, 0.35) * skin[of])
+    # his face: its light and its shadow as they are, drawn harder, against how light his face is about each place
+    skin = ramp(0.045, 0.065, red) * ramp(0.20, 0.28, L) * ramp(-0.020, 0.0, z) * ramp(0.925, 0.915, y)
+    light = np.log(np.maximum(ok[:, 0], 0.05))
+    some = np.flatnonzero(skin > 0.5)
+    some = some[np.random.default_rng(8).choice(len(some), min(len(some), 24000), replace=False)]
+    far, which = cKDTree(at[some]).query(at[some], k=1200, workers=-1)
+    weight = np.exp(-(far / 0.011) ** 2)
+    about = (light[some][which] * weight).sum(1) / weight.sum(1)
+    near, which = cKDTree(at[some]).query(at, k=8, workers=-1)
+    weight = 1 / (near + 0.0005) ** 2
+    about = (about[which] * weight).sum(1) / weight.sum(1)
+    harder = 0.75 * np.clip(light - about, -0.5, 0.30)
+    ok[:, 0] = np.where(ok[:, 0] * np.exp(harder) > 0.80, np.maximum(ok[:, 0], 0.80 + 0.35 * (ok[:, 0] * np.exp(harder) - 0.80)), ok[:, 0] * np.exp(harder)) * skin + ok[:, 0] * (1 - skin)
     p.rgb[of] = shown(ok)
 
 
@@ -199,7 +210,7 @@ def road(p):
     rough = lambda wide, seed: fbm(at * 1.8, wide, seed)
     hem = np.clip(ramp(0.355, 0.245, at[:, 1]) * (0.35 + 1.3 * (rough(0.05, 9) - 0.32)), 0, 0.75) * (1 - leg) * (1 - boot)
     ends = np.clip(ramp(0.29, 0.19, at[:, 1]) * (0.25 + 1.2 * (rough(0.05, 13) - 0.4)), 0, 0.5) * leg * (1 - boot)
-    soles = np.clip(ramp(0.095, 0.0, at[:, 1]) * (0.4 + 1.2 * (rough(0.03, 11) - 0.35)), 0, 0.7) * boot
+    soles = np.clip(ramp(0.095, 0.0, at[:, 1]) * (0.4 + 1.2 * (rough(0.03, 11) - 0.35)), 0, 0.5) * boot
     share = (hem + ends + soles)[:, None]
     light = p.rgb[of] @ LIGHT
     weave = light / np.maximum(p.even(np.where(p.on, p.rgb @ LIGHT, 0), 10)[of], 4.0)  # (the cloth's own grain and folds show in it)
@@ -262,7 +273,7 @@ def leathers(p):
     y = p.at[..., 1]
     # the boots
     of = p.on & (y < 0.135)
-    tinted(p, of, ramp(0.128, 0.114, y[of]), BOOT, 1.0)
+    tinted(p, of, ramp(0.1325, 0.1295, y[of]), BOOT, 1.08)
     # the belt: what is outermost at its height, between its edges
     of = p.on & (y > 0.600) & (y < 0.642) & (np.abs(p.at[..., 0]) < 0.16)
     at = p.at[of]
