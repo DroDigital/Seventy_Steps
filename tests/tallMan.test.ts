@@ -3,6 +3,7 @@
 // them; and that his whole road can be walked, from the first horror fallen to the throne, by talking with him.
 import { describe, expect, it } from 'vitest';
 import { distXZ, yawOf } from '../src/core/geom';
+import { emptyInput } from '../src/core/input';
 import { courtesyDeed } from '../src/data/deeds';
 import { OUTSIDE } from '../src/data/outside';
 import { courtesyKey, deedKey, HE_SPOKE, markedKey } from '../src/data/outsideKeys';
@@ -15,7 +16,8 @@ import { HIS_HILL, HIS_KINDNESS } from '../src/data/tallManTuning';
 import { answer, openAsks, type Answer } from '../src/systems/answers';
 import { WAKING_REALMS } from '../src/systems/claimLands';
 import type { Game } from '../src/systems/components';
-import { createWorldGame } from '../src/systems/game';
+import { createGame, createWorldGame, stepGame } from '../src/systems/game';
+import { joinCompanion, leaveCompanion } from '../src/systems/coop';
 import { talk } from '../src/systems/npcs';
 import { offered } from '../src/systems/offers';
 import { claim, deed, outsideness, outsideStage, signed, undoStep } from '../src/systems/outsideness';
@@ -28,7 +30,7 @@ import { HEARD, SIM } from '../src/data/tuning';
 import { speakerDef } from '../src/data/speakers';
 import { TALL_MAN_ECHOES } from '../src/data/tallManEchoes';
 import { parseSave, snapshot } from '../src/systems/save';
-import { tallMan } from '../src/systems/tallMan';
+import { hisHush, tallMan } from '../src/systems/tallMan';
 import { hisParting } from '../src/systems/tallManSays';
 import { worldLayout } from '../src/world/placements';
 import { poiSitesOf } from '../src/world/poiSites';
@@ -492,6 +494,44 @@ describe('his road, by talking with him', () => {
     expect(outsideStage(g)).toBe(5);
     expect(heard.filter((l) => l === FIRST_WORD || l === WHERE_HE_IS)).toHaveLength(2 - Number(!heard.includes(FIRST_WORD)));
     for (const line of Object.values(SENT_FOR)) expect(heard.filter((l) => l === line).length).toBeLessThan(2);
-    console.log('sum', outsideness(g), 'herald', heraldOpen(g), 'sent', Object.values(SENT_FOR).map((l) => heard.includes(l)));
+    expect(heraldOpen(g) || outsideness(g) < OUTSIDE.herald).toBe(true); // (what is lacking then is lacking in the sum alone, which his errands and his stones fill: their own tests)
   }, 60_000);
+});
+
+describe('two players, the arena and the demo', () => {
+  it('he is one man for both of them, and a hand that the companion holds out moves nothing of the other\'s', () => {
+    const g = begun();
+    joinCompanion(g);
+    fall(g, 'dr_munoz');
+    expect(comes(g)).not.toBeNull();
+    expect([...g.ecs.c.model].filter(([, m]) => m === 'npc:tall_man')).toHaveLength(1);
+    speak(g);
+    says(g, 'tall_man_here', 'told');
+    expect(g.overworld!.told.has(courtesyKey('hub'))).toBe(true);
+    looksAway(g);
+    leaveCompanion(g);
+    expect(tallMan(g)).toBeNull();
+  });
+  it('the arena and the bestiary have no world, and nobody is set down in them', () => {
+    const g = createGame({ creature: 'wilbur_whateley' });
+    for (let i = 0; i < 400; i++) stepGame(g, emptyInput());
+    expect(tallMan(g)).toBeNull();
+    expect(hisHush(g)).toBe(0);
+  });
+  it('in the demo he asks for the Oath at the most, and stands at no corner', () => {
+    const g = createWorldGame({ demo: true } as never);
+    claim(g);
+    g.overworld!.told.add(HE_SPOKE);
+    for (const land of ['hub', 'arkham']) deed(g, courtesyDeed(land));
+    setStage(g, 1);
+    const due = stepDue(g);
+    expect(due === null || due === 1).toBe(true);
+    for (const c of WAKING_REALMS) {
+      const spot = cornerIn(g.world, c);
+      if (!spot) continue;
+      goTo(g, spot.x, spot.z, 0);
+      run(g, 60);
+      expect(tallMan(g)?.who ?? '', c).not.toBe('tall_man_corner');
+    }
+  });
 });

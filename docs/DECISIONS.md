@@ -9683,3 +9683,15 @@ Whoever waits at a place has a lantern beside them, and it ate their faces: a la
 ### 2027-01-02, forty levels for thirty
 
 With the people who wait at the places and their quests, whoever did all that the world asks had bought the last of the ninety levels before the last lands, and from then on Echoes were worth nothing to them, on that journey or any after. There are forty of each now. A horror's fight hardly knows it: what is past its standing counts for next to nothing there, as it has since the rebalance, so these ten are for the road. The bar of Vigour grows with them and keeps clear of the compass, also in the smallest picture (looked at, 1280 × 720 and 640 × 360).
+
+### 2027-01-02, the tall man stands in the world
+
+His road had all its words and rules, and nobody to go it with: he stood nowhere but at the Court. What was chosen, and why:
+
+- **One man, never two.** He is set down where nobody can see it and taken away the same, by what fell, on Meadow Hill, and from the Oath on behind one's back at a town's corner. Nothing lights him, rings him or marks him on the screen: what tells of him is what stops, the crickets and the frogs, by degrees within twelve metres.
+- **His body is the investigator's own**, cut anew while the game runs (no file, nothing bought): a head taller and leaner, with hands and a head of a grown man's size, the coat buttoned to the chin, and a wider brim that leaves his mouth and chin to the lamp. He wears that coat on purpose, so one has to know it.
+- **He does what he says as he says it** (`data/tallManActs.ts`): his hand is open until it is answered and comes no nearer than that; he bows by an inch to a no; he points once, with the whole arm, and his arm stays; for the name he comes a step nearer, puts both hands behind him and bends down, and for two seconds the world has no sound. He touches nobody. Whatever one throws at him he looks at first, and then at whoever threw it.
+- **He asks about somebody only when one has met them**, so that no question of his is about a stranger.
+- **What he says beside the throne replaced the three taps on E**; the ending itself is as it was, from its first frame on.
+- **His errands and the white stones are not built yet** (`HIS_WORK`): until they are, somebody who turned down all that he asked may not fill the page, and he says *Not tonight.* to whoever asks for work.
+
