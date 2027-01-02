@@ -19,4 +19,6 @@ export const VOCABULARY: ReadonlySet<string> = new Set([
   'axe',
   // the Mi-Go's brain cylinders, a wall item the engine draws (render/loreItems); the dungeon of that id is cut by its own table
   'cylinders',
+  // what stands at the far realms' horizons or goes on their seas (data/skylines.ts, data/seaSights.ts), and plain words of the demo's own texts, layouts and poses
+  'galleys', 'crown', 'watchers', 'madness', 'columns', 'monolith', 'lattice', 'seated',
 ]);
