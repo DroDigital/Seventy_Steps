@@ -1,0 +1,283 @@
+diff --git a/src/data/motion/bosses/whisperer_eldritch.ts b/src/data/motion/bosses/whisperer_eldritch.ts
+index 6af004ccc..b1c91b52f 100644
+--- a/src/data/motion/bosses/whisperer_eldritch.ts
++++ b/src/data/motion/bosses/whisperer_eldritch.ts
+@@ -4,8 +4,10 @@
+  * How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
+  */
+ 
++import { allGathered } from '../gathers';
+ import { HANGING } from '../motionKinds';
+ import type { Motion, MotionAdd, MotionStroke } from '../motionTypes';
++import { allAtOnce } from '../strokes';
+ 
+ const [ABDOMEN, FEELERS, WEB] = [/^abd[1-4]$/, /^feel[LMR]\d$/, /^wingF\d[LR]$/];
+ 
+@@ -78,34 +80,47 @@ export const MOTION: Motion = {
+       { bones: /^thorax$/, turn: [4, 0, 0], beats: 2, from: -0.06, to: 0.94 },
+     ] }],
+     idle: heave(160),
+-    // It puts its head out at you and lays it over, one nipper before it; and with the voice its wings buzz and its hanging body throbs.
++    // It shuts like a fist: wings about its front, every limb and the tail drawn up under it, the head bowed in between. Then it is open all at once, the head thrust out at you and laid over; and with the voice its wings
++    // buzz and its hanging body throbs, until it lets go and sinks.
+     whisperer_buzz: [
+-      { from: 2, to: 86, does: [
+-        { bones: /^thorax$/, turn: [13, 7, 10], move: [0, -0.012, 0.03], hold: 0.45 },
+-        { bones: /^head$/, turn: [3, 3, 6], from: 0.08, hold: 0.45 },
+-        { bones: ABDOMEN, turn: [-8, 0, 4], from: 0.05, hold: 0.45, late: 0.03 },
+-        { bones: /^legAL1$/, turn: [-26, -12, 0], side: 'own', from: 0.06, hold: 0.4 },
+-        { bones: /^legAL3$/, turn: [-24, 0, -10], side: 'own', from: 0.1, hold: 0.4 },
+-        { bones: /^legAR[12]$/, turn: [5, 0, 9], side: 'own', from: 0.1, hold: 0.4 },
+-        { bones: /^leg[BC]L[13]$/, turn: [-12, 0, -9], side: 'own', from: 0.08, hold: 0.4, late: 0.04 },
+-        { bones: FEELERS, turn: [-7, 5, 0], side: 'own', beats: 4, from: 0.12, hold: 0.4, late: 0.05 },
++      { from: 0, to: 30, does: allGathered([
++        { bones: /^wingArm[LR]$/, turn: [0, -46, -62], side: 'pair', from: 0.04 },
++        { bones: WEB, turn: [0, -14, -16], side: 'pair', from: 0.1, to: 0.97 },
++        { bones: /^thorax$/, turn: [22, 0, 0], move: [0, -0.045, -0.035] },
++        { bones: /^head$/, turn: [20, 0, 0], from: 0.12 },
++        { bones: ABDOMEN, turn: [-17, 0, 0], from: 0.06, late: 0.02 },
++        { bones: /^legA[LR]1$/, turn: [-22, -34, -20], side: 'pair', from: 0.08 },
++        { bones: /^legA[LR]3$/, turn: [-58, 0, -18], side: 'pair', from: 0.14 },
++        { bones: /^leg[BC][LR]1$/, turn: [-46, 0, -14], side: 'pair', from: 0.1, late: 0.02 },
++        { bones: /^leg[BC][LR]3$/, turn: [-58, 0, -12], side: 'pair', from: 0.16 },
++        { bones: /^head$/, turn: [0, 0, 0], size: [0.1, 0.08, 0.1], from: 0.2 },
++      ], 0.5, 0.13) },
++      { from: 25, to: 86, does: [
++        ...allAtOnce([
++          { bones: /^thorax$/, turn: [15, 7, 9], move: [0, 0.03, 0.045] },
++          { bones: /^head$/, turn: [-6, 4, 11], from: 0.02 },
++          { bones: /^wingArm[LR]$/, turn: [0, 16, 15], side: 'pair' },
++          { bones: ABDOMEN, turn: [9, 0, 3], from: 0.03, late: 0.02 },
++          { bones: /^legA[LR]1$/, turn: [6, 14, 34], side: 'pair', from: 0.01 },
++          { bones: /^legA[LR]3$/, turn: [-16, 0, 12], side: 'pair', from: 0.03 },
++          { bones: /^leg[BC][LR]1$/, turn: [14, 0, 26], side: 'pair', from: 0.02, late: 0.02 },
++        ], 0.05, 0.45),
++        ...beat(8, 9, 0.04, 0.62, 0.6),
++        { bones: /^thorax$/, turn: [2, 9, 7], move: [0.016, 0, 0], beats: 1, from: 0.06, to: 0.85, hold: 0.4 },
++        { bones: /^head$/, turn: [0, -4, -5], beats: 1, from: 0.12, to: 0.9, hold: 0.4 },
++        { bones: /^head$/, turn: [2, 2.5, 0], beats: 9, to: 0.62, hold: 0.6 },
++        { bones: /^head$/, turn: [0, 0, 0], size: [0.07, 0.09, 0.07], beats: 7, to: 0.62, hold: 0.6 },
++        { bones: /^legA[LR]1$/, turn: [-9, 7, 0], side: 'own', beats: 1.5, from: 0.08, to: 0.85, hold: 0.4 },
++        { bones: ABDOMEN, turn: [-4.5, 0, 0], beats: 7, to: 0.66, hold: 0.6, late: 0.03 },
++        { bones: FEELERS, turn: [-9, 6, 0], side: 'own', beats: 5, to: 0.75, hold: 0.4, late: 0.05 },
++        gape(15, 0.02, 0.7, 5),
+       ] },
+-      { from: 20, to: 60, does: [
+-        ...beat(8, 7, 0, 1, 0.6),
+-        { bones: /^thorax$/, turn: [2, 7, 5], move: [0.012, 0, 0], beats: 1, hold: 0.4 },
+-        { bones: /^head$/, turn: [0, -3, 3], beats: 1, from: 0.08, hold: 0.4 },
+-        { bones: /^legA[LR]1$/, turn: [-9, 7, 0], side: 'own', beats: 1.5, from: 0.04, hold: 0.4 },
+-        { bones: ABDOMEN, turn: [-4, 0, 0], beats: 5, hold: 0.6, late: 0.04 },
+-        { bones: /^head$/, turn: [1.5, 2, 0], beats: 7, hold: 0.6 },
+-        gape(11, 0.1, 1, 4),
++      { from: 56, to: 94, does: [ // (spent: it sinks, all of it hanging, and has to beat itself up again)
++        { bones: /^thorax$/, turn: [7, 0, 0], move: [0, -0.05, 0], hold: 0.1 },
++        { bones: /^head$/, turn: [13, 0, -5], from: 0.05, hold: 0.15 },
++        { bones: /^leg[ABC][LR]1$/, turn: [6, 0, -12], side: 'pair', from: 0.05, to: 0.9, hold: 0.1, late: 0.04 },
++        ...beat(-20, 1, 0.1, 1),
+       ] },
+-      { from: 8, to: 66, does: [ // (and it fills for that: limb after limb is drawn up under it, the head swells as it puts on its colours; and it is all let go of at once)
+-        { bones: /^leg[BC][LR]1$/, turn: [-40, 0, -12], side: 'pair', from: 0.05, hold: 0.25, late: 0.07 },
+-        { bones: /^leg[BC][LR]3$/, turn: [-46, 0, -8], side: 'pair', from: 0.1, hold: 0.3, late: 0.06 },
+-        { bones: /^head$/, turn: [0, 0, 0], size: [0.13, 0.1, 0.13], hold: 0.5 },
+-        { bones: /^head$/, turn: [0, 0, 0], size: [0.05, 0.07, 0.05], beats: 5, from: 0.2, hold: 0.6 },
+-      ] },
+-      { from: 62, to: 92, does: [...beat(-20, 1, 0, 1), { bones: /^leg[BC][LR][13]$/, turn: [16, 0, 9], side: 'pair', hold: 0.1, late: 0.04 }] },
+     ],
+     // It coils away from the nipper that is held out, everything that hangs swung the other way; and is carried round after it, limbs flung wide.
+     whisperer_shear: [
+@@ -166,24 +181,39 @@ export const MOTION: Motion = {
+         ...beat(-17, 2.5, 0.02, 0.95),
+       ] },
+     ],
+-    // The head thrown back with every feeler up, one nipper over the other; it buzzes with all of its body, and lets itself down.
++    // It sinks with its nippers crossed low before it and its wings beaten down; and is flung up to its whole length, both nippers and both wings straight over it, the head thrown back with every feeler up. So
++    // it hangs and buzzes with all of its body for its kind to hear, and lets itself down one nipper after the other.
+     summon: [
+-      { from: 2, to: 76, does: [
+-        { bones: /^thorax$/, turn: [-9, -4, -8], move: [0, 0.02, 0], side: 'own', from: 0.06, hold: 0.35 },
+-        { bones: /^head$/, turn: [-6, 0, -5], side: 'own', from: 0.1, hold: 0.35 },
+-        { bones: FEELERS, turn: [-7, 5, 0], side: 'own', beats: 4, from: 0.12, hold: 0.35, late: 0.05 },
+-        { bones: /^legAL1$/, turn: [-16, 0, 12], side: 'own', from: 0.08, hold: 0.35 },
+-        { bones: /^legAR1$/, turn: [12, 0, 10], side: 'own', from: 0.14, hold: 0.35 },
+-        { bones: /^leg[BC][LR]1$/, turn: [-10, 0, 14], side: 'pair', from: 0.1, hold: 0.35, late: 0.05 },
+-        { bones: ABDOMEN, turn: [-8, 0, -5], from: 0.08, hold: 0.35, late: 0.03 },
+-      ] },
+-      { from: 18, to: 58, does: [
+-        ...beat(9, 7, 0, 1, 0.6),
+-        { bones: /^thorax$/, turn: [-4, 5, 5], move: [0, 0.014, 0], beats: 1.5, hold: 0.4 },
+-        { bones: /^legA[LR]1$/, turn: [-10, 0, 8], side: 'own', beats: 1.5, from: 0.06, hold: 0.4 },
+-        { bones: ABDOMEN, turn: [3, 0, 4], beats: 5, hold: 0.6, late: 0.04 },
+-        gape(14, 0, 1, 5),
++      { from: 2, to: 43, does: allGathered([
++        { bones: /^thorax$/, turn: [13, 0, 0], move: [0, -0.07, 0] },
++        { bones: /^head$/, turn: [15, 0, 0], from: 0.08 },
++        { bones: /^legAL1$/, turn: [-6, -52, -66], side: 'own', from: 0.05 },
++        { bones: /^legAR1$/, turn: [-16, 44, 58], side: 'own', from: 0.12 },
++        { bones: /^legA[LR]3$/, turn: [-26, 0, -16], side: 'pair', from: 0.16 },
++        { bones: /^wingArm[LR]$/, turn: [0, 12, -56], side: 'pair', from: 0.08 },
++        { bones: WEB, turn: [0, 0, -18], side: 'pair', from: 0.14, to: 0.98 },
++        { bones: /^leg[BC][LR]1$/, turn: [-30, 0, -8], side: 'pair', from: 0.1, late: 0.03 },
++        { bones: ABDOMEN, turn: [-11, 0, 0], from: 0.1, late: 0.02 },
++      ], 0.5, 0.11) },
++      { from: 38, to: 80, does: [
++        ...allAtOnce([
++          { bones: /^thorax$/, turn: [-17, 0, 0], move: [0, 0.07, 0] },
++          { bones: /^head$/, turn: [-15, 0, -4], from: 0.02 },
++          { bones: /^legA[LR]1$/, turn: [-4, 8, 34], side: 'pair' },
++          { bones: /^legA[LR]3$/, turn: [22, 0, 10], side: 'pair', from: 0.03 },
++          { bones: /^wingArm[LR]$/, turn: [0, 8, 22], side: 'pair' },
++          { bones: ABDOMEN, turn: [8, 0, 0], from: 0.04, late: 0.02 },
++          { bones: /^leg[BC][LR]1$/, turn: [16, 0, 10], side: 'pair', from: 0.03, late: 0.03 },
++        ], 0.07, 0.4),
++        ...beat(11, 7, 0.06, 0.72, 0.6),
++        { bones: /^thorax$/, turn: [0, 5, 6], move: [0, 0.012, 0], beats: 1.5, from: 0.08, to: 0.85, hold: 0.4 },
++        { bones: /^head$/, turn: [3, 3, 0], beats: 8, from: 0.04, to: 0.7, hold: 0.6 },
++        { bones: /^legA[LR]1$/, turn: [-10, 0, 9], side: 'own', beats: 2, from: 0.08, to: 0.8, hold: 0.4 },
++        { bones: ABDOMEN, turn: [4, 0, 5], beats: 6, to: 0.72, hold: 0.6, late: 0.04 },
++        { bones: FEELERS, turn: [-18, 6, 0], side: 'own', from: 0.02, to: 0.85, hold: 0.5, late: 0.03 },
++        gape(18, 0, 0.8, 6),
+       ] },
++      { from: 62, to: 90, does: [{ bones: /^legAL1$/, turn: [10, 0, 24], side: 'own', hold: 0.2 }, { bones: /^head$/, turn: [8, 0, 6], hold: 0.2 }] },
+     ],
+     // As it is out: the head shaken free, one great limb let down before the other, the wings shaken out.
+     whisperer_unfold: [
+@@ -214,29 +244,47 @@ export const MOTION: Motion = {
+         { bones: ABDOMEN, turn: [-6, 0, 10], from: 0.05, hold: 0.15, late: 0.05 },
+       ] },
+     ],
+-    // Dying it is thrown over on one wing, and goes down on its limbs shaking; and it gets up from there on two wings that are no longer together.
++    // Dying it is thrown over and its left wing fails: that shuts, and it goes down upon its limbs, which fold under it. What goes up again (its kind leaves nothing behind it) is hauled up by the one wing it has left, a
++    // lurch to each beat and half of that lost again: it hangs from that shoulder on one side, comes round and round, and neither its head nor anything else of it is held up by itself any more.
+     death: [
+       { from: 2, to: 30, does: [
+-        { bones: /^thorax$/, turn: [0, 9, 13], side: 'own', hold: 0.25 },
+-        { bones: /^head$/, turn: [0, -4, -8], from: 0.06, beats: 1.5, hold: 0.3 },
++        { bones: /^thorax$/, turn: [0, 9, 15], side: 'own', hold: 0.2 },
++        { bones: /^head$/, turn: [0, -4, -9], from: 0.06, beats: 1.5, hold: 0.3 },
+         { bones: /^leg[ABC][LR]1$/, turn: [-14, 0, 12], beats: 2, side: 'own', hold: 0.3, late: 0.05 },
+         { bones: /^leg[ABC][LR]3$/, turn: [-20, 0, 0], beats: 2, from: 0.05, side: 'own', hold: 0.3 },
+         { bones: /^wingArmR$/, turn: [0, 0, 24], side: 'own', from: 0.1, beats: 1.5, hold: 0.3 },
+       ] },
+-      { from: 24, to: 52, does: [
+-        { bones: /^head$/, turn: [2, 5, 9], beats: 3, hold: 0.3 },
+-        { bones: /^thorax$/, turn: [0, 0, -7], side: 'own', hold: 0.3 },
+-        { bones: /^leg[BC][LR]1$/, turn: [9, 0, 8], beats: 3, side: 'own', hold: 0.3 },
+-        { bones: ABDOMEN, turn: [-4, 0, 7], beats: 2, late: 0.05, hold: 0.3 },
+-        gape(18, 0, 1, 2.5),
++      { from: 12, to: 150, does: [
++        { bones: /^wingArmL$/, turn: [0, 30, -84], side: 'own', hold: 0.72 },
++        { bones: /^wingF1L$/, turn: [0, 34, -34], side: 'own', from: 0.02, hold: 0.7 },
++        { bones: /^wingF2L$/, turn: [0, 22, -24], side: 'own', from: 0.03, hold: 0.7 },
++        { bones: /^wingF3L$/, turn: [0, 10, -14], side: 'own', from: 0.04, hold: 0.7 },
++      ] },
++      { from: 20, to: 50, does: [ // down on what it has to stand on, which gives
++        { bones: /^thorax$/, turn: [16, 0, -16], move: [0.01, -0.13, 0.02], side: 'own', hold: 0.3 },
++        { bones: /^head$/, turn: [20, 0, -12], from: 0.14, hold: 0.3 },
++        { bones: /^leg[ABC][LR]1$/, turn: [-30, 0, 30], side: 'pair', from: 0.1, hold: 0.3, late: 0.03 },
++        { bones: /^leg[ABC][LR]3$/, turn: [-50, 0, -20], side: 'pair', from: 0.14, hold: 0.3 },
++        { bones: ABDOMEN, turn: [-10, 0, 8], from: 0.1, hold: 0.3, late: 0.03 },
++        { bones: /^wingArmR$/, turn: [0, 0, 16], side: 'own', beats: 3, from: 0.2, hold: 0.3 },
++      ] },
++      { from: 36, to: 150, does: [
++        { bones: /^thorax$/, turn: [6, 0, -38], side: 'own', hold: 0.7 }, // (it hangs by its right shoulder)
++        { bones: /^head$/, turn: [32, 0, -24], side: 'own', from: 0.03, hold: 0.66 },
++        { bones: /^legA[LR]1$/, turn: [14, 0, 10], side: 'own', from: 0.02, hold: 0.66 },
++        { bones: /^legA[LR]3$/, turn: [20, 0, 0], side: 'own', from: 0.04, hold: 0.66 },
++        { bones: /^leg[BC][LR]1$/, turn: [22, 0, 14], side: 'own', from: 0.04, hold: 0.66 },
++        { bones: /^leg[BC][LR]3$/, turn: [26, 0, 0], side: 'own', from: 0.06, hold: 0.66 },
++        { bones: ABDOMEN, turn: [7, 0, 9], from: 0.05, hold: 0.66, late: 0.02 },
+       ] },
+-      { from: 44, to: 80, does: [
+-        { bones: /^thorax$/, turn: [3, -5, -10], side: 'own', beats: 1, hold: 0.2 },
+-        { bones: /^head$/, turn: [5, 0, 7], from: 0.1, hold: 0.3 },
+-        { bones: /^wingArmL$/, turn: [0, 0, 12], side: 'own', from: 0.1, hold: 0.3 }, // (that one is held half up, and no longer goes with the other)
+-        { bones: ABDOMEN, turn: [-3, 0, -8], beats: 1, late: 0.06, hold: 0.2 },
+-        { bones: /^leg[ABC][LR]1$/, turn: [10, 0, 9], beats: 1.5, from: 0.08, side: 'own', late: 0.05, hold: 0.2 },
++      { from: 38, to: 84, does: [
++        { bones: /^thorax$/, turn: [0, -16, 9], move: [0, 0.05, 0], side: 'own', beats: 2, hold: 0.5 },
++        { bones: /^head$/, turn: [-9, 0, 10], beats: 2, from: 0.08, hold: 0.5 },
++        { bones: /^wingArmR$/, turn: [0, 0, -20], side: 'own', beats: 2, hold: 0.5 },
++        { bones: /^leg[ABC][LR]1$/, turn: [-10, 0, 9], side: 'own', beats: 2, from: 0.06, hold: 0.5, late: 0.05 },
++        { bones: ABDOMEN, turn: [-6, 0, 7], beats: 2, from: 0.06, hold: 0.5, late: 0.05 },
+       ] },
++      { from: 44, to: 220, does: [{ bones: /^thorax$/, turn: [0, -75, 0], side: 'own', hold: 0.5 }] },
+     ],
+   },
+   hurt: { // it weighs little and stands on nothing: a blow drives the whole of it through the air and it swings back under its wings; what was struck is snatched in, and the rest answers for it
+diff --git a/src/data/motion/gathers.ts b/src/data/motion/gathers.ts
+new file mode 100644
+index 000000000..5ca6d9940
+--- /dev/null
++++ b/src/data/motion/gathers.ts
+@@ -0,0 +1,38 @@
++/**
++ * The other way about from `atOnce` (strokes.ts): what is gathered slowly and let go of at once (docs/BOSS_MOTION.md). A body coils by and by,
++ * part after part, and is open in a few frames; one stroke alone goes out and comes back at nearly the same pace (life/gesture.ts). Data only.
++ */
++
++import type { MotionStroke } from './motionTypes';
++
++const RISE = 0.42; // of what a stroke does not hold, how much is its going out (life/gesture.ts)
++const MOST = 12; // strokes one is made of, at the most
++
++const share = ([x, y, z]: readonly [number, number, number], k: number): readonly [number, number, number] => [x * k, y * k, z * k];
++
++/**
++ * `stroke`, but it takes `rises` of the whole gesture's time to come on, and `goes` of it to be let go of at its end. It is so many small ones,
++ * each of which sets out a little after the last, and all of which are let go of together.
++ */
++export function gathered(stroke: MotionStroke, rises = 0.35, goes = 0.08): readonly MotionStroke[] {
++  const [from, to] = [stroke.from ?? 0, stroke.to ?? 1];
++  const whole = goes / (1 - RISE); // what each of them does not hold, of the gesture's time
++  const up = whole * RISE;
++  const many = Math.max(1, Math.min(MOST, Math.round((2 * (rises - up)) / up) + 1));
++  const apart = many > 1 ? Math.max(0, rises - up) / (many - 1) : 0;
++  return Array.from({ length: many }, (_, i) => {
++    const at = from + i * apart;
++    return {
++      ...stroke,
++      turn: share(stroke.turn, 1 / many),
++      ...(stroke.move && { move: share(stroke.move, 1 / many) }),
++      ...(stroke.size && { size: share(stroke.size, 1 / many) }),
++      from: at,
++      to,
++      hold: Math.max(0, 1 - whole / (to - at)),
++    };
++  });
++}
++
++/** All of `does` so. */
++export const allGathered = (does: readonly MotionStroke[], rises = 0.35, goes = 0.08): readonly MotionStroke[] => does.flatMap((stroke) => gathered(stroke, rises, goes));
+diff --git a/src/data/motion/strokes.ts b/src/data/motion/strokes.ts
+index 84abc14c4..d3b6b25c1 100644
+--- a/src/data/motion/strokes.ts
++++ b/src/data/motion/strokes.ts
+@@ -26,3 +26,27 @@ export function atOnce(stroke: MotionStroke, rises = 0.05, goes = 0.3): readonly
+ 
+ /** All of `does` so, but what goes to and fro: that has its own beat. */
+ export const allAtOnce = (does: readonly MotionStroke[], rises = 0.05, goes = 0.3): readonly MotionStroke[] => does.flatMap((stroke) => (stroke.beats ? [stroke] : atOnce(stroke, rises, goes)));
++
++/**
++ * What a great weight does about a blow (2027-01-02). `first` of it goes with the blow, in `rises` of the gesture's time: that has to be two or three
++ * pictures, and a giant's gesture lasts for a hundred and fifty. The rest of it rolls up behind that and is never at rest: it is furthest
++ * when the first begins to let go. Held at its furthest and quite still, such a body was a statue of its own pain.
++ */
++export function driven(stroke: MotionStroke, first = 0.45, rises = 0.02, goes = 0.34): readonly MotionStroke[] {
++  const from = stroke.from ?? -0.018; // (a gesture is begun a moment before its time: what the blow does waits for nothing)
++  return [...atOnce({ ...part(stroke, first), from }, rises, goes), { ...part(stroke, 1 - first), from, hold: 0.06 }];
++}
++
++/** All of `does` so, but what goes to and fro. */
++export const allDriven = (does: readonly MotionStroke[], first = 0.45, rises = 0.02, goes = 0.34): readonly MotionStroke[] =>
++  does.flatMap((stroke) => (stroke.beats ? [stroke] : driven(stroke, first, rises, goes)));
++
++/** So much of a stroke, and no more of it. */
++function part(stroke: MotionStroke, share: number): MotionStroke {
++  const of = ([x, y, z]: readonly [number, number, number]): readonly [number, number, number] => [x * share, y * share, z * share];
++  const { turn, move, size, morph } = stroke;
++  return {
++    ...stroke, turn: of(turn), ...(move && { move: of(move) }), ...(size && { size: of(size) }),
++    ...(morph && { morph: Object.fromEntries(Object.entries(morph).map(([name, by]) => [name, by * share])) }),
++  };
++}
