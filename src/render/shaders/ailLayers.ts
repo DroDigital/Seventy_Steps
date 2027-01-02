@@ -103,7 +103,12 @@ void main() {
   vFire = vec4(k, aLayer.z * there, 1.0 / max(aLayer.w, 0.05), aLag.w);
   vec2 eye = normalize(cameraPosition.xz - foot.xz + 1e-4);
   float near = dot(vAt.xz, eye);
-  vFront = vec2(smoothstep(-0.05, 0.5, near * vFire.z) * (1.0 - smoothstep(0.75, 1.05, vAt.y / foot.w)), toward);
+  #ifdef AIL_FIGURE
+    float over = smoothstep(0.98, 1.16, vAt.y / foot.w); // (of one in clothes the face and the hat are seen as well)
+  #else
+    float over = smoothstep(0.75, 1.05, vAt.y / foot.w);
+  #endif
+  vFront = vec2(smoothstep(-0.05, 0.5, near * vFire.z) * (1.0 - over), toward);
   vAt.xz = vec2(dot(vAt.xz, vec2(-eye.y, eye.x)), near * 0.25); // (its tongues are as deep as they are seen through: what lies behind another burns as that does, and no gap is seen between two layers)
   vec4 vp = viewMatrix * vec4(wp, 1.0);
   vFog = clamp((length(vp.xyz) - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
