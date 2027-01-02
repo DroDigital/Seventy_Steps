@@ -241,11 +241,12 @@ export function alice(f: Figure): PersonAct {
     // as empty as it was; her own two hands. And her back, which has been straight since the lights went down, sinks by a finger's breadth in a third of a minute, and is drawn up.
     const turn = Math.floor(life.time / WAITS.every);
     const into = life.time - turn * WAITS.every - 1.9 * hash2(SEED, turn, 70);
-    alone += ((m.spoken || m.foe || gives >= 0 || takes >= 0 || (met && seen < 3.5) ? 0 : 1) - alone) * (1 - Math.exp(-dt * 4));
+    alone += ((m.foe || gives >= 0 || takes >= 0 || (met && seen < 3.5) ? 0 : m.spoken ? 0.75 * ramp(m.since, 3.2, 4.4) : 1) - alone) * (1 - Math.exp(-dt * 4));
     const waits = alone * (1 - ease(clamp(2 * ringing))) * hold(into, 0.3, 3.1 + 1.5 * hash2(SEED, turn, 71), 0.75, 0.95);
     const where = [2, 1, 4, 3, 1, 4, 2, 3, 4, 1, 3][turn % 11]!; // (and every time between: the rostrum)
-    if (into < 0.3) free = ![r.ring, r.bag, r.other].some((x) => t > x - 4.6 && t < x + 4); // (a hand that is wanted elsewhere in a moment does not set out for her collar)
+    if (into < 0.3) free = !m.spoken && ![r.ring, r.bag, r.other].some((x) => t > x - 4.6 && t < x + 4); // (a hand that is wanted elsewhere in a moment does not set out for her collar)
     const [door, chairAgain, lapAgain, along] = [1, 2, 3, 4].map((i) => ((where === 4 && !free ? 3 : where) === i ? waits : 0)) as [number, number, number, number];
+    const says = [0.055 * w(21, 0.42), 0.07 * w(22, 0.3), 0.045 * w(23, 0.36), 0.09 * w(24, 0.5)].map((x) => x * talk) as [number, number, number, number]; // her hands lie still while she speaks, and the rest of her does not: toward him, round, to a side, and her head
     const tired = life.time % WAITS.back;
     const sunk = alone * (1 - 0.7 * heeds) * (1 - 0.9 * ease(clamp(ringing))) * (1 - atClasp) * ramp(tired, 1.5, WAITS.back - 3) * (1 - ramp(tired, WAITS.back - 2.2, WAITS.back - 0.8));
 
@@ -257,9 +258,9 @@ export function alice(f: Figure): PersonAct {
     f.body.rotation.set(0.02 - 0.03 * tall + 0.4 * ll[0], legs.yaw + 0.05 * lean, -0.13 * lean + 0.05 * other0 + 0.4 * ll[2], 'YXZ');
     const shoulders = twistWay.step(clamp(wrapAngle(near - legs.yaw), -0.5, 0.5) * heeds * ramp(seen, 0.5, 1.3) * (1 - 0.7 * holds) + 0.42 * round * (n % 2 ? -1 : 1) + 0.2 * beside + 0.3 * lean - 0.34 * door + 0.16 * chairAgain + 0.2 * along * (hash2(SEED, turn, 73) < 0.5 ? -1 : 1), dt);
     f.torso.rotation.set(
-      0.1 - 0.06 * tall + 0.1 * sinks.step(sunk, dt) - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.1 * ringing * (1 - 0.8 * stopped) + 0.1 * lean + 0.13 * smooths + 0.05 * along + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
-      shoulders + 0.4 * lc[1],
-      -0.2 * lean - 0.04 * other0 + 0.5 * lc[2] + 0.012 * w(3, 0.3),
+      0.1 - 0.06 * tall + 0.1 * sinks.step(sunk, dt) - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.1 * ringing * (1 - 0.8 * stopped) + 0.1 * lean + 0.13 * smooths + 0.05 * along + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk + says[0],
+      shoulders + 0.4 * lc[1] + says[1],
+      -0.2 * lean - 0.04 * other0 + 0.5 * lc[2] + 0.012 * w(3, 0.3) + says[2],
       'YXZ',
     );
     tread.stand(f, m.ground, { R: 0.045 * tiptoe, L: 0.04 * tiptoe });
@@ -298,7 +299,7 @@ export function alice(f: Figure): PersonAct {
       sees(heeds * (1 - away) * (1 - 0.95 * waits) * (1 - 0.9 * Math.max(gape, atClasp * 0.7)), theirs);
     }
     if (gives >= 0) sees(hold(gives, GIVES.lays, GIVES.offers, 0.4, 0.5), mouth);
-    gaze.look(f, look, dt, { tilt: 0.1 * chin - 0.07 * talk * (1 - chin) + 0.05 * beside, nod: (line === 2 ? 1.2 * company.nods() : 0) - 0.07 * chin - 0.03 * tall + 0.05 * flinch, quick: heeds && seen < 1 ? 1.35 : 1 });
+    gaze.look(f, look, dt, { tilt: says[3] + 0.1 * chin - 0.07 * talk * (1 - chin) + 0.05 * beside, nod: (line === 2 ? 1.2 * company.nods() : 0) - 0.07 * chin - 0.03 * tall + 0.05 * flinch, quick: heeds && seen < 1 ? 1.35 : 1 });
 
     // The bag, and the glove.
     bag.group.position.copy(stands.at);

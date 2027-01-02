@@ -4,6 +4,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { ASKS } from '../src/data/asks';
+import { CARE_IDS } from '../src/data/careFolk/types';
 import { DEEDS } from '../src/data/deeds';
 import { STAGE_ROWS } from '../src/data/outside';
 import { CONFIDED, standingKey } from '../src/data/outsideKeys';
@@ -21,6 +23,7 @@ import { parseSave, snapshot } from '../src/systems/save';
 import { favour, standingAt, standingDue } from '../src/systems/standing';
 import { lastStanding, setStanding, standsIn } from '../src/systems/standingLever';
 import { landsFallen } from '../src/systems/steps';
+import { byLand, dice, type Manner } from './goodLives';
 import { record } from './worldHelpers';
 
 const STEPS: readonly Standing[] = [0, 1, 2, 3, 4, 5];
@@ -192,6 +195,36 @@ describe('the two roads', () => {
     }
     expect(Object.values(marks(0)).filter(Boolean)).toEqual([]);
     expect([STANDING_ROWS[0].rest, STANDING_ROWS[1].rest, STANDING_ROWS[1].knack], 'the first gives back what the night took, and takes the note that it gave').toEqual([1, 1, false]);
+  });
+
+  it('whoever finds as much as another comes to each step in the same land as the other comes to his', () => {
+    /** In the median of so many lives, the land in which each step is first stood on: six things in ten are found, and one answer in ten is mistaken. */
+    const lands = (his: boolean): number[] => {
+      const at: number[][] = [[], [], [], [], []];
+      for (let seed = 1; seed <= 15; seed++) {
+        const g = begun();
+        const roll = dice(seed * 7919);
+        const manner: Manner = () => (roll() > 0.6 ? 'none' : roll() < 0.1 === his ? 'good' : 'his');
+        const legs = byLand(g, manner, { signs: his, right: () => (!his && roll() < 0.6 ? 1 : 0), rests: 3 });
+        for (const [i, x] of at.entries()) {
+          const n = legs.findIndex((l) => (his ? l.stage : l.stands) > i);
+          x.push(n < 0 ? 99 : n);
+        }
+      }
+      return at.map((x) => x.sort((a, b) => a - b)[7]!);
+    };
+    const [good, evil] = [lands(false), lands(true)];
+    for (const [i, n] of good.entries()) expect(Math.abs(n - evil[i]!), `step ${i + 1}: ${good.join(' ')} against ${evil.join(' ')}`).toBeLessThanOrEqual(1);
+    expect(Math.abs(good.reduce((a, b) => a + b) - evil.reduce((a, b) => a + b)), `${good.join(' ')} against ${evil.join(' ')}`).toBeLessThanOrEqual(1);
+  }, 60000);
+
+  it('whoever has told nobody can still tell it to whom he told nothing, and none of those can be lost', () => {
+    const asked = Object.entries(ASKS).filter(([, a]) => a.questions.some((q) => q.replies.some((r) => r.deed === 'nothing_seen')));
+    expect(asked.length).toBeGreaterThan(8);
+    for (const [who, a] of asked) {
+      expect(a.inquiries.some((q) => q.turn === 'nothing_seen' && q.keeps === CONFIDED), `${who} can be told after all`).toBe(true);
+      expect((CARE_IDS as readonly string[]).includes(who), `${who} is always there`).toBe(false);
+    }
   });
 
   it('what each gives has its counterpart on the other, of one size', () => {

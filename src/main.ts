@@ -3,7 +3,7 @@
  * starts anew), the combat arena (`?arena`, or `?spawn=<id>[&variant=eldritch|boss]` to add a roster
  * creature), `?bestiary`, or the `?look` test. `?debug` shows the debug panel (as the arena does)
  * and exposes the game on `window`; `?outside=<stage>` puts the investigator that far along the Tall
- * Man's path (0 to 5: systems/outsideLever.ts). Settings, the audio engine and the veil outlive the title
+ * Man's path (0 to 5: systems/outsideLever.ts), `?stands=<step>` along the other road (systems/standingLever.ts). Settings, the audio engine and the veil outlive the title
  * screen (shell.ts); the world is made under the veil in steps, a frame drawn between them so its
  * sign breathes and its line fills (loading.ts), and every long jump after passes under it (journeys.ts).
  */

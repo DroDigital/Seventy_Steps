@@ -540,7 +540,7 @@ The author, 2 January 2027: "Creative decisions should ensure both paths are equ
 
 ### 8.1 What it counts
 
-Nobody asks him to sign anything, and nobody in a good coat is standing there. It is counted in people. Every answer and every deed that leaves `stood:<who>` is one name on the journal's page **Those I stood by**, and each name stands there once. A step comes at the next rest.
+Nobody asks him to sign anything, and nobody in a good coat is standing there. It is counted in people. Every answer and every deed that leaves `stood:<who>` is one name on the journal's page **Those I stood by**, and each name stands there once. Whoever was wronged and has had everything put right again is a name there too: on that day he was stood by, and harder than most. Whoever is wronged is off it until then, and a favour done for somebody is none, for it was paid. A step comes at the next rest, one at a rest, so that each has its own morning; from then on it holds for as long as the names do.
 
 | | Names | Lands whose horror has fallen |
 |---|---|---|
@@ -550,7 +550,9 @@ Nobody asks him to sign anything, and nobody in a good coat is standing there. I
 | IV | 8 | 2 |
 | V | 11 | 4 |
 
-These are fitted so that whoever finds as much as another comes to each step in the same land as the other comes to his. Reckoned over lives made up at random: somebody who finds six things in ten, and is mistaken in one answer of ten, has nine names in Arkham and eleven in Providence; the one who does the same the other way is asked for the Oath in Arkham, for the Name in Dunwich, for the Throne in Providence.
+These are fitted so that whoever finds as much as another comes to each step in the same land as the other comes to his. Reckoned over lives made up at random (`tests/standing.test.ts` holds it, and never more than a land apart): somebody who finds six things in ten, and is mistaken in one answer of ten, stands on II in the first town, on III in Arkham, on IV in Dunwich and on V in Providence; the one who does the same the other way has the limbs in his shadow in the first town, and is asked for the Oath in Arkham, for the Name in Dunwich, for the Throne in Providence.
+
+**It begins with the truth.** Nobody stands on any of these steps who has told nobody what he saw. Whoever said *nothing* to the first who asked can go to them as long as the game lasts and say that it was not so (they are all people who cannot be lost); until then the foot of the page says what is wanting: *There is one thing that I have not told anybody.*
 
 **Nobody has both.** With the limbs in his shadow he goes no farther on this road than III; with the Oath, I; from the Secret Name on there is none. It is not lost: as his hand comes free again the step is there again, for the names are. Most will walk a little on both.
 
@@ -831,7 +833,7 @@ other players; Chinese and Russian.
 
 What it must not do: draw from `g.rng` (chance is `hash2` of the seed and a count); read `told` in an inner loop (the stage is cached and refreshed on `Deed`); write anything of the lantern's; add to `data/npcs.ts`; put a screen's blow into the fight when a talk ends by a click. Its programs are made ready while the world loads: **the scene in the sky must not stutter.**
 
-`systems/developerCommands.ts` has `claim`, `outside 0` to `5`, `step 1` to `3`, `road seal`, `road silver_key`, `road herald` (everything that road wants, done at once: for whoever wants to see an ending), `sleepwalk`, and the address `?outside=<stage>`: every stage can be seen in ten minutes.
+`systems/developerCommands.ts` has `claim`, `outside 0` to `5`, `step 1` to `3`, `road seal`, `road silver_key`, `road herald` (everything that road wants, done at once: for whoever wants to see an ending), `sleepwalk`, `stands 0` to `5` (the other road: as many names, lands and rests as a step asks for), and the addresses `?outside=<stage>` and `?stands=<step>`: every stage and every step can be seen in ten minutes.
 
 ## 12. Measured and held
 
