@@ -160,7 +160,8 @@ import { adapted, darkShare, gloomAt } from './world/gloom';
 import { signPlace } from './systems/checkpoints';
 import { createAilFx } from './render/ailFx';
 import { stepAils } from './render/ailShown';
-import { createBladeFx } from './render/bladeCoat';
+import { createBladeFx } from './render/oils/bladeFx';
+import { createOilBursts } from './render/oils/oilBurst';
 import { seesOut } from './world/openings';
 import { hallAt, roofedAt } from './world/terrain';
 import { worldLayout } from './world/placements';
@@ -354,7 +355,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
   const ailFx = createAilFx(game, particles, blood, bossFx.points, (id) => creatures.models.head(id)); // 2026-12-29: what bleeding, poison, fire, frost and delirium do about a body...
-  const bladeFx = createBladeFx(game, particles); // ...and what comes off an oiled blade
+  const bladeFx = createBladeFx(game, particles, scene); // ...and what comes off an oiled blade
+  createOilBursts(game, particles);
   const struckView = createStruckView(); // 2026-12-28: the lens pushed by where he is struck (docs/IMPACT.md §4)
   const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
   const rumble = createRumbleFx(game); // the game felt in the hands: a pad's motors (2026-11-03)

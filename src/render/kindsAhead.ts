@@ -23,6 +23,8 @@ import { footMesh } from './glassGround';
 import { createHalos } from './halos';
 import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
+import { coatKinds } from './oils/coatView';
+import { createHanging } from './oils/hanging';
 import { createParticles } from './particles';
 import type { Ask, Drawn, Into } from './programsAhead';
 import { propMaterial } from './propMeshes';
@@ -189,6 +191,10 @@ export function* kindsAhead(): Generator<Ask> {
   createBloodPools(loose, () => 0);
   loose.add(createHalos(1, 0, true, LOOT_GLINT.sieved).mesh, ...createCorpseLights(1).meshes); // (over what a foe has left, first seen in a fight: its haze, its flame, and that flame to the mist: foeLootViews.ts)
   yield* asksOf(loose);
+  // The oils on a blade: their film, what grows from it and hangs from it, and the blade seen late (render/oils).
+  const oils = new THREE.Scene();
+  oils.add(coatKinds(), createHanging().mesh);
+  yield* asksOf(oils, MIRRORED);
   // The far land and what goes upon the sea, which come from their files as a realm is neared (the moon's map of them is one like the near one's).
   const far = farKinds();
   for (const like of far.seen) yield { like, into: MIRRORED };

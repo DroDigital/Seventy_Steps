@@ -1,6 +1,6 @@
 /**
- * The five afflictions on a body's own surface (2026-12-29, docs/AFFLICTIONS.md §2 "Where it shows"; render/ailShown.ts says how far each has it), and an
- * oil on a blade (§4; render/bladeCoat.ts). One look for him and for them:
+ * The five afflictions on a body's own surface (2026-12-29, docs/AFFLICTIONS.md §2 "Where it shows"; render/ailShown.ts says how far each has it); an oil
+ * on a blade is shaders/bladeOil.ts's. One look for him and for them:
  *   it bleeds from wounds that open one after another, soak what is about them and run down it in threads of its own blood; poison breaks out in a sallow sweat, with the veins standing dark; fire chars it in patches whose
  *   rims creep and glow; rime grows over it from what faces the sky and from its edges, in needles, and takes its colour; and in delirium its outline swims.
  * `ailed` lays them on a lit colour, by where a point is on the body at rest, so that none of it runs about as the body moves. Needs, before it:
@@ -8,6 +8,7 @@
  */
 
 import { AIL_COLOUR } from '../../data/afflictions';
+import { BLADE_OIL_FRAG, BLADE_OIL_HEAD } from './bladeOil';
 
 const rgb = (hex: string): string => `vec3(${[1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(', ')})`;
 
@@ -121,18 +122,13 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
 }
 `;
 
-/** On a figure's own material (render/bladeCoat.ts, render/figureAils.ts): the uniforms. */
+/** On a figure's own material (render/figureAils.ts, render/bladeCoat.ts): the uniforms. */
 export const AILED_FIGURE_HEAD = /* glsl */ `
 #if defined(FIGURE_STONE) && !defined(BLADE_OIL)
 uniform vec4 uAiled; // how far they bleed, are poisoned, burn, are frozen
 uniform vec2 uAiledMind; // how far out of their mind; the height of the ground they stand on
 #endif
-#ifdef BLADE_OIL
-varying vec3 vBlade; // where on the weapon: how far along the steel (0 where it begins, 1 at the point), and in metres along it and across it
-uniform vec4 uOil; // the oil's colour, and how much of it is left
-uniform vec4 uOilOn; // how far along it the cloth has come, how much of its colour lies on it, how far it darkens the steel, how much light it has of its own (and 2 more where it stands as rime)
-#endif
-`;
+${BLADE_OIL_HEAD}`;
 
 /** After the lit colour is made. */
 export const AILED_FIGURE_FRAG = /* glsl */ `
@@ -152,31 +148,4 @@ export const AILED_FIGURE_FRAG = /* glsl */ `
     col = ailed(col, lit, fn, toEye, ailAt, 1.8, has, uAiledMind.x, vec3(0.40, 0.022, 0.022));
   }
 #endif
-#ifdef BLADE_OIL
-  if (uOil.a > 0.004 && vSplat > 0.5) {
-    float along = vBlade.x;
-    float rime = step(1.5, uOilOn.w);
-    float ran = step(0.0, along) * (1.0 - smoothstep(uOilOn.x - 0.03, uOilOn.x + 0.01, along)); // as far as the cloth has laid it
-    // It lies as oil does on steel: a thin stain everywhere, through which the metal and what it mirrors are seen, and on it runs that creep to the point and beads that stand in them.
-    float near = 1.0 - smoothstep(0.5, 1.4, fwidth(vBlade.z) * 105.0 + fwidth(vBlade.y) * 30.0); // (from afar all of it is one colour: nothing finer than a texel, which would only flicker)
-    float runs = mix(0.5, vnoise(vec2(vBlade.y * 8.0 - uTime * 0.11, vBlade.z * 105.0)), 0.25 + 0.75 * near);
-    float beads = mix(0.5, vnoise(vec2(vBlade.y * 46.0 - uTime * 0.2, vBlade.z * 125.0 + 5.0)), near);
-    float left = uOil.a * 1.05;
-    float lies = ran * smoothstep(0.86 - left, 1.10 - left, 0.55 * runs + 0.45 * beads + 0.12); // it thins into streaks as it wears off
-    float deep = lies * smoothstep(0.44, 0.68, 0.6 * runs + 0.4 * beads + 0.07 * uOil.a); // where it stands thick
-    float light = clamp(dot(lit, vec3(0.333)), 0.10, 1.2);
-    float steel = dot(col, vec3(0.333));
-    vec3 stain = mix(vec3(steel), col, 0.3) * (0.70 + 0.68 * uOil.rgb) * (1.0 - uOilOn.z * 0.4); // the steel, seen through it
-    vec3 pool = uOil.rgb * uOil.rgb * (0.16 + 0.78 * light) + uOil.rgb * steel * 0.35 * (1.0 - uOilOn.z); // and the oil's own depth
-    vec3 wet = mix(stain, pool, deep * uOilOn.y);
-    float lip = deep * (1.0 - deep) * 4.0; // the edge of a run catches the light
-    wet += (vec3(0.55) + 0.45 * uOil.rgb) * lip * lip * light * 0.42;
-    float own = (uOilOn.w - 2.0 * rime) * (0.74 + 0.26 * sin(uTime * 3.1 + along * 9.0)); // its own light, where it stands thick: palest in the thickest of it
-    wet += (uOil.rgb + 0.35 * smoothstep(0.7, 1.0, deep) * uOilOn.w) * own * (0.06 + deep);
-    float needle = abs(fract(vBlade.y * 42.0 + vBlade.z * 85.0) - 0.5) * 2.0;
-    float grown = rime * smoothstep(0.50, 0.66, 0.5 * runs + 0.3 * beads + 0.32 * needle); // rime grows on it in needles, with the cold steel between
-    wet = mix(wet, vec3(0.80, 0.92, 1.0) * (0.20 + 0.82 * light) * (0.70 + 0.42 * needle), grown);
-    col = mix(col, wet, lies);
-  }
-#endif
-`;
+${BLADE_OIL_FRAG}`;

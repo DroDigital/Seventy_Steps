@@ -1,10 +1,9 @@
 /**
- * How the five afflictions and the weapon oils look on a blade and on a body (2026-12-29, docs/AFFLICTIONS.md §2 and §4): every number that
- * render/ailFx.ts, render/bladeCoat.ts and shaders/ailed.ts draw them by. Render only; what they do is data/afflictions.ts's to say. Data only.
+ * How the five afflictions look on a body (2026-12-29, docs/AFFLICTIONS.md §2): every number that render/ailFx.ts and shaders/ailed.ts draw
+ * them by; and where the steel of each weapon is (how an oil looks on it is data/oilLook.ts). Render only; what they do is data/afflictions.ts's to say. Data only.
  */
 
 import type { AfflictionId } from './afflictions';
-import type { BladeOilId } from './bladeOils';
 
 /** Where along each weapon's own line its steel is, from the hand's end to the point (metres in the weapon's frame, whose business end is −y). The stick the blade is in takes no oil. */
 export const BLADE_SPAN: Readonly<Record<string, readonly [from: number, to: number]>> = {
@@ -14,32 +13,6 @@ export const BLADE_SPAN: Readonly<Record<string, readonly [from: number, to: num
   rapier: [-0.165, -1.1],
   cutlass: [-0.125, -0.76],
 };
-
-/** An oil on a blade: how wet it looks, how it glows, how far it goes white, and what comes off it a second while it is fresh. */
-export interface OilLook {
-  tint: number; // how much of its own colour it has where it stands thick; where it is thin the steel is seen through it
-  dark: number; // and how far the steel is darkened under it
-  glow: number; // its own light, whatever the night
-  rime: boolean; // it stands on the steel in needles
-  drips: number; // drops off the point and the edge
-  breath: number; // smoke, cold mist, motes
-}
-export const OIL_LOOK: Readonly<Record<BladeOilId, OilLook>> = {
-  leech: { tint: 0.9, dark: 0.35, glow: 0.03, rime: false, drips: 2.6, breath: 0 },
-  aconite: { tint: 0.86, dark: 0.3, glow: 0.05, rime: false, drips: 2, breath: 0.6 },
-  phosphorus: { tint: 0.7, dark: 0.1, glow: 0.45, rime: false, drips: 0.8, breath: 20 },
-  rime: { tint: 0.5, dark: 0, glow: 0.04, rime: true, drips: 0, breath: 17 },
-  moontree: { tint: 0.8, dark: 0.25, glow: 0.16, rime: false, drips: 0.9, breath: 3 },
-};
-
-export const COAT_FX = {
-  thins: 0.45, // the share of itself it has at the end of its minute, before it dries
-  spent: 0.12, // and what is left as the last of it goes
-  flicker: 9, // beats a second as it runs out: the sign that it does
-  trail: 0.8, // how much of the oil's colour the track of a blow takes (render/swingTrails.ts)
-  splash: 7, // drops a landing blow throws off the blade
-  cloth: [[15, 0], [19, 0.13], [23, 0.13], [29, 0.26], [37, 0.66], [46, 1]] as readonly (readonly [frame: number, along: number])[], // how far along the steel the cloth has come, by the frame of the move `coat` (tools/player/clips/coat.py)
-} as const;
 
 /**
  * How a gauge that fills is seen on the body (2027-01-02, asked: the looks "scale smoothly in proportion to the gauge, reaching full intensity at completion and remaining nearly imperceptible at low levels"): its share of the whole, to

@@ -12,6 +12,7 @@
  *   node tools/ail_shots.mjs <out dir> coat [--weapons cane] [--oils leech] [--frames 12,20,28,36,44,50,60]   the cloth run along it
  *   node tools/ail_shots.mjs <out dir> swing [--weapons cane] [--oils ...] [--move light1] [--frames ...]      a blow with each oil
  *   options: --variant eldritch   --realm dreamlands   --far 1.4 (times as far off)   --turn 0.7 (radians round from its front)   --zoom 1.4 (pictures of 400 x 225, times this)
+ *            --steel 0.7 (blade, coat, swing: the lens so many metres from the middle of the steel, which lies across the picture)
  *            --tag name (of the sheet)   --url http://127.0.0.1:5173
  */
 
@@ -96,6 +97,18 @@ async function stage(page, creature) {
         window.fxlab.skip(Math.min(3, left) / 60);
         await new Promise((done) => requestAnimationFrame(done));
       }
+    };
+    const { BLADE_SPAN } = await import('/src/data/ailLook.ts');
+    /** The middle of the steel in his hand, and the way one looks at it from the side, a little from above. */
+    window.__blade = () => {
+      let found = null;
+      window.scene.traverseVisible((o) => { const span = BLADE_SPAN[o.name?.replace('arm:', '')]; if (span && o.name.startsWith('arm:')) found = { o, span }; });
+      if (!found) return null;
+      const e = found.o.matrixWorld.elements, y = (found.span[0] + found.span[1]) / 2;
+      const flat = [e[0], e[1] + 0.12, e[2]], long = Math.hypot(...flat), p = c.transform.get(g.player.id);
+      const mid = [0, 1, 2].map((i) => e[12 + i] + e[4 + i] * y);
+      const away = flat[0] * (mid[0] - p.pos.x) + flat[2] * (mid[2] - p.pos.z) < 0 ? -1 : 1; // (from his far side, so that he is behind it)
+      return { mid, side: flat.map((v, i) => (i === 1 ? Math.abs(v) : v * away) / long) };
     };
     window.__take = async (zoom, crop) => {
       await window.__see(1);
@@ -185,7 +198,7 @@ async function onBody(page, name, his) {
 }
 
 /** `oil` on the weapon in his hand, the move `move` at frame `f`, from close by. */
-const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weapon, oil, move, f, close, far, turn, zoom }) => {
+const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weapon, oil, move, f, close, far, turn, zoom, steel }) => {
   const g = window.game, c = g.ecs.c, p = g.player;
   const id = p.id;
   if (!p.arms.includes(weapon)) (p.arms.push(weapon), (p.reinforced[weapon] ??= 0));
@@ -200,12 +213,16 @@ const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weap
   if (its) { its.pos.x = its.prev.x = t.pos.x + 30; its.pos.z = its.prev.z = t.pos.z - 26; }
   a.guard = !move && close.guard;
   if (move) {
-    if (a.move !== move || a.frame > f) { Object.assign(a, { move: null, frame: 0, hitstop: 0 }); await window.__on(0.4); window.__ail.startMove(a, move); }
+    if (a.move !== move || a.frame > f) { Object.assign(a, { move: null, frame: 0, hitstop: 0 }); await window.__on(0.4); window.__ail.startMove(a, move); if (move === 'coat') p.cloth = oil; }
     while (a.move === move && a.frame < f) await window.__on(Math.min(3, f - a.frame) / 60);
   } else { Object.assign(a, { move: null, frame: 0 }); await window.__on(close.settle); a.guard = close.guard; }
   window.__stand(t.pos.x, t.pos.y, t.pos.z, t.yaw + turn, close.d * far, 1.45, close.aim, close.fov);
+  if (steel) { // the lens stands before the middle of the steel itself, which lies across the picture
+    const at = window.__blade();
+    if (at) window.__eye = { pos: [0, 1, 2].map((i) => at.mid[i] + at.side[i] * steel), at: at.mid, fov: 42 };
+  }
   return window.__take(zoom);
-}, { weapon, oil, move, f, close, far, turn, zoom });
+}, { weapon, oil, move, f, close, far, turn, zoom, steel: Number(flag('--steel', '0')) });
 
 const { page, close } = await openFx(base, mode === 'foe' ? args[2].split(',')[0] : 'ghoul', { variant: flag('--variant', '') });
 if (mode === 'foe') {

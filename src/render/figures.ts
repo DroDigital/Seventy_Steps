@@ -66,7 +66,7 @@ export interface Figure {
   gun?: THREE.Object3D; // the investigator's revolver in the hand, shown only while it is drawn (shot or reload)...
   beltOil?: THREE.Mesh; // separate from the coat, visible only when carrying oil
   holstered?: THREE.Object3D; // ...and its grip in the holster the rest of the time (actorViews.ts; round 22)
-  oiled?: WornOil; // the oil on the weapon in hand, as it is drawn now (bladeCoat.ts)
+  oiled?: readonly WornOil[]; // the oil on the weapon in hand, as it is drawn now, and under it one that is going (bladeCoat.ts)
   arms?: Record<string, THREE.Object3D>; // the investigator's weapons in hand, one shown at a time (actorViews.ts); the sword-cane has two, `cane` and `cane_drawn`
   props?: Record<string, THREE.Object3D>; // what his hands take up for a move, shown while they do (flask, laudanum, syringe, powder, match, book, a round for the revolver; playerPose.ts)
   held?: { drawn: boolean; props: readonly string[]; tucked?: boolean; bare?: boolean; stow?: Stowed; yet?: string; idle?: { L?: boolean; R?: boolean } }; // what the investigator holds: the sword-cane's blade drawn, the off-hand's prop, the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are, or `stow`: put where he takes it up again (playerPose.ts; actorViews.ts shows them, weaponStow.ts hangs it), what he is about to take up (`yet`); `idle`: a hand that has nothing to do, laid open (mountSeats.ts)
