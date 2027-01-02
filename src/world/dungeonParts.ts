@@ -8,7 +8,7 @@
 import type { V3 } from '../core/geom';
 import type { HiddenPieceDef } from '../data/arena';
 import type { Dir, Veil } from '../data/dungeons';
-import { HALL_VAULTS } from '../data/hallVaults';
+import { vaultNamed } from '../data/hallVaults';
 import { DUNGEON } from '../data/tuning';
 import type { Collider } from './colliders';
 import { floorRange, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from './dungeonKit';
@@ -109,7 +109,7 @@ function roomParts(d: DungeonLayout, r: RoomLayout, out: Part[], pieces: HiddenP
         out.push({ shape: 'cyl', look: 'pillar', x: p.x, z: p.z, radius, y0: L, y1: L + H - 0.6, solid: true, room: r.index });
       }
       for (const [u0, u1, v0, v1] of cornersOf(plan, r, spots)) block(u0, u1, v0, v1); // a cross-shaped hall's corners
-      for (const [u0, u1, v0, v1] of baysOf(plan, r)) out.push({ ...local(r, u0, u1, v0, v1, lo - 0.2, hi + H, 'wall', true), stands: true }); // a buttressed hall's bays
+      if (!r.def.gulf) for (const [u0, u1, v0, v1] of baysOf(plan, r)) out.push({ ...local(r, u0, u1, v0, v1, lo - 0.2, hi + H, 'wall', true), stands: true }); // a buttressed hall's bays
       if (r.def.gulf) gulfRails(r, open, (...b) => void out.push(local(r, ...b)));
       break;
     }
@@ -218,7 +218,7 @@ function ceiling(d: DungeonLayout, r: RoomLayout, out: Part[]): void {
   if (kitOfRoom(d, r).roof === 'open') return;
   const top = floorRange(r)[1] + DUNGEON.height;
   const slab = local(r, -r.half, r.half, -r.half, r.half, top - 0.05, top + 0.45, r.def.gulf ? 'none' : 'ceiling', true); // solid: the lens stays under it (and in the gulf there is none to be seen)
-  if (r.def.boss && HALL_VAULTS[r.def.boss[0]!]) slab.vaulted = true;
+  if (vaultNamed(r.def)) slab.vaulted = true;
   out.push(slab);
 }
 

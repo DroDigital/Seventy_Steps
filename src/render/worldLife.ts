@@ -73,6 +73,8 @@ import type { Skyline } from './skyline';
 import type { WorldLights } from './worldLights';
 import type { SpriteAtlas } from './sprites/atlas';
 import { createCryptFx } from './yaddithGho/cryptFx';
+import { createGulf } from './gulf';
+import { GULF } from '../data/gulf';
 
 export interface WorldLife {
   /** Each drawn frame, once the night's light is set; `enclosed`: under a dungeon's roof; `alpha`: how far the picture is from the last step to the next, as the bodies are drawn at it. */
@@ -138,6 +140,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const fires = createFireLife(parts.particles, parts.lights); // round 79: the smoke and embers of the fires
   const air = createArenaAir(g, parts.particles); // round 61: what drifts in an arena's air
   const crypt = __DEMO__ ? null : createCryptFx(g, parts.particles); // 2026-12-22: the fire under Ghatanothoa's hall
+  const gulf = __DEMO__ ? null : createGulf(scene, g, (at, loud) => audio.sampleAt('slumber/laughter', at, { gain: loud, range: GULF.wings.heard })); // 2027-01-02: what the Stairs of Slumber hang in
   const ways = createWayViews(scene, g); // round 62: the plates, tablets and lights of the trails to the open arenas
   const wayFx = createWayFx(g, parts.particles, parts.ground); // ...and their rings, bursts and blight
   const traps = createTrapViews(scene, g, parts.particles); // 2026-11-27: the dungeons' traps: spikes, darts, blades, jets, slabs, boulders, vents, eyes
@@ -215,7 +218,8 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       omens.update(time);
       parts.skyline.wrong(Math.min(1, Math.max(0, 1 - g.mind.sanity / 100)));
       watchers.update(camera, time, !outside, () => audio.sample('whisper', { gain: 0.5, pitch: 0.8 })); // round 26: what a failing mind makes of the dark
-      atmosphere.update(camera, time, enclosed, alpha, gloom); // round 80: last, over what the rest has set
+      atmosphere.update(camera, time, enclosed, alpha, gloom); // round 80: last, over what the rest has set...
+      gulf?.update(camera, time); // ...but for the light of the place that has a sky of its own under a roof
     },
   };
 }

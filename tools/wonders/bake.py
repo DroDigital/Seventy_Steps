@@ -407,6 +407,22 @@ STANDS = {
     'slumber_sphinx': (2.6, (16000, 6000, 2400), 0),
     'oak_root': (13.0, (22000, 8000, 3000), 0),
     'laughing_wing': (1.0, (12000, 4500, 1500), 0),
+    'hypnos_head': (11.0, (44000, 16000, 5000), 0),
+    'lamp_bearer': (1.15, (14000, 4500, 1400), 0),
+    'lamp_sleeper': (0.66, (14000, 4500, 1400), 0),
+    'flame_kerb': (1.9, (24000, 9000, 3000), 0),
+    'stair_titan': (48.0, (30000, 11000, 3600), 0),
+    'great_hand': (21.0, (26000, 9000, 3000), 0),
+    'gate_oaks': (15.0, (60000, 22000, 8000), 0),
+    'adrift_bed': (2.3, (30000, 14000, 5000), 0),
+    'adrift_fourposter': (3.6, (34000, 15000, 5500), 0),
+    'temple_front': (13.0, (60000, 20000, 6000), 0),
+    'sleep_censer': (1.5, (14000, 4500, 1400), 0),
+    'fire_bearer': (2.75, (16000, 5000, 1600), 0),
+    'dreamer_king': (1.0, (16000, 5000, 1600), 0),
+    'dreamer_lady': (0.92, (16000, 5000, 1600), 0),
+    'dreamer_clerk': (0.9, (16000, 5000, 1600), 0),
+    'fire_rift': (0.85, (10000, 3600, 1200), 0),
     'sky_lobelia': (2.7, (11000, 4400, 2000), 0.6),
     'prism_foot': (1.1, (9000, 3400, 1500), 0),
     'pipe_reeds': (2.1, (12000, 4600, 2000), 0),
@@ -416,7 +432,7 @@ STANDS = {
 
 
 # those with many parts that hang together with nothing (hairs, whiskers, buds): farther off the least of them go whole
-LOOSE = ('oak_root', 'leaf_cowl', 'sky_lobelia', 'pipe_reeds', 'bat_flower', 'drum_growth')
+LOOSE = ('gate_oaks', 'oak_root', 'leaf_cowl', 'sky_lobelia', 'pipe_reeds', 'bat_flower', 'drum_growth')
 
 
 # what of its height one of them has under the ground: the foot of cork is a low dome, as the elephant's foot of the Cape is that it was sculpted from, and not the egg it came as

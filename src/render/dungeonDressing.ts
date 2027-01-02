@@ -19,6 +19,7 @@ import { standing } from '../world/dungeonParts';
 import { isAbyss } from '../world/abyssStair';
 import { clearStanding, tellStanding } from './standing';
 import { stairNewels } from './stairNewels';
+import { stairPiers } from './stairPiers';
 import { baysOf, cornersOf, pillarsOf, roomStyle } from '../world/roomStyle';
 import { DIRS } from '../world/worldMap';
 import { brazier, DEPTH, ITEMS, place, type Item, type Out } from './dungeonFurniture';
@@ -221,7 +222,7 @@ export function avoidIn(r: RoomLayout, torches: readonly LightSpot[], decor: rea
 }
 
 /** The same pieces, each marked with what laid it: the roof's dressing and its frieze, the kit's furniture, a boss hall's lore, the room's own builder (tests/clipAudit.ts asks). */
-function laidBy(by: 'roof' | 'kit' | 'lore' | 'own', list: Dressed[]): Dressed[] { // (what is soft is told apart: roomLedger.ts)
+function laidBy(by: 'roof' | 'kit' | 'lore' | 'own' | 'piers', list: Dressed[]): Dressed[] { // (what is soft is told apart: roomLedger.ts)
   for (const { geo } of list) if (geo) geo.userData.by = geo.userData.soft ? 'soft' : geo.userData.onTop ? 'top' : by;
   return list;
 }
@@ -251,8 +252,9 @@ export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, 
     for (const t of torchesMakeWay(r, torches, own.laid, own.ledger.pieces, decor)) for (const list of [torches, lights]) list.splice(list.indexOf(t), 1); // (2026-12-22: a torch hung through a portrait: it steps aside, or is taken down)
     yield [];
     const laid = lore ? hallLore(d, r, kit, c, at, avoidIn(r, torches, decor), own.ledger) : [];
-    const lit = r.def.kind === 'hall' ? hall(d, r, kitId, kit, c, torches, decor, out, own.ledger, log) : isAbyss(r) ? stairNewels(d, r, kit, c, at) : []; // (round 104: a flight over the void, its newels and their fires)
+    const lit = r.def.kind === 'hall' ? hall(d, r, kitId, kit, c, torches, decor, out, own.ledger, log) : isAbyss(r) ? stairNewels(d, r, kit) : []; // (round 104: a flight over the void, its newels and their fires)
     yield [];
+    if (!__DEMO__ && r.def.gulf) result.push(...laidBy('piers', stairPiers(d, r, kit, c, at)));
     result.push(...laidBy('roof', grouped(kit, roof, at)), ...laidBy('kit', [...grouped(kit, out, at), ...lit]), ...laidBy('lore', laid), ...laidBy('own', own.done()));
     if (own.ledger.pieces.length) result.push({ kind: 'wall', kit, hung: own.ledger.pieces });
     if (kitId === 'library') result.push(...libraryLamps(r, kit));

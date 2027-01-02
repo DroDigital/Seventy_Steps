@@ -16,6 +16,7 @@
 import type * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
+import type { PlaceSoundId } from '../../data/placeSets';
 import { AMBIENCE, fileOf, PLANNED_SETS, RECORDED_FOR, SAMPLE_SETS, setOf, STINGER_SAMPLES, recipeShare, type Ambience, type SampleSetId } from '../../data/samples';
 import { STINGERS, type Sound, type StingerId } from '../../data/sounds';
 import { CLASS_GAIN, HANDS, STINGER_VARY } from '../../data/foleySounds';
@@ -105,7 +106,7 @@ export interface GameAudio {
   /** A recording heard without place (round 20: a cutscene's laugh, its choir). */
   sample(set: SampleSetId, o?: { gain?: number; pitch?: number }): void;
   /** A recording where `at` is (null: in the head): its level fading with the distance to `range` metres, dulled and panned (round 40: the doors). */
-  sampleAt(set: SampleSetId, at: V3 | null, o?: { gain?: number; pitch?: number; range?: number; delay?: number }): boolean;
+  sampleAt(set: SampleSetId | PlaceSoundId, at: V3 | null, o?: { gain?: number; pitch?: number; range?: number; delay?: number }): boolean;
   /** A recipe where `at` is (null: in the head), a little different each time, the more by `vary` (0: as written), `key` telling one sound from another (round 40). A recording that stands in front of it (data/plannedSounds.ts) is played to last `fit` seconds, if told. */
   recipe(key: string, sound: Sound, o?: { at?: V3 | null; gain?: number; pitch?: number; range?: number; vary?: number; fit?: number; pan?: number; level?: number }): boolean; // `level`: a share of the whole, made after a recording's own clamp at 1 (the ride's: audio/mountAudio.ts)
   /** Whether a recording stands in front of the recipe `key` and has loaded (the door's own recording needs no recorded thud beneath it). */

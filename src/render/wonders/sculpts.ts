@@ -9,8 +9,13 @@ import type { StandId } from '../../data/stands';
 import { parseModel, type CreatureModel, type ModelLod } from '../models/modelFormat';
 
 export const SCULPT_IDS = ['dream_fungi', 'foxfire', 'lamp_flower', 'celebrant', 'gardens'] as const;
+/** What is of the Stairs of Slumber and no other place (render/gulf/, docs/SLUMBER.md), each read when it is first wanted. */
+export const GULF_SCULPTS = ['slumber_priest_nasht', 'slumber_priest_kaman', 'slumber_sphinx', 'oak_root', 'laughing_wing',
+  'hypnos_head', 'temple_front', 'lamp_bearer', 'lamp_sleeper', 'fire_bearer', 'sleep_censer', 'flame_kerb', 'fire_rift', 'stair_titan', 'great_hand', 'adrift_bed', 'adrift_fourposter',
+  'dreamer_king', 'dreamer_lady', 'dreamer_clerk', 'gate_oaks',
+] as const;
 /** And what stands in the plantings (data/stands.ts), each read when the first of it is to be seen (render/planting/stands.ts). */
-export type SculptId = (typeof SCULPT_IDS)[number] | StandId;
+export type SculptId = (typeof SCULPT_IDS)[number] | (typeof GULF_SCULPTS)[number] | StandId;
 
 /** What the baker tells of each. */
 export interface SculptTold {

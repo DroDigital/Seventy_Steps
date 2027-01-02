@@ -88,6 +88,7 @@ describe('the Stairs of Slumber, a realm of their own (round 123)', () => {
     expect(thick).toBeCloseTo(SLUMBER.mist.max, 5); // the deepest floor's mist is six times a crypt's...
     expect(uniforms.uFogLantern.value * thick).toBeCloseTo(FOG.lantern, 5); // ...and the lantern's glow in it no more than in a crypt's
     expect(uniforms.uFogGlow.value * thick).toBeCloseTo(FOG.glow * Math.sqrt(SLUMBER.mist.max), 5); // a fire still blooms in it
-    expect(Math.max(uniforms.uCryptColor.value.x, uniforms.uCryptColor.value.y, uniforms.uCryptColor.value.z)).toBeLessThan(0.08); // and the mist's own light is next to none
+    expect(Math.max(uniforms.uCryptColor.value.x, uniforms.uCryptColor.value.y, uniforms.uCryptColor.value.z)).toBeLessThan(0.16); // and the mist's own light is little: what the stars give it (2027-01-02)...
+    expect(uniforms.uCrypt.value.y).toBeCloseTo(SLUMBER.gulf.lies, 5); // ...for it lies about one's knees there, and what is over it is clear
   });
 });

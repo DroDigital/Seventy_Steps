@@ -41,6 +41,7 @@ export interface RoomDef {
   steps?: number; // stair only: how many steps it is cut into (round 104: the Stairs of Slumber count theirs); else one for every 25 cm of rise
   hidden?: Veil;
   boss?: readonly string[]; // a boss arena
+  vault?: string; // the raised roof over it, where it is nobody's hall (data/hallVaults.ts)
   bossAt?: readonly [u: number, v: number]; // (2026-12-14) where its boss sits, across and along the room from its middle, turned to the middle; the fight's ring moved to take it in (world/roomFurnish.ts `bossRing`); else the room's middle
   variant?: 'boss';
   spawns?: readonly string[];

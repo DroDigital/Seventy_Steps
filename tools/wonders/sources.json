@@ -233,6 +233,134 @@
       "face_limit": 200000,
       "prompt": "One single enormous hanging root of a prodigious enchanted oak, a tall column of roots twined together as it comes down through the dark under the wood. Five or six great gnarled roots, each as thick as a man, wind round one another like the strands of a rope from the top, part and knot and join again, and come apart toward the bottom into many long tapering groping fingers that reach and curl outward at different heights. Deep furrowed old oak bark, swollen knees and burls, hollow places between the strands, a few torn thin rootlets hanging like hair. On the bark, in tiers along the strands and crowded in the hollows, grow strange fungi: thick half-round shelves with pale rolled rims, clusters of small thin-stalked bell caps, and a few large smooth bladders, all a cold pale grey-white faintly tinged with blue, clearly lighter than the bark. Roots dark brown-black and umber, damp, with a little dark moss. The top ends in a broad ragged cut mass. Ancient, groping, eerie, a natural-history cast. No leaves, no ground, no base, no face, no eyes, no glow.",
       "negative": "whole tree with leaves, trunk with crown, face in the bark, eyes, red mushroom caps, bright green, purple, neon, pot, pedestal, ground plate, snakes, tentacles with suckers, cartoon, toy, glossy plastic"
+    },
+    "hypnos_head": {
+      "model_id": "01a2d5fc-fc12-744e-a80b-5016fc734ebb",
+      "task_id": "01a2d5fb-94e1-79c4-afa4-6a00053f8ea1",
+      "sha256": "a7696d8777a736d209698d3eaa5d214a2c7712a4817f820f77eba8d63ff87eb5",
+      "face_limit": 200000,
+      "prompt": "One single colossal marble head of Hypnos, the lord of sleep, alone, seen from the front, in the noblest manner of ancient Hellas. A godlike face, young with the youth that is outside time: a beauteous bearded face, a broad Olympian brow, a straight nose, curved faintly smiling lips, both eyes closed in the deepest sleep, the smooth lids lowered, the head a little bowed forward. Dense waving locks of hair fall thick over the temples and the ears and run into a short curled beard, each lock cut deep. Over the brow lies a heavy crown of poppies twined together: open poppy blossoms with crinkled petals, and round ribbed seed capsules with their flat starry caps, hanging down on both sides among the hair. The head ends below the beard at the throat in a rough broken edge. Old white marble gone to ivory and grey, translucent and smooth on the cheeks and lids, dark weathering in the deep drill cuts of hair and poppies, rain streaks down one cheek like tears, hairline cracks, one blossom broken off. Serene, beautiful, uncanny, monumental, archaeological cast. No shoulders, no bust, no pedestal, no wings, no paint, no gold, no second face.",
+      "negative": "open eyes, pupils, old man, angry, shoulders, torso, bust stand, pedestal, wings, helmet, laurel leaves, gold, bright paint, second head, toy, cartoon, glossy plastic, base plate"
+    },
+    "lamp_bearer": {
+      "model_id": "01a2d5fc-f062-722f-90b2-44457d3f792d",
+      "task_id": "01a2d5fb-aac8-782c-be01-8f37d9cde146",
+      "sha256": "911e2184b307b201600f5f6140ef031a460adc6d7c23dde366d74265e2b15e5b",
+      "face_limit": 150000,
+      "prompt": "One single small stone statue of a kneeling temple servant who keeps watch over a lamp, the ornament of a stair's parapet. A slender hooded figure in a long plain pleated robe kneels upright on both knees, sitting back on the heels, back straight, head raised, looking forward, wide awake. Both forearms are held out before the breast and both hands carry together one broad shallow open stone bowl, level, at the height of the breast, empty, its inside blackened with soot. The hood frames a calm smooth long face with a thin mouth and large plain open almond eyes without pupils. The folds of the robe are cut in fine straight shallow parallel lines and spread in a neat fan over the small square stone slab it kneels on. Dark grey-brown basalt with a dull bronze tinge, rubbed smooth and lighter on the hood, the shoulders and the rim of the bowl where hands have touched it for ages, dark in the folds, a chip out of the hood. Quiet, patient, solemn, archaeological cast. No fire, no flame, no gold, no inscriptions, no wings, no second figure.",
+      "negative": "standing, sleeping, head bowed, flame, fire, candle, gold, bright paint, hieroglyphs text, wings, weapon, glowing eyes, second figure, tall pedestal, toy, cartoon, glossy plastic"
+    },
+    "lamp_sleeper": {
+      "model_id": "01a2d5fd-05a4-712e-bff1-c63aaabf24ad",
+      "task_id": "01a2d5fb-bf66-7e81-bdac-14a8fee8eb2f",
+      "sha256": "00237095717a456bd574a839d55963c0b657699b230084446b0f901c3fd6fa20",
+      "face_limit": 150000,
+      "prompt": "One single small stone statue of a hooded temple servant who has fallen asleep over an empty lamp, the ornament of a stair's parapet. A slender figure in a long plain pleated robe has sunk down from kneeling: folded forward over its own knees, back rounded, the cheek laid on one forearm on the ground, the other hand still resting loosely on the rim of a broad shallow open stone bowl that has tipped over beside it, empty and sooty inside. The hood has slipped half back from a calm smooth long face; the eyes are shut, the lips slightly parted, in the deepest sleep. The folds of the robe are cut in fine shallow parallel lines and spread loosely over the small square stone slab it lies on. Dark grey-brown basalt with a dull bronze tinge, more worn than sharp: rubbed smooth and lighter on the back and the hood, dark in the folds, dust and a little dry lichen in the hollows, a crack across the shoulder. Gentle, uncanny, silent, archaeological cast. Low and compact, wider than it is high. No fire, no flame, no gold, no inscriptions, no wings, no second figure.",
+      "negative": "standing, sitting upright, awake, open eyes, flame, fire, gold, bright paint, hieroglyphs text, wings, bed, pillow, baby, second figure, tall pedestal, toy, cartoon, glossy plastic"
+    },
+    "flame_kerb": {
+      "model_id": "01a2d5fd-2e77-7235-8278-770a756ded04",
+      "task_id": "01a2d5fb-d72e-7a19-a6af-f11f95e2b0c3",
+      "sha256": "d9815f4eb708e0e9870b251532a917a4d6191d60a7792dbd5f7daaf26c24351f",
+      "face_limit": 180000,
+      "prompt": "One single ancient ring-shaped hearth of stone, a wide low round kerb about a hole in the rock out of which a sacred fire once rose. Seen whole from above and the side: a broad circular ring like the rim of a great well, five times as wide as it is high, open and empty in the middle with a deep black burnt hollow. Jagged teeth of raw volcanic rock burst up through the inner edge of the ring all the way round, leaning outward like the lip of a small crater, split by heat. The outer face of the ring is carved all round in deep worn relief with one endless procession of sleepers lying head to foot, robed figures with closed eyes and folded hands, each one's feet at the next one's head. The ring is cracked through in three places and has sunk unevenly. Black basalt and dark red-brown burnt stone, glassy and blistered where the fire licked it on the inside, sooty above, the relief rubbed lighter at the outside by many hands. Archaic, solemn, ruined by heat, archaeological cast. No fire, no flame, no lava glow, no water, no gold, no inscriptions, no ground plate.",
+      "negative": "flames, fire, lava, glowing, water, fountain, statue in the middle, lid, tall tower, bucket, roof, gold, bright paint, text, ground plate, toy, cartoon, glossy plastic"
+    },
+    "stair_titan": {
+      "model_id": "01a2d5fc-ee19-77cd-87d0-c976a09de0e7",
+      "task_id": "01a2d5fb-ef2a-7267-bcd8-341cdd239b66",
+      "sha256": "86e89f0c690a6c62b263ac628d60718be3e95be23a3268c49c1e13cdbcf9ff57",
+      "face_limit": 200000,
+      "prompt": "One single gigantic stone titan that carries a stair on its shoulders and has fallen asleep standing. A very tall narrow colossus, hewn out of one pier of masonry: a gaunt heavy-shouldered bearded giant standing upright with legs together, the lower half of the body not yet freed from the rough stone pillar it is cut from, so that from the thighs down it is only a great squared pier of huge blocks. The head is bowed deeply forward onto the breast, eyes closed, the long beard running down the chest into the stone. Both arms are raised and bent back over the shoulders, the broad hands holding up flat against a thick plain square slab that rests on the nape of the neck and the shoulders and makes the flat top of the whole. Muscles and ribs in broad simple weathered planes, huge cracks running down through body and blocks, whole blocks missing at one hip. Cold blue-grey and black-brown stone, wet dark streaks running down from the slab, pale mineral crusts under the arms and the brow. Exhausted, patient, older than the world, monumental, archaeological cast. At least four times as tall as it is wide. No ground, no plants, no weapons, no clothes but a stone loincloth, no second figure, no glowing eyes.",
+      "negative": "awake, open eyes, head raised, globe, walking, sitting, armor, sword, wings, short, chubby, gold, bright paint, text, second figure, ground plate, toy, cartoon, glossy plastic"
+    },
+    "great_hand": {
+      "model_id": "01a2d5fd-0d52-7589-ac71-35a0b938355c",
+      "task_id": "01a2d5fc-047d-7de8-a452-0ca0a9a4233c",
+      "sha256": "7f3e57de63091bf0870290729b52643b162bf4789f6f675876c9bc19e29a122d",
+      "face_limit": 180000,
+      "prompt": "One single gigantic stone hand and forearm rising straight up out of the depths, a fragment of a colossus. A long gaunt upright forearm with wrist, and at its top the open right hand, palm facing forward and upward, the four long fingers and the thumb slightly spread and gently curled forward at the tips as if to hold the edge of something and keep it from falling: relaxed, patient, the hand of a sleeper, not a claw. Long fingers with strongly cut knuckles, flat nails, the creases of the palm cut deep, tendons at the wrist, a plain heavy stone bracelet round the forearm. The forearm is built of enormous fitted blocks of masonry toward the bottom, where it ends in a rough broken cut. One finger has lost its last joint. Cold blue-grey and black-brown weathered stone, dark wet streaks running down between the fingers and along the wrist, pale mineral crusts, hairline cracks, a few joints between blocks gaping. Monumental, gentle, uncanny, archaeological cast. No ground, no plants, no second hand, no flesh, no blood, no rings, no glowing.",
+      "negative": "fist, claw, skeleton, zombie, flesh, blood, pointing finger, second hand, statue body, base, ground plate, gold, bright paint, text, tattoos, toy, cartoon, glossy plastic"
+    },
+    "adrift_fourposter": {
+      "model_id": "01a2d5fe-a2f6-7a2e-a598-397b2d22e88b",
+      "task_id": "01a2d5fc-ce2e-7738-8f07-ee49536df9e3",
+      "sha256": "20d979b6899912757bbbf04f28f23d51d2542d0b7a332dbe08a901b5fede9b16",
+      "face_limit": 200000,
+      "prompt": "One single old four-poster bed of colonial New England with a sleeper in it, floating free, as it drifts through a dream like a ship. Four tall slender turned dark oak posts carry a light wooden tester frame; from it hang long heavy old curtains, open on the near side, tattered at the hems, that swell and stream out to one side as sails do in a slow wind. A plain panelled headboard. An old woman with long loose grey hair lies on her side in deep sleep under a thick woven coverlet, her head sunk in a great white bolster, eyes closed, one thin hand under her cheek; the coverlet and the sheet hang far down over the side and the foot and trail away in long soft torn folds. Curtains in faded moss green and bone, coverlet in old rose and indigo worn grey, clearly carved folds and painted weave, oak nearly black. Quiet, lonely, stately, uncanny, theatrical sculpture. No floor, no room, no lamp, no clouds, no wings, no second figure, no blood.",
+      "negative": "floor, base, carpet, room, nightstand, clouds, wings, closed curtains, solid roof, modern bed, open eyes, skeleton, corpse, witch hat, blood, second figure, toy, cartoon, glossy plastic"
+    },
+    "gate_oaks": {
+      "model_id": "01a2d5fd-d8e3-705a-8fcf-5ad8f0be3809",
+      "task_id": "01a2d5fc-1b66-72c9-bda3-9d4dd30cdb09",
+      "sha256": "7f9e1f142d5fed43fdc1cd0fdfa0cc17495533b326deb8c354be5908f28be5b3",
+      "face_limit": 250000,
+      "prompt": "One single great natural gate made by two prodigious ancient oaks that have grown together into an archway, seen from the front. Two low, immensely thick, gnarled trunks stand apart on the left and on the right on splayed roots as thick as a man; between them is one wide, tall, completely open empty passage that one can see straight through. Above it their groping boughs bend toward each other, twine round one another and knot into one heavy pointed arch, and spread above it into a broad tangle of bare, crooked, leafless branches. In the bark of each trunk, grown and not carved, half hidden among burls and furrows, lies the huge calm face of a bearded sleeper with closed eyes, turned a little toward the passage. On trunks, roots and the inside of the arch grow strange fungi in tiers and clusters: thick half-round shelves with pale rolled rims, small thin-stalked bell caps, all a cold pale grey-white faintly tinged with blue, clearly lighter than the bark. Deeply furrowed old oak bark, dark umber and brown-black, a little dark moss on the roots. Ancient, solemn, dreamlike, a natural-history cast. No leaves, no door, no wall, no ground plate, no glow, no open eyes.",
+      "negative": "single tree, door, wooden door leaf, wall, closed passage, green leaves, open eyes, monster mouth, teeth, red mushroom caps, neon, purple, pot, pedestal, ground plate, people, cartoon, toy, glossy plastic"
+    },
+    "adrift_bed": {
+      "model_id": "01a2d5fd-a12f-7e8a-b620-b6b3f8cb7640",
+      "task_id": "01a2d5fc-305f-740d-9696-a6017213a3d4",
+      "sha256": "fdc6c5cc155f85ddf925a47a49056c4ce0f1cd2614529818ea7c2e3507195f5e",
+      "face_limit": 180000,
+      "prompt": "One single old iron bedstead of the nineteen-twenties with a sleeper in it, floating free, as it drifts through a dream. A plain narrow black iron bed with a tall curved rail head and a lower foot rail, round knobs on its four posts, four slender legs. A thin middle-aged man lies on his back in it in deep sleep, head sunk in a big creased white pillow, pale worn face, closed eyes, tousled hair, nightshirt buttoned at the throat, one arm hanging over the side with open fingers. A thick patched quilt covers him to the breast; its long hem and the loose white sheet under it hang far down over one side and the foot of the bed and stream away in the air in long soft torn folds like seaweed in slow water. Cloth in faded ivory, slate blue and dull rust, clearly painted folds and stitches, iron worn dark with a little rust. Quiet, lonely, tender, uncanny, theatrical sculpture. No floor, no room, no lamp, no clouds, no wings, no second figure, no blood.",
+      "negative": "floor, base, carpet, room, nightstand, clouds, wings, modern bed, hospital bed, open eyes, skeleton, corpse, blood, second figure, child, toy, cartoon, glossy plastic"
+    },
+    "temple_front": {
+      "model_id": "01a2d5fe-26e9-7318-a73f-50ea3432d3a9",
+      "task_id": "01a2d5fc-554f-789a-8120-fd3ffe81b204",
+      "sha256": "4478a48f22f856b8ffeb32e3b7c288f4dde00304e06c4f82fd64be1c95cd9a04",
+      "face_limit": 250000,
+      "prompt": "One single ancient temple front cut out of the living rock of a cavern wall, a flat high relief facade seen straight from the front, strictly symmetrical, in a manner like old Egypt but of no dynasty known to men. In the middle at the bottom stands one tall plain rectangular doorway, a deep dark empty recess with straight jambs. On either side of the doorway stand two thick half columns shaped like bundled poppy stems, bound with bands, whose capitals are closed ribbed poppy seed capsules under flat starry caps. They carry a heavy lintel and a deep curved hollow cornice. On the lintel over the doorway is carved one broad winged disc, its long feathered wings spread to both ends, and the disc is the calm full-moon face of a sleeper with closed eyes. Above the cornice sits a second, lower storey: a row of seven small seated robed priests with long braided beards and tall double crowns, hands on their knees, heads bowed asleep, in shallow niches. The outer edges go over raggedly into raw broken cavern rock. Dark reddish-brown sandstone, blackened by the soot of ages from below, chipped, cracked from top to bottom at the left. Solemn, dreaming, monumental, archaeological cast. No text, no paint, no gold, no door leaves, no free-standing figures, no ground plate, flat at the back.",
+      "negative": "hieroglyphs text, greek temple pediment, gold, bright paint, door leaf, several doors, windows, free standing building, roof, towers, people, glowing, ground plate, toy, cartoon, glossy plastic"
+    },
+    "sleep_censer": {
+      "model_id": "01a2d5fe-1f54-73ac-9caa-9f5e11018603",
+      "task_id": "01a2d5fc-68d7-7839-a41d-5536a41e3194",
+      "sha256": "bf70d3ce467ef8b2fbc0ea24ca52acf210ea733920d8546d7942ec251e931351",
+      "face_limit": 120000,
+      "prompt": "One single ancient hanging bronze censer of a temple of sleep, alone. A wide shallow round open bowl on a short turned foot, its rim cut with a row of small poppy capsules, its side pierced with slits through which smoke once came. Three short thick cast bronze arms rise straight from the rim, each shaped as a slender sleeping robed figure leaning inward with bowed hooded head, and meet above the bowl in one heavy round ring. The inside of the bowl is open from above between the arms and holds a low heap of dead grey ash and black cinders. Old dark bronze, brown and nearly black, green-grey verdigris in the hollows, rubbed to a dull warm sheen on the ring and the foreheads, soot above the slits. Finely cast, solemn, archaeological. No chain, no fire, no flame, no candle, no lid, no gems, no gold, no text, no stand.",
+      "negative": "chain, flame, fire, candle, lid, closed ball, lantern glass, gems, gold, text, stand, table, church cross, toy, cartoon, glossy plastic"
+    },
+    "fire_bearer": {
+      "model_id": "01a2d5fd-e2c2-736f-811c-83018611a1d0",
+      "task_id": "01a2d5fc-7c56-703f-8754-85ae7fa740e8",
+      "sha256": "75594f2acec462c186c9d2b56ec0f8536ac891ef84e2ec6db1357202c54765d5",
+      "face_limit": 150000,
+      "prompt": "One single tall stone fire-stand in the form of a standing priest, the pillar at the head of a stair. A very slender upright bearded figure, feet together, wrapped from neck to ankles in a pleated robe so closely that the body is almost a round column, stands straight on a small square block. The head is bowed a little, the eyes are closed, a long thin braided beard lies on the breast. Both long arms are raised straight up beside the head, and the two hands and the crown of the head together carry one wide shallow round stone bowl, level, open at the top, empty, its inside black with soot. The pleats of the robe run down in fine straight shallow lines like the flutes of a column. Dark grey-brown basalt with a dull bronze tinge, soot-blackened about the bowl and the hands, rubbed lighter at the knees and the feet, a crack across the shins mended with a bronze clamp. At least five times as tall as it is wide. Solemn, still, archaeological cast. No fire, no flame, no gold, no text, no wings, no weapon, no second figure.",
+      "negative": "arms down, sitting, kneeling, flame, fire, torch, gold, bright paint, hieroglyphs text, wings, weapon, open glowing eyes, second figure, wide base, toy, cartoon, glossy plastic"
+    },
+    "dreamer_king": {
+      "model_id": "01a2d5fe-1c47-755c-9531-f7a326165407",
+      "task_id": "01a2d5fc-90d6-7e89-a31e-7a6880bf8d94",
+      "sha256": "c3daf2dcb21362189e7d396d86949f93ed849d566a101e730d3ae478abd8fad2",
+      "face_limit": 150000,
+      "prompt": "One single stone tomb effigy of a sleeping dreamer of the oldest days, lying on a bier, all carved of one block. A lean priest-king of ancient Babylon lies flat on his back in deep sleep: long square curled beard laid on the breast, long curled hair, a low ribbed conical cap, closed eyes, a fringed heavy robe wound about him in tiers, bare feet, one hand on his heart, the other open at his side with the palm up. His head rests on a curved stone headrest. The bier under him is a low long block with lion feet at its four corners and a plain band along its side. Grey limestone, pitted and worn smooth on the face and hands by ages, dark in the folds, pale lichen on one flank, a corner of the block broken off. Peaceful, austere, archaeological cast. Lying, long and low: more than three times as long as it is high. No lid, no weapons, no gold, no text, no second figure, no animals, no skull.",
+      "negative": "standing, sitting, open eyes, mummy case, sarcophagus lid, sword, skull, skeleton, gold, bright paint, text, second figure, cushions of cloth, toy, cartoon, glossy plastic"
+    },
+    "dreamer_lady": {
+      "model_id": "01a2d5fe-2835-7ac4-905c-1ab10ed8bdbb",
+      "task_id": "01a2d5fc-a4e2-7e23-b403-1d4732c5c7f3",
+      "sha256": "47dbdaa1d4f3d46392868a6f232f7190f00cbe39134385e0e52febe45711f63e",
+      "face_limit": 150000,
+      "prompt": "One single stone tomb effigy of a sleeping dreamer of the middle ages, lying on a bier, all carved of one block. A lady of a far old castle lies turned half on her side in natural deep sleep, not laid out as the dead are: knees a little drawn up, one hand under her cheek on a flat stone cushion, the other arm fallen forward over the edge of the block with its fingers hanging. Her eyes are closed, her face is calm and young; a veil and a narrow circlet hold her long plaited hair; a long simple gown with tight buttoned sleeves falls in deep heavy folds over the edge of the block. A small hound sleeps curled up against her feet. The bier under her is a low long plain block with a row of narrow pointed arches along its side. Grey alabaster gone to bone and honey, worn smooth on the cheek and the hand, dark in the folds, pale lichen on one flank, a chip out of the cushion. Peaceful, tender, archaeological cast. Lying, long and low: more than three times as long as it is high. No lid, no cross, no gold, no text, no second person, no skull.",
+      "negative": "standing, sitting, open eyes, praying hands, cross, sword, skull, skeleton, nude, gold, bright paint, text, second person, canopy, toy, cartoon, glossy plastic"
+    },
+    "dreamer_clerk": {
+      "model_id": "01a2d5fe-1f44-7c2b-b6c9-ca08711b2d64",
+      "task_id": "01a2d5fc-ba01-7427-9829-6596cb00aaa2",
+      "sha256": "cf4930323e56f247d57749fbeaf3221bc69b2bc6b997acb3c85a8e13271da7f6",
+      "face_limit": 150000,
+      "prompt": "One single stone tomb effigy of a sleeping dreamer of the nineteen-twenties, lying on a bier, all carved of one block. A tall thin man of letters with a long lean face, a long jaw and short parted hair lies on his back in deep sleep as he fell asleep reading: eyes closed, a loose dressing gown over a shirt with a soft collar and a knotted tie, trousers, one slipper on and one fallen off beside his foot, a small open book lying face down on his breast under one long hand, the other hand hanging open over the edge of the block. His head rests on a flat stone pillow with a deep dent in it. The bier under him is a low long plain block without ornament, its edges still sharp and its chisel marks still fresh. Pale grey granite, newer and cleaner than an old tomb, dark only in the folds, a little dust in the hollows. Peaceful, melancholy, strange, a sculptor's cast. Lying, long and low: more than three times as long as it is high. No lid, no cross, no gold, no text, no second person, no skull, no spectacles on the face.",
+      "negative": "standing, sitting, open eyes, praying hands, cross, skull, skeleton, hat, modern clothes, gold, bright paint, readable text, second person, bed frame, toy, cartoon, glossy plastic"
+    },
+    "fire_rift": {
+      "model_id": "01a2d5fe-2837-7dd8-9d91-0c91fb7536a2",
+      "task_id": "01a2d5fc-e21d-7458-b868-3d19eaf7745a",
+      "sha256": "dbf445b82dde84e7a3fd9f141a8119724c6157e7f7d0385f810107708cc40822",
+      "face_limit": 120000,
+      "prompt": "One single long narrow fissure torn open in the rock floor of a volcanic cavern, a low natural formation alone. Two long ragged lips of broken basalt stand up facing each other along a deep black crooked crack between them, the crack open and dark, empty, widest in the middle and running out to nothing at both ends. The slabs of the lips are pushed up and lean outward, split into sharp angular plates and a few short broken six-sided prisms, higher in the middle, lower and crumbling toward the two ends, with loose rubble along their outer foot. Black and dark red-brown burnt rock, glassy and blistered on the inside of the crack, ashen grey dust and a thin crust of pale sulphur on the edges. About three times as long as it is wide and a third as high as it is wide. Raw, violent, natural, a geological cast. No fire, no flame, no lava, no glow, no plants, no ground plate, no figures.",
+      "negative": "flames, fire, lava, glowing orange, water, volcano cone, crystals, gemstones, plants, moss, flat square base, ground plate, figures, cartoon, toy, glossy plastic"
     }
   }
 }

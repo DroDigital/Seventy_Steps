@@ -6,7 +6,7 @@
  */
 
 import { THRESHOLD } from '../data/fogs';
-import { HALL_VAULTS } from '../data/hallVaults';
+import { vaultNamed } from '../data/hallVaults';
 import { DUNGEON, SLUMBER } from '../data/tuning';
 import { floorRange, kitOfRoom, type DungeonLayout, type RoomLayout } from './dungeonKit';
 import { dungeonRoomAt } from './terrain';
@@ -109,7 +109,7 @@ export const inWay = (o: Opening, x: number, z: number): boolean => Math.abs((x 
 
 /** The height of what is over a roofed room's highest floor: its ceiling, or the vault that is sprung over it. */
 export function roofTop(r: RoomLayout): number {
-  const vault = r.def.boss && HALL_VAULTS[r.def.boss[0]!];
+  const vault = vaultNamed(r.def);
   return floorRange(r)[1] + Math.max(DUNGEON.height, vault ? vault.crown : 0) + 0.5;
 }
 

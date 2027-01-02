@@ -107,7 +107,7 @@ export const DEEP_DUNGEONS: readonly DungeonDef[] = [
       // Round 123 (asked: the priests must not be stuck anywhere when first come to; "it should have a fixed location in the cavern and you need to talk
       // to them to progress further down the steps and then they follow and help you"): they stand between their effigies before the way on down, and
       // that way is sealed until they are spoken with (`met`); then they go with the investigator (systems/allyTrail.ts).
-      room('cavern', 'hall', 'light_2', 'n', { wide: true, sign: { id: 'dream_cavern', name: 'Cavern of Flame' }, ally: 'nasht_kaman_thah', allyAt: [0, 13], words: 'THE CAVERN OF FLAME', kit: 'dreamflame' }),
+      room('cavern', 'hall', 'light_2', 'n', { wide: true, sign: { id: 'dream_cavern', name: 'Cavern of Flame' }, ally: 'nasht_kaman_thah', allyAt: [0, 13], words: 'THE CAVERN OF FLAME', kit: 'dreamflame', vault: 'cavern_of_flame' }),
       deep('deep_1', 'cavern', 'n', { words: 'THE SEVEN HUNDRED STEPS OF DEEPER SLUMBER', hidden: { met: 'nasht' } }),
       deep('deep_2', 'deep_1', 'n', { foes: ['night_gaunt'] }),
       deep('deep_3', 'deep_2', 'n', { foes: ['ghoul'] }),
@@ -127,7 +127,7 @@ export const DEEP_DUNGEONS: readonly DungeonDef[] = [
       deep('deep_12', 'deep_11', 's', { kit: 'dreamabyss', foes: ['man_of_leng', 'ghoul'] }),
       deep('deep_13', 'deep_12', 's', { kit: 'dreamabyss' }),
       deep('deep_14', 'deep_13', 's', { kit: 'dreamabyss', foes: ['moon_beast'] }),
-      room('deeper', 'hall', 'deep_14', 's', { kit: 'dreamabyss', gate: { id: 'dream_deeper', name: 'Gate of Deeper Slumber', to: 'dream_wood_gate' }, words: 'THE GATE OF DEEPER SLUMBER' }),
+      room('deeper', 'hall', 'deep_14', 's', { gulf: true, kit: 'dreamabyss', gate: { id: 'dream_deeper', name: 'Gate of Deeper Slumber', to: 'dream_wood_gate' }, words: 'THE GATE OF DEEPER SLUMBER' }),
     ],
   },
   {

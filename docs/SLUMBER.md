@@ -14,7 +14,7 @@ the name of the game comes from, and the way into the Dreamlands.
 ## What the author has asked for here, and what therefore stays
 
 Dark and eerie, not overcast (round 123); few torches, and the deeper the fewer (105, 120); a mist that is thick from the first step and thickens (105, 120); seventy and seven hundred steps, counted (104); nineteen enemies, with quiet flights between (121); the three great places named and nothing else (122); the
-priests at their own place, and the way on shut until they are spoken with (123); no neon trim, no strips of light (#410); flames "dithered and more subtle". Nothing of this is undone. The dark is made deep, and not brighter: what is added is seen *against* it, faintly and far off, and none of it lights the steps.
+priests at their own place, and the way on shut until they are spoken with (123); no neon trim, no strips of light (#410); flames "dithered and more subtle". Nothing of this is undone. The dark is made deep: what is added is seen *against* it.
 
 ## What is wrong today
 
@@ -25,29 +25,42 @@ priests at their own place, and the way on shut until they are spoken with (123)
 
 ## The design
 
-**One idea: the stair hangs in the gulf of sleep, and the further down it goes, the further the waking world is above it and the nearer the wood below.** Three stretches, each with its own thing to see.
+**One idea: the waking world lets go of whoever goes down.** At the head there is a whole house of stone about them; stone by stone it comes away and stays where it floated to, and what stands behind it is the gulf of *Celephaïs*, till nothing is left but the steps. (The author, 2 January: "a progressive dissolution
+of the walls and roof to reveal a dreamlike cosmos, ultimately leaving only the staircase suspended in space".) Then the other side takes hold: first its roots, then its gate, and light through it.
 
-| | Light slumber (70) | Deeper slumber, the first 350 | Deeper slumber, the last 350 | 
-|---|---|---|---|
-| Around the stair | behind and above, the precipice where the world ends, its village leaning over the edge, window-panes filmily staring, going out one by one as one goes down; before, the red mouth of the cavern | the emptiness: undreamed dreams, vast and dark, that change their shape; faintly glowing spheres with a dream half made in each; the winged things, that come and laugh and go | the wood's roots, thick as towers, hanging and twined in the dark, their fungi the only light; and the rift, a hair of pale light that opens with every flight |
-| The stair | cut fine and worn: the priests' temple | bare, heavy, on piers that go down out of sight | broken, and the roots over it |
-| Light | fires | a fire now and then | the phosphorescence of strange fungi, dim |
-| The mist | lies on the steps as a river does and falls over the parapets into the gulf | deeper | to the breast |
+| | Light slumber: `light_1`, `light_2` (70) | Under the vault: `deep_1` to `deep_4` (200) | Out in the gulf: `landing_1` to `deep_10` (300) | Under the wood: `landing_2` to `deeper` (200) |
+|---|---|---|---|---|
+| About the stair | the priests' vault, whole at its head, that lets go from the crown down; behind it the torn edge of the world, its village leaning out over it, window-panes going out one by one, the crumbling moon | a second vault, out of the cavern's rock: it trembles, drops grit, lets go, and hangs in the dark as a cloud of blocks | the river of dust from side to side, the stars that look on, and ahead the wheel: every dream anyone is having, each a lamp too far off to be made out. Undreamed dreams, dark and shapeless; spheres with half a dream in each; the winged things, that come round and laugh; dreamers of all the worlds adrift in their beds | roots as thick as towers, fungi that shine dim, and the rift, a crack at first, that opens as one comes |
+| What holds it up | piers | piers, each shorter and more broken | titans asleep with it on their shoulders; at the turns two hands; on the bridge nothing | nothing, and the roots |
+| On the parapets | bearers with a lamp, awake | bearers nodding | asleep, their lamps gone out | overgrown |
+| Over the heads of the flights | whole arches, a sleeping face in the keystone | whole | broken, then two stumps | none |
 
-- **The Cavern of Flame** is a cavern: its roof a raw dome twenty metres up, lost in smoke; the flame a pillar out of the rift that reaches most of the way; walls of broken rock with fire running down their clefts; the two priests as colossi cut out of the rock itself on either side of the way on, the one asleep, the other with his
-  hand lifted ("vowed it would be the death of his soul"). The one bright place on the descent: its glow is seen from the first step and, a red spark, from far below.
-- **The landings** are open terraces in the gulf, a ring of pillars with nothing over them.
-- **The head of the stair**: the priests' temple at the world's edge, and two sphinxes that have fallen asleep.
-- **The gate**: oak roots for a frame, fungi, zoog-holes; the rift behind it.
+- **The head of the stair** is the front room of the priests' temple: two sphinxes asleep, two censers on their chains.
+- **The way into the cavern** is a temple front cut in the living rock, under a head of Hypnos eleven metres high, asleep, poppies in his hair.
+- **The Cavern of Flame** is a cavern: a raw dome, dripstones, the flame a pillar eleven metres tall out of a stone kerb carved with sleepers, the two priests twelve metres high, seated on either side of the way on; four great censers; fire in the rifts of the floor.
+- **The terrace of the sleepers** (`landing_1`): three who lie on their biers, a king, a lady and a clerk, and a fourth bier, that is made and empty. It is the investigator's, and nothing says so.
+- **The bridge** is slabs of the stair's own stone that have come a hand's breadth apart.
+- **The gate** stands between two oaks grown into one another, and the rift stands behind it with the city of the valley far below.
+
+## One light
+
+Asked on 2 January: "make sure all new generated assets integrate very well and never look out of place because of different lighting". The cause was in the code, and not in the models: a sculpture had a formula of its own for its light, and in the gulf a starlight of its own on top, which the steps beside it had not.
+
+- `render/shaders/wonderLit.ts` is the world's light now, term for term (the sky's by which way a face is turned, the moon's with her shadows, her fill, the lamps), and everything brought in or made for the wonders is drawn by it. `tests/oneLight.test.ts` holds the two to one another, and every material that uses it
+  to the world's own uniforms.
+- In the gulf there is one light from a side, and it is the world's moonlight set anew (`render/gulf/light.ts`): the moon's at the head, the dust's overhead as the walls go, the wheel's from ahead, at last the rift's, warm. Steps, parapets, sculptures, foes and the investigator have it alike.
+- A sculpture's `lift` (`render/gulf/statuesPlan.ts`) brings its own texture to the tone of the stone it stands on; the texture is not painted over.
 
 ## How it is built
 
-1. `RoomDef.gulf` (data/dungeonsDeep.ts): the flights, landings, turns and the span. Their own walls and ceilings are not drawn and still hold every body, blow and lens (the fight, the camera and the sound are as they were). What bounds the threshold, the cavern and the gate's hall stays.
-2. The mist is told where the stairs are: inside the gulf's rooms it lies on the steps' own floor and thins toward the parapets; outside them there is next to none.
-3. `render/gulf/`: the dark itself and what is in it (dreams, spheres, winged things, precipice, rift, roots), drawn only from within the stairs. Nothing in it casts light on the stair.
-4. The stair's own body: piers, free-standing arches, worn treads, broken parapets.
-5. Sculpted by Tripo, where code is worse: the two priests, the sleeping sphinx, a winged thing, a great root with its fungi.
-6. Sound: the gulf does not echo; far off, seldom, something laughs.
+1. `RoomDef.gulf` (data/dungeonsDeep.ts): the flights, landings, turns and the span. Their own walls and ceilings are not drawn, and still hold every body, blow and lens: the fight, the camera and the steps' count are as they were.
+2. `data/gallery.ts` and `render/gulf/gallery*.ts`: the two vaults, a stone at a time; when a stone goes follows from how far down one has ever been (`walkedOf`), so none comes back while one is looking.
+3. `data/gulf.ts` and `render/gulf/`: the void (dust, stars, wheel, moon, rift), dreams, spheres, wings, beds, roots, the world's edge, the cavern's crag from without, the sculptures and where each stands, the light. Drawn only from within the stairs.
+4. `render/stairPiers.ts`: what holds the flights (`SLUMBER.holds`), and the arches. `render/vaults/cave.ts`: the cavern. `render/gulf/pillar.ts`: the flame.
+5. The mist (`render/volumetricFog.ts`) lies knee high on the open flights, lit a little by the stars.
+6. Sculpted by Tripo, where code was worse: twenty-one pieces (`tools/wonders/sources.json`, `public/wonders/CREDITS.md`).
+7. Sound (`data/places/deep.ts`): the vault grinding loose; a far glassy bed in the gulf; a sphere that wakes; the laughter, heard from the one that laughs; through the rift, surf and bells from far below.
+8. `tools/gulf_studio.mjs` draws any view of it in seconds.
 
 ## How it is judged
 
