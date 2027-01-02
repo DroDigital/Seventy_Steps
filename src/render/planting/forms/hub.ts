@@ -553,7 +553,7 @@ const seeding: Form = {
   variants: [4, 3, 2], bows: true, uneven: 0.12,
   make(b, level, r) {
     const [n, half, steps] = [[4, 0.72, 2], [3, 1.1, 2], [2, 2.5, 1]][level] as [number, number, number];
-    for (let k = 0; k < n; k++) b.card(plus(v(0, -0.05, 0), bearing(k * 2.4), 0.12), (r() - 0.5) * 0.9 + (k % 2) * 1.57, between(r, 0.84, 1.08), between(r, 0.3, 0.56), half, r() < 0.5 ? 'seedA' : 'seedB', steps, { light: [0.58, 1.06], flutter: level === 0 ? 0.14 : 0 }, k % 2 ? Math.PI / 2 : 0);
+    for (let k = 0; k < n; k++) b.card(plus(v(0, -0.05, 0), bearing(k * 2.4), 0.12), (r() - 0.5) * 0.9 + (k % 2) * 1.57, between(r, 0.84, 1.08), between(r, 0.3, 0.56), half, r() < 0.5 ? 'seedA' : 'seedB', steps, { light: [0.6, 1.24], flutter: level === 0 ? 0.14 : 0 }, k % 2 ? Math.PI / 2 : 0);
   },
 };
 

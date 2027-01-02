@@ -659,7 +659,11 @@ const sumac: Form = {
     }
     for (const { at, yaw } of tips) {
       const own = r();
-      for (const turn of [0, 1.57]) b.strip([plus(at, UP, -0.02), plus(at, unit(plus(UP, bearing(yaw), 0.1)), 0.19)], () => 0.046, bearing(yaw + turn), 'torch', { ...o, light: [0.9, 1.12], bough: [0.02, 0.05] });
+      // No two torches are of one size, or held alike, or as red: some are last year's and nearly black.
+      const size = 0.55 + 0.45 * ((own * 7.3) % 1);
+      const old = (own * 3.7) % 1 < 0.35 ? 0.5 : 0.62 + 0.3 * ((own * 5.1) % 1);
+      const lean = unit(plus(plus(UP, bearing(yaw), 0.08 + 0.34 * ((own * 11.9) % 1)), bearing(yaw + 1.57), ((own * 17.3) % 1 - 0.5) * 0.5));
+      for (const turn of [0, 1.57]) b.strip([plus(at, UP, -0.02), plus(at, lean, 0.2 * size)], () => 0.05 * size, bearing(yaw + turn), 'torch', { ...o, light: [old * 0.78, old * 1.08], bough: [0.02, 0.05] });
       const leaves = level === 0 ? 5 : 3;
       for (let k = 0; k < leaves; k++) {
         const w = yaw + k * (6.283 / leaves) + own;
