@@ -117,3 +117,56 @@ index 12278307f..c0eceb99e 100644
  }
  
  /**
+diff --git a/tests/hintLab.ts b/tests/hintLab.ts
+index e17b80091..d14ad4d72 100644
+--- a/tests/hintLab.ts
++++ b/tests/hintLab.ts
+@@ -11,11 +11,14 @@ import { emptyInput } from '../src/core/input';
+ import { ATTACKS, attackRange, compileAttack } from '../src/data/attacks';
+ import { getEntity, type Variant } from '../src/data/registry';
+ import type { AttackId } from '../src/data/schema';
++import { PLAYER } from '../src/data/tuning';
+ import { startMove } from '../src/systems/actions';
+ import type { Game } from '../src/systems/components';
+ import { creatureModel, reachOf } from '../src/systems/creatures';
+ import { createGame, stepGame } from '../src/systems/game';
+ import { applyLevels } from '../src/systems/levels';
++import { partsPush } from '../src/systems/solid';
++import { containRadius } from '../src/world/colliders';
+ import { clearFor } from './botHelpers';
+ import { threats, type Threat } from './threats';
+ 
+@@ -222,7 +225,23 @@ const FARTHEST = 16; // metres: nobody fights from further
+ const PILLAR = 1.5; // metres before them that the pillar stands
+ 
+ const bodyOf = (g: Game, b: Pick<Blow, 'who' | 'variant'>): Entity | undefined => [...g.ecs.c.model].find(([, m]) => m === creatureModel(b.who, b.variant))?.[0];
+-const arenaOf = (b: Pick<Blow, 'who' | 'variant'>): Game => createGame({ creature: b.who, variant: b.variant });
++const BROAD = 4; // metres: the radius of a body that cannot stand between the arena's pillars
++
++/**
++ * Open ground for a colossus, and the middle of it (2027-01-02): the arena's pillars, its walls, its rim and the stones its own fight raises stood within its breadth, and shoved it four
++ * metres aside as its blow began, over him or off him. None fights so in its own place.
++ */
++function arenaOf(b: Pick<Blow, 'who' | 'variant'>): Game {
++  const g = createGame({ creature: b.who, variant: b.variant });
++  const e = bodyOf(g, b);
++  if (e === undefined || (g.ecs.c.body.get(e)?.radius ?? 0) <= BROAD) return g;
++  g.world.colliders.length = 0;
++  g.world.contain = containRadius(200);
++  const tr = g.ecs.c.transform.get(e)!;
++  Object.assign(tr.pos, { x: 0, z: 0 });
++  tr.prev = { ...tr.pos };
++  return g;
++}
+ 
+ /** Finds a blow on the creature that owns it, in the body that strikes it; undefined where none does. */
+ export function blowOf(id: string, who: string): Blow | undefined {
+@@ -299,6 +318,8 @@ export function trial(b: Blow, gap: number, who: DoerId): Took | undefined {
+   still();
+   put(boss, at.x, at.z, 0);
+   put(me, at.x, at.z + radius + gap, Math.PI);
++  const inside = partsPush(g, boss, at.x, c.transform.get(me)!.pos.y, at.z + radius + gap, PLAYER.radius, PLAYER.height); // (a horror's arms lie out past its circle, and he cannot walk into them: he stands at their skin there)
++  if (inside) put(me, at.x + inside.x, at.z + radius + gap + inside.z, Math.PI);
+   const health = c.health.get(me)!;
+   const stamina = c.stamina.get(me)!;
+   health.hp = health.max;

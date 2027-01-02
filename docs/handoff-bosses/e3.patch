@@ -88,6 +88,19 @@ index 59dbcaa94..17ab5a122 100644
    casts: {
      much: 1,
      step: 0,
+diff --git a/src/data/motion/bosses/father_dagon.ts b/src/data/motion/bosses/father_dagon.ts
+index 53ce9c064..d1f57cc61 100644
+--- a/src/data/motion/bosses/father_dagon.ts
++++ b/src/data/motion/bosses/father_dagon.ts
+@@ -50,7 +50,7 @@ export const MOTION: Motion = {
+     ] }, letDown(92, 150), { from: 88, to: 150, does: [shaped({ risen: 0.9, furled: -0.9 }, { hold: 0.45 }), shaped({ swell: 0.8 }, { hold: 0.35 })] }],
+     stagger: [{ from: 0, to: 34, does: [ // struck out of his balance he is thrown back over his hips with his mouth open, and his arms come after him one by one
+       { bones: TRUNK, turn: [-6, 4, 0], side: 'own', to: 0.85, hold: 0.25 }, { bones: HEAD, turn: [-7, -6, 0], side: 'own', from: 0.06, to: 0.8, hold: 0.25 }, { bones: JAW, turn: [22, 0, 0], hold: 0.45 },
+-      { bones: /^armL$/, turn: [-16, 0, 12], side: 'own', from: 0.08, hold: 0.25 }, { bones: /^armR$/, turn: [-24, 0, -9], side: 'own', from: 0.18, hold: 0.2 }, shaped({ risen: 0.9, furled: -0.9, gills: 0.9 }, { hold: 0.5 }),
++      { bones: /^armL$/, turn: [-9, 0, 7], side: 'own', from: 0.08, hold: 0.25 }, { bones: /^armR$/, turn: [-12, 0, -5], side: 'own', from: 0.18, hold: 0.2 }, shaped({ risen: 0.9, furled: -0.9, gills: 0.9 }, { hold: 0.5 }),
+     ] }],
+     death: [{ from: 66, to: 260, does: [ // and what was carried so high all goes down: the tail, the sail, the head last
+       { bones: TAIL_ROOT, turn: [-11, 0, 0], side: 'own', to: 0.96, hold: 0.8 }, { bones: TAIL_END, turn: [-16, 0, 0], side: 'own', to: 0.96, hold: 0.8 }, { bones: TRUNK, turn: [4, 0, 2.5], side: 'own', from: 0.04, hold: 0.8 },
 diff --git a/src/data/motion/bosses/ghatanothoa.ts b/src/data/motion/bosses/ghatanothoa.ts
 index f2882811f..011962d77 100644
 --- a/src/data/motion/bosses/ghatanothoa.ts
@@ -429,7 +442,7 @@ index 836d9ad52..b16e0094b 100644
      walk: [{ from: 0, to: 138, round: true, does: [ // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
        { bones: /^top$/, turn: [0, 0, 3.5], side: 'own', beats: 1 },
 diff --git a/src/data/motion/bosses/terrible_old_man.ts b/src/data/motion/bosses/terrible_old_man.ts
-index b8bdae694..9546a67de 100644
+index b8bdae694..7df5131b7 100644
 --- a/src/data/motion/bosses/terrible_old_man.ts
 +++ b/src/data/motion/bosses/terrible_old_man.ts
 @@ -78,6 +78,11 @@ export const MOTION: Motion = {
@@ -438,8 +451,8 @@ index b8bdae694..9546a67de 100644
    shift: { every: [3.2, 7], over: 1.5, far: 0.025, list: 3.8, turn: 3.2 },
 +  slips: 0.5, // (he hobbles out of its way bent over his cane, his feet under him: an old man does not leap)
 +  aside: [
-+    { bones: TRUNK, turn: [8, 0, 0], side: 'own', from: 0, to: 0.92, hold: 0.4 },
-+    { bones: HEAD, turn: [-13, 0, 0], side: 'own', from: 0.04, to: 1, hold: 0.4 }, // (and has his eye on you the while)
++    { bones: TRUNK, turn: [13, 0, 0], side: 'own', from: 0, to: 0.92, hold: 0.4 },
++    { bones: HEAD, turn: [-17, 0, 0], side: 'own', from: 0.04, to: 1, hold: 0.4 }, // (and has his eye on you the while)
 +  ],
    gaze: { chest: 0.14, yaw: 54, up: 40, down: 28, hz: 0.9 },
    casts: {
@@ -586,14 +599,14 @@ index e29fa7476..3b15af52f 100644
    waves?: readonly MotionWave[];
    swells?: readonly MotionSwell[];
 diff --git a/src/data/motion/placeTuning.ts b/src/data/motion/placeTuning.ts
-index ff5e96d48..428a9d0d0 100644
+index ff5e96d48..85976dfc5 100644
 --- a/src/data/motion/placeTuning.ts
 +++ b/src/data/motion/placeTuning.ts
 @@ -65,6 +65,7 @@ export const GRIPS = {
    lets: [0.15, 0.2] as const, // of the height: its clip has it so high as the second, and a hand is let go of; and has it back lower than the first
    snatched: [0.05, 0.1] as const, // and as much of the arm's length drawn in by a wound
    frees: 0.16, // seconds in which its clip has it then...
-+  flung: 0.05, // ...and in which, where a blow flung it up
++  flung: 0.03, // ...and in which, where a blow flung it up
    lands: 0.2, // ...and in which one that comes down again is laid to the floor
    long: 0.985, // how straight an arm may be drawn, of its length...
    within: 0.93, // ...and how much of that from its shoulder, at the most, a hand is laid down...
@@ -1410,10 +1423,10 @@ index 58bfd70db..501af2352 100644
            next = from;
 diff --git a/tests/bossLeads.test.ts b/tests/bossLeads.test.ts
 new file mode 100644
-index 000000000..f95721498
+index 000000000..30431b61d
 --- /dev/null
 +++ b/tests/bossLeads.test.ts
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,106 @@
 +/**
 + * What goes first (docs/BOSS_MOTION.md; 2027-01-02). Judges who were shown a body's clips alone beside the same clips with its life laid over
 + * them liked the clips better in three things, and in each of them the life had taken from the clip what was good in it: a body that comes
@@ -1513,7 +1526,8 @@ index 000000000..f95721498
 +    const left = (t: Tick, i: number): boolean => up(t, i, 0.06) || Math.hypot(t.feet[i][0] - ticks[29].feet[i][0], t.feet[i][2] - ticks[29].feet[i][2]) > 0.08 * long;
 +    const pushes = ticks.slice(30).findIndex((t) => legs.every((_, i) => left(t, i))); // the frame by which none of its feet stands where it stood
 +    const way = ticks.map((t) => (t.place[0] + t.p[hips * 3] - ticks[29].place[0] - ticks[29].p[hips * 3]) / SLIP.far);
-+    if (SLIP.far / long < SLIP.strides) expect(pushes).toBeGreaterThanOrEqual(legs.some((_, i) => up(ticks[29], i, 0.06)) ? 3 : 5); // (one that stands with a foot up already has only the other to push with; one that has no legs to speak of is flung there whole)
++    const least = legs.some((_, i) => up(ticks[29], i, 0.06)) ? 3 : (l.motion.slips ?? 1) < 1 ? 4 : 5; // (one that stands with a foot up already has only the other to push with; and one that is robed to the floor, or old, goes off a shorter step)
++    if (SLIP.far / long < SLIP.strides) expect(pushes).toBeGreaterThanOrEqual(least); // (one that has no legs to speak of is flung there whole)
 +    if (SLIP.far / long < SLIP.steps[0]) expect(ticks.slice(30).filter((t) => legs.every((_, i) => up(t, i, 0.1)))).toEqual([]); // (what is so great that this is one stride of it strides, and is never in the air)
 +    expect(way[32]).toBeLessThan(SLIP.far / long < SLIP.strides ? 0.08 : 0.2); // (three frames on the simulation has it nearly a quarter of the way: that was the snap)
 +    expect(Math.abs(way[69] - 1)).toBeLessThan(0.1);

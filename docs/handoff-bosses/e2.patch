@@ -64,10 +64,10 @@ index a50503ba9..1e7679362 100644
    {
      id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
 diff --git a/src/data/motion/woundTuning.ts b/src/data/motion/woundTuning.ts
-index ecd58d897..b5b460e83 100644
+index ecd58d897..f6b79a29b 100644
 --- a/src/data/motion/woundTuning.ts
 +++ b/src/data/motion/woundTuning.ts
-@@ -19,6 +19,21 @@ export const FORCE = {
+@@ -19,6 +19,22 @@ export const FORCE = {
    within: [0.09, 1.5] as const, // at the least, and of what is smaller than a man at the most
  } as const;
  
@@ -81,6 +81,7 @@ index ecd58d897..b5b460e83 100644
 +  seen: 0.11, // of the height: how far the very place goes along the blow's way at the least, a plain blow on a man (ten pixels or so of the game's 360 lines: what goes no further than three is not seen to have gone)
 +  local: 0.45, // ...and for a taller body less by this power of its size: less so than what throws the whole of it (`FORCE.size`), for it is the flesh at that place and no more
 +  bends: [40, 16] as const, // degrees any one joint is turned for that, at the most: a light one, and a trunk a man's size (a taller one less, by its size)
++  lever: 0.1, // of the height: ...where the blow has that much of a lever on it, and the less the less it has
 +  shoves: { hz: 2.1, damp: 0.72, along: 0.75, most: { trunk: 0.07, limb: 0.045, joint: 0.025 } }, // where its joints do not give so far the flesh itself is knocked in: how that is back; how much of it what hangs from there goes along with, in a man (a taller one less, by its size); and of the height, the most of it: in a trunk, in a limb (of a leg that bears it only what does not stand on the ground), and in an arm or a neck, that have a joint there
 +  sags: 0.5, // a struck leg gives: how far the hips go down at once, and...
 +  aside: 0.35, // ...along the blow's way, of that
@@ -89,7 +90,7 @@ index ecd58d897..b5b460e83 100644
  /** What a blow does to the joints between where it landed and the hips (render/models/life/throw.ts). */
  export const THROW = {
    across: 0.62, // of a slash, how much of its push goes the way the blade went: the rest goes straight away from who struck
-@@ -26,11 +41,11 @@ export const THROW = {
+@@ -26,11 +42,11 @@ export const THROW = {
    most: 40, // degrees: no joint is thrown further, however light what hangs from it...
    whole: 46, // ...nor all that are thrown together, one upon the other...
    furthest: 0.3, // ...nor the end of what hangs from them, of the height
@@ -103,6 +104,14 @@ index ecd58d897..b5b460e83 100644
    stands: 1.6, // what stands in jelly, a horn, a hoof (`MotionRig.rides`), goes over so much further than what has a joint
    lags: 0.5, // what hangs from the struck part is left behind by so much of what that is thrown
  } as const;
+@@ -156,6 +172,7 @@ export const HANDS = {
+   off: 0.018, // of the height: how far off the skin a palm is laid
+   reach: [0.96, 1.2] as const, // of the arm, to the palm: a place no further than this it lays its hand on, and one further than that it does not try for
+   across: [0.12, 0.5] as const, // how much rather the hand of the wound's own side goes than the other: to its body, and to its head
++  sets: 0.05, // seconds in which it sets out: it is not at its full pace from one picture to the next
+   later: 0.07, // seconds the second hand comes after the first, where both go
+   behind: 0.25, // how far round behind it a hand goes after a wound: the cosine, of where it came from
+   girdle: 0.09, // of the arm's length: how far its shoulder comes along with it
 diff --git a/src/render/models/life/flesh.ts b/src/render/models/life/flesh.ts
 index 24d9d9e52..023cb4603 100644
 --- a/src/render/models/life/flesh.ts
@@ -160,6 +169,20 @@ index 24d9d9e52..023cb4603 100644
        const n = 1 / Math.max(1e-6, off * height);
        const along = spec.parts ? dx * r.way[0] + dy * r.way[1] + dz * r.way[2] : 0; // (it opens to the sides of the blade's way)
        const out = outward * Math.min(1, off * 12) * n;
+diff --git a/src/render/models/life/guard.ts b/src/render/models/life/guard.ts
+index 08d8d5de9..8204b05da 100644
+--- a/src/render/models/life/guard.ts
++++ b/src/render/models/life/guard.ts
+@@ -234,7 +234,8 @@ export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, s
+     const h = g.hands[k];
+     h.waits -= dt;
+     h.stays -= dt;
+-    const want = h.waits <= 0 && h.stays > 0 ? h.much : 0;
++    const sets = Math.min(1, -h.waits / (HANDS.sets * h.slow));
++    const want = h.waits <= 0 && h.stays > 0 ? Math.max(Math.min(h.on, h.much), h.much * sets) : 0;
+     const w = 3 / ((want > h.on ? ANSWER.hands.comes : ANSWER.hands.goes) * h.slow);
+     const e = Math.exp(-w * dt);
+     const off = h.on - want;
 diff --git a/src/render/models/life/hurt.ts b/src/render/models/life/hurt.ts
 index c0392a2b7..d11572027 100644
 --- a/src/render/models/life/hurt.ts
@@ -546,7 +569,7 @@ index 501b14c52..97016a069 100644
    };
  }
 diff --git a/src/render/models/life/throw.ts b/src/render/models/life/throw.ts
-index 74335ab9f..29ced0231 100644
+index 74335ab9f..a1f4df423 100644
 --- a/src/render/models/life/throw.ts
 +++ b/src/render/models/life/throw.ts
 @@ -2,45 +2,49 @@
@@ -679,7 +702,8 @@ index 74335ab9f..29ced0231 100644
 +  for (const [k, soon] of SOON.entries()) { // (and where that is too little to be seen, those nearest the place give further, the first of them first)
 +    const j = joints[k];
 +    if (!j || short <= 0) break;
-+    const more = Math.min(Math.max(0, t.most[j.bone] * push.bears(j.bone) - j.angle), short / j.lever, room / Math.max(1e-6, reach[j.bone]));
++    const has = Math.min(1, j.lever / (JOLT.lever * model.height)); // (a blow in the middle of the breast does not wring the breast round)
++    const more = Math.min(Math.max(0, t.most[j.bone] * has * push.bears(j.bone) - j.angle), short / j.lever, room / Math.max(1e-6, reach[j.bone]));
 +    j.angle += more;
 +    short -= more * j.lever * soon;
 +    room -= more * reach[j.bone];
@@ -703,7 +727,6 @@ index 74335ab9f..29ced0231 100644
        });
      });
    });
-+  (globalThis as any).PROBE?.push(`goes ${push.goes.toFixed(3)} short ${short.toFixed(3)} (H ${model.height.toFixed(1)}) hard ${hard.toFixed(2)} way ${way.map((v) => v.toFixed(2))} struck ${model.bones[push.bone].name} ` + joints.map((j) => `${model.bones[j.bone].name} ${(j.angle * 57.3).toFixed(0)}deg lever ${j.lever.toFixed(2)} turns ${turns[j.bone].toExponential(1)} in ${j.in.toFixed(3)} over ${j.over.toFixed(3)} reach ${reach[j.bone].toFixed(2)}`).join(' | ')); // PROBE
 +  return Math.max(0, short);
  }
  
@@ -870,6 +893,28 @@ index 000000000..54e8b5902
 +  out('struck', model.bones[blow.bone].name, blow.at, blow.way, model.height);
 +  const v3 = (t: any, b: number) => [0, 1, 2].map((c) => t.p[b * 3 + c]);
 +  [first, ...ticks].forEach((t, k) => { if (k < 16 || k % 4 === 0) out(k, rig.arms.map((a) => v3(t, a.hand).map((v) => v.toFixed(3)).join(' ') + ' deep ' + deepIn(t, v3(t, a.hand)).toString().slice(0, 18)).join(' | '), 'chest', v3(t, rig.chest).map((v) => v.toFixed(3)).join(' '), 'hips', v3(t, rig.hips).map((v) => v.toFixed(3)).join(' ')); });
++});
+diff --git a/tests/zzsharp.test.ts b/tests/zzsharp.test.ts
+new file mode 100644
+index 000000000..174b235c3
+--- /dev/null
++++ b/tests/zzsharp.test.ts
+@@ -0,0 +1,16 @@
++import { appendFileSync } from 'node:fs';
++import { it } from 'vitest';
++import { blowOn, living, sharpest } from './lifeRig';
++const out = (...a: unknown[]): void => appendFileSync(process.env.OUT!, a.join(' ') + '\n');
++it('p', () => {
++  const l = living(process.env.ID ?? 'ephraim_waite');
++  const [first] = l.play(30);
++  const { rig, model } = l;
++  const seen = [...new Set([rig.hips, ...rig.trunk, ...rig.crown, ...rig.arms.flatMap((a) => [a.shoulder, a.upper, a.fore, a.hand])])].filter((b) => b >= 0);
++  for (const from of [[0, 1], [1, 0], [0, -1], [-1, 0]] as const) {
++    l.player.wound!(blowOn(l, first, Math.max(rig.chest, 0), from, true));
++    const t = l.play(110);
++    out(from, JSON.stringify(sharpest(l, t.slice(2), seen)));
++    for (const b of (process.env.B ?? 'foreR').split(',').map((n) => model.bones.findIndex((x) => x.name === n))) out('  ', model.bones[b].name, Array.from({ length: 12 }, (_, k) => sharpest(l, t.slice(k, k + 3), [b]).much.toFixed(1)).join(' '));
++  }
 +});
 diff --git a/tools/motion/rows.mjs b/tools/motion/rows.mjs
 index 92b34992d..6001bdb36 100644
