@@ -241,7 +241,7 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
     }
     case 'rock': {
       const f = form<RockForm>(look.rocks, 'boulder');
-      return f === 'drum' ? ownStone(f, p, c) : isWorkForm(f) ? outerPieces(f, p, rng, c) : rockOf(f, p, rng, c, look);
+      return f === 'drum' ? ownStone(f, p, c) : isWorkForm(f) ? outerPieces(f, p, rng, c) : rockOf(f, p, rng, look.rock ? [c[0] * look.rock[0], c[1] * look.rock[1], c[2] * look.rock[2]] : c, look);
     }
     case 'pillar': {
       const f = form<PillarForm>(look.pillars, 'round');

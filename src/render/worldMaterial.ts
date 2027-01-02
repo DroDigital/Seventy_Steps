@@ -211,6 +211,7 @@ export interface WorldMaterialOptions {
   baked?: boolean; // lit by fires baked into its corners, the `aGlow` attribute (shaders/emberLight.ts; 2026-12-22)
   carving?: THREE.DataTexture; // a relief on its faces: a picture of heights over the whole of its UVs (0..1), and how deep it is cut, in its own texels
   carvedBy?: number;
+  sculpted?: boolean; // 2027-01-02: its picture is its own, and its fine form is read out of that (shaders/sculpted.ts)
   gloss?: readonly [strength: number, power: number, own: number]; // 2026-12-12: its highlight (shaders/material.ts); by default its texture's, MATERIAL.gloss, and a metal's where `neutralCloth` says it is one
   stones?: boolean; // 2026-12-31: each of its stones stands by itself on the ground (render/floors/lay.ts), which is what lies between them: water that stands over it stands over their edges too (shaders/world.ts `rim`)
   proud?: number; // 2026-12-21: metres its faces stand out of what they are laid on, less a little: its form goes no deeper (render/displaceField.ts), or what lies behind would show through its joints
@@ -469,7 +470,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage || o.form ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.baked && { BAKED_GLOW: '' }), ...(o.carving && { CARVED: '' }), ...(o.skinned && { CREATURE_MODEL: '' }), ...(o.form && { CREATURE_FORM: '' }), ...(o.figure && { FIGURE_SKIN: '' }), ...(o.faced && { FIGURE_LIT: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(snow && { SNOW: '' }), ...(alone && { SNOW_ALONE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
+    defines: { ...(o.baked && { BAKED_GLOW: '' }), ...(o.carving && { CARVED: '' }), ...(o.skinned && { CREATURE_MODEL: '' }), ...(o.form && { CREATURE_FORM: '' }), ...(o.figure && { FIGURE_SKIN: '' }), ...(o.faced && { FIGURE_LIT: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(snow && { SNOW: '' }), ...(alone && { SNOW_ALONE: '' }), ...(o.sculpted && { SCULPTED: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
   });
   if (near) {
     material.userData.nearRelief = true;

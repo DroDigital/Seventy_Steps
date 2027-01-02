@@ -90,7 +90,10 @@ interface Kind {
 }
 
 /** What they wear, those that yield to the wind and those that stand: two programs in all (render/kindsAhead.ts asks for them before the menu). */
-export const standMaterial = (sway: boolean, coat = 0.35, sheen: NonNullable<StandDef['sheen']> = 'bark'): THREE.ShaderMaterial => createWorldMaterial({ texture: 'cloth', neutralCloth: true, gloss: MATERIAL.gloss[sheen] ?? [0, 1, 0], instanced: true, vertexColors: true, sway, coat, nearFade: true });
+export const standMaterial = (sway: boolean, coat = 0.35, sheen: NonNullable<StandDef['sheen']> = 'bark'): THREE.ShaderMaterial => {
+  const [strength, power, own] = MATERIAL.gloss[sheen] ?? [0, 1, 0];
+  return createWorldMaterial({ texture: 'cloth', neutralCloth: true, sculpted: true, gloss: [strength, power, Math.max(own, 0.7)], /* (in its own colour: where the land is wet a smooth swelling shone like brass) */ instanced: true, vertexColors: true, sway, coat, nearFade: true });
+};
 
 const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), lie = new THREE.Quaternion(), where = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color(), face = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);

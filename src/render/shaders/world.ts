@@ -52,6 +52,7 @@ import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 import { LANTERN_CAST } from '../../data/lanternLook';
+import { SCULPTED_FRAG } from './sculpted';
 import { LANTERN_PAINT_GLSL } from './lanternCast';
 import { LANTERN_MARCH_GLSL } from './lanternMarch';
 import { LANTERN_OVER, LANTERN_POOL_GLSL } from './lanternPool';
@@ -1018,7 +1019,7 @@ ${CARVED_FRAG}  vec3 nl = fn, nh = fn; // 2026-12-20: the relief's facet (shader
   }
 #endif
   float formGloss = 1.0; // and how much of a highlight the form lets this point take: none at a hollow's floor (grit and dust lie there), all on a crest
-#if !defined(SNOW_ALONE) && !defined(CREATURE_MODEL)
+${SCULPTED_FRAG}#if !defined(SNOW_ALONE) && !defined(CREATURE_MODEL)
   if (reliefK > 0.0) {
     if (relH >= 0.0 && floored) formGloss = max(mix(1.0, smoothstep(${SURFACE_RELIEF.gloss[0].toFixed(3)}, ${SURFACE_RELIEF.gloss[1].toFixed(3)}, relH), reliefK), pud);
     grad = reliefGradient(n, gx, gy, dpx, dpy, rel.xy * reliefK * (1.0 - pud));
@@ -1030,6 +1031,9 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   }
 #endif
   bool hollowed = reliefK > 0.0;
+#ifdef SCULPTED
+  hollowed = true;
+#endif
 #if !defined(CREATURE_MODEL) && !defined(SNOW_ALONE) && !defined(LAID_GROUND)
   if (abs(cart.slope) > 0.001) { // a cart road's ruts, which the light finds as it does a form
     vec3 r1 = cross(dpy, n), r2 = cross(n, dpx);

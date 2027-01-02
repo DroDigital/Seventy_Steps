@@ -207,7 +207,7 @@ come to (`sheets.ts`), and nothing is drawn of it until it is.
 
 ### What was sculpted
 
-Twelve plants and stones were sculpted with Tripo Studio from words alone and baked by `tools/wonders/bake.py` (`STANDS`; the words in `tools/wonders/sources.json`; credits in `public/wonders/CREDITS.md`), because a form made in code could not
+Nineteen plants and stones were sculpted with Tripo Studio from words alone and baked by `tools/wonders/bake.py` (`STANDS`; the words in `tools/wonders/sources.json`; credits in `public/wonders/CREDITS.md`), because a form made in code could not
 be brought to what the tale says: a grove of fungi high as a house, a log that is a garden, a stone trunk ribbed and ringed. They wear the Studio's own pictures, highlights and all. The masses of a planting are never these:
 a sculpt is what one walks up to.
 
@@ -230,6 +230,16 @@ a sculpt is what one walks up to.
 go in one batch (`render/planting/stands.ts`), in the world's own material: lantern, moon, shadow, wet and coat are those of the stones beside it. One that yields is a `form` of a `tall` group or a glade's `hearts`; a solid one is laid with the land's
 plan (`solids`, `world/groves.ts`), so that it has a collider, a tread and a sound. Few, and never two at one turn and size in a view. To see one on any realm's ground in a minute: `node tools/ground_studio.mjs <out.png> --views s:<id>:<metres out>
 <realm>`. To make another: words in `sources.json`, a line in `bake.py` `STANDS`, one in `data/stands.ts`, its credit; `tests/sculpts.test.ts` checks that all four agree. The author's limit on Tripo is in docs/DECISIONS.md (2027-01-01).
+
+**What makes one look as if it had been brought in, and what was done about it** (2027-01-02; the author: "make sure all new generated assets integrate very well and never look out of place because of diferent lighting"). Look for these in this order:
+
+1. *Its shine.* Every one of them had the highlight of polished iron: a picture of its own is laid over the plain cloth, and the plain cloth stood for metal. Roots and logs were gold in the lantern and the drowned cedar cream. `sheen` in `data/stands.ts`
+   says what each is made of (bark, hide, fungus, bone, rock, onyx), and it shines as that does.
+2. *Its smoothness.* All else that stands on the land is lit by the fine form of its matter (`shaders/relief.ts`); these had none, and under the same lantern looked moulded. `shaders/sculpted.ts` reads a relief out of the sculpture's own picture,
+   which is not touched: what is light in it stands out, what is dark lies deep. The numbers: `SCULPTED` in `data/fxTuning.ts`.
+3. *Its lightness.* The Studio paints for a white room: most are two to three times as light as the land's own bark and stone. `tone` brings the whole of one down (never its picture), by eye, beside what it stands among.
+4. *What lies on it.* `coat` is its share of the land's snow, sand or salt; one sculpted with its own ice or weed on it takes none. What grows on wet stone is each realm's own (`MOSS`, `data/coats.ts`): New England's green stood on boulders in the polar snow.
+5. *Its foot.* `deep` lets it into the ground, or the edge it was cut off at shows.
 
 ### The Dreamlands' planting plan
 

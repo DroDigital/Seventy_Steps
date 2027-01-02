@@ -160,13 +160,26 @@ function paint(b: Brush): void {
     const half = between(r, 15, 26);
     rafted.stroke(bow([x, -14], [x + Math.sin(way) * long, Math.cos(way) * long], 0, 12), (t) => half * Math.min(1, (1 - t) * 9), (t, s) => lit(mixed(mixed(SEA, GLASS, 0.3 + 0.6 * t), WHITE, s > 0.7 || t > 0.9 ? 0.9 : 0.2 + 0.2 * Math.abs(s)), k0 * (s < -0.8 ? 0.62 : 1)));
   }
-  painted(b, 'hood', (x, y) => [lit(mixed(mixed(mixed(SHADE, SNOW, 0.5 + 0.6 * clouds(x * 1.6, y * 0.2, 16, 51)), strataAt(x, y * 0.5, 51), 0.3), mixed(SEA, GLASS, 0.7), 0.5 * ramp(0.75, 0.05, y / 256)), 0.7 + 0.4 * ramp(0, 0.8, y / 256)), 1]);
-  const hoods = b.pen('hoods');
-  for (let k = 0; k < 11; k++) {
-    const [x, k0] = [24 + ((k * 97) % 208), 0.66 + 0.4 * (k / 11)];
-    const high = 250 * between(r, 0.46, 0.98) * (1 - 0.28 * (k / 11));
-    hoods.stroke(bow([x, -6], [x + high * 0.16, high], -0.07, 9), (t) => 17 * (1 - t) ** 0.72, (t, s) => lit(mixed(mixed(SHADE, SNOW, 0.3 + 0.7 * t), WHITE, s > 0.35 ? 0.66 : 0.1), k0 * (s < -0.3 ? 0.78 : 1.02) * (0.95 + 0.1 * cloud(t * 50, s * 5 + 9, 4, 3))));
-  }
+  painted(b, 'hood', (x, y) => { // old snow: white and nearly clear along its crest, blue in the hollows, and faint in it the falls it came down in
+    const up = y / 256;
+    const cups = clouds(x * 1.1, y * 0.5, 15, 51);
+    const own = mixed(mixed(SHADE, SNOW, 0.34 + 0.5 * cups + 0.34 * up), strataAt(x, y * 0.5, 51), 0.12);
+    return [lit(mixed(mixed(own, mixed(SEA, GLASS, 0.7), 0.55 * ramp(0.6, 0.02, up)), WHITE, 0.75 * ramp(0.84, 0.98, up)), 0.7 + 0.4 * ramp(0, 0.8, up)), 1];
+  });
+  const ranks = [0.96, 0.8, 0.62, 0.45].map((high, k) => Array.from({ length: 15 }, (_, c) => 250 * high * (c % 2 ? between(r, 0.55, 1) : between(r, 0.22, 0.42)) * (k ? 1 : Math.min(1, 0.2 + Math.min(c, 14 - c) * 0.3)))); // (the same from far off: ranks of them, one before another)
+  painted(b, 'hoods', (x, y) => {
+    for (let k = 3; k >= 0; k--) {
+      const at = ((x + k * 7) / 256) * 13;
+      const [c, edge] = [Math.floor(at), Math.min(1, Math.min(x, 255 - x) / 30)];
+      const tops = ranks[k]!;
+      const top = (tops[c]! + (tops[c + 1]! - tops[c]!) * (at - c)) * (0.25 + 0.75 * edge);
+      if (y > top) continue;
+      const w = y / Math.max(top, 1);
+      const lee = tops[c + 1]! > tops[c]! ? 0.84 : 1.04; // one side of every point in its own shade
+      return [lit(mixed(mixed(mixed(SEA, GLASS, 0.7), SHADE, 0.5 + 0.5 * w), mixed(SNOW, WHITE, ramp(0.8, 1, w)), 0.2 + 0.75 * w), lee * (0.62 + 0.12 * k + 0.14 * w)), 1];
+    }
+    return [WHITE, 0];
+  });
   painted(b, 'basalt', (x, y) => [rockAt(x, y, 61), 1]);
   painted(b, 'rimed', (x, y) => { // the same rock with what has grown down over it from its crown
     const down = 0.5 + 0.46 * clouds(x, y * 0.3, 34, 71) + 0.1 * cloud(x, y, 7, 73);
@@ -381,25 +394,36 @@ const cubes: Form = {
   },
 };
 
-/** Old snow on a height, where the sun of one long day has cut it into blades: a crowd of them, hooded, and all bowed one way. */
+/**
+ * Old snow on a height, where the sun of one long day has cut it into blades: walls of it a hand thick, one behind another, each going up in points with low places between, hollowed on both faces
+ * as if by a spoon, and all bowed one way. (2027-01-02: they were fat horns, each by itself. Snow that the sun cuts does not stand so: it stands in ranks, thin enough to see the light in.)
+ */
 const hood: Form = {
   variants: [6, 4, 3], bows: true, casts: true, uneven: 0.04,
   make(b, level, r) {
     if (level === 2) {
-      for (const turn of [0, 1.57]) b.card(v(0, -0.05, 0), 1.57 + turn, 1, 0.06, 0.95, 'hoods', 1, { ...STILL, light: [0.7, 1.05] });
+      for (const turn of [0, 1.57]) b.card(v(0, -0.05, 0), 1.57 + turn, 1.3, 0.06, 0.98, 'hoods', 1, { ...STILL, light: [0.7, 1.05] });
       return;
     }
-    const n = level ? 3 : 5;
-    for (let k = 0; k < n; k++) {
-      const high = k ? between(r, 0.4, 0.8) : 1;
-      const at = k ? plus(v(0, 0, 0), bearing(k * 2.6 + r()), between(r, 0.3, 0.62)) : v(0, 0, 0);
-      const [thin, broad, own] = [0.15 * high, between(r, 0.28, 0.38) * high, r() * 9];
-      skinned(b, SHEET, level ? 4 : 6, level ? 3 : 5, (u, w) => {
-        const a = -u * TURN;
-        const t = (1 - w) ** 1.1 + 0.015;
-        const out = (1 + 0.16 * Math.sin(w * 11 + own)) * t;
-        return plus(at, v(Math.sin(a) * thin * out, -0.06 + w * high, Math.cos(a) * broad * out + 0.34 * high * w * w));
-      }, { cell: 'hood', flex: 0, up: 0.3, light: (_, w) => 0.72 + 0.4 * w });
+    const [walls, side] = [level ? 2 : 4, level ? 6 : 10]; // (columns to a face: every other one goes up into a point)
+    for (let k = 0; k < walls; k++) {
+      const high = k ? between(r, 0.42, 0.86) : 1;
+      const at = v(k ? (r() - 0.5) * 0.5 : 0, 0, k ? (k % 2 ? 1 : -1) * (0.17 + 0.15 * k * between(r, 0.8, 1.1)) : 0);
+      const [half, thick, own] = [between(r, 0.42, 0.66), between(r, 0.1, 0.14), r() * 9];
+      const tallest = 1 + 2 * Math.floor(r() * (side / 2));
+      const tops = Array.from({ length: side + 1 }, (_, c) => (c === 0 || c === side ? 0.05 : c === tallest ? 1 : c % 2 ? between(r, 0.42, 0.9) : between(r, 0.16, 0.4)) * high);
+      const shifts = tops.map((_, c) => (c === 0 || c === side ? 0 : (r() - 0.5) * 0.9 / side)); // no two points the same way apart
+      skinned(b, SHEET, side * (level ? 2 : 4), level ? 3 : 5, (u, w) => {
+        const along = u < 0.5 ? 1 - u * 2 : u * 2 - 1; // (down one face and back up the other)
+        const c = Math.min(side - 1, Math.floor(along * side));
+        const t = along * side - c;
+        const mix = (a: readonly number[]): number => a[c]! + (a[c + 1]! - a[c]!) * t;
+        const up = tops[c + 1]! > tops[c]! ? t ** 1.7 : 1 - (1 - t) ** 1.7; // (its sides hollow, so that a point is a point)
+        const [top, x] = [tops[c]! + (tops[c + 1]! - tops[c]!) * up, along * 2 - 1 + 2 * mix(shifts)];
+        const y = top * w;
+        const hollow = ((1 - w) ** 1.7 + 0.03) * (0.8 + 0.2 * Math.sin(y * 13 + own + x * 4)) * Math.sqrt(Math.max(0, 1 - (along * 2 - 1) ** 6)); // thin at the crest, and cupped
+        return plus(at, v(x * half * (1 - 0.1 * w), -0.06 + y, (u < 0.5 ? 1 : -1) * thick * hollow + 0.34 * high * (y / high) ** 2));
+      }, { cell: 'hood', flex: 0, up: 0.3, map: (u, w) => [u, w], light: (_, w) => 0.66 + 0.48 * w });
     }
   },
 };

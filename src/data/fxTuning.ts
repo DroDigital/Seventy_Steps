@@ -306,6 +306,12 @@ export const MOUNT_MIRROR = {
 export const GLOW_FORM = { rim: 0.4, whole: 0.8, lies: 0.75 };
 
 /**
+ * The fine form of what was sculpted, read out of its own picture (2027-01-02; render/shaders/sculpted.ts): how steep a side its whole lightness is over the distance looked at, never steeper than `steepest`; how far
+ * to each side it looks, in texels; how dark a pit is; and how many texels to a pixel it begins to go at, and is gone.
+ */
+export const SCULPTED = { slope: 1.5, steepest: 1.1, apart: 1.4, deep: 1.5, fade: [5, 14] } as const;
+
+/**
  * How the night shows what the world is made of (2026-12-12; render/shaders/material.ts, docs/DECISIONS.md): the moon's fill on every face, each
  * material's own answer to a light, its weathering, and the roads' wear.
  */

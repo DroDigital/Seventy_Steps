@@ -52,7 +52,7 @@ import { sightClear } from '../../src/world/wayClear';
 import { strandAt, surface } from '../../src/world/terrain';
 import { chunkOf, realmAt, regionRect } from '../../src/world/worldMap';
 import { SCAN_KINDS } from '../../src/data/groundScans';
-import { standDef, type StandId } from '../../src/data/stands';
+import { STAND_IDS, standDef, type StandId } from '../../src/data/stands';
 import { loadSculpts } from '../../src/render/wonders/sculpts';
 import { moveWays } from '../../src/render/planting/ways';
 import { readScan } from '../../src/render/groundScans';
@@ -186,7 +186,7 @@ async function shoot(s: PlantShot, each?: (frame: number, v: Seen) => void): Pro
   snowAbout(x, z, region === 'mountains' || region === 'cloud_summit', 0, 1);
   snowTick(Infinity);
   snowSend(pipeline.renderer);
-  await loadSculpts(s.stands ?? []);
+  await loadSculpts([...(s.stands ?? []), ...STAND_IDS.filter((id) => standDef(id).realm === region)]); // (or the first picture of a realm is taken before they have come)
   const across = (s.stands?.length ?? 0) - 1;
   world.stands.set('studio', (s.stands ?? []).flatMap((id, i) => [[3.4, 2], [11, 3.4], [26, 7]].map(([ahead, apart], k) => {
     const aside = (i - across / 2) * apart! + (k % 2) * 0.8;
