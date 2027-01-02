@@ -5,6 +5,11 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **What ails a body is made of something now.** Whoever burns stands in one fire that climbs from hem to hat and over the head, leans back as they run and is beaten down by a roll; inside it they blacken and crack. Who freezes is caked with rime from the side the cold came from, grows needles and icicles, and ice
+  breaks out of the ground about their feet. Poison pales the skin and draws its veins on it, raises boils that burst, and brings up bile. Wounds gape and run with each beat of the heart, and blood hangs in threads and drips where they stand. Delirium pulls a second and a third of the body out of the first, opens eyes in its skin, and lets
+  something sit on its head. All five on you, on your companion, on every creature and every horror, each in its own blood and its own size.
+- **And it bears itself so.** The cold draws it together and shakes it by fits, the poisoned stoops with a hand to the belly and heaves, the bleeding list and sink, the burning writhe, the maddened hang their head aside and are jerked. What dies of fire lies there charred and smoking; what dies of the cold lies there frozen through.
+- **Feet stay where they stand** when a blow shakes a creature, also those that go on four legs.
 - **Blows that stay with you.** Claws, teeth and blades make you bleed. Spores, venom and tomb-dust poison you, fire catches, the cold slows you, and some songs and stares bring delirium. Each fills a
   gauge beside its sign in the middle of the screen; full, it takes hold, and if you keep clear of more it drains away. Several can have you at once, but fire and frost put each other out. You see it on
   yourself: blood that runs, falls and lies where you walked, flames, rime on your coat, a green sweat.
