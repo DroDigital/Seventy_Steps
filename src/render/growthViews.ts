@@ -225,7 +225,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
         [show.on, show.ahead, show.out, show.fell] = [l.flesh, !l.flesh && l.out > 0, l.out, l.fell];
         const sleeve = SLEEVE.includes(i as 0);
         show.hand = sleeve ? hand : 0;
-        show.up = i === 0 ? shy : 0; // (docs/OUTSIDENESS.md 7.3: "up his sleeve")
+        show.up = shy * (i === 0 ? 1 : i === HELD.limb && held > 0 ? 0 : 0.55); // (docs/OUTSIDENESS.md 7.3: "up his sleeve"; the others under his coat, as far as they can)
         const own = i === 0 && outsideStage(g) < 4 ? YOUNG : 1;
         const under = saddle && UNDER.includes(i as 3) ? 0.5 : 1;
         show.long = own * under * lengthFor(state.haste, state.tense, light, fold, show.hand);

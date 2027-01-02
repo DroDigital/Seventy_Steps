@@ -59,6 +59,7 @@ import { worldLayout } from '../src/world/placements';
 import type { StoryDomain } from '../src/data/lang/story';
 import { careSources } from './storyCare';
 import { stoodParts } from './storyStood';
+import { CLAIM_SCENE, CRICKETS_STOP, SUNG_NEARER, WENT_ON } from '../src/data/cutscenesClaim';
 import { HIS_ASKS, hisParts } from './storyTallMan';
 
 /** A domain's lines: the source's id -> the English of each line it shows. */
@@ -82,6 +83,9 @@ const strangerText = (id: string): string[] => {
   const s = STRANGERS[id];
   return s ? [...lines(s.name, s.title), ...said(linesOf(s)), ...(id === GUIDE ? said(TO_THE_TURNINGS) : [])] : [];
 };
+/** What is read under the thing in the night sky, before it, after it and in the nights that follow. */
+const underTheSky = (): string[] => [...CLAIM_SCENE.beats.flatMap((b) => ('caption' in b && b.caption ? [b.caption] : [])), CRICKETS_STOP, WENT_ON, ...SUNG_NEARER];
+
 /** What is shown where a quest's spot is stood at, or its thing set down. */
 const goalText = (goal: Goal): string[] => {
   if (goal.kind === 'visit') return goal.spots.flatMap((x) => lines(x.press, x.seen));
@@ -217,7 +221,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
     const roads = (): string[] => (__DEMO__ ? [] : [...[...TURNINGS, NINTH].flatMap((x) => [x.line, ...(x.source ? [x.source] : [])]), ...Object.values(CARTER_SAYS).map((l) => shown(l))]);
     const near = new Set<string>(KEEP.deeds);
     const book = (part: (id: string) => boolean): string[] => [...new Set(Object.entries(DEEDS).filter(([id]) => !PLACE_DEEDS[id] && part(id)).flatMap(([, d]) => [d.line, ...Object.values(d.lines ?? {})]))]; // (of a loss there are three, one of which stands)
-    const parts: [string, string[]][] = [['deeds', book((id) => near.has(id))], ['deeds_far', book((id) => !near.has(id))], ['turnings_far', roads()], ...stoodParts(), ...hisParts()];
+    const parts: [string, string[]][] = [['deeds', book((id) => near.has(id))], ['deeds_far', book((id) => !near.has(id))], ['turnings_far', roads()], ['claimed', underTheSky()], ...stoodParts(), ...hisParts()];
     return new Map(parts.filter(([, l]) => l.length)); // (the demo has nothing of those whose name ends in `_far`)
   },
 };
