@@ -6,19 +6,21 @@ import { PLAYER_JOINTS, PLAYER_WEAPON_ENDS } from '../src/data/player/playerInde
 import { SIM } from '../src/data/tuning';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import { createActorViews } from '../src/render/actorViews';
-import { COLUMNS, NODES, POINTS } from '../src/render/coatCloth';
+import { COAT, COLUMNS, NODES, POINTS } from '../src/render/coatCloth';
 import { bonesNow } from '../src/render/figureBones';
 import { loadFigureModels } from '../src/render/figureModels';
 import { skinPoint } from '../src/render/figureSkinMath';
 import { buildFigure, type Figure } from '../src/render/figures';
+import { HANGS, inHollow } from '../src/render/lanternBulk';
+import { hangsNow } from '../src/render/lanternSwing';
 import { clipOf, clipTime, newPose, playerClip, sampleClip } from '../src/render/playerClips';
-import { createPlayerCloth } from '../src/render/playerCloth';
 import { TRACK } from '../src/render/playerFrame';
 import type { PlayerInput } from '../src/render/playerPose';
 import { pose } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
 import { startMove } from '../src/systems/actions';
 import { createWorldGame } from '../src/systems/game';
+import { clothes } from './clothes';
 import { STILL } from './figureSkinPoses';
 import { findGround } from './footHelpers';
 import { place, scriptedGame, steps } from './helpers';
@@ -170,9 +172,11 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
     }
     return most;
   }
-  /** How deep any of its points is in one of his legs, metres. */
+  const hangs = new Float32Array(HANGS);
+  /** How deep any of its points is in one of his legs, metres: but for those the lantern at his belt lies on, where his breeches give way with it (render/lanternBulk.ts). */
   function inLegs(f: Figure): number {
     const { now } = f.skin!.coat!;
+    const lies = hangsNow(f, hangs);
     let most = 0;
     for (const [a, b, r0, r1] of [[f.legR, f.kneeR, 0.104, 0.092], [f.kneeR, f.footR, 0.092, 0.066], [f.legL, f.kneeL, 0.104, 0.092], [f.kneeL, f.footL, 0.092, 0.066]] as const) {
       const bone = new THREE.Line3(at(a), at(b));
@@ -180,6 +184,7 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
       for (let i = 0; i < POINTS; i++) {
         if (i % NODES < 1) continue;
         p.fromArray(now, 3 * i);
+        if (lies && i >= POINTS / 2 && inHollow(hangs, p.x, p.y, p.z, COAT.under + 0.01) > 0) continue;
         const t = bone.closestPointToPointParameter(p, true);
         bone.at(t, q);
         most = Math.max(most, r0 + (r1 - r0) * t - p.distanceTo(q));
@@ -191,7 +196,7 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
   const hips = (f: Figure) => at(f.body);
 
   it('hangs about where it was cut to while he stands, and moves no joint the game reads', () => {
-    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    const f = buildFigure('player'), step = clothes(f);
     const { rest, now } = f.skin!.coat!;
     for (let i = 0; i < 90; i++) {
       pose(f, { ...STILL, time: i / 60 });
@@ -220,7 +225,7 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
   });
 
   it('streams behind him as he runs, keeps its lengths, stays out of his legs and under his belt, and comes to hang again', () => {
-    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    const f = buildFigure('player'), step = clothes(f);
     let [long, deep, over] = [0, 0, -Infinity];
     let trail = 0;
     let [speed, stride] = [0, 0];
@@ -251,7 +256,7 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
     for (const weapon of WEAPON_IDS) {
       for (const [move, def] of Object.entries(armedMoves(weapon))) {
         if (!def.hit) continue;
-        const f = buildFigure('player'), step = createPlayerCloth(f)!;
+        const f = buildFigure('player'), step = clothes(f);
         for (let i = 0; i < 30; i++) (pose(f, { ...STILL, weapon, fight: 1, draw: 1, time: i / 60 }), step(i / 60, false, true));
         for (let i = 0; i < def.frames; i++) {
           pose(f, { ...STILL, weapon, move, def, frame: i, fight: 1, draw: 1 });
@@ -274,7 +279,7 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
   // the author, 2026-12-30: "a clipping artifact is present on the lower portion of the coat"
   it('is closed in front as he stands at his ease, whatever he carries, his left cloth over his right', () => {
     for (const weapon of WEAPON_IDS) {
-      const f = buildFigure('player'), step = createPlayerCloth(f)!;
+      const f = buildFigure('player'), step = clothes(f);
       for (let i = 0; i < 180; i++) {
         pose(f, { ...STILL, weapon, time: i / 60 });
         step(i / 60, false, true);
@@ -287,7 +292,7 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
     for (const [speed, share] of [[1.4, 0.001], [4.2, 0.04], [6.4, 0.11]]) {
       let [pictures, within] = [0, 0];
       for (const weapon of WEAPON_IDS) {
-        const f = buildFigure('player'), step = createPlayerCloth(f)!;
+        const f = buildFigure('player'), step = clothes(f);
         for (let i = 0; i < 360; i++) {
           f.root.position.z += speed / 60;
           pose(f, { ...STILL, weapon, speed, stride: (2 * Math.PI * cadence(speed) * i) / 60, time: i / 60 });
@@ -304,7 +309,7 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
   it('comes down about his legs again after a roll or a leap back, with any weapon', () => {
     for (const weapon of WEAPON_IDS) {
       for (const move of ['roll', 'backstep']) {
-        const f = buildFigure('player'), step = createPlayerCloth(f)!;
+        const f = buildFigure('player'), step = clothes(f);
         const def = armedMoves(weapon)[move];
         for (let i = 0; i < 30; i++) (pose(f, { ...STILL, weapon, time: i / 60 }), step(i / 60, false, true));
         for (let i = 0; i < def.frames + 45; i++) {
@@ -321,7 +326,7 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
 
   it('hangs the same whatever the picture’s rate, waits while he is held still, and is laid afresh after a jump', () => {
     const tails = [30, 60, 144].map((hz) => {
-      const f = buildFigure('player'), step = createPlayerCloth(f)!;
+      const f = buildFigure('player'), step = clothes(f);
       for (let i = 0; i <= 2 * hz; i++) {
         f.root.position.z = (4 * i) / hz;
         step(i / hz, false, true);
@@ -329,7 +334,7 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
       const { now } = f.skin!.coat!;
       const was = now.slice();
       step(2 + 1 / hz, true); // held in a blow
-      expect(now).toEqual(was);
+      now.forEach((x, i) => expect(Math.abs(x - was[i])).toBeLessThan(0.004)); // (but for what the lantern has under it, which swings on)
       const back = Math.min(...hem(f).map((p) => p.z - hips(f).z));
       f.root.position.x += 30;
       step(2 + 2 / hz, false, true);
@@ -505,7 +510,7 @@ describe('weight, follow-through and attention', () => {
   });
 
   it('lets the scarf’s end and the hat settle, each by itself, and discards momentum on teleport', () => {
-    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    const f = buildFigure('player'), step = clothes(f);
     const [hat, scarf, end] = ['hat', 'scarf0', 'scarf1'].map((n) => bone(f, n));
     const turn = (j: THREE.Object3D) => Math.abs(j.rotation.x) + Math.abs(j.rotation.z);
     const move = (i: number, x: number, paused = false) => {
@@ -528,7 +533,7 @@ describe('weight, follow-through and attention', () => {
   });
 
   it('swings the satchel, the holster and the oil flask from his belt as he runs, on the coat and not in it, and they hang again', () => {
-    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    const f = buildFigure('player'), step = clothes(f);
     const { rest, now } = f.skin!.coat!;
     f.root.updateMatrixWorld(true);
     const p = new THREE.Vector3(), inverse = new THREE.Matrix4();
