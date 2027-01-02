@@ -6,7 +6,7 @@
  */
 
 import { clamp, yawOf } from '../core/geom';
-import { HOLD } from '../data/grips';
+import { GRIPS, HOLD } from '../data/grips';
 import type { Swing } from './camera';
 import type { Game } from './components';
 
@@ -19,12 +19,14 @@ export const looms = (height: number): number => smooth(clamp((height - HOLD.vie
 export function heldView(g: Game, dt: number): { longer: number; swing: Swing | null } {
   const { beside, back, aside, swings, eases } = HOLD.view;
   const { transform, body } = g.ecs.c;
-  const by = g.player.held?.by;
+  const held = g.player.held;
+  const by = held?.by;
+  const round = (held && GRIPS[held.move]?.beside) ?? beside[1];
   const [me, it] = [transform.get(g.player.id)!.pos, by === undefined ? undefined : transform.get(by)?.pos];
   const k = it ? looms(body.get(by!)?.height ?? 0) : 0;
   const was = g.camera.drawn ?? 0;
   g.camera.drawn = was + (back * k - was) * Math.min(1, eases * dt);
   if (g.camera.drawn < 0.001) g.camera.drawn = 0;
-  const swing = it ? { toward: yawOf(it.x - me.x, it.z - me.z), least: beside[0] * (1 - k), most: aside + (beside[1] - aside) * (1 - k), rate: swings } : null;
+  const swing = it ? { toward: yawOf(it.x - me.x, it.z - me.z), least: beside[0] * (1 - k), most: aside + (round - aside) * (1 - k), rate: swings } : null;
   return { longer: g.camera.drawn, swing };
 }

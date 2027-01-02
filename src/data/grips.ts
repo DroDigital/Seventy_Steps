@@ -25,6 +25,8 @@ export interface Grip {
   stoops?: readonly string[]; // the bones of its trunk, from the lowest, that bend over him where its arms alone fall short of him
   bows?: number; // radians he is dragged over toward it, where it is smaller than he is
   clings?: boolean; // it has no footing but its grip: its whole body goes where its hands have him
+  beside?: number; // radians from behind him at which the lens stops coming round, where its wings would fill the picture at HOLD.view's
+  unseen?: boolean; // its hands are hardly to be seen before they close: the air drawn in to them warns of it, for as long as what a caster gathers does (render/windup.ts)
 }
 
 /** Where a grabber's left and right hand close on him, by the hold: he faces it, so its left is on his right. */
@@ -133,7 +135,7 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
   shog_engulf: { style: 'wrapped', hands: ['gullet'], worry: [39, 56], end: 'flung', off: [0, 0.35], on: [] },
   spawn_seize: { style: 'wrapped', hands: ['armR_tip', 'armL_far'], worry: [52, 63], end: 'flung', on: ['waistL', 'thighR'], limb: [1, 8] },
   yith_clamp: { style: 'borne', hands: CLAWS, worry: [43, 55], end: 'dropped', limb: [1, 6] },
-  polyp_snare: { style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [44, 57], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4] },
+  polyp_snare: { unseen: true, style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [44, 57], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4] },
   nkai_fold: { style: 'engulfed', hands: ['curlL'], worry: [46, 57], end: 'flung', on: [] },
   gug_seize: { style: 'borne', hands: ['palmRA', 'palmRB'], worry: [44, 53], end: 'flung', on: ['back', 'breastR'], off: [0, 0.15], limb: [[1, 4], [1, 2]] },
   gug_jaws: { chained: true, style: 'borne', hands: ['palmRA', 'palmRB'], worry: [47, 58], end: 'flung', on: ['back', 'ribsL'], off: [0, 0.15], limb: [[1, 4], [1, 2]] },
@@ -149,7 +151,7 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
   unnamable_engulf: { style: 'engulfed', hands: ['mawL', 'mawR'], worry: [46, 62], end: 'flung', on: [] },
   blackman_choke: { style: 'throat', hands: PALMS, worry: [46, 66], end: 'dropped', off: [0, -0.16] },
   blackman_seize: { style: 'throat', hands: PALMS, worry: [46, 66], end: 'dropped', off: [0, -0.16] },
-  haunter_talon: { style: 'clasp', hands: ['fore', 'mouth'], worry: [46, 58], end: 'flung', on: [] },
+  haunter_talon: { style: 'clasp', hands: ['fore', 'mouth'], worry: [46, 58], beside: 0.95, end: 'flung', on: [] },
   gorgon_coil: { style: 'wrapped', hands: ['knotL', 'knotR'], worry: [47, 61], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [0, 8], arcs: -1 },
   lilith_embrace: { style: 'clasp', hands: CLAWS, worry: [45, 64], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [2, 5] },
   shunned_elbow: { style: 'engulfed', hands: ['lapMid', 'knee'], worry: [50, 61], end: 'flung', on: [] },
@@ -161,7 +163,7 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
   hydra_clasp: { style: 'borne', hands: CLAWS, worry: [114, 148], end: 'flung', limb: [1, 5] },
   colossus_grasp: { style: 'pinned', hands: ['palmL'], worry: [88, 112], end: 'dropped', on: [] },
   shoggoth_engulf: { style: 'wrapped', hands: ['front', 'gullet'], worry: [48, 64], end: 'flung', on: [] },
-  polyp_grip: { style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [48, 60], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4], off: [0, -0.2] },
+  polyp_grip: { unseen: true, style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [48, 60], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4], off: [0, -0.2] },
   rhan_suckers: { style: 'clasp', hands: ['clawfL', 'clawfR'], worry: [54, 65], end: 'dropped', limb: [1, 6] },
   cthulhu_seize: { style: 'borne', hands: ['claw1R', 'claw2R', 'claw3R', 'claw1L', 'claw2L', 'claw3L'], worry: [163, 183], end: 'flung', on: ['shoulderL', 'ribsL', 'thighL', 'shoulderR', 'ribsR', 'thighR'], limb: [0, 2] },
   nyar_grip: { style: 'borne', hands: ['palm0', 'palm1', 'palm2', 'tip0', 'tip1'], worry: [48, 64], end: 'flung', on: ['ribsR', 'ribsL', 'shoulderR', null, null], limb: [1, 3], off: [-0.1, -0.35] },

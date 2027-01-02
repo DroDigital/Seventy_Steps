@@ -24,7 +24,7 @@ import { CLOUDS, FALLEN, matterLook } from './matterLook';
 import type { BodyPoints } from './models/bodyPoints';
 import type { Particles } from './particles';
 import { petrifies } from './stoneGaze';
-import { GATHER, releaseFrame } from './windup';
+import { GATHER, gathersTo } from './windup';
 
 export interface CastFx {
   update(alpha: number, time: number): void;
@@ -221,7 +221,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
   function casting(id: Entity, move: string, def: MoveDef, frame: number, time: number): void {
     const stuff = stuffFor(id);
     const height = points.height(id) ?? 2;
-    const rel = releaseFrame(def);
+    const rel = gathersTo(move, def);
     if (rel !== undefined && frame < rel && frame >= rel - GATHER && tick % 2 === 0 && !(def.effect?.kind === 'gaze' && petrifies(g, id))) {
       const G = CAST.gather;
       const look = def.sweep && gazeAt(g, id, eyes); // (a look's light gathers at the eyes it leaves by, no wider than the face)
