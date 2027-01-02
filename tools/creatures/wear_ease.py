@@ -52,7 +52,7 @@ SMALL = 0.03  # of its height: a stiff piece no larger (a tooth, a button) goes 
 LOST = 0.002  # of the whole skin: so much less than that a body may keep
 KEEPS, ENDS = 0.5, 0.9  # how much of the skin that was a bone's own stays its own; and of a limb's end: a hand goes where it is sent
 LEAST = 0.012  # the least share of a bone that is kept
-FIRM, ABOUT = 300.0, 0.03  # how much more a place is held to its own weights where the skin must stay as it was, and how far about it, of the height
+FIRM, ABOUT = 1e5, 0.03  # how much more a place is held to its own weights where the skin must stay as it was, and how far about it, of the height
 TRIES, WIDER = 6, 1.5  # how often a skin whose parts pass into each other is eased anew, and how much further about those places it then stays
 NEAR = 6  # places of the nearest level a place of a further one goes by
 
