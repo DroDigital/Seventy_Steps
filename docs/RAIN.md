@@ -72,6 +72,10 @@ Driven snow and sand are drawn as they were.
 `puddleUnder` (`world/puddles.ts`) says how deep a foot stands. A stride in a puddle throws three times the drops and higher ones, sounds wetter and lower, and rings it whole; beside
 one, the ground's tremor rings it faintly. A hoof in a puddle splashes and raises no clod.
 
+2027-01-02: it asks `holdAt` how much water the ground there holds, by the ground that is drawn (`HOLDS` in `data/underfoot.ts`; docs/GROUNDS.md), not by the name a foot has for it, and the rain's
+rings and the drops that rise from R'lyeh's ground ask the same. And it answers wherever a puddle is seen: in what still stands while the ground dries, and in R'lyeh's, which no rain left
+(`soakedAt`).
+
 ## What is not to come back
 
 From `docs/DECISIONS.md`: wide pale channels between the setts; pale pools of sky in turf and leaf litter; rings on ground that is only wet; every cell ringing at
