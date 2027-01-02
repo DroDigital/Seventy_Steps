@@ -1,8 +1,10 @@
-The creatures' sheets and credits told from the bodies that ship
+Shadows that go with their skin, no point without a normal, and a turn for each file read while the menu opens
 
-Every dressed body is final: sizes, grain, triangles and what was put right on each picture are written from the files themselves, the
-Outsider's with its reason. (The one test that fails in a working tree with trial pictures lying about, "none lies there unworn", holds for
-what is committed.)
+- The shadow's outline of Cthulhu, Yig and the Elder Thing took corners of another sheet of skin lying in the same place, and tore as the body moved. It is matched by how a point moves now, and a test holds it.
+- 4,075 points of 34 models had no normal and drew the triangles about them white (the third eye of Rhan-Tegoth, Tsathoggua's flanks). None has any more, and a test holds that too.
+- Every file read while the menu opened was unpacked in one piece with all the others once it stood: 406 seconds in one go on GitHub's translated Mac, in which the title took no key. Each has a turn of its own now.
+- The pictures of a body that turns come first when a page is about it; the packed build's check says which fault ended it.
+
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX
