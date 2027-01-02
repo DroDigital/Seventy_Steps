@@ -167,15 +167,16 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float creeps = 0.56 * iced * (1.45 - 0.45 * iced); // (evenly to the eye, as the blood above)
     if (ailClad > 0.5) { // on one in clothes it is driven into the cloth from one side and lies on what faces up, and the wool between stays dark: hat, shoulders and arms are still to be told from one another
       grows = mix(0.33 * lump + 0.34 * n.y + 0.30 * dot(n.xz, ailCold) + 0.08 * edge * edge + 0.10 * needle + 0.14 * fern, grows, ailBare * 0.7);
-      creeps *= 1.16;
+      creeps *= 0.96;
     }
     float rime = smoothstep(0.90 + 0.05 * ailClad - creeps, 1.00 - creeps, grows);
     float clear1 = smoothstep(0.58, 0.68, ailNoise(q * 2.9 + 41.0)) * smoothstep(0.35, 0.75, iced) * (1.0 - ailClad * (1.0 - ailBare)); // where it has run and set clear
     float seam = 0.4 * smoothstep(0.95, 0.99, 1.0 - abs(ailNoise(q * 4.6 + 13.0) * 2.0 - 1.0)) * clear1;
     vec3 b = ailBent(n, (rime * (0.4 + 0.6 * needle + 0.5 * fern) * (1.0 - clear1) + clear1 * 0.5 * lump) * 0.022 * deep1);
     vec3 on = ailRelit(lit, n, b);
-    vec3 crust = mix(vec3(0.44, 0.56, 0.66), vec3(0.87, 0.92, 0.95), clamp(0.18 + 0.38 * ailClad + 0.62 * needle + 0.45 * fern * fern - 0.25 * (1.0 - lump), 0.0, 1.0)) * (on * 0.92 + 0.025 + 0.06 * ailClad);
+    vec3 crust = mix(vec3(0.44, 0.56, 0.66), vec3(0.87, 0.92, 0.95), clamp(0.18 + 0.38 * ailClad + 0.62 * needle + 0.45 * fern * fern - 0.25 * (1.0 - lump), 0.0, 1.0)) * (on * 0.95 + 0.055 + 0.03 * ailClad);
     vec3 glass = mix(col * 0.55, vec3(0.26, 0.36, 0.48) * (0.18 + light), 0.6) + vec3(0.62, 0.74, 0.82) * seam * (0.1 + light) * 0.6;
+    crust *= mix(1.0, mix(0.58, 1.06, smoothstep(0.0, 0.34, grows + creeps - 0.95)), ailClad); // (thin where it ends, and a thick white crust where the wind drove it)
     col = mix(col, mix(crust, glass, clear1), max(rime, clear1 * 0.9) * 0.94);
     col += ailGlint(b, toEye, mix(20.0, 70.0, clear1)) * vec3(0.90, 0.97, 1.0) * (0.10 * rime + 1.5 * clear1);
     col += vec3(0.75, 0.88, 0.95) * rime * (0.15 + light) * (1.0 - smoothstep(0.5, 1.4, fine * 26.0)) * step(0.988, ailCell(floor(q * 26.0) + floor(uTime * 1.3 + needle * 3.0)));
@@ -188,7 +189,7 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float swim = ailNoise(m + 1.4 * vec3(ailNoise(m * 1.3 + uTime * 0.23), ailNoise(m * 1.1 + 5.0), ailNoise(m * 1.2 + 9.0 - uTime * 0.19)));
     float ring = fract(swim * 5.0 - uTime * 0.10);
     float warm = smoothstep(0.0, 0.16, ring) * (1.0 - smoothstep(0.22, 0.46, ring)), cold = smoothstep(0.50, 0.66, ring) * (1.0 - smoothstep(0.72, 0.96, ring));
-    float l = dot(col, vec3(0.3, 0.59, 0.11));
+    float l = dot(col, vec3(0.3, 0.59, 0.11)) * 1.2 + 0.05 * light;
     col = mix(col, l * vec3(1.9, 0.98, 0.50) + vec3(0.050, 0.022, 0.006) * light, warm * mad * 0.72);
     col = mix(col, l * vec3(0.40, 0.92, 1.34) + vec3(0.004, 0.022, 0.034) * light, cold * mad * 0.72);
     col *= 1.0 - 0.45 * mad * smoothstep(0.76, 0.94, rest.y / max(tall, 0.1)); // (something keeps the light from its head)

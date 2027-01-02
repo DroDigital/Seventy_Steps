@@ -92,8 +92,8 @@ export const AIL_LAYERS = {
   boils: { per: 0.034, grows: 0.8, most: 0.7, many: 130, his: 30 },
   blood: { per: 0.15, grows: 0.8, most: 3, many: 46, thread: [1.5, 0.028, 0.5, 0.5] },
   bile: { per: 0.15, grows: 0.8, most: 3, many: 26, thread: [2.2, 0.036, 0.28, 0.35] },
-  eyes: { per: 0.032, grows: 0.8, most: 0.9, many: 9 },
-  ghosts: { per: 0.1, grows: 0.8, most: 2.2, seen: 0.62 },
+  eyes: { per: 0.044, grows: 0.8, most: 1.1, many: 12 },
+  ghosts: { per: 0.15, grows: 0.8, most: 3.2, seen: 0.6 },
 } as const;
 
 /** The colours of what comes of them, in the picture's own measure; blood is the creature's (data/gore.ts). */

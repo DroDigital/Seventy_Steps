@@ -320,7 +320,7 @@ void main() {
   at.xz += aLag.xy * aLayer.w * (way > 0.0 ? 1.1 : 2.2) + right.xz * 0.16 * aLayer.w * sin(wp.y * 6.0 + uTime * 2.3) * high;
   lightAt(wp, n);
   float turned = 0.5 + 0.5 * dot(n, normalize(uLightDir + vec3(0.0, 0.4, 0.0)));
-  vTint = (vSoft + vMoonlight * turned + vLanternlight * 0.7 + 0.03) * (way < 0.0 ? vec3(1.55, 0.62, 0.34) : vec3(0.34, 0.86, 1.30));
+  vTint = mix(vSoft + vMoonlight * turned + vLanternlight * 0.7, vec3(0.46), 0.55) * (way < 0.0 ? vec3(1.50, 0.80, 0.46) : vec3(0.46, 0.94, 1.34)); // (a second exposure of the plate: it has a light of its own, or nobody would see it by night)
   vPage = uv;
   vec3 view = at - cameraPosition;
   vSeen = smoothstep(0.02, 0.5, much) * smoothstep(0.05, 0.5, abs(dot(n, normalize(view)))); // (its edge is soft)
@@ -337,6 +337,6 @@ varying float vFog;
 void main() {
   vec3 own = texture2D(uMap, vPage).rgb;
   float luma = dot(own, vec3(0.3, 0.59, 0.11));
-  gl_FragColor = vec4((mix(own, vec3(luma), 0.7) * 0.9 + 0.10) * vTint * 1.5, vSeen * uGhost * (1.0 - vFog));
+  gl_FragColor = vec4((mix(own, vec3(luma), 0.7) * 1.5 + 0.17) * vTint * 1.5, vSeen * uGhost * (1.0 - vFog));
 }
 `;

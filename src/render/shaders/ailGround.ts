@@ -93,9 +93,12 @@ void main() {
     if (much < 0.3 && wet > 0.2) { own = vec3(0.05, 0.06, 0.07); much = max(much, wet * 0.5); }
   } else if (vKind < 1.5) {
     float ragged = ailNoise(vec3(q * 3.1 + seed * 30.0, 2.0)) * 0.6 + ailNoise(vec3(q * 9.0, seed * 30.0)) * 0.4;
-    float in1 = spread * 0.95 - r + (ragged - 0.5) * 0.8;
-    much = smoothstep(-0.05, 0.55, in1) * 0.95 * (1.0 - smoothstep(0.6, 1.0, gone));
-    own = mix(vec3(0.030, 0.026, 0.024), vec3(0.34, 0.32, 0.30), step(0.80, hash12(cell + 5.0)) * smoothstep(0.1, 0.5, in1) * 0.8); // ash in the soot
+    float a = atan(q.y, q.x), licked = vnoise(vec2(cos(a), sin(a)) * 3.4 + seed * 23.0); // (it is licked outward, farther one way than another)
+    float in1 = spread * (0.66 + 0.42 * licked) - r + (ragged - 0.5) * 0.7;
+    float clumps = ailNoise(vec3(q * 17.0, seed * 50.0)) * 0.62 + grain * 0.38; // soot lies in grains and clumps of them, as thick as it is: black where it burned longest, and thin and brown where it was only licked
+    much = step(0.10 + 0.82 * clumps, smoothstep(-0.16, 0.52, in1) * (1.0 - smoothstep(0.5, 1.0, gone)) * 1.02);
+    own = mix(vec3(0.23, 0.19, 0.155), vec3(0.046, 0.040, 0.037), smoothstep(-0.05, 0.50, in1 + 0.16 * (ragged - 0.5))) * (0.75 + 0.5 * grain);
+    own = mix(own, vec3(0.34, 0.32, 0.30), step(0.90, hash12(cell + 5.0)) * smoothstep(0.1, 0.5, in1) * 0.75); // ash in the soot
     hot = step(0.90, hash12(cell + 11.0)) * smoothstep(0.15, 0.5, in1) * (1.0 - smoothstep(0.5, 5.0 + 4.0 * grain, vOld)) * (0.6 + 0.4 * sin(uTime * 7.0 + grain * 40.0));
   } else {
     float a = atan(q.y, q.x);
