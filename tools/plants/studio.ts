@@ -22,7 +22,6 @@ import { buildFigure } from '../../src/render/figures';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { lightNight } from '../../src/render/lantern';
 import { loadLifeModels } from '../../src/render/models/lifeLoad';
-import { createMoonShadow } from '../../src/render/moonShadow';
 import { createNightFx } from '../../src/render/nightFx';
 import { createPipeline } from '../../src/render/pipeline';
 import { FAMILIES } from '../../src/render/planting/family';
