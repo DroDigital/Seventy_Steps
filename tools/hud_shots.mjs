@@ -36,6 +36,10 @@ const STATES = {
   gain: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, echoes: 212 }, events: [['Echoes', { change: 'earned', amount: 48, total: 212, on: 'foe' }], ['Echoes', { change: 'earned', amount: 64, total: 212, on: 'foe' }]], wait: 200 },
   refused: { scene: 'sign', hold: { hp: 0.6, st: 0, san: 80, reagent: 0, laudanum: 0, oil: 0 }, events: ['stamina', 'reagent', 'laudanum', 'oil'].map((want) => ['Refused', { want }]), wait: 70 },
   buildup: { scene: 'sign', hold: { hp: 0.6, st: 0.6, san: 60, oil: 3, gaze: 0.6, petrify: 0.35 } },
+  // the gauges of the afflictions (data/afflictions.ts): filling; several at once, one of them bleeding and being cut again; and one as it takes hold
+  ails: { scene: 'sign', hold: { hp: 0.7, st: 0.8, san: 80, ails: { load: { bleed: 0.62, frost: 0.24 }, held: {} } } },
+  ailsMany: { scene: 'sign', hold: { hp: 0.4, st: 0.5, san: 45, gaze: 0.5, ails: { load: { bleed: 0.45, delirium: 0.7 }, held: { bleed: 0.8, poison: 0.66, burn: 0.35 } } } },
+  ailTakes: { scene: 'sign', hold: { hp: 0.6, st: 0.8, san: 80, ails: { load: { bleed: 0.9 }, held: {} } }, takes: 'bleed', wait: 320 },
   salt: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 4, salts: { copper: 3, verdigris: 1, potash: 0 }, salt: 'copper' } },
   saltKnown: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 4, salts: { copper: 0, verdigris: 2, potash: 0 }, salt: 'verdigris', known: ['verdigris'] } },
   loot: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 5, reagent: 3, rounds: 15, echoes: 1240, insight: 6 }, events: [['LootRefused', { item: 'oil' }], ['Looted', { item: 'reagent', n: 1, worth: 0 }], ['Looted', { item: 'rounds', n: 3, worth: 0 }], ['Looted', { item: 'gold', n: 1, worth: 60 }], ['Echoes', { change: 'earned', amount: 60, total: 1240, on: 'foe' }], ['Looted', { item: 'leaf', n: 1, worth: 0 }]], wait: 500 },
@@ -52,7 +56,9 @@ const STATES = {
   // a star-stone and a shard a foe has left, as the minimap shows them, and a common thing, which it does not
   lootMap: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, left: [['star_stone', 14, 9], ['shard', -19, 6], ['gold', 5, -12]], wait: 1500 },
   foe: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80 }, wait: 1200 },
+  foeAils: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80, on: 'foe', theirs: { load: { bleed: 0.7 }, held: { poison: 0.55 } } }, wait: 1200 },
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
+  bossAils: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1, on: 'boss', theirs: { load: { bleed: 0.55, frost: 0.3 }, held: { burn: 0.6 } }, ails: { load: { bleed: 0.5 }, held: {} } }, wait: 1200 },
 };
 /** What is carried where a state does not say (or a state would show the last one's). */
 const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 2, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, lantern: {}, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
@@ -60,7 +66,18 @@ const names = asked.length ? asked : Object.keys(STATES);
 
 const { browser, page } = await openGame(base, pageOptions(args));
 await page.setViewportSize({ width, height });
-await page.evaluate(() => {
+await page.evaluate(async () => {
+  const { fullOf, clearAilments } = await import('/src/systems/afflictions.ts');
+  /** Stands `ails` (shares of a gauge filled, and of what is left of one that holds) on `id`; nothing, and it is well. */
+  const ailing = (id, ails) => {
+    const g = window.game;
+    if (!ails) return clearAilments(g, id);
+    const of = (shares, make) => Object.fromEntries(Object.entries(shares).map(([kind, share]) => [kind, make(kind, share)]));
+    g.ecs.c.ail.set(id, {
+      load: of(ails.load, (kind, share) => share * fullOf(g, id, kind)), touched: of(ails.load, () => g.frame), times: {},
+      held: of(ails.held, (_, share) => ({ left: Math.round(share * 1000), total: 1000, by: g.player.id, beat: 30, due: 0, strength: 0 })),
+    });
+  };
   window.settings.fxCap = 0; // the HUD is what is photographed: no distortion of the picture behind it
   document.querySelectorAll('body > div').forEach((d) => { if (/fx cap|H hides/i.test(d.textContent ?? '')) d.style.display = 'none'; });
   const g = window.game;
@@ -80,6 +97,9 @@ await page.evaluate(() => {
     if (h.insight !== undefined) g.mind.insight = h.insight;
     if (h.bleeds && g.coop) g.coop.downed = h.bleeds * 60; // (seconds it has left)
     for (const k of ['gaze', 'petrify']) if (h[k] !== undefined) g.reality[k] = h[k];
+    if (!h.taken) ailing(g.player.id, h.ails);
+    const whose = h.on === 'foe' ? window.__foe : h.on === 'boss' ? g.ecs.c.fight.keys().next().value : undefined;
+    if (whose !== undefined) ailing(whose, h.theirs);
   }, 16);
 });
 
@@ -153,6 +173,11 @@ for (const name of names) {
     window.__hold = { ...window.__hold, hp: (g.ecs.c.health.get(g.player.id).hp - n) / g.ecs.c.health.get(g.player.id).max };
     g.events.emit('Hit', { attacker: -1, target: g.player.id, damage: n, outcome: 'hit' });
   }, s.blow);
+  if (s.takes) await page.evaluate(async (kind) => {
+    const g = window.game;
+    window.__hold = { ...window.__hold, taken: true, free: true };
+    (await import('/src/systems/afflictions.ts')).load(g, g.player.id, g.player.id, { kind, load: 1000 });
+  }, s.takes);
   if (s.events) await page.evaluate((list) => list.forEach(([name, e]) => window.game.events.emit(name, { entity: window.game.player.id, ...e, ...(e.into === 'companion' && { into: window.game.coop.seat.id }) })), s.events);
   await page.waitForTimeout(s.wait ?? 0);
   await page.screenshot({ path: `${out}/${name}.png`, ...(clip ? { clip: boxes[clip] } : {}) });

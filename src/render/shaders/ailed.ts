@@ -73,15 +73,14 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
 
 /** On a figure's own material (render/bladeCoat.ts, render/figureAils.ts): the uniforms. */
 export const AILED_FIGURE_HEAD = /* glsl */ `
-#ifdef FIGURE_STONE
+#if defined(FIGURE_STONE) && !defined(BLADE_OIL)
 uniform vec4 uAiled; // how far they bleed, are poisoned, burn, are frozen
 uniform vec2 uAiledMind; // how far out of their mind; the height of the ground they stand on
 #endif
 #ifdef BLADE_OIL
-varying vec3 vBlade; // where on the weapon, in its own frame
+varying vec2 vBlade; // where on the weapon: how far along the steel (0 where it begins, 1 at the point), and its breadth in metres
 uniform vec4 uOil; // the oil's colour, and how much of it is left
-uniform vec4 uOilOn; // where the steel begins and ends, how far along it the cloth has come, the rime on it
-uniform vec3 uOilLook; // how much of its colour lies on it, how far it darkens the steel, how much light it has of its own
+uniform vec4 uOilOn; // how far along it the cloth has come, how much of its colour lies on it, how far it darkens the steel, how much light it has of its own (and 2 more where it stands as rime)
 #endif
 `;
 
@@ -99,17 +98,18 @@ export const AILED_FIGURE_FRAG = /* glsl */ `
 #endif
 #ifdef BLADE_OIL
   if (uOil.a > 0.004 && vSplat > 0.5) {
-    float along = (uOilOn.x - vBlade.y) / max(uOilOn.x - uOilOn.y, 0.01); // 0 where the steel begins, 1 at the point
-    float ran = step(0.0, along) * (1.0 - smoothstep(uOilOn.z - 0.03, uOilOn.z + 0.01, along)); // as far as the cloth has laid it
-    float film = 0.55 * vnoise(vec2(along * 13.0 - uTime * 0.16, vBlade.z * 90.0)) + 0.45 * vnoise(vec2(along * 41.0 - uTime * 0.3, vBlade.z * 210.0 + 5.0));
+    float along = vBlade.x;
+    float rime = step(1.5, uOilOn.w);
+    float ran = step(0.0, along) * (1.0 - smoothstep(uOilOn.x - 0.03, uOilOn.x + 0.01, along)); // as far as the cloth has laid it
+    float film = 0.55 * vnoise(vec2(along * 13.0 - uTime * 0.16, vBlade.y * 90.0)) + 0.45 * vnoise(vec2(along * 41.0 - uTime * 0.3, vBlade.y * 210.0 + 5.0));
     float lies = ran * smoothstep(0.86 - uOil.a * 1.05, 1.06 - uOil.a * 1.05, film); // it thins into streaks as it wears off
     float shine = pow(max(0.0, 1.0 - abs(film - 0.62) * 5.0), 2.0);
     float light = clamp(dot(lit, vec3(0.333)), 0.10, 1.2);
-    vec3 wet = mix(col * (1.0 - uOilLook.y), uOil.rgb * (0.18 + 1.05 * light), uOilLook.x);
+    vec3 wet = mix(col * (1.0 - uOilOn.z), uOil.rgb * (0.18 + 1.05 * light), uOilOn.y);
     wet += (vec3(0.35) + 0.65 * uOil.rgb) * shine * light * 0.8;
-    wet += uOil.rgb * uOilLook.z * (0.72 + 0.28 * sin(uTime * 3.1 + along * 9.0) + 0.5 * shine);
-    float needle = abs(fract((along * 31.0 + vBlade.z * 60.0)) - 0.5) * 2.0;
-    wet = mix(wet, vec3(0.80, 0.92, 1.0) * (0.24 + 0.9 * light) * (0.78 + 0.3 * needle), uOilOn.w * smoothstep(0.25, 0.6, film + 0.2 * needle));
+    wet += uOil.rgb * (uOilOn.w - 2.0 * rime) * (0.72 + 0.28 * sin(uTime * 3.1 + along * 9.0) + 0.5 * shine);
+    float needle = abs(fract((along * 31.0 + vBlade.y * 60.0)) - 0.5) * 2.0;
+    wet = mix(wet, vec3(0.80, 0.92, 1.0) * (0.24 + 0.9 * light) * (0.78 + 0.3 * needle), rime * smoothstep(0.25, 0.6, film + 0.2 * needle));
     col = mix(col, wet, lies);
   }
 #endif

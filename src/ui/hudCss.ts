@@ -102,11 +102,7 @@ const MIDDLE = `
 [data-hud] .heard{padding:0 6% 8px;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption,1)*15px);color:${INK};text-wrap:balance}
 [data-hud] .heard .who{font-style:normal;color:${BRASS};margin-right:9px;${STRONG}}
 
-[data-hud] .builds{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 0 10px}
-[data-hud] .build{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--tone)}
-[data-hud] .build .mark{font-size:20px;line-height:1}
-[data-hud] .build .run{position:relative;width:190px;height:5px;${TRACK}}
-[data-hud] .build .run i{position:absolute;left:0;top:0;bottom:0;background:var(--tone);box-shadow:0 0 8px var(--tone)}
+[data-hud] .builds{width:fit-content;max-width:100%;margin:0 auto;padding:0 0 12px}
 
 [data-hud] .hold{position:relative;isolation:isolate;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:9px 12px;width:fit-content;max-width:100%;margin:0 auto;padding:8px 0 20px;font-size:17px;line-height:24px;color:${BRIGHT}}
 [data-hud] .hold .keys{display:flex;gap:7px}
@@ -117,24 +113,30 @@ const MIDDLE = `
 [data-hud] .hold .half+.half{left:auto;right:0;background:linear-gradient(270deg,#7c2a22,#c2503f)}
 [data-hud] .hold .seam{position:absolute;left:50%;top:-3px;bottom:-3px;transform:translateX(-50%);box-shadow:-1.4px 0 0 #f3e6c4,1.4px 0 0 #f3e6c4,0 0 10px rgba(246,208,124,.75)}`;
 
-/** The signs of the afflictions (ui/ailSigns.ts): the investigator's medals in the middle column, and the small ones beside a foe's line of life, a horror's name and the companion's instruments. `--full` is how far the sign is filled,
- * `--runs` how far its rim or its line goes (what has loaded, or, once it is lit, what is left of it). */
+/** The gauges of the afflictions (ui/ailSigns.ts): the investigator's in the middle column, one under another, each its sign on dark glass and its run beside it; and the small signs beside a foe's line of life, a
+ * horror's name and the companion's instruments, where `--full` is how far the sign is filled and `--runs` how far the line under it goes (what has loaded, or, once it is lit, what is left of it). */
 const AILS = `
-[data-hud] .medals{display:flex;justify-content:center;gap:9px}
-[data-hud] .medal{position:relative;width:36px;height:36px;border-radius:50%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.9))}
-[data-hud] .medal>*{position:absolute;border-radius:50%}
-[data-hud] .medal .rim{inset:0;background:conic-gradient(var(--tone) calc(var(--runs)*360deg),#4a3e28 0);box-shadow:0 0 0 1px rgba(8,6,8,.9)}
-[data-hud] .medal .glass{inset:3px;background:radial-gradient(circle at 50% 36%,#1b1822,#07060b 76%);box-shadow:inset 0 1px 3px #000,0 0 0 1px rgba(8,6,8,.85)}
-[data-hud] .medal .sign{inset:0;font-size:22px;line-height:36px}
-[data-hud] .medal[data-lit='1']{filter:drop-shadow(0 1px 3px rgba(0,0,0,.9)) drop-shadow(0 0 7px var(--tone))}
-[data-hud] .medal[data-lit='1'] .glass{background:radial-gradient(circle at 50% 62%,var(--tone),var(--deep) 74%)}
+[data-hud] .gauges{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+[data-hud] .gauge{position:relative;display:flex;align-items:center;gap:0;margin-top:5px}
+[data-hud] .gauges .gauge{margin-top:0}
+[data-hud] .gauge .medal{position:relative;z-index:1;flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 36%,#1e1a24,#07060b 78%);box-shadow:0 0 0 1px rgba(10,7,10,.9),0 0 0 2.2px rgba(150,122,72,.95),0 0 0 3.2px rgba(8,6,8,.85),0 2px 6px rgba(0,0,0,.8)}
+[data-hud] .gauge .sign{font-size:20px;line-height:30px;text-align:center;color:var(--dull);text-shadow:0 0 2px #000}
+[data-hud] .gauge .run{position:relative;height:9px;margin-left:-2px;border-radius:0 2px 2px 0;${TRACK}}
+[data-hud] .gauge .run>*{position:absolute;left:0;top:0;bottom:0;border-radius:0 1.5px 1.5px 0}
+[data-hud] .gauge .fill{background:linear-gradient(180deg,var(--lit),var(--tone) 38%,var(--dark));box-shadow:1.5px 0 0 -.2px var(--lit),0 0 7px -1px var(--tone)}
+[data-hud] .gauge[data-fills='0'] .fill{display:none}
+[data-hud] .gauge .rest{background:linear-gradient(180deg,var(--lit),var(--tone));box-shadow:0 0 10px var(--tone)}
+[data-hud] .gauge[data-fills='1'] .rest{background:var(--dark);box-shadow:none}
+[data-hud] .gauge[data-lit='1'] .medal{background:radial-gradient(circle at 50% 60%,var(--tone),var(--dark) 76%);box-shadow:0 0 0 1px rgba(10,7,10,.9),0 0 0 2.2px var(--lit),0 0 0 3.2px rgba(8,6,8,.85),0 0 12px 2px var(--tone)}
+[data-hud] .gauge[data-lit='1'] .sign{color:#fff6e4}
+[data-hud] .gauge .what{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:12px;white-space:nowrap;font-size:16px;line-height:20px;color:var(--lit);opacity:0;${STRONG}}
+[data-hud] .gauge .what[data-always='1']{opacity:1}
 [data-hud] .marks{position:absolute;display:flex;gap:3px}
 [data-hud] .ail{position:relative;width:calc(var(--size) + 2px);height:calc(var(--size) + 4px);filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1.5px #000)}
 [data-hud] .ail .sign{font-size:var(--size);line-height:var(--size);letter-spacing:0}
-[data-hud] .ail .runs{position:absolute;left:1px;right:1px;bottom:0;height:2px;visibility:hidden;background:linear-gradient(90deg,var(--tone) calc(var(--runs)*100%),rgba(0,0,0,.62) 0)}
-[data-hud] .ail[data-lit='1'] .runs{visibility:inherit}
-[data-hud] :is(.medal,.ail) .sign{text-align:center;text-shadow:none;color:transparent;background:linear-gradient(0deg,var(--tone) var(--full),var(--dull) 0);-webkit-background-clip:text;background-clip:text}
-[data-hud] :is(.medal,.ail)[data-lit='1'] .sign{background:var(--lit);-webkit-background-clip:text;background-clip:text}
+[data-hud] .ail .runs{position:absolute;left:1px;right:1px;bottom:0;height:2px;background:linear-gradient(90deg,var(--tone) calc(var(--runs)*100%),rgba(0,0,0,.62) 0)}
+[data-hud] .ail .sign{text-align:center;text-shadow:none;color:transparent;background:linear-gradient(0deg,var(--tone) var(--full),var(--dull) 0);-webkit-background-clip:text;background-clip:text}
+[data-hud] .ail[data-lit='1'] .sign{background:var(--lit);-webkit-background-clip:text;background-clip:text}
 [data-hud] .plate .marks{right:100%;bottom:-1px;margin-right:7px}
 [data-hud] .horror .marks{left:2px;bottom:5px;gap:5px}
 [data-hud] .second .marks{right:0;top:12px}`;

@@ -11,6 +11,7 @@
 
 import { brittle, load } from './afflictions';
 import { oilOn } from './bladeOils';
+import { edgeWound } from './edgeWounds';
 import { kindWeight } from './affinity';
 import type { Entity } from '../core/ecs';
 import { segSegDist2, wrapAngle, yawOf, type V3 } from '../core/geom';
@@ -63,6 +64,7 @@ export interface Blow {
   ranged?: boolean; // a shot: it never ripostes, the opening a parry or a shot makes is the hand's to take (round 60)
   thrown?: boolean; // a flask, what goes up of it, a bolt: nor does it (2026-12-26)
   carries?: Carried; // the affliction it loads where it lands (afflictions.ts)
+  wound?: Carried; // ...and what the weapon's own edge opens beside it (edgeWounds.ts)
   kinds?: readonly DamageType[]; // what sort of blow the investigator's is: one creature is weak to it, another turns it (affinity.ts)
   credit?: Entity; // who is owed for a kill when the blow itself comes from no combatant (a dungeon trap)
   move?: string; // which of its striker's blows it is, where that need not be the one they are at now (a bolt under way, a mark, a wave, a pool; the void: deathNotes.ts)
@@ -230,9 +232,11 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     ta.hitstop = stop;
   }
   if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
-  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(blow.held && { held: true }), ...(blow.light && { light: true }), ...(blow.move && { move: blow.move }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }), ...(kin !== 1 && { bite: kin > 1 ? 'weak' as const : 'turned' as const }) }) });
+  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(blow.held && { held: true }), ...(blow.wound && damage > 0 && { wound: true }), ...(blow.light && { light: true }), ...(blow.move && { move: blow.move }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }), ...(kin !== 1 && { bite: kin > 1 ? 'weak' as const : 'turned' as const }) }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
-  else if (blow.carries && felt.enemyScale !== 0 && LANDS.has(outcome) && !g.ecs.c.phantom.has(attacker)) load(g, target, blow.credit ?? attacker, blow.carries, 1, blow.lingering);
+  else if (felt.enemyScale !== 0 && LANDS.has(outcome) && !g.ecs.c.phantom.has(attacker)) {
+    for (const what of [blow.carries, blow.wound]) if (what) load(g, target, blow.credit ?? attacker, what, 1, blow.lingering); // (each to its own gauge: several may fill, and hold, at once)
+  }
   return outcome;
 }
 
@@ -299,9 +303,10 @@ export function meleeSystem(g: Game): void {
       const sharp = asSeat(g, id, () => edge(g, id));
       const keen = keenBlow(g, id, t); // a critical strike, by the weapon's own chance
       const kinds = asSeat(g, id, () => (isPilot(g, id) ? kindsOf(g.player.weapon, a.moves[a.move ?? '']) : undefined));
+      const wound = asSeat(g, id, () => (isPilot(g, id) ? edgeWound(g, t, g.player.weapon, a.move ?? '', keen > 1 || crit) : undefined)); // what its edge opens, by chance
       const oil = asSeat(g, id, () => (isPilot(g, id) ? oilOn(g, a.moves[a.move ?? ''], keen > 1) : undefined)); // (and what is on the blade)
       const takes = mayHold(g, id, t); // a grab takes hold of them, and hurts them by its shares (grapple.ts)
-      const blow: Blow = { ...hit, ...(kinds && { kinds }), ...(oil && { carries: oil }), damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) };
+      const blow: Blow = { ...hit, ...(kinds && { kinds }), ...(oil && { carries: oil }), ...(wound && { wound }), damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) };
       const outcome = strike(g, id, t, takes ? shareOf(blow, firstShare(g, id)) : blow);
       if (takes && LANDS.has(outcome)) {
         seize(g, id, t);

@@ -21,7 +21,7 @@ import { parted, type Say } from './notices';
 const AFTER_FALL = 7500; // ms: a realm breathes out once the fall's own words have gone (round 26)
 const AFTER_SOUND = 2500; // ms: that something stirs is said once its sound has reached them (round 26)
 
-const TOLD_ANSWER = 3; // times an affliction is told with what answers it; after that, by its name alone
+const TOLD_ANSWER = 3; // times an affliction is told with what answers it; after that, its gauge says enough
 
 const signed = (n: number): string => (n > 0 ? '+' : '−');
 
@@ -69,12 +69,11 @@ export function createHudNews(g: Game, say: Say, great: Pick<Banner, 'show'>, tr
   on('OilLaid', (e) => e.entity === g.player.id && ofCoat(coatTurns(g, e.oil)));
   on('Refused', (e) => void (e.entity === g.player.id && e.want === 'bladeOil' && ofCoat(coatChosen(g))));
   const ailed = new Map<AfflictionId, number>();
-  on('Afflicted', (e) => { // what has taken hold of them, and, while it is new to them, what answers it
+  on('Afflicted', (e) => { // what answers what has taken hold of them, while it is new to them (its name stands by its gauge: ui/ailSigns.ts)
     if (e.entity !== g.player.id) return;
     const times = (ailed.get(e.kind) ?? 0) + 1;
     ailed.set(e.kind, times);
-    const line = t(`ail.on.${e.kind}`);
-    say(times > TOLD_ANSWER ? parted(line)[0] : line, { mark: e.kind, colour: asInk(AIL_COLOUR[e.kind]), stead: 'ail' });
+    if (times <= TOLD_ANSWER) say(parted(t(`ail.on.${e.kind}`))[1], { mark: e.kind, colour: asInk(AIL_COLOUR[e.kind]), stead: 'ail' });
   });
   on('RestRefused', () => say(t('hud.noRest'), { mark: 'elder', tone: 'ill' }));
   on('Notice', ({ text, must, mark, tale }) => say(text, { must, mark, ...(tale && { tone: 'tale' as const }) }));

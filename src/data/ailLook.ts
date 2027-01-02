@@ -20,16 +20,16 @@ export interface OilLook {
   tint: number; // how much of its colour lies on the steel
   dark: number; // and how far the steel is darkened under it
   glow: number; // its own light, whatever the night
-  crust: number; // how far it stands on the steel as rime
+  rime: boolean; // it stands on the steel in needles
   drips: number; // drops off the point and the edge
   breath: number; // smoke, cold mist, motes
 }
 export const OIL_LOOK: Readonly<Record<BladeOilId, OilLook>> = {
-  leech: { tint: 0.86, dark: 0.35, glow: 0.05, crust: 0, drips: 2.6, breath: 0 },
-  aconite: { tint: 0.78, dark: 0.3, glow: 0.07, crust: 0, drips: 2, breath: 0.6 },
-  phosphorus: { tint: 0.7, dark: 0.1, glow: 0.6, crust: 0, drips: 0.8, breath: 9 },
-  rime: { tint: 0.8, dark: 0, glow: 0.1, crust: 1, drips: 0, breath: 7 },
-  moontree: { tint: 0.78, dark: 0.25, glow: 0.2, crust: 0, drips: 0.9, breath: 3 },
+  leech: { tint: 0.86, dark: 0.35, glow: 0.05, rime: false, drips: 2.6, breath: 0 },
+  aconite: { tint: 0.78, dark: 0.3, glow: 0.07, rime: false, drips: 2, breath: 0.6 },
+  phosphorus: { tint: 0.7, dark: 0.1, glow: 0.6, rime: false, drips: 0.8, breath: 9 },
+  rime: { tint: 0.8, dark: 0, glow: 0.1, rime: true, drips: 0, breath: 7 },
+  moontree: { tint: 0.78, dark: 0.25, glow: 0.2, rime: false, drips: 0.9, breath: 3 },
 };
 
 export const COAT_FX = {
@@ -54,7 +54,7 @@ export const AIL_EASE: Readonly<Record<AfflictionId, { comes: number; goes: numb
 export const AIL_FX = {
   far: 55, // metres past which none of it is drawn
   burst: { drops: 16, gush: 1.3, sparks: 18, shards: 16, puffs: 9, motes: 10 },
-  bleed: { drips: 2.4, hurried: 5 },
+  bleed: { drips: 2.4, hurried: 5, opens: 9 },
   poison: { beads: 5, vapour: 1.6 },
   burn: { flames: 7, tall: [0.3, 0.56], most: 2.6, sparks: 9, smoke: 5, light: 0.55, halo: 0.8 }, // `tall`: a flame against the body's height; `most`: metres
   frost: { mist: 6, flakes: 4, breath: 2.3 }, // `breath`: seconds between two

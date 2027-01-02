@@ -1,14 +1,19 @@
 /**
  * The track of a blow (round 83; render only, read-only on the simulation): while the investigator's weapon is
- * cutting, the line its edge draws is left in the air for a fraction of a second, a dithered ribbon from the weapon's
- * farthest point to a point back along it, brightest at the point and fading with age, so the arc a blow takes and
- * how wide it was are seen. Nothing is drawn for a weapon at rest, a shot or a guard. Its geometry is one fixed ribbon
- * of the last few samples; it breaks at the start of each new blow.
+ * cutting, the line its edge draws is left in the air for a fraction of a second, a ribbon from the weapon's
+ * farthest point to a point back along it: a bright hair along the way the point went, a sheen behind it, both fading
+ * with age, so the arc a blow takes and how wide it was are seen. Nothing is drawn for a weapon at rest, a shot or a
+ * guard. Its geometry is one fixed ribbon through the last few samples, rounded between them (render/bodyTrails.ts
+ * `curve`); it breaks at the start of each new blow. Laid smoothly over the picture, not dithered (2027-01-02, asked:
+ * "eliminate all low-quality artifacts"): a ribbon this thin was a row of dots.
  */
 
 import * as THREE from 'three';
 import { COAT_FX } from '../data/ailLook';
 import { SWING_TRAIL } from '../data/fxTuning';
+import type { V3 } from '../core/geom';
+import { OVER } from './blend';
+import { curve } from './bodyTrails';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { worldUniforms } from './worldMaterial';
 
@@ -34,15 +39,12 @@ uniform vec3 uColor;
 varying float vAlpha;
 varying float vAcross;
 varying float vFog;
-float bayer4(vec2 p) {
-  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
-  ivec2 q = ivec2(mod(p, 4.0));
-  return (m[q.x + q.y * 4] + 0.5) / 16.0;
-}
 void main() {
-  float a = vAlpha * (1.0 - vFog) * mix(0.1, 1.0, vAcross * vAcross); // brightest at the point, a ghost toward the hand
-  if (a < bayer4(gl_FragCoord.xy)) discard;
-  gl_FragColor = vec4(uColor * mix(0.75, 1.15, vAcross), 1.0);
+  float px = max(fwidth(vAcross), 1e-4);
+  float line = smoothstep(1.0 - max(${SWING_TRAIL.line.toFixed(2)}, 1.6 * px), 1.0 - 0.6 * px, vAcross); // the way the point went: never thinner than a pixel
+  float a = vAlpha * (1.0 - vFog) * max(line, ${SWING_TRAIL.sheen.toFixed(2)} * vAcross * vAcross);
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(uColor * mix(0.8, 1.15, line), a);
 }
 `;
 
@@ -88,7 +90,9 @@ export interface SwingTrails {
 }
 
 export function createSwingTrails(scene: THREE.Scene): SwingTrails {
-  const n = SWING_TRAIL.samples;
+  const kept = SWING_TRAIL.samples;
+  const parts = SWING_TRAIL.between;
+  const n = (kept - 1) * parts + 1; // the rows of the ribbon
   const geo = new THREE.BufferGeometry();
   const pos = new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage);
   const alpha = new THREE.BufferAttribute(new Float32Array(n * 2), 1).setUsage(THREE.DynamicDrawUsage);
@@ -102,7 +106,7 @@ export function createSwingTrails(scene: THREE.Scene): SwingTrails {
   geo.setIndex(index);
   const material = new THREE.ShaderMaterial({
     uniforms: { uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uColor: { value: new THREE.Color(...SWING_TRAIL.color) } },
-    vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, depthWrite: false,
+    vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, depthWrite: false, ...OVER,
   });
   const mesh = new THREE.Mesh(geo, material);
   mesh.frustumCulled = false;
@@ -119,21 +123,30 @@ export function createSwingTrails(scene: THREE.Scene): SwingTrails {
         const last = samples[0];
         if (!last || last.tip.distanceToSquared(edge.tip) > 1e-6) {
           samples.unshift({ tip: edge.tip.clone(), base: edge.base.clone(), at: time, start: !was });
-          if (samples.length > n) samples.pop();
+          if (samples.length > kept) samples.pop();
         }
       }
       was = !!edge;
       while (samples.length && time - samples[samples.length - 1].at >= SWING_TRAIL.life) samples.pop();
       let used = 0;
-      for (const s of samples) {
-        const a = trailAlpha(time - s.at);
-        const i = used * 6;
-        [pos.array[i], pos.array[i + 1], pos.array[i + 2]] = [s.base.x, s.base.y, s.base.z];
-        [pos.array[i + 3], pos.array[i + 4], pos.array[i + 5]] = [s.tip.x, s.tip.y, s.tip.z];
-        alpha.array[used * 2] = alpha.array[used * 2 + 1] = a;
+      const row = (base: V3, tip: V3, at: number): void => {
+        pos.setXYZ(used * 2, base.x, base.y, base.z);
+        pos.setXYZ(used * 2 + 1, tip.x, tip.y, tip.z);
+        alpha.array[used * 2] = alpha.array[used * 2 + 1] = trailAlpha(time - at);
         used++;
-        if (s.start) break; // (a blow begins here: what is older is another blow's)
-      }
+      };
+      const begun = samples.findIndex((s) => s.start); // (a blow begins there: what is older is another blow's)
+      const of = begun < 0 ? samples : samples.slice(0, begun + 1);
+      of.forEach((s, i) => {
+        row(s.base, s.tip, s.at);
+        const on = of[i + 1];
+        if (!on) return;
+        const [before, after] = [of[i - 1] ?? s, of[i + 2] ?? on];
+        for (let k = 1; k < parts; k++) {
+          const t = k / parts;
+          row(curve(before.base, s.base, on.base, after.base, t), curve(before.tip, s.tip, on.tip, after.tip, t), s.at + (on.at - s.at) * t);
+        }
+      });
       mesh.visible = used >= 2;
       if (!mesh.visible) return;
       geo.setDrawRange(0, (used - 1) * 6);

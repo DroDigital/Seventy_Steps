@@ -17,6 +17,7 @@ import type { MoveDef } from '../data/moves';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
+import { heldBy } from '../systems/grapple';
 import { shownFrame } from '../systems/heldBlows';
 import { LANDS } from './audio/impact';
 import { attackLook } from './attackLook';
@@ -186,7 +187,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     [blow.x, blow.z, blow.time] = [at.x, at.z, time];
     const h = def.hit;
     if (h) {
-      if (frame >= h.window[0] - TRAIL.before - 6) for (const l of points.limbs(id, blow.move, def)) follow(w, l.name, l.tip, l.base, blow, def, frame, time);
+      if (frame >= h.window[0] - TRAIL.before - 6 && !heldBy(g, id)) for (const l of points.limbs(id, blow.move, def)) follow(w, l.name, l.tip, l.base, blow, def, frame, time);
       if (h.reach < 0.05 && once(blow, 'ring', frame, h.window[0])) forms.ring(at.x, at.z, h.radius * RING.from, h.radius * 1.15, height, 1, w.stuff, time);
       if (h.push && once(blow, 'push', frame, (h.window[0] + h.window[1]) / 2 - 4)) { // the flood itself, or the air, sent on from the hand's sweep
         const [a, b] = [yaw - h.arc[0] * DEG, yaw - h.arc[1] * DEG];

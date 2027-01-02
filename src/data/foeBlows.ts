@@ -25,6 +25,12 @@ export const MARKS = [
 ] as const;
 export type Mark = (typeof MARKS)[number];
 
+/**
+ * The marks that are strokes: claws, teeth and edges, laid along the way a blow goes. In a blow they are the limb itself and the track it leaves (render/bodyTrails.ts), and on whom it meets
+ * the blood it draws: drawn as marks beside those they hung loose in the air (2027-01-02, asked: "eliminate all low-quality artifacts"), so only a tell and what strikes from afar still shows them.
+ */
+export const STROKE_MARKS: ReadonlySet<Mark> = new Set<Mark>(['rake', 'jaws', 'crescent', 'lash', 'dash']);
+
 /** How a mark moves: the rhythm of its life. */
 export const TEMPOS = [
   'snap', // there at once, sharp and gone in a few frames

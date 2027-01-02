@@ -66,6 +66,9 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/bossAttackTheme.ts', 'BOSS_ATTACK_THEME'),
   byEntity('src/data/bossStanding.ts', 'BOSS_STANDING'),
   byEntity('src/data/bossAuras.ts', 'BOSS_AURAS'),
+  byEntity('src/data/affinities.ts', 'AFFINITIES'), // (2026-12-29: what each is weak to and what it turns)
+  byEntity('src/data/foeNerve.ts', 'NERVE'),
+  byEntity('src/data/gripPaths.ts', 'GRIP_PATHS'),
   byEntity('src/data/foeBlows.ts', 'FOE_BLOWS'),
   byEntity('src/data/foeBlows.ts', 'OWN_BLOWS', false), // (a line for each of their attacks)
   byEntity('src/data/eyeLights.ts', 'EYE_LIGHTS'), // whose eyes are lit (2027-01-01)

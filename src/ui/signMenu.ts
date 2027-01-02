@@ -25,7 +25,7 @@ import { currentLead } from '../systems/lead';
 import { buyLevel, canLevel, LEVEL_IDS, levelName, levelsBought, might, nextLevelCost } from '../systems/levels';
 import { boon } from '../systems/relicLoadout';
 import { slotsOf } from '../systems/relics';
-import { levelGain } from './levelGains';
+import { levelGain, withstands } from './levelGains';
 import { worldLayout, type SignPlace } from '../world/placements';
 import { epigraphKey } from '../data/regionEpigraphs';
 import { button, createScreen, footer, heading, option, tabs, title, type Page } from './menuKit';
@@ -51,7 +51,7 @@ const withSign = (b: HTMLButtonElement, name: SignName): HTMLButtonElement => (m
 
 /** What one more level of each of the mind's gives, in words (the body's are in levelGains.ts). */
 const GAINS = (): Record<UpgradeId, string> => ({
-  resolve: t('gain.resolve', { n: Math.round(UPGRADES.resolve.resist! * 100) }),
+  resolve: `${t('gain.resolve', { n: Math.round(UPGRADES.resolve.resist! * 100) })}, ${withstands('resolve')}`,
   draught: t('gain.draught', { n: UPGRADES.draught.doses ?? 0 }),
 });
 
@@ -93,7 +93,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       b.dataset.ignite = `lvl:${id}`;
       count(b, bought, LEVELS[id].max);
       withSign(b, LEVEL_SIGN[id]);
-      if (!full) chips(b, [{ text: levelGain(id, bought, boon(g, 'health'), boon(g, 'stamina')), tone: 'good' }]);
+      if (!full) chips(b, [levelGain(id, bought, boon(g, 'health'), boon(g, 'stamina')), withstands(id)].flatMap((text) => (text ? [{ text, tone: 'good' as const }] : [])));
       meter(b, bought / LEVELS[id].max);
       price(b, full ? t('sign.max') : t('sign.echoes', { n: grouped(nextLevelCost(g, id)) }), full ? 'max' : canLevel(g, id) ? 'ok' : 'no');
       tagInspect(b, bodyInspect(g, id, bought, full));

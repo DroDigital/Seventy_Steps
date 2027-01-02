@@ -102,4 +102,4 @@ export const HOLD_ENDS: Readonly<Record<'torn' | 'freed' | 'flung' | 'dropped', 
 };
 
 /** How loud each is, against the recipes as written; metres it carries from a creature; and the least frames between two of one kind (a storm of small hurts is a patter, not a din). */
-export const AIL_MIX = { takes: 0.62, foe: 0.5, beats: 0.3, ends: 0.42, bite: 0.5, wrench: 0.55, out: 0.62, range: 30, gap: 10 } as const;
+export const AIL_MIX = { takes: 0.62, foe: 0.5, beats: 0.3, ends: 0.42, bite: 0.5, opens: 0.3, wrench: 0.55, out: 0.62, range: 30, gap: 10 } as const;

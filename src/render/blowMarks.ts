@@ -54,7 +54,7 @@ function laying<K extends Mark>(pen: Pen, mark: K, blow: FoeBlow, b: Blot, beat:
   const M = FOE_FX.marks[mark];
   const [dx, dz] = [b.dir.x, b.dir.z];
   const flat = b.rise === undefined ? 1 : Math.hypot(dx, dz) || 1; // (its side lies level, however steeply it goes)
-  const alpha = Math.min(1, (b.alpha ?? 1) * M.alpha * T.alpha * (beat ? 0.65 : 1));
+  const alpha = Math.min(1, FOE_FX.laid * (b.alpha ?? 1) * M.alpha * T.alpha * (beat ? 0.65 : 1));
   const L = b.size * (beat ? 0.85 : 1);
   const lay = (q: Q): void => {
     const run = (): void => {

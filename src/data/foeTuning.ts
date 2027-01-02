@@ -53,6 +53,7 @@ export const FOE_FX = {
   gaze: { every: 8, motes: 4, eye: 0.5 }, // sim frames between the motes a gaze lays along its look; the motes of its burst; the eye drawn at its source (`size`s)
   pulse: { motes: 6, size: 0.1, rise: [0.5, 1.6] as readonly [number, number] }, // a roar's front thrown up in this many motes over its window
 
+  laid: 0.62, // how much of the picture every mark covers, of its own brightness (2027-01-02: they are laid smoothly, where the dither let what is behind them through)
   /** Each mark's own look. `life` is its seconds before the tempo's share of it, `alpha` how bright it is at birth, `speed` the m/s an aligned stroke travels along its way. */
   marks: {
     rake: { life: 0.3, alpha: 0.8, speed: 0.9, parts: 3 },

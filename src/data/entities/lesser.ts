@@ -138,7 +138,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'swarm', palette: 'charcoal', scale: 1.4, eyes: 2 },
     model: { asset: 'rat_swarm', approved: true }, // ten rats of one small model, filling the swarm's capsule (2026-12-03, docs/creature_models/rat_swarm.md)
     behavior: { archetype: 'swarm', attacks: ['rats_devour'] }, // its own blow (2026-12-02, Phase 3: data/foeMovesLesser.ts)
-    stats: st(75, 10, 18, 4.5, 0.4, 1), drops: { echoes: 30 }, insightOnSight: 0, // (2026-12-29, damage by its tale: 11 to 18)
+    stats: st(75, 10, 11, 4.5, 0.4, 1), drops: { echoes: 30 }, insightOnSight: 0, // (2026-12-29: left at 11; what there is of them to fear is their number, and the blood they draw: a dozen bites still do not kill who walks a gate)
   },
   {
     id: 'winged_hybrid', name: 'Winged Hybrid', source: 'The Festival', regions: ['providence'], canonLooks: true,

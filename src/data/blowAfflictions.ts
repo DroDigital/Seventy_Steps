@@ -18,13 +18,15 @@ type Loads = Readonly<Partial<Record<AttackId, number>>>;
 const BLEEDS: Loads = {
   // The land's.
   ghoul_rake: 30, ghoul_worry: 24, ghoul_worry_2: 24, ghoul_worry_3: 40, ghoul_snap: 24, ghoul_bound: 36, // gnawers, with claws made for graves
-  trog_gnaw: 30, trog_frenzy_2: 34, // the drove that "gnawed" in its pens
+  corpse_claw: 30, corpse_seize: 26, // the risen dead: nails and teeth, and nothing in them that stops at the skin
+  bhi_take: 16, bhi_take_2: 16, // the dead men of K'n-yan, whose fingers are bone
+  trog_gnaw: 30, trog_frenzy: 22, trog_frenzy_2: 34, trog_drag: 24, // the drove that "gnawed" in its pens, and feeds on what it drags down
   deep_rake: 28, deep_drag: 22, // long webbed paws, clawed
   festival_beak: 26, festival_claw: 24, festival_claw_2: 30, festival_swoop: 30,
   martense_fang: 30, martense_claw: 34, martense_tear: 28, martense_tear_2: 28, martense_tear_3: 44, martense_drop: 38, // "yellow fangs", "sharpened" talons, and a taste for it
   gnoph_gore: 40, gnoph_sweep: 28, gnoph_maul: 22, gnoph_maul_2: 22, // a sharp horn
   rats_devour: 14, // each bite is little; the swarm is not
-  nameless_snap: 30, nameless_rend: 24, nameless_rend_2: 24, nameless_rend_3: 34,
+  nameless_snap: 30, nameless_rend: 24, nameless_rend_2: 24, nameless_rend_3: 34, nameless_rush: 34, // it comes jaws first
   mummy_snap: 20,
   tsathian_draw: 38, tsathian_measure: 30, tsathian_measure_2: 42, // a K'n-yan sword
   cave_chop: 26,
@@ -40,11 +42,11 @@ const BLEEDS: Loads = {
   young_snap: 28,
   // The greater ones.
   migo_nipper: 34, migo_clatter: 24, migo_clatter_2: 38, migo_seize: 18, // "saw-toothed" nippers
-  yith_nip: 26, yith_nip_2: 26,
-  gug_talons: 32, gug_jaws: 40, // the upright mouth
+  yith_nip: 26, yith_nip_2: 26, yith_clamp: 26,
+  gug_talons: 32, gug_seize: 20, gug_jaws: 40, // the upright mouth
   dhole_maw: 28,
   shantak_bite: 30, shantak_toss_3: 34,
-  yekub_rake: 24,
+  yekub_rake: 24, yekub_clasp: 20,
   // The horrors.
   outsider_rake: 26, outsider_maul: 22, outsider_maul_2: 22,
   jenkin_nip: 20, jenkin_gnaw: 18, jenkin_gnaw_2: 18, jenkin_gnaw_3: 18, // the teeth that ate a heart out
@@ -58,16 +60,15 @@ const BLEEDS: Loads = {
   lilith_talons: 28, lilith_talons_2: 28,
   whisperer_shear: 34, whisperer_stoop: 32,
   dunwich_suck: 30, // it sucks blood
- 
   bokrug_jaws: 32,
- 
+  nug_maw: 30, // the upright maw down the front of it
   rhan_suckers: 34, rhan_proboscis: 38, rhan_claws: 26, rhan_feast: 26, rhan_feast_2: 26, rhan_feast_3: 40, // every offering was found drained
-  cthulhu_claw_2: 30,
+  cthulhu_claw: 34, cthulhu_claw_2: 30,
   hydra_eels: 26, hydra_eels_2: 26,
   colossus_jaws: 32,
   zkauba_hands: 28, // the clawed Yaddithian
   // Those who fight beside him.
-  ulthar_bite: 24, ulthar_throat: 34, ulthar_cuff: 18, ulthar_cuff_2: 18, ulthar_spring: 26, ulthar_leap: 30, ulthar_clan: 14,
+  ulthar_bite: 24, ulthar_throat: 34, ulthar_cuff: 18, ulthar_cuff_2: 18, ulthar_cuff_3: 24, ulthar_spring: 26, ulthar_leap: 30, ulthar_clan: 14,
   pickman_gnaw: 22, pickman_gnaw_2: 26, pickman_gnaw_3: 34, pickman_thrust: 36, pickman_javelin: 32,
 };
 
@@ -78,7 +79,6 @@ const POISONS: Loads = {
   eryx_dart: 60, // the man-lizards' poisoned darts
   brood_prick: 38, // a child of Yig
   wamp_muck: 34, wamp_gnaw: 12, wamp_gnaw_2: 12, wamp_gnaw_3: 18, // it is born of dead cities' rot
- 
   young_ichor: 40,
   migo_spore: 45,
   shog_slime: 34, shog_pustules: 26,
@@ -91,13 +91,11 @@ const POISONS: Loads = {
   gorgon_strike: 32, gorgon_strike_2: 32, gorgon_coil: 22, // the serpents of her hair
   tomb_gases: 36,
   shunned_mould: 26, shunned_vapour: 36, shunned_fungus: 26, // the vapours that wasted a family
- 
   dunwich_foetor: 34,
   whisperer_odour: 30,
   yeb_ichor: 34,
-  yig_strike: 38, yig_venom: 48, yig_coils_3: 34, yig_rattle: 36,
+  yig_fangs: 36, yig_strike: 38, yig_venom: 48, yig_coils_3: 34, yig_rattle: 36,
   tsath_slime: 34, tsath_miasma: 34, tsath_ooze: 34,
- 
   hydra_spit: 34,
   shub_birth: 34, shub_musk: 32,
 };
@@ -146,7 +144,6 @@ const FREEZES: Loads = {
   zann_gale: 28, // the wind out of the black window
   umr_sphere: 34, umr_light: 34, // the sphere, "cold"
   othergods_eclipse: 28, // the ice of Hatheg-Kla's summit
- 
 };
 
 const MADDENS: Loads = {

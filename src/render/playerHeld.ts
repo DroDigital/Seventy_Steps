@@ -332,6 +332,8 @@ const POINTS: Readonly<Record<HoldPoint, readonly [on: (f: Figure) => THREE.Obje
   upperArmR: [(f) => f.armR, [-0.058, -0.16, 0], [-1, 0, 0]],
   ribsL: [(f) => f.chest ?? f.torso, [0.158, 0.06, 0.02], [1, 0, 0.1]],
   ribsR: [(f) => f.chest ?? f.torso, [-0.158, 0.06, 0.02], [-1, 0, 0.1]],
+  breastL: [(f) => f.chest ?? f.torso, [0.075, 0.17, 0.115], [0.2, 0.05, 1]],
+  breastR: [(f) => f.chest ?? f.torso, [-0.075, 0.17, 0.115], [-0.2, 0.05, 1]],
   back: [(f) => f.chest ?? f.torso, [0, 0.16, -0.135], [0, 0, -1]],
   waistL: [(f) => f.torso, [0.155, 0.12, 0.01], [1, 0, 0]],
   waistR: [(f) => f.torso, [-0.155, 0.12, 0.01], [-1, 0, 0]],
@@ -343,7 +345,7 @@ export const HOLD_POINTS = Object.keys(POINTS) as readonly HoldPoint[];
 export type HoldPlaces = Record<HoldPoint, THREE.Vector3>;
 
 /**
- * Where a grip lies on his body, in the world, as he is posed now: the sides of his neck, his shoulders from above, the outsides of his upper arms, his ribs, his back between the shoulder
+ * Where a grip lies on his body, in the world, as he is posed now: the sides of his neck, his shoulders from above, the outsides of his upper arms, his ribs, the two sides of his breast, his back between the shoulder
  * blades, his waist and the outsides of his thighs. L is his own left. Called after he is posed (actorViews.ts draws him before the creatures are asked), it is where he is on this frame; `out`
  * is written over where it is given.
  */

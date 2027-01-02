@@ -35,7 +35,8 @@ export function createAilAudio(g: Game, play: Recipe, recorded: Recorded): void 
   g.events.on('AfflictionEnded', ({ entity, kind }) => {
     if (isPilot(g, entity) && once(`end:${kind}`)) play(`ail:end:${kind}`, AIL_ENDS[kind], { at: where(entity), gain: AIL_MIX.ends, range: AIL_MIX.range });
   });
-  g.events.on('Hit', ({ target, bite }) => {
+  g.events.on('Hit', ({ target, bite, wound }) => {
+    if (wound && once('opens')) play('ail:takes:bleed', AIL_TAKES.bleed, { at: g.ecs.c.transform.get(target)?.pos ?? null, gain: AIL_MIX.opens, pitch: 1.22, range: AIL_MIX.range, vary: 1.5 }); // (a wound opened by the edge: the same parting of skin, smaller)
     if (bite && once(`bite:${bite}`)) play(`ail:bite:${bite}`, BITES[bite], { at: g.ecs.c.transform.get(target)?.pos ?? null, gain: AIL_MIX.bite, range: AIL_MIX.range });
   });
   g.events.on('HeldFast', ({ entity, style }) => {

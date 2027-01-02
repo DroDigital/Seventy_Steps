@@ -3,6 +3,7 @@ import { emptyInput } from '../src/core/input';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { BOSS, GUN } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
+import { kindWeight } from '../src/systems/affinity';
 import { strike, type Blow } from '../src/systems/combat';
 import type { Entity } from '../src/core/ecs';
 import { isHorror, type Game } from '../src/systems/components';
@@ -69,7 +70,7 @@ describe('the revolver breaks a horror\'s wind-up and chips it; it does not fell
       const at = h.ecs.c.transform.get(it)!.pos;
       place(h, h.player.id, at.x, at.z + 2.5 + h.ecs.c.body.get(it)!.radius, Math.PI);
       expect([h.ecs.c.fight.has(it), isHorror(h, it)], id).toEqual([false, true]);
-      expect(fire(h, it), id).toEqual([Math.round(PLAYER_MOVES.shoot.shot.damage * BOSS.shot)]);
+      expect(fire(h, it), id).toEqual([Math.round(PLAYER_MOVES.shoot.shot.damage * BOSS.shot * kindWeight(h, it, ['shot']))]); // (less where its tale has a ball do little to it: data/affinities.ts)
     }
   });
 

@@ -50,9 +50,10 @@ describe('what the last blow teaches (round 26)', () => {
     for (const kind of AFFLICTION_IDS) {
       g.events.emit('Hit', { attacker: foe, target: g.player.id, outcome: 'hit', damage: 10 });
       g.events.emit('Ailed', { entity: foe, by: g.player.id, kind, damage: 5 }); // (what ails the ghoul is no lesson)
-      expect(Object.values(AILINGS)).not.toContain(deathLine(g));
+      expect(Object.values(AILINGS)).not.toContain(fallsAndRises(g));
+      g.events.emit('Hit', { attacker: foe, target: g.player.id, outcome: 'hit', damage: 10 });
       g.events.emit('Ailed', { entity: g.player.id, by: foe, kind, damage: 5 });
-      expect(deathLine(g)).toBe(AILINGS[kind]);
+      expect(fallsAndRises(g)).toBe(AILINGS[kind]);
       expect(AILINGS[kind].length, kind).toBeLessThan(120);
     }
   });

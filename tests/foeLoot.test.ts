@@ -72,7 +72,7 @@ describe('the tables of what the foes leave', () => {
   });
 
   it('the Bestiary says what is likeliest, the salts as one, and the weapon oils by the likeliest', () => {
-    expect(leaves('cthulhu_cultist')).toEqual(['aconite', 'rounds', 'laudanum', 'oil']);
+    expect(leaves('cthulhu_cultist')).toEqual(['rounds', 'aconite', 'laudanum', 'oil']);
     expect(leaves('man_of_leng')[0]).toBe('ruby');
     expect(leaves('mi_go')[0]).toBe('copper');
     expect(leaves('cthulhu')).toEqual([]);
@@ -306,6 +306,7 @@ describe('on the ground', () => {
 
   it('each goes where it should', () => {
     const g = createGame();
+    for (const e of [...g.ecs.c.brain.keys()]) g.ecs.despawn(e); // (the arena's Deep One would fell him over so long a gathering)
     const p = g.player;
     Object.assign(p, { reagent: 1, laudanum: 0, oil: 0, ammo: 0, rounds: 0, echoes: 0 });
     const insight = g.mind.insight;

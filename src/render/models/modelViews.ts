@@ -481,7 +481,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       }
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       const has = heldBy(g, d.id); // whoever it holds: its hands are on them (modelGrip.ts)
-      if (has || body.grip?.size) layGrip(model, (body.grip ??= new Map()), has?.held!.move ?? null, has ? meeting(has.id) : null, s, mats, scale, dt);
+      if (has || body.grip?.size || body.grip?.stoop) layGrip(model, (body.grip ??= new Map()), has?.held!.move ?? null, has ? meeting(has.id) : null, s, mats, scale, dt);
       if (MODELS.volumes) [body.caps, body.mats] = [capsulesNow(model, mats, scale), mats.slice(0, model.bones.length * 12)];
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it (and what is cut from it keeps)

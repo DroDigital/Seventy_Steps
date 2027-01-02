@@ -1,8 +1,8 @@
 /**
  * Bleeding, poison, burning, freezing and delirium, on either side (2026-12-29; data/afflictions.ts, docs/AFFLICTIONS.md §2). A blow that
- * lands and carries one loads it (`load`, called by combat.ts, and by a cry or a stare as it is heard: sanity.ts); full, it takes hold: something
- * at once, and something for as long as it lasts, until it is cured or has run its course. One that is left alone runs off. While one holds it
- * is not loaded again, and a horror hardens to each a little more every time.
+ * lands and carries one fills its gauge (`load`, called by combat.ts, and by a cry or a stare as it is heard: sanity.ts); full, it takes hold, and the
+ * gauge is empty: something at once, and something for as long as it lasts, until it is cured or has run its course. One that is left alone runs off.
+ * While one holds its gauge does not fill again, but for bleeding's (AILING.again). What a gauge holds (`fullOf`) is the body's own.
  *
  * On the investigator (a companion too) a burn is rolled out or put out in water, bleeding is closed and poison burned out by a dose of Reagent
  * (reagent.ts), delirium steadied by Laudanum (sanity.ts), and the cold driven off by any flame. Those who fight beside them are not afflicted:
@@ -10,7 +10,7 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { AFFLICTION_IDS, AILING, ON_FOES, ON_HIM, TEMPER, type AfflictionId, type Carried, type Stature } from '../data/afflictions';
+import { AFFLICTION_IDS, AILING, GRIT, HARDENS, ON_FOES, ON_HIM, TEMPER, type AfflictionId, type Carried, type Stature } from '../data/afflictions';
 import { DIFFICULTIES } from '../data/tuning';
 import { startMove } from './actions';
 import { temperOf } from './affinity';
@@ -31,10 +31,10 @@ export interface Holding {
 
 /** What a body carries of the five (the `ail` store): an entry only while there is something to tell. */
 export interface Ailment {
-  load: Partial<Record<AfflictionId, number>>; // 0..100
+  load: Partial<Record<AfflictionId, number>>; // 0 to what its gauge holds (fullOf)
   touched: Partial<Record<AfflictionId, number>>; // the frame of the last touch
   held: Partial<Record<AfflictionId, Holding>>;
-  times: Partial<Record<AfflictionId, number>>; // how often each has held it (a horror hardens)
+  times: Partial<Record<AfflictionId, number>>; // how often each has held it (a foe hardens)
 }
 
 const SOAKED = 15; // frames within which two pools or two banks of the same thing load as one
@@ -45,6 +45,18 @@ export const holds = (g: Pick<Game, 'ecs'>, id: Entity, kind: AfflictionId): boo
 export function statureOf(g: Game, id: Entity): Stature {
   if (isHorror(g, id)) return 'horror';
   return g.ecs.c.dread.get(id)?.tier === 'greater' ? 'greater' : 'lesser';
+}
+
+/** What `id`'s gauge of `kind` holds: at that much it takes hold. */
+export function fullOf(g: Game, id: Entity, kind: AfflictionId): number {
+  const pilot = pilotOf(g, id);
+  if (pilot) {
+    const by = GRIT.of[kind];
+    const own = by === 'resolve' ? asSeat(g, id, () => g.mind.upgrades.resolve) : pilot.levels[by];
+    return AILING.full + own * GRIT.own[by] + GRIT.any * (pilot.levels.vigour + pilot.levels.endurance + pilot.levels.might);
+  }
+  const steps = HARDENS[statureOf(g, id)];
+  return AILING.full * steps[Math.min(steps.length - 1, g.ecs.c.ail.get(id)?.times[kind] ?? 0)];
 }
 
 /** Whether `id` can be afflicted at all: whoever is at the controls, and every foe that is a body. */
@@ -63,7 +75,7 @@ export function load(g: Game, id: Entity, by: Entity, what: Carried, weight = 1,
   const pilot = pilotOf(g, id);
   if (pilot && (g.cutscene || isSheltered(g))) return false;
   if (what.kind === 'delirium' && pilot && pilot.steady > 0) return false; // Laudanum holds the mind
-  if (holds(g, id, what.kind)) return false;
+  if (holds(g, id, what.kind) && !AILING.again.includes(what.kind)) return false;
   if (what.kind === 'burn' && inWater(g, id)) return false;
   const temper = pilot ? 'plain' : temperOf(g, id, what.kind);
   if (temper === 'immune') return false;
@@ -71,10 +83,9 @@ export function load(g: Game, id: Entity, by: Entity, what: Carried, weight = 1,
   let a = ail.get(id);
   if (!a) ail.set(id, (a = { load: {}, touched: {}, held: {}, times: {} }));
   if (soaks && g.frame - (a.touched[what.kind] ?? -Infinity) < SOAKED) return false;
-  const hardened = statureOf(g, id) === 'horror' && !pilot ? AILING.harden ** (a.times[what.kind] ?? 0) : 1;
   a.touched[what.kind] = g.frame;
-  a.load[what.kind] = (a.load[what.kind] ?? 0) + (what.load * weight * TEMPER[temper].load) / hardened;
-  if (a.load[what.kind]! < AILING.full) return false;
+  a.load[what.kind] = (a.load[what.kind] ?? 0) + what.load * weight * TEMPER[temper].load;
+  if (a.load[what.kind]! < fullOf(g, id, what.kind)) return false;
   takeHold(g, id, by, what.kind, a, TEMPER[temper].effect);
   return true;
 }
@@ -87,7 +98,7 @@ function takeHold(g: Game, id: Entity, by: Entity, kind: AfflictionId, a: Ailmen
     delete a.load[answer];
   }
   delete a.load[kind];
-  if (!pilot && statureOf(g, id) === 'horror') a.times[kind] = (a.times[kind] ?? 0) + 1;
+  if (!pilot) a.times[kind] = (a.times[kind] ?? 0) + 1;
   const frames = pilot ? ON_HIM[kind].frames : ON_FOES[kind].frames;
   const strength = effect * (pilot ? DIFFICULTIES[pilotOf(g, id)!.difficulty].foe : 1);
   a.held[kind] = { left: frames, total: frames, by, beat: AILING.beat, due: 0, strength };
@@ -100,7 +111,7 @@ function takeHold(g: Game, id: Entity, by: Entity, kind: AfflictionId, a: Ailmen
   }
   const stature = statureOf(g, id);
   if (kind === 'delirium') return reel(g, id);
-  if (kind === 'burn' && stature !== 'horror') flinch(g, id);
+  if ((kind === 'burn' || kind === 'bleed') && stature !== 'horror') flinch(g, id);
   const atOnce = ON_FOES[kind].atOnce;
   if (atOnce) hurt(g, id, by, kind, max * atOnce[stature] * strength);
 }

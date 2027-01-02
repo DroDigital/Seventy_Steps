@@ -2,7 +2,7 @@
  * A creature's hands closed on whoever it holds (2026-12-29, docs/AFFLICTIONS.md §5). Its clip brings them to where its victim ought to be, and the simulation puts the victim there
  * (systems/grapple.ts); what is left, from the breadth of a chest to the depth of a coat, is closed here: the bones of each limb that holds him bend, after the clip and before the
  * skin is drawn, until the palm, the pincer or the coil lies on him where data/grips.ts says it does. A hand is laid palm to him with its fingers closed (gripHand.ts); a pincer or a paw
- * keeps the facing its clip gave it. It comes on as he is drawn in, goes with him as he struggles, and lets go over as many frames. Pure: no Three.js.
+ * keeps the facing its clip gave it. Where its arms alone fall short of him, its trunk bends over him first (`stoops`). It comes on as he is drawn in, goes with him as he struggles, and lets go over as many frames. Pure: no Three.js.
  */
 
 import type { V3 } from '../../core/geom';
@@ -17,9 +17,12 @@ import { pointOn, type PoseScratch } from './modelPose';
 
 const CLOSE = {
   seconds: 0.13, // to close, and to let go
-  passes: 8, // over the bones of a limb, and half as many again once the hand has its facing
-  most: 0.62, // of the limb's own length: as far as it is ever brought
+  passes: 14, // over the bones of a limb, and half as many again once the hand has its facing
+  most: 0.8, // of the limb's own length: as far as it is ever brought
   share: 0.75, // of what a bone could do by itself, so that all of the limb gives a little
+  stretch: 0.8, // of an arm's length: as far off as it can lay its hand with its elbow still bent
+  shifts: 0.22, // seconds to go from one place on him to another
+  stoops: 0.24, // seconds to bend over him, and to straighten again
   facing: 0.6, // of the turn the bending gave the hand that is taken back at the wrist
   near: 0.004, // metres that are near enough
   shank: 0.11, // metres above its wrist that he has hold of what holds him
@@ -40,10 +43,22 @@ interface Hand {
   out: V3 | null; // the way out of what it lies on, and how thick that is
   girth: number;
   t: number; // seconds it has had hold
+  point: HoldPoint | null; // where on him it lies
+  shift: V3; // metres it still is from there, where it has just gone from one place on him to another...
+  left: number; // ...1..0: how much of that is left
 }
 
-/** The hands of one body that are closed on somebody, or letting go: by the name of the model's point. */
-export type GripState = Map<string, Hand>;
+/** The trunk of one body bent over whoever it holds. */
+interface Stoop {
+  bones: readonly number[]; // from the lowest
+  roots: readonly number[]; // where its arms spring from
+  long: number; // metres of arm, one with another
+  k: number; // 0..1: how far it has gone over
+  to: V3; // the middle of the places its hands are to close on
+}
+
+/** The hands of one body that are closed on somebody, or letting go: by the name of the model's point; and its trunk, where that goes with them. */
+export type GripState = Map<string, Hand> & { stoop?: Stoop };
 
 const apart = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
@@ -79,6 +94,27 @@ function reach(model: CreatureModel, s: PoseScratch, limb: Limb, end: V3, to: V3
       turned(end, cx, cy, cz);
     }
   }
+}
+
+const [from, over]: V3[] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
+
+/** The trunk bent, the lower bones first, until the arms that spring from it are long enough for where they are to go, `k` of the way; true where it was. */
+function stoopOver(model: CreatureModel, s: PoseScratch, { bones, roots, long, to }: Stoop, scale: number, k: number): boolean {
+  const { wp } = s;
+  const middle = (i: number): number => roots.reduce((sum, b) => sum + wp[b * 3 + i], 0) / roots.length;
+  Object.assign(from, { x: middle(0), y: middle(1), z: middle(2) });
+  const far = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+  const short = (far - long * scale * CLOSE.stretch) * k;
+  if (short <= 0) return false;
+  Object.assign(over, { x: from.x + ((to.x - from.x) * short) / far, y: from.y + ((to.y - from.y) * short) / far, z: from.z + ((to.z - from.z) * short) / far });
+  for (let n = 0; n < CLOSE.passes; n++) for (const b of bones) {
+    const [cx, cy, cz] = [wp[b * 3], wp[b * 3 + 1], wp[b * 3 + 2]];
+    const angle = toward(from.x - cx, from.y - cy, from.z - cz, over.x - cx, over.y - cy, over.z - cz, CLOSE.share / 2);
+    if (angle < 1e-5) continue;
+    bend(model, s, b);
+    turned(from, cx, cy, cz);
+  }
+  return true;
 }
 
 const [end, goal, arm]: V3[] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
@@ -147,11 +183,12 @@ export function layGrip(model: CreatureModel, state: GripState, move: string | n
       const limb = point && limbOf(model, name, limbOfHand(grip, i));
       if (!limb) return;
       closing.set(name, point);
-      if (!state.has(name)) state.set(name, { limb, k: 0, by: { x: 0, y: 0, z: 0 }, out: null, girth: 1, t: 0 });
+      if (!state.has(name)) state.set(name, { limb, k: 0, by: { x: 0, y: 0, z: 0 }, out: null, girth: 1, t: 0, point: null, shift: { x: 0, y: 0, z: 0 }, left: 0 });
     });
   }
-  if (!state.size) return;
+  if (!state.size && !state.stoop) return;
   if (met) met.wrists = {};
+  bow(model, state, closing.size && grip?.stoops ? grip.stoops : null, closing, on ?? null, s, mats, scale, dt);
   for (const [name, hand] of state) {
     const point = closing.get(name);
     hand.k = Math.min(1, Math.max(0, hand.k + (point ? dt : -dt) / CLOSE.seconds));
@@ -162,7 +199,7 @@ export function layGrip(model: CreatureModel, state: GripState, move: string | n
     pointOn(mats, 0, hand.limb.point.bone, hand.limb.point.at, end);
     hand.t += dt;
     if (point) {
-      Object.assign(hand.by, { x: on![point].x - end.x, y: on![point].y - end.y, z: on![point].z - end.z });
+      place(hand, point, on!, dt);
       const out = met!.out?.[point];
       hand.out = out ? { x: out.x, y: out.y, z: out.z } : null;
       hand.girth = HOLD_GIRTH[point];
@@ -172,6 +209,41 @@ export function layGrip(model: CreatureModel, state: GripState, move: string | n
     for (const i of below(model, bones[bones.length - 1])) writeBone(mats, i * 12, s.wq, i * 4, s.wp[i * 3], s.wp[i * 3 + 1], s.wp[i * 3 + 2], model.bones[i].at, scale, s.ws, i * 3);
     if (met && point) met.wrists[point] = shankOf(s, hand.limb);
   }
+}
+
+/** How far the end of `hand`, where its clip has it now (`end`), is to be brought to lie on him at `point`: it goes there over a moment where it lay on him elsewhere. */
+function place(hand: Hand, point: HoldPoint, on: NonNullable<Meeting['on']>, dt: number): void {
+  const { shift, by } = hand;
+  if (hand.point && hand.point !== point) {
+    Object.assign(shift, { x: on[hand.point].x - on[point].x, y: on[hand.point].y - on[point].y, z: on[hand.point].z - on[point].z });
+    hand.left = 1;
+  }
+  hand.point = point;
+  hand.left = Math.max(0, hand.left - dt / CLOSE.shifts);
+  const k = hand.left * hand.left * (3 - 2 * hand.left);
+  by.x = on[point].x - end.x + shift.x * k;
+  by.y = on[point].y - end.y + shift.y * k;
+  by.z = on[point].z - end.z + shift.z * k;
+}
+
+/** The trunk's part of it: goes over him while `names` of its bones are to, and up again once they are not. */
+function bow(model: CreatureModel, state: GripState, names: readonly string[] | null, closing: ReadonlyMap<string, HoldPoint>, on: Meeting['on'], s: PoseScratch, mats: Float32Array, scale: number, dt: number): void {
+  if (names && on) {
+    const arms = [...closing.keys()].map((name) => state.get(name)!.limb);
+    const places = [...closing.values()].map((point) => on[point]);
+    const middle = (axis: 'x' | 'y' | 'z'): number => places.reduce((sum, p) => sum + p[axis], 0) / places.length;
+    state.stoop ??= {
+      bones: names.map((name) => model.bones.findIndex((b) => b.name === name)).filter((b) => b >= 0), roots: arms.map(({ bones }) => bones[bones.length - 1]),
+      long: arms.reduce((sum, a) => sum + a.long, 0) / arms.length, k: 0, to: { x: 0, y: 0, z: 0 },
+    };
+    Object.assign(state.stoop.to, { x: middle('x'), y: middle('y'), z: middle('z') });
+  }
+  const { stoop } = state;
+  if (!stoop) return;
+  stoop.k = Math.min(1, Math.max(0, stoop.k + (names ? dt : -dt) / CLOSE.stoops));
+  if (!names && stoop.k <= 0) return void delete state.stoop;
+  if (!stoopOver(model, s, stoop, scale, stoop.k * stoop.k * (3 - 2 * stoop.k))) return;
+  for (const i of below(model, stoop.bones[0])) writeBone(mats, i * 12, s.wq, i * 4, s.wp[i * 3], s.wp[i * 3 + 1], s.wp[i * 3 + 2], model.bones[i].at, scale, s.ws, i * 3);
 }
 
 /** A little up the limb from its hand: what he can close his own hand on. */

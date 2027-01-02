@@ -28,27 +28,63 @@ they leave), [PLAYER.md](PLAYER.md) (how he moves).
 **What must not come back.** Three times the game has been called too hard: the first hours, the crowds at places, the bosses met too early (2026-12-25, 2026-12-27; REBALANCE.md).
 So: the hub and the first 140 m stay gentle, no place's guard grows, no boss gets harder, and what is added is one enemy at a time, seen from afar, that can be gone round.
 
-## 2. The five afflictions
+## 2. The five afflictions, and their gauge
 
-One set of rules for both sides (`src/data/afflictions.ts`, `src/systems/afflictions.ts`). A blow that carries one **loads** it, 0 to 100; at 100 it **takes hold**. Not hit again for
-4 s, the load runs off at 12 a second. A blow that is dodged, parried or stopped by a guard loads nothing, so skill is the first answer to all five. While one holds, it is not
-loaded again.
+The author, 2027-01-02 (with a picture of the reanimated corpse's hold):
+
+> "Eliminate all low-quality artifacts, such as the green dithering in the second image of the top row. Implement a bleeding status effect and corresponding visual effects for the investigator,
+> triggered by attacks such as zombie bites, claws, and slashes, etc. Apply the same mechanics to enemies; bleeding should be induced by sharp weapons, with varying probabilities based on the
+> weapon type. Multiple status effects may be active simultaneously, provided they are not mutually exclusive (e.g., burning and freezing). The effect should function via a filling gauge, similar
+> to the system in Elden Ring, which triggers the effect once full, or depletes beforehand while not enough attacks have been made with the corresponding status effect."
+
+and, the same day: "research on how the status effect gauge works in Elden ring and apply it".
+
+**What Elden Ring does, and what of it stands here.** Read on 2027-01-02: the two wikis' pages on [status effects](https://eldenring.wiki.gg/wiki/Status_Effects) and
+[resistance correction](https://eldenring.wiki.gg/wiki/Resistance_Correction), [blood loss](https://eldenring.wiki.gg/wiki/Blood_Loss), [hemorrhage](https://eldenring.wiki.fextralife.com/Bleed) and
+[frostbite](https://eldenring.wiki.fextralife.com/Frostbite); for the decay a calculator's page ([statusttp.xyz](https://www.statusttp.xyz/)) and a
+[thread of players](https://steamcommunity.com/app/1245620/discussions/0/4406291330031201933/), which are weaker sources.
+
+| In Elden Ring | Here (`src/data/afflictions.ts`) |
+|---|---|
+| Every hit that carries an effect adds fixed points to that effect's own gauge; nothing is left to chance | the same for every enemy's blow and for an oil on the blade. **Otherwise only where the author asked for it:** a bare blade opens a wound by chance, by the weapon (below) |
+| Full, the effect happens and the gauge is empty again | the same |
+| Not hit by it, the gauge runs off, slowly (about 5 a second, by the calculator; no page gives a wait before it) | 5 a second, three quarters of a second after the last touch (`fade`, `calm`). Before: 4 s of nothing, then 12 a second |
+| The player's gauge is as long as their resistance, which grows with their level and attributes (about 90 at the start, 150 late), and the bar on the screen is longer for it | 100, and 1 more for each level of the attribute that withstands it and a quarter for any: Vigour for poison and fire, Endurance for bleeding and cold, Resolve (8 a level) for delirium (`GRIT`, `fullOf`). 100 at first, about 150 grown; the bar is drawn as much longer |
+| An enemy's resistance rises every time the effect has happened to it, for that effect alone | `HARDENS`: a lesser enemy's gauge holds 1.21, 1.49, 1.91, 2.89 times the first, a greater's 1.28, 1.7, 2.68, 4, a boss's 1.31, 2.23, 3.67 (the shares of the wiki's own rows; its last steps are cut down, for our enemies' gauges are short). Before: bosses only, 1.4 each time |
+| Bleeding can be built up again at once; frostbite and poison not before they have ended | the same: `again` |
+| Bleeding takes 15% of the health of a player or a common enemy at once (and 100), a boss 10.5%, and staggers the smaller ones | 10% of his at once, and then the open wound, which is this game's own: 0.6% a second for 6 s, twice that while he runs. 12% of a lesser enemy's (greater 9%, boss 3%), and all but a boss flinch. He does not: to be taken out of his own hands by a tally is not fair play |
+| Fire ends frostbite | each puts the other out |
+
+One set of rules for both sides (`src/systems/afflictions.ts`). A blow that carries one **loads** it; its gauge full, it **takes hold**. A blow that is dodged, parried or stopped by a guard loads
+nothing, so skill is the first answer to all five. Each has its own gauge, so that several fill, and hold, at once.
 
 | | On the investigator | What ends it | On an enemy |
 |---|---|---|---|
-| **Bleeding** | 5% of his health at once, then 0.9% a second for 10 s, twice that while he runs or rolls: a torn wound does not close on a man who runs | the Reagent closes it; walking or standing halves it | a burst: 12% of its health (a greater one 9%, a boss 3%) |
+| **Bleeding** | 10% of his health at once, then 0.6% a second for 6 s, twice that while he runs or rolls: a torn wound does not close on a man who runs. Cut again meanwhile, it can burst again | the Reagent closes it; walking or standing halves it | a burst: 12% of its health (a greater one 9%, a boss 3%), and it flinches (not a boss) |
 | **Poison** | 0.8% a second for 22 s | a dose of Reagent burns it out, and mends half as much for it | 20% of its health over 12 s (greater 15%, a boss 4%) |
 | **Burning** | 2.6% a second for 5 s | a roll halves what is left, a second puts it out; so does water, and the rain shortens it | 14% over 5 s (greater 10%, a boss 3%), and it flinches as it catches |
 | **Freezing** | 4% at once; for 10 s his breath comes back at 60% and he goes at 88% of his pace | any flame: burning, his own fire on the ground, or a fire he stands by | 5% at once (a boss 1.5%); for 9 s it goes at 70% of its pace and takes 15% more from every blow (a boss: 8% more, and its pace is its own) |
 | **Delirium** | 12 sanity at once, 1.1 a second for 8 s, and the world swims | Laudanum | it reels, open to a critical blow, for as long as a parry leaves it open (a boss: a third of its stance is gone) |
 
-- Burning and freezing put each other out, on either side.
+- Burning and freezing put each other out, on either side. No other two shut each other out.
 - Bleeding, poison and fire can kill, on either side: whoever dealt it has the kill (and the player the Echoes).
-- A horror **hardens**: each time an affliction has held it, the next takes 40% more to load. Bosses' shares are small and their health is what it was, so an oil is worth about
-  a tenth of a boss's health in a fight, well used.
-- An affliction's own names, in the four languages: `ail.<id>`.
-- **Where it shows.** On the HUD a small sign for each under the health bar fills as it loads and burns down while it holds. On his body and on theirs: drops that fall and lie, a green
-  sweat, flames, rime and breath, a shiver of the outline. On an enemy the same signs stand by its health bar.
+- **The gauge on the screen** (`src/ui/ailSigns.ts`). In the middle column over the notices, a row for each that has touched him: its sign on dark glass and a brass-rimmed gauge beside it, filling
+  blow by blow, running off between them. Full, it flashes, its name stands beside it for two seconds and a half, its sign is lit and the gauge burns down as the affliction runs its course. While he
+  bleeds the gauge fills anew, bright, over the dark of what is left of the wound. What only a horror lays on him (its gaze, stone) has the same gauge. Beside an enemy's line of life, a horror's name and a
+  companion's instruments: the sign alone, filling from its foot, with a line under it. What answers an affliction is said as a notice the first three times.
+- **On the bodies.** Drops that fall and lie, a green sweat, flames, rime and breath, a shiver of the outline (`render/ailShown.ts`, `render/ailFx.ts`, `data/ailLook.ts`).
+
+**The edge of a weapon opens wounds** (`src/systems/edgeWounds.ts`, `wound` in `src/data/weapons.ts`), on whatever bleeds, oil or no oil:
+
+| | A light blow opens one | and fills | A heavy blow | Why |
+|---|---|---|---|---|
+| The straight razor | 45 in 100 | 30 | 68 in 100, 41 | nothing is keener: shallow, and everywhere |
+| Obed Marsh's cutlass | 35 | 36 | 53, 49 | a curved edge draws as it cuts |
+| The woodsman's axe | 30 | 46 | 45, 62 | it crushes as often as it opens; what it opens is wide |
+| The sword-cane | 25 | 34 | 38, 46 | a slim blade, made to be hidden and not to hew |
+| Zamacona's espada | 20 | 34 | 30, 46 | a narrow hole, that closes on itself |
+
+A critical strike, and a blow into a back turned to it, always open one. Chance is the stream that deals the critical strikes. The Arms page gives each weapon's figures.
 
 **Which blow carries which** stands in one table, `src/data/blowAfflictions.ts`, each from what the blow is: teeth, talons, nippers and blades bleed; venom, spores, ichor and
 tomb-dust poison; torches, lanterns, lightning and lava burn; ice, rime, the deep sea and the polyps' wind freeze; songs, stares, flutes and thoughts bring delirium. Fists, hooves,

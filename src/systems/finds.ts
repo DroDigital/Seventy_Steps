@@ -9,7 +9,7 @@
 import { grouped, story, t } from '../core/i18n';
 import { TEMPERS } from '../data/relics';
 import { FINDS } from '../data/tuning';
-import { WEAPONS, type Keen, type WeaponId } from '../data/weapons';
+import { WEAPONS, type Keen, type WeaponId, type Wounding } from '../data/weapons';
 import { edgeAt } from './arms';
 import { travelBar } from './checkpoints';
 import type { Game } from './components';
@@ -46,7 +46,7 @@ export function free(g: Game): boolean {
 }
 
 /** The figures of weapon `id` as the investigator would swing it: the Might and its reinforcement counted, as the Arms page shows them. */
-export function weaponFigures(g: Game, id: WeaponId): { light: number; heavy: number; lands: number; reach: number; stamina: number; keen: Keen } {
+export function weaponFigures(g: Game, id: WeaponId): { light: number; heavy: number; lands: number; reach: number; stamina: number; keen: Keen; wound: Wounding } {
   const [w, k] = [WEAPONS[id], might(g, g.player.id) * edgeAt(g.player.reinforced[id])];
   const [light, heavy] = [w.moves.light1, w.moves.heavy1];
   return {
@@ -56,11 +56,15 @@ export function weaponFigures(g: Game, id: WeaponId): { light: number; heavy: nu
     reach: Math.round((light?.hit?.reach ?? 0) * 10) / 10,
     stamina: light?.stamina ?? 0,
     keen: w.keen,
+    wound: w.wound,
   };
 }
 
 /** Critical strikes in words: how many blows in a hundred, and what one weighs (systems/keen.ts). */
 export const keenWords = (k: Keen): string => t('fig.keen', { chance: Math.round(k.chance * 100), weight: grouped(k.weight, 1) });
+
+/** The wounds its edge opens in words: how many light blows in a hundred do, and how much of a gauge of bleeding one of them fills (systems/edgeWounds.ts). */
+export const woundWords = (w: Wounding): string => t('fig.wound', { chance: Math.round(w.chance * 100), load: w.load });
 
 export interface Figure {
   text: string;
@@ -69,6 +73,9 @@ export interface Figure {
 
 /** What critical strikes add to a weapon's blows, taken together. */
 const gain = (k: Keen): number => Math.round(1000 * k.chance * (k.weight - 1));
+
+/** What its light blows fill of a foe's gauge of bleeding, one with another. */
+const bled = (w: Wounding): number => Math.round(10 * w.chance * w.load);
 
 const signed = (d: number): string => (d === 0 ? '' : ` (${d > 0 ? '+' : '−'}${grouped(Math.abs(Math.round(d * 100) / 100))})`);
 
@@ -84,6 +91,7 @@ export function weaponFigureList(g: Game, id: WeaponId): Figure[] {
     { text: `${t('fig.reach', { n: grouped(a.reach, 1) })}${signed(a.reach - b.reach)}`, tone: tone(a.reach - b.reach, true) },
     { text: `${t('fig.stamina', { n: a.stamina })}${signed(a.stamina - b.stamina)}`, tone: tone(a.stamina - b.stamina, false) },
     { text: keenWords(a.keen), tone: tone(gain(a.keen) - gain(b.keen), true) },
+    { text: woundWords(a.wound), tone: tone(bled(a.wound) - bled(b.wound), true) },
   ];
   return rows;
 }

@@ -176,6 +176,16 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     if (kind === 'frost') for (let i = 0; i < 12; i++) chip(some(entity, Math.random()) ?? p, ICE, 1.2, i % 4 === 0, 0.06 * k);
     if (kind === 'delirium') for (let i = 0; i < 6; i++) mote(head(entity) ?? p, 0.8);
   });
+  g.events.on('Hit', (e) => { // a wound the blade has opened (systems/edgeWounds.ts) spurts along the way of the cut
+    const colour = e.wound ? bleeds(e.target) : null;
+    const w = colour && near(e.target, seen) ? woundPoint(g, e.target, e.attacker, 0.25) : undefined;
+    if (!colour || !w) return;
+    const k = Math.sqrt(tall(e.target) / 1.8);
+    for (let i = 0; i < AIL_FX.bleed.opens; i++) {
+      const out = rand(1.2, 3.2) * k;
+      bead(w.at, colour, rand(0.03, 0.07) * k, [w.dx * out + rand(-0.6, 0.6), rand(0.8, 2.6) * k, w.dz * out + rand(-0.6, 0.6)]);
+    }
+  });
   g.events.on('Hit', (e) => {
     if (!e.bite || e.damage <= 0) return;
     const w = woundPoint(g, e.target, e.attacker, 0.25);

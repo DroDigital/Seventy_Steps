@@ -12,15 +12,15 @@ import type { Fight, Game } from '../systems/components';
 import { hooksOf } from '../systems/reality';
 import { SIGNATURES } from '../systems/signatures';
 import type { Banner } from './banner';
-import { ailStates, createAilMedals } from './ailSigns';
+import { ailStates, createAilGauges, createGauge } from './ailSigns';
 import { createHorrorBar, type HorrorState } from './bossBar';
 import type { Slot } from './centreColumn';
 import { createTally } from './damageTally';
-import { DISPLAY, el, percent, setStyle, setText } from './hudKit';
+import { DISPLAY, el, setStyle } from './hudKit';
 import { reducedMotion } from './menuFx';
 import type { Say } from './notices';
 import { opening } from './openings';
-import { SIGNS, type SignName } from './signs';
+import type { SignName } from './signs';
 
 const BARS = 2; // at once: a pair of horrors fights together at most
 const FLASH_MS = 160;
@@ -59,21 +59,8 @@ export function createBossHud(g: Game, { over, builds, horrors, say, great }: Bo
   const bars = Array.from({ length: BARS }, () => ({ bar: createHorrorBar(horrors.root), who: null as Entity | null, left: false }));
   const column = el('', '', builds.root);
   column.className = 'builds';
-  const medals = createAilMedals(column); // (over the two that only a horror lays on them)
-  const rows = BUILDS.map((b) => {
-    const row = el(`--tone:${b.tone}`, '', column);
-    row.className = 'build';
-    const part = (cls: string, text = '', into: HTMLElement = row, tag = 'div'): HTMLElement => {
-      const e = document.createElement(tag);
-      e.className = cls;
-      e.textContent = text;
-      into.append(e);
-      return e;
-    };
-    part('mark', SIGNS[b.mark]);
-    const words = part('what');
-    return { b, row, words, fill: part('', '', part('run'), 'i') };
-  });
+  const ails = createAilGauges(column); // (over the two that only a horror lays on them)
+  const rows = BUILDS.map((b) => ({ b, gauge: createGauge(column, { sign: b.mark, colour: b.tone, name: b.words, named: true }) }));
   const flash = el('position:absolute;inset:0;background:#e8e0cc;opacity:0', '', over);
   const name = el(`position:absolute;left:0;right:0;top:34%;text-align:center;font:400 86px/1.2 ${DISPLAY};letter-spacing:.24em;padding-left:.24em;color:#efe6c4;opacity:0`, '', over);
   const tally = createTally(g);
@@ -150,14 +137,13 @@ export function createBossHud(g: Game, { over, builds, horrors, say, great }: Bo
       }
       horrors.show(any && seen);
 
-      let grows = medals.show(g, g.player.id);
-      for (const { b, row, words, fill } of rows) {
+      let grows = ails.show(g, g.player.id);
+      for (const { b, gauge } of rows) {
         const come = b.come(g);
-        setStyle(row, 'display', come > 0 ? 'flex' : 'none');
+        setStyle(gauge.root, 'display', come > 0 ? '' : 'none');
         if (come <= 0) continue;
         grows = true;
-        setText(words, t(b.words));
-        setStyle(fill, 'width', percent(come, 1));
+        gauge.set({ fill: Math.min(1, come), left: 0, holds: 1 });
       }
       builds.show(grows && seen);
 

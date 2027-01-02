@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import { AFFINITIES } from '../src/data/affinities';
-import { AFFLICTION_IDS, AILING, ON_FOES, ON_HIM, type AfflictionId } from '../src/data/afflictions';
+import { AFFLICTION_IDS, AILING, GRIT, HARDENS, ON_FOES, ON_HIM, type AfflictionId } from '../src/data/afflictions';
 import { ATTACKS, compileAttack } from '../src/data/attacks';
 import { BLOW_AFFLICTIONS, BLOW_LINES } from '../src/data/blowAfflictions';
 import type { MoveDef } from '../src/data/moves';
@@ -9,7 +9,7 @@ import { ENTITIES, getEntity } from '../src/data/registry';
 import type { AttackId } from '../src/data/schema';
 import { DIFFICULTIES, SIM } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
-import { breathInFrost, brittle, cure, holds, load, paceOf } from '../src/systems/afflictions';
+import { breathInFrost, brittle, cure, fullOf, holds, load, paceOf } from '../src/systems/afflictions';
 import { kindWeight, temperOf } from '../src/systems/affinity';
 import { strike } from '../src/systems/combat';
 import type { Game } from '../src/systems/components';
@@ -102,16 +102,70 @@ describe('how one takes hold', () => {
     expect(carried()).toBe(40);
   });
 
-  it('runs off when it is left alone, and not before', () => {
+  it('runs off slowly as soon as it is left alone, and a touch in time keeps it', () => {
     const { g, player, deepOne } = scriptedGame();
     place(g, player, 40, 40, 0);
     load(g, player, deepOne, { kind: 'poison', load: 60 });
     steps(g, AILING.calm);
     expect(g.ecs.c.ail.get(player)!.load.poison).toBe(60);
-    steps(g, 60);
-    expect(g.ecs.c.ail.get(player)!.load.poison!).toBeLessThan(50);
-    steps(g, 60 * 5);
+    steps(g, 120);
+    expect(g.ecs.c.ail.get(player)!.load.poison!).toBeCloseTo(60 - AILING.fade * 2, 0);
+    load(g, player, deepOne, { kind: 'poison', load: 10 });
+    const held = g.ecs.c.ail.get(player)!.load.poison!;
+    steps(g, AILING.calm);
+    expect(g.ecs.c.ail.get(player)!.load.poison).toBe(held);
+    steps(g, 60 * 13);
     expect(g.ecs.c.ail.has(player)).toBe(false);
+  });
+
+  it('two blows a while apart bring nothing on that three in a row do', () => {
+    const [cut, apart] = [{ kind: 'bleed', load: 34 } as const, 60 * 6];
+    const over = (gap: number): boolean => {
+      const { g, player, deepOne } = scriptedGame();
+      place(g, player, 40, 40, 0);
+      let held = false;
+      for (let i = 0; i < 3; i++) {
+        held ||= load(g, player, deepOne, cut);
+        steps(g, gap);
+      }
+      return held;
+    };
+    expect([over(30), over(apart)]).toEqual([true, false]);
+  });
+
+  it('is empty again as it takes hold, and several hold at once', () => {
+    const { g, player, deepOne } = scriptedGame();
+    for (const kind of ['bleed', 'poison', 'burn', 'delirium'] as const) expect(afflict(g, player, deepOne, kind), kind).toBe(true);
+    expect(g.ecs.c.ail.get(player)!.load).toEqual({});
+    expect(AFFLICTION_IDS.filter((k) => holds(g, player, k))).toEqual(['bleed', 'poison', 'burn', 'delirium']);
+  });
+
+  it('a wound can be opened beside a wound: the gauge of bleeding fills while one bleeds, and bursts anew', () => {
+    const { g, player, deepOne } = scriptedGame();
+    afflict(g, player, deepOne, 'bleed');
+    steps(g, 200);
+    const from = hp(g, player);
+    expect(load(g, player, deepOne, { kind: 'bleed', load: 60 })).toBe(false);
+    expect(g.ecs.c.ail.get(player)!.load.bleed).toBe(60);
+    expect(load(g, player, deepOne, { kind: 'bleed', load: 60 })).toBe(true);
+    expect((from - hp(g, player)) / maxOf(g, player)).toBeCloseTo(ON_HIM.bleed.atOnce, 1);
+    expect(g.ecs.c.ail.get(player)!.held.bleed!.left).toBe(ON_HIM.bleed.frames);
+  });
+
+  it('the investigator\'s gauges hold more with their levels, each by what withstands it, and never by how often one has held them', () => {
+    const { g, player, deepOne } = scriptedGame();
+    const now = (): number[] => AFFLICTION_IDS.map((k) => fullOf(g, player, k));
+    expect(now()).toEqual(AFFLICTION_IDS.map(() => FULL));
+    g.player.levels.endurance = 20;
+    const any = 20 * GRIT.any;
+    expect(now()).toEqual([FULL + 20 + any, FULL + any, FULL + any, FULL + 20 + any, FULL + any]);
+    g.mind.upgrades.resolve = 2;
+    expect(fullOf(g, player, 'delirium')).toBe(FULL + any + 2 * GRIT.own.resolve);
+    for (let i = 0; i < 4; i++) {
+      afflict(g, player, deepOne, 'bleed');
+      cure(g, player, 'bleed');
+    }
+    expect(fullOf(g, player, 'bleed')).toBe(FULL + 20 + any);
   });
 
   it('is not loaded again while it holds', () => {
@@ -309,16 +363,19 @@ describe('on a foe', () => {
     }
   });
 
-  it('a horror hardens to each a little more every time', () => {
-    const { g, foe, me } = foeGame('father_dagon');
-    const needed = (): number => {
-      let n = 0;
-      while (!load(g, foe, me, { kind: 'bleed', load: 5 }) && n < 500) n++;
-      return n;
-    };
-    const first = needed();
-    steps(g, ON_FOES.bleed.frames + 2);
-    expect(needed() / first).toBeCloseTo(AILING.harden, 0);
+  it('hardens to one that has held it, each time more, and to no other', () => {
+    for (const [id, steepness] of [['man_of_leng', HARDENS.lesser], ['gug', HARDENS.greater], ['father_dagon', HARDENS.horror]] as const) {
+      const { g, foe, me } = foeGame(id);
+      g.ecs.c.health.get(foe)!.floor = 1;
+      for (const k of [...steepness, steepness[steepness.length - 1]]) {
+        expect(fullOf(g, foe, 'bleed'), id).toBe(FULL * k);
+        expect(load(g, foe, me, { kind: 'bleed', load: 1 })).toBe(false);
+        afflict(g, foe, me, 'bleed');
+        steps(g, ON_FOES.bleed.frames + 2);
+      }
+      expect(fullOf(g, foe, 'poison'), id).toBe(FULL);
+      expect([...steepness].sort((a, b) => a - b), id).toEqual([...steepness]);
+    }
   });
 
   it('takes it by its nature: sooner, later, or never', () => {

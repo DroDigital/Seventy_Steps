@@ -34,8 +34,8 @@ export function takesOil(m: THREE.ShaderMaterial, weapon: string): void {
   if (!BLADE_SPAN[weapon]) return;
   m.defines.BLADE_OIL = '';
   m.uniforms.uOil = { value: new THREE.Vector4() };
-  m.uniforms.uOilOn = { value: new THREE.Vector4(...BLADE_SPAN[weapon], 1, 0) };
-  m.uniforms.uOilLook = { value: new THREE.Vector3() };
+  m.uniforms.uOilOn = { value: new THREE.Vector4(1, 0, 0, 0) };
+  m.uniforms.uOilSpan = { value: new THREE.Vector2(...BLADE_SPAN[weapon]) };
 }
 
 /** How much of an oil is to be seen with `left` frames of it to go, at `time`. */
@@ -73,8 +73,7 @@ export function layOil(f: Figure, name: string, pilot: Pilot, move: string | nul
   const [r, g, b] = oilRgb(oil);
   const span = BLADE_SPAN[name];
   uniform.set(r, g, b, share);
-  (m.uniforms.uOilOn.value as THREE.Vector4).set(span[0], span[1], ran, look.crust);
-  (m.uniforms.uOilLook.value as THREE.Vector3).set(look.tint, look.dark, look.glow);
+  (m.uniforms.uOilOn.value as THREE.Vector4).set(ran, look.tint, look.dark, look.glow + (look.rime ? 2 : 0));
   f.oiled = { oil, share, ran, weapon, span, cutting };
 }
 

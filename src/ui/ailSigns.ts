@@ -1,71 +1,78 @@
 /**
- * The signs of the afflictions (2026-12-29; data/afflictions.ts, docs/AFFLICTIONS.md §2). In the middle column, where what builds up in the investigator stands (ui/bossHud.ts), a medal for each that has
- * touched him: the sign on dark glass in a brass rim, filling from its foot as it loads; full, it is lit through, swells once, and its rim burns down as the affliction runs its course. Beside a foe's line
- * of life, a horror's name and the companion's instruments, the same signs small and bare: filling, then lit, with a line under each that says how long it holds. A sign comes with the first touch and goes
- * with the last of it. Read-only on the simulation.
+ * The gauges of the afflictions (2026-12-29; data/afflictions.ts, docs/AFFLICTIONS.md §2; as Elden Ring has them since 2027-01-02, asked: "a filling gauge, similar to the system in Elden Ring, which
+ * triggers the effect once full, or depletes beforehand"). In the middle column, where the eyes are (ui/bossHud.ts), one row for each that has touched him, one under another where there are several: its
+ * sign on dark glass, and a gauge beside it that each blow fills by a piece and that runs off between them, as long as what it holds (his levels lengthen it). Full, it flashes, its name stands by it for a
+ * moment, its sign is lit, and the gauge burns down as the affliction runs its course; bleeding's fills anew meanwhile, over what is left of the wound. Beside a foe's line of life, a horror's name and the
+ * companion's instruments, the same small and bare: the sign, filling from its foot, and a line under it. A gauge comes with the first touch and goes with the last of it. Read-only on the simulation.
  */
 
 import type { Entity } from '../core/ecs';
+import { t } from '../core/i18n';
 import { AFFLICTION_IDS, AIL_COLOUR, AILING, type AfflictionId } from '../data/afflictions';
+import type { Key } from '../data/lang';
+import { fullOf } from '../systems/afflictions';
 import type { Game } from '../systems/components';
-import { blend, el, setStyle } from './hudKit';
+import { blend, el, setStyle, setText } from './hudKit';
 import { reducedMotion } from './menuFx';
-import { SIGNS } from './signs';
+import { SIGNS, type SignName } from './signs';
 
 /** How one affliction stands on someone. */
 export interface AilState {
   readonly kind: AfflictionId;
-  readonly fill: number; // 0..1: how far it has loaded (1 while it holds)
-  readonly left: number; // 0..1: what is left of it (0: it does not hold)
+  readonly fill: number; // 0..1: how full its gauge is
+  readonly left: number; // 0..1: what is left of it, where it holds (0: it does not)
+  readonly holds: number; // what the gauge holds, times an ordinary one
 }
 
 /** The afflictions to show on `id`, in their order: what holds, and what has begun to load. */
-export function ailStates(g: Pick<Game, 'ecs'>, id: Entity): AilState[] {
+export function ailStates(g: Game, id: Entity): AilState[] {
   const a = g.ecs.c.ail.get(id);
   if (!a) return [];
   return AFFLICTION_IDS.flatMap((kind) => {
-    const h = a.held[kind];
-    if (h) return [{ kind, fill: 1, left: Math.max(0, Math.min(1, h.left / h.total)) }];
-    const loaded = a.load[kind] ?? 0;
-    return loaded > 0 ? [{ kind, fill: Math.min(1, loaded / AILING.full), left: 0 }] : [];
+    const [h, loaded] = [a.held[kind], a.load[kind] ?? 0];
+    if (!h && loaded <= 0) return [];
+    const full = fullOf(g, id, kind);
+    return [{ kind, fill: Math.min(1, loaded / full), left: h ? Math.max(0, Math.min(1, h.left / h.total)) : 0, holds: full / AILING.full }];
   });
 }
 
 const POP: Keyframe[] = [{ transform: 'scale(1)' }, { transform: 'scale(1.5)', offset: 0.22 }, { transform: 'scale(.94)', offset: 0.6 }, { transform: 'scale(1)' }];
+const FLASH: Keyframe[] = [{ filter: 'brightness(1)' }, { filter: 'brightness(3.2)', offset: 0.12 }, { filter: 'brightness(1)' }];
+const NAMED: Keyframe[] = [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
+const NAME_MS = 2600; // how long its name stands by it as it takes hold
+const LONG = 190; // pixels: an ordinary gauge, its whole length
 
 export interface AilRow {
   readonly row: HTMLDivElement;
   /** Shows what stands on `id` now (null: no one). True while there is anything to show. */
-  show(g: Pick<Game, 'ecs'>, id: Entity | null): boolean;
+  show(g: Game, id: Entity | null): boolean;
   /** Shows these, of whoever it is that the row is for. */
   set(states: readonly AilState[]): void;
 }
 
-/** One place in a row: what it is made of, and how it takes a state. */
+/** One place in a row: what it is made of, how it takes a state, and what it does as its affliction takes hold. */
 interface Slot {
   readonly root: HTMLElement;
   set(s: AilState): void;
+  takes?(): void;
 }
 
 function rowOf(row: HTMLDivElement, make: (kind: AfflictionId) => Slot): AilRow {
   const slots = new Map(AFFLICTION_IDS.map((kind) => [kind, make(kind)]));
-  const held = new Set<AfflictionId>();
+  const held = new Map<AfflictionId, number>(); // what was left of each when last seen: more than that, and it has taken hold anew
   let whose: Entity | null = null;
   const write = (states: readonly AilState[], known: boolean): void => {
     setStyle(row, 'display', states.length ? 'flex' : 'none');
     for (const [kind, slot] of slots) {
       const s = states.find((x) => x.kind === kind);
-      setStyle(slot.root, 'display', s ? 'block' : 'none');
+      setStyle(slot.root, 'display', s ? '' : 'none');
       if (!s) {
         held.delete(kind);
         continue;
       }
       slot.set(s);
-      if (s.left <= 0) held.delete(kind);
-      else if (!held.has(kind)) {
-        held.add(kind);
-        if (known && !reducedMotion()) slot.root.animate?.(POP, { duration: 460, easing: 'ease-out' });
-      }
+      if (known && s.left > (held.get(kind) ?? 0)) slot.takes?.();
+      held.set(kind, s.left);
     }
   };
   write([], false);
@@ -89,24 +96,60 @@ const classed = (cls: string, parent: HTMLElement, text = ''): HTMLDivElement =>
   return it;
 };
 
-/** The investigator's own: medals in a row (`.medals` in ui/hudCss.ts). */
-export function createAilMedals(parent: HTMLElement): AilRow {
-  const row = classed('medals', parent);
-  return rowOf(row, (kind) => {
-    const colour = AIL_COLOUR[kind];
-    const root = classed('medal', row);
-    root.style.setProperty('--tone', colour);
-    root.style.setProperty('--dull', blend(colour, '#4b473f', 0.78));
-    root.style.setProperty('--lit', blend(colour, '#fff4dc', 0.42));
-    root.style.setProperty('--deep', blend(colour, '#08070b', 0.72));
-    classed('rim', root);
-    classed('glass', root);
-    classed('sign', root, SIGNS[kind]);
-    return { root, set: (s) => take(root, s, 0.12 + 0.76 * s.fill) }; // (the sign stands within its line: its foot at an eighth of it, its head at seven)
-  });
+const pop = (e: HTMLElement): void => void (!reducedMotion() && e.animate?.(POP, { duration: 460, easing: 'ease-out' }));
+
+/** Writes a number or a share for the style sheet to draw, where it has changed. */
+const write = (root: HTMLElement, name: string, value: string): void => {
+  if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
+};
+const flag = (root: HTMLElement, name: string, on: boolean): void => {
+  if ((root.dataset[name] === '1') !== on) root.dataset[name] = on ? '1' : '0';
+};
+
+/** A gauge of what builds up in the investigator (`.gauge` in ui/hudCss.ts): its sign, the run of it, and its name, which stands beside it always or only as it takes hold. */
+export interface Gauge {
+  readonly root: HTMLElement;
+  /** `fill` and `left` of 0..1, `holds` times an ordinary gauge. */
+  set(s: Omit<AilState, 'kind'>): void;
+  takes(): void;
 }
 
-/** A foe's: small signs, `size` pixels, with the line under each that it burns down by (`.marks`). */
+export function createGauge(parent: HTMLElement, { sign, colour, name, named = false }: { sign: SignName; colour: string; name: Key; named?: boolean }): Gauge {
+  const root = classed('gauge', parent);
+  root.style.setProperty('--tone', colour);
+  root.style.setProperty('--dull', blend(colour, '#8a8272', 0.5));
+  root.style.setProperty('--lit', blend(colour, '#fff4dc', 0.42));
+  root.style.setProperty('--dark', blend(colour, '#08070b', 0.6));
+  const medal = classed('medal', root);
+  classed('sign', medal, SIGNS[sign]);
+  const run = classed('run', root);
+  const [rest, fill] = [classed('rest', run), classed('fill', run)];
+  const words = classed('what', root);
+  flag(words, 'always', named);
+  return {
+    root,
+    set({ fill: full, left, holds }) {
+      setText(words, t(name));
+      setStyle(run, 'width', `${Math.round(LONG * holds)}px`);
+      setStyle(rest, 'width', `${(left * 100).toFixed(1)}%`);
+      setStyle(fill, 'width', `${(full * 100).toFixed(1)}%`);
+      flag(root, 'lit', left > 0);
+      flag(root, 'fills', full > 0);
+    },
+    takes() {
+      pop(medal);
+      run.animate?.(FLASH, { duration: 520, easing: 'ease-out' });
+      if (!named) words.animate?.(NAMED, { duration: NAME_MS, easing: 'linear' });
+    },
+  };
+}
+
+/** The investigator's own, a row for each (`.gauges`). */
+export function createAilGauges(parent: HTMLElement): AilRow {
+  return rowOf(classed('gauges', parent), (kind) => createGauge(parent.lastElementChild as HTMLElement, { sign: kind, colour: AIL_COLOUR[kind], name: `ail.${kind}` }));
+}
+
+/** A foe's: small signs, `size` pixels, each with its line under it (`.marks`). */
 export function createAilMarks(parent: HTMLElement, size: number): AilRow {
   const row = classed('marks', parent);
   row.style.setProperty('--size', `${size}px`);
@@ -118,17 +161,14 @@ export function createAilMarks(parent: HTMLElement, size: number): AilRow {
     root.style.setProperty('--lit', blend(colour, '#ffffff', 0.25));
     classed('sign', root, SIGNS[kind]);
     classed('runs', root);
-    return { root, set: (s) => take(root, s, s.fill) };
+    return {
+      root,
+      set({ fill, left }) {
+        write(root, '--full', `${Math.round(fill * 100)}%`);
+        write(root, '--runs', (fill > 0 ? fill : left).toFixed(2));
+        flag(root, 'lit', left > 0);
+      },
+      takes: () => pop(root),
+    };
   });
-}
-
-/** Writes a state for the style sheet to draw: how far the sign is filled, how far its line or its rim is, and whether it holds. */
-function take(root: HTMLElement, s: AilState, filled: number): void {
-  const lit = s.left > 0;
-  const write = (name: string, value: string): void => {
-    if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
-  };
-  write('--full', `${Math.round(filled * 100)}%`);
-  write('--runs', (lit ? s.left : s.fill).toFixed(2));
-  if ((root.dataset.lit === '1') !== lit) root.dataset.lit = lit ? '1' : '0';
 }
