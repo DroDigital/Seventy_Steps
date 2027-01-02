@@ -183,7 +183,6 @@ export interface MoveDef {
   raps?: readonly number[]; // the frames knuckles meet a door on (`knock`)
   use?: 'laudanum' | 'reagent' | 'rounds' | 'lantern' | 'hood'; // which consumable (default Laudanum); rounds: the revolver's cylinder is loaded; lantern, hood: an oil goes into the lantern, or its hood over the flame (lantern.ts)
   anim?: SwingAnim; // how the weapon arm moves (poses.ts); by default it follows the hit arc
-  limb?: number; // 2027-01-02: the frame a limb on the investigator lands on, in a move of his that only throws it (data/limbBlows.ts; docs/OUTSIDENESS.md 7.3)
   hold?: boolean; // stays on its last frame until the game ends it (death)
   marks?: MarksDef;
   wave?: WaveDef;
@@ -284,11 +283,6 @@ export const PLAYER_MOVES = {
   },
   pour: { frames: 78, cancel: 62, release: 58, item: 46, use: 'lantern', walk: 0.4 }, // (2026-12-28) a flask of oil tipped into the lantern at the hip, walking on: a blow that lands before it is in keeps the flask
   hood: { frames: 30, cancel: 20, release: 18, item: 12, use: 'hood', walk: 0.7 }, // ...and the lantern's hood drawn down over its flame, or opened
-  // what he does when he asks something of the other hand (2027-01-02; systems/limbs.ts): his body throws it, and the limb is what lands
-  lash: { frames: 50, stamina: 22, cancel: 36, release: 37, limb: 20, track: { window: [0, 16], rate: 8 }, motion: { window: [9, 22], distance: 0.45, dir: 'facing', ease: [0.4, 0.5] } },
-  beckon: { frames: 48, stamina: 10, cancel: 34, release: 34, limb: 18, track: { window: [0, 18], rate: 8 } },
-  raise: { frames: 64, stamina: 26, cancel: 46, release: 48, limb: 30, track: { window: [0, 26], rate: 6 } },
-  score: { frames: 108, stamina: 45, cancel: 92, release: 94, limb: 34 },
   scatter: { frames: 30, cancel: 22 }, // a boss fight's E actions (spec §3E): the Powder of Ibn Ghazi...
   kindle: { frames: 40, cancel: 30 }, // ...relighting a lamp...
   unbar: { frames: 40, cancel: 30 }, // (the bar of a shortcut's door worked: the lamp's motions, and no match in them: render/playerClips.ts `clipOf`)

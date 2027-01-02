@@ -10,7 +10,7 @@ import type { Key } from '../data/lang/en';
 import { t } from './i18n';
 import { printedOn } from './keyPrint';
 
-export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'salt', 'pour', 'oil', 'interact', 'map', 'journal', 'mount', 'limb'] as const;
+export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'salt', 'pour', 'oil', 'interact', 'map', 'journal', 'mount'] as const;
 export type Action = (typeof ACTIONS)[number];
 export type KeyLayout = Record<Action, string>;
 
@@ -33,7 +33,6 @@ export const DEFAULT_KEYS: Readonly<KeyLayout> = {
   map: 'KeyM',
   journal: 'KeyJ', // the journal at a key, not only in the pause menu (round 39)
   mount: 'KeyB',
-  limb: 'KeyH', // the other hand (2027-01-02: systems/limbs.ts)
 };
 
 /** Keys no action may take: the menus' own, and Shift (the heavy blow's and the parry's modifier: "move back" on Shift made every step back a heavy blow; round 24). */

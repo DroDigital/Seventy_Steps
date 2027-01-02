@@ -17,7 +17,6 @@ import { possessed } from './realityTricks';
 import { switchLock, toggleLock } from './lockOn';
 import { mayRun } from './stamina';
 import { nextLanternOil } from './lanternOil';
-import { limbHand } from './limbs';
 import { nextSalt } from './salts';
 import { controlMount, dismissMount, toggleMount } from './mounts';
 import { strikeAt } from './stance';
@@ -43,7 +42,6 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   if (own && input.pressed.salt) nextSalt(g); // (a choice, not a move: it waits for nothing and calls nothing off)
   if (own && input.pressed.oil) nextLanternOil(g); // (as is this: which oil is to go into the lantern)
   if (own && input.pressed.mount) toggleMount(g);
-  if (own && !p.helm) limbHand(g, input); // (the other hand: in the saddle it is refused, and does not set them down)
   if (p.mount.active) {
     p.runLatched = false; // a rig has its own gait (mounts.ts)
     if (BUFFERED.some((b) => input.pressed[b]) || input.held.block || input.pressed.lock || input.pressed.interact) dismissMount(g);

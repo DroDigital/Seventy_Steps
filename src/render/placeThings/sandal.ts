@@ -97,6 +97,6 @@ export function barzaisSandal(): ErrandForm {
   const tilt = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateX(0.14).rotateZ(-0.1);
   return {
     parts: [p('leather', [top, bottom, ...side, ...ears].map(tilt)), p('leather', [...thongs, ...ties].map(tilt)), p('cloth', stitches.map(tilt))],
-    pose: { way: 'stand', spin: 'sway', from: -0.8, pitch: 0.5, fill: 1.2 }, size: 1.25, on: 'stone', lift: 0.02, alive: { parts: [0, 1, 2], way: 'tug', about: [0, 0, 0] },
+    pose: { way: 'stand', spin: 'sway', from: -1.05, pitch: 0.46, fill: 1.02 }, size: 1.25, on: 'stone', lift: 0.02, alive: { parts: [0, 1, 2], way: 'tug', about: [0, 0, 0] },
   };
 }

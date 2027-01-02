@@ -18,7 +18,6 @@ import { ageBuffer, takeBuffered, type ActionId } from './inputBuffer';
 import { gunAction } from './gun';
 import { spentShare } from './measure';
 import { lanternMove, takeUpOil } from './lanternOil';
-import { limbGoes, limbMove } from './limbs';
 import { saltFlask } from './salts';
 import { canStart, spend } from './stamina';
 import { targetsOf } from './targets';
@@ -139,9 +138,7 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
   if (gun === null) return;
   const lantern = action === 'pour' ? lanternMove(g) : undefined; // the oil chosen goes in, or the hood is worked (lanternOil.ts)
   if (lantern === null) return g.events.emit('Refused', { entity: id, want: 'lantern' }); // (it burns that oil already, and is not far down)
-  const limb = action === 'limb' || action === 'rhythm' ? limbMove(g, action) : undefined; // the other hand: which of what it can do (limbs.ts)
-  if (limb === null) return;
-  const move = action === 'light' || action === 'heavy' ? comboMove(a, action) : action === 'dodge' ? dodge : action === 'item' ? 'drink' : action === 'heal' ? 'inject' : gun ?? lantern ?? limb ?? action;
+  const move = action === 'light' || action === 'heavy' ? comboMove(a, action) : action === 'dodge' ? dodge : action === 'item' ? 'drink' : action === 'heal' ? 'inject' : gun ?? lantern ?? action;
   const def = a.moves[move];
   if (!def) return;
   const cost = def.stamina ?? 0;
@@ -163,7 +160,6 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
   if (move === 'pour') takeUpOil(g); // the oil chosen now is the one that is poured (2026-12-29: a choice changed on the way changed the flask in his hand)
   if (st && cost) spend(st, cost * spentShare(g), true);
   startMove(a, move);
-  if (limb) limbGoes(g, limb);
   if (move === 'reload') g.events.emit('Reloading', { entity: id });
   g.player.blockRaised = false; // a blow struck from behind a raised guard plays out
 
@@ -175,7 +171,7 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
     if (!target) tr.yaw = yawOf(a.dir.x, a.dir.z);
     return;
   }
-  const aim = target ?? (def.hit || def.shot || limb ? assistTarget(g, tr.pos, moving ? yawOf(m.vx, m.vz) : tr.yaw, !!def.shot) : undefined); // without a lock, to a foe just off the line
+  const aim = target ?? (def.hit || def.shot ? assistTarget(g, tr.pos, moving ? yawOf(m.vx, m.vz) : tr.yaw, !!def.shot) : undefined); // without a lock, to a foe just off the line
   if (aim) tr.yaw = yawOf(aim.x - tr.pos.x, aim.z - tr.pos.z);
   else if (moving) tr.yaw = yawOf(m.vx, m.vz);
 }

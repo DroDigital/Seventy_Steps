@@ -26,7 +26,7 @@ const PAUSE: Fixed = ['ctl.fixed.pause', 'pause', 'pause'];
 /** The acts in their three groups. */
 const GROUPS: readonly (readonly [Key, readonly (Action | Fixed)[]])[] = [
   ['tip.head.walk', ['forward', 'back', 'left', 'right', 'dodge', 'mount', LOOK]],
-  ['tip.head.strike', [LIGHT, HEAVY, BLOCK, PARRY, 'lock', SWITCH, 'shoot', 'reload', 'limb']],
+  ['tip.head.strike', [LIGHT, HEAVY, BLOCK, PARRY, 'lock', SWITCH, 'shoot', 'reload']],
   ['ctl.group.self', ['throw', 'salt', 'pour', 'oil', 'heal', 'item', 'interact', 'map', 'journal', PAUSE]],
 ];
 

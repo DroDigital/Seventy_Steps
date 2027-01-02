@@ -32,7 +32,6 @@ export const GUIDE: Readonly<Record<HintId, { group: GuideGroup; title: string }
   salts: g(FIGHT, 'Salts in the oil'),
   lantern: g(FIGHT, 'Oils for the lantern'),
   hood: g(FIGHT, 'The lantern’s hood'),
-  limb: g(FIGHT, 'The other hand'),
   hurt: g(FIGHT, 'Wounds and Reagent'),
   mind: g(MIND, 'A failing mind'),
   unmoored: g(MIND, 'Unmoored'),

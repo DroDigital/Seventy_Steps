@@ -35,7 +35,7 @@ export interface Vitals {
   /** `calm`: how far the quiet walk has set in; `at`: what holds the eye's look. */
   update(now: number, calm: number, at: { x: number; y: number } | null): void;
   /** What was asked for in vain, or with nothing to show for it. */
-  refuse(want: Exclude<GameEvents['Refused']['want'], 'lantern' | 'limb'> | 'shot'): void;
+  refuse(want: GameEvents['Refused']['want'] | 'shot'): void;
 }
 
 export function createVitals(g: Game, parent: HTMLElement, say: Say): Vitals {

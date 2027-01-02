@@ -364,6 +364,8 @@ He is never drawn or named by the colour of his skin; nor is the horror whose pl
 
 **What of it is played, and what is only written** (looked up in the code on 2 January 2027). *Played*: the light that leans and the holds that grow (§6.3, 1: `data/outside.ts` `LEAN`, `systems/answers.ts`, `ui/replies.ts`); how he is turned to the southeast when he stands, and the walk north against it (§3.3: `systems/byHand.ts`, which is all that `systems/influence.ts` calls so far). *Written, read and translated, and not heard or seen by anybody yet*: the voice (§6.1, `data/whispers.ts`), what is a little wrong (§6.2, `data/wrongs.ts`), the three nights of sleepwalking (§6.3, 2, `data/sleepwalks.ts`), the second line under a favour (§6.3, 3, `hud.track.keepIt`), and with them §6.4 and its two settings. What follows is the design they are to be built by, in the present tense as the rest of this page.
 
+**It never says that his way pays more.** "Ultimately, both paths should present balanced advantages and disadvantages, maintaining parity between the two options." (The author, 2 January 2027.) The voice, the row that is his, the second line of a favour and the book's foot say what there is and who waits; that one of the two is the better bargain none of them says or hints, for it would not be so. What each road has that the other has not stands in [WHAT_IT_PAYS.md](WHAT_IT_PAYS.md).
+
 **All of it goes back with the stage.** Nothing of the influence is kept by itself: each part asks for the stage as it is now, so whoever does well is rid of it at the same rest as of the limb. At III the light still starts on his answer and every answer is held half a second again; at II it waits three seconds; at I it lies still.
 
 ### 6.1 The voice
@@ -391,7 +393,7 @@ Now and then a thing is not as it is: a page that says something else the second
    row: whoever hammers E is never caught.)
 2. **He walks in his sleep.** After a rest, three times in a journey (at II, III and IV), he does not get up where he knelt. He stands some twenty metres off, the lamp out in his hand, mud on his boots: "he must have been sleep-walking" `[dwh]`. The sign is in sight, nothing hunts there, nothing is lost. At II he stands in the open with his face to the thing. At III on the threshold of a hidden place, and the gift is real. At IV before a lit door whose favour is done, with a
    wet rag in his hand; he may walk away.
-3. **A favour has a second end.** With the leaf, the great candle or the jade amulet in his bag the tracker says as ever where it is wanted; from II on a second line stands under it in the other ink: *Or keep it.* Each is of real use, somebody waits, and the favour can still be closed.
+3. **A favour has a second end.** With the leaf, the great candle or the jade amulet in his bag the tracker says as ever where it is wanted; from II on a second line stands under it in the other ink: *Or keep it.* It is of use in the hand, and somebody waits for it. What it does and what they give for it are two different things, and the line says neither that the one is more nor that it is less. The favour can still be closed.
 
 ### 6.4 How often
 

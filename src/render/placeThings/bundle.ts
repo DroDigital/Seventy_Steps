@@ -13,7 +13,7 @@ import { KNOTS } from './knots';
 import { closed, cord, skin } from './skin';
 
 const LONG = 1.96; // metres, longer than a man
-const CANVAS: Rgb = [0.56, 0.5, 0.39];
+const CANVAS: Rgb = [0.68, 0.61, 0.48];
 const FROST: Rgb = [0.86, 0.9, 0.95];
 const ROPE: Rgb = [0.84, 0.72, 0.5];
 const CORDS = [-0.78, -0.4, 0, 0.4, 0.78] as const; // metres from its middle

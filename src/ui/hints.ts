@@ -96,7 +96,6 @@ export function createHints(g: Game): Hints {
   g.events.on('LanternOilChosen', () => hint('lantern'));
   g.events.on('LanternHooded', () => hint('hood'));
   g.events.on('FirstSight', ({ entity }) => defOf(g, entity)?.shunsLight && hint('shy'));
-  g.events.on('LimbGoes', (e) => e.kind !== 'own' && hint('limb'));
   g.events.on('RegionEntered', () => hint('map'));
   g.events.on('QuestChanged', () => hint('quest'));
   g.events.on('BossEngaged', (e) => {

@@ -11,9 +11,9 @@ import { roundHand, roundLength, type Lay, type XY } from './lettering';
 import { skin } from './skin';
 
 const [W, H] = [0.107, 0.138]; // a quarter of the sheet, metres
-const PAPER: Rgb = [0.93, 0.89, 0.78];
+const PAPER: Rgb = [1, 0.97, 0.87];
 const WRITING: Rgb = [0.1, 0.11, 0.24]; // blue-black, out of the bottle on the sill
-const RULE: Rgb = [0.66, 0.78, 0.92];
+const RULE: Rgb = [0.6, 0.7, 0.8];
 const STEEL: Rgb = [0.8, 0.77, 0.66];
 const SAYS = ['This is', 'Z. Whateley', 'of Dunwich.', 'He walks.', 'Please telephone,', 'three long.'] as const;
 const LINE = 0.0094; // from one rule to the next
@@ -43,9 +43,9 @@ export function pinnedPaper(): ErrandForm {
   const at: Lay = (x, y) => V(x, y, bend(x, y) + 0.0007);
   const foot = (row: number): number => 0.0375 - row * LINE * 1.9;
   const across = (y: number, c: Rgb, wide: number): THREE.BufferGeometry => stroke(Array.from({ length: 11 }, (_, i): XY => [-W / 2 + 0.0012 + (i / 10) * (W - 0.0024), y]), wide, c, at);
-  const rules = Array.from({ length: 11 }, (_, i) => across(0.0363 - i * LINE * 0.95, RULE, 0.00036));
+  const rules = Array.from({ length: 11 }, (_, i) => across(0.0363 - i * LINE * 0.95, RULE, 0.00026));
   const tall = (W - 0.014) / (Math.max(...SAYS.map(roundLength)) + 0.2); // as large as the longest of her lines allows
-  const hand = SAYS.flatMap((text, row) => roundHand(text, -W / 2 + 0.0075 + (row % 2 ? 0.0008 : 0), foot(row), tall, 0.14, 0.05)).map((line) => stroke(line, 0.00058, WRITING, at));
+  const hand = SAYS.flatMap((text, row) => roundHand(text, -W / 2 + 0.0075 + (row % 2 ? 0.0008 : 0), foot(row), tall, 0.14, 0.05)).map((line) => stroke(line, 0.00066, WRITING, at));
   // The pin: one wire, from the clasp along to the coil and back; its point has gone in and out of the paper, and lies shut in the clasp.
   const set = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateZ(PIN.tilt).translate(PIN.x, PIN.y, bend(PIN.x, PIN.y));
   const L = PIN.long / 2;
@@ -60,6 +60,6 @@ export function pinnedPaper(): ErrandForm {
   const holes = [[L * 0.58, -0.0017], [-L * 0.53, -0.0016]].map(([x, y]) => stroke([[x! - 0.0012, y!], [x! + 0.0012, y!]], 0.0006, [0.3, 0.25, 0.18], (a, b) => V(a, b, 0.0009)));
   return {
     parts: [{ ...p('cloth', [0, 1, 2, 3].map(leaf)), grain: 0 }, p('cloth', [...rules, ...hand, ...holes.map(set)]), p('metal', [back, coil, pointed, clasp].map(set))],
-    pose: { way: 'stand', spin: 'sway', from: 0.12, pitch: 0.04, fill: 0.97 }, size: 1.7, on: 'stone', lies: [-1.36, 0, 0.1], lift: 0.014,
+    pose: { way: 'stand', spin: 'sway', from: -0.12, pitch: 0.04, fill: 1 }, size: 1.7, on: 'stone', lies: [-1.36, 0, 0.1], lift: 0.014,
   };
 }

@@ -310,7 +310,7 @@ describe('everybody can be won back', () => {
 });
 
 /** Whose row about the key is not written yet: this list may only grow shorter. */
-const ROW_WANTING: readonly string[] = ['edmund', 'sngac'];
+const ROW_WANTING: readonly string[] = ['sngac'];
 
 describe('the turnings of the key', () => {
   it('each is told in a row that keeps it, but for those not written yet', () => {
