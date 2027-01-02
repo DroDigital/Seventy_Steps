@@ -29,6 +29,8 @@ import { npcLife } from '../../src/systems/npcLife';
 import { createOverworld } from '../../src/systems/overworld';
 import { folkSystem, standing, stoodAt } from '../../src/systems/placeFolk';
 import type { Block, Patch, Places, Stand } from './places';
+import { HIM } from '../../src/data/strangers';
+import { tallManReady } from '../../src/render/tallManFigure';
 
 const DT = 1 / SIM.hz;
 let places: Places | null = null;
@@ -197,6 +199,7 @@ export async function setStage(kept: Places, o: StageOptions): Promise<Stage> {
   const quiet = console.warn;
   console.warn = (...said: unknown[]) => (/original figure/.test(String(said[0])) ? undefined : quiet(...said)); // (somebody whose body is still to be made wears the costume)
   await Promise.all([loadFigureModels([...bodies]), loadThings([o.id])]);
+  if (o.id === HIM[0]) while (!tallManReady(50)); // (his body is cut out of the investigator's, a little at a time)
   BARE.on = true;
   console.warn = quiet;
 

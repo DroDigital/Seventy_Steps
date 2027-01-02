@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { PerspectiveCamera } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CLAIM_AGAIN, claimRestAt, measureAt, measureOf, NOTES_OF, STARS_KEEP } from '../src/data/claimNights';
 import { HELD, NOTES } from '../src/data/claimSong';
@@ -119,6 +120,20 @@ describe('what stays of the thing in the night sky (docs/OUTSIDENESS.md 4.4)', (
       expect(keeps.y).toBeCloseTo(2 * measureAt(at(0.8) + 20 - 1 / 60) - 1, 1);
     }
     expect(measureOf(NOTES, NOTES[0]!.at - 0.1)).toBe(0); // (nothing before its first note)
+  });
+
+  it('is made ready behind the veil of an arrival as soon as it has been seen, once, and never before', async () => {
+    const g = createWorldGame();
+    const night = createClaimNight(g, createClaimSky());
+    let made = 0;
+    const pipeline = { prepare: async () => void made++ };
+    const camera = new PerspectiveCamera();
+    await night.ready(pipeline, camera);
+    expect(made).toBe(0);
+    claim(g);
+    await night.ready(pipeline, camera);
+    await night.ready(pipeline, camera);
+    expect(made).toBe(1);
   });
 
   it('is in the demo too, which holds the first hours', () => {

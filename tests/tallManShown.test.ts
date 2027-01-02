@@ -52,14 +52,15 @@ describe('his body', () => {
 
   it('is whole: nothing in it is out of number, and every vertex hangs on bones that are there', () => {
     const model = tallManModel(bodyModel('investigator')!);
-    const geo = model.geometry;
-    for (const key of Object.keys(geo.attributes)) {
-      const a = geo.attributes[key]!.array;
-      for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i]!)) throw new Error(`${key} ${i}: ${a[i]}`);
+    for (const lod of model.lods) {
+      expect([...lod.pos].every(Number.isFinite)).toBe(true);
+      expect([...lod.bones].every((b) => b < model.bones.length)).toBe(true);
+      expect(lod.index.reduce((a, b) => Math.max(a, b), 0)).toBeLessThan(lod.verts);
+      for (let v = 0; v < lod.verts; v++) {
+        const sum = [0, 1, 2, 3].reduce((n, i) => n + lod.weights[v * 4 + i]!, 0);
+        if (sum < 250 || sum > 260) throw new Error(`vertex ${v}: its bones carry ${sum} of 255`);
+      }
     }
-    const index = geo.index!;
-    const n = geo.attributes.position!.count;
-    for (let i = 0; i < index.count; i++) expect(index.getX(i) < n).toBe(true);
   });
 
   it('has the silver key before his coat, and not in it', () => {
@@ -100,7 +101,7 @@ function onTheHill() {
   const [him] = [...g.ecs.c.npc].find(([, id]) => id === 'tall_man') ?? [];
   if (him === undefined) throw new Error('he is not there');
   const d = 1.9;
-  goTo(g, spot.x + d * Math.sin(spot.yaw + 0.6), spot.z + d * Math.cos(spot.yaw + 0.6), spot.yaw + 0.6 + Math.PI);
+  goTo(g, spot.x + d * Math.sin(spot.yaw + 2), spot.z + d * Math.cos(spot.yaw + 2), spot.yaw + 2 + Math.PI);
   const views = createActorViews(new THREE.Scene(), g);
   const quiet = createClaimQuiet(g);
   let time = 0;
@@ -127,7 +128,7 @@ describe('in the world', () => {
     const c = COURTESIES.hub!;
     let out = 0;
     const reach = (f: Figure): void => {
-      const k = f.root.worldToLocal(knucklesOf(f, 'R').clone());
+      const k = knucklesOf(f, 'R');
       out = Math.hypot(k.x, k.z);
     };
     live(0.2, reach);
@@ -147,7 +148,7 @@ describe('in the world', () => {
     const book = hillBook()!;
     const off: number[] = [];
     live(9, (f) => {
-      const [hand, arm] = [knucklesOf(f, 'R'), f.armR.getWorldPosition(new THREE.Vector3())];
+      const [hand, arm] = [f.root.localToWorld(knucklesOf(f, 'R')), f.armR.getWorldPosition(new THREE.Vector3())];
       const to = new THREE.Vector3(book.x, g.world.ground(book.x, book.z) + 0.8, book.z).sub(arm).normalize();
       off.push(hand.clone().sub(arm).normalize().angleTo(to));
     });
