@@ -3063,7 +3063,7 @@ index 10c17ce64..cbf6bdddf 100644
      { every: [4, 8], over: 4.2, does: heaved(-11, 20, 18, { hold: 0.15 }) },
      { every: [2.5, 5.5], over: 2.8, does: [{ bones: /^pod[LR][03]_\d$/, turn: [-8, 5, 9], late: 0.06 }] },
 diff --git a/src/data/motion/bosses/shub_niggurath.ts b/src/data/motion/bosses/shub_niggurath.ts
-index 5418969fa..3909064f4 100644
+index 5418969fa..33e12cef2 100644
 --- a/src/data/motion/bosses/shub_niggurath.ts
 +++ b/src/data/motion/bosses/shub_niggurath.ts
 @@ -8,6 +8,7 @@
@@ -3150,13 +3150,12 @@ index 5418969fa..3909064f4 100644
      { bones: /^(mid|top)$/, turn: [0, 0, 6], side: 'struck', to: 0.6 }, { bones: /^(mid|top)$/, turn: [0, 0, -5], side: 'struck', from: 0.5 },
      ...splays(9, { from: 0.3, to: 0.95, hold: 0.25 }), ...boils(0.16, { from: 0.35, to: 1 })], // (all that hangs on her goes on as she stops)
    adds: {
--    walk: [{ from: 0, to: 138, round: true, does: [ // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
 +    idle: [{ from: 0, to: 540, round: true, does: SHUT }],
 +    turn: [{ from: 0, to: 138, round: true, does: SHUT }],
 +    run: [{ from: 0, to: 78, round: true, does: SHUT }],
-+    walk: [{ from: 0, to: 138, round: true, does: [
+     walk: [{ from: 0, to: 138, round: true, does: [ // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
 +      ...SHUT,
-+      { bones: /^rope[01]_[0-3]$/, turn: bowed(7, 5), side: 'own' }, // (they go before her over the ground, and not past the eyes of who is there) // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
++      { bones: /^rope[01]_[0-3]$/, turn: bowed(7, 5), side: 'own' }, // (they go before her over the ground, and not past the eyes of who is there)
        { bones: /^top$/, turn: [0, 0, 3.5], side: 'own', beats: 1 },
        { bones: /^mid$/, turn: [0, 2, 2.5], side: 'own', beats: 1, from: 0.1, to: 1.1 },
        { bones: /^horn[LR]\d$/, turn: [0, 0, 1.6], side: 'own', beats: 1, from: 0.25, to: 1.25 },
