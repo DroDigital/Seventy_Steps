@@ -13,6 +13,7 @@ import { ended } from './endings';
 import { influenceOf } from './influenceState';
 import { registerMoments, watchMoments } from './moments';
 import { claimed } from './outsideness';
+import { registerSleepwalk, sleepwalkSystem } from './sleepwalk';
 import { registerVoice, voiceSystem } from './voice';
 import { wrongSystem } from './wrongThings';
 
@@ -25,10 +26,12 @@ export function influenceSystem(g: Game): void {
   watchMoments(g);
   voiceSystem(g);
   wrongSystem(g);
+  sleepwalkSystem(g);
 }
 
 export function registerInfluence(g: Game): void {
   registerMoments(g);
   registerPeace(g);
   registerVoice(g);
+  registerSleepwalk(g);
 }

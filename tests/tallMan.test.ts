@@ -45,8 +45,9 @@ const begun = (): Game => {
 /** The investigator stands in the middle of where a horror is fought, and it lies there. */
 function fall(g: Game, id: string): void {
   const s = spawnOf(id);
-  goTo(g, s.arena!.x + 1.5, s.arena!.z + 1.5, 0);
+  for (const x of horrors) if (x !== s && x.arena && distXZ(x.arena, s.arena!) < 2) g.overworld!.slain.add(x.id); // (whoever was with it)
   g.overworld!.slain.add(s.id);
+  goTo(g, s.arena!.x + 1.5, s.arena!.z + 1.5, 0);
   run(g, 2);
 }
 /** Turns him about where he stands, until the tall man is there; gives how long that took, or null. */
@@ -73,12 +74,13 @@ const says = (g: Game, who: string, id: string): Answer => {
   if (!row) throw new Error(`${who}: no row ${id} among ${openAsks(g, who).rows.map((r) => r.id).join(', ')}`);
   return answer(g, who, row);
 };
-/** The talk is over, and he looks the other way. */
+/** The talk is over, and the investigator goes, and looks the other way. */
 function looksAway(g: Game, steps = 60): void {
   g.player.listening = null;
   const p = at(g);
-  const me = g.ecs.c.transform.get(g.player.id)!;
-  g.camera.yaw = g.camera.prevYaw = yawOf(me.pos.x - p.x, me.pos.z - p.z);
+  const me = g.ecs.c.transform.get(g.player.id)!.pos;
+  const a = yawOf(me.x - p.x, me.z - p.z);
+  goTo(g, p.x + Math.sin(a) * 7, p.z + Math.cos(a) * 7, a);
   run(g, steps);
 }
 
@@ -261,8 +263,8 @@ describe('what he offers', () => {
 /** He is met for the first time at the university; then the hill. */
 function toTheHill(g: Game): void {
   const s = hillSpot(world)!;
-  goTo(g, s.x + 30, s.z + 30, 0);
-  run(g, 10);
+  goTo(g, s.x + 32, s.z + 32, 0);
+  run(g, 30);
   goTo(g, s.x - Math.sin(s.yaw) * 3, s.z - Math.cos(s.yaw) * 3, s.yaw);
   comes(g, 300);
 }

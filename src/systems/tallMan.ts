@@ -15,7 +15,7 @@ import { HE_SPOKE } from '../data/outsideKeys';
 import { HIS_BODY, HIS_COMING, HIS_CORNER, HIS_GOING, HIS_MANNERS } from '../data/tallManTuning';
 import { SIM } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
-import { bodyFits, cornerIn, fallSpots, hillSpot, holds, landAt, walksTo, type HisSpot } from '../world/tallManAt';
+import { bodyFits, cornerIn, fallSpots, hillSpot, landAt, walksTo, waysOut, type HisSpot } from '../world/tallManAt';
 import { inWindow, moveDef } from './actions';
 import { engagedFights } from './bossFight';
 import { hunted } from './checkpoints';
@@ -45,7 +45,7 @@ interface Him {
   spot: HisSpot | null;
   since: number; // the frame he was set down on
   done: number; // seconds since he had nothing more to say there and was looked at still
-  walk: { to: XZ; pace: number } | null;
+  walk: { by: XZ[]; pace: number } | null; // the turns of his way still before him
   hush: number; // how quiet it is about him, 0..1
   fell: Map<string, { frame: number; at: V3 }>; // the horrors seen to fall in this sitting, by their spawns
   visit: string | null; // where he has come only to say that a step is due
@@ -185,8 +185,10 @@ function takeAway(g: Game, h: Him, why: string): void {
   g.events.emit('TallMan', { here: false, why });
 }
 
-/** Somewhere near that is out of sight, and to which he can walk: behind a wall, a stone, a tree. */
-function wayOff(g: Game, from: V3, me: V3): XZ | null {
+/** The way he goes off by, from one turn of it to the next: behind a wall, a stone or a tree near by, if he can walk straight to it; else out by the way one came in, and aside behind what it goes through. */
+export function wayOff(g: Game, from: V3, me: V3, spawn: string): XZ[] | null {
+  const w = g.world;
+  const gone = (p: XZ): boolean => unseen(g, { ...p, y: w.ground(p.x, p.z) }, HIS_BODY.height);
   let best: { to: XZ; off: number } | null = null;
   for (let d = 3; d <= HIS_GOING.most; d += 1.1) {
     for (let i = 0; i < 24; i++) {
@@ -194,28 +196,44 @@ function wayOff(g: Game, from: V3, me: V3): XZ | null {
       const to = { x: from.x + Math.sin(a) * d, z: from.z + Math.cos(a) * d };
       const near = distXZ(to, me);
       const off = d + Math.max(0, 6 - near) * 2;
-      if ((best && off >= best.off) || near < 2.5 || !holds(g.world, to) || !unseen(g, { ...to, y: g.world.ground(to.x, to.z) }, HIS_BODY.height) || !walksTo(g.world, from, to)) continue;
+      if ((best && off >= best.off) || near < 2.5 || !bodyFits(w, to, 0.5) || !gone(to) || !walksTo(w, from, to)) continue;
       best = { to, off };
     }
   }
-  return best?.to ?? null;
+  if (best) return [best.to];
+  const ways = [...waysOut(spawn)].sort((a, b) => distXZ(a.at, from) - distXZ(b.at, from));
+  for (const { at, out } of ways) {
+    const on = (m: number, aside: number): XZ => ({ x: at.x + out.x * m + out.z * aside, z: at.z + out.z * m - out.x * aside });
+    const before = on(-1.6, 0);
+    if (!walksTo(w, from, before)) continue;
+    for (const m of [2.4, 4, 6, 9]) {
+      if (!walksTo(w, before, on(m, 0))) break;
+      for (const aside of [3, -3, 4.5, -4.5, 6, -6]) if (walksTo(w, on(m, 0), on(m, aside)) && gone(on(m, aside))) return [before, on(m, 0), on(m, aside)];
+      if (gone(on(m, 0))) return [before, on(m, 0)];
+    }
+  }
+  return null;
 }
 
 /** He walks, and comes to a stand where he was going. */
 function walks(g: Game, h: Him): void {
   const tr = g.ecs.c.transform.get(h.e!)!;
   const w = h.walk!;
-  const left = distXZ(tr.pos, w.to);
-  w.pace = Math.min(HIS_GOING.pace, w.pace + HIS_GOING.eases * DT, Math.sqrt(2 * HIS_GOING.eases * Math.max(0, left)) + 0.05);
+  const to = w.by[0]!;
+  const left = distXZ(tr.pos, to);
+  const rest = w.by.length > 1 ? left + 1 : left; // (he does not stop at a turn)
+  w.pace = Math.min(HIS_GOING.pace, w.pace + HIS_GOING.eases * DT, Math.sqrt(2 * HIS_GOING.eases * Math.max(0, rest)) + 0.05);
   const by = Math.min(left, w.pace * DT);
-  const [ux, uz] = [(w.to.x - tr.pos.x) / (left || 1), (w.to.z - tr.pos.z) / (left || 1)];
+  const [ux, uz] = [(to.x - tr.pos.x) / (left || 1), (to.z - tr.pos.z) / (left || 1)];
   const [x, z] = [tr.pos.x + ux * by, tr.pos.z + uz * by];
   tr.prev = { ...tr.pos };
   tr.prevYaw = tr.yaw;
   tr.pos = { x, y: g.world.ground(x, z), z };
   const turn = wrapAngle(yawOf(ux, uz) - tr.yaw);
   tr.yaw = wrapAngle(tr.yaw + Math.max(-HIS_MANNERS.slow * DT, Math.min(HIS_MANNERS.slow * DT, turn)));
-  if (left <= 0.03) h.walk = null;
+  if (left > 0.03) return;
+  w.by.shift();
+  if (!w.by.length) h.walk = null;
 }
 
 /** Whether a blow of the investigator's, or of whoever plays beside him, meets him in this step. */
@@ -280,8 +298,8 @@ function look(g: Game, h: Him, me: V3): void {
     if (hidden(g, at)) return takeAway(g, h, justStruck(g) ? 'struck' : 'said');
     h.done += HIS_COMING.looks * DT;
     if (h.walk || h.done < HIS_GOING.waits) return;
-    const to = wayOff(g, at, me);
-    if (to) h.walk = { to, pace: 0 };
+    const by = wayOff(g, at, me, h.post);
+    if (by) h.walk = { by, pace: 0 };
     h.done = 0;
     return;
   }

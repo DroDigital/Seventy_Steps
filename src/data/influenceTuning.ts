@@ -62,11 +62,16 @@ export const WALKS = {
   wakes: 2.4, // ...and it takes to open on his boots and to come up from them
   from: 14, // metres from the sign at the least, and at the most...
   to: 26,
-  far: 70, // ...and at the most for a threshold or a door, which are where they are
-  clear: 24, // nothing that hunts has its post so near
+  far: 70, // ...and at the most for a door, which is where it is
+  sill: 110, // ...and for a hidden way (Gilman was found a good deal farther from his bed)
+  clear: 24, // nothing that hunts has its post so near...
+  walled: 11, // ...or, where walls stand between them, so near
   seen: 1.1, // seconds after the picture opens that what is seen stands there
   thinks: 6.4, // ...and what he thinks of it
-} as const;
+  died: 10 * MINUTE, // no such night for so long after a death
+  rise: 2.4, // metres at the most that the open ground he is found on lies over or under the sign's
+  lands: __DEMO__ ? ['hub', 'arkham'] : ['hub', 'arkham', 'dunwich', 'innsmouth', 'providence', 'vermont', 'mountains', 'pnakotus', 'kn_yan', 'dreamlands'], // the waking world and the Dreamlands, where a man lies down to sleep
+};
 
 /** The moments (systems/moments.ts): seconds, metres and shares, by the sentence in `MOMENTS` each belongs to. */
 export const MOMENT = {

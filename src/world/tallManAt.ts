@@ -18,7 +18,7 @@ import { placeSpot } from './poiSites';
 import { regionPlan } from './regionPlan';
 import { dungeonRoomAt } from './terrain';
 import { nearestRoad } from './planFill';
-import { realmAt } from './worldMap';
+import { realmAt, yawOfDir } from './worldMap';
 
 /** A place for him, and the way he looks when nobody is by. */
 export interface HisSpot extends XZ {
@@ -76,16 +76,26 @@ function offLine(p: XZ, a: XZ, b: XZ): number {
 }
 
 let fogs: readonly FogWall[] | null = null;
-/** The ways out of where a horror is fought: its court's gate, or the doors of its room. */
-export function waysOut(spawn: string): readonly { at: XZ; gate: boolean }[] {
+/** A way out of where a horror is fought: its court's gate, or a door of its room; and the way that goes, outward. */
+export interface WayOut {
+  at: XZ;
+  out: XZ; // one metre long
+  gate: boolean;
+}
+
+export function waysOut(spawn: string): readonly WayOut[] {
   const s = worldLayout().spawns.find((x) => x.id === spawn);
   if (!s?.arena) return [];
   const mid = s.arena;
+  const way = (at: XZ, yaw: number, gate: boolean): WayOut => {
+    const k = Math.sin(yaw) * (at.x - mid.x) + Math.cos(yaw) * (at.z - mid.z) < 0 ? -1 : 1;
+    return { at: { x: at.x, z: at.z }, out: { x: Math.sin(yaw) * k, z: Math.cos(yaw) * k }, gate };
+  };
   const room = dungeonRoomAt(mid.x, mid.z);
-  if (room) return room.layout.doors.filter((d) => d.a === room.room || d.b === room.room).map((d) => ({ at: { x: d.x, z: d.z }, gate: false }));
+  if (room) return room.layout.doors.filter((d) => d.a === room.room || d.b === room.room).map((d) => way(d, yawOfDir(d.side), false));
   fogs ??= gatePlan(worldLayout()).fogs;
-  const own = fogs.filter((f) => f.spawns.includes(spawn)).map((f) => ({ at: { x: f.x, z: f.z }, gate: true }));
-  return own.length ? own : worldLayout().arenas.filter((a) => far(a, mid) < 1 && a.house).map((a) => ({ at: a.house!.gate, gate: true }));
+  const own = fogs.filter((f) => f.spawns.includes(spawn)).map((f) => way(f, f.yaw, true));
+  return own.length ? own : worldLayout().arenas.filter((a) => far(a, mid) < 1 && a.house).map((a) => way(a.house!.gate, yawOf(a.house!.gate.x - mid.x, a.house!.gate.z - mid.z), true));
 }
 
 /** What lies or stands about there that he is not to be before: signs, gates, and whatever is taken up or read. */
