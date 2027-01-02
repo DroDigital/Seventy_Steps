@@ -7,11 +7,14 @@
  */
 
 import type { V3 } from '../core/geom';
+import type { Carried } from '../data/afflictions';
+import { GAS, TRAP_AFFLICTIONS, TRAP_MATTERS } from '../data/placeAfflictions';
 import { SIM, TRAP } from '../data/tuning';
 import { raycast, type Collider } from '../world/colliders';
 import { trapPlan, type TrapLayout, type TrapPiece } from '../world/trapPlan';
 import { worldLayout } from '../world/placements';
 import { dungeonRoomAt } from '../world/terrain';
+import { load } from './afflictions';
 import { shove } from './combat';
 import { isSheltered, type Game } from './components';
 import { loseSanity } from './sanity';
@@ -49,6 +52,17 @@ const onTile = (q: V3, c: V3, half: number, body: number): boolean => Math.abs(q
 const steppedOn = (g: Game, at: V3, inside: (p: V3, radius: number) => boolean): boolean => bodiesIn(g, at, inside, 1).length > 0;
 const onPlate = (p: TrapPiece) => (q: V3, body: number): boolean => Math.hypot(q.x - p.at.x, q.z - p.at.z) <= TRAP.plate + Math.max(0, body - 0.4) * 0.5;
 
+/** What its stroke carries: as the mechanism does, or by what this one throws. */
+const carriedBy = ({ kind, look }: TrapPiece): Carried | undefined => TRAP_MATTERS[kind]?.[look] ?? TRAP_AFFLICTIONS[kind];
+
+/** A companion who stands in the gas breathes it too (the mind it takes from is the host's, and his own to lose). */
+function breathes(g: Game, at: V3, what: Carried): void {
+  const seat = g.coop?.seat;
+  const body = seat && g.ecs.c.transform.get(seat.id)?.pos;
+  if (!body || (g.ecs.c.health.get(seat.id)?.hp ?? 0) <= 0) return;
+  if (Math.hypot(body.x - at.x, body.z - at.z) < TRAP.gas.r && Math.abs(body.y - at.y) < 2) load(g, seat.id, seat.id, what, 1 / SIM.hz);
+}
+
 function build(g: Game, plan: TrapLayout): TrapRun {
   const live = plan.pieces.map((p): LiveTrap => {
     const rhythm = p.kind === 'flames' ? TRAP.flames.rest : p.kind === 'crusher' ? TRAP.crusher.rest : p.kind === 'gas' ? TRAP.gas.rest : p.kind === 'watcher' ? TRAP.watcher.every : TRAP.tide.every;
@@ -77,7 +91,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
     const now = bladeAt(g, p);
     const before = Math.sin((((g.frame - 1) / SIM.hz) / TRAP.blades.period + p.phase) * Math.PI * 2);
     if (Math.sign(before) !== Math.sign(now.swing)) sprung(g, l, now.pos); // its pass through the bottom of its swing: a whoosh
-    const hit = trapStrike(g, now.pos, (q, body) => Math.hypot(q.x - now.pos.x, q.z - now.pos.z) < TRAP.blades.width + body, TRAP.blades.damage);
+    const hit = trapStrike(g, now.pos, (q, body) => Math.hypot(q.x - now.pos.x, q.z - now.pos.z) < TRAP.blades.width + body, TRAP.blades.damage, { carries: carriedBy(p) });
     syncTrapCollider(g, l);
     if (l.collider) pushBodiesOut(g, l.collider);
     for (const id of hit) shove(g, id, now.pos, 1.3);
@@ -92,7 +106,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
     const end = wall < 1 ? lerpV3(prev, next, wall) : next;
     d.pos = end;
     d.left--;
-    if (trapStrike(g, end, (q, body) => nearSegment(q, prev, end, TRAP.darts.reach + body * 0.5), TRAP.darts.damage).length || wall < 1) d.left = 0;
+    if (trapStrike(g, end, (q, body) => nearSegment(q, prev, end, TRAP.darts.reach + body * 0.5), TRAP.darts.damage, { carries: carriedBy(p) }).length || wall < 1) d.left = 0;
   }
   l.darts = l.darts.filter((d) => d.left > 0);
   if (l.state === 'rest' || l.state === 'idle') {
@@ -124,7 +138,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
     if (p.kind === 'spikes' || p.kind === 'flames' || p.kind === 'gas') sprung(g, l, p.kind === 'flames' ? p.from! : p.at, p.to);
     if (p.kind === 'watcher' && l.mark) {
       const m = l.mark;
-      trapStrike(g, m, (q, body) => Math.hypot(q.x - m.x, q.z - m.z) < TRAP.watcher.burst + body * 0.5, TRAP.watcher.damage);
+      trapStrike(g, m, (q, body) => Math.hypot(q.x - m.x, q.z - m.z) < TRAP.watcher.burst + body * 0.5, TRAP.watcher.damage, { carries: carriedBy(p) });
       g.events.emit('WardLanded', { at: m, radius: TRAP.watcher.burst, look: p.look });
       sprung(g, l, m);
     }
@@ -132,7 +146,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
   if (l.state !== 'on') return;
   switch (p.kind) {
     case 'spikes': {
-      const hit = trapStrike(g, p.at, (q, body) => onTile(q, p.at, TRAP.spikes.half, body) || (Math.abs(q.x - p.at.x) < SPIKE_SOLID + body + 0.06 && Math.abs(q.z - p.at.z) < SPIKE_SOLID + body + 0.06), TRAP.spikes.damage);
+      const hit = trapStrike(g, p.at, (q, body) => onTile(q, p.at, TRAP.spikes.half, body) || (Math.abs(q.x - p.at.x) < SPIKE_SOLID + body + 0.06 && Math.abs(q.z - p.at.z) < SPIKE_SOLID + body + 0.06), TRAP.spikes.damage, { carries: carriedBy(p) });
       syncTrapCollider(g, l);
       if (l.collider) pushBodiesOut(g, l.collider);
       for (const id of hit) shove(g, id, p.at, 0.7);
@@ -141,7 +155,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
     case 'flames': {
       const stop = raycast(g.world, p.from!, p.to!, (col) => col !== l.collider && !col.fall);
       const end = stop < 1 ? lerpV3(p.from!, p.to!, stop) : p.to!;
-      trapStrike(g, p.from!, (q, body) => nearSegment(q, p.from!, end, TRAP.flames.width / 2 + body * 0.5), TRAP.flames.damage);
+      trapStrike(g, p.from!, (q, body) => nearSegment(q, p.from!, end, TRAP.flames.width / 2 + body * 0.5), TRAP.flames.damage, { carries: carriedBy(p) });
       break;
     }
     case 'crusher':
@@ -163,8 +177,10 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
           const s = g.ecs.c.stamina.get(g.player.id);
           if (s) spend(s, (TRAP.gas.stamina / SIM.hz) * 10);
         }
+        load(g, g.player.id, g.player.id, GAS[p.of === 'sanity' ? 'sanity' : 'stamina'], 1 / SIM.hz);
       }
-      trapStrike(g, p.at, (q, body) => Math.hypot(q.x - p.at.x, q.z - p.at.z) < TRAP.gas.r + body * 0.5, TRAP.gas.damage, { foesOnly: true, lingering: true, poise: 15 });
+      breathes(g, p.at, GAS[p.of === 'sanity' ? 'sanity' : 'stamina']);
+      trapStrike(g, p.at, (q, body) => Math.hypot(q.x - p.at.x, q.z - p.at.z) < TRAP.gas.r + body * 0.5, TRAP.gas.damage, { foesOnly: true, lingering: true, poise: 15, carries: GAS[p.of === 'sanity' ? 'sanity' : 'stamina'] });
       break;
     case 'darts':
       if ((l.t - 1) % TRAP.darts.gap === 0 && l.t <= TRAP.darts.volley * TRAP.darts.gap) {
@@ -192,7 +208,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
       const k = (l.t - 1) / TRAP.tide.step;
       const row = Number.isInteger(k) ? p.rows![k] : undefined;
       for (const at of row ?? []) {
-        trapStrike(g, at, (q, body) => Math.hypot(q.x - at.x, q.z - at.z) < TRAP.tide.burst + body * 0.5, TRAP.tide.damage);
+        trapStrike(g, at, (q, body) => Math.hypot(q.x - at.x, q.z - at.z) < TRAP.tide.burst + body * 0.5, TRAP.tide.damage, { carries: carriedBy(p) });
         g.events.emit('WardLanded', { at, radius: TRAP.tide.burst, look: p.look, hush: at !== row![0] }); // (every point of the row is seen; the row is heard once)
       }
       break;

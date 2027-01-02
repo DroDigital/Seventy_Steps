@@ -3,6 +3,7 @@
  * tufts, ferns, brambles and pebbles stand a little thicker than elsewhere, and a tree's roots flare out of its base into the earth, so the
  * edge between an asset and the land is a ragged one and not a clean line (the terrain's vertices are turned to earth there as well:
  * world/groundContact.ts). Seeded by the prop, so it is the same each visit. Nothing collides with it. A sliced job.
+ * 2027-01-02: what was sculpted (data/stands.ts) has the plants and the pebbles and no roots: a petrified trunk, a drum and a sheaf of flutes are stumps to the plan alone, and the cedar has a foot of its own.
  */
 
 import * as THREE from 'three';
@@ -16,9 +17,11 @@ import { trodden } from '../world/shutInAt';
 import { inDungeon, lieAt } from '../world/terrain';
 import { REGION_COVER } from '../data/coverKinds';
 import { CLIMATES } from '../data/foliage';
+import { isPlanted } from '../data/plantings';
+import { isStand } from '../data/stands';
 import { regionPiece } from './coverPieces';
 import { lookOf } from '../data/propLooks';
-import { Builder, COVER, GAIN, plantAt, shade, type Kind } from './groundCover';
+import { Builder, COVER, GAIN, LIES, plantAt, shade, type Kind } from './groundCover';
 import type { PropMat } from './propShapes';
 
 const ROOTED: ReadonlySet<string> = new Set(['tree', 'pine', 'stump']);
@@ -56,6 +59,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
   const [leaf, stone, bark] = [new Builder(true), new Builder(), new Builder(true)];
   const own = region.id in REGION_COVER;
   const look = lookOf(region.id);
+  const planted = isPlanted(region.id);
   const lush = Math.min(2, Math.sqrt(CLIMATES[region.id]?.cover ?? 1)); // round 116: thicker where the realm grows thicker (data/foliage.ts)
   if (cover.mix.length) {
     let spent = 0;
@@ -76,9 +80,9 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
         let roll = rng();
         const kind: Kind = cover.mix.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'pebble';
         if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue; // round 80: weed and bone lie against a wall as they do on open ground
-        plantAt(kind, leaf, stone, rng, x, y, z, look);
+        if (!planted || LIES.has(kind)) plantAt(kind, leaf, stone, rng, x, y, z, look);
       }
-      if (ROOTED.has(p.kind) && c.round) {
+      if (ROOTED.has(p.kind) && c.round && !isStand(p.form)) {
         const roots = G.cover.roots + Math.floor(rng() * 3);
         for (let k = 0; k < roots; k++) {
           const a = ((k + 0.5 * rng()) / roots) * Math.PI * 2;
@@ -102,7 +106,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
         let roll = rng();
         const kind: Kind = cover.mix.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'pebble';
         if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue;
-        plantAt(kind, leaf, stone, rng, x, y, z, look);
+        if (!planted || LIES.has(kind)) plantAt(kind, leaf, stone, rng, x, y, z, look);
       }
       if (k % 8 === 7) yield;
     }
