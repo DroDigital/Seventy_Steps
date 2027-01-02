@@ -1,186 +1,129 @@
 #!/usr/bin/env python3
-"""2026-12-28, the revolver's shot from nothing up (docs/SOUND.md, docs/IMPACT.md section 6; asked: "dramatically improve the sound design in any/every
-way of hits and blows, also the revolver"): public/audio/sfx/gun_body* and gun_<place>* (its tail on a moor, among trees, in a street, a
-room, a cellar, a cave). The crack that is laid over them was computed here too, and the sear of silver; both are recorded since 2026-12-31
-(tools/effect_sounds.py), and the crack here is only what the tails are the answer to.
+"""The revolver's shot (2027-01-01; docs/SOUND.md "Hits and blows"; asked: "record a new revolver sound because the new one doesn't even sound like a
+real revolver shot"): cuts whole gunshots made with ElevenLabs sound effects into public/audio/sfx/gun_shot* (the shot itself, close) and
+gun_<place>* (a shot heard in that place, from behind its first instant: what the moor, the trees, the street, the room, the cellar, the cave give back).
 
-    python3 -I tools/revolver_sounds.py <the Freesound recording 675641.mp3> [--measure] [--to <folder>] [name ...]
+    python3 -I tools/revolver_sounds.py <folder holding the downloads, each with its id in its name> [--to <folder>]
 
-(needs `pip install av numpy scipy`). The one CC0 recording of a big revolver there is (craigsmith's transfer of a film library's) has the powder's
-own roar in it but no crack: it was pressed flat on its way to the film, and stands at one level for most of a second. So the shot is laid as a shot is made:
-  the crack  the muzzle's blast wave: up in a few hundredths of a millisecond, gone in under one, a suck of air after it; the gap at the cylinder a
-             moment before; the same wave off the ground some milliseconds on, duller; and the gas tearing out behind the ball;
-  the body   the push in the chest: a low note falling from 150 to 50 Hz in a tenth of a second, under the recording's roar with a real shot's fall;
-  the tail   crack and body heard back from the place: played through what each place would answer (`PLACES`), so every tail is this shot's own.
-Mono MP3 at 44.1 kHz, 96 kbps, its peak at -1.4 dBFS. Run `python3 tools/audio_levels.py` after it. The small iron (the cock, the rounds, the
-cases) is tools/impact_sounds.py.
+(needs `pip install av numpy scipy`). A shot is not cut as the small sounds are (tools/effect_sounds.py): its top end is its crack and its first
+milliseconds are its force, so neither is held down. What is done to one: it begins on its blast, its first hundredth of a second stands out a
+little, and where the recording is thin its low end is lifted to a big revolver's. Writes its rows in public/audio/CREDITS.md too. Run
+`python3 tools/audio_levels.py` after it. The small iron (the cock, the rounds, the cases) is tools/impact_sounds.py.
 """
+import glob
 import os
+import re
 import sys
 
 import numpy as np
-from scipy.signal import butter, fftconvolve, sosfiltfilt
+from scipy.signal import butter, sosfiltfilt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from impact_sounds import PEAK, RATE, ROOT, load, write_mp3  # noqa: E402
 
-SHOTS = (0.205, 4.141, 8.123)  # s: where the recording's three shots begin
-CRACKS = 5  # (the tails are made of them)
-BODIES = 5
-TAILS = 3  # of each place
-
-# What a place answers a shot with.
-#   first   its single answers: (after s, how loud, low-pass Hz): a wall, a hill
-#   dense   the many that run together: (from s, falling by 60 dB in s, how loud, high-pass Hz, low-pass Hz at first, low-pass Hz at the end)
-#   beat    two walls that answer each other: (every s, each so much of the last, low-pass Hz), or none
-#   length  s
-PLACES = {
-    # nothing near to answer: the roll of it going out over open ground, and a far hill once
-    'gun_open': dict(first=[(0.009, 0.35, 5000), (0.62, 0.5, 900), (1.13, 0.4, 620)], dense=(0.03, 2.2, 0.34, 90, 1500, 300), beat=None, length=2.6),
-    # a thousand trunks, each a little: a rush that swells before it falls, its top end eaten by leaves
-    'gun_wood': dict(first=[(0.012, 0.3, 4000)], dense=(0.05, 1.5, 0.62, 140, 2800, 500), beat=None, length=1.9),
-    # two rows of house fronts: hard slaps that answer one another away down the street
-    'gun_street': dict(first=[(0.021, 0.7, 5500), (0.034, 0.55, 4800), (0.19, 0.24, 2200)], dense=(0.02, 1.3, 0.42, 110, 3400, 700), beat=(0.058, 0.72, 3200), length=1.8),
-    # boards, plaster and hangings: close, boxy, over at once
-    'gun_room': dict(first=[(0.006, 0.8, 5200), (0.011, 0.7, 4600), (0.017, 0.55, 4200)], dense=(0.004, 0.42, 0.9, 130, 4200, 1400), beat=(0.013, 0.6, 2600), length=0.62),
-    # a stone cellar: near walls that give it all back, and the low notes of the vault standing in it
-    'gun_cellar': dict(first=[(0.007, 0.8, 6000), (0.013, 0.7, 5200)], dense=(0.008, 1.25, 0.85, 90, 4200, 800), beat=(0.0168, 0.8, 900), length=1.5),
-    # a great hollow in the rock: a breath of nothing, then a long dark answer, and the far wall after it
-    'gun_cave': dict(first=[(0.048, 0.5, 2600), (0.29, 0.7, 1300), (0.55, 0.6, 900)], dense=(0.04, 3.0, 0.6, 85, 2200, 360), beat=None, length=3.4),
+DATE = '2027-01-01'
+ASKED = {
+    'range': 'Single .44 revolver shot at an indoor firing range, close, explosive crack, tight thump, quick decay',
+    'field': 'Single gunshot, .38 caliber revolver, close-mic field recording outdoors: razor-sharp explosive crack, heavy low punch, short natural decay',
+    'moor': 'Revolver gunshot, single shot, open moorland, long low echo rolling away over the hills',
+    'forest': 'Single revolver gunshot in a dense forest, sharp crack, the report rushing and scattering away through the trees',
+    'trees': 'Revolver gunshot, single shot, in a forest, echo through the trees',
+    'night street': 'Single revolver gunshot in a narrow empty city street at night, sharp crack slapping back and forth between brick house fronts',
+    'street': 'Revolver gunshot, single shot, city street, echo off brick buildings',
+    'boards': 'Single revolver gunshot inside a small wooden room, deafening crack, tight boxy slap back from the walls',
+    'room': 'Revolver gunshot, single shot, in a small wooden room, loud, short',
+    'cellar': 'Single revolver gunshot in a stone cellar, explosive crack, hard ringing reverberation off brick vaults',
+    'cave': 'Single revolver gunshot in a huge cave, explosive crack, long dark booming echo rolling away through the rock',
 }
+# Each: seconds, how long it dies away at its end, and its takes (what was asked for, the id of the recording)
+SHOT = (0.6, 0.45, [('range', '6rM1LuHEc54uhKvdkXZk'), ('night street', 'ecNBmRqIi6oMQ6I6SsUk'), ('trees', 'J0DelL0unuvVJxin7XIW'), ('forest', 'K3wHxSJeU5siJO7X9WZU'), ('cellar', '8hugh7xDWUJeWFAly3ET')])
+PLACES = {
+    'gun_open': (3.2, 1.8, [('moor', 'vhnCTM0RY3TOiL4qaPHr'), ('moor', '8XW4c4ZH6iLKpEJhoQ2D'), ('field', 'ntawcpnEuPXnm84kfGWE')]),
+    'gun_wood': (2.2, 1.3, [('forest', '3OHgGw91CxMuHxlmea1B'), ('trees', '7uSxQyg67HJOqilv9sZv'), ('forest', '1h8sJFsumyllfbE32Vs5')]),
+    'gun_street': (1.9, 1.1, [('night street', 'B4MUkKIF4wYzRIu9DbRN'), ('street', 'FW5MdHKCnmqcYQBhFsBC'), ('street', 'pTnTbjjfPmRx5lkFjJVR')]),
+    'gun_room': (0.75, 0.45, [('boards', '17nOWdbbqK7LiqrFRSaj'), ('boards', '4j1S90QN44dcYTpvZNpd'), ('room', 'DTWgnt4jKqmn4DvvfjTQ')]),
+    'gun_cellar': (1.8, 1.0, [('cellar', 'fNaRb86qWu1pclrkNS3W'), ('cellar', 'LJMZ0Xxd48yzY797fwFx'), ('cellar', 'a1rlwULGmZyAtwWjDs75')]),
+    'gun_cave': (3.8, 2.2, [('cave', 'ab0tRWfTd7qy5AvjCQBh'), ('cave', 'aFFWsKFXap0bP1KQj8dE'), ('cave', '4dhLRnFILmDFQj88cbGU')]),
+}
+WEIGHT = -7.0  # dB of the whole: how much of a shot's first tenth of a second lies under 200 Hz, at the least
+LIFT = 9.0  # dB, the most that low end is lifted for it
+SNAP = (0.9, 0.010)  # its first instant over the rest: how much more, and for how long (s)
+BEHIND = (0.03, 0.05)  # s: a place's answer comes in over this stretch, behind the shot itself
 
 
-def low(x: np.ndarray, hz: float, order: int = 2) -> np.ndarray:
-    return sosfiltfilt(butter(order, min(hz, RATE * 0.45), 'lowpass', fs=RATE, output='sos'), x)
+def filtered(x: np.ndarray, hz: float, kind: str, order: int = 2) -> np.ndarray:
+    return sosfiltfilt(butter(order, hz, kind, fs=RATE, output='sos'), x)
 
 
-def high(x: np.ndarray, hz: float, order: int = 2) -> np.ndarray:
-    return sosfiltfilt(butter(order, hz, 'highpass', fs=RATE, output='sos'), x)
+def ended(x: np.ndarray, seconds: float, fade: float) -> np.ndarray:
+    y = x[: int(seconds * RATE)].copy()
+    n = min(len(y), int(fade * RATE))
+    y[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2
+    return y
 
 
-def blast(n: int, at: float, tau: float) -> np.ndarray:
-    """A blast wave (Friedlander's): at once at its height, through nothing after `tau` s, a longer shallow suck behind it."""
-    t = np.arange(n) / RATE - at
-    return np.where(t >= 0, (1 - t / tau) * np.exp(-np.clip(t, 0, None) / tau * 0.9), 0)
+def begun(x: np.ndarray) -> np.ndarray:
+    """x from its blast on: where it first comes within 12 dB of its height."""
+    x = filtered(np.pad(x, (RATE // 20, 0)), 32, 'highpass')
+    a = int(np.argmax(np.abs(x) > np.abs(x).max() * 0.25))
+    return x[max(0, a - int(0.0008 * RATE)):]
 
 
-def levelled(x: np.ndarray, peak: float = PEAK) -> np.ndarray:
-    return x * 10 ** (peak / 20) / np.abs(x).max()
+def weighed(x: np.ndarray) -> np.ndarray:
+    """x with its low end lifted, if it has too little, until it weighs what a big revolver's does."""
+    head = slice(0, RATE // 10)
+    deep = filtered(x, 200, 'lowpass')
+    for db in np.arange(0, LIFT + 0.1, 0.5):
+        y = x + (10 ** (db / 20) - 1) * deep
+        s = np.abs(np.fft.rfft(y[head], 16384)) ** 2
+        f = np.fft.rfftfreq(16384, 1 / RATE)
+        if 10 * np.log10(s[f < 200].sum() / s.sum()) >= WEIGHT:
+            break
+    return y
 
 
-def crack(rng) -> np.ndarray:
-    n = int(0.16 * RATE)
-    t = np.arange(n) / RATE
-    tau = rng.uniform(0.00042, 0.0006)
-    x = blast(n, 0.0022, tau) + 0.32 * blast(n, 0.0011, tau * 0.6)
-    bounce = blast(n, 0.0022 + rng.uniform(0.0062, 0.0078), tau * 1.4)
-    x += 0.62 * low(bounce, 5200)
-    x += 0.3 * low(blast(n, 0.0022 + rng.uniform(0.0125, 0.0155), tau * 2), 2600)
-    gas = high(low(rng.standard_normal(n), 7600), 420)
-    x += 0.34 * gas / gas.std() * np.where(t > 0.0022, np.exp(-(t - 0.0022) / 0.0075), 0)
-    x += 0.09 * gas / gas.std() * np.where(t > 0.0022, np.exp(-(t - 0.0022) / 0.034), 0)
-    x = np.tanh(2.1 * x)  # (an ear, or a recorder, so near a muzzle does not follow it to its top)
-    x[-int(0.05 * RATE):] *= np.cos(np.linspace(0, np.pi / 2, int(0.05 * RATE))) ** 2
-    return levelled(high(low(x, 11000), 90))
+def levelled(x: np.ndarray, drive: float) -> np.ndarray:
+    x = np.tanh(drive * x / np.abs(x).max())
+    return x * 10 ** (PEAK / 20) / np.abs(x).max()
 
 
-def body(roar: np.ndarray, rng) -> np.ndarray:
-    n = int(0.46 * RATE)
-    t = np.arange(n) / RATE
-    hz = 48 + rng.uniform(92, 112) * np.exp(-t / 0.028)
-    push = np.sin(2 * np.pi * np.cumsum(hz) / RATE) * np.exp(-t / 0.085) * np.clip(t / 0.0015, 0, 1)
-    rate = rng.uniform(0.86, 1.02)
-    x = np.interp(np.arange(n) * rate, np.arange(len(roar)), roar)
-    x = high(low(x, 3600), 70)
-    x = x / np.sqrt((x[: int(0.1 * RATE)] ** 2).mean()) * (np.exp(-t / 0.055) + 0.16 * np.exp(-t / 0.17)) * np.clip(t / 0.0008, 0, 1)
-    y = np.tanh(1.15 * push + 0.42 * x)
-    y[-int(0.16 * RATE):] *= np.cos(np.linspace(0, np.pi / 2, int(0.16 * RATE))) ** 2
-    return levelled(y)
+def shot(x: np.ndarray, seconds: float, fade: float) -> np.ndarray:
+    y = ended(weighed(begun(x)), seconds, fade)
+    t = np.arange(len(y)) / RATE
+    y *= 1 + SNAP[0] * np.exp(-t / SNAP[1])
+    y[:16] *= np.linspace(0, 1, 16)
+    return levelled(y, 1.6)
 
 
-def answer(place: dict, rng) -> np.ndarray:
-    n = int(place['length'] * RATE)
-    t = np.arange(n) / RATE
-    out = np.zeros(n)
-
-    def put(at: float, loud: float, hz: float) -> None:
-        """One answer `at` s after: as sharp as the wall is near, smeared the more the farther it has come, and only ever duller than what went out."""
-        a, m = int(at * rng.uniform(0.93, 1.08) * RATE), 4096
-        if a >= n - m:
-            return
-        one = np.zeros(m)
-        one[m // 2] = 1
-        wide = min(3800, int(max(0.0, at - 0.08) * 0.22 * RATE))
-        if wide > 40:  # (a hillside is no mirror: it is heard over some hundredths of a second)
-            grain = rng.standard_normal(wide) * np.hanning(wide)
-            one = fftconvolve(one, grain / np.sqrt((grain ** 2).sum()), 'same')
-        one = low(one, hz)
-        s = max(0, a - m // 2)
-        out[s: a + m // 2] += loud * one[m // 2 - (a - s):]
-
-    for at, loud, hz in place['first']:
-        put(at, loud, hz)
-    if place['beat']:
-        every, keep, hz = place['beat']
-        k, loud = 1, 0.6
-        while loud > 0.01 and k * every < place['length']:
-            put(k * every, loud, hz)
-            loud *= keep
-            k += 1
-    start, fall, loud, lo, bright, dark = place['dense']
-    noise = rng.standard_normal(n)
-    # its top end closes as it goes: four stretches of the same noise, each duller, one fading into the next
-    hues = [low(noise, bright * (dark / bright) ** (k / 3)) for k in range(4)]
-    where = np.clip(t / (0.6 * fall), 0, 1) * 3
-    field = sum(np.clip(1 - np.abs(where - k), 0, 1) * h / h.std() for k, h in enumerate(hues))
-    grow = 1 - np.exp(-np.clip(t - start, 0, None) / max(0.002, start))
-    uneven = np.interp(t, np.linspace(0, place['length'], 24), rng.uniform(0.72, 1.2, 24))  # (no place answers as evenly as a formula)
-    dense = high(field, lo) * 10 ** (-3 * np.clip(t - start, 0, None) / fall) * grow * uneven
-    return out + loud * dense / np.sqrt((dense ** 2).sum()) * 1.4
-
-
-def tail(place: dict, dry: np.ndarray, rng) -> np.ndarray:
-    y = fftconvolve(high(dry, place['dense'][3]), answer(place, rng))  # (its lowest notes are the body's own: a place that rolled them back would only be mud)
-    y = high(y, place['dense'][3])[: int(place['length'] * RATE)]
-    end = int(place['length'] * 0.45 * RATE)
-    y[-end:] *= np.cos(np.linspace(0, np.pi / 2, end)) ** 2
-    y = y / np.abs(y).max()
-    return levelled(np.tanh(1.5 * y))
+def answer(x: np.ndarray, seconds: float, fade: float) -> np.ndarray:
+    y = ended(begun(x), seconds, fade)
+    t = np.arange(len(y)) / RATE
+    y *= np.clip((t - BEHIND[0]) / BEHIND[1], 0, 1)
+    return levelled(filtered(y, 70, 'highpass'), 1.2)
 
 
 def main() -> None:
-    args = sys.argv[1:]
-    measure = '--measure' in args
-    to = args[args.index('--to') + 1] if '--to' in args else ROOT
-    names = [a for i, a in enumerate(args) if i and not a.startswith('--') and args[i - 1] != '--to']
-    x = load(args[0])
-
-    def done(name: str, y: np.ndarray) -> None:
-        s = np.abs(np.fft.rfft(y)) ** 2
-        f = np.fft.rfftfreq(len(y), 1 / RATE)
-        up = int(np.argmax(np.abs(y)))
-        print(f'{name}: {len(y) / RATE:.2f} s, rms {20 * np.log10(np.sqrt((y ** 2).mean())):.1f} dB, its height at {up / RATE * 1000:.1f} ms, centroid {(s * f).sum() / s.sum():.0f} Hz')
-        if not measure:
+    folder = sys.argv[1]
+    to = sys.argv[sys.argv.index('--to') + 1] if '--to' in sys.argv else ROOT
+    rows = []
+    for name, (seconds, fade, takes) in {'gun_shot': SHOT, **PLACES}.items():
+        for k, (asked, ident) in enumerate(takes, 1):
+            x = load(glob.glob(os.path.join(folder, f'*{ident}*.mp3'))[0])
             os.makedirs(os.path.join(to, 'sfx'), exist_ok=True)
-            write_mp3(y, os.path.join(to, 'sfx', f'{name}.mp3'))
-
-    def wanted(name: str) -> bool:
-        return not names or name in names
-
-    roars = [x[int((at + 0.02) * RATE): int((at + 0.8) * RATE)] for at in SHOTS]
-    cracks = [crack(np.random.default_rng(675 + k)) for k in range(CRACKS)]
-    bodies = [body(roars[k % 3], np.random.default_rng(641 + k)) for k in range(BODIES)]
-    if wanted('gun_body'):
-        for k, y in enumerate(bodies):
-            done(f'gun_body{k + 1}', y)
-    for p, (name, place) in enumerate(PLACES.items()):
-        if wanted(name):
-            for k in range(TAILS):
-                dry = bodies[k].copy()
-                dry[: len(cracks[k])] += cracks[k]
-                done(f'{name}{k + 1}', tail(place, dry, np.random.default_rng(1000 + 10 * p + k)))
-    if not measure:
-        print('written; now run python3 tools/audio_levels.py')
+            write_mp3((shot if name == 'gun_shot' else answer)(x, seconds, fade), os.path.join(to, 'sfx', f'{name}{k}.mp3'))
+            what = 'the shot, close' if name == 'gun_shot' else 'what the place gives back of it'
+            rows.append(f'| `sfx/{name}{k}.mp3` | ElevenLabs sound effects (Eleven text to sound v3): {what} (`tools/revolver_sounds.py`) | {ASKED[asked]} | {DATE} |')
+    if '--to' not in sys.argv:
+        path = os.path.join(ROOT, 'CREDITS.md')
+        with open(path, encoding='utf8') as fh:
+            lines = fh.read().split('\n')
+        ours = re.compile(r'\| `sfx/gun_(shot|body|open|wood|street|room|cellar|cave)\d')
+        lines = [line for line in lines if not ours.match(line)]
+        at = next(i for i, line in enumerate(lines) if 'sfx/gun_cock1.mp3' in line)
+        lines[at:at] = rows
+        with open(path, 'w', encoding='utf8') as fh:
+            fh.write('\n'.join(lines))
+    print(f'{len(rows)} written; now run python3 tools/audio_levels.py')
 
 
 if __name__ == '__main__':
