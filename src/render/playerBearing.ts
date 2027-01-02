@@ -12,6 +12,7 @@ export const BEARING = {
   off: 0.7, // ...and to stand easy again
   guard: 0.2, // for his boots to come to the guard's stance
   sheathe: 0.8, // for the sword-cane's blade to be put away when the fight is over (a blow or a parry has it out at once, and a guard home: he blocks with the cane whole)
+  bare: 0.3, // for it to be out again after a guard, while there is an oil on it
   back: { from: 2.0, to: 1.66, seconds: 0.17 }, // radians off ahead past which he steps backward, and within which he goes forward again; the time to change his feet
   kneel: { down: 0.95, up: 0.85, off: 0.45 }, // seconds to go down before an Elder Sign, to get up from the knee, and to come off it into a walk
 } as const;
@@ -32,6 +33,7 @@ export interface Doing {
   engaged: boolean; // he strikes, shoots, parries, guards or is struck, now
   blade: boolean; // what he does now is done with the blade out
   guard: boolean;
+  wet?: boolean; // there is a weapon oil on the sword-cane's blade: he keeps it out, for its sheath would wipe it (2026-12-29)
   drawn: boolean; // he is taken back the way he came, his face to it still (a gate that a fight shut on him: systems/gateWalk.ts)
   resting: boolean; // he kneels, rides or is in a scene: the fight is over
   way: number; // radians between where he faces and where he goes
@@ -43,9 +45,10 @@ const toward = (x: number, to: boolean, dt: number, up: number, down: number): n
 export function stepBearing(b: Bearing, dt: number, time: number, d: Doing): Bearing {
   if (d.engaged) b.until = time + BEARING.after;
   if (d.resting) b.until = -Infinity;
-  const fight = !d.resting && (d.locked || time < b.until);
+  const wet = !!d.wet && !d.resting;
+  const fight = !d.resting && (d.locked || wet || time < b.until);
   b.fight = toward(b.fight, fight, dt, BEARING.on, BEARING.off);
-  b.draw = d.blade ? 1 : d.guard ? 0 : toward(b.draw, fight && b.draw === 1, dt, BEARING.sheathe, BEARING.sheathe);
+  b.draw = d.blade ? 1 : d.guard ? 0 : toward(b.draw, wet || (fight && b.draw === 1), dt, BEARING.bare, BEARING.sheathe);
   b.guarding = toward(b.guarding, d.guard, dt, BEARING.guard, BEARING.guard);
   const aside = Math.abs(d.way);
   // only one who keeps his face to a foe, or to what will not have him, goes backward: turned loose he turns and runs

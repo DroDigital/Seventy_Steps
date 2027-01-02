@@ -131,7 +131,8 @@ const BOSS_FOG_FRAG = /* glsl */ `
 uniform vec3 uBase, uTop, uSpark, uGlow, uCentre;
 uniform vec4 uBreach;   // u, y, rx, ry (wall-local metres)
 uniform vec4 uBreachFx; // swirl, push, rim, closeProg
-uniform float uTime, uVis, uDensity, uSpeed, uMode, uShimmer, uShare, uWidth, uHeight, uHeld, uGlyph, uCapped;
+uniform float uTime, uVis, uDensity, uSpeed, uMode, uShimmer, uShare, uWidth, uHeight, uHeld, uGlyph, uCapped, uDim, uMoonRound;
+uniform vec3 uAmbient, uLightColor;
 varying vec3 vWorld;
 varying vec3 vLocal;
 varying vec3 vRight;
@@ -233,6 +234,7 @@ void main() {
   col *= mix(1.0, 0.78, jambHug * 0.75) * mix(0.84, 1.0, topHug);
   // Subtle warm response to the investigator's lantern on nearby mist folds (clamped so bright fog never blows out).
   float lamp = min(1.0, lanternAt(uLanternPos - vWorld));
+  if (uDim > 0.0) col *= mix(vec3(1.0), clamp(uAmbient * 1.2 + uLightColor * uMoonRound * 0.45 + uLanternColor * lamp * 0.9, 0.16, 1.0), uDim); // (dust with no light of its own: as light as the land it stands in, and the lantern's where that is near)
   col *= vec3(0.94) + uLanternColor * lamp * 0.16;
   if (uShimmer > 0.0) col = mix(col, 0.55 + 0.45 * cos(6.2832 * (n * 1.6 + uTime * 0.12 + vec3(0.0, 0.33, 0.67))), uShimmer * 0.6);
   if (uShare > 0.0) {
@@ -284,6 +286,10 @@ export function bossFogMaterials(theme: FogTheme, centre: { x: number; y: number
     uLanternColor: worldUniforms.uLanternColor,
     uLanternRange: worldUniforms.uLanternRange,
     uLanternDecay: worldUniforms.uLanternDecay,
+    uAmbient: worldUniforms.uAmbient,
+    uLightColor: worldUniforms.uLightColor,
+    uMoonRound: worldUniforms.uMoonRound,
+    uDim: { value: theme.dim ?? 0 },
     uBase: { value: v(theme.base) }, uTop: { value: v(theme.top) }, uSpark: { value: v(theme.sparks?.colour ?? [0, 0, 0]) }, uGlow: { value: v(theme.glyph ?? [0, 0, 0]) },
     uCentre: { value: new THREE.Vector3(centre.x, centre.y, centre.z) },
     uBreach: { value: new THREE.Vector4(0, 1.18, 0, 0) },

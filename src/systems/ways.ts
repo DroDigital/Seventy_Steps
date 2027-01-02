@@ -12,6 +12,7 @@
 import { story, t } from '../core/i18n';
 import type { V3 } from '../core/geom';
 import type { Hazard, Look } from '../data/arenaWays';
+import { WARD_AFFLICTIONS } from '../data/placeAfflictions';
 import { REGIONS } from '../data/regions';
 import { SIM } from '../data/tuning';
 import { along, pointAt, type WayPlan } from '../world/arenaWay';
@@ -233,7 +234,7 @@ function settle(g: Game, run: WayRun): void {
     if (g.frame < b.landAt) continue;
     run.bursts.splice(i, 1);
     g.events.emit('WardLanded', { at: { ...b.at }, radius: b.radius, look: b.look });
-    if (b.damage > 0) blast(g, b.at, b.radius, { player: b.damage, foe: [30, 0.15, 220], poise: WAYS.poise });
+    if (b.damage > 0) blast(g, b.at, b.radius, { player: b.damage, foe: [30, 0.15, 220], poise: WAYS.poise, carries: WARD_AFFLICTIONS[b.look] });
   }
 }
 

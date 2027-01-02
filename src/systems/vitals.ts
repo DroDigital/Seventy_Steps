@@ -2,6 +2,7 @@
 
 import { STANCE } from '../data/bossStance';
 import { COMBAT, SANITY } from '../data/tuning';
+import { breathInFrost } from './afflictions';
 import type { Game } from './components';
 import { keepScale } from './keepsakes';
 import { breathOf } from './lanternLight';
@@ -16,7 +17,7 @@ export function vitalsSystem(g: Game, dt: number): void {
     const pilot = pilotOf(g, id);
     const sprint = !!pilot?.sprinting; // (a companion's sprint drains its own: coop.ts)
     const unmoored = id === g.player.id && g.mind.band === 'unmoored'; // a mind come apart tires the body (round 23)
-    tickStamina(s, sprint ? 'sprint' : a?.move === 'guardBreak' ? 'broken' : a?.guard ? 'guard' : 'idle', dt, (unmoored ? SANITY.unmoored.stamina : 1) * (pilot ? asSeat(g, id, () => breathShare(g)) * breathOf(g, id) : 1), sprint ? keepScale(g, 'sprint') * asSeat(g, id, () => spentShare(g)) : 1);
+    tickStamina(s, sprint ? 'sprint' : a?.move === 'guardBreak' ? 'broken' : a?.guard ? 'guard' : 'idle', dt, (unmoored ? SANITY.unmoored.stamina : 1) * (pilot ? asSeat(g, id, () => breathShare(g)) * breathOf(g, id) * breathInFrost(g, id) : 1), sprint ? keepScale(g, 'sprint') * asSeat(g, id, () => spentShare(g)) : 1);
     if (pilot) windedAfter(pilot, s); // the bar's recovery clears it, a run asked for or not
   }
   for (const [id, po] of poise) {
