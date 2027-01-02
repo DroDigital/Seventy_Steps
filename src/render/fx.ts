@@ -10,10 +10,13 @@
  * at the edge of Unmoored now and then a tear, all of it in waves (`surge`, warpWaves.ts) and a ring sent out as a band is lost.
  */
 
+import { AIL_MOVES } from '../data/ailPicture';
 import { PRESSURE } from '../data/dreadPicture';
 import { WRONG_STARS } from '../data/skyAir';
+import type { AfflictionId } from '../data/afflictions';
 import { STRUCK_VIEW } from '../data/struckTuning';
 import { FX, RENDER, type Ramp } from '../data/tuning';
+import type { AilPicture } from './ailPicture';
 import { driftAt, ringAt, surgeAt } from './warpWaves';
 
 export const EFFECTS = [
@@ -39,6 +42,7 @@ export interface FxState {
   time?: number; // seconds of render time: the waves of the warp run on it (0 if none: a test's)
   pressure?: number; // 0..1 (round 80, pressure.ts): something presses on the mind; the picture's edges and the whispers lean toward madness by it, at any sanity
   daze?: number; // 0..1 (docs/IMPACT.md §4): how far his head swims from a blow on it (struckView.ts)
+  ails?: AilPicture; // what ails the investigator, as far as it has his picture (ailPicture.ts, 2027-01-02)
   pulseScale?: number; // 0..1 (round 80): the share of a full band change's ring the pulse is (a sudden large loss sends half of one); 1 if none
 }
 
@@ -74,6 +78,15 @@ export interface FxParams {
   detune: number; // cents
   wobble: number; // cents of drift around the detune
   distortion: number; // 0..1
+  shimmer: number; // UV units: how far the hot air about one who burns bends the picture
+  swim: number; // UV units: how far its edges swim for one who is poisoned
+  lean: number; // how far its uprights lean for one out of his mind
+  throb: number; // the share by which it is pressed inward on a beat of a bleeding heart
+  sick: number; // 0..1: how sallow its lights are
+  pale: number; // 0..1: how far it has paled with the blood lost
+  cold: number; // 0..1: how much of its colour the cold has taken
+  second: number; // 0..1: how much of a second exposure lies over it (secondSight.ts)
+  apart: number; // 0..1: the surge that throws the two apart
   mind: number; // 0..1: how far the creatures slip, a texel or two at a time, and their eyes swell (round 83: the warp's onset; shaders/sprite.ts)
 }
 
@@ -85,7 +98,7 @@ export const EFFECT_PARAMS: Record<EffectId, readonly (keyof FxParams)[]> = {
   fog: ['fogNear', 'fogFar'],
   isolate: ['desaturate', 'anomalyStress'],
   quantize: ['ditherSpread'],
-  warp: ['ripple', 'chroma', 'ghost', 'tear', 'shock', 'mind'],
+  warp: ['ripple', 'chroma', 'ghost', 'tear', 'shock', 'mind'], // (and what ails him, which no sanity moves: `ails`)
   displace: ['displace'],
   lens: ['fovBreatheDeg', 'skew'],
   dread: ['blur', 'strange', 'spin'],
@@ -96,6 +109,27 @@ export const STEADY: readonly EffectId[] = ['pixelate', 'snap'];
 
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 const at = (r: Ramp, t: number): number => r[0] + (r[1] - r[0]) * t;
+/** What ails him, as far as it moves the picture: within the cap, as all that a failing sight does. */
+function ailing(a: AilPicture | undefined, k: number): Pick<FxParams, 'shimmer' | 'swim' | 'lean' | 'throb' | 'sick' | 'pale' | 'cold' | 'second' | 'apart'> & { blur: number; chroma: number; stills: number } {
+  const { burn, poison, frost, bleed, delirium } = AIL_MOVES;
+  const of = (kind: AfflictionId, surge = 0): number => (a ? a.seen[kind] * (1 - a.wash[kind]) * (1 + surge * a.took[kind]) * k : 0);
+  const slow = 0.5 + 0.5 * Math.sin((a?.clock ?? 0) * 0.83); // (a sick man's sight goes out of focus and comes back)
+  return {
+    shimmer: burn.shimmer * of('burn', burn.takes),
+    swim: poison.swim * of('poison', poison.takes),
+    lean: delirium.lean * of('delirium', delirium.takes * 0.5),
+    throb: bleed.throb * of('bleed', 0.8) * (a?.beat ?? 0),
+    sick: poison.sick * of('poison'),
+    pale: bleed.pale * of('bleed') * (a?.spent ?? 0),
+    cold: frost.cold * of('frost'),
+    second: delirium.second * of('delirium'),
+    apart: (a?.took.delirium ?? 0) * k,
+    blur: poison.blur * of('poison') * (0.35 + 0.65 * slow),
+    chroma: delirium.chroma * of('delirium', delirium.takes),
+    stills: 1 - frost.stills * of('frost'),
+  };
+}
+
 const smooth = (a: number, b: number, x: number): number => {
   const k = clamp01((x - a) / (b - a));
   return k * k * (3 - 2 * k);
@@ -147,6 +181,7 @@ export function computeFx(s: FxState): FxParams {
   const ring = ringAt(clamp01(s.pulse ?? 0));
   const daze = clamp01(s.daze ?? 0) * clamp01(s.cap);
   const swim = STRUCK_VIEW.daze;
+  const ails = ailing(on.warp ? s.ails : undefined, clamp01(s.cap));
   return {
     stress: t,
     felt,
@@ -163,22 +198,31 @@ export function computeFx(s: FxState): FxParams {
     anomalyStress: at(FX.anomalyStress, seen),
     quantize: on.quantize,
     ditherSpread: at(FX.ditherSpread, seen),
-    ripple: on.warp ? at(FX.ripple, wf) + FX.pulseRipple * pulse + swim.ripple * daze : 0,
-    chroma: on.warp ? at(FX.chroma, wf) + FX.pulseChroma * pulse + swim.chroma * daze : 0,
+    ripple: on.warp ? (at(FX.ripple, wf) + FX.pulseRipple * pulse + swim.ripple * daze) * ails.stills : 0, // (the cold stills it)
+    chroma: on.warp ? at(FX.chroma, wf) + FX.pulseChroma * pulse + swim.chroma * daze + ails.chroma : 0,
     displace: on.displace ? at(FX.displace, w) : 0,
     ghost: on.warp ? Math.max(at(FX.ghost, wf), swim.ghost * daze) : 0,
     tear: on.warp ? smooth(FX.tearFrom, 1, t) * smooth(0.7, 1, surgeAt(s.time ?? 0, t)) : 0,
     surge,
     shock: on.warp ? ring.strength * clamp01(s.cap) * FX.shock * scale : 0,
     shockAt: ring.radius,
-    blur: on.dread ? Math.max(at(FX.blur, smooth(FX.dreadFrom, 1, feltDread)), swim.blur * daze) : 0,
+    blur: on.dread ? Math.max(at(FX.blur, smooth(FX.dreadFrom, 1, feltDread)), swim.blur * daze, ails.blur) : 0,
     strange: on.dread ? at(FX.strange, smooth(FX.dreadFrom, 1, t)) : 0, // the stars follow the mind itself, not the pressure on it: a blow at full sanity leaves them be (2026-11-23)
     spin: on.dread ? spinOf(t) : 0, // and so does their spin (2026-11-25)
-    fovBreatheDeg: on.lens ? at(FX.fovBreatheDeg, wf) : 0,
+    fovBreatheDeg: on.lens ? at(FX.fovBreatheDeg, wf) * ails.stills : 0,
     skew: on.lens ? at(FX.skew, wf) : 0,
     detune: at(FX.detune, t),
     wobble: at(FX.wobble, t),
     distortion: at(FX.distortion, t),
+    shimmer: ails.shimmer,
+    swim: ails.swim,
+    lean: ails.lean,
+    throb: ails.throb,
+    sick: ails.sick,
+    pale: ails.pale,
+    cold: ails.cold,
+    second: ails.second,
+    apart: ails.apart,
     mind: on.warp ? onsetOf(t) : 0,
   };
 }

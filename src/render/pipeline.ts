@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { FX, RENDER, SETTINGS } from '../data/tuning';
+import { createAilLens, type AilLens } from './ailLens';
 import { createBloom } from './bloom';
 import { createGrounding, type Grounding } from './grounding';
 import { createLanternShadow, type LanternShadow } from './lanternShadow';
@@ -25,6 +26,7 @@ import { drawEyeLights, eyeLightsIn, lightsInMist, sizeEyeLights } from './eyeLi
 import { createRainPass, type RainPass } from './rainPass';
 import { createReflection, type Reflection } from './reflection';
 import { createMoonShadow, type MoonShadow } from './moonShadow';
+import { createSecondSight, type SecondSight } from './secondSight';
 import { createSkyMap } from './skyMap';
 import { createPassage, type Passage } from './passage';
 import { createPostPass, type PostPass } from './postPass';
@@ -54,6 +56,9 @@ export interface Pipeline {
   passage: Passage;
   /** The rain, in a picture of its own laid over the mist (2026-12-31): told of the dungeons' roofs. */
   rain: RainPass;
+  /** What the investigator's afflictions lay on the lens (2027-01-02), and the second exposure of one out of his mind: both told of him before a frame is drawn. */
+  ails: AilLens;
+  second: SecondSight;
   /** What it draws over the world's picture and out of it: scenes of its own. */
   readonly passes: readonly THREE.Object3D[];
   /** Internal render size in pixels (low-res target, or full canvas when pixelation is off). */
@@ -140,6 +145,8 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const moments = createMoments();
   const rain = createRainPass(target.depthTexture!, post.uniforms, RENDER.width, RENDER.height);
   post.uniforms.tRain.value = rain.texture;
+  const second = createSecondSight(post, target.depthTexture, RENDER.width, RENDER.height);
+  const ails = createAilLens(post);
   lightsInMist(post.uniforms);
   veilsInMist(post.uniforms);
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
@@ -198,6 +205,8 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
     renderer.setRenderTarget(picture);
     renderer.render(post.scene, post.camera);
+    second.draw(renderer, picture);
+    ails.draw(renderer, picture);
     show();
   };
   const show = (): void => {
@@ -210,7 +219,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     root.traverse((o) => {
       for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
     });
-  const passes = [lamps.scene, ...skyMap.scenes, ...grounding.scenes, ...rain.scenes, post.scene, ...passage.scenes, present.scene];
+  const passes = [lamps.scene, ...skyMap.scenes, ...grounding.scenes, ...rain.scenes, post.scene, ...second.scenes, ...ails.scenes, ...passage.scenes, present.scene];
   const compile = async (scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
     const roots = [scene, castSilhouettes.scene, solidAhead(), ...passes]; // (round 94: the foes' shapes in the shadow maps too)
     await Promise.all(roots.map((root) => renderer.compileAsync(root, camera)));
@@ -228,6 +237,8 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     mirror,
     rain,
     passage,
+    ails,
+    second,
     passes,
     size,
     get dpr() {
@@ -293,6 +304,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       bloom.setSize(w, h);
       grounding.setSize(w, h);
       rain.setSize(w, h);
+      second.setSize(w, h);
       reflection.setSize(w, h); // the sea's mirror and a hall's are sized from the picture, as the picture is
       mirror.setSize(w, h);
       passage.setSize(w, h);

@@ -43,6 +43,8 @@ uniform vec3 uInk; // the realm's grade (data/looks.ts): four colours, each norm
 uniform vec3 uShade;
 uniform vec3 uMid;
 uniform vec3 uHigh;
+uniform vec4 uAilWarp; // what ails him moves the picture (2027-01-02: data/ailPicture.ts), in UV: x the hot air about him, y how its edges swim, z how its uprights lean, w how it is pressed on a beat
+uniform vec3 uAilTone; // and its colours: x how sallow its lights are, y how it has paled, z how much of it the cold has taken
 uniform vec4 uHurt; // the investigator's recent wound: x strength, yz the screen direction it came from
 uniform vec2 uFaint; // near death: x how red the edge of the picture is, y how much of its colour the picture has lost
 uniform float uFade; // a fall into the dark (round 54): 0..1 to black, the edges first
@@ -136,6 +138,34 @@ vec3 plunge(vec3 col, vec2 uv) {
   float edge = length(uv - 0.5) * 1.6; // 0 at the middle, a little over 1 in the corners
   float dark = clamp(uFade * 1.35 - (1.0 - edge) * 0.35, 0.0, 1.0);
   return col * (1.0 - dark * dark * (3.0 - 2.0 * dark));
+}
+
+// What ails him, as far as it moves the picture (2027-01-02). Nothing of it is felt in the middle, where a fight is read. \`ca\`: from the middle, in picture heights.
+vec2 ailPush(vec2 ca, float r) {
+  vec2 push = vec2(0.0);
+  float rim = smoothstep(0.14, 0.5, r);
+  if (uAilWarp.x > 0.0) { // hot air: it goes up, quickest and thickest from below, and bends what is behind it
+    float hot = rim * max(1.0 - smoothstep(-0.5, 0.12, ca.y), 0.75 * smoothstep(0.42, 0.88, abs(ca.x)));
+    float big = vnoise(vec2(ca.x * 7.0, ca.y * 9.0 - uTime * 1.7)) * 2.0 - 1.0;
+    float small = vnoise(vec2(ca.x * 21.0 + big, ca.y * 24.0 - uTime * 3.9)) * 2.0 - 1.0;
+    push += vec2(big + 0.7 * small, -0.9 - 0.9 * big) * uAilWarp.x * hot;
+  }
+  if (uAilWarp.y > 0.0) { // sick: the picture rolls like a deck, and its edges swim out of step with one another
+    float t = uTime * 1.3;
+    push += vec2(sin(t + ca.y * 3.1), 0.7 * sin(t * 0.73 + ca.x * 2.3 + 1.0)) * uAilWarp.y * rim;
+    push += vec2(-ca.y, ca.x) * uAilWarp.y * 1.4 * sin(uTime * 0.61);
+  }
+  if (uAilWarp.z > 0.0) push.x += (ca.y * (0.75 + 0.25 * sin(uTime * 0.47)) + 0.35 * ca.x * ca.y * sin(uTime * 0.31)) * uAilWarp.z; // out of his mind: no upright stands
+  return push - ca * vec2(uRes.y / uRes.x, 1.0) * uAilWarp.w; // bleeding: pressed inward on each beat
+}
+// And its colours.
+vec3 ailTone(vec3 col, float r) {
+  if (uAilTone.x + uAilTone.y + uAilTone.z <= 0.0) return col;
+  float l = dot(col, LUMA);
+  float rim = 0.4 + 0.6 * smoothstep(0.15, 0.6, r);
+  col = mix(col, l * vec3(1.14, 1.05, 0.52), uAilTone.x * smoothstep(0.1, 0.55, l) * rim); // the lights alone go sallow
+  col = mix(col, (l + 0.035) * vec3(1.05, 1.0, 0.94), uAilTone.y * rim);
+  return mix(col, l * vec3(0.9, 1.0, 1.13), uAilTone.z * rim);
 }
 
 ${STONE_GAZE_GLSL}
@@ -238,7 +268,7 @@ void main() {
     float d = (r - uShock.y) / 0.075;
     push += (ca / max(r, 1e-3)) * vec2(uRes.y / uRes.x, 1.0) * exp(-d * d) * uShock.x;
   }
-  uv += push;
+  uv += push + ailPush(ca, r);
   if (uTear > 0.0) {
     float band = floor(uv.y * uRes.y / 9.0);
     float beat = floor(uTime * 7.0);
@@ -319,7 +349,7 @@ void main() {
     air = air * (1.0 - rain.a) + rain.rgb;
     eyes = max(0.0, max(max(rain.r, rain.g), rain.b) - 1.5 * rain.a) / max(max(max(air.r, air.g), air.b), 0.02);
   }
-  vec3 seen = faint(hurt(air, uv), uv);
+  vec3 seen = faint(hurt(ailTone(air, r), uv), uv);
   bool stone = crusted(seen, uv); // the plates of stone over the edges of sight, whoever stands behind them: they are the lens's own, and keep their grey as a body keeps its colours
   vec3 col = pow(plunge(seen, uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
   if (uQuantize > 0.5) {

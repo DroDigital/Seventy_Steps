@@ -105,6 +105,8 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uShade: { value: new THREE.Vector3(...shade) },
     uMid: { value: new THREE.Vector3(...mid) },
     uHigh: { value: new THREE.Vector3(...high) },
+    uAilWarp: { value: new THREE.Vector4(0, 0, 0, 0) }, // what ails the investigator: how it moves the picture, and what it does to its colours (data/ailPicture.ts; 2027-01-02)
+    uAilTone: { value: new THREE.Vector3(0, 0, 0) },
     uHurt: { value: new THREE.Vector4(0, 0, 0, 0) },
     uFaint: { value: new THREE.Vector2(0, 0) }, // near death (hurtFx.ts; round 23)
     uFade: { value: 0 }, // a fall into the dark (hurtFx.ts; round 54)
@@ -203,4 +205,6 @@ export function updatePostUniforms(post: PostPass, fx: FxParams, time: number, r
   u.uQuantize.value = fx.quantize ? 1 : 0;
   u.uDither.value = fx.ditherSpread;
   u.uBlur.value = fx.blur;
+  u.uAilWarp.value.set(fx.shimmer, fx.swim, fx.lean, fx.throb);
+  u.uAilTone.value.set(fx.sick, fx.pale, fx.cold);
 }

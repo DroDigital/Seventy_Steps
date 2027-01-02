@@ -81,6 +81,3 @@ export const AIL_FX = {
   delirium: { motes: 7, eyes: 3 },
   bite: { weak: 9, turned: 5 },
 } as const;
-
-/** How near an anomaly the picture has the investigator while delirium holds them (`FxState.anomalyProximity`): as in the thick of a bank of dream. */
-export const AIL_PICTURE = 0.8;
