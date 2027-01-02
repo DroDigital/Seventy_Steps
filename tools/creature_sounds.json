@@ -8364,6 +8364,27 @@
     }
    ]
   },
+  "being_from_beyond.drift": {
+   "kind": "cast",
+   "takes": [
+    {
+     "id": "vYYChHJutkG6B2gIF0DU",
+     "prompt": "A man-sized mass of wet jelly slides slowly over and through something, a long continuous wet slither with soft sucking, bubbling squelches and a gelatinous quiver, glistening mid-range detail, it swells as it passes close and then draws away with a sticky suck, close, dry foley recording, no voice, no music, no splash",
+     "seconds": 2.2,
+     "date": "2027-01-02",
+     "length": 1.82,
+     "loud": -15.0
+    },
+    {
+     "id": "KXonGZXCai638JKQaMqQ",
+     "prompt": "A man-sized mass of wet jelly slides slowly over and through something, a long continuous wet slither with soft sucking, bubbling squelches and a gelatinous quiver, glistening mid-range detail, it swells as it passes close and then draws away with a sticky suck, close, dry foley recording, no voice, no music, no splash",
+     "seconds": 2.2,
+     "date": "2027-01-02",
+     "length": 1.48,
+     "loud": -15.0
+    }
+   ]
+  },
   "thousand_young.call": {
    "kind": "voice",
    "takes": [

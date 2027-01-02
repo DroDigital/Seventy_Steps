@@ -11,7 +11,7 @@ import type { Game } from '../../systems/components';
 import { seaHeight } from '../../world/seaSurface';
 import { inDungeon, surface } from '../../world/terrain';
 import { SEA } from '../sea';
-import { waterOver } from '../wading';
+import { waterOver } from '../../systems/wet';
 import { worldUniforms } from '../worldMaterial';
 import { FLECK, type Flecks } from './flecks';
 import type { Wonder } from './wonder';

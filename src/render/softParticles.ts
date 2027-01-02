@@ -89,13 +89,20 @@ export function drawnSoftly(mesh: THREE.Mesh): THREE.Mesh {
 /** Those of them that are seen in `scene`. */
 export function softenedIn(scene: THREE.Object3D): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];
+  const all = new Set<THREE.Object3D>();
   for (const ref of softened) {
     const mesh = ref.deref();
-    if (!mesh) softened.delete(ref);
-    if (!mesh) continue;
-    let [top, seen]: [THREE.Object3D, boolean] = [mesh, mesh.visible];
-    while (seen && top.parent) seen = (top = top.parent).visible;
-    if (seen && top === scene) out.push(mesh);
+    if (mesh) all.add(mesh);
+    else softened.delete(ref);
+  }
+  for (const mesh of all) {
+    let [top, seen, within] = [mesh, mesh.visible, false];
+    while (seen && top.parent) {
+      top = top.parent;
+      seen = top.visible;
+      within ||= all.has(top); // (one that hangs from another is drawn with it)
+    }
+    if (seen && !within && top === scene) out.push(mesh as THREE.Mesh);
   }
   return out;
 }
@@ -113,9 +120,13 @@ export function drawSoft(renderer: THREE.WebGLRenderer, target: THREE.WebGLRende
   depth.copy(renderer, camera);
   const softly = (metres: number): void => {
     for (const m of shown) {
-      const { uniforms } = m.material as THREE.ShaderMaterial;
-      uniforms.uSoftDepth!.value = depth.texture;
-      uniforms.uSoft!.value = metres;
+      m.traverse((o) => {
+        for (const { uniforms } of [(o as Partial<THREE.Mesh>).material ?? []].flat() as THREE.ShaderMaterial[]) {
+          if (!uniforms?.uSoft) continue;
+          uniforms.uSoftDepth!.value = depth.texture;
+          uniforms.uSoft.value = metres;
+        }
+      });
     }
   };
   softly(PARTICLE_SOFT);

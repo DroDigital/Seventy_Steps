@@ -18,8 +18,8 @@ export function stairLens(g: Game, dt: number): number {
   if (share !== null && g.lock.target === null && g.player.listening === null && !g.player.falling && dungeonRoomAt(at.x, at.z)?.room.def.gulf && !hunted(g)) {
     want = lens.back * Math.min(1, Math.max(0, (share - lens.from) / (lens.whole - lens.from)));
   }
-  const now = rig.drawn ?? 0;
-  rig.prevDrawn = now;
-  rig.drawn = Math.abs(want - now) < 1e-4 ? want : now + (want - now) * Math.min(1, dt * (want > now ? lens.out : lens.in));
-  return rig.drawn;
+  const now = rig.stairs ?? 0;
+  rig.prevStairs = now;
+  rig.stairs = Math.abs(want - now) < 1e-4 ? want : now + (want - now) * Math.min(1, dt * (want > now ? lens.out : lens.in));
+  return rig.stairs;
 }

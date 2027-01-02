@@ -65,6 +65,7 @@ describe("the lantern's shafts in the mist (round 116)", () => {
     'a person': /^(FIGURE_|FITTED_|PLAYER_)/,
     'the land, near': /^(SNOW|SNOW_ALONE|LAID_GROUND|SHORE|NEAR_SHADE)$/,
     'a built thing, near': /^(CARVED|PANES|BAKED_GLOW|FOLIAGE|WAKE|NEAR_SHADE)$/,
+    'a blade with an oil on it': /^(FIGURE_|FITTED_|PLAYER_|BLADE_OIL$)/, // (2026-12-29: shaders/ailed.ts)
     'a mirror': /^SURF_MIRROR$/,
     'a globe': /^GLOBE_ORB$/,
     'a plant': /^(PLANTED|FOLIAGE|NEAR_SHADE)$/, // (2027-01-02: a plant that has a way of its own: shaders/ways.ts)

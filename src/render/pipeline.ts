@@ -32,6 +32,7 @@ import { createPresent } from './present';
 import { castSilhouettes } from './silhouetteCasters';
 import { halosIn } from './halos';
 import { createSoftDepth, drawSoft, softenedIn } from './softParticles';
+import { veilsInMist } from './veilDepth';
 import type { StepThrough } from './stepThrough';
 import { worldUniforms } from './worldMaterial';
 
@@ -140,6 +141,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const rain = createRainPass(target.depthTexture!, post.uniforms, RENDER.width, RENDER.height);
   post.uniforms.tRain.value = rain.texture;
   lightsInMist(post.uniforms);
+  veilsInMist(post.uniforms);
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
 

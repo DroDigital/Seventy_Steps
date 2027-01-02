@@ -8,21 +8,11 @@
 
 import type { V3 } from '../core/geom';
 import type { Entity } from '../core/ecs';
-import { REALITY, WORLD } from '../data/tuning';
 import { WADING } from '../data/waterTuning';
 import type { Game } from '../systems/components';
-import { standingWater } from '../world/marsh';
-import { inDungeon } from '../world/terrain';
+import { waterOver } from '../systems/wet';
 import { MODEL_STEPS, stepReader, type ModelStep } from './models/modelSteps';
 import { addRipple } from './seaRipples';
-
-/** The height of the water a body at (x, z) stands in, or null: a horror's flood first, then a court's water, then the sea's. */
-export function waterOver(g: Game, x: number, z: number): number | null {
-  const f = g.reality.floodAt;
-  if (f && g.reality.flood > 0.01 && Math.hypot(x - f.x, z - f.z) < f.radius + 2) return f.y - 0.1 + REALITY.floodDepth * g.reality.flood;
-  if (!g.overworld || inDungeon(x, z)) return null; // (a dungeon's floor is dry to them, however deep it lies)
-  return standingWater(x, z) ?? WORLD.seaLevel;
-}
 
 export interface Wading {
   update(eye: V3, time: number, clock: number): void;

@@ -582,6 +582,7 @@ export const CAST = {
 /** The track of a blow (render/swingTrails.ts; round 83). */
 export const SWING_TRAIL = {
   samples: 14, // the last few edges kept
+  between: 4, // parts the ribbon is rounded into from one of them to the next
   life: 0.2, // seconds a sample lasts
   alpha: 0.55, // its brightness when laid
   width: 0.45, // metres of the weapon's length, back from its point, that the ribbon spans

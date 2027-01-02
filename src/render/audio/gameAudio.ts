@@ -66,6 +66,7 @@ import { createCreatureVoices } from './creatureVoices';
 import { createAttackAudio } from './attackAudio';
 import { createStormAudio } from './stormAudio';
 import { createWayAudio } from './wayAudio';
+import { createAilAudio } from './ailAudio';
 import { createTrapAudio } from './trapAudio';
 import { createJourneyAudio, leaps, musicUnder, type JourneyEar } from './journeyAudio';
 import { overWater } from './deepBus';
@@ -169,6 +170,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
   const mounts = createMountAudio(g, recipe, sampler, createMountBed(e, sampler)); // round 50: a ride heard, the hoofbeats the gait's own
   const ship = __DEMO__ ? null : createShipAudio(e, g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o), place); // 2026-12-23: the Alert
   createStormAudio(g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o)); // round 52: a bolt on the ground, its ring and its crack
+  createAilAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // 2026-12-29: the afflictions and the holds
   createTrapAudio(g, recipe); // 2026-11-27: the dungeons' traps, their warnings and strokes
   createWayAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // round 62: the wards, vents and waves of a way, and what is heard under its omens
   createAttackAudio(g, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o));

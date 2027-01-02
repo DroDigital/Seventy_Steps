@@ -13,6 +13,7 @@ import { createRng, hash2, type Rng } from '../core/rng';
 import { ARENA_WAYS } from '../data/arenaWaysAll';
 import { REGION_LAYOUTS, type RegionLayout } from '../data/regionFeatures';
 import { LANDLESS, type RegionDef } from '../data/regions';
+import { POSTING } from '../data/openGround';
 import { WORLD } from '../data/tuning';
 import { reach } from './arenaDecor';
 import { clearsFor, clearsRite, nearPath, planWay, wayProps, type WayPlan } from './arenaWay';
@@ -23,6 +24,7 @@ import { FEATURE_KINDS, FEATURE_RADIUS, featureProps, type Feature } from './fea
 import { worldLayout, type SpawnPoint } from './placements';
 import { planSpawns, settleSpawns } from './planSpawns';
 import { thinLand } from './crowds';
+import { peopleOpenGround, type Quiet } from './openGround';
 import { sealWings } from './sealWings';
 import { BUILT, clearHouses, propsMeet } from './footprints';
 import { harbourProps, harboursOf, inHarbourWay, landingPaths, onPath } from './piers';
@@ -192,6 +194,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
   thinLand(region, spawns); // (2026-12-25: and where the land's posts crowd each other, or a place's guard, some are left out: nothing else moves)
   const shutIns = planShutIns(region, props, spawns); // (2026-12-27: and the houses somebody is shut up in, their way in cleared and the posts about it given up)
+  peopleOpenGround(region, { features, roads, props, open, quiet: quietOf(towns, pois.sites, traders, shutIns, civics) }, spawns); // (2026-12-29: and single creatures over the ground between, on a stream of their own: openGround.ts)
   layNurseLogs(region.id, props, roads, (x, z, m) => open(x, z) && offSites(x, z, m) && spawns.every((s) => Math.hypot(s.at.x - x, s.at.z - z) > m + 2.5) && features.every((f) => f.kind === 'grove' || Math.hypot(f.x - x, f.z - z) > f.r + 2)); // (2027-01-01: great trunks long down, by Vermont's roads)
   const planted = planGroves(region, { props, spawns, roads, sites: pois.sites, doors: mouths, found: [ // (2027-01-01: and a planted realm's groves, last of all, on a stream of their own: nothing else has moved by them)
     ...towns.map((t) => ({ x: t.x, z: t.z, r: t.radius + 3 })), ...features.map((f) => ({ x: f.x, z: f.z, r: f.r + 3 })), ...pois.sites.map((s) => ({ x: s.x, z: s.z, r: Math.min(s.r, 14) + 4 })),
@@ -208,6 +211,17 @@ function buildPlan(region: RegionDef): RegionPlan {
   plan.civics = civics;
   fill(plan);
   return plan;
+}
+
+/** Where nobody of the open ground stands: at a place that is looked at, by a lamp or a lit door, about the middle of a town, and in a haven. */
+function quietOf(towns: readonly (XZ & { radius: number; town: { haven?: boolean } })[], pois: readonly PoiSite[], traders: readonly TraderSpot[], shutIns: readonly ShutInSpot[], civics: readonly CivicSite[]): Quiet[] {
+  return [
+    ...towns.map((t) => ({ x: t.x, z: t.z, clear: t.town.haven ? t.radius + POSTING.lit : POSTING.middle })),
+    ...pois.map((p) => ({ x: p.x, z: p.z, clear: p.r + POSTING.place })),
+    ...traders.map((t) => ({ x: t.x, z: t.z, clear: POSTING.lit })),
+    ...shutIns.map((s) => ({ ...s.step, clear: POSTING.lit })),
+    ...civics.map((c) => ({ x: c.x, z: c.z, clear: c.r + 2 })),
+  ];
 }
 
 function placeFeatures(layout: RegionLayout, rect: Rect, rng: Rng, roads: readonly Road[], occ: Occupancy, props: Prop[]): Feature[] {

@@ -7,6 +7,7 @@ import { CAMERA, SLUMBER } from '../data/tuning';
 import { QUIET } from '../data/uiMood';
 import { anchorClearance, anchorPoint, boomDir, clearBoom, followY, hangPoint, lensPosition } from '../systems/camera';
 import type { Game } from '../systems/components';
+import { waterOver } from '../systems/wet';
 import { roofedAt } from '../world/terrain';
 
 /**
@@ -27,7 +28,7 @@ export function placeCamera(camera: PerspectiveCamera, g: Game, alpha: number, c
     pivot.x += lerp(rig.prevShare?.x ?? rig.share.x, rig.share.x);
     pivot.z += lerp(rig.prevShare?.z ?? rig.share.z, rig.share.z);
   }
-  if (rig.drawn) pivot.y += lerp(rig.prevDrawn ?? rig.drawn, rig.drawn) * SLUMBER.gulf.lens.lift; // (on the open flights of the Stairs of Slumber: systems/stairLens.ts)
+  if (rig.stairs) pivot.y += lerp(rig.prevStairs ?? rig.stairs, rig.stairs) * SLUMBER.gulf.lens.lift; // (on the open flights of the Stairs of Slumber: systems/stairLens.ts)
   const yaw = rig.prevYaw + wrapAngle(rig.yaw - rig.prevYaw) * alpha;
   const lead = lerp(rig.prevLead, rig.lead);
   const rise = lerp(rig.prevRise, rig.rise);
@@ -42,7 +43,7 @@ export function placeCamera(camera: PerspectiveCamera, g: Game, alpha: number, c
   }
   // Interpolation can leave the lens beyond a newly encountered wall or ceiling even after the simulated boom has pulled in.
   dist = clearBoom(g.world, read, yaw, pitch, dist);
-  const lens = lensPosition(g.world, base, yaw, pitch, dist);
+  const lens = lensPosition(g.world, base, yaw, pitch, dist, (x, z) => waterOver(g, x, z));
   camera.position.set(lens.x, lens.y, lens.z);
   if (dist < 1e-6 && Math.abs(lens.y - base.y) < 1e-6) {
     const d = boomDir(yaw, pitch);

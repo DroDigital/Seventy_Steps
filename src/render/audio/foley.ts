@@ -3,7 +3,7 @@
  * investigator's footsteps, one a stride, on what they walk on (the sea's shallows, a dungeon's stone,
  * a road, open ground); the whoosh of every blow a moment before it lands (the investigator's cuts
  * and swings, a creature's lower the bigger it is); a roll's tumble and a backstep's scuffs; the
- * Laudanum's cork and its swallow, the Reagent's needle, a flask lobbed and burst, a guard taken up, an arm taken
+ * Laudanum's cork and its swallow, the Reagent's needle, a flask lobbed and burst, an oil laid along the blade, a guard taken up, an arm taken
  * up, an arm reinforced, a knee bent and risen from (round 40: each placed on its move's own frames, data/foleySounds.ts
  * HAND_FRAMES); read-only on the simulation. Round 83: the footsteps are understated (quieter at every
  * pace, a lilt between the feet, no two alike, the bright recordings dulled: data/footSounds.ts `STEP_VOICE`) and a room that answers a
@@ -118,6 +118,8 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
   let [fell, walkFrom, plantedAt, lastLevel, planted] = [-1e9, -1e9, -1e9, 0, true]; // the last footfall, the first of its walk, the last plant, the last step's level, and whether the walk's end is heard
   const play = (id: SampleSetId, gain = 1, pan = 0, pitch = 1, lowpass?: number, echoes?: SampleEcho[], life?: SampleLife): boolean => sampler.play(SAMPLE_SETS[id], { gain, pan, pitch, lowpass, echoes, ...(life ? { life } : {}) });
   const hand = (id: keyof typeof HANDS, gain = 1): boolean => recipe(`hands:${id}`, HANDS[id], { gain: CLASS_GAIN[id === 'burst' || id === 'deflagrate' || id === 'anvil' ? 'impact' : 'hands'] * gain });
+  g.events.on('OilChosen', () => void hand('bottles', 0.8)); // (2026-12-29: which weapon oil is next...
+  g.events.on('OilSpent', () => void hand('dried', 0.8)); // ...and the one on the blade worn off)
   g.events.on('SaltChosen', ({ salt }) => void hand(salt ? 'paper' : 'fold', 0.8)); // (2026-12-23: the next flask's salt, or none)
   g.events.on('LanternOilChosen', ({ oil }) => void hand(oil ? 'flask' : 'fold', 0.8)); // (2026-12-28: the next oil for the lantern, or none)
   let [arm, edge, knee]: [string, number, boolean | null] = [g.player.weapon, reinforcement(), null]; // what is in hand, how far it is reinforced, whether they kneel: heard to change
@@ -209,6 +211,8 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
         if (a.move === 'inject' && reached(HAND_FRAMES.inject.plunger, a.frame, prev)) hand('plunger');
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.glug, a.frame, prev)) hand('glug');
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.lob, a.frame, prev)) hand('lob');
+        if (a.move === 'coat' && reached(HAND_FRAMES.coat.stopper, a.frame, prev)) hand('stopper');
+        if (a.move === 'coat' && reached(HAND_FRAMES.coat.cloth, a.frame, prev)) hand('cloth');
         lanternHands(g, a.move, a.frame, prev, play);
       }
       const tell = !player && prev === null && a.frame < 8 ? tellSound(g.ecs.c.dread.get(id)?.id, a.move) : undefined; // a bone dug out, a meep before the glibber
