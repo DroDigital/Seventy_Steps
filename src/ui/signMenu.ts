@@ -38,6 +38,7 @@ import { chips, count, meter, price, resources, type Chip } from './menuChips';
 import { igniteRow } from './menuFx';
 import { icon } from './leafArt';
 import { plateIcon, plateOf, regionPlate } from './plates';
+import type { ReadFirst } from './readEntry';
 import { SIGNS, type SignName } from './signs';
 import { keyLayout } from '../core/bindings';
 import { bodyInspect, createInspector, gunInspect, mindInspect, tagInspect, weaponInspect, type InspectSpec } from './signInspector';
@@ -64,8 +65,8 @@ export interface SignMenu {
   readonly open: boolean;
 }
 
-/** `go` makes a long jump under the veil (journeys.ts). */
-export function createSignMenu(g: Game, go: (words: string, jump: () => void, line?: string, region?: string) => void): SignMenu {
+/** `go` makes a long jump under the veil (journeys.ts); `first`: what is read before the menu opens, if there is anything (ui/readEntry.ts). */
+export function createSignMenu(g: Game, go: (words: string, jump: () => void, line?: string, region?: string) => void, first: ReadFirst = () => false): SignMenu {
   const screen = createScreen(3, '#050506cc');
   screen.onClose = () => void (g.player.kneeling = null); // rested at the stone, they rise when the menu is left, not when they next move (round 29)
   const close = (): void => screen.close();
@@ -313,17 +314,23 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     return p;
   };
 
+  let reads = false; // his own page is read first: he kneels here already, and is as safe as he will be under the menu
+  const show = (): void => {
+    reads = false;
+    screen.show(main);
+    screen.pulse?.();
+    void refreshMountEntitlement(g).then(() => { if (screen.open) main.redraw?.(); });
+  };
   g.events.on('Rested', () => {
     g.sheltered = true; // at once: this menu opens within the step that rests here, so the rest of that step holds the investigator safe too
     tab = 0;
     said = false;
-    screen.show(main);
-    screen.pulse?.();
-    void refreshMountEntitlement(g).then(() => { if (screen.open) main.redraw?.(); });
+    reads = true;
+    if (!first(show)) show();
   });
   return {
     get open() {
-      return screen.open;
+      return reads || screen.open;
     },
   };
 }

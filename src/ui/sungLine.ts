@@ -5,7 +5,7 @@
  * The tale's own words in English; in another language as they would be sung in it (data/lang/story/outside/sung.ts). `sungWords` is pure.
  */
 
-import { story } from '../core/i18n';
+import { localeId, story } from '../core/i18n';
 import { NOTES_OF, SUNG_AFTER, type ClaimAgain } from '../data/claimNights';
 import { RHYME } from '../data/claimSong';
 import { CRICKETS_STOP, SUNG_NEARER } from '../data/cutscenesClaim';
@@ -18,10 +18,10 @@ const NOTES = 7; // to a line
 const TIMES = {
   comes: 0.45, // seconds in which a word comes
   early: 0.12, // and how long before its note
-  crickets: [0.15, SUNG_AFTER + 0.2], // when it is written that they have stopped
+  crickets: [0.05, SUNG_AFTER + 0.4], // when it is written that they have stopped
   stays: 1.7, // seconds the words stand after the last note
   fades: 0.9, // in which they go then...
-  turns: 0.45, // ...in which the crickets' line makes room for them...
+  turns: 0.4, // ...in which the crickets' line makes room for them...
   driven: 0.5, // ...and when they are driven away
 } as const;
 
@@ -32,11 +32,35 @@ export interface SungRow {
   readonly line: 0 | 1; // the upper, or the lower
 }
 
-/** How many syllables a word has, as near as its vowels tell: a mute e at the end counts for none. */
-export function syllables(word: string): number {
-  const letters = word.toLowerCase().replace(/['’]/g, '');
-  const groups = letters.match(/[aeiouyàâäáéèêëíîïóôöúùûüœ]+/g)?.length ?? 0;
-  return Math.max(1, groups - (groups > 1 && /[^aeiouyàâäáéèêëíîïóôöúùûüœ]es?[^\p{L}]*$/u.test(letters) ? 1 : 0));
+const VOWELS = 'aeiouyàâäáéèêëíîïóôöúùûüœ';
+const GROUPS = new RegExp(`[${VOWELS}]+`, 'g');
+const MUTE = new RegExp(`[^${VOWELS}]e(s?)$`);
+
+/** How many of the notes a word takes: its syllables, as near as its vowels tell. An e at the end is mute in English, and in French where the line ends with it or a vowel follows; elsewhere it is sung. */
+export function syllables(word: string, next: string | undefined, language: string): number {
+  const bare = (w: string): string => w.toLowerCase().replace(/[^\p{L}]/gu, '');
+  const letters = bare(word);
+  const groups = letters.match(GROUPS)?.length ?? 0;
+  const e = groups > 1 ? MUTE.exec(letters) : null;
+  const mute = !!e && (language === 'en' || (language === 'fr' && (next === undefined || (!e[1] && VOWELS.concat('h').includes(bare(next)[0]!)))));
+  return Math.max(1, groups - (mute ? 1 : 0));
+}
+
+/** A line's words with the note each begins on (0 is the first), and what share of that note has gone by then. */
+export function sungTo(line: string, language: string): readonly { text: string; note: number }[] {
+  const words: string[] = [];
+  for (const w of line.split(/\s+/)) {
+    if (/\p{L}/u.test(w) || !words.length) words.push(w);
+    else words[words.length - 1] += `\u00a0${w}`; // (a colon that keeps its space, as in French, comes with the word before it)
+  }
+  const counts = words.map((w, i) => syllables(w, words[i + 1], language));
+  const all = counts.reduce((a, b) => a + b, 0);
+  let sung = 0;
+  return words.map((text, i) => {
+    const note = (sung / all) * NOTES;
+    sung += counts[i]!;
+    return { text, note };
+  });
 }
 
 /** The words of it with the second of the song at which each is to be read. */
@@ -46,23 +70,15 @@ export function sungWords(what: ClaimAgain, n: number): readonly SungRow[] {
   const until = last.at + last.held + TIMES.stays;
   const crickets: SungRow = { words: [{ text: story(CRICKETS_STOP), at: TIMES.crickets[0] }], until: TIMES.crickets[1], goes: TIMES.turns, line: 0 };
   if (what === 'step') return [crickets, { words: [{ text: story(SUNG_NEARER[n - 1]!), at: notes[0]!.at }], until, goes: TIMES.fades, line: 0 }];
-  return [crickets, ...RHYME[n - 1]!.map((line, row): SungRow => {
-    const words = story(line).split(/\s+/); // (a French colon keeps its space: it is a word of its own, and comes with the one before it)
-    const counts = words.map((w) => (/\p{L}/u.test(w) ? syllables(w) : 0));
-    const all = counts.reduce((a, b) => a + b, 0);
-    let sung = 0;
-    return {
-      until,
-      goes: TIMES.fades,
-      line: row as 0 | 1,
-      words: words.map((text, i) => {
-        const at = (Math.min(sung, all - 0.01) / all) * NOTES;
-        const note = notes[row * NOTES + Math.floor(at)]!;
-        sung += counts[i]!;
-        return { text, at: note.at + (at % 1) * note.held };
-      }),
-    };
-  })];
+  return [crickets, ...RHYME[n - 1]!.map((line, row): SungRow => ({
+    until,
+    goes: TIMES.fades,
+    line: row as 0 | 1,
+    words: sungTo(story(line), localeId()).map(({ text, note }) => {
+      const on = notes[row * NOTES + Math.floor(note + 1e-6)]!;
+      return { text, at: on.at + Math.max(0, note - Math.floor(note + 1e-6)) * on.held };
+    }),
+  }))];
 }
 
 const share = (x: number): number => Math.min(1, Math.max(0, x));

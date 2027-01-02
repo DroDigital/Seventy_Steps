@@ -8,10 +8,11 @@
  * page change would drift the old words away over the new). The world waits until it is done (main.ts).
  * 2026-12-28: its mist rises over the dark water we have sunk through (ui/deep.ts), which moves until it is hidden (`up`). 2026-12-30: and it is there
  * again before the mist falls away (`goes`), which had faded to black, and then cut to it.
+ * 2027-01-02: what he writes later is read in the same way, a page by itself, with the world going on behind it, half heard (`tell`; ui/readEntry.ts).
  */
 
 import { story, t } from '../core/i18n';
-import { INTRO, NARRATOR, introText } from '../data/intro';
+import { INTRO, NARRATOR, introText, type IntroCard } from '../data/intro';
 import { createSpeech } from '../render/audio/speech';
 import type { AudioEngine } from '../render/audio/engine';
 import { createAshCard, type AshCard } from './ashCard';
@@ -49,9 +50,30 @@ function cornerPrompt(parent: HTMLElement, key: string, label: string, onClick: 
   return { box, text };
 }
 
-/** `up`: the mist lies over all there is, and nothing under it is seen; `goes`: it begins to fall away, and what is under it is; `done`: it has. */
-export function showIntro(done: () => void, engine?: AudioEngine, up?: () => void, goes?: () => void): Intro {
+/** What is told on a page of its own: the cards, and what becomes of everything else meanwhile. */
+export interface Telling {
+  readonly cards: readonly IntroCard[];
+  /** What the key that turns the last of them is called. */
+  readonly last: string;
+  /** Which ash it is made of: another number, another drift. */
+  readonly seed?: number;
+  readonly engine?: AudioEngine;
+  /** How far the world that goes on behind it is let under while it is told, 0 to 1 (audio/deepBus.ts): none is heard behind the opening. */
+  readonly under?: number;
+  /** The mist lies over all there is, and nothing under it is seen... */
+  up?(): void;
+  /** ...it begins to fall away, and what is under it is... */
+  goes?(): void;
+  /** ...and it has. */
+  done(): void;
+}
+
+/** The opening of a new game. */
+export const showIntro = (done: () => void, engine?: AudioEngine, up?: () => void, goes?: () => void): Intro => tell({ cards: INTRO, last: t('intro.wake'), engine, up, goes, done });
+
+export function tell({ cards, last: turned, seed = 1, engine, under = 0, up, goes, done }: Telling): Intro {
   muteMenus(true); // the opening has its theme and its narrator: the menus' sounds are not heard through it
+  if (under) engine?.deep?.sink(under);
   const screen = createScreen(9, '#000', undefined, true, false, introMist);
   let i = 0;
   let over = false;
@@ -74,6 +96,7 @@ export function showIntro(done: () => void, engine?: AudioEngine, up?: () => voi
     over = true;
     clearTimeout(timer);
     voice?.stop();
+    if (under) engine?.deep?.sink(0);
     goes?.();
     const ms = skipped ? CLOSE / 2 : CLOSE;
     screen.root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => undefined).then(() => {
@@ -97,19 +120,19 @@ export function showIntro(done: () => void, engine?: AudioEngine, up?: () => voi
   /** Card `i`'s words on the stage (coming back out of the ash, or whole at once when the page is only drawn again). */
   function show(fade: boolean, keep = false): void {
     if (!stage || !hint) return;
-    const c = INTRO[i];
+    const c = cards[i]!;
     if (!keep) stage.replaceChildren();
-    ash = createAshCard(stage, { heading: story(c.heading), body: story(introText(c)), telegram: !!c.telegram }, i + 1); // (the narrator reads the English: c.say)
+    ash = createAshCard(stage, { heading: story(c.heading), body: story(introText(c)), telegram: !!c.telegram }, seed + i); // (the narrator reads the English: c.say)
     if (fade) void ash.form(IN);
     else ash.hold();
-    hint.textContent = i < INTRO.length - 1 ? t('intro.goOn') : t('intro.wake');
+    hint.textContent = i < cards.length - 1 ? t('intro.goOn') : turned;
     syncPips();
   }
 
   /** Card `i`, its lines coming out of the mist one after another, and its reading after a breath. */
   function card(keep = false): void {
     if (!stage) return;
-    const c = INTRO[i];
+    const c = cards[i]!;
     show(true, keep);
     turning = false;
     rest = (seconds) => {
@@ -129,7 +152,7 @@ export function showIntro(done: () => void, engine?: AudioEngine, up?: () => voi
     turning = true;
     clearTimeout(timer);
     voice?.stop();
-    const last = i === INTRO.length - 1;
+    const last = i === cards.length - 1;
     const fading = last && row && cadence ? [row, cadence].map((part) => part.animate(
       [{ opacity: getComputedStyle(part).opacity }, { opacity: 0 }],
       { duration: OUT, easing: 'ease-in', fill: 'forwards' },
@@ -144,7 +167,7 @@ export function showIntro(done: () => void, engine?: AudioEngine, up?: () => voi
   }
 
   const page: Page = {
-    back: () => finish(true),
+    back: () => (cards.length > 1 ? finish(true) : turn()),
     keys: (e) => void (e.type === 'keydown' && !e.repeat && (e.code === keyLayout.interact || e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && turn()),
     pad: (p) => {
       const down = !!p.buttons[PAD_A]?.pressed;
@@ -160,7 +183,7 @@ export function showIntro(done: () => void, engine?: AudioEngine, up?: () => voi
       const pipRow = el(p, 'div', '', 'position:absolute;left:0;right:0;margin-top:4px;display:flex;justify-content:center;gap:9px;pointer-events:none');
       pipRow.setAttribute('aria-hidden', 'true');
       cadence = pipRow;
-      pips = INTRO.map(() => el(pipRow, 'span', '', 'box-sizing:border-box;width:5px;height:5px;border:1px solid;transform:rotate(45deg);transition:background .45s ease,border-color .45s ease'));
+      pips = cards.length < 2 ? [] : cards.map(() => el(pipRow, 'span', '', 'box-sizing:border-box;width:5px;height:5px;border:1px solid;transform:rotate(45deg);transition:background .45s ease,border-color .45s ease'));
       // the keys, in the screen's two lower corners (on the root, not the panel: the panel is the words' own)
       screen.root.querySelector('[data-keys]')?.remove();
       row = document.createElement('div');
@@ -169,7 +192,8 @@ export function showIntro(done: () => void, engine?: AudioEngine, up?: () => voi
       screen.root.append(row);
       if (again) row.style.opacity = '0.78';
       else row.animate([{ opacity: 0 }, { opacity: 0.78 }], { duration: 2000, delay: 1400, fill: 'forwards' }); // what the keys do, faint, once the first words are out
-      cornerPrompt(row, glyph('back'), t('intro.skip'), () => finish(true));
+      if (cards.length > 1) cornerPrompt(row, glyph('back'), t('intro.skip'), () => finish(true)); // (of one page alone nothing is left to be skipped: both keys turn it)
+      else row.style.justifyContent = 'flex-end';
       hint = cornerPrompt(row, glyph('interact'), '', turn).text;
       if (!again) card();
       else if (!turning) show(false);

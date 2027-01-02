@@ -9,7 +9,7 @@ import type { Game } from '../systems/components';
 import { signRoad, type RoadStep } from '../systems/signRoad';
 import { button, footer, heading, title, type Page } from './menuKit';
 import { box, el, marked } from './menuParts';
-import { tagInspect, type InspectSpec } from './signInspector';
+import { bodyInspect, tagInspect, type InspectSpec } from './signInspector';
 import { SIGNS } from './signs';
 
 function writeStep(host: HTMLElement, step: RoadStep, named: boolean): void {
@@ -25,8 +25,8 @@ function writeStep(host: HTMLElement, step: RoadStep, named: boolean): void {
   }
 }
 
-/** The leaf beside the line: the step that came last; those before it are behind the line itself. */
-const roadSpec = (steps: readonly RoadStep[]): InspectSpec => ({ kicker: t('sign.elderSign'), title: steps[0]!.name, body: (host) => writeStep(host, steps[0]!, false) });
+/** The leaf beside the line, by the investigator himself, for it has come of him: the step that came last; those before it are behind the line itself. */
+const roadSpec = (g: Game, steps: readonly RoadStep[]): InspectSpec => ({ kicker: t('sign.elderSign'), title: steps[0]!.name, art: bodyInspect(g, 'vigour', 0, true).art, body: (host) => writeStep(host, steps[0]!, false) });
 
 /** ...and under his level, while no line is chosen: so that whoever rests sees at once what has come of it. Undefined where nothing has. */
 export function roadNow(g: Game): ((host: HTMLElement) => void) | undefined {
@@ -54,5 +54,5 @@ export function roadRow(list: HTMLElement, g: Game, show: (page: Page) => void, 
   heading(list, t('road.head'));
   const row = button(list, steps[0]!.name, () => show(roadPage(steps, back)), true, t('road.open'));
   marked(row, SIGNS.elder);
-  tagInspect(row, roadSpec(steps));
+  tagInspect(row, roadSpec(g, steps));
 }

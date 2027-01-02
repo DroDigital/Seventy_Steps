@@ -146,6 +146,7 @@ import { journalPage } from './ui/journal';
 import { armsPage } from './ui/armsPage';
 import { createJourneys } from './ui/journeys';
 import { createShell, type Shell } from './ui/shell';
+import { createReadFirst } from './ui/readEntry';
 import { createSignMenu, type SignMenu } from './ui/signMenu';
 import { createSkyline } from './render/skyline';
 import { createSight } from './render/sight';
@@ -184,6 +185,7 @@ import { createClaimNight } from './render/claimNight';
 import { createClaimQuiet } from './render/claimQuiet';
 import { createClaimRing } from './render/claimRing';
 import { createClaimScene } from './render/claimScene';
+import { createClaimSongs } from './render/claimSongs';
 import { createCareViews } from './render/careViews';
 import { createCoopHud } from './ui/coopHud';
 
@@ -289,7 +291,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const panes = createPaneShafts(); // 2026-12-31: and the moon's, at a house's windows
   scene.add(panes.mesh);
   scene.add(lights.flames);
-  const menu: SignMenu | null = opts.arena ? null : createSignMenu(game, journeys.go);
+  const menu: SignMenu | null = opts.arena ? null : createSignMenu(game, journeys.go, createReadFirst(game, shell.engine)); // (and what he has written at this rest is read aloud first)
   const ending = createEndingCard(game, store, () => (shell.music = playMenuMusic(shell.engine, settings.volume))); // the title's theme again, under an ending
   let building = true; // until the loop starts
   const pause = createPauseMenu({
@@ -379,6 +381,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const claimQuiet = createClaimQuiet(game); // 2027-01-02, the thing in the night sky (docs/OUTSIDENESS.md 4): the crickets stop...
   const claimNight = createClaimNight(game, sky.claim); // ...what stays of it in every later night...
   const claimScene = createClaimScene(game, { cinema, ui: cinemaUi, sky: sky.claim, night: claimNight, voice: audio.claim, lights, warm: () => void sky.claim.warm(pipeline, camera), calm: () => settings.reducedMotion > 0.5 }); // ...the scene itself...
+  const claimSongs = createClaimSongs(game, { night: claimNight, voice: audio.claim }); // ...and is sung in some of them...
   const claimRing = createClaimRing(scene, game); // ...and the ring that is left where he stood
   const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
   pipeline.nearField(nearField);
@@ -534,6 +537,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const behind = (pause.open || map.open || !!finds?.open || dialogue.reading) && !free && !labHold.on && !veil.active && !journeys.busy && (!cinema.active || cinema.pauses);
         cinemaUi.rest?.(behind);
         claimScene.hear();
+        claimSongs.hear();
         if (picture.holds(behind && !!heldFx, JSON.stringify([settings, state, making, innerWidth, innerHeight, devicePixelRatio, document.visibilityState]), wall) && heldFx) {
           if (making) { // the land and its relief go on being made, and are drawn when they are done
             const p = game.ecs.c.transform.get(game.player.id)!.pos;
@@ -567,6 +571,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         vaultView(camera.position); // (a boss hall's raised roof, or the hill over it: render/vaults/)
         claimQuiet.update(time);
         claimScene.update(time); // (before the land's look, which takes its own from what is in the sky)
+        claimSongs.update(time);
         claimNight.update(time, enclosed, claimScene.plays, calm);
         claimRing.update(camera.position, claimScene.ring);
         look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0, hall, court);

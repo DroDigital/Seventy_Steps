@@ -49,6 +49,8 @@ const clamp = (x: number): number => Math.max(0, Math.min(1, x));
 const smooth = (x: number): number => clamp(x) ** 2 * (3 - 2 * clamp(x));
 const over = ([a, b]: readonly [number, number], t: number): number => smooth((t - a) / (b - a));
 
+const MILD = { ...LIFE_MODELS.cat!.shine!, power: 0.5, own: 0.16 }; // (a hundred pairs of them in the mist: they look on, and nothing more)
+
 interface Cat { w: Walker; ring: number; at: V3; opens: number; goes: number; mind: 'sits' | 'licks' | 'breast' | 'wall' | 'off'; wall: Ledge | null; next: number; unseen: number }
 
 export interface MidstView {
@@ -92,7 +94,7 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
   const face = (c: Cat): V3 => ({ x: c.w.x + Math.sin(c.w.yaw) * 0.2, y: c.w.y + c.w.tall * 0.84, z: c.w.z + Math.cos(c.w.yaw) * 0.2 });
 
   /** They sit about him, circle on circle, wherever there is room to. */
-  const gather = (o: V3, yaw: number, times: Times): void => {
+  const gather = (o: V3, yaw: number, times: Times, side: number): void => {
     cats = [];
     const head = ahead(o, yaw, -0.72, 0);
     const mid = ahead(o, yaw, -0.25, 0);
@@ -112,8 +114,8 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
     const small = cats[0]!;
     const perch = ahead(o, yaw, -0.3, 0);
     small.w.on = { ledge: { pts: [{ ...breast, y: o.y + BREAST }, { ...perch, y: o.y + BREAST }], of: null as never }, at: 0 };
-    for (const [n, [f, r]] of ([[-0.88, 0.4], [-0.66, -0.44], [-1.16, -0.16]] as const).entries()) { // two or three leaders out of the ranks, at his face
-      const p = ahead(o, yaw, f, r);
+    for (const [n, [f, r]] of ([[-0.62, -0.46], [-1.0, -0.42], [-1.24, 0.06]] as const).entries()) { // two or three leaders out of the ranks, at his face: on the far side of it, so that it is seen
+      const p = ahead(o, yaw, f, r * side);
       if (footAt(g, p.x, p.z, 0.05) !== null) add(COATS[(n * 2 + 1) % COATS.length]!, 1.14 - n * 0.03, { ...p, y: g.world.ground(p.x, p.z) }, head, 0, 'licks');
     }
     RINGS.forEach(([r, n], ring) => {
@@ -123,6 +125,8 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
         const p = { x: mid.x + Math.sin(a) * d * 1.12, z: mid.z + Math.cos(a) * d };
         const y = footAt(g, p.x, p.z, 0.16);
         if (y === null || Math.abs(y - o.y) > 1.3) continue;
+        const [f, s] = [(p.x - o.x) * Math.sin(yaw) + (p.z - o.z) * Math.cos(yaw), ((p.x - o.x) * Math.cos(yaw) - (p.z - o.z) * Math.sin(yaw)) * side];
+        if (s > 0.2 && s < 2.5 && Math.abs(f + 0.66 + 0.15 * s) < 0.42) continue; // (nobody sits between the lens and his face)
         add(COATS[Math.floor(hash2(i * 7 + ring, 11, 0x7b) * COATS.length)]!, 0.94 + 0.2 * hash2(i, ring, 0x7d), { ...p, y }, head, ring, 'sits');
       }
     });
@@ -198,8 +202,8 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
     const near = long ? over([5.4, 7], t) * (1 - over([7.2, 9.6], t)) : 0;
     const high = long ? over([7.2, 10.2], t) : 0.25 + 0.3 * clamp(t / times.all);
     const a = yaw + side * (1.95 + 0.4 * clamp(t / times.all));
-    const dist = Math.min(free, 3.5 - 1.5 * near + 2.4 * high);
-    const up = 1.15 - 0.35 * near + 3.5 * high;
+    const dist = Math.min(free, 3.5 - 1.5 * near + 1.3 * high);
+    const up = 1.15 - 0.35 * near + 2.1 * high;
     const look = { x: mid.x + (head.x - mid.x) * near, y: o.y + 0.5 - 0.22 * near - 0.2 * high, z: mid.z + (head.z - mid.z) * near };
     const pos = { x: mid.x + Math.sin(a) * dist, y: 0, z: mid.z + Math.cos(a) * dist };
     pos.y = Math.max(o.y, g.world.ground(pos.x, pos.z)) + up;
@@ -225,7 +229,7 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
     film = { m, t: 0, times, o, yaw: tr.yaw, side: l >= r ? 1 : -1, free: Math.max(1.6, Math.max(l, r) - 0.4) };
     walls.splice(0, walls.length, ...(m.trace ? [] : ledgesNear(g, o, 15)));
     if (m.trace) traces.lay(m.trace, o, tr.yaw);
-    else gather(o, tr.yaw, times);
+    else gather(o, tr.yaw, times, film.side);
     setLying(0);
     g.player.kneeling = { x: o.x + Math.sin(tr.yaw) * 2, z: o.z + Math.cos(tr.yaw) * 2 };
     if (!m.trace) purrs(times.all + 1);
@@ -290,7 +294,7 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
       shine.begin(eye);
       if (seen) for (const { w } of cats) {
         w.draw(dt, time);
-        shine.put(w.kind, LIFE_MODELS.cat!.shine!, w.build.size, w.seen, w.body.seed, time);
+        shine.put(w.kind, MILD, w.build.size, w.seen, w.body.seed, time);
       }
       for (const { lent } of kinds.values()) lent.finish();
       shine.end();
