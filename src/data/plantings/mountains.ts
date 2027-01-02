@@ -71,8 +71,8 @@ export const MOUNTAINS: Planting = {
       floor: [snow(0.24), hoar(0.4, 0.26, 0.7), flowers(0.16, 0.5), snow(0.2)],
       by: { of: 'road', from: 0.4, to: 4.6 },
       runs: [
-        [snow(0.12), ridges(0.46, 0.36, 0.5), snow(0.1), rime(0.32, 0.7, 0.3)],
-        [snow(0.16), rime(0.3, 0.6, 0.34), ridges(0.54, 0.4, 0.4)],
+        [snow(0.12), ridges(0.46, 0.36, 0.5), snow(0.1), rime(0.32, 0.7, 0.46)],
+        [snow(0.16), rime(0.3, 0.6, 0.46), ridges(0.54, 0.4, 0.4)],
         [snow(0.12), ridges(0.44, 0.34, 0.5), g('hood', 0.44, [0.4, 0.9], 0.5)],
       ],
       tall: { share: 0.14, of: [FANGS] },

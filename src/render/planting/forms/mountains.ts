@@ -27,7 +27,7 @@ const DOWNWIND = v(0, 0, 1);
 const ACROSS = v(1, 0, 0);
 
 const SIZES = {
-  snow: [256, 256], strata: [128, 128], ridges: [512, 128], vane: [128, 256], vanes: [256, 256], star: [128, 128], stars: [256, 256], hoar: [256, 256], hoarfrost: [256, 128],
+  snow: [256, 256], ridges: [512, 128], vane: [128, 256], vanes: [256, 256], star: [128, 128], stars: [256, 256], hoar: [256, 256], hoarfrost: [256, 128],
   ice: [256, 256], edge: [128, 128], glaze: [256, 256], rafted: [256, 128], hood: [128, 256], hoods: [256, 256], basalt: [256, 256], rimed: [256, 256], fangs: [128, 256], splinters: [256, 256],
   lichens: [256, 256], film: [128, 256], bark: [128, 256], fan: [256, 256], palms: [256, 256], dots: [256, 256], coat: [128, 256],
 } as const;
@@ -94,7 +94,6 @@ function paint(b: Brush): void {
     const rib = clouds(x * 1.1 + 5 * Math.sin(y / 40), y * 0.16, 11, 3);
     return [lit(mixed(mixed(SHADE, SNOW, 0.62 + 0.5 * rib), WHITE, 0.5 * ramp(0.5, 0.85, rib)), 0.9 + 0.14 * cloud(x, y, 5, 7)), 1];
   });
-  painted(b, 'strata', (x, y) => [strataAt(x, y, 21), 1]);
   painted(b, 'ridges', (x, y) => { // ranks of them from the side, one before another: each a long back, hard and white on its crest, and blue under its nose
     for (let rank = 0; rank < 4; rank++) {
       const wide = 128 * (rank % 2 ? 1 : 1.333);
@@ -273,8 +272,8 @@ const sastruga: Form = {
       ridge(b, r, 2, v(-4.2, 0, -1.8), 0.74, 8, 2, 0.96);
       return;
     }
-    ridge(b, r, level, v(0, 0, 0), 1, between(r, 6, 8.5), between(r, 1.1, 1.6));
-    if (level === 0) ridge(b, r, 1, v(between(r, 1.5, 2.2) * (r() < 0.5 ? -1 : 1), 0, between(r, 1, 3)), between(r, 0.45, 0.7), between(r, 4, 6), between(r, 0.7, 1), 0.98);
+    ridge(b, r, level, v(0, 0, 0), 1, between(r, 7.5, 11.5), between(r, 1, 1.4));
+    ridge(b, r, level ? 2 : 1, v(between(r, 1.5, 2.2) * (r() < 0.5 ? -1 : 1), 0, between(r, 1, 3)), between(r, 0.45, 0.7), between(r, 5, 8), between(r, 0.6, 0.9), 0.98);
   },
 };
 

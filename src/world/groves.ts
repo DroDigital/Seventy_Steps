@@ -196,7 +196,7 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
         const away = k ? (half * 2 + 1.4) * (0.9 + 0.5 * rng()) : 0;
         const on = (k - (many - 1) / 2) * (s.rows ?? 0);
         const [px, pz] = row ? [row.at.x + Math.sin(row.along) * on, row.at.z + Math.cos(row.along) * on] : [x + Math.sin(turn + k * 2.4) * away, z + Math.cos(turn + k * 2.4) * away];
-        if (!fit(px, pz, half, half + (k ? 0.9 : 2.2))) {
+        if (!fit(px, pz, half, half + (k ? Math.max(0.9, (s.rows ?? 0) * 0.5) : 2.2))) {
           if (first && !row) break;
           continue;
         }

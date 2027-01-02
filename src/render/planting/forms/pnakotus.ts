@@ -400,7 +400,8 @@ const everlasting: Form = {
     for (let k = 0; k < heads; k++) {
       const turn = k * 2.399 + r();
       const at = plus(v(0, level ? 0.66 : between(r, 0.56, 1.02), 0), bearing(turn), k ? out * Math.sqrt(k / heads) * between(r, 0.8, 1.15) : 0);
-      b.face(at, v((r() - 0.5) * 0.9, 1, (r() - 0.5) * 0.9), half * between(r, 0.8, 1.2), level ? 'papers' : 'head', { flex: 0.6, light: [1.1, 1.1] }, r() * 6);
+      const tilt = level ? 0.16 : 0.9;
+      b.face(at, v((r() - 0.5) * tilt, 1, (r() - 0.5) * tilt), half * between(r, 0.8, 1.2), level ? 'papers' : 'head', { flex: 0.6, light: [1.1, 1.1] }, r() * 6);
     }
     if (level === 0) b.face(v(0, 0.56, 0), UP, 1.05, 'papers', { flex: 0.5, light: [0.94, 0.94] }, r() * 6);
   },
