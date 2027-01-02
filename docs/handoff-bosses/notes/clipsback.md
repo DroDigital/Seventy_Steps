@@ -32,3 +32,5 @@
 - COMMITTED step 3 (SLIP.near, leaps/heeds, Old Man, Dagon stagger arms, GRIPS.flung .03). Films F/stag_a-c, s4, d1-d4 looked at, all named bodies good. Running ALL tests in halves (e3/log/h1.txt, h2.txt). Then: sweep of the other bodies' turn/dodge/stagger (not named) for harm, numbers (steps.mjs), docs/BOSS_MOTION.md, answer.
 - swept d5.png, s5.png (unnamed bodies): nothing worse. Waiting for h1/h2; docs next.
 - FOUND: EVADE.iframes [2,12): it can be struck from frame 12; the drawn body was .64 m behind the simulation there (man; judged .13), .44 at 14; Dagon 1.5 (judged .7). Cutting SLIP.rides over 18->16, most 25->22 (e3/behind.mjs measures). docs/BOSS_MOTION.md written (uncommitted).
+- COMMITTED step 4 (rides 16/22, push .54, no banks for place, docs). bossLeads on the judged engine: 75 of 134 fail (10 turns, 33 staggers, 32 steps aside). h1/h2 restarted on this state.
+- Keziah slips .5 (uncommitted). d6-d8.png good. Measuring feet over all bodies (log/steps_*.txt).
