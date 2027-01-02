@@ -41,7 +41,7 @@ def _tail(p):
 def _man(p):
     """“the serpent-men of Valusia” (The Haunter of the Dark): one animal from the head to the tail's end. The tail hung thin behind two legs, and came with a
     brown belly and a smooth pale back, where the breast over it is plated in cream and the back dark and close-scaled. Its belly goes the breast's cream and its
-    back the back's, and the lines between its scales are as deep as those."""
+    back the back's, and the lines between its scales are as deep as those: under a lantern the plates of the belly ran together without them."""
     tail, s, round_ = _tail(p)
     belly = tail * ramp(-0.30, -0.55, round_) * ramp(1.0, 0.9, s)
     back = tail * (1.0 - ramp(-0.30, -0.55, round_) * ramp(1.0, 0.9, s))
@@ -51,6 +51,8 @@ def _man(p):
     on = p.laid.astype(np.float32)
     fine = p.L - gaussian_filter(p.L * on, 14.0) / np.maximum(gaussian_filter(on, 14.0), 1e-3)
     p.L = np.clip(p.L + on * back * (0.5 * np.maximum(fine, 0.0) + 0.8 * np.minimum(fine, 0.0)), 0.06, 1.0)
+    close = p.L - gaussian_filter(p.L * on, 12.0) / np.maximum(gaussian_filter(on, 12.0), 1e-3)
+    p.L = np.maximum(p.L + on * belly * 2.1 * np.minimum(close + 0.02, 0.0), np.minimum(p.L, 0.26))  # (as dark as the lines of the breast)
     p.dye(CREAM, 0.9, belly).dye(SCALES, 0.7, back)
 
 
