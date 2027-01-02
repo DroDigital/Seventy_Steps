@@ -1,17 +1,20 @@
 /**
- * The four places from which the thing in the night sky is looked at (tools/claim_shots.mjs, tools/claim_studio.mjs), and how a page of the running
- * game is stood in one of them. The hour is the last of the deep night, when its scene is played, held there; no weather, a sound mind.
+ * The places from which the thing in the night sky is looked at (tools/claim_shots.mjs), and how a page of the running game is stood in one of them. The hour is the last of the
+ * deep night, when its scene is played, held there; no weather, a sound mind.
  *
- * `eye` stands at x and z, `up` metres over the ground (or over the water, for the pool); it looks `turn` degrees to the left of the thing's bearing and `pitch`
- * degrees up, through a lens of `fov` (66: the game's own in play).
+ * `him`: where the investigator stands, looking at it. The lens is then the scene's own: low behind his right shoulder and some way off, so that he is small at the lower left and the point
+ * of it stands right of the middle, in the upper third. `eye`: the lens itself stands there, `up` metres over the ground or the water, and looks `pitch` degrees up.
  */
 
 export const VIEWS = {
-  campus: { eye: [262, 256], up: 1.75, turn: 0, pitch: 20, fov: 66 }, // the university's quadrangle, the open sky over its roofs
-  steeple: { eye: [-74.9, 246.4], up: 1.75, turn: 0, pitch: 20, fov: 66 }, // a steeple of Arkham's before it
-  pool: { eye: [-80, 124], up: 1.75, turn: 0, pitch: -14, fov: 66 }, // still water under it: the river's bank in Arkham
-  road: { eye: [-268, 504], up: 1.75, turn: 0, pitch: 14, fov: 66 }, // a road out of Arkham, no light but the lantern's
+  steeple: { him: [-74.9, 246.4] }, // a steeple of Arkham's beside it
+  bank: { him: [-116, 128] }, // the river's bank in Arkham, and the town beyond it
+  shore: { him: [-96, 140] }, // farther along, under the trees
+  road: { him: [-268, 508] }, // a road out of Arkham, no light but the lantern's
+  pool: { eye: [-80, 124], up: 1.75, pitch: -14 }, // still water under it
+  quad: { eye: [262, 256], up: 1.75, pitch: 20 }, // the university's quadrangle, the open sky over its roofs
 };
+const LENS = { back: 7.2, side: 0.9, up: 0.95, pitch: 22, turn: 7, fov: 66 }; // metres and degrees
 
 /** What the page is told once: the hour and the weather held, the eye where `window.__cam` says. */
 export async function ready(page) {
@@ -47,33 +50,31 @@ export async function ready(page) {
 export async function stand(page, name) {
   const view = VIEWS[name];
   if (!view) throw new Error(`no view called ${name}: ${Object.keys(VIEWS).join(', ')}`);
-  await page.evaluate(async (v) => {
+  await page.evaluate(async ({ view, lens }) => {
     const g = window.game;
     window.__cam = null;
     const { CLAIM } = await import('/src/data/claimScene.ts');
     const { teleport } = await import('/src/systems/checkpoints.ts');
     const { inlandWater } = await import('/src/world/inlandWater.ts');
-    const [x, z] = v.eye;
-    const yaw = CLAIM.bearing + (v.turn * Math.PI) / 180;
-    const [dx, dz] = [Math.sin(yaw), Math.cos(yaw)];
-    const me = [x - dx * 1.6 - dz * 0.8, z - dz * 1.6 + dx * 0.8]; // behind the eye and out of the picture
-    teleport(g, { x: me[0], z: me[1], yaw });
+    const turned = (degrees) => { const yaw = CLAIM.bearing + (degrees * Math.PI) / 180; return [Math.sin(yaw), Math.cos(yaw)]; };
+    const [fx, fz] = turned(0);
+    const him = view.him ?? [view.eye[0] - fx * 1.6 - fz * 0.8, view.eye[1] - fz * 1.6 + fx * 0.8]; // (behind the eye and out of the picture)
+    teleport(g, { x: him[0], z: him[1], yaw: CLAIM.bearing });
     g.ecs.c.health.get(g.player.id).immortal = true;
-    window.world.update(me[0], me[1], 300000);
-    const y = (inlandWater(x + dx * 3, z + dz * 3) ?? g.world.ground(x, z)) + v.up;
-    const p = (v.pitch * Math.PI) / 180;
-    window.__cam = { pos: [x, y, z], at: [x + dx * Math.cos(p) * 10, y + Math.sin(p) * 10, z + dz * Math.cos(p) * 10], fov: v.fov };
-  }, view);
+    window.world.update(him[0], him[1], 300000);
+    const [dx, dz] = turned(view.him ? lens.turn : 0);
+    const [x, z] = view.eye ?? [him[0] - dx * lens.back - dz * lens.side, him[1] - dz * lens.back + dx * lens.side];
+    const y = view.eye ? (inlandWater(x + dx * 3, z + dz * 3) ?? g.world.ground(x, z)) + view.up : Math.max(g.world.ground(x, z), g.world.ground(him[0], him[1]) - 0.5) + lens.up;
+    const p = ((view.pitch ?? lens.pitch) * Math.PI) / 180;
+    window.__cam = { pos: [x, y, z], at: [x + dx * Math.cos(p) * 10, y + Math.sin(p) * 10, z + dz * Math.cos(p) * 10], fov: lens.fov };
+  }, { view, lens: LENS });
 }
 
-/** Opens the game on `url`, or on a server of its own over the files as they are now, which others' edits do not disturb; `look` is another painting served in place of shaders/claimLook.ts. */
-export async function served(url, root, look = '') {
-  if (url && look) throw new Error('another painting is served by this tool\'s own server: leave --url out');
+/** Opens the game on `url`, or on a server of its own over the files as they are now, which others' edits do not disturb. */
+export async function served(url, root) {
   if (url) return { url, close: async () => {} };
   const { createServer } = await import('vite');
-  const { readFileSync } = await import('node:fs');
-  const painting = { name: 'painting', enforce: 'pre', load: (id) => (look && /\/shaders\/claimLook\.ts/.test(id) ? readFileSync(look, 'utf8') : null) };
-  const server = await createServer({ root, logLevel: 'error', plugins: [painting], server: { port: 5390, host: '127.0.0.1', hmr: false, watch: null } });
+  const server = await createServer({ root, logLevel: 'error', server: { port: 5390, host: '127.0.0.1', hmr: false, watch: null } });
   await server.listen();
   return { url: `http://127.0.0.1:${server.httpServer.address().port}`, close: () => server.close() };
 }

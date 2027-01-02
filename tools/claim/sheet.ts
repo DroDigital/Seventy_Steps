@@ -1,6 +1,6 @@
 /**
- * What tools/claim_shots.mjs and tools/claim_studio.mjs do with their pictures, in the browser both have open: laid on one sheet with the seconds
- * under them, compared, and counted.
+ * What tools/claim_shots.mjs does with its pictures, in the browser it has open: laid on one sheet with the seconds
+ * under them, and counted.
  *
  * The counts (docs/OUTSIDENESS.md 4: never more than three changes of brightness in a second). A picture is cut into 16 by 9 fields; a field's
  * brightness is the mean of its pixels' relative luminance (sRGB, as WCAG 2.3.1 measures a flash). A change is a rise or a fall of at least a
@@ -118,24 +118,4 @@ export function sheet(shots: readonly Shot[], cols: number, times = 1): string {
     x.fillText(s.label, px + 6, py + h + 16);
   });
   return c.toDataURL('image/png');
-}
-
-/** How far two pictures lie apart: the mean difference of their channels and its share of white, and the share of the pixels that differ by more than a twentieth; `apart`: where, eight times over. */
-export function compared(a: Picture, b: Picture): { mean: number; share: number; pixels: number; apart: Picture } {
-  let [sum, off] = [0, 0];
-  const data = new Uint8ClampedArray(a.data.length);
-  for (let i = 0; i < a.data.length; i += 4) {
-    let worst = 0;
-    for (let k = 0; k < 3; k++) {
-      const d = Math.abs(a.data[i + k]! - b.data[i + k]!);
-      sum += d;
-      worst = Math.max(worst, d);
-      data[i + k] = d * 8;
-    }
-    data[i + 3] = 255;
-    if (worst > 13) off++;
-  }
-  const n = a.data.length / 4;
-  const mean = sum / (n * 3);
-  return { mean: Number(mean.toFixed(3)), share: Number((mean / 255).toFixed(5)), pixels: Number((off / n).toFixed(5)), apart: { data, width: a.width, height: a.height } };
 }
