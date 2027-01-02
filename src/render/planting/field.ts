@@ -13,7 +13,7 @@ import { growIn, planJob, type Growth, type Level, type Plan } from '../../world
 import { plantSheetJob, type Heights, type Opening } from '../../world/plantSheet';
 import { chunkKey } from '../../world/worldMap';
 import { FAMILIES } from './family';
-import { BANDS, PLANT_CASTER, plantDepth, plantMaterial, plantUniforms } from './material';
+import { BANDS, GROWTH, PLANT_CASTER, plantDepth, plantMaterial, plantUniforms } from './material';
 import { sheetCome } from './sheets';
 import { CROWNS, type Crown } from './petals';
 import { LAID } from './seats';
@@ -21,8 +21,12 @@ import { makeForms, Plot, UNITS, type Cut } from './stamp';
 import type { Stands, Stood } from './stands';
 
 const SIDE = [8, 16, 32] as const; // metres a square
-/** Where each drawing is wholly gone, and how much farther out its squares are kept. */
-const EDGE = [PLANTED.near + PLANTED.nearFade + 1.6, PLANTED.mid + PLANTED.midFade + 1.6, PLANTED.far] as const;
+/** How far each drawing reaches on this machine... */
+const near = (): number => PLANTED.near * GROWTH.reach;
+const mid = (): number => PLANTED.mid * GROWTH.reach;
+const far = (): number => PLANTED.far * (0.5 + 0.5 * GROWTH.reach);
+/** ...and where it is wholly gone, and how much farther out its squares are kept. */
+const edgeOf = (level: Level): number => [near() + PLANTED.nearFade + 1.6, mid() + PLANTED.midFade + 1.6, far()][level]!;
 const AHEAD = [7, 10, 6] as const;
 const KEPT = 10; // metres farther before one is let go
 const PIECE = [4, 8, 16] as const; // metres a side of what is laid in one go
@@ -107,7 +111,8 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
   let job: { square: Square; steps: Generator<void, void> } | null = null;
   let stale = true;
   const at = { x: NaN, z: NaN };
-  const edge = [PLANTED.near as number, PLANTED.mid as number]; // how far the first two drawings reach now
+  let drawn = { ...GROWTH };
+  const edge = [near(), mid()]; // how far the first two drawings reach now
   let last = 0;
   const spent = { all: 0, worst: 0 };
 
@@ -170,21 +175,21 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
   /** Whether any of a square is to be seen in its own drawing. */
   function show(s: Square): void {
     if (!s.mesh) return;
-    const [near, far] = reaches(at.x, at.z, s.x0, s.z0, SIDE[s.level]);
+    const [nearest, farthest] = reaches(at.x, at.z, s.x0, s.z0, SIDE[s.level]);
     const from = s.level === 0 ? -1 : edge[s.level - 1]! - 1;
-    const to = s.level === 2 ? PLANTED.far : edge[s.level]! + (s.level ? PLANTED.midFade : PLANTED.nearFade) + 1.6;
-    s.mesh.visible = far > from && near < to;
-    if (s.shade) s.shade.visible = s.mesh.visible;
+    const to = s.level === 2 ? far() : edge[s.level]! + (s.level ? PLANTED.midFade : PLANTED.nearFade) + 1.6;
+    s.mesh.visible = farthest > from && nearest < to;
+    if (s.shade) s.shade.visible = s.mesh.visible && GROWTH.shadows;
   }
 
   /** What is wanted about where one stands, and what has been left behind. */
   function look(): void {
     stale = false;
     wanted = [];
-    for (const s of [...squares.values()]) if (!plans.has(s.chunk) || reaches(at.x, at.z, s.x0, s.z0, SIDE[s.level])[0] > EDGE[s.level] + AHEAD[s.level] + KEPT) letGo(s);
+    for (const s of [...squares.values()]) if (!plans.has(s.chunk) || reaches(at.x, at.z, s.x0, s.z0, SIDE[s.level])[0] > edgeOf(s.level) + AHEAD[s.level] + KEPT) letGo(s);
     for (const level of [0, 1, 2] as const) {
       const side = SIDE[level];
-      const reach = EDGE[level] + AHEAD[level];
+      const reach = edgeOf(level) + AHEAD[level];
       for (let j = Math.floor((at.z - reach) / side); j <= Math.floor((at.z + reach) / side); j++) for (let i = Math.floor((at.x - reach) / side); i <= Math.floor((at.x + reach) / side); i++) {
         const key = `${level}:${i},${j}`;
         if (squares.has(key) || job?.square.key === key) continue;
@@ -194,7 +199,7 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
         wanted.push({ key, level, x0, z0, chunk, mesh: null, shade: null, plants: 0 });
       }
     }
-    const want = (s: Square): number => reaches(at.x, at.z, s.x0, s.z0, SIDE[s.level])[0] / EDGE[s.level] - s.level * 0.01;
+    const want = (s: Square): number => reaches(at.x, at.z, s.x0, s.z0, SIDE[s.level])[0] / edgeOf(s.level) - s.level * 0.01;
     wanted.sort((a, b) => want(b) - want(a));
   }
 
@@ -245,13 +250,14 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
       const dt = Math.min(0.1, (began - last) / 1000);
       last = began;
       plantUniforms.uPlantFocus.value.set(x, z, 1);
+      if (drawn.reach !== GROWTH.reach || drawn.shadows !== GROWTH.shadows) [drawn, stale] = [{ ...GROWTH }, true]; // (the picture's size was changed)
       if (stale || Math.hypot(x - at.x, z - at.z) > 2) {
         [at.x, at.z] = [x, z];
         look();
         for (const s of squares.values()) show(s);
       }
       // (what is missing where it would be seen is laid with more haste)
-      const behind = wanted.some((s) => reaches(x, z, s.x0, s.z0, SIDE[s.level])[0] < EDGE[s.level] * 0.9);
+      const behind = wanted.some((s) => reaches(x, z, s.x0, s.z0, SIDE[s.level])[0] < edgeOf(s.level) * 0.9);
       const most = behind ? Math.max(budgetMs, PLANTED.sliceMs * 2.5) : budgetMs;
       if (wanted.length || job) {
         while (performance.now() - began < most && step());
@@ -263,7 +269,7 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
       let moved = false;
       for (const level of [0, 1] as const) {
         const fade = level ? PLANTED.midFade : PLANTED.nearFade;
-        let whole: number = level ? PLANTED.mid : PLANTED.near;
+        let whole = level ? mid() : near();
         for (const s of job ? [...wanted, job.square] : wanted) if (s.level === level) whole = Math.min(whole, reaches(x, z, s.x0, s.z0, SIDE[level])[0] - fade - 1.6);
         if (whole < 2) whole = -fade - 9; // (none of it at all)
         const was = edge[level]!;
@@ -274,14 +280,14 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
       BANDS[1]!.x = edge[0]!;
       BANDS[1]!.z = edge[1]!;
       BANDS[2]!.x = edge[1]!;
+      BANDS[2]!.z = BANDS[3]!.z = far() - PLANTED.farFade;
       if (moved) for (const s of squares.values()) show(s);
     },
     finish(x, z, reach) {
       [at.x, at.z] = [x, z];
       look();
       while (step((s) => reaches(x, z, s.x0, s.z0, SIDE[s.level])[0] < reach));
-      edge[0] = PLANTED.near;
-      edge[1] = PLANTED.mid;
+      [edge[0], edge[1]] = [near(), mid()];
       for (const s of squares.values()) show(s);
     },
     get pending() {

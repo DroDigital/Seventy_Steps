@@ -18,6 +18,9 @@ export const plantUniforms = {
   uPlantFocus: { value: new THREE.Vector3(0, 0, 1) },
 };
 
+/** How it is drawn on this machine (render/autoQuality.ts `PLANT_RUNGS`): how far its nearer drawings reach, and whether it throws the moon's shadow. */
+export const GROWTH = { reach: 1, shadows: true };
+
 /** The edges of the drawings (metres from where it is seen): 3 is what climbs and hangs, which has one drawing. */
 export const BANDS: readonly THREE.Vector4[] = [
   new THREE.Vector4(-99, 0, PLANTED.near, PLANTED.nearFade),

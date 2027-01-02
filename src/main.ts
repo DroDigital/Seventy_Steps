@@ -75,7 +75,8 @@ import { createSearFx } from './render/searFx';
 import { createCreatureViews } from './render/creatureViews';
 import { MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
-import { lampQuality, modelQuality } from './render/autoQuality';
+import { lampQuality, modelQuality, plantQuality } from './render/autoQuality';
+import { GROWTH } from './render/planting/material';
 import { createFallenDust } from './render/fallenDust';
 import { createFightViews } from './render/fightViews';
 import { createPharaohLights } from './render/pharaohLights';
@@ -418,9 +419,10 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
 
   let lowRes = state.enabled.pixelate;
   let scale = settings.resolution;
-  const resize = (): void => { // (the creatures' models' detail and shadows, and how many lamps throw any, by the same rung: render/autoQuality.ts)
+  const resize = (): void => { // (the creatures' models' detail and shadows, how many lamps throw any, and how far the growth is drawn in full, by the same rung: render/autoQuality.ts)
     Object.assign(MODELS, modelQuality(scale));
     Object.assign(pipeline.lamps, lampQuality(scale));
+    Object.assign(GROWTH, plantQuality(scale));
     pipeline.resize(lowRes, scale, true);
   }; // every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
   resize();
