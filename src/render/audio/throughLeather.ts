@@ -12,7 +12,7 @@ export const LEATHER = {
   walls: [[0.00083, 0.3], [0.00131, -0.22]], // seconds and share: to the lid and back; to the far side and back
   shelf: [2300, -8], // Hz and dB: the edge the leather holds back
   top: 6800, // Hz past which nothing is left
-  makeup: 1.06, // of level, for what is lost...
+  makeup: 0.7, // of level, for what the walls and the box add: as loud as it was recorded (measured on six of his lines: 3.5 dB more without)...
   hand: 1.12, // ...and when it is in the investigator's own hand
 } as const;
 

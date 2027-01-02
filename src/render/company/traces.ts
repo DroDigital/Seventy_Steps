@@ -126,7 +126,7 @@ export function createTraces(scene: THREE.Scene, g: Game): Traces {
       now.group.visible = seen;
       if (flame && seen) {
         standFire(flame.x, flame.y, flame.z, 0.13, { form: 'wick', full: 0.13, own: 0.5 });
-        kindle('company:trace', { x: flame.x, y: flame.y + 0.12, z: flame.z, kind: 'lamp', flame: 0, haloGain: 1.3, power: 1.5, slight: true });
+        kindle('company:trace', { x: flame.x, y: flame.y + 0.12, z: flame.z, kind: 'lamp', flame: 0, haloGain: 0.9, power: 1.15, slight: true });
       }
     },
   };

@@ -258,6 +258,13 @@ sound the same. A CC0 recording of each door (`data/plannedSounds.ts`) plays in 
   be understood; the captions have them besides. It is laid on whoever has `door: true` in the cast (`data/speechCast.ts`): everyone behind a lit
   door, and nobody else.
 
+### A voice in a case (2027-01-02, [clapham_lee.md](those_who_wait/clapham_lee.md))
+
+- `render/audio/throughLeather.ts` (`LEATHER`), for whoever has `cased: true` in the cast: nothing under 150 Hz, two walls a hand's breadth off (0.83 and 1.31 ms, 0.3 and -0.22 of the level), what so small a box gives back (+5 dB at 540 Hz, +2.5 at 1,120),
+  the edge held back (-8 dB from 2,300 Hz up), nothing past 6,800. Worked out on six of his lines: 2 to 4 kHz loses about 3 dB and 4 to 8 about 6, the whole is as loud as it was recorded.
+- It comes from the case, to the side by as much as the case is (half the way at most), never from the face. `render/caseVoice.ts` has both where it is and how loud, for his case stirs as he speaks.
+- `leather` and `catch` in `STRUCK` (`data/foleySounds.ts`): the case taken up, set down and turned; and his thumb on the catch, which ticks and is not opened.
+
 ## Variation
 
 Every recipe is drawn a little anew each time it plays (`render/audio/vary.ts`): one pitch for the whole sound (so its layers

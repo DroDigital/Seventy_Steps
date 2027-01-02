@@ -130,7 +130,7 @@ the game's, applied at playback, so a recast does not need them again.
 | `npc:atal` | Atal (designed, 28 December 2026) | `arRrl1pGekkwsijzkfNN` | through the door |
 | `npc:sculptor` | The Sculptor (designed, 28 December 2026) | `VZdZvlsguZX7Byhp7ye8` | through the door |
 | `npc:ilarnek` | A Priest of Ilarnek (designed, 28 December 2026) | `YSPRbmvmaB8E0uk5BfVJ` | through the door |
-| `npc:clapham_lee` | Major Clapham-Lee (designed, 28 December 2026) | `Ks1MuyywRdC1fG6UF9dL` | — |
+| `npc:clapham_lee` | Major Clapham-Lee (designed, 28 December 2026) | `Ks1MuyywRdC1fG6UF9dL` | out of a leather case |
 | `npc:alice` | Alice Keezar (designed, 28 December 2026) | `llLDq5bK0R4QskhB68Ml` | — |
 | `npc:iwanicki` | Father Iwanicki (designed, 28 December 2026) | `s6HtTmSmC0ZMloGVx3sz` | — |
 | `npc:ward` | Charles Dexter Ward (designed, 28 December 2026) | `7Pgv79cSMorp14Qkxmr6` | — |
@@ -228,6 +228,8 @@ the preview heard most surely as who they are. Each finished line was then read 
 
 **Through the door.** `door: true` in the cast sends a voice through `render/audio/throughDoor.ts`: the highs let down on a shelf, not cut away, so that
 every word stays clear. The files themselves are clean and dry.
+
+**Out of the case.** `cased: true` (the Major alone) sends it through `render/audio/throughLeather.ts`: near, boxed, and heard from where his case is, or from the investigator's own hand while they carry it (`render/caseVoice.ts`).
 
 **The demo** has nine of them, and three lines of its own (Manton's two that would name Carter, and Elwood's last): `DEMO_OWN` in
 `data/speechShutIns.ts`, recorded beside the full game's.

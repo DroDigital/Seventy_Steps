@@ -19,7 +19,7 @@ import { knucklesOf, turnOf } from '../src/render/personActs/limbs';
 import { roundOf } from '../src/render/personActs/ed';
 import { createWorldGame } from '../src/systems/game';
 import { npcLife } from '../src/systems/npcLife';
-import { folkSystem, standing, standing } from '../src/systems/placeFolk';
+import { folkSystem, standing } from '../src/systems/placeFolk';
 import { personSpot } from '../src/world/personAt';
 import { hillSpot } from '../src/world/tallManAt';
 import { Measures, type Row } from '../tools/acts/measure';
