@@ -5584,6 +5584,117 @@
       "loud": -15.0
      }
     ]
+   },
+   "gulf": {
+    "kind": "bed",
+    "seconds": 20,
+    "bright": -17.0,
+    "prompt": "An immense starlit emptiness all about a stone stair that hangs in it: a vast soft glassy hum from very far away, like great crystal spheres slowly turning, wide, cold and beautiful, with a faint deep breath of moving dust beneath it. Continuous and even, no voices, no melody, no music.",
+    "takes": [
+     {
+      "id": "DK8GedQQbzcNuSDUSkpG",
+      "date": "2027-01-02",
+      "length": 19.1,
+      "loud": -24.0,
+      "turn": [
+       0.15,
+       18.9495
+      ],
+      "softened": 18.0
+     }
+    ]
+   },
+   "rift": {
+    "kind": "loop",
+    "seconds": 14,
+    "bright": -12.0,
+    "prompt": "Heard through a rift in the darkness from far, far below: a warm sea wind, gentle distant surf on a marble harbour and a few very faint silver temple bells of a radiant city. Steady, continuous, soft, no voices, no music.",
+    "takes": [
+     {
+      "id": "9MFpqmvHcZmMEy1F7ZyP",
+      "date": "2027-01-02",
+      "length": 14.0,
+      "loud": -24.0,
+      "turn": [
+       0.15,
+       13.8482
+      ]
+     }
+    ]
+   },
+   "stones": {
+    "kind": "one",
+    "seconds": 7,
+    "prompt": "Great old stone blocks work loose from a vaulted passage overhead and do not fall: a deep soft grinding of masonry, mortar grit trickling down, then the blocks float away with a low hush into open space. One single sound effect, no voices, no music, no crash.",
+    "takes": [
+     {
+      "id": "AiqkkLYdasUMtlHbkGXN",
+      "date": "2027-01-02",
+      "length": 6.27,
+      "loud": -15.0
+     },
+     {
+      "id": "ApyJO8NjUPLDkurkNANi",
+      "date": "2027-01-02",
+      "length": 6.46,
+      "loud": -15.0
+     },
+     {
+      "id": "1DDJMRzCIP0Pn0DdKJF2",
+      "date": "2027-01-02",
+      "length": 6.2,
+      "loud": -15.0
+     }
+    ]
+   },
+   "laughter": {
+    "kind": "one",
+    "seconds": 5,
+    "prompt": "Several winged dream creatures laugh mockingly as they glide past through an immense empty space: thin, high, inhuman, almost bird-like laughter, two or three of them answering one another, echoing and dying away. No words, no music, not human, not cartoonish.",
+    "takes": [
+     {
+      "id": "OKP33vqXRaev4F9J4XCg",
+      "date": "2027-01-02",
+      "rate": 0.78,
+      "length": 4.91,
+      "loud": -15.0
+     },
+     {
+      "id": "1JmvMoQsNhfPo4UtvHqA",
+      "date": "2027-01-02",
+      "rate": 0.78,
+      "length": 4.67,
+      "loud": -15.0
+     },
+     {
+      "id": "E5R3FZu6FHdMxEySh0yW",
+      "date": "2027-01-02",
+      "rate": 0.72,
+      "length": 5.51,
+      "loud": -15.0
+     }
+    ]
+   },
+   "sphere": {
+    "kind": "one",
+    "seconds": 6,
+    "prompt": "A glass sphere as large as a house, with somebody's half-finished dream inside it, wakes as it drifts by in the dark: one soft low bowed-glass swell that blooms, shimmers and fades. One single sound effect, no voices, no melody.",
+    "takes": [
+     {
+      "id": "F69BqBD3wqaUjVIcUAxM",
+      "date": "2027-01-02",
+      "rate": 0.8,
+      "length": 6.57,
+      "loud": -15.0
+     },
+     {
+      "id": "FMLI7E8F8q3MDLElPRYH",
+      "date": "2027-01-02",
+      "rate": 0.6,
+      "length": 8.22,
+      "loud": -15.0
+     }
+    ]
    }
   },
   "ulthar_kadath": {

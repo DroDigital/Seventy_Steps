@@ -56,6 +56,21 @@ export const OMEN = {
   sour: 0.5, // the share of the moon's colour that goes toward the stars' wrong violet
 };
 
+/** Whose sky has a face in its stars, and where (radians: 0 north and on toward the east; above the horizon; half its width). */
+export const STAR_FACES: Readonly<Record<string, { bearing: number; up: number; size: number }>> = {
+  rlyeh: { bearing: 0.44, up: 0.47, size: 0.41 }, // beside his house and over it, as it is seen from the strand, in the dark the moon does not reach
+};
+
+/** The face in the stars (render/skyFace.ts; 2027-01-01, asked: "way more subtle ... in the distant stars as a faintly dithered face"). Half noticed, and not sure of. */
+export const STAR_FACE = {
+  there: [0.75, 1.9] as Pair, // how much of it a sound mind and a lost one see
+  breath: 47, // seconds it takes to come and go...
+  least: 0.35, // ...and how much of it is left between
+  straight: 0.72, // the share of it that is there for an eye that looks straight at it...
+  aside: [0.1, 0.42] as Pair, // ...to one that looks this many radians past it
+  slow: 2.5, // seconds it takes to answer a turn of the head
+};
+
 /**
  * The wrong stars' spin (2026-11-25; asked: "i liked the wild spinning but it only made sense on very low sanity so it should progressively increase
  * spinning rate the lower sanity goes"). The stars spin (2026-11-29: about the pole the night wheels on, data/hours.ts, not the zenith: shaders/skyWrong.ts) at a pace the true stress alone sets (render/fx.ts `spinOf`: no pressure, no blow
