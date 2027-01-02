@@ -535,3 +535,87 @@ looks over them. *The stones*: folds, shells and caps heaped at the foot of wall
 belt of coral and fans, and about that, lower, a belt of goblets on black pins; a runnel of pitch with a string of beads between each and the next, three ways of pitch in, rods round the rim.
 
 **How it moves.** Flesh does: stiffly, from the foot, a third of a leaf's lean. The caps nod late, the pins run a little in a gust, the crusts not at all.
+
+### Dunwich's planting plan
+
+What it was: bare trodden clay and sod with the same yellow October tufts on it, one here and one there; its stone walls stood in the open and its hills were bald without meaning to be.
+
+**The words** (*The Dunwich Horror*). "The brier-bordered stone walls press closer and closer against the ruts of the dusty, curving road. The trees of the frequent forest belts seem too large, and the wild weeds, brambles, and grasses attain a
+luxuriance not often found in settled regions. At the same time the planted fields appear singularly few and barren." The summits "too rounded and symmetrical", crowned with "queer circles of tall stone pillars"; "stretches of marshland that one
+instinctively dislikes". The Devil's Hop Yard, "a bleak, blasted hillside where no tree, shrub, or grass-blade will grow". Where the thing had gone, the bushes lay mashed and the grass was pressed into great round prints. And after it: "Green grass and foliage wilted to a
+curious, sickly yellow-grey"; "the vegetation never came right again. To this day there is something queer and unholy about the growths on and around that fearsome hill."
+
+**The idea: a land of black spires over heaps of wine and rust.** Everything here grew too high in summer and died standing. Below, whatever lies down has heaped itself over what it grew upon, until one no more knows what is under it; above it stand the dead. The neighbour to the south
+has canes too, but green, and plumes; here nothing nods, nothing flowers.
+
+**One shape language, three strokes.** *The dead spire*, straight up and black: mullein, teasel, hogweed, dock, the reed-mace of the marsh. *The barrow*: a low heap with something under it: bramble, grass fallen over its own weight, hops over a house. *The horn*: a stem that
+forks and turns its points up: the staghorn sumac, the thornapple.
+
+**The palette.** Ochre to straw for the grass (`#4a3a22`, `#9a7a48`, `#cfb078`), rust for the bracken, *wine* for bramble and sumac (`#2c1518`, `#6a2a28`, `#a85a44`), and black stems with one pale edge to them, or the night eats them. What is pale is dead: a teasel's head, hop cones, the
+mullein's felted leaves. On the hill and about it a yellow-grey that is nothing else's.
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Fallgrass* | foxtail grass fallen over its own weight, in heaps that all lie one way | 0.34–0.6 | the fields, the verges |
+| *Wire* | short hard grass, yellow-grey, combed | 0.1–0.2 | the crowns of the hills, among the stones |
+| *Wiltgrass*, *wiltbarrow* | the same grass and the same bramble, gone a sickly yellow-grey, all of it bent toward the hill | 0.3–0.5, 0.7–1.5 | on Sentinel Hill and eighty metres about it, and nowhere else |
+| *Litter* | oak leaves and broken bracken | 0.07–0.14 | the woods |
+| *Blacksedge* | sedge gone black, laid by water | 0.24–0.42 | the marshes |
+| *Barrow* | a mound of bramble, its leaves wine and rust, its canes out of it and into the ground again | 0.7–1.7 | walls, verges, fields, in chains |
+| *Bracken* | great fronds, rust, broken at the knee | 0.6–1.15 | the woods, the glens, the hills' flanks |
+| *Dock* | dark red plumes of seed | 0.7–1.15 | drifts in the fields, yards |
+| *Teasel* | a candelabrum of pale bristled heads | 1–1.7 | drifts in the fields, verges |
+| *Mullein* | a black candle or three out of a felted pale rosette | 1.1–2.9 | singly on the skyline, by the ruts |
+| *Hogweed* | a black hollow stalk with the spokes of its wheels | 2.5–4.1 | by threes, in low ground and at walls |
+| *Sumac* | black antlers, a dark red torch on each point, its last red leaves hanging | 1.8–3 | the woods' edge, road turns |
+| *Thornapple* | forks on forks, a spined pod in each | 0.6–1 | yards, ruins, the hills' crowns |
+| *Reedmace* | brown clubs over their own fallen blades, some burst | 1.2–2 | the marshes |
+| *Cornshock* | the last of the corn, tied and never fetched in | 1.5–2 | by threes and fives in the fields |
+| *Laid* | the grass pressed flat in a ring, with what stood in it snapped | 0.3 | where something lay |
+| *Hops* | bines with pale papery cones | to the eaves; hang 0.6–1.6 | houses, ruins, walls, trees |
+
+**The places.** *Verge*: brier on both sides, or teasel before sumac, or the grass hanging into the ruts with mulleins in it, rising fast, so that the road is a trench. *Field*: fallgrass, and through it along the slope chains of barrows, drifts of teasel and of dock; hogweed by threes; now and then the
+shocks of a field nobody went back to. *Flank*: bracken and barrows in belts. *Crown*: where a hill rounds off all that stops, and there is only wire, combed, and one mullein against the sky. *The Hop Yard* (over sixteen metres, and the crown of Sentinel Hill): bare ground and a little yellow-grey wire. *Sentinel Hill* (the realm's `heart`): on it and for eighty metres round it everything is the yellow-grey it wilted to, and lies toward the hill. *Wood*: litter, bracken to the chest,
+barrows; *its edge* is sumac. *Marsh*, in all low ground: black sedge, reed-mace, hogweed. *Walls*: barrows over them, thornapple in the yards. *The glade* is a place where something lay down: the grass pressed in a ring, snapped stalks, and the brambles burst outward from it.
+
+**How it moves.** The dead spires only tremble, all at once; the bracken and the fallen grass heave slowly, as if at a breath from under.
+
+### Providence's planting plan
+
+What it was: a mown lawn from hedge to hedge with October leaves on it, and shrubs set out one by one like pieces on a board. Nothing said how old the gardens are, or whose.
+
+**The words.** *The Shunned House*: "the barren, gnarled, and terrible old trees, long, queerly pale grass, and nightmarishly misshapen weeds in the high terraced yard where birds never lingered". *The Festival*: Kingsport's churchyard,
+"where black gravestones stuck ghoulishly through the snow like the decayed fingernails of a gigantic corpse". *The Case of Charles Dexter Ward*: the old hill, its terraces, and the gardens behind Benefit Street.
+
+**The idea: gardens that have come to belong to their dead.** It is the only land that somebody planted on purpose, for their own, and then nobody came. What they chose for a grave has gone on by itself: myrtle has run down every bank, the yews have grown together into shut doors, the weeping elm
+has let its hair down to the ground. Nothing here is wild and nothing is kept. And about one house on Benefit Street grows what nobody planted.
+
+**One shape language, three strokes.** *The curtain*, which goes up, over, and straight down: the long grass, the weeping sedge, the elm made to weep, wisteria, what hangs from the willows. *The mat*, which creeps and closes: periwinkle, the leathery hands of the Christmas rose. *The dried globe*, which
+kept its shape when it died: hydrangeas, everlastings. Between them stand the yews, upright and black: a stop in every sentence. The university next door is clipped, gold and tiled with ivy; here nothing has an edge, and nothing is gold.
+
+**The palette.** Black-green (`#131b19`, `#3c4a45`), slate and rime (`#8d9289`, `#e0e5e4`), and the brown of old paper (`#433530`, `#857065`, `#cbb9a8`). What is pale is in drifts and lies on the dark: white Christmas roses in myrtle, silver sedge before yews. In the shunned yard the grass itself is pale
+and what stands in it is bruised.
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Rime*, *hoar* | long grass that parts at its crown and falls to all sides, its ends white | 0.2–0.56 | the levels of the terraces; *hoar* where the cold lies at night |
+| *Close* | the lawn, as the rabbits keep it | 0.07–0.13 | paths, verges, plots |
+| *Myrtle* | periwinkle, leaf over shining leaf; once in a while its one blue wheel | 0.1–0.2 | every bank, under trees and walls, on graves |
+| *Fallen* | elm and willow leaves | 0.06–0.12 | under trees, at walls |
+| *Hydrangea* | a mound of brown leaves under its dried heads, paper and pewter | 0.75–1.6 | along fences, streets and walls |
+| *Hellebore* | the Christmas rose: hands of black leather, white cups | 0.28–0.46 | in drifts through the myrtle, a ring about each plot |
+| *Pendula* | weeping sedge, its heads hanging in fringes | 0.8–1.25 | terraces, banks, verges |
+| *Immortelle* | everlastings, silver to the ground | 0.46–0.8 | terraces, verges |
+| *Yewflame* | an upright yew in two or three points, black | 1.3–3.5 | by twos and threes, about plots, at walls |
+| *Weeper* | an elm grafted to weep: an umbrella on a wry stem, its curtain to the ground | 2.6–3.6 | the heart of each plot; now and then alone |
+| *Ghostgrass* | the same long grass, queerly pale, all lying toward the house | 0.2–0.74 | the shunned yard |
+| *Ghostweed* | stems that swell where they should not and bend where they have swollen | 0.6–2.1 | the shunned yard |
+| *Wisteria* | grey ropes, a few yellowed leaves, felted pods | to the eaves | fronts, pillars |
+| *Oldbeard* | old man's beard, smoke over black leaves | | ruins, walls, fronts |
+| *Hair* | what a willow lets down | hang 0.7–2.1 | trees |
+
+**The places.** *Verge*: myrtle to the cobbles, and behind it hydrangeas, or Christmas roses before weeping sedge, or everlastings and a small yew. *Terrace*: the levels, pale with long grass. *Bank*: what holds them, dark. *Frost*: low ground, all white. *Shade*: myrtle, leaves, Christmas roses. *Walls*:
+hydrangeas over the fences. *The yard* (the realm's `heart`: the cellar of the shunned house, and eighty metres about it): pale grass with the dead ground showing in it, swollen weeds, and trees that are gnarled or dead. *The glade* is a family's plot: myrtle under a weeping elm, a ring of Christmas roses,
+yews for a wall, two ways in. *The streets* keep their elms and willows in rows.
+
+**How it moves.** What hangs sways from its top, slowly, each string a little after the last; what creeps does not move at all.

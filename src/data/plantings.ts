@@ -9,9 +9,11 @@ import type { PlantWay } from './plantWays';
 import type { StandId } from './stands';
 import { ARKHAM } from './plantings/arkham';
 import { DREAMLANDS } from './plantings/dreamlands';
+import { DUNWICH } from './plantings/dunwich';
 import { HUB } from './plantings/hub';
 import { INNSMOUTH } from './plantings/innsmouth';
 import { KN_YAN } from './plantings/kn_yan';
+import { PROVIDENCE } from './plantings/providence';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
 
@@ -149,8 +151,8 @@ export interface Climbs {
 
 export interface Planting {
   readonly region: string;
-  /** The open boss in whose court the middle of this land is, where everything in it is laid by how far off that is; and how many metres the edges of it wander. */
-  readonly heart?: { readonly boss: string; readonly uneven: number };
+  /** The open boss in whose court the middle of this land is, or the dungeon under whose hill, where everything in it is laid by how far off that is; and how many metres the edges of it wander. */
+  readonly heart?: ({ readonly boss: string } | { readonly dungeon: string }) & { readonly uneven: number };
   readonly places: readonly Place[];
   /** How it moves, where the wind is not what moves it (data/plantWays.ts). */
   readonly way?: PlantWay;
@@ -216,7 +218,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */
