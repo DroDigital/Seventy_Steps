@@ -179,7 +179,7 @@ function orb(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
 }
 
 /** A rock of `form` in the realm's look; `c` the region's stone. */
-export function rockOf(form: RockForm, p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
+export function rockOf(form: Exclude<RockForm, 'drum'>, p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
   const mat = look.rockMat ?? 'stone';
   const geo = ((): THREE.BufferGeometry => {
     switch (form) {
