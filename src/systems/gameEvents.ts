@@ -94,7 +94,7 @@ export interface GameEvents {
   LockChanged: { target: Entity | null };
   SanityBandChanged: { from: Band; to: Band; sanity: number };
   SanityLost: { amount: number; sanity: number }; // a loss of at least SANITY.jolt at once (a blow, a sight, a burst), not a slow drain
-  InsightChanged: { insight: number; change: number; cause: 'sight' | 'tome' | 'leaf' | 'upgrade' | 'debug' | 'load' | 'quest' | 'sale'; source: string };
+  InsightChanged: { insight: number; change: number; cause: 'sight' | 'tome' | 'leaf' | 'upgrade' | 'debug' | 'load' | 'quest' | 'sale' | 'night'; source: string }; // ('night': the thing in the sky has been seen, and it is given in silence)
   FirstSight: { entity: Entity; name: string; sanity: number; insight: number }; // sanity lost, insight gained
   Discovered: { sign: string; name: string }; // an Elder Sign found
   PlaceFound: { id: string; name: string; region: string; found: number; of: number }; // a named place first stepped into, and how many of its region's are found (places.ts; round 18)
@@ -168,6 +168,7 @@ export interface GameEvents {
   StoodBy: { who: string }; // somebody was stood by
   Stands: { step: Standing; first: boolean }; // a step of the road that is counted in those was taken on at a rest (standing.ts): for the `first` time, or again after it had been lost
   Claiming: { bearing: number }; // the thing in the night sky begins to come up, over this bearing (claim.ts)
+  ClaimBroken: Record<string, never>; // ...but he went in somewhere before it had: the crickets are there again, and it comes another time
   Claimed: { away: boolean }; // ...and has been seen; `away`: he looked away from it
   Whispered: { id: string; text: string; where: 'low' | 'margin' }; // a line of the voice (influence.ts)
   SeenThrough: { id: string }; // something that was a little wrong, looked at again

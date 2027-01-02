@@ -55,7 +55,7 @@ function inSleepersRing(g: Game, p: XZ): boolean {
 /** One step: they rise from it on a first move or press; it ends on a blow of their own, or `PEACE.after` seconds after they have risen. Before the foes' turn. */
 export function peaceSystem(g: Game, input: InputFrame): void {
   const peace = g.player.peace;
-  if (!peace) return;
+  if (!peace || g.overworld?.claiming) return; // (the thing in the night sky: until he has seen it nothing else reaches him, 2027-01-02)
   const def = moveDef(g.ecs.c.actor.get(g.player.id)!);
   if (def?.hit || def?.shot || def?.volley) return endPeace(g); // a blow, a shot or a flask of their own: the peace is theirs to break
   const theirs = g.coop && moveDef(g.ecs.c.actor.get(g.coop.seat.id)!);

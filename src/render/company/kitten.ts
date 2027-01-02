@@ -367,7 +367,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       const from = Math.atan2(w.x - at.x, w.z - at.z);
       const d = Math.hypot(w.x - at.x, w.z - at.z);
       if (s >= does - 0.3) {
-        const face = { x: at.x + Math.sin(from) * 0.22, y: Math.min(me.y + 1.75, at.y + 0.5), z: at.z + Math.cos(from) * 0.22 };
+        const face = { x: at.x + Math.sin(from) * 0.22, y: Math.min(me.y + 1.7, faceOf(v.target!)), z: at.z + Math.cos(from) * 0.22 };
         if (d < 3.2) w.leap(face, face.y - w.y + 0.06, Math.max(0.12, does - s));
         m.done = 1;
       } else w.go(at.x + Math.sin(from) * 1.3, at.z + Math.cos(from) * 1.3, Math.min(7.5, Math.max(w.build.run, (d - 1.3) / Math.max(0.1, does - 0.3 - s))), 0.05);
@@ -395,7 +395,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       [m.mind, m.next] = ['wait', 3.2];
     } else if (v.kind === 'leap') {
       const at = v.target !== null ? strikeAt(g, v.target, me) : null;
-      const from = at && (hidden(g, sight, at, [2.5, 5.5], Math.atan2(sight.eye.x - at.x, sight.eye.z - at.z), Math.PI, w.tall, v.seed, { ...me, x: at.x, z: at.z }) ?? hidden(g, sight, at, [2.2, 6], 0, Math.PI, w.tall, v.seed));
+      const from = at && (hidden(g, sight, { ...at, y: me.y }, [2.5, 5.5], Math.atan2(sight.eye.x - at.x, sight.eye.z - at.z), Math.PI, w.tall, v.seed, { ...me, x: at.x, z: at.z }) ?? hidden(g, sight, { ...at, y: me.y }, [2.2, 6], 0, Math.PI, w.tall, v.seed));
       if (!at || !from) return;
       w.put(from, Math.atan2(at.x - from.x, at.z - from.z));
       w.pause = 'stand';
@@ -435,6 +435,8 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     w.step(dt);
     return true;
   };
+  /** How high somebody's face is. */
+  const faceOf = (e: number): number => g.ecs.c.transform.get(e)!.pos.y + (g.ecs.c.body.get(e)?.height ?? 1.7) * 0.86;
   const visitFought = (): boolean => [...g.ecs.c.fight].some(([, f]) => f.engaged);
 
   return {

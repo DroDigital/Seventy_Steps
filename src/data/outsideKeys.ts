@@ -10,6 +10,8 @@ import type { LostHow } from './careFolk/types';
 export const CLAIM = 'claim';
 /** ...and it was looked away from. */
 export const LOOKED_AWAY = 'claim.away';
+/** ...and here he stood: the grass lies outward from it in a ring (render/claimRing.ts). To a tenth of a metre. */
+export const ringKey = (x: number, z: number): string => `claim.at:${x.toFixed(1)},${z.toFixed(1)}`;
 /** Somebody has been told the truth of that night: from then on a sign mends the mind whole again (docs/OUTSIDENESS.md 7.2, 8). Nobody else asks. */
 export const CONFIDED = 'claim.told';
 
@@ -18,6 +20,8 @@ export const CLAIM_PAGE = 'claim.page';
 /** Two lines of what is sung there were heard, and understood: the couplets by their number, 1 to 5 (data/claimSong.ts `RHYME`); and in which land, for whoever reads afterwards where that was. */
 export const sungKey = (n: number | ''): string => `sung:${n}`;
 export const sungAtKey = (n: number, realm = ''): string => `sung.at:${n}.${realm}`;
+/** ...and only the first line of it, because somebody made a noise through the second (systems/claimSung.ts; docs/OUTSIDENESS.md 8.5): by what it was. */
+export const drownedKey = (n: number, by = ''): string => `drowned:${n}.${by}`;
 
 /** The tall man has spoken with the investigator, once at the least (systems/tallMan.ts). */
 export const HE_SPOKE = 'he.spoke';

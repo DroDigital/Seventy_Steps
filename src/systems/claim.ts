@@ -1,10 +1,202 @@
 /**
- * The thing in the night sky (2026-12-28; docs/OUTSIDENESS.md 4): when it comes. Once in a journey, early, in play and out of doors, the
- * crickets stop and the night runs on, and between Hydra and Argo Navis something opens. Its scene is data/cutscenesClaim.ts, its picture
- * render/claimSky.ts. Pure: no Three.js.
+ * The thing in the night sky (2026-12-28, made anew 2027-01-02; docs/OUTSIDENESS.md 4): when it comes, and what it leaves. Once in a journey, early, in play and out of doors: the
+ * crickets stop, whatever weather there was goes, and the night runs on in sight until the point between Hydra and Argo Navis has come up. Then he stands still, though nobody has told
+ * him to, and turns to it. What is seen then is drawn by render/claimScene.ts, which also says how he answered (`claimSeen`): he looked away from it, or he stayed. Either is worth as
+ * much. Who looked away keeps his mind and the hours of the night, and who stayed has seen the end of it. What is sung in later nights: claimSung.ts. The numbers: data/claimWhen.ts.
+ * It comes to everybody: whoever is never out of doors with a free sky has it at his next rest or rising in the open, over the roofs if there are roofs. Broken off (a door, a gate, a
+ * talk), it comes again. Nothing of it is in a save until it has been seen. Pure: no Three.js.
  */
 
+import { emptyInput, type InputFrame } from '../core/input';
+import { wrapAngle } from '../core/geom';
+import { CLAIM } from '../data/claimScene';
+import { CLAIM_LEAVES, CLAIM_WHEN } from '../data/claimWhen';
+import { CLAIM as SEEN, ringKey } from '../data/outsideKeys';
+import { CLOCK, SIM, WEATHER } from '../data/tuning';
+import { claimPlace, type ClaimPlace } from '../world/claimPlace';
+import { inDungeon } from '../world/terrain';
+import { NIGHT, phaseOf } from './clock';
 import type { Game } from './components';
+import { WAKING_REALMS } from './hook';
+import { changeInsight } from './insight';
+import { dismissMount } from './mounts';
+import { claim } from './outsideness';
+import { beginPeace } from './peace';
+import { setSanity } from './sanity';
+import { hostId } from './seats';
+import { awake, fighting } from './stirClock';
 
-/** Every step: whether its hour has come. */
-export function claimSystem(_g: Game): void {}
+/** It is coming, or is there. */
+export interface Claiming {
+  stage: 'hush' | 'scene';
+  t: number; // seconds into that
+  lasts: number; // seconds of the silence
+  from: number; // the seconds the night had been hurried on when it fell...
+  runs: number; // ...and how many more it runs on by in it
+  stops: number; // since when his feet stand still of themselves (the silence's seconds), or -1
+  place: ClaimPlace | null; // where the lens stands, once that is known
+  drawn: boolean; // somebody draws it, and will say when it is over
+}
+
+const W = CLAIM_WHEN;
+const DT = 1 / SIM.hz;
+const STILLS = 1.3; // seconds his feet take to stand still
+/** The half step back, as it comes down: when (seconds of the scene), how long, how far (metres). */
+const BACK = { at: 36.6, for: 1.1, by: 0.34 } as const;
+
+/** What a game waits with: how long it has been quiet about him, whether he has rested or risen since it became sure, and whether it was broken off once. Not in a save. */
+interface Watch {
+  calm: number;
+  risen: boolean;
+  broken: boolean;
+}
+const watches = new WeakMap<Game, Watch>();
+const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, risen: false, broken: false }), watches.get(g)!);
+
+const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
+/** From 0 to 1 and gently at both ends, and how that looks to whoever sees the night run by: it sets off, runs, and stands. */
+const eased = (x: number): number => {
+  const k = clamp01(x);
+  return k * k * k * (k * (6 * k - 15) + 10);
+};
+const minutesOf = (g: Game): number => g.overworld!.tally.frames / SIM.hz / 60;
+const sure = (g: Game): boolean => minutesOf(g) >= W.sure || g.overworld!.tally.deaths >= W.deaths;
+
+/** Whether he is where it can come to him now, and his own master. `rides`: so late that the saddle does not put it off. */
+function free(g: Game, rides: boolean): boolean {
+  const ow = g.overworld!;
+  const me = g.ecs.c.transform.get(hostId(g))!.pos;
+  return WAKING_REALMS.includes(ow.region ?? '') && awake(g) && (rides || !g.player.mount.active) && !g.sheltered && !(g.care && !g.care.over) && !g.player.rising && !inDungeon(me.x, me.z);
+}
+
+/** The silence falls: the night's run is reckoned, and whatever weather there is is sent away. Nothing reaches him from here on, and nothing sets out to (peace.ts, brain.ts). */
+function begin(g: Game): void {
+  const ow = g.overworld!;
+  const phase = phaseOf(g.frame / SIM.hz);
+  let share = (((W.hour - phase) % 1) + 1) % 1;
+  if (share < W.runs) share += 1;
+  if (watchOf(g).broken && phase >= W.hour - 0.02 && phase < W.hour + 0.14) share = 0; // (it has run by before, and the point is up)
+  const [least, most] = W.hush;
+  const lasts = Math.max(least + (most - least) * clamp01(share), ow.weather.amount * WEATHER.ease + 1);
+  ow.claiming = { stage: 'hush', t: 0, lasts, from: ow.hurried ?? 0, runs: Math.max(0, share * CLOCK.night - lasts), stops: -1, place: null, drawn: false };
+  Object.assign(ow.weather, { want: 'clear', until: Math.max(ow.weather.until, g.frame + 240 * SIM.hz) });
+  beginPeace(g);
+  g.events.emit('Claiming', { bearing: CLAIM.bearing });
+}
+
+/** It is broken off: he has gone in somewhere, or is somebody else's. The crickets are there again, and it is waited for anew. */
+function breakOff(g: Game): void {
+  const ow = g.overworld;
+  if (!ow?.claiming) return;
+  ow.claiming = undefined;
+  Object.assign(watchOf(g), { calm: 0, broken: true });
+  g.events.emit('ClaimBroken', {});
+}
+
+/** The night is where it was this long ago: it stands, while all else goes on. */
+function holdNight(g: Game): void {
+  NIGHT.hurried = g.overworld!.hurried = (g.overworld!.hurried ?? 0) - DT;
+}
+
+function hushed(g: Game, now: Claiming): void {
+  const ow = g.overworld!;
+  if (!free(g, true)) return breakOff(g);
+  now.t += DT;
+  if (now.runs > 0 && now.t <= now.lasts) NIGHT.hurried = ow.hurried = now.from + now.runs * eased(now.t / now.lasts);
+  else holdNight(g);
+  const me = g.ecs.c.transform.get(hostId(g))!.pos;
+  if (now.stops < 0) {
+    if (now.t < now.lasts - STILLS || g.frame % 10 !== 0) return;
+    if (claimPlace(g.world, me, now.t > now.lasts + W.waits)) now.stops = now.t; // (else he is between walls: the silence waits for him to come out)
+    return;
+  }
+  if (now.t < Math.max(now.lasts, now.stops + STILLS)) return;
+  dismissMount(g);
+  Object.assign(now, { stage: 'scene', t: 0, place: claimPlace(g.world, me, true) });
+}
+
+/** While it is seen the night stands still, he turns to it, and half a step back is all he does. */
+function seenNow(g: Game, now: Claiming): void {
+  now.t += DT;
+  holdNight(g);
+  const [tr, m] = [g.ecs.c.transform.get(hostId(g))!, g.ecs.c.mover.get(hostId(g))];
+  const off = wrapAngle(CLAIM.bearing - tr.yaw);
+  const step = W.turns * DT * Math.min(1, 0.15 + now.t * 0.5) * Math.min(1, 0.12 + Math.abs(off) * 1.6); // (he sets off gently, and comes to rest gently)
+  if (m) {
+    const into = (now.t - BACK.at) / BACK.for;
+    const pace = into > 0 && into < 1 ? (BACK.by / BACK.for) * (1 - Math.cos(2 * Math.PI * into)) : 0;
+    Object.assign(m, { face: tr.yaw + Math.min(step, Math.max(-step, off)), vx: -Math.sin(CLAIM.bearing) * pace, vz: -Math.cos(CLAIM.bearing) * pace });
+  }
+  if (!now.drawn && now.t >= W.over) claimSeen(g, false); // (nobody draws it: a game with no picture goes on)
+}
+
+/** Every step: whether its hour has come, and how far it is. */
+export function claimSystem(g: Game): void {
+  const ow = g.overworld;
+  if (!ow) return;
+  if (ow.claiming) return ow.claiming.stage === 'hush' ? hushed(g, ow.claiming) : seenNow(g, ow.claiming);
+  if (g.frame % W.looks !== 0 || ow.told.has(SEEN)) return;
+  if (minutesOf(g) < W.first && !sure(g)) return;
+  const w = watchOf(g);
+  const me = g.ecs.c.transform.get(hostId(g))!.pos;
+  if (!free(g, minutesOf(g) >= W.saddle) || fighting(g, me)) return void (w.calm = 0);
+  w.calm += W.looks * DT;
+  if (sure(g) && w.risen) return void (w.calm >= W.risen && begin(g));
+  if (w.calm >= W.calm && (ow.tally.kills > 0 || ow.slain.size > 0) && claimPlace(g.world, me)) begin(g);
+}
+
+/** His hand while it comes: in the last of the silence the feet slow down and stand, the saddle goes no further, and nothing else he asks for is done; while it is seen, nothing at all. */
+export function claimHand(g: Game, input: InputFrame): InputFrame {
+  const now = g.overworld?.claiming;
+  if (!now) return input;
+  if (now.stage === 'scene') return emptyInput();
+  const rides = g.player.mount.active !== null;
+  const k = now.stops < 0 ? 1 : 1 - eased((now.t - now.stops) / STILLS);
+  if (k >= 1 && !rides) return input;
+  return { ...emptyInput(), lookX: input.lookX, lookY: input.lookY, ...(!rides && { moveX: input.moveX * k, moveY: input.moveY * k }) };
+}
+
+/** Somebody draws it now, and says when it is over (`claimSeen`). */
+export function claimDrawn(g: Game): void {
+  if (g.overworld?.claiming) g.overworld.claiming.drawn = true;
+}
+
+/**
+ * It is over, and he has the control back. `away`: he looked away from it. Either is worth one insight; whoever stayed has lost a fifth of his mind and what was left of the night.
+ * A ring lies in the grass where he stood.
+ */
+export function claimSeen(g: Game, away: boolean): void {
+  const ow = g.overworld;
+  if (!ow?.claiming) return;
+  ow.claiming = undefined;
+  const { pos } = g.ecs.c.transform.get(hostId(g))!;
+  Object.assign(g.ecs.c.mover.get(hostId(g)) ?? {}, { vx: 0, vz: 0, face: null });
+  if (!away) {
+    const left = (((CLAIM_LEAVES.hour - phaseOf(g.frame / SIM.hz)) % 1) + 1) % 1;
+    NIGHT.hurried = ow.hurried = (ow.hurried ?? 0) + left * CLOCK.night;
+    setSanity(g, Math.max(Math.min(g.mind.sanity, CLAIM_LEAVES.floor), g.mind.sanity - CLAIM_LEAVES.mind));
+  }
+  beginPeace(g);
+  if (ow.told.has(SEEN)) return;
+  ow.told.add(ringKey(pos.x, pos.z)); // (all of it before it is said, for it is kept at once: ui/autosave.ts)
+  changeInsight(g, CLAIM_LEAVES.insight, 'night', away ? 'away' : 'stayed');
+  claim(g, away);
+}
+
+/** It comes now, wherever he is out of doors, whatever o'clock it is (systems/developerCommands.ts; the photo tools). False where it cannot. */
+export function claimNow(g: Game): boolean {
+  const ow = g.overworld;
+  if (!ow || ow.claiming || ow.told.has(SEEN) || !free(g, true)) return false;
+  begin(g);
+  return true;
+}
+
+/** Call once per game. */
+export function registerClaim(g: Game): void {
+  const risen = (): void => {
+    if (g.overworld && !g.overworld.told.has(SEEN) && sure(g)) watchOf(g).risen = true;
+  };
+  g.events.on('Rested', risen);
+  g.events.on('Respawned', ({ entity }) => void (entity === g.player.id && risen()));
+  g.events.on('Died', ({ entity }) => void (entity === g.player.id && breakOff(g)));
+}

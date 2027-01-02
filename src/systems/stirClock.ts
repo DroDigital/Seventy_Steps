@@ -42,12 +42,14 @@ export function stopClock(g: Game): void {
   if (g.overworld?.stirring && outsideStage(g) < 3 && standingAt(g) < 2) delete g.overworld.stirring;
 }
 
-/** Time that counts: he is in play, on his own feet and his own master. */
-export function inPlay(g: Game): boolean {
+/** He is in play and his own master, on his feet or in the saddle. */
+export function awake(g: Game): boolean {
   const p = g.player;
   const a = g.ecs.c.actor.get(hostId(g));
-  return !g.cutscene && p.listening === null && !p.kneeling && !p.falling && !p.knock && !p.helm && !p.mount.active && !p.fogPass && !p.gatePass && !!a && a.move !== 'death' && (g.ecs.c.health.get(hostId(g))?.hp ?? 0) > 0;
+  return !g.cutscene && p.listening === null && !p.kneeling && !p.falling && !p.knock && !p.helm && !p.fogPass && !p.gatePass && !!a && a.move !== 'death' && (g.ecs.c.health.get(hostId(g))?.hp ?? 0) > 0;
 }
+/** Time that counts: ...and on his own feet, and nothing in the sky holds its breath (claim.ts). */
+export const inPlay = (g: Game): boolean => awake(g) && !g.player.mount.active && !g.overworld?.claiming;
 
 /** Whether anything hunts him near by. */
 export function fighting(g: Game, me: V3): boolean {

@@ -14,7 +14,7 @@ import { engagedFights } from './bossFight';
 import type { Game } from './components';
 
 /** The waking realms the omens are heard in (the demo's are the university and Arkham). */
-const WAKING_REALMS: readonly string[] = __DEMO__ ? ['hub', 'arkham'] : ['hub', 'arkham', 'dunwich', 'innsmouth', 'providence', 'vermont'];
+export const WAKING_REALMS: readonly string[] = __DEMO__ ? ['hub', 'arkham'] : ['hub', 'arkham', 'dunwich', 'innsmouth', 'providence', 'vermont'];
 
 export interface Omen {
   id: string;
