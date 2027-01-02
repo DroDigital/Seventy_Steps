@@ -1,0 +1,81 @@
+"""
+Where a creature's original would be drawn out over it, its own hide laid on instead (tools/creatures/wear.py, wear_anew.py). A generated body is bent, filled out
+and lengthened on its way to being a creature: the ape's elbow became the middle of the gug's “great black-furred arm”, and a hand's breadth of its fur was
+carried over a yard of it. Every texel there had the colour the original has at that spot, and what one saw were streaks. A `Pelt` says what such a place is
+covered with: a piece of the same picture where it is whole (wear_swatch.py says how a piece is named), as large as it is where it was generated, in laps as a
+furrier lays skins, its hair running the `way` the body's does there. In the large the light and the colour stay what they are about the place.
+
+A creature names its pelts in its `<id>_wear.py`, on the body its `laid()` returns: `body.laid.pelts = [Pelt(...)]`.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+import wear_retouch
+from wear_retouch import lab, ramp, shown
+
+DRAWN = 1.5, 2.4  # how many times as long as it is wide a stretch of the original may lie before the pelt is seen through it, and before the pelt is all there is
+ABOUT = 0.05  # of a creature's height: how far about a place its light and its colour in the large are taken from
+FAINT = 0.04  # how much of them what is drawn out itself may say, where nothing whole lies near
+WITHIN = np.array([[1, 1, 1], [3, 1, 1], [1, 3, 1], [1, 1, 3]], float) / np.array([[3], [5], [5], [5]])  # (where in a triangle it is asked)
+MOST = 0.25  # a triangle with so much of the pelt on it has a picture of its own
+
+
+def drawn_out(look, ways, per):
+    """How many times as far as it should a step on the body goes before it has crossed what it would have crossed on the original, the way that is worst.
+    `look`: a wear_source.Look; `per`: what of its texture's side each original takes to the metre."""
+    a = np.where(np.abs(ways[:, 1:2]) < 0.9, [[0.0, 1.0, 0.0]], [[1.0, 0.0, 0.0]])
+    u = np.cross(ways, a)
+    u /= np.maximum(np.linalg.norm(u, axis=1, keepdims=True), 1e-12)
+    run = np.einsum('nij,nkj->nik', look.map, np.stack([u, np.cross(ways, u)], 1))
+    least = np.linalg.svd(run, compute_uv=False)[:, 1]
+    return np.where(look.source < 0, 1.0, np.asarray(per)[look.source] / np.maximum(least, 1e-9))
+
+
+class Pelt:
+    """`of`: the numbers of the originals it is laid over where they are drawn out, and `all_of` those it is laid over wherever they lie (what the repository's
+    code filled out, which was never generated); `kind`: the piece (wear_swatch.py), `tall` how high, in metres, the body that piece is from stands on the
+    creature; `way`: (places, the ways they face) -> which way the hair runs; `wide`: how far a lap reaches from its middle, in metres."""
+
+    def __init__(self, kind, tall, way, wide, of=(), all_of=(), even=0.5, seed=0):
+        self.kind, self.tall, self.way, self.wide, self.even, self.seed = kind, tall, way, wide, even, seed
+        self.of, self.all_of = tuple(of), tuple(all_of)
+
+    def much(self, look, ways, per):
+        """How much of it lies on each place, 0..1."""
+        out = ramp(*DRAWN, drawn_out(look, ways, per)) * np.isin(look.source, self.of)
+        return np.where(np.isin(look.source, self.all_of), 1.0, out).astype(np.float32)
+
+    def over(self, ink, much, pos, ways, per, height):
+        """`ink` (n, 3; 0..255), the colours of the places `pos` of a picture of `per` texels to the metre, with the pelt laid over them, as `much` of it as is said."""
+        import wear_swatch  # (which reads pictures as wear_anew.py does, and that lays pelts)
+
+        on = much > 0.0
+        skin = wear_retouch._Skin(pos[None], ways[None], on[None], per)
+        laps = lab(wear_swatch.laid(skin, self.kind, self.tall, self.way, seed=self.seed, wide=self.wide, even=self.even)[0][on] * 255.0)
+        own, q = lab(ink), pos.astype(np.float32)
+        large = lambda v, w: np.stack([wear_retouch.Picture._meaned(v[:, k], w, q, ABOUT * height) for k in range(3)], 1)  # noqa: E731
+        every = np.zeros_like(own)
+        every[on] = laps
+        laps = laps + (large(own, 1.0 - (1.0 - FAINT) * much) - large(every, on + 1e-6))[on]
+        out = ink.copy()
+        out[on] = shown(own[on] + (laps - own[on]) * much[on, None])
+        return out
+
+
+def under(laid, pos, ways, whose):
+    """The number of the original each triangle (corners `pos`, the ways they face, which original it is asked of) is of, if a pelt lies over as much of it as
+    gives it a picture of its own; -1 for the others."""
+    out = np.full(len(pos), -1)
+    if not laid.pelts or not len(pos):
+        return out
+    per = [s.per for s in laid.sources]
+    q, n = (np.einsum('sc,tcd->tsd', WITHIN, v).reshape(-1, 3) for v in (pos, ways))
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    look = laid.look(q, n, np.repeat(whose, len(WITHIN)))
+    for pelt in laid.pelts:
+        much = pelt.much(look, n, per).reshape(-1, len(WITHIN)).mean(1)
+        some = (much > MOST) & (look.source.reshape(-1, len(WITHIN))[:, 0] >= 0)
+        out[some] = look.source.reshape(-1, len(WITHIN))[some, 0]
+    return out

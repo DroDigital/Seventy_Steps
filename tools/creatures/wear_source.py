@@ -243,8 +243,9 @@ class Laid:
         self.told = None  # (places) -> the number of the original each is of, where a creature's modules know it (wear_set.py, `as_told`)
         self.parted = None  # (level) -> the number of the original each of its triangles is of, where the mesh itself says it (tools/player/body/dressed.py)
         self.handmade = ()  # the numbers of the bones that carry what the repository's code made (a creature's `HANDMADE`: wear_bodies.py)
+        self.pelts = ()  # what is laid over them where they would be drawn out (wear_pelt.py)
         self.hung = ()  # (the number of an original, the numbers of the bones that carry it) where the bones say it better than the place (a creature's `HUNG`)
-        self.dots = GRAIN / height  # (to the metre)
+        self.height, self.dots = height, GRAIN / height  # (to the metre)
         self.first = np.cumsum([0] + [s.count for s in self.sources])
         self.finest = max(s.per for s in self.sources)
 

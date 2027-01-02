@@ -17,6 +17,7 @@ import last_build
 from tripo_shaped import ellipsoid
 from wear_bodies import Body
 from wear_laid import laid_by, original
+from wear_pelt import Pelt
 from wear_set import Lacking, but_for
 from wear_source import Carried, Source
 
@@ -28,6 +29,7 @@ OWN = face.GREAT[1]  # the great fang the others are of (gug_face.py)
 FEW = 4000  # points of a talon or a fang its place is told by
 BARE, NIGH = 0.04, 0.08  # metres off everything generated from which its skin is the code's; and off its own flank within which that is worn, not the other's
 OPEN = 65.0  # degrees either side of straight ahead that its throat goes: over it was the ape's face
+BACK = ('gug', 180, (-0.16, 0.16, 0.42, 0.72), -90)  # the long fur of the ape's back: the best there is of it (wear_swatch.py), and what its great arms have
 THROAT = np.array([0.0, 4.06, 0.62]), gb.unit((0.0, 0.83, -0.56)), 3.30  # its foot, the way it goes up, and from how high on the ape's chest its fur is
 
 
@@ -69,6 +71,13 @@ def _fur(sk, upper, others):
     way[ahead] = [0.0, 0.0, 1.0]
     at, share, _ = ape.near(ask, way)
     return Carried(ape, q, n, np.einsum('nk,nkd->nd', share, ape.tri[at]), ape.N[at])
+
+
+def _locks(p, _):
+    """Which way its fur lies: down it, outward over the neck and the shoulders, and along the great arms to the fork."""
+    s = np.where(p[:, :1] < 0.0, [[-1.0, 1.0, 1.0]], [[1.0, 1.0, 1.0]])
+    arm = np.clip((np.abs(p[:, :1]) - 1.0) / 0.4, 0.0, 1.0)
+    return (1.0 - arm) * s * [0.5, -1.0, -0.2] + arm * s * gb.LOWER
 
 
 def _finger(name, p):
@@ -168,4 +177,6 @@ def laid(mod, sk):
     paws = [part for s in (1.0, -1.0) for which in 'AB' for part in _paw(which, s)]
     upper = _trunk() + [_head()]
     fangs = _fangs()
-    return but_for(Body(upper + paws + [_fur(sk, upper, paws + fangs)] + fangs, mod.HEIGHT), _eyes)
+    body = but_for(Body(upper + paws + [_fur(sk, upper, paws + fangs)] + fangs, mod.HEIGHT), _eyes)
+    body.laid.pelts = [Pelt(BACK, gb.GROWN, _locks, 0.45, of=(0, 1), all_of=(len(upper) + len(paws),), seed=2)]
+    return body

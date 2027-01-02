@@ -15,6 +15,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 import s7m
+import wear_pelt
 from wear_cut import Mesh, cut, faced, welded
 from wear_seams import closed
 
@@ -194,6 +195,9 @@ class Worn:
             mid = self.lod['tris'][any_]
             out[any_] = self.laid.look(self.lod['pos'][mid].mean(1), _unit(self.lod['nrm'][mid].mean(1))).source
             out[~np.isin(out, anew)] = -1
+        rest = np.flatnonzero((whose > -2) & (out < 0))
+        of = self.lod['tris'][rest]
+        out[rest] = wear_pelt.under(self.laid, self.lod['pos'][of].astype(float), self.lod['nrm'][of].astype(float), whose[rest])
         return out
 
     def _aside(self, whose, left):

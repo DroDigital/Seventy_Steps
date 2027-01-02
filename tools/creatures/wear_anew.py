@@ -147,6 +147,7 @@ class Anew:
         on = tri >= 0
         t, s = tri[on], share[on].astype(float)
         ink, seen, found = np.zeros((len(t), 3), np.float32), {}, np.zeros(len(t), bool)
+        pelts, per = [np.zeros(len(t), np.float32) for _ in laid.pelts], [s.per for s in laid.sources]
         for i in range(0, len(t), AT_ONCE):
             here = slice(i, i + AT_ONCE)
             q, n = (np.einsum('nk,nkd->nd', s[here], v[t[here]]) for v in (pos, way))
@@ -155,14 +156,20 @@ class Anew:
             off = np.flatnonzero(look.source < 0)  # (where such a triangle reaches past what was generated it goes on as what most of it is of)
             if len(off):
                 again = laid.look(q[off], n[off], most[t[here]][off])
-                for v in ('source', 'uv', 'per'):
+                for v in ('source', 'uv', 'map', 'per'):
                     getattr(look, v)[off] = getattr(again, v)
             found[here] = look.source >= 0
+            for much, pelt in zip(pelts, laid.pelts):
+                much[here] = pelt.much(look, n, per)
             for k in np.unique(look.source[look.source >= 0]):
                 mine = look.source == k
                 piece = laid.sources[k].sheet
                 seen.setdefault(piece, Seen(piece))
                 ink[i:i + AT_ONCE][mine] = seen[piece](look.uv[mine], look.per[mine] * FULL / self.per)
+        for much, pelt in zip(pelts, laid.pelts):
+            if much.any():
+                q, n = (np.einsum('nk,nkd->nd', s.astype(np.float32), v[t].astype(np.float32)) for v in (pos, way))
+                ink = pelt.over(ink, much, q, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9), self.per, laid.height)
         out, there = np.zeros((*on.shape, 3), np.float32), on.copy()
         out[on], there[on] = ink, found
         os.makedirs(wear_sheet.TEXTURES, exist_ok=True)
