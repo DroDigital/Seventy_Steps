@@ -2990,7 +2990,7 @@ index 10c17ce64..cbf6bdddf 100644
      { every: [4, 8], over: 4.2, does: heaved(-11, 20, 18, { hold: 0.15 }) },
      { every: [2.5, 5.5], over: 2.8, does: [{ bones: /^pod[LR][03]_\d$/, turn: [-8, 5, 9], late: 0.06 }] },
 diff --git a/src/data/motion/bosses/shub_niggurath.ts b/src/data/motion/bosses/shub_niggurath.ts
-index 5418969fa..4aaca4e08 100644
+index 5418969fa..e4b6e2ffe 100644
 --- a/src/data/motion/bosses/shub_niggurath.ts
 +++ b/src/data/motion/bosses/shub_niggurath.ts
 @@ -8,6 +8,7 @@
@@ -3235,7 +3235,7 @@ index 5418969fa..4aaca4e08 100644
 -        ...boils(0.11, { from: 0.4 }),
 -        ...bleats(2, 28, { from: 0.1, to: 0.7 }, 4),
 +      { at: /^roots$/, over: 0.8, does: [ // she is wrung round on her legs by it, and they are flung out all round her like a skirt, her ropes with them, and knock together as boughs do
-+        ...jarred([...splays(26, { to: 0.45, late: 0.004 }), { bones: /^rope\d_[0-3]$/, turn: [0, -9, 0], side: 'own', to: 0.55 }, { bones: /^low$/, turn: [0, 11, 0], side: 'own', to: 0.7 }], 0.75),
++        ...jarred([...splays(26, { to: 0.45, late: 0.004 }), ...[0, 1, 2, 3].flatMap((k) => lifts(k, 4, 7, { to: 0.6, late: 0.002 })), { bones: /^low$/, turn: [0, 13, 0], side: 'own', to: 0.7 }], 0.75),
 +        ...splays(15, { beats: 2, from: 0.2 }), { bones: /^rope\d_[2-7]$/, turn: [0, 4, 0], side: 'own', from: 0.3, beats: 1.5, late: 0.02 },
        ] },
 +      ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((k): NonNullable<NonNullable<Motion['hurt']>['own']> => {

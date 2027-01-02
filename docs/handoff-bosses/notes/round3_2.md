@@ -20,3 +20,4 @@ start 18:45 at 542db7a20; was files scratchpad/was_r3b/<id>.ts; films film/round
 - Dagon shin: stands on the other leg, both arms wide. Bokrug: weed no longer blown flat (`bends` of beard*).
 - COMMITTED f0d634be4 Bokrug's weed; Dagon's shin; 834f516be Tsathoggua's hands + Rhan's meal slips from a torn or wrung claw (`MotionHold.slips`, held.ts) ; Yig neck/head. In work: Dagon's head wound (hand clapped over the brow), tests running, then the report.
 - LOOKED AGAIN with the engine's work in the tree: bo_7, rh_5..8, dh_6, yi_6, yi_7, fd_10..13. Dunwich's and Bokrug's wounds stand as they were committed.
+- COMMITTED Dagon's head wound (35 passed), tests in bossHands/bossBears (056079528). Dunwich rerun last, then report.
