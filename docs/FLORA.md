@@ -535,3 +535,46 @@ looks over them. *The stones*: folds, shells and caps heaped at the foot of wall
 belt of coral and fans, and about that, lower, a belt of goblets on black pins; a runnel of pitch with a string of beads between each and the next, three ways of pitch in, rods round the rim.
 
 **How it moves.** Flesh does: stiffly, from the foot, a third of a leaf's lean. The caps nod late, the pins run a little in a gust, the crusts not at all.
+
+### Dunwich's planting plan
+
+What it was: bare trodden clay and sod with the same yellow October tufts on it, one here and one there; its stone walls stood in the open and its hills were bald without meaning to be.
+
+**The words** (*The Dunwich Horror*). "The brier-bordered stone walls press closer and closer against the ruts of the dusty, curving road. The trees of the frequent forest belts seem too large, and the wild weeds, brambles, and grasses attain a
+luxuriance not often found in settled regions. At the same time the planted fields appear singularly few and barren." The summits "too rounded and symmetrical", crowned with "queer circles of tall stone pillars"; "stretches of marshland that one
+instinctively dislikes". The Devil's Hop Yard, "a bleak, blasted hillside where no tree, shrub, or grass-blade will grow". Where the thing had gone, the bushes lay mashed and the grass was pressed into great round prints. And after it: "Green grass and foliage wilted to a
+curious, sickly yellow-grey"; "the vegetation never came right again. To this day there is something queer and unholy about the growths on and around that fearsome hill."
+
+**The idea: a land of black spires over heaps of wine and rust.** Everything here grew too high in summer and died standing. Below, whatever lies down has heaped itself over what it grew upon, until one no more knows what is under it; above it stand the dead. The neighbour to the south
+has canes too, but green, and plumes; here nothing nods, nothing flowers.
+
+**One shape language, three strokes.** *The dead spire*, straight up and black: mullein, teasel, hogweed, dock, the reed-mace of the marsh. *The barrow*: a low heap with something under it: bramble, grass fallen over its own weight, hops over a house. *The horn*: a stem that
+forks and turns its points up: the staghorn sumac, the thornapple.
+
+**The palette.** Ochre to straw for the grass (`#4a3a22`, `#9a7a48`, `#cfb078`), rust for the bracken, *wine* for bramble and sumac (`#2c1518`, `#6a2a28`, `#a85a44`), and black stems with one pale edge to them, or the night eats them. What is pale is dead: a teasel's head, hop cones, the
+mullein's felted leaves. On the hill and about it a yellow-grey that is nothing else's.
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Fallgrass* | foxtail grass fallen over its own weight, in heaps that all lie one way | 0.34–0.6 | the fields, the verges |
+| *Wire* | short hard grass, yellow-grey, combed | 0.1–0.2 | the crowns of the hills, among the stones |
+| *Litter* | oak leaves and broken bracken | 0.07–0.14 | the woods |
+| *Blacksedge* | sedge gone black, laid by water | 0.24–0.42 | the marshes |
+| *Barrow* | a mound of bramble, its leaves wine and rust, its canes out of it and into the ground again | 0.7–1.7 | walls, verges, fields, in chains |
+| *Bracken* | great fronds, rust, broken at the knee | 0.6–1.15 | the woods, the glens, the hills' flanks |
+| *Dock* | dark red plumes of seed | 0.7–1.15 | drifts in the fields, yards |
+| *Teasel* | a candelabrum of pale bristled heads | 1–1.7 | drifts in the fields, verges |
+| *Mullein* | a black candle or three out of a felted pale rosette | 1.1–2.9 | singly on the skyline, by the ruts |
+| *Hogweed* | a black hollow stalk with the spokes of its wheels | 2.5–4.1 | by threes, in low ground and at walls |
+| *Sumac* | black antlers, a dark red torch on each point, its last red leaves hanging | 1.8–3 | the woods' edge, road turns |
+| *Thornapple* | forks on forks, a spined pod in each | 0.6–1 | yards, ruins, the hills' crowns |
+| *Reedmace* | brown clubs over their own fallen blades, some burst | 1.2–2 | the marshes |
+| *Cornshock* | the last of the corn, tied and never fetched in | 1.5–2 | by threes and fives in the fields |
+| *Laid* | the grass pressed flat in a ring, with what stood in it snapped | 0.3 | where something lay |
+| *Hops* | bines with pale papery cones | to the eaves; hang 0.6–1.6 | houses, ruins, walls, trees |
+
+**The places.** *Verge*: brier on both sides, or teasel before sumac, or the grass hanging into the ruts with mulleins in it, rising fast, so that the road is a trench. *Field*: fallgrass, and through it along the slope chains of barrows, drifts of teasel and of dock; hogweed by threes; now and then the
+shocks of a field nobody went back to. *Flank*: bracken and barrows in belts. *Crown*: where a hill rounds off all that stops, and there is only wire, combed, and one mullein against the sky. *The Hop Yard* (over sixteen metres, and the crown of Sentinel Hill): bare ground and a little yellow-grey wire. *Wood*: litter, bracken to the chest,
+barrows; *its edge* is sumac. *Marsh*, in all low ground: black sedge, reed-mace, hogweed. *Walls*: barrows over them, thornapple in the yards. *The glade* is a place where something lay down: the grass pressed in a ring, snapped stalks, and the brambles burst outward from it.
+
+**How it moves.** The dead spires only tremble, all at once; the bracken and the fallen grass heave slowly, as if at a breath from under.

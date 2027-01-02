@@ -9,6 +9,7 @@ import type { Level } from '../../world/planting';
 import type { Brush, RGB, Sheet } from './brush';
 import { ARKHAM_FORMS } from './forms/arkham';
 import { DREAMLAND_FORMS } from './forms/dreamlands';
+import { DUNWICH_FORMS } from './forms/dunwich';
 import { HUB_FORMS } from './forms/hub';
 import { INNSMOUTH_FORMS } from './forms/innsmouth';
 import { KN_YAN_FORMS } from './forms/kn_yan';
@@ -43,5 +44,5 @@ export interface Family {
 export const FAMILIES: Readonly<Partial<Record<string, Family>>> = {
   hub: HUB_FORMS,
   arkham: ARKHAM_FORMS,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS, kn_yan: KN_YAN_FORMS, yuggoth: YUGGOTH_FORMS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, dunwich: DUNWICH_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS, kn_yan: KN_YAN_FORMS, yuggoth: YUGGOTH_FORMS }),
 };
