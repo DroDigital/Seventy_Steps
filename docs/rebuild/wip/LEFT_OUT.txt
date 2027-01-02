@@ -172,6 +172,7 @@ public/props/signpost_a.s7m
 public/props/skeleton_lying_a.s7m
 public/props/skeleton_seated_a.s7m
 public/props/skiff_a.s7m
+public/props/skiff_stove_a.s7m
 public/props/sphinx_a.s7m
 public/props/stalagmite_a.s7m
 public/props/stalagmite_cluster_a.s7m
@@ -1170,6 +1171,21 @@ public/props/wall_slab_a.s7m
 public/props/wall_tumbled_a.s7m
 public/props/well_stone_a.s7m
 public/props/woodpile_a.s7m
+public/surfaces/brickThin.webp
+public/surfaces/brickThin_deep.webp
+public/surfaces/brickThin_form.webp
+public/surfaces/flagWet.webp
+public/surfaces/flagWet_deep.webp
+public/surfaces/flagWet_form.webp
+public/surfaces/lutetian.webp
+public/surfaces/lutetianSalt.webp
+public/surfaces/lutetianSalt_deep.webp
+public/surfaces/lutetianSalt_form.webp
+public/surfaces/lutetian_deep.webp
+public/surfaces/lutetian_form.webp
+public/surfaces/plasterStone.webp
+public/surfaces/plasterStone_deep.webp
+public/surfaces/plasterStone_form.webp
 
 ## variants
 public/props/anchor_a.s7m
