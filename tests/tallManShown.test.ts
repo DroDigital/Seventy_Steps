@@ -30,7 +30,7 @@ import { goTo, sendAway } from './worldHelpers';
 const DT = 1 / SIM.hz;
 
 beforeAll(async () => {
-  vi.stubGlobal('fetch', async (u: string) => new Response(Uint8Array.from(readFileSync(new URL(`../public/${u.replace(/^\//, '')}`, import.meta.url))).buffer));
+  vi.stubGlobal('fetch', async (u: string) => new Response(Uint8Array.from(readFileSync(`public/${u.replace(/^\//, '')}`)).buffer));
   await loadFigureModels(['investigator']);
   vi.unstubAllGlobals();
 });

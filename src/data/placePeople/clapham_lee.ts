@@ -66,12 +66,24 @@ const TALE: QuestDef = {
   reward: { echoes: 750, insight: 1 },
 };
 
+/** Before the fallen wall, where the green of the phials is behind him; all he does he does there, and what has happened shows in how he is found (render/personActs/clapham_lee.ts). */
+const HERE = { poi: 'hub_laboratory', spot: [4.6, 0.8] } as const;
+
 export const CLAPHAM_LEE: PlacePerson = {
   id: ID,
   name: 'Major Sir Eric Moreland Clapham-Lee',
   title: 'Late of St. Eloi',
   region: 'hub',
-  at: [{ poi: 'hub_laboratory', spot: [4.6, 0.8] }],
+  at: [
+    { ...HERE, when: [at(QUEST, 1)] }, // the case is in the investigator's hand
+    { ...HERE, told: [KNEES, HILL] },
+    { ...HERE, told: KNEES },
+    { ...HERE, told: [FURNACE, SEATED] },
+    { ...HERE, told: FURNACE },
+    { ...HERE, told: [STEP, SEATED] },
+    { ...HERE, told: STEP },
+    HERE,
+  ],
   body: { kind: 'person', look: { coat: 'tweed', hat: 'cap', hair: 'dark' }, figure: ID },
   act: { kind: 'own', calm: true },
   bulk: { radius: 0.4, height: 1.9, aim: 1.5 },
@@ -96,7 +108,7 @@ export const CLAPHAM_LEE: PlacePerson = {
       title: 'Who Finds the Way for Him',
       at: [{ poi: 'hub_laboratory', spot: [-2, -1.9] }],
       body: { kind: 'person', look: { coat: 'grey', hat: 'none', hair: 'dark', stoop: 0.5 }, figure: 'majors_man' },
-      act: { kind: 'still', calm: true },
+      act: { kind: 'own', calm: true },
       bulk: { radius: 0.5, height: 2.15, aim: 1.5 },
       light: 'none',
       topics: [],

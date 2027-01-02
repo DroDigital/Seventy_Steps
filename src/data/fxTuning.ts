@@ -529,7 +529,7 @@ export const FIGURE_LIFE = {
 
 /** Whoever speaks is seen to speak (render/speakingNow.ts; 2026-12-29). Angles are rad, times seconds. */
 export const SPEAKING = {
-  never: ['ed'] as readonly string[], // who writes what they say, and only makes a sound beside it
+  never: ['ed', 'clapham_lee'] as readonly string[], // who writes what they say, and only makes a sound beside it; and whose face is wax: it is the case that moves (personActs/clapham_lee.ts)
   attack: 0.05, // how soon the body hears a syllable...
   release: 0.16, // ...and lets it go
   stress: [0.34, 0.55] as readonly [from: number, over: number], // a stress is a rise over the second out of the first

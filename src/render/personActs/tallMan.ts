@@ -35,7 +35,7 @@ const AWAY: HandKey = { at: [-0.19, 0.17, 0.36], fingers: [0.35, -0.15, 0.9], pa
 const ALONE: HandKey = { ...OVER, at: [0.03, 0.03, 0.315], palm: [-0.1, 0.05, -1] }; // the left, when the other has left it
 const BACK_R: HandKey = { at: [0.02, 0.085, -0.2], fingers: [0.75, -0.65, -0.05], palm: [0, 0.1, -1], elbow: [-1, 0, -0.3], curl: -0.7 };
 const BACK_L: HandKey = { at: [-0.01, 0.095, -0.165], fingers: [-0.75, -0.65, -0.05], palm: [0, 0.1, -1], elbow: [1, 0, -0.3], curl: -0.7 };
-const SIDE = (s: 1 | -1): HandKey => ({ at: [s * 0.3, -0.03, 0.03], fingers: [-s * 0.04, -1, 0.12], palm: [-s, 0, 0.1], elbow: [s * 0.6, 0.1, -1], curl: -0.6 });
+const SIDE = (s: 1 | -1): HandKey => ({ at: [s * 0.315, -0.03, 0.05], fingers: [-s * 0.04, -1, 0.12], palm: [-s, 0, 0.1], elbow: [s * 0.6, 0.1, -1], curl: -0.6 });
 const UPRIGHT = { hips: [0, 0.914, 0] as const, body: [0, 0, 0] as const, torso: [-1, 0, 0] as const, head: [2, 0, 0] as const };
 const STAND: Key = { t: 0, ...UPRIGHT, R: UNDER, L: OVER, ...FEET };
 
@@ -129,7 +129,7 @@ export class HisBody {
   private readonly heads = new Follower(0.95, 1);
   private readonly nods = new Follower(0.95, 1);
   private readonly shoulders = new Follower(0.5, 1);
-  private readonly turned = new Follower(0.42, 1, true);
+  private readonly turned = new Follower(0.47, 1, true);
   private readonly lifts = new Follower(1.6, 0.8);
   /** Where he turns to, from how he is set down. */
   round = 0;

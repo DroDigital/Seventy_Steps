@@ -16,9 +16,11 @@ import type { STRUCK } from '../../data/foleySounds';
 import type { Figure } from '../figures';
 import type { Ground } from '../gait';
 import { alice } from './alice';
+import { claphamLee } from './clapham_lee';
 import { ed } from './ed';
 import { iwanicki } from './iwanicki';
 import { lavinia } from './lavinia';
+import { majorsMan } from './majors_man';
 import { surveyor } from './surveyor';
 import { tallMan } from './tallMan';
 
@@ -66,7 +68,7 @@ export interface PersonAct {
 
 export type MakeAct = (f: Figure) => PersonAct;
 
-export const OWN: Readonly<Record<string, MakeAct>> = { alice, ed, iwanicki, lavinia, surveyor, tall_man: tallMan };
+export const OWN: Readonly<Record<string, MakeAct>> = { alice, clapham_lee: claphamLee, ed, iwanicki, lavinia, majors_man: majorsMan, surveyor, tall_man: tallMan };
 
 /** The act of one person alone, for their figure as it is built; none for everybody else. */
 export const personAct = (id: string, f: Figure): PersonAct | undefined => OWN[id]?.(f);

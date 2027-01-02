@@ -13,9 +13,11 @@ const TURNS_ITSELF: ComesRound = { comes: 0, stays: 0 }; // what turns of them t
 
 export const OWN_ACTS: Readonly<Record<string, readonly ComesRound[]>> = {
   alice: [TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF],
+  clapham_lee: [TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF],
   ed: [{ comes: 1.7, stays: 1.6 }, { comes: 0, stays: 0 }], // it turns from the door, and slowly, for the coat is heavy and it is not its own; once it sits, it is still
   iwanicki: [TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF],
   lavinia: [TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF],
+  majors_man: [TURNS_ITSELF],
   surveyor: [TURNS_ITSELF],
   tall_man: [TURNS_ITSELF],
 };

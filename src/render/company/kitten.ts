@@ -223,14 +223,23 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       else w.go(e.x, e.z, goes ? run : pace * 1.4, goes ? 1.3 : 0.85);
       return;
     }
-    if (goes && far < 1 && front > -0.3) { // out of the way of his feet
-      const s = side >= 0 ? 1 : -1;
-      return w.go(me.x + Math.cos(way) * 1.5 * s + Math.sin(way) * 1.4, me.z - Math.sin(way) * 1.5 * s + Math.cos(way) * 1.4, run * 0.8, 0.15);
+    const wide = 1.35 + 0.5 * mates.filter((o) => o.mind !== 'leaves').indexOf(m); // (each of them in a lane of its own)
+    const beside = (s: number, on: number, out: number): V3 => ({ x: me.x + Math.cos(way) * out * s + Math.sin(way) * on, y: me.y, z: me.z - Math.sin(way) * out * s + Math.cos(way) * on });
+    const clear = (s: number): boolean => [[0, 1], [0.8, wide], [2, wide]].every(([on, out]) => {
+      const q = beside(s, on!, out!);
+      return footAt(g, q.x, q.z, 0.12) !== null;
+    });
+    const own = (side || 1) > 0 ? 1 : -1;
+    const past = clear(own) ? own : clear(-own) ? -own : 0; // the side on which there is room between him and a wall
+    if (goes && far < 1.15 && front > -0.6) { // out of the way of his feet: past him where there is room, and else it lets him go by
+      if (!past) return w.stay('stand');
+      const q = beside(past, 1.6, wide);
+      return w.go(q.x, q.z, run, 0.15);
     }
     if (w.moving && m.next > 0 && w.stuck < 0.5) return;
     if (!w.moving && m.next > 0 && !(goes && front < 3)) return;
     if (w.stuck >= 0.5) w.stuck = 0;
-    const wall = m.since > 1.2 && m.done < 3 ? ledgesNear(g, w, goes ? 8 : 6).find((l) => l !== m.last && entry(l, w, goes, way) !== null) : undefined;
+    const wall = m.since > 1.2 && m.done < 3 && (!goes || front > 0.5) ? ledgesNear(g, w, goes ? 8 : 6).find((l) => l !== m.last && entry(l, w, goes, way) !== null) : undefined;
     if (wall) {
       [m.ledge, m.next] = [wall, 0];
       return;
@@ -241,11 +250,11 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
         w.eyes = his();
         return w.stay(front > 7 ? 'sit' : 'stand', w.settled ? null : turnTo(w, me));
       }
-      const s = (side || 1) > 0 ? 1 : -1;
       const lead = w.build.size < 0.7 ? 2.4 + me.pace * 0.7 : 2.8 + me.pace * 0.8; // (near enough to be made out by the lantern, the smallest nearest)
       m.next = 0.6;
       w.eyes = null;
-      return w.go(me.x + Math.sin(way) * lead + Math.cos(way) * 1.6 * s, me.z + Math.cos(way) * lead - Math.sin(way) * 1.6 * s, Math.min(run, Math.max(pace * 1.3, me.pace * 1.15)), 0.3);
+      const q = beside(past || own, front < 0 ? 1.2 : lead, wide + 0.2); // (from behind him past his side first, and not between his boots)
+      return w.go(q.x, q.z, front < 1 ? run : Math.min(run, Math.max(pace * 1.3, me.pace * 1.15)), 0.3);
     }
     // he stands: it keeps him company, in its own way
     w.eyes = Math.sin(t * 0.37 + w.body.seed * 9) > -0.35 ? his() : null;
