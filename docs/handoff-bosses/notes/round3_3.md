@@ -26,3 +26,4 @@ start: base 542db7a20; was files in film/round3/was_masses
 - All eight filmed with the engine's open files: a5 g5 s9 y5 n6 f5 h4 k3: good.
 - 1592a1594 shub round 4 committed. All eight: 337 boss tests pass WITH the engine's open files; at plain HEAD one failed (shoggoth eye3 .0503 > .05, struck on the core; it was .0499 before me, .048 of it is the jolt's). Cause: crown pressed DOWN takes the eyes out. Now core+crown squeezed up and out (.08, .1, -.1), pustules .7: .0457 / .0448. Film h5. Retesting under both engines.
 - 164a32259 shoggoth (squeezed up; eyes in). Engine worker is further on in ss_e2g (sinks, heaves, `next` on strokes): all eight bodies filmed (e1-e7) and 336 boss tests pass on it (engg.sh builds it, eight.sh runs). Shub leg/hoof: the head over it answers at picture 2 (s10); retest, commit, clean up, report.
+- DONE: 353 boss tests of the eight pass at 7d2444850; films z1-z8; quiet tree removed; report handed back.
