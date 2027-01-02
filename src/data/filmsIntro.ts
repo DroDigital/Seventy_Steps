@@ -17,7 +17,8 @@ const card = (i: number): Pick<FilmScene, 'date' | 'say' | 'text' | 'voice'> => 
 
 const TRAIN: FilmScene = {
   id: 'train', set: 'train', ...card(0),
-  words: [{ at: V, hold: 1.3, from: 0, to: 1 }, { at: V + 1.95, hold: 4.4, from: 1, to: 2 }, { at: V + 7, hold: 2.6, from: 2, to: 3 }, { at: V + 10.3, hold: 1.9, from: 3, to: 4 }, { at: V + 13.4, hold: 1.5, from: 4, to: 5 }],
+  words: [{ at: V, hold: 1.3, from: 0, to: 1 }, { at: V + 1.95, hold: 4.4, from: 1, to: 2 }, { at: V + 7, hold: 2.6, from: 2, to: 3 }, { at: V + 10.3, hold: 0.9, from: 3, to: 4 }, { at: V + 12.05, hold: 0.35, from: 4, to: 5 }], // (the name that stands under the telegram is said, and gone from the screen, before anybody is in the glass: nobody takes it for his)
+  hush: [12, 13.12], // (...and for that the narrator waits a second less before it)
   marks: {
     glass: [1.1, 2.9], // what is in the window is looked at, and no longer what is beyond it
     fold: [V + 7.15, V + 8], press: [V + 8.1, V + 8.65], away: [V + 8.7, V + 9.35], slip: [V + 9.25, V + 9.6], rest: [V + 9.6, V + 10.05], // the telegram: one half over on the other, a thumb down the crease, to his coat and into it; and his hand lies there
@@ -28,10 +29,10 @@ const TRAIN: FilmScene = {
     { dur: 3.3, eye: [0.44, 1.2, 0.62], eyeTo: [0.32, 1.19, 0.5], at: [-1, 1.31, -0.2], atTo: [-1, 1.27, -0.26], fov: 36, fovTo: 33, sharp: 180, sharpTo: 2.5, pull: [1.1, 2.9] },
     { dur: 4.9, eye: [-0.368, 1.212, -0.462], eyeTo: [-0.402, 1.151, -0.421], at: [-0.42, 0.843, -0.214], atTo: [-0.42, 0.835, -0.236], fov: 47, fovTo: 40, roll: -3, rollTo: 0 }, // (under the brim of his hat, and clear of it)
     { dur: 4.6, eye: [0.85, 1.1, 0.55], eyeTo: [0.36, 1.24, 0.14], at: [-0.9, 0.99, 0.11], atTo: [-0.58, 1.125, -0.45], fov: 52, fovTo: 38, ease: 'settle' }, // from the seat opposite him, on which nobody is, in to what he does
-    { dur: 5.8, eye: [0.95, 1.44, -0.35], eyeTo: [0.2, 1.42, -0.85], at: [-1, 1.22, 0.1], atTo: [-0.9, 1.24, 0.35], fov: 44, fovTo: 42, sharp: 3, sharpTo: 2.46, pull: [0.4, 1.7], ease: 'settle' }, // round behind his shoulder, until the glass has whoever sits there, and the seat itself has nobody
+    { dur: 7.1, eye: [0.85, 1.438, -0.415], eyeBy: [0.75, 1.43, -0.68], eyeTo: [0.41, 1.44, -0.715], at: [-1, 1.22, 0.12], atBy: [-0.95, 1.235, 0.26], atTo: [-0.9, 1.285, 0.31], fov: 44, fovTo: 38, sharp: 3, sharpTo: 2.58, pull: [1.7, 3], ease: 'settle' }, // round behind his shoulder, until the glass has the seat opposite as the room has it, with nobody on it; and on from there, slowly and straight in, past the brim of his hat, on whoever the glass has there then
   ],
   beats: [{ at: 0.1, fade: 'clear', secs: 2.2 }],
-  score: [{ at: 0, level: 0.62, tone: 5000, secs: 1.4 }, { at: V - 0.5, level: 0.3, tone: 2200, secs: 1.6 }, { at: V + 11.7, level: 0.15, tone: 700, secs: 0.6 }, { at: V + 13.1, level: 0.25, tone: 480, secs: 1.6 }],
+  score: [{ at: 0, level: 0.62, tone: 5000, secs: 1.4 }, { at: V - 0.5, level: 0.3, tone: 2200, secs: 1.6 }, { at: V + 11.7, level: 0.15, tone: 700, secs: 0.6 }, { at: V + 14.4, level: 0.25, tone: 480, secs: 1.6 }],
 };
 
 const WARD: FilmScene = {

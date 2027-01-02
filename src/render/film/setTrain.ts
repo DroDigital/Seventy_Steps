@@ -1,8 +1,8 @@
 /**
  * The Boston train at night (2026-12-25; data/film.ts): a compartment with its lamp swaying, the country going by under the moon (nightCountry.ts), the lamps beside the line wheeling their light
  * through the window, and the telegram (telegram.ts), read, folded and put away. All of it is in the glass too, pale over the country (filmPane.ts; 2026-12-26). Then the line goes into a tunnel
- * (2027-01-01: the seat opposite has been seen, in the room and in the glass, and nobody is on it), and each lamp of it that goes by shows a little more of somebody who sits there, in the glass and
- * nowhere else. Render only.
+ * (2027-01-01), and three of its lamps show the seat opposite, in the room and in the glass, with nobody on it; and by each of the next three there is more of somebody who sits there, in the glass and
+ * nowhere else (2027-01-02: three, so that the name under the telegram is long said and is not taken for his). Render only.
  */
 
 import * as THREE from 'three';
@@ -27,8 +27,9 @@ const MOON: V3 = [-1, 0.21, -0.36]; // over the levels, where it is seen (what f
 const WALL = 2.5; // where a tunnel's stands beyond the glass
 const PASSES = [5.1, 11.5]; // the seconds at which a lamp beside the line goes by the window
 const TUNNEL = { speed: 13, slows: 0.4, first: 0.55, every: 0.65 }; // metres a second in it, and how many seconds it takes to come down to that; seconds after its mouth that one of its own lamps goes by, and the next after it
-const CAME = 0.86; // seconds after its mouth that somebody is there: between the first of them, by which nobody is, and the second
-const TILTS = [2.5, 3.65] as const; // ...and between which his head goes over to one side, and nothing else of him moves
+const HIS = 3; // which of them is the first that shows him: by those before it (0, 1 and 2) nobody is there
+const CAME = 2.16; // seconds after its mouth that somebody is: between the last of those and the first of his
+const TILTS = [3.8, 4.9] as const; // ...and between which his head goes over to one side, and nothing else of him moves
 const PASSING = 1;
 const IN_THE_GLASS = [4, 5] as const; // those of the lamps below that burn in the glass alone
 
@@ -134,7 +135,7 @@ function hands(wire: Telegram, read: THREE.Object3D, me: Actor, m: Moment): void
   const opens = knock(t - folded + 0.06, 0.13); // (its thumb lets the other half in under it)
   const from = m.scene.marks?.rest?.[0] ?? 0;
   const goes = during(t, from - 0.03, from + 0.6); // from his coat's edge over on to his breast, out round what hangs there
-  const closes = during(t, 14.5, 15.5);
+  const closes = during(t, 15.8, 16.8); // (and it takes hold of his coat there, once somebody is in the glass)
   me.hands.R.shape('paper', 'loose', 0.42 * opens);
   hold(me, 'R', held('R', KEPT, LOW, 0.6 - 0.35 * away));
   if (goes >= 1) me.hands.R.shape('loose', 'grasp', 0.6 * closes);
@@ -229,6 +230,7 @@ export function train(): FilmSet {
       const jolt = jolted(time);
       const into = m.since('tunnel'); // seconds since its mouth came by the window
       const deep = ease(into, 0, 1.5); // how far the eye has got used to the dark
+      const stirs = ease(into, 1.3, 2.8); // how much deeper he breathes: from a little before anybody is there
       const open = 1 - ease(into, -0.06, 0.06); // the night is still there
       const own = [1, 0.8, 1, 0.8][shot] * open; // (how much of the moon a picture has is its own)
       kit.root.position.y = 0.5 * jolt;
@@ -253,7 +255,7 @@ export function train(): FilmSet {
       // he reads, and his eyes go with the telegram to his coat, and then to nothing; a lamp goes by, and he looks to the window: his head first, then his ribs, then his back
       const [from, to] = m.scene.marks?.look ?? [1e4, 1e4];
       const [headTurns, ribsTurn, backTurns] = [during(t, from, from + 0.62 * (to - from)), during(t, from + 0.08, to - 0.1), during(t, from + 0.2, to + 0.15)];
-      const beside = ease(into, lampAt(3), lampAt(3) + 1.5); // something is in the glass, and he has not understood yet
+      const beside = ease(into, lampAt(HIS + 2), lampAt(HIS + 2) + 1.5); // something is in the glass, and he has not understood yet
       const me = cast.on('me', () => actor('player'));
       seated(me, -1, time, backTurns);
       bend(me.f.torso, [0.05 + 0.07 * (1 - backTurns) + 0.05 * beside, -0.17 * backTurns, me.f.torso.rotation.z]);
@@ -262,7 +264,7 @@ export function train(): FilmSet {
       lookAt(me, -0.42, 0.85 + 0.1 * up + 0.16 * before, -0.24 + 0.06 * up + 0.3 * before, 0.8);
       lean(me.f.head, [0.02 + 0.03 * beside, -0.6 + 0.26 * deep - 0.05 * beside, 0.04 + 0.06 * beside], headTurns);
       lids(me, 0.35 * (1 - headTurns));
-      alive(me, time, 1, { head: 0.6 + 0.4 * look, breath: 1 + 0.6 * deep });
+      alive(me, time, 1, { head: 0.6 + 0.4 * look, breath: 1 + 0.6 * stirs });
       carried(wire, read, me, m, jolt);
       wire.write(m.scene);
       hands(wire, read, me, m);
@@ -273,10 +275,11 @@ export function train(): FilmSet {
       const lit = (n: number): number => ease(into, lampAt(n) - 0.16, lampAt(n) + 0.08);
       const by = into > 0 ? knock(into - lampAt(nth), 0.11) : 0;
       lamps[0].hood = shot === 3 ? [56, 86, 0.13] : [46, 74, 0.13]; // (and the wall over the seats, so that whoever sits there stands out before it)
-      lamps[4].power = (3.6 * lit(1) + 1.8 * lit(2) + 1.6 * lit(3)) * (1 + 1.2 * by);
-      lamps[4].aim = [-1, -0.14 - 0.3 * lit(2), -0.22]; // (his brim at first, and then the whole of him)
-      lamps[4].wide = 20 + 34 * lit(2);
-      lamps[5].power = (4 * lit(2) + 3.4 * lit(3)) * (1 + 1.2 * by);
+      const [brim, sleeve, all] = [lit(HIS), lit(HIS + 1), lit(HIS + 2)];
+      lamps[4].power = (3.6 * brim + 1.8 * sleeve + 1.6 * all) * (1 + 1.2 * by);
+      lamps[4].aim = [-1, -0.14 - 0.3 * sleeve, -0.22]; // (his brim at first, and then the whole of him)
+      lamps[4].wide = 20 + 34 * sleeve;
+      lamps[5].power = (4 * sleeve + 3.4 * all) * (1 + 1.2 * by);
       lamps[2].power = (0.06 + 0.3 * ease(t, 8.3, 9.2) * (1 - ease(t, 10, 10.8))) * open;
       const sheet = wire.root.position;
       lamps[2].at = [sheet.x - 0.08 * look, sheet.y + 0.2, sheet.z + 0.02];
