@@ -20,6 +20,7 @@ export const MOTION: Motion = {
   carriage: { hips: 6, chest: 7, list: 11, sway: 0.046, bob: 0.011, arms: 10, elbow: 6 },
   breath: { every: 3.2, chest: 2.6, shoulders: 4, winded: 1 },
   shift: { every: [2.6, 5.5], over: 1.1, far: 0.027, list: 4, turn: 3.6 },
+  slips: 0.5, // (an old woman in a gown to her ankles: she is out of its way with her feet under her)
   gaze: { chest: 0.14, yaw: 56, up: 44, down: 18, hz: 1.7 },
   casts: {
     much: 1,
