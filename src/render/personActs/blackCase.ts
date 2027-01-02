@@ -61,7 +61,7 @@ export class BlackCase {
 
 /** A box for rifle ammunition, set on its end: boards, two battens, a loop of rope at either side. Its foot at 0. */
 export function crateForm(): THREE.BufferGeometry {
-  const wood = (i: number): Rgb => shade(mixRgb(mixRgb(BASE.rust, BASE.bone, 0.5), BASE.charcoal, 0.45), 0.8 + 0.3 * hash2(915, i, 2));
+  const wood = (i: number): Rgb => shade(mixRgb([0.5, 0.42, 0.29], BASE.charcoal, 0.35), 0.8 + 0.3 * hash2(915, i, 2));
   const [h, x, z] = [CRATE.high, CRATE.half, CRATE.deep];
   const all: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 4; i++) {
@@ -97,19 +97,19 @@ export function pencilForm(): THREE.BufferGeometry {
  * box. In the trunk's frame (`hips` below it, `ground` below that); wool, heavy, in folds that run down from the shoulders.
  */
 export function coatForm(hips: number, ground: number): THREE.BufferGeometry {
-  const wool = shade(mixRgb(mixRgb(BASE.rust, BASE.bone, 0.38), BASE.charcoal, 0.5), 0.9);
+  const wool: Rgb = [0.42, 0.37, 0.25]; // the drab of all of them, darker than an officer's
   const [cols, rows] = [40, 16];
   const rings: readonly (readonly [y: number, side: number, depth: number, mid: number, open: number])[] = [
-    [0.655, 0.118, 0.105, -0.01, 0.95], // the collar's edge
-    [0.58, 0.112, 0.1, -0.02, 0.8],
-    [0.565, 0.215, 0.135, -0.015, 0.62],
-    [0.51, 0.335, 0.168, -0.005, 0.5],
-    [0.4, 0.372, 0.2, 0.005, 0.46],
-    [0.2, 0.392, 0.23, 0.01, 0.52],
-    [0.0, 0.405, 0.262, 0.0, 0.62],
-    [-0.18, 0.425, 0.3, -0.02, 0.86],
-    [-hips - ground * 0.5, 0.43, 0.32, -0.05, 1.12],
-    [-hips - ground + 0.015, 0.45, 0.34, -0.06, 1.2],
+    [0.765, 0.13, 0.125, 0.0, 0.9], // the collar's edge
+    [0.675, 0.118, 0.122, -0.01, 0.7],
+    [0.662, 0.225, 0.155, -0.01, 0.6],
+    [0.605, 0.365, 0.195, -0.005, 0.56],
+    [0.5, 0.412, 0.218, 0.0, 0.62],
+    [0.35, 0.425, 0.238, 0.0, 0.8],
+    [0.15, 0.432, 0.255, 0.0, 1.02],
+    [-0.02, 0.44, 0.285, -0.01, 1.1],
+    [-hips - ground * 0.5, 0.45, 0.33, -0.05, 1.2],
+    [-hips - ground + 0.015, 0.47, 0.35, -0.07, 1.26],
   ];
   const at = (u: number, v: number): THREE.Vector3 => {
     const x = v * (rings.length - 1);
@@ -148,7 +148,7 @@ export function coatForm(hips: number, ground: number): THREE.BufferGeometry {
     const tube = tint(new THREE.CylinderGeometry(0.066, 0.082, 0.56, 9, 4), shade(wool, 0.94));
     const q = tube.getAttribute('position');
     for (let i = 0; i < q.count; i++) q.setX(i, q.getX(i) * 0.6 + 0.02 * s * Math.sin(q.getY(i) * 9)); // (nothing is in them)
-    return tube.rotateZ(s * 0.05).translate(s * 0.395, 0.2, 0.045);
+    return tube.rotateZ(s * 0.05).translate(s * 0.45, 0.24, 0.04);
   });
   return joined([shell, ...sleeves].map(plain));
 }

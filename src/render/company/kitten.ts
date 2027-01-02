@@ -42,6 +42,7 @@ interface Mate {
   unseen: number; // seconds nobody has seen it
   done: number; // how far it is with its errand
   next: number; // seconds to its next notion
+  goes: boolean; // whether he walked, when it had its last
   ledge: Ledge | null; // the wall it is making for
   last: Ledge | null; // ...and the one it was on
   exit: V3 | null;
@@ -99,7 +100,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
 
   const raise = (k: Kind, seed: number): Mate => ({
     w: new Walker(g, k.lent, k.neck, k.build, k.lent.raise(seed)),
-    mind: 'along', since: 0, unseen: 0, done: 0, next: 0, ledge: null, last: null, exit: null, hurry: false,
+    mind: 'along', since: 0, unseen: 0, done: 0, next: 0, goes: false, ledge: null, last: null, exit: null, hurry: false,
   });
 
   const ahead = (): number => (me.pace > 0.6 ? me.way : Math.atan2(me.x - sight.eye.x, me.z - sight.eye.z));
@@ -111,9 +112,12 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
   const facing = (w: { x: number; z: number }): number => turnTo(w, me) + 0.45 * wrapAngle(turnTo(w, sight.eye) - turnTo(w, me));
 
   /** Comes out from somewhere he is not looking, on its way to `to`. */
+  /** Whether none of the others is there. */
+  const roomFor = (m: Mate, least: number) => (x: number, z: number): boolean => mates.every((o) => o === m || Math.hypot(o.w.x - x, o.w.z - z) > least);
+
   const comeOut = (m: Mate, to: V3 | null, n: number): boolean => {
     const tall = m.w.tall;
-    const at = hidden(g, sight, me, [4.5, 10], ahead(), 1.5, tall, n, to ?? me) ?? hidden(g, sight, me, [4, 13], ahead(), Math.PI, tall, n + 0.5, to ?? me);
+    const at = hidden(g, sight, me, [4.5, 10], ahead(), 1.5, tall, n, to ?? me, roomFor(m, 0.9)) ?? hidden(g, sight, me, [4, 13], ahead(), Math.PI, tall, n + 0.5, to ?? me, roomFor(m, 0.9));
     if (!at) return false;
     m.w.put(at, Math.atan2((to ?? me).x - at.x, (to ?? me).z - at.z));
     [m.unseen, m.ledge, m.exit] = [0, null, null];
@@ -179,11 +183,12 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     const side = (w.x - me.x) * Math.cos(way) - (w.z - me.z) * Math.sin(way);
     const goes = me.pace > 0.6;
     m.next -= dt;
+    if (goes !== m.goes) [m.goes, m.next] = [goes, 0]; // (he has set off, or stopped: what it had in mind was for before)
     // behind him, and he has not looked round: it is ahead again
-    if (goes && front < -1.5 && m.unseen > 0.9 && m.since > 4) {
-      const at = hidden(g, sight, me, w.build.size < 0.7 ? [4.5, 9] : [7, 13], way, 1, w.tall, t, { x: me.x + Math.sin(way) * 7, y: me.y, z: me.z + Math.cos(way) * 7 });
+    if (goes && front < -1.5 && m.unseen > 0.9 && m.since > 2.5) {
+      const at = hidden(g, sight, me, w.build.size < 0.7 ? [4.5, 9] : [7, 13], way, 1, w.tall, t, { x: me.x + Math.sin(way) * 7, y: me.y, z: me.z + Math.cos(way) * 7 }, roomFor(m, 0.9));
       if (at) {
-        w.put(at, wrapAngle(way + (Math.sin(t * 7) * Math.PI) / 2));
+        w.put(at, wrapAngle(way + Math.sin(t * 7) * 0.6)); // (the way he goes, looking round for him)
         [m.next, m.ledge, m.since] = [0, null, 0];
         return;
       }
@@ -239,22 +244,22 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     if (w.moving && m.next > 0 && w.stuck < 0.5) return;
     if (!w.moving && m.next > 0 && !(goes && front < 3)) return;
     if (w.stuck >= 0.5) w.stuck = 0;
-    const wall = m.since > 1.2 && m.done < 3 && (!goes || front > 0.5) ? ledgesNear(g, w, goes ? 8 : 6).find((l) => l !== m.last && entry(l, w, goes, way) !== null) : undefined;
+    const wall = m.since > 1.2 && m.done < 3 && (!goes || front > 0.5) ? ledgesNear(g, w, goes ? 8 : 6).find((l) => l !== m.last && mates.every((o) => o === m || (o.ledge !== l && o.w.on?.ledge !== l)) && entry(l, w, goes, way) !== null) : undefined;
     if (wall) {
       [m.ledge, m.next] = [wall, 0];
       return;
     }
     if (goes) {
-      if (front > 6) { // far enough: it sits down and waits for him
-        m.next = 0.5;
+      const lead = w.build.size < 0.7 ? 1.5 + me.pace * 0.45 : 2.2 + me.pace * 0.6; // (near enough to be made out by the lantern, the smallest nearest)
+      if (front > (w.moving ? lead + 2.4 : lead)) { // far enough: it stands the way they go, and looks round for him
+        m.next = 0.1;
         w.eyes = his();
-        return w.stay(front > 7 ? 'sit' : 'stand', w.settled ? null : turnTo(w, me));
+        return w.stay(front > lead + 6 ? 'sit' : 'stand');
       }
-      const lead = w.build.size < 0.7 ? 2.4 + me.pace * 0.7 : 2.8 + me.pace * 0.8; // (near enough to be made out by the lantern, the smallest nearest)
-      m.next = 0.6;
+      const q = beside(past || own, Math.max(front, -1) + 3.4, wide + 0.2); // (along its lane, past his side and not between his boots; always well before it, for it slows down for where it goes)
+      m.next = 0.25;
       w.eyes = null;
-      const q = beside(past || own, front < 0 ? 1.2 : lead, wide + 0.2); // (from behind him past his side first, and not between his boots)
-      return w.go(q.x, q.z, front < 1 ? run : Math.min(run, Math.max(pace * 1.3, me.pace * 1.15)), 0.3);
+      return w.go(q.x, q.z, front < lead - 1 ? run : Math.min(run, Math.max(pace * 1.3, me.pace * 1.2)), 0.3);
     }
     // he stands: it keeps him company, in its own way
     w.eyes = Math.sin(t * 0.37 + w.body.seed * 9) > -0.35 ? his() : null;
@@ -263,7 +268,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       const o = wrapAngle(a - way);
       const to = way + (o < 0 ? -1 : 1) * Math.max(0.95, Math.min(1.5, Math.abs(o))); // (beside him, where the lantern lights the ground it is black against: not behind the lens, nor with himself before it)
       m.next = 4 + 2 * w.body.seed;
-      const places = [0, 0.3, -0.3, 0.55].flatMap((more) => [1.2, 1.05, 1.5, 2].map((d) => ({ x: me.x + Math.sin(to + more * Math.sign(o || 1)) * d, z: me.z + Math.cos(to + more * Math.sign(o || 1)) * d }))).filter((p) => footAt(g, p.x, p.z) !== null);
+      const places = [0, 0.3, -0.3, 0.55].flatMap((more) => [1.2, 1.05, 1.5, 2].map((d) => ({ x: me.x + Math.sin(to + more * Math.sign(o || 1)) * d, z: me.z + Math.cos(to + more * Math.sign(o || 1)) * d }))).filter((p) => footAt(g, p.x, p.z) !== null && roomFor(m, 0.55)(p.x, p.z));
       const at = places.find((p) => bareAt(p.x, p.z)) ?? places[0]; // (where no grass stands over its head, if there is such a place)
       if (at) w.go(at.x, at.z, far > 6 ? run * 0.6 : pace * 1.25, 0.2);
       return;

@@ -75,7 +75,7 @@ export class Sight {
 }
 
 /** A place out of sight from which it gets to `to` (or to which it gets from there), `from` to `far` metres from `about`, the nearer `ahead` (radians) the better; null, if there is none now. */
-export function hidden(g: Game, sight: Sight, about: V3, [from, far]: readonly [number, number], ahead: number, spread: number, tall: number, seed: number, to?: V3): V3 | null {
+export function hidden(g: Game, sight: Sight, about: V3, [from, far]: readonly [number, number], ahead: number, spread: number, tall: number, seed: number, to?: V3, room?: (x: number, z: number) => boolean): V3 | null {
   let [best, least]: [V3 | null, number] = [null, Infinity];
   for (let i = 0; i < 44; i++) {
     const k = (i * 0.618034 + seed * 0.37) % 1;
@@ -83,7 +83,7 @@ export function hidden(g: Game, sight: Sight, about: V3, [from, far]: readonly [
     const d = from + (far - from) * ((i * 0.754878 + seed * 0.71) % 1);
     const [x, z] = [about.x + Math.sin(ahead + off) * d, about.z + Math.cos(ahead + off) * d];
     const cost = Math.abs(off) * 2 + Math.abs(d - (from + far) / 2) * 0.3;
-    if (cost >= least) continue;
+    if (cost >= least || (room && !room(x, z))) continue; // (`room`: nobody else of them is there)
     const y = footAt(g, x, z, 0.2);
     if (y === null || sight.sees(x, y, z, tall + 0.1)) continue;
     if (to && !wayTo(g, { x, y, z }, to.x, to.z) && !wayTo(g, { x, y, z }, (x + to.x) / 2 + (to.z - z) * 0.3, (z + to.z) / 2 - (to.x - x) * 0.3)) continue;

@@ -12,8 +12,10 @@
 import * as THREE from 'three';
 import { wrapAngle } from '../../core/geom';
 import { hash2 } from '../../core/rng';
+import { REGIONS } from '../../data/regions';
 import { SHUT_INS } from '../../data/shutIns';
 import { caseLevel, CASE_VOICE } from '../caseVoice';
+import { toWorld } from '../../world/worldMap';
 import type { Figure } from '../figures';
 import { partWay } from './blend';
 import { BlackCase, CASE, coatForm, CRATE, crateForm, hung, PAPER, paperForm, pencilForm, SAID } from './blackCase';
@@ -25,7 +27,7 @@ import { clamp, ease, Follower, hold, inFigure, mix, ramp, V } from './limbs';
 import { oldStanding } from './motion/oldStanding';
 import { Rounds } from './rounds';
 import { Take, toAndFro } from './takes';
-import { goes, open, reach, type Hand } from './touch';
+import { goes, handOf, open, reach, type Hand } from './touch';
 import { Tread, turnedPrints, type Stance } from './tread';
 
 const SEED = 905;
@@ -36,11 +38,13 @@ const ON_KNEES: readonly number[] = [LETTER, KNEES];
 const EMPTY: readonly number[] = [COATED, FURNACE];
 const GONE: readonly number[] = [WATCHES, STEP];
 
-const DOOR = SHUT_INS.find((one) => one.id === 'assistant')!.at; // the lit door he never can find
+const DOOR = ((who) => toWorld(REGIONS.find((r) => r.id === who.region)!, who.at))(SHUT_INS.find((one) => one.id === 'assistant')!); // the lit door he never can find
 
 const STANDS: Stance = { R: [-0.135, 0.005, -0.17], L: [0.135, 0.02, 0.19] };
 const SITS: Stance = { R: [-0.17, 0.07, -0.2], L: [0.17, 0.085, 0.22] };
+const FIRE = [-1.25, -4.2, 0.62] as const; // before the iron door of the furnace, in his place's own metres (world/scenes/university.ts)
 const BOX_AT = -0.43; // metres behind him that it stands
+const GRIP = [0.016, 0.01] as const; // from his knuckles to the rod in his fist: up, and before him where the arm is bent
 
 interface Round {
   left: number; // the case begins to turn to its left...
@@ -121,6 +125,7 @@ export function claphamLee(f: Figure): PersonAct {
   let said = false;
   let creaks = 0; // seconds since the leather was last heard
   let caught = false;
+  const fire = { at: new THREE.Vector3(), power: 0, hue: 'sickly' as const }; // in the furnace, once his head is in it
   let stroke = 0; // seconds of writing
   const loud = new Follower(3.4, 0.6); // how loud the case is, as it is seen
 
@@ -208,16 +213,17 @@ export function claphamLee(f: Figure): PersonAct {
     const chest = legs.yaw + shoulders;
     let face = legs.yaw + 0.5 * shoulders;
     if (met && !sits) face = mix(face, chest + clamp(wrapAngle(bearing - chest), -0.7, 0.7) + 0.27 * wrong, ramp(seen, 1.7, 2.3));
-    if (n === WATCHES) face = clamp(wrapAngle(Math.atan2(DOOR[0] - f.root.position.x, DOOR[1] - f.root.position.z) - f.root.rotation.y), chest - 1.12, chest + 1.12);
+    if (n === WATCHES) face = clamp(wrapAngle(Math.atan2(DOOR.x - f.root.position.x, DOOR.z - f.root.position.z) - f.root.rotation.y), chest - 1.12, chest + 1.12);
     gaze.angles(f, face, (sleeps ? 0.42 + 0.02 * breath : 0.02) + 0.2 * going, dt, { tilt: sleeps ? 0.12 : 0.02 });
 
     // The hands.
     const dir = (x: number, y: number, z: number): THREE.Vector3 => V(x, y, z).applyAxisAngle(V(0, 1, 0), chest);
     const from = (x: number, y: number, z: number): THREE.Vector3 => V(x, 0, z).applyAxisAngle(V(0, 1, 0), chest).add(V(f.body.position.x, y, f.body.position.z));
     const b = 0.004 * breath;
-    const R: Hand = { at: from(-0.335, 0.84 + b, 0.05), fingers: dir(0.02, -1, 0.1), thumb: dir(-0.5, 0, 0.85), elbow: dir(-0.45, -0.1, -1) };
-    const L: Hand = { at: from(0.335, 0.84 + b, 0.05), fingers: dir(-0.02, -1, 0.1), thumb: dir(0.5, 0, 0.85), elbow: dir(0.45, -0.1, -1) };
+    const R: Hand = { at: from(-0.3, 0.83 + b, 0.05), fingers: dir(0.02, -1, 0.1), thumb: dir(-0.5, 0, 0.85), elbow: dir(-0.45, -0.1, -1) };
+    const L: Hand = { at: from(0.3, 0.83 + b, 0.05), fingers: dir(-0.02, -1, 0.1), thumb: dir(0.5, 0, 0.85), elbow: dir(0.45, -0.1, -1) };
     let [curlR, curlL] = [-0.35, -0.5 + 0.1 * w(41, 0.4)];
+    let hangs: (() => void) | null = null; // from the hand it is in, once that is where it is
     const lap = f.body.position.y + 0.078; // the top of his thighs
 
     if (withCase && !sits) {
@@ -225,9 +231,9 @@ export function claphamLee(f: Figure): PersonAct {
       const aside = clamp(wrapAngle(bearing - chest), -0.6, 0.6);
       const line = m.spoken ? m.since : 99;
       const nods = 0.024 * hold(line, 0.1, 0.9, 0.25, 0.5) + 0.03 * voice; // (it is the only thing of him that speaks)
-      const p = V(-0.435, 0.815, 0.1);
+      const p = V(-0.415, 0.8, 0.09);
       p.lerp(V(0.03, 0.97, 0.37), fore.change);
-      p.lerp(V(0.02, 1.245, 0.37), fore.low);
+      p.lerp(V(0.0, 1.37, 0.35), fore.low);
       p.lerp(V(-0.37, 0.89, 0.24), fore.cuff);
       if (foe !== null) p.lerp(V(-0.1, 1.08, 0.38), 0.8);
       p.lerp(V(-0.14 + 0.4 * Math.sin(aside), 1.03 + nods - 0.02 * ramp(line, 2, 7), 0.3 + 0.17 * Math.cos(aside)), ease(talk) * (1 - 0.15 * hold(line, 4, 12, 1.5)));
@@ -290,8 +296,12 @@ export function claphamLee(f: Figure): PersonAct {
       } // (and at some it only hangs there, and listens)
 
       // The case is where his hand is, and lies as it lies in it.
-      const hand = hookOf(wanted, slant);
-      held.hang(hand, yaw, dt);
+      const hand = wanted;
+      hangs = (): void => {
+        const rod = along.multiplyScalar(0.03);
+        const [inR, inL] = [handOf(f, 'R').at.addScaledVector(rod, -onL), handOf(f, 'L').at.add(rod)];
+        held.hang(inR.lerp(inL, offR).add(V(0, GRIP[0], GRIP[1] * slant)), yaw, dt);
+      };
       if (creaks > 1.1 && ((change > 0.35 && change < 0.45) || (change > 4.9 && change < 5) || (talk > 0.3 && talk < 0.4 && m.spoken))) {
         creaks = 0;
         sounds('leather', hand, 0.4);
@@ -393,12 +403,13 @@ export function claphamLee(f: Figure): PersonAct {
         // The right one is still at its post. Now and then it turns, slowly, to the left, and stops, and to the right: as it did for thirteen years.
         const long = life.time % 23;
         const turns = 0.25 + 0.95 * hold(long, 3, 8, 1.2, 1.5) - 0.75 * hold(long, 8, 13, 1.5, 1.2);
-        goes(R, seat, { at: from(-0.53, f.body.position.y + 0.245 + b, 0.1), fingers: dir(0.0, -1, 0.1), thumb: V(-Math.cos(turns), 0.05, Math.sin(turns)), elbow: dir(-0.7, 0.1, -0.8) });
+        goes(R, seat, { at: from(-0.475, f.body.position.y + 0.055 + b, 0.07), fingers: dir(-0.05, -1, 0.12), thumb: V(-Math.cos(turns), 0.05, Math.sin(turns)), elbow: dir(-0.5, -0.1, -1) });
         curlR = mix(curlR, 0.3, seat);
       }
     }
     reach(f, 'R', R, dt);
     reach(f, 'L', L, dt);
+    hangs?.();
     open(f, 'R', curlR);
     open(f, 'L', curlL);
 
@@ -408,12 +419,19 @@ export function claphamLee(f: Figure): PersonAct {
     paper.visible = n === LETTER && sat > 0.95;
     pencil.visible = paper.visible;
     coat.visible = sleeps;
+    // It burns up as the door is shut on it, green as the phials; and afterwards it is only the iron that is warm, and a glow in the joints of it.
+    const burns = n === FURNACE ? 1 : sleeps ? 0.45 : 0;
+    fire.power += (burns * (0.86 + 0.1 * w(71, 2.3) + 0.06 * w(72, 5.1)) - fire.power) * Math.min(1, dt * 1.4);
+    f.root.localToWorld(fire.at.copy(m.at(FIRE[0], FIRE[1], FIRE[2])));
   }
 
-  /** Where a handle hangs in a hand whose knuckles are at `p`. */
-  const hookOf = (p: THREE.Vector3, slant: number): THREE.Vector3 => p.clone().add(V(0, -0.018 + 0.006 * slant, 0.012 * slant));
-
-  return { pose: (m) => partWay(f, m.k, () => pose(m)), struck };
+  return {
+    pose: (m) => partWay(f, m.k, () => pose(m)),
+    struck,
+    get lamp() {
+      return fire.power > 0.02 ? fire : undefined;
+    },
+  };
 }
 
 const lerped = (a: readonly [number, number, number], b: readonly [number, number, number], t: number): [number, number, number] => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];

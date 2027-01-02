@@ -68,6 +68,8 @@ const TALE: QuestDef = {
 
 /** Before the fallen wall, where the green of the phials is behind him; all he does he does there, and what has happened shows in how he is found (render/personActs/clapham_lee.ts). */
 const HERE = { poi: 'hub_laboratory', spot: [4.6, 0.8] } as const;
+/** And behind his shoulder, where his man stands once there is no case to keep away from. */
+const BESIDE = { poi: 'hub_laboratory', spot: [3.25, -0.35] } as const;
 
 export const CLAPHAM_LEE: PlacePerson = {
   id: ID,
@@ -106,7 +108,11 @@ export const CLAPHAM_LEE: PlacePerson = {
       id: 'majors_man',
       name: "The Major's Man",
       title: 'Who Finds the Way for Him',
-      at: [{ poi: 'hub_laboratory', spot: [-2, -1.9] }],
+      at: [
+        { ...BESIDE, told: [FURNACE, SEATED] }, // who put the coat round him...
+        { ...BESIDE, told: [STEP, SEATED] }, // ...and who turned the face
+        { poi: 'hub_laboratory', spot: [-2, -1.9] },
+      ],
       body: { kind: 'person', look: { coat: 'grey', hat: 'none', hair: 'dark', stoop: 0.5 }, figure: 'majors_man' },
       act: { kind: 'own', calm: true },
       bulk: { radius: 0.5, height: 2.15, aim: 1.5 },

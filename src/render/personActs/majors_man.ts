@@ -81,7 +81,7 @@ export function majorsMan(f: Figure): PersonAct {
 
     // He looks at the floor. Something may be heard from the case, and then his head is a little to one side; at whoever comes he does not look, or hardly.
     const glance = met ? hold(seen, 1.6, 4.4, 1, 1.4) : 0;
-    gaze.angles(f, mix(0.12 * w(5, 0.14), clamp(bearing, -0.8, 0.8), 0.6 * glance), 0.5 + 0.13 * hands - 0.16 * glance - 0.14 * listens + 0.012 * b, dt, { tilt: 0.16 * listens * (n % 2 ? 1 : -1) + 0.03 * w(6, 0.2) });
+    gaze.angles(f, mix(0.12 * w(5, 0.14), clamp(bearing, -0.8, 0.8), 0.6 * glance), 0.3 + 0.24 * hands - 0.2 * glance - 0.14 * listens + 0.012 * b, dt, { tilt: 0.16 * listens * (n % 2 ? 1 : -1) + 0.03 * w(6, 0.2) });
 
     const { x, z } = f.body.position;
     const arm = (s: number): Hand => ({
