@@ -37,7 +37,7 @@ const SHEET = layOut(SIZES);
 
 /** The breadth of a strap: it widens from its stalk, is ruffled all along, and ends torn. */
 const ribbon = (wide: number, ruff: number, own: number) => (t: number): number =>
-  wide * Math.min(1, 0.34 + t * 6) * (t > 0.92 ? 1 - 0.66 * ((t - 0.92) / 0.08) ** 1.6 : 1) * (0.88 + 0.13 * Math.sin(t * ruff + own) + 0.07 * Math.sin(t * ruff * 2.7 + own * 2));
+  wide * Math.min(1, 0.12 + t * 7) * (t > 0.92 ? 1 - 0.66 * ((t - 0.92) / 0.08) ** 1.6 : 1) * (0.88 + 0.13 * Math.sin(t * ruff + own) + 0.07 * Math.sin(t * ruff * 2.7 + own * 2));
 
 /** One strap of weed: furrowed along, its edges frilled, the wet on it in long cold lights, holes gone in it; its own shade under it. */
 function strap(p: Pen, r: Rng, line: readonly Point[], wide: number, of: Tones, k: number, shade = true): void {
@@ -143,7 +143,7 @@ function paint(b: Brush): void {
     const p = b.pen(name);
     for (let k = 0; k < n; k++) {
       const s = (((k * 5) % n) / (n - 1)) * 2 - 1;
-      strap(p, r, drawnOut(r, [128 + s * 62, -8], [128 + s * 84 + between(r, -18, 18), between(r, 280, 502) * (1 - 0.12 * Math.abs(s))], 0.05), between(r, 15, 27), weed(r), 0.56 + (0.5 * k) / n);
+      strap(p, r, drawnOut(r, [128 + s * 62, 4], [128 + s * 84 + between(r, -18, 18), between(r, 280, 502) * (1 - 0.12 * Math.abs(s))], 0.05), between(r, 15, 27), weed(r), 0.56 + (0.5 * k) / n);
     }
   }
   const hang = b.pen('hang'); // (from its top, where it is held, down)

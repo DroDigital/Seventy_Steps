@@ -12,7 +12,7 @@ const barnacles = (share: number): Grown => ({ form: 'barnacles', share, tall: [
 const bones = (share: number): Grown => ({ form: 'bones', share, tall: [0.07, 0.11] });
 const anemones = (share: number, high = 0.3): Grown => ({ form: 'anemones', share, tall: [0.12, high], thick: 0.2 });
 const oarweed = (share: number, high = 0.9, thick = 0.62): Grown => ({ form: 'oarweed', share, tall: [0.42, high], thick });
-const lilies = (share: number, low = 0.6, high = 1.4, thick = 0.7): Grown => ({ form: 'lilies', share, tall: [low, high], thick });
+const lilies = (share: number, low = 0.6, high = 1.4, thick = 0.5): Grown => ({ form: 'lilies', share, tall: [low, high], thick });
 const pens = (share: number, high = 0.85, thick = 0.66): Grown => ({ form: 'pens', share, tall: [0.4, high], thick });
 const worms = (share: number, high = 1.05, thick = 0.5): Grown => ({ form: 'worms', share, tall: [0.34, high], thick });
 const open = (share: number): Grown => ({ form: '', share });
@@ -49,7 +49,7 @@ export const RLYEH: Planting = {
     { // the hollows that kept the sea longest
       id: 'hollow', weight: 1, likes: { hollow: [0.22, 0.44] },
       floor: [anemones(0.14), mussels(0.24), open(0.14), kelp(0.48)],
-      drifts: [open(0.2), lilies(0.44, 0.7, 1.6, 0.85), open(0.14), worms(0.22)],
+      drifts: [open(0.2), lilies(0.44, 0.7, 1.6, 0.66), open(0.14), worms(0.22)],
       tall: { share: 0.44, of: [{ ...VASES, share: 0.5 }, { ...SEA_LILIES, share: 0.28 }, { ...HOOPS, share: 0.22 }] },
     },
     { // "weedy Cyclopean masonry": in every angle of it
@@ -88,9 +88,9 @@ export const RLYEH: Planting = {
   solids: [{ form: 'abyss_garden', per: 210, many: [1, 1, 2], tall: [0.9, 1.9], likes: { slope: [0.5, 0.25] } }],
   climbs: {
     up: [
-      { on: 'monolith', form: 'tidehang', share: 0.85, tall: [1.6, 5.5] }, { on: 'obelisk', form: 'tidehang', share: 0.85, tall: [1.6, 5] },
-      { on: 'pillar', form: 'tidehang', share: 0.8, tall: [1.3, 4.6] }, { on: 'ruin', form: 'tidehang', share: 0.85, tall: [1.1, 3.6] },
-      { on: 'wall', form: 'tidehang', share: 0.7, tall: [0.8, 2] }, { on: 'rock', form: 'tidehang', share: 0.5, tall: [0.6, 1.5] },
+      { on: 'monolith', form: 'tidehang', share: 1, about: true, tall: [1.6, 5.5] }, { on: 'obelisk', form: 'tidehang', share: 1, about: true, tall: [1.6, 5] },
+      { on: 'pillar', form: 'tidehang', share: 1, about: true, tall: [1.3, 4.6] }, { on: 'ruin', form: 'tidehang', share: 1, about: true, tall: [1.1, 3.6] },
+      { on: 'wall', form: 'tidehang', share: 1, about: true, tall: [0.8, 2] }, { on: 'rock', form: 'tidehang', share: 0.7, about: true, tall: [0.6, 1.5] },
     ],
     down: [],
   },

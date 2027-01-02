@@ -13,9 +13,9 @@ const clutch = (share: number, high = 0.22): Grown => ({ form: 'clutch', share, 
 const bracken = (share: number, high = 1.05, thick = 0.62): Grown => ({ form: 'bracken', share, tall: [0.5, high], thick });
 const ribs = (share: number, high = 1.05, thick = 0.24): Grown => ({ form: 'ribs', share, tall: [0.5, high], thick });
 const briers = (share: number, high = 1.3, thick = 0.5): Grown => ({ form: 'briers', share, tall: [0.6, high], thick });
-const bearers = (share: number, high = 1, thick = 0.4): Grown => ({ form: 'bearers', share, tall: [0.5, high], thick });
+const bearers = (share: number, high = 1, thick = 0.27): Grown => ({ form: 'bearers', share, tall: [0.5, high], thick });
 const lids = (share: number, high = 0.66, thick = 0.4): Grown => ({ form: 'lids', share, tall: [0.3, high], thick });
-const horns = (share: number, high = 0.85, thick = 0.2): Grown => ({ form: 'horns', share, tall: [0.3, high], thick });
+const horns = (share: number, high = 0.95, thick = 0.13): Grown => ({ form: 'horns', share, tall: [0.42, high], thick });
 const open = (share: number): Grown => ({ form: '', share });
 
 const CAGE: Group = { form: 'cage', share: 1, tall: [1.5, 2.7], many: [1], spread: 2.6 };
@@ -42,7 +42,7 @@ export const BLACK_WOOD: Planting = {
     { // "knee-deep": the hollows they have blown into
       id: 'hollow', weight: 1, likes: { hollow: [0.24, 0.46] }, toward: true,
       floor: [fallen(0.62, 0.17, 0.34), sinews(0.14, 0.3), clutch(0.24, 0.27)],
-      drifts: [bracken(0.34, 1.2), bearers(0.36, 1.15, 0.55), open(0.1), lids(0.2)],
+      drifts: [bracken(0.34, 1.2), bearers(0.36, 1.15, 0.34), open(0.1), lids(0.2)],
       tall: { share: 0.3, of: [{ ...SLOES, share: 1 }] },
     },
     { // the slopes: roots over roots, and the ribs of what lies under
@@ -54,13 +54,13 @@ export const BLACK_WOOD: Planting = {
     { // the heads, against the sky: pelt, and horns in it
       id: 'heads', weight: 1, likes: { high: [7.4, 9] }, toward: true,
       floor: [pelt(0.62, 0.14, 0.27), open(0.06), pelt(0.2), fallen(0.12)],
-      drifts: [horns(0.46, 1.05, 0.27), open(0.24), briers(0.16), open(0.14)],
+      drifts: [horns(0.46, 1.2, 0.16), open(0.24), briers(0.16), open(0.14)],
       tall: { share: 0.5, of: [{ ...RAMS, share: 0.8 }, { ...CAGE, share: 0.2 }] },
     },
     { // about her grove: nothing but what runs to it, and lies with its head that way
       id: 'court', weight: 1.25, likes: { off: [96, 66] }, toward: true,
       floor: [sinews(0.34, 0.32), pelt(0.34, 0.13, 0.25), clutch(0.12, 0.26), pelt(0.2)],
-      drifts: [ribs(0.3, 1.2, 0.3), horns(0.24, 1), bearers(0.24, 1.1), open(0.22)],
+      drifts: [ribs(0.3, 1.2, 0.3), horns(0.24, 1.2), bearers(0.24, 1.1), open(0.22)],
       tall: { share: 0.56, of: [{ ...CAGE, share: 0.62, tall: [1.8, 3] }, { ...RAMS, share: 0.38 }] },
     },
     { // against what was built here
@@ -70,7 +70,7 @@ export const BLACK_WOOD: Planting = {
       runs: [
         [briers(0.6, 1.5, 0.7), open(0.4)],
         [lids(0.34), bracken(0.66)],
-        [bearers(0.44, 1, 0.6), open(0.16), bracken(0.4)],
+        [bearers(0.44, 1, 0.4), open(0.16), bracken(0.4)],
       ],
     },
     { // along the way in
@@ -78,7 +78,7 @@ export const BLACK_WOOD: Planting = {
       floor: [fallen(0.3, 0.08, 0.13), pelt(0.34, 0.1, 0.18), sinews(0.2, 0.18), fallen(0.16)],
       by: { of: 'road', from: 0.8, to: 5.8 },
       runs: [
-        [open(0.18), horns(0.34, 0.8, 0.34), open(0.06), bracken(0.42)],
+        [open(0.18), horns(0.34, 0.9, 0.24), open(0.06), bracken(0.42)],
         [open(0.26), briers(0.4, 1.2), bracken(0.34)],
         [open(0.2), lids(0.3, 0.7, 0.55), ribs(0.5, 1.1, 0.3)],
       ],
@@ -91,6 +91,7 @@ export const BLACK_WOOD: Planting = {
     hearts: [{ ...CAGE, share: 0.5, tall: [2, 2.9] }, { ...RAMS, share: 0.28, tall: [1.6, 2.3], many: [2, 3] }, { ...SLOES, share: 0.22, tall: [2, 2.6], many: [3] }],
   },
   groves: [
+    { groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3, every: 7 }, kinds: [{ kind: 'tree', form: 'sinew', weight: 1, tall: [8, 11], stout: 1.5 }] }, // "close as ribs": pair by pair down the way in
     {
       groves: 330, lone: 360, radius: [13, 27], apart: 4.1,
       kinds: [
@@ -100,15 +101,14 @@ export const BLACK_WOOD: Planting = {
         { kind: 'tree', form: 'swamp', weight: 0.16, tall: [6, 9.5], stout: 1.2 },
       ],
     },
-    { groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3, every: 7 }, kinds: [{ kind: 'tree', form: 'sinew', weight: 1, tall: [8, 11], stout: 1.5 }] }, // "close as ribs": pair by pair down the way in
   ],
   solids: [{ form: 'black_roots', per: 230, many: [1, 1, 2], tall: [0.9, 1.9], likes: { slope: [0.5, 0.25] } }],
   climbs: {
     up: [
-      { on: 'tree', form: 'mane', share: 0.62, tall: [1.2, 4.2] }, { on: 'monolith', form: 'mane', share: 0.85, tall: [1.2, 4] },
-      { on: 'pillar', form: 'mane', share: 0.8, tall: [1, 3.6] }, { on: 'ruin', form: 'mane', share: 0.75, tall: [0.9, 3] },
+      { on: 'tree', form: 'mane', share: 0.62, tall: [1.2, 4.2] }, { on: 'monolith', form: 'mane', share: 0.85, about: true, tall: [1.2, 4] },
+      { on: 'pillar', form: 'mane', share: 0.8, about: true, tall: [1, 3.6] }, { on: 'ruin', form: 'mane', share: 0.75, tall: [0.9, 3] },
       { on: 'wall', form: 'mane', share: 0.6, tall: [0.7, 1.8] }, { on: 'rock', form: 'mane', share: 0.4, tall: [0.6, 1.4] },
     ],
-    down: [{ form: 'beards', share: 0.8, many: 9, long: [0.6, 2.6] }],
+    down: [{ form: 'beards', share: 0.7, many: 7, long: [0.6, 2.6] }],
   },
 };

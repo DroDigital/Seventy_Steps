@@ -171,9 +171,9 @@ function bark(b: Brush): void {
   });
   painted(b, 'horn', (x, y) => {
     const [t, s] = [y / 512, x / 32 - 1];
-    const f = (t * (27 - 7 * t) + 0.2 * Math.cos(s * 1.6) + 0.14 * cloud(x, y, 26, 3)) % 1;
+    const f = (t * (21 - 4 * t) + 0.24 * Math.cos(s * 1.6) + 0.5 * cloud(x * 0.5, y, 40, 3)) % 1; // (its rings are years, and no two alike)
     const ridge = ramp(0.1, 0.5, f) * ramp(1, 0.66, f);
-    return [lit(mixed(mixed(HORN, PALE, ramp(0.05, 0.6, t) * (0.45 + 0.55 * ridge)), BOG, 0.2 * (1 - ridge) + ramp(0.84, 0.97, t) * 0.7), (1.14 - 0.46 * Math.abs(s + 0.24)) * (0.84 + 0.22 * ridge) * (0.88 + 0.24 * cloud(x * 2, y * 0.3, 3, 9))), 1];
+    return [lit(mixed(mixed(mixed(BOG, HORN, 0.55 + 0.45 * ramp(0, 0.3, t)), PALE, ramp(0.1, 0.55, t) * (0.5 + 0.3 * ridge)), BOG, ramp(0.7, 0.95, t) * 0.8), (1.16 - 0.5 * Math.abs(s + 0.24)) * (0.84 + 0.2 * ridge) * (0.88 + 0.24 * cloud(x * 2, y * 0.3, 3, 9))), 1];
   });
   painted(b, 'rope', (x, y) => {
     const [t, s] = [y / 512, x / 32 - 1];
@@ -571,8 +571,8 @@ const horns: Form = {
       return;
     }
     for (let k = 0; k < by(level, 2, 1, 0); k++) {
-      const [whole, yaw] = [k === 0 ? 1 : between(r, 0.45, 0.72), (r() - 0.5) * 0.5];
-      const foot = plus(v(0, -0.05, 0), bearing(r() * 6), k === 0 ? 0 : between(r, 0.4, 0.56));
+      const [whole, yaw] = [k === 0 ? 1 : between(r, 0.6, 0.84), (r() - 0.5) * 0.5];
+      const foot = plus(v(0, -0.05, 0), bearing(r() * 6), k === 0 ? 0 : between(r, 0.6, 0.8));
       const [sweep, apart] = [between(r, 1.35, 1.9), between(r, 0.2, 0.42)];
       for (const s of [-1, 1]) {
         if (r() < 0.1) continue; // (one of a pair is gone, now and then)
