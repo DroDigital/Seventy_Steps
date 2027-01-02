@@ -5,6 +5,7 @@
 
 import type { Vec3 } from '../../data/tuning';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 import { candles, gnawed, HUES, paving, row, scree } from './common';
 
 const BLUESTONE: Vec3 = [0.36, 0.4, 0.52];
@@ -25,8 +26,8 @@ export function blueTerrace(k: SceneKit): void {
     k.put('hs_col_mid', -5.4, c, { s: 0.62, tint: BLUESTONE, keep: 0.35, round: true });
     k.put('sc_dream_lamp', 1, c * 1.45, { glow: 'purple' });
   }
-  k.put('sc_dais', -4.4, 0, { tint: BLUESTONE, glow: 'purple' });
-  k.put('px_armillary', -4.4, 0, { s: 0.6, y: 0.36, glow: 'purple', tint: GOLDEN, keep: 0.4 });
+  const dais = k.put('sc_dais', -4.4, 0, { tint: BLUESTONE, glow: 'purple' });
+  standOn(k, dais, 'px_armillary', -4.4, 0, { s: 0.6, glow: 'purple', tint: GOLDEN, keep: 0.4 });
   k.glow(0.4, 0, 'purple', 3, 2.2);
   k.glow(-4, 0, 'purple', 1.4, 0.9);
   k.put('sc_runnel', -1.4, 6, { face: 80, glow: 'purple', tint: BLUESTONE });
@@ -68,8 +69,8 @@ export function yigsAltar(k: SceneKit): void {
   k.radius = 15;
   k.paved = 11.4;
   k.ground = paving('mosaic', GOLDEN, { gain: 1, reach: 5 });
-  k.put('sc_dais', -2, 0, { s: 2.05, tint: GOLDEN, glow: 'green', walk: false });
-  k.put('yg_snake', -3.4, 0, { s: 0.82, y: 0.8, tint: SLIMED, keep: 0.4 });
+  const dais = k.put('sc_dais', -2, 0, { s: 2.05, tint: GOLDEN, glow: 'green', walk: false });
+  standOn(k, dais, 'yg_snake', -3.4, 0, { y: -0.01, s: 0.82, tint: SLIMED, keep: 0.4 });
   k.put('sh_altar', 2, 0, { s: 0.78, tint: GOLDEN, keep: 0.4 });
   k.glow(1, 0, 'green', 2.6, 1.6);
   for (const c of [-1, 1]) {
@@ -165,8 +166,8 @@ export function johansensLanding(k: SceneKit): void {
   k.put('px_mast', -6.2, -8, { ...hulk, s: 0.95, face: 40, y: -0.6 });
   k.put('px_anchor', 1.8, -3.6, { ...hulk, s: 0.85, face: 130, y: -0.25 });
   k.put('rowboat', 2.6, 5.2, { ...hulk, face: 60, s: 1 });
-  k.put('fh_crate', 2.4, -0.8, { s: 1.5, face: 20, tint: WRACK, keep: 0.6 });
-  k.put('lb_sheets', 2.4, -0.8, { y: 0.8, walk: true, s: 0.95 });
+  const crate = k.put('fh_crate', 2.4, -0.8, { s: 1.5, face: 20, tint: WRACK, keep: 0.6 });
+  standOn(k, crate, 'lb_sheets', 2.4, -0.8, { top: 0.71, y: -0.015, face: 20, walk: true, s: 0.8 }); // (within the lid's rim)
   k.put('swp_lantern', 3.4, -1.6, { lit: 'lamp', flame: 0.9 });
   k.put('ms_barrel', 0.6, 3.4, { ...hulk, face: 20 });
   k.put('ms_barrel', -0.4, -5.8, { ...hulk, s: 0.9 });
@@ -191,8 +192,8 @@ export function bayouRite(k: SceneKit): void {
   k.radius = 15;
   k.paved = 11.2;
   k.ground = { ...paving('mud', [0.3, 0.3, 0.26], { gain: 0.95, reach: 6 }), bands: [{ r0: 0, r1: 0.36, k: 0.75 }] };
-  k.put('px_obelisk_s', 0, 0, { s: 0.9, tint: SLIMED, keep: 0.3, round: true, height: 3.4 });
-  k.put('idol', 0, 0, { size: [0.42, 0.42, 1.15], y: 3.36, walk: true, tint: SLIMED, glow: 'magenta' });
+  const shaft = k.put('px_obelisk_s', 0, 0, { s: 0.9, tint: SLIMED, keep: 0.3, round: true, height: 3.4 });
+  standOn(k, shaft, 'idol', 0, 0, { top: 3.07, y: 0.03, size: [0.42, 0.42, 1.15], walk: true, tint: SLIMED, glow: 'magenta' }); // (on the shoulder of the shaft, its point within the idol's base)
   k.glow(0, 0, 'magenta', 4.2, 1.5);
   k.ring(8, 3.3, (a, c, deg, i) => (i === 0 ? undefined : k.put('wa_sen_embers', a, c, { s: 1.05, face: deg })));
   k.ring(10, 6.9, (a, c, deg, i) => (i === 0 ? undefined : i % 3 === 0 ? k.put('orn_gallows', a, c, { face: deg + 90, size: [1.7, 0.6, 5.2] }) : k.put('skull_pole', a, c, { face: deg + 180, s: 1 + (i % 2) * 0.15 })));
@@ -243,8 +244,8 @@ export function dreamingChamber(k: SceneKit): void {
   k.ground = { ...paving('drowned', SLIMED, { gain: 1, reach: 6 }), spokes: { n: 9, width: 5, k: 0.72, r0: 0.16, r1: 1, twist: 60 } };
   k.put('rly_monolith', -8.8, 0, { s: 0.16, tint: SLIMED, glow: 'green' });
   k.ring(7, 8.6, (a, c, deg, i) => k.put(i % 2 ? 'sc_monolith' : 'sc_slab', a, c, { face: deg + 180 + (i % 3) * 9 - 9, s: i % 2 ? 1.1 : 0.94, tint: SLIMED, ...(i % 2 && { glow: 'green' as const }) }), { arc: [48, 312] });
-  k.put('hexped', -4.8, 0, { s: 0.85, tint: SLIMED });
-  k.put('idol', -4.8, 0, { size: [0.85, 0.85, 2.3], y: 1.16, walk: true, tint: SLIMED, glow: 'green' });
+  const plinth = k.put('hexped', -4.8, 0, { s: 0.85, tint: SLIMED });
+  standOn(k, plinth, 'idol', -4.8, 0, { top: 1.35, y: 0.05, size: [0.85, 0.85, 2.3], walk: true, tint: SLIMED, glow: 'green' });
   k.glow(-3.2, 0, 'green', 2.8, 2.8);
   k.glow(-7, 5, 'green', 2.4, 1.6);
   k.glow(-7, -5, 'green', 2.4, 1.6);
@@ -252,8 +253,8 @@ export function dreamingChamber(k: SceneKit): void {
   k.put('lb_sculpt_stand', 1.6, 3.4, { face: 210, s: 1.1 });
   k.put('lb_sculpt_stand', 2.8, -3.6, { face: 140, s: 1.1 });
   k.put('sc_easel', 3.4, 2.4, { face: 200 });
-  k.put('lb_sheets', 0.8, -1.9, { walk: true, face: 30, s: 1.6 });
-  k.put('lb_sheets', 2.4, 0.9, { walk: true, face: 100, s: 1.4 });
+  k.put('lb_sheets', 0.8, -1.9, { y: -0.035, walk: true, face: 30, s: 1.6 });
+  k.put('lb_sheets', 2.4, 0.9, { y: -0.025, walk: true, face: 100, s: 1.4 });
   candles(k, 0.2, 0, 2.5, 7, { arc: [60, 300], hue: 'sickly' });
   k.put('lb_ooze', -2.4, 1.6, { s: 1.4, walk: true, glow: 'green' });
   k.chest(-2.4, -2.6);
