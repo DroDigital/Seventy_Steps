@@ -67,6 +67,7 @@ describe("the lantern's shafts in the mist (round 116)", () => {
     'a built thing, near': /^(CARVED|PANES|BAKED_GLOW|FOLIAGE|WAKE|NEAR_SHADE)$/,
     'a mirror': /^SURF_MIRROR$/,
     'a globe': /^GLOBE_ORB$/,
+    'a plant': /^(PLANTED|FOLIAGE|NEAR_SHADE)$/, // (2027-01-02: a plant that has a way of its own: shaders/ways.ts)
   };
   it('the world shader holds no more uniform vectors and samplers than every WebGL2 device gives a fragment shader (224 and 16)', () => {
     const names = [...new Set([...WORLD_FRAG.matchAll(/^\s*#\s*(?:ifdef|ifndef|if|elif)\s+([^/\n]*)/gm)].flatMap((m) => m[1].match(/\b[A-Z][A-Z_]+\b/g) ?? []))];
