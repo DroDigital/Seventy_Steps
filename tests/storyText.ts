@@ -59,7 +59,7 @@ import { worldLayout } from '../src/world/placements';
 import type { StoryDomain } from '../src/data/lang/story';
 import { careSources } from './storyCare';
 import { stoodParts } from './storyStood';
-import { CLAIM_SCENE, CRICKETS_AGAIN, CRICKETS_GO_ON, CRICKETS_STOP, SUNG_NEARER, WENT_ON } from '../src/data/cutscenesClaim';
+import { CLAIM_SCENE, CRICKETS_AGAIN, CRICKETS_GO_ON, CRICKETS_STOP, FLUTE_AGAIN, SUNG_NEARER, WENT_ON } from '../src/data/cutscenesClaim';
 import { HIS_ASKS, hisParts } from './storyTallMan';
 
 /** A domain's lines: the source's id -> the English of each line it shows. */
@@ -84,7 +84,7 @@ const strangerText = (id: string): string[] => {
   return s ? [...lines(s.name, s.title), ...said(linesOf(s)), ...(id === GUIDE ? said(TO_THE_TURNINGS) : [])] : [];
 };
 /** What is read under the thing in the night sky, before it, after it and in the nights that follow. */
-const underTheSky = (): string[] => [...CLAIM_SCENE.beats.flatMap((b) => ('caption' in b && b.caption ? [b.caption] : [])), CRICKETS_STOP, CRICKETS_GO_ON, CRICKETS_AGAIN, WENT_ON, ...SUNG_NEARER];
+const underTheSky = (): string[] => [...CLAIM_SCENE.beats.flatMap((b) => ('caption' in b && b.caption ? [b.caption] : [])), CRICKETS_STOP, CRICKETS_GO_ON, CRICKETS_AGAIN, WENT_ON, FLUTE_AGAIN, ...SUNG_NEARER];
 
 /** What is shown where a quest's spot is stood at, or its thing set down. */
 const goalText = (goal: Goal): string[] => {

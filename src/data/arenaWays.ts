@@ -34,6 +34,7 @@ export interface Mark {
 /** A line said, and a sound and a tremor under it, the first time the court is walked in past `at` metres from the gate. */
 export interface Omen {
   at: number;
+  wide?: true; // ...from whichever side one comes, and not only down the court: for what is there to be heard all about
   words: string;
   sound?: 'whale' | 'bellow' | 'thunder' | 'whisper' | 'chant' | 'choral' | 'wail';
   shake?: number;

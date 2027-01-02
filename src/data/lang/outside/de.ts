@@ -204,6 +204,7 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'sung.first': "Ich habe aufgeschrieben, was gesungen wurde. Im Tagebuch: Was gesungen wird.",
   'sung.two': "Zwei Zeilen mehr. Im Tagebuch: Was gesungen wird.",
   'sung.one': "Eine Zeile mehr, und eine Lücke. Im Tagebuch: Was gesungen wird.",
+  'sung.last': "Die letzten zwei Zeilen. Im Tagebuch: Was gesungen wird.",
   'sung.blank': "nicht gehört",
   'sung.note1': "Es waren also doch Worte.",
   'sung.note2': "Sonst hat niemand aufgesehen.",

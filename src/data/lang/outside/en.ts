@@ -204,6 +204,7 @@ export const EN_OUTSIDE = {
   'sung.first': "I have written down what was sung. The journal: What Is Sung.",
   'sung.two': "Two lines more. The journal: What Is Sung.",
   'sung.one': "One line more, and a gap. The journal: What Is Sung.",
+  'sung.last': "The last two lines. The journal: What Is Sung.",
   'sung.blank': "not heard",
   'sung.note1': "It was words, after all.",
   'sung.note2': "Nobody else looked up.",

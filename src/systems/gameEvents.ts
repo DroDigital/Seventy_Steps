@@ -171,10 +171,10 @@ export interface GameEvents {
   ClaimBroken: { passed: boolean }; // ...but he went in somewhere before it had, or (`passed`) it went by unseen: the crickets are there again, and it comes another time
   Claimed: { away: boolean }; // ...and has been seen; `away`: he looked away from it
   WroteOfIt: Record<string, never>; // ...and at the first rest since he has tried to wake, and written of it in his notebook (sungPage.ts; the words: data/claimPage.ts)
-  Sung: { what: 'seal' | 'step'; n: number; lines: readonly string[]; seconds: number }; // it is sung once more: a seal's couplet, or a step's one line; its words, in English (claimSung.ts)
+  Sung: { what: 'seal' | 'step' | 'court'; n: number; lines: readonly string[]; seconds: number }; // it is sung once more: a seal's couplet, or a step's one line; its words, in English (claimSung.ts)
   SkyAnswered: Record<string, never>; // he has looked up at it for some seconds, and it has answered: one low note (claimAfter.ts)
   SungCut: { by: string | null }; // ...and the voices go under: somebody makes a noise (`by`: who), or he has gone in or been set upon
-  SungThrough: { what: 'seal' | 'step'; n: number; by: string | null }; // ...and it is over, and kept; `by`: whose noise was over the second line of it
+  SungThrough: { what: 'seal' | 'step' | 'court'; n: number; by: string | null }; // ...and it is over, and kept; `by`: whose noise was over the second line of it
   Whispered: { id: string; text: string; where: 'low' | 'margin' }; // a line of the voice (influence.ts)
   HisLine: { id: string }; // ...and it stands on the screen now (ui/hisLine.ts; 2027-01-02)
   RatherNot: { who: string }; // somebody's question was left by the row that says he would rather not say (ui/dialogue.ts; 2027-01-02)

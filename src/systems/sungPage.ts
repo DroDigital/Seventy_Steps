@@ -85,8 +85,8 @@ export function registerClaimPage(g: Game): void {
     g.events.emit('WroteOfIt', {});
   });
   g.events.on('SungThrough', ({ what, by }) => { // (a step's one line is on the page already, or is not understood)
-    if (what !== 'seal') return;
+    if (what === 'step') return;
     const first = RHYME.filter((_, i) => heardCouplet(g, i + 1)).length === 1;
-    g.events.emit('Notice', { text: t(first ? 'sung.first' : by === null ? 'sung.two' : 'sung.one'), mark: 'quill', must: true });
+    g.events.emit('Notice', { text: t(first ? 'sung.first' : what === 'court' ? 'sung.last' : by === null ? 'sung.two' : 'sung.one'), mark: 'quill', must: true });
   });
 }

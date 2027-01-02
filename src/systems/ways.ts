@@ -361,11 +361,12 @@ const lookOfGlow = (glow: 'magenta' | 'purple' | 'green'): Look => (glow === 'ma
 function tell(g: Game, run: WayRun, me: V3): void {
   const ow = g.overworld!;
   const a = along(run.plan, me.x, me.z);
-  if (a.dist > WAYS.heard || speechless(g)) return;
+  if (speechless(g)) return;
+  const gate = run.plan.path[0]!;
   const key = (i: number): string => `way:${run.plan.boss}:${i}`;
   run.plan.way.omens.forEach((o, i) => {
     const at = Math.min(o.at, run.plan.length - 8); // (a way shorter than its words reach is told at its end)
-    if (ow.told.has(key(i)) || a.d > at || a.d < at - 36) return; // as they pass it, coming in: not as they are set down past it
+    if (ow.told.has(key(i)) || (o.wide ? Math.hypot(me.x - gate.x, me.z - gate.z) > at : a.dist > WAYS.heard || a.d > at || a.d < at - 36)) return; // as they pass it, coming in: not as they are set down past it
     ow.told.add(key(i));
     g.events.emit('WayOmen', { words: o.words, sound: o.sound, shake: o.shake ?? 0, pitch: o.pitch ?? 1 });
   });

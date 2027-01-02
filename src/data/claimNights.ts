@@ -26,24 +26,27 @@ export const CLAIM_REST = {
 
 /** Seconds from the moment the crickets stop to the one in which its recording begins: so long it takes to look up. */
 export const SUNG_AFTER = 2;
-/** What it sings when it comes near: when its first line begins (seconds), how long a beat is, and how long all of it takes (the recordings: data/claimSound.ts `CLAIM_PIECES`). */
+/**
+ * What it sings when it comes near: when its recording begins (`after`, seconds) and the first line in it (`sings`), how long a beat is, and how long all of it takes (the recordings:
+ * data/claimSound.ts `CLAIM_PIECES`). The last of the three is not sung, and nothing of it is in the sky: at the Court, once he who sleeps there sleeps again, one flute has the last couplet.
+ */
 export const CLAIM_AGAIN = {
-  seal: { sings: SUNG_AFTER + 0.5, beat: 0.4, lines: [TUNE.first, TUNE.second], seconds: SUNG_AFTER + 13.7 }, // a couplet
-  step: { sings: SUNG_AFTER + 0.5, beat: 0.5, lines: [TUNE.first], seconds: SUNG_AFTER + 10.1 }, // the first line alone
+  seal: { after: SUNG_AFTER, sings: SUNG_AFTER + 0.5, beat: 0.4, lines: [TUNE.first, TUNE.second], seconds: SUNG_AFTER + 13.7 }, // a couplet
+  step: { after: SUNG_AFTER, sings: SUNG_AFTER + 0.5, beat: 0.5, lines: [TUNE.first], seconds: SUNG_AFTER + 10.1 }, // the first line alone
+  court: { after: 0.5, sings: 3.4, beat: 0.7, lines: [TUNE.first, TUNE.last], seconds: 24.9 }, // the last couplet, piped: first it feels for the note
 } as const;
 export type ClaimAgain = keyof typeof CLAIM_AGAIN;
 
-/** Every note of it: when, how long, how high. */
-export const NOTES_OF = Object.fromEntries(
-  Object.entries(CLAIM_AGAIN).map(([name, { sings, beat, lines }]) => {
-    let at: number = sings;
-    return [name, lines.flatMap((tune) => tune.map((overtone, i) => {
-      const note = { at, held: HELD[i]! * beat, overtone };
-      at += note.held;
-      return note;
-    }))];
-  }),
-) as Record<ClaimAgain, { at: number; held: number; overtone: number }[]>;
+export interface SungNote { readonly at: number; readonly held: number; readonly overtone: number }
+/** The notes of these lines, one after the other from `at` on: when, how long, how high. */
+export const notesOf = (lines: readonly (readonly number[])[], beat: number, at: number): SungNote[] =>
+  lines.flatMap((tune) => tune.map((overtone, i) => {
+    const note = { at, held: HELD[i]! * beat, overtone };
+    at += note.held;
+    return note;
+  }));
+/** Every note of each. */
+export const NOTES_OF = Object.fromEntries(Object.entries(CLAIM_AGAIN).map(([name, { sings, beat, lines }]) => [name, notesOf(lines, beat, sings)])) as unknown as Record<ClaimAgain, readonly SungNote[]>;
 
 /**
  * From that night on all the stars grow a little brighter and a little darker together, in the measure of the song (docs/OUTSIDENESS.md 4.4): nobody mentions it. `share`: how much of each one's

@@ -74,7 +74,7 @@ export function swellAt(of: ClaimSwell, seconds: number): number {
 }
 
 /** What is sung outside the scene, and what is piped: each a recording of its own. */
-export type ClaimPiece = 'couplet1' | 'couplet2' | 'couplet3' | 'couplet4' | 'step1' | 'step2' | 'step3' | 'step4' | 'answer' | 'fluteOne' | 'fluteThree' | 'fluteLast' | 'near' | 'cricket' | 'letsGo';
+export type ClaimPiece = 'couplet1' | 'couplet2' | 'couplet3' | 'couplet4' | 'step1' | 'step2' | 'step3' | 'step4' | 'answer' | 'fluteA' | 'fluteB' | 'fluteC' | 'fluteThree' | 'fluteLast' | 'near' | 'cricket' | 'letsGo';
 export interface ClaimRecording {
   readonly file: string;
   readonly lasts: number; // seconds; of a loop, its length
@@ -92,9 +92,11 @@ export const CLAIM_PIECES: Readonly<Record<ClaimPiece, ClaimRecording>> = {
   step3: piece('step3'),
   step4: piece('step4'),
   answer: piece('answer'), // the first note of its scene again, once: to whoever looks up at it
-  fluteOne: piece('flute1', true), // at the Court: the first couplet without end...
-  fluteThree: piece('flute3', true), // ...by three that do not agree...
-  fluteLast: piece('flute_last'), // ...and once, the last couplet, that comes home
+  fluteA: piece('flute_a'), // at the Court (data/courtPiping.ts): the first couplet on one cracked flute, once round...
+  fluteB: piece('flute_b'), // ...and once more, as somebody pipes who does not listen...
+  fluteC: piece('flute_c'), // ...and where it has lost its place, and has the first line twice...
+  fluteThree: piece('flute3', true), // ...in the fight without end, by three that do not agree...
+  fluteLast: piece('flute_last'), // ...and when they have all stopped, by the one alone: it feels for the note, and has the last couplet, that comes home
   near: piece('near', true), // the crickets close about him, before it and after (render/audio/claimCrickets.ts)
   cricket: piece('cricket'), // the one that begins again, and the one that answers it
   letsGo: piece('lets_go'), // the breath he has held, let go

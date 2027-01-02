@@ -3,6 +3,8 @@
  * soon as he stands under an open sky and is out of any fight, and a couplet is sung, whose words he understands now. For each of the first four steps that bring him nearer to the
  * tall man it is the first line alone, every time by fewer voices and from nearer by. Whoever is counted among those he stood by does not hear a couplet to its end: somebody makes a noise
  * through the second line (`hushSong`), and what is kept then is that line's silence, and who made it. Either way a page is written. Broken off by a fight or a door, it is sung another time.
+ * The last couplet is never sung. The flutes of the Court have piped that tune all the time (data/courtPiping.ts); when he who sleeps there sleeps again they have stopped, and then, as soon as
+ * it has been still about the investigator for a little while, one of them begins again, for him alone, and has the two lines that were wanting (`court`).
  * What it looks like: render/claimNight.ts; what is heard: render/audio/claimVoice.ts. Pure: no Three.js.
  */
 
@@ -12,10 +14,11 @@ import { drownedKey, stepSungKey, sungAtKey, sungKey } from '../data/outsideKeys
 import { SIM } from '../data/tuning';
 import { inDungeon } from '../world/terrain';
 import { coveredAt } from '../world/openings';
-import { NIGHT_LANDS } from './claimLands';
+import { COURT_LAND, NIGHT_LANDS } from './claimLands';
 import { justCame } from './influenceState';
 import { speechless } from './claimStill';
 import type { Game } from './components';
+import { courtOpen } from './endings';
 import { claimed, outsideStage } from './outsideness';
 import { sealsBroken } from './sealCount';
 import { hostId } from './seats';
@@ -25,7 +28,7 @@ import { heardCouplet } from './sungPage';
 /** It is being sung now. */
 export interface Singing {
   what: ClaimAgain;
-  n: number; // which couplet, or which step: 1 to 4
+  n: number; // which couplet, or which step: 1 to 4; at the Court 5
   t: number; // seconds into it
   drowned: string | null; // whose noise is over it
 }
@@ -35,7 +38,9 @@ export const SUNG_WHEN = {
   apart: 150, // ...and since the last
   comes: 8, // seconds before it begins from which it can be heard to come: the crickets draw in about him (data/claimHush.ts `COMES`)
   looks: 30, // frames between two times it is asked
-  couplets: 4, // the fifth is piped at the Court, and nowhere else
+  couplets: 4, // the fifth is piped at the Court, and nowhere else...
+  last: 5,
+  still: 10, // ...once they have all been still there for so many seconds
   steps: 4, // at the last stage there is nothing to hear any more
 } as const;
 
@@ -51,13 +56,19 @@ const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0,
 /** When the second line of a couplet begins, and when its last word is out (seconds). Whoever makes a noise makes it between the two. */
 export const SECOND_LINE: readonly [number, number] = [CLAIM_AGAIN.seal.sings + 12 * CLAIM_AGAIN.seal.beat, CLAIM_AGAIN.seal.sings + 24 * CLAIM_AGAIN.seal.beat];
 
-/** ...and of either: once that is out it has been heard, whatever comes then. */
-export const lastWordOf = (what: ClaimAgain): number => (what === 'seal' ? SECOND_LINE[1] : CLAIM_AGAIN.step.sings + 12 * CLAIM_AGAIN.step.beat);
+/** ...and of any of them: once that is out it has been heard, whatever comes then. */
+export const lastWordOf = (what: ClaimAgain): number => CLAIM_AGAIN[what].sings + 12 * CLAIM_AGAIN[what].lines.length * CLAIM_AGAIN[what].beat;
 
-/** What is to be sung next, or null: a step's line first, then the couplets in their order. */
+/** Whether he is at the Court, and all of it is asleep. */
+export const courtSleeps = (g: Game): boolean => courtOpen(g) && g.overworld?.region === COURT_LAND;
+/** ...and the last two lines are wanting still to whoever has heard the others: until he has them nothing else makes music there (render/courtPiping.ts). */
+export const wantsLast = (g: Game): boolean => courtSleeps(g) && claimed(g) && !heardCouplet(g, SUNG_WHEN.last);
+
+/** What is to be sung next, or null: a step's line first, then the couplets in their order; and at the Court the last. */
 export function nextSong(g: Game): { what: ClaimAgain; n: number } | null {
   const ow = g.overworld;
   if (!ow || !claimed(g)) return null;
+  if (courtSleeps(g)) return wantsLast(g) ? { what: 'court', n: SUNG_WHEN.last } : null;
   const stage = outsideStage(g);
   if (stage >= 1 && stage <= SUNG_WHEN.steps && !ow.told.has(stepSungKey(stage))) return { what: 'step', n: stage };
   const seals = Math.min(SUNG_WHEN.couplets, sealsBroken(g));
@@ -65,10 +76,11 @@ export function nextSong(g: Game): { what: ClaimAgain; n: number } | null {
   return null;
 }
 
-/** Whether there is a night sky over him, and nobody and nothing that has him. */
-function openSky(g: Game): boolean {
+/** Whether he can hear one: there is a night sky over him (or he is at the Court, and it sleeps), and nobody and nothing that has him. */
+function hears(g: Game): boolean {
   const { pos } = g.ecs.c.transform.get(hostId(g))!;
-  return NIGHT_LANDS.includes(g.overworld!.region ?? '') && inPlay(g) && !g.sheltered && !inDungeon(pos.x, pos.z) && !coveredAt(pos.x, pos.y + 1, pos.z) && !fighting(g, pos);
+  const [sky, court] = [NIGHT_LANDS.includes(g.overworld!.region ?? ''), courtSleeps(g)];
+  return (sky || court) && inPlay(g) && !g.sheltered && !inDungeon(pos.x, pos.z) && (court || !coveredAt(pos.x, pos.y + 1, pos.z)) && !fighting(g, pos);
 }
 
 /** It is over: what was heard of it is kept. `by`: whose noise was over it; null: it was broken off, and is sung another time. */
@@ -95,7 +107,7 @@ export function songSystem(g: Game): void {
   const now = ow.singing;
   if (now) {
     now.t += 1 / SIM.hz;
-    if (now.drowned === null && now.t < lastWordOf(now.what) && !openSky(g)) {
+    if (now.drowned === null && now.t < lastWordOf(now.what) && !hears(g)) {
       g.events.emit('SungCut', { by: null });
       return end(g, now, null, false);
     }
@@ -105,11 +117,12 @@ export function songSystem(g: Game): void {
   const w = watchOf(g);
   w.since = speechless(g) ? 0 : w.since + 1 / SIM.hz; // (after the night itself nothing is said, and nothing sung, for as long as between two songs)
   if (g.frame % SUNG_WHEN.looks !== 0) return;
-  w.calm = openSky(g) ? w.calm + SUNG_WHEN.looks / SIM.hz : 0;
+  w.calm = hears(g) ? w.calm + SUNG_WHEN.looks / SIM.hz : 0;
   if (w.calm === 0) w.sent = null;
-  const next = w.calm > 0 && !justCame(g) ? w.sent ?? nextSong(g) : null; // (nor within the minute of a word in his head: influenceState.ts)
-  w.waits = next !== null;
-  if (next && w.calm >= SUNG_WHEN.calm && w.since >= SUNG_WHEN.apart) sing(g, next);
+  const court = courtSleeps(g); // (there it has nothing to do with what was sung or said elsewhere, and there are no crickets to draw in)
+  const next = w.calm > 0 && (court || !justCame(g)) ? w.sent ?? nextSong(g) : null; // (nor within the minute of a word in his head: influenceState.ts)
+  w.waits = next !== null && !court;
+  if (next && (court ? w.calm >= SUNG_WHEN.still : w.calm >= SUNG_WHEN.calm && w.since >= SUNG_WHEN.apart)) sing(g, next);
 }
 
 /** Seconds since the next one set out for him, or -1: it is not sung yet, and can be heard to come (render/claimQuiet.ts). */
@@ -123,25 +136,27 @@ export function songNears(g: Game): number {
 function sing(g: Game, next: { what: ClaimAgain; n: number }): void {
   g.overworld!.singing = { ...next, t: 0, drowned: null };
   watchOf(g).sent = null;
-  g.events.emit('Sung', { ...next, lines: next.what === 'seal' ? RHYME[next.n - 1]! : [RHYME[0]![0]], seconds: CLAIM_AGAIN[next.what].seconds });
+  g.events.emit('Sung', { ...next, lines: next.what === 'step' ? [RHYME[0]![0]] : RHYME[next.n - 1]!, seconds: CLAIM_AGAIN[next.what].seconds });
 }
 
 /**
  * Somebody makes a noise over it (render/company, systems/company.ts): the voices go under it, and the sky closes. `by` says who, and stands in the margin of the page in place of the line
- * (data/claimPage.ts `DROWNED_BY`). False where nothing is being sung, or its last word is out already: then it was heard.
+ * (data/claimPage.ts `DROWNED_BY`). False where nothing is being sung, or its last word is out already: then it was heard. Nobody makes a noise
+ * at the Court.
  */
 export function hushSong(g: Game, by: string): boolean {
   const now = g.overworld?.singing;
-  if (!now || now.drowned !== null || now.t >= lastWordOf(now.what)) return false;
+  if (!now || now.what === 'court' || now.drowned !== null || now.t >= lastWordOf(now.what)) return false;
   now.drowned = by;
   g.events.emit('SungCut', { by });
   return true;
 }
 
-/** One is sung now, for whoever builds or shows it (developerCommands.ts): the next that is due, or the one that is named; or (`soon`) it sets out now, and is heard to come first. False where there is no open sky over him. */
+/** One is sung now, for whoever builds or shows it (developerCommands.ts): the next that is due, or the one that is named; or (`soon`) it sets out now, and is heard to come first. False where there is no open sky over him. At the Court, once it sleeps, it is the last. */
 export function singNow(g: Game, n = 0, soon = false): boolean {
   const ow = g.overworld;
-  if (!ow || ow.singing || !openSky(g)) return false;
+  if (!ow || ow.singing || !hears(g)) return false;
+  if (courtSleeps(g)) return sing(g, { what: 'court', n: SUNG_WHEN.last }), true;
   const one = n ? { what: 'seal' as const, n } : nextSong(g) ?? { what: 'seal' as const, n: 1 };
   if (soon) Object.assign(watchOf(g), { sent: one, waits: true, calm: SUNG_WHEN.calm - SUNG_WHEN.comes, since: SUNG_WHEN.apart });
   else sing(g, one);

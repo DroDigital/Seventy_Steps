@@ -204,6 +204,7 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'sung.first': "He apuntado lo que se cantó. En el diario: Lo que se canta.",
   'sung.two': "Dos versos más. En el diario: Lo que se canta.",
   'sung.one': "Un verso más, y un hueco. En el diario: Lo que se canta.",
+  'sung.last': "Los dos últimos versos. En el diario: Lo que se canta.",
   'sung.blank': "no oído",
   'sung.note1': "Al final eran palabras.",
   'sung.note2': "Nadie más levantó la vista.",

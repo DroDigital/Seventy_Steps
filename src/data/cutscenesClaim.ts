@@ -37,6 +37,8 @@ export const CRICKETS_STOP = 'The crickets have stopped.';
 export const CRICKETS_GO_ON = 'One of them has begun again. It was nothing.';
 export const CRICKETS_AGAIN = 'They have stopped again.';
 export const WENT_ON = 'I looked away. It went on without me, and I can hear how.';
+/** At the Court, where there was never a cricket: they had all stopped (data/claimNights.ts `court`). */
+export const FLUTE_AGAIN = 'One of the flutes has begun again.';
 
 /** What he hears in a later night at each of the first four steps of the Tall Man's path: the same line, by fewer of them every time, and from nearer by (docs/OUTSIDENESS.md 4.6). */
 export const SUNG_NEARER: readonly string[] = [
