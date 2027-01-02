@@ -12,6 +12,8 @@ from wear_retouch import lab, ramp
 
 GOLD = (150, 120, 74)  # her girdle's, and the sash's
 DUSK = (112, 101, 121)  # what the cloth goes to at its hem: a violet at nightfall, with more grey in it than it seems to want (the moon adds blue, and a clear one came out lilac)
+GIRDLE = (0.640, 0.679)  # where its lower and its upper edge lie, the gown's body one high
+RINGS = (1, 0.071, 0.7145, 0.16), (-1, 0.078, 0.7205, 0.20)  # the ring on each arm: the side, how far out its inner end lies, how high it is there, and how it rises outward
 THICK = 0.0245  # how high the roll is at the most, where the cloth runs out over it without a crease
 STEP = 3  # degrees
 MIDDLE = -0.0020, 0.0212  # what the gown hangs about (x, z), the body one high
@@ -68,24 +70,37 @@ def _bare(p):
     return np.maximum(np.maximum(arm, breast) * ramp(0.060, 0.045, p.strength), neck)
 
 
+def _gold(p):
+    """Her girdle, and the two rings on her arms. The gown's band is laid over the girdle on her left."""
+    q, _ = p.at
+    x, y = q[..., 0], q[..., 1]
+    girdle = ramp(GIRDLE[0] - 0.001, GIRDLE[0] + 0.001, y) * ramp(GIRDLE[1] + 0.001, GIRDLE[1] - 0.001, y) * (1.0 - _bare(p))
+    band = ramp(0.010, 0.016, x) * ramp(0.646, 0.650, y) * ramp(0.048, 0.040, p.strength)
+    rings = [ramp(0.0062, 0.0050, np.abs(y - high - rise * (x * side - out))) * (x * side > out - 0.012) for side, out, high, rise in RINGS]
+    return girdle * (1.0 - band), np.maximum(*rings) * ramp(0.125, 0.120, np.abs(x))
+
+
 def _great_one(p):
     """Her gown is "pale grey-white, going to a dusk violet at its hem", as the vapours are they dance in (docs/creature_models/great_ones.md): it came brown
     there with dust. Its border, "a faint dull gold", was gold before and grey behind: it is gold all round. Her arms and her breast are of the face's stone.
     And it was painted lit from her left and ahead: on her right and behind it hung in a brown shade, half as light, and by moon near black beside the white mantle. It is one
-    cloth all round, each pleat as deep as it came."""
+    cloth all round, each pleat as deep as it came. Her girdle and the rings on her arms are gold all round as well: behind they had come as brown as the cloth."""
     q, _ = p.at
     _, top = rim(q[p.laid], MIDDLE)
     border = ramp(0.0015, -0.0005, q[..., 1] - at_bearing(top, q[..., 0] - MIDDLE[0], q[..., 2] - MIDDLE[1]))
-    cloth = (1.0 - border) * (1.0 - _bare(p)) * ramp(0.085, 0.065, p.strength)
+    girdle, rings = _gold(p)
+    cloth = (1.0 - border) * (1.0 - _bare(p)) * ramp(0.085, 0.065, p.strength) * (1.0 - girdle)
     was = p.L.copy()
     p.evened(CLOTH[1], 0.75, cloth, wide=0.05, most=1.9).dye(CLOTH[0], 0.6, cloth * ramp(1.05, 1.35, p.L / np.maximum(was, 1e-3)))
     down = ramp(0.50, 0.02, q[..., 1]) * ramp(0.158, 0.146, np.abs(q[..., 0])) * (1.0 - border)
     p.dye(DUSK, 0.85, down).light(0.68, down)
     p.evened(0.52, 0.50, border, wide=0.03, most=1.5).dye(GOLD, 0.85, border)
-    skin = _bare(p)
+    skin = _bare(p) * (1.0 - rings)
     p.evened(PALE, 0.55, skin, wide=0.02, most=1.5).dye(STONE, 0.55, skin)
     neck = skin * ramp(0.815, 0.835, q[..., 1]) * ramp(0.046, 0.040, np.abs(q[..., 0]))  # (it goes up to the other's jaw: one stone with that, and with the breast)
     p.evened(np.interp(q[..., 1], *NAPE), 0.85, neck, wide=0.016, most=1.8).dye(STONE, 0.6, neck)
+    gold = np.maximum(girdle, rings)
+    p.evened(0.57, 0.50, gold, wide=0.03, most=1.6).dye(GOLD, 0.75, gold)
 
 
 def _great_mantle(p):
@@ -99,8 +114,9 @@ def _great_mantle(p):
 
 
 def _great_sash(p):
-    """The sash's two hanging ends were cut from the mantle's cloth; they are of the girdle's dull gold."""
-    p.dye(GOLD, 1.0).light(0.74)
+    """The sash's two hanging ends were cut from the mantle's cloth; they are of the girdle's dull gold, as light as that, and their folds as deep as its."""
+    p.L = np.clip(0.57 + 1.35 * (p.L - np.median(p.L[p.laid])), 0.05, 1.0).astype(np.float32)
+    p.dye(GOLD, 0.9)
 
 
 def _face(q):

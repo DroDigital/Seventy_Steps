@@ -7,7 +7,7 @@ import numpy as np
 
 import moon_beast_parts as parts
 from wear_bodies import Body, whole
-from wear_set import set_by
+from wear_set import all_over, as_told, set_by
 
 HANDMADE = ('flute',)
 
@@ -26,4 +26,8 @@ def prop(kind, at, way):
 
 def laid(mod, sk):
     feelers = set_by('moon_beast_feelers', lambda p: p @ parts._turn().T + np.asarray(parts.ROOT), parts.FEEL_H)
-    return Body([whole(mod.made_by.made()), feelers, *(prop(*mod.PROPS[k]) for k in ('pole', 'javelin'))], mod.HEIGHT, apart=True)
+    body = Body([whole(mod.made_by.made()), feelers, *(prop(*mod.PROPS[k]) for k in ('pole', 'javelin'))], mod.HEIGHT, apart=True)
+    # (a feeler that lies along the snout is as near to the hide as to its own original, and went grey half way out: a shell is told by the mesh it was cut from)
+    points, tris = parts.feelers()
+    told = [(np.asarray(s.rough.tree.data), k) for k, s in enumerate(body.laid.sources) if k != 1]
+    return as_told(body, [*told, (all_over({'points': points, 'tris': tris}, many=4), 1)])
