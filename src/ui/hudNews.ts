@@ -4,19 +4,28 @@
  */
 
 import { grouped, story, t } from '../core/i18n';
+import { AIL_COLOUR, type AfflictionId } from '../data/afflictions';
 import { EPITAPHS } from '../data/epitaphs';
 import { QUESTS } from '../data/quests';
 import { getEntity } from '../data/registry';
 import { REGIONS } from '../data/regions';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
+import { inRain } from '../systems/wet';
 import type { Banner } from './banner';
+import { coatChosen, coatTurns, type CoatLine } from './coatWords';
 import { oilChosen, oilRefused, oilTurns, type LanternLine } from './lanternWords';
+import { asInk } from './hudKit';
 import { createQuestNews } from './noticeFade';
-import type { Say } from './notices';
+import { parted, type Say } from './notices';
 
 const AFTER_FALL = 7500; // ms: a realm breathes out once the fall's own words have gone (round 26)
 const AFTER_SOUND = 2500; // ms: that something stirs is said once its sound has reached them (round 26)
+
+const TOLD_ANSWER = 3; // times an affliction is told with what answers it; after that, its gauge says enough
+const TOLD_PLACE = 2; // ...and times what the place does in one: the cold of the snow, the rain on a fire
+
+const AGAIN = 1200; // frames without one after which fire refused by the rain is a new matter
 
 const signed = (n: number): string => (n > 0 ? '+' : '−');
 
@@ -59,6 +68,30 @@ export function createHudNews(g: Game, say: Say, great: Pick<Banner, 'show'>, tr
   on('LanternOilChosen', () => ofLantern(oilChosen(g)));
   on('LanternFed', (e) => ofLantern(oilTurns(g, e.oil)));
   on('Refused', (e) => void (e.entity === g.player.id && e.want === 'lantern' && ofLantern(oilRefused(g))));
+  const ofCoat = (line: CoatLine | null): void => void (line && say(line.text, { mark: 'oiled', colour: line.colour, stead: 'coat' })); // (the weapon oils, 2026-12-29: said as the lantern's are)
+  on('OilChosen', () => ofCoat(coatChosen(g)));
+  on('OilLaid', (e) => e.entity === g.player.id && ofCoat(coatTurns(g, e.oil)));
+  on('Refused', (e) => void (e.entity === g.player.id && e.want === 'bladeOil' && ofCoat(coatChosen(g))));
+  const ailed = new Map<AfflictionId, number>();
+  on('Afflicted', (e) => { // what answers what has taken hold of them, while it is new to them (its name stands by its gauge: ui/ailSigns.ts)
+    if (e.entity !== g.player.id) return;
+    const times = (ailed.get(e.kind) ?? 0) + 1;
+    ailed.set(e.kind, times);
+    if (times <= TOLD_ANSWER) say(parted(t(`ail.on.${e.kind}`))[1], { mark: e.kind, colour: asInk(AIL_COLOUR[e.kind]), stead: 'ail' });
+  });
+  const placed = new Map<string, number>();
+  const ofPlace = (key: 'ail.cold' | 'ail.rain', kind: AfflictionId): void => {
+    const times = (placed.get(key) ?? 0) + 1;
+    placed.set(key, times);
+    if (times <= TOLD_PLACE) say(t(key), { mark: kind, colour: asInk(AIL_COLOUR[kind]), stead: 'ail' });
+  };
+  on('Chilled', (e) => e.entity === g.player.id && ofPlace('ail.cold', 'frost'));
+  let rained = -Infinity;
+  on('Doused', (e) => { // (their own fire, or one upon them, in the rain: every tick of it says so, and it is told once in a fight)
+    if ((e.entity !== g.player.id && e.by !== g.player.id) || !inRain(g, e.entity)) return;
+    if (g.frame - rained > AGAIN) ofPlace('ail.rain', 'burn');
+    rained = g.frame;
+  });
   on('RestRefused', () => say(t('hud.noRest'), { mark: 'elder', tone: 'ill' }));
   on('Notice', ({ text, must, mark, tale }) => say(text, { must, mark, ...(tale && { tone: 'tale' as const }) }));
 }

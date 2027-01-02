@@ -8,7 +8,6 @@ import { RENDER } from '../../src/data/tuning';
 import { GATE_FRAME, gateModel } from '../../src/data/gateFrames';
 import { buildFigure } from '../../src/render/figures';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
-import { landFaceOf } from '../../src/render/groundFaces';
 import { fovOf, placeCamera } from '../../src/render/followCamera';
 import { lightNight, placeLantern } from '../../src/render/lantern';
 import { createLooseFires } from '../../src/render/looseFires';
@@ -26,7 +25,7 @@ import { reliefFinish } from '../../src/render/reliefAtlas';
 import { createSky } from '../../src/render/sky';
 import { createVolumetricFog } from '../../src/render/volumetricFog';
 import { createWorldLights } from '../../src/render/worldLights';
-import { createWorldMaterial, updateWorldUniforms, worldUniforms } from '../../src/render/worldMaterial';
+import { updateWorldUniforms, worldUniforms } from '../../src/render/worldMaterial';
 import { darkOf } from '../../src/systems/clock';
 import { emptyInput } from '../../src/core/input';
 import { gatePlace, teleport } from '../../src/systems/checkpoints';
@@ -36,6 +35,7 @@ import { mountBar, toggleMount } from '../../src/systems/mounts';
 import { MOUNT_QUEST } from '../../src/data/mounts';
 import { worldLayout } from '../../src/world/placements';
 import { realmAt, yawOfDir } from '../../src/world/worldMap';
+import { landFlat, readGrounds, snowFor } from '../ground/flat';
 
 const g = createWorldGame({ demo: false } as never);
 const pipeline = createPipeline(document.body);
@@ -45,7 +45,7 @@ const lights = createWorldLights(() => null);
 scene.add(lights.halos, lights.flames);
 const particles = createParticles(scene, () => floorY);
 pipeline.softParticles(particles.mesh);
-await loadLanternModel(); // (what hangs at the walker's hip goes through the pane with them)
+await Promise.all([loadLanternModel(), readGrounds()]); // (what hangs at the walker's hip goes through the pane with them)
 const actors = createActorViews(scene, g);
 const step = createStepThrough(g, actors.walkers, () => !!g.player.mount.active);
 pipeline.stepThrough(step);
@@ -73,12 +73,8 @@ function stand(id: string): (typeof gates)[number] {
   const fig = buildFigure(gateModel(t.id));
   fig.root.position.set(t.x, t.y, t.z);
   fig.root.rotation.y = t.yaw;
-  const geo = new THREE.PlaneGeometry(160, 160, 40, 40).rotateX(-Math.PI / 2);
-  const uv = geo.getAttribute('uv');
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 160 / 4, uv.getY(i) * 160 / 4);
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(0).map((_, k) => realm.biome.tint[k % 3]!), 3));
-  const ground = new THREE.Mesh(geo, createWorldMaterial({ texture: landFaceOf(realm), vertexColors: true, vary: 0.95 }));
-  ground.position.set(t.x, t.y, t.z);
+  const ground = landFlat(realm, t, 160, 40);
+  snowFor(pipeline.renderer, realm, t);
   stood = [fig.root, ground];
   scene.add(...stood);
   teleport(g, { x: t.x, z: t.z, yaw: 0 });
@@ -114,7 +110,7 @@ function frame(dt: number, region: string): void {
   looseFires.update(camera.position, clock);
   updateWorldUniforms(fx, clock, camera.position, new THREE.Vector3(1e6, 0, 1e6), pipeline.size);
   updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
-  pipeline.render(scene, camera, at, true);
+  pipeline.render(scene, camera, at, 1);
 }
 
 export interface Shot { gate: string; view: number[] | null; me?: number[]; flare?: string; walk?: string; frames?: number; dt?: number; gain?: number; warm?: number; scale?: number }

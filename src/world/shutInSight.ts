@@ -67,11 +67,13 @@ export function looksAt(house: Prop, front: ShutFront, props: readonly Prop[]): 
 /** How many of the looks something hides. */
 export const hiddenBy = (hides: ReadonlyMap<Prop, ReadonlySet<Look>>): number => new Set([...hides.values()].flatMap((s) => [...s])).size;
 
-/** Takes out of `props`, in place, what grows before a lit door and hides its lights: no more than has to go. */
-export function clearSight(house: Prop, front: ShutFront, props: Prop[]): void {
+/** Takes out of `props`, in place, what grows before a lit door and hides its lights: no more than has to go. Where `of` is given, only what is in it. */
+export function clearSight(house: Prop, front: ShutFront, props: Prop[], of?: ReadonlySet<Prop>): void {
   const { looks, hides } = looksAt(house, front, props);
   while (hiddenBy(hides) > SHUT_SIGHT.hidden * looks.length) {
-    const [worst] = [...hides].reduce((a, b) => (b[1].size > a[1].size ? b : a));
+    const may = [...hides].filter(([p]) => !of || of.has(p));
+    if (!may.length) return;
+    const [worst] = may.reduce((a, b) => (b[1].size > a[1].size ? b : a));
     hides.delete(worst);
     props.splice(props.indexOf(worst), 1);
   }
