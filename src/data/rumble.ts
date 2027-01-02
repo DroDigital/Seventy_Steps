@@ -35,6 +35,11 @@ export const RUMBLE = {
     arm: [{ strong: 0.85, weak: 0.95, ms: 150, after: 0, side: 1 }],
     leg: [{ strong: 1, weak: 0.9, ms: 190, after: 0, side: 1 }, { strong: 0.4, weak: 0.4, ms: 110, after: 240, side: 1 }],
   } as Record<'head' | 'chest' | 'belly' | 'back' | 'arm' | 'leg', readonly (PulseSpec & { after: number; side: number })[]> & { thud: number },
+  /** In something's hold (docs/AFFLICTIONS.md §5): it closes on them; each wrench at it, between the first and the one that tears it open; they are out of it by their own strength, and let fall or thrown. */
+  seized: { strong: 0.55, weak: 0.2, ms: 320, fade: 0.5 } as PulseSpec,
+  wrench: [{ strong: 0.1, weak: 0.3, ms: 60 }, { strong: 0.35, weak: 0.7, ms: 90 }] as const,
+  torn: { strong: 0.3, weak: 0.9, ms: 130 } as PulseSpec,
+  letFall: { strong: 0.4, weak: 0.15, ms: 160 } as PulseSpec,
   lingering: { strong: 0.08, weak: 0.1, ms: 60 } as PulseSpec, // a pool's or the void's tick
   shot: { strong: 0.6, weak: 0.35, ms: 95 } as PulseSpec, // the revolver's kick
   dryFire: { strong: 0, weak: 0.25, ms: 30 } as PulseSpec, // the hammer on an empty chamber

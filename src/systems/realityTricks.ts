@@ -1,7 +1,8 @@
 /**
  * The reality hooks that play tricks on the investigator (spec §3E); the world's are in reality.ts.
  * - decoys: false copies of the boss hunt beside it. They look and fight like it, but their blows
- *   touch only the mind, and struck they vanish (the hallucination rules, hallucinations.ts).
+ *   touch only the mind, and struck they vanish (the hallucination rules, hallucinations.ts). They are gone when it takes hold of
+ *   the investigator: that hand is no illusion.
  * - time_skip: moments go missing: the boss is suddenly elsewhere, its blow already falling.
  * - control_swap: the Great Race's body-theft. For a few breaths the investigator's body is not
  *   their own: it walks to the nearest foe and swings, guard down (playerControl.ts asks `possessed`).
@@ -19,8 +20,11 @@ import { startMove } from './actions';
 import { targetsOf } from './combat';
 import type { Actor, Fight, Game } from './components';
 import { creatureOf, spawnCreature } from './creatures';
+import { takesHold } from './grabTurns';
+import { heldBy } from './grapple';
 import { groundNear } from './specials';
 import { allowed, remember } from './attackChoice';
+import { dismissDoubles } from './variantSwap';
 
 export type HookStep = (g: Game, fights: readonly [Entity, Fight][]) => void;
 
@@ -51,6 +55,11 @@ function decoy(g: Game, e: Entity, f: Fight): void {
 const decoys: HookStep = (g, fights) => {
   if (g.cutscene) return; // its arrival is its own: none stands beside it before it has come (2026-12-23, the Polyp Swarm: "there is nothing there to whistle")
   for (const [e, f] of fights) {
+    if (heldBy(g, e)) { // what has hold of the investigator is the true one, and they know it: no double stands before that, or is believed for a while after (2027-01-02)
+      dismissDoubles(g, f);
+      f.decoyIn = Math.max(f.decoyIn, REALITY.decoyEvery[0]);
+      continue;
+    }
     if (--f.decoyIn > 0) continue;
     f.decoyIn = between(g, REALITY.decoyEvery);
     if (f.minions.filter((m) => g.ecs.c.phantom.get(m)?.decoy).length < REALITY.decoys) decoy(g, e, f);
@@ -80,7 +89,7 @@ function skipAhead(g: Game, e: Entity, f: Fight): boolean {
   if (costsAnOpening(g, e, a)) return false;
   const br = c.brain.get(e);
   const s = { recent: br?.recent ?? [], usedAt: br?.usedAt ?? {}, now: g.frame, hidden: false, healing: false };
-  const fit = (rested: boolean) => f.script.phases[f.phase].attacks.filter((x) => !SKIPS_PAST.has(ATTACKS[x.id].effect ?? '') && strikeFrame(a.moves[x.id]) !== null && allowed(x.id, s, rested)); // the same `once` and rest rules as a chosen blow (round 107); a summons or a step of its own is no blow to skip to (2026-11-24: by what it does, every horror's step its own)
+  const fit = (rested: boolean) => f.script.phases[f.phase].attacks.filter((x) => !SKIPS_PAST.has(ATTACKS[x.id].effect ?? '') && !takesHold(x.id) && strikeFrame(a.moves[x.id]) !== null && allowed(x.id, s, rested)); // the same `once` and rest rules as a chosen blow (round 107); a summons or a step of its own is no blow to skip to (2026-11-24: by what it does, every horror's step its own), nor a grab (2027-01-02: nobody is seized out of a blow they did not see begin, and grabs are few: grabTurns.ts)
   let options = fit(true);
   if (!options.length) options = fit(false); // every one resting: the rest gives way, never the `once`
   let roll = g.rng() * options.reduce((s, x) => s + x.weight, 0);

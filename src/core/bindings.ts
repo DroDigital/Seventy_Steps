@@ -10,7 +10,7 @@ import type { Key } from '../data/lang/en';
 import { t } from './i18n';
 import { printedOn } from './keyPrint';
 
-export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'salt', 'pour', 'oil', 'interact', 'map', 'journal', 'mount'] as const;
+export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'salt', 'coat', 'nextCoat', 'pour', 'oil', 'interact', 'map', 'journal', 'mount'] as const;
 export type Action = (typeof ACTIONS)[number];
 export type KeyLayout = Record<Action, string>;
 
@@ -27,6 +27,8 @@ export const DEFAULT_KEYS: Readonly<KeyLayout> = {
   item: 'KeyT',
   throw: 'KeyG', // a flask of lamp oil (round 12)
   salt: 'KeyC', // the salt that goes in the next one (2026-12-23)
+  coat: 'KeyN', // the weapon oil to hand rubbed along the blade (2026-12-29)
+  nextCoat: 'KeyH', // the oil that is next to hand
   pour: 'KeyX', // the oil chosen goes into the lantern, or its hood over the flame (2026-12-28)
   oil: 'KeyZ', // the oil that is to go into it
   interact: 'KeyE',
