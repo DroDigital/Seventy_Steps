@@ -3,7 +3,8 @@
  * grass): its normals are its crown's (render/floraKit.ts: a leaf faces out of the crown it is part of, not along its own card), so a
  * crown is lit as one soft mass; the moon wraps round it, as light gets in among leaves; seen against the moon, its leaves glow at their
  * edge as the light comes through them; the lantern lights a leaf turned from it a little too. A leaf card is cut out by its texel's
- * cover (render/textureFoliage.ts), by the same ordered dither as the PS1's, so a far crown keeps as much of itself as it covers.
+ * cover (render/textureFoliage.ts). 2027-01-02: where leaves cover most of it, it is closed, and it opens where they part: by the ordered
+ * dither alone a far crown was a screen door, with the same hole in every fourth pixel and the sky's light in each.
  */
 
 import { FLORA_LIGHT as L } from '../../data/floraTuning';
@@ -28,9 +29,10 @@ vec3 foliageMoon(vec3 wn, vec3 at) {
 }
 `;
 
-/** The cut of a leaf card by its texel's cover (1: there; less, in a far mip: dithered), and the lantern's wrapped facing. */
+/** The cut of a leaf card by its texel's cover (1: there; less, in a far mip: closed where that is most of it, and dithered where it is little), and the lantern's wrapped facing. */
 export const FOLIAGE_FRAG = /* glsl */ `
 void foliageCut(float cover) {
+  cover = max(cover, smoothstep(${f(L.closes[0])}, ${f(L.closes[1])}, cover));
   if (cover > 0.996) return;
   ivec2 cell = ivec2(mod(gl_FragCoord.xy, 4.0));
   if (cover < (BAYER4[cell.x + cell.y * 4] + 0.5) / 16.0) discard;
