@@ -27,7 +27,7 @@ import type { Made } from './made';
 import { add, type Posture } from './posture';
 import { regionsOf, type Region } from './region';
 import { standsIn, type Riders } from './ride';
-import type { Rig } from './rig';
+import { staffsOf, type Rig } from './rig';
 import { createShoves, layShoved, shove, stepShoves, type Shoves } from './shove';
 import { placeOn, turnedBy, type Lay, type Stand } from './stand';
 import { createThrown, flung, layThrown, stepThrown, stillThrown, throwBy, type Thrown } from './throw';
@@ -250,7 +250,9 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
   }
   if (feet && (knock.drop ?? 0) < 0) feet.flung(tossed(h, -knock.drop! * model.height * Math.min(1.5, hard * loose * DRIVEN[of]), (FLUNG * root) / (2 * Math.PI * knock.hz))); // (it is taken off the ground)
   else if (w.whole && feet && free) rig.legs.forEach((leg, i) => feet.snatch(i, (LAMED.over + 0.05 * i) * root, LAMED.lift * leg.length));
-  if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root, model.height, goes, stays);
+  if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, model, rig, stand, w, bone, region.limb, hard, felt, feet, free, root, goes, stays);
+  const staff = of === 'arm' && feet && free ? staffsOf(rig).find(({ bones }) => bones.includes(bone)) : undefined;
+  if (staff) feet!.snatch(rig.legs.indexOf(staff), LAMED.over * root, LAMED.knocked * goes, LAMED.starts, w.way[0] * goes, w.way[2] * goes); // (what it leans on is knocked from under that hand)
   const way = Math.hypot(w.way[0], w.way[2]) > 0.1 ? Math.atan2(-w.way[0], -w.way[2]) : 0; // how far round it whence it came is from straight ahead, to its left
   const { middle } = massesOf(model);
   const [mx, mz] = [w.at[0] - middle[0], w.at[2] - middle[2]];
@@ -293,7 +295,7 @@ function caught(rig: Rig, stand: Stand, w: Wound, hard: number, feet: Feet, to: 
 }
 
 /** A leg is struck: its knee is knocked aside, and its foot snatched up. */
-function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: number, felt: number, feet: Feet | null, free: boolean, root: number, height: number, goes: number, stays: number): void {
+function lamed(h: Hurt, model: CreatureModel, rig: Rig, stand: Stand, w: Wound, bone: number, limb: number, hard: number, felt: number, feet: Feet | null, free: boolean, root: number, goes: number, stays: number): void {
   const leg = rig.legs[limb];
   if (leg.bones.length < 3) return;
   const { p } = stand;
@@ -303,10 +305,12 @@ function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: nu
   const aside = (dy * ez - dz * ey) * w.way[0] + (dz * ex - dx * ez) * w.way[1] + (dx * ey - dy * ex) * w.way[2]; // the way the knee goes as the leg turns about its own line
   const far = Math.min(1.5, hard) * LAMED.knee * DEG;
   jolt(h.bends, limb, Math.sign(aside || 1) * far, 0, 0, JOLT.over, stays);
-  const sinks = Math.min(goes, JOLT.seen * height) / root; // (the hips of a giant do not jump)
+  const sinks = Math.min(goes, JOLT.seen * model.height) / root; // (the hips of a giant do not jump)
   jolt(h.sunk, 0, w.way[0] * sinks * JOLT.aside, -sinks * JOLT.sags, w.way[2] * sinks * JOLT.aside, JOLT.over * JOLT.falls * Math.sqrt(root), stays);
   if (!feet || !free) return;
-  const low = w.at[1] < p[k + 1];
+  let of = bone;
+  while (of >= 0 && !leg.bones.includes(of)) of = model.bones[of].parent;
+  const low = w.at[1] < p[k + 1] || leg.bones.indexOf(of) > leg.knee; // (or at its very foot, or what that holds, wherever it has it)
   if (low) feet.snatch(limb, LAMED.over * root, Math.max(LAMED.lift * leg.length * Math.min(1.4, felt), LAMED.knocked * goes), LAMED.starts, w.way[0] * goes, w.way[2] * goes); // (knocked from under it, and that whether it feels it or not)
   else if (w.heavy && felt > 0.05) feet.snatch(limb, LAMED.over * root, LAMED.lift * leg.length * Math.min(1.4, felt) * LAMED.high, LAMED.starts);
 }
