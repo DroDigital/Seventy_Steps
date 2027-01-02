@@ -32,6 +32,10 @@ const arm = (k: number, up: Turn, fore: Turn, hand: Turn = NONE, { from = 0, to 
   ];
 };
 
+/** As it goes aside from a blow: said for one it goes to its left from. */
+const flung = (bones: RegExp, turn: Turn, from: number, to: number): MotionStroke => ({ bones, turn, side: 'struck', from, to, hold: 0.12 });
+const [SIDE, FAR] = ['struck', 'far'] as const; // (the hands on either side of it alike)
+
 /** The Pharaoh's own gesture, by a hand that is not his: it is opened to you, palm up. */
 const PRAY = (when: When = {}): readonly MotionStroke[] => arm(1, [-12, 8, -14], [-8, -24, 0], [10, -14, 0], when);
 
@@ -76,6 +80,15 @@ export const MOTION: Motion = {
     { bones: /^hood$/, hz: 1.8, damp: 0.5, share: 0.22, most: 7 },
     { bones: /^hand_[012367]$/, hz: 2.8, damp: 0.38, share: 0.38, most: 16 },
     { bones: /^(th|in|mi|ri|pi|xx)[12]_[012367]$/, hz: 3.8, damp: 0.34, share: 0.45, most: 18 },
+  ],
+  slips: 1.2,
+  aside: [ // all of it is heaved up off the floor and let down again: the hollow goes last, and every hand that is free is flung out behind it and comes past as it lands
+    body(HIPS, NONE, { from: 0, to: 0.3, hold: 0.2 }, false, [0, -0.035, 0]), body(HIPS, NONE, { from: 0.16, to: 0.5, hold: 0.1 }, false, [0, 0.03, 0]), body(HIPS, NONE, { from: 0.4, to: 1, hold: 0.15 }, false, [0, -0.045, 0]),
+    flung(TRUNK, [7, 0, 0], 0, 0.34), flung(HOOD, [6, 0, -15], 0.04, 0.5), flung(HOOD, [9, 0, 15], 0.44, 1), flung(TRUNK, [5, 0, 4], 0.42, 1),
+    ...[SIDE, FAR].flatMap((side): readonly MotionStroke[] => [
+      { ...flung(/^up_[012367]$/, [-10, 0, -24], 0.02, 0.5), side }, { ...flung(/^fore_[012367]$/, [-16, 0, -18], 0.06, 0.55), side },
+      { ...flung(/^up_[012367]$/, [8, 0, 17], 0.44, 0.96), side }, { ...flung(/^fore_[012367]$/, [-10, 0, 14], 0.5, 1), side },
+    ]),
   ],
   adds: {
     nyar_chaos: [

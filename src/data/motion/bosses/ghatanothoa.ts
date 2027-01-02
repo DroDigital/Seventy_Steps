@@ -201,6 +201,7 @@ export const MOTION: Motion = {
     { bones: TOP, hz: 1.8, damp: 0.36, share: 0.22, most: 6 },
     { bones: /^trunk_([3-9]|1\d)$/, hz: 2.4, damp: 0.34, share: 0.2, most: 8 },
   ],
+  wheels: 1.6, // the whole ring of his arms is taken up and strewn again as he comes round
   adds: ADDS,
   hurt: COILED,
   later: [{ from: 1, hurt: REARED }],

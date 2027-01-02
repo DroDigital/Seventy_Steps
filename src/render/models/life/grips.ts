@@ -50,8 +50,8 @@ interface Hand {
 export interface Grips {
   /** The body has gone round by `turned` since the picture before: which hand is taken up, and how far each is; and how the body is hauled round between them, on `lay`. `busy`: it is about a move of its own. */
   step(lay: Lay, turned: number, dt: number, dying: boolean, busy: boolean): void;
-  /** The arms of `pose`, everything else of it laid (its joints in `stand`; `thrown`: as they were before that, if a wound throws it), brought to where their hands lie. */
-  hold(pose: Pose, stand: Stand, thrown: Stand | null): void;
+  /** The arms of `pose`, everything else of it laid (its joints in `stand`; `thrown`: as they were before that, if a wound throws it), brought to where their hands lie. `reels`: a blow has just put it out, and what that flings up is off the stone at once. */
+  hold(pose: Pose, stand: Stand, thrown: Stand | null, reels: boolean): void;
   /** Nothing is known of where they lay. */
   forget(): void;
   /** Whether a hand has just come down. */
@@ -192,7 +192,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
       lay.turn[o + 1] -= GRIPS.heaves[1] * DEG * hauls * quick;
       lay.turn[o + 2] += GRIPS.heaves[2] * DEG * leans;
     },
-    hold(pose, stand, thrown) {
+    hold(pose, stand, thrown, reels) {
       const { p, q } = stand;
       const gives = smooth((dead - GRIPS.dies[0]) / (GRIPS.dies[1] - GRIPS.dies[0]));
       for (const h of hands) {
@@ -217,7 +217,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
           takeUp(h, Math.min(h.most, Math.max(-h.ahead, off(h))), GRIPS.lands);
           h.wild = true;
         }
-        h.holds = h.free ? Math.max(0, h.holds - since / GRIPS.frees) : Math.min(1, h.holds + since / GRIPS.lands);
+        h.holds = h.free ? Math.max(0, h.holds - since / (reels ? GRIPS.flung : GRIPS.frees)) : Math.min(1, h.holds + since / GRIPS.lands);
         const m = bones[h.limb.knee] * 3;
         const s = hip * 3;
         goesTo(h, p, Math.hypot(p[m] - p[s], p[m + 1] - p[s + 1], p[m + 2] - p[s + 2]) + Math.hypot(p[e] - p[m], p[e + 1] - p[m + 1], p[e + 2] - p[m + 2]));

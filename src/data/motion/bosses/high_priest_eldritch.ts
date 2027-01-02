@@ -25,7 +25,7 @@ export const MOTION: Motion = {
     pulled: { by: /^foot[LR]$/ },
     bears: [{ bones: /^robe$/, by: 0.85 }, { bones: /^haunch$/, by: 0.55 }, { bones: /^spine1$/, by: 0.34 }, { bones: /^spine2$/, by: 0.15 }, { bones: /^spine3$/, by: 0 }],
   },
-  steps: { turn: { hips: 0.5, chest: 0.15, feet: 0.5 }, stride: [0.72, 1.3], lift: 0.12, clear: 0.13 },
+  steps: { turn: { hips: 0.5, chest: 0.15, feet: 0.5 }, stride: [0.72, 1.3], lift: 0.12, clear: 0.13, plants: true },
   carriage: { hips: 5, chest: 6, list: 4, sway: 0.016, bob: 0.012, arms: 0, elbow: 0 },
   breath: { every: 3.4, chest: 2.4, shoulders: 0, belly: 2, winded: 1.2 },
   shift: { every: [2.5, 5], over: 1.5, far: 0.022, list: 3.5, turn: 2.4 },

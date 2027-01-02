@@ -47,15 +47,15 @@ export function roomOf(model: CreatureModel, rig: Rig, gait: Gait): number {
   return room;
 }
 
-/** How `clip` goes round for a body that turns `yaw` radians a second and has `room` for so many in each turn of it: into `out`. */
-export function wheelAt(clip: ModelClip, yaw: number, room: number, out: Wheel): void {
+/** How `clip` goes round for a body that turns `yaw` radians a second and has `room` for so many in each turn of it, `treads` times as quick as another would (`Motion.wheels`): into `out`. */
+export function wheelAt(clip: ModelClip, yaw: number, room: number, treads: number, out: Wheel): void {
   const made = 60 / clip.frames;
   const quick = Math.abs(yaw / (clip.stride || 1)) / made; // against the pace it was made for, by its own steps
   if (Math.abs(yaw) < LEAST) {
     [out.rate, out.round] = [0, 0];
     return;
   }
-  const rate = made * Math.min(WHEEL.most, Math.sqrt(quick));
+  const rate = made * treads * Math.min(WHEEL.most, Math.sqrt(quick));
   out.rate = Math.min(WHEEL.hurries * rate, Math.max(rate, Math.abs(yaw) / room));
   out.round = (yaw * Math.sign(clip.stride || 1)) / out.rate;
 }

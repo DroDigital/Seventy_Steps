@@ -67,7 +67,7 @@ function far(spec: MotionStroke, u: number): number {
 const round = ({ beats }: MotionStroke, u: number): number => (beats ? Math.sin(2 * Math.PI * beats * u) : 1);
 
 /** Lays a gesture as it is `t` through its time, `much` of it, `way` and `place` how it is turned (`Acted`); what it moves the hips by goes into `move`. Says when the last of it is over. */
-function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: number, lay: Lay, move: Float32Array, goes = far, way = 0, place = 0): number {
+export function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: number, lay: Lay, move: Float32Array, goes = far, way = 0, place = 0): number {
   let last = 1;
   for (const { spec, joints, shapes } of strokes) {
     const [from, to] = [spec.from ?? 0, spec.to ?? 1];
