@@ -872,7 +872,7 @@ index eaed71ac9..a4a02a749 100644
    // As it is brought lower it puffs harder, and no trunk of it is quiet.
    later: [
 diff --git a/src/data/motion/bosses/father_dagon.ts b/src/data/motion/bosses/father_dagon.ts
-index 0e085e392..d05383441 100644
+index 0e085e392..b36744e1e 100644
 --- a/src/data/motion/bosses/father_dagon.ts
 +++ b/src/data/motion/bosses/father_dagon.ts
 @@ -7,7 +7,7 @@
@@ -965,6 +965,19 @@ index 0e085e392..d05383441 100644
        { at: /^head$/, not: /^jaw$/, over: 0.95, does: [ // struck in the head he shakes it as a bull does, and the gills labour
          { bones: HEAD, turn: [0, 11, 5], beats: 2, from: 0.34, late: 0.04 }, { bones: JAW, turn: [20, 0, 0], to: 0.5, hold: 0.4 }, { bones: COLLAR, turn: [0, 0, 9], side: 'pair', to: 0.8, hold: 0.45 },
          shaped({ gills: 0.95 }, { to: 0.5, hold: 0.45 }), shaped({ gills: 0.6 }, { from: 0.5, hold: 0.2 }),
+@@ -109,9 +132,9 @@ export const MOTION: Motion = {
+         { bones: /^hips$/, turn: [0, 0, -4], move: [0.012, -0.05, 0], hold: 0.5 }, { bones: TRUNK, turn: [3, 0, -5], hold: 0.5 }, { bones: /^arm[LR]$/, turn: [-6, 0, -19], side: 'far', from: 0.05, hold: 0.45 },
+         { bones: /^fore[LR]$/, turn: [-16, 0, 0], side: 'far', from: 0.12, hold: 0.4 },
+       ] },
+-      { at: /^shin[LR]$/, over: 1, does: [ // the leg is drawn up, and he goes over onto the other one, both arms after his balance
+-        { bones: /^hips$/, turn: [0, 0, 0], move: [-0.032, -0.02, 0], hold: 0.5 }, { bones: TRUNK, turn: [5, 0, 7], hold: 0.5 }, { bones: /^arm[LR]$/, turn: [-8, 0, -3], from: 0.05, hold: 0.45 },
+-        { bones: /^fore[LR]$/, turn: [-14, 0, 0], from: 0.1, hold: 0.4 }, { bones: /^arm[LR]$/, turn: [14, 0, -10], side: 'far', from: 0.1, hold: 0.42 },
++      { at: /^shin[LR]$/, over: 1, does: [ // the leg is drawn up, and he stands on the other one like a tree in a gale, both arms thrown out wide to keep him there, and goes from side to side on it
++        { bones: /^hips$/, turn: [0, 0, 0], move: [-0.036, -0.01, 0], hold: 0.45 }, { bones: TRUNK, turn: [1, 0, 8], hold: 0.45 }, { bones: TRUNK, turn: [0, 0, 5], beats: 1.5, from: 0.3 },
++        { bones: /^arm[LR]$/, turn: [-4, 0, -22], from: 0.05, hold: 0.4 }, { bones: /^arm[LR]$/, turn: [6, 0, -30], side: 'far', from: 0.07, hold: 0.42 }, { bones: /^fore[LR]$/, turn: [-10, 0, 0], side: 'pair', from: 0.1, hold: 0.4 },
+       ] },
+       { at: /^foot[LR]$/, over: 1, does: [ // the foot is off the ground, and all of him comes down over the place to see it
+         { bones: /^hips$/, turn: [0, 0, 0], move: [-0.018, -0.03, -0.03], hold: 0.5 }, { bones: TRUNK, turn: [10, 5, 0], hold: 0.5 }, { bones: JAW, turn: [18, 0, 0], from: 0.12, hold: 0.45 },
 @@ -128,7 +151,10 @@ export const MOTION: Motion = {
        ] },
      ],
@@ -1648,7 +1661,7 @@ index 81edc86db..375f6201b 100644
      priest_void: [{ from: 28, to: 80, does: [
        { bones: BULK, turn: [5, 0, 0], beats: 3, late: 0.06 },
 diff --git a/src/data/motion/bosses/martins_beach_horror.ts b/src/data/motion/bosses/martins_beach_horror.ts
-index 4ec71a7a2..6473ad391 100644
+index 4ec71a7a2..bb36b7508 100644
 --- a/src/data/motion/bosses/martins_beach_horror.ts
 +++ b/src/data/motion/bosses/martins_beach_horror.ts
 @@ -8,6 +8,7 @@
@@ -1659,7 +1672,7 @@ index 4ec71a7a2..6473ad391 100644
  import { allAtOnce } from '../strokes';
  
  const HEAD = /^head$/;
-@@ -26,10 +27,13 @@ const bowed = (turn: MotionStroke['turn'], more: Partial<MotionStroke> = {}): re
+@@ -26,13 +27,16 @@ const bowed = (turn: MotionStroke['turn'], more: Partial<MotionStroke> = {}): re
  /** What a blow does to it is done in eight pictures: five metres of it, and none of that braced. What it does about it then takes its time. */
  const struck = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.065, 0.32);
  
@@ -1670,10 +1683,16 @@ index 4ec71a7a2..6473ad391 100644
  const LAID: readonly MotionStroke[] = [
    { bones: /^rope2$/, turn: [-22, 0, 0], hold: 1 },
 -  { bones: /^rope3$/, turn: [-14, 0, 0], hold: 1 },
-+  { bones: /^rope3$/, turn: [-14, 0, 0], hold: 1 }, // (and it lies there as it fell, in a bend to the one side and then the other: not like a pipe)
-   { bones: /^rope4$/, turn: [10, 0, 0], hold: 1 },
-   { bones: /^rope5$/, turn: [10, 0, 0], hold: 1 },
-   { bones: /^rope6$/, turn: [8, 0, 0], hold: 1 },
+-  { bones: /^rope4$/, turn: [10, 0, 0], hold: 1 },
+-  { bones: /^rope5$/, turn: [10, 0, 0], hold: 1 },
+-  { bones: /^rope6$/, turn: [8, 0, 0], hold: 1 },
++  { bones: /^rope3$/, turn: [-14, 24, 0], hold: 1 }, // (and it lies there as it fell, in a bend to the one side and then the other: not like a pipe)
++  { bones: /^rope4$/, turn: [10, 30, 0], hold: 1 },
++  { bones: /^rope5$/, turn: [10, -46, 0], hold: 1 },
++  { bones: /^rope6$/, turn: [8, -38, 0], hold: 1 },
+ ];
+ 
+ const HAUL: readonly MotionStroke[] = [
 @@ -54,7 +58,7 @@ export const MOTION: Motion = {
    steps: { turn: { hips: 0.3, chest: 0.1, feet: 0.45 }, stride: [0.75, 1.25], lift: 0.06 },
    carriage: { hips: 3, chest: 5, list: 5, sway: 0.022, bob: 0.016, arms: 0, elbow: 0 },
@@ -1842,6 +1861,15 @@ index 4ec71a7a2..6473ad391 100644
      ],
      // Gone under but for its back: that rolls and heaves in the flood.
      martin_undertow: [{ from: 40, to: 94, does: [
+@@ -252,7 +282,7 @@ export const MOTION: Motion = {
+       { bones: GILLS, turn: [0, 26, 0], side: 'pair', beats: 2 },
+     ] }],
+     // Up out of the flood it shakes the water off.
+-    martin_undertow_burst: [{ from: 50, to: 94, does: [
++    martin_undertow_burst: [{ from: 8, to: 32, does: [{ bones: ALL, turn: [0, 0, 0], move: [0, 0.012, 0], hold: 0.3 }] }, { from: 50, to: 94, does: [ // (it has its breast on the sand, and not in it)
+       ...bowed([0, 12, 8], { beats: 2.5 }),
+       { bones: FORE, turn: [0, 5, 0], beats: 2.5, from: 0.04 },
+       { bones: GILLS, turn: [0, 26, 0], side: 'pair', beats: 3 },
 diff --git a/src/data/motion/bosses/nug.ts b/src/data/motion/bosses/nug.ts
 index 83513c32d..d5ebd2784 100644
 --- a/src/data/motion/bosses/nug.ts
@@ -2587,7 +2615,7 @@ index e8be57627..88dac402d 100644
      { every: [2.5, 5.5], over: 1.9, does: [{ bones: /^prob[0-4]$/, turn: [-8, 0, 0], hold: 0.4, late: 0.04 }, { bones: /^prob[1-4]$/, turn: [0, 9, 0], beats: 2, from: 0.2 }] },
      { every: [3, 7], over: 1, does: [{ bones: /^gill\d[LR]$/, turn: [0, 21, 0], side: 'pair', beats: 1.5 }] },
 diff --git a/src/data/motion/bosses/shoggoth.ts b/src/data/motion/bosses/shoggoth.ts
-index 272dadb06..79e912190 100644
+index 272dadb06..962ce3c60 100644
 --- a/src/data/motion/bosses/shoggoth.ts
 +++ b/src/data/motion/bosses/shoggoth.ts
 @@ -7,6 +7,7 @@
@@ -2684,7 +2712,7 @@ index 272dadb06..79e912190 100644
 -        { bones: /^flank[LR]$/, turn: [0, 12, 9], hold: 0.2 },
 -        { bones: /^flank[LR]$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
 +      { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.45, does: [ // the whole front of it is stove in, and the ring of that runs out through all of it to its foot; then it comes up in boils where it was cut
-+        ...jarred([{ bones: /^core$/, turn: [-11, 0, 0], along: true, to: 0.34 }, { bones: /^belly$/, turn: [6, 0, 0], along: true, to: 0.34 }, { bones: /^crown$/, turn: [-11, 0, 0], along: true, to: 0.4 }, { bones: /^(core|crown)$/, turn: [0, 0, 0], size: [0.1, -0.08, 0.1], side: 'own', to: 0.36 }], 0.7),
++        ...jarred([{ bones: /^core$/, turn: [-11, 0, 0], along: true, to: 0.34 }, { bones: /^belly$/, turn: [6, 0, 0], along: true, to: 0.34 }, { bones: /^crown$/, turn: [-8, 0, 0], along: true, to: 0.4 }, { bones: /^(core|crown)$/, turn: [0, 0, 0], size: [0.1, -0.08, 0.1], side: 'own', to: 0.36 }], 0.7),
 +        ...rings(0.34, { side: 'own' }), ...heaved(9, 0, 0, { along: true, from: 0.3, to: 0.8, hold: 0.1 }),
          { bones: /^skirt[LR]$/, turn: [0, 22, 0], hold: 0.25, from: 0.04 },
 -        shaped({ pustules: 0.85 }, { from: 0.1, to: 0.9, hold: 0.2 }), // (and it boils up)
@@ -2957,7 +2985,7 @@ index 10c17ce64..cbf6bdddf 100644
      { every: [4, 8], over: 4.2, does: heaved(-11, 20, 18, { hold: 0.15 }) },
      { every: [2.5, 5.5], over: 2.8, does: [{ bones: /^pod[LR][03]_\d$/, turn: [-8, 5, 9], late: 0.06 }] },
 diff --git a/src/data/motion/bosses/shub_niggurath.ts b/src/data/motion/bosses/shub_niggurath.ts
-index 5418969fa..4fe2782ba 100644
+index 5418969fa..57fcf2888 100644
 --- a/src/data/motion/bosses/shub_niggurath.ts
 +++ b/src/data/motion/bosses/shub_niggurath.ts
 @@ -8,6 +8,7 @@
@@ -3187,7 +3215,7 @@ index 5418969fa..4fe2782ba 100644
 +        const [near, next, last] = over(k);
 +        return [
 +          { at: new RegExp(`^leg_${k}$`), over: 1.15, does: [ // the leg gives, and then she drops on that side, and the head that stands over it screams; she is slow to get up off it
-+            ...jarred([{ bones: /^low$/, turn: [9, 0, 0], move: [0, -0.07, 0.04], side: 'own', toward: true, to: 0.95 }, { bones: /^(mid|top)$/, turn: [9, 0, 0], side: 'own', toward: true, to: 0.9 }], 0.12),
++            ...jarred([{ bones: /^low$/, turn: [9, 0, 0], move: [0, -0.07, 0.04], side: 'own', toward: true, to: 0.95 }, { bones: /^(mid|top)$/, turn: [9, 0, 0], side: 'own', toward: true, to: 0.9 }], 0.08),
 +            streams(-9, 0, 0, { toward: true, from: -0.018, to: 0.4, hold: 0.1 }), // (the horns are left up where she was)
 +            ...splays(17, { hold: 0.45 }), { bones: /^lobe/, turn: [0, 0, 0], size: [0.12, -0.1, 0.12], side: 'own', beats: 2.5, from: 0.08 },
 +            jerks(near, 18, { from: -0.018, to: 0.7, hold: 0.35 }), ...bleats(near, 32, { from: -0.018, to: 0.75, hold: 0.5 }, 7), ...bleats(next, 24, { from: 0.16, to: 0.85 }, 5),
@@ -3220,7 +3248,7 @@ index 5418969fa..4fe2782ba 100644
        { bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], 6), side: 'own' as const, beats: 6, from: 0.04 },
      ]) },
 diff --git a/src/data/motion/bosses/the_outsider.ts b/src/data/motion/bosses/the_outsider.ts
-index 41d580f45..a61093867 100644
+index 41d580f45..a5da5cdac 100644
 --- a/src/data/motion/bosses/the_outsider.ts
 +++ b/src/data/motion/bosses/the_outsider.ts
 @@ -6,11 +6,15 @@
@@ -3394,7 +3422,7 @@ index 41d580f45..a61093867 100644
      { bones: HEAD, turn: [8, 0, 0], side: 'own', from: 0.05, to: 0.6, hold: 0.3 },
      { bones: ARM, turn: [-10, 0, 46], from: 0.42, to: 1, hold: 0.25 },
      { bones: FORE, turn: [-16, 0, 0], from: 0.46, to: 1, hold: 0.2 },
-@@ -193,22 +242,33 @@ export const MOTION: Motion = {
+@@ -193,22 +242,34 @@ export const MOTION: Motion = {
    hurt: { // rotten in every joint: what is struck flies loose and swings on, and he nearly goes over with it before he has hauled himself upright
      give: 1.4, back: 0.75, damp: 0.5, pain: 0.6, guard: 0.8, draws: 0.25, looks: 0.25, slow: 1.05, clip: 0.4, knock: { far: 0.05, hz: 1.1, damp: 0.5, tilt: 3.5 },
      own: [
@@ -3428,11 +3456,12 @@ index 41d580f45..a61093867 100644
 -          { bones: HEAD, turn: [5, 4, 0], beats: 2, from: 0.62, to: 1 },
 -          { bones: TRUNK, turn: [-3, -5, 0], to: 0.75, hold: 0.4 },
 +          ...flung(
-+            { bones: HEAD, turn: [-12, -42, 16], to: 0.56, hold: 0.35 },
-+            { bones: TRUNK, turn: [-4, -19, 3], from: 0.03, to: 0.66, hold: 0.35 },
++            { bones: HEAD, turn: [-5, -17, 7], to: 0.3, hold: 0.2 }, // (as far as it went is not where it stays: it rolls back of itself...)
++            { bones: TRUNK, turn: [-4, -19, 3], from: 0.03, to: 0.7, hold: 0.2 },
 +            { bones: JAW, turn: [22, 16, 0], to: 0.86, hold: 0.6 },
 +            { bones: HIPS, turn: [0, 0, 0], move: [-0.015, -0.015, -0.025], from: 0.03, to: 0.8, hold: 0.4 },
 +          ),
++          ...allAtOnce([{ bones: HEAD, turn: [-7, -27, 9], to: 0.74 }], 0.03, 0.62), // (...and is all that while in coming home)
 +          { bones: JAW, turn: [7, 9, 0], beats: 3, from: 0.06, to: 0.6 },
 +          { bones: HEAD, turn: [7, 7, 0], beats: 2, from: 0.5, to: 1 },
 +          { bones: ARM, turn: [-50, -18, 0], from: 0.44, to: 0.98, hold: 0.3 },
@@ -3440,7 +3469,7 @@ index 41d580f45..a61093867 100644
          ],
        },
        { // the hollow breath is knocked out of it: the breast falls in, the head drops onto it; and it is drawn in again with all of the back
-@@ -231,38 +291,52 @@ export const MOTION: Motion = {
+@@ -231,38 +292,52 @@ export const MOTION: Motion = {
            { bones: ARM, turn: [-14, 0, 6], side: 'far', from: 0.12, to: 0.9, hold: 0.4 },
          ],
        },
@@ -4169,7 +4198,7 @@ index 6af004ccc..93b491e15 100644
        ] },
      ],
 diff --git a/src/data/motion/bosses/yeb.ts b/src/data/motion/bosses/yeb.ts
-index fac7b8f57..037e75e1a 100644
+index fac7b8f57..948006500 100644
 --- a/src/data/motion/bosses/yeb.ts
 +++ b/src/data/motion/bosses/yeb.ts
 @@ -7,7 +7,8 @@
@@ -4182,7 +4211,7 @@ index fac7b8f57..037e75e1a 100644
  
  const POD = /^pod$/;
  const CORE = /^core$/;
-@@ -35,6 +36,19 @@ const lifts = (deg: number, more: More = {}): MotionStroke => ({ bones: LASHES,
+@@ -35,6 +36,18 @@ const lifts = (deg: number, more: More = {}): MotionStroke => ({ bones: LASHES,
  /** What hangs beneath it curls up, or is flung. */
  const curls = (deg: number, more: More = {}): MotionStroke => ({ bones: UNDER, turn: [deg, 0, 0], side: 'own', late: 0.06, ...more });
  
@@ -4194,32 +4223,29 @@ index fac7b8f57..037e75e1a 100644
 +const gives = (at: number, takes: number): More => ({ from: at / DIES, hold: 1 - takes / (0.42 * (DIES - at)) });
 +/** One of its four lets go of the ground, and is drawn in under it by all its joints, as a dead spider's is. */
 +const curled = (leg: RegExp, more: More): readonly MotionStroke[] => [
-+  { side: 'pair', ...more, bones: new RegExp(`^${leg.source}0$`), turn: [0, 0, -40] },
-+  { side: 'pair', ...more, bones: new RegExp(`^${leg.source}[1-3]$`), turn: [0, 0, -12], late: 0.006 },
-+  { side: 'pair', ...more, bones: new RegExp(`^${leg.source}[45]$`), turn: [0, 0, -26], late: 0.006 },
++  { side: 'pair', ...more, bones: new RegExp(`^${leg.source}0$`), turn: [0, 0, -46] },
++  { side: 'pair', ...more, bones: new RegExp(`^${leg.source}[1-5]$`), turn: [0, 0, -13], late: 0.012 },
 +];
 +
  /** As it goes, its lashes feel the way before it, each at its own time: one goes out and up as the other comes in. */
  const FEELS: readonly MotionStroke[] = [
    { bones: /^lashL[12]$/, turn: [-9, 7, 0], side: 'own', beats: 2, late: 0.05 },
-@@ -46,7 +60,9 @@ export const MOTION: Motion = {
+@@ -46,7 +59,7 @@ export const MOTION: Motion = {
    ...BEAST,
    lies: /^lash[LR]\d$/,
    rig: { hips: 'pod', trunk: ['core'], head: 'crown', legs: [...legs('fore*', 'supF*0', 'supF*6', 'supF*3'), ...legs('foot*', 'supB*0', 'supB*6', 'supB*3')], limbs: /^(lash[LR]\d|trunk\d|whip\d\d)$/ },
 -  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3] },
-+  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3], lets: {
-+    death: [{ feet: /^foreR$/, from: 14, to: 999 }, { feet: /^footR$/, from: 24, to: 999 }, { feet: /^foreL$/, from: 42, to: 999 }, { feet: /^footL$/, from: 48, to: 999 }],
-+  } },
++  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3], drops: [{ feet: /^foreR$/, from: 14 }, { feet: /^footR$/, from: 24 }, { feet: /^foreL$/, from: 42 }, { feet: /^footL$/, from: 48 }] },
    carriage: { hips: 5, chest: 6, list: 5, sway: 0.028, bob: 0.02, arms: 0, elbow: 0 },
    breath: null,
    shift: { every: [2.6, 5.5], over: 1.5, far: 0.03, list: 3.4, turn: 4 },
-@@ -58,12 +74,14 @@ export const MOTION: Motion = {
+@@ -58,12 +71,14 @@ export const MOTION: Motion = {
      ] }],
      walk: [{ from: 0, to: 96, round: true, does: FEELS }],
      run: [{ from: 0, to: 60, round: true, does: FEELS }],
 -    yeb_tendrils: [ // wound up over the far side, for the whole of it to go round; and it reels when that has gone
 +    yeb_tendrils: [ // wound up over the far side, its lashes stood up over its back where they can be seen, for the whole of it to go round; and it reels when that has gone
-+      { from: 2, to: 37, does: [{ bones: /^lash[LR][0-2]$/, turn: [-34, 0, 0], side: 'own', hold: 0.5 }, { bones: ENDS, turn: [9, 0, 0], side: 'own', hold: 0.4, late: 0.02 }] },
++      { from: 2, to: 37, does: [{ bones: /^lash[LR][0-2]$/, turn: [-31, 0, 0], side: 'own', hold: 0.5 }, { bones: ENDS, turn: [9, 0, 0], side: 'own', hold: 0.4, late: 0.02 }] },
        { from: 0, to: 26, does: [bowed([6, -12, 9], { hold: 0.4 }), nods([4, -10, 0], { from: 0.1, hold: 0.35 }), horns(14, { hold: 0.4 }), opens(-0.5, { hold: 0.5 })] },
        { from: 58, to: 90, does: [bowed([0, 8, -11], { beats: 1.5 }), nods([7, 0, 9], { beats: 1.5, from: 0.12 }), opens(0.6, { hold: 0.2 }), curls(-13, { beats: 1.5 })] },
      ],
@@ -4230,17 +4256,17 @@ index fac7b8f57..037e75e1a 100644
        { from: 58, to: 88, does: [bowed([13, 0, 5], { hold: 0.3 }), nods([12, 0, -9], { from: 0.1, hold: 0.25 }), { bones: HOOKS, turn: [0, -14, 0], side: 'pair', beats: 3 }] },
      ],
      // It has nothing to throw with but itself, and each time it goes about it otherwise, so that it can be told what is coming.
-@@ -100,18 +118,28 @@ export const MOTION: Motion = {
+@@ -100,18 +115,28 @@ export const MOTION: Motion = {
        { from: 66, to: 130, does: [slung([0, 0.055, 0], [-7, 0, 0], { hold: 0.4 }), bowed([-15, 0, 0], { from: 0.03, hold: 0.4 }), nods([-13, 0, 0], { from: 0.08, hold: 0.35 }), opens(1.1, { hold: 0.5 }), horns(30, { hold: 0.5 }), curls(-18, { beats: 1.5 }), lifts(12, { hold: 0.6 })] },
      ],
      stagger: [{ from: 0, to: 34, does: [slung([0.02, -0.045, -0.045], [-10, 9, 6], { hold: 0.4 }), bowed([-15, 0, 9], { from: 0.05, hold: 0.35 }), nods([-13, 0, 10], { from: 0.1, hold: 0.3 }), opens(0.5, { hold: 0.4 }), curls(20, { hold: 0.3 }), lifts(12, { hold: 0.5 })] }],
 -    arrive: [{ from: 268, to: 456, does: [ // up: it tries its hinges, one side and then both, and goes a little up and down on its new ground
 +    arrive: [{ from: 66, to: 212, does: [ // it is hauled up by its lashes, for there is nothing else to come up by: the right one goes up, and out, and down on the ground, and it is dragged up after that; then the left; then both
 +      { bones: /^lashR[0-2]$/, turn: [-15, 0, 0], side: 'own', to: 0.24 }, { bones: /^lashR[0-3]$/, turn: [13, 0, 0], side: 'own', from: 0.16, to: 0.5, hold: 0.45 },
-+      slung([0, -0.045, -0.01], [-5, 0, 0], { from: 0.06, to: 0.24 }), slung([-0.015, 0.07, 0.02], [9, 0, 11], { from: 0.2, to: 0.5, hold: 0.2 }),
++      { bones: POD, turn: [-6, 0, 0], side: 'own', from: 0.06, to: 0.24 }, { bones: POD, turn: [10, 0, 13], side: 'own', from: 0.2, to: 0.5, hold: 0.2 }, // (what the ground is about goes as the clip has it: it throws itself over the lash that has hold)
 +      { bones: /^lashL[0-2]$/, turn: [-16, 0, 0], side: 'own', from: 0.26, to: 0.47 }, { bones: /^lashL[0-3]$/, turn: [13, 0, 0], side: 'own', from: 0.4, to: 0.72, hold: 0.45 },
-+      slung([0, -0.045, -0.01], [-5, 0, 0], { from: 0.38, to: 0.54 }), slung([0.015, 0.075, 0.02], [9, 0, -11], { from: 0.45, to: 0.74, hold: 0.2 }),
-+      slung([0, -0.06, -0.015], [-7, 0, 0], { from: 0.66, to: 0.84 }), slung([0, 0.055, 0.02], [8, 0, 0], { from: 0.78, to: 1, hold: 0.1 }), { bones: LASHES, turn: [9, 0, 0], side: 'own', from: 0.72, to: 1, hold: 0.3 },
++      { bones: POD, turn: [-5, 0, 0], side: 'own', from: 0.38, to: 0.54 }, { bones: POD, turn: [10, 0, -13], side: 'own', from: 0.45, to: 0.74, hold: 0.2 }, slung([0.015, 0.07, 0.02], [0, 0, 0], { from: 0.55, to: 0.76, hold: 0.1 }),
++      slung([0, -0.06, -0.015], [-7, 0, 0], { from: 0.68, to: 0.86 }), slung([0, 0.055, 0.02], [8, 0, 0], { from: 0.79, to: 1, hold: 0.1 }), { bones: LASHES, turn: [9, 0, 0], side: 'own', from: 0.72, to: 1, hold: 0.3 },
 +      bowed([9, 0, 0], { beats: 3, from: 0.1 }), nods([10, 0, 0], { beats: 3, from: 0.16 }),
 +    ] }, { from: 268, to: 456, does: [ // up: it tries its hinges, one side and then both, and goes a little up and down on its new ground
        slung([0, 0.02, 0], [0, 0, 0], { beats: 2 }), { bones: POD, turn: [0, 11, 0], side: 'own', beats: 1 }, { bones: /^plateL$/, turn: [0, 15, 11], side: 'own', to: 0.35 }, { bones: /^plateR$/, turn: [0, -15, -11], side: 'own', from: 0.22, to: 0.55 },
@@ -4267,7 +4293,7 @@ index fac7b8f57..037e75e1a 100644
      ],
    },
    waves: [
-@@ -127,10 +155,10 @@ export const MOTION: Motion = {
+@@ -127,10 +152,10 @@ export const MOTION: Motion = {
      { bones: /^(crest|crestTip|plate|hook)[LR]$/, hz: 2.8, damp: 0.34, share: 0.35, most: 12 },
    ],
    hurt: { // it hangs, so a blow swings it; and it shuts on the blade, or comes open, as what was struck of it bids
@@ -4280,7 +4306,7 @@ index fac7b8f57..037e75e1a 100644
        { at: /^(mass|core|cleft)$/, over: 0.75, does: [lifts(12, { to: 0.85, hold: 0.55 })] }, // (it bows over them, and the lashes are held off the ground for as long as it does)
        { at: /^mass$/, over: 1.3, does: [ // the whole pod is swung out by it upon its four as a lamp on its chains, and round, and comes back, and past
          { bones: POD, turn: [-16, 0, 0], move: [0, 0.02, -0.06], along: true, to: 0.6, hold: 0.3 }, { bones: POD, turn: [0, 42, 0], beats: 1.5, from: 0.06 }, { bones: POD, turn: [0, 0, 15], beats: 1.5, from: 0.2 }, bowed([0, 0, -12], { beats: 1.5, from: 0.28 }), nods([0, 0, -10], { beats: 1.5, from: 0.34 }), opens(-0.7, { hold: 0.5 }), curls(-24, { beats: 1.5 }),
-@@ -165,7 +193,7 @@ export const MOTION: Motion = {
+@@ -165,7 +190,7 @@ export const MOTION: Motion = {
        { at: /^skirt$/, over: 0.9, does: [ // the whips about its foot are whirled out, and it is up off them and shakes itself over them as a wet dog does
          { bones: UNDER, turn: [30, 0, 20], side: 'own', beats: 2.5, late: 0.08 }, slung([0, 0.075, 0], [0, 0, 0], { hold: 0.45 }), { bones: POD, turn: [0, 24, 0], beats: 3, from: 0.05 }, bowed([0, -13, 0], { beats: 3, from: 0.12 }), nods([0, -15, 0], { beats: 3, from: 0.18 }), lifts(16, { hold: 0.35 }), { bones: ENDS, turn: [0, 11, 0], side: 'own', beats: 3, from: 0.1, late: 0.04 },
        ] },
@@ -5107,10 +5133,10 @@ index cbf936faf..20fcbc6e2 100644
  } as const;
  
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
-index 4c717b3da..e84d29dd7 100644
+index 4c717b3da..d1e358ce8 100644
 --- a/src/data/motion/motionTypes.ts
 +++ b/src/data/motion/motionTypes.ts
-@@ -72,6 +72,13 @@ export interface MotionSteps {
+@@ -72,6 +72,15 @@ export interface MotionSteps {
    most?: number; // the furthest any part of it comes round toward the way it goes, degrees, if further than others (PACE.most)
    about?: number; // what a beast comes round about: its chest stays where it is (1), or its middle does (0.5)
    bounds?: MotionBounds; // faster than its legs can walk it, it leaps along
@@ -5121,10 +5147,12 @@ index 4c717b3da..e84d29dd7 100644
 +  stands?: Readonly<Record<string, readonly { feet: RegExp; from: number; to: number }[]>>;
 +  /** And the other way about: feet, or hands it leans on, that its own movement (`adds`) takes off the ground in a blow though the clip leaves them standing there. They come down again where they stood. */
 +  lets?: Readonly<Record<string, readonly { feet: RegExp; from: number; to: number }[]>>;
++  /** And as it dies: those that let go of the ground, from which frame of its death on. They are not set down again (its `adds` say what becomes of them). */
++  drops?: readonly { feet: RegExp; from: number }[];
    plants?: boolean; // it goes on its hands, and stands with one of them up: it sets that down to throw itself aside
  }
  
-@@ -192,6 +199,12 @@ export interface SkinToes {
+@@ -192,6 +201,12 @@ export interface SkinToes {
    round?: number; // degrees round the ring from a toe's bone to the middle of the skin it carries (0)
  }
  
@@ -5137,7 +5165,7 @@ index 4c717b3da..e84d29dd7 100644
  /** The body behind a blow: gathered before it and carried through after, never in it. */
  export interface MotionDrive {
    back: number; // the hips drawn back (a share of the height)...
-@@ -329,7 +342,8 @@ export interface MotionShy {
+@@ -329,7 +344,8 @@ export interface MotionShy {
  export interface MotionShrinks {
    bones: RegExp;
    by: number; // it is drawn into what bears it, so much shorter, of its length
@@ -5147,7 +5175,7 @@ index 4c717b3da..e84d29dd7 100644
  }
  
  /** What this one alone does about a wound, by the part that was struck. */
-@@ -362,11 +376,15 @@ export interface MotionHurt {
+@@ -362,11 +378,15 @@ export interface MotionHurt {
    light?: readonly { at: RegExp; share: number }[]; // parts (a part's name, or its region) by which a blow drives the body little, however far it throws them: cloth, a leaf on a hinge
    draws?: number; // how far a struck limb of `MotionRig.limbs`, or a tail, is drawn back from the blow (1)
    shrinks?: readonly MotionShrinks[]; // a limb with no bone in it that is drawn in as it is struck, or starts out
@@ -5163,7 +5191,7 @@ index 4c717b3da..e84d29dd7 100644
  /** What a body draws after it over the ground (`Motion.trails`). */
  export interface MotionTrail {
    bones: RegExp;
-@@ -388,9 +406,11 @@ export interface MotionSerpent {
+@@ -388,9 +408,11 @@ export interface MotionSerpent {
   * lies nearer to, and the few faces that joined them where they touched are left out. `claims`: skin far from all of the bones `not` that it
   * hangs on is wholly that one's of the bones `of` which it lies by, even where it had none of it (a claw that was hung on the rump). `lone`:
   * they are single points, and hang as those about them do on the bones `of`. `grows`: those of them that are borne by one of the bones `not`
@@ -5177,7 +5205,7 @@ index 4c717b3da..e84d29dd7 100644
  
  /**
   * A long garment that its maker hung on columns of two bones round the legs, as every robe is, but never told the game that it is cloth:
-@@ -503,6 +523,7 @@ export interface Motion {
+@@ -503,6 +525,7 @@ export interface Motion {
    /** The foot of a mass that has none: a ring of lobes that stand where they are set down. */
    sole?: MotionSole | null;
    toes?: SkinToes;
@@ -5551,7 +5579,7 @@ index bba395c2a..36fe01802 100644
  export const near = (over: number, dt: number): number => 1 - Math.exp(-dt / Math.max(1e-4, over));
  
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index 844d5d756..bf4965f42 100644
+index 844d5d756..db91fd441 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -5,6 +5,7 @@
@@ -5579,7 +5607,7 @@ index 844d5d756..bf4965f42 100644
    const [at, q, down] = [new Float32Array(n * 3), new Float32Array(n * 4), new Uint8Array(n)];
    const [through, left, passed, strain] = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
    const held = new Float32Array(n).fill(1);
-@@ -161,6 +163,11 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -161,6 +163,13 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
    const tipped = new Float32Array(3); // how far its ankle is carried as a foot is tipped
    const abreast = n <= 2 ? 1 : n <= 4 ? 2 : Math.ceil(n / 4); // how many may be off the ground at once in steps of their own
    const courses = createCourses(model, rig);
@@ -5588,10 +5616,12 @@ index 844d5d756..bf4965f42 100644
 +    const stays = clip && said && (said[clip.work.name] ?? said[clipBase(clip.work.name)]);
 +    return !!stays && stays.some(({ feet: which, from, to }) => clip.frame >= from && clip.frame < to && which.test(rig.legs[i].foot));
 +  };
++  /** Whether foot `i` has let go of the ground for good, in this frame of its death (`MotionSteps.drops`). */
++  const dropped = (i: number, { falls, clip }: Footing): boolean => falls && !!clip && !!spec?.drops?.some(({ feet: which, from }) => clip.frame >= from && which.test(rig.legs[i].foot));
    const course = courses.now;
    let begun = true;
    let skims = false; // it is about a step aside from a blow
-@@ -301,6 +308,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -301,6 +310,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
              else if (footing.clip && swept(footing.clip.work, n, footing.clip.frame, i, left, ahead)) foot.down = false; // (nor is one that wades held where it turns about)
            } else if (foot.down && footing.clip && carries(footing.clip.work, n, footing.clip.frame, i, FEET.carried * long, left, ahead)) foot.down = false;
          }
@@ -5602,7 +5632,7 @@ index 844d5d756..bf4965f42 100644
          let [ex, ez, turn] = [foot.ex * cos - foot.ez * sin, foot.ex * sin + foot.ez * cos, foot.turn];
          if (leg.hand && loop && was && !foot.down && !begun) { // (a loop that takes a hand up with too little of its swing left for the way it has to go leaves it to a step of its own)
            const needs = (Math.hypot(ex, ez) * root) / (LEANS.hurries * long);
-@@ -366,7 +377,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -366,7 +379,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
            const rests = foot.down && !foot.step;
            const [ox, oz, turns] = rests && loop && wheels ? [tx - line.mid[0], tz - line.mid[1], course.turn] : rests && skim ? [-skim.lag[0], -skim.lag[1], 0] : [0, 0, 0]; // (a foot the body comes round over is as far off as it is from the middle of its stance, wherever its course has it by now; and one that is pushed off from as it is from the body as that is drawn)
            const far = Math.hypot(foot.ex + ox, foot.ez + oz);
@@ -5611,7 +5641,7 @@ index 844d5d756..bf4965f42 100644
              foot.step = { at: 0, over: FEET.quick * (spec?.quick ?? 1) * root, on: null, was: 0, high: (spec?.lift ?? FEET.lift) * long };
            }
            const furthest = most * FEET.sweeps;
-@@ -396,6 +407,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -396,6 +409,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
            foot.puts += (puts - foot.puts) * near(SLIP.plants[puts ? 0 : 1] * root, dt);
            lift += Math.min(0, floor - sy) * foot.puts;
          }
@@ -5619,12 +5649,12 @@ index 844d5d756..bf4965f42 100644
          if (leg.hand) { // (it lies on the ground, neither in it nor a little over it, however its arm has it; and comes down on it, and leaves it, without a start)
            const does = foot.step ? 2 : foot.down ? 1 : 0;
            if (does) lift += floor - sy;
-@@ -480,7 +492,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -480,7 +494,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
          const sinks = leg.hand ? low : Math.max(low, smooth((floor - sy - from) / (whole - from)));
          const under = sunk ? 1 : loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
          const steps = !!foot.step && (foot.down || !foot.step.starts); // (one that was struck where its clip has it up is held no more than it was: the High Priest's, with the flute in it, was kept there till its step was over, and dropped in one picture)
 -        const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || steps ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
-+        const holds = loose[i] || grown < 0.5 || (!loop && !skim && named(spec?.lets, i, footing.clip)) ? 0 : rears * (1 - under) * (loop || skim || foot.down || steps ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
++        const holds = loose[i] || grown < 0.5 || (!loop && !skim && named(spec?.lets, i, footing.clip)) || dropped(i, footing) ? 0 : rears * (1 - under) * (loop || skim || foot.down || steps ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
          deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff goes up through its hands: leant.ts)
          held[i] = begun || thrown > 0 || foot.bears > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
          comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;

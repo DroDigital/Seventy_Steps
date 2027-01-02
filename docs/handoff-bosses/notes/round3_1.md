@@ -35,3 +35,4 @@
 - outsider shriek release fitted (r3fit.mjs): paws on skull 55-72, film ou/b5
 - zkauba 35 passed, committed. outsider test started
 - outsider armR/armL: holds the struck arm at the shoulder (fit r3fit2), film ou/w4; own test run stopped and restarted
+- outsider committed 9c6ec7947 (41 passed); jaw return slower after that, film ou/w5, tests rerunning with the last check over all eight
