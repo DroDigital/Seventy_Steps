@@ -92,7 +92,7 @@ function saltOn(p: Pen, r: Rng, many: number, foot: number, high: number): void 
 /** One head of the paper flower seen from the front: bracts of straw-paper in three rows, and a boss. `age`: how far it has gone back to straw (they stand for years, and no two are of one year). */
 function headOn(p: Pen, r: Rng, at: Point, big: number, k: number, flat = 1, age = 0): void {
   const turn = r() * 6;
-  const [foot, tip] = [mixed(mixed(HAY, BONE, 0.5), EARTH, age * 0.4), mixed(mixed(BONE, CREAM, 0.5), HAY, age * 0.75)];
+  const [foot, tip] = [mixed(mixed(HAY, BONE, 0.5), EARTH, age * 0.4), mixed(mixed(BONE, CREAM, 0.68), HAY, age * 0.7)];
   for (const [n, long, tone] of [[13, 1, 0.84], [11, 0.78, 0.97], [8, 0.52, 1.07]] as const) for (let q = 0; q < n; q++) {
     const w = turn + n + ((q + 0.3 * r()) / n) * TURN;
     const out = big * long * between(r, 0.86, 1.06);
@@ -192,7 +192,7 @@ function paint(b: Brush): void {
   for (let k = 0; k < 200; k++) papers.petal([between(r, 20, 236), between(r, 20, 236)], r() * 6, between(r, 14, 26), 2, (t) => lit(mixed(DARK, SILVER, 0.2 + 0.4 * t), 0.8));
   for (let k = 0; k < 70; k++) {
     const [w, d] = [k * 2.399, 112 * Math.sqrt((k + 0.5) / 70)];
-    headOn(papers, r, [128 + Math.sin(w) * d + between(r, -5, 5), 128 + Math.cos(w) * d + between(r, -5, 5)], between(r, 8, 17), between(r, 0.66, 1.06), between(r, 0.76, 1), r() ** 1.5);
+    headOn(papers, r, [128 + Math.sin(w) * d + between(r, -5, 5), 128 + Math.cos(w) * d + between(r, -5, 5)], between(r, 9, 17), between(r, 0.78, 1.1), between(r, 0.78, 1), r() ** 2);
   }
   headOn(b.pen('head'), r, [64, 64], 60, 1.02);
   painted(b, 'char', (x, y) => { // the feet of all its old leaves, course upon course, as the fire left them
@@ -405,9 +405,9 @@ const everlasting: Form = {
       const turn = k * 2.399 + r();
       const at = plus(v(0, level ? 0.66 : between(r, 0.56, 1.02), 0), bearing(turn), k ? out * Math.sqrt(k / heads) * between(r, 0.8, 1.15) : 0);
       const tilt = level ? 0.16 : 0.9;
-      b.face(at, v((r() - 0.5) * tilt, 1, (r() - 0.5) * tilt), half * between(r, 0.8, 1.2), level ? 'papers' : 'head', { flex: 0.6, light: level ? [1.06, 1.06] : [0.98, 0.98] }, r() * 6);
+      b.face(at, v((r() - 0.5) * tilt, 1, (r() - 0.5) * tilt), half * between(r, 0.8, 1.2), level ? 'papers' : 'head', { flex: 0.6, light: level ? [1.14, 1.14] : [1.08, 1.08] }, r() * 6);
     }
-    if (level === 0) b.face(v(0, 0.56, 0), UP, 1.05, 'papers', { flex: 0.5, light: [0.76, 0.76] }, r() * 6);
+    if (level === 0) b.face(v(0, 0.56, 0), UP, 1.05, 'papers', { flex: 0.5, light: [0.86, 0.86] }, r() * 6);
   },
 };
 
@@ -502,9 +502,9 @@ function length(b: Sprout, r: Rng, level: Level_, at: V3, axis: V3, long: number
   const from = r();
   const map = (u: number, t: number): readonly [number, number] => [Math.min(0.999, ((u * 1.999 * Math.min(1, turns)) % 1)), 0.02 + ((from * 0.3 + t * Math.min(0.66, long * 0.3)) % 0.96)];
   const swell: readonly Ring[] = level === 2 ? [[half, 0], [half, long]] : [[half * 0.98, 0], [half * 1.06, long * 0.05], [half, long * 0.12], [half * 0.98, long * 0.9], [half * 1.05, long * 0.97], [half, long]];
-  turned(b, SHEET, at, swell, sides, { cell: 'stem', axis, map, flex: 0, up: 0.35, light: () => 0.76 * k });
-  turned(b, SHEET, at, [[half, long], [half * 0.1, long - half * 0.1]], sides, { cell: 'cut', disc: true, axis, flex: 0, light: () => 0.7 * k });
-  if (Math.abs(axis.y) < 0.8 && level < 2) turned(b, SHEET, at, [[half * 0.1, half * 0.1], [half, 0]], sides, { cell: 'cut', disc: true, axis, flex: 0, light: () => 0.64 * k });
+  turned(b, SHEET, at, swell, sides, { cell: 'stem', axis, map, flex: 0, up: 0.35, light: () => 0.6 * k });
+  turned(b, SHEET, at, [[half, long], [half * 0.1, long - half * 0.1]], sides, { cell: 'cut', disc: true, axis, flex: 0, light: () => 0.54 * k });
+  if (Math.abs(axis.y) < 0.8 && level < 2) turned(b, SHEET, at, [[half * 0.1, half * 0.1], [half, 0]], sides, { cell: 'cut', disc: true, axis, flex: 0, light: () => 0.5 * k });
 }
 
 /** What the trunks of that garden have broken into: a stump standing in its own ring of sand, and lengths of it lying as they fell. */
