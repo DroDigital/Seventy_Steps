@@ -5,13 +5,13 @@ S='/tmp/claude-0/s/094454384426/scratchpad'; A=sys.argv[1:]
 def take(f,d):
     if f in A: i=A.index(f); v=A[i+1]; del A[i:i+2]; return v
     return d
-n,h,new,old,asked=int(take('--n','4')),int(take('--h','420')),take('--new',S+'/eased'),take('--old',S+'/worn'),take('--poses',''); drawn='--drawn' in A; A=[a for a in A if a!='--drawn']
+n,h,new,old,asked=int(take('--n','4')),int(take('--h','420')),take('--new',S+'/eased'),take('--old',S+'/worn'),take('--poses',''); src=take('--src',S+'/work/moving'); drawn='--drawn' in A; A=[a for a in A if a!='--drawn']
 out,name=A; sys.argv=['posesee.py','x','gug','rest:0','--eye','0,0,1','--at','0,0,0']; sys.path[:0]=['/home/user/Seventy_Steps/tools/creatures',S+'/work']
 import numpy as np, s7m, wear
 from PIL import Image, ImageDraw
 from posesee import posed, paint, grain, piece_of
 from view import pages_of
-d=json.load(open(f'{S}/work/moving/{name}.json')); H=d['height']; rows=sorted([r for r in d['rows'][1:] if r['at']],key=lambda r:-r['side']); pick=[]; seen=set()
+d=json.load(open(f'{src}/{name}.json')); H=d['height']; rows=sorted([r for r in d['rows'][1:] if r['at']],key=lambda r:-r['side']); pick=[]; seen=set()
 if asked:
     for a in asked.split(';'): p,y,at,sd=a.split('@'); pick.append(dict(pose=p,yaw=float(y),at=[float(v) for v in at.split(',')],side=float(sd)))
 else:
