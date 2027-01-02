@@ -355,6 +355,7 @@ public/props/firepit_a.s7m
 public/props/fountain_stone_a.s7m
 public/props/gate_iron_a.s7m
 public/props/gold_armlet_a.s7m
+public/props/gold_coin_a.s7m
 public/props/grave_box_a.s7m
 public/props/grave_broken_a.s7m
 public/props/grave_marble_peak_a.s7m
@@ -394,11 +395,16 @@ public/props/monolith_rlyeh_a.s7m
 public/props/net_rack_a.s7m
 public/props/obelisk_basalt_a.s7m
 public/props/obelisk_broken_a.s7m
+public/props/oil_aconite_a.s7m
 public/props/oil_bottle_a.s7m
 public/props/oil_dothur_a.s7m
 public/props/oil_ghazi_a.s7m
+public/props/oil_leech_a.s7m
+public/props/oil_moontree_a.s7m
 public/props/oil_olibanum_a.s7m
 public/props/oil_petrol_a.s7m
+public/props/oil_phosphorus_a.s7m
+public/props/oil_rime_a.s7m
 public/props/oil_river_a.s7m
 public/props/oil_sanctuary_a.s7m
 public/props/outcrop_basalt_great_a.s7m
