@@ -253,6 +253,7 @@ export const CAMERA = {
   margin: 0.3, // keeps the lens this far off walls
   post: 0.18, // ...and this far off a porch's post or a portico's column, which it looks past (what the corners of its near plane need)
   clearance: 0.25, // metres above the ground
+  overWater: 0.18, // metres above whatever water lies there: from under a flood's sheet everything above it is seen through it (2027-01-02)
   pitch: 0.25, // rad, positive looks down
   pitchMin: -0.35,
   pitchMax: 1.05,

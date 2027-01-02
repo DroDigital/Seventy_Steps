@@ -59,6 +59,7 @@ export interface CameraInput {
   distance?: number; // a vehicle needs a longer boom; collision still shortens it
   probe?: number; // over an edge: the height the boom's walls are read at (hangPoint)
   swing?: { toward: number; most: number; rate: number } | null; // it is kept within `most` radians of looking along `toward` (what has him in its hands: heldView.ts), and swings there at `rate` a second
+  water?: WaterAt; // the lens is kept out of it
   sea?: boolean; // the fall is into the sea: the camera follows the body down and looks down at it, not straight down (round 55)
 }
 
@@ -163,11 +164,14 @@ export function hangPoint(w: CollisionWorld, pivot: V3, yaw: number, probe?: num
   return { read, base: { ...read, y: pivot.y } };
 }
 
-/** Lens position for a boom hanging from `base`, kept above the ground. */
-export function lensPosition(w: CollisionWorld, base: V3, yaw: number, pitch: number, dist: number): V3 {
+/** How high the water stands over a place, or null where there is none (wet.ts). */
+export type WaterAt = (x: number, z: number) => number | null;
+
+/** Lens position for a boom hanging from `base`, kept above the ground and out of the water. */
+export function lensPosition(w: CollisionWorld, base: V3, yaw: number, pitch: number, dist: number, water?: WaterAt): V3 {
   const d = boomDir(yaw, pitch);
   const p = { x: base.x + d.x * dist, y: base.y + d.y * dist, z: base.z + d.z * dist };
-  p.y = Math.max(p.y, w.ground(p.x, p.z) + CAMERA.clearance);
+  p.y = Math.max(p.y, w.ground(p.x, p.z) + CAMERA.clearance, (water?.(p.x, p.z) ?? -Infinity) + CAMERA.overWater);
   return p;
 }
 
@@ -260,7 +264,7 @@ export function stepCamera(rig: CameraRig, inp: CameraInput, w: CollisionWorld, 
   const { read, base } = hangPoint(w, anchorPoint(inp.pivot, rig.yaw, rig.lead, rig.rise), rig.yaw, inp.probe, tune.shoulder);
   const allowed = clearBoom(w, read, rig.yaw, rig.pitch, rig.reach);
   rig.dist = allowed < rig.dist ? allowed : Math.min(allowed, rig.dist + tune.easeOut * dt);
-  rig.pos = lensPosition(w, base, rig.yaw, rig.pitch, rig.dist);
+  rig.pos = lensPosition(w, base, rig.yaw, rig.pitch, rig.dist, inp.water);
   // where a wall or a near foe leaves less room than the framing counted on, the lens widens to keep it whole: the foe, and the investigator too
   const ground = { x: inp.pivot.x, y: inp.pivot.y - tune.pivotHeight, z: inp.pivot.z };
   const fit = fr && f && inp.frame ? Math.max(fitFov(rig.pos, base, inp.frame.feet, clamp(inp.frame.height, f.height[0], f.height[1])), fitFov(rig.pos, base, ground, PLAYER.height)) : 0;

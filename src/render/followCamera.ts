@@ -7,6 +7,7 @@ import { CAMERA } from '../data/tuning';
 import { QUIET } from '../data/uiMood';
 import { anchorClearance, anchorPoint, boomDir, clearBoom, followY, hangPoint, lensPosition } from '../systems/camera';
 import type { Game } from '../systems/components';
+import { waterOver } from '../systems/wet';
 import { roofedAt } from '../world/terrain';
 
 /**
@@ -41,7 +42,7 @@ export function placeCamera(camera: PerspectiveCamera, g: Game, alpha: number, c
   }
   // Interpolation can leave the lens beyond a newly encountered wall or ceiling even after the simulated boom has pulled in.
   dist = clearBoom(g.world, read, yaw, pitch, dist);
-  const lens = lensPosition(g.world, base, yaw, pitch, dist);
+  const lens = lensPosition(g.world, base, yaw, pitch, dist, (x, z) => waterOver(g, x, z));
   camera.position.set(lens.x, lens.y, lens.z);
   if (dist < 1e-6 && Math.abs(lens.y - base.y) < 1e-6) {
     const d = boomDir(yaw, pitch);

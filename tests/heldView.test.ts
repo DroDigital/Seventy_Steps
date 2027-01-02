@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { wrapAngle, yawOf } from '../src/core/geom';
 import { CAMERA_MODES } from '../src/data/cameraModes';
 import { HOLD } from '../src/data/grips';
+import { REALITY } from '../src/data/tuning';
 import { setCameraMode } from '../src/systems/camera';
 import { stepGame } from '../src/systems/game';
 import { emptyInput } from '../src/core/input';
@@ -53,5 +54,20 @@ describe('the camera while he is held', () => {
     expect(s.g.player.held).toBeTruthy();
     expect(s.g.camera.yaw).toBeCloseTo(yaw, 5);
     expect(s.g.camera.dist).toBeLessThan(BASE + 0.05);
+  });
+
+  it('keeps the lens out of a flood it would look up through', () => {
+    const s = caught('hydra_clasp');
+    const { g } = s;
+    setCameraMode(g.camera, 'shoulder');
+    g.lock.target = s.by; // (so tall a one has the lens as low as it goes)
+    const at = g.ecs.c.transform.get(s.me)!.pos;
+    let least = Infinity;
+    through(s, undefined, () => {
+      Object.assign(g.reality, { flood: 1, floodAt: { x: at.x, y: at.y, z: at.z, radius: 40 } });
+      if ((g.player.held?.pose.t ?? 0) > 5) least = Math.min(least, g.camera.pos.y);
+    });
+    expect(least).toBeGreaterThan(at.y - 0.1 + REALITY.floodDepth);
+    expect(least).toBeLessThan(at.y + REALITY.floodDepth + 0.3);
   });
 });

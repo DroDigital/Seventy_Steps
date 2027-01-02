@@ -276,6 +276,9 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
 - **A horror as tall as a house keeps its hands on him.** After each blow such a one bows its head within his reach, and that bow was laid over its grab while it still had him: Cthulhu's claws were as much as six metres from
   where he hung, Mother Hydra's and the Colossus's off him too. It bows when it has let him go (`systems/hurt.ts`).
 - **He is drawn as high as he is lifted** (`render/heldTie.ts`): the ball by which his body was looked for had stayed on the ground, and close by, he was not drawn at all in the claws of whatever had him five metres up.
+- **The camera stands clear of a giant that has him** (`systems/heldView.ts`, `HOLD.view`): the lens hangs three metres behind him, and three metres behind one whom Cthulhu or the Colossus has picked up is the inside of Cthulhu or the
+  Colossus. It rises with him, draws back by how tall that one is (nothing up to 2.5 m, 4.2 m more from 6.5 m on) and swings round until it looks past him at what has him; within about 55 degrees to either side the hand still turns it. One of a man's height
+  changes nothing. The lens is also kept out of whatever water lies there (`CAMERA.overWater`): locked on to so tall a horror it hangs as low as it goes, which in Mother Hydra's flood was under the surface, and all that stood above was seen through the sheet.
 - What is not built to reach him goes to him: it bends over him (`stoops`), he is bowed toward it where it is half his height (`bows`), or it is carried by its own grip, as Brown Jenkin is on his coat (`clings`).
 - Where its hands are, frame by frame, is read off the models (`tools/grip_paths.mjs`, `data/gripPaths.ts`), so that he is held where they are and goes with them.
 - His own hands go to what holds him: to the wrists at his throat, against the breast that crushes him.
