@@ -14,6 +14,7 @@ import { createFoeLootViews } from '../src/render/foeLootViews';
 import { footMesh, footOf } from '../src/render/glassGround';
 import { createCoatView } from '../src/render/oils/coatView';
 import { createHanging } from '../src/render/oils/hanging';
+import { createSmokeFall } from '../src/render/oils/smokeFall';
 import { asksOf, kindsAhead, peopleAhead } from '../src/render/kindsAhead';
 import { lies, programOf, type Ask } from '../src/render/programsAhead';
 import { createWorldScene, type WorldScene } from '../src/render/worldScene';
@@ -101,8 +102,8 @@ describe('every kind of surface that stands in the world', () => {
     const weapon = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.9, 0.004), new THREE.ShaderMaterial());
     const view = createCoatView(weapon, [-0.1, -0.4]);
     view.draw({ oil: 'moontree', there: 1, share: 1, dry: 0, from: 0, ran: 1, worn: 0, since: 9, weapon, span: [-0.1, -0.4], cutting: false }, { crept: 0, burns: 0, hangs: 0, leans: 0 }, 1);
-    const all = new THREE.Group().add(...weapon.children, createHanging(view.given).mesh);
-    expect(all.children).toHaveLength(4);
+    const all = new THREE.Group().add(...weapon.children, createHanging(view.given).mesh, createSmokeFall(view.given).mesh);
+    expect(all.children).toHaveLength(5);
     all.traverse((o) => void (o.visible = true));
     expect(late(all)).toEqual([]);
   });

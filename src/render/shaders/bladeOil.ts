@@ -3,11 +3,11 @@
  *   leeches' oil, a dark film that creeps back toward the hand in slugs; milk of wolfsbane, in beads that dry to a cracked crust and flake off; phosphorus in wax, which has a cold light of its own; rime, needles and hoar that
  *   all lean one way; and the sap of the moon tree, in which the blade is seen again, late.
  * `BLADE_OIL_*`: what it does to the steel under it, in the figures' own material: a stain, no more. `OIL_FILM_*`: the film that lies on it, the steel's own faces pushed out as far as it is thick. `OIL_GROWTH_*`: what stands on
- * it. `OIL_HANG_*`: what hangs from it. `OIL_LATE_*`: the blade again. All of it lit by what lights the one who holds it, and cut where the world is (`uClipY`, `uGone`).
+ * it. `OIL_HANG_*`: what hangs from it. `OIL_FALL_*`: what sinks from it like breath. `OIL_LATE_*`: the blade again. All of it lit by what lights the one who holds it, and cut where the world is (`uClipY`, `uGone`).
  */
 
 import { BLADE_OIL_IDS, type BladeOilId } from '../../data/bladeOils';
-import { COAT_FX, OIL_LATE, OIL_LOOK } from '../../data/oilLook';
+import { COAT_FX, OIL_FALL, OIL_LATE, OIL_LOOK } from '../../data/oilLook';
 import { LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 
 const v3 = (c: readonly number[]): string => `vec3(${c.map((x) => x.toFixed(4)).join(', ')})`;
@@ -15,7 +15,7 @@ const n4 = (x: number): string => x.toFixed(4);
 const each = (pick: (id: BladeOilId) => readonly number[]): string => `vec3[5](${BLADE_OIL_IDS.map((id) => v3(pick(id))).join(', ')})`;
 const KINDS = BLADE_OIL_IDS.map((id, i) => `#define OIL_${id.toUpperCase()} ${i}`).join('\n');
 /** The cold light of phosphorus, and the warmer of it where it burns. */
-const GLOWS = 'vec3(0.76, 0.97, 0.73)';
+const GLOWS = 'vec3(0.91, 0.98, 0.87)';
 const BURNS = 'vec3(1.0, 0.84, 0.46)';
 
 /** The steel itself: how it looks through what lies on it. */
@@ -86,7 +86,7 @@ float oilDepth(vec4 on, float z) {
     d = 0.60 * left - 0.9 * u * (1.0 - left) + 0.55 * (1.0 - smoothstep(0.0, 0.14, u)) * left + 1.7 * strings + 0.34 * gathers - 0.50;
   } else if (oil == OIL_ACONITE) { // where milk has run and drawn together
     float runs = vnoise(at * vec2(17.0, 70.0) + 3.0) * 0.6 + fine * 0.4 - 0.5;
-    d = 0.60 * left + 1.7 * runs + 0.34 * gathers - 0.50 + 0.16 * uOilNow.w;
+    d = 0.72 * left + 1.7 * runs + 0.34 * gathers - 0.52 + 0.16 * uOilNow.w;
   } else if (oil == OIL_PHOSPHORUS) { // in dabs, as wax goes on
     float dabs = vnoise(at * vec2(24.0, 46.0) + 3.0) - 0.5;
     d = 0.60 * left + 2.0 * dabs + 0.3 * (fine - 0.5) + 0.3 * edge * edge + 0.2 * gathers - 0.58;
@@ -162,7 +162,7 @@ const OIL_GLOW = /* glsl */ `
 vec3 oilGlow(float deep, vec3 p) {
   float breathes = 0.72 + 0.28 * sin(uTime * 2.3 + p.y * 9.0 + p.x * 5.0);
   float dry = uOilNow.w, gutters = mix(1.0, smoothstep(0.35, 0.6, vnoise(vec2(uTime * 7.0, p.y * 6.0))) * (1.0 - 0.75 * dry), smoothstep(0.0, 0.15, dry));
-  return mix(${GLOWS}, ${BURNS} * 1.5, uOilMove.y * 0.6) * (0.12 + 0.62 * deep) * breathes * gutters * (1.0 + 1.1 * uOilMove.y);
+  return mix(${GLOWS}, ${BURNS} * 1.5, uOilMove.y * 0.6) * (0.18 + 0.64 * deep) * breathes * gutters * (1.0 + 1.1 * uOilMove.y);
 }
 `;
 
@@ -185,7 +185,7 @@ vec3 oilMatter(vec3 n, float deep, vec2 p, float near, out float own) {
   }
   if (oil == OIL_ACONITE) {
     float crust = clamp(age * 0.9 + dry, 0.0, 1.0);
-    vec3 body = mix(OIL_RGB[1] * (0.74 + 0.3 * deep), OIL_DEEP[1], crust) * (1.0 - 0.42 * crack * crust);
+    vec3 body = mix(OIL_RGB[1] * (0.86 + 0.3 * deep), OIL_DEEP[1], crust) * (1.0 - 0.42 * crack * crust);
     return body * light + shine * 0.5 * (1.0 - crust);
   }
   if (oil == OIL_PHOSPHORUS) {
@@ -407,6 +407,41 @@ void main() {
   vec3 col = oilMatter(normalize(vNormal), 0.45, vWorld.xy, 0.0, own);
   if (oilKind() == OIL_RIME) col = mix(col, vec3(0.62, 0.72, 0.80) * dot(col, vec3(0.5)), 0.5); // (melt-water)
   gl_FragColor = oilDrawn(col, own);
+}
+`;
+
+/** Smoke or cold air that sinks from it (render/oils/smokeFall.ts): in threads the way it falls, sieved, that fray and part as it goes. */
+export const OIL_FALL_VERT = /* glsl */ `
+${SPACE_GLSL}
+${OIL_GIVEN}
+${PLACED}
+attribute vec4 aSmoke; // metres along the steel; when it came off; its age, 0..1; how much of it there is
+varying vec4 vSmoke;
+void main() {
+  vSmoke = aSmoke;
+  gl_Position = oilPlaced(position);
+}
+`;
+
+export const OIL_FALL_FRAG = /* glsl */ `
+${OIL_GIVEN}
+${OIL_LIT}
+varying vec4 vSmoke;
+void main() {
+  oilCut();
+  float age = vSmoke.z;
+  float side = vWorld.x * 0.8 + vWorld.z * 0.6, low = vWorld.y + 0.25 * uTime; // (by where it is, not by what row of it: a sheet that the blade has folded shows no folds)
+  side += 0.03 * sin(low * 9.0 + side * 5.0);
+  float threads = vnoise(vec2(side * 24.0, low * 3.4)) * 0.6 + vnoise(vec2(side * 57.0 + 5.0, low * 8.0)) * 0.4;
+  float needs = 0.24 + 0.34 * age + 0.42 * (1.0 - min(vSmoke.w, 1.0)); // (where it is thin there are fewer threads of it, not a veil of dots)
+  float ends = smoothstep(0.0, 0.06, vSmoke.x);
+  float a = smoothstep(needs, needs + 0.2, threads) * smoothstep(0.0, 0.10, age) * ends * (1.0 - age * age) * ${n4(OIL_FALL.alpha)};
+  vec3 toEye = normalize(cameraPosition - vWorld), shine;
+  vec3 light = oilLight(vec3(0.0, 1.0, 0.0), toEye, 8.0, shine);
+  vec3 col = (oilKind() == OIL_RIME ? ${v3(OIL_FALL.cold)} : ${v3(OIL_FALL.smoke)}) * (0.34 + 0.66 * light);
+  if (oilKind() == OIL_PHOSPHORUS) col += mix(${GLOWS}, ${BURNS}, uOilMove.y * 0.6) * (0.16 + 0.5 * uOilMove.y) * pow(1.0 - age, 2.0) * (1.0 - uOilNow.w); // (lit from where it came)
+  if (a < oilSieve(gl_FragCoord.xy)) discard;
+  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), 1.0);
 }
 `;
 

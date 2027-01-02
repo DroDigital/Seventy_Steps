@@ -23,8 +23,9 @@ import { footMesh } from './glassGround';
 import { createHalos } from './halos';
 import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
-import { coatKinds } from './oils/coatView';
+import { coatKinds, steelsAhead } from './oils/coatView';
 import { createHanging } from './oils/hanging';
+import { createSmokeFall } from './oils/smokeFall';
 import { createParticles } from './particles';
 import type { Ask, Drawn, Into } from './programsAhead';
 import { propMaterial } from './propMeshes';
@@ -193,7 +194,7 @@ export function* kindsAhead(): Generator<Ask> {
   yield* asksOf(loose);
   // The oils on a blade: their film, what grows from it and hangs from it, and the blade seen late (render/oils).
   const oils = new THREE.Scene();
-  oils.add(coatKinds(), createHanging().mesh);
+  oils.add(coatKinds(), createHanging().mesh, createSmokeFall().mesh);
   yield* asksOf(oils, MIRRORED);
   // The far land and what goes upon the sea, which come from their files as a realm is neared (the moon's map of them is one like the near one's).
   const far = farKinds();
@@ -203,5 +204,12 @@ export function* kindsAhead(): Generator<Ask> {
 
 /** The investigator, a person and a gate, as they are built: once their models have been read (render/figureModels.ts). */
 export function* peopleAhead(): Generator<Ask> {
-  for (const model of ['player', 'npc:peaslee', 'gate:miskatonic']) yield* asksOf(buildFigure(model).root, MIRRORED);
+  for (const model of ['player', 'npc:peaslee', 'gate:miskatonic']) {
+    const figure = buildFigure(model);
+    const steels = steelsAhead(figure.arms ?? {});
+    for (const ask of asksOf(figure.root, MIRRORED)) {
+      steels.next(); // (and, one between each and the next, the steel of his weapons, for the oils)
+      yield ask;
+    }
+  }
 }

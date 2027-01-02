@@ -13,6 +13,7 @@
  *   node tools/ail_shots.mjs <out dir> swing [--weapons cane] [--oils ...] [--move light1] [--frames ...]      a blow with each oil
  *   options: --variant eldritch   --realm dreamlands   --far 1.4 (times as far off)   --turn 0.7 (radians round from its front)   --zoom 1.4 (pictures of 400 x 225, times this)
  *            --steel 0.7 (blade, coat, swing: the lens so many metres from the middle of the steel, which lies across the picture)
+ *            --strike 1.5 (swing: a foe stands so many metres before him, and the blow lands)
  *            --tag name (of the sheet)   --url http://127.0.0.1:5173
  */
 

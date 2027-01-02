@@ -4,6 +4,7 @@
  */
 
 import * as THREE from 'three';
+import { BLADE_SPAN } from '../../data/ailLook';
 import { BLADE_OIL_IDS, type BladeOilId } from '../../data/bladeOils';
 import { OIL_LATE, OIL_LOOK, OIL_PER } from '../../data/oilLook';
 import { VEILED } from '../blend';
@@ -180,6 +181,17 @@ export function createCoatView(weapon: THREE.Mesh, span: readonly [number, numbe
       if (late) late.visible = false;
     },
   };
+}
+
+/** Reads the steel of every weapon that takes an oil ahead of the first cloth on it, which would stop the picture for it: under the menu's cover (render/kindsAhead.ts). One at a time. */
+export function* steelsAhead(arms: Readonly<Record<string, THREE.Object3D>>): Generator<undefined> {
+  for (const [name, span] of Object.entries(BLADE_SPAN)) {
+    const weapon = arms[name] as THREE.Mesh | undefined;
+    if (!weapon) continue;
+    const steel = bladeSteel(weapon.geometry, span);
+    for (const oil of BLADE_OIL_IDS) growthOf(steel, oil);
+    yield;
+  }
 }
 
 /** One of each, for the programs made before the menu (render/kindsAhead.ts). */

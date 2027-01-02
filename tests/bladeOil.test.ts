@@ -13,8 +13,9 @@ import { layOil, oilOfTrail, wearOil, wornBy } from '../src/render/bladeCoat';
 import { investigator } from '../src/render/investigator';
 import { bladeSteel, type SteelPlace } from '../src/render/oils/bladeSteel';
 import { burnsNext } from '../src/render/oils/bladeFx';
-import { growthOf } from '../src/render/oils/coatView';
+import { growthOf, steelsAhead } from '../src/render/oils/coatView';
 import { createHanging } from '../src/render/oils/hanging';
+import { createSmokeFall } from '../src/render/oils/smokeFall';
 import { createSwingTrails } from '../src/render/swingTrails';
 
 const him = investigator();
@@ -208,6 +209,37 @@ describe('what comes of it', () => {
     expect(hang.mesh.visible).toBe(false);
   });
 
+  it('sends its smoke down and not up, thinner where it is drawn out, and none once it is gone', () => {
+    const { span, steel } = steels.find((x) => x.name === 'cutlass')!;
+    const weapon = new THREE.Mesh(weaponOf('cutlass').geometry);
+    const fall = createSmokeFall();
+    const o = { oil: 'phosphorus' as const, there: 1, share: 1, dry: 0, from: 0, ran: 1, worn: 0, since: 1, weapon, span, cutting: false };
+    const [pos, smoke] = ['position', 'aSmoke'].map((k) => fall.mesh.geometry.getAttribute(k));
+    expect(fall.mesh.visible).toBe(false);
+    const run = (speed: number): { low: number; thick: number } => {
+      fall.clear();
+      for (let i = 0; i < 90; i++) {
+        weapon.position.x = i * speed / 60;
+        weapon.updateMatrixWorld(true);
+        fall.update(o, steel, 1, 5 + i / 60);
+      }
+      let [low, thick] = [Infinity, 0];
+      for (let k = 0; k < (fall.mesh.geometry.drawRange.count / 6 / 13 + 1) * 14; k++) {
+        low = Math.min(low, pos.getY(k));
+        expect(pos.getY(k)).toBeLessThan(0.2);
+        expect(smoke.getZ(k)).toBeGreaterThanOrEqual(0);
+        thick = Math.max(thick, k >= 28 ? smoke.getW(k) : 0);
+      }
+      return { low, thick };
+    };
+    const [still, swung] = [run(0), run(20)];
+    expect(still.low).toBeLessThan(span[1] - 0.2);
+    expect(still.thick).toBeCloseTo(1, 3);
+    expect(swung.thick).toBeLessThan(0.1);
+    fall.clear();
+    expect(fall.mesh.visible).toBe(false);
+  });
+
   it('leaves a track only where a blade has cut, for as long as its oil does', () => {
     const scene = new THREE.Scene();
     const trails = createSwingTrails(scene);
@@ -241,5 +273,14 @@ describe('the numbers of the oils', () => {
       expect(sat < 0.3 || (hue >= 4 && hue <= 117) || (hue >= 190 && hue <= 238), `${oil}: ${hue.toFixed(0)} at ${sat.toFixed(2)}`).toBe(true);
     }
     for (const c of [OIL_FIRE.light.rgb, OIL_FIRE.light.fire]) expect(hueOf(c)[0]).toBeLessThan(118);
+  });
+});
+
+describe('before the menu', () => {
+  it('the steel of every weapon is read, one at a time, and the first cloth on it finds it so', () => {
+    const arms = Object.fromEntries(Object.keys(BLADE_SPAN).map((name) => [name, weaponOf(name)]));
+    expect([...steelsAhead(arms)]).toHaveLength(Object.keys(BLADE_SPAN).length);
+    for (const { name, span, steel } of steels) expect(bladeSteel(weaponOf(name).geometry, span)).toBe(steel);
+    expect([...steelsAhead({})]).toHaveLength(0);
   });
 });
