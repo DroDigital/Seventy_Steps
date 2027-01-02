@@ -22,3 +22,5 @@
 - t2: only a 30 s timeout (bossMade dunwich) under load, re-run alone. SLIP.treads .35 (stepping giants lift less), SLIP.flat [2.2,4], serpent `slips` (coils himself up 1.6x quicker after a step aside).
 - modelPlayer: reaction blend time at most MODEL_PLAY.blend (a giant's idle->stagger took .35 s: Dunwich's trunks went 5 of 33). Stagger ratio life/clip at tick 6 now >= .83 for all (bossLeads test). Dunwich gaze hz 2.2 yaw 40 chest .3: face leads. Films stag4 (Dunwich, Yog, Whisperer), turn7 (Dunwich, Zkauba_e, Wilbur), turn8 (Dunwich, Nyarlathotep, Keziah) good.
 - New test tests/bossLeads.test.ts being written (turn lead, stagger onset, step aside).
+- [3rd start] another went on from here: reading the diff, running tests/bossLeads.test.ts
+- COMMITTED step 2 (treads, dunwich gaze, serpent slips, reaction blend, tests/bossLeads.test.ts: 134 pass; on the judged engine 74 of them fail). NEXT: films of every named body before/after (F folder), full tests in halves, BOSS_MOTION.md, answer.

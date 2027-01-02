@@ -768,18 +768,6 @@ index 74335ab9f..9eb8cc4bb 100644
 +  stillJolts(t.joints);
    t.due.length = 0;
  }
-diff --git a/tests/bossHands.test.ts b/tests/bossHands.test.ts
-index b53919bc8..a806d266b 100644
---- a/tests/bossHands.test.ts
-+++ b/tests/bossHands.test.ts
-@@ -131,6 +131,7 @@ describe('a hand that goes to a wound', () => {
-     const elbow = deep(model, bulk, best.tick, best.tick.p.subarray(e, e + 3));
-     // and all the way there: through nothing of the trunk
-     const through = Math.max(...ticks.map((t) => deep(model, bulk, t, t.p.subarray(best.arm.hand * 3, best.arm.hand * 3 + 3))));
-+    if (id === 'dr_munoz') throw new Error('ZZ ' + ticks.slice(0, 40).map((t) => rig.arms.map((a) => deep(model, bulk, t, t.p.subarray(a.hand * 3, a.hand * 3 + 3)).toFixed(3)).join('/')).join(' '));
-     if (whollyOf(id)) {
-       expect(best.far, 'so much of its height off the place').toBeLessThan(0.08);
-       expect(best.off, 'its palm to the flesh, degrees').toBeLessThan(50);
 diff --git a/tests/bossOnset.test.ts b/tests/bossOnset.test.ts
 new file mode 100644
 index 000000000..55e130deb
