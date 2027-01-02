@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
-index 74f3d3f5a..b0da62b04 100644
+index 74f3d3f5a..7cdc7bda0 100644
 --- a/docs/BOSS_SOLID.md
 +++ b/docs/BOSS_SOLID.md
 @@ -43,8 +43,9 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The
@@ -14,7 +14,7 @@ index 74f3d3f5a..b0da62b04 100644
  
  Two creatures keep the old circle between themselves, and so does the investigator with an ordinary foe. **The large ordinary foes** (a dhole, a gug, a shoggoth of the plain) would take
  it as they are: `Body.solid`, and the same living body. They were left: they are met in numbers and in the open, where the old circle already keeps him out of their trunks, a ring of
-@@ -75,6 +76,27 @@ things swing never does the same twice at two rates. Now there is nothing betwee
+@@ -75,6 +76,28 @@ things swing never does the same twice at two rates. Now there is nothing betwee
  screens of 30, 60 and 144 pictures a second). One more thing made it exact: what is taken back of a body's step, because he stands there, is taken back *before* its life is stepped (`stop`), or its feet
  go a step it never took.
  
@@ -28,21 +28,22 @@ index 74f3d3f5a..b0da62b04 100644
 +  that stay in the flesh, as few as do it. Nothing is done by hand and no horror is named in it, so a new one is fitted by being baked.
 +- **Each goes as its skin goes.** An end of one that was filled in is the middle of the skin about it in every pose: it hangs on the same bones in the same shares, each with its own place, and is moved by the same morphs
 +  (`data/hurt/shape.ts` `CarriedEnd`). On a gown, whose cloth is led by eight rows of bones, no one bone would hold it; and with one place under several bones Dagon's tail left its parts by half a metre whenever it
-+  swung as no clip has it. The skin is the one the game mends as it loads a model (`render/models/skinStray.ts` `tidied`), not the file's. Every radius grows and shrinks with the bones it hangs on. The bake and the living body pose them by the same few lines (`render/models/bodyCapsules.ts`).
++  swung as no clip has it. The skin is the one the game mends as it loads a model (`render/models/skinStray.ts` `tidied`), not the file's; and of a part that has no mesh and is drawn as veils (the
++  Shunned House's vapour), its veils (`render/models/formRibbons.ts` `metSkin`). Every radius grows and shrinks with the bones it hangs on. The bake and the living body pose them by the same few lines (`render/models/bodyCapsules.ts`).
 +- **One shape for the blade and the body still.** What was filled in is struck as the part whose skin it lies in, and what holds him off he can strike.
 +- **Where the line is drawn for what hangs loose** (`data/hurt/policy.ts` `LOOSE`). What he could be lost to sight behind, or what closes about its wearer, is its body, cloth or not: a gown, a mantle, a robe's train, a
 +  veil as broad as he is. What is narrower than his arm and hangs by one end, or has no substance, goes by him: a sash's two ends, locks of hair, sheets of music on the wind, strands of weed, the light a globe leaves
 +  where it was. He does not vanish in a gown, and no ribbon walls him off. In a blow a gown is a limb like another: he may roll through it, and out of one that has closed about him.
 +
 +It is measured by what is drawn and not by how it was made (`tests/skinMeasure.ts`), and the audit `tests/bossSkin.test.ts` holds every horror to it: as it stands, comes up to him, makes each blow of each of its
-+phases and reels, no more than a hundredth of its skin at his height may have no part beneath it, and he may not be stopped by more than %HALF% of air on half its sides, nor %MOST% on nine in ten.
++phases and reels, no more than a hundredth of its skin at his height may have no part beneath it, and he may not be stopped by more than 15 cm of air on half its sides, nor 35 cm on nine in ten.
 +
 +%TABLE%
 +
  What it costs: nothing is posed twice. In a fight the body is posed sixty times a second with the simulation, and a picture only lays its bones between two of those. Measured in processor time of
  the simulation and of posing together, for each picture, without the rule and with it (2027-01-01, a busy machine: the shares count, not the milliseconds):
  
-@@ -92,9 +114,22 @@ machine's own unrest. Further off than `SOLID.sees` metres past its reach, or wh
+@@ -92,9 +115,22 @@ machine's own unrest. Further off than `SOLID.sees` metres past its reach, or wh
  Where a body is drawn as its sprite (`?models=off`), or nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over
  into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
  

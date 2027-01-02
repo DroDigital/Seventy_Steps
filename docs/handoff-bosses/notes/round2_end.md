@@ -4,3 +4,8 @@ start Sat Jan  2 10:00:45 UTC 2027
 - cause found: each joint of a laid arm led/pulled by itself -> kinks. Mend: a stiffness pass in strewn.ts (joints off ground share their neighbours' displacement from the clip). measured by end/kink.mjs: turn 200->76, ahead 115->50 = clip. copies end/strewn.was/.e3
 - COMMITTED ghatanothoa(+engine stiff, test), tsathoggua, dunwich, rhan. scripts end/ci.sh, end/show.sh. next: bokrug nug shub films
 - all 7 open bodies committed. now: whole motion tests in two halves end/ta.log end/tb.log; then contact sheets of the 38
+- my script by mistake wrote /tmp_a.png and /tmp_b.png at the root of the disk; removal was refused by the safety check: NOT removed, tell in the report
+- looked at: dagon yig outsider oldman: good
+- looked at: nyar (dodge: lead leg still lifts the skirt, kept: a step of 3.2 m), nyar_e, priest_e, umr: good
+- looked at: pit, other gods, shoggoths: good
+- looked at: polyps, haunter: good
