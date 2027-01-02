@@ -213,7 +213,9 @@ describe('the investigator’s sleeves (render/sleeveCloth.ts, sleeveRig.ts)', (
   it('carry every level of his body, each of their points on bones there are, and leave the rest of it as it was', () => {
     const skin = buildFigure('player').skin!;
     const first = skin.names.findIndex((n) => n.startsWith('sleeve'));
-    expect(skin.names.length - first).toBe(2 * SLEEVE_POINTS);
+    const last = first + 2 * SLEEVE_POINTS; // (what comes after them is his collar's: collarRig.ts)
+    expect(skin.names.filter((n) => n.startsWith('sleeve'))).toHaveLength(2 * SLEEVE_POINTS);
+    expect(skin.names.slice(first, last).every((n) => n.startsWith('sleeve'))).toBe(true);
     expect(skin.bones.length).toBe(skin.names.length);
     expect(skin.inverseBind.length).toBe(skin.names.length);
     for (const { object } of (skin.mesh.parent as THREE.LOD).levels) {
@@ -221,7 +223,7 @@ describe('the investigator’s sleeves (render/sleeveCloth.ts, sleeveRig.ts)', (
       let sleeved = 0;
       for (let v = 0; v < aSkinIndex.count; v++) {
         const on = [0, 1, 2, 3].filter((k) => aSkinWeight.getComponent(v, k) > 0);
-        const cloth = on.filter((k) => aSkinIndex.getComponent(v, k) >= first).length;
+        const cloth = on.filter((k) => aSkinIndex.getComponent(v, k) >= first && aSkinIndex.getComponent(v, k) < last).length;
         expect(cloth === 0 || cloth === on.length).toBe(true);
         if (cloth) sleeved++;
         expect([0, 1, 2, 3].reduce((sum, k) => sum + aSkinWeight.getComponent(v, k), 0)).toBeCloseTo(1, 1);
