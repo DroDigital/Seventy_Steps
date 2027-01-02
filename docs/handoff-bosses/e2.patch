@@ -2990,7 +2990,7 @@ index 10c17ce64..cbf6bdddf 100644
      { every: [4, 8], over: 4.2, does: heaved(-11, 20, 18, { hold: 0.15 }) },
      { every: [2.5, 5.5], over: 2.8, does: [{ bones: /^pod[LR][03]_\d$/, turn: [-8, 5, 9], late: 0.06 }] },
 diff --git a/src/data/motion/bosses/shub_niggurath.ts b/src/data/motion/bosses/shub_niggurath.ts
-index 5418969fa..e4b6e2ffe 100644
+index 5418969fa..3909064f4 100644
 --- a/src/data/motion/bosses/shub_niggurath.ts
 +++ b/src/data/motion/bosses/shub_niggurath.ts
 @@ -8,6 +8,7 @@
@@ -3158,7 +3158,7 @@ index 5418969fa..e4b6e2ffe 100644
      ],
    },
    casts: {
-@@ -236,48 +284,63 @@ export const MOTION: Motion = {
+@@ -236,48 +284,65 @@ export const MOTION: Motion = {
      shy: [{ bones: /^hang\d+[abc]$/, deg: 8, reach: 0.2 }],
      light: [{ at: /^(horns|vapour|ropes|roots)$/, share: 0.25 }],
      own: [
@@ -3245,11 +3245,13 @@ index 5418969fa..e4b6e2ffe 100644
 +            ...jarred([{ bones: /^low$/, turn: [9, 0, 0], move: [0, -0.07, 0.04], side: 'own', toward: true, to: 0.95 }, { bones: /^(mid|top)$/, turn: [9, 0, 0], side: 'own', toward: true, to: 0.9 }], 0.08),
 +            streams(-9, 0, 0, { toward: true, from: -0.018, to: 0.4, hold: 0.1 }), // (the horns are left up where she was)
 +            ...splays(17, { hold: 0.45 }), { bones: /^lobe/, turn: [0, 0, 0], size: [0.12, -0.1, 0.12], side: 'own', beats: 2.5, from: 0.08 },
-+            jerks(near, 18, { from: -0.018, to: 0.7, hold: 0.35 }), ...bleats(near, 32, { from: -0.018, to: 0.75, hold: 0.5 }, 7), ...bleats(next, 24, { from: 0.16, to: 0.85 }, 5),
++            ...jarred([jerks(near, 27, { to: 0.7 }), { bones: new RegExp(`^${HEADS[near]}$`), turn: [0, 0, 0], size: [0.14, 0.1, 0.14], side: 'own', to: 0.6 }, ...gapes(near, 40, { to: 0.75 })], 0.8), // (that head is the first to know of it: the heap of her is slow)
++            ...bleats(near, 16, { from: 0.03, to: 0.75, hold: 0.5 }, 7), ...bleats(next, 24, { from: 0.16, to: 0.85 }, 5),
 +          ] },
 +          { at: new RegExp(`^hoof_${k}$`), over: 0.85, does: [ // the hoof rings: she is off it with a start as a goat is, all of her leant away over the far legs, and comes down hard on them again, and that goes up through her and out at the top
 +            ...jarred([...thrown(-17, 0, 0, { toward: true, to: 0.62 }), { bones: /^low$/, turn: [0, 0, 0], move: [0, 0.03, -0.035], side: 'own', toward: true, to: 0.6 }], 0.09),
 +            { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.05, 0], side: 'own', from: 0.52, hold: 0.1 }, ...boils(0.2, { from: 0.5 }), streams(8, 0, 0, { toward: true, from: 0.5, to: 1 }),
++            ...jarred([jerks(near, -19, { to: 0.5 }), ...splays(16, { to: 0.4, late: 0.004 })], 0.75), // (the head over it is thrust down at it, and what hangs about her feet flies up)
 +            ...bleats(near, 28, { from: 0.04, to: 0.5 }, 3), ...bleats(last, 24, { from: 0.55, to: 1 }, 3),
 +          ] },
 +        ];
@@ -3257,7 +3259,7 @@ index 5418969fa..e4b6e2ffe 100644
      ],
    },
    later: [{ from: 1, swells: [ // the cloud has come down: she breathes deeper, and quicker, and it is all about you
-@@ -285,12 +348,12 @@ export const MOTION: Motion = {
+@@ -285,12 +350,12 @@ export const MOTION: Motion = {
      { bones: /^lobe\d+$/, much: 0.1, every: 2.1, late: 0.3 },
    ] }],
    habits: [
