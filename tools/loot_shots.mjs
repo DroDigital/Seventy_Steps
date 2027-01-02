@@ -4,11 +4,11 @@
  *
  *   node tools/loot_shots.mjs <out dir> [options] things|toss:<id>|kill:<foe>[:<id>,<id>]|take:<id>|eye|row|column|far|seen ...
  *
- *   things        each of them at rest, close, on one sheet (the lantern's six oils among them)        eye     all about the investigator, from the game's own camera
+ *   things        each of them at rest, close, on one sheet (the lantern's six oils and the blade's five among them)        eye     all about the investigator, from the game's own camera
  *   row           all of them in rows, near                             column  a star-stone and a shard from near, 14, 30 and 50 metres
  *   toss:<id>     one thrown from a body: a row of frames                take:<id>  one taken up: a row of frames
  *   kill:<foe>    a foe killed before the investigator, from the game's own camera, and what it leaves (what is rolled, or the things named)
- *   far           the twelve strewn 4 to 26 metres ahead, from the game's own camera
+ *   far           all of them strewn 4 to 26 metres ahead, from the game's own camera
  *   seen          how well each is seen from the game's own camera, 6 and 16 metres off: printed as the pixels (of 640x360) it changes plainly
  *                 against the same picture without it, and by how much the ten strongest of them stand out (0..1)
  *
@@ -181,13 +181,13 @@ const TAKES = {
     window.__eye = null;
     stand(start.x, start.z, away);
     clear();
-    const order = ['laudanum', 'reagent', 'rounds', 'potash', 'gold', 'oil', 'leaf', 'copper', 'ruby', 'verdigris', 'star_stone', 'shard'];
+    const first = ['laudanum', 'reagent', 'rounds', 'potash', 'gold', 'oil', 'leaf', 'copper', 'ruby', 'verdigris', 'star_stone', 'shard'];
+    const order = [...first, ...LOOT_IDS.filter((id) => !first.includes(id))]; // (what has been added since: the oils of the lantern and of the blade)
     order.forEach((id, i) => {
-      const on = 4 + i * 2;
+      const on = 4 + i * (22 / (order.length - 1));
       const side = [0.24, -0.42, 0.5, 0.1][i % 4] * on; // (clear of the investigator, who stands left of the middle)
       lay(id, start.x + Math.sin(away) * on - Math.cos(away) * side, start.z + Math.cos(away) * on + Math.sin(away) * side, { yaw: away + 0.4 * i });
     });
-    if (order.length !== LOOT_IDS.length) throw new Error('a thing is missing from the strewn ones');
     await step(60);
     const shot = await shoot(Math.max(1.5, o.zoom), "strewn 4 to 26 m ahead, the game's own camera");
     clear();
