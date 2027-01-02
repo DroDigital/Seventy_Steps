@@ -69,7 +69,7 @@ export const FR_DEATHS: StoryTable = {
     "The dark below a ledge is deeper than it looks. Walk the stone, and keep your feet on it.": "L'obscurité sous une corniche est plus profonde qu'il n'y paraît. Marchez sur la pierre, et gardez-y les pieds.",
     "A bridge with a gap in it is not a bridge. Look for what opens it before you cross.": "Un pont troué n'est pas un pont. Cherchez ce qui l'ouvre avant de traverser.",
     "A well has no bottom a living man has found. Go round it.": "Un puits n'a pas de fond qu'un vivant ait trouvé. Contournez-le.",
-    "Stone takes eight seconds. Break its sight behind a monolith, and it wears off.": "La pierre prend huit secondes. Dérobez-vous à son regard derrière un monolithe, et cela passe.",
+    "Stone takes eight seconds. Break its sight behind a monolith and it wears off; a dose of Reagent drives it out at once.": "La pierre prend huit secondes. Dérobez-vous à son regard derrière un monolithe et cela passe ; une dose de Réactif la chasse aussitôt.",
     "Off the stones the void takes a little of you at every breath. A little insight shows where they stand.": "Hors des pierres, le vide vous prend un peu à chaque souffle. Un peu de discernement montre où elles se trouvent.",
     "It is blind, and struck where it heard you. A shot or a run carries to it; a walk does not.": "Il est aveugle, et frappe là où il entend. Un tir ou une course lui parviennent ; un pas tranquille, non.",
   },

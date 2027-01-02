@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import { AFFINITIES } from '../src/data/affinities';
-import { AFFLICTION_IDS, AILING, GRIT, HARDENS, ON_FOES, ON_HIM, type AfflictionId } from '../src/data/afflictions';
+import { AFFLICTION_IDS, AILING, GRIT, HARDENS, ON_FOES, ON_HIM, REMEDY, type AfflictionId } from '../src/data/afflictions';
 import { ATTACKS, compileAttack } from '../src/data/attacks';
 import { BLOW_AFFLICTIONS, BLOW_LINES } from '../src/data/blowAfflictions';
 import type { MoveDef } from '../src/data/moves';
@@ -222,23 +222,37 @@ describe('on the investigator', () => {
     expect(lost(b.g, b.me, 240, run)).toBeGreaterThan(still * 1.5);
   });
 
-  it('Reagent closes a wound, and burns a poison out for half its good', () => {
-    const { g, me, foe } = start();
-    afflict(g, me, foe, 'bleed');
-    afflict(g, me, foe, 'poison');
-    g.ecs.c.health.get(me)!.hp = 20;
-    let healed = 0;
-    g.events.on('Healed', (e) => void (healed = e.amount));
+  it('a dose of Reagent ends all of them but delirium, empties their gauges, and mends as much as ever', () => {
+    const body = AFFLICTION_IDS.filter((kind) => REMEDY[kind] === 'reagent');
+    expect(AFFLICTION_IDS.filter((kind) => REMEDY[kind] !== 'reagent')).toEqual(['delirium']);
+    const dose = (ill: (g: Game, me: Entity, foe: Entity) => void): { g: Game; me: Entity; healed: number } => {
+      const { g, me, foe } = start();
+      ill(g, me, foe);
+      g.ecs.c.health.get(me)!.hp = 20;
+      let healed = 0;
+      g.events.on('Healed', (e) => void (healed = e.amount));
+      steps(g, 1, press('heal'));
+      steps(g, 90);
+      return { g, me, healed };
+    };
+    const whole = dose(() => {}).healed;
+    for (const kind of body) {
+      const held = dose((g, me, foe) => void afflict(g, me, foe, kind));
+      expect(holds(held.g, held.me, kind), kind).toBe(false);
+      expect(held.healed, `${kind}: as much as one who is well`).toBe(whole);
+      const begun = dose((g, me, foe) => void load(g, me, foe, { kind, load: fullOf(g, me, kind) * 0.8 }));
+      expect(begun.g.ecs.c.ail.get(begun.me)?.load[kind] ?? 0, `${kind}: its gauge`).toBe(0);
+    }
+    const mad = dose((g, me, foe) => void afflict(g, me, foe, 'delirium'));
+    expect(holds(mad.g, mad.me, 'delirium'), 'the mind is for Laudanum').toBe(true);
+  });
+
+  it('a dose turns what was becoming stone to flesh again', () => {
+    const { g } = start();
+    g.reality.petrify = 0.9;
     steps(g, 1, press('heal'));
-    steps(g, 90);
-    expect([holds(g, me, 'bleed'), holds(g, me, 'poison')]).toEqual([false, false]);
-    const sound = start();
-    sound.g.ecs.c.health.get(sound.me)!.hp = 20;
-    let whole = 0;
-    sound.g.events.on('Healed', (e) => void (whole = e.amount));
-    steps(sound.g, 1, press('heal'));
-    steps(sound.g, 90);
-    expect(healed / whole).toBeCloseTo(ON_HIM.poison.dose, 1);
+    steps(g, 60);
+    expect(g.reality.petrify).toBe(0);
   });
 
   it('a burn is rolled out in two rolls, and wears one who stands there by a tenth and more', () => {

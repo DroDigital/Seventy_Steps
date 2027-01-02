@@ -8,7 +8,8 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **Blows that stay with you.** Claws, teeth and blades make you bleed. Spores, venom and tomb-dust poison you, fire catches, the cold slows you, and some songs and stares bring delirium. Each fills a
   gauge beside its sign in the middle of the screen; full, it takes hold, and if you keep clear of more it drains away. Several can have you at once, but fire and frost put each other out. You see it on
   yourself: blood that runs, falls and lies where you walked, flames, rime on your coat, a green sweat.
-- **Each has an answer.** Walk, do not run, while you bleed, and the Reagent closes the wound. Roll a fire out, or step into water. Stand by a flame when you are freezing. Laudanum quiets delirium.
+- **Each has an answer.** A dose of Reagent ends bleeding, poison, fire and frost at once, whatever has hold of you, and heals as much as ever; Laudanum ends delirium. What costs no dose: walk, do not run,
+  while you bleed; roll a fire out, or step into water; stand by a flame when you are freezing. Reagent turns back Ghatanothoa's stone, too.
   What you have withstood often, by your levels, takes longer to take you.
 - **The same happens to them.** A sharp weapon opens wounds of its own accord: the straight razor most often, then the cutlass, the axe, the sword-cane and the espada. A heavy blow does it more often, a
   critical one and a blow in the back always. A small sign beside an enemy's health fills as you go, and each time it has worked, that enemy is harder to take again.

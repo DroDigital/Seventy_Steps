@@ -229,7 +229,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   });
   const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial) => {
     const { geo, row } = geometryOf(ribbons ? { ...plainVerts(lod), ...partVerts(model, lod), aForm: { data: ribbons.form, size: 3 } } : vertsOf(model, i), lod.index, capacity);
-    if (ribbons) softenVeils(geo, ribbons.layers.matter?.kind); // (bent about the body, and less and less there toward their sides)
+    if (ribbons) softenVeils(geo, half ? 'wind' : ribbons.layers.matter?.kind); // (bent about the body, and less and less there toward their sides)
     const mesh = new THREE.Mesh(geo, m);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;

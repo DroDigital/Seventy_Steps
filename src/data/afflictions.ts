@@ -50,10 +50,16 @@ export const TEMPER = {
 } as const;
 export type Temper = keyof typeof TEMPER;
 
+/**
+ * What the investigator takes to be rid of each, its gauge emptied with it (2027-01-02, asked: "all status effects, with the exception of the sanity effect, may be resolved through reagent consumption; the
+ * sanity status may be restored by consuming laudanum in the standard manner"). The dose does all else it does, and mends as much as ever.
+ */
+export const REMEDY: Readonly<Record<AfflictionId, 'reagent' | 'laudanum'>> = { bleed: 'reagent', poison: 'reagent', burn: 'reagent', frost: 'reagent', delirium: 'laudanum' };
+
 /** What it does to the investigator (shares are of their whole health; the difficulty weighs them as it does a foe's blow). */
 export const ON_HIM = {
   bleed: { frames: 360, atOnce: 0.1, second: 0.006, hurried: 2 }, // the blood it costs at once, and the wound's own running after; `hurried`: while they run or roll
-  poison: { frames: 1320, atOnce: 0, second: 0.008, dose: 0.5 }, // `dose`: the share a dose of Reagent mends that burns it out
+  poison: { frames: 1320, atOnce: 0, second: 0.008 },
   burn: { frames: 300, atOnce: 0, second: 0.026, roll: 0.5, out: 60, rain: 2 }, // a roll leaves this share of what is left, and one that leaves fewer frames than `out` puts it out; rain wears it off this much faster
   frost: { frames: 600, atOnce: 0.04, second: 0, breath: 0.6, pace: 0.88 }, // the breath regained, and the pace
   delirium: { frames: 480, atOnce: 0, second: 0, mind: 12, mindSecond: 1.1 }, // sanity at once, and a second

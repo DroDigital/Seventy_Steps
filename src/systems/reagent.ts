@@ -1,17 +1,17 @@
 /**
  * West's Reagent, the investigator's healing: a luminous solution in a syringe. Its move's `item`
- * frame spends a dose and closes wounds (a share of full health) and holds them closed for REAGENT.mend seconds, in
+ * frame spends a dose, ends every affliction of the body (data/afflictions.ts `REMEDY`) and closes wounds (a share of full health), and holds them closed for REAGENT.mend seconds, in
  * which lingering hurts (pools, the void) do no harm; the doses refill on resting and on rising again, and
  * Silver Vials found in the world let it hold more. Pure: no Three.js.
  */
 
 import { t } from '../core/i18n';
 import { MEASURE, REAGENT, SIM } from '../data/tuning';
-import { ON_HIM } from '../data/afflictions';
 import { moveDef } from './actions';
-import { cure } from './afflictions';
+import { remedied } from './afflictions';
 import type { Game } from './components';
 import { doseShare } from './measure';
+import { isCompanion } from './seats';
 
 export function reagentSystem(g: Game): void {
   const id = g.player.id;
@@ -22,9 +22,9 @@ export function reagentSystem(g: Game): void {
   g.player.reagent--; // spent as it takes: a dose cut short by a blow before its item frame is kept
   const h = g.ecs.c.health.get(id)!;
   const share = doseShare(g);
-  cure(g, id, 'bleed'); // it closes a wound...
-  const poisoned = cure(g, id, 'poison'); // ...and burns a poison out, which takes half of it
-  const amount = Math.min(h.max - h.hp, Math.round(h.max * REAGENT.heal * share * (poisoned ? ON_HIM.poison.dose : 1)));
+  remedied(g, id, 'reagent'); // it closes a wound, burns a poison out, and mends what fire and frost have done...
+  if (!isCompanion(g, id)) g.reality.petrify = 0; // ...and what is turning to stone is flesh again (systems/reality.ts; it is the first of two whom that gaze finds)
+  const amount = Math.min(h.max - h.hp, Math.round(h.max * REAGENT.heal * share));
   h.hp += amount;
   g.player.mended = Math.round(REAGENT.mend * SIM.hz); // and holds: lingering hurts do no harm for a while (combat.ts)
   g.events.emit('Healed', { entity: id, amount });

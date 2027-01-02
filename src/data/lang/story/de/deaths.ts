@@ -69,7 +69,7 @@ export const DE_DEATHS: StoryTable = {
     "The dark below a ledge is deeper than it looks. Walk the stone, and keep your feet on it.": "Das Dunkel unter einem Sims ist tiefer, als es aussieht. Geht auf dem Stein, und behaltet die Füße darauf.",
     "A bridge with a gap in it is not a bridge. Look for what opens it before you cross.": "Eine Brücke mit einer Lücke ist keine Brücke. Sucht, was sie öffnet, bevor ihr hinübergeht.",
     "A well has no bottom a living man has found. Go round it.": "Ein Brunnen hat keinen Grund, den ein Lebender gefunden hätte. Geht um ihn herum.",
-    "Stone takes eight seconds. Break its sight behind a monolith, and it wears off.": "Stein braucht acht Sekunden. Entzieht euch seinem Blick hinter einem Monolithen, und es vergeht.",
+    "Stone takes eight seconds. Break its sight behind a monolith and it wears off; a dose of Reagent drives it out at once.": "Stein braucht acht Sekunden. Entzieht euch seinem Blick hinter einem Monolithen, und es vergeht; eine Dosis Reagenz vertreibt es sofort.",
     "Off the stones the void takes a little of you at every breath. A little insight shows where they stand.": "Abseits der Steine nimmt die Leere euch mit jedem Atemzug etwas. Schon ein wenig Einsicht zeigt, wo sie stehen.",
     "It is blind, and struck where it heard you. A shot or a run carries to it; a walk does not.": "Es ist blind und schlug zu, wo es euch hörte. Einen Schuss oder schnelles Laufen hört es, einen ruhigen Schritt nicht.",
   },

@@ -5,10 +5,10 @@ export const EN_AILS = {
   'ail.burn': 'Burning',
   'ail.frost': 'Frostbite',
   'ail.delirium': 'Delirium',
-  'ail.on.bleed': 'Bleeding · To run tears it wider',
-  'ail.on.poison': 'Poisoned · Reagent thins it',
-  'ail.on.burn': 'Burning · Roll to put it out',
-  'ail.on.frost': 'Frozen · Your breath comes back slowly',
+  'ail.on.bleed': 'Bleeding · Reagent closes it, running tears it wider',
+  'ail.on.poison': 'Poisoned · Reagent clears it',
+  'ail.on.burn': 'Burning · Roll, or take Reagent, to put it out',
+  'ail.on.frost': 'Frozen · Reagent or a fire thaws you',
   'ail.on.delirium': 'Delirium · Laudanum clears it',
   'beast.frail': 'Soon taken by {what}.',
   'beast.hardy': 'Slow to take {what}.',
@@ -30,6 +30,6 @@ export const EN_AILS = {
   'guide.title.bladeOils': 'Weapon oils',
   'hint.bladeOils': 'An oil rubbed along the weapon in hand ({coat}) stays on it for a minute, and every blow that lands works it a little deeper: Leech Oil until the wound pours, Oil of Aconite until the blood is poisoned, Phosphorus Oil until it burns, Rime Oil until it freezes, Moon-Tree Oil until the mind goes. {nextCoat} chooses the next one to hand. A second oil wipes off the first; another weapon keeps its own. The Bestiary says what each creature is soon taken by, and what never touches it.',
   'guide.title.ails': 'Bleeding, poison, fire, frost, delirium',
-  'hint.ails': 'Some blows leave more than a wound. A sign in the middle of the screen fills with each of them, and empties again if you are not struck so for a while; full, it takes hold. Bleeding tears a piece out of you at once. Poison wears you down, and your breath comes slowly. Burning is quick and fierce: roll, or stand in water, to put it out. Frost slows you, and every blow lands the harder. Delirium takes your sanity. Reagent stops bleeding and thins poison; Laudanum clears delirium; fire and frost drive each other out.',
+  'hint.ails': 'Some blows leave more than a wound. A sign in the middle of the screen fills with each of them, and empties again if you are not struck so for a while; full, it takes hold. Bleeding tears a piece out of you at once. Poison wears you down, and your breath comes slowly. Burning is quick and fierce: roll, or stand in water, to put it out. Frost slows you, and every blow lands the harder. Delirium takes your sanity. A dose of Reagent ends any of these but delirium, and empties their gauges; Laudanum clears delirium; fire and frost drive each other out.',
 } as const;
 export type AilKey = keyof typeof EN_AILS;

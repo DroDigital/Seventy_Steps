@@ -10,7 +10,7 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { AFFLICTION_IDS, AILING, GRIT, HARDENS, ON_FOES, ON_HIM, TEMPER, type AfflictionId, type Carried, type Stature } from '../data/afflictions';
+import { AFFLICTION_IDS, AILING, GRIT, HARDENS, ON_FOES, ON_HIM, REMEDY, TEMPER, type AfflictionId, type Carried, type Stature } from '../data/afflictions';
 import { DIFFICULTIES } from '../data/tuning';
 import { startMove } from './actions';
 import { temperOf } from './affinity';
@@ -166,6 +166,11 @@ export function cure(g: Game, id: Entity, kind: AfflictionId): boolean {
   const held = !!a.held[kind];
   end(g, id, kind, 'cured');
   return held;
+}
+
+/** `id` is rid of all that `remedy` cures. */
+export function remedied(g: Game, id: Entity, remedy: (typeof REMEDY)[AfflictionId]): void {
+  for (const kind of AFFLICTION_IDS) if (REMEDY[kind] === remedy) cure(g, id, kind);
 }
 
 /** Nothing of any of them is left on `id` (risen, rested, reset). */

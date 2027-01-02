@@ -30,7 +30,9 @@ const SOFT: Soft = {
  */
 const AIRY: Soft = { ...SOFT, past: 0.2, whole: 0.02, bend: [0.03, 0.1], uneven: 0.45, body: 1.7 };
 const CLOUD: Soft = { ...SOFT, past: 0.9, whole: 0, bend: [0.05, 0.16], uneven: 0.85, body: 0.62 };
-const softOf = (kind: string | undefined): Soft => (kind === 'vapour' ? CLOUD : kind && kind in FORM_FX.kinds ? AIRY : SOFT);
+/** The wind about what is itself only half there (a flying polyp): threads of it, and never so much that they make a cloud round the body. */
+const WIND: Soft = { ...AIRY, body: 0.7 };
+const softOf = (kind: string | undefined): Soft => (kind === 'vapour' ? CLOUD : kind === 'wind' ? WIND : kind && kind in FORM_FX.kinds ? AIRY : SOFT);
 
 /** What a point of a strip is made of, as many numbers to a point as `size` says. */
 export interface Veils {

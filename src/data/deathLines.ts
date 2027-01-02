@@ -33,7 +33,7 @@ export const AILINGS: Readonly<Record<AfflictionId, string>> = {
 
 /** What ends an investigator without being a blow of anybody's: the stone a gaze makes of them, the void off its stones, and what the blind god lays where it heard them (2026-12-29: the last two spoke of whatever blow their horror was at). */
 export const ENDS: Readonly<Record<string, string>> = {
-  petrified: 'Stone takes eight seconds. Break its sight behind a monolith, and it wears off.',
+  petrified: 'Stone takes eight seconds. Break its sight behind a monolith and it wears off; a dose of Reagent drives it out at once.',
   void: 'Off the stones the void takes a little of you at every breath. A little insight shows where they stand.',
   heard: 'It is blind, and struck where it heard you. A shot or a run carries to it; a walk does not.',
 };

@@ -10,7 +10,7 @@
  * count). Pure.
  */
 
-import { cure, load } from './afflictions';
+import { load, remedied } from './afflictions';
 import { placeDread } from './placeAura';
 import { boon } from './relics';
 import type { Entity } from '../core/ecs';
@@ -22,6 +22,7 @@ import { inWindow, moveDef } from './actions';
 import { BANDS, isAbsent, isSheltered, type Band, type Game, type Mind, type Toll } from './components';
 import { mindTakes } from './lanternLight';
 import { laudanumMax } from './levels';
+import { standingPilots } from './seats';
 import { aimPoint, playerEye } from './lockOn';
 
 export const bandIndex = (b: Band): number => BANDS.indexOf(b);
@@ -210,7 +211,7 @@ export function sanitySystem(g: Game, dt: number): void {
   if (a.frozen || a.frame !== def?.item || (def.use ?? 'laudanum') !== 'laudanum') return;
   restoreSanity(g, LAUDANUM.sanity); // a fixed draught, however soon after the last (2026-11-29: round 58's dulling of a dose taken again within the minute is gone, asked)
   g.player.steady = Math.round(LAUDANUM.steady * SIM.hz);
-  cure(g, g.player.id, 'delirium');
+  for (const id of standingPilots(g)) remedied(g, id, 'laudanum'); // (a companion's too: the mind is one, and it is the host who swallows for it)
 }
 
 /**
