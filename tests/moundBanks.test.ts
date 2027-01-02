@@ -3,7 +3,7 @@ import { DUNGEON } from '../src/data/tuning';
 import { kitOfRoom } from '../src/world/dungeonKit';
 import type { BoxPart, Part } from '../src/world/dungeonParts';
 import { bankEnds, grounded, outerFace } from '../src/world/moundBanks';
-import { underHill } from '../src/world/moundHill';
+import { hillOf, underHill } from '../src/world/moundHill';
 import { worldLayout, type Dungeon } from '../src/world/placements';
 import { DIRS, rectDistance } from '../src/world/worldMap';
 
@@ -32,6 +32,7 @@ describe('the earth heaped over mound dungeons (round 19: its banks crossed like
   it('two walls meet at each corner the dungeon ends at, and what stops feet at the hill covers it', () => {
     let corners = 0;
     for (const { d, walls } of mounds()) {
+      if (!hillOf(d.layout)) continue; // (2027-01-02: the Stairs of Slumber hang in the gulf of sleep, and no hill is heaped over them: there is nothing to stop feet at)
       const claims = new Map<string, { walls: number; at: [number, number]; out: [number, number] }>();
       for (const p of walls) {
         bankEnds(d.layout, d.parts, p).forEach((end, e) => {
@@ -46,7 +47,7 @@ describe('the earth heaped over mound dungeons (round 19: its banks crossed like
         });
       }
       for (const [key, c] of claims) {
-        if (!d.layout.rooms.some((r) => underHill(d.layout, r) && rectDistance(r.rect, c.at[0], c.at[1]) < 1)) continue; // (the Stairs' halls lie far under theirs)
+        if (!d.layout.rooms.some((r) => underHill(d.layout, r) && rectDistance(r.rect, c.at[0], c.at[1]) < 1)) continue;
         expect(c.walls, `${d.layout.def.id} ${key}`).toBe(2); // two walls meet there, turned apart
         expect(inside(d.parts, c.at[0] + c.out[0], c.at[1] + c.out[1]), `${d.layout.def.id} ${key}`).toBe(true);
         corners++;

@@ -6,6 +6,7 @@
  */
 
 import { CoefficientCombineRule, ColliderDesc, JointAxis, JointData, type ImpulseJoint, type RigidBody } from '@dimforge/rapier3d';
+import type { Rng } from '../../core/rng';
 import { DOLL } from '../../data/dollTuning';
 import { cutCapsule, type DollCapsule, type DollPlan } from './dollPlan';
 import { looseBody, type Fallen, type Thing } from './fallen';
@@ -30,6 +31,8 @@ export interface DollBirth {
   ground: (x: number, z: number) => number;
   /** The parent of each bone. */
   parent: (bone: number) => number;
+  /** Its own chance: how long each joint's muscles hold, and which way it goes when nothing tips it. The same one again is the same fall again. */
+  rng: Rng;
 }
 
 /** Where a blade went through it, as the rest pose has it. */
@@ -207,7 +210,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
       if (s.ups[i] < 0) return;
       const b = plan.bodies[s.of[i]];
       const [lo, hi] = DOLL.muscle.hold;
-      hang(s, i, held(b.bone, plan.bodies[s.of[s.ups[i]]].bone).p, (lo + Math.random() * (hi - lo)) * (b.leg ? DOLL.muscle.legs : 1), 1);
+      hang(s, i, held(b.bone, plan.bodies[s.of[s.ups[i]]].bone).p, (lo + birth.rng() * (hi - lo)) * (b.leg ? DOLL.muscle.legs : 1), 1);
     });
     return s;
   }
@@ -268,7 +271,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
         const on = feet.reduce((sum, b) => [sum[0] + b.translation().x / feet.length, 0, sum[2] + b.translation().z / feet.length] as V, [0, 0, 0] as V);
         const [x, z] = feet.length ? [mid[0] - on[0], mid[2] - on[2]] : [0, 0];
         const l = Math.hypot(x, z);
-        const a = Math.random() * 2 * Math.PI;
+        const a = birth.rng() * 2 * Math.PI;
         s.way = l > 0.03 ? [x / l, 0, z / l] : [Math.sin(a), 0, Math.cos(a)];
       }
       const [first, last] = DOLL.topple.lean;

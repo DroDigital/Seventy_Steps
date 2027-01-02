@@ -10,12 +10,13 @@ import type { V3 } from '../../core/geom';
 import { isAbsent, type Game } from '../../systems/components';
 import { isPilot } from '../../systems/seats';
 import type { Collider } from '../../world/colliders';
-import { waterOver } from '../wading';
+import { waterOver } from '../../systems/wet';
 import { knock, type KnockMatter } from './knocks';
 import { createLimbs } from './limbs';
 
 export const FALLEN = {
   step: 1 / 30, // seconds of falling at the most to a step: a picture takes one, and two if it is slower than thirty a second. (60 steps a second until 2026-12-30. Measured then over 96 falls, one of a thirtieth falls as well as two of a sixtieth: as fast, as soon at rest, a joint open by 5 mm more in its worst step)
+  sees: 0.4, // metres ahead at the most that a thing sees what it is about to meet: as far as the quickest goes in one step
   most: 1 / 15, // ...and to a picture: a hitch is not made up for, and under fifteen pictures a second the dead fall slower. (Six steps to a slow picture made the next one slower still; with only one they fell so slowly, at the pace of a machine that is slow already, that nearly twice as many were falling at once, and it cost as much)
   tile: 4, // metres to a tile of ground
   cells: 16, // ...and so many cells each way across it
@@ -133,7 +134,13 @@ const onThin = (dye: number): number => groups(thinOf(dye), FEET | heavyOf(dye))
 export function createFallen(g: Game): Fallen {
   const world = new World({ x: 0, y: -9.81, z: 0 });
   world.integrationParameters.numSolverIterations = 4;
-  world.integrationParameters.maxCcdSubsteps = 2;
+  /**
+   * A step is never cut in two (2027-01-01, docs/IMPACT.md). With more than one here Rapier cuts it where the first fast thing meets the ground, and what is left after may be
+   * a hundredth of it. A joint draws its two ends together within the step, however short, and no speed is too great for it: so a foot that the hips had pressed 5 cm out of
+   * its joint was drawn back in so short a time that it flew. What is fast is stopped where it meets something instead, and goes on from there in the next step: but it alone,
+   * and not what hangs from it, which tears at the joints too. So each sees what it will meet (`FALLEN.sees`, `looseBody`), and is braked together with its joints.
+   */
+  world.integrationParameters.maxCcdSubsteps = 1;
   const unheard = new EventQueue(true); // nobody reads it: but without one Rapier never asks `hooks` (seen on 2026-12-28, in its source)
   const things = new Set<Thing>();
   const owner = new Map<number, { thing: Thing; i: number }>(); // by a body's handle
@@ -505,4 +512,4 @@ export function createFallen(g: Game): Fallen {
 
 /** A body in the fallen's world at `at`, turned by `q`. */
 export const looseBody = (at: V3, q: { x: number; y: number; z: number; w: number }): RigidBodyDesc =>
-  RigidBodyDesc.dynamic().setTranslation(at.x, at.y, at.z).setRotation(q).setCcdEnabled(true).setCanSleep(true).setLinearDamping(0.12).setAngularDamping(0.6); // (the air, and what is soft in everything: without it a thing rocks for ever)
+  RigidBodyDesc.dynamic().setTranslation(at.x, at.y, at.z).setRotation(q).setCcdEnabled(true).setSoftCcdPrediction(FALLEN.sees).setCanSleep(true).setLinearDamping(0.12).setAngularDamping(0.6); // (the air, and what is soft in everything: without it a thing rocks for ever)
