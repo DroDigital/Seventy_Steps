@@ -1,7 +1,8 @@
 /**
  * Where the lens can stand for the scene of the thing in the night sky (docs/OUTSIDENESS.md 4.2; data/claimLens.ts): behind the investigator, over one shoulder or the other, with
  * nothing between it and him, and nothing before the part of the sky that it is about: no wall, no roof, no hill, and no tree's crown, which has no solid of its own and is reckoned as
- * broad and as high as it is drawn. Streets are narrow: it is tried from as far off as it likes to stand, and then from nearer. Pure: no Three.js.
+ * broad and as high as it is drawn. Streets are narrow: it is tried from as far off as it likes to stand, and then from nearer. And it comes nowhere near what is a sight of its own: a horror's
+ * court, a gate to another land, a place with a light over it (`standsApart`). Pure: no Three.js.
  */
 
 import type { V3, XZ } from '../core/geom';
@@ -12,7 +13,9 @@ import { raycast } from './colliders';
 import { chunkContent } from './chunks';
 import { standingAbout } from './errandSpots';
 import { inlandWater } from './inlandWater';
-import { chunkOf } from './worldMap';
+import { worldLayout } from './placements';
+import { poiSitesOf } from './poiSites';
+import { chunkOf, realmAt } from './worldMap';
 
 /** Over which shoulder, and how many metres behind him. `free`: the share of the sky about the point that is open to it. */
 export interface ClaimPlace {
@@ -32,6 +35,17 @@ const ABOUT: readonly (readonly [number, number])[] = [[-14, 30], [14, 30], [-9,
 /** How much of the sky about it has to be open; and how far the ground under the lens may lie above or below his. */
 const OPEN = 0.66;
 const STEP = { over: 0.55, under: 1.1 } as const;
+/** How many metres he has to be from a court's wall, a gate, and a place with a light of its own (data/pois.ts `fx`); and the lens from the fog that stands in a court's gate. */
+const APART = { court: 24, gate: 26, light: 48, fog: 6 } as const;
+
+/** Whether nothing stands about him that is a sight of its own, and whose light would be in the picture. */
+export function standsApart(him: XZ): boolean {
+  const { arenas, gates } = worldLayout();
+  const near = (p: XZ, metres: number): boolean => Math.abs(p.x - him.x) < metres && Math.abs(p.z - him.z) < metres && Math.hypot(p.x - him.x, p.z - him.z) < metres;
+  if (gates.some((p) => near(p, APART.gate))) return false;
+  if (arenas.some((a) => near(a, 200) && (a.house?.gap(him) ?? Math.hypot(a.x - him.x, a.z - him.z) - a.radius) < APART.court)) return false;
+  return !poiSitesOf(realmAt(him.x, him.z)?.id ?? '').some((p) => p.def.fx && near(p, APART.light));
+}
 
 /** The lens' own place for him at `him`: `back` metres behind him as he faces the point, turned past it by `turn`, `side` metres aside and `up` metres over the ground, which is not let sink far under his own. */
 export function claimEye(ground: (x: number, z: number) => number, him: XZ, back: number, side: number, up: number, turn: number): V3 {
@@ -69,6 +83,7 @@ function tryPlace(w: CollisionWorld, him: XZ, [back, side]: readonly [number, 1 
   const y = w.ground(him.x, him.z);
   const eye = claimEye(w.ground, him, back, CLAIM_LENS.side * side, CLAIM_LENS.up, CLAIM_LENS.turn * side * DEG);
   const land = w.ground(eye.x, eye.z);
+  if (worldLayout().arenas.some((a) => a.house && Math.hypot(a.house.gate.x - eye.x, a.house.gate.z - eye.z) < APART.fog)) return null;
   if (land - y > STEP.over || y - land > STEP.under || (inlandWater(eye.x, eye.z) ?? -Infinity) > land) return null;
   if (raycast(w, { x: him.x, y: y + HEAD, z: him.z }, eye, undefined, 0.35) < 1 || raycast(w, { x: him.x, y: y + 0.6, z: him.z }, eye) < 1) return null; // (a wall behind him, a fence, a cart)
   const sees = ([aside, up]: readonly [number, number]): boolean => raycast(w, eye, along(eye, aside, up, FAR)) >= 1 && raycast(crowns(), eye, along(eye, aside, up, CROWNS)) >= 1;
@@ -77,9 +92,9 @@ function tryPlace(w: CollisionWorld, him: XZ, [back, side]: readonly [number, 1 
   return { side, back, free: point < 1 ? 0.5 * about * point : about };
 }
 
-/** Whether there is most of that sky from one of the places for him at `him`, the `n`th of them: a look at a time, for it is asked while he walks, and all at once would be felt. */
+/** Whether he stands apart, and there is most of that sky from one of the places for him at `him`, the `n`th of them: a look at a time, for it is asked while he walks, and all at once would be felt. */
 export function claimOpens(w: CollisionWorld, him: XZ, n: number): boolean {
-  return (tryPlace(w, him, TRIED[n % TRIED.length]!, crownsOf(w, him))?.free ?? 0) >= OPEN;
+  return standsApart(him) && (tryPlace(w, him, TRIED[n % TRIED.length]!, crownsOf(w, him))?.free ?? 0) >= OPEN;
 }
 
 /**

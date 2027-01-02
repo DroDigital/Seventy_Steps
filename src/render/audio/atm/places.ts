@@ -6,6 +6,7 @@
  * (render/audio/hallAnswer.ts), and a horror's place answering as the fight closes, and as the horror falls. Read-only on the simulation.
  */
 
+import { birdStill } from '../../company/birds';
 import type { V3 } from '../../../core/geom';
 import { FURNISHING, ITEM_STIRS, type Stir } from '../../../data/placeFurnishing';
 import { PLACE as P, type PlaceSpot, type PlaceThing, type Range } from '../../../data/placeSound';
@@ -187,6 +188,7 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
     } else if (t.spot) {
       const { spot, stage } = t.spot;
       t.next = seconds + between(spot.every);
+      if (birdStill(spot.id)) return;
       const st = stage ? state(stage) : spot.when && last ? state(last) : null;
       if (!sounding(spot.when, st) || (stage && st?.engaged && !st.dead && spot.when !== 'fight')) return; // (in a fight nothing calls from the dark)
       const [a, d] = [Math.random() * Math.PI * 2, between(spot.away ?? P.spot.away)];

@@ -17,6 +17,7 @@
  * the same place at the same pitch a few times (`run`) before it is still.
  */
 
+import { birdStill } from '../company/birds';
 import { hourOf, phaseOf } from '../../systems/clock';
 import { spotHour, stillLeft, stillOf } from '../../data/ambienceHours';
 import { SEA_PLACE } from '../../data/ambienceRoles';
@@ -279,6 +280,10 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
         if (seconds < s.next || !playing) continue;
         if (CLAIM_QUIET.calls < 1) { // (nothing calls in that silence, nor for some while after it)
           s.next = seconds + 6 + s.spot.every[0] * Math.random();
+          continue;
+        }
+        if (birdStill(s.spot.set)) {
+          s.next = seconds + 3 + 5 * Math.random(); // (they begin again one after another)
           continue;
         }
         const world = worldOf(playing.a, seconds);

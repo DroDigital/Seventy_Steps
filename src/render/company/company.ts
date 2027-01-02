@@ -7,13 +7,14 @@ import * as THREE from 'three';
 import type { V3 } from '../../core/geom';
 import { COMPANY_DEFS } from '../../data/companyStirs';
 import { noiseNow } from '../../systems/againstSong';
-import { carriedOf, visitNow } from '../../systems/company';
+import { birdsHold, carriedOf, visitNow } from '../../systems/company';
 import type { Game } from '../../systems/components';
 import { hostId } from '../../systems/seats';
 import type { GameAudio } from '../audio/gameAudio';
 import { createCompanySound, type Crash } from './companySound';
 import { Sight } from './footing';
 import { createSameWay } from './goesTheSameWay';
+import { BIRDS } from './birds';
 import { createKitten, type KittenView } from './kitten';
 import { createMidst, type MidstView } from './midst';
 import { createThings } from './things';
@@ -99,6 +100,7 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
     at: () => windows.at() ?? sameWay?.at() ?? null,
     update(camera, time, seen) {
       eye.setFromMatrixPosition(camera.matrixWorld);
+      BIRDS.hold = birdsHold(g);
       midst.update(camera, time, seen);
       kitten.update(camera, time, seen && !midst.on());
       windows.update(eye, time, seen);

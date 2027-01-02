@@ -11,13 +11,12 @@ import { SIM } from '../src/data/tuning';
 import { claimHand, claimNow } from '../src/systems/claim';
 import { phaseOf } from '../src/systems/clock';
 import { isSheltered, type Game } from '../src/systems/components';
-import { createWorldGame, stepGame } from '../src/systems/game';
+import { stepGame } from '../src/systems/game';
 import { spawnCreature } from '../src/systems/creatures';
 import { toggleMount } from '../src/systems/mounts';
 import { snapshot } from '../src/systems/save';
-import { claimPlace, opens } from '../src/world/claimPlace';
-import { worldLayout } from '../src/world/placements';
-import { goTo, record, run } from './worldHelpers';
+import { outside, until } from './claimKit';
+import { record, run } from './worldHelpers';
 
 /**
  * When the thing in the night sky comes, and what it leaves (2027-01-02; docs/OUTSIDENESS.md 4.2, 4.3; systems/claim.ts). How it looks is tests/claimSky.test.ts', how it is played
@@ -27,34 +26,10 @@ const minutes = (g: Game, n: number): void => void (g.overworld!.tally.frames = 
 const phase = (g: Game): number => phaseOf(g.frame / SIM.hz);
 const me = (g: Game) => g.ecs.c.transform.get(g.player.id)!;
 
-/** A place near the hub's sign with a free sky to the southeast, and the game standing there. */
-function outside(): Game {
-  const g = createWorldGame();
-  const sign = worldLayout().signs.find((s) => s.region === 'hub')!;
-  for (let r = 6; r < 120; r += 4) for (let k = 0; k < 8; k++) {
-    const at = { x: sign.x + Math.sin(k * 0.785) * r, z: sign.z + Math.cos(k * 0.785) * r };
-    if (!opens(claimPlace(g.world, at))) continue;
-    goTo(g, at.x, at.z, 0);
-    run(g, 5);
-    g.player.peace = null;
-    g.overworld!.tally.kills = 3;
-    return g;
-  }
-  throw new Error('no free sky near the hub');
-}
 /** Sits him in the saddle of the grey, which he has earned. */
 function rides(g: Game): void {
   g.overworld!.quests.set(MOUNT_QUEST, QUESTS[MOUNT_QUEST]!.stages.length);
   g.player.mount.active = FREE_MOUNT;
-}
-
-/** Runs until it is at this stage, and says how many seconds that took. */
-function until(g: Game, stage: 'hush' | 'scene' | undefined, most = 60): number {
-  for (let i = 0; i < most * SIM.hz; i++) {
-    if (g.overworld!.claiming?.stage === stage) return i / SIM.hz;
-    stepGame(g, emptyInput());
-  }
-  throw new Error(`not ${stage} within ${most} s`);
 }
 
 describe('when the thing in the night sky comes', () => {

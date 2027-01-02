@@ -14,7 +14,7 @@ import { CLAIM } from '../data/claimScene';
 import { CLAIM_AWAY, CLAIM_LEAVES, CLAIM_WHEN } from '../data/claimWhen';
 import { CLAIM as SEEN, ringKey } from '../data/outsideKeys';
 import { CLOCK, SIM, WEATHER } from '../data/tuning';
-import { claimOpens, claimPlace, type ClaimPlace } from '../world/claimPlace';
+import { claimOpens, claimPlace, standsApart, type ClaimPlace } from '../world/claimPlace';
 import { inDungeon } from '../world/terrain';
 import { WAKING_REALMS } from './claimLands';
 import { NIGHT, phaseOf } from './clock';
@@ -173,7 +173,7 @@ export function claimSystem(g: Game): void {
   if (ow.told.has(SEEN)) return;
   const w = watchOf(g);
   if (g.frame % W.looks === 0) w.due = isDue(g, w);
-  if (w.due && g.frame % W.each === 0 && ((sure(g) && w.risen) || claimOpens(g.world, g.ecs.c.transform.get(hostId(g))!.pos, w.looks++))) begin(g); // (so late that it has to come, it comes over the roofs)
+  if (w.due && g.frame % W.each === 0 && ((sure(g) && w.risen && standsApart(g.ecs.c.transform.get(hostId(g))!.pos)) || claimOpens(g.world, g.ecs.c.transform.get(hostId(g))!.pos, w.looks++))) begin(g); // (so late that it has to come, it comes over the roofs)
 }
 
 /** His hand while it comes: in the last of the silence the feet slow down and stand, the saddle goes no further, and nothing else he asks for is done; while it is seen, nothing but to look away. */
