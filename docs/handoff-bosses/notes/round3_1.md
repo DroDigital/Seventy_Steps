@@ -36,3 +36,4 @@
 - zkauba 35 passed, committed. outsider test started
 - outsider armR/armL: holds the struck arm at the shoulder (fit r3fit2), film ou/w4; own test run stopped and restarted
 - outsider committed 9c6ec7947 (41 passed); jaw return slower after that, film ou/w5, tests rerunning with the last check over all eight
+- 20:15 FOUND by the player's lens (wh/z3.png): the apart rule leaves holes in the whisperer's lap, seen at rest. Mending: opt-in SkinStray.closes (new src/render/models/skinClose.ts, two lines in skinStray.ts, one in motionTypes.ts), whisperer only
