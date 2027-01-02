@@ -67,6 +67,7 @@ function writeLine(leaf: HTMLElement, line: PageLine, late: number): void {
   inked(p, line, late);
   if (line.place && (line.struck || !line.note)) el(p, 'small', ` ${line.place}.`);
   if (line.note) el(p, 'small', ` ${typeset(line.note)}`).className = 'since';
+  if (line.until) el(leaf, 'small', typeset(line.until)).className = 'until';
 }
 
 /** A line of it by itself, with no paper under it: what goes pale as somebody is answered well. `still`: it has gone. */

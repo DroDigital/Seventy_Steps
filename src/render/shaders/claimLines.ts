@@ -113,7 +113,7 @@ void main() {
   float toward = 0.25 + 0.75 * smoothstep(-0.3, 0.9, q * sign(vLit.x) * min(1.0, abs(vLit.x) * 1.6));
   float skin = lineNoise(vec2(vAt.w * 0.9, q * 2.2 + vWhat.y * 40.0));
   float vein = exp(-pow((q - 0.7 * (lineNoise(vec2(vAt.w * 0.12, vWhat.y * 55.0)) - 0.5)) * 5.0, 2.0));
-  vec3 thick = uRimHue * edge * toward * (0.35 + 1.0 * skin) * (0.45 + lamp) + uVeinHue * vein * (0.03 + 0.5 * run + 1.1 * beat) * (0.4 + 0.6 * skin);
+  vec3 thick = uRimHue * edge * toward * (0.35 + 1.0 * skin) * (0.45 + lamp) + uVeinHue * vein * (0.012 + 0.4 * run + 1.1 * beat) * (0.4 + 0.6 * skin);
   vec3 light = mix(hair, thick * mix(0.55, 1.0, far), body) * uHow.x;
   float hides = mix(uHides, 1.0, body) * uHow.y * mix(0.6, 1.0, max(far, body));
   float before = body * smoothstep(uNear.x, uNear.y, vWhat.z);
@@ -174,7 +174,8 @@ void main() {
   float glow = exp(-r * 0.5) * 0.16 * own;
   float looks = vStar.x * vStar.x;
   vec3 hue = mix(uFarHue * (0.3 + 0.35 * vStar.z), uStarHue, looks);
-  float light = (core * (0.14 + 0.86 * own) + glow) * mix(0.75, 1.1, looks) * uHow.w * here;
+  float gathers = 4.0 * vStar.x * (1.0 - vStar.x); // as a line runs into its tip, all its light does
+  float light = (core * (mix(0.14, 0.24, looks) + 0.86 * own + 0.5 * gathers) + glow * (1.0 + 2.0 * gathers)) * mix(0.75, 1.1, looks) * uHow.w * here;
   if (light <= 0.002) discard;
   outLight = vec4(hue * light, core * 0.4 * here);
   outKind = vec4(0.0, 0.0, 0.0, core * 0.4 * here);

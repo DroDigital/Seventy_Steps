@@ -32,6 +32,7 @@ export const bookCss = (): string => `
 [data-menu] .book .whose{margin-bottom:var(--rule)}
 [data-menu] .book .pagefoot{margin-top:var(--rule);padding-top:.18em;border-top:.06em solid #2a2148a6;text-indent:0}
 [data-menu] .book .pagefoot small{display:block}
+[data-menu] .book .until{display:block;text-align:right;padding-right:.6em}
 [data-menu] .book.small small{font-size:.9em}
 @media (prefers-reduced-motion:reduce){[data-menu] :is(.book .entry,.paling) *{animation:none!important}}
 @container menu (max-height:440px){[data-menu] .book{padding-bottom:.6em}[data-menu] .book .pagefoot{margin-top:.3em}[data-menu] .call .room{display:none}}`;

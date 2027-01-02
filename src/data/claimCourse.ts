@@ -45,6 +45,8 @@ export interface ClaimNow {
   torn: number;
   shafts: number; // how much of that light comes in shafts between its limbs
   still: number; // how still the stars stand
+  clears: number; // how far the clouds have gone for it
+  other: number; // how much of the whole sky is the night inside its limbs
   night: Rgb; // what the night one sees inside its limbs has over the sky's own
   cloud: Rgb; // what it gives the clouds
   looks: readonly [number, number, number]; // how far the picture's own look has gone over to each of CLAIM_LOOKS
@@ -91,11 +93,11 @@ const CARMINE: Rgb = [0.69, 0.141, 0.204];
 const EMBER: Rgb = [0.95, 0.4, 0.2];
 const NONE: Rgb = [0, 0, 0];
 
-type Led = 'shown' | 'hush' | 'turned' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'zone' | 'gold' | 'carmine' | 'indigo';
+type Led = 'shown' | 'hush' | 'turned' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'clears' | 'other' | 'zone' | 'gold' | 'carmine' | 'indigo';
 const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   shown: [[1, 0], [6, 1], [70, 1], [75, 0]],
-  hush: [[2, 0], [7, 0.9], [60, 1], [68, 0.9], [75, 0]],
-  turned: [[5.5, 1], [9, 0.72], [14, 0.1], [17, 0], [59.9, 0], [60.9, 1]],
+  hush: [[2, 0], [7, 0.9], [60, 1], [61, 0.4], [66, 0.2], [75, 0]],
+  turned: [[5.5, 1], [9, 0.72], [14, 0.1], [17, 0], [59.6, 0], [61.1, 1]],
   open: [[6, 0.02], [14, 0.12], [24, 0.5], [34, 0.86], [42, 1]],
   near: [[10, 0], [24, 0.04], [34, 0.1], [42, 0.18], [54, 0.28]],
   close: [[16, 0], [34, 0.35], [44, 0.8], [54, 1]],
@@ -106,18 +108,20 @@ const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   thread: [[38, 0.25], [47, 0.8]],
   veil: [[10, 0], [24, 0.35], [38, 0.7], [54, 0.7], [58, 0.3], [60.5, 0]],
   tips: [[0, 1], [60, 1], [62, 1.35], [75, 1]],
-  few: [[68, 1], [75, 0]],
+  few: [[65, 1], [74.5, 0]],
   running: [[9, 0], [18, 1], [52, 1], [54.6, 0]],
   beating: [[42, 0], [46, 1], [53.6, 1], [54.6, 0]],
   wide: [[9, 1], [16, 9], [34, 20], [46, 30], [54, 26], [56.4, 2], [57.6, 2], [60, 12], [68, 9], [75, 3]],
   fails: [[10, 3.2], [34, 1.7], [46, 0.9], [60, 0.7]],
   zone: [[16, 90], [40, 110], [42.5, 190], [49, -40]],
-  torn: [[10, 1], [40, 1], [48, 0.45], [60, 0.7]],
+  torn: [[10, 1], [40, 1], [48, 0.45], [57, 0.5], [60.9, 0.04]],
   shafts: [[26, 0], [40, 0.7], [48, 1], [54, 1], [56, 0.3]],
   still: [[53, 0], [55, 1], [66, 1], [75, 0]],
+  clears: [[57, 0], [61, 1], [70, 1], [75, 0]],
+  other: [[59.8, 0], [61.2, 1], [71, 1], [75, 0]],
   gold: [[7, 0], [20, 1]],
   carmine: [[41, 0], [49, 1]],
-  indigo: [[66, 0], [71, 1]],
+  indigo: [[64.5, 0], [68, 1]],
 };
 
 /** It at `t` seconds of its scene. */
@@ -130,8 +134,8 @@ export function claimNow(t: number, still = false): ClaimNow {
     clock,
     shown: at('shown'), hush: at('hush'), turned: at('turned'), open: at('open'), near: at('near'), close: at('close'), swell: at('swell'), solid: at('solid'), roll: still ? 0 : 0.004 * clock,
     lines: at('lines'), hides: at('hides'), thread: at('thread'), veil: at('veil'), tips: at('tips'), few: at('few'),
-    run: clock * 0.085, running: at('running'), heart: clock * 1.05, beating: at('beating'), wide: at('wide'), fails: at('fails'), torn: at('torn'), shafts: at('shafts'), still: at('still'),
-    night: tint([[30, [0.02, 0.02, 0.05]], [44, [0.022, 0.03, 0.095]], [57, [0.01, 0.014, 0.05]]], t),
+    run: clock * 0.085, running: at('running'), heart: clock * 1.05, beating: at('beating'), wide: at('wide'), fails: at('fails'), torn: at('torn'), shafts: at('shafts'), still: at('still'), clears: at('clears'), other: at('other'),
+    night: tint([[30, [0.02, 0.024, 0.07]], [44, [0.012, 0.018, 0.078]], [57, [0.009, 0.014, 0.062]], [61, [0.03, 0.006, 0.014]], [64.5, [0.02, 0.006, 0.014]], [69, [0.02, 0.028, 0.12]], [75, [0.01, 0.014, 0.05]]], t),
     far: tint([[6, PALE], [13, GOLD], [45, GOLD], [49, EMBER], [56, CARMINE]], t),
     out: tint([[6, PALE], [14, [0.74, 0.62, 0.56]], [34, [0.66, 0.5, 0.56]], [41.5, [0.66, 0.5, 0.56]], [43, EMBER], [48, [0.42, 0.07, 0.1]], [56, [0.3, 0.05, 0.08]]], t),
     zone: at('zone'),
@@ -140,10 +144,10 @@ export function claimNow(t: number, still = false): ClaimNow {
     glow: tint([[14, [0.26, 0.2, 0.28]], [34, [0.34, 0.22, 0.36]], [46, [0.5, 0.12, 0.17]], [54, [0.42, 0.08, 0.12]]], t),
     star: tint([[59, PALE], [61, [1, 0.72, 0.5]], [68, [0.95, 0.6, 0.5]], [71, [0.66, 0.68, 1]], [75, PALE]], t),
     point: tint([[8.5, NONE], [13, [1, 0.86, 0.5]], [42, [1.1, 0.9, 0.55]], [50, [1.1, 0.5, 0.26]], [54, [1, 0.4, 0.22]], [55.6, NONE], [57.8, NONE], [60, [0.9, 0.5, 0.3]], [68, [0.8, 0.5, 0.34]], [74, NONE]], t),
-    behind: tint([[5, [1, 1, 1]], [14, [0.6, 0.58, 0.66]], [34, [0.45, 0.4, 0.5]], [46, [0.7, 0.3, 0.34]], [60, [0.6, 0.22, 0.26]], [68, [0.5, 0.3, 0.5]], [75, [1, 1, 1]]], t),
-    air: tint([[9, NONE], [16, [0.2, 0.14, 0.07]], [26, [0.5, 0.34, 0.15]], [36, [0.72, 0.48, 0.2]], [44, [0.7, 0.26, 0.13]], [49, [0.66, 0.13, 0.13]], [54, [0.6, 0.1, 0.12]], [56, [0.1, 0.014, 0.024]], [60, [0.16, 0.025, 0.04]], [68, [0.14, 0.04, 0.08]], [75, NONE]], t),
-    wider: tint([[9, NONE], [18, [0.06, 0.05, 0.13]], [34, [0.12, 0.085, 0.22]], [41, [0.17, 0.08, 0.24]], [48, [0.4, 0.04, 0.1]], [54, [0.36, 0.03, 0.09]], [56, [0.07, 0.009, 0.02]], [60, [0.13, 0.018, 0.035]], [68, [0.1, 0.04, 0.1]], [75, NONE]], t),
-    cloud: tint([[9, NONE], [18, [0.5, 0.38, 0.16]], [34, [0.9, 0.64, 0.3]], [48, [0.62, 0.13, 0.12]], [54, [0.54, 0.09, 0.11]], [56, [0.08, 0.02, 0.02]], [61, [0.34, 0.08, 0.08]], [68, [0.25, 0.1, 0.2]], [75, NONE]], t),
+    behind: tint([[5, [1, 1, 1]], [14, [0.6, 0.58, 0.66]], [34, [0.45, 0.4, 0.5]], [46, [0.7, 0.3, 0.34]], [60, [0.6, 0.22, 0.26]], [65.5, [0.3, 0.14, 0.18]], [69, [0.5, 0.56, 0.9]], [75, [1, 1, 1]]], t),
+    air: tint([[9, NONE], [16, [0.2, 0.14, 0.07]], [26, [0.5, 0.34, 0.15]], [36, [0.72, 0.48, 0.2]], [44, [0.7, 0.24, 0.15]], [49, [0.64, 0.1, 0.165]], [54, [0.58, 0.07, 0.14]], [56, [0.1, 0.014, 0.024]], [60, [0.16, 0.022, 0.03]], [65.5, [0.03, 0.005, 0.007]], [66.5, [0.01, 0.01, 0.03]], [70, [0.05, 0.06, 0.16]], [75, NONE]], t),
+    wider: tint([[9, NONE], [18, [0.06, 0.05, 0.13]], [34, [0.12, 0.085, 0.22]], [41, [0.17, 0.08, 0.24]], [48, [0.4, 0.04, 0.1]], [54, [0.36, 0.03, 0.09]], [56, [0.07, 0.009, 0.02]], [60, [0.13, 0.016, 0.026]], [65.5, [0.03, 0.005, 0.007]], [66.5, [0.01, 0.01, 0.03]], [70, [0.03, 0.04, 0.12]], [75, NONE]], t),
+    cloud: tint([[9, NONE], [18, [0.5, 0.38, 0.16]], [34, [0.9, 0.64, 0.3]], [48, [0.6, 0.1, 0.15]], [54, [0.52, 0.06, 0.125]], [56, [0.08, 0.02, 0.02]], [61, [0.3, 0.05, 0.05]], [66, NONE], [75, NONE]], t),
     looks: [at('gold') * (1 - at('carmine')), at('carmine') * (1 - at('indigo')), at('indigo') * (1 - course([[72, 0], [75, 1]], t))],
   };
 }

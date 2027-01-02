@@ -25,6 +25,7 @@ interface Line {
   lean: number; // the angle at which it leaves, in radians (of a limb: away from the way to him)
   roll: number; // how far it is turned out of its parent's plane (of a limb: about the way to him, clockwise from straight up)
   falls: number; // how heavily it hangs when it has come down
+  great: number; // how many times thicker it is then
   stem: number; // the stem it begins in (-1: none), and the share of its length within which it has left it
   parts: number;
   stray: number; // how far it strays from a clean curve, as roots and veins do...
@@ -46,10 +47,10 @@ interface Line {
  * sky, some over his head, some down behind the land, and to the left over him a great space stays nearly empty.
  */
 const STEMS: readonly { az: number; tilt: number }[] = [{ az: -66, tilt: 76 }, { az: 50, tilt: 70 }, { az: 168, tilt: 62 }];
-interface Limb { stem: number; parts: number; az: number; tilt: number; length: number; bend: number; sweep: number; curl: number; twist: number; radius: number; late: number; kin: number; falls: number }
+interface Limb { great?: number; stem: number; parts: number; az: number; tilt: number; length: number; bend: number; sweep: number; curl: number; twist: number; radius: number; late: number; kin: number; falls: number }
 const LIMBS: readonly Limb[] = [
-  { stem: 0, parts: 0.2, az: -118, tilt: 76, length: 205, bend: 1.5, sweep: 0.9, curl: 2.0, twist: 0.9, radius: 1.1, late: 0.04, kin: 13, falls: 0 }, // the long one: out to the left, and up and round over the whole of the sky
-  { stem: 1, parts: 0.17, az: 34, tilt: 60, length: 165, bend: 1.1, sweep: 1.0, curl: 2.6, twist: -0.8, radius: 1.0, late: 0.14, kin: 11, falls: 1.5 }, // up to the right, and down behind the land there
+  { stem: 0, parts: 0.2, az: -118, tilt: 76, length: 205, bend: 1.5, sweep: 0.9, curl: 2.0, twist: 0.9, radius: 1.1, late: 0.04, kin: 13, falls: 0, great: 2.3 }, // the long one: out to the left, and up and round over the whole of the sky
+  { stem: 1, parts: 0.17, az: 34, tilt: 60, length: 165, bend: 1.1, sweep: 1.0, curl: 2.6, twist: -0.8, radius: 1.0, late: 0.14, kin: 11, falls: 1.5, great: 1.7 }, // up to the right, and down behind the land there
   { stem: 0, parts: 0.12, az: -24, tilt: 50, length: 150, bend: -1.3, sweep: -0.3, curl: -2.4, twist: 0.6, radius: 0.95, late: 0.1, kin: 10, falls: 0 }, // over one's head
   { stem: 2, parts: 0.16, az: -126, tilt: 80, length: 150, bend: -0.5, sweep: 1.2, curl: 3.0, twist: -0.7, radius: 0.72, late: 0.24, kin: 10, falls: 1.0 }, // low to the left, and down there
   { stem: 1, parts: 0.24, az: 88, tilt: 80, length: 170, bend: -0.9, sweep: -0.5, curl: -2.6, twist: 1.0, radius: 0.85, late: 0.18, kin: 11, falls: 0.5 }, // the far one on the right
@@ -120,7 +121,7 @@ export function claimBody(seed = 7): ClaimBody {
       const at = Math.min(p.count - 2, Math.max(1, nearest(p.level, u)));
       const level = p.level + 1;
       const child = add({
-        parent, at, level, falls: 0, stem: -1, parts: 0, stray: spread(0.7, 2.2), ways: spread(1.1, 2.6),
+        parent, at, level, falls: 0, great: 1 + 0.5 * (p.great - 1), stem: -1, parts: 0, stray: spread(0.7, 2.2), ways: spread(1.1, 2.6),
         side: k % 2 === 0 ? 1 : -1,
         length: p.length * (level === 1 ? spread(0.36, 0.72) : spread(0.34, 0.62)) * (1.12 - 0.55 * u),
         from: p.from + p.length * us[p.level]![at]!,
@@ -141,7 +142,7 @@ export function claimBody(seed = 7): ClaimBody {
   for (const l of LIMBS) {
     const limb = add({
       parent: -1, at: 0, level: 0, side: 1, from: 0, length: l.length, lean: (l.tilt * Math.PI) / 180, roll: (l.az * Math.PI) / 180,
-      falls: l.falls, stem: l.stem, parts: l.parts, stray: 0.9, ways: 2.6, bend: l.bend, sweep: l.sweep, curl: l.curl, shut: 5, twist: l.twist, radius: l.radius, seed: r(), late: l.late,
+      falls: l.falls, great: l.great ?? 1, stem: l.stem, parts: l.parts, stray: 0.9, ways: 2.6, bend: l.bend, sweep: l.sweep, curl: l.curl, shut: 5, twist: l.twist, radius: l.radius, seed: r(), late: l.late,
     });
     grow(limb, l.kin);
   }
@@ -342,7 +343,7 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
     const ey = place[end + 1]!;
     const ez = place[end + 2]! - gone;
     const away = Math.hypot(ex, ey, ez) || 1;
-    const sees = ease(now.turned * 1.6 - 0.6 * l.late); // how far this one has turned to him
+    const thick = now.swell * l.radius * (1 + (l.great - 1) * now.close);
     const opened = ease((now.open * 1.8 - l.late) / 0.8);
     for (let i = 0; i < l.count; i++) {
       const j = (l.first + i) * 3;
@@ -353,6 +354,7 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       let wx = way[j]!;
       let wy = way[j + 1]!;
       let wz = way[j + 2]!;
+      const sees = ease(now.turned * 2.1 - 0.6 * l.late - 0.5 * u[i]!); // how far this one has turned to him: its root lets go first, and it runs into its tip
       if (sees > 0) {
         const back = 1 + (left * 0.5) / away; // behind its tip, on his own line of sight
         x += (ex * back - x) * sees;
@@ -365,7 +367,7 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       drawn[at] = x;
       drawn[at + 1] = y;
       drawn[at + 2] = z;
-      drawn[at + 3] = now.swell * l.radius * (0.16 + 0.84 * (1 - u[i]!) ** 0.75) * (l.parent < 0 ? 0.3 + 0.7 * smooth(u[i]! / 0.3) : 1); // (out of a point that has no breadth)
+      drawn[at + 3] = thick * (1 - sees) ** (1 + 2 * (1 - u[i]!)) * (0.16 + 0.84 * (1 - u[i]!) ** 0.75) * (l.parent < 0 ? 0.3 + 0.7 * smooth(u[i]! / 0.3) : 1); // (out of a point that has no breadth)
       const reach = l.length * (i + 1 < l.count ? u[i + 1]! - u[i]! : u[i]! - u[i - 1]!); // the way, as long as the piece it begins: what the cubic between two nodes is made with
       drawn[at + 4] = wx * reach;
       drawn[at + 5] = wy * reach;
@@ -381,7 +383,7 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
     tips[e] = ex;
     tips[e + 1] = ey;
     tips[e + 2] = ez;
-    tips[e + 3] = sees;
+    tips[e + 3] = ease(now.turned * 2.1 - 0.6 * l.late - 0.5);
     tips[e + 4] = l.seed;
     tips[e + 5] = l.level;
     tips[e + 6] = l.radius;

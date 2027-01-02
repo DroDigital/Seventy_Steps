@@ -206,7 +206,7 @@ describe('what is well done', () => {
     expect(lines.slice(0, first - 1).every((l) => !l.left), 'and one line at most is half of it').toBe(true);
     expect(lines.every((l) => !l.by), 'nobody paled it').toBe(true);
     const page = bookPage(g)!.lines;
-    expect(page.flatMap((l, i) => (l.note ? [[i, l.note]] : [])), 'it is said once, at the last of them').toEqual([[lines.filter((l) => l.old).length - 1, t('book.old')]]);
+    expect(page.flatMap((l, i) => (l.until ? [[i, l.until]] : [])), 'it is said once, at the last of them').toEqual([[lines.filter((l) => l.old).length - 1, t('book.old')]]);
     expect(OUTSIDE.page + OUTSIDE.weighs.reduce((a, b) => a + b, 0), 'and the herald is in reach of a full one').toBeGreaterThan(OUTSIDE.herald);
     keepGood(g, keptKey('zadok'));
     expect(outsideness(g), 'from the fullest page one good thing is felt at once').toBe(OUTSIDE.page - GOOD.kept);

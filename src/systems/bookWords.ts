@@ -30,6 +30,7 @@ export interface PageLine {
   step?: true; // one of the three steps: written larger
   slipped?: true; // ...that is struck out, and not by him
   note?: string; // what stands small beside it: since when it has been pale, or that he does not remember it
+  until?: string; // what stands under the last of the lines that have gone pale by themselves
   was?: { ink: number; struck: boolean }; // as it stood when he last held the page open, where it has changed since
 }
 
@@ -111,10 +112,10 @@ export function bookPage(g: Game): BookPage | null {
       const then = before?.find((o) => (l.step ? o.step === l.step : o.deed === l.deed));
       const was = then && (inkOf(then) > inkOf(l) || then.struck !== l.struck) ? { ink: inkOf(then), struck: then.struck } : undefined;
       const slipped = l.step && l.struck && told.has(slippedKey(l.step));
-      const note = slipped ? t('book.slipped') : [sinceWhen(l), l === oldest && t('book.old')].filter(Boolean).join(' ');
+      const note = slipped ? t('book.slipped') : sinceWhen(l);
       return {
         ...(l.step ? { text: t(`book.step${l.step}`), step: true } : { text: story(lineOf(g, l.deed!)), place: placeName(DEEDS[l.deed!]?.realm) }),
-        ink: inkOf(l), struck: l.struck, ...(slipped && { slipped }), ...(note && { note }), ...(was && { was }),
+        ink: inkOf(l), struck: l.struck, ...(slipped && { slipped }), ...(note && { note }), ...(l === oldest && { until: t('book.old') }), ...(was && { was }),
       };
     }),
     foot: [...bookFoot(g), ...(signed(g, 1) || __DEMO__ || ended(g) ? [] : [t('ways.if')])],
