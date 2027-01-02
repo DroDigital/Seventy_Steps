@@ -65,11 +65,17 @@ class Page:
         v = np.where(self.on if v.ndim == 2 else self.on[..., None], v, 0).astype(np.float32)
         return (gaussian_filter(v, sigma) / w) if v.ndim == 2 else np.stack([gaussian_filter(v[..., c], sigma) / w for c in range(v.shape[-1])], -1)
 
+    def folds(self, light, among, wide):
+        """How much lighter or darker each texel is than what of its own stuff (`among`, 0..1) lies `wide` texels about it: the log of it."""
+        light = np.log(np.maximum(light, 0.03))
+        least = np.maximum(among, 1e-3)
+        return light - self.even(light * least, wide) / np.maximum(self.even(least, wide), 1e-4)
+
 
 # The investigator's leathers, as their tint against their light (Oklab's a and b over its L): his belt is of one hide with the strap and the satchel he carries
 # (tools/player/body/surface.py `tan`), his boots the quieter one that is on their own fronts, a little stronger.
 TAN = np.array([0.110, 0.136])
-BOOT = np.array([0.063, 0.102])
+BOOT = np.array([0.068, 0.105])
 # His belt, all round him from the middle of his back (-pi) over his right side to it again: the height of its upper and its lower edge there, by his own height.
 BELT = np.array([[-3.142, 0.6325, 0.6093], [-2.44, 0.6350, 0.6112], [-1.75, 0.6361, 0.6121], [-1.05, 0.6343, 0.6110], [-0.38, 0.6313, 0.6082],
                  [0.40, 0.6290, 0.6069], [1.15, 0.6293, 0.6070], [1.95, 0.6300, 0.6075], [2.60, 0.6318, 0.6085], [3.142, 0.6325, 0.6093]])
@@ -95,7 +101,7 @@ LACE = np.array([0.016, 0.082])
 BROWN = np.array([0.034, 0.056])
 MUD = np.array([0.205, 0.158, 0.108]) * 255
 LEGS = 0.059, -0.015, 0.058  # (how far to either side and how far forward the middle of a trouser leg is below the coat, and how far its cloth is from that)
-BLOTS = 0.50, 0.30
+BLOTS = 0.60, 0.45
 
 
 def dressed(p):
@@ -134,6 +140,15 @@ def cloth(p):
     about = lambda wide: p.even(light * least, wide) / np.maximum(p.even(least, wide), 1e-4)
     blot = about(11) - about(60)
     ok[:, 0] *= np.exp(-(np.where(blot > 0, *BLOTS) * blot * wool)[of])
+    # and as light as they have always been: the generator drew the coat a quarter darker, darkest at his back, which is the side of him one looks at; its folds are drawn a little harder
+    wool, back = wool[of], ramp(0.2, -0.6, p.way[of][:, 2])
+    light = np.zeros(p.on.shape, np.float32)
+    light[of] = ok[:, 0]
+    among = np.zeros(p.on.shape, np.float32)
+    among[of] = np.maximum(wool, felt)
+    fold = np.clip(p.folds(light, among, 14)[of], -0.5, 0.4)
+    ok[:, 0] *= 1 + ((0.30 + 0.07 * back) * wool + 0.12 * felt) * ramp(0.60, 0.34, ok[:, 0])
+    ok[:, 0] *= np.exp(fold * (0.18 * wool + 0.35 * felt))
     p.rgb[of] = shown(ok)
 
 
@@ -144,8 +159,12 @@ def legs(p):
     x, back, far = LEGS
     share = ramp(0.1295, 0.1325, at[:, 1]) * ramp(0.284, 0.276, at[:, 1]) * ramp(far + 0.002, far - 0.002, np.hypot(np.abs(at[:, 0]) - x, at[:, 2] - back))
     ok = lab(p.rgb[of])
-    L = 0.345 * np.power(np.maximum(ok[:, 0], 0.05) / 0.215, 1.15)
-    L = np.minimum(L, 0.50 + 0.35 * (L - 0.50))
+    light, among = np.zeros(p.on.shape, np.float32), np.zeros(p.on.shape, np.float32)
+    light[of], among[of] = ok[:, 0], share
+    fold = np.clip(p.folds(light, among, 16)[of], -0.6, 0.4)
+    L = 0.355 * np.power(np.maximum(ok[:, 0], 0.05) / 0.215, 1.05) * np.exp(0.45 * fold)
+    L = np.minimum(L, 0.46 + 0.45 * (L - 0.46))
+    L = np.maximum(L, 0.27 + 0.35 * (L - 0.27))  # (what had come black at the top of them has no more to show than that it is in the shadow of his coat)
     want = np.column_stack([L, L[:, None] * KHAKI])
     p.rgb[of] = shown(ok + (want - ok) * share[:, None])
 
@@ -198,6 +217,8 @@ def head(p):
     about = (about[which] * weight).sum(1) / weight.sum(1)
     harder = 0.75 * np.clip(light - about, -0.5, 0.30)
     ok[:, 0] = np.where(ok[:, 0] * np.exp(harder) > 0.80, np.maximum(ok[:, 0], 0.80 + 0.35 * (ok[:, 0] * np.exp(harder) - 0.80)), ok[:, 0] * np.exp(harder)) * skin + ok[:, 0] * (1 - skin)
+    ok[:, 0] *= 1 + 0.07 * skin * ramp(0.75, 0.55, ok[:, 0])
+    ok[:, 1:] *= 1 + np.array([0.12, 0.17]) * skin[:, None]  # (weathered: he had come as rosy as a child)
     p.rgb[of] = shown(ok)
 
 
@@ -274,7 +295,19 @@ def leathers(p):
     y = p.at[..., 1]
     # the boots
     of = p.on & (y < 0.135)
-    tinted(p, of, ramp(0.1325, 0.1295, y[of]), BOOT, 1.08)
+    share = ramp(0.1325, 0.1295, y[of])
+    tinted(p, of, share, BOOT, 1.08)
+    light, among = np.zeros(p.on.shape, np.float32), np.zeros(p.on.shape, np.float32)
+    ok = lab(p.rgb[of])
+    light[of], among[of] = ok[:, 0], share
+    L = ok[:, 0] * np.exp(0.35 * np.clip(p.folds(light, among, 14)[of], -0.6, 0.5))
+    behind = ramp(0.1, -0.5, p.way[of][:, 2])
+    L *= 1 - 0.20 * behind * ramp(0.26, 0.36, L)  # (their backs had come paler than their fronts, and pink)
+    want = np.column_stack([L, np.minimum(L, 0.42 + 0.3 * (L - 0.42))[:, None] * BOOT])
+    leather = share * ramp(0.02, 0.04, ok[:, 1] / np.maximum(ok[:, 0], 0.05))
+    ok[:, 0] += (L - ok[:, 0]) * share
+    ok[:, 1:] += (want[:, 1:] - ok[:, 1:]) * (leather * ramp(0.60, 0.48, L))[:, None]
+    p.rgb[of] = shown(ok)
     # the belt: what is outermost at its height, between its edges
     of = p.on & (y > 0.600) & (y < 0.642) & (np.abs(p.at[..., 0]) < 0.16)
     at = p.at[of]
