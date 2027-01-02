@@ -95,6 +95,16 @@ const STATES = {
   stood_held: (l) => l.leaf('stood_held', 'stood.title'),
   stood_journal: (l) => l.leaf('stood_six', 'stood.title', 'journal'),
   stood_journal_one: (l) => l.leaf('stood_one', 'stood.title', 'journal'),
+  // what is sung (src/ui/sungPage.ts): one couplet; half of it, one line drowned; and all ten; the pages that were read aloud; and the lead, with nothing heard yet and with half
+  sung_one: (l) => l.leaf('sung_one', 'sung.title'),
+  sung_half: (l) => l.leaf('sung_half', 'sung.title'),
+  sung_all: (l) => l.leaf('sung_all', 'sung.title'),
+  sung_journal: (l) => l.leaf('sung_half', 'sung.title', 'journal'),
+  diary: (l) => l.leaf('sung_none', 'diary.title'),
+  diary_top: async (l) => { await l.leaf('sung_none', 'diary.title'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); },
+  diary_journal: (l) => l.leaf('sung_none', 'diary.title', 'journal'),
+  lead_sky: async (l) => { l.saved('sung_none'); await l.paused(); await l.click(2, 900); await l.focus(l.story('Between Hydra and Argo Navis').toLowerCase()); await l.wait(500); await l.painted(); },
+  lead_sky_half: async (l) => { l.saved('sung_half'); await l.paused(); await l.click(2, 900); await l.focus(l.story('Between Hydra and Argo Navis').toLowerCase()); await l.wait(500); await l.painted(); },
   ways_sign: (l) => l.waysSign('all'), // the Court's own sign: with one of its two endings to be had, and with neither
   ways_sign_none: (l) => l.waysSign('court'),
   journal_journey: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(1, 600); await l.painted(); },

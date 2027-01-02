@@ -83,6 +83,7 @@ import { questSystem, startQuest } from './quests';
 import { registerHunts } from './hunts';
 import { npcLife } from './npcLife';
 import { claimHand, claimSystem, registerClaim } from './claim';
+import { claimAfterSystem } from './claimAfter';
 import { songSystem } from './claimSung';
 import { influenceSystem } from './influence';
 import { tallManSystem } from './tallMan';
@@ -332,6 +333,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   hookSystem(g);
   claimSystem(g); // the thing in the night sky: when its hour has come (2026-12-28)
   songSystem(g); // ...and what is sung in the nights after (2027-01-02)
+  claimAfterSystem(g); // ...and what it has left in him: whom nobody moves for a while turns to it
   bargeSystem(g); // 2026-12-28: what a roll or a charge goes through gives way before it (breakBlows.ts)
   movementSystem(g, dt);
   fallSystem(g);

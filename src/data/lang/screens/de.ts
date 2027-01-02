@@ -179,7 +179,6 @@ export const DE_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'travel.sleepersStair': 'die Treppe des Schläfers',
   'foe.root': 'Brutwurzel',
   'omen.call': 'Etwas Gewaltiges ruft aus dem Südosten, sehr fern.',
-  'omen.nearer': 'Es ruft wieder, und der Boden antwortet. Es ist nicht mehr so fern.',
   'mounts.name.grey': 'Wagen',
   'mounts.name.chariot': 'Der Geisterwagen',
   'mounts.name.automobile': 'Der messing\u00ADbeschlagene Motorwagen',

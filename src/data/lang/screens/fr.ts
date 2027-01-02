@@ -179,7 +179,6 @@ export const FR_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'travel.sleepersStair': 'l’Escalier du Dormeur',
   'foe.root': 'Racine génitrice',
   'omen.call': 'Quelque chose d’immense appelle du sud-est, très loin.',
-  'omen.nearer': 'Il appelle encore, et le sol répond. Il n’est plus aussi loin.',
   'mounts.name.grey': 'Char',
   'mounts.name.chariot': 'Le Char spectral',
   'mounts.name.automobile': 'L’Automobile cerclée de laiton',

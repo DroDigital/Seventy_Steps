@@ -179,7 +179,6 @@ export const ES_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'travel.sleepersStair': 'la Escalera del Durmiente',
   'foe.root': 'Raíz engendradora',
   'omen.call': 'Algo inmenso llama desde el sureste, muy lejos.',
-  'omen.nearer': 'Llama de nuevo, y el suelo responde. Ya no está tan lejos.',
   'mounts.name.grey': 'Carro',
   'mounts.name.chariot': 'El Carro espectral',
   'mounts.name.automobile': 'El Automóvil de latón',

@@ -201,6 +201,9 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   // the leaf What Is Sung, and the pages of the notebook that were read aloud (docs/OUTSIDENESS.md 4.6; systems/sungPage.ts, ui/sungPage.ts, ui/diaryPage.ts)
   'sung.title': "Lo que se canta",
   'sung.open': "Leer lo que se canta",
+  'sung.first': "He apuntado lo que se cantó. En el diario: Lo que se canta.",
+  'sung.two': "Dos versos más. En el diario: Lo que se canta.",
+  'sung.one': "Un verso más, y un hueco. En el diario: Lo que se canta.",
   'sung.blank': "no oído",
   'sung.note1': "Al final eran palabras.",
   'sung.note2': "Nadie más levantó la vista.",

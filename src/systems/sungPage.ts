@@ -72,7 +72,7 @@ export const wonders = (g: Game): boolean => !!g.overworld?.told.has(CLAIM_PAGE)
 /** ...as the journal says it: its name, and what he would like to know. */
 export const wonderOf = (): { title: string; asks: string } => ({ title: story(CLAIM_LEAD.title), asks: story(CLAIM_LEAD.asks) });
 
-/** At the first rest after that night he has tried to wake, and writes of it. */
+/** At the first rest after that night he has tried to wake, and writes of it. And when a couplet has been sung through (claimSung.ts) a short line says that it is written down. */
 export function registerClaimPage(g: Game): void {
   g.events.on('Rested', () => {
     const told = g.overworld?.told;
@@ -80,5 +80,10 @@ export function registerClaimPage(g: Game): void {
     told.add(CLAIM_PAGE);
     remeasure(g);
     g.events.emit('WroteOfIt', {});
+  });
+  g.events.on('SungThrough', ({ what, by }) => { // (a step's one line is on the page already, or is not understood)
+    if (what !== 'seal') return;
+    const first = RHYME.filter((_, i) => heardCouplet(g, i + 1)).length === 1;
+    g.events.emit('Notice', { text: t(first ? 'sung.first' : by === null ? 'sung.two' : 'sung.one'), mark: 'quill', must: true });
   });
 }

@@ -25,6 +25,8 @@ import { setLock } from './lockOn';
 import { offered } from './offers';
 import { lastStage, setStage, sleepwalk, stepNow, told } from './outsideLever';
 import { lastStanding, setStanding, standsNow } from './standingLever';
+import { claimNow } from './claim';
+import { singNow } from './claimSung';
 import { claim, deed, openHand, turn, type Step } from './outsideness';
 import { makeReady, roadsStand } from './roadLever';
 
@@ -38,7 +40,7 @@ export interface DeveloperCommands {
 }
 
 const LIMIT = 20;
-const PATH: ReadonlySet<string> = new Set(['claim', 'outside', 'step', 'deed', 'turn', 'offers', 'sleepwalk', 'stands', 'roads', 'road', 'open']);
+const PATH: ReadonlySet<string> = new Set(['claim', 'sing', 'outside', 'step', 'deed', 'turn', 'offers', 'sleepwalk', 'stands', 'roads', 'road', 'open']);
 const foes = ENTITIES.filter((d) => d.tier !== 'ally');
 const boss = (id: string): boolean => !!(getEntity(id)?.bossScript || getEntity(id)?.bossVariant?.bossScript);
 
@@ -108,6 +110,8 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
     { command: 'clear', description: 'Remove showcase creatures' },
     ...(g.overworld ? [
       { command: 'claim', description: 'The thing in the night sky has been seen' },
+      { command: 'claim now', description: 'It comes now, if he is out of doors' },
+      ...[1, 2, 3, 4].map((n) => ({ command: `sing ${n}`, description: `Couplet ${n} of what is sung there is heard now` })),
       { command: 'outside', description: "How far along the Tall Man's path" },
       ...Array.from({ length: lastStage(g) + 1 }, (_, n) => ({ command: `outside ${n}`, description: `Put the investigator at stage ${n} of the path` })),
       ...Array.from({ length: Math.max(0, lastStage(g) - 2) }, (_, i) => ({ command: `step ${i + 1}`, description: `Take step ${i + 1} of the path now` })),
@@ -156,6 +160,8 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
     const [arg] = args;
     const n = arg !== undefined && /^\d$/.test(arg) ? Number(arg) : -1;
     if (g.overworld?.ending) return 'An ending has been told: nothing more is written.';
+    if (cmd === 'claim' && arg === 'now') return claimNow(g) ? 'It comes.' : g.overworld?.told.has('claim') ? 'It had been seen before.' : 'Not here: he has to be out of doors in the waking world, and nothing else going on.';
+    if (cmd === 'sing') return singNow(g, n > 0 ? Math.min(4, n) : 0) ? 'It is sung.' : 'Not here: he has to be out of doors, and out of any fight.';
     if (cmd === 'claim') return `${claim(g) ? 'It has been seen.' : 'It had been seen before.'} ${told(g)}`;
     if (cmd === 'outside') {
       if (arg !== undefined && (n < 0 || n > lastStage(g))) return `Usage: outside [0-${lastStage(g)}]`;
@@ -197,7 +203,7 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
   const execute = (line: string): string => {
     const [cmd, ...args] = line.trim().toLowerCase().split(/\s+/);
     if (!cmd) return 'Enter a command, or type help.';
-    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. The Tall Man\'s path: claim; outside [0-5]; step <1-3>; deed <id>; turn <id>; offers; sleepwalk; roads; road <ending>; open hand. The other road: stands [0-5] (these change the save). In your care: care [id]. Showcase creatures grant no rewards or progression.';
+    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. The night sky: claim [now]; sing [1-4]. The Tall Man\'s path: outside [0-5]; step <1-3>; deed <id>; turn <id>; offers; sleepwalk; roads; road <ending>; open hand. The other road: stands [0-5] (these change the save). In your care: care [id]. Showcase creatures grant no rewards or progression.';
     if (cmd === 'where' && !args.length) {
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
       return `Player: ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}.`;

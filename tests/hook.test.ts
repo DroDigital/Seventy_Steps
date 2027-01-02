@@ -18,13 +18,10 @@ describe("the first hour's hook (round 26)", () => {
     g.frame = at(HOOK.first + 1);
     hookSystem(g);
     expect(heard.length).toBe(1);
-    expect(nextOmen(g)?.id).toBe('nearer');
+    expect(heard.map((h) => h.words)).toEqual(OMENS.map((o) => o.words));
+    expect(nextOmen(g)).toBeUndefined(); // (2027-01-02: there was a second, which said that it was nearer; the thing in the night sky has taken its place: tests/claim.test.ts)
     hookSystem(g);
     expect(heard.length).toBe(1); // once
-    g.frame = at(HOOK.second + 1);
-    hookSystem(g);
-    expect(heard.map((h) => h.words)).toEqual(OMENS.map((o) => o.words));
-    expect(nextOmen(g)).toBeUndefined();
   });
 
   it('waits for peace: not in a realm beyond the waking world, nor with someone spoken to', () => {
@@ -46,7 +43,7 @@ describe("the first hour's hook (round 26)", () => {
     for (const o of OMENS) expect(SAMPLE_SETS[o.sound], o.id).toBeDefined();
     const g = createWorldGame();
     g.overworld!.told.add('omen:call');
-    expect(nextOmen(g)?.id).toBe('nearer');
+    expect(nextOmen(g)).toBeUndefined();
   });
 });
 

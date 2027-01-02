@@ -1,0 +1,222 @@
+import { describe, expect, it } from 'vitest';
+import { emptyInput } from '../src/core/input';
+import { wrapAngle } from '../src/core/geom';
+import { CLAIM } from '../src/data/claimScene';
+import { CLAIM_LEAVES, CLAIM_WHEN } from '../src/data/claimWhen';
+import { CLAIM as SEEN, LOOKED_AWAY } from '../src/data/outsideKeys';
+import { SIM } from '../src/data/tuning';
+import { claimHand, claimNow, claimSeen } from '../src/systems/claim';
+import { phaseOf } from '../src/systems/clock';
+import { isSheltered, type Game } from '../src/systems/components';
+import { createWorldGame, stepGame } from '../src/systems/game';
+import { toSave } from '../src/systems/save';
+import { spawnCreature } from '../src/systems/spawn';
+import { allSigns } from '../src/world/placements';
+import { claimPlace, opens } from '../src/world/claimPlace';
+import { worldLayout } from '../src/world/placements';
+import { goTo, record, run } from './worldHelpers';
+
+/**
+ * When the thing in the night sky comes, and what it leaves (2027-01-02; docs/OUTSIDENESS.md 4.2, 4.3; systems/claim.ts). How it looks is tests/claimSky.test.ts', how it is played
+ * tests/claimScene.test.ts'.
+ */
+const minutes = (g: Game, n: number): void => void (g.overworld!.tally.frames = Math.round(n * 60 * SIM.hz));
+const phase = (g: Game): number => phaseOf(g.frame / SIM.hz);
+const me = (g: Game) => g.ecs.c.transform.get(g.player.id)!;
+
+/** A place near the hub's sign with a free sky to the southeast, and the game standing there. */
+function outside(): Game {
+  const g = createWorldGame();
+  const sign = worldLayout().signs.find((s) => s.region === 'hub')!;
+  for (let r = 6; r < 120; r += 4) for (let k = 0; k < 8; k++) {
+    const at = { x: sign.x + Math.sin(k * 0.785) * r, z: sign.z + Math.cos(k * 0.785) * r };
+    if (!opens(claimPlace(g.world, at))) continue;
+    goTo(g, at.x, at.z, 0);
+    run(g, 5);
+    g.player.peace = null;
+    g.overworld!.tally.kills = 3;
+    return g;
+  }
+  throw new Error('no free sky near the hub');
+}
+/** Runs until it is at this stage, and says how many seconds that took. */
+function until(g: Game, stage: 'hush' | 'scene' | undefined, most = 60): number {
+  for (let i = 0; i < most * SIM.hz; i++) {
+    if (g.overworld!.claiming?.stage === stage) return i / SIM.hz;
+    stepGame(g, emptyInput());
+  }
+  throw new Error(`not ${stage} within ${most} s`);
+}
+
+describe('when the thing in the night sky comes', () => {
+  it('not in the first minutes, nor before he has met anything; then, once it has been quiet about him', () => {
+    const g = outside();
+    minutes(g, CLAIM_WHEN.first - 1);
+    run(g, 30 * SIM.hz);
+    expect(g.overworld!.claiming).toBeUndefined();
+    minutes(g, CLAIM_WHEN.first);
+    g.overworld!.tally.kills = 0;
+    run(g, 30 * SIM.hz);
+    expect(g.overworld!.claiming).toBeUndefined();
+    g.overworld!.tally.kills = 1;
+    const coming = record(g, 'Claiming');
+    expect(until(g, 'hush')).toBeLessThan(CLAIM_WHEN.calm + 3);
+    expect(coming).toEqual([{ bearing: CLAIM.bearing }]);
+  });
+
+  it('the night runs on in sight, evenly, to the hour at which the point has come up, and then it stands', () => {
+    const g = outside();
+    expect(claimNow(g)).toBe(true);
+    const began = phase(g);
+    let [last, most, gone] = [began, 0, 0];
+    while (g.overworld!.claiming?.stage === 'hush') {
+      stepGame(g, emptyInput());
+      const went = (phase(g) - last + 1) % 1;
+      [last, most, gone] = [phase(g), Math.max(most, went), gone + went];
+    }
+    expect(gone).toBeGreaterThan(CLAIM_WHEN.runs - 0.01); // (the stars were seen to go)
+    expect(phase(g)).toBeCloseTo(CLAIM_WHEN.hour, 3);
+    expect(most).toBeLessThan(0.006); // no step of it is a jump: two degrees of the sky at the most
+    run(g, 20 * SIM.hz);
+    expect(phase(g)).toBeCloseTo(CLAIM_WHEN.hour, 3);
+  });
+
+  it('whatever weather there was has gone by then', () => {
+    const g = outside();
+    g.overworld!.region = 'arkham';
+    Object.assign(g.overworld!.weather, { kind: 'storm', want: 'storm', amount: 1, until: g.frame + 1e6 });
+    claimNow(g);
+    until(g, 'scene');
+    expect(g.overworld!.weather).toMatchObject({ kind: 'clear', amount: 0 });
+  });
+
+  it('nothing reaches him in it; what hunts about him stands, and turns to the southeast', () => {
+    const g = outside();
+    const { pos } = me(g);
+    const foe = spawnCreature(g.ecs, 'ghoul', { x: pos.x + 9, z: pos.z }, 0);
+    claimNow(g);
+    const from = { ...g.ecs.c.transform.get(foe)!.pos };
+    until(g, 'scene');
+    expect(isSheltered(g)).toBe(true);
+    const it = g.ecs.c.transform.get(foe)!;
+    expect(Math.hypot(it.pos.x - from.x, it.pos.z - from.z)).toBeLessThan(0.6);
+    expect(Math.abs(wrapAngle(it.yaw - CLAIM.bearing))).toBeLessThan(0.1);
+  });
+
+  it('he may walk while the silence falls, and at its end his feet stand of themselves', () => {
+    const g = outside();
+    claimNow(g);
+    const walks = { ...emptyInput(), moveY: 1 };
+    expect(claimHand(g, walks).moveY).toBe(1);
+    const now = g.overworld!.claiming!;
+    now.t = now.lasts - 0.3;
+    now.stops = now.t - 1;
+    expect(claimHand(g, walks).moveY).toBeLessThan(0.5);
+    expect(claimHand(g, { ...walks, pressed: { ...walks.pressed, light: true } }).pressed.light).toBe(false);
+  });
+
+  it('not under a roof, in a talk or in the saddle; a door that he goes in by breaks it off, and then it comes again without another night', () => {
+    const g = outside();
+    minutes(g, 10);
+    g.player.mount.active = 'grey';
+    run(g, 25 * SIM.hz);
+    expect(g.overworld!.claiming).toBeUndefined();
+    g.player.mount.active = null;
+    expect(until(g, 'hush')).toBeGreaterThan(5); // (it has to be quiet about him again first)
+    until(g, 'scene');
+    g.player.listening = 1; // somebody has him after all: no more of it
+    g.overworld!.claiming!.stage = 'hush';
+    const broken = record(g, 'ClaimBroken');
+    run(g, 1);
+    expect([g.overworld!.claiming, broken.length, g.overworld!.told.has(SEEN)]).toEqual([undefined, 1, false]);
+    g.player.listening = null;
+    const hour = phase(g);
+    claimNow(g);
+    until(g, 'scene');
+    expect(Math.abs(phase(g) - hour)).toBeLessThan(0.02);
+  });
+
+  it('comes in the saddle when it has been put off long enough, and sets him down', () => {
+    const g = outside();
+    minutes(g, CLAIM_WHEN.saddle);
+    g.player.mount.active = 'grey';
+    until(g, 'hush', 40);
+    const rides = claimHand(g, { ...emptyInput(), moveY: 1, lookX: 0.2 });
+    expect([rides.moveY, rides.lookX]).toEqual([0, 0.2]); // it will not go on
+    until(g, 'scene');
+    expect(g.player.mount.active).toBeNull();
+  });
+
+  it('whoever has died three times has it at the next rising, over the roofs if there are roofs', () => {
+    const g = outside();
+    g.overworld!.tally.deaths = CLAIM_WHEN.deaths;
+    g.overworld!.tally.kills = 0;
+    run(g, 12 * SIM.hz);
+    expect(g.overworld!.claiming).toBeUndefined();
+    g.events.emit('Respawned', { entity: g.player.id });
+    expect(until(g, 'hush')).toBeLessThan(CLAIM_WHEN.risen + 1.1);
+    until(g, 'scene');
+    expect(g.overworld!.claiming!.place).not.toBeNull();
+  });
+
+  it('nothing of it is in a save until it has been seen', () => {
+    const g = outside();
+    claimNow(g);
+    run(g, 60);
+    expect(JSON.stringify(toSave(g))).not.toMatch(/claiming|"claim/);
+  });
+});
+
+describe('what it leaves', () => {
+  const seen = (away: boolean) => {
+    const g = outside();
+    g.mind.sanity = 90;
+    claimNow(g);
+    until(g, 'scene');
+    run(g, 60);
+    const insight = g.mind.insight;
+    const heard = record(g, 'Claimed');
+    claimSeen(g, away);
+    return { g, heard, gained: g.mind.insight - insight };
+  };
+
+  it('either answer is worth as much; whoever stayed has lost a part of his mind and the rest of the night', () => {
+    const [stayed, away] = [seen(false), seen(true)];
+    expect([stayed.gained, away.gained]).toEqual([CLAIM_LEAVES.insight, CLAIM_LEAVES.insight]);
+    expect([stayed.heard, away.heard]).toEqual([[{ away: false }], [{ away: true }]]);
+    expect([stayed.g.mind.sanity, away.g.mind.sanity]).toEqual([90 - CLAIM_LEAVES.mind, 90]);
+    expect(phase(stayed.g)).toBeCloseTo(CLAIM_LEAVES.hour, 3);
+    expect(phase(away.g)).toBeCloseTo(CLAIM_WHEN.hour, 3);
+    expect([stayed.g.overworld!.told.has(LOOKED_AWAY), away.g.overworld!.told.has(LOOKED_AWAY)]).toEqual([false, true]);
+  });
+
+  it('takes nobody near the breaking of his mind, and never comes twice', () => {
+    const g = outside();
+    g.mind.sanity = CLAIM_LEAVES.floor + 4;
+    claimNow(g);
+    until(g, 'scene');
+    claimSeen(g, false);
+    expect(g.mind.sanity).toBe(CLAIM_LEAVES.floor);
+    expect([...g.overworld!.told].filter((k) => k.startsWith('claim.at:')).length).toBe(1);
+    minutes(g, 60);
+    expect(claimNow(g)).toBe(false);
+    run(g, 40 * SIM.hz);
+    expect(g.overworld!.claiming).toBeUndefined();
+  });
+
+  it('a game that nobody draws goes on by itself, and he has turned to it, and has stepped back half a step', () => {
+    const g = outside();
+    claimNow(g);
+    until(g, 'scene');
+    const from = { ...me(g).pos };
+    run(g, 5 * SIM.hz);
+    expect(Math.abs(wrapAngle(me(g).yaw - CLAIM.bearing))).toBeLessThan(0.02);
+    until(g, undefined, CLAIM_WHEN.over);
+    const to = me(g).pos;
+    const back = (from.x - to.x) * Math.sin(CLAIM.bearing) + (from.z - to.z) * Math.cos(CLAIM.bearing);
+    expect(back).toBeGreaterThan(0.25);
+    expect(back).toBeLessThan(0.45);
+    expect(g.overworld!.told.has(SEEN)).toBe(true);
+  });
+});
+void allSigns;

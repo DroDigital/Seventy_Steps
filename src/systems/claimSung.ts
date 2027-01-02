@@ -18,6 +18,7 @@ import { claimed, outsideStage } from './outsideness';
 import { sealsBroken } from './sealCount';
 import { hostId } from './seats';
 import { fighting, inPlay } from './stirClock';
+import { heardCouplet } from './sungPage';
 
 /** It is being sung now. */
 export interface Singing {
@@ -45,12 +46,6 @@ const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0,
 /** When the second line of a couplet begins, and when its last word is out (seconds). Whoever makes a noise makes it between the two. */
 export const SECOND_LINE: readonly [number, number] = [CLAIM_AGAIN.seal.sings + 12 * CLAIM_AGAIN.seal.beat, CLAIM_AGAIN.seal.sings + 24 * CLAIM_AGAIN.seal.beat];
 
-/** Whether a couplet was heard, to its end or half of it. */
-const had = (g: Game, n: number): boolean => {
-  const { told } = g.overworld!;
-  return told.has(sungKey(n)) || [...told].some((k) => k.startsWith(drownedKey(n)));
-};
-
 /** What is to be sung next, or null: a step's line first, then the couplets in their order. */
 export function nextSong(g: Game): { what: ClaimAgain; n: number } | null {
   const ow = g.overworld;
@@ -58,7 +53,7 @@ export function nextSong(g: Game): { what: ClaimAgain; n: number } | null {
   const stage = outsideStage(g);
   if (stage >= 1 && stage <= SUNG_WHEN.steps && !ow.told.has(stepSungKey(stage))) return { what: 'step', n: stage };
   const seals = Math.min(SUNG_WHEN.couplets, sealsBroken(g));
-  for (let n = 1; n <= seals; n++) if (!had(g, n)) return { what: 'seal', n };
+  for (let n = 1; n <= seals; n++) if (!heardCouplet(g, n)) return { what: 'seal', n };
   return null;
 }
 
@@ -103,15 +98,17 @@ export function songSystem(g: Game): void {
   w.calm = openSky(g) ? w.calm + SUNG_WHEN.looks / SIM.hz : 0;
   if (w.calm < SUNG_WHEN.calm || w.since < SUNG_WHEN.apart) return;
   const next = nextSong(g);
-  if (!next) return;
-  ow.singing = { ...next, t: 0, drowned: null };
-  const lines = next.what === 'seal' ? RHYME[next.n - 1]! : [RHYME[0]![0]];
-  g.events.emit('Sung', { ...next, lines, seconds: CLAIM_AGAIN[next.what].seconds });
+  if (next) sing(g, next);
+}
+
+function sing(g: Game, next: { what: ClaimAgain; n: number }): void {
+  g.overworld!.singing = { ...next, t: 0, drowned: null };
+  g.events.emit('Sung', { ...next, lines: next.what === 'seal' ? RHYME[next.n - 1]! : [RHYME[0]![0]], seconds: CLAIM_AGAIN[next.what].seconds });
 }
 
 /**
  * Somebody makes a noise over it (render/company, systems/company.ts): the voices go under it, and the sky closes. `by` says who, and stands in the margin of the page in place of the line
- * (data/claimPage.ts). False where nothing is being sung, or its last word is out already: then it was heard.
+ * (data/claimPage.ts `DROWNED_BY`). False where nothing is being sung, or its last word is out already: then it was heard.
  */
 export function hushSong(g: Game, by: string): boolean {
   const now = g.overworld?.singing;
@@ -121,17 +118,12 @@ export function hushSong(g: Game, by: string): boolean {
   return true;
 }
 
+/** One is sung now, for whoever builds or shows it (developerCommands.ts): the next that is due, or the one that is named. False where there is no open sky over him. */
+export function singNow(g: Game, n = 0): boolean {
+  const ow = g.overworld;
+  if (!ow || ow.singing || !openSky(g)) return false;
+  return sing(g, n ? { what: 'seal', n } : nextSong(g) ?? { what: 'seal', n: 1 }), true;
+}
+
 /** Seconds into the couplet that is being sung, or null: whoever makes a noise against it waits for its second line (`SECOND_LINE`). */
 export const coupletAt = (g: Game): number | null => (g.overworld?.singing?.what === 'seal' && g.overworld.singing.drowned === null ? g.overworld.singing.t : null);
-
-/** The couplets he has heard, by number, and by whose noise one of them has only its first line. */
-export function heardSongs(g: Pick<Game, 'overworld'>): { n: number; by: string | null; realm: string }[] {
-  const told = [...(g.overworld?.told ?? [])];
-  const out: { n: number; by: string | null; realm: string }[] = [];
-  for (let n = 1; n <= RHYME.length; n++) {
-    const cut = told.find((k) => k.startsWith(drownedKey(n)));
-    if (!cut && !told.includes(sungKey(n))) continue;
-    out.push({ n, by: told.includes(sungKey(n)) ? null : cut!.slice(drownedKey(n).length), realm: told.find((k) => k.startsWith(sungAtKey(n)))?.slice(sungAtKey(n).length) ?? '' });
-  }
-  return out;
-}

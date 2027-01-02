@@ -41,7 +41,10 @@ import { bookTitle } from '../systems/bookWords';
 import { followsUntold } from '../systems/confide';
 import { leavesOf, type Leaf } from '../systems/notebook';
 import { openBook, writeBook } from './bookPage';
+import { openDiary, writeDiary } from './diaryPage';
 import { openStood, writeStood } from './stoodPage';
+import { openSung, writeSung } from './sungPage';
+import { sungPage, wonderOf, wonders } from '../systems/sungPage';
 import { waysPage, writeWays } from './waysOut';
 
 const TABS = (): string[] => [t('journal.tab.quests'), t('journal.tab.journey'), t('journal.tab.docs'), t('journal.tab.guide'), t('journal.tab.bestiary')];
@@ -96,7 +99,7 @@ function steps(host: HTMLElement, g: Game, id: string): void {
   for (let i = Math.max(0, Math.min(at, all.length - 1) - 3); i <= Math.min(at, all.length - 1); i++) box(list, i < at ? 'done' : 'now', i < at ? briefLine(all[i].goal, Infinity) : goalLine(g, all[i].goal, id)); // (what is behind was done in full)
 }
 
-function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => void): void {
+function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => void, openLeaf: (leaf: Leaf) => void): void {
   const begun = Object.keys(QUESTS).filter((id) => !isRoad(id) && stageOf(g, id) !== UNSTARTED); // (the two that carry a way out are written on its own page: waysOut.ts)
   const open = begun.filter((id) => !isDone(g, id));
   const done = begun.filter((id) => isDone(g, id));
@@ -142,8 +145,15 @@ function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => v
     put(row, { kicker: chapter, title: story(lead.title), art: goalArt(g, lead.goal, lead.boss), note: lead.text });
   }
   const ways = waysOut(g);
+  if (ways || wonders(g)) heading(list, t('ways.head'));
+  if (wonders(g)) { // what he goes about with since the night of the thing in the sky: a question, and it leads nowhere (docs/OUTSIDENESS.md 4.6)
+    const leaf = sungPage(g) ? 'sung' : 'diary';
+    const { title: named, asks } = wonderOf();
+    const row = button(list, named, () => openLeaf(leaf), true, t(LEAVES[leaf].open), asks);
+    pictured(row, mark('quill'));
+    put(row, { kicker: t('ways.own'), title: named, subtitle: asks, body: (host) => LEAVES[leaf].write(host, g) });
+  }
   if (ways) { // the page of the ways out of the dream: one line here, whatever stands on it
-    heading(list, t('ways.head'));
     const [now, led] = [ways.parts[0]!, !!currentLead(g)?.road];
     const row = button(list, t('ways.title'), openWays, true, t('ways.open'), now.heading);
     pictured(row, mark('quill'));
@@ -181,6 +191,8 @@ function handedTo(g: Game): Handed[] {
 const LEAVES: Readonly<Record<Leaf, { title(g: Game): string; open: Key; write(host: HTMLElement, g: Game): void; page(g: Game, back: () => void): Page }>> = {
   book: { title: bookTitle, open: 'book.open', write: (host, g) => void writeBook(host, g, true), page: openBook },
   stood: { title: () => t('stood.title'), open: 'stood.open', write: (host, g) => void writeStood(host, g), page: openStood },
+  sung: { title: () => t('sung.title'), open: 'sung.open', write: (host, g) => void writeSung(host, g, true), page: openSung },
+  diary: { title: () => t('diary.title'), open: 'diary.open', write: (host, g) => writeDiary(host, g, true), page: openDiary },
 };
 
 function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, openLeaf: (leaf: Leaf) => void): void {
@@ -240,12 +252,13 @@ function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, ope
 export function journalPage(g: Game, back: () => void, show: (p: Page) => void, at = 0): Page {
   const page: Page = { back, wide: 1120, high: 690, build() {}, get backKeys() { return [keyLayout.journal]; } }; // its own key closes it, as the map's does
   const open = (i: number): void => show(journalPage(g, back, show, i));
+  const openLeaf = (leaf: Leaf): void => show(LEAVES[leaf].page(g, () => show(page)));
   page.build = (p) => {
     title(p, t('journal.title'));
     tabs(p, TABS(), at, open, page);
-    if (at === 0) questsTab(p, g, () => open(0), () => show(waysPage(g, () => show(page))));
+    if (at === 0) questsTab(p, g, () => open(0), () => show(waysPage(g, () => show(page))), openLeaf);
     else if (at === 1) journeyTab(p, g);
-    else if (at === 2) documentsTab(p, g, (name) => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))), (leaf) => show(LEAVES[leaf].page(g, () => show(page))));
+    else if (at === 2) documentsTab(p, g, (name) => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))), openLeaf);
     else if (at === 3) fieldGuideTab(p, g);
     else bestiaryTab(p, g);
     footer(p, at === 1 ? t('journey.standingNote') : at === 4 ? t('journal.creaturesNote') : '\u00a0', back); // (a line kept for a hint on every tab, so that the foot stays where it is from one to the next)

@@ -172,6 +172,7 @@ export interface GameEvents {
   Claimed: { away: boolean }; // ...and has been seen; `away`: he looked away from it
   WroteOfIt: Record<string, never>; // ...and at the first rest since he has tried to wake, and written of it in his notebook (sungPage.ts; the words: data/claimPage.ts)
   Sung: { what: 'seal' | 'step'; n: number; lines: readonly string[]; seconds: number }; // it is sung once more: a seal's couplet, or a step's one line; its words, in English (claimSung.ts)
+  SkyAnswered: Record<string, never>; // he has looked up at it for some seconds, and it has answered: one low note (claimAfter.ts)
   SungCut: { by: string | null }; // ...and the voices go under: somebody makes a noise (`by`: who), or he has gone in or been set upon
   SungThrough: { what: 'seal' | 'step'; n: number; by: string | null }; // ...and it is over, and kept; `by`: whose noise was over the second line of it
   Whispered: { id: string; text: string; where: 'low' | 'margin' }; // a line of the voice (influence.ts)

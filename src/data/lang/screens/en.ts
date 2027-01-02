@@ -189,7 +189,6 @@ export const EN_SCREENS = {
   'travel.sleepersStair': 'the Sleeper\'s Stair',
   'foe.root': 'Spawning Root',
   'omen.call': 'Something vast calls from the south-east, very far off.',
-  'omen.nearer': 'It calls again, and the ground answers. It is not as far as it was.',
   'mounts.name.grey': 'Chariot',
   'mounts.name.chariot': 'The Spectral Chariot',
   'mounts.name.automobile': 'The Brassbound Motor Car',

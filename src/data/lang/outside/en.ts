@@ -201,6 +201,9 @@ export const EN_OUTSIDE = {
   // the leaf What Is Sung, and the pages of the notebook that were read aloud (docs/OUTSIDENESS.md 4.6; systems/sungPage.ts, ui/sungPage.ts, ui/diaryPage.ts)
   'sung.title': "What Is Sung",
   'sung.open': "Read what is sung",
+  'sung.first': "I have written down what was sung. The journal: What Is Sung.",
+  'sung.two': "Two lines more. The journal: What Is Sung.",
+  'sung.one': "One line more, and a gap. The journal: What Is Sung.",
   'sung.blank': "not heard",
   'sung.note1': "It was words, after all.",
   'sung.note2': "Nobody else looked up.",

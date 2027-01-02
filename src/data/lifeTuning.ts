@@ -226,8 +226,8 @@ export const WANDER = {
   stay: 300, // seconds it lasts at the most
 };
 
-/** The first hour's hook (round 26; systems/hook.ts): seconds of play before something vast is first heard, and again. */
-export const HOOK = { first: 150, second: 780 };
+/** The first hour's hook (round 26; systems/hook.ts): seconds of play before something vast is heard, very far off. */
+export const HOOK = { first: 150 };
 
 /** What a page sketches (round 26; systems/survey.ts) and the pale columns over Elder Signs not yet found (render/beacons.ts). */
 export const SURVEY = {

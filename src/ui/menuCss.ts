@@ -11,6 +11,7 @@
 import { DISPLAY, PERIOD, SERIF, STRONG } from './hudKit';
 import { bookCss } from './bookCss';
 import { stoodCss } from './stoodCss';
+import { sungCss } from './sungCss';
 import { waysCss } from './waysCss';
 import { LIGHT, LIGHT_MOVES, LIGHT_STILL, LIT_WORDS, pool, stillThread, threadIn } from './lightLook';
 
@@ -571,7 +572,7 @@ const SAYS = `
 [data-menu][data-brief=line]>.talk-title,[data-menu][data-brief=bare]>:is(.talk-title,.talk-line,.talk-sheet,.talk-note){display:none}`;
 
 /** The page Ways Out of the journal (ui/waysOut.ts). */
-const NOTEBOOK = waysCss() + bookCss() + stoodCss();
+const NOTEBOOK = waysCss() + bookCss() + stoodCss() + sungCss();
 
 /** The developer console (ui/developerConsole.ts). */
 const CONSOLE = `
