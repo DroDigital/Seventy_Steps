@@ -8,6 +8,8 @@
 import { fireDogs } from '../fireBodies';
 import { bowlFire, fireLight } from '../fireSpot';
 import { stormLantern } from '../lampForms';
+import { lifeShown } from '../models/lifeLoad';
+import { roomLife } from '../roomLives';
 import type { Rgb } from '../palette';
 import { soft } from '../roomLedger';
 import type { RoomOwnFn } from '../roomOwn';
@@ -20,8 +22,9 @@ const NIGHT: Rgb = [0.03, 0.035, 0.06];
 const STORM: Rgb = [0.11, 0.12, 0.16];
 const BIRD: Rgb = [0.24, 0.19, 0.14];
 
-/** A whippoorwill sat on a beam at (u, y, v), facing `a`: its mottled body, its flat head, its long tail; it bobs a little now and then. */
+/** A whippoorwill sat on a beam at (u, y, v), facing `a`: alive (render/roomLives.ts); or, where those are not drawn, its mottled body, its flat head, its long tail, bobbing a little now and then. */
 function whippoorwill(L: Loc, u: number, y: number, v: number, a: number, k: number): void {
+  if (lifeShown('whippoorwill')) return roomLife(L.x, 'whippoorwill', u, y, v, a, { minds: 'nothing', size: 0.82 + ((k * 0.618) % 1) * 0.3 });
   const [s, c] = [Math.sin(a), Math.cos(a)];
   const at = (f: number, up: number, side = 0): [number, number, number] => [u + s * f + c * side, y + up, v + c * f - s * side];
   const body = mix(BIRD, [0.36, 0.3, 0.22], (k % 3) * 0.3);
