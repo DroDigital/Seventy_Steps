@@ -205,7 +205,7 @@ function shoot(s: SkyShot): { png: string; mean: number; ms: number } {
 }
 
 /** How one of the wonders is looked at: how far off, from which way round (degrees), how much higher than it, through what lens, which of them (0 the nearest), and how many pictures so many seconds apart. */
-export interface WonderShot { name: string; out: number; bear: number; up: number; fov: number; nth: number; run: number; frames: number; gap: number; land: boolean; walk: number; follow?: boolean }
+export interface WonderShot { name: string; out: number; bear: number; up: number; fov: number; nth: number; run: number; frames: number; gap: number; land: boolean; walk: number; follow?: boolean; rise?: number }
 
 const wading = createWading(g); // (a body in the water rings it)
 let land: WorldScene | null = null;
@@ -264,7 +264,7 @@ async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; me
   camera.fov = w.fov;
   camera.updateProjectionMatrix();
   const over = y - foot.y;
-  const look = { x: it.x - me.x, y: it.y - y, z: it.z - me.z };
+  const look = { x: it.x - me.x, y: it.y + (w.rise ?? 0) - y, z: it.z - me.z };
   aim = (): void => {
     const at = surface(me.x, me.z) + over;
     camera.position.set(me.x, at, me.z);
