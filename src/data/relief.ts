@@ -29,7 +29,7 @@ export const RELIEF: Readonly<Record<string, Relief>> = {
   rlyeh: r(14, 140, 0.7, 0.3), // the risen land's black, wrongly angled ridges
   yuggoth: r(12, 160, 0.4, 0.3), // Yuggoth's terraced fungus hills
   beyond: r(4, 200, 0, 0.5),
-  cloud_summit: r(18, 160, 0.6, 0.25), // the summit's broken shoulders
+  cloud_summit: r(28, 130, 0.72, 0.16), // the summit's broken shoulders
   black_wood: r(10, 130, 0.1, 0.3), // the wood heaves like a body
   pale_lattice: r(3, 220, 0, 0.6),
   piping_dark: r(7, 150, 0.4, 0.4),
