@@ -103,7 +103,8 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
   });
 
   const ahead = (): number => (me.pace > 0.6 ? me.way : Math.atan2(me.x - sight.eye.x, me.z - sight.eye.z));
-  const his = (): V3 => ({ x: me.x, y: me.y + EYES_UP, z: me.z });
+  /** What it looks at when it looks at him: his face, and a third of the way from there to the lens, so that its eyes throw his lantern back where they are seen. */
+  const his = (): V3 => ({ x: me.x + (sight.eye.x - me.x) * 0.34, y: me.y + EYES_UP, z: me.z + (sight.eye.z - me.z) * 0.34 });
   const gap = (w: Walker): number => Math.hypot(w.x - me.x, w.z - me.z);
   const turnTo = (w: { x: number; z: number }, p: { x: number; z: number }): number => Math.atan2(p.x - w.x, p.z - w.z);
   /** Towards him, and a little towards the lens, so that its face is seen. */

@@ -29,8 +29,8 @@ export const AFTER = {
   aside: 11, // ...to within so many degrees to either side...
   up: 9, // ...with the camera turned up by so many at the least
   calms: 7, // what it gives his mind back
-  // seconds nobody moves him before he turns to it: by the stage of the tall man's path, and by the step of the other road (0: not at all)
-  idle: { nearer: [38, 32, 24, 17, 11, 0], among: [38, 45, 60, 85, 120, 0] },
+  // seconds nobody moves him before he turns to it, by the stage of the tall man's path; and how many times as long that is at each step of the other road (0: not at all)
+  idle: { nearer: [0, 32, 24, 17, 11, 0], among: [1, 1.4, 1.9, 2.7, 3.8, 0] },
   turns: 0.55, // radians a second
 } as const;
 
@@ -52,7 +52,7 @@ export function pointIsUp(g: Game): boolean {
 }
 
 /** How long he stands before he turns to it, or 0: he does not. */
-export const idleFor = (g: Game): number => (standingAt(g) >= 2 ? AFTER.idle.among[standingAt(g)]! : AFTER.idle.nearer[outsideStage(g)]!);
+export const idleFor = (g: Game): number => AFTER.idle.nearer[outsideStage(g)]! * AFTER.idle.among[standingAt(g)]!;
 
 /** Where his face goes while nobody moves him: up to the point, down to the floor, or nowhere. */
 export function idleGaze(g: Game): 'up' | 'down' | null {
