@@ -1,0 +1,15 @@
+# s_court: piping_dark and court_centre (branch wip/a_low, port 5196)
+- [09:58] Began. Read all briefs, kn_yan example, engine. Viewer copied to s_court/t (run from there: `cd $S/s_court; node t/run.mjs $PWD/t/view.mjs <realm> <out.png> land|alone ...`).
+- Tiles: piping_dark x 5632..6144 z 3584..4096 (chunks 88..95, 56..63); court_centre x 7680..8192 z 3584..4096 (chunks 120..127, 56..63).
+- [10:12] Engine additions (additive): data/plantings.ts Mass/masses/sight/bands.swirl; world/masses.ts; planting.ts bandAt swirl; turned.ts Skin.flutter; groves.ts calls layMasses first. To do: render/ownStones.ts forms (organ,pipe,fallen,greatpipes; tier,rib,drum), propShapes dispatch, then plantings & families.
+- [10:25] ownStones.ts forms built & seen (props1.png good; ribs winding mended). forms/piping_dark.ts written (reed stubble litter rush horn gourd bladders pipes); next data, then court.
+- [10:30] forms+data court_centre written, first alone sheet c1.png. Piping a2.png reads very strong already
+- [10:40] yaw in both viewers is in DEGREES. relief raised both; studio s1 running (st.sh)
+- [10:50] s1.png studio round 1 DONE: both superb. Next: more organs by road, ash rosettes fewer/bigger/darker, then motion run s2 (frames)
+- [10:55] s2.png = motion rows (piping, court) running; docs (FLORA_OUTER two sections, FLORA masses line) written, uncommitted. Roads in court are ~100 m only, so masses come by rounds and per km2. Then: tests list, before pics, plant_shots
+- [11:06] s2 motion seen: danced good (treaders step from foot to foot), breathed mended (bell's lip still, neck fills), own pipes brighter. a4.png superb. Now studio s3 (3rd round), then tests: plantings plantForms plantWays propLooks worldgen arenas gates roads demoLeak; then plant_shots; then StructuredOutput
+- [11:19] s3 still queued; tests1.sh chained after it (t1.log, t2.log)
+- [11:31] tests chain restarted (t1,t2); then s4 studio final + plant_shots
+- [11:45] t1,t2 all pass but plantForms(2, mended) and propsApart (logs, mended: set 'raft'); t3 reruns; then s4 by chain2.sh
+- [12:11] chain3.sh: t3 (tests after mends) then s4 (6 stills timed + s4breath, s4dance rows). Then StructuredOutput; plant_shots only if queue allows
+- [12:21] t/chk.mjs: both mended faults verified by the tests' own rule (light node run). Official t3 still queued

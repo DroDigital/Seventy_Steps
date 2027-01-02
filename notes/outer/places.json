@@ -1,0 +1,536 @@
+{
+ "beyond": {
+  "area": [
+   3,
+   7,
+   1,
+   1
+  ],
+  "signs": [
+   {
+    "id": "beyond_threshold",
+    "x": 1792,
+    "z": 3632
+   },
+   {
+    "id": "beyond_shore",
+    "x": 1866,
+    "z": 3980
+   },
+   {
+    "id": "beyond_first",
+    "x": 1795,
+    "z": 3717
+   }
+  ],
+  "gates": [
+   {
+    "id": "beyond_gate",
+    "x": 1736,
+    "z": 3616
+   },
+   {
+    "id": "beyond_cloud",
+    "x": 1832,
+    "z": 4046
+   }
+  ],
+  "tomes": [
+   {
+    "id": "Carter's Pocket Notebook",
+    "x": 1760,
+    "z": 3662
+   },
+   {
+    "id": "Erich Zann's Score",
+    "x": 1672,
+    "z": 3822
+   },
+   {
+    "id": "Cartridges: beyond 1",
+    "x": 1764,
+    "z": 3659
+   },
+   {
+    "id": "Cartridges: beyond 2",
+    "x": 1676,
+    "z": 3819
+   },
+   {
+    "id": "The Tally of the Terraces",
+    "x": 1889,
+    "z": 3700
+   },
+   {
+    "id": "Reliquary: ultimate_void/nadir",
+    "x": 1726,
+    "z": 3717
+   },
+   {
+    "id": "Cartridges: ultimate_void/nadir",
+    "x": 1730,
+    "z": 3717
+   },
+   {
+    "id": "The Silver Key's Inscription",
+    "x": 1826,
+    "z": 3723
+   },
+   {
+    "id": "Echoes: rue_dauseil/second_flight",
+    "x": 1614,
+    "z": 3862
+   },
+   {
+    "id": "Cartridges: rue_dauseil/second_flight",
+    "x": 1614,
+    "z": 3858
+   },
+   {
+    "id": "Silver Vial of the Viol",
+    "x": 1616,
+    "z": 3892
+   }
+  ],
+  "arenas": [
+   {
+    "id": [ "zkauba"
+    ],
+    "x": 1976,
+    "z": 3704,
+    "r": 24
+   }
+  ],
+  "spawns": [
+   {
+    "id": "boss:zkauba",
+    "x": 1976,
+    "z": 3704
+   },
+   {
+    "id": "room:ultimate_void:first_gate:0",
+    "x": 1792,
+    "z": 3701
+   },
+   {
+    "id": "room:ultimate_void:drift:0",
+    "x": 1780,
+    "z": 3720
+   },
+   {
+    "id": "room:ultimate_void:spheres:0",
+    "x": 1760,
+    "z": 3715
+   },
+   {
+    "id": "room:ultimate_void:nadir:0",
+    "x": 1725,
+    "z": 3723
+   },
+   {
+    "id": "room:ultimate_void:nadir:1",
+    "x": 1725,
+    "z": 3718
+   },
+   {
+    "id": "room:ultimate_void:nadir:2",
+    "x": 1731,
+    "z": 3718
+   },
+   {
+    "id": "room:ultimate_void:lattice:lurk:0",
+    "x": 1809,
+    "z": 3719
+   },
+   {
+    "id": "boss:umr_at_tawil",
+    "x": 1792,
+    "z": 3768
+   },
+   {
+    "id": "room:rue_dauseil:street:0",
+    "x": 1616,
+    "z": 3809
+   },
+   {
+    "id": "room:rue_dauseil:lodging:0",
+    "x": 1651,
+    "z": 3810
+   },
+   {
+    "id": "room:rue_dauseil:lodging:1",
+    "x": 1651,
+    "z": 3815
+   }
+  ],
+  "shortcuts": [
+   {
+    "id": "rue_dauseil:first_flight>street",
+    "x": 1616,
+    "z": 3820
+   }
+  ]
+ },
+ "cloud_summit": {
+  "area": [
+   5,
+   7,
+   1,
+   1
+  ],
+  "signs": [
+   {
+    "id": "cloud_sign",
+    "x": 2710,
+    "z": 3708
+   }
+  ],
+  "gates": [
+   {
+    "id": "cloud_in",
+    "x": 2656,
+    "z": 3632
+   },
+   {
+    "id": "cloud_out",
+    "x": 2990,
+    "z": 4046
+   }
+  ],
+  "tomes": [
+   {
+    "id": "Barzai's Last Page",
+    "x": 2630,
+    "z": 3844
+   },
+   {
+    "id": "Atal's Warning",
+    "x": 2980,
+    "z": 3774
+   },
+   {
+    "id": "Cartridges: cloud_summit 1",
+    "x": 2634,
+    "z": 3841
+   },
+   {
+    "id": "Cartridges: cloud_summit 2",
+    "x": 2984,
+    "z": 3771
+   },
+   {
+    "id": "Atal’s Account of Barzai",
+    "x": 2856,
+    "z": 3801
+   }
+  ],
+  "arenas": [
+   {
+    "id": [ "other_gods"
+    ],
+    "x": 2860,
+    "z": 3884,
+    "r": 24
+   }
+  ],
+  "spawns": [
+   {
+    "id": "boss:other_gods",
+    "x": 2860,
+    "z": 3884
+   }
+  ]
+ },
+ "pale_lattice": {
+  "area": [
+   9,
+   7,
+   1,
+   1
+  ],
+  "signs": [
+   {
+    "id": "lattice_vertex",
+    "x": 4864,
+    "z": 3708
+   }
+  ],
+  "gates": [
+   {
+    "id": "lattice_in",
+    "x": 4864,
+    "z": 3628
+   },
+   {
+    "id": "lattice_out",
+    "x": 5048,
+    "z": 4046
+   }
+  ],
+  "tomes": [
+   {
+    "id": "Carter's Margin",
+    "x": 4738,
+    "z": 3884
+   },
+   {
+    "id": "Inscription on a Prism",
+    "x": 5008,
+    "z": 3814
+   },
+   {
+    "id": "Cartridges: pale_lattice 1",
+    "x": 4742,
+    "z": 3881
+   },
+   {
+    "id": "Cartridges: pale_lattice 2",
+    "x": 5012,
+    "z": 3811
+   },
+   {
+    "id": "A Note on the Prisms",
+    "x": 4860,
+    "z": 3821
+   }
+  ],
+  "arenas": [
+   {
+    "id": [ "ancient_ones"
+    ],
+    "x": 4864,
+    "z": 3894,
+    "r": 24
+   }
+  ],
+  "spawns": [
+   {
+    "id": "boss:ancient_ones",
+    "x": 4864,
+    "z": 3894
+   }
+  ]
+ },
+ "piping_dark": {
+  "area": [
+   11,
+   7,
+   1,
+   1
+  ],
+  "signs": [
+   {
+    "id": "flute_rest",
+    "x": 5772,
+    "z": 3714
+   }
+  ],
+  "gates": [
+   {
+    "id": "flute_in",
+    "x": 5712,
+    "z": 3632
+   },
+   {
+    "id": "flute_out",
+    "x": 6082,
+    "z": 4046
+   }
+  ],
+  "tomes": [
+   {
+    "id": "A Bandmaster's Complaint",
+    "x": 5702,
+    "z": 3924
+   },
+   {
+    "id": "A Finger-Chart for a Tune Without End",
+    "x": 5912,
+    "z": 3744
+   },
+   {
+    "id": "Cartridges: piping_dark 1",
+    "x": 5706,
+    "z": 3921
+   },
+   {
+    "id": "Cartridges: piping_dark 2",
+    "x": 5916,
+    "z": 3741
+   },
+   {
+    "id": "A Choirmaster’s Instruction",
+    "x": 5892,
+    "z": 3880
+   }
+  ],
+  "arenas": [
+   {
+    "id": [ "daemon_pipers"
+    ],
+    "x": 5962,
+    "z": 3884,
+    "r": 24
+   }
+  ],
+  "spawns": [
+   {
+    "id": "boss:daemon_pipers",
+    "x": 5962,
+    "z": 3884
+   }
+  ]
+ },
+ "spheres": {
+  "area": [
+   13,
+   7,
+   1,
+   1
+  ],
+  "signs": [
+   {
+    "id": "spheres_shore",
+    "x": 6856,
+    "z": 3708
+   }
+  ],
+  "gates": [
+   {
+    "id": "spheres_in",
+    "x": 6912,
+    "z": 3628
+   },
+   {
+    "id": "spheres_out",
+    "x": 7086,
+    "z": 4046
+   }
+  ],
+  "tomes": [
+   {
+    "id": "A Leaf of the Gate",
+    "x": 6746,
+    "z": 3854
+   },
+   {
+    "id": "Wilbur's Cipher",
+    "x": 7086,
+    "z": 3794
+   },
+   {
+    "id": "Cartridges: spheres 1",
+    "x": 6750,
+    "z": 3851
+   },
+   {
+    "id": "Cartridges: spheres 2",
+    "x": 7090,
+    "z": 3791
+   },
+   {
+    "id": "On Gates, and the One Who Is a Gate",
+    "x": 6902,
+    "z": 3824
+   }
+  ],
+  "arenas": [
+   {
+    "id": [ "yog_sothoth"
+    ],
+    "x": 6906,
+    "z": 3904,
+    "r": 34
+   }
+  ],
+  "spawns": [
+   {
+    "id": "boss:yog_sothoth",
+    "x": 6906,
+    "z": 3904
+   }
+  ]
+ },
+ "court_centre": {
+  "area": [
+   15,
+   7,
+   1,
+   1
+  ],
+  "signs": [
+   {
+    "id": "beyond_court",
+    "x": 7936,
+    "z": 3714
+   }
+  ],
+  "gates": [
+   {
+    "id": "court_in",
+    "x": 7936,
+    "z": 3628
+   }
+  ],
+  "tomes": [
+   {
+    "id": "A Night-Gaunt's Tally",
+    "x": 7750,
+    "z": 3794
+   },
+   {
+    "id": "The Court's Roll",
+    "x": 8130,
+    "z": 3784
+   },
+   {
+    "id": "Cartridges: court_centre 1",
+    "x": 7754,
+    "z": 3791
+   },
+   {
+    "id": "Cartridges: court_centre 2",
+    "x": 8134,
+    "z": 3781
+   },
+   {
+    "id": "A Dreamer’s Note on the Court",
+    "x": 7826,
+    "z": 3825
+   },
+   {
+    "id": "A Handbill",
+    "x": 8056,
+    "z": 3838
+   }
+  ],
+  "arenas": [
+   {
+    "id": [ "azathoth"
+    ],
+    "x": 7830,
+    "z": 3914,
+    "r": 44
+   },
+   {
+    "id": [ "nyarlathotep"
+    ],
+    "x": 8052,
+    "z": 3914,
+    "r": 30
+   }
+  ],
+  "spawns": [
+   {
+    "id": "boss:azathoth",
+    "x": 7830,
+    "z": 3914
+   },
+   {
+    "id": "boss:nyarlathotep",
+    "x": 8052,
+    "z": 3914
+   }
+  ]
+ }
+}

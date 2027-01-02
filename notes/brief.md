@@ -1,0 +1,44 @@
+# Brief for everyone who works on the skies, wonders and grounds (read it whole first)
+
+The author's request, in their words: "Review and Refine the Dreamlands by e.g. incorporating floating, non-hostile, glowing jellyfish fauna [...] and other fitting additional elements to increase the region's aesthetic appeal and dreamlike quality. Do the same to all other regions by identifying which additions (or changes) would significantly improve visuals that also support the lore. Also review every regions overall sky design in depth and improve or change it dramatically in every way." and "While you're at it, also dramatically improve all open world ground textures of every region in every way."
+
+Much is built already (commit 783a3f498 on branch claude/wonderful-meitner-33uooz). You have one well-bounded part of the rest.
+
+## Where you work
+- Only in your own worktree (its path and port are in your task). It has its own local branch and a dev server already running on its port (`http://127.0.0.1:<port>`). `node_modules` there is a link to the main one. Use absolute paths: your shell falls back to another folder between calls.
+- Never touch `/home/user/Seventy_Steps` (the main tree), `/home/user/before` (the game as it was, served at http://127.0.0.1:5174, for "before" pictures), or another worktree. Never push, never open a pull request, never fetch or merge, never message other sessions, never start or stop anything you did not start. No paid generators (Tripo, ElevenLabs).
+- Commit to your local branch as you go, and at the end. End each commit message with the text of `/tmp/claude-0/s/642189531854/scratchpad/trailer.txt`. Do not edit docs/DECISIONS.md, CHANGELOG.md, docs/MAP.md, docs/TOOLS.md, docs/SKIES.md (the coordinator writes them) unless your task says so: put what belongs there into your final report.
+- The machine has four cores for seven workers. EVERY command that draws in a browser or runs more than a couple of tests goes through the queue: `/tmp/claude-0/s/642189531854/scratchpad/slot.sh <command>`. Keep a command under ten minutes. Editing a file reloads a page that is being photographed: do not edit while your own picture is being taken.
+- `export PLAYWRIGHT_MODULE=/opt/node-tools/node_modules/playwright/index.mjs`. Never install a browser. Scratch files and pictures go to your own folder under `/tmp/claude-0/s/642189531854/scratchpad/<your name>/`.
+
+## How to see things
+- `node tools/sky_studio.mjs <out.png> --url http://127.0.0.1:<port> [--views n,e,s,w,up,top,ring,moon,away,place,dusk,p:yaw:pitch[:up[:fov]]] [--phase .35] [--weather clear|rain|storm] [--mind] [--t] [--cols 3] [--width 640] <region>...|all`: a sky in a second or two each. Wonder views: `w:<name>[:<out>[:<bear>[:<up>[:<fov>[:<nth>]]]]]`, with `--run s`, `--frames n`, `--gap s` (a row of frames: judge motion by it). The studio has no props of the game (trees, houses) unless it builds them.
+- `node tools/ground_studio.mjs <out.png> --url ... [--views feet,eye,over,slope,road,shore | kind:up:down[:fov[:round]]] [--nth] [--phase .35] [--wet] [--lantern 1] [--cols] [--width] <region>...|all`: the ground.
+- `node tools/wonder_shots.mjs <out dir> --url ... [--quick] <wonder>[/play:out:bear:pitch:nth | /free:out:bear:up:fov:nth]`: a wonder in the RUNNING GAME (a minute or two; new names need an entry in its `WHERE`). `tools/sky_shots.mjs`, `tools/ground_shots.mjs` (`--views floor,near,field,far --quick`) likewise. Usage is at the top of each file.
+- `python3 /tmp/claude-0/s/642189531854/scratchpad/pair.py out.png old.png new.png` puts two sheets side by side; `.../sheet.py out.png cols files...`; `.../crop.py out.png scale file:x,y,w,h ...`. Open every picture with Read and really look: list what is wrong, mend it, photograph again, three rounds at least for anything new.
+
+## Rules of the engine you will meet
+- Picture 640x360, display sRGB, a 4-stop grade per realm, then the realm's palette with a 4x4 Bayer dither. Fine detail dies, form and movement read.
+- The picture's alpha says what a pixel is: sky 1; <0.5 outside the palette; 0.75 a person or creature; 0.92-1 wet; >1.1-1.5 leaf; 2 flame. Never `THREE.AdditiveBlending`: use `ADDED` (`src/render/blend.ts`).
+- Anomaly hues are magenta .909, purple .757, green .426 (width .1): no light or colour that fills a scene may read as one. Safe: blue .58-.65, cyan >= .53 (low side with care), red-orange-gold .01-.18, yellow-green .2-.32. A light keeps its hue through the grade with `keepWhole(vec3(0.0), lit, 0.0)` (shaders/lightKeep.ts).
+- Translucent glowing things: `drawnSoftly(mesh)` + `SOFT_GLSL` (render/softParticles.ts), and since the mist is laid by depth in the post pass they write a depth between the scene's and their own (see shaders/medusa.ts, wonders/flecks.ts). Solid things: shaders/wonderLit.ts.
+- `vnoise`/`hash12` come with `MATTER_FRAG_GLSL`/`WONDER_FRAG_GLSL`; no GLSL function called `noise`. No `packUnorm2x16`, no backtick inside GLSL template strings, `textureLod`/`textureGrad` only in loops, at most 224 uniform vectors and 16 samplers a stage. No names of realms or places in shader comments (tests/demoLeak.test.ts).
+- `src/systems`, `src/core`, `src/data` never import Three.js. Every tunable number lives in `src/data` (wonders: `src/data/wonders.ts`, or your own file `src/data/wonders<Yours>.ts`). Everything here is presentation: it reads the game and writes none of it.
+- Compass: azimuth 0 = +z = north; az = atan2(x, z). The moon's course: -1.03 to 0.77 rad, 11 to 20 degrees high.
+- Dev pages expose `window.game`, `world`, `life.wonders` etc. Helpers: `chunkContent(cx,cz).props/roads`, `worldLayout().arenas/signs`, `regionAt`, `seaHeight(x,z,time)` (world/seaSurface.ts), `waterOver` (wading.ts), `beds.ts` `chunksWithin`, `twigsOf`.
+- Style of the code: read a neighbouring file first (`src/render/wonders/elmo.ts`, `swarms.ts`, `medusaLife.ts`) and write like it: a header comment that says what it is, out of which tale, and "Render only"; short comments that say why; one statement to a line; no `any`.
+- Cost: nothing at all where the wonder's realm is not; instanced batches; no allocation in the frame loop where it is easy to avoid; no new light types (use `glowLights.ts`). What is made for the first time in play must not stall a frame: create geometry and materials when the world is made, as the others do, so that the programs are compiled ahead (tests/programsAhead*.test.ts).
+
+## The laws of a wonder
+It is looked at, never fought; no collision; it reads the game and writes none of it; it gives way to a fight (`f.seen.peace` goes to 0). It is out of the tale: quote the tale in the header only in words you find in the repository or are certain of. "everything should be highly lore accurate, don't invent anything", softened later to: where a tale says almost nothing "you may invent things but only if they are fitting".
+Order when things pull apart: fair, readable play; the tale's words; how it reads at 640x360; detail.
+
+## What the author has said before (docs/DECISIONS.md: `grep -n` your subject there before you begin; it is 2 MB, never read it whole)
+"No animation ever looks stiff". "make the flames/lights dithered and more subtle"; "too much glow of its own"; aura waves are "cheap"; "floating prop residue" is a fault; no pale eyes in the dark; bloom rings about stars were a complaint; stars through silhouettes "destroys the illusion"; "tinting a bit too much"; nights dark enough, yet "darkness sometimes hides the artwork"; Yuggoth's buzzing and "weird chirping noise" were removed at their word; "repeating textures on the ground/floor" is a fault; "the edge is really sharp" is a fault; snow must look and behave like real snow everywhere, no bare gravel or stone in patches, and not cost frames. The Pale Lattice's stillness must not be broken.
+Prose: plain and short, in the manner of the files around you; no realm or person is renamed; they/them for people whose pronouns are not given.
+
+## Checks before you hand over
+`npx tsc --noEmit` (known: tests/groundFaces.test.ts and tests/textureParity.test.ts fail by type until the "papers" worker mends them), `npm run check:shell`, and by name the tests that cover what you touched (through the queue), e.g. `npx vitest run tests/<name>.test.ts`. Do not run `npm run check`, `npm run audit` or `check:all`. Never skip, loosen or delete a test to get it green: a test that quotes an old number is told of the new one with the reason.
+
+## Your final report (it is read by the coordinator, not the author)
+What is there now and how it moves; the commit; every file added; what you measured; the paths of the best before/after pictures and frame rows (absolute paths); honestly what fell short or was not checked; lines for docs/MAP.md, docs/TOOLS.md, CHANGELOG (in a player's words) and docs/DECISIONS.md.

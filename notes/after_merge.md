@@ -1,0 +1,1 @@
+- the Mountains' near ice spires (view 'a' in p_old/z1.png): plain cones, crude beside rime_crag: mend after the merge
