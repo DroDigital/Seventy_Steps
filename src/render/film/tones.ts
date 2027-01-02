@@ -6,8 +6,8 @@
 import type * as THREE from 'three';
 import type { FigureSkin } from '../figureSkin';
 
-/** Who has them. */
-export const TONED = ['investigator', 'peaslee', 'willett', 'gilman', 'carter', 'curtis', 'dyer', 'morgan', 'wilmarth', 'zamacona'] as const;
+/** Who has them: whoever stands in a film. The demo has the people of the opening and its own, and may not even name the others. */
+export const TONED: readonly string[] = ['investigator', 'peaslee', 'willett', 'gilman', 'carter', 'morgan', 'wilmarth', 'zamacona', ...(__DEMO__ ? [] : ['curtis', 'dyer'])];
 
 /** A page's red, green and blue, texel by texel. */
 interface Tones {
