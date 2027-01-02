@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { drain } from '../../src/core/slicer';
 import { REGIONS } from '../../src/data/regions';
+import { standDef, type StandId } from '../../src/data/stands';
 import { CLOCK, LANTERN, RENDER, WORLD } from '../../src/data/tuning';
 import { createSkyPass } from '../../src/render/atm/sky';
 import { createNearField } from '../../src/render/displaceField';
@@ -15,8 +16,10 @@ import { createPipeline } from '../../src/render/pipeline';
 import { updatePostUniforms } from '../../src/render/postPass';
 import { createRealmLook, night } from '../../src/render/realmLook';
 import { reliefFinish, setRelief } from '../../src/render/reliefAtlas';
+import { createStands, type Stood } from '../../src/render/planting/stands';
 import { createSky } from '../../src/render/sky';
 import { snowAbout, snowSend, snowTick } from '../../src/render/snow';
+import { layTrails } from '../../src/render/snowTrail';
 import { terrainJob } from '../../src/render/terrainMesh';
 import { createVolumetricFog } from '../../src/render/volumetricFog';
 import { updateWorldUniforms, worldUniforms } from '../../src/render/worldMaterial';
@@ -25,6 +28,7 @@ import { darkOf, NIGHT } from '../../src/systems/clock';
 import { createWorldGame } from '../../src/systems/game';
 import { chunkContent } from '../../src/world/chunks';
 import { roadShare } from '../../src/world/regionPlan';
+import { loadSculpts } from '../../src/render/wonders/sculpts';
 import { strandAt, surface } from '../../src/world/terrain';
 import { chunkOf, regionAt, regionRect } from '../../src/world/worldMap';
 
@@ -52,6 +56,7 @@ const near = createNearField(scene, { threaded: false, rows: () => 360 });
 pipeline.nearField(near);
 const land = new THREE.Group();
 scene.add(land);
+const stands = createStands(scene);
 const chunks = new Map<string, THREE.Mesh[]>();
 const state: FxState = { sanity: 100, cap: 0, anomalyProximity: 0, enabled: allEffectsOn() };
 let clock = 0;
@@ -120,6 +125,8 @@ export interface GroundShot {
   up: number; down: number; fov: number; round: number;
   phase: number;
   wet: number;
+  /** Seconds past the studio's own moment, for a row of frames; left out, each picture is five seconds after the last. */
+  time?: number;
   lantern: number;
   /** Metres the investigator, who carries the light, stands before the eye. */
   out: number;
@@ -127,6 +134,8 @@ export interface GroundShot {
   reach: number;
   /** Added to the sky's light: to see form by, never how it looks. */
   bright: number;
+  /** What was sculpted for the plantings (data/stands.ts), so many in a row, as far before the eye as it says. */
+  stand?: { id: string; many: number; away: number };
 }
 
 async function shoot(s: GroundShot): Promise<{ png: string; mean: number; at: string }> {
@@ -141,13 +150,27 @@ async function shoot(s: GroundShot): Promise<{ png: string; mean: number; at: st
   camera.updateProjectionMatrix();
   camera.lookAt(p.x + Math.sin(yaw), y + s.up - Math.tan(s.down * D), p.z + Math.cos(yaw));
   camera.updateMatrixWorld();
+  if (s.stand) {
+    const { id, many, away } = s.stand, tall = standDef(id as StandId).high;
+    const row: Stood[] = Array.from({ length: many }, (_, k) => {
+      const [across, on] = [(k - (many - 1) / 2) * tall * 1.15, away + (k % 2) * tall * 0.3];
+      const [x, z] = [p.x + Math.sin(yaw) * on - Math.cos(yaw) * across, p.z + Math.cos(yaw) * on + Math.sin(yaw) * across];
+      return { id: id as StandId, x, y: surface(x, z) - 0.03 * tall, z, tall: tall * (1 - 0.14 * (k % 3)), yaw: yaw + Math.PI + k * 1.7, seed: (k * 0.37) % 1 };
+    });
+    await loadSculpts([id as StandId]); // (the game reads each as the first of its kind is placed)
+    stands.set('studio', row);
+    const mid = row[many >> 1]!;
+    camera.lookAt(mid.x, mid.y + tall * 0.42, mid.z);
+    camera.updateMatrixWorld();
+  } else stands.set('studio', []);
   const me = { x: p.x + Math.sin(yaw) * s.out, z: p.z + Math.cos(yaw) * s.out };
   const foot = new THREE.Vector3(me.x, surface(me.x, me.z), me.z);
   teleport(g, { ...me, yaw });
   g.overworld!.region = s.region;
-  clock += 5;
+  clock = s.time === undefined ? clock + 5 : 600 + s.time;
   NIGHT.hurried = ((((s.phase - CLOCK.start) * CLOCK.night - clock) % CLOCK.night) + CLOCK.night) % CLOCK.night;
-  snowAbout(p.x, p.z, s.region === 'mountains' || s.region === 'cloud_summit', 0, 1);
+  layTrails(p.x, p.z, 60, Infinity);
+  for (let k = 0; k < 24; k++) snowAbout(p.x, p.z, s.region === 'mountains' || s.region === 'cloud_summit', 0, 1);
   snowTick(Infinity);
   snowSend(pipeline.renderer);
   await near.finish(camera.position, camera, performance.now() / 1000);
@@ -170,7 +193,8 @@ async function shoot(s: GroundShot): Promise<{ png: string; mean: number; at: st
     updateWorldUniforms(fx, clock, camera.position, new THREE.Vector3(1e6, 0, 1e6), pipeline.size);
     updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
     near.tick(camera.position, camera, performance.now() / 1000);
-    pipeline.render(scene, camera, foot, true);
+    stands.update(camera.position, camera);
+    pipeline.render(scene, camera, foot, 1);
   }
   const shot = pipeline.shot();
   const { data } = shot.getContext('2d')!.getImageData(0, 0, shot.width, shot.height);

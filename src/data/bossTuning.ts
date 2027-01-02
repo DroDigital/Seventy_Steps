@@ -115,7 +115,7 @@ export const REALITY = {
 
 /** The Colour Out of Space: it heals by draining the world's colour. */
 export const COLOUR = {
-  heal: 30, // hp/s while the world still has colour to give
+  heal: 24, // (2027-01-02: 30; a blade takes a fifth less of it since 2026-12-29, its health with it) hp/s while the world still has colour to give
   drain: 1 / 75, // the world's saturation lost per second of healing
 };
 
