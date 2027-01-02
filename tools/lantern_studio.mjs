@@ -9,6 +9,7 @@
  *   or five numbers a:off:up:fov:at (radians round from his front to his left, metres off and up from the flame, the lens, metres over the flame it looks at);
  *   and may carry its own settings after a comma, in place of the options: `macro-side,oil=petrol,speed=3.4,frames=6`.
  *   Settings (as options, `--oil petrol`, for every view): region, who (player | companion), oil, left, hood, gain, wind, rain, speed, turn, warm, frames, every, stops, scale, bright, hour
+ *   On `page` and `page-lantern`, `turn` is how fast the reader turns him, radians a second: `page-lantern,turn=2.5,frames=6,every=6`.
  *   Options besides: --cols 4 --width 512 --url http://127.0.0.1:5173 --times
  */
 

@@ -245,6 +245,7 @@ def write(mod, sk, meta, blob, fresh, hit, path):
     cloth, soft = tuple(getattr(mod, 'CLOTH', ())), tuple(getattr(mod, 'SOFT_PARTS', ()))
     mine = hitsay.record(hit, b'', cloth, soft)
     rec['worst'] = max(rec['worst'], mine['worst'])
+    rec['depth'] = max(rec['depth'], mine['depth'])  # (a model built under a stricter limit, with a clip measured at today's, is measured at today's)
     rec['faults'] = [f for f in rec['faults'] if f[0] not in names] + mine['faults']
     for k in ('cloth', 'soft'):
         if k in rec and k in mine:

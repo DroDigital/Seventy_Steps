@@ -8,11 +8,11 @@
 import { hkBarzai, hkEclipse, hkSkystone } from './shapesHatheg';
 import { ibBeing, sarDoom } from './shapesIb';
 import { nugStele, nugTwin } from './shapesNug';
-import { yigDen, yigFather, yigPole, yigStook } from './shapesYig';
+import { yigDen, yigEye, yigFather, yigPole, yigStook } from './shapesYig';
 import type { ShapeFn } from './types';
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = {
-  yig_father: yigFather, yig_pole: yigPole, yig_stook: yigStook, yig_den: yigDen,
+  yig_father: yigFather, yig_pole: yigPole, yig_stook: yigStook, yig_den: yigDen, yig_eye: yigEye,
   nug_twin: nugTwin, nug_stele: nugStele,
   ib_being: ibBeing, ib_doom: sarDoom,
   hk_eclipse: hkEclipse, hk_skystone: hkSkystone, hk_barzai: hkBarzai,
