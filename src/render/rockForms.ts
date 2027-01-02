@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { createRng, type Rng } from '../core/rng';
 import type { PropLook, RockForm } from '../data/propLooks';
+import type { WorkForm } from '../data/works';
 import type { Prop } from '../world/props';
 import { tileUv, tint } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
@@ -45,6 +46,76 @@ function cluster(p: Prop, rng: Rng, c: Rgb, look: PropLook): THREE.BufferGeometr
   return join(parts);
 }
 
+/**
+ * A boulder of sandstone (2027-01-02): a block with sides and corners, in beds of a hand's depth and more, the hard ones standing out as sills, the soft ones worn back into the shade, a corner gone from one
+ * here and there, the iron in some of them, a joint or two down through them all and over the top, which is flat and stained. A lump of so few points was one smooth flat colour where it lay by the lens,
+ * beside sand that shows its every grain.
+ */
+function bedded(w: number, h: number, rng: Rng, c: Rgb, iron: Rgb, top: Rgb, share: number): THREE.BufferGeometry {
+  const seg = 36;
+  const foot = -0.24 * h;
+  const sides = 5 + Math.floor(rng() * 3);
+  const turn = rng() * 6.283;
+  const corners = Array.from({ length: sides }, (_, k) => ({ a: ((k + 0.5 * (rng() - 0.5)) / sides) * 6.283, r: 0.84 + 0.24 * rng() }));
+  /** How far out its plan goes toward `a`: straight from corner to corner, and a corner worn a little round. */
+  const plan = (a: number): number => {
+    for (let k = 0; k < sides; k++) {
+      const [p, q] = [corners[k]!, corners[(k + 1) % sides]!];
+      const wide = (((q.a - p.a) % 6.283) + 6.283) % 6.283;
+      const off = (((a - turn - p.a) % 6.283) + 6.283) % 6.283;
+      if (off <= wide) return Math.min(1, ((p.r * q.r * Math.sin(wide)) / (p.r * Math.sin(off) + q.r * Math.sin(wide - off))) * 1.03);
+    }
+    return 0.9;
+  };
+  const joints = Array.from({ length: 1 + Math.floor(rng() * 2) }, () => rng() * 3.14);
+  const jointed = (a: number): number => Math.min(...joints.map((j) => Math.abs(Math.sin(a - j)))); // (each goes right through: in at one side and out at the other)
+  const dip = [0.13 * (rng() - 0.5), 0.13 * (rng() - 0.5)] as const; // (no bed lies quite level)
+  const breadth = (y: number): number => {
+    const t = (y - foot) / (h - foot);
+    return w * (t < 0.4 ? 0.9 + (0.1 * t) / 0.4 : 1 - 0.2 * ((t - 0.4) / 0.6) ** 2.4);
+  };
+  const rings: { y: number; r: (a: number) => number; c: Rgb }[] = [{ y: foot, r: () => 0.001, c: scaleRgb(c, 0.42) }]; // (closed underneath: a hoodoo's cap is seen from under it)
+  let head = { r: (_: number): number => w, c };
+  for (let y = foot; y < h - 1e-4;) {
+    const end = h - y < 0.18 * h ? h : Math.min(h, y + (0.5 + 0.35 * h) * (0.07 + 0.2 * rng() ** 1.3));
+    const [out, gone, wide, own] = [0.88 + 0.14 * rng(), rng() * 6.283, rng() < 0.55 ? 0.4 + 0.6 * rng() : 0, rng() * 50];
+    const hue = scaleRgb(mixRgb(c, iron, rng() < 0.4 ? 0.4 + 0.45 * rng() : 0.16 * rng()), 0.72 + 0.44 * rng());
+    const reach = (at: number, by: number) => (a: number): number => {
+      const off = Math.abs(Math.atan2(Math.sin(a - gone), Math.cos(a - gone)));
+      const broken = off < wide ? 0.8 : 1;
+      const crack = jointed(a) < 0.1 ? 0.92 : 1;
+      return breadth(at) * plan(a) * out * by * broken * crack * (0.97 + 0.06 * scatter(Math.cos(a) * 4, own, Math.sin(a) * 4, own));
+    };
+    const deep = end - y;
+    rings.push({ y, r: reach(y, 0.93), c: scaleRgb(hue, 0.34) }, { y: y + deep * 0.14, r: reach(y + deep * 0.14, 0.985), c: scaleRgb(hue, 0.8) }, { y: y + deep * 0.5, r: reach(y + deep * 0.5, 1), c: hue });
+    rings.push({ y: y + deep * 0.88, r: reach(y + deep * 0.88, 0.99), c: scaleRgb(hue, 1.08) }, { y: end, r: reach(end, 0.94), c: scaleRgb(hue, 1.14) });
+    head = { r: reach(end, 0.94), c: hue };
+    y = end;
+  }
+  const crown = head; // (its top, which is most of what is seen of it: nearly flat, and no one colour)
+  for (const [out, up] of [[0.74, 0.03], [0.48, 0.045], [0.22, 0.05], [0.001, 0.05]] as const) rings.push({ y: h * (1 + up), r: (a) => crown.r(a) * out, c: scaleRgb(crown.c, 1.06) });
+  const [pos, col, idx]: [number[], number[], number[]] = [[], [], []];
+  for (let k = 0; k + 1 < rings.length; k++) { // each band has its own points, so that a sill has an edge; about it they are shared, so that it is round
+    const from = pos.length / 3;
+    for (const q of [rings[k]!, rings[k + 1]!]) for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2;
+      const r = q.r(i === seg ? 0 : a);
+      const [x, z] = [Math.cos(a) * r, -Math.sin(a) * r];
+      const blotch = scatter((x / w) * 2.3, q.y * 3, (z / w) * 2.3, 7);
+      const stained = (0.78 + 0.26 * scatter(Math.cos(a) * 9, q.y * 30, Math.sin(a) * 9, k) + 0.24 * blotch) * (jointed(a) < 0.1 ? 0.6 : 1);
+      pos.push(x, q.y + dip[0] * x + dip[1] * z, z);
+      col.push(q.c[0] * stained, q.c[1] * stained, q.c[2] * stained);
+    }
+    for (let i = 0; i < seg; i++) idx.push(from + i, from + i + 1, from + seg + 1 + i, from + i + 1, from + seg + 2 + i, from + seg + 1 + i);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(pos.flatMap((_, i) => (i % 3 === 2 ? [] : [pos[i]! / 2])), 2));
+  geo.setIndex(idx);
+  return topCoat(geo, top, share);
+}
+
 /** Ledges of sandstone or slate, each course narrower than the one below and turned a little. */
 function strata(p: Prop, rng: Rng, c: Rgb, look: PropLook, courses = 3 + Math.floor(rng() * 2)): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
@@ -52,7 +123,8 @@ function strata(p: Prop, rng: Rng, c: Rgb, look: PropLook, courses = 3 + Math.fl
   for (let k = 0; k < courses; k++) {
     const h = (p.h / courses) * (0.8 + 0.4 * rng());
     const r = p.w * (1 - (k / courses) * 0.55) * (0.9 + 0.1 * rng());
-    const course = lump(r, h * 0.62, rng, tone(mixRgb(c, look.top, k % 2 ? 0.15 : 0), rng, 0.2), look.top, look.topShare * 0.6, { rough: 0.22, floor: -0.62, seg: 10, rows: 6 });
+    const own = tone(mixRgb(c, look.top, k % 2 ? 0.15 : 0), rng, 0.2);
+    const course = look.bedded ? bedded(r, h * 0.62, rng, own, look.bedded, look.top, look.topShare * 0.6) : lump(r, h * 0.62, rng, own, look.top, look.topShare * 0.6, { rough: 0.22, floor: -0.62, seg: 10, rows: 6 });
     parts.push(course.scale(1, 1, 0.65 + 0.2 * rng()).rotateY(rng() * 0.8).translate((rng() - 0.5) * 0.15 * r, y + h * 0.38, 0));
     y += h * 0.92;
   }
@@ -145,7 +217,8 @@ function porous(p: Prop, rng: Rng, c: Rgb, look: PropLook): THREE.BufferGeometry
 /** A hoodoo: a column of soft strata worn thin, a harder capstone on it. */
 function hoodoo(p: Prop, rng: Rng, c: Rgb, look: PropLook): THREE.BufferGeometry {
   const stem = strata({ ...p, w: p.w * 0.45, h: p.h * 1.4 }, rng, c, look, 3);
-  const cap = lump(p.w * 0.75, p.h * 0.4, rng, scaleRgb(c, 0.8), look.top, look.topShare, { rough: 0.3, floor: -0.5 }).translate(0, p.h * 1.4, 0);
+  const dark = scaleRgb(c, 0.8);
+  const cap = (look.bedded ? bedded(p.w * 0.75, p.h * 0.4, rng, dark, look.bedded, look.top, look.topShare) : lump(p.w * 0.75, p.h * 0.4, rng, dark, look.top, look.topShare, { rough: 0.3, floor: -0.5 })).translate(0, p.h * 1.4, 0);
   return join([stem, cap]);
 }
 
@@ -179,12 +252,12 @@ function orb(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
 }
 
 /** A rock of `form` in the realm's look; `c` the region's stone. */
-export function rockOf(form: RockForm, p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
+export function rockOf(form: Exclude<RockForm, WorkForm | 'drum'>, p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
   const mat = look.rockMat ?? 'stone';
   const geo = ((): THREE.BufferGeometry => {
     switch (form) {
       case 'boulder':
-        return lump(p.w, p.h, rng, c, look.top, look.topShare);
+        return look.bedded ? bedded(p.w, p.h, rng, c, look.bedded, look.top, look.topShare) : lump(p.w, p.h, rng, c, look.top, look.topShare);
       case 'split':
         return split(p, rng, c, look);
       case 'cluster':

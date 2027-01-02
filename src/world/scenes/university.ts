@@ -6,6 +6,7 @@
 import type { Vec3 } from '../../data/tuning';
 import { paving, row } from '../monuments/common';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 
 const LOAM: Vec3 = [0.34, 0.28, 0.23];
 const ASH: Vec3 = [0.3, 0.29, 0.29];
@@ -31,8 +32,8 @@ export function pottersField(k: SceneKit): void {
     k.put(k.rng() < 0.75 ? 'cross_wood' : 'gy_stone_4', a - 1.35, c, { face: k.rng() * 30 - 15, s: 0.75 + k.rng() * 0.2, keep: 0.7 });
   }
   k.put('gt_dead_5', -9.2, 7.6, { s: 0.95, round: true, face: 200 });
-  k.put('rn_cart', 7.2, 6.2, { face: 118, keep: 0.75 });
-  k.put('sc_shroud', 7.3, 6.3, { y: 0.95, face: 28 });
+  const cart = k.put('cart', 7.2, 6.2, { face: 118, keep: 0.75, s: 1.1 }); // (2026-12-31: a sound one, its bed level: on the wreck tipped over on its wheel what lay under the sheet hung in the air)
+  standOn(k, cart, 'sc_shroud', 7.01, 6.55, { top: 0.814, y: -0.02, face: 28 });
   k.put('shovel_dirt', 4.2, -8.4, { face: 60 });
   k.put('coffin', -1.6, -9.9, { face: 66, keep: 0.8 });
   k.put('gy_coffin_lid', 0.7, -10.2, { face: 20, y: 0.04, walk: true });
@@ -60,14 +61,14 @@ export function burnedLaboratory(k: SceneKit): void {
   k.put('fh_beam_lean', -3.6, 3.4, { ...char, face: 40, s: 1.4, walk: true });
   k.put('fh_beam_lean', 0.6, 4.6, { ...char, face: 120, s: 1.3, walk: true });
   k.put('fh_beam_drop', -4.4, 0.2, { ...char, face: 8, s: 1.5, walk: true });
-  k.put('lb_iron_bed', -0.4, 0.4, { face: 90, s: 1.25 });
-  k.put('sc_shroud', -0.4, 0.4, { face: 0, y: 0.72, s: 1.05 });
+  const bed = k.put('lb_iron_bed', -0.4, 0.4, { face: 90, s: 1.25 });
+  standOn(k, bed, 'sc_shroud', -0.4, 0.5, { top: 0.535, y: -0.02, face: 0, s: 1.05 });
   k.put('al_still', -3.5, -1.6, { face: 20, s: 1.05 });
   k.put('lb_bottle_table', -3.7, 2.2, { face: 0, glow: 'green' });
-  k.put('fh_table', 1.8, 3.2, { ...char, face: 78 });
-  k.put('lb_retort', 1.9, 3.5, { y: 0.71, face: 60, walk: true });
-  k.put('lb_reagent', 1.5, 2.8, { y: 0.71, walk: true });
-  k.put('lb_microscope', 2.3, 2.6, { y: 0.71, walk: true, face: 200 });
+  const table = k.put('fh_table', 1.8, 3.2, { ...char, face: 78 });
+  standOn(k, table, 'lb_retort', 1.9, 3.5, { face: 60, walk: true });
+  standOn(k, table, 'lb_reagent', 1.5, 2.8, { walk: true });
+  standOn(k, table, 'lb_microscope', 1.97, 2.84, { walk: true, face: 200 });
   k.put('lb_stand', 1.4, -3.3, { face: 300 });
   k.put('lb_burner', 0.4, -3.8, { lit: 'torch', hue: 'sickly', flame: 0.5, walk: true });
   k.put('mun_boiler', -1.8, -4.8, { face: 40, s: 0.8 });
