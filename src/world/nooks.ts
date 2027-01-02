@@ -1,5 +1,5 @@
 /**
- * Where something small goes to ground (2027-01-02; render/sidleLife.ts): in at the foot of the nearest stone, if there is one it can come to without passing whoever frightened
+ * Where something small goes to ground (2027-01-01; render/sidleLife.ts): in at the foot of the nearest stone, if there is one it can come to without passing whoever frightened
  * it, or else into the soft of the ground a little way off. Pure: no Three.js.
  */
 

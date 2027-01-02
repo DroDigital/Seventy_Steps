@@ -1,5 +1,5 @@
 /**
- * The beasts that come out of a wood to drink (2027-01-02; docs/FAUNA_REALMS.md). The Dream-Quest of Unknown Kadath: "quaint lumbering buopoths come shyly out of that wood to
+ * The beasts that come out of a wood to drink (2027-01-01; docs/FAUNA_REALMS.md). The Dream-Quest of Unknown Kadath: "quaint lumbering buopoths come shyly out of that wood to
  * drink". Each has a pool (data/marsh.ts), a place among the trees where it is at home, and the way between the two, which it has trodden. world/drinkPlaces.ts
  * finds them, render/drinkLife.ts has it live by them. Data only.
  */

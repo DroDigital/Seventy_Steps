@@ -1,5 +1,5 @@
 /**
- * The sea-lice of R'lyeh's slabs (2027-01-02; data/seaLice.ts; how they live is liceLife.ts's): they lie in heaps about the feet of the stones, each no more than a pale bead, and the edge of
+ * The sea-lice of R'lyeh's slabs (2027-01-01; data/seaLice.ts; how they live is liceLife.ts's): they lie in heaps about the feet of the stones, each no more than a pale bead, and the edge of
  * the lantern's light drives them before it. All of them are one draw. Render only.
  */
 

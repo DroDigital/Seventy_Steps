@@ -1,5 +1,5 @@
 /**
- * Where a row of the gardens' grazers stands (2027-01-02; docs/FAUNA_REALMS.md): Yuggoth is laid out in beds, each between two runnels of pitch (data/plantings/yuggoth.ts), and a row of them lies along the
+ * Where a row of the gardens' grazers stands (2027-01-01; docs/FAUNA_REALMS.md): Yuggoth is laid out in beds, each between two runnels of pitch (data/plantings/yuggoth.ts), and a row of them lies along the
  * edge of one, in the runnel, one behind the other and every one of them with the bed on the same side. The edge is the planting's own (world/planting.ts `bandAt`), so it is where one sees it. Pure: no Three.js.
  */
 

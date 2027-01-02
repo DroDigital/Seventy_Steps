@@ -250,7 +250,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
       else stand(l, b, worn, dt, t, me);
       [place.x, place.z, place.yaw, place.scale] = [l.x, l.z, b.yaw, b.scale];
       worn.kind.lent.put(worn.lent, place, l.seen, dt, t);
-      if (b.life.shine) eyes.put(worn.kind.lent, b.life.shine, b.scale, l.seen, b.seed, t);
+      if (b.life.shine && l.act !== 'sleep') eyes.put(worn.kind.lent, b.life.shine, b.scale, l.seen, b.seed, t);
     },
     cried(l) {
       const b = bodies.get(l);

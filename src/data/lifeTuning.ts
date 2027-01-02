@@ -118,7 +118,7 @@ export const HERD_LIFE = {
   foe: 13, // a foe that is up and hunting, this near, sends them off
 } as const;
 
-/** How the gardens' grazers live in their rows (2027-01-02: world/bedRows.ts, render/rowLife.ts). Metres, seconds. */
+/** How the gardens' grazers live in their rows (2027-01-01: world/bedRows.ts, render/rowLife.ts). Metres, seconds. */
 export const ROW_LIFE = {
   bears: 0.6, // as far as the lantern carries now, this share of it is light to them...
   foot: 1, // ...and with it out they feel whoever treads this near
@@ -131,7 +131,7 @@ export const ROW_LIFE = {
   pauses: 0.3, // how often one of them holds still between two mouthfuls
 } as const;
 
-/** How a lizard lies on its stone and leaves it (2027-01-02: render/warmStones.ts, render/baskLife.ts). Metres, seconds, radians. */
+/** How a lizard lies on its stone and leaves it (2027-01-01: render/warmStones.ts, render/baskLife.ts). Metres, seconds, radians. */
 export const BASK = {
   grid: 0.14, // the places of a stone that are looked at are so far apart...
   about: 2.4, // ...as far as this from its middle
@@ -140,8 +140,9 @@ export const BASK = {
   steep: 1.15, // metres a metre, the steepest it holds on to
   up: [0.12, 2.1] as const, // over the ground: no lower, and no higher than one sees on to
   apart: [0.27, 0.95] as const, // from one of a row to the next: no nearer, and no farther
+  looser: 1.1, // ...and by as much as this is more than the nearest that one likes to lie
   long: 0.52, // from nose to tail, and a little: so far is one before another
-  askew: 0.5, // how far from the way of the others one may lie
+  askew: 0.95, // how far from the way of the others one may lie
   ways: 10, // ways off that are looked at...
   step: 0.07, // ...by steps of so much...
   farthest: 1.7, // ...and no farther than this
@@ -175,7 +176,7 @@ export const ROUND_LIFE = {
   sits: [7, 18] as const,
 } as const;
 
-/** How one comes out of the wood to drink, and goes back (2027-01-02; render/drinkLife.ts). Seconds, metres. */
+/** How one comes out of the wood to drink, and goes back (2027-01-01; render/drinkLife.ts). Seconds, metres. */
 export const DRINK_LIFE = {
   near: 128, // those whose water is this near the investigator are about...
   far: 150, // ...and are let go this far off
@@ -205,7 +206,7 @@ export const DRINK_LIFE = {
   lost: 34, // ...and it goes off straight, as far as this
 } as const;
 
-/** How a crab goes (2027-01-02; render/sidleLife.ts). Seconds, metres. */
+/** How a crab goes (2027-01-01; render/sidleLife.ts). Seconds, metres. */
 export const SIDLE = {
   strolls: [[0.35, 1.1], [0.3, 1.6]] as const, // it goes for so long, and stands for so long, of its own will...
   bolts: [[0.3, 0.85], [0.05, 0.28]] as const, // ...and when it is frightened

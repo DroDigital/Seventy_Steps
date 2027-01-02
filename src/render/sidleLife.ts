@@ -1,5 +1,5 @@
 /**
- * How a crab goes (2027-01-02; data/fauna.ts `sidles`, docs/FAUNA_REALMS.md): sideways, in starts. It runs a little way and stands stock still, and runs again, with that side of it
+ * How a crab goes (2027-01-01; data/fauna.ts `sidles`, docs/FAUNA_REALMS.md): sideways, in starts. It runs a little way and stands stock still, and runs again, with that side of it
  * to the fore that it need turn least for; and it goes to ground where it has its hole: under a stone if one is by, or down into the mud. Pure: no Three.js.
  */
 

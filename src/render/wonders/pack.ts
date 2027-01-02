@@ -1,5 +1,5 @@
 /**
- * The dolphins about R'lyeh (2027-01-02; data/waterLives.ts PACK; docs/FAUNA_REALMS.md). The Temple: "I watched one of the swimmers closely for
+ * The dolphins about R'lyeh (2027-01-01; data/waterLives.ts PACK; docs/FAUNA_REALMS.md). The Temple: "I watched one of the swimmers closely for
  * two hours, and did not see him alter his submerged condition". Here they go round the island one behind the other, always the same way, at one pace: a back, a fin through the water, and under again. None
  * blows. There is no end to the line, for it is a ring. Render only.
  */
@@ -145,16 +145,24 @@ export function createPack(scene: THREE.Scene, flecks: Pick<Flecks, 'put'>): Won
         leanPose(kind.pose, 0.17 * Math.cos(w), 0.05 * Math.sin(w * 0.7 + 1));
         kind.put(q.body, { x, y: WORLD.seaLevel + swell + up * q.size, z, yaw: q.yaw, scale: q.size }, Math.min(1, (P.near - d) / 18), f.dt, f.time);
         const through = up > -P.under + P.rises * 0.35;
-        if (through && !q.through && d < P.rings) addRipple(x, z, clock, 0.26);
+        if (through && !q.through && d < P.rings) addRipple(x, z, clock, 0.34);
         q.through = through;
         const [W, sx, cx] = [P.wake, Math.sin(q.yaw), Math.cos(q.yaw)];
+        const far = Math.max(0, Math.min(1, (d - W.lies[0]) / (W.lies[1] - W.lies[0]))); // (what lies flat on the sea is thinner than a point of the picture from there, and is not drawn: it glints instead)
+        const heaves = P.over.strong * Math.max(0, Math.min(1, Math.sin(w) * 0.9 + 0.45)) * Math.min(1, (W.far - d) / 20);
+        for (const [on, half] of [[0.62, 0.7], [0.1, 1], [-0.5, 0.85]] as const) {
+          const [px, pz] = [x + sx * on * q.size, z + cx * on * q.size];
+          flecks.put(FLECK.sheen, px, WORLD.seaLevel + seaHeight(px, pz, clock, SEA.chop.value) + 0.03, pz, P.over.half * half * q.size, W.rgb, heaves, (q.seed * 5 + on) % 1);
+        }
         for (let back = 0.1; d < W.far && back < W.long; back += W.every) { // (where it was a moment ago its fin was so far through)
           const was = Math.sin(w - ((back / P.speed) * TAU) / q.each);
           const strong = W.strong * Math.max(0, Math.min(1, was * 1.6 + 0.35)) * (1 - back / W.long) ** 1.5 * Math.min(1, (W.far - d) / 20);
           for (const side of back < 0.3 ? [0] : [-1, 1]) {
             const wide = side * (0.05 + back * W.opens + 0.05 * Math.sin(back * 7 + q.seed * 40));
             const [px, pz] = [x - sx * back * q.size + cx * wide, z - cx * back * q.size - sx * wide];
-            flecks.put(FLECK.sheen, px, WORLD.seaLevel + seaHeight(px, pz, clock, SEA.chop.value) + 0.04, pz, W.half * (1 + back * 0.35), W.rgb, strong, (q.seed * 9 + back) % 1);
+            const py = WORLD.seaLevel + seaHeight(px, pz, clock, SEA.chop.value) + 0.04;
+            flecks.put(FLECK.sheen, px, py, pz, W.half * (1 + back * 0.35), W.rgb, strong * (1 - 0.6 * far), (q.seed * 9 + back) % 1);
+            if (far > 0) flecks.put(FLECK.pip, px, py + 0.05, pz, W.half, W.rgb, W.glints * far * strong * (0.35 + 0.65 * Math.max(0, Math.sin(f.time * 2.3 + back * 5.1 + side * 2 + q.seed * 90))), q.seed);
           }
         }
         near.push({ x, y: WORLD.seaLevel + swell, z });

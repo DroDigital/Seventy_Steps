@@ -1,5 +1,5 @@
 /**
- * 2027-01-02: those that come out of a wood to drink (data/drinkers.ts, world/drinkPlaces.ts, render/drinkLife.ts; docs/FAUNA_REALMS.md). Each has a shore it can kneel
+ * 2027-01-01: those that come out of a wood to drink (data/drinkers.ts, world/drinkPlaces.ts, render/drinkLife.ts; docs/FAUNA_REALMS.md). Each has a shore it can kneel
  * on with its lip at the water, a wood it is at home in, and a way between them through nothing that stands, trodden down; it comes, looks about, goes down, drinks,
  * gets up and goes home; her young one does as she does, and neither walks through the other; whoever comes near is looked at, and then it is off home in haste.
  */
