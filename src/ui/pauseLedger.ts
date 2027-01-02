@@ -158,11 +158,15 @@ export function pauseDossier(stage: HTMLElement, g: Game): HTMLElement[] {
  */
 export function keepWarm(g: Game): void {
   if (typeof requestIdleCallback !== 'function') return;
-  const queue: (() => void)[] = [];
+  const queue: (() => unknown)[] = [];
   let known = '';
-  const next = (): void => {
-    queue.shift()?.();
-    if (queue.length) requestIdleCallback(next);
+  const next = async (): Promise<void> => {
+    try {
+      await queue[0]?.(); // (it keeps its place until it is done: `look` begins the next only where none is under way)
+    } finally {
+      queue.shift();
+      if (queue.length) requestIdleCallback(() => void next());
+    }
   };
   const look = (): void => {
     const ids = [g.player.weapon, 'gun', ...slotsOf(g).filter((r) => r !== null)];
@@ -171,7 +175,7 @@ export function keepWarm(g: Game): void {
     known = held;
     const idle = !queue.length;
     queue.push(...warmArt(g.player.weapon).slice(0, 1), ...ids.map((id) => () => void icon(id, false, HELD_ICON)));
-    if (idle) requestIdleCallback(next);
+    if (idle) requestIdleCallback(() => void next());
   };
   look();
   setInterval(look, WARM_EVERY);

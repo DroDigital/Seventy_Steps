@@ -16,7 +16,7 @@ import { RELICS } from '../data/relics';
 import { shutIn } from '../data/shutIns';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { modelled } from '../render/beastStage';
-import { canShow, dressed, paint, undressed } from '../render/showcase';
+import { canShow, dressed, paint, paintable, undressed } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
 import { isShown, lanternAlone, person, pieceReady, showpiece, standing, whenPiece, type Burns, type ShowId, type Who } from '../render/showpieces';
 import { paintBeast } from './beastView';
@@ -308,16 +308,20 @@ export function picture(parent: HTMLElement, a: LeafArt, style = ''): HTMLElemen
 /**
  * What the menus show first, made ready while the world loads (main.ts), a picture to a step: the investigator with the weapon in hand (the
  * pause menu), a thing with glass in it (the wares, the relics) and someone met (the journal). Each is kept once it is built, and so are the
- * shaders it needs; without this the first page to show one stood still until they were made (2026-12-24).
+ * shaders it needs; without this the first page to show one stood still until they were made (2026-12-24). Each step is over once its picture is
+ * drawn: the shaders are waited for without holding the page (2027-01-02).
  */
-export function warmArt(weapon: WeaponId): readonly (() => void)[] {
+export function warmArt(weapon: WeaponId): readonly (() => Promise<void>)[] {
   const ctx = canShow() ? document.createElement('canvas').getContext('2d') : null;
   if (!ctx) return [];
-  const once = (x: Exhibit, lit?: Parameters<typeof paint>[6]): void => void paint(ctx, x, 16, 16, 0, 0, lit);
+  const once = async (x: Exhibit, lit?: Parameters<typeof paint>[6]): Promise<void> => {
+    await paintable(x);
+    paint(ctx, x, 16, 16, 0, 0, lit);
+  };
   return [
     () => {
       const { x, lit } = standing('investigator', weapon);
-      once(x, lit);
+      return once(x, lit);
     },
     () => once(showpiece('vial')),
     () => once(person('peaslee')),

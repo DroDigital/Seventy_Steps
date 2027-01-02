@@ -318,6 +318,15 @@ const LARGE = 1.4e6; // ...but a picture of more pixels than this: a screen it t
 /** Whether the menus can show things in the round here. */
 export const canShow = (): boolean => showRenderer() !== null;
 
+/**
+ * Asks for the programs a thing is drawn with, and resolves once they are there. A first drawing that finds them unmade waits for them with the page's own
+ * thread, behind everything else the graphics card has been asked for: twenty seconds in one piece where the processor draws (2027-01-02).
+ */
+export async function paintable(x: Exhibit): Promise<void> {
+  const r = showRenderer();
+  if (r) await r.compileAsync(x.scene, x.camera);
+}
+
 /** Draws a thing into a canvas, `w` by `h` of its pixels; false where it cannot be. */
 export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: number, angle: number, time: number, lit?: THREE.Vector4): boolean {
   const r = showRenderer();
