@@ -38,10 +38,12 @@ import { pillarFormOf, tinted } from './dungeonLook';
 import { pillarPieces } from './pillarForms';
 import type { PillarForm } from '../data/dungeonLooks';
 import { doorSill, floorTop } from './doorSills';
+import { vaultNamed } from '../data/hallVaults';
 import { hillOf } from '../world/moundHill';
 import { surface } from '../world/terrain';
 import { hillCover } from './hillCover';
 import { hillTiles } from './hillMesh';
+import { hillGrowth } from './planting/hillGrowth';
 import { hillWorks } from './hillWorks';
 import { LANTERN_CASTER } from './casterScene';
 import { casting, shadowMesh } from './moonShadow';
@@ -357,6 +359,7 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
   if (p.shape === 'cyl') {
     if (p.look === 'none') return []; // the foot of the hill over it (world/hillParts.ts)
     if (p.look === 'rim') return [...well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo): Built => ({ kind: 'wall', geo })), { kind: 'pool', geo: wellWater(p.x, p.z, p.radius, p.y0) }];
+    if (vaultNamed(room.def)?.form === 'cave') return []; // (a cavern's grew there: render/vaults/cave.ts)
     return pillarPieces(form, p, c).map((q) => ({ ...q, kind: q.kind === 'wall' ? (kit.wall === 'brick' ? 'wall' : 'block') : q.kind === 'trim' ? 'blockTrim' : q.kind })); // (round 108: each dungeon's, or its boss hall's, own form)
   }
   const [w, h, d] = [p.max.x - p.min.x, p.max.y - p.min.y, p.max.z - p.min.z];
@@ -601,6 +604,7 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
       built.push(mesh);
     }
     yield;
+    built.push(...(yield* hillGrowth(d, region.id))); // 2027-01-01: where its realm is planted
     const cover = yield* hillCover(d, region);
     yield* propJob(d.outside, region, (m, l) => void (built.push(...m), lights.push(...l)), cover); // and what grows and lies on it
   }

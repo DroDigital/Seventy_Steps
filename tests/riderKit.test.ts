@@ -8,9 +8,9 @@ import { loadFigureModels } from '../src/render/figureModels';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { forgetMountModels, loadMountModels } from '../src/render/mountModels';
 import { createMountViews } from '../src/render/mountViews';
-import { createPlayerCloth } from '../src/render/playerCloth';
 import { pose } from '../src/render/poses';
 import { createGame } from '../src/systems/game';
+import { clothes } from './clothes';
 import { STILL } from './figureSkinPoses';
 
 beforeAll(async () => {
@@ -31,7 +31,7 @@ type Seat = 'driver' | 'companion';
 function outing(seat: Seat) {
   const g = createGame(), view = createMountViews(new THREE.Scene(), g);
   const driver = buildFigure('player'), f = seat === 'driver' ? driver : buildFigure('player');
-  const step = createPlayerCloth(f)!;
+  const step = clothes(f);
   let time = 0;
   let cushion: number | undefined;
   const run = (frames: number, ride: Ride | null, each?: () => void): void => {
