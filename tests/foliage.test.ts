@@ -4,7 +4,7 @@
  * fungus, and the ice, the void and the gods' courts nothing more; nothing grows inside what stands; a chunk's growth is the same each
  * time (2026-12-12: no budget of corners for a chunk's growth).
  */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadFlora } from '../src/render/floraData';
 import { CLIMATES, type Under } from '../src/data/foliage';
 import { getRegion, REGIONS } from '../src/data/regions';
@@ -13,6 +13,9 @@ import { chunkContent } from '../src/world/chunks';
 import { propAt, type Prop } from '../src/world/props';
 import { createRng } from '../src/core/rng';
 import { surface } from '../src/world/terrain';
+
+// How a land is strewn where no realm is planted (data/plantings.ts): here none is, or there would be no strewn wood left to measure (2027-01-01).
+vi.mock('../src/data/plantings', async (whole) => ({ ...(await whole<typeof import('../src/data/plantings')>()), PLANTINGS: {}, isPlanted: () => false }));
 
 /** A few chunks of a region's own ground, from the middle row of its tile. */
 function chunksOf(id: string, n = 4): { cx: number; cz: number }[] {
