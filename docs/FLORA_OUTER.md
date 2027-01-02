@@ -83,6 +83,8 @@ The author, 2027-01-02, of the six places with one sculpt set in each: "why do a
 |---|---|---|---|---|---|---|
 | 62 | 49 | 46 | 68 | 56 | 46 | 74 (the Mountains), 159 (Vermont); the Black Wood 121 |
 
+(Planted and given their masses the same day: the Cloud Summit 83, the Pale Lattice 97.)
+
 Half of what the others have, one thing every fourteen metres, strewn evenly and mostly low, on land that hardly rises (`data/relief.ts`: 3 to 7 m in all but the Cloud Summit). So each is filled in every category, and each by its
 own idea; whoever plants a place does this with it:
 
