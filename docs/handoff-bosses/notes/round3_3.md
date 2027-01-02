@@ -13,3 +13,4 @@ start: base 542db7a20; was files in film/round3/was_masses
 - Ghatanothoa: the three tests (strewn leap<50, slide<.03, fair <9 m) are chaotic in `pull.struck`: 400 fair 10.3; 180 leap 60; 260 slide .038; even 55/0 (as it was) fair 14.2 in this snapshot -> find out whether the base fails with the engine's snapshot.
 - Ghatanothoa: pull.struck 330 passes strewn+fair (7/7) in this snapshot.
 - SHOGGOTH begun: films h1 (wounds as they were), hd1; death mended (hd2, hd3: core -21 levelled, sizes .45/-.3: runs out flat).
+- SHOGGOTH rewritten: films h2 h3 (wounds), hd3 hd4 (death: runs out flat, eyes out one by one; pipe: lips shake, each note swells; stand: `wells`). Loose tip of podL2: engine lets the bud's tip grow before the skin is back -> added `shrinks.after` (motionTypes, withdraw.ts) in ss_e2m, to be put on top of the engine's commit with `lames`.

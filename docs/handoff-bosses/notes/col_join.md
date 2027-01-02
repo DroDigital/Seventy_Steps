@@ -67,3 +67,4 @@
 #  A pattern: the one who NEVER DODGES wins too often everywhere (main is green). Look for one cause first: solid parts hold him out of the blows' reach, or a grab lets him go unhurt, or a blow's line to him ends on a limb.
 # Mended by me on the branch (cherry-pick or ignore): bossSolid.test 'throws him about by its parts alone' leaves holds and the fling out (7 horrors); bossBlood.test faces him to what he strikes.
 # NOT yours now: bossSkin azathoth stagger air .44 > .35: his shape was fitted before his repaired motion came in, and round 3 changes his motion again: I bake him anew when round 3 is merged.
+- COMMITTED holds (grips, modelGrip, tests). uncommitted: bossBlood.test.ts. Azathoth skin red (motion changed after the bake): rebaking -> join/b8.log. bands all standing masher+learner -> join/s1.json (bq.sh). dev servers 5281 (e1) 5282 (main): STOP at the end
