@@ -1,8 +1,85 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
-index 74f3d3f5a..fe911ca0e 100644
+index 74f3d3f5a..62f1f1804 100644
 --- a/docs/BOSS_SOLID.md
 +++ b/docs/BOSS_SOLID.md
-@@ -92,6 +92,18 @@ machine's own unrest. Further off than `SOLID.sees` metres past its reach, or wh
+@@ -8,7 +8,7 @@ upright body meets it: what passes over his head does not touch him, and what li
+ 
+ Where it lives: `src/systems/solid.ts` (who is held, how he is stopped and moved), `src/systems/solidPose.ts` (where the parts are), `src/render/models/livingBodies.ts` (the body itself,
+ played for the picture and the simulation both, which is where they come from), `src/systems/drawnPose.ts` (how it is handed over), `src/data/solidTuning.ts` (every number, and which parts
+-are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The measure: `node tools/solid.mjs`.
++are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `tests/bossSolidFair.test.ts` (nobody is shut in, driven about or carried off), `tests/fightRates.test.ts`. The measure: `node tools/solid.mjs`.
+ 
+ ## The rule
+ 
+@@ -16,7 +16,8 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The
+ 2. **A part that comes into him moves him aside,** the shortest free way, gathering to `SOLID.give` metres a frame, and to at most twice that where it has come down about him and he is a
+    metre within it (`SOLID.deeper`). What comes on at him bears him before it on top of that, at its own pace up to a bound: a limb `SOLID.bears`, a colossus's (its foot comes down further off
+    at one step than he walks in a second: taller than `SOLID.towers`) `SOLID.strides`, a blow that carries its whole body along `SOLID.ram`. He is not thrown, shaken, or turned; his facing, his lock, his stamina and his
+-   own move go on. Where a limb becomes solid that he already stands in (its blow is over, he was let into it) he is eased out from nothing, with no jolt. The way out never leads into a wall:
++   own move go on. All of it together is never more than `SOLID.most`, but in a blow that throws its whole body along; what comes faster goes over him. (Borne before the foot of a striding
++   colossus at the foot's own pace he was carried five metres in a quarter of a second: 2027-01-02.) What falls dead on him moves him at `SOLID.give` and no faster. Where a limb becomes solid that he already stands in (its blow is over, he was let into it) he is eased out from nothing, with no jolt. The way out never leads into a wall:
+    then it is along it, or to the nearest place that is free.
+ 3. **What strikes him is a hit, not a push, and a blow is not spoilt by the body that gives it.** From `SOLID.lead` frames before a blow may land until it has met him, or can land no more, the
+    limbs that deliver it (`strikesWith`, from the blow's own `by`) do not move him: he is where he was as the blow is judged, and it finds whom it found before. Of a blow that another follows in
+@@ -27,23 +28,34 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The
+    across before him as he turns to bite, and swept the man round with it. Now the bite strikes 42 in 42, and the dance 38 in 41.)
+ 4. **A dodge is the way out.** While nothing can touch him he goes through limbs thin enough to be thrown past (`SOLID.thin`), and through the whole of a body that throws itself at
+    him. Not through a trunk that stands, nor a colossus's leg. What he was on his way through holds him again once he is out of it.
++   Where a limb has moved him, he does not press back in for `SOLID.settles` frames unless it gains him something (`SOLID.regains`), and a step of his that gains next to nothing (`SOLID.gains`) is not
++   taken: in the nook of two limbs each step went along one and back along the other, and he shook at sixty beats a second.
+ 5. **A lunge at point-blank range is not run through him.** The body comes no further than his skin till its blow has met him, and stops in its
+-   own line, where it has him before it: it does not slip round him. A great one (`SOLID.ploughs`) bears him before it.
++   own line, where it has him before it: it does not slip round him. A great one (`SOLID.ploughs`) bears him before it. One that stoops on him through the air, over his head, goes no further than
++   to have him under its blow (`comesDown`): the Haunter and the whisperer went by over who stood close, and struck the ground behind him.
+ 6. **A body at rest is not a trap.** One that walks at him stops at his skin, and its brain counts it as having come up to him (`hasMet`) until he is `SOLID.stays` off it, so that it stands,
+-   and does not shuffle at his feet; it does not herd him round with the side of its head as it turns to him.
++   and does not shuffle at his feet; it does not herd him round with the side of its head as it turns to him. Nor with its arms: it may put him round by `SOLID.herdsFor` metres, and then
++   comes round at him only by `SOLID.herdsOn` a frame (Ghatanothoa turned to one who stood still, and drove him round and round for as long as he stood there: 34 metres in eight seconds).
++   Only at his very skin does its brain count him as nearer than he is (`fightDistance`, fading over `SOLID.leans` metres): the horror of Martin's Beach held its rope out before it, took him for
++   near, and struck the air short of him for ever.
++   All of this is for him it is after. **Whom it is not after it walks past**, and puts out of its way as any part that comes into him does (`isAfter`): of two who play together one could hold it off
++   the other for as long as he stood in its way, and it struck neither.
+ 7. **Walls win.** He is never pressed into one. A body that has him against one gives him room, if it can move at all.
+-8. **Never shut in.** Where he has pressed to be gone for `SOLID.waits` frames and got nowhere, the free ground about him is walked through (`SOLID.maze`). If it leads out, he is held, and has to
++8. **Never shut in.** Where he has pressed to be gone for `SOLID.waits` frames and got nowhere, on foot or at the dodge, or has gone to and fro in the same few feet for `SOLID.pacesFor`, the free
++   ground about him is walked through (`SOLID.maze`), which ends at a wall and at the edge of the arena's floor. If it leads out, he is held, and has to
+    find it. If it is a pocket, the way out is looked for through the limbs, the fewest and the thinnest of them, toward where he presses, and those let him by till he is clear: first the
+-   thin ones, if there is no such way the others, and if that does not free him whatever stands straight ahead. Nothing else of the body does, and nothing that comes at him after. (Yig's coil,
++   thin ones, if there is no such way the others, and if that does not free him whatever stands straight ahead. Nothing else of the body does, and nothing that comes at him after. Who presses in
++   at its middle is let through nothing: that is not a way out, unless a wall or the edge at his back has him shut in with it. And where the ground under him is marked for a blow, or burns, its
++   thin limbs let him by as soon as they slow him (`SOLID.waitsMarked`). (Yig's coil,
+    Shub-Niggurath's ropes, Ghatanothoa's arms; between Dagon's arm and his chest.)
+ 9. **What holds him off he can strike.** His blade and his shot find a horror's parts where they are drawn, as he is held off where they are drawn. A blow that would pass over
+    what lies before him on the ground (a rope, a tail, a hem, which keep his feet a metre from the rest) comes down to it, as it does to a small body. And he turns, locked on or not, to the
+    middle of the horror as long as something of it lies before him on the way there within his blade's reach, else to the part that is nearest, which he keeps to till another is well nearer
+-   (`strikeAt`, stance.ts). Of a colossus it is always the part that is nearest, as it was.
++   (`strikeAt`, stance.ts). Which one he keeps to is his own: a second player's aim does not turn it, nor does a look at what there is to strike. Of a colossus it is always the part that is nearest, as it was.
+ 
+ Held are the investigator, a companion at his side (local co-op), and one who rides (`mountGround.ts` asks `partsPush` for the mount's footprint). Not in a cutscene, a fall, the walk
+ through a fog gate or a portal, nor at a helm. Solid is every body with a boss's script: partners and those who join a fight (Hydra beside Dagon, Brown Jenkin beside Keziah), whatever they
+-are called by; not before they are roused, and, dead, until half of them has gone. Horrors with no body to meet (light, vapour, a thing never seen whole: `data/hurt/policy.ts`) are an
++are called by; not before they are roused, and, dead, until half of them has gone, as they are drawn (`modelGone`). Horrors with no body to meet (light, vapour, a thing never seen whole: `data/hurt/policy.ts`) are an
+ upright round, as broad as they are drawn (`ROUNDS`).
+ 
+ Two creatures keep the old circle between themselves, and so does the investigator with an ordinary foe. **The large ordinary foes** (a dhole, a gug, a shoggoth of the plain) would take
+@@ -72,7 +84,9 @@ simulation: its clips, its gait, its look, its tail on the ground, its cloth. Ea
+ picture draws the same bones between the last two of those steps, as it draws everything else that moves. Two that were played apart, one for each, were tried first: they told each other their
+ stride, and still stood a few centimetres apart at sixty pictures a second and a colossus's paws the better part of a metre at thirty, for a life that looks about, plants its feet and lets
+ things swing never does the same twice at two rates. Now there is nothing between them at a step, and between two steps what the body goes in one (`tests/bossSolidPose.test.ts`, on
+-screens of 30, 60 and 144 pictures a second). One more thing made it exact: what is taken back of a body's step, because he stands there, is taken back *before* its life is stepped (`stop`), or its feet
++screens of 30, 60 and 144 pictures a second). Nor may anything a picture does reach the body: **its wounds are told to it in the step** (`livingBodies` `answers`: where a blow meets it is found against
++its pose of the last step, `modelMeets.ts`), for a part thrown by a blow is a part that holds him off elsewhere. Told as they were drawn, a fight at thirty pictures a second was another
++than at a hundred and forty-four, and he stood metres elsewhere after half a minute (`tests/fightRates.test.ts`: now alike to the last digit). One more thing made it exact: what is taken back of a body's step, because he stands there, is taken back *before* its life is stepped (`stop`), or its feet
+ go a step it never took.
+ 
+ What it costs: nothing is posed twice. In a fight the body is posed sixty times a second with the simulation, and a picture only lays its bones between two of those. Measured in processor time of
+@@ -87,11 +101,23 @@ the simulation and of posing together, for each picture, without the rule and wi
+ | Azathoth | 1.24 > 1.96 | 0.78 > 0.74 | 0.52 > 0.31 |
+ 
+ So at sixty it is what it was, on a quicker screen less, and on one that shows thirty half a millisecond to a millisecond more. Looking for a way out of a pocket (`press`) cannot be told from the
+-machine's own unrest. Further off than `SOLID.sees` metres past its reach, or while a scene holds the world still, the picture takes the body on by itself.
++machine's own unrest. Further off than `SOLID.sees` metres past its reach (further than any arena is broad: a body the picture had taken on stood otherwise when he came up to it), or while a scene holds the world still, the picture takes the body on by itself.
+ 
  Where a body is drawn as its sprite (`?models=off`), or nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over
  into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
  
@@ -21,6 +98,29 @@ index 74f3d3f5a..fe911ca0e 100644
  ## After changing a horror
  
  Nothing has to be made anew: its model, its life, its speed and its blows are read as it is played.
+diff --git a/docs/MAP.md b/docs/MAP.md
+index ef1d8c303..88f2007fd 100644
+--- a/docs/MAP.md
++++ b/docs/MAP.md
+@@ -886,7 +886,7 @@ New work adds its line here, not to CLAUDE.md.
+   `motionRigs.ts` what a kind has in common, `casts.ts` which kind of a blow one is that strikes at nothing and `castPoses.ts` how a body goes with each, `motionTuning.ts` and `woundTuning.ts` what all have, `motionTypes.ts` what each number means); the life laid over the clips `render/models/life` (`modelLife.ts` lays all of it; `gait`, `pace`,
+   `course`, `feet`, `legs`, `limb`, `roll` its steps, `slip` its step aside, `heft` its weight, `carriage` the walk through its trunk, `still`, `wave`, `swell`, `surge`, `habit` its life as it stands, `gaze` its look, `drive`, `cast` and `strike` its
+   blows, `wheel` its turning on the spot, `soft` what follows on, `curve`, `blend`, `mend`, `steady` its clips played, with their jolts drawn out, `gesture` the strokes a boss's data lays over them; `hurt` a wound, with `region`, `mass`, `throw`, `flesh`, `withdraw`; `guard` the hands that go to it, with `hold` where they lie and `elbow` how the arm goes; `held` what lies in a hand); how the game tells it what happens `render/models/modelLiving.ts` (`modelViews.ts`,
+-  and `modelGore.ts` `met`: where a blow landed); what hangs loose knocked by it `render/models/modelKnock.ts`. `?life=off` plays the clips alone. `tests/bossMotion.test.ts`, `tests/bossWounds.test.ts`, `tests/bossSmooth.test.ts` (nothing leaps), `tests/bossSizes.test.ts` (no size goes through nothing or swells past itself), `tests/bossHands.test.ts`, `tests/bossGround.test.ts` (what reaches the ground lies on it) (their rig `tests/lifeRig.ts`). A tail, a rope, a lash that lies on the ground: `render/models/lying.ts` (`lies` in the data). Which points of its skin hang on which bone, and which of those stand out furthest, gone over once for a model: `render/models/hangsOn.ts`. A trunk held up off it: `render/models/life/upheld.ts` (`upheld` in the data), `tests/bossUpheld.test.ts`; what is still in it, and looks nowhere: `render/models/life/buried.ts`, `tests/bossBuried.test.ts`; feet and hands under water: `tests/bossWades.test.ts`. Skin let go of bones it has nothing to do with, as a model is loaded: `render/models/skinStray.ts` (`skin` in the data). A body that cannot walk, set in its place (`place` in the data, `data/motion/placeTypes.ts`, its numbers `placeTuning.ts`): `systems/placed.ts` (how it was set down, and where it is struck; `movement.ts` pushes it no more), `systems/wardrobe.ts` (a window walked round on its corners), and drawn by `render/models/life/place.ts` (what lies stays, what stands rocks) and `grips.ts` (hands that hold on round a pit's rim); `tests/bossPlace.test.ts`. The foot of a mass that has no feet (`sole` in the data): its skin parted into lobes as the model is loaded `render/models/skinSole.ts`, those stood in the world and brought on `render/models/life/creep.ts`, what it holds out of itself kept off the floor `render/models/life/offFloor.ts`, what is the same for all of them `data/motion/soleTuning.ts`, held by `tests/bossSole.test.ts`. How it dies and lies where it came down `render/models/life/deathFall.ts` (`DEATH_FALL`), `tests/bossDeathFall.test.ts`; what goes on legs borne up where its trunk would go into the ground `render/models/life/onLegs.ts` (`ON_LEGS`); where a body goes down into the sand `render/models/life/plunge.ts` (`plunges` in the data, `PLUNGES`); a rope that hangs of its own weight `render/models/life/limp.ts` (`limp`, `LIMP`). Filmed without a browser by `tools/motion_strips.mjs` (`tools/motion/`: `game` the game's code bundled for it, `rows` what a row asks, `play` plays it, `skin` and `paint` draw it, `sheet` lays it out, `measure` the numbers), and from the running game by `tools/boss_life_shots.mjs`. A hanging chain on a body taller than two metres, and how far any may bend: `modelPose.ts` `swing`.
++  and `render/models/modelMeets.ts`: where a blow meets a body, and from which side); what hangs loose knocked by it `render/models/modelKnock.ts`. `?life=off` plays the clips alone. `tests/bossMotion.test.ts`, `tests/bossWounds.test.ts`, `tests/bossSmooth.test.ts` (nothing leaps), `tests/bossSizes.test.ts` (no size goes through nothing or swells past itself), `tests/bossHands.test.ts`, `tests/bossGround.test.ts` (what reaches the ground lies on it) (their rig `tests/lifeRig.ts`). A tail, a rope, a lash that lies on the ground: `render/models/lying.ts` (`lies` in the data). Which points of its skin hang on which bone, and which of those stand out furthest, gone over once for a model: `render/models/hangsOn.ts`. A trunk held up off it: `render/models/life/upheld.ts` (`upheld` in the data), `tests/bossUpheld.test.ts`; what is still in it, and looks nowhere: `render/models/life/buried.ts`, `tests/bossBuried.test.ts`; feet and hands under water: `tests/bossWades.test.ts`. Skin let go of bones it has nothing to do with, as a model is loaded: `render/models/skinStray.ts` (`skin` in the data). A body that cannot walk, set in its place (`place` in the data, `data/motion/placeTypes.ts`, its numbers `placeTuning.ts`): `systems/placed.ts` (how it was set down, and where it is struck; `movement.ts` pushes it no more), `systems/wardrobe.ts` (a window walked round on its corners), and drawn by `render/models/life/place.ts` (what lies stays, what stands rocks) and `grips.ts` (hands that hold on round a pit's rim); `tests/bossPlace.test.ts`. The foot of a mass that has no feet (`sole` in the data): its skin parted into lobes as the model is loaded `render/models/skinSole.ts`, those stood in the world and brought on `render/models/life/creep.ts`, what it holds out of itself kept off the floor `render/models/life/offFloor.ts`, what is the same for all of them `data/motion/soleTuning.ts`, held by `tests/bossSole.test.ts`. How it dies and lies where it came down `render/models/life/deathFall.ts` (`DEATH_FALL`), `tests/bossDeathFall.test.ts`; what goes on legs borne up where its trunk would go into the ground `render/models/life/onLegs.ts` (`ON_LEGS`); where a body goes down into the sand `render/models/life/plunge.ts` (`plunges` in the data, `PLUNGES`); a rope that hangs of its own weight `render/models/life/limp.ts` (`limp`, `LIMP`). Filmed without a browser by `tools/motion_strips.mjs` (`tools/motion/`: `game` the game's code bundled for it, `rows` what a row asks, `play` plays it, `skin` and `paint` draw it, `sheet` lays it out, `measure` the numbers), and from the running game by `tools/boss_life_shots.mjs`. A hanging chain on a body taller than two metres, and how far any may bend: `modelPose.ts` `swing`.
+ - 2026-12-28, what the great adversaries draw after them over the ground (docs/BOSS_MOTION.md, 17 and 18): `render/models/dragged.ts` (a tail, a rope, a train of rags held by the ground; `trails` and `lies` in the data, `DRAGS` in `data/motion/motionTuning.ts`), the hem that drags in `modelDrape.ts` (`DRAPE.drags`); Yig's body `render/models/life/serpent.ts` (which way each link lies), `serpentRing.ts` (the coil he stands in), `serpentLine.ts` (the track he goes), `serpentWind.ts` (the coil laid again as he stops), `SERPENT` in the tuning; `tests/bossTrails.test.ts`.
+ - 2026-12-28, the great adversaries' feet, that never slide (docs/BOSS_MOTION.md, "The feet"): beside `feet`, `legs`, `limb`, `roll`, `course`, `wheel` and `slip` in `render/models/life`: `tread.ts` (what of a sole comes nearest the ground, read off the skin), `bound.ts` (Brown Jenkin's leaps),
+   `hands.ts` (a giant's hands that come down on the ground); as a model is loaded `render/models/skinFoot.ts` (a sole hangs on its own foot) and `skinTrain.ts` (the train of a robe on the toes); `FEET`, `ROLL`, `SLIP`, `BOUNDS`, `LEANS` in `data/motion/motionTuning.ts`; `tests/bossFeet.test.ts` (what it has them do: `tests/lifeDeeds.ts`).
+@@ -1008,7 +1008,8 @@ New work adds its line here, not to CLAUDE.md.
+   are drawn: `solidParts`), `systems/drawnPose.ts` (`holdAsDrawn`, by which the picture's side hands them in; `hurtParts.ts` reads it too, so a blade finds them there), `render/models/livingBodies.ts` (each such body played once for both: a step at a time with the simulation (`step`), and drawn by
+   `modelViews.ts` between its last two steps (`shown`); `capsulesDrawn`), `playInput` in `render/models/modelLiving.ts` (what any body's player is told), `bonesBetween` in `modelPose.ts`, `systems/aloft.ts`,
+   `data/solidTuning.ts`. `Body.solid` marks the bodies it is for. Measured by `tools/solid.mjs` (`tests/solidMeasure.ts`; `tests/drawnBody.ts`: a body as a screen of any rate draws it, without one;
+-  `tests/asDrawn.ts`); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`.
++  `tests/asDrawn.ts`); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `tests/bossSolidFair.test.ts` (nobody is shut in, driven about or carried off by it, nor does a companion hold it off: 2027-01-02),
++  `tests/fightRates.test.ts` (the same fight at 30, 60 and 144 pictures a second).
+ - 2026-12-31, the small lives and what crosses the sky (docs/FAUNA_MODELS.md): `data/lifeModels.ts` (which body, size, coats), `render/fauna.ts` (keeps and draws them), `render/critterLife.ts` (how they live), `render/critterSprites.ts` (the old sprites, where there is no body),
+   `render/models/lifeLoad.ts`, `lifeBodies.ts` (draws them), `lifeActs.ts` (which clip), `clipPlay.ts`, `lifeGaze.ts` (the head), `lifeShine.ts` (the light their eyes give back; `render/eyeShine.ts`: how much of the lantern any eye throws back), `lifeCoats.ts` (the cats' colours), `clanBodies.ts` (the clan of Ulthar); `render/skyLife.ts`, `render/skyCourse.ts` (the way a great winged thing takes), `render/models/flownBodies.ts`,
+   `lentBodies.ts`, `render/skySprites.ts`, `render/nightRead.ts`. Where they are: `world/haunts.ts`, `world/sceneLives.ts` (a scene's own), `render/roomLives.ts` (a room's), `world/birdTree.ts`, `world/wayClear.ts` (no way through a wall); `render/beds.ts` and `render/perches.ts` (set down on what is drawn), `world/seats.ts` (`standOn`: one set piece on another).
 diff --git a/src/data/bossMovesLast.ts b/src/data/bossMovesLast.ts
 index 75b5815b6..0148b954d 100644
 --- a/src/data/bossMovesLast.ts
@@ -1070,10 +1170,10 @@ index 3439f0097..7622879e9 100644
        hush(g, boss);
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 new file mode 100644
-index 000000000..34b82f174
+index 000000000..40c766f53
 --- /dev/null
 +++ b/tests/bossSolidFair.test.ts
-@@ -0,0 +1,285 @@
+@@ -0,0 +1,286 @@
 +/**
 + * What is solid in a horror holds the investigator off; it does not hold him fast, drive him about or carry him away, and it does not keep the horror from whom it is after
 + * (docs/BOSS_SOLID.md, "nobody is trapped or shoved unfairly"; 2027-01-02, after two who set out to break it). Every one of these failed on the day it was written.
@@ -1283,13 +1383,18 @@ index 000000000..34b82f174
 +  });
 +
 +  it('what one player turns to on it is not turned by another who strikes at it, nor by a look at what there is to strike', () => {
-+    const { g, boss } = at('yig');
-+    const t = g.ecs.c.transform.get(boss)!.pos;
-+    const r = g.ecs.c.body.get(boss)!.radius + 1;
-+    const from = (a: number, off = 0) => ({ x: t.x + Math.sin(a) * (r + off), y: t.y, z: t.z + Math.cos(a) * (r + off) });
 +    const jumps = (others: boolean): number => {
++      const { g, boss } = at('yig');
++      g.ecs.c.brain.delete(boss);
++      for (let f = 0; f < 40; f++) {
++        hush(g, boss);
++        stepGame(g, emptyInput());
++      }
++      const t = g.ecs.c.transform.get(boss)!.pos;
++      const r = g.ecs.c.body.get(boss)!.radius + 1;
++      const from = (a: number, off = 0) => ({ x: t.x + Math.sin(a) * (r + off), y: t.y, z: t.z + Math.cos(a) * (r + off) });
 +      let [n, last] = [0, strikeAt(g, boss, from(0))!];
-+      for (let i = 0; i < 2400; i++) {
++      for (let i = 0; i < 3600; i++) { // once round it, slowly
 +        const a = i * 0.00175;
 +        if (others) {
 +          strikeAt(g, boss, from(a + 2), 999999);
@@ -1301,13 +1406,9 @@ index 000000000..34b82f174
 +      }
 +      return n;
 +    };
-+    for (let f = 0; f < 30; f++) {
-+      hush(g, boss);
-+      stepGame(g, emptyInput());
-+    }
 +    const alone = jumps(false);
-+    strikeAt(g, boss, from(0));
-+    expect(jumps(true)).toBeLessThanOrEqual(alone + 1);
++    expect(alone).toBeGreaterThan(5);
++    expect(jumps(true)).toBe(alone);
 +  });
 +
 +  it.each([['haunter_of_the_dark', 'haunter_stoop'], ['whisperer#eldritch', 'whisperer_stoop']])('%s comes down on who stands close before it in its stoop, and does not pass over him', (key, act) => {

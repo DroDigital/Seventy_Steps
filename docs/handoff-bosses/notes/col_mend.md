@@ -32,3 +32,5 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - COMMITTED 3 steps (wounds in step; rules; bands --try). Next: tests/bossSolidFair.test.ts + tests for wounds rate
 - tests written: tests/bossSolidFair.test.ts (24), tests/fightRates.test.ts (3), bands.test.ts +1. All pass; on `built` 16 of 26 fail (f0.txt). Strengthening: herding (no hush), shudder (jit metric), aim jog, ring of thick posts. Built tree can run vitest (vitest.config.ts there).
 - shudder in LIVING hastur was worse after herding rule: added h.settles/putX (regains .5, settles 20); shud.ts HELD=0/1. vite server stopped.
+- committed tests. NEXT: re-measure (all.sh -> v9 vs v8), test halves, bands of changed, docs BOSS_SOLID/MAP, report
+- docs committed; v9 measure running (all.sh pids m.ts), then tests halves, bands

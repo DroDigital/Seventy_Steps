@@ -1379,6 +1379,18 @@ index 000000000..d15b7a517
 +  const back = s < 1e-3 ? (1 + w * a) * Math.exp(-w * a) : Math.exp(-damp * w * a) * (Math.cos(s * w * a) + (damp / s) * Math.sin(s * w * a));
 +  return back - Math.exp(-age / over);
 +}
+diff --git a/src/render/models/life/legs.ts b/src/render/models/life/legs.ts
+index 8b204ae95..956116882 100644
+--- a/src/render/models/life/legs.ts
++++ b/src/render/models/life/legs.ts
+@@ -300,6 +300,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+           feet.clear[i] = Math.max(least[i], feet.clear[i] - lowered[i]);
+         }
+         crowds = Math.max(crowds, lifts - lowered[i]);
++        if (globalThis.DBG) console.log('   leg', i, leg.hand, 'lifts', (lifts*100/model.height).toFixed(1), 'low', (lowered[i]*100/model.height).toFixed(1), 'room', (rooms[i]*100/model.height).toFixed(1), 'hang', (hangs[i]*100/model.height).toFixed(1),'down',feet.down[i],'clear',(feet.clear[i]*100/model.height).toFixed(1),'held',held, 'L', L[0].toFixed(2), L[1].toFixed(2), 'flat', Math.sqrt(flat).toFixed(2), 'an', ankle[1].toFixed(2),'h',p[h+1].toFixed(2), 'hov', hovers[i].toFixed(2));
+         const long = may(FEET.straight[0]);
+         if (!stands || far <= long || feet.stood[i] > FEET.folds) return; // (for one about to go they are not brought down)
+         lacks = Math.max(lacks, Math.min(DROP.most * leg.length, p[h + 1] - ankle[1] - Math.sqrt(Math.max(0, long * long - flat))));
 diff --git a/src/render/models/life/mass.ts b/src/render/models/life/mass.ts
 index aa731e223..c44b18796 100644
 --- a/src/render/models/life/mass.ts
@@ -2664,10 +2676,10 @@ index 201a9a325..07547dfca 100644
        });
        game.boneMatrices(model, pose, place, scratch, mats, 0, chains, DT, time);
 diff --git a/tools/motion/rows.mjs b/tools/motion/rows.mjs
-index 92b34992d..67d236a24 100644
+index 92b34992d..c974015df 100644
 --- a/tools/motion/rows.mjs
 +++ b/tools/motion/rows.mjs
-@@ -81,6 +81,11 @@ function woundRow(body, text, slow) {
+@@ -81,6 +81,17 @@ function woundRow(body, text, slow) {
      part: k, whole, share: share === undefined ? null : Number(share), side: from, from: FROM[from], heavy, kill: said.includes('kill'), weight: heavy ? 0.75 : 0.37,
      kind: KINDS.find((w) => said.includes(w)) ?? 'cut', across: said.includes('other') ? -1 : 1, down: said.includes('down') ? -0.8 : said.includes('up') ? 0.8 : 0,
    };
@@ -2676,10 +2688,16 @@ index 92b34992d..67d236a24 100644
 +    const at = WOUND.map((f) => BEFORE + Math.round(f * slow));
 +    return { beats: [{ ticks: BEFORE }, { ticks: frames, kind: 'reaction', move: 'stagger', wound }, { ticks: Math.max(AFTER, at.at(-1) + 2 - BEFORE - frames) }], at, first: BEFORE, note: `${frames} frames` };
 +  }
++  const next = said.find((w) => w.startsWith('then='))?.slice(5).split('/');
++  if (next) { // (and it sets out on a blow of its own so many ticks after)
++    const { beats: [, blow], stage } = blowRow(body, next[0], 2);
++    const from = BEFORE + Number(next[1]);
++    return { beats: [{ ticks: BEFORE }, { ticks: Number(next[1]), wound }, { ...blow, frames: blow.ticks }, { ticks: AFTER }], at: spread(from - 2, from + blow.ticks, 12), first: from, stage, note: blow.window ? `strikes ${blow.window.join('-')}` : '' };
++  }
    const way = WAYS.find((w) => said.includes(w));
    const going = way ? gaitOf(body, way) : said.includes('turning') ? { turn: Math.min(body.turns, Math.PI / 2) / 60 } : undefined;
    const amid = said.find((w) => w.startsWith('in='))?.slice(3).split('/');
-@@ -138,7 +143,7 @@ function wholeRow(text, body, per) {
+@@ -138,7 +149,7 @@ function wholeRow(text, body, per) {
      const ticks = 60 * Number(a ?? 6);
      return { beats: [{ ticks: 60 + ticks }], at: spread(60, 60 + ticks - 1, per), first: 60 };
    }
@@ -2714,7 +2732,7 @@ index 589ae00f0..6565af6e0 100644
      return (then, morphs) => {
        const mean = [0, 0, 0];
 diff --git a/tools/motion_strips.mjs b/tools/motion_strips.mjs
-index 823405a54..9563026c4 100644
+index 823405a54..e6d423791 100644
 --- a/tools/motion_strips.mjs
 +++ b/tools/motion_strips.mjs
 @@ -18,9 +18,9 @@
@@ -2722,10 +2740,10 @@ index 823405a54..9563026c4 100644
   *   react:stagger             it is staggered, its guard broken, a blow of its parried; `reactions`: all of them
   *   death
 - *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back|:turning][:in=<move>/<frame>][:after=<ticks>]
-+ *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back|:turning][:in=<move>/<frame>][:staggers][:after=<ticks>]
++ *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back|:turning][:in=<move>/<frame>][:staggers][:then=<move>/<ticks>][:after=<ticks>]
   *                             it is struck there, `share` of the way along the part (0 to 1), from its front, left, back or right; the last words: the
 - *                             blade goes the other way, or down, or up; it is walking so, or coming round; or it is that far into a blow of its own; and
-+ *                             blade goes the other way, or down, or up; it is walking so, or coming round; or it is that far into a blow of its own (`in=evade/14`: into its step aside); or that blow staggers it as well; and
++ *                             blade goes the other way, or down, or up; it is walking so, or coming round; or it is that far into a blow of its own (`in=evade/14`: into its step aside); or that blow staggers it as well; or it sets out on a blow of its own (`then`) so many ticks after it, which is filmed; and
   *                             so many ticks later than it would be (each wound else meets its idle, or its walk, at the same tick: see it at another too). `round:<part>`: from
   *                             all four; `parts`: every part, from the front; `whole:front`: the blow goes by over all of it
   *   <any of these>#40-70      no more of it than from its frame 40 to its frame 70
