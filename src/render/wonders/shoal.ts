@@ -74,9 +74,11 @@ export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | '
       const go = way + (Math.random() - 0.5) * 2.2;
       const on = between(S.on);
       const v = between(S.up);
+      const takes = (2 * v) / GRAVITY;
+      if (t + takes >= lasts) continue; // (it would be in the air yet as the sea goes still)
       up.leaps.push({
         at: t, from: { x: at.x + up.vx * t + Math.sin(a) * r, y: 0, z: at.z + up.vz * t + Math.cos(a) * r }, vx: Math.sin(go) * on, vz: Math.cos(go) * on, up: v,
-        turns: (Math.random() < 0.5 ? -1 : 1) * S.turns * (0.35 + 0.65 * Math.random()), size: between(S.size), takes: (2 * v) / GRAVITY, body: kind!.raise(Math.random()), out: false,
+        turns: (Math.random() < 0.5 ? -1 : 1) * S.turns * (0.35 + 0.65 * Math.random()), size: between(S.size), takes, body: kind!.raise(Math.random()), out: false,
       });
     }
   };
@@ -108,7 +110,7 @@ export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | '
     call: () => void (wait = 0),
     update(f, here) {
       if (!here) {
-        if (up) kind?.finish();
+        if (up) kind?.clear();
         [up, next] = [null, null];
         return;
       }
@@ -148,7 +150,10 @@ export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | '
         if (l.size > S.loud) audio.beast('fish', 'go', wet, S.heard); // (the great ones are heard as they fall back; the rest are the water's own boiling)
       }
       kind.finish();
-      if (u.t >= u.lasts) [up, next, wait] = [null, null, between(S.every)];
+      if (u.t >= u.lasts) {
+        kind.clear();
+        [up, next, wait] = [null, null, between(S.every)];
+      }
     },
   };
 }

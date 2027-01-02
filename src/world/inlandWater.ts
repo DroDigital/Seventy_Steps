@@ -9,7 +9,7 @@ import type { Living } from './enclosure';
 import { worldLayout } from './placements';
 import { scenesOf } from './scenePlan';
 import { polygonFootprint } from './sitePads';
-import { realmAt, type Rect } from './worldMap';
+import { chunkRect, realmAt, type Rect } from './worldMap';
 
 /** A piece of water that stands on the land. */
 export interface StandingWater {
@@ -47,11 +47,22 @@ export function watersOf(region: string): readonly StandingWater[] {
   return [...courts, ...scenesOf(region).flatMap((s) => s.living).map(waterOf).filter((w): w is StandingWater => w !== null)];
 }
 
-/** The height of the water's surface over (x, z), where a court's pool or river, or a scene's pool, reaches; null on dry land. The bed may stand out of it: ask the ground. */
-export function inlandWater(x: number, z: number): number | null {
+/** The waters of every court. */
+function courts(): readonly StandingWater[] {
   const layout = worldLayout();
   if (waters?.of !== layout) waters = { of: layout, all: layout.arenas.flatMap((a) => (a.house?.living ?? []).map(waterOf).filter((w): w is StandingWater => w !== null)) };
-  for (const w of [...waters.all, ...poolsAt(x, z)]) {
+  return waters.all;
+}
+
+/** Those that reach into chunk (cx, cz) (2027-01-02: world/wetLand.ts). */
+export function watersIn(cx: number, cz: number): StandingWater[] {
+  const c = chunkRect(cx, cz);
+  return [...courts(), ...poolsAt((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2)].filter(({ bounds: b }) => b.x0 <= c.x1 && b.x1 >= c.x0 && b.z0 <= c.z1 && b.z1 >= c.z0);
+}
+
+/** The height of the water's surface over (x, z), where a court's pool or river, or a scene's pool, reaches; null on dry land. The bed may stand out of it: ask the ground. */
+export function inlandWater(x: number, z: number): number | null {
+  for (const list of [courts(), poolsAt(x, z)]) for (const w of list) {
     const b = w.bounds;
     if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && w.within(x, z)) return w.y;
   }

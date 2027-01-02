@@ -35,9 +35,11 @@ export interface Statue extends V3 {
   fire?: V3 & { power: number };
   /** What is behind this z is cut away (a front let into a wall), and the doorway through it. */
   cut?: number;
-  /** It hangs in the gulf and turns; it swings on its chain; it goes with a stone of the vault. */
+  /** What holds a body off where it stands, from its foot up: half its breadth, its height and half its depth. Its stone stands there uncut while the sculpture has not been read, or cannot be (2027-01-02): nobody is to walk into nothing. */
+  block?: readonly [half: number, high: number, deep: number];
   /** Of two that are one stone, back to back: which (1, -1), and how far each stands out from the middle that both turn about. */
   twin?: readonly [side: 1 | -1, out: number];
+  /** It hangs in the gulf and turns; it swings on its chain; it goes with a stone of the vault. */
   moves?: { as: 'adrift'; seed: number } | { as: 'swings'; by: Move } | { as: 'stone'; of: LaidStone; hall: number };
 }
 
@@ -55,9 +57,9 @@ function setOf(r: RoomLayout, parts: readonly Part[], flame: V3 & { power: numbe
     const at = { x: p.x, y: p.y, z: p.z, yaw: p.yaw };
     if (id === 'cleft') all.push({ ...at, id: 'flame_kerb', size: [0.98, 0.72, 0.98], lift: 0.9, fire: flame });
     else if (id === 'vent') all.push({ ...at, yaw: p.yaw + Math.PI / 2, id: 'fire_rift', size: [0.92, 0.72, 0.74], lift: 0.9, fire: { x: p.x, y: p.y + 0.9, z: p.z, power: 1.6 } });
-    else if (id === 'priest') all.push({ ...at, y: p.y + 0.34, id: k ? 'slumber_priest_kaman' : 'slumber_priest_nasht', size: one((p.h - 0.34) / 14), lift: 0.9, fire: flame });
-    else if (id === 'dream_sphinx') all.push({ ...at, y: p.y + 0.16, id: 'slumber_sphinx', size: one((p.h - 0.16) / 2.6), lift: 0.9 });
-    else if (id === 'bier') all.push({ ...at, y: p.y + 0.1, id: biers[k % 3]!, size: one(0.95), lift: 0.75 });
+    else if (id === 'priest') all.push({ ...at, y: p.y + 0.34, id: k ? 'slumber_priest_kaman' : 'slumber_priest_nasht', size: one((p.h - 0.34) / 14), lift: 0.9, fire: flame, block: [p.w, p.h - 0.34, p.d] });
+    else if (id === 'dream_sphinx') all.push({ ...at, y: p.y + 0.16, id: 'slumber_sphinx', size: one((p.h - 0.16) / 2.6), lift: 0.9, block: [p.w, p.h - 0.16, p.d] });
+    else if (id === 'bier') all.push({ ...at, y: p.y + 0.1, id: biers[k % 3]!, size: one(0.95), lift: 0.75, block: [p.w, p.h - 0.1, p.d] });
   }
   return all;
 }
@@ -88,7 +90,7 @@ export function statuesPlan(d: DungeonLayout, plan: GulfPlan, galleries: readonl
   // four of them, grown to the height of columns, stand about each terrace of the first limb with an empty bowl over their heads
   for (const p of parts) if (p.shape === 'cyl' && p.look === 'pillar') {
     const r = d.rooms[p.room]!;
-    if (pillarFormOf(d, r) === 'bearer') all.push({ id: 'fire_bearer', x: p.x, y: p.y0 + BEARER.plinth, z: p.z, yaw: Math.atan2(r.x - p.x, r.z - p.z), size: one((p.y1 - p.y0 - BEARER.plinth) / 2.75), lift: 0.8 });
+    if (pillarFormOf(d, r) === 'bearer') all.push({ id: 'fire_bearer', x: p.x, y: p.y0 + BEARER.plinth, z: p.z, yaw: Math.atan2(r.x - p.x, r.z - p.z), size: one((p.y1 - p.y0 - BEARER.plinth) / 2.75), lift: 0.8, block: [p.radius * 0.7, p.y1 - p.y0 - BEARER.plinth, p.radius * 0.7] });
   }
 
   // those who hold the lamps

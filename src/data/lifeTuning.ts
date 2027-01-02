@@ -77,6 +77,8 @@ export const RANK = {
 export const FAUNA = {
   near: 1, // chunks about the investigator's own whose critters live (a 3 × 3 block)
   draw: 70, // metres: drawn this near the lens
+  loud: 2, // times as far off one who runs is noticed...
+  hushed: 1, // ...and one who stands still
   flight: 6, // seconds a startled bird is on the wing before the dark has it...
   goneFor: [18, 45] as const, // ...and seconds before a startled critter may come back...
   backBeyond: 24, // ...then only while the investigator is this far from its haunt
@@ -102,7 +104,8 @@ export const HERD_LIFE = {
   flight: 3.4, // seconds those that run are in sight before the dark has them (an animal's own: data/fauna.ts `flight`)...
   fades: 0.9, // ...over the last of which they go into it
   goneFor: [35, 80] as const, // seconds before they come back...
-  backBeyond: 42, // ...while the investigator is this far from their ground
+  backBeyond: 42, // ...while the investigator is this far from their ground...
+  asks: 1.5, // ...and it is not to be seen from where he is: each asks so often, in seconds, once its time is up
   feeds: [5, 15] as const, // seconds they feed, or sit, in one place
   stroll: [0.9, 3] as const, // how far they go for the next
   apart: 1.1, // they keep so far from one another
@@ -147,6 +150,8 @@ export const BASK = {
   step: 0.07, // ...by steps of so much...
   farthest: 1.7, // ...and no farther than this
   edge: 0.16, // the stone falls by so much at once: that is its edge
+  loud: 1.5, // times as far off one who runs is noticed...
+  hushed: 0.6, // ...and one who stands still
   beat: 0.22, // seconds within which all those of a stone are off
   turn: 26, // radians a second it turns at as it goes
 } as const;
@@ -165,6 +170,7 @@ export const ROUND_LIFE = {
   reaches: 20, // as it takes fright it makes for a place it knows within so far
   corner: 1.9, // what hides it is this near ahead as it looks back...
   looksBack: 10, // ...if whoever it goes from is so far behind
+  glimpse: 0.5, // ...and it looks for so long at the least, whatever else there is
   hides: 15, // a place to run to is so far from whoever it goes from, at the least
   straight: { far: 18, turns: [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4] }, // where the ways it knows end it runs straight off: so far at a time, so many radians aside at the most
   lost: 34, // in the open it is lost to the eye only so far off

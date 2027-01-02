@@ -18,7 +18,7 @@ export const CLEARINGS = 8;
 
 /** What a plant's place is worked out with: for the eye's material and for the moon's (render/planting/material.ts). `aSway`, uWind and the wind's own are there already. */
 export const PLANTED_PLACE = /* glsl */ `
-attribute vec4 aRoot; // the plant's foot, in its mesh's own units, and how tall it stands (millimetres)
+attribute vec4 aRoot; // the plant's foot, in its mesh's own units, and how tall it stands (millimetres; below nothing: that tall, and stiff)
 uniform vec4 uPlantClear[${CLEARINGS}]; // where it is laid low: x, z, how far about, and to what height (as high as it may grow: not at all)
 uniform vec4 uPlantLens[2]; // from the lens to the investigator: where he stands (x, z), and where the lens does; and to the one who goes with him
 uniform vec4 uPlantBand; // this drawing's near edge and how wide its dissolving is, its far edge and how wide that is (metres from uPlantFocus)
@@ -57,6 +57,12 @@ float plantCap(vec2 p, out vec2 way) {
   }
   return cap;
 }
+// A point of a plant that may stand no higher than a share of itself: what bends is laid, the way it is laid; what is stiff is there as a small one of its kind (pressed, a hood would be a lid on the ground).
+vec3 plantLow(vec3 at, vec3 root, vec2 way, float stand) {
+  if (aRoot.w < 0.0) return root + (at - root) * stand;
+  float h = at.y - root.y;
+  return vec3(root.xz + (at.xz - root.xz) * mix(1.1, 1.0, stand) + way * max(h, 0.0) * sqrt(1.0 - stand * stand) * 0.5, root.y + h * stand).xzy;
+}
 // How much of this drawing is there, for a plant at p with a chance of its own: below x it is not, and from y on.
 vec2 plantKept(vec2 p, float own) {
   float d = distance(p, uPlantFocus.xy);
@@ -76,16 +82,13 @@ varying float vHeart;
 bool plantedAt(inout vec3 at, vec3 facing, out float gust) {
   gust = 0.0;
   vec3 root = (modelMatrix * vec4(aRoot.xyz, 1.0)).xyz;
-  float tall = aRoot.w * 0.001;
+  float tall = abs(aRoot.w) * 0.001;
   vKept = plantKept(root.xz, aWind.x);
   if (vKept.y <= 0.0 || vKept.x >= 1.0) return false;
   vec2 way;
   float cap = plantCap(root.xz, way);
   float stand = clamp(cap / max(tall, 0.01), 0.03, 1.0);
-  float h = at.y - root.y;
-  // Laid low: no higher than it may be, leaning the way it is laid.
-  at.xz = root.xz + (at.xz - root.xz) * mix(1.1, 1.0, stand) + way * max(h, 0.0) * sqrt(1.0 - stand * stand) * 0.5;
-  at.y = root.y + h * stand;
+  at = plantLow(at, root, way, stand); // no higher than it may be
   float up = max(at.y - root.y, 0.0);
   float sway = aSway * stand;
   vec4 wp = vec4(at, 1.0);
@@ -115,9 +118,9 @@ bool plantedAt(inout vec3 at, vec3 facing, out float gust) {
   wp.y -= up * min(0.45 * bent * soft + 0.72 * laid, 0.85);
 ${BLAST_BEND_GLSL}
   at = wp.xyz;
-  // Right before the lens it thins away.
+  // Right before the lens it thins away, a leaf at a time, each by its own chance: whole or not there, and never a sieve of itself (2027-01-02).
   float near = (distance(cameraPosition, at) - 0.5) / 1.1;
-  vKept.y = min(vKept.y, max(near, 0.0));
+  vKept.y = min(vKept.y, clamp((near - 0.85 * fract(aWind.w * 7.3 + aWind.x)) * 7.0 + 0.5, 0.0, 1.0) * step(0.001, near));
   vHeart = aHeart * wayLight(aWind, root);
   return true;
 }
@@ -126,6 +129,7 @@ ${BLAST_BEND_GLSL}
 export const PLANTED_FRAG = /* glsl */ `
 varying vec2 vKept;
 varying float vHeart;
+uniform vec3 uPlantLamp; // what it takes of a lamp: of its hue where it has a colour of its own, and where it is pale; and of its brightness
 uniform vec4 uWay;
 bool wayIs(float way) { return abs(uWay.x - way) < 0.5; }
 // A leaf's edge, as sharp as a picture's own points allow; and a plant that gives way to its other drawing. Nought: not here.
@@ -138,7 +142,7 @@ float plantCover(float a) {
 vec3 lampOnLeaf(vec3 lamp, vec3 own) {
   float high = max(max(own.r, own.g), own.b);
   float pale = 1.0 - smoothstep(0.1, 0.28, (high - min(min(own.r, own.g), own.b)) / max(high, 0.001));
-  return mix(vec3(dot(lamp, vec3(0.2126, 0.7152, 0.0722))), lamp, mix(${f(PLANTED.lamp.hue[0])}, ${f(PLANTED.lamp.hue[1])}, pale)) * ${f(PLANTED.lamp.share)};
+  return mix(vec3(dot(lamp, vec3(0.2126, 0.7152, 0.0722))), lamp, mix(uPlantLamp.x, uPlantLamp.y, pale)) * uPlantLamp.z;
 }
 // The light in a blossom's heart: faint, and now and then a slow wave of it over the land.
 float heartLight(vec3 at) {

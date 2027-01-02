@@ -6,12 +6,13 @@
 
 import type { V3, XZ } from '../core/geom';
 import { hash2 } from '../core/rng';
+import { drain, keepFirst } from '../core/slicer';
 import { DRINKERS, type DrinkerRule } from '../data/drinkers';
 import { LIFE_MODELS } from '../data/lifeModels';
 import { WORLD } from '../data/tuning';
 import { chunkContent } from './chunks';
 import { waterOver } from './herds';
-import { marshIn, type MarshPool } from './marsh';
+import { marshIn, marshJob, type MarshPool } from './marsh';
 import { roadsAbout, type Opening } from './plantSheet';
 import { segmentDistance } from './roads';
 import { standable, surface } from './terrain';
@@ -110,7 +111,7 @@ function* wayHome(from: XZ, pool: MarshPool, rule: DrinkerRule, all: About): Gen
   cost[open[0]!] = 0;
   let [best, worth] = [-1, -Infinity];
   for (let turns = 0; open.length; turns++) {
-    if (turns % 24 === 23) yield;
+    if (turns % 4 === 3) yield;
     let low = 0;
     for (let i = 1; i < open.length; i++) if (cost[open[i]!]! < cost[open[low]!]!) low = i;
     const k = open[low]!;
@@ -146,8 +147,8 @@ function* wayHome(from: XZ, pool: MarshPool, rule: DrinkerRule, all: About): Gen
   return way;
 }
 
-/** A way of corners made one that a great beast would tread: its corners cut, where nothing stands in them, and then points at even distances. */
-function trodden(corners: readonly XZ[], body: number): V3[] {
+/** A way of corners made one that a great beast would tread: its corners cut, where nothing stands in them, and then points at even distances. A few metres at a time. */
+function* trodden(corners: readonly XZ[], body: number): Generator<void, V3[]> {
   let at = [...corners];
   for (let turn = 0; turn < 3; turn++) {
     const out: XZ[] = [at[0]!];
@@ -157,7 +158,12 @@ function trodden(corners: readonly XZ[], body: number): V3[] {
       out.push(cut(0.25), cut(0.75));
     }
     out.push(at[at.length - 1]!);
-    if (out.some((p, i) => i > 0 && !wayClear(out[i - 1]!.x, out[i - 1]!.z, p.x, p.z, body * 0.8))) break;
+    let clear = true;
+    for (let i = 1; clear && i < out.length; i++) {
+      clear = wayClear(out[i - 1]!.x, out[i - 1]!.z, out[i]!.x, out[i]!.z, body * 0.8);
+      if (i % 8 === 0) yield;
+    }
+    if (!clear) break;
     at = out;
   }
   const out: V3[] = [];
@@ -186,6 +192,7 @@ function* placeJob(pool: MarshPool, region: string): Generator<void, DrinkPlace 
   const rule = DRINKERS[region]!;
   let out: DrinkPlace | null = null;
   const own = hash2(pool.x, pool.z, 9401);
+  if (own < rule.share) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) yield* marshJob(chunkOf(pool.x) + i, chunkOf(pool.z) + j); // (the pools about it, a little at a time where nobody asked for them yet)
   if (own < rule.share && !poolsAbout(pool).some((q) => q !== pool && Math.hypot(q.x - pool.x, q.z - pool.z) < rule.apart && hash2(q.x, q.z, 9401) < own)) { // (of two that are near each other, one)
     const all = about(pool);
     const scale = LIFE_MODELS[rule.critter]!.scale;
@@ -208,7 +215,8 @@ function* placeJob(pool: MarshPool, region: string): Generator<void, DrinkPlace 
       if (!standable(back.x, back.z) || !wayClear(brink.x, brink.z, back.x, back.z, rule.body)) continue;
       const home = yield* wayHome(back, pool, rule, all);
       if (!home) continue;
-      const way = trodden([brink, ...home], rule.body);
+      const way = yield* trodden([brink, ...home], rule.body);
+      yield;
       let eaves = way.length - 1;
       while (eaves > 8 && count(all.trees, way[eaves - 1]!.x, way[eaves - 1]!.z, 6) > 0) eaves--;
       let beside: Brink | null = null;
@@ -216,6 +224,7 @@ function* placeJob(pool: MarshPool, region: string): Generator<void, DrinkPlace 
         const small = LIFE_MODELS[rule.young]!.scale;
         const first = hash2(pool.x, pool.z, 9405) < 0.5 ? 1 : -1;
         for (const [side, off, in_] of [1.6, 2, 2.5, 3.1, 3.8].flatMap((off) => [0.14, -0.1, 0.4].flatMap((in_) => [[first, off, in_], [-first, off, in_]] as const))) {
+          yield;
           const [x, z] = [brink.x + c * side * off - s * 0.6, brink.z - s * side * off - c * 0.6];
           const own = kneelsAt(x, z, brink.face - side * in_, rule, small); // (turned a little toward her, or from her)
           if (!own || own.off > 0.3 || Math.hypot(own.x - brink.x, own.z - brink.z) < 1.45) continue;
@@ -230,8 +239,7 @@ function* placeJob(pool: MarshPool, region: string): Generator<void, DrinkPlace 
       break;
     }
   }
-  found.set(key, out);
-  return out;
+  return keepFirst(found, key, out); // (another search may have been at this pool meanwhile, and the beasts that come to it are known by their place)
 }
 
 /** The places that are within `reach` metres of a point. A sliced job. */
@@ -240,7 +248,7 @@ export function* drinkPlacesJob(x: number, z: number, reach: number): Generator<
   for (let cx = chunkOf(x - reach); cx <= chunkOf(x + reach); cx++) for (let cz = chunkOf(z - reach); cz <= chunkOf(z + reach); cz++) {
     const region = chunkContent(cx, cz).region?.id;
     if (!region || !DRINKERS[region]) continue;
-    for (const pool of marshIn(cx, cz)) {
+    for (const pool of yield* marshJob(cx, cz)) {
       const place = yield* placeJob(pool, region);
       if (place && Math.hypot(place.x - x, place.z - z) < reach) out.push(place);
     }
@@ -250,13 +258,7 @@ export function* drinkPlacesJob(x: number, z: number, reach: number): Generator<
 }
 
 /** ...at once. */
-export function drinkPlacesBy(x: number, z: number, reach: number): DrinkPlace[] {
-  const job = drinkPlacesJob(x, z, reach);
-  for (;;) {
-    const { done, value } = job.next();
-    if (done) return value;
-  }
-}
+export const drinkPlacesBy = (x: number, z: number, reach: number): DrinkPlace[] => drain(drinkPlacesJob(x, z, reach));
 
 /** What is trodden down in chunk (cx, cz) and about it: the ways to the water, and the shore at their ends. A sliced job. */
 export function* troddenJob(cx: number, cz: number): Generator<void, Opening[]> {

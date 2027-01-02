@@ -9,7 +9,7 @@
 import type { GroundTexture } from '../data/regions';
 import { REGION_LAYOUTS } from '../data/regionFeatures';
 import { WORLD } from '../data/tuning';
-import { PATCHES, UNDERFOOT } from '../data/underfoot';
+import { HOLDS, PATCHES, UNDERFOOT, type Holds } from '../data/underfoot';
 import type { Game } from '../systems/components';
 import { chunkContent } from './chunks';
 import { coastOf } from './coast';
@@ -49,33 +49,57 @@ const smoothstep = (t: number): number => {
   return k * k * (3 - 2 * k);
 };
 
-/** The ground at (x, y, z); a game with no open world (the arena's) is stone. */
-export function groundAt(g: Game, x: number, y: number, z: number): GroundKind {
-  if (!g.overworld) return 'stone';
+/** A ground: what a foot knows it as, and (2027-01-02: the two are not one; world/puddles.ts) what is drawn there, which is one of its realm's own grounds, or the texture of a floor that was laid over them, or else as it is named. */
+export interface Ground {
+  kind: GroundKind;
+  of?: { realm: string; face: keyof Holds | 'cliff' };
+  laid?: string;
+}
+
+const OF_PAIR = ['land', 'first', 'second'] as const;
+
+/** The land's own ground at (x, z), with nothing laid on it. */
+function landAt(x: number, z: number): Ground {
+  const realm = realmAt(x, z);
+  if (!realm) return { kind: 'water' };
+  const { id, biome: { texture, patch } } = realm;
+  const strand = strandAt(x, z); // past the land's border: its cliffs, and its beach (2026-12-22)
+  if (strand?.face) return { kind: 'stone', of: { realm: id, face: 'cliff' } };
+  if (strand && strand.beach > 0.5) return { kind: OF_TEXTURE[coastOf(id).beach] ?? 'dirt', of: { realm: id, face: 'strand' } };
+  const own = UNDERFOOT[id];
+  const which = own
+    ? pairAt(x, z, Math.hypot(surface(x + 0.5, z) - surface(x - 0.5, z), surface(x, z + 0.5) - surface(x, z - 0.5)))
+    : (patch || HOLDS[id]?.first !== undefined) && patchAt(x, z) ? 1 : 0;
+  return { kind: own ? own[which] : OF_TEXTURE[(which && patch) || texture] ?? 'dirt', of: { realm: id, face: OF_PAIR[which] } };
+}
+
+/** The ground at (x, y, z), and what is drawn there. */
+export function drawnAt(g: Game, x: number, y: number, z: number): Ground {
+  if (!g.overworld) return { kind: 'stone' };
   const room = dungeonRoomAt(x, z); // (first: a dungeon's room is dry however far below the sea's level its floor lies; round 122, the Stairs of Slumber splashed)
-  if (room) return OF_KIT[kitOfRoom(room.layout, room.room).floor] ?? 'slab';
-  if (y < (standingWater(x, z) ?? WORLD.seaLevel) - 0.05) return 'water'; // (2026-12-23: a court's pool and river too; 2027-01-01: a marsh's)
+  if (room) return { kind: OF_KIT[kitOfRoom(room.layout, room.room).floor] ?? 'slab' };
+  if (y < (standingWater(x, z) ?? WORLD.seaLevel) - 0.05) return { kind: 'water' }; // (2026-12-23: a court's pool and river too; 2027-01-01: a marsh's)
   const pier = pierAt(x, z); // a harbour's deck: boards, or basalt (2026-12-23)
-  if (pier) return pier.stone ? 'stone' : 'boards';
+  if (pier) return { kind: pier.stone ? 'stone' : 'boards' };
   const [cx, cz] = [chunkOf(x), chunkOf(z)];
-  if (worldLayout().chunk(cx, cz).dungeons.some(({ rect: r }) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)) return 'slab'; // (the dungeon's footprint beyond its rooms: stone, as surfaceAt)
-  if (chunkContent(cx, cz).roads.some((s) => segmentDistance(x, z, s.a, s.b) < s.width / 2)) return REGION_LAYOUTS[realmAt(x, z)?.id ?? '']?.road === 'snow' ? 'snow' : 'road'; // (2026-12-23: a road of snow is snow, underfoot and to hear)
+  if (worldLayout().chunk(cx, cz).dungeons.some(({ rect: r }) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)) return { ...landAt(x, z), kind: 'slab' }; // (the dungeon's footprint beyond its rooms: stone, as surfaceAt, and the land's own ground to see)
+  const { roads } = chunkContent(cx, cz);
+  if (roads.some((s) => segmentDistance(x, z, s.a, s.b) < s.width / 2)) {
+    const realm = realmAt(x, z)?.id ?? '';
+    return { kind: REGION_LAYOUTS[realm]?.road === 'snow' ? 'snow' : 'road', of: { realm, face: 'road' } }; // (2026-12-23: a road of snow is snow, underfoot and to hear)
+  }
   for (const a of worldLayout().arenas) { // an open arena's floor lies over the land's in the road's slot (arenaGround.ts)
     if (!a.ground || Math.abs(x - a.x) > a.radius + 12 || Math.abs(z - a.z) > a.radius + 12) continue;
     const m = groundMark({ x: a.x, z: a.z, radius: a.radius, front: a.front, spec: a.ground }, x, z);
-    if (m && m.share >= 0.5) return OF_TEXTURE[a.ground.texture] ?? 'slab';
+    const kind = OF_TEXTURE[a.ground.texture] ?? 'slab';
+    if (m && m.share >= 0.5) return roads.length ? { ...landAt(x, z), kind } : { kind, laid: a.ground.texture }; // (where a road crosses the chunk it colours the land's own and no more: render/terrainMesh.ts)
   }
   for (const a of [...monumentGrounds(x, z, 2), ...sceneGrounds(x, z, 2)]) { // and a monument's paving, laid the same way (world/monumentPlan.ts), and a scene's (scenePlan.ts)
     const m = groundMark(a, x, z);
-    if (m && m.share >= 0.5) return OF_TEXTURE[a.spec.texture] ?? 'slab';
+    if (m && m.share >= 0.5) return { kind: OF_TEXTURE[a.spec.texture] ?? 'slab', laid: a.spec.texture };
   }
-  const realm = realmAt(x, z);
-  if (!realm) return 'water';
-  const { texture, patch } = realm.biome;
-  const strand = strandAt(x, z); // past the land's border: its cliffs, and its beach (2026-12-22)
-  if (strand?.face) return 'stone';
-  if (strand && strand.beach > 0.5) return OF_TEXTURE[coastOf(realm.id).beach] ?? 'dirt';
-  const own = UNDERFOOT[realm.id];
-  if (own) return own[pairAt(x, z, Math.hypot(surface(x + 0.5, z) - surface(x - 0.5, z), surface(x, z + 0.5) - surface(x, z - 0.5)))];
-  return OF_TEXTURE[patch && patchAt(x, z) ? patch : texture] ?? 'dirt';
+  return landAt(x, z);
 }
+
+/** The ground at (x, y, z); a game with no open world (the arena's) is stone. */
+export const groundAt = (g: Game, x: number, y: number, z: number): GroundKind => drawnAt(g, x, y, z).kind;

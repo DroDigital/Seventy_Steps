@@ -13,6 +13,7 @@ import { surface } from '../world/terrain';
 import { sightClear } from '../world/wayClear';
 import type { Life } from './critterLife';
 import { straightOff } from './roundLife';
+import { noticed, ofAll } from './walkers';
 
 /** What it is at. */
 type At = 'home' | 'comes' | 'eaves' | 'there' | 'peers' | 'kneels' | 'drinks' | 'rises' | 'shakes' | 'turns' | 'goes' | 'caught' | 'flees';
@@ -244,18 +245,18 @@ function turnsFrom(l: Life, d: Drinker): void {
 }
 
 /** On its way, to the water or from it. */
-function onWay(l: Life, d: Drinker, dt: number, me: XZ): void {
+function onWay(l: Life, d: Drinker, dt: number, me: XZ, other: XZ | undefined): void {
   const { def } = l;
   const hastes = d.at === 'flees';
   const mate = d.with?.drinker;
   const [walks, runs] = [def.pace ?? 0.8, def.speed];
+  const lost = (): boolean => ofAll(me, other, (w) => off(l, w) > D.lost || !sightClear(w.x, w.z, l.x, l.z));
   if (hastes && d.away) { // its way is shut: off, straight
     if (off(l, d.away) < 1.5 || l.t > 9) d.away = straightOff(l, me, 0.7);
     if (d.away) lumbers(l, d, d.away, runs, true, dt);
     l.gait = d.pace > walks * 1.8 ? 'run' : 'walk';
-    const far = off(l, me);
-    if ((far > D.lost || !sightClear(me.x, me.z, l.x, l.z)) && l.t > 2.5) l.seen = Math.min(l.seen, 0.99);
-    if (!d.away && far > 14) l.seen = Math.min(l.seen, 0.99);
+    if (l.t > 2.5 && lost()) l.seen = Math.min(l.seen, 0.99);
+    if (!d.away && ofAll(me, other, (w) => off(l, w) > 14)) l.seen = Math.min(l.seen, 0.99);
     if (l.seen < 1 && (l.seen -= dt / 1.3) <= 0) atHome(l, d, D.hides);
     return;
   }
@@ -303,7 +304,7 @@ function onWay(l: Life, d: Drinker, dt: number, me: XZ): void {
     return;
   }
   if (long(d) - d.along < (hastes ? 3 : 1.6) && l.seen === 1) { // it is among its trees: and on, if it is still to be seen there
-    if (hastes && off(l, me) < D.lost && sightClear(me.x, me.z, l.x, l.z)) d.away = straightOff(l, me, 0.7);
+    if (hastes && !lost()) d.away = straightOff(l, me, 0.7);
     if (d.away) l.t = 2;
     else l.seen = 0.99;
   }
@@ -349,17 +350,17 @@ function stares(l: Life, d: Drinker, from: XZ): void {
   does(l, d, 'caught', 'alert', between(l, D.caught));
 }
 
-/** One moment of its life. True as it takes fright. */
-export function liveAtWater(l: Life, dt: number, me: V3, pace: number): boolean {
+/** One moment of its life; `other`: who else is about. True as it takes fright. */
+export function liveAtWater(l: Life, dt: number, me: V3, pace: number, other?: V3): boolean {
   const d = l.drinker!;
   const { def } = l;
-  const loud = pace > 4 ? D.loud : pace < 0.5 ? D.hushed : 1;
+  const loud = noticed(def.habit, pace);
   const far = off(l, me);
   if (d.at === 'home') {
     l.wait -= dt;
     if (d.young) return follows(l, d, dt), false;
     if (l.wait > 0 || (d.with && d.with.mode !== 'gone')) return false; // (her young one is not in yet)
-    if (d.place.way.some((p, i) => i % 6 === 0 && off(p, me) < D.clear)) l.wait = 3; // (somebody is about)
+    if (d.place.way.some((p, i) => i % 6 === 0 && !ofAll(me, other, (w) => off(p, w) >= D.clear))) l.wait = 3; // (somebody is about)
     else setsOut(l, d);
     return false;
   }
@@ -388,7 +389,7 @@ export function liveAtWater(l: Life, dt: number, me: V3, pace: number): boolean 
     }
   }
   if (d.young) follows(l, d, dt);
-  if (GOING.has(d.at)) return onWay(l, d, dt, me), false;
+  if (GOING.has(d.at)) return onWay(l, d, dt, me, other), false;
   if (d.at === 'caught' || d.at === 'eaves') l.vx = l.vz = 0;
   if ((l.wait -= dt) <= 0) {
     const was = d.at;

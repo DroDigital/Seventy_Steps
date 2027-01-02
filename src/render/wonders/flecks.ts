@@ -87,7 +87,7 @@ void main() {
   if (most < 0.004) discard;
   c = mix(c, vec3(most), 0.35 * smoothstep(0.8, 1.7, most)); // (white where it burns)
   if (vForm.x < 1.5) c *= softShare(vMetres);
-  gl_FragColor = vec4(keepWhole(vec3(0.0), c, 0.0), 1.0);
+  gl_FragColor = vec4(keepWhole(vec3(0.0), c, scenePerson()), 1.0);
   float at = gl_FragCoord.z;
   if (uSoft > 0.0) {
     float m = mix(min(sceneMetres(), 990.0), vMetres, clamp(most * 1.6, 0.0, 1.0));

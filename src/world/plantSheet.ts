@@ -193,7 +193,7 @@ export function gladesOver(planting: Planting, r: Rect): Glade[] {
 }
 
 /** The same, one square of them at a time: to look for a glade's place is work. */
-function* gladesJob(planting: Planting, r: Rect): Generator<void, Glade[]> {
+export function* gladesJob(planting: Planting, r: Rect): Generator<void, Glade[]> {
   const g = planting.glades;
   if (!g) return [];
   const out: Glade[] = [];
@@ -326,7 +326,15 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   for (const f of plan.features) if (f.kind === 'camp' || f.kind === 'graveyard') opening({ x: f.x, z: f.z, r: f.r, tall: R.camp.tall, past: R.camp.past });
   const thing = (p: { x: number; z: number } | null | undefined): void => void (p && opening({ x: p.x, z: p.z, r: R.thing.radius, tall: R.thing.tall, past: R.thing.past }));
   for (const t of worldLayout().tomes) if (Math.abs(t.at.x - mx) < S && Math.abs(t.at.z - mz) < S) thing(t.at);
-  for (const s of worldLayout().signs) thing(s.rest);
+  for (const s of worldLayout().signs) {
+    thing(s.rest);
+    const [sin, cos, v] = [Math.sin(s.rest.yaw), Math.cos(s.rest.yaw), R.view]; // (the land it has been his way to look at since he first rose there: two clipped yews stood before the whole village)
+    about(s.rest.x, s.rest.z, s.rest.x, s.rest.z, v.long, (k, x, z) => {
+      const [dx, dz] = [x - s.rest.x, z - s.rest.z];
+      const out = dx * sin + dz * cos;
+      if (out > 0 && out < v.long) cap(k, v.tall[0] + v.tall[1] * out + v.past * Math.max(0, Math.abs(dx * cos - dz * sin) - v.half - v.wide * out));
+    });
+  }
   for (const g of worldLayout().gates) thing(g.arrive);
   for (const s of [...plan.pois, ...scenesOf(realm.id)]) for (const p of [s.chest, s.flask, 'keep' in s ? s.keep : null, 'vessel' in s ? s.vessel : null, 'errand' in s ? s.errand : null]) thing(p);
   for (const t of plan.traders) thing(t);

@@ -6,7 +6,7 @@
 import type { XZ } from '../core/geom';
 import { PLANTINGS, type Planting } from '../data/plantings';
 import { bandAt } from './planting';
-import { gladesOver } from './plantSheet';
+import { gladesJob } from './plantSheet';
 import { surface } from './terrain';
 
 /** A place of a row's line, a step from the one before it, and the way one lies there: along it, the bed at its left. */
@@ -47,12 +47,12 @@ function toEdge(planting: Planting, edge: number, from: XZ): RowPoint | null {
   return null;
 }
 
-/** The line of a row `long` metres from end to end, its middle near (x, z); none where no bed has its edge there, or `open` is not true of all of it. */
-export function rowAlong(region: string, x: number, z: number, long: number, open: (x: number, z: number) => boolean): RowPoint[] | null {
+/** The line of a row `long` metres from end to end, its middle near (x, z); none where no bed has its edge there, or `open` is not true of all of it. Half a metre of it at a time. */
+export function* rowJob(region: string, x: number, z: number, long: number, open: (x: number, z: number) => boolean): Generator<void, RowPoint[] | null> {
   const beds = bedsOf(region);
   const mid = beds && toEdge(beds.planting, beds.edge, { x, z });
   if (!beds || !mid || Math.hypot(mid.x - x, mid.z - z) > 6) return null;
-  const glades = gladesOver(beds.planting, { x0: mid.x - long, z0: mid.z - long, x1: mid.x + long, z1: mid.z + long });
+  const glades = yield* gladesJob(beds.planting, { x0: mid.x - long, z0: mid.z - long, x1: mid.x + long, z1: mid.z + long });
   const deep = (beds.planting.glades?.deep ?? 0) + 0.8;
   const ok = (p: RowPoint): boolean => surface(p.x, p.z) < LOW && open(p.x, p.z) && !glades.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r + deep);
   if (!ok(mid)) return null;
@@ -60,6 +60,7 @@ export function rowAlong(region: string, x: number, z: number, long: number, ope
   for (const way of [1, -1]) {
     let at = mid;
     for (let k = 0; k < long / 2 / ROW_STEP; k++) {
+      if (k % 5 === 0) yield;
       const next = toEdge(beds.planting, beds.edge, { x: at.x + Math.sin(at.yaw) * ROW_STEP * way, z: at.z + Math.cos(at.yaw) * ROW_STEP * way });
       if (!next || !ok(next) || Math.cos(next.yaw - at.yaw) < 0.9 || Math.hypot(next.x - at.x, next.z - at.z) > ROW_STEP * 1.8) return null;
       if (way > 0) out.push(next);

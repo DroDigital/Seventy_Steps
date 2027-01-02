@@ -4,6 +4,7 @@
  * laid when everything else of the land is, and nothing of the plan asks for it: where anything stands has not moved by it. Pure: no Three.js.
  */
 
+import { drain, keepFirst } from '../core/slicer';
 import { MARSH, MARSHES, type MarshRule } from '../data/marsh';
 import { WORLD } from '../data/tuning';
 import { chunkContent } from './chunks';
@@ -76,7 +77,8 @@ function bankOf(own: ReadonlySet<number>, n: number, x0: number, z0: number): nu
   return low;
 }
 
-function poolsOf(cx: number, cz: number): MarshPool[] {
+/** The pools of chunk (cx, cz): the heights of its ground are taken a row at a time, and then its hollows one by one. */
+function* poolsOf(cx: number, cz: number): Generator<void, MarshPool[]> {
   const content = chunkContent(cx, cz);
   const rule = content.region && MARSHES[content.region.id];
   if (!rule) return [];
@@ -84,7 +86,7 @@ function poolsOf(cx: number, cz: number): MarshPool[] {
   const n = WORLD.chunk / S + 1;
   const [x0, z0] = [cx * WORLD.chunk, cz * WORLD.chunk];
   const h = new Float32Array(n * n);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) h[j * n + i] = surface(x0 + i * S, z0 + j * S);
+  for (let j = 0; j < n; j++, yield) for (let i = 0; i < n; i++) h[j * n + i] = surface(x0 + i * S, z0 + j * S);
   const at = (k: number): { x: number; z: number } => ({ x: x0 + (k % n) * S, z: z0 + Math.floor(k / n) * S });
   const plan = regionPlan(content.region!);
   const places = [...plan.features.filter((f) => f.kind === 'camp' || f.kind === 'graveyard'), ...plan.traders, ...plan.shutIns.map((s) => s.step)];
@@ -96,6 +98,7 @@ function poolsOf(cx: number, cz: number): MarshPool[] {
     let least = true;
     for (let b = -1; b <= 1 && least; b++) for (let a = -1; a <= 1; a++) if ((a || b) && (h[low + b * n + a]! < h[low]! || (h[low + b * n + a] === h[low] && b * n + a < 0))) least = false;
     if (!least) continue;
+    yield;
     const { cells, brim } = filling(h, n, low);
     const bottom = h[low]!;
     if (brim - bottom < rule.brim) continue;
@@ -126,16 +129,18 @@ function poolsOf(cx: number, cz: number): MarshPool[] {
 
 const known = new Map<number, readonly MarshPool[]>();
 
-/** The marsh's pools in chunk (cx, cz). */
-export function marshIn(cx: number, cz: number): readonly MarshPool[] {
+/** The marsh's pools in chunk (cx, cz), looked for a little at a time. A sliced job. */
+export function* marshJob(cx: number, cz: number): Generator<void, readonly MarshPool[]> {
   const key = chunkKey(cx, cz);
-  let pools = known.get(key);
-  if (!pools) {
-    if (known.size > 2000) known.clear();
-    known.set(key, (pools = poolsOf(cx, cz)));
-  }
-  return pools;
+  const pools = known.get(key);
+  if (pools) return pools;
+  const out = yield* poolsOf(cx, cz);
+  if (known.size > 2000) known.clear();
+  return keepFirst(known, key, out);
 }
+
+/** ...at once. */
+export const marshIn = (cx: number, cz: number): readonly MarshPool[] => known.get(chunkKey(cx, cz)) ?? drain(marshJob(cx, cz));
 
 /** The height of what water stands on the land at (x, z), a court's, a scene's or the marsh's; null where none does. The bed may stand out of it: ask the ground. */
 export function standingWater(x: number, z: number): number | null {

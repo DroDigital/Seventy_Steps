@@ -272,7 +272,7 @@ ${MOVE_APPLY_GLSL}
   wn = normalize(mat3(modelMatrix) * (im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))))); // (a bone is stretched along its length alone)
 #endif
 #ifdef PLANTED
-  wayTurn(wp.xyz, wn, (modelMatrix * vec4(aRoot.xyz, 1.0)).xyz, aRoot.w * 0.001); // 2027-01-02: what turns after one is lit and shadowed as it stands now (shaders/ways.ts)
+  wayTurn(wp.xyz, wn, (modelMatrix * vec4(aRoot.xyz, 1.0)).xyz, abs(aRoot.w) * 0.001); // 2027-01-02: what turns after one is lit and shadowed as it stands now (shaders/ways.ts)
 #endif
   vWorld = wp.xyz;
 #ifdef NEAR_CUT

@@ -228,7 +228,9 @@ a sculpt is what one walks up to.
 
 `data/stands.ts` holds the table: what of each is solid, how it leans in a gust, how much of the realm's dust or snow lies on it, from how far it is drawn. Each has three drawings and its picture (`render/wonders/sculpts.ts`), and all of one drawing
 go in one batch (`render/planting/stands.ts`), in the world's own material: lantern, moon, shadow, wet and coat are those of the stones beside it. One that yields is a `form` of a `tall` group or a glade's `hearts`; a solid one is laid with the land's
-plan (`solids`, `world/groves.ts`), so that it has a collider, a tread and a sound. Few, and never two at one turn and size in a view. To see one on any realm's ground in a minute: `node tools/ground_studio.mjs <out.png> --views s:<id>:<metres out>
+plan (`solids`, `world/groves.ts`), so that it has a collider, a tread and a sound. To the plan it is then a rock, a pillar, a stump, a log or a tree, and only `stands.ts` draws it: what reads a prop's shape from `render/propShapes.ts` gets one that nobody
+sees. Whoever lays something on a prop's face or sets something down on it asks `isStand` first, and leaves it out (2027-01-02: vines hung in the air beside K'n-yan's fungi, herons stood on nothing over the cedars, roots of bark grew from
+petrified trunks and water ran off boulders that were not there: `climbers.ts`, `world/haunts.ts`, `render/baseCover.ts`, `render/wonders/upSprings.ts`). Few, and never two at one turn and size in a view. To see one on any realm's ground in a minute: `node tools/ground_studio.mjs <out.png> --views s:<id>:<metres out>
 <realm>`. To make another: words in `sources.json`, a line in `bake.py` `STANDS`, one in `data/stands.ts`, its credit; `tests/sculpts.test.ts` checks that all four agree. The author's limit on Tripo is in docs/DECISIONS.md (2027-01-01).
 
 **What makes one look as if it had been brought in, and what was done about it** (2027-01-02; the author: "make sure all new generated assets integrate very well and never look out of place because of diferent lighting"). Look for these in this order:

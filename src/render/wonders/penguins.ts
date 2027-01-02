@@ -48,7 +48,6 @@ export function createPenguins(scene: THREE.Scene, g: Game, audio: Pick<GameAudi
   let kinds: { all: LentKind[]; coats: readonly string[]; neck: Neck } | null = null;
   let doors: ReturnType<typeof shunnedDoors> | null = null;
   const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
-  const none = new THREE.Vector3();
   const on: OnRound = { x: 0, y: 0, z: 0, yaw: 0, grade: 0 };
   const about: About = {
     me: { x: 0, y: 0, z: 0 }, peace: 1, gale: 0, wind: windDir, blows: 1,
@@ -159,10 +158,7 @@ export function createPenguins(scene: THREE.Scene, g: Game, audio: Pick<GameAudi
   const files = (): File[] => [...squares.values()].flatMap((q) => (q && 'file' in q ? [q.file] : []));
   const empty = (): void => {
     squares.clear();
-    for (const k of kinds?.all ?? []) {
-      k.begin(none);
-      k.finish();
-    }
+    for (const k of kinds?.all ?? []) k.clear();
   };
 
   return {

@@ -59,14 +59,19 @@ Asked on 2 January: "make sure all new generated assets integrate very well and 
 
 ## How it is built
 
-1. `RoomDef.gulf` (data/dungeonsDeep.ts): the flights, landings, turns and the span. Their own walls and ceilings are not drawn, and still hold every body, blow and lens: the fight, the camera and the steps' count are as they were.
-2. `data/gallery.ts` and `render/gulf/gallery*.ts`: the two vaults, a stone at a time; when a stone goes follows from how far down one has ever been (`walkedOf`), so none comes back while one is looking.
+1. `RoomDef.gulf` (data/dungeonsDeep.ts): the flights, landings, turns and the span. Their own walls and ceilings are not drawn, and still hold every body, blow and lens; the steps and their count are as they were.
+   - Two things of them changed, on purpose, because whoever goes there cannot see what holds them: the buttresses about the landings are gone (eight on each of `landing_1` and `deeper`), and the ways between a landing or a turn and a flight are as broad as the stair, 7 m of the wall open where there were 3.2, with 6 m between the parapets. A fight there has less to stand behind and no narrow door to hold: more than one foe comes through at a time, and shots and long blows pass between the landing and the flight.
+   - The two ways on to the bridge keep the doorway of any other place, 3.2 m in line with the deck of 2.4 (`world/abyssStair.ts` `abyssOpening`): beside the deck is the fall, and for a day one could run straight into it.
+   - Every parapet that is drawn holds a body, and the lens draws back as the walls go (`systems/stairLens.ts`).
+2. `data/gallery.ts` and `render/gulf/gallery*.ts`: the two vaults, a stone at a time; when a stone goes follows from how far down one stands (`walkedOf`), a little late, so that each is seen to go; on the way back up they come back, as late.
 3. `data/gulf.ts` and `render/gulf/`: the void (dust, stars, wheel, moon, rift), dreams, spheres, wings, beds, roots, the world's edge, the cavern's crag from without, the sculptures and where each stands, the light. Drawn only from within the stairs.
 4. `render/stairPiers.ts`: what holds the flights (`SLUMBER.holds`), and the arches. `render/vaults/cave.ts`: the cavern. `render/gulf/pillar.ts`: the flame.
 5. The mist (`render/volumetricFog.ts`) lies knee high on the open flights, lit a little by the stars.
 6. Sculpted by Tripo, where code was worse: twenty-one pieces (`tools/wonders/sources.json`, `public/wonders/CREDITS.md`).
 7. Sound (`data/places/deep.ts`): the vault grinding loose; a far glassy bed in the gulf; a sphere that wakes; the laughter, heard from the one that laughs; through the rift, surf and bells from far below.
-8. `tools/gulf_studio.mjs` draws any view of it in seconds.
+8. **Who comes there finds it standing** (`render/gulf/arrival.ts`). The twenty-one sculptures (23.6 MB) begin to be read on the walk into a gate that leads there, and the journey waits in the dark for them, four seconds at most (`GULF.brought`). The gulf's rock is laid up there too, a step a frame, and what is left of it all at once when the wait begins: that is never put off into play. The picture that is drawn before the veil lifts has all of it, also what is seen only farther down (the dreams, the spheres, the winged ones, the roots), as things of no size: so the graphics card has every program, every point and every picture before the first step, and nothing stands still for them half way down. What comes later than that goes to it one thing a frame. A file that could not be read is asked for again at the next coming; while it is missing, the plain stone it would be cut of stands where it holds a body off (the priests, the sphinxes, the biers, the pillars of the landings).
+9. Half a minute after they have left, the card has its memory back, some 170 MB of pictures and the points besides; the programs and what was read are kept, and all of it is sent again in the dark of the next coming.
+10. `tools/gulf_studio.mjs` draws any view of it in seconds.
 
 ## How it is judged
 

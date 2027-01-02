@@ -2,18 +2,19 @@
  * How the companies of the ground live (2027-01-01; data/herds.ts, world/herds.ts, docs/FAUNA_REALMS.md): one feeds while another looks about, and they stroll a
  * little way and feed again. Whoever comes near is seen by one of them first: its head goes up, then the others', and for a while nothing moves but their ears.
  * Nearer, and they are off, a beat apart, all one way, each by a path of its own. What a shot or a fight does is the same. They come back when it has been
- * quiet, and never in sight. Some do not run: they take wing, or go into the water, or shut. Presentation only: it reads the game. Pure: no Three.js.
+ * quiet, and never in sight (what went to ground or into the water comes up where it went). Some do not run: they take wing, or go into the water, or shut. Presentation only: it reads the game. Pure: no Three.js.
  */
 
 import type { V3, XZ } from '../core/geom';
 import type { Critter } from '../data/fauna';
-import { HERD_LIFE as H } from '../data/lifeTuning';
+import { FAUNA, HERD_LIFE as H } from '../data/lifeTuning';
 import type { Herd } from '../world/herds';
 import { foothold, ground, waterOver } from '../world/herds';
-import { wayClear } from '../world/wayClear';
+import { sightClear, wayClear } from '../world/wayClear';
 import type { Life } from './critterLife';
 import { liveInRow, type RowGoes } from './rowLife';
 import { goToGround, sidle, turnTo } from './sidleLife';
+import { noticed, ofAll } from './walkers';
 
 /** What those of one piece of ground have in common. */
 export interface Company {
@@ -70,8 +71,9 @@ export function forebode(c: Company, at: V3, near: boolean, time: number): boole
   return false;
 }
 
-/** The whole company takes fright at `from`, now: the nearest first, and the others as it reaches them. */
+/** The whole company takes fright at `from`, now: the nearest first, and the others as it reaches them. True if they did: whose cry is heard is `first`. */
 export function scare(c: Company, from: XZ, time: number): boolean {
+  if (c.row) c.row.lit = time; // (a row that is shut stays so for as long as it goes on)
   if (time - c.fled < H.calm || !c.all.length || !c.all[0]!.def.startle) return false;
   const one = c.all.filter((l) => l.mode === 'rest' || l.mode === 'move');
   if (!one.length) return false;
@@ -201,13 +203,22 @@ function leaps(l: Life, c: Company, dt: number, { long, takes, enters, deep }: N
   return l.t >= way.of * takes;
 }
 
-/** One moment of one of a company. True as it takes fright, if it is the first to. */
-export function liveInCompany(l: Life, c: Company, dt: number, time: number, me: V3, pace: number): boolean {
+/**
+ * Whether it may be on its ground again: whoever is about is well away, and what ran or took wing is not seen to come out of nothing (2027-01-02: a deer is drawn from twice as far off as it kept away,
+ * and stood there again before his eyes). One that has its own way `back` went no farther than its water or its hole, and comes up there again.
+ */
+const mayReturn = (l: Life, c: Company, me: XZ, other: XZ | undefined): boolean => ofAll(me, other, (w) =>
+  Math.hypot(w.x - c.herd.x, w.z - c.herd.z) > (l.def.back?.beyond ?? H.backBeyond)
+  && (!!l.def.back || Math.hypot(w.x - l.nest.x, w.z - l.nest.z) > (l.def.far ?? FAUNA.draw) || !sightClear(w.x, w.z, l.nest.x, l.nest.z)));
+
+/** One moment of one of a company; `other`: who else is about. True as they take fright, all of them at once. */
+export function liveInCompany(l: Life, c: Company, dt: number, time: number, me: V3, pace: number, other?: V3): boolean {
   const def = l.def;
-  if (c.herd.line) return liveInRow(l, c, dt, time, me);
+  if (c.herd.line) return liveInRow(l, c, dt, time, me, other);
   if (l.mode === 'gone') {
-    const quiet = Math.hypot(me.x - c.herd.x, me.z - c.herd.z) > (def.back?.beyond ?? H.backBeyond);
-    if (quiet && time - c.fled > l.wait) Object.assign(l, { leap: undefined, through: undefined, down: undefined, x: l.nest.x, y: l.nest.y, z: l.nest.z, vx: 0, vy: 0, vz: 0, face: l.nest.yaw ?? l.face, mode: 'rest', t: 0, wait: between(l, [1, 5]), to: null, seen: 0, act: undefined, turned: 0 });
+    if (time - c.fled <= l.wait) return false;
+    if (!mayReturn(l, c, me, other)) l.wait = time - c.fled + H.asks;
+    else Object.assign(l, { leap: undefined, through: undefined, down: undefined, x: l.nest.x, y: l.nest.y, z: l.nest.z, vx: 0, vy: 0, vz: 0, face: l.nest.yaw ?? l.face, mode: 'rest', t: 0, wait: between(l, [1, 5]), to: null, seen: 0, act: undefined, turned: 0 });
     return false;
   }
   if (l.mode === 'flee') {
@@ -240,11 +251,8 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
   }
   l.seen = Math.min(1, l.seen + dt / 1.2);
   const d = Math.hypot(l.x - me.x, l.z - me.z);
-  const loud = pace > 4 ? H.loud : pace < 0.5 ? H.hushed : 1; // (they bear with whoever stands still)
-  if (def.startle && d < def.startle * loud) {
-    const went = scare(c, me, time);
-    if (went) return c.first === l;
-  }
+  const loud = noticed(def.habit, pace); // (they bear with whoever stands still)
+  if (def.startle && d < def.startle * loud && scare(c, me, time)) return true;
   const watch = def.watch ?? def.startle * 2;
   if (def.startle && d < watch * loud) {
     if (time - c.seen > H.calm) c.first = l;

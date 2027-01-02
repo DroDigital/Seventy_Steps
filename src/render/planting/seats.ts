@@ -57,7 +57,7 @@ export function seatsAbout(x: number, z: number, r: number, most: number, apart:
     for (let k = 0; k < tries && out.length < most; k++) {
       const t = Math.floor(rng() * (index.length / 3)) * 3;
       const [a, b, c] = [index[t]!, index[t + 1]!, index[t + 2]!];
-      const tall = root[a * 4 + 3]! / 1000;
+      const tall = Math.abs(root[a * 4 + 3]!) / 1000;
       const foot = root[a * 4 + 1]!;
       const heart = Math.max(tint[a * 4 + 3]!, tint[b * 4 + 3]!, tint[c * 4 + 3]!) / 255;
       let [p, s] = [rng(), rng()];

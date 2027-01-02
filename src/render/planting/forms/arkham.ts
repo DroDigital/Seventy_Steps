@@ -644,7 +644,7 @@ const burdock: Form = {
 
 /** The skunk-cabbages "by the woods across the road": hoods that push out of the leaf-mould, and leaves no such plant has in October. */
 const hoods: Form = {
-  variants: [4, 3, 2], uneven: 0.08,
+  variants: [4, 3, 2], stiff: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
       crossed(b, r, 2, 1.5, ['hoodside'], 1.02, { flex: 0.2 });

@@ -313,7 +313,7 @@ const puffs: Form = {
 };
 
 const folds: Form = {
-  variants: [4, 3, 2], uneven: 0.12,
+  variants: [4, 3, 2], stiff: true, uneven: 0.12,
   make(b, level, r) {
     const n = [3, 2, 1][level]!;
     for (let k = 0; k < n; k++) {
@@ -329,7 +329,7 @@ const folds: Form = {
 };
 
 const coral: Form = {
-  variants: [4, 3, 2], casts: true, uneven: 0.1,
+  variants: [4, 3, 2], stiff: true, casts: true, uneven: 0.1,
   make(b, level, r) {
     const kind = r() < 0.72 ? 'coral' : 'antler';
     if (level === 2) {
@@ -377,7 +377,7 @@ function urn(b: Sprout, r: Rng, level: Level_, foot: V3, tall: number, lean: V3)
 }
 
 const urns: Form = {
-  variants: [4, 3, 2], casts: true, uneven: 0.08,
+  variants: [4, 3, 2], stiff: true, casts: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.05, 1.1, 'row', 1, { ...STILL, light: [0.6, 1.02] });
@@ -403,7 +403,7 @@ function fan(b: Sprout, level: Level_, foot: V3, yaw: number, tall: number, deep
 }
 
 const fans: Form = {
-  variants: [4, 3, 2], casts: true, uneven: 0.1,
+  variants: [4, 3, 2], stiff: true, casts: true, uneven: 0.1,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.1, 1.05, 'fans', 1, { ...STILL, light: [0.55, 1.04] });
@@ -418,7 +418,7 @@ const fans: Form = {
 };
 
 const parasols: Form = {
-  variants: [4, 3, 2], casts: true, uneven: 0.08,
+  variants: [4, 3, 2], stiff: true, casts: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.05, 1.1, 'rank', 1, { ...STILL, light: [0.6, 1.04] });
@@ -451,7 +451,7 @@ const nets: Form = {
 
 /** The terraced fungus: cap over cap up one black trunk, each less than the one under it, as the towers of this world are built. */
 const terraces: Form = {
-  variants: [4, 3, 2], casts: true, uneven: 0.07,
+  variants: [4, 3, 2], stiff: true, casts: true, uneven: 0.07,
   make(b, level, r) {
     const lean = plus(v(0, 0, 0), bearing(r() * 6.28), 0.05 * r());
     const sides = [14, 9, 6][level]!;
@@ -474,7 +474,7 @@ const terraces: Form = {
 
 /** Pipes that stand together by their heights, as an organ's do, each with its mouth open. */
 const pipes: Form = {
-  variants: [4, 3, 2], casts: true, uneven: 0.07,
+  variants: [4, 3, 2], stiff: true, casts: true, uneven: 0.07,
   make(b, level, r) {
     const n = [9, 6, 4][level]!;
     const way = r() * 6;

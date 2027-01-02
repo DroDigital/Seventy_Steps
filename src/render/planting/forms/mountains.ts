@@ -356,7 +356,7 @@ const feathers: Form = {
 
 /** Plates of ice that were pushed up against each other and have frozen so. */
 const slab: Form = {
-  variants: [6, 4, 3], bows: true, casts: true, uneven: 0.04,
+  variants: [6, 4, 3], stiff: true, bows: true, casts: true, uneven: 0.04,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0.3, 1.8]) b.card(v(0, -0.1, 0), turn, 1, 0.1, 1.5, 'rafted', 1, { ...STILL, light: [0.72, 1.05] });
@@ -379,7 +379,7 @@ const slab: Form = {
 
 /** "Regular sections of cubes clinging to highest peaks": no frost split these, and no two of them stand askew to each other. */
 const cubes: Form = {
-  variants: [6, 4, 3], bows: true, casts: true, uneven: 0.04,
+  variants: [6, 4, 3], stiff: true, bows: true, casts: true, uneven: 0.04,
   make(b, level, r) {
     const n = [5, 3, 2][level]!;
     const unitOf = level === 2 ? 0.6 : 0.5;
@@ -399,7 +399,7 @@ const cubes: Form = {
  * as if by a spoon, and all bowed one way. (2027-01-02: they were fat horns, each by itself. Snow that the sun cuts does not stand so: it stands in ranks, thin enough to see the light in.)
  */
 const hood: Form = {
-  variants: [6, 4, 3], bows: true, casts: true, uneven: 0.04,
+  variants: [6, 4, 3], stiff: true, bows: true, casts: true, uneven: 0.04,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0, 1.57]) b.card(v(0, -0.05, 0), 1.57 + turn, 1.3, 0.06, 0.98, 'hoods', 1, { ...STILL, light: [0.7, 1.05] });
@@ -430,7 +430,7 @@ const hood: Form = {
 
 /** A splinter of the black rock that the frost has set on end, with the wind's white down one side of it. */
 const fang: Form = {
-  variants: [6, 4, 3], bows: true, casts: true, uneven: 0.05,
+  variants: [6, 4, 3], stiff: true, bows: true, casts: true, uneven: 0.05,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0, 1.57]) b.card(v(0, -0.04, 0), 1.57 + turn, 1, 0.05, 0.42, 'fangs', 1, { ...STILL, light: [0.8, 1.05] });
@@ -491,7 +491,7 @@ const glaze: Form = {
 
 /** A fan-palm of the Tertiary, where it stood. It has been stone for longer than there have been eyes like ours to see it, and it still has leaves. */
 const stonepalm: Form = {
-  variants: [6, 4, 3], bows: true, casts: true, uneven: 0.05,
+  variants: [6, 4, 3], stiff: true, bows: true, casts: true, uneven: 0.05,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0.2, 1.77]) b.card(v(0, -0.04, 0), turn, 1, 0.05, 0.5, 'palms', 1, { ...STILL, light: [0.74, 1.05] });
@@ -526,7 +526,7 @@ const stonepalm: Form = {
 
 /** "Their vertically inhumed dead with five-pointed inscribed mounds." */
 const starmound: Form = {
-  variants: [3, 2, 1], uneven: 0.02,
+  variants: [3, 2, 1], stiff: true, uneven: 0.02,
   make(b, level, r) {
     const wide = between(r, 3.1, 3.6);
     const turn = r();

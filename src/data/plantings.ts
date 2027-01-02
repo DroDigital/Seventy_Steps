@@ -261,6 +261,8 @@ export interface Planting {
   /** What stands on it in company, composed (data/works.ts): laid before its groves and its solids, by the roads first. */
   readonly works?: readonly Work[];
   readonly climbs?: Climbs;
+  /** What its growth takes of a lamp, where that is not what every other realm's does (`PLANTED.lamp`): ice and stone have no green to lose by it. */
+  readonly lamp?: { readonly hue: readonly [number, number]; readonly share: number };
   /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */
   readonly marsh?: number;
   /** What lets go of its petals in a gust (a form), what colours they are, and how many each lets go in a second, at a gust's height. `up`: with no gust, and they go up, so
@@ -293,6 +295,7 @@ export const PLANTED = {
     post: { radius: 5, tall: 0.5, past: 0.5 }, // about a foe's post
     camp: { tall: 0.35, past: 0.5 }, // about a camp
     thing: { radius: 1.4, tall: 0.1, past: 0.5 }, // about what is to be found or read
+    view: { long: 42, wide: 0.27, half: 1.6, tall: [0.85, 0.02], past: 0.45 }, // 2027-01-02: what one sees on rising at a sign: so far before it, so much wider to either side with each metre, nothing stands higher than this and so much more with each metre
     door: { half: 1.3, deep: 4, tall: 0.1 }, // before a door
     wood: { radius: 0.7, tall: 0.34, past: 0.6 }, // about a stump or a fallen trunk, past its own length: it lies in the growth, and is not lost in it
     trunk: { half: 1.3, deep: 10, wider: 0.3, tall: 0.13, past: 0.4 }, // before a great one laid by a road, as far as the road: what shines on it at night is seen from there (world/deadwood.ts)
@@ -303,8 +306,8 @@ export const PLANTED = {
   seen: { reach: 1.5, tall: 0.3, within: 26 },
   /** Between the lens and the investigator: this far to either side nothing stands higher. */
   lens: { half: 0.9, soft: 1.1, tall: 0.45 },
-  /** How much of a lamp's hue a plant takes, where it has a colour of its own and where it is pale; and how much of its brightness. */
-  lamp: { hue: [0.06, 0.34], share: 0.46 },
+  /** How much of a lamp's hue a plant takes, where it has a colour of its own and where it is pale; and how much of its brightness (`Planting.lamp`: a realm's own). */
+  lamp: { hue: [0.2, 0.72], share: 0.68 },
 } as const;
 
 /** The realms that are planted. */

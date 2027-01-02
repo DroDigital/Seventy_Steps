@@ -12,6 +12,7 @@ import type { Round } from '../world/rounds';
 import { standable, surface } from '../world/terrain';
 import { sightClear, wayClear } from '../world/wayClear';
 import type { Life } from './critterLife';
+import { noticed, ofAll } from './walkers';
 
 /** What one has in mind. */
 export interface Rover {
@@ -25,7 +26,8 @@ export interface Rover {
   todo: [act: string, seconds: number][];
   pace: number; // m/s, now
   saw: number; // when it last stood and looked at somebody
-  glanced: boolean; // it has looked back, this time
+  glanced: boolean; // it has looked back, this time...
+  back: boolean; // ...and is at it now
   wary: number; // until when it keeps away from whoever it saw
   looked: number; // seconds to when it next asks whether it is out of sight...
   feels: number; // ...and whether its way is still clear
@@ -34,7 +36,7 @@ export interface Rover {
 
 export const roverOf = (round: Round, rng: () => number): Rover => {
   const at = Math.floor(rng() * round.stops.length);
-  return { round, at, from: at, plan: [], todo: [], pace: 0, saw: -Infinity, glanced: false, wary: -Infinity, looked: 0, feels: 0 };
+  return { round, at, from: at, plan: [], todo: [], pace: 0, saw: -Infinity, glanced: false, back: false, wary: -Infinity, looked: 0, feels: 0 };
 };
 
 const TAU = Math.PI * 2;
@@ -55,6 +57,7 @@ function doNext(l: Life, r: Rover): boolean {
 /** Goes on its way, to the next place in its plan. */
 function goOn(l: Life, flees = false): void {
   [l.mode, l.t, l.act] = [flees ? 'flee' : 'move', 0, undefined];
+  l.rover!.back = false;
 }
 
 /** What it stops for at a place, or nothing. */
@@ -142,14 +145,23 @@ export function straightOff(l: Life, from: XZ, body = 0.3): XZ | undefined {
   return best;
 }
 
-/** It takes fright at `from`, now. False if it is off already, or not there. */
-export function bolt(l: Life, from: XZ, time: number): boolean {
-  const r = l.rover!;
-  if (l.mode === 'flee' || l.mode === 'gone' || (l.mode === 'rest' && l.act === 'glance')) return false;
+/** Off, away from `from`, by a way of its own. */
+function takesFlight(l: Life, r: Rover, from: XZ, time: number): void {
   r.plan = wayOff(l, r, from);
   if (!r.plan.length) r.plan = [...r.round.stops[r.at]!.ways.slice(0, 1)];
   [r.todo, r.glanced, r.saw, r.wary, r.looked, r.away] = [[], false, time, time + R.wary, 0, undefined];
   goOn(l, true);
+}
+
+/** It takes fright at a shot, or a foe, at `from`, now. False if it is off already, or not there. */
+export function bolt(l: Life, from: XZ, time: number): boolean {
+  const r = l.rover!;
+  if (l.mode === 'flee' || l.mode === 'gone') return false;
+  if (r.back) { // (2027-01-02: it has only stopped to look back. It goes on by the way it was going, and neither cries nor looks back anew)
+    if (l.t > R.glimpse) goOn(l, true);
+    return false;
+  }
+  takesFlight(l, r, from, time);
   return true;
 }
 
@@ -167,33 +179,32 @@ function trots(l: Life, r: Rover, to: XZ, want: number, turns: number, gains: nu
   l.y = surface(l.x, l.z);
 }
 
-/** Where it shows itself again: a place out of sight of them, or far off. */
-function comesBack(l: Life, r: Rover, me: XZ): boolean {
+/** Where it shows itself again: a place out of sight of everybody, or far off. */
+function comesBack(l: Life, r: Rover, me: XZ, other: XZ | undefined): boolean {
   const { stops } = r.round;
   const k = Math.floor(l.rng() * stops.length);
   const s = stops[k]!;
-  const d = off(s, me);
-  if (d < R.back[0] || (d < R.back[1] && sightClear(me.x, me.z, s.x, s.z))) return false;
+  if (!ofAll(me, other, (w) => off(s, w) >= R.back[0] && (off(s, w) >= R.back[1] || !sightClear(w.x, w.z, s.x, s.z)))) return false;
   Object.assign(l, { x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 0, seen: 0, face: l.rng() * TAU });
-  [r.at, r.from, r.plan, r.pace, r.away] = [k, k, [], 0, undefined];
+  [r.at, r.from, r.plan, r.pace, r.away, r.back] = [k, k, [], 0, undefined, false];
   r.todo = [['look', between(l, [1, 3])]];
   doNext(l, r);
   return true;
 }
 
-/** One moment of its life. True as it takes fright. */
-export function liveOnRound(l: Life, dt: number, time: number, me: V3, pace: number): boolean {
+/** One moment of its life; `other`: who else is about. True as it takes fright. */
+export function liveOnRound(l: Life, dt: number, time: number, me: V3, pace: number, other?: V3): boolean {
   const r = l.rover!;
   const { def } = l;
   const { stops } = r.round;
   const d = off(l, me);
   if (l.mode === 'gone') {
-    if ((l.wait -= dt) <= 0 && !comesBack(l, r, me)) l.wait = 1.5;
+    if ((l.wait -= dt) <= 0 && !comesBack(l, r, me, other)) l.wait = 1.5;
     return false;
   }
-  const loud = pace > 4 ? R.loud : pace < 0.5 ? R.hushed : 1;
+  const loud = noticed(def.habit, pace);
   const glances = l.mode === 'rest' && l.act?.startsWith('glance') === true;
-  if (def.startle && d < def.startle * loud && l.mode !== 'flee' && !(glances && l.t < 0.5)) return bolt(l, me, time);
+  if (def.startle && d < def.startle * loud && l.mode !== 'flee' && !(glances && l.t < R.glimpse)) return takesFlight(l, r, me, time), true;
   if (l.mode === 'flee') {
     if (!r.plan.length && !r.away) { // it has come to the end of its way, and is yet to be seen: on
       r.away = straightOff(l, me);
@@ -217,16 +228,18 @@ export function liveOnRound(l: Life, dt: number, time: number, me: V3, pace: num
     if ((r.looked -= dt) <= 0) {
       r.looked = 0.1;
       const [s, c] = [Math.sin(l.face), Math.cos(l.face)];
-      const hid = !sightClear(me.x, me.z, l.x, l.z);
-      if (!r.glanced && !hid && l.seen === 1 && l.t > 0.8 && d > R.looksBack && !sightClear(me.x, me.z, l.x + s * R.corner, l.z + c * R.corner)) { // a step from the corner it looks back
+      const seen = sightClear(me.x, me.z, l.x, l.z);
+      const hid = !seen && (!other || !sightClear(other.x, other.z, l.x, l.z));
+      if (!r.glanced && seen && l.seen === 1 && l.t > 0.8 && d > R.looksBack && !sightClear(me.x, me.z, l.x + s * R.corner, l.z + c * R.corner)) { // a step from the corner it looks back
         r.glanced = true;
         const side = wrap(Math.atan2(me.x - l.x, me.z - l.z) - l.face) > 0 ? 'L' : 'R';
         r.todo = [[`glance${side}`, between(l, [0.9, 1.7])]];
         doNext(l, r);
+        r.back = true;
         return false;
       }
       if (hid && l.t > 0.6 && d > R.hides * 0.6) l.seen = Math.min(l.seen, 0.99); // (round the corner: it is let go, over half a second, by the eye that is behind them)
-      else if (l.t > (def.flight ?? 7) && d > R.lost) l.seen = Math.min(l.seen, 0.99);
+      else if (l.t > (def.flight ?? 7) && ofAll(me, other, (w) => off(l, w) > R.lost)) l.seen = Math.min(l.seen, 0.99);
     }
     if (l.seen < 1) l.seen -= dt / (sightClear(me.x, me.z, l.x, l.z) ? 1.2 : 0.7);
     if (l.seen <= 0) [l.mode, l.wait, l.seen, l.gait, r.plan] = ['gone', between(l, R.goneFor), 0, undefined, []];
@@ -238,7 +251,7 @@ export function liveOnRound(l: Life, dt: number, time: number, me: V3, pace: num
     const sat = l.mode === 'rest' && (l.act === 'sit' || l.act === 'scratch');
     const at = wrap(Math.atan2(me.x - l.x, me.z - l.z) - l.face);
     r.todo = [...(sat ? ([['up', R.up]] as [string, number][]) : []), [Math.abs(at) > 1.75 && !sat ? `glance${at > 0 ? 'L' : 'R'}` : 'look', between(l, R.stares)]];
-    [r.saw, r.wary, r.plan] = [time, time + R.wary, l.mode === 'move' ? r.plan : []];
+    [r.saw, r.wary, r.back, r.plan] = [time, time + R.wary, false, l.mode === 'move' ? r.plan : []];
     doNext(l, r);
     return false;
   }

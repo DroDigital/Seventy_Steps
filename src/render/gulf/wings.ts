@@ -10,7 +10,7 @@ import { hash2 } from '../../core/rng';
 import { GULF, shownAt } from '../../data/gulf';
 import { WING_FRAG, WING_VERT } from '../shaders/gulf';
 import { sculptGeometry, sculptOf } from '../wonders/sculpts';
-import { rows } from './batch';
+import { pointless, rows } from './batch';
 import type { GulfFrame, GulfUniforms } from './index';
 import { offLine, type GulfPlan } from './places';
 
@@ -61,6 +61,13 @@ export function laughOf(c: Company, i: number, t: number): number {
 
 export function createWings(group: THREE.Object3D, shared: GulfUniforms, plan: GulfPlan, laugh: Laugh): { update(f: GulfFrame): void; call(): void } {
   const { of, size, every, first, shown, beat } = GULF.wings;
+  const material = new THREE.ShaderMaterial({
+    uniforms: { ...shared, uSkin: { value: null as THREE.Texture | null }, uFade: { value: 58 } }, vertexShader: WING_VERT, fragmentShader: WING_FRAG, side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(pointless(), material); // (from the first step, though none of them is about yet and their sculpture may not have come: its program is made in the dark before the veil lifts)
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  group.add(mesh);
   let drawn: { r: ReturnType<typeof rows>; at: THREE.InstancedBufferAttribute; way: THREE.InstancedBufferAttribute; own: THREE.InstancedBufferAttribute } | null = null;
   let company: Company | null = null;
   let next = -1, count = 0, heard = -1;
@@ -69,12 +76,18 @@ export function createWings(group: THREE.Object3D, shared: GulfUniforms, plan: G
     const sculpt = sculptOf('laughing_wing');
     if (!sculpt) return null;
     const r = rows(sculptGeometry(sculpt.lods[0]!), of);
-    const mesh = new THREE.Mesh(r.geo, new THREE.ShaderMaterial({
-      uniforms: { ...shared, uSkin: { value: sculpt.skin }, uFade: { value: 58 } }, vertexShader: WING_VERT, fragmentShader: WING_FRAG, side: THREE.DoubleSide,
-    }));
-    mesh.frustumCulled = false;
-    group.add(mesh);
+    material.uniforms.uSkin!.value = sculpt.skin;
+    mesh.geometry = r.geo;
     return { r, at: r.row('aAt', 4), way: r.row('aWay', 4), own: r.row('aBeat', 4) };
+  }
+
+  /** None of them is about: nothing is drawn, or one that has no size, for the card to have them before they come. */
+  function none(wanted: boolean): void {
+    mesh.visible = wanted;
+    if (!drawn || !wanted) return;
+    drawn.at.setXYZW(0, 0, 0, 0, 0);
+    drawn.way.setXYZW(0, 1, 0, 0, 0);
+    drawn.r.done(1);
   }
 
   /** They set out for where he will be when they come. */
@@ -97,13 +110,14 @@ export function createWings(group: THREE.Object3D, shared: GulfUniforms, plan: G
       if (next < 0) next = f.time + first;
       if (company && f.time < company.since) company = null;
       if (!company && there > 0.5 && f.time >= next) setOut(f);
-      if (!company || there <= 0) return void drawn?.r.done(0);
       drawn ??= make();
+      const wanted = !!drawn && f.wants(mesh);
+      if (!company || there <= 0) return none(wanted);
       const t = f.time - company.since;
       if (t > wingsLast(company) + of * GULF.wings.apart) {
         company = null;
         next = f.time + every[0] + (every[1] - every[0]) * hash2(count, 7, 97);
-        return void drawn?.r.done(0);
+        return none(wanted);
       }
       // what they go about comes after the one they mock, no faster than they could fly
       const k = Math.min(1, f.dt * 0.35);
@@ -133,6 +147,7 @@ export function createWings(group: THREE.Object3D, shared: GulfUniforms, plan: G
           laugh({ x: p.x, y: p.y, z: p.z }, 0.5 + 0.5 * hash2(say, 1, 97));
         }
       }
+      mesh.visible = true;
       drawn.r.done(of);
     },
   };

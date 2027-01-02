@@ -66,7 +66,7 @@ const grown = <T extends Int16Array | Uint16Array | Int8Array | Uint8Array | Uin
 
 /** What a square's mesh is made of. */
 export interface Cut {
-  /** place (3) and lean; foot (3) and height; each four to a point. */
+  /** place (3) and lean; foot (3) and height, which is below nothing for what is stiff; each four to a point. */
   readonly place: Int16Array;
   readonly root: Int16Array;
   readonly uv: Uint16Array;
@@ -150,7 +150,7 @@ export class Plot {
     const [c, s, k] = [Math.cos(yaw), Math.sin(yaw), g.tall];
     const [ox, oy, oz] = [g.x - this.at.x, g.y - this.at.y, g.z - this.at.z];
     const [rx, ry, rz] = [Math.round(ox * UNITS), Math.round(oy * UNITS), Math.round(oz * UNITS)];
-    const mm = firm ? 10 : Math.round(Math.min(32, g.tall) * 1000);
+    const mm = firm ? 10 : Math.round(Math.min(32, g.tall) * 1000) * (form.stiff ? -1 : 1); // (below nothing: it does not bend, and is smaller where it must be low)
     const [ta, tb] = f.tones;
     const even = (1 + (form.uneven ?? 0.06) * (own - 0.5) * 2) * 255 * TINT;
     const [tr, tg, tl] = [(ta[0] + (tb[0] - ta[0]) * g.tone) * even, (ta[1] + (tb[1] - ta[1]) * g.tone) * even, (ta[2] + (tb[2] - ta[2]) * g.tone) * even];

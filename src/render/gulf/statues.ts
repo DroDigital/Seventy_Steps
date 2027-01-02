@@ -13,7 +13,7 @@ import { movedPoint } from '../motion';
 import type { TextureKind } from '../textures';
 import { createTexture, worldUniforms } from '../worldMaterial';
 import { brightOf } from './grain';
-import type { Gallery } from './gallery';
+import { block, type Gallery } from './gallery';
 import type { GulfFrame, GulfUniforms } from './index';
 import type { GulfPlan } from './places';
 import { statuesPlan, type Statue } from './statuesPlan';
@@ -26,8 +26,8 @@ const STONY: Partial<Record<SculptId, number>> = { hypnos_head: 0.72, stair_tita
 
 /** What each is cut of, in the world's own picture of it, the metres of a tile (the steps' are two) and how deep its grain is; nothing: bronze, and a bed. */
 type Cut = readonly [kind: TextureKind, metres: number, deep: number];
-const OF_STONE: Cut = ['rock', 2, 0.02];
-const GRAIN: Partial<Record<SculptId, Cut | null>> = { gate_oaks: ['bark', 2.6, 0.014], sleep_censer: null, adrift_bed: null, adrift_fourposter: null, hypnos_head: ['rock', 1.2, 0.01], dreamer_king: ['rock', 1.2, 0.008], dreamer_lady: ['rock', 1.2, 0.008], dreamer_clerk: ['rock', 1.2, 0.008], lamp_bearer: ['rock', 1.2, 0.008], lamp_sleeper: ['rock', 1.2, 0.008] };
+export const OF_STONE: Cut = ['rock', 2, 0.02];
+export const GRAIN: Partial<Record<SculptId, Cut | null>> = { gate_oaks: ['bark', 2.6, 0.014], sleep_censer: null, adrift_bed: null, adrift_fourposter: null, hypnos_head: ['rock', 1.2, 0.01], dreamer_king: ['rock', 1.2, 0.008], dreamer_lady: ['rock', 1.2, 0.008], dreamer_clerk: ['rock', 1.2, 0.008], lamp_bearer: ['rock', 1.2, 0.008], lamp_sleeper: ['rock', 1.2, 0.008] };
 
 interface Kind {
   id: SculptId;
@@ -38,6 +38,7 @@ interface Kind {
 }
 
 const [matrix, turn, tip, where, size, eulers] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Euler()];
+const NO_SIZE = new THREE.Matrix4().makeScale(0, 0, 0); // (what is drawn of a sculpture for the card to have it before it is seen)
 const [frustum, seen, ball] = [new THREE.Frustum(), new THREE.Matrix4(), new THREE.Sphere()];
 
 /** Where one of them is now. */
@@ -109,6 +110,28 @@ export function createStatues(group: THREE.Object3D, shared: GulfUniforms, d: Du
     return [{ mesh, by: s.moves.by, at: new THREE.Vector3(px, py, pz) }];
   });
 
+  // the stone that is not cut yet, where a sculpture that holds a body off has not been read
+  const standing = all.filter((s) => s.block);
+  const grey = new THREE.DataTexture(new Uint8Array([122, 120, 126, 255]), 1, 1);
+  grey.needsUpdate = true;
+  const stone = block(0.03);
+  const points = stone.getAttribute('position').count;
+  stone.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(points * 2), 2));
+  stone.setAttribute('aAo', new THREE.BufferAttribute(new Float32Array(points).fill(0.9), 1));
+  stone.setAttribute('aFire', new THREE.InstancedBufferAttribute(new Float32Array(standing.length * 4), 4));
+  stone.setAttribute('aMore', new THREE.InstancedBufferAttribute(new Float32Array(standing.flatMap(() => [1, 0, 0, UNCUT])), 4));
+  const uncut = new THREE.InstancedMesh(stone, dressed(grey, 1, OF_STONE), standing.length);
+  uncut.name = 'uncut';
+  uncut.frustumCulled = false;
+  uncut.visible = false;
+  group.add(uncut);
+  function leave(s: Statue): void {
+    const [half, high, deep] = s.block!;
+    eulers.set(0, s.yaw, 0, 'YXZ');
+    uncut.setMatrixAt(uncut.count++, matrix.compose(where.set(s.x, s.y + high / 2, s.z), turn.setFromEuler(eulers), size.set(half * 2, high, deep * 2)));
+    uncut.instanceMatrix.needsUpdate = true;
+  }
+
   function make(k: Kind): THREE.InstancedMesh[] | null {
     const sculpt = k.meshes ? null : sculptOf(k.id);
     if (!sculpt) return k.meshes;
@@ -130,9 +153,10 @@ export function createStatues(group: THREE.Object3D, shared: GulfUniforms, d: Du
 
   return {
     all,
-    update({ eye, time, lens }) {
+    update({ eye, time, lens, wants }) {
+      uncut.count = 0;
       for (const c of chains) {
-        c.mesh.visible = c.at.distanceTo(eye) < 60;
+        c.mesh.visible = wants(c.mesh) || c.at.distanceTo(eye) < 60;
         const a = c.by.axis!;
         turn.setFromAxisAngle(size.set(a[0], a[1], a[2]), (c.by.swing ?? 0) * Math.sin((c.by.rate ?? 1.2) * time + (c.by.phase ?? 0)));
         c.mesh.setMatrixAt(0, matrix.compose(c.at, turn, size.set(1, 1, 1)));
@@ -141,7 +165,10 @@ export function createStatues(group: THREE.Object3D, shared: GulfUniforms, d: Du
       frustum.setFromProjectionMatrix(seen.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse));
       for (const k of kinds.values()) {
         const meshes = make(k);
-        if (!meshes) continue;
+        if (!meshes) {
+          for (const { s } of k.of) if (s.block) leave(s);
+          continue;
+        }
         const counts = meshes.map(() => 0);
         for (const o of k.of) {
           const { s } = o;
@@ -162,12 +189,14 @@ export function createStatues(group: THREE.Object3D, shared: GulfUniforms, d: Du
           more.setXYZW(i, s.lift, s.y, s.foot ?? 0, s.cut ?? UNCUT);
         }
         meshes.forEach((mesh, l) => {
+          if (wants(mesh) && counts[l] === 0) mesh.setMatrixAt(counts[l]!++, NO_SIZE);
           mesh.count = counts[l]!;
           mesh.visible = mesh.count > 0;
           mesh.instanceMatrix.needsUpdate = true;
           for (const name of ['aFire', 'aMore']) (mesh.geometry.getAttribute(name) as THREE.InstancedBufferAttribute).needsUpdate = true;
         });
       }
+      uncut.visible = uncut.count > 0;
     },
   };
 }

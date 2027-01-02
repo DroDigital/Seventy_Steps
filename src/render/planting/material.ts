@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { PLANTED } from '../../data/plantings';
+import { PLANTED, PLANTINGS } from '../../data/plantings';
 import type { Level } from '../../world/planting';
 import { CLEARINGS, PLANTED_PLACE } from '../shaders/planted';
 import { WAYS_HEAD } from '../shaders/ways';
@@ -38,7 +38,8 @@ export function plantMaterial(region: string, level: Level | 3): THREE.ShaderMat
   if (m) return m;
   m = createWorldMaterial({ texture: 'grass', foliage: true, sway: true, vertexColors: true, vertexSnap: false });
   m.defines = { ...m.defines, PLANTED: '' };
-  Object.assign(m.uniforms, plantUniforms, wayUniforms(region), { uMap: { value: sheetOf(region) }, uUvScale: { value: new THREE.Vector2(1, 1) }, uPlantBand: { value: BANDS[level] } });
+  const lamp = PLANTINGS[region]?.lamp ?? PLANTED.lamp;
+  Object.assign(m.uniforms, plantUniforms, wayUniforms(region), { uPlantLamp: { value: new THREE.Vector3(...lamp.hue, lamp.share) }, uMap: { value: sheetOf(region) }, uUvScale: { value: new THREE.Vector2(1, 1) }, uPlantBand: { value: BANDS[level] } });
   m.name = `plants:${key}`;
   materials.set(key, m);
   return m;
@@ -73,12 +74,10 @@ void main() {
   }
   vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
   vec3 facing = normalize(mat3(modelMatrix) * normal);
-  wayTurn(wp, facing, root, aRoot.w * 0.001);
+  wayTurn(wp, facing, root, abs(aRoot.w) * 0.001);
   vec2 way;
-  float stand = clamp(plantCap(root.xz, way) / max(aRoot.w * 0.001, 0.01), 0.03, 1.0);
-  float h = wp.y - root.y;
-  wp.xz = root.xz + (wp.xz - root.xz) * mix(1.1, 1.0, stand) + way * max(h, 0.0) * sqrt(1.0 - stand * stand) * 0.5;
-  wp.y = root.y + h * stand;
+  float stand = clamp(plantCap(root.xz, way) / max(abs(aRoot.w) * 0.001, 0.01), 0.03, 1.0);
+  wp = plantLow(wp, root, way, stand);
   float gust;
   vec4 own = vec4(aWind.x, aWind.y * stand, aWind.zw);
   vec3 swung = plantWind(wp, aSway * stand, own, facing, gust);

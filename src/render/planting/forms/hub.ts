@@ -649,7 +649,7 @@ const yew = clipped({ shell: 'yew', spray: 'yewspray', side: 'yewside' }, 0, 0.1
 
 /** Golden yew that was cut into shapes, and has been growing out of them since: it stands higher than a man, on a stem one can see. */
 const topiary: Form = {
-  variants: [4, 4, 2], casts: true, uneven: 0.13,
+  variants: [4, 4, 2], stiff: true, casts: true, uneven: 0.13,
   make(b, level, r, n) {
     const plates = n % 2 === 0;
     const lean = bearing(r() * 6.28);

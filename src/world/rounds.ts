@@ -6,6 +6,7 @@
 
 import type { V3, XZ } from '../core/geom';
 import { hash2 } from '../core/rng';
+import { drain, keepFirst } from '../core/slicer';
 import { ROUNDS, type RoundRule } from '../data/rounds';
 import { WORLD } from '../data/tuning';
 import { fits, waterOver } from './herds';
@@ -75,18 +76,21 @@ function* roundJob(region: string, n: number, i: number, j: number): Generator<v
   if (hash2(i, j, salt) < rule.share) {
     const taken: XZ[] = [];
     const cells = Math.floor(rule.every / GRID);
-    for (let a = 0; a < cells; a++, yield) for (let b = 0; b < cells; b++) {
+    for (let a = 0; a < cells; a++) for (let b = 0; b < cells; b++) {
       const [u, v] = [a + i * 4096, b + j * 4096];
       const x = i * rule.every + (a + 0.15 + 0.7 * hash2(u, v, salt + 1)) * GRID;
       const z = j * rule.every + (b + 0.15 + 0.7 * hash2(u, v, salt + 2)) * GRID;
       if (taken.some((o) => Math.hypot(o.x - x, o.z - z) < APART) || !nearRoad(x, z, rule.ground.road?.[1] ?? Infinity)) continue;
       if (fits(x, z, region, rule.ground, 1) && wayClear(x, z, x + 0.01, z, ROOM)) taken.push({ x, z });
+      yield;
     }
     const ways = taken.map((): number[] => []);
-    for (let a = 0; a < taken.length; a++, yield) for (let b = a + 1; b < taken.length; b++) {
+    for (let a = 0; a < taken.length; a++) for (let b = a + 1; b < taken.length; b++) {
       const [p, q] = [taken[a]!, taken[b]!];
       const d = Math.hypot(p.x - q.x, p.z - q.z);
-      if (d < rule.leg[0] || d > rule.leg[1] || !goes(p, q)) continue;
+      if (d < rule.leg[0] || d > rule.leg[1]) continue;
+      yield;
+      if (!goes(p, q)) continue;
       ways[a]!.push(b);
       ways[b]!.push(a);
     }
@@ -112,12 +116,11 @@ function* roundJob(region: string, n: number, i: number, j: number): Generator<v
       }
     }
   }
-  found.set(key, out);
-  return out;
+  return keepFirst(found, key, out); // (another search may have been through it meanwhile, and the fox that lives there is known by its round)
 }
 
-/** The rounds that have some of their ways within `reach` metres of a point. */
-function* roundsJob(x: number, z: number, reach: number): Generator<void, Round[]> {
+/** The rounds that have some of their ways within `reach` metres of a point. A sliced job. */
+export function* roundsJob(x: number, z: number, reach: number): Generator<void, Round[]> {
   const out: Round[] = [];
   const region = regionAt(x, z)?.id;
   for (const [n, rule] of (region ? (ROUNDS[region] ?? []) : []).entries()) {
@@ -130,14 +133,8 @@ function* roundsJob(x: number, z: number, reach: number): Generator<void, Round[
   return out;
 }
 
-/** ...at once (they have mostly been found by then, as the land about was made). */
-export function roundsBy(x: number, z: number, reach: number): Round[] {
-  const job = roundsJob(x, z, reach);
-  for (;;) {
-    const { done, value } = job.next();
-    if (done) return value;
-  }
-}
+/** ...at once. */
+export const roundsBy = (x: number, z: number, reach: number): Round[] => drain(roundsJob(x, z, reach));
 
 /** What is worn down in chunk (cx, cz) and about it, for what grows there to be laid by (render/planting/field.ts). A sliced job. */
 export function* wornJob(cx: number, cz: number): Generator<void, Opening[]> {

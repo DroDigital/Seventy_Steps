@@ -103,7 +103,7 @@ The demo's bare land past its realms (`d_edge` and the rest, docs/DEMO_BUILD.md)
 | `src/render/shaders/cartRoad.ts` | What carts have made of a road of earth, for the pixels and for the near field's points |
 | `src/render/terrainMesh.ts` | Lays them on the land |
 | `src/render/groundsSent.ts` | Gives a near realm's pictures to the graphics card before its land is built, one a frame, and takes them back half a minute after the realm is left behind |
-| `src/data/underfoot.ts`, `src/world/groundKind.ts` | What the three grounds of a realm are to a foot, and which of them lies where: the steps, the prints and the dust answer to what is drawn |
+| `src/data/underfoot.ts`, `src/world/groundKind.ts` | What the three grounds of a realm are to a foot, and which of them lies where: the steps, the prints and the dust answer to what is drawn. And how much of the rain each holds (`HOLDS`) |
 
 Four things to know before changing it:
 
@@ -114,6 +114,10 @@ Four things to know before changing it:
   it is in, and in the relief's atlas (`keepTexture`, `keepForm`). The form once stayed the stand-in's, and turf was lit as the painted grass it had replaced.
 - **A realm's ground in `data/regions.ts` keeps its name** (`grass`, `mud`): it says what grows. What a step sounds like and what it prints is said by `data/underfoot.ts`, for the land's own
   ground and for both its patches (2027-01-02: ash was heard as rot, and the bare rock of a slope as turf). `tests/groundKind.test.ts` holds it to what `LANDS` draws.
+- **How much water a ground holds is not what it is called** (2027-01-02). The shader takes it of the photograph (`relief`'s last number in `data/groundScans.ts`), and the boot, the hoof, the rain's rings and R'lyeh's
+  rising drops had it of the name: cobbles held as much as the old paving, and in the hub, Arkham and Innsmouth close to half of the puddles that were heard on the roads were not there to be seen; on Innsmouth's shells, called sand,
+  none was heard at all. Now all of them ask `world/puddles.ts` `holdAt`, which goes by `HOLDS` in `data/underfoot.ts`, and for a floor that was laid there by its own texture. A photograph's number changed is changed there too:
+  `tests/puddles.test.ts` compares the two, for every realm and face, and then asks the land itself.
 - **A single patch tells of itself what a pair does**: whether it may be turned about or must lie as it is (`uPatch.z`, below −2). Blocks of black stone had been turned
   about, and ribs of sand laid across themselves, as the land's own ground is.
 

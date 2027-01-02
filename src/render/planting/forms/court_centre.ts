@@ -215,7 +215,7 @@ function drumAt(b: Sprout, at: V3, axis: V3, wide: number, high: number, level: 
   turned(b, SHEET, at, skin.map(([o, u]) => [o * wide, u * high]), sides, { cell: 'skin', axis, disc: true, arc: [0.5, 1.5], light: (u) => light * (0.72 + 0.4 * white(u, 0.4, 1)), up: 0.7, flex, phase, flutter: (_, t) => Math.min(1, t * 1.3) });
 }
 const drum: Form = {
-  variants: [5, 4, 2], bows: true, casts: true, uneven: 0.12,
+  variants: [5, 4, 2], stiff: true, bows: true, casts: true, uneven: 0.12,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0.2, 1.7]) b.card(v(0, -0.06, 0), turn, 1.1, 0, 1.1, 'drums', 1, { light: [0.5, 1.08], flex: 0.1 });
@@ -232,7 +232,7 @@ const drum: Form = {
 
 /** What stands on legs as thin as straws, and treads. */
 const treader: Form = {
-  variants: [5, 3, 2], bows: true, casts: true, uneven: 0.12,
+  variants: [5, 3, 2], stiff: true, bows: true, casts: true, uneven: 0.12,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0, 1.57]) b.card(v(0, -0.02, 0), turn, 1, 0.02, 0.52, 'treaders', 1, { light: [0.55, 1.08], flex: 1.1 });
@@ -308,7 +308,7 @@ const cinder: Form = {
 
 /** What something was shed in: a skin that has dried as it rolled up. */
 const husk: Form = {
-  variants: [5, 3, 2], bows: true, casts: true, uneven: 0.14,
+  variants: [5, 3, 2], stiff: true, bows: true, casts: true, uneven: 0.14,
   make(b, level, r, n) {
     const many = [2, 2, 1][level]!;
     for (let k = 0; k < many; k++) {

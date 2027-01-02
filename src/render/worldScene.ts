@@ -28,7 +28,7 @@ import { dungeonContactsNear } from '../world/dungeonContacts';
 import { groundCoverJob } from './groundCover';
 import { climbersJob } from './planting/climbers';
 import { createPlantField, type PlantField } from './planting/field';
-import { grazedIn } from '../world/herds';
+import { grazedJob } from '../world/herds';
 import { troddenJob } from '../world/drinkPlaces';
 import { wornJob } from '../world/rounds';
 import { wondersIn } from './planting/openings';
@@ -164,7 +164,7 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
     yield;
     const realm = content.region ?? content.coast; // (2026-12-22: what grows and lies on the land goes on over its coast)
     if (!realm) return;
-    yield* plants.chunkJob(cx, cz, heights, [...wondersIn(cx, cz), ...grazedIn(cx, cz), ...(yield* wornJob(cx, cz)), ...(yield* troddenJob(cx, cz))]); // 2027-01-01: where the realm is planted (data/plantings.ts), its growth; the strewn cover below keeps to stones and roots there
+    yield* plants.chunkJob(cx, cz, heights, [...wondersIn(cx, cz), ...(yield* grazedJob(cx, cz)), ...(yield* wornJob(cx, cz)), ...(yield* troddenJob(cx, cz))]); // 2027-01-01: where the realm is planted (data/plantings.ts), its growth; the strewn cover below keeps to stones and roots there
     let base: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
     yield* baseCoverJob(content.props, realm, content.roads, (b) => (base = b), dungeonContactsNear(content.cx, content.cz, true)); // the plants and roots where things meet the ground (round 54), and along a dungeon's walls (2026-11-29)
     let ground: Partial<Record<PropMat, THREE.BufferGeometry>> = {};

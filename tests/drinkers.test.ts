@@ -4,7 +4,7 @@
  * gets up and goes home; her young one does as she does, and neither walks through the other; whoever comes near is looked at, and then it is off home in haste.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DRINKERS } from '../src/data/drinkers';
 import { CRITTERS } from '../src/data/fauna';
 import { LIFE_MODELS } from '../src/data/lifeModels';
@@ -151,5 +151,37 @@ describe('those that come out of a wood to drink', () => {
     expect(at(ls[0]!)).toBe('peers');
     pass(ls, t, 1, me, 1.9);
     expect(at(ls[0]!)).toBe('caught');
+  });
+
+  it('it does not set out while anybody stands by its way, whichever of the two it is', () => { // (2027-01-02: whoever came with the investigator was not reckoned with)
+    const p = all[0]!;
+    const by = p.way[Math.floor(p.way.length / 2)]!;
+    for (const [me, other] of [[by, FAR], [FAR, by]] as const) {
+      const l = come({ ...p, beside: null })[0]!;
+      l.drinker!.at = 'home';
+      Object.assign(l, { mode: 'gone', wait: 1, seen: 0 });
+      for (let t = 0; t < 120; t += DT) {
+        live(l, DT, t, me, 0, other);
+        expect(at(l)).toBe('home');
+      }
+      for (let t = 120; t < 130 && at(l) === 'home'; t += DT) live(l, DT, t, FAR, 0, FAR);
+      expect(at(l), 'and it comes when they have gone').toBe('comes');
+    }
+  });
+
+  it('two searches at work on one pool find the same place, not two: the beasts that come to it are known by its being the same object', async () => { // (2027-01-02: a second mother and young one came to it, and stood in the first)
+    vi.resetModules();
+    const fresh = await import('../src/world/drinkPlaces');
+    for (const [k, p] of all.entries()) { // (nobody has looked there yet: the worlds of these modules are new)
+      const cut = fresh.drinkPlacesJob(p.x, p.z, 1);
+      let step = cut.next();
+      for (let i = (k * 61) % 400; i > 0 && !step.done; i--) step = cut.next(); // (it stops in the midst of a pool)
+      const whole = fresh.drinkPlacesBy(p.x, p.z, 1);
+      while (!step.done) step = cut.next();
+      const own = step.value;
+      expect(own.length, `${p.x}, ${p.z}`).toBe(1);
+      expect(whole.length).toBe(1);
+      expect(own[0] === whole[0], `${p.x}, ${p.z}`).toBe(true);
+    }
   });
 });

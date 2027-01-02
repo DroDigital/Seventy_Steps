@@ -36,6 +36,8 @@ export interface LentKind {
   /** Draws one as `pose` has it, `seen` (0..1) of it there. */
   put(body: LentBody, at: Placement, seen: number, dt: number, t: number): void;
   finish(): void;
+  /** Takes all of them out of the picture (2027-01-02): `finish` alone leaves the last that were put, and the dolphins and the leaping fish hung where they were when their sea was left. */
+  clear(): void;
 }
 
 export interface LentLook {
@@ -107,5 +109,9 @@ export function createLentKind(scene: THREE.Scene, model: CreatureModel, capacit
       batch.rows.set(pose.morph, o + SKIN_MORPH.at * 4);
     },
     finish: () => batch.finish(),
+    clear() {
+      batch.begin();
+      batch.finish();
+    },
   };
 }

@@ -214,8 +214,13 @@ void main() {
     float held = min(1.0, mix(${F(MOON_FACE.small)}, ${F(MOON_FACE.great)}, smoothstep(${F(MOON_FACE.from[0])}, ${F(MOON_FACE.from[1])}, uMoon)) / (${F(HDR.emit.moon)} * bright)); // and its face is never burnt out
     float lit = (0.55 + 0.45 * cos(uMoonLook.y)) * pales; // less of it lit, less of its light
     col += moonAir(d, m, a, mr, mp, mc) * (1.0 - ov) * (1.0 - disc);
-    if (disc > 0.0) col = mix(col, moonDisc(mp, mc) * ${F(HDR.emit.moon)} * held + tone * 0.6, disc * (1.0 - ov)); // (not through a storm's ceiling, however thin it is there; 2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
-    col += mc * lit * (${F(MOON_GLOW.close[0])} * exp(-off * ${F(MOON_GLOW.close[1])}) * (1.0 - ov) + ${F(MOON_GLOW.wide[0])} * exp(-off * ${F(MOON_GLOW.wide[1])}) * (1.0 - 0.8 * ov)) * (1.0 - disc * (1.0 - ov)); // the halo; and its light in the air all about it, which roofs and boughs stand black against (2026-12-31)
+    vec3 glow = mc * lit * (${F(MOON_GLOW.close[0])} * exp(-off * ${F(MOON_GLOW.close[1])}) * (1.0 - ov) + ${F(MOON_GLOW.wide[0])} * exp(-off * ${F(MOON_GLOW.wide[1])}) * (1.0 - 0.8 * ov)); // the halo; and its light in the air all about it, which roofs and boughs stand black against (2026-12-31)
+    if (disc > 0.0) { // (not through a storm's ceiling, however thin it is there; 2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture's highs run over)
+      vec3 face = moonDisc(mp, mc) * ${F(HDR.emit.moon)} * held;
+      float unlit = 1.0 - smoothstep(0.0, ${F(MOON_GLOW.limb[1])}, dot(face, vec3(0.2126, 0.7152, 0.0722)));
+      col = mix(col, face + tone + glow * ${F(MOON_GLOW.limb[0])} * unlit, disc * (1.0 - ov)); // (2027-01-02: the air before its dark side is as bright as the air beside it, or nearly: without that it was a hole in the sky)
+    }
+    col += glow * (1.0 - disc * (1.0 - ov));
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }

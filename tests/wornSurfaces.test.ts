@@ -8,6 +8,7 @@ import type * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { SCAN_KINDS } from '../src/data/groundScans';
 import { START_SIGN } from '../src/data/sites';
+import { GRAIN, OF_STONE } from '../src/render/gulf/statues';
 import { TEXTURE_KINDS } from '../src/render/textures';
 import { WORN } from '../src/render/wornSurfaces';
 import { createWorldScene, type WorldScene } from '../src/render/worldScene';
@@ -44,6 +45,15 @@ describe('the list', () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  it('has every surface that is asked for outright, and the stone and the bark that the sculptures of the stairs are cut of (2027-01-02: the bark of the gate\'s oaks was painted in the frame their file came in)', () => {
+    const wanted = new Map<string, string>([OF_STONE, ...Object.values(GRAIN)].flatMap((cut) => (cut ? [[`${cut[0]}:1`, 'gulf/statues.ts'] as const] : []))); // (the seed that statues.ts and grain.ts ask for)
+    for (const file of readdirSync('src/render', { recursive: true }).filter((f): f is string => String(f).endsWith('.ts'))) {
+      for (const [, kind, seed] of readFileSync(`src/render/${file}`, 'utf8').matchAll(/\bcreateTexture\('(\w+)', (\d+)\)/g)) wanted.set(`${kind}:${seed}`, file);
+    }
+    expect([...wanted.keys()]).toEqual(expect.arrayContaining(['rock:1', 'bark:1', 'hewn:8']));
+    expect([...wanted].filter(([name]) => !listed.has(name))).toEqual([]);
   });
 });
 

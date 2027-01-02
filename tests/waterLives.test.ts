@@ -3,8 +3,11 @@
  * (render/chorus.ts), the sea-lice that run from the light (render/wonders/liceLife.ts), the lit fish of the lakes, and the ring of dolphins that has no end.
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createRng } from '../src/core/rng';
 import { CHORUS } from '../src/data/chorus';
 import { MARSHES } from '../src/data/marsh';
 import { REGIONS } from '../src/data/regions';
@@ -12,11 +15,14 @@ import { SEA_LICE } from '../src/data/seaLice';
 import { LAKE_FISH, PACK } from '../src/data/waterLives';
 import { WORLD } from '../src/data/tuning';
 import { noteAt } from '../src/render/chorus';
+import { loadLifeModels } from '../src/render/models/lifeLoad';
 import { companyAt, liveLouse, type Company } from '../src/render/wonders/liceLife';
 import { createLakeFish, lakeOf } from '../src/render/wonders/lakeFish';
-import { onRing, ringWalk } from '../src/render/wonders/pack';
+import { createPack, onRing, ringWalk } from '../src/render/wonders/pack';
 import { louseGeometry } from '../src/render/wonders/seaLice';
+import { createShoal } from '../src/render/wonders/shoal';
 import { flashAt } from '../src/render/wonders/swarms';
+import type { WonderFrame } from '../src/render/wonders/wonder';
 import { chunkContent } from '../src/world/chunks';
 import { inlandWater, watersOf } from '../src/world/inlandWater';
 import { marshIn, standingWater, type MarshPool } from '../src/world/marsh';
@@ -173,4 +179,81 @@ describe('the dolphins about the island', () => {
     const [a, b] = [onRing(ring, 0), onRing(ring, long)];
     expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(0.01);
   });
+});
+
+// 2027-01-02: the last that were drawn stayed in the picture as their sea was left, and hung there: dolphins in every other realm and hall, and a fish over the water.
+describe('what swims and leaps is taken out of the picture', () => {
+  const LIFE = join(import.meta.dirname, '..', 'public', 'creatures', 'life');
+  beforeAll(async () => {
+    vi.stubGlobal('fetch', async (url: string) => new Response(new Uint8Array(readFileSync(join(LIFE, url.split('/').pop()!)))));
+    await loadLifeModels();
+    vi.unstubAllGlobals();
+  }, 120_000);
+  afterEach(() => void vi.restoreAllMocks());
+
+  const flecks = { put: () => undefined };
+  const frame = (x: number, z: number, time: number, dt: number, ahead = 0): WonderFrame => ({
+    eye: { x, y: 3, z }, dt, time, ahead, dark: 1, rain: 0, storm: 0, gale: 0, mind: 0, region: null, seen: { me: { x, y: 1, z }, still: 0, peace: 1 },
+  });
+  /** How many bodies are drawn in a scene. */
+  const drawn = (scene: THREE.Scene): number => {
+    let n = 0;
+    scene.traverse((o) => void (o instanceof THREE.Mesh && o.visible && (n += (o.geometry as THREE.InstancedBufferGeometry).instanceCount)));
+    return n;
+  };
+
+  it('the dolphins, as their sea is left, and they are there again as he comes back', () => {
+    const scene = new THREE.Scene();
+    const pack = createPack(scene, flecks);
+    const walk = ringWalk();
+    while (!walk.next(50));
+    const by = walk.ring()[0]!;
+    let t = 0;
+    for (; t < 40 && !drawn(scene); t += 0.1) pack.update(frame(by.x, by.z, t, 0.1), true);
+    expect(drawn(scene)).toBeGreaterThan(3);
+    pack.update(frame(by.x, by.z, t, 0.1), false);
+    expect(drawn(scene)).toBe(0);
+    pack.update(frame(by.x, by.z, t, 0.1), false);
+    expect(drawn(scene)).toBe(0);
+    pack.update(frame(by.x, by.z, t, 0.1), true);
+    expect(drawn(scene)).toBeGreaterThan(3);
+  });
+
+  it('the leaping fish, as their sea is left, and as it goes still again with none of them in the air', () => {
+    const rng = createRng(20270102);
+    vi.spyOn(Math, 'random').mockImplementation(() => 1 - rng() ** 3); // (most of them leap high: it is those that were in the air yet as the sea went still)
+    const r = rect('innsmouth');
+    const scene = new THREE.Scene();
+    let plops = 0; // (each makes one as it comes out of the water, and one as it falls back)
+    const shoal = createShoal(scene, { plop: () => void plops++, seethe: () => undefined }, flecks, { beast: () => undefined });
+    const z = (r.z0 + r.z1) / 2;
+    const at = { x: r.x1 + 6, z }; // (by the water, looking out over it)
+    let [t, left, over] = [0, 0, 0];
+    const go = (here: boolean, dt = 1 / 30): number => {
+      shoal.update(frame(at.x, at.z, (t += dt), dt, Math.PI / 2), here);
+      return drawn(scene);
+    };
+    let most = 0;
+    for (let k = 0; k < 200; k++) {
+      shoal.call!('shoal');
+      [plops, most] = [0, 0];
+      for (let i = 0; i < 30 * 20; i++) {
+        const now = go(true);
+        most = Math.max(most, now);
+        if (k % 8 === 0 && now > 0 && i > 40) { // (he goes, with fish in the air)
+          expect(go(false)).toBe(0);
+          left++;
+          break;
+        }
+        if (most && !shoal.places('shoal').length) { // the sea has gone still
+          expect(now, 'none hangs over it').toBe(0);
+          expect(plops % 2, 'and all that leapt have come down').toBe(0);
+          over++;
+          break;
+        }
+      }
+    }
+    expect(left).toBeGreaterThan(15);
+    expect(over).toBeGreaterThan(120);
+  }, 120_000);
 });

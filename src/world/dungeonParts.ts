@@ -13,9 +13,9 @@ import { DUNGEON } from '../data/tuning';
 import type { Collider } from './colliders';
 import { floorRange, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from './dungeonKit';
 import { baysOf, cornersOf, inlaysOf, pillarsOf, roomStyle, type Tone } from './roomStyle';
-import { ABYSS, abyssSides, gulfRails, isAbyss, stepTop } from './abyssStair';
+import { ABYSS, abyssSides, gulfRails, isAbyss, stepTop, wayHalf, type LocalSide } from './abyssStair';
 import { glowOf, wallParts } from './dungeonWalls';
-import { DIRS } from './worldMap';
+import { DIRS, OPPOSITE } from './worldMap';
 import { hillParts } from './hillParts';
 import { DUNGEON_TRAPS } from '../data/dungeonTraps';
 import { pitFloor, pitHoles } from './pitForms';
@@ -36,6 +36,7 @@ export interface BoxPart {
   finish?: 'ruin' | 'flush'; // undressed faces, either broken at the top or flush with a corridor lane
   outer?: Dir; // a wall with nothing beyond it on this side: the dungeon's outside face
   vaulted?: true; // a ceiling that is not seen: a boss hall's raised roof is over it (data/hallVaults.ts), and its lights shine down past it
+  gulf?: true; // what bounds a place in the gulf of sleep, and is not drawn: what shines beyond it is seen and heard past it (2027-01-02: the next landing's fires burned without their glow)
   stands?: true; // a buttress: it stands in its room and parts it from no other (colliders.ts)
   tone?: Tone; // an inlay's stone or cloth (roomStyle.ts; round 32)
 }
@@ -66,7 +67,7 @@ const sorted = (a: number, b: number): [number, number] => (a < b ? [a, b] : [b,
 const dropped = (p: Part): { fall: true } | Record<string, never> => (p.fall ? { fall: true } : {});
 
 export function partCollider(p: Part): Collider {
-  const stands = p.look === 'pillar' || (p.shape === 'box' && p.stands) ? { stands: true } : p.look === 'grate' || (p.shape === 'box' && p.vaulted) ? { lightPass: true } : {}; // (a light beyond it still shows, and falls between a window's bars: colliders.ts)
+  const stands = p.look === 'pillar' || (p.shape === 'box' && p.stands) ? { stands: true } : p.look === 'grate' || (p.shape === 'box' && (p.vaulted || p.gulf)) ? { lightPass: true } : {}; // (2027-01-02: and what is not drawn hides no flame's glow: in the gulf the next landing's fires burned without one) (a light beyond it still shows, and falls between a window's bars: colliders.ts)
   if (p.shape === 'cyl') return { kind: 'cylinder', x: p.x, z: p.z, radius: p.radius, y0: p.y0, y1: p.y1, ...stands, ...dropped(p) };
   const { min, max } = p;
   // Extend the dressed faces only. The ends still stop exactly at the doorway.
@@ -85,12 +86,22 @@ function local(r: RoomLayout, u0: number, u1: number, v0: number, v1: number, y0
 }
 
 /** The room-local side a compass side is on: v+ (far), v- (entry), u+ or u-. */
-function localSide(r: RoomLayout, d: Dir): 'far' | 'entry' | 'u+' | 'u-' {
+function localSide(r: RoomLayout, d: Dir): LocalSide {
   const a = DIRS[r.axis];
   const s = DIRS[d];
   if (s.x === a.x && s.z === a.z) return 'far';
   if (s.x === -a.x && s.z === -a.z) return 'entry';
   return s.x === a.z && s.z === -a.x ? 'u+' : 'u-';
+}
+
+/** The ways on from a terrace of the gulf, each by its side and half the breadth it is open. */
+function waysOn(d: DungeonLayout, r: RoomLayout): Map<LocalSide, number> {
+  const ways = new Map<LocalSide, number>();
+  for (const o of d.doors) {
+    if (o.a === r) ways.set(localSide(r, o.side), wayHalf(r, o.b));
+    else if (o.b === r) ways.set(localSide(r, OPPOSITE[o.side]), wayHalf(o.a, r));
+  }
+  return ways;
 }
 
 function roomParts(d: DungeonLayout, r: RoomLayout, out: Part[], pieces: HiddenPieceDef[], name: string): void {
@@ -110,7 +121,7 @@ function roomParts(d: DungeonLayout, r: RoomLayout, out: Part[], pieces: HiddenP
       }
       for (const [u0, u1, v0, v1] of cornersOf(plan, r, spots)) block(u0, u1, v0, v1); // a cross-shaped hall's corners
       if (!r.def.gulf) for (const [u0, u1, v0, v1] of baysOf(plan, r)) out.push({ ...local(r, u0, u1, v0, v1, lo - 0.2, hi + H, 'wall', true), stands: true }); // a buttressed hall's bays
-      if (r.def.gulf) gulfRails(r, open, (...b) => void out.push(local(r, ...b)));
+      if (r.def.gulf) gulfRails(r, waysOn(d, r), (...b) => void out.push(local(r, ...b)));
       break;
     }
     case 'corridor': {
@@ -125,7 +136,7 @@ function roomParts(d: DungeonLayout, r: RoomLayout, out: Part[], pieces: HiddenP
     case 'stair': {
       const n = stepsOf(r);
       const abyss = isAbyss(r); // round 104: a flight over the void, parapets for walls
-      if (abyss) abyssSides(r, n, lo, (u0, u1, v0, v1, y0, y1, look, solid) => void out.push(local(r, u0, u1, v0, v1, y0, y1, look, solid)));
+      if (abyss) abyssSides(r, n, lo, (u0, u1, v0, v1, y0, y1, look, solid) => void out.push({ ...local(r, u0, u1, v0, v1, y0, y1, look, solid), ...(look === 'none' && r.def.gulf && { gulf: true as const }) }));
       else {
         block(S / 2, h, -h, h);
         block(-h, -S / 2, -h, h);
@@ -219,6 +230,7 @@ function ceiling(d: DungeonLayout, r: RoomLayout, out: Part[]): void {
   const top = floorRange(r)[1] + DUNGEON.height;
   const slab = local(r, -r.half, r.half, -r.half, r.half, top - 0.05, top + 0.45, r.def.gulf ? 'none' : 'ceiling', true); // solid: the lens stays under it (and in the gulf there is none to be seen)
   if (vaultNamed(r.def)) slab.vaulted = true;
+  if (r.def.gulf) slab.gulf = true;
   out.push(slab);
 }
 

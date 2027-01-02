@@ -10,6 +10,8 @@ import { KEEP } from '../../src/data/demoContent.ts';
 import { isCombed, LAID_SCANS, SCAN_KINDS } from '../../src/data/groundScans.ts';
 import { REGIONS } from '../../src/data/regions.ts';
 import { SKIES } from '../../src/data/skies.ts';
+import { SURFACE_RELIEF } from '../../src/data/surfaceRelief.ts';
+import { HOLDS } from '../../src/data/underfoot.ts';
 import { groundsOf, landFaceOf } from '../../src/render/groundFaces.ts';
 import { TEXTURE_KINDS } from '../../src/render/textures.ts';
 
@@ -34,6 +36,12 @@ describe("the demo's grounds", () => {
   it('lie under all of its land, the bare land past its realms too', () => {
     expect(DEMO_LANDS.filter((id) => !REGIONS.some((r) => r.id === id))).toEqual([]);
     for (const r of REGIONS) expect(worn, r.id).toContain(landFaceOf(r));
+  });
+
+  it('hold as much of the rain as is drawn on them (2027-01-02)', () => {
+    expect(sorted(Object.keys(HOLDS))).toEqual(sorted(DEMO_LANDS));
+    const kinds: Record<string, { pool?: number }> = SURFACE_RELIEF.kinds;
+    for (const r of REGIONS) expect(HOLDS[r.id]!.land, r.id).toBe(kinds[landFaceOf(r)]?.pool ?? 0);
   });
 });
 

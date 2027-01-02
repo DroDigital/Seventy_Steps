@@ -9,6 +9,7 @@
 import type { V3 } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
 import { CHUNK_CRITTERS, CRITTERS, FAUNA, perches, type CritterId } from '../data/fauna';
+import { isStand } from '../data/stands';
 import { WORLD } from '../data/tuning';
 import { chunkContent } from './chunks';
 import type { Herd } from './herds';
@@ -133,6 +134,7 @@ function place(cx: number, cz: number): Nest[] {
         const seed = Math.floor(rng() * 1e9);
         if (inDungeon(at.x, at.z) || at.y < WORLD.seaLevel + 0.4 || (perches(CRITTERS[h.critter]) && at.y - surface(at.x, at.z) < PERCH_UP)) continue; // a perch sits up on its prop, not on the ground that rises beside a low wall
         const up = perches(CRITTERS[h.critter]) || CRITTERS[h.critter].habit === 'bask' || (CRITTERS[h.critter].habit === 'prowl' && at.y > surface(at.x, at.z) + 0.01);
+        if (up && isStand(p.form)) continue; // (2027-01-02: what was sculpted is a stump to the plan alone, and its seats are not known here: two herons stood on the air beside a drowned cedar)
         out.push({ critter: h.critter, ...at, seed, ...(up ? { on: p } : {}) });
       }
     }

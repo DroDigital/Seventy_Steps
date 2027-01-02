@@ -258,7 +258,7 @@ function bellAt(b: Sprout, at: V3, axis: V3, size: number, sides: number, level:
 
 /** The horn flower: a bent cane with a bell on it, its throat toward where the breath comes from; two or three to a foot. */
 const horn: Form = {
-  variants: [5, 4, 2], bows: true, casts: true, uneven: 0.1,
+  variants: [5, 4, 2], stiff: true, bows: true, casts: true, uneven: 0.1,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0, 1.57]) b.card(v(0, -0.03, 0), turn + Math.PI / 2, 1.06, 0.03, 0.6, 'horns', 1, { light: [0.5, 1.12], flex: 0.9 });
@@ -282,7 +282,7 @@ const horn: Form = {
 
 /** Gourds hollowed by themselves and holed as an ocarina is. */
 const gourd: Form = {
-  variants: [5, 3, 2], uneven: 0.1, casts: true,
+  variants: [5, 3, 2], stiff: true, uneven: 0.1, casts: true,
   make(b, level, r) {
     const n = [3, 2, 2][level]!;
     for (let k = 0; k < n; k++) {
@@ -300,7 +300,7 @@ const gourd: Form = {
 
 /** Bladders that fill and empty. */
 const bladders: Form = {
-  variants: [5, 3, 2], uneven: 0.12,
+  variants: [5, 3, 2], stiff: true, uneven: 0.12,
   make(b, level, r) {
     if (level === 2) {
       b.face(v(0, 0.6, 0), UP, 4.4, 'pods', { flex: 0, light: [0.95, 0.95] }, r() * 6);
@@ -318,7 +318,7 @@ const bladders: Form = {
 
 /** The organ stalk: pipes grown into one foot, by their length, each with its slit and its lip. */
 const pipes: Form = {
-  variants: [4, 3, 2], bows: true, casts: true, uneven: 0.07,
+  variants: [4, 3, 2], stiff: true, bows: true, casts: true, uneven: 0.07,
   make(b, level, r, n) {
     if (level === 2) {
       for (const turn of [0, 1.57]) b.card(v(0, -0.02, 0), turn, 1, 0.02, 0.2, 'pipes', 1, { light: [0.5, 1.08], flex: 0.3 });

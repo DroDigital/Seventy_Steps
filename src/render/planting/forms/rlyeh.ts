@@ -539,7 +539,7 @@ const pens: Form = {
 
 /** A thicket of tubes, crooked and all of their own heights; out of a few of them the dark red plume still hangs. */
 const worms: Form = {
-  variants: [5, 3, 2], casts: true, uneven: 0.08,
+  variants: [5, 3, 2], stiff: true, casts: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0.2, 1.7]) b.card(v(0, -0.04, 0), turn, 1, 0.05, 0.95, 'tubes', 1, { flex: 0.1, flutter: 0, light: [0.62, 1.05] });
@@ -580,7 +580,7 @@ const fans: Form = {
 
 /** The glass-sponge: a basket of bone lace, bowed from its root and open at its lip, a lesser beside it. */
 const vases: Form = {
-  variants: [5, 3, 2], casts: true, uneven: 0.06,
+  variants: [5, 3, 2], stiff: true, casts: true, uneven: 0.06,
   make(b, level, r) {
     const n = by(level, 3, 2, 2);
     for (let k = 0; k < n; k++) {
@@ -597,7 +597,7 @@ const vases: Form = {
 
 /** Bladder-weed: in the water it went up like a mast; in the air its stalks have gone over in hoops, and the float lies at the end of each with its hair about it. */
 const hoops: Form = {
-  variants: [5, 3, 2], bows: true, casts: true, uneven: 0.1,
+  variants: [5, 3, 2], stiff: true, bows: true, casts: true, uneven: 0.1,
   make(b, level, r) {
     const n = by(level, 3, 3, 2);
     for (let k = 0; k < n; k++) {

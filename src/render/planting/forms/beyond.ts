@@ -259,7 +259,7 @@ const hood: Form = {
     if (c.hem > 0.13 || n % 3 === 1) cloak(b, r, c, level === 0 ? 11 : 6, { tint: lined });
     else sheath(b, r, level === 0 ? 4 : 2, 0.36, 0.13, 0.075);
   },
-  variants: [8, 4, 2], casts: true, uneven: 0.16,
+  variants: [8, 4, 2], stiff: true, casts: true, uneven: 0.16,
 };
 
 const child: Form = { // no higher than the breast, all head
@@ -269,7 +269,7 @@ const child: Form = { // no higher than the breast, all head
     cowl(b, level, c, r, { light: 1.04, tongue: n % 3 !== 1 });
     if (level === 0) sheath(b, r, 3, 0.26, 0.18, 0.1);
   },
-  variants: [6, 3, 1], casts: true, uneven: 0.18,
+  variants: [6, 3, 1], stiff: true, casts: true, uneven: 0.18,
 };
 
 const husk: Form = { // one that is over: split, sunk in, its head down on its breast
@@ -280,7 +280,7 @@ const husk: Form = { // one that is over: split, sunk in, its head down on its b
     cowl(b, level, c, r, { tint: dry, light: 0.84, empty: true });
     if (level === 0) sheath(b, r, 5, 0.3, 0.3, 0.055, { tint: lit(dry, 0.86) });
   },
-  variants: [3, 2, 1], casts: true, uneven: 0.1,
+  variants: [3, 2, 1], stiff: true, casts: true, uneven: 0.1,
 };
 
 const spathe: Form = { // a cloak with nobody in it but what shines: one leaf wound about a club, its peak drawn over that
@@ -308,7 +308,7 @@ const spathe: Form = { // a cloak with nobody in it but what shines: one leaf wo
       sheath(b, r, 3, 0.36, 0.2, 0.07);
     }
   },
-  variants: [5, 3, 1], casts: true, uneven: 0.14,
+  variants: [5, 3, 1], stiff: true, casts: true, uneven: 0.14,
 };
 
 const bract: Form = { // no mouth: a back, and over it shawl on shawl, as if it had been given one for every year it has stood
@@ -330,7 +330,7 @@ const bract: Form = { // no mouth: a back, and over it shawl on shawl, as if it 
     }
     cowl(b, 1, { hem: 0.05, waist: 0.05, shoulder: 0.07, head: 0.092, lean: 0.05, hang: n % 2 ? 2.2 : 1.8, neck: 0.8, out: 0.1 }, r, { tongue: false });
   },
-  variants: [4, 2, 1], casts: true, uneven: 0.12,
+  variants: [4, 2, 1], stiff: true, casts: true, uneven: 0.12,
 };
 
 const crest: Form = { // a wall of furrows that has wound back on itself, thick at its rim
@@ -359,7 +359,7 @@ const crest: Form = { // a wall of furrows that has wound back on itself, thick 
       return v(x - (dz / l) * (fat * s + over), t * high * 1.02, z + (dx / l) * (fat * s + over));
     }, { cell: 'comb', map: (u, t) => [(u * 1.6) % 1 === 0 && u > 0 ? 0.99 : (s > 0 ? u : 1 - u) * 0.98, t * 0.9], light: (_, t) => 0.42 + 0.56 * t, up: 0.35, flex: 0 });
   },
-  variants: [5, 3, 2], casts: true, uneven: 0.16,
+  variants: [5, 3, 2], stiff: true, casts: true, uneven: 0.16,
 };
 
 const DOME: readonly Ring[] = [[1, -0.08], [1.04, 0.2], [0.94, 0.5], [0.72, 0.78], [0.4, 0.95], [0.02, 1]];

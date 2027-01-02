@@ -4,7 +4,7 @@
  * nearer, it is off, and out of sight; and it is about again only where nobody sees it begin.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CRITTERS } from '../src/data/fauna';
 import { REGIONS } from '../src/data/regions';
 import { ROUNDS } from '../src/data/rounds';
@@ -142,21 +142,22 @@ describe('those that keep a round', () => {
     }
   });
 
-  it('it is about again only out of sight, or a good way off', () => {
-    for (const r of all.slice(0, 4)) {
+  it('it is about again only out of sight, or a good way off, of whoever is about', () => {
+    for (const r of all.slice(0, 4)) for (const mate of [false, true]) { // (2027-01-02: or of whoever came with him)
       const l = raise(r);
       const t = pass(l, 0, 5);
       const me = { x: l.x + 3, y: l.y, z: l.z };
       startle(l, me, t);
       let gone = false;
-      pass(l, t, 120, me, 0, () => {
+      for (let now = t; now < t + 120; now += DT) {
+        live(l, DT, now, mate ? FAR : me, 0, mate ? me : undefined);
         if (gone && l.mode !== 'gone') {
           const d = Math.hypot(l.x - me.x, l.z - me.z);
           expect(d).toBeGreaterThanOrEqual(ROUND_LIFE.back[0] - 1);
           expect(d >= ROUND_LIFE.back[1] - 1 || !sightClear(me.x, me.z, l.x, l.z)).toBe(true);
         }
         gone = l.mode === 'gone';
-      });
+      }
     }
   });
 
@@ -165,5 +166,69 @@ describe('those that keep a round', () => {
     const t = pass(l, 0, 5);
     expect(startle(l, { x: l.x + 20, y: 0, z: l.z }, t)).toBe(true);
     expect(l.mode).toBe('flee');
+  });
+
+  it('a shot as it looks back, in its flight, sends it on by the way it was going: it does not bark again, nor look back anew', () => { // (2027-01-02)
+    let looked = 0;
+    for (const r of all) for (const aside of [0, 1.6, 3.2, 4.8]) {
+      const l = raise(r);
+      let t = pass(l, 0, 6);
+      if (l.mode === 'gone') continue;
+      const me = { x: l.x + Math.sin(aside) * 8, y: l.y, z: l.z + Math.cos(aside) * 8 };
+      startle(l, me, t);
+      let glances = 0;
+      for (let i = 0; i < 9 * 60; i++) {
+        t += DT;
+        const was = l.act;
+        live(l, DT, t, me, 1);
+        if (l.act !== was && l.act?.startsWith('glance')) glances++;
+        if (!l.rover!.back) continue;
+        const looks = l.t;
+        expect(startle(l, me, t), 'no cry').toBe(false);
+        if (looks < ROUND_LIFE.glimpse) expect(l.act?.startsWith('glance'), 'so long it looks').toBe(true);
+        else if (looks > ROUND_LIFE.glimpse) expect([l.mode, l.act], 'and then it is off').toEqual(['flee', undefined]);
+      }
+      if (!glances) continue;
+      expect(glances, 'once').toBe(1);
+      looked++;
+    }
+    expect(looked).toBeGreaterThan(5);
+  });
+
+  it('but one that stands and looks at whoever it has seen is off at a shot', () => {
+    let stood = 0;
+    for (const r of all) {
+      const def = CRITTERS[r.rule.critter];
+      const l = raise(r);
+      let t = pass(l, 0, 6);
+      if (l.mode === 'gone') continue;
+      const aside = l.face + 2.4; // (behind it: its head goes round, and none of the rest of it)
+      const me = { x: l.x + Math.sin(aside) * (def.startle + 3), y: l.y, z: l.z + Math.cos(aside) * (def.startle + 3) };
+      for (let i = 0; i < 3 * 60 && !l.act?.startsWith('glance'); i++) live(l, DT, (t += DT), me, 1.5);
+      if (!l.act?.startsWith('glance')) continue;
+      stood++;
+      expect(startle(l, { x: l.x + 20, y: 0, z: l.z }, t)).toBe(true);
+      expect(l.mode).toBe('flee');
+    }
+    expect(stood).toBeGreaterThan(2);
+  });
+
+  it('two searches at work on one square find the same round, not two: whoever keeps it is known by its being the same object', async () => { // (2027-01-02: a second fox was raised at the next border)
+    vi.resetModules();
+    const fresh = await import('../src/world/rounds');
+    let some = 0;
+    for (const [k, r] of all.entries()) { // (nobody has looked there yet: the worlds of these modules are new)
+      const at = r.stops[0]!;
+      const cut = fresh.roundsJob(at.x, at.z, 4);
+      let step = cut.next();
+      for (let i = (k * 37) % 200; i > 0 && !step.done; i--) step = cut.next(); // (it stops in the midst of a square)
+      const whole = fresh.roundsBy(at.x, at.z, 4);
+      while (!step.done) step = cut.next();
+      const own = step.value;
+      expect(own.length).toBe(whole.length);
+      whole.forEach((q, i) => expect(own[i] === q, `${at.x.toFixed(0)}, ${at.z.toFixed(0)}`).toBe(true));
+      some += whole.length;
+    }
+    expect(some).toBeGreaterThanOrEqual(all.length);
   });
 });

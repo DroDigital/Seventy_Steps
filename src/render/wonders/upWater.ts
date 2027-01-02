@@ -11,14 +11,14 @@ import { UP_WATER } from '../../data/wondersDeep';
 import { WORLD } from '../../data/tuning';
 import type { Game } from '../../systems/components';
 import { chunkContent } from '../../world/chunks';
-import { groundAt } from '../../world/groundKind';
+import { holdAt } from '../../world/puddles';
 import { SEA } from '../sea';
 import { UP_DROP_FRAG, UP_DROP_VERT, UP_FILM_FRAG, UP_FILM_VERT, UP_THREAD_FRAG, UP_THREAD_VERT } from '../shaders/upWater';
 import { LAID, laidOverMist, OVER_MIST } from '../overMist';
 import { drawnSoftly } from '../softParticles';
 import { worldUniforms } from '../worldMaterial';
 import { chunksWithin } from './beds';
-import { FROM, groundSprings, leanAt, type Spring, SQUARE, type Stone, stoneOf } from './upSprings';
+import { dripsUp, FROM, groundSprings, leanAt, type Spring, SQUARE, type Stone, stoneOf } from './upSprings';
 import type { Wonder } from './wonder';
 
 const U = UP_WATER;
@@ -107,7 +107,7 @@ export function createUpWater(scene: THREE.Object3D, g: Game): Wonder {
     let next: { id: string; d: number; make: () => void } | null = null;
     for (const [cx, cz] of chunksWithin(eye.x, eye.z, U.near)) chunkContent(cx, cz).props.forEach((p, i) => {
       const d = Math.hypot(p.x - eye.x, p.z - eye.z);
-      if (d > U.near || p.kind === 'lamp' || p.kind === 'house') return;
+      if (d > U.near || !dripsUp(p)) return;
       const id = `${cx},${cz},${i}`;
       keep.add(id);
       if (stones.has(id) || (next && next.d < d)) return;
@@ -132,7 +132,7 @@ export function createUpWater(scene: THREE.Object3D, g: Game): Wonder {
     const todo = next as { make: () => void } | null;
     const ground = square as { key: string; i: number; j: number } | null;
     if (todo) todo.make(), (stale = true);
-    if (ground) squares.set(ground.key, groundSprings(ground.i, ground.j, (x, y, z) => groundAt(g, x, y, z))), (stale = true);
+    if (ground) squares.set(ground.key, groundSprings(ground.i, ground.j, (x, y, z) => holdAt(g, x, y, z))), (stale = true);
   };
   /** Hands the card all that is within reach of `eye`. */
   const lay = (eye: V3): void => {

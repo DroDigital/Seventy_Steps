@@ -31,7 +31,8 @@ export function createVoid(group: THREE.Object3D, shared: GulfUniforms, plan: Gu
   group.add(mesh);
   let open = 0;
   return {
-    update({ share, dt, time }) {
+    update({ share, dt, time, wants }) {
+      wants(mesh); // (it is in every picture: by it the others' turns are told)
       const u = material.uniforms;
       u.uCosmos!.value = along(cosmos.seen, share);
       (u.uMoonWide!.value as THREE.Vector2).y = share * moon.crumbles;

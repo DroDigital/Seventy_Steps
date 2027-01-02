@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CRITTERS } from '../src/data/fauna';
 import { REGIONS } from '../src/data/regions';
+import { isStand, STAND_IDS, standDef } from '../src/data/stands';
 import { loadFlora } from '../src/render/floraData';
 import { housePieces } from '../src/render/houseMesh';
 import { loadModels } from '../src/render/modelKit';
@@ -17,6 +18,7 @@ import { PERCH, perchOf } from '../src/render/perches';
 import { PROP_DROP } from '../src/world/propDrop';
 import { propPieces } from '../src/render/propShapes';
 import { settleOnLand } from '../src/render/propSettle';
+import { chunkContent } from '../src/world/chunks';
 import { nestsOf, PERCH_UP, type Nest } from '../src/world/haunts';
 import { surface } from '../src/world/terrain';
 import { chunkOf, regionRect } from '../src/world/worldMap';
@@ -63,6 +65,25 @@ function drawnAt(n: Nest, region: string, y: number): { seat: number; over: numb
   });
   return { seat, over };
 }
+
+describe('what was sculpted', () => {
+  it('is nobody\'s perch: to the land\'s plan it is a stump or a rock, and it is drawn as neither', () => { // (2027-01-02: two herons of Innsmouth stood in the air beside its cedars)
+    let [stood, sitting] = [0, 0];
+    for (const id of new Set(STAND_IDS.filter((s) => 'solid' in standDef(s)).map((s) => standDef(s).realm))) {
+      const rect = regionRect(REGIONS.find((r) => r.id === id)!);
+      for (let cx = chunkOf(rect.x0); cx < chunkOf(rect.x1); cx++) for (let cz = chunkOf(rect.z0); cz < chunkOf(rect.z1); cz++) {
+        stood += chunkContent(cx, cz).props.filter((p) => isStand(p.form)).length;
+        for (const n of nestsOf(cx, cz)) {
+          if (!n.on) continue;
+          sitting++;
+          expect(isStand(n.on.form), `${n.critter} on ${n.on.form} at ${n.x}, ${n.z}`).toBe(false);
+        }
+      }
+    }
+    expect(stood).toBeGreaterThan(300);
+    expect(sitting).toBeGreaterThan(300);
+  });
+});
 
 describe('perched critters sit on what is drawn', () => {
   beforeAll(async () => {

@@ -7,6 +7,7 @@
 import type { V3, XZ } from '../core/geom';
 import { BASK } from '../data/lifeTuning';
 import type { Life } from './critterLife';
+import { noticed, ofAll } from './walkers';
 
 const wrap = (a: number): number => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
 const between = (l: Life, [lo, hi]: readonly [number, number]): number => lo + (hi - lo) * l.rng();
@@ -55,13 +56,13 @@ function go(l: Life, dt: number, pace: number): boolean {
   return pace > 0 ? k >= w.length - 2 && q >= 1 : l.along <= 0;
 }
 
-/** One moment of it. True as it takes fright. */
-export function bask(l: Life, dt: number, time: number, me: V3, pace: number): boolean {
+/** One moment of it; `other`: who else is about. True as it takes fright. */
+export function bask(l: Life, dt: number, time: number, me: V3, pace: number, other?: V3): boolean {
   const [def, n] = [l.def, l.nest];
   if (!n.ways) return false;
   const d = Math.hypot(n.x - me.x, n.z - me.z);
   if (l.mode === 'gone') {
-    if ((l.wait -= dt) > 0 || d < (def.back?.beyond ?? 11) || !l.way || l.homeless) return false;
+    if ((l.wait -= dt) > 0 || !ofAll(me, other, (w) => Math.hypot(n.x - w.x, n.z - w.z) >= (def.back?.beyond ?? 11)) || !l.way || l.homeless) return false;
     Object.assign(l, { mode: 'move', t: 0, seen: 1, act: undefined, start: 0, goes: false });
     return false;
   }
@@ -70,7 +71,7 @@ export function bask(l: Life, dt: number, time: number, me: V3, pace: number): b
     if (go(l, dt, def.speed * Math.min(1, 0.4 + l.t * 6))) [l.mode, l.wait, l.seen] = ['gone', between(l, def.back?.after ?? [9, 26]), 0];
     return false;
   }
-  const loud = pace > 4 ? 1.5 : pace < 0.5 ? 0.6 : 1;
+  const loud = noticed(def.habit, pace);
   if (!l.nest.set && d < def.startle * loud) return dart(l, me);
   if (l.mode === 'move') { // coming up again: a little way, and it stops and looks
     l.seen = 1;

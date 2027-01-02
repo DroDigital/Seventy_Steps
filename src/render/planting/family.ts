@@ -33,6 +33,11 @@ export interface Form {
   make(b: Sprout, level: Level, rng: Rng, n: number): void;
   /** What climbs (data/plantings.ts `Climbs.up`) lays one of its stems along `line`, on a face that looks `out` at each of its points, in metres (drape.ts). */
   drape?(b: Sprout, line: readonly V3[], out: readonly V3[], rng: Rng): void;
+  /**
+   * Whether it is too stiff to be pressed down: a hood, a horn, a cap, a stone, a shrub's wood. Where nothing tall may stand (by a way, before the lens, about a foe and a fight) it stands there as a small
+   * one of its kind, its own shape kept; grass, leaves and weed are laid low instead (shaders/planted.ts).
+   */
+  readonly stiff?: true;
   /** How many variants there are of each drawing. */
   readonly variants: readonly [number, number, number];
   /** Whether it is turned its own way, or with all of its drift (what bows, bows together). */

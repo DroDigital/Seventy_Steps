@@ -263,7 +263,7 @@ const whorl: Form = { // laid out on the ground, as a snail's shell is
     const beads = whorlOf(level === 0 ? 13 - (n % 3) : 8, level === 0 ? 1.2 : 1.36, r());
     for (const e of beads) globe(b, e.p, e.r, r, { fine: level === 0 ? (e.r > 0.3 ? 12 : e.r > 0.14 ? 9 : 6) : e.r > 0.3 ? 8 : 5, at: e.at, heart: LIT * 0.8, light: 0.84 + 0.24 * e.at, sunk: 0.5, flex: 0 });
   },
-  variants: [4, 3, 2], casts: true, uneven: 0.12,
+  variants: [4, 3, 2], stiff: true, casts: true, uneven: 0.12,
 };
 
 const heap: Form = { // spawn
@@ -304,7 +304,7 @@ const lens: Form = { // one on a stalk, and in it others
       globe(b, v(Math.sin(a) * (0.03 + e * 0.8), h, Math.cos(a) * (0.03 + e * 0.8)), e, r, { fine: level === 0 ? 7 : 5, at: k / buds, heart: LIT });
     }
   },
-  variants: [4, 3, 2], casts: true, uneven: 0.12,
+  variants: [4, 3, 2], stiff: true, casts: true, uneven: 0.12,
 };
 
 const pins: Form = { // hair, with a drop at the end of each

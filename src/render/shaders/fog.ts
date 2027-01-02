@@ -50,7 +50,7 @@ uniform vec3 uFogDrift; // how far the wind has carried it (x, z metres), and ti
 uniform vec4 uCrypt; // the mist under a roof (the four above are the open air's): density per metre at the floor, metres it thins over, its haze's density per metre, patchiness
 uniform vec4 uCryptColor; // its tint, and the share of the cold tide about the feet that lies there
 uniform vec2 uGulf; // 1: what hangs here hangs over nothing, and the mist that has gone over its edge falls; the metres it thins over as it does
-uniform vec2 uCryptFloor; // 1: it lies on each room's own floor; 0: about the investigator's ground, as the open air's does (a stair that hangs in the dark). And the brightest channel of its colour at full, as uShaft.w is the open air's
+uniform vec2 uCryptFloor; // how far it lies on each room's own floor (1, in every place under a roof), and the brightest channel of its colour at full, as uShaft.w is the open air's
 uniform sampler2D tRoofMap; // what is under a roof about the investigator (render/roofMap.ts): how far, the roof's height, the floor's
 uniform vec4 uRoofMap; // where that map begins (x, z), 1 / its span (0: no roof is near), and the height the other two are told from
 uniform vec2 uFogStart; // metres from the lens where the mist begins to gather, and where it is whole: the ground about the investigator stays crisp

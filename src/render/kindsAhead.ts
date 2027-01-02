@@ -30,7 +30,7 @@ import { FAMILIES } from './planting/family';
 import { plantPoints, plantShadowPoints } from './planting/field';
 import { PLANT_CASTER, plantDepth, plantMaterial } from './planting/material';
 import type { Ask, Drawn, Into } from './programsAhead';
-import { standMaterial } from './planting/stands';
+import { standAhead } from './planting/stands';
 import { propMaterial } from './propMeshes';
 import { material as siteMaterial } from './siteMaterials';
 import { spriteBatch } from './sprites/batch';
@@ -185,7 +185,7 @@ export function* kindsAhead(): Generator<Ask> {
   const wet = createWorldMaterial({ texture: 'cloth', vertexColors: true, emissive: 0.75, character: 'creature' });
   for (const m of grassMaterials()) yield { like: crowd([...WIND, 'aLie'], true), wears: m, into: SEEN };
   yield { like: crowd(FACE, false), wears: instanced, into: SEEN };
-  for (const sways of [false, true]) yield { like: crowd(sways ? WIND : FACE, true), wears: standMaterial(sways), into: SEEN }; // (what was sculpted among the plants: render/planting/stands.ts)
+  for (const sways of [false, true]) yield* asksOf(standAhead(sways)); // (what was sculpted among the plants, before the eye and in every map of shadows: a crowd with tints has programs of its own there too, as the chips of a blow have: render/debris.ts)
   yield { like: shape(FACE), wears: paper, into: SEEN };
   for (const m of [flesh, wet]) yield { like: shape(['position', 'uv', 'color']), wears: m, into: SEEN };
   // What a planted realm grows (render/planting/field.ts), before the eye and in the moon's maps: every realm's wears the one program.

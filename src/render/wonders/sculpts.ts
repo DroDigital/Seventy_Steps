@@ -41,6 +41,7 @@ export interface Sculpt {
 }
 
 const read = new Map<SculptId, Sculpt>();
+const reading = new Map<SculptId, Promise<void>>(); // those on their way
 
 /** What the drawing asks of a file: one without it is of another make. */
 export function sculptTold(id: SculptId, model: CreatureModel): SculptTold {
@@ -64,22 +65,28 @@ async function skinOf(id: SculptId, model: CreatureModel, { type, bytes, at }: S
   return tex;
 }
 
-/** Reads them. Each that cannot be read is told once. */
+async function readOne(id: SculptId): Promise<void> {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}wonders/${id}.s7m`);
+    if (!response.ok) throw new Error(String(response.status));
+    const bytes = await response.arrayBuffer();
+    await still();
+    const model = parseModel(bytes);
+    const told = sculptTold(id, model);
+    read.set(id, { id, height: model.height, lods: model.lods, skin: await skinOf(id, model, told.picture), told });
+  } catch (error) {
+    console.warn(`No sculpt of the ${id}`, error);
+  }
+}
+
+/** Reads them: those that have been read are not read again, one on its way is waited for, and one that could not be read, which is told, is tried anew each time it is asked for. */
 export async function loadSculpts(ids: readonly SculptId[] = SCULPT_IDS): Promise<void> {
   if (typeof createImageBitmap !== 'function') return;
-  await Promise.all(ids.map(async (id) => {
-    if (read.has(id)) return;
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}wonders/${id}.s7m`);
-      if (!response.ok) throw new Error(String(response.status));
-      const bytes = await response.arrayBuffer();
-      await still();
-      const model = parseModel(bytes);
-      const told = sculptTold(id, model);
-      read.set(id, { id, height: model.height, lods: model.lods, skin: await skinOf(id, model, told.picture), told });
-    } catch (error) {
-      console.warn(`No sculpt of the ${id}`, error);
-    }
+  await Promise.all(ids.map((id) => {
+    if (read.has(id)) return undefined;
+    let one = reading.get(id);
+    if (!one) reading.set(id, (one = readOne(id).finally(() => reading.delete(id))));
+    return one;
   }));
 }
 

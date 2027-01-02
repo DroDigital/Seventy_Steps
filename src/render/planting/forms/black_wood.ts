@@ -413,7 +413,7 @@ const sinews: Form = {
 
 /** What swells on the ground by dozens. */
 const clutch: Form = {
-  variants: [6, 3, 2], uneven: 0.1,
+  variants: [6, 3, 2], stiff: true, uneven: 0.1,
   make(b, level, r) {
     if (level === 2) {
       b.face(v(0, 0.5, 0), UP, 8, 'clutch', { flex: 0, light: [0.96, 0.96] }, r() * 6);
@@ -476,7 +476,7 @@ function thorax(b: Sprout, r: Rng, level: 0 | 1 | 2, pairs: number, long: number
 }
 
 const ribs: Form = {
-  variants: [5, 3, 2], bows: true, casts: true, uneven: 0.08,
+  variants: [5, 3, 2], stiff: true, bows: true, casts: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0, 1.5]) b.card(v(0, -0.05, 0), turn, 1, 0.02, 1.2, 'ribsfar', 1, { flex: 0, flutter: 0, light: [0.6, 1.06] });
@@ -487,7 +487,7 @@ const ribs: Form = {
 };
 /** The same, of a beast one could walk into. */
 const cage: Form = {
-  variants: [4, 2, 2], bows: true, casts: true, uneven: 0.06,
+  variants: [4, 2, 2], stiff: true, bows: true, casts: true, uneven: 0.06,
   make(b, level, r) {
     thorax(b, r, level, by(level, 7, 7, 6), 1.9, 0.44);
     if (level === 0) for (let k = 0; k < 5; k++) { // (the hair still on its spine)
@@ -522,7 +522,7 @@ const briers: Form = {
 
 /** What bears: a stalk bent down by the one bag it has, and its teats nearly at the ground. */
 const bearers: Form = {
-  variants: [5, 3, 2], casts: true, uneven: 0.1,
+  variants: [5, 3, 2], stiff: true, casts: true, uneven: 0.1,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0.3, 1.8]) b.card(v(0, -0.05, 0), turn, 1, 0.04, 0.95, 'bagsfar', 1, { flex: 0.3, flutter: 0, light: [0.66, 1.05] });
@@ -548,7 +548,7 @@ const bearers: Form = {
 
 /** Lids on stalks, and shut; in one of some the edge of what is under it. */
 const lids: Form = {
-  variants: [7, 4, 2], uneven: 0.08,
+  variants: [7, 4, 2], stiff: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [0.3, 1.8]) b.card(v(0, -0.05, 0), turn, 1, 0.03, 0.9, 'lidsfar', 1, { flex: 0.1, flutter: 0, light: [0.62, 1.05] });
@@ -571,7 +571,7 @@ const lids: Form = {
 
 /** Horns, ringed, by pairs out of one tuft, laid back all one way: what bears them has its head toward her. */
 const horns: Form = {
-  variants: [6, 3, 2], bows: true, casts: true, uneven: 0.08,
+  variants: [6, 3, 2], stiff: true, bows: true, casts: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
       for (const turn of [1.57, 0.2]) b.card(v(0, -0.05, 0), turn, 1, 0.02, 1.25, 'herd', 1, { flex: 0, flutter: 0, light: [0.64, 1.05] });

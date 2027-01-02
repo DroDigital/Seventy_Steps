@@ -24,6 +24,7 @@ import { bask, dart } from './baskLife';
 import { affright, liveAtWater, type Drinker } from './drinkLife';
 import { liveInCompany, scare, type Company } from './herdLife';
 import { bolt, liveOnRound, type Rover } from './roundLife';
+import { noticed, ofAll } from './walkers';
 
 export type Mode = 'rest' | 'move' | 'flee' | 'gone';
 
@@ -118,9 +119,9 @@ function wayOff(l: Life, ux: number, uz: number): { x: number; z: number } | nul
   return null;
 }
 
-/** Sends it off, away from `from`, if it minds such things and is not already going: true if it went. */
+/** Sends it off, away from `from`, if it minds such things and is not already going: true if it went (one of a company: if they went for it, all of them, which is true once). */
 export function startle(l: Life, from: V3, time = l.company?.seen ?? 0): boolean {
-  if (l.company) return scare(l.company, from, time) && l.company.first === l;
+  if (l.company) return scare(l.company, from, time);
   if (l.rover) return bolt(l, from, time);
   if (l.def.habit === 'bask') return l.nest.set?.minds !== 'nothing' && dart(l, from);
   if (l.drinker) return affright(l, from);
@@ -166,6 +167,7 @@ function wander(l: Life, time: number, dt: number): void {
     const on = ((t + p) % (2.2 + (p % 1) * 2)) / 1.3; // it glows a second or so, every few
     l.seen = on < 1 ? Math.sin(on * Math.PI) : 0;
   }
+  if (l.def.habit !== 'drift') l.seen = Math.min(1, l.seen + dt / FAUNA.fade);
   if (dt > 0) [l.vx, l.vy, l.vz] = [(x - l.x) / dt, (y - l.y) / dt, (z - l.z) / dt];
   [l.x, l.y, l.z, l.mode] = [x, y, z, 'move'];
 }
@@ -253,23 +255,26 @@ function idle(l: Life, dt: number): void {
   }
 }
 
-/** One moment of its life; `me` where the investigator stands, `pace` how fast they go (m/s). True as it takes fright. */
-export function live(l: Life, dt: number, time: number, me: V3, pace: number): boolean {
+/** Whose cry it is as `l` takes fright: of a company that has yet to go, the one's that saw it first (2027-01-02: unless `l` was that one by chance, nothing was heard). One of a row that shuts is heard itself. */
+export const crier = (l: Life): Life => (l.company?.first && !(l.mode === 'flee' && l.t >= 0) ? l.company.first : l);
+
+/** One moment of its life; `me` where whoever it minds stands (walkers.ts), `pace` how fast they go (m/s), `other` who else is about. True as it takes fright. */
+export function live(l: Life, dt: number, time: number, me: V3, pace: number, other?: V3): boolean {
   l.t += dt;
-  if (l.company) return liveInCompany(l, l.company, dt, time, me, pace);
-  if (l.rover) return liveOnRound(l, dt, time, me, pace);
-  if (l.drinker) return liveAtWater(l, dt, me, pace);
+  if (l.company) return liveInCompany(l, l.company, dt, time, me, pace, other);
+  if (l.rover) return liveOnRound(l, dt, time, me, pace, other);
+  if (l.drinker) return liveAtWater(l, dt, me, pace, other);
   const habit = l.def.habit;
-  if (habit === 'bask') return bask(l, dt, time, me, pace);
+  if (habit === 'bask') return bask(l, dt, time, me, pace, other);
   if (habit === 'orbit' || habit === 'drift' || (habit === 'flit' && l.nest.set?.pose !== 'hang')) return wander(l, time, dt), false; // (one that hangs is asleep)
   if (l.mode === 'gone') {
-    if (!l.homeless && (l.wait -= dt) <= 0 && Math.hypot(me.x - l.nest.x, me.z - l.nest.z) > FAUNA.backBeyond) {
+    if (!l.homeless && (l.wait -= dt) <= 0 && ofAll(me, other, (w) => Math.hypot(w.x - l.nest.x, w.z - l.nest.z) > FAUNA.backBeyond)) {
       Object.assign(l, { x: l.nest.x, y: l.nest.y, z: l.nest.z, vx: 0, vy: 0, vz: 0, face: l.nest.yaw ?? l.face, mode: 'rest', t: 0, wait: between(l.rng, [2, 6]), to: null, seen: 0 });
     }
     return false;
   }
   if (l.mode === 'flee') return flee(l, dt), false;
-  const nerve = l.nest.set ? 0 : l.def.startle * (pace > 4 ? 2 : 1); // (a scene's own keep their places)
+  const nerve = l.nest.set ? 0 : l.def.startle * noticed(habit, pace); // (a scene's own keep their places)
   if (nerve > 0 && Math.hypot(l.x - me.x, l.z - me.z) < nerve) return startle(l, me);
   idle(l, dt);
   return false;

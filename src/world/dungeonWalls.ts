@@ -70,7 +70,7 @@ export function wallParts(d: DungeonLayout, out: Part[], pieces: HiddenPieceDef[
           const look = gulf && as === 'wall' ? 'none' : as;
           const ax = [mx + p.x * a0 + n.x * (out0 - thick / 2), mx + p.x * a1 + n.x * (out0 + thick / 2)];
           const az = [mz + p.z * a0 + n.z * (out0 - thick / 2), mz + p.z * a1 + n.z * (out0 + thick / 2)];
-          out.push({ shape: 'box', look, solid, room: r.index, ...(!nb && { outer: side }), ...(lane && { finish: 'flush' as const }), min: { x: Math.min(...ax), y: b0, z: Math.min(...az) }, max: { x: Math.max(...ax), y: b1, z: Math.max(...az) } });
+          out.push({ shape: 'box', look, solid, room: r.index, ...(!nb && { outer: side }), ...(lane && { finish: 'flush' as const }), ...(look === 'none' && gulf && { gulf: true as const }), min: { x: Math.min(...ax), y: b0, z: Math.min(...az) }, max: { x: Math.max(...ax), y: b1, z: Math.max(...az) } });
         };
         const L = C / 2 + T / 2;
         const here = (o: DoorLayout): boolean => Math.abs(o.x - mx) < 0.01 && Math.abs(o.z - mz) < 0.01;

@@ -56,7 +56,7 @@ const ROOM = 48; // how many a batch begins with room for
 const LEVELS = 3;
 
 /** One drawing of one: what the world's material asks of a geometry. */
-function geometryOf(l: ModelLod, sway: number): THREE.BufferGeometry {
+function geometryOf(l: Pick<ModelLod, 'pos' | 'nrm' | 'uv' | 'ao' | 'bones' | 'index'>, sway: number): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
   const n = l.pos.length / 3;
   geo.setAttribute('position', new THREE.BufferAttribute(l.pos, 3));
@@ -89,11 +89,31 @@ interface Kind {
   meshes: THREE.InstancedMesh[] | null;
 }
 
-/** What they wear, those that yield to the wind and those that stand: two programs in all (render/kindsAhead.ts asks for them before the menu). */
+/** What they wear, those that yield to the wind and those that stand: two programs in all. What their shadows are drawn with is another again, for each has a tint of its own (`standAhead`). */
 export const standMaterial = (sway: boolean, coat = 0.35, sheen: NonNullable<StandDef['sheen']> = 'bark'): THREE.ShaderMaterial => {
   const [strength, power, own] = MATERIAL.gloss[sheen] ?? [0, 1, 0];
   return createWorldMaterial({ texture: 'cloth', neutralCloth: true, sculpted: true, gloss: [strength, power, Math.max(own, 0.7)], /* (in its own colour: where the land is wet a smooth swelling shone like brass) */ instanced: true, vertexColors: true, sway, coat, nearFade: true });
 };
+
+/** So many of one drawing in one batch: each with its place and its tint, and a shadow in every map. */
+function batchOf(geo: THREE.BufferGeometry, material: THREE.Material, room: number): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(geo, material, room);
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled = false; // (each is looked at by itself: `update`)
+  mesh.count = 0;
+  return casting(mesh);
+}
+
+/**
+ * A batch of them before any has been read, for what asks for their programs ahead of the menu (render/kindsAhead.ts): made as theirs are made, so that it wears and throws just what they do. (2027-01-02:
+ * their shadows had been asked for without the tint, and the first cabbage by the Gardner place stopped the picture while its own were made.)
+ */
+export function standAhead(sway: boolean): THREE.InstancedMesh {
+  const point = { pos: new Float32Array(9), nrm: new Int8Array(12), uv: new Uint16Array(6), ao: new Uint8Array(3), bones: new Uint8Array(12), index: new Uint16Array([0, 1, 2]) };
+  return batchOf(geometryOf(point, sway ? 1 : 0), standMaterial(sway), 1);
+}
 
 const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), lie = new THREE.Quaternion(), where = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color(), face = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
@@ -136,13 +156,8 @@ export function createStands(scene: THREE.Object3D, read: (ids: readonly StandId
   }
 
   function batch(geo: THREE.BufferGeometry, material: THREE.Material, room: number): THREE.InstancedMesh {
-    const mesh = new THREE.InstancedMesh(geo, material, room);
-    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
-    mesh.frustumCulled = false; // (each is looked at by itself, below)
-    mesh.count = 0;
-    scene.add(casting(mesh));
+    const mesh = batchOf(geo, material, room);
+    scene.add(mesh);
     return mesh;
   }
 

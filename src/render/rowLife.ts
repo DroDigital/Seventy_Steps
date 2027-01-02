@@ -1,10 +1,11 @@
 /**
  * How the gardens' grazers live (2027-01-01; data/herds.ts, world/bedRows.ts, docs/FAUNA_REALMS.md): a row of them lies along the edge of a bed and combs it, and now and then they draw on by a hand's breadth,
  * from the one end of the row to the other, all the one way for a while and then back again, and never turn. They have no eyes: what they feel is light. Whichever it falls on first shuts, and then the next
- * to it, and so along the row; and when it has been dark for a while they open again, last of all the one it fell on. Presentation only. Pure: no Three.js.
+ * to it, and so along the row; and when it has been dark for a while they open again, last of all the one it fell on. A shot or a fight shuts them for as long as the light does (2027-01-02: they were open
+ * again after a second, and shut, and open). Presentation only. Pure: no Three.js.
  */
 
-import type { V3 } from '../core/geom';
+import type { V3, XZ } from '../core/geom';
 import { ROW_LIFE as R } from '../data/lifeTuning';
 import { onRow, ROW_STEP } from '../world/bedRows';
 import { ground } from '../world/herds';
@@ -16,7 +17,7 @@ export interface RowGoes {
   shift: number;
   way: 1 | -1;
   at: number;
-  /** When the light was last on any of them, and how long after it has gone the first of them opens. */
+  /** When the light was last on any of them, or something else gave them a fright, and how long after that the first of them opens. */
   lit: number;
   holds: number;
 }
@@ -37,20 +38,23 @@ function goesOn(c: Company, l: Life, time: number): void {
   for (const q of c.all) q.start = time + Math.abs(q.nest.along! - first) * R.wave + q.rng() * 0.3;
 }
 
-/** One moment of one of a row. True as it shuts. */
-export function liveInRow(l: Life, c: Company, dt: number, time: number, me: V3): boolean {
-  const go = (c.row ??= { shift: 0, way: l.rng() < 0.5 ? 1 : -1, at: time + between(l, R.feeds) * l.rng(), lit: -Infinity, holds: R.holds[0] });
+/** One moment of one of a row; `other`: who else is about, whose lantern gives no light. True as it shuts. */
+export function liveInRow(l: Life, c: Company, dt: number, time: number, me: V3, other?: V3): boolean {
+  const go = (c.row ??= { shift: 0, way: l.rng() < 0.5 ? 1 : -1, at: time + between(l, R.feeds) * l.rng(), lit: c.fled, holds: R.holds[0] });
   l.seen = Math.min(1, l.seen + dt / 1.2);
-  const touched = Math.hypot(l.x - me.x, l.z - me.z) < (c.light ?? l.def.startle);
+  const near = (w: XZ, reach: number): boolean => Math.hypot(l.x - w.x, l.z - w.z) < reach;
+  const touched = near(me, c.light ?? l.def.startle) ? me : other && near(other, R.foot) ? other : null;
   if (touched) [go.lit, go.holds] = [time, between(l, R.holds)];
   if (l.mode === 'flee') { // the light has come to it, or is about to: it is shut until that has long gone
     [l.vx, l.vz] = [0, 0];
     l.act = l.t < 0 ? 'graze' : 'shut';
+    const shuts = l.t >= 0 && l.t - dt < 0;
+    if (shuts && l === c.first) go.holds = between(l, R.holds);
     const opens = go.lit + go.holds + (c.from ? 1 / (0.35 + 0.12 * Math.hypot(l.x - c.from.x, l.z - c.from.z)) : 0);
     if (l.t > R.shuts && time > opens) Object.assign(l, { mode: 'rest', act: 'open', t: 0, wait: R.opens });
-    return l.t >= 0 && l.t - dt < 0; // (it is heard as it shuts, and then the next)
+    return shuts; // (it is heard as it shuts, and then the next)
   }
-  if (touched && scare(c, me, time)) return c.first === l;
+  if (touched && scare(c, touched, time)) return false;
   const quiet = c.all.every((q) => q.mode !== 'flee' && q.act !== 'open');
   if (l === c.all[0] && quiet && time > go.at) goesOn(c, l, time);
   const at = (l.along ??= l.nest.along!);

@@ -26,6 +26,8 @@ export const isAbyss = (r: RoomLayout | null | undefined): boolean => !!r && r.d
 /** Half the breadth of the stair's mass: the lane and a parapet each side. */
 export const abyssHalf = (): number => DUNGEON.stairLane / 2 + ABYSS.rail;
 
+/** A side of a room in its own frame: ahead, the one it is come in by, and the two beside. */
+export type LocalSide = 'far' | 'entry' | 'u+' | 'u-';
 type LocalBox = (u0: number, u1: number, v0: number, v1: number, y0: number, y1: number, look: 'chasm' | 'rail' | 'none', solid: boolean) => void;
 
 /** The top of step `k` of `n` (its tread). */
@@ -52,21 +54,32 @@ export function abyssSides(r: RoomLayout, n: number, lo: number, box: LocalBox):
 /** Whether nothing stands between rooms `a` and `b`, or between `a` and what is outside: both hang in the gulf, or there is nothing beside the one that does (2027-01-02; docs/SLUMBER.md). What bounds them there holds a body, and is not drawn. */
 export const inGulf = (a: RoomLayout, b?: RoomLayout | null): boolean => !!a.def.gulf && (!b || !!b.def.gulf);
 
-/** The opening of the cross wall between rooms `a` and `b`: the whole breadth of the stair where both are flights over the void, or both hang in the gulf, else none (the kit's doorway). */
+/**
+ * The opening of the cross wall between rooms `a` and `b`: the whole breadth of the stair where both are flights over the void, or both hang in the gulf, else none (the kit's doorway). None to a bridge either, whatever
+ * it hangs in (2027-01-02: it was as broad there too): a doorway lets a body through in line with the deck and nowhere else, and beside the deck is the fall.
+ */
 export function abyssOpening(a: RoomLayout, b: RoomLayout | null | undefined): { width: number; lintel: number } | null {
+  if (a.def.kind === 'bridge' || b?.def.kind === 'bridge') return null;
   return (isAbyss(a) && isAbyss(b)) || (b && inGulf(a, b)) ? { width: abyssHalf() * 2, lintel: ABYSS.arch } : null;
 }
 
-/** The parapet about a terrace of the gulf: a low wall along each side of it, clear of its ways on, within the unseen wall that was there before it. */
-export function gulfRails(r: RoomLayout, open: ReadonlySet<'far' | 'entry' | 'u+' | 'u-'>, box: LocalBox): void {
+/** Half the breadth between the parapets where one goes from `a` on to `b`: the lane of the stair, or the kit's doorway. */
+export const wayHalf = (a: RoomLayout, b: RoomLayout | null | undefined): number => (abyssOpening(a, b) ? DUNGEON.stairLane : DUNGEON.door) / 2;
+
+/**
+ * The parapet about a terrace of the gulf: a low wall along each side of it, within the unseen wall that was there before it, and open on each of its `ways` on by so many metres to either side of the middle. It holds a
+ * body as it is seen to: past the end of the unseen wall it goes on for its own thickness, to where the flight's own begins (2027-01-02: one walked through that half metre of it).
+ */
+export function gulfRails(r: RoomLayout, ways: ReadonlyMap<LocalSide, number>, box: LocalBox): void {
   const [h, y] = [r.half, r.level + ABYSS.railHeight];
-  const [out, mid] = [h - DUNGEON.wall / 2, abyssHalf() - ABYSS.rail];
+  const out = h - DUNGEON.wall / 2;
   for (const side of ['far', 'entry', 'u+', 'u-'] as const) {
     const s = side === 'far' || side === 'u+' ? 1 : -1;
-    for (const [a, b] of open.has(side) ? [[-h, -mid], [mid, h]] as const : [[-h, h]] as const) {
+    const mid = ways.get(side);
+    for (const [a, b] of mid === undefined ? [[-h, h]] as const : [[-h, -mid], [mid, h]] as const) {
       const [p, q] = [Math.min(s * out, s * h), Math.max(s * out, s * h)];
-      if (side === 'far' || side === 'entry') box(a, b, p, q, r.level - 0.3, y, 'rail', false);
-      else box(p, q, Math.max(a, -out), Math.min(b, out), r.level - 0.3, y, 'rail', false);
+      if (side === 'far' || side === 'entry') box(a, b, p, q, r.level - 0.3, y, 'rail', true);
+      else box(p, q, Math.max(a, -out), Math.min(b, out), r.level - 0.3, y, 'rail', true);
     }
   }
 }

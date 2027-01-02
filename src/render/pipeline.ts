@@ -120,7 +120,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const grounding = createGrounding(RENDER.width, RENDER.height, sceneType);
   post.uniforms.tBloom.value = bloom.texture;
   post.uniforms.tBloomWide.value = bloom.wide;
-  const softDepth = createSoftDepth(target.depthTexture!, RENDER.width, RENDER.height); // the world's depth for the particles to meet softly (round 113)
+  const softDepth = createSoftDepth(target.depthTexture!, target.texture, RENDER.width, RENDER.height); // the world's depth for the particles to meet softly (round 113)
   let soft: THREE.Mesh | null = null;
   let near: NearField | null = null;
   let step: StepThrough | null = null;

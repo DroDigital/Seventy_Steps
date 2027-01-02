@@ -90,6 +90,8 @@ export const GULF = {
   roots: { of: 15, out: [15, 52] as const, tall: [42, 95] as const, shown: [0.5, 0.66, 2, 3] as Stretch, fungi: [0.42, 0.56, 0.6] as Vec3 },
   /** The rift: metres beyond the gate, how wide it is at the last step, how far it goes down and up from the gate's floor, and when it begins to open. */
   rift: { beyond: 46, wide: 17, down: 46, up: 74, opens: [0.5, 1] as const, high: [0.13, 0.2, 0.33] as Vec3, sky: [0.47, 0.55, 0.62] as Vec3, low: [0.95, 0.8, 0.58] as Vec3, hills: [0.2, 0.3, 0.38] as Vec3 },
+  /** What was sculpted for the stairs (twenty-one files, and as many pictures): how many seconds at most a journey there waits in the dark for them, and how many after one has left them the graphics card keeps them. */
+  brought: { waits: 4, kept: 30 },
 } as const;
 
 /** A number told at some shares of the descent, at a share between them. */

@@ -2,12 +2,15 @@
  * What climbs and what hangs in a planted realm (2027-01-01; docs/FLORA.md, "Planting a realm"; data/plantings.ts `Climbs`): vines up its pillars, ruins, garden walls, houses and trunks, laid on the very face
  * of each (the thing's own shape is asked where its face is, so that nothing floats before it), a mass of them on one side, high in its middle and low at its ends; and from the boughs, where a twig truly
  * ends, garlands and grey moss. In the one family of its plants: the same leaves, the same light, the same wind. Each chunk's is a mesh or four, made once. Render only.
+ * 2027-01-02: what was sculpted bears none. It is a pillar or a rock to whoever walks into it and is not drawn as one: its vines lay on a pillar that nobody saw, a foot out from a fungus, and it was sculpted
+ * with what grows and freezes on it.
  */
 
 import * as THREE from 'three';
 import type { V3 } from '../../core/geom';
 import { createRng, type Rng } from '../../core/rng';
 import { PLANTINGS, type Climbs } from '../../data/plantings';
+import { isStand } from '../../data/stands';
 import { WORLD } from '../../data/tuning';
 import { chunkContent } from '../../world/chunks';
 import { houseAddons, houseHalf } from '../../world/houseAddons';
@@ -253,6 +256,7 @@ export function* climbersJob(cx: number, cz: number, done: (meshes: THREE.Mesh[]
     return q;
   };
   for (const p of content.props) {
+    if (isStand(p.form)) continue; // (what was sculpted: stands.ts draws it)
     const r = createRng(p.seed * 97 + 31);
     const hung = climbs.up.some((u) => u.on === p.kind) && !p.form?.startsWith('dead');
     const up = hung ? bears(climbs.up, p.kind, r()) : undefined;

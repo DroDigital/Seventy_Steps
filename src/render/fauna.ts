@@ -5,7 +5,9 @@
  * where there is none); fireflies are glows alone. With them live those a scene has in it (world/
  * sceneLives.ts), and those of a dungeon's rooms (roomLives.ts), which are all that is drawn under a
  * dungeon's roof. A shot, or a blow struck near, sends the birds and beasts off, and the first of a
- * startled flock cries as it goes. Read-only on the simulation.
+ * startled flock cries as it goes. They know of whoever goes about there, in a game for two of both (walkers.ts);
+ * and they are looked for and peopled a little at a time as he comes from one chunk into the next (2027-01-02: it
+ * was done at once, and with the finding of Innsmouth's herds in it that held the picture). Read-only on the simulation.
  */
 
 import * as THREE from 'three';
@@ -15,13 +17,14 @@ import { HERDS } from '../data/herds';
 import { DRINK_LIFE, FAUNA, HERD_LIFE, ROUND_LIFE, ROW_LIFE } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import { isBroken } from '../systems/breakables';
+import { companionStanding } from '../systems/coop';
 import type { Game } from '../systems/components';
 import { calmOf } from '../systems/omens';
 import { propKey } from '../world/breakables';
 import { nestsOf, type Nest } from '../world/haunts';
-import { herdsIn, waterOver, type Herd } from '../world/herds';
+import { herdsIn, herdsJob, waterOver, type Herd } from '../world/herds';
 import { drinkPlacesJob, type DrinkPlace } from '../world/drinkPlaces';
-import { roundsBy, type Round } from '../world/rounds';
+import { roundsJob, type Round } from '../world/rounds';
 import { surface } from '../world/terrain';
 import type { Prop } from '../world/props';
 import { chunkContent } from '../world/chunks';
@@ -29,7 +32,7 @@ import { sceneLivesOf } from '../world/sceneLives';
 import { chunkKey, chunkOf } from '../world/worldMap';
 import { seatOf } from './beds';
 import { warmPlace } from './warmStones';
-import { birth, live, passing, startle, type Life } from './critterLife';
+import { birth, crier, live, passing, startle, type Life } from './critterLife';
 import { companyOf, forebode, scare, type Company } from './herdLife';
 import { omenBy } from './forebodings';
 import { affright, comersTo } from './drinkLife';
@@ -43,6 +46,7 @@ import { createLifeBodies } from './models/lifeBodies';
 import { lifeShown } from './models/lifeLoad';
 import { roomLives } from './roomLives';
 import { addRipple } from './seaRipples';
+import { follow, minds, type Walker } from './walkers';
 import { worldUniforms } from './worldMaterial';
 
 const ROOMS = 45; // metres from the lens a room's own are drawn
@@ -52,7 +56,7 @@ const FAR_CHUNKS = 2; // chunks about the investigator's own whose companies liv
 const FAR_REALMS: ReadonlySet<string> = new Set(Object.entries(HERDS).filter(([, rules]) => rules.some((r) => (CRITTERS[r.critter].far ?? 0) > FAUNA.draw)).map(([id]) => id));
 const ROUNDS_KEY = Infinity; // those that keep a round, of no chunk
 const WATER_KEY = -Infinity; // those that come out of a wood to drink, of no chunk either
-const WATER_MS = 1.5; // ms a frame given to finding where they do
+const GATHER_MS = 1.5; // ms a frame given to finding out who lives about the investigator, as he comes into another chunk
 const SEAT_MS = 2; // ms a frame given to carrying perched critters onto their drawn props (render/beds.ts)
 
 export interface Fauna {
@@ -79,8 +83,15 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   lives.set(NaN, []); // flocks crossing the sky, of no chunk
   lives.set(ROUNDS_KEY, []);
   lives.set(WATER_KEY, []);
-  const me = { x: 0, y: 0, z: 0 };
-  let [here, last, now, lastCry, lastNote, pace] = [NaN, -1, 0, -Infinity, -Infinity, 0];
+  const me: Walker = { x: 0, y: 0, z: 0, pace: 0 };
+  const mate: Walker = { x: 0, y: 0, z: 0, pace: 0 }; // whoever came with him...
+  let other: Walker | undefined; // ...while they stand in the open world
+  let [here, last, now, lastCry, lastNote] = [NaN, -1, 0, -Infinity, -Infinity];
+  /** One moment of one of them, as it finds whoever is about. */
+  const moment = (l: Life, dt: number, time: number): boolean => {
+    const who = minds(l, me, other);
+    return live(l, dt, time, who, who.pace, who === me ? other : me);
+  };
   const heard = (l: Life): void => {
     if (!l.def.cry || (l.def.goes === 'dives' && l.mode === 'flee') || now - lastCry < FAUNA.cryGap) return; // (what goes to the water is heard as it goes in)
     lastCry = now;
@@ -103,7 +114,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     }
   };
   const disturb = (at: V3, reach: number): void => {
-    for (const list of lives.values()) for (const l of list) if (!l.waiting && Math.hypot(l.x - at.x, l.z - at.z) < reach && startle(l, at, now)) heard(l);
+    for (const list of lives.values()) for (const l of list) if (!l.waiting && Math.hypot(l.x - at.x, l.z - at.z) < reach && startle(l, at, now)) heard(l.company?.first ?? l);
   };
   g.events.on('Shot', ({ from }) => disturb(from, FAUNA.shot));
   g.events.on('Hit', ({ target, outcome }) => {
@@ -176,9 +187,9 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
 
   const rovers = new Map<Round, Life>();
   /** Those that keep a round: about while the investigator is near some of it. */
-  const rove = (): void => {
+  const rove = (about: readonly Round[]): void => {
     for (const [round, l] of rovers) if (round.stops.every((s) => Math.hypot(s.x - me.x, s.z - me.z) > ROUND_LIFE.far) && Math.hypot(l.x - me.x, l.z - me.z) > FAUNA.draw) rovers.delete(round);
-    for (const round of roundsBy(me.x, me.z, ROUND_LIFE.near)) if (!rovers.has(round) && lifeShown(round.rule.critter)) {
+    for (const round of about) if (!rovers.has(round) && lifeShown(round.rule.critter)) {
       const born = birth({ critter: round.rule.critter, x: round.stops[0]!.x, y: round.stops[0]!.y, z: round.stops[0]!.z, seed: round.seed });
       const rover = roverOf(round, born.rng);
       rovers.set(round, Object.assign(born, { rover, high: false, mode: 'gone' as const, wait: 0, seen: 0 })); // (it comes into it where it is not seen to: roundLife.ts)
@@ -187,17 +198,10 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   };
 
   const drinkers = new Map<DrinkPlace, Life[]>();
-  let looking: Generator<void, DrinkPlace[]> | null = null;
-  /** Those that come out of a wood to drink: about while the investigator is near their water, which is looked for a little at a time. */
-  const water = (budget: number): void => {
-    if (!looking) return;
-    const until = performance.now() + budget;
-    let found: IteratorResult<void, DrinkPlace[]>;
-    do found = looking.next(); while (!found.done && performance.now() < until);
-    if (!found.done) return;
-    looking = null;
+  /** Those that come out of a wood to drink: about while the investigator is near their water. */
+  const water = (about: readonly DrinkPlace[]): void => {
     for (const [place, all] of drinkers) if (Math.hypot(place.x - me.x, place.z - me.z) > DRINK_LIFE.far && all.every((l) => Math.hypot(l.x - me.x, l.z - me.z) > (l.def.far ?? FAUNA.draw))) drinkers.delete(place);
-    for (const place of found.value) {
+    for (const place of about) {
       const { critter, young } = place.rule;
       if (drinkers.has(place) || !lifeShown(critter) || !lifeShown(young)) continue;
       const nest = (who: CritterId, seed: number): Nest => ({ critter: who, x: place.brink.x, y: place.brink.y, z: place.brink.z, seed });
@@ -208,28 +212,52 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
 
   /** Whether a company is drawn from so far off that the nine chunks about the investigator do not hold all of it that is to be seen. */
   const seenFar = (h: Herd): boolean => (CRITTERS[h.rule.critter].far ?? 0) > FAUNA.draw;
-  /** The chunks about the investigator's own: those that come into it are peopled, those left behind emptied. */
-  const gather = (cx: number, cz: number): void => {
-    const keep = new Set<number>();
-    for (let dx = -FAUNA.near; dx <= FAUNA.near; dx++) {
-      for (let dz = -FAUNA.near; dz <= FAUNA.near; dz++) {
-        const key = chunkKey(cx + dx, cz + dz);
-        keep.add(key);
-        if (!lives.has(key)) lives.set(key, lived(cx + dx, cz + dz));
-      }
-    }
-    for (let dx = -FAR_CHUNKS; dx <= FAR_CHUNKS; dx++) for (let dz = -FAR_CHUNKS; dz <= FAR_CHUNKS; dz++) { // (beside the chunk's own, under a key that no chunk has)
-      const key = chunkKey(cx + dx, cz + dz) + 0.5;
-      const c = chunkContent(cx + dx, cz + dz);
-      if (!FAR_REALMS.has((c.region ?? c.coast)?.id ?? '')) continue;
-      keep.add(key);
-      if (!lives.has(key)) lives.set(key, herdsIn(cx + dx, cz + dz).filter(seenFar).flatMap(ranging));
-    }
+  /** The chunks so far about (cx, cz), the nearest first. */
+  const around = (cx: number, cz: number, far: number): [cx: number, cz: number][] => {
+    const all: [number, number][] = [];
+    for (let dx = -far; dx <= far; dx++) for (let dz = -far; dz <= far; dz++) all.push([dx, dz]);
+    return all.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2).map(([dx, dz]) => [cx + dx, cz + dz]);
+  };
+  const farKey = (cx: number, cz: number): number => chunkKey(cx, cz) + 0.5; // (beside the chunk's own, a key that no chunk has)
+  /** What is left behind, as the investigator comes into chunk (cx, cz), is emptied. */
+  const leave = (cx: number, cz: number): void => {
+    const keep = new Set([...around(cx, cz, FAUNA.near).map((c) => chunkKey(...c)), ...around(cx, cz, FAR_CHUNKS).map((c) => farKey(...c))]);
     for (const key of [...lives.keys()]) if (!keep.has(key) && !Number.isNaN(key) && key !== ROUNDS_KEY && key !== WATER_KEY) {
       for (const l of lives.get(key)!) if (l.company) companies.delete(l.company.herd);
       lives.delete(key);
     }
     unseated = unseated.filter((u) => keep.has(u.key)); // a chunk left behind is not seated for nothing
+  };
+  /** They come to live in a chunk: where one would be there before the investigator's eyes, it shows over a moment. */
+  const settle = (key: number, all: Life[]): void => {
+    for (const l of all) if (Math.hypot(l.x - me.x, l.z - me.z) < (l.def.far ?? FAUNA.draw)) l.seen = 0;
+    lives.set(key, all);
+  };
+  /** ...and what comes about him is found and peopled, the nearest first. A sliced job. */
+  function* gather(cx: number, cz: number): Generator<void, void> {
+    for (const [x, z] of around(cx, cz, FAUNA.near)) {
+      const key = chunkKey(x, z);
+      if (lives.has(key)) continue;
+      yield* herdsJob(x, z);
+      nestsOf(x, z);
+      yield;
+      settle(key, lived(x, z));
+      yield;
+    }
+    for (const [x, z] of around(cx, cz, FAR_CHUNKS)) {
+      const c = chunkContent(x, z);
+      yield;
+      if (lives.has(farKey(x, z)) || !FAR_REALMS.has((c.region ?? c.coast)?.id ?? '')) continue;
+      settle(farKey(x, z), (yield* herdsJob(x, z)).filter(seenFar).flatMap(ranging));
+    }
+    rove(yield* roundsJob(me.x, me.z, ROUND_LIFE.near));
+    water(yield* drinkPlacesJob(me.x, me.z, DRINK_LIFE.near));
+  }
+  let gathering: Generator<void, void> | null = null;
+  /** Goes on with it for so many milliseconds. */
+  const gathers = (budget: number): void => {
+    const until = performance.now() + budget;
+    while (gathering && performance.now() < until) if (gathering.next().done) gathering = null;
   };
 
   const housed = new WeakMap<readonly Nest[], Life[]>(); // those of a room, by its list of them: a room built again has new ones
@@ -242,7 +270,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       if (!list || list.length !== nests.length) housed.set(nests, (list = nests.map(birth)));
       for (const l of list) {
         if ((l.x - eye.x) ** 2 + (l.y - eye.y) ** 2 + (l.z - eye.z) ** 2 > ROOMS ** 2) continue;
-        if (dt > 0) live(l, dt, time, me, pace);
+        if (dt > 0) moment(l, dt, time);
         draw(l);
       }
     }
@@ -265,20 +293,20 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       [last, now] = [time, time];
       const p = g.overworld ? g.ecs.c.transform.get(g.player.id)?.pos : undefined; // the open world's alone: none in the arena
+      const beside = p && companionStanding(g) ? g.ecs.c.transform.get(g.coop!.seat.id)?.pos : undefined;
+      if (beside) follow(mate, beside, dt);
+      other = beside && mate;
       if (p) {
-        const step = Math.hypot(p.x - me.x, p.z - me.z);
-        if (dt > 0) pace = step > 3 ? 0 : pace * 0.8 + (step / dt) * 0.2; // a journey's jump is no run
-        Object.assign(me, { x: p.x, y: p.y, z: p.z });
+        follow(me, p, dt);
         const key = chunkKey(chunkOf(p.x), chunkOf(p.z));
         if (key !== here) {
           here = key;
-          gather(chunkOf(p.x), chunkOf(p.z));
-          rove();
-          looking = drinkPlacesJob(me.x, me.z, DRINK_LIFE.near);
+          leave(chunkOf(p.x), chunkOf(p.z));
+          gathering = gather(chunkOf(p.x), chunkOf(p.z));
         }
       }
       seat(SEAT_MS);
-      water(WATER_MS);
+      gathers(GATHER_MS);
       if ((sentry += dt) > 0.4) { // what hunts sends them off before it is seen: they are worth watching
         sentry = 0;
         for (const c of companies.values()) {
@@ -298,7 +326,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       }
       for (const c of companies.values()) if (c.herd.line) c.light = lanternReach(ROW_LIFE.bears, ROW_LIFE.foot); // (what has no eyes feels his light)
       if (dt > 0) for (const list of lives.values()) for (const l of list) {
-        if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
+        if (!l.waiting && moment(l, dt, time)) heard(crier(l));
         if (!l.splash) continue;
         l.splash = false;
         if (hidden) continue;
@@ -317,7 +345,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       const draw = (l: Life): void => {
         if (l.waiting || l.seen <= 0.02 || (l.x - eye.x) ** 2 + (l.y - eye.y) ** 2 + (l.z - eye.z) ** 2 > (l.def.far ?? FAUNA.draw) ** 2) return;
         if (l.def.glow) glows.put(l.x, l.y, l.z, 0.42, FIREFLY, 1.3 * l.seen);
-        else if (bodies.has(l)) bodies.draw(l, dt, time, me);
+        else if (bodies.has(l)) bodies.draw(l, dt, time, minds(l, me, other));
         else sprites.draw(l, time);
       };
       if (!hidden) for (const list of lives.values()) list.forEach(draw);

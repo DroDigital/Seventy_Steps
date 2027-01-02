@@ -207,7 +207,7 @@ const moss: Form = {
 };
 /** The lichen that stands along the sides of six-sided cells, as a comb's walls do: one cell or some of them together, and here and there a wall that never was built. */
 const combs: Form = {
-  variants: [5, 3, 2], uneven: 0.1,
+  variants: [5, 3, 2], stiff: true, uneven: 0.1,
   make(b, level, r) {
     if (level === 2) return void stand(b, r, ['comb'], 2, 0.9, 0.8, 0, 1, { light: FOOT, flex: 0, flutter: 0 });
     const size = 0.62;
@@ -232,7 +232,7 @@ const grass: Form = {
 };
 /** Bare branches in angles of sixty degrees, and on them the plates, all of them turned the same way. */
 const plates: Form = {
-  variants: [4, 3, 2], casts: true, bows: true,
+  variants: [4, 3, 2], stiff: true, casts: true, bows: true,
   make(b, level, r) {
     if (level === 2) return void stand(b, r, ['plates'], 2, 0.62, 1.02, 0.04, 1, { light: FOOT, ...STIFF });
     const arms = by(level, 7, 5, 0);
@@ -253,7 +253,7 @@ const plates: Form = {
 };
 /** The seeds' clock: a stalk and a ball of spokes; the half of it that the gust took stands in the air beside it. */
 const clock: Form = {
-  variants: [5, 3, 2], bows: true, casts: true,
+  variants: [5, 3, 2], stiff: true, bows: true, casts: true,
   make(b, level, r, n) {
     if (level === 2) return void stand(b, r, ['clocks'], 2, 0.56, 1.05, 0.03, 1, { light: FOOT, ...STIFF });
     const blown = n % 3 !== 0;

@@ -3,16 +3,19 @@
  * asked for, with points that lie the same way, so that no first sight of one stops the frame (2026-12-28: a coast's, a snow field's, a lamp's shadow's did).
  */
 
+import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { FOG_THEMES } from '../src/data/fogThemes';
 import { GATE_FRAMES } from '../src/data/gateFrames';
 import { REGIONS } from '../src/data/regions';
+import { standDef } from '../src/data/stands';
 import { fogCurtain } from '../src/render/bossFog';
 import { buildFigure } from '../src/render/figures';
 import { createFoeLootViews } from '../src/render/foeLootViews';
 import { footMesh, footOf } from '../src/render/glassGround';
 import { asksOf, kindsAhead, peopleAhead } from '../src/render/kindsAhead';
+import { createStands } from '../src/render/planting/stands';
 import { lies, programOf, type Ask } from '../src/render/programsAhead';
 import { createWorldScene, type WorldScene } from '../src/render/worldScene';
 import { SIGHTS, type SightId } from '../src/data/seaSights';
@@ -21,6 +24,8 @@ import { createPostPass } from '../src/render/postPass';
 import { createRealmLook } from '../src/render/realmLook';
 import { createSeaSights } from '../src/render/seaSights';
 import { createSkyline } from '../src/render/skyline';
+import { createSkyMap } from '../src/render/skyMap';
+import { loadSculpts } from '../src/render/wonders/sculpts';
 import { createGame } from '../src/systems/game';
 import { keepAllFar } from './farDisk';
 import { worldLayout } from '../src/world/placements';
@@ -116,6 +121,32 @@ describe('every kind of surface that stands in the world', () => {
       expect(unasked(scene), id).toEqual([]);
     }
   }, 60_000);
+
+  it('so is what was sculpted among the plants, and its shadow in every map, whose each has a tint of its own', async () => { // (2027-01-02: the shadows were asked for without the tint)
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1 }));
+    vi.stubGlobal('fetch', async (url: string) => new Response(new Uint8Array(readFileSync(`public${url}`))));
+    const ids = ['skunk_cabbage', 'wrack_cedar'] as const;
+    try {
+      await loadSculpts(ids);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(ids.map((id) => 'sway' in standDef(id)), 'one that yields and one that stands').toEqual([true, false]);
+    const scene = new THREE.Scene();
+    const stands = createStands(scene, async () => undefined);
+    stands.set('here', ids.map((id, k) => ({ id, x: k * 3, y: 0, z: 0, tall: 1, yaw: 0, seed: 0.5 })));
+    stands.update({ x: 0, y: 1, z: 4 });
+    expect(scene.children).toHaveLength(6); // (three drawings of each)
+    expect([...asksOf(scene)].flatMap((a) => a.into)).toEqual(expect.arrayContaining(['world', 'moon', 'lantern', 'lamps']));
+    expect(late(scene)).toEqual([]);
+  }, 60_000);
+
+  it('and what the map of the sky draws them with (render/skyMap.ts)', () => {
+    const crowds = createSkyMap(true).scenes[0]!.children.filter((o) => o instanceof THREE.InstancedMesh);
+    const solid = crowds.filter((o) => o.instanceColor).map((o) => o.material);
+    expect(solid).toHaveLength(1);
+    expect(crowds.filter((o) => !o.instanceColor).map((o) => o.material)).toContain(solid[0]);
+  });
 
   it('and so is every gate, those whose carvings move among them', () => {
     for (const frame of GATE_FRAMES) expect(late(buildFigure(`gate:${frame}`).root), frame).toEqual([]);

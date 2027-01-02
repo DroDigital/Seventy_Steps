@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { hash2 } from '../../core/rng';
 import { GULF, shownAt } from '../../data/gulf';
 import { SPHERE_VERT, sphereFrag } from '../shaders/gulf';
-import { over, rows } from './batch';
+import { beforeSeen } from './arrival';
+import { over, rows, unseen } from './batch';
 import type { GulfFrame, GulfUniforms } from './index';
 import type { GulfPlan } from './places';
 
@@ -22,14 +23,17 @@ let picture: THREE.Texture | null = null;
 /** The half-made dreams' picture (tools/gulf/dreams.py). */
 function dreamsPicture(): THREE.Texture {
   if (picture) return picture;
-  picture = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}wonders/half_dreams.png`);
+  let done = (): void => undefined;
+  const come = new Promise<void>((resolve) => (done = resolve)); // ...or cannot be read
+  beforeSeen(() => come); // (it is asked for after the sculptures, and may come after them)
+  picture = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}wonders/half_dreams.png`, () => done(), undefined, () => done());
   picture.colorSpace = THREE.NoColorSpace;
   picture.generateMipmaps = false;
   picture.minFilter = THREE.LinearFilter;
   return picture;
 }
 
-export function createSpheres(group: THREE.Object3D, shared: GulfUniforms, plan: GulfPlan): { update(f: GulfFrame): void } {
+export function createSpheres(group: THREE.Object3D, shared: GulfUniforms, plan: GulfPlan): { update(f: GulfFrame): void; letGo(): void } {
   const quad = new THREE.PlaneGeometry(2, 2).deleteAttribute('normal').deleteAttribute('uv');
   const r = rows(quad, plan.spheres.length);
   const [at, own, turn] = [r.row('aAt', 4), r.row('aOwn', 4), r.row('aTurn', 2)];
@@ -44,9 +48,10 @@ export function createSpheres(group: THREE.Object3D, shared: GulfUniforms, plan:
   group.add(mesh);
   const order = plan.spheres.map((s) => ({ s, far: 0, woken: 0, x: 0, y: 0, z: 0 }));
   return {
-    update({ eye, me, share, time, dt }) {
+    letGo: () => picture?.dispose(),
+    update({ eye, me, share, time, dt, wants }) {
       const { shown, near, wakes, bob } = GULF.spheres;
-      const seen = shownAt(shown, share);
+      const seen = shownAt(shown, share), wanted = wants(mesh);
       for (const o of order) {
         const t = time * 0.11 + o.s.seed * 20;
         [o.x, o.y, o.z] = [o.s.x + 0.9 * Math.sin(t * 0.7), o.s.y + bob * Math.sin(t), o.s.z + 0.9 * Math.cos(t * 0.6)];
@@ -64,7 +69,7 @@ export function createSpheres(group: THREE.Object3D, shared: GulfUniforms, plan:
         own.setXYZW(i, which, come, seen, o.woken);
         turn.setXY(i, Math.sin(aside), (eye.y - o.y) / Math.max(1, o.far));
       });
-      r.done(seen > 0.01 ? order.length : 0);
+      r.done(seen > 0.01 ? order.length : unseen(at, wanted));
     },
   };
 }

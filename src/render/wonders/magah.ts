@@ -49,7 +49,6 @@ export function createMagah(scene: THREE.Scene, audio: Pick<GameAudio, 'beast'>)
   let wait = 0; // frames to the next bough that is looked for
   const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
   const [root, tip, way, across, wind] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  const none = new THREE.Vector3();
 
   const made = (): NonNullable<typeof kinds> => {
     const of = (asset: string): LentKind => createLentKind(scene, lifeModel(asset)!, MOST, { tone: { key: `life:${asset}`, share: M.tone, vivid: LIFE_VIVID }, night: M.night });
@@ -174,10 +173,8 @@ export function createMagah(scene: THREE.Scene, audio: Pick<GameAudio, 'beast'>)
         groves.clear();
         tails.begin();
         tails.end();
-        for (const k of kinds ? [kinds.still, kinds.wing] : []) {
-          k.begin(none);
-          k.finish();
-        }
+        kinds?.still.clear();
+        kinds?.wing.clear();
         return;
       }
       kinds ??= made();

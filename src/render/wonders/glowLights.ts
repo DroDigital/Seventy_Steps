@@ -49,7 +49,7 @@ void main() {
   float fall = (1.0 - q) * (1.0 - q) / (1.0 + 5.0 * q);
   vec3 c = vTint * fall * (0.3 + 0.7 * facing);
 #ifdef OWN
-  c = keepWhole(vec3(0.0), c, 0.0);
+  c = keepWhole(vec3(0.0), c, scenePerson());
 #endif
   gl_FragColor = vec4(c, 1.0);
 }

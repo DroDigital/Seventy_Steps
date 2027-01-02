@@ -10,16 +10,16 @@ import { CRITTERS } from '../src/data/fauna';
 import { HERD_CLEAR, HERDS } from '../src/data/herds';
 import { PLANTINGS } from '../src/data/plantings';
 import { REGIONS } from '../src/data/regions';
-import { HERD_LIFE } from '../src/data/tuning';
+import { FAUNA, HERD_LIFE, ROW_LIFE } from '../src/data/tuning';
 import { birth, live, startle, type Life } from '../src/render/critterLife';
 import { omenBy, tellOf } from '../src/render/forebodings';
-import { companyOf, forebode, type Company } from '../src/render/herdLife';
+import { companyOf, forebode, scare, type Company } from '../src/render/herdLife';
 import { chunkContent } from '../src/world/chunks';
 import { foothold, grazedIn, ground, herdsIn, waterOver, type Herd } from '../src/world/herds';
 import { nestsOf } from '../src/world/haunts';
 import { bandAt } from '../src/world/planting';
 import { inDungeon, surface } from '../src/world/terrain';
-import { wayClear } from '../src/world/wayClear';
+import { sightClear, wayClear } from '../src/world/wayClear';
 import { chunkOf, regionRect } from '../src/world/worldMap';
 
 const DT = 1 / 60;
@@ -156,9 +156,42 @@ describe('the companies of the ground', () => {
       const c = raise(some.get(id)!.find((h) => h.rule === rule)!);
       const t = pass(c, 0, 3);
       const went = c.all.filter((l) => startle(l, { x: c.herd.x + 20, y: 0, z: c.herd.z }, t));
-      expect(went.length, rule.critter).toBeLessThanOrEqual(1); // (one of them cries, if any)
+      expect(went.length, `${rule.critter}: one cry for all of them`).toBe(1); // (2027-01-02: most went without a sound; whose cry it is: tests/faunaAbout.test.ts)
       expect(c.all.every((l) => l.mode === 'flee'), rule.critter).toBe(true);
+      expect(c.all, rule.critter).toContain(c.first);
     }
+  });
+
+  it('what ran or took wing is not there again before anybody\'s eyes, be it ever so quiet: only behind something, or too far off to be drawn', () => { // (2027-01-02)
+    let [watched, hidden] = [0, 0];
+    for (const id of realms) for (const rule of HERDS[id]!) {
+      const def = CRITTERS[rule.critter];
+      if (!def.startle || def.back || def.goes === 'shuts') continue;
+      for (const h of some.get(id)!.filter((q) => q.rule === rule).slice(0, 6)) for (const mate of [false, true]) {
+        const c = raise(h);
+        let t = pass(c, 0, 1);
+        startle(c.all[0]!, { x: h.x + 31, y: 0, z: h.z }, t);
+        const me = { x: h.x + HERD_LIFE.backBeyond + 2, y: 0, z: h.z }; // (as near as they bear with, if they do not see him)
+        const gone = new Set<Life>();
+        for (let i = 0; i < 110 * 60; i++) {
+          t += DT;
+          for (const l of c.all) {
+            live(l, DT, t, mate ? FAR : me, 0, mate ? me : undefined); // (or it is whoever came with him that stands there)
+            if (l.mode === 'gone') gone.add(l);
+            else if (gone.delete(l)) {
+              hidden++;
+              const d = Math.hypot(l.x - me.x, l.z - me.z);
+              expect(d > (def.far ?? FAUNA.draw) || !sightClear(me.x, me.z, l.x, l.z), `${id}: ${rule.critter} ${d.toFixed(0)} m off`).toBe(true);
+            }
+          }
+        }
+        watched += [...gone].filter((l) => sightClear(me.x, me.z, l.nest.x, l.nest.z)).length;
+        t = pass(c, t, 4, FAR);
+        expect(c.all.every((l) => l.mode !== 'gone' && l.seen > 0.9), `${id}: ${rule.critter} back when nobody looks`).toBe(true);
+      }
+    }
+    expect(watched, 'some stayed away for being looked at').toBeGreaterThan(20);
+    expect(hidden, 'and some came back behind something').toBeGreaterThan(0);
   });
 
   it('one that does not stroll keeps its place, and does there what its kind does', () => {
@@ -263,6 +296,42 @@ describe('the companies of the ground', () => {
     expect(c.all.every((l) => l.act === 'shut'), 'and a while').toBe(true);
     pass(c, t, 22, FAR);
     expect(c.all.every((l) => l.mode !== 'flee' && l.act !== 'shut'), 'open again').toBe(true);
+  });
+
+  it('a shot shuts a row for as long as the light does, and a fight for as long as it lasts, each of them once', () => { // (2027-01-02: they were open again after a second, and shut, and open)
+    const c = raise(some.get('yuggoth')!.reduce((p, q) => (q.nests.length > p.nests.length ? q : p)));
+    c.light = 0;
+    const [cries, opened] = [new Map<Life, number>(), new Map<Life, number>()];
+    const gun = { x: c.all[0]!.x + 9, y: c.all[0]!.y, z: c.all[0]!.z };
+    /** `seconds` of it, something at `gun` that frightens them every so many seconds; whoever shuts, and whoever opens, is written down. */
+    const go = (from: number, seconds: number, every = Infinity): number => {
+      let t = from;
+      for (let at = 0; at < seconds; at += DT) {
+        t += DT;
+        if (at % every < DT && every < Infinity) scare(c, gun, t);
+        for (const l of c.all) {
+          const was = l.act;
+          if (live(l, DT, t, FAR, 0)) cries.set(l, (cries.get(l) ?? 0) + 1);
+          if (l.act === 'open' && was !== 'open') opened.set(l, t);
+        }
+      }
+      return t;
+    };
+    let t = go(0, 1);
+    const shot = t;
+    expect(scare(c, gun, t)).toBe(true);
+    t = go(t, 20);
+    expect([...cries.values()], 'each shuts once').toEqual(c.all.map(() => 1));
+    expect(opened.size, 'and is open again').toBe(c.all.length);
+    for (const at of opened.values()) expect(at - shot, 'not before the first of them would be').toBeGreaterThan(ROW_LIFE.holds[0]);
+    expect(Math.max(...opened.values()) - shot).toBeLessThan(ROW_LIFE.holds[1] + 4);
+    cries.clear();
+    opened.clear();
+    t = go(t, 30, 0.4); // (a foe that hunts beside them is looked at so often: render/fauna.ts)
+    expect([...cries.values()], 'through all of a fight').toEqual(c.all.map(() => 1));
+    expect(opened.size).toBe(0);
+    go(t, 20);
+    expect(opened.size, 'and open when it is over').toBe(c.all.length);
   });
 
   it('a seal wakes, looks, scratches and lies down again, and goes over the ice to its water when one comes too near', () => {

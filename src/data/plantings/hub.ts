@@ -19,8 +19,8 @@ const open = (share: number): Grown => ({ form: '', share });
 
 const YEWS: Group = { form: 'yew', share: 1, tall: [1.9, 3.3], many: [1, 2, 3], spread: 1.9 };
 const BEECHES: Group = { form: 'beechwild', share: 1, tall: [1.9, 3.3], many: [1, 2, 3], spread: 2.3 };
-/** Somebody's shapes in yew, two and three together, higher than a man: what stands in the middle of every picture here. */
-const SHAPES: Group = { form: 'topiary', share: 1, tall: [2.5, 4.3], many: [1, 2, 3], spread: 2.5 };
+/** Somebody's shapes in yew, mostly one by itself, as high as a man or a little higher (2027-01-02: at four metres, by threes, they stood before the houses). */
+const SHAPES: Group = { form: 'topiary', share: 1, tall: [1.7, 2.7], many: [1, 1, 2], spread: 2.2 };
 const HIPS: Group = { form: 'hips', share: 1, tall: [1.3, 1.9], many: [3, 5], spread: 1.1 };
 
 export const HUB: Planting = {
@@ -50,7 +50,7 @@ export const HUB: Planting = {
       id: 'kept', weight: 0.9, likes: { road: [-1, 0, 9, 13] },
       floor: [turf(0.62), leaves(0.2), turf(0.18)],
       drifts: [open(0.62), heaps(0.14), open(0.14), { form: 'mums', share: 0.1, tall: [0.35, 0.5] }],
-      tall: { share: 0.3, gathered: 22, of: [{ ...SHAPES, share: 0.6 }, { ...YEWS, share: 0.2 }, { ...BEECHES, share: 0.2 }] },
+      tall: { share: 0.3, gathered: 22, of: [{ ...SHAPES, share: 0.4 }, { ...YEWS, share: 0.28 }, { ...BEECHES, share: 0.32 }] },
     },
     {
       id: 'elms', weight: 1.25, likes: { shade: [0.16, 0.42] },

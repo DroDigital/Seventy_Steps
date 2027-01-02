@@ -8,7 +8,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash2 } from '../../core/rng';
 import { GULF, shownAt } from '../../data/gulf';
 import { DREAM_FRAG, DREAM_VERT } from '../shaders/gulf';
-import { over, rows } from './batch';
+import { over, rows, unseen } from './batch';
 import type { GulfFrame, GulfUniforms } from './index';
 import type { GulfPlan } from './places';
 
@@ -38,8 +38,8 @@ export function createDreams(group: THREE.Object3D, shared: GulfUniforms, plan: 
   group.add(mesh);
   const order = plan.dreams.map((d) => ({ d, far: 0 }));
   return {
-    update({ eye, share, time }) {
-      const seen = shownAt(GULF.dreams.shown, share);
+    update({ eye, share, time, wants }) {
+      const seen = shownAt(GULF.dreams.shown, share), wanted = wants(mesh);
       for (const o of order) o.far = Math.hypot(o.d.x - eye.x, o.d.y - eye.y, o.d.z - eye.z);
       order.sort((p, q) => q.far - p.far);
       order.forEach(({ d }, i) => {
@@ -48,7 +48,7 @@ export function createDreams(group: THREE.Object3D, shared: GulfUniforms, plan: 
         at.setXYZW(i, d.x + 5 * Math.sin(drift * 1.3), d.y + 4 * Math.sin(drift), d.z + 5 * Math.cos(drift * 0.9), d.size);
         own.setXYZW(i, d.seed, seen, bright, where);
       });
-      r.done(seen > 0.01 ? order.length : 0);
+      r.done(seen > 0.01 ? order.length : unseen(at, wanted));
     },
   };
 }

@@ -107,7 +107,7 @@ export function createPack(scene: THREE.Scene, flecks: Pick<Flecks, 'put'>): Won
     places: () => near,
     update(f, here) {
       if (!here) {
-        if (shown) kind?.finish();
+        if (shown) kind?.clear();
         [shown, near.length] = [false, 0];
         return;
       }

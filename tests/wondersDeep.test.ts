@@ -5,15 +5,18 @@ import { FX, WORLD } from '../src/data/tuning';
 import { PEACE } from '../src/data/wonders';
 import { INK, SHAPES, UP_WATER } from '../src/data/wondersDeep';
 import { getRegion, REGIONS } from '../src/data/regions';
+import { isStand } from '../src/data/stands';
 import { overMist } from '../src/render/overMist';
 import { anomalyNear } from '../src/render/shaders/lightKeep';
 import { createInkThings, inkGeometry, quiverAt } from '../src/render/wonders/inkThings';
 import { HANGS, type Inky, inkAt, inkOf, inkSeen } from '../src/render/wonders/inkLife';
 import { after, type Body4, type Bubble4, cell16, cell24, cell5, cell8, duocylinder, seenFrom, sliceOf, turn, turned, type V4 } from '../src/render/wonders/polytopes';
 import { angleAt, createShapes4, filmGeometry4, seamGeometry4, smallShapeOf, turnAt } from '../src/render/wonders/shapes4';
-import { FROM, groundSprings, leanAt, SQUARE, stoneOf } from '../src/render/wonders/upSprings';
+import { dripsUp, FROM, groundSprings, leanAt, SQUARE, stoneOf } from '../src/render/wonders/upSprings';
 import type { Wonder, WonderFrame } from '../src/render/wonders/wonder';
 import { chunkContent } from '../src/world/chunks';
+import { inlandWater } from '../src/world/inlandWater';
+import type { Prop } from '../src/world/props';
 import { surface } from '../src/world/terrain';
 import { chunkOf, regionRect, toWorld } from '../src/world/worldMap';
 
@@ -59,14 +62,34 @@ describe('the water that falls upward', () => {
     expect(stones.every(([, a]) => a.film), 'and not all').toBe(false);
   });
 
+  it('leaves no stone that was sculpted, for the crests of the rock it is to the plan are crests that nobody sees', () => { // (2027-01-02)
+    const all: Prop[] = [];
+    for (let cx = chunkOf(rect.x0); cx < chunkOf(rect.x1); cx++) for (let cz = chunkOf(rect.z0); cz < chunkOf(rect.z1); cz++) all.push(...chunkContent(cx, cz).props);
+    const sculpted = all.filter((p) => isStand(p.form));
+    expect(sculpted.length).toBeGreaterThan(20);
+    expect(sculpted.filter(dripsUp)).toEqual([]);
+    expect(all.filter((p) => p.kind === 'rock' && !isStand(p.form)).every(dripsUp)).toBe(true);
+  });
+
+  it('leaves the puddles that are seen, and so the fewer the less the ground there holds', () => { // (2027-01-02: what it holds is asked of the ground that is drawn, as for a boot: tests/puddles.test.ts)
+    const pools = (hold: number): number => {
+      let n = 0;
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) n += groundSprings(Math.floor(x / SQUARE) + i, Math.floor(z / SQUARE) + j, () => hold).filter((s) => s.from === FROM.pool && inlandWater(s.x, s.z) === null).length;
+      return n;
+    };
+    expect(pools(1)).toBeGreaterThan(pools(0.6));
+    expect(pools(0.6)).toBeGreaterThan(0);
+    expect(pools(0)).toBe(0);
+  });
+
   it('leaves the ground of its own realm alone', () => {
     const [i, j] = [Math.floor(x / SQUARE), Math.floor(z / SQUARE)];
-    const here = groundSprings(i, j, () => 'slab');
+    const here = groundSprings(i, j, () => 1);
     expect(here.length).toBeGreaterThan(4);
-    expect(groundSprings(i, j, () => 'slab')).toEqual(here);
+    expect(groundSprings(i, j, () => 1)).toEqual(here);
     for (const s of here) if (s.from !== FROM.sea) expect(s.y).toBeGreaterThanOrEqual(surface(s.x, s.z) - 1e-6);
     const hub = regionRect(getRegion('hub')!);
-    expect(groundSprings(Math.floor((hub.x0 + 250) / SQUARE), Math.floor((hub.z0 + 250) / SQUARE), () => 'slab').filter((s) => s.from !== FROM.sea)).toEqual([]);
+    expect(groundSprings(Math.floor((hub.x0 + 250) / SQUARE), Math.floor((hub.z0 + 250) / SQUARE), () => 1).filter((s) => s.from !== FROM.sea)).toEqual([]);
   });
 
   it('has an up of its own from place to place, and never far off ours', () => {

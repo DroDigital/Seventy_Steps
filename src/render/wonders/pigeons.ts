@@ -151,10 +151,7 @@ export function createPigeons(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
     roosts.clear();
     flocks.length = 0;
     looked = NaN;
-    for (const k of kinds.values()) {
-      k.begin(new THREE.Vector3());
-      k.finish();
-    }
+    for (const k of kinds.values()) k.clear();
   };
   let there = false;
 

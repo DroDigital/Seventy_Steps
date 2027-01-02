@@ -509,7 +509,7 @@ function length(b: Sprout, r: Rng, level: Level_, at: V3, axis: V3, long: number
 
 /** What the trunks of that garden have broken into: a stump standing in its own ring of sand, and lengths of it lying as they fell. */
 const drums: Form = {
-  variants: [6, 4, 3], casts: true, uneven: 0.08,
+  variants: [6, 4, 3], stiff: true, casts: true, uneven: 0.08,
   make(b, level, r) {
     const standing = r() < 0.55;
     const half = between(r, 0.34, 0.46);
@@ -528,7 +528,7 @@ const drums: Form = {
 
 /** A slab split out of the rock the city stands on, and in it the one broad leaf there is. */
 const fernslab: Form = {
-  variants: [5, 3, 2], casts: true, uneven: 0.08,
+  variants: [5, 3, 2], stiff: true, casts: true, uneven: 0.08,
   make(b, level, r) {
     const yaw = r() * 6;
     const tilt = r() < 0.3 ? between(r, 0.95, 1.3) : between(r, 0.26, 0.7); // (a few stand yet, the most have gone over)

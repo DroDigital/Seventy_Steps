@@ -621,7 +621,7 @@ const ferns: Form = {
 };
 
 const domecaps: Form = {
-  variants: [3, 2, 1],
+  variants: [3, 2, 1], stiff: true,
   make(b, level, r) {
     const n = [3, 2, 1][level]!;
     for (let k = 0; k < n; k++) {

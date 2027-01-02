@@ -9,15 +9,15 @@ import * as THREE from 'three';
 import type { V3 } from '../../core/geom';
 import { createRng, type Rng } from '../../core/rng';
 import { MATERIAL } from '../../data/fxTuning';
+import { isStand } from '../../data/stands';
 import { WORLD } from '../../data/tuning';
 import { UP_WATER } from '../../data/wondersDeep';
 import type { Prop } from '../../world/chunks';
 import { chunkContent } from '../../world/chunks';
 import { contactsOf, edgeDistance } from '../../world/groundContact';
-import type { GroundKind } from '../../world/groundKind';
 import { inlandWater } from '../../world/inlandWater';
 import { propDrop } from '../../world/propDrop';
-import { holdOf, puddleLevel, uprightAt } from '../../world/puddles';
+import { puddleLevel, uprightAt } from '../../world/puddles';
 import { cellNoise } from '../../world/shaderNoise';
 import { inDungeon, surface } from '../../world/terrain';
 import { chunkOf, regionAt } from '../../world/worldMap';
@@ -45,6 +45,9 @@ export interface Stone {
   film: THREE.BufferGeometry | null; // its faces, a finger's breadth off them, for the sheet that runs up them
   top: V3;
 }
+
+/** Whether a thing of the land's plan is one whose crests are read: no lamp and no house, nor (2027-01-02) what was sculpted, which the plan calls a rock: the sheet and the threads were of a boulder nobody saw. The ground about those drips all the same. */
+export const dripsUp = (p: Prop): boolean => p.kind !== 'lamp' && p.kind !== 'house' && !isStand(p.form);
 
 /** The crests of a stone as it is drawn in `region`, and whether it runs with water. */
 export function stoneOf(p: Prop, region: string, seed: number): Stone {
@@ -131,8 +134,8 @@ function shuffle<T>(all: T[], rng: Rng): void {
 /** Metres a side of the squares the ground is read in. */
 export const SQUARE = 12;
 
-/** Where drops leave the ground, the pools and the sea in the square (i, j). */
-export function groundSprings(i: number, j: number, kindAt: (x: number, y: number, z: number) => GroundKind): Spring[] {
+/** Where drops leave the ground, the pools and the sea in the square (i, j). `holdAt`: how much standing water the ground holds at a place (world/puddles.ts), so that they leave the puddles that are seen. */
+export function groundSprings(i: number, j: number, holdAt: (x: number, y: number, z: number) => number): Spring[] {
   const [x0, z0] = [i * SQUARE, j * SQUARE];
   if (regionAt(x0 + SQUARE / 2, z0 + SQUARE / 2)?.id !== U.region) return seaSprings(i, j);
   const rng = createRng(((i + 4096) * 8192 + (j + 4096)) ^ 0x757077);
@@ -151,7 +154,7 @@ export function groundSprings(i: number, j: number, kindAt: (x: number, y: numbe
     const pool = inlandWater(x, z);
     if (pool !== null && y < pool - 0.06) return void (!inDungeon(x, z) && out.push({ x, y: pool, z, from: FROM.pool, seed }));
     if (y < WORLD.seaLevel + 0.25) return;
-    const level = puddleLevel(x, z, soaked, holdOf(kindAt(x, y, z)), uprightAt(surface, x, z));
+    const level = puddleLevel(x, z, soaked, holdAt(x, y, z), uprightAt(surface, x, z));
     if (level > U.pool.full && open(x, z)) out.push({ x, y: y + 0.005, z, from: FROM.pool, seed });
   });
   each(U.ground.cell, (x, z) => { // and off the bare stones, more sparsely
