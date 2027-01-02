@@ -45,7 +45,7 @@ export const PROVIDENCE: Planting = {
     },
     { // the levels of the old terraces
       id: 'terrace', weight: 0.5, likes: {},
-      floor: [rime(0.44), myrtle(0.14), rime(0.28, 0.2, 0.34), close(0.14)],
+      floor: [rime(0.46), myrtle(0.16), rime(0.3, 0.2, 0.34), close(0.08)],
       drifts: [open(0.16), immortelle(0.18), open(0.12), weeping(0.14), open(0.1), hydrangea(0.12, 1.35, 0.14), open(0.06), hellebore(0.12)],
       tall: { share: 0.44, of: [{ ...YEWS, share: 0.56 }, { ...WEEPER, share: 0.24 }, { ...HEADS, share: 0.2 }] },
     },
@@ -63,7 +63,7 @@ export const PROVIDENCE: Planting = {
     },
     {
       id: 'shade', weight: 1.2, likes: { shade: [0.24, 0.5] },
-      floor: [myrtle(0.52, 0.18), fallen(0.34), close(0.14)],
+      floor: [myrtle(0.44, 0.18), fallen(0.24), rime(0.24, 0.22, 0.36), close(0.08)],
       drifts: [open(0.26), hellebore(0.24), open(0.2), weeping(0.12), open(0.18)],
       tall: { share: 0.14, of: [{ ...YEWS, share: 1 }] },
     },
@@ -116,7 +116,7 @@ export const PROVIDENCE: Planting = {
   ],
   climbs: {
     up: [
-      { on: 'house', form: 'wisteria', share: 0.5, tall: [3.4, 7], rich: 0.7 },
+      { on: 'house', form: 'wisteria', share: 0.6, tall: [3.4, 7], rich: 0.7 },
       { on: 'house', form: 'oldbeard', share: 0.28, tall: [2.6, 5.5], rich: 0.5 },
       { on: 'ruin', form: 'oldbeard', share: 0.8, tall: [0.8, 2.8] },
       { on: 'wall', form: 'oldbeard', share: 0.6, tall: [0.5, 1.2] },
