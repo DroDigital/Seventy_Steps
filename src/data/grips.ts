@@ -68,7 +68,7 @@ export const HOLD = {
   watched: 0.85, // the share of how high he is lifted that the camera goes up with him
   view: { // the lens while one far taller than he is has him: where it hung, it was inside that one's body, and nothing was seen of either (2027-01-02)
     tall: [2.5, 6.5], // metres: one no taller than the first has the lens stay where it was, and one as tall as the second or more has all of this:
-    back: 4.2, // metres farther off
+    back: 2, // metres farther off: he is still to be seen in its hands (at 4.2 he was a speck in them)
     aside: 0.95, // radians to either side of the line from him to what has him: it swings in to there from behind that one and from beside it, and within it is the hand's to turn
     swings: 5, // 1/s
     eases: 4.5, // 1/s: how fast it draws back, and comes in again when he is out of its hands
