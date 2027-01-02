@@ -13,6 +13,8 @@ import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import { clothes } from './clothes';
 import { STILL } from './figureSkinPoses';
 
+vi.mock('../src/render/figureSheet', async (real) => ({ ...(await real<object>()), wearSheet: () => {} })); // (the picture he wears is put together on a graphics card, and there is none here: tests/modelSheet.test.ts)
+
 beforeAll(async () => {
   vi.stubGlobal('fetch', async () => new Response(Uint8Array.from(readFileSync('public/people/investigator.s7m')).buffer));
   try {
