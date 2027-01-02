@@ -33,3 +33,5 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - FOUND (corner2.ts, smart bot that tries every wall-clear direction; c2.jsonl after / c20.jsonl before): GHATANOTHOA pins him in a corner: walk 300(cap),300,149, sprint 209 (before 50,50,50 / 38-76). dunwich roll 257 (42). polyp walk 249-300 (before 118-300, as bad), tsathoggua as before (194-300 vs 194). cause: press() refuses "IN" (way out past the boss) whatever walls stand behind. 
   why: he is pinned between the mass and the veil at the arena's edge (floor -0.40: holdInVeil); solid.ts stands()/inOpen() know walls but NOT the arena's edge; press() refuses inward; and one who tries another way every 24 frames never fills the 36.
   cure tried in tree: press(): inward only refused if inOpen: ghat 300/300/149 > 281/140/61 (dunwich roll unchanged 256)
+- HELD land.ts (land.jsonl): every teleport/stride/vanish of every boss, 76 arrivals: never in him, free in <= 45 frames.
+- a stubborn walker (TURN=60) at ghatanothoa's corner: 300/154/155, rolling 23-80.
