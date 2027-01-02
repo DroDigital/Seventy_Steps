@@ -2,13 +2,17 @@
  * The clan that answers the old general of Ulthar (2026-12-24, Phase 21b; marked ground with the look `cats`, data/moves.ts): "They would
  * leap seven strong at the throat of an almost-human" ("The Dream-Quest of Unknown Kadath"). A cat for each mark: out of the dark beyond
  * the ring, over the ground in one leap that is at throat height as the mark strikes, and down on the far side and gone. They are the
- * small cats of the Dreamlands' streets (sprites/clanCats.ts), drawn with the creatures' sprite shader. Render only.
+ * cats of the Dreamlands' streets, in the same bodies (2026-12-31: models/clanBodies.ts); as they were first drawn (sprites/clanCats.ts, with the
+ * creatures' sprite shader) with `?models=off`. Render only.
  */
 
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
+import { SIM } from '../data/tuning';
+import { createClanBodies, type ClanBodies } from './models/clanBodies';
+import { lifeShown } from './models/lifeLoad';
 import { SPRITE_FRAG, SPRITE_VERT } from './shaders/sprite';
 import { clanAtlas, CLAN_COATS, LEAP_FRAMES } from './sprites/clanCats';
 import { CRITTER_CELL } from './sprites/critters';
@@ -16,7 +20,8 @@ import { worldUniforms } from './worldMaterial';
 
 export const CLAN = {
   pool: 24,
-  size: [0.62, 0.82] as const, // metres, the least and the greatest: "cats large and small"
+  size: [0.62, 0.82] as const, // metres, the least and the greatest: "cats large and small"...
+  body: 0.7, // ...and what a cat of the streets is among them
   before: 26, // frames it is in the air before its mark strikes...
   after: 20, // ...and after
   speed: 0.125, // metres a frame along the ground
@@ -44,6 +49,7 @@ export interface ClanCats {
 
 export function createClanCats(scene: THREE.Scene, g: Game): ClanCats {
   const leapers = new Map<Entity, Leaper>();
+  let bodies: ClanBodies | undefined;
   let batch: THREE.InstancedMesh | undefined; // made when the first is called, not as the world loads
   let [cells, info]: (THREE.InstancedBufferAttribute | undefined)[] = [];
   let [width, last] = [1, g.frame];
@@ -77,6 +83,20 @@ export function createClanCats(scene: THREE.Scene, g: Game): ClanCats {
     return { at: { ...at }, dx: Math.sin(a), dz: Math.cos(a), f: -Infinity, struck: false, coat: id % CLAN_COATS.length, size: CLAN.size[0] + (CLAN.size[1] - CLAN.size[0]) * share };
   };
 
+  /** Draws each in its own body, `frames` on from the last picture. */
+  const embodied = (eye: THREE.Vector3, alpha: number, frames: number): void => {
+    bodies ??= createClanBodies(scene, CLAN.pool);
+    bodies.begin(eye);
+    for (const [id, cat] of leapers) {
+      const f = cat.f + alpha;
+      const { along, up, seen } = leapAt(f);
+      if (seen <= 0.02) continue;
+      const [x, z] = [cat.at.x + cat.dx * along, cat.at.z + cat.dz * along];
+      bodies.draw({ id, x, y: g.world.ground(x, z) + up, z, yaw: Math.atan2(cat.dx, cat.dz), f, size: cat.size / CLAN.body, seen }, frames / SIM.hz, (g.frame + alpha) / SIM.hz);
+    }
+    bodies.finish();
+  };
+
   const m4 = new THREE.Matrix4();
   const right = new THREE.Vector3();
   return {
@@ -97,7 +117,8 @@ export function createClanCats(scene: THREE.Scene, g: Game): ClanCats {
         cat.struck = true;
         if (cat.f > CLAN.after) leapers.delete(id);
       }
-      if (!leapers.size && !batch) return;
+      if (!leapers.size && !batch && !bodies) return;
+      if (lifeShown('cat')) return embodied(camera.position, alpha, steps);
       batch ??= make();
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       let n = 0;

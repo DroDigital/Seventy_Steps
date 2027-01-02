@@ -95,7 +95,7 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
  * (render/nightRead.ts), for a body no lantern reaches (2026-12-23, Cthulhu; the author had said of Azathoth, thirty metres high and
  * beyond the lantern: "barely visible and just grey/shaded"). The open world's night is dark by the author's wish (tuning.ts NIGHT_DARK)
  * and stays so, his court with it: only his wet hide takes more of the light there is, so the moon still shapes him and the realm still
- * colours him. He has no light of his own: his tale gives him none.
+ * colours him. His body has no light of his own: his tale gives it none (his eyes have: data/eyeLights.ts).
  */
 export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: number]>> = __DEMO__ ? {} : { cthulhu: [8, 4.5], star_spawn: [4, 2.5], shub_niggurath: [6, 3.5], azathoth: [4, 2.5], nyarlathotep_eldritch: [8, 4.5] }; // (his spawn, of his own hide, beside him: black lumps at his feet else; the last two in their own dark colours, 2026-12-24; none in the demo, which has none of them)
 
@@ -205,30 +205,6 @@ export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { hig
  * something like a formless cloud of smoke", and light is what it cannot bear.
  */
 export const SMOKE_EDGE: Readonly<Record<string, number>> = __DEMO__ ? {} : { haunter_of_the_dark: 0.55 }; // (none in the demo, which has no Haunter)
-
-/**
- * By form: the colour (0..1) of a model's eyes in the dark, where its tale gives them a colour its painted frames do not (2026-12-04, the
- * author: "don't invent anything"), in place of REVIEWED_GLINTS' (measured off the frames); `null`: none. The glint itself is the game's.
- */
-export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number, b: number] | null>> = {
-  ghoul: [0.72, 0.15, 0.09], // "glaring red eyes", "bloodshot eyes" ("Pickman's Model"), where its frames have small pale ones
-  charles_le_sorcier: null, // "twin caves of abysmal blackness" ("The Alchemist"): no light in them, where his frames have magenta ones in a hood
-  black_man: null, // "no trace of expression on his small, regular features" ("The Dreams in the Witch House"): nothing lit in them, where his frames have violet eyes in a hood (2026-12-05)
-  ...(__DEMO__ ? {} : {
-    albino_penguin: null, // "atrophied their eyes to mere useless slits" ("At the Mountains of Madness"): no eyeballs and no glow (2026-12-16, Phase 13a)
-    gnoph_keh: null, // deep-set animal eyes under matted polar fur, no eye glow ("Polaris" / "The Horror in the Museum"; 2026-12-16, Phase 13a)
-    nameless_city_reptile: null, // small slit-pupil amber reptile eyes under the horned brow, specular glint only, zero glow ("The Nameless City"; 2026-12-17, Phase 14a)
-    hybrid_mummy: null, // sunken empty pitch-crusted mummy crocodile sockets, zero glow ("Under the Pyramids"; 2026-12-17, Phase 14a)
-    yithian: null, // "three great dark eyes" — glossy obsidian-black irises without emissive glow ("The Shadow out of Time"; 2026-12-17, Phase 14a)
-    flying_polyp: null, // "their senses did not include that of sight" — strictly eyeless half-polypous entity, zero glow (2026-12-17, Phase 14b)
-    colossus_pyramids: null, // deep-set archaic subterranean Sphinx eyes with zero glow and zero halo ring ("Under the Pyramids"; 2026-12-17, Phase 14b)
-    star_spawn: null, // octopus eyes, amber with a black bar: the tale gives them no light ("At the Mountains of Madness"; 2026-12-22, Phase 17a)
-    ghatanothoa: null, // "octopus-eyed": three, dull yellow with a black bar; the tale gives them no light ("Out of the Aeons"; 2026-12-22, Phase 17b)
-    'deep_one#eldritch': [0.76, 0.88, 0.64], // "prodigious bulging eyes that never closed" ("The Shadow over Innsmouth"): the tale gives them no colour, so the pale catch of a fish's eye, not its frames' green (2026-12-24)
-    'serpent_man#eldritch': [1.0, 0.58, 0.12], // the amber its model's eyes are painted: the tale gives no colour, and its frames had no light in them (2026-12-24)
-    cthulhu: null, // six, small and amber with a black bar; "shining eyes" are a swamp legend's, and where he is seen no light is told of ("The Call of Cthulhu"; 2026-12-23, Phase 17c)
-  }),
-};
 
 /**
  * A body never seen whole (2026-12-06, the Unnamable: docs/CREATURE_REVIEWS.md "Decided (2026-12-06)" 7; render/models/modelShows.ts):

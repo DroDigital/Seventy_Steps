@@ -80,5 +80,5 @@ def paint(surf, kit, skin_name, mod, sk):
     lum2 = tp.luma(col)
     over = lum2 > MAX_LUMA
     col = np.where(over[..., None], col * (MAX_LUMA / np.maximum(lum2, 1e-6))[..., None], col)
-    glow = np.zeros(m.shape)  # strictly zero eye glow (`MODEL_EYES.nameless_city_reptile = null`)
+    glow = np.zeros(m.shape)  # strictly zero eye glow (`EYE_LIGHTS.nameless_city_reptile = null`, src/data/eyeLights.ts)
     return np.clip(col, 0.0, 1.0) * m[..., None], glow
