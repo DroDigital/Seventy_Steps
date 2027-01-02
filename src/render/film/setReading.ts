@@ -8,11 +8,13 @@
 import * as THREE from 'three';
 import { markAt, type V3 } from '../../data/film';
 import type { Figure } from '../figures';
-import type { Rgb } from '../palette';
 import { CASTER } from '../moonShadow';
+import type { Rgb } from '../palette';
 import { actor, armitage as makeArmitage, createCast, type Actor } from './filmCast';
+import { asks, listens } from './asks';
+import { again, cooling, DARK_FROM, failing } from './failing';
 import { alive } from './filmLife';
-import { during, reach } from './filmMotion';
+import { during, reach, track } from './filmMotion';
 import { lean, lids, lie, lookAt, onThigh, sit, slump, stand } from './filmPoses';
 import { hold, leanTo, spot, way } from './filmReach';
 import { keyAsh } from './keyAsh';
@@ -28,6 +30,12 @@ import { handLamp } from './ownLantern';
 import { abyss, BACK, elms, hall, island, LAMPS, PEASLEE, shutSash } from './readingHall';
 import { createKit } from './setKit';
 import { volume } from './shelves';
+
+/** The moon on Peaslee's back while the lamps burn, and when there is nothing else. */
+const [LAMPLIT, MOONLIT]: readonly Rgb[] = [[0.4, 0.5, 0.68], [1.1, 1.48, 2.0]];
+/** When a finger of his outstretched hand stirs, seconds into the scene; and how far over the leaf of his book is, from when the lamps begin to fail: it lifts, stands, and goes. */
+const TWITCHES = [4.35, 6.3, 6.98] as const;
+const LEAF = track([[0.5, 0], [0.95, 0.24], [1.2, 0.27], [2.1, 1]]);
 
 /** The limbs of `wrongShadow`: which way each leans out from the back and how high on it, how many joints it has, and how late it stirs (0 the first, 1 the last). */
 const LIMBS = [[-1.25, 0.1, 11, 0.1], [-0.95, 0.26, 13, 0.5], [-0.5, 0.42, 12, 1], [0.55, 0.42, 14, 0.7], [1, 0.24, 12, 0], [1.3, 0.08, 11, 0.35]] as const;
@@ -125,8 +133,11 @@ export function readingRoom(): FilmSet {
   const light = newLight();
   const table3 = new THREE.Vector3();
   const lamps: FilmLamp[] = LAMPS.map(([x, z], i) => ({ at: [x, 0.765 + TABLE_LAMP, z], range: 7.5, tone: [1.05, 0.74, 0.42], power: 1, flicker: 0.03, shadow: i < 2, halo: 0.2, hood: TABLE_HOOD }));
+  /** The moon once more, for the two who talk: through the window behind them and onto the books in the corner beside it, with the bars of the window in it; nothing else of that wall has any light. */
+  const spill: FilmLamp = { at: [-0.56, 5.44, BACK - 2.24], aim: [-2.34, -1.4, 1.4], wide: 44, beam: true, shadow: true, range: 14, tone: [0.5, 0.78, 1.2], power: 0, air: 0.6 };
   const own: FilmLamp = { at: [0, 0.1, 0], range: 6.5, tone: [1.05, 0.68, 0.34], power: 1, shadow: true, halo: 0.5 }; // (the lantern's: its fire is its own)
-  light.lamps = [own, ...lamps];
+  const alight = [own, ...lamps, spill];
+  light.lamps = alight;
 
   const night = (dream: number): void => { // the college under the moon, or the town that is not Arkham
     light.sun.to = [dream ? DREAM_MOON[0] : -0.32, dream ? 0.5 : 0.62, -1];
@@ -203,14 +214,6 @@ export function readingRoom(): FilmSet {
   };
 
   let shade: ReturnType<typeof wrongShadow> | null = null;
-  const FAILS = 0.45; // seconds from the lamps' first wavering to their last
-  const WAVERS = [[0, 1], [0.03, 0.2], [0.07, 0.9], [0.14, 0.75], [0.18, 0.06], [0.24, 1], [0.31, 0.5], [0.35, 0.85], [FAILS, 0.3]] as const;
-  /** What is left of their light `s` seconds after that first one: they catch themselves twice, and then the wire goes cold, and is seen to. */
-  const failing = (s: number): number => {
-    if (s >= FAILS) return 0.3 * Math.exp(-(s - FAILS) / 0.16);
-    const i = WAVERS.findIndex(([at]) => at > s);
-    return i <= 0 ? 1 : THREE.MathUtils.mapLinear(s, WAVERS[i - 1][0], WAVERS[i][0], WAVERS[i - 1][1], WAVERS[i][1]);
-  };
   /** The bench's shots, by what they show. */
   const [CLOCK, FACE] = [1, 3];
   /** What its windows have in them while he is awake: the yard's bare trees on a night sky, and a moon the size a moon is, where the other will stand. (The air is lit as far as the glass, and past it
@@ -272,19 +275,28 @@ export function readingRoom(): FilmSet {
   const SCENES: Readonly<Record<string, (m: Moment) => void>> = {
     /** Peaslee, as he was found on Monday; then the floor goes from under him; then the two who are left. */
     library(m) {
-      const [gone, two] = [m.k('gone'), m.shot >= 3];
+      const [flick, back, two] = [m.since('flick'), m.since('gone'), m.shot >= 2];
+      const below = back >= 0 && !two; // (when his lamps burn again the floor is not there)
       night(0);
       found.aside.visible = m.shot > 0;
-      const out = m.since('flick') - FAILS; // seconds since there was only the moon: the eye gets used to it, and its windows come up over him and over the floor
-      if (m.shot === 1 || (m.shot === 2 && gone <= 0)) { // (from over his back the lamps draw him, and the moon only his edge; and grey hair is as blue as the light it has)
-        const eye = during(out, 0, 0.7);
-        const [lamplit, moonlit] = [[0.46, 0.53, 0.66], [1.3, 1.85, 2.7]];
-        light.sun.tone = [0, 1, 2].map((i) => lamplit[i] + (moonlit[i] - lamplit[i]) * eye) as [number, number, number];
-        light.air = [0.15 - 0.03 * eye, 0.154 - 0.02 * eye, 0.18 + 0.01 * eye];
+      if (m.shot === 1) { // (from over his back the lamps draw him, and the moon only his edge; as they go the eye gets used to it. It comes from beside him, through the middle window, and goes along his back: straight down on it, it made a board of it)
+        const eye = during(flick, 0.55, DARK_FROM);
+        light.sun.to = [0.86, 0.52, -1];
+        light.sun.tone = [0, 1, 2].map((i) => LAMPLIT[i] + (MOONLIT[i] - LAMPLIT[i]) * eye) as [number, number, number];
+        light.air = [0.15 - 0.045 * eye, 0.154 - 0.035 * eye, 0.18 - 0.005 * eye];
       }
       clock.at(11.1 - 8);
-      const flick = m.since('flick');
-      lit((i) => (i === 0 || i === 1 ? 1.15 : two ? 1.1 : 0.45), () => (flick > 0 && gone <= 0 ? failing(flick) : 1)); // (when they burn again the floor is not there)
+      const burns = (i: number): number => { // the lamps come up out of the black of the tall man's coat, the near one, the other, and what there is of the room; they fail; and two of them burn again
+        if (m.shot === 0) return i === 1 ? during(m.t, 0.3, 1.0) : i === 0 ? during(m.t, 0.7, 1.45) : during(m.t, 0.9, 1.9);
+        return two ? 1 : below ? again(i, back) : flick > 0 ? failing(i, flick) : 1;
+      };
+      lit((i) => (i === 0 || i === 1 ? 1.15 : two ? 1.1 : 0.45), burns);
+      if (!two) for (const [i, l] of lamps.entries()) l.tone = cooling(l.tone, burns(i));
+      if (m.shot === 0) {
+        const room = during(m.t, 0.5, 1.9);
+        for (const c of [light.sun.tone, light.air]) c.forEach((x, i) => (c[i] = x * (0.03 + 0.97 * room)));
+        for (const c of [sky.look.uTop.value, sky.look.uLow.value, sky.look.uMoonTone.value]) c.multiplyScalar(0.02 + 0.98 * room);
+      }
       lamp.root.visible = false;
       own.power = 0;
       const p = peaslee();
@@ -292,40 +304,48 @@ export function readingRoom(): FilmSet {
       p.table = { top: 0.765, x: [PEASLEE.x - 1.5, PEASLEE.x + 1.5], z: [-5.2, -4] };
       p.place.rotation.set(0, 0, 0);
       slump(p, m.time, { height: 0.5 }, 0.765);
-      if (gone > 0 && !two) {
+      for (const at of TWITCHES) { // (somewhere else he moves it)
+        const k = during(m.t, at, at + 0.1) * (1 - during(m.t, at + 0.13, at + 0.55));
+        p.hands.L.flex(0, -0.34 * k);
+        p.hands.L.flex(1, -0.2 * k);
+      }
+      found.leaf.turn(m.shot === 0 ? 0 : LEAF(flick)[0]);
+      if (below) {
         kit.root.visible = false;
         under.root.visible = true;
-        for (const l of lamps.slice(2)) l.power = 0;
-        under.crowd.tick(m.since('gone'));
-        [2, 3, 4, 5, 6].forEach((i, n) => { // the lights of those who go down it, and what is under all of it
-          const deep = n === 4;
-          const at = deep ? table3.set(under.root.position.x, -30, under.root.position.z) : under.crowd.light(n * 2 + 1, table3).add(under.root.position);
-          [lamps[i].at, lamps[i].power, lamps[i].range, lamps[i].tone, lamps[i].halo, lamps[i].hood] = [[at.x, at.y, at.z], deep ? 4 : 1.5, deep ? 28 : 6, deep ? [0.26, 1.0, 0.78] : [1.05, 0.58, 0.22], deep ? 0 : 0.3, undefined];
-        });
-        light.haze = { tone: [0.012, 0.03, 0.034], near: 9, far: 46, most: 0.96 };
-        light.air = [0.11, 0.126, 0.146];
-        light.sun = { to: [0.3, 1, 0.2], tone: [0.2, 0.28, 0.31] };
+        under.tick(back);
+        for (const l of lamps.slice(0, 2)) l.range = 4.6; // (they light his table, and nothing under it)
+        light.lamps = [...lamps.slice(0, 2), ...under.lamps];
+        light.haze = { tone: [0.006, 0.02, 0.021], near: 9, far: 42, most: 0.97 };
+        light.air = [0.05, 0.057, 0.067];
+        light.sun = { to: [0.3, 1, 0.2], tone: [0.07, 0.1, 0.112] };
         sky.look.uRound.value = 1;
         sky.look.uStars.value = 1.5;
         sky.look.uLow.value.set(0.012, 0.03, 0.045);
         sky.look.uMoon.value.w = 0;
       }
       if (!two) return;
-      const a = armitage();
-      a.place.position.set(-2.3, 0, -5.5);
-      const turn = m.k('look');
-      a.place.rotation.set(0, 0.95 - 0.95 * turn, 0); // (he turns to him, and does not look over his shoulder)
-      stand(a, m.time, { weight: -0.8, seed: 2 });
-      lookAt(a, -0.95 - 1.9 * turn, 1.6 - 0.5 * turn, -4.4 - 0.7 * turn, 0.9);
-      alive(a, m.time, 2);
-      const breast = a.f.torso;
-      a.hands.R.shape('loose', 'open', turn); // a hand put out toward the one who sleeps
-      hold(a, 'R', { at: spot(breast, -0.2 - 0.1 * turn, 0.17 + 0.02 * turn, 0.26 + 0.06 * turn), palm: way(breast, 0.5, 1, 0.1), along: way(breast, -0.45 * turn, 0.12, 1) }, 0.35 + 0.65 * turn);
+      const near = m.shot === 3;
+      // nothing behind him is bright but the window: the wall beside it goes off into the dark, and of the corner there is what the moon finds of its shelves
+      light.sun.to = [-0.55, 0.62, -1]; // (so far round that it is on his shoulders)
+      light.mist = [near ? 0.004 : 0.007, 0.3, 0.6];
+      light.air.forEach((x, i) => (light.air[i] = x * (near ? 0.45 : 0.75)));
+      const { uTop, uLow, uMoonTone, uCloud } = sky.look; // (and thin cloud goes by out there, with the moon behind it: the panes are no blue wall either)
+      for (const c of [uTop.value, uLow.value]) c.multiplyScalar(near ? 1.38 : 1.3);
+      uMoonTone.value.multiplyScalar(near ? 5 : 2);
+      uCloud.value = near ? 1.2 : 0.9;
+      [spill.power, spill.air] = near ? [24, 0.25] : [5, 0.6];
+      if (near) [lamps[0].shadow, lamps[0].range] = [false, 3.2]; // (three may have a shadow: his face and the books need theirs; and it is not to light the wall behind him)
+      const edge = lamps[lamps.length - 1]; // what the lit table gives back: along the near sleeve and up under the beard of the one who stands by it; and from near by, at the height of his eyes, into the one half of his face, which keeps it from the other
+      asks(armitage(), m.time, m.since('look'));
+      Object.assign(edge, { halo: 0, hood: undefined }, near
+        ? { at: [-2.56, 1.82, -4.38], aim: [0.24, -0.17, -1.12], wide: 74, beam: true, shadow: true, power: 0.62, range: 2.4, tone: [1.05, 0.78, 0.5] }
+        : { at: [-2.7, 0.98, -4.86], power: 0.22, range: 1.3, tone: [1.05, 0.64, 0.32] });
       const f = me();
       f.place.position.set(-0.82, 0, -4.35);
       f.place.rotation.set(0, -2.2, 0);
       stand(f, m.time, { weight: 0.8, seed: 5 });
-      lookAt(f, PEASLEE.x + 1.6 * turn, 1.0 + 0.6 * turn, -5.2, 1);
+      lookAt(f, ...listens(m.since('look'), [-0.82, 1.6, -4.35]), 1);
       alive(f, m.time, 1);
     },
     /** The bench, the clock, the lamps that go out one after another, and his eyes that come open on the dark; what he sees from where he lies; and whoever slept there at a window that stands open, before a town that
@@ -475,6 +495,8 @@ export function readingRoom(): FilmSet {
     tick(m) {
       cast.begin(m);
       unfill();
+      light.lamps = alight;
+      spill.power = 0;
       seat.visible = left.root.visible = false;
       pillow.root.visible = m.scene.id === 'bench';
       key.hide();

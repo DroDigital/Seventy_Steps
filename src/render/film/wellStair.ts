@@ -20,12 +20,13 @@ export interface Well {
   top: number; // the height of the first
   high: number; // metres of wall over the first step...
   walled: number; // ...and metres of it in all, downward
+  line?: number; // metres from its middle to the line they walk on who are far down it (a little outside the middle of a step, if it is not said): seen from over it, whoever walks by the wall is hidden by the turn above
 }
 
 export interface Walkers {
   /** Has them at a moment of their way down. */
   tick(time: number): void;
-  /** Where the light of one of them is. */
+  /** Where the light of one of them is, in the well's own frame. */
   light(i: number, into: THREE.Vector3): THREE.Vector3;
 }
 
@@ -112,7 +113,7 @@ export function walkers(kit: Kit, w: Well, n: number, apart: number, ahead: numb
     const flame = kit.thing('glow', turned([[0, 1.176], [0.007, 1.186], [0.0095, 1.2], [0.006, 1.224], [0, 1.25]], [1.0, 0.72, 0.34], 12).translate(0, 0, 0.335), root);
     return { root, flame, at: ahead + i * apart + 0.8 * Math.sin(i * 5.3), pace: 1 + 0.03 * Math.sin(i * 3.1), seed: i * 1.7 };
   });
-  const r = (w.inner + w.outer) / 2 + 0.12;
+  const r = w.line ?? (w.inner + w.outer) / 2 + 0.12;
   return {
     tick(time) {
       for (const { root, flame, at, pace, seed } of all) {
@@ -129,7 +130,7 @@ export function walkers(kit: Kit, w: Well, n: number, apart: number, ahead: numb
     light(i, into) {
       const { root } = all[i % all.length];
       root.updateMatrixWorld(true);
-      return into.set(0, 1.27, 0.35).applyMatrix4(root.matrixWorld);
+      return kit.root.worldToLocal(into.set(0, 1.27, 0.35).applyMatrix4(root.matrixWorld));
     },
   };
 }

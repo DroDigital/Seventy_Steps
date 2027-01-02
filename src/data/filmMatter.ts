@@ -32,14 +32,20 @@ export const FINE_PEOPLE = { span: 1.35, deep: 0.0035 } as const;
 /**
  * What two men's clothes are woven of (2026-12-27, asked for: "fitting HQ cloth texture on his and armitages clothing", of "the same or almost the same color"; tools/film/scans.py,
  * render/film/woollen.ts): the breadth of its picture in metres, and how much of its slope and of its threads' own colours is laid on what was painted there.
+ * `sheen`: how it shines where one looks along it (2027-01-02: a black serge that gave nothing back was a hole in the picture, and had neither folds nor shoulders; worn, it is known for its shine).
+ * `seam`: where the seam down the back of the coat that is made of it begins, and where it is left open under the waist, metres over the floor as he stands (2027-01-01; shaders/coatSeam.ts).
  */
 export const WOOLS = {
-  homespun: { metres: 0.14, slope: 0.7, tone: 0.9 },
-  serge: { metres: 0.2, slope: 0.5, tone: 1 },
+  homespun: { metres: 0.14, slope: 0.7, tone: 0.9, sheen: 0.03, seam: [1.475, 0.8] },
+  serge: { metres: 0.2, slope: 0.5, tone: 1, sheen: 0.5, seam: [1.5, 0.82] },
 } as const;
 export type WoolName = keyof typeof WOOLS;
-/** Their threads are about a grey of `mean`; how it shines (hardly: what shines is white, and takes a cloth its colour), and how much lighter its nap is where one looks along it. */
-export const WOOL = { mean: 0.47, gloss: [0.03, 4], nap: 0.22 } as const;
+/**
+ * Their threads are about a grey of `mean`; how it shines (hardly: what shines is white, and takes a cloth its colour), and how much lighter its nap is where one looks along it.
+ * `far`: metres of it to a pixel, from which on the slope of its threads is laid on less, and at which only the last share of it is (2027-01-02): a thread no broader than a pixel is not seen
+ * to lie, and where a lamp falls flat on it it glitters.
+ */
+export const WOOL = { mean: 0.47, gloss: [0.03, 4], nap: 0.22, far: [0.0004, 0.0015, 0.34] } as const;
 
 export interface FineLook {
   metres: number; // the tile's breadth (materials.py)

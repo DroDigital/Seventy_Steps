@@ -248,9 +248,11 @@ function wander(x: number, seed: number): number {
 
 const BROW = { aside: 0.066, before: 0.055, from: 0.088, to: 0.048 }; // metres from the middle, before it, and under the crown between which there is a brow: the light painted on one has no more colour than white hair
 
+const HAIR = { plain: [0.18, 0.3], dark: [0.13, 0.2], grey: 0.6, tint: [1.18, 1, 0.78], under: 0.095 } as const; // what is hair, by how little colour it has and by its light; what that becomes; and how far under the crown a face begins (metres)
+
 /**
- * White hair combed (a painted white crown is one flat white, and under a lamp reads as a cap): whatever on the head is painted light and
- * without colour turns iron grey going to white, in strands that run from the brow to the nape.
+ * White hair made grey (a painted white crown is one flat white, and under a lamp reads as a cap): whatever on the head is painted without colour goes to iron grey, a warm one, in the locks it was
+ * painted with, and a little whiter here than there. Its strands are on his finer page (tools/film/combed.py, which has the same numbers: on this one a texel is as wide as ten of them).
  */
 export function combed(skin: FigureSkin | undefined): void {
   const pos = skin?.mesh.geometry.getAttribute('position');
@@ -258,15 +260,15 @@ export function combed(skin: FigureSkin | undefined): void {
   let top = -Infinity;
   for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getY(i));
   const cloth = clothOf(skin); // (a collar goes with the head as well)
+  const { smoothstep } = THREE.MathUtils;
   repaint(skin, (head, face) => head.every((h) => h > 0.5) && !face.some(cloth), /^(head|hat|jaw)/, (was, x, y, z) => {
     const [most, least] = [Math.max(...was), Math.min(...was)];
     if (z > BROW.before && Math.abs(x) < BROW.aside && y > top - BROW.from && y < top - BROW.to) return null;
-    const plain = Math.min(1, Math.max(0, (0.3 - (most - least) / Math.max(0.01, most)) / 0.12)) * Math.min(1, Math.max(0, (most - 0.35) / 0.15));
+    if (z > 0.06 && y < top - HAIR.under) return null;
+    const plain = (1 - smoothstep((most - least) / Math.max(0.01, most), ...HAIR.plain)) * smoothstep(most, ...HAIR.dark);
     if (plain <= 0) return null;
-    const round = Math.atan2(x, y - (top - 0.11)) * 0.1; // metres round the skull from the crown
-    const [lock, strand] = [wander(round / 0.011 + 1.5 * wander(z / 0.05, 2), 5), wander(round / 0.0032 + wander(z / 0.03, 7), 9)];
-    const grey = lightOf(was) * (0.34 + 0.3 * lock + 0.24 * strand);
-    return [was[0] + (grey * 1.02 - was[0]) * plain, was[1] + (grey - was[1]) * plain, was[2] + (grey * 0.97 - was[2]) * plain];
+    const grey = lightOf(was) * HAIR.grey * (0.92 + 0.16 * wander(x / 0.03 + 2 * wander(z / 0.05, 2), 5));
+    return [0, 1, 2].map((k) => was[k] + (grey * HAIR.tint[k] - was[k]) * plain);
   });
 }
 

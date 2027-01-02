@@ -20,11 +20,11 @@ const chance = (beat: number, seed: number): number => {
 };
 const soft = (k: number): number => k * k * k * (k * (6 * k - 15) + 10);
 
-/** How full somebody's chest is, 0 to about 1: in over two fifths of a breath, out over half of it, and a rest; each as deep as it happens to be. */
-export function breath(time: number, seed: number, every = 4.3): number {
+/** How full somebody's chest is, 0 to about 1: in over two fifths of a breath, out over half of it, and a rest (`still`: how much of it, and more for who sleeps); each as deep as it happens to be. */
+export function breath(time: number, seed: number, every = 4.3, still = 0.1): number {
   const at = time / every + 0.09 * Math.sin(time * 0.37 + seed * 5.1) + seed * 0.618;
   const beat = Math.floor(at);
-  const x = at - beat;
+  const x = (at - beat) * (0.9 / (1 - still));
   const deep = 0.72 + 0.5 * chance(beat, seed + 3);
   return deep * (x < 0.4 ? soft(x / 0.4) : x < 0.9 ? 1 - soft((x - 0.4) / 0.5) : 0);
 }

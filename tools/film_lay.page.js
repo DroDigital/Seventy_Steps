@@ -78,7 +78,7 @@ function wearer(who, a, stuff, room) {
     });
   for (const c of cloths) {
     c.count = c.net.rest.length / 3;
-    [c.trunk, c.about] = [planes(c.count, s.rubs), planes(c.count, s.rubs)];
+    [c.trunk, c.about] = [planes(c.count, s.rubs, a.clings), planes(c.count, s.rubs)];
     c.skinned = new Float64Array(c.count * 3);
     c.told = c.parts.map((part) => ({ ...part, takes: [], take: null, side: part.name === 'sleeveR' ? 0 : part.name === 'sleeveL' ? 1 : -1 }));
     c.sleeves = c.told.filter((n) => n.side >= 0);

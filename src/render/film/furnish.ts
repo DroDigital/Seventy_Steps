@@ -9,7 +9,7 @@ import { createRng } from '../../core/rng';
 import { tint } from '../meshKit';
 import { readerChair } from '../npcFurniture';
 import type { Rgb } from '../palette';
-import { drawnOn } from './paper';
+import { drawnOn, type Drawn } from './paper';
 import { printed } from './print';
 import { placed, sheet, slab, type Kit, type Place } from './setKit';
 
@@ -128,10 +128,14 @@ export function overBed(size: number, seed: number): (u: number, v: number) => r
   };
 }
 
-/** A book lying open, its spine along z, `w` metres across both pages: its leaves in their two heaps, and the pages it is open at (`pages` draws them). */
-export function openBook(kit: Kit, p: Place, w = 0.5, pages: (ctx: CanvasRenderingContext2D) => void = printed): void {
-  const rise = (x: number): number => 0.016 + 0.034 * Math.sin(Math.min(1, x * 1.7) * Math.PI) ** 0.8 * (1 - x * 0.55) + 0.006 * (1 - x);
-  const long = w * 0.68;
+/** How high an open book's pages lie, from its spine (0) to their edge (1); and how long they are, of what both together are across. */
+export const pagesRise = (x: number): number => 0.016 + 0.034 * Math.sin(Math.min(1, x * 1.7) * Math.PI) ** 0.8 * (1 - x * 0.55) + 0.006 * (1 - x);
+export const PAGES_LONG = 0.68;
+
+/** A book lying open, its spine along z, `w` metres across both pages: its leaves in their two heaps, and the pages it is open at (`pages` draws them), which it gives. */
+export function openBook(kit: Kit, p: Place, w = 0.5, pages: (ctx: CanvasRenderingContext2D) => void = printed): Drawn {
+  const rise = pagesRise;
+  const long = w * PAGES_LONG;
   kit.put('leather', p, slab(-w / 2 - 0.012, w / 2 + 0.012, 0, 0.007, -w * 0.355, w * 0.355, [0.22, 0.1, 0.08]));
   const leaves: Rgb = [0.74, 0.66, 0.5];
   const dark: Rgb = [0.56, 0.47, 0.33];
@@ -147,10 +151,11 @@ export function openBook(kit: Kit, p: Place, w = 0.5, pages: (ctx: CanvasRenderi
     const x = Math.abs(u - 0.5) * 2;
     return [(u - 0.5) * w, rise(x) + 0.0006, (0.5 - v) * long];
   }, [1, 1, 1]);
-  const print = drawnOn(placed(page, p), 2048, 2048 * 0.68, w);
+  const print = drawnOn(placed(page, p), 2048, 2048 * PAGES_LONG, w);
   pages(print.ctx);
   print.changed();
   kit.root.add(print.mesh);
+  return print;
 }
 
 /** A felt hat lying where it was put down. */

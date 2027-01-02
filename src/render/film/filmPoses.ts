@@ -22,7 +22,7 @@ export function rest(a: Actor, time: number, more: Partial<PoseInput> = {}): Fig
   pose(a.f, { ...REST, time, weapon: 'none', ...more });
   lids(a, 0);
   a.f.skin?.gaze?.set(0, 0);
-  a.seat = a.bed = a.couch = a.hangs = a.laps = undefined;
+  a.seat = a.bed = a.couch = a.hangs = a.laps = a.clings = undefined;
   for (const side of ['R', 'L'] as const) {
     a.hands[side].shape('loose');
     if (a.shoulders) armOf(a.f, side)[0].position.copy(a.shoulders[side]);
@@ -216,7 +216,12 @@ export function lie(a: Actor, time: number, on: number, seed = 0, straight = fal
 /** How somebody lies over a table: the hips and the back forward, turned and leant to their right, radians; the head's nod, its turn to their left and how far it is tilted; where the palms lie, from where they sit; which way the fingers go; and where the elbows are wanted. */
 const OVER = {
   body: 0.3, torso: [0.74, 0.3, 0.2], head: [0.42, 0.8, 0.1],
-  under: [0.02, 0.655], out: [0.3, 0.9], ways: [[1, 0, -0.22], [-0.5, 0, 0.85]], elbows: [[-1, 0.1, 0.5], [-1, 0.1, 0.2]], firm: 3,
+  under: [0.02, 0.655], out: [0.3, 0.9], ways: [[1, 0, -0.22], [-0.5, 0.06, 0.85]], elbows: [[-1, 0.1, 0.5], [-1, 0.1, 0.2]], firm: 3,
+  palm: [0.24, -1, 0.06], // (the left lies over toward its little finger, as a hand does that nobody holds up)
+  // what a breath does (2027-01-01, asked for: "avoid stiffness in characters"; it was a third of this, and no back was seen to rise): the back comes up, the shoulders with it, and the head, which lies
+  // on an arm, goes along a little and turns back to it
+  heaves: 0.024, shrugs: 0.05, nods: 0.05, every: 4.7, still: 0.26,
+  clings: 0.9, // (his coat does not slide down his back into a heap at his neck)
 } as const;
 /**
  * Sat at a table `top` metres high, asleep over it (2026-12-27, asked for: "peaslee isn't laying on the desk correctly when he is sleeping"): the breast to its edge, the right arm folded before them and lying
@@ -224,17 +229,18 @@ const OVER = {
  */
 export function slump(a: Actor, time: number, seat: Seat, top: number): Figure {
   const f = sit(a, time, seat);
-  const b = breath(time, 5, 5.2);
+  a.clings = OVER.clings;
+  const b = breath(time, 5, OVER.every, OVER.still);
   bend(f.body, [OVER.body]);
   for (const [i, [side]] of SIDES.entries()) plant(a, side, (seat.feet ?? FEET)[i][0], 0, (seat.feet ?? FEET)[i][1], 0.16, 0, [0.3, 0.7, 1]);
   skirts(f);
-  bend(f.torso, [OVER.torso[0] - 0.007 * b, OVER.torso[1], OVER.torso[2]]);
-  bend(f.head, [OVER.head[0] + 0.007 * b, OVER.head[1], OVER.head[2]]);
-  a.hands.R.shape('loose');
-  a.hands.L.shape('flat', 'loose', 0.7);
-  const on = (x: number, z: number): THREE.Vector3 => spot(a.place, x, top + 0.03, z);
-  hold(a, 'R', { at: on(OVER.under[0], OVER.under[1]), palm: [0, -1, 0], along: way(a.place, ...OVER.ways[0]), elbow: OVER.elbows[0], firm: OVER.firm, on: top + 0.001 });
-  hold(a, 'L', { at: on(OVER.out[0], OVER.out[1]), palm: [0, -1, 0], along: way(a.place, ...OVER.ways[1]), elbow: OVER.elbows[1], firm: OVER.firm, on: top + 0.001 });
+  bend(f.torso, [OVER.torso[0] - OVER.heaves * b, OVER.torso[1], OVER.torso[2]]);
+  bend(f.head, [OVER.head[0] + (OVER.heaves + OVER.nods) * b, OVER.head[1], OVER.head[2]]);
+  a.hands.R.shape('loose', 'shut', 0.3);
+  a.hands.L.shape('flat', 'rests', 0.7);
+  const on = (x: number, z: number): THREE.Vector3 => spot(a.place, x, top + 0.02, z);
+  hold(a, 'R', { at: on(OVER.under[0], OVER.under[1]), palm: [0, -1, 0], along: way(a.place, ...OVER.ways[0]), elbow: OVER.elbows[0], firm: OVER.firm, on: top + 0.001, shrug: OVER.shrugs * b });
+  hold(a, 'L', { at: on(OVER.out[0], OVER.out[1]), palm: way(a.place, ...OVER.palm), along: way(a.place, ...OVER.ways[1]), elbow: OVER.elbows[1], firm: OVER.firm, on: top + 0.001, shrug: OVER.shrugs * b });
   lids(a, 1);
   return f;
 }

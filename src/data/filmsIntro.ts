@@ -54,16 +54,16 @@ const WARD: FilmScene = {
 
 const LIBRARY: FilmScene = {
   id: 'library', set: 'reading', ...card(2),
-  into: { secs: 1.5, push: 1.5, at: [0.5, 0.44], blur: 0.01, first: 'bright' }, // (into the dark of the tall man's coat, and a lamp comes up out of it)
+  into: { secs: 1.5, push: 4, at: [0.5, 0.45], blur: 0.01, first: 'bright' }, // (on into the dark of the tall man's coat, until there is nothing else, and a lamp comes up in it)
   words: [{ at: V, hold: 7.9, from: 0, to: 1 }, { at: V + 9.25, hold: 2, from: 1, to: 2 }],
-  marks: { flick: [V + 4.3, V + 4.75], gone: [V + 5.9, V + 5.9], look: [V + 9.2, V + 10.4] }, // (between the two there is only the moon)
+  marks: { flick: [V + 4.3, V + 4.75], gone: [V + 5.98, V + 5.98], look: [V + 9, V + 10.25] }, // (between the two there is only the moon; then the lamps burn again, and there is no floor)
   shots: [
-    { dur: V + 3.9, eye: [-1.5, 1.95, -2.2], eyeTo: [-2.35, 1.42, -3.25], at: [-3.4, 0.9, -5.0], atTo: [-3.6, 0.9, -5.05], fov: 40, fovTo: 34 },
-    { dur: 1.6, eye: [-3.8, 2.5, -6.55], eyeTo: [-3.75, 2.75, -6.3], at: [-3.62, 0.78, -4.75], fov: 44, roll: 3, rollTo: 2 }, // (from behind him and over him, as he would see it: the sign on the open page stands upright over his head)
-    { dur: 3.4, eye: [-3.75, 2.75, -6.3], eyeTo: [-3.9, 7.4, -7.1], at: [-3.62, 0.78, -4.75], atTo: [-3.65, 0.0, -4.7], fov: 44, fovTo: 56, roll: 2, rollTo: -16, ease: 'gather' },
-    { dur: 3.4, eye: [-0.1, 1.42, -2.45], eyeTo: [-0.25, 1.46, -2.75], at: [-1.55, 1.42, -5.0], atTo: [-1.45, 1.46, -4.9], fov: 36, sharp: 2, sharpTo: 3.75, pull: [0.4, 1.5] }, // (from the back of the one who is meant to the one who asks it of him)
+    { dur: V + 3.9, eye: [-1.5, 1.95, -2.2], eyeBy: [-2.35, 1.5, -3.35], eyeTo: [-2.92, 1.06, -4.5], at: [-3.4, 0.9, -5.0], atBy: [-3.54, 0.9, -5.08], atTo: [-3.54, 0.9, -5.15], fov: 40, fovTo: 31.5 }, // (down past the lamp to the cheek on the sleeve)
+    { dur: 4.85, eye: [-3.8, 2.5, -6.55], eyeTo: [-3.9, 7.4, -7.1], at: [-3.62, 0.78, -4.75], atTo: [-3.65, 0.0, -4.7], fov: 44, fovTo: 58, roll: 3, rollTo: -16, ease: 'gather', sharp: 1.95, sharpTo: 9, open: 0.6 }, // (from behind him and over him, as he would see it: the sign on the open page stands upright over his head. The lamps fail, they burn again and the floor has gone, and it goes up from him, all without a cut)
+    { dur: 1.5, eye: [-0.1, 1.42, -2.45], eyeTo: [-0.2, 1.44, -2.62], at: [-1.55, 1.42, -5.0], atTo: [-1.5, 1.44, -4.95], fov: 36, sharp: 2, sharpTo: 3.72, pull: [0.05, 0.7] }, // (from the back of the one who is meant to the one who asks it of him...)
+    { dur: 2.05, eye: [-0.55, 1.55, -3.42], eyeTo: [-0.66, 1.56, -3.54], at: [-2.24, 1.57, -5.42], atTo: [-2.24, 1.58, -5.44], fov: 19.5, fovTo: 18.5 }, // (...and over his shoulder into that one's face, which is at the sleeper still and then at him: one half of it in the light of the table, the other before the window)
   ],
-  score: [{ at: 0, level: 0.25, tone: 1400, secs: 1.4 }, { at: V + 4.35, level: 0.14, tone: 700, secs: 0.4 }, { at: V + 5.85, level: 0.53, tone: 2200, secs: 0.3 }, { at: V + 8.9, level: 0.11, tone: 900, secs: 0.12 }, { at: V + 10, level: 0.25, tone: 1500, secs: 2.4 }],
+  score: [{ at: 0, level: 0.25, tone: 1400, secs: 1.4 }, { at: V + 4.35, level: 0.14, tone: 700, secs: 0.4 }, { at: V + 5.95, level: 0.53, tone: 2200, secs: 0.3 }, { at: V + 8.75, level: 0.11, tone: 900, secs: 0.12 }, { at: V + 10, level: 0.25, tone: 1500, secs: 2.4 }],
 };
 
 const DESK: FilmScene = {

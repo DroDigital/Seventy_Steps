@@ -19,7 +19,7 @@ function rub(p: Float64Array, q: Float64Array, o: number, wx: number, wy: number
   z -= out * nz;
   const far = Math.sqrt(x * x + y * y + z * z);
   if (far < 1e-12) return;
-  const k = Math.min(1, (rubs * rubbing.share * deep) / far);
+  const k = Math.min(1, (rubs * deep) / far);
   p[o] -= x * k;
   p[o + 1] -= y * k;
   p[o + 2] -= z * k;
@@ -112,7 +112,7 @@ export function limb(at0: readonly [x: number, z: number], at1: readonly [x: num
       p[o + 1] += ny * deep;
       p[o + 2] += nz * deep;
       spot(was, s, x + (gx / g) * deep, z + (gz / g) * deep, y + (gy / g) * deep, long);
-      rub(p, q, o, W[0], W[1], W[2], nx, ny, nz, deep, rubs);
+      rub(p, q, o, W[0], W[1], W[2], nx, ny, nz, deep, rubs * rubbing.share);
     },
   };
 }
@@ -126,7 +126,7 @@ export function stands(off: (x: number, y: number, z: number, into: number[]) =>
       const deep = thick - off(p[o], p[o + 1], p[o + 2], way);
       if (deep <= 0) return;
       for (let e = 0; e < 3; e++) p[o + e] += way[e] * deep;
-      rub(p, q, o, p[o], p[o + 1], p[o + 2], way[0], way[1], way[2], deep, rubs);
+      rub(p, q, o, p[o], p[o + 1], p[o + 2], way[0], way[1], way[2], deep, rubs * rubbing.share);
     },
   };
 }
@@ -137,7 +137,8 @@ export interface Planes extends Meets {
   set(i: number, nx: number, ny: number, nz: number, short: number, p: Float64Array): void;
   none(i: number): void;
 }
-export function planes(count: number, rubs: number): Planes {
+/** `clings`: how it rubs on somebody who has lain so for long, in place of `rubs`, and while it is being put on as well: it has settled there, and does not slide down a back that is bent over. */
+export function planes(count: number, rubs: number, clings?: number): Planes {
   const n = new Float64Array(count * 3);
   const d = new Float64Array(count).fill(-Infinity);
   return {
@@ -157,7 +158,7 @@ export function planes(count: number, rubs: number): Planes {
       p[o] += nx * deep;
       p[o + 1] += ny * deep;
       p[o + 2] += nz * deep;
-      rub(p, q, o, p[o], p[o + 1], p[o + 2], nx, ny, nz, deep, rubs);
+      rub(p, q, o, p[o], p[o + 1], p[o + 2], nx, ny, nz, deep, clings ?? rubs * rubbing.share);
     },
   };
 }

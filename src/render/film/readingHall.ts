@@ -7,15 +7,18 @@ import * as THREE from 'three';
 import { createRng } from '../../core/rng';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
-import { chair, DULL_BRASS, openBook, readingTable, rod, turned, WALNUT } from './furnish';
+import { chair, DULL_BRASS, openBook, PAGES_LONG, pagesRise, readingTable, rod, turned, WALNUT } from './furnish';
 import { elderPages, lesserPages } from './grimoire';
 import { switchedLamp } from './lamps';
 import { cases } from './shelves';
 import { createKit, pierced, sash, sheet, slab, type Kit, type Opening } from './setKit';
 import { procession } from './descent';
 import type { Cast } from './filmCast';
+import type { FilmLamp } from './filmLight';
+import { during } from './filmMotion';
 import { ASLEEP } from './sleepers';
-import { deepLight, wellStair, type Walkers, type Well } from './wellStair';
+import { turningLeaf, type Leaf } from './turningLeaf';
+import { deepLight, wellStair, type Well } from './wellStair';
 
 export const WIDE = 14;
 export const LONG = 18;
@@ -46,7 +49,7 @@ export function elms(root: THREE.Object3D): Kit {
 }
 
 /** The table he was found at, with its lamps, its books and its chairs: what is left when the room is not. */
-export function island(root: THREE.Object3D): Kit & { lamps: readonly ((glow: number) => void)[]; aside: THREE.Object3D } {
+export function island(root: THREE.Object3D): Kit & { lamps: readonly ((glow: number) => void)[]; aside: THREE.Object3D; leaf: Leaf } {
   const kit = createKit();
   root.add(kit.root);
   const [x, z] = TABLES[0];
@@ -59,23 +62,51 @@ export function island(root: THREE.Object3D): Kit & { lamps: readonly ((glow: nu
   near.build();
   kit.root.add(near.root);
   openBook(kit, { x: -2.93, y: 0.765, z: -4.2, yaw: Math.PI + 0.25 }, 0.5, lesserPages);
-  openBook(kit, { x: PEASLEE.x + 0.09, y: 0.765, z: -4.42, yaw: Math.PI }, 0.5, elderPages);
+  const read = openBook(kit, { x: PEASLEE.x + 0.09, y: 0.765, z: -4.42, yaw: Math.PI }, 0.5, elderPages);
+  const leaf = turningLeaf(read, 0.5, 0.5 * PAGES_LONG, pagesRise); // (under it is the same sign again)
+  leaf.root.position.set(PEASLEE.x + 0.09, 0.765, -4.42);
+  leaf.root.rotation.y = Math.PI;
+  kit.root.add(leaf.root);
   kit.build();
-  return { ...kit, lamps, aside: near.root };
+  return { ...kit, lamps, aside: near.root, leaf };
 }
 
 const BELOW = [8, 2, 4, 5, 7, 3] as const; // who is seen on it, by their beds at St. Mary's (sleepers.ts; its steps are too deep for a child's)
-/** What is under it then: the stair the sleepers go down (wellStair.ts), wide enough for the table to hang in. */
-export function abyss(root: THREE.Object3D, cast: Cast): Kit & { crowd: Walkers } {
+const AFTER = 24; // and how many come after them, so far down that they are little but their lights
+const CANDLE = { range: 2.7, power: 0.95, tone: [1.05, 0.58, 0.22], halo: 0.2, far: { range: 5, power: 1.4, halo: 0.4 } } as const; // what one of them lights: the one who has it, the step they stand on and the wall beside them; metres. And one far down, as much of it as is still to be seen from over the table
+const LIGHTS = [0, 1, 2, 3, 4, 5, 8, 11, 15] as const; // whose candles light what is about them, as many as the shaders have room for: all who are near, and one here and there on the turns under them
+const DEEP = { down: -30, range: 24, power: 2.6, tone: [0.26, 1.0, 0.78] } as const; // and what is under all of it
+/** What is under it then: the stair the sleepers go down (wellStair.ts), wide enough for the table to hang in. There is no light on it but what each of them has in the hand: the table hangs over nothing. */
+export function abyss(root: THREE.Object3D, cast: Cast): Kit & { lamps: readonly FilmLamp[]; tick(since: number): void } {
   const kit = createKit();
   root.add(kit.root);
-  const well: Well = { inner: 3.1, outer: 5.0, round: 40, rise: 0.16, steps: 250, top: -1.7, high: 1.6, walled: 36 };
+  const well: Well = { inner: 3.1, outer: 5.0, round: 40, rise: 0.16, steps: 250, top: -1.7, high: 10.4, walled: 45, line: 3.72 }; // (its wall goes up past the lens that looks down it: where it ended there was the night about it, and no depth)
   wellStair(kit, createRng(12), well);
-  const crowd = procession(cast, kit, well, BELOW.map((i) => ASLEEP[i]!), 24, 5, 2);
+  const crowd = procession(cast, kit, well, BELOW.map((i) => ASLEEP[i]!), AFTER, 5, 2, BELOW.map((_, i) => i));
   deepLight(kit, well, -31, 3.2);
   kit.root.position.set(-3.7, 0, -4.7);
   kit.build();
-  return { ...kit, crowd };
+  const deep: FilmLamp = { at: [-3.7, DEEP.down, -4.7], range: DEEP.range, tone: [...DEEP.tone], power: 0 };
+  const candles = Array.from({ length: BELOW.length + AFTER }, (_, i): FilmLamp => {
+    const near = i < BELOW.length;
+    const { range, halo } = near ? CANDLE : CANDLE.far;
+    return { at: [0, 0, 0], range, tone: [...CANDLE.tone], power: 0, flicker: 0.12, halo, flame: near ? { tall: 0.066, form: 'wick' } : undefined };
+  });
+  const at = new THREE.Vector3();
+  return {
+    ...kit,
+    lamps: [deep, ...LIGHTS.map((i) => candles[i]), ...candles.filter((_, i) => !(LIGHTS as readonly number[]).includes(i))], // (the rest are seen, and light nothing)
+    tick(since) {
+      crowd.tick(since);
+      const seen = during(since, 0.2, 1.5); // (out of the light of the table the eye needs a while)
+      deep.power = DEEP.power * seen;
+      candles.forEach((c, i) => {
+        c.at = crowd.light(i, at).add(kit.root.position).toArray();
+        c.power = (i < BELOW.length ? CANDLE : CANDLE.far).power * seen;
+        if (c.flame) c.flame.at = [at.x, at.y - 0.036, at.z];
+      });
+    },
+  };
 }
 
 /** The middle window's own bars, as they are when it is shut. */

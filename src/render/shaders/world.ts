@@ -766,6 +766,9 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
   }
   float moonVis = dot(n, uLightDir) > 0.0 || vMoon.r + vMoon.g + vMoon.b > 0.003 ? 1.0 - uShadow.x * (1.0 - moonLit(vWorld, n, max(dot(n, uLightDir), 0.0))) : 0.0; // shared by diffuse light and gloss (2026-12-31: what faces away from a low moon hides it from itself, and its maps are not asked)
+#if defined(FILM) && defined(FIGURE_WOOL)
+  if (!gl_FrontFacing) moonVis *= 0.12; // 2027-01-02: one looks into a fold there, and what closes over it is nearer to it than a shadow is drawn: the moon stood in the crease of a sleeve as white as on a wall
+#endif
   lampShades(vWorld, n); // and the lamps' (shaders/common.ts)
 #ifdef FOLIAGE
   vec3 tex = uBomb < 0.5 && uPatternOffset == vec2(0.0) ? leaf.rgb : sampleMap(uMap, uv, gx, gy, vec4(-1.0, 0.0, 0.0, 0.0), vec2(0.0), slotRel, slotH);
@@ -1282,7 +1285,11 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
 #endif
 #ifdef FIGURE_LIT
   if (sheen.x > 0.02) { // 2026-12-23: leather, brass and steel catch the moon and the flames (shaders/playerShade.ts)
-    vec3 spec = uLightColor * glossAt(fn, uLightDir, toEye, sheen.y) * moonVis * moonDisc() * 1.4 + streak;
+    vec3 spec = uLightColor * glossAt(fn, uLightDir, toEye, sheen.y) * moonVis * moonDisc() * 1.4;
+#ifdef FILM
+    spec *= smoothstep(0.0, 0.35, dot(fn, uLightDir)); // (as the lamps': a hand or a crown with the moon behind it had white scratches along its edge)
+#endif
+    spec += streak;
     vec3 toFlame = (self > 0.5 ? uFlamePos : uLanternPos) - vWorld;
     spec += uLanternColor * falloff * lanternVis * glossAt(fn, normalize(toFlame), toEye, sheen.y) * mix(1.0, PLAYER_GLINT, self);
 #ifdef IN_GLASS

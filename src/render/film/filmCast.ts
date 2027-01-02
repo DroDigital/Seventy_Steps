@@ -45,6 +45,7 @@ export interface Actor {
   table?: Table; // what their elbows lie on, and do not go through
   hangs?: Partial<Record<Side, boolean>>; // which of their arms have nothing to do (filmPoses.ts `hang`)
   laps?: Partial<Record<Side, readonly [down: number, over: number]>>; // and which hands lie on a thigh, and where (`onThigh`)
+  clings?: number; // how what they wear rubs on their back where it has settled, because they have lain so for long (tools/film/cloth/meets.ts)
   holds?: Record<Side, number>; // how often each hand has been brought to something in this frame (filmReach.ts `hold`)...
   falls?: (side: Side, nth: number) => number | undefined; // ...where its elbow falls then, as it was found ahead of time (elbowTrack.ts)...
   asked?: (side: Side, nth: number, k: number, to: THREE.Vector3, weighs: readonly number[]) => void; // ...and who is told what each of its places weighs, to find it (tools/film_lay.page.js)

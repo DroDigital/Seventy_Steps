@@ -13,6 +13,7 @@
 
 import { MOUNT_LEAN, MOUNT_MIRROR, PLAYER_LIGHT } from '../../data/fxTuning';
 import { FIGURE_GRAIN, FINE_PEOPLE, FINE_SLOPE, GRAIN, GRAIN_SLOPE, WOOL } from '../../data/filmMatter';
+import { COAT_SEAM } from './coatSeam';
 
 const N = (v: number): string => v.toFixed(4);
 
@@ -158,8 +159,8 @@ vec3 figureFine(vec3 n, vec2 uv, vec2 gx, vec2 gy, vec3 dpx, vec3 dpy) {
 // 2026-12-26: what someone's skin and cloth are from a hand's breadth (tools/film/grain.py: uMap3 the pores of a skin, uMap4 the twill of a coat), laid on them from three sides as
 // they were made. Bends \`n\` by it, and gives how much lighter or darker it is there. Hair, and what is lacquered or metal, has none.
 #ifdef FIGURE_WOOL
-uniform vec3 uGrain; // 2026-12-27: what a coat of a wool of its own is (render/film/woollen.ts; uMap4 its form then, uMap5 its threads' colours): its tiles to a metre, and how much of its slope and of its colours is laid on
-#endif
+uniform vec4 uGrain; // 2026-12-27: what a coat of a wool of its own is (render/film/woollen.ts; uMap4 its form then, uMap5 its threads' colours): its tiles to a metre, how much of its slope and of its colours is laid on, and how it shines, looked along
+${COAT_SEAM}#endif
 vec3 figureGrain(inout vec3 n, vec4 painted, inout vec2 gloss, vec3 dpx, vec3 dpy) {
   vec3 bx = dFdx(vBind), by = dFdy(vBind);
   vec3 side = pow(abs(normalize(cross(bx, by) + 1e-9)), vec3(5.0));
@@ -170,7 +171,9 @@ vec3 figureGrain(inout vec3 n, vec4 painted, inout vec2 gloss, vec3 dpx, vec3 dp
 #ifdef FIGURE_WOOL
   float cloth = 1.0 - painted.a; // (its page says where it is)
   flesh *= painted.a * smoothstep(1.44, 1.48, vBind.y);
-  gloss = mix(gloss, vec2(${N(WOOL.gloss[0])}, ${N(WOOL.gloss[1])}), cloth);
+  float past = 1.0 - abs(dot(n, normalize(cameraPosition - vWorld)));
+  gloss = mix(gloss, vec2(mix(${N(WOOL.gloss[0])}, uGrain.w, past), ${N(WOOL.gloss[1])}), cloth);
+  float slopes = uGrain.y * mix(1.0, ${N(WOOL.far[2])}, smoothstep(${N(WOOL.far[0])}, ${N(WOOL.far[1])}, sqrt(max(dot(bx, bx), dot(by, by))))); // (threads as fine as the pixels only glitter)
 #else
   float cloth = (1.0 - flesh) * smoothstep(1.52, 1.48, vBind.y) * (1.0 - smoothstep(0.42, 0.58, gloss.x));
   flesh *= smoothstep(1.44, 1.48, vBind.y);
@@ -183,7 +186,7 @@ vec3 figureGrain(inout vec3 n, vec4 painted, inout vec2 gloss, vec3 dpx, vec3 dp
     vec2 ax = k == 0 ? bx.zy : k == 1 ? bx.xz : bx.xy, ay = k == 0 ? by.zy : k == 1 ? by.xz : by.xy;
     vec3 g = (textureGrad(uMap3, at * GRAIN_SKIN, ax * GRAIN_SKIN, ay * GRAIN_SKIN).rgb * 2.0 - 1.004) * vec3(vec2(GRAIN_SKIN_LAID), GRAIN_SKIN_TONE) * flesh;
 #ifdef FIGURE_WOOL
-    g.xy += (textureGrad(uMap4, at * uGrain.x, ax * uGrain.x, ay * uGrain.x).xy * 2.0 - 1.004) * ${N(FINE_SLOPE)} * uGrain.y * cloth;
+    g.xy += (textureGrad(uMap4, at * uGrain.x, ax * uGrain.x, ay * uGrain.x).xy * 2.0 - 1.004) * ${N(FINE_SLOPE)} * slopes * cloth;
     tone += side[k] * (textureGrad(uMap5, at * uGrain.x, ax * uGrain.x, ay * uGrain.x).rgb * ${N(1 / WOOL.mean)} - 1.0) * uGrain.z * cloth;
 #else
     g += (textureGrad(uMap4, at * GRAIN_CLOTH, ax * GRAIN_CLOTH, ay * GRAIN_CLOTH).rgb * 2.0 - 1.004) * vec3(vec2(GRAIN_CLOTH_LAID), GRAIN_CLOTH_TONE) * cloth;
@@ -192,7 +195,9 @@ vec3 figureGrain(inout vec3 n, vec4 painted, inout vec2 gloss, vec3 dpx, vec3 dp
     tone += side[k] * g.z;
   }
 #ifdef FIGURE_WOOL
-  float past = 1.0 - abs(dot(n, normalize(cameraPosition - vWorld)));
+  vec3 cut = coatSeam(bx, by); // (and how the coat is cut: shaders/coatSeam.ts)
+  bent += reliefGradient(n, bx.xy, by.xy, dpx, dpy, cut.xy) * cloth;
+  tone += cut.z * cloth;
   tone += ${N(WOOL.nap)} * past * past * past * cloth; // (its nap, looked along)
 #endif
   n = normalize(n - bent);

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { boundTo, dropFaces } from '../figureModels';
 import { underOf } from './backHair';
+import { firstHairs, paled, sparse } from './firstHairs';
 import type { Figure } from '../figures';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
@@ -231,6 +232,7 @@ export function bareheaded(f: Figure, hair: Rgb, who: string): void {
     const share = hat(g);
     return (v) => share(v) > HAT;
   }, true);
+  const were = levels.map((o) => o.geometry.getAttribute('position').count); // (what comes after those is the skull's)
   const page = (skin.mesh.material as THREE.ShaderMaterial).uniforms.uMap.value.image as { data: Uint8Array; width: number; height: number };
   const brow = skull(0, 0, 0, new THREE.Vector3());
   const middle = skull(0, Math.PI * 0.5, 0, new THREE.Vector3());
@@ -294,5 +296,23 @@ export function bareheaded(f: Figure, hair: Rgb, who: string): void {
   for (const its of [g, wisps('brow', place, line, over, lie, hair), wisps('nape', place, line, over, lie, hair)]) {
     its.applyMatrix4(skin.inverseBind[head]);
     skin.bones[head].add(casts(new THREE.Mesh(its, matter('hair'))));
+  }
+  begins();
+
+  /** Where it begins is no line: the skin before it is paler and has single hairs on it, and shows through the first of the rest. */
+  function begins(): void {
+    const seen = (of: THREE.BufferGeometry, v: number): Rgb => {
+      const [x, y] = [Math.floor(of.getAttribute('uv').getX(v) * page.width), Math.floor(of.getAttribute('uv').getY(v) * page.height)];
+      const o = (Math.min(page.height - 1, y) * page.width + Math.min(page.width - 1, x)) * 4;
+      return [page.data[o] / 255, page.data[o + 1] / 255, page.data[o + 2] / 255];
+    };
+    const [body, brows] = [levels[0].geometry, were[0] + 9 * (ROUND + 1) + 9]; // (a corner of the skull in the middle of the brow)
+    const its = body.getAttribute('color');
+    const bare = seen(body, brows).map((c, k) => c * its.getComponent(brows, k)) as unknown as Rgb;
+    levels.forEach((o, i) => paled(o.geometry, (v) => v >= were[i], (v) => seen(o.geometry, v), place, line, hair));
+    sparse(g, ROUND, UP, bare);
+    const few = firstHairs(place, line, lie, hair, bare);
+    few.applyMatrix4(skin!.inverseBind[head]);
+    skin!.bones[head].add(new THREE.Mesh(few, matter('hair')));
   }
 }

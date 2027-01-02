@@ -77,8 +77,10 @@
   "sfx/whisper3"
  ],
  "library": [
+  "234886",
   "274769",
   "323626",
+  "394026",
   "403600",
   "538930",
   "574100",
@@ -89,6 +91,8 @@
   "amb/wind_ghost",
   "eleven/boom_soft_3",
   "eleven/bowl_low_3",
+  "eleven/nib_taps_1",
+  "eleven/nib_taps_3",
   "eleven/rush_comes_4",
   "eleven/sub_fall_4",
   "eleven/sub_hold_1",

@@ -18,14 +18,14 @@ speaker tells of them (`driven` in `tools/film/sound/played.py`, and `train` in 
 | [Steam Train Interior.MP3](https://freesound.org/people/allh/sounds/133099/) | allh | CC0 | train |
 | [CrowdWhisper.aiff](https://freesound.org/people/sketchygio/sounds/144904/) | sketchygio | CC0 | ward |
 | [20131209_writing on a blackboard_OlympusLS10_xy.wav](https://freesound.org/people/Soundscape_Leuphana/sounds/210319/) | Soundscape_Leuphana | CC0 | lecture |
-| [Unfolding and crumbling paper](https://freesound.org/people/Runey/sounds/234886/) | Runey | CC0 | train |
+| [Unfolding and crumbling paper](https://freesound.org/people/Runey/sounds/234886/) | Runey | CC0 | train, library |
 | [classroom_ambiance.wav](https://freesound.org/people/joedeshon/sounds/258094/) | joedeshon | CC0 | lecture |
 | [Male cough](https://freesound.org/people/aldenroth2/sounds/272029/) | aldenroth2 | CC0 | lecture |
 | [breathing](https://freesound.org/people/launemax/sounds/274769/) | launemax | CC0 | train, ward, library, bench, dawn, woken, vigil, rested |
 | [Chair creaking back and forth 01.wav](https://freesound.org/people/unkleceeg/sounds/276473/) | unkleceeg | CC0 | lecture |
 | [Old clock tick-tock](https://freesound.org/people/Duasun/sounds/323626/) | Duasun | CC0 | library, desk |
 | [writing - pen - wide 01.wav](https://freesound.org/people/Anthousai/sounds/337087/) | Anthousai | CC0 | desk, lecture |
-| [medium jacket ruffling running coat rubbing cloth.wav](https://freesound.org/people/rightaway/sounds/394026/) | rightaway | CC0 | train, desk |
+| [medium jacket ruffling running coat rubbing cloth.wav](https://freesound.org/people/rightaway/sounds/394026/) | rightaway | CC0 | train, library, desk |
 | [Wine Glass Ringing/Singing](https://freesound.org/people/BJCurlee/sounds/396293/) | BJCurlee | CC0 | ward, dawn, lecture |
 | [Human_Steps_Barefoot_Wood.wav](https://freesound.org/people/LamaMakesMusic/sounds/403600/) | LamaMakesMusic | CC0 | ward, library, woken |
 | [G48-07-Distant Steam Train Whistle.wav](https://freesound.org/people/craigsmith/sounds/438775/) | craigsmith | CC0 | train |
@@ -67,7 +67,7 @@ are heard, and the day. Cut, tuned, led along the pitch a moment wants and mixed
 | `chalk_knocks` | ElevenLabs sound effects (8 s, takes 1, 2) | Eight separate firm knocks of a stick of chalk set down on a slate blackboard, each a little different, close, dry, silence between them | 2027-01-01 | lecture |
 | `chalk_squeaks` | ElevenLabs sound effects (8 s, takes 1, 4) | Five separate short piercing squeaks of chalk on a slate blackboard, each half a second long and a little different in pitch, one second of silence between them, close, dry | 2027-01-01 | lecture |
 | `lantern_down` | ElevenLabs sound effects (1.8 s, take 2) | Heavy brass oil lantern set down gently on a thick wooden desk, soft low thud, tiny rattle of its handle | 2027-01-01 | desk |
-| `nib_taps` | ElevenLabs sound effects (8 s, takes 1, 2, 3) | Ten separate tiny taps of a steel pen nib set down on paper over a wooden desk, each a little different, close, dry, silence between them | 2027-01-01 | desk |
+| `nib_taps` | ElevenLabs sound effects (8 s, takes 1, 2, 3) | Ten separate tiny taps of a steel pen nib set down on paper over a wooden desk, each a little different, close, dry, silence between them | 2027-01-01 | library, desk |
 | `organ` | ElevenLabs sound effects (10 s, takes 1, 2, 4) | One very deep organ pipe note held softly, low C, dark and steady, swelling in slowly and fading out slowly, no melody | 2027-01-01 | train, ward, desk, bench, lecture, gate, court, rested |
 | `puff` | ElevenLabs sound effects (1.5 s, take 2) | Blowing out a candle, one short puff of breath close to the microphone, the flame flutters and dies | 2027-01-01 | bench |
 | `rail` | ElevenLabs sound effects (1 s, takes 1, 2, 3, 4) | Two dull heavy thuds in quick succession, train wheels hitting one rail joint, heard from inside the carriage, then silence | 2027-01-01 | train |

@@ -66,11 +66,12 @@ export function grained(m: THREE.ShaderMaterial, wool?: WoolName): void {
   m.uniforms.uHasMap3.value = m.uniforms.uHasMap4.value = 0;
   m.defines.FIGURE_GRAIN = '';
   if (!wool) return;
-  const { metres, slope, tone } = WOOLS[wool];
+  const { metres, slope, tone, sheen, seam } = WOOLS[wool];
   m.uniforms.uMap4.value = finePicture(`${wool}.form`, [0.5, 0.5, 0.1]);
   m.uniforms.uMap5.value = finePicture(wool, [WOOL.mean, WOOL.mean, WOOL.mean]);
   m.uniforms.uHasMap5.value = 0;
-  m.uniforms.uGrain = { value: new THREE.Vector3(1 / metres, slope, tone) };
+  m.uniforms.uGrain = { value: new THREE.Vector4(1 / metres, slope, tone, sheen) };
+  m.uniforms.uBackSeam = { value: new THREE.Vector2(...seam) };
   m.defines.FIGURE_WOOL = '';
 }
 

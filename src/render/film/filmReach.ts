@@ -70,6 +70,8 @@ export interface Hold {
   on?: number;
   /** The most the wrist bends out of the forearm's line, to the palm or the back, radians; to a side it goes half as far. */
   wrist?: number;
+  /** How much further up the shoulder is than the hand asks for, radians: a breath lifts it, whatever the arm does. */
+  shrug?: number;
 }
 
 const WRIST = 0.72; // what a wrist bends without anyone noticing it
@@ -275,15 +277,16 @@ function shouldered(a: Actor, side: Side, h: Hold, k: number): void {
   const [clav, arm, elbow, hand] = side === 'R' ? [a.f.clavR, a.f.armR, a.f.elbowR, a.f.handR] : [a.f.clavL, a.f.armL, a.f.elbowL, a.f.handL];
   const s = side === 'R' ? 1 : -1;
   const long = elbow.position.length() + hand.position.length();
+  const { shrug = 0 } = h;
   const [chest, home] = [clav && arm.parent === clav ? clav.parent! : arm.parent!, a.shoulders?.[side]];
   chest.updateWorldMatrix(true, false);
   if (clav && arm.parent === clav) {
     const [up, forward] = shoulderOf(chest.worldToLocal(vec(h.at)).sub(clav.position).sub(arm.position), long);
-    clav.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(clav.rotation.x, forward * s, -up * s)), k);
+    clav.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(clav.rotation.x, forward * s, -(up + shrug) * s)), k);
   } else if (home) {
     const [up, forward] = shoulderOf(chest.worldToLocal(vec(h.at)).sub(home), long);
     const root = new THREE.Vector3(-s * COLLAR.out, home.y, home.z + COLLAR.before);
-    arm.position.lerp(home.clone().sub(root).applyEuler(new THREE.Euler(0, forward * COLLAR.goes * s, -up * s)).add(root), k);
+    arm.position.lerp(home.clone().sub(root).applyEuler(new THREE.Euler(0, forward * COLLAR.goes * s, -(up + shrug) * s)).add(root), k);
   }
 }
 

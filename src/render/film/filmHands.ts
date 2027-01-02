@@ -112,6 +112,8 @@ export interface Hand {
   shape(from: ShapeName, to?: ShapeName, k?: number): void;
   /** Bends the fingers a little more or less, degrees at the knuckle: a hand is never quite still. */
   stir(time: number, seed: number, much?: number): void;
+  /** Bends one finger more (or, with a minus, lifts it), radians at the knuckle and half of that at the next joint: 0 the first, 3 the little one. */
+  flex(finger: number, by: number): void;
   /** Where its shape holds things, in the wrist's own frame: between the thumb's tip and the first finger's, in the crook of the thumb, in the middle of the palm, in the crook of its fingers; `nib`: where a pen it holds writes. */
   at(where: Grip): THREE.Vector3;
   /** The way up the shaft of a pen it holds, in the same frame. */
@@ -188,6 +190,10 @@ function handOf(side: Side, wrist: THREE.Object3D, joints: readonly THREE.Object
         const wave = Math.sin(time * 0.9 + seed * 5.1 - finger * 0.45) + 0.6 * Math.sin(time * 2.3 + seed * 2.7 + finger * 1.3) * Math.sin(time * 0.31 + seed);
         shown.now[i].multiply(q.setFromAxisAngle(Z, s * 0.032 * much * wave));
       }
+      lay();
+    },
+    flex(finger, by) {
+      for (const [joint, share] of [[2, 1], [3, 0.5]] as const) shown.now[joint + finger * 3].multiply(q.setFromAxisAngle(Z, s * by * share));
       lay();
     },
     at(where) {
