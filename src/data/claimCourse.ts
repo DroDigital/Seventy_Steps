@@ -2,8 +2,8 @@
  * The course of what is seen in the night sky (docs/OUTSIDENESS.md 4), second by second: what its body does (render/claimBody.ts), how it is lit, and what it
  * does to the night about it. The scene plays it, render/claimSky.ts draws it, and a photograph asks for any second it likes. Pure data and arithmetic.
  */
-import { course, type Key } from './claimScene';
-import { HUSH, NOTES, STOPS } from './claimSong';
+import { CLAIM, course, type Key } from './claimScene';
+import { HUSH, NOTES, STOPS, type Note } from './claimSong';
 import { look, type Look } from './looks';
 
 type Rgb = readonly [number, number, number];
@@ -13,6 +13,8 @@ export type Sung = readonly [far: number, voice: number, light: number, stars: n
 
 /** Everything it is drawn by at one moment. Shares go from 0 to 1, colours are display values. */
 export interface ClaimNow {
+  bearing: number; // where in the sky its point stands
+  elevation: number;
   clock: number; // its own seconds: whatever moves of itself moves by these
   shown: number; // how much of it there is at all
   hush: number; // how far the sky's own stars have gone for it
@@ -62,6 +64,8 @@ export interface ClaimNow {
   night: Rgb; // what the night one sees inside its limbs has over the sky's own...
   river: Rgb; // ...and the light of its river of suns
   cloud: readonly [Rgb, Rgb]; // what it gives the clouds
+  turns: number; // how far the light that falls on the land has gone over from the moon to it, and every shadow with that
+  lights: number; // and how bright that light is, × the moon's own
   looks: readonly number[]; // how far the picture's own look has gone over to each of CLAIM_LOOKS, one after another, and last of all back to the land's
 }
 
@@ -113,7 +117,7 @@ const CARMINE: Rgb = [0.69, 0.141, 0.204];
 const EMBER: Rgb = [0.95, 0.4, 0.2];
 const NONE: Rgb = [0, 0, 0];
 
-type Led = 'heave' | 'shown' | 'hush' | 'front' | 'spark' | 'taut' | 'fine' | 'gaze' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'clears' | 'lies' | 'other' | 'zone' | 'change' | 'gold' | 'both' | 'carmine' | 'indigo' | 'back';
+type Led = 'heave' | 'shown' | 'hush' | 'front' | 'spark' | 'taut' | 'fine' | 'gaze' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'clears' | 'lies' | 'other' | 'zone' | 'change' | 'turns' | 'lights' | 'gold' | 'both' | 'carmine' | 'indigo' | 'back';
 const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   shown: [[1, 0], [6, 1], [70, 1], [75, 0]],
   hush: [[2, 0], [7, 0.9], [60, 1], [61, 0.4], [66, 0.2], [75, 0]],
@@ -146,6 +150,9 @@ const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   other: [[59.6, 0], [61.4, 1]],
   gaze: [[59.6, 1.5], [62, 1.25], [66, 1], [75, 0.9]],
   change: [[42, 0], [44.3, 0.42], [48.4, 0.74], [50.4, 1]],
+  // his shadow turns a little before there is anything to be seen; then all of them, as the gold comes up; and while it is dark they are back where they were
+  turns: [[1, 0], [6, 0.07], [9, 0.1], [22, 1], [58.4, 1], [59.3, 0]],
+  lights: [[2, 1], [8, 0.55], [14, 0.5], [24, 0.8], [38, 1.25], [46, 1.1], [54, 1.1], [55.1, 1.05], [58.3, 0.03], [60, 0.04], [62, 0.3], [67, 0.3], [70, 0.4], [75, 1]],
   gold: [[7, 0], [20, 1]],
   both: [[40.5, 0], [42.5, 1]],
   carmine: [[48.5, 0], [51, 1]],
@@ -161,9 +168,9 @@ const LATE = 1.1;
 const WAY = 3.4;
 const FROM = 300;
 
-/** The last five notes at `t`: each is kindled in the stars that sing it, runs in along the lines, and is gone soon after it has come to the point. */
-function sungAt(t: number): Sung[] {
-  const last = NOTES.filter((n) => n.at <= t).slice(-5).map((n): Sung => {
+/** The last five of `notes` at `t`: each is kindled in the stars that sing it, runs in along the lines, and is gone soon after it has come to the point. */
+export function sungAt(t: number, notes: readonly Pick<Note, 'at' | 'held' | 'overtone'>[] = NOTES): Sung[] {
+  const last = notes.filter((n) => n.at <= t).slice(-5).map((n): Sung => {
     const ago = t - n.at;
     const stays = 1 - Math.min(1, Math.max(0, (ago - WAY) / 0.6));
     const rings = Math.min(1, ago / 0.18) * (1 - Math.min(1, Math.max(0, (ago - n.held * 0.7) / 0.9)));
@@ -178,7 +185,7 @@ function sungAt(t: number): Sung[] {
 /** It at `t` seconds of its scene. */
 export function claimNow(t: number, still = false): ClaimNow {
   const at = (k: Led): number => course(COURSE[k], t);
-  const pace = still ? 1 / 3 : 1;
+  const pace = still ? CLAIM.still : 1;
   const runs = t < STOPS ? t : STOPS + HALT * (1 - Math.exp((STOPS - t) / HALT)); // everything stands still, within a quarter of a second...
   const moves = runs + course([[HUSH, 0], [62, 0.5], [75, 6]], t); // ...and goes on
   const heave = (at: number): number => course(COURSE.heave, at);
@@ -186,7 +193,7 @@ export function claimNow(t: number, still = false): ClaimNow {
   const sung = sungAt(t);
   const arrives = sung.reduce((sum, [far, , light]) => sum + light * Math.exp(-Math.abs(far) / 30), 0);
   return {
-    clock,
+    bearing: CLAIM.bearing, elevation: CLAIM.elevation, clock,
     shown: at('shown'), hush: at('hush'), front: at('front'), fine: at('fine'), gaze: at('gaze'), spark: at('spark'), taut: at('taut'), open: at('open'), near: at('near'), close: at('close'), swell: at('swell'), solid: at('solid'), roll: still ? 0 : 0.004 * clock + heave(runs),
     drag: still ? 0 : (heave(runs + 0.05) - heave(runs - 0.05)) * 10 * LATE * 2,
     lines: at('lines'), hides: at('hides'), thread: at('thread'), veil: at('veil'), tips: at('tips'), few: at('few'),
@@ -216,6 +223,7 @@ export function claimNow(t: number, still = false): ClaimNow {
       tint([[9, NONE], [18, [0.5, 0.38, 0.16]], [34, [0.9, 0.64, 0.3]], [41, [0.9, 0.64, 0.3]], [48, [0.6, 0.4, 0.16]]], t),
       tint([[42, [0.5, 0.08, 0.12]], [48, [0.6, 0.1, 0.15]], [55.1, [0.52, 0.06, 0.1]], [57.2, [0.1, 0.02, 0.02]], [59.5, NONE], [61, [0.3, 0.05, 0.05]], [66, NONE], [75, NONE]], t),
     ],
+    turns: still ? 0 : at('turns'), lights: at('lights'),
     looks: [at('gold'), at('both'), at('carmine'), at('indigo'), at('back')],
   };
 }

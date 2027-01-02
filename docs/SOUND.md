@@ -18,6 +18,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | Ambience | `data/samples.ts` `AMBIENCE`, `public/audio/amb`, `render/audio/ambience.ts` | looped beds with spot sounds, breathing |
 | The trees (round 126) | `render/audio/leafBed.ts`, `data/windTuning.ts` `LEAF_SOUND`, `public/audio/amb/{canopy,pines,boughs}`, `sfx/tree_creak*` | three CC0 recordings of wind in trees, mixed by the stand about the listener and the gust on it; a trunk's groan placed where it stands |
 | Between two places (2026-12-30) | `data/journeySounds.ts`, `render/audio/journeyAudio.ts`, `render/audio/deepBus.ts`, `public/audio/sfx/journey_*`, `amb/deep_water` | twenty-six ElevenLabs sound effects and a loop, by the way one goes; and the world's own sound, that goes under with it (below) |
+| The voice in the night sky (2027-01-02) | `data/claimSong.ts` (the tune), `data/claimSound.ts`, `data/claimSwell.ts` (measured), `render/audio/claimVoice.ts`, `public/audio/claim` | the people of this game, singing: eighteen recordings put together by a program from ElevenLabs voices (below) |
 | Dungeons (round 124) | `data/dungeonAmbience.ts`, `data/roomSounds.ts`, `render/audio/roomAmbience.ts` | each roofed kit's own beds and spots (recordings, all of them since 2026-12-31), with a dungeon's own voices laid over its kit's |
 | Every dungeon, boss hall and open arena (2026-12-28) | `data/placeSound.ts`, `data/places/*.ts` (who has what), `data/placeSets.ts` (generated), `data/hallVoices.ts`, `render/audio/atm/places.ts` and the `place*`, `hall*`, `haunts`, `loopVoices` files beside it, `public/audio/places` | an air of its own, things that sound where they stand, what goes by, what a blow shakes loose, the place's answer as a fight closes and ends, and its own echo: ElevenLabs sound effects, over the kit's: [PLACE_SOUND.md](PLACE_SOUND.md) |
 | Doors | `data/doorSounds.ts`, `render/doorViews.ts`, `render/audio/throughDoor.ts` | a recording by the leaf's matter, played to last as long as the swing; the knock at a lit door, and the voice behind it (below) |
@@ -455,6 +456,37 @@ What is heard of each journey, and why, is in [VEIL.md](VEIL.md), "What is heard
 - **The beds change behind the dark**: a land's beds take 0.8 s over it after a journey (`LEAP`) and as long as they always did at a border that is walked across.
 - **Over an edge** the rush of the air is the journey's own recording now. `STINGERS.plunge` had made one of noise, with a whistle in it, that was at its height just as the recording set in; it keeps the breath caught and the low weight.
 - **Levels**: -42 to -22 dBFS as they play, the water's loop under -32 (`tests/journeyAudio.test.ts`). `node tools/journey_hear.mjs <out>` writes down the whole mix of a journey in the running game: in it the water stands at -28 to -33 dBFS, where the lands on either side of it are at -22 to -28.
+
+## The voice in the night sky (2027-01-02)
+
+Asked for: the encounter under the night sky voiced "in the audibly best and most lore accurate way possible", and "meaningful/impactful to the games story, etc. and ... not just eye/ear candy" (what it is and means:
+[OUTSIDENESS.md](OUTSIDENESS.md) 4). In *Polaris* a star sings a watcher to sleep; here all of them sing to one that is asleep, he looks, it turns over, and they hush him. The words are the tale's, the voices are
+those of the people he meets, every pitch is an overtone of one tone of 36.7 Hz, and what the thing mutters is the five cards of the opening, four times slower and two octaves lower. Nobody is ever told that.
+
+| Seconds | What is heard | Loudness (LUFS, over three seconds) |
+| --- | --- | --- |
+| 6.5 to 14 | about seventy single voices, one to a star, overtones 24 to 64, from far left to far right | -50 to -40 |
+| 14 | the first note: overtones 3, 4 and 6, hummed | -40 to -36 |
+| 18 to 33.9 | lines 1 and 2: 106 voices, an octave up first, then the written one too | -34 to -26 |
+| 34 to 48.6 | lines 3 and 4: 144 voices, the octave below as well; every note leaves something standing | -26 to -18 |
+| 42 to 54 | it stirs: the eleventh overtone against the twelfth, the tone itself, the muttering, a heart at 72 a minute; the voices slide until they are its overtones | -20 to -14 |
+| 48.85 to 54.0 | line 5, hurried, cut off before its last note | -16 to -14 |
+| 54 to 59 | nothing: every sample is zero | |
+| 59 to 68 | one breath drawn by all; *shhh*; "Slumber, watcher", under the breath, from every side; dull and far from 62 on | -22, -20, then down |
+| to 72 | one thin star | -50 |
+
+- **In parts** (`CLAIM_PARTS`): six files that begin at 6.5, 18, 34, 42, 48.85 and 59, each with more than a second past the beginning of the next. `claimVoice.ts` is told the scene's seconds every frame (`at`): it starts what is due,
+  goes into the midst of a part if the clock has leapt, sets a part right that has got 0.4 s out of step (0.12 s in the last before the silence), and lays the cut by the scene's clock and not by the frame. `away` lets go of all of it in 0.35 s.
+  While it is heard the world is under, as on a journey (`deepBus.ts`), and it joins past that at the effects' level; **the realm's music does not run through there, and is to give way by `under`**.
+- **For the picture**: `swellAt('song' | 'mutter' | 'heart', seconds)`, measured in the recordings thirty times a second.
+- **The others** (`CLAIM_PIECES`, `sing(name, { gain, pan, lowpass })`): a couplet to each of four seals, led by five clear voices so that its words are understood; the first line for the tall man's four steps, by a hundred, by twelve, by three
+  and by the narrator alone, a little flat; a cracked flute, alone (`fluteOne`) and by three that do not agree (`fluteThree`), both loops, and its last couplet, that comes home (`fluteLast`); the notebook's page.
+- **Made** of six designed voices of the cast, three readings each, Gilman's and the narrator's, and three songs by one voice alone. Each was taken apart into pitch, spectrum and breath (WORLD), its syllables laid on the tune, other throats and small errors given
+  it, and put together again. The long dark tail is noise made for it: no church's.
+- **Measured.** The real player rendered in Chromium: the cut falls within 1 ms of 54.0 by a true clock and 20 ms before it by one that runs 7% slow; through the game's last compressor it stands 0.4 dB higher than it was mixed, true peak -3 dB. In mono it loses 1.6 to 2.8 dB. Over
+  120 Hz alone the muttering is 2 dB weaker. Long notes stand within about 3 cents of their overtone, the short ones lean up to 11 toward their neighbours, as sung ones do. A recogniser of speech (Whisper small) finds no word in lines 1 to 5, "Shamber, washer" in the hush, and most
+  words of three couplets; "with a sweet forgetfulness" it does not.
+- **Nobody has heard it**: it was made and set by spectrogram, level and recogniser. The opening's narrator speaks at -19 LUFS, so the last line before the silence is some 5 louder than he is.
 
 ## Every made sound recorded (2026-12-31)
 

@@ -10,6 +10,7 @@ import { STOPS } from '../../data/claimSong';
 import { CLAIM_GOES, CLAIM_JOINS, CLAIM_PARTS, CLAIM_PIECES, LAST_STAR, partAt, underAt, type ClaimPart, type ClaimPiece } from '../../data/claimSound';
 import type { AudioEngine } from './engine';
 import type { Sampler } from './sampler';
+import { CHAMBER, roomBetween } from './voiceRoom';
 
 /** Where and how loud a piece is heard: its level, its side (-1..1), and its top (Hz) if the air between has taken some of it. */
 export interface ClaimHeard {
@@ -145,9 +146,12 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
           dull.frequency.value = heard.lowpass;
           from = src.connect(dull);
         }
-        from.connect(level).connect(side).connect(out);
+        from.connect(level).connect(side);
+        const room = name === 'page' ? roomBetween(ctx, side, out) : []; // (the narrator is heard in the chamber of the opening)
+        if (!room.length) side.connect(out);
         src.onended = () => {
           side.disconnect();
+          setTimeout(() => room.forEach((n) => n.disconnect()), (CHAMBER.decay + CHAMBER.predelay) * 1000);
           if (!loops) sampler.forget([file]);
         };
         src.start(ctx.currentTime);

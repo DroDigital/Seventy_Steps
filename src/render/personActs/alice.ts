@@ -123,6 +123,7 @@ export function alice(f: Figure): PersonAct {
   let carried = 9; // ...and seconds since a hand went to it for that
   let askew = 0.2; // radians it stands off square, on the chair
   let gapeWas = 0;
+  let atIt = 0; // how far she is in the midst of something with a hand: the bag waits for that, when it is only to be put back (2027-01-02: her hand sprang)
   let feet = 0; // seconds since a rat went by, while her feet are drawn in; else 0
   let tiptoe = 0;
   let short = 0; // metres that the bag has been farther off than her arm is long
@@ -173,7 +174,7 @@ export function alice(f: Figure): PersonAct {
     // The bag. On her knees while somebody is there, while she looks into it, and once there is nobody to keep a place for.
     const wants = over || (met && seen > 0.9) || gives >= 0 || takes >= 0 || (r.looks && t > r.bag && t < r.back && at > 0.3) ? 1 : 0;
     if (!begun) [place, goal, begun] = [wants, wants, true];
-    if (wants !== goal && carried > CARRY && gapeWas < 0.02) {
+    if (wants !== goal && carried > CARRY && gapeWas < 0.02 && (wants || atIt < 0.02)) {
       if (!wants && t < r.back - 1) rounds.next(); // (whoever it was for has gone: she begins again)
       [goal, carried] = [wants, 0];
     }
@@ -225,6 +226,7 @@ export function alice(f: Figure): PersonAct {
     const empty = m.n === GONE && n % 2 === 0 ? after : 0;
     const stroking = 0.5 - 0.5 * Math.cos(clamp(t - r.bag - 0.5, 0, 3) * ((2 * Math.PI) / 1.5)); // there and back, twice
     const other0 = situp * (n % 2 ? 1 : -1);
+    atIt = Math.max(ringing, offered, beside, squares, situp);
     const line = m.spoken ? company.way(4) : -1; // she looks at his hands again; lifts her chin; nods, once and drily; looks to the rostrum
     const handsAgain = line === 0 ? hold(m.since, 0.5, 2.1, 0.35, 0.4) : 0;
     const chin = line === 1 ? hold(m.since, 0.3, 2.4, 0.5, 0.8) : 0;
@@ -344,7 +346,6 @@ export function alice(f: Figure): PersonAct {
     // October, and she has sat here since before the lamps were lit: her right hand goes up and draws the collar together at her throat.
     const cold = along * (1 - Math.max(atClasp, holds * (1 - place), ease(clamp(ringing * 2)), thumbs, smooths, clamp(situp * 2)));
     if (cold > 0) goes(R, ease(clamp(cold)), { at: inFigure(f, f.torso, V(-0.015 + 0.012 * Math.sin(into * 2.1), f.armR.position.y + 0.005, 0.195)), fingers: dir(0.75, 0.6, -0.05), palm: dir(0.2, -0.25, -0.95), elbow: dir(-0.7, -0.75, 0.15) });
-    (globalThis as any).DBG = { t, n, at, ringing, offered, along, cold, waits, alone, into, turn, where, free, goal, carried, place, holds, onKneesR, atClasp, squares, situp, kind, seen, x: R.at.x, y: R.at.y, z: R.at.z };
     theGlove(m, gives, takes, L, R, onBag, dir);
     open(f, 'L', -1.6 + 1.75 * holds + 0.4 * ringing * (1 - stopped));
     open(f, 'R', -1.6 + 1.1 * ringing * (1 - stopped) + 1.1 * atClasp);

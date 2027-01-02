@@ -1,0 +1,112 @@
+/**
+ * What stays of the thing in the night sky (docs/OUTSIDENESS.md 4.4): in the last part of every later night it stands about its star, so far off that it is a few hairs of light
+ * between the others, farther out with each stage of the Tall Man's path (`claimRestAt`); and when he takes a step on that path, or a seal breaks, it comes nearer for as long as
+ * two lines take, sings them, and goes back (`claimAgainAt`). It is the same body as in its scene (render/claimBody.ts), and only its distance makes it small. Pure data and arithmetic.
+ */
+
+import { sungAt, type ClaimNow, type Sung } from './claimCourse';
+import { CLAIM } from './claimScene';
+import { HELD, TUNE } from './claimSong';
+
+const DEG = Math.PI / 180;
+/** How far its limbs reach to each side of the point, in the body's own measure (render/claimBody.ts `POINT_AT`: the point lies 100 off). */
+const HALF = 130;
+
+type Rgb = readonly [number, number, number];
+
+/** By the stage of the Tall Man's path, 0 to 5. At the last it is not there any more: there is no need. */
+export const CLAIM_REST = {
+  across: [4, 2, 4, 7, 12, 0], // degrees of the sky
+  first: 4, // on the night of the scene itself: as large as the moon
+  fine: [0.9, 0.2, 0.9, 1.3, 2, 0], // how fine the finest of its lines are that one sees
+  turn: [0, 0, 0.1, 0.35, 0.8, 1], // how far its gold has gone to carmine
+  wide: 28, // degrees to each side, when it has come near
+} as const;
+
+/** What it sings when it comes near: when its first line begins (seconds), how long a beat is, and how long all of it takes (the recordings: data/claimSound.ts `CLAIM_PIECES`). */
+export const CLAIM_AGAIN = {
+  seal: { sings: 0.5, beat: 0.4, lines: [TUNE.first, TUNE.second], seconds: 13.7 }, // a couplet
+  step: { sings: 0.5, beat: 0.5, lines: [TUNE.first], seconds: 10.1 }, // the first line alone
+} as const;
+export type ClaimAgain = keyof typeof CLAIM_AGAIN;
+
+const NOTES_OF = Object.fromEntries(
+  Object.entries(CLAIM_AGAIN).map(([name, { sings, beat, lines }]) => {
+    let at: number = sings;
+    return [name, lines.flatMap((tune) => tune.map((overtone, i) => {
+      const note = { at, held: HELD[i]! * beat, overtone };
+      at += note.held;
+      return note;
+    }))];
+  }),
+) as Record<ClaimAgain, { at: number; held: number; overtone: number }[]>;
+
+const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
+const smooth = (a: number, b: number, x: number): number => {
+  const t = clamp01((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+const mix = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const lit = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
+
+const NONE: Rgb = [0, 0, 0];
+const ALL: Rgb = [1, 1, 1];
+const GOLD: Rgb = [1, 0.8, 0.46];
+const PALE: Rgb = [0.84, 0.76, 0.64];
+const CARMINE: Rgb = CLAIM.most;
+const EMBER: Rgb = [0.95, 0.4, 0.2];
+const SILENT: readonly Sung[] = sungAt(-1);
+
+/** How far off it stands to reach `half` radians to each side of its star, as a share of the way that it has come nearer (below 0: farther away than in its scene). */
+export const nearFor = (half: number): number => 1 - HALF / 100 / Math.tan(half);
+
+/**
+ * It at `phase` of the night (systems/clock.ts `phaseOf`) once it has been seen, or null when nothing of it is there: it comes up with its star in the last part of the night
+ * and goes with the turn. `first`: this is still the night of its scene. `clock`: the seconds it moves by.
+ */
+export function claimRestAt(phase: number, stage: number, first = false, clock = 0): ClaimNow | null {
+  const s = Math.min(5, Math.max(0, Math.floor(stage)));
+  const across = first && s < 5 ? Math.max(CLAIM_REST.first, CLAIM_REST.across[s]!) : CLAIM_REST.across[s]!;
+  const shown = smooth(0.67, 0.715, phase) * (1 - smooth(0.97, 0.995, phase));
+  if (!across) return null;
+  const turn = CLAIM_REST.turn[s]!;
+  return {
+    bearing: CLAIM.bearing,
+    elevation: CLAIM.elevation * (0.45 + 0.55 * smooth(0.66, 0.72, phase)) + 5 * DEG * smooth(0.72, 1, phase),
+    clock, shown, hush: 0, front: -14, spark: 0, fine: CLAIM_REST.fine[s]!, taut: 0, open: 0.9, near: nearFor((across / 2) * DEG), close: 0, swell: 1, solid: 0, roll: 0.006 * clock, drag: 0,
+    lines: 2.4, hides: 0.4, thread: 0.3, veil: 0, tips: 0, few: 0, drift: 0, sung: SILENT, heart: 0, beating: 0,
+    far: mix(GOLD, EMBER, turn), out: mix(PALE, CARMINE, turn), zone: 60, rim: GOLD, vein: NONE, glow: NONE, star: PALE,
+    point: lit(mix(PALE, EMBER, turn), 0.8), wide: 2.5,
+    behind: ALL, change: 0, air: [NONE, NONE], wider: [NONE, NONE], low: NONE, fails: 3, torn: 1, shafts: 0, still: 0, clears: 0, lies: 0, other: 0, gaze: 0, night: NONE, river: NONE, cloud: [NONE, NONE],
+    turns: 0, lights: 1, looks: [0, 0, 0, 0, 0],
+  };
+}
+
+/** It as it comes near once more, `t` seconds in, out of what stands there (`rest`; by day's end or under no star it comes out of its star alone) and back into it. */
+export function claimAgainAt(t: number, rest: ClaimNow, what: ClaimAgain = 'seal', still = false): ClaimNow {
+  const { seconds } = CLAIM_AGAIN[what];
+  const k = smooth(0, 3.6, t) * (1 - smooth(seconds - 4.6, seconds, t));
+  const there = rest.shown > 0.01;
+  const near = (from: number): number => 1 - Math.exp(Math.log(1 - from) * (1 - k) + Math.log(1 - nearFor(CLAIM_REST.wide * DEG)) * k); // (by the logarithm of how far off it is: it comes as evenly as it goes)
+  const pace = still ? CLAIM.still : 1;
+  return {
+    ...rest,
+    elevation: there ? rest.elevation : CLAIM.elevation,
+    clock: rest.clock + t * (pace - 1),
+    shown: there ? rest.shown + (1 - rest.shown) * smooth(0, 1, k) : smooth(0, 0.16, k),
+    hush: 0.8 * k,
+    near: near(rest.near),
+    fine: rest.fine + (3.2 - rest.fine) * k,
+    lines: rest.lines + (1.15 - rest.lines) * k,
+    hides: rest.hides + (0.8 - rest.hides) * k,
+    swell: rest.swell + (0.8 - rest.swell) * k,
+    tips: k, few: k, still: k,
+    sung: sungAt(t, NOTES_OF[what]),
+    point: lit(rest.point, 1 + 0.5 * k), wide: rest.wide + 8 * k,
+    behind: mix(ALL, [0.62, 0.6, 0.68], k),
+    air: [lit([0.24, 0.17, 0.085], k), NONE], wider: [lit([0.06, 0.05, 0.12], k), NONE], fails: 2.6,
+    cloud: [lit([0.5, 0.38, 0.17], k), NONE],
+    lies: 0.6 * k,
+    looks: [0.6 * k, 0, 0, 0, 0],
+  };
+}

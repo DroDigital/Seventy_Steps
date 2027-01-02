@@ -31,6 +31,13 @@ class Node {
   gain = new Param();
   pan = new Param();
   frequency = new Param();
+  Q = new Param();
+  delayTime = new Param();
+  threshold = new Param();
+  knee = new Param();
+  ratio = new Param();
+  attack = new Param();
+  release = new Param();
   type = '';
   buffer: { file: string; duration: number } | null = null;
   loop = false;
@@ -56,7 +63,7 @@ class Node {
 function sky(o: { loaded?: () => boolean } = {}) {
   const made: Node[] = [];
   const node = (): Node => (made.push(new Node()), made.at(-1)!);
-  const ctx = { currentTime: 100, createGain: node, createBiquadFilter: node, createBufferSource: node, createStereoPanner: node };
+  const ctx = { currentTime: 100, createGain: node, createBiquadFilter: node, createBufferSource: node, createStereoPanner: node, createDynamicsCompressor: node, createDelay: node, createConvolver: node, sampleRate: 200, createBuffer: (_sides: number, length: number) => ({ getChannelData: () => new Float32Array(length) }) };
   const sunk: number[] = [];
   const deep = { node: new Node(), sink: (k: number) => void sunk.push(k) };
   const speech = new Node();
@@ -73,7 +80,7 @@ function sky(o: { loaded?: () => boolean } = {}) {
   };
   /** What still sounds after so many seconds. */
   const sounding = (after = 0): Node[] => played().filter((n) => n.ends > ctx.currentTime + after);
-  return { ctx, deep, speech, sunk, voice, sampler, played, run, sounding };
+  return { ctx, made, deep, speech, sunk, voice, sampler, played, run, sounding };
 }
 
 describe('the recordings', () => {
@@ -210,7 +217,7 @@ describe('the scene is heard by its own clock', () => {
 
 describe('what is sung outside the scene', () => {
   it('is heard once by its name, past the world that is under; the page as a voice is; a flute goes round until it is let go', () => {
-    const { ctx, deep, speech, voice, played } = sky();
+    const { ctx, deep, speech, voice, played, made } = sky();
     voice.sing('couplet3', { gain: 0.5, pan: -2 });
     voice.sing('page');
     const still = voice.sing('fluteOne', { lowpass: 2000 });
@@ -219,7 +226,8 @@ describe('what is sung outside the scene', () => {
     expect(couplet!.out!.gain.value).toBeCloseTo(CLAIM_PIECES.couplet3.gain / 2);
     expect(couplet!.out!.out!.pan.value).toBe(-1);
     expect(couplet!.out!.out!.out).toBe(deep.node);
-    expect(page!.out!.out!.out).toBe(speech);
+    expect(page!.out!.out!.out).not.toBe(deep.node);
+    expect(made.filter((n) => n.out === speech)).toHaveLength(2); // the voice, and the room's answer to it
     expect([flute!.loop, flute!.ends]).toEqual([true, Infinity]);
     still(1);
     expect(flute!.ends).toBeCloseTo(ctx.currentTime + 1, 1);
