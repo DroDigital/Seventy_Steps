@@ -49,7 +49,8 @@ uniform vec3 uMoonDir; // toward the moon
 uniform vec3 uFogDrift; // how far the wind has carried it (x, z metres), and time
 uniform vec4 uCrypt; // the mist under a roof (the four above are the open air's): density per metre at the floor, metres it thins over, its haze's density per metre, patchiness
 uniform vec4 uCryptColor; // its tint, and the share of the cold tide about the feet that lies there
-uniform vec2 uCryptFloor; // 1: it lies on each room's own floor; 0: about the investigator's ground, as the open air's does (a stair that hangs in the dark). And the brightest channel of its colour at full, as uShaft.w is the open air's
+uniform vec2 uGulf; // 1: what hangs here hangs over nothing, and the mist that has gone over its edge falls; the metres it thins over as it does
+uniform vec2 uCryptFloor; // how far it lies on each room's own floor (1, in every place under a roof), and the brightest channel of its colour at full, as uShaft.w is the open air's
 uniform sampler2D tRoofMap; // what is under a roof about the investigator (render/roofMap.ts): how far, the roof's height, the floor's
 uniform vec4 uRoofMap; // where that map begins (x, z), 1 / its span (0: no roof is near), and the height the other two are told from
 uniform vec2 uFogStart; // metres from the lens where the mist begins to gather, and where it is whole: the ground about the investigator stays crisp
@@ -86,6 +87,10 @@ float overLand(float under, float up) {
 // The low mist at a height over its ground, a share of the way under a roof: the open air's, and the room's own.
 float lowMist(float up, float under) {
   return mix(uFog.x * exp(-up / uFog.y), uCrypt.x * exp(-up / uCrypt.y), under);
+}
+// What is left of the mist that has fallen from the floor it lay on.
+float fallen(float y, float ground) {
+  return uGulf.x > 0.0 ? exp(min(y - ground, 0.0) / uGulf.y) : 1.0;
 }
 // How far p is under a roof (0 in the open air and above it, 1 well within), and the height of the ground its mist lies on.
 vec2 roofOver(vec3 p) {
@@ -140,7 +145,8 @@ float fogDensity(vec3 p, float t, float stepLen, float moonlight, out float silv
   float patchy = mix(uFog.w, uCrypt.w, under);
   float up = max(p.y - roof.y, 0.0);
   float distant = smoothstep(uFogStart.x, uFogStart.y, t);
-  float low = lowMist(up, under) * cavernMist(p);
+  float fell = fallen(p.y, roof.y);
+  float low = lowMist(up, under) * cavernMist(p) * fell;
   vec2 uv = (p.xz - uFlow.xy) * uFlow.z;
   float local = uFlow.w * (1.0 - smoothstep(0.30, 0.48, length(uv - 0.5)))
               * (1.0 - smoothstep(1.05, 2.45, up)) * smoothstep(1.15, 3.6, t);
@@ -211,7 +217,7 @@ float fogDensity(vec3 p, float t, float stepLen, float moonlight, out float silv
     // ...and over minutes whole banks thicken and thin as they roll across the land (a few sines, no noise to pay for).
     low *= 1.0 + (1.0 - under) * uFogAir.w * 0.8 * sin(dot(p.xz, vec2(0.021, 0.014)) + uFogDrift.z * 0.05 + 1.7 * sin(dot(p.xz, vec2(-0.011, 0.019)) - uFogDrift.z * 0.031));
   }
-  float air = distant * mix(uFogAir.x, uCrypt.z, under) * exp(-up / uFogAir.y);
+  float air = distant * mix(uFogAir.x, uCrypt.z, under) * exp(-up / uFogAir.y) * fell;
   body = mix(1.0, formLight, form / max(low + air + form, 1e-5));
   return low + air + form;
 }
@@ -262,7 +268,7 @@ vec3 glowAlong(vec3 o, vec3 d, float len, vec3 c, vec3 col, float range, float k
   vec2 roof = roofOver(near); // (2026-12-30: a lamp glows in the mist of its own place, wherever it is seen from)
   float up = max(near.y - roof.y, 0.0);
   float mist = mix(uFog.x, uCrypt.x, roof.x), haze = mix(uFogAir.x, uCrypt.z, roof.x);
-  float thick = lowMist(up, roof.x) * cavernMist(near) * mix(1.0, ${WATER_MIST.low.toFixed(3)}, waterShare(near.xz)) + haze * exp(-up / uFogAir.y);
+  float thick = fallen(near.y, roof.y) * lowMist(up, roof.x) * cavernMist(near) * mix(1.0, ${WATER_MIST.low.toFixed(3)}, waterShare(near.xz)) + haze * exp(-up / uFogAir.y);
   // Ragged edges in the pool of light, steady at its bright core.
   vec3 drift = near - vec3(uFogDrift.x, 0.0, uFogDrift.y);
   float veil = fogNoise(drift * vec3(0.34, 1.35, 0.34) + uFogDrift.z * 0.035);

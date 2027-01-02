@@ -1,7 +1,7 @@
 /** What the fallen may cost a picture (docs/IMPACT.md, "What a fight costs"): not in milliseconds, which are the machine's, but in what is asked of the physics. Each of these was a cause of the lag of 2026-12-30. */
 
 import { Collider, ColliderDesc, World, type RigidBody } from '@dimforge/rapier3d';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { looseBody } from '../src/render/physics/fallen';
 import { apart2, createLimbs } from '../src/render/physics/limbs';
@@ -9,15 +9,7 @@ import type { Collider as Wall } from '../src/world/colliders';
 import { fell, field } from './dollBench';
 
 const UP = { x: 0, y: 0, z: 0, w: 1 };
-const chance = Math.random;
-beforeEach(() => {
-  const rng = createRng(11);
-  Math.random = () => rng();
-});
-afterEach(() => {
-  Math.random = chance;
-  vi.restoreAllMocks();
-});
+afterEach(() => void vi.restoreAllMocks());
 
 /** Three of the slain, one on another, the last still falling. */
 function heap(): ReturnType<typeof fell> {

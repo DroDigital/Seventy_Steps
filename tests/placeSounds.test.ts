@@ -25,6 +25,7 @@ function heardIn(p: PlaceZone | StageSound): { id: PlaceSoundId; loop: boolean }
   for (const t of p.things ?? []) out.push({ id: t.id, loop: held(t) });
   for (const s of p.spots ?? []) out.push({ id: s.id, loop: false });
   if ('haunts' in p) for (const h of p.haunts ?? []) out.push({ id: h.id, loop: false });
+  if ('shown' in p) for (const id of p.shown ?? []) out.push({ id, loop: false });
   if ('wake' in p) {
     out.push({ id: p.roused.id, loop: true }, { id: p.wake, loop: false }, { id: p.end, loop: false });
     for (const s of p.seen ?? []) out.push({ id: s.id, loop: false });

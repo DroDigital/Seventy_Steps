@@ -17,9 +17,9 @@ import type { Game } from '../systems/components';
 import type { Weather } from '../systems/weather';
 import type { FxParams } from './fx';
 import type { Particles } from './particles';
-import { groundAt, type GroundKind } from '../world/groundKind';
+import { drawnAt, type GroundKind } from '../world/groundKind';
 import { coveredAt } from '../world/openings';
-import { holdOf, puddleUnder, uprightAt } from '../world/puddles';
+import { heldBy, puddleUnder, uprightAt } from '../world/puddles';
 import { rainState } from './rainState';
 import { wetness } from './wetness';
 import { worldUniforms } from './worldMaterial';
@@ -95,8 +95,9 @@ export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particle
   rainState.land = (x, z) => {
     const y = g.world.ground(x, z);
     if (y <= WORLD.seaLevel + 0.1 || coveredAt(x, y, z)) return null; // (nor on a dungeon's roof, which is seen from within alone: the drops were seen to land on it through the hall)
-    const kind = groundAt(g, x, y, z);
-    return kind === 'water' ? null : { y, hold: holdOf(kind), up: uprightAt((a, b) => g.world.ground(a, b), x, z), hard: HARD[kind] ?? 0 };
+    const ground = drawnAt(g, x, y, z);
+    const { kind } = ground;
+    return kind === 'water' ? null : { y, hold: heldBy(ground), up: uprightAt((a, b) => g.world.ground(a, b), x, z), hard: HARD[kind] ?? 0 };
   };
 
   /** `upwind`: driven snow and sand that has left the box sideways comes in again at its windward edge, at any height (rain, which falls out of the bottom, comes in at the top). */
@@ -144,12 +145,12 @@ export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particle
       if (me && !under) {
         const moved = Number.isNaN(px) ? 0 : Math.hypot(me.x - px, me.z - pz);
         [px, pz, strode] = [me.x, me.z, moved > 3 ? 0 : strode + moved]; // (a leap is not a stride)
-        if (strode >= STRIDE && wet > 0.35 && me.y > WORLD.seaLevel) {
+        if (strode >= STRIDE && me.y > WORLD.seaLevel) {
           strode = 0;
-          const deep = puddleUnder(g, me.x, me.y, me.z, wet); // (and one in a puddle a good many: 2026-12-31)
-          for (let k = 0; k < 5 + Math.round(PUDDLE.stride.drops * deep); k++) { // a stride on soaked ground throws a few drops
+          const deep = puddleUnder(g, me.x, me.y, me.z, wet); // (and one in a puddle a good many: 2026-12-31; 2027-01-02: in those too that no rain left, in R'lyeh)
+          for (let k = 0; k < (wet > 0.35 ? 5 : 0) + Math.round(PUDDLE.stride.drops * deep); k++) { // a stride on soaked ground throws a few drops
             const a = Math.random() * Math.PI * 2;
-            particles.spawn({ x: me.x + Math.sin(a) * 0.15, y: me.y + 0.05, z: me.z + Math.cos(a) * 0.15, vx: Math.sin(a) * (0.6 + Math.random() * 0.8), vy: (1.3 + Math.random() * 1.2) * (1 + PUDDLE.stride.higher * deep), vz: Math.cos(a) * (0.6 + Math.random() * 0.8), life: 0.4 + 0.12 * deep, size: 0.07, grow: 0.6, color: DROP, alpha: 0.75 * wet, gravity: 9, drag: 0.5, shape: 'streak', stretch: 0.06 });
+            particles.spawn({ x: me.x + Math.sin(a) * 0.15, y: me.y + 0.05, z: me.z + Math.cos(a) * 0.15, vx: Math.sin(a) * (0.6 + Math.random() * 0.8), vy: (1.3 + Math.random() * 1.2) * (1 + PUDDLE.stride.higher * deep), vz: Math.cos(a) * (0.6 + Math.random() * 0.8), life: 0.4 + 0.12 * deep, size: 0.07, grow: 0.6, color: DROP, alpha: 0.75 * Math.max(wet, deep), gravity: 9, drag: 0.5, shape: 'streak', stretch: 0.06 }); // (out of a puddle as plain as in the rain: by the rain alone R'lyeh's were thrown and not seen)
           }
         }
       }
