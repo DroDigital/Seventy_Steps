@@ -8,6 +8,7 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import type { Carried } from '../data/afflictions';
 import { SIM, TRAP } from '../data/tuning';
 import { pushOutOfRect, resolveCapsule, toBoxFrame, type BoxCollider, type Collider, type CylinderCollider, type OrientedBoxCollider } from '../world/colliders';
 import type { TrapPiece } from '../world/trapPlan';
@@ -26,6 +27,7 @@ export interface TrapStrikeOptions {
   foesOnly?: boolean;
   lingering?: boolean;
   poise?: number;
+  carries?: Carried; // what it leaves in who it strikes (data/placeAfflictions.ts)
 }
 
 export interface TrapState {
@@ -99,6 +101,7 @@ export function trapStrike(g: Game, at: V3, inside: (p: V3, radius: number) => b
       damage: dmg, poise: opts?.poise ?? 40, guard: 0, hitstop: opts?.lingering ? 0 : 5,
       parryable: false, interrupts: false, unblockable: true, enemyScale: 1,
       ...(opts?.lingering && { lingering: true }),
+      ...(opts?.carries && { carries: opts.carries }),
       ...(foe && { credit: g.player.id }),
     };
     if (strike(g, source, id, blow, at) === 'dodged') continue; // (a roll's i-frames: no grace earned, and a dart flies on through)

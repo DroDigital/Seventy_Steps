@@ -4,7 +4,7 @@
  * docs/CREATURE_MODELS.md, "Phase 2"; the rest in movesets_phase3.md). Pure data: no Three.js.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const LESSER_FOE_MOVES = {
   // The ghoul ("Pickman's Model"; the ghouls of "The Dream-Quest of Unknown Kadath"): "a forward slumping, and a vaguely canine cast", "the
@@ -131,7 +131,7 @@ export const LESSER_FOE_MOVES = {
     festival_claw_2: link('combo_3', { windup: 22, recovery: 34, power: 0.65, poise: 0.6, reach: 1.2, radius: 0.5, height: 0.55, arc: [60, 10], lunge: 0.4, by: 'wings' }, 'The wing comes round after the feet, the hooked claw at its wrist, a breath late. Roll it, then strike.'),
     festival_swoop: own('dive', { windup: 46, active: 10, recovery: 40, power: 1.3, poise: 1.75, range: [3, 7], reach: 1, radius: 0.9, height: 0.4, arc: [0, 0], lunge: 5.5, aloft: [8, 44], by: 'feet' }, 'It beats up heavily and comes down on you feet first. A shot brings it down; else roll as it drops.'), // (2026-12-25, eased after it was played: poise 1.6 to 1.75. At the lighter damage it no longer staggered at one blow, and a pack that never staggers whom it strikes lands more blows: four of them took more than before)
     festival_retch: own('spit', { windup: 44, recovery: 38, power: 0.35, poise: 0.3, range: [3, 9], bolts: { speed: 8, radius: 0.32 }, pool: { radius: 1.1, life: 180, power: 0.15 }, by: 'beak', from: 'mouth' }, 'Its neck pumps and it throws up a foul mess at you, which lies a while where it falls. Keep moving, and keep out of it.'),
-    festival_shriek: own('roar', { windup: 46, active: 24, recovery: 30, range: [3, 9], sanity: 0.15, by: 'beak', from: 'mouth' }, 'It spreads its wings and shrieks, a sound no sound brain will remember. Put stone between you, and wait it out.'),
+    festival_shriek: own('roar', { windup: 46, active: 24, recovery: 30, range: [3, 9], sanity: 0.1, by: 'beak', from: 'mouth' }, 'It spreads its wings and shrieks, a sound no sound brain will remember. Put stone between you, and wait it out.'),
   },
   // The Martense degenerate ("The Lurking Fear"; docs/creature_models/martense_degenerate.md, decided 2026-12-08, Phase 11): "a filthy
   // whitish gorilla thing with sharp yellow fangs and matted fur", "only a claw. But what a claw!", "a heavy arm or fore leg", "the ravages

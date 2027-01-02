@@ -17,6 +17,7 @@ export const AI = {
   search: 7, // ...and looks about there this long before it goes home
   stalk: 0.55, // share of its pace a stirred creature closes in at
   lookEvery: [3, 7] as const, // an idle creature that keeps its post looks about every so often
+  busyLook: 0.7, // radians: one at its meal hardly turns from it, a watcher 2.4: the one can be come up behind (2026-12-29: data/openGround.ts)
   amble: 0.35, // share of its pace a foe on its rounds walks at (round 18: roam.ts; how far, its archetype's `roam`)...
   linger: [3, 9] as const, // ...and seconds it lingers, looking about, before it moves on
   rangedGap: 130, // frames a creature rests after a ranged blow before its next one (round 45: a skirmisher fired as fast as it swung); a blow at close quarters keeps only its own wait (2026-12-25)
@@ -24,6 +25,7 @@ export const AI = {
   tokens: 2, // hunters closing in to strike the investigator at once; the rest keep off, circling, waiting their turn
   wait: 4.5, // how far the waiting ones keep (at least this far beyond their reach)
   space: 1.1, // hunters keep this far apart (beyond their bodies)
+  company: [0.75, 1, 1.4] as const, // (2026-12-29) a hunter's wait between its blows, by how many hunt the same person: a lesser one alone presses, two take turns, three or more leave each other room. A blow weighs what its tale gives it, and so what a pack costs is held by its pace
   punish: 0.5, // a hunter strikes into an opening (a swallow, a blow's recovery, a stagger) once this share of its cooldown has passed
   fallBack: 0.6, // seconds a skirmisher falls back after its blow
   stuck: 0.5, // pushing this long without getting anywhere...
@@ -77,6 +79,8 @@ export const RANK = {
 export const FAUNA = {
   near: 1, // chunks about the investigator's own whose critters live (a 3 × 3 block)
   draw: 70, // metres: drawn this near the lens
+  loud: 2, // times as far off one who runs is noticed...
+  hushed: 1, // ...and one who stands still
   flight: 6, // seconds a startled bird is on the wing before the dark has it...
   goneFor: [18, 45] as const, // ...and seconds before a startled critter may come back...
   backBeyond: 24, // ...then only while the investigator is this far from its haunt
@@ -85,10 +89,141 @@ export const FAUNA = {
   blow: 10, // ...a blow struck, those this near
   cryGap: 0.5, // seconds: startled together, only one cries
   idle: 22, // metres: those this near the investigator cry now and then of themselves (data/fauna.ts `idle`)
+  sings: { far: 26, apart: 0.13 }, // metres off at the most, and seconds from one to the next, at which those that sing together are each heard
   fog: 0.4, // share of the world's fog they take: a bird against the night sky is a dark shape, not a pale fleck like a star
   pass: 16, // seconds a flock or a great winged thing takes to cross the sky (data/fauna.ts SKY_VISITORS)...
   passBy: [10, 24] as const, // ...passing this far from the investigator at its nearest, low enough to cross the horizon's haze
+  ring: 0.3, // how strong a ring a wader's bill leaves on the water, of a body's splash (render/seaRipples.ts)
 };
+
+/** How a company of the ground lives (2027-01-01: data/herds.ts, render/herdLife.ts). Metres and seconds. */
+export const HERD_LIFE = {
+  wary: 4.5, // they stand with their heads up this long after they last saw somebody near
+  calm: 2, // ...and do not take fright anew for so long after they did
+  loud: 1.6, // times as far off one who runs is noticed...
+  hushed: 0.62, // ...and one who stands still
+  spreads: 0.05, // seconds to each metre from the first that takes fright to the next
+  flight: 3.4, // seconds those that run are in sight before the dark has them (an animal's own: data/fauna.ts `flight`)...
+  fades: 0.9, // ...over the last of which they go into it
+  goneFor: [35, 80] as const, // seconds before they come back...
+  backBeyond: 42, // ...while the investigator is this far from their ground...
+  asks: 1.5, // ...and it is not to be seen from where he is: each asks so often, in seconds, once its time is up
+  feeds: [5, 15] as const, // seconds they feed, or sit, in one place
+  stroll: [0.9, 3] as const, // how far they go for the next
+  apart: 1.1, // they keep so far from one another
+  ways: 11, // ways off that are weighed as they take fright...
+  look: 24, // ...each looked along this far
+  ahead: 2.6, // running, they look this far before them...
+  sees: 0.42, // ...or as far as they come in so many seconds, if that is farther
+  stamps: { at: 1.5, takes: 1.6, every: 6.5 }, // the one that saw somebody strikes the ground: seconds after its head went up, how long that is, and then so often
+  turn: 6.5, // radians a second they turn at, running
+  aside: 1.3, // radians from straight away, at the most, that one runs while it is near whoever frightened it
+  whirls: 1.1, // times as fast as it turns running, a great one comes round as it starts
+  gathers: 15, // m/s in a second, as it gathers way
+  foe: 13, // a foe that is up and hunting, this near, sends them off
+} as const;
+
+/** How the gardens' grazers live in their rows (2027-01-01: world/bedRows.ts, render/rowLife.ts). Metres, seconds. */
+export const ROW_LIFE = {
+  bears: 0.6, // as far as the lantern carries now, this share of it is light to them...
+  foot: 1, // ...and with it out they feel whoever treads this near
+  shuts: 1.1, // the clip (tools/fauna/grazer.py) is so long, and a little...
+  opens: 3.5, // ...and this one
+  holds: [4, 8] as const, // after the light has gone they stay shut so long
+  feeds: [9, 24] as const, // they comb one piece of the bed for so long...
+  draws: [0.3, 0.75] as const, // ...and draw on by so much...
+  wave: 0.42, // ...each so much later, for every metre between them, than the one before it
+  pauses: 0.3, // how often one of them holds still between two mouthfuls
+} as const;
+
+/** How a lizard lies on its stone and leaves it (2027-01-01: render/warmStones.ts, render/baskLife.ts). Metres, seconds, radians. */
+export const BASK = {
+  grid: 0.14, // the places of a stone that are looked at are so far apart...
+  about: 2.4, // ...as far as this from its middle
+  lies: 0.1, // it lies on so much to every side of its middle...
+  even: 0.022, // ...and nothing of that is so far off the level of the rest
+  steep: 1.15, // metres a metre, the steepest it holds on to
+  up: [0.12, 2.1] as const, // over the ground: no lower, and no higher than one sees on to
+  apart: [0.27, 0.95] as const, // from one of a row to the next: no nearer, and no farther
+  looser: 1.1, // ...and by as much as this is more than the nearest that one likes to lie
+  long: 0.52, // from nose to tail, and a little: so far is one before another
+  askew: 0.95, // how far from the way of the others one may lie
+  ways: 10, // ways off that are looked at...
+  step: 0.07, // ...by steps of so much...
+  farthest: 1.7, // ...and no farther than this
+  edge: 0.16, // the stone falls by so much at once: that is its edge
+  loud: 1.5, // times as far off one who runs is noticed...
+  hushed: 0.6, // ...and one who stands still
+  beat: 0.22, // seconds within which all those of a stone are off
+  turn: 26, // radians a second it turns at as it goes
+} as const;
+
+/** How one lives that keeps a round (2027-01-01: data/rounds.ts, render/roundLife.ts). Metres and seconds. */
+export const ROUND_LIFE = {
+  near: 84, // those whose ways come this near the investigator are about...
+  far: 110, // ...and are let go once they are this far off all of them
+  loud: 1.6, // times as far off one who runs is noticed...
+  hushed: 0.66, // ...and one who stands still
+  stares: [2.2, 4.4] as const, // it stands and looks at whoever it has seen...
+  again: 14, // ...and not again so soon
+  wary: 20, // it chooses its ways to keep clear of them for so long after
+  turns: { trots: 2.8, runs: 5 }, // radians a second it turns at
+  gaits: { walk: 0.95, trot: 1.2, run: 2.6 }, // m/s: under the first it falls into a walk, over the second it trots, over the third it is at a canter
+  reaches: 20, // as it takes fright it makes for a place it knows within so far
+  corner: 1.9, // what hides it is this near ahead as it looks back...
+  looksBack: 10, // ...if whoever it goes from is so far behind
+  glimpse: 0.5, // ...and it looks for so long at the least, whatever else there is
+  hides: 15, // a place to run to is so far from whoever it goes from, at the least
+  straight: { far: 18, turns: [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4] }, // where the ways it knows end it runs straight off: so far at a time, so many radians aside at the most
+  lost: 34, // in the open it is lost to the eye only so far off
+  goneFor: [30, 70] as const, // seconds before it is about again...
+  back: [26, 48] as const, // ...no nearer to them than the first, and out of their sight, or as far off as the second
+  pounce: { takes: 3.35, from: 44 / 60, to: 74 / 60, far: 1.05 }, // the clip (tools/fauna/fox.py): how long it is, when it leaves the ground and comes down, how far on that is
+  down: 0.8, // seconds it takes to sit down...
+  up: 0.6, // ...and to get up
+  sits: [7, 18] as const,
+} as const;
+
+/** How one comes out of the wood to drink, and goes back (2027-01-01; render/drinkLife.ts). Seconds, metres. */
+export const DRINK_LIFE = {
+  near: 128, // those whose water is this near the investigator are about...
+  far: 150, // ...and are let go this far off
+  hushed: 0.62, // times as near one who stands still may come before they are seen...
+  loud: 1.45, // ...and one who runs
+  first: { home: 0.12, comes: 0.34, peers: 0.3 }, // what it is at as the investigator first comes near: the share of the times it is at home, on its way, looking about; else it drinks
+  waits: [24, 65] as const, // it is at home for so long...
+  hides: [70, 130] as const, // ...and so long if it was seen
+  clear: 38, // nobody is nearer its way than this as it comes out
+  turns: { walks: 0.75, runs: 1.9 }, // radians a second it turns at
+  gathers: { walks: 0.5, runs: 3.2 }, // m/s² it comes to its pace at, and loses it at
+  ahead: { walks: 1.1, runs: 1.9 }, // metres along its way it looks as it goes
+  eaves: [5, 11] as const, // it stands at the wood's edge and looks about so long...
+  peers: [9, 17] as const, // ...and so long over the water before it goes down to it
+  again: [5, 9] as const,
+  drinks: [11, 20] as const,
+  more: 0.45, // the share of the times it goes down a second time
+  kneels: 128 / 60, // the clips (tools/fauna/buopoth.py)
+  rises: 112 / 60,
+  shakes: 2,
+  scared: 1.5, // times as fast it gets up in a fright
+  caught: [1.3, 2.6] as const, // it is seen: so long it stands as if that helped
+  eased: [5, 10] as const, // they have gone off again: so long it is before it believes it
+  trails: 2.7, // the young one is so far behind...
+  after: [0.5, 2.2] as const, // ...and so long after her in all she does
+  shuts: 9, // whoever stands this near its way home has shut it...
+  lost: 34, // ...and it goes off straight, as far as this
+} as const;
+
+/** How a crab goes (2027-01-01; render/sidleLife.ts). Seconds, metres. */
+export const SIDLE = {
+  strolls: [[0.35, 1.1], [0.3, 1.6]] as const, // it goes for so long, and stands for so long, of its own will...
+  bolts: [[0.3, 0.85], [0.05, 0.28]] as const, // ...and when it is frightened
+  turns: [3, 8] as const, // radians a second it comes round at, in the one and the other
+  there: 0.06, // it has come to where it goes
+  nook: 4.5, // a stone this near is what it goes under...
+  off: 1.7, // ...or it goes so far, and into the ground there
+  gives: 5, // running this long without coming there, it digs where it is
+} as const;
 
 /** Lightning where storms roll (round 18: render/lightning.ts): now and then the sky flashes, and the thunder follows. */
 export const LIGHTNING = {

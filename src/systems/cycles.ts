@@ -53,6 +53,7 @@ export interface Carry {
   echoes: number;
   hints: string[]; // the hints given: one who has been told how to dodge is not told again (the Field Guide goes with them)
   found: string[]; // the horrors whose houses have been opened (round 63): a second journey knows the way in, and its gates stand open
+  // (the weapon oils are spent with the journey, 2026-12-29, as the salts, the flasks and the rounds are: what is carried on is what is known, worn or worked into the steel)
   salts?: SaltId[]; // the salts seen to burn (2026-12-23): what is known of them is not forgotten, though the papers are spent
   lanternOils?: LanternOilId[]; // the lantern's oils seen to burn (2026-12-28), the same way
   keepsakes?: KeepsakeId[]; // the keepsakes found in earlier journeys

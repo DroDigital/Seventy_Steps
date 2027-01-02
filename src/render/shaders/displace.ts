@@ -19,10 +19,13 @@
  *  - What sways (a tree's bark) is carried by the wind as its flat face is: that goes at its own corners alone, and straight between them.
  *  - What is lit, shadowed and patterned is the flat face (vWorld): the form's own slopes, cavity and shadow are read as ever.
  */
+import { CART_ROAD_GLSL } from './cartRoad';
 import { PATCHES_GLSL } from './patches';
+import { MATERIAL } from '../../data/fxTuning';
+import { SCAN_SIZE } from '../../data/groundScans';
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { LEAN_MOST } from '../displaceMesh';
-import { TEXTURE_SIZE } from '../textures';
+import { RELIEF_SIZE, TEXTURE_SIZE } from '../textures';
 import { CORNER_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, PLACE_AT, PLACE_ONE, REFS_AT, TABLE_WIDTH } from '../displaceTess';
 import { NOISE_GLSL } from './common';
 import { PUDDLE_LEVEL_GLSL } from './puddle';
@@ -101,6 +104,7 @@ export const NEAR_LEFT_GLSL = /* glsl */ `
 #if defined(NEAR_SHADE) || defined(NEAR_CUT)
 vec2 nearUvX, nearUvY; // the derivatives of vUv and vWorld, across and up
 vec3 nearWorldX, nearWorldY;
+vec2 nearSplatBy; // and those of vSplat
 
 // whether the other of the two draws the pixel
 bool nearLeft() {
@@ -111,6 +115,7 @@ bool nearLeft() {
   nearUvY = dFdy(vUv);
   nearWorldX = dFdx(vWorld);
   nearWorldY = dFdy(vWorld);
+  nearSplatBy = vec2(dFdx(vSplat), dFdy(vSplat));
   if (vNearCut < 0.5) return false;
 #if !defined(DOUBLE_SIDED) && !defined(FLIP_SIDED)
   vec3 plane = cross(nearWorldX, nearWorldY);
@@ -151,17 +156,17 @@ vec4 nearShares(vec2 uv, vec2 gx, vec2 gy, float size, out vec2 at) {
 }
 
 vec4 texelAt(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
-  if (nearSoft <= 0.0) return textureGrad(map, uv, gx, gy);
+  if (nearSoft <= 0.0 || textureSize(map, 0).x >= ${SCAN_SIZE}) return textureGrad(map, uv, gx, gy); // (a photographed ground is blended everywhere, by its own filter)
   vec2 a;
   vec4 s = nearShares(uv, gx, gy, float(textureSize(map, 0).x), a);
   return mix(mix(textureLod(map, a, s.w), textureLod(map, a + vec2(s.z, 0.0), s.w), s.x),
     mix(textureLod(map, a + vec2(0.0, s.z), s.w), textureLod(map, a + s.zz, s.w), s.x), s.y);
 }
 
+// a painted kind's relief, whose own texels are its layer's first mip (render/reliefAtlas.ts layerOf)
 vec4 texelAt(highp sampler2DArray map, vec3 uv, vec2 gx, vec2 gy) {
-  if (nearSoft <= 0.0) return textureGrad(map, uv, gx, gy);
   vec2 a;
-  vec4 s = nearShares(uv.xy, gx, gy, float(textureSize(map, 0).x), a);
+  vec4 s = nearShares(uv.xy, gx, gy, ${TEXTURE_SIZE.toFixed(1)}, a) + vec4(0.0, 0.0, 0.0, 1.0);
   return mix(mix(textureLod(map, vec3(a, uv.z), s.w), textureLod(map, vec3(a + vec2(s.z, 0.0), uv.z), s.w), s.x),
     mix(textureLod(map, vec3(a + vec2(0.0, s.z), uv.z), s.w), textureLod(map, vec3(a + s.zz, uv.z), s.w), s.x), s.y);
 }
@@ -198,7 +203,6 @@ uniform sampler2D uMap;
 uniform sampler2D uMap3;
 uniform sampler2D uMap4;
 uniform float uHasMap2;
-uniform float uHasMap3;
 uniform float uHasMap4;
 uniform float uHasMap5;
 uniform float uPatchFade;
@@ -218,8 +222,7 @@ ${PUDDLE_LEVEL_GLSL}
 ${RELIEF_SHARED_GLSL}
 ${SNOW_SHARED_GLSL}
 ${TILE_GLSL}
-${PATCHES_GLSL}
-vec3 nearPosition, nearNormal, nearFlat;
+${PATCHES_GLSL}${CART_ROAD_GLSL}vec3 nearPosition, nearNormal, nearFlat;
 vec2 nearUv;
 float nearSplat, nearEdge, nearDens; // (the density by its logarithm)
 float nearRoom; // how much of its form's depth the point may go in, by what lies right behind it (render/displaceRoom.ts)
@@ -269,7 +272,7 @@ void nearAdd(int block, int k, uvec4 c, float w) {
 
 // a form's texels at \`level\`, wrapped and filtered between the four about \`uv\`
 float nearBilinear(float layer, vec2 uv, int level) {
-  int size = ${TEXTURE_SIZE} >> level;
+  int size = ${RELIEF_SIZE} >> level;
   vec2 x = uv * float(size) - 0.5;
   vec2 i0 = floor(x);
   vec2 fr = x - i0;
@@ -283,10 +286,11 @@ float nearBilinear(float layer, vec2 uv, int level) {
 }
 
 // a form at \`uv\`, between the two mips about \`lod\`
-float nearForm(float layer, vec2 uv, float lod) {
-  if (textureSize(uReliefMaps, 0).x < ${TEXTURE_SIZE}) return 1.0; // (no layer made yet: the stand-in's one texel)
+float nearForm(vec4 slot, vec2 uv, float lod) {
+  if (textureSize(uReliefMaps, 0).x < ${RELIEF_SIZE}) return 1.0; // (no layer made yet: the stand-in's one texel)
+  if (slot.y >= 0.0) lod = max(lod, 1.0); // (a painted kind's own texels: render/reliefAtlas.ts layerOf)
   float l0 = floor(lod);
-  return mix(nearBilinear(layer, uv, int(l0)), nearBilinear(layer, uv, int(l0) + 1), lod - l0);
+  return mix(nearBilinear(slot.x, uv, int(l0)), nearBilinear(slot.x, uv, int(l0) + 1), lod - l0);
 }
 
 // a slot's form and how far it sinks (metres) where the colour's sampleMap reads it: its offset copy, or its turned copies, blended as the
@@ -295,18 +299,19 @@ vec2 nearSampled(sampler2D map, vec2 uv, vec4 slot, float lod, vec3 p) {
   if (slot.x < -0.5) return vec2(-1.0, 0.0);
   float h;
   if (bombed < 0.5) {
-    h = nearForm(slot.x, uv, lod);
+    h = nearForm(slot, uv, lod);
     if (uPatternOffset != vec2(0.0)) {
-      float ho = nearForm(slot.x, uv + uPatternOffset, lod);
+      float ho = nearForm(slot, uv + uPatternOffset, lod);
       h = mix(h, ho, heightShare(smoothstep(0.25, 0.75, vnoise(p.xz * 0.27 + p.y * vec2(0.17, 0.21) + 13.0)), h, ho));
     }
   } else {
     float idx = (0.6 * vnoise(p.xz * 0.11 + 11.0) + 0.4 * vnoise(p.xz * 0.31 + 3.0)) * 8.0;
     float i = floor(idx);
     vec2 ua = tileTurn(i) * uv + tileOff(i), ub = tileTurn(i + 1.0) * uv + tileOff(i + 1.0);
-    float ha = nearForm(slot.x, ua, lod), hb = nearForm(slot.x, ub, lod);
+    float ha = nearForm(slot, ua, lod), hb = nearForm(slot, ub, lod);
     if (tileRow > -0.5) ua = inRow(ua), ub = inRow(ub);
-    vec3 ca = textureLod(map, ua, lod).rgb, cb = textureLod(map, ub, lod).rgb;
+    float fine = lod + log2(float(textureSize(map, 0).x) * ${(1 / RELIEF_SIZE).toFixed(7)}); // (the same grain of the colour, which has more texels than the form)
+    vec3 ca = textureLod(map, ua, fine).rgb, cb = textureLod(map, ub, fine).rgb;
     h = mix(ha, hb, heightShare(smoothstep(0.2, 0.8, idx - i - 0.1 * dot(ca - cb, vec3(1.0))), ha, hb));
   }
   return vec2(h, slot.z * (1.0 - h));
@@ -314,7 +319,7 @@ vec2 nearSampled(sampler2D map, vec2 uv, vec4 slot, float lod, vec3 p) {
 
 vec2 nearPlain(vec4 slot, vec2 uv, float lod) {
   if (slot.x < -0.5) return vec2(-1.0, 0.0);
-  float h = nearForm(slot.x, uv, lod);
+  float h = nearForm(slot, uv, lod);
   return vec2(h, slot.z * (1.0 - h));
 }
 
@@ -324,7 +329,7 @@ vec2 nearPlain(vec4 slot, vec2 uv, float lod) {
 float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float edge, float up) {
   uv = uv * uUvScale + uUvScroll * uTime; // (as the vertex stage hands the fragment its uv)
   bombed = uBomb;
-  float lod = clamp(log2(spacing * 0.5 * (uUvScale.x + uUvScale.y) * ${TEXTURE_SIZE.toFixed(1)}) + dens, 0.0, ${(Math.log2(TEXTURE_SIZE) - 0.001).toFixed(3)});
+  float lod = clamp(log2(spacing * 0.5 * (uUvScale.x + uUvScale.y) * ${RELIEF_SIZE.toFixed(1)}) + dens, 0.0, ${(Math.log2(RELIEF_SIZE) - 0.001).toFixed(3)});
   vec2 at = nearSampled(uMap, uv, uReliefSlot[0], lod, p);
   float relH = at.x, sink = at.y, relMean = reliefMean(uReliefSlot[0]), rut = 0.0;
   vec2 ground = uReliefSlot[0].zw; // how deep its form goes, and how much water it holds
@@ -360,9 +365,11 @@ float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float ed
   }
   float underPatch = uLaid.y < 0.0 ? 1.0 - smoothstep(0.1, 0.5, splat) : 1.0 - uLaid.y * 4.0 * splat * (1.0 - splat);
 #else
+  float told = splat;
+  splat = roadHere(told);
   float underPatch = 1.0 - smoothstep(0.1, 0.5, splat);
   if (uHasMap2 > 0.5 && splat > 0.01) {
-    float rim = splat + 0.35 * (vnoise(p.xz * 0.9) - 0.5) + uRoad.w * (vnoise(p.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, splat));
+    float rim = splat + 0.35 * (vnoise(p.xz * 0.9) - 0.5) + roadRagged() * (vnoise(p.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, splat));
     vec2 r = nearPlain(uReliefSlot[1], uv, lod);
     float rm = reliefMean(uReliefSlot[1]);
     vec2 over = uReliefSlot[1].zw;
@@ -376,19 +383,26 @@ float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float ed
     }
     float on = smoothstep(0.35, 0.65, rim);
     float worn = 0.6 * vnoise(p.xz * 0.31 + 51.0) + 0.4 * vnoise(p.xz * 1.7 + 8.0);
-    if (uRoad.z > 0.0) rut = uRoad.z * on * smoothstep(0.66, 0.74, 0.55 * worn + 0.45 * vnoise(p.xz * 0.6 + 77.0));
-    float lay = heightShareAbout(on * (1.0 - uRoad.x * smoothstep(0.6, 0.68, worn) * on), relH, relMean, r.x, rm);
+    bool carts = uRoad.w > 1.0;
+    Cart cart = Cart(0.0, 0.0, 0.0, 0.0);
+    if (carts) cart = cartAt(p.xz, told, 1.0 - uHasMap5 * smoothstep(0.1, 0.45, edge));
+    if (uRoad.z > 0.0) rut = carts ? cart.water * on : uRoad.z * on * smoothstep(0.66, 0.74, 0.55 * worn + 0.45 * vnoise(p.xz * 0.6 + 77.0));
+    float lay = heightShareAbout(on * (1.0 - (carts ? cart.crown : uRoad.x * smoothstep(0.6, 0.68, worn) * on)), relH, relMean, r.x, rm);
     relH = formMix(relH, r.x, lay);
     relMean = mix(relMean, rm, lay);
     sink = mix(sink, r.y, lay);
     ground = mix(ground, over, lay);
+    if (carts) {
+      sink = max(sink * (1.0 - 0.7 * max(cart.deep, 0.0) * on) + ${f(MATERIAL.cart.deep)} * cart.deep * on, 0.0);
+      ground.x += ${f(MATERIAL.cart.deep)} * on;
+    }
   }
 #endif
-  if (uHasMap3 > 0.5) {
+  if (patched()) {
     float pm = patchShare(p, up, tileRow) * underPatch * (1.0 - uPatchFade * 4.0 * edge * (1.0 - edge));
     if (pm > 0.01) {
       vec4 slot = tileRow > 0.5 ? uReliefSlot[5] : uReliefSlot[2];
-      if (tileRow > -0.5) bombed = patchCombed();
+      bombed = tileRow > -0.5 ? patchCombed() : -2.0 - uPatch.z;
       vec2 b = nearSampled(uMap3, uv * 0.9 + vec2(0.31, 0.57), slot, max(lod - 0.152, 0.0), p);
       float lay = heightShareAbout(pm, relH, relMean, b.x, reliefMean(slot));
       sink = mix(sink, b.y, lay);
@@ -408,8 +422,9 @@ float nearSnow(vec3 p, float splat, float edge) {
 #ifdef LAID_GROUND
   return mix(s, mix(is.y, is.w, uHasMap5 * edge), splat);
 #else
+  splat = roadHere(splat);
   if (uHasMap2 < 0.5 || splat <= 0.01) return s;
-  float rim = splat + 0.35 * (vnoise(p.xz * 0.9) - 0.5) + uRoad.w * (vnoise(p.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, splat));
+  float rim = splat + 0.35 * (vnoise(p.xz * 0.9) - 0.5) + roadRagged() * (vnoise(p.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, splat));
   return mix(s, mix(is.y, is.w, uHasMap5 * edge), smoothstep(0.35, 0.65, rim));
 #endif
 }
@@ -733,6 +748,7 @@ bool nearResolve() {
   vec3 tint = vec3(0.0);
   vUv = nearUvX = nearUvY = vec2(0.0);
   vSplat = vEdge = 0.0;
+  nearSplatBy = vec2(0.0);
   vLocal = vec3(0.0); // (a body's alone, and none is drawn here)
   for (int k = 0; k < 4; k++) {
     uvec4 c = nearTexel(block + ${HEAD_TEXELS} + ${CORNER_TEXELS} * k), d = nearTexel(block + ${HEAD_TEXELS + 1} + ${CORNER_TEXELS} * k);
@@ -747,7 +763,9 @@ bool nearResolve() {
     vNormal += n * w[k];
     moon += moonFalls(n) * w[k];
     tint += vec3(float(d.z & 511u), float((d.z >> 9) & 511u), float((d.z >> 18) & 511u)) * (exp2(float(d.z >> 27) - 16.0) / 512.0) * w[k]; // (displaceTess.ts packColour)
-    vSplat += float(d.w & 255u) / 255.0 * w[k]; // (packShares)
+    float share = float(d.w & 255u) / 255.0; // (packShares)
+    vSplat += share * w[k];
+    nearSplatBy += share * vec2(across[k], up[k]);
     vEdge += float((d.w >> 8) & 255u) / 255.0 * w[k];
   }
   vec3 facing = vNormal;
