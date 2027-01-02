@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyInput } from '../src/core/input';
 import { createRng } from '../src/core/rng';
+import { BLADE_OIL_CARRY, BLADE_OIL_IDS } from '../src/data/bladeOils';
 import { isRare, isSupply, leaves, LOOT, LOOT_IDS, LOOT_OF, PURSES, SUPPLIES, TRINKET, type LootId } from '../src/data/foeLoot';
 import { flightOf, LOOT_HUES, MATTER_OF, TOSS } from '../src/data/foeLootTuning';
 import { isLanternOil, LANTERN_OIL_CARRY, LANTERN_OIL_IDS } from '../src/data/lanternOils';
@@ -70,8 +71,8 @@ describe('the tables of what the foes leave', () => {
     }
   });
 
-  it('the Bestiary says what is likeliest, the salts as one', () => {
-    expect(leaves('cthulhu_cultist')).toEqual(['rounds', 'oil', 'laudanum', 'copper']);
+  it('the Bestiary says what is likeliest, the salts as one, and the weapon oils by the likeliest', () => {
+    expect(leaves('cthulhu_cultist')).toEqual(['rounds', 'aconite', 'laudanum', 'oil']);
     expect(leaves('man_of_leng')[0]).toBe('ruby');
     expect(leaves('mi_go')[0]).toBe('copper');
     expect(leaves('cthulhu')).toEqual([]);
@@ -305,12 +306,14 @@ describe('on the ground', () => {
 
   it('each goes where it should', () => {
     const g = createGame();
+    for (const e of [...g.ecs.c.brain.keys()]) g.ecs.despawn(e); // (the arena's Deep One would fell him over so long a gathering)
     const p = g.player;
     Object.assign(p, { reagent: 1, laudanum: 0, oil: 0, ammo: 0, rounds: 0, echoes: 0 });
     const insight = g.mind.insight;
     const notices = record(g, 'Notice');
     for (const id of LOOT_IDS) take(g, id, id === 'rounds' ? 3 : 1, id === 'gold' || id === 'ruby' ? 120 : 0);
     expect([p.reagent, p.laudanum, p.oil, p.rounds, p.salts.copper, p.salts.verdigris, p.salts.potash]).toEqual([2, 1, 1, 3, 1, 1, 1]);
+    expect(p.bladeOils).toEqual({ leech: 1, aconite: 1, phosphorus: 1, rime: 1, moontree: 1 });
     expect([p.echoes, g.mind.insight - insight, p.stones, p.shards]).toEqual([240, LOOT.leaf, 1, 1]);
     expect(notices.map((n) => n.text).filter((x) => /star-stone|Trapezohedron/.test(x))).toHaveLength(2); // the rare two say what they are for
     expect(heldOf(g, 'rounds')).toEqual([3, roundsMost(g)]);
@@ -336,6 +339,7 @@ describe('on the ground', () => {
     const g = createGame();
     Object.assign(g.player, { oil: oilCarry(g) - 1, reagent: g.player.reagentMax, laudanum: laudanumMax(g), rounds: roundsCarry(g) });
     for (const s of ['copper', 'verdigris', 'potash'] as const) g.player.salts[s] = SALT_CARRY;
+    for (const s of BLADE_OIL_IDS) g.player.bladeOils[s] = BLADE_OIL_CARRY;
     for (const o of LANTERN_OIL_IDS) g.player.lantern.flasks[o] = LANTERN_OIL_CARRY;
     for (let i = 0; i < 120; i++) slay(g, 'mi_go', { x: 3 + (i % 5), z: -4 });
     expect(loot(g).filter((l) => l.id === 'oil')).toHaveLength(1);
