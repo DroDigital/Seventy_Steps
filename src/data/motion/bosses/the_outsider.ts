@@ -142,19 +142,35 @@ export const MOTION: Motion = {
       },
       { from: 374, to: 438, does: [{ bones: HEAD, turn: [9, 0, -9], side: 'own', hold: 0.35 }, { bones: TRUNK, turn: [4, 0, -4], side: 'own', to: 0.9, hold: 0.3 }, { bones: HIPS, turn: [0, 0, 0], move: [0.024, -0.016, 0], side: 'own', to: 0.95, hold: 0.35 }] },
     ],
-    death: [{ // the paw meets "a cold and unyielding surface of polished glass": he comes close to it, his head laid aside, and the other hand comes up as the one in the glass does
-      from: 22, to: 128,
-      does: [
-        { bones: TRUNK, turn: [5, 3, 0], side: 'own', hold: 0.5 },
-        { bones: /^armR$/, turn: [-13, 0, 0], side: 'own', from: 0.02, hold: 0.5 },
-        { bones: HEAD, turn: [0, -2, 10], side: 'own', from: 0.08, hold: 0.5 },
-        { bones: /^handR$/, turn: [-30, 0, 0], side: 'own', from: 0.12, hold: 0.5 },
-        { bones: /^foreR$/, turn: [4, 0, 0], side: 'own', beats: 6, from: 0.1, to: 0.8 },
-        { bones: /^armL$/, turn: [-24, 0, 5], side: 'own', from: 0.14, hold: 0.45 },
-        { bones: /^foreL$/, turn: [-46, 0, 0], side: 'own', from: 0.2, hold: 0.45 },
-        { bones: JAW, turn: [16, 0, 0], from: 0.1, hold: 0.5 },
-      ],
-    }],
+    death: [
+      { from: 0, to: 30, does: [ // it goes through him, and there is nothing in him to take it: he is straightened like a thing on a string, his arms swung out and his head let fall back
+        { bones: TRUNK, turn: [-7, 0, 3], side: 'own', hold: 0.15 },
+        { bones: HEAD, turn: [-9, 0, -5], side: 'own', from: 0.08, hold: 0.15 },
+        { bones: ARM, turn: [8, 0, 20], side: 'pair', from: 0.04, hold: 0.1 },
+        { bones: HAND, turn: [16, 0, 0], side: 'pair', beats: 2, from: 0.1, hold: 0.2 },
+      ] },
+      { // the paw meets "a cold and unyielding surface of polished glass": he comes close to it, his head laid aside, and the other hand comes up as the one in the glass does
+        from: 22, to: 300,
+        does: [
+          { bones: TRUNK, turn: [5, 3, 0], side: 'own', hold: 0.75 },
+          { bones: HEAD, turn: [0, -2, 10], side: 'own', from: 0.02, hold: 0.75 },
+          { bones: /^handR$/, turn: [-30, 0, 0], side: 'own', from: 0.03, hold: 0.75 },
+          { bones: /^foreR$/, turn: [4, 0, 0], side: 'own', beats: 15, from: 0.03 },
+          { bones: /^armL$/, turn: [-24, 0, 5], side: 'own', from: 0.04, hold: 0.7 },
+          { bones: /^foreL$/, turn: [-46, 0, 0], side: 'own', from: 0.06, hold: 0.7 },
+          { bones: JAW, turn: [16, 0, 0], from: 0.03, hold: 0.7 },
+        ],
+      },
+      { // and it takes the strength out of his knees: he goes down before it, the paw sliding down the glass after him and his face last, still turned up to what is there
+        from: 46, to: 330,
+        does: [
+          { bones: HIPS, turn: [0, 0, 0], move: [0.02, -0.17, 0.02], side: 'own', hold: 0.75 },
+          { bones: TRUNK, turn: [6, 0, 5], side: 'own', from: 0.02, hold: 0.75 },
+          { bones: HEAD, turn: [-9, 0, 4], side: 'own', from: 0.03, hold: 0.75 },
+          { bones: /^armR$/, turn: [-6, 0, 0], side: 'own', from: 0.01, hold: 0.75 },
+        ],
+      },
+    ],
     run: [{ from: 0, to: 46, round: true, does: [ // he falls onto the left foot and is dragged up off it by the right
       { bones: HIPS, turn: [0, 0, 0], move: [0, -0.016, 0], side: 'own', beats: 1 },
       { bones: TRUNK, turn: [2, 0, -3.5], side: 'own', beats: 1, from: 0.03 },
@@ -166,8 +182,16 @@ export const MOTION: Motion = {
       { bones: HEAD, turn: [3, 0, -6], side: 'own', beats: 1, from: 0.1 },
     ] }],
   },
+  aside: [ // he does not step: he falls that way, doubled up and low, and has to throw an arm out at the end of it to stay on his feet
+    { bones: TRUNK, turn: [9, 0, 0], side: 'own', to: 0.95, hold: 0.45 },
+    { bones: HIPS, turn: [0, 0, 0], move: [0, -0.07, 0], side: 'own', to: 0.8, hold: 0.4 },
+    { bones: HEAD, turn: [8, 0, 0], side: 'own', from: 0.05, to: 0.6, hold: 0.3 },
+    { bones: ARM, turn: [-10, 0, 46], from: 0.42, to: 1, hold: 0.25 },
+    { bones: FORE, turn: [-16, 0, 0], from: 0.46, to: 1, hold: 0.2 },
+    { bones: TRUNK, turn: [0, 0, -9], from: 0.42, to: 1, hold: 0.25 },
+  ],
   hurt: { // rotten in every joint: what is struck flies loose and swings on, and he nearly goes over with it before he has hauled himself upright
-    give: 1.4, back: 0.75, damp: 0.5, pain: 0.6, guard: 1.4, looks: 0.25, slow: 1.05, clip: 0.4, knock: { far: 0.05, hz: 1.1, damp: 0.5, tilt: 3.5 },
+    give: 1.4, back: 0.75, damp: 0.5, pain: 0.6, guard: 0.8, draws: 0.25, looks: 0.25, slow: 1.05, clip: 0.4, knock: { far: 0.05, hz: 1.1, damp: 0.5, tilt: 3.5 },
     own: [
       { // the neck does not hold: the head goes over onto the far shoulder, lies there, and is thrown up again too far
         at: /^head$/, not: JAW, over: 1.6,
@@ -207,53 +231,60 @@ export const MOTION: Motion = {
           { bones: ARM, turn: [-14, 0, 6], side: 'far', from: 0.12, to: 0.9, hold: 0.4 },
         ],
       },
-      { // the shoulder drops as if nothing held it up, and he turns to it as to a thing he had forgotten
+      { // the shoulder drops as if nothing held it up, all of him hung over from it, the arm swinging from the one thread; and he turns to it as to a thing he had forgotten
         at: /^arm[LR]$/, over: 1.6,
         does: [
-          { bones: COLLAR, turn: [0, 14, -16], to: 0.85, hold: 0.5 },
-          { bones: TRUNK, turn: [0, 8, -8], from: 0.02, to: 0.9, hold: 0.45 },
-          { bones: HEAD, turn: [7, 9, -6], from: 0.12, to: 0.95, hold: 0.45 },
+          { bones: COLLAR, turn: [0, 14, -18], to: 0.85, hold: 0.55 },
+          { bones: TRUNK, turn: [3, 9, -12], from: 0.02, to: 0.9, hold: 0.5 },
+          { bones: ARM, turn: [18, 0, 0], beats: 2.5, from: 0.05, to: 0.95 },
+          { bones: HAND, turn: [20, 0, 0], beats: 4, from: 0.08, to: 0.9 },
+          { bones: HEAD, turn: [9, 12, 5], from: 0.12, to: 0.95, hold: 0.45 },
         ],
       },
-      { // struck lower down, it is brought up before his face
+      { // struck below the elbow it is flung wide, and what is below the elbow goes round like a flail on that; till the other paw has caught it
         at: /^fore[LR]$/, over: 1.6,
         does: [
-          { bones: ARM, turn: [-24, 0, 4], from: 0.08, to: 0.7, hold: 0.45 },
-          { bones: FORE, turn: [-42, 0, 0], from: 0.1, to: 0.74, hold: 0.45 },
-          { bones: HAND, turn: [22, 0, 0], beats: 2, from: 0.12, to: 0.8 },
-          { bones: TRUNK, turn: [8, -7, 3], to: 0.85, hold: 0.4 },
-          { bones: HEAD, turn: [9, 9, 0], from: 0.1, to: 0.95, hold: 0.45 },
+          { bones: ARM, turn: [-10, 0, 46], to: 0.7, hold: 0.5 },
+          { bones: FORE, turn: [34, 0, 26], beats: 2.5, from: 0.03, to: 0.72 },
+          { bones: HAND, turn: [26, 0, 0], beats: 4, from: 0.06, to: 0.9 },
+          { bones: TRUNK, turn: [2, 9, 8], to: 0.7, hold: 0.4 },
+          { bones: HEAD, turn: [4, 16, 0], from: 0.05, to: 0.95, hold: 0.5 },
+          { bones: ARM, turn: [-30, -24, 0], side: 'far', from: 0.36, to: 1, hold: 0.35 },
+          { bones: FORE, turn: [-52, -10, 0], side: 'far', from: 0.38, to: 1, hold: 0.35 },
         ],
       },
-      { // the paw is flung out, and flaps from the wrist
-        at: /^hand[LR]$/, over: 1.4,
+      { // the paw he takes up before his face, and stands bowed over that, as if he saw for the first time what it is that he has for a hand
+        at: /^hand[LR]$/, over: 1.7,
         does: [
-          { bones: ARM, turn: [4, 0, 24], from: 0.02, to: 0.72, hold: 0.4 },
-          { bones: FORE, turn: [-16, 0, 0], from: 0.06, to: 0.76, hold: 0.4 },
-          { bones: HAND, turn: [30, 0, 0], beats: 3, from: 0.06, to: 0.95 },
-          { bones: TRUNK, turn: [0, 5, 6], to: 0.8, hold: 0.35 },
-          { bones: HEAD, turn: [5, 14, 0], from: 0.08, to: 0.95, hold: 0.45 },
+          { bones: ARM, turn: [-40, -12, 4], from: 0.02, to: 0.84, hold: 0.55 },
+          { bones: FORE, turn: [-66, 0, 0], from: 0.03, to: 0.86, hold: 0.55 },
+          { bones: HAND, turn: [30, 0, 0], beats: 3, from: 0.04, to: 0.5 },
+          { bones: HAND, turn: [-26, 0, 0], from: 0.4, to: 0.95, hold: 0.5 },
+          { bones: TRUNK, turn: [7, -5, 4], to: 0.9, hold: 0.5 },
+          { bones: HEAD, turn: [13, 8, 4], from: 0.06, to: 0.95, hold: 0.5 },
+          { bones: ARM, turn: [14, 0, -12], side: 'far', from: 0.04, to: 0.85, hold: 0.4 },
         ],
       },
-      { // the leg folds, and he goes down over it on that side
+      { // the leg folds, and he goes down over it on that side, the paw on that side let down for the floor and the other thrown up
         at: /^thigh[LR]$/, over: 1.6,
         does: [
-          { bones: HIPS, turn: [0, 0, 0], move: [0.03, -0.075, -0.012], to: 0.92, hold: 0.4 },
-          { bones: TRUNK, turn: [6, 0, -9], from: 0.04, to: 0.92, hold: 0.4 },
-          { bones: HEAD, turn: [4, 0, 9], from: 0.12, hold: 0.35 },
-          { bones: ARM, turn: [-6, 0, -10], side: 'far', from: 0.06, to: 0.9, hold: 0.3 },
-          { bones: FORE, turn: [-18, 0, 0], side: 'far', from: 0.16, to: 0.96, hold: 0.3 },
+          { bones: HIPS, turn: [0, 0, 0], move: [0.045, -0.15, -0.015], to: 0.92, hold: 0.5 },
+          { bones: TRUNK, turn: [5, 0, -14], from: 0.02, to: 0.92, hold: 0.45 },
+          { bones: HEAD, turn: [4, 0, 15], from: 0.08, hold: 0.4 },
+          { bones: ARM, turn: [-6, 0, 26], from: 0.03, to: 0.9, hold: 0.45 },
+          { bones: ARM, turn: [-16, 0, -62], side: 'far', from: 0.02, to: 0.52, hold: 0.2 },
+          { bones: FORE, turn: [-24, 0, 0], side: 'far', beats: 2.5, from: 0.1, to: 0.9 },
         ],
       },
-      { // the foot is struck from under him: he pitches after it, his paws out to keep from falling
+      { // the foot is struck from under him: he pitches after it on his face, both paws out before him to fall on, and does not quite fall
         at: /^shin[LR]$/, over: 1.5,
         does: [
-          { bones: HIPS, turn: [0, 0, 0], move: [-0.02, -0.035, 0.03], to: 0.88, hold: 0.35 },
-          { bones: TRUNK, turn: [8, 0, 4], from: 0.03, to: 0.88, hold: 0.35 },
-          { bones: HEAD, turn: [-10, 0, 0], from: 0.1, to: 0.95, hold: 0.35 },
-          { bones: ARM, turn: [-34, 0, -4], from: 0.06, to: 0.9, hold: 0.35 },
-          { bones: FORE, turn: [-14, 0, 0], from: 0.12, to: 0.95, hold: 0.3 },
-          { bones: ARM, turn: [-24, 0, 0], side: 'far', from: 0.16, to: 0.98, hold: 0.3 },
+          { bones: HIPS, turn: [0, 0, 0], move: [-0.02, -0.06, 0.05], to: 0.88, hold: 0.45 },
+          { bones: TRUNK, turn: [17, 0, 3], from: 0.01, to: 0.88, hold: 0.45 },
+          { bones: HEAD, turn: [-24, 0, 0], from: 0.05, to: 0.95, hold: 0.45 },
+          { bones: ARM, turn: [-62, 0, 8], side: 'pair', from: 0.03, to: 0.9, hold: 0.4 },
+          { bones: FORE, turn: [-12, 0, 0], side: 'pair', beats: 2, from: 0.1, to: 0.95 },
+          { bones: HAND, turn: [-34, 0, 0], side: 'pair', from: 0.08, to: 0.9, hold: 0.4 },
         ],
       },
       { // he hobbles off it, all of him over the other
