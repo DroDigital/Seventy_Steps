@@ -70,5 +70,8 @@ if '--prove' in sys.argv:
     t = time.time(); was_noise(p, 1); t1 = time.time(); value_noise(p, 1); t2 = time.time(); was_cells(s, 1.0, 1); t3 = time.time(); cells(s, 1.0, 1); t4 = time.time()
     print(f'the same to the last bit; noise {t1-t:.3f} -> {t2-t1:.3f} s, cells {t3-t2:.3f} -> {t4-t3:.3f} s'); sys.exit(0)
 paint._value_noise, paint.Kit.cells = value_noise, cells
+import wear_ease  # (and the self-hit gate's loop compiled; NOEASE=1: a trial of the pictures alone)
+sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/work/fast'); os.environ.setdefault('SELFHIT_JOBS', '1'); import fasthit
+if os.environ.get('NOEASE'): wear_ease.ease = lambda name, raw, again=False: (raw, 'not eased')
 import wear
 wear.main()

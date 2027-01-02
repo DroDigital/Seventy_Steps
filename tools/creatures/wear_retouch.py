@@ -127,6 +127,11 @@ class Picture:
         fine = self._meaned(fine, much, q, wide)
         return fine / np.median(fine[self.laid])
 
+    def about(self, of, wide=0.06):
+        """The colour of the body about each place (`wide` of its height), of those texels that `of` says (0..1)."""
+        q, much = self.at[0], np.asarray(of, np.float32) * self.laid + 1e-4
+        return np.stack([self._meaned(self.ab[..., k], much, q, wide) for k in (0, 1)], -1)
+
     @staticmethod
     def _meaned(v, much, q, wide):
         """The mean of `v` over the body about each place, `wide` of its height across, each texel counting for as `much` as is said."""

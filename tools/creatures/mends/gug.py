@@ -39,12 +39,13 @@ def _trunk(p):
 
 
 def _hidden(p, q, horn):
-    """Behind the arms, in the fork of the legs and down the inside of them the generator saw no fur and smeared its brown over them; he lifts those arms over his
-    head. There the long fur of his back goes on, its locks hanging down."""
-    bare = ramp(0.80, 0.55, p.grain()) * (1.0 - horn) * ramp(0.03, 0.06, q[..., 1]) * ramp(0.72, 0.66, q[..., 1]) * ramp(-0.95, -0.70, p.at[1][..., 1])
+    """Behind the arms, in the fork of the legs and down the sides of them the generator saw little of its ape and smeared its brown over it; he lifts those arms
+    over his head, and his thigh is what one stands before. There the long fur of his back goes on, its locks hanging down, as light and as brown as what is
+    about them."""
+    bare = ramp(0.98, 0.74, p.grain(0.022)) * (1.0 - horn) * ramp(0.03, 0.06, q[..., 1]) * ramp(0.72, 0.66, q[..., 1]) * ramp(-0.95, -0.70, p.at[1][..., 1])
     down = lambda at, _: np.array([0.0, -1.0, 0.0]) + np.stack([0.25 * np.sign(at[:, 0]), 0.0 * at[:, 0], -0.15 * np.sign(at[:, 2])], 1)  # noqa: E731
-    light, colour = p.covered(bare > 0.0, BACK, down, wide=0.09, even=0.5, seed=5)
-    p.over(light, colour, bare)
+    light, _ = p.covered(bare > 0.0, BACK, down, wide=0.09, even=0.5, seed=5)
+    p.over(light, p.about((1.0 - bare) * (1.0 - horn)), bare)
 
 
 def _great_arm(p, q, along, arm):
