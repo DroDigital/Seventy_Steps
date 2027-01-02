@@ -61,9 +61,20 @@ export async function ready(page) {
   });
 }
 
+/**
+ * Nobody comes about (`x`, `z`) while the game is watched or listened to: whoever the land would put there (systems/population.ts) counts as killed since the last rest. Only sent away, they
+ * were put back at every look of the land and sent away again, five times a second: one of them drew breath each time in the recording of the walk (2027-01-02), and would have flickered in the film.
+ */
+export const alone = (page, x, z) => page.evaluate(async ([x, z]) => {
+  const { chunkContent } = await import('/src/world/chunks.ts');
+  const { chunkOf } = await import('/src/world/worldMap.ts');
+  for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) for (const s of chunkContent(chunkOf(x) + i, chunkOf(z) + k).spawns) window.game.overworld.killed.add(s.id);
+}, [x, z]);
+
 /** Stands the page in a view; it is still to be settled (tools/shot_page.mjs) before it is photographed. */
 export async function stand(page, name) {
   const view = viewOf(name);
+  await alone(page, ...(view.him ?? [view.eye[0], view.eye[1]]));
   await page.evaluate(async ({ view, lens }) => {
     const g = window.game;
     window.__cam = null;
@@ -76,7 +87,7 @@ export async function stand(page, name) {
     teleport(g, { x: him[0], z: him[1], yaw: CLAIM.bearing });
     g.ecs.c.health.get(g.player.id).immortal = true;
     window.world.update(him[0], him[1], 300000);
-    const gone = () => { // (they come with the land, and come again)
+    const gone = () => { // (whoever was there before, and whoever comes by another way than with the land)
       for (const id of [...g.ecs.c.brain.keys()]) if (id !== g.player.id) g.ecs.despawn(id);
     };
     gone();

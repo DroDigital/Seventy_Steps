@@ -16,7 +16,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { served } from './claim/places.mjs';
+import { alone, served } from './claim/places.mjs';
 import { blind, drawn, openGame, pageOptions, settle } from './shot_page.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -84,6 +84,7 @@ try {
   }, { step: num('--step', 2), hour: num('--hour', 0.4) });
   for (const subject of subjects) {
     const [kind, x, z, yaw = '0'] = subject.split(':');
+    await alone(page, Number(x), Number(z));
     await page.evaluate(async ({ x, z, yaw }) => {
       const g = window.game;
       window.__lens = false;
