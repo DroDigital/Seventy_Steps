@@ -4,7 +4,10 @@
  * sees it: each foot where it was set down, a head that looks round at him, a tail left behind in a turn, a hem. None of that is in a clip: a body's life lays it over
  * (docs/BOSS_MOTION.md), by where the body has been and whom it fights, and two that are played apart are never quite alike. So there is one. While he is near it, it goes a step at a
  * time with the simulation (systems/drawnPose.ts `holdAsDrawn`), which is given its parts in the body's own frame, and the picture draws it between the last two of those steps, on a
- * screen of any rate; further off, or while a scene has the world stand still, the picture takes it on by itself. No Three.js.
+ * screen of any rate; further off, or while a scene has the world stand still, the picture takes it on by itself, by steps of the same length.
+ *
+ * The picture only reads it. Whatever moves a body that holds the investigator off is told to it here, in the step it happens in: a blow that lands on it above all, which throws the part
+ * it meets and what hangs from it (2027-01-02: the drawing told it, at whichever picture came next, and the same fight on a screen of another rate went another way).
  */
 
 import type { Entity } from '../../core/ecs';
@@ -23,9 +26,12 @@ import type { DrawnBodies } from '../../systems/drawnPose';
 import { roomOf } from '../../systems/squeeze';
 import { seaTimeOf } from '../../systems/waterFall';
 import { beyondOf, pastSill } from './modelBeyond';
+import { createBlowReader, WOUNDS, type Blow } from './modelBlows';
 import type { CreatureModel } from './modelFormat';
-import { LEAPT, livingChains, livingPlayer, playInput, seedOf, type Standing } from './modelLiving';
+import { knockLoose } from './modelKnock';
+import { LEAPT, livingChains, livingPlayer, playInput, seedOf, woundOf, type Standing } from './modelLiving';
 import { loadedModel } from './modelLoad';
+import { chars, facing, meets, sideFrom } from './modelMeets';
 import { morphNames } from './modelMorphs';
 import type { ModelPlayer } from './modelPlayer';
 import { bonesBetween, boneMatrices, copyPose, createPose, createScratch, mixPose, pointOn, type ChainState, type Pose, type PoseScratch } from './modelPose';
@@ -109,6 +115,7 @@ interface Living {
   frame: number; // the step of the simulation it was last posed in
   caps: Float32Array;
   voice: number; // how loud its voice sounds, as the picture last had it
+  blows: { blow: Blow; at: number }[]; // what has struck it since it was last posed
   marks: { name: string; clip: string; rest?: boolean; at: number }[]; // the markers it has passed since it was last drawn
   mark(name: string, clip: string, rest?: boolean): void;
 }
@@ -136,7 +143,8 @@ export interface LivingBodies extends DrawnBodies {
 
 const TICK = 1 / SIM.hz;
 const SAME = 1e-4; // seconds: no later than it was posed at
-const STALE = 0.25; // seconds after which a step nobody saw is not heard any more
+const OWED = 12; // steps that the picture takes it on by, one after another, where the simulation has not; more than so many, and it was out of sight, and is taken up where it is
+const STALE = 0.25; // seconds after which a step nobody saw is not heard any more, nor a blow answered
 
 /** The creature an entity is, by what it is drawn as (systems/creatures.ts `creatureModel`). */
 function creatureOf(g: Game, e: Entity): EntityDef | undefined {
@@ -162,6 +170,18 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel 
   g.events.on('BossPhase', ({ entity, phase }) => { // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8), the phase's own where it has one (`phase@2`)
     if (phase > 0 && g.ecs.c.fight.has(entity)) bodies.get(entity)?.player.act('phase', begun(entity), phase);
   });
+  const reader = createBlowReader(g);
+  g.events.on('Hit', (e) => {
+    const b = bodies.get(e.target);
+    const [t, a] = [g.ecs.c.transform.get(e.target), g.ecs.c.transform.get(e.attacker)];
+    if (!b || !t || e.outcome === 'dodged' || e.lingering) return;
+    if (a) b.player.hurt(sideFrom(t, a), seaTimeOf(g));
+    const blow = b.player.wound && WOUNDS.has(e.outcome) && e.damage > 0 ? reader.read(e.attacker, e.target, e.outcome, e.damage) : null;
+    if (blow) b.blows.push({ blow, at: seaTimeOf(g) });
+  });
+  g.events.on('BoltLanded', (e) => {
+    if (e.on === 'body' && e.fire) for (const [id, b] of bodies) chars(g, id, b.blows.at(-1)?.blow, e.at);
+  });
   const bidden = new Map<Entity, { act: string; at: number }>(); // what a body was bid before it was first posed (Ghatanothoa comes up out of the floor as his scene opens, maybe on the frame he is made)
   g.events.on('BodyAct', ({ entity, act }) => {
     const b = bodies.get(entity);
@@ -184,7 +204,7 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel 
     const marks: Living['marks'] = [];
     const b: Living = {
       model, def, player: livingPlayer(model, bodyOf(def).height, seed), chains: livingChains(model, seed), press: def.squeeze && createPress(model, def.squeeze), was: stood(n), now: stood(n), pose: createPose(n),
-      x: Infinity, z: 0, yaw: 0, frame: -Infinity, caps: new Float32Array(capsOf(model).part.length * 7), voice: had?.voice ?? 0, marks,
+      x: Infinity, z: 0, yaw: 0, frame: -Infinity, caps: new Float32Array(capsOf(model).part.length * 7), voice: had?.voice ?? 0, blows: [], marks,
       mark: (name, clip, rest) => void marks.push({ name, clip, rest, at: b.now.time }),
     };
     if (fight && fight.phase > 0 && fight.phasedAt !== undefined) b.player.act('phase', begun(e), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
@@ -195,10 +215,24 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel 
     return b;
   };
 
+  /** What has struck it is met against it as it stood, and told to it: the part it met is thrown, and what hangs loose about that is knocked. */
+  const answers = (b: Living, time: number): void => {
+    const { model, now } = b;
+    const place = { x: now.x, y: now.y, z: now.z, yaw: b.yaw, scale: bodyOf(b.def).height / model.height };
+    for (const { blow, at } of b.blows.splice(0)) {
+      const hit = time - at < STALE ? meets(model, now.mats, place.scale, blow) : null;
+      if (!hit) continue;
+      const from = facing(blow, hit);
+      const told = woundOf(model, place, blow, hit, from.at, from.out);
+      b.player.wound?.(told);
+      knockLoose(model, b.chains, place, told);
+    }
+  };
   /** Poses it as it stands at `d`, at `time`. */
   const goOn = (b: Living, d: Standing, time: number): void => {
     const { model } = b;
     const first = b.now.time === -Infinity;
+    if (!first) answers(b, time);
     const dt = first ? 0.1 : Math.min(0.1, Math.max(0, time - b.now.time));
     if (!first && time - b.now.time > 0.2) { // (nobody has seen it for a while: however far it has gone since, it takes that up from a stand)
       [b.x, b.z, b.yaw] = [d.x, d.z, d.yaw];
@@ -226,6 +260,7 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel 
       for (const k of ['wq', 'wp', 'ws'] as const) was.bones[k].set(now.bones[k]);
       was.mats.set(now.mats);
       [was.x, was.y, was.z] = [d.x, d.y, d.z];
+      if (first) was.time = now.time; // (or the way between the two is endless, and no number says how far along it a picture is)
     }
     [b.x, b.z, b.yaw] = [d.x, d.z, d.yaw];
   };
@@ -266,7 +301,10 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel 
       const b = livingOf(d.id);
       if (!b) return undefined;
       b.voice = d.voice ?? 0;
-      if (time > b.now.time + SAME || b.x === Infinity) goOn(b, d, time); // (the simulation has not: it is far off, or the world stands still; or it was put somewhere else since)
+      const ends = seaTimeOf(g) + TICK; // (the end of the step this picture is of: as far as the simulation would have taken it)
+      const owed = Math.round((ends - b.now.time) / TICK);
+      if (time < ends + SAME && owed > 1 && owed <= OWED) for (let i = owed - 1; i > 0; i--) goOn(b, d, ends - i * TICK);
+      if (time > b.now.time + SAME || b.x === Infinity) goOn(b, d, Math.max(time, ends)); // (the simulation has not: it is far off, or the world stands still; or it was put somewhere else since)
       const w = share(b, time);
       mixPose(b.was.pose, b.now.pose, w, b.pose);
       for (const m of b.marks.splice(0)) if (time - m.at < STALE) marker(m.name, m.clip, m.rest);

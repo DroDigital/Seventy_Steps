@@ -42,8 +42,9 @@ import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel } from './modelLoad';
 import type { LivingBodies } from './livingBodies';
 import { knockLoose } from './modelKnock';
+import { sideFrom } from './modelMeets';
 import { livingChains, livingPlayer, playInput, seedOf, woundOf } from './modelLiving';
-import { OWN_STEP, risesOnItsOwn, type HurtSide, type ModelPlayer, type PlayInput } from './modelPlayer';
+import { OWN_STEP, risesOnItsOwn, type ModelPlayer, type PlayInput } from './modelPlayer';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { globesOf, layEchoes } from './modelGlobes';
@@ -169,11 +170,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   g.events.on('Hit', (e) => {
     const body = bodies.get(e.target);
     const [t, a] = [g.ecs.c.transform.get(e.target), g.ecs.c.transform.get(e.attacker)];
-    if (!body || body.swarm || !t || !a || e.outcome === 'dodged' || e.lingering) return; // (a swarm's members flinch where the blow lands among them: modelSwarm.ts)
-    const [dx, dz] = [a.pos.x - t.pos.x, a.pos.z - t.pos.z];
-    const [ahead, right] = [Math.sin(t.yaw) * dx + Math.cos(t.yaw) * dz, -Math.cos(t.yaw) * dx + Math.sin(t.yaw) * dz];
-    const side: HurtSide = Math.abs(ahead) >= Math.abs(right) ? (ahead >= 0 ? 'front' : 'back') : right >= 0 ? 'right' : 'left';
-    body.player.hurt(side, time, body.beside);
+    if (!body || body.swarm || living?.has(e.target) || !t || !a || e.outcome === 'dodged' || e.lingering) return; // (one that is played for the simulation is told there: livingBodies.ts) (a swarm's members flinch where the blow lands among them: modelSwarm.ts)
+    body.player.hurt(sideFrom(t, a), time, body.beside);
   });
   /** When the act of a fight's change of phase begins (systems/fightPhase.ts), in the views' seconds. */
   const actsAt = (f: Fight): number => time + (actBegins(f) - f.frames) / SIM.hz;
@@ -356,7 +354,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       let pose = live ? live.pose : body.player.update(input, hear);
       seated.follow(d.id, d.cid, d.x, d.z, input);
       if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest
-        if (import.meta.env.DEV) console.warn('creature model: a pose that is not a number', JSON.stringify(input), JSON.stringify(body.player.state));
+        if (import.meta.env.DEV) console.warn('creature model: a pose that is not a number', model.id, JSON.stringify(input), JSON.stringify(body.player.state));
         body.player = livingPlayer(model, bodyOf(d.def).height, input.seed);
         pose = body.player.update(input, hear);
       }
@@ -471,7 +469,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         stepStruck(body.struck, dt);
         pose = layStruck(body.struck, frameOf(model, plan), model, pose, !input.aloft);
       }
-      const met: GoreContext['met'] = wound && ((...blow) => {
+      const met: GoreContext['met'] = live ? undefined : wound && ((...blow) => { // (what is played for the simulation as well was told of it in the step it was struck in: livingBodies.ts)
         const told = woundOf(model, place, ...blow);
         wound(told);
         knockLoose(model, body.chains, place, told);
