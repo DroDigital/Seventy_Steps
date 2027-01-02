@@ -50,7 +50,7 @@ export function createPhialMotion() {
     /** It takes hold of him this moment. */
     takes(): void {
       if (to.fill <= 0) now.fill = 0; // (the same stuff goes on as what has hold of him)
-      Object.assign(now, { took: 0, lit: Math.min(now.lit, 0.25), rest: Math.max(now.was, now.rest) });
+      Object.assign(now, { took: 0, seen: Math.max(now.seen, M.springs), lit: Math.min(now.lit, 0.25), rest: Math.max(now.was, now.rest) });
     },
     /** Nothing is left of it, or a dose has ended it: it runs dry and goes. */
     leaves(): void {

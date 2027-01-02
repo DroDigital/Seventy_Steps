@@ -125,13 +125,18 @@ describe('the gauges on the page', () => {
     root.style.display = 'none';
     for (let t = 1000; t < 6000; t += 16) phials.draw(t);
     root.style.display = '';
-    row.set({ fill: 0, left: 1 });
-    row.takes();
+    row.set({ fill: 0.5, left: 0 });
     phials.draw(6000);
     expect(frame().seen).toBeLessThan(0.05);
-    expect(frame().took).toBeLessThan(0.05);
+    expect(frame().fill).toBeLessThan(0.05);
+    root.style.display = 'none';
     phials.draw(6040);
-    expect(frame().seen).toBeLessThan(0.5);
+    root.style.display = '';
+    row.set({ fill: 0, left: 1 });
+    row.takes();
+    phials.draw(16000);
+    expect(frame().took).toBeLessThan(0.05);
+    expect(frame().seen, 'what takes hold at one blow is there with its flash').toBeGreaterThan(0.6);
   });
 
   it('a gauge that stood before the canvas could be drawn on fades into it', () => {
