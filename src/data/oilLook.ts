@@ -36,10 +36,10 @@ export interface OilLook {
 }
 
 export const OIL_LOOK: Readonly<Record<BladeOilId, OilLook>> = {
-  leech: { rgb: [0.36, 0.045, 0.024], deep: [0.13, 0.018, 0.012], growth: { n: 9, long: [0.03, 0.055], wide: [0.0052, 0.0085], edgy: 1 }, hang: { n: 7, long: [0.05, 0.12], takes: [1.4, 3.2], thick: [0.0014, 0.0062] }, breath: [0, 0], creep: -0.03 },
-  aconite: { rgb: [0.69, 0.63, 0.75], deep: [0.8, 0.77, 0.79], growth: { n: 84, long: [0.0035, 0.008], wide: [0.0042, 0.0105], edgy: 2 }, hang: { n: 3, long: [0.02, 0.045], takes: [1.1, 2.4], thick: [0.0012, 0.005] }, breath: [1.4, 3], creep: 0.006 },
-  phosphorus: { rgb: [0.86, 0.94, 0.62], deep: [0.46, 0.42, 0.3], growth: { n: 30, long: [0.018, 0.05], wide: [0.004, 0.0085], edgy: 2.5 }, hang: { n: 3, long: [0.02, 0.05], takes: [1.2, 2.6], thick: [0.0022, 0.006] }, breath: [15, 3.2], creep: 0.004 },
-  rime: { rgb: [0.76, 0.87, 0.95], deep: [0.45, 0.58, 0.69], growth: { n: 120, long: [0.014, 0.068], wide: [0.0018, 0.0046], edgy: 4 }, hang: { n: 5, long: [0.008, 0.018], takes: [0.5, 1.1], thick: [0.001, 0.0044] }, breath: [13, 2.2], creep: 0 },
+  leech: { rgb: [0.37, 0.05, 0.024], deep: [0.16, 0.0225, 0.012], growth: { n: 9, long: [0.03, 0.055], wide: [0.0052, 0.0085], edgy: 1 }, hang: { n: 7, long: [0.05, 0.12], takes: [1.4, 3.2], thick: [0.0014, 0.0062] }, breath: [0, 0], creep: -0.03 },
+  aconite: { rgb: [0.76, 0.73, 0.88], deep: [0.86, 0.845, 0.87], growth: { n: 90, long: [0.0045, 0.0095], wide: [0.0048, 0.012], edgy: 2 }, hang: { n: 3, long: [0.02, 0.045], takes: [1.1, 2.4], thick: [0.0012, 0.005] }, breath: [1.4, 3], creep: 0.006 },
+  phosphorus: { rgb: [0.84, 0.93, 0.76], deep: [0.5, 0.47, 0.36], growth: { n: 30, long: [0.018, 0.05], wide: [0.004, 0.0085], edgy: 2.5 }, hang: { n: 3, long: [0.02, 0.05], takes: [1.2, 2.6], thick: [0.0022, 0.006] }, breath: [34, 2.4], creep: 0.004 },
+  rime: { rgb: [0.76, 0.87, 0.95], deep: [0.45, 0.58, 0.69], growth: { n: 150, long: [0.016, 0.09], wide: [0.0022, 0.0056], edgy: 4 }, hang: { n: 5, long: [0.008, 0.018], takes: [0.5, 1.1], thick: [0.001, 0.0044] }, breath: [26, 1.9], creep: 0 },
   moontree: { rgb: [0.79, 0.72, 0.88], deep: [0.706, 0.537, 0.847], growth: { n: 10, long: [0.005, 0.008], wide: [0.0045, 0.0075], edgy: 1.5 }, hang: { n: 2, long: [0.03, 0.07], takes: [2.4, 4.2], thick: [0.001, 0.0055] }, breath: [2.2, 2], creep: 0.003 },
 };
 /** The length of a blade the numbers above are for: a razor wears fewer of each, and smaller. */
@@ -60,8 +60,8 @@ export const COAT_FX = {
 export const OIL_FIRE = {
   catches: 16, // the share of the way a second at which it comes up...
   dies: 2.4, // ...and goes down after
-  tongues: 11, // flames along a blade of `OIL_PER`
-  tall: [0.1, 0.27], // from the hand's end to the point
+  tongues: 13, // flames along a blade of `OIL_PER`
+  tall: [0.12, 0.3], // from the hand's end to the point
   laid: 0.55, // after the cloth has come off: seconds it burns of itself
   light: { rgb: [0.84, 1, 0.66] as Rgb, rest: 0.22, range: 3, fire: [1, 0.86, 0.56] as Rgb, blow: 1.5, far: 6.5 },
   rain: 0.55, // what of it is left in the rain
@@ -70,15 +70,15 @@ export const OIL_FIRE = {
 /** The blade seen again in the sap of the moon tree: how late each of the two is, how far it strays when nothing moves (radians about the grip), and how much of it is there. */
 export const OIL_LATE = {
   lag: [0.075, 0.16],
-  strays: [0.05, 0.085],
-  there: [0.62, 0.36],
+  strays: [0.085, 0.15],
+  there: [1, 0.72],
   rgb: [0.79, 0.73, 0.87] as Rgb,
 } as const;
 
 /** The track of a blow with each on the steel (render/swingTrails.ts): seconds it lasts, how thick it is laid, metres a second squared it falls (under 0 it rises). */
 export const OIL_TRAIL: Readonly<Record<BladeOilId, { life: number; alpha: number; falls: number }>> = {
   leech: { life: 0.36, alpha: 0.95, falls: 3.2 },
-  aconite: { life: 0.42, alpha: 0.72, falls: 0.9 },
+  aconite: { life: 0.42, alpha: 1, falls: 0.9 },
   phosphorus: { life: 0.34, alpha: 1, falls: -2.2 },
   rime: { life: 0.55, alpha: 0.8, falls: 1.5 },
   moontree: { life: 0.42, alpha: 0.85, falls: 0 },

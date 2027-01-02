@@ -14,7 +14,7 @@ export interface SteelPlace {
 }
 
 export interface BladeSteel {
-  /** Its skin: `position`, `normal` (its own faces'), `aOut` (the way it is pushed out, one for all that meet at a point, so that it does not tear) and `aOn` (along, edge, metres along, which side). */
+  /** Its skin: `position`, `normal` (its own faces'), `aOut` (the way it is pushed out, one for all that meet at a point, so that it does not tear) and `aOn` (along; edge; metres along; which side, +1 or −1, times one more than how far across). */
   readonly skin: THREE.BufferGeometry;
   readonly long: number; // metres
   readonly twoEdged: boolean;
@@ -57,7 +57,7 @@ function steelOf(geo: THREE.BufferGeometry, from: number, to: number): Tri[] {
   for (let i = 0; i < count; i += 3) {
     const c = [at(i), at(i + 1), at(i + 2)].map((k) => ({ p: new THREE.Vector3().fromBufferAttribute(p, k), n: new THREE.Vector3().fromBufferAttribute(n, k) }));
     const middle = (c[0].p.y + c[1].p.y + c[2].p.y) / 3;
-    if ((gloss && gloss.getX(at(i)) < GLOSS) || middle > from + 0.004 || middle < to - 0.01) continue;
+    if ((gloss && gloss.getX(at(i)) < GLOSS) || middle > from - 0.006 || middle < to - 0.01) continue;
     out.push(c as unknown as Tri);
   }
   return out;
@@ -82,10 +82,13 @@ function finer(tris: readonly Tri[], most: number): Tri[] {
   return out;
 }
 
-const keyOf = (p: THREE.Vector3): string => `${Math.round(p.x * 20000)},${Math.round(p.y * 20000)},${Math.round(p.z * 20000)}`;
+/** A number for a place, to the twentieth of a millimetre, within a metre and a half of the hand. */
+const keyOf = (p: THREE.Vector3): number => ((Math.round(p.x * 20000) + 32768) * 65536 + Math.round(p.y * 20000) + 32768) * 65536 + Math.round(p.z * 20000) + 32768;
 
-function build(geo: THREE.BufferGeometry, from: number, to: number): BladeSteel {
-  const raw = steelOf(geo, from, to);
+function build(geo: THREE.BufferGeometry, [nearest, farthest]: readonly [number, number]): BladeSteel {
+  const raw = steelOf(geo, nearest, farthest);
+  const ys = raw.flatMap((t) => [t[0].p.y, t[1].p.y, t[2].p.y]);
+  const [from, to] = ys.reduce(([a, b], y) => [Math.max(a, y), Math.min(b, y)], [-Infinity, Infinity]); // (where it truly begins and ends)
   const long = from - to;
   const row = (y: number): number => Math.min(ROWS - 1, Math.max(0, Math.round(((from - y) / long) * (ROWS - 1))));
   // How far it reaches to either side of its line, all along it.
@@ -140,11 +143,16 @@ function build(geo: THREE.BufferGeometry, from: number, to: number): BladeSteel 
 
   const n = fine.length * 3;
   const [pos, nor, out, on] = [new Float32Array(n * 3), new Float32Array(n * 3), new Float32Array(n * 3), new Float32Array(n * 4)];
-  const met = new Map<string, THREE.Vector3>();
+  const met = new Map<number, THREE.Vector3>();
   const [e1, e2, face] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   for (const t of fine) {
     face.crossVectors(e1.subVectors(t[1].p, t[0].p), e2.subVectors(t[2].p, t[0].p));
-    for (const c of t) (met.get(keyOf(c.p)) ?? met.set(keyOf(c.p), new THREE.Vector3()).get(keyOf(c.p))!).add(face);
+    for (const c of t) {
+      const key = keyOf(c.p);
+      const way = met.get(key);
+      if (way) way.add(face);
+      else met.set(key, face.clone());
+    }
   }
   for (const v of met.values()) v.normalize();
   const areas = new Float32Array(fine.length);
@@ -155,7 +163,7 @@ function build(geo: THREE.BufferGeometry, from: number, to: number): BladeSteel 
       c.p.toArray(pos, v * 3);
       c.n.toArray(nor, v * 3);
       met.get(keyOf(c.p))!.toArray(out, v * 3);
-      on.set([(from - c.p.y) / long, edgeAt(across(c.p)), from - c.p.y, c.n.x >= 0 ? 1 : -1], v * 4);
+      on.set([(from - c.p.y) / long, edgeAt(across(c.p)), from - c.p.y, (c.n.x >= 0 ? 1 : -1) * (1 + across(c.p))], v * 4);
     });
   });
   const skin = new THREE.BufferGeometry();
@@ -236,5 +244,5 @@ const read = new WeakMap<readonly number[], BladeSteel>();
 
 /** The steel of the weapon drawn with `geo`, which lies over `span` along it (data/ailLook.ts `BLADE_SPAN`, one to a weapon). Read once for all who carry one. */
 export function bladeSteel(geo: THREE.BufferGeometry, span: readonly [number, number]): BladeSteel {
-  return read.get(span) ?? read.set(span, build(geo, span[0], span[1])).get(span)!;
+  return read.get(span) ?? read.set(span, build(geo, span)).get(span)!;
 }

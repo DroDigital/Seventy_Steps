@@ -1,12 +1,13 @@
 /** What is seen of the afflictions on a body (render/ailShown.ts) and of an oil on a blade (render/bladeCoat.ts): how it comes, stands and goes (docs/AFFLICTIONS.md §2, §4). */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AFFLICTION_IDS } from '../src/data/afflictions';
-import { AIL_EASE, BLADE_SPAN, COAT_FX, OIL_LOOK } from '../src/data/ailLook';
+import { AIL_EASE, BLADE_SPAN } from '../src/data/ailLook';
+import { COAT_FX, OIL_LOOK } from '../src/data/oilLook';
 import { BLADE_OIL_IDS, COATING } from '../src/data/bladeOils';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { WEAPONS } from '../src/data/weapons';
 import { ailsKept, ailsOn, ailTarget, clearAils, fadeAils, goneOf, layAils, stepAils } from '../src/render/ailShown';
-import { clothAt, oilShare } from '../src/render/bladeCoat';
+import { clothAt, oilDry, oilShare } from '../src/render/bladeCoat';
 import { GORE_SETTING } from '../src/render/blood';
 import { SKIN_AIL, SKIN_HEADER } from '../src/render/shaders/skinRow';
 import { cure, fullOf, load } from '../src/systems/afflictions';
@@ -143,11 +144,17 @@ describe('an oil on a blade', () => {
     expect(clothAt(PLAYER_MOVES.coat.item!)).toBe(1);
   });
 
-  it('is fresh at first, thins over its minute, and flickers only as the last of it goes', () => {
-    expect(oilShare(COATING.frames, 0)).toBe(1);
-    for (let left = COATING.frames; left > COATING.dry + 60; left -= 60) expect(oilShare(left, 3)).toBeGreaterThan(oilShare(left - 60, 8));
-    const seen = Array.from({ length: 60 }, (_, i) => oilShare(COATING.dry / 2, i / 60));
-    expect(Math.max(...seen) - Math.min(...seen), 'a flicker to be seen').toBeGreaterThan(0.08);
-    expect(Math.min(...seen), 'never gone before its time').toBeGreaterThan(0.1);
+  it('is fresh at first, thins over its minute, and dries in its last seconds, with no jump anywhere', () => {
+    expect(oilShare(COATING.frames)).toBe(1);
+    expect(oilDry(COATING.frames)).toBe(0);
+    expect(oilDry(COATING.dry)).toBe(0);
+    expect(oilDry(0)).toBe(1);
+    for (let left = COATING.frames; left > 0; left--) {
+      const fell = oilShare(left) - oilShare(left - 1);
+      expect(fell, `${left} left`).toBeGreaterThan(0);
+      expect(fell, `${left} left`).toBeLessThan(0.002);
+    }
+    const [dry, before] = [oilShare(COATING.dry) - oilShare(0), oilShare(2 * COATING.dry) - oilShare(COATING.dry)];
+    expect(dry, 'the last ten seconds take more than any ten before').toBeGreaterThan(before * 3);
   });
 });

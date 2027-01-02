@@ -25,6 +25,7 @@ export interface CoatMoves {
   crept: number; // metres along the steel
   burns: number; // 0..1
   hangs: number; // how far its point hangs down, -1 up, 1 down
+  leans: number; // and how far its edge does
 }
 
 export interface CoatView {
@@ -168,7 +169,7 @@ export function createCoatView(weapon: THREE.Mesh, span: readonly [number, numbe
       if (grows !== o.oil) growth.geometry = growthOf(steel, (grows = o.oil));
       given.uOilNow.value.set(BLADE_OIL_IDS.indexOf(o.oil), o.share, o.there, o.dry);
       given.uOilBand.value.set(o.from, o.ran, o.worn, o.since);
-      given.uOilMove.value.set(m.crept, m.burns, m.hangs, 0);
+      given.uOilMove.value.set(m.crept, m.burns, m.hangs, m.leans);
       film.visible = o.oil !== 'moontree';
       growth.visible = true;
       if (o.oil === 'moontree') again(o, time);

@@ -12,6 +12,8 @@ import { fogCurtain } from '../src/render/bossFog';
 import { buildFigure } from '../src/render/figures';
 import { createFoeLootViews } from '../src/render/foeLootViews';
 import { footMesh, footOf } from '../src/render/glassGround';
+import { createCoatView } from '../src/render/oils/coatView';
+import { createHanging } from '../src/render/oils/hanging';
 import { asksOf, kindsAhead, peopleAhead } from '../src/render/kindsAhead';
 import { lies, programOf, type Ask } from '../src/render/programsAhead';
 import { createWorldScene, type WorldScene } from '../src/render/worldScene';
@@ -93,6 +95,16 @@ describe('every kind of surface that stands in the world', () => {
     createFoeLootViews(scene, createGame(), { particles: { spawn: () => undefined } as never, audio: { recipe: () => undefined, sampleAt: () => undefined } as never });
     expect(scene.children.length).toBeGreaterThan(2);
     expect(late(scene)).toEqual([]);
+  });
+
+  it('so is all that lies on an oiled blade, and hangs from it, and the blade seen late (render/oils)', () => {
+    const weapon = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.9, 0.004), new THREE.ShaderMaterial());
+    const view = createCoatView(weapon, [-0.1, -0.4]);
+    view.draw({ oil: 'moontree', there: 1, share: 1, dry: 0, from: 0, ran: 1, worn: 0, since: 9, weapon, span: [-0.1, -0.4], cutting: false }, { crept: 0, burns: 0, hangs: 0, leans: 0 }, 1);
+    const all = new THREE.Group().add(...weapon.children, createHanging(view.given).mesh);
+    expect(all.children).toHaveLength(4);
+    all.traverse((o) => void (o.visible = true));
+    expect(late(all)).toEqual([]);
   });
 
   it('so is the far land, and what goes upon the sea, whose bodies come as a realm is neared', async () => {

@@ -198,7 +198,7 @@ async function onBody(page, name, his) {
 }
 
 /** `oil` on the weapon in his hand, the move `move` at frame `f`, from close by. */
-const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weapon, oil, move, f, close, far, turn, zoom, steel }) => {
+const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weapon, oil, move, f, close, far, turn, zoom, steel, strike }) => {
   const g = window.game, c = g.ecs.c, p = g.player;
   const id = p.id;
   if (!p.arms.includes(weapon)) (p.arms.push(weapon), (p.reinforced[weapon] ??= 0));
@@ -207,13 +207,12 @@ const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weap
   p.bladeOil = oil;
   const a = c.actor.get(id);
   if (move !== 'coat') p.coats = { [weapon]: { oil, left: close.left } };
-  else p.coats = {};
   const t = c.transform.get(id);
   const its = window.__its && c.transform.get(window.__its);
-  if (its) { its.pos.x = its.prev.x = t.pos.x + 30; its.pos.z = its.prev.z = t.pos.z - 26; }
+  if (its) { its.pos.x = its.prev.x = t.pos.x + (strike ? Math.sin(t.yaw) * strike : 30); its.pos.z = its.prev.z = t.pos.z + (strike ? Math.cos(t.yaw) * strike : -26); }
   a.guard = !move && close.guard;
   if (move) {
-    if (a.move !== move || a.frame > f) { Object.assign(a, { move: null, frame: 0, hitstop: 0 }); await window.__on(0.4); window.__ail.startMove(a, move); if (move === 'coat') p.cloth = oil; }
+    if (a.move !== move || a.frame > f) { Object.assign(a, { move: null, frame: 0, hitstop: 0 }); await window.__on(0.4); if (move === 'coat') (p.coats = {}, await window.__on(0.4)); window.__ail.startMove(a, move); if (move === 'coat') p.cloth = oil; }
     while (a.move === move && a.frame < f) await window.__on(Math.min(3, f - a.frame) / 60);
   } else { Object.assign(a, { move: null, frame: 0 }); await window.__on(close.settle); a.guard = close.guard; }
   window.__stand(t.pos.x, t.pos.y, t.pos.z, t.yaw + turn, close.d * far, 1.45, close.aim, close.fov);
@@ -222,7 +221,7 @@ const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weap
     if (at) window.__eye = { pos: [0, 1, 2].map((i) => at.mid[i] + at.side[i] * steel), at: at.mid, fov: 42 };
   }
   return window.__take(zoom);
-}, { weapon, oil, move, f, close, far, turn, zoom, steel: Number(flag('--steel', '0')) });
+}, { weapon, oil, move, f, close, far, turn, zoom, steel: Number(flag('--steel', '0')), strike: Number(flag('--strike', '0')) });
 
 const { page, close } = await openFx(base, mode === 'foe' ? args[2].split(',')[0] : 'ghoul', { variant: flag('--variant', '') });
 if (mode === 'foe') {

@@ -59,7 +59,7 @@ export function createBladeFx(g: Game, fx: Particles, scene: THREE.Scene): Blade
     const view = had?.view ?? createCoatView(o.weapon, o.span);
     const hang = had?.hang ?? createHanging(view.given);
     if (!had) scene.add(hang.mesh);
-    const s: Seen = { view, hang, moves: { crept: 0, burns: 0, hangs: 0 }, tip: new THREE.Vector3(), fast: new THREE.Vector3(), at: time };
+    const s: Seen = { view, hang, moves: { crept: 0, burns: 0, hangs: 0, leans: 0 }, tip: new THREE.Vector3(), fast: new THREE.Vector3(), at: time };
     seen.set(o, s);
     return s;
   }
@@ -108,10 +108,10 @@ export function createBladeFx(g: Game, fx: Particles, scene: THREE.Scene): Blade
     const p = on(o, s, 0.05, 1);
     const [vx, vy, vz] = goes(s, place.along, 0.12);
     const common = { x: p.x, y: p.y, z: p.z, rot: rand(0, 6), spin: rand(-0.7, 0.7) };
-    if (o.oil === 'phosphorus') fx.spawn({ ...common, vx: vx + rand(-0.1, 0.1), vy: vy + rand(-0.34, -0.12), vz: vz + rand(-0.1, 0.1), life: rand(0.8, 1.5), size: rand(0.035, 0.06), grow: 4.2, color: mixRgb(SMOKE, [0.8, 0.95, 0.6], 0.25), colorEnd: SMOKE, alpha: 0.24 + 0.14 * s.moves.burns, shape: 'wisp', drag: 0.7 }); // (heavy, and white: it lies down the steel and off it)
+    if (o.oil === 'phosphorus') fx.spawn({ ...common, vx: vx + rand(-0.1, 0.1), vy: vy + rand(-0.34, -0.12), vz: vz + rand(-0.1, 0.1), life: rand(0.7, 1.4), size: rand(0.035, 0.07), grow: 3.6, color: SMOKE, colorEnd: scaleRgb(SMOKE, 0.8), alpha: 0.26 + 0.16 * s.moves.burns, shape: 'wisp', thick: Math.random(), drag: 0.7 }); // (heavy, and white: it lies down the steel and off it)
     else if (o.oil === 'rime') {
       if (Math.random() < 0.3) fx.spawn({ ...common, vx: vx + rand(-0.12, 0.12), vy: vy + rand(-0.35, -0.05), vz: vz + rand(-0.12, 0.12), life: rand(0.5, 1), size: rand(0.009, 0.016), color: PALE, glow: true, shape: 'spark', gravity: 0.7, wander: 1, hold: 0.4 });
-      else fx.spawn({ ...common, vx: vx + rand(-0.05, 0.05), vy: vy + rand(-0.5, -0.24), vz: vz + rand(-0.05, 0.05), life: rand(0.7, 1.2), size: rand(0.045, 0.075), grow: 3.4, color: COLD, alpha: 0.17, shape: 'wisp', drag: 0.5 });
+      else fx.spawn({ ...common, vx: vx + rand(-0.05, 0.05), vy: vy + rand(-0.5, -0.24), vz: vz + rand(-0.05, 0.05), life: rand(0.7, 1.2), size: rand(0.035, 0.07), grow: 3.6, color: COLD, alpha: 0.24, shape: 'wisp', thick: Math.random(), drag: 0.5 });
     } else if (o.oil === 'aconite') {
       if (o.dry > 0) fx.spawn({ ...common, vx: vx + rand(-0.1, 0.1), vy: vy + rand(-0.2, 0.05), vz: vz + rand(-0.1, 0.1), life: 1.3, size: rand(0.012, 0.026), color: DUST, shape: 'shard', spin: rand(-7, 7), gravity: 2.4, drag: 2.2, floor: ground(p.x, p.z) + 0.01, bounce: 0.05, hold: 0.8 });
       else fx.spawn({ ...common, vy: vy - rand(0.04, 0.12), life: rand(0.8, 1.3), size: rand(0.03, 0.055), grow: 2.8, color: [0.72, 0.68, 0.76], alpha: 0.11, shape: 'wisp', drag: 0.6 });
@@ -126,18 +126,19 @@ export function createBladeFx(g: Game, fx: Particles, scene: THREE.Scene): Blade
     const wet = rain ? OIL_FIRE.rain : 1;
     const many = Math.max(4, Math.round(OIL_FIRE.tongues * Math.min(1.15, long / OIL_PER)));
     for (let i = 0; i < many && fire > 0.05; i++) {
-      const u = (i + 0.5) / many;
-      if (u > o.ran || 1 - u > o.since / 0.2 + 0.02) continue; // (as the cloth comes off the point it catches there, and runs to the hand)
       const own = (i * 0.618) % 1;
+      const u = (i + 0.15 + 0.7 * own) / many;
+      if (u > o.ran || 1 - u > o.since / 0.2 + 0.02) continue; // (as the cloth comes off the point it catches there, and runs to the hand)
       const beat = 0.8 + 0.2 * Math.sin(time * (17 + own * 9) + own * 40);
-      const tall = (OIL_FIRE.tall[0] + (OIL_FIRE.tall[1] - OIL_FIRE.tall[0]) * u) * Math.min(1, 0.55 + 0.5 * (long / OIL_PER)) * beat * wet * (0.5 + 0.5 * o.share) * clamp01(fire * 1.5 - own * 0.5) * o.there;
+      const big = 0.55 + 0.75 * ((i * 0.382 + 0.31) % 1); // (no two alike, or it burns like a comb)
+      const tall = big * (OIL_FIRE.tall[0] + (OIL_FIRE.tall[1] - OIL_FIRE.tall[0]) * u) * Math.min(1, 0.55 + 0.5 * (long / OIL_PER)) * beat * wet * (0.5 + 0.5 * o.share) * clamp01(fire * 1.5 - own * 0.5) * o.there;
       if (tall < 0.025) continue;
-      s.view.steel.on(u, 1, i % 2 ? 1 : -1, place);
+      s.view.steel.on(u, 1, own < 0.5 ? 1 : -1, place);
       at.copy(place.at).applyMatrix4(o.weapon.matrixWorld);
-      way.copy(s.fast).multiplyScalar(-0.34 * u); // laid back along the way it goes, and up where it does not go
+      way.copy(s.fast).multiplyScalar((-1.5 * u) / (4 + speed * u)); // laid back along the way it goes, and up where it does not go
       way.y += 1;
       way.normalize();
-      standFire(at.x - way.x * tall * 0.12, at.y - way.y * tall * 0.12, at.z - way.z * tall * 0.12, tall, { own, hue: 'white', gain: 0.9 + 0.35 * fire, axis: [way.x, way.y, way.z], form: speed * u > 2.5 ? 'lick' : 'torch', wide: 0.85, bend: 0.25, full: 0.2 });
+      standFire(at.x - way.x * tall * 0.12, at.y - way.y * tall * 0.12, at.z - way.z * tall * 0.12, tall, { own, hue: 'white', gain: 0.9 + 0.35 * fire, axis: [way.x, way.y, way.z], form: speed * u > 2.5 ? 'lick' : 'torch', wide: 1.15 + 0.4 * own, bend: 0.3, full: 0.2 });
     }
     const { light } = OIL_FIRE;
     const lies = o.there * (o.ran - o.from) * o.share * (1 - 0.8 * o.dry);
@@ -163,6 +164,7 @@ export function createBladeFx(g: Game, fx: Particles, scene: THREE.Scene): Blade
     const sea = waterOver(g, tip.x, tip.z);
     const drowned = sea !== null && sea > Math.max(tip.y, at.setFromMatrixPosition(o.weapon.matrixWorld).y);
     s.moves.hangs = way.set(0, 1, 0).transformDirection(o.weapon.matrixWorld).y; // (its point is down −y of its own frame)
+    s.moves.leans = -way.set(0, 0, 1).transformDirection(o.weapon.matrixWorld).y;
     s.moves.crept += dt * (o.oil === 'leech' ? look.creep * (1 - 0.8 * o.dry) : look.creep * s.moves.hangs * (1 - o.dry));
     const alight = first && o.oil === 'phosphorus' && !drowned;
     const lit = o.since > 0 && o.since < OIL_FIRE.laid ? 1 - 0.5 * (o.since / OIL_FIRE.laid) : 0;
@@ -171,6 +173,7 @@ export function createBladeFx(g: Game, fx: Particles, scene: THREE.Scene): Blade
     if (first) lightSteel(o.weapon, s.moves.burns);
     if (drowned) return s.hang.clear();
     s.hang.update(o, s.view.steel, dt, o.oil === 'rime' ? 0.25 + 2.5 * o.dry : o.cutting ? 2 : (1 - 0.9 * o.dry) * (o.since === 0 ? 2.2 : 1), (x, y, z, vx, vy, vz, size) => drop(o, x, y, z, vx, vy, vz, size));
+    if (alight) burns(o, s, id, rain, time); // (drawn anew in every picture, also of a moment that stands still)
     if (dt <= 0) return;
     const due = (rate: number): number => Math.floor(rate * dt + Math.random());
     const lies = o.share * o.there * (o.ran - o.from) * Math.min(1, 0.3 + 0.7 * (s.view.steel.long / OIL_PER));
@@ -178,7 +181,6 @@ export function createBladeFx(g: Game, fx: Particles, scene: THREE.Scene): Blade
     const breath = o.oil === 'aconite' && o.dry > 0 ? 9 : look.breath[0] * (1 + (look.breath[1] - 1) * moving);
     for (let i = due(breath * lies * (o.oil === 'phosphorus' && rain ? 0.6 : 1)); i > 0; i--) breathe(o, s);
     if (o.cutting) for (let i = due(OIL_BLOW[o.oil].flung * moving * lies); i > 0; i--) fling(o, s);
-    if (alight) burns(o, s, id, rain, time);
     if (o.oil === 'rime' && o.since === 0 && o.ran > 0.02 && o.ran < 1) for (let i = due(46); i > 0; i--) { // it cracks up the blade behind the cloth
       const p = on(o, s, 0.9, 1);
       fx.spawn({ x: p.x, y: p.y, z: p.z, vx: rand(-0.7, 0.7), vy: rand(0, 1), vz: rand(-0.7, 0.7), life: rand(0.25, 0.5), size: rand(0.012, 0.026), color: PALE, colorEnd: look.rgb, shape: 'shard', spin: rand(-12, 12), rot: rand(0, 6), gravity: 7, drag: 1.5, hold: 0.5 });
