@@ -193,3 +193,4 @@
 10:29 185s nyarlathotep: nyarlathotep_body, nyarlathotep_head_640, nyarlathotep_crown_1152, nyarlathotep_instr_704, nyarlathotep_arm_512, nyarlathotep_laid on 2048/3712, 122 patches, 37 glows; triangles 16960/7787/3218 -> 34431/12563/5288, 0.0% of it code's; colours off 0.011; 820 texels to the metre (were 283); 16.3% of it laid anew, 278 to the metre; 2604 -> 3391 kB; matter [0.563, 0.49, 0.395]; 183 s
 10:33 yeb: FAILED TypeError: cannot convert 'Blob' object to bytes
 10:36 hypnos: FAILED TypeError: cannot convert 'Blob' object to bytes
+10:40 197s high_priest_eldritch: high_priest_eldritch, high_priest_1792, high_priest_flute_256, high_priest_lamp_320, high_priest_eldritch_laid on 2688/3840, 2 patches, 0 glows; triangles 13945/6799/2999 -> 32376/14391/6479, 0.0% of it code's; colours off 0.011; 330 texels to the metre (were 173); 27.3% of it laid anew, 278 to the metre; 2664 -> 4816 kB; matter [0.554, 0.476, 0.352]; 195 s
