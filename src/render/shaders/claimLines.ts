@@ -33,7 +33,7 @@ uniform float uSolid; // how much of a body a thick one is: 0, and it is all lig
 uniform vec3 uFront; // how far from the point, along its own body, it begins to be there: a front of light that runs in from the stars; how bright that is; and how fine the finest of its lines are that are there (0: its great limbs alone, 3: every hair)
 uniform vec3 uSparkHue; // ...and of what colour that front is
 uniform vec3 uBeat; // how far the smoke about the great ones has drifted, where the heart is in its beat (0..1), and how hard that beats
-uniform vec4 uSung[4]; // the last notes that were sung: how far in the light of each has come (from the point), which of the lines sing it (0..5), how bright it is, and how bright their stars are
+uniform vec4 uSung[5]; // the last notes that were sung: how far in the light of each has come (from the point), which of the lines sing it (0..5), how bright it is, and how bright their stars are
 `;
 
 /** Whether a line of this number sings that note: the finer ones sing one each, and the cords they come together in carry them all. */
@@ -113,9 +113,9 @@ void main() {
   float far = exp(-max(vWhat.z - 40.0, 0.0) / 120.0);
   float lamp = 0.13 + 1.25 * exp(-vAt.w / 44.0); // the nearer the point, the brighter
   float run = 0.0; // the song: with every note a light runs in from the stars that sing it
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 5; i++) {
     float since = vAt.w - uSung[i].x; // more than 0: it has been here
-    run += uSung[i].z * (since > 0.0 ? exp(-since * 0.024) : exp(since * 0.16)) * (vWhat.x > 1.5 ? sings(vWhat.y, uSung[i].y) : 1.0);
+    run += uSung[i].z * (since > 0.0 ? exp(-since * 0.032) : exp(since * 0.16)) * (vWhat.x > 1.5 ? sings(vWhat.y, uSung[i].y) : 1.0);
   }
   float beat = exp(-5.0 * fract(uBeat.y - vAt.w * 0.0035)) * uBeat.z; // its heart, and it takes a while to reach the ends
   float press = 0.5 + 0.7 * lineNoise(vec2(vAt.w * 0.3, vWhat.y * 97.0)); // it is not drawn with one pressure
@@ -195,7 +195,7 @@ void main() {
   vec3 hue = mix(uFarHue * (0.3 + 0.35 * vStar.z), uStarHue, looks);
   float gathers = 4.0 * vStar.x * (1.0 - vStar.x) * uFront.y; // as the front runs into it, all its light does
   float sung = 0.0; // whoever sings grows bright with it
-  for (int i = 0; i < 4; i++) sung += uSung[i].w * sings(vStar.y, uSung[i].y);
+  for (int i = 0; i < 5; i++) sung += uSung[i].w * sings(vStar.y, uSung[i].y);
   float light = (core * (mix(0.14, 0.24, looks) + 0.86 * own + 0.5 * gathers + 0.45 * sung) + glow * (1.0 + 2.0 * gathers + 2.5 * sung)) * mix(0.75, 1.1, looks) * uHow.w * here;
   if (light <= 0.002) discard;
   float low = 0.5 + 0.5 * sin(uFew.y * (2.1 + 5.0 * fract(vStar.y * 13.7)) + vStar.y * 91.0);

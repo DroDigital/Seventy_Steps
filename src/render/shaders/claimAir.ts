@@ -82,8 +82,8 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   vec4 thing = textureLod(tClaim, here, 0.0) * uClaim.x * clear;
   vec2 kind = textureLod(tClaimKind, here, 0.0).rg * uClaim.x * clear;
   // the change: it comes up over the edge of the land and soaks through the sky in blots, which run together; and where it meets what was there both are dark
-  float soaks = 0.75 * (1.0 - smoothstep(-0.02, 0.85, d.y)) + 0.3 * smoothstep(0.1, 1.6, a) + 1.5 * (fbm(q * 1.9 + by * 0.8 + 11.3) - 0.48) + 0.5 * (smoke - 0.48) + 0.3 * (fine - 0.48);
-  float turned = smoothstep(0.0, 0.34, uClaimChange * 2.9 - 1.75 + soaks);
+  float soaks = 0.75 * (1.0 - smoothstep(-0.02, 0.85, d.y)) + 0.3 * smoothstep(0.1, 1.6, a) + 1.5 * (fbm(q * 1.9 + by * 0.8 + 11.3) - 0.48) + 0.7 * (smoke - 0.48) + 0.6 * (fine - 0.48);
+  float turned = smoothstep(0.0, 0.34, uClaimChange * 3.1 - 1.85 + soaks);
   float meet = 1.0 - 2.6 * turned * (1.0 - turned);
   float clots = smoothstep(0.28, 0.76, smoke + 0.22 * (fine - 0.5));
   float torn = mix(1.0, mix(0.1 + 1.8 * clots, 0.06 + 1.7 * clots * clots, turned), uClaimHow.y); // (what comes is thicker than what was)
