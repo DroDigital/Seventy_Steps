@@ -11,6 +11,7 @@ from scipy.ndimage import gaussian_filter, grey_closing
 from wear_retouch import ramp
 
 BROW = np.array([-0.01, 1.31, 0.8])  # the anchor of its module
+OWN = (-0.066, 1.2425, 0.835), (0.066, 1.2425, 0.835)  # its own two eyes, which stay red
 VOID_GREEN = np.array([0x2b, 0xff, 0xa0]) / 255
 WIDTHS = 11, 25  # texels: what is narrower and darker than what lies to both sides of it is a crack (600 texels to the metre)
 DEEP = 0.28, 0.85  # in the logarithm, how much darker than that it is where a crack begins, and where it is at its deepest
