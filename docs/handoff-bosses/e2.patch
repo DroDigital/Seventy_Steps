@@ -486,7 +486,7 @@ index 501b14c52..de547d6f3 100644
    };
  }
 diff --git a/src/render/models/life/throw.ts b/src/render/models/life/throw.ts
-index 74335ab9f..29ced0231 100644
+index 74335ab9f..9eb8cc4bb 100644
 --- a/src/render/models/life/throw.ts
 +++ b/src/render/models/life/throw.ts
 @@ -2,45 +2,49 @@
@@ -604,7 +604,7 @@ index 74335ab9f..29ced0231 100644
        }
        wait += push.passes;
      }
-@@ -99,18 +104,36 @@ export function throwBy(t: Thrown, model: CreatureModel, stand: Stand, push: Pus
+@@ -99,18 +104,35 @@ export function throwBy(t: Thrown, model: CreatureModel, stand: Stand, push: Pus
    }
    // (many light joints in a row share what one would take alone, and the end of them all goes no further than flesh lets it)
    const share = kept(turned, THROW.whole * DEG) * kept(gone, THROW.furthest);
@@ -643,12 +643,11 @@ index 74335ab9f..29ced0231 100644
        });
      });
    });
-+  (globalThis as any).PROBE?.push(`goes ${push.goes.toFixed(3)} short ${short.toFixed(3)} (H ${model.height.toFixed(1)}) hard ${hard.toFixed(2)} way ${way.map((v) => v.toFixed(2))} struck ${model.bones[push.bone].name} ` + joints.map((j) => `${model.bones[j.bone].name} ${(j.angle * 57.3).toFixed(0)}deg lever ${j.lever.toFixed(2)} turns ${turns[j.bone].toExponential(1)} in ${j.in.toFixed(3)} over ${j.over.toFixed(3)} reach ${reach[j.bone].toFixed(2)}`).join(' | ')); // PROBE
 +  return Math.max(0, short);
  }
  
  /** `dt` on; `back`, `damp`: how much quicker than its weight has it this body comes back, and how much sooner it is still. */
-@@ -118,55 +141,17 @@ export function stepThrown(t: Thrown, dt: number, back: number, damp: number): v
+@@ -118,55 +140,17 @@ export function stepThrown(t: Thrown, dt: number, back: number, damp: number): v
    for (let i = t.due.length - 1; i >= 0; i--) {
      const d = t.due[i];
      if ((d.in -= dt) > 0) continue;

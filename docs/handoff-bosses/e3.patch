@@ -426,7 +426,7 @@ index ce3b7feb2..6245a5e24 100644
      idle: hangs(262, 440, 1),
      'idle@1': hangs(246, 460, 1.1),
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 97c32ae04..ba938e4a2 100644
+index 97c32ae04..82dd1582b 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -60,6 +60,7 @@ export const FEET = {
@@ -450,7 +450,7 @@ index 97c32ae04..ba938e4a2 100644
  } as const;
  
  /**
-@@ -212,33 +217,42 @@ export const SLIP = {
+@@ -212,33 +217,44 @@ export const SLIP = {
    carried: 14,
    far: 3.2, // metres it is carried
    strides: 8, // of its legs: further than this it cannot step, and springs
@@ -460,10 +460,12 @@ index 97c32ae04..ba938e4a2 100644
 +  rides: { over: 18, size: 0.4, most: 25 } as const, // the frames a man's body takes to go that way, from a stand and to one (the simulation has it there in `carried`, and cannot be struck the while); the power of its size that a larger one takes longer; and the most
 +  stopped: 0.05, // seconds in which one that is stopped on its way is drawn where the simulation has it
 +  push: 0.5, // of its leg: how far the body goes before the foot behind it is drawn off the ground: that one drives it
-+  then: 1, // frames the foot in front has been down, at the least, before that is...
-+  brings: 8.5, // ...and how many it is brought in over, at the least
-+  lifts: 0.8, // when the foot in front leaves the ground, at a man's size
-+  lands: [19, 14.8] as const, // and when they are set down: not before the ground has stopped going by under them (`carried`), or they slide
++  stretch: 0.55, // and how far out it can set down the one in front
++  lifts: 0.8, // the frame in which that one leaves the ground, at a man's size
++  swings: 8, // the frames it takes to come down, at the least
++  then: 1, // how long it has been down, at the least, before the foot behind is taken up...
++  brings: 8.5, // ...and how many frames that is brought in over, at the least
++  lands: 19, // when it is set down, at the soonest
    gathers: 22, // from when on it may set its feet right again
 -  reach: [-0.34, 0.34] as const, // how far out it is in the air, the way it goes...
 +  reach: [-0.3, 0.34] as const, // how far out it is in the air, the way it goes...
@@ -508,7 +510,7 @@ index 97c32ae04..ba938e4a2 100644
    },
  } as const;
  
-@@ -249,6 +263,9 @@ export const GAZE = {
+@@ -249,6 +265,9 @@ export const GAZE = {
    aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
    aimed: 0.3, // ...and has so much of that left
    thrown: [12 * DEG, 34 * DEG] as const, // so far over its quarry a blow has it look before that is a head thrown back (`MotionGaze.throws`), and from there on it is one wholly
@@ -577,7 +579,7 @@ index 5a17f2481..ba001ca22 100644
        const [mx, mz] = line.mid;
        now.x = mx * c + mz * s;
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index cf4682a6e..405652e52 100644
+index cf4682a6e..28b32c85b 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -23,6 +23,7 @@ import { feltAt, lowestOf, lowestPoint, tipOver, treadsOf, type Tread } from './
@@ -605,6 +607,15 @@ index cf4682a6e..405652e52 100644
          else courses.set(i, line, sx, sz, loop ? loop.phase : null, pace, footing.swung, foot.faces + pace.feet, bound);
          const goes = !!loop && !bound && !footing.begun && foot.led && !course.down; // its course takes it up in this picture
          foot.led = !!loop && course.down;
+@@ -285,7 +287,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+           if (foot.high !== null && foot.high < FEET.touches * long && !loose[i]) [foot.step, foot.bears] = [null, FEET.bears]; // (a body in a leap comes down on it here)
+           foot.bears -= dt;
+           foot.down = (!footing.loop || !!wheels) && grown > 0.5 && (foot.bears > 0 || sy < (flat ?? stood.feet[i].floor) + FEET.low * long * (was ? 1.6 : 1));
+-          if (foot.down && Math.hypot(went.left, went.ahead) * FEET.swift[was ? 0 : 1] * (1 / 60 / Math.max(dt, 1e-4)) > most) foot.down = false;
++          if (foot.down && !skim && Math.hypot(went.left, went.ahead) * FEET.swift[was ? 0 : 1] * (1 / 60 / Math.max(dt, 1e-4)) > most) foot.down = false;
+           if (!was && !footing.clip && !stood.feet[i].bears && (leg.hand || foot.bears <= 0)) foot.down = false; // (one it had in the air as it stopped goes home to its side: it only passes over the ground)
+           const [left, ahead] = [went.left / dt, went.ahead / dt];
+           if (foot.down && !was && !begun && !footing.clip && !leg.hand && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, FEET.carried * long, left, ahead)) foot.down = false; // (a blow that left it in the air is over, and its pose brings it home low over the ground: it comes down there, and not on the way)
 @@ -319,7 +321,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
              if (stops) { // it is set down a little further on than where it is to stand, and put right after
                const fast = Math.hypot(foot.vx, foot.vz);
@@ -614,6 +625,15 @@ index cf4682a6e..405652e52 100644
              }
            } else if (foot.down && !foot.step) { // it stands where it stood
              const [heldX, heldZ] = touching(i, stand, sx, sz, wasYaw - foot.faces);
+@@ -357,7 +359,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+             [foot.turn, foot.spin] = E;
+           }
+           const rests = foot.down && !foot.step;
+-          const [ox, oz, turns] = rests && loop && wheels ? [tx - line.mid[0], tz - line.mid[1], course.turn] : [0, 0, 0]; // (a foot the body comes round over is as far off as it is from the middle of its stance, wherever its course has it by now)
++          const [ox, oz, turns] = rests && loop && wheels ? [tx - line.mid[0], tz - line.mid[1], course.turn] : rests && skim ? [-skim.lag[0], -skim.lag[1], 0] : [0, 0, 0]; // (a foot the body comes round over is as far off as it is from the middle of its stance, wherever its course has it by now; and one that is pushed off from as it is from the body as that is drawn)
+           const far = Math.hypot(foot.ex + ox, foot.ez + oz);
+           if (rests && (far > most || Math.abs(foot.turn + turns) > FEET.twist)) { // at the end of its reach it is never dragged after the body: it is taken up, whatever the others do
+             foot.step = { at: 0, over: FEET.quick * (spec?.quick ?? 1) * root, on: null, was: 0, high: (spec?.lift ?? FEET.lift) * long };
 @@ -477,7 +479,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
          const foot = feet[needy];
          const long = rig.legs[needy].length;
@@ -939,7 +959,7 @@ index 525f00a50..b13dea9cc 100644
    };
  }
 diff --git a/src/render/models/life/slip.ts b/src/render/models/life/slip.ts
-index 7f1a0c449..effbac7a0 100644
+index 7f1a0c449..4e4253094 100644
 --- a/src/render/models/life/slip.ts
 +++ b/src/render/models/life/slip.ts
 @@ -1,11 +1,17 @@
@@ -963,7 +983,15 @@ index 7f1a0c449..effbac7a0 100644
   */
  
  import { SLIP } from '../../../data/motion/motionTuning';
-@@ -34,6 +40,9 @@ export interface Slip {
+@@ -19,6 +25,7 @@ const DEG = Math.PI / 180;
+ /** What each foot is about in it. */
+ export interface Skim {
+   rests: boolean; // it has landed, and may set its feet right
++  lag: readonly [left: number, ahead: number]; // how far the body over them is drawn from where they are to stand, metres
+   down: Uint8Array;
+   at: Float32Array; // how far off where it is to stand its course has it, metres to the left and ahead, two each
+   high: Float32Array; // how high the lowest of it is off the ground, metres
+@@ -34,6 +41,9 @@ export interface Slip {
    on: boolean;
    way: [left: number, ahead: number]; // a unit vector, as it faces
    leads: Float32Array; // how far each leg leads, 0 to 1
@@ -973,16 +1001,17 @@ index 7f1a0c449..effbac7a0 100644
    skim: Skim;
    is: Float32Array; // where each channel of its posture is...
    v: Float32Array; // ...and how fast that changes
-@@ -43,7 +52,7 @@ export interface Slip {
+@@ -43,7 +53,8 @@ export interface Slip {
  export const createSlip = (rig: Rig): Slip => {
    const n = rig.legs.length;
    const v = (k = 1): Float32Array => new Float32Array(n * k);
 -  return { on: false, way: [0, -1], leads: v(), skim: { rests: false, down: new Uint8Array(n), at: v(2), high: v(), tip: v(), through: v(), left: v() }, is: new Float32Array(CHANNELS.length), v: new Float32Array(CHANNELS.length), live: false };
-+  return { on: false, way: [0, -1], leads: v(), gone: 0, lag: [0, 0], steps: 0, skim: { rests: false, down: new Uint8Array(n), at: v(2), high: v(), tip: v(), through: v(), left: v() }, is: new Float32Array(CHANNELS.length), v: new Float32Array(CHANNELS.length), live: false };
++  const lag: [number, number] = [0, 0];
++  return { on: false, way: [0, -1], leads: v(), gone: 0, lag, steps: 0, skim: { rests: false, lag, down: new Uint8Array(n), at: v(2), high: v(), tip: v(), through: v(), left: v() }, is: new Float32Array(CHANNELS.length), v: new Float32Array(CHANNELS.length), live: false };
  };
  
  /** A line through the points of `keys` (a frame, and what it is there), level at each. */
-@@ -57,11 +66,32 @@ function along(keys: readonly (readonly [frame: number, value: number])[], f: nu
+@@ -57,11 +68,32 @@ function along(keys: readonly (readonly [frame: number, value: number])[], f: nu
  /** How far up a foot is through its flight, 0 to 1: at once off the ground, level over it, and at once down. */
  const flight = (w: number): number => 1 - Math.abs(2 * w - 1) ** SLIP.flat;
  
@@ -1018,14 +1047,13 @@ index 7f1a0c449..effbac7a0 100644
      if (!s.on || (far > 1e-4 && frame < SLIP.carried)) {
        const [x, z] = far > 1e-4 ? [went.left / far, went.ahead / far] : pace.speed > 0.1 ? [pace.left / pace.speed, pace.ahead / pace.speed] : way;
        const by = s.on ? near(0.03, dt) : 1;
-@@ -78,14 +108,19 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+@@ -78,14 +110,18 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
        for (let i = 0; i < leads.length; i++) leads[i] = even ? i % 2 : (leads[i] - least) / apart;
      }
      s.live = true;
 -    skim.rests = frame >= SLIP.gathers;
 +    const over = Math.min(SLIP.rides.most, SLIP.rides.over * root ** SLIP.rides.size);
-+    const sim = Math.min(1, frame / SLIP.carried);
-+    const behind = sim > 0 ? s.gone * (ridden(frame, over) / sim - 1) : 0; // (of what it has been carried, so that one a wall stops is not drawn behind where it set out)
++    const behind = Math.min(0, whole * ridden(Math.min(frame, over), over) - s.gone); // (one that a wall stops is not drawn behind where it is for long)
 +    [lag[0], lag[1]] = [behind * way[0], behind * way[1]];
 +    let last: number = SLIP.gathers;
      rig.legs.forEach((leg, i) => {
@@ -1035,7 +1063,7 @@ index 7f1a0c449..effbac7a0 100644
 -        skim.down[i] = w >= 1 ? 1 : 0;
 +        const { soon, trails, high, tips, push } = SLIP.staff;
 +        const lifts = SLIP.lifts + (after((push * leg.length) / whole, over) - SLIP.lifts) * (1 - Math.min(1, Math.max(0, leads[i]))); // (one on the side it leaves helps to push him off)
-+        const w = Math.min(1, Math.max(0, (frame - lifts) / (SLIP.lands[0] - lifts)));
++        const w = Math.min(1, Math.max(0, (frame - lifts) / (SLIP.lands - lifts)));
 +        skim.down[i] = frame < lifts || w >= 1 ? 1 : 0;
          const off = trails * leg.length * Math.sin(Math.PI * w);
 -        [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0], off * way[1]];
@@ -1043,20 +1071,26 @@ index 7f1a0c449..effbac7a0 100644
          skim.high[i] = high * leg.length * flight(w);
          skim.tip[i] = tips * DEG * Math.sin(Math.PI * w);
          [skim.through[i], skim.left[i]] = [w, soon / SLIP.soon];
-@@ -93,15 +128,22 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+@@ -93,15 +129,27 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
        }
        const u = leads[i];
        const of = ([behind, before]: readonly [number, number]): number => behind + (before - behind) * u;
 -      const [lifts, lands] = [of(SLIP.lifts), of(SLIP.lands)];
-+      const pushes = Math.min(SLIP.lands[1] + SLIP.then, after((SLIP.push * leg.length) / whole, over)); // (the foot behind stays where it is till its leg is stretched, or the one in front has come down)
++      const short = (SLIP.stretch - SLIP.ends[1]) * leg.length; // (the foot in front is set down where it is to stand as soon as its leg has come to reach there, though the ground still goes by under it)
++      const sets = Math.max(SLIP.lifts * Math.sqrt(root) + SLIP.swings * root ** SLIP.rides.size, after(1 - short / whole, over) + SLIP.then);
++      const pushes = Math.min(sets + SLIP.then, after((SLIP.push * leg.length) / whole, over)); // (and the one behind stays where it is till its leg is stretched, or the other has come down)
 +      const lifts = of([pushes, SLIP.lifts * Math.sqrt(root)]);
-+      const lands = of([Math.max(SLIP.lands[0], pushes + SLIP.brings), SLIP.lands[1]]);
++      const lands = of([Math.max(SLIP.lands, pushes + SLIP.brings), sets]);
 +      last = Math.max(last, lands);
        const w = Math.min(1, Math.max(0, (frame - lifts) / (lands - lifts)));
        skim.down[i] = frame < lifts || frame >= lands ? 1 : 0;
-       const off = (of(SLIP.reach) + (of(SLIP.ends) - of(SLIP.reach)) * smooth(w)) * leg.length;
+-      const off = (of(SLIP.reach) + (of(SLIP.ends) - of(SLIP.reach)) * smooth(w)) * leg.length;
 -      [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0], off * way[1]];
-+      [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0] + lag[0] * (1 - w), off * way[1] + lag[1] * (1 - w)];
++      const come = smooth(w);
++      const out = of(SLIP.reach) * leg.length;
++      const home = Math.min(SLIP.stretch * leg.length, of(SLIP.ends) * leg.length + whole * (1 - ridden(Math.min(frame, over), over))); // (from under the hip it goes with, to a place on the ground that it comes over)
++      const off = out + (home - out) * come;
++      [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0] + lag[0], off * way[1] + lag[1]];
        skim.high[i] = of(SLIP.high) * leg.length * flight(w);
        skim.tip[i] = of(SLIP.tips) * DEG * Math.sin(Math.PI * Math.min(1, w * 1.15));
        [skim.through[i], skim.left[i]] = [w, ((1 - w) * (lands - lifts)) / 60];
@@ -1068,7 +1102,7 @@ index 7f1a0c449..effbac7a0 100644
    }
    s.on = frame !== null;
    if (!s.live || dt <= 0) return;
-@@ -109,7 +151,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+@@ -109,7 +157,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
    const spring = SLIP.springs / Math.sqrt(root);
    const e = Math.exp(-spring * dt);
    CHANNELS.forEach((c, i) => {
@@ -1077,7 +1111,7 @@ index 7f1a0c449..effbac7a0 100644
      const off = s.is[i] - to;
      const k = (s.v[i] + spring * off) * dt;
      [s.is[i], s.v[i]] = [to + (off + k) * e, (s.v[i] - spring * k) * e];
-@@ -121,6 +163,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+@@ -121,6 +169,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
  /** Nothing is left of it: it was put somewhere else. */
  export function stillSlip(s: Slip): void {
    s.on = s.live = false;
@@ -1085,7 +1119,7 @@ index 7f1a0c449..effbac7a0 100644
    s.is.fill(0);
    s.v.fill(0);
  }
-@@ -137,6 +180,8 @@ export function laySpring(p: Posture, frame: number, amount: number, legs: numbe
+@@ -137,6 +186,8 @@ export function laySpring(p: Posture, frame: number, amount: number, legs: numbe
  
  /** What it asks of the posture, `amount` of it; `level`: the body lies along its spine, and has less to throw about. */
  export function laySlip(p: Posture, rig: Rig, s: Slip, amount: number, height: number, level: boolean): void {
@@ -1094,7 +1128,7 @@ index 7f1a0c449..effbac7a0 100644
    if (!s.live || amount <= 0) return;
    const at = (c: Channel): number => s.is[CHANNELS.indexOf(c)] * amount;
    const [left, ahead] = s.way;
-@@ -146,11 +191,11 @@ export function laySlip(p: Posture, rig: Rig, s: Slip, amount: number, height: n
+@@ -146,11 +197,11 @@ export function laySlip(p: Posture, rig: Rig, s: Slip, amount: number, height: n
    add(p.hips, SLIP.hips * bows, 0, -SLIP.hips * leans);
    add(p.chest, bows, 0, -leans);
    add(p.head, 0.25 * bows, 0, -0.2 * leans); // (its face stays to the blow)
