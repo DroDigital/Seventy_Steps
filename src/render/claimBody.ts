@@ -1,30 +1,30 @@
 /**
- * The body of what is seen in the night sky (docs/OUTSIDENESS.md 4): lines that leave one point among the stars, branch, and end each in a curl so fine that
- * from here it is a star. Every line is a curve that carries its children; what moves it is its curvature alone, so nothing of it ever bends like a stick: a curl
- * opens from its root to its tip, each line a little after the one that carries it, and a slow current runs out along all of them.
+ * The body of what is seen in the night sky (docs/OUTSIDENESS.md 4): lines that leave a knot about one point among the stars, fork and fork again, and end each
+ * in a curl so fine that from here it is a star. Every line is a curve that carries its children; what moves it is its curvature alone, so nothing of it ever
+ * bends like a stick: a curl opens from its root to its tip, each line a little after the one that carries it, and one slow wave runs out through all of them.
  *
  * And each can be turned to look at whoever looks: then it lies along his own line of sight, behind its tip, and of all its length only the tip is seen. That is
  * what a star is. So the thing comes out of the stars by turning away from him, and goes back into them by turning to him.
  *
  * Pure numbers, without Three.js. Its axes: z toward the point, y up, x to the right of whoever looks at it, who stands at 0. `pose` lays every node for a moment
- * and hands the lines over from the farthest to the nearest (`drawn`), as they have to be drawn.
+ * and hands the lines over from the farthest to the nearest (`drawn`), as they have to be drawn; between two nodes the picture draws a cubic (shaders/claimLines.ts).
  */
 
 /** How far off the point lies, in the body's own measure: what comes nearer comes nearer by a share of this. */
 export const POINT_AT = 100;
 
 interface Line {
-  parent: number; // the line that carries it (-1: it leaves the point itself)
+  parent: number; // the line that carries it (-1: it leaves the knot itself)
   at: number; // ...and at which of that one's nodes
   level: number;
   first: number;
   count: number;
   length: number;
+  from: number; // how far its root is from the point, along those that carry it: what a wave needs to reach it
   side: number; // 1: on the outer side of its parent's bend, and bending the other way; -1: on the inner side
-  cosLean: number; // the angle at which it leaves
-  sinLean: number;
-  cosRoll: number; // how far it is turned out of its parent's plane
-  sinRoll: number;
+  lean: number; // the angle at which it leaves, in radians (of a limb: away from the way to him)
+  roll: number; // how far it is turned out of its parent's plane (of a limb: about the way to him, clockwise from straight up)
+  knot: number; // radians it winds about the point before it leaves
   bend: number; // radians it turns along its first half...
   sweep: number; // ...along its second...
   curl: number; // ...and at its end when it lies open
@@ -35,28 +35,30 @@ interface Line {
   late: number; // 0..1: when it stirs
 }
 
-/** What leaves the point: in which direction (degrees from straight up, clockwise), how steeply away from the way to him, how long, how it bends. Written by hand: this is the composition. */
-interface Limb { az: number; tilt: number; length: number; bend: number; sweep: number; curl: number; twist: number; radius: number; late: number; kin: number }
+/** What leaves the knot: in which direction (degrees from straight up, clockwise), how steeply away from the way to him, how long, how it bends. Written by hand: this is the composition. */
+interface Limb { az: number; tilt: number; length: number; knot: number; bend: number; sweep: number; curl: number; twist: number; radius: number; late: number; kin: number }
 const LIMBS: readonly Limb[] = [
-  { az: -72, tilt: 74, length: 150, bend: 0.75, sweep: 0.9, curl: 2.6, twist: 0.9, radius: 1.15, late: 0.05, kin: 10 }, // the long one to the left, and down over the roofs
-  { az: 68, tilt: 66, length: 128, bend: 0.6, sweep: 1.1, curl: -3.0, twist: -0.8, radius: 1.0, late: 0.2, kin: 9 },
-  { az: -24, tilt: 60, length: 138, bend: 0.5, sweep: 0.7, curl: 2.2, twist: -0.5, radius: 1.05, late: 0.12, kin: 9 }, // over one's head
-  { az: 26, tilt: 70, length: 112, bend: 0.95, sweep: 0.6, curl: -2.6, twist: 0.6, radius: 0.9, late: 0.3, kin: 8 },
-  { az: -122, tilt: 64, length: 104, bend: 0.5, sweep: 0.8, curl: -3.2, twist: -1.0, radius: 0.85, late: 0.26, kin: 8 },
-  { az: 122, tilt: 72, length: 116, bend: 0.7, sweep: 0.8, curl: 3.1, twist: 1.0, radius: 0.9, late: 0.16, kin: 9 },
-  { az: 176, tilt: 42, length: 96, bend: 0.15, sweep: 0.35, curl: 1.6, twist: 0.3, radius: 0.6, late: 0.42, kin: 6 }, // the one that comes down for him
-  { az: -160, tilt: 78, length: 70, bend: 0.8, sweep: 0.9, curl: 3.4, twist: 0.7, radius: 0.5, late: 0.5, kin: 5 },
-  { az: -48, tilt: 82, length: 84, bend: 1.1, sweep: 0.8, curl: -3.4, twist: 0.5, radius: 0.55, late: 0.45, kin: 6 },
-  { az: 96, tilt: 80, length: 76, bend: 0.9, sweep: 1.0, curl: 3.6, twist: -0.6, radius: 0.5, late: 0.55, kin: 5 },
-  { az: 4, tilt: 80, length: 74, bend: 1.0, sweep: 0.9, curl: 3.2, twist: -0.7, radius: 0.5, late: 0.5, kin: 5 },
+  { az: -98, tilt: 76, length: 172, knot: 1, bend: 1.5, sweep: 0.5, curl: 3.4, twist: 1.1, radius: 1.0, late: 0.04, kin: 11 }, // the long one: out to the left, and up over the whole of the sky
+  { az: 52, tilt: 70, length: 150, knot: -1, bend: -1.25, sweep: 1.3, curl: 4.2, twist: -0.9, radius: 0.92, late: 0.14, kin: 10 },
+  { az: -44, tilt: 62, length: 140, knot: -1, bend: -1.4, sweep: -0.6, curl: -3.6, twist: 0.7, radius: 0.9, late: 0.1, kin: 9 }, // over one's head
+  { az: 12, tilt: 74, length: 118, knot: 1, bend: 1.6, sweep: 0.7, curl: 3.8, twist: -0.7, radius: 0.78, late: 0.24, kin: 8 },
+  { az: 112, tilt: 80, length: 138, knot: 1, bend: -1.1, sweep: -0.9, curl: -4.0, twist: 1.2, radius: 0.84, late: 0.18, kin: 9 },
+  { az: -142, tilt: 72, length: 108, knot: -1, bend: 1.7, sweep: 0.9, curl: 4.4, twist: -1.1, radius: 0.72, late: 0.28, kin: 8 },
+  { az: 168, tilt: 46, length: 104, knot: 1, bend: 0.7, sweep: -0.8, curl: -3.0, twist: 0.5, radius: 0.5, late: 0.4, kin: 6 }, // the one that comes down for him
+  { az: 78, tilt: 58, length: 92, knot: -1, bend: 1.5, sweep: 1.0, curl: 4.6, twist: 0.8, radius: 0.5, late: 0.46, kin: 6 },
+  { az: -70, tilt: 84, length: 96, knot: 1, bend: -1.8, sweep: 0.6, curl: -4.2, twist: -0.6, radius: 0.5, late: 0.42, kin: 6 },
 ];
 
-const NODES = [34, 22, 15] as const; // along a line of each level
-const KIN = [0, 7, 0] as const; // how many a line of a level carries (the limbs' own number stands above)
-const DENSER = 1.45; // how much closer together a line's nodes lie toward its end, where it curls
+const NODES = [26, 16, 11, 9] as const; // along a line of each level
+const KIN = [0, 6, 3, 0] as const; // how many a line of a level carries (the limbs' own number stands above)
+const DENSER = 1.4; // how much closer together a line's nodes lie toward its end, where it curls
+const KNOT = 0.13; // the share of a limb's length that lies in the knot
 
-/** Floats to a node, as it is handed over: where (3), how thick; which way it runs there (3), how far its line has opened; how far along its line (0..1), its level, a number of its line's own, how far from the tip. */
+/** Floats to a node, as it is handed over: where (3), how thick; which way it runs there (3), how far its line has opened; how far along its line (0..1), its level, a number of its line's own, how far from the point along all that carry it. */
 export const NODE = 12;
+
+/** Floats to a tip: where (3), how far its line has turned to him; a number of its own, its level, how thick its line is, when it stirs. */
+export const TIP = 8;
 
 function random(seed: number): () => number {
   let a = seed >>> 0;
@@ -72,15 +74,11 @@ function random(seed: number): () => number {
 export interface ClaimBody {
   lines: readonly Line[];
   nodes: number;
-  /** Every node, line after line, the farthest line first: NODE floats each. */
+  /** Every node, line after line, the farthest line first: NODE floats each, and one node more than there are, so that the last line ends. */
   drawn: Float32Array;
-  /** Every line's tip: where (3), how much of it he sees end-on (0..1), and a number of its own, its level, how thick it is at its root, its line's `late`. */
+  /** Every line's tip, in the same order: TIP floats each. */
   tips: Float32Array;
 }
-
-export const TIP = 8;
-
-const along = (i: number, n: number): number => 1 - (1 - i / (n - 1)) ** DENSER;
 
 interface Made extends ClaimBody {
   place: Float32Array; // of each node where it lies...
@@ -96,58 +94,62 @@ export function claimBody(seed = 7): ClaimBody {
   const spread = (a: number, b: number): number => a + (b - a) * r();
   const lines: Line[] = [];
   let nodes = 0;
-  const add = (l: Omit<Line, 'first' | 'count' | 'cosLean' | 'sinLean' | 'cosRoll' | 'sinRoll'> & { lean: number; roll: number }): number => {
+  const add = (l: Omit<Line, 'first' | 'count'>): number => {
     const count = NODES[l.level]!;
-    const { lean, roll, ...rest } = l;
-    lines.push({ ...rest, cosLean: Math.cos(lean), sinLean: Math.sin(lean), cosRoll: Math.cos(roll), sinRoll: Math.sin(roll), first: nodes, count });
+    lines.push({ ...l, first: nodes, count });
     nodes += count;
     return lines.length - 1;
   };
+  const us = NODES.map((n) => Float32Array.from({ length: n }, (_, i) => 1 - (1 - i / (n - 1)) ** DENSER));
   const grow = (parent: number, kin: number): void => {
     const p = lines[parent]!;
     if (p.level >= NODES.length - 1) return;
+    const start = p.level === 0 ? KNOT + 0.02 : 0.12;
     for (let k = 0; k < kin; k++) {
-      const u = 0.14 + (0.78 * (k + 0.5 * spread(0.2, 1.4))) / kin;
-      const at = Math.min(p.count - 3, Math.max(1, Math.round((1 - (1 - u) ** (1 / DENSER)) * (p.count - 1))));
+      const u = start + ((0.94 - start) * (k + spread(0.15, 0.85))) / kin;
+      const at = Math.min(p.count - 2, Math.max(1, Math.round((1 - (1 - u) ** (1 / DENSER)) * (p.count - 1))));
       const level = p.level + 1;
       const child = add({
-        parent, at, level,
+        parent, at, level, knot: 0,
         side: k % 2 === 0 ? 1 : -1,
-        length: p.length * spread(0.34, 0.66) * (1.1 - 0.55 * u),
-        lean: spread(0.3, 0.62),
-        roll: spread(-0.7, 0.7),
-        bend: spread(0.3, 1.1),
-        sweep: spread(0.5, 1.5),
-        curl: spread(1.8, 4.4),
-        shut: spread(7, 12),
-        twist: spread(-0.9, 0.9),
-        radius: p.radius * spread(0.42, 0.6) * (1 - 0.45 * u),
+        length: p.length * (level === 1 ? spread(0.36, 0.72) : spread(0.34, 0.62)) * (1.12 - 0.55 * u),
+        from: p.from + p.length * us[p.level]![at]!,
+        lean: spread(0.32, 0.72),
+        roll: spread(-0.9, 0.9),
+        bend: spread(0.5, 1.5),
+        sweep: spread(0.5, 1.6),
+        curl: spread(2.6, 6.2),
+        shut: spread(6, 11),
+        twist: spread(-1, 1),
+        radius: p.radius * spread(0.46, 0.66) * (1 - 0.4 * u),
         seed: r(),
-        late: Math.min(1, p.late + 0.12 + 0.22 * u + spread(0, 0.1)),
+        late: Math.min(1, p.late + 0.1 + 0.2 * u + spread(0, 0.1)),
       });
       grow(child, KIN[level]!);
     }
   };
   for (const l of LIMBS) {
-    const i = add({
-      parent: -1, at: 0, level: 0, side: 1, length: l.length, lean: (l.tilt * Math.PI) / 180, roll: (l.az * Math.PI) / 180, bend: l.bend, sweep: l.sweep,
-      curl: l.curl, shut: 6, twist: l.twist, radius: l.radius, seed: r(), late: l.late,
+    const limb = add({
+      parent: -1, at: 0, level: 0, side: 1, from: 0, length: l.length, lean: (l.tilt * Math.PI) / 180, roll: (l.az * Math.PI) / 180,
+      knot: l.knot * Math.PI * 2, bend: l.bend, sweep: l.sweep, curl: l.curl, shut: 5, twist: l.twist, radius: l.radius, seed: r(), late: l.late,
     });
-    grow(i, l.kin);
+    grow(limb, l.kin);
   }
-  const body: Made = {
+  const made: Made = {
     lines, nodes, drawn: new Float32Array((nodes + 1) * NODE), tips: new Float32Array(lines.length * TIP),
-    place: new Float32Array(nodes * 4), way: new Float32Array(nodes * 4), side: new Float32Array(nodes * 3),
-    us: NODES.map((n) => Float32Array.from({ length: n }, (_, i) => along(i, n))), order: Uint16Array.from(lines, (_, i) => i), far: new Float32Array(lines.length),
+    place: new Float32Array(nodes * 3), way: new Float32Array(nodes * 3), side: new Float32Array(nodes * 3),
+    us, order: Uint16Array.from(lines, (_, i) => i), far: new Float32Array(lines.length),
   };
-  return body;
+  return made;
 }
 
 export interface ClaimPose {
-  time: number; // seconds: what sways it
+  time: number; // seconds: what moves it
   open: number; // 0: every curl shut; 1: all open
   near: number; // 0..1 of the way between the point and whoever looks
+  close: number; // 0: its limbs lie spread over the sky; 1: they have bent toward him, and lie round him
   turned: number; // 1: every line looks at him, and is its tip; 0: none does
+  swell: number; // how thick its lines are, × their own
 }
 
 const ease = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (x * 6 - 15) + 10));
@@ -159,8 +161,13 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
   const gone = now.near * POINT_AT;
   for (let k = 0; k < lines.length; k++) {
     const l = lines[k]!;
-    const c = l.cosLean;
-    const s = l.sinLean;
+    const limb = l.parent < 0;
+    const lean = limb ? l.lean * (1 - 0.42 * now.close) + 0.05 * Math.sin(t * 0.17 + l.seed * 6.3) : l.lean + 0.06 * Math.sin(t * 0.31 + l.seed * 6.3);
+    const roll = limb ? l.roll + 0.06 * Math.sin(t * 0.13 + l.seed * 11) : l.roll;
+    const c = Math.cos(lean);
+    const s = Math.sin(lean);
+    const cr = Math.cos(roll);
+    const sr = Math.sin(roll);
     let px = 0;
     let py = 0;
     let pz = POINT_AT;
@@ -170,45 +177,53 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
     let nx: number;
     let ny: number;
     let nz: number;
-    if (l.parent < 0) {
-      tx = l.sinRoll * s;
-      ty = l.cosRoll * s;
+    if (limb) {
+      tx = sr * s;
+      ty = cr * s;
       tz = -c;
-      nx = -l.sinRoll * c;
-      ny = -l.cosRoll * c; // toward whoever looks
-      nz = -s;
+      // it bends within the sky's own face: across the way it goes, seen from him
+      nx = cr;
+      ny = -sr;
+      nz = 0;
+      const b = 0.55 * Math.sin(l.seed * 40); // ...a little toward him or away
+      nx = nx * Math.cos(b) - sr * c * Math.sin(b);
+      ny = ny * Math.cos(b) - cr * c * Math.sin(b);
+      nz = -s * Math.sin(b);
     } else {
-      const j = lines[l.parent]!.first + l.at;
-      px = place[j * 4]!;
-      py = place[j * 4 + 1]!;
-      pz = place[j * 4 + 2]!;
-      const ux = way[j * 4]!;
-      const uy = way[j * 4 + 1]!;
-      const uz = way[j * 4 + 2]!;
-      const vx = side[j * 3]! * l.side;
-      const vy = side[j * 3 + 1]! * l.side;
-      const vz = side[j * 3 + 2]! * l.side;
+      const j = (lines[l.parent]!.first + l.at) * 3;
+      px = place[j]!;
+      py = place[j + 1]!;
+      pz = place[j + 2]!;
+      const ux = way[j]!;
+      const uy = way[j + 1]!;
+      const uz = way[j + 2]!;
+      const vx = side[j]! * l.side;
+      const vy = side[j + 1]! * l.side;
+      const vz = side[j + 2]! * l.side;
       tx = ux * c - vx * s;
       ty = uy * c - vy * s;
       tz = uz * c - vz * s;
       const mx = -vx * c - ux * s;
       const my = -vy * c - uy * s;
       const mz = -vz * c - uz * s;
-      nx = mx * l.cosRoll + (ty * mz - tz * my) * l.sinRoll;
-      ny = my * l.cosRoll + (tz * mx - tx * mz) * l.sinRoll;
-      nz = mz * l.cosRoll + (tx * my - ty * mx) * l.sinRoll;
+      nx = mx * cr + (ty * mz - tz * my) * sr;
+      ny = my * cr + (tz * mx - tx * mz) * sr;
+      nz = mz * cr + (tx * my - ty * mx) * sr;
     }
-    const opened = ease((now.open * 1.75 - l.late) / 0.75);
-    const breath = Math.sin(t * 0.42 - l.late * 3 + l.seed * 2.1);
-    const curl = l.curl + Math.sign(l.curl) * l.shut * (1 - opened) + 0.22 * breath;
-    const bend = l.bend + 0.07 * Math.sin(t * 0.23 + l.seed * 6.3);
+    const opened = ease((now.open * 1.8 - l.late) / 0.8);
+    const curl = l.curl + Math.sign(l.curl) * l.shut * (1 - opened) + 0.3 * Math.sin(t * 0.42 - l.from * 0.02 + l.seed * 2.1);
     const u = us[l.level]!;
     for (let i = 0; i < l.count; i++) {
       if (i) {
         const du = u[i]! - u[i - 1]!;
         const m = u[i - 1]! + du / 2;
-        const wave = 0.5 * Math.sin(6.3 * (m * 1.1 - t * 0.075) + l.seed * 6.3) * m;
-        const turn = (bend * 2 * (1 - m) + l.sweep * 2 * m + curl * 5 * m * m * m * m + wave) * du;
+        const wave = 1.1 * Math.sin((l.from + m * l.length) * 0.055 - t * 0.5 + l.seed * 0.8) * (limb ? 0.5 + m : 1);
+        let turn = l.bend * 2 * (1 - m) + l.sweep * 2 * m + curl * 5 * m * m * m * m + wave;
+        if (limb) {
+          const r0 = (u[i - 1]! < KNOT ? Math.min(u[i]!, KNOT) - u[i - 1]! : 0) / du; // the share of this step that lies in the knot
+          turn = turn * (1 - r0) + (l.knot / KNOT) * r0;
+        }
+        turn *= du;
         const wind = l.twist * du;
         const ca = Math.cos(turn);
         const sa = Math.sin(turn);
@@ -217,10 +232,13 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
         const bx = ty * nz - tz * ny;
         const by = tz * nx - tx * nz;
         const bz = tx * ny - ty * nx;
-        const half = l.length * du * 0.5;
-        px += tx * half;
-        py += ty * half;
-        pz += tz * half;
+        // the chord of an arc that turns so far, along the middle of its two ends' ways
+        const chord = l.length * du * (turn * turn > 1e-6 ? Math.sin(turn / 2) / (turn / 2) : 1);
+        const ch = Math.cos(turn / 2);
+        const sh = Math.sin(turn / 2);
+        px += (tx * ch + nx * sh) * chord;
+        py += (ty * ch + ny * sh) * chord;
+        pz += (tz * ch + nz * sh) * chord;
         const ox = tx;
         const oy = ty;
         const oz = tz;
@@ -230,28 +248,20 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
         nx = (nx * ca - ox * sa) * cw + bx * sw;
         ny = (ny * ca - oy * sa) * cw + by * sw;
         nz = (nz * ca - oz * sa) * cw + bz * sw;
-        px += tx * half;
-        py += ty * half;
-        pz += tz * half;
       }
-      const j = l.first + i;
-      const j4 = j * 4;
-      const j3 = j * 3;
-      place[j4] = px;
-      place[j4 + 1] = py;
-      place[j4 + 2] = pz;
-      way[j4] = tx;
-      way[j4 + 1] = ty;
-      way[j4 + 2] = tz;
-      side[j3] = nx;
-      side[j3 + 1] = ny;
-      side[j3 + 2] = nz;
+      const j = (l.first + i) * 3;
+      place[j] = px;
+      place[j + 1] = py;
+      place[j + 2] = pz;
+      way[j] = tx;
+      way[j + 1] = ty;
+      way[j + 2] = tz;
+      side[j] = nx;
+      side[j + 1] = ny;
+      side[j + 2] = nz;
     }
-    const end = (l.first + l.count - 1) * 4;
-    const ex = place[end]!;
-    const ey = place[end + 1]!;
-    const ez = place[end + 2]! - gone;
-    far[k] = (ez + place[l.first * 4 + 2]! - gone) * 0.5 + (ex * ex + ey * ey) * 0.002;
+    const mid = (l.first + (l.count >> 1)) * 3;
+    far[k] = place[mid + 2]! - 0.01 * (place[mid]! * place[mid]! + place[mid + 1]! * place[mid + 1]!) ** 0.5;
   }
   order.sort((a, b) => far[b]! - far[a]!);
   let at = 0;
@@ -259,43 +269,44 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
     const k = order[n]!;
     const l = lines[k]!;
     const u = us[l.level]!;
-    const end = (l.first + l.count - 1) * 4;
+    const end = (l.first + l.count - 1) * 3;
     const ex = place[end]!;
     const ey = place[end + 1]!;
     const ez = place[end + 2]! - gone;
     const away = Math.hypot(ex, ey, ez) || 1;
     const sees = ease(now.turned * 1.6 - 0.6 * l.late); // how far this one has turned to him
-    const opened = ease((now.open * 1.75 - l.late) / 0.75);
+    const opened = ease((now.open * 1.8 - l.late) / 0.8);
     for (let i = 0; i < l.count; i++) {
-      const j4 = (l.first + i) * 4;
+      const j = (l.first + i) * 3;
       const left = (1 - u[i]!) * l.length;
-      const back = 1 + left / away; // behind its tip, on his own line of sight
-      let x = place[j4]!;
-      let y = place[j4 + 1]!;
-      let z = place[j4 + 2]! - gone;
-      let wx = way[j4]!;
-      let wy = way[j4 + 1]!;
-      let wz = way[j4 + 2]!;
+      let x = place[j]!;
+      let y = place[j + 1]!;
+      let z = place[j + 2]! - gone;
+      let wx = way[j]!;
+      let wy = way[j + 1]!;
+      let wz = way[j + 2]!;
       if (sees > 0) {
+        const back = 1 + (left * 0.5) / away; // behind its tip, on his own line of sight
         x += (ex * back - x) * sees;
         y += (ey * back - y) * sees;
         z += (ez * back - z) * sees;
-        wx += (-ex / away - wx) * sees;
-        wy += (-ey / away - wy) * sees;
-        wz += (-ez / away - wz) * sees;
+        wx *= 1 - sees;
+        wy *= 1 - sees;
+        wz *= 1 - sees;
       }
       drawn[at] = x;
       drawn[at + 1] = y;
       drawn[at + 2] = z;
-      drawn[at + 3] = l.radius * (0.14 + 0.86 * (1 - u[i]!) ** 0.8);
-      drawn[at + 4] = wx;
-      drawn[at + 5] = wy;
-      drawn[at + 6] = wz;
+      drawn[at + 3] = now.swell * l.radius * (0.16 + 0.84 * (1 - u[i]!) ** 0.75);
+      const reach = l.length * (i + 1 < l.count ? u[i + 1]! - u[i]! : u[i]! - u[i - 1]!); // the way, as long as the piece it begins: what the cubic between two nodes is made with
+      drawn[at + 4] = wx * reach;
+      drawn[at + 5] = wy * reach;
+      drawn[at + 6] = wz * reach;
       drawn[at + 7] = opened;
       drawn[at + 8] = u[i]!;
       drawn[at + 9] = l.level;
       drawn[at + 10] = l.seed;
-      drawn[at + 11] = left;
+      drawn[at + 11] = l.from + u[i]! * l.length;
       at += NODE;
     }
     const e = n * TIP;
@@ -308,5 +319,5 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
     tips[e + 6] = l.radius;
     tips[e + 7] = l.late;
   }
-  drawn[at + 8] = -1; // (one node more than there are, so that the last line ends)
+  drawn[at + 8] = -1;
 }

@@ -3,6 +3,7 @@
  * does to the night about it. The scene plays it, render/claimSky.ts draws it, and a photograph asks for any second it likes. Pure data and arithmetic.
  */
 import { course, type Key } from './claimScene';
+import { look, type Look } from './looks';
 
 type Rgb = readonly [number, number, number];
 
@@ -14,11 +15,15 @@ export interface ClaimNow {
   turned: number; // 1: every line looks at whoever looks, and is a star; 0: none does
   open: number; // how far its curls have opened
   near: number; // how much of the way between it and him it has come
+  close: number; // how far its limbs have bent toward him
+  swell: number; // how thick it is, × its own
+  solid: number; // how much of a body it is where it is thick: 0, and all of it is light
   roll: number; // radians it has turned about its point
   lines: number; // how bright its lines are...
   hides: number; // ...how much of the sky they hide...
   veil: number; // ...how strong the glow about them is...
   tips: number; // ...and the stars at their ends
+  few: number; // how many of those are there, 0..1
   run: number; // where the current is that runs out along them, in its own rounds, and how strong it is
   running: number;
   heart: number; // where the heart is in its beats, and how hard it beats
@@ -31,8 +36,31 @@ export interface ClaimNow {
   point: Rgb; // the light of the point, and how wide it glows (pixels of a picture 360 high)
   wide: number;
   behind: Rgb; // what is left of the sky's own colour behind it
+  air: Rgb; // the light of the air about the point, how quickly it fails (per radian), and how torn it is
+  fails: number;
+  torn: number;
   cloud: Rgb; // what it gives the clouds
+  looks: readonly [number, number, number]; // how far the picture's own look has gone over to each of CLAIM_LOOKS
 }
+
+/** What the whole picture is graded to while it is there: gold, carmine, indigo. */
+export const CLAIM_LOOKS: readonly Look[] = [
+  look({
+    grade: ['#090a18', '#2a2340', '#a8824c', '#ffe9b0'], native: 0.74, accents: ['#8a5a2c', '#4a3c70'], mist: '#4c4560',
+    sky: ['#3a3450', '#0a0a1c'], ambient: ['#5c5878', 0.5], moon: ['#ffd890', 1], far: '#100e1c',
+    tones: ['#06060f', '#0c0b1a', '#141127', '#1d1834', '#282042', '#35284c', '#443052', '#543a54', '#2a1c20', '#402a22', '#583a26', '#704c2c', '#886034', '#a0763e', '#b88c4a', '#cea35a', '#e0ba70', '#efd08c', '#fae4b0', '#fff4d8', '#1a1c30', '#262a44', '#363a58', '#4a4e6c'],
+  }),
+  look({
+    grade: ['#0e0408', '#3c0e1a', '#a03430', '#ffc896'], native: 0.74, accents: ['#b02434', '#5a1a2c'], mist: '#56202c',
+    sky: ['#4a1420', '#14060c'], ambient: ['#6a3040', 0.5], moon: ['#ff8a5c', 1], far: '#14060a',
+    tones: ['#080305', '#10050a', '#1a0810', '#260b16', '#340e1c', '#441222', '#561627', '#6a1a2b', '#7e1f2f', '#942433', '#a92a37', '#b0343a', '#b84a40', '#c2624a', '#cc7a56', '#d89466', '#e4ae7c', '#f0c898', '#fae0bc', '#2a1418', '#3c1c1e', '#502626', '#683430', '#14080c'],
+  }),
+  look({
+    grade: ['#06081a', '#1a2050', '#6468ac', '#ffe2c8'], native: 0.74, accents: ['#3c3c90', '#7a3a5a'], mist: '#343a68',
+    sky: ['#2c3060', '#080a20'], ambient: ['#50589a', 0.5], moon: ['#b0b8ff', 1], far: '#0a0c1e',
+    tones: ['#04050f', '#08091a', '#0c0f26', '#121534', '#181c42', '#1f2452', '#282d62', '#333872', '#404582', '#4f5492', '#6064a2', '#7376b2', '#888ac0', '#a0a0ce', '#b8b8dc', '#d2d0e8', '#ebe6f2', '#2a1830', '#3c203a', '#522a46', '#6a3650', '#86465a', '#a65c66', '#c87a76'],
+  }),
+];
 
 const mix = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
@@ -50,48 +78,57 @@ function tint(keys: readonly (readonly [number, Rgb])[], t: number): Rgb {
   return keys[keys.length - 1]![1];
 }
 
-const GOLD: Rgb = [1.0, 0.8, 0.42];
-const PALE: Rgb = [0.86, 0.85, 0.8];
+const GOLD: Rgb = [1.0, 0.78, 0.4];
+const PALE: Rgb = [0.86, 0.87, 0.85];
 const CARMINE: Rgb = [0.69, 0.141, 0.204];
-const EMBER: Rgb = [0.9, 0.34, 0.16];
-const INDIGO: Rgb = [0.3, 0.32, 0.72];
-const DUSK: Rgb = [0.34, 0.2, 0.4];
+const EMBER: Rgb = [0.95, 0.4, 0.2];
+const NONE: Rgb = [0, 0, 0];
 
-const COURSE: Readonly<Record<'shown' | 'hush' | 'turned' | 'open' | 'near' | 'lines' | 'hides' | 'veil' | 'tips' | 'running' | 'beating' | 'wide', readonly Key[]>> = {
+type Led = 'shown' | 'hush' | 'turned' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'gold' | 'carmine' | 'indigo';
+const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   shown: [[1, 0], [6, 1], [70, 1], [75, 0]],
   hush: [[2, 0], [7, 0.9], [60, 1], [68, 0.9], [75, 0]],
   turned: [[5.5, 1], [9, 0.72], [14, 0.1], [17, 0], [59.9, 0], [60.9, 1]],
-  open: [[6, 0.02], [14, 0.1], [24, 0.5], [34, 0.86], [42, 1]],
-  near: [[10, 0], [24, 0.07], [34, 0.2], [42, 0.4], [50, 0.56], [56, 0.64]],
-  lines: [[5, 0], [14, 0.75], [30, 1], [54, 1], [60, 0.85]],
-  hides: [[6, 0], [16, 0.8], [30, 1]],
-  veil: [[10, 0], [24, 0.55], [38, 1], [54, 1], [58, 0.5], [60.5, 0]],
+  open: [[6, 0.02], [14, 0.12], [24, 0.5], [34, 0.86], [42, 1]],
+  near: [[10, 0], [24, 0.04], [34, 0.12], [42, 0.22], [54, 0.34]],
+  close: [[16, 0], [34, 0.35], [44, 0.8], [54, 1]],
+  swell: [[8, 0.35], [24, 0.55], [36, 0.9], [46, 1.35], [54, 1.5]],
+  solid: [[22, 0], [36, 1]],
+  lines: [[5, 0.3], [14, 0.8], [30, 1], [54, 1], [57, 0.8]],
+  hides: [[6, 0], [16, 0.7], [30, 1]],
+  veil: [[10, 0], [24, 0.35], [38, 0.7], [54, 0.7], [58, 0.3], [60.5, 0]],
   tips: [[0, 1], [60, 1], [62, 1.35], [75, 1]],
+  few: [[68, 1], [75, 0]],
   running: [[9, 0], [18, 1], [52, 1], [54.6, 0]],
   beating: [[42, 0], [46, 1], [53.6, 1], [54.6, 0]],
-  wide: [[9, 1], [16, 7], [34, 15], [46, 26], [54, 22], [56.4, 2], [57.6, 2], [60, 9], [68, 8], [75, 3]],
+  wide: [[9, 1], [16, 9], [34, 20], [46, 30], [54, 26], [56.4, 2], [57.6, 2], [60, 12], [68, 9], [75, 3]],
+  fails: [[10, 3.2], [34, 1.7], [46, 0.9], [60, 0.7]],
+  torn: [[10, 1], [40, 1], [48, 0.45], [60, 0.7]],
+  gold: [[7, 0], [20, 1]],
+  carmine: [[41, 0], [49, 1]],
+  indigo: [[66, 0], [71, 1]],
 };
 
 /** It at `t` seconds of its scene. */
 export function claimNow(t: number, still = false): ClaimNow {
-  const at = (k: keyof typeof COURSE): number => course(COURSE[k], t);
+  const at = (k: Led): number => course(COURSE[k], t);
   const pace = still ? 1 / 3 : 1;
   const moves = t < 54 ? t : 54 + course([[54, 0], [56, 0.8], [60, 0.9], [62, 1.4], [75, 7]], t); // everything stops, and goes on
   const clock = moves * pace;
   return {
     clock,
-    shown: at('shown'), hush: at('hush'), turned: at('turned'), open: at('open'), near: at('near'), roll: still ? 0 : 0.006 * clock,
-    lines: at('lines'), hides: at('hides'), veil: at('veil'), tips: at('tips'),
-    run: clock * 0.11, running: at('running'), heart: clock * 1.05, beating: at('beating'), wide: at('wide'),
+    shown: at('shown'), hush: at('hush'), turned: at('turned'), open: at('open'), near: at('near'), close: at('close'), swell: at('swell'), solid: at('solid'), roll: still ? 0 : 0.004 * clock,
+    lines: at('lines'), hides: at('hides'), veil: at('veil'), tips: at('tips'), few: at('few'),
+    run: clock * 0.085, running: at('running'), heart: clock * 1.05, beating: at('beating'), wide: at('wide'), fails: at('fails'), torn: at('torn'),
     far: tint([[6, PALE], [13, GOLD], [42, GOLD], [49, EMBER], [56, CARMINE]], t),
-    rim: tint([[30, GOLD], [42, [1, 0.72, 0.36]], [48, EMBER], [54, [0.78, 0.2, 0.18]]], t),
+    rim: tint([[30, GOLD], [42, [1, 0.72, 0.36]], [48, EMBER], [54, [0.85, 0.3, 0.2]]], t),
     vein: tint([[30, [0.85, 0.5, 0.3]], [44, CARMINE]], t),
-    glow: tint([[14, [0.3, 0.24, 0.3]], [34, DUSK], [46, [0.5, 0.12, 0.17]], [54, [0.42, 0.08, 0.12]]], t),
+    glow: tint([[14, [0.26, 0.2, 0.28]], [34, [0.34, 0.22, 0.36]], [46, [0.5, 0.12, 0.17]], [54, [0.42, 0.08, 0.12]]], t),
     star: tint([[59, PALE], [61, [1, 0.72, 0.5]], [68, [0.95, 0.6, 0.5]], [71, [0.66, 0.68, 1]], [75, PALE]], t),
-    point: tint([[8.5, [0, 0, 0]], [13, [1, 0.86, 0.5]], [42, [1.1, 0.9, 0.55]], [50, [1.1, 0.5, 0.26]], [54, [1, 0.4, 0.22]], [55.6, [0, 0, 0]], [57.8, [0, 0, 0]], [60, [0.9, 0.5, 0.3]], [68, [0.8, 0.5, 0.34]], [74, [0, 0, 0]]], t),
-    behind: tint([[5, [1, 1, 1]], [14, [0.5, 0.5, 0.56]], [34, [0.34, 0.3, 0.4]], [46, [0.9, 0.3, 0.34]], [60, [0.8, 0.22, 0.26]], [68, [0.6, 0.3, 0.5]], [75, [1, 1, 1]]], t),
-    cloud: tint([[9, [0, 0, 0]], [18, [0.5, 0.38, 0.16]], [34, [0.8, 0.58, 0.26]], [48, [0.8, 0.18, 0.16]], [54, [0.7, 0.13, 0.15]], [56, [0.08, 0.02, 0.02]], [61, [0.34, 0.08, 0.08]], [68, [0.25, 0.1, 0.2]], [75, [0, 0, 0]]], t),
+    point: tint([[8.5, NONE], [13, [1, 0.86, 0.5]], [42, [1.1, 0.9, 0.55]], [50, [1.1, 0.5, 0.26]], [54, [1, 0.4, 0.22]], [55.6, NONE], [57.8, NONE], [60, [0.9, 0.5, 0.3]], [68, [0.8, 0.5, 0.34]], [74, NONE]], t),
+    behind: tint([[5, [1, 1, 1]], [14, [0.6, 0.58, 0.66]], [34, [0.45, 0.4, 0.5]], [46, [0.7, 0.3, 0.34]], [60, [0.6, 0.22, 0.26]], [68, [0.5, 0.3, 0.5]], [75, [1, 1, 1]]], t),
+    air: tint([[9, NONE], [16, [0.16, 0.12, 0.09]], [26, [0.34, 0.24, 0.2]], [36, [0.44, 0.29, 0.25]], [46, [0.52, 0.13, 0.15]], [54, [0.5, 0.1, 0.13]], [56, [0.1, 0.02, 0.03]], [60, [0.16, 0.035, 0.045]], [68, [0.14, 0.04, 0.08]], [75, NONE]], t),
+    cloud: tint([[9, NONE], [18, [0.5, 0.38, 0.16]], [34, [0.9, 0.64, 0.3]], [48, [0.9, 0.22, 0.18]], [54, [0.8, 0.16, 0.16]], [56, [0.08, 0.02, 0.02]], [61, [0.34, 0.08, 0.08]], [68, [0.25, 0.1, 0.2]], [75, NONE]], t),
+    looks: [at('gold') * (1 - at('carmine')), at('carmine') * (1 - at('indigo')), at('indigo') * (1 - course([[72, 0], [75, 1]], t))],
   };
 }
-
-export const INDIGO_OF_THE_TALE = INDIGO;

@@ -18,6 +18,8 @@ uniform vec3 uRimHue; // ...of a near one's edge...
 uniform vec3 uVeinHue; // ...of what runs in it...
 uniform vec3 uVeilHue; // ...and of the veil
 uniform vec4 uHow; // how bright the lines are, how much of what is behind them they hide, how strong the veil is, how bright the tips
+uniform vec3 uRoot; // where the point is
+uniform float uSolid; // how much of a body a thick one is: 0, and it is all light
 uniform vec4 uBeat; // where the current is in its course, where the heart is in its beat (0..1), how strong either is
 `;
 
@@ -34,7 +36,7 @@ float lineNoise(vec2 p) {
 }
 `;
 
-/** `uWide`: how many times its own breadth a strip is drawn (the veil), or 0 for the line itself. */
+/** `corner.x` runs 0 to 1 from this node to the next in as many steps as the strip has; `uWide`: how many times its own breadth a strip is drawn (the veil), or 0 for the line itself. */
 export const CLAIM_LINES_VERT = /* glsl */ `
 attribute vec2 corner;
 attribute vec4 aPlace;
@@ -45,35 +47,31 @@ attribute vec4 bWay;
 attribute vec4 bKind;
 ${TOLD}
 uniform float uWide;
-varying vec4 vAt; // across (pixels), half its breadth (pixels), how far along its line, how far from its tip
+varying vec4 vAt; // across (pixels), half its breadth (pixels), how far along its line, how far from the point along all that carry it
 varying vec4 vWhat; // its level, its line's own number, how far off, how far its line has opened
 varying vec2 vLit; // which way across it the point lies, and how much of it is seen end-on
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   if (bKind.x <= aKind.x || (uWide > 0.0 && aKind.y > 1.5)) return; // the next node is another line's
-  vec3 a = (uBody * vec4(aPlace.xyz, 1.0)).xyz;
-  vec3 b = (uBody * vec4(bPlace.xyz, 1.0)).xyz;
-  float near = -uLens.y;
-  if (a.z > near && b.z > near) return;
-  float from = corner.x;
-  if (a.z > near) from = mix((near - a.z) / (b.z - a.z), 1.0, from);
-  else if (b.z > near) from *= (near - a.z) / (b.z - a.z);
-  vec3 v = mix(a, b, from);
-  vec3 way = mat3(uBody) * mix(aWay.xyz, bWay.xyz, from);
+  float s = corner.x, s2 = s * s, s3 = s2 * s;
+  vec3 m0 = aWay.xyz, m1 = bWay.xyz * length(aWay.xyz) / max(length(bWay.xyz), 1e-5);
+  vec3 own = aPlace.xyz * (2.0 * s3 - 3.0 * s2 + 1.0) + m0 * (s3 - 2.0 * s2 + s) + bPlace.xyz * (3.0 * s2 - 2.0 * s3) + m1 * (s3 - s2);
+  vec3 along = (bPlace.xyz - aPlace.xyz) * (6.0 * s - 6.0 * s2) + m0 * (3.0 * s2 - 4.0 * s + 1.0) + m1 * (3.0 * s2 - 2.0 * s);
+  vec3 v = (uBody * vec4(own, 1.0)).xyz;
   float unit = length(uBody[0].xyz);
+  if (v.z > -uLens.y * unit) v.z = -uLens.y * unit; // (behind whoever looks: it is drawn off the picture)
+  vec3 way = mat3(uBody) * along;
   way /= max(length(way), 1e-5);
   vec3 to = normalize(v);
   vec3 across = cross(way, to);
   float end = length(across); // 0: it looks at him
   across = end > 1e-3 ? across / end : vec3(1.0, 0.0, 0.0);
-  float r = mix(aPlace.w, bPlace.w, from) * unit;
-  float px = uLens.x * r / -v.z;
-  float half_ = uWide > 0.0 ? px * uWide + 2.0 : max(px, 0.35) + 0.8;
-  vec3 at = v + across * corner.y * half_ / uLens.x * -v.z;
-  gl_Position = projectionMatrix * vec4(at, 1.0);
-  vAt = vec4(corner.y * half_, px, mix(aKind.x, bKind.x, from), mix(aKind.w, bKind.w, from));
+  float px = uLens.x * mix(aPlace.w, bPlace.w, s) * unit / -v.z;
+  float wide = uWide > 0.0 ? px * uWide + 2.0 : max(px, 0.35) + 0.8;
+  gl_Position = projectionMatrix * vec4(v + across * corner.y * wide / uLens.x * -v.z, 1.0);
+  vAt = vec4(corner.y * wide, px, mix(aKind.x, bKind.x, s), mix(aKind.w, bKind.w, s));
   vWhat = vec4(aKind.y, aKind.z, length(v) / unit, aWay.w);
-  vec3 point = (uBody * vec4(0.0, 0.0, 100.0, 1.0)).xyz;
+  vec3 point = (uBody * vec4(uRoot, 1.0)).xyz;
   vLit = vec2(dot(across, normalize(point - v)), 1.0 - end);
 }
 `;
@@ -85,29 +83,29 @@ varying vec4 vWhat;
 varying vec2 vLit;
 ${NOISE}
 void main() {
-  float x = vAt.x, px = vAt.y;
+  float x = vAt.x, px = max(vAt.y, 0.06);
   float there = clamp(min(x + 0.5, px) - max(x - 0.5, -px), 0.0, 1.0); // the share of this pixel it covers
   if (there <= 0.002) discard;
-  float body = smoothstep(0.9, 3.2, px); // 0: a hair; 1: one sees that it is a body
+  float body = smoothstep(1.0, 3.0, px) * uSolid; // 0: a hair; 1: one sees that it is a body
   float q = clamp(x / max(px, 0.5), -1.0, 1.0);
-  float far = exp(-max(vWhat.z - 30.0, 0.0) / 95.0);
-  float run = 0.5 + 0.5 * sin(6.2832 * (vAt.w * 0.045 + uBeat.x) + vWhat.y * 31.0);
-  run = run * run;
-  float beat = exp(-7.0 * fract(uBeat.y - vAt.w * 0.004 - vWhat.y * 0.04)) * uBeat.w;
-  float breaks = 0.45 + 0.75 * lineNoise(vec2(vAt.w * 0.55, vWhat.y * 97.0)); // it is not drawn with one pressure
-  float tip = exp(-vAt.w * 0.35);
+  float far = exp(-max(vWhat.z - 40.0, 0.0) / 120.0);
+  float lamp = 0.34 + 0.9 * exp(-vAt.w / 34.0); // the nearer the point, the brighter
+  float run = pow(0.5 + 0.5 * sin(6.2832 * (vAt.w * 0.016 - uBeat.x) + vWhat.y * 1.6), 5.0) * uBeat.z;
+  float beat = exp(-5.0 * fract(uBeat.y - vAt.w * 0.0035)) * uBeat.w; // his heart, and it takes a while to reach the ends
+  float press = 0.5 + 0.7 * lineNoise(vec2(vAt.w * 0.3, vWhat.y * 97.0)); // it is not drawn with one pressure
+  float tip = smoothstep(0.72, 1.0, vAt.z);
   // a hair of light
-  vec3 hair = uFarHue * (0.3 + 0.5 * run * uBeat.z + 0.9 * tip + 0.9 * beat) * breaks * mix(0.35, 1.0, far);
+  vec3 hair = uFarHue * (lamp + 0.8 * run + 0.55 * tip + 0.9 * beat) * press * mix(0.45, 1.0, far);
   // a body: dark, lit along the edge that the point is on, something running in it, dust in its skin
   float round_ = sqrt(max(1.0 - q * q, 0.0));
-  float edge = pow(1.0 - round_, 2.2);
-  float toward = 0.25 + 0.75 * smoothstep(-0.2, 0.9, q * sign(vLit.x) * min(1.0, abs(vLit.x) * 1.6));
-  float vein = exp(-pow((q - 0.35 * (lineNoise(vec2(vAt.w * 0.35, vWhat.y * 55.0)) - 0.5)) * 4.2, 2.0));
-  float skin = lineNoise(vec2(vAt.w * 2.2, q * 3.0 + vWhat.y * 40.0));
-  float dust = step(0.93, lineHash(floor(vec2(vAt.w * 9.0, q * px * 0.7)) + vWhat.y)) * (0.4 + 0.6 * run);
-  vec3 thick = uRimHue * edge * toward * (0.55 + 0.9 * skin) * 1.25 + uVeinHue * vein * (0.10 + 0.5 * run * uBeat.z + 1.3 * beat) + uFarHue * dust * 0.5 * round_ + uVeilHue * 0.10 * skin;
-  vec3 light = mix(hair, thick * mix(0.5, 1.0, far), body) * uHow.x;
-  float hides = mix(0.25, 0.94, body) * uHow.y * mix(0.5, 1.0, far);
+  float edge = pow(1.0 - round_, 1.6);
+  float toward = 0.18 + 0.82 * smoothstep(-0.2, 0.8, q * sign(vLit.x) * min(1.0, abs(vLit.x) * 1.6));
+  float vein = exp(-pow((q - 0.5 * (lineNoise(vec2(vAt.w * 0.22, vWhat.y * 55.0)) - 0.5)) * 4.6, 2.0));
+  float skin = lineNoise(vec2(vAt.w * 1.3, q * 2.6 + vWhat.y * 40.0));
+  float dust = step(0.955, lineHash(floor(vec2(vAt.w * 5.0, q * px * 0.8)) + floor(vWhat.y * 50.0))) * (0.35 + 0.65 * run);
+  vec3 thick = uRimHue * edge * toward * (0.5 + 1.0 * skin) * (0.5 + lamp) + uVeinHue * vein * (0.08 + 0.6 * run + 1.2 * beat) + uFarHue * dust * 0.45 * round_;
+  vec3 light = mix(hair, thick * mix(0.55, 1.0, far), body) * uHow.x;
+  float hides = mix(0.3, 0.96, body) * uHow.y * mix(0.6, 1.0, far);
   gl_FragColor = vec4(light * there, hides * there);
 }
 `;
@@ -122,7 +120,7 @@ ${NOISE}
 void main() {
   float q = vAt.x / (vAt.y * uWide + 2.0);
   float soft = exp(-q * q * 4.5) - 0.0111;
-  float smoke = lineNoise(vec2(vAt.w * 0.11 - uBeat.x * 0.6, q * 1.7 + vWhat.y * 23.0)) * 0.6 + lineNoise(vec2(vAt.w * 0.31 - uBeat.x, q * 4.1 - vWhat.y * 23.0)) * 0.4;
+  float smoke = lineNoise(vec2(vAt.w * 0.07 - uBeat.x * 0.6, q * 1.7 + vWhat.y * 23.0)) * 0.6 + lineNoise(vec2(vAt.w * 0.19 - uBeat.x, q * 4.1 - vWhat.y * 23.0)) * 0.4;
   float ends = smoothstep(0.0, 0.18, vAt.z) * (1.0 - smoothstep(0.55, 1.0, vAt.z));
   float light = max(soft, 0.0) * smoothstep(0.25, 0.85, smoke) * ends * exp(-max(vWhat.z - 30.0, 0.0) / 120.0);
   if (light <= 0.001) discard;
@@ -136,6 +134,7 @@ attribute vec2 corner;
 attribute vec4 aTip; // where, and how far its line has turned to him
 attribute vec4 aOwn; // its number, its level, how thick its line is, when it stirs
 ${TOLD}
+uniform float uSpan; // half its square, in pixels
 varying vec2 vOff; // pixels from its middle
 varying vec3 vStar;
 void main() {
@@ -143,7 +142,7 @@ void main() {
   vec3 v = (uBody * vec4(aTip.xyz, 1.0)).xyz;
   if (v.z > -uLens.y) return;
   vec2 at = floor(v.xy / -v.z * uLens.x) + 0.5; // on a pixel, as the sky's own are
-  vOff = corner * 5.0;
+  vOff = corner * uSpan;
   gl_Position = vec4((at + vOff) / uHalf, 0.0, 1.0);
   vStar = vec3(aTip.w, aOwn.x, exp(-max(length(v) / length(uBody[0].xyz) - 40.0, 0.0) / 140.0));
 }
@@ -152,18 +151,21 @@ void main() {
 export const CLAIM_TIPS_FRAG = /* glsl */ `
 ${TOLD}
 uniform vec3 uStarHue; // a star's own colour
+uniform vec2 uFew; // how many of them are left (0..1), and the clock they twinkle by
 varying vec2 vOff;
 varying vec3 vStar;
 void main() {
+  float here = smoothstep(0.0, 0.06, uFew.x * 1.06 - fract(vStar.y * 57.31));
+  if (here <= 0.0) discard;
   float r = dot(vOff, vOff);
-  float own = 0.35 + 0.65 * fract(vStar.y * 7.31);
-  float core = r < (own > 0.72 ? 1.3 : 0.6) ? 1.0 : 0.0; // one pixel, or five for a great one
-  float glow = exp(-r * 0.42) * 0.22;
+  float own = pow(fract(vStar.y * 7.31), 2.2);
+  float core = r < 0.6 ? 1.0 : r < 1.3 ? max(0.0, own * 1.6 - 1.0) : 0.0; // one pixel, and the great ones five
+  float glow = exp(-r * 0.5) * 0.16 * own;
   float looks = vStar.x * vStar.x;
-  vec3 hue = mix(uFarHue * (0.45 + 0.4 * vStar.z), uStarHue, looks);
-  float light = (core + glow * (0.25 + 1.2 * looks)) * own * mix(0.5, 1.15, looks) * uHow.w;
+  vec3 hue = mix(uFarHue * (0.3 + 0.35 * vStar.z), uStarHue, looks);
+  float light = (core * (0.3 + 0.7 * own) + glow) * mix(0.75, 1.1, looks) * uHow.w * here;
   if (light <= 0.002) discard;
-  gl_FragColor = vec4(hue * light, core * 0.5);
+  gl_FragColor = vec4(hue * light, core * 0.4 * here);
 }
 `;
 
@@ -173,7 +175,7 @@ ${TOLD}
 uniform vec4 uPoint; // its light, how wide its glow is (pixels), and how much of it there is
 varying vec2 vOff;
 void main() {
-  float r = length(vOff) * 8.0;
+  float r = length(vOff);
   float light = (r < 1.3 ? 1.6 : 0.0) + 0.55 * exp(-r / max(uPoint.w * 0.16, 0.5)) + 0.16 * exp(-r / max(uPoint.w, 0.5));
   gl_FragColor = vec4(uPoint.rgb * light, r < 1.3 ? 1.0 : 0.0);
 }

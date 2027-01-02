@@ -62,7 +62,7 @@ describe('what the stage rises by', () => {
     expect(deed(g, 'toString')).toBe(false);
     expect(deed(g, NAMES), 'the names are read, and not done').toBe(false);
     for (const id of ids) deed(g, id);
-    expect(outsideness(g)).toBeGreaterThan(OUTSIDE.herald);
+    expect(outsideness(g), 'a full page (2027-01-02: it has an end now; until then all of them together weighed some three hundred)').toBe(OUTSIDE.page);
     expect(outsideStage(g), 'no heap of wrongs passes for a signature').toBe(2);
     expect(heraldOpen(g)).toBe(false);
   });
@@ -116,7 +116,7 @@ describe('what the stage rises by', () => {
     for (const id of CARE_IDS) expect([DEEDS[lostDeed(id)]!.weight, lostDeed(id)]).toEqual([WEIGHT.wrong, `lost_${id}`]);
   });
 
-  it('three signs wiped from doors count, whichever they are, and one drawn again makes room for another', () => {
+  it('three signs wiped from doors count, whichever they are, and one drawn again takes off what it weighed', () => {
     const g = begun();
     const doors = ids.filter(isChalk);
     expect(doors.length).toBeGreaterThan(OUTSIDE.chalks);
@@ -125,9 +125,10 @@ describe('what the stage rises by', () => {
     expect(outsideness(g)).toBe(OUTSIDE.chalks * WEIGHT.chalk);
     expect(told.map((d) => d.weight)).toEqual(doors.map((_, i) => (i < OUTSIDE.chalks ? WEIGHT.chalk : 0)));
     turn(g, doors[0]!);
-    expect(outsideness(g), 'there are more of them than count').toBe(OUTSIDE.chalks * WEIGHT.chalk);
-    for (const id of doors.slice(3)) turn(g, id);
+    // (2027-01-02: what is put right takes off what it weighed. Until then a fourth, which had weighed nothing, began to weigh in its stead, and nothing was felt.)
     expect(outsideness(g)).toBe(2 * WEIGHT.chalk);
+    for (const id of doors.slice(3)) turn(g, id);
+    expect(outsideness(g), 'what weighed nothing takes nothing off').toBe(2 * WEIGHT.chalk);
   });
 });
 

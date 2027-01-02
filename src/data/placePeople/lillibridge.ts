@@ -62,7 +62,7 @@ const TALE: QuestDef = {
           {
             id: 'the_hall', poi: HALL, spot: [6.7, 0.5],
             press: 'Take a seat',
-            seen: 'The machine on the stage is running. It throws a picture on the wall, of a hall with rows of seats, and somebody sitting in one of them. I put up my hand. So does he, a little later than I do.',
+            seen: 'The machine on the stage is running. It throws a picture on the wall, of a hall with rows of seats, and somebody sitting in one of them. I put up my hand. In the picture a hand goes up too, a little later.',
           },
           {
             id: 'the_throne', poi: THRONE, spot: [8, 3],
