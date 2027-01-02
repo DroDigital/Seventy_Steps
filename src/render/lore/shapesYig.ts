@@ -190,3 +190,84 @@ export function yigDen(p: Prop): Piece[] {
 }
 
 void box;
+
+const AMBER: readonly Rgb[] = [[0.98, 0.56, 0.13], [0.84, 0.37, 0.06], [0.3, 0.11, 0.03]]; // an iris from its slit outward (the roof's blue takes the red out of it: laid on yellow, it turned it green)
+const TO = (Math.PI / 180) * 84; // how far round the ball is seen
+
+/** The eye of a serpent: an amber iris rayed from its slit, its rim dark, the lid's shade over the top of it. `x` and `y` are where a point of the ball stands off its axis, in its radii. */
+function irisAt(x: number, y: number): Rgb {
+  const out = Math.hypot(x, y);
+  const slit = 0.13 * Math.sqrt(Math.max(0, 1 - (y / 0.66) ** 2));
+  if (Math.abs(x) < slit) return [0.014, 0.01, 0.01];
+  const shade = 1 - 0.55 * Math.min(1, Math.max(0, (y - 0.12) / 0.5));
+  if (out > 0.76) return scaleRgb([0.13, 0.085, 0.05], shade);
+  const t = out / 0.76;
+  const ray = 0.8 + 0.34 * rnd(7, Math.round(Math.atan2(y, x) * 9));
+  const c = t < 0.55 ? mixRgb(AMBER[0]!, AMBER[1]!, t / 0.55) : mixRgb(AMBER[1]!, AMBER[2]!, (t - 0.55) / 0.45);
+  return scaleRgb(c, shade * ray * (Math.abs(x) < slit + 0.05 ? 0.66 : 1));
+}
+
+/** One of the two eyes of the coil at its gate: a ball in an orbit of scales, a brow laid slantwise over it (`v` 1: the other side's). */
+export function yigEye(p: Prop): Piece[] {
+  const k = p.h / 2.5;
+  const side = p.set?.v ? -1 : 1;
+  const base = stone(p, 1);
+  const [R, cy, cz] = [0.76 * k, 1.28 * k, 0.66 * k];
+  // the ball, drawn as far round as it is seen
+  const N = 40;
+  const spread = (i: number): number => { // (finer toward the slit)
+    const t = (i / N) * 2 - 1;
+    return Math.sign(t) * Math.abs(t) ** 1.45 * TO;
+  };
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const col: number[] = [];
+  const dir = (i: number, j: number): V3 => {
+    const [a, b] = [spread(i), ((j / N) * 2 - 1) * TO];
+    return [Math.sin(a), Math.sin(b) * Math.cos(a), Math.cos(a) * Math.cos(b)];
+  };
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const [a, b, c, d] = [dir(i, j), dir(i + 1, j), dir(i + 1, j + 1), dir(i, j + 1)];
+    const hue = irisAt((a[0] + c[0]) / 2, (a[1] + c[1]) / 2);
+    for (const q of [a, b, c, a, c, d]) {
+      pos.push(q[0] * R, cy + q[1] * R, cz + q[2] * R);
+      nor.push(...q);
+      col.push(...hue);
+    }
+  }
+  const eye = new THREE.BufferGeometry();
+  eye.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  eye.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  eye.setAttribute('uv', new THREE.Float32BufferAttribute(pos.flatMap((_, i) => (i % 3 === 2 ? [] : [pos[i]!])), 2));
+  eye.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  // the orbit: the coil's own scales, in rows, each with its lower edge in the shade of the next
+  const [rows, round] = [13, 22];
+  const scales = new THREE.SphereGeometry(1, round, rows).scale(1.42 * k, 1.2 * k, 1.3 * k).toNonIndexed();
+  const under = tint(tileUv(new THREE.SphereGeometry(0.97, 14, 10).scale(1.42 * k, 1.2 * k, 1.3 * k), 4, 3), scaleRgb(base, 0.3)).translate(0, 1.16 * k, -0.28 * k); // (the dark between them)
+  const at = scales.getAttribute('position');
+  for (let i = 0; i < at.count; i += 6) {
+    const lift = 1 + 0.06 * rnd(p.seed, i);
+    for (let q = i; q < i + 6 && q < at.count; q++) at.setXYZ(q, at.getX(q) * lift, at.getY(q) * lift, at.getZ(q) * lift);
+  }
+  scales.computeVertexNormals();
+  const skin = tint(tileUv(scales, 4, 3), base);
+  const paint = skin.getAttribute('color');
+  for (let i = 0; i < paint.count; i++) {
+    const own = 0.62 + 0.5 * rnd(p.seed + 3, Math.floor(i / 6));
+    const c = scaleRgb(base, own * (i % 6 === 2 || i % 6 === 4 || i % 6 === 5 ? 0.66 : 1));
+    paint.setXYZ(i, c[0], c[1], c[2]);
+  }
+  skin.translate(0, 1.16 * k, -0.28 * k);
+  // the lids, over the ball's edge: the brow's heavy, and lower toward the jaw
+  const lid = (from: number, to: number, slant: number, thick: number, dark: number): THREE.BufferGeometry => {
+    const pts = curve(Array.from({ length: 7 }, (_, i): V3 => {
+      const a = from + ((to - from) * i) / 6;
+      return [Math.cos(a) * 0.98 * k, cy + Math.sin(a) * 0.72 * k - side * slant * Math.cos(a) * k, cz + (0.16 + 0.34 * Math.abs(Math.sin(a))) * k];
+    }), 18);
+    return sweep(pts, (t) => (0.07 + thick * Math.sin(Math.PI * t) ** 0.7) * k, { sides: 8, wide: 1.25, tall: 0.9, colour: (_t, a, ring) => scaleRgb(base, dark * (ring % 2 ? 0.8 : 1.08) * (Math.abs(a) > 2 ? 0.5 : 1)), tile: 1.2 });
+  };
+  return [
+    { mat: 'stone', geo: fuse([under, skin, lid(0.02, Math.PI - 0.02, 0.2, 0.2, 1.1), lid(-0.1, -Math.PI + 0.1, 0.05, 0.1, 0.84)]) },
+    { mat: 'wax', geo: eye },
+  ];
+}

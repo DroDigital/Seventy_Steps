@@ -80,7 +80,8 @@ export const yig: PlaceFn = (c: Court, h: House) => {
     c.add('px_fang_big', G + 0.2, side * (gate + 2.1), { tint: [0.85, 0.82, 0.7], keep: 0.9, face: 'front', turn: side * 90, s: 1.15 });
     const top = column(c, G, side * (h.gate.width / 2 + 1.15), 2, { ...SAND, s: 1.05 });
     c.add('px_brazier', G, side * (h.gate.width / 2 + 1.15), { y: top, s: 1.1, tint: [0.4, 0.34, 0.28], keep: 0.5, lit: 'fire', walk: true });
-    c.add('px_sphere', G + 13.5, side * (gate + 10.2), { tint: [0.8, 0.9, 0.3], keep: 0.4, s: 0.9, y: 2.3, round: true, walk: true });
+    // its two eyes, each in its orbit of scales (2027-01-02: a ball of yellow stone, which the roof's light turned into a flat green disc; render/lore/shapesYig.ts)
+    c.built('yig_eye', G + 13.2, side * (gate + 10.1), { face: 'front', turn: side * -14, y: 1.75, tint: [0.6, 0.55, 0.38], v: side > 0 ? 0 : 1, walk: true });
   }
 
   // the shrine in the coil: a raised floor, stairs from the court, four columns and a beam, a totem of masks, bones and a brazier
@@ -110,10 +111,10 @@ export const yig: PlaceFn = (c: Court, h: House) => {
   c.add('rn_cart', out + 4, -14.5, { yaw: 2.2, s: 1.2, tint: [0.4, 0.34, 0.28], keep: 0.5 });
   c.add('rn_barrel', out + 4.8, -17.3, { s: 1.3, jitter: 0.4, tint: [0.4, 0.34, 0.28], keep: 0.5 });
 
-  // what stirs: dust walking along the ground, embers at the braziers, a green breath at the head's eyes
+  // what stirs: dust walking along the ground, embers at the braziers, a thin dust let fall from under the head's eyes
   c.emit({ at: [-r(Math.PI) + 6, -14], to: [G - 12, -14], y: [0.2, 2.2], rate: 3.4, life: [4, 7], size: [1.6, 2.8], grow: 1.4, colour: [0.74, 0.6, 0.4], alpha: 0.2, drift: 0.3, flow: { x: 0.9, z: 0.2 }, shape: 'wisp', reach: 100 });
   c.emit({ at: [b + 4.6, -4.2], to: [b + 4.6, 4.2], y: [1.6, 3.4], rate: 2.6, life: [2, 3.6], size: [0.1, 0.16], colour: [1, 0.6, 0.25], alpha: 0.9, rise: 0.8, drift: 0.3, shape: 'spark', glow: true, reach: 90 });
   c.emit({ at: [0, 0], y: [2.5, 4.6], r: 31, rate: 0.7, life: [5, 8], size: [0.16, 0.26], colour: [0.86, 0.84, 0.78], end: [0.5, 0.16, 0.12], alpha: 0.8, drift: 0.5, flow: { x: 0.6, z: 0.2 }, shape: 'feather', reach: 90 }); // a feather off the poles, now and then, on the dry wind
-  for (const side of [-1, 1]) c.emit({ at: [G + 13.5, side * (gate + 10.2)], y: [2.2, 3.4], r: 0.5, rate: 3, life: [2, 3.5], size: [0.5, 1], grow: 1.6, colour: [0.55, 0.85, 0.35], alpha: 0.4, rise: 0.5, shape: 'wisp', glow: true, reach: 100 });
+  for (const side of [-1, 1]) c.emit({ at: [G + 13.5, side * (gate + 10.2)], y: [1.1, 1.7], r: 0.6, rate: 1.1, life: [2, 3.5], size: [0.4, 0.8], grow: 1.5, colour: [0.56, 0.48, 0.36], alpha: 0.16, rise: -0.25, shape: 'wisp', reach: 60 });
   return { outline: pts, ahead: G, outer: 24, fogHeight: 3.6, ...ground };
 };
