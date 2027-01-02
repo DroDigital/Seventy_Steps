@@ -388,6 +388,7 @@ let [blowX, blowZ, blowFar, blowAt] = [0, 0, Infinity, false]; // the middle of 
 let throws = false; // whether one of them throws itself along in a blow of its own
 let alive = false; // and whether any that touches him lives...
 let giant = false; // ...or is a colossus
+let rests = true; // whether all that is at him does nothing: it stands, and its limbs go as they do while it waits
 
 /**
  * Whether he is the one it is after. Whom it is not after it walks on past, and puts out of its way as a part that comes into him does: two who play together
@@ -412,7 +413,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
   const y = tr.pos.y;
   count = 0;
   [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
-  [blowFar, blowAt, throws, alive, giant] = [Infinity, false, false, false, false];
+  [blowFar, blowAt, throws, alive, giant, rests] = [Infinity, false, false, false, false, true];
   for (const id of bodies) {
     const t = c.transform.get(id)!;
     const body = c.body.get(id)!;
@@ -460,6 +461,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
     alive ||= begun < count && ba?.move !== 'death';
     giant ||= begun < count && body.height > SOLID.towers;
+    rests &&= begun === count || (!ba?.move && step < 1e-3 && Math.abs(wrapAngle(t.yaw - t.prevYaw)) < 1e-3);
     const coming = stage === 'stops' && flies && !!hit && !dodging && (ba!.frame < hit.window[1] || ba!.hits.has(who)) && hoverOf(c.brain.get(id)) + aloftLift(ba) > 0 && isAfter(g, id, who);
     if (coming && (begun === count || body.radius <= SOLID.ploughs)) comesDown(t, hit.reach, tr.pos);
     if (begun < count && stage === 'stops') {
@@ -690,7 +692,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
   const comes = sudden ? 0 : Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
   const haste = 1 + SOLID.deeper * Math.min(1, deep);
   h.pace = Math.min(Math.max(SOLID.give * haste, h.pace - SOLID.ramp), h.pace + SOLID.ramp * haste);
-  const go = throws ? h.pace + comes : Math.min(alive ? SOLID.most : SOLID.give, h.pace + comes); // (what falls dead on him does not carry him along with it: it has him out from under it at a run)
+  const go = throws ? h.pace + comes : Math.min(!alive ? SOLID.give : rests ? SOLID.idles : SOLID.most, h.pace + comes); // (what falls dead on him does not carry him along with it: it has him out from under it at a run)
   const k = Math.min(1, go / Math.hypot(dx, dz));
   const was = Math.hypot(tr.pos.x - blowX, tr.pos.z - blowZ);
   const now = Math.hypot(tr.pos.x + dx * k - blowX, tr.pos.z + dz * k - blowZ);
