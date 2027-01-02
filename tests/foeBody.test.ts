@@ -10,6 +10,7 @@ import type { V3 } from '../src/core/geom';
 import { emptyInput } from '../src/core/input';
 import { createRng } from '../src/core/rng';
 import { MARKS, MATTERS, TEMPOS } from '../src/data/foeBlows';
+import { GRIPS } from '../src/data/grips';
 import { FOE_BODY, foeTrail } from '../src/data/foeTrails';
 import { assetAt } from '../src/data/modelAssets';
 import { ENTITIES, variantOf } from '../src/data/registry';
@@ -121,7 +122,9 @@ describe('the blows of the creatures that are not horrors, from their bodies', (
     expect(seen.size).toBeGreaterThan(180);
   });
   it('every one draws the track of what strikes, where that is, and only about the time it does', () => {
-    const still = [...seen].filter(([, d]) => d.rows.length < 2);
+    const grabs = (at: string): boolean => Object.hasOwn(GRIPS, at.split('/')[1]);
+    for (const [at, d] of seen) if (grabs(at)) expect(d.rows.length, `${at}: hands that close on him are no stroke`).toBe(0);
+    const still = [...seen].filter(([at, d]) => d.rows.length < 2 && !grabs(at));
     for (const [at, d] of still) expect(d.specks.length + d.sheets.length, at).toBeGreaterThan(0); // (one that hardly moves leaves its mark, or the ground it shakes, instead)
     expect(still.length, still.map(([at]) => at).join()).toBeLessThanOrEqual(6);
     for (const [at, d] of seen) {

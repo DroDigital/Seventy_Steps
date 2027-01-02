@@ -153,6 +153,11 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
   pace, and its hurts are its body's own jerks. Over it a layer (`render/models/modelGrip.ts`) brings the hands, nippers, tendrils or jaws that `data/grips.ts` names onto the places on his body they
   hold, by bending the limb's own joints, and where the arms alone fall short, by bending the trunk over him. A hand is laid palm to him with its fingers closed round what it holds
   (`render/models/gripHand.ts`), within what a wrist can do; a pincer or a paw keeps the facing its clip gave it. No track of a blow is drawn while it has him.
+- **A palm lies flat because the arm gives for it** (`render/models/wristEase.ts`). Its clip knows nothing of where on him a hand comes to lie, and bent there alone it stood on its edge, up to 78 degrees off, with the
+  wrist at its end. So the hand is turned in its place until its fingers point where its forearm does, and the elbow is swung about the line from the shoulder to the hand, each as little as will do. Once it has hold it
+  stays as it lies, and each picture goes on from the last, so that no elbow is on one side now and on the other then. Which way a palm looks is read off the model by its thumb where the model's own point lies on the
+  knuckles: the hybrid had throttled him with the backs of its hands. `tests/gripHands.test.ts` holds all of it over every hold: the hands on him, the palms to him, the wrists within what they do, and no jump.
+- What is not built to reach him goes to him: it bends over him (`stoops`), he is bowed toward it where it is half his height (`bows`), or it is carried by its own grip, as Brown Jenkin is on his coat (`clings`).
 - Where its hands are, frame by frame, is read off the models (`tools/grip_paths.mjs`, `data/gripPaths.ts`), so that he is held where they are and goes with them.
 - His own hands go to what holds him: to the wrists at his throat, against the breast that crushes him.
 
