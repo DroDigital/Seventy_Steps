@@ -54,17 +54,18 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     col = mix(col, cloth, soak * much * 0.9);
     col = mix(col, blood, thread * much * 0.92);
   }
-  if (a.z > 0.004) { // it chars in patches, as paper does: their rims creep and glow, and all the rest is scorched
+  if (a.z > 0.004) { // it chars in patches, as paper does, and in the char it glows as coals do: most along its edge, in grains, never in a line (an outline lit all the way round was lava)
+    float fine = ailNoise(q * 19.0 - vec3(0.0, uTime * 0.35, 0.0));
     float patchy = ailNoise(q * 2.6 - vec3(0.0, uTime * 0.07, 0.0)) * 0.52 + ailNoise(q * 7.0 + vec3(5.0, -uTime * 0.11, 5.0)) * 0.30 + ailNoise(q * 19.0) * 0.18;
     float front = 0.82 - 0.38 * a.z;
-    float ash = smoothstep(front - 0.10, front + 0.10, patchy);
-    float px = fwidth(patchy);
-    float rim = smoothstep(front - max(0.014, px), front, patchy) * (1.0 - smoothstep(front + max(0.008, 0.5 * px), front + max(0.05, 1.5 * px), patchy));
+    float ash = smoothstep(front - 0.10, front + 0.08, patchy);
     float beat = ailNoise(vec3(q.x * 2.2, q.y * 2.2 - uTime * 1.9, q.z * 2.2 + uTime * 0.6));
+    float coal = smoothstep(front - 0.02, front + 0.05, patchy) * (1.0 - smoothstep(front + 0.06, front + 0.24, patchy));
+    float hot = coal * smoothstep(0.46, 0.80, fine * 0.72 + beat * 0.42);
     col = mix(col, col * vec3(0.70, 0.50, 0.38), a.z * 0.85);
-    col *= 1.0 - 0.80 * ash * a.z;
-    float alive = smoothstep(0.50, 0.72, beat); // (here and there along it: lit all the way round it would be lava)
-    col += mix(vec3(0.34, 0.05, 0.01), mix(vec3(0.80, 0.18, 0.02), vec3(1.0, 0.50, 0.13), alive * rim), alive) * rim * (0.35 + 0.75 * alive) * a.z;
+    col *= 1.0 - 0.82 * ash * a.z;
+    col += vec3(0.30, 0.050, 0.008) * coal * (0.35 + 0.9 * beat) * a.z;
+    col += mix(vec3(0.62, 0.13, 0.015), vec3(1.0, 0.52, 0.15), hot * hot) * hot * a.z;
     col += vec3(0.85, 0.26, 0.05) * ash * step(0.93, ailCell(floor(q * 17.0) + floor(uTime * 2.0 + beat * 4.0))) * beat * a.z * 0.9; // (sparks in the char)
     col += vec3(0.62, 0.20, 0.04) * pow(edge, 2.5) * a.z * (0.55 + 0.45 * beat); // (the light of what burns about it)
   }

@@ -174,7 +174,7 @@ const MADDENS: Loads = {
   dunwich_cry: 36, whisperer_buzz: 40, whisperer_cylinders: 28, whisperer_needle: 26,
   lilith_hymn: 26, lilith_curse: 34, martin_eye: 55, martin_rope: 18, // (no hand could let go of that rope: it held the mind)
   tsath_yawn: 30, nug_drone: 34, greatones_glance: 28, rhan_hum: 34, cthulhu_call: 60, ghatan_stare: 60, ghatan_roar: 30,
-  hastur_name: 48, hastur_sign: 60, hastur_carcosa: 38, dagon_bellow: 36, hypnos_eyes: 48, hypnos_poppy: 34, hypnos_slumber: 38, hypnos_ray: 22, hypnos_ray_2: 22, hypnos_abyss_burst: 34,
+  hastur_name: 48, hastur_sign: 60, hastur_carcosa: 38, dagon_bellow: 36, hypnos_eyes: 48, hypnos_poppy: 34, hypnos_slumber: 38, hypnos_abyss_burst: 34,
   priest_flute: 26, priest_flute_2: 26, priest_mask: 50, priest_fan: 24, priest_incense: 34, shoggoth_tekeli: 40, zann_shriek: 40, zann_music: 22, zann_chord: 24, zann_notes: 24, zann_bow: 24,
   pipers_drone: 42, pipers_phrase: 20, pipers_phrase_2: 20, pipers_phrase_3: 20, pipers_chord: 22, pipers_chord_2: 22, pipers_echo: 22,
   nyar_eye: 48, nyar_dream: 34, nyar_howl: 40, nyar_screen: 26, haunter_eclipse: 22, oldman_pendulums: 22,
