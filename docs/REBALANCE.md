@@ -336,7 +336,7 @@ Blades bleed what they cut now, every horror has its strengths and weaknesses, a
 harm, so the horrors were measured again and held to the same bands ("provided these adjustments maintain overall balance").
 
 - **What bleeds fell sooner, and what a blade hardly touches stood longer.** A burst of bleeding takes a share of a horror's health, a smaller one each time, and the test players carry the blade
-  cane. So what is flesh has more health now (Lilith 3000 to 3400, the Gorgon 3350 to 4525, Wilbur Whateley 3150 to 4250, the High Priest 6600 to 8250), and what is stone, vapour or not of matter
+  cane. So what is flesh has more health now (Lilith 3000 to 3400, the Gorgon 3350 to 4525, the High Priest 6600 to 8250), and what is stone, vapour or not of matter
   has less (Ghatanothoa 9800 to 7850, the Colour 1300 to 1050, the thing at Zann's window 7450 to 5950, Zkauba 7700 to 6475, the Other Gods 7500 to 6150). Twenty-nine were changed in all; the old numbers
   stand beside the new ones in `src/data/entities/`.
 - **The Colour mended itself faster than a slow weapon could wound it.** Its healing is 24 a second and not 30 (`COLOUR.heal`, `src/data/bossTuning.ts`).
@@ -344,6 +344,9 @@ harm, so the horrors were measured again and held to the same bands ("provided t
   (`HOLD.rank.horror`, `src/data/grips.ts`).
 - **Yig's venom is ended by a dose, and the dose heals in full** (the author's word of 2027-01-02: docs/AFFLICTIONS.md §2), so whoever never dodges won of him once in twelve: his health is 6725
   (6350) and his damage 53 (51), and they win of him no more.
+- **Bleeding is for whoever strikes often.** A gauge runs off between blows, so that one who strikes and strikes opens wounds, and one who waits for an opening hardly does. Where a horror's health had
+  been raised by it, a careful player who came too early paid: of Wilbur Whateley the adept won 17 in 100 so (58 before). He bleeds as any man does now, and not sooner, with less health and a heavier
+  hand than that first answer gave him (3400 and 76; before 3150 and 66): 56 in 100, and whoever never dodges wins one in seven at the standing.
 - **The Haunter's fight was mended and not only its numbers.** Once grabs were rare (docs/AFFLICTIONS.md §5), it had nothing left for whoever stood beside it and put out lamp after lamp: a careful
   player's fight took six minutes, and one who never dodges won every time. It beats its wings at him from the first phase on, at 0.9 of its damage (0.5), which is 58 (68): a minute and a half.
 - **How often each player wins, by ring** (twelve fights with each horror; the band in brackets):

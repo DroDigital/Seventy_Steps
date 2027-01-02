@@ -73,7 +73,7 @@ export const AFFINITIES: Readonly<Record<string, Affinity>> = {
   thousand_young: { weak: ['fire'], resist: ['thrust'], frail: ['burn'], hardy: ['poison', 'delirium'] }, // the Black Goat of the Woods' own: wood and rope, and fire knows what to do with it
   // --- The named ----------------------------------------------------------------------------------------------------------------------
   colour_out_of_space: { resist: ['slash', 'blunt', 'thrust', 'shot'], hardy: ['frost'], immune: ['bleed', 'poison', 'burn', 'delirium'] }, // "just a colour": nothing chemists tried touched it
-  wilbur_whateley: { weak: ['slash'], frail: ['bleed'], hardy: ['delirium'] }, // the watchdog's teeth were enough
+  wilbur_whateley: { weak: ['slash'], hardy: ['delirium'] }, // the watchdog's teeth were enough (bleeding as any man does: sooner, whoever strikes without a thought won of him: docs/REBALANCE.md)
   dunwich_horror: { resist: ['shot', 'blunt'], hardy: ['bleed', 'poison', 'frost'], immune: ['delirium'] }, // guns and dynamite were no use to them, and it is his father's son
   keziah_mason: { weak: ['silver'], frail: ['bleed'], hardy: ['delirium'] }, // the crucifix's chain about her throat; she has walked behind the angles
   brown_jenkin: { weak: ['silver'], frail: ['poison', 'burn'], hardy: ['delirium'] }, // a rat, whatever else: Gilman laid down poison for him
