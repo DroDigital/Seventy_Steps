@@ -34,7 +34,7 @@ export interface Place {
   /** What it is hauled round by, before the whole is laid: on `lay`. `busy`: it is about a move of its own. */
   haul(lay: Lay, dying: boolean, busy: boolean): void;
   /** And its arms brought to where its hands lie, when all of it is. `thrown`: where its clip had it, if a wound throws it. */
-  hold(pose: Pose, stand: Stand, thrown: Stand | null): void;
+  hold(pose: Pose, stand: Stand, thrown: Stand | null, reels: boolean): void;
   /** The markers of what has just come down on the floor. */
   readonly knocks: readonly string[];
 }
@@ -254,8 +254,8 @@ export function createPlace(model: CreatureModel, spec: MotionPlace, size: numbe
       grips?.step(lay, turned, since, dying, busy);
       if (grips?.landed) knocks.push(spec.grips!.knock);
     },
-    hold(pose, stand, thrown) {
-      grips?.hold(pose, stand, thrown);
+    hold(pose, stand, thrown, reels) {
+      grips?.hold(pose, stand, thrown, reels);
     },
   };
 }

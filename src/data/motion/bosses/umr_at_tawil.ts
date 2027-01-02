@@ -140,6 +140,7 @@ export const MOTION: Motion = {
       { bones: /^sp[1-6]$/, turn: [0, 0, 2.4], beats: 1.5, hold: 0.6, late: 0.02, side: 'own' },
       { bones: /^k\d\d[0-2]$/, turn: [0, 0, 2.4], beats: 1.5, hold: 0.6, late: 0.04, side: 'own' },
     ] }],
+    stagger: [{ from: 1, to: 34, does: BOWS(15, { hold: 0.3 }) }], // the blow goes through the cloth, and the head that is under it goes down after it
     umr_yield: [{ from: 0, to: 36, does: BOWS(40, { hold: 0.35 }) }], // he bows, and is gone
     death: [{ from: 0, to: 34, does: BOWS(36, { hold: 0.3 }) }], // "The veil is yours to lift": it is held out to be taken
   },

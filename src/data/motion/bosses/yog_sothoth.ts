@@ -136,6 +136,7 @@ export const MOTION: Motion = {
   borne: { high: 0.01, clear: 0.048 },
   swells: [{ bones: ALL, much: 0.045, every: 1.9, late: 0.1, tall: 1, still: 0.4 }],
   soft: [{ bones: /^middle$/, hz: 1.3, damp: 0.3, share: 0.5, most: 14 }], // (what is above comes round after what is below, and swings past it)
+  wheels: 1.6, // the globes change places, and are not turned as one
   adds: {
     idle: hangs(262, 440, 1),
     'idle@1': hangs(246, 460, 1.1),

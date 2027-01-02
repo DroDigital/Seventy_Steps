@@ -229,9 +229,11 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
     if (lands && calls && !(whole && drawn < HEAVES.gone)) call(); // (a heap that has only just been heaved up stays)
   };
 
-  /** Lobe `i`, on its way aside in the air, is drawn out from under the body so far and no further: that comes on with it. */
+  /** Lobe `i`, on its way aside in the air, is drawn out from under the body so far and no further: that comes on with it. What its arms heave along after them goes ahead of it hardly at all. */
   const holdTo = (i: number): void => {
-    const [x, z] = [at[i * 2] - place[i * 2], at[i * 2 + 1] - place[i * 2 + 1]];
+    let [x, z] = [at[i * 2] - place[i * 2], at[i * 2 + 1] - place[i * 2 + 1]];
+    const before = whole ? Math.max(0, x * pace.left + z * pace.ahead) / (pace.left ** 2 + pace.ahead ** 2 || 1) : 0;
+    [x, z] = [x - POURS.heaved * before * pace.left, z - POURS.heaved * before * pace.ahead];
     const far = Math.hypot(x, z) / draws;
     const held = 1 / (1 + far ** 4) ** 0.25;
     [at[i * 2], at[i * 2 + 1]] = [place[i * 2] + x * held, place[i * 2 + 1] + z * held];

@@ -108,6 +108,9 @@ export const MOTION: Motion = {
     { bones: /^hang\d+[abc]$/, hz: 1.1, damp: 0.25, share: 0.3, most: 10 },
     { bones: /^(belly|womb)$/, hz: 0.7, damp: 0.22, share: 0.3, most: 7 },
   ],
+  wheels: 1.5, // eight legs under her, and all of them go
+  slips: 1.3,
+  aside: [...splays(9, { from: 0.3, to: 0.95, hold: 0.25 }), ...boils(0.16, { from: 0.35, to: 1 })], // (all that hangs on her goes on as she stops)
   adds: {
     walk: [{ from: 0, to: 138, round: true, does: [ // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
       { bones: /^top$/, turn: [0, 0, 3.5], side: 'own', beats: 1 },
