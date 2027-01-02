@@ -1935,7 +1935,7 @@ index d179e7b1b..a916ba53c 100644
  const inBlow = (move: string | null | undefined): boolean => !!move && move !== 'death' && move !== 'evade' && !REACTIONS.has(move);
  
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
-index 12278307f..d6a3bb78f 100644
+index 12278307f..b3f623af3 100644
 --- a/src/systems/solid.ts
 +++ b/src/systems/solid.ts
 @@ -22,7 +22,7 @@ import { resolveCapsule } from '../world/colliders';
@@ -1956,6 +1956,26 @@ index 12278307f..d6a3bb78f 100644
    const reach = (s ? (s.reach * b.height) / s.height : b.radius) + SOLID.sees;
    const by = (who: Entity): boolean => {
      const p = transform.get(who)?.pos;
+@@ -645,9 +645,19 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
+   if (b.placed || b.fixed) return;
+   const by = Math.min(deep, SOLID.yields);
+   const p = c.transform.get(whose[k])!.pos;
++  const [x, z] = [p.x, p.z];
+   p.x -= nx * by;
+   p.z -= nz * by;
+   resolveCapsule(g.world, p, b.radius, b.height);
++  for (let j = 0; j < count; j++) { // its parts go with it: what it gave way by is not taken, a step later, for something that has come into him, before which he is borne
++    if (whose[j] !== whose[k]) continue;
++    for (const o of [j * 7, j * 7 + 3]) {
++      near[o] += p.x - x;
++      near[o + 2] += p.z - z;
++    }
++    midX[j] += p.x - x;
++    midZ[j] += p.z - z;
++  }
+ }
+ 
+ /** Whether he presses and gets nowhere: where no way leads out from among its parts, it lets him through until he is clear of it. */
 diff --git a/src/systems/solidPose.ts b/src/systems/solidPose.ts
 index 9081df8a4..5e29554d5 100644
 --- a/src/systems/solidPose.ts

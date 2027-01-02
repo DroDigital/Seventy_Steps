@@ -1625,7 +1625,7 @@ index 53ce9c064..0e085e392 100644
      { every: [8, 15], over: 1.8, until: 1, does: [shaped({ risen: 0.8, furled: -0.8 }, { hold: 0.4 }), shaped({ swell: 0.7 }, { hold: 0.35 }), { bones: TRUNK, turn: [-3, 0, 0], late: 0.08, hold: 0.35 }] },
    ],
 diff --git a/src/data/motion/bosses/flying_polyp.ts b/src/data/motion/bosses/flying_polyp.ts
-index 667b40f82..c68e05b73 100644
+index 667b40f82..c7ad16b7f 100644
 --- a/src/data/motion/bosses/flying_polyp.ts
 +++ b/src/data/motion/bosses/flying_polyp.ts
 @@ -8,6 +8,7 @@
@@ -1733,7 +1733,7 @@ index 667b40f82..c68e05b73 100644
          ...toes(2, { hold: 0.34 }),
        ] },
      ],
-@@ -117,15 +136,33 @@ export const MOTION: Motion = {
+@@ -117,15 +136,37 @@ export const MOTION: Motion = {
      dent: { bones: /^(base|core|mid|siphon)$/, push: 0.055, girth: 0.26, reach: 0.45, speed: 2, hz: 1.5, damp: 0.16 },
      shy: [{ bones: /^pod[LR]\d_\d$/, deg: 19, reach: 0.5 }],
      own: [
@@ -1746,19 +1746,22 @@ index 667b40f82..c68e05b73 100644
 +        { bones: /^(base|core|mid)$/, turn: [-5, 10, 8], beats: 2.5, late: 0.07, from: 0.12 },
 +        { bones: /^siphon$/, turn: [18, 0, 12], beats: 3 },
 +      ] },
-+      { at: /^pod[LR]0$/, over: 1.35, does: [ // the two held up before it: it is thrown back from them, standing up tall, and then comes down ahead over the cut one
-+        ...jolted({ bones: /^base$/, turn: [-20, 6, 0], move: [0, 0.07, -0.04], to: 0.52, hold: 0.4 }, { bones: /^(core|mid)$/, turn: [-9, 0, 0], to: 0.5, hold: 0.4 }, squashed(-0.14, { to: 0.5, hold: 0.4 })),
++      { at: /^pod[LR]0$/, over: 1.35, does: [ // the two held up before it: it is thrown up off them the way the blow went, standing tall, and then comes down over the cut one
++        ...jolted({ bones: /^base$/, turn: [-16, 6, 0], along: true, move: [0, 0.07, -0.04], to: 0.44, hold: 0.3 }, { bones: /^(core|mid)$/, turn: [-7, 0, 0], along: true, to: 0.42, hold: 0.3 }, squashed(-0.14, { to: 0.5, hold: 0.4 })),
 +        snatched(0),
-+        { bones: /^base$/, turn: [19, 8, 0], toward: true, move: [0, 0.06, 0.02], from: 0.42, to: 0.96, hold: 0.2 },
++        { bones: /^base$/, turn: [24, 8, 0], toward: true, move: [0, 0.06, 0.02], from: 0.28, to: 0.98, hold: 0.35 },
 +        { bones: /^siphon$/, turn: [22, 0, 0], beats: 4, from: 0.1, to: 0.9 },
 +      ] },
-+      { at: /^pod[LR]1$/, over: 1.4, does: [ // one that hangs beside it: it slumps down upon that, all out to the side like a full bag, and is hauled up off it by its own wind
-+        ...jolted({ bones: /^base$/, turn: [20, 0, 0], toward: true, move: [0, 0.055, 0], to: 0.86, hold: 0.5 }, { bones: /^(core|mid)$/, turn: [13, 0, 0], toward: true, to: 0.84, hold: 0.5 }, squashed(0.2, { to: 0.8, hold: 0.45 })),
++      { at: /^pod[LR]1$/, over: 1.4, does: [ // one that hangs beside it: it is knocked off its toes, slumps down upon that, all out to the side like a full bag, and is hauled up off it by its own wind
++        ...jolted({ bones: /^base$/, turn: [-15, 0, 0], along: true, move: [0, 0.055, -0.03], to: 0.36, hold: 0.25 }),
++        { bones: /^base$/, turn: [20, 0, 0], toward: true, move: [0, 0.055, 0], from: 0.2, to: 0.96, hold: 0.45 },
++        { bones: /^(core|mid)$/, turn: [13, 0, 0], toward: true, from: 0.24, to: 0.94, hold: 0.45 },
++        squashed(0.2, { from: 0.2, to: 0.9, hold: 0.45 }),
 +        snatched(1),
 +        { bones: /^mid$/, turn: [0, 0, 7], beats: 2.5, from: 0.25, to: 0.95 },
 +      ] },
 +      { at: /^pod[LR]2$/, over: 1.5, does: [ // one of the hindmost: it is sent round by it like a top, up off its toes, its limbs flung out after
-+        ...jolted({ bones: /^base$/, turn: [-6, 66, 0], move: [0, 0.075, 0], to: 0.9, hold: 0.35 }, { bones: /^(core|mid)$/, turn: [0, 15, 0], from: 0.03, to: 0.94, hold: 0.35 }),
++        ...jolted({ bones: /^base$/, turn: [-9, 66, 0], along: true, move: [0, 0.075, 0], to: 0.9, hold: 0.35 }, { bones: /^(core|mid)$/, turn: [0, 15, 0], from: 0.03, to: 0.94, hold: 0.35 }),
 +        { bones: /^pod[LR]\d_\d$/, turn: [0, 11, 6], side: 'pair', from: 0.03, to: 0.8, hold: 0.25, late: 0.03 },
 +        snatched(2),
 +        { bones: /^base$/, turn: [5, 0, 5], beats: 2, from: 0.35 },
@@ -1768,15 +1771,16 @@ index 667b40f82..c68e05b73 100644
 -        { bones: /^base$/, turn: [17, 9, 0], toward: true, move: [0, 0.055, 0.02], hold: 0.2, from: 0.24, to: 0.94 },
 -        { bones: /^(core|mid)$/, turn: [5, 3, 0], toward: true, hold: 0.2, from: 0.3, to: 1 },
 -        { bones: /^base$/, turn: [5, 0, 3], toward: true, beats: 1.5, from: 0.5 },
-+      { at: /^pod[LR]3$/, over: 1.4, does: [ // one behind its head: it is doubled up ahead, away from it, and shakes that whole side of it
-+        ...jolted({ bones: /^base$/, turn: [-17, 0, 0], toward: true, move: [0, 0.055, 0.03], to: 0.84, hold: 0.5 }, { bones: /^(core|mid)$/, turn: [-17, 0, 0], toward: true, to: 0.84, hold: 0.5 }),
++      { at: /^pod[LR]3$/, over: 1.4, does: [ // one behind its head: it is jerked up, and doubled up in the middle over that, drawn out long, and shakes that whole side of it
++        ...jolted({ bones: /^base$/, turn: [-12, 0, 0], along: true, move: [0, 0.055, -0.02], to: 0.4, hold: 0.25 }, squashed(-0.16, { to: 0.84, hold: 0.5 })),
++        { bones: /^(core|mid)$/, turn: [25, 0, 0], toward: true, from: 0.16, to: 0.94, hold: 0.45 },
 +        snatched(3),
 +        { bones: /^(core|mid)$/, turn: [0, 9, 0], beats: 4, from: 0.2, to: 0.9 },
        ] },
      ],
    },
 diff --git a/src/data/motion/bosses/flying_polyp_boss.ts b/src/data/motion/bosses/flying_polyp_boss.ts
-index c78b231ba..f30c94518 100644
+index c78b231ba..28c43cadf 100644
 --- a/src/data/motion/bosses/flying_polyp_boss.ts
 +++ b/src/data/motion/bosses/flying_polyp_boss.ts
 @@ -8,12 +8,28 @@
@@ -1912,7 +1916,7 @@ index c78b231ba..f30c94518 100644
        ] },
      ],
    },
-@@ -144,18 +173,39 @@ export const MOTION: Motion = {
+@@ -144,18 +173,40 @@ export const MOTION: Motion = {
      shy: [{ bones: /^pod[LR]\d_\d$/, deg: 18, reach: 0.4 }, { bones: /^curl\d+_\d$/, deg: 9, reach: 0.35 }],
      own: [
        { over: 1.1, does: [{ bones: /^siphon$/, turn: [17, 0, 10], beats: 2 }] },
@@ -1927,10 +1931,10 @@ index c78b231ba..f30c94518 100644
 +        { bones: /^(core|mid|crown)$/, turn: [-5, 6, 7], beats: 2.5, late: 0.08, from: 0.1 },
 +        ...CRIES,
 +      ] },
-+      { at: /^pod[LR][01]$/, over: 1.2, does: [ // the sacs it holds up before it: it is thrown back from them with its mouth wide, standing up tall, and then comes down ahead over the cut one
-+        ...jolted({ bones: /^base$/, turn: [-20, 6, 0], move: [0, 0.055, -0.045], to: 0.52, hold: 0.4 }, { bones: /^(core|mid)$/, turn: [-8, 0, 0], to: 0.5, hold: 0.4 }, squashed(-0.1, { to: 0.5, hold: 0.4 })),
++      { at: /^pod[LR][01]$/, over: 1.2, does: [ // the sacs it holds up before it: it is thrown up off them the way the blow went, its mouth wide, standing tall, and then comes down over the cut one
++        ...jolted({ bones: /^base$/, turn: [-16, 6, 0], along: true, move: [0, 0.055, -0.045], to: 0.44, hold: 0.3 }, { bones: /^(core|mid)$/, turn: [-6, 0, 0], along: true, to: 0.42, hold: 0.3 }, squashed(-0.1, { to: 0.5, hold: 0.4 })),
 +        snatched(0), snatched(1),
-+        { bones: /^base$/, turn: [19, 7, 0], toward: true, move: [0, 0.03, 0.02], from: 0.42, to: 1, hold: 0.2 },
++        { bones: /^base$/, turn: [24, 7, 0], toward: true, move: [0, 0.03, 0.02], from: 0.28, to: 1, hold: 0.35 },
 +        nursed({ from: 0.36, to: 0.9 }),
 +        ...CRIES,
 +      ] },
@@ -1955,8 +1959,9 @@ index c78b231ba..f30c94518 100644
 -        { bones: /^(core|mid|crown)$/, turn: [6, 4, 0], toward: true, late: 0.05, from: 0.3, hold: 0.2 },
 -        { bones: /^(core|mid|crown)$/, turn: [0, 2, 3], beats: 2.5, from: 0.1, late: 0.04 },
 -        shaped({ gape: -1 }, { to: 0.7, hold: 0.35 }), // (and its great mouth, which that shape shuts, stands wide open)
-+      { at: /^pod[LR]5$/, over: 1.3, does: [ // those behind its top: it is doubled up away from it, its crown to the ground, and shakes it
-+        ...jolted({ bones: /^base$/, turn: [-17, 0, 0], toward: true, move: [0, 0.035, 0.03], to: 0.84, hold: 0.5 }, { bones: /^(core|mid|crown)$/, turn: [-12, 0, 0], toward: true, to: 0.84, hold: 0.5 }),
++      { at: /^pod[LR]5$/, over: 1.3, does: [ // those behind its top: it is jerked up, and doubled up in the middle over that, drawn out long, and shakes it
++        ...jolted({ bones: /^base$/, turn: [-12, 0, 0], along: true, move: [0, 0.035, -0.02], to: 0.4, hold: 0.25 }, squashed(-0.13, { to: 0.84, hold: 0.5 })),
++        { bones: /^(core|mid|crown)$/, turn: [18, 0, 0], toward: true, from: 0.16, to: 0.94, hold: 0.45 },
 +        snatched(5),
 +        { bones: /^(core|mid|crown)$/, turn: [0, 7, 0], beats: 3.5, from: 0.2, to: 0.9 },
 +        feelers(9, { hold: 0.35 }),
@@ -3426,7 +3431,7 @@ index 6e7f2a897..e8be57627 100644
    },
    habits: [ // The snout goes out and smells you; the gills flare; the claws of a spare limb open and shut.
 diff --git a/src/data/motion/bosses/shoggoth.ts b/src/data/motion/bosses/shoggoth.ts
-index 46f010037..cc2dc5bb9 100644
+index 46f010037..5b1832952 100644
 --- a/src/data/motion/bosses/shoggoth.ts
 +++ b/src/data/motion/bosses/shoggoth.ts
 @@ -30,6 +30,9 @@ const heaved = (x: number, y: number, z: number, more: Partial<MotionStroke> = {
@@ -3470,7 +3475,7 @@ index 46f010037..cc2dc5bb9 100644
      shy: [{ bones: /^pod[LR]\d_\d$/, deg: 17, reach: 0.5 }, { bones: /^eye\d+$/, deg: 35, after: 'foe', reach: 0.8 }],
      own: [
        { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.5, does: [ // the side of it that was cut is heaved up over the place, and that lap of its foot drawn in
-+        { bones: /^(core|belly|crown)$/, turn: [0, 0, 0], size: [0.14, -0.2, 0.14], side: 'own', to: 0.6, hold: 0.25 }, // (it goes down under that, and out)
++        { bones: /^(core|belly|crown)$/, turn: [0, 0, 0], size: [0.13, -0.18, 0.13], side: 'own', to: 0.6, hold: 0.25 }, // (it goes down under that, and out)
          { bones: /^flank[LR]$/, turn: [0, 12, 9], hold: 0.2 },
          { bones: /^flank[LR]$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
          { bones: /^skirt[LR]$/, turn: [0, 22, 0], hold: 0.25, from: 0.04 },
@@ -3512,7 +3517,7 @@ index 46f010037..cc2dc5bb9 100644
 -    { every: [2.2, 5], over: 2.6, does: [{ bones: /^flank[LR]$/, turn: [0, 15, 14], hold: 0.2 }, { bones: /^core$/, turn: [0, -5, 4], hold: 0.2, from: 0.05 }, { bones: /^belly$/, turn: [0, 5, -4], hold: 0.2, from: 0.05 }, { bones: /^pod[LR]\d_\d$/, turn: [-9, 0, 9], late: 0.06 }] },
 -    { every: [4, 9], over: 3, does: [{ bones: /^crown$/, turn: [-10, 14, 11], hold: 0.15 }, { bones: /^core$/, turn: [-3, 0, 4], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -4], from: 0.05 }] },
 +    { every: [1.6, 3.6], over: 2.8, does: [{ bones: /^flank[LR]$/, turn: [0, 17, 16], size: [0.26, 0.16, 0.22], hold: 0.2 }, { bones: /^core$/, turn: [0, -6, 6], hold: 0.2, from: 0.05 }, { bones: /^belly$/, turn: [0, 6, -6], hold: 0.2, from: 0.05 }, { bones: /^pod[LR]\d_\d$/, turn: [-9, 0, 9], late: 0.06 }] },
-+    { every: [3.5, 7], over: 3.2, does: [{ bones: /^crown$/, turn: [-10, 20, 17], size: [-0.1, 0.24, -0.1], hold: 0.2 }, { bones: /^core$/, turn: [-3, 0, 6], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -6], from: 0.05 }] },
++//    { every: [3.5, 7], over: 3.2, does: [{ bones: /^crown$/, turn: [-10, 20, 17], size: [-0.1, 0.24, -0.1], hold: 0.2 }, { bones: /^core$/, turn: [-3, 0, 6], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -6], from: 0.05 }] },
 +    { every: [5, 10], over: 3, does: [{ bones: /^crown$/, turn: [7, 0, -6], size: [0.16, -0.26, 0.16], hold: 0.3 }, { bones: /^(belly|skirt[FB])$/, turn: [0, 0, 0], size: [0.1, -0.06, 0.1], from: 0.12, hold: 0.25 }] }, // (it sags, and is drawn up again)
 +    { every: [5, 11], over: 2.6, does: [shaped({ maw: 0.5 }, { hold: 0.15 }), { bones: /^mawLip[LR]$/, turn: [0, 9, 0], beats: 2 }] }, // (and a mouth begins in it, works, and is not wanted)
      { every: [3, 7], over: 2.4, does: [{ bones: /^skirtF$/, turn: [0, 18, 0], beats: 1 }, { bones: /^skirt[LR]$/, turn: [0, 24, 0], from: 0.08, beats: 1 }] },

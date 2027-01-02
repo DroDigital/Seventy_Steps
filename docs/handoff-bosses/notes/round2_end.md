@@ -17,3 +17,4 @@ start Sat Jan  2 10:00:45 UTC 2027
 - red bossSolid the_hound: simulation, no change of ours in src/systems; passes in ss_e1 head. docs table committed 6e8748889; tsc+shell clean. left: tb.log, MAP bossJoins, cost ghatanothoa, report
 - ghat cost: not measurable (~2.0 ms either way in test rig)
 - hastur ground mended+committed. red: bossOnset flying_polyp (pause .47>.55), zann (two pictures on 1.8>4): mending
+- polyps redone for tests/bossMade (drives the way it went / down over cut limb): pass; filming. next: shoggoth core 'stays in skin' (bossMade)
