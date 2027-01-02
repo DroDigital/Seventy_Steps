@@ -27,8 +27,9 @@ export const JOLT = {
   stays: 0.05, // seconds it hangs there: a plain blow stops the fight for three pictures...
   heavy: 0.017, // ...and a heavy one for four
   seen: 0.11, // of the height: how far the very place goes along the blow's way at the least, a plain blow on a man (ten pixels or so of the game's 360 lines: what goes no further than three is not seen to have gone)
+  local: 0.45, // ...and for a taller body less by this power of its size: less so than what throws the whole of it (`FORCE.size`), for it is the flesh at that place and no more
   bends: [40, 16] as const, // degrees any one joint is turned for that, at the most: a light one, and a trunk a man's size (a taller one less, by its size)
-  shoves: { hz: 2.1, damp: 0.72, along: 0.75, most: [0.07, 0.02] as const }, // where its joints do not give so far the flesh itself is knocked in: how that is back; how much of it what hangs from there goes along with, in a man (a taller one less, by its size); and of the height, the most of it, in a trunk and in what has a joint
+  shoves: { hz: 2.1, damp: 0.72, along: 0.75, most: { trunk: 0.07, limb: 0.045, joint: 0.025 } }, // where its joints do not give so far the flesh itself is knocked in: how that is back; how much of it what hangs from there goes along with, in a man (a taller one less, by its size); and of the height, the most of it: in a trunk, in a limb (of a leg that bears it only what does not stand on the ground), and in an arm or a neck, that have a joint there
   sags: 0.5, // a struck leg gives: how far the hips go down at once, and...
   aside: 0.35, // ...along the blow's way, of that
 } as const;

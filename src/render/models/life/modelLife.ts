@@ -43,7 +43,7 @@ import { habitsOf, layHabits, type Habits } from './habit';
 import { createHeft, layHeft, stepHeft } from './heft';
 import { heldOf, holderOf, layHeld } from './held';
 import { hingesOf, swingLeaf } from './hinge';
-import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
+import { calm, createHurt, eyed, hurtingOf, laidOf, layAnswer, layDents, layHands, layShoved, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
 import { createLeant } from './leant';
 import { createLegs } from './legs';
 import { createLimp } from './limp';
@@ -215,7 +215,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const made = madeOf(model, motion.rig);
   const hinges = hingesOf(model, motion.rig?.hinges);
   const riders = ridersOf(model, motion.rig, made);
-  const hurt = createHurt(model, rig, root, hangs, sheets, (b) => springs.has(b) || hangs.has(b), !!legs, ['idle', 'walk', 'run'].flatMap((name) => model.clips.get(name) ?? []), made, hinges, riders);
+  const hurt = createHurt(model, rig, root, hangs, sheets, (b) => springs.has(b) || hangs.has(b), !!legs, laidOf(model, motion), ['idle', 'walk', 'run'].flatMap((name) => model.clips.get(name) ?? []), made, hinges, riders);
   const taking: Taking = { dying: false, blow: false, spent: false, soon: Infinity, reels: false, living: 1, strike: 0, bowed: 0 };
   const share: [answer: number, thrown: number] = [0, 0];
   const scale = size / model.height;
@@ -621,6 +621,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (now.dying || hurt.live) leant?.lay(pose, stand, now.dying);
       else leant?.forget();
       limp?.lay(pose, stand, now.clip, strike, dt, fresh);
+      if (hurt.live) layShoved(hurt, model, pose, stand, thrown, true); // (last of all: its legs are where they stand)
     },
   };
 }

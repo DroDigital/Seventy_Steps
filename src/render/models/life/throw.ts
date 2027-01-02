@@ -40,7 +40,7 @@ export function createThrown(model: CreatureModel, root: number, { turns }: Made
     w[i] = (2 * Math.PI * hz) / root;
     const small = Math.min(1, Math.max(0, Math.log(light) / all)); // (0: a trunk, 1: a finger)
     damp[i] = THROW.damp[0] + (THROW.damp[1] - THROW.damp[0]) * small;
-    over[i] = JOLT.over * (slow + (1 - slow) * small);
+    over[i] = JOLT.over * (1 + (slow - 1) * (1 - small) ** 2);
     const trunk = JOLT.bends[1] / Math.max(1, root * root);
     most[i] = (trunk + (JOLT.bends[0] - trunk) * Math.min(1, 1.4 * small)) * DEG;
   }
