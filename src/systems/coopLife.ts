@@ -15,6 +15,7 @@ import { besideHost, companionDoses, faceToward, syncSeat } from './coop';
 import { restore } from './death';
 import { roundsCarry } from './keepsakes';
 import { createBuffer } from './inputBuffer';
+import { onLevel, planGap } from '../world/storeys';
 
 const registered = new WeakSet<Game>();
 
@@ -56,7 +57,7 @@ export function canRaise(g: Game): boolean {
   const p = c.host;
   const a = g.ecs.c.actor.get(p.id);
   if (!a || a.move !== null || p.mount.active || p.falling || p.fogPass || p.gatePass || g.cutscene) return false;
-  return distXZ(g.ecs.c.transform.get(p.id)!.pos, g.ecs.c.transform.get(c.seat.id)!.pos) <= COOP.reviveReach;
+  return planGap(g.world, g.ecs.c.transform.get(p.id)!.pos, g.ecs.c.transform.get(c.seat.id)!.pos) <= COOP.reviveReach;
 }
 
 /**
@@ -94,7 +95,7 @@ function raise(g: Game): void {
 /** A horror's fight held about where the host stands. */
 function heldFight(g: Game): ArenaCircle | null {
   const hp = g.ecs.c.transform.get(g.coop!.host.id)!.pos;
-  for (const f of g.ecs.c.fight.values()) if (f.engaged && floorGap(f.arena, hp) <= 2) return f.arena;
+  for (const f of g.ecs.c.fight.values()) if (f.engaged && floorGap(f.arena, hp) <= 2 && onLevel(g.world, f.arena, hp)) return f.arena;
   return null;
 }
 
@@ -137,7 +138,7 @@ export function coopSystem(g: Game): void {
   if (c.aboard) return bringBack(g, null); // down from the rig, beside it
   const me = transform.get(id)!.pos;
   const fight = heldFight(g);
-  const shut = fight && floorGap(fight, me) > 1; // the host is in a horror's fight and the companion is not
+  const shut = fight && (floorGap(fight, me) > 1 || !onLevel(g.world, fight, me)); // the host is in a horror's fight and the companion is not
   if (shut || distXZ(me, host.pos) > COOP.warp || Math.abs(me.y - host.pos.y) > 8) setBeside(g);
 }
 
@@ -146,7 +147,7 @@ function setBeside(g: Game): void {
   const c = g.coop!;
   const tr = g.ecs.c.transform.get(c.seat.id)!;
   const at = besideHost(g);
-  tr.pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+  tr.pos = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
   tr.prev = { ...tr.pos };
   faceToward(g, c.seat.id, g.ecs.c.transform.get(c.host.id)!.pos);
   g.ecs.c.shove.delete(c.seat.id);

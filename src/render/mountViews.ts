@@ -55,7 +55,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): MountViews {
       l.from.getWorldPosition(beam);
       if (l.ahead > 0) {
         l.from.localToWorld(far.set(0, 0, l.ahead)).y += l.up;
-        far.y = Math.max(far.y, g.world.ground(far.x, far.z) + 0.7);
+        far.y = Math.max(far.y, g.world.ground(far.x, far.z, far.y) + 0.7);
         beam.lerp(far, Math.max(0, Math.min(1, raycast(g.world, beam, far)) - 0.12));
       }
       carriedLight(`mount:${i}`, beam, l.rgb, l.strength * there, l.range);
@@ -120,7 +120,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): MountViews {
       const low = id ? lowAbout(g, rx, rz) : [];
       current.update({ time, dt, speed, turn, bend, cue, idleToss: id === 'grey' && g.player.mount.speed < 0.5 ? g.player.mount.idleToss : null, rider: !!id, cycle: g.player.mount.phase, ground: (x, z) => {
         const [wx, wz] = [rx + x * c + z * s, rz - x * s + z * c];
-        const y = groundWalked(g, wx, wz) - rutOf(g, wx, wz, id === 'automobile'); // (2026-12-23: down in the snow, as deep as its ruts: snowPrints.ts)
+        const y = groundWalked(g, wx, wz, ry) - rutOf(g, wx, wz, id === 'automobile'); // (2026-12-23: down in the snow, as deep as its ruts: snowPrints.ts)
         return Math.max(-3.2, Math.min(3.2, y + (low.length ? riseOver(low, wx, wz, y) : 0) - ry)); // (its wheels and hooves go up over what is knee-high)
       } });
       for (const material of current.materials) if (material.uniforms.uGhost) material.uniforms.uGhost.value = 1 - shown;

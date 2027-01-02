@@ -14,6 +14,7 @@ import { distXZ, wrapAngle, yawOf, type V3 } from '../core/geom';
 import type { ArchetypeParams } from '../data/schema';
 import { AI } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
+import { heardShare, soundGap, wayGap } from '../world/storeys';
 import { inWindow, moveDef } from './actions';
 import { isAbsent, type Game } from './components';
 import { keepScale } from './keepsakes';
@@ -36,7 +37,7 @@ export function sight(g: Game, self: Entity, other: Entity, p: ArchetypeParams):
   const b = g.ecs.c.transform.get(other)!.pos;
   const d = distXZ(a.pos, b);
   if (fogBetween(g, a.pos, b)) return 0; // a boss's fog is a wall: nothing is seen across it, or heard (round 35)
-  if (d <= p.hearing) return 1;
+  if (soundGap(g.world, a.pos, b) <= p.hearing) return 1; // (through a floor it hears less far, through two nothing)
   if (d > Math.max(p.aggro, AI.side)) return 0;
   const share = seenShare(g, other); // (2026-12-28: the lantern hooded, or burning the oil from under Kingsport, they are seen from less far)
   const [aggro, sure] = [p.aggro * share, AI.sure * share];
@@ -64,11 +65,12 @@ export function noiseOf(g: Game): number {
   return r * quietOf(g); // lost in rain and in a gale (round 26)
 }
 
-/** Whether `self` hears a sound from `at` that carries `radius` metres (a wall between halves it). */
+/** Whether `self` hears a sound from `at` that carries `radius` metres (a wall between halves it, a floor leaves a third). */
 export function hears(g: Game, self: Entity, at: V3, radius: number): boolean {
   if (radius <= 0) return false;
-  const d = distXZ(g.ecs.c.transform.get(self)!.pos, at);
+  const d = soundGap(g.world, g.ecs.c.transform.get(self)!.pos, at);
   if (d > radius || fogBetween(g, g.ecs.c.transform.get(self)!.pos, at)) return false;
+  if (heardShare(g.world, g.ecs.c.transform.get(self)!.pos, at) < 1) return true; // (the floor between has taken its share already: it is not muffled twice)
   return d <= radius * AI.muffle || hasLineOfSight(g.world, eye(g, self), { x: at.x, y: at.y + 1.2, z: at.z });
 }
 
@@ -77,7 +79,7 @@ export function tracks(g: Game, self: Entity, target: Entity, p: ArchetypeParams
   const tp = g.ecs.c.transform.get(target)?.pos;
   if (!tp || !targetsOf(g, self).includes(target)) return false;
   const d = distXZ(g.ecs.c.transform.get(self)!.pos, tp);
-  if (d <= p.hearing) return true;
+  if (soundGap(g.world, g.ecs.c.transform.get(self)!.pos, tp) <= p.hearing) return true;
   if (d <= Math.max(p.aggro * AI.track * seenShare(g, target), p.hearing) && hasLineOfSight(g.world, eye(g, self), eye(g, target))) return true;
   return target === g.player.id && hears(g, self, tp, noise);
 }
@@ -87,13 +89,13 @@ export function perceive(g: Game, self: Entity, current: Entity | null, p: Arche
   const foes = targetsOf(g, self);
   const pos = g.ecs.c.transform.get(self)!.pos;
   if (current !== null && foes.includes(current)) {
-    const d = distXZ(pos, g.ecs.c.transform.get(current)!.pos);
+    const d = wayGap(g.world, pos, g.ecs.c.transform.get(current)!.pos);
     if (d <= Math.max(p.aggro * 1.5, p.hearing)) return current;
   }
   let best: Entity | null = null;
   let bestD = Infinity;
   for (const f of foes) {
-    const d = distXZ(pos, g.ecs.c.transform.get(f)!.pos);
+    const d = wayGap(g.world, pos, g.ecs.c.transform.get(f)!.pos);
     if (d < bestD && notices(g, self, f, p)) [best, bestD] = [f, d];
   }
   return best;
@@ -104,7 +106,7 @@ export function rouse(g: Game, self: Entity, target: Entity): boolean {
   const br = g.ecs.c.brain.get(self);
   const at = g.ecs.c.transform.get(target)?.pos;
   if (!br || !at || br.def.archetype === 'ally' || g.ecs.c.fight.has(self)) return false;
-  Object.assign(br, { state: 'engage', target, aware: 1, last: { x: at.x, z: at.z }, lost: 0 });
+  Object.assign(br, { state: 'engage', target, aware: 1, last: { ...at }, lost: 0 });
   return true;
 }
 
@@ -117,9 +119,9 @@ export function callPack(g: Game, self: Entity, target: Entity): void {
   for (const [id, br] of c.brain) {
     if (id === self || br.state === 'engage' || br.state === 'hidden' || br.def.archetype === 'ally' || c.fight.has(id) || isAbsent(g, id)) continue;
     if (c.combatant.get(id)?.faction !== faction || !targetsOf(g, id).includes(target)) continue;
-    const d = distXZ(c.transform.get(id)!.pos, pos);
+    const d = soundGap(g.world, c.transform.get(id)!.pos, pos);
     if (d <= AI.call / 2) rouse(g, id, target);
-    else if (d <= AI.call) Object.assign(br, { state: 'alert', target, aware: Math.max(br.aware ?? 0, 0.6), last: { x: at.x, z: at.z } });
+    else if (d <= AI.call) Object.assign(br, { state: 'alert', target, aware: Math.max(br.aware ?? 0, 0.6), last: { ...at } });
   }
 }
 

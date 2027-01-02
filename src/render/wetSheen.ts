@@ -26,7 +26,7 @@ export function createWetSheen(g: Game, post: PostPass): { update(time: number):
       last = time;
       if (frame++ % 12 === 0) {
         const me = g.ecs.c.transform.get(g.player.id)?.pos;
-        const room = me && g.overworld ? dungeonRoomAt(me.x, me.z) : null;
+        const room = me && g.overworld ? dungeonRoomAt(me.x, me.z, me.y) : null;
         want = room && kitOfRoom(room.layout, room.room).wall === DROWNED ? 1 : 0;
       }
       damp += (want - damp) * Math.min(1, dt * 1.5);

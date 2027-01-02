@@ -34,7 +34,7 @@ export function createNightVoices(ctx: AtmAudioContext): AtmAudioPart {
       }
       if (seconds - last >= LOOK || seconds < last) {
         last = seconds;
-        roofed = roofedAt(at.x, at.z);
+        roofed = roofedAt(at.x, at.z, at.y);
         fighting = engagedFights(g).length > 0;
       }
       const outdoors = !roofed;

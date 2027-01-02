@@ -52,7 +52,7 @@ export function createAmbientAir(g: Game, particles: Particles): AmbientAir {
   let [n, last, region] = [0, -1, ''];
   let owed: number[] = [];
   let tones: Rgb[] = [];
-  const ground = (x: number, z: number): number => (particles.ground ?? g.world.ground)(x, z);
+  const ground = (x: number, z: number, y?: number): number => (particles.ground ?? g.world.ground)(x, z, y);
 
   /** One step of `dt` seconds at `time`; `aged`: the specks are scattered along their lives, as a field some seconds old. */
   const step = (camera: THREE.Camera, time: number, hidden: boolean, dt: number, aged = false): void => {
@@ -70,7 +70,7 @@ export function createAmbientAir(g: Game, particles: Particles): AmbientAir {
       tones = field.map((l) => toneOf(region, l));
     }
     if (withAir.some((a) => Math.hypot(a.x - me.x, a.z - me.z) < a.radius + AIR_FIELD.stand)) return; // a court with an air of its own keeps it
-    if (HALL_LOOKS[hallAt(me.x, me.z) ?? '']?.air) return; // and so does a hall (the sea's bubbles do not rise in the burning crypt)
+    if (HALL_LOOKS[hallAt(me.x, me.z, me.y) ?? '']?.air) return; // and so does a hall (the sea's bubbles do not rise in the burning crypt)
     const wind = FOGS[region]?.wind ?? FOGS.hub!.wind;
     const w = ow.weather;
     const f = { dark: darkOf(phaseOf(time)), mist: MIST.thickness / 0.05, gust: gustAt(worldUniforms.uTime.value, me.x, me.z), rain: w && (w.kind === 'rain' || w.kind === 'storm') ? w.amount : 0, shake: FEEL.shake };
@@ -91,7 +91,7 @@ export function createAmbientAir(g: Game, particles: Particles): AmbientAir {
           const [sx, sz] = [Math.sin(a), Math.cos(a)];
           if (sx * fx + sz * fz < AIR_FIELD.cone && Math.random() > AIR_FIELD.behind) continue; // mostly where the camera looks
           const [x, z] = [me.x + sx * d, me.z + sz * d];
-          const floor = ground(x, z);
+          const floor = ground(x, z, me.y);
           if (!layer.sea && floor < WORLD.seaLevel - 0.2) continue; // (not over open water)
           if (layer.by === 'wood' && Math.random() > AIR_FIELD.wood + (1 - AIR_FIELD.wood) * woodOf(region, x, z)) continue; // leaves fall where trees stand
           const gust = gustAt(worldUniforms.uTime.value, x, z);

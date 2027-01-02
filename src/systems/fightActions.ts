@@ -6,7 +6,6 @@
  */
 
 import { t } from '../core/i18n';
-import { distXZ } from '../core/geom';
 import type { InputFrame } from '../core/input';
 import { REALITY } from '../data/tuning';
 import { startMove } from './actions';
@@ -18,6 +17,7 @@ import { lampsOf } from './reality';
 import { SIGNATURES, type FightAction } from './signatures';
 import { riteAction } from './ways';
 import { shortcutAction } from './shortcuts';
+import { planGap } from '../world/storeys';
 
 export function fightAction(g: Game): FightAction | null {
   const c = g.ecs.c;
@@ -29,7 +29,7 @@ export function fightAction(g: Game): FightAction | null {
   for (const [e, f] of engagedFights(g)) {
     for (const l of lampsOf(g, f)) {
       const lamp = c.prop.get(l)!;
-      if (lamp.lit || distXZ(c.transform.get(l)!.pos, pp) > REALITY.lampReach) continue;
+      if (lamp.lit || planGap(g.world, c.transform.get(l)!.pos, pp) > REALITY.lampReach) continue;
       return {
         label: t('act.relight'),
         run() {

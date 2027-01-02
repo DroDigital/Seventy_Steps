@@ -30,7 +30,7 @@ export function createPaperViews(scene: THREE.Scene, g: Game, fx: PaperFx): Pape
   const warm = buildLeaf('', { x: 0, y: -1e4, z: 0 }, 0, 0); // one leaf far below the world, never drawn: its shader is compiled with the scene's, not as the first note comes into view
   warm.root.userData.warm = true;
   scene.add(halos.mesh, batch.mesh, warm.root);
-  const ctx: PaperCtx = { scene, fx, halos, flames: batch, ground: (x, z) => g.world.ground(x, z) };
+  const ctx: PaperCtx = { scene, fx, halos, flames: batch, ground: (x, z, y) => g.world.ground(x, z, y) };
   const stands = new Map<Entity, Leaf>();
   const byName = new Map<string, Leaf>();
   const held: { leaf: Leaf; wait: number }[] = [];

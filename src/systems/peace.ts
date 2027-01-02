@@ -18,6 +18,7 @@ import { moveDef } from './actions';
 import type { Game } from './components';
 import { allWakes } from './fogGates';
 import { createBuffer } from './inputBuffer';
+import { onLevel } from '../world/storeys';
 
 /** Begins the peace: a fresh one, not yet risen from (it holds until they move or act). The combat arena has no stones, journeys or veil: a fight there is as the fighter finds it. */
 export function beginPeace(g: Game): void {
@@ -49,7 +50,7 @@ function inSleepersRing(g: Game, p: XZ): boolean {
   const ow = g.overworld;
   if (!ow) return false;
   const awake = (bosses: string[]): boolean => [...g.ecs.c.fight.values()].some((f) => f.engaged && bosses.includes(f.id));
-  return allWakes().some((w) => distXZ(w, p) <= w.radius && !w.spawns.every((s) => ow.slain.has(s)) && !awake(w.bosses));
+  return allWakes().some((w) => distXZ(w, p) <= w.radius && onLevel(g.world, w, p) && !w.spawns.every((s) => ow.slain.has(s)) && !awake(w.bosses));
 }
 
 /** One step: they rise from it on a first move or press; it ends on a blow of their own, or `PEACE.after` seconds after they have risen. Before the foes' turn. */

@@ -81,7 +81,7 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
     if (live.get(id)?.flames) quench(fireOf(id));
     live.delete(id);
   };
-  const groundAt = (x: number, z: number): number => g.world.ground(x, z);
+  const groundAt = (x: number, z: number, y: number): number => g.world.ground(x, z, y);
 
   /** A joint of it to let something go from, by its height on the body: any, or one low down or high up. */
   const boneOf = (b: Body, where: Where): V3 | undefined => {
@@ -106,14 +106,14 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
       const out = (m.out ?? 0) * pace * rand(0.5, 1);
       const swirl = (m.swirl ?? 0) * pace;
       const wind = (m.wind ?? 0) * rand(0.7, 1.2);
-      const y = where === 'ground' ? groundAt(x, z) + 0.06 : bone ? Math.max(bone.y, b.floor + 0.06) : b.at.y + up * b.height;
+      const y = where === 'ground' ? groundAt(x, z, b.at.y) + 0.06 : bone ? Math.max(bone.y, b.floor + 0.06) : b.at.y + up * b.height;
       const go = { x: dx * out - dz * swirl + b.right.x * wind, y: span(m.rise) * pace, z: dz * out + dx * swirl + b.right.z * wind };
       const size = span(m.size) * Math.pow(b.k, 0.6);
       const color = m.color[Math.floor(Math.random() * m.color.length)];
       const piece = b.own ? PIECES[id] : undefined;
       if (piece) {
         parts.body.chips.throw({
-          shape: piece.chip, at: { x, y, z }, go, size: size * (piece.size ?? 1), life: span(m.life), falls: m.gravity ?? 0, drag: m.drag ?? 0, floor: groundAt(x, z), body: color, glow: m.glow ? 0.6 : 0, shine: piece.shine,
+          shape: piece.chip, at: { x, y, z }, go, size: size * (piece.size ?? 1), life: span(m.life), falls: m.gravity ?? 0, drag: m.drag ?? 0, floor: groundAt(x, z, b.at.y), body: color, glow: m.glow ? 0.6 : 0, shine: piece.shine,
         });
         continue;
       }
@@ -125,7 +125,7 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
         x, z, y, vx: go.x, vy: go.y, vz: go.z,
         life: span(m.life), size, grow: m.grow ?? 0.4, color, colorEnd: m.end,
         alpha: m.alpha ?? 0.9, glow: m.glow, gravity: m.gravity, drag: m.drag, shape: b.own && WRITTEN.has(id) ? 'sign' : m.shape, thick: Math.random(), spin: m.spin ? rand(-m.spin, m.spin) : undefined, rot: rand(0, Math.PI * 2),
-        hold: m.hold, floor: m.floor ? groundAt(x, z) : undefined,
+        hold: m.hold, floor: m.floor ? groundAt(x, z, b.at.y) : undefined,
       });
     }
   };
@@ -152,7 +152,7 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
       for (let i = 0; i < cue.prints; i++) {
         const a = (i / cue.prints) * Math.PI * 2 + rand(-0.3, 0.3);
         const [x, z] = [feet.x + Math.cos(a) * cue.r * wide, feet.z + Math.sin(a) * cue.r * wide];
-        parts.ground.scar({ x, y: groundAt(x, z), z }, 0.32 * wide, [0.12, 0.12, 0.12], b.who, 24);
+        parts.ground.scar({ x, y: groundAt(x, z, b.at.y), z }, 0.32 * wide, [0.12, 0.12, 0.12], b.who, 24);
       }
     } else if ('set' in cue) parts.audio.sample(cue.set, { gain: cue.gain, pitch: cue.pitch });
     else if ('sting' in cue) parts.audio.stinger(cue.sting, { gain: cue.gain, pitch: cue.pitch });
@@ -181,7 +181,7 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
         const from = c.transform.get(g.player.id)?.pos ?? tr.pos;
         const d = Math.hypot(tr.pos.x - from.x, tr.pos.z - from.z) || 1;
         const at = { x: tr.pos.x + ((tr.pos.x - from.x) / d) * m.away * breadth, y: tr.pos.y + (fig?.bottom ?? 0) + m.lift * height, z: tr.pos.z + ((tr.pos.z - from.z) / d) * m.away * breadth };
-        const body: Body = { at, floor: groundAt(at.x, at.z), height: height * m.sy, breadth: breadth * m.sx, k: Math.min(3, Math.max(0.7, height / 2.2)), right, who: key!.split('#')[0], id, own: hasBody(id) };
+        const body: Body = { at, floor: groundAt(at.x, at.z, at.y), height: height * m.sy, breadth: breadth * m.sx, k: Math.min(3, Math.max(0.7, height / 2.2)), right, who: key!.split('#')[0], id, own: hasBody(id) };
         death.cues.forEach((cue, i) => {
           if ('burning' in cue) { // (in every picture, also one drawn before the death has gone a frame further: a cue is once, and a stream by the frames gone, but a flame is said for each)
             const share = (t - cue.at) / (cue.until - cue.at);

@@ -20,7 +20,7 @@ export function planSpill(s: Pane, world: CollisionWorld): SpillPlan | null {
   const g = s.glass;
   const offset = Math.hypot(s.x - g.x, s.z - g.z);
   if (offset < 1e-4) return null;
-  const height = g.y - world.ground(s.x, s.z);
+  const height = g.y - world.ground(s.x, s.z, g.y);
   if (height < 0.3 || height > SPILL.highest) return null;
   // Do not stop the light before an obstacle: the obstacle itself must receive it.
   return { nx: (s.x - g.x) / offset, nz: (s.z - g.z) / offset, offset, height };

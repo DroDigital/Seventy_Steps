@@ -113,7 +113,7 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
   const arenasNow = (): StageSite[] =>
     arenaSites().map((s) => {
       const held = s.spawns.map((spawn) => g.ecs.c.fight.get(g.overworld!.alive.get(spawn) ?? -1)?.arena).find((a) => a && Math.hypot(a.x - s.x, a.z - s.z) > s.radius);
-      return held ? { ...s, x: held.x, z: held.z, y: g.world.ground(held.x, held.z), radius: held.radius, things: [] } : s;
+      return held ? { ...s, x: held.x, z: held.z, y: g.world.ground(held.x, held.z, held.y), radius: held.radius, things: [] } : s;
     });
 
   const fetchSet = (id: PlaceSoundId, seconds: number): void => {
@@ -210,7 +210,7 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
     const origin = g.ecs.c.origin.get(entity);
     if (!origin) return null;
     const p = g.ecs.c.transform.get(entity)?.pos;
-    const d = p && dungeonRoomAt(p.x, p.z);
+    const d = p && dungeonRoomAt(p.x, p.z, p.y);
     const all = [...arenasNow(), ...(d ? dungeonSites(d.layout)?.stages ?? [] : [])];
     return all.find((s) => s.spawns.includes(origin)) ?? (here?.stage?.spawns.includes(origin) ? here.stage : null);
   };
@@ -236,7 +236,7 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
 
   function look(seconds: number, at: V3, leap?: number): void {
     states.clear();
-    const d = dungeonRoomAt(at.x, at.z);
+    const d = dungeonRoomAt(at.x, at.z, at.y);
     const sites = d && dungeonSites(d.layout);
     const inside = d && sites ? { sites, room: d.room } : null;
     const arenas = inside ? [] : arenasNow().filter((s) => Math.hypot(s.x - at.x, s.z - at.z) < s.radius + P.ring.outer + 12);

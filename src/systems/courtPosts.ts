@@ -16,7 +16,7 @@ export function postsIn(w: CollisionWorld, court: Court): Post[] {
   const list = [...w.colliders, ...(w.near?.(court.x - r, court.z - r, court.x + r, court.z + r) ?? [])];
   const posts: Post[] = [];
   for (const c of list) {
-    if (w.off.has(c) || c.fall || c.lightPass || heightOf(c) < LEAST) continue;
+    if (w.off.has(c) || c.fall || c.edge || c.lightPass || heightOf(c) < LEAST) continue;
     const b = colliderBounds(c);
     const [sx, sz] = [b.x1 - b.x0, b.z1 - b.z0];
     if (Math.max(sx, sz) > WIDEST) continue;

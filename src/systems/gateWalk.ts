@@ -19,6 +19,7 @@ import { story, t as say } from '../core/i18n';
 import { GUIDE, SIM } from '../data/tuning';
 import { worldLayout, type GatePlace } from '../world/placements';
 import { regionAt, yawOfDir } from '../world/worldMap';
+import { planGap } from '../world/storeys';
 import { gateBarred, gateBeyondDemo, gatePlace, passGate } from './checkpoints';
 import type { Game } from './components';
 import { warn } from './guidance';
@@ -71,18 +72,18 @@ function gone(t: number, came: number, pace: number): number {
  * The ground under a point of whoever walks into a gate, or of what carries them: past the pane it is that of the land beyond, for that is where they are seen to
  * be (render/stepThrough.ts), laid on from the gate's own threshold. The world's own, where nobody walks into one.
  */
-export function groundWalked(g: Game, x: number, z: number): number {
+export function groundWalked(g: Game, x: number, z: number, y = g.ecs.c.transform.get(g.player.id)?.pos.y): number {
   const pass = g.player.gatePass;
   const gate = pass && gatePlace(pass.gate);
   const twin = gate && gatePlace(gate.to);
-  if (!gate || !twin) return g.world.ground(x, z);
+  if (!gate || !twin) return g.world.ground(x, z, y);
   const side = aboutGate(gate, pass.from).ahead < 0 ? -1 : 1;
   const at = aboutGate(gate, { x, z });
   const [out, across] = [-side * at.ahead, -side * at.across];
-  if (out <= 0) return g.world.ground(x, z);
+  if (out <= 0) return g.world.ground(x, z, y);
   const yaw = yawOfDir(twin.face);
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
-  return gate.y + g.world.ground(twin.x + s * out + c * across, twin.z + c * out - s * across) - twin.y;
+  return gate.y + g.world.ground(twin.x + s * out + c * across, twin.z + c * out - s * across, twin.y) - twin.y;
 }
 
 /** Sets the investigator walking on into `gate`'s veil, toward its middle. */
@@ -132,7 +133,7 @@ export function gateNear(g: Game): { id: string; leads: string } | null {
   let best: GatePlace | null = null;
   let bestD = GATE_WALK.notice;
   for (const t of worldLayout().gates) {
-    const d = distXZ(t, at);
+    const d = planGap(g.world, t, at);
     if (d < bestD) [best, bestD] = [t, d];
   }
   return best ? { id: best.id, leads: leadsTo(best) } : null;
@@ -164,7 +165,7 @@ function gateWarns(g: Game, gate: GatePlace): boolean {
 function holdAt(g: Game): void {
   const [tr, m] = [g.ecs.c.transform.get(g.player.id)!, g.ecs.c.mover.get(g.player.id)];
   [tr.pos.x, tr.pos.z] = [tr.prev.x, tr.prev.z];
-  tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
+  tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y);
   if (m) m.vx = m.vz = 0;
   g.player.mount.speed = 0;
 }

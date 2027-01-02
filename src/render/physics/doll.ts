@@ -28,7 +28,7 @@ export interface DollBirth {
   gone?: (bone: number) => boolean; // cut from it before
   /** The turns of its own way of dying, `t` seconds after (four numbers a bone, each against its parent bone), if it has one. */
   dying?: (t: number) => Float32Array | null;
-  ground: (x: number, z: number) => number;
+  ground: (x: number, z: number, y?: number) => number;
   /** The parent of each bone. */
   parent: (bone: number) => number;
   /** Its own chance: how long each joint's muscles hold, and which way it goes when nothing tips it. The same one again is the same fall again. */
@@ -165,7 +165,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
       const [q, p, o] = [norm(quatAt(now.wq, b.bone * 4)), at(now, b.bone), birth.rest(b.bone)];
       for (const c of b.capsules) for (const e of [c.a, c.b]) {
         const d = rotate(q, [(e[0] - o[0]) * scale, (e[1] - o[1]) * scale, (e[2] - o[2]) * scale]);
-        s.risen = Math.max(s.risen, birth.ground(p[0] + d[0], p[2] + d[2]) + c.r * DOLL.slim * scale - (p[1] + d[1]) - DOLL.sunk);
+        s.risen = Math.max(s.risen, birth.ground(p[0] + d[0], p[2] + d[2], p[1] + d[1]) + c.r * DOLL.slim * scale - (p[1] + d[1]) - DOLL.sunk);
       }
     });
     plan.bodies.forEach((b, i) => {
@@ -242,7 +242,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
       const i = s.of.indexOf(k);
       if (i < 0) return false;
       const c = s.bodies[i].worldCom();
-      return c.y - birth.ground(c.x, c.z) > least[k];
+      return c.y - birth.ground(c.x, c.z, c.y) > least[k];
     });
 
     /** What is not down yet is leaned on, the way the blow went or the way it leans already. */
@@ -267,7 +267,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
       const total = weigh(s.bodies);
       if (!s.way) {
         const mid = s.bodies.reduce((sum, b) => { const c = b.worldCom(); return [sum[0] + (c.x * b.mass()) / total, 0, sum[2] + (c.z * b.mass()) / total] as V; }, [0, 0, 0] as V);
-        const feet = s.bodies.filter((b) => b.translation().y - birth.ground(b.translation().x, b.translation().z) < 0.2 * plan.height * scale);
+        const feet = s.bodies.filter((b) => b.translation().y - birth.ground(b.translation().x, b.translation().z, b.translation().y) < 0.2 * plan.height * scale);
         const on = feet.reduce((sum, b) => [sum[0] + b.translation().x / feet.length, 0, sum[2] + b.translation().z / feet.length] as V, [0, 0, 0] as V);
         const [x, z] = feet.length ? [mid[0] - on[0], mid[2] - on[2]] : [0, 0];
         const l = Math.hypot(x, z);

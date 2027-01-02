@@ -228,7 +228,7 @@ function standAtEdge(g: Game, foe: Entity): void {
   const gap = body.radius + 4;
   if (Math.hypot(me.pos.x - at.x, me.pos.z - at.z) >= gap) return;
   const z = at.z + gap;
-  me.pos = { x: at.x, y: g.world.ground(at.x, z), z };
+  me.pos = { x: at.x, y: g.world.ground(at.x, z, at.y), z };
   me.prev = { ...me.pos };
   me.yaw = me.prevYaw = Math.PI; // toward -z, where the body stands
 }

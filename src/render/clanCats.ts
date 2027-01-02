@@ -130,7 +130,7 @@ export function createClanCats(scene: THREE.Scene, g: Game): ClanCats {
         const cell = cat.coat * LEAP_FRAMES + (cat.f < -4 ? 0 : 1);
         cells!.setXYZW(n, (cell * CRITTER_CELL) / width, 0, ((cell + 1) * CRITTER_CELL) / width, 1);
         info!.setXYZW(n, 0, seen, cat.dx * right.x + cat.dz * right.z < 0 ? 1 : 0, 0);
-        batch.setMatrixAt(n++, m4.makeScale(cat.size, cat.size, 1).setPosition(x, g.world.ground(x, z) + up, z));
+        batch.setMatrixAt(n++, m4.makeScale(cat.size, cat.size, 1).setPosition(x, g.world.ground(x, z, cat.at.y) + up, z));
       }
       batch.count = n;
       batch.visible = n > 0;

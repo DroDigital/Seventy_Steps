@@ -12,6 +12,8 @@ import type { Collider } from '../world/colliders';
 export interface ArenaCircle {
   x: number;
   z: number;
+  y?: number; // the height of its (lowest) floor, given where floors lie over or under it...
+  tall?: number; // ...and how far above that it reaches: one on another floor is not in the fight
   radius: number; // the fight's ring: a sleeping horror wakes as it is crossed, and its marks, floors and platforms are laid within it
   /** Metres from a point to the inner line of the walls about the fight (negative within): the whole floor a held fight is fought on. Absent: the ring is the floor. */
   gap?: (p: { x: number; z: number }) => number;
@@ -20,6 +22,7 @@ export interface ArenaCircle {
 export interface ArenaTile {
   x: number;
   z: number;
+  y?: number; // its court's floor (ArenaCircle)
   strain: number; // 0..1: increasingly visible damage
   seed: number;
   warning: number; // frames of tremor before collapse

@@ -8,13 +8,14 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ, yawOf, type XZ } from '../core/geom';
+import { yawOf, type XZ } from '../core/geom';
 import { LIGHT_SHY } from '../data/lanternOils';
 import type { Brain, Game, Mover, Transform } from './components';
 import { defOf } from './creatures';
 import { burning, flameAt, inLight, reachOf } from './lanternLight';
 import { isPilot } from './seats';
 import { circle, keepApart, unstick, walk } from './tactics';
+import { planGap, wayGap } from '../world/storeys';
 
 /** What a creature that shuns the light remembers of it. */
 export interface LightShyness {
@@ -33,7 +34,7 @@ function clearWay(g: Game, id: Entity, at: XZ, light: XZ): -1 | 0 | 1 {
   let [before, behind] = [false, false];
   for (const [other, br] of g.ecs.c.brain) {
     const to = other !== id && br.shy ? g.ecs.c.transform.get(other)?.pos : undefined;
-    if (!to || distXZ(at, to) >= LIGHT_SHY.apart) continue;
+    if (!to || planGap(g.world, at, to) >= LIGHT_SHY.apart) continue;
     const side = (at.x - light.x) * (to.z - light.z) - (at.z - light.z) * (to.x - light.x) || other - id;
     if (side < 0) before = true;
     else behind = true;
@@ -54,7 +55,7 @@ export function shunsLight(g: Game, id: Entity, br: Brain, m: Mover, tr: Transfo
   const sheltered = br.target !== null && inLight(g, br.target);
   if (br.state === 'hidden') return lit || sheltered;
   const light = flameAt(g);
-  const d = distXZ(tr.pos, light);
+  const d = wayGap(g.world, tr.pos, light);
   const shy = (br.shy ??= { lit: false, from: d, held: 0, bold: 0, struck: 0 });
   if (shy.struck > 0) shy.struck--;
   if (shy.bold > 0) {

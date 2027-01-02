@@ -8,10 +8,11 @@
 
 import { t as tr } from '../core/i18n';
 import type { Entity } from '../core/ecs';
-import { dist3, distXZ } from '../core/geom';
+import { dist3 } from '../core/geom';
 import { KEPT_VIAL } from '../data/vialTuning';
 import { LORE, PLAYER, REAGENT, SANITY, SIM, UPGRADES, type UpgradeId } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
+import { planGap } from '../world/storeys';
 import { isAbsent, isConcealed, isSheltered, isUnseen, type Game, type GameEvents, type Tome } from './components';
 import { aimPoint, playerEye, viewAngle } from './lockOn';
 import { giveStones, takeUp } from './arms';
@@ -75,7 +76,7 @@ export function insightSystem(g: Game): void {
   if (actor.get(g.player.id)!.move === 'death') return;
   const pp = transform.get(g.player.id)!.pos;
   for (const [id, t] of tome) {
-    if (distXZ(transform.get(id)!.pos, pp) > PLAYER.pickupRadius) continue;
+    if (planGap(g.world, transform.get(id)!.pos, pp) > PLAYER.pickupRadius) continue;
     if (t.rose !== undefined && g.frame - t.rose < KEPT_VIAL.ready) continue; // a vial still rising (keptVials.ts)
     if (t.rounds && !takeRounds(g, t)) continue; // more than they can carry: it lies where it is
     if (t.oil !== undefined) { // lamp oil: taken whole when the pockets hold all of it, else left where it lies (round 106)
@@ -215,9 +216,9 @@ function takeRounds(g: Game, t: { name: string; rounds?: number; silver?: boolea
 }
 
 /** Puts a tome in the world. */
-export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; stones?: number; shard?: boolean; weapon?: string; rounds?: number; silver?: boolean; oil?: number; keep?: string; errand?: string }): Entity {
+export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; y?: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; stones?: number; shard?: boolean; weapon?: string; rounds?: number; silver?: boolean; oil?: number; keep?: string; errand?: string }): Entity {
   const e = g.ecs.spawn();
-  const pos = { x: t.x, y: g.world.ground(t.x, t.z), z: t.z };
+  const pos = { x: t.x, y: g.world.ground(t.x, t.z, t.y), z: t.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: t.yaw, prevYaw: t.yaw });
   g.ecs.c.tome.set(e, { name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, silver: t.silver, oil: t.oil, keep: t.keep, errand: t.errand });
   g.ecs.c.model.set(e, t.errand ? `errand:${t.errand}` : t.keep ? 'keepsake' : t.vial ? 'vial' : t.echoes ? (t.shard ? 'shardCache' : 'cache') : t.rounds ? (t.silver ? 'silverAmmo' : 'ammo') : t.oil !== undefined ? 'flask' : t.weapon ? `arm:${t.weapon}` : t.note ? 'note' : 'tome');

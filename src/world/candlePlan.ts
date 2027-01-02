@@ -80,5 +80,5 @@ export function hallCandle(L: DungeonLayout, parts: readonly Part[], boss: RoomL
       }
     }
   }
-  return { x: best?.x ?? stake.x, z: best?.z ?? stake.z, look: 'votive' };
+  return { x: best?.x ?? stake.x, y, z: best?.z ?? stake.z, look: 'votive' };
 }

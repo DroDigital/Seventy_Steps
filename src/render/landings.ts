@@ -65,8 +65,8 @@ export function createLandings(g: Game, particles: Particles, felt: (p: V3, stre
         felt(l, strength, reach);
         const n = thrownBy(l.height, l.hard, 1.4 - d / (reach * 1.6));
         if (n.ring <= 0) continue;
-        const floor = g.world.ground(l.x, l.z);
-        const water = waterOver(g, l.x, l.z); // (a horror's flood, a court's pool or the sea)
+        const floor = g.world.ground(l.x, l.z, l.y);
+        const water = waterOver(g, l.x, l.z, l.y); // (a horror's flood, a court's pool or the sea)
         const ground = water !== null && floor < water - 0.05 ? 'water' : groundAt(g, l.x, floor, l.z);
         const out = 1.2 + 0.32 * Math.sqrt(9.8 * l.height) * l.hard; // m/s: as a thing that size throws
         if (ground !== 'water') earth(l, floor, ground, out, n);

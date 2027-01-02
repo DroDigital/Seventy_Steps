@@ -32,25 +32,26 @@ const airOf = (g: Game): Map<Entity, Fall> => {
 export const isFalling = (g: Game, id: Entity): boolean => airOf(g).has(id);
 
 /** Whether the ground under `at` has fallen away from `was` by more than a step, within a dungeon or past the land's border. */
-const overEdge = (was: number, at: V3, ground: number): boolean => was - ground > DROP.snap && (!regionAt(at.x, at.z) || inDungeon(at.x, at.z));
+const overEdge = (g: Game, was: number, at: V3, ground: number): boolean =>
+  was - ground > DROP.snap && (!regionAt(at.x, at.z) || inDungeon(at.x, at.z, was) || !!g.world.tiers?.at(at.x, at.z));
 
 const RING = Array.from({ length: 8 }, (_, k) => [Math.cos((k * Math.PI) / 4) * FALL.foot, Math.sin((k * Math.PI) / 4) * FALL.foot] as const);
 
 /** Whether a foot of a body on a cliff's brink still has the ground it stood on, at height `was`. */
 const balanced = (g: Game, was: number, at: V3): boolean =>
-  !regionAt(at.x, at.z) && RING.some(([dx, dz]) => standable(at.x + dx, at.z + dz) && Math.abs(g.world.ground(at.x + dx, at.z + dz) - was) < DROP.snap);
+  !regionAt(at.x, at.z) && RING.some(([dx, dz]) => standable(at.x + dx, at.z + dz) && Math.abs(g.world.ground(at.x + dx, at.z + dz, was) - was) < DROP.snap);
 
 /** The height a body is held at while it is pushed out of the walls: where it was if it is in the air or stepping off a ledge, else its ground. */
-export function heldAt(g: Game, id: Entity, was: number, at: V3, ground = g.world.ground(at.x, at.z)): number {
-  return airOf(g).has(id) || overEdge(was, at, ground) ? Math.max(ground, was) : ground;
+export function heldAt(g: Game, id: Entity, was: number, at: V3, ground = g.world.ground(at.x, at.z, was)): number {
+  return airOf(g).has(id) || overEdge(g, was, at, ground) ? Math.max(ground, was) : ground;
 }
 
 /** After the push-out: a body on the ground stands on it; one in the air falls on toward it, and lands. */
-export function fallStep(g: Game, id: Entity, was: number, at: V3, dt: number, ground = g.world.ground(at.x, at.z)): number {
+export function fallStep(g: Game, id: Entity, was: number, at: V3, dt: number, ground = g.world.ground(at.x, at.z, was)): number {
   const air = airOf(g);
   let f = air.get(id);
   if (!f) {
-    if (!overEdge(was, at, ground)) return ground;
+    if (!overEdge(g, was, at, ground)) return ground;
     if (balanced(g, was, at)) return was;
     f = { v: 0, top: was };
   }

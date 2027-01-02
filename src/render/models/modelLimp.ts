@@ -165,7 +165,7 @@ function tie(c: Cord, i: number, j: number, far: number, least: boolean, led: bo
 }
 
 /** `dt` seconds of it: it falls and lies, and then draws itself back to `home` at `creep` metres a second. `ground`: how high the ground is there. */
-export function stepCord(c: Cord, dt: number, ground: (x: number, z: number) => number, creep: number): void {
+export function stepCord(c: Cord, dt: number, ground: (x: number, z: number, y?: number) => number, creep: number): void {
   if (dt <= 0) return;
   const n = c.thick.length;
   const floor = Float64Array.from(c.thick, (r, i) => ground(c.at[i * 3], c.at[i * 3 + 2]) + r);
@@ -201,7 +201,7 @@ export function stepCord(c: Cord, dt: number, ground: (x: number, z: number) => 
 }
 
 /** The ground its length lies on from its end to its cut end, drawn on past its end by as much as it is still bowed off the ground. */
-function lying(c: Cord, ground: (x: number, z: number) => number): number[] {
+function lying(c: Cord, ground: (x: number, z: number, y?: number) => number): number[] {
   const on = (x: number, z: number): number[] => [x, ground(x, z), z];
   const under = Array.from(c.thick, (_, i) => on(c.at[i * 3], c.at[i * 3 + 2])).reverse();
   const apart = (a: number[], b: number[]): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -212,7 +212,7 @@ function lying(c: Cord, ground: (x: number, z: number) => number): number[] {
 }
 
 /** Whether it is down, and so begins its way back; and whether it is home. */
-function rest(c: Cord, floor: Float64Array, ground: (x: number, z: number) => number): void {
+function rest(c: Cord, floor: Float64Array, ground: (x: number, z: number, y?: number) => number): void {
   const n = c.thick.length;
   if (c.lay === Infinity) {
     let down = 0;

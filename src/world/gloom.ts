@@ -24,17 +24,17 @@ export function roomGloom(kit: DungeonKit, def: RoomDef): number {
   return clamp01(g);
 }
 
-/** The gloom of the room at (x, z): 0 where there is none (open ground, open ruins). */
-export function gloomAt(x: number, z: number): number {
-  const d = dungeonRoomAt(x, z);
+/** The gloom of the room at (x, z), at the height `y` of whoever asks: 0 where there is none (open ground, open ruins). */
+export function gloomAt(x: number, z: number, y?: number): number {
+  const d = dungeonRoomAt(x, z, y);
   return d ? roomGloom(kitOfRoom(d.layout, d.room), d.room.def) : 0;
 }
 
 /** What a place open to the sky is: the land itself, a ruin (bare stone and walls), or one under the sea, whose light comes from over one's head (data/kits.ts `aloft`). */
 export type OpenPlace = 'land' | 'ruin' | 'sea';
 
-export function openPlace(x: number, z: number): OpenPlace {
-  const d = dungeonRoomAt(x, z);
+export function openPlace(x: number, z: number, y?: number): OpenPlace {
+  const d = dungeonRoomAt(x, z, y);
   if (!d) return 'land';
   return (kitOfRoom(d.layout, d.room) as DungeonKit).aloft ? 'sea' : 'ruin';
 }

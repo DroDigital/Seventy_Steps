@@ -7,6 +7,7 @@ import { t } from '../core/i18n';
 import { yawOf } from '../core/geom';
 import { courtPlaces, KEY_REACH, MAN_REACH } from '../data/finale';
 import { worldLayout } from '../world/placements';
+import { planGap } from '../world/storeys';
 import type { Game } from './components';
 import { COURT_SIGN, courtOpen, endGame, ended } from './endings';
 import type { FightAction } from './signatures';
@@ -20,7 +21,7 @@ export function finaleAction(g: Game): FightAction | null {
   const me = g.ecs.c.transform.get(g.player.id);
   if (!sign || !me) return null;
   const at = courtPlaces(sign);
-  const near = (p: { x: number; z: number }, reach: number): boolean => Math.hypot(me.pos.x - p.x, me.pos.z - p.z) <= reach;
+  const near = (p: { x: number; z: number }, reach: number): boolean => planGap(g.world, me.pos, { x: p.x, y: sign.y, z: p.z }) <= reach;
   if (near(at.key, KEY_REACH)) {
     return {
       label: t('act.key'),

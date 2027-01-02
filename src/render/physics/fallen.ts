@@ -262,13 +262,14 @@ export function createFallen(g: Game): Fallen {
 
   const weight = (t: Thing): number => t.bodies.reduce((sum, b) => sum + (b.isValid() ? b.mass() : 0), 0);
 
-  function tile(i: number, j: number): Shape {
+  /** A square of the ground; where floors lie over floors, that of one of them: the one at about `level` decimetres. */
+  function tile(i: number, j: number, level?: number): Shape {
     const n = FALLEN.cells;
     const heights = new Float32Array((n + 1) * (n + 1));
     const [x0, z0, step] = [i * FALLEN.tile, j * FALLEN.tile, FALLEN.tile / n];
     let [low, high] = [Infinity, -Infinity];
     for (let c = 0; c <= n; c++) for (let r = 0; r <= n; r++) { // (columns along x, rows along z)
-      const y = g.world.ground(x0 + c * step, z0 + r * step);
+      const y = g.world.ground(x0 + c * step, z0 + r * step, level === undefined ? undefined : level / 10);
       heights[r + c * (n + 1)] = y;
       low = Math.min(low, y);
       high = Math.max(high, y);
@@ -297,14 +298,15 @@ export function createFallen(g: Game): Fallen {
       const p = b.translation();
       const v = b.linvel();
       const r = FALLEN.reach + 0.2 * Math.hypot(v.x, v.z);
+      const level = g.world.tiers?.at(p.x, p.z) ? `,${Math.round(g.world.ground(p.x, p.z, p.y) * 10)}` : '';
       for (let i = Math.floor((p.x - r) / FALLEN.tile); i <= Math.floor((p.x + r) / FALLEN.tile); i++)
-        for (let j = Math.floor((p.z - r) / FALLEN.tile); j <= Math.floor((p.z + r) / FALLEN.tile); j++) wantTiles.add(`${i},${j}`);
+        for (let j = Math.floor((p.z - r) / FALLEN.tile); j <= Math.floor((p.z + r) / FALLEN.tile); j++) wantTiles.add(`${i},${j}${level}`);
       if (b.isSleeping() && t.trunk !== undefined && b !== t.bodies[t.trunk]) continue;
       gather(places, { x: p.x, y: p.y, z: p.z, r });
     }
     // The world is asked once for each place, and only what stands there is held against each limb: every limb asked of every wall of a town was the dearest look of all (2026-12-30).
     for (const { x0, z0, x1, z1, feels } of places) for (const list of [g.world.colliders, g.world.near?.(x0, z0, x1, z1) ?? []]) for (const c of list) {
-      if (c.fall || g.world.off.has(c) || wantWalls.has(c)) continue;
+      if (c.fall || c.edge || g.world.off.has(c) || wantWalls.has(c)) continue;
       if (c.kind === 'box') {
         const { min, max } = c;
         if (x1 <= min.x || x0 >= max.x || z1 <= min.z || z0 >= max.z) continue;
@@ -315,7 +317,7 @@ export function createFallen(g: Game): Fallen {
       if (x1 <= c.x - wide || x0 >= c.x + wide || z1 <= c.z - wide || z0 >= c.z + wide) continue;
       if (feels.some(({ x, y, z, r }) => y > c.y0 - r && y < c.y1 + r && Math.hypot(x - c.x, z - c.z) < r + wide)) wantWalls.add(c);
     }
-    for (const key of wantTiles) if (!tiles.has(key)) tiles.set(key, tile(...(key.split(',').map(Number) as [number, number])));
+    for (const key of wantTiles) if (!tiles.has(key)) tiles.set(key, tile(...(key.split(',').map(Number) as [number, number, number?])));
     for (const c of wantWalls) if (!walls.has(c)) walls.set(c, wall(c));
     for (const [key, s] of tiles) if (!wantTiles.has(key)) (world.removeCollider(s, false), tiles.delete(key));
     for (const [c, s] of walls) if (!wantWalls.has(c)) {
@@ -462,7 +464,7 @@ export function createFallen(g: Game): Fallen {
             const p = b.translation();
             if (about.length) shoulder(b, p, about, h);
             if (b.isSleeping() || set.has(t)) continue;
-            const sea = waterOver(g, p.x, p.z);
+            const sea = waterOver(g, p.x, p.z, p.y);
             if (sea !== null && p.y < sea) { // in the water: it is nearly borne, and goes slowly
               const v = b.linvel();
               const k = Math.min(1, (sea - p.y) / 0.3) * b.mass() * h;
@@ -478,7 +480,7 @@ export function createFallen(g: Game): Fallen {
           if (!v0) return;
           const v = b.linvel();
           const p = b.translation();
-          const floor = g.world.ground(p.x, p.z);
+          const floor = g.world.ground(p.x, p.z, p.y);
           if (p.y < floor - FALLEN.under) { // (it got under the ground: up out of it, and still)
             const up = floor + 0.05 - p.y;
             for (const o of t.trunk === undefined ? [b] : t.bodies) { // (a body hangs together: one hand of it lifted alone would tear at the rest, and throw it)

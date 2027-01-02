@@ -126,7 +126,7 @@ export interface WheelTracks {
   readonly laid: number;
 }
 
-export function createWheelTracks(scene: THREE.Scene, ground: (x: number, z: number) => number, kind: (x: number, z: number) => TrackGround | null): WheelTracks {
+export function createWheelTracks(scene: THREE.Scene, ground: (x: number, z: number, y?: number) => number, kind: (x: number, z: number) => TrackGround | null): WheelTracks {
   const cap = TRACKS.lengths;
   const make = (size: number): THREE.BufferAttribute => new THREE.BufferAttribute(new Float32Array(cap * 4 * size), size).setUsage(THREE.DynamicDrawUsage);
   const [position, track, laidAt] = [make(3), make(4), make(4)];
@@ -146,7 +146,7 @@ export function createWheelTracks(scene: THREE.Scene, ground: (x: number, z: num
   let [next, filled, until] = [0, 0, -1];
   const lines: (Line | null)[] = [];
 
-  const point = (x: number, z: number): THREE.Vector3 => new THREE.Vector3(x, ground(x, z) + TRACKS.lift, z);
+  const point = (x: number, y: number | undefined, z: number): THREE.Vector3 => new THREE.Vector3(x, ground(x, z, y) + TRACKS.lift, z);
   const put = (corners: readonly THREE.Vector3[], across: readonly number[], along: readonly number[], look: number, pattern: number, alphas: readonly [number, number], whens: readonly [number, number], fars: readonly [number, number], life: number): void => {
     const i = next;
     next = (next + 1) % cap;
@@ -177,11 +177,11 @@ export function createWheelTracks(scene: THREE.Scene, ground: (x: number, z: num
         const yaw = fresh || gone < 1e-4 ? last?.yaw ?? 0 : Math.atan2(w.x - last.x, w.z - last.z);
         if (!fresh && gone < TRACKS.least) return;
         if (!fresh && gone < TRACKS.piece && Math.abs(Math.atan2(Math.sin(yaw - last.yaw), Math.cos(yaw - last.yaw))) < TRACKS.bend) return;
-        const at = w.y - ground(w.x, w.z) > 0.25 ? null : kind(w.x, w.z); // (in the air: none)
+        const at = w.y - ground(w.x, w.z, w.y) > 0.25 ? null : kind(w.x, w.z); // (in the air: none)
         const out = w.half * 1.65; // the banks beside it
         const [sx, sz] = [Math.cos(yaw) * out, -Math.sin(yaw) * out]; // to the left
         const line: Line = {
-          x: w.x, z: w.z, yaw, along: (last && !fresh ? last.along : 0) + gone, left: point(w.x + sx, w.z + sz), right: point(w.x - sx, w.z - sz),
+          x: w.x, z: w.z, yaw, along: (last && !fresh ? last.along : 0) + gone, left: point(w.x + sx, w.y, w.z + sz), right: point(w.x - sx, w.y, w.z - sz),
           look: at ? TRACK_LOOKS.indexOf(at.look) : last?.look ?? 0, alpha: at?.alpha ?? 0, life: at?.life ?? last?.life ?? 1, when: time, far: metres,
         };
         lines[n] = line;
@@ -195,7 +195,7 @@ export function createWheelTracks(scene: THREE.Scene, ground: (x: number, z: num
       const at = kind(x, z);
       if (!at) return;
       const [s, c, w, l] = [Math.sin(yaw), Math.cos(yaw), 0.115, 0.13];
-      const corner = (a: number, b: number): THREE.Vector3 => point(x + c * a * w + s * b * l, z - s * a * w + c * b * l);
+      const corner = (a: number, b: number): THREE.Vector3 => point(x + c * a * w + s * b * l, undefined, z - s * a * w + c * b * l);
       put([corner(1, -1), corner(-1, -1), corner(1, 1), corner(-1, 1)], [1, -1, 1, -1], [-1, -1, 1, 1], TRACK_LOOKS.indexOf(at.look), 2, [at.alpha, at.alpha], [time, time], [metres, metres], at.life);
     },
     update(time, metres) {

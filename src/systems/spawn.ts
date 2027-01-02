@@ -28,7 +28,7 @@ export const PLAYER_DEF: CombatantDef = {
 export function spawnCombatant(g: Spawner, def: CombatantDef, at: Place, faction: 'player' | 'enemy'): Entity {
   const e = g.ecs.spawn();
   const c = g.ecs.c;
-  const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+  const pos = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
   c.transform.set(e, { pos, prev: { ...pos }, yaw: at.yaw, prevYaw: at.yaw });
   c.body.set(e, { radius: def.radius, height: def.height, ...(def.reach !== undefined && { reach: def.reach }), aimHeight: def.aimHeight, fixed: !!def.fixed, ...(def.assembly && { assembly: def.assembly }), ...(def.hurt && { hurt: def.hurt }), ...(def.squeeze && { squeeze: def.squeeze }) });
   c.health.set(e, { hp: def.hp, max: def.hp, immortal: !!def.immortal, calm: 0 });

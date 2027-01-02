@@ -14,7 +14,7 @@ import { portalSpeedFloor, portalVeil } from './mountPortal';
 
 /** The coast, the sea or the abyss, where nothing stops the mount first: one step is taken, then the fall kills. (In play the world's containing wall stops the ride a rider's length short of the land's edge: it is on foot that the edge is walked off.) */
 function environmentalDrop(g: Game, at: V3): boolean {
-  if (!g.overworld || inDungeon(at.x, at.z)) return false;
+  if (!g.overworld || inDungeon(at.x, at.z, at.y)) return false;
   return !standable(at.x, at.z) || at.y <= WORLD.seaLevel + 0.4;
 }
 
@@ -48,8 +48,8 @@ function backOff(g: Game, tr: { pos: V3; yaw: number }, want: number): boolean {
   for (const dist of [0.2, 0.45]) {
     for (const k of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
       const a = behind + (k * Math.PI) / 6;
-      const at = { x: tr.pos.x + Math.sin(a) * dist, y: 0, z: tr.pos.z + Math.cos(a) * dist };
-      at.y = g.world.ground(at.x, at.z);
+      const at = { x: tr.pos.x + Math.sin(a) * dist, y: tr.pos.y, z: tr.pos.z + Math.cos(a) * dist };
+      at.y = g.world.ground(at.x, at.z, at.y);
       for (const share of [1, 0.5, 0]) {
         if (!footprintClear(g, at, tr.yaw + want * share, true)) continue;
         Object.assign(tr.pos, at);
@@ -91,7 +91,7 @@ export function moveMounted(g: Game, dt: number): MountMove {
   for (let i = 0; i < n; i++) {
     const [sx, sz] = [Math.sin(tr.yaw) * step, Math.cos(tr.yaw) * step];
     const next = { x: tr.pos.x + sx, y: tr.pos.y, z: tr.pos.z + sz };
-    next.y = g.world.ground(next.x, next.z);
+    next.y = g.world.ground(next.x, next.z, next.y);
     if (environmentalDrop(g, next)) {
       Object.assign(tr.pos, next);
       mount.speed = 0;

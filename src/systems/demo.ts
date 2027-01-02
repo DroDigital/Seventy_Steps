@@ -10,6 +10,7 @@
 
 import { t } from '../core/i18n';
 import type { XZ } from '../core/geom';
+import type { Place } from '../data/arena';
 import { worldLayout } from '../world/placements';
 import { realmAt } from '../world/worldMap';
 import type { Game } from './components';
@@ -42,7 +43,7 @@ export function demoRefuses(g: Game): boolean {
   return true;
 }
 
-const startRest = (): { x: number; z: number; yaw: number } => worldLayout().signs.find((s) => s.id === DEMO.start)!.rest;
+const startRest = (): Place => worldLayout().signs.find((s) => s.id === DEMO.start)!.rest;
 const lastIn = new WeakMap<Game, XZ>();
 const announced = new WeakSet<Game>(); // the games that have sent DemoEnded: once a session; the save's marker says the card was shown
 
@@ -53,11 +54,11 @@ export function demoSystem(g: Game): void {
   const p = g.player;
   const tr = g.ecs.c.transform.get(p.id)!;
   if (!demoAllows(g, p.checkpoint)) [p.checkpoint, ow.sign] = [{ ...startRest() }, DEMO.start]; // a save from the full game rises here
-  if (demoAllows(g, tr.pos)) lastIn.set(g, { x: tr.pos.x, z: tr.pos.z });
+  if (demoAllows(g, tr.pos)) lastIn.set(g, { ...tr.pos });
   else {
     const walked = Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) <= DEMO.walk && demoAllows(g, tr.prev);
     const back = walked ? tr.prev : lastIn.get(g) ?? startRest();
-    tr.pos = { x: back.x, y: g.world.ground(back.x, back.z), z: back.z };
+    tr.pos = { x: back.x, y: g.world.ground(back.x, back.z, back.y), z: back.z };
     tr.prev = { ...tr.pos };
     const m = g.ecs.c.mover.get(p.id);
     if (m) m.vx = m.vz = 0;

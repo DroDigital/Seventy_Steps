@@ -55,7 +55,7 @@ export function treadBeyond(g: Game, gate: string): Tread | null {
   const mount = g.player.mount.active;
   if (!twin || mount === 'automobile') return null;
   const { x, z } = twin.arrive;
-  const y = g.world.ground(x, z);
+  const y = g.world.ground(x, z, twin.y);
   const [surface, ground] = [surfaceAt(g, x, y, z), groundAt(g, x, y, z)];
   if (mount) {
     const { set, pitch, lowpass } = HOOF_FALLS[ground];

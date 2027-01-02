@@ -104,7 +104,7 @@ void main() {
 `;
 
 /** The ground's height at a point, as the world gives it. */
-export type GroundAt = (x: number, z: number) => number;
+export type GroundAt = (x: number, z: number, y?: number) => number;
 
 export interface Footprints {
   /** Lays a print at `time` (render seconds). */
@@ -154,9 +154,9 @@ export function createFootprints(scene: THREE.Scene, ground: GroundAt): Footprin
       filled = Math.min(cap, filled + 1);
       const [fx, fz] = [Math.sin(l.yaw), Math.cos(l.yaw)];
       const [rx, rz] = [-fz, fx];
-      const h = ground(l.x, l.z);
-      tf.set(fx * 0.3, ground(l.x + fx * 0.3, l.z + fz * 0.3) - h, fz * 0.3);
-      tr.set(rx * 0.3, ground(l.x + rx * 0.3, l.z + rz * 0.3) - h, rz * 0.3);
+      const h = ground(l.x, l.z, l.y);
+      tf.set(fx * 0.3, ground(l.x + fx * 0.3, l.z + fz * 0.3, l.y) - h, fz * 0.3);
+      tr.set(rx * 0.3, ground(l.x + rx * 0.3, l.z + rz * 0.3, l.y) - h, rz * 0.3);
       ey.crossVectors(tr, tf).normalize();
       ez.copy(tf).addScaledVector(ey, -tf.dot(ey)).normalize();
       ex.crossVectors(ey, ez);

@@ -55,9 +55,9 @@ export function propAt(x: number, z: number, reach = 0.8): Prop | null {
 
 /** What stands or lies at `at`, which something has just met. */
 export function surfaceAtPoint(g: Game, at: V3): StruckSurface {
-  if (at.y - g.world.ground(at.x, at.z) < NEAR_GROUND) return surfaceOfGround(groundAt(g, at.x, at.y, at.z));
+  if (at.y - g.world.ground(at.x, at.z, at.y) < NEAR_GROUND) return surfaceOfGround(groundAt(g, at.x, at.y, at.z));
   if (!g.overworld) return 'stone';
-  const room = dungeonRoomAt(at.x, at.z);
+  const room = dungeonRoomAt(at.x, at.z, at.y);
   if (room) return WOOD_WALLS.has(KITS[kitIdOfRoom(room.layout, room.room)].wall) ? 'wood' : 'stone';
   const prop = propAt(at.x, at.z);
   return prop ? surfaceOfProp(prop) : 'stone';

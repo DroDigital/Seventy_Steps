@@ -20,7 +20,7 @@ export function createGroundSkin(ctx: AtmContext): AtmPart {
     update(camera, time, enclosed, alpha) {
       blasts.update(time); // (first: a strong one lays the grass at its heart down, which the push's upload carries)
       push.update(camera.position, time, enclosed, alpha);
-      near.update(!seesOut(camera.position.x, camera.position.z)); // (it stands before a door as one looks out of it)
+      near.update(!seesOut(camera.position.x, camera.position.z, camera.position.y)); // (it stands before a door as one looks out of it)
     },
   };
 }

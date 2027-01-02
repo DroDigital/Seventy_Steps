@@ -9,7 +9,8 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { turnToward, yawOf } from '../core/geom';
+import { turnToward, yawOf, type XZ } from '../core/geom';
+import type { Place } from '../data/arena';
 import { NPCS, TRADERS, npcDef, type NpcDef, type Speaker, type Topic, type When } from '../data/npcs';
 import { SHUT_INS, shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
@@ -30,18 +31,18 @@ const AHEAD = 1; // ...and toward the sign
 const TURN = 4; // radians a second they turn to the one talking with them
 
 /** Where an NPC stands: beside their sign's rising point, facing it; or at the place the story gives them (data/npcActs.ts `post`). */
-export function npcPlace(n: NpcDef): { x: number; z: number; yaw: number } | undefined {
+export function npcPlace(n: NpcDef): Place | undefined {
   const post = actFor(n.id)?.post; // a place of their own, not by the sign
-  if (post) return { x: post.x, z: post.z, yaw: post.yaw };
+  if (post) return { x: post.x, ...(post.y !== undefined && { y: post.y }), z: post.z, yaw: post.yaw };
   const s = worldLayout().signs.find((x) => x.id === n.sign);
   if (!s) return undefined;
   const f = DIRS[s.face];
   const [x, z] = [s.rest.x + f.z * SIDE * n.side - f.x * AHEAD, s.rest.z - f.x * SIDE * n.side - f.z * AHEAD];
-  return { x, z, yaw: yawOf(s.rest.x - x, s.rest.z - z) };
+  return { x, ...(s.rest.y !== undefined && { y: s.rest.y }), z, yaw: yawOf(s.rest.x - x, s.rest.z - z) };
 }
 
 /** Where one goes to speak with someone: beside them, or to the step before their door. */
-export function speakerPlace(id: string): { x: number; z: number } | undefined {
+export function speakerPlace(id: string): XZ | undefined {
   const behind = shutIn(id);
   if (behind) return shutInSpot(id)?.step;
   const n = npcDef(id);
@@ -56,7 +57,7 @@ export function spawnNpcs(g: Game): void {
     const at = npcPlace(n);
     if (!at) continue;
     const e = g.ecs.spawn();
-    const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+    const pos = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
     c.transform.set(e, { pos, prev: { ...pos }, yaw: at.yaw, prevYaw: at.yaw });
     c.body.set(e, { radius: 0.35, height: 1.8, aimHeight: 1.5, fixed: true });
     c.model.set(e, `${NPC_PREFIX}${n.id}`);
@@ -66,7 +67,7 @@ export function spawnNpcs(g: Game): void {
     const door = shutInSpot(s.id)?.place;
     if (!door) continue;
     const e = g.ecs.spawn();
-    const pos = { x: door.x, y: g.world.ground(door.x, door.z), z: door.z };
+    const pos = { x: door.x, y: g.world.ground(door.x, door.z, door.y), z: door.z };
     c.transform.set(e, { pos, prev: { ...pos }, yaw: door.yaw, prevYaw: door.yaw });
     c.body.set(e, { radius: 0.05, height: 1.8, aimHeight: 1.6, fixed: true });
     c.npc.set(e, s.id);

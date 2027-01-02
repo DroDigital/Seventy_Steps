@@ -7,10 +7,11 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ, type V3 } from '../core/geom';
+import { type V3 } from '../core/geom';
 import { AMBUSH } from '../data/tuning';
 import type { Brain, Game } from './components';
 import { targetsOf } from './targets';
+import { planGap } from '../world/storeys';
 
 /** The distance at which a body brushing past one lying in wait is felt, seen or not. */
 const BRUSH = 2.2;
@@ -29,10 +30,10 @@ export function lieInWait(g: Game, e: Entity): void {
  * open ground at a quarry within its own `reveal`. One lying in wait is no longer, once it has sprung.
  */
 export function springs(g: Game, id: Entity, br: Brain, reveal: number, quarry: Entity | null, tp: V3 | undefined, at: V3): boolean {
-  if (br.lurk === undefined) return quarry !== null && !!tp && distXZ(at, tp) <= reveal;
+  if (br.lurk === undefined) return quarry !== null && !!tp && planGap(g.world, at, tp) <= reveal;
   const me = g.ecs.c.transform.get(g.player.id)?.pos;
-  const seen = quarry !== null && !!tp && distXZ(at, tp) <= br.lurk;
-  const brushed = !seen && !!me && distXZ(at, me) <= BRUSH && Math.abs(me.y - at.y) < 2 && targetsOf(g, id).includes(g.player.id);
+  const seen = quarry !== null && !!tp && planGap(g.world, at, tp) <= br.lurk;
+  const brushed = !seen && !!me && planGap(g.world, at, me) <= BRUSH && Math.abs(me.y - at.y) < 2 && targetsOf(g, id).includes(g.player.id);
   if (!seen && !brushed) return false;
   delete br.lurk;
   if (!seen) br.target = g.player.id;

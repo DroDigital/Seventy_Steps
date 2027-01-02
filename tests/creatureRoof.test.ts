@@ -64,7 +64,7 @@ describe("a drawn creature's share of the open sky (round 96: render/creatureRoo
 
   it('is what the creature views read each frame, for every reviewed picture (creatureViews.ts)', () => {
     const src = readFileSync('src/render/creatureViews.ts', 'utf8');
-    expect(src).toContain('sky = roofs.sky(id, roofedAt(x, z), time)');
+    expect(src).toContain('sky = roofs.sky(id, roofedAt(x, z, y), time)');
     expect(src).toContain('(worldUniforms.uSpriteGrade.value as number) * sky');
   });
 

@@ -57,7 +57,7 @@ export class MistFlow {
   }
 
   private stamp(c: Collider, world: CollisionWorld, y: number): void {
-    if (c.fall || world.off.has(c)) return;
+    if (c.fall || c.edge || world.off.has(c)) return;
     const low = c.kind === 'box' ? c.min.y : c.y0;
     const high = c.kind === 'box' ? c.max.y : c.y1;
     if (low > y + 1.25 || high < y + 0.08) return;

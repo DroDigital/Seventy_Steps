@@ -10,10 +10,11 @@ export interface V3 {
   z: number;
 }
 
-/** Anything with a horizontal position. */
+/** Anything with a horizontal position, and its height where that is known: whoever asks for the ground there asks from it (world/heightfield.ts). */
 export interface XZ {
   x: number;
   z: number;
+  y?: number;
 }
 
 const EPS = 1e-9;
@@ -97,8 +98,8 @@ export function segmentBox(o: V3, d: V3, min: V3, max: V3, padding = 0): number 
   return t0;
 }
 
-/** Same for a vertical cylinder (axis along y from y0 to y1), including its top cap. */
-export function segmentCylinder(o: V3, d: V3, cx: number, cz: number, r: number, y0: number, y1: number): number {
+/** Same for a vertical cylinder (axis along y from y0 to y1), including its top cap and, asked `beneath`, its underside (a thing that hangs: a ray that goes up into it from straight below). */
+export function segmentCylinder(o: V3, d: V3, cx: number, cz: number, r: number, y0: number, y1: number, beneath = false): number {
   const ox = o.x - cx;
   const oz = o.z - cz;
   const c = ox * ox + oz * oz - r * r;
@@ -116,6 +117,13 @@ export function segmentCylinder(o: V3, d: V3, cx: number, cz: number, r: number,
   if (y > y1 && d.y < 0) {
     // Enters from above: through the top cap?
     const tc = (y1 - o.y) / d.y;
+    const px = ox + d.x * tc;
+    const pz = oz + d.z * tc;
+    if (tc >= t && tc <= 1 && px * px + pz * pz <= r * r) return tc;
+  }
+  if (beneath && y < y0 && d.y > 0) {
+    // Enters from beneath.
+    const tc = (y0 - o.y) / d.y;
     const px = ox + d.x * tc;
     const pz = oz + d.z * tc;
     if (tc >= t && tc <= 1 && px * px + pz * pz <= r * r) return tc;

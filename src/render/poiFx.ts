@@ -125,7 +125,7 @@ export function phenomenon(fx: Fx, R: number, alpha: { value: number }, uTime: {
 function build(site: PoiSite, fx: Fx, uTime: { value: number }): Shown {
   const alpha = { value: 0 };
   const at = site.fx ?? site;
-  const y = ground(at.x, at.z);
+  const y = ground(at.x, at.z, 'y' in at ? at.y : undefined);
   const R = site.fx?.r ?? Math.max(5, Math.min(site.r * 0.7, 16));
   const { group, billboard } = phenomenon(fx, R, alpha, uTime, (x, z) => ground(at.x + x, at.z + z) - y, Math.max(0, (site.fx?.y ?? y) - y));
   group.position.set(at.x, y, at.z);

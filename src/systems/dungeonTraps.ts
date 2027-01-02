@@ -211,7 +211,7 @@ export function dungeonTrapSystem(g: Game): void {
   const ow = g.overworld;
   const me = g.ecs.c.transform.get(g.player.id)?.pos;
   if (!ow || !me || g.cutscene || (g.ecs.c.health.get(g.player.id)?.hp ?? 0) <= 0) return;
-  const here = dungeonRoomAt(me.x, me.z);
+  const here = dungeonRoomAt(me.x, me.z, me.y);
   let run = runs.get(g) ?? null;
   if (here && run?.plan.dungeon !== here.layout.def.id) {
     if (run) clearTrapColliders(g, run.live);

@@ -6,11 +6,11 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ } from '../core/geom';
 import { ANSWER, ANSWERS, type Answers } from '../data/bossAnswers';
 import { bandOf } from '../data/bossPunish';
 import type { Game } from './components';
 import { standingPilots } from './seats';
+import { planGap } from '../world/storeys';
 
 const DRINKING: readonly (string | null)[] = ['inject', 'drink'];
 const EARNED: readonly (string | null)[] = ['stagger', 'parried'];
@@ -44,7 +44,7 @@ export function answersDose(g: Game, id: Entity, target: Entity): boolean {
   if (!by || !a || !DRINKING.includes(a.move)) return false;
   const began = g.frame - a.frame;
   if (f.dose?.by !== target || began > f.dose.began + SAME) {
-    const gap = distXZ(c.transform.get(id)!.pos, c.transform.get(target)!.pos) - (c.body.get(id)?.radius ?? 0);
+    const gap = planGap(g.world, c.transform.get(id)!.pos, c.transform.get(target)!.pos, c.body.get(id)?.height) - (c.body.get(id)?.radius ?? 0);
     f.dose = { by: target, began, answered: gap <= ANSWER.reach && g.rng() < by.dose };
   }
   return f.dose.answered;

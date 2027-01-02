@@ -17,7 +17,7 @@ const RIVER = { cell: 1.5, speed: 0.9, water: [0.15, 0.2, 0.26] as Rgb, foam: [0
 
 export type River = Extract<Living, { kind: 'river' }>;
 /** How deep the water is at a point `d` metres from the pool's outline (negative within): the bed's height is asked of `ground` where it is known. */
-type Ground = (x: number, z: number) => number;
+type Ground = (x: number, z: number, y?: number) => number;
 
 /** The attributes of a level sheet: every vertex's place, tint and water. */
 function sheet(pos: number[], tint: Rgb, water: number[], index: number[]): THREE.BufferGeometry {
@@ -53,7 +53,7 @@ export function poolMesh(p: Pool, ground?: Ground): THREE.Mesh {
     const k = j * nx + i;
     if (keep[k]! >= 0) return keep[k]!;
     const [x, z] = [x0 - past + i * CELL, z0 - past + j * CELL];
-    const deep = ground ? p.y - ground(x, z) : 0.8 * Math.min(1, Math.max(-1, (line - d[k]!) / p.bank));
+    const deep = ground ? p.y - ground(x, z, p.y) : 0.8 * Math.min(1, Math.max(-1, (line - d[k]!) / p.bank));
     const still = Math.min(1, Math.max(0, (line - d[k]!) / 2)); // (the current is slack at its bank)
     pos.push(x, p.y, z);
     water.push(flow.x * still, flow.z * still, line - d[k]!, deep);
@@ -89,7 +89,7 @@ export function riverMesh(r: River, ground?: Ground): THREE.Mesh {
       const fast = RIVER.speed * (0.45 + 0.55 * Math.min(1, edge / 3)); // slack along its kerbs
       const k = j * (around + 1) + i;
       pos.push(x, y, z);
-      water.push(-Math.sin(th) * fast, Math.cos(th) * fast, edge, Math.max(0.15, ground ? y - ground(x, z) : 1));
+      water.push(-Math.sin(th) * fast, Math.cos(th) * fast, edge, Math.max(0.15, ground ? y - ground(x, z, y) : 1));
       if (i < around && j < rings) index.push(k, k + around + 1, k + 1, k + 1, k + around + 1, k + around + 2);
     }
   }

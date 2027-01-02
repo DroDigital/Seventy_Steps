@@ -57,8 +57,8 @@ export function createCasts(c: FoeCtx, from: CastPoints = {}): Casts {
       const dir = unit({ x: to.x - from.x, z: to.z - from.z });
       const got = c.ask(shooter, 'mark', 2 * B.marks);
       const size = s.scale * B.size;
-      if (got >= 1) kit.mark(s.blow, s.blow.mark, { at: mouth(shooter) ?? from, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(from.x, from.z) });
-      if (got >= 2) kit.mark(s.blow, s.blow.mark, { at: to, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(to.x, to.z) });
+      if (got >= 1) kit.mark(s.blow, s.blow.mark, { at: mouth(shooter) ?? from, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(from.x, from.z, from.y) });
+      if (got >= 2) kit.mark(s.blow, s.blow.mark, { at: to, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(to.x, to.z, to.y) });
       const n = c.ask(shooter, 'speck', B.specks);
       if (n) kit.specks(s.blow, to, n, { x: -dir.x, z: -dir.z });
     },
@@ -80,7 +80,7 @@ export function createCasts(c: FoeCtx, from: CastPoints = {}): Casts {
       const s = c.style(by);
       if (!s || !c.near(at)) return;
       const L = FOE_FX.erupts;
-      const floor = g.world.ground(at.x, at.z);
+      const floor = g.world.ground(at.x, at.z, at.y);
       const parts = c.ask(by, 'mark', Math.min(L.marks, partsOf(s.blow.mark)));
       if (parts) kit.mark(s.blow, s.blow.mark, { at: { x: at.x, y: floor, z: at.z }, dir: { x: 0, z: 1 }, size: s.scale * L.size * (1 + radius), parts, who: s.who, floor });
       const n = c.ask(by, 'speck', L.specks);
@@ -151,7 +151,7 @@ export function createCasts(c: FoeCtx, from: CastPoints = {}): Casts {
             const p = ecs.transform.get(id)?.pos ?? body;
             const x = p.x + Math.cos(ang) * r;
             const z = p.z + Math.sin(ang) * r;
-            kit.riser(s.blow, { x, y: g.world.ground(x, z) + 0.15, z }, P.rise[0] + (P.rise[1] - P.rise[0]) * kit.pen.rng(), 0.5 + 0.2 * kit.pen.rng(), P.size);
+            kit.riser(s.blow, { x, y: g.world.ground(x, z, p.y) + 0.15, z }, P.rise[0] + (P.rise[1] - P.rise[0]) * kit.pen.rng(), 0.5 + 0.2 * kit.pen.rng(), P.size);
           }
           if (lips && c.ask(id, 'mote', 1)) { // and its breath, out of the mouth that gives it
             const B = FOE_BODY.breath;
@@ -173,7 +173,7 @@ export function createCasts(c: FoeCtx, from: CastPoints = {}): Casts {
         const a = Math.random() * tau;
         const [r, out] = [w.r + w.speed * alpha, { x: Math.cos(a), z: Math.sin(a) }];
         const at = { x: p.x + out.x * r, z: p.z + out.z * r };
-        const y = g.world.ground(at.x, at.z); // on the ground it runs over, not at the height of where it began
+        const y = g.world.ground(at.x, at.z, p.y); // on the ground it runs over, not at the height of where it began
         if (!c.near({ ...at, y }, F.seen)) continue;
         const chunk = ELEMENTS[s.look.motif].chunk;
         const [vy, turn] = [F.up[0] + (F.up[1] - F.up[0]) * Math.random(), 8 * (2 * Math.random() - 1)];

@@ -27,7 +27,7 @@ export interface Telegraphs {
 }
 
 /** A warning lies on the water where there is any: under a horror's flood it was not seen. */
-const afloat = (g: Game, p: V3): V3 => ({ x: p.x, y: Math.max(p.y, surfaceAt(g, p.x, p.z).y), z: p.z });
+const afloat = (g: Game, p: V3): V3 => ({ x: p.x, y: Math.max(p.y, surfaceAt(g, p.x, p.z, p.y).y), z: p.z });
 
 export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Telegraphs {
   const c = g.ecs.c;
@@ -36,7 +36,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     if (!tr) return undefined;
     const x = tr.prev.x + (tr.pos.x - tr.prev.x) * alpha;
     const z = tr.prev.z + (tr.pos.z - tr.prev.z) * alpha;
-    return { x, y: g.world.ground(x, z), z };
+    return { x, y: g.world.ground(x, z, tr.pos.y), z };
   };
 
   /** What the move of a creature with no fight of its own warns of at this frame, and the front of its dread as it runs out: an ordinary one, one of a horror's kind met on the road, a horror called up as a servant. */

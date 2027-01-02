@@ -39,10 +39,10 @@ export function conjure(g: Game): Entity | undefined {
   const yaw = g.camera.yaw + Math.PI + (g.rng() - 0.5) * HALLUCINATIONS.spread * DEG;
   const d = near + (far - near) * g.rng();
   const [x, z] = [pp.x + Math.sin(yaw) * d, pp.z + Math.cos(yaw) * d];
-  const pos = { x, y: g.world.ground(x, z), z };
+  const pos = { x, y: g.world.ground(x, z, pp.y), z };
   resolveCapsule(g.world, pos, 0.5, 2); // out of walls, inside the arena
   const id = PHANTOM_POOL[Math.floor(g.rng() * PHANTOM_POOL.length)];
-  const e = spawnCreature(g, id, { x: pos.x, z: pos.z, yaw: yawOf(pp.x - pos.x, pp.z - pos.z) });
+  const e = spawnCreature(g, id, { ...pos, yaw: yawOf(pp.x - pos.x, pp.z - pos.z) });
   if (e === undefined) return undefined;
   const c = g.ecs.c;
   c.phantom.set(e, { life: HALLUCINATIONS.life });

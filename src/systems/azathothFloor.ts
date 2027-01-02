@@ -6,9 +6,10 @@
  */
 import type { ArenaCircle, ArenaFloor, ArenaTile, Fight } from './fightTypes';
 import type { Entity } from '../core/ecs';
-import type { V3 } from '../core/geom';
+import type { V3, XZ } from '../core/geom';
 import { t as say } from '../core/i18n';
 import type { Game } from './components';
+import { onLevel } from '../world/storeys';
 
 export const FLOOR = {
   size: 6,
@@ -44,7 +45,7 @@ export function createArenaFloor(arena: ArenaCircle, boss?: { x: number; z: numb
     if (d > arena.radius - FLOOR.size) continue;
     const underBoss = !!boss && Math.hypot(x - boss.x, z - boss.z) < boss.radius + FLOOR.size * Math.SQRT1_2;
     const protectedTile = ix === 0 || iz === 0 || d > arena.radius - FLOOR.size * 2 || underBoss;
-    tiles.push({ x, z, strain: 0, seed: tileSeed(ix, iz), warning: 0, collapsed: false, mend: 0, protected: protectedTile });
+    tiles.push({ x, z, ...(arena.y !== undefined && { y: arena.y }), strain: 0, seed: tileSeed(ix, iz), warning: 0, collapsed: false, mend: 0, protected: protectedTile });
   }
   return { tiles, size: FLOOR.size, lastTremor: -1e9, grace: 0 };
 }
@@ -55,8 +56,8 @@ export function tileAt(floor: ArenaFloor, x: number, z: number): ArenaTile | und
 }
 
 /** Only the investigator's footing reads this; Azathoth and all other creatures remain anchored. */
-export function collapsedFloorAt(g: Game, x: number, z: number): boolean {
-  return !!floorHere(g, x, z);
+export function collapsedFloorAt(g: Game, x: number, z: number, y?: number): boolean {
+  return !!floorHere(g, x, z, y);
 }
 
 /** 1 for an open hole, easing to 0 over its last `FLOOR.knitFrames` as it knits shut from its rim inward; 0 for whole floor. */
@@ -73,9 +74,9 @@ function openAt(floor: ArenaFloor, t: ArenaTile, x: number, z: number): boolean 
 }
 
 /** The engaged fight whose open hole is at a point, and its owner. */
-function floorHere(g: Game, x: number, z: number): { boss: Entity; floor: ArenaFloor } | null {
+function floorHere(g: Game, x: number, z: number, y?: number): { boss: Entity; floor: ArenaFloor } | null {
   for (const [boss, fight] of g.ecs.c.fight) {
-    const floor = fight.engaged ? fight.arenaFloor : undefined;
+    const floor = fight.engaged && onLevel(g.world, fight.arena, { x, z, y }) ? fight.arenaFloor : undefined;
     const t = floor && tileAt(floor, x, z);
     if (floor && t?.collapsed && openAt(floor, t, x, z)) return { boss, floor };
   }
@@ -93,12 +94,12 @@ const sound = (t: ArenaTile): boolean => !t.collapsed && (t.protected || t.strai
  */
 export function slipInto(g: Game, lip: V3 | undefined): boolean {
   const tr = g.ecs.c.transform.get(g.player.id)!;
-  const here = floorHere(g, tr.pos.x, tr.pos.z);
+  const here = floorHere(g, tr.pos.x, tr.pos.z, tr.pos.y);
   if (!here) return false;
   const { boss, floor } = here;
   const lipTile = lip && tileAt(floor, lip.x, lip.z);
   const near = !!lip && Math.hypot(lip.x - tr.pos.x, lip.z - tr.pos.z) <= floor.size;
-  let to: { x: number; z: number } | undefined = lip && near && (!lipTile || sound(lipTile)) ? lip : undefined;
+  let to: XZ | undefined = lip && near && (!lipTile || sound(lipTile)) ? lip : undefined;
   if (!to) {
     let best = Infinity;
     for (const t of floor.tiles) {
@@ -107,7 +108,7 @@ export function slipInto(g: Game, lip: V3 | undefined): boolean {
     }
   }
   to ??= tr.prev;
-  tr.pos = { x: to.x, y: g.world.ground(to.x, to.z), z: to.z };
+  tr.pos = { x: to.x, y: g.world.ground(to.x, to.z, to.y), z: to.z };
   tr.prev = { ...tr.pos };
   floor.grace = FLOOR.slipGrace;
   const h = g.ecs.c.health.get(g.player.id)!;
@@ -152,7 +153,7 @@ export function stepArenaFloor(g: Game, fight: Fight): void {
     t.warning++;
     if ((t.warning === 1 || t.warning % 90 === 0) && g.frame - floor.lastTremor >= 75 && Math.hypot(tr.pos.x - t.x, tr.pos.z - t.z) <= 15) {
       floor.lastTremor = g.frame;
-      g.events.emit('FloorTremor', { at: { x: t.x, y: g.world.ground(t.x, t.z), z: t.z }, strength: 0.12 });
+      g.events.emit('FloorTremor', { at: { x: t.x, y: g.world.ground(t.x, t.z, t.y), z: t.z }, strength: 0.12 });
     }
     if (t.strain >= 1 && t.warning >= FLOOR.warningFrames && !(t === under && floor.grace > 0)) {
       t.collapsed = true;
@@ -160,7 +161,7 @@ export function stepArenaFloor(g: Game, fight: Fight): void {
       fallen++;
       if (Math.hypot(tr.pos.x - t.x, tr.pos.z - t.z) <= 15 && g.frame - floor.lastTremor >= 30) {
         floor.lastTremor = g.frame;
-        g.events.emit('FloorTremor', { at: { x: t.x, y: g.world.ground(t.x, t.z), z: t.z }, strength: 0.24 });
+        g.events.emit('FloorTremor', { at: { x: t.x, y: g.world.ground(t.x, t.z, t.y), z: t.z }, strength: 0.24 });
       }
     }
   }

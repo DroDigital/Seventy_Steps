@@ -38,8 +38,8 @@ export function createFallenDust(g: Game, fx: Particles): FallenDust {
       while (lately.length && time - lately[0].time > F.apart[1]) lately.shift();
       for (const k of knocks(time).sort((a, b) => b.mass * b.speed ** 2 - a.mass * a.speed ** 2)) { // (the hardest first: what else strikes there with it is lost in what that raises)
         if (lately.some((l) => Math.hypot(l.x - k.at.x, l.z - k.at.z) < F.apart[0])) continue;
-        const bed = g.world.ground(k.at.x, k.at.z);
-        const top = waterOver(g, k.at.x, k.at.z);
+        const bed = g.world.ground(k.at.x, k.at.z, k.at.y);
+        const top = waterOver(g, k.at.x, k.at.z, k.at.y);
         const wet = top !== null && top > bed + 0.05;
         const made = raised(k, wet ? 'water' : groundAt(g, k.at.x, k.at.y, k.at.z), wet ? top : bed, wetness.value, Math.random);
         if (!made.length) continue;

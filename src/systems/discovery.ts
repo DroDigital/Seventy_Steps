@@ -9,7 +9,7 @@
  */
 
 import { t } from '../core/i18n';
-import { distXZ, type XZ } from '../core/geom';
+import { type XZ } from '../core/geom';
 import type { Key } from '../data/lang/en';
 import { ARENA_HOUSES } from '../data/arenaHousesAll';
 import { FOUND, foundKey, stepKey, type Gift, type Offer, type Step, type Vigil, type When } from '../data/discoveries';
@@ -17,6 +17,7 @@ import { DISCOVERIES } from '../data/discoveriesAll';
 import { SIM } from '../data/tuning';
 import { stepPlace } from '../world/discoveryPlan';
 import type { ArenaPlace } from '../world/placements';
+import { planGap } from '../world/storeys';
 import { hourOf, phaseOf } from './clock';
 import type { Game } from './components';
 import { isFound } from './found';
@@ -106,7 +107,7 @@ function keep(g: Game, a: ArenaPlace, i: number, v: Vigil, me: XZ): void {
   const st = stateOf.get(g)!;
   const key = `${boss}:${i}`;
   const at = stepPlace(a, v)!;
-  const [near, want] = [distXZ(me, at) <= FOUND.vigil, SIM.hz * v.seconds];
+  const [near, want] = [planGap(g.world, me, at) <= FOUND.vigil, SIM.hz * v.seconds];
   const held = near && holds(g, v.when);
   if (near) answer(g, key, v.when, held); // the place calls what it asks (vigilCall.ts; round 65)
   else leave(g, key);
@@ -133,7 +134,7 @@ function unready(g: Game, a: ArenaPlace, i: number, s: Vigil | Offer, me: XZ): v
   const at = stepPlace(a, s);
   const st = stateOf.get(g)!;
   const key = `${a.bosses[0]}:${i}`;
-  if (!at || distXZ(me, at) > (s.kind === 'vigil' ? FOUND.vigil : FOUND.altar) || g.frame - (st.hushed.get(key) ?? -Infinity) < FOUND.hush * SIM.hz) return;
+  if (!at || planGap(g.world, me, at) > (s.kind === 'vigil' ? FOUND.vigil : FOUND.altar) || g.frame - (st.hushed.get(key) ?? -Infinity) < FOUND.hush * SIM.hz) return;
   st.hushed.set(key, g.frame);
   const first = DISCOVERIES[a.bosses[0]!]!.steps[currentStep(g, a.bosses[0]!)];
   g.events.emit('Notice', { text: t('disc.nothing', { first: first ? t(FIRST[first.kind]) : t('disc.asked') }), mark: 'door' }); // what is asked first (round 65: it said only that something was)
@@ -154,7 +155,7 @@ export function vigilShare(g: Game, boss: string, i: number): number {
 }
 
 /** A vigil whose turn has come, near the investigator: where its mark is, how much of it is kept and whether the hour holds now (the picture draws it, render/vigilMarks.ts; round 64). */
-export interface VigilNear { x: number; z: number; share: number; holds: boolean }
+export interface VigilNear { x: number; y?: number; z: number; share: number; holds: boolean }
 
 export function vigilsNear(g: Game, reach: number): VigilNear[] {
   const me = g.overworld && !g.cutscene ? g.ecs.c.transform.get(g.player.id)?.pos : undefined;
@@ -165,7 +166,7 @@ export function vigilsNear(g: Game, reach: number): VigilNear[] {
     const i = isFound(g, boss) ? -1 : currentStep(g, boss);
     const v = i < 0 ? undefined : DISCOVERIES[boss]!.steps[i];
     const at = v?.kind === 'vigil' ? stepPlace(a, v) : null;
-    if (v?.kind === 'vigil' && at && distXZ(me, at) <= reach) out.push({ x: at.x, z: at.z, share: vigilShare(g, boss, i), holds: holds(g, v.when) });
+    if (v?.kind === 'vigil' && at && planGap(g.world, me, at) <= reach) out.push({ x: at.x, y: at.y, z: at.z, share: vigilShare(g, boss, i), holds: holds(g, v.when) });
   }
   return out;
 }
@@ -226,7 +227,7 @@ export function discoveryAction(g: Game): FightAction | null {
     const s = i < 0 ? undefined : DISCOVERIES[boss]!.steps[i];
     if (!s || s.kind !== 'offer') continue;
     const at = stepPlace(a, s)!;
-    if (distXZ(me, at) > FOUND.altar) continue;
+    if (planGap(g.world, me, at) > FOUND.altar) continue;
     return offering(g, a, i, s);
   }
   return null;

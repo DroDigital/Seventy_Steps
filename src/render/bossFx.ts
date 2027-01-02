@@ -65,7 +65,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
   const floor = createAzathothFloor(scene, g);
   const beams = createBeams(scene, g, head, eyes, mouth);
   const air = createBlowAir(g, particles); // what comes in to a horror as a blow of its winds up: vapour, lights under the water (2026-12-22, Phase 16d)
-  const burnt = createBurntGround(scene, (x, z) => g.world.ground(x, z)); // 2026-12-22: what a fire leaves of the ground it stood on
+  const burnt = createBurntGround(scene, (x, z, y) => g.world.ground(x, z, y)); // 2026-12-22: what a fire leaves of the ground it stood on
   const matter = createMatterFx(g, particles, ground, beams, burnt); // round 70: falling stars, lightning, flame and clouds
   const tentacles = createStrikeTentacles(scene, g); // the tentacles that rise from marked ground
   const arms = createStrikeArms(scene, g); // the webbed arms of Mother Hydra's children, breaking the water (2026-12-07)

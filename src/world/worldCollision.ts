@@ -10,6 +10,7 @@ import { chunkContent } from './chunks';
 import { pushOutOfRect, type Collider, type CollisionWorld } from './colliders';
 import { deckAt, deckBeside } from './harbours';
 import { ground, standable } from './terrain';
+import { TIERS } from './tiers';
 import { chunkOf, chunkRect, nearestLand, regionAt, walkableChunk } from './worldMap';
 
 const CLEAR = 0.6; // metres a body keeps from a brink and from the water, or its own radius if that is less
@@ -20,6 +21,7 @@ export function createWorldCollision(): CollisionWorld {
     colliders: [],
     off: new Set(),
     ground,
+    tiers: TIERS,
     near(x0, z0, x1, z1) {
       const [cx0, cz0, cx1, cz1] = [chunkOf(x0), chunkOf(z0), chunkOf(x1), chunkOf(z1)];
       if (cx0 === cx1 && cz0 === cz1) return chunkContent(cx0, cz0).colliders;

@@ -59,6 +59,8 @@ export interface Wake {
   id: string;
   x: number;
   z: number;
+  y?: number; // as its arena's (systems/fightTypes.ts `ArenaCircle`), where floors lie over or under it
+  tall?: number;
   radius: number;
   bosses: string[];
   spawns: string[];
@@ -131,7 +133,7 @@ function planGates(w: WorldLayout): GatePlan {
     const stake = a.house?.stake ?? { x: a.x + sx * reach, z: a.z + sz * reach, yaw: Math.atan2(-sx, -sz) }; // an enclosure says where the fallen wake: inside its wall
     const candle = ringCandle(a, stake, a.front, a.house);
     const spawns = bosses.map((b) => `boss:${b}`);
-    wakes.push({ id, x: a.x, z: a.z, radius, bosses, spawns });
+    wakes.push({ id, x: a.x, y: a.y, z: a.z, radius, bosses, spawns });
     const door = a.house?.piece.door;
     const into = { x: -sx, z: -sz }; // through the gate, into the court
     const yaw = Math.atan2(into.x, into.z);

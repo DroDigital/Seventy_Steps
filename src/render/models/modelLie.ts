@@ -83,8 +83,8 @@ export function cutLoose(capsules: readonly (readonly number[])[], mats: Float32
 }
 
 /** The floor under a joint of a body at (x, z): the ground there, or, where a limb has gone through a wall, the body's own. */
-export function floorUnder(ground: (x: number, z: number) => number, joint: Place, x: number, z: number): number {
-  const [here, there] = [ground(x, z), ground(joint.x, joint.z)];
+export function floorUnder(ground: (x: number, z: number, y?: number) => number, joint: Place, x: number, z: number): number {
+  const [here, there] = [ground(x, z, joint.y), ground(joint.x, joint.z, joint.y)];
   return there - here > LIE.leap + LIE.steep * Math.hypot(joint.x - x, joint.z - z) ? here : there;
 }
 

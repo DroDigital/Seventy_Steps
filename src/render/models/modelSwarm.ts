@@ -81,7 +81,7 @@ const nearPath = (m: Member, pts: readonly number[]): number => {
  * Steps the members `in.dt` on. `blows` are the swarm's landed blows since the last step; `hurt` is told each member a wound
  * throws, and from which side of it (for its flinch). `ground` gives the height of the ground under a member, from the swarm's own.
  */
-export function stepSwarm(s: SwarmState, spec: SwarmSpec, at: SwarmInput, blows: readonly SwarmBlow[], hurt: (member: number, side: 'front' | 'back' | 'left' | 'right') => void, ground: (x: number, z: number) => number): void {
+export function stepSwarm(s: SwarmState, spec: SwarmSpec, at: SwarmInput, blows: readonly SwarmBlow[], hurt: (member: number, side: 'front' | 'back' | 'left' | 'right') => void, ground: (x: number, z: number, y?: number) => number): void {
   const dt = Math.min(0.1, Math.max(0, at.dt));
   const moved = Math.hypot(at.x - s.x, at.z - s.z);
   const leap = moved > 4 || at.time - s.time > 0.5; // a move to another place, or long unseen: the members are set down at their places
@@ -134,7 +134,7 @@ export function stepSwarm(s: SwarmState, spec: SwarmSpec, at: SwarmInput, blows:
     if (m.flee >= 0 && at.time >= m.flee && m.dead < 0) m.dead = m.flee;
     if (m.dead >= 0) { // where it fell it lies: its death played through, with the swarm's own going
       [m.vx, m.vz, m.kx, m.kz] = [0, 0, 0, 0];
-      m.y = ground(m.x, m.z);
+      m.y = ground(m.x, m.z, m.y);
       m.play = { kind: 'death', move: 'death', frame: Math.min(80, (at.time - m.dead) * 60 * (m.flee >= 0 ? SWARM.flee.rate : 1)), frames: 80 };
       [m.travelled, m.turned] = [0, 0];
       return;
@@ -173,7 +173,7 @@ export function stepSwarm(s: SwarmState, spec: SwarmSpec, at: SwarmInput, blows:
     const off = Math.hypot(cx, cz);
     if (off > reach) [m.x, m.z] = [at.x + (cx / off) * reach, at.z + (cz / off) * reach]; // never past the capsule by more than its own length
     const ride = heap * SWARM.heap * (1 - sp) * (m.flee >= 0 ? 0 : 1);
-    m.y = ground(m.x, m.z) + ride;
+    m.y = ground(m.x, m.z, m.y) + ride;
     // which way it faces: the way it goes, or the swarm's and its own; a biter at the prey
     const vel = leap ? 0 : Math.hypot(m.x - ox, m.z - oz) / Math.max(dt, 1e-4); // (set down at its place: it faces as it rests, not the way it was carried)
     const face = k >= 0 && surge > 0.05 ? at.yaw : vel > SWARM.facing ? Math.atan2(m.x - ox, m.z - oz) : at.yaw + (turned * Math.PI) / 180 * (1 - sp);

@@ -10,7 +10,9 @@ import { newTally } from './tally';
 import { newWeather } from './weather';
 import { HINTS_KEPT } from '../data/fieldGuide';
 import { WORLD } from '../data/tuning';
+import type { XZ } from '../core/geom';
 import { isUnique } from '../world/placements';
+import { planGap } from '../world/storeys';
 import type { Game, Overworld } from './components';
 
 export function createOverworld(sign: string): Overworld {
@@ -23,12 +25,12 @@ export function createOverworld(sign: string): Overworld {
  * inside a dungeon has its foes about it, and these stay down until a rest or a rising elsewhere, so a rest and a kill
  * cannot be repeated for Echoes (round 46).
  */
-export function reopen(g: Game, from?: { x: number; z: number }): void {
+export function reopen(g: Game, from?: XZ): void {
   const ow = g.overworld;
   if (!ow) return;
   for (const id of [...ow.killed]) {
     const at = ow.posts.get(id);
-    if (from && at && Math.hypot(at.x - from.x, at.z - from.z) < WORLD.signClear) continue;
+    if (from && at && planGap(g.world, at, from) < WORLD.signClear) continue;
     ow.killed.delete(id);
     ow.posts.delete(id);
   }
@@ -61,7 +63,7 @@ export function registerOverworld(g: Game): void {
     if (!isUnique(origin)) {
       ow.killed.add(origin);
       const post = g.ecs.c.home.get(entity);
-      if (post) ow.posts.set(origin, { x: post.x, z: post.z });
+      if (post) ow.posts.set(origin, { x: post.x, y: post.y, z: post.z });
       return;
     }
     ow.slain.add(origin);

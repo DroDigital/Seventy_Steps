@@ -35,7 +35,7 @@ export function placeCamera(camera: PerspectiveCamera, g: Game, alpha: number, c
   const { read, base } = hangPoint(g.world, anchor, yaw, g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, tune.shoulder);
   let pitch = lerp(rig.prevPitch, rig.pitch);
   let dist = lerp(rig.prevDist, rig.dist);
-  if (calm > 0.001 && !g.player.falling && !g.player.mount.active && !roofedAt(pivot.x, pivot.z)) {
+  if (calm > 0.001 && !g.player.falling && !g.player.mount.active && !roofedAt(pivot.x, pivot.z, pivot.y)) {
     pitch = Math.min(tune.pitchMax, pitch + QUIET.lift * calm);
     dist *= 1 + (QUIET.back - 1) * calm;
   }
