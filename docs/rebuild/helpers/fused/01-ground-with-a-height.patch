@@ -1,0 +1,77 @@
+From 58b304ab17fac5c3d499758b58f22ba1585e0838 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 19:07:39 +0000
+Subject: [PATCH] The land session's new files named among those that may ask
+ for the open land's ground, and the stair's lens and light ask with a height
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01U2DbPiifAwPNomZvgKZg69
+---
+ src/render/gulf/light.ts  |  4 ++--
+ src/systems/stairLens.ts  |  2 +-
+ tests/groundCalls.test.ts | 15 +++++++++++++++
+ 3 files changed, 18 insertions(+), 3 deletions(-)
+
+diff --git a/src/render/gulf/light.ts b/src/render/gulf/light.ts
+index c7cea9d56..cba075a87 100644
+--- a/src/render/gulf/light.ts
++++ b/src/render/gulf/light.ts
+@@ -35,13 +35,13 @@ export function gulfLight(share: number, toMoon: V3, toWheel: V3, toRift: V3): {
+ }
+ 
+ /** Sets it, after the night's own light has been (render/nightFx.ts): `dt` seconds since the last picture, for it comes up as one steps out of a room. */
+-export function createGulfLight(): { set(share: number, me: { x: number; z: number }, toMoon: THREE.Vector3, toWheel: THREE.Vector3, toRift: THREE.Vector3, dt: number): void; gone(): void } {
++export function createGulfLight(): { set(share: number, me: { x: number; y: number; z: number }, toMoon: THREE.Vector3, toWheel: THREE.Vector3, toRift: THREE.Vector3, dt: number): void; gone(): void } {
+   let out = -1; // how far one is out of the rock (0..1)
+   const [to, colour] = [new THREE.Vector3(), new THREE.Vector3()];
+   return {
+     gone: () => void (out = -1),
+     set(share, me, toMoon, toWheel, toRift, dt) {
+-      const want = dungeonRoomAt(me.x, me.z)?.room.def.gulf ? 1 : 0;
++      const want = dungeonRoomAt(me.x, me.z, me.y)?.room.def.gulf ? 1 : 0;
+       out = out < 0 ? want : out + (want - out) * Math.min(1, dt * GULF.light.eases);
+       if (out < 0.002) return;
+       const light = gulfLight(share, toMoon.toArray(), toWheel.toArray(), toRift.toArray());
+diff --git a/src/systems/stairLens.ts b/src/systems/stairLens.ts
+index c5a224103..bdb4eb6aa 100644
+--- a/src/systems/stairLens.ts
++++ b/src/systems/stairLens.ts
+@@ -15,7 +15,7 @@ export function stairLens(g: Game, dt: number): number {
+   const at = g.ecs.c.transform.get(g.player.id)!.pos;
+   let want = 0;
+   const share = descentAt(at.x, at.y, at.z);
+-  if (share !== null && g.lock.target === null && g.player.listening === null && !g.player.falling && dungeonRoomAt(at.x, at.z)?.room.def.gulf && !hunted(g)) {
++  if (share !== null && g.lock.target === null && g.player.listening === null && !g.player.falling && dungeonRoomAt(at.x, at.z, at.y)?.room.def.gulf && !hunted(g)) {
+     want = lens.back * Math.min(1, Math.max(0, (share - lens.from) / (lens.whole - lens.from)));
+   }
+   const now = rig.drawn ?? 0;
+diff --git a/tests/groundCalls.test.ts b/tests/groundCalls.test.ts
+index 65679bdf7..65f7a1b10 100644
+--- a/tests/groundCalls.test.ts
++++ b/tests/groundCalls.test.ts
+@@ -29,7 +29,22 @@ const LAND_ONLY: Record<string, string> = {
+   'src/render/waterMap.ts': 'the waters of the land',
+   'src/render/weather.ts': 'rain and snow fall on the land, and on no roofed floor',
+   'src/render/worldLife.ts': 'what is seen now and then on the sea and in it',
++  'src/render/wonders/beds.ts': 'what grows in beds on the open land',
++  'src/render/wonders/butterflies.ts': 'they fly over the open land',
++  'src/render/wonders/footing.ts': 'where a wonder of the open land finds room to stand',
++  'src/render/wonders/liceLife.ts': 'the isopods of the open shore',
++  'src/render/wonders/lotos.ts': 'lotos in the lakes of the land',
++  'src/render/wonders/magah.ts': 'birds of the open groves',
++  'src/render/wonders/medusaLife.ts': 'jellyfish over the open meadows',
++  'src/render/wonders/penguinWays.ts': 'penguins on the open ice',
++  'src/render/wonders/seaGlow.ts': 'the sea',
++  'src/render/wonders/shapes4.ts': 'the Shapes that wander the open land',
++  'src/render/wonders/swarms.ts': 'swarms over the open land',
++  'src/render/wonders/upSprings.ts': 'drops that rise off the open land and its pools',
+   'src/world/haunts.ts': 'beasts of the open land',
++  'src/world/herds.ts': 'beasts of the open land',
++  'src/world/marsh.ts': 'the reed-beds of the open land',
++  'src/world/plantSheet.ts': 'what is planted on the open land',
+   'src/world/puddles.ts': 'puddles lie in the land',
+ };
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,2 @@
+(The lead's word, as announced in the section "News from the lead" of $S/notes/HANDBOOK.md.) The whole job has 300 generations, retries counted: four or five things in one generation ("Rows" in $S/notes/ASSET_GUIDE.md); a single one only where your task names it as a solo.
+NEW, 2027-01-02 19:10: the first news in the HANDBOOK (another session remakes every region; how our work and theirs are kept from clashing and seen together: $S/bin/fuse.sh). Read it before you go on.
