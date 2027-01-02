@@ -86,6 +86,12 @@ function woundRow(body, text, slow) {
     const at = WOUND.map((f) => BEFORE + Math.round(f * slow));
     return { beats: [{ ticks: BEFORE }, { ticks: frames, kind: 'reaction', move: 'stagger', wound }, { ticks: Math.max(AFTER, at.at(-1) + 2 - BEFORE - frames) }], at, first: BEFORE, note: `${frames} frames` };
   }
+  const next = said.find((w) => w.startsWith('then='))?.slice(5).split('/');
+  if (next) { // (and it sets out on a blow of its own so many ticks after)
+    const { beats: [, blow], stage } = blowRow(body, next[0], 2);
+    const from = BEFORE + Number(next[1]);
+    return { beats: [{ ticks: BEFORE }, { ticks: Number(next[1]), wound }, { ...blow, frames: blow.ticks }, { ticks: AFTER }], at: spread(from - 2, from + blow.ticks, 12), first: from, stage, note: blow.window ? `strikes ${blow.window.join('-')}` : '' };
+  }
   const way = WAYS.find((w) => said.includes(w));
   const going = way ? gaitOf(body, way) : said.includes('turning') ? { turn: Math.min(body.turns, Math.PI / 2) / 60 } : undefined;
   const amid = said.find((w) => w.startsWith('in='))?.slice(3).split('/');

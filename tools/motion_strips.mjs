@@ -18,9 +18,9 @@
  *   speak[:seconds]           it talks
  *   react:stagger             it is staggered, its guard broken, a blow of its parried; `reactions`: all of them
  *   death
- *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back|:turning][:in=<move>/<frame>][:staggers][:after=<ticks>]
+ *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back|:turning][:in=<move>/<frame>][:staggers][:then=<move>/<ticks>][:after=<ticks>]
  *                             it is struck there, `share` of the way along the part (0 to 1), from its front, left, back or right; the last words: the
- *                             blade goes the other way, or down, or up; it is walking so, or coming round; or it is that far into a blow of its own (`in=evade/14`: into its step aside); or that blow staggers it as well; and
+ *                             blade goes the other way, or down, or up; it is walking so, or coming round; or it is that far into a blow of its own (`in=evade/14`: into its step aside); or that blow staggers it as well; or it sets out on a blow of its own (`then`) so many ticks after it, which is filmed; and
  *                             so many ticks later than it would be (each wound else meets its idle, or its walk, at the same tick: see it at another too). `round:<part>`: from
  *                             all four; `parts`: every part, from the front; `whole:front`: the blow goes by over all of it
  *   <any of these>#40-70      no more of it than from its frame 40 to its frame 70

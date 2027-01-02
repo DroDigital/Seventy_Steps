@@ -347,7 +347,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
           sinks = lowestMay(clip, i) - lowestOf(model, stand, treads[i]);
         }
         hangs[i] = Math.max(0, sinks);
-        rooms[i] = lowered[i] + feet.clear[i] - least[i] + Math.max(0, -sinks);
+        rooms[i] = Math.max(0, lowered[i] + feet.clear[i] - least[i] - (treads[i].stick ? sinks : Math.min(0, sinks))); // (a stick has no toes to pick up: what of it would be in the ground is no room at all. An arm folded up over one was carried lower by that, and all of him was up by a tenth of his height in one picture as it came down)
         const stands = !!feet.down[i] && !leg.hand && !feet.loose[i] && feet.deep[i] === 0;
         const to = stands ? Math.min(FEET.sits.most * leg.length, Math.max(0, sits[i] - sinks)) : 0;
         sits[i] += (to - sits[i]) * near((to > sits[i] ? FEET.sits.over : FEET.sits.lets) * root, dt);
