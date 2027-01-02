@@ -40,6 +40,7 @@ const OF: Readonly<Record<string, Hand>> = {
   akeley: ROUND,
   johansen: ROUND,
   operator: ROUND,
+  peaslee: ROUND, // (the one line of another hand that stays in the investigator's notebook: data/wrongs.ts)
 };
 
 /** Whoever is asked for by this name writes as the investigator does: what is written down in the journal. */

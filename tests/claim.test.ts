@@ -8,7 +8,7 @@ import { FREE_MOUNT, MOUNT_QUEST } from '../src/data/mounts';
 import { CLAIM as SEEN, LOOKED_AWAY } from '../src/data/outsideKeys';
 import { QUESTS } from '../src/data/quests';
 import { SIM } from '../src/data/tuning';
-import { claimHand, claimNow } from '../src/systems/claim';
+import { claimHand, claimNears, claimNow } from '../src/systems/claim';
 import { phaseOf } from '../src/systems/clock';
 import { isSheltered, type Game } from '../src/systems/components';
 import { stepGame } from '../src/systems/game';
@@ -37,7 +37,7 @@ function rides(g: Game): void {
 
 describe('when the thing in the night sky comes', () => {
   // (a minute and a quarter of the game, which takes half a minute where the machine has other work besides: 2027-01-02)
-  it('not in the first minutes, nor before he has met anything; then, once it has been quiet about him', { timeout: 90_000 }, () => {
+  it('not in the first minutes, nor before he has met anything; then, once it has been quiet about him, it sets out, and can be heard to come', { timeout: 90_000 }, () => {
     const g = outside();
     minutes(g, CLAIM_WHEN.first - 1);
     run(g, (CLAIM_WHEN.calm + 4) * SIM.hz);
@@ -48,7 +48,14 @@ describe('when the thing in the night sky comes', () => {
     expect(g.overworld!.claiming).toBeUndefined();
     g.overworld!.tally.kills = 1;
     const coming = record(g, 'Claiming');
-    expect(until(g, 'hush')).toBeLessThan(CLAIM_WHEN.calm + 3);
+    expect(claimNears(g)).toBe(-1);
+    const near: number[] = [];
+    while (!g.overworld!.claiming && near.length < 60 * SIM.hz) near.push((run(g, 1), claimNears(g)));
+    const out = near.findIndex((x) => x >= 0);
+    expect(out / SIM.hz).toBeLessThan(CLAIM_WHEN.calm + 1);
+    expect((near.length - 1 - out) / SIM.hz).toBeCloseTo(CLAIM_WHEN.comes, 1);
+    for (let i = out + 1; i < near.length - 1; i++) expect(near[i]! - near[i - 1]!).toBeCloseTo(1 / SIM.hz, 6);
+    expect(near.at(-1)).toBe(-1); // (it is there)
     expect(coming).toEqual([{ bearing: CLAIM.bearing }]);
   });
 
@@ -110,7 +117,13 @@ describe('when the thing in the night sky comes', () => {
     run(g, 25 * SIM.hz);
     expect([g.overworld!.claiming, g.player.mount.active]).toEqual([undefined, 'grey']);
     toggleMount(g);
-    expect(until(g, 'hush')).toBeGreaterThan(5); // (it has to be quiet about him again first)
+    run(g, (CLAIM_WHEN.calm + CLAIM_WHEN.comes / 2) * SIM.hz);
+    expect(claimNears(g)).toBeGreaterThan(1);
+    g.player.listening = 1; // (somebody speaks to him while it comes: it goes back)
+    run(g, CLAIM_WHEN.looks + 1);
+    expect([claimNears(g), g.overworld!.claiming]).toEqual([-1, undefined]);
+    g.player.listening = null;
+    expect(until(g, 'hush')).toBeGreaterThan(CLAIM_WHEN.calm); // (it has to be quiet about him again first)
     until(g, 'scene');
     g.player.listening = 1; // somebody has him after all: no more of it
     g.overworld!.claiming!.stage = 'hush';

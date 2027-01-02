@@ -16,7 +16,7 @@ function recorder() {
   return { calls, ctx: ctx as unknown as CanvasRenderingContext2D };
 }
 
-const KINDS: readonly MarkKind[] = ['sign', 'gate', 'dungeon', 'boss', 'person', 'echo', 'lead', 'place', 'you'];
+const KINDS: readonly MarkKind[] = ['sign', 'gate', 'dungeon', 'boss', 'person', 'echo', 'lead', 'place', 'you', 'marker', 'secret', 'scrawl'];
 const STATES: readonly MarkState[] = [{}, { lit: true }, { slain: true }, { met: true }, { now: 1234, turn: 1 }];
 
 describe('the map marks (round 60)', () => {

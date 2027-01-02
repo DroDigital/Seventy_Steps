@@ -68,7 +68,7 @@ export function say(g: Game, w: Whisper): void {
   i.due = now(g) + frames(span.least * (1 + span.more * chance(g, 3)) * Math.min(slower(g), 100));
   spent(g, w.when);
   came(g);
-  if (w.band === 'margin') i.margin = { id: w.id, page: newest(g) };
+  if (w.band === 'margin') i.margins.push({ id: w.id, page: newest(g) });
   g.events.emit('Whispered', { id: w.id, text: w.say, where: w.band });
 }
 

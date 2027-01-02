@@ -20,6 +20,7 @@ import { MARKER } from '../data/tuning';
 import { signBeyondDemo, travel, travelBar } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
 import { currentLead } from '../systems/lead';
+import { openMap } from '../systems/wrongThings';
 import { addMarker, clearMarkers, removeMarker } from '../systems/marker';
 import type { MapPlace } from '../world/mapData';
 import { realmAt } from '../world/worldMap';
@@ -303,6 +304,7 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     const mine = here();
     realms = knownRealms(g, mine);
     if (!realms.length) return;
+    openMap(g); // (once, as it is opened: systems/wrongThings.ts)
     px = Math.min(FINEST, Math.max(1, globalThis.devicePixelRatio || 1));
     [canvas.width, canvas.height] = [Math.round(innerWidth * px), Math.round(innerHeight * px)];
     padAt = 0;

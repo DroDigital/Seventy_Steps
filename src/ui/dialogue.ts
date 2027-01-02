@@ -31,6 +31,8 @@ import { spokenFor } from '../data/speechLines';
 import type { Interactable } from '../systems/checkpoints';
 import { firstPaled } from '../systems/book';
 import { palingLine, type PageLine } from '../systems/bookWords';
+import type { WrongPage } from '../data/wrongs';
+import { isMarked, rowSeen, wrongLetter, wrongPaper, wrongRow } from '../systems/wrongThings';
 import type { Game } from '../systems/components';
 import { calledNow } from '../systems/known';
 import { hisParting } from '../systems/tallManSays';
@@ -43,6 +45,8 @@ import { sendToPad } from '../core/rumble';
 import { glyph } from './glyphs';
 import { createHeldWords } from './heldWords';
 import { handOf, loadHands, OWN, stray } from './hands';
+import { HIS_INK } from './hisHand';
+import { writeParagraph } from './hisPages';
 import { reducedMotion } from './menuFx';
 import { fades } from './menuParts';
 import { createReplies } from './replies';
@@ -102,12 +106,12 @@ const bookScreen = (): Screen => (tomeBook.screen ??= createScreen(8, '#050506cc
  * A note (a letter, a clipping, a report) on its burnt paper, or a tome in its open book; false for one that asks for the plain page, which its
  * caller shows. `label` is its button: from the world it is put away; from the journal it goes back to the journal (which stays open beneath it).
  */
-export function showDocument(name: string, label = t('talk.putAway')): boolean {
+export function showDocument(name: string, label = t('talk.putAway'), wrong: WrongPage | null = null): boolean {
   const doc = DOCUMENTS[name];
   const skin = doc ? documentSkin(doc) : 'plain';
   if (skin === 'plain') return false;
   const screen = skin === 'tome' ? bookScreen() : letterScreen();
-  screen.show(documentPage(name, () => screen.close(), label));
+  screen.show(documentPage(name, () => screen.close(), label, wrong));
   return true;
 }
 
@@ -245,6 +249,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     let stranger = before?.unnamed && before.id === npc ? before.name : ''; // what they are called until they have said their name
     before = null;
     const put = new Set<string>(); // what they have asked in this talk: asked once
+    const notHis: { row: Row | null; then: readonly string[]; taken: boolean } = { row: null, then: [], taken: false }; // the line that is not his, if there is one
     struck = false;
     hide(false);
     list.close();
@@ -318,21 +323,37 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     /** The line that asks a trader for their wares, if one stands: the light rests there, so that E, E, E still ends at the wares, as it always has. */
     const trades = (): number => rows.findIndex((r) => r.kind === 'trade');
     /** What can be said stands below the last line. */
+    /** Among what he could ask there is a line this once that is not his (systems/wrongThings.ts): never the first or the last, and never where they have asked him something. */
+    const withAnother = (open: Open): readonly Row[] => {
+      const asks = open.rows.filter((r) => r.kind === 'ask').length;
+      const reply = open.question || asks < 2 || notHis.taken ? null : wrongRow(g, npc);
+      if (!reply) return open.rows;
+      rowSeen(g, npc);
+      notHis.row = { kind: 'ask', id: reply.id, say: reply.say, asked: false, held: false, hold: 0 };
+      notHis.then = reply.then;
+      const at = open.rows.findIndex((r) => r.kind === 'ask') + 1;
+      return [...open.rows.slice(0, at), notHis.row, ...open.rows.slice(at)];
+    };
     const stand = (open: Open): void => {
       clearTimeout(resting);
       clearTimeout(timer);
       cancelAnimationFrame(frame);
-      rows = open.rows;
+      rows = withAnother(open);
       lists = true;
       stranger = ''; // (whoever never says it is known by it from here on, as the journal has it)
       const at = open.leans ? rows.findIndex((r) => r.id === open.leans!.id && r.kind === 'reply') : -1;
       list.open(
-        rows.map((r) => ({ say: story(r.say), asked: r.asked, hold: r.hold, trembles: !r.shows && r.hold >= LEAN.last.other })),
+        rows.map((r) => ({ say: story(r.say), asked: r.asked, hold: r.hold, trembles: !r.shows && r.hold >= LEAN.last.other, ...(r === notHis.row && isMarked() && { ink: HIS_INK.marked }) })),
         { rest: trades() < 0 ? rows.length - 1 : trades(), lean: at < 0 ? null : { at, after: open.leans!.after * 1000, back: LEAN.after * 1000 } },
       );
       draw();
     };
     taken = (row) => {
+      if (row === notHis.row) { // he says it, they look at him, and nothing comes of it
+        notHis.taken = true;
+        return tell(notHis.then);
+      }
+      if (row.kind === 'leave' && openAsks(g, npc).question) g.events.emit('RatherNot', { who: npc });
       const parting = row.kind === 'leave' ? hisParting(g, npc) : [];
       if (parting.length) return void ((over = true), tell(parting)); // (the tall man, to whoever goes without an answer the first time)
       if (row.kind === 'trade' || row.kind === 'leave') return finish(row.kind === 'trade' || trades() < 0); // (where they have asked something no line asks for the wares: whoever will not say goes on to them)
@@ -415,18 +436,21 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
         notePaper.screen?.close();
         if (wares && shop) g.events.emit('Trade', { shop, name }); // a merchant's wares follow the optional note
       };
-      if (!rumor) return end();
+      const fromNobody = rumor || struck ? null : wrongLetter(g); // (they have not said that they had one)
+      const says = rumor?.text ?? fromNobody;
+      if (!says) return end();
       letterScreen().show({
         back: end,
         keys: (e) => fresh(e, end),
         build(p) {
-          part(p, 'page-kind', t('talk.from', { name: story(name) }));
+          part(p, 'page-kind', rumor ? t('talk.from', { name: story(name) }) : '\u00a0');
           part(p, 'page-name', t('talk.rumour'), 'h1');
-          el(part(p, 'page-text', '', 'div', `font-size:${captionSize(18.5)}`), 'p', story(rumor.text));
+          const text = el(part(p, 'page-text', '', 'div', `font-size:${captionSize(18.5)}`), 'p', story(says));
+          if (!rumor && isMarked()) text.className = 'not-so';
           act(p, t('talk.putAway'), end);
         },
       });
-      g.events.emit('RumorRead', { npc, boss: rumor.boss });
+      if (rumor) g.events.emit('RumorRead', { npc, boss: rumor.boss });
     };
     if (!handing) telling = [...lines, ...asking()];
     line();
@@ -452,7 +476,8 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     const doc = DOCUMENTS[name];
     if (!doc) return;
     g.sheltered = true; // at once, as for a talk: a page opened within a step holds the investigator safe for the rest of it
-    if (!showDocument(name)) read.show(documentPage(name, () => read.close(), t('talk.putAway')));
+    const wrong = wrongPaper(g, name); // (asked once, as it is opened)
+    if (!showDocument(name, undefined, wrong)) read.show(documentPage(name, () => read.close(), t('talk.putAway'), wrong));
   });
 
   return {
@@ -591,8 +616,8 @@ function settle(talk: Screen, was: Heads | null): number {
   return begins;
 }
 
-/** A tome's or note's text on a page; `back` closes it. */
-export function documentPage(name: string, back: () => void, label = t('keys.back')): Page {
+/** A tome's or note's text on a page; `back` closes it. `wrong`: a sentence of it that is another this once (systems/wrongThings.ts). */
+export function documentPage(name: string, back: () => void, label = t('keys.back'), wrong: WrongPage | null = null): Page {
   const doc = DOCUMENTS[name];
   return {
     back,
@@ -602,7 +627,7 @@ export function documentPage(name: string, back: () => void, label = t('keys.bac
       part(p, 'page-kind', t(bound ? 'read.tome' : 'read.note'));
       part(p, 'page-name', story(name), 'h1');
       const text = part(p, bound ? 'page-text initial' : 'page-text', '', 'div', `font-size:${captionSize(18.5)}`); // (2026-12-08: a tome or a note ignored the caption size)
-      for (const para of doc?.text ?? []) el(text, 'p', story(para));
+      for (const para of doc?.text ?? []) writeParagraph(text, para, wrong);
       act(p, label, back);
     },
   };

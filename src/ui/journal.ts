@@ -25,7 +25,9 @@ import { waysOut } from '../systems/roadWords';
 import { beastIcon, isPictured } from './beastView';
 import { bestiaryTab } from './bestiaryPage';
 import { captionSize } from './captions';
+import { closeNotebook, openNotebook, paperNow, wrongPaper } from '../systems/wrongThings';
 import { documentPage, showDocument, showHanded } from './dialogue';
+import { opensAt, writeMargin, writeParagraph } from './hisPages';
 import { fieldGuideTab } from './fieldGuide';
 import { handOf } from './hands';
 import { empty } from './journalKit';
@@ -110,7 +112,8 @@ function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => v
   const { split, list } = columns(p);
   split.style.setProperty('--widest', '168px'); // (its picture lower than on other pages: under the note stand the steps, and the open one, the last, was cut off below)
   list.classList.add('emblems');
-  let first: InspectSpec | undefined; // the leaf the page opens on: what is followed, else the topmost
+  const at = opensAt(g);
+  let first: InspectSpec | undefined; // the leaf the page opens on: where something new stands in the margin, what is followed, else the topmost
   const put = (row: HTMLElement, spec: InspectSpec, held = false): void => (tagInspect(row, spec), void (first = held ? spec : first ?? spec));
 
   const line = (id: string): void => {
@@ -133,8 +136,11 @@ function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => v
       title: story(q.title),
       art: goalArt(g, goal, boss),
       note: q.main && lead?.title === q.title ? lead.text : story(noteOf(g, stage)),
-      body: (host) => steps(host, g, id),
-    }, followed === id);
+      body(host) {
+        steps(host, g, id);
+        writeMargin(host, g, id);
+      },
+    }, at ? at === id : followed === id);
   };
   const [main, side] = [open.filter((id) => QUESTS[id].main), open.filter((id) => !QUESTS[id].main)];
   if (main.length || lead) heading(list, t('journal.story'));
@@ -169,16 +175,16 @@ function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => v
     pictured(row, mark(lost ? 'book' : 'laurel'));
     row.classList.add('past');
     const from = giver(id);
-    put(row, { kicker: QUESTS[id].main ? t('journal.story') : from ? t('journal.favour', { name: story(from) }) : t('journal.side'), title: story(QUESTS[id].title), art: lost ? sign('book') : { kind: 'sign', sign: 'laurel', won: true }, note: story(closingLine(g, id)) });
+    put(row, { kicker: QUESTS[id].main ? t('journal.story') : from ? t('journal.favour', { name: story(from) }) : t('journal.side'), title: story(QUESTS[id].title), art: lost ? sign('book') : { kind: 'sign', sign: 'laurel', won: true }, note: story(closingLine(g, id)), body: (host) => writeMargin(host, g, id) }, at === id);
   }
   if (first) createInspector(split, list, first);
   else empty(split, 'quill', t('journal.nothing'));
 }
 
 /** A page of a book or a letter, set as it was printed or written. */
-function leafOf(host: HTMLElement, name: string): void {
+function leafOf(host: HTMLElement, g: Game, name: string): void {
   const page = box(host, 'leaf');
-  for (const para of DOCUMENTS[name].text) el(page, 'p', story(para));
+  for (const para of DOCUMENTS[name].text) writeParagraph(page, para, paperNow(g, name)); // (as it was read last)
 }
 
 /** The pages somebody has handed over, the last of them first. */
@@ -240,7 +246,7 @@ function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, ope
     for (const name of some) {
       const row = button(list, story(name), () => open(name), true, t('journal.openIt'));
       pictured(row, mark(kind === 'tome' ? 'book' : 'quill'));
-      const spec: InspectSpec = { kicker: t(one), title: story(name), body: (host) => leafOf(host, name) };
+      const spec: InspectSpec = { kicker: t(one), title: story(name), body: (host) => leafOf(host, g, name) };
       first ??= spec;
       tagInspect(row, spec);
     }
@@ -249,16 +255,29 @@ function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, ope
   else empty(split, 'book', t('journal.noDocs'));
 }
 
+/** The notebook is opened. */
 export function journalPage(g: Game, back: () => void, show: (p: Page) => void, at = 0): Page {
+  openNotebook(g);
+  const closed = (): void => {
+    closeNotebook(g);
+    back();
+  };
+  return journalAt(g, closed, show, at);
+}
+
+function journalAt(g: Game, back: () => void, show: (p: Page) => void, at: number): Page {
   const page: Page = { back, wide: 1120, high: 690, build() {}, get backKeys() { return [keyLayout.journal]; } }; // its own key closes it, as the map's does
-  const open = (i: number): void => show(journalPage(g, back, show, i));
+  const open = (i: number): void => show(journalAt(g, back, show, i));
   const openLeaf = (leaf: Leaf): void => show(LEAVES[leaf].page(g, () => show(page)));
   page.build = (p) => {
     title(p, t('journal.title'));
     tabs(p, TABS(), at, open, page);
     if (at === 0) questsTab(p, g, () => open(0), () => show(waysPage(g, () => show(page))), openLeaf);
     else if (at === 1) journeyTab(p, g);
-    else if (at === 2) documentsTab(p, g, (name) => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))), openLeaf);
+    else if (at === 2) documentsTab(p, g, (name) => {
+      const wrong = wrongPaper(g, name); // (asked once, as it is opened)
+      if (!showDocument(name, t('keys.back'), wrong)) show(documentPage(name, () => show(page), undefined, wrong));
+    }, openLeaf);
     else if (at === 3) fieldGuideTab(p, g);
     else bestiaryTab(p, g);
     footer(p, at === 1 ? t('journey.standingNote') : at === 4 ? t('journal.creaturesNote') : '\u00a0', back); // (a line kept for a hint on every tab, so that the foot stays where it is from one to the next)

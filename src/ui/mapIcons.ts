@@ -11,7 +11,7 @@
 import { type MarkKind, type MarkState } from './mapIconKit';
 import { eye } from './mapIconsBoss';
 import { echo, lead, litDoor, person } from './mapIconsLive';
-import { marker, place, you } from './mapIconsMine';
+import { marker, place, scrawl, you } from './mapIconsMine';
 import { secret } from './mapIconsSecret';
 import { dungeon, gate, sign } from './mapIconsStone';
 
@@ -34,6 +34,7 @@ export function drawMark(ctx: CanvasRenderingContext2D, kind: MarkKind, x: numbe
   else if (kind === 'place') place(ctx, r);
   else if (kind === 'marker') marker(ctx, r);
   else if (kind === 'secret') secret(ctx, r, s);
+  else if (kind === 'scrawl') scrawl(ctx, r, !!s.marked);
   else you(ctx, r, s.turn ?? 0);
   ctx.restore();
 }

@@ -4,6 +4,7 @@
  * and let go as they fall, hide or the world stands still; a cry let out with a blow, never over another.
  */
 import { describe, expect, it } from 'vitest';
+import { ANY_NIGHT } from '../src/data/claimHush';
 import { CREATURE_SETS } from '../src/data/creatureSets';
 import { ATTACKS } from '../src/data/attacks';
 import { fileOf, setOf } from '../src/data/samples';
@@ -12,6 +13,7 @@ import { CREATURE_VOICE as V } from '../src/data/tuning';
 import { createCreatureVoices, filesOf, throat } from '../src/render/audio/creatureVoices';
 import type { AudioEngine } from '../src/render/audio/engine';
 import { strikeFrame } from '../src/render/audio/foley';
+import { CLAIM_QUIET } from '../src/render/claimQuiet';
 import type { Sampler } from '../src/render/audio/sampler';
 import { drawn, isOwn } from '../src/render/audio/soundPick';
 import { moveDef } from '../src/systems/actions';
@@ -174,6 +176,26 @@ describe('the bodies heard', () => {
       if (!loop) continue;
       expect(loop[0], who).toBeGreaterThan(0.1); // a margin before it, for an MP3's decoder
       expect(loop[1] - loop[0], who).toBeGreaterThan(5);
+    }
+  });
+});
+
+describe('in the silence about the thing in the night sky (2027-01-02, docs/OUTSIDENESS.md 4.3)', () => {
+  it('nobody calls, whoever is there, and their bodies are heard no more; and then they are again', () => {
+    const t = ear();
+    for (const [id, away] of [['ghoul', 5], ['deep_one', 7], ['mi_go', 9]] as const) t.put(id, away);
+    try {
+      for (let s = 0; s < 90; s += 0.5) t.voices.update(s);
+      expect(t.heard.length + t.recipes.length).toBeGreaterThan(0);
+      Object.assign(CLAIM_QUIET, { calls: 0, far: 0 });
+      [t.heard.length, t.recipes.length] = [0, 0];
+      for (let s = 90; s < 180; s += 0.5) t.voices.update(s);
+      expect([t.heard, t.recipes]).toEqual([[], []]);
+      Object.assign(CLAIM_QUIET, ANY_NIGHT);
+      for (let s = 180; s < 270; s += 0.5) t.voices.update(s);
+      expect(t.heard.length + t.recipes.length).toBeGreaterThan(0);
+    } finally {
+      Object.assign(CLAIM_QUIET, ANY_NIGHT);
     }
   });
 });

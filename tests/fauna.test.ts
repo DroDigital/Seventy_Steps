@@ -3,7 +3,7 @@ import { CHUNK_CRITTERS, CRITTERS, FAUNA as HAUNTS, SKY_VISITORS } from '../src/
 import { getEntity } from '../src/data/registry';
 import { REGIONS } from '../src/data/regions';
 import { FAUNA, LIGHTNING, WORLD } from '../src/data/tuning';
-import { birth, live, passing, startle, type Life } from '../src/render/critterLife';
+import { birth, hold, live, passing, startle, type Life, type Way } from '../src/render/critterLife';
 import { flicker } from '../src/render/lightning';
 import { critterAtlas } from '../src/render/sprites/critters';
 import { nestsOf, type Nest } from '../src/world/haunts';
@@ -135,6 +135,80 @@ describe('the small lives (round 18: data/fauna.ts, world/haunts.ts, render/crit
     expect(moved).toBeGreaterThan(0.5);
     run(rat, 2, { x: rat.x + 1, y: rat.y, z: rat.z });
     expect(rat.mode).toBe('gone');
+  });
+
+  /** Everything holds still about them for so many seconds (docs/OUTSIDENESS.md 4.3), the thing in the night sky hanging at `there`. */
+  const THERE: Way = { yaw: -2.36, pitch: 0.56 };
+  const holds = (l: Life, seconds: number, from: number, each: (t: number) => void = () => undefined): number => {
+    for (let i = 1; i <= seconds * 60; i++) {
+      hold(l, 1 / 60, from + i / 60, THERE, i / 60);
+      each(i / 60);
+    }
+    return from + seconds;
+  };
+  const off = (yaw: number): number => Math.abs(Math.atan2(Math.sin(THERE.yaw - yaw), Math.cos(THERE.yaw - yaw)));
+
+  it('when everything holds still, birds turn to where the thing hangs, each in its own time, and mind nobody; afterwards they do again (2027-01-02)', () => {
+    const crows = nestsIn('arkham').filter((n) => n.critter === 'crow' && n.slope === undefined).slice(0, 12).map(birth);
+    const turned: number[] = [];
+    for (const l of crows) {
+      const t = run(l, 1, { x: l.x + 99, y: l.y, z: l.z });
+      let at = Infinity;
+      holds(l, 5, t, (s) => void (off(l.face) < 0.3 && l.gazes && (at = Math.min(at, s))));
+      turned.push(at);
+      expect([l.mode, l.seen]).toEqual(['rest', 1]);
+      expect(l.gazes).toEqual(THERE);
+      live(l, 1 / 60, t + 5, { x: l.x + 1, y: l.y, z: l.z }, 1); // (it is over, and he stands right beside it)
+      expect([l.gazes, l.held, l.mode]).toEqual([undefined, undefined, 'flee']);
+    }
+    expect(Math.max(...turned)).toBeLessThan(3.6);
+    expect(Math.max(...turned) - Math.min(...turned)).toBeGreaterThan(1); // (not all at once, like soldiers)
+  });
+
+  it('what runs stops where it is; what is on the wing, and every light in the grass, goes out by degrees and comes again; whoever is gone stays gone', () => {
+    const far = { x: 1e4, y: 0, z: 1e4 };
+    const nests = nestsIn('arkham');
+    const rat = birth(nests.find((n) => n.critter === 'rat')!);
+    let t = 0;
+    while (rat.mode !== 'move' && t < 60) live(rat, 1 / 60, (t += 1 / 60), far, 0);
+    expect(rat.mode).toBe('move');
+    const [x, z] = [rat.x, rat.z];
+    holds(rat, 6, t);
+    expect([rat.mode, rat.x, rat.z]).toEqual(['rest', x, z]);
+    for (const kind of ['bat', 'moth', 'firefly'] as const) {
+      const l = birth(nests.find((n) => n.critter === kind)!);
+      let [was, most, lit] = [1, 0, 0];
+      let end = run(l, 3, far);
+      end = holds(l, 4, end, () => {
+        most = Math.max(most, Math.abs((l.dim ?? 1) - was));
+        was = l.dim ?? 1;
+      });
+      expect(l.seen, kind).toBe(0);
+      expect(most, kind).toBeLessThan(0.03); // (never at a blow)
+      for (let i = 0; i < 60 * 14; i++) live(l, 1 / 60, (end += 1 / 60), far, 0), (lit = Math.max(lit, l.seen));
+      expect([lit > 0.9, l.dim], kind).toEqual([true, undefined]);
+    }
+    const crow = birth(nests.find((n) => n.critter === 'crow')!);
+    startle(crow, { x: crow.x + 1, y: crow.y, z: crow.z });
+    const end = holds(crow, FAUNA.flight + 1, 0);
+    expect(crow.mode).toBe('gone'); // (it had flown already)
+    holds(crow, FAUNA.goneFor[1] + 5, end);
+    expect(crow.mode).toBe('gone');
+  });
+
+  it('a cat that lies with its back to it gets up, goes a step toward it, and looks', () => {
+    const nest = ['dreamlands', 'arkham', 'providence', 'hub'].flatMap((id) => (HAUNTS[id] ? nestsIn(id) : [])).filter((n) => CRITTERS[n.critter].habit === 'prowl');
+    const walked = nest.slice(0, 40).map(birth).filter((l) => !l.high).map((l) => {
+      l.face = THERE.yaw + Math.PI;
+      const from = { x: l.x, z: l.z };
+      holds(l, 8, 0);
+      expect(l.mode).toBe('rest');
+      return { on: (l.x - from.x) * Math.sin(THERE.yaw) + (l.z - from.z) * Math.cos(THERE.yaw), off: off(l.face) };
+    });
+    expect(walked.length).toBeGreaterThan(3);
+    const went = walked.filter((w) => w.on > 0.5);
+    expect(went.length).toBeGreaterThan(walked.length / 2); // (the others have a wall before them)
+    for (const w of went) expect(w.off).toBeLessThan(0.9);
   });
 
   it('every critter but the firefly has frames at rest and on the move, drawn', () => {

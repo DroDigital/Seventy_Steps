@@ -38,6 +38,8 @@ import { placeAt, placesOf } from '../world/namedPlaces';
 import { poiSitesOf } from '../world/poiSites';
 import { realmAt, regionRect } from '../world/worldMap';
 import { BONE, DIM, type MarkKind, type MarkState, PIN_TIP, reach } from './mapIcons';
+import { isMarked, wrongMark } from '../systems/wrongThings';
+import { WRONG_MARK } from '../data/wrongs';
 import type { MapLabel } from './mapLabels';
 import { falseStar, slip, SLIDE } from './mapWrong';
 import { screenX, screenY, type MapView } from './mapView';
@@ -213,6 +215,11 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
   for (const d of g.ecs.query('drop')) {
     const at = g.ecs.c.transform.get(d)!.pos;
     add(over, { kind: 'echo', x: screenX(view, at.x), y: screenY(view, at.z), state: {}, title: t('mark.echo'), name: '', note: t('mark.echoNote') }, 0.85, null, 'places');
+  }
+
+  const scrawled = full ? wrongMark(g) : null; // in his own ink, and he does not remember it: there is always something there (systems/wrongThings.ts)
+  if (scrawled && inRealm.has(realmAt(scrawled.x, scrawled.z)?.id ?? '')) {
+    add(over, { kind: 'scrawl', x: screenX(view, scrawled.x), y: screenY(view, scrawled.z), state: { marked: isMarked() }, title: story(WRONG_MARK), name: '', note: '' }, 0.8, null, 'places');
   }
 
   const here = full ? new Set(markersHere(g)) : null;

@@ -9,7 +9,7 @@
 
 import type { PoiKind } from '../data/pois';
 
-export type MarkKind = 'sign' | 'gate' | 'dungeon' | 'boss' | 'person' | 'echo' | 'lead' | 'place' | 'you' | 'marker' | 'secret';
+export type MarkKind = 'sign' | 'gate' | 'dungeon' | 'boss' | 'person' | 'echo' | 'lead' | 'place' | 'you' | 'marker' | 'secret' | 'scrawl';
 
 /** What a mark is like now: a sign lit, a horror slain, a person met, a secret not yet found (`rumour`) or found (`poi`: its kind) and its chest taken (`spent`); `now` (ms) breathes the echo and the lead; `turn`, the arrow's turn. */
 export interface MarkState {
@@ -22,6 +22,7 @@ export interface MarkState {
   spent?: boolean;
   now?: number;
   turn?: number;
+  marked?: boolean; // a scrawl in browner ink
 }
 
 export type Ctx = CanvasRenderingContext2D;
@@ -42,7 +43,7 @@ export const TAU = Math.PI * 2;
 export const EDGE = 'rgba(8,6,12,0.92)';
 
 /** How far each kind reaches, in radii: about its outer edge, for hit-testing and for keeping a name clear of it. */
-const REACH: Record<MarkKind, number> = { sign: 1.12, gate: 1.22, dungeon: 1.2, boss: 1.2, person: 0.95, echo: 1.08, lead: 1.15, place: 0.75, you: 1.15, marker: 1.0, secret: 0.85 };
+const REACH: Record<MarkKind, number> = { sign: 1.12, gate: 1.22, dungeon: 1.2, boss: 1.2, person: 0.95, echo: 1.08, lead: 1.15, place: 0.75, you: 1.15, marker: 1.0, secret: 0.85, scrawl: 1.1 };
 
 /** The size of a mark about `r`, the radius a kind is drawn at: what a name or another mark should keep clear of. */
 export const reach = (kind: MarkKind, r: number): number => r * REACH[kind];

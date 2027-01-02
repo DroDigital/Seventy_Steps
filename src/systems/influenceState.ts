@@ -33,7 +33,7 @@ export interface Influence {
   now: WrongNow[]; // what is wrong, or about to be: of one kind each, and only the first that is come by is ever seen
   mark: { id: string; x: number; z: number } | null; // the one mark on the map that is not his, until he has stood there
   turned: number; // how often he was turned to the southeast while he stood
-  margin: { id: string; page: string } | null; // the last line in the margin of his notebook, and the page it stands on
+  margins: { id: string; page: string; read?: true }[]; // the lines in the margins of the notebook, the page each stands on, and whether it was opened since
   slept: number[]; // the stages whose night he has walked in his sleep (data/sleepwalks.ts)
   shown: number[]; // how many things were wrong at each stage of the path
   friend: string | null; // the page a friend's line stands on, which is in another hand and stays (data/wrongs.ts `A_FRIENDS_LINE`)
@@ -46,7 +46,7 @@ export const frames = (s: number): number => Math.round(s * SIM.hz);
 
 export function newInfluence(g: Game): Influence {
   const t = now(g);
-  return { saw: t, rested: t, came: NEVER, quiet: t + frames(STILL.after), due: t, wrong: t + frames(STILL.apart), kind: null, now: [], mark: null, turned: 0, margin: null, slept: [], shown: [0, 0, 0, 0, 0, 0], friend: null };
+  return { saw: t, rested: t, came: NEVER, quiet: t + frames(STILL.after), due: t, wrong: t + frames(STILL.apart), kind: null, now: [], mark: null, turned: 0, margins: [], slept: [], shown: [0, 0, 0, 0, 0, 0], friend: null };
 }
 
 /** What the game keeps of it: begun the first time it is asked for once the thing has been seen. */
@@ -79,7 +79,7 @@ function wrongFrom(kept: unknown): WrongNow[] {
 
 /** As the save has it, with the hour on the wall it was left at. */
 export type KeptInfluence = Influence & { left: number };
-export const keptInfluence = (i: Influence, left = Date.now()): KeptInfluence => ({ ...i, shown: [...i.shown], slept: [...i.slept], now: i.now.map((w) => ({ ...w })), mark: i.mark && { ...i.mark }, margin: i.margin && { ...i.margin }, left });
+export const keptInfluence = (i: Influence, left = Date.now()): KeptInfluence => ({ ...i, shown: [...i.shown], slept: [...i.slept], now: i.now.map((w) => ({ ...w })), mark: i.mark && { ...i.mark }, margins: i.margins.map((m) => ({ ...m })), left });
 
 /** Out of a save, `t` frames into the run; undefined where there was none, or it does not read (it begins anew). Whoever comes back after days is left alone for half an hour. */
 export function influenceFrom(kept: unknown, t: number, wall = Date.now()): Influence | undefined {
@@ -97,7 +97,7 @@ export function influenceFrom(kept: unknown, t: number, wall = Date.now()): Infl
     now: Array.isArray(k.now) ? k.now.flatMap(wrongFrom) : [],
     mark: k.mark && typeof k.mark.id === 'string' && isNumber(k.mark.x) && isNumber(k.mark.z) ? { id: k.mark.id, x: k.mark.x, z: k.mark.z } : null,
     turned: isNumber(k.turned) ? k.turned : 0,
-    margin: k.margin && typeof k.margin.id === 'string' && typeof k.margin.page === 'string' ? { id: k.margin.id, page: k.margin.page } : null,
+    margins: Array.isArray(k.margins) ? k.margins.flatMap((m) => (m && typeof m.id === 'string' && typeof m.page === 'string' ? [{ id: m.id, page: m.page, ...(m.read === true && { read: true as const }) }] : [])) : [],
     slept: Array.isArray(k.slept) ? k.slept.filter(isNumber) : [],
     shown: [0, 1, 2, 3, 4, 5].map((n) => (Array.isArray(k.shown) && isNumber(k.shown[n]) ? k.shown[n] : 0)),
     friend: typeof k.friend === 'string' ? k.friend : null,

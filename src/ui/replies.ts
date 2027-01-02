@@ -27,6 +27,7 @@ export interface ReplyRow {
   say: string; // the words, in the language chosen
   asked: boolean; // said before: dimmed
   hold: number; // the seconds it is held (0: a tap)
+  ink?: string; // another colour than the others have
   trembles?: boolean; // the hardest reply there is: the hand shakes under it
 }
 
@@ -247,6 +248,7 @@ export function createReplies(host: RepliesHost): Replies {
         if (!pad && k < 6) el(key, 'i', String(k + 1));
         const say = Object.assign(el(line, 'span', r.say, `font-size:calc(${captionSize(18.5)} * var(--fit, 1))`), { className: 'mine' });
         say.setAttribute?.('data-say', say.textContent ?? '');
+        if (r.ink) say.style.color = r.ink;
         const small = Object.assign(el(line, 'small', ''), { className: 'tapped' });
         Object.assign(el(small, 'b', words.hold), { className: 'once' });
         Object.assign(el(small, 'b', words.again), { className: 'more' });

@@ -168,6 +168,13 @@ export function wrongPaper(g: Game, paper: string): WrongPage | null {
   return page;
 }
 
+/** ...and as it was read last: what is seen of it in the notebook while it is not open. */
+export function paperNow(g: Game, paper: string): WrongPage | null {
+  const w = readied(g, 'page');
+  const page = w && w.shown >= 0 ? WRONG_PAGES.find((p) => p.id === w.id) : undefined;
+  return page?.paper === paper ? page : null;
+}
+
 /** The notebook is opened: the line under its newest note that is not in his hand, for as long as it stays open. */
 export function openNotebook(g: Game): void {
   spent(g, 'note_written'); // (what was new in it has been looked at: moments.ts)
@@ -183,6 +190,10 @@ export function openNotebook(g: Game): void {
     return;
   }
   if (may(g)) show(g, w);
+}
+/** It is closed: what stands in its margins has been before his eyes. */
+export function closeNotebook(g: Game): void {
+  for (const m of g.overworld?.influence?.margins ?? []) m.read = true;
 }
 /** ...and what stands there, on the page it stands on. */
 export function wrongNote(g: Game, page: string): { says: string; who?: string } | null {

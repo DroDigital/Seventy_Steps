@@ -124,7 +124,7 @@ describe('the voice', () => {
     g.events.emit('QuestChanged', { id: 'cold_room', title: '', stage: 0, done: false });
     const w = WHISPERS.find((x) => x.band === 'margin')!;
     say(g, w);
-    expect(influenceOf(g).margin).toEqual({ id: w.id, page: 'cold_room' });
+    expect(influenceOf(g).margins).toEqual([{ id: w.id, page: 'cold_room' }]);
   });
 });
 
@@ -365,4 +365,4 @@ describe('what is kept of it', () => {
 });
 
 /** The places that draw what may be wrong, and the systems that run it. */
-const ASKS = ['src/systems/influence.ts'];
+const ASKS = ['src/systems/influence.ts', 'src/ui/dialogue.ts', 'src/ui/hisPages.ts', 'src/ui/journal.ts', 'src/ui/mapMarks.ts', 'src/ui/mapScreen.ts'];

@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { BREATH, HUSH, NOTES, STOPS, SUNG } from '../src/data/claimSong';
-import { CLAIM_GOES, CLAIM_JOINS, CLAIM_PARTS, CLAIM_PIECES, FIRST_STAR, partAt, swellAt, underAt } from '../src/data/claimSound';
+import { BREATHES, CLAIM_GOES, CLAIM_JOINS, CLAIM_PARTS, CLAIM_PIECES, FIRST_STAR, partAt, swellAt, underAt } from '../src/data/claimSound';
 import { CLAIM_SWELL } from '../src/data/claimSwell';
 import { createClaimVoice } from '../src/render/audio/claimVoice';
 import type { AudioEngine } from '../src/render/audio/engine';
@@ -105,10 +105,18 @@ describe('the recordings', () => {
     for (const [i, part] of CLAIM_PARTS.entries()) {
       const next = CLAIM_PARTS[i + 1];
       expect(part.gain).toBeGreaterThan(0);
-      if (next && part.to !== STOPS) expect(part.from + part.lasts, part.file).toBeGreaterThanOrEqual(next.from + 1);
+      if (next && next.from === part.to) expect(part.from + part.lasts, part.file).toBeGreaterThanOrEqual(next.from + 1);
       else expect(part.from + part.lasts, part.file).toBeGreaterThanOrEqual(part.to);
     }
-    expect(CLAIM_PARTS.map((p) => p.from)).toEqual([FIRST_STAR, 18, 34, 42, SUNG[4]!.at, BREATH]);
+    expect(CLAIM_PARTS.map((p) => p.from)).toEqual([BREATHES, FIRST_STAR, 18, 34, 42, SUNG[4]!.at, BREATH]);
+  });
+
+  it('begin with his own breath, which is held before the first star is heard, and not let go in any of them (2027-01-02)', () => {
+    const [his, stars] = CLAIM_PARTS as readonly [(typeof CLAIM_PARTS)[number], (typeof CLAIM_PARTS)[number]];
+    expect(his.to).toBeLessThan(stars.from); // (so that she begins of herself, and does not rise over it)
+    expect(stars.from - his.to).toBeLessThan(0.1);
+    expect(CLAIM_PIECES.letsGo.file).not.toBe(his.file);
+    expect(CLAIM_PARTS.some((p) => p.file === CLAIM_PIECES.letsGo.file)).toBe(false); // (that is the scene's to say: tests/claimScene.test.ts)
   });
 
   it('leave the silence empty: no part, no swell, and the world is under', () => {

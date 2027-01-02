@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { QUIET_OVER, QUIET_PARTS, quietAt, type Quiet } from '../src/data/claimHush';
+import { ANY_NIGHT, QUIET_OVER, QUIET_PARTS, type Quiet } from '../src/data/claimHush';
 import { ANSWERS, CLAIM_AGAIN, claimRestAt, GOES_IN, SUNG_AFTER } from '../src/data/claimNights';
 import { CLAIM } from '../src/data/claimScene';
 import type { ClaimPiece } from '../src/data/claimSound';
@@ -8,10 +8,10 @@ import { CLOCK } from '../src/data/tuning';
 import type { ClaimHeard, ClaimSinging } from '../src/render/audio/claimVoice';
 import { CLAIM_NOW } from '../src/render/claimLook';
 import { createClaimNight } from '../src/render/claimNight';
-import { CLAIM_QUIET, createClaimQuiet } from '../src/render/claimQuiet';
+import { CLAIM_QUIET, CLAIM_STILL, createClaimQuiet } from '../src/render/claimQuiet';
 import { createClaimSky } from '../src/render/claimSky';
 import { createClaimSongs, heardFrom, SONG_HEARD } from '../src/render/claimSongs';
-import { lastWordOf, nextSong, SUNG_WHEN, type Singing } from '../src/systems/claimSung';
+import { lastWordOf, nextSong, singNow, songNears, songSystem, SUNG_WHEN, type Singing } from '../src/systems/claimSung';
 import type { Game } from '../src/systems/components';
 import { createGame } from '../src/systems/game';
 import { claim, outsideStage } from '../src/systems/outsideness';
@@ -112,6 +112,27 @@ describe('a song of the later nights, as it is heard', () => {
     for (let i = 0; i < 90; i++) s.frame();
     expect(s.heard).toHaveLength(1);
     expect(s.heard[0]!.gone).toBe(SONG_HEARD.drowned);
+  });
+
+  it('sung to its end, there is one cricket after it, a moment later; driven off, there is none (2027-01-02)', () => {
+    const s = stage();
+    s.sings({ t: SUNG_AFTER });
+    s.frame();
+    s.g.overworld!.singing!.t = CLAIM_AGAIN.seal.seconds;
+    s.frame();
+    s.sings(null);
+    for (let t = 0; t < SONG_HEARD.cricket - 0.05; t += 1 / 60) s.frame();
+    expect(s.heard.map((h) => h.piece)).toEqual(['couplet1']);
+    for (let i = 0; i < 120; i++) s.frame();
+    expect(s.heard.map((h) => h.piece)).toEqual(['couplet1', 'cricket']);
+    const cut = stage();
+    cut.sings({ t: SUNG_AFTER });
+    cut.frame();
+    cut.g.overworld!.singing!.drowned = 'kitten';
+    cut.frame();
+    cut.sings(null);
+    for (let i = 0; i < 120; i++) cut.frame();
+    expect(cut.heard.map((h) => h.piece)).toEqual(['couplet1']);
   });
 
   it('stops short when a fight or a door has him', () => {
@@ -235,7 +256,8 @@ describe('the thing in the sky at its song', () => {
 });
 
 describe('the silence about a song', () => {
-  beforeEach(() => void Object.assign(CLAIM_QUIET, quietAt('sung', QUIET_OVER.sung)));
+  beforeEach(() => void Object.assign(CLAIM_QUIET, ANY_NIGHT));
+  afterEach(() => void Object.assign(CLAIM_QUIET, ANY_NIGHT));
   /** Every part of it frame by frame while `course` runs, which says at each second what the game has. */
   const listen = (g: Game, seconds: number, at: (t: number) => void): Quiet[] => {
     const quiet = createClaimQuiet(g);
@@ -249,7 +271,7 @@ describe('the silence about a song', () => {
     for (const k of parts) for (let i = 1; i < all.length; i++) expect(Math.abs(all[i]![k] - all[i - 1]![k]), `${k} at ${(i / 60).toFixed(2)} s`).toBeLessThan(most);
   };
 
-  it('falls with the crickets, is whole when the first note comes, and everything is back twenty seconds after the last', () => {
+  it('falls with the crickets, is whole when the first note comes, and everything is back half a minute after the last', () => {
     const { g, sings } = stage();
     const long = CLAIM_AGAIN.seal.seconds;
     const all = listen(g, long + QUIET_OVER.sung + 1, (t) => (t === 0 ? sings({ t: 0 }) : t < long ? void (g.overworld!.singing!.t = t) : sings(null)));
@@ -258,8 +280,9 @@ describe('the silence about a song', () => {
     expect(then(0.2).wind).toBe(1); // (the crickets first: it is they who have noticed)
     expect(then(SUNG_AFTER + 0.4)).toMatchObject({ insects: 0, calls: 0, score: 0 });
     expect(then(SUNG_AFTER + 0.4).wind).toBeLessThan(0.4);
-    expect(then(long + 0.5).insects).toBe(0); // (nobody is the first at once)
-    expect(all.at(-1)).toEqual({ insects: 1, calls: 1, wind: 1, far: 1, lamp: 1, score: 1 });
+    expect(then(long + 2)).toMatchObject({ insects: 0, near: 0 }); // (there is one, and the others wait: SONG_HEARD.cricket)
+    expect(then(long + 7).near).toBeGreaterThan(0.6); // (and then they are close by still)
+    expect(all.at(-1)).toEqual(ANY_NIGHT);
     leaps(all, ['wind', 'far', 'lamp', 'score'], 0.05);
   });
 
@@ -272,8 +295,49 @@ describe('the silence about a song', () => {
     });
     expect(all[Math.round(5 * 60) - 1]!.insects).toBe(0);
     expect(all[Math.round(7 * 60)]!.insects).toBe(1);
-    expect(all.at(-1)).toEqual({ insects: 1, calls: 1, wind: 1, far: 1, lamp: 1, score: 1 });
+    expect(all.at(-1)).toEqual(ANY_NIGHT);
     leaps(all, ['wind', 'far', 'lamp', 'score'], 0.05);
+  });
+
+  it('is heard to come: the crickets draw in about him and the wind lets up, until at the first second of the song there are none at all (2027-01-02)', () => {
+    const { g } = stage();
+    expect(singNow(g, 1, true)).toBe(true);
+    const near: number[] = [];
+    const still: boolean[] = [];
+    const all = listen(g, SUNG_WHEN.comes + 2, () => {
+      g.frame++;
+      songSystem(g);
+      near.push(songNears(g));
+      still.push(CLAIM_STILL.on);
+    });
+    const begins = near.lastIndexOf(Math.max(...near)) + 1;
+    expect(begins / 60).toBeGreaterThan(SUNG_WHEN.comes - 1);
+    expect(begins / 60).toBeLessThan(SUNG_WHEN.comes + 0.6);
+    for (let i = 1; i < begins; i++) expect(near[i]! - near[i - 1]!, `${i}`).toBeCloseTo(1 / 60, 3); // (second by second, between two looks as well)
+    const before = all[begins - 1]!;
+    expect(before.near).toBeGreaterThan(0.9);
+    expect(before).toMatchObject({ insects: 1, calls: 0, score: 0, lamp: 1 });
+    expect(before.wind).toBeCloseTo(0.5, 1);
+    for (let i = 1; i < begins; i++) expect(all[i]!.near).toBeGreaterThanOrEqual(all[i - 1]!.near);
+    expect(all[begins + 6]).toMatchObject({ insects: 0, near: 0 }); // (a tenth of a second)
+    expect(all[begins + 6]!.wind).toBeCloseTo(before.wind, 1); // (it does not come back for having been less than a song leaves of it)
+    leaps(all, ['wind', 'far', 'lamp', 'score'], 0.05);
+    leaps(all.slice(0, begins), ['near'], 0.05);
+    expect([still[begins - 2], still[begins + 2]]).toEqual([false, true]); // (whatever lives there stops with them, and not before)
+  });
+
+  it('goes back as it came when a door has him before it is there', () => {
+    const { g } = stage();
+    singNow(g, 1, true);
+    const all = listen(g, 6 + QUIET_OVER.lets + 1, (t) => {
+      if (t > 6) g.overworld!.region = 'dreamlands';
+      g.frame++;
+      songSystem(g);
+    });
+    expect(all[6 * 60]!.near).toBeGreaterThan(0.8);
+    expect(all.at(-1)).toEqual(ANY_NIGHT);
+    expect(g.overworld!.singing).toBeUndefined();
+    leaps(all, QUIET_PARTS.filter((k) => k !== 'calls'), 0.05);
   });
 
   it('is never less deep than it was before: a second song begins where the first has left the night', () => {

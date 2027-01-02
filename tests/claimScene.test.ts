@@ -5,6 +5,7 @@ import type { ClaimNow } from '../src/data/claimCourse';
 import { CLAIM_BLEND, CLAIM_GRASS } from '../src/data/claimLens';
 import { claimLeftAt, claimRestAt } from '../src/data/claimNights';
 import { CLAIM } from '../src/data/claimScene';
+import type { ClaimPiece } from '../src/data/claimSound';
 import { BREATH, STOPS } from '../src/data/claimSong';
 import { CLAIM_AWAY } from '../src/data/claimWhen';
 import { CLAIM as SEEN, LOOKED_AWAY } from '../src/data/outsideKeys';
@@ -39,7 +40,7 @@ interface Shown {
   heard: number | null; // the second the voices were told
 }
 /** ...and the whole of it: `said` is what was asked of the voices and of the nights after, in turn (`at` with its seconds). */
-interface Played { g: Game; shown: Shown[]; said: { what: 'fetch' | 'at' | 'away' | 'forget' | 'begun'; t?: number }[] }
+interface Played { g: Game; shown: Shown[]; said: { what: 'fetch' | 'at' | 'away' | 'forget' | 'begun' | 'ready' | 'sing'; t?: number; piece?: ClaimPiece }[] }
 
 const FRAME = 1 / 30; // (two steps to a picture, as on a slow machine: whatever jumps does so the more)
 
@@ -50,7 +51,7 @@ function play(g: Game, o: { away?: number; still?: boolean; pausedAt?: number } 
   const ui = { bars: vi.fn(), open: vi.fn(), rest: vi.fn(), leave: vi.fn(), fade: vi.fn(), caption: vi.fn(), title: vi.fn(), hint: vi.fn(), clear: vi.fn(), wipe: vi.fn() };
   const cinema = createCinema(g, ui as CinemaUi, { stinger: vi.fn(), sample: vi.fn() } as never, { spawn: vi.fn() } as never, { enabled: () => true });
   const said: Played['said'] = []; // (kept by hand: what a mock was called with is forgotten between two tests)
-  const voice = { fetch: () => void said.push({ what: 'fetch' }), at: (t: number) => void said.push({ what: 'at', t }), away: () => void said.push({ what: 'away' }), forget: () => void said.push({ what: 'forget' }) };
+  const voice = { fetch: () => void said.push({ what: 'fetch' }), at: (t: number) => void said.push({ what: 'at', t }), away: () => void said.push({ what: 'away' }), forget: () => void said.push({ what: 'forget' }), ready: (piece: ClaimPiece) => void said.push({ what: 'ready', piece }), sing: (piece: ClaimPiece) => void said.push({ what: 'sing', piece, t: cinema.time }) };
   const lights = { add: vi.fn(), remove: vi.fn() };
   const sky = { update: vi.fn(), keeps: vi.fn() };
   const night = {
@@ -178,6 +179,14 @@ describe('the scene of the thing in the night sky, for whoever stays', () => {
     expect(times(whole, 'forget')).toBe(1);
   });
 
+  it('he lets go the breath he has held when the last of them is out, after one cricket, and each is heard once, also if a menu lies over it (2027-01-02)', () => {
+    const ends = whole.said.filter((x) => x.what === 'sing');
+    expect(ends.map((x) => x.piece)).toEqual(['cricket', 'letsGo']);
+    for (const x of ends) expect(x.t).toBeGreaterThan(72);
+    for (const x of ends) expect(x.t).toBeLessThan(CLAIM.seconds);
+    expect(whole.said.filter((x) => x.what === 'ready').map((x) => x.piece)).toEqual(['cricket', 'letsGo']); // (fetched while the silence lasts)
+  });
+
   it('one is told that one can look away, once the first note has been sung, plainly for a while and hardly after that, and not when they have stopped', () => {
     const plain = (t: number): number => during(whole).find((s) => s.t >= t)!.asks[1];
     expect(plain(CLAIM_AWAY.from - 0.2)).toBe(0);
@@ -233,6 +242,12 @@ describe('and for whoever looks away', () => {
     expect(all[tear]!.turned, 'it sets off from rest').toBeLessThan(2.5);
     const down = during(torn).findIndex((s, i, a) => i > 0 && s.t - a[i - 1]!.t > 1) + Math.round(0.6 / FRAME);
     expect(new Vector3(0, 0, -1).applyQuaternion(during(torn)[down]!.turn).y, 'he looks at the ground').toBeLessThan(-0.35);
+  });
+
+  it('he breathes again at once, and the crickets begin after that (2027-01-02)', () => {
+    const ends = torn.said.filter((x) => x.what === 'sing');
+    expect(ends.map((x) => x.piece)).toEqual(['letsGo', 'cricket']);
+    expect(ends[0]!.t! - (CLAIM.seconds - CLAIM_AWAY.takes)).toBeLessThan(0.7);
   });
 
   it('the voices are gone with the look, and are not told another second', () => {

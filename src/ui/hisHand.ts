@@ -39,5 +39,6 @@ export const hisLineCss = (): string => `
 export const hisPageCss = (): string => `
 [data-menu] .in-margin{position:relative;margin:16px 0 4px;padding:2px 0 2px 16px;font-family:${hand.face};font-size:${(14.5 * hand.size).toFixed(1)}px;line-height:1.3;text-wrap:pretty}
 [data-menu] .in-margin::before{content:'';position:absolute;left:3px;top:4px;bottom:4px;width:1.5px;border-radius:1px;background:currentColor;opacity:.55;transform:rotate(.8deg)}
+[data-menu] .in-margin.nearly{transform:skewX(5deg);letter-spacing:.035em}
 [data-menu] .not-so{color:${HIS_INK.marked}}
 [data-menu] .by-nobody{border-top:1px solid #d2b67e33}`;

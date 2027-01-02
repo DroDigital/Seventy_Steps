@@ -128,3 +128,26 @@ export function marker(ctx: Ctx, r: number): void {
   ctx.ellipse(0, foot - 0.02, 0.2, 0.07, 0, 0, TAU);
   ctx.fill();
 }
+
+/** A cross in ink with a ring drawn about it in one go, as somebody marks a map with a pen (2027-01-02: systems/wrongThings.ts `wrongMark`). Nothing else on the map is drawn by hand. */
+export function scrawl(ctx: Ctx, r: number, browner: boolean): void {
+  const ink = browner ? '#e0935a' : '#e9e2d2';
+  const pen = (colour: string, wide: number): void => {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = u(r, wide, wide > 0.2 ? 3 : 1.3);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-0.46, -0.42);
+    ctx.quadraticCurveTo(0.02, 0.06, 0.44, 0.5);
+    ctx.moveTo(0.48, -0.5);
+    ctx.quadraticCurveTo(0.08, -0.04, -0.4, 0.46);
+    ctx.moveTo(0.3, -0.92);
+    ctx.bezierCurveTo(-0.5, -1.16, -1.06, -0.5, -0.94, 0.16);
+    ctx.bezierCurveTo(-0.82, 0.92, 0.24, 1.14, 0.78, 0.6);
+    ctx.bezierCurveTo(1.24, 0.1, 0.96, -0.72, 0.1, -1.0);
+    ctx.stroke();
+  };
+  pen('rgba(8,6,12,0.85)', 0.34);
+  pen(ink, 0.15);
+}
