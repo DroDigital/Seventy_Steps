@@ -51,6 +51,7 @@ export interface PlayInput {
   frames: number; // the move's length
   window?: readonly [number, number]; // a blow's hit window, in the move's frames
   held?: { share: number; from: number; until: number }; // the blow is held back: how far through its hold it is, 0 to 1, and the frames of the move that are drawn out
+  worries?: boolean; // it goes back and forth in its blow, at what it holds (systems/grapple.ts): its frames going back are no new blow, and what it has been heard to do is not heard again
   travelled: number; // metres of ground covered since it was last drawn
   turned: number; // radians turned since then, signed
   seed: number; // 0..1, its own place in its cycles
@@ -124,6 +125,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
   let key = '';
   let lastFrame = 0;
+  let furthest = 0; // the frame its act has been heard up to
   let drawnAt = -Infinity;
   let rested: { clip: ModelClip; frame: number } | null = null; // the loop it stood or flew in when last drawn, and how far it was: its sounds are heard from there on (2026-12-25)
   let cycle = 0; // the gaits' phase, in cycles of ground covered
@@ -303,7 +305,9 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
             layPose(target, from, layer, wStep, steps);
           }
         } else wStep = 0;
-        if (marker && key === now && frame > lastFrame) passed(c, lastFrame, frame, marker);
+        if (key !== now || (frame < lastFrame - 1 && !input.worries)) furthest = 0;
+        else if (marker && frame > lastFrame && frame > furthest) passed(c, Math.max(lastFrame, furthest), frame, marker);
+        furthest = Math.max(furthest, frame);
         state.clip = c.name;
         playing = { clip: c, frame };
         [wWalk, wRun, wTurn] = [0, 0, 0];
@@ -321,7 +325,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         key = now;
       }
       const slow = now.startsWith('carried') && now.endsWith(WHOLE) !== key.endsWith(WHOLE) ? leaves : cut; // into an act of the whole body from wherever it stood, or out of it
-      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt, !slow && now.startsWith('carried') && key.startsWith('carried'), slow, input.kind === 'death'); // a new move, or the same begun again (an act of the whole body is neither a start nor a stop: no bone settles longer into it, 2026-12-23, Yig's coil)
+      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1 && !input.worries))) take(time, dt, !slow && now.startsWith('carried') && key.startsWith('carried'), slow, input.kind === 'death'); // a new move, or the same begun again (an act of the whole body is neither a start nor a stop: no bone settles longer into it, 2026-12-23, Yig's coil)
       else if (fresh) blendAt = -Infinity;
       key = now;
       lastFrame = frame;
