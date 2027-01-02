@@ -36,7 +36,7 @@ function vertexAt(p: Posed, v: number, member: number): V3 {
 }
 
 /** The bone that carries vertex `v` most. */
-function chiefOf({ bones, weights }: ModelLod, v: number): number {
+export function chiefOf({ bones, weights }: ModelLod, v: number): number {
   let most = v * 4;
   for (let k = most + 1; k < v * 4 + 4; k++) if (weights[k]! > weights[most]!) most = k;
   return bones[most]!;

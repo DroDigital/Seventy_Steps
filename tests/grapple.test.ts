@@ -135,6 +135,26 @@ describe('the hold', () => {
     expect(hung.g.ecs.c.actor.get(hung.me)!.move).toBe('dropped');
   });
 
+  it('has done with him: he falls clear of it, not into its lap; laid on his back, he gets up from there and is not thrown down again', () => {
+    const upright = caught('corpse_seize');
+    through(upright);
+    const { actor, transform } = upright.g.ecs.c;
+    const apart = (): number => {
+      const [a, b] = [transform.get(upright.me)!.pos, transform.get(upright.by)!.pos];
+      return Math.hypot(a.x - b.x, a.z - b.z);
+    };
+    expect(upright.out()).toBe('dropped');
+    expect(actor.get(upright.me)!.move).toBe('dropped');
+    const was = apart();
+    for (let i = 0; i < 24; i++) stepGame(upright.g, emptyInput());
+    expect(apart() - was).toBeGreaterThan(0.5);
+    const laid = caught('trog_drag');
+    through(laid);
+    const a = laid.g.ecs.c.actor.get(laid.me)!;
+    expect([laid.out(), a.move]).toEqual(['dropped', 'flung']);
+    expect(a.frame).toBeGreaterThanOrEqual(HOLD.lies);
+  });
+
   it('what flies goes up with him, and comes down when he is gone from its hands', () => {
     const s = caught('gaunt_clutch');
     const { actor } = s.g.ecs.c;

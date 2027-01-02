@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { HOLD_STYLES, type HeldPose, type HoldStyle } from '../src/data/holdStyles';
+import type { Entity } from '../src/core/ecs';
+import type { V3 } from '../src/core/geom';
+import { HOLD_STYLES, type HeldPose, type HoldPoint, type HoldStyle } from '../src/data/holdStyles';
 import { HELD } from '../src/data/holdTuning';
 import { SIM } from '../src/data/tuning';
 import { armedMoves, WEAPON_IDS, type WeaponId } from '../src/data/weapons';
@@ -8,6 +10,8 @@ import { createActorViews } from '../src/render/actorViews';
 import { buildFigure, type Figure } from '../src/render/figures';
 import type { Hold } from '../src/systems/components';
 import { newPose, playerClip, sampleClip } from '../src/render/playerClips';
+import { meeting } from '../src/render/heldMeeting';
+import { tieHold } from '../src/render/heldTie';
 import { HOLD_POINTS, holdPoints, reachFor } from '../src/render/playerHeld';
 import { BALL, bodyOf, HEEL, newBody } from '../src/render/playerRig';
 import { poseJoints } from '../src/render/poseBlend';
@@ -359,6 +363,33 @@ describe('the investigator held (render/playerHeld.ts, tools/player/clips/held.p
     f.root.rotation.y = Math.PI;
     const q = holdPoints(f);
     for (const k of HOLD_POINTS) expect(q[k].distanceTo(new THREE.Vector3(3 - p[k].x, p[k].y + 1, -2 - p[k].z)), k).toBeLessThan(1e-6);
+  });
+
+  it('lays his free hand on one of its wrists, the one he can come at, stays on that one while it is there, and takes it away when he is let go of', () => {
+    const f = buildFigure('player');
+    const def = armedMoves('razor').held;
+    const me = 77 as Entity;
+    const way = (x: number, y: number, z: number): V3 => ({ x, y, z });
+    const draw = (t: number, held: boolean, wrists: Partial<Record<HoldPoint, V3>>): void => {
+      pose(f, { ...STILL, weapon: 'razor', move: held ? 'held' : null, def: held ? def : undefined, frame: t, time: t / 60, held: held ? heldAt('clasp', t) : undefined });
+      if (held) meeting(me).wrists = wrists;
+      tieHold(f, me, held, 1 / 60);
+      f.root.updateMatrixWorld(true);
+    };
+    const palm = new THREE.Vector3();
+    const from = (w: V3): number => f.handL.getWorldPosition(palm).distanceTo(new THREE.Vector3(w.x, w.y, w.z));
+    draw(0, true, {});
+    const { ribsL, ribsR } = meeting(me).on!;
+    const [near, off, far] = [way(ribsL.x, ribsL.y, ribsL.z + 0.16), way(ribsR.x, ribsR.y, ribsR.z + 0.16), way(0, 1, 4)];
+    for (let t = 1; t < 30; t++) draw(t, true, { ribsR: far });
+    expect(from(far), 'out of his reach: he does not reach for it').toBeGreaterThan(2);
+    for (let t = 30; t < 60; t++) draw(t, true, { ribsL: near });
+    const on = from(near);
+    expect(on).toBeLessThan(0.2);
+    for (let t = 60; t < 90; t++) draw(t, true, { ribsR: off, ribsL: near });
+    expect(from(near), 'another comes: he keeps to his').toBeLessThan(on + 0.06);
+    for (let t = 90; t < 130; t++) draw(t, false, {});
+    expect(meeting(me).on, 'nothing has hold of him').toBeNull();
   });
 
   it('brings his free hand to what has him, within what an arm does, and lets it go no quicker than it came', () => {

@@ -346,7 +346,7 @@ harm, so the horrors were measured again and held to the same bands ("provided t
   (6350) and his damage 53 (51), and they win of him no more.
 - **Bleeding is for whoever strikes often.** A gauge runs off between blows, so that one who strikes and strikes opens wounds, and one who waits for an opening hardly does. Where a horror's health had
   been raised by it, a careful player who came too early paid: of Wilbur Whateley the adept won 17 in 100 so (58 before). He bleeds as any man does now, and not sooner, with less health and a heavier
-  hand than that first answer gave him (3400 and 76; before 3150 and 66): 56 in 100, and whoever never dodges wins one in seven at the standing.
+  hand than that first answer gave him (3400 and 76; before 3150 and 66): 56 in 100 of 36 fights, and whoever never dodges wins one in seven at the standing.
 - **The Haunter's fight was mended and not only its numbers.** Once grabs were rare (docs/AFFLICTIONS.md §5), it had nothing left for whoever stood beside it and put out lamp after lamp: a careful
   player's fight took six minutes, and one who never dodges won every time. It beats its wings at him from the first phase on, at 0.9 of its damage (0.5), which is 58 (68): a minute and a half.
 - **How often each player wins, by ring** (twelve fights with each horror; the band in brackets):
@@ -354,7 +354,7 @@ harm, so the horrors were measured again and held to the same bands ("provided t
 | At its standing | Masher | Learner | Adept |
 |---|---|---|---|
 | First | 5% (0 to 6) | 83% (70 to 92) | 99% (90 to 100) |
-| Middle | 5% (0 to 6) | 60% (47 to 72) | 99% (90 to 100) |
+| Middle | 5% (0 to 6) | 61% (47 to 72) | 100% (90 to 100) |
 | Deep | 5% (0 to 6) | 69% (45 to 72) | 100% (90 to 100) |
 | Last | 1% (0 to 6) | 56% (30 to 60) | 100% (90 to 100) |
 | **With everything bought** | | | |

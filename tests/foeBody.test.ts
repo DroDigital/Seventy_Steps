@@ -177,6 +177,8 @@ describe('a track is told from what its blow is struck with', () => {
     expect(of('dash').lines).toBeLessThan(0);
     expect(of('crescent')).toMatchObject({ lines: 0, clean: 1 });
     expect(of('splat').clean).toBe(0);
+    for (const wet of ['brine', 'ichor'] as const) expect(of('crescent', wet).clean, `${wet}: no blade's edge, and still one`).toSatisfy((c: number) => c < 1 && c > 0.8);
+    expect(of('crescent', 'dust').clean, 'dry').toBe(1);
     expect(of('splat').falls).toBeGreaterThan(3);
     expect(of('crescent', 'ember').glow).toBeGreaterThan(of('crescent', 'dust').glow);
     expect(of('lash', 'none', 'settle').life[1]).toBeGreaterThan(of('lash').life[1]);

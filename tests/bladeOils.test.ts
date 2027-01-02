@@ -17,6 +17,7 @@ import { createGame, createWorldGame } from '../src/systems/game';
 import { heldOf } from '../src/systems/foeLoot';
 import { parseSave, snapshot } from '../src/systems/save';
 import { buy, carried } from '../src/systems/trade';
+import { coatChosen, coatTurns } from '../src/ui/coatWords';
 import { createHints } from '../src/ui/hints';
 import { place, press, steps } from './helpers';
 import { record } from './worldHelpers';
@@ -191,6 +192,26 @@ describe('the weapon oils', () => {
     g.events.emit('Afflicted', { entity: g.player.id, by: g.player.id, kind: 'poison' });
     for (let i = 0; i < 5; i++) hints.update();
     expect(hintGiven(g.overworld!.told, 'ails')).toBe(true);
+  });
+});
+
+describe('what is said of the weapon oils (ui/coatWords.ts)', () => {
+  it('names the one that goes on next and how many there are; that the last of one turns the hand to another; and that there is none', () => {
+    const g = bench(0);
+    expect(coatChosen(g)).toEqual({ text: 'No weapon oil is carried' });
+    g.player.bladeOils.rime = 1;
+    g.player.bladeOils.leech = 2;
+    g.player.bladeOil = 'rime';
+    expect(coatChosen(g).text).toBe('Rime Oil ×1');
+    expect(coatTurns(g, 'rime'), 'there is another of it').toBeNull();
+    g.player.bladeOils.rime = 0;
+    expect(coatTurns(g, 'rime')!.text).toContain('Leech Oil');
+    const inks = BLADE_OIL_IDS.map((id) => {
+      g.player.bladeOils[id] = 1;
+      g.player.bladeOil = id;
+      return coatChosen(g).colour;
+    });
+    expect(new Set(inks).size, 'each in its own colour').toBe(5);
   });
 });
 

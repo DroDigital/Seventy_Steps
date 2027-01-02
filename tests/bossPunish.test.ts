@@ -174,6 +174,19 @@ describe('time_skip (round 83)', () => {
     expect(REALITY.skipLead).toBeLessThanOrEqual(BOSS.gap[0]);
   });
 
+  it('never lands it in a grab: nobody is taken hold of out of a moment that was not there', () => {
+    const b = hookFight(['time_skip'], undefined, { outsider_rake: 1, outsider_clutch: 200 });
+    b.g.player.spared = 0;
+    for (let i = 0; i < 12; i++) {
+      const a = b.g.ecs.c.actor.get(b.boss)!;
+      a.move = null;
+      b.g.ecs.c.brain.get(b.boss)!.cooldown = 0;
+      b.g.reality.skipIn = 1;
+      REALITY_TRICKS.time_skip(b.g, [[b.boss, b.fight]]);
+      expect(a.move).toBe('outsider_rake');
+    }
+  });
+
   it('does not take a recovery: a boss that has struck and is held waits for another time', () => {
     const t = due('outsider_rake', 0);
     t.a.frame = t.a.moves.outsider_rake.open!;
