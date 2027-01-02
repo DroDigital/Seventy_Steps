@@ -34,7 +34,8 @@ export interface Walked {
 }
 
 const LONG = 200; // metres of a way in the open
-const MOST = 200; // seconds of a walk
+const MOST = 150; // seconds of a walk
+const BOUT = 30; // seconds of one fight, after which he leaves it and goes on (one that cannot get at him, or he at it)
 const HELD = 7; // seconds without getting nearer, and he is set on
 const PURSE = 400; // Echoes he sets out with
 
@@ -88,7 +89,7 @@ export function walk(id: WalkId, seed: number, road: Road, who: PersonaId = 'lea
   const met = new Set<number>();
   const out: Walked = { doses: 0, falls: 0, echoes: 0, seconds: 0, met: 0 };
   onRoad(g, road);
-  const kit = kitAt(bosses().find((b) => b.id === (region === 'arkham' ? 'keziah_mason' : 'wilbur_whateley')) ?? bosses()[4]!, 'standing');
+  const kit = kitAt(bosses().find((b) => b.id === (region === 'arkham' ? 'keziah_mason' : region === 'dunwich' ? 'wilbur_whateley' : 'father_dagon'))!, 'short'); // (with half of what the land's first horror is met with: whoever has all of it loses nothing on a road)
   Object.assign(g.player.levels, kit.levels);
   applyLevels(g);
   g.player.reinforced[g.player.weapon] = kit.reinforced;
@@ -115,11 +116,19 @@ export function walk(id: WalkId, seed: number, road: Road, who: PersonaId = 'lea
   let at = 1;
   let [near, since] = [Infinity, 0];
   let frame = 0;
+  let bout = 0;
   for (; frame < MOST * 60 && at < pts.length; frame++) {
     const me = c.transform.get(g.player.id)!.pos;
     const foes = [...c.brain].filter(([e, br]) => br.state === 'engage' && br.target === g.player.id && br.def.archetype !== 'ally' && !c.dead.has(e) && (c.health.get(e)?.hp ?? 0) > 0)
       .map(([e]) => [e, distXZ(c.transform.get(e)!.pos, me)] as const).filter(([, d]) => d < 16).sort((a, b) => a[1] - b[1]);
     for (const [e] of foes) met.add(e);
+    if (!foes.length) bout = 0;
+    if (++bout > BOUT * 60 && at < pts.length - 1 && body.hp > 0) {
+      bout = 0;
+      at = Math.min(pts.length - 1, at + 3);
+      teleport(g, { x: pts[at]!.x, z: pts[at]!.z, yaw: 0 });
+      continue;
+    }
     if (foes.length && body.hp > 0) {
       since = frame;
       stepGame(g, hand(g, foes.slice(0, 3).map(([e]) => e), frame));
