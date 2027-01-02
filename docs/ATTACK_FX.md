@@ -140,7 +140,7 @@ bolt the storm's blue; only a tentacle keeps the horror's own colours), and soun
 
 - **Tidal surge** (`surgeView.ts`): a wall of water as wide as the lane (`wallGeometry`: a breaking wave with a ragged white crest, the world's water texture), run over
   the ground with spray thrown off its crest. Nothing marks its lane beforehand: the wall is seen as it comes. A roll through the band slips it; the gurgle and the rumble sound as it leaves.
-- **Tentacles** (`strikeTentacles.ts`; the ground they open is `castFx.ts`'): where a `tentacle` mark bursts, a tube of the deep's own centreline (`tentacleShape.ts`, `tentacleMesh.ts`) comes up in a fifth of a second,
+- **Tentacles** (`strikeTentacles.ts`; the ground they open is `castFx.ts`'): where a `tentacle` mark bursts, a tube about a bent centreline (`tentacleShape.ts`, `tentacleMesh.ts`) comes up in a fifth of a second,
   writhes with its tip curling and sinks, in the horror's ink and light. The creeping mark is the ordinary disc, moving; when it locks it turns white-hot and takes a ring.
 - **Stars and lightning** (`matterFx.ts`): in its last half second a star's mark has a streak of gold come down on it on a slant, sparks behind; lightning is a bolt from the
   sky (`beams.bolt`, `boltPath`) with a flash.

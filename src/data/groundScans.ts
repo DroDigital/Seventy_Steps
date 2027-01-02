@@ -77,8 +77,10 @@ export type ScanKind = keyof typeof DEFS;
 /** Those that hands laid, or something's hands, and a cliff's beds: their courses repeat as they lie, and are never turned about to hide it. */
 export const LAID_SCANS: ReadonlySet<ScanKind> = new Set<ScanKind>(['pave', 'titan', 'cobbles', 'blocks', 'cells', 'scarp']);
 export const SCAN_KINDS = Object.keys(SCANS) as readonly ScanKind[];
-/** Texels a side of a scan's tile: twice the painted grounds', about a pixel of the picture each at the investigator's own feet. */
-export const SCAN_SIZE = 512;
+/** Texels a side of a scan's tile, four millimetres each: four times the painted grounds', and read smoothly, never as squares (2027-01-01, asked: "don't decimate them into that retro style"). */
+export const SCAN_SIZE = 1024;
+/** How many samples along a glancing look a scan's texture is read by (the graphics card's own anisotropic filter): a road running off to the horizon keeps its stones. */
+export const SCAN_ANISOTROPY = 4;
 export const isScan = (kind: string): kind is ScanKind => kind in SCANS;
 
 /** Those the wind, a tide or their own flow has combed one way: what hides their repeats never lays them across themselves (shaders/displace.ts `bombed`). */
