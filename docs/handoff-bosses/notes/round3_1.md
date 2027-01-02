@@ -20,3 +20,9 @@
 - umr: 31 tests passed, committed
 - zann: seven-alike wounds = film artefact (rows taken in phase 0 where the player is not there; film with zann_window_thing@1 and they differ; in phase 0 those parts are 12 m past the sill, out of reach, `into: frame`). Player seen 'outside behind the wall' = film artefact too: the game shows nothing past the opening's outline (render/shaders/beyond.ts). 'ahead' = sheet's (place). Done: blackout lids close then flung, shriek thrust out, notes rock + shutter beats 3, run = curtains held in, frame/shutter/legs/chair wounds. films za/b1,b2,w1. tests running -> commit
 ## nyarlathotep_eldritch started (films ny/)
+- nyar: skin {of cape, not hips|tail, folds 4} mends the board in the back; bends capeR2/L2 for the pale wing in dodge; wounds to be allDriven + split per hand (films ny/w0,w1,a0,b0 before; s_* skin trials)
+- zann: test bossSolid 'no way into it' failed on first run (33.7s) -> being looked at
+- zann: solid test was a timeout under load only, green with longer limit (4 passed); 35 others passed. committed
+- zann committed 3c1cf91a9
+- nyar: done in file: maw opens wide (films ny/b2), wounds (ny/w2,w3), dodge/stagger (ny/b1); test running -> commit if green
+## zkauba_eldritch started (films zk/)

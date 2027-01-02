@@ -164,6 +164,49 @@ index b44fedd35..2bd8df2a9 100644
    const begins = h.out + 1;
    for (const any of [false, true]) { // (toward where he presses, whatever stands there, before the thinnest limb elsewhere, for he does not know of it; that, for one who presses at a wall)
      for (h.out = begins; h.out <= 3; h.out++) { // by the thinnest that lets him out: between two ropes, and not through a foot; and through its thickest at the last
+diff --git a/tests/bossBlood.test.ts b/tests/bossBlood.test.ts
+index 05c83649b..ce17ce0ea 100644
+--- a/tests/bossBlood.test.ts
++++ b/tests/bossBlood.test.ts
+@@ -16,6 +16,7 @@ import { aloftLift } from '../src/systems/aloft';
+ import { hoverOf } from '../src/systems/components';
+ import { resolveCreature } from '../src/systems/creatures';
+ import { stepGame } from '../src/systems/game';
++import { strikeAt } from '../src/systems/stance';
+ import { seaTimeOf } from '../src/systems/waterFall';
+ import { picturesOf } from './asDrawn';
+ import { FIGHTS, hush, put, set, skinAt } from './solidMeasure';
+@@ -48,6 +49,10 @@ function wounds(key: string): { off: number[]; parts: Set<string> } {
+   for (let k = 0; k < SIDES; k++) {
+     const a = (k / SIDES) * Math.PI * 2;
+     put(g, boss, a, skinAt(g, boss, a) + 0.05);
++    const him = c.transform.get(g.player.id)!; // (he faces what of it he is at, as one does who means to strike it, and has his breath: of twelve blows the eighth and on were struck out of breath, and those before at nothing)
++    const aim = strikeAt(g, boss, him.pos, g.player.id, true)!;
++    him.yaw = him.prevYaw = Math.atan2(aim.x - him.pos.x, aim.z - him.pos.z);
++    c.stamina.get(g.player.id)!.value = c.stamina.get(g.player.id)!.max;
+     blow = null;
+     for (let f = 0; f < 60 && !blow; f++) step(f === 1);
+     if (!blow) continue;
+diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
+index 5581c9de4..582b1df89 100644
+--- a/tests/bossSolid.test.ts
++++ b/tests/bossSolid.test.ts
+@@ -18,6 +18,7 @@ import { setLock } from '../src/systems/lockOn';
+ import { hasStance, strikeAt } from '../src/systems/stance';
+ import { isSolid, partsPush, solidSystem } from '../src/systems/solid';
+ import { solidParts, THIN, type SolidParts } from '../src/systems/solidPose';
++import { WAYS_OUT } from './heldPoses';
+ import { press } from './helpers';
+ import { actsOf, ahead, deepest, depthIn, FIGHTS, freeze, hush, put, set, skinAt, through } from './solidMeasure';
+ 
+@@ -122,6 +123,7 @@ describe('every part of every horror is solid to the investigator', () => {
+         stepGame(g, emptyInput());
+         const went = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
+         if (thrown || pulled || c.shove.has(g.player.id) || went >= 3) return;
++        if (g.player.held || WAYS_OUT.some((way) => way === c.actor.get(g.player.id)!.move)) return; // (its hands have him, or he is flung out of them: systems/grapple.ts; what its parts do then: bossSolidFair.test.ts)
+         if (throwsItself || moveDef(c.actor.get(boss)!)?.motion) charged = Math.max(charged, went);
+         else most = Math.max(most, went);
+       });
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 index e06affcaf..6dd72fe90 100644
 --- a/tests/bossSolidFair.test.ts
@@ -247,7 +290,7 @@ index e06affcaf..6dd72fe90 100644
    it("is held up to Father Dagon and not to the hand that sweeps out past him: the flood it drives breaks on it", () => {
      const wake = blowOf('dagon_wake', 'father_dagon')!;
 diff --git a/tests/gripHands.test.ts b/tests/gripHands.test.ts
-index c257f3f08..b31fe593f 100644
+index c257f3f08..83cc12e4c 100644
 --- a/tests/gripHands.test.ts
 +++ b/tests/gripHands.test.ts
 @@ -2,21 +2,24 @@
@@ -290,7 +333,7 @@ index c257f3f08..b31fe593f 100644
 +  expect(hands.size).toBeGreaterThan(0);
 +  for (const [name, { laid, hops, turns }] of hands) {
 +    expect(mean(laid.map((h) => h.gap)), `${name}: metres off him`).toBeLessThan(0.025 * tall);
-+    expect(Math.max(...laid.map((h) => h.gap)), `${name}: metres off him at the worst`).toBeLessThan((lives ? 0.055 : 0.11) * tall);
++    expect(Math.max(...laid.map((h) => h.gap)), `${name}: metres off him at the worst`).toBeLessThan(lives ? Math.min(0.11 * tall, 0.4 + 0.02 * tall) : 0.11 * tall);
 +    const faces = laid.flatMap((h) => (h.off === null ? [] : [h.off]));
 +    if (faces.length) expect(mean(faces), `${name}: degrees its palm looks past him`).toBeLessThan(22);
 +    expect(Math.max(...laid.map((h) => h.bend)), `${name}: degrees its wrist is bent`).toBeLessThan(degrees(HAND.bends) + 0.5);

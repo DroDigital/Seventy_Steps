@@ -7,3 +7,9 @@ start: base 542db7a20; was files in film/round3/was_masses
 - 19:08 azathoth committed (all boss tests pass; first run only timeouts of 30 s under load). Ghatanothoa: strewn.ts folds arms (paper) -> unfolds .07 mends; snatched pull; g2/gb2 films.
 - ghatanothoa rewritten; strewn files of mine kept in film/round3 (strewn.ts strewnArm.ts strewnTuning.ts); tried folded 60deg cap and step.up .27: no gain, reverted. Arm tips are flat ribbons: the model's. Tests running.
 - shub_niggurath rewritten: films s2 (wounds) sd2 (death was/now) sp4 (player view stand+mouth wound) sb2 (blows). Jaw of front mouth shut by round add -46. Tests next.
+- lames: I add `hurt.lames {lift, over, high}` myself (motionTypes, LAMED.felt, hurt.ts lamed) in ss_e2m; to be put on top of the engine's commit when it is in (optional field, no other body changes).
+- Ghatanothoa bossSolidFair 'as it is drawn' shoves 10.3/14.2 m (limit 9) at one of eight sides: measuring tunings (gw.sh).
+- NUG rewritten (ss_e2, uses `lames`: cannot be committed before the engine's commit): films n4 n5 (wounds), nb2 nb3 (blows), nd1 (death). Fists leave the ground in rumble, burst, chest wound; struck fist/ham snatched. Tests to run.
+- Ghatanothoa: the three tests (strewn leap<50, slide<.03, fair <9 m) are chaotic in `pull.struck`: 400 fair 10.3; 180 leap 60; 260 slide .038; even 55/0 (as it was) fair 14.2 in this snapshot -> find out whether the base fails with the engine's snapshot.
+- Ghatanothoa: pull.struck 330 passes strewn+fair (7/7) in this snapshot.
+- SHOGGOTH begun: films h1 (wounds as they were), hd1; death mended (hd2, hd3: core -21 levelled, sizes .45/-.3: runs out flat).
