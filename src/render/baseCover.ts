@@ -16,9 +16,10 @@ import { trodden } from '../world/shutInAt';
 import { inDungeon, lieAt } from '../world/terrain';
 import { REGION_COVER } from '../data/coverKinds';
 import { CLIMATES } from '../data/foliage';
+import { isPlanted } from '../data/plantings';
 import { regionPiece } from './coverPieces';
 import { lookOf } from '../data/propLooks';
-import { Builder, COVER, GAIN, plantAt, shade, type Kind } from './groundCover';
+import { Builder, COVER, GAIN, LIES, plantAt, shade, type Kind } from './groundCover';
 import type { PropMat } from './propShapes';
 
 const ROOTED: ReadonlySet<string> = new Set(['tree', 'pine', 'stump']);
@@ -56,6 +57,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
   const [leaf, stone, bark] = [new Builder(true), new Builder(), new Builder(true)];
   const own = region.id in REGION_COVER;
   const look = lookOf(region.id);
+  const planted = isPlanted(region.id);
   const lush = Math.min(2, Math.sqrt(CLIMATES[region.id]?.cover ?? 1)); // round 116: thicker where the realm grows thicker (data/foliage.ts)
   if (cover.mix.length) {
     let spent = 0;
@@ -76,7 +78,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
         let roll = rng();
         const kind: Kind = cover.mix.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'pebble';
         if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue; // round 80: weed and bone lie against a wall as they do on open ground
-        plantAt(kind, leaf, stone, rng, x, y, z, look);
+        if (!planted || LIES.has(kind)) plantAt(kind, leaf, stone, rng, x, y, z, look);
       }
       if (ROOTED.has(p.kind) && c.round) {
         const roots = G.cover.roots + Math.floor(rng() * 3);
@@ -102,7 +104,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
         let roll = rng();
         const kind: Kind = cover.mix.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'pebble';
         if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue;
-        plantAt(kind, leaf, stone, rng, x, y, z, look);
+        if (!planted || LIES.has(kind)) plantAt(kind, leaf, stone, rng, x, y, z, look);
       }
       if (k % 8 === 7) yield;
     }

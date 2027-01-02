@@ -18,6 +18,17 @@ import { SKIN_HEADER, SKIN_WOUNDS } from './skinRow';
 export const GLOBES_MOST = 80;
 export const GLOBES_GREAT = 7;
 
+/** The film's own round of colours: what is far off wears them too (shaders/farBody.ts). */
+export const GLOBE_RAMP = /* glsl */ `
+/** The film's colour at a place in its round: green-black, dull rose, sour yellow, green again and last a dead violet. */
+vec3 globeRamp(float x) {
+  x = fract(x) * 5.0;
+  vec3 a = vec3(0.10, 0.19, 0.13), b = vec3(0.56, 0.33, 0.35), c = vec3(0.64, 0.56, 0.24), d = vec3(0.27, 0.44, 0.29), e = vec3(0.37, 0.28, 0.47);
+  float f = smoothstep(0.25, 0.75, fract(x));
+  return x < 1.0 ? mix(a, b, f) : x < 2.0 ? mix(b, c, f) : x < 3.0 ? mix(c, d, f) : x < 4.0 ? mix(d, e, f) : mix(e, a, f);
+}
+`;
+
 /** The film, the picture in a globe, and the other place: shared by the body's and the orbs' fragment stages. */
 export const GLOBE_FILM = /* glsl */ `
 uniform sampler2D uMoments; // this place, small, at the last few moments (render/moments.ts)
@@ -28,14 +39,7 @@ float globeNoise(vec2 p) {
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(globeHash(i), globeHash(i + vec2(1.0, 0.0)), f.x), mix(globeHash(i + vec2(0.0, 1.0)), globeHash(i + 1.0), f.x), f.y);
 }
-/** The film's colour at a place in its round: green-black, dull rose, sour yellow, green again and last a dead violet. */
-vec3 globeRamp(float x) {
-  x = fract(x) * 5.0;
-  vec3 a = vec3(0.10, 0.19, 0.13), b = vec3(0.56, 0.33, 0.35), c = vec3(0.64, 0.56, 0.24), d = vec3(0.27, 0.44, 0.29), e = vec3(0.37, 0.28, 0.47);
-  float f = smoothstep(0.25, 0.75, fract(x));
-  return x < 1.0 ? mix(a, b, f) : x < 2.0 ? mix(b, c, f) : x < 3.0 ? mix(c, d, f) : x < 4.0 ? mix(d, e, f) : mix(e, a, f);
-}
-/** The film's colour where its skin faces \`dir\` (the ball's own), looked at \`c\` (the cosine) aslant, \`layers\` of it. */
+${GLOBE_RAMP}/** The film's colour where its skin faces \`dir\` (the ball's own), looked at \`c\` (the cosine) aslant, \`layers\` of it. */
 vec3 globeFilm(vec3 dir, float c, float seed, float layers, float time) {
   float run = globeNoise(vec2(dir.x + dir.z * 0.6, dir.y * 1.7) * 2.1 + vec2(seed * 7.0, -time * 0.05)) * 0.62
             + globeNoise(vec2(dir.z - dir.x * 0.4, dir.y * 3.1 + dir.x) * 4.3 + vec2(time * 0.04, seed * 3.0)) * 0.3;

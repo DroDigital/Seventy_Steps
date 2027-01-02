@@ -15,7 +15,14 @@ import { footMesh, footOf } from '../src/render/glassGround';
 import { asksOf, kindsAhead, peopleAhead } from '../src/render/kindsAhead';
 import { lies, programOf, type Ask } from '../src/render/programsAhead';
 import { createWorldScene, type WorldScene } from '../src/render/worldScene';
+import { SIGHTS, type SightId } from '../src/data/seaSights';
+import { SKYLINES } from '../src/data/skylines';
+import { createPostPass } from '../src/render/postPass';
+import { createRealmLook } from '../src/render/realmLook';
+import { createSeaSights } from '../src/render/seaSights';
+import { createSkyline } from '../src/render/skyline';
 import { createGame } from '../src/systems/game';
+import { keepAllFar } from './farDisk';
 import { worldLayout } from '../src/world/placements';
 import { regionRect } from '../src/world/worldMap';
 
@@ -45,6 +52,16 @@ describe('every kind of surface that stands in the world', () => {
     const missing = new Map<string, string>();
     for (const a of asksOf(root)) for (const w of wanted(a)) if (!asked.has(w)) missing.set(w, named(a));
     return [...new Set(missing.values())];
+  };
+  /** The same of what has points of a kind of its own (a far body's are packed: no `position`), which `asksOf` passes over: each mesh as it is, before the eye. */
+  const unasked = (root: THREE.Object3D): string[] => {
+    const missing = new Set<string>();
+    root.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const a: Ask = { like: o as Ask['like'], into: ['world'] };
+      if (wanted(a).some((w) => !asked.has(w))) missing.add(named(a));
+    });
+    return [...missing];
   };
   let world: WorldScene;
   beforeAll(() => {
@@ -77,6 +94,28 @@ describe('every kind of surface that stands in the world', () => {
     expect(scene.children.length).toBeGreaterThan(2);
     expect(late(scene)).toEqual([]);
   });
+
+  it('so is the far land, and what goes upon the sea, whose bodies come as a realm is neared', async () => {
+    await keepAllFar(new THREE.Texture());
+    const look = createRealmLook(createPostPass(new THREE.Texture()));
+    const camera = new THREE.PerspectiveCamera(58, 16 / 9);
+    for (const id of Object.keys(SKYLINES)) {
+      const scene = new THREE.Scene();
+      const skyline = createSkyline(scene, look);
+      for (let t = 0; t < 4; t += 0.1) skyline.update(camera, t, id, false);
+      expect(scene.children.length, id).toBeGreaterThan(SKYLINES[id]!.bodies.length);
+      expect(late(scene), id).toEqual([]);
+      expect(unasked(scene), id).toEqual([]);
+    }
+    for (const id of Object.keys(SIGHTS) as SightId[]) {
+      const scene = new THREE.Scene();
+      const sights = createSeaSights(scene, { ground: () => -9, stands: () => false, spawn: () => undefined, sound: () => undefined });
+      sights.call(id, 8);
+      for (let t = 0; t < 1; t += 0.05) sights.update(t, { region: 'hub', camera, hidden: false, calm: true, madness: 0, overcast: 0, phase: 0.35 });
+      expect(sights.now, id).toEqual([id]);
+      expect(unasked(scene), id).toEqual([]);
+    }
+  }, 60_000);
 
   it('and so is every gate, those whose carvings move among them', () => {
     for (const frame of GATE_FRAMES) expect(late(buildFigure(`gate:${frame}`).root), frame).toEqual([]);

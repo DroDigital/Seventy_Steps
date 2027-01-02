@@ -42,6 +42,7 @@ import { hillOf } from '../world/moundHill';
 import { surface } from '../world/terrain';
 import { hillCover } from './hillCover';
 import { hillTiles } from './hillMesh';
+import { hillGrowth } from './planting/hillGrowth';
 import { hillWorks } from './hillWorks';
 import { LANTERN_CASTER } from './casterScene';
 import { casting, shadowMesh } from './moonShadow';
@@ -601,6 +602,7 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
       built.push(mesh);
     }
     yield;
+    built.push(...(yield* hillGrowth(d, region.id))); // 2027-01-01: where its realm is planted
     const cover = yield* hillCover(d, region);
     yield* propJob(d.outside, region, (m, l) => void (built.push(...m), lights.push(...l)), cover); // and what grows and lies on it
   }

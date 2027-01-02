@@ -18,6 +18,7 @@ import { dungeonFogOf, FOGS, THRESHOLD, type FogDef } from '../data/fogs';
 import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { BANKS, FORMATION, NO_BANKS, type BankDef } from '../data/fogBanks';
+import { createArrival } from './arrival';
 import { coverLevel, formationAt, type BankField } from './fogBankField';
 import { lookOf } from '../data/looks';
 import { FOG, SKY, SLUMBER } from '../data/tuning';
@@ -123,6 +124,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
   let ground = 0;
   let feet = 0; // the feet as the last frame had them
   const stood = { x: 0, z: 0 }; // ...and where they stood
+  const arrived = createArrival();
   let roof = 0; // how far the lens has come in under a roof, eased: the wind that carries the mist dies down there
   const depth = { open: 0, room: 0 }; // how deep the night lies on each mist: eased, and held while the lens is with the other
   let veil = 1; // the share of its own light it keeps: less where a horror is fought (FOG.stage), eased the same way
@@ -138,7 +140,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
     update(_camera, time, f) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      if (f.at && Math.hypot(f.at.x - stood.x, f.at.z - stood.z) > SKY.jump) now = room = banks = null; // (a journey, 2026-12-30: that land's own mist hangs there as it is first seen, as its sky does; it was the last land's for seconds, and no land came as its gate had shown it)
+      if (arrived(time, f.region, !!f.at && Math.hypot(f.at.x - stood.x, f.at.z - stood.z) > SKY.jump)) now = room = banks = null; // (a journey, 2026-12-30: that land's own mist hangs there as it is first seen, as its sky does; it was the last land's for seconds, and no land came as its gate had shown it)
       if (f.at) [stood.x, stood.z] = [f.at.x, f.at.z];
       const [under, bare] = f.enclosed ? [f.hall, null] : [null, f.hall]; // (a boss's hall has a roof or has none)
       const want = fogOf(f.region, false, f.court, bare);
@@ -169,12 +171,14 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       u.uFogGlow.value = FOG.glow / gain ** SLUMBER.mist.lamps;
       const rise = descentRise(f.descent); // (round 120: the stairs' mist rises and evens out as it thickens, most of it in the first third)
       const [higher, evener] = [SLUMBER.mist.height * rise, 1 - SLUMBER.mist.patchy * rise];
-      u.uFog.value.set(now.density * thick, now.height + higher, ground - 0.3, now.patchy * evener);
+      const open = f.descent == null ? 1 : SLUMBER.gulf.open; // (the stair hangs in an emptiness: there is next to no mist where nothing is for it to lie on)
+      u.uFog.value.set(now.density * thick * open, now.height + higher, ground - 0.3, now.patchy * evener);
       u.uCrypt?.value.set(room.density * close, room.height + higher, room.haze * close, room.patchy * evener);
-      u.uCryptFloor?.value.set(f.descent == null ? 1 : 0, Math.max(...room.color)); // (the stairs' mist hangs about the investigator, and lies on no floor; and its colour at full, as the land's below)
+      u.uCryptFloor?.value.set(1, Math.max(...room.color)); // (2027-01-02: on the stairs too, where it lay about the investigator and hid all that was under them: it lies on the steps; and its colour at full, as the land's below)
+      u.uGulf?.value.set(f.descent == null ? 0 : 1, SLUMBER.gulf.falls);
       MIST.open = now.density * thick;
       MIST.thickness = f.enclosed ? 0 : MIST.open;
-      u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
+      u.uFogAir.value.set(now.haze * thick * open, FOG.hazeHeight, now.moon, LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
       u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(depth.open, 0) * veil);
       if (u.uShaft) u.uShaft.value.w = Math.max(...now.color); // (the mist's colour at full, whatever the hour takes from it: what `FOG.bright` is a share of)
       const tone = mistTone(depth.room, 1) * veil;

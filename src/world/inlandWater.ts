@@ -11,13 +11,14 @@ import { scenesOf } from './scenePlan';
 import { polygonFootprint } from './sitePads';
 import { realmAt, type Rect } from './worldMap';
 
-interface Water {
+/** A piece of water that stands on the land. */
+export interface StandingWater {
   y: number;
   bounds: Rect;
   within(x: number, z: number): boolean;
 }
 
-function waterOf(l: Living): Water | null {
+function waterOf(l: Living): StandingWater | null {
   if (l.kind === 'river') {
     const { x, z, inner, outer } = l;
     return { y: l.y - l.level, bounds: { x0: x - outer, z0: z - outer, x1: x + outer, z1: z + outer }, within: (px, pz) => { const d = Math.hypot(px - x, pz - z); return d > inner && d < outer; } };
@@ -28,22 +29,28 @@ function waterOf(l: Living): Water | null {
   return { y: l.y, bounds: { x0: x0 - l.bank, z0: z0 - l.bank, x1: x1 + l.bank, z1: z1 + l.bank }, within: (px, pz) => fp.dist(px, pz) < l.bank };
 }
 
-let waters: { of: ReturnType<typeof worldLayout>; all: Water[] } | null = null;
+let waters: { of: ReturnType<typeof worldLayout>; all: StandingWater[] } | null = null;
 
-const pools = new Map<string, Water[]>();
+const pools = new Map<string, StandingWater[]>();
 /** The pools of a realm's scenes, once it is planned. */
-function poolsAt(x: number, z: number): readonly Water[] {
+function poolsAt(x: number, z: number): readonly StandingWater[] {
   const id = realmAt(x, z)?.id;
   if (!id) return [];
   let mine = pools.get(id);
-  if (!mine) pools.set(id, (mine = scenesOf(id).flatMap((s) => s.living).map(waterOf).filter((w): w is Water => w !== null)));
+  if (!mine) pools.set(id, (mine = scenesOf(id).flatMap((s) => s.living).map(waterOf).filter((w): w is StandingWater => w !== null)));
   return mine;
+}
+
+/** The waters of a realm, its horrors' courts' and its scenes'. */
+export function watersOf(region: string): readonly StandingWater[] {
+  const courts = worldLayout().arenas.filter((a) => realmAt(a.x, a.z)?.id === region).flatMap((a) => (a.house?.living ?? []).map(waterOf).filter((w): w is StandingWater => w !== null));
+  return [...courts, ...scenesOf(region).flatMap((s) => s.living).map(waterOf).filter((w): w is StandingWater => w !== null)];
 }
 
 /** The height of the water's surface over (x, z), where a court's pool or river, or a scene's pool, reaches; null on dry land. The bed may stand out of it: ask the ground. */
 export function inlandWater(x: number, z: number): number | null {
   const layout = worldLayout();
-  if (waters?.of !== layout) waters = { of: layout, all: layout.arenas.flatMap((a) => (a.house?.living ?? []).map(waterOf).filter((w): w is Water => w !== null)) };
+  if (waters?.of !== layout) waters = { of: layout, all: layout.arenas.flatMap((a) => (a.house?.living ?? []).map(waterOf).filter((w): w is StandingWater => w !== null)) };
   for (const w of [...waters.all, ...poolsAt(x, z)]) {
     const b = w.bounds;
     if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && w.within(x, z)) return w.y;

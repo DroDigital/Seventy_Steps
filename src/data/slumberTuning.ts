@@ -29,6 +29,12 @@ export const SLUMBER = {
     lantern: 1, // the lantern's glow in the mist is divided by the mist's gain to this power (1: held to a crypt's)
     lamps: 0.5, // ...and a lamp's or fire's
   },
+  // 2027-01-02 (docs/SLUMBER.md): the stair hangs in the gulf of sleep. Its mist lies on the steps as a river does, and falls over the parapets; the emptiness about it is clear, and dark.
+  gulf: {
+    lane: [2.6, 7.4], // metres from a flight's middle line its mist is whole to, and gone by; a terrace's, as far from its edge
+    open: 0.035, // the share of that mist there is where nothing of the stair is
+    falls: 5, // metres under the steps the mist that has gone over the edge thins over
+  },
   flicker: {
     share: [0.12, 0.75], // the share of stair lights that may gutter at all: a calm mind's, then a failing one's (the rest never do)
     chance: [0.06, 0.5], // a light that may gutter does so in a given window with this chance: calm, then failing

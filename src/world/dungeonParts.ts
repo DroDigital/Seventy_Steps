@@ -13,7 +13,7 @@ import { DUNGEON } from '../data/tuning';
 import type { Collider } from './colliders';
 import { floorRange, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from './dungeonKit';
 import { baysOf, cornersOf, inlaysOf, pillarsOf, roomStyle, type Tone } from './roomStyle';
-import { ABYSS, abyssSides, isAbyss, stepTop } from './abyssStair';
+import { ABYSS, abyssSides, gulfRails, isAbyss, stepTop } from './abyssStair';
 import { glowOf, wallParts } from './dungeonWalls';
 import { DIRS } from './worldMap';
 import { hillParts } from './hillParts';
@@ -62,6 +62,7 @@ export interface DungeonParts {
   pieces: HiddenPieceDef[];
 }
 
+const sorted = (a: number, b: number): [number, number] => (a < b ? [a, b] : [b, a]);
 const dropped = (p: Part): { fall: true } | Record<string, never> => (p.fall ? { fall: true } : {});
 
 export function partCollider(p: Part): Collider {
@@ -109,6 +110,7 @@ function roomParts(d: DungeonLayout, r: RoomLayout, out: Part[], pieces: HiddenP
       }
       for (const [u0, u1, v0, v1] of cornersOf(plan, r, spots)) block(u0, u1, v0, v1); // a cross-shaped hall's corners
       for (const [u0, u1, v0, v1] of baysOf(plan, r)) out.push({ ...local(r, u0, u1, v0, v1, lo - 0.2, hi + H, 'wall', true), stands: true }); // a buttressed hall's bays
+      if (r.def.gulf) gulfRails(r, open, (...b) => void out.push(local(r, ...b)));
       break;
     }
     case 'corridor': {
@@ -150,7 +152,8 @@ function roomParts(d: DungeonLayout, r: RoomLayout, out: Part[], pieces: HiddenP
       const p = h - ledge;
       floor(-h, h, -h, -p);
       floor(-h, h, p, h);
-      out.push(local(r, -h, h, -p, p, L - chasm, L, 'chasm', false));
+      if (!r.def.gulf) out.push(local(r, -h, h, -p, p, L - chasm, L, 'chasm', false));
+      else for (const s of [-1, 1]) for (const e of [-1, 1]) out.push(local(r, ...sorted(s * (h - DUNGEON.wall / 2), s * h), ...sorted(e * p, e * h), L - 0.3, L + ABYSS.railHeight, 'rail', false)); // (the parapets of its two ledges)
       out.push({ ...local(r, -h, -deck / 2, -p, p, L - chasm, L + rim, 'none', true), fall: true });
       out.push({ ...local(r, deck / 2, h, -p, p, L - chasm, L + rim, 'none', true), fall: true });
       if (r.def.hidden) pieces.push(bridgePiece(r, name, p, r.def.hidden));
@@ -214,7 +217,7 @@ function bridgePiece(r: RoomLayout, name: string, p: number, veil: Veil): Hidden
 function ceiling(d: DungeonLayout, r: RoomLayout, out: Part[]): void {
   if (kitOfRoom(d, r).roof === 'open') return;
   const top = floorRange(r)[1] + DUNGEON.height;
-  const slab = local(r, -r.half, r.half, -r.half, r.half, top - 0.05, top + 0.45, 'ceiling', true); // solid: the lens stays under it
+  const slab = local(r, -r.half, r.half, -r.half, r.half, top - 0.05, top + 0.45, r.def.gulf ? 'none' : 'ceiling', true); // solid: the lens stays under it (and in the gulf there is none to be seen)
   if (r.def.boss && HALL_VAULTS[r.def.boss[0]!]) slab.vaulted = true;
   out.push(slab);
 }

@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { FOGS } from '../src/data/fogs';
 import { LOOKS } from '../src/data/looks';
+import { skyFormOf } from '../src/data/skies';
 import { FOG, SKY, SLUMBER } from '../src/data/tuning';
 import { createPostPass, type PostPass } from '../src/render/postPass';
 import { createVolumetricFog } from '../src/render/volumetricFog';
@@ -47,7 +48,8 @@ describe('the Stairs of Slumber, a realm of their own (round 123)', () => {
 
   it('hang in a dark with no moon and no star, under a mist that swallows the light', () => {
     const look = LOOKS.slumber_stairs;
-    expect(SKY.regions.slumber_stairs).toMatchObject({ moon: 0, stars: 0, milky: 0, aurora: 0, meteors: 0 });
+    expect(SKY.regions.slumber_stairs).toMatchObject({ moon: 0, stars: 0, aurora: 0, meteors: 0 });
+    expect(skyFormOf('slumber_stairs')).toMatchObject({ stars: 'none', galaxy: 0, zodiac: [0, 0], figure: 0, nova: 0, moonFace: 0 }); // (2026-12-31: the Milky Way is a realm's sky's own, data/skies.ts)
     for (const [id, l] of Object.entries(LOOKS)) {
       if (id === 'slumber_stairs') continue;
       expect(luma(look.mist), id).toBeLessThan(luma(l.mist)); // the darkest mist of any realm
