@@ -73,9 +73,10 @@ void bile(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
   vec2 way = vec2(min(uv.x, 1.0 - uv.x) * uRes.x / uRes.y, min(uv.y * 1.7, (1.0 - uv.y) * 3.2));
   float d = 0.3 - length(max(vec2(0.3) - way, 0.0)); // from the frame, rounded into the corners
   float t = uClock * ${f(L.bile.creeps)};
-  vec2 q = p * 2.7 + vec2(t, -t * 0.7);
+  vec2 tilted = mat2(0.8, 0.6, -0.6, 0.8) * p; // (off the noise's own grid, whose squares would show in its edge)
+  vec2 q = tilted * 2.7 + vec2(t, -t * 0.7);
   float lobes = 0.7 * vnoise(q + 1.5 * vnoise(q * 1.7 - t)) + 0.24 * vnoise(p * 9.5 - vec2(0.0, t * 2.0)) + 0.06 * vnoise(p * 31.0);
-  float there = smoothstep(0.36, 0.72, vnoise(p * 2.6 + vec2(31.0 - t * 0.6, t * 0.4)) + 0.3 * (0.5 - uv.y)); // much of the edge has none
+  float there = smoothstep(0.36, 0.72, vnoise(tilted * 2.6 + 0.9 * vnoise(p * 4.1 + 9.0) + vec2(31.0 - t * 0.6, t * 0.4)) + 0.3 * (0.5 - uv.y)); // much of the edge has none
   float much = max(0.0, 4.6 * lobes * there - 0.9);
   float far = 1.8 * much / (1.0 + much); // (however it swells, he and what he fights stay clear of it)
   float past = a * ${f(L.bile.reach)} * far * (1.0 + 0.3 * uTook.z) - 0.012 * (1.0 - there) - d;
@@ -85,9 +86,9 @@ void bile(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
   float body = vnoise(p * 7.0 + vec2(0.0, t * 1.5));
   vec3 c = mix(${v3(L.bile.shades[1]!)}, ${v3(L.bile.shades[0]!)}, 0.35 * body + 0.65 * within);
   float cover = ${f(L.bile.covers)} * (0.7 + 0.6 * body) + 0.3 * within;
-  if (rim > dither) {
-    c = mix(c, ${v3(L.bile.shades[2]!)}, 0.75);
-    cover = 0.8;
+  if (rim > 0.4) { // a whole line: one cell wide and sieved it would be loose specks
+    c = mix(c, ${v3(L.bile.shades[2]!)}, 0.7);
+    cover = 1.0;
   }
   float come = smoothstep(0.0, 0.5, a); // (at the first it is thinner than it is narrow)
   for (int k = 0; k < 2; k++) { // blisters, small and great
@@ -106,7 +107,7 @@ void bile(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
     c = mix(c, ${v3(L.bile.shades[2]!)} * 1.15, max(step(length(at / big - vec2(-0.32, 0.4)), 0.26), burst * step(0.62, off)));
     cover = mix(0.88, 0.8 * step(0.62, off), burst) * (1.0 - smoothstep(0.97, 1.0, life));
   }
-  lay(c * lit, floor(cover * come * 5.0 + dither) / 5.0);
+  lay(c * lit, rim > 0.4 ? come : floor(cover * come * 5.0 + dither) / 5.0);
 }
 
 // Blood: it wells at the edge on the beat, and runs.
