@@ -116,14 +116,15 @@ index 22d86e8e0..233f6dc45 100644
      "Roots burst about you, one under your feet. Roll off the marks as they burst.": "Des racines éclatent autour de vous, l'une sous vos pieds. Roulez hors des marques quand elles éclatent.",
      "Her musk rises in three banks. Walk out of them.": "Son musc monte en trois bancs. Sortez-en.",
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
-index af32905c8..8801aff1a 100644
+index af32905c8..cd964352c 100644
 --- a/src/data/solidTuning.ts
 +++ b/src/data/solidTuning.ts
-@@ -12,11 +12,15 @@ export const SOLID = {
+@@ -12,11 +12,16 @@ export const SOLID = {
    strides: 0.2, // ...one of a body that towers, whose foot comes down further off at one step than he walks in a second, and whose rim sways as far, up to this...
    towers: 10, // (metres: such a body is higher than this)
    ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
 +  sweeps: 0.12, // metres a frame: a part that comes at him faster than this, and is not thrown at him in a blow, goes by him, and puts him out of its path: he is not borne before it
++  most: 0.22, // metres a frame: the most that all this together moves him, but in a charge: thirteen metres a second
    ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
    faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
    herds: 0.07, // ...and metres a frame at which what touches him comes round at him otherwise: a giant's arms swept faster than he could be moved
@@ -135,7 +136,7 @@ index af32905c8..8801aff1a 100644
  
    // A blow is a hit, not a push.
    lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged
-@@ -39,12 +43,18 @@ export const SOLID = {
+@@ -39,12 +44,18 @@ export const SOLID = {
    jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
    seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
    waits: 36, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
@@ -475,7 +476,7 @@ index 004d7ea87..c962d859b 100644
  }
  
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
-index 12278307f..d489e6882 100644
+index 12278307f..87a775b78 100644
 --- a/src/systems/solid.ts
 +++ b/src/systems/solid.ts
 @@ -20,10 +20,11 @@ import { SIM, PLAYER } from '../data/tuning';
@@ -728,7 +729,7 @@ index 12278307f..d489e6882 100644
      dx = outX;
      dz = outZ;
    } else if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs; but where the way out leads in under it he goes that way
-@@ -608,7 +680,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
+@@ -608,10 +680,10 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
    const against = -((tr.pos.x - from.x) * dx + (tr.pos.z - from.z) * dz) / (dx * dx + dz * dz); // (what he walks against it does not hold him in it)
    if (against > 0 && from !== tr.pos) [tr.pos.x, tr.pos.z] = [tr.pos.x + dx * against, tr.pos.z + dz * against];
    const sudden = h.deep <= 0 && deep > 1.5 * borne; // it did not come to where he is, it is there: a limb that has struck and is a body again, one he was let into. He is eased out of it, and not with a jolt
@@ -736,7 +737,11 @@ index 12278307f..d489e6882 100644
 +  const comes = sudden || by ? 0 : Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
    const haste = 1 + SOLID.deeper * Math.min(1, deep);
    h.pace = Math.min(Math.max(SOLID.give * haste, h.pace - SOLID.ramp), h.pace + SOLID.ramp * haste);
-   const go = h.pace + comes;
+-  const go = h.pace + comes;
++  const go = throws ? h.pace + comes : Math.min(SOLID.most, h.pace + comes);
+   const k = Math.min(1, go / Math.hypot(dx, dz));
+   const was = Math.hypot(tr.pos.x - blowX, tr.pos.z - blowZ);
+   const now = Math.hypot(tr.pos.x + dx * k - blowX, tr.pos.z + dz * k - blowZ);
 @@ -650,38 +722,99 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
    resolveCapsule(g.world, p, b.radius, b.height);
  }
