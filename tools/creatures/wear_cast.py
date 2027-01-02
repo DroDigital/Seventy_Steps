@@ -71,11 +71,12 @@ def _moved(meta, by):
 
 def outlined(before, blob, after, made):
     """A dressed model (`after`, its blob `made`) with the outline of each of its levels before all else in it; `before`, `blob`: the model it was cut from."""
+    made = made.bytes() if isinstance(made, s7m.Blob) else bytes(made)
     out, casts = s7m.Blob(), []
     for k, l in enumerate(after['lods']):
         tris = outline(before, blob, after, made, k)
         casts.append({'tris': int(len(tris)), 'idx': out.add(tris.astype(s7m.named(l['verts'])))})
-    by = out.add(np.frombuffer(made.bytes() if hasattr(made, 'bytes') else bytes(made), np.uint8))
+    by = out.add(np.frombuffer(made, np.uint8))
     moved = _moved(after, by)
     moved['lods'] = [{**l, 'cast': c} for l, c in zip(moved['lods'], casts)]
     return moved, out
