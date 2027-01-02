@@ -84,6 +84,7 @@ export const HOLD = {
   hangs: 0.06, // metres its hands are above where they would hold him standing before his boots leave the ground
   ledge: 1.2, // metres of a drop or a step that he is never held out over
   ebbs: 0.07, // of a wrench, a frame
+  lies: 28, // the frame of `flung` in which he lies on his back (tools/player/clips/held.py): from there he goes on who was pinned and is let go
   /** Frames a radian of its worrying takes, for a stretch of so many of the blow's frames: never quicker than the clip itself, nor quicker than a big thing shakes. */
   slow: (stretch: number): number => Math.max(7, stretch * 0.6),
   least: 0.42, // metres between the middle of him and the middle of a grabber his own size: nearer, one would stand in the other

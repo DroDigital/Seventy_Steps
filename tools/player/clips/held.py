@@ -630,10 +630,11 @@ FALL = 18  # the frame by which he is down who is let fall (src/render/playerHel
 
 
 def dropped(w):
-    """Let fall where he hung: his arms go up as he goes down, his boots take it, then his knees and a hand; he coughs, head down, twice, and gets up."""
+    """Let fall, back off what held him: his arms go up as he goes down, his boots take it, then his knees and a hand; he coughs, head down, twice, and gets up."""
     m = timing(w, 'dropped')
     n = m.frames
-    path = np.zeros((n + 1, 3))
+    path = stride(m)
+    end = float(path[-1][2])
     K = lambda *a, **k: key(*a, w=w, **k)
     ground = lambda f=(-0.1, -0.1, 1.0): ((0.21, 0.035, 0.74), f, (0, -1, 0), (0.8, 0.1, -0.2))
     side = lambda y=.24, z=.62, el=-3: ((-0.47, y, z), (78, el), (150, -40), (-0.7, 0.1, -0.7))
@@ -650,14 +651,14 @@ def dropped(w):
     low = crouched(w, .045, 7, (4, 0, 0))
     late = [(53, belt(half.copy(), (0.0, 0.68, 0.0))), (60, low)] if w == 'cane' else [(58, low)]
     t = Take.keyed(n, [(0, hung), (9, fall), (FALL, touch), (22, deep), (26, knees), (30, sag), (33, cough), (36, sag), (39, cough), (43, breath), (47, kneel), (51 if w != 'cane' else 50, half), *late, (n, r)],
-                   lag=dict(hips=0.0, B=0.0, T=0.0, C=0.0, H=1.2, R=1.5, L=0.6, hand=1.5))
+                   lag=dict(hips=0.0, B=0.0, T=0.0, C=0.0, H=1.2, R=1.5, L=0.6, hand=1.5)).slide(path)
     legs(t, 'R', [(0, 10), (8, 26), (15, 14)], [(0, 22), (8, 40), (15, 22)], 5, [(0, 40), (15, 26)])
     legs(t, 'L', [(0, 4), (8, 14), (15, 20)], [(0, 34), (8, 30), (15, 26)], 6, [(0, 44), (15, 24)])
-    lead, rear, front, behind = shod(w)
+    lead, rear, front, behind = shod(w, end)
     foot = float(M.euler_of(stance.ready(w).foot[rear])[0, 0])
-    landed(t, rear, (behind[0] * .9, -.13, behind[2] * .6), [(56, 62, *behind, .03, 0)], [(0, 24), (FALL, 14), (22, 40), (26, 70), (44, 70), (51, 40), (58, 14), (n, foot)], 11, FALL, .1)
-    landed(t, lead, (front[0] * .9, -.07, front[2] * .6 + 6), [(43, 50, *front, .05, 10)], [(0, 24), (FALL, 14), (22, 42), (26, 66), (42, 66), (49, 10), (54, 2), (n, 0)], 11, FALL, .1)
-    t = on_guard(t, w, 'dropped', (n - 20, n - 5), [('L', (0.21, .74), 26, 40, -6, 7)])
+    landed(t, rear, (behind[0] * .9, end - .13, behind[2] * .6), [(56, 62, *behind, .03, 0)], [(0, 24), (FALL, 14), (22, 40), (26, 70), (44, 70), (51, 40), (58, 14), (n, foot)], 11, FALL, .1)
+    landed(t, lead, (front[0] * .9, end - .07, front[2] * .6 + 6), [(43, 50, *front, .05, 10)], [(0, 24), (FALL, 14), (22, 42), (26, 66), (42, 66), (49, 10), (54, 2), (n, 0)], 11, FALL, .1)
+    t = on_guard(t, w, 'dropped', (n - 20, n - 5), [('L', (0.21, end + .74), 26, 40, -6, 7)])
     return way_out(t, w, 'dropped', path)
 
 

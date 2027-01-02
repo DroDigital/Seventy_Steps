@@ -87,10 +87,13 @@ export function letGo(g: Game, p: Pilot, how: HoldOut): void {
   if (aa) aa.worry = undefined; // (its blow runs on to its end from where it is)
   if (ta.move !== 'held') return; // struck dead in it, or already set down elsewhere
   const lifted = h.pose.lift > 0.25;
-  startMove(ta, how === 'flung' || how === 'dropped' ? how : h.pose.style === 'pinned' ? 'kickoff' : lifted ? 'dropped' : 'tear');
+  const lay = h.pose.style === 'pinned';
+  const spent = lay && how === 'dropped'; // (it is done with him and he lies on his back: over, and up from there)
+  startMove(ta, spent ? 'flung' : how === 'flung' || how === 'dropped' ? how : lay ? 'kickoff' : lifted ? 'dropped' : 'tear');
+  if (spent) ta.frame = HOLD.lies;
   ta.dir = { x: 0, z: 0 };
   p.buffer = createBuffer();
-  p.escape = g.frame + (ta.moves[ta.move!]?.release ?? 0) + ESCAPE.after; // (nothing lands on them before they can do something about it)
+  p.escape = g.frame + (ta.moves[ta.move!]?.release ?? 0) - ta.frame + ESCAPE.after; // (nothing lands on them before they can do something about it)
   if (how === 'torn' && aa && h.rank !== 'horror' && aa.moves.stagger) {
     startMove(aa, 'stagger');
     const br = brain.get(h.by);
