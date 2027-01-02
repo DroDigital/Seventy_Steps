@@ -707,6 +707,7 @@ export interface Shot {
   readonly still?: boolean; // one moment of it, held
   readonly shape?: boolean; // for its outline alone: nothing about it, and what is only partly there (a vapour, a light) is there for it
   readonly small?: 'face' | 'whole'; // a still for a list, of which its page knows nothing: its head and shoulders, or all of it
+  readonly meanwhile?: () => void; // told where a still is drawn that has to be drawn again: it is there, in the small picture that stands in for its own
 }
 
 /** Draws a creature as its model, idling, into a canvas `w` by `h` of its pixels. False while it is being made ready, or where it has none (`modelled` says). */
@@ -725,7 +726,11 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
     sheets.first = false;
   }
   keep(b);
-  if (!shot.small || !sheets.lacking) return !shot.still || !sheets.bare; // (a page shows the small picture meanwhile: one that is held still there is drawn till it wears its pictures, also where one could not be read just now)
+  if (!shot.small || !sheets.lacking) { // (a page shows the small picture meanwhile: one that is held still there is drawn till it wears its pictures, also where one could not be read just now)
+    if (!shot.still || !sheets.bare) return true;
+    shot.meanwhile?.();
+    return false;
+  }
   ctx.clearRect(0, 0, w, h);
   b.undressed = true; // (a still is drawn once: not in the small picture that stands in for its own)
   void sheets.next().then(() => (b.undressed = false)); // (not when all of them are made: in a long list the next is begun before the last is whole)

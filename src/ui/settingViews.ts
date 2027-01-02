@@ -291,13 +291,15 @@ const gore: View = (host, s) => {
   const whole = document.createElement('canvas');
   const again = run(canvas, (ctx, w, h) => {
     Object.assign(whole, { width: w, height: h });
-    if (!paintBeast(whole.getContext('2d')!, 'ghoul', w, h, { still: true })) return false;
+    let there = false; // (in the small picture, while its own are read)
+    const done = paintBeast(whole.getContext('2d')!, 'ghoul', w, h, { still: true, meanwhile: () => (there = true) });
+    if (!done && !there) return false;
     ctx.clearRect(0, 0, w, h);
     if (s.gore < 0.5) {
       ctx.globalAlpha = 0.38;
       ctx.drawImage(whole, 0, 0);
       ctx.globalAlpha = 1;
-      return true;
+      return done;
     }
     const [left, right, of] = [h * 0.6, h * 0.4, h / 232]; // where the blade went, from its left side to its right; and the picture's own pixels to one of the page's
     const half = (over: boolean, dx: number, dy: number, turn: number): void => {
@@ -324,7 +326,7 @@ const gore: View = (host, s) => {
       ctx.fillStyle = i % 3 ? '#7d1f1c' : '#a4302a';
       ctx.fillRect(Math.round(w / 2 + a * 92 * of), Math.round(h * 0.485 - a * h * 0.1 + (far - 0.4) * 46 * of), size, size);
     }
-    return true;
+    return done;
   }, () => true);
   return [canvas, () => void again()];
 };
