@@ -64,10 +64,25 @@ export const AIL_BODY = {
   twitch: { every: [0.7, 2.6], lasts: 0.13 }, // seconds between two, and how long one is
 } as const;
 
-/** What wraps a body (render/ails/): under how much of an affliction none of it is drawn; and how far the fire of a body stands off it: metres for a metre of its height, to that power (a great body's is taller, but not by as much), and at the most. */
+/**
+ * What wraps a body and what grows on it (render/ails/): under how much of an affliction none of it is drawn; and of each, metres for a metre of the body's height, to that power (a great body's is bigger, but not by as much), and at the most. `many`: how many
+ * of them on one body. `thread`: how long and how thick a thread is, of those metres, how many a second it draws out, and how far its drop falls.
+ */
 export const AIL_LAYERS = {
   least: 0.02,
   fire: { per: 0.38, grows: 0.8, most: 7 },
+  crystals: { per: 0.088, grows: 0.8, most: 2.4, many: 230 },
+  boils: { per: 0.021, grows: 0.8, most: 0.6, many: 90 },
+  blood: { per: 0.15, grows: 0.8, most: 3, many: 46, thread: [1.5, 0.028, 0.5, 0.5] },
+  bile: { per: 0.15, grows: 0.8, most: 3, many: 26, thread: [2.2, 0.036, 0.28, 0.35] },
+  eyes: { per: 0.032, grows: 0.8, most: 0.9, many: 9 },
+  ghosts: { per: 0.1, grows: 0.8, most: 2.2, seen: 0.42 },
+} as const;
+
+/** The colours of what comes of them, in the picture's own measure; blood is the creature's (data/gore.ts). */
+export const AIL_COLOURS = {
+  bile: [0.56, 0.52, 0.14],
+  blood: [0.62, 0.075, 0.04], // a person's
 } as const;
 
 /** What rises, falls and burns about a body in the hold of one. Rates are a second, for a body of a man's height. */
@@ -86,9 +101,6 @@ export const AIL_FX = {
     smoke: 5,
     light: 0.55,
     halo: 0.8,
-    // On a creature that is a model it burns on the skin itself: how many places of a man's height and at the most, metres tall (`most` times that on a great body), seconds each lasts before the fire is
-    // elsewhere, within how many they catch, and between which shares of its height. As many of them burn, and each as high, as there is fire on it.
-    skin: { each: [16, 36], tall: [0.32, 0.64], most: 4.5, lasts: [0.7, 1.5], within: 0.35, low: 0.12, high: 0.96 },
   },
   frost: { mist: 6, flakes: 4, breath: 2.3 }, // `breath`: seconds between two
   leaves: { burn: 16, frost: 14, poison: 8 }, // what comes off a body in all as one of them goes from it: smoke (steam, where it is water that puts it out), drops of melting rime, a last sick breath

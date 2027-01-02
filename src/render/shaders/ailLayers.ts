@@ -1,5 +1,5 @@
 /**
- * What the afflictions draw over a body, from its own skin (2027-01-02, docs/AFFLICTIONS.md §2 "The new look"; render/ails/layers.ts lays them, shaders/ailed.ts is what they do to the skin itself): the same vertices, placed
+ * What the afflictions draw over a body, from its own skin (2027-01-02, docs/AFFLICTION_LOOKS.md §3; render/ails/layers.ts lays them, shaders/ailed.ts is what they do to the skin itself): the same vertices, placed
  * by the same bones, so that whatever it is goes where the body goes, and only for a body that has the affliction.
  *   A mantle is the skin drawn again in layers, each farther out than the last, of which only so much stands as a noise leaves: fire that wraps the whole of a body and climbs off it, hoarfrost that bristles from it.
  * For creatures and for figures alike: `AIL_FIGURE` tells the two apart. `aLayer`: the body's row, how far out this layer lies (0..1), how much of the affliction there is, how far its farthest layer stands out (metres).
@@ -126,9 +126,9 @@ float fireHeat() {
   float t = uTime * 1.5;
   vec2 warp = vec2(ailNoise(vec3(p.x * 1.9, p.y * 1.5 - t * 1.6, p.z * 1.9)), ailNoise(vec3(p.z * 1.9 + 7.0, p.y * 1.5 - t * 1.6, p.x * 1.9 + 3.0))) - 0.5;
   p.xz += warp * (0.22 + 0.5 * k);
-  float body = ailNoise(vec3(p.x * 2.7, p.y * 0.72 - t * 1.25, p.z * 2.7)); // the tongues...
-  float licks = ailNoise(vec3(p.x * 7.0, p.y * 1.7 - t * 3.1, p.z * 7.0) + 9.0); // ...and what runs up them
-  float heat = (body * 0.64 + licks * 0.36) * 2.5 - 0.92 - 0.62 * k - 0.42 * vFront.x;
+  float body = ailNoise(vec3(p.x * 3.4, p.y * 0.80 - t * 1.25, p.z * 3.4)); // the tongues...
+  float licks = ailNoise(vec3(p.x * 8.0, p.y * 1.9 - t * 3.1, p.z * 8.0) + 9.0); // ...and what runs up them
+  float heat = (body * 0.62 + licks * 0.38) * 2.4 - 0.72 - 0.92 * k - 0.58 * vFront.x; // (from skin that is all alight to tips that are few)
   heat -= 0.10 * smoothstep(0.55, 0.0, abs(vFront.y)); // (where a layer turns away it gives out before the next one does: none of their edges is seen)
   heat += (much - 1.0) * 0.75;
   return clamp(heat, 0.0, 0.98) * (1.0 - 0.9 * vFog);
@@ -152,7 +152,7 @@ ${FLAME_RAMP_GLSL}
 void main() {
   float heat = fireHeat();
   if (!itsOwn(heat)) discard;
-  float seen = clamp(0.15 + heat * 0.98, 0.0, 0.98);
+  float seen = clamp(0.15 + heat * 0.84, 0.0, 0.94);
   gl_FragColor = vec4(flameRamp(0, seen) * flameShine(seen), 0.0);
 }
 `;

@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
+import { AIL_COLOURS } from '../data/ailLook';
 import { AIL_FLOATS, ailsOn, bloodSeen, layAils } from './ailShown';
 import { createBodyAils, type BodyAils } from './ails/bodyAils';
 import type { Figure } from './figures';
@@ -13,7 +14,7 @@ import { SKIN_AIL } from './shaders/skinRow';
 /** Lets a material of theirs show them. */
 export function takesAils(m: THREE.ShaderMaterial): void {
   m.uniforms.uAiled = { value: new THREE.Vector4() };
-  m.uniforms.uAiledMind = { value: new THREE.Vector2() };
+  m.uniforms.uAiledMind = { value: new THREE.Vector4() };
 }
 
 const wraps = new WeakMap<Figure, BodyAils>();
@@ -27,13 +28,17 @@ function wrap(f: Figure, id: Entity, ill: boolean): void {
   if (!its) {
     if (!ill) return;
     const { uniforms } = f.skin.mesh.material as THREE.ShaderMaterial;
-    wraps.set(f, (its = createBodyAils(f.root, { defines: { AIL_FIGURE: '', LOOSE_COAT: '' }, uniforms: { uBones: uniforms.uBones!, uGone: uniforms.uGone! } })));
+    const levels = f.skin.mesh.parent!.children as THREE.Mesh[];
+    wraps.set(f, (its = createBodyAils(f.root, {
+      geo: levels[levels.length - 1]!.geometry,
+      defines: { AIL_FIGURE: '', LOOSE_COAT: '' },
+      uniforms: { uBones: uniforms.uBones!, uGone: uniforms.uGone!, uMap: uniforms.uMap!, uGore: { value: new THREE.Vector3(...AIL_COLOURS.blood) } },
+    })));
   }
   its.begin();
   if (ill) {
     layAils(id, row, -SKIN_AIL * 4);
-    const levels = f.skin.mesh.parent!.children as THREE.Mesh[];
-    its.lay((levels.find((m) => m.visible) ?? f.skin.mesh).geometry, 0, TALL, row, (id * 0.618) % 1);
+    its.lay(0, TALL, row, (id * 0.618) % 1);
   }
   its.finish();
 }
@@ -44,6 +49,6 @@ export function layFigureAils(f: Figure, id: Entity, foot: number): void {
   wrap(f, id, s !== undefined);
   for (const m of f.materials) {
     (m.uniforms.uAiled?.value as THREE.Vector4 | undefined)?.set(bloodSeen(s?.bleed), s?.poison ?? 0, s?.burn ?? 0, s?.frost ?? 0);
-    (m.uniforms.uAiledMind?.value as THREE.Vector2 | undefined)?.set(s?.delirium ?? 0, foot);
+    (m.uniforms.uAiledMind?.value as THREE.Vector4 | undefined)?.set(s?.delirium ?? 0, foot, s?.body.beat ?? 0, s ? Math.atan2(s.body.cold[0], s.body.cold[1]) : 0);
   }
 }

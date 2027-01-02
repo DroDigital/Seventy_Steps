@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { AIL_LAYERS } from '../../data/ailLook';
 import { SKIN_AIL } from '../shaders/skinRow';
 import { createFireMantle } from './fire';
+import { createBileThreads, createBloodThreads, createBoils, createCrystals, createEyes, createGhosts } from './grown';
 import type { AilSkin, Layers } from './layers';
 
 /** What of each there is on a body, and what it does by them: the numbers of a row from `SKIN_AIL` on (render/ailShown.ts `layAils`). */
@@ -14,44 +15,49 @@ export type Ails = Float32Array;
 
 export interface BodyAils {
   begin(): void;
-  /** A body as it is drawn now: over `geo`, from the row `row` of its bones, `height` metres tall. */
-  lay(geo: THREE.BufferGeometry, row: number, height: number, ails: Ails, seed: number): void;
+  /** A body as it is drawn now, from the row `row` of its bones, `height` metres tall. */
+  lay(row: number, height: number, ails: Ails, seed: number): void;
   finish(): void;
-  /** `geo` is gone for good. */
-  drop(geo: THREE.BufferGeometry): void;
   dispose(): void;
 }
 
-type Kind = 'fire';
-const MAKE: Record<Kind, (parent: THREE.Object3D, skin: AilSkin) => Layers> = { fire: createFireMantle };
+type Kind = 'fire' | 'crystals' | 'boils' | 'blood' | 'bile' | 'eyes' | 'ghosts';
+const MAKE: Record<Kind, (parent: THREE.Object3D, skin: AilSkin) => Layers> = {
+  fire: createFireMantle, crystals: createCrystals, boils: createBoils, blood: createBloodThreads, bile: createBileThreads, eyes: createEyes, ghosts: createGhosts,
+};
+/** Of each: how much of what makes it there is, and the three numbers of the body's that it goes by. */
+const BY: Record<Kind, { much: (a: Ails) => number; lag: readonly [number, number]; by: number }> = {
+  fire: { much: (a) => a[2]!, lag: [8, 9], by: 10 },
+  crystals: { much: (a) => a[3]!, lag: [12, 13], by: 15 },
+  boils: { much: (a) => a[1]!, lag: [8, 9], by: 7 },
+  blood: { much: (a) => a[0]!, lag: [8, 9], by: 11 },
+  bile: { much: (a) => a[1]!, lag: [8, 9], by: 15 },
+  eyes: { much: (a) => a[4]!, lag: [8, 9], by: 15 },
+  ghosts: { much: (a) => a[4]!, lag: [8, 9], by: 14 },
+};
+const KINDS = Object.keys(MAKE) as Kind[];
 
-/** What the bodies under `parent` that are placed by `uniforms` have. */
-export function createBodyAils(parent: THREE.Object3D, skin: Omit<AilSkin, 'geo'>): BodyAils {
-  const made = new Map<THREE.BufferGeometry, Partial<Record<Kind, Layers>>>();
-  const of = (geo: THREE.BufferGeometry, kind: Kind): Layers => {
-    const its = made.get(geo) ?? made.set(geo, {}).get(geo)!;
-    return (its[kind] ??= MAKE[kind](parent, { ...skin, geo }));
-  };
+/** What the bodies under `parent` have, whose skin is `skin` (the coarsest of its meshes: what is laid over it or stands on it is no finer, and it is the same one near and far). */
+export function createBodyAils(parent: THREE.Object3D, skin: AilSkin): BodyAils {
+  const made: Partial<Record<Kind, Layers>> = {};
   return {
     begin() {
-      for (const its of made.values()) for (const l of Object.values(its)) l.begin();
+      for (const l of Object.values(made)) l.begin();
     },
-    lay(geo, row, height, ails, seed) {
-      const burn = ails[2]!;
-      if (burn > AIL_LAYERS.least) {
-        const { per, most, grows } = AIL_LAYERS.fire;
-        of(geo, 'fire').lay({ row, much: burn, size: Math.min(most, per * height ** grows), lag: [ails[8]!, ails[9]!], leap: ails[10]!, seed });
+    lay(row, height, ails, seed) {
+      for (const kind of KINDS) {
+        const { much, lag, by } = BY[kind];
+        const has = much(ails);
+        if (has <= AIL_LAYERS.least) continue;
+        const { per, grows, most } = AIL_LAYERS[kind];
+        (made[kind] ??= MAKE[kind](parent, skin)).lay({ row, much: has, size: Math.min(most, per * height ** grows), lag: [ails[lag[0]]!, ails[lag[1]]!], leap: ails[by]!, seed });
       }
     },
     finish() {
-      for (const its of made.values()) for (const l of Object.values(its)) l.finish();
-    },
-    drop(geo) {
-      for (const l of Object.values(made.get(geo) ?? {})) l.dispose();
-      made.delete(geo);
+      for (const l of Object.values(made)) l.finish();
     },
     dispose() {
-      for (const geo of [...made.keys()]) this.drop(geo);
+      for (const l of Object.values(made)) l.dispose();
     },
   };
 }

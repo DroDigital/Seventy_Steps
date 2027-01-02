@@ -20,7 +20,6 @@ import { GORE_SETTING, type Blood } from './blood';
 import type { Figure } from './figures';
 import { kindle, standFire } from './looseFires';
 import type { BodyPoints } from './models/bodyPoints';
-import type { Spot } from './models/modelPlaces';
 import { hexToRgb, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { woundPoint } from './wound';
@@ -38,23 +37,12 @@ const [WEAK, TURNED]: Rgb[] = [[1, 0.9, 0.66], [0.46, 0.45, 0.44]];
 const JOINTS = ['head', 'torso', 'armR', 'armL', 'elbowR', 'elbowL', 'legR', 'legL', 'kneeR', 'kneeL', 'body', 'chest'] as const; // of a figure
 const BURNS: readonly (typeof JOINTS)[number][] = ['armL', 'chest', 'armR', 'elbowL', 'legR', 'elbowR', 'torso', 'legL', 'kneeR']; // and where he burns, as they are taken
 
-/** One burning place on a creature's own skin: it catches, burns, dies down, and the fire is somewhere else. */
-interface Blaze {
-  patch: Spot;
-  lick: Spot; // a hand beside it, on the same limb
-  from: number; // the render second it catches
-  lasts: number;
-  tall: number; // metres
-  own: number;
-}
-
 export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPoints, headOf: (id: Entity) => V3 | undefined): AilFx {
   const c = g.ecs.c;
   const at = new THREE.Vector3();
   const drawn = new Map<Entity, Figure>();
   const alight = new Set<Entity>(); // whose flames give a light
   const standsOn = new Map<Entity, number[]>(); // its joints that burn (`rootsOf`)
-  const blazes = new Map<Entity, (Blaze | undefined)[]>(); // ...and the places on the skin of one that is a model
   const breaths = new Map<Entity, number>(); // when each breathes next
   const caught = new Map<Entity, number>(); // when each caught fire
   let last = NaN;
@@ -95,42 +83,6 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     const tried = Array.from({ length: n * 3 }, (_, i) => ({ k: share(id * 0.377 + i * 0.618034), y: 0 }));
     for (const t of tried) t.y = some(id, t.k)?.y ?? 0;
     return tried.sort((a, b) => b.y - a.y).filter((_, i) => i % 2 === 0 || i > n).slice(0, n).map((t) => t.k);
-  }
-
-  /** A new burning place on `id`: anywhere on it, more of them high than low, for fire climbs. */
-  function blazeOn(id: Entity, h: number, from: number): Blaze | undefined {
-    const [p, b] = [c.transform.get(id)?.pos, c.body.get(id)];
-    if (!p || !b) return undefined;
-    const B = AIL_FX.burn.skin;
-    const [a, up] = [rand(0, Math.PI * 2), h * (B.low + (B.high - B.low) * Math.sqrt(Math.random()))];
-    const out = b.radius * rand(0.5, 1.4);
-    const near = { x: p.x + Math.cos(a) * out, y: p.y + up, z: p.z + Math.sin(a) * out };
-    const patch = points.skin(id, near, { x: p.x + Math.cos(a) * (out + h), y: near.y + h * 0.5, z: p.z + Math.sin(a) * (out + h) });
-    if (!patch) return undefined;
-    const tall = rand(B.tall[0], B.tall[1]) * Math.min(B.most, Math.max(0.75, (h / 1.8) ** 0.8));
-    return { patch, lick: points.beside(id, patch, tall * 0.45) ?? patch, from, lasts: rand(B.lasts[0], B.lasts[1]), tall, own: Math.random() };
-  }
-
-  /** The fires on the skin of `id`, as many by its size and as high as there is fire on it (`strong`, 0..1), each `leap` times its height; where their middle is. None for a body that is no model. */
-  function blaze(id: Entity, h: number, strong: number, leap: number, time: number): V3 | undefined {
-    const B = AIL_FX.burn.skin;
-    const many = Math.round(Math.min(B.each[1], B.each[0] * Math.max(0.7, Math.sqrt(h / 1.8))));
-    const its = blazes.get(id) ?? blazes.set(id, Array.from({ length: many }, () => blazeOn(id, h, time + rand(0, B.within)))).get(id)!;
-    let [x, y, z, n] = [0, 0, 0, 0];
-    its.forEach((old, i) => {
-      if (!old || time > old.from + old.lasts) its[i] = blazeOn(id, h, time + rand(0, 0.12));
-      const f = its[i];
-      const [patch, lick] = f ? [points.on(id, f.patch), points.on(id, f.lick)] : [];
-      if (!f || !patch || !lick || time < f.from) return;
-      const age = (time - f.from) / f.lasts;
-      const k = Math.min(1, age / 0.16) * Math.min(1, (1 - age) / 0.34) * burns(i, many, strong);
-      if (k < 0.02) return;
-      const full = f.tall * leap;
-      standFire(patch.x, patch.y - full * 0.2 * k, patch.z, full * 0.8 * (0.3 + 0.7 * k), { own: f.own, gain: 0.6 + 0.5 * k, full: full * 0.8, wide: 1.7, form: 'mantle' });
-      standFire(lick.x, lick.y - full * 0.12 * k, lick.z, full * 1.25 * (0.2 + 0.8 * k), { own: share(f.own + 0.37), gain: 0.6 + 0.5 * k, full: full * 1.25, wide: 1.2, form: 'lick' });
-      [x, y, z, n] = [x + patch.x, y + patch.y, z + patch.z, n + 1];
-    });
-    return n ? { x: x / n, y: y / n, z: z / n } : undefined;
   }
 
   /** How high the `i`-th of `n` flames burns where there is `strong` of a fire: they catch one after another as it grows, each from nothing, and all of them are at their highest in a whole one. */
@@ -371,7 +323,6 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         if (burning.has(id)) continue;
         kindle(`ail:${id}`, null);
         standsOn.delete(id);
-        blazes.delete(id);
         caught.delete(id);
         alight.delete(id);
       }

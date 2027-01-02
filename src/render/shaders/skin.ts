@@ -444,8 +444,13 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
     }
 #endif
     vec4 ailA = texelFetch(uBones, ivec2(${SKIN_AIL}, woundRow), 0); // what ails it (shaders/ailed.ts)
-    float ailMad = texelFetch(uBones, ivec2(${SKIN_AIL + 1}, woundRow), 0).x;
-    if (ailA.x + ailA.y + ailA.z + ailA.w + ailMad > 0.004) col = ailed(col, lit, n, toEye, vRest, uBodyScale, ailA, ailMad, uGore);
+    vec4 ailB = texelFetch(uBones, ivec2(${SKIN_AIL + 1}, woundRow), 0);
+    if (ailA.x + ailA.y + ailA.z + ailA.w + ailB.x + ailB.y + ailB.z > 0.004) {
+      ailBeat = texelFetch(uBones, ivec2(${SKIN_AIL + 2}, woundRow), 0).w;
+      ailCold = texelFetch(uBones, ivec2(${SKIN_AIL + 3}, woundRow), 0).xy;
+      ailDead = ailB.yz;
+      col = ailed(col, lit, n, toEye, vRest, uBodyScale, ailA, ailB.x, uGore);
+    }
     if (uModelRim > 0.0) { // an eldritch form: a cold violet and corpse-teal clinging to its edges, breathing
       float drift = vnoise(vWorld.xy * 3.1 + vec2(sin(uTime * 0.3), -uTime * 0.45));
       float rim = smoothstep(0.45, 0.95, 1.0 - max(dot(n, toEye), 0.0)) * (0.42 + 0.58 * drift);

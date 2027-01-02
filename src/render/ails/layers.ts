@@ -1,9 +1,10 @@
 /**
- * A body's own skin laid over it again in layers, by the card alone (2027-01-02, docs/AFFLICTIONS.md §2 "The new look"; shaders/ailLayers.ts says what each is): the same vertices as its mesh, carried by the same bones, so
+ * A body's own skin laid over it again in layers, by the card alone (2027-01-02, docs/AFFLICTION_LOOKS.md §3; shaders/ailLayers.ts says what each is): the same vertices as its mesh, carried by the same bones, so
  * what wraps it goes wherever it goes, whatever it is. One draw for all the bodies of one model that are in the hold of one affliction, and none while there is no such body. Render only.
  */
 
 import * as THREE from 'three';
+import { rootedGeometry, rootsOn, type Rooting } from './growths';
 
 /** What of a body its layers are laid on. */
 export interface AilSkin {
@@ -24,7 +25,7 @@ export interface Laid {
   seed: number; // 0..1, so that no two are alike
 }
 
-const BODY = ['position', 'normal', 'aSkinIndex', 'aSkinWeight', 'aPart', 'aMorph0', 'aMorph1', 'aMorph2', 'aMorph3', 'aMorphAt', 'aLoose', 'aUnder'];
+const BODY = ['position', 'normal', 'uv', 'aSkinIndex', 'aSkinWeight', 'aPart', 'aMorph0', 'aMorph1', 'aMorph2', 'aMorph3', 'aMorphAt', 'aLoose', 'aUnder'];
 
 /** The vertices of `geo` that place a body, and none of what colours it, for a mesh that is drawn many times over. */
 export function sharedBody(geo: THREE.BufferGeometry): THREE.InstancedBufferGeometry {
@@ -45,13 +46,20 @@ export interface Layers {
   dispose(): void;
 }
 
-/** `count` layers of `skin` under `parent`, drawn by each of `materials` in turn (`order`: where in the picture each is drawn). */
-export function createLayers(parent: THREE.Object3D, skin: AilSkin, count: number, materials: readonly THREE.ShaderMaterial[], orders: readonly number[], name: string): Layers {
-  const geo = sharedBody(skin.geo);
+/** What is laid on a body: so many layers of its skin, or a shape at each of so many places on it. */
+export type Of = number | { shape: THREE.BufferGeometry; at: Rooting };
+
+/** What `of` says, on the bodies of `skin` under `parent`, drawn by each of `materials` in turn (`orders`: where in the picture each is drawn). Each has a number in 0..1 in `aLayer.y`: how far out it lies, or when it grows. */
+export function createLayers(parent: THREE.Object3D, skin: AilSkin, of: Of, materials: readonly THREE.ShaderMaterial[], orders: readonly number[], name: string): Layers {
+  const roots = typeof of === 'number' ? undefined : rootedGeometry(skin, rootsOn(skin.geo, of.at), of.shape);
+  const count = typeof of === 'number' ? of : of.at.count;
+  const geo = roots?.geo ?? sharedBody(skin.geo);
   let room = 0;
   let [layer, lag]: THREE.InstancedBufferAttribute[] = [];
   const grow = (bodies: number): void => {
     room = bodies;
+    if (roots) geo.dispose(); // (what the card has of it is of the old length)
+    roots?.grow(bodies);
     const old = [layer, lag];
     [layer, lag] = [0, 1].map((_, i) => {
       const a = new THREE.InstancedBufferAttribute(new Float32Array(bodies * count * 4), 4).setUsage(THREE.DynamicDrawUsage);
