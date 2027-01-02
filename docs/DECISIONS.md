@@ -9677,3 +9677,45 @@ Asked: "keep the old elder sign activation sound and remove the one layered on t
 
 - **Found while looking:** the limbs that only his shadow has stood on his back, between the low sun and his coat, and threw black patches on his own shoulder and sleeve. They stand past him now, on the light's way to the wall: the shadow there is the same to a hair, and his back is clean.
 - They were straight horns of boxes that grew. They are round and come to a point, lie coiled at his sides at first, unfold out and down as a spider's do, and rise about his hat, each in its own time.
+
+
+### The films' sound, of recordings throughout (the same day)
+
+Asked: "also improve sound design in every cinematic"; of all the game's sounds on 31 December, "Substitute all existing audio in code-generated sound effects with high-quality sfx produced via ElevenLabs. Ensure sufficient variety and sound-design so that identical actions
+do not sound repetitive"; and for this, "you may spend elevellabs credits" and "you can retry up to 4 times each sound".
+
+- **What was wrong.** The twelve mixes had recordings and foley, but whatever sounds a note or moves in them was still drawn by code, as the game's own sounds had been: the ground under a moment, a blow that falls, a bowl, air going by, the wheels on the joints, the heart in the
+  ward, the small knocks of pen and chalk. And some of what is seen had no sound: the lamps of small stations that sweep the compartment, the professor's step back from the board and his pupils' pens that stop one after another, a sleeve raised against the sun, a coat as he lifts his
+  head. The walk to the light had four steps, at the wrong moments; he takes thirteen.
+- **Nothing is heard now that was not recorded or made with ElevenLabs** (`tools/film/sound/played.py`; docs/SOUND.md "The films"). A tone that has to go somewhere is a recording read faster and slower, its own pitch followed through it: the ground is an organ's low C at a half to a
+  quarter of its speed, a bowl is a bronze bowl tuned to the key of the theme beneath, a fall is a deep drop with the air of a real blow struck over it. An organ, because nothing else holds so low a note for so long without a beat in it (a single low pipe was asked for too: one take of four stood at
+  the right pitch, and wavered by four decibels and ten cents).
+- **No two alike**: the town clock's strokes, the far bell, the Court's drum, the vigil's pages, the steps on the stair, the eight lamps that go out, the wheels over the joints. A scene does not hear a take again while there is another.
+- **The lantern sounds as what it is**, heavy old brass: its handle, its wheel, its being set down and the bail that falls are lower and darker, and the hiss is gone that told of a modern gas lantern. Each at the second at which the hands do it.
+- **The tunnel's mouth strikes.** It was a swell that had begun before the window was dark; it is a blow on the pane now, in the hundredths of a second in which that happens, and its roar goes over into the tunnel's own.
+- **Left out again:** the grain that code had laid under the pen and the dust under the chalk (the recorded pen and chalk have them), a choir nothing used, and 57 of the 102 takes that were asked for. Of twenty takes of a second asking eight are in (a soft deep blow without a click at its head, the two blows of the tunnel's mouth,
+  two squeaks of the chalk); the other twelve were no better than what was there.
+- **Found while looking:** an MP3 entered in its midst begins with up to a tenth of a second of silence or of something else, so every knock that was cut out of a longer recording had lost its stroke. They are read from a little before now.
+- **Checked by eyes that had not made it**, track by track against the pictures and against each other, and thirteen faults mended. The ones a player would notice: two low sounds one over the other beat against each other (a fall's own air is free of what lies under 120 Hz now, and of thirty Hz on either side of the tone);
+  the nine days of the vigil went by evenly in the ear while they ran faster and slower to the eye (they follow the same curve now: birds by day, crickets by night, far-off birds on the tenth morning); the lamps of the reading room clicked beside their own going out (each on its second and on its side); the town's
+  second and third stroke came late; the longest squeak of the chalk stood alone over everything; two scenes had used one and the same recording as if it were two.
+- **Measured.** The scenes lie between -15.9 and -27.7 LUFS as what they show asks (the Court loudest, the desk by lamplight the most quiet), none over -4 dB at its loudest, and what lies over 6 kHz is 21 to 43 dB under the whole: nothing hisses. Mixed anew from this folder all twelve come out the same to the byte.
+- **It cost about 2,000 of the author's ElevenLabs credits**: 102 takes, never more than five of one sound. What is used, and six more that may be drawn by a later mix, lies in `tools/film/sound/eleven`.
+- **What falls short.** Nobody has heard it: it was measured, looked at as pictures of its spectrum and laid against the moments of the picture, not listened to. Of the five low falls four still swell a little (by .08 to .19 of their strength, between 20 and 110 Hz), less than can be said to be a beat. The small wheel of the lantern's
+  wick has no good recording and is left quieter for it.
+
+### The films gone through once more, picture by picture (2027-01-01)
+
+Asked: "review all these and make them better in every way". All four were drawn anew, eight pictures a second, and looked through by five pairs of eyes, each with a part of its own (bodies and cloth, movement, light and matter, editing and camera, the author's own complaints one by one); three others then tried to
+refute what had been found. Of 103 findings in the opening 95 stood. What reached into every picture was mended first:
+
+- **Small lights were crosses, and slanting edges had steps.** The smoothing of edges (`shaders/filmFinish.ts` `edged`) went along the mirror image of an edge's direction, and eight pixels far: harmless on a level or upright edge, which is why nobody had seen it. Measured on shapes of which the truth is known, drawn
+  with four points to a pixel as the films are (mean error of 255): plain edges 5.8 with nothing at all, 22.4 as it was, 12.5 with the direction right and three pixels' reach; of something brighter than the print can show 23.2, 30.1 and 23.6, and there its steps are evener by a quarter. So it goes the right way now, three
+  pixels at most, and with its whole strength only where something burns; anywhere else the picture is nearly let alone.
+- **A chalk line round everything in the dissolves.** Which of two scenes goes first was asked of every single pixel's light, so each edge and each grain went at a time of its own. It is asked of patches of light and dark as broad as a hand now, and at the end all that is left goes alike (`shaders/filmJoin.ts`).
+- **A sleeve of the shot before, for a picture or two after a cut** (the desk at 7.1 s): cloth that is laid in stretches runs on a little past the end of each. Of two it is the one that has begun last (`clothTrack.ts`).
+- **The words told what was still to be seen.** "A stair going down... a key... and a tall man in a good coat" stood there whole four seconds before the stair. A sentence comes in the parts in which he says it now (`FilmWords.on`), the rest keeping its place so that nothing moves; in all four languages. And two lines are broken
+  where they are about as long as each other, so that no word stands alone.
+- **The ward:** the sleepers were told of and hardly seen. After the one face there is now the whole row of them in the moonlight, and before the tall man is seen all heads turn on their pillows to the door. The stair is 2.2 and the key 1.35 seconds long.
+- **The reading room's lamps** went out and their green shades shone on. Shade, brass and light die together, each lamp in its own time. And of the curtains beside the clock one leaf was missing: it had been laid with its back to us. They have both their sides now.
+- **Grey hair.** The strands that are laid over painted hair were made for dark heads: on the grey sleeper they lay as black scratches over his brow. They are as light as what they grow from now.
