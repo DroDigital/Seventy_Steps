@@ -223,7 +223,8 @@ export async function startLab() {
   const panel = () => [...document.querySelectorAll('[data-menu]:not([data-ghost])')].filter((p) => p.offsetParent !== null || getComputedStyle(p.closest('div[style*="z-index"]') ?? p).display !== 'none').filter((p) => p.childElementCount && p.getClientRects().length).at(-1);
   /** The choices of the open page, by the words on them. */
   const choices = () => [...(panel()?.querySelectorAll('button, input') ?? [])];
-  const find = (want) => (typeof want === 'number' ? choices()[want] : choices().find((b) => (b.textContent ?? '').toLowerCase().includes(want.toLowerCase())));
+  const plainly = (words) => words.replaceAll('\u2019', "'").toLowerCase(); // (what is shown has its apostrophes set: ui/typeset.ts)
+  const find = (want) => (typeof want === 'number' ? choices()[want] : choices().find((b) => plainly(b.textContent ?? '').includes(plainly(want))));
   const click = async (want, ms = 420) => { const b = find(want); if (!b) throw new Error(`no choice "${want}" among: ${choices().map((c) => c.textContent).join(' | ').slice(0, 600)}`); b.click(); await wait(ms); };
   const focus = async (want, ms = 260) => { const b = find(want); if (!b) throw new Error(`no choice "${want}" to focus among: ${choices().map((c) => c.textContent).join(' | ').slice(0, 600)}`); b.focus(); await wait(ms); };
   const blank = (c) => !c.width || !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v);

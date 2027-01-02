@@ -80,8 +80,9 @@ export async function stand(page, name) {
   }, { view, lens: LENS });
 }
 
-/** A lens about him, for `--near`: degrees round from before his face, metres off, metres up, where it looks (metres up him), and its width. */
-const NEAR = { front: [24, 2.5, 1.5, 1.2, 40], face: [18, 1.25, 1.35, 1.62, 34], hand: [-38, 1.3, 1.5, 1.2, 36], side: [96, 2.9, 1.1, 1.0, 40], boots: [150, 2.2, 0.7, 0.35, 40] };
+/** A lens about him, for `--close`: degrees round from before his face, metres off, metres up, where it looks (metres up him), and its width. The last three are for the ring about his feet, which is
+ * whole from a minute on and stays: ask for a second after the end (80) and it is seen as it lies there in play. */
+const NEAR = { front: [24, 2.5, 1.5, 1.2, 40], face: [18, 1.25, 1.35, 1.62, 34], hand: [-38, 1.3, 1.5, 1.2, 36], side: [96, 2.9, 1.1, 1.0, 40], boots: [150, 2.2, 0.7, 0.35, 40], ring: [180, 4.4, 2.7, 0, 52], round: [55, 6.5, 2.6, 0.2, 52], off: [140, 13, 2.2, 0.5, 50] };
 
 /**
  * Plays the scene where the page stands (`stand` and `settle` first) and holds it at each of `seconds`: `take(label)` then photographs it. What is drawn is the game's own: its lens, his body, the

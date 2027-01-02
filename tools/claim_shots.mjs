@@ -5,7 +5,7 @@
  *
  *   node tools/claim_shots.mjs <out dir> [--t 8,14,...] [--views steeple,yard,bank,shore,road,pool,quad] [--strip from,to,n] [--big 1] [--cols n] [--still]
  *        [--rest stage[:phase]] [--again seal|step] [--with '{"near":0.3}'] [--info] [--url http://127.0.0.1:5173] [--quick]
- *   node tools/claim_shots.mjs <out dir> --play 0.5,3,6,...,74.5 [--hush 2,7] [--away 30] [--close front,face,hand,side,boots [--closeat 20,50]] [--views bank]
+ *   node tools/claim_shots.mjs <out dir> --play 0.5,3,6,...,74.5 [--hush 2,7] [--away 30] [--close front,face,hand,side,boots,ring,round,off [--closeat 20,50]] [--views bank]
  *
  * It writes `<view>-<second>.png`, and those of a view on `<view>.png` with the seconds under them, as soon as the view is done: a run that dies has lost one view.
  *   --strip   a row of n pictures of one view's motion (`strip-<view>.png`), and what is counted over it (tools/claim/sheet.ts): take ten a second and more for the changes of brightness (8,10,20)

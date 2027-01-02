@@ -216,7 +216,7 @@ export const FR_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'sung.by.hymn': "Quelqu'un a chanté un cantique par-dessus, et n'en savait qu'un couplet.",
   'sung.by.street': "On appelait quelqu'un pour le souper. C'était moi.",
   'sung.by.some': "Quelqu'un a fait du bruit, et je n'ai jamais entendu la suite.",
-  'diary.title': "Extrait du carnet",
+  'diary.title': "Pages du carnet",
   'diary.open': "Relire depuis la première page",
   // what has come of it, as the Elder Sign's page says it: both roads in one form, and every figure out of the two tables (docs/OUTSIDENESS.md 7.2, 8.2; systems/signRoad.ts)
   'road.head': "CE QUI EN EST ADVENU",

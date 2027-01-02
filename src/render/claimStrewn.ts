@@ -27,7 +27,7 @@ export const LIES_ON: Partial<Record<GroundKind, { dust: number; stalks: number;
   leaves: { dust: 0.4, stalks: 1.2, leaves: 1.8, plain: 0.9 }, grass: { dust: 0.5, stalks: 0, leaves: 0, plain: 0.6 }, sand: { dust: 1.5, stalks: 0.15, leaves: 0, plain: 0.8 }, snow: { dust: 1.3, stalks: 0, leaves: 0, plain: 0.7 },
 };
 
-const COUNT = { dust: 1700, stalks: 210, leaves: 300 } as const; // on a street
+const COUNT = { dust: 1700, stalks: 300, leaves: 420 } as const; // on a street
 const FEET = 0.42; // metres about the middle with nothing in them
 const TURN = 2.399963; // the golden angle: never two in a row on one side, and never in spokes
 
