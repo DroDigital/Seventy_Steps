@@ -93,17 +93,19 @@ type Pack = 'alone' | 'three';
 
 /**
  * What an ordinary enemy's fight may cost, in bars of health, where it is first met and where it is hardest: the bands as the plan writes them. Vermin
- * have none. (2026-12-25, eased after it was played: about three fifths of what the rebalance had made them cost.)
+ * have none. (2026-12-25, eased after it was played: about three fifths of what the rebalance had made them cost. 2026-12-29, the land's rebalance,
+ * asked: "the damage output of most standard enemies is disproportionately low relative to their established lore": about twice what they cost since then,
+ * and each band has a floor now, that they may not sink back.)
  */
 export const COMMON: Readonly<Record<'lesser' | 'greater', Readonly<Partial<Record<Pack, Readonly<Record<PersonaId, readonly [number, number]>>>>>>> = {
-  lesser: { alone: { masher: [0.05, 0.3], learner: [0, 0.2], adept: [0, 0.1] }, three: { masher: [0.4, Infinity], learner: [0, 0.75], adept: [0, 0.6] } },
-  greater: { alone: { masher: [0.3, Infinity], learner: [0, 0.55], adept: [0, 0.4] } },
+  lesser: { alone: { masher: [0.13, 0.4], learner: [0.08, 0.25], adept: [0, 0.15] }, three: { masher: [0.6, Infinity], learner: [0.4, 0.85], adept: [0, 0.65] } },
+  greater: { alone: { masher: [0.4, Infinity], learner: [0.25, 0.65], adept: [0, 0.4] } },
 };
 
 /** What one of them may come to, the kinds being as unlike as they are: all of a rank together are held to the plan's. */
 export const COMMON_EACH: typeof COMMON = {
-  lesser: { alone: { masher: [0, 0.4], learner: [0, 0.3], adept: [0, 0.25] }, three: { masher: [0.1, Infinity], learner: [0, 1.3], adept: [0, 1.1] } },
-  greater: { alone: { masher: [0.1, Infinity], learner: [0, 1.1], adept: [0, 0.75] } },
+  lesser: { alone: { masher: [0, 0.45], learner: [0, 0.35], adept: [0, 0.25] }, three: { masher: [0.2, Infinity], learner: [0, 1.4], adept: [0, 1.1] } },
+  greater: { alone: { masher: [0.12, Infinity], learner: [0, 1.2], adept: [0, 0.75] } },
 };
 
 /** What a whole fight costs in bars of health: those of one who falls stand for the share of it they lasted. */
