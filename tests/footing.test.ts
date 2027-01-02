@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COLD } from '../src/data/bodyTuning';
 import type { Echo } from '../src/data/acoustics';
 import { BODY, BREATH, FOOT_GAIN, GEAR, OWN_STEPS, STEP_LAYERS, STEP_VOICE, BOARD_CREAK, FEEL } from '../src/data/footSounds';
@@ -17,6 +17,18 @@ import { kitOfRoom } from '../src/world/dungeonKit';
 import { worldLayout } from '../src/world/placements';
 import { findGap, findGround, findRoom, stride } from './footHelpers';
 import { RATE, render } from './soundRender';
+
+/**
+ * Every test draws its chances from the same seed. The steps' jitter and mood are random, and a mean over a walk's eight steps fell under
+ * its bar by luck alone in about one run of five hundred (2027-01-02, on GitHub), that of a minute's walk in one of a hundred.
+ */
+beforeEach(() => {
+  let seed = 12345;
+  vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const scaled = (sound: Sound, k: number): Sound => sound.map((l): Layer => ({ ...l, gain: l.gain * k }));
 
@@ -325,17 +337,7 @@ describe('the footsteps heard again (round 124; round 83 had them understated)',
   });
 
   it('the played steps keep to that level, the second foot of a pair lands softer, and no two are alike', () => {
-    let seed = 12345;
-    const random = vi.spyOn(Math, 'random').mockImplementation(() => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    });
-    let gains: number[];
-    try {
-      ({ gains } = walk(4.2));
-    } finally {
-      random.mockRestore();
-    }
+    const { gains } = walk(4.2);
     expect(gains.length).toBeGreaterThanOrEqual(Math.floor(42 / stepLength(4.2)) - 2);
     const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
     for (const gain of gains) {
@@ -413,9 +415,6 @@ describe('a long walk is easy on the ear without going quiet (round 124)', () =>
   });
 
   it('a minute\'s walk over one ground eases its steps toward the floor; a stop of a few seconds and the next walk is heard whole', () => {
-    let seed = 12345; // (seeded: the steps' jitter and mood are drawn by chance, and an unseeded run fell short of the bar about one time in a hundred)
-    const random = vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
-    onTestFinished(() => random.mockRestore());
     const r = rig('dunwich', 'grass', undefined, 110);
     for (let leg = 0; leg < 6; leg++) r.tick(10, 30, leg % 2 ? Math.PI : 0); // (back and forth along a run of grass, without a stop: a minute at 3 m/s)
     const grass = (ps: Played[]): number[] => ps.filter((p) => p.o.pitch === FEEL.grass!.pitch).map((p) => p.o.gain! / FEEL.grass!.gain / stepLevel(3));
