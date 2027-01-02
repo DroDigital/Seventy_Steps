@@ -13,10 +13,13 @@ import { phaseOf } from '../src/systems/clock';
 import { isSheltered, type Game } from '../src/systems/components';
 import { stepGame } from '../src/systems/game';
 import { spawnCreature } from '../src/systems/creatures';
+import type { GameEvents } from '../src/systems/gameEvents';
 import { toggleMount } from '../src/systems/mounts';
 import { snapshot } from '../src/systems/save';
+import { standsApart } from '../src/world/claimPlace';
+import { poiSitesOf } from '../src/world/poiSites';
 import { outside, until } from './claimKit';
-import { record, run } from './worldHelpers';
+import { goTo, record, run } from './worldHelpers';
 
 /**
  * When the thing in the night sky comes, and what it leaves (2027-01-02; docs/OUTSIDENESS.md 4.2, 4.3; systems/claim.ts). How it looks is tests/claimSky.test.ts', how it is played
@@ -142,6 +145,22 @@ describe('when the thing in the night sky comes', () => {
     expect(until(g, 'hush')).toBeLessThan(CLAIM_WHEN.risen + 1.1);
     until(g, 'scene');
     expect(g.overworld!.claiming!.place).not.toBeNull();
+  });
+
+  it('nobody speaks and nothing is found in it; what he stood in meanwhile he finds once it has gone', { timeout: 60_000 }, () => {
+    const g = outside();
+    const place = poiSitesOf('hub').find((s) => standsApart(s) && !g.overworld!.told.has(`poi:${s.def.id}`))!;
+    expect(claimNow(g)).toBe(true);
+    goTo(g, place.x + 1, place.z + 1, 0);
+    const said: string[] = [];
+    const loud: (keyof GameEvents)[] = ['Overheard', 'PoiFound', 'PoiAgain', 'PlaceFound', 'HouseSeen', 'WayOmen', 'Foreboding', 'CareSeen', 'Visited', 'Notice', 'QuestChanged'];
+    for (const what of loud) g.events.on(what, () => void said.push(what));
+    g.overworld!.claiming!.stops = 0; // (he stands still at once)
+    until(g, 'scene');
+    until(g, undefined, 80);
+    expect(said).toEqual([]);
+    run(g, SIM.hz);
+    expect(said).toContain('PoiFound');
   });
 
   it('nothing of it is in a save until it has been seen', () => {

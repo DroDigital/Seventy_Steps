@@ -92,7 +92,7 @@ function see(g: Game, a: ArenaPlace, me: XZ): void {
   const boss = a.bosses[0]!;
   const ow = g.overworld!;
   const key = `seen:${boss}`;
-  if (ow.told.has(key) || a.house!.gap(me) > FOUND.see) return;
+  if (ow.claiming || ow.told.has(key) || a.house!.gap(me) > FOUND.see) return; // (nor while the thing in the night sky comes: claim.ts)
   ow.told.add(key);
   const h = ARENA_HOUSES[boss]!;
   g.events.emit('HouseSeen', { boss, name: h.name, line: h.line });

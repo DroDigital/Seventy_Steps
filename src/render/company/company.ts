@@ -17,6 +17,7 @@ import { createSameWay } from './goesTheSameWay';
 import { BIRDS } from './birds';
 import { createKitten, type KittenView } from './kitten';
 import { createMidst, type MidstView } from './midst';
+import { createParcelView } from './parcel';
 import { createThings } from './things';
 import { createWindowSigns, type WindowSigns } from './windowSigns';
 
@@ -42,6 +43,7 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
   const sameWay = __DEMO__ ? null : createSameWay(scene, g); // (the demo has no Mountains)
   const things = createThings(scene, g);
   const midst = createMidst(scene, g, (seconds) => sound.purrs(seconds));
+  const parcel = createParcelView(scene, g);
   const sight = new Sight(g);
   const eye = new THREE.Vector3();
   let falls = false; // something is about to be knocked over, as soon as it is somewhere
@@ -100,6 +102,7 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
     at: () => windows.at() ?? sameWay?.at() ?? null,
     update(camera, time, seen) {
       eye.setFromMatrixPosition(camera.matrixWorld);
+      parcel(seen);
       BIRDS.hold = birdsHold(g);
       midst.update(camera, time, seen);
       kitten.update(camera, time, seen && !midst.on());

@@ -34,7 +34,7 @@ export const nextOmen = (g: Game): Omen | undefined => OMENS.find((o) => !g.over
 /** Every step: when the time is come, out of doors and at peace in the waking world, the next of them is heard. */
 export function hookSystem(g: Game): void {
   const ow = g.overworld;
-  if (!ow || g.frame % 60 !== 0) return;
+  if (!ow || ow.claiming || g.frame % 60 !== 0) return;
   if (g.player.cycle > 0 && g.frame / SIM.hz > 20 && !ow.told.has('ng:hint')) { // a second journey: what is changed, said once
     ow.told.add('ng:hint');
     g.events.emit('Notice', { text: t('n.journey', { n: g.player.cycle + 1 }), mark: 'moon' });

@@ -52,7 +52,7 @@ export const CUES: Handlers = {
   LockChanged: (e) => (e.target !== null ? inside('lock') : null),
   SanityBandChanged: (e) => inside(bandIndex(e.to) <= bandIndex(e.from) ? 'better' : e.to === 'uneasy' ? 'worse' : 'cracks'), // (at Fractured and at Unmoored the glass over the dial's eye breaks)
   SanityLost: (e) => ({ sound: 'slip', at: null, gain: Math.min(1, 0.45 + e.amount / 20) }),
-  InsightChanged: (e) => (e.change > 0 && e.cause !== 'load' && e.cause !== 'debug' ? inside('insight') : null),
+  InsightChanged: (e) => (e.change > 0 && e.cause !== 'load' && e.cause !== 'debug' && e.cause !== 'night' ? inside('insight') : null), // (what the night sky gave is known without a chime: nothing follows its last star but one cricket)
   FirstSight: (e) => (e.sanity > 0 ? { sound: 'sight', at: null, pitch: Math.max(0.5, 1.1 - e.sanity / 40) } : null), // the greater the horror, the lower
   Discovered: () => inside('found'),
   HouseSeen: () => inside('place'), // a horror's house come within sight (round 63)

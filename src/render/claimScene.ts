@@ -41,10 +41,11 @@ const LEANT = 7;
 const ASKS: readonly Key[] = [[CLAIM_AWAY.from, 0], [CLAIM_AWAY.from + 1, 1], [21, 1], [24, 0.3], [STOPS - 1.6, 0.3], [STOPS - 0.4, 0]];
 
 /**
- * The light on him when all of them have turned to him, and on nothing else: it comes from where the point is, and ends short of the ground he stands on. `over` and `before`: metres from his
- * crown to where it hangs.
+ * The light on him when all of them have turned to him, and on nothing else: it comes from straight above, for they are everywhere, and ends short of the ground he stands on. So it lies on his
+ * hat and his shoulders, where the lens behind him sees it, and in the hand that he holds open (past the brim, whose shade his face keeps). `over` and `before`: metres from his crown to
+ * where it hangs (2027-01-02: it hung before him, and from behind he was as dark as the land).
  */
-const ON_HIM = { at: [[61.3, 0], [64, 1], [68.4, 1], [70.6, 0]] as readonly Key[], over: 0.66, before: 0.62, crown: 1.7, reach: 2.1, power: 1.7, spared: 0.4 } as const;
+const ON_HIM = { at: [[61.3, 0], [64, 1], [68.4, 1], [70.6, 0]] as readonly Key[], over: 0.95, before: 0.17, crown: 1.7, reach: 2.5, power: 3.3, spared: 0.4 } as const;
 
 /** The ring comes with the breath, from his feet outward, in the dark (claimRing.ts); behind the back of whoever looks away it is there by the time he looks down. */
 const RING: readonly Key[] = [[BREATH, 0], [BREATH + 1.5, 1]];

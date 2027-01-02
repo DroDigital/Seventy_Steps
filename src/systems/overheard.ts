@@ -35,7 +35,7 @@ function nameOver(g: Game, id: string): string | undefined {
 /** Every HEARD.look frames: the nearest person within earshot and sight who has a line not yet overheard says it. */
 export function overheardSystem(g: Game): void {
   const [ow, c] = [g.overworld, g.ecs.c];
-  if (!ow || g.frame % HEARD.look !== 0 || g.frame - ow.heardAt < HEARD.every) return;
+  if (!ow || ow.claiming || g.frame % HEARD.look !== 0 || g.frame - ow.heardAt < HEARD.every) return; // (nobody says anything while the thing in the night sky comes: claim.ts)
   if (g.player.listening !== null || c.dead.has(g.player.id) || (c.health.get(g.player.id)?.hp ?? 0) <= 0 || engagedFights(g).length || hunted(g)) return;
   if (g.frame - placeSpoke(g) < MUTTER.afterPlace * SIM.hz) return;
   const me = c.transform.get(g.player.id)!.pos;

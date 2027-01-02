@@ -102,7 +102,7 @@ export function createHints(g: Game): Hints {
     hint('boss');
     for (const id of bossHints(g, e.entity)) hint(id);
   });
-  g.events.on('InsightChanged', (e) => e.change > 0 && e.cause !== 'load' && hint('insight'));
+  g.events.on('InsightChanged', (e) => e.change > 0 && e.cause !== 'load' && e.cause !== 'night' && hint('insight')); // (not behind the thing in the sky: with the next)
   hint('move');
   hint('lead');
   let watched = -Infinity;

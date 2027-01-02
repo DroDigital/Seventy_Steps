@@ -7,7 +7,7 @@
  *        [--gain 1] [--crop 1] [--info] [--url http://127.0.0.1:5173] [--quick] <kind>:<x>:<z>[:<yaw>] ...
  *
  * `kind`: one of data/companyStirs.ts's, `sign` for the moment at the Elder Sign, `midst` for the cats about him there (`midstagain`: as it is the second time), `street` for the street of
- * candles (with `--walk 1`), or `none`. `x`, `z`: the world's metres, `yaw` degrees. It writes `<kind>-<n>.png` and the row as `<kind>.png`.
+ * candles (with `--walk 1`), `parcel` for what is put by for him at the sign near by, or `none`. `x`, `z`: the world's metres, `yaw` degrees. It writes `<kind>-<n>.png` and the row as `<kind>.png`.
  *   --step    how many names stand by him (2 to 5)       --walk    the share of the time he walks on, and stands the rest (0: he stands)
  *   --view    the game's own lens; `near`, `side`: close to whoever came; `top`: from above        --foe   one of that kind before him, which has not seen him
  *   --info    the draws and triangles of a frame with them and without, and what it is doing at each picture
@@ -65,7 +65,7 @@ try {
     const original = cam.updateMatrixWorld.bind(cam);
     const where = cam.getWorldPosition.bind(cam);
     const aim = () => {
-      const k = window.life.company.kitten.now() ?? window.life.company.at?.();
+      const k = window.__thing ?? window.life.company.kitten.now() ?? window.life.company.at?.();
       if (!window.__view || !k) return null;
       const p = g.ecs.c.transform.get(g.player.id).pos;
       const a = Math.atan2(p.x - k.x, p.z - k.z) + (window.__view === 'side' ? 1.4 : 0.5);
@@ -117,6 +117,15 @@ try {
       if (kind === 'street') {
         g.overworld.told.delete('company:candles');
         return 'the street of candles, as he walks';
+      }
+      if (kind === 'parcel') {
+        const { worldLayout } = await import('/src/world/placements.ts');
+        const { leaveParcel, parcelNow } = await import('/src/systems/parcel.ts');
+        const p = g.ecs.c.transform.get(g.player.id).pos;
+        const near = (s) => Math.hypot(s.x - p.x, s.z - p.z);
+        leaveParcel(g, worldLayout().signs.reduce((a, b) => (near(b) < near(a) ? b : a)));
+        window.__thing = parcelNow(g).at;
+        return 'a parcel at the sign';
       }
       if (kind.startsWith('midst')) {
         window.life.company.films(window.cinema);

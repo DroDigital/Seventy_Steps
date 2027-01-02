@@ -97,7 +97,7 @@ function setDown(g: Game, s: PoiSite): void {
 
 export function poiSystem(g: Game): void {
   const ow = g.overworld;
-  if (!ow || g.frame % POI.every) return;
+  if (!ow || ow.claiming || g.frame % POI.every) return; // (what he stands in when the thing in the night sky comes he finds once it has gone: claim.ts)
   const p = g.ecs.c.transform.get(g.player.id)?.pos;
   const region = p ? realmAt(p.x, p.z)?.id : undefined;
   if (!p || !region || (g.ecs.c.health.get(g.player.id)?.hp ?? 0) <= 0) {
