@@ -60,5 +60,5 @@ export const HOLD_COILS: Readonly<Record<string, readonly HoldCoil[]>> = {
     { ...BRAID, from: 'R', turns: 1.7, height: [0.22, 0.02], off: 0 },
     { ...BRAID, from: 'L', turns: 1.45, height: [0.22, 0.1], off: 0.03 },
   ],
-  martin_rope: [{ from: 'L', root: 0.066, thick: 0.042, turns: 2.4, height: [0, 0.2], off: 0, strands: 3, twist: 40, tint: [[0.05, 0.08, 0.08], [0.16, 0.21, 0.2]], tapers: 0.05, free: 0.07, crawls: 0, stirs: 0 }],
+  martin_rope: [{ from: 'L', root: 0.066, thick: 0.042, turns: 2.4, height: [0, 0.2], off: 0, strands: 3, twist: 40, tint: [[0.07, 0.11, 0.11], [0.23, 0.3, 0.28]], tapers: 0.05, free: 0.07, crawls: 0, stirs: 0 }],
 };

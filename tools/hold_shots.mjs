@@ -3,7 +3,8 @@
  * go. Needs Playwright with a Chromium (`PLAYWRIGHT_MODULE`, `CHROMIUM`, as tools/fx_shots.mjs) and the dev server (`npm run dev`); `FX_PAGE` keeps the page between runs (tools/fx_page.mjs).
  *
  *   node tools/hold_shots.mjs <out dir> <grab>[,<grab>...]|lesser|greater|horror|all
- *     --views left,right,full   from his left, from his right (both near him), or the whole of what has him; also front (over its shoulder, at his face) and back
+ *     --views left,right,full   from his left, from his right (both near him), or the whole of what has him; also front (over its shoulder, at his face), back, and
+ *                               game: what the player sees, through the game's own camera
  *     --frames 0,8,30,60,100    frames since he was caught
  *     --after 4,16,40           frames since it let him go: at the hold's own end, or where he tore free (`--torn 70`: he wrenches at it from there on)
  *     --wrench                  he fights it all the while (the grip does not break)
@@ -100,7 +101,7 @@ const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
     const round = Math.atan2(it.pos.x - me.pos.x, it.pos.z - me.pos.z) + { left: 1.35, right: -1.35, front: 0.55, back: 2.6, full: 1.15 }[view];
     const d = (view === 'full' ? Math.max(3.6, b.height * 1.5 + b.radius * 1.5) : 2.7) * look.far;
     const aim = view === 'full' ? Math.max(1, b.height * 0.5) : 1.05 + up;
-    window.__eye = { pos: [on.x + Math.sin(round) * d, me.pos.y + aim + d * 0.13, on.z + Math.cos(round) * d], at: [on.x, me.pos.y + aim, on.z], fov: 42 };
+    window.__eye = view === 'game' ? null : { pos: [on.x + Math.sin(round) * d, me.pos.y + aim + d * 0.13, on.z + Math.cos(round) * d], at: [on.x, me.pos.y + aim, on.z], fov: 42 };
     await window.__see(1);
     const src = window.pipeline.shot();
     const cv = Object.assign(document.createElement('canvas'), { width: Math.round(400 * look.zoom), height: Math.round(225 * look.zoom) });
