@@ -46,6 +46,7 @@ export interface Press {
   firm?: number; // how trodden it leaves it (1)
   rough?: number; // how broken its edge is, metres
   clods?: number; // metres across the lumps its lip lies in (none: loose crumbs)
+  old?: boolean; // it was there before all else (render/snowTrail.ts): nothing of it goes through what has been pushed up, or has fallen, since
 }
 
 /** A rectangle of a layer of the texture that has changed. */
@@ -202,6 +203,7 @@ export class SnowField {
             p ??= this.piece(tx, tz);
             const at = (j - tz * T) * T + (i - tx * T);
             const was = p.h[at]!;
+            if (s.old && (was < 0 || p.loose[at]! > 90)) continue;
             let is = was;
             if (d > was + LEAST) {
               is = d;

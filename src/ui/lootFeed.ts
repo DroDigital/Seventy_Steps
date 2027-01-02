@@ -19,6 +19,7 @@ import { SIGNS, type SignName } from './signs';
 
 export const LOOT_SIGN: Readonly<Record<LootId, SignName>> = {
   reagent: 'reagent', laudanum: 'laudanum', oil: 'oil', rounds: 'rounds', copper: 'salts', verdigris: 'salts', potash: 'salts',
+  leech: 'oiled', aconite: 'oiled', phosphorus: 'oiled', rime: 'oiled', moontree: 'oiled',
   olibanum: 'lantern', petrol: 'lantern', sanctuary: 'lantern', river: 'lantern', ghazi: 'lantern', dothur: 'lantern',
   gold: 'coins', ruby: 'ruby', leaf: 'leaf', star_stone: 'stone', shard: 'shard',
 };

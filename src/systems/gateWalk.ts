@@ -172,7 +172,7 @@ function holdAt(g: Game): void {
 /** One step, after movement: a free investigator on foot who has just stepped into a gate's veil is drawn on into it; one held from it is told why. */
 export function gateStepSystem(g: Game): void {
   const p = g.player;
-  if (!g.overworld || g.cutscene || p.gatePass || p.fogPass || p.falling) return;
+  if (!g.overworld || g.cutscene || p.gatePass || p.fogPass || p.falling || p.held) return; // (dragged across a veil is no step into it)
   const c = g.ecs.c;
   if (c.actor.get(p.id)?.move === 'death' || (c.health.get(p.id)?.hp ?? 0) <= 0) return;
   const tr = c.transform.get(p.id)!;
