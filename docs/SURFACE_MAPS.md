@@ -1,5 +1,9 @@
 # Surface relief maps: Phase 1 audit (2026-12-20)
 
+> **Since then (2026-12-31).** The open land's grounds are photographed now, and not painted: 1,024 texels to a tile of four metres, each with its height in its own file
+> (docs/GROUNDS.md), and they and their relief are read smoothly, where D3 below chose a facet to a texel: that is still so of all that is painted. Where this audit says that all the world's surfaces are procedural, that the ground has 32 texels to the metre, or what its grounds' forms are made from, it says what was so on
+> 20 December. The relief itself works as told here: a photographed ground's form is read from its file where a painted one's came from what it was painted with.
+
 This audit covers adding height, normal and cavity-AO data to the world's procedural textures. It is read-only: no code was changed. Measurements came from Node (Vitest) and from the running game in Chromium SwiftShader (`?fresh&debug`, 640 × 360) at `53194d4`. File references are `path:line` at that commit.
 
 ## Corrections to the brief
@@ -640,6 +644,9 @@ What the engine does in the worker, without the rule and with it (Node, the code
 `?debug`: `window.near` (`stats`; `hold(false)` shows the flat faces, `hold(true)` the displaced; `finish()` makes the whole field at once and says when; `clear()` begins it again). Tests: `displaceMesh` (what a mesh is made of), `nearEngine` (that every point two cells share is one point, for grids of any fineness, and that a picture taken in steps is the one taken at once), `nearField` (the scene's side: what is taken, dropped, cut and grown) `nearReliefWebGL` (drawn: the notches of an edge, no pixel seen through, off the same to the bit) and `nearPlaceWebGL` (drawn: each point of a wall where the flat wall has it, on a card that cannot unpack sixteen-bit shares too).
 
 # The open land's grounds painted anew (2026-12-23)
+
+**Since 2026-12-31 the realms wear photographed grounds instead (docs/GROUNDS.md).** What is told here is still so of the painted ones: they are what stands in for a photograph until its file has
+come, the snow is one of them, and so are the sinew of the Black Wood and the flags of the outer places' roads. The table says where each *was* worn.
 
 The eight natural grounds (grass, dirt, mud, rot, sand, snow, gravel, leaves) are 256 texels a side, 64 to the metre, twice a wall's, and are
 painted thing over thing (`render/groundPaint.ts`): the soil, then every blade, stone, leaf and flake on it, each laying its colour and its

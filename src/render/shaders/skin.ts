@@ -28,6 +28,7 @@
  *     texture of their offsets (`uMorphs`, under `SKIN_MORPHS_MORE`, the vertex's place in it `aMorphAt`)
  *   texels 36, 37: the light a body carries in a thing of its own: its colour at its brightness and how far its nimbus is up; where it is from the
  *     body's place, and how big (`SKIN_GLEAM`: shaders/gleam.ts, 2026-12-24)
+ *   texels 38, 39: how far each of the five afflictions has it (`SKIN_AIL`: shaders/ailed.ts, 2026-12-29)
  * A bone whose clip swells it (a track of kind `scale`: tools/creatures/scales.py; under `SKIN_SCALES`) has two texels more: its swell
  * along the rest axes, and where that swell leaves its joint ((1 - swell) x its joint), so the point it carries is swollen about its
  * joint before it is turned (2026-12-12; a bone was a turn and a place, its size the body's).
@@ -39,7 +40,7 @@ import { DEATH_MODEL_FRAG, DEATH_MODEL_VERT } from './deathModel';
 import { GLOBE_FRAG_HEAD, GLOBE_VERT, GLOBE_VERT_HEAD } from './globes';
 import { WHIRL_FRAG_HEAD, WHIRL_VERT, WHIRL_VERT_HEAD } from './whirl';
 import { PRISM_FRAG_HEAD } from './prism';
-import { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from './skinRow';
+import { SKIN_AIL, SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from './skinRow';
 
 const glf = (n: number): string => n.toFixed(4);
 
@@ -442,6 +443,9 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
       col = mix(col, meat * lightOn, smoothstep(0.02, 0.22, vCut));
     }
 #endif
+    vec4 ailA = texelFetch(uBones, ivec2(${SKIN_AIL}, woundRow), 0); // what ails it (shaders/ailed.ts)
+    float ailMad = texelFetch(uBones, ivec2(${SKIN_AIL + 1}, woundRow), 0).x;
+    if (ailA.x + ailA.y + ailA.z + ailA.w + ailMad > 0.004) col = ailed(col, lit, n, toEye, vRest, uBodyScale, ailA, ailMad, uGore);
     if (uModelRim > 0.0) { // an eldritch form: a cold violet and corpse-teal clinging to its edges, breathing
       float drift = vnoise(vWorld.xy * 3.1 + vec2(sin(uTime * 0.3), -uTime * 0.45));
       float rim = smoothstep(0.45, 0.95, 1.0 - max(dot(n, toEye), 0.0)) * (0.42 + 0.58 * drift);

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
-import type { renderHalo } from './renderHalo';
+import type { gradedGlow, renderHalo } from './renderHalo';
 
 // 2026-12-23, a lamp's glow in WebGL: a halo is a flat disc, and what stood within its glow was cut by it in a hard line (a lighthouse's gallery, seen from under it). As fireWebGL.test.ts.
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((p) => existsSync(p));
@@ -32,6 +32,11 @@ it.skipIf(!chrome && !process.env.CI)('a halo is whole on the wall its lamp hang
     expect(Math.max(...r.slope)).toBeGreaterThan(0.3 * peak); // (and it is not gone from it)
     const [from, to] = [34, 45]; // the slab's near face (0.02 m to a pixel about the origin, and it is 0.85 m nearer): the ball ends all but a hand's breadth before it
     expect(Math.max(...r.slab.slice(from, to))).toBeLessThan(0.1 * Math.max(...r.alone.slice(from, to)));
+    const g = await page.evaluate<ReturnType<typeof gradedGlow>>('fixture.gradedGlow()');
+    const warm = (c: number[]): number => c[1]! / c[0]!; // (how much green to its red: 0.72 in the lamp itself; a realm's red may take some of it, and never add any)
+    for (const on of ['wall', 'person'] as const) expect(warm(g[on]), `on a ${on}: ${g[on].map((v) => v.toFixed(2)).join(' ')}`).toBeLessThan(warm(g.lamp) + 0.03);
+    expect(warm(g.person)).toBeGreaterThan(0.35); // (and it is the lamp's colour still)
+    expect(errors).toEqual([]);
   } finally {
     await browser.close();
   }
