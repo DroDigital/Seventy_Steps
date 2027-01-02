@@ -36,3 +36,4 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - docs committed; v9 measure running (all.sh pids m.ts), then tests halves, bands
 - comesDown now only for bodies that hover/are aloft (the_outsider's lunge had changed: bands.test seed 5 won by masher); hb.log = test half b, had 3 fails (mountModels timeout?, mountStep 'grey', outsider)
 - v9 measured (sum.py b6 v8 v9; 133 later blows now in it). col/mend/b0.jsonl = built src with the new measure, to split 'later blows' from 'my rules'. ha.log = half a of tests
+- ha.log: 1803 passed. v9 showed 'press' up: causes found & mended: (a) marked ground let thin limbs by for one who presses IN -> only when away; (b) settles + push flipping between two hands (.14 m to and fro for 30 frames, black_man choke) -> h.torn: seek nearest free place. n2/n3.jsonl = re-measure

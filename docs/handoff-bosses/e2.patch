@@ -2373,24 +2373,62 @@ index 95acd6331..e3f485b19 100644
    out.round = (yaw * Math.sign(clip.stride || 1)) / out.rate;
  }
 diff --git a/src/render/models/life/withdraw.ts b/src/render/models/life/withdraw.ts
-index e8dba00c4..e939b86db 100644
+index e8dba00c4..def9ddb61 100644
 --- a/src/render/models/life/withdraw.ts
 +++ b/src/render/models/life/withdraw.ts
-@@ -143,10 +143,10 @@ export function layShrunk(d: Withdrawn, model: CreatureModel, pose: Pose, stands
+@@ -26,6 +26,7 @@ export interface Withdrawn {
+   stays: Float32Array;
+   live: Set<number>; // the runs that are drawn back at all
+   asked: (MotionShrinks | null)[]; // of each run: how it shrinks, or starts out of the body
++  buds: Int8Array; // and which it does, as it was when it was struck: 1 a bud that starts out, -1 a limb that is drawn in (nought: not asked yet)
+   short: Float32Array; // how far each bone is about that (1: all the way)...
+   slides: Float32Array; // ...how fast that changes...
+   goal: Float32Array; // ...and what it comes to
+@@ -50,7 +51,7 @@ export function withdrawnOf(model: CreatureModel, regions: readonly Region[]): W
+     while (joints[0] !== root) joints.unshift(model.bones[joints[0]].parent);
+     return { joints, of: regions[root].of };
+   });
+-  return { runs, by, off: new Float32Array(n * 3), v: new Float32Array(n * 3), to: new Float32Array(n * 3), waits: new Float32Array(n), stays: new Float32Array(n), live: new Set(), asked: runs.map(() => null), short: new Float32Array(n), slides: new Float32Array(n), goal: new Float32Array(n) };
++  return { runs, by, off: new Float32Array(n * 3), v: new Float32Array(n * 3), to: new Float32Array(n * 3), waits: new Float32Array(n), stays: new Float32Array(n), live: new Set(), asked: runs.map(() => null), buds: new Int8Array(runs.length), short: new Float32Array(n), slides: new Float32Array(n), goal: new Float32Array(n) };
+ }
+ 
+ /** The limb that `bone` is of draws back from a blow at `at` that drove `way`, `much` against a plain one, and `shrinks` as its data has it, `whole` of that (1: all of it); `time`: what its size takes, against a man. */
+@@ -120,7 +121,9 @@ export function layWithdrawn(d: Withdrawn, lay: Lay, dt: number, amount: number,
+       if (Math.abs(d.short[j]) > 1e-3) any = true;
+       else if (d.stays[j] <= 0) d.goal[j] = d.short[j] = d.slides[j] = 0;
+     }
+-    if (!any) d.live.delete(k);
++    if (any) continue;
++    d.live.delete(k);
++    d.buds[k] = 0;
+   }
+ }
+ 
+@@ -137,16 +140,18 @@ export function layShrunk(d: Withdrawn, model: CreatureModel, pose: Pose, stands
+     const { joints } = d.runs[k];
+     const { starts = 0 } = d.asked[k] ?? {};
+     if (!d.asked[k] || stands(joints[0])) continue;
++    const size = (j: number): number => Math.max(1e-3, (pose.scl[j * 3] + pose.scl[j * 3 + 1] + pose.scl[j * 3 + 2]) / 3);
++    d.buds[k] ||= size(joints[0]) < starts ? 1 : -1; // (once, and not in every picture: a limb that swells and sinks past that size in its clip was all out in one of them and half drawn in in the next)
+     for (let i = 0; i < joints.length; i++) {
+       const j = joints[i];
+       const o = j * 3;
        if (Math.abs(d.short[j] * amount) < 1e-3) continue;
-       const small = Math.max(1e-3, (pose.scl[o] + pose.scl[o + 1] + pose.scl[o + 2]) / 3);
+-      const small = Math.max(1e-3, (pose.scl[o] + pose.scl[o + 1] + pose.scl[o + 2]) / 3);
++      const small = size(j);
        let nearer = 0; // what hangs from it, of how far that is off
-+      let grows = 0; // and how much further off than that, of how far it is when it is whole
-       if (small < starts) {
+-      if (small < starts) {
 -        const by = 1 + ((starts - small) * d.short[j] * amount) / small;
 -        for (let c = 0; c < 3; c++) pose.scl[o + c] *= by;
 -        nearer = 1 - by;
-+        grows = (starts - small) * d.short[j] * amount;
++      let grows = 0; // and how much further off than that, of how far it is when it is whole
++      if (d.buds[k] > 0) {
++        grows = Math.max(0, starts - small) * d.short[j] * amount;
 +        for (let c = 0; c < 3; c++) pose.scl[o + c] *= 1 + grows / small;
        } else {
          nearer = shortOf(d, j) * amount;
          const [a, b] = i + 1 < joints.length ? [model.bones[j].at, model.bones[joints[i + 1]].at] : [model.bones[Math.max(0, model.bones[j].parent)].at, model.bones[j].at];
-@@ -159,7 +159,12 @@ export function layShrunk(d: Withdrawn, model: CreatureModel, pose: Pose, stands
+@@ -159,7 +164,12 @@ export function layShrunk(d: Withdrawn, model: CreatureModel, pose: Pose, stands
        }
        for (let n = j + 1; n < model.bones.length; n++) {
          if (model.bones[n].parent !== j) continue;
@@ -2404,6 +2442,13 @@ index e8dba00c4..e939b86db 100644
        }
      }
    }
+@@ -168,5 +178,6 @@ export function layShrunk(d: Withdrawn, model: CreatureModel, pose: Pose, stands
+ export function stillWithdrawn(d: Withdrawn): void {
+   d.live.clear();
+   d.asked.fill(null);
++  d.buds.fill(0);
+   for (const v of [d.off, d.v, d.to, d.waits, d.stays, d.short, d.slides, d.goal]) v.fill(0);
+ }
 diff --git a/src/render/models/modelPlayer.ts b/src/render/models/modelPlayer.ts
 index 58bfd70db..501af2352 100644
 --- a/src/render/models/modelPlayer.ts
