@@ -33,6 +33,8 @@ LIGHT = 0.6, 1.9  # how many times darker or lighter than its painter's page a p
 SHADE = (0.035, 0.08), (0.6, 1.1)  # how far a place's hue and (in the logarithm) its light may go from the first colour to the second and it still be only a
 # shadow or a gleam that has fallen on it, a hollow cheek or a crease: from the one to the other of each it becomes a thing of its own colour
 BLOCK = 16  # texels: a picture is cut at whole blocks of a JPEG's
+WITHIN = np.array([(1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4), (4, 4, 1), (1, 4, 4), (4, 1, 4)], float)
+WITHIN /= WITHIN.sum(1, keepdims=True)  # the places in a triangle that tell whether a nearer level wears what it lies on
 STRANDS = 90, 0.015, 0.7, (0.62, 1.30)  # of what turns wholly: one part of how many of the picture's side is "about" a texel, how much light is added to both, how much of their share is kept, and between which
 
 
@@ -45,6 +47,36 @@ def _painted(mod, sk, lod, corners, at, size, skins):
             out[s][y:y + h, x:x + w] = ink[s] / 255.0
         on[y:y + h, x:x + w] = True
     return out, on
+
+
+def _besides(at, on):
+    """Which triangles at `at` ((T, 3, 2), texels right and down) lie in part where `on` (h, w) is not set."""
+    x, y = np.moveaxis(np.einsum('sk,tkd->tsd', WITHIN, at), -1, 0).astype(int)
+    return ~on[np.clip(y, 0, on.shape[0] - 1), np.clip(x, 0, on.shape[1] - 1)].all(1)
+
+
+def _by_levels(mod, sk, lods, worn, some, at, size, skins):
+    """As `_painted`, of the triangles `some[k]` of every level k, at `at[k]`: a farther level is painted only where no nearer one wears the picture, for what is laid
+    anew of it (wear_anew.py), and what is cut otherwise, lies in places of its own. Returns the colours, the texels painted, those the body wears, and which triangles of each level it took."""
+    asks = getattr(mod, 'ASKS', ())
+    out, on, used, taken = None, None, np.zeros((size[1], size[0]), bool), []
+    for w, l, mine, here in zip(worn, lods, some, at):
+        few = np.flatnonzero(_besides(here, used))
+        taken.append(few)
+        if not len(few):
+            continue
+        inks, where = _painted(mod, sk, l, wear_paint.corners_of(w, l, mine[few], asks), here[few], size, skins)
+        wears = wear_paint.covered(here[few], size)
+        if out is None:
+            out, on = inks, where
+        else:
+            far = distance_transform_edt(~wears)
+            new = where & (far <= PAD) & (far < distance_transform_edt(~used))
+            for s in skins:
+                out[s][new] = inks[s][new]
+            on = on | new
+        used |= wears
+    return out, on, used, taken
 
 
 def _larger(a, size):
@@ -100,31 +132,30 @@ def _box(where):
 
 def second(mod, sk, lods, worn, places, sheet, piece, skins, says):
     """Lays the other skins' pictures on `sheet`; `piece`: which of its pieces each source is; `says`: the creature's `<id>_wear.py`. Returns what was made."""
-    shown, repainted = getattr(says, 'SHOWN', skins[0]), getattr(says, 'REPAINTED', ())
-    w, l, made = worn[0], lods[0], []
-    whose = np.where(w.apart, len(sheet.pieces) - 1, piece[np.maximum(w.source, 0)])
+    shown, repainted, made = getattr(says, 'SHOWN', skins[0]), getattr(says, 'REPAINTED', ()), []
+    whose = [np.where(w.source < 0, -1, np.where(w.apart, len(sheet.pieces) - 1, piece[np.maximum(w.source, 0)])) for w in worn]
     for k, p in enumerate(list(sheet.pieces)):
-        some = np.flatnonzero((w.source >= 0) & (whose == k))
-        if not len(some):
+        some = [np.flatnonzero(of == k) for of in whose]
+        if not sum(len(mine) for mine in some):
             continue
-        corners = wear_paint.corners_of(w, l, some, getattr(mod, 'ASKS', ()))
         for skin in [s for s in skins if s != shown]:
             whole = skin in repainted
             size = tuple(p['size']) if whole else tuple(int(v) // 2 for v in p['size'])
-            at = (places[0][some] - p['at']) * (size[0] / p['size'][0])
-            inks, on = _painted(mod, sk, l, corners, at, size, [skin] if whole else [shown, skin])
+            at = [(here[mine] - p['at']) * (size[0] / p['size'][0]) for here, mine in zip(places, some)]
+            inks, on, used, taken = _by_levels(mod, sk, lods, worn, some, at, size, [skin] if whole else [shown, skin])
             if whole:
                 out, where = inks[skin][..., :3], on
             else:
                 was = np.asarray(wear_sheet.picture(p['texture']), np.float32) / 255
-                got = turned(was, inks[shown], inks[skin], on & wear_paint.covered(at, size), getattr(says, 'WHOLLY', {}).get(skin))
+                got = turned(was, inks[shown], inks[skin], on & used, getattr(says, 'WHOLLY', {}).get(skin))
                 over = getattr(says, 'OVER', {}).get(skin)
                 if got is None and over is None:
                     continue
                 out, where = got or (was, np.zeros(was.shape[:2], bool))
                 if over:
-                    had = out
-                    out = over(out, *wear_lit._lying(w.pos[some], w.nrm[some], places[0][some] - p['at'], tuple(p['size'])))
+                    had, few = out, [mine[those] for mine, those in zip(some, taken)]
+                    pos, nrm, lies = (np.concatenate([v[those] for v, those in zip(all_of, few)]) for all_of in ([w.pos for w in worn], [w.nrm for w in worn], places))
+                    out = over(out, *wear_lit._lying(pos, nrm, lies - p['at'], tuple(p['size'])))
                     where = where | (np.abs(out - had).max(-1) > 1 / 255)
             x, y, bw, bh = _box(where)
             name = f'{p["texture"]}_{skin}'
