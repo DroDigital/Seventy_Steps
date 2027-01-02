@@ -173,7 +173,9 @@ export function createSkyMap(half: boolean): SkyMap {
   const at = new THREE.Vector3(1e9, 0, 0);
   let [frame, drawn, soon, part] = [0, -1e9, 0, 9]; // (`part`: how far the making of it has come)
   const speck = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)).setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
-  const ahead = new THREE.Scene().add(...[solid, leaves, land].map((m) => new THREE.Mesh(speck, m)), new THREE.InstancedMesh(speck, solid, 1), new THREE.InstancedMesh(speck, leaves, 1));
+  const tinted = new THREE.InstancedMesh(speck, solid, 1); // (2027-01-02: a crowd whose each has a tint, what was sculpted and the chips of a blow, is drawn here too, by a program of its own)
+  tinted.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
+  const ahead = new THREE.Scene().add(...[solid, leaves, land].map((m) => new THREE.Mesh(speck, m)), new THREE.InstancedMesh(speck, solid, 1), tinted, new THREE.InstancedMesh(speck, leaves, 1));
 
   const seen = [[CASTER, solid], [FOLIAGE_CASTER, leaves], [LAND_CASTER, land]] as const;
   /** Sets the eye over a place. */

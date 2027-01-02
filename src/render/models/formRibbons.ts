@@ -2,8 +2,8 @@
  * The bodiless plan's ribbons (docs/CREATURE_MODELS.md, "The formats": `form`), laid out from the file: each ribbon is rows of two
  * points that ride their bones (tools/creatures/formkit.py), and here each row pair is joined by two triangles into a strip the
  * world's material skins as it skins a body (shaders/skin.ts, `CREATURE_FORM`). What a strip is drawn with beside a body's
- * attributes is `form`: how much of it is there (its veil), how far along its strip, and a seed of its own, so two layers are not
- * dithered by one pattern. Its normal is the strip's own at rest; the shader turns it to the eye (a veil has two faces). A body may
+ * attributes is `form`: how much of it is there (its veil), how far along its strip, and a seed of its own, so no two fray or
+ * stir alike. Its normal is the strip's own at rest; the shader turns it to the eye (a veil has two faces). A body may
  * have a form's veils over its mesh (`hasVeils`), laid out the same way. Pure.
  */
 

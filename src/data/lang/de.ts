@@ -2,6 +2,7 @@
 
 import type { Key } from './en';
 import { DE_KEEPSAKES } from './keepsakes/de';
+import { DE_AILS } from './ails/de';
 import { DE_COOP } from './coop/de';
 import { DE_LOOT } from './loot/de';
 import { DE_OILS } from './oils/de';
@@ -467,7 +468,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'hint.transfer': "Öffnet an einem Ältesten Zeichen Waffen und wählt Verstärkung versetzen. Das Versetzen von Stufen kostet Echos und kann Splitter erfordern. Für die direkte Verstärkung braucht ihr Sternsteine oder Splitter.",
   'hint.gun': "{shoot} feuert den Revolver. Er fasst sechs Patronen, {reload} lädt ihn aus eurer Reserve. Aus der Nähe schlägt er am härtesten zu, mit der Entfernung schwächer, und kleine Ziele verfehlt er auf Distanz. Patronen liegen in Kisten im Traum und werden von Händlern verkauft.",
   'hint.silver': "Silberpatronen wirken wie Blei, und weit stärker gegen alles, was einmal ein Mensch war und keiner mehr ist: Ghule, die auferstandenen Toten, die Hexen und Zauberer, die nicht sterben wollten. Das Bestiarium nennt, was Silber verwundet. Drückt {reload} bei voller Trommel, um Blei gegen Silber zu tauschen, und noch einmal, um zurückzutauschen.",
-  'hint.oil': "{throw} wirft eine Flasche Lampenöl; sie platzt und brennt, wo sie landet. Visiert zuerst an, um sie auf einen Gegner zu werfen.",
+  'hint.oil': "{throw} wirft eine Flasche Lampenöl; sie platzt und brennt, wo sie landet, und verbrennt auch euch, wenn ihr darin steht. Visiert zuerst an, um sie auf einen Gegner zu werfen.",
   'hint.salts': "Ein Salz färbt brennendes Lampenöl und ändert, was es tut. {salt} wählt eines für die nächste Flasche, dann das nächste und nach dem letzten wieder reines Öl. Jedes brennt in der Farbe seiner Kristalle: Werft eine Flasche, um zu erfahren, was es sonst noch tut.",
   'hint.grab': "Keine Deckung hält einen Griff auf. Achtet darauf, wann ein Gegner nach euch greift, und rollt weg ({dodge}).",
   'hint.unmoored': "Wenn ihr entwurzelt seid, richtet ihr weniger Schaden an, erleidet mehr Schaden, gewinnt langsamer Ausdauer zurück und verliert allmählich Gesundheit. Nehmt Laudanum ({item}), sucht eine Lampe oder ein Feuer auf oder rastet. Eure Laterne erlischt in der Entwurzelung und leuchtet wieder, sobald ihr euch erholt habt.",
@@ -530,5 +531,6 @@ export const DE: Readonly<Record<Key, string>> = {
   ...DE_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...DE_COOP, // local co-op's words (2026-11-30)
   ...DE_LOOT, // what the foes leave (2026-12-28)
+  ...DE_AILS, // the afflictions, the weapon oils and the holds (2026-12-29)
   ...DE_OILS, // the lantern and its oils (2026-12-28)
 };

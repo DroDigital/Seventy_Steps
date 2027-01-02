@@ -20,6 +20,8 @@ import { libraryCrest, libraryRunner } from './textureLibrary';
 import { applySurfaceDetail, type SurfaceDetailProfile } from './surfaceDetail';
 
 export const TEXTURE_SIZE = 128;
+/** Texels a side of a layer of the relief (render/reliefAtlas.ts): a photographed ground's form, sixteen millimetres each (2027-01-01: at 128 a sett's shoulder and the joint beside it were one texel). A painted kind's is made at 128 as ever and laid in it twice as large, so that one mip down it is itself. */
+export const RELIEF_SIZE = 2 * TEXTURE_SIZE;
 /** UV units per texture repeat: geometry UVs count 64 texels to the unit, as they always have. */
 export const UV_PER_TEXTURE = TEXTURE_SIZE / 64;
 export const TEXTURE_KINDS = [
