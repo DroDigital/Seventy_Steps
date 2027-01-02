@@ -1091,7 +1091,7 @@ ${FIGURE_STONE_LIT}
   vec3 col = eldritch(tex * lit);
 #ifdef CREATURE_FORM
   float veiled = formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
-  if (veiled < uVeilFrom) discard;
+  if (veiled < 0.02) discard;
 #endif
 #ifdef SKIN_GLOBE
 ${GLOBE_FRAG}

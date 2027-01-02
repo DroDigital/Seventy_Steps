@@ -134,10 +134,12 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
 1. **Caught.** Over eight frames he is drawn to where the grabber holds him (its own place for each blow) and turned as it holds him. The first hurt lands at once.
 2. **Held.** The rest of the blow's damage comes in two or three hurts as it worries, throttles, crushes or feeds, each seen coming in its body. Every press of light, heavy, roll, guard or
    parry is a wrench at the grip; holding roll wrenches by itself, more slowly, for whoever cannot hammer buttons. A lesser enemy's grip breaks after eight, a greater one's eleven, a
-   boss's thirteen. The buttons, and how far the grip is worked loose, stand in the middle column while it lasts (`src/ui/holdSign.ts`). Nobody else's blow lands on him while he is held.
+   boss's twelve. The buttons, and how far the grip is worked loose, stand in the middle column while it lasts (`src/ui/holdSign.ts`). Nobody else's blow lands on him while he is held.
 3. **Out.** Torn free, he drives off it and it reels back from him, open to a blow (a boss only recovers). Let go at the end, he is flung, dropped or spat out as the blow has it, and rises
    from the ground. From either, nothing touches him until he stands and may act.
-- In all, a grab held to its end costs a quarter more than it did, and one torn free at once costs little more than half.
+- In all, a grab held to its end costs a quarter more than it did, and one torn free at once costs little more than half. A boss's costs two fifths more held to its end, and most of that in
+  its first second and a half: while it has him it strikes nobody, so a gentle grip was a rest for whoever never dodges, and he won one fight in six by it (2027-01-02). It bites harder now and is
+  sooner over; whoever wrenches free at once pays as much as the blow cost before there were holds.
 - A companion or an ally who staggers the grabber frees him. If the grabber falls, he is dropped.
 
 **In the picture.** Both bodies are posed for it, on every grab:

@@ -20,7 +20,7 @@ export const GREATER = tier('greater', [
     id: 'shoggoth', name: 'Shoggoth', source: 'At the Mountains of Madness', regions: ['mountains'], canonLooks: true, voice: 'tekeli',
     sprite: { silhouette: 'blob', palette: 'ichor', scale: 4.2, eyes: 12, glow: 'green', amorphous: true }, model: { asset: 'shoggoth', approved: true }, // shapeless tar-black bubble mound with stowed pseudopods and faint green eye-pustules (docs/creature_models/shoggoth.md)
     behavior: { archetype: 'brute', attacks: ['shog_lash', 'shog_engulf', 'shog_slam', 'shog_pustules', 'shog_slime', 'shog_pipe'] }, // its own blows (2026-12-17, Phase 13b: data/foeMovesGreater.ts)
-    stats: st(850, 160, 62, 3.6, 2, 8), drops: { echoes: 900 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 900 to 1120, damage 36 to 54; eased after it was played to 1050 and 48; 2026-12-29, damage by its tale: 62)
+    stats: st(725, 160, 52, 3.6, 2, 8), drops: { echoes: 900 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 900 to 1120, damage 36 to 54; eased after it was played to 1050 and 48; 2026-12-29, damage by its tale: 62)
     bossVariant: {
       name: 'Elder Shoggoth', sprite: { scale: 9, eyes: 16 }, model: { asset: 'shoggoth_boss' }, stats: { hp: 6000, poise: 150, damage: 58 }, // (2026-12-25, the rebalance: health 2000 to 6000, damage 60 to 65; eased after it was played to 6000 and 58) its own colossal 12-pod model & §9 reshapes (docs/creature_models/shoggoth.md)
       drops: { echoes: 8000 }, insightOnSight: 2, // its own blows (2026-11-24: data/bossMovesDream.ts), not the shoggoth's
@@ -46,7 +46,7 @@ export const GREATER = tier('greater', [
     id: 'flying_polyp', name: 'Flying Polyp', source: 'The Shadow out of Time', regions: ['pnakotus', 'beyond', 'piping_dark', 'spheres'], canonLooks: true, voice: 'whistle',
     sprite: { silhouette: 'blob', palette: 'ichor', scale: 3.6, eyes: 0, tentacles: 8, body: [0.7, 0.22] }, model: { asset: 'flying_polyp', approved: true }, // eyeless half-polypous whistling vortex-sac with 5 circular basal toe-pads and formveil wind ribbons (2026-12-17, Phase 14b: docs/creature_models/flying_polyp.md)
     behavior: { archetype: 'invisible_stalker', attacks: ['polyp_gust', 'polyp_snare', 'polyp_flail', 'polyp_stamp', 'polyp_squall', 'polyp_pipe'] }, // its own blows (2026-12-17, Phase 14b: data/foeMovesGreater.ts)
-    stats: st(900, 120, 47, 5, 2, 6), drops: { echoes: 800 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 800 to 1120, damage 32 to 54; eased after it was played to 1010 and 46; 2026-12-29, damage by its tale: 51)
+    stats: st(800, 120, 40, 5, 2, 6), drops: { echoes: 800 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 800 to 1120, damage 32 to 54; eased after it was played to 1010 and 46; 2026-12-29, damage by its tale: 51)
     bossVariant: {
       name: 'Polyp Swarm', sprite: { scale: 8, tentacles: 14, body: [0.73, 0.25] }, model: { asset: 'flying_polyp_boss' }, stats: { hp: 5150, poise: 150, damage: 66 }, // (2026-12-25, the rebalance: health 1900 to 5150, damage 55 to 72; eased after it was played to 5150 and 66) its own 5.84 m Elder asset & §9 reshapes under the 6 m vault ceiling (docs/creature_models/flying_polyp.md)
       drops: { echoes: 8000 }, insightOnSight: 2, // its own blows (2026-11-24), not the polyp's

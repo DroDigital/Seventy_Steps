@@ -53,7 +53,7 @@ export function closesOn(grip: Grip, i: number): HoldPoint | null {
 export const HOLD = {
   draw: 8, // frames over which he is drawn from where he stood to where it has him
   /** By the grabber's rank: the wrenches that break it, the shares of the blow's harm and the frame each comes on, and the frame it lets him go. */
-  rank: {
+  rank: { // (2027-01-02: a horror's was 13 wrenches and .5, .4, .35: it strikes nobody meanwhile, and who never dodged rested in its grip and won)
     lesser: { wrenches: 8, hurts: [[0, 0.55], [74, 0.35], [112, 0.35]], over: 130 },
     greater: { wrenches: 11, hurts: [[0, 0.5], [88, 0.4], [138, 0.35]], over: 156 },
     horror: { wrenches: 12, hurts: [[0, 0.62], [90, 0.5], [168, 0.3]], over: 182 },

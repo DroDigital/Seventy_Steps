@@ -23,7 +23,9 @@ import { furGeometry, type FurState } from './colossusFur';
 import { layNightRead } from '../nightRead';
 import { createWorldMaterial } from '../worldMaterial';
 import { FORM_FX } from '../../data/formTuning';
+import { VEIL_SOLID } from '../shaders/formRibbon';
 import { softenVeils } from '../softVeils';
+import { veilDepth, wholeDepth } from '../veilDepth';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { Flesh } from './flesh';
 import { fleshPage, PAGE } from './fleshPage';
@@ -224,17 +226,6 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
     defines: { ...morphed, ...(beyond && { SKIN_BEYOND: '' }) },
   });
-  /** Where enough of a veil is there, its depth, once all of it is laid: the mist lies before it, not over it. */
-  const depthOf = (geo: THREE.BufferGeometry, m: THREE.ShaderMaterial): THREE.Mesh => {
-    const deep = new THREE.ShaderMaterial({
-      vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, vertexColors: m.vertexColors, side: m.side, defines: m.defines, uniforms: { ...m.uniforms, uVeilFrom: { value: FORM_FX.veil.deep } },
-      transparent: true, colorWrite: false, depthWrite: true, forceSinglePass: true,
-    });
-    const mesh = new THREE.Mesh(geo, deep);
-    mesh.frustumCulled = false;
-    mesh.renderOrder = 0.1;
-    return mesh;
-  };
   const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial) => {
     const { geo, row } = geometryOf(ribbons ? { ...plainVerts(lod), ...partVerts(model, lod), aForm: { data: ribbons.form, size: 3 } } : vertsOf(model, i), lod.index, capacity);
     if (ribbons) softenVeils(geo, (ribbons.layers.matter?.kind ?? 'mist') in FORM_FX.kinds); // (bent about the body, and less and less there toward their sides)
@@ -242,7 +233,8 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;
     scene.add(mesh);
-    if (ribbons) mesh.add(depthOf(geo, m));
+    if (ribbons) mesh.add(veilDepth(geo, m));
+    if (ribbons?.form.some((n, k) => k % 3 === 0 && n >= VEIL_SOLID)) mesh.add(wholeDepth(geo, m));
     if (!ribbons) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
     return { geo, row, mesh, tris: geo.index!.count / 3 };
   };

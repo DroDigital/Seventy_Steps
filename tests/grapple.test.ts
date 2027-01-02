@@ -85,10 +85,10 @@ describe('the hold', () => {
     }
   });
 
-  it('costs a quarter more than the blow did, held to the end, and little over half of it torn free at once', () => {
-    for (const { hurts } of Object.values(HOLD.rank)) {
-      expect(hurts.reduce((sum, [, share]) => sum + share, 0)).toBeCloseTo(1.25, 5);
-      expect(hurts[0][1]).toBeLessThanOrEqual(0.55);
+  it('costs a quarter more than the blow did, held to the end (a horror\'s, two fifths), and little over half of it torn free at once', () => {
+    for (const [rank, { hurts }] of Object.entries(HOLD.rank)) {
+      expect(hurts.reduce((sum, [, share]) => sum + share, 0), rank).toBeCloseTo(rank === 'horror' ? 1.42 : 1.25, 5);
+      expect(hurts[0][1], rank).toBeLessThanOrEqual(rank === 'horror' ? 0.62 : 0.55);
     }
     const whole = caught(LESSER);
     through(whole);
