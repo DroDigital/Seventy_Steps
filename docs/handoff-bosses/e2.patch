@@ -5278,10 +5278,16 @@ index 5a7cc1e97..89b2b0b58 100644
    high: 1.5, // how much higher they go than in its creeping: nothing of it is to skim the floor
  } as const;
 diff --git a/src/data/motion/strewnTuning.ts b/src/data/motion/strewnTuning.ts
-index 3e6593725..86e607e29 100644
+index 3e6593725..55b5319f8 100644
 --- a/src/data/motion/strewnTuning.ts
 +++ b/src/data/motion/strewnTuning.ts
-@@ -25,6 +25,7 @@ export const STREWN = {
+@@ -20,11 +20,13 @@ export const STREWN = {
+   square: -0.1, // the cosine of the sharpest bend it goes down onto the ground in: past that it is peeled off further
+   least: 2, // with fewer joints than this on the ground (its tip is one) it lies no longer
+   alone: 0.004, // of the height: ...and one that is down there by itself is carried so high over it
++  sweeps: 0.06, // heights a second: ...as is one that goes over the ground quicker than this, off it: it is carried and not drawn along it
+   pull: { by: 55, most: 440, hurries: 0.6, told: 2 } as const, // metres a second each second: how hard what of it is off the ground is drawn to where it is to be (muscle against weight: the same for every size); the most, where it has to be there by a strike; in how much of its time it is there at the soonest, to be over its place as it comes down; and how much quicker than it can follow the pace of that is taken in
+   slackens: 0.12, // seconds in which one that was drawn out has its length again
    skids: 0.55, // how much of the way it still went as it came down it has left a frame later
    clears: 0.32, // how high it is carried over the ground, of what it still has to go along it...
    skims: 0.12, // ...or of what it goes in so many seconds at the pace it has, if that is more: what goes quickly does not sweep the ground
@@ -7003,7 +7009,7 @@ index 7f1a0c449..9dd5fd576 100644
    });
  }
 diff --git a/src/render/models/life/strewn.ts b/src/render/models/life/strewn.ts
-index 712cdd08c..b2f545ee8 100644
+index 712cdd08c..294a14246 100644
 --- a/src/render/models/life/strewn.ts
 +++ b/src/render/models/life/strewn.ts
 @@ -59,6 +59,7 @@ interface Lying {
@@ -7023,7 +7029,15 @@ index 712cdd08c..b2f545ee8 100644
    }));
    const ring = arms.map((_, i) => i).sort((a, b) => Math.atan2(...arms[a].way) - Math.atan2(...arms[b].way)); // as they lie round it
    const place = arms.map((_, i) => ring.indexOf(i));
-@@ -117,6 +118,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+@@ -109,6 +110,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+   const bent = new Float32Array(most); // how far each joint of it may be bent
+   const high = new Float32Array(most); // how high its clip has each over its place on the ground
+   const over = new Float32Array(most); // how high over the ground each is where it lies
++  const floor = new Float32Array(most); // ...and how high over it each may not be under as it is drawn there
+   const lands = new Float32Array(most); // in how many seconds it is due there...
+   const due = new Uint8Array(most); // ...and whether it is there now
+   const clocks = new Map<string, Clock>();
+@@ -117,6 +119,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
    let stepped = 0; // seconds since one last took a step of its own
    let felt = 0; // how many times one has felt about it
    let waits = 1; // seconds until one does
@@ -7031,7 +7045,7 @@ index 712cdd08c..b2f545ee8 100644
  
    /** How high `stand` has each joint of `arm` over its place on the ground, into `out`. */
    const heights = (arm: Arm, stand: Stand, out: Float32Array): void => {
-@@ -262,6 +264,8 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+@@ -262,6 +265,8 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
        let up = 0; // how many of them are off the ground
        let [needy, need] = [-1, 1];
        stepped += dt;
@@ -7040,7 +7054,16 @@ index 712cdd08c..b2f545ee8 100644
        all.forEach((one, i) => {
          const { arm, down, at, vel, to, pace, was, goes, turn } = one;
          const { bones: list, long, reach } = arm;
-@@ -427,6 +431,17 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+@@ -270,7 +275,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+         const sunk = Math.min(0, X[1] - STREWN.deep * height); // (a body that goes down into the ground takes them down with it)
+         heights(arm, clip, high);
+         for (let j = 0; j <= n; j++) {
+-          one.clear[j] += ((one.alone === j ? STREWN.alone * height : 0) - one.clear[j]) * near(STREWN.settles * root, dt);
++          one.clear[j] += ((one.alone === j || (!down[j] && Math.hypot(vel[j * 3], vel[j * 3 + 2]) > STREWN.sweeps * height) ? STREWN.alone * height : 0) - one.clear[j]) * near(STREWN.settles * root, dt);
+           over[j] = arm.over[j] + sunk;
+           high[j] = Math.max(0, high[j] - sunk);
+         }
+@@ -427,10 +432,22 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
            pulled(at, vel, pace, o, 1, 1, by, lands[j], soon, dt); // (it is picked up, and is let down, whatever way it goes over the ground)
            X[o + 1] = Math.max(X[o + 1], over[j] + one.clear[j]);
          }
@@ -7055,18 +7078,15 @@ index 712cdd08c..b2f545ee8 100644
 +            X[o + c] += (T[o + c] + off - X[o + c]) * STREWN.stiff.much * one.free[j] * stiff * calm;
 +          }
 +        }
++        for (let j = 0; j <= n; j++) floor[j] = over[j] + (down[j] ? 0 : one.clear[j]);
          const slack = 1 + (one.drawn - 1) * (1 - near(STREWN.slackens * root, dt));
          one.drawn = slack;
          for (let a = 0, b = 1; b <= last; b++) if (down[b]) {
-@@ -449,7 +464,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
-             for (let c = 0; c < 3; c++) vel[o + c] = live ? (X[o + c] - at[o + c]) * per : 0;
-             const u = swings(one, j);
-             if (grounded(high[j]) && T[o + 1] - over[j] - high[j] < STREWN.leaves * height && !(u > 0 && u < 1) && j >= first % (n + 1)
--              && X[o + 1] - over[j] < STREWN.low * height && Math.hypot(goes[o], goes[o + 2]) < flung && (!live || Math.hypot(X[o] - to[o], X[o + 2] - to[o + 2]) < STREWN.near * height)
-+              && X[o + 1] - over[j] < STREWN.low * height && Math.hypot(goes[o], goes[o + 2]) < flung && (!live || Math.hypot(X[o] - to[o], X[o + 2] - to[o + 2]) < (STREWN.near + Number(process.env.M ?? 0) * stiff) * height)
-               && !(down[j - 1] && shrunk(arm, j)) && !(j < n && down[j + 1] && shrunk(arm, j + 1))) due[j] = 1;
-             more += due[j];
-           }
+-          one.drawn = Math.max(one.drawn, bridge(arm, X, a, b, over, null, height, a ? 1 : slack));
++          one.drawn = Math.max(one.drawn, bridge(arm, X, a, b, floor, null, height, a ? 1 : slack));
+           a = b;
+         }
+         for (let j = last + 1; j <= n; j++) follows(X, -1, j - 1, j, long[j - 1] * (count ? 1 : slack), over[j] + one.clear[j], 0);
 diff --git a/src/render/models/life/throw.ts b/src/render/models/life/throw.ts
 index 74335ab9f..a1f4df423 100644
 --- a/src/render/models/life/throw.ts
