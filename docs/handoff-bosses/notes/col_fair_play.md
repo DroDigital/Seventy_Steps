@@ -27,3 +27,5 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - the_hound wall T 210: my bot rolled along into the wall: no trap.
 - wall DONE (sum.py wall): before was WORSE at the walls: dunwich walk/roll/sprint all held 300 frames, shoggoth walk 300; now only dunwich by roll-mash 300. All else free < 180.
 - shudder traced (jltr.ts, `WAY=sprint TR=815:836 node run2.mjs /home/user/ss_e1 jltr.ts x.jsonl hastur`): the boss idle, he presses steadily (.30,.95): step +2.6,-2.7,-2.4,+3.2 cm in x, every 4 frames the same, for 47 frames; z (the way he presses) gains nothing. With the 2% cure the remaining ones are short (<=8).
+- queue now q3.sh: corner, rollin, coop, rip, dead, jitlive, dodge, soak, spots, pull, gate, idle, shed
+- CANDIDATE (corner.ts e1): TSATHOGGUA corner: walk 300,300,300 (cap), sprint 300,300, roll 253. unnamable walk 229, polyp walk 290 (91 hurt). Comparing with before.
