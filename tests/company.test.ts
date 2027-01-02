@@ -20,6 +20,7 @@ import type { GameEvents } from '../src/systems/gameEvents';
 import { setStage } from '../src/systems/outsideLever';
 import { inTheirMidst, midstNow, midstWaits, registerMidst } from '../src/systems/midst';
 import { createOverworld } from '../src/systems/overworld';
+import { leaveParcel, parcelNow, takeParcel } from '../src/systems/parcel';
 import { setSanity } from '../src/systems/sanity';
 import { setStanding } from '../src/systems/standingLever';
 import { stirringFrom } from '../src/systems/stirClock';
@@ -397,5 +398,20 @@ describe('the small signs of somebody he stood by', () => {
     on(SIGNS.lasts.looks * HZ + 5);
     expect(signNow(s.g)).toBeNull();
     expect(looksAfter(s.g, e)).toBeNull();
+  });
+});
+
+describe('what is put by for him at a sign', () => {
+  it('leans at the standing stone on the side on which he is, until it is taken', () => {
+    const { g, me } = scene(4);
+    for (const z of [3, -3]) {
+      Object.assign(g.ecs.c.transform.get(me)!.pos, { x: 0, z });
+      leaveParcel(g, { x: 0, y: 1, z: 0, face: 'n' });
+      const { at } = parcelNow(g)!;
+      expect(Math.sign(at.z)).toBe(Math.sign(z));
+      expect(at.y).toBeGreaterThan(1);
+    }
+    takeParcel(g);
+    expect(parcelNow(g)).toBeNull();
   });
 });
