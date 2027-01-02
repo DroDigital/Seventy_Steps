@@ -3,16 +3,17 @@
 import { existsSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { emptyInput, type InputFrame } from '../src/core/input';
-import { GRIPS } from '../src/data/grips';
+import { closesOn, GRIPS, limbOfHand } from '../src/data/grips';
 import { ENTITIES } from '../src/data/registry';
 import { SIM } from '../src/data/tuning';
 import { createActorViews } from '../src/render/actorViews';
 import { aloftLift } from '../src/render/aloft';
 import { meeting } from '../src/render/heldMeeting';
+import { palmOf } from '../src/render/models/gripHand';
 import { layGrip, type GripState } from '../src/render/models/modelGrip';
 import { parseModel } from '../src/render/models/modelFormat';
 import { clipFrame } from '../src/render/models/modelPlayer';
-import { boneMatrices, createPose, createScratch, sampleClip } from '../src/render/models/modelPose';
+import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
 import { startMove } from '../src/systems/actions';
 import { hoverOf, type Game } from '../src/systems/components';
 import { attacksOf, resolveCreature } from '../src/systems/creatures';
@@ -113,4 +114,42 @@ export function drawn(s: Held) {
   draw();
   const figure = new Map(views.figures()).get(me)!;
   return { model, scratch, mats, grips, figure, draw };
+}
+
+/** A hand of its body on him, as it is drawn: metres from where it is to lie, and for one that has a palm how far that looks from him, how far the wrist is bent and the forearm's own turn (degrees). */
+export interface Laid {
+  name: string;
+  gap: number;
+  off: number | null;
+  bend: number;
+  elbow: THREE.Vector3; // where its forearm begins
+  hand: THREE.Quaternion; // how the hand stands
+}
+
+/** Every hand of `s` that closes on him, as `d` last drew them. */
+export function handsOn(s: Held, d: ReturnType<typeof drawn>): Laid[] {
+  const held = s.g.player.held!;
+  const grip = GRIPS[held.move];
+  const m = meeting(s.me);
+  const q = (b: number): THREE.Quaternion => new THREE.Quaternion().fromArray(d.scratch.wq, b * 4);
+  const degrees = (a: number): number => THREE.MathUtils.radToDeg(a);
+  return grip.hands.flatMap((name, i): Laid[] => {
+    const point = closesOn(grip, i);
+    if (!point) return [];
+    const a = d.model.anchors.find((x) => x.name === name)!;
+    const end = { x: 0, y: 0, z: 0 };
+    pointOn(d.mats, 0, a.bone, a.at, end);
+    const [on, out] = [m.on![point], m.out![point]];
+    const up: number[] = [];
+    for (let b = a.bone; b >= 0; b = d.model.bones[b].parent) up.push(b);
+    const [from] = limbOfHand(grip, i);
+    const palm = from > 0 ? palmOf(d.model, up[from - 1], name) : null;
+    const gap = Math.hypot(end.x - on.x, end.y - on.y, end.z - on.z);
+    const elbow = new THREE.Vector3().fromArray(d.scratch.wp, (palm?.fore ?? up[from]) * 3);
+    if (!palm) return [{ name, gap, off: null, bend: 0, elbow, hand: q(up[Math.max(0, from - 1)]) }];
+    const face = new THREE.Vector3(...palm.faces).applyQuaternion(q(palm.hand));
+    const arm = new THREE.Vector3(...palm.arm);
+    const bend = arm.clone().applyQuaternion(q(palm.fore)).angleTo(arm.clone().applyQuaternion(q(palm.hand)));
+    return [{ name, gap, off: degrees(face.angleTo(new THREE.Vector3(-out.x, -out.y, -out.z))), bend: degrees(bend), elbow, hand: q(palm.hand) }];
+  });
 }

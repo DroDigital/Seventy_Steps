@@ -22,6 +22,21 @@ export function below(model: CreatureModel, bone: number): readonly number[] {
 }
 
 export type Quat = [number, number, number, number];
+/** The turn at `j` of `b`, and then the one at `i` of `a`. */
+export const times = (a: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number): Quat => [
+  a[i + 3] * b[j] + a[i] * b[j + 3] + a[i + 1] * b[j + 2] - a[i + 2] * b[j + 1],
+  a[i + 3] * b[j + 1] - a[i] * b[j + 2] + a[i + 1] * b[j + 3] + a[i + 2] * b[j],
+  a[i + 3] * b[j + 2] + a[i] * b[j + 1] - a[i + 1] * b[j] + a[i + 2] * b[j + 3],
+  a[i + 3] * b[j + 3] - a[i] * b[j] - a[i + 1] * b[j + 1] - a[i + 2] * b[j + 2],
+];
+/** The turn that undoes the one at `i` of `q`. */
+export const back = (q: ArrayLike<number>, i: number): Quat => [-q[i], -q[i + 1], -q[i + 2], q[i + 3]];
+/** A turn of `angle` about the way `axis`, a metre long. */
+export function round(axis: V3, angle: number): Quat {
+  const k = Math.sin(angle / 2);
+  return [axis.x * k, axis.y * k, axis.z * k, Math.cos(angle / 2)];
+}
+
 /** The turn that `bend` and `turned` make: one for all, written over by whoever turns. */
 export const turn: Quat = [0, 0, 0, 1];
 

@@ -5,11 +5,11 @@
  */
 
 import type { V3 } from '../../core/geom';
-import { along, bend, toward, turn, type Quat } from './boneTurn';
+import { along, back, bend, round, times, toward, turn, type Quat } from './boneTurn';
 import type { CreatureModel } from './modelFormat';
 import type { PoseScratch } from './modelPose';
 
-const HAND = {
+export const HAND = {
   bends: 1.15, // radians a hand is bent from its forearm at the most
   turns: 1.7, // and turned about it...
   fore: 0.5, // ...of which the forearm itself takes this much, as the bones in one do
@@ -99,14 +99,6 @@ function readPalm(model: CreatureModel, hand: number, name: string): Palm | null
 
 const [face, lie]: V3[] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
 
-const times = (a: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number): Quat => [
-  a[i + 3] * b[j] + a[i] * b[j + 3] + a[i + 1] * b[j + 2] - a[i + 2] * b[j + 1],
-  a[i + 3] * b[j + 1] - a[i] * b[j + 2] + a[i + 1] * b[j + 3] + a[i + 2] * b[j],
-  a[i + 3] * b[j + 2] + a[i] * b[j + 1] - a[i + 1] * b[j] + a[i + 2] * b[j + 3],
-  a[i + 3] * b[j + 3] - a[i] * b[j] - a[i + 1] * b[j + 1] - a[i + 2] * b[j + 2],
-];
-const back = (q: ArrayLike<number>, i: number): Quat => [-q[i], -q[i + 1], -q[i + 2], q[i + 3]];
-
 /** `turn` set to a share of the turn `q`, which is never more than half round. */
 function part(q: Quat, share: number, most = Infinity): void {
   const k = q[3] < 0 ? -1 : 1;
@@ -116,27 +108,31 @@ function part(q: Quat, share: number, most = Infinity): void {
   [turn[0], turn[1], turn[2], turn[3]] = [q[0] * n, q[1] * n, q[2] * n, Math.cos(angle / 2)];
 }
 
-/**
- * The hand turned so that its palm looks against `out`, the way out of what it lies on, by the least turn from how its clip has it (`was`), within what a wrist does; `k` is how much of
- * it. The forearm turns about itself for a part of it, which moves no joint.
- */
-export function layPalm(model: CreatureModel, s: PoseScratch, palm: Palm, was: Quat, out: V3, k: number): void {
-  const { wq } = s;
+/** How a hand that its clip has as `was` stands once its palm looks against `out`, by the least turn. */
+export function palmTo(palm: Palm, was: Quat, out: V3): Quat {
   along(was, 0, palm.faces, face);
-  if (!toward(face.x, face.y, face.z, -out.x, -out.y, -out.z, 1)) part([0, 0, 0, 1], 1);
+  return toward(face.x, face.y, face.z, -out.x, -out.y, -out.z, 1) ? times(turn, 0, was, 0) : was;
+}
+
+/**
+ * The hand turned so that its palm looks against `out`, the way out of what it lies on, by the least turn from how its clip has it (`was`) and then flat on it by `about` (wristEase.ts),
+ * within what a wrist does; `k` is how much of it. The forearm turns about itself for a part of it, which moves no joint.
+ */
+export function layPalm(model: CreatureModel, s: PoseScratch, palm: Palm, was: Quat, out: V3, about: number, k: number): void {
+  const { wq } = s;
   const [f, h] = [palm.fore * 4, palm.hand * 4];
-  const onFore = times(back(wq, f), 0, times(turn, 0, was, 0), 0);
+  const onFore = times(back(wq, f), 0, times(round(out, about), 0, palmTo(palm, was, out), 0), 0);
   // about the forearm first, and what is left is the bend
   const spin = 2 * Math.atan2(dot(onFore, palm.arm), onFore[3]);
-  const about = Math.max(-HAND.turns, Math.min(HAND.turns, spin > Math.PI ? spin - 2 * Math.PI : spin < -Math.PI ? spin + 2 * Math.PI : spin));
-  const [half, whole] = [Math.sin(spin / 2), Math.sin(about / 2)];
+  const own = Math.max(-HAND.turns, Math.min(HAND.turns, spin > Math.PI ? spin - 2 * Math.PI : spin < -Math.PI ? spin + 2 * Math.PI : spin));
+  const [half, whole] = [Math.sin(spin / 2), Math.sin(own / 2)];
   const spun: Quat = [palm.arm[0] * half, palm.arm[1] * half, palm.arm[2] * half, Math.cos(spin / 2)];
   part(times(onFore, 0, back(spun, 0), 0), 1, HAND.bends);
-  const wanted = times(turn, 0, [palm.arm[0] * whole, palm.arm[1] * whole, palm.arm[2] * whole, Math.cos(about / 2)], 0);
+  const wanted = times(turn, 0, [palm.arm[0] * whole, palm.arm[1] * whole, palm.arm[2] * whole, Math.cos(own / 2)], 0);
   const goal = times(wq, f, wanted, 0);
   along(wq, f, palm.arm, lie);
-  const own = (about * HAND.fore * k) / 2;
-  [turn[0], turn[1], turn[2], turn[3]] = [lie.x * Math.sin(own), lie.y * Math.sin(own), lie.z * Math.sin(own), Math.cos(own)];
+  const half_ = (own * HAND.fore * k) / 2;
+  [turn[0], turn[1], turn[2], turn[3]] = [lie.x * Math.sin(half_), lie.y * Math.sin(half_), lie.z * Math.sin(half_), Math.cos(half_)];
   bend(model, s, palm.fore);
   part(times(goal, 0, back(wq, h), 0), k);
   bend(model, s, palm.hand);
