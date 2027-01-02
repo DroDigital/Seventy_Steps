@@ -10,6 +10,7 @@ docs/rebuild/wip/0101-045010.bundle
 docs/rebuild/wip/0102-001500.bundle
 public/far/pipers.s7f
 public/far/rlyeh.s7f
+public/props/altar_rock_a.s7m
 public/props/anchor_a.s7m
 public/props/axe_a.s7m
 public/props/barrel_oak_a.s7m
@@ -17,6 +18,10 @@ public/props/barricade_a.s7m
 public/props/basket_a.s7m
 public/props/bench_stone_a.s7m
 public/props/bollard_a.s7m
+public/props/bones_limb_a.s7m
+public/props/bones_ribcage_a.s7m
+public/props/bones_skulls_a.s7m
+public/props/bones_spine_a.s7m
 public/props/bookcase_walnut_a.s7m
 public/props/cane_sword_a.s7m
 public/props/cart_broken_a.s7m
@@ -50,6 +55,7 @@ public/props/fence_rail_a.s7m
 public/props/fence_wattle_a.s7m
 public/props/firepit_a.s7m
 public/props/fountain_stone_a.s7m
+public/props/gate_iron_a.s7m
 public/props/grave_box_a.s7m
 public/props/grave_broken_a.s7m
 public/props/grave_marble_peak_a.s7m
@@ -66,7 +72,15 @@ public/props/lamppost_gas_a.s7m
 public/props/log_branched_a.s7m
 public/props/log_plain_a.s7m
 public/props/log_rotten_a.s7m
+public/props/menhir_granite_a.s7m
+public/props/menhir_granite_b.s7m
+public/props/monolith_black_a.s7m
+public/props/monolith_black_b.s7m
+public/props/monolith_pale_a.s7m
+public/props/monolith_rlyeh_a.s7m
 public/props/net_rack_a.s7m
+public/props/obelisk_basalt_a.s7m
+public/props/obelisk_broken_a.s7m
 public/props/outcrop_basalt_great_a.s7m
 public/props/outcrop_granite_great_a.s7m
 public/props/outcrop_sandstone_great_a.s7m
@@ -111,6 +125,7 @@ public/props/ruin_slabs_a.s7m
 public/props/ruin_slabs_rlyeh_a.s7m
 public/props/ruin_wall_a.s7m
 public/props/signpost_a.s7m
+public/props/skeleton_seated_a.s7m
 public/props/skiff_a.s7m
 public/props/sphinx_a.s7m
 public/props/stalagmite_a.s7m
@@ -124,6 +139,7 @@ public/props/stump_fungal_a.s7m
 public/props/stump_hollow_a.s7m
 public/props/table_reading_a.s7m
 public/props/table_round_a.s7m
+public/props/trilith_a.s7m
 public/props/trunk_steamer_a.s7m
 public/props/wall_drystone_a.s7m
 public/props/wall_mortared_a.s7m
