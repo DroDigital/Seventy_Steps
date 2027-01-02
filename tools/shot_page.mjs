@@ -108,6 +108,7 @@ async function begin(browser, base, near, errors, lang) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, ...(lang && { locale: lang }) }); // (nothing is kept in it yet, so the game takes the browser's language: ui/shell.ts)
   page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
   if (errors) page.on('console', (m) => { if (m.type() === 'error' || /Shader Error|WebGLProgram/.test(m.text())) console.log('console', m.text().slice(0, 600)); });
+  if (process.env.SHOT_STILL) await page.addInitScript(() => { window.WebSocket = class extends EventTarget { send() {} close() {} }; }); // (2027-01-01: the dev server cannot reload the page when a file is changed meanwhile)
   await page.goto(`${base}/?fresh&debug`);
   await page.waitForFunction(() => window.game && window.world && window.cinema && window.pipeline, null, { timeout: 300000 });
   await blind(page, true);

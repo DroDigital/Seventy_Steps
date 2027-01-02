@@ -62,7 +62,7 @@ export function renderPortal(): { veil: Record<'asleep' | 'awake' | 'seen' | 'fl
   const sky = (name: 'uLattice' | 'uStaff' | null): Shot => {
     const s = createSky({ now: { horizon: [0.1, 0.1, 0.12], zenith: [0.03, 0.03, 0.05], moonColor: [0.7, 0.7, 0.8] } } as never);
     const u = (s.mesh.material as THREE.ShaderMaterial).uniforms;
-    for (const quiet of ['uStars', 'uClouds', 'uMilky', 'uAurora', 'uMeteors', 'uMoon', 'uHaze']) u[quiet]!.value = 0;
+    for (const quiet of ['uStars', 'uClouds', 'uAurora', 'uMeteors', 'uMoon', 'uHaze']) u[quiet]!.value = 0;
     u.uTime!.value = 12;
     if (name) u[name]!.value = 1;
     const at: Rgb[] = [];
