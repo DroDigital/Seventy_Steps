@@ -373,7 +373,7 @@ describe('the investigator held (render/playerHeld.ts, tools/player/clips/held.p
     const draw = (t: number, held: boolean, wrists: Partial<Record<HoldPoint, V3>>): void => {
       pose(f, { ...STILL, weapon: 'razor', move: held ? 'held' : null, def: held ? def : undefined, frame: t, time: t / 60, held: held ? heldAt('clasp', t) : undefined });
       if (held) meeting(me).wrists = wrists;
-      tieHold(f, me, held, 1 / 60);
+      tieHold(f, me, held ? heldAt('clasp', t) : null, held ? 'corpse_seize' : null, 1 / 60);
       f.root.updateMatrixWorld(true);
     };
     const palm = new THREE.Vector3();

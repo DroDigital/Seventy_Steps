@@ -28,3 +28,37 @@ export const HELD = {
   /** His hand brought to what has him: how long it takes, where his palm is from the wrist (out of the hand, down it), and how far his left wrist is bent (about its z, and its x) and his forearm turned for it, each way; how fast that hand turns, and how fast the arm swings, radians a second; how near his shoulder his wrist comes; and, for a place across him (from so far to his left to so far to his right of the middle of his ribs), the way his elbow goes, on his ribs. */
   reach: { seconds: 0.13, palm: [0.03, 0.085] as const, flex: [-0.7, 0.8], lean: [-0.24, 0.43], twist: [-1.35, 1.2], turn: 14, swing: 26, near: 0.19, across: [-0.12, 0.12], elbow: [0.65, 0.05, 0.75] },
 } as const;
+
+/** One coil about who is held (render/heldCoil.ts): what is left of a strand once its own bones have brought it to him. */
+export interface HoldCoil {
+  from: 'L' | 'R'; // the side of him its maker's strand lies on...
+  before: number; // ...and how far before that, toward his front, the coil begins: radians
+  turns: number;
+  height: readonly [begins: number, ends: number]; // metres over his waist
+  girth: readonly [side: number, front: number, ahead: number]; // metres from the middle of him to the middle of the coil, to his side and before him, and how far that middle is before his own
+  thick: number; // metres, to its outside
+  strands: number; // it is plaited or laid of so many...
+  twist: number; // ...which go round it by so many radians over its length
+  tint: readonly [dark: readonly [number, number, number], light: readonly [number, number, number]];
+  tapers: number; // the share of it that grows thin toward its tip...
+  free: number; // ...and that stands away from him
+  winds: number; // seconds to go round him
+  slips: number; // seconds to fall slack
+  crawls: number; // radians a second a ripple goes along it
+  stirs: number; // metres of that ripple
+}
+
+const BRAID = {
+  before: 0.5, girth: [0.19, 0.165, -0.005], thick: 0.034, strands: 3, twist: 34, tint: [[0.035, 0.035, 0.045], [0.14, 0.14, 0.17]], tapers: 0.45, free: 0.14, winds: 0.34, slips: 0.3, crawls: 2.4, stirs: 0.007,
+} as const;
+
+/** The grips whose strands go round him, and the coils of each ("that hideous web of hair spun around her"; the rope no hand could let go of). */
+export const HOLD_COILS: Readonly<Record<string, readonly HoldCoil[]>> = {
+  gorgon_coil: [
+    { ...BRAID, from: 'R', turns: 1.6, height: [0.2, 0.02] },
+    { ...BRAID, from: 'L', turns: 1.35, height: [0.24, 0.12] },
+  ],
+  martin_rope: [
+    { from: 'L', before: 0.5, turns: 2.3, height: [0.0, 0.2], girth: [0.19, 0.165, -0.005], thick: 0.036, strands: 3, twist: 46, tint: [[0.05, 0.07, 0.07], [0.17, 0.2, 0.19]], tapers: 0.06, free: 0.08, winds: 0.3, slips: 0.34, crawls: 0, stirs: 0 },
+  ],
+};

@@ -409,7 +409,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
       answerStruck((v.struck ??= newAnswer()), f, held ? [] : felt, held ? [] : landed, { dt, time, halted: !!a && a.hitstop > 0, still, move, def, guard, kneel: v.kneel, seated: cushion !== undefined, speed, phase: v.stride, footing, weapon: pilot.weapon, ground, snow: v.sunk }); // (what a hold does to him goes through him by his struggle: playerHeld.ts)
       wounds.update(id, f, time, his?.drop);
     }
-    if (pilot) tieHold(f, id, !!held, dt); // what has hold of them: where it lies on them, and their hand on it
+    if (pilot) tieHold(f, id, held ?? null, pilot.held?.move ?? null, dt); // what has hold of them: where it lies on them, and their hand on it
     if (pilot) swingLantern(f, v.swing, time, halted, foot, work.held); // (a companion's lantern swings as it goes, unlit: the light is the investigator's; round 116: swung from how his belt truly moves)
     v.cloth?.(time, halted, sheltered, cushion, v.sunk, (!!move && !!def?.hit) || legsThrown(v.struck));
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)

@@ -5,8 +5,9 @@
 
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
-import type { HoldPoint } from '../data/holdStyles';
+import type { HeldPose, HoldPoint } from '../data/holdStyles';
 import type { Figure } from './figures';
+import { windAbout } from './heldCoil';
 import { meeting, part } from './heldMeeting';
 import { holdPoints, holdWays, reachFor, type HoldPlaces } from './playerHeld';
 
@@ -34,10 +35,24 @@ function nearest(f: Figure, wrists: ReturnType<typeof meeting>['wrists']): HoldP
   return best;
 }
 
-/** `f`, which is `id` and posed for this frame, tied to what holds it (`held`), or let go of. */
-export function tieHold(f: Figure, id: Entity, held: boolean, dt: number): void {
+/** His body looked for as high as he has been lifted: its bones carry him up, and it stays where he stood (Cthulhu's claw had raised him out of the picture). */
+function raised(f: Figure, lift: number): void {
+  for (const o of f.skin?.mesh.parent?.children ?? []) {
+    const mesh = o as THREE.Mesh & { boundingSphere?: THREE.Sphere };
+    const own = mesh.geometry?.boundingSphere;
+    if (!own) continue;
+    const ball = (mesh.boundingSphere ??= own.clone());
+    if (own.radius + lift / 2 <= ball.radius) continue;
+    ball.radius = own.radius + lift / 2;
+    ball.center.y = own.center.y + lift / 2;
+  }
+}
+
+/** `f`, which is `id` and posed for this frame, tied to what holds it by its blow `move` (`held`: how), or let go of. */
+export function tieHold(f: Figure, id: Entity, held: HeldPose | null, move: string | null, dt: number): void {
   const t = ties.get(f);
   if (!held) {
+    windAbout(f, null, null, null, dt);
     if (t) {
       part(id);
       ties.delete(f);
@@ -47,9 +62,11 @@ export function tieHold(f: Figure, id: Entity, held: boolean, dt: number): void 
   }
   const tie = t ?? { on: null };
   if (!t) ties.set(f, tie);
+  raised(f, held.lift);
   const m = meeting(id);
   m.on = tie.places = holdPoints(f, tie.places);
   m.out = tie.ways = holdWays(f, tie.ways);
+  windAbout(f, move, held, tie.places, dt);
   if (!tie.on || !m.wrists[tie.on]) tie.on = nearest(f, m.wrists);
   const at = tie.on && m.wrists[tie.on];
   reachFor(f, at ? wrist.set(at.x, at.y, at.z) : null, 1, dt);
