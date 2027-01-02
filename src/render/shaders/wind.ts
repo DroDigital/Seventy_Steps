@@ -12,6 +12,9 @@ const f = (x: number): string => x.toFixed(4);
 const { front, ripple, swell, mix, ring, across, branch, flutter } = WIND;
 
 export const WIND_GLSL = /* glsl */ `
+#ifndef WIND_TIME
+#define WIND_TIME uTime // (what grows in some places has a clock of its own: shaders/ways.ts)
+#endif
 attribute vec4 aWind; // (plant's phase, bough's reach, flutter, bough's phase), each 0..1 (render/windKit.ts)
 uniform vec2 uWindDir; // where the wind blows to, along the ground (render/windField.ts)
 
@@ -29,7 +32,7 @@ float gustField(vec2 p, float t) {
 vec3 windMove(vec3 p, float sway, vec4 w, vec3 n, float strength, out float gust) {
   vec2 d = uWindDir;
   vec2 side = vec2(-d.y, d.x);
-  float t = uTime;
+  float t = WIND_TIME;
   gust = gustField(p.xz, t);
   float swing = sin(t * ${f(ring.speed[0])} + w.x * 6.2832) * 0.6 + sin(t * ${f(ring.speed[1])} + w.x * 11.0) * 0.4;
   float lean = sway * strength * (${f(WIND.calm)} + ${f(WIND.push)} * gust + ${f(ring.share)} * swing);
