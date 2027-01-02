@@ -62,6 +62,10 @@ export interface Drape {
   flare: number;
   /** Its mouth is turned in so wide, metres, and sewn down all the way round (2027-01-02: seen from a hand's breadth off, a cuff with no hem was a strip of paper). */
   hem?: number;
+  /** How far over its mouth a seam runs round it, metres. */
+  seam?: number;
+  /** How far in from its mouth anyone sees of it, metres: from there on it is as dark as it is in a sleeve (2027-01-02: where the coat's lay tight over a bent arm, a thread of white linen came through it). */
+  shown?: number;
   /** It is part of a sleeve that is solved as cloth and goes with that (filmCloth.ts): laid once, as it hangs from an arm that hangs. */
   still?: boolean;
 }
@@ -96,7 +100,11 @@ export function drape(d: Drape, tone: Rgb, material: THREE.Material, seed: numbe
   const [round, seam] = d.hem ? [SEWN.round, d.from + d.hem] : [ROUND, -1];
   const near = d.hem ? SEWN.rows.map((off) => seam + off) : [];
   const lies = Array.from({ length: ROWS + 1 }, (_, i) => d.from + 0.0012 + (d.to - d.from) * (i / ROWS)).filter((y) => near.every((at) => Math.abs(at - y) > 0.0009));
-  for (const y of [...lies, ...near].sort((a, b) => a - b)) rows.push([y, 0]);
+  const [first, ...others] = [...lies, ...near].sort((a, b) => a - b);
+  rows.push([first, 0]);
+  const sewn = rows.length + 1;
+  if (d.seam) rows.push([d.from + d.seam - 0.0007, 0], [d.from + d.seam, 0.3], [d.from + d.seam + 0.0007, 0]);
+  for (const y of others) rows.push([y, 0]);
   /** How far it stands out there for the cloth that is turned in under it, and the thread that draws both together. */
   const turned = (y: number): number => (d.hem ? SEWN.proud * (1 - THREE.MathUtils.smoothstep(y, seam - 0.0002, seam + 0.0016)) - SEWN.drawn * Math.exp(-(((y - seam) / 0.0006) ** 2)) : 0);
   if (d.about) rows.push([d.to + 0.0018, 0.5], [d.to + 0.0012, 1.4], [d.to - 0.003, 2.4]); // (turned up: its edge goes in to the sleeve it is turned up on, or one would see down between them)
@@ -126,6 +134,12 @@ export function drape(d: Drape, tone: Rgb, material: THREE.Material, seed: numbe
     if (!d.hem || deep || off > 0.0006) return;
     for (let i = 0; i <= round; i++) for (let k = 0; k < 3; k++) colour.setComponent(r * (round + 1) + i, k, tone[k] * (off > 0.0002 ? 0.78 : i % 2 ? 1.06 : 0.42)); // (a stitch, and where the next one goes in)
   });
+  const { shown } = d;
+  if (shown) rows.forEach(([y], r) => {
+    const left = 1 - 0.94 * THREE.MathUtils.smoothstep(y - d.from, shown, shown + 0.02);
+    for (let i = r * (round + 1); i < (r + 1) * (round + 1); i++) for (let k = 0; k < 3; k++) colour.setComponent(i, k, colour.getComponent(i, k) * left);
+  });
+  if (d.seam) for (let i = sewn * (round + 1); i < (sewn + 1) * (round + 1); i++) for (let k = 0; k < 3; k++) colour.setComponent(i, k, tone[k] * 0.74);
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (d.from + d.to) / 2, 0), 0.2);
 
   const lay = ({ x: gx, z: gz, slide }: Down): void => {
@@ -136,9 +150,11 @@ export function drape(d: Drape, tone: Rgb, material: THREE.Material, seed: numbe
       const [narrow, long] = [1 - 0.13 * m * mouth, 1 + 0.07 * m * mouth];
       const wider = 1 + d.flare * mouth;
       const broad = breadthAt(d.along, (y - d.from) / (d.to - d.from));
-      const [tx, tz] = [broad[0] * wider, broad[1] * wider];
+      const gone = Math.max(0, slide - HANG.up) * fallAt(y); // (drawn far up the arm it lies where that is broader, and must go round it there: the arm came through a cuff)
+      const more = ARM.grows * gone + 0.0018 * Math.min(1, gone / 0.012);
+      const [tx, tz] = [broad[0] * wider + more, broad[1] * wider + more];
       // the slack over the arm: it falls by that, until some of its upper side rests on what is in it
-      const fall = Math.max(0, reaches([tx, tz], nx, nz) * long - d.cloth - reaches(armAt(y), nx, nz)) * m;
+      const fall = Math.max(0, reaches([tx, tz], nx, nz) * long - d.cloth - reaches(armAt(y), nx, nz) - more) * m;
       for (let i = 0; i <= round; i++) {
         const a = ((i % round) / round) * Math.PI * 2;
         const [c, s] = [Math.cos(a), Math.sin(a)];
@@ -180,6 +196,7 @@ export function drape(d: Drape, tone: Rgb, material: THREE.Material, seed: numbe
   mesh.updateMatrixWorld = (force) => {
     THREE.Mesh.prototype.updateMatrixWorld.call(mesh, force);
     downOf(mesh.matrixWorld, now);
+    now.slide = (mesh.userData.up as number | undefined) ?? now.slide; // (a shirt's sleeve goes up the arm as far as the coat's over it does: wornCoat.ts)
     if (Math.hypot(now.x - was.x, now.z - was.z, (now.slide - was.slide) * 20) < 0.004) return;
     Object.assign(was, now);
     lay(now);

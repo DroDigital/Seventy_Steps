@@ -153,7 +153,7 @@ void main() {
   vec2 gx = dFdx(vUv), gy = dFdy(vUv);
   float lod = 0.5 * log2(max(max(dot(gx, gx), dot(gy, gy)) * uPageSize * uPageSize, 1e-8));
   float afar = smoothstep(${f(M.afar[0])}, ${f(M.afar[1])}, lod);
-  vec4 colour = vColour, form = vForm, lit = vLit;
+  vec4 colour = clamp(vColour, 0.0, 1.0), form = clamp(vForm, 0.0, 1.0), lit = clamp(vLit, 0.0, 1.0); // (2027-01-02: a face thinner than a pixel is told numbers thousands out of its page's; one such pixel in what a film's brass mirrors was no number, and the whole room had a blue light on it for as long as it stood there)
   if (afar < 1.0) {
     colour = mix(textureGrad(uPageColour, vUv, gx, gy), colour, afar);
     form = mix(textureGrad(uPageForm, vUv, gx, gy), form, afar);

@@ -41,7 +41,7 @@ const FINE_OF = {
   baize: ['baize'],
   plush: ['plush'],
   leather: ['hide'],
-  felt: ['baize', { gloss: [0.03, 3, 0.4] }],
+  felt: ['baize', { metres: 0.27, gloss: [0.03, 3, 0.4] }],
   hair: ['strands'], // along v (hair.ts lays it)
   metal: ['brass'],
   iron: ['brass', { gloss: [0.5, 20, 0.35] }],

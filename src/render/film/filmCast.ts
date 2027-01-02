@@ -12,6 +12,8 @@ import { bodied, WOVEN } from './bodies';
 import { finer } from './finer';
 import { sleeveNet } from './clothCut';
 import { clothed, type Clothes, type Laying } from './filmCloth';
+import { giving } from './collar';
+import { glances } from './glances';
 import { neck } from './necks';
 import { handless, handsOf, type Hand, type Side } from './filmHands';
 import { rotateHue, type Rgb } from '../palette';
@@ -26,6 +28,7 @@ import { measured } from './girth';
 import type { CoatBed } from '../coatCloth';
 import { coatOf, type Coat } from './filmCoat';
 import type { Moment } from './filmSet';
+import type { V3 } from '../../data/film';
 
 /** A table's top: how high, and from where to where, metres. */
 export interface Table {
@@ -42,6 +45,7 @@ export interface Actor {
   seat?: number; // the height of what they sit on, while they do
   bed?: number; // ...or of what they lie on
   couch?: CoatBed; // and where that ends beside them, if their coat goes over its edge (the investigator's: filmCoat.ts)
+  looks?: V3; // what the investigator's eyes are on, where that is told of by itself: they go there before the head does (glances.ts)
   table?: Table; // what their elbows lie on, and do not go through
   hangs?: Partial<Record<Side, boolean>>; // which of their arms have nothing to do (filmPoses.ts `hang`)
   laps?: Partial<Record<Side, readonly [down: number, over: number]>>; // and which hands lie on a thigh, and where (`onThigh`)
@@ -51,7 +55,9 @@ export interface Actor {
   asked?: (side: Side, nth: number, k: number, to: THREE.Vector3, weighs: readonly number[]) => void; // ...and who is told what each of its places weighs, to find it (tools/film_lay.page.js)
   shoulders?: Readonly<Record<Side, THREE.Vector3>>; // where their arms hang from, at rest: under a coat that is cloth they come up and forward with what an arm does (filmReach.ts)
   coat?: Coat; // the investigator's, solved as cloth
+  sees?: (time: number) => void; // turns their eyes, where they have any that turn, to what they look at
   clothes?: Clothes; // and what else hangs on them
+  collar?: () => void; // has theirs go with their neck a little, where it was sewn for them (collar.ts)
 }
 
 /** What a material is painted with, read smoothly, for a lens that comes close. The world's own textures are read by the texel there, and are left so: a copy is read here. */
@@ -77,6 +83,7 @@ export interface Look {
   cuff?: Rgb; // the linen at their wrists
   table?: number; // the height of the one their arms lie on
   own?: boolean; // the picture is what they see: of themselves, a right arm
+  near?: boolean; // a lens comes near to their face: it has a throat (throat.ts), and a collar that was sewn under it (collar.ts)
 }
 
 const MOUTH = 0.006; // metres over the investigator's wrist his own sleeves end
@@ -155,6 +162,8 @@ export function actor(who: 'player' | string, look: Look = {}): Actor {
   place.userData.actor.clothes = clothes;
   const a: Actor = { f, place, hands, shut: 0, clothes, shoulders: clothes?.coat && { R: f.armR.position.clone(), L: f.armL.position.clone() } };
   a.coat = coatOf(a);
+  a.sees = glances(a);
+  if (look.near) a.collar = giving(f);
   return a;
 }
 
@@ -169,7 +178,7 @@ function goodCoat(c: Rgb): Rgb {
 }
 
 /** Dr. Armitage: nobody has painted him, so he is a man of his build, whiter, in a librarian's dark tweed where the dream has that man in a pale coat. */
-export const armitage = (table?: number): Actor => actor('willett', { bare: [0.74, 0.72, 0.68], worn: tweed, table });
+export const armitage = (table?: number): Actor => actor('willett', { bare: [0.74, 0.72, 0.68], worn: tweed, table, near: true });
 
 /** The people of a set, each made when first asked for and seen only in the frames that ask for them. */
 export interface Cast {
@@ -197,6 +206,7 @@ export function createCast(root: THREE.Object3D): Cast {
       for (const a of people.values()) {
         a.place.visible = false;
         a.holds = { R: 0, L: 0 };
+        a.looks = undefined; // (or who is told of no more would look where they did in the last shot)
       }
     },
     on(name, make, under = root) {
@@ -215,6 +225,8 @@ export function createCast(root: THREE.Object3D): Cast {
         if (!a.place.visible) continue;
         a.coat?.(time, indoors);
         a.clothes?.lay(laid?.(name));
+        a.sees?.(time);
+        a.collar?.();
       }
     },
     me: () => cast.on('me', () => actor('player')),

@@ -9,7 +9,7 @@ The page it starts from is theirs with the colours it had before it was brought 
     python3 tools/film/people.py <weights.pth> [--keep 0.2] [--sheet <folder>] [who ...]        (needs torch, numpy, scipy, Pillow; a page takes a minute or two)
 
 `--keep`: the share of the page as it was in the fine one; `--sheet`: also the fine page itself, to be looked at.
-Peaslee's hair and Dr. Armitage's beard are drawn on what this leaves of their pages: after it, tools/film/combed.py for each of the two.
+Peaslee's hair is drawn on what this leaves of his page: after it, tools/film/combed.py.
 """
 
 import argparse

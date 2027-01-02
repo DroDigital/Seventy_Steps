@@ -66,7 +66,7 @@ export const FINE = {
   blanket: { metres: 0.27, gloss: [0.05, 4, 0.3], near: ['felted', 0.5, 0.4] },
   strands: { metres: 0.16, gloss: [0.2, 12, 0.5], polish: -1 },
   sheeting: { metres: 0.27, gloss: [0.06, 5, 0] },
-  baize: { metres: 0.27, gloss: [0.05, 4, 0.5] },
+  baize: { metres: 0.09, gloss: [0.05, 4, 0.5] },
   plush: { metres: 0.28, gloss: [0.14, 5, 0.6] },
   hide: { metres: 0.4, gloss: [0.34, 20, 0.1] },
   marble: { metres: 1.5, gloss: [0.5, 60, 0], polish: 1, near: ['rubbed', 0.4, 0.3] },

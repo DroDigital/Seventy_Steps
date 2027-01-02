@@ -144,6 +144,9 @@ void main() {
   vec3 streak;
   lampShades(vWorld, wn);
   lampLightGloss(vWorld, wn, wn, wn, 1.0, eye, 260.0, streak);
+#ifdef FILM
+  streak *= 0.3; // (2026-12-27, the review: in a film one sees the flame turned up, and a reader's lamp beside it stood in the globe as bright as a flame that was there already)
+#endif
   about += (uLightColor * uMoonRound * moon * (0.6 + drop) + streak * 1.5) * ${f(G.moon)};
   col += keepWhole(about, vec3(0.0), 1.0);
   if (drop > 0.0) { // (a drop is a lens: the flame stands in it, and its rim is dark)

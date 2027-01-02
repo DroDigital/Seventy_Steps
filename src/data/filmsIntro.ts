@@ -68,20 +68,22 @@ const LIBRARY: FilmScene = {
 
 const DESK: FilmScene = {
   id: 'desk', set: 'desk', ...card(3),
-  into: { secs: 1.2, blur: 0.03, push: 0.08 },
+  into: { secs: 1.3, blur: 0.012, push: 0.9, back: 0.3, at: [0.29, 0.27], to: [0.36, 0.3] }, // (into the hand that he holds out, and it is the one that draws)
   words: [{ at: V, hold: 6.8, from: 0, to: 1 }, { at: V + 7.85, hold: 1.7, from: 1, to: 2 }, { at: V + 10.8, hold: 2.3, from: 2, to: 3 }],
-  marks: { draw: [0.9, 6.3], glow: [5.9, 7.4], give: [8, 16.3] }, // (what the hands do from these seconds on is told in setDesk.ts)
+  marks: { draw: [0.9, 6.3], glow: [6.05, 7.5], fades: [7.9, 10], give: [8, 17.3] }, // (what the hands do from these seconds on is told in setDesk.ts)
   shots: [
-    { dur: V + 5.6, eye: [0.26, 1.36, 0.5], eyeTo: [0.08, 1.17, 0.12], at: [-0.03, 0.84, -0.31], atTo: [-0.005, 0.785, -0.15], fov: 36, fovTo: 29, roll: 3, rollTo: 0 }, // (from before him: the elbow of the hand that draws goes out to his right, and the sign stands upright)
-    { dur: 5.0, eye: [-0.56, 1.2, 1.08], eyeTo: [-0.34, 1.12, 0.86], at: [0.12, 1.2, -0.42], atTo: [0.13, 1.12, -0.34], fov: 44, fovTo: 40 },
-    { dur: 4.2, eye: [-0.04, 1.2, 1.1], eyeTo: [0.07, 1.12, 0.84], at: [0.1, 1.2, -0.1], atTo: [0.13, 1.147, 0.2], fov: 46, fovTo: 42, ease: 'gather' },
+    { dur: V + 6.4, eye: [0.26, 1.36, 0.5], eyeTo: [0.07, 1.2, 0.16], at: [-0.03, 0.84, -0.31], atTo: [-0.012, 0.775, -0.122], fov: 36, fovTo: 33, roll: 3, rollTo: 0 }, // (from before him: the elbow of the hand that draws goes out to his right, and the sign stands upright, all of it, as it begins to shine)
+    { dur: 4.2, eye: [-0.74, 1.27, 1.34], eyeTo: [-0.5, 1.06, 1.2], at: [0.16, 1.185, -0.35], atTo: [0.17, 1.122, -0.08], fov: 42, fovTo: 37.5, ease: 'glide' }, // (he brings the lamp, and the lens goes in on it and on the hand that turns it up, and on the face that it lights)
+    { dur: 1.25, eye: [-0.1, 1.245, 0.97], eyeTo: [-0.09, 1.255, 0.93], at: [0.095, 1.34, -0.056], fov: 34.5, ease: 'glide' }, // he looks up from it at the one who will go: a little from his right and from below, both his eyes to be seen, and half of his face in the dark
+    { dur: 1.25, eye: [-0.44, 1.14, 0.24], eyeTo: [-0.41, 1.12, 0.27], at: [0.413, 1.303, 0.515], atTo: [0.416, 1.358, 0.509], fov: 29, fovTo: 28.8, ease: 'glide' }, // who does not ask: down at the flame, and the lens comes up with their eyes
+    { dur: 2.7, eye: [-1.12, 1.15, 1.46], eyeTo: [-1.0, 1.13, 1.34], at: [0.18, 1.24, 0.16], atTo: [0.17, 1.235, 0.17], fov: 33, ease: 'glide' }, // from one hand into the other
   ],
-  score: [{ at: 0, level: 0.25, tone: 1500, secs: 1.4 }, { at: V + 4.4, level: 0.38, tone: 3000, secs: 1.6 }, { at: V + 7.6, level: 0.25, tone: 1600, secs: 1.6 }, { at: V + 13.2, level: 0.4, tone: 2400, secs: 2.2 }],
+  score: [{ at: 0, level: 0.25, tone: 1500, secs: 1.4 }, { at: V + 4.6, level: 0.38, tone: 3000, secs: 1.6 }, { at: V + 7.9, level: 0.25, tone: 1600, secs: 1.6 }, { at: V + 14, level: 0.4, tone: 2400, secs: 2.2 }],
 };
 
 const BENCH: FilmScene = {
   id: 'bench', set: 'reading', ...card(4),
-  into: { secs: 1.5, at: [0.545, 0.29], to: [0.36, 0.31], push: 1.1, back: 0.9, round: 0.14, blur: 0.006 }, // (the dark closes round the lantern's flame, and opens round it where it stands by the bench)
+  into: { secs: 1.5, at: [0.5, 0.314], to: [0.36, 0.31], push: 1.1, back: 0.9, round: 0.14, blur: 0.006 }, // (the dark closes round the lantern's flame, and opens round it where it stands by the bench; the flame goes on a little in the last picture of the one before, and this is where it is as the dark shuts, 16.1 to 16.6 s of it)
   words: [{ at: V, hold: 5.7, from: 0, to: 1 }, { at: V + 6.95, hold: 6.9, from: 1, to: 2, on: [[',', 1.9], ['...', 3.7]] }],
   // the lamps go out first, and his eyes come open on that; then his own goes, and they turn to what is beyond the window; then he stands there
   marks: {

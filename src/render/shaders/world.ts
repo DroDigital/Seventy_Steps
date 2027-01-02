@@ -398,10 +398,7 @@ uniform vec3 uInkGlow;
 #endif
 uniform sampler2D uMap3;
 uniform sampler2D uMap4;
-uniform float uHasMap4; // 1: uMap4 (the region beside's ground) blends in by vEdge
 uniform sampler2D uMap5;
-uniform float uHasMap5; // 1: uMap5 (its road's) cross-fades with uMap2 by vEdge
-uniform float uPatchFade; // 1: the patches (uMap3) fade out toward the border, where vEdge is a half either side
 uniform float uAffine;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
@@ -425,7 +422,6 @@ uniform float uBomb; // 1: organic ground never repeats (sampleMap)
 uniform vec2 uLaid; // 2026-12-22: what uMap2 and uMap5 are here is no road but a ground laid over this one by vSplat (a beach, a realm across a corner): 1, it never repeats; and how this ground's patches give way to it: below 0 as to a beach, 0 or 1 as uPatchFade does toward a border
 #endif
 uniform vec2 uPatternOffset; // shift in texture repeats that keeps the pattern's joints aligned
-uniform float uHasMap2; // 1: uMap2 blends in by vSplat (roads)
 uniform float uSeaLevel;
 uniform float uWet; // how soaked the ground is, 0..1 (weather.ts; round 34)
 uniform float uDamp; // round 113: how wet a drowned hall's floor stands, 0..1 (render/wetSheen.ts)
@@ -434,11 +430,17 @@ uniform vec3 uSheen; // damp stone's streak: its strength and its tightness; and
 #define uMoonRound uSheen.z
 uniform float uCoatOn; // how much of the realm's coat this material takes: 1 all, less what is walked on, 0 none (render/worldMaterial.ts: what is a prop of stone, wood or cloth)
 uniform vec3 uCoatCol; // round 80: what lies on the stones of the realm (data/coats.ts, render/coat.ts): the matter on what faces up and into the wind...
-uniform vec3 uCoatStain; // ...what a stained surface's colour is multiplied by...
 uniform vec4 uCoatA; // ...how much of what faces up, what faces the wind and what lies below the line it covers; and how much of it there is now (0: none)
+#ifndef FITTED_FIGURE // 2027-01-02: what only ground, walls and stones are asked for; the program of a body in its clothes has the room for what is its own
+uniform float uHasMap2; // 1: uMap2 blends in by vSplat (roads)
+uniform float uHasMap3; uniform vec2 uPatch; // 1: uMap3 is laid over the ground in patches of the land's own noise, from uPatch.x, softly over uPatch.y (round 32: a field is not one ground)
+uniform float uHasMap4; // 1: uMap4 (the region beside's ground) blends in by vEdge
+uniform float uHasMap5; // 1: uMap5 (its road's) cross-fades with uMap2 by vEdge
+uniform float uPatchFade; // 1: the patches (uMap3) fade out toward the border, where vEdge is a half either side
+uniform vec3 uCoatStain; // (the coat, uCoatA) ...what a stained surface's colour is multiplied by...
 uniform vec4 uCoatLine; // ...the stain's line (metres), how it thins above it, how it wanders, how pale the salt on it is
 uniform vec4 uStep[${FOOT_RINGS.slots}]; // round 80: where and when a boot last landed (x, z, the time, its strength): a ring in a puddle (render/bodyPush.ts)
-uniform float uHasMap3; uniform vec2 uPatch; // 1: uMap3 is laid over the ground in patches of the land's own noise, from uPatch.x, softly over uPatch.y (round 32: a field is not one ground)
+#endif
 
 #ifdef NEAR_SHADE
 #define FROM_VERTEX // (2026-12-22: the near field's pixels find these themselves: shaders/displace.ts nearResolve)
@@ -588,6 +590,7 @@ vec2 affineUv(vec2 texels) {
 // Rings spreading from where boots have landed, a double ring that thins as it widens and dies in ${FOOT_RINGS.life} s (round 80; 2026-12-31: as the slope of the water's face, which shows them by what it mirrors).
 vec2 footRings(vec2 p) {
   vec2 sum = vec2(0.0);
+#ifndef FITTED_FIGURE
   for (int i = 0; i < ${FOOT_RINGS.slots}; i++) {
     vec4 s = uStep[i];
     float age = uTime - s.z;
@@ -602,6 +605,7 @@ vec2 footRings(vec2 p) {
       sum += to / max(r, 0.001) * s.w * fade * fade * (wave.x + 0.55 * wave.y) * ${PUDDLE.boot.toFixed(3)};
     }
   }
+#endif
   return sum;
 }
 
@@ -824,7 +828,7 @@ ${FIGURE_STAIN_FRAG}
 ${FIGURE_WOUNDS_FRAG}
 ${FIGURE_STONE_FRAG}
   float shift = glossShift(tex, uGlossVariation[0]);
-#if defined(CREATURE_MODEL) || defined(FINE)
+#if defined(CREATURE_MODEL) || defined(FINE) || defined(FITTED_FIGURE)
   float rut = 0.0;
 #elif defined(SNOW_ALONE)
   float rut = 0.0;
@@ -1034,7 +1038,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     tex *= max(1.0 + (grain.z * 2.0 - 1.004) * uGrain.z, 0.0);
   }
 #ifdef INKED
-  vec2 came = texture(uFine, uv).rg; // how much of it lies here, and when it came
+  vec3 came = texture(uFine, uv).rgb; // how much of it lies here, when it came, and how much light is on the sheet here if it gives any
   float inked = came.r * smoothstep(came.g - 0.0015, came.g + 0.0015, uInk.x);
   tex = mix(tex, uInkTone, inked);
   float wetInk = inked * smoothstep(uInk.y, 0.0, uInk.x - came.g) * step(0.001, uInk.y);
@@ -1074,6 +1078,7 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
     tex *= grime.rgb;
   }
   float coated = 0.0; // how much of what a pixel shows is the realm's matter: snow and salt hold the sky's light a little, as the pale things of a night do
+#ifndef FITTED_FIGURE
   if (uCoatOn * uCoatA.w > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) { // round 80: the realm's matter lies on its stones: a cap on what faces up, a film on what faces the wind, a stain below a line (data/coats.ts)
     float cn = 0.6 * vnoise(vWorld.xz * 0.8 + vWorld.y * 0.37 + 23.0) + 0.4 * vnoise(vWorld.xz * 2.3 - vWorld.y * 0.9 + 5.0);
     float cap = uCoatA.x * smoothstep(0.4, 0.75, n.y + (cn - 0.5) * 0.7);
@@ -1088,6 +1093,7 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
     tex = mix(tex * mix(vec3(1.0), uCoatStain, stain), vec3(0.8, 0.82, 0.78), crust * 0.85);
     coated = max(cover, crust);
   }
+#endif
   if (uWet > 0.01 && uEmissive < 0.5 && uCharacter > 0.5) tex *= 1.0 - uWet * (${FIGURE_LIFE.wet[0].toFixed(3)} + ${FIGURE_LIFE.wet[1].toFixed(3)} * max(n.y, 0.0)); // a character's cloth in the rain (the people's, the investigator's, a mount's, a built colossus's): darker, most where it faces the sky (shoulders, hat; round 83, as the sprites are darker wet)
   if (uCoatOn * uCoatA.w > 0.01 && uEmissive < 0.5 && uCharacter > 0.5 && uCharacter < 1.5) { // a person met out of doors wears the realm's matter on whatever of them faces up (their hat, shoulders, the tops of their boots): snow, drifted sand, soot (data/coats.ts; round 83: the people only, not the investigator; there is no height cut)
     float dust = clamp(uCoatA.x * smoothstep(0.55, 0.9, n.y) * ${FIGURE_LIFE.dust.toFixed(2)}, 0.0, 1.0) * uCoatA.w;
@@ -1223,7 +1229,12 @@ ${GLOBE_ORB}
   }
 #endif
 #ifdef INKED
-  col += uInkGlow * uInk.z * smoothstep(0.15, 0.9, inked);
+  if (uInk.z > 0.0) { // what is written gives light: it runs through it the way the pen went, nearly white in the middle of its strokes, and lies on the sheet about them
+    float wakes = uInk.z * smoothstep(0.0, 0.45, uInk.z * 1.5 - came.g);
+    float core = smoothstep(0.2, 0.95, inked);
+    col = mix(col, vec3(0.0), 0.85 * core * min(wakes, 1.0));
+    col += uInkGlow * wakes * (core * 0.9 + tex * (0.3 * came.b + 0.7 * came.b * came.b)) + wakes * vec3(2.5, 2.35, 2.1) * core * core * core;
+  }
 #endif
 #if defined(CREATURE_MODEL)
   // (what a body has of its own light is on its page: a blow's flash is no lamp)

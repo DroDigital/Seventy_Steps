@@ -25,7 +25,7 @@ export interface FilmLamp {
   aim?: V3; // the way its map looks (down by default)
   wide?: number; // degrees its map takes in, where all it lights is before it: the narrower, the finer the shadows
   beam?: boolean; // it lights nothing beside that (of the three with shadows): a round beam with a soft edge
-  broad?: number; // how broad it is, metres, where it is no flame and no bulb but a window's light: the broader, the softer the edges of its shadows (data/filmStock.ts by default)
+  broad?: number; // how broad it is, metres, for the softness of its shadows (of the three with shadows): a window's light is broader than a flame or a bulb, which it is taken for, unsaid (data/filmStock.ts)
   flame?: { tall: number; form?: FlameForm; hue?: FlameHue; at?: V3 }; // the fire seen in it, standing on `at` (its own place by default)
   halo?: number; // the radius of the glow about it
   air?: number; // how much of it is seen in the air: a lamp that burns 1, one that stands for a room's own light none, unless it is said

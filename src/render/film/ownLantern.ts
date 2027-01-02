@@ -134,7 +134,7 @@ function filmed(frag: string, as: 'solid' | 'clear' | 'fire'): string {
   const begins = as === 'solid' ? 'if (uDepthOnly > 0.5) {\n    gl_FragColor = vec4(0.0);\n    return;\n  }\n  filmLook();' : as === 'clear' ? 'if (uDepthOnly != 0.0) discard;' : 'if (uDepthOnly > 0.5) discard;';
   const whole = frag.replace(LANTERN_ABOUT_GLSL, ROOM_ABOUT).replace('void main() {', `void main() {\n  ${begins}`);
   const end = whole.lastIndexOf('}');
-  return `${FILM_LOOK_GLSL}${whole.slice(0, end)}  gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(${BRIGHTEST.toFixed(1)}));\n${whole.slice(end)}`;
+  return `${FILM_LOOK_GLSL}${whole.slice(0, end)}  gl_FragColor.rgb = clamp(gl_FragColor.rgb, 0.0, ${BRIGHTEST.toFixed(1)});\n${whole.slice(end)}`;
 }
 
 const GLASS = {

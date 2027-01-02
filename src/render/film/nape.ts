@@ -26,7 +26,7 @@ const COLUMN = { round: 28, inside: 0.007, rows: [[0.04, 0.5, 1], [0.012, 0.5, 0
 const COLLARS = [[0.001, 0.0035, 0.85], [0.006, 0.006, 0.6], [0.02, 0.0065, 0.42], [0.045, 0.006, 0.3]] as const;
 
 /** A texel of somebody's page that is nothing but the skin of their neck, and what colour it is. */
-function skinSpot(skin: FigureSkin, g: THREE.BufferGeometry, corners: readonly number[]): { uv: [number, number]; tone: number } | null {
+export function skinSpot(skin: FigureSkin, g: THREE.BufferGeometry, corners: readonly number[]): { uv: [number, number]; tone: number } | null {
   const { width, height, data } = (skin.mesh.material as THREE.ShaderMaterial).uniforms.uMap.value.image as { width: number; height: number; data: Uint8Array };
   const uv = g.getAttribute('uv');
   const seen: [light: number, texel: number][] = [];
@@ -65,8 +65,8 @@ function bared(skin: FigureSkin, at: (v: number) => boolean): void {
   });
 }
 
-/** `g`, somebody's skin that knows what of it is a coat's (`aWorn`, wornCoat.ts), with neck and collar cut apart. */
-export function necked(skin: FigureSkin, g: THREE.BufferGeometry): THREE.BufferGeometry {
+/** `g`, somebody's skin that knows what of it is a coat's (`aWorn`, wornCoat.ts), with neck and collar cut apart. `within`: whether the column of the neck goes down in there (who is given a throat, throat.ts, has one). */
+export function necked(skin: FigureSkin, g: THREE.BufferGeometry, within = true): THREE.BufferGeometry {
   const { names } = skin;
   const [pos, worn, ids, weights] = ['position', 'aWorn', 'aSkinIndex', 'aSkinWeight'].map((n) => g.getAttribute(n) as THREE.BufferAttribute);
   if (!worn) return g;
@@ -140,10 +140,10 @@ export function necked(skin: FigureSkin, g: THREE.BufferGeometry): THREE.BufferG
     const off = (w: number): number => Math.abs(Math.atan2(Math.sin(w - way), Math.cos(w - way)));
     return { way, row, top: ways.reduce((best, w, t) => (off(w) < off(ways[best]) ? t : best), 0) };
   }));
-  const within = first + corners.length;
-  for (let row = 0; row < COLUMN.rows.length - 1; row++) for (let i = 0; i < COLUMN.round; i++) {
+  const inner = first + corners.length;
+  if (within) for (let row = 0; row < COLUMN.rows.length - 1; row++) for (let i = 0; i < COLUMN.round; i++) {
     const next = (i + 1) % COLUMN.round;
-    const [a, b, c, d] = [[i, row], [next, row], [next, row + 1], [i, row + 1]].map(([k, r]) => within + r * COLUMN.round + k);
+    const [a, b, c, d] = [[i, row], [next, row], [next, row + 1], [i, row + 1]].map(([k, r]) => inner + r * COLUMN.round + k);
     kept.push(a, d, c, a, c, b);
   }
   const out = withPoints(g, [...corners.map(([t]) => tops[t]), ...column.map(({ top: t }) => tops[t])]);
@@ -217,7 +217,7 @@ export function necked(skin: FigureSkin, g: THREE.BufferGeometry): THREE.BufferG
   const middling = (of: (r: (typeof ring)[number]) => number): number => ring.map(of).sort((a, b) => a - b)[ring.length >> 1] ?? 0;
   const [wide, end] = [middling((r) => r.far) - COLUMN.inside, middling((r) => r.y)];
   column.forEach(({ way, row }, i) => {
-    const c = within + i;
+    const c = inner + i;
     const [over, light, goes] = COLUMN.rows[row];
     const [x, y, z] = [Math.sin(way) * wide, end + over, Math.cos(way) * wide + NECK.z];
     hung?.setXYZ(c, hung.getX(c) + x - p.getX(c), hung.getY(c) + y - p.getY(c), hung.getZ(c) + z - p.getZ(c));

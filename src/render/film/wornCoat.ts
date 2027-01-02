@@ -39,6 +39,7 @@ const COLLAR = { up: [1.42, 1.46], wide: [0.14, 0.2], before: [0.05, 0.09] } as 
 const SIDES = [0.15, 0.19] as const; // metres out to each side: there and on the arms a coat has neither lapels nor flaps, and what is no farther out of it than a facet is only crumpled
 const TURNED = { from: 0.93, to: 0.75, way: 0.4 }; // how far it looks as the cloth does: more than the one, so much is kept of its own way; less than the other it is an edge, and keeps it
 const WIDE = 128; // points to a row of the page
+const [MOUTH, SHIRT_UP, UPPER] = [0.012, 0.068, 0.55]; // metres of a sleeve that are its mouth; as far as a shirt is drawn back with it, at the most: a lent hand has no more of an arm than that; and how much more than the middle of that mouth the side of it that lies highest tells how far
 
 /** Which corners of a skin go with its coat's net, and how they are bound to it. */
 export interface OnNet {
@@ -100,6 +101,18 @@ export function coated(f: Figure, net: CoatNet, { corners, bound }: OnNet, stuff
   const parts = net.parts.map(({ name, points: its }) => ({ name, its, off: new Float32Array(its.length * 3) }));
   const one = [1, 0, 0, 0];
   const joint = [0];
+  const [m, p] = [new THREE.Matrix4(), new THREE.Vector3()];
+  /** The shirts' sleeves under the coat's, and the points about the mouth of each of those, with how high over the wrist they rest. */
+  const mouths = (['R', 'L'] as const).flatMap((side) => {
+    const at = skin.names.indexOf(`forearmRoll${side}`);
+    const shirt = skin.bones[at]?.children.find((o) => o.userData.shirt);
+    if (!shirt) return [];
+    const sleeve = net.parts.find(({ name }) => name === `sleeve${side}`)!.points;
+    const high = Array.from(sleeve, (i) => p.fromArray(rest, i * 3).applyMatrix4(skin.inverseBind[at]).y);
+    const low = Math.min(...high) + MOUTH;
+    const about = [...sleeve.keys()].filter((k) => high[k] < low).map((k) => [sleeve[k], high[k]] as const);
+    return [{ bone: skin.bones[at], shirt, about }];
+  });
   return {
     nets: [],
     coat: net,
@@ -119,6 +132,12 @@ export function coated(f: Figure, net: CoatNet, { corners, bound }: OnNet, stuff
       facing(quads, places, looks);
       paged(places, looks, page);
       texture.needsUpdate = true;
+      for (const { bone, shirt, about } of mouths) { // (2027-01-02, the review: an arm held out draws its sleeve back, and a hand's breadth of white shirt was left behind by it)
+        m.copy(bone.matrixWorld).invert().multiply(f.root.matrixWorld);
+        const drawn = about.map(([i, high]) => p.fromArray(places, i * 3).applyMatrix4(m).y - high);
+        const mean = drawn.reduce((sum, d) => sum + d, 0) / drawn.length;
+        shirt.userData.up = Math.min(SHIRT_UP, Math.max(-0.006, mean + UPPER * (Math.max(...drawn) - mean)));
+      }
     },
     over(to) {
       const [at, turned] = [new Float32Array(bound.count * 3), new Float32Array(bound.count * 3)];

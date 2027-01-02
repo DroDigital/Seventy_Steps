@@ -165,11 +165,20 @@ export function writing(strokes: readonly Stroke[], hand: Hand): { at(t: number)
 /** How what is written looks: ink that runs a little into the paper and stands darker at its edges, or chalk that catches on the board's grain. */
 export type InkKind = 'ink' | 'chalk';
 
-/** The picture of it, `w` by `h` metres at `px` pixels to the metre: how much lies at each place (r), and how far along it came there (g). */
+/** Metres round about a stroke that are told of when it came and how near it is: what is seen from far off is a mean of many of its places, and a stroke that gives light lights the sheet about it. */
+const ABOUT = 0.011;
+/** A light a few millimetres over the sheet, all along the strokes: how high it is, metres, and how many of its places are told of for each of the picture's. */
+const [HIGH, COARSE] = [0.0042, 12];
+
+/** The picture of it, `w` by `h` metres at `px` pixels to the metre: how much lies at each place (r), how far along it came there (g), and, of ink, how much light lies there if the strokes give light (b). */
 export function inkPage(w: number, h: number, px: number, strokes: readonly Stroke[], kind: InkKind): THREE.DataTexture {
   const [W, H] = [Math.round(w * px), Math.round(h * px)];
-  const [much, came] = [new Float32Array(W * H), new Float32Array(W * H).fill(1)];
-  const rng = createRng(kind === 'ink' ? 5 : 11);
+  const wet = kind === 'ink';
+  const about = wet ? ABOUT : 3 / px;
+  // How far each place is from the nearest edge of a stroke (below 0 within it), how broad that one is there, and when it came. (2026-12-27, the review: each short piece of a stroke had its own edge, and there
+  // were ribs across all of them where one piece ended within the next.)
+  const [outside, half, came] = [new Float32Array(W * H).fill(1), new Float32Array(W * H), new Float32Array(W * H).fill(1)];
+  const rng = createRng(wet ? 5 : 11);
   const grain = Float32Array.from({ length: 256 * 256 }, rng);
   /** Smooth noise, `per` to a pixel. */
   const noise = (x: number, y: number): number => {
@@ -184,48 +193,83 @@ export function inkPage(w: number, h: number, px: number, strokes: readonly Stro
   let before = 0;
   strokes.forEach((s, n) => {
     let gone = 0;
-    const most = Math.max(...Array.from({ length: 21 }, (_, i) => s.wide(i / 20))) / 2 + 3 / px;
+    const most = Math.max(...Array.from({ length: 21 }, (_, i) => s.wide(i / 20))) / 2 + about;
     for (let i = 1; i < s.way.length; i++) {
       const [a, b] = [s.way[i - 1], s.way[i]];
       const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
       const long = Math.hypot(dx, dy);
       if (long < 1e-9) continue;
-      const box = (k: 0 | 1, size: number, sign: number): [number, number] => {
-        const at = [a[k], b[k]].map((v) => (sign * v / size + 0.5) * (k ? H : W));
+      const box = (k: 0 | 1, size: number): [number, number] => {
+        const at = [a[k], b[k]].map((v) => (v / size + 0.5) * (k ? H : W));
         return [Math.max(0, Math.floor(Math.min(...at) - most * px)), Math.min((k ? H : W) - 1, Math.ceil(Math.max(...at) + most * px))];
       };
-      const [x0, x1] = box(0, w, 1);
-      const [y0, y1] = box(1, h, 1);
+      const [x0, x1] = box(0, w);
+      const [y0, y1] = box(1, h);
       for (let y = y0; y <= y1; y++)
         for (let x = x0; x <= x1; x++) {
           const [mx, my] = [((x + 0.5) / W - 0.5) * w, ((y + 0.5) / H - 0.5) * h];
           const k = Math.min(1, Math.max(0, ((mx - a[0]) * dx + (my - a[1]) * dy) / (long * long)));
           const off = Math.hypot(mx - a[0] - dx * k, my - a[1] - dy * k);
           if (off > most) continue;
-          const share = (gone + k * long) / lengths[n];
-          const fray = kind === 'ink' ? 0.00032 * (noise(x * 0.23, y * 0.23) - 0.5) + 0.0002 * (noise(x * 0.7, y * 0.7) - 0.5) : 0.0018 * (noise(x * 0.4, y * 0.4) - 0.5);
-          const half = s.wide(share) / 2 + fray;
-          const soft = kind === 'ink' ? 0.00016 : 0.0011;
-          const inside = Math.min(1, Math.max(0, (half - off) / soft + 0.5));
-          if (inside <= 0) continue;
-          const lies = kind === 'ink'
-            ? inside * (0.8 + 0.2 * Math.min(1, Math.max(0, off / Math.max(half, 1e-5) - 0.55) / 0.35) - 0.12 * noise(x * 0.06, y * 0.06))
-            : inside * Math.min(1, Math.max(0, 1.5 * (0.42 + 0.75 * noise(x * 0.8, y * 0.8) + 0.5 * noise(x * 0.17, y * 0.17) - 0.55 * (off / Math.max(half, 1e-5)) ** 2)));
+          const broad = s.wide((gone + k * long) / lengths[n]) / 2;
           const cell = y * W + x;
-          if (lies > much[cell]) much[cell] = lies;
-          came[cell] = Math.min(came[cell], (before + gone + k * long) / whole);
+          const out = off - broad;
+          const when = (before + gone + k * long) / whole;
+          if (out < 0) came[cell] = outside[cell] < 0 ? Math.min(came[cell], when) : when; // (where two cross it is there from the first of them on)
+          else if (out < outside[cell]) came[cell] = when;
+          if (out >= outside[cell]) continue;
+          outside[cell] = out;
+          half[cell] = broad;
         }
       gone += long;
     }
     before += lengths[n] + PAUSE;
   });
-  const data = new Uint16Array(W * H * 2);
-  for (let i = 0; i < W * H; i++) {
-    data[i * 2] = THREE.DataUtils.toHalfFloat(much[i]);
-    data[i * 2 + 1] = THREE.DataUtils.toHalfFloat(came[i]);
-  }
-  const page = new THREE.DataTexture(data, W, H, THREE.RGFormat, THREE.HalfFloatType);
+  const shines = wet ? shineOf(w, h, W, H, strokes) : null;
+  const of = wet ? 4 : 2;
+  const data = new Uint16Array(W * H * of);
+  for (let y = 0, i = 0; y < H; y++)
+    for (let x = 0; x < W; x++, i++) {
+      const fray = wet ? 0.00032 * (noise(x * 0.23, y * 0.23) - 0.5) + 0.0002 * (noise(x * 0.7, y * 0.7) - 0.5) : 0.0018 * (noise(x * 0.4, y * 0.4) - 0.5);
+      const inside = Math.min(1, Math.max(0, (fray - outside[i]) / (wet ? 0.00016 : 0.0011) + 0.5));
+      if (inside > 0) {
+        const aside = (outside[i] + half[i]) / Math.max(half[i] + fray, 1e-5); // 0 in the stroke's middle, 1 at its edge
+        data[i * of] = THREE.DataUtils.toHalfFloat(wet
+          ? inside * (0.8 + 0.2 * Math.min(1, Math.max(0, aside - 0.55) / 0.35) - 0.12 * noise(x * 0.06, y * 0.06))
+          : inside * Math.min(1, Math.max(0, 1.5 * (0.42 + 0.75 * noise(x * 0.8, y * 0.8) + 0.5 * noise(x * 0.17, y * 0.17) - 0.55 * aside ** 2))));
+      }
+      data[i * of + 1] = THREE.DataUtils.toHalfFloat(wet || inside > 0 ? came[i] : 1);
+      if (shines) data[i * of + 2] = THREE.DataUtils.toHalfFloat(shines(x, y));
+    }
+  const page = new THREE.DataTexture(data, W, H, wet ? THREE.RGBAFormat : THREE.RGFormat, THREE.HalfFloatType);
   page.minFilter = page.magFilter = THREE.LinearFilter;
+  if (wet) { // (a page that lies across a table is seen from its side: without means of its places the strokes were torn into dashes)
+    page.minFilter = THREE.LinearMipmapLinearFilter;
+    page.generateMipmaps = true;
+    page.anisotropy = 8;
+  }
   page.needsUpdate = true;
   return page;
+}
+
+/** How much light lies on each place of a sheet whose strokes shine: 1 right over a long one, and less and less away from it. */
+function shineOf(w: number, h: number, W: number, H: number, strokes: readonly Stroke[]): (x: number, y: number) => number {
+  const step = 0.0015; // metres from one light of a stroke to the next
+  const lights = strokes.flatMap((s) => evenly(s, Math.ceil(lengthOf(s) / step), step));
+  const [cols, rows] = [Math.ceil(W / COARSE) + 2, Math.ceil(H / COARSE) + 2];
+  const lies = new Float32Array(cols * rows);
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const [x, y] = [((i * COARSE) / W - 0.5) * w, ((j * COARSE) / H - 0.5) * h];
+      let sum = 0;
+      for (const [u, v] of lights) sum += HIGH / ((x - u) ** 2 + (y - v) ** 2 + HIGH ** 2) ** 1.5;
+      lies[j * cols + i] = (sum * step * HIGH) / 2; // (right under a long straight one all of them together come to 2 / HIGH)
+    }
+  return (x, y) => {
+    const [u, v] = [(x + 0.5) / COARSE, (y + 0.5) / COARSE];
+    const [i, j] = [Math.floor(u), Math.floor(v)];
+    const [s, t] = [u - i, v - j];
+    const at = (a: number, b: number): number => lies[b * cols + a];
+    return (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t;
+  };
 }

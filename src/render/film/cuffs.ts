@@ -17,7 +17,7 @@ import { lightOf, repaint, wholeOf } from './redress';
 import { casts, matter } from './setKit';
 import { sleeveSpot } from './woollen';
 
-const SHIRT = { along: [[0.03, 0.0372], [0.0325, 0.0385], [0.036, 0.041]], cloth: 0.0016, from: 0.01, to: 0.2, crease: 0.0009, flare: 0.03 } as const; // buttoned at the wrist: a finger goes in it, no more; and up there no wider than the arm the coat's sleeve lies on (tools/film_lay.page.js THICK)
+const SHIRT = { along: [[0.03, 0.0372], [0.0325, 0.0385], [0.036, 0.041]], cloth: 0.0016, from: 0.008, to: 0.2, crease: 0.0009, flare: 0.03, seam: 0.003, shown: 0.04 } as const; // buttoned at the wrist: a finger goes in it, no more; and up there no wider than the arm the coat's sleeve lies on (tools/film_lay.page.js THICK)
 const GLOVED = { along: [[0.0278, 0.0358], [0.02, 0.021]], cloth: 0.0018, from: 0.0145, to: 0.13, crease: 0.0016, flare: 0.02, hem: 0.0058 } as const; // his, over the ends of his gloves and as far up the coat's sleeve as anyone sees (2027-01-02: over them indeed; it began a finger's breadth behind, and bare skin lay between)
 export const HEM = { cloth: 0.0032, from: 0.02, to: 0.12, over: 0.0018, crease: 0.0007, flare: 0 };
 const TAKEN = { by: 0.13, from: 0.114, to: 0.15 }; // the old sleeve is taken in by so much under the hem's upper edge, and not at all higher up: the arm turns it another way than it turns the hem
@@ -79,7 +79,7 @@ function outline(g: THREE.BufferGeometry, is: (v: number) => boolean, p: THREE.V
 }
 
 /** The linen somebody's shirt was painted, at the throat: what comes out of their sleeves is the same shirt. */
-function linenOf(skin: NonNullable<Figure['skin']>): Rgb {
+export function linenOf(skin: NonNullable<Figure['skin']>): Rgb {
   const sum = [0, 0, 0, 0];
   repaint(skin, (torso) => torso.every((s) => s > 0.4), /^(torso|chest|head)/, (was, x, y, z) => {
     const [most, least] = [Math.max(...was), Math.min(...was)];
@@ -178,6 +178,7 @@ export function cuffed(f: Figure, bare: boolean, linen?: Rgb, rests?: number): n
     if (!bare) {
       const its = casts(drape({ ...SHIRT, rests }, shirt, matter('cloth'), seed));
       its.position.copy(wrist);
+      its.userData.shirt = true;
       roll.add(its);
     }
     const end = drape({ ...HEM, along, about, still: true }, [1, 1, 1], matter('cloth'), seed + 1).geometry;

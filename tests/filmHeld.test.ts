@@ -87,14 +87,14 @@ describe('the lantern in the hand it is given to', () => {
   const at = (t: number): Map<string, number> => {
     const set = go(t, 1 / 60);
     const lamp = set.root.getObjectByName('lantern')!;
-    return nearness(set.cast!.people.get('own')!.hands.R, lamp, outlineOf(lamp));
+    return nearness(set.cast!.people.get('me')!.hands.R, lamp, outlineOf(lamp));
   };
 
   it('goes into none of it as the hand comes under it and closes', () => {
-    for (const t of [14, 14.3, 14.5, 14.6, 14.7, 14.8]) for (const [part, d] of at(t)) expect(d, `${part} at ${t} s`).toBeGreaterThan(-0.001);
+    for (const t of [14, 14.3, 14.5, 14.65, 14.8, 14.95, 15.1]) for (const [part, d] of at(t)) expect(d, `${part} at ${t} s`).toBeGreaterThan(-0.001);
   });
   it('rests on the palm and the mound of the thumb, with all five fingers’ ends against it, until the end', () => {
-    for (const t of [14.95, 15.5, 16.2]) {
+    for (const t of [15.15, 16, 17.25]) { // (2027-01-02: he who takes it is seen whole now, and takes it a little later)
       const near = at(t);
       for (const [part, d] of near) expect(d, `${part} at ${t} s`).toBeGreaterThan(-0.001);
       for (const part of ['index2R', 'middle2R', 'ring2R', 'little2R', 'thumb1R', 'thumbBaseR']) expect(near.get(part), `${part} at ${t} s`).toBeLessThan(0.0015);

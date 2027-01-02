@@ -1,12 +1,12 @@
 """
-The hair of those a film's lens comes near to, hair by hair: Peaslee's here, and Dr. Armitage's beard in beard.py (2027-01-02).
+Peaslee's hair, hair by hair, for a film's lens that comes near to it.
 
-Peaslee's (2027-01-01, asked for: "every texture should have way more detail and sharpness", "the new models skins look plasticky"). His page has two or three millimetres to a
+(2027-01-01, asked for: "every texture should have way more detail and sharpness", "the new models skins look plasticky"). His page has two or three millimetres to a
 texel, and a strand of grey hair is a tenth of that: what is painted there is its locks, and no more (src/render/film/redress.ts `combed` gives them their colour). The strands are laid on his finer
 page (public/film/people/peaslee.jpg, tools/film/people.py), whose light and dark also say how a thing lies: each goes the way the locks painted under it go, no two are as light, and at the nape,
 before the ears and at the temples they thin out over the skin instead of ending in a line.
 
-    python3 tools/film/combed.py [--who peaslee|willett] [--from <page>] [--sheet <picture>]        (numpy, scipy, Pillow; once, after people.py has made his page anew; a beard takes two minutes)
+    python3 tools/film/combed.py [--from <page>] [--sheet <picture>]        (numpy, scipy, Pillow; once, after people.py has made his page anew)
 
 `--from`: his finer page as people.py left it, if it is not the one that is there; `--sheet`: also his head as a shader puts it together, before and after, to be looked at.
 """
@@ -183,31 +183,13 @@ def peaslee(source, path, sheet):
         Image.fromarray((np.clip(np.concatenate([before[first], then[first]], 1), 0, 1) * 255).astype(np.uint8)).save(sheet)
 
 
-def willett(source, path, sheet):
-    """Dr. Armitage, who has the body of the world's Willett. A texel of his page is half as wide again as one of Peaslee's: his finer one is twice as fine."""
-    beard = module('beard', 'tools/film/beard.py')
-    meta, b, page = body('willett')
-    his = beard.Body(meta, b, beard.worn(os.path.join(ROOT, 'public/film/laid/nets.bin'), 'willett', meta['lods'][0]['verts']))
-    told = np.array(Image.open(source).resize((SIZE * 2, SIZE * 2), Image.BICUBIC))
-    at, looks, before, then, hair = beard.combed(page, told, his)
-    Image.fromarray(told).save(path, quality=92, subsampling=0, optimize=True)
-    print(f'willett: {hair.sum()} texels of beard, {os.path.getsize(path) / 1024:.0f} KB; its colour was {before[hair].mean(0).round(3)}, and is {then[hair].mean(0).round(3)}')
-    if sheet:
-        rows = [np.concatenate([beard.seen(at, looks, tone, side) for side in (-1, 1)], 1) for tone in (before, then)]
-        Image.fromarray((np.clip(np.concatenate(rows, 0), 0, 1) * 255).astype(np.uint8)).save(sheet)
-
-
-WHO = {'peaslee': peaslee, 'willett': willett}
-
-
 def main():
     ask = argparse.ArgumentParser()
-    ask.add_argument('--who', default='peaslee', choices=WHO)
     ask.add_argument('--from', dest='source')
     ask.add_argument('--sheet')
     a = ask.parse_args()
-    path = os.path.join(ROOT, 'public/film/people', f'{a.who}.jpg')
-    WHO[a.who](a.source or path, path, a.sheet)
+    path = os.path.join(ROOT, 'public/film/people/peaslee.jpg')
+    peaslee(a.source or path, path, a.sheet)
 
 
 if __name__ == '__main__':

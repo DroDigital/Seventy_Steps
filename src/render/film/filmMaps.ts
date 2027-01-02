@@ -34,7 +34,7 @@ export const mapsRead = {
   uLampView: { value: each(() => new THREE.Matrix4()) },
   uLampProj: { value: each(() => new THREE.Matrix4()) },
   uLampInfo: { value: each(() => new THREE.Vector4()) },
-  uLampBroad: { value: new THREE.Vector3() },
+  uLampBroad: { value: new THREE.Vector3(LAMPS.breadth, LAMPS.breadth, LAMPS.breadth) },
   uSunMap: { value: null as THREE.Texture | null },
   uSunFarMap: { value: null as THREE.Texture | null },
   uSunMat: { value: new THREE.Matrix4() },

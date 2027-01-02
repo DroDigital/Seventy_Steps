@@ -12,7 +12,8 @@ import type { Rgb } from '../palette';
 import { armsOut, jointsOut, setIn } from './armsOut';
 import { greyed } from './beard';
 import { coatNetOf, type CoatNet } from './coatNets';
-import { cuffed } from './cuffs';
+import { collared } from './collar';
+import { cuffed, linenOf } from './cuffs';
 import type { Look } from './filmCast';
 import type { Clothes } from './filmCloth';
 import { handless, handsOf, type Hand, type Side } from './filmHands';
@@ -23,6 +24,7 @@ import { necked } from './nape';
 import { combed, redress } from './redress';
 import { unshaded } from './sleevePage';
 import { stranded } from './strands';
+import { opened, throated } from './throat';
 import { toned } from './tones';
 import { woollen } from './woollen';
 import { coated, marked, onNet, type OnNet } from './wornCoat';
@@ -87,15 +89,22 @@ function cutOf(f: Figure, who: string, look: Look): { body: Body; hands: Record<
   const hands = handsOf(f, tone);
   const of = skin.mesh.geometry;
   skin.mesh.geometry = finer(of, piecesWith(f, (name) => /^(coat|skirt)/.test(name), 0.05)(of)); // (a coat's skirts and their lining lie a finger's breadth apart and go with many joints: made finer, one came through the other)
-  skin.mesh.geometry = necked(skin, yoked(f, skin.mesh.geometry));
+  skin.mesh.geometry = necked(skin, yoked(f, skin.mesh.geometry), !look.near);
   if (net) {
     const worn = skin.mesh.geometry.getAttribute('aWorn');
     skin.mesh.geometry = divided(skin.mesh.geometry, (v) => worn.getX(v) > 0, FOLDS);
   }
   skin.mesh.geometry = setIn(f, skin.mesh.geometry);
+  if (look.near) {
+    opened(f);
+    skin.mesh.geometry = throated(skin, skin.mesh.geometry);
+  }
   const strands = PAINTED.has(who) ? hungBy(f, () => stranded(f, bare)) : [];
   let sewn = Infinity;
-  const shirt = hungBy(f, () => (sewn = cuffed(f, inLinen(look), look.cuff, look.table)));
+  const shirt = hungBy(f, () => {
+    if (look.near) collared(f, look.cuff ?? linenOf(skin));
+    sewn = cuffed(f, inLinen(look), look.cuff, look.table);
+  });
   const on = net && onNet(skin.mesh.geometry, net, sewn);
   return { body: { skin: skin.mesh.geometry, page: pageOf(f).value, hands: tone, hung: [...hair, ...strands, ...shirt], coat: net && on && { net, on } }, hands };
 }
