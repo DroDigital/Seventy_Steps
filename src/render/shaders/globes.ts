@@ -29,10 +29,8 @@ vec3 globeRamp(float x) {
 }
 `;
 
-/** The film, the picture in a globe, and the other place: shared by the body's and the orbs' fragment stages. */
-export const GLOBE_FILM = /* glsl */ `
-uniform sampler2D uMoments; // this place, small, at the last few moments (render/moments.ts)
-uniform vec4 uMomentAt; // which of them is the last, how many, and one across and down
+/** The film alone: what is a globe and no creature wears it too (shaders/surfaces.ts `SURF_FILM`). */
+export const GLOBE_OIL = /* glsl */ `
 float globeHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float globeNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -48,7 +46,13 @@ vec3 globeFilm(vec3 dir, float c, float seed, float layers, float time) {
   float at = thick * through * 2.3 * layers + seed * 0.7 + time * 0.012;
   return globeRamp(floor(at * 15.0) / 15.0);
 }
-/** This place as it was \`age\` moments ago, small and bent round in a globe: \`v\` its skin's facing as the eye has it. */
+`;
+
+/** The film, the picture in a globe, and the other place: shared by the body's and the orbs' fragment stages. */
+export const GLOBE_FILM = /* glsl */ `
+uniform sampler2D uMoments; // this place, small, at the last few moments (render/moments.ts)
+uniform vec4 uMomentAt; // which of them is the last, how many, and one across and down
+${GLOBE_OIL}/** This place as it was \`age\` moments ago, small and bent round in a globe: \`v\` its skin's facing as the eye has it. */
 vec3 globeMoment(vec3 v, float age, float seed) {
   vec2 turned = fract(seed * 3.7) < 0.4 ? -v.xy : v.xy; // (some hold it upside down, as a drop does, and no two from quite the same place)
   vec2 off = (vec2(fract(seed * 5.3), fract(seed * 8.9)) - 0.5) * vec2(0.34, 0.16);

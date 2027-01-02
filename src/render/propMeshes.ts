@@ -99,6 +99,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   liquid: { texture: 'cloth', emissive: 0.4, vertexColors: true, opacity: 0.55, surface: 'liquid' },
   wax: { texture: 'cloth', seed: 12, emissive: 0.1, vertexColors: true, vary: 0.2, surface: 'wax' },
   mirror: { texture: 'cloth', seed: 3, vertexColors: true, surface: 'mirror' },
+  film: { texture: 'cloth', seed: 7, vertexColors: true, vary: 0.1, surface: 'film' }, // 2027-01-02: a globe of black glass with an oil's film on it (render/outerForms.ts)
 };
 const materials = new Map<Mat, THREE.ShaderMaterial>();
 const wallMaterials = new Map<Mat, THREE.ShaderMaterial>();
@@ -137,7 +138,7 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 }
 
 /** What casts shadows (round 34: the moon's; 2026-12-27: the lantern's and the lamps' too): the bodies of things, not their lights, their windows or their glass (nor, till 2026-12-27, their cloth and trim: a tent threw no shadow, a sheeted body none). */
-const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'door', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror']);
+const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'door', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror', 'film']);
 /** What is clear: it stops some of a light, and has a dark of its own under its foot (render/glassGround.ts). */
 const CLEAR: ReadonlySet<Mat> = new Set(['glassware', 'liquid']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */

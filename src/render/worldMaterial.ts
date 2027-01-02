@@ -202,7 +202,7 @@ export interface WorldMaterialOptions {
   field?: number; // round 116: an instanced near field (render/nearGrass.ts) whose clumps sink into the ground this many metres from the investigator
   instanced?: boolean; // round 116: drawn as an InstancedMesh whose instances the shader places (a field implies it)
   coat?: boolean | number; // takes the realm's coat, or this share of it (snow, sand, brine, soot: data/coats.ts); by default what is a prop of stone, wood or cloth does (`coatable`), and the ground, the living, the lit and the glass do not
-  surface?: 'glass' | 'liquid' | 'wax' | 'mirror'; // what the face is made of when not stone (shaders/surfaces.ts; round 79)
+  surface?: 'glass' | 'liquid' | 'wax' | 'mirror' | 'film'; // what the face is made of when not stone (shaders/surfaces.ts; round 79)
   finish?: 'metal' | 'wood' | 'polished'; // where a shared pattern stands in for another material
   neutralCloth?: boolean; // this use of the neutral cloth texture represents metal, wax, or other non-fabric
   form?: boolean; // and of the bodiless plan: its ribbons, both faces, there by their veils (shaders/formRibbon.ts)

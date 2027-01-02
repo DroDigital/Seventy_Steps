@@ -7,6 +7,7 @@
 import type { PropKind } from './regions';
 import type { PlantWay } from './plantWays';
 import type { StandId } from './stands';
+import type { Work } from './works';
 import { ARKHAM } from './plantings/arkham';
 import { BLACK_WOOD } from './plantings/black_wood';
 import { DREAMLANDS } from './plantings/dreamlands';
@@ -196,6 +197,8 @@ export interface Planting {
   /** One planting of trees, or several of different kinds and places. */
   readonly groves?: Groves | readonly Groves[];
   readonly solids?: readonly Solid[];
+  /** What stands on it in company, composed (data/works.ts): laid before its groves and its solids, by the roads first. */
+  readonly works?: readonly Work[];
   readonly climbs?: Climbs;
   /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */
   readonly marsh?: number;
