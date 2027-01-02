@@ -1183,6 +1183,9 @@ public/surfaces/brickThin_form.webp
 public/surfaces/castle.webp
 public/surfaces/castle_deep.webp
 public/surfaces/castle_form.webp
+public/surfaces/cellarBrick.webp
+public/surfaces/cellarBrick_deep.webp
+public/surfaces/cellarBrick_form.webp
 public/surfaces/clapboard.webp
 public/surfaces/clapboard_deep.webp
 public/surfaces/clapboard_form.webp
@@ -1194,11 +1197,13 @@ public/surfaces/dirt_deep.webp
 public/surfaces/dirt_form.webp
 public/surfaces/drystone.webp
 public/surfaces/drystone_deep.webp
+public/surfaces/drystone_form.webp
 public/surfaces/elm.webp
 public/surfaces/elm_deep.webp
 public/surfaces/elm_form.webp
 public/surfaces/fieldstone.webp
 public/surfaces/fieldstone_deep.webp
+public/surfaces/fieldstone_form.webp
 public/surfaces/flagWet.webp
 public/surfaces/flagWet_deep.webp
 public/surfaces/flagWet_form.webp
