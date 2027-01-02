@@ -9,6 +9,7 @@ import { givenShare, takenShare } from '../src/systems/measure';
 import { lampsOf } from '../src/systems/reality';
 import { bossGame, engage, hookFight } from './bossHelpers';
 import { place, press, steps } from './helpers';
+import { caught, through } from './holdHelpers';
 import { record } from './worldHelpers';
 
 const walk = (moveY: number): InputFrame => ({ ...emptyInput(), moveY });
@@ -90,6 +91,28 @@ describe('reality hooks (spec §3E)', () => {
     const [e] = decoys();
     strike(g, g.player.id, e, { damage: 1, poise: 0, guard: 0, hitstop: 2, parryable: false, interrupts: false });
     expect(g.ecs.c.transform.has(e)).toBe(false);
+  });
+
+  it('decoys: what has hold of the investigator is the true one, and its doubles are gone for as long and a while after (2027-01-02)', () => {
+    let before = 0;
+    const s = caught('polyp_grip', (g) => {
+      g.ecs.c.fight.get([...g.ecs.c.fight.keys()][0]!)!.decoyIn = 1;
+      steps(g, 2);
+      before = [...g.ecs.c.phantom.values()].filter((p) => p.decoy).length;
+    });
+    const { g } = s;
+    const fight = g.ecs.c.fight.get(s.by)!;
+    const doubles = (): number => [...g.ecs.c.phantom.values()].filter((p) => p.decoy).length;
+    expect(before).toBeGreaterThan(0);
+    fight.decoyIn = 1;
+    steps(g, 3);
+    expect(g.player.held?.by).toBe(s.by);
+    expect(doubles()).toBe(0);
+    through(s, undefined, () => expect(doubles()).toBe(0));
+    steps(g, REALITY.decoyEvery[0] - 5);
+    expect(doubles()).toBe(0);
+    steps(g, 10);
+    expect(doubles()).toBe(1);
   });
 
   it('time_skip: the boss is suddenly elsewhere, its blow already falling', () => {

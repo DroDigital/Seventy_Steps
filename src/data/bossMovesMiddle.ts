@@ -5,7 +5,7 @@
  * Wilbur's feelers, the Dunwich Horror's tread and its cry, the Whisperer's machines, and the eye and rope of Martin's Beach.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const MIDDLE_MOVES = {
   edward_hutchinson: {
@@ -66,6 +66,7 @@ export const MIDDLE_MOVES = {
   curwen_pit_thing: {
     pit_reach: own('grab', { windup: 36, reach: 1.8, by: 'limbLong', from: 'tipLong' }, 'Something in the pit reaches up a long way. Stand back from the rim.'),
     pit_thrash: own('tentacle_burst', { windup: 28, arc: [100, -100], reach: 2.4, by: 'limbHand' }, "It thrashes about the pit's mouth. Be beyond its reach."),
+    pit_leap: own('aoe_ring', { windup: 46, active: 5, recovery: 46, power: 1.1, radius: 2.9, by: 'trunk' }, 'It leaps up its well and falls back across the brick with all its weight. Roll as it comes down, then strike.'), // (2027-01-02: "leaping clumsily and frantically up and down", "slippery thumping"; its reach had been its only other blow, and that is rare now)
   },
   wilbur_whateley: {
     wilbur_words: own('projectile', { windup: 42, bolts: { count: 2, spread: 20, speed: 11 }, by: 'handL', from: 'book' }, 'Two words of the book, spread apart. Guard them near him; further off they pass on either side.'),
