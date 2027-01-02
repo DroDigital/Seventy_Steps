@@ -107,13 +107,14 @@ describe('the sky\'s hours as they are laid (round 80)', () => {
   function rig(region: string | null = 'dunwich', overworld = true) {
     const u = { uOpen: { value: 1 }, uAbove: { value: 1 }, uHour: { value: new THREE.Vector4() }, uHourGlow: { value: new THREE.Vector3() }, uHourDawn: { value: new THREE.Vector3() }, uTurn: { value: 0 } };
     const sky = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: u }));
-    const post = { uniforms: { uFogColor: { value: new THREE.Vector3(0.1, 0.1, 0.1) } } };
+    const post = { uniforms: { uFogColor: { value: new THREE.Vector3(0.1, 0.1, 0.1) }, uFogAir: { value: new THREE.Vector4(0.01, 1, 0.8, 0) } } };
     const atm = newAtm();
     const hours = createSkyHours({ overworld: overworld ? {} : undefined } as unknown as Game, sky, post as never, atm);
     const run = (phase: number, seconds: number, where = region): void => {
       for (let i = 0; i < seconds * 10; i++) {
         worldUniforms.uAmbient.value.set(0.2, 0.2, 0.2);
         post.uniforms.uFogColor.value.set(0.1, 0.1, 0.1);
+        post.uniforms.uFogAir.value.z = 0.8;
         hours.update(at(phase) + i / 10, where, false);
       }
     };
@@ -136,6 +137,19 @@ describe('the sky\'s hours as they are laid (round 80)', () => {
     expect(s.u.uHour.value.y).toBeGreaterThan(0.7);
     expect(s.u.uHour.value.x).toBeCloseTo(0, 2);
     expect(s.post.uniforms.uFogColor.value.z).toBeGreaterThan(0.1);
+  });
+
+  it('takes the moon\'s light in the mist down as the dark lifts, in every realm, and leaves the deep as it is (2027-01-01: the mist before a low moon burnt out at the false dawn)', () => {
+    for (const region of ['dunwich', 'dreamlands', 'cloud_summit']) {
+      const s = rig(region);
+      s.run(0.35, 2);
+      expect(s.post.uniforms.uFogAir.value.z, region).toBeCloseTo(0.8, 6);
+      s.run(0.95, 2);
+      expect(s.post.uniforms.uFogAir.value.z, region).toBeLessThan(0.45);
+    }
+    const arena = rig('dunwich', false);
+    arena.run(0.95, 2);
+    expect(arena.post.uniforms.uFogAir.value.z).toBe(0.8);
   });
 
   it('has none in a realm without a common night, fading out in the colours it had, and none in the arena', () => {
