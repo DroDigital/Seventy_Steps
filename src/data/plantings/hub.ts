@@ -17,13 +17,15 @@ const tansy = (share: number, high = 1.05): Grown => ({ form: 'tansy', share, ta
 const honesty = (share: number, high = 1): Grown => ({ form: 'honesty', share, tall: [0.6, high], thick: 0.4 });
 const open = (share: number): Grown => ({ form: '', share });
 
-const YEWS: Group = { form: 'yew', share: 1, tall: [1.7, 2.7], many: [1, 2, 3], spread: 1.9 };
-const BEECHES: Group = { form: 'beech', share: 1, tall: [1.3, 2.1], many: [1, 3], spread: 1.7 };
+const YEWS: Group = { form: 'yew', share: 1, tall: [1.9, 3.3], many: [1, 2, 3], spread: 1.9 };
+const BEECHES: Group = { form: 'beechwild', share: 1, tall: [1.9, 3.3], many: [1, 2, 3], spread: 2.3 };
+/** Somebody's shapes in yew, two and three together, higher than a man: what stands in the middle of every picture here. */
+const SHAPES: Group = { form: 'topiary', share: 1, tall: [2.5, 4.3], many: [1, 2, 3], spread: 2.5 };
 const HIPS: Group = { form: 'hips', share: 1, tall: [1.3, 1.9], many: [3, 5], spread: 1.1 };
 
 export const HUB: Planting = {
   region: 'hub',
-  bands: { floor: 30, drift: 42, rise: 0.2 },
+  bands: { floor: 22, drift: 28, rise: 0.2 },
   places: [
     {
       id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.8, 6.8] },
@@ -40,15 +42,15 @@ export const HUB: Planting = {
       id: 'field', weight: 0.5, likes: {},
       floor: [seeding(0.5), leaves(0.1), turf(0.1), seeding(0.3, 0.26, 0.42)],
       drifts: [
-        open(0.2), tansy(0.2), open(0.1), blue(0.06), white(0.07), open(0.2), { form: 'hips', share: 0.06, tall: [0.8, 1.35], thick: 0.34 }, honesty(0.05), heaps(0.06),
+        open(0.12), tansy(0.22), open(0.08), { ...blue(0.08), thick: 0.7 }, { ...white(0.07), thick: 0.55 }, open(0.14), { form: 'hips', share: 0.07, tall: [0.8, 1.35], thick: 0.34 }, { form: 'beechwild', share: 0.07, tall: [1.3, 2.3], thick: 0.055 }, honesty(0.06), heaps(0.06),
       ],
-      tall: { share: 0.18, of: [{ ...HIPS, share: 0.36 }, { ...BEECHES, share: 0.36 }, { ...YEWS, share: 0.28 }] },
+      tall: { share: 0.46, gathers: 25, of: [{ ...HIPS, share: 0.24 }, { ...BEECHES, share: 0.3 }, { ...YEWS, share: 0.2 }, { ...SHAPES, share: 0.26 }] },
     },
     {
       id: 'kept', weight: 0.9, likes: { road: [-1, 0, 9, 13] },
       floor: [turf(0.62), leaves(0.2), turf(0.18)],
       drifts: [open(0.62), heaps(0.14), open(0.14), { form: 'mums', share: 0.1, tall: [0.35, 0.5] }],
-      tall: { share: 0.12, of: [{ ...YEWS, share: 0.6 }, { ...BEECHES, share: 0.4 }] },
+      tall: { share: 0.3, gathers: 22, of: [{ ...SHAPES, share: 0.6 }, { ...YEWS, share: 0.2 }, { ...BEECHES, share: 0.2 }] },
     },
     {
       id: 'elms', weight: 1.25, likes: { shade: [0.16, 0.42] },
@@ -78,7 +80,7 @@ export const HUB: Planting = {
     ],
     rim: [white(0.4, 0.85), blue(0.36, 0.75), { form: 'mums', share: 0.24, tall: [0.36, 0.5] }],
     deep: 1.5,
-    hearts: [{ ...YEWS, share: 0.7, many: [1] }, { form: 'mums', share: 0.3, tall: [0.42, 0.6], many: [5, 7], spread: 0.7 }],
+    hearts: [{ ...SHAPES, share: 0.45, many: [1] }, { ...YEWS, share: 0.3, many: [1] }, { form: 'mums', share: 0.25, tall: [0.42, 0.6], many: [5, 7], spread: 0.7 }],
   },
   groves: [
     { // the college's walks, under elms, a pair and a pair, as along any such college's
@@ -86,12 +88,16 @@ export const HUB: Planting = {
       kinds: [{ kind: 'tree', form: 'elm', weight: 1, tall: [9, 12.5], stout: 1.1 }],
     },
     {
-      groves: 130, lone: 420, radius: [11, 20], apart: 5.4,
+      groves: 190, lone: 520, radius: [11, 21], apart: 5.4,
       kinds: [
         { kind: 'tree', form: 'elm', weight: 0.5, tall: [7.5, 11.5], stout: 1.15 },
         { kind: 'tree', form: 'oak', weight: 0.3, tall: [6, 9], stout: 1.3 },
         { kind: 'tree', form: 'maple', weight: 0.2, tall: [6, 9] },
       ],
+    },
+    { // a wood somebody set out with a line: trunk behind trunk, all of an age
+      groves: 70, lone: 0, radius: [13, 19], apart: 6.2, rows: true,
+      kinds: [{ kind: 'tree', form: 'elm', weight: 1, tall: [9.5, 11.5], stout: 1 }],
     },
   ],
   climbs: {

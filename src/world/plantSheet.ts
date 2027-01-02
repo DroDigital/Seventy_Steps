@@ -37,6 +37,8 @@ export interface Opening {
   readonly r: number;
   readonly tall: number;
   readonly past: number;
+  /** The same for what stands tall by itself or in a company, where that is more: beasts bite down the grass far about, and no yew. */
+  readonly wood?: number;
 }
 
 export interface PlantSheet {
@@ -50,6 +52,8 @@ export interface PlantSheet {
   readonly y: Float32Array;
   /** Metres of growth there is room for; 0: none. */
   readonly room: Float32Array;
+  /** The same for what stands tall by itself or in a company (`Place.tall`, a glade's heart). */
+  readonly wood: Float32Array;
   readonly road: Float32Array;
   readonly shade: Float32Array;
   readonly wall: Float32Array;
@@ -327,7 +331,7 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   for (const s of [...plan.pois, ...scenesOf(realm.id)]) for (const p of [s.chest, s.flask, 'keep' in s ? s.keep : null, 'vessel' in s ? s.vessel : null, 'errand' in s ? s.errand : null]) thing(p);
   for (const t of plan.traders) thing(t);
   for (const t of plan.shutIns) thing(t.step);
-  for (const o of open) opening(o);
+  for (const o of open) if (o.wood === undefined) opening(o);
   yield;
   // What stands.
   const solid: (Contact[] | undefined)[] = new Array(BINS * BINS);
@@ -408,7 +412,17 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   if (off) for (let k = 0; k < size; k++) off[k] = offHeart(planting, x0 + (k % S), z0 + Math.floor(k / S));
   yield;
   const glades = yield* gladesJob(planting, { x0: x0 - 14, z0: z0 - 14, x1: x0 + S + 14, z1: z0 + S + 14 });
-  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, hollow, creek, trace, off, solid, glades };
+  // Last, since they part the two: where beasts feed what is low lies in a wide shallow bowl, and what is tall keeps a little off.
+  const lawns = open.filter((o) => o.wood !== undefined);
+  const wood = lawns.length ? room.slice() : room;
+  for (const o of lawns) {
+    about(o.x, o.z, o.x, o.z, o.r + 5 / Math.max(0.1, o.past), (k, x, z) => {
+      const out = Math.max(0, Math.hypot(x - o.x, z - o.z) - o.r);
+      wood[k] = Math.min(wood[k]!, o.tall + o.wood! * out);
+      cap(k, o.tall + o.past * out);
+    });
+  }
+  return { cx, cz, x0, z0, planting, y, room, wood, road, shade, wall, over, hollow, creek, trace, off, solid, glades };
 }
 
 /** What a sheet says of a point (written over by each asking: `sampleSheet`). */
@@ -419,6 +433,7 @@ export interface Sample {
   gz: number;
   slope: number;
   room: number;
+  wood: number;
   road: number;
   shade: number;
   wall: number;
@@ -429,7 +444,7 @@ export interface Sample {
   trace: number;
   off: number;
 }
-export const sample = (): Sample => ({ y: 0, gx: 0, gz: 0, slope: 0, room: 0, road: 99, shade: 0, wall: 0, over: 0, high: 0, hollow: 0, creek: 99, trace: NO_TRACE, off: FAR_OFF });
+export const sample = (): Sample => ({ y: 0, gx: 0, gz: 0, slope: 0, room: 0, wood: 0, road: 99, shade: 0, wall: 0, over: 0, high: 0, hollow: 0, creek: 99, trace: NO_TRACE, off: FAR_OFF });
 
 /** Reads a sheet at (x, z) into `out`: the ground as its two triangles to a square metre lie (render/terrainMesh.ts), the rest between its four points. */
 export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): Sample {
@@ -452,6 +467,7 @@ export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): S
   out.high = out.y - WORLD.seaLevel;
   const [wa, wb, wc, wd] = [(1 - fx) * (1 - fz), fx * (1 - fz), (1 - fx) * fz, fx * fz];
   out.room = s.room[a]! * wa + s.room[b]! * wb + s.room[c]! * wc + s.room[d]! * wd;
+  out.wood = s.wood === s.room ? out.room : s.wood[a]! * wa + s.wood[b]! * wb + s.wood[c]! * wc + s.wood[d]! * wd;
   out.road = s.road[a]! * wa + s.road[b]! * wb + s.road[c]! * wc + s.road[d]! * wd;
   out.shade = s.shade[a]! * wa + s.shade[b]! * wb + s.shade[c]! * wc + s.shade[d]! * wd;
   out.wall = s.wall[a]! * wa + s.wall[b]! * wb + s.wall[c]! * wc + s.wall[d]! * wd;

@@ -76,7 +76,8 @@ export interface Place {
    */
   readonly beds?: readonly { readonly floor: readonly Grown[]; readonly stand?: readonly Grown[] }[];
   /** What stands over it all, here and there, by threes and fives: the share of the ground's cells (`PLANTED.group` metres) that has a group at all, and which. */
-  readonly tall?: { readonly share: number; readonly of: readonly Group[] };
+  /** `gathers`: they keep company, one kind for the most part of it, over so many metres, with open land to the next company (`share` holds for all the land); without it they stand strewn. */
+  readonly tall?: { readonly share: number; readonly of: readonly Group[]; readonly gathers?: number };
   /** What of it bows to the wind bows to the realm's `heart` instead. */
   readonly toward?: boolean;
 }

@@ -87,16 +87,20 @@ export interface Round {
   /** What has grown out of it since it was last clipped: sprays close on it, and single long shoots. */
   readonly sprays?: { readonly cell: string; readonly many: number; readonly size: number };
   readonly whips?: { readonly cell: string; readonly many: number; readonly long: readonly [number, number]; readonly half: number };
+  /** One of several that have grown into each other: where its foot is, and how big it is. */
+  readonly at?: V3;
+  readonly big?: number;
 }
 /** What was clipped once: a close shell of leaves with an outline a pair of shears gave it, and what has grown out of that since. */
 export function round(b: Sprout, r: Rng, q: Round, o: Make = {}): void {
+  const big = q.big ?? 1;
   const turn = r() * 6.28;
   const dent = Array.from({ length: q.staves }, () => between(r, 0.9, 1.08));
   const point = (yaw: number, t: number, k = 1): V3 => {
     const [out, up] = q.line(t);
-    return plus(v(0, up, 0), bearing(yaw), out * k);
+    return plus(plus(q.at ?? v(0, 0, 0), UP, up * big), bearing(yaw), out * k * big);
   };
-  const wide = Math.tan(Math.PI / q.staves) * 1.16;
+  const wide = Math.tan(Math.PI / q.staves) * 1.16 * big;
   for (let k = 0; k < q.staves; k++) {
     const yaw = turn + (k / q.staves) * Math.PI * 2;
     const line = Array.from({ length: q.steps + 1 }, (_, i) => point(yaw, i / q.steps, dent[k]! * (i === q.steps ? 1 : between(r, 0.95, 1.05))));
