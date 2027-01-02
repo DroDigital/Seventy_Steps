@@ -1,5 +1,5 @@
 /**
- * The revolver (2026-12-28; docs/IMPACT.md §6): the hammer drawn, the crack, the push behind it, the slap of the iron, the answer of the place
+ * The revolver (2026-12-28; docs/IMPACT.md §6): the hammer drawn, the shot (one whole recording since 2027-01-01), the slap of the iron, the answer of the place
  * it is fired in, what the ball finds; and the reload, each thing on the frame his hands do it (tools/player/clips/reload.py). The
  * recordings: tools/revolver_sounds.py, tools/impact_sounds.py. Data only.
  */
@@ -25,8 +25,7 @@ export const PLACE_OF_SPACE: Partial<Record<SpaceId, GunPlace>> = { timber: 'roo
 
 export const GUN_MIX = {
   cock: { frame: 2, gain: 0.9 }, // the hammer drawn, before the shot's own frame
-  crack: 1.35,
-  body: 0.55,
+  shot: 1,
   slap: { gain: 0.5, pitch: 0.82 }, // the iron itself, in his hand
   mate: 0.8, // a companion's
   duck: 1, // how much the bed and the music give way (impactMix.ts DUCK)
