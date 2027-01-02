@@ -22,7 +22,7 @@ Every enemy, horror and ally made with Tripo now wears **the picture Tripo made 
 - **On the disk**: +298 MB in the repository (models 201 → 274 MB, their pictures 207 MB, people 14 → 31 MB); a zipped build about +270 MB (Windows 954 → 1,237, Linux 814 → 1,077).
 - **On the graphics card**: a body's picture takes 29 MB in the middle and 90 MB at most (a baked page: 5.6 and 23). One place in the world needs 169 MB in the middle, 568 MB at the most; 447 MB are kept.
 - **Triangles**: 12,000 → 21,914 in the middle near, 6,000 → 8,968 past 14 m, 2,800 → 4,116 past 30 m (the same surface, cut along the picture's islands). Shadow maps draw about half the points they did.
-- **Frames**: @@FRAMES@@
+- **Frames**: twelve creatures at once in the empty arena cost the game's own work nothing more (15 ms held, 50 to 57 fighting, before and after) and no more draw calls (58); the whole picture has 476,000 triangles for 373,000 with everyday foes, 792,000 for 391,000 with the finest bodies. Drawn in software it takes about a quarter longer; a real graphics card has to be looked at with F3.
 
 ## How it was checked
 
