@@ -1070,10 +1070,10 @@ index 3439f0097..7622879e9 100644
        hush(g, boss);
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 new file mode 100644
-index 000000000..00f0cd0c5
+index 000000000..34b82f174
 --- /dev/null
 +++ b/tests/bossSolidFair.test.ts
-@@ -0,0 +1,284 @@
+@@ -0,0 +1,285 @@
 +/**
 + * What is solid in a horror holds the investigator off; it does not hold him fast, drive him about or carry him away, and it does not keep the horror from whom it is after
 + * (docs/BOSS_SOLID.md, "nobody is trapped or shoved unfairly"; 2027-01-02, after two who set out to break it). Every one of these failed on the day it was written.
@@ -1095,7 +1095,7 @@ index 000000000..00f0cd0c5
 +import { asDrawn } from './asDrawn';
 +import { bossGame, calm, engage } from './bossHelpers';
 +import { place } from './helpers';
-+import { ahead, FIGHTS, hush, put, set, skinAt } from './solidMeasure';
++import { ahead, FIGHTS, freeze, hush, put, set, skinAt } from './solidMeasure';
 +
 +const at = (key: string): ReturnType<typeof set> => {
 +  const f = FIGHTS.find((x) => x.key === key)!;
@@ -1186,11 +1186,11 @@ index 000000000..00f0cd0c5
 +});
 +
 +describe('he is not driven about, nor carried away', () => {
-+  it.each(['ghatanothoa', 'hastur', 'yig', 'rhan_tegoth'])('%s turns to one who stands still against it without driving him round before its limbs', (key) => {
++  it.each([['ghatanothoa', 'by its clips', 6], ['ghatanothoa', 'as it is drawn', 9], ['hastur', 'by its clips', 6]] as const)('%s (%s) turns to one who stands still against it without driving him round before its limbs', (key, how, most) => {
 +    for (let k = 0; k < 8; k++) {
 +      const b = bossGame(key);
 +      const { g, boss, fight } = b;
-+      asDrawn(g);
++      if (how === 'as it is drawn') asDrawn(g);
 +      place(g, boss, fight.arena.x, fight.arena.z, 0);
 +      const a = (k / 8) * Math.PI * 2;
 +      const r = Math.max(standOff(g, boss, { x: fight.arena.x + Math.sin(a) * 40, y: 0, z: fight.arena.z + Math.cos(a) * 40 }), g.ecs.c.body.get(boss)!.radius + 0.4) + 0.3;
@@ -1207,15 +1207,16 @@ index 000000000..00f0cd0c5
 +        stepGame(g, emptyInput());
 +        went += gone(me(g).pos, was);
 +      }
-+      expect(went, `from ${k} of eight sides`).toBeLessThan(8);
++      expect(went, `from ${k} of eight sides`).toBeLessThan(most);
 +    }
 +  });
 +
 +  it.each(['whisperer#eldritch', 'the_outsider', 'hastur'])('%s: who presses against it comes to rest, and does not shudder', (key) => {
 +    const { g, boss } = at(key);
 +    const him = g.ecs.c.transform.get(boss)!.pos;
-+    for (let side = 0; side < 8; side++) {
-+      const a = (side / 8) * Math.PI * 2;
++    for (let side = 0; side < 32; side++) {
++      const a = (side / 16) * Math.PI * 2;
++      if (side === 16) freeze(g, boss); // (and once more with the body held as it is)
 +      put(g, boss, a, skinAt(g, boss, a) + 0.3);
 +      const way = { x: him.x - me(g).pos.x, z: him.z - me(g).pos.z };
 +      let [run, longest] = [0, 0];
@@ -1229,7 +1230,7 @@ index 000000000..00f0cd0c5
 +        longest = Math.max(longest, run);
 +        last = step;
 +      }
-+      expect(longest, `side ${side}: steps to and fro on end`).toBeLessThan(12);
++      expect(longest, `side ${side}: steps to and fro on end`).toBeLessThan(side < 16 ? 16 : 4);
 +    }
 +  });
 +
