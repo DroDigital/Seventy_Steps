@@ -21,6 +21,11 @@ demo: its name, its words, its flame, its smoke, its sound, its flask and its pr
 cut with the oil (`oilsOrOther` in `rules/keep.ts`). None of the demo's foes shuns the light, so the hint that says so (`shy`) is left out as well. `tests/demoContent.test.ts` holds the list to what the demo's people sell, its creatures
 carry and its places hide; `tests/demo/lantern.test.ts` pours each of the five in the demo.
 
+### The weapon oils (2026-12-29)
+
+All five (docs/AFFLICTIONS.md §4) are kept: the demo's lamp traders sell them, and its creatures carry those their tales fit. The afflictions are kept whole with them. Dr. Muñoz's room is as cold as in
+the game; the two snowy realms are not in the demo, so `COLD.realms` (`data/placeAfflictions.ts`) is empty there. `tests/demo/afflictions.test.ts` holds both.
+
 ### The lit doors (2026-12-28)
 
 Of the 21 people shut in (`docs/SIDE_QUESTS.md`) the demo keeps the nine of its two realms, their nine favours and the six things

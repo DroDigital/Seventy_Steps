@@ -72,6 +72,19 @@ describe('a body that is only half there', () => {
     expect(m).toMatchObject({ transparent: false, depthWrite: true });
   });
 
+  it('a veil, over a body or all there is of one, is drawn when the world is done, and over the body', () => {
+    for (const asset of ['moon_bog_wraith', 'colour_out_of_space', 'flying_polyp']) {
+      const { scene, bodies } = laid(asset);
+      const veils = scene.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && 'CREATURE_FORM' in ((o.material as THREE.ShaderMaterial).defines ?? {}));
+      expect(veils.length, asset).toBeGreaterThan(0);
+      for (const v of veils) {
+        expect(softenedIn(scene), `${asset}: among what is laid over the finished world`).toContain(v);
+        for (const b of bodies) expect(v.renderOrder, asset).toBeGreaterThan(b.renderOrder === 0 ? -Infinity : b.renderOrder);
+        expect(v.renderOrder, `${asset}: before the particles`).toBeLessThan(0);
+      }
+    }
+  });
+
   it('is no body that is whole', () => {
     for (const body of laid('ghoul').bodies) {
       expect(wears(body).defines).not.toHaveProperty('HALF_SEEN');
