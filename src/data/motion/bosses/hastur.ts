@@ -149,7 +149,7 @@ export const MOTION: Motion = {
       { at: 0.85, up: 0.03, nod: -6 },
       { at: 1, ahead: 0.01, up: 0.045, nod: 0 },
       { at: 2, ahead: 0.07, up: 0.02, nod: 4, cock: 9 },
-      { at: 2.5, ahead: 0.02, up: -0.02, nod: 8 },
+      { at: 2.5, ahead: 0.02, nod: 6 },
     ],
     hastur_carcosa: [ // he calls it up, and is drawn out after it as smoke is up a flue, swaying
       { at: 0.3, up: -0.05, nod: 15 },
@@ -157,7 +157,7 @@ export const MOTION: Motion = {
       { at: 0.85, up: 0.055, nod: -9 },
       { at: 1, up: 0.075, nod: -10 },
       { at: 2, up: 0.07, nod: -8 },
-      { at: 2.5, up: -0.045, nod: 13 },
+      { at: 2.5, up: -0.01, nod: 7 }, // (and bows after it, as far as his hem has room before him)
     ],
     hastur_mask: [ // his face is turned off you over his shoulder, as an actor's is; and it is another that comes round
       { at: 0.55, ahead: -0.02, up: -0.02, nod: 11, cock: 10 },
@@ -174,12 +174,12 @@ export const MOTION: Motion = {
     // (all of him is hung from the one place: what the trunk of a man does in a gesture the whole robe does here, and the train comes after it)
     hastur_sign: [
       { from: 2, to: 36, does: [{ bones: ROBE, turn: [8, -30, 6], side: 'own', hold: 0.4 }, ...CAVES(1.6, { hold: 0.3 })] },
-      { from: 66, to: 112, does: [{ bones: ROBE, turn: [10, 12, -4], side: 'own', hold: 0.3 }] },
+      { from: 66, to: 112, does: [{ bones: ROBE, turn: [3, 14, -3], side: 'own', hold: 0.3 }] }, // (and no further over: the hem before him went into the ground)
     ],
     hastur_carcosa: [
       { from: 2, to: 34, does: [{ bones: ROBE, turn: [13, 0, 0], side: 'own', hold: 0.3 }, ...CAVES(2, { hold: 0.3 })] },
       { from: 24, to: 68, does: [{ bones: ROBE, turn: [-10, 0, 0], side: 'own', hold: 0.5 }, { bones: ROBE, turn: [0, 14, 7], side: 'own', beats: 1 }, ...FILLS(1.5, { hold: 0.4 })] },
-      { from: 74, to: 130, does: [{ bones: ROBE, turn: [12, 0, 0], side: 'own', hold: 0.35 }, { bones: ROBE, turn: [0, -9, 0], side: 'own', beats: 1 }] },
+      { from: 74, to: 130, does: [{ bones: ROBE, turn: [5, 0, 0], side: 'own', hold: 0.35 }, { bones: ROBE, turn: [0, -9, 0], side: 'own', beats: 1 }] },
     ],
     hastur_mask: [
       { from: 2, to: 37, does: [{ bones: ROBE, turn: [5, 48, 5], side: 'own', hold: 0.35 }, { bones: HOOD, turn: [6, 22, 0], side: 'own', from: 0.04, hold: 0.35 }] },
