@@ -16,7 +16,7 @@ import { along, between, crossed, fallen as lodged, filled, laid, leafOf, round,
 
 const MYRTLE: Tones = [hex('#131b19'), hex('#3c4a45'), hex('#8c9b94')];
 const YEW: Tones = [hex('#101614'), hex('#2b3530'), hex('#717f74')];
-const RIME: Tones = [hex('#42463f'), hex('#8d9289'), hex('#e0e5e4')];
+const RIME: Tones = [hex('#4c5149'), hex('#878c84'), hex('#bbc3c0')];
 const LAWN: Tones = [hex('#31372c'), hex('#6c725f'), hex('#b9c0b4')];
 const PAPER: Tones = [hex('#433530'), hex('#857065'), hex('#cbb9a8')];
 const PEWTER: Tones = [hex('#3f4243'), hex('#7d8182'), hex('#c2c5c3')];
@@ -173,7 +173,7 @@ function paint(b: Brush): void {
       p.stroke(bow([x, -3], [x + (r() - 0.5) * lean, high], (r() - 0.5) * 0.24, 12), (t) => wide * (1 - t) ** 0.55 + 0.35, tone(r, 0.58 + 0.48 * (k / many)));
     }
   };
-  blades(b.pen('rime'), 58, 2.3, (q, k) => (q() < 0.84 ? rime : lawn)(k, 0, q() < 0.7 ? 1 : 0.8), 0.26, 46);
+  blades(b.pen('rime'), 92, 2.3, (q, k) => (q() < 0.84 ? rime : lawn)(k, 0, q() < 0.7 ? 1 : 0.8), 0.26, 46);
   blades(b.pen('close'), 130, 2, (q, k) => (q() < 0.8 ? lawn : rime)(k, 0.05, 1), 0.36, 40);
   blades(b.pen('ghostgrass'), 120, 2.9, (q, k) => (q() < 0.9 ? ghost : paper)(k * 0.96, 0, 0.96), 0.42, 70);
   { // elm's and willow's leaves under the rime
@@ -344,13 +344,14 @@ function falls(yaw: number, high: number, out: number, end: number, foot: V3, st
 const mane = (tint?: RGB): Form => ({
   variants: [5, 3, 2], uneven: 0.1,
   make(b, level, r) {
-    const n = [9, 5, 3][level]!;
+    const n = [10, 6, 3][level]!;
     const turn = r() * 6.283;
+    const own = between(r, 0.84, 1.06); // (one tuft duller, one paler: white on every one of them was crumbs)
     for (let k = 0; k < n; k++) {
       const yaw = turn + (k / n) * 6.283 + (r() - 0.5) * 1.1;
       const foot = plus(v((r() - 0.5) * 0.7, -0.1, (r() - 0.5) * 0.7), bearing(yaw), 0.05);
-      const line = falls(yaw, between(r, 0.56, 1.1), [1, 1.4, 2.6][level]! * between(r, 0.6, 1.3), between(r, 0, 0.3), foot, [4, 3, 2][level]!);
-      b.strip(line, (t) => [0.3, 0.6, 2][level]! * (0.6 + 0.5 * t), bearing(yaw + 1.57), 'rime', { light: [0.44, 1.06], flex: 0.5, tint, ...(level === 0 ? { bough: [0, 0.05] as const, phase: r(), flutter: 0.06 } : {}) });
+      const line = falls(yaw, between(r, 0.5, 1.1), [1.3, 1.8, 3][level]! * between(r, 0.6, 1.3), between(r, 0, 0.3), foot, [4, 3, 2][level]!);
+      b.strip(line, (t) => [0.3, 0.6, 2][level]! * (0.6 + 0.5 * t), bearing(yaw + 1.57), 'rime', { light: [0.6 * own, 1.02 * own], flex: 0.5, tint, ...(level === 0 ? { bough: [0, 0.05] as const, phase: r(), flutter: 0.06 } : {}) });
     }
   },
 });
@@ -414,7 +415,7 @@ const hydrangea: Form = {
 
 const hellebore: Form = {
   variants: [4, 3, 2], uneven: 0.08,
-  make(b, level, r) {
+  make(b, level, r, which) {
     if (level === 2) {
       crossed(b, r, 2, 1.25, ['helleside'], 1, { flex: 0.2 });
       return;
@@ -426,7 +427,7 @@ const hellebore: Form = {
       const at = plus(v(0, (0.5 - 0.26 * ring) * between(r, 0.84, 1.1), 0), bearing(yaw), 0.12 + 0.52 * ring);
       b.face(at, plus(UP, bearing(yaw), 0.3 + 0.7 * ring), level === 0 ? 0.36 : 0.48, 'hand', { light: [0.64, 1.06], flex: 0.3, flutter: 0.04, phase: r() }, Math.PI + (r() - 0.5) * 0.5);
     }
-    const cups = level === 0 ? 7 : 4;
+    const cups = (level === 0 ? [9, 2, 0, 5] : [5, 1, 2])[which % (level === 0 ? 4 : 3)]!; // (some have all their flowers out and some none: as many on each was a pattern of white dots)
     for (let k = 0; k < cups; k++) {
       const yaw = k * 2.1 + r();
       const out = between(r, 0.1, 0.56);
@@ -458,8 +459,8 @@ const immortelle: Form = {
       crossed(b, r, 2, 0.72, ['immortelle'], 1.02);
       return;
     }
-    const n = level === 0 ? 4 : 2;
-    for (let k = 0; k < n; k++) b.card(plus(v(0, -0.05, 0), bearing(k * 2.4), 0.12), r() * 6, between(r, 0.8, 1.04), 0.14, level === 0 ? 0.3 : 0.46, 'immortelle', 2, { light: [0.5, 1.04], flex: 0.7, flutter: 0.05, bough: [0, 0.04], phase: r() }, (k / n) * Math.PI);
+    const n = level === 0 ? 6 : 3;
+    for (let k = 0; k < n; k++) b.card(plus(v(0, -0.05, 0), bearing(k * 2.4 + r()), 0.12 + 0.5 * (k / n)), k * 2.4 + r(), between(r, 0.66, 1.06) * (1 - 0.2 * (k / n)), between(r, 0.1, 0.5), level === 0 ? 0.34 : 0.52, 'immortelle', 2, { light: [0.5, 1.04], flex: 0.7, flutter: 0.05, bough: [0, 0.04], phase: r() }, (k / n) * Math.PI);
     if (level === 0) for (let k = 0; k < 15; k++) { const yaw = k * 2.4; const out = 0.3 * Math.sqrt((k + 0.5) / 15); b.face(plus(v(0, 0.97 - out * 0.34 + (r() - 0.5) * 0.06, 0), bearing(yaw), out), plus(UP, bearing(yaw), out * 1.4 + 0.1), between(r, 0.05, 0.072), 'everhead', { light: [0.74, 0.86], bough: [0.03, 0.03], phase: r() }, r() * 3); }
   },
 };

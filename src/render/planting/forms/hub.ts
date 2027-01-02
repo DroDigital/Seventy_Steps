@@ -98,7 +98,7 @@ function mum(p: Pen, r: Rng, c: Point, size: number, body: RGB, heart: RGB, k = 
 
 const SIZES = {
   turf: [256, 128], turftop: [256, 256], seedA: [256, 256], seedB: [256, 256], leafbed: [256, 256], elmleaf: [128, 128], oakleaf: [128, 128], ivymat: [256, 256], ivyleaf: [128, 128],
-  box: [256, 256], boxspray: [128, 128], whip: [64, 256], boxside: [256, 256], yew: [256, 256], yewspray: [128, 256], yewside: [256, 512], beech: [256, 256], beechspray: [128, 128], beechside: [256, 256],
+  box: [256, 256], boxspray: [128, 128], whip: [64, 256], boxside: [256, 256], yew: [256, 256], yewspray: [128, 256], yewside: [256, 512], cakeside: [256, 512], ballside: [256, 512], beech: [256, 256], beechspray: [128, 128], beechside: [256, 256],
   asterwhite: [256, 256], asterblue: [256, 256], daisywhite: [128, 128], daisyblue: [128, 128], tansy: [256, 256], buttons: [128, 128], mums: [256, 256], mumbronze: [128, 128], mumcream: [128, 128],
   hipcane: [128, 512], hips: [128, 128], snow: [256, 256], honesty: [256, 512], penny: [128, 128], funkia: [128, 256], funkiaside: [256, 128], caps: [256, 128], ivy: [256, 512], creeper: [256, 512], stem: [32, 256], bark: [64, 256],
 } as const;
@@ -170,6 +170,17 @@ const HEDGE: Outline = (t) => (t < 0.55 ? [0.74 * (t < 0.06 ? 0.88 : 1) * (1 + 0
 /** A beehive. */
 const HIVE: Outline = (t) => [0.31 * (1 - t ** 2.6) ** 0.62 * (t < 0.1 ? 0.84 + 1.6 * t : 1), 0.9 * t ** 0.86];
 const CONE: Outline = (t) => [0.27 * (1 - t) ** 0.72 * (t < 0.07 ? 0.8 + 3 * t : 1), 0.93 * t];
+/** What was somebody's pride: plates on a stem, a hand of bare trunk between each and the next; a ball on a ball; both out of true since nobody came with the shears. */
+const PLATES: Outline = (t) => {
+  const k = Math.min(3, Math.floor(t * 4 + 1e-6)); // (four storeys, five points to each: how broad, where its foot is, how thick)
+  const q = Math.round((t * 4 - k) * 5);
+  const [wide, foot, deep] = ([[0.36, 0.2, 0.115], [0.33, 0.45, 0.1], [0.25, 0.68, 0.085], [0.11, 0.85, 0.15]] as const)[k]!;
+  return [t > 0.99 ? 0.01 : Math.max(0.034, wide * [0, 0.94, 1, 0.66, 0.22][q % 5]!), foot + deep * [0, 0.06, 0.62, 0.94, 1][q % 5]!];
+};
+const BALLS: Outline = (t) => {
+  const ball = (u: number, wide: number, foot: number, high: number): readonly [number, number] => [Math.max(0.034, wide * Math.sin(Math.PI * Math.min(0.99, u)) ** 0.72), foot + high * (0.5 - 0.5 * Math.cos(Math.PI * u))];
+  return t < 0.6 ? ball(t / 0.55, 0.33, 0.19, 0.46) : ball((t - 0.6) / 0.4, 0.18, 0.71, 0.28);
+};
 const TIERS: Outline = (t) => { // a drum, a handbreadth of bare stem, and a cone that was set on it
   if (t <= 0.5) return [[0.27, 0.31, 0.31, 0.26, 0.09][Math.round(t * 8)]!, [0, 0.14, 0.34, 0.42, 0.44][Math.round(t * 8)]!];
   const q = (t - 0.5) / 0.5;
@@ -282,9 +293,11 @@ function paint(b: Brush): void {
     }
   }
   shellSide(b.pen('yewside'), r, (t) => [CONE(t)[0] * 1.02, CONE(t)[1]], 1900, 15, 2.8, yewLeaf, lit(YEW[0], 0.8), 20);
-  shell(b.pen('beech'), r, 620, 25, 8.4, copper, lit(COPPER[0], 0.5), 0.3);
-  spray(b.pen('beechspray'), r, 4, 5, 27, 8.4, (k) => copper(k, 0.2, 1), 1);
-  shellSide(b.pen('beechside'), r, PILLOW, 640, 22, 7.4, copper, lit(COPPER[0], 0.55), 12);
+  shellSide(b.pen('cakeside'), r, PLATES, 1900, 15, 2.8, yewLeaf, lit(YEW[0], 0.8), 26);
+  shellSide(b.pen('ballside'), r, BALLS, 1900, 15, 2.8, yewLeaf, lit(YEW[0], 0.8), 26);
+  shell(b.pen('beech'), r, 1250, 17, 5.8, copper, lit(COPPER[0], 0.5), 0.3);
+  spray(b.pen('beechspray'), r, 5, 7, 20, 6.4, (k) => copper(k, 0.2, 1), 1);
+  shellSide(b.pen('beechside'), r, PILLOW, 1300, 15, 5.2, copper, lit(COPPER[0], 0.55), 12);
   for (const [name, one, body, edge] of [['asterwhite', 'daisywhite', WHITE, SHADE], ['asterblue', 'daisyblue', BLUE, DUSKBLUE]] as const) {
     const p = b.pen(name);
     const heads: Point[] = [];
@@ -598,7 +611,47 @@ const clipped = (cells: { shell: string; spray: string; whip?: string; side: str
 });
 const box = clipped({ shell: 'box', spray: 'boxspray', whip: 'whip', side: 'boxside' }, 11, 0.19, [HEDGE], 0.84);
 const beech = clipped({ shell: 'beech', spray: 'beechspray', side: 'beechside' }, 0, 0.24);
+/** Copper beech that was a hedge once: three or four heads of it grown into each other and over a man, no two as high. */
+const beechwild: Form = {
+  variants: [4, 3, 2], casts: true, uneven: 0.16,
+  make(b, level, r) {
+    if (level === 2) {
+      crossed(b, r, 2, 0.86, ['beechside'], 1.1, { light: [0.6, 1.08], flex: 0.3 });
+      return;
+    }
+    const turn = r() * 6.28;
+    for (const [k, big] of [1, 0.78, 0.6, 0.5].entries()) {
+      const at = k ? plus(v(0, 0, 0), bearing(turn + k * 2.2 + (r() - 0.5) * 0.7), between(r, 0.3, 0.44)) : v(0, 0, 0);
+      const line: Outline = (t) => [PILLOW(t)[0] * (0.8 + 0.1 * Math.sin(t * 8 + k * 2)), PILLOW(t)[1] * 1.12];
+      round(b, r, {
+        line, at, big: big * between(r, 0.92, 1.06), staves: level === 0 ? 8 : 5, steps: level === 0 ? 4 : 2, cell: 'beech',
+        sprays: { cell: 'beechspray', many: Math.round((level === 0 ? 34 : 9) * big), size: level === 0 ? 0.15 : 0.24 },
+        ...(level === 0 && k < 2 ? { whips: { cell: 'beechspray', many: 7, long: [0.12, 0.26] as const, half: 0.06 } } : {}),
+      });
+    }
+  },
+};
 const yew = clipped({ shell: 'yew', spray: 'yewspray', side: 'yewside' }, 0, 0.15, [TIERS, CONE, HIVE], 0.55);
+
+/** Yew that was cut into shapes, and has been growing out of them since: it stands higher than a man, on a stem one can see. */
+const topiary: Form = {
+  variants: [4, 4, 2], casts: true, uneven: 0.13,
+  make(b, level, r, n) {
+    const plates = n % 2 === 0;
+    const lean = bearing(r() * 6.28);
+    const out = between(r, 0.02, 0.07);
+    if (level === 2) {
+      crossed(b, r, 2, 0.55, [plates ? 'cakeside' : 'ballside'], 1.1, { light: [0.62, 1.1], flex: 0.2 });
+      return;
+    }
+    b.tube([plus(v(0, -0.05, 0), lean, -out), v(0, 0.4, 0), plus(v(0, 0.8, 0), lean, out)], (t) => 0.036 - 0.014 * t, level === 0 ? 5 : 3, 'bark', { light: [0.7, 0.9], flex: 0 });
+    round(b, r, {
+      line: plates ? PLATES : BALLS, staves: level === 0 ? 10 : 7, steps: 20, cell: 'yew',
+      sprays: { cell: 'yewspray', many: level === 0 ? 46 : 18, size: level === 0 ? 0.12 : 0.17 },
+      ...(level === 0 ? { whips: { cell: 'whip', many: 9, long: [0.12, 0.27] as const, half: 0.03 } } : {}),
+    }, { flex: 0.12 });
+  },
+};
 
 /** Michaelmas daisies: sheaves that have leaned out of their own weight, and the nearest heads turned to one. */
 const aster = (side: string, one: string, size: readonly [number, number] = [0.05, 0.075]): Form => ({
@@ -734,7 +787,7 @@ export const HUB_FORMS: Family = {
   paint,
   tones: [[0.9, 0.94, 1.0], [1.08, 1.02, 0.92]],
   forms: {
-    turf, seeding, leaves, leafheap, groundivy, box, beech, yew, asterwhite: aster('asterwhite', 'daisywhite'), asterblue: aster('asterblue', 'daisyblue'), tansy: aster('tansy', 'buttons', [0.07, 0.1]), mums, hips, snowberry, honesty, funkia, ringcaps,
+    turf, seeding, leaves, leafheap, groundivy, box, beech, beechwild, yew, topiary, asterwhite: aster('asterwhite', 'daisywhite'), asterblue: aster('asterblue', 'daisyblue'), tansy: aster('tansy', 'buttons', [0.07, 0.1]), mums, hips, snowberry, honesty, funkia, ringcaps,
     ivy: climber('ivy', [0.38, 0.27], 3.4, 0.19, { u: [0.3, 0.62], v: [0.28, 0.44] }), creeper: climber('creeper', [0.46, 0.33], 2.6, 0.17, { u: [0.3, 0.66], v: [0.28, 0.46] }),
   },
 };

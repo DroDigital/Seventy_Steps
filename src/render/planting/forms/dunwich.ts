@@ -702,15 +702,19 @@ const pressed: Form = {
   variants: [2, 2, 2], uneven: 0.05,
   make(b, level, r) {
     const turn = r() * 6;
-    const steps = [5, 3, 2][level]!;
-    for (const [ring, many] of [[5.2, 7], [3.4, 5], [1.7, 3]] as const) {
-      const n = Math.max(3, Math.round(many * [1, 0.8, 0.5][level]!));
+    const steps = [3, 2, 1][level]!;
+    for (const [ring, many] of [[5.5, 21], [4.1, 17], [2.6, 11], [1.1, 5]] as const) { // (short swathes, one over the foot of the next, as slates lie: a long one shows its blades as the grooves of a record)
+      const n = Math.max(3, Math.round(many * [1, 0.7, 0.4][level]!));
       for (let k = 0; k < n; k++) {
-        const from = turn + (k / n) * 6.283 + ring;
-        const arc = (6.283 / n) * 1.3;
-        const lie = between(r, 0.2, 0.5);
-        const line = Array.from({ length: steps + 1 }, (_, i) => plus(v(0, lie * Math.sin(Math.PI * (0.08 + 0.86 * (i / steps))) + 0.06 * (k % 2), 0), bearing(from + arc * (i / steps)), ring * (1 + 0.05 * (i / steps))));
-        b.strip(line, () => 1.06, (t) => unit(plus(bearing(from + arc * t), UP, 0.16)), 'laid', { flex: 0, light: [0.6, 0.86], normal: UP });
+        const at = turn + ((k + (r() - 0.5) * 0.6) / n) * 6.283 + ring;
+        const out = ring * between(r, 0.86, 1.1);
+        const long = between(r, 1.9, 3.1) * (ring < 2 ? 0.6 : 1) * [1, 1.25, 1.7][level]!;
+        const way = at + 1.57 - between(r, -0.3, 0.42); // round, and a little out of it
+        const high = between(r, 0.18, 0.5);
+        const foot = plus(v(0, -0.05, 0), bearing(at), out);
+        const line = Array.from({ length: steps + 1 }, (_, i) => plus(plus(foot, bearing(way - 0.24 * (i / steps)), long * (i / steps)), UP, steps === 1 ? 0.16 + high * 0.4 : high * Math.sin(Math.PI * (0.1 + 0.84 * (i / steps))) + 0.05));
+        const shade = between(r, 0.66, 1.02);
+        b.strip(line, (t) => between(r, 0.5, 0.62) * (1 + 0.5 * t) * [1, 1.2, 1.6][level]!, unit(plus(bearing(way + 1.57), UP, (r() - 0.5) * 0.5)), k % 5 === 2 ? 'fall' : 'laid', { flex: 0.06, light: [0.5 * shade, shade], normal: UP });
       }
     }
     if (level < 2) for (let k = 0; k < (level === 0 ? 8 : 4); k++) {

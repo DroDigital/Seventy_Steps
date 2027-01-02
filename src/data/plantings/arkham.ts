@@ -16,10 +16,13 @@ const dock = (share: number, high = 0.95): Grown => ({ form: 'burdock', share, t
 const hoods = (share: number, high = 0.5): Grown => ({ form: 'hoods', share, tall: [0.26, high] });
 const open = (share: number): Grown => ({ form: '', share });
 
-const THICKET: Group = { form: 'thicket', share: 1, tall: [1.3, 2.3], many: [1, 2, 3], spread: 1.9 };
+const THICKET: Group = { form: 'thicket', share: 1, tall: [1.8, 3.2], many: [1, 2, 3], spread: 2.3 };
+/** The plume and the cane of the meadow, and too much of them: over a man's head. */
+const PLUMES: Group = { form: 'goldenrod', share: 1, tall: [1.7, 2.7], many: [3, 5, 7], spread: 1.1 };
+const ARCHES: Group = { form: 'brier', share: 1, tall: [1.7, 2.6], many: [1, 2, 3], spread: 1.9 };
 const SKUNKS: Group = { form: 'skunk_cabbage', share: 1, tall: [0.75, 1.15], many: [1, 2, 3], spread: 1.2 };
-const HOLLYHOCKS: Group = { form: 'hollyhock', share: 1, tall: [1.5, 2.4], many: [3, 5], spread: 0.8 };
-const STALKS: Group = { form: 'huskstalk', share: 1, tall: [1.3, 2.2], many: [1, 3, 5], spread: 0.9 };
+const HOLLYHOCKS: Group = { form: 'hollyhock', share: 1, tall: [1.8, 3.1], many: [3, 5, 7], spread: 0.9 };
+const STALKS: Group = { form: 'huskstalk', share: 1, tall: [1.5, 2.9], many: [1, 3, 5], spread: 1 };
 
 export const ARKHAM: Planting = {
   region: 'arkham',
@@ -42,25 +45,25 @@ export const ARKHAM: Planting = {
       id: 'husk', weight: 7, likes: { off: [70, 80, 96, 106] }, toward: true,
       floor: [ash(0.34), { form: 'huskgrass', share: 0.5, tall: [0.2, 0.42] }, ash(0.16)],
       drifts: [open(0.3), { form: 'huskbrier', share: 0.24, tall: [0.5, 1.05] }, open(0.2), { form: 'huskrod', share: 0.26, tall: [0.5, 0.95] }],
-      tall: { share: 0.34, of: [STALKS] },
+      tall: { share: 0.5, of: [STALKS] },
     },
     {
       id: 'sick', weight: 5, likes: { off: [94, 104, 136, 150] }, toward: true,
       floor: [pale(0.46), mould(0.2), pale(0.34, 0.24, 0.36)],
       drifts: [open(0.12), { form: 'swollenbrier', share: 0.24, tall: [0.6, 1.15], thick: 0.55 }, open(0.1), { form: 'greyaster', share: 0.24, tall: [0.5, 0.9] }, open(0.08), { form: 'crookrod', share: 0.22, tall: [0.6, 1.1] }],
-      tall: { share: 0.3, of: [HOLLYHOCKS] },
+      tall: { share: 0.5, of: [{ ...HOLLYHOCKS, share: 0.7 }, { form: 'swollenbrier', share: 0.3, tall: [1.4, 2.3], many: [1, 2, 3], spread: 1.7 }] },
     },
     {
       id: 'meadow', weight: 0.5, likes: {},
       floor: [mat(0.72), mould(0.06), mat(0.22, 0.2, 0.34)],
       drifts: [open(0.12), rod(0.2), open(0.08), brier(0.24, 0.6, 1.2), open(0.1), dock(0.14), open(0.06), rod(0.06, 0.9)],
-      tall: { share: 0.26, of: [THICKET] },
+      tall: { share: 0.6, of: [{ ...THICKET, share: 0.42 }, { ...PLUMES, share: 0.34 }, { ...ARCHES, share: 0.24 }] },
     },
     {
       id: 'eaves', weight: 1, likes: { shade: [0.04, 0.12, 0.3, 0.44] },
       floor: [mould(0.44), mat(0.56, 0.2, 0.36)],
       drifts: [hoods(0.24), open(0.14), dock(0.22), open(0.1), brier(0.3)],
-      tall: { share: 0.24, of: [{ ...SKUNKS, share: 0.45 }, { ...THICKET, share: 0.55 }] },
+      tall: { share: 0.44, of: [{ ...SKUNKS, share: 0.3 }, { ...THICKET, share: 0.45 }, { ...PLUMES, share: 0.25 }] },
     },
     {
       id: 'wood', weight: 1.25, likes: { shade: [0.3, 0.46] },
@@ -97,7 +100,7 @@ export const ARKHAM: Planting = {
   },
   groves: [
     { // "The trees grew too thickly, and their trunks were too big for any healthy New England wood"
-      groves: 330, lone: 700, radius: [11, 21], apart: 4.7, off: [132, 156],
+      groves: 480, lone: 1000, radius: [12, 23], apart: 4.8, off: [132, 156],
       kinds: [
         { kind: 'tree', form: 'oak', weight: 0.6, tall: [7, 11], stout: 1.9 },
         { kind: 'tree', form: 'elm', weight: 0.25, tall: [7, 10], stout: 1.6 },
