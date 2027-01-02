@@ -32,6 +32,7 @@ import { meleeSystem } from './combat';
 import { limbSystem, registerLimbs } from './limbs';
 import { companySystem, registerCompany } from './company';
 import { againstSong, registerAgainst } from './againstSong';
+import { companySigns, registerCompanySigns } from './companySigns';
 import { createStores, type Game, type GameEvents } from './components';
 import { dreadOf, resolveCreature, spawnCreature } from './creatures';
 import { deathSystem, registerDeath } from './death';
@@ -222,6 +223,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerClaimPage(g); // and at the first rest after the night of the thing in the sky he writes of it
   registerCompany(g); // ...and at the second of them a small black kitten sits on the other side of the sign (8.3)
   registerAgainst(g); // ...and somebody makes a noise against the song (8.5)
+  registerCompanySigns(g); // ...and a name that comes to the page leaves something small to be seen (8.3)
   registerRoads(g); // what is wanting for each way out of the dream (2026-12-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
   furnishWorld(g);
@@ -346,6 +348,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   limbSystem(g); // 2027-01-02: what the limbs on the investigator do of themselves, every few minutes (docs/OUTSIDENESS.md 7.3)
   companySystem(g); // ...and on the other road, and by the same clock, what comes to him of itself (docs/OUTSIDENESS.md 8.5)
   againstSong(g); // ...and the noise that is made through the second line of what is sung in the sky (8.5)
+  companySigns(g); // ...and what is seen of somebody as he walks off from them, and the street of candles (8.3)
   shotSystem(g);
   specialSystem(g);
   strikeSystem(g);

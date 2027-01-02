@@ -41,7 +41,7 @@ export function movementSystem(g: Game, dt: number): void {
       shove.delete(id);
       continue;
     }
-    if (id === g.player.id && g.cutscene) continue; // a slow scene lets the world move, but holds the investigator in place
+    if (id === g.player.id && g.cutscene && !g.overworld?.claiming) continue; // a slow scene lets the world move, but holds the investigator in place (but under the thing in the night sky, which turns him to it: claim.ts)
     if (!b || b.fixed || isAbsent(g, id) || a?.frozen) continue;
     if (id === g.player.id && g.player.falling) continue; // over an edge: gravity has it (falls.ts), not the ground it was snapped to (round 54)
     if (id === g.player.id) {

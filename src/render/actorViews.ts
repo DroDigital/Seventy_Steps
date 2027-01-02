@@ -365,7 +365,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     // Passing through every slower gait in a few frames snaps the elbows
     // and knees, and a roll's residual speed can produce an extra step.
     const stopped = f.character === 'player' && !a?.move && pace < STRIDE_START.still;
-    const inCutscene = id === g.player.id && g.cutscene;
+    const inCutscene = id === g.player.id && g.cutscene && !g.overworld?.claiming; // (under the thing in the night sky he stands on his own feet, breathes, turns and steps back: systems/claim.ts)
     if (stopped || inCutscene) v.speed = 0;
     else v.speed += (pace - v.speed) * Math.min(1, dt * FEEDBACK.strideEase);
     if (v.speed < STRIDE_START.still) { // standing: the stride waits where a first step begins, the other boot to lead next time (it ran on at a stand, so a walk began wherever in a stride that had got to)
@@ -457,9 +457,9 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     f.root.position.y -= v.sunk;
     if (id === g.player.id && f.character === 'player') { // his weight as he goes: a start, a stop and a turn lean him, the shoulders follow the feet, no stride is the last one again (2026-11-28, gaitLife.ts)
       const life = (v.gait ??= newGaitLife());
-      const carried = move === null && v.kneel === 0 && !kneeling && !g.player.mount.active && !g.player.falling && !g.cutscene;
+      const carried = move === null && v.kneel === 0 && !kneeling && !g.player.mount.active && !g.player.falling && !(g.cutscene && !g.overworld?.claiming);
       stepGaitLife(life, dt, (tr.pos.x - tr.prev.x) * SIM.hz, (tr.pos.z - tr.prev.z) * SIM.hz, f.root.rotation.y, carried);
-      if (g.cutscene) life.weight = 0; // (a scene has him as it poses him, at once)
+      if (inCutscene) life.weight = 0; // (a scene has him as it poses him, at once)
       // Include the lean and turn in the pose we ease out of. The transition
       // then carries them to rest by the first active frame of a move.
       if (!move) applyGaitLife(f, life, f.root.rotation.y, speed, v.stride, time);

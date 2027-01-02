@@ -57,7 +57,7 @@ export const MARKS: Readonly<Record<StoodMark, Drawn>> = {
   pipe: ['M5 20h15v11c0 7-15 7-15 0zM5 20c2-3 13-3 15 0-2 2-13 2-15 0zM20 29c9-1 12-12 24-13M20 25c8-2 11-11 24-12v3M5 25h15M12 15c-3-4 4-4 1-9', 'M13 33l6-5M10 34l6-6'],
   box: ['M5 20h32v20H5zM5 20l7-9h32l-7 9M44 11v18l-7 11M5 26h32M17 24h8v8h-8zM19 24c0-5 4-5 4 0M21 27v3', 'M29 37l6-8M32 37l4-6M39 30l3-7'],
   bottle: ['M19 5h9v5h-9zM20 10v7c-7 3-8 6-8 12v12c0 3 23 3 23 0V29c0-6-1-9-8-12v-7M23.500 25v9M19 29.500h9M20 26l7 7M27 26l-7 7', 'M30 39l4-6M28 40l6-9'],
-  viol: ['M24 20c-7-1-9 4-6 8-6 3-7 15 5 15s12-12 6-15c3-5 1-9-5-8zM23 20 27 4M25.500 20 29 5M26 4l5 1M24 9l4 1M21 30c-2 2-2 5 0 6M28 30c1 2 1 5-1 6M21 38h5M6 20 44 33M6 22l38 13', 'M19 40l4-3M27 26l2-2'],
+  viol: ['M17 21c-6 1-8 7-4 10-6 3-6 13 5 13s11-10 5-13c4-3 2-9-6-10zM17 20V6M20 20V6M15 6c0-3 7-3 7 0M14 9l-3-1M22 9l3-1M15 38h7M14 29c-1 2-1 3 0 5M22 29c1 2 1 3 0 5M33 6 41 43M36 5 44 41M33 6l3-1M41 43l3-2', 'M12 40l3-4M14 42l3-3'],
 };
 
 /** How the lines are roughened: a slow waver, and the paper's tooth that the lead does not reach into. Written once on a page, for all that is on it. */

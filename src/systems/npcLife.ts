@@ -25,6 +25,7 @@ import { WARY } from '../data/peopleTuning';
 import { waiting } from '../data/placeFolk';
 import { SIM } from '../data/tuning';
 import { careFoe } from './careWalk';
+import { looksAfter } from './companySigns';
 import { hourOf, phaseOf, type Hour } from './clock';
 import { gazeOf } from './claimStill';
 import { isAbsent, type Game } from './components';
@@ -194,7 +195,7 @@ function wait(g: Game, e: Entity, id: string, table: Map<Entity, Walker>, foes: 
   const spoken = g.player.listening === e;
   const own = act.kind === 'own' ? OWN_ACTS[id]?.[stoodAt(g, id)?.n ?? 0] : undefined; // one with an act of their own may come round only to one who speaks with them, and at their own pace
   if (own?.comes) w.stays = spoken ? own.stays : Math.max(0, (w.stays ?? 0) - dt);
-  const near = own ? !!own.comes && (spoken || !!w.stays) : !!act.heeds && (spoken || distXZ(tr.pos, me) < HOLD);
+  const near = own ? !!own.comes && (spoken || !!w.stays) : !!act.heeds && (spoken || distXZ(tr.pos, me) < HOLD || looksAfter(g, e) !== null);
   tr.prev = { ...tr.pos };
   tr.prevYaw = tr.yaw;
   comeRound(w, tr, near ? yawOf(me.x - tr.pos.x, me.z - tr.pos.z) : spot.yaw, own?.comes || (spoken ? WARY.turn : TURN), dt);
@@ -235,6 +236,14 @@ export function npcLife(g: Game, dt: number): void {
       tr.prev = { ...tr.pos };
       tr.prevYaw = tr.yaw;
       tr.yaw = gaze;
+      continue;
+    }
+    const after = looksAfter(g, e);
+    if (after !== null) { // he has stood by them, and walks off: they look after him, and only then go on with what they were at (companySigns.ts, 2027-01-02)
+      [w.doing, w.pace] = [false, 0];
+      tr.prev = { ...tr.pos };
+      tr.prevYaw = tr.yaw;
+      tr.yaw = turnToward(tr.yaw, after, TURN * dt);
       continue;
     }
     if (wary(w, tr, act?.calm ? null : nearestFoe(foes, tr.pos), dt)) continue; // (nobody at a sign is `calm`, but one who is away from theirs: data/sitsAway.ts)
