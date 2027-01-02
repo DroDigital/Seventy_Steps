@@ -61,7 +61,7 @@ describe('the shipped people', () => {
       expect(b.names.slice(0, 20)).toEqual(own);
       expect(b.bones.slice(0, 20)).toEqual(own.map((n) => jointOf(f, n as PlayerJoint)));
       for (const n of own) expect(jointOf(f, n as PlayerJoint)!.position.toArray(), n).toEqual(jointOf(old, n as PlayerJoint)!.position.toArray());
-      expect(b.bones).toHaveLength(120 + 2 * SLEEVE_POINTS); // (the file's own, and one at each node of his sleeves: sleeveRig.ts)
+      expect(b.bones).toHaveLength(120 + 2 * SLEEVE_POINTS + 1); // (the file's own, one at each node of his sleeves, and his collar's: sleeveRig.ts, collarRig.ts)
     } else {
       expect(b.names.slice(0, a.bones.length)).toEqual(a.names.slice(0, a.bones.length));
       expect(b.inverseBind.slice(0, a.bones.length)).toEqual(a.inverseBind);

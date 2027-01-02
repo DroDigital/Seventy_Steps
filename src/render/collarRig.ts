@@ -1,7 +1,7 @@
 /**
  * The collar of the investigator's coat, which gives to his neck (2027-01-02). It stands close about his nape and was carried by his ribs alone: as he ran, his trunk bent forward and his head up,
- * his hair and the back of his neck went out through it by five centimetres. Now the part of it that stands behind and beside him leans as his neck does, from its seam up. It leans only: turned to
- * look aside his head turns within it, and when he bows it the collar hardly follows, as wool that stands of itself would not. Its front edges and the scarf lie on his chest, and stay there.
+ * his hair and the back of his neck went out through it by five centimetres. Now the part of it that stands behind and beside him leans as his neck does, from its seam up. Turned to look
+ * aside, his head turns mostly within it, and when he bows it the collar hardly follows, as wool that stands of itself would not. Its front edges and the scarf lie on his chest, and stay there.
  * One bone more, laid as he is drawn; which points go with it is found on the model as it is read, so a body built anew needs nothing done.
  */
 
@@ -15,11 +15,12 @@ export const COLLAR = {
   front: [0.015, 0.075], // metres before his neck's middle: all of it gives behind the first, and nothing before the second
   round: [0.095, 0.12], // metres out from his neck's line: all of it gives within the first, and nothing beyond the second, where his shoulders rise as high and the strap lies on them
   bowed: 0.25, // the share it has of his neck's lean forward
+  turned: 0.34, // and of its turn, as he looks aside: wool about a neck goes some of the way with it
 } as const;
 /** His neck within it: what stands there leans with the collar, and the turn of his head begins above, or the wide of his throat would come round through the cloth as he looks aside. */
 export const NECK = {
   turns: [1.63, 1.69], // metres up him: below the first his neck does not turn with his head, from the second up all of it does
-  round: [0.08, 0.125], // metres out from its line: his neck and his throat, and the edge of his jaw with his beard, which goes with his head
+  round: [0.07, 0.09], // metres out from its line: his neck, and his jaw, which goes with his head
 } as const;
 export const COLLAR_BONE = 'collar';
 
@@ -115,13 +116,14 @@ export function collarRig(bone: (name: string) => THREE.Object3D, bind: (name: s
       ribs.matrixWorld.decompose(place, chest, size);
       neck.matrixWorld.decompose(place, head, size);
       head.premultiply(twist.copy(chest).invert()); // his head on his ribs: a turn about his neck's own line, and then a lean
-      const turn = Math.hypot(head.y, head.w);
-      if (turn > 1e-6) head.multiply(twist.set(0, -head.y / turn, 0, head.w / turn));
+      const turn = 2 * Math.atan2(head.y, head.w), aside = (turn > Math.PI ? turn - 2 * Math.PI : turn < -Math.PI ? turn + 2 * Math.PI : turn) / 2;
+      head.multiply(twist.set(0, -Math.sin(aside), 0, Math.cos(aside)));
       if (head.w < 0) head.set(-head.x, -head.y, -head.z, -head.w);
       if (head.x > 0) head.x *= COLLAR.bowed;
       head.y = 0;
       head.w = Math.sqrt(Math.max(0, 1 - head.x * head.x - head.z * head.z));
-      collar.matrixWorld.compose(place, chest.multiply(head), size);
+      twist.set(0, Math.sin(aside * COLLAR.turned), 0, Math.cos(aside * COLLAR.turned));
+      collar.matrixWorld.compose(place, chest.multiply(head).multiply(twist), size);
     },
   };
 }
