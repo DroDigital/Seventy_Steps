@@ -36,7 +36,7 @@ prediction of how people fare, nor a playtest of the dungeons.
 | 19 | The Dunwich Horror | middle | 5925 | 25% · 91 s · 1.31 | 8% · 158 s · 1.35 | 100% · 152 s · 0.35 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 80 s · 1.17 | 50% · 122 s · 0.78 | 100% · 130 s · 0.18 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 8% · 179 s · 1.21 | 58% · 211 s · 0.92 | 92% · 198 s · 0.25 |
-| 22 | Father Dagon and Mother Hydra | middle | 4700 | 33% · 100 s · 1.10 | 33% · 170 s · 1.08 | 92% · 215 s · 0.46 |
+| 22 | Father Dagon and Mother Hydra | middle | 4700 | 8% · 119 s · 1.24 | 25% · 161 s · 1.04 | 100% · 196 s · 0.42 |
 | 23 | Hypnos | middle | 6050 | 0% · 95 s · 1.30 | 17% · 163 s · 1.05 | 100% · 173 s · 0.31 |
 | 24 | The Colossus Beneath the Pyramids | middle | 4725 | 0% · 62 s · 1.74 | 42% · 140 s · 1.05 | 100% · 145 s · 0.22 |
 | 25 | High Priest Not to Be Described | middle | 8250 | 0% · 87 s · 1.36 | 17% · 139 s · 1.05 | 100% · 151 s · 0.24 |
@@ -88,7 +88,7 @@ prediction of how people fare, nor a playtest of the dungeons.
 | 19 | The Dunwich Horror | middle | 5925 | 0% · 49 s · 2.74 | 0% · 94 s · 2.13 | 100% · 195 s · 0.58 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 75 s · 1.47 | 0% · 127 s · 1.08 | 92% · 186 s · 0.43 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 70 s · 1.72 | 8% · 278 s · 1.28 | 100% · 271 s · 0.33 |
-| 22 | Father Dagon and Mother Hydra | middle | 4700 | 0% · 91 s · 1.67 | 0% · 103 s · 1.54 | 75% · 257 s · 0.67 |
+| 22 | Father Dagon and Mother Hydra | middle | 4700 | 0% · 80 s · 1.83 | 0% · 97 s · 1.65 | 42% · 262 s · 0.86 |
 | 23 | Hypnos | middle | 6050 | 0% · 96 s · 1.70 | 0% · 157 s · 1.38 | 58% · 211 s · 0.69 |
 | 24 | The Colossus Beneath the Pyramids | middle | 4725 | 0% · 49 s · 2.62 | 0% · 96 s · 1.75 | 100% · 180 s · 0.35 |
 | 25 | High Priest Not to Be Described | middle | 8250 | 0% · 63 s · 2.03 | 0% · 127 s · 1.43 | 92% · 210 s · 0.49 |
@@ -140,7 +140,7 @@ prediction of how people fare, nor a playtest of the dungeons.
 | 19 | The Dunwich Horror | middle | 5925 | 0% · 48 s · 2.68 | 0% · 96 s · 2.03 | 100% · 196 s · 0.55 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 72 s · 1.48 | 0% · 117 s · 1.19 | 83% · 170 s · 0.46 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 72 s · 1.70 | 0% · 143 s · 1.31 | 100% · 261 s · 0.39 |
-| 22 | Father Dagon and Mother Hydra | middle | 4700 | 0% · 95 s · 1.64 | 0% · 112 s · 1.58 | 33% · 250 s · 0.82 |
+| 22 | Father Dagon and Mother Hydra | middle | 4700 | 0% · 82 s · 1.80 | 0% · 96 s · 1.57 | 67% · 244 s · 0.67 |
 | 23 | Hypnos | middle | 6050 | 0% · 93 s · 1.56 | 0% · 156 s · 1.29 | 83% · 219 s · 0.60 |
 | 24 | The Colossus Beneath the Pyramids | middle | 4725 | 0% · 50 s · 2.40 | 8% · 159 s · 1.70 | 100% · 165 s · 0.36 |
 | 25 | High Priest Not to Be Described | middle | 8250 | 0% · 70 s · 1.75 | 0% · 137 s · 1.35 | 92% · 188 s · 0.43 |

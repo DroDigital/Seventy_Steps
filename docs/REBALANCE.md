@@ -353,15 +353,18 @@ harm, so the horrors were measured again and held to the same bands ("provided t
 
 | At its standing | Masher | Learner | Adept |
 |---|---|---|---|
-| First | 5% (0 to 6) | 83% (70 to 92) | 99% (90 to 100) |
-| Middle | 5% (0 to 6) | 61% (47 to 72) | 100% (90 to 100) |
-| Deep | 5% (0 to 6) | 69% (45 to 72) | 100% (90 to 100) |
-| Last | 1% (0 to 6) | 56% (30 to 60) | 100% (90 to 100) |
+| First | 5.6% (0 to 6) | 85% (70 to 92) | 99% (90 to 100) |
+| Middle | 4% (0 to 6) | 58% (47 to 72) | 98% (90 to 100) |
+| Deep | 5% (0 to 6) | 68% (45 to 72) | 100% (90 to 100) |
+| Last | 2% (0 to 6) | 57% (30 to 60) | 100% (90 to 100) |
 | **With everything bought** | | | |
-| First | 73% (50 to 85) | 99% (90 to 100) | 100% (95 to 100) |
-| Middle | 63% (33 to 65) | 96% (85 to 100) | 100% (95 to 100) |
+| First | 72% (50 to 85) | 99% (90 to 100) | 100% (95 to 100) |
+| Middle | 60% (33 to 65) | 97% (85 to 100) | 99% (95 to 100) |
 | Deep | 52% (22 to 56) | 98% (85 to 100) | 100% (95 to 100) |
-| Last | 37% (10 to 42) | 98% (80 to 100) | 100% (95 to 100) |
+| Last | 35% (10 to 42) | 98% (80 to 100) | 100% (95 to 100) |
+
+Measured again once the rest was done (the last entry of docs/DECISIONS.md says which eight hit harder for it). On the next journey whoever never dodges wins 3, 4, 3 and 0 in 100 of the
+four rings' fights, and one who knows them 95 and more ([NGPLUS_RESULTS.md](NGPLUS_RESULTS.md)).
 
 Each horror's own figures are in [BALANCE.md](BALANCE.md).
 

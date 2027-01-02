@@ -59,7 +59,7 @@ Endurance less), and the star-stones the bosses leave are set into the sword-can
 | 19 | The Dunwich Horror | middle | 5925 | 13/6/12 +5, 9 doses | 8% · 84 s · 1.43 | 25% · 124 s · 1.17 | 100% · 135 s · 0.34 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 13/6/13 +5, 9 doses | 8% · 92 s · 1.15 | 67% · 125 s · 0.77 | 100% · 123 s · 0.28 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 14/6/13 +5, 9 doses | 0% · 103 s · 1.17 | 42% · 184 s · 0.87 | 92% · 187 s · 0.23 |
-| 22 | Father Dagon and Mother Hydra | middle | 4700 | 12/5/11 +5, 10 doses | 33% · 94 s · 1.13 | 42% · 155 s · 1.01 | 100% · 200 s · 0.40 |
+| 22 | Father Dagon and Mother Hydra | middle | 4700 | 12/5/11 +5, 10 doses | 17% · 97 s · 1.17 | 33% · 158 s · 1.00 | 92% · 189 s · 0.43 |
 | 23 | Hypnos | middle | 6050 | 15/7/14 +5, 10 doses | 0% · 99 s · 1.19 | 33% · 143 s · 1.03 | 100% · 150 s · 0.31 |
 | 24 | The Colossus Beneath the Pyramids | middle | 4725 | 16/8/16 +5, 10 doses | 0% · 70 s · 1.37 | 58% · 123 s · 0.93 | 100% · 127 s · 0.22 |
 | 25 | High Priest Not to Be Described | middle | 8250 | 18/8/17 +5, 10 doses | 0% · 88 s · 1.17 | 58% · 124 s · 0.92 | 100% · 128 s · 0.13 |
@@ -114,7 +114,7 @@ player goes wherever the road leads. What is short of a horror's standing is lif
 | 19 | The Dunwich Horror | middle | 5925 | 0% · 38 s · 3.18 | 0% · 66 s · 2.65 | 100% · 167 s · 0.59 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 64 s · 1.67 | 0% · 117 s · 1.28 | 50% · 186 s · 0.67 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 71 s · 2.05 | 8% · 238 s · 1.43 | 92% · 248 s · 0.59 |
-| 22 | Father Dagon and Mother Hydra | middle | 4700 | 0% · 81 s · 1.88 | 0% · 110 s · 1.78 | 42% · 248 s · 0.83 |
+| 22 | Father Dagon and Mother Hydra | middle | 4700 | 0% · 77 s · 1.94 | 0% · 95 s · 1.80 | 67% · 253 s · 0.85 |
 | 23 | Hypnos | middle | 6050 | 0% · 75 s · 1.79 | 0% · 128 s · 1.54 | 42% · 181 s · 0.75 |
 | 24 | The Colossus Beneath the Pyramids | middle | 4725 | 0% · 41 s · 2.80 | 0% · 73 s · 2.08 | 100% · 167 s · 0.35 |
 | 25 | High Priest Not to Be Described | middle | 8250 | 0% · 54 s · 2.08 | 0% · 122 s · 1.39 | 92% · 170 s · 0.52 |
@@ -157,7 +157,7 @@ standing's heals 35% of what the last did. At the most, against its standing's:
 | 19 | The Dunwich Horror | middle | 5925 | 100% · 72 s · 0.79 | 100% · 97 s · 0.71 | 100% · 109 s · 0.23 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 83% · 69 s · 0.71 | 100% · 87 s · 0.52 | 100% · 80 s · 0.20 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 50% · 105 s · 0.83 | 92% · 130 s · 0.50 | 100% · 112 s · 0.06 |
-| 22 | Father Dagon and Mother Hydra | middle | 4700 | 83% · 98 s · 0.84 | 83% · 135 s · 0.79 | 100% · 146 s · 0.30 |
+| 22 | Father Dagon and Mother Hydra | middle | 4700 | 75% · 98 s · 0.83 | 92% · 125 s · 0.74 | 92% · 144 s · 0.30 |
 | 23 | Hypnos | middle | 6050 | 75% · 95 s · 0.89 | 100% · 114 s · 0.60 | 100% · 108 s · 0.22 |
 | 24 | The Colossus Beneath the Pyramids | middle | 4725 | 42% · 77 s · 1.02 | 92% · 94 s · 0.75 | 100% · 100 s · 0.17 |
 | 25 | High Priest Not to Be Described | middle | 8250 | 75% · 82 s · 0.88 | 100% · 95 s · 0.49 | 100% · 105 s · 0.12 |
