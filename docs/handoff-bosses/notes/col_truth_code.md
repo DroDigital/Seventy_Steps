@@ -16,3 +16,7 @@
 - death (death.ts): isSolid lets go at t=.525 of the death (the SPRITE's `dissolved`), the model as drawn has gone 5% then, half at .75: .3-.5 s of walking through a whole body; doc says "until half of them has gone" = not true. Also death move's lift/away (dagon -.23 heights, yig .25 breadths, nyarlathotep .22) is in no shape. minor.
 - PICTURE proves lilith: truth_code/pics/lilith_side.png (right panel: her wing through his shoulder and head, he .72 m from her middle). 
 - mesh2.jsonl = local thin-air gap measure. azathoth rim fat ~1.8 m all round by ray. 
+- fps2: cthulhu 30/s ends boss 6589 v 6644, he 35 v 80 hp; dagon 26 m elsewhere. Next: same without wounds but started far (START=40), pics s2.json running (greatones, martins, cthulhu toes, azathoth, shoggoth, whisperer, tsath)
+- mesh2: AZATHOTH stops him in thin air on ~85% of rays, median 1.6 m (max 3.9) off the nearest drawn skin at his height (rim capsules too fat?) - picture pending (azathoth_rim). martins_beach 1/3 of rays ~1.5 m (trunk), cthulhu .9, dagon walk/blows ~1, shub cloud 1.2-1.7 (form: may be drawn as ribbons). tsathoggua .3-.5 (fur?)
+- fps3 (no wounds, START=40): picture rate also leaks in through a body the picture played while far: the_outsider first differs f345, .05 m. tiny.
+- probe.ts <key> <angle..>: azathoth from 2.4 rad: stopped 3.16 m from nearest skin at any height (2.8 m thin air, rim r 4.79); from .8: 1.5 m; martins_beach from behind (3.14): nearest skin 2.0 m (1.6 thin air, trunk r 2.82 sunk y -.6)
