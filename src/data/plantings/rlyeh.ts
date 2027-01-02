@@ -34,13 +34,13 @@ export const RLYEH: Planting = {
       id: 'slabs', weight: 0.5, likes: {},
       floor: [open(0.1), barnacles(0.14), open(0.1), mussels(0.1), bones(0.07), kelp(0.49)],
       drifts: [open(0.1), pens(0.16), open(0.09), lilies(0.29), open(0.1), oarweed(0.26)],
-      tall: { share: 0.6, gathered: 42, of: [{ ...PALLS, share: 0.34 }, { ...GREAT_FANS, share: 0.16 }, { ...HOOPS, share: 0.18 }, { ...FANS, share: 0.1 }, { ...VASES, share: 0.13 }, { ...SEA_LILIES, share: 0.09 }] },
+      tall: { share: 0.8, gathered: 36, of: [{ ...PALLS, share: 0.38 }, { ...GREAT_FANS, share: 0.22 }, { ...HOOPS, share: 0.18 }, { ...VASES, share: 0.13 }, { ...SEA_LILIES, share: 0.09 }] },
     },
     { // every slope is combed with it
       id: 'slope', weight: 0.9, likes: { slope: [0.12, 0.22] },
       floor: [kelp(0.5, 0.11, 0.21), open(0.07), kelp(0.3, 0.1, 0.2), mussels(0.13)],
       drifts: [oarweed(0.42, 1), open(0.58)],
-      tall: { share: 0.6, gathered: 42, of: [{ ...PALLS, share: 0.44 }, { ...HOOPS, share: 0.24 }, { ...GREAT_FANS, share: 0.2 }, { ...FANS, share: 0.12 }] },
+      tall: { share: 0.74, gathered: 36, of: [{ ...PALLS, share: 0.46 }, { ...HOOPS, share: 0.24 }, { ...GREAT_FANS, share: 0.22 }, { ...FANS, share: 0.08 }] },
     },
     { // on the heads of it, against the sky: what stood across the stream
       id: 'heads', weight: 1, likes: { high: [6.6, 8] },
@@ -52,7 +52,7 @@ export const RLYEH: Planting = {
       id: 'hollow', weight: 1, likes: { hollow: [0.28, 0.56] },
       floor: [anemones(0.13), mussels(0.21), open(0.14), kelp(0.52)],
       drifts: [open(0.2), lilies(0.44, 0.7, 1.6, 0.66), open(0.14), worms(0.22)],
-      tall: { share: 0.6, gathered: 42, of: [{ ...PALLS, share: 0.32 }, { ...VASES, share: 0.36 }, { ...SEA_LILIES, share: 0.2 }, { ...HOOPS, share: 0.12 }] },
+      tall: { share: 0.74, gathered: 36, of: [{ ...PALLS, share: 0.48 }, { ...VASES, share: 0.24 }, { ...SEA_LILIES, share: 0.16 }, { ...HOOPS, share: 0.12 }] },
     },
     { // "weedy Cyclopean masonry": in every angle of it
       id: 'foot', weight: 1.4, likes: { wall: [0.62, 0.84] },

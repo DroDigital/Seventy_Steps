@@ -670,8 +670,8 @@ lilies, sponges, barnacles, fish. Blue-black: mussels. A dull orange, few: anemo
 weed's rim; the weed in heaps with the oarweed on it. So there is always stone to be seen, and a pale thing against a dark. *Slope*: the weed wholly, combed down it, hoops over it, and nothing pale. *Heads*: fans and pens against the sky.
 *Hollows*: what kept the sea longest: anemones, lilies thickest, tubes, vases. *Foot*: every angle of the masonry is choked: oarweed, tubes or anemones, for some tens of metres each. *Runnels*: where some of it still runs, two metres of
 washed stone wind through it all. *Verge*: shells at the stones, pens and lilies in ranks behind. *Glades*: a round of bare slab with its anemones shut, lilies bowed about it, one thing in the midst. No trees: there never were any.
-In their stead, over all of it, *the stands*: the great kelp and the great fans, gathered (`gathered`, 42 m from one to the next) with open slab between them, so that
-from most places something hangs near, something stands against the mist behind it, and the masonry behind that (counted from 800 places eight ways about: of a hundred views forty-four have all three depths, and had thirty-two).
+In their stead, over all of it, *the stands*: the great kelp and the great fans, gathered (`gathered`, 36 m from one to the next) with open slab between them, so that
+from most places something hangs near, something stands against the mist behind it, and the masonry behind that (counted from 800 places eight ways about: of a hundred views forty-three have all three depths and thirteen none; it was thirty-two and twenty-two).
 
 **How it moves.** Hardly. Heavy and wet: straps stir at their ends, hung weed swings slowly, lilies nod on a phase of their own, and the arms of each open and close a little; the curtains of the great kelp swing from their cords. Nothing flutters.
 
