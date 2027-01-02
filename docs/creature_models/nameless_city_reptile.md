@@ -27,7 +27,7 @@ sources (Phase 14)"). Quotations are short; the rest is in my words.
 | its body and head | croc-and-seal torso approximating a small man, colossal protuberant Jove-like brow, horns, noseless flat face, alligator jaw | "a squat tan, toad-like reptile with a wide mouth, hunched on four legs" (`quadruped`, `sand`, `scale: 1.8`, `eyes: 2`) | low-slung elongated crocodile-seal reptile fitting its 0.99 m low-ceiling capsule: bulging horned forehead, sunken noseless bridge, toothed alligator jaws, sinuous tail |
 | its fore-hands | *"their fore legs bore delicate and evidently flexible feet curiously like human hands and fingers"* | four squat toad legs (`limbs` absent) | slender articulated five-fingered human-like forehands terminating its forelegs, gripping stone as it crawls and raking in `nameless_rend` |
 | its attire (question 1) | *"gorgeously enrobed in the costliest of fabrics, and lavishly laden with ornaments of gold, jewels, and unknown shining metals"* | bare tan hide (`gear` absent) | **recommended (question 1)**: tattered ochre-and-violet desert priestly wrap and tarnished gold/electrum collar and bracers. *Alternative*: bare scaled reptile |
-| its eyes | *"a race no man might mistake"* (no eye glow described) | `eyes: 2` | **no eye glow** (`MODEL_EYES.nameless_city_reptile = null`): slit-pupilled pale amber-gold reptilian eyes set deep below the horned brow, catching lantern light only |
+| its eyes | *"a race no man might mistake"* (no eye glow described) | `eyes: 2` | **no eye glow** (`EYE_LIGHTS.nameless_city_reptile = null`): slit-pupilled pale amber-gold reptilian eyes set deep below the horned brow, catching lantern light only |
 | its blood | subterranean living/spectral ancients | `gore.ts:48`: `S('red')` | red blood (`S('red')`) |
 | its field note | (the game's words) *"A crawling thing of the Nameless City, scaly, patient, as old as the desert. It lies in the low passages and moves only when you have gone in too far to turn."* | | matches the tale's low crawlways and patient subterranean ambushers accurately |
 
@@ -143,7 +143,7 @@ pedestal, cartoon, cute, toy`
   prop reveal during windup & hide at launch frame `44`, flank-rolled `death`), `0.0–2.1 cm` rigid / `0.0–3.4 cm` cloth self-hit
   (`check.py` = `clean`), `35` baked hurt capsules (`32,717` bytes, `src/data/hurt/shapes/nameless_city_reptile.ts`).
 - **Gameplay & FX**: wired into `src/data/entities/lesser.ts`; §10 moveset live in `src/data/foeMovesLesser.ts` (`5.35` power, leaves
-  `SHARED_STILL`, new `'sandstone'` shot form in `src/data/shotForms.ts` & `src/render/shotShapesCast.ts`, `MODEL_EYES = null`,
+  `SHARED_STILL`, new `'sandstone'` shot form in `src/data/shotForms.ts` & `src/render/shotShapesCast.ts`, `EYE_LIGHTS = null`,
   `MODEL_TONE_SHARE.nameless_city_reptile = 0.26`).
 - **Proof sheets** (moon, lantern, acts, strike with hit volumes):
   `docs/creature_models/nameless_city_reptile_turn_moon.png`, `nameless_city_reptile_turn_lantern.png`,
