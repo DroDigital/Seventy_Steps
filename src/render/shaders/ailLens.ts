@@ -65,17 +65,20 @@ void lay(vec3 c, float a) {
 
 // How much of it has been washed off at \`r\` picture heights from the middle.
 float gone(float wash, float r) {
-  return wash <= 0.0 ? 0.0 : 1.0 - smoothstep(wash * 1.35 - 0.35, wash * 1.35, r * 0.98);
+  return wash <= 0.0 ? 0.0 : 1.0 - smoothstep(wash * 1.05, 0.3 + wash * 1.05, r);
 }
 
 // Bile: a sallow film that creeps in from below and the sides, its edge a dried rim; it blisters, and the blisters burst.
 void bile(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
-  vec2 way = vec2(min(uv.x, 1.0 - uv.x) * uRes.x / uRes.y, min(uv.y * 1.2, (1.0 - uv.y) * 2.6));
+  vec2 way = vec2(min(uv.x, 1.0 - uv.x) * uRes.x / uRes.y, min(uv.y * 1.7, (1.0 - uv.y) * 3.2));
   float d = 0.3 - length(max(vec2(0.3) - way, 0.0)); // from the frame, rounded into the corners
   float t = uClock * ${f(L.bile.creeps)};
   vec2 q = p * 2.7 + vec2(t, -t * 0.7);
   float lobes = 0.7 * vnoise(q + 1.5 * vnoise(q * 1.7 - t)) + 0.24 * vnoise(p * 9.5 - vec2(0.0, t * 2.0)) + 0.06 * vnoise(p * 31.0);
-  float past = a * ${f(L.bile.reach)} * (3.1 * lobes - 0.95) * (1.0 + 0.45 * uTook.z) - d;
+  float there = smoothstep(0.36, 0.72, vnoise(p * 2.6 + vec2(31.0 - t * 0.6, t * 0.4)) + 0.3 * (0.5 - uv.y)); // much of the edge has none
+  float much = max(0.0, 4.6 * lobes * there - 0.9);
+  float far = 1.8 * much / (1.0 + much); // (however it swells, he and what he fights stay clear of it)
+  float past = a * ${f(L.bile.reach)} * far * (1.0 + 0.3 * uTook.z) - 0.012 * (1.0 - there) - d;
   if (past <= 0.0) return;
   float rim = (1.0 - smoothstep(0.0, 0.013, past)) * smoothstep(0.25, 0.62, vnoise(p * 12.0 + 5.0)); // it stands thickest along its edge, and has dried here and there
   float within = 1.0 - smoothstep(0.006, 0.045, past);
@@ -86,6 +89,7 @@ void bile(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
     c = mix(c, ${v3(L.bile.shades[2]!)}, 0.75);
     cover = 0.8;
   }
+  float come = smoothstep(0.0, 0.5, a); // (at the first it is thinner than it is narrow)
   for (int k = 0; k < 2; k++) { // blisters, small and great
     float fine = k == 0 ? 11.0 : 23.0;
     vec2 cells = p * fine + 7.0;
@@ -102,7 +106,7 @@ void bile(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
     c = mix(c, ${v3(L.bile.shades[2]!)} * 1.15, max(step(length(at / big - vec2(-0.32, 0.4)), 0.26), burst * step(0.62, off)));
     cover = mix(0.88, 0.8 * step(0.62, off), burst) * (1.0 - smoothstep(0.97, 1.0, life));
   }
-  lay(c * lit, floor(cover * 5.0 + dither) / 5.0);
+  lay(c * lit, floor(cover * come * 5.0 + dither) / 5.0);
 }
 
 // Blood: it wells at the edge on the beat, and runs.
@@ -152,7 +156,8 @@ void ice(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
   float facet = abs(fract(m.a * 3.0 + uHeart.z) - 0.5);
   float hard = smoothstep(0.455, 0.5, facet) * smoothstep(0.45, 0.8, m.g);
   float crack = uTook.x * (1.0 - smoothstep(0.0, 0.09, abs(m.r - (1.0 - uTook.x) * 1.1))); // as it takes hold, a light runs in along the needles
-  lay(mix(c, ${v3(L.rime.shades[2]!)} * (0.45 + 0.75 * lit), max(hard, crack)), 1.0);
+  float clear = 0.5 + 0.62 * m.g + 0.4 * max(hard, crack); // the finest of it is half air
+  lay(mix(c, ${v3(L.rime.shades[2]!)} * (0.45 + 0.75 * lit), max(hard, crack)), floor(min(1.0, clear) * 4.0 + dither) / 4.0);
 }
 
 // Fire: the light of it from below, smoke up both sides, sparks. No fire on the glass.
@@ -165,14 +170,14 @@ void burning(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
   vec2 q = vec2(p.x * 2.9, p.y * 2.1 - t * ${f(L.ember.rises)} * 2.6);
   vec2 bent = vec2(vnoise(q * 1.3 + vec2(0.0, -t * 0.16)), vnoise(q * 1.3 + 17.0)) - 0.5;
   vec2 w = q + bent * 1.5;
-  float curls = 0.5 * vnoise(w * 1.4) + 0.27 * (1.0 - abs(vnoise(w * 3.1 + 3.0) * 2.0 - 1.0)) + 0.15 * vnoise(w * 7.0 - vec2(0.0, t * 0.4)) + 0.08 * vnoise(w * 16.0); // rolls of it, one before another
+  float curls = 0.42 * vnoise(w * 1.4) + 0.24 * (1.0 - abs(vnoise(w * 3.1 + 3.0) * 2.0 - 1.0)) + 0.21 * vnoise(w * 6.0 - vec2(0.0, t * 0.4)) + 0.13 * vnoise(w * 15.0); // rolls of it, one before another
   float thin = smoothstep(1.0, 0.15, uv.y);
-  float smoke = smoothstep(0.62 - 0.3 * side * thin, 0.86 - 0.26 * side * thin, curls) * smoothstep(0.0, 0.4, side) * (0.3 + 0.7 * thin);
-  lay(${v3(L.ember.smoke)} * (0.35 + lit) + ${v3(L.ember.shades[0]!)} * glow * 0.9, floor(min(1.0, smoke) * ${f(L.ember.covers)} * a * 6.0 + dither) / 6.0);
+  float smoke = smoothstep(0.58 - 0.24 * side * thin, 0.7 - 0.2 * side * thin, curls) * smoothstep(0.0, 0.4, side) * (0.3 + 0.7 * thin);
+  lay(${v3(L.ember.smoke)} * (0.35 + lit) * (0.7 + 0.9 * smoothstep(0.5, 0.75, curls)) + ${v3(L.ember.shades[0]!)} * glow * 0.9, floor(min(1.0, smoke) * ${f(L.ember.covers)} * a * 6.0 + dither) / 6.0);
   lies += mix(${v3(L.ember.shades[0]!)}, ${v3(L.ember.shades[1]!)}, clamp(glow * 1.3 - 0.15, 0.0, 1.0)) * glow * (0.5 + 0.4 * waves) * (1.0 - 0.6 * hides);
   for (int i = 0; i < 2; i++) { // sparks, in two depths
     float n = float(i);
-    float wide = 26.0 + 20.0 * n;
+    float wide = 19.0 + 14.0 * n;
     vec2 cell = floor(gl_FragCoord.xy * (360.0 / uRes.y));
     float column = floor(cell.x / wide);
     float own = hash21(vec2(column, 5.0 + n));
@@ -181,10 +186,13 @@ void burning(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
     float life = fract(rise * 1.6); // (0 at its foot: it is there as its own cell comes by)
     float it = hash21(vec2(column + 31.0 * n, row));
     float x = (0.2 + 0.6 * it) * wide + 5.0 * sin(t * (1.5 + 2.0 * own) + it * 20.0 + uv.y * 7.0);
-    float near = max(abs(mod(cell.x, wide) - floor(x)), abs(life - 0.5) * 225.0);
-    float size = it > 0.7 ? 1.5 : 0.9;
-    float fades = 1.0 - smoothstep(0.12, 0.75, uv.y + 0.25 * it);
-    if (near < size && hash21(vec2(row, column * 3.0)) < (0.5 + 0.4 * uTook.w) * (0.35 + 0.65 * side)) lay(mix(${v3(L.ember.shades[1]!)}, ${v3(L.ember.shades[2]!)}, fades * it), step(dither, a * fades * 1.6));
+    float off = abs(mod(cell.x, wide) - floor(x));
+    float up = (life - 0.5) * 225.0; // over its head, in cells; under it, its tail
+    float size = it > 0.6 ? 1.5 : 0.9;
+    float fades = 1.0 - smoothstep(0.2, 0.9, uv.y + 0.3 * it);
+    if (hash21(vec2(row, column * 3.0)) > (0.62 + 0.38 * uTook.w) * (0.3 + 0.7 * side)) continue;
+    if (off < size && abs(up) < size) lay(mix(${v3(L.ember.shades[1]!)}, ${v3(L.ember.shades[2]!)}, fades * (0.4 + 0.6 * it)), step(dither, a * fades * 1.8));
+    else if (off < 0.6 && up < 0.0 && up > -3.0 - 5.0 * own) lay(mix(${v3(L.ember.shades[0]!)}, ${v3(L.ember.shades[1]!)}, 0.5), step(dither, a * fades * (0.9 + up * 0.11)));
   }
 }
 
@@ -197,7 +205,7 @@ void main() {
   if (smoothstep(${f(L.clear[0])}, ${f(L.clear[1])}, r) < dither) discard; // the middle is never touched
   vec3 behind = texture(tLight, uv).rgb;
   float l = dot(behind, vec3(0.2126, 0.7152, 0.0722));
-  vec3 lit = min(vec3(1.0), ${f(L.light.least)} + ${f(L.light.gain)} * mix(vec3(l), behind, 0.5));
+  vec3 lit = min(vec3(1.0), ${f(L.light.least)} + ${f(L.light.gain)} * mix(vec3(l), behind, 0.35));
   if (uLies.z > 0.0 && gone(uWash.z, r) < dither) bile(uLies.z, uv, p, dither, lit);
   if (uLies.w > 0.0 && gone(uWash.w, r) < dither) burning(uLies.w, uv, p, dither, lit);
   if (uLies.y > 0.0 && gone(uWash.y, r) < dither) blood(uLies.y, uv, dither, lit);

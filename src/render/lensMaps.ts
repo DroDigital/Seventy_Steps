@@ -52,24 +52,28 @@ export function growIce(seed = 0x1ce5): LensMap {
     if (t < when[at]!) when[at] = t;
     return true;
   };
-  /** A needle from (x, y) along `way`, `long` cells, begun at the moment `t` and `pace` moments a cell, bending so much a cell; what leaves it are its own. */
+  /**
+   * A needle from (x, y) along `way`, `long` cells, begun at the moment `t` and `pace` moments a cell, bending so much a cell; what leaves it are its own. They leave it at sixty degrees and lean after it, no two
+   * alike: long ones and short by turns, as the wet on the glass fed them.
+   */
   const needle = (x: number, y: number, way: number, long: number, t: number, pace: number, bend: number, order: number): void => {
     const own = rng();
-    const side = 0.6 + 0.4 * Math.cos(way - 2.1); // (what faces up and to the left is the brighter)
-    const every = order === 0 ? 4 : 3;
-    let since = rng() * every;
+    const side = 0.55 + 0.45 * Math.cos(way - 2.1); // (what faces up and to the left is the brighter)
+    const next = [2 + rng() * 3, 2 + rng() * 3]; // where the next leaves it, on either side
+    const fed = rng() * 100;
     for (let s = 0; s < long; s++) {
       if (s > 2 && inward(x, y) > iceReach(x, y) * (0.72 + 0.56 * lumps(x, y, 24, 71))) return;
       const along = s / long;
-      if (!lay(x, y, t, (order === 0 ? 1 : order === 1 ? 0.62 : 0.36) * side * (1 - 0.3 * along) + (order === 0 ? 0.12 : 0), own) && s > 2) return;
-      if (order === 0 && along < 0.4) lay(x + Math.sin(way), y - Math.cos(way), t + pace, 0.55 * side, own); // (its root is two cells thick)
-      if (order < 2 && ++since >= every) {
-        since = 0;
-        const leaf = order === 0 ? 0.5 * long * Math.sin(Math.PI * Math.min(1, 0.16 + 0.84 * along)) ** 0.9 : 2.5 + 3 * (1 - along);
-        for (const k of [-1, 1]) {
-          if (rng() < (order === 0 ? 0.14 : 0.3)) continue;
-          needle(x, y, way + k * (0.86 + 0.14 * rng()), leaf * (0.6 + 0.55 * rng()), t + pace, pace * 1.5, -k * 0.007 + bend * 0.6, order + 1);
-        }
+      const bright = order === 0 ? 0.3 + 0.7 * side : (order === 1 ? 0.66 : 0.3) * side;
+      if (!lay(x, y, t, bright * (1 - 0.45 * along), own) && s > 2) return;
+      if (order === 0 && along < 0.5) lay(x + Math.sin(way), y - Math.cos(way), t + pace, 0.5 * side, own); // (its root is two cells thick)
+      for (const k of [0, 1]) {
+        if (order > 1 || s < next[k]!) continue;
+        const turn = k === 0 ? -1 : 1;
+        const much = 0.3 + 0.9 * lumps(s, fed + k * 31, order === 0 ? 13 : 5, 41);
+        next[k] = s + (order === 0 ? 5 + 5 * rng() : 2 + 1.5 * rng());
+        const leaf = order === 0 ? (0.62 * (long - s) * smooth(-0.1, 0.16, along) + 3) * much : Math.min(6, 1 + 0.3 * (long - s)) * (0.5 + 0.5 * much);
+        if (leaf > 1.5) needle(x, y, way + turn * (1.05 - 0.12 * rng()), leaf, t + pace, pace * (order === 0 ? 1.5 : 2), -turn * (order === 0 ? 0.011 + 0.01 * rng() : 0) + bend, order + 1);
       }
       x += Math.cos(way);
       y += Math.sin(way);
@@ -78,14 +82,14 @@ export function growIce(seed = 0x1ce5): LensMap {
       if (t > 0.985) return;
     }
   };
-  const fern = (x: number, y: number, way: number, long: number, at: number, bend = (rng() - 0.5) * 0.024): void => {
+  const fern = (x: number, y: number, way: number, long: number, at: number, bend = (rng() - 0.5) * 0.034): void => {
     fernNo++;
     needle(x, y, way, long, at, (0.97 - at) / long, bend, 0);
   };
   const corners = [[0, 0, 0], [W - 1, 0, 1], [W - 1, H - 1, 2], [0, H - 1, 3]] as const;
   for (const off of [0.48, 0.14, 0.84]) for (const [x, y, turn] of corners) { // the corners: a fan of them each, the lower the longer
     const way = (turn + off + (rng() - 0.5) * 0.14) * (Math.PI / 2);
-    fern(x, y, way, (y === 0 ? 176 : 118) * (off === 0.48 ? 1 : 0.8) * (0.85 + 0.3 * rng()), 0.02 + 0.06 * rng(), (off - 0.48) * -0.016 + (rng() - 0.5) * 0.01);
+    fern(x, y, way, (y === 0 ? 176 : 118) * (off === 0.48 ? 1 : 0.8) * (0.85 + 0.3 * rng()), 0.02 + 0.06 * rng(), (off - 0.48) * -0.02 + (rng() - 0.5) * 0.02);
   }
   const edge = (n: number, place: (k: number) => [number, number, number], long: (k: number) => number): void => {
     for (let i = 0; i < n; i++) {
@@ -163,7 +167,7 @@ export function runBlood(seed = 0xb100d): LensMap {
     const d = inward(x, y);
     if (d >= reach) continue;
     const at = y * W + x;
-    when[at] = 0.06 + 0.9 * (d / reach) ** 0.8;
+    when[at] = 0.12 + 0.84 * (d / reach) ** 0.75;
     thick[at] = Math.sqrt(1 - d / reach) * (0.25 + 0.75 * lumps(x, y, 11, 3)) * (0.8 + 0.2 * lumps(x, y, 4, 4));
   }
   /** A run from (x, y) down, `long` cells, `wide` at its head; it may part in two. */

@@ -24,14 +24,14 @@ export const AIL_MOVES = {
   poison: { swim: 0.0125, takes: 1.1, blur: 1.1, sick: 0.62 }, // the edges swim and lose their focus by turns; the lights go sallow
   frost: { stills: 0.6, cold: 0.3 }, // what else sways in the picture sways by so much less; and its colour goes
   bleed: { throb: 0.0075, pale: 0.62 }, // the picture is pressed on each beat; and pales as the health goes
-  delirium: { lean: 0.046, chroma: 0.0042, second: 0.85, takes: 1.3 }, // the uprights lean, the colours stand apart, and a second exposure lies over it (render/secondSight.ts)
+  delirium: { lean: 0.046, chroma: 0.0042, second: 1, takes: 1.3 }, // the uprights lean, the colours stand apart, and a second exposure lies over it (render/secondSight.ts)
 } as const satisfies Record<AfflictionId, object>;
 
 /** The second exposure of one out of his mind: the place as it was so many seconds ago, so far aside (UV, as it closes and as it parts), parting and closing so often a second. */
 export const SECOND_SIGHT = {
   ago: 0.34,
   every: 0.085, // seconds between two of the pictures kept
-  aside: [0.011, 0.034],
+  aside: [0.015, 0.04],
   hz: 0.115,
   flies: 0.05, // how much farther apart as it takes hold
   leans: 0.05, // and it leans the other way
@@ -58,7 +58,7 @@ export const AIL_LENS = {
   },
   bile: {
     shades: [[0.25, 0.23, 0.07], [0.52, 0.49, 0.19], [0.82, 0.78, 0.46]] as readonly Shade[], // its rim, its film, and what has dried
-    reach: 0.17,
+    reach: 0.15,
     covers: 0.4, // how much of what is behind it the film hides
     creeps: 0.05, // how quickly its edge crawls
   },

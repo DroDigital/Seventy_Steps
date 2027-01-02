@@ -201,7 +201,7 @@ async function inHisSight(page, creature) {
     const g = window.game;
     const me = g.ecs.c.transform.get(g.player.id);
     Object.assign(g.camera, { yaw: me.yaw, prevYaw: me.yaw });
-    document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = hud ? '' : 'hidden'));
+    document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = hud && !d.textContent.includes('vertex snapping') ? '' : 'hidden')); // (the debug panel never)
     window.__note = creature;
   }, { creature, dist: Number(flag('--dist', '3.4')), cap: Number(flag('--cap', '1')), still: has('--still'), hud });
   const how = ['--fill', '--gone', '--at'].find(has) ?? '--fill';
@@ -241,9 +241,8 @@ async function inHisSight(page, creature) {
           await go(n);
         } else await go(by);
         drive();
-        if (!all.includes('delirium')) return;
         const r = window.pipeline.renderer;
-        r.render = r.__draw; // (the pictures its second exposure is made of are kept as they are drawn: the page may not be blind)
+        r.render = r.__draw; // (the light on the lens, and the pictures a second exposure is made of, are kept as they are drawn: the page may not be blind)
         for (let k = 0; k < 7; k++) {
           if (walks) (g.camera.prevYaw = g.camera.yaw += 0.03);
           await window.__on(how === '--fill' ? 0.09 : 1 / 60);
