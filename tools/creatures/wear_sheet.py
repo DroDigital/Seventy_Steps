@@ -169,6 +169,17 @@ class Sheet:
     def __init__(self, size, pieces):
         self.size, self.pieces, self.patches, self.glows = tuple(size), pieces, [], []
 
+    @classmethod
+    def read(cls, meta, blob):
+        """The sheet of a dressed model as its file has it."""
+        def bytes_at(at, *shape):
+            return np.frombuffer(blob, np.uint8, int(np.prod(shape)), at).reshape(shape)
+        own = lambda p: {k: p[k] for k in ('at', 'size', 'skins') if k in p}  # noqa: E731
+        sheet = cls(meta['sheet']['size'], meta['sheet']['pieces'])
+        sheet.patches = [{**own(p), 'rgba': bytes_at(p['palette'], p['colours'], 4)[bytes_at(p['texels'], *p['size'][::-1])]} for p in meta['sheet'].get('patches', ())]
+        sheet.glows = [{**own(g), 'lit': bytes_at(g['texels'], *g['cells'][::-1])} for g in meta['sheet'].get('glows', ())]
+        return sheet
+
     def texels(self, piece, uv):
         """A place on an original (v up) as one on the sheet, in texels right and down."""
         p = self.pieces[piece]

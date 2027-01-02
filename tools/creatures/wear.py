@@ -44,6 +44,7 @@ from wear_cast import outlined  # noqa: E402
 from wear_file import morphs_of, written  # noqa: E402
 from wear_fit import Worn, borne, seen_as  # noqa: E402
 from wear_kept import Kept  # noqa: E402
+from wear_levels import told  # noqa: E402
 from wear_lit import alight  # noqa: E402
 from wear_match import Match  # noqa: E402
 from wear_plain import BUILT, plain  # noqa: E402
@@ -373,6 +374,7 @@ def wear(name, source=None, out=None, clips=False):
     else:
         meta, blob, made, whole, said = fitted(name, meta, blob, wear_bodies.of(name, mod, sk), skins, shift, mod, sk, says=says, moved=bool(moved))
     meta['matter'] = matter(made[0][0], whole[skins[0]])
+    said += f'; {told([m for m, _ in made], whole)}'
     meta['selfHit'] = {**meta['selfHit'], 'digest': hashlib.sha256(blob.bytes()).hexdigest()[:16]}
     now = s7m.pack(meta, blob)
     os.makedirs(out or repaint.MODELS, exist_ok=True)
