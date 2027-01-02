@@ -382,7 +382,7 @@ void over(inout vec4 it, vec2 q) {
       d = max(d, (tall - off) * (1.25 + 0.35 * float(k)) / max(tall, 0.5) - abs(lean - mid));
     }
     vec3 col = mix(vec3(0.58, 0.7, 0.78), vec3(0.95, 0.985, 1.0), smoothstep(0.0, 3.0, off)) * (y < 0.0 ? 1.0 : 0.78);
-    lay(it, col, inside(d) * smoothstep(-2.5, 0.0, off) * smoothstep(0.02, 0.2, have + LIT));
+    lay(it, col, inside(d) * smoothstep(-2.5, 0.0, off) * smoothstep(0.02, 0.2, (have + LIT) * on));
   }
   // icicles under it
   if (LIT > 0.0) for (int i = 0; i < 7; i++) {
@@ -405,7 +405,7 @@ void over(inout vec4 it, vec2 q) {
     float lean = a + (r - RIM) * 0.035, i = floor(lean * 6.2), own = h1(i + 70.0);
     float tall = (0.8 + 4.2 * own * own) * (have * 0.9 + LIT) * bursts * on * smoothstep(0.35, 0.75, cover + 0.2);
     float d = (tall - (r - RIM)) * 1.2 / max(tall, 0.5) - abs(lean * 6.2 - i - 0.5) * 2.5;
-    lay(it, vec3(0.86, 0.93, 0.97), inside(d) * step(q.x, FROM + 1.0));
+    lay(it, vec3(0.86, 0.93, 0.97), inside(d) * step(q.x, FROM + 1.0) * smoothstep(0.15, 1.1, tall)); // (none stands where there is hardly any)
   }
   if (ENDS > 0.0) for (int i = 0; i < 9; i++) { // it comes off in plates, and runs off as water
     float n = float(i), at = -8.0 + n * 21.0 + 9.0 * h1(n), s = clamp((ENDS - 0.1 - 0.35 * h1(n + 4.0)) * 1.9, 0.0, 1.0);
@@ -425,6 +425,13 @@ vec2 haze(vec2 p) {
   float a = cloud(vec3(b * 0.085 - vec2(uTime * 0.2, 0.0), uTime * 0.12));
   float line = 1.0 - abs(2.0 * noise(vec3(b * 0.16 - vec2(uTime * 0.26, 0.0), uTime * 0.2 + 4.0)) - 1.0);
   return vec2(smoothstep(0.24, 0.74, a), smoothstep(0.8, 1.0, line));
+}
+/** The sign as it is cut in the glass, on the lids while they are shut: the eye's outline, and two turns in it. */
+float graven(vec2 c, float s) {
+  float d = length(c), turn = fract(d / 2.7 - atan(c.y, c.x) / 6.2832 + 0.25);
+  float coil = smoothstep(0.34, 0.16, abs(turn - 0.5)) * smoothstep(5.6, 5.0, d);
+  float rim = smoothstep(1.05 + uPx * 0.3, 0.45, abs(abs(c.y) - 7.2 * (1.0 - s * s))) * step(abs(c.x), 11.2);
+  return max(coil, rim);
 }
 /** An eye in the haze: \`p\` from its middle, \`half_\` its half width and how tall it opens, \`look\` where it looks. Laid on \`g\`. */
 void eye(inout vec4 g, vec2 p, vec2 half_, vec2 look, float iris, float pupil, float a) {
@@ -476,17 +483,18 @@ void pool(inout vec4 g, vec2 c, float r) { // the sign itself: an eye that opens
   vec2 was = vec2(h1(at - 1.0), h1(at + 40.0)) - 0.5, now_ = vec2(h1(at), h1(at + 41.0)) - 0.5;
   vec2 look = mix(was, now_, from_) * vec2(7.0, 2.4) * (1.0 - 0.75 * LIT);
   vec3 skin = mix(vec3(0.36, 0.24, 0.44), vec3(0.6, 0.47, 0.68), smoothstep(5.0, -7.0, c.y));
-  float socket = smoothstep(1.0, 0.72, length(c / vec2(12.0, 9.2)));
-  lay(g, skin * (0.72 + 0.28 * smoothstep(0.0, 1.0, abs(c.y) / 9.0)), socket * (0.5 + 0.35 * share) * (1.0 - 0.6 * still));
-  eye(g, c, vec2(11.2, 7.4 * open), look, 5.0, mix(1.5, 2.9, LIT) + 0.5 * LIT * sin(uTime * 5.3), 1.0);
-  float lash = 0.0; // and its lashes, by which it is an eye while it is shut
+  float socket = smoothstep(1.0, 0.72, length(c / vec2(12.0, 9.2))), wakes = smoothstep(0.08, 0.3, share);
+  lay(g, skin * (0.72 + 0.28 * smoothstep(0.0, 1.0, abs(c.y) / 9.0)), socket * (0.12 + 0.4 * wakes + 0.33 * share) * (1.0 - 0.6 * still));
+  lay(g, vec3(0.88, 0.81, 0.88), graven(c, s) * (1.0 - smoothstep(0.15, 0.62, share)) * 0.92); // it is there from the first, on the lids, and goes as they part
+  eye(g, c, vec2(11.2, 7.4 * open), look, 5.0, mix(1.5, 2.9, LIT) + 0.5 * LIT * sin(uTime * 5.3), wakes);
+  float lash = 0.0; // and its lashes, by which it is an eye while it blinks and when it has gone to sleep
   for (int i = 0; i < 5; i++) {
     float n = float(i) - 2.0, lx = n * 4.2, ly = 7.4 * open * (1.0 - lx * lx / 125.0);
     vec2 o = c - vec2(lx, ly + 0.2);
     lash = max(lash, smoothstep(0.7, 0.2, abs(o.x - o.y * n * 0.2)) * smoothstep(-0.2, 0.4, o.y) * smoothstep(3.4, 2.4, o.y));
   }
-  lay(g, vec3(0.93, 0.84, 0.98), lash * 0.85 * (1.0 - 0.5 * open) * (1.0 - still * 0.5));
-  lay(g, vec3(0.93, 0.84, 0.98), smoothstep(0.85, 0.25, abs(c.y - 1.2 * (1.0 - s * s))) * step(abs(c.x), 11.0) * (1.0 - smoothstep(0.02, 0.2, open)) * 0.9);
+  lay(g, vec3(0.93, 0.84, 0.98), lash * 0.85 * smoothstep(0.3, 0.6, share) * (1.0 - 0.5 * open) * (1.0 - still * 0.5));
+  lay(g, vec3(0.93, 0.84, 0.98), smoothstep(0.85, 0.25, abs(c.y - 1.2 * (1.0 - s * s))) * step(abs(c.x), 11.0) * (1.0 - smoothstep(0.02, 0.2, open)) * 0.9 * smoothstep(0.3, 0.6, share));
 }
 /** What is seen of it beside itself: its ring, and the glass as far as the haze has come in it. */
 float beside(vec2 q) {
@@ -514,11 +522,13 @@ void within(inout vec4 g, vec2 p, float w) { // a light that looks: slit pupils 
   lay(g, TONE * 0.5, smoothstep(0.0, 8.0, WAS - p.x) * inside(e) * 0.4);
   vec3 col = TONE * (0.5 + 0.6 * mist) * (1.05 - 0.45 * w * w);
   col = mix(col, vec3(1.0, 0.98, 0.95), exp(-sq(w / 0.5)) * (0.2 + 0.25 * mist) + exp(-sq((e + 0.9) / 0.8)) * 0.6);
-  float i = floor(p.x / 15.0), at = (i + 0.5) * 15.0;
+  float i = floor(p.x / 23.0), big = 0.6 + 0.55 * h1(i + 11.0), at = (i + 0.5) * 23.0 + 10.0 * (h1(i + 29.0) - 0.5); // no two of them alike, and none as far from the next as the last
   float open = smoothstep(2.0, 12.0, FULL - at) * (1.0 - smoothstep(0.06, 0.0, abs(fract(uTime * 0.23 + h1(i)) - 0.5)));
-  vec2 o = vec2(p.x - at - 1.2 * sin(uTime * 0.6), p.y);
-  float slit = 1.5 * open * (1.0 - sq(abs(o.y) / (BORE * 0.92))) - abs(o.x);
-  col = mix(col, TONE * 0.55, smoothstep(5.5, 3.5, length(o * vec2(1.0, 0.9))) * open * 0.6);
+  vec2 o = vec2(p.x - at - 1.2 * sin(uTime * (0.5 + 0.3 * h1(i + 5.0)) + i * 2.1), p.y);
+  float far = length(o * vec2(0.86, 1.0)) / (4.9 * big);
+  float slit = 1.6 * big * open * (1.0 - sq(abs(o.y) / (BORE * min(0.95, 0.5 + 0.45 * big)))) - abs(o.x);
+  col = mix(col, TONE * 0.3, smoothstep(1.35, 0.95, far) * open * 0.85);
+  col = mix(col, mix(vec3(0.95, 0.84, 0.5), vec3(0.6, 0.45, 0.2), far), smoothstep(1.02, 0.86, far) * open); // as a cat's in a lamp: the haze of a delirium has no such eyes
   col = mix(col, vec3(0.04, 0.025, 0.06), inside(slit) * open);
   lay(g, col, there * 0.94);
 }

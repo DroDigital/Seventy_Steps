@@ -1,6 +1,6 @@
 /**
  * The small sign of an affliction, as it stands beside a foe's line of life, a horror's name and the companion's instruments (ui/ailSigns.ts; docs/AFFLICTION_LOOKS.md §4, "The gauges"; 2027-01-02): the matter of the
- * investigator's own gauge in little. The sign fills from its foot with blood, bile, embers, ice or haze, each with its own edge; once it has hold, something of it leaves the sign: a drop under it, blisters on it, flames over it,
+ * investigator's own gauge in little. The sign fills from its foot with blood, bile, embers, ice or haze, each with its own edge; once it has hold, something of it leaves the sign: a drop under it, bubbles off it, flames over it,
  * needles round it, a second sign beside it. A dozen to twenty pixels, so all of it is drawn in a few strokes on a plain canvas.
  */
 
@@ -200,21 +200,24 @@ function about(ctx: Ctx, kind: AfflictionId, c: Cut, s: PhialNow, time: number, 
       dot(ctx, x, y, r);
       ctx.fill();
     }
-  } else if (kind === 'poison' && front) {
-    for (let i = 0; i < 4; i++) {
-      const at = (time * (0.24 + 0.1 * h1(i + 4)) + h1(i + 2)) % 1;
-      const r = (1.2 + 0.9 * h1(i + 6)) * k * Math.min(1, at * 1.5) * (at > 0.93 ? 1.35 : 1) * on + 1.2 * gust * k;
-      const a = -2.75 + i * 0.78;
-      const [x, y] = [c.left + c.wide * (0.5 + 0.47 * Math.cos(a)), c.top + c.tall * (0.43 + 0.42 * Math.sin(a))];
-      ctx.globalAlpha = at > 0.93 ? 0.5 : 1;
-      ctx.fillStyle = '#3c3c10';
-      dot(ctx, x, y, r + 0.6 * k);
+  } else if (kind === 'poison' && front) { // they come loose from the cap and rise off it, so that it keeps its shape
+    for (let i = 0; i < 3; i++) {
+      const at = (time * (0.3 + 0.08 * h1(i + 4)) + i * 0.37) % 1;
+      const rises = Math.max(0, at - 0.28) / 0.72;
+      const bursts = at > 0.9;
+      const r = (1.2 + 0.4 * h1(i + 6) + 0.5 * gust) * k * Math.min(1, at * 3.6) * (bursts ? 1.4 : 1) * on;
+      const side = i - 1;
+      const x = c.left + c.wide * (0.5 + 0.3 * side) + Math.sin(time * 2.2 + i * 2) * 0.5 * k * rises;
+      const y = c.top + c.tall * 0.1 * side * side - (0.2 + (5.4 - 0.8 * Math.abs(side)) * rises) * k;
+      ctx.globalAlpha = bursts ? 0.45 : 1;
+      ctx.fillStyle = 'rgba(5,4,8,.8)';
+      dot(ctx, x, y, r + 0.7 * k);
       ctx.fill();
-      ctx.fillStyle = body;
+      ctx.fillStyle = bursts ? light : body;
       dot(ctx, x, y, r);
       ctx.fill();
       ctx.fillStyle = light;
-      dot(ctx, x - r * 0.3, y - r * 0.35, r * 0.4);
+      dot(ctx, x - r * 0.25, y - r * 0.3, r * 0.45);
       ctx.fill();
     }
   }
