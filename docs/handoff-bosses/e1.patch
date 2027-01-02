@@ -1253,10 +1253,10 @@ index 3439f0097..7622879e9 100644
        hush(g, boss);
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 new file mode 100644
-index 000000000..e405e253a
+index 000000000..3ea8a8c4e
 --- /dev/null
 +++ b/tests/bossSolidFair.test.ts
-@@ -0,0 +1,305 @@
+@@ -0,0 +1,313 @@
 +/**
 + * What is solid in a horror holds the investigator off; it does not hold him fast, drive him about or carry him away, and it does not keep the horror from whom it is after
 + * (docs/BOSS_SOLID.md, "nobody is trapped or shoved unfairly"; 2027-01-02, after two who set out to break it). Every one of these failed on the day it was written.
@@ -1520,18 +1520,26 @@ index 000000000..e405e253a
 +    for (const act of ['dirge', 'drumbeat']) {
 +      const { g, boss } = at('azathoth');
 +      const rim = g.ecs.c.body.get(boss)!.radius;
-+      put(g, boss, Math.PI, rim - 2.5);
-+      hush(g, boss);
-+      stepGame(g, emptyInput());
++      for (let k = 0; k < 48; k++) { // a hollow in which nothing moves him
++        put(g, boss, (k / 48) * Math.PI * 2, rim - 2.5);
++        const was = { ...me(g).pos };
++        for (let f = 0; f < 20; f++) {
++          hush(g, boss);
++          stepGame(g, emptyInput());
++        }
++        if (gone(me(g).pos, was) < 0.1) break;
++      }
 +      let hit = false;
 +      g.events.on('Hit', (e) => void (e.attacker === boss && e.target === g.player.id && (hit = true)));
 +      startMove(g.ecs.c.actor.get(boss)!, act);
++      let within = true;
 +      for (let f = 0; f < 240 && !hit; f++) {
 +        hush(g, boss);
 +        stepGame(g, emptyInput());
++        within &&= gone(me(g).pos, g.ecs.c.transform.get(boss)!.pos) < rim;
 +      }
-+      expect(gone(me(g).pos, g.ecs.c.transform.get(boss)!.pos), 'he still stands within it').toBeLessThan(rim);
 +      expect(hit, act).toBe(true);
++      expect(within, 'as he stood within it').toBe(true);
 +    }
 +  });
 +

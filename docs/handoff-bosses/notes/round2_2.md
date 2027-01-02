@@ -9,3 +9,4 @@ was files: scratchpad/was_r2b/<id>.ts; films: film/round2/b/
 - curwen_pit_thing DONE+committed (pt_2..pt_4): aside heave, arrive face down, phase arms flung, death down shaft, jaw closes in loops, 5 wounds redone. tests running for the first 4 -> r2b/t1.log
 - film tool never says 'aloft' (tools/motion/play.mjs): hovering bodies filmed in idle, game plays fly. Private copy with it: r2b/t/tools/motion_strips.mjs. whisperer edited uncommitted; whisperer_eldritch in work
 - whisperer (wh_1..4), whisperer_eldritch (wm_1..4; wm_3/4 with aloft) committed. next the_outsider
+- the_outsider committed (ou_1..3). next shoggoth, shoggoth_boss, then tests+report
