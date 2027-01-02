@@ -19,7 +19,7 @@ import { knucklesOf, turnOf } from '../src/render/personActs/limbs';
 import { roundOf } from '../src/render/personActs/ed';
 import { createWorldGame } from '../src/systems/game';
 import { npcLife } from '../src/systems/npcLife';
-import { folkSystem, standing } from '../src/systems/placeFolk';
+import { folkSystem, standing, standing } from '../src/systems/placeFolk';
 import { personSpot } from '../src/world/personAt';
 import { hillSpot } from '../src/world/tallManAt';
 import { Measures, type Row } from '../tools/acts/measure';
@@ -188,7 +188,7 @@ function onTheTable(who: string, n: number) {
     g.ecs.c.model.set(e, `npc:${who}`);
     g.ecs.c.npc.set(e, who);
   }
-  const e = [...g.ecs.c.npc].find(([, id]) => id === who)![0];
+  const e = [...standing(g), ...g.ecs.c.npc].find(([, id]) => id === who)![0]; // (company that says nothing stands there, and is nobody's to speak with)
   for (const other of [...g.ecs.c.model.keys()]) if (other !== e && other !== g.player.id) g.ecs.c.model.delete(other);
   const views = createActorViews(new THREE.Scene(), g);
   let time = 0;

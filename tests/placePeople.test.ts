@@ -47,7 +47,7 @@ const WAITING: readonly string[] = [];
  * only grow shorter, and the work is not done while there is a name in it.
  */
 const ACT_WANTING: readonly string[] = [
-  'clapham_lee', 'ward', 'eliza', 'weeden', 'barnabas', 'mrs_marsh', 'old_whateley', 'noyes', 'jan_martense', 'danforth', 'tla_yub', 'nurse', 'barzai',
+  'ward', 'eliza', 'weeden', 'barnabas', 'mrs_marsh', 'old_whateley', 'noyes', 'jan_martense', 'danforth', 'tla_yub', 'nurse', 'barzai',
   'parker', 'de_marigny', 'zebulon', 'edmund', 'corey', 'lillibridge',
 ];
 

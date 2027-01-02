@@ -79,7 +79,7 @@ export function burnedLaboratory(k: SceneKit): void {
   k.put('rn_bricks', -4.4, -4.9, { tint: [0.4, 0.24, 0.2], face: 70 });
   k.put('rn_bricks', 4.2, 4.6, { tint: [0.4, 0.24, 0.2], face: 10 });
   k.chest(-1.4, 3.6);
-  k.flask(2.8, -1.6);
+  k.flask(2.8, -3.6);
   k.vessel(2.9, 2.9);
   k.strew(9, 2, 8.4, (a, c, i) => k.put(i % 3 === 0 ? 'sc_boards' : i % 3 === 1 ? 'rh_plank' : 'lb_round', a, c, { ...(i % 3 < 2 && char), face: k.rng() * 360, walk: true }));
   k.smoke(-3.6, 3.2, 0.2, { rate: 1.4 });

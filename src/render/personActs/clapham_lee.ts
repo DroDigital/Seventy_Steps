@@ -374,8 +374,9 @@ export function claphamLee(f: Figure): PersonAct {
       const gone = at2 * hold(u, now.at, now.until, 0.8, 0.9);
       reaches = n === KNEES ? (now.what === 'dent' ? 1 : -1) * at2 * hold(u, now.at - 0.25, now.until - 0.2, 0.8, 0.9) : 0;
       const s = (seed: number, size: number): number => size * w(seed, 1.1);
-      goes(L, on, { at: lid(0.125, 0.026, -0.035), fingers: dir(-0.35, -0.12, 0.95), thumb: dir(-0.9, 0.1, -0.35), elbow: dir(0.75, -0.6, -0.35) });
-      goes(R, on, { at: lid(-0.125, 0.028, -0.015), fingers: dir(0.4, -0.12, 0.92), thumb: dir(0.9, 0.1, -0.4), elbow: dir(-0.75, -0.6, -0.35) });
+      const shifts = at2 * hold(u, now.at + 0.55, now.until + 0.5, 1.1, 1.2); // the other hand, which lets it, comes along a little behind
+      goes(L, on, { at: lid(0.125 - (now.what === 'dent' ? 0 : 0.045 * shifts), 0.026, -0.035 + (now.what === 'dent' ? 0 : 0.05 * shifts)), fingers: dir(-0.35, -0.12, 0.95), thumb: dir(-0.9, 0.1, -0.35), elbow: dir(0.75, -0.6, -0.35) });
+      goes(R, on, { at: lid(-0.125 + (now.what === 'dent' ? 0.06 * shifts : 0), 0.028, -0.015 + (now.what === 'dent' ? 0.05 * shifts : 0)), fingers: dir(0.4, -0.12, 0.92), thumb: dir(0.9, 0.1, -0.4), elbow: dir(-0.75, -0.6, -0.35) });
       [curlL, curlR] = [mix(curlL, -1.6 + s(52, 0.12), on), mix(curlR, -1.6 + s(53, 0.12), on)];
       if (n === KNEES && on > 0) {
         if (now.what === 'dent') { // down the corner, into it, and round it
