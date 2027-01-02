@@ -69,9 +69,16 @@ export const DE_DEATHS: StoryTable = {
     "The dark below a ledge is deeper than it looks. Walk the stone, and keep your feet on it.": "Das Dunkel unter einem Sims ist tiefer, als es aussieht. Geht auf dem Stein, und behaltet die Füße darauf.",
     "A bridge with a gap in it is not a bridge. Look for what opens it before you cross.": "Eine Brücke mit einer Lücke ist keine Brücke. Sucht, was sie öffnet, bevor ihr hinübergeht.",
     "A well has no bottom a living man has found. Go round it.": "Ein Brunnen hat keinen Grund, den ein Lebender gefunden hätte. Geht um ihn herum.",
-    "Stone takes eight seconds. Break its sight behind a monolith, and it wears off.": "Stein braucht acht Sekunden. Entzieht euch seinem Blick hinter einem Monolithen, und es vergeht.",
+    "Stone takes eight seconds. Break its sight behind a monolith and it wears off; a dose of Reagent drives it out at once.": "Stein braucht acht Sekunden. Entzieht euch seinem Blick hinter einem Monolithen, und es vergeht; eine Dosis Reagenz vertreibt es sofort.",
     "Off the stones the void takes a little of you at every breath. A little insight shows where they stand.": "Abseits der Steine nimmt die Leere euch mit jedem Atemzug etwas. Schon ein wenig Einsicht zeigt, wo sie stehen.",
     "It is blind, and struck where it heard you. A shot or a run carries to it; a walk does not.": "Es ist blind und schlug zu, wo es euch hörte. Einen Schuss oder schnelles Laufen hört es, einen ruhigen Schritt nicht.",
+  },
+  ailings: {
+    "Blood runs faster from a man who runs. Stand still, and let the Reagent close the wound.": "Blut rinnt schneller aus dem, der rennt. Bleibt stehen, und lasst das Reagenz die Wunde schließen.",
+    "Venom goes on with its work when the tooth is gone. A dose of the Reagent burns it out.": "Gift wirkt weiter, wenn der Zahn schon fort ist. Eine Dosis des Reagenz brennt es aus.",
+    "Fire is put out on the ground. Roll, and roll again, or go into the water.": "Feuer löscht man am Boden. Rollt euch, und rollt euch noch einmal, oder geht ins Wasser.",
+    "The cold takes the breath first, and then the feet. Any flame undoes it: stand by one.": "Die Kälte nimmt erst den Atem, dann die Füße. Jede Flamme hebt sie auf: stellt euch an eine.",
+    "A mind that has begun to swim goes on sinking. Keep a draught of Laudanum for it.": "Ein Geist, der zu schwimmen begonnen hat, sinkt weiter. Haltet einen Schluck Laudanum dafür bereit.",
   },
   seas: {
     "The sea at the land's edge is not empty. Something waits under the dark water, and it is not shy of the shore.": "Das Meer am Rand des Landes ist nicht leer. Etwas wartet unter dem dunklen Wasser, und es scheut die Küste nicht.",

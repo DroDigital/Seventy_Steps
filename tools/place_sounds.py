@@ -4,7 +4,7 @@
 `public/audio/places/<whose>/<what><take>.mp3`, and writes `src/data/placeSets.ts` (how many takes each has, how loud, where a held one
 turns) and `public/audio/places/CREDITS.md`.
 
-    python3 -I tools/place_sounds.py <folder holding the downloads, named by their id: <id>.mp3 or <id>.wav> [--only dr_munoz,shared]
+    python3 -I tools/place_sounds.py <folder holding the downloads, named by their id: <id>.mp3 or <id>.wav> [--only dr_munoz,shared,slumber/gulf]
     python3 -I tools/place_sounds.py --sets          # the two lists alone, from the measures kept in the manifest
 
 (needs `pip install av numpy scipy`). A `bed` and a `roused` bed (a place's air), and a `loop` (a thing that sounds where it stands) are
@@ -190,10 +190,12 @@ def main() -> None:
         only = set(args[1].split(',')) if '--only' in sys.argv else None
         jobs, takes = [], []
         for w, sounds in who.items():
-            if only and w not in only:
+            if only and w not in only and not any(o.startswith(f'{w}/') for o in only):
                 continue
             os.makedirs(os.path.join(OUT, w), exist_ok=True)
             for what, s in sounds.items():
+                if only and w not in only and f'{w}/{what}' not in only:
+                    continue  # (one sound of a place: the downloads of the rest are not wanted for it)
                 for i, t in enumerate(s.get('takes', [])):
                     jobs.append((path(args[0], t['id']), os.path.join(OUT, w, f'{what}{i + 1}.mp3'), s['kind'], t.get('seconds', s['seconds']), t.get('bright', s.get('bright', BRIGHT.get(s['kind'], 0.0))), t.get('rate', 1.0)))
                     takes.append(t)

@@ -36,9 +36,22 @@ const LANDS: Readonly<Record<string, Land>> = {
   beyond: { ground: 'nacre', patch: 'shoal', strand: 'nacre' },
   black_wood: { ground: 'pall', patch: 'sinew', road: 'ruts', strand: 'silt' },
   pale_lattice: { ground: 'cells', road: 'cells', strand: 'cells' },
-  piping_dark: { ground: 'clinker', patch: 'flag', strand: 'clinker' },
-  spheres: { ground: 'nacre', patch: 'shoal', strand: 'nacre' },
+  piping_dark: { ground: 'clinker', patch: 'blocks', strand: 'clinker' }, // (and the great blocks of some floor under the cinders)
+  spheres: { ground: 'shoal', patch: 'nacre', strand: 'shoal' }, // (the shore beyond turned about: there ribs with the hard pan between them, here the pan itself, in plates, and ribs laid on it)
   court_centre: { ground: 'slag', strand: 'slag' },
+  // the demo's edge land (data/regions.ts EDGE), which is bare and unnamed: of the grounds the demo has already, those of the realm it goes on from
+  d_edge: { ground: 'sod', patch: 'drift+tread', road: 'cobbles', strand: 'pebbles' },
+  i_edge: { ground: 'silt', patch: 'pebbles', road: 'cobbles', strand: 'silt' },
+  p_edge: { ground: 'sod', patch: 'drift+tread', road: 'cobbles', strand: 'pebbles' },
+  v_edge: { ground: 'sod', patch: 'drift+tread', road: 'cobbles', strand: 'pebbles' },
+  full_game: { ground: 'ash', strand: 'silt' },
+};
+/** What the cliffs of every realm are cut in, each in its own stone's colours (render/terrainMesh.ts, render/localStone.ts). */
+export const CLIFF_FACE = 'scarp' satisfies ScanKind;
+/** Every ground that a realm has of its own, and the cliffs' (the demo ships those of its realms: tools/demo/rules/keep.ts). */
+export const groundsOf = (region: string): readonly TextureKind[] => {
+  const land = LANDS[region];
+  return land ? [...new Set([land.ground, ...pairOf(land.patch), land.road, land.strand, CLIFF_FACE].filter((k): k is TextureKind => k !== undefined))] : [CLIFF_FACE];
 };
 
 type Realm = Pick<RegionDef, 'id' | 'biome'>;

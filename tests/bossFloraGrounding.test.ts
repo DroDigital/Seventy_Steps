@@ -52,7 +52,7 @@ describe('boss arena flora fidelity and grounding', () => {
   });
 
   it('builds every arena flora prop from the high-fidelity Blender flora library', () => {
-    const forms = new Set(Object.keys(FLORA_INDEX).map((k) => k.slice(0, k.lastIndexOf('.'))));
+    const forms = new Set([...Object.keys(FLORA_INDEX).map((k) => k.slice(0, k.lastIndexOf('.'))), 'bush.rushes']); // (rushes are made of the library's own reeds, in code: render/shrubForms.ts)
     let checked = 0;
     for (const a of w.arenas) {
       const boss = a.bosses[0]!;
