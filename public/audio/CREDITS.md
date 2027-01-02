@@ -1387,9 +1387,11 @@ voice's own breaths), and the crickets are the game's night recording, `amb/cric
 | `claim/step3.mp3` | ElevenLabs on the author's own account, put together by a program | The first line by three voices, for the third | 2027-01-02 |
 | `claim/step4.mp3` | ElevenLabs on the author's own account, put together by a program | The first line by one voice, the narrator's, for the fourth | 2027-01-02 |
 | `claim/answer.mp3` | ElevenLabs on the author's own account, put together by a program | The first note of the scene again, hummed by thirty voices, once: to whoever looks up at it in a later night | 2027-01-02 |
-| `claim/flute1.mp3` | ElevenLabs on the author's own account, put together by a program | A cracked flute of bone at the Court, one: a loop of the tune's first couplet | 2027-01-02 |
-| `claim/flute3.mp3` | ElevenLabs on the author's own account, put together by a program | The same by three that do not agree: a loop | 2027-01-02 |
-| `claim/flute_last.mp3` | ElevenLabs on the author's own account, put together by a program | The same flute's last couplet, that comes home | 2027-01-02 |
+| `claim/flute_a.mp3` | ElevenLabs on the author's own account, put together by a program | A cracked flute of bone at the Court, alone: the tune's first couplet, once | 2027-01-02 |
+| `claim/flute_b.mp3` | ElevenLabs on the author's own account, put together by a program | The same, played another time | 2027-01-02 |
+| `claim/flute_c.mp3` | ElevenLabs on the author's own account, put together by a program | The same a third time, where it has lost its place and pipes the first line twice | 2027-01-02 |
+| `claim/flute3.mp3` | ElevenLabs on the author's own account, put together by a program | Three of them that do not agree: a loop | 2027-01-02 |
+| `claim/flute_last.mp3` | ElevenLabs on the author's own account, put together by a program | The one flute when he sleeps: a note tried twice, and then the last couplet, that comes home | 2027-01-02 |
 | `claim/breath.mp3` | Made by a program, in the mouth of the narrator's voice (ElevenLabs, the author's own account) | His own breath before the first star is heard, seconds 0.4 to 6.4 of the scene: out, and by and by in, and then held | 2027-01-02 |
 | `claim/lets_go.mp3` | Made by a program, in the mouth of the narrator's voice (ElevenLabs, the author's own account) | The breath he has held, let go when it is over | 2027-01-02 |
 | `claim/cricket.mp3` | Single chirps out of `amb/crickets.mp3` (craigsmith, CC0), set one after another by a program | The first cricket that begins again afterwards, and the one that answers it | 2027-01-02 |

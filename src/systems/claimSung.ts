@@ -40,7 +40,7 @@ export const SUNG_WHEN = {
   looks: 30, // frames between two times it is asked
   couplets: 4, // the fifth is piped at the Court, and nowhere else...
   last: 5,
-  still: 10, // ...once they have all been still there for so many seconds
+  still: 13, // ...once they have all been still there for so many seconds (what is heard as he sinks back lasts for ten of them: data/places/arenas.ts)
   steps: 4, // at the last stage there is nothing to hear any more
 } as const;
 

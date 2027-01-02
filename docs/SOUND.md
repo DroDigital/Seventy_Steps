@@ -232,7 +232,7 @@ drops a second, peaking near full scale, about 13 dB over a footfall in the same
 - **The grotto** stays where water stands: Y'ha-nthlei (at 0.42) and K'n-yan's open caverns (0.5); it breathes now wherever it plays.
 
 `tests/dungeonAmbience.test.ts` holds that every roofed kit has its own and no two are alike, that the grotto is the drowned halls'
-alone, and how a seep and a recipe spot are played; `tests/roomSounds.test.ts` renders the recipes. Yuggoth and the realms of the Outer Dark were given far voices too (`data/placeSounds.ts`: the Court's drums and flutes, the
+alone, and how a seep and a recipe spot are played; `tests/roomSounds.test.ts` renders the recipes. Yuggoth and the realms of the Outer Dark were given far voices too (`data/placeSounds.ts`: the Court's drums, the
 Piping Dark's flutes, the Black Wood's drum and chant, the Spheres' glassy notes, the Cloud Summit's piping and ice, the Mi-Go's drone
 and buzz, Zann's viol beyond the gate); the Pale Lattice keeps its silence.
 
@@ -487,7 +487,13 @@ those of the people he meets, every pitch is an overtone of one tone of 36.7 Hz,
   While it is heard the world is under, as on a journey (`deepBus.ts`), and it joins past that at the effects' level; the realm's music gives way too (`CLAIM_QUIET.score`, below).
 - **For the picture**: `swellAt('song' | 'mutter' | 'heart', seconds)`, measured in the recordings thirty times a second.
 - **The others** (`CLAIM_PIECES`, `sing(name, { gain, pan, lowpass })`): a couplet to each of four seals, led by five clear voices so that its words are understood; the first line for the tall man's four steps, by a hundred, by twelve, by three
-  and by the narrator alone, a little flat; a cracked flute, alone (`fluteOne`) and by three that do not agree (`fluteThree`), both loops, and its last couplet, that comes home (`fluteLast`); and `answer`, one low note that swells and sinks for 7.6 s, when he looks up at it for a while and is noticed. (The notebook's page is a line of the narrator's, in `public/voice`.)
+  and by the narrator alone, a little flat; the Court's cracked flutes, of which below; and `answer`, one low note that swells and sinks for 7.6 s, when he looks up at it for a while and is noticed. (The notebook's page is a line of the narrator's, in `public/voice`.)
+- **At the Court it is only piped** (`data/courtPiping.ts`, `render/courtPiping.ts`). One of the four great flutes has the first couplet: three recordings in turn (`fluteA`, `fluteB`, and `fluteC`, where it has lost its place and pipes the first line twice), the
+  first seven seconds after he has come there, and one in any case as he reads the board by the gate. Between them it rests, 9 seconds if he is near and 38 at the sign, and each time longer (up to 2.2 times): nothing drones. It is heard from where that flute stands: at the sign
+  at 0.44 of its level, nothing of it over 1.5 kHz left; in the court whole. The land's music stands in D sharp and the tune in D, so it gives way by 0.7 while a round is heard. In his fight there are three that do not agree (`fluteThree`, a loop), at 0.42 under his theme, which has the
+  tune's own key, and at 0.8 for six seconds as it begins and with every change of his; they stop where he stops the dance, and when he sleeps they run down, in 3.2 seconds to 0.7 of their pitch. What is heard then is he himself (`azathoth/end`, a thud and one long breath let out), and nothing.
+  After thirteen seconds one of them feels for its note, twice, and has the last couplet (`fluteLast`), which comes home; its words come up on the screen. Nothing pipes there afterwards. The great flutes are seen to play all of it (`render/courtTime.ts` `blown`). No other note is blown in that land:
+  the single held ones it had until then, at any pitch, are out of the hall's own sounds and the land's far ones.
 - **Made** of six designed voices of the cast, three readings each, Gilman's and the narrator's, and three songs by one voice alone. Each was taken apart into pitch, spectrum and breath (WORLD), its syllables laid on the tune, other throats and small errors given
   it, and put together again. The long dark tail is noise made for it: no church's.
 - **Measured.** The real player rendered in Chromium: the cut falls within 1 ms of 54.0 by a true clock and 20 ms before it by one that runs 7% slow; through the game's last compressor it stands 0.4 dB higher than it was mixed, true peak -3 dB. In mono it loses 1.6 to 2.8 dB. Over

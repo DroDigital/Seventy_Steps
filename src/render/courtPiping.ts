@@ -41,6 +41,7 @@ export function createCourtPiping(g: Game, voice: Pick<ClaimVoice, 'ready' | 'si
   let sounds: ClaimSinging | null = null; // what is heard of it: nothing while the clock stands
   let [frame, moved, last] = [-1, 0, 0]; // the game's frame when last asked, the wall's seconds when it last went on, and when this was last asked
   let [came, next, heard] = [-1, 0, 0]; // the game's seconds at which he came there, and from which it may begin again, and how many rounds there have been since
+  let read = false; // whether it has been heard where the board says what it is
   let [fought, share] = [-1, 0]; // when his fight began, and what there is of the three now
 
   const court = (): FluteCourt | null => (place === undefined ? (place = fluteCourt(COURT_LAND)) : place);
@@ -69,7 +70,7 @@ export function createCourtPiping(g: Game, voice: Pick<ClaimVoice, 'ready' | 'si
   /** One step of it there; `stands`: the game's clock does. */
   const pipe = (at: FluteCourt, now: number, dt: number, stands: boolean): void => {
     if (came < 0) {
-      [came, next, heard] = [now, now + PIPING.comes, 0];
+      [came, next, heard, read] = [now, now + PIPING.comes, 0, false];
       voice.ready(piece(0).piece);
     }
     const { his, other } = fights(at);
@@ -106,11 +107,12 @@ export function createCourtPiping(g: Game, voice: Pick<ClaimVoice, 'ready' | 'si
     }
     if (metres < PIPING.near) voice.ready('fluteThree');
     const talks = g.player.listening !== null;
+    const board = !read && now - came >= PIPING.least && Math.hypot(me().x - at.gate.x, me().z - at.gate.z) <= PIPING.board;
     if (!plays) {
-      const board = heard === 0 && now - came >= PIPING.least && Math.hypot(me().x - at.gate.x, me().z - at.gate.z) <= PIPING.board;
       if (sleeps || other || talks || g.cutscene || (now < next && !board)) return;
       plays = { round: heard, at: now };
     }
+    read ||= board; // (also where a round was being heard as he came to it)
     if (stands) return stop(PIPING.stands);
     const h = from();
     const gain = h.gain * (talks ? PIPING.talk : 1) * (1 - HIS.hush);

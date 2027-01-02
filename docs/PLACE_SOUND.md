@@ -158,7 +158,7 @@ Each zone: its air; *what stands in it*; what comes from the dark; what goes by.
 | The ancient ones | *Shapes and spheres*; the chant steps from pedestal to pedestal with the light | crystal, the void |
 | The daemon pipers | *Pipes, a drum, bones*; each note where its light is | bone, the void |
 | Yog-Sothoth | *Rings, the key, a sphere*; the arches sound in turn | crystal, the void |
-| Azathoth | *The thin flute, the dancers*; drums at the drummers' own strokes | the void, stone |
+| Azathoth | *The dancers*; drums at the drummers' own strokes; at his fall one soft enormous thud and a long breath let out. (His flutes have a tune, and are no recording of the hall's: [SOUND.md](SOUND.md), "At the Court it is only piped") | the void, stone |
 | Nyarlathotep | *The rod, the lamp; the trumpets, only when he fights* | stone, the void |
 
 ## The recordings
