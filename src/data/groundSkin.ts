@@ -30,10 +30,10 @@ export const SWATH: Readonly<Record<string, { half: number; keep: number }>> = _
   dunwich_horror: { half: 4.5, keep: 6 },
 };
 
-/** Boots in a puddle: a ring for a stride, while the ground is soaked. */
+/** Boots in a puddle: a ring for a stride, while there is one. */
 export const FOOT_RINGS = {
   slots: 6, // rings alive at once (the shader's `uStep[6]`)
-  wet: 0.5, // how soaked the ground must be (render/wetness.ts)
+  wet: 0.5, // how soaked the ground must be for one that comes down beside a puddle to ring it (world/puddles.ts soakedAt)
   stride: 0.95, // metres of walking between one step and the next
   rigStride: 1.6, // and of a rig's: a hoof strikes
   side: 0.12, // metres a foot lies to the side of the line walked (a hoof, ×4)
