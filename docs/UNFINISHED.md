@@ -1,6 +1,6 @@
 # What is not finished on this branch
 
-For whoever goes on with it. **This page goes out before the work is offered for merging.** Last brought up to date: 2 January 2027, 18:40 UTC.
+For whoever goes on with it. **This page goes out before the work is offered for merging.** Last brought up to date: 2 January 2027, 19:55 UTC.
 
 `claude/tall-man-and-new-characters` is a safety copy of work in progress. A small program commits whatever has changed every few seconds and pushes it every three minutes, so a commit there is a moment and not a
 step: at any one of them a file may be half written. The last state of a file is the one to take. `main` was merged into it on the morning of 2 January 2027.
@@ -23,7 +23,8 @@ What was decided from day to day, with the author's words, is at the end of `DEC
 - **Three roads to the three endings**, each of them earned (`src/systems/roads.ts`); the Guide at his ring; the Court. No ending is new and none is changed: the author makes their films.
 - **The good road's five steps** (`src/data/standing.ts`, `src/systems/standing.ts`) and its pages in the notebook; *What Has Come of It* at an Elder Sign.
 - **The thing in the night sky** (`OUTSIDENESS.md` 4): when and where it comes (`src/systems/claim.ts`, `src/world/claimPlace.ts`), the scene (`src/render/claimScene.ts`), its sky (`claimSky.ts`, `claimBody.ts`, `shaders/claim*.ts`), its silence
-  (`claimQuiet.ts`), its voice (`public/audio/claim/`), what is sung in later nights (`claimSung.ts`, `claimSongs.ts`), the page read aloud, what nine people answer to *Did you hear it?*. Set off by the command `claim` (`?debug`).
+  (`claimQuiet.ts`), its voice (`public/audio/claim/`), what is sung in later nights (`claimSung.ts`, `claimSongs.ts`), the page read aloud, what nine people answer to *Did you hear it?*. Its end at the Court, where the flutes have the tune and the last two lines are
+  heard once he sleeps (`src/data/courtPiping.ts`, `src/render/courtPiping.ts`). Set off by the commands `claim` and `sing` (`?debug`).
 - **The growth of the body** at every stage (`src/render/` `growth*`, `limb*`), and limbs that stir of themselves, seldom and weakly.
 - **Bodies with their own movements:** Lavinia, the thing on the doorstep, Father Iwanicki, Alice. Their way of being made: `tools/people/README.md`.
 - **Zadok's night** (C, the first of the seven) with the rules all seven share (`src/systems/care*.ts`).
@@ -44,7 +45,7 @@ What was decided from day to day, with the author's words, is at the end of `DEC
 5. Recordings. About 1,250 lines are written and not spoken (`src/data/asks/unheard.ts` names whose); a line without a recording is read. `VOICES.md` says how they are made.
 6. The surveyor's quest and the other five of C; their people's voices.
 7. All of D.
-8. The last two lines of *What Is Sung*, at the Court (`sungKey(5)`), and Erich Zann's music.
+8. Erich Zann's music, all but what stands of it.
 
 ## Before any of it is merged
 

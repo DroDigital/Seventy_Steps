@@ -96,7 +96,7 @@ collar belongs to the trunk, and the head turns within it. 16,866 triangles, 6,7
 
 **The case**, `public/people/things/black_case.s7m` (`tools/people/thing.py`): its origin is the middle of its grip, so that it hangs from there; the dent is in the mesh. The ammunition box, the sheet and the pencil and the coat are made in code (`src/render/personActs/blackCase.ts`).
 
-**What the body changed in the act** (`src/render/personActs/clapham_lee.ts`, `majors_man.ts`). The box stands behind him from the first, or it would have to come from somewhere. So large a case cannot hang close to a leg, and it swings a moment late. The coat put round him is another than his man's own, who keeps his;
+**What the body changed in the act** (`src/render/personActs/clapham_lee.ts`, `majors_man.ts`). The box stands behind him from the first, or it would have to come from somewhere; and what comes to him later (the letter, the coat, the turned face) is there when one has been away, never while one looks on. He writes by a candle's end on the lid, which he has no use for: from below no lamp would show the sheet, and one lights a candle to write a letter. So large a case cannot hang close to a leg, and it swings a moment late. The coat put round him is another than his man's own, who keeps his;
 and his man, who kept away from the case by the chimney, stands behind his shoulder from then on, and where the face has been turned to the lit door likewise. What fingers do on the lid leads the shoulder along. As he speaks it is the case that stirs, by the loudness of the recording (`src/render/caseVoice.ts`);
 `SPEAKING.never` keeps everybody's nods from him.
 

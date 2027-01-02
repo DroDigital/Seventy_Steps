@@ -35,10 +35,8 @@ import { HIS_ERRANDS_SAID } from './asks/tall_man';
 
 export type Moment = 'arrive' | 'fall';
 
-const SAID: Readonly<Record<string, readonly string[]>> = { ...NPC_SAID, ...FAR_SAID, ...SHUT_IN_SAID };
-
-/** How a person's line is performed: the entry with its words, or none. */
-export const performed = (npc: string, text: string): string | undefined => SAID[npc]?.find((s) => wordsOf(s) === wordsOf(text));
+/** How a person's line is performed: the entry with its words, or none. (Asked one list after another, and never laid together in one: a list made as the module is read goes with the demo, whoever's lines are in it.) */
+export const performed = (npc: string, text: string): string | undefined => (SHUT_IN_SAID[npc] ?? FAR_SAID[npc] ?? NPC_SAID[npc])?.find((s) => wordsOf(s) === wordsOf(text));
 
 /** Every line the people say, each once, in the order they say them; one without a performance is given its own words. */
 export function npcLines(): Line[] {

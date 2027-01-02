@@ -15,10 +15,11 @@ import { hash2 } from '../../core/rng';
 import { REGIONS } from '../../data/regions';
 import { SHUT_INS } from '../../data/shutIns';
 import { caseLevel, CASE_VOICE } from '../caseVoice';
+import { standFire } from '../looseFires';
 import { toWorld } from '../../world/worldMap';
 import type { Figure } from '../figures';
 import { partWay } from './blend';
-import { BlackCase, CASE, coatForm, CRATE, crateForm, hung, PAPER, paperForm, pencilForm, SAID } from './blackCase';
+import { BlackCase, CANDLE, candleForm, CASE, coatForm, CRATE, crateForm, hung, PAPER, paperForm, pencilForm, SAID } from './blackCase';
 import { Company } from './company';
 import { Gaze } from './gaze';
 import type { Moment, PersonAct, Struck } from './index';
@@ -37,6 +38,9 @@ const [CARRIED, LETTER, KNEES, COATED, FURNACE, WATCHES, STEP] = [0, 1, 2, 3, 4,
 const ON_KNEES: readonly number[] = [LETTER, KNEES];
 const EMPTY: readonly number[] = [COATED, FURNACE];
 const GONE: readonly number[] = [WATCHES, STEP];
+/** What he comes to later, and how he is found until then: nobody sees a coat come upon him, or a sheet of paper. It is so when one has been away. */
+const UNTIL: Readonly<Record<number, number>> = { [LETTER]: KNEES, [COATED]: FURNACE, [WATCHES]: STEP };
+const AWAY = 15; // metres of the figure's
 
 const DOOR = ((who) => toWorld(REGIONS.find((r) => r.id === who.region)!, who.at))(SHUT_INS.find((one) => one.id === 'assistant')!); // the lit door he never can find
 
@@ -136,6 +140,8 @@ export function claphamLee(f: Figure): PersonAct {
   paper.position.set(0.012, -CASE.lid + 0.004, -0.098);
   paper.rotation.y = Math.PI + 0.05;
   const pencil = hung(f, f.root, pencilForm(), 'wood');
+  const candle = hung(f, held.object, candleForm(), 'cloth'); // he has no use for it; one lights a candle to write a letter
+  candle.position.set(CANDLE.at[0], -CASE.lid, CANDLE.at[1]);
   const SEAT = CRATE.high * k + 0.088; // his hips over the ground, once he sits
   const coat = hung(f, f.torso, coatForm(0.02, SEAT), 'cloth');
   coat.visible = false;
@@ -164,6 +170,8 @@ export function claphamLee(f: Figure): PersonAct {
   let creaks = 0; // seconds since the leather was last heard
   let caught = false;
   const fire = { at: new THREE.Vector3(), power: 0, hue: 'sickly' as const }; // in the furnace, once his head is in it
+  const flame = { at: new THREE.Vector3(), power: 0, candle: true as const };
+  let found = -1; // the standing he is seen in
   let stroke = 0; // seconds of writing
   let settled = true;
   let reaches = 0; // -1 to 1: how far his right (-1) or his left hand (1) is out along the case, and the shoulder after it
@@ -174,7 +182,9 @@ export function claphamLee(f: Figure): PersonAct {
   };
 
   function pose(m: Moment): void {
-    const { dt, n } = m;
+    const { dt } = m;
+    if (found !== m.n && (found < 0 || UNTIL[m.n] === undefined || !m.me || Math.hypot(m.me.x, m.me.z) > AWAY)) found = m.n;
+    const n = found === m.n ? m.n : UNTIL[m.n]!;
     struck.length = 0;
     company.step(m);
     const { met, seen, bearing, talk } = company;
@@ -465,6 +475,13 @@ export function claphamLee(f: Figure): PersonAct {
     f.root.localToWorld(CASE_VOICE.at.copy(withCase ? held.point(V(0, -0.2, 0)) : f.torso.position));
     paper.visible = n === LETTER && sat > 0.95;
     pencil.visible = paper.visible;
+    candle.visible = paper.visible;
+    flame.power = paper.visible ? CANDLE.power * (0.93 + 0.05 * w(81, 2.9) + 0.03 * w(82, 6.3)) : 0;
+    if (paper.visible) {
+      const wick = f.root.localToWorld(held.point(V(CANDLE.at[0], -CASE.lid + CANDLE.high, CANDLE.at[1])));
+      standFire(wick.x, wick.y, wick.z, CANDLE.flame, { form: 'wick', full: CANDLE.flame, own: 0.37 });
+      flame.at.copy(wick).y += 0.06;
+    }
     coat.visible = sleeps;
     // It burns up as the door is shut on it, green as the phials; and afterwards it is only the iron that is warm, and a glow in the joints of it.
     const burns = n === FURNACE ? 1 : sleeps ? 0.45 : 0;
@@ -476,7 +493,7 @@ export function claphamLee(f: Figure): PersonAct {
     pose: (m) => partWay(f, m.k, () => pose(m)),
     struck,
     get lamp() {
-      return fire.power > 0.02 ? fire : undefined;
+      return flame.power > 0 ? flame : fire.power > 0.02 ? fire : undefined;
     },
   };
 }

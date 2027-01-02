@@ -1,6 +1,6 @@
 /**
  * What the Major has about him (render/personActs/clapham_lee.ts; docs/those_who_wait/clapham_lee.md): his black case, and how it hangs from a hand with all that is in it; the
- * ammunition box he sits down on; the sheet of paper for Mrs. Hill; the coat that is put round him. Metres. Render only.
+ * ammunition box he sits down on; the sheet of paper for Mrs. Hill, and a candle's end; the coat that is put round him. Metres. Render only.
  */
 
 import * as THREE from 'three';
@@ -86,6 +86,16 @@ export function paperForm(): THREE.BufferGeometry {
   const ink: Rgb = [0.24, 0.23, 0.24];
   const lines = [0, 1, 2].map((i) => box([0.07, 0.15, 0.12][i]!, 0.0012, 0.004, [-0.045, -0.005, -0.02][i]!, 0.0025, -0.042 + i * 0.022, ink));
   return joined([sheet, ...lines]);
+}
+/** A candle's end, stuck on the lid in its own tallow: where (to his left, and before him), how high its wick, its flame, and what it gives of a torch's light. */
+export const CANDLE = { at: [0.128, 0.118], high: 0.062, flame: 0.085, power: 0.34 } as const;
+export function candleForm(): THREE.BufferGeometry {
+  const tallow: Rgb = [0.84, 0.77, 0.58];
+  return joined([
+    tint(new THREE.CylinderGeometry(0.019, 0.034, 0.008, 9).translate(0.003, 0.004, 0.002), shade(tallow, 0.85)),
+    tint(new THREE.CylinderGeometry(0.0125, 0.0145, 0.045, 8).translate(0, 0.03, 0), tallow),
+    tint(new THREE.CylinderGeometry(0.0015, 0.002, 0.012, 4).translate(0, 0.057, 0), BASE.charcoal),
+  ]);
 }
 export function pencilForm(): THREE.BufferGeometry {
   const red: Rgb = [0.4, 0.12, 0.08];

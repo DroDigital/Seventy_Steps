@@ -63,8 +63,8 @@ export interface PersonAct {
   readonly measure?: Measure;
   /** What stands about them that the act has set down itself, until their place is built with it (a wall, a chair): hidden once it is. */
   readonly site?: THREE.Object3D;
-  /** The flame of the lantern they have with them, as the last pose left it: it lights the land from there, and goes with their hand (data: `light: 'own'`). With a `hue` it is no lantern but a fire of theirs, in its own colour, and no comfort to the mind. */
-  readonly lamp?: { readonly at: THREE.Vector3; power: number; readonly hue?: FlameHue }; // in the world
+  /** The flame of the lantern they have with them, as the last pose left it: it lights the land from there, and goes with their hand (data: `light: 'own'`). With a `hue` it is no lantern but a fire of theirs, in its own colour, and no comfort to the mind; a `candle` lights what is about it and no farther. */
+  readonly lamp?: { readonly at: THREE.Vector3; power: number; readonly hue?: FlameHue; readonly candle?: true }; // in the world
 }
 
 export type MakeAct = (f: Figure) => PersonAct;

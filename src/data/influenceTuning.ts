@@ -109,7 +109,7 @@ export const MOMENT = {
 } as const;
 
 /** The smaller line under a favour (systems/keepIt.ts): from this stage on, and for these things, which are of use in the hand. */
-export const KEEP_IT: { from: number; things: readonly string[] } = { from: 2, things: ['signed_leaf', 'easter_candle', 'jade_amulet'] };
+export const KEEP_IT: { from: number; things: readonly string[] } = { from: 2, things: ['signed_leaf', 'jade_amulet', ...(__DEMO__ ? [] : ['easter_candle'])] }; // (the candle is Providence's)
 
 /**
  * What is heard when a line of his stands on the screen, from the third stage on: nothing. One's own breath is held for a second; what the world sounds of

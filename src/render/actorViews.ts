@@ -343,7 +343,8 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     if (lamp) {
       const { from, to, wide, gain } = PEOPLE_VIEW.haze;
       const off = THREE.MathUtils.smoothstep(me ? Math.hypot(me.x - lamp.at.x, me.z - lamp.at.z) : 0, from, to);
-      kindle(v, {
+      if (lamp.candle) kindle(v, { x: lamp.at.x, y: lamp.at.y, z: lamp.at.z, kind: 'torch', flame: 0, power: lamp.power, mendsSanity: false, slight: true, halo: 0.4, haloGain: 0.4 });
+      else kindle(v, {
         x: lamp.at.x, y: lamp.at.y, z: lamp.at.z, kind: lamp.hue ? 'torch' : 'lamp', flame: 0, power: lamp.power, mendsSanity: !lamp.hue, ...(lamp.hue && { hue: lamp.hue }),
         halo: THREE.MathUtils.lerp(wide[0], wide[1], off), haloGain: THREE.MathUtils.lerp(gain[0], gain[1], off),
       });
