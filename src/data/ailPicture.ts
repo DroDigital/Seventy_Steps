@@ -36,8 +36,8 @@ export const SECOND_SIGHT = {
   flies: 0.05, // how much farther apart as it takes hold
   leans: 0.05, // and it leans the other way
   light: 0.86, // how much of its light is laid on
-  dims: 0.52, // how much of the first is lost under it: a plate has only so much silver
-  grey: 0.45, // how much of its colour it has lost
+  dims: 0.43, // how much of the first is lost under it: a plate has only so much silver
+  grey: 0.22, // how much of its colour it has lost
 } as const;
 
 type Shade = readonly [r: number, g: number, b: number];
