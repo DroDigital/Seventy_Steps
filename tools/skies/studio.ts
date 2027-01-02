@@ -227,6 +227,7 @@ async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; me
   camera.position.set(foot.x, foot.y + 2, foot.z);
   camera.updateMatrixWorld();
   g.mind.sanity = s.mind > 0 ? SANITY.bands[1] * (1 - s.mind) : SANITY.max;
+  Object.assign(g.overworld!.weather, { kind: s.weather, want: s.weather, amount: s.weather === 'clear' ? 0 : 1 });
   const me = { x: foot.x, z: foot.z };
   let pace = 0; // m/s he goes toward it
   let aim = (): void => undefined;
@@ -246,7 +247,11 @@ async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; me
   };
   let way = 0;
   worldUniforms.uTime.value = clock;
-  for (let k = 0; k < 40 && !wonders.places()[w.name]?.[w.nth]; k++) run(0.5);
+  if (w.land) raise(me.x, me.z); // (what sits on the leaves is not there before they are)
+  for (let k = 0; k < 40 && !wonders.places()[w.name]?.[w.nth]; k++) {
+    if (w.land) land!.update(me.x, me.z, 1, camera);
+    run(0.5);
+  }
   const found = wonders.places()[w.name]?.[w.nth];
   if (!found) return [];
   const [it, D] = [{ ...found }, Math.PI / 180];

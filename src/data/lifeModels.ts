@@ -89,7 +89,7 @@ export const LIFE_MODELS: Readonly<Partial<Record<CritterId, LifeModel>>> = {
   crab_pale: { still: 'crab_pale', scale: 1.04, spread: 0.26, tone: 0.12, watches: 0, night: [3, 2.6] },
   pigeon: { still: 'pigeon_perch', wing: 'pigeon_fly', scale: 1.22, spread: 0.07, plumages: { base: 9, chequered: 7, dusky: 3, pale: 1 }, tone: 0.2, beats: [2.4, 5], rides: [0.5, 1.3], watches: 9, lean: 1, night: [1.8, 1.6] },
   magah: { still: 'magah_perch', wing: 'magah_fly', scale: 1.55, spread: 0.06, tone: 0.12, beats: [0.6, 1.2], rides: [0.4, 0.8], watches: 9, lean: 1, night: [2.5, 2.1] },
-  penguin: { still: 'penguin', scale: 1, spread: 0.07, plumages: { base: 9, young: 3, soiled: 3 }, tone: 0.3, watches: 15, night: [1.55, 1.45] },
+  penguin: { still: 'penguin', scale: 1, spread: 0.07, plumages: { base: 9, young: 3, soiled: 3 }, tone: 0.3, watches: 15, night: [2.1, 1.8] },
   deer: { still: 'deer', scale: 1.02, spread: 0.05, tone: 0.2, watches: 44, night: [1.5, 1.4], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
   deer_buck: { still: 'deer_buck', scale: 1.13, spread: 0.04, tone: 0.2, watches: 44, night: [1.5, 1.4], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
   deer_young: { still: 'deer_young', scale: 0.8, spread: 0.05, tone: 0.2, watches: 44, night: [1.5, 1.4], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },

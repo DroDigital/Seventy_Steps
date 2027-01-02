@@ -15,12 +15,17 @@ varying vec3 vAlong;
 attribute vec3 aAlong;
 ${WONDER_VERT_GLSL}
 void main() {
-  float away = length(uCamPos - position);
-  float wide = max(aWide, 0.0021 * away * smoothstep(0.0, 0.16, aFeather.y)); // (never so thin that it is lost between two points of the picture)
+  vec3 to = uCamPos - position;
+  // never so thin that it is lost between two points of the picture, neither far off nor where its edge is turned to the eye
+  float least = 0.0026 * length(to) * mix(0.4, 1.0, smoothstep(0.0, 0.16, aFeather.y));
+  vec3 face = normalize(cross(aAlong, to) + aSide * 1e-4);
+  float flat_ = dot(aSide, face);
+  float wide = max(aWide, least);
+  vec3 off = aSide * wide + face * (flat_ < 0.0 ? -1.0 : 1.0) * max(0.0, least - abs(flat_) * wide);
   vFeather = aFeather;
   vSide = aSide;
   vAlong = aAlong;
-  wonderLight(position + aSide * aFeather.x * wide);
+  wonderLight(position + off * aFeather.x);
 }
 `;
 
