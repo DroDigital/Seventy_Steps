@@ -101,14 +101,15 @@ vec4 wheel(vec3 dir) {
   float dn = dot(dir, uWheelN);
   vec3 to = uWheel.xyz - uEye;
   float t = dot(to, uWheelN) / (abs(dn) < 1e-4 ? 1e-4 : dn);
-  if (t <= 0.0 || uWheelTurn.y <= 0.0) return vec4(0.0);
   vec3 q = (uEye + dir * t - uWheel.xyz) / uWheel.w;
   float r = length(q);
-  if (r > 1.9) return vec4(0.0);
   vec3 A = normalize(cross(uWheelN, vec3(0.0, 0.0, 1.0))), B = cross(uWheelN, A);
   vec2 f = vec2(dot(q, A), dot(q, B));
   float c = cos(uWheelTurn.x), s = sin(uWheelTurn.x);
   f = vec2(c * f.x + s * f.y, c * f.y - s * f.x);
+  mat2 across = mat2(dFdx(f), dFdy(f)); // how it lies to the picture's pixels (asked for before anything turns back, as it must be)
+  float ray = length(dFdx(dir)) + 1e-6; // and how much of the sky a pixel is
+  if (t <= 0.0 || uWheelTurn.y <= 0.0 || r > 1.9) return vec4(0.0);
   float n = billows(vec3(f * 3.1, 2.0)), n2 = billows(vec3(f * 9.0, 6.0));
   float a = atan(f.y, f.x) + 2.9 * log(r + 0.05) + 1.3 * (n - 0.5); // its arms trail
   float arm = pow(0.5 + 0.5 * cos(a * 2.0), 2.2) + 0.42 * pow(0.5 + 0.5 * cos(a * 2.0 + 2.1), 5.0);
@@ -118,10 +119,10 @@ vec4 wheel(vec3 dir) {
   float heart = 0.9 * exp(-r * r * 420.0) + 0.5 * exp(-r * 15.0) * (0.5 + 0.9 * billows(vec3(f * 26.0, 4.0)));
   vec3 col = mix(uArms, uHub, exp(-r * 4.2)) * body * 2.1 + uHub * heart * 0.95;
   // its lamps: as many as there is dust to dream in, the most of them a point and a few near ones a small globe of light; round to the eye however the wheel leans (they lay in it as flat rings, like confetti: 2027-01-02)
-  float ray = length(dFdx(dir)) + 1e-6; // how much of the sky a pixel is
   for (float k = 0.0; k < 3.0; k += 1.0) {
-    vec2 g = f * (26.0 + 34.0 * k), i = floor(g), e = fract(g) - 0.5;
-    mat2 lie = mat2(dFdx(g), dFdy(g));
+    float cells = 26.0 + 34.0 * k;
+    vec2 g = f * cells, i = floor(g), e = fract(g) - 0.5;
+    mat2 lie = across * cells;
     float flat_ = abs(determinant(lie));
     if (flat_ < 1e-7) continue;
     float h = gHash(vec3(i, k + 3.0)), great = pow(gHash(vec3(i, k + 80.0)), 9.0);
