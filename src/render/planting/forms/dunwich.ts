@@ -703,17 +703,17 @@ const pressed: Form = {
   make(b, level, r) {
     const turn = r() * 6;
     const steps = [3, 2, 1][level]!;
-    for (const [ring, many] of [[5.5, 21], [4.1, 17], [2.6, 11], [1.1, 5]] as const) { // (short swathes, one over the foot of the next, as slates lie: a long one shows its blades as the grooves of a record)
+    for (const [ring, many] of [[5.5, 26], [4.3, 22], [3, 16], [1.5, 8]] as const) { // (short swathes, one over the foot of the next, as slates lie: a long one shows its blades as the grooves of a record)
       const n = Math.max(3, Math.round(many * [1, 0.7, 0.4][level]!));
       for (let k = 0; k < n; k++) {
         const at = turn + ((k + (r() - 0.5) * 0.6) / n) * 6.283 + ring;
         const out = ring * between(r, 0.86, 1.1);
-        const long = between(r, 1.9, 3.1) * (ring < 2 ? 0.6 : 1) * [1, 1.25, 1.7][level]!;
+        const long = between(r, 2.3, 3.7) * (ring < 2 ? 0.6 : 1) * [1, 1.25, 1.7][level]!;
         const way = at + 1.57 - between(r, -0.3, 0.42); // round, and a little out of it
-        const high = between(r, 0.18, 0.5);
+        const high = between(r, 0.12, 0.34);
         const foot = plus(v(0, -0.05, 0), bearing(at), out);
         const line = Array.from({ length: steps + 1 }, (_, i) => plus(plus(foot, bearing(way - 0.24 * (i / steps)), long * (i / steps)), UP, steps === 1 ? 0.16 + high * 0.4 : high * Math.sin(Math.PI * (0.1 + 0.84 * (i / steps))) + 0.05));
-        const shade = between(r, 0.66, 1.02);
+        const shade = between(r, 0.74, 0.98);
         b.strip(line, (t) => between(r, 0.5, 0.62) * (1 + 0.5 * t) * [1, 1.2, 1.6][level]!, unit(plus(bearing(way + 1.57), UP, (r() - 0.5) * 0.5)), k % 5 === 2 ? 'fall' : 'laid', { flex: 0.06, light: [0.5 * shade, shade], normal: UP });
       }
     }
