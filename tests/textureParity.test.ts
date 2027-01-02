@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { packHeight } from '../src/render/relief';
-import { generateTexture, TEXTURE_KINDS, type TextureKind } from '../src/render/textures';
+import { generateTexture, TEXTURE_KINDS, type PaintedKind } from '../src/render/textures';
 
 const SEEDS = [1, 2, 3, 7, 11, 42, 101, 977];
 
@@ -19,7 +19,7 @@ function hash(parts: Uint8Array[]): string {
 }
 
 /** sha-256 (first 16 hex digits) of the RGB of each kind, over the seeds, each with and without its surface detail. */
-const RGB: Record<TextureKind, string> = {
+const RGB: Record<PaintedKind, string> = { // (2026-12-31: of all that is painted in code; the photographed grounds are files, tests/groundScans.test.ts)
   stone: 'e7f7081d7b804772', slab: 'b4c04cb2ddfe2eec', wood: '642f5278c3d5de70', rot: 'd1b88c312a62eb50', flesh: '13871a0d5ed4f9af',
   hide: '728486947d09edf9', water: '53e795babad66202', cloth: '0946f35dd03d37d1', grass: 'af03df06158ae71b', mud: '0236b4561ad1109d',
   sand: '129848e269deb312', snow: '5e83dc9d19ed0ad2', cobble: 'f69580227fff6b46', brick: 'cd131d615cfa9025', clapboard: '49ef69502146a124',
@@ -37,7 +37,7 @@ const RGB: Record<TextureKind, string> = {
 };
 
 /** And the whole RGBA of the kinds whose alpha holds the parallax's height (render/relief.ts packHeight), which stays as it was. */
-const RGBA: Partial<Record<TextureKind, string>> = {
+const RGBA: Partial<Record<PaintedKind, string>> = {
   stone: '1499cd70c187e16f', slab: '103e75bf79a84bde', brick: '0d5907f5b296a085', cobble: '080718249ec34fcc', hewn: '3468b60c2afb60f5',
   rubble: '8438af46b48eba16', basalt: '6198ccb96a92e0e1', octa: 'd935171d9e3d08b6', elder: '5da09a931b1191fe', frieze: 'a9727b3c070e0315',
   rosette: '9ea2d3fbf45d7ece', keyed: 'ad5f5e409e797022', wrack: '95537b852089b63e',
@@ -56,7 +56,7 @@ describe('the colour of every world texture is unchanged (2026-12-20)', () => {
   });
 
   it('the parallax kinds keep their packed height too', () => {
-    for (const [kind, want] of Object.entries(RGBA) as [TextureKind, string][]) {
+    for (const [kind, want] of Object.entries(RGBA) as [PaintedKind, string][]) {
       const parts = SEEDS.map((seed) => { const px = generateTexture(kind, seed); packHeight(px, kind, seed); return px; });
       expect(hash(parts), kind).toBe(want);
     }
