@@ -78,6 +78,30 @@ describe('the controller rumble (2026-11-03)', () => {
     expect(jolt(1)).toBeGreaterThan(jolt(0.1) * 1.5);
   });
 
+  it('his heart under what stirs in the night sky is felt stroke by stroke, and the hands are still with the frame in which it stops (2027-01-02)', () => {
+    const { g } = scriptedGame();
+    let t = 0;
+    const { sent, send } = recorder();
+    const fx = createRumbleFx(g, () => t, createRumbler(send));
+    const frame = (beats?: number): number => {
+      t += 1000 / 60;
+      fx.update(1, false, beats);
+      return sent.at(-1)?.[0] ?? 0;
+    };
+    useDevice('pad');
+    expect(frame()).toBe(0);
+    const [faint, half, full] = [frame(0.05), frame(0.5), frame(1)];
+    expect(faint).toBeGreaterThan(0.04);
+    expect(half).toBeGreaterThan(faint * 2);
+    expect(full).toBeCloseTo(RUMBLE.sky.most);
+    expect(sent.every(([, weak]) => weak === 0)).toBe(true); // (a thud, and no buzz)
+    for (let i = 0; i < 5; i++) frame(0);
+    expect(sent.at(-1)).toEqual([0, 0, 0]);
+    expect(t).toBeLessThan(200);
+    fx.dispose();
+    useDevice('keys');
+  });
+
   it('a wound taken is felt with a pad in hand, harder the deeper, and not at all on the keyboard', () => {
     const { g, player, deepOne } = scriptedGame();
     place(g, player, 0, 0, 0);

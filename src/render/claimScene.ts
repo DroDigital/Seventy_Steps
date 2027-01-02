@@ -13,7 +13,7 @@ import { claimNow, type ClaimNow } from '../data/claimCourse';
 import { CLAIM_GRASS } from '../data/claimLens';
 import { claimLeftAt, measureAt, measureOf, STARS_KEEP } from '../data/claimNights';
 import { CLAIM, course, type Key } from '../data/claimScene';
-import type { ClaimPiece } from '../data/claimSound';
+import { swellAt, type ClaimPiece } from '../data/claimSound';
 import { BREATH, NOTES, STOPS } from '../data/claimSong';
 import { CLAIM_AWAY } from '../data/claimWhen';
 import { CLAIM_SCENE } from '../data/cutscenesClaim';
@@ -64,6 +64,8 @@ export interface ClaimScene {
   readonly plays: boolean;
   /** Where it has begun to lay what grows about him, and how much of the ring is there. */
   readonly ring: { x: number; z: number; share: number } | null;
+  /** How hard his heart beats now, 0..1, as it is heard: for the hands (rumbleFx.ts). Nothing in the silence, and nothing for whoever has looked away. */
+  readonly beats: number;
   /** Each drawn frame, over the scene's lens and before the land's look is asked for. */
   update(time: number): void;
   /** Each frame, also one in which nothing is drawn because a menu lies over it. */
@@ -191,6 +193,9 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
       if (share <= 0) return null;
       const { x, z } = g.ecs.c.transform.get(hostId(g))!.pos;
       return { x, z, share };
+    },
+    get beats() {
+      return plays && seen && !torn ? swellAt('heart', at) : 0;
     },
     update(time) {
       const now = g.overworld?.claiming;

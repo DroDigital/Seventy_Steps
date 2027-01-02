@@ -40,6 +40,7 @@ interface Shown {
   ring: number;
   dark: boolean; // the picture is black
   heard: number | null; // the second the voices were told
+  beats: number; // his heart, as the hands have it
 }
 /** ...and the whole of it: `said` is what was asked of the voices and of the nights after, in turn (`at` with its seconds). */
 interface Played { g: Game; shown: Shown[]; said: { what: 'fetch' | 'at' | 'away' | 'forget' | 'begun' | 'ready' | 'sing'; t?: number; piece?: ClaimPiece }[] }
@@ -91,7 +92,7 @@ function play(g: Game, o: { away?: number; still?: boolean; pausedAt?: number } 
     const [, held = 0, plain = 0] = ui.leave.mock.lastCall ?? [];
     shown.push({
       t: scene.plays ? cinema.time : -1, pos: camera.position.clone(), turn: camera.quaternion.clone(), fov: camera.fov, sky: scene.plays ? sky.update.mock.lastCall?.[0] : undefined,
-      asks: [held, plain], lit, ring: scene.ring?.share ?? 0, dark: veil.dark > 0.995, heard: said.filter((x) => x.what === 'at').at(-1)?.t ?? null,
+      asks: [held, plain], lit, ring: scene.ring?.share ?? 0, dark: veil.dark > 0.995, heard: said.filter((x) => x.what === 'at').at(-1)?.t ?? null, beats: scene.beats,
     });
     if (o.pausedAt !== undefined && cinema.time >= o.pausedAt) {
       for (let n = 0; n < 20; n++) scene.hear(); // (nothing else of it goes on)
@@ -213,6 +214,17 @@ describe('the scene of the thing in the night sky, for whoever stays', () => {
     expect(lit[0]).toBeGreaterThan(60);
     expect(lit.at(-1)).toBeLessThan(70.8);
     expect(whole.shown.at(-1)!.lit).toBe(false);
+  });
+
+  it('his heart is felt from when it stirs to the moment they stop, and not once after that (2027-01-02)', () => {
+    const all = during(whole);
+    const beats = (from: number, to: number): number[] => all.filter((s) => s.t >= from && s.t < to).map((s) => s.beats);
+    expect(Math.max(...beats(0, 42))).toBe(0);
+    const [stirs, last] = [Math.max(...beats(43, 46)), Math.max(...beats(51, STOPS))];
+    expect(stirs).toBeGreaterThan(0.1);
+    expect(last).toBeGreaterThan(stirs * 3); // (nearer and nearer)
+    expect(Math.min(...beats(51, STOPS))).toBeLessThan(0.05); // (strokes, and no humming)
+    expect(Math.max(...beats(STOPS, CLAIM.seconds))).toBe(0);
   });
 
   it('the grass lies down about him with the one breath, in the dark, and the ring is where he stood from then on', () => {

@@ -4,7 +4,7 @@
  * impact's sound and sparks take: audio/impact.ts); a wound taken thuds by its share of their health; a
  * parry rings sharp, a wound by its place on them falls to the grip on that side, a guard thumps, a guard broken shakes; the revolver kicks; the ground struck near
  * rolls by its distance; a mount's wheel over a log thuds; a horror's roar, its phases and its fall are long rolls; near death the heart
- * (feel.ts) beats in the palms. Felt only while a pad is the device in hand and at the Vibration setting
+ * (feel.ts) beats in the palms, and under what stirs in the night sky (claimScene.ts). Felt only while a pad is the device in hand and at the Vibration setting
  * (Settings › Accessibility); the recipes are `RUMBLE` (data/rumble.ts). No Three.js: the events only.
  */
 
@@ -20,8 +20,8 @@ import { landReader } from './models/modelMarks';
 import { STRUCK_MATE, struckHimReader, type StruckHim } from './struckHim';
 
 export interface RumbleFx {
-  /** Mixes and sends this frame's rumble; `gain` is the Vibration setting, `held` stops it (a pause, a menu, the title). */
-  update(gain: number, held: boolean): void;
+  /** Mixes and sends this frame's rumble; `gain` is the Vibration setting, `held` stops it (a pause, a menu, the title); `heart`: how hard his heart beats under the thing in the night sky, 0..1 (claimScene.ts). */
+  update(gain: number, held: boolean, heart?: number): void;
   readonly rumbler: Rumbler;
   /** Lets go of every event it listens to and stops the motors (a companion sent home: ui/coopSession.ts). */
   dispose(): void;
@@ -108,8 +108,9 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
       for (const off of offs.splice(0)) off();
       rumbler.stop(now());
     },
-    update(gain, held) {
+    update(gain, held, heart = 0) {
       const t = now();
+      if (heart > 0) add({ strong: RUMBLE.sky.most * heart ** RUMBLE.sky.bend, weak: 0, ms: RUMBLE.sky.ms, fade: 0 }); // (held from one frame to the next, and gone with the one in which it stops)
       for (const s of read(g.frame / SIM.hz)) struck(s);
       for (const l of landed(0)) if (l.hard * l.height >= RUMBLE.landing) ground(l, Math.min(1, 0.35 + l.hard) * Math.min(1, l.height / 8)); // a great body's weight come down (2026-12-24)
       if (HEART.beats !== beats) { // a stroke of the heart near death, and its softer second

@@ -37,6 +37,7 @@ class Node {
   frequency = new Param();
   Q = new Param();
   delayTime = new Param();
+  playbackRate = new Param();
   threshold = new Param();
   knee = new Param();
   ratio = new Param();
@@ -256,6 +257,50 @@ describe('what is sung outside the scene', () => {
     expect([side.pan.value, dull.frequency.value]).toEqual([0.5, 18000]);
     song.from(-0.25, 5000);
     expect([side.pan.value, dull.frequency.value]).toEqual([-0.25, 5000]);
+  });
+
+  it('is as loud as it is from there, and keeps what it is not told anew (2027-01-02)', () => {
+    const { voice, played } = sky();
+    const flute = voice.sing('fluteA', { gain: 0.4, pan: 0, lowpass: 4000 });
+    const dull = played()[0]!.out!;
+    const level = dull.out!;
+    flute.from(0.3, undefined, 0.8);
+    expect(level.gain.value).toBeCloseTo(CLAIM_PIECES.fluteA.gain * 0.8);
+    expect([level.out!.pan.value, dull.frequency.value]).toEqual([0.3, 4000]);
+    flute.from(0.3);
+    expect(level.gain.value).toBeCloseTo(CLAIM_PIECES.fluteA.gain * 0.8);
+    flute(1);
+    flute.from(-1, 500, 0.1); // (it has been let go: nothing of it is moved any more)
+    expect(level.out!.pan.value).toBe(0.3);
+  });
+
+  it('runs down when whoever it was piped for sleeps: deeper and deeper, still heard while it does so, and then it is over (2027-01-02)', () => {
+    const { ctx, voice, played } = sky();
+    const three = voice.sing('fluteThree');
+    const src = played()[0]!;
+    const told: [what: string, to: number, by: number][] = [];
+    const level = src.out!;
+    for (const [what, p] of [['loud', level.gain], ['pitch', src.playbackRate]] as const) {
+      const ramp = p.linearRampToValueAtTime.bind(p);
+      p.linearRampToValueAtTime = (v, at) => (told.push([what, v, at - ctx.currentTime]), ramp(v, at));
+    }
+    const full = level.gain.value;
+    three(3.2, 0.7);
+    expect(told.filter(([what]) => what === 'pitch').map(([, to, by]) => [to, Number(by.toFixed(2))])).toEqual([[0.7, 3.2]]);
+    const loud = told.filter(([what]) => what === 'loud');
+    expect(loud).toHaveLength(2);
+    expect(loud[0]![1]).toBeGreaterThan(full * 0.6); // (past the middle of it one still hears it sink)
+    expect(loud[0]![2]).toBeGreaterThan(1.6);
+    expect([loud[1]![1], Number(loud[1]![2].toFixed(2))]).toEqual([0, 3.2]);
+    expect(src.ends - ctx.currentTime).toBeCloseTo(3.2, 1);
+  });
+
+  it('whoever is only let go keeps the pitch they had', () => {
+    const { voice, played } = sky();
+    const song = voice.sing('couplet1');
+    const ramps = vi.spyOn(played()[0]!.playbackRate, 'linearRampToValueAtTime');
+    song(0.3);
+    expect(ramps).not.toHaveBeenCalled();
   });
 
   it('goes on from where the song is by then, if its recording comes late; and is not heard at all once that is over', async () => {

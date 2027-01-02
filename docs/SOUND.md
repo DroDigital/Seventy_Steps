@@ -485,7 +485,8 @@ those of the people he meets, every pitch is an overtone of one tone of 36.7 Hz,
 - **In parts** (`CLAIM_PARTS`): six files that begin at 6.5, 18, 34, 42, 48.85 and 59, each with more than a second past the beginning of the next. `claimVoice.ts` is told the scene's seconds every frame (`at`): it starts what is due,
   goes into the midst of a part if the clock has leapt, sets a part right that has got 0.4 s out of step (0.12 s in the last before the silence), and lays the cut by the scene's clock and not by the frame. `away` lets go of all of it in 0.35 s.
   While it is heard the world is under, as on a journey (`deepBus.ts`), and it joins past that at the effects' level; the realm's music gives way too (`CLAIM_QUIET.score`, below).
-- **For the picture**: `swellAt('song' | 'mutter' | 'heart', seconds)`, measured in the recordings thirty times a second.
+- **For the picture**: `swellAt('song' | 'mutter' | 'heart', seconds)`, measured in the recordings thirty times a second. And for the hands: with a controller his heart is felt as it is heard (`claimScene.ts` `beats`, `RUMBLE.sky`), from 43 s
+  on, and the hands are as still as the sky when they stop.
 - **The others** (`CLAIM_PIECES`, `sing(name, { gain, pan, lowpass })`): a couplet to each of four seals, led by five clear voices so that its words are understood; the first line for the tall man's four steps, by a hundred, by twelve, by three
   and by the narrator alone, a little flat; the Court's cracked flutes, of which below; and `answer`, one low note that swells and sinks for 7.6 s, when he looks up at it for a while and is noticed. (The notebook's page is a line of the narrator's, in `public/voice`.)
 - **At the Court it is only piped** (`data/courtPiping.ts`, `render/courtPiping.ts`). One of the four great flutes has the first couplet: three recordings in turn (`fluteA`, `fluteB`, and `fluteC`, where it has lost its place and pipes the first line twice), the

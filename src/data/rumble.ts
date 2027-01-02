@@ -54,6 +54,8 @@ export const RUMBLE = {
   landing: 1.2, // how hard a great body must come down (its share of its fall's speed by its height in metres) to be felt in the hands
   /** The heart near death (render/feel.ts): a thud each stroke, its second softer, harder the nearer death. */
   heart: { strong: [0.12, 0.38] as const, weak: 0.04, ms: 75 },
+  /** His heart while something turns over in the night sky (data/claimSwell.ts), stroke by stroke as it is heard: to the strong motor, bent so that a hand notices it early; and it is gone with the voices, so each pulse is short. */
+  sky: { most: 0.55, bend: 0.7, ms: 34 },
   /** An omen's shake (WayOmen, Foreboding: 0.04..0.08) to the strong motor, for this long. */
   omen: { per: 7, ms: 900 },
   /** How often a held rumble is sent again (each send lasts `hold`, so one the game stops sending dies by itself), and the least change worth a send. */
