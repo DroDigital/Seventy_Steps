@@ -5,5 +5,4 @@ flying_polyp
 flying_polyp_boss
 nyarlathotep_eldritch
 the_outsider
-cats_of_ulthar
 serpent_man

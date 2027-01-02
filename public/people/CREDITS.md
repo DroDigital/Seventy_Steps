@@ -11,7 +11,9 @@ painted over. Eleven are the downloaded bytes; Nathaniel Wingate Peaslee's, Kura
 mended (`tools/people/mend.py`): the weave of Nathaniel's coat, which ran out in pale smears on its back and sides, is
 drawn on (10.7 % of the picture); a fold of Kuranes's robe drawn black is closed (0.3 %); Carter's hair, drawn plum, is near-black brown
 (1.1 %, the tint alone); the investigator's coat and hat, lit navy from his left and grey elsewhere, are one
-grey cloth and one brown felt, and his boots and belt, brown in front and grey behind, one brown leather (51.5 %, the tint alone). `nathaniel_laid.jpg`, `carter_laid.jpg` and `investigator_laid.jpg` hold the same colours once more for the hundredth or two of those
+grey cloth and one brown felt, and the pale and dark blots of the coat are calmed under its weave and its folds; his boots and belt, brown
+in front and grey behind, are one brown leather; his buttons, his buckle and its keeper, drawn as dull as the cloth, are brass; and his scarf
+is the deeper red he has always worn (84.5 % in all, nearly all of it the tint alone). `nathaniel_laid.jpg`, `carter_laid.jpg` and `investigator_laid.jpg` hold the same colours once more for the hundredth or two of those
 three bodies that wears them wrongly in the generator's own layout. What the generator did not make of the investigator (gloves, linings, strap, satchel, holster, brass and iron) is painted by
 `tools/player/body/surface.py`, from the colours of that same picture.
 

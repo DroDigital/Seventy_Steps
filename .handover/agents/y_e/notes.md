@@ -15,3 +15,4 @@
 - stray block figure in the new Nodens pictures of 08:49: in the .bare.png too (Nodens taken away), so the studio's, not his. photographing again.
 - serpent_man_eldritch: the game's lantern picture of 09:30 showed the lower belly as flat cream (old: every plate). mends/serpent_man_eldritch.py: the belly's lines deepened to the breast's; dressed 09:41, placed. Before: y_e/before_sme_mend.py, before_first/.
 - tsathoggua seen in the game 10:05: fine.
+- serpent_man:eldritch seen in the game 11:05: plates read by lantern and moon (sme_old_before_after.png).

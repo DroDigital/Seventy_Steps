@@ -2,7 +2,8 @@
 What is mended of the picture a generator made for a person before they wear it (dress.py, tools/player/body/dressed.py). Every picture is worn as it came,
 byte for byte, but for four with a fault of the generator's own that anyone would see: the weave of Nathaniel's coat runs out on its back and its sides and
 leaves pale smears, Kuranes's robe has a fold drawn black, Carter's hair is plum, and the investigator's boots are brown leather in front and grey behind, his
-belt nearly the grey of his coat, and his left side is lit blue, hat and all. It is done on the picture itself, at its full size, and only there (docs/FIGURE_MODELS.md; public/people/CREDITS.md names them).
+belt nearly the grey of his coat, his buttons and his buckle dull as the cloth they are on, his coat blotted, and his left side is lit blue, hat and all. It is done on the
+picture itself, at its full size, and only there (docs/FIGURE_MODELS.md; public/people/CREDITS.md names them).
 
     python3 -I tools/people/mend.py <name> [...] [--show out.png]      the body from behind and from the side, as the generator drew it and as it is mended
 """

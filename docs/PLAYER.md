@@ -51,7 +51,8 @@ Then `npm run check`. `PLAYWRIGHT_MODULE=… node tools/player_shots.mjs <out> t
   it lay; what was made to go on from them wears the picture of what it goes on from: the two cloths of the skirt that of the skirt they were unrolled from, a cuff that of the sleeve it is turned back from, a thigh that
   of the trouser leg below it. What he has no likeness of there (the gloves, the lining, the strap and satchel, the holster, the brass and the iron) is painted by `surface.py` in the file's own patches, in the colours of the Studio's
   leathers and with the grain of its own: 29 % of him. His forms and his sheen stay on the pages made for them: the file says beside each corner where it lay there (`was`). `tools/people/mend.py` first takes the blue light off his left side (coat and
-  trousers one grey, the hat one brown felt) and makes his belt and boots one brown leather.
+  trousers one grey, the hat one brown felt), calms the blots of the coat, makes his belt and boots one brown leather and his scarf the deeper red he has always worn, and gives his buttons, his buckle and its keeper, which
+  the generator drew as dull as the cloth, the brass of his satchel's.
 - Where the file cannot be read he is drawn from its coarsest level cut at the joints, baked with his parts.
 
 What he carries is modelled in code: `model_arms.py` (the five weapons; the sword-cane as a stick and as a drawn blade), `model_revolver.py`, `model_gear.py` (the flask, and what the left hand takes
