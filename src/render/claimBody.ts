@@ -64,7 +64,7 @@ const NODES = [30, 16, 11, 9] as const; // along a line of each level
 const KIN = [0, 6, 3, 0] as const; // how many a line of a level carries (the limbs' own number stands above)
 const DENSER = 1.4; // how much closer together a line's nodes lie toward its end, where it curls
 
-/** Floats to a node, as it is handed over: where (3), how thick; which way it runs there (3), how far its line has opened; how far along its line (0..1), its level, a number of its line's own, how far from the point along all that carry it. */
+/** Floats to a node, as it is handed over: where (3), how thick; which way it runs there (3), how far it has turned to him; how far along its line (0..1), its level, a number of its line's own, how far from the point along all that carry it. */
 export const NODE = 12;
 
 /** Floats to a tip: where (3), how far its line has turned to him; a number of its own, its level, how thick its line is, when it stirs. */
@@ -344,7 +344,7 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
     const ez = place[end + 2]! - gone;
     const away = Math.hypot(ex, ey, ez) || 1;
     const thick = now.swell * l.radius * (1 + (l.great - 1) * now.close);
-    const opened = ease((now.open * 1.8 - l.late) / 0.8);
+    const start = at;
     for (let i = 0; i < l.count; i++) {
       const j = (l.first + i) * 3;
       const left = (1 - u[i]!) * l.length;
@@ -372,12 +372,24 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       drawn[at + 4] = wx * reach;
       drawn[at + 5] = wy * reach;
       drawn[at + 6] = wz * reach;
-      drawn[at + 7] = opened;
+      drawn[at + 7] = sees;
       drawn[at + 8] = u[i]!;
       drawn[at + 9] = l.level;
       drawn[at + 10] = l.seed;
       drawn[at + 11] = l.from + u[i]! * l.length;
       at += NODE;
+    }
+    if (now.turned > 0 && now.turned < 1) { // while it turns, one part of it is farther round than the next: its way is the way from node to node
+      for (let i = 0; i < l.count; i++) {
+        const a = start + Math.max(0, i - 1) * NODE;
+        const b = start + Math.min(l.count - 1, i + 1) * NODE;
+        const k = start + i * NODE;
+        const gap = i + 1 < l.count ? u[i + 1]! - u[i]! : u[i]! - u[i - 1]!;
+        const per = gap / (u[Math.min(l.count - 1, i + 1)]! - u[Math.max(0, i - 1)]!);
+        drawn[k + 4] = (drawn[b]! - drawn[a]!) * per;
+        drawn[k + 5] = (drawn[b + 1]! - drawn[a + 1]!) * per;
+        drawn[k + 6] = (drawn[b + 2]! - drawn[a + 2]!) * per;
+      }
     }
     const e = n * TIP;
     tips[e] = ex;

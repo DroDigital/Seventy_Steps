@@ -58,7 +58,7 @@ attribute vec4 bKind;
 ${TOLD}
 uniform float uWide;
 varying vec4 vAt; // across (pixels), half its breadth (pixels), how far along its line, how far from the point along all that carry it
-varying vec4 vWhat; // its level, its line's own number, how far off, how far its line has opened
+varying vec4 vWhat; // its level, its line's own number, how far off, how far it has turned to him
 varying vec2 vLit; // which way across it the point lies, and how much of it is seen end-on
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -80,7 +80,7 @@ void main() {
   float wide = uWide > 0.0 ? px * uWide + 2.0 : max(px, 0.35) + 0.8;
   gl_Position = projectionMatrix * vec4(v + across * corner.y * wide / uLens.x * -v.z, 1.0);
   vAt = vec4(corner.y * wide, px, mix(aKind.x, bKind.x, s), mix(aKind.w, bKind.w, s));
-  vWhat = vec4(aKind.y, aKind.z, length(v) / unit, aWay.w);
+  vWhat = vec4(aKind.y, aKind.z, length(v) / unit, mix(aWay.w, bWay.w, s));
   vec3 point = (uBody * vec4(uRoot, 1.0)).xyz;
   vLit = vec2(dot(across, normalize(point - v)), 1.0 - end);
 }
@@ -92,7 +92,8 @@ varying vec4 vWhat;
 varying vec2 vLit;
 ${NOISE}
 void main() {
-  float x = vAt.x, px = max(vAt.y, 0.06);
+  float gathers = 4.0 * vWhat.w * (1.0 - vWhat.w) * smoothstep(0.1, 1.0, vAt.z); // the light of a star runs out along its line, and back into it
+  float x = vAt.x, px = max(vAt.y, 0.06 + 0.4 * gathers);
   float there = clamp(min(x + 0.5, px) - max(x - 0.5, -px), 0.0, 1.0); // the share of this pixel it covers
   if (there <= 0.002) discard;
   float body = smoothstep(1.0, 3.0, px) * uSolid; // 0: a hair; 1: one sees that it is a body
@@ -106,7 +107,7 @@ void main() {
   vec3 own = mix(uFarHue, uOutHue, smoothstep(uZone.x - uZone.y, uZone.x + uZone.y, vAt.w + 22.0 * (press - 0.85)));
   // a hair of light; and a thick one is a skein of them
   float skein = mix(1.0, (0.25 + 1.1 * lineNoise(vec2(q * 3.6 + vWhat.y * 61.0, vAt.w * 0.085)) * lineNoise(vec2(q * 1.5 - vWhat.y * 23.0, vAt.w * 0.05)) * 1.9) * (0.45 + 0.55 * sqrt(max(1.0 - q * q, 0.0))), smoothstep(0.8, 2.2, px));
-  vec3 hair = own * (lamp + 0.6 * run + 0.16 * tip + 0.5 * beat) * press * skein * mix(0.4, 1.0, far);
+  vec3 hair = own * (lamp + 0.6 * run + 0.16 * tip + 0.5 * beat + 0.9 * gathers) * press * skein * mix(0.4, 1.0, far);
   // a body: one looks into it, and there is the night (shaders/claimAir.ts); the light behind it wraps its edge, most on the side that the point is on; something runs in it
   float round_ = sqrt(max(1.0 - q * q, 0.0));
   float edge = exp(-(1.0 - abs(q)) * max(px, 1.0) / (0.7 + 0.1 * px));
@@ -162,7 +163,7 @@ void main() {
 
 export const CLAIM_TIPS_FRAG = /* glsl */ `${LAID}${TOLD}
 uniform vec3 uStarHue; // a star's own colour
-uniform vec2 uFew; // how many of them are left (0..1), and the clock they twinkle by
+uniform vec3 uFew; // how many of them are left (0..1), the clock they twinkle by, and how much they do
 varying vec2 vOff;
 varying vec3 vStar;
 void main() {
@@ -177,6 +178,8 @@ void main() {
   float gathers = 4.0 * vStar.x * (1.0 - vStar.x); // as a line runs into its tip, all its light does
   float light = (core * (mix(0.14, 0.24, looks) + 0.86 * own + 0.5 * gathers) + glow * (1.0 + 2.0 * gathers)) * mix(0.75, 1.1, looks) * uHow.w * here;
   if (light <= 0.002) discard;
+  float low = 0.5 + 0.5 * sin(uFew.y * (2.1 + 5.0 * fract(vStar.y * 13.7)) + vStar.y * 91.0);
+  light *= 1.0 - uFew.z * (0.35 + 0.5 * fract(vStar.y * 3.3)) * low * low;
   outLight = vec4(hue * light, core * 0.4 * here);
   outKind = vec4(0.0, 0.0, 0.0, core * 0.4 * here);
 }

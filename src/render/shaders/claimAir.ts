@@ -29,6 +29,12 @@ float claimHush(vec3 d) {
   return mix(hush, 1.6, textureLod(tClaimKind, gl_FragCoord.xy * uClaim.zw, 0.0).r * uClaim.x);
 }
 
+// however much light comes together, it stays a colour: it nears three quarters and never gets there
+vec3 claimHeld(vec3 light) {
+  float most = max(light.r, max(light.g, light.b));
+  return light * (most > 0.4 ? (0.4 + 0.34 * (1.0 - exp((0.4 - most) / 0.34))) / most : 1.0);
+}
+
 // the light that finds its way between the limbs: how open it is from here to the point
 float claimShafts(vec2 at) {
   vec2 to = (uClaimAt.xy - at) * 0.94 / 16.0;
@@ -77,6 +83,6 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   float cover = clamp(clouds.a, 0.0, 1.0);
   float thin = cover * pow(1.0 - cover, 0.8) * 2.0;
   vec3 cloud = clouds.rgb * mix(vec3(1.0), uClaimSky, uClaim.x) + uClaimLight * uClaim.x * shafts * (thin * exp(-a * 1.5) + cover * 0.12 * exp(-a * 0.8));
-  return mix(col * (1.0 - cover) + cloud, col, min(kind.g, 1.0));
+  return mix(claimHeld(col * (1.0 - cover) + cloud), col, min(kind.g, 1.0));
 }
 `;

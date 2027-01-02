@@ -119,7 +119,7 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
         fades(body);
         const rows = told.map(({ who, line }) => {
           const row = box(all, 'fate');
-          row.append(personIcon(who));
+          row.append(personIcon(who, 64));
           box(row, '', story(line));
           return row;
         });

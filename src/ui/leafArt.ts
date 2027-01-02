@@ -293,18 +293,18 @@ function stillOf(name: string, of: () => Exhibit, w: number, h: number, dark = f
 export const personArt = (id: string): LeafArt => {
   const body = placePerson(id)?.body;
   if (body?.kind === 'creature') return { kind: 'beast', key: body.of };
-  return body?.kind === 'none' ? sign('sound') : body?.kind === 'light' ? sign('light') : { kind: 'person', id };
+  return body?.kind === 'none' ? sign('pair') : body?.kind === 'light' ? sign('echo') : { kind: 'person', id };
 };
 
 /** Someone's face, small, before what they have asked; of one who is shut in, their door. */
-export function personIcon(id: string): HTMLElement {
+export function personIcon(id: string, size = 42): HTMLElement {
   const body = placePerson(id)?.body.kind;
-  if (body === 'none') return mark('sound'); // (who is only heard, and who is only a light: a stranger's face stood for them)
-  if (body === 'light') return mark('light');
+  if (body === 'none') return mark('pair'); // (who is only heard, and who is only a light: a stranger's face stood for them)
+  if (body === 'light') return mark('echo');
   const art = personArt(id);
-  if (art.kind === 'beast') return beastIcon(art.key, 42);
+  if (art.kind === 'beast') return beastIcon(art.key, size);
   if (!canShow()) return mark(signOfPerson(id));
-  const face = stillOf(`person|${id}`, () => person(id, 'face'), 42, 42);
+  const face = stillOf(`person|${id}`, () => person(id, 'face'), size, size);
   face.classList.add('face');
   return face;
 }
