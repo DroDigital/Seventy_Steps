@@ -35,6 +35,13 @@ creature wears the generator's own picture. It is all done; you say where it is 
 - Look at the eyes: each creature's glint of light (`src/data/eyeLights.ts`) must sit on the painted eye, not beside or before it.
 - Where a place looks as if a picture was drawn out, or a small hard-edged island of another colour lies on the skin, say exactly where: there is a tool for each.
 
+## For the last run (lanes that begin with `end_`)
+- These are the forms dressed or mended after the two runs before (54 forms, all "better: yes"). Say whether each is good enough to hand to the author.
+- A dark red square in a sheet means that no picture was taken from that side: some forms have only the front and the distance of play. Judge the other sides unlit with see.py.
+- Twelve of the palest bodies (Charles Le Sorcier, pickman, innsmouth_hybrid, moon_beast, nug, gyaa_yothn, ghast, lilith, bokrug, shub_niggurath, flying_polyp:boss, beast_in_the_cave) had come out a step duller than the
+  old ones at their brightest by lantern, and now have their high lights opened (`PICTURE_GLEAM`, `PALEST_SHOULDER` in `src/data/creatureFx.ts`). Look whether each is as bright as the old one now, AND whether it keeps its form in the
+  brightest places (no flat white patch where the old one or the unlit picture has folds).
+
 ## How to judge
 Say what you SEE before you say what it means. For each fault: where on the body, in which picture, what it looks like, why it is a fault (which of the five above), what you think causes it (look unlit: is it in the
 generator's picture, in a patch of code, in the light, in the tone of the realm?), and the least that would mend it. Weigh it: `must` (a player would see it in a fight, or it is worse than the old one, or it contradicts the tale in words you can quote),

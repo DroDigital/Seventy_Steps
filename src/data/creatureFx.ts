@@ -138,6 +138,7 @@ export const PICTURE_GLEAM: Readonly<Record<string, number>> = {
     bokrug: 0.4,
     shub_niggurath: 0.4,
     flying_polyp_boss: 0.4,
+    beast_in_the_cave: 0.6,
   }),
 };
 export const PALEST_SHOULDER: readonly [from: number, most: number] = [0.8, 1.3];
