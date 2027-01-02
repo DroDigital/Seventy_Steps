@@ -2,7 +2,7 @@
  * The sea's surface (round 30, moved here round 55 so the simulation may read it): a handful of wind waves of different lengths, heading
  * different ways, each with the sharp crest and broad trough of a real swell (h = A·exp(sin φ − 1)). One table, read three ways: the shader sums
  * them to lift the water and light it (render/seaWaves.ts writes the GLSL), a thing standing in the sea rides the water it is in
- * (render/tentacles.ts), and a body that falls into it meets it where it is (systems/waterFall.ts). Pure.
+ * (render/sights/arms.ts), and a body that falls into it meets it where it is (systems/waterFall.ts). Pure.
  */
 
 export interface Wave {
