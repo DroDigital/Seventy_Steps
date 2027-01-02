@@ -53,7 +53,7 @@ TOES = V(0.0, -0.106, 0.072)  # from a fetlock to the tip of its hoof
 
 
 def frame():
-    return Frame(J, TAIL, poles={'foot': (0.16, 0.10, 1.0), 'paw': (0.10, 0.05, -1.0)}, either=True)
+    return Frame(J, TAIL, poles={'foot': (0.16, 0.10, 1.0), 'paw': (0.10, 0.05, -1.0)}, either=True, lets=34.0)
 
 
 BEAM = [(0.032, 1.226, 0.606), (0.050, 1.270, 0.588), (0.096, 1.345, 0.556), (0.150, 1.420, 0.548), (0.184, 1.490, 0.584), (0.180, 1.540, 0.650), (0.150, 1.566, 0.722), (0.112, 1.574, 0.782)]
@@ -332,13 +332,22 @@ def shifts(s, f, at, foot, n=52):
     s.add(foot, (0.0, 0.030, 0.012), k).add('heel' + foot, (16.0, 0, 0), k).add('roll' + foot, (26.0, 0, 0), k)
 
 
+STANDS = (('pawL', 0.055), ('pawR', -0.040), ('footL', -0.085), ('footR', 0.050))  # no two of its feet side by side: as it came to stand
+
+
+def stood(s):
+    for foot, z in STANDS:
+        s.add(foot, (0.0, 0.0, z))
+    return s
+
+
 STAND = 900
 ABOUT = [(0, (3, 6, 0)), (120, (-30, 4, 0)), (260, (-22, 10, 2)), (380, (16, 8, 0)), (520, (52, 2, -2)), (660, (40, 8, 0)), (770, (6, 12, 0))]
 
 
 def stand(f):
     """Between two mouthfuls: her head half up, chewing, her ears each by itself, and a look about."""
-    s = Stance()
+    s = stood(Stance())
     u = f / STAND
     breath(s, f, STAND, 10, 1.6)
     at, before = looks(f, STAND, ABOUT, 22), looks(f + 5, STAND, ABOUT, 34)
@@ -416,7 +425,7 @@ WATCHED = [(0, (0, -2, 0)), (190, (5, -5, 0)), (330, (-4, -1, 2)), (480, (2, -6,
 
 def alert(f):
     """Up with her head as high as it goes, both ears at it, one foot not quite put down, and not a hair moves but her nose."""
-    s = Stance()
+    s = stood(Stance())
     breath(s, f, ALERT, 9, 0.7)
     at, before = looks(f, ALERT, WATCHED, 7), looks(f + 3, ALERT, WATCHED, 12)
     turn_to(s, at, before)
@@ -436,7 +445,7 @@ STAMP = 96
 
 def stamp(f):
     """A fore foot drawn up high and struck down, hard, and again: the others know what it is."""
-    s = Stance()
+    s = stood(Stance())
     breath(s, f, STAMP, 1, 0.8)
     s.add('neck', (-9.0, 0, 0)).add('neck2', (-9.0, 0, 0)).add('chest', (-2.0, 0, 0)).add('hips', (-1.0, 0, 0)).add('at', (0.0, 0.006, -0.010)).add('ears', (6.0, -12.0, 0.0)).add('look', (0.0, -2.0, 0.0))
     for at, far in ((6, 1.0), (50, 0.8)):
@@ -455,7 +464,7 @@ def _walk(f, n, strides):
     """At a walk, each foot put down as if the ground might speak: the hind foot where the fore one was, the head going with it."""
     p, u = f / n * strides, f / n
     s = Stance()
-    hind, fore = Step(0.63, 0.048, 24, 16, 30, -0.020), Step(0.61, 0.050, 14, 30, 40, 0.095)
+    hind, fore = Step(0.63, 0.048, 24, 16, 30, -0.020), Step(0.61, 0.046, 12, 10, 34, 0.080)
     pace = WALK[2] * WALK[1] / 60
     for foot, at, how in (('footL', 0.0, hind), ('pawL', 0.25, fore), ('footR', 0.5, hind), ('pawR', 0.75, fore)):
         goes(s, foot, p - at, how, pace)

@@ -67,9 +67,10 @@ def clay():
     # the hind leg: the thigh a slab that lies along the belly, the long shank, the sinew, the foot like a ski
     hip, knee, heel, ball = (V(*J[k]) for k in ('thighL', 'shinL', 'hockL', 'footL'))
     half.cone('thighL', hip + V(0.006, -0.010, -0.015), knee + V(-0.018, 0.004, -0.040), 0.128, 0.078, k=0.045, squash=(0.56, 1.0), across=V(1, 0, 0))
-    half.cone('thighL', hip + V(0.014, -0.060, -0.030), knee + V(-0.014, -0.066, -0.080), 0.090, 0.058, k=0.040, squash=(0.58, 1.0), across=V(1, 0, 0))
+    half.cone('thighL', hip + V(0.012, -0.050, -0.014), knee + V(-0.014, -0.062, -0.076), 0.082, 0.056, k=0.040, squash=(0.58, 1.0), across=V(1, 0, 0))
     half.ball('shinL', knee + V(-0.006, -0.006, -0.006), (0.040, 0.050, 0.046), k=0.030)
     half.cone('shinL', knee + V(-0.006, -0.020, -0.030), heel + V(0.002, 0.040, 0.026), 0.0590, 0.0240, k=0.030, squash=(0.78, 1.0), across=V(1, 0, 0))
+    half.cone('shinL', knee + V(-0.005, -0.062, -0.098), heel + V(0, 0.120, 0.050), 0.0520, 0.0280, k=0.040, squash=(0.80, 1.0), across=V(1, 0, 0))  # (the calf, which fills what the ham leaves as the knee is bent)
     half.cone('shinL', knee + V(-0.004, -0.110, -0.130), heel + V(0, 0.020, -0.014), 0.0330, 0.0150, k=0.022)
     half.ball('hockL', heel + V(0, 0.000, -0.010), (0.0230, 0.0270, 0.0280), k=0.014)
     half.cone('hockL', heel + V(0, -0.006, 0.000), ball + V(0, 0.012, 0.000), 0.0300, 0.0270, k=0.016, squash=(1.05, 0.90), across=V(1, 0, 0))
@@ -261,7 +262,7 @@ def crouched(s, k=1.0):
     """Down on its hands: the haunches the highest of it."""
     s.add('hips', (62.0, 0, 0), k).add('spine', (12.0, 0, 0), k).add('chest', (-4.0, 0, 0), k).add('neck', (20.0, 0, 0), k).add('at', (0.0, -0.045, -0.080), k)
     for side, m in (('L', 1.0), ('R', -1.0)):
-        s.add('paw' + side, (m * 0.012, -0.508, 0.105), k).add('rollpaw' + side, (-34.0, 0, 0), k).add('heelpaw' + side, (-14.0, 0, 0), k)
+        s.add('paw' + side, (m * 0.012, -0.508, 0.086), k).add('rollpaw' + side, (-34.0, 0, 0), k).add('heelpaw' + side, (-14.0, 0, 0), k)
     return s
 
 
@@ -294,10 +295,11 @@ def _walk(f, n, strides):
     crouched(s)
     pace = WALK[2] * WALK[1] / 60
     for side, m in (('L', 1.0), ('R', -1.0)):
-        ff.step(s, 'foot' + side, p, ff.Step(0.60, 0.050, 24, 6, 22, 0.02), pace)
-        ff.step(s, 'paw' + side, p - 0.50 - 0.03 * (m < 0), ff.Step(0.58, 0.050, 10, 24, 30, 0.00), pace)
-    over = small.swing((q - 0.58) / 0.44)  # (the feet off the ground: borne by hands and tail)
-    s.add('at', (0.0, 0.120 * over + 0.010, 0.020 * np.sin(TAU * q))).add('hips', (7.0 * over, 0, 0)).add('spine', (-5.0 * over, 0, 0)).add('neck', (-10.0, 0, 0)).add('look', (5.0 * wander(u, 0.3), 26.0 + 5.0 * np.sin(TAU * q), 0))
+        ff.step(s, 'foot' + side, p, ff.Step(0.62, 0.050, 24, 6, 22, 0.02), pace)
+        ff.step(s, 'paw' + side, p - 0.585 - 0.03 * (m < 0), ff.Step(0.44, 0.045, 10, 24, 30, -0.170), pace)  # (its arms are short: they bear it only while its shoulders go over them)
+    over = small.swing((q - 0.60) / 0.43)  # (the feet off the ground: borne by hands and tail, the haunches heaved up and the shoulders kept down)
+    s.add('at', (0.0, 0.092 * over + 0.010, 0.020 * np.sin(TAU * q))).add('hips', (15.0 * over, 0, 0)).add('spine', (-1.0 * over, 0, 0)).add('neck', (-10.0 - 9.0 * over, 0, 0))
+    s.add('look', (5.0 * wander(u, 0.3), 26.0 + 5.0 * np.sin(TAU * q), 0))
     hears(s, f, ((30, 'L', 60, 60), (140, 'R', 70, 50)))
     return drape(s, [-62 + 22.0 * (1 - over), -50 + 16.0 * (1 - over), -24, -6, 0])
 

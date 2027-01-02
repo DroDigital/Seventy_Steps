@@ -45,8 +45,10 @@ import { createWorldGame } from '../../src/systems/game';
 import { nestsOf } from '../../src/world/haunts';
 import { drinkPlacesBy } from '../../src/world/drinkPlaces';
 import { herdsIn } from '../../src/world/herds';
+import { roadsAbout } from '../../src/world/plantSheet';
 import { roundsBy } from '../../src/world/rounds';
 import type { Level } from '../../src/world/planting';
+import { sightClear } from '../../src/world/wayClear';
 import { strandAt, surface } from '../../src/world/terrain';
 import { chunkOf, realmAt, regionRect } from '../../src/world/worldMap';
 import { SCAN_KINDS } from '../../src/data/groundScans';
@@ -243,6 +245,8 @@ export interface LifeShot {
   which: number;
   /** Metres the investigator stands from it, and the lens (0: the lens is the game's own, behind him); degrees about it. */
   from: number; away: number; round: number;
+  /** He stands on the nearest way it can be seen from (and not `from` metres off); and he looks so many degrees beside it, or the game's own lens has him before it. */
+  road: boolean; aside: number;
   /** The picture at which it takes fright, as of somebody coming (below 0: never). */
   fright: number;
   /** Which of a company, from its middle out; metres over it the lens is (below 0: as far off as it is, so high), and how far over it that looks. */
@@ -255,6 +259,21 @@ export interface LifeShot {
   does: string;
   /** Metres from the water it is then, if it is on its way. */
   along: number;
+}
+
+/** The place on the ways about a spot that is nearest to it of those it is in sight from. */
+function wayBy(spot: { x: number; z: number }): { x: number; z: number; far: number } | undefined {
+  let best: { x: number; z: number; far: number } | undefined;
+  const segs = new Set([-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => roadsAbout(chunkOf(spot.x) + i, chunkOf(spot.z) + j))));
+  for (const { a, b } of segs) {
+    const n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / 2));
+    for (let k = 0; k <= n; k++) {
+      const [x, z] = [a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n];
+      const far = Math.hypot(x - spot.x, z - spot.z);
+      if (far < (best?.far ?? 110) && sightClear(x, z, spot.x, spot.z)) best = { x, z, far };
+    }
+  }
+  return best;
 }
 
 /** A small life where it keeps, as the game would have it live: `s` says the light and how many pictures, `want` which and from where. */
@@ -293,7 +312,8 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
   let told: unknown;
   let kept: Life | undefined;
   try {
-    const at = [spot.x + Math.sin(a) * want.from, spot.z + Math.cos(a) * want.from, a / D + 180] as const;
+    const by = want.road ? wayBy(spot) : undefined;
+    const at = by ? [by.x, by.z, Math.atan2(spot.x - by.x, spot.z - by.z) / D + want.aside] as const : [spot.x + Math.sin(a) * want.from, spot.z + Math.cos(a) * want.from, a / D + 180 + want.aside] as const;
     const got = await shoot({ ...s, at, gap: 0 }, (f, v) => {
       seen = v;
       if (!f) run(3);
@@ -316,7 +336,7 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
         shy.startle = 0;
       }
       if (f) run(s.gap / 1000);
-      told = { x: l.x - r.x0, z: l.z - r.z0, of: spots.length, mode: l.mode, company: about().length };
+      told = { x: l.x - r.x0, z: l.z - r.z0, of: spots.length, far: Math.hypot(l.x - at[0], l.z - at[1]), mode: l.mode, company: about().length };
       if (!want.away) return;
       const mid = want.middle ? { x: about().reduce((m, q) => m + q.nest.x, 0) / about().length, y: l.nest.y, z: about().reduce((m, q) => m + q.nest.z, 0) / about().length } : want.holds ? l.nest : l;
       const over = want.over < 0 ? want.away * 0.16 + 0.15 : want.over;

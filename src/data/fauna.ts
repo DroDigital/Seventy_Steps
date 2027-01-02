@@ -64,7 +64,7 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   // The companies of the ground, each of its own realm (2027-01-01: docs/FAUNA_REALMS.md).
   rabbit: { habit: 'herd', size: 0.36, speed: 5.6, reach: 0, startle: 7, watch: 14, pace: 0.8, flight: 3.2, zig: [0.75, 5.2], cry: 'scurry' },
   rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6, cry: 'scurry', says: 'rabbit' },
-  fox: { habit: 'round', size: 0.6, speed: 5.4, reach: 0, startle: 8.5, watch: 18, pace: 1.95, flight: 7, cry: 'bay', idle: 75, carries: 80 },
+  fox: { habit: 'round', size: 0.6, speed: 5.4, reach: 0, startle: 6.5, watch: 17, pace: 1.95, flight: 7, cry: 'bay', idle: 75, carries: 80 },
   heron: { habit: 'herd', size: 0.68, speed: 5.4, reach: 0, startle: 8, watch: 18, pace: 0.21, goes: 'flies', flight: 9, climb: [1.15, 0.12], turns: 0.8, rests: ['sit', 'sit', 'graze'], feeds: [16, 46], cry: 'croak', idle: 110, carries: 40 },
   bullfrog: { habit: 'herd', size: 0.2, speed: 2.2, reach: 0, startle: 4.2, watch: 9.5, goes: 'dives', rests: ['pipe'], spreads: 0.3, leap: { long: 0.95, takes: 0.5, enters: 0.84 }, back: { beyond: 20, after: [12, 34] }, cry: 'croak', sings: 0.6 },
   crab: { habit: 'herd', size: 0.34, speed: 1.5, reach: 0, startle: 2.5, watch: 5.5, pace: 0.32, goes: 'digs', digs: 1.05, sidles: true, dares: true, rests: ['graze', 'graze', 'sit'], spreads: 0.3, back: { beyond: 17, after: [10, 32] }, cry: 'scurry' },
@@ -76,10 +76,10 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   pigeon: { habit: 'herd', size: 0.34, speed: 7.2, reach: 0, startle: 4.6, watch: 8, pace: 0.5, goes: 'flies', flight: 7, climb: [3.4, 0.5], turns: 4, rests: ['graze', 'graze', 'graze', 'sit', 'bow'], feeds: [2, 9], cry: 'flutter', idle: 55, carries: 18 },
   magah: { habit: 'perch', size: 0.5, speed: 5.4, reach: 0, startle: 3.6 }, // (lives by rules of its own: render/wonders/magah.ts)
   penguin: { habit: 'herd', size: 0.8, speed: 1, reach: 0, startle: 0 }, // (so does this one: render/wonders/penguins.ts)
-  deer: { habit: 'herd', size: 1.3, speed: 9, reach: 0, startle: 17, watch: 31, pace: 1.05, flight: 5.4, far: 96, cry: 'bay' },
-  deer_buck: { habit: 'herd', size: 1.7, speed: 9.4, reach: 0, startle: 17, watch: 31, pace: 1.1, flight: 5.4, far: 96, cry: 'bay', says: 'deer' },
-  deer_young: { habit: 'herd', size: 1, speed: 8.6, reach: 0, startle: 17, watch: 31, pace: 0.95, flight: 5.4, far: 96, cry: 'bay', says: 'deer' },
-  kangaroo: { habit: 'herd', size: 1.4, speed: 8.6, reach: 0, startle: 30, watch: 52, pace: 0.55, flight: 7.2, far: 130, cry: 'bay' },
+  deer: { habit: 'herd', size: 1.3, speed: 9, reach: 0, startle: 13, watch: 27, pace: 1.05, flight: 5.4, far: 96, cry: 'bay' },
+  deer_buck: { habit: 'herd', size: 1.7, speed: 9.4, reach: 0, startle: 13, watch: 27, pace: 1.1, flight: 5.4, far: 96, cry: 'bay', says: 'deer' },
+  deer_young: { habit: 'herd', size: 1, speed: 8.6, reach: 0, startle: 13, watch: 27, pace: 0.95, flight: 5.4, far: 96, cry: 'bay', says: 'deer' },
+  kangaroo: { habit: 'herd', size: 1.4, speed: 8.6, reach: 0, startle: 19, watch: 38, pace: 0.55, flight: 7.2, far: 130, cry: 'bay' },
   // The Dreamlands' (data/drinkers.ts): two tons of shyness, and her young one.
   buopoth: { habit: 'drinks', size: 3, speed: 4.9, reach: 0, startle: 20, watch: 33, pace: 0.8, far: 125, cry: 'bay', idle: 48, carries: 70 },
   buopoth_young: { habit: 'drinks', size: 1.5, speed: 4.9, reach: 0, startle: 20, watch: 33, pace: 0.8, far: 125 },

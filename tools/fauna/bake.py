@@ -237,6 +237,15 @@ def drawn(p, tris, uv, tex, n, yaw, pitch, size, across=None, line=None, ground=
     return Image.fromarray(im)
 
 
+def rounded(lod, p):
+    """The normals of a level as it is posed, its charts' seams closed: as the game draws it, which has them from the whole mesh."""
+    _, one = np.unique(np.round(lod['pos'], 5), axis=0, return_inverse=True)
+    one = one.reshape(-1)
+    whole = np.zeros((one.max() + 1, 3))
+    whole[one] = p
+    return mo.normals(whole, one[lod['tris']])[one]
+
+
 def sheet(out, lod, tex, sk, solved, at, grounded, coats):
     """Moments of its clips side by side, to look at: `at` [(clip, frame, how the eye looks (yaw, pitch), and the coat if not the first)]."""
     from PIL import ImageDraw
@@ -254,7 +263,7 @@ def sheet(out, lod, tex, sk, solved, at, grounded, coats):
                 of = (lod['bi'][:, k] == i) & (lod['bw'][:, k] > 0)
                 if of.any():
                     p[of] += lod['bw'][of, k][:, None] * (turned_all(wq[i], lod['pos'][of] - sk.head[i]) + wp[i])
-        tile = drawn(p, lod['tris'], lod['uv'], coats[coat[0]] if coat else tex, mo.normals(p, lod['tris']), yaw, pitch, size, across, line, grounded)
+        tile = drawn(p, lod['tris'], lod['uv'], coats[coat[0]] if coat else tex, rounded(lod, p), yaw, pitch, size, across, line, grounded)
         ImageDraw.Draw(tile).text((6, 4), f'{name} {f}', fill=(20, 20, 60))
         tiles.append(tile)
     cols = 5

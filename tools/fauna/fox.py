@@ -99,7 +99,7 @@ def clay():
     half.cone('shinL', knee + V(-0.001, -0.004, -0.006), heel + V(0, 0.006, 0.008), 0.0285, 0.0112, k=0.016, squash=(0.80, 1.0), across=V(1, 0, 0))
     half.cone('shinL', knee + V(0, -0.034, -0.052), heel + V(0, 0.006, -0.005), 0.0130, 0.0066, k=0.010)
     half.ball('hockL', heel + V(0, 0.002, -0.003), (0.0098, 0.0120, 0.0110), k=0.007)
-    half.cone('hockL', heel, toe + V(0, 0.010, -0.004), 0.0102, 0.0102, k=0.007, squash=(0.88, 1.0), across=V(1, 0, 0))
+    half.cone('hockL', heel, toe + V(0, 0.010, -0.004), 0.0114, 0.0112, k=0.007, squash=(0.88, 1.0), across=V(1, 0, 0))
     half.ball('footL', toe + V(0, 0.000, 0.004), (0.0165, 0.0135, 0.0215), k=0.008)
     # the fore leg: the blade under the skin, the arm, the elbow, the long thin bone
     sh, el, wr, pw = (V(*J[n]) for n in ('armL', 'foreL', 'wristL', 'pawL'))
@@ -107,8 +107,8 @@ def clay():
     half.cone('armL', sh + V(0, 0, -0.004), el + V(-0.002, 0.010, 0.010), 0.0370, 0.0260, k=0.026, squash=(0.66, 1.0), across=V(1, 0, 0))
     half.cone('foreL', el + V(-0.001, 0.004, 0.000), el + V(-0.001, -0.050, 0.004), 0.0208, 0.0140, k=0.018, squash=(0.80, 1.0), across=V(1, 0, 0))
     half.cone('foreL', el + V(-0.001, -0.040, 0.003), wr, 0.0146, 0.0108, k=0.010, squash=(0.86, 1.0), across=V(1, 0, 0))
-    half.ball('wristL', wr + V(0, -0.002, 0.001), (0.0112, 0.0150, 0.0118), k=0.010)
-    half.cone('wristL', wr, pw + V(0, 0.010, -0.003), 0.0104, 0.0110, k=0.006)
+    half.ball('wristL', wr + V(0, -0.002, 0.001), (0.0122, 0.0155, 0.0128), k=0.010)
+    half.cone('wristL', wr, pw + V(0, 0.010, -0.003), 0.0120, 0.0122, k=0.006)
     half.ball('pawL', pw + V(0, 0.001, 0.003), (0.0172, 0.0140, 0.0215), k=0.008)
     for foot, at in (('footL', toe), ('pawL', pw)):
         for side, far in ((-0.0106, 0.0225), (-0.0038, 0.0290), (0.0038, 0.0290), (0.0106, 0.0225)):
@@ -211,7 +211,7 @@ def paint(s):
     lips = np.abs(y - 0.4025 + 0.10 * (z - 0.300)) < 0.0011
     rgb = mix(rgb, (0.07, 0.055, 0.05), 0.80 * np.maximum(head, s.on('jaw')) * lips * ramp(0.292, 0.308, z) * (np.abs(x) > 0.0035))  # (its mouth)
     for m in (1.0, -1.0):
-        rgb = almond(rgb, s, (m * (EYE[0] + 0.0052), EYE[1], EYE[2] + 0.0022), (-m * 0.62, -0.42, 0.66), 0.0084, 0.0055, iris=(0.47, 0.30, 0.075), lid=(0.050, 0.038, 0.034), pupil=(0.50, 0.86), rim=0.50, corner=1.2)
+        rgb = almond(rgb, s, (m * (EYE[0] + 0.0052), EYE[1], EYE[2] + 0.0022), (-m * 0.62, -0.42, 0.66), 0.0088, 0.0051, iris=(0.385, 0.215, 0.060), lid=(0.050, 0.038, 0.034), pupil=(0.66, 0.92), rim=0.32, corner=1.5)
     return rgb
 
 
@@ -233,12 +233,17 @@ def brush_(s, aside, up, sway=0.0, f=0.0, period=90.0, lag=0.55):
 HANGS = ((0, 0, 0, 0, 0), (-40, -52, -54, -44, -30))
 
 
+STANDS = (('pawL', 0.020), ('pawR', -0.017), ('footL', -0.032), ('footR', 0.019))  # no two of its feet side by side: as it came to stand
+
+
 def stands(f, n, hang=HANGS, sway=5.0, deep=1.0):
     u = f / n
     s = Stance()
     breath(s, f, n, round(n / 75), deep)
     brush_(s, [3 * wander(u, 0.2 + i * 0.1) for i in range(5)] if hang is HANGS else hang[0], hang[1], sway, f, n / round(n / 130))
     s.add('at', (0.0022 * wander(u, 0.6), 0.0, 0.0016 * wander(u, 1.1)))
+    for foot, z in STANDS:
+        s.add(foot, (0.0, 0.0, z))
     return s
 
 

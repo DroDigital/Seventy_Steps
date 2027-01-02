@@ -18,6 +18,7 @@
  * it (0: the game's own lens, behind him), `--round` degrees about it; at picture number `--fright` it takes fright. `--who`: which of a company, from its middle out; `--over`: the lens so many metres over it, looking
  * `--look` metres over it (for what is small and low); `--holds`: the lens stays where it was as it goes; `--middle`: it is on the middle of them all. `--comes`:
  * from picture `--fright` on he walks up to it at so many m/s, and it does of itself what it does.
+ * `--road`: he stands on the nearest way it is to be seen from, and not `--from` metres off; `--aside`: he looks so many degrees beside it (9 from a road), so that he is not before it in his own picture (`--away 0`).
  * Any subject may say for itself what the flags say for all, after a `/`: `vermont:deer:2/away=7,middle,out=deer` (`out`: a sheet of its own beside <out.png>). With `--life`, `<name>@<x>,<z>` is a wonder; `by=<x>:<z>`: the one of its kind nearest to there.
  * `--wonder`: what lives by render/wonders/ (the lice, a shoal, the dolphins; the nth nearest of them), the investigator at (x, z), the lens `--away` metres from it and `--over` over it, `--run` seconds having gone by.
  */
@@ -26,7 +27,7 @@ import { dirname } from 'node:path';
 
 const args = process.argv.slice(2);
 const out = args[0];
-const FLAGS = ['--walk', '--way', '--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--from', '--fright', '--away', '--fov', '--round', '--near', '--run', '--over', '--look', '--who', '--comes', '--yaw', '--does', '--along'];
+const FLAGS = ['--walk', '--way', '--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--from', '--fright', '--away', '--fov', '--round', '--near', '--run', '--over', '--look', '--who', '--comes', '--yaw', '--does', '--along', '--aside'];
 const all = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 let own = {}; // what the subject being taken says for itself (`/away=3,middle`, or `@away=3,middle`)
 const flag = (name, fallback) => own[name.slice(2)] ?? all(name, fallback);
@@ -67,7 +68,7 @@ if (args.includes('--alone')) {
   const [where, back, up, down, fov] = beast || thing ? [want] : rest.split(':');
   const got = beast ? await page.evaluate(([s, w]) => window.plants.life(s, w).catch((e) => ({ error: String(e.stack) })), [{ ...common, at: [0, 0, 0], back: 5.4, up: 3.1, down: 14, fov: num('--fov', 66) }, {
     region: want.split(':')[0], critter: want.split(':')[1], which: Number(want.split(':')[2]), from: num('--from', 12), away: num('--away', 5), round: num('--round', 0), fright: num('--fright', -1),
-    who: num('--who', 0), comes: num('--comes', 0), over: num('--over', -1), look: num('--look', 0.1), holds: has('--holds'), middle: has('--middle'), does: flag('--does', ''), along: num('--along', 8),
+    who: num('--who', 0), comes: num('--comes', 0), over: num('--over', -1), look: num('--look', 0.1), holds: has('--holds'), middle: has('--middle'), does: flag('--does', ''), along: num('--along', 8), road: has('--road'), aside: num('--aside', has('--road') ? 9 : 0),
   }]) : thing ? await page.evaluate(([s, w]) => window.plants.wonder(s, w).catch((e) => ({ error: String(e.stack) })), [{
     ...common, at: [...want.split('@')[1].split(':')[0].split(',').map(Number), num('--yaw', 0)], back: 5.4, up: 3.1, down: 14, fov: num('--fov', 50),
   }, {
