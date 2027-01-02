@@ -10,3 +10,5 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - blowHints 13/13 pass (waitsMarked 4). shub_stampede's hint 'roll aside' was untrue on open ground before the rule too (body too broad): now "roll in under her at the last" (4 languages).
 - mend/c2.a.jsonl = corner2 after: tsathoggua roll 148>113, dunwich roll 257 still (trace), ghat?
 - martins_beach mended: solid.ts fightDistance fades with the gap from the skin (SOLID.leans 1.5), tactics.ts draws back by the true middle distance. strike.ts/stcmp.py (40 s standing, st0 before, st2 after): hits 1659 v 1640; fewer: ephraim_waite 15>8, whisperer#eldritch 9>1, azathoth 6>1, shub 9>5.
+- v1.txt: stoneGaze, foesStrike, bossSolidPose, colossusStance all pass (276) after item 1's mends.
+- item 3 written: stance.ts strikeAt(…, who, asks) keeps turned per body+player; solid.ts isAfter(): stopped only for whom it is after. To verify: truth_code/coop.ts, fair_play/coop.ts; tests to add.
