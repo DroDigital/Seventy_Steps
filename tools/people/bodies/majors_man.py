@@ -45,6 +45,13 @@ def laid(kit, rig, takes):
         near = 1 - dark * (1 - np.minimum(1, 0.69 / np.maximum(far, 1e-6)))
         out[:, 0] *= near
         out[:, 2] = 0.022 + (out[:, 2] - 0.022) * near
+        # and the shins' upper ends, which nobody sees, go with the thighs: where the finished mesh has a point between coat and leg, no knee pulls at the coat
+        up = ~arm & ~coat & (h < 1.0)
+        for side in 'RL':
+            knee, leg = number[f'knee{side}'], number[f'leg{side}']
+            goes = shares.w[:, knee] * up * kit.ramp(0.32, 0.37, h)
+            shares.w[:, knee] -= goes
+            shares.w[:, leg] += goes
         shares.w[coat] = 0
         before = shares.w.copy()
         kit.cloth_shares(shares, rig, out, coat * 1.0)
