@@ -240,7 +240,7 @@ const ice: ShapeFn = (p) => {
       faces.push([at + 10 + q, at + 10 + e, tip]);
     }
   }
-  return [{ mat: 'rock', geo: faced(points, faces, ([, y], _, k) => scaleRgb(mixRgb(ICE_FOOT, ICE, Math.min(1, 0.1 + (1.25 * y) / p.h)), 0.84 + 0.26 * rnd(p.seed + 3, k))) }];
+  return [{ mat: 'bone', geo: faced(points, faces, ([, y], _, k) => scaleRgb(mixRgb(ICE_FOOT, ICE, Math.min(1, 0.1 + (1.25 * y) / p.h)), 0.84 + 0.26 * rnd(p.seed + 3, k))) }];
 };
 
 /** A line through points, rounded between them. */
