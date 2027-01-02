@@ -38,3 +38,4 @@
 - skin w/ new shapes fine for all but CTHULHU (bare 1.25% blows, 1.95% stagger: weedL/R lost; audit 1%). Cause: r0/.6 rule takes away stalk/head capsules #2-10 that come down to him only in falls. Mending: r0 rule only for what is at his height in >= half the poses (OFTEN). Then rebake (dagon ghat priest hydra nug tsath shub cthulhu azathoth as `which` says).
 - bands 36 fights now (before rebake): learner keziah 92 black_man 94 haunter 78 medusa 97 hastur 61 zann 78 pipers 58 other_gods 19 ancient 56 yog 94 umr 72 (b2l.json, b2m.json)
 - rule ALWAYS .5 in; baking b4a.log (tsath dagon hydra shub azathoth), b4b.log (cthulhu). then skin sk6, corner2 tsathoggua again (HEAD shape had a 999; c2b good w/ #12 drawn in)
+# resumed 18:25 (container restarted): b4a baked tsath dagon hydra shub with ALWAYS .5 rule, cthulhu (b4b) too; azathoth's was cut. Running: sta.log (STAGE: whose slim differs from file with final fitter), sk6.jsonl (skin of the new five)
