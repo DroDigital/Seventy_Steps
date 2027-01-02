@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.ndimage import distance_transform_edt
+from scipy.spatial import cKDTree
 
 from wear_retouch import ramp
 
@@ -21,9 +22,20 @@ def _broad(p, on, wide=0.03):
     return out[tuple(distance_transform_edt(~p.laid, return_distances=False, return_indices=True))]
 
 
+def _fringed(p, silk):
+    """Where the hem of its own yellow silk hung over its shoulders with a dark fringe: the cloth's corners and what is no farther than the fringe from them."""
+    q = p.at[0]
+    here = p.laid & (q[..., 1] > 0.40) & (q[..., 1] < 0.60) & (q[..., 2] > 0.02)
+    cloth = here & (silk > 0.5)
+    far = np.full(p.L.shape, 9.0, np.float32)
+    far[here] = cKDTree(q[cloth][::3]).query(q[here], workers=-1)[0]
+    return ramp(0.058, 0.044, far[tuple(distance_transform_edt(~p.laid, return_distances=False, return_indices=True))])
+
+
 def _priest_hide(p):
     """“one of the greyish-white paws” (The Dream-Quest of Unknown Kadath): the paws came dark and the belly a reddish brown. And between the breast and the forelimbs, that lay
-    close on it and stand well out from it here, the generator had painted their shade all but black: its back's hide is laid on there."""
+    close on it and stand well out from it here, the generator had painted their shade all but black: its back's hide is laid on there, and where the
+    fringe of its own silk hung, for it wears the mask of the first body, and its shoulders came out from under it."""
     q, _ = p.at
     x, y, z = np.abs(q[..., 0]), q[..., 1], q[..., 2]
     hue = np.degrees(np.arctan2(p.ab[..., 1], p.ab[..., 0]))
@@ -33,14 +45,18 @@ def _priest_hide(p):
     paws = hide * ramp(0.13, 0.18, z) * ramp(0.14, 0.18, x) * ramp(0.50, 0.44, y)
     broad = _broad(p, hide > 0.01)
     skin = hide * (1.0 - paws)
-    black = skin * ramp(0.44, 0.30, broad)
+    fringe = _fringed(p, ramp(74, 80, hue) * ramp(0.040, 0.055, p.strength))
+    cold = ramp(0.014, 0.004, p.ab[..., 1])  # (bluish, in what was shade)
+    pit = skin * ramp(0.06, 0.08, x) * ramp(0.19, 0.16, x) * ramp(0.44, 0.47, y) * ramp(0.58, 0.55, y) * ramp(0.10, 0.13, z)  # where the forelimb leaves the breast
+    black = np.maximum.reduce([skin * ramp(0.44, 0.30, broad), fringe, pit * ramp(0.018, 0.010, p.ab[..., 1])])
     p.evened(0.60, 0.80, paws, wide=0.05, most=2.8)
     p.evened(0.62, 0.90, skin * ramp(0.58, 0.44, broad), wide=0.05, most=3.5)
     p.evened(0.65, 0.45, skin, wide=0.08, most=1.8)
     p.light(1.06, hide, about=0.62)
+    p.L = np.where(hide > 0.0, np.minimum(p.L, 0.80 + 0.3 * (p.L - 0.80)), p.L)  # (the rim of a crease, lifted with it, was a white gash)
     light, colour = p.covered(black > 0.004, CLEAN, np.array([0.0, -1.0, 0.0]), even=0.15)
     p.over(light * (0.62 / 0.70), colour, black)
-    p.dye(HIDE, np.clip(0.45 + 0.45 * ramp(0.028, 0.044, p.strength), 0.0, 1.0), hide)
+    p.dye(HIDE, np.clip(0.45 + 0.45 * np.maximum(ramp(0.028, 0.044, p.strength), cold), 0.0, 1.0), np.maximum(hide, fringe))
 
 
 MENDED = {'high_priest_eldritch': _priest_hide}

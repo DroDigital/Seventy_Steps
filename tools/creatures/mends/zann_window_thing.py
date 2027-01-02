@@ -1,19 +1,42 @@
 """
-Erich Zann's sheets as they blow about his window (tools/creatures/wear_retouch.py): the gust “caught up the manuscript and bore it toward the window”, written
-that same night. They came as brown and gold as a treasure map, and going round the window by lantern they were taken for gold leaf.
+Erich Zann's window (tools/creatures/wear_retouch.py): the sheets that blow about it, its curtains, and the old man himself.
 """
 
 from __future__ import annotations
 
+import numpy as np
+
 from wear_retouch import ramp
 
 PAPER = (226, 212, 182)  # cheap paper, a little yellow
+FADED = (172, 160, 170)  # the curtains' violet-grey, for the moon makes a bluer one a bright violet
+TALLOW = (214, 202, 168)  # a dead man's skin
 
 
 def _sheet(p):
-    """The paper lighter and hardly yellow; the ink on it as black as it was."""
+    """The gust “caught up the manuscript and bore it toward the window”, written that same night: the sheets came as brown and gold as a treasure map, and by
+    lantern they were taken for gold leaf. The paper is lighter and hardly yellow; the ink on it as black as it was."""
     paper = ramp(0.40, 0.58, p.L)
     p.light(1.16, paper, about=0.86).dye(PAPER, 0.75, paper)
 
 
-MENDED = {'zann_sheet': _sheet}
+def _curtain(p):
+    """“nondescript curtains”, old and faded: they came a clear violet, and dark. Most of the violet is out of them and they are dusty, palest down the ridges of
+    their folds."""
+    p.dye(FADED, 0.72).light(1.28, about=0.60)
+
+
+def _man(p):
+    """“the ice-cold, stiffened, unbreathing face whose glassy eyes bulged uselessly into the void”: the generator gave a dead man a living one's pink face and
+    hands. His skin is tallow, and only about his eyes, in his ears and down the folds does some of the red stay."""
+    q = p.at[0]
+    hue = np.degrees(np.arctan2(p.ab[..., 1], p.ab[..., 0]))
+    head = ramp(0.815, 0.835, q[..., 1]) * ramp(0.13, 0.12, np.abs(q[..., 0]))
+    below = np.maximum(ramp(0.730, 0.745, q[..., 1]) * ramp(0.09, 0.08, np.abs(q[..., 0])), ramp(0.130, 0.145, np.abs(q[..., 0])) * ramp(0.34, 0.37, q[..., 1]))
+    flesh = ramp(0.40, 0.50, p.L) * ramp(0.018, 0.030, p.strength) * ramp(95, 85, hue) * ramp(-20, 0, hue)  # (his jaw and his hands, and not the coat about them)
+    skin = np.maximum(head * ramp(0.30, 0.45, p.L) * ramp(110, 95, hue) * ramp(-40, -10, hue), below * flesh)
+    sore = ramp(0.060, 0.090, p.strength) * ramp(40, 25, hue)
+    p.dye(TALLOW, 0.80 - 0.35 * sore, skin).light(1.06, skin, about=0.72)
+
+
+MENDED = {'zann_curtain': _curtain, 'zann_man': _man, 'zann_sheet': _sheet}
