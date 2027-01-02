@@ -10,7 +10,9 @@ import { describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import { motionOf } from '../src/data/motion/bossMotion';
 import { WALKED } from '../src/data/motion/placeTuning';
+import type { CarriedEnd } from '../src/data/hurt/shape';
 import { ENTITIES } from '../src/data/registry';
+import { capsulesOf } from '../src/render/models/bodyCapsules';
 import { createLife } from '../src/render/models/life/modelLife';
 import { createStand, placeOn, solveStand, type Stand } from '../src/render/models/life/stand';
 import { inPlace } from '../src/render/models/modelLiving';
@@ -378,19 +380,25 @@ describe('each is struck where it is drawn', () => {
     const caps = partsNow(g, e)!.caps;
     const [s, co] = [Math.sin(tr.yaw), Math.cos(tr.yaw)];
     const which = shape.parts.indexOf(part);
-    const own = model.parts.find((p) => p.name === part)!.capsules;
+    const own = capsulesOf(model); // (those its maker gave it, and since 2027-01-02 those the bake filled in where its skin had none)
+    const at = new Float32Array(3);
+    /** Where an end is carried, across the ground: by each of its bones by its share. */
+    const carried = ([bones]: CarriedEnd): [x: number, z: number] => bones.reduce<[number, number]>(([x, z], [bone, share, ...rest]) => {
+      placeOn(model, stand, bone, rest, at, 0);
+      return [x + at[0] * share, z + at[2] * share];
+    }, [0, 0]);
     let k = 0;
     let most = 0;
     shape.part.forEach((p, i) => {
       if (p !== which) return;
-      const [bone, ax, ay, az, bx, by, bz] = own[k++];
-      const at = new Float32Array(3);
-      placeOn(model, stand, bone, [(ax + bx) / 2, (ay + by) / 2, (az + bz) / 2], at, 0);
-      const world = [tr.pos.x + (at[0] * co + at[2] * s) * scale, tr.pos.z + (at[2] * co - at[0] * s) * scale];
+      k++;
+      const [near, far] = [carried(own.near[i]), carried(own.far[i])];
+      const [x, z] = [(near[0] + far[0]) / 2, (near[1] + far[1]) / 2];
+      const world = [tr.pos.x + (x * co + z * s) * scale, tr.pos.z + (z * co - x * s) * scale];
       const o = i * 7;
       most = Math.max(most, Math.hypot((caps[o] + caps[o + 3]) / 2 - world[0], (caps[o + 2] + caps[o + 5]) / 2 - world[1]));
     });
-    expect(k, 'as many capsules as the model has').toBe(own.length);
+    expect(k, 'all the capsules the model has of it').toBeGreaterThanOrEqual(model.parts[which].capsules.length);
     return most;
   };
 
