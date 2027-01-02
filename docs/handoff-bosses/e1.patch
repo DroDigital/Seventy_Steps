@@ -406,7 +406,7 @@ index 000000000..029c445a1
 +  last.points = [at.x, at.y, at.z];
 +}
 diff --git a/src/render/models/modelViews.ts b/src/render/models/modelViews.ts
-index 52cd71001..c255a9a46 100644
+index 52cd71001..f90726725 100644
 --- a/src/render/models/modelViews.ts
 +++ b/src/render/models/modelViews.ts
 @@ -42,8 +42,9 @@ import { createModelGlimpses } from './modelGlimpse';
@@ -434,6 +434,15 @@ index 52cd71001..c255a9a46 100644
    });
    /** When the act of a fight's change of phase begins (systems/fightPhase.ts), in the views' seconds. */
    const actsAt = (f: Fight): number => time + (actBegins(f) - f.frames) / SIM.hz;
+@@ -356,7 +354,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+       let pose = live ? live.pose : body.player.update(input, hear);
+       seated.follow(d.id, d.cid, d.x, d.z, input);
+       if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest
+-        if (import.meta.env.DEV) console.warn('creature model: a pose that is not a number', JSON.stringify(input), JSON.stringify(body.player.state));
++        if (import.meta.env.DEV) console.warn('creature model: a pose that is not a number', model.id, JSON.stringify(input), JSON.stringify(body.player.state));
+         body.player = livingPlayer(model, bodyOf(d.def).height, input.seed);
+         pose = body.player.update(input, hear);
+       }
 @@ -471,7 +469,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
          stepStruck(body.struck, dt);
          pose = layStruck(body.struck, frameOf(model, plan), model, pose, !input.aloft);

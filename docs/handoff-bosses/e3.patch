@@ -564,7 +564,7 @@ index ce3b7feb2..6245a5e24 100644
      idle: hangs(262, 440, 1),
      'idle@1': hangs(246, 460, 1.1),
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 97c32ae04..bbdcd20e7 100644
+index 97c32ae04..2f01e8c2f 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -60,6 +60,7 @@ export const FEET = {
@@ -575,7 +575,7 @@ index 97c32ae04..bbdcd20e7 100644
    lands: 0.26, // and of a foot in the air as the body stops
    on: [0.045, 0.16] as const, // how much further on than where it is to stand that one comes down: as far as it was going in so many seconds, and of the leg at the most
    lead: 0.42, // how much of a step's own time ahead of the body the foot comes down as the body goes on
-@@ -199,7 +200,12 @@ export const HEFT = {
+@@ -199,7 +200,11 @@ export const HEFT = {
    comes: 0.055, // seconds its trunk takes to come over into either
    turn: 0.105, // seconds the hips are behind the facing as it turns...
    turned: 17 * DEG, // ...at the most this far
@@ -583,13 +583,12 @@ index 97c32ae04..bbdcd20e7 100644
 +  leads: 0.06, // and the chest before it: the shoulders go round after the head, and take the rest with them...
 +  led: [7 * DEG, 15 * DEG] as const, // ...at the most this far of one that looks where it goes, and of one that has no head to
 +  winds: 0.09, // seconds they take to
-+  level: 0, // and how much of that a body does that lies along its spine: what is before its shoulders swings wide with them, and into who stands there
 +  banks: [6 * DEG, 13 * DEG] as const, // and how far over it leans to the side it turns to, on its feet and in the air (one that looks where it goes half as far)
 +  dips: 0.012, // of the height, how far it goes down into its knees for that
  } as const;
  
  /**
-@@ -212,33 +218,50 @@ export const SLIP = {
+@@ -212,33 +217,50 @@ export const SLIP = {
    carried: 14,
    far: 3.2, // metres it is carried
    strides: 8, // of its legs: further than this it cannot step, and springs
@@ -656,7 +655,7 @@ index 97c32ae04..bbdcd20e7 100644
    },
  } as const;
  
-@@ -249,6 +272,9 @@ export const GAZE = {
+@@ -249,6 +271,9 @@ export const GAZE = {
    aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
    aimed: 0.3, // ...and has so much of that left
    thrown: [12 * DEG, 34 * DEG] as const, // so far over its quarry a blow has it look before that is a head thrown back (`MotionGaze.throws`), and from there on it is one wholly
@@ -967,7 +966,7 @@ index 618d13efb..1d2c2dd55 100644
          const s = hip * 3;
          goesTo(h, p, Math.hypot(p[m] - p[s], p[m + 1] - p[s + 1], p[m + 2] - p[s + 2]) + Math.hypot(p[e] - p[m], p[e + 1] - p[m + 1], p[e + 2] - p[m + 2]));
 diff --git a/src/render/models/life/heft.ts b/src/render/models/life/heft.ts
-index dd6e62af6..17b6485c4 100644
+index dd6e62af6..8e5351350 100644
 --- a/src/render/models/life/heft.ts
 +++ b/src/render/models/life/heft.ts
 @@ -1,7 +1,8 @@
@@ -1025,13 +1024,13 @@ index dd6e62af6..17b6485c4 100644
  
 -/** `legs`: how long they are (0: it has none to lean from); `leans`: how much of the lean there is. */
 -export function layHeft(p: Posture, rig: Rig, h: Heft, amount: number, legs: number, leans: number): void {
-+/** `legs`: how long they are (0: it has none to lean from); `leans`: how much of the lean there is; `height`: its own, metres; `on`: what it goes on. In the air it banks with all of it; what is in a place, and comes round by its hands, does not. `lies`: along its spine: its neck and its head are far out before its chest, and go as far again round with that. */
-+export function layHeft(p: Posture, rig: Rig, h: Heft, amount: number, legs: number, leans: number, height: number, on: 'feet' | 'air' | 'place', lies: boolean): void {
++/** `legs`: how long they are (0: it has none to lean from); `leans`: how much of the lean there is; `height`: its own, metres; `on`: what it goes on. In the air it banks with all of it; what is in a place, and comes round by its hands, does not. */
++export function layHeft(p: Posture, rig: Rig, h: Heft, amount: number, legs: number, leans: number, height: number, on: 'feet' | 'air' | 'place'): void {
    p.move[0] += h.off[0] * amount;
    p.move[2] += h.off[1] * amount;
    add(p.hips, 0, h.turn * amount, 0);
 -  add(p.chest, 0, h.turn * HEFT.chest * amount, 0);
-+  add(p.chest, 0, h.led * amount * (lies ? HEFT.level : 1), 0);
++  add(p.chest, 0, h.led * amount, 0);
 +  const round = (h.led * amount) / HEFT.led[1];
 +  const banks = on === 'place' ? 0 : HEFT.banks[on === 'air' ? 1 : 0] * round;
 +  add(p.hips, 0, 0, -(on === 'air' ? 1 : 0.4) * banks); // (over to the side it turns to: on its feet from the waist, and in the air all of it)
@@ -1042,7 +1041,7 @@ index dd6e62af6..17b6485c4 100644
    const hips = rig.trunk.length || rig.hung ? 0.55 : 1;
    add(p.hips, ahead * hips, 0, -left * hips);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 501b14c52..8ac73dbf7 100644
+index 501b14c52..2915b7f2c 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -30,7 +30,7 @@ import { lateness, sampleCurve } from './curve';
@@ -1160,7 +1159,7 @@ index 501b14c52..8ac73dbf7 100644
        slips += ((now.slip !== null ? 1 : 0) - slips) * near((now.slip !== null ? 0.02 : 0.12) * root, dt);
 -      layHeft(posture, rig, heft, free, tall, 1 - slips);
 -      stepSlip(slip, rig, steppedAt, gone, pace, stoodAt, fresh ? 0 : dt, root);
-+      layHeft(posture, rig, heft, free, tall, 1 - slips, height, goesOn, hurt.level);
++      layHeft(posture, rig, heft, free, tall, 1 - slips, height, goesOn);
 +      const began = now.slip ?? leapt;
 +      if (began !== null) {
 +        if (began < 3 && Math.abs(gone.left) > 1e-4) asideTo = gone.left < 0 ? -1 : 1;

@@ -22,3 +22,4 @@
 - films r1,r1b,r2,r3,r4(player),r5(heavy) in film/round2/onset; docs committed. Waiting for h1/h2 suites; then cost, final table (n13), report.
 - bossTogether (Other Gods' thigh) mended: LAMED.starts .6, bends over sqrt(root); committed. h2 all passed; h1 1 fail mended. Next: cost, n13 table, rerun both halves, report.
 - n13.json final table printed (in report). Halves rerun h1b/h2b running.
+- all green (2897 tests + 84 others), tsc clean, all committed. Only the report is left.
