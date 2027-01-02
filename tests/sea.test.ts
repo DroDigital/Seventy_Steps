@@ -7,6 +7,9 @@ import { emptyInput } from '../src/core/input';
 import { easeSeaChop, seaChop, seaChopNow } from '../src/systems/seaChop';
 import { createWorldGame, stepGame } from '../src/systems/game';
 
+/** The near sea's rings: what else is in its group is the sea beyond them, out to the horizon (2026-12-31), a disc of its own with the far land. */
+const ringsOf = (sea: ReturnType<typeof createSea>): Mesh<BufferGeometry>[] => (sea.group.children as Mesh<BufferGeometry>[]).filter((m) => m.name !== 'the far sea');
+
 describe('the sea (round 30)', () => {
   it('has waves of several lengths, heights bounded by their amplitudes, that move', () => {
     expect(WAVES.length).toBeGreaterThanOrEqual(4);
@@ -31,11 +34,12 @@ describe('the sea (round 30)', () => {
 
   it('is four rings of grid, the finest whole and the others with the middle left to the finer, kept on whole cells', () => {
     const sea = createSea();
-    expect(sea.group.children.length).toBe(4);
-    const counts = sea.group.children.map((m) => (m as unknown as { geometry: { index: { count: number } } }).geometry.index.count);
+    const rings = ringsOf(sea);
+    expect(rings.length).toBe(4);
+    const counts = rings.map((m) => (m as unknown as { geometry: { index: { count: number } } }).geometry.index.count);
     expect(counts[0]).toBeGreaterThan(counts[1]); // a whole square, then squares with their middles out
     sea.update(103.7, -58.2);
-    sea.group.children.forEach((m, k) => {
+    rings.forEach((m, k) => {
       const at = (m as Mesh<BufferGeometry>).geometry.getAttribute('position');
       const step = (at.getX(1) - at.getX(0)) * 2; // two of its cells
       expect(step).toBeCloseTo(3.25 * 2 ** k, 6);
@@ -49,7 +53,7 @@ describe('the sea (round 30)', () => {
   // corner in the middle of each of the coarser's: a broken dark line lay on the water, opening and closing with the waves; where they overlapped, the shallows were laid twice.
   it('is one surface wherever it is carried, its rings joined corner for corner: no crack between two, and nothing of it drawn twice', () => {
     const sea = createSea();
-    const rings = sea.group.children as Mesh<BufferGeometry>[];
+    const rings = ringsOf(sea);
     const places = Array.from({ length: 27 }, (_, i) => [i * 0.97, i * 7.3]);
     for (const [x, z] of [...places, [295.1, 1059.4], [8224.2, 3741.9], [-3411.7, -6120.3]]) {
       sea.update(x, z);
