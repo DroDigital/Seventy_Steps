@@ -178,7 +178,7 @@ function bark(b: Brush): void {
   painted(b, 'rope', (x, y) => {
     const [t, s] = [y / 512, x / 32 - 1];
     const strand = Math.abs(Math.sin((t * 1.7 + (x / 64) * 2 + 0.24 * cloud(x * 0.3, y * 0.4, 20, 3)) * Math.PI * 2)); // (so many cords, drawn out slowly about each other)
-    return [lit(mixed(mixed(CORD, SINEW, strand), TENDON, (0.35 + 0.5 * cloud(x, y * 0.3, 16, 6)) * ramp(0.5, 1, strand)), (1.1 - 0.4 * Math.abs(s + 0.2)) * (0.66 + 0.42 * strand ** 0.6)), 1];
+    return [lit(mixed(mixed(CORD, SINEW, strand), TENDON, (0.12 + 0.5 * cloud(x, y * 0.3, 16, 6)) * ramp(0.5, 1, strand)), (1.1 - 0.4 * Math.abs(s + 0.2)) * (0.66 + 0.42 * strand ** 0.6)), 1];
   });
 }
 
@@ -394,16 +394,17 @@ const fallen: Form = {
 const sinews: Form = {
   variants: [6, 3, 2], bows: true, uneven: 0.12,
   make(b, level, r) {
-    const long = by(level, 5.4, 6.5, 8.5);
-    for (let k = 0; k < by(level, 3, 2, 2); k++) {
-      const [side, own, yaw] = [(k - 1) * between(r, 0.9, 1.5), r() * 9, (r() - 0.5) * 0.34];
-      const steps = by(level, 7, 5, 4);
-      const thick = between(r, 0.24, 0.42) * by(level, 1, 1.15, 1.7);
+    const long = by(level, 7.6, 8.6, 9.6);
+    for (let k = 0; k < by(level, 4, 2, 2); k++) {
+      const [side, own, yaw, shift] = [(k - 1.5) * between(r, 0.5, 0.95), r() * 9, (r() - 0.5) * 0.2, (r() - 0.5) * 3];
+      const steps = by(level, 9, 6, 4);
+      const thick = between(r, 0.15, 0.34) * by(level, 1, 1.3, 1.9);
       const line = Array.from({ length: steps + 1 }, (_, q) => {
         const t = (q / steps) * 2 - 1;
-        return plus(plus(v(0, (0.94 - thick) * (0.35 + 0.65 * Math.abs(Math.cos(t * 2.3 + own))) * (1 - 0.92 * Math.abs(t) ** 3), 0), bearing(yaw), t * long), bearing(yaw + 1.57), side * (1 - 0.5 * Math.abs(t)) + 0.7 * Math.sin(t * 2.2 + own));
+        const over = (0.92 - thick) * (0.3 + 0.7 * Math.abs(Math.cos(t * 2.6 + own))); // (up over the one beneath it, and down again)
+        return plus(plus(v(0, over * (1 - Math.abs(t) ** 4) - 0.06, 0), bearing(yaw), t * long + shift), bearing(yaw + 1.57), side * (1 - 0.3 * t) + 0.95 * Math.sin(t * 2.6 + own) + 0.3 * Math.sin(t * 7 + own * 2));
       });
-      rod(b, line, (t) => thick * (0.6 + 0.5 * Math.sin(Math.PI * t) + 0.16 * Math.sin(t * 21 + own)), by(level, 5, 3, 3), 'rope', { light: [0.9, 1.06], flex: 0, up: 0.5 });
+      rod(b, line, (t) => thick * (0.06 + 0.94 * Math.sin(Math.PI * (0.02 + 0.96 * t)) ** 0.7 * (1 + 0.2 * Math.sin(t * 17 + own))), by(level, 4, 3, 3), 'rope', { light: [0.84, 0.9], flex: 0, up: 0.5 });
     }
   },
 };

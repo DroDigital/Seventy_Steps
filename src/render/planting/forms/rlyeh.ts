@@ -210,7 +210,7 @@ function paint(b: Brush): void {
   const barn = b.pen('barn');
   for (let k = 0; k < 150; k++) {
     const [a, d] = [k * 2.399 + r(), Math.sqrt(r()) * 110];
-    cone(barn, r, [128 + Math.sin(a) * d, 128 + Math.cos(a) * d], between(r, 7, 12) + 15 * r() ** 3, 0.62 + 0.4 * (k / 150));
+    cone(barn, r, [128 + Math.sin(a) * d, 128 + Math.cos(a) * d], between(r, 7, 12) + 15 * r() ** 3, 0.5 + 0.4 * (k / 150));
   }
   const crust = b.pen('crust'); // what the tide's height has set on the stone: mussels below, barnacles over them, its upper edge uneven
   for (let k = 0; k < 330; k++) {

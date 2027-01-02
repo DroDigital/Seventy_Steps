@@ -30,7 +30,7 @@ export const RLYEH: Planting = {
   places: [
     { // the slabs: bare stone, a crust with the pens in it, bare stone; then the black edge of mussels, the lilies standing out of the weed's rim, and the weed in heaps
       id: 'slabs', weight: 0.5, likes: {},
-      floor: [open(0.1), barnacles(0.14), open(0.1), mussels(0.1), bones(0.04), kelp(0.52)],
+      floor: [open(0.1), barnacles(0.14), open(0.1), mussels(0.1), bones(0.07), kelp(0.49)],
       drifts: [open(0.1), pens(0.16), open(0.09), lilies(0.29), open(0.1), oarweed(0.26)],
       tall: { share: 0.3, of: [{ ...HOOPS, share: 0.4 }, { ...FANS, share: 0.26 }, { ...VASES, share: 0.2 }, { ...SEA_LILIES, share: 0.14 }] },
     },
