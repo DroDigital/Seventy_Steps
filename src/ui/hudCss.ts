@@ -115,9 +115,8 @@ const MIDDLE = `
 [data-hud] .hold .seam{position:absolute;left:50%;top:-3px;bottom:-3px;transform:translateX(-50%);box-shadow:-1.4px 0 0 #f3e6c4,1.4px 0 0 #f3e6c4,0 0 10px rgba(246,208,124,.75)}`;
 
 /** The gauges of the afflictions (ui/ailSigns.ts): the investigator's in the middle column, one under another, each its sign on dark glass and its run beside it; and the small signs beside a foe's line of life, a
- * horror's name and the companion's instruments, where `--full` is how far the sign is filled and `--runs` how far the line under it goes (what has loaded, or, once it is lit, what is left of it). */
+ * horror's name and the companion's instruments (each on a canvas, ui/markArt.ts), where `--runs` is how far the line under it goes (what has loaded, or, once it has hold, what is left of it). */
 const AILS = `
-@property --full{syntax:'<percentage>';inherits:true;initial-value:0%}
 @property --runs{syntax:'<number>';inherits:true;initial-value:0}
 [data-hud] .gauges{display:flex;flex-direction:column;align-items:flex-start}
 [data-hud] .gauge{position:relative;display:flex;align-items:center;gap:0;height:30px;margin-top:5px;opacity:var(--seen,1);transition:opacity .4s ease,height .3s ease,margin .3s ease}
@@ -142,12 +141,9 @@ const AILS = `
 [data-hud] .gauge .what{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:12px;white-space:nowrap;font-size:16px;line-height:20px;color:var(--lit);opacity:0;${STRONG}}
 [data-hud] .gauge .what[data-always='1']{opacity:1}
 [data-hud] .marks{position:absolute;display:flex;gap:3px}
-[data-hud] .ail{--full:0%;--runs:0;opacity:var(--seen,1);transition:opacity .4s ease,--full .22s ease-out,--runs .22s ease-out;position:relative;width:calc(var(--size) + 2px);height:calc(var(--size) + 4px);filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1.5px #000)}
-[data-hud] .ail[data-goes='1']{opacity:0;transition:opacity .4s ease var(--dry,0ms),--full ${GAUGE_GOES.drains}ms ease-in-out,--runs ${GAUGE_GOES.drains}ms ease-in-out}
-[data-hud] .ail .sign{font-size:var(--size);line-height:var(--size);letter-spacing:0}
-[data-hud] .ail .runs{position:absolute;left:1px;right:1px;bottom:0;height:calc(var(--size)*.14);min-height:2px;border-radius:1px;background:linear-gradient(90deg,var(--bright) calc(var(--runs)*100%),rgba(0,0,0,.68) 0)}
-[data-hud] .ail .sign{text-align:center;text-shadow:none;color:transparent;background:linear-gradient(0deg,var(--bright) var(--full),var(--dull) 0);-webkit-background-clip:text;background-clip:text}
-[data-hud] .ail[data-lit='1'] .sign{background:var(--lit);-webkit-background-clip:text;background-clip:text}
+[data-hud] .ail{--runs:0;opacity:var(--seen,1);transition:opacity .4s ease,--runs .22s ease-out;position:relative;width:calc(var(--size) + 2px);height:calc(var(--size) + 4px)}
+[data-hud] .ail[data-goes='1']{opacity:0;transition:opacity .4s ease var(--dry,0ms),--runs ${GAUGE_GOES.drains}ms ease-in-out}
+[data-hud] .ail .runs{position:absolute;left:1px;right:1px;bottom:0;height:calc(var(--size)*.14);min-height:2px;border-radius:1px;background:linear-gradient(90deg,var(--bright) calc(var(--runs)*100%),rgba(0,0,0,.72) 0);box-shadow:0 0 0 .8px rgba(5,4,8,.85)}
 [data-hud] .plate .marks{right:100%;bottom:-1px;margin-right:7px}
 [data-hud] .horror .marks{left:2px;bottom:5px;gap:5px}
 [data-hud] .second .marks{right:0;top:68px}`;

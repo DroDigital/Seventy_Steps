@@ -49,3 +49,6 @@ export const PHIAL_MOVES = {
 export const GAUGE_GOES = { drains: 750, fades: 520 } as const;
 /** How much of a gauge is to be seen with next to nothing in it, and how full it must be to be seen whole. */
 export const GAUGE_FAINT = { from: 0.35, by: 0.3 } as const;
+
+/** The small signs beside a foe's line of life, a horror's name and the companion's instruments (ui/markArt.ts): room about each for what leaves it, the dark round it, and how often they are painted. */
+export const MARK = { pad: 7, halo: 1.3, fps: 24 } as const;

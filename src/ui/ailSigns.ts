@@ -12,15 +12,17 @@
 import type { Entity } from '../core/ecs';
 import { t } from '../core/i18n';
 import { AFFLICTION_IDS, AIL_COLOUR, AILING, type AfflictionId } from '../data/afflictions';
-import { GAUGE_GOES, PHIAL, type PhialMatter } from '../data/gaugeTuning';
+import { GAUGE_GOES, MARK, PHIAL, PHIAL_MOVES, type PhialMatter } from '../data/gaugeTuning';
 import type { Key } from '../data/lang';
 import { fullOf } from '../systems/afflictions';
 import type { Game } from '../systems/components';
 import { blend, el, setStyle, setText } from './hudKit';
+import { drawMark, markSide } from './markArt';
 import { reducedMotion } from './menuFx';
-import { faint } from './phialMotion';
+import { createPhialMotion, faint } from './phialMotion';
 import type { Phials } from './phials';
 import { SIGNS, type SignName } from './signs';
+import { hudSharpness } from './uiScale';
 
 /** How one affliction stands on someone. */
 export interface AilState {
@@ -52,8 +54,8 @@ export interface AilRow {
   readonly row: HTMLDivElement;
   /** Shows what stands on `id` now (null: no one). True while there is anything to show. */
   show(g: Game, id: Entity | null): boolean;
-  /** Shows these, of whoever it is that the row is for. */
-  set(states: readonly AilState[]): void;
+  /** Shows these, of whoever it is that the row is for. True while there is anything to show. */
+  set(states: readonly AilState[]): boolean;
 }
 
 /** One place in a row: what it is made of, how it takes a state, and what it does as its affliction takes hold. */
@@ -114,7 +116,7 @@ function rowOf(row: HTMLDivElement, make: (kind: AfflictionId) => Slot): AilRow 
   show([], false);
   return {
     row,
-    set: (states) => void show(states, true),
+    set: (states) => show(states, true),
     show(g, id) {
       const known = id === whose; // (what already held as a plate came to stand over another is no news)
       whose = id;
@@ -214,26 +216,55 @@ export function createAilGauges(parent: HTMLElement, phials: Phials): AilRow {
   return rowOf(classed('gauges', parent), (kind) => createGauge(parent.lastElementChild as HTMLElement, phials, { sign: kind, matter: kind, colour: AIL_COLOUR[kind], name: `ail.${kind}` }));
 }
 
-/** A foe's: small signs, `size` pixels, each with its line under it (`.marks`). */
+/** A foe's: small signs, `size` pixels, each with its line under it (`.marks`, ui/markArt.ts). */
 export function createAilMarks(parent: HTMLElement, size: number): AilRow {
   const row = classed('marks', parent);
   row.style.setProperty('--size', `${size}px`);
-  return rowOf(row, (kind) => {
-    const colour = AIL_COLOUR[kind];
+  const marks: { root: HTMLElement; paint(dt: number, time: number, sharp: number): void; rest(): void }[] = [];
+  const all = rowOf(row, (kind) => {
     const root = classed('ail', row);
-    root.style.setProperty('--bright', blend(colour, '#ffffff', 0.14)); // (on the picture itself, with no dark glass under it, its own colour is too deep to read)
-    root.style.setProperty('--dull', blend(colour, '#8a8274', 0.72));
-    root.style.setProperty('--lit', blend(colour, '#ffffff', 0.42));
-    classed('sign', root, SIGNS[kind]);
+    root.style.setProperty('--bright', blend(AIL_COLOUR[kind], '#ffffff', 0.14)); // (on the picture itself, with no dark glass under it, its own colour is too deep to read)
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = `position:absolute;left:${1 - MARK.pad}px;top:${-MARK.pad}px;width:${markSide(size)}px;height:${markSide(size)}px;pointer-events:none`;
+    const ctx = canvas.getContext?.('2d');
+    root.append(canvas);
     classed('runs', root);
+    const motion = createPhialMotion();
+    marks.push({
+      root,
+      paint(dt, time, sharp) {
+        const side = Math.round(markSide(size) * sharp);
+        if (canvas.width !== side) [canvas.width, canvas.height] = [side, side];
+        const s = motion.step(dt, reducedMotion());
+        if (ctx) drawMark(ctx, kind, s, time, size, sharp);
+      },
+      rest: () => motion.gone(),
+    });
     return {
       root,
       set({ fill, left }) {
-        write(root, '--full', `${Math.round(fill * 100)}%`);
+        motion.set({ fill, left });
         write(root, '--runs', (fill > 0 ? fill : left).toFixed(2));
         flag(root, 'lit', left > 0);
       },
-      takes: () => pop(root),
+      takes() {
+        motion.takes();
+        pop(root);
+      },
+      leaves: () => motion.leaves(),
     };
   });
+  let painted = -Infinity;
+  const paint = (any: boolean): boolean => {
+    const now = performance.now();
+    if (any && now - painted < 1000 / MARK.fps - 2 && now >= painted) return any;
+    const dt = Number.isFinite(painted) ? (now - painted) / 1000 : 0;
+    painted = now;
+    for (const m of marks) {
+      if (m.root.style.display === 'none') m.rest();
+      else m.paint(dt, reducedMotion() ? PHIAL_MOVES.still : now / 1000, hudSharpness());
+    }
+    return any;
+  };
+  return { row, show: (g, id) => paint(all.show(g, id)), set: (states) => paint(all.set(states)) };
 }
