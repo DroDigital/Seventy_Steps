@@ -68,6 +68,7 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/bossAuras.ts', 'BOSS_AURAS'),
   byEntity('src/data/foeBlows.ts', 'FOE_BLOWS'),
   byEntity('src/data/foeBlows.ts', 'OWN_BLOWS', false), // (a line for each of their attacks)
+  byEntity('src/data/eyeLights.ts', 'EYE_LIGHTS'), // whose eyes are lit (2027-01-01)
   byEntity('src/data/creatureFx.ts', 'FAR_READ'), // how a model still reads far off, and a light it carries (2026-12-04, 2026-12-22)
   byEntity('src/data/shotForms.ts', 'SHOTS'),
   byEntity('src/data/beamStyles.ts', 'BEAM_STYLES'),

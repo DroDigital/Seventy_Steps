@@ -104,7 +104,7 @@ In code, as the Unnamable and the Hound's wings were (`tools/creatures/creatures
   its side however far it folds (`INNER` in `haunter_of_the_dark_kit.py`).
 - **The eye**: three lobes like a clover leaf, about 0.6 m across, in a hollow 0.8 m wide cut in the hood, each a part of its own on its own bone (`eye`, `eye2`,
   `eye3`), hidden but when a clip opens it, one lobe after another (`unseen`: the body is drawn whole, `body: 1`,
-  render/models/modelShows.ts). No `eye` anchor: it has no glow but while it is open.
+  render/models/modelShows.ts). No `eye` anchor: it has no glow but while it is open (its lobes' bones `eyeA`, `eyeB`, `eyeC` say how far: docs/EYES.md, 2027-01-01).
 - **The paint** (`haunter_of_the_dark_paint.py`): a black deeper than the night, blacker in its folds, a faint oily sheen on its swells
   where they face up, smoke-grey toward its edge and up its tongues; the wings dull charred black, their bones a shade paler, the web
   paling to its frayed edge; the lobes the game's magenta (#D80073), white-hot at their hearts, the palette's glow 0.98.
