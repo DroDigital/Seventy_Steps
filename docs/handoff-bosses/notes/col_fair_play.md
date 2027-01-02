@@ -56,3 +56,5 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - rollinc (no drawn model = ?models=off / loading): 1070 rolls 97 shut in, median 5, > 60: 5; ghatanothoa 251 walk, 221 roll, 215 walk, 77.
 - CANDIDATE soak2.ts (so2.jsonl): bursts: he is carried 4.79 m in 12 frames at cthulhu (idle, f1701), 3.68 ghatanothoa (tremor), 3.56 dagon (wake), 2.5 colossus (idle); frames > .15 m: 123 in 2400 at cthulhu. Before: at most .07-.16 a frame. Tracing (TR=...).
 - FOUND (soak2.ts, FR=2400 TR=1686:1704 cthulhu): a walking/turning CTHULHU (no blow) sweeps him .40 m a frame for 15+ frames (24 m/s, 6 m in a quarter second): part `head` / pawR .6-1.3 m in him; idle boss. Dagon's wake .2-.4 (chest), ghatanothoa tremor .2-.39 (rootL1). Limits in docs are .1 (give) and .2 (strides). Finding where .4 comes from (tree0 log).
+  cause: push(): go = h.pace (give .1 x (1+deep) = .2) + comes (strides .2) = .40. tree3 = capped at .22: cthulhu 12-frame carry 4.79 > 2.85 m, frames deeper than .6 m 110 > 166 of 2400 (trade).
+- gate DONE (queue: idle, spots, pull, shed left)

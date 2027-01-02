@@ -1381,10 +1381,10 @@ index 58bfd70db..501af2352 100644
            next = from;
 diff --git a/tests/bossLeads.test.ts b/tests/bossLeads.test.ts
 new file mode 100644
-index 000000000..57738e338
+index 000000000..f95721498
 --- /dev/null
 +++ b/tests/bossLeads.test.ts
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,105 @@
 +/**
 + * What goes first (docs/BOSS_MOTION.md; 2027-01-02). Judges who were shown a body's clips alone beside the same clips with its life laid over
 + * them liked the clips better in three things, and in each of them the life had taken from the clip what was good in it: a body that comes
@@ -1405,7 +1405,6 @@ index 000000000..57738e338
 +
 +const DEG = Math.PI / 180;
 +const BODIES = [...ADVERSARIES, 'curwen_pit_thing'].sort();
-+const SEATED = BODIES.filter((id) => motionOf(id)!.place); // (one that is part of the place it was set down in is turned with that, or hauls itself round in it: bossPlace.test.ts)
 +
 +function fighter(id: string): CombatantDef {
 +  const [, base, form] = /^(.+?)(?:_(eldritch|boss))?$/.exec(id)!;
@@ -1440,38 +1439,55 @@ index 000000000..57738e338
 +  return sum / n / l.model.height;
 +};
 +
++/** A step aside as its fight has it, to its left, from how it stands: at each of the thirty ticks before it, and of the forty after that. */
++const stepped = (l: Living): Tick[] => l.play(70, (k) => {
++  const frame = k - 30;
++  if (frame < 0 || frame >= EVADE.frames) return {};
++  return { kind: 'evade', move: 'evade', frame, frames: EVADE.frames, moved: { left: stepAt(EVADE.motion!, frame), ahead: 0 } };
++});
++
++/** Those the life steps aside itself, on legs: the others spring or slither there, or leap by a clip of their own. */
++const STEPS = BODIES.filter((id) => !motionOf(id)!.place && !loadedOf(id).clips.has('evade') && rigOf(loadedOf(id), motionOf(id)!).legs.some((leg) => leg.side));
++
 +describe('a great adversary', () => {
-+  it.each(BODIES.filter((id) => !SEATED.includes(id) && loadedOf(id).clips.has('turn')))('%s comes round led by its look, or by the top of it, and its hips last', (id) => {
++  const DRAGGED = ['daemon_pipers']; // (its heap goes round and its two necks are dragged after, piping on: that is the one it is)
++  const turns = BODIES.filter((id) => !motionOf(id)!.place && loadedOf(id).clips.has('turn') && !DRAGGED.includes(id) && rigOf(loadedOf(id), motionOf(id)!).trunk.length);
++  it.each(turns)('%s comes round led by its look, or by the top of it, and its hips last', (id) => {
 +    const l = living(id);
 +    const { rig } = l;
-+    const leads = rig.head >= 0 && l.motion.gaze ? rig.head : rig.trunk.at(-1) ?? rig.chest;
-+    if (leads < 0) return;
-+    const ticks = roundTo(l, Math.min(1.6, fighter(id).brain.params.turnRate) / 60);
-+    const ahead = before(ticks, leads, 30);
-+    console.log(id.padEnd(24), 'lead', ahead.filter((_, k) => k % 3 === 2).map((v) => v.toFixed(0).padStart(4)).join(''), ' hips', rig.hips >= 0 ? before(ticks, rig.hips, 30).filter((_, k) => k % 3 === 2).map((v) => v.toFixed(0).padStart(4)).join('') : '');
-+    expect(ahead.length).toBe(24);
++    const looks = rig.head >= 0 && !!l.motion.gaze;
++    const ticks = roundTo(l, Math.min(1.6, fighter(id).brain!.params.turnRate) / 60);
++    const top = before(ticks, looks ? rig.head : rig.trunk.at(-1)!, 30);
++    const hips = before(ticks, rig.hips, 30);
++    const why = `${id}: the top of it ${top.map((v) => v.toFixed(0)).join(' ')}, its hips ${hips.map((v) => v.toFixed(0)).join(' ')}`;
++    expect(Math.max(...top), why).toBeGreaterThan(looks ? 2.5 : 1); // it goes before the way the body faces...
++    expect(top[11] - hips[11], why).toBeGreaterThan(5); // ...and a fifth of a second on the hips are well behind it
 +  });
 +
 +  it.each(BODIES.filter((id) => loadedOf(id).clips.has('stagger')))('%s is thrown out of its balance by a blow as quickly as its clip has it', (id) => {
 +    const { frames } = loadedOf(id).clips.get('stagger')!;
-+    const struck = (l: Living): number[] => {
-+      const ticks = l.play(50, (k) => (k < 30 ? {} : { kind: 'reaction', move: 'stagger', frame: k - 30, frames }));
-+      return [33, 35, 37].map((k) => gone(l, ticks[29], ticks[k]));
++    const struck = (l: Living): number => {
++      const ticks = l.play(37, (k) => (k < 30 ? {} : { kind: 'reaction', move: 'stagger', frame: k - 30, frames }));
++      return gone(l, ticks[29], ticks[35]);
 +    };
 +    const [clip, life] = [struck(living(id, false)), struck(living(id))];
-+    console.log(id.padEnd(24), 'stagger', clip.map((v, i) => `${(life[i] / v).toFixed(2)}`).join(' '));
++    expect(life / clip).toBeGreaterThan(0.8); // (a tenth of a second on. What the life lays over it may take it further)
 +  });
 +
-+  it.each(BODIES.filter((id) => !loadedOf(id).clips.has('evade') && rigOf(loadedOf(id), motionOf(id)!).legs.some((leg) => leg.side)))('%s drives itself aside off a foot that stands', (id) => {
++  it.each(STEPS)('%s goes aside from a blow off a foot that stands, and its body comes after that', (id) => {
 +    const l = living(id);
-+    const ticks = l.play(70, (k) => {
-+      const frame = k - 30;
-+      if (frame < 0 || frame >= EVADE.frames) return {};
-+      return { kind: 'evade', move: 'evade', frame, frames: EVADE.frames, moved: { left: stepAt(EVADE.motion!, frame), ahead: 0 } };
-+    });
-+    const stands = l.rig.legs.map((_, i) => ticks[29].feet[i]);
-+    const held = l.rig.legs.map((leg, i) => ticks.slice(30).findIndex((t) => Math.hypot(t.feet[i][0] - stands[i][0], t.feet[i][2] - stands[i][2]) > 0.08 * leg.length));
-+    console.log(id.padEnd(24), 'held', held.join(' '), 'far/L', (SLIP.far / Math.max(...l.rig.legs.map((g) => g.length))).toFixed(2));
++    const ticks = stepped(l);
++    const { legs, hips } = l.rig;
++    const long = Math.max(...legs.map((leg) => leg.length));
++    const lows = legs.map((_, i) => Math.min(...ticks.map((t) => t.feet[i][1])));
++    const up = (t: Tick, i: number, high: number): boolean => t.feet[i][1] - lows[i] > high * long;
++    const left = (t: Tick, i: number): boolean => up(t, i, 0.06) || Math.hypot(t.feet[i][0] - ticks[29].feet[i][0], t.feet[i][2] - ticks[29].feet[i][2]) > 0.08 * long;
++    const pushes = ticks.slice(30).findIndex((t) => legs.every((_, i) => left(t, i))); // the frame by which none of its feet stands where it stood
++    const way = ticks.map((t) => (t.place[0] + t.p[hips * 3] - ticks[29].place[0] - ticks[29].p[hips * 3]) / SLIP.far);
++    if (SLIP.far / long < SLIP.strides) expect(pushes).toBeGreaterThanOrEqual(legs.some((_, i) => up(ticks[29], i, 0.06)) ? 3 : 5); // (one that stands with a foot up already has only the other to push with; one that has no legs to speak of is flung there whole)
++    if (SLIP.far / long < SLIP.steps[0]) expect(ticks.slice(30).filter((t) => legs.every((_, i) => up(t, i, 0.1)))).toEqual([]); // (what is so great that this is one stride of it strides, and is never in the air)
++    expect(way[32]).toBeLessThan(SLIP.far / long < SLIP.strides ? 0.08 : 0.2); // (three frames on the simulation has it nearly a quarter of the way: that was the snap)
++    expect(Math.abs(way[69] - 1)).toBeLessThan(0.1);
 +  });
 +});
 diff --git a/tools/motion/game.mjs b/tools/motion/game.mjs

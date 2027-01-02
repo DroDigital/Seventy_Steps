@@ -161,7 +161,7 @@ index 24d9d9e52..023cb4603 100644
        const along = spec.parts ? dx * r.way[0] + dy * r.way[1] + dz * r.way[2] : 0; // (it opens to the sides of the blade's way)
        const out = outward * Math.min(1, off * 12) * n;
 diff --git a/src/render/models/life/hurt.ts b/src/render/models/life/hurt.ts
-index c0392a2b7..70270f465 100644
+index c0392a2b7..d11572027 100644
 --- a/src/render/models/life/hurt.ts
 +++ b/src/render/models/life/hurt.ts
 @@ -9,25 +9,26 @@
@@ -258,7 +258,7 @@ index c0392a2b7..70270f465 100644
 +  const short = throwBy(h.thrown, model, stand, { bone, at: w.at, way: w.way, hard, goes: Math.max(0, goes - given), stays, passes: THROW.passes * Math.sqrt(root), bears: (b) => (loose < 1 && !h.hangs.has(b) && !its?.includes(b) ? loose : 1), turns: h.made.turns, feet: h.riders }, top, (b) => h.sheets.has(b) || h.solved.has(b) || model.bones[b].parent < 0 || h.made.stiff[b] > 0 || (h.hinges?.by[b] ?? -1) >= 0, h.spared);
 +  const on = givesAt(rig, h.solved, model, bone);
 +  if (h.laid.has(bone)) jolt(h.shoved, bone, w.way[0] * goes, 0, w.way[2] * goes, JOLT.over, stays); // (it is knocked along the ground it lies on)
-+  else if (short > 0 && on >= 0) {
++  else if (short > 0 && on >= 0 && !h.made.stiff[w.bone]) { // (nor is wood knocked in)
 +    const { trunk, limb, joint } = JOLT.shoves.most;
 +    const far = Math.min(short, (of === 'trunk' || of === 'mass' ? trunk : of === 'limb' || of === 'tail' || on !== bone || h.solved.has(bone) ? limb : joint) * model.height);
 +    jolt(h.shoved, on, w.way[0] * far, w.way[1] * far, w.way[2] * far, JOLT.over, stays);
@@ -768,6 +768,18 @@ index 74335ab9f..9eb8cc4bb 100644
 +  stillJolts(t.joints);
    t.due.length = 0;
  }
+diff --git a/tests/bossHands.test.ts b/tests/bossHands.test.ts
+index b53919bc8..a806d266b 100644
+--- a/tests/bossHands.test.ts
++++ b/tests/bossHands.test.ts
+@@ -131,6 +131,7 @@ describe('a hand that goes to a wound', () => {
+     const elbow = deep(model, bulk, best.tick, best.tick.p.subarray(e, e + 3));
+     // and all the way there: through nothing of the trunk
+     const through = Math.max(...ticks.map((t) => deep(model, bulk, t, t.p.subarray(best.arm.hand * 3, best.arm.hand * 3 + 3))));
++    if (id === 'dr_munoz') throw new Error('ZZ ' + ticks.slice(0, 40).map((t) => rig.arms.map((a) => deep(model, bulk, t, t.p.subarray(a.hand * 3, a.hand * 3 + 3)).toFixed(3)).join('/')).join(' '));
+     if (whollyOf(id)) {
+       expect(best.far, 'so much of its height off the place').toBeLessThan(0.08);
+       expect(best.off, 'its palm to the flesh, degrees').toBeLessThan(50);
 diff --git a/tests/bossOnset.test.ts b/tests/bossOnset.test.ts
 new file mode 100644
 index 000000000..55e130deb
