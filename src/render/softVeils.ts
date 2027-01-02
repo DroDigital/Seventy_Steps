@@ -22,7 +22,7 @@ const SOFT: Soft = {
   crown: 0.86, // the height of the middle of its head, as a share of the whole body's: what is over it is bent about that
   cloud: [0.3, 0.85], // metres: a strip as wide as this is no cloth but a vapour, uneven as smoke is...
   uneven: 0.85, // ...by as much as this
-  body: 1, // how much more of it there is at its middle than the strip it was, for what is thinner toward its sides
+  body: 1.2, // how much more of it there is at its middle than the strip it was, for what is thinner toward its sides
 };
 /**
  * And of what is a vapour altogether, by the kind of it (the form's own `matter`: data/formTuning.ts). Gases over a tomb, a reek, soot: each strip is a
