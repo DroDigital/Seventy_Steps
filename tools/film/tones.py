@@ -19,7 +19,8 @@ import zlib
 
 import numpy as np
 from PIL import Image
-from scipy import ndimage
+from scipy import ndimage, sparse
+from scipy.sparse import linalg
 from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +35,10 @@ BACK = 0.004  # metres by which what lies back to back, as an ear and a brim do,
 MOST = 40  # how many of its palette's nearest colours one is held against
 LOOSE = 1.15  # ...and so far past the middle between two of them it may have been: the page was not brought down by this very rule
 DRAWN = (7.5 / 255, 13.5 / 255)  # where much is drawn close together, a wrinkle, an eye, a lock, it stays as it was: by how much neighbours differ there in the mean (a border alone comes to less)
+
+HEALED = {  # what was painted on somebody and is made anew in the films (the investigator's eyes: src/render/shaders/wetEyes.ts), or was a slip of the brush: places on the body, metres, and how far about each, filled with what lies round it
+    'investigator': [((-0.050, 1.7365, 0.16), (0.035, 0.0125, 0.045)), ((0.036, 1.7385, 0.16), (0.034, 0.0135, 0.045)), ((0.051, 1.6725, 0.15), (0.015, 0.013, 0.05))],
+}
 
 
 def module(name, path):
@@ -163,6 +168,25 @@ def before(palette, texels, at, look, held):
     return given, np.where(held[..., None], out * (1 - stays) + given * stays, given)
 
 
+def healed(x, at, look, held, places):
+    """`x` with each of `places` filled from its edge, as evenly as it can be: no stroke is left in it, and no border round it."""
+    for (centre, about) in places:
+        off = np.sqrt((((at - np.array(centre, np.float32)) / np.array(about, np.float32)) ** 2).sum(-1))
+        ys, xs = np.where(held & (off < 1.35) & (look[..., 2] > -0.2))
+        spots, inside = at[ys, xs] + look[ys, xs] * BACK, off[ys, xs] < 1
+        far, who = cKDTree(spots).query(spots, NEAR, workers=2)
+        share = np.exp(-0.5 * (far / (1.4 * np.median(far[:, 1]))) ** 2)
+        share /= share.sum(1, keepdims=True)
+        n, mine = len(spots), np.where(inside)[0]
+        flows = sparse.csr_matrix((share.ravel(), (np.repeat(np.arange(n), NEAR), who.ravel())), (n, n))
+        rest, was = np.where(~inside)[0], x[ys, xs].astype(np.float64)
+        solved = linalg.splu((sparse.identity(len(mine)) - flows[mine][:, mine]).tocsc())
+        for k in range(3):
+            was[mine, k] = solved.solve(flows[mine][:, rest] @ was[rest, k])
+        x[ys, xs] = was
+    return x
+
+
 def write(path, x):
     """Three sheets, red and then how far green and blue are from it, each byte less the one before it in its row (and the first less the one under it); packed."""
     c = np.clip(np.round(x * 255), 0, 255).astype(np.uint8)
@@ -197,6 +221,7 @@ def main():
         palette, texels = page(meta, b)
         at, look, held = lies(meta, b, texels.shape[0])
         given, x = before(palette, texels, at, look, held)
+        x = healed(x, at, look, held, HEALED.get(who, []))
         path = os.path.join(OUT, f'{who}.tones.bin')
         write(path, x)
         assert np.abs(read(path) - x).max() < 0.003, 'what was written is not what is read'

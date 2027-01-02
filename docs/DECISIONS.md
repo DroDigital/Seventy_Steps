@@ -9724,6 +9724,48 @@ refute what had been found. Of 103 findings in the opening 95 stood. What reache
   Of all pages that would come down to the same one `tools/film/tones.py` finds the smoothest, smooth over the body and not over the page, so that no seam shows where the page is cut. A texel moves by 1 to 1.5 of 255 in the mean and some 40 at the most: it is the same face.
   Where much is drawn close together, a wrinkle, an eye, a lock, it stays as it was: the first try had smoothed Dr. Armitage's eyes and the lines of Peaslee's brow away. The films lay it on before all else (`render/film/tones.ts`); the world keeps its people as they were.
 
+### The opening made anew, scene by scene (2027-01-02)
+
+Asked besides what stands above: "low-key lighting", "Spielbergian Lighting", "it all looks too evenly lit"; and of two sheets of the reading room and the desk "the other scenes have great lighting, like here", with "dont match every scene to them, just take inspiration from them and adapt perfectly to each scene".
+
+**The train (19.9 s).**
+- A seat on which nobody sits is shown first, large, on the way in to him; then the tunnel makes a mirror of the window, and somebody sits on that seat in the glass alone. Its lamps go by every 0.65 s: the first three show that nobody is there, by the fourth there are his brim and his nose, by the sixth all of him. Three, because the
+  telegram ends with a name: when he came by the second lamp "Armitage." was said just then, and whoever does not know the tale took him for Armitage. The name is said while nobody is there now, and nearer: the narrator's recording rests 1.1 s too long before it, and the film leaves that out (`FilmScene.hush`, `render/audio/speech.ts`).
+  He is the investigator's own model, so he is kept black with a thin cold edge, and his face is never seen.
+- The window writes two depths, its own for what it mirrors and the country's for the rest, so that the focus can come in from the hills to the reflection. The country is new: hills in three depths, water with the moon's road on it, barns, a farm with two lit windows, wires, mist.
+- The telegram is a sheet that is folded (`telegram.ts`): one half is pushed up and over, bellies, lags at its top and falls; the crease is pressed; it goes in under his lapel.
+- His hands were measured at every 1/24 s. The left one had flipped over six times while it folded, by up to 176 degrees between two pictures: both hands lay in a way that no wrist can reach, between which the solver chose now one side and now the other. They have ways of their own now that a forearm can go.
+- The gloves are hide: grain, seams, three ribs on the back, folds at the joints, a rolled end (`tools/film/hand.py`). Sleeves and cuffs have a stitched hem (`shaders/sleeveHem.ts`, for the films alone).
+
+**The reading room (13.8 s).**
+- The floor goes in one take. The lamps failed in one shot and the abyss lay there in the next, and a cut says "elsewhere". Now the lens does not leave him: the hall's lamps go, then the one by his arm, then the one by the book, which dies as an ember (`failing.ts`: a bad contact has no rhythm, so each has its own list of chances).
+  For a second there is only the moon, and one leaf of the book turns by itself (`turningLeaf.ts`). Then the lamps burn again, and there is no floor. The well's wall and stair go round once more above the table and once more far below, and who goes down there is lit by nothing but a candle.
+- Dr. Armitage turned to ask as one block. Head, shoulders, hips and weight go one after another now, the hand last (`asks.ts`), and a near shot has his face as he does.
+- Peaslee breathes: his back rises 13 mm and rests a second between two breaths. It was a third of that, and nobody saw it. His hair is drawn strand by strand on his finer page (`tools/film/combed.py`); it had been painted as steel ribs.
+- Wool that is cut and sewn (`shaders/coatSeam.ts`): a seam down the back, a vent, soft folds from the armholes. And the moon no longer shines through cloth from behind (`shaders/world.ts`, films only): that was the white glitter on his palm and the slivers at the sleeve.
+
+**The desk (17.3 s).**
+- Five shots for three. The drawing runs on until the whole sign stands in the picture and shines; the lens goes in on the lantern and the hand that turns it up; he looks up from it at the one who will go; on "I did not ask what it was for" the investigator has a face for the first time, lit from below; and the lantern goes from one hand into the
+  other, seen from the side. The old cut went from Armitage to Armitage and hopped, and the giving lay under the lower bar.
+- The sign is the light while it shines. Lamps over the sheet flooded it with violet so that it hardly stood out: three small ones lie a hair under it now and light what is held over it, and what lies on the sheet is the ink's own.
+- **Armitage's face is the one he had.** His eyes, brows, hair and beard had been drawn anew for the near shots (eyes with lids and a ball, worried brows, a beard hair by hair), and seen beside the old ones the author wrote: "I liked the old mans face before way more". All of that is out again: `hair.ts` and `wisps.ts` are what they were, and no face
+  of the story's people is drawn anew by anybody. What is new on him lies under the face: a neck of skin and a collar, a shirt front and a tie in place of scraps that were painted there (`throat.ts`, `collar.ts`), and the cuffs.
+- Cuffs: a shirt's sleeve goes up the arm with the coat's, by how far the side of its mouth that lies highest is drawn back, and shows a centimetre to one and a half everywhere.
+- A flash of blue for four or five frames, on every shelf edge and on the baize, was one pixel: a face of the lantern's brass thinner than a pixel is told numbers thousands out of its page's, that was no number when it was lit, and it stood in the small picture of the room that brass and varnish mirror, which spread it over all of them.
+  The brass holds what it is told to its page now (`shaders/lanternMetal.ts`). The lantern stands in the game too: whoever saw a flash or a black dot by it may have seen this.
+
+**The bench (20.7 s).**
+- It ends in one take from his eyes to the sky over the town: what he sees from where he lies, the lens gets up, goes past him at the window and out, and never stops. A shot may go through several places (data/film.ts `through`), and its pace and turn change nowhere at once. With reduced motion the picture does not roll.
+- The white comes out of the moon and not over the picture (data/film.ts `swell`): first the sky behind a black town, then the river, the windows, all; the flat fade is the last fifth of a second.
+- The town was painted anew in its four layers (slate, lead, timber, wet stone), a stop under, and near chimneys smoke. The muslin is cut anew, with lead in its hems and a wind that gets up with the third stroke of the clock.
+
+**The investigator's eyes** ("also the investigators eyes look crude and weird").
+- His model has a brow and a hollow under it and no eye in that: in the world one is painted there, a pixel or two across. The films painted theirs on the same flat face, larger and with a false slope: from the side it folded into a white wedge that shone in a dark hollow, with no lid, no fold and a black dot beside it.
+- His model stays as it is ("Don't change the investigator model only maybe his textures a little"). What a lens comes near to is a form that is told of in the shader alone (`shaders/wetEyes.ts`): the line of sight goes on into the face until it meets a ball with a clear dome, the iris a little way behind that, or one of two lids with an edge and a
+  fold, which shut. Each lamp's light comes to it past his lids or not, so that the white lies in the shade of the upper one and never shines.
+- The strokes that had been painted there, and a smudge on his cheek, are filled from the skin round them, for the films alone (`tools/film/tones.py` `HEALED`).
+- The shadow of a broad lamp ended hard where it lay near what threw it, as one on his mouth did at the bench: what is looked for within a few centimetres of a pixel goes only as far as the edge of that lamp's shadow is sharp (`shaders/filmLit.ts`).
+
 ## 2026-12-31, every small life and sky visitor in a body of its own (the author: "Replace the still currently 2D sprites of non-hostile, occasional creatures flying (e.g., Shantaks and Nightgaunts, etc.) with their already existing 3D models. Utilize Tripo to replace all other fauna (e.g., birds and bats). Additionally, address the floating issue of the new 3D cats, ensuring they are properly seated on props rather than suspended in the air.")
 
 - **What crosses the sky** (the Night-gaunts and the Shantak of the Dreamlands, the Mi-Go of Vermont and Yuggoth) is the body it is fought in, skin, clips and all (`models/flownBodies.ts`), on a way of its own through the air: it swings aside, climbs, leans as hard as the turn asks, rides between its beats. Their wings flap as in the fight, never quicker for being far. They are grown by a little over a half, because they pass higher than a fight is, and take more of the night's own light than the stones do, or they are black on black. They stay harmless: nothing in the simulation knows of them.

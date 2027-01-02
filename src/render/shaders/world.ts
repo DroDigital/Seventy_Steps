@@ -1,6 +1,6 @@
 import { CLOTH_VERT } from './cloth';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
-import { FILM_EYES_FRAG, FILM_EYES_LIGHT, FILM_EYES_WET } from './wetEyes';
+import { FILM_EYES_FORM, FILM_EYES_FRAG, FILM_EYES_HEAD, FILM_EYES_LIGHT, FILM_EYES_WET } from './wetEyes';
 /**
  * World material GLSL (spec §2): Gouraud vertex lighting (ambient, moon, glow), the player's lantern
  * and the world's nearest lamps per pixel with a smooth falloff, PS1 vertex snapping, affine texture wobble (uv·w passed through,
@@ -658,7 +658,7 @@ const float uRain = 0.0;
 float openSky(vec3 p) { return 1.0; }
 #endif
 ${PUDDLE_LEVEL_GLSL}${RAIN_RINGS_GLSL}${PUDDLE_FACE_GLSL}#endif
-
+${FILM_EYES_HEAD}
 #if defined(NEAR_SHADE) || defined(NEAR_CUT)
 void lit();
 void main() {
@@ -744,7 +744,7 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
 #endif
 #endif
-  gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
+${FILM_EYES_FORM}  gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
 #endif
   float falloff = lanternFalloff(ld);
   float lanternVis = 1.0;

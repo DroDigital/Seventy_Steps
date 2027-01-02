@@ -84,7 +84,7 @@ float lampLit(int k, vec3 wp, vec3 wn, vec3 p, vec3 n) {
   if (lit > 0.0) {
     vec3 to = (inverse(uLampView[k]) * vec4(0.0, 0.0, 0.0, 1.0)).xyz - wp; // (where it burns)
     float far = length(to);
-    lit *= touch(p, n, mat3(uView) * to / far, far * 0.5);
+    lit *= touch(p, n, mat3(uView) * to / far, min(far * 0.5, 0.003 * far / max(uLampBroad[k], 0.004))); // (no further than the edge of its shadow is sharp: of a light as broad as a window, a finger's breadth)
   }
   if (beside < 0.5) return lit * (1.0 - smoothstep(0.7, 0.98, 2.0 * length(uv - 0.5))); // (round, and its edge soft)
   return mix(1.0, lit, 1.0 - smoothstep(0.9, 0.99, e));

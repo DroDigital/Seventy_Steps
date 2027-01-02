@@ -8,6 +8,8 @@ import { bringAll, pageless } from './filmSets';
 
 const FAR = 44; // of 255: no texel is another colour than it was given by more; that is half of what lies between two of the palette's that are far apart
 const PLAIN = 3; // texels of one colour on either side of a border: what is drawn finer than that may stay as it is
+/** Who had strokes painted on them that the films make anew (`HEALED` in tools/film/tones.py: about the investigator's eyes, and a smudge on his cheek), and how much of their page that is at the most. */
+const HEALED: Record<string, number> = { investigator: 0.001 };
 const SLIGHT = 36; // of 765: a border between two colours that differ by more was painted, as a collar's edge on a neck is
 
 const tonesOf = (who: string) => readTones(Uint8Array.from(readFileSync(`public/film/people/${who}.tones.bin`)).buffer);
@@ -22,13 +24,13 @@ describe('the tones of the films’ people', () => {
     const { rgba, size } = bodyModel(who)!.pages[0];
     const its = await tonesOf(who);
     expect(its.size).toBe(size);
-    let [most, sum] = [0, 0];
+    let [another, sum] = [0, 0];
     const borders = [0, 0]; // how much there is from one side of them to the other, then and now
     const given = (i: number): number => (rgba[i * 4] << 16) | (rgba[i * 4 + 1] << 8) | rgba[i * 4 + 2];
     const isBorder = (i: number): boolean => given(i) !== given(i - 1) && Array.from({ length: PLAIN - 1 }, (_, k) => k + 1).every((k) => given(i + k) === given(i) && given(i - 1 - k) === given(i - 1));
     for (let i = 0; i < size * size; i++) {
       const off = Math.max(...[0, 1, 2].map((k) => Math.abs(its.rgb[i * 3 + k] - rgba[i * 4 + k])));
-      most = Math.max(most, off);
+      if (off > FAR) another++;
       sum += off;
       if (i % size < PLAIN || i % size > size - PLAIN || !isBorder(i)) continue;
       const step = [0, 1, 2].map((k) => Math.abs(rgba[i * 4 + k] - rgba[i * 4 - 4 + k])).reduce((a, b) => a + b);
@@ -36,7 +38,7 @@ describe('the tones of the films’ people', () => {
       borders[0] += step;
       for (let k = 0; k < 3; k++) borders[1] += Math.abs(its.rgb[i * 3 + k] - its.rgb[i * 3 - 3 + k]);
     }
-    expect(most).toBeLessThan(FAR);
+    expect(another / (size * size)).toBeLessThanOrEqual(HEALED[who] ?? 0);
     expect(sum / (size * size)).toBeGreaterThan(0.1);
     expect(sum / (size * size)).toBeLessThan(4);
     expect(borders[1]).toBeLessThan(borders[0] * 0.8);

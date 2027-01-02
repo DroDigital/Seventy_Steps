@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import type { Actor } from './filmCast';
 
-const BALL = 0.0115; // metres from the middle of an eye to its iris
+const BALL = 0.012; // metres from the middle of an eye to its iris
 const TURNS = { aside: 0.42, up: 0.26, down: 0.3 } as const; // radians an eye goes before the head must follow
 const { clamp } = THREE.MathUtils;
 

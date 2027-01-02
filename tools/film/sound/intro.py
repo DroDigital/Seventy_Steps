@@ -285,15 +285,15 @@ TAPS = ((1, 1.285, -42), (2, 2.872, -40), (3, 1.91, -45), (2, 0.679, -46), (1, 1
 
 
 def desk(r):
-    d = Desk(16.3, 2.4)
+    d = Desk(17.3, 2.4)
     draw, give = 0.9, 8.0
     # a study late at night: the wind at its window, a small clock
-    air = level(hp(loop(r.rec(482878, 90, 120), 18.7), 40), -43)
+    air = level(hp(loop(r.rec(482878, 90, 120), 19.7), 40), -43)
     out = closing(level(lp(hp(r.own('amb/wind_cold', 3, 22), 70), 1300), -40), [(0, 420), (6, 650), (12, 380), (18, 600)])
-    d.lay(ride(air, [(0, -10), (1, 0), (16, 0), (18.5, -30)]), 0, bus='bed')
-    d.lay(ride(out[:, :int(18.6 * SR)], [(0, -10), (1.2, 0), (15.6, 0), (18.5, -30)]), 0, bus='bed', pan=0.3)
+    d.lay(ride(air, [(0, -10), (1, 0), (17, 0), (19.5, -30)]), 0, bus='bed')
+    d.lay(ride(out[:, :int(19.6 * SR)], [(0, -10), (1.2, 0), (16.6, 0), (19.5, -30)]), 0, bus='bed', pan=0.3)
     tick = clean(r.rec(323626, 0, 14), (0.75, 0.95), 1.4)
-    d.lay(ride(level(hp(loop(cut(tick, 0.05, 12.0, 0.002, 0.002), 18.5, 0.01), 500), -50), [(0, -8), (1, 0), (16, 0), (18.4, -30)]), 0, pan=-0.6, room='study', wet=-9, bus='bed')
+    d.lay(ride(level(hp(loop(cut(tick, 0.05, 12.0, 0.002, 0.002), 19.5, 0.01), 500), -50), [(0, -8), (1, 0), (17, 0), (19.4, -30)]), 0, pan=-0.6, room='study', wet=-9, bus='bed')
     # the pen: as fast as it goes over the sheet, and nothing where it is lifted
     pen = np.array(r.times['pen'])
     t = np.arange(int((len(pen) / 100 + 0.1) * SR)) / SR
@@ -309,9 +309,9 @@ def desk(r):
     d.lay(level(lp(hp(cut(r.rec(394026, 2.2, 3.4), 0, 1.2, 0.2, 0.5), 240), 3800), -44), 3.1, pan=0.15, room='study', wet=-16)
     # the sign is whole, and something in it answers
     sing = speed(cut(r.rec(449950, 12, 19), 0, 7, 1.2, 3.5), -0.3)
-    d.lay(level(ride(sing[:, :int(4.4 * SR)], [(0, -16), (1.0, 0), (2.2, -4), (4.3, -40)]), -33), V + 4.3, room='void', wet=-9)
-    d.lay(-peak(fade(bowl(r, C3 * 2, 4, 'answers', 0.6, 2.6, 'bowl_low_4'), 0.25, 1.5), -25.8), V + 4.75, room='void', wet=-8) # (turned over: the one that sings is at the same pitch, and the two meet)
-    d.lay(level(fade(deep(r, 2.6, [(0, C2), (2.6, C2)], 0.4, 'sign'), 0.8, 1.4), -31), V + 4.2)
+    d.lay(level(ride(sing[:, :int(4.4 * SR)], [(0, -16), (1.3, 0), (2.2, -3), (4.3, -40)]), -33), V + 4.4, room='void', wet=-9)
+    d.lay(-peak(fade(bowl(r, C3 * 2, 4, 'answers', 0.6, 2.6, 'bowl_low_4'), 0.25, 1.5), -25.8), V + 4.9, room='void', wet=-8) # (turned over: the one that sings is at the same pitch, and the two meet)
+    d.lay(level(fade(deep(r, 2.6, [(0, C2), (2.6, C2)], 0.4, 'sign'), 0.8, 1.4), -31), V + 4.35)
     # he brings a lantern: his steps, its handle
     wood = [mono(r.own(f'sfx/step_boards{k}')) for k in (1, 3, 4)]
     for s, k in ((-1.24, 0), (-0.62, 1), (0.02, 2)):
@@ -327,18 +327,19 @@ def desk(r):
         d.lay(level(brass(cut(shut, a, b, 0.03, 0.1), run), db), give + at, pan=0.18, room='study', wet=-14)
     puff = lp(hp(r.own('sfx/atk_fwoosh2'), 90), 900)
     d.lay(level(fade(puff[:, :int(1.3 * SR)], 0.35, 0.8), -37), give + 3.2, pan=0.15, room='study', wet=-14) # the flame stands up
-    flame = lp(hp(loop(r.own('made/bed/flame_lamp2'), 7, 1), 80), 1600)
-    d.lay(ride(level(flame, -42), [(0, -14), (1, 0), (5.3, 0), (6.8, -30)]), give + 3.0, pan=0.12, bus='bed') # and burns: a wick does not hiss
+    flame = lp(hp(loop(r.own('made/bed/flame_lamp2'), 8, 1), 80), 1600)
+    d.lay(ride(level(flame, -42), [(0, -14), (1, 0), (6.3, 0), (7.8, -30)]), give + 3.0, pan=0.12, bus='bed') # and burns: a wick does not hiss
     # lifted by its handle, held out over the table, and let go of
-    for s, a, b, db in ((4.42, 7.37, 7.8, -32), (5.0, 10.95, 11.2, -42), (5.75, 2.6, 2.9, -43)):
+    for s, a, b, db in ((4.68, 7.37, 7.8, -32), (5.25, 10.95, 11.2, -42), (6.0, 2.6, 2.9, -43)):
         d.lay(level(brass(cut(rattle, a, b, 0.01, 0.15)), db), give + s, pan=0.1, room='study', wet=-13)
-    d.lay(level(wool(r, 3.0, 4.6, 0.4, 0.7, 200), -41), give + 4.3, pan=0.15, room='study', wet=-16)
-    d.lay(level(lp(r.rec(704770, 0.5, 1.45), 4200), -38), give + 6.35, pan=0.02, room='study', wet=-14) # a gloved hand closes round its foot
-    d.lay(level(brass(cut(shut, 13.81, 14.05, 0.002, 0.2), -7), -33), give + 7.63, pan=0.1, room='study', wet=-10) # the handle falls back on the tank, and once more, lighter
-    d.lay(level(brass(cut(shut, 14.78, 15.0, 0.002, 0.15), -6), -39), give + 7.916, pan=0.1, room='study', wet=-10)
+    d.lay(level(wool(r, 3.0, 4.6, 0.4, 0.7, 200), -41), give + 4.6, pan=0.15, room='study', wet=-16)
+    d.lay(level(lp(r.rec(704770, 0.5, 1.45), 4200), -38), give + 6.9, pan=0.02, room='study', wet=-14) # a gloved hand closes round its foot
+    d.lay(level(brass(cut(shut, 13.81, 14.05, 0.002, 0.2), -7), -33), give + 7.73, pan=0.1, room='study', wet=-10) # the handle falls back on the tank, and once more, lighter
+    d.lay(level(brass(cut(shut, 14.78, 15.0, 0.002, 0.15), -6), -39), give + 8.0, pan=0.1, room='study', wet=-10)
+    d.lay(level(brass(cut(shut, 14.78, 14.94, 0.002, 0.1), -5), -46), give + 8.13, pan=0.1, room='study', wet=-10)
     # what it is for, nobody asks: under the light there is a note that should not be there
-    d.lay(level(fade(deep(r, 4.6, [(0, C1 * 2), (4.6, C1 * 1.9)], 0.6, 'lamp'), 1.6, 1.8), -31), give + 5.6)
-    d.lay(level(fade(coming(r, G2, 3.0, 'well', 'lamp'), 1.0, 0.05), -35.8), give + 5.3)
+    d.lay(level(fade(deep(r, 4.6, [(0, C1 * 2), (4.6, C1 * 1.9)], 0.6, 'lamp'), 1.6, 1.8), -31), give + 6.6)
+    d.lay(level(fade(coming(r, G2, 3.0, 'well', 'lamp'), 1.0, 0.05), -35.8), give + 6.3)
     return d
 
 

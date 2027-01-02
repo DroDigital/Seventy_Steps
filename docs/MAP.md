@@ -906,6 +906,10 @@ New work adds its line here, not to CLAUDE.md.
   `lectureRoom.ts`, `chalkBoard.ts`; `masonry.ts`, `cosmos.ts`, `filmCosmos.ts`, `filmOrb.ts`, `filmVoid.ts` and `creatureBody.ts` (the Gate and the Court); `filmGrain.ts` (the stock's grain); `shaders/filmJoin.ts` (how one scene comes in over another).
 - 2026-12-31, what a film is drawn into and shaded by, its own since the world's light was made anew, in `render/film`: `filmPicture.ts` (its picture: its depth first, then lit, then finished), `filmMaps.ts` with `shaders/filmMaps.ts` (the shadow maps
   of its three lamps and its sun).
+- 2027-01-02, the opening made anew (docs/DECISIONS.md, "The opening made anew, scene by scene"), in `render/film`. The train: `telegram.ts` (the sheet he has, and how it is folded), `sleeveEnds.ts` + `shaders/sleeveHem.ts` (the hem of his sleeves). The reading room:
+  `asks.ts` (how Dr. Armitage turns from the sleeper and asks), `failing.ts` (how its lamps fail, and burn again), `turningLeaf.ts` (a leaf that turns by itself), `shaders/coatSeam.ts` (how a man's coat is cut), `tools/film/combed.py` (Peaslee's hair drawn strand by strand on his finer
+  page). The desk: `throat.ts` and `collar.ts` (a neck of skin in a collar that was sewn, for whom a lens comes near to). The bench: `onBench.ts` (the investigator asleep there, and waking), `tools/film/matte/town.py` (the town past the window). The investigator's eyes from near by: `shaders/wetEyes.ts` (their
+  form, which the line of sight is followed into), `glances.ts` (where they go before the head).
 - 2026-12-25, how each person of the dream is built and dressed: `data/npcLooks.ts` (out of `npcs.ts`). Who the demo's opening shows and the demo never meets: `OPENING_CAST`, `data/demoContent.ts`.
 - 2026-12-26, two mends to the fighting: which enemies keep their distance between shots (`systems/foeChoice.ts` `keepsOff`, `systems/tactics.ts` `bidesAfar`; `tests/foeDistance.test.ts`), and what takes the critical blow into an opening
   (`systems/combat.ts` `byHand`: no shot, pool, flask or bolt; `tests/openingHeld.test.ts`).
