@@ -491,6 +491,7 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
   being_from_beyond: { // (2026-12-02, Phase 3)
     being_devour: mine('being_from_beyond', 'splat', 'bloom', 'ichor'), // it closes over: a blot of its ink swelling where it falls
     being_quiver: mine('being_from_beyond', 'ripple', 'pulse', 'ichor'), // it quivers all round: a ring run out twice, as its jelly shakes
+    being_drift: mine('being_from_beyond', 'plume', 'drag', 'ichor', 'swirl'), // it goes through him: its ink drawn out along its way, turning where it passed
   },
   // The allies (2026-12-24, Phase 21)
   nodens: {

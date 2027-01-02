@@ -51,7 +51,7 @@ export function createHoofFx(g: Game, fx: Particles, scene?: THREE.Scene): HoofF
     return { x: wx, y: g.world.ground(wx, wz), z: wz };
   };
   const kick = (p: V3, ground: Surface, weight: number, scale = 1): void => {
-    const surface: Surface = wetness.value > 0.3 && puddleUnder(g, p.x, p.y, p.z, wetness.value) > 0.5 ? 'water' : ground; // (2026-12-31: a puddle is water: it splashes, and no dust or clod comes up through it)
+    const surface: Surface = puddleUnder(g, p.x, p.y, p.z, wetness.value) > 0.5 ? 'water' : ground; // (2026-12-31: a puddle is water: it splashes, and no dust or clod comes up through it; 2027-01-02: one that is drying, and one that no rain left, as well)
     const wet = surface !== 'water' && wetness.value > 0.3;
     const n = Math.max(1, Math.round((1 + 2.5 * weight) * scale));
     for (let i = 0; i < n; i++) {

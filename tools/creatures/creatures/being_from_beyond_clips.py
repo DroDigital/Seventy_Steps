@@ -162,6 +162,42 @@ def quiver():
     return c.layer(shake).layer(alive(frames * 2, 1.0, 0.4, frames))
 
 
+def drift():
+    """It goes through him (2027-01-02; "occasionally walking or drifting through my supposedly solid body"): it draws off and thins, leans
+    into its way and comes on without haste, drawn out long with its lumps parted to either side of what it passes through and its hinder
+    part late behind; past him it slows, the whole mass washes on forward over itself, back, and comes to rest shuddering."""
+    move = GAME['moves']['being_drift']
+    frames, (h0, h1) = move['frames'], move['hit']['window']
+    at = lambda f, b, c, l, r, k: dict(lobeF_at=f, lobeB_at=b, crown_at=c, lobeL_at=l, lobeR_at=r, core=k)  # noqa: E731
+    rest = at((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
+    c = Clip('being_drift', frames)
+    c.key(0, core_at=(0.0, 0.0, 0.0), morph_gather=0.0, morph_spread=0.0, morph_sag=0.0, **rest)
+    c.key(24, 'smooth', core_at=(0.03, 0.09, -0.14), morph_gather=0.65, morph_sag=0.0,
+          **at((0.0, 0.05, -0.05), (0.0, -0.03, -0.07), (0.02, 0.06, -0.05), (-0.03, 0.02, -0.02), (0.03, -0.01, -0.03), (-12.0, 5.0, 3.0)))  # drawn off, heaped back
+    c.key(h0 - 7, 'smooth', core_at=(0.0, 0.07, -0.17), morph_gather=0.5,
+          **at((0.0, 0.03, -0.02), (0.0, 0.02, -0.11), (0.0, 0.05, -0.09), (-0.02, 0.0, -0.05), (0.02, 0.02, -0.06), (-9.0, -4.0, -3.0)))  # and hangs there
+    c.key(h0 + 2, 'smooth', core_at=(0.0, -0.01, 0.07), morph_gather=0.0, morph_spread=0.4,
+          **at((0.0, 0.0, 0.15), (0.0, 0.03, -0.15), (0.0, 0.03, -0.10), (0.07, 0.0, -0.02), (-0.06, 0.02, -0.06), (11.0, 3.0, 0.0)))  # leaned into its way, drawn out long
+    mid = (h0 + h1) // 2
+    c.key(mid, 'smooth', core_at=(0.0, 0.03, 0.04), morph_spread=0.25, morph_sag=0.12,
+          **at((0.0, 0.03, 0.12), (0.0, -0.02, -0.19), (0.03, 0.05, -0.15), (0.15, 0.02, 0.02), (-0.15, -0.01, -0.02), (7.0, -4.0, 4.0)))  # parted either side of him
+    c.key(h1, 'smooth', core_at=(0.0, -0.02, 0.03), morph_spread=0.15, morph_sag=0.2,
+          **at((0.0, -0.02, 0.05), (0.0, 0.03, -0.10), (-0.02, 0.03, -0.05), (0.06, -0.02, -0.07), (-0.07, 0.02, -0.09), (1.0, 4.0, -3.0)))  # closed again behind him
+    c.key(h1 + 11, 'smooth', core_at=(0.0, -0.05, 0.10), morph_spread=0.3, morph_sag=0.35,
+          **at((0.0, -0.03, 0.10), (0.0, 0.05, 0.07), (0.0, 0.0, 0.08), (0.02, 0.0, 0.05), (-0.01, 0.0, 0.07), (10.0, 0.0, 2.0)))  # its way stopped, the mass washes on over itself
+    c.key(h1 + 22, 'smooth', core_at=(0.0, 0.02, -0.04), morph_spread=0.0, morph_sag=0.12,
+          **at((0.0, 0.02, -0.03), (0.0, -0.01, -0.04), (0.0, 0.02, -0.03), (0.0, 0.01, -0.02), (0.0, 0.0, -0.03), (-4.0, 0.0, -1.0)))
+    c.key(frames, 'smooth', core_at=(0.0, 0.0, 0.0), morph_gather=0.0, morph_spread=0.0, morph_sag=0.0, **rest)
+
+    def ripple(f, ch):  # a slow wave run back along it from its fore edge as it goes, quickest where it stops
+        build = smooth(16, h0, f) * (1 - smooth(h1 + 8, frames, f))
+        ch.add('morph_quiver', build * (0.7 * sin(tau * f / 13.0) + 0.25 * sin(tau * f / 8.0 + 0.7)))
+        for j, lobe in enumerate(('lobeF', 'lobeL', 'lobeR', 'crown', 'lobeB')):
+            ch.add(lobe + '_at', (0.012 * build * sin(tau * f / 17.0 - 0.9 * j), 0.028 * build * sin(tau * f / 17.0 - 0.9 * j + 0.8), 0.0))
+    c.mark(hit0=h0, hit1=h1)
+    return c.layer(ripple).layer(alive(frames * 2, 1.0, 0.4, frames))
+
+
 def clips(sk, mod):
     return [idle(), gait('walk', 90, 1.3, 5.0, 16.0, 1.0), gait('run', 60, 2.6, 11.0, 34.0, 1.6), turn(),
-            *[hurt(s) for s in ('front', 'back', 'left', 'right')], stagger(), death(), devour(), quiver()]
+            *[hurt(s) for s in ('front', 'back', 'left', 'right')], stagger(), death(), devour(), quiver(), drift()]

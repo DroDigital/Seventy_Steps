@@ -1,14 +1,12 @@
 /**
  * Where a far thing is drawn (round 117, asked: "make sure every background keeps correct distance perception and parallax when moving,
- * especially close walking the shore"). A far silhouette was a card turned to face the eye and drawn at a fixed 98 m, sized to the angle it
- * would fill: its near end and its far end moved as one, so a wide city walked past along a shore swung round with the walker, and a peak
- * was held at 34 degrees however near it was come. Now it stands where it truly is, at its true size, facing its realm (render/skyline.ts),
- * and is drawn in true perspective: every part of it has its own parallax and a nearer layer crosses a farther one. Two things keep it
- * drawable: past the far plane it is drawn all the same (it is drawn first and neither tests nor writes depth, so only its clip depth is
- * held inside), and its height over the eye is eased from SKY.farKnee toward SKY.farAngle, so a mountain grows as it is neared but never
- * walls the sky.
+ * especially close walking the shore"): where it truly stands, at its true size, in true perspective, so every part of it has its own parallax
+ * and a nearer body crosses a farther one. Two things keep it drawable: past the world's far plane it is drawn all the same (2026-12-31: with
+ * a depth of its own that has no far end, wiped before the world is drawn: render/far/curtain.ts), and its height over the eye is eased from
+ * SKY.farKnee toward SKY.farAngle, so a mountain grows as it is neared but never walls the sky.
  */
 
+import { FAR } from '../../data/farLooks';
 import { SKY } from '../../data/tuning';
 
 const RAD = Math.PI / 180;
@@ -29,10 +27,10 @@ vec4 farPlace(vec4 world) {
   if (e > ${KNEE.toFixed(5)}) world.y = cameraPosition.y + tan(${KNEE.toFixed(5)} + ${ROOM.toFixed(5)} * tanh((e - ${KNEE.toFixed(5)}) / ${ROOM.toFixed(5)})) * across;
   return world;
 }
-// and on the screen: past the far plane it is drawn all the same (drawn first, it neither tests nor writes depth)
+// and on the screen, in a depth that begins ${FAR.near} m off and never ends
 vec4 farClip(vec4 world) {
   vec4 c = projectionMatrix * viewMatrix * world;
-  c.z = min(c.z, c.w * 0.9999);
+  c.z = c.w - ${(2 * FAR.near).toFixed(1)};
   return c;
 }
 `;
