@@ -17,6 +17,8 @@ MUD = ('cthulhu_cultist', -38, (-0.105, -0.045, 0.320, 0.455), 0)  # what has dr
 DIRT = (84, 77, 65)
 WET = (70, 67, 60)  # the crust about his hips behind, wet through as it is before: dried pale in its crests it read as a spotted hide
 GREY = (143, 136, 119)  # the morass's mud, dried thin on bare skin: olive enough that a lantern does not turn it to clean flesh
+CALM = 0.42  # how light that mud is, one place with another
+SCRAP = (-0.012, 0.593, 0.060)
 HIPS = 0.545, 0.592  # between these the generator had put a sewn band about him
 
 
@@ -37,11 +39,14 @@ def _caked(p):
     cleft = behind * ramp(0.018 + 0.040 * _creep(q, 31), 0.004, np.abs(x)) * ramp(0.440, 0.470, y) * (low > 0.0)
     much = hips * np.maximum(1.0 - out, cleft)  # (1 on the band, to nothing where no mud has crept)
     crust = np.maximum(ramp(0.40, 0.52, 0.66 * much + 1.05 * (_creep(q, 3) - 0.5) + 0.08), ramp(1.0, 0.9, out) * (out <= 0.0)) * (much > 0.02)
+    scrap = p.ball(SCRAP, 0.036, 0.45) * ramp(0.0, 0.02, z) * (0.6 + 0.4 * ramp(0.40, 0.55, _creep(q, 61)))  # (of the band, loose beside his navel: gone under it too)
+    crust = np.maximum(crust, scrap)
     light, colour = p.covered(crust > 0.0, MUD, np.array([0.0, -1.0, 0.0]), seed=2, wide=0.040, even=0.8)
     film = hips * ramp(0.02, 0.60, much) * ramp(0.30, 0.60, _creep(q, 11)) * (1.0 - crust) * behind  # (and a thin film of it beyond)
     p.light(0.66, film).dye(DIRT, 0.6, film)
     wet = 0.12 * ramp(0.62, 0.80, light) * ramp(0.45, 0.62, _creep(q, 53))  # (a gleam on some of its crests)
-    p.over(light * 0.58 + wet, colour, crust * (0.35 + 0.65 * behind))
+    light = CALM + (light - CALM) * (1.0 - 0.45 * behind)  # (its pits stood so black in it there that they made a pattern)
+    p.over(light * 0.58 + wet, colour, np.maximum(crust * (0.35 + 0.65 * behind), scrap))
     p.dye(WET, 0.70, crust * behind)
 
 

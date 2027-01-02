@@ -22,7 +22,7 @@ def _wamp(p):
     p.dye(EARTH, 0.60, (1.0 - ramp(0.045, 0.065, p.strength)) * (1.0 - eyes))
     throat = ramp(0.75, 1.25, z) * ramp(0.80, 0.50, y) * ramp(0.17, 0.27, gaussian_filter(p.L, 6.0))  # (and not the dark in its mouth)
     p.evened(0.50, 0.55, throat, wide=0.22, most=1.7).dye(PALE, 0.55, throat, least=0.4)
-    p.light(1.16, 1.0 - eyes, about=0.55).light(1.60, eyes * ramp(0.25, 0.45, p.L), about=0.85)
+    p.light(1.16, 1.0 - eyes, about=0.55).light(1.35, eyes * ramp(0.25, 0.45, p.L), about=0.70)
 
 
 def _leg(p):

@@ -10,6 +10,7 @@ import hypnos_crown as crown
 import hypnos_hands as hands
 import hypnos_mouth as mouth
 import tripo_paint as tp
+from scipy.spatial import cKDTree
 from wear_bodies import Body, whole
 from wear_set import Lacking, Set, bent, but_for, some
 
@@ -38,9 +39,11 @@ def poppy(i):
 
 
 SKIN = 0.36  # how light the coat's own picture is where it is not cloth (the light along a fold is under it)
-HANDS, NECK = (0.15, 0.74, 1.04), 1.66  # where the coat was generated with hands (from so far out, from and to what height) and, above, with a neck and a head
+HANDS, NECK = (0.15, 0.74, 1.04), 1.62  # where the coat was generated with hands (from so far out, from and to what height) and, above, with a neck and a head
 
 LINED = 1.725  # above this there is no collar
+
+BESIDE = 0.007  # what of the collar is as near as this to that neck has the white of it in its corners
 
 
 def _cloth(p):
@@ -48,7 +51,10 @@ def _cloth(p):
     themselves, and wore white scraps of them."""
     skin = made.coat().colour(p) @ np.array([0.2126, 0.7152, 0.0722]) > SKIN
     across, high = np.abs(p[:, 0]), p[:, 1]
-    return ~(skin & (((across > HANDS[0]) & (high > HANDS[1]) & (high < HANDS[2])) | (high > NECK)))
+    hands = skin & (across > HANDS[0]) & (high > HANDS[1]) & (high < HANDS[2])
+    neck = high > NECK
+    beside = cKDTree(p[skin & neck]).query(p, distance_upper_bound=BESIDE)[0] < BESIDE
+    return ~(hands | (neck & beside))
 
 
 class _Neck(Lacking):
