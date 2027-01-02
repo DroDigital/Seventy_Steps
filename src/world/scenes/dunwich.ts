@@ -6,6 +6,7 @@
 
 import type { Vec3 } from '../../data/tuning';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 import { candles, deadTree, gnawed, HUES, menhir, onMound, paving, row, scree } from './common';
 
 const TURF: Vec3 = [0.34, 0.36, 0.28];
@@ -20,11 +21,11 @@ export function sentinelAltar(k: SceneKit): void {
   k.ground = { ...paving('grass', TURF, { gain: 0.95, reach: 6 }), bands: [{ r0: 0, r1: 0.4, k: 0.72, tint: LOAM }] };
   k.mound(5.4, 1.3, 6);
   const top = (r: number): number => onMound(r, 5.4, 6, 1.3);
-  k.put('sh_altar', 0, 0, { y: 1.26, s: 1.05, face: 0 });
+  const altar = k.put('sh_altar', 0, 0, { y: 1.26, s: 1.05, face: 0 });
   k.put('wa_sen_pyre', -4, 0, { y: 1.26, s: 0.9 });
   k.embers(-4, 0, 3.4);
-  k.put('unn_horned', 0.1, -1.1, { y: 2.5, walk: true, s: 0.75 });
-  k.put('bowl', 0.2, 1, { y: 2.5, walk: true, s: 1.2 });
+  standOn(k, altar, 'unn_horned', 0.1, -1.1, { top: 1.255, walk: true, s: 0.75 });
+  standOn(k, altar, 'bowl', 0.2, 1, { top: 1.245, walk: true, s: 1.2 });
   k.ring(7, 7.6, (a, c, deg, i) => {
     menhir(k, a, c, i, { face: deg + 180, y: top(7.6) - 0.3, s: 0.95 + (i % 3) * 0.12, tint: [0.42, 0.44, 0.42], keep: 0.7 });
     if (i % 2 === 0) k.put('bn_skull_pyramid', a * 0.8, c * 0.8, { y: top(6.1) - 0.05, s: 0.8, face: deg });
@@ -49,9 +50,10 @@ export function hopYard(k: SceneKit): void {
   k.ground = { ...paving('dirt', ASHEN, { gain: 1.25, reach: 5 }), spokes: { n: 7, width: 3, k: 0.6, r0: 0.05, r1: 0.7, twist: 24 } };
   for (const [a, s] of [[-6.6, 0.95], [-2.8, 1], [5.4, 0.9]] as const) for (const side of [1, -1]) k.put('sc_hop_poles', a, side * 6.4, { s, face: side * 3 });
   k.put('sc_hop_poles', -10.2, 0, { s: 0.95, face: 4 });
-  k.put('sc_birds', -10.2, 0, { y: 4.45, face: 4 });
-  k.put('sc_birds', -2.8, 5.6, { y: 4.7, face: 2 });
-  k.put('sc_birds', 5.4, -6, { y: 4.2, face: -3 });
+  // each row along a span of the wires where they run most nearly level, turned as the poles lean there
+  k.put('sc_birds', -10.12, 0.2, { y: 4.19, face: 4, s: 0.86 });
+  k.put('sc_birds', -2.72, 5, { y: 4.21, face: 9, s: 0.8 });
+  k.put('sc_birds', 5.21, -9.7, { y: 3.47, face: -3, s: 0.72 });
   k.mound(1.9, -0.8, 1.5);
   k.ring(9, 2.9, (a, c, deg, i) => k.put('st_rock_1', a, c, { face: deg * 3, s: 0.5 + (i % 3) * 0.14, y: -0.3, tint: ASHEN, keep: 0.2, walk: true }));
   k.glow(0, 0, 'purple', 0.3, 1.2);
@@ -86,9 +88,9 @@ export function bishopFarm(k: SceneKit): void {
   k.put('sc_prints', 1.6, 1.8, { v: 0, s: 1.35, face: 16 });
   k.put('sc_prints', 8.8, 3.8, { v: 0, s: 1.35, face: 14 });
   k.put('lb_pen', 3.8, -7.4, { face: 100, s: 1.15 });
-  k.put('hay_bale', -2.6, -5.8, { face: 20 });
+  const bale = k.put('hay_bale', -2.6, -5.8, { face: 20 });
   k.put('hay_bale', -1.4, -7.6, { face: 74 });
-  k.put('hay_bale', -2.2, -6.7, { face: 48, y: 1.02, s: 0.9 });
+  standOn(k, bale, 'hay_bale', -2.2, -6.7, { y: -0.01, face: 48, s: 0.9 });
   k.put('cart', 7.6, -3.6, { face: 150, y: 0.1 });
   k.put('ms_barrel', -0.6, 8.8, { s: 0.95 });
   k.put('ms_barrel', 0.6, 9.6, { s: 0.9, face: 60 });
@@ -149,14 +151,14 @@ export function whippoorwills(k: SceneKit): void {
   k.ground = paving('crag', [0.42, 0.42, 0.4], { gain: 1.05, reach: 6 });
   k.mound(3.2, 1.7, 4.4, [-3.6, 0]);
   k.put('sc_bird_tree', -3.8, 0, { y: 1.62, s: 1.2 });
-  for (const [a, c, id, s] of [[-7.6, 4.6, 'rocks_tall', 1.15], [-8.2, -3.8, 'rock_tall', 1.25], [-3.4, -7.8, 'rocks_tall', 0.9], [-2.8, 8.2, 'rock_tall', 0.9]] as const) k.put(id, a, c, { s, face: a * 23, y: -0.3, round: true });
-  k.put('nt_log', 2.4, 4.8, { face: 70, s: 1.15 });
-  k.put('sc_birds', 2.4, 4.8, { y: 1.42, face: 70, s: 1.1 });
-  k.put('sc_birds', -8.2, -3.8, { y: 4.55, face: 10 });
-  k.put('sc_birds', -7.4, 4.6, { y: 2.3, face: -14 });
+  const stones = ([[-7.6, 4.6, 'rocks_tall', 1.15], [-8.2, -3.8, 'rock_tall', 1.25], [-3.4, -7.8, 'rocks_tall', 0.9], [-2.8, 8.2, 'rock_tall', 0.9]] as const).map(([a, c, id, s]) => k.put(id, a, c, { s, face: a * 23, y: -0.3, round: true }));
+  const log = k.put('nt_log', 2.4, 4.8, { face: 70, s: 1.15 });
+  standOn(k, log, 'sc_birds', 1.75, 4.98, { top: 1.24, y: -0.02, face: 70, s: 0.9 }); // (this side of the bough's stump)
+  standOn(k, stones[1]!, 'sc_birds', -8.95, -4.2, { y: -0.02, face: 0, s: 0.32 });
+  standOn(k, stones[0]!, 'sc_birds', -7.62, 4.44, { y: -0.02, face: 0, s: 0.36 });
   row([3.4, -4.4], [7.2, -7.4], 3, (a, c, i) => {
-    k.put('ms_barricade', a, c, { face: 42, s: 0.95, tint: TURF, keep: 0.6 });
-    if (i !== 1) k.put('sc_birds', a, c, { y: 1.46, face: 42 });
+    const rail = k.put('ms_barricade', a, c, { face: 42, s: 0.95, tint: TURF, keep: 0.6 });
+    if (i !== 1) standOn(k, rail, 'sc_birds', a, c, { y: -0.02, face: 42, s: 0.95 });
   });
   deadTree(k, 5.2, 9, 1, { s: 0.72 });
   k.put('grave_cross', 1.7, 0, { face: 8, s: 1.1 }); // whoever it was they last waited for
@@ -181,8 +183,8 @@ export function roundStones(k: SceneKit): void {
   k.ring(10, 2.75, (a, c, deg, i) => k.put('nt_stone_flat', a, c, { face: deg + 90, s: 0.62, y: -0.28, stretch: [1.25, 0.9, 0.8], walk: true, tint: [0.36, 0.34, 0.36], keep: 0.4 + (i % 2) * 0.2 }));
   k.glow(0, 0, 'magenta', 0.9, 1.9);
   k.moon(4.5, 0, 7.5, 1.3);
-  k.put('hexped', -3.8, 0, { s: 0.75 });
-  k.put('statue_ring', -3.8, 0, { y: 1.02, s: 0.62, walk: true });
+  const plinth = k.put('hexped', -3.8, 0, { s: 0.75 });
+  standOn(k, plinth, 'statue_ring', -3.8, 0, { top: 1.087, s: 0.62, walk: true });
   k.ring(3, 8.1, (a, c, deg) => k.put('swp_lantern', a, c, { lit: 'lamp', flame: 0.7, face: deg }), { arc: [70, 290], start: 0 });
   k.put('totem', 8.6, 4.4, { s: 0.95, face: 200 });
   k.put('skull_pole', 9.4, -4.2, { face: 160 });

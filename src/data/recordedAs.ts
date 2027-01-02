@@ -5,6 +5,7 @@
  * that nothing in the mix moved. tests/effects.test.ts holds that no recipe is left without a recording. Loaded for its tags alone.
  */
 
+import { AIL_BEATS, AIL_ENDS, AIL_TAKES, BITES, GRIPS, HOLD_ENDS, WRENCH } from './ailSounds';
 import { FAR, type FarId } from './ambienceSounds';
 import { RING } from './dreadSounds';
 import type { EffectId } from './effectSets';
@@ -48,7 +49,8 @@ named('foot', STEP_LAYERS as Readonly<Record<string, Sound>>);
 as(BOARD_CREAK, 'foot/creak');
 as(MIST_CLOSE, 'mist/close');
 
-/** The stingers that are recorded here; those of the revolver and a turned page have been heard as recordings alone since 2026-12-28 (data/samples.ts `STINGER_SAMPLES`, render/audio/gunAudio.ts). */
+/** The stingers that are recorded here. `found`, an Elder Sign's, is not: its bell is an older recording (data/samples.ts `STINGER_SAMPLES`), and the author
+ * asked for it as it was, with no second bell over it (2027-01-01). Those of the revolver and a turned page have been heard as recordings alone since 2026-12-28 (data/samples.ts `STINGER_SAMPLES`, render/audio/gunAudio.ts). */
 export const RECORDED_STINGERS: Readonly<Partial<Record<StingerId, Told>>> = {
   hit: ['him/thump', { gain: 0.68, pitch: 1.12 }],
   riposte: ['him/thump', { gain: 1.5, pitch: 0.92 }],
@@ -67,7 +69,7 @@ export const RECORDED_STINGERS: Readonly<Partial<Record<StingerId, Told>>> = {
   lampOut: 'lamp/out',
   lampLit: 'lamp/lit',
   levelUp: 'cue/level_up',
-  ...(Object.fromEntries((['plunge', 'splash', 'seized', 'vanish', 'erupted', 'quaked', 'teleport', 'darkness', 'summon', 'swept', 'rewired', 'revealed', 'petrified', 'named', 'rammed', 'healed', 'quest', 'sight', 'better', 'worse', 'cracks', 'ready', 'insight', 'echoes', 'release', 'phase', 'death', 'unmade', 'rise', 'found', 'place', 'travel', 'boss', 'vanquished', 'title', 'rested', 'ending'] as const).map((id) => [id, `cue/${id}`])) as Partial<Record<StingerId, EffectId>>),
+  ...(Object.fromEntries((['plunge', 'splash', 'seized', 'vanish', 'erupted', 'quaked', 'teleport', 'darkness', 'summon', 'swept', 'rewired', 'revealed', 'petrified', 'named', 'rammed', 'healed', 'quest', 'sight', 'better', 'worse', 'cracks', 'ready', 'insight', 'echoes', 'release', 'phase', 'death', 'unmade', 'rise', 'place', 'travel', 'boss', 'vanquished', 'title', 'rested', 'ending'] as const).map((id) => [id, `cue/${id}`])) as Partial<Record<StingerId, EffectId>>),
 };
 for (const [id, told] of Object.entries(RECORDED_STINGERS)) tell(STINGERS[id as StingerId], told);
 
@@ -85,6 +87,12 @@ as(TOME_SHUT, 'tome/shut');
 as(VIAL_COMES, 'vial/comes');
 as(VIAL_DROP, 'vial/drop');
 as(PAPER_BURN, 'paper/burn');
+
+named('ail', AIL_TAKES);
+for (const [id, sound] of Object.entries(AIL_BEATS)) as(sound, `ail/${id}_beat` as EffectId);
+for (const [id, sound] of Object.entries(AIL_ENDS)) as(sound, `ail/${id}_end` as EffectId);
+named('ail', BITES);
+named('hold', { ...GRIPS, ...HOLD_ENDS, wrench: WRENCH });
 
 named('gate', { ...BAR_SOUNDS, rattle: RATTLE });
 named('lurk', LURK_SOUNDS);
