@@ -59,7 +59,8 @@ export const SURFACE_APPLY = /* glsl */ `
     float c = clamp(dot(n, toEye), 0.0, 1.0);
     float edge = pow(1.0 - c, 1.6);
     vec2 own = vTint.gb / max(vTint.r, 0.001); // (its place in the count, and what its film goes by: outerForms.ts)
-    vec3 film = globeFilm(n * (1.0 + 1.1 * clamp((own.x - 0.8) / 0.6, 0.0, 1.0)), c, own.y * 5.0, 1.35, uTime); // (the greater it is the more there is on it)
+    vec3 grown = n * (1.0 + 0.25 * clamp((own.x - 0.8) / 0.6, 0.0, 1.0)); // (the greater it is the more there is on it)
+    vec3 film = 0.5 * (globeFilm(grown, c, own.y * 5.0, 1.15, uTime) + globeFilm(grown, c, own.y * 5.0, 1.19, uTime)); // (between two layers, for on so large a one each band's edge is seen)
     film.r = mix(film.r, min(film.r, film.g), smoothstep(0.0, 0.08, film.b - film.r)); // (no violet: that is an anomaly's)
     film = mix(vec3(dot(film, vec3(0.3, 0.55, 0.15))) * vec3(0.9, 1.04, 1.06), film, 0.74);
     float d = (fract(uTime * ${f(WAY.counted.count)} + (vWorld.x + vWorld.z) * 0.006) * ${f(WAY.counted.rest)} - (own.x - 0.8) / 0.6) * ${f(WAY.counted.narrow * 0.7)};
@@ -67,7 +68,7 @@ export const SURFACE_APPLY = /* glsl */ `
     float lightOn = min(dot(lit, vec3(0.33)), 1.2);
     vec3 sky = mix(uFogColor, vec3(0.62, 0.72, 0.74), 0.35) * smoothstep(0.25, 1.0, reflect(-toEye, n).y) * 0.34;
     float point_ = pow(max(dot(reflect(-toEye, n), uLightDir), 0.0), 90.0);
-    col = col * 0.55 + film * ((0.13 + 0.30 * told + 1.0 * edge) * (0.46 + 0.9 * lightOn + 0.5 * told)) + vec3(0.30, 0.38, 0.35) * told * c * c * 0.26 + sky * (0.3 + 0.7 * edge) + uLightColor * point_ * 0.85 + streak * 0.5;
+    col = col * 0.55 + film * ((0.20 + 0.26 * told + 1.0 * edge) * (0.46 + 0.9 * lightOn + 0.5 * told)) + vec3(0.30, 0.38, 0.35) * told * c * c * 0.26 + sky * (0.3 + 0.7 * edge) + uLightColor * point_ * 0.85 + streak * 0.5;
     col *= 1.0 - 0.4 * smoothstep(0.42, 0.6, 1.0 - c) * (1.0 - smoothstep(0.6, 0.8, 1.0 - c)); // the dark line inside its rim
   }
 #endif

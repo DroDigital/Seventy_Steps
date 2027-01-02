@@ -323,7 +323,7 @@ const pins: Form = { // hair, with a drop at the end of each
       const foot = v(Math.sin(a) * d * 0.5, -0.02, Math.cos(a) * d * 0.5);
       const top = v(Math.sin(a) * d * 1.5, h - e, Math.cos(a) * d * 1.5);
       b.strip([foot, v((foot.x + top.x) * 0.42, h * 0.55, (foot.z + top.z) * 0.42), top], (t) => 0.013 - 0.005 * t, bearing(a + 1.2), 'stalk', { light: [0.5, 1.1], phase: h, heart: [0, 0.05] });
-      globe(b, top, e, r, { fine: 6, at: (k + 1) / (many + 1), heart: LIT, bob: 0.25 });
+      globe(b, top, e, r, { fine: 6, at: (k + 1) / (many + 1), heart: LIT * 0.6, bob: 0.25 });
     }
   },
   variants: [6, 3, 2], uneven: 0.16,
@@ -342,8 +342,8 @@ const tips: Form = { // and the shortest of it, no higher than the ankle
       const [h, d] = [k === 0 ? 1 : between(r, 0.45, 0.95), 0.1 + 0.8 * Math.sqrt(k / many)];
       const e = between(r, 0.07, 0.12);
       const top = v(Math.sin(a) * d * 1.2, h - e, Math.cos(a) * d * 1.2);
-      b.strip([v(Math.sin(a) * d, -0.02, Math.cos(a) * d), top], () => 0.02, bearing(a + 1.2), 'stalk', { light: [0.5, 1.1], phase: h, heart: [0, 0.05] });
-      globe(b, top, e, r, { fine: 4, at: (k + 1) / (many + 1), heart: LIT, bob: 0.25 });
+      b.strip([v(Math.sin(a) * d, -0.02, Math.cos(a) * d), top], () => 0.02, bearing(a + 1.2), 'stalk', { light: [0.5, 1.1], phase: h });
+      globe(b, top, e, r, { fine: 4, at: (k + 1) / (many + 1), heart: 0.1, light: 0.74, bob: 0.25 });
     }
   },
   variants: [6, 2, 2], uneven: 0.18,
@@ -359,7 +359,7 @@ const pads: Form = { // leaves on black water, a bead on each
       const d = k === 0 ? 0 : (1.5 + s) * between(r, 0.86, 1.02);
       const at = v(Math.sin(a) * d, 0.2 + 0.2 * (k % 2), Math.cos(a) * d);
       b.face(at, v(0.06 * Math.sin(a * 3), 1, 0.06 * Math.cos(a * 3)), s * (level === 2 ? 1.5 : 1), 'pad', { normal: v(0, 1, 0), flex: 0 }, a * 2);
-      if (level === 0) globe(b, plus(at, v(0.3 * s * Math.sin(a * 5), s * 0.14, 0.3 * s * Math.cos(a * 5))), s * 0.24, r, { fine: 6, at: k / many, heart: 0.24, flex: 0 });
+      if (level === 0) globe(b, plus(at, v(0.3 * s * Math.sin(a * 5), s * 0.14, 0.3 * s * Math.cos(a * 5))), s * 0.24, r, { fine: 6, at: k / many, heart: 0.12, flex: 0 });
     }
   },
   variants: [4, 2, 1], uneven: 0.14,
@@ -374,7 +374,7 @@ const beads: Form = { // what closes the ground
     for (let k = 0; k < many; k++) {
       const [w, d] = [a + k * 2.4, 1.3 * Math.sqrt((k + 0.4) / many)];
       const s = between(r, 0.18, 0.44) * (k === 0 ? 1.2 : 0.7);
-      globe(b, v(Math.sin(w) * d, 0.16 + s * 0.3, Math.cos(w) * d), s, r, { fine: s > 0.3 ? 6 : 5, at: k / many, heart: 0.2, sunk: 0.5, flex: 0 });
+      globe(b, v(Math.sin(w) * d, 0.16 + s * 0.3, Math.cos(w) * d), s, r, { fine: s > 0.3 ? 6 : 5, at: k / many, heart: 0.07, light: 0.86, sunk: 0.5, flex: 0 });
     }
   },
   variants: [6, 2, 2], uneven: 0.18,
