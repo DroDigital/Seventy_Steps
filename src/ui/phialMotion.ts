@@ -68,7 +68,7 @@ export function createPhialMotion() {
     },
     /** `dt` seconds later. `still`: nothing moves for its own sake. */
     step(dt: number, still = false): PhialNow {
-      const d = Math.min(Math.max(dt, 0), 0.25);
+      const d = Math.min(Math.max(dt, 0), 0.6);
       const [level, held] = [Math.max(now.fill, now.rest), to.left > 0];
       now.took = Math.min(LONG_AGO, still ? LONG_AGO : now.took + d);
       risen = Math.min(LONG_AGO, risen + d);

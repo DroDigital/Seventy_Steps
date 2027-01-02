@@ -180,11 +180,11 @@ function about(ctx: Ctx, kind: AfflictionId, c: Cut, s: PhialNow, time: number, 
     const [mx, my, r] = [c.left + c.wide / 2, c.top + c.tall / 2, c.tall * 0.4];
     for (let i = 0; i < 14; i++) {
       const a = ((i + 0.5) / 14) * TAU;
-      const long = r + (2 + 3.1 * h1(i + 3) + 5 * gust) * k * on;
+      const long = r + (2.6 + 3.2 * h1(i + 3) + 5 * gust) * k * on;
       ctx.beginPath();
-      ctx.moveTo(mx + Math.cos(a - 0.13) * r * 0.8, my + Math.sin(a - 0.13) * r * 0.8);
+      ctx.moveTo(mx + Math.cos(a - 0.2) * r * 0.8, my + Math.sin(a - 0.2) * r * 0.8);
       ctx.lineTo(mx + Math.cos(a + 0.16) * long, my + Math.sin(a + 0.16) * long);
-      ctx.lineTo(mx + Math.cos(a + 0.13) * r * 0.8, my + Math.sin(a + 0.13) * r * 0.8);
+      ctx.lineTo(mx + Math.cos(a + 0.2) * r * 0.8, my + Math.sin(a + 0.2) * r * 0.8);
       ctx.fill();
     }
   } else if (kind === 'bleed' && front) {
@@ -203,7 +203,7 @@ function about(ctx: Ctx, kind: AfflictionId, c: Cut, s: PhialNow, time: number, 
   } else if (kind === 'poison' && front) {
     for (let i = 0; i < 4; i++) {
       const at = (time * (0.24 + 0.1 * h1(i + 4)) + h1(i + 2)) % 1;
-      const r = (1.5 + 1.1 * h1(i + 6)) * k * Math.min(1, at * 1.5) * (at > 0.93 ? 1.35 : 1) * on + 1.2 * gust * k;
+      const r = (1.2 + 0.9 * h1(i + 6)) * k * Math.min(1, at * 1.5) * (at > 0.93 ? 1.35 : 1) * on + 1.2 * gust * k;
       const a = -2.75 + i * 0.78;
       const [x, y] = [c.left + c.wide * (0.5 + 0.47 * Math.cos(a)), c.top + c.tall * (0.43 + 0.42 * Math.sin(a))];
       ctx.globalAlpha = at > 0.93 ? 0.5 : 1;
@@ -224,6 +224,28 @@ function about(ctx: Ctx, kind: AfflictionId, c: Cut, s: PhialNow, time: number, 
 /** The sheet a sign's matter is laid on before it is cut to the sign: one for all, made as the first is drawn. */
 let laid: [HTMLCanvasElement, Ctx] | undefined;
 
+/** Its matter, as far as it has come, cut to the sign; pale for the moment in which it takes hold. */
+function filled(kind: AfflictionId, c: Cut, s: PhialNow, share: number, time: number, size: number, sharp: number): HTMLCanvasElement {
+  const side = c.shape.width;
+  laid ??= sheet(side, side);
+  const [made, stuff] = laid;
+  if (made.width !== side || made.height !== side) [made.width, made.height] = [side, side];
+  stuff.setTransform(1, 0, 0, 1, 0, 0);
+  stuff.globalCompositeOperation = 'source-over';
+  stuff.clearRect(0, 0, side, side);
+  stuff.setTransform(sharp, 0, 0, sharp, pad * sharp, pad * sharp);
+  fills(stuff, kind, c, s, share, time, size);
+  stuff.setTransform(1, 0, 0, 1, 0, 0);
+  const flash = Math.exp(-s.took * 6);
+  if (flash > 0.02) {
+    stuff.fillStyle = `rgba(255,250,236,${(flash * 0.9).toFixed(3)})`;
+    stuff.fillRect(0, 0, side, side);
+  }
+  stuff.globalCompositeOperation = 'destination-in';
+  stuff.drawImage(c.shape, 0, 0);
+  return made;
+}
+
 /** Draws the sign of `kind`, `size` pixels large, `sharp` of the canvas's to one of them, as `s` has it. */
 export function drawMark(ctx: Ctx, kind: AfflictionId, s: PhialNow, time: number, size: number, sharp: number): void {
   const c = cut(kind, size, sharp);
@@ -234,36 +256,19 @@ export function drawMark(ctx: Ctx, kind: AfflictionId, s: PhialNow, time: number
   place(ctx);
   about(ctx, kind, c, s, time, size, false);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const share = Math.max(s.fill, s.rest, s.lit) * (s.ends > 0 && s.lit > 0.5 ? 1 - s.ends : 1);
+  const matter = share > 0.01 ? filled(kind, c, s, share, time, size, sharp) : null;
+  const apart = matter && kind === 'delirium' ? (s.lit * 2.6 + 7 * Math.exp(-s.took * 3.5) * s.lit) * (1 - s.ends) * (size / 17) * sharp : 0;
+  if (matter && apart > 0.05) { // seen twice, and a third time, behind itself
+    ctx.globalAlpha = 0.6;
+    ctx.drawImage(matter, Math.sin(time * 1.3) * apart, Math.cos(time * 0.9) * apart * 0.9);
+    ctx.globalAlpha = 0.42;
+    ctx.drawImage(matter, Math.sin(time * 0.8 + 2.4) * apart, Math.cos(time * 1.5 + 1) * apart);
+    ctx.globalAlpha = 1;
+  }
   ctx.drawImage(c.dark, 0, 0);
   ctx.drawImage(c.dull, 0, 0);
-  const share = Math.max(s.fill, s.rest, s.lit) * (s.ends > 0 && s.lit > 0.5 ? 1 - s.ends : 1);
-  if (share > 0.01) {
-    laid ??= sheet(side, side);
-    const [made, stuff] = laid;
-    if (made.width !== side || made.height !== side) [made.width, made.height] = [side, side];
-    stuff.setTransform(1, 0, 0, 1, 0, 0);
-    stuff.globalCompositeOperation = 'source-over';
-    stuff.clearRect(0, 0, side, side);
-    place(stuff);
-    fills(stuff, kind, c, s, share, time, size);
-    stuff.setTransform(1, 0, 0, 1, 0, 0);
-    const flash = Math.exp(-s.took * 6);
-    if (flash > 0.02) {
-      stuff.fillStyle = `rgba(255,250,236,${(flash * 0.9).toFixed(3)})`;
-      stuff.fillRect(0, 0, side, side);
-    }
-    stuff.globalCompositeOperation = 'destination-in';
-    stuff.drawImage(c.shape, 0, 0);
-    const apart = kind === 'delirium' ? (s.lit * 1.7 + 7 * Math.exp(-s.took * 3.5) * s.lit) * (1 - s.ends) * (size / 17) * sharp : 0;
-    if (apart > 0.05) { // seen twice, and a third time
-      ctx.globalAlpha = 0.5;
-      ctx.drawImage(made, Math.sin(time * 1.3) * apart, Math.cos(time * 0.9) * apart * 0.7);
-      ctx.globalAlpha = 0.32;
-      ctx.drawImage(made, Math.sin(time * 0.8 + 2.4) * apart, Math.cos(time * 1.5 + 1) * apart * 0.8);
-      ctx.globalAlpha = 1;
-    }
-    ctx.drawImage(made, 0, 0);
-  }
+  if (matter) ctx.drawImage(matter, 0, 0);
   place(ctx);
   about(ctx, kind, c, s, time, size, true);
 }

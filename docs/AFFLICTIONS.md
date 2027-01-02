@@ -72,8 +72,8 @@ nothing, so skill is the first answer to all five. Each has its own gauge, so th
   much where it had a poison to burn out.
 - Burning and freezing put each other out, on either side. No other two shut each other out.
 - All but delirium can kill, on either side (of freezing, only what it takes at once): whoever dealt it has the kill (and the player the Echoes).
-- **The gauge on the screen** (`src/ui/ailSigns.ts`). In the middle column over the notices, a row for each that has touched him, faint while there is next to nothing in it: its sign on dark glass and a brass-rimmed gauge beside it, filling
-  blow by blow, running off between them. Full, it flashes, its name stands beside it for two seconds and a half, its sign is lit and the gauge burns down as the affliction runs its course. While he
+- **The gauge on the screen** (`src/ui/ailSigns.ts`). In the middle column over the notices, a row for each that has touched him, faint while there is next to nothing in it: its sign in a well of glass and a glass beside it, each filled by its own matter (docs/HUD.md),
+  blow by blow, running off between them. Full, it takes hold as that matter does, its name stands beside it for two seconds and a half, its sign is lit and the gauge burns down as the affliction runs its course. While he
   bleeds the gauge fills anew, bright, over the dark of what is left of the wound. What only a horror lays on him (its gaze, stone) has the same gauge. Beside an enemy's line of life, a horror's name and a
   companion's instruments: the sign alone, filling from its foot, with a line under it. What ends one (a dose, a flame, the rain) runs it empty before the eyes,
   and then it fades and the gauges under it close up. What answers an affliction is said as a notice the first three times; that the cold creeps in, and that nothing catches in the rain, twice.
