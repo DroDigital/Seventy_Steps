@@ -1,0 +1,65 @@
+diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
+index 74f3d3f5a..fe911ca0e 100644
+--- a/docs/BOSS_SOLID.md
++++ b/docs/BOSS_SOLID.md
+@@ -92,6 +92,18 @@ machine's own unrest. Further off than `SOLID.sees` metres past its reach, or wh
+ Where a body is drawn as its sprite (`?models=off`), or nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over
+ into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
+ 
++## What it did to the fights
++
++Each horror was fought by the three players of docs/REBALANCE.md before and after (`tools/bands.mjs`, 2027-01-01). Over all of them nothing moved: one who never dodges wins 2% and then 7% of the fights, one who is learning 67% and 67%,
++one who knows them 99% and 99%. Three fights became too easy, and for one reason: what holds him off is what his blade finds now, where it went through the air before (Yog-Sothoth is struck by 96% of the swings, not 77%; Dagon and Hydra by 88%, not 75%). Their health was
++raised by as much as brings the fight back to where it was, and nothing else of them was touched:
++
++| | health | won by one who never dodges: before, solid, solid with this health | by one who is learning |
++|---|---|---|---|
++| Yog-Sothoth | 5250 to 6825 | 4%, 83%, 8% | 58%, 100%, 62% |
++| Father Dagon and Mother Hydra | 1700 to 2040, 3000 to 3600 | 29%, 75%, 25% | 38%, 75%, 50% |
++| Cthulhu | 6950 to 8340 | 12%, 42%, 21% | 17%, 33%, 25% |
++
+ ## After changing a horror
+ 
+ Nothing has to be made anew: its model, its life, its speed and its blows are read as it is played.
+diff --git a/src/data/entities/greatOldOnes.ts b/src/data/entities/greatOldOnes.ts
+index a6a336ba2..5014f4cc3 100644
+--- a/src/data/entities/greatOldOnes.ts
++++ b/src/data/entities/greatOldOnes.ts
+@@ -17,7 +17,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
+       ph(0.66, { cthulhu_feelers: 2, cthulhu_claw: 2, cthulhu_wings: 2, cthulhu_call: 1, cthulhu_surge: 1, cthulhu_rise: 2, cthulhu_fall: 1 }, { summons: ['star_spawn', 'star_spawn'], hooks: ['camera_warp', 'flood'], settles: 230, calls: 176, breaksOff: true }), // (his wings open and he rises; as he leans forward again the two come out from between his feet)
+       ph(0.33, { cthulhu_claw: 1, cthulhu_feelers: 2, cthulhu_seize: 1, cthulhu_wings: 1, cthulhu_call: 2, cthulhu_rise: 1, cthulhu_drown: 1, cthulhu_surge: 1, cthulhu_fall: 1 }, { hooks: ['flood', 'camera_warp'], arena: 'ship', settles: 200, breaksOff: true }), // (he slides into the water to the breast)
+     )),
+-    stats: st(6950, 170, 52, 2, 10, 20), drops: { echoes: 30000 }, insightOnSight: 4, // (2026-12-25, the rebalance: health 2800 to 6950, damage 47 to 56; eased after it was played to 6950 and 52) (2026-12-23, his model: health 6050 to 2800. A blade finds him only where his body is, on one swing in three, and his two star-spawn are fought beside him: at 6050 he cost the bot 276 s and 1.7 lives; now 117 s and 0.63) (round 97: health 4650 to 5350, its highest in the tables) (round 25: health 6700 and damage 120; the balance table had it at 188 s and 9.3 lives) (round 60: health 4300 and damage 35, no blow over 16% of a person's health where they meet it; a crushing blow restored, held a second) (2026-11-29 calibration: damage 31 to 42) (2026-11-29, ten doses of Reagent: damage 42 to 47, or it fell under the great fights' floor, 0.38 lives; its fall at its standing's weight is 29%, under the 30% a heaviest blow may take)
++    stats: st(8340, 170, 52, 2, 10, 20), drops: { echoes: 30000 }, insightOnSight: 4, // (2027-01-02, docs/BOSS_SOLID.md: his body is solid now, so that a blade finds what it stands at: one who never dodges won 42% of the fights where he had won 12%; health 6950 to 8340, and it is 21%) (2026-12-25, the rebalance: health 2800 to 6950, damage 47 to 56; eased after it was played to 6950 and 52) (2026-12-23, his model: health 6050 to 2800. A blade finds him only where his body is, on one swing in three, and his two star-spawn are fought beside him: at 6050 he cost the bot 276 s and 1.7 lives; now 117 s and 0.63) (round 97: health 4650 to 5350, its highest in the tables) (round 25: health 6700 and damage 120; the balance table had it at 188 s and 9.3 lives) (round 60: health 4300 and damage 35, no blow over 16% of a person's health where they meet it; a crushing blow restored, held a second) (2026-11-29 calibration: damage 31 to 42) (2026-11-29, ten doses of Reagent: damage 42 to 47, or it fell under the great fights' floor, 0.38 lives; its fall at its standing's weight is 29%, under the 30% a heaviest blow may take)
+   },
+   {
+     id: 'father_dagon', name: 'Father Dagon', source: 'Dagon', regions: ['innsmouth'], canonLooks: true,
+@@ -25,13 +25,13 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
+     // Both sea gods share the temple: keep the flood and their own attacks, with no darkness
+     // hiding Hydra's ground cues and no extra servants crowding the two-boss fight.
+     ...scripted('boss', phases(ph(1, { dagon_monolith: 2, dagon_arms: 2, dagon_wake: 1, dagon_tide: 1 }, { hooks: ['flood'] }), ph(0.5, { dagon_monolith: 2, dagon_arms: 1, dagon_bellow: 1, dagon_wade: 1, dagon_breach: 1, dagon_tide: 1 }, { hooks: ['flood'] }))),
+-    stats: st(1700, 150, 66, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // (2026-12-25, the rebalance: health 1200 to 1700, damage 32 to 66) (2026-12-20, his new body: health 1500 to 1200. He now steps and shifts his weight, and a blade finds him on 43% of its swings, not 50%; the pair cost the bot 0.88 lives in 152 s over eighteen fights, six out of band; now 0.69 in 118 s, as before the new body: 0.75 in 122 s. docs/DECISIONS.md) balanced with Hydra as one encounter, rather than two full solo god fights (2026-11-29: damage 35, and the pair cost the balance bot 1.6 lives together; with the breathers and the mercy, 0.6) (2026-12-07: health 2550 to 1500; struck only at his body, the bot stands among his legs and the fight ran long enough to unmoor the mind: the pair cost 1.6 to 3.1 lives in 250 to 500 s, now 0.7 to 0.8 in 105 to 150 s)
++    stats: st(2040, 150, 66, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // (2027-01-02, docs/BOSS_SOLID.md: his body is solid now, so that a blade finds what it stands at: 88% of the swings, not 75%. Health 1700 to 2040, and Hydra's 3000 to 3600: the pair is won by one who never dodges in 25% of the fights, as before in 29%; without it in 75%) (2026-12-25, the rebalance: health 1200 to 1700, damage 32 to 66) (2026-12-20, his new body: health 1500 to 1200. He now steps and shifts his weight, and a blade finds him on 43% of its swings, not 50%; the pair cost the bot 0.88 lives in 152 s over eighteen fights, six out of band; now 0.69 in 118 s, as before the new body: 0.75 in 122 s. docs/DECISIONS.md) balanced with Hydra as one encounter, rather than two full solo god fights (2026-11-29: damage 35, and the pair cost the balance bot 1.6 lives together; with the breathers and the mercy, 0.6) (2026-12-07: health 2550 to 1500; struck only at his body, the bot stands among his legs and the fight ran long enough to unmoor the mind: the pair cost 1.6 to 3.1 lives in 250 to 500 s, now 0.7 to 0.8 in 105 to 150 s)
+   },
+   {
+     id: 'mother_hydra', name: 'Mother Hydra', source: 'The Shadow over Innsmouth', regions: ['innsmouth'], canonLooks: false,
+     assembly: { body: 'lathe', palette: 'sea', scale: 10.5, eyes: 4, tentacles: 6 }, model: { asset: 'mother_hydra', approved: true }, // (2026-12-20, her rework) a sea matron: a finned and frilled trunk with two long arms on eight arched tendrils, and in her second phase four eel necks out of her back (docs/creature_models/mother_hydra.md); the assembly is her old picture, and her hurt zones' bands
+     ...scripted('boss', phases(ph(1, { hydra_clasp: 2, hydra_hop: 1, hydra_paws: 2, hydra_spawn: 1 }, { hooks: ['flood'] }), ph(0.5, { hydra_paws: 1, hydra_spawn: 1, hydra_hop: 2, hydra_clasp: 1, hydra_spit: 1, hydra_depths: 1, hydra_eels: 2 }, { hooks: ['flood'] }))),
+-    stats: st(3000, 150, 68, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // (2026-12-25, the rebalance: health 2100 to 3000, damage 33 to 68) the pair keeps its separate tides and tentacles (2026-11-29: damage 38, the heavier of the two) (2026-12-07: health 2450 to 1550, with Dagon's: struck only at their bodies, the pair's 5000 became 3050) (2026-12-20, her new body: health 1550 to 2100. Standing on eight tendrils all round her she is reached at once from any side, and the bot felled her in 32 s, under her tier's 35; at 2100 her fight is as before the new body, 49 s and 0.30 lives, was 47 s and 0.30. docs/DECISIONS.md)
++    stats: st(3600, 150, 68, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // (2027-01-02: health 3000 to 3600, with Dagon's, for a body that is solid) (2026-12-25, the rebalance: health 2100 to 3000, damage 33 to 68) the pair keeps its separate tides and tentacles (2026-11-29: damage 38, the heavier of the two) (2026-12-07: health 2450 to 1550, with Dagon's: struck only at their bodies, the pair's 5000 became 3050) (2026-12-20, her new body: health 1550 to 2100. Standing on eight tendrils all round her she is reached at once from any side, and the bot felled her in 32 s, under her tier's 35; at 2100 her fight is as before the new body, 49 s and 0.30 lives, was 47 s and 0.30. docs/DECISIONS.md)
+   },
+   {
+     id: 'hastur', name: 'Hastur', source: 'The Whisperer in Darkness', regions: ['yuggoth'], canonLooks: false, voice: 'whisper',
+diff --git a/src/data/entities/outerGods.ts b/src/data/entities/outerGods.ts
+index a50503ba9..1e7679362 100644
+--- a/src/data/entities/outerGods.ts
++++ b/src/data/entities/outerGods.ts
+@@ -54,7 +54,7 @@ export const OUTER_GODS = tier('outer_god', [
+       ph(0.6, { yog_ray: 2, yog_volley: 1, yog_gate: 1, yog_iris_sweep: 1, yog_globes: 1, yog_keeper: 1 }, { summons: ['dhole'], hooks: ['arena_reconnect', 'camera_warp'], settles: 180, breaksOff: true }), // (the gate is opened, and the dhole comes out of it: docs/PHASE_CHANGES.md) (2026-11-29: and a summons among its blows, whose dholes dealt half of what the fight cost the balance bot; the phase's own dhole is called still)
+       ph(0.25, { yog_ray: 3, yog_starfall: 1, yog_gate: 1, yog_iris_sweep: 2, yog_maw: 1, yog_keeper: 1 }, { hooks: ['arena_reconnect', 'camera_warp', 'time_skip'], settles: 132, breaksOff: true }), // (he is not one place any more)
+     ), { mobile: false, range: [0, 40], cooldown: [120, 180] }),
+-    stats: st(5250, 190, 40, 1, 10, 25), drops: { echoes: 40000 }, insightOnSight: 5, // (2026-12-25, the rebalance: health 6100 to 5250, damage 30 to 41; eased after it was played to 5250 and 40) (2026-12-24, Phase 20d: damage 25 to 30, recalibrated with its reshaped blows) (round 97: health 2700 to 6100, its highest in the tables) (round 25: damage was 120; the balance table had it at 7.6 lives) (round 60: health 6100 and damage 62, which cost the balance bot 2.56 lives where a person first meets it; then 4400 and 38, no blow over 15% of a person's health: a crushing blow on any who stand at its edge) (2026-11-29: damage 31, 1.5 lives with the mercy and the quicker draught) (2026-11-29 calibration: damage 26 to 22) (2026-12-21, Phase 16b: 22 to 25: its bholes' own blows are lighter than the shared ones they had, and the fight had sunk under its tier's floor)
++    stats: st(6825, 190, 40, 1, 10, 25), drops: { echoes: 40000 }, insightOnSight: 5, // (2027-01-02, docs/BOSS_SOLID.md: what holds a man off is solid now, and his blade finds it: 96% of the swings, not 77%. Health 5250 to 6825: one who never dodges wins 8%, one who is learning 62%, as before (4% and 58%); without it 83% and all) (2026-12-25, the rebalance: health 6100 to 5250, damage 30 to 41; eased after it was played to 5250 and 40) (2026-12-24, Phase 20d: damage 25 to 30, recalibrated with its reshaped blows) (round 97: health 2700 to 6100, its highest in the tables) (round 25: damage was 120; the balance table had it at 7.6 lives) (round 60: health 6100 and damage 62, which cost the balance bot 2.56 lives where a person first meets it; then 4400 and 38, no blow over 15% of a person's health: a crushing blow on any who stand at its edge) (2026-11-29: damage 31, 1.5 lives with the mercy and the quicker draught) (2026-11-29 calibration: damage 26 to 22) (2026-12-21, Phase 16b: 22 to 25: its bholes' own blows are lighter than the shared ones they had, and the fight had sunk under its tier's floor)
+   },
+   {
+     id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
