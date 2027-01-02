@@ -23,6 +23,7 @@ export const SOLID = {
   gains: 0.02, // the share of a step of his that has to be left of it, the way he goes, for him to take it: else he leans on what is there, and stands...
   regains: 0.5, // ...and this much of it, for so many frames after a part has moved him, if it goes back in where he was: between two limbs that breathe he was shaken to and fro at every step...
   settles: 20,
+  stirs: 0.04, // (metres a frame: what puts him out faster than this is no breath but a foot that comes down, and he walks on out from under it)
 
   // A blow is a hit, not a push.
   lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged

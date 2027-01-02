@@ -47,6 +47,7 @@ interface Hold {
   putX: number; // how what came into him last moved him...
   putZ: number;
   torn: boolean; // ...and whether he was put back and forth between two of them: then it is the nearest place that is free of both
+  putAt: number; // ...the frame that was in...
   settles: number; // ...and for how many frames yet he does not press back in there
   deep: number; // how deep he still stood in a part as the last step ended
   pressed: number;
@@ -74,7 +75,7 @@ const herded = new WeakMap<Body, { far: number; frame: number }>();
 
 const holdOf = (b: Body): Hold => {
   let h = holds.get(b);
-  if (!h) holds.set(b, (h = { pace: 0, putX: 0, putZ: 0, torn: false, settles: 0, deep: 0, pressed: 0, slowed: 0, paced: 0, aboutX: Infinity, aboutZ: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
+  if (!h) holds.set(b, (h = { pace: 0, putX: 0, putZ: 0, torn: false, putAt: -1, settles: 0, deep: 0, pressed: 0, slowed: 0, paced: 0, aboutX: Infinity, aboutZ: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
   return h;
 };
 
@@ -385,7 +386,8 @@ function stop(g: Game, who: Entity): void {
 let [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
 let [blowX, blowZ, blowFar, blowAt] = [0, 0, Infinity, false]; // the middle of a body that is about to strike him, how far from there its blow comes, and whether it is he that it goes for: he stands before it
 let throws = false; // whether one of them throws itself along in a blow of its own
-let alive = false; // and whether any that touches him lives
+let alive = false; // and whether any that touches him lives...
+let giant = false; // ...or is a colossus
 
 /**
  * Whether he is the one it is after. Whom it is not after it walks on past, and puts out of its way as a part that comes into him does: two who play together
@@ -410,7 +412,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
   const y = tr.pos.y;
   count = 0;
   [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
-  [blowFar, blowAt, throws, alive] = [Infinity, false, false, false];
+  [blowFar, blowAt, throws, alive, giant] = [Infinity, false, false, false, false];
   for (const id of bodies) {
     const t = c.transform.get(id)!;
     const body = c.body.get(id)!;
@@ -457,6 +459,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     const begun = count;
     gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
     alive ||= begun < count && ba?.move !== 'death';
+    giant ||= begun < count && body.height > SOLID.towers;
     const coming = stage === 'stops' && flies && !!hit && !dodging && ba!.frame < hit.window[1] && !ba!.hits.has(who) && hoverOf(c.brain.get(id)) + aloftLift(ba) > 0 && isAfter(g, id, who);
     if (coming && (begun === count || body.radius <= SOLID.ploughs)) comesDown(t, hit.reach, tr.pos);
     if (begun < count && stage === 'stops') {
@@ -531,7 +534,9 @@ function hold(g: Game, who: Entity): void {
     h.torn = false;
   }
   const [px, pz] = [tr.pos.x, tr.pos.z];
-  if (Math.hypot(px - steppedX, pz - steppedZ) > SOLID.skin) [h.putX, h.putZ, h.settles] = [px - steppedX, pz - steppedZ, SOLID.settles];
+  const put = Math.hypot(px - steppedX, pz - steppedZ);
+  if (put > SOLID.skin) [h.putX, h.putZ, h.putAt] = [px - steppedX, pz - steppedZ, g.frame];
+  if (put > SOLID.skin && put < SOLID.stirs) h.settles = SOLID.settles;
   resolveCapsule(g.world, tr.pos, radius, height, who === g.player.id && !!g.overworld);
   if (Math.hypot(tr.pos.x - px, tr.pos.z - pz) > 1e-4 && worst(tr.pos.x, y, tr.pos.z, radius, height) > SOLID.meets) giveRoom(g, tr, y, radius, height);
   h.deep = worst(tr.pos.x, y, tr.pos.z, radius, height);
@@ -647,7 +652,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
       left = clear(y, radius, height);
     }
   }
-  if (h.settles === SOLID.settles - 1 && (atX - tr.pos.x) * h.putX + (atZ - tr.pos.z) * h.putZ < -0.5 * Math.hypot(atX - tr.pos.x, atZ - tr.pos.z) * Math.hypot(h.putX, h.putZ)) h.torn = true; // (out of the one hand into the other, and back)
+  if (h.putAt === g.frame - 1 && !giant && (atX - tr.pos.x) * h.putX + (atZ - tr.pos.z) * h.putZ < -0.5 * Math.hypot(atX - tr.pos.x, atZ - tr.pos.z) * Math.hypot(h.putX, h.putZ)) h.torn = true; // (out of the one hand into the other, and back; the feet of a colossus are set down one after the other, and he goes on between them)
   if (h.torn || left > SOLID.jammed) { // between two of them, or one and a wall, or with one all about him
     if (--h.sought <= 0) {
       h.sought = SOLID.seek.every;
