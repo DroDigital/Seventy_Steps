@@ -80,9 +80,21 @@ and is jerked. It lies over the pose as a blow does, by as much as there is of t
 **One in clothes** is not a creature in its skin. On the investigator and the companion poison colours the face and hands, its veins and boils are there alone, and the coat only soaks with sweat from the collar down; blood comes from under the hat and never out of it; the needles stand on hat, shoulders and hem, few on the breast and hardly any before the
 face, and the fire before him is thinner than before a creature: one plays him, so his shape and what he does have to be seen through all of it.
 
-**In the investigator's picture** (the middle of it stays clean in all five): frost grows in from the edges; the edge beats red with the heart; the air shimmers and glows from below; the picture leans and swims, bilious; a second exposure of it stands beside it. None of it is a plain dark frame: the author had those taken out.
+**In the investigator's picture** (built 2027-01-02: `render/ailPicture.ts`, `ailLens.ts`, `secondSight.ts`). What lies on the lens: window frost that grows in from the corners needle by needle, and his breath; blood that wells at a few places of the edge on the beat and runs; a clear film of bile with blisters; for fire its light from below, smoke up both sides and sparks; for delirium nothing. What moves, within the cap of Settings › Accessibility: hot air that bends and lifts; a deck's roll, and lights gone sallow; the press of the heart's beat, and a pallor as health runs out; a stillness in the cold; a second exposure of the place, a third of a second late, behind what stands nearer. The middle (.24 of the picture's height about it) is never touched, most of the edge is bare in bleeding and half of it in poison, and none of it darkens the frame.
 
-**The gauges**: each filled by its own matter in glass. **The oils**: the steel stays steel, and wears the first stage of what it will cause.
+**The gauges**: each filled by its own matter, in a well and a glass of the make of the vessels of blood and breath (`render/instrument/phialMatter.ts`).
+
+| | Its front | As it takes hold | While it has hold | Wearing off | After a dose |
+|---|---|---|---|---|---|
+| Bleeding | swollen, beats | spurts along its length and from the sign | drops under the glass, a stroke runs through | a streaked film | dries, brown and cracked |
+| Poison | leans, comes after | froths | bubbles burst, blisters on glass and brass | a thick film | thins and pales |
+| Burning | a glowing edge, one small flame | the whole goes up | stands in flames | grey ash | goes out, smokes |
+| Freezing | needles ahead of it | bristles all at once | crust, icicles | beads of water | melts |
+| Delirium | wisps | the well's eye starts open, three of it fly apart | eyes open and shut in it, seen twice | threads of haze | falls asleep, the colour of laudanum |
+
+In the small signs (13 to 24 px) the same in little: `ui/markArt.ts`.
+
+**The oils**: the steel stays steel, and wears the first stage of what it will cause.
 
 ## 5. How it is judged
 

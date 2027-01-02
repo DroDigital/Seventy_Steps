@@ -77,11 +77,9 @@ nothing, so skill is the first answer to all five. Each has its own gauge, so th
   bleeds the gauge fills anew, bright, over the dark of what is left of the wound. What only a horror lays on him (its gaze, stone) has the same gauge. Beside an enemy's line of life, a horror's name and a
   companion's instruments: the sign alone, filling from its foot, with a line under it. What ends one (a dose, a flame, the rain) runs it empty before the eyes,
   and then it fades and the gauges under it close up. What answers an affliction is said as a notice the first three times; that the cold creeps in, and that nothing catches in the rain, twice.
-- **On the bodies.** Drops that fall and lie, a green sweat, flames, rime and breath, a shiver of the outline (`render/ailShown.ts`, `render/ailFx.ts`, `data/ailLook.ts`). On a creature that is a model the
-  fire stands on the skin itself, in nine to thirty places by its size, more of them high than low: each catches, burns for a second or so and dies down, and another has caught elsewhere
-  (`AIL_FX.burn.skin`, the places of `models/modelPlaces.ts`, as petrol's light has them). What burned chars in patches, and glows in the char as coals do (`shaders/ailed.ts`).
-  What bleeds bleeds from wounds (`ailWounds` there): each opens at its own share of the gauge, soaks what is about it and sends two threads down, of the creature's own blood, along the body however it bulges.
-  The things he carries do not bleed.
+- **On the bodies and about them** (made anew 2027-01-02: docs/AFFLICTION_LOOKS.md says what each looks like at every stage, and why; `render/ails/`, `render/ailShown.ts`, `render/ailFx.ts`, `data/ailLook.ts`). What wraps a body is its own skin drawn again in layers (the fire, a madman's second
+  and third self), what grows on it is rooted in its skin (crystals, boils, threads of blood and bile, eyes), and its skin changes under it (`shaders/ailed.ts`); it bears itself by what it has (`render/ails/carriage.ts`), and leaves rime, soot, bile and blood where it stood. What it bleeds is the creature's own blood.
+- **In his own picture** (docs/AFFLICTION_LOOKS.md §4): what has him lies on the lens and moves his sight, by the same share of the gauge as on his body; a dose clears both.
 
 **One logic: as strong as it looks, and the place has its say** (2027-01-02, the author: "Ensure that the visual effects of status conditions scale smoothly in proportion to the gauge, reaching full intensity at completion and
 remaining nearly imperceptible at low levels; transitions during reagent-based remediation should also be visually seamless. Furthermore, the underlying logic must be consistent: for instance, rolling while burning should
