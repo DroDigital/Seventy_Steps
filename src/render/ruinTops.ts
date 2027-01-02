@@ -56,6 +56,34 @@ export function wallTop(d: DungeonLayout, x: number, z: number, r: number): numb
   return top;
 }
 
+/** Whether the walls within `r` of (x, z) stand all at one height there: no step in the top under it, and nothing beside it that rises out of it. */
+function levelTop(d: DungeonLayout, x: number, z: number, r: number): boolean {
+  let [low, high] = [Infinity, -Infinity];
+  for (const { part: p, alongX, sections } of wallsOf(d)) {
+    if (Math.max(p.min.x - x, x - p.max.x, p.min.z - z, z - p.max.z) > r) continue;
+    const s = alongX ? x : z;
+    for (const q of sections) {
+      if (q.s1 <= s - r || q.s0 >= s + r) continue;
+      low = Math.min(low, q.top);
+      high = Math.max(high, q.top);
+    }
+  }
+  return high > -Infinity && high - low < 0.02;
+}
+
+/** The spot nearest (u, v) on a room's wall that is level `r` about and `free`, no more than `far` along it ('l' and 'r' walls run along v, the others along u): null where there is none. Where a beast sits down on a broken wall (2027-01-01: one sat half inside the next block, which stood higher). */
+export function levelSpot(x: Pick<RoomCtx, 'd' | 'at'>, side: string, u: number, v: number, r: number, free: (u: number, v: number) => boolean, far = 2): { u: number; v: number } | null {
+  const alongV = side === 'l' || side === 'r';
+  for (let off = 0; off <= far; off += 0.1) {
+    for (const by of off ? [off, -off] : [0]) {
+      const spot = alongV ? { u, v: v + by } : { u: u + by, v };
+      const p = x.at(spot.u, spot.v);
+      if (levelTop(x.d, p.x, p.z, r) && free(spot.u, spot.v)) return spot;
+    }
+  }
+  return null;
+}
+
 /** What stands on a whole wall's top has its foot this high over the room's floor: four centimetres into the wall (6 m), so nothing lies in its top face's plane and no line of sky shows under it (2026-12-22: it was 6.1, and every tower, block and cat of the skylines stood ten centimetres over its wall). */
 export const TOP = 5.96;
 

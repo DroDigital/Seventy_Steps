@@ -37,6 +37,17 @@ export const WATER_LIGHT = {
   sheen: [0.84, 0.92, 0.95] as const, // what the water takes from what it mirrors
 } as const;
 
+/**
+ * The air over the open sea (2026-12-31; docs/HORIZON.md). It was the land's, which hides everything by 132 m: there was no sea to be seen past that, and no
+ * horizon to it. Over water it is thinner, and beyond the world's reach the far air's (data/farLooks.ts), so the sea runs out to its own edge.
+ */
+export const SEA_AIR = {
+  edge: 0.42, // the share of the water the haze takes at the world's edge (RENDER.far's), in a sound mind
+  weather: 0.4, // and more under a closed sky
+  beyond: 2.2, // × the far air's thickness, past there (it lies low, where that is thickest)
+  swell: 0.012, // the spread of slopes the great waves give the far water, which are not drawn there
+} as const;
+
 /** The mist over water (render/waterMap.ts, shaders/fog.ts): it lay at its full depth in every basin and hid the water in it. */
 export const WATER_MIST = {
   cells: 96, // a side of the map of where water lies
@@ -44,6 +55,7 @@ export const WATER_MIST = {
   step: 7.5, // metres the investigator goes before it is laid again
   low: 0.05, // the share of the low mist that lies over open water
   bank: 0.16, // and of the rolling banks'
+  deck: 0.22, // and of the ceiling of cloud (2026-12-31, asked: "Dramatically Improve the visuals of the things seen at the horizon"): it closed like a lid over the sea, and what stands out there was behind it
   shore: [0.02, 0.8] as const, // metres of water from which it thins, and by which it is as thin as it gets
   cliff: [1.5, 4] as const, // metres under the land beside it from which the rock at the water is as the water is, and by which it is wholly so
   beside: 3, // cells of the map: how near that land is
