@@ -2464,10 +2464,10 @@ index 7b72b774f..bed828257 100644
 -export const hasParts = (asset: string | undefined): boolean => hurtShape(asset) !== null;
 diff --git a/tools/creatures/body_fit.mjs b/tools/creatures/body_fit.mjs
 new file mode 100644
-index 000000000..909e7f2b3
+index 000000000..327692e18
 --- /dev/null
 +++ b/tools/creatures/body_fit.mjs
-@@ -0,0 +1,843 @@
+@@ -0,0 +1,844 @@
 +/**
 + * A great adversary's capsules fitted to its drawn skin (docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip
 + * through"). Its maker wrote a capsule for each part it could be struck at, and nobody had ever held them against the skin: a gown, a mantle, a wing hung on the chest had none, a
@@ -2500,7 +2500,7 @@ index 000000000..909e7f2b3
 +const ENOUGH = 0.03; // of the skin he could meet in a pose: as little of it may lie bare (what lies far from any capsule counted up to seven times: `worse`)
 +const SPARE = 0.01; // ...and so much more in any pose for the capsules that are spared again
 +const PALM = 0.05; // square metres of bare skin that are never worth a capsule
-+const ROUNDS = 30;
++const ROUNDS = 90;
 +const MOST = 60; // capsules filled in at one pose
 +const EVERY = 9; // frames between two looks at a blow
 +const POSES = 120; // ...and more where it has so many blows that there would be more looks at them than this
@@ -3227,9 +3227,10 @@ index 000000000..909e7f2b3
 +      if (whole) return [whole];
 +      return f.near === f.far ? [] : [f.near, f.far].flatMap((end) => held({ ...f, near: end, far: end })); // (a long one that the skin bends away from: its two ends by themselves)
 +    });
-+    if (!sound.length) done.set(now, AGAIN);
++    const was = looks[now].sum;
 +    fits.push(...sound);
 +    looks = looks.map((l, i) => stillBare(l, poses[i], sound));
++    if (looks[now].sum > was * 0.8) done.set(now, AGAIN); // (what is left of it there is not to be held)
 +    said.push(`${at.name} ${Math.round(at.frame)}: ${fits.length}, ${(worst(looks) * 100).toFixed(0)}%`);
 +  }
 +  // What the later ones have made needless is taken out again.
