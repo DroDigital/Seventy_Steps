@@ -14,6 +14,7 @@ import { AIL_COLOUR, type AfflictionId } from '../data/afflictions';
 import { AIL_COLOURS, AIL_FX, AIL_GROUND, AIL_SHADOW } from '../data/ailLook';
 import { BLOOD_SHEETS } from '../data/bloodSheets';
 import { BLOOD } from '../data/gore';
+import { SIM } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { inRain, inWater } from '../systems/wet';
 import { ailsOn, ailing, goneOf } from './ailShown';
@@ -44,7 +45,7 @@ const [WEAK, TURNED]: Rgb[] = [[1, 0.9, 0.66], [0.46, 0.45, 0.44]];
 const JOINTS = ['head', 'torso', 'armR', 'armL', 'elbowR', 'elbowL', 'legR', 'legL', 'kneeR', 'kneeL', 'body', 'chest'] as const; // of a figure
 const BURNS: readonly (typeof JOINTS)[number][] = ['armL', 'chest', 'armR', 'elbowL', 'legR', 'elbowR', 'torso', 'legL', 'kneeR']; // and where he burns, as they are taken
 
-export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPoints, headOf: (id: Entity) => V3 | undefined, scene: THREE.Object3D): AilFx {
+export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPoints, headOf: (id: Entity) => V3 | undefined, liesAt: (id: Entity) => { x: number; z: number } | undefined, scene: THREE.Object3D): AilFx {
   const c = g.ecs.c;
   const at = new THREE.Vector3();
   const drawn = new Map<Entity, Figure>();
@@ -79,6 +80,28 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       if (kind === 'soot') pressMelt(x, z, size * 0.5, 0.12 * strong);
       if (kind !== 'rime') marks.lay(kind, x, z, size, clock);
     } else marks.lay(kind, x, z, size, clock);
+  }
+
+  const laid = new Set<Entity>(); // the dead who have come to rest and marked the ground under them
+
+  /** One who died of fire or of the cold: scorched ground or rime under it once it has come to rest, and smoke that stands on what is charred, thinner and thinner. */
+  function diedOf(id: Entity, [charred, frozen]: readonly [number, number], k: number, due: (rate: number) => number): void {
+    const a = c.actor.get(id);
+    if (a?.move !== 'death') return;
+    const since = a.frame / SIM.hz;
+    const { rests, wide, smoke, smokes, least } = AIL_FX.dead;
+    for (let i = due(smoke * charred * Math.max(0, 1 - since / smokes)); i > 0; i--) {
+      const p = some(id, Math.random());
+      if (p) cloud(p, SMOKE, 0.16 * k, rand(0.35, 0.7), 0.26, 2.2);
+    }
+    if (since < rests || laid.has(id) || Math.max(charred, frozen) < least) return;
+    laid.add(id);
+    const at = liesAt(id) ?? c.transform.get(id)?.pos;
+    if (!at || inWater(g, id)) return;
+    const size = wide * k * (0.7 + 0.3 * Math.max(charred, frozen));
+    if (snowyAt(at.x, at.z)) {
+      if (charred > frozen) pressMelt(at.x, at.z, size * 0.5, 0.14 * charred);
+    } else marks.lay(charred > frozen ? 'soot' : 'rime', at.x, at.z, size, clock);
   }
 
   const tall = (id: Entity): number => (drawn.has(id) ? 1.8 : points.height(id) ?? c.body.get(id)?.height ?? 1.8);
@@ -323,6 +346,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
           leavesOn(id, 'bile', s.poison, k);
           if (bleeds(id)) leavesOn(id, 'blood', s.bleed, k);
         }
+        if (s.dead[0] + s.dead[1] > 0) diedOf(id, s.dead, k, due);
         if (s.bleed > 0) {
           const colour = bleeds(id);
           if (colour) for (let i = due(s.bleed * (hurries ? AIL_FX.bleed.hurried : AIL_FX.bleed.drips) * area); i > 0; i--) {
@@ -401,6 +425,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       }
       for (const id of burning) alight.add(id);
       for (const own of [breaths, trod]) for (const id of own.keys()) if (!c.transform.has(id)) own.delete(id);
+      for (const id of laid) if (c.actor.get(id)?.move !== 'death') laid.delete(id);
     },
   };
 }

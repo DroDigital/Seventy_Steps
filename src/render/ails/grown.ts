@@ -16,9 +16,18 @@ const isFigure = (skin: AilSkin): boolean => 'AIL_FIGURE' in skin.defines;
 const bare = (at: THREE.Vector3): number => (at.y > 1.44 && at.y < 1.63 && at.z > -0.03 && Math.hypot(at.x, at.z) < 0.16) || (at.y < 0.9 && Math.hypot(Math.abs(at.x) - 0.18, at.y - 0.83, at.z) < 0.085) ? 1 : 0;
 const HAT = 1.62; // metres: where it begins
 
-/** Needles and icicles. (On a figure few of them before the face: one still has to see who it is.) */
+/** Where they want to be on one in clothes: on the shoulders, the hat and the sleeves' backs, and under the hem; few on the breast and before the face, for one still has to see who it is and what he does. */
+function rimed(n: THREE.Vector3, at: THREE.Vector3): number {
+  if (bare(at)) return 0.06;
+  if (at.y > HAT) return 1.3;
+  if (at.y > 1.34) return 2.6 * Math.max(0.1, n.y + 0.3);
+  if (at.y < 0.62 && at.y > 0.3) return n.y < 0 ? 1.6 : 0.3;
+  return Math.abs(at.x) > 0.17 ? 0.9 : 0.25;
+}
+
+/** Needles and icicles. */
 export const createCrystals = (parent: THREE.Object3D, skin: AilSkin): Layers =>
-  createLayers(parent, skin, { shape: clusterShape(5), at: { count: AIL_LAYERS.crystals.many, wants: isFigure(skin) ? (_, __, at) => (bare(at) ? 0.15 : 1) : undefined } }, [material(skin, CRYSTAL_VERT, CRYSTAL_FRAG)], [0], 'crystals');
+  createLayers(parent, skin, { shape: clusterShape(5), at: isFigure(skin) ? { count: AIL_LAYERS.crystals.his, wants: (n, _, at) => rimed(n, at) } : { count: AIL_LAYERS.crystals.many } }, [material(skin, CRYSTAL_VERT, CRYSTAL_FRAG)], [0], 'crystals');
 
 /** Boils, in clusters; on a figure where there is no cloth over them. */
 export const createBoils = (parent: THREE.Object3D, skin: AilSkin): Layers =>

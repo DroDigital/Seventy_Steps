@@ -88,7 +88,7 @@ export const AIL_CARRY = {
 export const AIL_LAYERS = {
   least: 0.02,
   fire: { per: 0.38, grows: 0.8, most: 7 },
-  crystals: { per: 0.088, grows: 0.8, most: 2.4, many: 230 },
+  crystals: { per: 0.088, grows: 0.8, most: 2.4, many: 230, his: 84 },
   boils: { per: 0.034, grows: 0.8, most: 0.7, many: 130, his: 30 },
   blood: { per: 0.15, grows: 0.8, most: 3, many: 46, thread: [1.5, 0.028, 0.5, 0.5] },
   bile: { per: 0.15, grows: 0.8, most: 3, many: 26, thread: [2.2, 0.036, 0.28, 0.35] },
@@ -136,6 +136,7 @@ export const AIL_FX = {
     light: 0.55,
     halo: 0.8,
   },
+  dead: { rests: 1.5, wide: 2.2, smoke: 5, smokes: 9, least: 0.25 }, // one who died of fire or of the cold: seconds until the ground under it takes the mark and how wide that is (metres for a man's height); how much smoke stands on it, and for how many seconds
   frost: { mist: 6, flakes: 4, breath: 2.3 }, // `breath`: seconds between two
   leaves: { burn: 16, frost: 14, poison: 8 }, // what comes off a body in all as one of them goes from it: smoke (steam, where it is water that puts it out), drops of melting rime, a last sick breath
   bite: { weak: 9, turned: 5 },

@@ -102,22 +102,22 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
   float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
   if (a.y > 0.004) { // poison: sallow and mottled, and a dark tree of veins that climbs from the ends of the limbs to the heart, each with its bruise
     float patchy = smoothstep(0.32, 0.66, lump);
-    vec3 sick = luma * mix(vec3(1.02, 0.94, 0.46), vec3(1.34, 1.22, 0.66), patchy) + mix(vec3(0.020, 0.018, 0.002), vec3(0.060, 0.054, 0.022), patchy) * light;
-    col = mix(col, sick, a.y * mix(0.50, 0.86, ailBare));
-    if (ailBare < 0.99) { // it comes through what is worn, in patches that dry to a yellow rim: most at the throat, down the front and under the arms
-      float seeps = 0.55 * lump + 0.25 * ailNoise(q * 9.0 + 3.0) + 0.42 * (1.0 - smoothstep(0.05, 0.42, length((rest - vec3(0.0, 1.30, 0.10)) * vec3(1.5, 0.8, 1.0)))) - 1.02 + 0.72 * a.y;
-      float soaked = smoothstep(0.0, 0.10, seeps) * (1.0 - ailBare), rim = smoothstep(-0.025, 0.005, seeps) * (1.0 - smoothstep(0.02, 0.06, seeps)) * (1.0 - ailBare);
-      col = mix(col, col * vec3(0.56, 0.54, 0.34) + vec3(0.040, 0.038, 0.006) * light, soaked * 0.85);
-      col = mix(col, vec3(0.62, 0.56, 0.24) * (0.12 + light), rim * 0.55);
+    vec3 sick = luma * mix(vec3(1.06, 0.98, 0.40), vec3(1.72, 1.58, 0.74), patchy) + mix(vec3(0.030, 0.027, 0.002), vec3(0.135, 0.122, 0.040), patchy) * light; // (its blood has left it: the veins stand out of a pale skin)
+    col = mix(col, sick, a.y * mix(0.42, 0.86, ailBare));
+    if (ailBare < 0.99) { // he sweats it through what he wears: from the collar down in runs, farther down his breast and his spine than his sides
+      float runs = 0.62 * ailNoise(vec3(rest.x * 21.0, rest.y * 4.2, rest.z * 21.0)) + 0.38 * ailNoise(vec3(rest.x * 47.0, rest.y * 8.0, rest.z * 47.0) + 5.0);
+      float down = (1.50 - rest.y) * mix(1.25, 2.1, smoothstep(0.06, 0.20, abs(rest.x)));
+      float soaked = smoothstep(0.0, 0.30, 0.95 * runs - down + 0.95 * a.y - 0.42) * (1.0 - ailBare) * step(0.0, 1.62 - rest.y);
+      col = mix(col, col * vec3(0.50, 0.50, 0.34) + vec3(0.030, 0.030, 0.004) * light, soaked * 0.9);
     }
     vec3 w = q + 0.30 * vec3(ailNoise(q * 2.3 + 11.0), 0.0, ailNoise(q * 2.3 + 23.0));
     float trunk = 1.0 - abs(ailNoise(vec3(w.x * 2.5, w.y * 1.25, w.z * 2.5)) * 2.0 - 1.0), twig = 1.0 - abs(ailNoise(vec3(w.x * 6.4, w.y * 3.6, w.z * 6.4) + 3.0) * 2.0 - 1.0);
     float come = smoothstep(0.0, 0.30, a.y * 1.35 - (1.0 - heart) * 0.95) * ailBare; // (the far ends first)
     float vein = max(smoothstep(0.86, 0.95, trunk), smoothstep(0.88, 0.96, twig) * smoothstep(0.42, 0.72, trunk)) * come;
     float bruise = smoothstep(0.55, 0.92, trunk) * come;
-    col = mix(col, vec3(0.30, 0.27, 0.16) * (0.15 + light), bruise * 0.68);
+    col = mix(col, vec3(0.27, 0.27, 0.13) * (0.12 + light), bruise * 0.62);
     vec3 b = ailBent(n, vein * 0.010 * deep1);
-    col = mix(col, vec3(0.060, 0.062, 0.034) * (0.25 + light) + ailGlint(b, toEye, 18.0) * 0.22, vein * 0.92);
+    col = mix(col, vec3(0.036, 0.046, 0.022) * (0.25 + light) + ailGlint(b, toEye, 18.0) * 0.22, vein * 0.92);
     vec3 sweat = ailBent(n, ailNoise(q * 15.0 + vec3(0.0, uTime * 0.5, 0.0)) * 0.012 * deep1);
     col += ailGlint(sweat, toEye, 26.0) * vec3(1.0, 0.97, 0.78) * 0.55 * a.y * mix(0.35, 1.0, ailBare); // (it is wet with it)
   }
@@ -159,7 +159,9 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
   if (iced > 0.004) { // rime: a crust of needles from the side the cold came from and from what faces the sky, clear dark ice in it, and where it is bare the skin gone blue-grey, darkest at the ends
     luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col = mix(col, mix(vec3(luma) * vec3(0.86, 0.96, 1.10) + vec3(0.006, 0.012, 0.022) * light, vec3(luma) * vec3(0.44, 0.52, 0.66), smoothstep(0.55, 1.0, heart) * 0.7), iced * 0.82);
-    float needle = ailNoise(vec3(q.x * 21.0 + q.y * 8.0, q.y * 5.0 - q.x * 3.0, q.z * 21.0)), fern = 1.0 - abs(ailNoise(vec3(q.x * 9.0 - q.y * 5.0, q.y * 7.0 + q.z * 4.0, q.z * 9.0)) * 2.0 - 1.0);
+    float fine = length(fwidth(q)); // (what is finer than a pixel is not drawn: it would be noise)
+    float needle = mix(0.5, ailNoise(vec3(q.x * 21.0 + q.y * 8.0, q.y * 5.0 - q.x * 3.0, q.z * 21.0)), 1.0 - smoothstep(0.30, 0.95, fine * 21.0));
+    float fern = mix(0.5, 1.0 - abs(ailNoise(vec3(q.x * 9.0 - q.y * 5.0, q.y * 7.0 + q.z * 4.0, q.z * 9.0)) * 2.0 - 1.0), 1.0 - smoothstep(0.45, 1.3, fine * 9.0));
     float grows = 0.44 * lump + 0.20 * n.y + 0.22 * dot(n.xz, ailCold) + 0.16 * edge * edge + 0.14 * needle + 0.16 * fern + 0.10 * heart;
     float creeps = 0.56 * iced * (1.45 - 0.45 * iced); // (evenly to the eye, as the blood above)
     float rime = smoothstep(0.90 - creeps, 1.00 - creeps, grows);
@@ -171,7 +173,7 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     vec3 glass = mix(col * 0.55, vec3(0.26, 0.36, 0.48) * (0.18 + light), 0.6) + vec3(0.62, 0.74, 0.82) * seam * (0.1 + light) * 0.6;
     col = mix(col, mix(crust, glass, clear1), max(rime, clear1 * 0.9) * 0.94);
     col += ailGlint(b, toEye, mix(20.0, 70.0, clear1)) * vec3(0.90, 0.97, 1.0) * (0.10 * rime + 1.5 * clear1);
-    col += vec3(0.75, 0.88, 0.95) * rime * (0.15 + light) * step(0.988, ailCell(floor(q * 26.0) + floor(uTime * 1.3 + needle * 3.0)));
+    col += vec3(0.75, 0.88, 0.95) * rime * (0.15 + light) * (1.0 - smoothstep(0.5, 1.4, fine * 26.0)) * step(0.988, ailCell(floor(q * 26.0) + floor(uTime * 1.3 + needle * 3.0)));
     col = min(col, mix(vec3(9.0), vec3(0.93, 0.95, 0.96), iced)); // (never the white of paper)
   }
   if (mad > 0.004) { // its colours are printed out of their places, and bands of light swim over it, as on marbled paper

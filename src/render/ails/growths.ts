@@ -78,7 +78,7 @@ export function rootsOn(geo: THREE.BufferGeometry, { count, near, wants }: Rooti
   const middles = spread(near.patches, 10, one);
   const reach = (near.reach * tall) ** 2;
   return spread(count, 2, () => {
-    for (let t = 0; t < 60; t++) {
+    for (let t = 0; t < 160; t++) { // (a small patch is seldom hit by chance)
       const i = one();
       if (far(i, middles) < reach * (0.15 + 0.85 * roll())) return i;
     }

@@ -8,6 +8,7 @@
  *   node tools/ail_shots.mjs <out dir> him [--kinds ...] [--at ...]  the same on the investigator
  *   ... --fill 0.1,0.25,0.5,0.75,1   (foe, him) instead: the gauge standing so full, each from nothing, and at 1 as it takes hold
  *   ... --gone 0,0.15,0.3,0.6,1,1.6  (foe, him) instead: in its full strength, and so many seconds after a dose has ended it
+ *   ... --dead 0.4,1.5,4,8           (foe) instead: struck dead in its full strength, and so many seconds after it fell
  *   node tools/ail_shots.mjs <out dir> blade [--weapons cane,axe,razor,cutlass,rapier] [--oils leech,...]   each oil on each weapon in his hand, close by
  *   node tools/ail_shots.mjs <out dir> coat [--weapons cane] [--oils leech] [--frames 12,20,28,36,44,50,60]   the cloth run along it
  *   node tools/ail_shots.mjs <out dir> swing [--weapons cane] [--oils ...] [--move light1] [--frames ...]      a blow with each oil
@@ -184,6 +185,41 @@ async function onBody(page, name, his) {
   await sheet(page, `${name}${flag('--tag', '')}`, rows, labels);
 }
 
+/** Creature `name` dead of each kind, in the full strength of it: so many seconds after it fell. One after another, for each has to be alive first. */
+async function died(name) {
+  const [rows, labels] = [[], []];
+  for (const kind of kinds) {
+    if (rows.length) {
+      ({ page, close } = await opens(name));
+      await stage(page, name);
+    }
+    const [row, label] = [[], []];
+    await page.evaluate(async ({ kind, far, turn }) => {
+      const g = window.game, c = g.ecs.c, id = window.__its;
+      const [t, b, me] = [c.transform.get(id), c.body.get(id), c.transform.get(g.player.id)];
+      me.pos.x = me.prev.x = t.pos.x + 30;
+      me.pos.z = me.prev.z = t.pos.z - 26;
+      const h = Math.max(b.height, b.radius * 1.7);
+      window.__stand(t.pos.x, t.pos.y, t.pos.z, t.yaw + turn, (h * 1.9 + b.radius) * far, h * 0.95, h * 0.25, 46);
+      window.__ail.load(g, id, g.player.id, { kind, load: 1000 });
+      await window.__on(1.2);
+      const { strike } = await import('/src/systems/combat.ts');
+      c.health.get(id).hp = 1;
+      strike(g, g.player.id, id, { damage: 50, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: true }, { x: t.pos.x + Math.sin(t.yaw) * 2, y: t.pos.y + 1, z: t.pos.z + Math.cos(t.yaw) * 2 });
+    }, { kind, far, turn });
+    let on = 0;
+    for (const at of list('--dead', '0.4,1.5,4,8').map(Number)) {
+      await page.evaluate((by) => window.__on(by), at - on);
+      on = at;
+      row.push(await page.evaluate((z) => window.__take(z), zoom));
+      label.push(`${name}, dead of ${kind}: +${at} s`);
+    }
+    rows.push(row);
+    labels.push(label);
+  }
+  await sheet(page, `${name}_dead${flag('--tag', '')}`, rows, labels);
+}
+
 /** `oil` on the weapon in his hand, the move `move` at frame `f`, from close by. */
 const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weapon, oil, move, f, close, far, turn, zoom }) => {
   const g = window.game, c = g.ecs.c, p = g.player;
@@ -207,13 +243,15 @@ const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weap
   return window.__take(zoom);
 }, { weapon, oil, move, f, close, far, turn, zoom });
 
-const { page, close } = await openFx(base, mode === 'foe' ? args[2].split(',')[0] : 'ghoul', { variant: flag('--variant', '') });
+const opens = (name) => openFx(base, name, { variant: flag('--variant', '') });
+let { page, close } = await opens(mode === 'foe' ? args[2].split(',')[0] : 'ghoul');
 if (mode === 'foe') {
   const names = args[2].split(',');
   for (let i = 0; i < names.length; i++) {
-    if (i) await openFx(base, names[i], { variant: flag('--variant', '') });
+    if (i) ({ page, close } = await opens(names[i]));
     await stage(page, names[i]);
-    await onBody(page, names[i], false);
+    if (args.includes('--dead')) await died(names[i]);
+    else await onBody(page, names[i], false);
   }
 } else {
   await stage(page, 'ghoul');

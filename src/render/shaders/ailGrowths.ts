@@ -181,11 +181,12 @@ varying vec3 vBoil;
 void main() {
   vec3 n = normalize(vOut), eye = normalize(cameraPosition - vAt);
   float up = vBall.y;
-  vec3 skin = vec3(0.34, 0.20, 0.13), pus = mix(vec3(0.66, 0.60, 0.34), vec3(0.80, 0.73, 0.46), vBoil.z); // from an angry rim to a yellow head
+  vec3 skin = vec3(0.40, 0.19, 0.10), pus = mix(vec3(0.82, 0.66, 0.20), vec3(0.96, 0.84, 0.36), vBoil.z); // from an angry rim to a yellow head
   vec3 col = mix(skin, pus, smoothstep(0.18, 0.62, up) * (0.25 + 0.75 * vBoil.x));
   col = mix(col, vec3(0.42, 0.33, 0.14), smoothstep(0.93, 0.985, up) * (1.0 - vBoil.y));
   col = mix(col, vec3(0.20, 0.13, 0.06) + 0.10 * (1.0 - up), vBoil.y * smoothstep(0.35, 0.75, up));
-  col *= litBy(n, 0.5) * 1.05 + 0.015;
+  vec3 on = litBy(n, 0.5);
+  col *= mix(on, vec3(dot(on, vec3(0.333))), 0.45) * 1.15 + 0.035; // (light goes into it and comes out yellow, whatever it was)
   col += glintOf(n, eye, 42.0) * vec3(1.0, 0.98, 0.85) * 1.1;
   gl_FragColor = seen(col);
 }
