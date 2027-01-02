@@ -78,7 +78,7 @@ export const PIPING_DARK: Planting = {
     rim: [reed(0.62, 1.6, 2.6), horn(0.2, 1, 1.8), open(0.18)],
     hearts: [{ ...PIPES, share: 0.6, tall: [3.4, 4.8], many: [3, 5] }, { ...HORNS, share: 0.4, tall: [1.9, 2.7] }],
   },
-  masses: [
+  companies: [
     { kind: 'monolith', form: 'organ', by: { about: 4, off: [21, 36] }, many: [1, 2], set: 'bow', step: 9, tall: [8, 14], wide: 0.46, deep: 0.13, within: [3, 5.4], faces: 'road' },
     { kind: 'pillar', form: 'pipe', by: { about: 5, off: [12, 24] }, many: [5, 7, 9], set: 'rank', step: 1.4, tall: [1.8, 6.4], wide: 0.12, within: [0.4, 0.72], faces: 'road' },
     { kind: 'monolith', form: 'organ', by: { roads: 21, off: [8, 26] }, many: [1, 1, 2], set: 'bow', step: 8.5, tall: [6.5, 13], wide: 0.46, deep: 0.13, within: [3, 5.4], faces: 'road' },

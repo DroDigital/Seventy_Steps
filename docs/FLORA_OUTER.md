@@ -55,7 +55,7 @@ the hours (as variants or forms of their own, set by a ring glade), six-sided mo
 **The Piping Dark: what is played.** (Planted 2 January 2027: `data/plantings/piping_dark.ts`, `render/planting/forms/piping_dark.ts`.) The reed-bed, and one thing all of it is: hollow. Reeds of a man's height and half as
 much again in beds, each bed of its own length, in ranks as an organ's pipes stand, jointed, holed down the front as if for fingers, and bleeding dark at the cut; bare clinker for channels between the beds; rounds where
 they were cut, all stubs, with an organ stalk left in the middle. Horn flowers with dried blood in their throats, every one turned to where the breath comes from (`combed`); gourds holed as an ocarina is; bladders;
-rushes; what was cut and let lie, for a mat. The stone grew so too (`masses`; the forms in `render/ownStones.ts`): cliffs of pipes six to seventeen metres high in two ranks with a slit and a lip to each, rows of five to
+rushes; what was cut and let lie, for a mat. The stone grew so too (`companies`; the forms in `render/ownStones.ts`): cliffs of pipes six to seventeen metres high in two ranks with a slit and a lip to each, rows of five to
 nine like a shepherd's, each longer than the one before, fallen ones one can look into, and for landmarks bundles of pipes as high as a tower. Ridges for them to stand along (`relief`: 13 m where it was 7).
 Motion `breathed`: a slow wave comes over the beds, and each stem swells from its foot up as it goes through. Palette: bone, straw, black-brown, dried blood; what swells on the ground is grey, so that nothing is yellow.
 
@@ -68,9 +68,9 @@ saturation. Forms: string (3 lengths; a globe's place in it goes into the bough'
 **The Court at the Centre: what dances.** (Planted 2 January 2027: `data/plantings/court_centre.ts`, `render/planting/forms/court_centre.ts`.) All of it is laid about Azathoth (`heart`): the growth in three arms that turn round
 him, 27 metres from one to the next (`bands.swirl`), bare slag between; ankle-low where he is, knee-high by a hundred metres, over a man's head beyond that. One thing all of it is: skin over something thin. Wing-plants
 with two or three limp wings, torn at the hem; drums with a laced hide and a sagging skin; drums on six straws of legs, that tread; whips that bow over to him with a tassel at the end; rosettes burnt to ash at their
-tips, husks, a crust of cinder. What was built is his as well (`masses`): the seats of a round court on rounds about him, one step to six, broken; companies of ribs, five to fifteen metres, that lean to him; drums as
+tips, husks, a crust of cinder. What was built is his as well (`companies`): the seats of a round court on rounds about him, one step to six, broken; companies of ribs, five to fifteen metres, that lean to him; drums as
 broad as a cart, by threes, some burst. All of it ash-white on the side that looks to him and black behind, so that the land is pale to one who walks away from him and black to one who comes. Nothing stands before the
-hole in the sky as one sees it from a road, a gate or the sign (`sight`: no mass within 15 degrees of it that is higher than its lower edge). Motion `danced`: to the slow drum, outward from him in rings; the skins shake
+hole in the sky as one sees it from a road, a gate or the sign (`sight`: nothing of them within 15 degrees of it that is higher than its lower edge). Motion `danced`: to the slow drum, outward from him in rings; the skins shake
 when they are struck; some have lost the beat; one clock with the boss's. Palette: soot, char, ash white, a dull red at the edges.
 
 
@@ -99,7 +99,7 @@ own idea; whoever plants a place does this with it:
 - Fair still: roads, gates, signs, camps and arenas clear; foes seen; the great thing in the sky seen from the road. What each costs is measured.
 - Count again at the end (props to a hectare, and the same views as before): at least what the other realms have.
 
-**Built since** (2 January 2027, `masses`): the Piping Dark holds 126 things to a hectare where it held 68, the Court at the Centre 94 where it held 46, most of them three metres high or more and none standing alone.
+**Built since** (2 January 2027, `companies`): the Piping Dark holds 126 things to a hectare where it held 68, the Court at the Centre 94 where it held 46, most of them three metres high or more and none standing alone.
 
 **And the realms planted already** (the author, the same day: "and all the other regions?"). Their ground is closed; what is thin in some is the middle and the back of the picture. What stands over two metres, to a hectare, before the plantings' own
 tall growth: Vermont 97, the Dreamlands 61, Dunwich 60, Miskatonic and Arkham 59, K'n-yan and Providence 48, Yuggoth 47, R'lyeh 42, **Innsmouth 20, Pnakotus 20, the Mountains 10**. Those three stay wide, as their tales have them, but get great shapes

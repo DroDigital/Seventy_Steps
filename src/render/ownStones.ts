@@ -1,5 +1,5 @@
 /**
- * What the strange lands are built up of (2027-01-02; docs/FLORA_OUTER.md, "They are empty"; data/plantings.ts `Mass`, world/masses.ts): stone that grew into pipes, by itself, in ranks as an organ has them, in
+ * What the strange lands are built up of (2027-01-02; docs/FLORA_OUTER.md, "They are empty"; data/plantings.ts `Company`, world/companies.ts): stone that grew into pipes, by itself, in ranks as an organ has them, in
  * bundles as high as a tower, and fallen; the seats of a round court, broken, and the ribs and the drums that stand about it, all of it burnt white on the side that looks to the middle and black behind.
  * Each keeps within its prop's solid at the height of a man. What a pipe looks out of, and what a rib leans to, is its front (+z). Render only.
  */

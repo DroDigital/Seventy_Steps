@@ -149,9 +149,9 @@ export interface Solid {
 
 /**
  * What a strange land is built up of, over the stones its plan strews (2027-01-02, asked: "why do all the regions look so empty ?"; docs/FLORA_OUTER.md): things of its own (render/ownStones.ts), by companies
- * that were one thing once, and not one by one. World/masses.ts lays them, before the groves and the sculpts.
+ * that were one thing once, and not one by one. World/companies.ts lays them, before the groves and the sculpts.
  */
-export interface Mass {
+export interface Company {
   /** As what the world holds it (its solid, its tread, its sound), and what it is drawn as. */
   readonly kind: 'pillar' | 'monolith' | 'rock' | 'log' | 'tower';
   readonly form: string;
@@ -226,8 +226,8 @@ export interface Planting {
   /** One planting of trees, or several of different kinds and places. */
   readonly groves?: Groves | readonly Groves[];
   readonly solids?: readonly Solid[];
-  readonly masses?: readonly Mass[];
-  /** The great thing in the sky that nothing of the `masses` may hide from a road, a gate or a sign: its bearing (radians), how far to either side of that, and how high over the eye its lower edge is (metres to one). */
+  readonly companies?: readonly Company[];
+  /** The great thing in the sky that nothing of the `companies` may hide from a road, a gate or a sign: its bearing (radians), how far to either side of that, and how high over the eye its lower edge is (metres to one). */
   readonly sight?: { readonly at: number; readonly half: number; readonly low: number };
   readonly climbs?: Climbs;
   /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */

@@ -78,7 +78,7 @@ export const COURT_CENTRE: Planting = {
     rim: [treader(0.66, 0.9, 1.5), open(0.1), wing(0.24, 0.9, 1.4)],
     hearts: [{ ...WHIPS, share: 0.5, tall: [2.3, 3.2], many: [3, 5] }, { ...TREADERS, share: 0.5, tall: [1.5, 2.1], many: [3] }],
   },
-  masses: [
+  companies: [
     { kind: 'monolith', form: 'rib', by: { about: 6, off: [16, 34] }, many: [3, 5, 7], set: 'bow', step: 3.8, tall: [6, 13], wide: 0.085, deep: 0.1, within: [0.5, 1.1], faces: 'heart' },
     { kind: 'monolith', form: 'tier', by: { about: 4, off: [18, 34] }, many: [2, 3], set: 'bow', step: 7.4, tall: [1.4, 3.6], wide: 0.9, deep: 0.33, within: [3.2, 3.7], faces: 'heart' },
     { kind: 'monolith', form: 'tier', by: { rounds: [66, 430, 19], share: 0.4 }, many: [1], set: 'rank', step: 7.4, tall: [0.8, 5.6], wide: 0.8, deep: 0.3, within: [3.2, 4.1], faces: 'heart' },

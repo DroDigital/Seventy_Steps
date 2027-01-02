@@ -1,5 +1,5 @@
 /**
- * What a strange land is built up of (2027-01-02; docs/FLORA_OUTER.md, "They are empty"; data/plantings.ts `Mass`): its own great things, by companies that were one thing once: a rank of pipes by their length
+ * What a strange land is built up of (2027-01-02; docs/FLORA_OUTER.md, "They are empty"; data/plantings.ts `Company`): its own great things, by companies that were one thing once: a rank of pipes by their length
  * along a road, a curve of ribs open to what they all lean to, a heap of drums; or on rounds about the realm's heart, as the seats of a court are. Laid with the land's plan, before its groves and its sculpts
  * and after all else, on a stream of their own, so nothing else has moved by them; never on a way, a site, a post, or where something is to be found or read (`fit`, world/groves.ts); and nothing of them
  * stands before the great thing in the sky, as one sees that from a road, a gate or a sign. Pure.
@@ -7,7 +7,7 @@
 
 import type { XZ } from '../core/geom';
 import { createRng, hash2 } from '../core/rng';
-import type { Mass, Planting } from '../data/plantings';
+import type { Company, Planting } from '../data/plantings';
 import { WORLD } from '../data/tuning';
 import { heartOf } from './landHeart';
 import { makeProp, type Prop } from './props';
@@ -15,7 +15,7 @@ import { surface } from './terrain';
 import type { Rect } from './worldMap';
 
 /** What they are laid by. */
-export interface MassGround {
+export interface CompanyGround {
   /** Whether something of `half` metres may be rooted there, so far from what else stands (`apart`), and so far over the 3 m all keep from a way. */
   readonly fit: (x: number, z: number, half: number, apart: number) => boolean;
   readonly put: (p: Prop) => void;
@@ -34,7 +34,7 @@ const LEVEL = 0.16;
 interface Piece { readonly x: number; readonly z: number; readonly w: number; readonly d: number; readonly h: number; readonly yaw: number }
 
 /** The point of the roads nearest to (x, z), and the one every so many metres of them. */
-function roadPoints(roads: MassGround['roads'], every: number): (XZ & { readonly along: number; readonly half: number })[] {
+function roadPoints(roads: CompanyGround['roads'], every: number): (XZ & { readonly along: number; readonly half: number })[] {
   const out: (XZ & { along: number; half: number })[] = [];
   for (const r of roads) {
     if (r.street) continue;
@@ -49,7 +49,7 @@ function roadPoints(roads: MassGround['roads'], every: number): (XZ & { readonly
   return out;
 }
 
-export function layMasses(planting: Planting, rect: Rect, ground: MassGround): void {
+export function layCompanies(planting: Planting, rect: Rect, ground: CompanyGround): void {
   const rng = createRng((hash2(rect.x0, rect.z0, WORLD.seed + 7703) * 4294967296) >>> 0);
   const heart = heartOf(planting);
   const way = roadPoints(ground.roads, 6);
@@ -77,7 +77,7 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
     return at;
   };
   const range = ([lo, hi]: readonly [number, number], t: number): number => lo + (hi - lo) * t;
-  const sized = (m: Mass, h: number): { w: number; d: number } => {
+  const sized = (m: Company, h: number): { w: number; d: number } => {
     const w = Math.min(m.within?.[1] ?? Infinity, Math.max(m.within?.[0] ?? 0, m.wide * h));
     return { w, d: m.deep ? (m.deep / m.wide) * w : 0 };
   };
@@ -89,10 +89,10 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
     return Math.abs(surface(p.x + ax, p.z + az) - surface(p.x - ax, p.z - az)) < 0.35 + LEVEL * p.h;
   };
 
-  const set = (m: Mass, p: Piece): void => ground.put({ ...makeProp(m.kind, p.x, p.z, rng, p.yaw, [p.w, p.d, p.h]), form: m.form });
+  const set = (m: Company, p: Piece): void => ground.put({ ...makeProp(m.kind, p.x, p.z, rng, p.yaw, [p.w, p.d, p.h]), form: m.form });
 
   /** A company about (x, z), its long side along `along` (a bearing), its front to `front`, its heights that share of what they would be. */
-  const company = (m: Mass, x: number, z: number, along: number, front: number, low = 1): boolean => {
+  const company = (m: Company, x: number, z: number, along: number, front: number, low = 1): boolean => {
     const many = m.many[Math.floor(rng() * m.many.length)]!;
     const turned = rng() < 0.5 ? 1 : -1;
     const pieces: Piece[] = [];
@@ -121,7 +121,7 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
     return true;
   };
 
-  for (const m of planting.masses ?? []) {
+  for (const m of planting.companies ?? []) {
     if ('roads' in m.by) {
       const { roads: every, off } = m.by;
       let side = rng() < 0.5 ? 1 : -1;
