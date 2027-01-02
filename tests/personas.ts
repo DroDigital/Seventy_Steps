@@ -24,6 +24,16 @@ import { strikeAt } from '../src/systems/stance';
 import { spentShare } from '../src/systems/measure';
 import { bossRung } from '../src/systems/ngPlus';
 import { callsForLaudanum } from '../src/ui/mindHud';
+import { chunkContent } from '../src/world/chunks';
+import { chunkOf } from '../src/world/worldMap';
+import type { Stage } from '../src/data/asks/types';
+import type { Standing } from '../src/data/standing';
+import { restMends } from '../src/systems/bothRoads';
+import { caseHolds } from '../src/systems/coatDose';
+import { setStage } from '../src/systems/outsideLever';
+import { createOverworld } from '../src/systems/overworld';
+import { setSanity } from '../src/systems/sanity';
+import { setStanding } from '../src/systems/standingLever';
 import { bossGame } from './bossHelpers';
 import { clearFor } from './botHelpers';
 import { aroundBoss, foulAhead, groundEscape, lampCover } from './botMechanics';
@@ -84,6 +94,22 @@ export interface FightRun {
   waive?: readonly Waiver[];
   tried?: Tried;
   cycle?: number; // the journey it is met on (0: the first)
+  road?: Road; // what has become of him by then (2027-01-02)
+}
+
+/** One of the two roads, and how far he has gone on it (docs/OUTSIDENESS.md 7.2, 8.2); `none`: in the same world, on neither. */
+export interface Road { way: 'none' | 'limbs' | 'midst'; step: number }
+
+/** Puts whoever fights on a road: all it gives and takes, and the clock of what stirs in his sleeve at a moment of its own. Nobody of the world comes into the arena. */
+export function setRoad(g: Game, { way, step }: Road, rng: Rng): void {
+  const ow = (g.overworld = createOverworld('arkham'));
+  const at = g.ecs.c.transform.get(g.player.id)!.pos;
+  for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) for (const s of chunkContent(chunkOf(at.x) + i, chunkOf(at.z) + j).spawns) ow.killed.add(s.id);
+  if (way === 'limbs') setStage(g, step as Stage);
+  if (way === 'midst') setStanding(g, step as Standing);
+  setSanity(g, restMends(g));
+  g.player.reagent = caseHolds(g);
+  if (way === 'limbs' && step >= 3) ow.stirring = { since: rng() * 200, gone: rng() * 2, due: 2 * rng(), last: null };
 }
 
 export interface Outcome {
@@ -387,6 +413,7 @@ export function personaFight(run: FightRun): Outcome {
     g.luck = createRng(run.seed * 15485863 + 11); // critical strikes fall in a measured fight as they do in the game (systems/keen.ts)
     clearFor(g, boss);
     equipFor(g, run.kit);
+    if (run.road) setRoad(g, run.road, createRng(run.seed * 32452843 + 3));
     hunts(g, boss);
     const foes = mate ? [boss, mateOf(g, boss, mate)] : [boss];
     if (run.cycle) onJourney(g, foes, run.cycle);
@@ -436,6 +463,7 @@ function foeFightNow(run: FightRun & { count: number; land: number; flies?: bool
     hunts(g, e);
   }
   equipFor(g, run.kit);
+  if (run.road) setRoad(g, run.road, createRng(run.seed * 32452843 + 3));
   const seenBelow = getEntity(run.id)!.hidden?.maxSanity; // (the being from beyond is there for a sunken mind alone)
   return fightOut(g, foes, run, rng, seenBelow === undefined ? 100 : seenBelow - 1);
 }

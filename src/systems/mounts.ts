@@ -29,7 +29,7 @@ export interface MountState {
   phase: number; // gait cycles ridden since the summon, by distance (systems/mountGait.ts): the picture and the hoofbeats both count from it
   cooldownUntil: number;
   reins: ReinState; // the driver's hands: slaps at a gallop, a pull to stop, a hand drawn into a turn (systems/mountReins.ts; the picture and the sound read it)
-  shied?: number; // the frame the horse last shied as he took the reins (2027-01-02: beasts.ts); the picture and the sound read it, and it is never saved
+  shied?: boolean; // the horse has just shied as he took the reins (2027-01-02: beasts.ts), until the picture has seen it; never saved
   idleToss: HorseToss | null; // transient presentation cue shared by the horse's head and its harness sound; never saved
 }
 
@@ -110,7 +110,7 @@ export function toggleMount(g: Game): boolean {
   p.blockHeld = p.blockRaised = false;
   g.ecs.c.actor.get(p.id)!.guard = false;
   setLock(g, null);
-  if (MOUNTS[p.mount.selected].id === FREE_MOUNT && shies(g)) p.mount.shied = g.frame;
+  if (MOUNTS[p.mount.selected].id === FREE_MOUNT && shies(g)) p.mount.shied = true;
   return true;
 }
 

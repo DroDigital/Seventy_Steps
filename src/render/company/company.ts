@@ -60,12 +60,11 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
   });
 
   let roads = 0;
-  let clock = 0;
+  let shies = Infinity; // when the horse that has shied throws up its head
   g.events.on('RoadSound', (e) => soundsOfRoads(e, roads++, { // what is heard of the gifts and the prices of both roads (systems/bothRoads.ts)
     recipe: (key, sound, o) => audio.recipe(key, sound, o),
     dog: (at, n) => sound.dog(at, n),
     horse() {
-      g.player.mount.shied = clock; // (its head goes up, as he has the reins: render/mounts.ts)
       audio.recipe('mount:grey:halt', HORSE_HALT, { gain: MOUNT_MIX.halt, vary: 0.4 });
     },
   }));
@@ -114,11 +113,13 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
     films: midst.films,
     at: () => windows.at() ?? sameWay?.at() ?? null,
     update(camera, time, seen) {
-      clock = time;
       eye.setFromMatrixPosition(camera.matrixWorld);
-      if (g.player.mount.shied !== undefined && g.player.mount.active) { // it shies: the head thrown up
-        g.player.mount.idleToss = { start: time + 0.1, peak: time + 0.34 };
-        delete g.player.mount.shied;
+      if (g.player.mount.shied) { // its head goes up, as soon as he has the reins (render/horsePose.ts)
+        g.player.mount.shied = false;
+        shies = time + 0.3;
+      } else if (time >= shies) {
+        shies = Infinity;
+        g.player.mount.idleToss = { start: time, peak: time + 0.26 };
       }
       parcel(seen);
       BIRDS.hold = birdsHold(g);

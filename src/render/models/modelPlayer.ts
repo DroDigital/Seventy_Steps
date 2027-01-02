@@ -30,6 +30,7 @@ export const MODEL_PLAY = {
   first: 0.06, // where in its stride it sets off from standing: a hand and the far hoof just planted, pushing
   turn: 0.6, // radians a second of turning on the spot at which the turn's shuffle is whole
   flinch: 0.42, // seconds a wound's flinch lasts
+  shrinks: 0.95, // ...and the turning aside from a light
   idleRate: 1, // the idle's pace
   act: [0.12, 0.3] as const, // seconds an act takes to be laid on, and to be taken off at its end
   speak: 1.4, // how much of its `speak` loop a voice at its loudest lays (more than whole at a stressed word: it opens as wide as it is keyed)
