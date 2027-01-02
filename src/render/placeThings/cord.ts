@@ -11,15 +11,15 @@ import { scaleRgb, type Rgb } from '../palette';
 import { KNOTS } from './knots';
 import { cord } from './skin';
 
-const HEMP: Rgb = [0.5, 0.35, 0.21];
+const HEMP: Rgb = [0.68, 0.48, 0.29];
 const THICK = 0.0076; // metres: a coarse cord
 
 export function slavesCord(): ErrandForm {
-  const [a, b] = KNOTS.fishers.map((row) => row.map(([x, y, z]) => V(x, y, z).multiplyScalar(THICK))) as [THREE.Vector3[], THREE.Vector3[]];
-  const R = { x: 0.0615, y: 0.079 }; // the loop it is closed into, as a collar has shaped it
-  const round = Array.from({ length: 13 }, (_, i) => {
-    const q = ((i + 2.1) / 16.2) * Math.PI * 2 - Math.PI / 2; // from the right of the knot over the top to the left of it
-    return V(Math.cos(q) * R.x * (1 + 0.05 * Math.sin(q * 3 + 1)), R.y * 0.985 + Math.sin(q) * R.y * (1 + 0.03 * Math.sin(q * 2 + 0.4)), 0.005 * Math.sin(q * 2 + 0.5) + 0.0035 * Math.sin(q * 5));
+  const [a, b] = KNOTS.fishers.map((row) => row.filter(([x], i) => i > 8 || Math.abs(x) < 3).map(([x, y, z]) => V(x, y, z).multiplyScalar(THICK))) as [THREE.Vector3[], THREE.Vector3[]];
+  const R = { x: 0.068, y: 0.08 }; // the loop it is closed into, as a collar has shaped it
+  const round = Array.from({ length: 15 }, (_, i) => {
+    const q = ((i + 1.5) / 17) * Math.PI * 2 - Math.PI / 2; // from the right of the knot over the top to the left of it
+    return V(Math.cos(q) * R.x * (1 + 0.05 * Math.sin(q * 3 + 1)), R.y * 0.995 + Math.sin(q) * R.y * (1 + 0.03 * Math.cos(q) * Math.sin(q * 2 + 0.4)), 0.005 * Math.sin(q * 2 + 0.5) + 0.0035 * Math.sin(q * 5));
   });
   const way = new THREE.CatmullRomCurve3([...[...b].reverse(), ...round, ...a]); // one cord, from the one end through the knot, round and back into it
   const soil = (at: THREE.Vector3): number => 0.86 + 0.14 * Math.sin(at.x * 90 + at.y * 70) - 0.16 * Math.max(0, (at.y - 0.11) / 0.05); // dark where it lay about a neck

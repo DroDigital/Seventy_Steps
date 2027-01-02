@@ -98,7 +98,7 @@ function feather(f: Feather, seed: number): { vane: THREE.BufferGeometry; shaft:
 
 const [UMBER, RUFOUS, SOOT, ASH]: readonly Rgb[] = [[0.43, 0.27, 0.16], [0.6, 0.36, 0.2], [0.13, 0.1, 0.09], [0.66, 0.62, 0.56]];
 const [BUFF, CREAM, CHESTNUT]: readonly Rgb[] = [[0.84, 0.66, 0.42], [0.95, 0.87, 0.68], [0.42, 0.23, 0.13]];
-const [OLIVE, MAUVE, SEPIA]: readonly Rgb[] = [[0.72, 0.58, 0.36], [0.55, 0.34, 0.28], [0.17, 0.11, 0.08]];
+const [OLIVE, MAUVE, SEPIA]: readonly Rgb[] = [[0.9, 0.75, 0.48], [0.66, 0.4, 0.34], [0.17, 0.11, 0.08]];
 
 /** Out of a grouse's fan: broad, squared at the end, brown, with narrow black bars, and one broad one before a tip of ash. */
 const GROUSE: Feather = {
@@ -119,7 +119,7 @@ const GROUSE: Feather = {
 };
 /** A quail's: small and buff, a pale streak down the middle of it, and a few chestnut bars that do not meet across the shaft. */
 const QUAIL: Feather = {
-  wide: [0.0085, 0.0118], form: (t) => smooth(-0.1, 0.4, t) * (1 - smooth(0.62, 1.03, t) ** 1.7), rise: 0.014, curve: 0.012, bow: 0.011, cup: 0.0042, down: 0.27, barbs: 104, thick: 0.00105,
+  wide: [0.0102, 0.0136], form: (t) => smooth(-0.06, 0.52, t) * Math.sqrt(Math.max(0, 1 - Math.max(0, (t - 0.7) / 0.315) ** 2.3)), rise: 0.0115, curve: 0.011, bow: 0.012, cup: 0.0046, down: 0.3, barbs: 104, thick: 0.00105,
   splits: [[-1, 0.57, 0.004]], shaft: [CREAM!, [0.78, 0.62, 0.42]],
   paint: (t, w, side, i) => {
     const wave = t + (side > 0 ? 0.03 : 0) + 0.014 * w;
@@ -131,7 +131,7 @@ const QUAIL: Feather = {
 };
 /** Out of a cock pheasant's tail: narrow, drawn to a point, straw-coloured, barred all the way with narrow dark bars, its edges loose and the colour of wine. */
 const PHEASANT: Feather = {
-  wide: [0.0112, 0.0138], form: (t) => smooth(-0.3, 0.16, t) * (1 - 0.97 * smooth(0.28, 1.01, t) ** 1.12), rise: 0.021, curve: 0.004, bow: 0.005, cup: 0.0028, down: 0.06, barbs: 118, thick: 0.00175,
+  wide: [0.0088, 0.0108], form: (t) => smooth(-0.3, 0.14, t) * (1 - 0.97 * Math.max(0, (t - 0.3) / 0.71) ** 1.7), rise: 0.021, curve: 0.004, bow: 0.005, cup: 0.0028, down: 0.06, barbs: 118, thick: 0.00175,
   splits: [[1, 0.3, 0.005], [-1, 0.6, 0.0035]], shaft: [[0.74, 0.58, 0.4], [0.3, 0.18, 0.12]],
   paint: (t, w, side, i) => {
     const wave = t - 0.016 * w + (side > 0 ? 0.012 : 0);
@@ -143,7 +143,7 @@ const PHEASANT: Feather = {
 };
 
 export function threeFeathers(): ErrandForm {
-  const laid: readonly (readonly [Feather, number, number, number, number])[] = [[GROUSE, -0.018, 0.0, 0.36, 1], [PHEASANT, 0.002, 0.0035, -0.03, 2], [QUAIL, 0.02, 0.007, -0.42, 3]]; // what it is, where its bite lies, how far it is turned: the three bites in one row, and nothing round them
+  const laid: readonly (readonly [Feather, number, number, number, number])[] = [[GROUSE, -0.017, 0.0, 0.3, 1], [PHEASANT, 0.0, 0.0035, -0.05, 2], [QUAIL, 0.017, 0.007, -0.36, 3]]; // what it is, where its bite lies, how far it is turned: the three bites in one row, and nothing round them
   const made = laid.map(([f, x, z, turn, seed]) => {
     const { vane, shaft } = feather(f, seed * 10);
     const set = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateZ(turn).translate(x, 0, z);

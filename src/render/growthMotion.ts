@@ -55,12 +55,14 @@ export interface LimbFrame {
   hold: number;
   by: Float32Array;
   round: number;
+  /** How hard it goes there, of how it takes hold of a lantern (1): a blow of theirs is over in a few frames. */
+  sudden: number;
 }
 
 /** A frame that asks nothing of a limb with `hidden` joints in the cloth and `bodies` things to lie against. */
 export const createFrame = (hidden: number, bodies: number): LimbFrame => ({
   path: new Float32Array((hidden + 1) * 3), out: new Float32Array(3), hang: new Float32Array([0, -1, 0]), toward: new Float32Array(3), bodies: new Float32Array(bodies * 8), floor: 0, haste: 0, tense: 0, long: 1, quick: 1,
-  beat: 0, time: 0, limp: 0, slope: new Float32Array(2), at: new Float32Array(2), wall: new Float32Array(4), aim: new Float32Array(3), hold: 0, by: new Float32Array([0, 1, 0]), round: 0,
+  beat: 0, time: 0, limp: 0, slope: new Float32Array(2), at: new Float32Array(2), wall: new Float32Array(4), aim: new Float32Array(3), hold: 0, by: new Float32Array([0, 1, 0]), round: 0, sudden: 1,
 });
 
 export interface LimbState {
@@ -238,8 +240,9 @@ function substep(s: LimbState, n: LimbNature, f: LimbFrame, step: number, radius
       wx += (want[0] - p[b] - wx) * f.hold;
       wy += (want[1] - p[b + 1] - wy) * f.hold;
       wz += (want[2] - p[b + 2] - wz) * f.hold;
-      g += (LIMB.held - g) * f.hold;
-      c += (2 * Math.sqrt(LIMB.held) - c) * f.hold;
+      const held = LIMB.held * f.sudden;
+      g += (held - g) * f.hold;
+      c += (2 * Math.sqrt(held) - c) * f.hold;
     }
     // it is left behind by what the joint above it does of a sudden, and held back by the air
     const [ax, ay, az] = [gx + v[a], gy + v[a + 1], gz + v[a + 2]];

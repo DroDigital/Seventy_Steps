@@ -15,6 +15,7 @@ import { outsideStage } from '../systems/outsideness';
 import { raycast, type Collider } from '../world/colliders';
 import { HEARD_LIGHTS } from './audio/heardLights';
 import type { Figure } from './figures';
+import { createLimbLead } from './growthBlows';
 import { COMING, growthNow, stepGrowth } from './growthComing';
 import { hangLantern, HELD, reachLantern } from './growthLantern';
 import { foldAt, keepBeat, lengthFor, mindsLight, WALL, YOUNG, type Beat } from './growthPlace';
@@ -79,6 +80,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
   let [talk, talks, shut] = [null as number | null, 0, 0];
   let doing = false;
   const back = new Float32Array(8);
+  const blows = createLimbLead(g);
 
   const wanted = (): boolean => outsideStage(g) >= 2 || growthNow(g).limbs.some((l) => l.out > 0);
 
@@ -231,6 +233,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
         if (coat?.of !== f && f.skin) coat = { of: f, open: createOpenCoat(f.skin) };
         coat?.open.set(Math.round(open * 100) / 100);
       }
+      blows.lead(f, growth, state.floor, held > 0, dt);
       growth.follow(f, state, dt);
       hangLantern(f, growth, held);
     },

@@ -13,11 +13,11 @@ import { KNOTS } from './knots';
 import { closed, cord, skin } from './skin';
 
 const LONG = 1.96; // metres, longer than a man
-const CANVAS: Rgb = [0.47, 0.42, 0.33];
+const CANVAS: Rgb = [0.56, 0.5, 0.39];
 const FROST: Rgb = [0.86, 0.9, 0.95];
-const ROPE: Rgb = [0.66, 0.58, 0.43];
+const ROPE: Rgb = [0.84, 0.72, 0.5];
 const CORDS = [-0.78, -0.4, 0, 0.4, 0.78] as const; // metres from its middle
-const CORD = 0.0085; // the cord's radius
+const CORD = 0.0112; // the cord's radius
 
 const TAU = Math.PI * 2;
 const near = (x: number, at: number, wide: number): number => Math.exp(-(((x - at) / wide) ** 2));
@@ -25,15 +25,15 @@ const near = (x: number, at: number, wide: number): number => Math.exp(-(((x - a
 /** How far its cloth stands from its middle line, `x` along it and `a` about it. */
 function out(x: number, a: number): number {
   const end = Math.abs(x) / (LONG / 2);
-  const barrel = 0.208 * (1 - 0.3 * end ** 2.4); // what is in it
-  const ridge = 0.5 + 0.5 * Math.cos(a * 5 + 0.3);
-  const within = barrel * (1 + 0.12 * (ridge ** 0.7 - 0.5));
+  const barrel = 0.222 * (1 - 0.36 * end ** 2); // what is in it
+  const ridge = Math.abs(Math.cos(a * 2.5 - 0.35)); // five of them, and the cloth drawn straight from one to the next
+  const within = barrel * (0.83 + 0.27 * ridge ** 2.6);
   const tied = Math.max(...CORDS.map((c) => near(x, c, 0.034)));
   const pleat = Math.sin(a * 17 + 2.1 * Math.sin(a * 3) + x * 2) * 0.6 + 0.4 * Math.sin(a * 29 + x * 5);
   const about = Math.max(...CORDS.map((c) => near(x, c, 0.1)));
   const slack = 0.006 * Math.sin(x * 21 + a * 2) * Math.sin(a * 4 - x * 9) + 0.004 * Math.sin(x * 43 - a * 7); // stiff, it keeps what folds it was given
-  const closing = Math.sqrt(Math.max(0, 1 - Math.max(0, (end - 0.87) / 0.13) ** 2.2)); // folded in at its ends
-  return (within * (1 - 0.1 * tied) + 0.008 * pleat * about + slack * (1 - tied)) * Math.max(0.02, closing);
+  const closing = Math.sqrt(Math.max(0, 1 - Math.max(0, (end - 0.93) / 0.07) ** 2.6)); // folded in at its ends
+  return (within * (1 - 0.12 * tied) + 0.0075 * pleat * about + slack * (1 - tied)) * Math.max(0.02, closing);
 }
 /** The edge of the sheet, which goes round it a little aslant from end to end. */
 const hem = (x: number): number => 1.02 + 0.32 * x + 0.05 * Math.sin(x * 7);
@@ -89,7 +89,7 @@ export function tentCloth(fine: boolean): ErrandForm {
       const s = (i + 1) / 53;
       return at(c - CORD * 1.1 * (s * 2 - 1) * (1 - 0.5 * near(s, 0, 0.08)), WHERE + reach + s * (2 * TAU - 2 * reach), CORD * 0.75);
     });
-    return cord(new THREE.CatmullRomCurve3([...[...b].reverse(), ...round, ...a]), CORD, ROPE, { lay: 6.6, hairs: fine ? 24 : 0, seed: 10 + k, step: fine ? 0.6 : 1.3, soil: (q) => 0.95 + 0.2 * Math.max(0, q.y / 0.2) });
+    return cord(new THREE.CatmullRomCurve3([...[...b].reverse(), ...round, ...a]), CORD, ROPE, { lay: 6.6, hairs: fine ? 24 : 0, seed: 10 + k, step: fine ? 0.9 : 1.6, soil: (q) => 0.95 + 0.2 * Math.max(0, q.y / 0.2) });
   });
   const laid = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateX(0.35).rotateZ(0.36);
   return {

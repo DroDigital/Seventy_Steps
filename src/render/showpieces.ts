@@ -125,7 +125,7 @@ function prop(id: string, pose: Pose): Exhibit {
 /** The parts of a curio, each in its own matter's material. */
 function assemble(root: THREE.Object3D, parts: readonly CurioPart[]): void {
   for (const p of parts) {
-    const m = new THREE.Mesh(layAt(p.geo, TEXTURE[p.matter][1]), material(p.matter, p.glow, undefined, p.clear));
+    const m = new THREE.Mesh(layAt(p.geo, p.grain ?? TEXTURE[p.matter][1]), material(p.matter, p.glow, undefined, p.clear));
     m.renderOrder = p.matter === 'glass' ? 2 : p.matter === 'liquid' ? 1 : 0;
     root.add(m);
   }

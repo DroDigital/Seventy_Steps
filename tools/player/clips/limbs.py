@@ -41,7 +41,8 @@ def made(m, w, keys, feet, lag):
     t = Take.keyed(n, [(0, r), *keys, (n, r.copy().slide(far))], lag=lag)
     t.calm('L')
     blow.walked(t, r, r, feet, far[2])
-    t.elbowed('L', pin=(0, n))
+    t.settle('R', quick=1.8, pin=(0, n)).elbowed('L', wrist=0.5, quick=2.0, pin=(0, n))
+    t = Take.mix(t, t.copy().limber('L', flex=(-46.0, 38.0), lean=(-14.0, 24.0)), M.bump(f, 0, 4, n - 4, n), legs=0.0)  # (what hauls his hand about hauls it to the end of what a wrist does, and no further)
     if w == 'axe':
         k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, pin=(0, n))
         t = Take.mix(t, k, np.maximum(M.ramp(f, 3, 0), M.ramp(f, n - 6, n)), legs=0.0)

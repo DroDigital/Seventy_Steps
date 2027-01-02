@@ -13,12 +13,12 @@ import { skin } from './skin';
 const [W, H] = [0.107, 0.138]; // a quarter of the sheet, metres
 const PAPER: Rgb = [0.93, 0.89, 0.78];
 const WRITING: Rgb = [0.1, 0.11, 0.24]; // blue-black, out of the bottle on the sill
-const RULE: Rgb = [0.56, 0.66, 0.78];
+const RULE: Rgb = [0.66, 0.78, 0.92];
 const STEEL: Rgb = [0.8, 0.77, 0.66];
 const SAYS = ['This is', 'Z. Whateley', 'of Dunwich.', 'He walks.', 'Please telephone,', 'three long.'] as const;
 const LINE = 0.0094; // from one rule to the next
 
-const PIN = { x: 0.002, y: 0.0585, long: 0.044, tilt: -0.07 };
+const PIN = { x: 0.002, y: 0.0585, long: 0.05, tilt: -0.07 };
 
 export function pinnedPaper(): ErrandForm {
   const damp = (x: number, y: number): number => Math.max(0, 1 - Math.hypot(x - 0.05, y + 0.06) / 0.04) + 0.7 * Math.max(0, 1 - Math.hypot(x + 0.06, y - 0.01) / 0.025);
@@ -59,7 +59,7 @@ export function pinnedPaper(): ErrandForm {
   }, () => scaleRgb(STEEL, 1.05));
   const holes = [[L * 0.58, -0.0017], [-L * 0.53, -0.0016]].map(([x, y]) => stroke([[x! - 0.0012, y!], [x! + 0.0012, y!]], 0.0006, [0.3, 0.25, 0.18], (a, b) => V(a, b, 0.0009)));
   return {
-    parts: [p('cloth', [0, 1, 2, 3].map(leaf)), p('cloth', [...rules, ...hand, ...holes.map(set)]), p('metal', [back, coil, pointed, clasp].map(set))],
+    parts: [{ ...p('cloth', [0, 1, 2, 3].map(leaf)), grain: 24 }, p('cloth', [...rules, ...hand, ...holes.map(set)]), p('metal', [back, coil, pointed, clasp].map(set))],
     pose: { way: 'stand', spin: 'sway', from: 0.12, pitch: 0.04, fill: 0.97 }, size: 1.7, on: 'stone', lies: [-1.36, 0, 0.1], lift: 0.014,
   };
 }
