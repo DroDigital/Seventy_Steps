@@ -17,3 +17,5 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - item 4: pacesFor 60; corner2: ghat w300 r28 s209 > w212 r28 s148 (bot walks along the edge, not held; before 50/25/76 clip-through); dunwich roll 257 = the bot keeps pressing a wall with 6 free ways open: no fault. rhan sprint 300/225: tracing ROW=2
 - press(): toward his press by any kind first, then any direction (solid.ts loop `any`); corner ghat same. pocket.ts hastur roll 420>36 median; cthulhu frozen pockets to re-measure (mend/pk2.jsonl, pkcmp.py).
 - item 2 plan: livingBodies.ts reads Hit itself (createBlowReader), resolves in goOn() before the pose against b.now.mats: player.wound + knockLoose; modelViews gives `met` only when !live. Extract met/facing of modelGore.ts to a shared file.
+- item 2 WRITTEN (livingBodies.ts, modelMeets.ts new, modelGore/modelViews): to verify with truth_code/run2.mjs fps.ts 900 all rhan_tegoth cthulhu dagon yig
+- item 2 verified: rhan, yig, cthulhu identical at 30/60/144 with wounds; second leak: SOLID.sees 8>45, outsider START=40/70 identical. Test to write.

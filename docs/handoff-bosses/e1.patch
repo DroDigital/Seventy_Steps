@@ -116,7 +116,7 @@ index 22d86e8e0..233f6dc45 100644
      "Roots burst about you, one under your feet. Roll off the marks as they burst.": "Des racines éclatent autour de vous, l'une sous vos pieds. Roulez hors des marques quand elles éclatent.",
      "Her musk rises in three banks. Walk out of them.": "Son musc monte en trois bancs. Sortez-en.",
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
-index af32905c8..cb3133931 100644
+index af32905c8..0c456b459 100644
 --- a/src/data/solidTuning.ts
 +++ b/src/data/solidTuning.ts
 @@ -15,6 +15,8 @@ export const SOLID = {
@@ -140,7 +140,8 @@ index af32905c8..cb3133931 100644
    maze: { cell: 0.3, most: 900, cone: 0.35 }, // ...by walking the free ground about him in steps of this many metres: where he comes to more places than this it is no pocket; and a way out is toward where he presses, within the cone of this cosine
    lets: 40, // frames for which, where there is none, the limbs that the way out leads through let him by (thin ones, or if there is no way through those, others; if that does not free him, whatever stands where he presses), and then till he is clear of them
  
-   sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
+-  sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
++  sees: 45, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn, for what he walks into and for what his ball finds: wider than a fight's floor, so that its life goes on a step at a time from the first (2027-01-02: 8, and how it had stood while it came on was the picture's, and another on another screen)
  
 -  front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)
 +  front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)...
@@ -148,6 +149,293 @@ index af32905c8..cb3133931 100644
    before: 0.35, // radians off the way to its middle within which what of it he is nearest to is before him: he faces its middle then, as he does any other foe...
    reaches: 1.1, // ...if it is no further off than this many metres, which his blade comes to; else he turns to what is nearest (systems/stance.ts `strikeAt`)...
    beside: 1, // ...so many metres nearer for each radian that it is further round...
+diff --git a/src/render/models/livingBodies.ts b/src/render/models/livingBodies.ts
+index c4a4c9a25..fe3c87688 100644
+--- a/src/render/models/livingBodies.ts
++++ b/src/render/models/livingBodies.ts
+@@ -4,7 +4,10 @@
+  * sees it: each foot where it was set down, a head that looks round at him, a tail left behind in a turn, a hem. None of that is in a clip: a body's life lays it over
+  * (docs/BOSS_MOTION.md), by where the body has been and whom it fights, and two that are played apart are never quite alike. So there is one. While he is near it, it goes a step at a
+  * time with the simulation (systems/drawnPose.ts `holdAsDrawn`), which is given its parts in the body's own frame, and the picture draws it between the last two of those steps, on a
+- * screen of any rate; further off, or while a scene has the world stand still, the picture takes it on by itself. No Three.js.
++ * screen of any rate; further off, or while a scene has the world stand still, the picture takes it on by itself, by steps of the same length.
++ *
++ * The picture only reads it. Whatever moves a body that holds the investigator off is told to it here, in the step it happens in: a blow that lands on it above all, which throws the part
++ * it meets and what hangs from it (2027-01-02: the drawing told it, at whichever picture came next, and the same fight on a screen of another rate went another way).
+  */
+ 
+ import type { Entity } from '../../core/ecs';
+@@ -23,9 +26,12 @@ import type { DrawnBodies } from '../../systems/drawnPose';
+ import { roomOf } from '../../systems/squeeze';
+ import { seaTimeOf } from '../../systems/waterFall';
+ import { beyondOf, pastSill } from './modelBeyond';
++import { createBlowReader, WOUNDS, type Blow } from './modelBlows';
+ import type { CreatureModel } from './modelFormat';
+-import { LEAPT, livingChains, livingPlayer, playInput, seedOf, type Standing } from './modelLiving';
++import { knockLoose } from './modelKnock';
++import { LEAPT, livingChains, livingPlayer, playInput, seedOf, woundOf, type Standing } from './modelLiving';
+ import { loadedModel } from './modelLoad';
++import { chars, facing, meets, sideFrom } from './modelMeets';
+ import { morphNames } from './modelMorphs';
+ import type { ModelPlayer } from './modelPlayer';
+ import { bonesBetween, boneMatrices, copyPose, createPose, createScratch, mixPose, pointOn, type ChainState, type Pose, type PoseScratch } from './modelPose';
+@@ -109,6 +115,7 @@ interface Living {
+   frame: number; // the step of the simulation it was last posed in
+   caps: Float32Array;
+   voice: number; // how loud its voice sounds, as the picture last had it
++  blows: { blow: Blow; at: number }[]; // what has struck it since it was last posed
+   marks: { name: string; clip: string; rest?: boolean; at: number }[]; // the markers it has passed since it was last drawn
+   mark(name: string, clip: string, rest?: boolean): void;
+ }
+@@ -136,7 +143,8 @@ export interface LivingBodies extends DrawnBodies {
+ 
+ const TICK = 1 / SIM.hz;
+ const SAME = 1e-4; // seconds: no later than it was posed at
+-const STALE = 0.25; // seconds after which a step nobody saw is not heard any more
++const OWED = 12; // steps that the picture takes it on by, one after another, where the simulation has not; more than so many, and it was out of sight, and is taken up where it is
++const STALE = 0.25; // seconds after which a step nobody saw is not heard any more, nor a blow answered
+ 
+ /** The creature an entity is, by what it is drawn as (systems/creatures.ts `creatureModel`). */
+ function creatureOf(g: Game, e: Entity): EntityDef | undefined {
+@@ -162,6 +170,18 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel
+   g.events.on('BossPhase', ({ entity, phase }) => { // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8), the phase's own where it has one (`phase@2`)
+     if (phase > 0 && g.ecs.c.fight.has(entity)) bodies.get(entity)?.player.act('phase', begun(entity), phase);
+   });
++  const reader = createBlowReader(g);
++  g.events.on('Hit', (e) => {
++    const b = bodies.get(e.target);
++    const [t, a] = [g.ecs.c.transform.get(e.target), g.ecs.c.transform.get(e.attacker)];
++    if (!b || !t || e.outcome === 'dodged' || e.lingering) return;
++    if (a) b.player.hurt(sideFrom(t, a), seaTimeOf(g));
++    const blow = b.player.wound && WOUNDS.has(e.outcome) && e.damage > 0 ? reader.read(e.attacker, e.target, e.outcome, e.damage) : null;
++    if (blow) b.blows.push({ blow, at: seaTimeOf(g) });
++  });
++  g.events.on('BoltLanded', (e) => {
++    if (e.on === 'body' && e.fire) for (const [id, b] of bodies) chars(g, id, b.blows.at(-1)?.blow, e.at);
++  });
+   const bidden = new Map<Entity, { act: string; at: number }>(); // what a body was bid before it was first posed (Ghatanothoa comes up out of the floor as his scene opens, maybe on the frame he is made)
+   g.events.on('BodyAct', ({ entity, act }) => {
+     const b = bodies.get(entity);
+@@ -184,7 +204,7 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel
+     const marks: Living['marks'] = [];
+     const b: Living = {
+       model, def, player: livingPlayer(model, bodyOf(def).height, seed), chains: livingChains(model, seed), press: def.squeeze && createPress(model, def.squeeze), was: stood(n), now: stood(n), pose: createPose(n),
+-      x: Infinity, z: 0, yaw: 0, frame: -Infinity, caps: new Float32Array(capsOf(model).part.length * 7), voice: had?.voice ?? 0, marks,
++      x: Infinity, z: 0, yaw: 0, frame: -Infinity, caps: new Float32Array(capsOf(model).part.length * 7), voice: had?.voice ?? 0, blows: [], marks,
+       mark: (name, clip, rest) => void marks.push({ name, clip, rest, at: b.now.time }),
+     };
+     if (fight && fight.phase > 0 && fight.phasedAt !== undefined) b.player.act('phase', begun(e), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
+@@ -195,10 +215,24 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel
+     return b;
+   };
+ 
++  /** What has struck it is met against it as it stood, and told to it: the part it met is thrown, and what hangs loose about that is knocked. */
++  const answers = (b: Living, time: number): void => {
++    const { model, now } = b;
++    const place = { x: now.x, y: now.y, z: now.z, yaw: b.yaw, scale: bodyOf(b.def).height / model.height };
++    for (const { blow, at } of b.blows.splice(0)) {
++      const hit = time - at < STALE ? meets(model, now.mats, place.scale, blow) : null;
++      if (!hit) continue;
++      const from = facing(blow, hit);
++      const told = woundOf(model, place, blow, hit, from.at, from.out);
++      b.player.wound?.(told);
++      knockLoose(model, b.chains, place, told);
++    }
++  };
+   /** Poses it as it stands at `d`, at `time`. */
+   const goOn = (b: Living, d: Standing, time: number): void => {
+     const { model } = b;
+     const first = b.now.time === -Infinity;
++    if (!first) answers(b, time);
+     const dt = first ? 0.1 : Math.min(0.1, Math.max(0, time - b.now.time));
+     if (!first && time - b.now.time > 0.2) { // (nobody has seen it for a while: however far it has gone since, it takes that up from a stand)
+       [b.x, b.z, b.yaw] = [d.x, d.z, d.yaw];
+@@ -266,7 +300,10 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel
+       const b = livingOf(d.id);
+       if (!b) return undefined;
+       b.voice = d.voice ?? 0;
+-      if (time > b.now.time + SAME || b.x === Infinity) goOn(b, d, time); // (the simulation has not: it is far off, or the world stands still; or it was put somewhere else since)
++      const ends = seaTimeOf(g) + TICK; // (the end of the step this picture is of: as far as the simulation would have taken it)
++      const owed = Math.round((ends - b.now.time) / TICK);
++      if (time < ends + SAME && owed > 1 && owed <= OWED) for (let i = owed - 1; i > 0; i--) goOn(b, d, ends - i * TICK);
++      if (time > b.now.time + SAME || b.x === Infinity) goOn(b, d, Math.max(time, ends)); // (the simulation has not: it is far off, or the world stands still; or it was put somewhere else since)
+       const w = share(b, time);
+       mixPose(b.was.pose, b.now.pose, w, b.pose);
+       for (const m of b.marks.splice(0)) if (time - m.at < STALE) marker(m.name, m.clip, m.rest);
+diff --git a/src/render/models/modelGore.ts b/src/render/models/modelGore.ts
+index be7dc3965..4b68ab100 100644
+--- a/src/render/models/modelGore.ts
++++ b/src/render/models/modelGore.ts
+@@ -20,12 +20,13 @@ import { fleshOf } from './flesh';
+ import { createGoreBody, layGore, nextWound, type GoreBody } from './goreBody';
+ import { severing } from './limbCut';
+ import { BLOW_CODE, createBlowReader, WOUNDS, type Blow } from './modelBlows';
+-import { CLOSES, CLOSING, gleamOf, onCloth } from './modelGleam';
++import { CLOSES, CLOSING, onCloth } from './modelGleam';
+ import { cutThrough, insideOf, lengthsOf, mayCut, wayOut, type Cut } from './modelCut';
+ import type { FallenBlows } from './modelFallen';
++import { chars, facing, litPart, meets } from './modelMeets';
+ import type { CreatureModel } from './modelFormat';
+ import { bleed as bleeds, type Leak } from './modelBleed';
+-import { partJoints, partNear, restOf, restWay, wayNow, type PartHit } from './modelParts';
++import { partJoints, restOf, restWay, wayNow, type PartHit } from './modelParts';
+ import { createModelPieces, type OwnerOf, type PutPiece } from './modelPieces';
+ import { copyPose, createPose, pointOn, type Pose } from './modelPose';
+ import { remnantOf, type Carve } from './modelSever';
+@@ -89,11 +90,7 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
+   });
+   g.events.on('BoltLanded', (e) => { // fire that lands on a body chars it where it landed (its Hit, just before, is taken back for the mark)
+     if (e.on !== 'body' || !e.fire) return;
+-    for (const [id, b] of bodies) {
+-      const t = g.ecs.c.transform.get(id);
+-      const last = b.blows[b.blows.length - 1];
+-      if (t && last && Math.hypot(t.pos.x - e.at.x, t.pos.z - e.at.z) < 1.6) [last.kind, last.points] = ['burn', [e.at.x, e.at.y, e.at.z]];
+-    }
++    for (const [id, b] of bodies) chars(g, id, b.blows[b.blows.length - 1], e.at);
+   });
+   const letGo = (b: GoreBody): void => {
+     if (!b.kept) b.left?.drop();
+@@ -190,25 +187,6 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
+     }
+   };
+ 
+-  /** Where a blow meets what there is of the body: the nearest of its shapes to the blow's path; `lit`: the part a light is in, which is metal. */
+-  const met = (b: GoreBody, c: GoreContext, blow: Blow, lit: number): Hit | null => {
+-    let hit: Hit | null = null;
+-    for (let i = 0; i < blow.points.length; i += 3) {
+-      const near = partNear(c.model, c.mats, c.scale, blow.points[i], blow.points[i + 1], blow.points[i + 2], (p) => p !== lit && c.model.parts[p].name !== 'rags', b.left?.shapes);
+-      if (near && (!hit || near.gap < hit.gap)) hit = near;
+-    }
+-    return hit;
+-  };
+-
+-  /** The side of the struck part a blow came from: the place on its skin there, and the way that faces. */
+-  const facing = (blow: Blow, hit: Hit): { at: Point; out: Point } => {
+-    const along = blow.ax * hit.ux + blow.az * hit.uz;
+-    const [x, y, z] = [blow.ax - hit.ux * along, -hit.uy * along, blow.az - hit.uz * along]; // the way it came, across the part
+-    const across = Math.hypot(x, y, z);
+-    const out: Point = across > 0.2 ? [x / across, y / across, z / across] : [blow.ax, 0, blow.az];
+-    return { at: [hit.nx + out[0] * hit.r, hit.ny + out[1] * hit.r, hit.nz + out[2] * hit.r], out };
+-  };
+-
+   /** What a blow leaves on it where it landed, what it throws out of it and what it takes off. `closes`: it is cloth with a light behind it, and does not bleed. */
+   const marked = (b: GoreBody, c: GoreContext, blow: Blow, hit: Hit, closes: boolean): void => {
+     const { at: [x, y, z], out: [sx, sy, sz] } = facing(blow, hit);
+@@ -279,13 +257,13 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
+         b.pooled = true;
+         blood?.pool(c.rows[c.o + 12], c.rows[c.o + 14], b.spilt, Math.min(GORE_FX.poolSize[1], GORE_FX.poolSize[0] * (0.6 + 0.4 * c.scale * c.model.height)), c.time);
+       }
+-      const lit = gleamOf(c.model)?.part ?? -1; // it does not bleed: "The cloth is cut and there is light behind it, and the cut closes"; the metal the light is in is not cut
++      const lit = litPart(c.model); // it does not bleed: "The cloth is cut and there is light behind it, and the cut closes"; the metal the light is in is not cut
+       const closes = lit >= 0;
+       if (closes) close(b, c.time);
+       const shown = GORE_SETTING.on && (goreOf(c.key)[0] !== 'none' || closes);
+       for (const blow of b.blows.splice(0)) {
+         if (!shown && !c.met && !c.jolt && !c.falls) continue;
+-        const hit = met(b, c, blow, lit);
++        const hit = meets(c.model, c.mats, c.scale, blow, b.left?.shapes);
+         if (!hit) continue;
+         const part = partJoints(c.model)[hit.part].name;
+         if (c.met) {
+diff --git a/src/render/models/modelMeets.ts b/src/render/models/modelMeets.ts
+new file mode 100644
+index 000000000..029c445a1
+--- /dev/null
++++ b/src/render/models/modelMeets.ts
+@@ -0,0 +1,55 @@
++/**
++ * Where a blow meets a body: the nearest of its shapes to the path the blow took, and the side of that part it came from. Asked by what draws its wounds and its
++ * blood (modelGore.ts), and by what has the living body answer them (livingBodies.ts: in the step the blow lands in, whatever the rate of the picture).
++ */
++
++import type { Entity } from '../../core/ecs';
++import type { V3 } from '../../core/geom';
++import type { Game, Transform } from '../../systems/components';
++import type { Blow } from './modelBlows';
++import type { CreatureModel } from './modelFormat';
++import { gleamOf } from './modelGleam';
++import { partNear, type PartHit } from './modelParts';
++import type { HurtSide } from './modelPlayer';
++
++type Point = readonly [x: number, y: number, z: number];
++
++/** The part a light is in, which is metal, and no blow meets; -1 for a body with none. */
++export const litPart = (model: CreatureModel): number => gleamOf(model)?.part ?? -1;
++
++/** Where a blow meets what there is of the body: the nearest of its shapes to the blow's path. `shapes`: what is left of them, by part (modelSever.ts). */
++export function meets(model: CreatureModel, mats: Float32Array, scale: number, blow: Blow, shapes?: readonly (readonly (readonly number[])[])[]): PartHit | null {
++  const lit = litPart(model);
++  let hit: PartHit | null = null;
++  for (let i = 0; i < blow.points.length; i += 3) {
++    const near = partNear(model, mats, scale, blow.points[i], blow.points[i + 1], blow.points[i + 2], (p) => p !== lit && model.parts[p].name !== 'rags', shapes);
++    if (near && (!hit || near.gap < hit.gap)) hit = near;
++  }
++  return hit;
++}
++
++/** The side of the struck part a blow came from: the place on its skin there, and the way that faces. */
++export function facing(blow: Blow, hit: PartHit): { at: Point; out: Point } {
++  const along = blow.ax * hit.ux + blow.az * hit.uz;
++  const [x, y, z] = [blow.ax - hit.ux * along, -hit.uy * along, blow.az - hit.uz * along]; // the way it came, across the part
++  const across = Math.hypot(x, y, z);
++  const out: Point = across > 0.2 ? [x / across, y / across, z / across] : [blow.ax, 0, blow.az];
++  return { at: [hit.nx + out[0] * hit.r, hit.ny + out[1] * hit.r, hit.nz + out[2] * hit.r], out };
++}
++
++/** The side of a body at `t` that one at `a` strikes it from. */
++export function sideFrom(t: Transform, a: Transform): HurtSide {
++  const [dx, dz] = [a.pos.x - t.pos.x, a.pos.z - t.pos.z];
++  const [ahead, right] = [Math.sin(t.yaw) * dx + Math.cos(t.yaw) * dz, -Math.cos(t.yaw) * dx + Math.sin(t.yaw) * dz];
++  if (Math.abs(ahead) >= Math.abs(right)) return ahead >= 0 ? 'front' : 'back';
++  return right >= 0 ? 'right' : 'left';
++}
++
++const SINGES = 1.6; // metres from where a bolt of fire burst within which it was `id` it burst on
++/** Fire that lands on a body at `at` chars it there: `last`, what struck `id` last, is that bolt's own blow (its Hit comes just before), and is no crushing one. */
++export function chars(g: Game, id: Entity, last: Blow | undefined, at: V3): void {
++  const t = g.ecs.c.transform.get(id);
++  if (!t || !last || Math.hypot(t.pos.x - at.x, t.pos.z - at.z) >= SINGES) return;
++  last.kind = 'burn';
++  last.points = [at.x, at.y, at.z];
++}
+diff --git a/src/render/models/modelViews.ts b/src/render/models/modelViews.ts
+index 52cd71001..c255a9a46 100644
+--- a/src/render/models/modelViews.ts
++++ b/src/render/models/modelViews.ts
+@@ -42,8 +42,9 @@ import { createModelGlimpses } from './modelGlimpse';
+ import { loadedModel } from './modelLoad';
+ import type { LivingBodies } from './livingBodies';
+ import { knockLoose } from './modelKnock';
++import { sideFrom } from './modelMeets';
+ import { livingChains, livingPlayer, playInput, seedOf, woundOf } from './modelLiving';
+-import { OWN_STEP, risesOnItsOwn, type HurtSide, type ModelPlayer, type PlayInput } from './modelPlayer';
++import { OWN_STEP, risesOnItsOwn, type ModelPlayer, type PlayInput } from './modelPlayer';
+ import { boneMatrices, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
+ import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
+ import { globesOf, layEchoes } from './modelGlobes';
+@@ -169,11 +170,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+   g.events.on('Hit', (e) => {
+     const body = bodies.get(e.target);
+     const [t, a] = [g.ecs.c.transform.get(e.target), g.ecs.c.transform.get(e.attacker)];
+-    if (!body || body.swarm || !t || !a || e.outcome === 'dodged' || e.lingering) return; // (a swarm's members flinch where the blow lands among them: modelSwarm.ts)
+-    const [dx, dz] = [a.pos.x - t.pos.x, a.pos.z - t.pos.z];
+-    const [ahead, right] = [Math.sin(t.yaw) * dx + Math.cos(t.yaw) * dz, -Math.cos(t.yaw) * dx + Math.sin(t.yaw) * dz];
+-    const side: HurtSide = Math.abs(ahead) >= Math.abs(right) ? (ahead >= 0 ? 'front' : 'back') : right >= 0 ? 'right' : 'left';
+-    body.player.hurt(side, time, body.beside);
++    if (!body || body.swarm || living?.has(e.target) || !t || !a || e.outcome === 'dodged' || e.lingering) return; // (one that is played for the simulation is told there: livingBodies.ts) (a swarm's members flinch where the blow lands among them: modelSwarm.ts)
++    body.player.hurt(sideFrom(t, a), time, body.beside);
+   });
+   /** When the act of a fight's change of phase begins (systems/fightPhase.ts), in the views' seconds. */
+   const actsAt = (f: Fight): number => time + (actBegins(f) - f.frames) / SIM.hz;
+@@ -471,7 +469,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+         stepStruck(body.struck, dt);
+         pose = layStruck(body.struck, frameOf(model, plan), model, pose, !input.aloft);
+       }
+-      const met: GoreContext['met'] = wound && ((...blow) => {
++      const met: GoreContext['met'] = live ? undefined : wound && ((...blow) => { // (what is played for the simulation as well was told of it in the step it was struck in: livingBodies.ts)
+         const told = woundOf(model, place, ...blow);
+         wound(told);
+         knockLoose(model, body.chains, place, told);
 diff --git a/src/systems/actions.ts b/src/systems/actions.ts
 index 004d7ea87..c962d859b 100644
 --- a/src/systems/actions.ts
