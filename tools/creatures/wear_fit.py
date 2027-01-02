@@ -22,7 +22,8 @@ from wear_seams import closed
 EVERY, HELD = 120, (4, 16)  # dots (wear_source.py, GRAIN) of a triangle to each place in it that is held against the original; and how many places, at the least and the most
 OFF = 0.1  # of white to black: a colour farther off than this, meaned over what a pixel of the game covers there, shows,
 SLIPS = 8.0, 1.25  # if it is from another island, or from so many dots away on its own, or pixels: a texture that has slid by less shows nothing amiss
-GAP = 1.5  # texels: what lies farther than this outside the islands of an original is a plate of one colour, on fur as plain as a patch
+GAP = 1.5  # texels: what lies farther than this outside the islands of an original is a plate of one colour, on fur as plain as a patch:
+PLAIN = 0.15  # where what is due there is so much lighter or darker than it, as a share of its own light
 BESIDE = 0.5  # of a pixel: a colour that lies so near where it is due is not seen to be off
 SHOWS = 40, 2.5  # and so many dots of it in one triangle, and pixels, have it cut finer,
 FINEST = 300, 10.0  # if it has this many
@@ -161,7 +162,7 @@ class Worn:
                 tri, share, on, of = cut(laid, mesh, least, first, near)
                 pos, nrm = self._ask(theirs[tri], share)
                 uv = laid.places(on, pos, nrm)
-                new = (tri, share, of, uv, *self._held(pictures, on, pos, nrm, uv, mesh.of[mesh.F[of, 0]]))
+                new = (tri, share, of, uv, *self._held(pictures, own, on, pos, nrm, uv, mesh.of[mesh.F[of, 0]]))
                 kept, seen = (new, on) if kept is None else ([np.concatenate(v) for v in zip(kept, new)], seen.and_(on))
                 tri, share, of, uv, off, large, amiss, close = kept
                 self.off = float((off * large).sum() / max(large.sum(), 1e-9))
@@ -224,7 +225,7 @@ class Worn:
         own = self.lod['pos'][self.lod['tris'][tri]]
         return pos, faced(nrm, np.cross(own[:, 1] - own[:, 0], own[:, 2] - own[:, 0])[:, None])
 
-    def _held(self, pictures, on, pos, nrm, uv, whose):
+    def _held(self, pictures, own, on, pos, nrm, uv, whose):
         """For each triangle: how far its colours are from those the original has there, in the mean; how many dots it has; how many of them show it, and how many
         do to who looks closely (`CLOSE`)."""
         large = 0.5 * np.linalg.norm(np.cross(pos[:, 1] - pos[:, 0], pos[:, 2] - pos[:, 0]), axis=1) * self.laid.dots ** 2
@@ -241,9 +242,6 @@ class Worn:
         amiss = (there.source >= 0) & (on.source[t] >= 0) & ((there.source != on.source[t]) | (slid > self.slips * fine[t]))
         d = np.zeros(len(t))
         for k in np.unique(on.source[on.source >= 0]):
-            if self.gaps[k] is not None:  # (however near it lies to where it is due: it has none of what is on the body there, only its colour)
-                here = np.flatnonzero((on.source[t] == k) & (there.source >= 0))
-                amiss[here] |= colour(self.gaps[k], mine[here])[:, 0] > GAP
             for j in np.unique(there.source[there.source >= 0]):
                 both = np.flatnonzero((on.source[t] == k) & (there.source == j))
                 shown = colour(pictures[k], mine[both])
@@ -252,8 +250,22 @@ class Worn:
                 for step in self._about(way[both], self.beside * fine[t[both]]):  # (what lies half a pixel off is not seen to)
                     off = there.uv[both] + np.einsum('nij,nj->ni', there.map[both], step)
                     d[both] = np.minimum(d[both], np.abs(shown - colour(pictures[j], off)).mean(1))
-        shows, close = (np.bincount(t, amiss & (d > least), minlength=len(pos)) / n * large for least in (OFF, CLOSE))
-        return np.bincount(t, d, minlength=len(pos)) / n, large, shows, close
+        shows, close = (amiss & (d > least) for least in (OFF, CLOSE))
+        close |= self._plain(pictures, own, on.source[t], mine, there)
+        return np.bincount(t, d, minlength=len(pos)) / n, large, *(np.bincount(t, v, minlength=len(pos)) / n * large for v in (shows, close))
+
+    def _plain(self, pictures, own, whose, uv, there):
+        """Which of the places at `uv` lie between the islands of their original, where the body (`there`) has what can be told from one colour: fur, folds, scales.
+        However near such a place lies to where it is due, it has none of what is on the body there."""
+        out = np.zeros(len(uv), bool)
+        for k in np.unique(whose[whose >= 0]):
+            here = np.flatnonzero((whose == k) & (there.source >= 0))
+            here = here[colour(self.gaps[k], uv[here])[:, 0] > GAP] if self.gaps[k] is not None else here[:0]
+            for j in np.unique(there.source[here]):
+                some = here[there.source[here] == j]
+                due, mean = colour(own[j], there.uv[some]) / 255.0, colour(pictures[j], there.uv[some]).mean(1)
+                out[some] = np.abs(colour(own[k], uv[some]) / 255.0 - due).mean(1) > PLAIN * np.maximum(mean, 0.05)
+        return out
 
     @staticmethod
     def _about(way, far):
