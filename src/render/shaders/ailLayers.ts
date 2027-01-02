@@ -86,7 +86,7 @@ void main() {
   vec3 wp, wn;
   vec4 foot;
   float there = ailPlace(int(aLayer.x + 0.5), wp, wn, foot);
-  float k = aLayer.y, size = aLayer.w * (1.0 + aLag.z);
+  float k = aLayer.y, size = aLayer.w * (1.0 + aLag.z) * mix(0.34, 1.0, smoothstep(0.0, 0.9, aLayer.z)); // (a fire that takes or goes is a small one, and not a tall one that is cold)
   float high = clamp((wp.y - foot.y) / foot.w, 0.0, 1.0);
   float toward = dot(normalize(cameraPosition - wp), wn);
   // It burns tallest from what faces up, from the upper parts, and behind the body: one sees it dark within its fire.
@@ -158,7 +158,7 @@ ${FLAME_RAMP_GLSL}
 void main() {
   float heat = fireHeat();
   if (!itsOwn(heat)) discard;
-  float seen = clamp(0.15 + heat * 0.88, 0.0, 0.95);
+  float seen = clamp(0.15 + heat * 0.88 * mix(1.0, 1.0 / max(0.98 - 0.75 * (1.0 - vFire.y), 0.28), 0.7), 0.0, 0.95); // (what there is of a small fire is as hot as of a great one)
   gl_FragColor = vec4(flameRamp(0, seen) * flameShine(seen), 0.0);
 }
 `;

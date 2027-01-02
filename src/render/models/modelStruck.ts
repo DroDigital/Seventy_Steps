@@ -46,7 +46,53 @@ export interface Frame_ {
   limbs: Hung[][]; // what hangs from the trunk and does not bear it, each from its root outward
   joints: Map<number, DollBone & { from: number }>; // how far each goes, against the bone it hangs from
   weight: (bone: number) => { mass: number; bones: number[] };
+  stiff: ReadonlySet<number>; // what carries a leg that does not bend: turned, it would drag that foot along
 }
+
+/**
+ * The legs as each stands by itself. Two that leave one bone (both forelegs the breastbone, a fish's two flukes its tail) would each turn it for its own foot and pull the other's from under it: so each begins where it is alone, and a
+ * shared line long enough to bend is a leg of its own, by which what hangs from its end stays. And one the doll has no foot for (too light to be a body) goes on to the foot the skeleton has.
+ */
+function ownLegs(model: CreatureModel, legs: readonly number[][], known: ReadonlySet<number>): number[][] {
+  const made: number[][] = [];
+  const many = (b: number): number => legs.reduce((n, l) => n + (l.includes(b) ? 1 : 0), 0);
+  const stems = new Set<number>();
+  const y = (b: number): number => model.bones[b].at[1];
+  for (const leg of legs) {
+    const shared = leg.filter((b) => many(b) > 1);
+    if (shared.length > 2) {
+      const end = shared[shared.length - 1];
+      if (!stems.has(end)) made.push(shared);
+      stems.add(end);
+      continue;
+    }
+    const line = leg.slice(shared.length);
+    while (line.length) {
+      const last = line[line.length - 1];
+      const below = model.bones.flatMap((b, i) => (b.parent === last ? [i] : [])).sort((p, q) => y(p) - y(q))[0];
+      if (below === undefined || y(last) < STANDS * y(line[0]) || y(below) > 0.7 * y(last)) break;
+      line.push(below);
+    }
+    for (let up = line.length ? model.bones[line[0]].parent : -1; up >= 0 && !known.has(up); up = model.bones[up].parent) { // (a thigh the doll has no body for)
+      if (many(up) || Math.hypot(...model.bones[up].at.map((x, k) => x - model.bones[line[0]].at[k])) < 0.05 * y(up)) continue;
+      line.unshift(up);
+    }
+    if (line.length === 2) line.splice(1, 0, ...kneeOf(model, line[0], line[1]));
+    if (line.length >= 2) made.push(line);
+  }
+  return made;
+}
+/** The joint the skeleton has between two of a leg's and the doll has not (one rod cannot bend): the one farthest from both, or none. */
+function kneeOf(model: CreatureModel, hip: number, foot: number): number[] {
+  const gap = (a: number, b: number): number => Math.hypot(...model.bones[a].at.map((x, k) => x - model.bones[b].at[k]));
+  const far = (b: number): number => Math.min(gap(b, hip), gap(b, foot));
+  const between: number[] = [];
+  for (let b = model.bones[foot].parent; b >= 0 && b !== hip; b = model.bones[b].parent) between.push(b);
+  const knee = between.sort((a, b) => far(b) - far(a))[0];
+  return knee !== undefined && far(knee) > 0.15 * gap(hip, foot) ? [knee] : [];
+}
+/** A leg's joint stands on the ground below this share of its hip's height. */
+const STANDS = 0.3;
 
 /** How many bodies stand between one and the root. */
 const depth = (bodies: DollPlan['bodies'], i: number): number => (bodies[i].parent < 0 ? 0 : 1 + depth(bodies, bodies[i].parent));
@@ -66,6 +112,7 @@ export function frameOf(model: CreatureModel, plan: DollPlan): Frame_ {
     if (line.length >= 2) legs.push(line);
     for (; k >= 0; k = bodies[k].parent) carries.add(k);
   });
+  const own = ownLegs(model, legs, new Set(bodies.map((b) => b.bone)));
   const inward = new Map<number, number[]>();
   bodies.forEach((b, i) => {
     const line: number[] = [];
@@ -91,11 +138,21 @@ export function frameOf(model: CreatureModel, plan: DollPlan): Frame_ {
     return w;
   };
   const made: Frame_ = {
-    plan, legs, inward, column: column.map((k) => bodies[k].bone), foot: bodies[foot].bone, limbs, weight,
-    joints: new Map(bodies.filter((b) => b.parent >= 0).map((b) => [b.bone, { ...b, from: bodies[b.parent].bone }])),
+    plan, legs: own, stiff: new Set(own.filter((l) => l.length < 3).flatMap((l) => above(l[0]))), inward, column: column.map((k) => bodies[k].bone), foot: bodies[foot].bone, limbs, weight,
+    joints: new Map(bodies.filter((b) => b.parent >= 0 && hangs(b.bone, bodies[b.parent].bone)).map((b) => [b.bone, { ...b, from: bodies[b.parent].bone }])),
   };
   frames.set(model, made);
   return made;
+
+  /** Whether the skeleton carries bone `b` by bone `top`: the doll's bodies of Yig hang from his coil, and his hips, whose the coil is, have no joint of it to go by. */
+  function hangs(b: number, top: number): boolean {
+    return above(b).includes(top);
+  }
+  function above(b: number): number[] {
+    const line: number[] = [];
+    for (let k = model.bones[b].parent; k >= 0; k = model.bones[k].parent) line.push(k);
+    return line;
+  }
 
   /** The limb whose root is body `i`, its joints from there outward. */
   function limbOf(of: CreatureModel, { bodies: all }: DollPlan, i: number): Hung[] {
@@ -273,10 +330,38 @@ export function layStruck(s: Struck, f: Frame_, model: CreatureModel, pose: Pose
     nq[i] = j ? within(f, i, norm(mul(turnBy(j.x), kept)), wq, nq) : kept;
     np[i] = p < 0 ? add(from(i), s.rock.x) : add(np[p], rotate(nq[p], from(i)));
     if (j) out.rot.set(norm(p < 0 ? nq[i] : mul(conj(nq[p]), nq[i])), i * 4);
-    if (p < 0) for (let k = 0; k < 3; k++) out.pos[i * 3 + k] += s.rock.x[k];
   }
+  const gone = stands ? borne(s.rock.x, f.legs, wp, np) : 1; // (every root of it is carried alike)
+  if (gone < 1) for (let i = 0; i < n; i++) np[i] = add(np[i], s.rock.x, gone - 1);
+  for (let i = 0; i < n; i++) if (model.bones[i].parent < 0) for (let k = 0; k < 3; k++) out.pos[i * 3 + k] += s.rock.x[k] * gone;
   if (stands) for (const leg of f.legs) stand(leg, model, wq, wp, nq, np, out);
   return out;
+}
+
+/** How far a leg goes, whose joints stand at `wp`: a little less than straight, or as far as the pose itself has it. */
+function reachOf(leg: readonly number[], wp: readonly V[]): number {
+  let long = 0;
+  for (let i = 1; i < leg.length; i++) long += size(sub(wp[leg[i]], wp[leg[i - 1]]));
+  return Math.max(long * JOLT.tight, size(sub(wp[leg[leg.length - 1]], wp[leg[0]])));
+}
+
+/** How much of `rock` (0..1) the legs let the body go, with every foot where it stands: what a foot would be drawn along for, the body does not do. */
+function borne(rock: V, legs: readonly number[][], wp: readonly V[], np: readonly V[]): number {
+  let most = 1;
+  const r = dot(rock, rock);
+  if (r < 1e-12) return most;
+  for (const leg of legs) {
+    if (leg.length < 3) return 0; // (a peg: it does not bend)
+    const from = sub(sub(np[leg[0]], rock), wp[leg[leg.length - 1]]); // from the foot to where the hip is without it
+    const reach = reachOf(leg, wp);
+    const along = dot(from, rock);
+    const over = dot(from, from) - reach * reach;
+    // |from + k rock| = reach, its farther crossing; a hip that is out of reach already is brought no further off
+    const root = along * along - r * over;
+    const k = over > 0 ? (along < 0 ? 1 : 0) : (-along + Math.sqrt(Math.max(0, root))) / r;
+    most = Math.min(most, Math.max(0, k));
+  }
+  return most;
 }
 
 /** The turn `q` of bone `b`, no further than its joint goes (or than the pose itself has it). */
@@ -294,12 +379,12 @@ function within(f: Frame_, b: number, q: Q, wq: readonly Q[], nq: readonly Q[]):
 function stand(leg: readonly number[], model: CreatureModel, wq: readonly Q[], wp: readonly V[], nq: Q[], np: V[], out: Pose): void {
   const last = leg.length - 1;
   const spans = leg.slice(1).map((b, i) => size(sub(wp[b], wp[leg[i]])));
-  const reach = spans.reduce((a, b) => a + b, 0) * JOLT.tight;
+  const reach = reachOf(leg, wp);
   const at = leg.map((b) => np[b]);
   const [hip, foot] = [at[0], wp[leg[last]]];
   const far = size(sub(foot, hip));
   const goal = far > reach ? add(hip, sub(foot, hip), reach / far) : foot; // (further than the leg is long: it is drawn after it a little)
-  for (let pass = 0; pass < JOLT.solve; pass++) {
+  for (let pass = 0; pass < JOLT.solve && (pass < 3 || size(sub(at[last], goal)) > 1e-3 * far); pass++) {
     at[last] = goal;
     for (let i = last - 1; i >= 0; i--) at[i] = add(at[i + 1], sub(at[i], at[i + 1]), spans[i] / (size(sub(at[i], at[i + 1])) || 1));
     at[0] = hip;

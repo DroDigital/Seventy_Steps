@@ -18,11 +18,11 @@ const HAT = 1.62; // metres: where it begins
 
 /** Where they want to be on one in clothes: on the shoulders, the hat and the sleeves' backs, and under the hem; few on the breast and before the face, for one still has to see who it is and what he does. */
 function rimed(n: THREE.Vector3, at: THREE.Vector3): number {
-  if (bare(at)) return 0.06;
-  if (at.y > HAT) return 1.3;
-  if (at.y > 1.34) return 2.6 * Math.max(0.1, n.y + 0.3);
-  if (at.y < 0.62 && at.y > 0.3) return n.y < 0 ? 1.6 : 0.3;
-  return Math.abs(at.x) > 0.17 ? 0.9 : 0.25;
+  if (bare(at)) return 0.02;
+  if (at.y > HAT) return n.y < -0.3 ? 2.4 : 0.15; // (icicles from the brim, and its crown as it is)
+  if (at.y > 1.34) return 2.2 * Math.max(0.05, n.y);
+  if (at.y < 0.62 && at.y > 0.3) return n.y < 0 ? 2 : 0.1;
+  return Math.abs(at.x) > 0.17 ? 0.6 : 0.06;
 }
 
 /** Needles and icicles. */

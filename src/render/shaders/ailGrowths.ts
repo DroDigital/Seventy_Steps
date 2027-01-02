@@ -116,7 +116,8 @@ void main() {
   float h = clamp(vIce.x, 0.0, 1.0);
   vec3 deep = mix(vec3(0.42, 0.56, 0.67), vec3(0.58, 0.71, 0.80), vIce.y), pale = vec3(0.88, 0.93, 0.96);
   vec3 ice = mix(deep, pale, clamp(0.20 + 0.75 * h * h + 0.35 * (vIce.y - 0.5), 0.0, 1.0));
-  vec3 col = ice * (litBy(n, 0.25) + litBy(-n, 0.6) * 0.45 + 0.03); // one face light and the next dark: it is cut, not rounded; and light goes through it
+  vec3 by = litBy(n, 0.25) + litBy(-n, 0.6) * 0.45 + 0.03; // one face light and the next dark: it is cut, not rounded; and light goes through it
+  vec3 col = ice * mix(vec3(dot(by, vec3(0.333))), by, 0.5); // (by a lantern it would be straw)
   col += glintOf(n, eye, 30.0) * vec3(0.9, 0.97, 1.0) * 1.3;
   gl_FragColor = seen(col);
 }

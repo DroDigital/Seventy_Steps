@@ -88,7 +88,7 @@ export const AIL_CARRY = {
 export const AIL_LAYERS = {
   least: 0.02,
   fire: { per: 0.38, grows: 0.8, most: 7 },
-  crystals: { per: 0.088, grows: 0.8, most: 2.4, many: 230, his: 84 },
+  crystals: { per: 0.088, grows: 0.8, most: 2.4, many: 230, his: 46 },
   boils: { per: 0.034, grows: 0.8, most: 0.7, many: 130, his: 30 },
   blood: { per: 0.15, grows: 0.8, most: 3, many: 46, thread: [1.5, 0.028, 0.5, 0.5] },
   bile: { per: 0.15, grows: 0.8, most: 3, many: 26, thread: [2.2, 0.036, 0.28, 0.35] },

@@ -1,7 +1,7 @@
 /** How a body carries itself under what ails it (render/ails/carriage.ts, docs/AFFLICTION_LOOKS.md §3): none of it on one who is whole, the more the more there is, with no jump in it, and on feet that stay where they stand. */
 import { describe, expect, it } from 'vitest';
 import { AFFLICTION_IDS, type AfflictionId } from '../src/data/afflictions';
-import { getEntity } from '../src/data/registry';
+import { ENTITIES, getEntity } from '../src/data/registry';
 import type { AilShares } from '../src/render/ailShown';
 import { carriageOf, carriedBy, newCarriage, type Carriage } from '../src/render/ails/carriage';
 import { boneMatrices, createPose, createScratch, sampleClip, type Pose } from '../src/render/models/modelPose';
@@ -42,6 +42,40 @@ describe('a body in the hold of something', () => {
     expect(whole.far, 'and the whole is to be seen from afar').toBeGreaterThan(0.1);
     expect(whole.far, 'but it is not broken by it').toBeLessThan(0.75);
     expect(kind === 'delirium' ? 0 : whole.step, 'from one picture to the next').toBeLessThan(0.16);
+  });
+
+  it('every body there is takes it, and keeps its feet where they stand', () => {
+    const slides: string[] = [];
+    for (const asset of new Set(ENTITIES.flatMap((e) => (e.model ? [e.model.asset] : [])))) {
+      const model = modelOf(asset);
+      const plan = dollPlan(model);
+      if (!plan) continue;
+      const frame = frameOf(model, plan);
+      const n = model.bones.length;
+      const pose = createPose(n);
+      sampleClip(model.clips.get('idle')!, 0, pose);
+      const placed = (p: Pose): Float32Array => {
+        const s = createScratch(n);
+        boneMatrices(model, p, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, s, new Float32Array(n * 12), 0);
+        return s.wp.slice();
+      };
+      const rest = placed(pose);
+      let most = 0;
+      for (const kind of AFFLICTION_IDS) {
+        for (const t of [0.4, 1.3, 2.1]) {
+          const c = carriageOf(ill(kind, 1, t), t, 0.3, newCarriage(), Math.max(1, model.height / 1.8) ** 0.5);
+          const now = placed(layStruck(carriedBy(c, frame, model, 1), frame, model, pose, true));
+          expect(now.every(Number.isFinite), `${asset}, ${kind}`).toBe(true);
+          for (const leg of frame.legs) {
+            const b = leg[leg.length - 1]! * 3;
+            most = Math.max(most, Math.hypot(now[b]! - rest[b]!, now[b + 1]! - rest[b + 1]!, now[b + 2]! - rest[b + 2]!) / model.height);
+          }
+        }
+      }
+      if (most > 0.006) slides.push(`${asset} ${(most * 100).toFixed(1)} %`);
+    }
+    // (the yekubian stands on a worm's tail, and what bears Nodens's chariot swims: neither has feet)
+    expect(slides.filter((s) => !/^(yekubian|nodens) /.test(s)), 'of its height, a foot that slides').toEqual([]);
   });
 
   it.each(['ghoul', 'deep_one', 'gug', 'serpent_man', 'man_of_leng'])('%s: its feet stay, and its head does not', (id) => {

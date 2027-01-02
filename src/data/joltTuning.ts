@@ -21,5 +21,5 @@ export const JOLT = {
   clipWhole: 400, // kg: ...up to here; a body heavier than this feels less of the blow, and keeps the more of its clip
   buckle: 2.4, // m/s the hips drop at when a leg is struck, for a man-sized body and the heaviest blow
   tight: 0.985, // how nearly straight a leg may be drawn before the hips must come down to it
-  solve: 5, // passes in which a leg finds its foot again
+  solve: 40, // the most passes in which a leg finds its foot again (one that is almost straight takes many; most take three)
 } as const;

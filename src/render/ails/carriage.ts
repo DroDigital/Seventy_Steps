@@ -103,7 +103,7 @@ export function carriedBy(c: Carriage, f: Frame_, model: CreatureModel, much: nu
   }
   const { struck, jaws } = own;
   struck.joints.clear();
-  const turn = (bone: number, x: number, y: number, z: number): void => void struck.joints.set(bone, { x: [x * much, y * much, z * much], v: [0, 0, 0], gives: 'part', due: NONE as unknown as [] });
+  const turn = (bone: number, x: number, y: number, z: number): void => void (f.stiff.has(bone) || struck.joints.set(bone, { x: [x * much, y * much, z * much], v: [0, 0, 0], gives: 'part', due: NONE as unknown as [] }));
   const back = f.column.length - 1; // (the last of them carries the head)
   f.column.forEach((bone, i) => {
     if (i === back) return turn(bone, ...c.head);

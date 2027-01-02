@@ -19,6 +19,7 @@ float ailBeat = 0.0;
 vec2 ailCold = vec2(0.0);
 vec2 ailDead = vec2(0.0);
 float ailBare = 1.0; // 0: what one sees here is not skin but what is worn over it
+float ailClad = 0.0; // 1: this is one in clothes
 vec3 ailSky = vec3(0.0); // (the light that comes from everywhere, about)
 // The way the surface faces once what lies on it stands \`h\` metres high.
 vec3 ailBent(vec3 n, float h) {
@@ -164,12 +165,16 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float fern = mix(0.5, 1.0 - abs(ailNoise(vec3(q.x * 9.0 - q.y * 5.0, q.y * 7.0 + q.z * 4.0, q.z * 9.0)) * 2.0 - 1.0), 1.0 - smoothstep(0.45, 1.3, fine * 9.0));
     float grows = 0.44 * lump + 0.20 * n.y + 0.22 * dot(n.xz, ailCold) + 0.16 * edge * edge + 0.14 * needle + 0.16 * fern + 0.10 * heart;
     float creeps = 0.56 * iced * (1.45 - 0.45 * iced); // (evenly to the eye, as the blood above)
-    float rime = smoothstep(0.90 - creeps, 1.00 - creeps, grows);
-    float clear1 = smoothstep(0.58, 0.68, ailNoise(q * 2.9 + 41.0)) * smoothstep(0.35, 0.75, iced); // where it has run and set clear
+    if (ailClad > 0.5) { // on one in clothes it is driven into the cloth from one side and lies on what faces up, and the wool between stays dark: hat, shoulders and arms are still to be told from one another
+      grows = mix(0.33 * lump + 0.34 * n.y + 0.30 * dot(n.xz, ailCold) + 0.08 * edge * edge + 0.10 * needle + 0.14 * fern, grows, ailBare * 0.7);
+      creeps *= 1.16;
+    }
+    float rime = smoothstep(0.90 + 0.05 * ailClad - creeps, 1.00 - creeps, grows);
+    float clear1 = smoothstep(0.58, 0.68, ailNoise(q * 2.9 + 41.0)) * smoothstep(0.35, 0.75, iced) * (1.0 - ailClad * (1.0 - ailBare)); // where it has run and set clear
     float seam = 0.4 * smoothstep(0.95, 0.99, 1.0 - abs(ailNoise(q * 4.6 + 13.0) * 2.0 - 1.0)) * clear1;
     vec3 b = ailBent(n, (rime * (0.4 + 0.6 * needle + 0.5 * fern) * (1.0 - clear1) + clear1 * 0.5 * lump) * 0.022 * deep1);
     vec3 on = ailRelit(lit, n, b);
-    vec3 crust = mix(vec3(0.44, 0.56, 0.66), vec3(0.87, 0.92, 0.95), clamp(0.18 + 0.62 * needle + 0.45 * fern * fern - 0.25 * (1.0 - lump), 0.0, 1.0)) * (on * 0.92 + 0.025);
+    vec3 crust = mix(vec3(0.44, 0.56, 0.66), vec3(0.87, 0.92, 0.95), clamp(0.18 + 0.38 * ailClad + 0.62 * needle + 0.45 * fern * fern - 0.25 * (1.0 - lump), 0.0, 1.0)) * (on * 0.92 + 0.025 + 0.06 * ailClad);
     vec3 glass = mix(col * 0.55, vec3(0.26, 0.36, 0.48) * (0.18 + light), 0.6) + vec3(0.62, 0.74, 0.82) * seam * (0.1 + light) * 0.6;
     col = mix(col, mix(crust, glass, clear1), max(rime, clear1 * 0.9) * 0.94);
     col += ailGlint(b, toEye, mix(20.0, 70.0, clear1)) * vec3(0.90, 0.97, 1.0) * (0.10 * rime + 1.5 * clear1);
@@ -222,6 +227,7 @@ export const AILED_FIGURE_FRAG = /* glsl */ `
     has.x = 0.0; // (nor do the things he carries)
     ailBare = 0.0;
 #endif
+    ailClad = 1.0;
     ailBeat = uAiledMind.z;
     ailCold = vec2(sin(uAiledMind.w), cos(uAiledMind.w));
     col = ailed(col, lit, fn, toEye, ailAt, 1.8, has, uAiledMind.x, vec3(0.40, 0.022, 0.022));
