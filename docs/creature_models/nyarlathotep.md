@@ -279,5 +279,5 @@ His hands came redder than his face, with a cold rose sheen: since 2027-01-02 th
 
 On the last form nothing is painted and nothing is lit: the crown it holds is out. Since 2027-01-02 its linen is "gone grey and wet" on the picture itself (it had
 stood as white as the Pharaoh's), its folds black, its ridges glinting, darkest where it drags. Its ten arms and the fingers at the hem are laid anew from the one
-arm, in four shades of the one brown skin (`COPIES`; `nyarlathotep_eldritch_wear.py` says which hand has which): as his own, darker, a woman's and a child's
-lighter, an old man's dull and spotted. The skin of his face along the rim of the hollow, which the old page had, is not laid again: the rim is torn cloth.
+arm, in four shades of the one brown skin (`COPIES`; `nyarlathotep_eldritch_wear.py` says which hand has which): each darker than his own: brown, darker,
+a woman's and a child's lighter, an old man's dull and spotted. The skin of his face along the rim of the hollow, which the old page had, is not laid again: the rim is torn cloth.

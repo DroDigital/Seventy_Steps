@@ -6,3 +6,4 @@
 - cats_of_ulthar: nothing changed; whisker rows being photographed (cats.sh).
 - nyarlathotep_eldritch dressed 09:23 and the_outsider dressed 09:24, both in place. Waiting for photographs.
 --- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
+- nyarlathotep_eldritch: first photograph 10:42: robe right; arms still pink by the lantern. All ten now from darker copies (brown .66, dark .52, young .76, old .62), the Pharaoh's own arm untouched by that. Dressed and placed again 10:58; to be photographed again.

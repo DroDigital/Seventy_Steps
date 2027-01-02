@@ -5,12 +5,12 @@ The gyaa-yothn's picture (tools/creatures/wear_retouch.py).
 from __future__ import annotations
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, label
+from scipy.ndimage import gaussian_filter
 
 from wear_retouch import ramp
 
 MANE = ('gyaa_yothn', 90, (-0.42, -0.15, 0.60, 0.98), -80)  # (wear_swatch.py: its own mane as it is seen from its left, the locks hanging)
-LOOSE = 900  # texels: a lock smaller than that, and apart from the pelt, is a fleck
+LOCKS = (0.095, 0.05, 0.14), (0.058, 0.03, 0.11), (0.031, 0.02, 0.07)  # metres: how wide the locks at the pelt's edge are, the shortest and the longest
 PAD = (150, 141, 134)  # a soft grey
 
 
@@ -18,6 +18,19 @@ def _nap(q, n):
     """Which way the pelt lies: from the spine out and down either side, and a little back; straight down over the rump."""
     side = np.sign(q[:, 0]) * ramp(0.0, 0.05, np.abs(q[:, 0])) * ramp(-0.8, -0.3, n[:, 2])
     return np.stack([0.7 * side, np.full(len(q), -1.0), np.full(len(q), -0.45)], 1).astype(np.float32)
+
+
+def _points(x, down, z, behind):
+    """How far under its edge the pelt hangs (`down` is how far a place lies under it): locks that taper to a point, broad and narrow, each of its own length
+    and each a little back, along either flank and round over the rump."""
+    along = z - (0.42 - np.abs(x)) * ramp(-0.5, -0.85, behind) + 0.45 * np.clip(down, 0.0, 0.2)
+    far = np.zeros_like(x)
+    for wide, least, most in LOCKS:
+        which = np.floor(along / wide).astype(int)
+        lot = np.random.default_rng(int(wide * 1000.0)).random((2, 400))
+        long = least + (most - least) * lot[(x > 0.0).astype(int), which % 400]
+        far = np.maximum(far, long * (1.0 - 2.0 * np.abs(along / wide - which - 0.5)) ** 0.8)
+    return far
 
 
 def _gyaa(p):
@@ -34,11 +47,10 @@ def _gyaa(p):
         bare = ramp(0.33, 0.39, gaussian_filter(light, 2.0))
         light, colour = light + (again - light) * bare, colour + (hue - colour) * bare[..., None]
     light = np.minimum(light, 0.42 + 0.1 * (light - 0.42))  # (nothing of the white that shows between its mane's locks)
-    lock = gaussian_filter(light, 1.5) - gaussian_filter(light, 16)
-    lock = lock / max(float(lock[back > 0.0].std()), 1e-6)
-    pelt = back * ramp(low - 0.012, low + 0.012, y + 0.035 * np.clip(lock, -1.0, 2.2))
-    lone, _ = label(pelt > 0.02)
-    p.over(0.88 * light, colour, pelt * ((np.bincount(lone.ravel())[lone] > LOOSE) | (y > low + 0.04)))
+    hair = gaussian_filter(light, 1.5) - gaussian_filter(light, 8.0)
+    hair = np.clip(hair / max(float(hair[back > 0.0].std()), 1e-6), -2.0, 2.0)
+    low = low + 0.02 - _points(x, low - y, z, p.at[1][..., 2])
+    p.over(0.88 * light, colour, back * ramp(low - 0.008, low + 0.008, y + 0.006 * hair))
     _feet(p)
 
 

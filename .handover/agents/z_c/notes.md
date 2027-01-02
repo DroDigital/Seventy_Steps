@@ -24,3 +24,5 @@ Left: photographs (shoot2.log), then held7.txt, then the final call.
 - Waiting: simon_orne, nug, bokrug::1, olds of nug/bokrug/ym_bhi.
 - simon_orne seen (h_orne.png), settled.
 - nug (h_nug.png), ym_bhi (g_ym.png) seen old beside new, settled. bokrug::1 waits.
+- bokrug::1 (g_bok1.png) seen; old phase from packs/bokrug--1_game.png. All eight settled.
+- 10:15 the main session took man_of_leng over (grey skin); my mends of humps and mouth stand in his file.

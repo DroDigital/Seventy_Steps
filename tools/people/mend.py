@@ -143,18 +143,20 @@ def brass(p):
     """The investigator's buttons, the stud, the buckle and the keeper of his belt, of one brass. The generator made two of them gold, the others bone and pewter and the buckle
     chrome. How light and dark they are stays, but that the dull ones are brought up to the bright."""
     of = p.on & (p.at[..., 1] > 0.55) & (p.at[..., 1] < 0.81) & (p.at[..., 2] > 0.02)
-    at, ahead = p.at[of], p.way[of][:, 2] > -0.3
-    ok = lab(p.rgb[of])
-    for share in (*(on_button(at, button) * ahead for button in BUTTONS), *(on_plate(at, plate) for plate in PLATES)):
+    at, way, ok = p.at[of], p.way[of], lab(p.rgb[of])
+    for share, deep in (*((on_button(at, button), 0.0052) for button in BUTTONS), *((on_plate(at, plate), 0.0110) for plate in PLATES)):
+        face = (share > 0.5) & (at[:, 2] > np.percentile(at[share > 0.5, 2], 60) - 0.004) & (way[:, 2] > 0.3)
+        ahead = np.median(way[face], axis=0)
+        ahead /= np.linalg.norm(ahead)
+        under = np.percentile(at[face] @ ahead, 80) - at @ ahead  # (how far behind its face: farther than it is thick is the cloth)
+        share = share * ramp(1.15, 0.9, under / deep)
         mine = share > 0
-        if not mine.any():
-            continue
-        front = at[mine, 2] > np.percentile(at[mine, 2], 90) - 0.02  # (not what lies behind it)
-        L, some = ok[mine, 0], (share[mine] > 0.9) & front
-        low, high = np.percentile(L[some], [12, 96])
+        L = ok[mine, 0]
+        low, high = np.percentile(ok[face, 0], [12, 96])
         L = np.clip(GLEAM[0] + (L - low) * (GLEAM[1] - GLEAM[0]) / max(high - low, 0.16), 0.6 * L, 0.92)
+        L = L * (0.5 + 0.5 * ramp(0.15, 0.65, way[mine] @ ahead))  # (its rim lies in its own shade)
         want = np.column_stack([L, np.minimum(L, 0.62 + 0.3 * (L - 0.62))[:, None] * BRASS])  # (where it gleams it is pale)
-        ok[mine] += (want - ok[mine]) * (share[mine] * front)[:, None]
+        ok[mine] += (want - ok[mine]) * share[mine, None]
     p.rgb[of] = shown(ok)
 
 
