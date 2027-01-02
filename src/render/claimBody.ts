@@ -160,6 +160,7 @@ export interface ClaimPose {
   near: number; // 0..1 of the way between the point and whoever looks
   close: number; // 0: its limbs lie spread over the sky; 1: they have bent toward him, and lie round him
   swell: number; // how thick its lines are, × their own
+  taut: number; // 0: they lie and curl as they like; 1: drawn straight, every curl out of them, as hair stands on end
 }
 
 const fract = (x: number): number => x - Math.floor(x);
@@ -171,10 +172,12 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
   const { lines, place, way, side, us, order, far, drawn, tips } = of as Made;
   const t = now.time;
   const gone = now.near * POINT_AT;
+  const ease1 = 1 - now.taut;
+  const bent = 1 - 0.5 * now.taut;
   for (let k = 0; k < lines.length; k++) {
     const l = lines[k]!;
     const limb = l.parent < 0;
-    const lean = limb ? l.lean * (1 - 0.3 * now.close) + 0.05 * Math.sin(t * 0.17 + l.seed * 6.3) : l.lean + 0.06 * Math.sin(t * 0.31 + l.seed * 6.3);
+    const lean = limb ? l.lean * (1 - 0.3 * now.close) + 0.05 * Math.sin(t * 0.17 + l.seed * 6.3) : l.lean * (1 - 0.35 * now.taut) + 0.06 * Math.sin(t * 0.31 + l.seed * 6.3);
     const roll = limb ? l.roll + 0.06 * Math.sin(t * 0.13 + l.seed * 11) : l.roll;
     const c = Math.cos(lean);
     const s = Math.sin(lean);
@@ -252,14 +255,14 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       nz = mz * cr + (tx * my - ty * mx) * sr;
     }
     const opened = ease((now.open * 1.8 - l.late) / 0.8);
-    const curl = l.curl + Math.sign(l.curl) * l.shut * (1 - opened) + 0.3 * Math.sin(t * 0.42 - l.from * 0.02 + l.seed * 2.1);
+    const curl = (l.curl + Math.sign(l.curl) * l.shut * (1 - opened) + 0.3 * Math.sin(t * 0.42 - l.from * 0.02 + l.seed * 2.1)) * ease1;
     const u = us[l.level]!;
     for (let i = 0; i < l.count; i++) {
       if (i) {
         const du = u[i]! - u[i - 1]!;
         const m = u[i - 1]! + du / 2;
-        const wave = 1.1 * Math.sin((l.from + m * l.length) * 0.055 - t * 0.5 + l.seed * 0.8) * (limb ? 0.5 + m : 1) + l.stray * Math.sin(6.28 * (m * l.ways + l.seed * 7));
-        const turn = (l.bend * 2 * (1 - m) + l.sweep * 2 * m + curl * 5 * m * m * m * m + wave) * du;
+        const wave = (1.1 * Math.sin((l.from + m * l.length) * 0.055 - t * 0.5 + l.seed * 0.8) * (limb ? 0.5 + m : 1) + l.stray * Math.sin(6.28 * (m * l.ways + l.seed * 7))) * ease1;
+        const turn = ((l.bend * 2 * (1 - m) + l.sweep * 2 * m) * (limb ? 1 - 0.3 * now.taut : bent) + curl * 5 * m * m * m * m + wave) * du;
         const wind = l.twist * du;
         const ca = Math.cos(turn);
         const sa = Math.sin(turn);

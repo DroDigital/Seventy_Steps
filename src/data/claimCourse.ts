@@ -14,6 +14,7 @@ export interface ClaimNow {
   hush: number; // how far the sky's own stars have gone for it
   front: number; // how far from the point, along its own body, it begins to be there (the stars' light runs in along it, and out again)...
   spark: number; // ...and how bright that front is
+  taut: number; // 1: every curl is drawn out of it, and its lines stand like hair on end
   open: number; // how far its curls have opened
   near: number; // how much of the way between it and him it has come
   close: number; // how far its limbs have bent toward him
@@ -94,11 +95,12 @@ const CARMINE: Rgb = [0.69, 0.141, 0.204];
 const EMBER: Rgb = [0.95, 0.4, 0.2];
 const NONE: Rgb = [0, 0, 0];
 
-type Led = 'shown' | 'hush' | 'front' | 'spark' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'clears' | 'other' | 'zone' | 'gold' | 'carmine' | 'indigo';
+type Led = 'shown' | 'hush' | 'front' | 'spark' | 'taut' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'clears' | 'other' | 'zone' | 'gold' | 'carmine' | 'indigo';
 const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   shown: [[1, 0], [6, 1], [70, 1], [75, 0]],
   hush: [[2, 0], [7, 0.9], [60, 1], [61, 0.4], [66, 0.2], [75, 0]],
   front: [[6.5, 330], [9, 215], [14, -12], [59.6, -12], [60.5, 75], [61.6, 340]],
+  taut: [[6, 0.9], [12, 0.8], [24, 0], [53, 0], [59.4, 0.85], [62, 0.85]],
   spark: [[7, 1], [13, 1], [20, 0], [59, 0], [59.8, 2], [61.4, 2]],
   open: [[6, 0.5], [18, 0.44], [26, 0.58], [34, 0.86], [42, 1]],
   near: [[10, 0], [24, 0.04], [34, 0.1], [42, 0.18], [54, 0.28]],
@@ -134,7 +136,7 @@ export function claimNow(t: number, still = false): ClaimNow {
   const clock = moves * pace;
   return {
     clock,
-    shown: at('shown'), hush: at('hush'), front: at('front'), spark: at('spark'), open: at('open'), near: at('near'), close: at('close'), swell: at('swell'), solid: at('solid'), roll: still ? 0 : 0.004 * clock,
+    shown: at('shown'), hush: at('hush'), front: at('front'), spark: at('spark'), taut: at('taut'), open: at('open'), near: at('near'), close: at('close'), swell: at('swell'), solid: at('solid'), roll: still ? 0 : 0.004 * clock,
     lines: at('lines'), hides: at('hides'), thread: at('thread'), veil: at('veil'), tips: at('tips'), few: at('few'),
     run: clock * 0.085, running: at('running'), heart: clock * 1.05, beating: at('beating'), wide: at('wide'), fails: at('fails'), torn: at('torn'), shafts: at('shafts'), still: at('still'), clears: at('clears'), other: at('other'),
     night: tint([[30, [0.02, 0.024, 0.07]], [44, [0.008, 0.022, 0.07]], [57, [0.007, 0.017, 0.056]], [61, [0.03, 0.006, 0.014]], [64.5, [0.02, 0.006, 0.014]], [69, [0.02, 0.028, 0.12]], [75, [0.01, 0.014, 0.05]]], t),

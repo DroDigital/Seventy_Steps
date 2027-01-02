@@ -237,7 +237,7 @@ export function alice(f: Figure): PersonAct {
     f.body.rotation.set(0.02 - 0.03 * tall + 0.4 * ll[0], legs.yaw + 0.05 * lean, -0.13 * lean + 0.05 * other0 + 0.4 * ll[2], 'YXZ');
     const shoulders = twistWay.step(clamp(wrapAngle(near - legs.yaw), -0.5, 0.5) * heeds * ramp(seen, 0.5, 1.3) * (1 - 0.7 * holds) + 0.42 * round * (n % 2 ? -1 : 1) + 0.2 * beside + 0.3 * lean, dt);
     f.torso.rotation.set(
-      0.1 - 0.06 * tall - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.06 * ringing + 0.1 * lean + 0.13 * smooths + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
+      0.1 - 0.06 * tall - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.1 * ringing * (1 - 0.8 * stopped) + 0.1 * lean + 0.13 * smooths + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
       shoulders + 0.4 * lc[1],
       -0.2 * lean - 0.04 * other0 + 0.5 * lc[2] + 0.012 * w(3, 0.3),
       'YXZ',
@@ -253,6 +253,9 @@ export function alice(f: Figure): PersonAct {
       if (much > 0) look.lerp(p, clamp(much));
     };
     const stands = bagAt(place);
+    /** Where the ring is turned: over her lap, or over the bag when that is on her knees. */
+    const ringAt = (x: number, y: number, z: number): THREE.Vector3 =>
+      inFigure(f, f.body, V(x, 0.105 + y, 0.315 + z)).lerp(V(x, BAG.high + 0.015 + y, z).multiplyScalar(1.12 * k).applyQuaternion(stands.turn).add(stands.at), onKneesR);
     const mouth = V(0, BAG.high * 1.12 * k, 0).applyQuaternion(stands.turn).add(stands.at); // of the bag
     const spun = n % 2 ? -1 : 1;
     sees(round, eyes.clone().add(V(Math.sin(legs.yaw + 1.5 * spun), 0.03, Math.cos(1.5)).multiplyScalar(3)));
@@ -262,6 +265,7 @@ export function alice(f: Figure): PersonAct {
     sees(0.95 * thumbs, mouth);
     sees(0.9 * smooths, inFigure(f, f.body, V(-0.14, 0.09, 0.45)));
     sees(0.9 * empty, V(OTHER.x * k, SEAT, 0.02));
+    sees(0.8 * ringing * (1 - stopped), ringAt(0, 0.13, 0.03)); // she sees what her hand is doing; then she stops it, and looks up
     sees(0.35 * stopped, inFigure(f, f.body, V(0, 0.2, 0.9)));
     if (m.me && heeds > 0) {
       // His eyes, his mouth, his hands; and then his eyes.
@@ -289,11 +293,12 @@ export function alice(f: Figure): PersonAct {
     const R: Hand = { at: own(-0.012, 0.131 + b, 0.29), fingers: dir(0.85, -0.2, 0.5), palm: dir(0.05, -1, 0.05), elbow: dir(-0.5, -0.8, -0.5) };
     // The ring that is not there: the left hand comes up a little, the thumb and two fingers of the right go about its fourth finger, and turn.
     const twirl = Math.sin(life.time * 6.4) * turning;
-    goes(L, ringing, { at: own(0.03, 0.175 + b, 0.315), fingers: dir(-0.75, 0.1, 0.65), palm: dir(-0.25, -0.95, -0.1) });
-    goes(R, ringing, { at: own(-0.055 + 0.008 * twirl, 0.225 + b - 0.012 * stopped, 0.35), fingers: dir(0.8, -0.35, 0.3), palm: dir(0.15 + 0.4 * twirl, -0.85, -0.5), elbow: dir(-0.65, -0.6 + 0.2 * twirl, -0.45) });
-    goes(R, stopped, { at: own(-0.012, 0.16 + b, 0.3), fingers: dir(0.85, -0.2, 0.5), palm: dir(0.05, -1, 0.05), elbow: dir(-0.5, -0.8, -0.5) });
+    const ringL: Partial<Hand> & { at: THREE.Vector3 } = { at: ringAt(0.03, 0.07 + b, 0), fingers: dir(-0.75, 0.1, 0.65), palm: dir(-0.25, -0.95, -0.1) };
+    goes(L, ringing, ringL);
+    goes(R, ringing, { at: ringAt(-0.055 + 0.008 * twirl, 0.12 + b - 0.012 * stopped, 0.035), fingers: dir(0.8, -0.35, 0.3), palm: dir(0.15 + 0.4 * twirl, -0.85, -0.5), elbow: dir(-0.65, -0.6 + 0.2 * twirl, -0.45) });
+    goes(R, stopped, { at: ringAt(-0.012, 0.055 + b, -0.015), fingers: dir(0.85, -0.2, 0.5), palm: dir(0.05, -1, 0.05), elbow: dir(-0.5, -0.8, -0.5) });
     // On the bag.
-    const flat = 1 - Math.max(atClasp, 0);
+    const flat = (1 - Math.max(atClasp, 0)) * (1 - ease(clamp(ringing))); // (with the bag on her knees it is done over the bag: until 2027-01-02 it was not seen in the standings where she has it there)
     const [topL, topR] = m.n === GONE
       ? [{ at: own(0.19, 0.1 + b, 0.35), fingers: dir(-0.12, -0.3, 0.95) }, { at: own(-0.19, 0.1 + b, 0.33), fingers: dir(0.16, -0.3, 0.95) }] // apart, on her knees either side of it
       : [{ at: onBag(0.075, BAG.high + 0.03, 0.012), fingers: dir(-0.45, -0.25, 0.85) }, { at: onBag(m.n === HAS_IT ? -0.02 : -0.075, BAG.high + 0.03, m.n === HAS_IT ? 0.02 : 0.012), fingers: dir(m.n === HAS_IT ? 0.55 : 0.45, -0.25, 0.85) }];
