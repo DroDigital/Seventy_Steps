@@ -49,6 +49,7 @@ import { CARTER_SAYS } from '../src/data/roads';
 import { NINTH, TURNINGS } from '../src/data/turnings';
 import { KEEP } from '../src/data/demoContent';
 import { isPlaceFolk, PLACE_DEEDS, PLACE_PEOPLE, PLACE_QUESTS, PLACE_THINGS } from '../src/data/placePeople';
+import { LAST_STORY } from '../src/data/placePeople/lillibridge';
 import { shown, unmarked } from '../src/data/speech';
 import { HIS_THINGS, TALL_MAN_QUESTS } from '../src/data/questsTallMan';
 import { PASSAGES } from '../src/systems/veil';
@@ -204,7 +205,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   talks: () =>
     new Map([
       ...Object.entries({ ...ASKS, ...HIS_ASKS }).map(([id, a]) => [id, [...new Set([...strangerText(id), ...asksText(a)])]] as [string, string[]]), // (the tall man's stand here before he does: tests/storyTallMan.ts)
-      ...PLACE_PEOPLE.map((p) => [p.id, [...new Set(placeText(p))]] as [string, string[]]),
+      ...PLACE_PEOPLE.map((p) => [p.id, [...new Set([...placeText(p), ...(p.id === 'lillibridge' ? Object.values(LAST_STORY).flat() : [])])]] as [string, string[]]), // (and what the reporter files of each of the three endings)
       ['ways_back', [...new Set(SPEAKERS.flatMap((s) => asksText({ inquiries: waysBackOf(s.id), questions: [] })))]],
     ]),
   // those who can be in the investigator's care (data/careFolk/), by who it is: what is said and seen on the way, and how it is told afterwards

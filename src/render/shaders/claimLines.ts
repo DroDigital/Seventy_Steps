@@ -8,6 +8,12 @@
  * A strip's corner: `corner.x` 0 at this node and 1 at the next, `corner.y` -1 to 1 across.
  */
 
+/** Two pictures at once: of light and what it hides, and of what kind it is there: how much of it one looks into, and how much of it has come in front of the clouds (both × what it hides). */
+const LAID = /* glsl */ `
+layout(location = 0) out highp vec4 outLight;
+layout(location = 1) out highp vec4 outKind;
+`;
+
 /** What all of them are told. */
 const TOLD = /* glsl */ `
 uniform mat4 uBody; // from the body's axes to the lens
@@ -22,6 +28,7 @@ uniform vec3 uVeilHue; // ...and of the veil
 uniform vec4 uHow; // how bright the lines are, how much of what is behind them they hide, how strong the veil is, how bright the tips
 uniform vec3 uRoot; // where the point is
 uniform float uHides; // how much a hair of it hides
+uniform vec2 uNear; // how far off a limb begins to come in front of the clouds, and how far off it is before them all
 uniform float uSolid; // how much of a body a thick one is: 0, and it is all light
 uniform vec4 uBeat; // where the current is in its course, where the heart is in its beat (0..1), how strong either is
 `;
@@ -79,8 +86,7 @@ void main() {
 }
 `;
 
-export const CLAIM_LINES_FRAG = /* glsl */ `
-${TOLD}
+export const CLAIM_LINES_FRAG = /* glsl */ `${LAID}${TOLD}
 varying vec4 vAt;
 varying vec4 vWhat;
 varying vec2 vLit;
@@ -110,12 +116,13 @@ void main() {
   vec3 thick = uRimHue * edge * toward * (0.35 + 1.0 * skin) * (0.45 + lamp) + uVeinHue * vein * (0.03 + 0.5 * run + 1.1 * beat) * (0.4 + 0.6 * skin);
   vec3 light = mix(hair, thick * mix(0.55, 1.0, far), body) * uHow.x;
   float hides = mix(uHides, 1.0, body) * uHow.y * mix(0.6, 1.0, max(far, body));
-  gl_FragColor = vec4(light * there, hides * there);
+  float before = body * smoothstep(uNear.x, uNear.y, vWhat.z);
+  outLight = vec4(light * there, hides * there);
+  outKind = vec4(body, before, 0.0, 1.0) * hides * there;
 }
 `;
 
-export const CLAIM_VEIL_FRAG = /* glsl */ `
-${TOLD}
+export const CLAIM_VEIL_FRAG = /* glsl */ `${LAID}${TOLD}
 varying vec4 vAt;
 varying vec4 vWhat;
 varying vec2 vLit;
@@ -128,7 +135,8 @@ void main() {
   float ends = smoothstep(0.0, 0.18, vAt.z) * (1.0 - smoothstep(0.55, 1.0, vAt.z));
   float light = max(soft, 0.0) * smoothstep(0.25, 0.85, smoke) * ends * exp(-max(vWhat.z - 30.0, 0.0) / 120.0);
   if (light <= 0.001) discard;
-  gl_FragColor = vec4(uVeilHue * light * uHow.z, 0.0);
+  outLight = vec4(uVeilHue * light * uHow.z, 0.0);
+  outKind = vec4(0.0);
 }
 `;
 
@@ -152,8 +160,7 @@ void main() {
 }
 `;
 
-export const CLAIM_TIPS_FRAG = /* glsl */ `
-${TOLD}
+export const CLAIM_TIPS_FRAG = /* glsl */ `${LAID}${TOLD}
 uniform vec3 uStarHue; // a star's own colour
 uniform vec2 uFew; // how many of them are left (0..1), and the clock they twinkle by
 varying vec2 vOff;
@@ -169,18 +176,19 @@ void main() {
   vec3 hue = mix(uFarHue * (0.3 + 0.35 * vStar.z), uStarHue, looks);
   float light = (core * (0.14 + 0.86 * own) + glow) * mix(0.75, 1.1, looks) * uHow.w * here;
   if (light <= 0.002) discard;
-  gl_FragColor = vec4(hue * light, core * 0.4 * here);
+  outLight = vec4(hue * light, core * 0.4 * here);
+  outKind = vec4(0.0, 0.0, 0.0, core * 0.4 * here);
 }
 `;
 
 /** The point they all leave. */
-export const CLAIM_POINT_FRAG = /* glsl */ `
-${TOLD}
+export const CLAIM_POINT_FRAG = /* glsl */ `${LAID}${TOLD}
 uniform vec4 uPoint; // its light, how wide its glow is (pixels), and how much of it there is
 varying vec2 vOff;
 void main() {
   float r = length(vOff);
   float light = (r < 1.3 ? 1.6 : 0.0) + 0.55 * exp(-r / max(uPoint.w * 0.16, 0.5)) + 0.16 * exp(-r / max(uPoint.w, 0.5));
-  gl_FragColor = vec4(uPoint.rgb * light, r < 1.3 ? 1.0 : 0.0);
+  outLight = vec4(uPoint.rgb * light, r < 1.3 ? 1.0 : 0.0);
+  outKind = vec4(0.0, 0.0, 0.0, r < 1.3 ? 1.0 : 0.0);
 }
 `;
