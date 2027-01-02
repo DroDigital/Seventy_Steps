@@ -277,7 +277,7 @@ index 204fccc49..a27ba8279 100644
        ...MOUTHS.map((_, k) => bitten(k)),
      ],
 diff --git a/src/data/motion/bosses/bokrug.ts b/src/data/motion/bosses/bokrug.ts
-index 4cbe0e8a3..3fdbff3ad 100644
+index 4cbe0e8a3..a020eda83 100644
 --- a/src/data/motion/bosses/bokrug.ts
 +++ b/src/data/motion/bosses/bokrug.ts
 @@ -6,7 +6,9 @@
@@ -347,15 +347,21 @@ index 4cbe0e8a3..3fdbff3ad 100644
        shaped({ eyes: 1 }, { hold: 0.45 }),
      ] },
      { not: /^(tail|fin)$/, over: 1.2, does: [{ bones: TAIL, turn: [0, -11, 0], hold: 0.1, late: 0.07 }] },
-@@ -115,6 +126,7 @@ export const MOTION: Motion = {
+@@ -113,8 +124,12 @@ export const MOTION: Motion = {
+   ...BEAST,
+   lies: /^tail\d/,
    belly: { of: /^(hips|spine|chest)$/, clear: 0.02 }, // he waits on it, and heaves it off the ground to go, as a crocodile does
-   bends: [{ bones: /^tail[6-8]$/, most: 20 }], // (it is as thick as a man to its very end, and no whip)
+-  bends: [{ bones: /^tail[6-8]$/, most: 20 }], // (it is as thick as a man to its very end, and no whip)
++  bends: [
++    { bones: /^tail[6-8]$/, most: 20 }, // (it is as thick as a man to its very end, and no whip)
++    { bones: /^beard\d_1$/, most: 30 }, { bones: /^beard\d_[23]$/, most: 12 }, // (wet weed is heavy: it streams back as he goes, and was blown flat along his jaw, where nobody saw it)
++  ],
    rig: { hips: 'hips', trunk: ['spine', 'chest'], neck: ['neck', 'nape'], head: 'head', legs: [...legs('hand*', 'arm*', 'paw*'), ...legs('foot*', 'thigh*', 'foot*')] },
 +  steps: { ...BEAST.steps!, stands: { bokrug_flood: [{ feet: /^foot[LR]$/, from: 0, to: 148 }], bokrug_doom_burst: [{ feet: /^foot[LR]$/, from: 7, to: 92 }] } }, // (what of it is reared up is borne by its hams)
    carriage: { hips: 8, chest: 6, list: 4, sway: 0.018, bob: 0.012, arms: 0, elbow: 0, arch: 6 },
    breath: { every: 3.4, chest: 2.6, shoulders: 0, belly: 2.2, winded: 1.2 },
    shift: { every: [2.5, 6], over: 1.6, far: 0.03, list: 3.2, turn: 2.6 },
-@@ -122,15 +134,31 @@ export const MOTION: Motion = {
+@@ -122,15 +137,31 @@ export const MOTION: Motion = {
    waves: [
      { bones: TAIL, deg: 4.6, every: 4, late: 0.13, deeper: 1.12, axes: [1, 0.1] },
      { bones: FIN, deg: 2.4, every: 3, late: 0.07 },
@@ -389,7 +395,7 @@ index 4cbe0e8a3..3fdbff3ad 100644
      bokrug_lunge: [{ from: 14, to: 82, does: [ // laid flat, its rump works from side to side as a cat's does, and the tail end with it
        { bones: /^hips$/, turn: [0, 5, 4], move: [0.025, 0, 0], beats: 3 },
        { bones: /^(spine|chest)$/, turn: [0, -3.5, -2], beats: 3 },
-@@ -153,6 +181,9 @@ export const MOTION: Motion = {
+@@ -153,6 +184,9 @@ export const MOTION: Motion = {
        { bones: HEAD, turn: [-3.5, 0, 0], hold: 0.4 }, { bones: HEAD, turn: [0, 5, 3], beats: 2 }, { bones: JAW, turn: [10, 0, 0], beats: 4, hold: 0.7 },
        shaped({ pouch: 0.9 }, { beats: 4, hold: 0.7 }), { bones: FIN, turn: [0, 0, 11], beats: 9, late: 0.015, hold: 0.7 },
      ] }],
@@ -399,7 +405,7 @@ index 4cbe0e8a3..3fdbff3ad 100644
      stagger: [{ from: 3, to: 34, does: [ // it reels on its short legs, and the head swings after
        { bones: /^hips$/, turn: [0, 4, 7], move: [0.03, -0.02, -0.02], hold: 0.2 },
        { bones: /^(spine|chest)$/, turn: [0, 5, -4], beats: 1 },
-@@ -175,7 +206,6 @@ export const MOTION: Motion = {
+@@ -175,7 +209,6 @@ export const MOTION: Motion = {
      ],
      arrive: [
        { from: 12, to: 186, does: [ // an image that lies on its chin in the mud, and not one thing of it stirs yet but the sail, towards the end
@@ -407,7 +413,7 @@ index 4cbe0e8a3..3fdbff3ad 100644
          { bones: /^tail[1-8]$/, turn: [-2.6, 0, 0], hold: 0.62 },
          { bones: FIN, turn: [9, 0, 0], beats: 3, from: 0.62, late: 0.02 },
        ] },
-@@ -183,13 +213,13 @@ export const MOTION: Motion = {
+@@ -183,13 +216,13 @@ export const MOTION: Motion = {
      ],
      death: [ // the head goes over, the jaw falls open and the eyes go in; what breath there was goes out of the flanks
        { from: 40, to: 330, does: [ // (the one foreleg goes from under it, then the other, and it is down on its breast and over on that side, flat to the tip of the tail; the sail lies down last)
@@ -423,7 +429,7 @@ index 4cbe0e8a3..3fdbff3ad 100644
          { bones: /^chest$/, turn: [1, 0, 4], hold: 0.86 },
          { bones: JAW, turn: [9, 0, 0], hold: 0.86, from: 0.03 },
          shaped({ eyes: 1 }, { hold: 0.86, from: 0.05 }),
-@@ -205,6 +235,12 @@ export const MOTION: Motion = {
+@@ -205,6 +238,12 @@ export const MOTION: Motion = {
      { every: [6, 11], over: 0.9, does: SWALLOWS },
      { every: [5, 9], over: 1.8, does: [{ bones: JAW, turn: [21, 0, 0], hold: 0.45 }, { bones: HEAD, turn: [-5, 0, 0], hold: 0.4 }, { bones: FIN, turn: [14, 0, 0], hold: 0.4, from: 0.1 }] },
      { every: [3, 7], over: 1.8, does: [{ bones: TAIL, turn: [0, 9, 0], beats: 1, late: 0.08 }] },
@@ -3224,7 +3230,7 @@ index 5418969fa..4fe2782ba 100644
        { bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], 6), side: 'own' as const, beats: 6, from: 0.04 },
      ]) },
 diff --git a/src/data/motion/bosses/the_outsider.ts b/src/data/motion/bosses/the_outsider.ts
-index 41d580f45..83a47f8fa 100644
+index 41d580f45..a61093867 100644
 --- a/src/data/motion/bosses/the_outsider.ts
 +++ b/src/data/motion/bosses/the_outsider.ts
 @@ -6,11 +6,15 @@
@@ -3444,8 +3450,28 @@ index 41d580f45..83a47f8fa 100644
          ],
        },
        { // the hollow breath is knocked out of it: the breast falls in, the head drops onto it; and it is drawn in again with all of the back
-@@ -241,28 +301,37 @@ export const MOTION: Motion = {
-           { bones: HEAD, turn: [9, 12, 5], from: 0.12, to: 0.95, hold: 0.45 },
+@@ -231,38 +291,52 @@ export const MOTION: Motion = {
+           { bones: ARM, turn: [-14, 0, 6], side: 'far', from: 0.12, to: 0.9, hold: 0.4 },
+         ],
+       },
+-      { // the shoulder drops as if nothing held it up, all of him hung over from it, the arm swinging from the one thread; and he turns to it as to a thing he had forgotten
++      { // the shoulder drops as if nothing held it up, all of him hung over from it, the arm swinging from the one thread; and he takes hold of it with the other paw, as a thing that would come off, and looks at it as at one he had forgotten
+         at: /^arm[LR]$/, over: 1.6,
+         does: [
+-          { bones: COLLAR, turn: [0, 14, -18], to: 0.85, hold: 0.55 },
+-          { bones: TRUNK, turn: [3, 9, -12], from: 0.02, to: 0.9, hold: 0.5 },
+-          { bones: ARM, turn: [18, 0, 0], beats: 2.5, from: 0.05, to: 0.95 },
++          ...flung(
++            { bones: COLLAR, turn: [0, 18, -24], to: 0.88, hold: 0.55 },
++            { bones: TRUNK, turn: [3, 13, -14], from: 0.01, to: 0.9, hold: 0.5 },
++          ),
++          { bones: ARM, turn: [26, 0, 0], beats: 3, from: 0.02, to: 0.95 },
++          { bones: FORE, turn: [16, 0, 0], beats: 3, from: 0.06, to: 0.95 },
+           { bones: HAND, turn: [20, 0, 0], beats: 4, from: 0.08, to: 0.9 },
+-          { bones: HEAD, turn: [9, 12, 5], from: 0.12, to: 0.95, hold: 0.45 },
++          { bones: HEAD, turn: [9, 16, 9], from: 0.1, to: 0.95, hold: 0.5 },
++          { bones: ARM, turn: [-8, 33, 100], side: 'far', from: 0.14, to: 0.94, hold: 0.5 },
++          { bones: FORE, turn: [-73, 118, 58], side: 'far', from: 0.15, to: 0.96, hold: 0.5 },
          ],
        },
 -      { // struck below the elbow it is flung wide, and what is below the elbow goes round like a flail on that; till the other paw has caught it
@@ -3497,7 +3523,7 @@ index 41d580f45..83a47f8fa 100644
        },
        { // the leg folds, and he goes down over it on that side, the paw on that side let down for the floor and the other thrown up
 diff --git a/src/data/motion/bosses/tsathoggua.ts b/src/data/motion/bosses/tsathoggua.ts
-index efe3fe69a..35134ac3a 100644
+index efe3fe69a..60bd0c877 100644
 --- a/src/data/motion/bosses/tsathoggua.ts
 +++ b/src/data/motion/bosses/tsathoggua.ts
 @@ -4,7 +4,9 @@
@@ -3533,7 +3559,7 @@ index efe3fe69a..35134ac3a 100644
      { of: /^(arm|ear)/, not: /^(spine|hips)$/ },
      { of: /^(hand|foot)/, not: /^(hips|spine|chest|belly)$/, claims: true }, // (some of his claws hung on his rump, and were drawn out like thorns at every step)
      ...TUFT, // (before the folds: they hang a little of his arm on the ham beside it)
-+    { of: /^(arm|fore)R$/, not: /^(arm|fore)L$/, sheds: 0.066 }, // (a plank of stiff pelt as long as a man's arm stood straight out from his right elbow, and seen from in front it hung in the air beside him)
++    { of: /^(arm|fore)R$/, not: /^(arm|fore)L$/, sheds: 0.042 }, // (a plank of stiff pelt as long as a man's arm stood straight out from his right elbow, and seen from in front it hung in the air beside him)
      // (he was modelled in one piece, his arms resting against his haunches: planks of hide went from the one to the other as he set a hand down)
      { of: /^(fore|hand)[LR]$/, not: /^foot[LR]$/, apart: true },
      { of: /^(arm|fore|hand)[LR]$/, not: /^(hips|spine|belly|(thigh|shin)[LR])$/, folds: 3 },
@@ -4153,7 +4179,7 @@ index 6af004ccc..93b491e15 100644
        ] },
      ],
 diff --git a/src/data/motion/bosses/yeb.ts b/src/data/motion/bosses/yeb.ts
-index fac7b8f57..6befdf29a 100644
+index fac7b8f57..037e75e1a 100644
 --- a/src/data/motion/bosses/yeb.ts
 +++ b/src/data/motion/bosses/yeb.ts
 @@ -7,7 +7,8 @@
@@ -4203,14 +4229,14 @@ index fac7b8f57..6befdf29a 100644
      run: [{ from: 0, to: 60, round: true, does: FEELS }],
 -    yeb_tendrils: [ // wound up over the far side, for the whole of it to go round; and it reels when that has gone
 +    yeb_tendrils: [ // wound up over the far side, its lashes stood up over its back where they can be seen, for the whole of it to go round; and it reels when that has gone
-+      { from: 2, to: 37, does: [{ bones: /^lash[LR][0-2]$/, turn: [-27, 0, 0], side: 'own', hold: 0.4, late: 0.02 }, { bones: ENDS, turn: [11, 0, 0], side: 'own', hold: 0.35, late: 0.03 }] },
++      { from: 2, to: 37, does: [{ bones: /^lash[LR][0-2]$/, turn: [-34, 0, 0], side: 'own', hold: 0.5 }, { bones: ENDS, turn: [9, 0, 0], side: 'own', hold: 0.4, late: 0.02 }] },
        { from: 0, to: 26, does: [bowed([6, -12, 9], { hold: 0.4 }), nods([4, -10, 0], { from: 0.1, hold: 0.35 }), horns(14, { hold: 0.4 }), opens(-0.5, { hold: 0.5 })] },
        { from: 58, to: 90, does: [bowed([0, 8, -11], { beats: 1.5 }), nods([7, 0, 9], { beats: 1.5, from: 0.12 }), opens(0.6, { hold: 0.2 }), curls(-13, { beats: 1.5 })] },
      ],
 -    yeb_grope: [ // it bows after what its lash is feeling for, and clacks when that has found nothing
 +    yeb_grope: [ // the lash that will do it is stood up over its back; it bows after what its lash is feeling for, and clacks when that has found nothing
        { from: 0, to: 24, does: [bowed([-10, 0, -8], { hold: 0.4 }), horns(12, { hold: 0.4 })] },
-+      { from: 2, to: 34, does: [{ bones: /^lash[LR][0-2]$/, turn: [-25, 0, 0], side: 'own', hold: 0.4, late: 0.02 }, { bones: ENDS, turn: [10, 0, 0], side: 'own', hold: 0.35, late: 0.03 }] },
++      { from: 2, to: 34, does: [{ bones: /^lash[LR][0-2]$/, turn: [-33, 0, 0], side: 'own', hold: 0.5 }, { bones: ENDS, turn: [8, 0, 0], side: 'own', hold: 0.4, late: 0.02 }] },
        { from: 58, to: 88, does: [bowed([13, 0, 5], { hold: 0.3 }), nods([12, 0, -9], { from: 0.1, hold: 0.25 }), { bones: HOOKS, turn: [0, -14, 0], side: 'pair', beats: 3 }] },
      ],
      // It has nothing to throw with but itself, and each time it goes about it otherwise, so that it can be told what is coming.
@@ -6278,7 +6304,7 @@ index 000000000..9d8c8163b
 +  }
 +}
 diff --git a/src/render/models/skinStray.ts b/src/render/models/skinStray.ts
-index fd99497ae..22d7556aa 100644
+index fd99497ae..43d6dddf4 100644
 --- a/src/render/models/skinStray.ts
 +++ b/src/render/models/skinStray.ts
 @@ -18,6 +18,7 @@ import type { CreatureModel, ModelLod } from './modelFormat';
@@ -6289,13 +6315,14 @@ index fd99497ae..22d7556aa 100644
  import { toed } from './skinToes';
  import { trained } from './skinTrain';
  
-@@ -49,6 +50,27 @@ const smooth = (from: number, to: number, x: number): number => {
+@@ -49,6 +50,28 @@ const smooth = (from: number, to: number, x: number): number => {
    return t * t * (3 - 2 * t);
  };
  
 +/**
 + * A thorn that the maker of `model` left sticking out of the bones `of` (an arm's length of stiff pelt, straight out from Tsathoggua's right
-+ * elbow) is laid down against them: of how far its points stand off further than `sheds` of the height, STRAY.stub is left.
++ * elbow) is laid down against them: of how far its points stand off further than `sheds` of the height, STRAY.stub is left, and that is rooted
++ * in the limb (the joints' flesh is thicker than the pelt is: laid only as near as that, a chip of it still hung in the air).
 + */
 +function shed(model: CreatureModel, lod: ModelLod, { of }: SkinStray, sheds: number): void {
 +  const mine = model.bones.map((b) => of.test(b.name));
@@ -6310,14 +6337,14 @@ index fd99497ae..22d7556aa 100644
 +    if (off <= most) continue;
 +    const out = [farFrom(flesh, x + step, y, z) - off, farFrom(flesh, x, y + step, z) - off, farFrom(flesh, x, y, z + step) - off]; // (the way it sticks out)
 +    const long = Math.hypot(...out) || 1;
-+    for (let a = 0; a < 3; a++) lod.pos[v * 3 + a] -= (out[a] / long) * (off - most) * (1 - STRAY.stub);
++    for (let a = 0; a < 3; a++) lod.pos[v * 3 + a] -= (out[a] / long) * (off + most / 2 - (off - most) * STRAY.stub);
 +  }
 +}
 +
  /** How far (x, y, z) is on past the joints `ends` from `at`, the joint that bears them, metres: past the one it is least far past. */
  function beyond(at: readonly number[], ends: readonly (readonly number[])[], x: number, y: number, z: number): number {
    return Math.min(...ends.map((end) => {
-@@ -289,12 +311,14 @@ export function tidied(model: CreatureModel): CreatureModel {
+@@ -289,12 +312,14 @@ export function tidied(model: CreatureModel): CreatureModel {
    if (motion?.coat) coated(model, motion.coat);
    if (motion?.train) trained(model, motion.train);
    for (const stray of motion?.skin ?? []) for (const lod of model.lods) {
@@ -6395,5 +6422,95 @@ index 000000000..f7a054a5a
 +        expect(Math.hypot(down[0] - rest.feet[i][0], down[1] - rest.feet[i][1], down[2] - rest.feet[i][2]) / l.model.height, `${leg.foot}: how far from where it stood it is set down`).toBeLessThan(0.05);
 +      }
 +    });
++  });
++});
+diff --git a/tests/skinStem.test.ts b/tests/skinStem.test.ts
+new file mode 100644
+index 000000000..3c048d0e0
+--- /dev/null
++++ b/tests/skinStem.test.ts
+@@ -0,0 +1,84 @@
++/**
++ * The skin of a body that is one stem goes with the joint it is at the height of (render/models/skinStem.ts; docs/BOSS_MOTION.md): the lesser
++ * flying polyp, whose maker hung all of it on three joints alike, so that it could only lean over as a stiff cone.
++ */
++
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++import { motionOf } from '../src/data/motion/bossMotion';
++import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
++import { createPose } from '../src/render/models/modelPose';
++import { stackStem } from '../src/render/models/skinStem';
++import { tidied } from '../src/render/models/skinStray';
++
++const read = (id: string): CreatureModel => {
++  const file = readFileSync(`public/creatures/models/${id}.s7m`);
++  return parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
++};
++
++const polyp = tidied(read('flying_polyp'));
++const spec = motionOf('flying_polyp')!.stem!;
++const bone = (name: string): number => polyp.bones.findIndex((b) => b.name === name);
++
++/** How much of the skin from `low` to `high` of the height hangs on `name`, of all that hangs on its stem. */
++function share(name: string, low: number, high: number): number {
++  const { pos, bones, weights, verts } = polyp.lods[0]!;
++  const stem = new Set([...spec.bones, spec.sac!.bone].map(bone));
++  let [its, all] = [0, 0];
++  for (let v = 0; v < verts; v++) {
++    const up = pos[v * 3 + 1]! / polyp.height;
++    if (up < low || up > high) continue;
++    for (let k = 0; k < 4; k++) {
++      if (!stem.has(bones[v * 4 + k]!)) continue;
++      all += weights[v * 4 + k]!;
++      if (bones[v * 4 + k] === bone(name)) its += weights[v * 4 + k]!;
++    }
++  }
++  return its / all;
++}
++
++describe('a body that is one stem', () => {
++  it('has its mouth on the joint under that, and its foot on the first', () => {
++    expect(share('crown', 0.9, 1)).toBeGreaterThan(0.95); // (it hung on none of it: 0)
++    expect(share('base', 0, 0.1)).toBeGreaterThan(0.95); // (a third)
++    expect(share('mid', 0.58, 0.68)).toBeGreaterThan(0.5);
++    expect(share('core', 0.34, 0.42)).toBeGreaterThan(0.5);
++  });
++
++  it('has no seam in it: two points of one triangle hang nearly alike', () => {
++    const { index, bones, weights, tris } = polyp.lods[0]!;
++    const stem = spec.bones.map(bone);
++    const along = (v: number): number => { // how far up the stem it hangs, in joints
++      let [at, all] = [0, 0];
++      for (let k = 0; k < 4; k++) {
++        const j = stem.indexOf(bones[v * 4 + k]!);
++        if (j < 0) continue;
++        at += j * weights[v * 4 + k]!;
++        all += weights[v * 4 + k]!;
++      }
++      return all < 128 ? NaN : at / all; // (what is a toe's, or a limb's, is not the stem's)
++    };
++    let most = 0;
++    for (let t = 0; t < tris; t++) {
++      const on = [0, 1, 2].map((c) => along(index[t * 3 + c]!)).filter((a) => !Number.isNaN(a));
++      if (on.length > 1) most = Math.max(most, Math.max(...on) - Math.min(...on));
++    }
++    expect(most).toBeLessThan(0.75);
++  });
++
++  it('keeps every point whole', () => {
++    for (const { weights, verts } of polyp.lods) {
++      for (let v = 0; v < verts; v++) expect(weights[v * 4]! + weights[v * 4 + 1]! + weights[v * 4 + 2]! + weights[v * 4 + 3]!).toBe(255);
++    }
++  });
++
++  it('bears up on a joint what is drawn out below it', () => {
++    const pose = createPose(polyp);
++    pose.scl.fill(1);
++    pose.scl[bone('core') * 3 + 1] = 1.5;
++    stackStem(polyp, spec, pose);
++    const [core, mid] = [polyp.bones[bone('core')]!, polyp.bones[bone('mid')]!];
++    expect(pose.pos[bone('mid') * 3 + 1]).toBeCloseTo(0.5 * (mid.at[1] - core.at[1]), 5);
++    expect(pose.pos[bone('crown') * 3 + 1]).toBeCloseTo(0, 5);
 +  });
 +});
