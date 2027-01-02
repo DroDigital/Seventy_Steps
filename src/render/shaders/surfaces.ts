@@ -3,10 +3,16 @@
  * panel): the world fragment shader's last word on a face, chosen by a define. Glass is clear until it is seen aslant or catches a lamp, and a pale band
  * crosses it as the eye moves; liquid is lit from within, rippling at its top, with bubbles rising through it; wax takes the lamps through itself in a
  * warm glow at its edges; a mirror is the room drawn again from behind it (render/mirrorView.ts), dimmed, cooled and a little tarnished, and a dark
- * silvered panel where none is drawn. Each reads `n`, `toEye`, `streak` (the lamps' sheen), `lamp`, `col` and `alpha` of the world shader's main().
+ * silvered panel where none is drawn; and (2027-01-02) the black glass of the land of globes has an oil's film on it, the same as on Him whose land it is
+ * (shaders/globes.ts). Each reads `n`, `toEye`, `streak` (the lamps' sheen), `lamp`, `col` and `alpha` of the world shader's main().
  */
 
+import { GLOBE_OIL } from './globes';
+
 export const SURFACE_UNIFORMS = /* glsl */ `
+#ifdef SURF_FILM
+${GLOBE_OIL}
+#endif
 #ifdef SURF_MIRROR
 uniform sampler2D uMirrorMap; // the room drawn from behind the mirror, and the matrix that takes a world point to it (mirrorMath.ts)
 uniform mat4 uMirrorMat;
@@ -43,6 +49,19 @@ export const SURFACE_APPLY = /* glsl */ `
     float rim = pow(1.0 - max(dot(n, toEye), 0.0), 1.6);
     vec3 warm = vec3(1.0, 0.8, 0.52);
     col = col * mix(vec3(1.0), warm * 1.15, 0.28) + (lamp * 0.7 + 0.04) * warm * rim * 0.9 + streak * 0.35; // lit through itself, soft at its edges
+  }
+#endif
+#ifdef SURF_FILM
+  { // a globe of black glass: dark to look into, its film thick at its edge and running, the sky small at its top, and the moon a point on it
+    float c = clamp(dot(n, toEye), 0.0, 1.0);
+    float edge = pow(1.0 - c, 1.6);
+    vec3 film = globeFilm(n, c, vTint.x * 4.0 + vTint.z * 9.0, 1.0, uTime);
+    film = mix(vec3(dot(film, vec3(0.3, 0.55, 0.15))) * vec3(0.9, 1.04, 1.06), film, 0.52);
+    float lightOn = min(dot(lit, vec3(0.33)), 1.2);
+    vec3 sky = mix(uFogColor, vec3(0.62, 0.72, 0.74), 0.35) * smoothstep(0.25, 1.0, reflect(-toEye, n).y) * 0.34;
+    float point_ = pow(max(dot(reflect(-toEye, n), uLightDir), 0.0), 90.0);
+    col = col * 0.55 + film * (0.10 + 0.62 * edge) * (0.34 + 0.9 * lightOn) + sky * (0.3 + 0.7 * edge) + uLightColor * point_ * 0.85 + streak * 0.5;
+    col *= 1.0 - 0.4 * smoothstep(0.42, 0.6, 1.0 - c) * (1.0 - smoothstep(0.6, 0.8, 1.0 - c)); // the dark line inside its rim
   }
 #endif
 #ifdef SURF_MIRROR

@@ -16,7 +16,7 @@
 import type * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
-import { AMBIENCE, PLANNED_SETS, RECORDED_FOR, SAMPLE_SETS, setOf, STINGER_SAMPLES, recipeShare, type Ambience, type SampleSetId } from '../../data/samples';
+import { AMBIENCE, fileOf, PLANNED_SETS, RECORDED_FOR, SAMPLE_SETS, setOf, STINGER_SAMPLES, recipeShare, type Ambience, type SampleSetId } from '../../data/samples';
 import { STINGERS, type Sound, type StingerId } from '../../data/sounds';
 import { CLASS_GAIN, HANDS, STINGER_VARY } from '../../data/foleySounds';
 import { AUDIO } from '../../data/tuning';
@@ -91,7 +91,11 @@ export interface GameAudio {
   /** `paused`: the world stands still, and so do its creatures' voices. */
   update(fx: FxParams, seconds: number, camera: THREE.Camera, paused: boolean, cinematic?: boolean, heardAt?: V3): void;
   /** A voice where `at` is, recorded if it can be (round 18: the small lives' cries as they take fright). */
-  cry(id: VoiceId, at: V3, gain?: number, who?: string): void; // `who`: the small life or the thing it is, which may have a voice of its own (2026-12-25)
+  cry(id: VoiceId, at: V3, gain?: number, who?: string, going?: boolean): void; // `who`: the small life or the thing it is, which may have a voice of its own (2026-12-25)
+  /** A beast's own recording where it is, heard from `range` metres (2027-01-01: the animals of the wonders). */
+  beast(who: string, what: 'call' | 'go', at: V3, range: number, gain?: number): void;
+  /** The small lives that are about: what they are heard by is fetched ahead (2027-01-01). */
+  livesAbout(who: Iterable<string>): void;
   /** A recording from afar: panned anywhere, duller the quieter (round 18: the thunder after lightning). */
   far(set: SampleSetId, gain?: number, pitch?: number): void;
   /** Thunder of `gain` (1: overhead; less, farther or through a roof): the recording, and beneath it a recipe made to its distance (round 52). */
@@ -318,8 +322,10 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
     },
     sampleAt: (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o),
     recipe,
-    recordedFor: (key) => !!RECORDED_FOR[key] && setOf(RECORDED_FOR[key]).files.some((f) => sampler.buffer(`sfx/${f}`)),
-    cry: (id, at, gain, who) => throats.cry(id, at, gain, who),
+    recordedFor: (key) => !!RECORDED_FOR[key] && setOf(RECORDED_FOR[key]).files.some((f) => sampler.buffer(fileOf(f))),
+    cry: (id, at, gain, who, going) => throats.cry(id, at, gain, who, going),
+    beast: (who, what, at, range, gain) => throats.beast(who, what, at, range, gain),
+    livesAbout: (who) => throats.about(who),
     update(fx, seconds, camera, paused, cinematic = false, heardAt) {
       const dt = lastSeconds === null ? 0 : seconds - lastSeconds;
       lastSeconds = seconds;
