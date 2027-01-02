@@ -24,12 +24,16 @@ function spot(x: number, y: number, z: number): [round: number, up: number] {
   return [(Math.atan2(-x, -(z - MIDDLE)) / (2 * Math.PI) + 1) % 1, (row + up) / last];
 }
 
-/** For each point of a level: round, up, and how much of the cloth's going it takes, in 65535ths. */
+/** What the lantern lies on, his left side's (lanternBulk.ts `pressIn`: how each lies there): the coat below the belt, its face and its bound hem, and its lining; and under those his breeches, which are blown out with air and give way with the wool, or a thigh flung up in a lunge would stand through it. */
+const SKIRT: Readonly<Record<number, number>> = { 8: 1, 12: 1, 10: 0.5, 3: 0.25, 4: 0.25 };
+
+/** For each point of a level: round, up, and how much of the cloth's going it takes; and whether the lantern lies on it. In 65535ths. */
 export function looseOf(model: CreatureModel, level: ModelLod): Uint16Array {
   const out = new Uint16Array(4 * level.verts);
   const apart = model.bones.map((b) => APART.test(b.name));
   for (let v = 0; v < level.verts; v++) {
     const part = level.part[v], y = level.pos[3 * v + 1];
+    out[4 * v + 3] = Math.round((SKIRT[part] ?? 0) * 65535);
     if ((part !== COAT && part !== STRAP && part !== BRASS) || y <= TOP_ROWS[0]) continue;
     let other = 0;
     if (part === COAT) for (let k = 4 * v; k < 4 * v + 4; k++) if (apart[level.bones[k]]) other += level.weights[k] / 255;

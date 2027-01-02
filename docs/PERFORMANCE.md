@@ -60,13 +60,13 @@ On a first launch (no settings kept, no choice made) the first seconds of play a
 average is under 55 fps, or the 1% low under 40, the picture steps down a rung of this ladder, and is measured again (1.5 s to
 settle, 5 s measured), at most two steps; under 28 fps, or with too few frames to judge at all, it steps down two. Fog and
 shadows are always on. With the resolution go the creatures' models (how far the finest reach, and whether they are drawn into the shadow maps) and
-the lamps' shadows (2026-12-28), which cost the same whatever the picture's size. `render/autoQuality.ts`:
+the lamps' shadows (2026-12-28), which cost the same whatever the picture's size; and the growth of the land (2027-01-02): how far off it is still drawn in full. `render/autoQuality.ts`:
 
-| Rung | Resolution | Lamps that throw shadows | Faces of their maps in a frame |
-| --- | --- | --- | --- |
-| 0 (default) | 1.6× (640 × 360) | 8 | 9 |
-| 1 | 1.2× (480 × 270) | 6 | 6 |
-| 2 | 0.8× (320 × 180) | 4 | 4 |
+| Rung | Resolution | Lamps that throw shadows | Faces of their maps in a frame | Growth: reach of its nearer drawings | Its moon shadows |
+| --- | --- | --- | --- | --- | --- |
+| 0 (default) | 1.6× (640 × 360) | 8 | 9 | 15 m and 48 m | yes |
+| 1 | 1.2× (480 × 270) | 6 | 6 | three quarters | yes |
+| 2 | 0.8× (320 × 180) | 4 | 4 | a little over half | no |
 
 It says so once (*PICTURE SET FOR THIS COMPUTER · SETTINGS › DISPLAY*). A player who has any setting kept is never touched, and one
 who changes a setting while it measures is left alone. A page that was not showing while it measured is measured again from the

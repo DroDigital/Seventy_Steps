@@ -1,29 +1,38 @@
 /**
  * The veils of a body that is made of them (the bog-wraith's gown and hood, the vapour in the Shunned House; the creature models' `form`),
- * made soft where it is looked at from near by, on a page (2026-12-24, asked for; render/beastStage.ts). They come as flat strips, two points
- * to a row, with straight sides and square ends: in the dream they are never seen so near that it shows, and here a gown was eight boards.
+ * made soft (2026-12-24, asked for, on the journal's pages: render/beastStage.ts; 2027-01-02 in the dream as well: render/models/modelBatch.ts).
+ * They come as flat strips, two points to a row, with straight sides and square ends, and a gown was eight boards.
  * So each is bent about the body, goes on past its sides and its beginning, and is less and less there toward them: one melts into the next
  * and none has an edge. What is wholly there (a slab of a tomb) is left as it is. Pure but for the geometry it is laid back into.
  */
 
 import * as THREE from 'three';
+import { FORM_FX } from '../data/formTuning';
+import { VEIL_SOLID } from './shaders/formRibbon';
 
-const SOFT = {
+interface Soft { past: number; before: number; closes: number; whole: number; across: number; along: number; bend: readonly [least: number, most: number]; crown: number; cloud: readonly [from: number, to: number]; uneven: number; body: number }
+const SOFT: Soft = {
   past: 0.42, // how far a strip goes on past either of its sides, in its own widths
   before: 1, // and past its beginning, in rows...
   closes: 0.85, // ...where it closes over the body, as the top of a hood or a shoulder does: how much of the way in to the line it stands on
   whole: 0.26, // how far from its middle it is as much there as it was: from there on it thins
   across: 10, // the pieces it is cut into from side to side
   along: 3, // and each of its rows
-  bend: [0.11, 0.27] as const, // how far its middle stands out from its sides, in its own widths, at the least and at the most
+  bend: [0.11, 0.27], // how far its middle stands out from its sides, in its own widths, at the least and at the most
   crown: 0.86, // the height of the middle of its head, as a share of the whole body's: what is over it is bent about that
-  solid: 0.98, // how much of a strip there is that is no veil
-  cloud: [0.3, 0.85] as const, // metres: a strip as wide as this is no cloth but a vapour, uneven as smoke is...
+  cloud: [0.3, 0.85], // metres: a strip as wide as this is no cloth but a vapour, uneven as smoke is...
   uneven: 0.85, // ...by as much as this
-} as const;
-
-/** How much of a veil is there in the material's fragment stage: as much as it was laid with, and little where it is seen edge on, so a fold of it has no outline. */
-export const VEIL_THERE = { from: 'float keep = vForm.x;', to: `float keep = vForm.x * (vForm.x < ${SOFT.solid} ? 0.25 + 0.75 * smoothstep(0.05, 0.6, abs(dot(normalize(vNormal), normalize(cameraPosition - vWorld)))) : 1.0);` } as const;
+  body: 1.2, // how much more of it there is at its middle than the strip it was, for what is thinner toward its sides
+};
+/**
+ * And of what is a vapour altogether, by the kind of it (the form's own `matter`: data/formTuning.ts). Gases over a tomb, a reek, soot: each strip is a
+ * wisp beside the next, not a breadth of one gown, and thins all the way from its middle. The Colour is one cloud: its tongues run far into each other.
+ */
+const AIRY: Soft = { ...SOFT, past: 0.2, whole: 0.02, bend: [0.03, 0.1], uneven: 0.45, body: 1.7 };
+const CLOUD: Soft = { ...SOFT, past: 0.9, whole: 0, bend: [0.05, 0.16], uneven: 0.85, body: 0.62 };
+/** The wind about what is itself only half there (a flying polyp): threads of it, and never so much that they make a cloud round the body. */
+const WIND: Soft = { ...AIRY, body: 0.7 };
+const softOf = (kind: string | undefined): Soft => (kind === 'vapour' ? CLOUD : kind === 'wind' ? WIND : kind && kind in FORM_FX.kinds ? AIRY : SOFT);
 
 /** What a point of a strip is made of, as many numbers to a point as `size` says. */
 export interface Veils {
@@ -55,18 +64,19 @@ export function stripsOf(index: ArrayLike<number>): { first: number; rows: numbe
 }
 
 /** The same strips, each cut finer, bent about the upright line the body stands on, wider than it was and thinning out toward its sides and its ends. */
-export function softened(v: Veils): Veils {
+export function softened(v: Veils, kind?: string): Veils {
+  const soft = softOf(kind);
   const out = { pos: [], nrm: [], uv: [], shade: [], bones: [], weights: [], part: [], form: [], index: [] } as { [k in keyof Veils]: number[] };
   let top = 0;
   for (let i = 1; i < v.pos.length; i += 3) top = Math.max(top, v.pos[i]!);
   for (const { first, rows } of stripsOf(v.index)) {
     const from = out.part.length;
-    if (v.form[first * 3]! >= SOFT.solid) {
+    if (v.form[first * 3]! >= VEIL_SOLID) {
       copy(v, out, first, rows);
       continue;
     }
     const cuts = (rows - 1 + SOFT.before) * SOFT.along;
-    for (let k = 0; k <= cuts; k++) row(v, out, first, rows, k / SOFT.along - SOFT.before, top * SOFT.crown);
+    for (let k = 0; k <= cuts; k++) row(v, out, soft, first, rows, k / SOFT.along - SOFT.before, top * SOFT.crown);
     const wide = SOFT.across + 1;
     for (let k = 0; k < cuts; k++) for (let c = 0; c < SOFT.across; c++) {
       const a = from + k * wide + c;
@@ -95,7 +105,7 @@ function copy(v: Veils, out: Out, first: number, rows: number): void {
 const [a, b, a1, b1, mid, across, normal, about] = Array.from({ length: 8 }, () => new THREE.Vector3());
 
 /** Lays one row of a strip, `at` rows from its beginning (before it: less than none), its points from side to side. */
-function row(v: Veils, out: Out, first: number, rows: number, at: number, head: number): void {
+function row(v: Veils, out: Out, soft: Soft, first: number, rows: number, at: number, head: number): void {
   const [i, j] = [Math.max(0, Math.min(rows - 2, Math.floor(at))), Math.min(1, Math.max(0, at - Math.min(rows - 2, Math.floor(at))))];
   const f = at < 0 ? at : j; // (before its beginning it goes on the way it came)
   const side = (into: THREE.Vector3, which: 0 | 1, r: number): THREE.Vector3 => curve(v.pos, first + which, rows, r, into);
@@ -111,12 +121,12 @@ function row(v: Veils, out: Out, first: number, rows: number, at: number, head: 
   about.set(0, Math.min(mid.y, head), 0); // the line it is bent about
   const off = Math.max(1e-3, mid.distanceTo(about));
   if (normal.dot(about.subVectors(mid, about)) < 0) normal.negate();
-  const bend = Math.min(SOFT.bend[1], Math.max(SOFT.bend[0], wide / (8 * off)));
+  const bend = Math.min(soft.bend[1], Math.max(soft.bend[0], wide / (8 * off)));
   const cloud = smooth(...SOFT.cloud, wide);
   const ends = smooth(-SOFT.before, 0.8 + 1.4 * cloud, at) * (1 - smooth(rows - 2.2 - cloud, rows - 1, at));
   const near = [first + i * 2, first + i * 2 + 1, first + i * 2 + 2, first + i * 2 + 3] as const;
   for (let c = 0; c <= SOFT.across; c++) {
-    const u = (c / SOFT.across - 0.5) * (1 + 2 * SOFT.past);
+    const u = (c / SOFT.across - 0.5) * (1 + 2 * soft.past);
     const s = Math.min(1, Math.max(0, u + 0.5));
     const t = Math.max(0, f);
     const share = [(1 - t) * (1 - s), (1 - t) * s, t * (1 - s), t * s];
@@ -129,8 +139,8 @@ function row(v: Veils, out: Out, first: number, rows: number, at: number, head: 
     for (let k = 0; k < 3; k++) out.shade.push(Math.round(blend(v.shade, 3, k)));
     skin(v, out, near, share);
     out.part.push(v.part[first]!);
-    const there = ends * (1 - smooth(SOFT.whole, 0.5 + SOFT.past, Math.abs(u))) * (1 - SOFT.uneven * cloud * puffs(u * 3.1 + first, at * 0.8));
-    out.form.push(blend(v.form, 3, 0) * there, blend(v.form, 3, 1), v.form[first * 3 + 2]!);
+    const there = ends * (1 - smooth(soft.whole, 0.5 + soft.past, Math.abs(u))) * (1 - soft.uneven * cloud * puffs(u * 3.1 + first, at * 0.8));
+    out.form.push(Math.min(0.95, blend(v.form, 3, 0) * soft.body) * there, blend(v.form, 3, 1), v.form[first * 3 + 2]!);
   }
 }
 
@@ -181,11 +191,11 @@ function skin(v: Veils, out: Out, near: readonly number[], share: readonly numbe
   for (let k = 0; k < 4; k++) out.weights.push(whole[k] ?? 0);
 }
 
-/** Makes the veils in a model's geometry soft, and says whether there are any in it (`aForm`, its strips' own attribute). */
-export function softenVeils(geo: THREE.BufferGeometry): boolean {
+/** Makes the veils in a model's geometry soft (`kind`: of what matter they are), and says whether there are any in it (`aForm`, its strips' own attribute). */
+export function softenVeils(geo: THREE.BufferGeometry, kind?: string): boolean {
   const of = <T>(name: string): T => geo.getAttribute(name).array as T;
   if (!geo.hasAttribute('aForm')) return false;
-  const v = softened({ pos: of('position'), nrm: of('normal'), uv: of('uv'), shade: of('color'), bones: of('aSkinIndex'), weights: of('aSkinWeight'), part: of('aPart'), form: of('aForm'), index: geo.index!.array });
+  const v = softened({ pos: of('position'), nrm: of('normal'), uv: of('uv'), shade: of('color'), bones: of('aSkinIndex'), weights: of('aSkinWeight'), part: of('aPart'), form: of('aForm'), index: geo.index!.array }, kind);
   const lay = (name: string, array: THREE.TypedArray, size: number, whole = false): void => void geo.setAttribute(name, new THREE.BufferAttribute(array, size, whole));
   lay('position', v.pos, 3);
   lay('normal', v.nrm, 4, true);
