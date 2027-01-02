@@ -872,7 +872,7 @@ index eaed71ac9..a4a02a749 100644
    // As it is brought lower it puffs harder, and no trunk of it is quiet.
    later: [
 diff --git a/src/data/motion/bosses/father_dagon.ts b/src/data/motion/bosses/father_dagon.ts
-index 0e085e392..43a64e9d3 100644
+index 0e085e392..bfb22ed57 100644
 --- a/src/data/motion/bosses/father_dagon.ts
 +++ b/src/data/motion/bosses/father_dagon.ts
 @@ -7,7 +7,7 @@
@@ -964,7 +964,7 @@ index 0e085e392..43a64e9d3 100644
 -      { at: /^head$/, not: /^jaw$/, over: 0.95, does: [ // struck in the head he shakes it as a bull does, and the gills labour
 +      { not: /^tail$/, over: 1, does: [{ bones: TAIL_ROOT, turn: [7, -17, 0], late: 0.1, hold: 0.35, to: 0.9 }, { bones: TAIL_END, turn: [3, -7, 0], from: 0.12, late: 0.08, hold: 0.3 }] }, // (it goes out behind him to the side away from the place, for his balance: it hung in between his legs)
 +      { at: /^head$/, not: /^jaw$/, over: 0.95, does: [ // struck in the head he claps the hand of that side over his brow and shakes it under that as a bull does, and the gills labour
-+        { bones: /^arm[LR]$/, turn: [-50, 0, 10], side: 'struck', hold: 0.45, to: 0.85 }, { bones: /^fore[LR]$/, turn: [-50, 0, 0], side: 'struck', hold: 0.45, to: 0.85 },
++        { bones: /^arm[LR]$/, turn: [-50, 0, -62], side: 'struck', from: 0.05, hold: 0.42, to: 0.88 }, { bones: /^fore[LR]$/, turn: [-85, 0, -30], side: 'struck', from: 0.03, hold: 0.42, to: 0.85 },
          { bones: HEAD, turn: [0, 11, 5], beats: 2, from: 0.34, late: 0.04 }, { bones: JAW, turn: [20, 0, 0], to: 0.5, hold: 0.4 }, { bones: COLLAR, turn: [0, 0, 9], side: 'pair', to: 0.8, hold: 0.45 },
          shaped({ gills: 0.95 }, { to: 0.5, hold: 0.45 }), shaped({ gills: 0.6 }, { from: 0.5, hold: 0.2 }),
        ] },
@@ -2990,7 +2990,7 @@ index 10c17ce64..cbf6bdddf 100644
      { every: [4, 8], over: 4.2, does: heaved(-11, 20, 18, { hold: 0.15 }) },
      { every: [2.5, 5.5], over: 2.8, does: [{ bones: /^pod[LR][03]_\d$/, turn: [-8, 5, 9], late: 0.06 }] },
 diff --git a/src/data/motion/bosses/shub_niggurath.ts b/src/data/motion/bosses/shub_niggurath.ts
-index 5418969fa..3fd948efb 100644
+index 5418969fa..4aaca4e08 100644
 --- a/src/data/motion/bosses/shub_niggurath.ts
 +++ b/src/data/motion/bosses/shub_niggurath.ts
 @@ -8,6 +8,7 @@
@@ -3001,6 +3001,26 @@ index 5418969fa..3fd948efb 100644
  
  type Turn = MotionStroke['turn'];
  type More = Partial<MotionStroke>;
+@@ -61,8 +62,8 @@ const lifts = (k: number, deg: number, aside: number, more: More = {}): readonly
+   const [x, , z] = bowed(ROPES[k], -deg);
+   const [u, , w] = bowed(ROPES[k], 0.5 * deg);
+   return [
+-    { side: 'own', ...within(more, 0, 0.9), bones: new RegExp(`^rope${k}_[0-5]$`), turn: [x, aside, z], late: 0.015 },
+-    { side: 'own', ...within(more, 0.08, 0.9), bones: new RegExp(`^rope${k}_([6-9]|1[01])$`), turn: [u, 1.5 * aside, w], late: 0.015 },
++    { side: 'own', late: 0.015, ...within(more, 0, 0.9), bones: new RegExp(`^rope${k}_[0-5]$`), turn: [x, aside, z] },
++    { side: 'own', late: 0.015, ...within(more, 0.08, 0.9), bones: new RegExp(`^rope${k}_([6-9]|1[01])$`), turn: [u, 1.5 * aside, w] },
+   ];
+ };
+ 
+@@ -77,7 +78,7 @@ const reaches = (deg: number, more: More = {}): readonly MotionStroke[] => [1, 0
+ 
+ /** The roots that hang all round her are swung out (less than nought: in, under her), as a skirt is. */
+ const splays = (deg: number, more: More = {}): readonly MotionStroke[] =>
+-  ROOTS.map((way, k) => ({ side: 'own' as const, ...more, bones: new RegExp(`^hang${k}[abc]$`), turn: bowed(way, -deg), late: 0.05 }));
++  ROOTS.map((way, k) => ({ side: 'own' as const, late: 0.05, ...more, bones: new RegExp(`^hang${k}[abc]$`), turn: bowed(way, -deg) }));
+ 
+ /** The young turn over in her: the belly is pushed out from within, here and then there, and the bag of it rolls. */
+ const turnsOver = (much: number, more: More = {}): readonly MotionStroke[] => [
 @@ -93,12 +94,49 @@ const churns = (much: number, beats: number, more: More = {}): readonly MotionSt
    { side: 'own', ...more, bones: /^lobe(0|2|3|5|6|9|10)$/, turn: [0, -6, -7], size: [-much, -0.6 * much, -much], beats },
  ];
@@ -3138,7 +3158,7 @@ index 5418969fa..3fd948efb 100644
      ],
    },
    casts: {
-@@ -236,48 +284,60 @@ export const MOTION: Motion = {
+@@ -236,48 +284,63 @@ export const MOTION: Motion = {
      shy: [{ bones: /^hang\d+[abc]$/, deg: 8, reach: 0.2 }],
      light: [{ at: /^(horns|vapour|ropes|roots)$/, share: 0.25 }],
      own: [
@@ -3150,44 +3170,50 @@ index 5418969fa..3fd948efb 100644
 +      { at: /^cloud$/, over: 1.1, does: [ // it is driven in and the whole heap with it, the horns left behind; then from under the place all of her boils up
 +        ...jarred(thrown(-15, 0, 0, { along: true, to: 0.5 }), 0.65), streams(13, 0, 0, { along: true, from: -0.018, to: 0.45, hold: 0.1, side: 'own' }),
 +        ...leans(7, 0, 0, { along: true, from: 0.3, to: 0.95, hold: 0.15 }), ...boils(0.3, { from: 0.16 }),
++      ] },
++      { at: /^vapour$/, over: 0.8, does: [ // there was nothing there: it shuts again behind the blade
++        { bones: /^bank\d[a-d]$/, turn: [0, 30, 0], hold: 0.4, from: -0.018 },
++        ...jarred([{ bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [-0.4, -0.3, -0.4], side: 'own', to: 0.45 }, ...thrown(8, 0, 0, { along: true, to: 0.5 })], 0.7), // (all of her is sucked in after it)
++        { bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [0.24, 0.2, 0.24], side: 'own', from: 0.4 }, ...leans(-7, 0, 0, { along: true, from: 0.4, hold: 0.2 }),
++      ] },
++      { at: /^horns$/, over: 0.9, does: [ // they are torn aside as smoke is, and the crown with them, and curl up again
++        ...jarred([{ bones: /^horn[LR][0-2]$/, turn: [-22, 0, 0], along: true, side: 'own', to: 0.75, late: 0.01 }, { bones: /^top$/, turn: [-17, 12, 0], along: true, to: 0.8 }], 0.7),
++        { bones: /^horn[LR][34]$/, turn: [-26, 0, 0], along: true, side: 'own', hold: 0.3, from: 0.02, to: 0.85, late: 0.06 },
++        { bones: /^mid$/, turn: [-5, 6, 0], along: true, hold: 0.3, from: 0.05 }, ...boils(0.14, { from: 0.2 }),
        ] },
 -      { at: /^horns$/, over: 1, does: [{ bones: /^horn[LR]\d$/, turn: [-18, 0, 0], along: true, side: 'own', hold: 0.35, late: 0.05, to: 0.8 }, { bones: /^(mid|top)$/, turn: [-9, 9, 0], along: true, hold: 0.4, late: 0.04 }, ...boils(0.14, { from: 0.1 })] }, // they are torn aside as smoke is, and curl up again
 -      { at: /^mouths$/, over: 0.95, does: [ // that side of her cries out at once; the others take it up after
 -        { bones: /^mid$/, turn: [-3, 4, 0], along: true, hold: 0.4 },
 -        { bones: /^top$/, turn: [-5, 7, 0], along: true, hold: 0.4 },
 -        ...bleats(1, 34, { to: 0.75, hold: 0.55 }), ...bleats(7, 30, { from: 0.16, to: 0.85 }), ...bleats(2, 30, { from: 0.28, to: 0.92 }), ...bleats(3, 30, { from: 0.36 }), ...bleats(6, 30, { from: 0.4 }), ...bleats(4, 30, { from: 0.48 }), ...bleats(5, 30, { from: 0.44 }),
-+      { at: /^vapour$/, over: 0.8, does: [ // there was nothing there: it shuts again behind the blade
-+        { bones: /^bank\d[a-d]$/, turn: [0, 30, 0], hold: 0.4, from: -0.018 },
-+        ...jarred([{ bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [-0.4, -0.3, -0.4], side: 'own', to: 0.45 }, ...thrown(8, 0, 0, { along: true, to: 0.5 })], 0.7), // (all of her is sucked in after it)
-+        { bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [0.24, 0.2, 0.24], side: 'own', from: 0.4 }, ...leans(-7, 0, 0, { along: true, from: 0.4, hold: 0.2 }),
++      { at: /^mouths$/, over: 1, does: [ // it is the head that was struck: the lump of her that it grows from is thrown up and back with it, and it screams, and is shaken; she turns that side of her away, those beside it start from it, and take the cry up one after another round her
++        ...jarred([{ bones: /^lobe7$/, turn: [-26, 0, 0], size: [0.16, 0.1, 0.16], side: 'own', to: 0.7 }, jerks(1, 34, { to: 0.5 }), ...gapes(1, 58, { to: 0.8 })], 0.8),
++        ...bleats(1, 20, { from: 0.1, to: 0.8, hold: 0.5 }, 7), { bones: /^lobe7$/, turn: [0, 20, 9], side: 'own', beats: 4, from: 0.05, to: 0.75 },
++        ...thrown(-7, 17, 0, { along: true, from: 0.03, to: 0.85, hold: 0.25 }), { bones: /^lobe(5|6|8|11)$/, turn: [0, 0, 0], size: [-0.16, -0.1, -0.16], side: 'own', from: 0.03, to: 0.5, hold: 0.1 },
++        ...[7, 2, 3, 6, 4, 5].flatMap((k, i) => [jerks(k, 16, { from: 0.06 + 0.07 * i, to: 0.5 + 0.08 * i, hold: 0.15 }), ...bleats(k, 28, { from: 0.08 + 0.07 * i, to: 0.62 + 0.06 * i }, 4)]),
        ] },
--      { at: /^belly$/, over: 1.05, does: [ // the bag of it is swung away under her, and she is heaved up off it on all her legs
+       { at: /^belly$/, over: 1.05, does: [ // the bag of it is swung away under her, and she is heaved up off it on all her legs
 -        { bones: /^belly$/, turn: [18, 0, 0], along: true, hold: 0.3, to: 0.6 },
 -        { bones: /^womb$/, turn: [12, 0, 0], along: true, hold: 0.25, from: 0.06, to: 0.7 },
 -        { bones: /^low$/, turn: [0, 0, 0], move: [0, 0.065, -0.02], side: 'own', hold: 0.45 },
 -        ...leans(10, 0, 0, { toward: true, from: 0.06, hold: 0.4 }),
 -        ...turnsOver(0.8, { from: 0.1 }),
-+      { at: /^horns$/, over: 0.9, does: [ // they are torn aside as smoke is, and the crown with them, and curl up again
-+        ...jarred([{ bones: /^horn[LR][0-2]$/, turn: [-22, 0, 0], along: true, side: 'own', to: 0.75, late: 0.01 }, { bones: /^top$/, turn: [-17, 12, 0], along: true, to: 0.8 }], 0.7),
-+        { bones: /^horn[LR][34]$/, turn: [-26, 0, 0], along: true, side: 'own', hold: 0.3, from: 0.02, to: 0.85, late: 0.06 },
-+        { bones: /^mid$/, turn: [-5, 6, 0], along: true, hold: 0.3, from: 0.05 }, ...boils(0.14, { from: 0.2 }),
-+      ] },
-+      { at: /^mouths$/, over: 1, does: [ // it is the head that was struck: it is jerked up and back and screams, and shaken; those beside it start from it, and take the cry up one after another round her
-+        ...jarred([jerks(1, 30, { to: 0.5 }), ...gapes(1, 54, { to: 0.8 })], 0.75), ...bleats(1, 20, { from: 0.1, to: 0.8, hold: 0.5 }, 7),
-+        { bones: /^lobe7$/, turn: [0, 15, 6], side: 'own', beats: 4, from: 0.08, to: 0.75 },
-+        ...thrown(-6, 9, 0, { along: true, from: 0.03, to: 0.7, hold: 0.25 }),
-+        ...[7, 2, 3, 6, 4, 5].flatMap((k, i) => [jerks(k, 16, { from: 0.06 + 0.07 * i, to: 0.5 + 0.08 * i, hold: 0.15 }), ...bleats(k, 28, { from: 0.08 + 0.07 * i, to: 0.62 + 0.06 * i }, 4)]),
++        ...jarred([{ bones: /^belly$/, turn: [24, 0, 0], along: true, to: 0.6 }, { bones: /^low$/, turn: [-5, 0, 0], move: [0, 0.085, -0.02], side: 'own', to: 0.9 }], 0.6),
++        { bones: /^womb$/, turn: [14, 0, 0], along: true, hold: 0.25, from: 0.03, to: 0.7 },
++        ...leans(12, 0, 0, { toward: true, from: 0.1, hold: 0.35 }), ...splays(15, { from: -0.018, to: 0.5, hold: 0.2 }),
++        ...turnsOver(0.9, { from: 0.06 }),
        ] },
 -      { at: /^womb$/, over: 1.2, does: [ // "the All-Mother": she goes down over it, and her roots and her ropes close about it
 -        { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.05, 0], side: 'own', hold: 0.55 },
 -        ...splays(-10, { hold: 0.5, from: 0.05 }),
 -        ...bleats(1, 34, { from: 0.1 }, 8), ...bleats(2, 32, { from: 0.14 }, 8), ...bleats(7, 32, { from: 0.06 }, 8),
 -        { bones: /^(rope1_\d+)$/, turn: [0, 7, 0], side: 'own', hold: 0.45, from: 0.1 }, { bones: /^rope0_\d+$/, turn: [0, -7, 0], side: 'own', hold: 0.45, from: 0.14 },
-+      { at: /^belly$/, over: 1.05, does: [ // the bag of it is swung away under her, and she is heaved up off it on all her legs
-+        ...jarred([{ bones: /^belly$/, turn: [24, 0, 0], along: true, to: 0.6 }, { bones: /^low$/, turn: [-5, 0, 0], move: [0, 0.085, -0.02], side: 'own', to: 0.9 }], 0.6),
-+        { bones: /^womb$/, turn: [14, 0, 0], along: true, hold: 0.25, from: 0.03, to: 0.7 },
-+        ...leans(12, 0, 0, { toward: true, from: 0.1, hold: 0.35 }), ...splays(15, { from: -0.018, to: 0.5, hold: 0.2 }),
-+        ...turnsOver(0.9, { from: 0.06 }),
++      { at: /^womb$/, over: 1.45, does: [ // "the All-Mother": she goes down over it, and her roots and her ropes close about it, and she is a long time so
++        ...jarred([{ bones: /^low$/, turn: [5, 0, 0], move: [0, -0.085, 0], side: 'own', to: 0.95 }, ...splays(-15, { to: 0.9 })], 0.55),
++        { bones: /^(mid|top)$/, turn: [11, 0, 0], side: 'own', from: 0.05, hold: 0.45, late: 0.03 }, streams(7, 0, 0, { from: 0.1, hold: 0.4 }),
++        { bones: /^lobe/, turn: [0, 0, 0], size: [-0.1, -0.06, -0.1], side: 'own', beats: 3, from: 0.15 },
++        ...bleats(1, 34, { from: 0.02 }, 10), ...bleats(2, 32, { from: 0.09 }, 10), ...bleats(7, 32, { from: 0.05 }, 10),
++        { bones: /^(rope1_\d+)$/, turn: [0, 8, 0], side: 'own', hold: 0.45, from: 0.04 }, { bones: /^rope0_\d+$/, turn: [0, -8, 0], side: 'own', hold: 0.45, from: 0.07 },
        ] },
 -      { at: /^ropes$/, over: 1, does: [{ bones: /^rope\d_([3-9]|1[01])$/, turn: [0, 9, 0], hold: 0.4, late: 0.02, to: 0.75 }, ...leans(0, 0, 4, { side: 'far', hold: 0.3 })] }, // it writhes; she does not care
 -      { at: /^roots$/, over: 0.9, does: [...splays(17, { beats: 2 })] }, // they knock together as boughs do
@@ -3198,12 +3224,9 @@ index 5418969fa..3fd948efb 100644
 -        { bones: /^(mid|top)$/, turn: [9, 0, 0], side: 'own', toward: true, hold: 0.4, from: 0.08 },
 -        { bones: /^lobe/, turn: [0, 0, 0], size: [0.1, -0.08, 0.1], side: 'own', beats: 2, from: 0.2 },
 -        ...gapes(1, 26, { from: 0.04, to: 0.7 }), ...gapes(2, 24, { from: 0.14, to: 0.8 }), ...gapes(7, 24, { from: 0.1, to: 0.78 }),
-+      { at: /^womb$/, over: 1.45, does: [ // "the All-Mother": she goes down over it, and her roots and her ropes close about it, and she is a long time so
-+        ...jarred([{ bones: /^low$/, turn: [5, 0, 0], move: [0, -0.085, 0], side: 'own', to: 0.95 }, ...splays(-15, { to: 0.9 })], 0.55),
-+        { bones: /^(mid|top)$/, turn: [11, 0, 0], side: 'own', from: 0.05, hold: 0.45, late: 0.03 }, streams(7, 0, 0, { from: 0.1, hold: 0.4 }),
-+        { bones: /^lobe/, turn: [0, 0, 0], size: [-0.1, -0.06, -0.1], side: 'own', beats: 3, from: 0.15 },
-+        ...bleats(1, 34, { from: 0.02 }, 10), ...bleats(2, 32, { from: 0.09 }, 10), ...bleats(7, 32, { from: 0.05 }, 10),
-+        { bones: /^(rope1_\d+)$/, turn: [0, 8, 0], side: 'own', hold: 0.45, from: 0.04 }, { bones: /^rope0_\d+$/, turn: [0, -8, 0], side: 'own', hold: 0.45, from: 0.07 },
++      { at: /^ropes$/, over: 0.95, does: [ // it is snatched up off the ground, wound in and lashed about; she is hardly stirred by it, but that the head over it looks down
++        ...jarred(lifts(1, 11, 5, { to: 0.7, late: 0.002 }), 0.8), { bones: /^rope1_([3-9]|1[01])$/, turn: [0, 13, 0], side: 'own', beats: 1.5, from: 0.06, to: 0.95, late: 0.02 },
++        ...jarred(lifts(0, 6, -3, { from: 0.01, to: 0.65, late: 0.002 }), 0.6), jerks(1, -18, { from: 0.03, to: 0.8, hold: 0.4 }), { bones: /^lobe7$/, turn: [14, 0, 0], side: 'own', from: 0.03, to: 0.85, hold: 0.35 }, ...thrown(5, 0, -6, { from: 0.06, hold: 0.3 }),
        ] },
 -      { at: /^hoof_\d$/, over: 0.95, does: [ // the hoof rings: she comes down hard on all the others, and it goes up through her and out at the top
 -        { bones: /^(mid|top)$/, turn: [-11, 0, 0], side: 'own', toward: true, hold: 0.4, to: 0.8 }, // she shies from it as a goat does, the whole heap of her leant away over the far legs...
@@ -3211,11 +3234,10 @@ index 5418969fa..3fd948efb 100644
 -        { bones: /^low$/, turn: [-4, 0, 0], move: [0, 0.02, -0.03], side: 'own', toward: true, to: 0.7, hold: 0.35 }, { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.045, 0], side: 'own', from: 0.55, hold: 0.1 }, // ...and comes down hard on them again
 -        ...boils(0.11, { from: 0.4 }),
 -        ...bleats(2, 28, { from: 0.1, to: 0.7 }, 4),
-+      { at: /^ropes$/, over: 0.95, does: [ // it is snatched up off the ground, wound in and lashed about; she is hardly stirred by it, but that the head over it looks down
-+        ...jarred(lifts(1, 9, 5, { to: 0.7 }), 0.7), { bones: /^rope1_([3-9]|1[01])$/, turn: [0, 13, 0], side: 'own', beats: 1.5, from: 0.08, to: 0.95, late: 0.02 },
-+        ...lifts(0, 5, -3, { from: 0.1, to: 0.7 }), jerks(1, -15, { from: 0.06, to: 0.8, hold: 0.4 }), ...thrown(3, 0, -4, { from: 0.1, hold: 0.3 }),
++      { at: /^roots$/, over: 0.8, does: [ // she is wrung round on her legs by it, and they are flung out all round her like a skirt, her ropes with them, and knock together as boughs do
++        ...jarred([...splays(26, { to: 0.45, late: 0.004 }), { bones: /^rope\d_[0-3]$/, turn: [0, -9, 0], side: 'own', to: 0.55 }, { bones: /^low$/, turn: [0, 11, 0], side: 'own', to: 0.7 }], 0.75),
++        ...splays(15, { beats: 2, from: 0.2 }), { bones: /^rope\d_[2-7]$/, turn: [0, 4, 0], side: 'own', from: 0.3, beats: 1.5, late: 0.02 },
        ] },
-+      { at: /^roots$/, over: 0.7, does: [...jarred(splays(26, { to: 0.45 }), 0.75), ...splays(15, { beats: 2, from: 0.2 }), { bones: /^low$/, turn: [0, 9, 0], side: 'own', from: 0, to: 0.7, hold: 0.1 }] }, // they are flung out all round her like a skirt and knock together as boughs do
 +      ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((k): NonNullable<NonNullable<Motion['hurt']>['own']> => {
 +        const [near, next, last] = over(k);
 +        return [
@@ -3235,7 +3257,7 @@ index 5418969fa..3fd948efb 100644
      ],
    },
    later: [{ from: 1, swells: [ // the cloud has come down: she breathes deeper, and quicker, and it is all about you
-@@ -285,12 +345,12 @@ export const MOTION: Motion = {
+@@ -285,12 +348,12 @@ export const MOTION: Motion = {
      { bones: /^lobe\d+$/, much: 0.1, every: 2.1, late: 0.3 },
    ] }],
    habits: [
@@ -6814,10 +6836,10 @@ index fd99497ae..94bba1bca 100644
    soled(model); // (last: its lobes take what is left over from its feet)
 diff --git a/tests/bossBears.test.ts b/tests/bossBears.test.ts
 new file mode 100644
-index 000000000..f7a054a5a
+index 000000000..b68f91848
 --- /dev/null
 +++ b/tests/bossBears.test.ts
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,73 @@
 +/**
 + * What rears up is borne by its hind legs (docs/BOSS_MOTION.md; 2027-01-02). The clips of the Dunwich Horror hoist all twenty of its feet off
 + * the ground and hold them there for most of a second, and Bokrug's life took his hams up with him: both hung in the air. The feet that
@@ -6827,7 +6849,7 @@ index 000000000..f7a054a5a
 +
 +import { describe, expect, it } from 'vitest';
 +import { motionOf } from '../src/data/motion/bossMotion';
-+import { ADVERSARIES, living } from './lifeRig';
++import { ADVERSARIES, blowOn, living } from './lifeRig';
 +
 +const BEFORE = 30; // ticks it stands first
 +const SETTLES = 8; // frames in which a foot that is to bear it may still be coming down
@@ -6875,6 +6897,21 @@ index 000000000..f7a054a5a
 +      }
 +    });
 +  });
++
++  const WOUNDED = [{ id: 'tsathoggua', bone: 'chest', hands: ['handL', 'handR'] }, { id: 'tsathoggua', bone: 'throat', hands: ['handL'] }];
++
++  it.each(WOUNDED)('takes $hands to a wound and sets them down again ($id, $bone: `MotionWince.lets`)', ({ id, bone, hands }) => {
++    const l = living(id);
++    const rest = l.play(BEFORE)[BEFORE - 1];
++    l.player.wound!(blowOn(l, rest, l.model.bones.findIndex((b) => b.name === bone)));
++    const ticks = l.play(300);
++    l.rig.legs.forEach((leg, i) => {
++      if (!hands.includes(leg.foot)) return;
++      const up = (t: (typeof ticks)[number]): number => (t.feet[i][1] - rest.feet[i][1]) / l.model.height;
++      expect(Math.max(...ticks.map(up)), `${leg.foot}: how high it comes`).toBeGreaterThan(0.1);
++      expect(Math.abs(up(ticks[299])), `${leg.foot}: how far over the ground it is left`).toBeLessThan(0.02);
++    });
++  });
 +});
 diff --git a/tests/bossDrops.test.ts b/tests/bossDrops.test.ts
 new file mode 100644
@@ -6914,6 +6951,34 @@ index 000000000..b68cb4b04
 +    });
 +  });
 +});
+diff --git a/tests/bossHands.test.ts b/tests/bossHands.test.ts
+index b53919bc8..afabedff2 100644
+--- a/tests/bossHands.test.ts
++++ b/tests/bossHands.test.ts
+@@ -55,6 +55,23 @@ describe('what lies in a hand', () => {
+   });
+ });
+ 
++// (till 2027-01-02 the flattened thing in Rhan-Tegoth's two middle claws was drawn out like dough to three times its length as one of them was snatched away)
++const SPREAD = ADVERSARIES.flatMap((id) => (motionOf(id)?.holds ?? []).flatMap(({ thing, by, slips }) => slips ? [{ id, thing, claw: by[0], other: slips.from }] : []));
++
++describe('what is held out between two claws', () => {
++  it.each(SPREAD)('does not stretch where one of them is struck: $id, $thing out of $claw', ({ id, thing, claw, other }) => {
++    const l = living(id);
++    const bone = (name: string): number => l.model.bones.findIndex((b) => b.name === name);
++    const ends = SPREAD.filter((of) => of.id === id).map((of) => bone(of.thing));
++    const long = ({ p }: Tick): number => Math.hypot(...[0, 1, 2].map((c) => p[ends[0] * 3 + c] - p[ends[1] * 3 + c]));
++    const first = l.play(60);
++    l.player.wound?.(blowOn(l, first[59], bone(claw)));
++    const after = l.play(120);
++    const had = Math.max(...first.map(long));
++    expect(Math.max(...after.map(long)) / had, `from ${thing} to the end in ${other}, against how long it hung before`).toBeLessThan(1.5);
++  });
++});
++
+ /** How deep a point lies in what of the body an arm does not go through, of its height. */
+ function deep(model: CreatureModel, bulk: ReturnType<typeof bulkOf>, tick: Tick, at: ArrayLike<number>): number {
+   const [a, c] = [new Float32Array(3), new Float32Array(3)];
 diff --git a/tests/skinClose.test.ts b/tests/skinClose.test.ts
 new file mode 100644
 index 000000000..fe616ec8f
