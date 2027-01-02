@@ -16,9 +16,9 @@ def at(img,uv):
     h,w=img.shape[:2]
     return img[np.clip(((1-uv[:,1])*h).astype(int),0,h-1),np.clip((uv[:,0]*w).astype(int),0,w-1)]
 for a in sys.argv[1:] or sorted(os.path.basename(f)[:-4] for f in glob.glob(S+'worn/*.s7m')):
-    m,b=s7m.unpack(open(S+f'worn/{a}.s7m','rb').read())
+    m,b=s7m.unpack(open(os.environ.get('FROM',S+'worn')+f'/{a}.s7m','rb').read())
     for name in [p['name'] for p in m['pages'] if p['name']!='coat']:
-        try: P,T,UV,img,*_=see.thing(f'{a}:{name}')
+        try: P,T,UV,img,*_=see.thing(os.environ.get('FROM',S+'worn')+f'/{a}.s7m:{name}')
         except Exception as e: print(a,name,'?',repr(e)[:80]); continue
         ar=np.linalg.norm(np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]),axis=1)
         t=rng.choice(len(T),40000,p=ar/ar.sum()); r=np.sqrt(rng.random(40000)); s=rng.random(40000)

@@ -30,7 +30,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, 'creatures')]
 import bpy  # noqa: E402,F401  (several creatures' modules cut and close their pieces with its mathutils)
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
-from scipy.ndimage import maximum_filter  # noqa: E402
+from scipy.ndimage import distance_transform_edt, maximum_filter  # noqa: E402
 
 import last_build  # noqa: E402
 import paint  # noqa: E402
@@ -210,17 +210,28 @@ class CodeMade:
             first += len(o)
 
 
-def stand_in(whole):
+def skin_of(levels, size):
+    """Where on a sheet of `size` (w, h) the skin of any of a body's levels lies."""
+    on = np.zeros((size[1], size[0]), bool)
+    for m, _ in levels:
+        on |= wear_paint.covered(np.stack([m['uv'][:, 0], 1.0 - m['uv'][:, 1]], 1)[m['tris']] * size, size)
+    return on
+
+
+def stand_in(whole, on):
     """The small page of the same layout: (palette, texels). A texel of it stands for some hundreds, and a flame or an eye may be a few: what is brightly lit of
-    itself has a texel to itself where it takes a good share of one, or more of it than of those about it, with the light and the colour it has."""
+    itself has a texel to itself where it takes a good share of one, or more of it than of those about it, with the light and the colour it has. `on`: where the
+    body's skin lies: what is between is none of it (it was black on some, and stood on the body in shards), and where there is none the nearest skin is."""
     small = lambda c: np.asarray(Image.fromarray(np.asarray(c, np.float32)).resize((STAND_IN, STAND_IN), Image.BOX), float)  # noqa: E731
-    lit = whole[..., 3] > LIT * 255
-    share = small(lit)
+    here = small(on)
+    lit = (whole[..., 3] > LIT * 255) & on
+    share = small(lit) / np.maximum(here, 1e-6)
     marks = (share > MARK[0]) | ((share > MARK[1]) & (share >= maximum_filter(share, 3)))
-    much = np.where(marks, share, 1.0 - share)  # (of what a texel shows: its lit part, or the rest)
+    much = np.where(marks, share, 1.0 - share) * here  # (of what a texel shows: its lit part, or the rest)
     seen = [small(np.where(lit, c, 0)) if marks.any() else 0.0 for c in np.moveaxis(whole, 2, 0)]
-    rest = [small(np.where(lit, 0, c)) for c in np.moveaxis(whole, 2, 0)]
+    rest = [small(np.where(on & ~lit, c, 0)) for c in np.moveaxis(whole, 2, 0)]
     page = np.stack([np.where(marks, a, b) / np.maximum(much, 1e-6) for a, b in zip(seen, rest)], -1) / 255
+    page = page[tuple(distance_transform_edt(much < 1e-4, return_distances=False, return_indices=True))]
     return paint.to_palette(page[..., :3], page[..., 3], colours=repaint.COLOURS, faint=LIT)
 
 
@@ -292,7 +303,8 @@ def sheeted(meta, blob, levels, shift, sheet, skins, by, besides=None):
     """The model with its sheet, and the sheet as each skin has it. `by`: how much coarser its page was; what goes texel by texel in the game (a death, the
     grit) keeps that grain. `besides`: pages it had that it keeps under another name ({that: its own})."""
     whole, before = {s: sheet.composed(s) for s in skins}, (meta, blob)
-    meta, blob = written(meta, blob, levels, shift, sheet, {s: stand_in(whole[s]) for s in skins}, besides or {})
+    on = skin_of(levels, sheet.size)
+    meta, blob = written(meta, blob, levels, shift, sheet, {s: stand_in(whole[s], on) for s in skins}, besides or {})
     if meta['clips']:  # (a person casts by the coarsest of its levels: src/render/personCast.ts)
         meta, blob = outlined(*before, meta, blob)
     meta['sheet']['grain'] = [int(round(v * by)) for v in sheet.size]

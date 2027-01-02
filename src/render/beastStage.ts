@@ -718,7 +718,12 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
   if (shot.small && b.undressed) return false; // (a list's still alone waits: the page of the same body goes on)
   const sheets = sheetsOf(showRenderer()!);
   sheets.reckon();
-  seenAs(!!shot.shape, () => show(ctx, b, figure, w, h, shot));
+  sheets.first = !shot.small; // (whom the page is about, before the faces of its list)
+  try {
+    seenAs(!!shot.shape, () => show(ctx, b, figure, w, h, shot));
+  } finally {
+    sheets.first = false;
+  }
   keep(b);
   if (!shot.small || !sheets.lacking) return !shot.still || !sheets.bare; // (a page shows the small picture meanwhile: one that is held still there is drawn till it wears its pictures, also where one could not be read just now)
   ctx.clearRect(0, 0, w, h);
