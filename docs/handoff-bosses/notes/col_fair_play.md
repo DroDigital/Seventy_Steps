@@ -9,3 +9,4 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - rip.ts = riposte after a stance break (queued), pocket.ts = pockets (queued), jit.ts = shaking when pressed into the skin
 - esc done on both trees (sum.py esc). dodge.ts (every blow rolled from 8 ways x 3 moments; d1/d0.jsonl: yig, outsider same as before) queued; jit.ts queued. queue.sh runs: pocket, rip, wall, dodge, jit -> *.done
 - FOUND jit: pressed into a wedge of its parts he shivers: ~2 cm every frame, to and fro, for as long as he presses (hastur 1-3 of 16 sides, yig, azathoth): j0.jsonl
+- FOUND (pocket.ts, hastur): in the hollow of his skirts (area .2-2.2 m2, d 0-.4 from his middle) whoever MASHES THE DODGE never gets out (420 frames = the cap), walking 54-73 frames, sprint 16-29. Cause: press() (solid.ts) sets h.pressed = 0 whenever actor.move !== null, so each roll restarts the 36 frames. Now checking how one gets in there in a live fight (rollin.ts).

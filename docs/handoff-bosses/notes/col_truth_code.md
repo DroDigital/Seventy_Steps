@@ -13,3 +13,6 @@
 - 0-capsule mesh parts of bosses: azathoth whirl, colossus feelers, flying_polyp curl0-11 veils creep, haunter wingL/R, great_ones hair mantle hem, yog echo ring, zkauba clock, whisperer table, zann pages..; (robes/coats are over covered limbs). Next: picture of lilith with press.mjs, own dev server port 5233
 - dev server mine port 5233 pid in truth_code/dev.pid (STOP at end). pics -> truth_code/pics (press2.mjs + s1.json)
 - mesh second half: CTHULHU feet: 14% of the skin at his height no shape, up to .84-1.2 m past his axis, idle/walk/blows; GREAT_ONES hem+mantle 47% of skin (0 capsules), 1-2 m; zkauba clock .9; ghatan_crush body .91; mother_hydra skirt/roots .6; tsathoggua fat median .38; nug fat .2-.7; yog echo/globes. mesh2.ts (local gap) to rerun on the fat ones.
+- death (death.ts): isSolid lets go at t=.525 of the death (the SPRITE's `dissolved`), the model as drawn has gone 5% then, half at .75: .3-.5 s of walking through a whole body; doc says "until half of them has gone" = not true. Also death move's lift/away (dagon -.23 heights, yig .25 breadths, nyarlathotep .22) is in no shape. minor.
+- PICTURE proves lilith: truth_code/pics/lilith_side.png (right panel: her wing through his shoulder and head, he .72 m from her middle). 
+- mesh2.jsonl = local thin-air gap measure. azathoth rim fat ~1.8 m all round by ray. 
