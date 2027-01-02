@@ -251,7 +251,7 @@ function bellAt(b: Sprout, at: V3, axis: V3, size: number, sides: number, level:
   const out: readonly Ring[] = level === 0 ? [[0.045, 0], [0.065, 0.24], [0.12, 0.52], [0.24, 0.78], [0.42, 0.95], [0.5, 0.97]] : [[0.05, 0], [0.12, 0.5], [0.3, 0.86], [0.5, 0.97]];
   const into: readonly Ring[] = level === 0 ? [[0.5, 0.97], [0.36, 0.89], [0.2, 0.72], [0.09, 0.42]] : [[0.5, 0.97], [0.24, 0.76], [0.08, 0.4]];
   const wave = (a: number, t: number): number => 1 + 0.05 * Math.sin(a * TURN * 5 + phase * 9) * t;
-  turned(b, SHEET, at, out.map(([o, u]) => [o * size, u * size]), sides, { ...own, cell: 'bell', map: (u, t) => [u, t], light: (_, t) => light * (0.72 + 0.4 * t), up: 0.3, flutter: 0.3, wave });
+  turned(b, SHEET, at, out.map(([o, u]) => [o * size, u * size]), sides, { ...own, cell: 'bell', map: (u, t) => [u, t], light: (_, t) => light * (0.72 + 0.4 * t), up: 0.3, flutter: (_, t) => (t > 0.7 ? 0 : 0.6 * Math.sin((Math.PI * t) / 0.7)), wave }); // (its neck fills; its lip, where the throat is sewn to it, keeps still)
   turned(b, SHEET, at, into.map(([o, u]) => [o * size, u * size]), sides, { ...own, cell: 'throat', disc: true, light: (_, t) => light * (1.12 - 0.3 * t), up: 0.5, wave: (a, t) => wave(a, 1 - t) });
 }
 
@@ -330,7 +330,7 @@ const pipes: Form = {
       const a = flip * (t - 0.3) * 2.5;
       const high = 0.99 * (1 - 0.62 * t ** 0.85) * between(r, 0.96, 1.02);
       const half = (0.05 - 0.018 * t) * (level ? 1.1 : 1);
-      caneAt(b, v(Math.sin(a) * 0.1, -0.02, Math.cos(a) * 0.1 - 0.05), high, half, level === 0 ? 8 : 5, level === 0 ? 6 : 3, 'pipe', between(r, -0.01, 0.05), Math.sin(a) * 0.05, between(r, 0.9, 1.08), 0.7, r);
+      caneAt(b, v(Math.sin(a) * 0.1, -0.02, Math.cos(a) * 0.1 - 0.05), high, half, level === 0 ? 8 : 5, level === 0 ? 6 : 3, 'pipe', between(r, -0.01, 0.05), Math.sin(a) * 0.05, between(r, 0.7, 0.88), 0.7, r);
     }
     for (let k = 0; k < (level === 0 ? 6 : 3); k++) strapAt(b, plus(v(0, 0.01, 0), bearing((k / 6) * TURN), 0.1), (k / 6) * TURN + r(), between(r, 0.12, 0.2), 0.018, 0.75, level, r);
   },

@@ -23,7 +23,7 @@ const smooth = (a: number, b: number, v: number): number => {
 
 // --- pipes ---
 
-const [BONE, STRAW, SOOT, BLOOD]: Rgb[] = [[0.74, 0.68, 0.52], [0.56, 0.47, 0.3], [0.045, 0.038, 0.03], [0.3, 0.1, 0.06]];
+const [BONE, STRAW, SOOT, BLOOD]: Rgb[] = [[1, 0.94, 0.76], [0.86, 0.76, 0.54], [0.045, 0.038, 0.03], [0.34, 0.11, 0.07]];
 
 interface Pipe {
   readonly r: number;
