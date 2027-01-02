@@ -538,7 +538,7 @@ the growth is kept warm, so that it stands off them and nothing of it reads as a
 looks over them. *The stones*: folds, shells and caps heaped at the foot of walls, towers and ruins. *The crests*: rods and pins, thin and black on the sky, and pipes by threes. *The road*: beads, a rank of goblets or rods, fans behind. *The gardens*: one great growth in the midst on a cushion of folds; about it a
 belt of coral and fans, and about that, lower, a belt of goblets on black pins; a runnel of pitch with a string of beads between each and the next, three ways of pitch in, rods round the rim.
 
-**How it moves.** Flesh does: stiffly, from the foot, a third of a leaf's lean. The caps nod late, the pins run a little in a gust, the crusts not at all.
+**How it moves.** Flesh does: heavily, from the foot, with less than half a leaf's lean, each rod and cap at its own moment. The caps nod late, the pins run in a gust, the crusts not at all.
 
 ### Dunwich's planting plan
 

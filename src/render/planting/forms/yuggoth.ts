@@ -251,8 +251,8 @@ function far(b: Brush, r: Rng): void {
 }
 
 type Level_ = 0 | 1 | 2;
-const STILL: Make = { flex: 0.16, flutter: 0 };
-const firm = (o: Turned): Turned => ({ flex: 0.16, ...o });
+const STILL: Make = { flex: 0.38, flutter: 0 };
+const firm = (o: Turned): Turned => ({ flex: 0.38, ...o });
 
 /** A cap on its stalk: `tall` to its crown, `out` to its rim. */
 function parasol(b: Sprout, r: Rng, level: Level_, foot: V3, tall: number, out: number, skin: 'cap' | 'skin', lean: V3): void {
@@ -293,7 +293,7 @@ const pins: Form = {
     const [n, half, reach] = [[4, 0.66, 0.36], [3, 1.05, 0.4], [3, 2.9, 0.4]][level] as [number, number, number];
     for (let k = 0; k < n; k++) {
       const yaw = ((k + (r() - 0.5) * 0.5) / n) * TURN;
-      b.card(plus(v(0, -0.05, 0), bearing(yaw), 0.14 * half), yaw, between(r, 0.84, 1.06), reach * between(r, 0.7, 1.2), half * between(r, 0.86, 1.1), 'pins', level === 2 ? 1 : 2, { flex: 0.42, flutter: level === 0 ? 0.03 : 0, light: [0.5, 1.04] }, (r() - 0.5) * 0.5);
+      b.card(plus(v(0, -0.05, 0), bearing(yaw), 0.14 * half), yaw, between(r, 0.84, 1.06), reach * between(r, 0.7, 1.2), half * between(r, 0.86, 1.1), 'pins', level === 2 ? 1 : 2, { flex: 0.62, flutter: level === 0 ? 0.03 : 0, light: [0.5, 1.04] }, (r() - 0.5) * 0.5);
     }
   },
 };
@@ -399,7 +399,7 @@ function fan(b: Sprout, level: Level_, foot: V3, yaw: number, tall: number, deep
   skinned(b, SHEET, nu, nv, (u, t) => {
     const s = u * 2 - 1;
     return plus(plus(plus(foot, side, s * half * (1 - 0.1 * s * s * t)), v(0, 1, 0), tall * t * (1 - 0.1 * lean * t)), out, tall * (lean * t * t - deep * s * s * t) + 0.02 * Math.sin(s * 9 + phase) * t);
-  }, { cell: 'fan', flex: 0.22, phase, up: 0.3, light: (u, t) => (0.62 + 0.44 * t) * (1 - 0.12 * Math.abs(u * 2 - 1)) });
+  }, { cell: 'fan', flex: 0.44, phase, up: 0.3, light: (u, t) => (0.62 + 0.44 * t) * (1 - 0.12 * Math.abs(u * 2 - 1)) });
 }
 
 const fans: Form = {
@@ -457,7 +457,7 @@ const terraces: Form = {
     const sides = [14, 9, 6][level]!;
     const many = 5 + Math.floor(r() * 2.99);
     const skin = r() < 0.5 ? 'cap' : 'skin';
-    turned(b, SHEET, v(0, -0.02, 0), [[0.085, 0], [0.048, 0.1], [0.036, 0.6], [0.022, 0.97]], [7, 5, 3][level]!, firm({ cell: 'stalk', axis: unit(plus(v(0, 1, 0), lean)), light: (_, t) => 0.8 + 0.3 * t, flex: 0.1 }));
+    turned(b, SHEET, v(0, -0.02, 0), [[0.085, 0], [0.048, 0.1], [0.036, 0.6], [0.022, 0.97]], [7, 5, 3][level]!, firm({ cell: 'stalk', axis: unit(plus(v(0, 1, 0), lean)), light: (_, t) => 0.8 + 0.3 * t, flex: 0.24 }));
     for (let k = 0; k < many; k++) {
       const t = k / (many - 1);
       const [high, out] = [0.2 + 0.78 * t ** 0.84, between(r, 0.24, 0.34) * (1 - 0.68 * t) * (k === 0 ? 0.78 : 1)];
@@ -466,8 +466,8 @@ const terraces: Form = {
       const phase = r() * 9;
       const wave = (a: number): number => 1 + 0.085 * Math.sin(a * TURN * 2 + phase) + 0.045 * Math.sin(a * TURN * 5 + phase * 3);
       const rings: readonly Ring[] = level === 2 ? [[out, -0.006], [0.02, out * 0.36]] : [[out * 0.95, out * -0.06], [out, out * 0.03], [out * 0.78, out * 0.13], [out * 0.42, out * 0.25], [0.02, out * 0.4]];
-      turned(b, SHEET, at, rings, sides, firm({ cell: skin, disc: true, axis, wave, light: (_, q) => 1.02 - 0.16 * q, flex: 0.1 }));
-      turned(b, SHEET, at, [[0.02, out * 0.1], [out * 0.99, 0.006]], sides, firm({ cell: 'gills', disc: true, axis, wave, light: (_, q) => 0.5 + 0.34 * q, up: 0, flex: 0.1 }));
+      turned(b, SHEET, at, rings, sides, firm({ cell: skin, disc: true, axis, wave, light: (_, q) => 1.02 - 0.16 * q, flex: 0.24 }));
+      turned(b, SHEET, at, [[0.02, out * 0.1], [out * 0.99, 0.006]], sides, firm({ cell: 'gills', disc: true, axis, wave, light: (_, q) => 0.5 + 0.34 * q, up: 0, flex: 0.24 }));
     }
   },
 };
@@ -485,8 +485,8 @@ const pipes: Form = {
       const foot = plus(v(0, -0.02, 0), bearing(turn), k === 0 ? 0 : 0.075 + 0.05 * Math.sqrt(k));
       const axis = unit(plus(v(0, 1, 0), bearing(turn), k === 0 ? 0.02 : 0.05 + 0.05 * r()));
       const rings: readonly Ring[] = level === 2 ? [[wide, 0], [wide * 1.5, tall]] : [[wide * 1.2, 0], [wide * 0.9, tall * 0.3], [wide, tall * 0.82], [wide * 1.55, tall * 0.965], [wide * 1.5, tall]];
-      turned(b, SHEET, foot, rings, [8, 6, 4][level]!, firm({ cell: 'pipe', axis, map: (u, t) => [u, 1 - tall * (1 - t)], light: (_, t) => 0.56 + 0.5 * t, flex: 0.12 }));
-      turned(b, SHEET, foot, [[wide * 1.5, tall], [wide * 0.5, tall - wide * 2.4]], [8, 6, 4][level]!, firm({ cell: 'throat', disc: true, axis, light: () => 0.8, flex: 0.12 }));
+      turned(b, SHEET, foot, rings, [8, 6, 4][level]!, firm({ cell: 'pipe', axis, map: (u, t) => [u, 1 - tall * (1 - t)], light: (_, t) => 0.56 + 0.5 * t, flex: 0.24 }));
+      turned(b, SHEET, foot, [[wide * 1.5, tall], [wide * 0.5, tall - wide * 2.4]], [8, 6, 4][level]!, firm({ cell: 'throat', disc: true, axis, light: () => 0.8, flex: 0.24 }));
     }
   },
 };
