@@ -60,6 +60,7 @@ interface Hand {
   stays: number;
   slow: number;
   elbow: [number, number]; // how far its elbow is swung round for it to hang, radians, and how fast that changes
+  hinge: Float32Array; // and the way that was from the line between its shoulder and its wrist before it was swung, as the chest has it (nought: not known)
   roll: [number, number]; // how far its forearm is rolled for the palm to come to the place, radians, and how fast that changes
   turn: Float32Array; // and how its wrist is bent for it, a rotation vector, and how fast that changes
   to: Hold | null; // what it holds (null: it is drawn in to the body)
@@ -99,7 +100,7 @@ export function createGuard(model: CreatureModel, rig: Rig, clips: readonly Mode
     return {
       limb: { bones, knee: Math.max(1, bones.indexOf(a.fore)), below: underneath(model, a.hand), point: { bone: a.hand, at: model.bones[a.hand].at } },
       knuckles: knucklesOf(model, a.hand, palm),
-      long, all: long + (palm ? Math.hypot(...palm.middle) : 0), free: a.swing >= HANDS.free, girdle: a.shoulder >= 0 ? [a.shoulder, ...underneath(model, a.shoulder)] : [], palm, on: 0, v: 0, much: 0, waits: 0, stays: 0, slow: 1, elbow: [0, 0], roll: [0, 0], turn: new Float32Array(6), to: null, round: NaN, beside: false, along: new Float32Array(3), is: new Float32Array(6), from: new Float32Array(6), over: 1,
+      long, all: long + (palm ? Math.hypot(...palm.middle) : 0), free: a.swing >= HANDS.free, girdle: a.shoulder >= 0 ? [a.shoulder, ...underneath(model, a.shoulder)] : [], palm, on: 0, v: 0, much: 0, waits: 0, stays: 0, slow: 1, elbow: [0, 0], hinge: new Float32Array(3), roll: [0, 0], turn: new Float32Array(6), to: null, round: NaN, beside: false, along: new Float32Array(3), is: new Float32Array(6), from: new Float32Array(6), over: 1,
     };
   });
   if (!hands.some((h) => h.free && h.limb.bones[0] >= 0 && h.limb.bones.length >= 3)) return null;
@@ -244,7 +245,7 @@ export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, s
     if (h.stays > 0 || h.on > 1e-3) any = true;
     let on = Math.min(1, Math.max(0, h.on));
     if (on < 1e-3 || amount < 1e-3) {
-      for (const list of [h.elbow, h.roll, h.turn, h.along, h.is]) list.fill(0);
+      for (const list of [h.elbow, h.hinge, h.roll, h.turn, h.along, h.is]) list.fill(0);
       h.over = 1;
       continue;
     }
@@ -272,6 +273,7 @@ export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, s
     };
     bring(NONE, follow(stand, h.limb));
     const quick = (HANDS.gathers * DEG) / h.slow;
+    h.elbow[0] -= tipsOver(h, stand, chest);
     chase(h.elbow, h.elbow[0], h.elbow[1], elbowTo(model, g.bulk, stand, chest, h.limb, rig.arms[k].side, h.long, h.to ? OUT : null, h.elbow[0]) * away, quick, dt);
     twist(model, pose, stand, h.limb, h.elbow[0], Float32Array.from(follow(stand, h.limb)), 0);
     // the palm to the flesh, the fingers on from the forearm: the forearm rolls for it, and the wrist bends as far as a wrist does
@@ -325,6 +327,28 @@ function closes(model: CreatureModel, pose: Pose, stand: Stand, h: Hand, { along
     for (let c = 0; c < 4; c++) pose.rot[r + c] *= by;
   }
   for (const b of h.limb.below) solveBone(model, pose, stand, b);
+}
+
+/**
+ * How far round (radians) the elbow of `h` was put over by the bare reach of its arm since the picture before, where that is more than an arm
+ * turns in one: as the hand goes home by way of its own shoulder the other side of the arm is the nearer one from one picture to the next,
+ * and the elbow is to come round to that (till 2027-01-02 Medusa's was before her breast at once that had hung behind her).
+ */
+function tipsOver(h: Hand, { p, q }: Stand, chest: number): number {
+  const { bones, knee } = h.limb;
+  const [s, e, w] = [bones[0] * 3, bones[knee] * 3, bones[bones.length - 1] * 3];
+  const line = [p[w] - p[s], p[w + 1] - p[s + 1], p[w + 2] - p[s + 2]];
+  const n = Math.hypot(line[0], line[1], line[2]) || 1;
+  const [lx, ly, lz] = line.map((v) => v / n);
+  const off = [p[e] - p[s], p[e + 1] - p[s + 1], p[e + 2] - p[s + 2]];
+  const along = off[0] * lx + off[1] * ly + off[2] * lz;
+  const [ux, uy, uz] = [off[0] - lx * along, off[1] - ly * along, off[2] - lz * along];
+  const o = chest * 4;
+  turnedBy(q, o, [h.hinge[0], h.hinge[1], h.hinge[2]], V);
+  const known = h.hinge[0] || h.hinge[1] || h.hinge[2];
+  const round = known ? Math.atan2(lx * (V[1] * uz - V[2] * uy) + ly * (V[2] * ux - V[0] * uz) + lz * (V[0] * uy - V[1] * ux), V[0] * ux + V[1] * uy + V[2] * uz) : 0;
+  turnedBy([-q[o], -q[o + 1], -q[o + 2], q[o + 3]], 0, [ux, uy, uz], h.hinge);
+  return Math.abs(round) > HANDS.tips * DEG ? round : 0;
 }
 
 /** The turn of `angle` about the line of its forearm, from the elbow to the wrist, into `Q`. */

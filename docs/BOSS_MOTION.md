@@ -225,10 +225,11 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
 | the flank | bends round it | bends its spine away, head and rump round to the place |
 | the head | ducks away, shoulders up about the neck, arms up | throws its head up and aside |
 | an arm | that shoulder is drawn back and it bends over the arm, held to the ribs; the free hand goes to it | (its forelegs are legs) |
-| a leg | the knee is knocked aside and gives, that hip drops, the foot is snatched up and set down again; the arms go out for its balance | that quarter of it drops |
-| a tentacle, a tail, a wing | it bends away from the blow and what lies beyond the wound curls up on itself, joint by joint, and slowly uncurls | the same |
+| a leg | the knee is knocked aside and gives, that hip drops, the foot is snatched up and set down again (struck as it comes down from a step aside it comes down where and when that has it, and one that its clip has up in the air stays its clip's); the arms go out for its balance | that quarter of it drops |
+| a tentacle, a tail, a wing | it bends away from the blow and what lies beyond the wound curls up on itself, joint by joint, and slowly uncurls (whether it is a bud that starts out or a limb that is drawn in is settled as it is struck) | the same |
 
 5. **A free hand goes to the place** and lies on it, palm to the flesh, and **its look goes down to it** (`guard.ts`). A hand that carries something does not let it go. It sets out softly (`HANDS.sets`): the jolt is the blow's, the hand is the body's own.
+   - It leaves the place as an arm goes, not in one picture: for a blow of its own within that blow's own gathering (`ANSWER.minds`), quicker for a stagger, and back to it after one. Its elbow comes round with it (`HANDS.tips`).
    - It takes hold where a hand can (`hold.ts`): of what faces the front of its own body, square to the way the part runs, never behind the back or up between an arm and the ribs. Of a body bent double it takes the breast, not the top of the shoulders under the chin.
    - It goes round its shoulder and before the breast, never through the body, and struck again elsewhere it goes over from the one place to the other the same way. The shoulder comes along with a long reach.
    - The forearm rolls so that the palm comes to lie on the flesh (80 degrees each way), the wrist bends no further than a wrist does (66), and the elbow finds its own way (`elbow.ts`): hanging, clear of the ribs and the head, the arm turned in its
@@ -343,6 +344,7 @@ wound (`<part>:<side>:heavy`, and `:ahead`, `:turning`, `:after=<ticks>` for one
 - `tests/bossMotion.test.ts`: every name in the data is a bone or a clip of that body; it stands alive or is still on purpose; its feet stand whichever way it goes; in the frames that strike, its trunk and head are where its clip has them.
 - `tests/bossOnset.test.ts`: wherever it is struck the very place is off in the next picture and far enough to be seen within four, and is there as the fight stops; what was driven off is let go from rest; a giant's trunk does not jump for a cut in the arm; a struck foot is off the ground and down again; and a blow
   of its own that it is in the midst of still goes where it was going.
+- `tests/bossJoins.test.ts`: a wound that staggers it, a blow of its own begun with a hand on the wound, a wound in the midst of a step aside: nothing of it is somewhere else in one picture as the one meets the other.
 - `tests/bossWounds.test.ts`: each is answered in a way of its own, each part otherwise, and the struck part goes the most.
 - `tests/bossMade.test.ts`: what is one thing stays one, wood does not bend, a leaf keeps to its hinge, a curtain does not throw the house; a polyp goes the way it was driven and down over the limb that was cut; a mouth gapes, an eye goes out and comes again, and no shape goes further
   than it goes; eyes stay in the skin, jelly clings to the floor, and no tail cracks like a whip at its end.

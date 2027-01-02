@@ -179,6 +179,7 @@ export const HANDS = {
   reach: [0.96, 1.2] as const, // of the arm, to the palm: a place no further than this it lays its hand on, and one further than that it does not try for
   across: [0.12, 0.5] as const, // how much rather the hand of the wound's own side goes than the other: to its body, and to its head
   sets: 0.05, // seconds in which it sets out: it is not at its full pace from one picture to the next
+  tips: 20, // degrees its elbow is put over in one picture by the reach of the arm alone, from where on it is brought round instead
   later: 0.07, // seconds the second hand comes after the first, where both go
   behind: 0.25, // how far round behind it a hand goes after a wound: the cosine, of where it came from
   girdle: 0.09, // of the arm's length: how far its shoulder comes along with it
