@@ -16,6 +16,7 @@ import { raycast, type Collider } from '../world/colliders';
 import { HEARD_LIGHTS } from './audio/heardLights';
 import type { Figure } from './figures';
 import { createLimbLead } from './growthBlows';
+import { createGrowthShadows, type GrowthShadows } from './growthShadows';
 import { COMING, growthNow, stepGrowth } from './growthComing';
 import { hangLantern, HELD, reachLantern } from './growthLantern';
 import { foldAt, keepBeat, lengthFor, mindsLight, WALL, YOUNG, type Beat } from './growthPlace';
@@ -81,6 +82,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
   let doing = false;
   const back = new Float32Array(8);
   const blows = createLimbLead(g);
+  let shadows: GrowthShadows | null = null;
 
   const wanted = (): boolean => outsideStage(g) >= 2 || growthNow(g).limbs.some((l) => l.out > 0);
 
@@ -192,6 +194,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
         void createGrowth(scene).then((made) => {
           growth = made;
           if (made) onThem.set(g, made);
+          if (made && !__DEMO__) shadows = createGrowthShadows(scene, g);
         });
       }
       if (!growth) return;
@@ -236,9 +239,11 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
       blows.lead(f, growth, state.floor, held > 0, dt);
       growth.follow(f, state, dt);
       hangLantern(f, growth, held);
+      shadows?.follow(dt, state.stone);
     },
     end() {
       if (!drawn) growth?.hide();
+      if (!drawn) shadows?.hide();
       drawn = false;
     },
     meshes: () => growth?.meshes ?? [],

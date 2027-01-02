@@ -18,7 +18,7 @@ const STEEL: Rgb = [0.8, 0.77, 0.66];
 const SAYS = ['This is', 'Z. Whateley', 'of Dunwich.', 'He walks.', 'Please telephone,', 'three long.'] as const;
 const LINE = 0.0094; // from one rule to the next
 
-const PIN = { x: 0.002, y: 0.0585, long: 0.05, tilt: -0.07 };
+const PIN = { x: 0.012, y: 0.0605, long: 0.05, tilt: 0.42 }; // put in aslant, in a hurry, and its one end stands out past the paper
 
 export function pinnedPaper(): ErrandForm {
   const damp = (x: number, y: number): number => Math.max(0, 1 - Math.hypot(x - 0.05, y + 0.06) / 0.04) + 0.7 * Math.max(0, 1 - Math.hypot(x + 0.06, y - 0.01) / 0.025);
@@ -28,7 +28,7 @@ export function pinnedPaper(): ErrandForm {
   };
   const leaf = (k: number): THREE.BufferGeometry => { // the four thicknesses: folded at the left and at the top, and standing open a little at the other two sides
     const open = [0, 0.0012, 0.0034, 0.0052][k]!;
-    const [dx, dy] = [[0, 0], [0.0011, -0.0009], [0.0004, -0.0022], [0.0018, -0.0031]][k]!;
+    const [dx, dy] = [[0, 0], [0.0016, -0.0012], [0.003, -0.0046], [0.0062, -0.0072]][k]!;
     return stain(skin(26, 32, (u, v) => {
       const [x, y] = [(u - 0.5) * W, (v - 0.5) * H];
       const fold = Math.min(1, u * 9) ** 0.5 * Math.min(1, (1 - v) * 11) ** 0.5; // what is folded runs round into the leaf behind it

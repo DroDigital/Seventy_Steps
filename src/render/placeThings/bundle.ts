@@ -25,7 +25,7 @@ const near = (x: number, at: number, wide: number): number => Math.exp(-(((x - a
 /** How far its cloth stands from its middle line, `x` along it and `a` about it. */
 function out(x: number, a: number): number {
   const end = Math.abs(x) / (LONG / 2);
-  const barrel = 0.222 * (1 - 0.36 * end ** 2); // what is in it
+  const barrel = 0.255 * (1 - 0.44 * end ** 2); // what is in it
   const ridge = Math.abs(Math.cos(a * 2.5 - 0.35)); // five of them, and the cloth drawn straight from one to the next
   const within = barrel * (0.83 + 0.27 * ridge ** 2.6);
   const tied = Math.max(...CORDS.map((c) => near(x, c, 0.034)));
@@ -33,7 +33,7 @@ function out(x: number, a: number): number {
   const about = Math.max(...CORDS.map((c) => near(x, c, 0.1)));
   const slack = 0.006 * Math.sin(x * 21 + a * 2) * Math.sin(a * 4 - x * 9) + 0.004 * Math.sin(x * 43 - a * 7); // stiff, it keeps what folds it was given
   const closing = Math.sqrt(Math.max(0, 1 - Math.max(0, (end - 0.93) / 0.07) ** 2.6)); // folded in at its ends
-  return (within * (1 - 0.12 * tied) + 0.0075 * pleat * about + slack * (1 - tied)) * Math.max(0.02, closing);
+  return (within * (1 - 0.17 * tied) + 0.0075 * pleat * about + slack * (1 - tied)) * Math.max(0.02, closing);
 }
 /** The edge of the sheet, which goes round it a little aslant from end to end. */
 const hem = (x: number): number => 1.02 + 0.32 * x + 0.05 * Math.sin(x * 7);
@@ -91,9 +91,9 @@ export function tentCloth(fine: boolean): ErrandForm {
     });
     return cord(new THREE.CatmullRomCurve3([...[...b].reverse(), ...round, ...a]), CORD, ROPE, { lay: 6.6, hairs: fine ? 24 : 0, seed: 10 + k, step: fine ? 0.9 : 1.6, soil: (q) => 0.95 + 0.2 * Math.max(0, q.y / 0.2) });
   });
-  const laid = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateX(0.35).rotateZ(0.36);
+  const laid = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateX(0.35).rotateZ(-0.5);
   return {
     parts: [p('cloth', [cloth, turned, ...sewn].map(laid)), p('cloth', ties.map(laid)), p('metal', eyes.map((e) => laid(e.ring))), p('cloth', eyes.map((e) => laid(e.hole)))],
-    pose: { way: 'stand', spin: 'sway', from: 0.22, pitch: 0.16, fill: 0.96 }, size: 0.66, on: 'ground', lies: [0, 0, -0.36],
+    pose: { way: 'stand', spin: 'sway', from: 0.22, pitch: 0.16, fill: 0.96 }, size: 0.46, on: 'ground', lies: [0, 0, 0.5], // (it is handed over and never lies anywhere to be found; if it ever did, the ring of chalk would be about a small likeness)
   };
 }

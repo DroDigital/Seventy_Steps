@@ -52,6 +52,7 @@ import { effectsOf } from './effects';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
 import { createGrowthFoley } from './growthFoley';
+import { createLimbAudio } from './limbAudio';
 import { createHeldAudio } from './heldAudio';
 import { createCareAudio } from './careAudio';
 import { createKeyTrial } from './keyTrial';
@@ -149,6 +150,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
   };
   const impactEar = createImpactEar({ e, sampler, listener, right, occlusion }); // 2026-12-28: how blows, falls, breakages and shots are heard
   const blows = createBlowAudio(g, impactEar);
+  const limbs = createLimbAudio(g, sampler, impactEar); // 2027-01-02: what comes out of his clothes, as it strikes
   const falls = createFallAudio({ g, ear: impactEar, fallen, old: (at) => void recorded('bodyfall', at, AUDIO.eventRange, { gain: FALL_MIX.old }) });
   const severs = createSeverAudio(impactEar);
   const gun = createGunAudio({ g, ear: impactEar, duck: (amount) => e.duck(amount) });
@@ -383,6 +385,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
       marked.update(seconds);
       acts.update(seconds);
       growth.update(seconds);
+      limbs.update();
     },
   };
 }

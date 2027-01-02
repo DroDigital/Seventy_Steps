@@ -10,16 +10,14 @@
 import * as THREE from 'three';
 import type { Figure } from './figures';
 import { LIMBS_ASSET, SIX, type GrownLimb } from './growthSix';
+import { createFlesh } from './growthFlesh';
 import { limbsOf } from './growthLimbs';
 import { createFrame, createLimb, stepLimb, wayTo } from './growthMotion';
 import { lead, neckAt, type Living } from './growthOpenings';
-import { createModelBatch, type ModelBatch } from './models/modelBatch';
 import type { CreatureModel } from './models/modelFormat';
 import { loadCreatureModels, loadedModel } from './models/modelLoad';
-import { createScratch, skinTexels } from './models/modelPose';
-import { turnFrame } from './models/modelRisen';
+import type { createScratch } from './models/modelPose';
 import { MODELS } from './models/modelSwitch';
-import { SKIN_HEADER } from './shaders/skin';
 
 /** The layer of what is only seen in a mirror and in still water (reflection.ts, mirrorView.ts). */
 export const GLASS = 7;
@@ -92,21 +90,14 @@ const AHEAD = 1;
 /** (A floor so far under him is none: he is in the air.) */
 export const NO_FLOOR = -1e6;
 
-/** How much of the page's own green they keep: the tale's are "greenish-grey". Its lights and darks are left as they are. */
-export const GREY = 0.5;
-/** Its thickness runs down it in slow swellings, as his own did ("as if from some circulatory cause"). */
-const PULSE = { deep: 0.05, hertz: 0.3, waves: 1.3 } as const; // (hertz: a man's breath at rest)
+export { GREY } from './growthFlesh';
+
 /** How quickly its length changes (1/s); of one that comes, the share of its way by which it has its thickness; and of one that has fallen, the seconds after which it shrivels. */
 const GROW = { quick: 5, thick: 0.7, slender: 0.34, withers: [0.9, 1.7] } as const;
 const FALL = 9.81;
-/** How much of the hue of his lantern and of the lamps they take. A creature takes a fifth, and is its own colour beside a fire; his coat takes all of it: by that alone they looked laid over him. */
-const WARM = 0.7;
 /** The least of its length one that holds something draws itself in to. */
 const SHORT = 0.35;
 
-type V3 = [number, number, number];
-const REST_WAY: V3 = [0, -1, 0];
-const REST_BACK: V3 = [0, 0, 1];
 const smooth = (x: number): number => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 
 /** The limbs, in `scene`; null where the creatures' models are not drawn or the file could not be read. */
@@ -120,14 +111,9 @@ export async function createGrowth(scene: THREE.Scene): Promise<Growth | null> {
 /** ...of a model that is at hand. */
 export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly GrownLimb[] = SIX): Growth {
   const cuts = limbsOf(model);
-  const batch: ModelBatch = createModelBatch(scene, model, 'base', 2, MODELS.filter);
-  batch.material.uniforms.uSpriteRevealMost = { value: 0 }; // (a creature gets its own colours back in the lantern's light, for it wears its realm's outside it; what these wear is `GREY`, and he always stands in that light)
-  batch.material.uniforms.uSpriteWarm = { value: WARM };
-  (batch.material.uniforms.uBreath.value as THREE.Vector3).set(2 ** six.length - 1, 0, PULSE.hertz); // (their green deepens as he breathes, as the tale has it: with his breath, not at the pace of Wilbur's, who lay dying)
-  const meshes = scene.children.filter((o) => o.name === `creature:${model.id}:base`);
+  const flesh = createFlesh(scene, model, six.length);
+  const { batch, scratch, meshes } = flesh;
   meshes[AHEAD]?.layers.set(GLASS);
-  const scratch = createScratch(model.bones.length);
-  for (let i = 3; i < scratch.wq.length; i += 4) scratch.wq[i] = 1;
   const living = six.map((of, k): Living => ({
     of, cut: cuts[k], state: createLimb(cuts[k].joints, of.nature.hidden), back: new Float32Array(3), lamp: 0, tight: new Float32Array(of.nature.hidden + 1).fill(1),
     frame: createFrame(of.nature.hidden, of.against.length + 1),
@@ -137,33 +123,9 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
   const dropped = six.map((of) => new Float32Array((of.nature.hidden + 1) * 3)); // where one that fell from him left him
   const thick = new Float32Array(six.length).fill(1);
   let clock = 0;
-  const [way, back, at]: [V3, V3, V3] = [[0, -1, 0], [0, 0, 1], [0, 0, 0]];
-
-  /** Its joints as they lie into the bones that carry its flesh: each turned to the next, its back carried down it with the least turn. */
-  function lay(l: Living, girth: number): void {
-    const { p } = l.state;
-    const { first, joints, step } = l.cut;
-    const { hidden } = l.of.nature;
-    back[0] = l.back[0]; back[1] = l.back[1]; back[2] = l.back[2];
-    for (let i = 0; i < joints; i++) {
-      const o = i * 3;
-      const [x, y, z] = [p[o + 3] - p[o], p[o + 4] - p[o + 1], p[o + 5] - p[o + 2]];
-      const long = Math.sqrt(x * x + y * y + z * z) || 1e-6;
-      way[0] = x / long; way[1] = y / long; way[2] = z / long;
-      const along = back[0] * way[0] + back[1] * way[1] + back[2] * way[2];
-      back[0] -= way[0] * along; back[1] -= way[1] * along; back[2] -= way[2] * along;
-      const n = Math.sqrt(back[0] * back[0] + back[1] * back[1] + back[2] * back[2]) || 1;
-      back[0] /= n; back[1] /= n; back[2] /= n;
-      const bone = first + i;
-      turnFrame(REST_WAY, REST_BACK, way, back, scratch.wq, bone * 4);
-      at[0] = p[o]; at[1] = p[o + 1]; at[2] = p[o + 2];
-      scratch.wp.set(at, bone * 3);
-      const own = girth * neckAt(l.of, i) * (i < hidden ? l.tight[i] : 1) * (1 + PULSE.deep * Math.sin(2 * Math.PI * (clock * PULSE.hertz - (PULSE.waves * i) / joints)));
-      const drawn = long / step;
-      scratch.ws[bone * 3] = scratch.ws[bone * 3 + 2] = own * (i > hidden ? Math.min(1.35, 1 / Math.sqrt(Math.max(0.1, drawn))) : 1); // (what it loses in length it has in girth)
-      scratch.ws[bone * 3 + 1] = drawn;
-    }
-  }
+  /** Its joints as they lie into the bones that carry its flesh. */
+  const lay = (l: Living, girth: number): void =>
+    flesh.lay(l.cut, l.state.p, l.back, clock, l.of.nature.hidden, (i) => girth * neckAt(l.of, i) * (i < l.of.nature.hidden ? l.tight[i] : 1));
 
   /** One that has fallen from him: what was in the cloth goes down with the rest. */
   function drop(k: number, l: Living, fell: number, floor: number): void {
@@ -211,19 +173,6 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
   const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
   const spots = new THREE.Vector3();
 
-  /** A row of the batch: the limbs `shown`, with their state. */
-  function row(lod: number, shown: (k: number) => boolean, s: GrowthState): void {
-    const o = batch.put(lod) * batch.stride;
-    batch.rows.fill(0, o, o + SKIN_HEADER * 4);
-    batch.rows[o + 4] = 1; // (no realm's colour is laid over it, as none is over him...)
-    batch.rows[o + 6] = GREY * (1 - s.stone); // (...but "greenish-grey" beside his coat, where a body all of that green is a green one; and of stone it has no colour)
-    batch.rows[o + 8] = 1.8;
-    batch.rows[o + 9] = batch.rows[o + 13] = place.y;
-    batch.rows[o + 12] = place.x;
-    batch.rows[o + 14] = place.z;
-    for (let k = 0; k < six.length; k++) batch.rows[o + 16 + k] = shown(k) ? 0 : k + 1; // (one that is not there is drawn to a point: shaders/skin.ts SKIN_PARTS)
-    skinTexels(model, scratch, place, batch.rows, o + SKIN_HEADER * 4);
-  }
   const drawn: boolean[] = six.map(() => false);
   const onHim = (k: number): boolean => drawn[k] && shows[k].on;
   const inGlass = (k: number): boolean => drawn[k] && !shows[k].on;
@@ -253,8 +202,8 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
         thick[k] = (GROW.slender + (1 - GROW.slender) * smooth(show.out / GROW.thick)) * smooth(show.out / 0.06) * (show.fell < 0 ? 1 : 1 - smooth((show.fell - from) / (to - from)));
         lay(l, thick[k] * asks[k].girth);
       });
-      if (drawn.some((_, k) => onHim(k))) row(s.far ? 2 : 0, onHim, s);
-      if (drawn.some((_, k) => inGlass(k))) row(AHEAD, inGlass, s);
+      if (drawn.some((_, k) => onHim(k))) flesh.row(s.far ? 2 : 0, place, onHim, s.stone);
+      if (drawn.some((_, k) => inGlass(k))) flesh.row(AHEAD, place, inGlass, s.stone);
       batch.finish();
     },
     hide() {

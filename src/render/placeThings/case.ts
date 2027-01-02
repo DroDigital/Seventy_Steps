@@ -39,7 +39,7 @@ const ridge = (points: readonly THREE.Vector3[], r: number, c: Rgb): THREE.Buffe
 export function khephnesCase(): ErrandForm {
   const front = D / 2;
   const body = slab(plate(W, H - LID, 0.007), D, 0.0018, GREY, 3).translate(0, -LID / 2, 0);
-  const cap = slab(plate(W + 0.0036, LID, 0.006), D + 0.0036, 0.0018, scaleRgb(GREY, 1.05), 3).translate(0, H / 2 - LID / 2 + 0.0012, 0);
+  const cap = slab(plate(W + 0.013, LID, 0.006), D + 0.0056, 0.0018, scaleRgb(GREY, 1.05), 3).translate(0, H / 2 - LID / 2 + 0.0012, 0);
   const swell = (x: number, y: number): number => 0.0042 * (1 - (x / (W / 2)) ** 2) * (1 - ((y + LID / 2) / ((H - LID) / 2)) ** 2); // thin plate, drawn: it swells a hair toward its middle, and light runs over it
   const on: Lay = (x, y) => V(x, y, front + swell(x, y));
   const [fw, fh] = [W - 0.016, H - LID - 0.016];
@@ -70,7 +70,7 @@ export function khephnesCase(): ErrandForm {
   });
   // The fastener: an arm hinged on the lid's far side, over the top, and down to a knob with turnings in it, whose neck its hook goes round.
   const top = H / 2 + 0.0012;
-  const way = new THREE.CatmullRomCurve3([V(0, top - 0.017, -front - 0.0042), V(0, top + 0.001, -front - 0.005), V(0, top + 0.0092, -0.004), V(0, top + 0.0075, 0.007), V(0, top - 0.006, front + 0.0062), V(0, top - 0.022, front + 0.0058), V(0, top - 0.038, front + 0.0052)]);
+  const way = new THREE.CatmullRomCurve3([V(0, top - 0.017, -front - 0.0042), V(0, top + 0.004, -front - 0.0056), V(0, top + 0.0185, -0.004), V(0, top + 0.0155, 0.008), V(0, top - 0.006, front + 0.0062), V(0, top - 0.022, front + 0.0058), V(0, top - 0.038, front + 0.0052)]);
   const square = (x: number): number => Math.sign(x) * Math.abs(x) ** 0.5;
   const strap = skin(8, 46, (u, v) => {
     const q = u * Math.PI * 2;

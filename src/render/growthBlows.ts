@@ -173,6 +173,7 @@ export function createLimbLead(g: Game): LimbLead {
         for (const k of strikers(x, (n) => shows[n]!.on && shows[n]!.out > 0.9, lantern)) {
           let m = mine.get(k);
           if (m?.x !== x) mine.set(k, (m = { x, way: wayOf(x, k, markOf(x, from, yaw), lantern) }));
+          if (x.kind === 'own' && x.target !== null && x.at <= LIMB_BLOWS.own.lands[0]![1] + 4) m.way = ownWay(x.seed, markOf(x, from, yaw)); // (it goes after what he struck, wherever that is flung)
           at0.add(k);
           const q = asks[k]!;
           const second = x.kind === 'hand' && k === 1;

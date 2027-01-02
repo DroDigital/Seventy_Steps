@@ -133,6 +133,6 @@ export function fateOf(npc: string, ending: EndingId, done: boolean, care?: Care
   if (!f) return undefined;
   const cared = care && f.care?.[care];
   if (cared) return cared;
-  const open = !!f.quest && !done;
+  const open = !done; // (whose favour it is, and whether they have one at all, is settled by who asks: systems/fates.ts. Going by `quest` here told the line for a favour done of everybody behind a door and at a place, whatever one had done for them)
   return (open ? f.undoneEndings?.[ending] : undefined) ?? f.endings?.[ending] ?? (open ? (f.undone ?? f.done) : f.done);
 }

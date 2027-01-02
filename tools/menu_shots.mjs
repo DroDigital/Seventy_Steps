@@ -169,6 +169,13 @@ const STATES = {
   people: (l) => l.curios([]),
   people_doors: (l) => l.curios([], 'doors'),
   curios_errands: (l) => l.curios([0, 1.2], l.ERRAND_IDS.map((x) => `errand:${x}`)),
+  // a thing somebody has given one to carry, on the leaf of the quest it is carried for (2027-01-02)
+  carried_case: async (l) => { l.g.overworld.quests.set('the_second_column', 1); l.g.overworld.tracked = 'the_second_column'; await l.paused(); await l.click(2, 900); await l.painted(); await l.wait(400); },
+  carried_feathers: async (l) => { l.g.overworld.quests.set('one_more_campaign', 1); l.g.overworld.tracked = 'one_more_campaign'; await l.paused(); await l.click(2, 900); await l.painted(); await l.wait(400); },
+  carried_sandal: async (l) => { l.g.overworld.quests.set('neither_up_nor_down', 1); l.g.overworld.tracked = 'neither_up_nor_down'; await l.paused(); await l.click(2, 900); await l.painted(); await l.wait(400); },
+  carried_cord: async (l) => { l.g.overworld.quests.set('by_no_gate', 1); l.g.overworld.tracked = 'by_no_gate'; await l.paused(); await l.click(2, 900); await l.painted(); await l.wait(400); },
+  carried_paper: async (l) => { l.g.overworld.quests.set('boots_on', 1); l.g.overworld.tracked = 'boots_on'; await l.paused(); await l.click(2, 900); await l.painted(); await l.wait(400); },
+  carried_bundle: async (l) => { l.g.overworld.quests.set('the_sixth', 1); l.g.overworld.tracked = 'the_sixth'; await l.paused(); await l.click(2, 900); await l.painted(); await l.wait(400); },
   curios_places: (l) => l.curios([0, 0.9], l.PLACE_IDS.map((x) => `errand:${x}`)),
   curios_oils: (l) => l.curios([0, 1.2], l.LANTERN_OIL_IDS),
   intro: async (l) => { l.showIntro(() => undefined); await l.wait(5200); },

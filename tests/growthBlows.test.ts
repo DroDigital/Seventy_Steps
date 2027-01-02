@@ -10,6 +10,8 @@ import { createActorViews } from '../src/render/actorViews';
 import { loadFigureModels } from '../src/render/figureModels';
 import { SIX } from '../src/render/growthSix';
 import { growthOn } from '../src/render/growthViews';
+import { shadowsOf } from '../src/render/growthShadows';
+import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import type { Growth } from '../src/render/playerGrowth';
 import { createGame, stepGame } from '../src/systems/game';
 import { limbActs } from '../src/systems/limbs';
@@ -19,7 +21,9 @@ import { createOverworld } from '../src/systems/overworld';
 import { press } from './helpers';
 
 const fileOf = (url: string): string => `public/${url.replace(/^.*?(people|creatures)\//, '$1/').replace(/\?.*$/, '')}`;
+let limbsModel: CreatureModel;
 beforeAll(async () => {
+  limbsModel = parseModel(Uint8Array.from(readFileSync('public/creatures/models/worn/outsideness.s7m')).buffer);
   vi.stubGlobal('fetch', async (url: string) => new Response(Uint8Array.from(readFileSync(fileOf(String(url)))).buffer));
   await loadFigureModels(['investigator']);
 });
@@ -107,11 +111,18 @@ describe('the limbs on him, as they strike (render/growthBlows.ts)', () => {
     setLock(g, foe);
     step(press('heavy'));
     for (let i = 0; i < 60 && !limbActs(g).length; i++) step();
-    const { track } = follow({ g, growth, step }, 0);
-    show(track);
+    const c = g.ecs.c;
     const [from, to] = LIMB_BLOWS.own.lands[0]!;
-    const near = Math.min(...track.filter((t) => t.at >= from && t.at <= to).map((t) => Math.hypot(t.out - 1.9, (t.side * Math.PI / 180) * 1.9)));
-    expect(near, 'metres from what it strikes').toBeLessThan(0.6);
+    let near = Infinity;
+    for (let i = 0; i < 60 && limbActs(g).length; i++) {
+      step();
+      const { at } = limbActs(g)[0] ?? { at: 0 };
+      if (at < from || at > to) continue;
+      const [end, body] = [tip(growth, 0), c.transform.get(foe)!.pos];
+      near = Math.min(near, Math.hypot(end.x - body.x, end.z - body.z) - c.body.get(foe)!.radius);
+      if (process.env.SHOW) console.log(at, seen(g, end), seen(g, new THREE.Vector3(body.x, body.y, body.z)));
+    }
+    expect(near, 'metres between its end and the body it strikes').toBeLessThan(0.3);
   });
 
   it('beckons as a finger does: out, and in, and out, and in', async () => {
@@ -139,5 +150,32 @@ describe('the limbs on him, as they strike (render/growthBlows.ts)', () => {
       const down = tracks.filter((t) => t.some((q) => q.at >= from && q.at <= to && q.out > 2.4 && q.high < 0.9));
       expect(down.length, `on the ground at ${from}`).toBeGreaterThanOrEqual(5);
     }
+  });
+
+  it('brings others up out of the ground about a great one, over its head, and down on it on the frame they land', async () => {
+    const { g, growth, step, foe } = await scene(5, 8, 'shoggoth');
+    void growth;
+    const scratch = new THREE.Scene();
+    const shadows = shadowsOf(scratch, g, limbsModel);
+    setLock(g, foe);
+    step(press('limb'));
+    let [top, near, under] = [0, Infinity, Infinity];
+    const { height, radius } = g.ecs.c.body.get(foe)!;
+    for (let i = 0; i < 150; i++) {
+      step();
+      shadows.follow(1 / 60, 0);
+      const x = limbActs(g).find((q) => q.kind === 'shadows');
+      const end = shadows.tip(0, new THREE.Vector3());
+      const body = g.ecs.c.transform.get(foe)!.pos;
+      if (!end || !x) continue;
+      if (x.at < 12) under = Math.min(under, end.y - body.y);
+      if (x.at < LIMB_BLOWS.shadows.lands[0]![0] - 4) top = Math.max(top, end.y - body.y);
+      if (x.at === LIMB_BLOWS.shadows.lands[0]![0]) near = Math.hypot(end.x - body.x, end.z - body.z);
+      if (process.env.SHOW && i % 3 === 0) console.log(x.at, (end.y - body.y).toFixed(2), Math.hypot(end.x - body.x, end.z - body.z).toFixed(2));
+    }
+    expect(under, 'it comes up out of the ground').toBeLessThan(0.5);
+    expect(top, 'over its head').toBeGreaterThan(Math.min(7, height));
+    expect(near, 'onto it').toBeLessThan(radius);
+    expect(shadows.tip(0, new THREE.Vector3()), 'and is gone again').toBeNull();
   });
 });
