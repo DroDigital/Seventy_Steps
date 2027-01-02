@@ -361,7 +361,7 @@ const lookOfGlow = (glow: 'magenta' | 'purple' | 'green'): Look => (glow === 'ma
 function tell(g: Game, run: WayRun, me: V3): void {
   const ow = g.overworld!;
   const a = along(run.plan, me.x, me.z);
-  if (speechless(g)) return;
+  if (speechless(g) || ow.slain.has(`boss:${run.plan.boss}`)) return; // (what is said there is said of what waits at the end of it: once that has fallen it would be untrue)
   const gate = run.plan.path[0]!;
   const key = (i: number): string => `way:${run.plan.boss}:${i}`;
   run.plan.way.omens.forEach((o, i) => {

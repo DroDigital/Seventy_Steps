@@ -63,6 +63,8 @@ const STATES = {
   sung_three: { place: 'night', run: async (l) => { l.sung('seal', 3, 12.6); await l.wait(700); } },
   sung_four: { place: 'street', run: async (l) => { l.sung('seal', 4, 12.6); await l.wait(700); } },
   sung_step: { place: 'street', run: async (l) => { l.sung('step', 1, 5); await l.wait(700); } },
+  sung_court: { place: 'night', run: async (l) => { l.sung('court', 5, 1.4); await l.wait(700); } }, // (piped, at the Court)
+  sung_last: { place: 'night', run: async (l) => { l.sung('court', 5, 19.2); await l.wait(700); } },
   uneasy: { place: 'dream', run: async (l) => { l.mind(58); await l.pass(6); } },
   fractured: { place: 'dream', run: async (l) => { l.mind(33); await l.pass(7); } },
   fractured_deep: { place: 'dream', run: async (l) => { l.mind(18); l.g.player.laudanum = 0; await l.pass(7); } },

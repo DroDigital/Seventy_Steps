@@ -9707,3 +9707,17 @@ His road had all its words and rules, and nobody to go it with: he stood nowhere
 - **What he says beside the throne replaced the three taps on E**; the ending itself is as it was, from its first frame on.
 - **His errands and the white stones are not built yet** (`HIS_WORK`): until they are, somebody who turned down all that he asked may not fill the page, and he says *Not tonight.* to whoever asks for work.
 
+
+### 2027-01-02, what was sung in the night sky is piped at the Court (the author)
+
+The author, on the encounter in the night sky: "also make sure the encounter stays meaningful/impactful to the games story, etc. and is not just eye/ear candy". Its end was written in the design (docs/OUTSIDENESS.md 4.6, point 5) and its flutes were recorded, and nothing played them: the board on the last road still said *A thin piping. It has no tune.*, the court's own sounds had a single held flute note at any pitch, and the page *What Is Sung* could never be filled. What was chosen, and why:
+
+- **The flutes have the tune.** "the blind idiot god Azathoth, Lord of All Things, encircled by his flopping horde of mindless and amorphous dancers, and lulled by the thin monotonous piping of a daemoniac flute held in nameless paws" (*The Haunter of the Dark*): one of the four that stand there has it, and that is who sings in the sky over Arkham, and to whom. Nobody says so. The board says: *A thin piping. You know the tune.*
+- **Nothing drones.** A loop would have gone round for as long as one stays (and minutes of one bright level "wore on the ear", round 30): three single rounds, each with its own end, in the third it has lost its place, and between them rests that grow with the distance and with every round. In the fight it is a loop, far under the music.
+- **The music makes room, and only where it has to.** The theme of the fight stands in the tune's own key and is left alone; the land's music is a semitone beside it and gives way while a round is heard.
+- **The end is silence, and then one flute.** The hall's recorded sound at his fall was two loud held notes of a flute, in the very moment in which the title says that the piping fades. It has gone, with the two held notes of the hall and the land's far flute (all of 28 and 29 December, in the history): what is heard now is he himself, sinking back with one long breath (ElevenLabs sound effects, 184 credits for eight takes, three of them laid over one another). Their idea stays, "out of silence one weak flute note begins again": thirteen seconds later it feels for its note and has the last couplet, which is the only one that comes home.
+- **It is seen.** The flute that is heard bends into every note, and the small light by its head, out like the others since he sleeps, comes up with each.
+- **The thing itself is in no other sky** than that of the seven waking lands. Until now its figure would have stood over the Dreamlands, Yuggoth and the Court as well, in the last part of their nights.
+- **No board on any way is told once its horror has fallen**: what stands on them is said of what waits at the end.
+
+Measured: every note of the new recordings lies within half a semitone of the tune; the piping is heard at the last sign at 0.44 of its level and with nothing left over 1.5 kHz, at the gate at 0.66, in the middle whole. `tests/courtPiping.test.ts` holds all of it. What could not be judged here: whether the flute is pitiful or only ugly, and whether three of them under the theme are too much. That takes an ear.
