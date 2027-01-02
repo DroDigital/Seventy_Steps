@@ -32,3 +32,4 @@
 - nyar: 38 passed, committed. zkauba test running. outsider rewritten (before: scratchpad/ou_before.ts, films ou/b0,w0,l0,d0)
 - zkauba test log 19:52 read; outsider films w1,w2,b1,b2,l1 done, second pass edits in
 - zkauba: suns head no longer past the sky (HEAD +20 in the strain), trunk forearms at 0.06; full test rerun
+- outsider shriek release fitted (r3fit.mjs): paws on skull 55-72, film ou/b5

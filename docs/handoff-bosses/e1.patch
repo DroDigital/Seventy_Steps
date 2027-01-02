@@ -15,6 +15,30 @@ index 9aba26d77..10cb56598 100644
  - **What winds about him goes all the way round** (2027-01-02, `render/heldCoil.ts`, `HOLD_COILS` in `data/holdTuning.ts`). The Gorgon's braids and the rope of Martin's Beach lay on his side with their ends and went no
    further: a strand with eight joints cannot go round a man's ribs. From where it lies on him a coil goes on now, as thick as it at first and thinner as it goes, behind his back and round, closer as he is hurt and wider as he
    wrenches; it runs round him in a third of a second as it takes him, and back off him, slack, as he comes free. Between its maker and him a strand hangs or rears in one even curve (`arcs`, `data/grips.ts`): it had been bent as an
+diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
+index 6a38665da..df8f3d2e5 100644
+--- a/docs/BOSS_SOLID.md
++++ b/docs/BOSS_SOLID.md
+@@ -48,7 +48,8 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `te
+    find it. If it is a pocket, the way out is looked for through the limbs, the fewest and the thinnest of them, toward where he presses, and those let him by till he is clear: first the
+    thin ones, if there is no such way the others, and if that does not free him whatever stands straight ahead. Nothing else of the body does, and nothing that comes at him after. Who presses in
+    at its middle is let through nothing: that is not a way out, unless a wall or the edge at his back has him shut in with it; and then between its limbs, and never into its trunk while there is any
+-   other way (with a pillar behind him Ghatanothoa let a man walk six metres into its middle, and he stood in it for four seconds: 2027-01-02). And where the ground under him is marked for a blow, or burns, its
++   other way (with a pillar behind him Ghatanothoa let a man walk six metres into its middle, and he stood in it for four seconds: 2027-01-02). An opening that leads him nowhere closes again after `SOLID.lets`
++   frames, though he goes on pressing in at its middle, and is looked for anew from where he is then. And where the ground under him is marked for a blow, or burns, its
+    thin limbs let him by as soon as they slow him (`SOLID.waitsMarked`), unless it is the middle of it he goes for. (Yig's coil,
+    Shub-Niggurath's ropes, Ghatanothoa's arms; between Dagon's arm and his chest.)
+ 9. **What holds him off he can strike.** His blade and his shot find a horror's parts where they are drawn, as he is held off where they are drawn. A blow that would pass over
+@@ -58,6 +59,9 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `te
+ 10. **Nor is a hollow of it a safe place.** What goes out from a horror over the ground, its rings and its beats, sets out from him where he stands within its rim, and not beyond him (`rimOf`,
+    strikes.ts): among Azathoth's tentacles he stood forty seconds and was struck once, where six blows found him before they were solid.
+ 
++11. **Whom it has in its hands it does not push** (`held`; docs/AFFLICTIONS.md §5). He is where its grip has him, and its limbs are about him. When it lets go of him, by whichever way, he lies within a hand or a mouth of it, and is
++   put out of that as out of any part that has come down about him: in two to twelve frames, and never faster than a throw and the push together.
++
+ Held are the investigator, a companion at his side (local co-op), and one who rides (`mountGround.ts` asks `partsPush` for the mount's footprint). Not in a cutscene, a fall, the walk
+ through a fog gate or a portal, nor at a helm. Solid is every body with a boss's script: partners and those who join a fight (Hydra beside Dagon, Brown Jenkin beside Keziah), whatever they
+ are called by; not before they are roused, and, dead, until half of them has gone, as they are drawn (`modelGone`). A horror with no body to meet (the Colour, a light: `data/hurt/policy.ts`) is an upright
 diff --git a/src/data/grips.ts b/src/data/grips.ts
 index 027da1eac..420485583 100644
 --- a/src/data/grips.ts
