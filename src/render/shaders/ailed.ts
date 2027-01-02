@@ -43,13 +43,11 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
       float d = float(i) * 0.34;
       above = max(above, smoothstep(open, open + 0.05, ailNoise((q + vec3(0.0, d, 0.0)) * 2.3 + 11.0)) * smoothstep(-0.3, 0.1, a.x * 1.5 - d));
     }
-    vec3 down = vec3(q.x * 7.5, q.y * 0.8, q.z * 7.5) + 3.0;
-    float off = abs(ailNoise(down) - 0.5);
-    float px = fwidth(ailNoise(down)); // (a thread is no thinner than a pixel, nor broader than a finger)
-    float thread = 1.0 - smoothstep(max(0.045, 0.60 * px), max(0.085, 1.20 * px), off);
-    thread *= above * smoothstep(0.17, 0.30, ailNoise(vec3(down.x, q.y * 2.6 + uTime * 0.35, down.z))); // it comes in beads, and they go down
-    vec3 cloth = col * vec3(0.56, 0.22, 0.20) + gore * 0.30 * light;
-    vec3 blood = gore * (0.24 + 0.95 * light) * (0.75 + 0.45 * lump) + vec3(0.42, 0.34, 0.34) * light * pow(edge, 3.0); // (it shines at its edges)
+    vec3 down = vec3(q.x * 8.5, q.y * 0.55, q.z * 8.5) + 3.0;
+    float thread = smoothstep(0.63, 0.70, ailNoise(down)); // (the heights of a noise drawn out downwards: its middle line, which was taken before, closes into rings on a broad smooth body)
+    thread *= above * smoothstep(0.17, 0.30, ailNoise(vec3(down.x, q.y * 1.6 + uTime * 0.25, down.z))); // it comes in beads, and they go down
+    vec3 cloth = col * mix(vec3(0.19), vec3(0.57), gore / max(max(gore.r, gore.g), max(gore.b, 0.02))) + gore * 0.30 * light; // (of its own blood's hue: not all of them bleed red)
+    vec3 blood = gore * (0.22 + 0.74 * light) * (0.75 + 0.45 * lump) + vec3(0.42, 0.34, 0.34) * light * pow(edge, 3.0); // (it shines at its edges)
     float much = min(1.0, a.x * 1.8);
     col = mix(col, cloth, soak * much * 0.9);
     col = mix(col, blood, thread * much * 0.92);
