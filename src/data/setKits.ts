@@ -4,6 +4,7 @@
  */
 
 import { LORE_KITS } from './lore/index';
+import { MASS_KITS } from './massKits';
 import { SCENE_KITS } from './sceneKits';
 
 export interface SetKit {
