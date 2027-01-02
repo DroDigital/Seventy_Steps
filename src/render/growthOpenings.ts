@@ -83,7 +83,7 @@ const CUFF = { deep: [0, -0.13, 0.042], mouth: [0, -0.272, 0.06], out: [0.5, -0.
 /** Below his left ear, where the collar stands four centimetres off the neck, and over its edge. In the frame of his ribs. */
 const COLLAR = { deep: [0.05, 0.33, 0], mouth: [0.077, 0.462, -0.002], out: [0.8, 0.35, -0.4], aside: [0.3, 0.45, -0.8] } as const;
 /** Of one that hangs in a skirt (where round him: its `seat`): how far in from the cloth its side is in the opening and further up, and how far above the edge its last hidden joint. Metres. */
-export const HEM = { off: 0.012, deep: 0.03, short: 0.02 } as const;
+export const HEM = { off: 0.009, deep: 0.036, short: 0.02 } as const;
 /** Where his coat stands open, once it no longer shuts: from beside his ribs, out between its left edge and his shirt, over the belt. In the frame of his back, as he stands
  * in the bind; and kept from there as the coat about it is kept (`about`, metres): a blow turns his ribs a hand's breadth out of the frame of his back, and the coat goes with them. */
 const BREAST = { deep: [0.04, 0.42, 0.02], mouth: [0.09, 0.375, 0.135], out: [0.7, -0.1, 0.7], about: 0.09 } as const;
@@ -200,7 +200,7 @@ export function clothOver(skin: FigureSkin, path: readonly THREE.Vector3[], side
 /** The flesh is not round, and its thickness is told as the mean of it: how much thicker it is at the most; how softly the cloth about it is asked for; how often it is looked at
  * in a frame; and from how far a push to how far it goes thin, and how thin (where a skirt is drawn over a bent knee there is no room behind it). `behind`: a point this far
  * behind the flesh is of another fold, and `most` is as far as it is ever pushed: or it came out on his other side. Metres. */
-const KEPT = { thick: 1.45, soft: 0.04, looks: 4, behind: 0.05, most: 0.09, tight: [0.01, 0.04, 0.2] } as const;
+const KEPT = { thick: 1.5, soft: 0.045, looks: 3, behind: 0.05, most: 0.09, tight: [0.005, 0.035, 0.2] } as const;
 const [inward, shove] = [new Float32Array(16 * 3), new Float32Array(16)];
 
 /**
