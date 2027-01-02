@@ -173,16 +173,27 @@ const HEDGE: Outline = (t) => (t < 0.55 ? [0.74 * (t < 0.06 ? 0.88 : 1) * (1 + 0
 /** A beehive. */
 const HIVE: Outline = (t) => [0.31 * (1 - t ** 2.6) ** 0.62 * (t < 0.1 ? 0.84 + 1.6 * t : 1), 0.9 * t ** 0.86];
 const CONE: Outline = (t) => [0.27 * (1 - t) ** 0.72 * (t < 0.07 ? 0.8 + 3 * t : 1), 0.93 * t];
-/** What was somebody's pride: plates on a stem, a hand of bare trunk between each and the next; a ball on a ball; both out of true since nobody came with the shears. */
-const PLATES: Outline = (t) => {
-  const k = Math.min(3, Math.floor(t * 4 + 1e-6)); // (four storeys, five points to each: how broad, where its foot is, how thick)
-  const q = Math.round((t * 4 - k) * 5);
-  const [wide, foot, deep] = ([[0.36, 0.2, 0.115], [0.33, 0.45, 0.1], [0.25, 0.68, 0.085], [0.11, 0.85, 0.15]] as const)[k]!;
-  return [t > 0.99 ? 0.01 : Math.max(0.034, wide * [0, 0.94, 1, 0.66, 0.22][q % 5]!), foot + deep * [0, 0.06, 0.62, 0.94, 1][q % 5]!];
-};
-const BALLS: Outline = (t) => {
-  const ball = (u: number, wide: number, foot: number, high: number): readonly [number, number] => [Math.max(0.034, wide * Math.sin(Math.PI * Math.min(0.99, u)) ** 0.72), foot + high * (0.5 - 0.5 * Math.cos(Math.PI * u))];
-  return t < 0.6 ? ball(t / 0.55, 0.33, 0.19, 0.46) : ball((t - 0.6) / 0.4, 0.18, 0.71, 0.28);
+/**
+ * What was somebody's pride: cushions of leaf on a stem, a hand of bare trunk between each and the next; a ball on a ball; both out of true since nobody came with the shears. Each storey is a round of its own
+ * on the bare stem (2027-01-02: drawn as one skin from the foot to the crown they had cones of stretched leaf between thin plates, and were taken for fountains of stone).
+ */
+interface Storey {
+  readonly wide: number;
+  readonly foot: number;
+  readonly deep: number;
+}
+const PLATES: readonly Storey[] = [{ wide: 0.37, foot: 0.19, deep: 0.17 }, { wide: 0.31, foot: 0.44, deep: 0.145 }, { wide: 0.225, foot: 0.66, deep: 0.125 }, { wide: 0.125, foot: 0.84, deep: 0.15 }];
+const BALLS: readonly Storey[] = [{ wide: 0.33, foot: 0.17, deep: 0.47 }, { wide: 0.185, foot: 0.71, deep: 0.28 }];
+/** A cushion's outline: drawn in below, full at its rim, rounded over; and a ball's. */
+const CUSHION: Outline = (t) => [Math.max(0.02, Math.sin(Math.PI * (0.12 + 0.88 * t)) ** 0.5 * (t < 0.3 ? 0.9 : 1)), t < 0.3 ? 0.1 - 0.33 * t : 1 - (1 - (t - 0.3) / 0.7) ** 1.7];
+const BALL: Outline = (t) => [Math.max(0.02, Math.sin(Math.PI * Math.min(0.995, 0.06 + 0.94 * t)) ** 0.72), 0.5 - 0.5 * Math.cos(Math.PI * t)];
+const storeyLine = ({ wide, foot, deep }: Storey, line: Outline): Outline => (t) => [line(t)[0] * wide, foot + line(t)[1] * deep];
+/** All of them seen as one, for the picture from beside it: between two storeys there is the stem. */
+const storeyed = (of: readonly Storey[], line: Outline): Outline => (t) => {
+  const k = Math.min(of.length - 1, Math.floor(t * of.length + 1e-6));
+  const u = t * of.length - k;
+  const at = storeyLine(of[k]!, line)(Math.min(1, Math.max(0, (u - 0.05) / 0.9)));
+  return u < 0.05 || (u > 0.95 && k < of.length - 1) ? [0.024, at[1]] : at;
 };
 const TIERS: Outline = (t) => { // a drum, a handbreadth of bare stem, and a cone that was set on it
   if (t <= 0.5) return [[0.27, 0.31, 0.31, 0.26, 0.09][Math.round(t * 8)]!, [0, 0.14, 0.34, 0.42, 0.44][Math.round(t * 8)]!];
@@ -296,8 +307,8 @@ function paint(b: Brush): void {
     }
   }
   shellSide(b.pen('yewside'), r, (t) => [CONE(t)[0] * 1.02, CONE(t)[1]], 1900, 15, 2.8, yewLeaf, lit(YEW[0], 0.8), 20);
-  shellSide(b.pen('cakeside'), r, PLATES, 1900, 15, 2.8, giltLeaf, lit(GILT[0], 0.8), 26);
-  shellSide(b.pen('ballside'), r, BALLS, 1900, 15, 2.8, giltLeaf, lit(GILT[0], 0.8), 26);
+  shellSide(b.pen('cakeside'), r, storeyed(PLATES, CUSHION), 1900, 15, 2.8, giltLeaf, lit(GILT[0], 0.8), 26);
+  shellSide(b.pen('ballside'), r, storeyed(BALLS, BALL), 1900, 15, 2.8, giltLeaf, lit(GILT[0], 0.8), 26);
   shell(b.pen('beech'), r, 1250, 17, 5.8, copper, lit(COPPER[0], 0.5), 0.3);
   spray(b.pen('beechspray'), r, 5, 7, 20, 6.4, (k) => copper(k, 0.2, 1), 1);
   shellSide(b.pen('beechside'), r, PILLOW, 1300, 15, 5.2, copper, lit(COPPER[0], 0.55), 12);
@@ -647,12 +658,17 @@ const topiary: Form = {
       crossed(b, r, 2, 0.55, [plates ? 'cakeside' : 'ballside'], 1.1, { light: [0.62, 1.1], flex: 0.2 });
       return;
     }
-    b.tube([plus(v(0, -0.05, 0), lean, -out), v(0, 0.4, 0), plus(v(0, 0.8, 0), lean, out)], (t) => 0.036 - 0.014 * t, level === 0 ? 5 : 3, 'bark', { light: [0.7, 0.9], flex: 0 });
-    round(b, r, {
-      line: plates ? PLATES : BALLS, staves: level === 0 ? 10 : 7, steps: 20, cell: 'gilt',
-      sprays: { cell: 'giltspray', many: level === 0 ? 46 : 18, size: level === 0 ? 0.12 : 0.17 },
-      ...(level === 0 ? { whips: { cell: 'whip', many: 9, long: [0.12, 0.27] as const, half: 0.03 } } : {}),
-    }, { flex: 0.12 });
+    b.tube([plus(v(0, -0.05, 0), lean, -out), v(0, 0.4, 0), plus(v(0, 0.88, 0), lean, out)], (t) => 0.036 - 0.018 * t, level === 0 ? 6 : 3, 'bark', { light: [0.7, 0.9], flex: 0 });
+    for (const [k, storey] of (plates ? PLATES : BALLS).entries()) {
+      const share = storey.wide / 0.37;
+      const up = storey.foot + storey.deep / 2;
+      round(b, r, {
+        line: storeyLine(storey, plates ? CUSHION : BALL), at: plus(v(0, 0, 0), lean, out * (up - 0.4) * 2 + (r() - 0.5) * 0.03), // (on its stem, and no two quite over one another)
+        staves: level === 0 ? 11 : 7, steps: level === 0 ? (plates ? 6 : 7) : 4, cell: 'gilt',
+        sprays: { cell: 'giltspray', many: Math.round((level === 0 ? (plates ? 34 : 52) : 9) * share), size: level === 0 ? 0.085 : 0.14, over: plates ? [0.2, 0.86] : [0.12, 0.96] },
+        ...(level === 0 ? { whips: { cell: 'whip', many: plates ? 3 : 5, long: [0.08, 0.2] as const, half: 0.026 } } : {}),
+      }, { flex: 0.06 + 0.1 * k });
+    }
   },
 };
 

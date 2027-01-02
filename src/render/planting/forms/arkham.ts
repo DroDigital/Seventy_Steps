@@ -24,7 +24,7 @@ const [GOLD, PALEGOLD, SALLOW, DUNROSE] = [hex('#93793f'), hex('#c9b47c'), hex('
 const [MAROON, LIVER, SPADIX] = [hex('#54302e'), hex('#7e5148'), hex('#d8c48a')];
 const [RAY, RAYDARK, DIMEYE] = [hex('#c6c2b0'), hex('#8c897a'), hex('#8a7440')];
 const [CANE, CANESICK, THORN] = [hex('#6b4438'), hex('#74604f'), hex('#b08a6c')];
-const [ASH, CINDER, ROT] = [hex('#99968e'), hex('#5b5852'), hex('#4c3a2a')];
+const [ASH, CINDER, ROT] = [hex('#85878b'), hex('#5b5852'), hex('#4c3a2a')];
 const [MOSS, MOSSTIP] = [hex('#3c4226'), hex('#8b8f54')];
 const [WOOD, BERRY, BERRYHUSK] = [hex('#57493c'), hex('#b5532f'), hex('#d9b25c')];
 const DOWN = hex('#a49b82');
@@ -287,15 +287,18 @@ function paint(b: Brush): void {
   for (const [name, state, sweep] of [['matA', 'rank', true], ['matB', 'rank', false], ['paleA', 'sick', true], ['paleB', 'sick', false], ['huskA', 'husk', true], ['huskB', 'husk', false]] as const) grass(b.pen(name), r, state, sweep);
   { // "a fine grey dust or ash which no wind seemed ever to blow about", and here and there what had been a twig
     const p = b.pen('ash');
-    const tone = (x: number, y: number): number => 0.9 + 0.07 * Math.sin(x * 0.061 + 2 * Math.sin(y * 0.043)) + 0.05 * Math.sin(y * 0.11 + x * 0.05);
-    for (let k = 0; k < 520; k++) {
-      const [a, d] = [r() * 6.283, Math.sqrt(r())];
-      const edge = 1 + 0.13 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 8 + 2);
-      const c: Point = [128 + Math.sin(a) * d * 102 * edge, 128 + Math.cos(a) * d * 102 * edge];
-      const m = tone(c[0], c[1]) * between(r, 0.95, 1.05);
-      p.disc(c, between(r, 5, 17) * (1.15 - 0.55 * d), () => lit(ASH, m));
+    const tone = (x: number, y: number): number => 0.82 + 0.1 * Math.sin(x * 0.061 + 2 * Math.sin(y * 0.043)) + 0.07 * Math.sin(y * 0.11 + x * 0.05);
+    const rim = (a: number): number => 1 + 0.24 * Math.sin(a * 2 + 1) + 0.16 * Math.sin(a * 5 + 2);
+    // Whole in its middle alone, and thinning out from there, pinch by pinch, until the ground is bare: a sheet with an edge to it lay there like a
+    // flagstone. The thinner it lies the more of the earth shows through it, so its outer pinches are darker. None is finer than what the game can show
+    // of it from a man's height, and the outermost are laid first, so that the middle lies over them.
+    for (let k = 0; k < 1000; k++) {
+      const [a, far] = [r() * 6.283, Math.max(0, 1 - k / 940) ** 0.8];
+      const d = (far > 0 ? 30 + far * 88 : Math.sqrt(r()) * 34) * rim(a);
+      const c: Point = [128 + Math.sin(a) * Math.min(119, d), 128 + Math.cos(a) * Math.min(119, d)];
+      p.disc(c, between(r, 3, 8) * (1.3 - 0.75 * far), () => lit(ASH, tone(c[0], c[1]) * between(r, 0.9, 1.08) * (1 - 0.24 * far)));
     }
-    for (let k = 0; k < 900; k++) p.disc([128 + (r() - 0.5) * 200, 128 + (r() - 0.5) * 200], between(r, 0.5, 1.3), () => lit(r() < 0.4 ? CINDER : ASH, between(r, 0.86, 1.14)));
+    for (let k = 0; k < 900; k++) p.disc([128 + (r() - 0.5) * 170, 128 + (r() - 0.5) * 170], between(r, 0.5, 1.3), () => lit(r() < 0.4 ? CINDER : ASH, between(r, 0.86, 1.14)));
     for (let k = 0; k < 7; k++) {
       const [c, a] = [[between(r, 60, 196), between(r, 60, 196)] as Point, r() * 6.283];
       const long = between(r, 12, 34);
@@ -538,6 +541,11 @@ const ash: Form = {
   variants: [4, 3, 2], uneven: 0.03,
   make(b, level, r) {
     b.face(v(0, between(r, 0.04, 0.24), 0), v((r() - 0.5) * 0.03, 1, (r() - 0.5) * 0.03), [2.15, 3.75, 10.5][level]!, 'ash', { flex: 0, light: [0.98, 0.98], normal: UP }, r() * 6);
+    if (level > 0) return;
+    for (let k = 0; k < 3; k++) { // (lesser ones run out of it to one side and another: alone it lay there as round as a plate)
+      const [a, out] = [r() * 6.283, between(r, 0.55, 1.15)];
+      b.face(v(Math.sin(a) * out, between(r, 0.03, 0.2), Math.cos(a) * out), v((r() - 0.5) * 0.03, 1, (r() - 0.5) * 0.03), between(r, 0.8, 1.7), 'ash', { flex: 0, light: [0.98, 0.98], normal: UP }, r() * 6);
+    }
   },
 };
 

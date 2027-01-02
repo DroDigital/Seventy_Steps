@@ -85,7 +85,7 @@ export interface Round {
   readonly steps: number;
   readonly cell: string;
   /** What has grown out of it since it was last clipped: sprays close on it, and single long shoots. */
-  readonly sprays?: { readonly cell: string; readonly many: number; readonly size: number };
+  readonly sprays?: { readonly cell: string; readonly many: number; readonly size: number; /** From where to where of the outline they grow; unsaid: nearly all of it, the crown most. */ readonly over?: readonly [from: number, to: number] };
   readonly whips?: { readonly cell: string; readonly many: number; readonly long: readonly [number, number]; readonly half: number };
   /** One of several that have grown into each other: where its foot is, and how big it is. */
   readonly at?: V3;
@@ -118,7 +118,8 @@ export function round(b: Sprout, r: Rng, q: Round, o: Make = {}): void {
   }
   const phase = r();
   if (q.sprays) for (let k = 0; k < q.sprays.many; k++) {
-    const t = 0.14 + 0.84 * Math.sqrt((k + r()) / q.sprays.many);
+    const { over } = q.sprays;
+    const t = over ? between(r, over[0], over[1]) : 0.14 + 0.84 * Math.sqrt((k + r()) / q.sprays.many);
     const yaw = turn + k * 2.399 + (r() - 0.5) * 0.5;
     const at = point(yaw, t, 0.96);
     const size = q.sprays.size * between(r, 0.7, 1.25);
