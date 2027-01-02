@@ -11,7 +11,7 @@
 import { chalkDeed, courtesyDeed, DEEDS, HIS_ERRANDS, isChalk, stoneDeed } from '../data/deeds';
 import { OUTSIDE } from '../data/outside';
 import { declinedKey, deedKey, HIS_COPY } from '../data/outsideKeys';
-import { ERRANDS_STAND, STONES_STAND } from '../data/questsTallMan';
+import { HIS_WORK } from '../data/questsTallMan';
 import { SHUT_INS } from '../data/shutIns';
 import type { Game } from './components';
 import { ended } from './endings';
@@ -33,12 +33,12 @@ export function stillToBeHad(g: Game): number {
   const weight = (ids: Iterable<string>): number => [...new Set(ids)].filter(undone).reduce((sum, id) => sum + DEEDS[id]!.weight, 0);
   const all = Object.keys(DEEDS);
   const courtesies = Object.entries(DEEDS).flatMap(([id, d]) => (d.realm && id === courtesyDeed(d.realm) && !told.has(declinedKey(d.realm)) ? [id] : []));
-  const doors = ERRANDS_STAND ? all.filter(isChalk) : [];
+  const doors = HIS_WORK.errands ? all.filter(isChalk) : [];
   const count = pageLines(g).filter((l) => l.deed && isChalk(l.deed) && l.weight && !l.struck).length;
   const left = Math.min(Math.max(0, OUTSIDE.chalks - count), SHUT_INS.filter((s) => questDone(g, s.quest) && undone(chalkDeed(s.id))).length) * (DEEDS[doors[0]!]?.weight ?? 0);
   const now = offered(g).flatMap((o) => (o.kind === 'answer' || o.kind === 'lay' ? [o.id] : []));
   const steps = ([1, 2, 3] as const).reduce((sum, n) => sum + (signed(g, n) ? 0 : OUTSIDE.weighs[n - 1]!), 0);
-  return weight([...courtesies, ...(ERRANDS_STAND ? HIS_ERRANDS : []), ...(STONES_STAND ? all.filter((id) => id.startsWith(stoneDeed(''))) : []), ...now.filter((id) => !isChalk(id))]) + left + steps;
+  return weight([...courtesies, ...(HIS_WORK.errands ? HIS_ERRANDS : []), ...(HIS_WORK.stones ? all.filter((id) => id.startsWith(stoneDeed(''))) : []), ...now.filter((id) => !isChalk(id))]) + left + steps;
 }
 
 const EVERY = 60; // steps after which it is asked again, for what goes by the meeting with somebody

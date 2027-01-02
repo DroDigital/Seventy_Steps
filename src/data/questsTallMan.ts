@@ -17,10 +17,10 @@ export const INSTRUMENT = 'an_instrument';
 
 /**
  * Whether the three of them can be done in play, and the sign wiped from a door; and whether the five white stones take what is laid on them (data/bargains.ts). Until they can, he has none to give (*Not tonight.*:
- * asks/tall_man.ts), and nothing says that there is one to be done (systems/offers.ts). Whoever builds them sets these to true. (Written as a question, so that what hangs on it is not taken for dead.)
+ * asks/tall_man.ts), and nothing says that there is one to be done (systems/offers.ts, fairCopy.ts). Whoever builds them sets these to true. (An object, so that the tests of the whole road
+ * can hold its rules as they are to be.)
  */
-export const ERRANDS_STAND = Boolean(0);
-export const STONES_STAND = Boolean(0);
+export const HIS_WORK = { errands: false, stones: false };
 
 /** Wipe the sign from so many of the doors that have a deed for it (data/deeds.ts `chalkDeed`) and whose favour is done: any of them. Each pays `each` by itself. A goal of data/quests.ts as soon as systems/chalk.ts can tell it. */
 export interface WipeGoal { kind: 'wipe'; n: number; each: QuestGift }

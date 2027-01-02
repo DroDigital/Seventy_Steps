@@ -6,7 +6,7 @@ import { distXZ, yawOf } from '../src/core/geom';
 import { courtesyDeed } from '../src/data/deeds';
 import { OUTSIDE } from '../src/data/outside';
 import { courtesyKey, deedKey, HE_SPOKE, markedKey } from '../src/data/outsideKeys';
-import { ERRANDS_STAND } from '../src/data/questsTallMan';
+import { HIS_WORK } from '../src/data/questsTallMan';
 import { refused } from '../src/data/asks/tallManSteps';
 import { QUESTS } from '../src/data/quests';
 import { mannerOf } from '../src/data/speech';
@@ -330,8 +330,8 @@ describe('on the hill', () => {
     speak(g);
     hears(g, 'tall_man');
     const work = openAsks(g, 'tall_man').rows.find((r) => r.say === 'Is there something I can do?');
-    if (!ERRANDS_STAND) expect(work?.id).toBe('work_none');
-    expect(ERRANDS_STAND).toBe('the_chalk_has_run' in QUESTS); // (whoever builds the errands says so)
+    if (!HIS_WORK.errands) expect(work?.id).toBe('work_none');
+    expect(HIS_WORK.errands).toBe('the_chalk_has_run' in QUESTS); // (whoever builds the errands says so)
   });
 
   it('asks for a step once, and a no is the end of it, until the investigator speaks of it himself', () => {

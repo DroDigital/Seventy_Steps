@@ -111,6 +111,7 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
     ...(g.overworld ? [
       { command: 'claim', description: 'The thing in the night sky has been seen' },
       { command: 'claim now', description: 'It comes now, if he is out of doors' },
+      { command: 'claim soon', description: 'It sets out now: the crickets draw in, and twelve seconds later they stop' },
       ...[1, 2, 3, 4].map((n) => ({ command: `sing ${n}`, description: `Couplet ${n} of what is sung there is heard now` })),
       { command: 'outside', description: "How far along the Tall Man's path" },
       ...Array.from({ length: lastStage(g) + 1 }, (_, n) => ({ command: `outside ${n}`, description: `Put the investigator at stage ${n} of the path` })),
@@ -160,7 +161,7 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
     const [arg] = args;
     const n = arg !== undefined && /^\d$/.test(arg) ? Number(arg) : -1;
     if (g.overworld?.ending) return 'An ending has been told: nothing more is written.';
-    if (cmd === 'claim' && arg === 'now') return claimNow(g) ? 'It comes.' : g.overworld?.told.has('claim') ? 'It had been seen before.' : 'Not here: he has to be out of doors in the waking world, and nothing else going on.';
+    if (cmd === 'claim' && (arg === 'now' || arg === 'soon')) return claimNow(g, arg === 'soon') ? 'It comes.' : g.overworld?.told.has('claim') ? 'It had been seen before.' : 'Not here: he has to be out of doors in the waking world, and nothing else going on.';
     if (cmd === 'sing') return singNow(g, n > 0 ? Math.min(4, n) : 0) ? 'It is sung.' : 'Not here: he has to be out of doors, and out of any fight.';
     if (cmd === 'claim') return `${claim(g) ? 'It has been seen.' : 'It had been seen before.'} ${told(g)}`;
     if (cmd === 'outside') {
@@ -203,7 +204,7 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
   const execute = (line: string): string => {
     const [cmd, ...args] = line.trim().toLowerCase().split(/\s+/);
     if (!cmd) return 'Enter a command, or type help.';
-    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. The night sky: claim [now]; sing [1-4]. The Tall Man\'s path: outside [0-5]; step <1-3>; deed <id>; turn <id>; offers; sleepwalk; roads; road <ending>; open hand. The other road: stands [0-5] (these change the save). In your care: care [id]. Showcase creatures grant no rewards or progression.';
+    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. The night sky: claim [now|soon]; sing [1-4]. The Tall Man\'s path: outside [0-5]; step <1-3>; deed <id>; turn <id>; offers; sleepwalk; roads; road <ending>; open hand. The other road: stands [0-5] (these change the save). In your care: care [id]. Showcase creatures grant no rewards or progression.';
     if (cmd === 'where' && !args.length) {
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
       return `Player: ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}.`;

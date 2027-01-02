@@ -33,6 +33,7 @@ export interface Singing {
 export const SUNG_WHEN = {
   calm: 14, // seconds under an open sky, in no fight and with nobody talking, before one begins...
   apart: 150, // ...and since the last
+  comes: 8, // seconds before it begins from which it can be heard to come: the crickets draw in about him (data/claimHush.ts `COMES`)
   looks: 30, // frames between two times it is asked
   couplets: 4, // the fifth is piped at the Court, and nowhere else
   steps: 4, // at the last stage there is nothing to hear any more
@@ -41,9 +42,10 @@ export const SUNG_WHEN = {
 interface Watch {
   calm: number;
   since: number; // seconds since the last was sung
+  waits: boolean; // there is one to be sung, and nothing between it and him but these seconds
 }
 const watches = new WeakMap<Game, Watch>();
-const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, since: SUNG_WHEN.apart }), watches.get(g)!);
+const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, since: SUNG_WHEN.apart, waits: false }), watches.get(g)!);
 
 /** When the second line of a couplet begins, and when its last word is out (seconds). Whoever makes a noise makes it between the two. */
 export const SECOND_LINE: readonly [number, number] = [CLAIM_AGAIN.seal.sings + 12 * CLAIM_AGAIN.seal.beat, CLAIM_AGAIN.seal.sings + 24 * CLAIM_AGAIN.seal.beat];
@@ -72,7 +74,7 @@ function openSky(g: Game): boolean {
 function end(g: Game, now: Singing, by: string | null, whole: boolean): void {
   const ow = g.overworld!;
   ow.singing = undefined;
-  Object.assign(watchOf(g), { calm: 0, since: whole || by !== null ? 0 : SUNG_WHEN.apart - 45 });
+  Object.assign(watchOf(g), { calm: 0, since: whole || by !== null ? 0 : SUNG_WHEN.apart - 45, waits: false });
   if (!whole && by === null) return;
   if (now.what === 'step') for (let n = 1; n <= now.n; n++) ow.told.add(stepSungKey(n)); // (two taken at once: the nearer one is heard)
   else {
@@ -103,9 +105,17 @@ export function songSystem(g: Game): void {
   w.since = speechless(g) ? 0 : w.since + 1 / SIM.hz; // (after the night itself nothing is said, and nothing sung, for as long as between two songs)
   if (g.frame % SUNG_WHEN.looks !== 0) return;
   w.calm = openSky(g) ? w.calm + SUNG_WHEN.looks / SIM.hz : 0;
-  if (w.calm < SUNG_WHEN.calm || w.since < SUNG_WHEN.apart || justCame(g)) return; // (nor within the minute of a word in his head: influenceState.ts)
-  const next = nextSong(g);
-  if (next) sing(g, next);
+  const next = w.calm > 0 && !justCame(g) ? nextSong(g) : null; // (nor within the minute of a word in his head: influenceState.ts)
+  w.waits = next !== null;
+  if (next && w.calm >= SUNG_WHEN.calm && w.since >= SUNG_WHEN.apart) sing(g, next);
+}
+
+/** Seconds since the next one set out for him, or -1: it is not sung yet, and can be heard to come (render/claimQuiet.ts). */
+export function songNears(g: Game): number {
+  const w = watches.get(g);
+  if (!w?.waits || g.overworld?.singing) return -1;
+  const left = Math.max(SUNG_WHEN.calm - w.calm - (g.frame % SUNG_WHEN.looks) / SIM.hz, SUNG_WHEN.apart - w.since);
+  return left > SUNG_WHEN.comes ? -1 : SUNG_WHEN.comes - Math.max(0, left);
 }
 
 function sing(g: Game, next: { what: ClaimAgain; n: number }): void {

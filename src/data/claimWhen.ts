@@ -10,8 +10,9 @@ export const CLAIM_WHEN = {
   saddle: 18,
   sure: 25,
   deaths: 3, // ...or this many deaths, whichever comes sooner
-  calm: 20, // seconds out of any fight, out of doors and with nobody talking
-  risen: 6, // ...and after a rest or a rising, once it is sure
+  calm: 10, // seconds out of any fight, out of doors and with nobody talking, before it sets out...
+  comes: 12, // ...and the seconds it takes to come, all of that still so: the crickets draw in about him, and the wind lets up (data/claimHush.ts `COMES`)
+  risen: 6, // ...and after a rest or a rising, once it is sure: it has set out by then, and is this near
   looks: 30, // frames between two times it is asked whether all that is so...
   each: 3, // ...and between two looks for a place the lens can stand at, one of eight at a time
   waits: 14, // seconds more that the silence lasts for somebody who has walked in among houses while it fell, until he comes out from between them

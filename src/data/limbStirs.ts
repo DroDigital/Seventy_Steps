@@ -62,6 +62,7 @@ export const STIRS = {
   heard: 12, // metres a rap carries, or a jar on the floor: as far as a blow of his
   wall: 1.15, // metres to his left within which a wall is felt
   thing: [0.5, 1.7] as const, // ...and a jar or a bottle stands in its way
+  broad: 0.5, // half its breadth at the most: Dunwich's great jars are as tall as he is, and no limb pushes those over
   loot: [1.1, 2.7] as const, // ...and a thing lies that it takes up
   slain: { near: 1.9, seconds: 42, tall: [1.3, 2.3] as const }, // somebody with eyes to close: as long as a body lies (data/dollTuning.ts `lie`), less what it takes
   people: 6.5,

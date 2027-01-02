@@ -1,6 +1,6 @@
 /**
  * The thing in the night sky (2026-12-28, made anew 2027-01-02; docs/OUTSIDENESS.md 4): when it comes, and what it leaves. Once in a journey, early, in play and out of doors: the
- * crickets stop, whatever weather there was goes, and the night runs on in sight until the point between Hydra and Argo Navis has come up. Then he stands still, though nobody has told
+ * crickets draw in about him, and stop, whatever weather there was goes, and the night runs on in sight until the point between Hydra and Argo Navis has come up. Then he stands still, though nobody has told
  * him to, and turns to it. What is seen then is drawn by render/claimScene.ts. He can look away from it, by a key held down, until they stop (`claimHand`), or he stays. Either is worth as
  * much. Who looked away keeps his mind and the hours of the night, and who stayed has seen the end of it. What is sung in later nights: claimSung.ts. The numbers: data/claimWhen.ts.
  * It comes to everybody: whoever is never out of doors with a free sky has it at his next rest or rising in the open, over the roofs if there are roofs. Broken off (a door, a gate, a
@@ -53,11 +53,13 @@ interface Watch {
   calm: number; // seconds it has been quiet about him
   risen: boolean; // he has rested or risen since it became sure
   broken: boolean; // it was broken off once
-  due: boolean; // it comes as soon as there is a place for it
+  due: boolean; // it may set out as soon as there is a place for it
+  near: number; // seconds since it did, or -1
+  sent: boolean; // somebody has sent for it (`claimNow`): it waits for no hour
   looks: number; // how many places have been looked at
 }
 const watches = new WeakMap<Game, Watch>();
-const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, risen: false, broken: false, due: false, looks: 0 }), watches.get(g)!);
+const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, risen: false, broken: false, due: false, near: -1, sent: false, looks: 0 }), watches.get(g)!);
 
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 /** From 0 to 1 and gently at both ends, and how that looks to whoever sees the night run by: it sets off, runs, and stands. */
@@ -95,7 +97,7 @@ function breakOff(g: Game): void {
   const ow = g.overworld;
   if (!ow?.claiming) return;
   ow.claiming = undefined;
-  Object.assign(watchOf(g), { calm: 0, broken: true, due: false });
+  Object.assign(watchOf(g), { calm: 0, broken: true, due: false, near: -1 });
   g.events.emit('ClaimBroken', {});
 }
 
@@ -157,14 +159,26 @@ function askAway(now: Claiming, held: boolean): void {
   if (can && now.turning >= 1 - 1e-6) now.away = now.t;
 }
 
-/** Whether it may come as soon as there is a place for it: the time has come, and it has been quiet long enough. */
+/** It waits for nothing any more but his next rest or rising in the open, and he has had that. */
+const late = (g: Game, w: Watch): boolean => sure(g) && w.risen;
+
+/** Whether it may set out for him: the time has come, and it has been quiet about him long enough. */
 function isDue(g: Game, w: Watch): boolean {
   const ow = g.overworld!;
-  if (minutesOf(g) < W.first && !sure(g)) return false;
+  if (minutesOf(g) < W.first && !sure(g) && !w.sent) return false;
   if (!free(g, minutesOf(g) >= W.saddle) || fighting(g, g.ecs.c.transform.get(hostId(g))!.pos)) return (w.calm = 0) > 0;
   w.calm += W.looks * DT;
-  return sure(g) && w.risen ? w.calm >= W.risen : w.calm >= W.calm && (ow.tally.kills > 0 || ow.slain.size > 0);
+  return w.sent || late(g, w) || (w.calm >= W.calm && (ow.tally.kills > 0 || ow.slain.size > 0));
 }
+
+/** Whether there is a place for it where he is: one from which the lens sees past him into the sky; or any that stands apart, so late that it has to come, for then it comes over the roofs. */
+function opens(g: Game, w: Watch): boolean {
+  const { pos } = g.ecs.c.transform.get(hostId(g))!;
+  return (late(g, w) && standsApart(pos)) || claimOpens(g.world, pos, w.looks++);
+}
+
+/** Seconds since it set out for him, or -1: it is not there yet, and can be heard to come (render/claimQuiet.ts). */
+export const claimNears = (g: Game): number => (g.overworld?.claiming ? -1 : watches.get(g)?.near ?? -1);
 
 /** Every step: whether its hour has come, and how far it is. */
 export function claimSystem(g: Game): void {
@@ -174,7 +188,10 @@ export function claimSystem(g: Game): void {
   if (ow.told.has(SEEN)) return;
   const w = watchOf(g);
   if (g.frame % W.looks === 0) w.due = isDue(g, w);
-  if (w.due && g.frame % W.each === 0 && ((sure(g) && w.risen && standsApart(g.ecs.c.transform.get(hostId(g))!.pos)) || claimOpens(g.world, g.ecs.c.transform.get(hostId(g))!.pos, w.looks++))) begin(g); // (so late that it has to come, it comes over the roofs)
+  if (!w.due) w.near = -1; // (a fight, a door, a talk: it goes back, and waits anew)
+  else if (w.near < 0) {
+    if (g.frame % W.each === 0 && opens(g, w)) w.near = 0;
+  } else if ((w.near += DT) >= (late(g, w) ? W.risen : W.comes)) begin(g);
 }
 
 /** His hand while it comes: in the last of the silence the feet slow down and stand, the saddle goes no further, and nothing else he asks for is done; while it is seen, nothing but to look away. */
@@ -205,11 +222,12 @@ function claimSeen(g: Game, away: boolean): void {
   claim(g, away);
 }
 
-/** It comes now, wherever he is out of doors, whatever o'clock it is (systems/developerCommands.ts; the photo tools). False where it cannot. */
-export function claimNow(g: Game): boolean {
+/** It comes now, wherever he is out of doors, whatever o'clock it is (systems/developerCommands.ts; the photo tools): the silence falls, or (`soon`) it sets out, and is heard to come first. False where it cannot. */
+export function claimNow(g: Game, soon = false): boolean {
   const ow = g.overworld;
   if (!ow || ow.claiming || ow.told.has(SEEN) || !free(g, true)) return false;
-  begin(g);
+  if (soon) Object.assign(watchOf(g), { sent: true, due: true, near: 0 });
+  else begin(g);
   return true;
 }
 

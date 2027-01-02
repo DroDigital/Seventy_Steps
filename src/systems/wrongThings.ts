@@ -20,6 +20,7 @@ import { A_FRIENDS_LINE, SEEN_THROUGH, WRONG_AT_MOST, WRONG_BY_STAGE, WRONG_FOR_
 import { chunkContent } from '../world/chunks';
 import { hasLineOfSight } from '../world/colliders';
 import { worldLayout } from '../world/placements';
+import { houseHalf } from '../world/houseAddons';
 import { monumentOf } from '../world/monumentPlan';
 import { poiSite, poiSitesOf } from '../world/poiSites';
 import type { Prop } from '../world/props';
@@ -256,7 +257,8 @@ export function houseAhead(g: Game): Prop | null {
     const way = yawOf(p.x - at.pos.x, p.z - at.pos.z);
     if (d < from || d > to || Math.abs(wrapAngle(way - at.yaw)) > (ahead * Math.PI) / 180 / 2) continue;
     if (Math.cos(wrapAngle(way + Math.PI - p.yaw)) < 0.6) continue; // (its front is turned to him)
-    const front = { x: p.x + Math.sin(p.yaw) * (p.d / 2 + 0.5), y: p.y + high + 1, z: p.z + Math.cos(p.yaw) * (p.d / 2 + 0.5) };
+    const out = houseHalf(p)[1] + 0.5;
+    const front = { x: p.x + Math.sin(p.yaw) * out, y: p.y + high + 0.8, z: p.z + Math.cos(p.yaw) * out };
     if (hasLineOfSight(g.world, { x: at.pos.x, y: at.pos.y + 1.6, z: at.pos.z }, front)) return p;
   }
   return null;

@@ -14,7 +14,7 @@ import { npcDef } from '../data/npcs';
 import { OUTSIDE } from '../data/outside';
 import { stepTaken } from '../data/outsideKeys';
 import { PLACE_PEOPLE, placePerson } from '../data/placePeople';
-import { ERRANDS_STAND, STONES_STAND } from '../data/questsTallMan';
+import { HIS_WORK } from '../data/questsTallMan';
 import { QUESTS } from '../data/quests';
 import { SHUT_INS, shutIn } from '../data/shutIns';
 import { personSpot } from '../world/personAt';
@@ -103,7 +103,7 @@ function layings(g: Game): Offer[] {
   });
 }
 
-const stones = !STONES_STAND ? [] : Object.keys(DEEDS).filter((id) => id.startsWith(stoneDeed('')));
+const stones = Object.keys(DEEDS).filter((id) => id.startsWith(stoneDeed('')));
 
 /** All that can be done now. */
 export function offered(g: Game): Offer[] {
@@ -111,10 +111,10 @@ export function offered(g: Game): Offer[] {
   if (!told || !claimed(g) || ended(g)) return [];
   const deed = (kind: Offer['kind'], id: string, who?: string): Offer => ({ kind, id, weight: 0, ...(who && { who }), ...(DEEDS[id]?.realm && { realm: DEEDS[id].realm }) });
   const wiped = Object.keys(DEEDS).filter((id) => isChalk(id) && isDone(g, id) && !isTurned(g, id)).length;
-  const doors = ERRANDS_STAND && wiped < OUTSIDE.chalks ? SHUT_INS.filter((s) => questDone(g, s.quest)) : [];
+  const doors = HIS_WORK.errands && wiped < OUTSIDE.chalks ? SHUT_INS.filter((s) => questDone(g, s.quest)) : [];
   const all: Offer[] = [
     ...landsFallen(g).filter((land) => courtesyOpen(g, land)).map((land) => deed('courtesy', courtesyDeed(land))),
-    ...(ERRANDS_STAND ? HIS_ERRANDS : []).map((id) => deed('errand', id)),
+    ...(HIS_WORK.errands ? HIS_ERRANDS : []).map((id) => deed('errand', id)),
     ...doors.map((s) => deed('errand', chalkDeed(s.id), s.id)),
     ...stones.map((id) => deed('stone', id)),
     ...answers(g),

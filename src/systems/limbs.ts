@@ -95,7 +95,7 @@ function finds(g: Game, kind: StirKind, me: V3, yaw: number): Found | null {
       const [from, to] = STIRS.thing;
       for (const b of breakablesNear(me.x, me.z, to)) {
         const d = Math.hypot(b.x - me.x, b.z - me.z);
-        if (!breakDef(b).light || isBroken(g, b.key) || d < from || d > to || Math.abs(b.y - me.y) > 1.3 || Math.abs(leftOf(me, yaw, b) - 70) > 95) continue;
+        if (!breakDef(b).light || Math.max(b.hx, b.hz) > STIRS.broad || isBroken(g, b.key) || d < from || d > to || Math.abs(b.y - me.y) > 1.3 || Math.abs(leftOf(me, yaw, b) - 70) > 95) continue;
         return { thing: b.key, spot: { x: b.x, y: b.y + b.h * 0.8, z: b.z } };
       }
       return null;

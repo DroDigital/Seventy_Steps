@@ -1,15 +1,19 @@
 /**
  * The silence about the thing in the night sky, as it is heard and seen (data/claimHush.ts has its course; docs/OUTSIDENESS.md 4.3, 4.6): how much there is now of the insects, of the wind, of
- * his lamp's hiss and of everything else, for whoever plays them (audio/ambience.ts, leafBed.ts, lanternVoice.ts, atm/voices.ts, gameAudio.ts) or shows them (weather.ts: the grass and the
- * leaves stand still). The whole of it on its own night, and a part of it whenever it sings in a later one. Told once a frame, before all of these. Render only.
+ * his lamp's hiss and of everything else, for whoever plays them (audio/ambience.ts, claimCrickets.ts, leafBed.ts, lanternVoice.ts, creatureVoices.ts, atm/, gameAudio.ts) or shows them
+ * (weather.ts: the grass and the leaves stand still; fauna.ts, skyLife.ts: so does whatever lives there). The whole of it on its own night, and a part of it whenever it sings in a later one;
+ * and before either, its coming. Told once a frame, before all of these. Render only.
  */
 
-import { QUIET_BREAKS, QUIET_OVER, QUIET_PARTS, quietAt, secondsOf, type Quiet } from '../data/claimHush';
-import { lastWordOf } from '../systems/claimSung';
+import { ANY_NIGHT, NEAR_LETS, QUIET_BREAKS, QUIET_OVER, QUIET_PARTS, quietAt, secondsOf, type Hushed, type Quiet } from '../data/claimHush';
+import { claimNears } from '../systems/claim';
+import { lastWordOf, songNears } from '../systems/claimSung';
 import type { Game } from '../systems/components';
 
-/** 1, each of them, on every other night. */
-export const CLAIM_QUIET: Quiet = { insects: 1, calls: 1, wind: 1, far: 1, lamp: 1, score: 1 };
+/** As on any other night, whenever there is nothing of it. */
+export const CLAIM_QUIET: Quiet = { ...ANY_NIGHT };
+/** Whether whatever lives about him holds still for it: from the moment the crickets stop until something calls again. */
+export const CLAIM_STILL = { on: false };
 
 export interface ClaimQuiet {
   /** Each drawn frame; `time` the seconds the world has run. */
@@ -17,39 +21,53 @@ export interface ClaimQuiet {
 }
 
 export function createClaimQuiet(g: Game): ClaimQuiet {
-  const kept: Quiet = { ...CLAIM_QUIET }; // what there was of each when it was last there: it does not go again before it comes
-  const before: Quiet = { ...CLAIM_QUIET }; // and when a song began: there is no more of it then
-  let sung: object | null = null; // the song this is the silence of
-  let was = -Infinity; // the world's seconds when something was last there...
+  const kept: Quiet = { ...CLAIM_QUIET }; // what there was of each when something last had it: it does not go again before it comes back
+  const before: Quiet = { ...CLAIM_QUIET }; // and when this began: there is no more of it then
+  let has: object | Hushed | null = null; // what has it: the silence, a song, or its coming
+  let was = -Infinity; // the world's seconds when something last had it...
   let back: keyof typeof QUIET_OVER = 'scene'; // ...how the night comes back from it...
   let at: number = QUIET_OVER.scene; // ...and how far it was in that
-  const keep = (time: number, how: keyof typeof QUIET_OVER, seconds: number): void => {
-    [was, back, at] = [time, how, seconds];
+
+  /** It goes by one of its courses from where it is. `how`, and from which second on, it would come back from there. */
+  const goes = (time: number, what: object | Hushed, stage: Hushed, t: number, how: keyof typeof QUIET_OVER, from: number): void => {
+    if (what !== has) {
+      has = what;
+      Object.assign(before, CLAIM_QUIET);
+    }
+    quietAt(stage, t, CLAIM_QUIET);
+    for (const k of QUIET_PARTS) CLAIM_QUIET[k] = k === 'near' && stage === 'comes' ? Math.max(CLAIM_QUIET.near, before.near * Math.max(0, 1 - t / NEAR_LETS)) : Math.min(CLAIM_QUIET[k], before[k]);
+    [was, back, at] = [time, how, from];
     Object.assign(kept, CLAIM_QUIET);
   };
   return {
     update(time) {
-      const now = g.overworld?.claiming;
+      const ow = g.overworld;
+      const now = ow?.claiming;
+      const song = ow?.singing?.drowned === null ? ow.singing : null;
+      CLAIM_STILL.on = !!now || !!song || (back !== 'lets' && at < QUIET_OVER[back] && CLAIM_QUIET.calls < 1);
+      if (now?.stage === 'hush') return goes(time, 'hush', 'hush', now.t, 'scene', QUIET_BREAKS);
       if (now) {
         const scene = secondsOf(now.t, now.away);
-        quietAt(now.stage, now.stage === 'hush' ? now.t : scene, CLAIM_QUIET);
-        return keep(time, 'scene', now.stage === 'hush' ? QUIET_BREAKS : scene);
+        has = now;
+        quietAt('scene', scene, CLAIM_QUIET);
+        [was, back, at] = [time, 'scene', scene];
+        Object.assign(kept, CLAIM_QUIET);
+        return;
       }
-      const song = g.overworld?.singing;
-      if (song && song.drowned === null) {
-        if (song !== sung) {
-          sung = song;
-          Object.assign(before, CLAIM_QUIET);
-        }
-        quietAt('song', song.t, CLAIM_QUIET);
-        for (const k of QUIET_PARTS) CLAIM_QUIET[k] = Math.min(CLAIM_QUIET[k], before[k]);
-        return keep(time, song.t >= lastWordOf(song.what) ? 'sung' : 'cut', 0);
-      }
+      if (song) return goes(time, song, 'song', song.t, song.t >= lastWordOf(song.what) ? 'sung' : 'cut', 0);
+      const near = ow ? Math.max(claimNears(g), songNears(g)) : -1;
+      if (near >= 0) return goes(time, 'comes', 'comes', near, 'lets', 0);
+      has = null;
       if (at >= QUIET_OVER[back]) return;
-      const seconds = time >= was ? at + time - was : QUIET_OVER[back]; // (another game has been loaded: as on every other night)
+      const since = time - was;
+      const seconds = since >= 0 ? at + since : QUIET_OVER[back]; // (another game has been loaded: as on every other night)
       quietAt(back, seconds, CLAIM_QUIET);
-      if (seconds >= QUIET_OVER[back]) return keep(time, back, seconds);
-      for (const k of QUIET_PARTS) CLAIM_QUIET[k] = Math.max(CLAIM_QUIET[k], kept[k]);
+      if (seconds >= QUIET_OVER[back]) {
+        at = seconds;
+        Object.assign(CLAIM_QUIET, ANY_NIGHT);
+        return;
+      }
+      for (const k of QUIET_PARTS) CLAIM_QUIET[k] = Math.max(CLAIM_QUIET[k], k === 'near' ? kept.near * Math.max(0, 1 - since / NEAR_LETS) : kept[k]);
     },
   };
 }
