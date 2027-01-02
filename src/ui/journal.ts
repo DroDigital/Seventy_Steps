@@ -4,12 +4,14 @@
  * taken; the journey's shape (journeyPage.ts); what has been read, to be read again beside its name; the hints given (fieldGuide.ts); and the
  * creatures beheld, idling (bestiaryPage.ts). Choosing a favour under way has the map and minimap lead to it; choosing the story lets it go.
  * 2026-12-28: among what has been read lie the pages people handed over in a talk (data/asks/pages.ts), in their hands and under their names, and
- * counted by themselves: nobody finds them, so they are no share of what there is to find.
+ * counted by themselves: nobody finds them, so they are no share of what there is to find. 2027-01-02: and before both lie the leaves of his own
+ * notebook (systems/notebook.ts), in the order in which he began them.
  */
 
 import { keyLayout } from '../core/bindings';
 import { story, t } from '../core/i18n';
 import { HANDED, type Handed } from '../data/asks/pages';
+import type { Key } from '../data/lang';
 import { DOCUMENTS } from '../data/documents';
 import { QUESTS, type Goal } from '../data/quests';
 import { speakerDef, SPEAKERS } from '../data/speakers';
@@ -36,8 +38,10 @@ import { plateOf } from './plates';
 import { briefLine, goalLine } from './questBrief';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
 import { bookTitle } from '../systems/bookWords';
-import { pageLines } from '../systems/outsideness';
+import { followsUntold } from '../systems/confide';
+import { leavesOf, type Leaf } from '../systems/notebook';
 import { openBook, writeBook } from './bookPage';
+import { openStood, writeStood } from './stoodPage';
 import { waysPage, writeWays } from './waysOut';
 
 const TABS = (): string[] => [t('journal.tab.quests'), t('journal.tab.journey'), t('journal.tab.docs'), t('journal.tab.guide'), t('journal.tab.bestiary')];
@@ -97,7 +101,7 @@ function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => v
   const open = begun.filter((id) => !isDone(g, id));
   const done = begun.filter((id) => isDone(g, id));
   const [followed, lead, part] = [g.overworld?.tracked ?? null, mainLead(g), parts(g).find((x) => x.state === 'now')];
-  const aside = !!followed || !!followedRoad(g); // whether something is followed in place of the story
+  const aside = !!followed || !!followedRoad(g) || followsUntold(g); // whether something is followed in place of the story
   const chapter = part ? `${t('journey.part', { n: roman(part.n) })}  ·  ${partName(part.def.id)}` : t('journal.story');
   if (underway(g)) resources(p, [{ label: t('journal.tab.quests'), value: underway(g), hot: true, mark: 'quill' }]);
   const { split, list } = columns(p);
@@ -173,7 +177,13 @@ function handedTo(g: Game): Handed[] {
   return [...(g.overworld?.told ?? [])].flatMap((k) => by.get(k) ?? []).reverse();
 }
 
-function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, openPage: () => void): void {
+/** The leaves of the investigator's own notebook: how each is called, what is under its name, how it lies in the journal and how it is held open. */
+const LEAVES: Readonly<Record<Leaf, { title(g: Game): string; open: Key; write(host: HTMLElement, g: Game): void; page(g: Game, back: () => void): Page }>> = {
+  book: { title: bookTitle, open: 'book.open', write: (host, g) => void writeBook(host, g, true), page: openBook },
+  stood: { title: () => t('stood.title'), open: 'stood.open', write: (host, g) => void writeStood(host, g), page: openStood },
+};
+
+function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, openLeaf: (leaf: Leaf) => void): void {
   const read = [...(g.overworld?.read ?? [])].filter((n) => DOCUMENTS[n]);
   const handed = handedTo(g);
   resources(p, [
@@ -182,12 +192,16 @@ function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, ope
   ]);
   const { split, list } = columns(p);
   let first: InspectSpec | undefined;
-  if (pageLines(g).length) { // the page in the investigator's own hand (docs/OUTSIDENESS.md 3.4), before everybody else's
-    heading(list, t('ways.own'));
-    const row = button(list, bookTitle(g), openPage, true, t('book.open'));
+  const leaves = leavesOf(g); // the pages in the investigator's own hand (docs/OUTSIDENESS.md 3.4, 8.1), before everybody else's
+  if (leaves.length) heading(list, t('ways.own'));
+  for (const leaf of leaves) {
+    const { title: named, open: hint, write } = LEAVES[leaf];
+    const row = button(list, named(g), () => openLeaf(leaf), true, t(hint));
     pictured(row, mark('quill'));
-    first = { kicker: t('ways.head'), title: bookTitle(g), body: (host) => void writeBook(host, g, true), atEnd: true };
-    tagInspect(row, first);
+    if (leaf === 'stood' && followsUntold(g)) box(row, 'held on', t('journal.tracked'), 'span'); // (the map leads to somebody who is named on it)
+    const spec: InspectSpec = { kicker: t('ways.head'), title: named(g), body: (host) => write(host, g), atEnd: true };
+    first ??= spec;
+    tagInspect(row, spec);
   }
   if (handed.length) heading(list, t('journal.handedHead', { n: handed.length }));
   for (const { who, page } of handed) {
@@ -231,7 +245,7 @@ export function journalPage(g: Game, back: () => void, show: (p: Page) => void, 
     tabs(p, TABS(), at, open, page);
     if (at === 0) questsTab(p, g, () => open(0), () => show(waysPage(g, () => show(page))));
     else if (at === 1) journeyTab(p, g);
-    else if (at === 2) documentsTab(p, g, (name) => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))), () => show(openBook(g, () => show(page))));
+    else if (at === 2) documentsTab(p, g, (name) => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))), (leaf) => show(LEAVES[leaf].page(g, () => show(page))));
     else if (at === 3) fieldGuideTab(p, g);
     else bestiaryTab(p, g);
     footer(p, at === 1 ? t('journey.standingNote') : at === 4 ? t('journal.creaturesNote') : '\u00a0', back); // (a line kept for a hint on every tab, so that the foot stays where it is from one to the next)

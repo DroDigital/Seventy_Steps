@@ -84,6 +84,17 @@ const STATES = {
   book_sign_said: async (l) => { await l.book('book_name', 'sign'); await l.click(l.t('book.sayName').toLowerCase(), 700); },
   book_sign_slip: (l) => l.book('book_loose', 'sign'),
   book_sign_held: (l) => l.book('book_pale', 'sign'),
+  // those he stood by (src/ui/stoodPage.ts): one, and told nobody; six on the second step; everybody; held down by the other road, with two he has wronged since; and as it lies in the journal
+  stood_one: (l) => l.leaf('stood_one', 'stood.title'),
+  stood_one_led: async (l) => { await l.leaf('stood_one', 'stood.title'); await l.focus(0); await l.click(0, 700); await l.painted(); },
+  stood_six: (l) => l.leaf('stood_six', 'stood.title'),
+  stood_six_top: async (l) => { await l.leaf('stood_six', 'stood.title'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); },
+  stood_all: (l) => l.leaf('stood_all', 'stood.title'),
+  stood_all_top: async (l) => { await l.leaf('stood_all', 'stood.title'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); },
+  stood_all_mid: async (l) => { await l.leaf('stood_all', 'stood.title'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = b.scrollHeight * 0.4)); await l.wait(300); },
+  stood_held: (l) => l.leaf('stood_held', 'stood.title'),
+  stood_journal: (l) => l.leaf('stood_six', 'stood.title', 'journal'),
+  stood_journal_one: (l) => l.leaf('stood_one', 'stood.title', 'journal'),
   ways_sign: (l) => l.waysSign('all'), // the Court's own sign: with one of its two endings to be had, and with neither
   ways_sign_none: (l) => l.waysSign('court'),
   journal_journey: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(1, 600); await l.painted(); },

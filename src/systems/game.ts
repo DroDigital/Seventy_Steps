@@ -82,7 +82,7 @@ import { dungeonTrapSystem } from './dungeonTraps';
 import { questSystem, startQuest } from './quests';
 import { registerHunts } from './hunts';
 import { npcLife } from './npcLife';
-import { claimSystem } from './claim';
+import { claimHand, claimSystem, registerClaim } from './claim';
 import { influenceSystem } from './influence';
 import { tallManSystem } from './tallMan';
 import { emptyInput } from '../core/input';
@@ -179,6 +179,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerPeace(g);
   if (!__DEMO__) registerAlert(g); // what strikes the one at the Alert's helm strikes her
   registerCare(g); // whoever is in the investigator's care, after his rising and on a journey (care.ts)
+  registerClaim(g); // 2027-01-02: whoever has had no free sky for it has it at his next rest or rising
   registerLimbs(g); // 2027-01-02: who has fallen near him, for what is in his sleeve
   registerCoop(g); // a companion's return at a rest or a rising (local co-op: coopLife.ts)
   return g;
@@ -301,6 +302,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   g.frame++;
   NIGHT.hurried = g.overworld?.hurried ?? 0; // the night as this game has it (clock.ts)
   if (g.player.fogPass || g.player.gatePass) input = { ...emptyInput(), lookX: input.lookX, lookY: input.lookY }; // walked through a boss's fog: looking about is theirs, the rest is the fog's (round 35)
+  input = claimHand(g, input); // the thing in the night sky: in the last of the silence his feet stand still of themselves (claim.ts, 2027-01-02)
   if (stepPortalRide(g, input)) dismissMount(g); // a gate's ride, kept for a moment: the stick let go sets them down (mountPortal.ts)
   mountSystem(g);
   playerControl(g, input);

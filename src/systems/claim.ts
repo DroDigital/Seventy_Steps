@@ -13,7 +13,7 @@ import { CLAIM } from '../data/claimScene';
 import { CLAIM_LEAVES, CLAIM_WHEN } from '../data/claimWhen';
 import { CLAIM as SEEN, ringKey } from '../data/outsideKeys';
 import { CLOCK, SIM, WEATHER } from '../data/tuning';
-import { claimPlace, type ClaimPlace } from '../world/claimPlace';
+import { claimOpens, claimPlace, type ClaimPlace } from '../world/claimPlace';
 import { inDungeon } from '../world/terrain';
 import { NIGHT, phaseOf } from './clock';
 import type { Game } from './components';
@@ -44,14 +44,16 @@ const STILLS = 1.3; // seconds his feet take to stand still
 /** The half step back, as it comes down: when (seconds of the scene), how long, how far (metres). */
 const BACK = { at: 36.6, for: 1.1, by: 0.34 } as const;
 
-/** What a game waits with: how long it has been quiet about him, whether he has rested or risen since it became sure, and whether it was broken off once. Not in a save. */
+/** What a game waits with. Not in a save. */
 interface Watch {
-  calm: number;
-  risen: boolean;
-  broken: boolean;
+  calm: number; // seconds it has been quiet about him
+  risen: boolean; // he has rested or risen since it became sure
+  broken: boolean; // it was broken off once
+  due: boolean; // it comes as soon as there is a place for it
+  looks: number; // how many places have been looked at
 }
 const watches = new WeakMap<Game, Watch>();
-const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, risen: false, broken: false }), watches.get(g)!);
+const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, risen: false, broken: false, due: false, looks: 0 }), watches.get(g)!);
 
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 /** From 0 to 1 and gently at both ends, and how that looks to whoever sees the night run by: it sets off, runs, and stands. */
@@ -89,7 +91,7 @@ function breakOff(g: Game): void {
   const ow = g.overworld;
   if (!ow?.claiming) return;
   ow.claiming = undefined;
-  Object.assign(watchOf(g), { calm: 0, broken: true });
+  Object.assign(watchOf(g), { calm: 0, broken: true, due: false });
   g.events.emit('ClaimBroken', {});
 }
 
@@ -106,13 +108,13 @@ function hushed(g: Game, now: Claiming): void {
   else holdNight(g);
   const me = g.ecs.c.transform.get(hostId(g))!.pos;
   if (now.stops < 0) {
-    if (now.t < now.lasts - STILLS || g.frame % 10 !== 0) return;
-    if (claimPlace(g.world, me, now.t > now.lasts + W.waits)) now.stops = now.t; // (else he is between walls: the silence waits for him to come out)
+    if (now.t < now.lasts - STILLS || g.frame % W.each !== 0) return;
+    if (now.t > now.lasts + W.waits || claimOpens(g.world, me, watchOf(g).looks++)) now.stops = now.t; // (else he is between walls: the silence waits for him to come out)
     return;
   }
   if (now.t < Math.max(now.lasts, now.stops + STILLS)) return;
   dismissMount(g);
-  Object.assign(now, { stage: 'scene', t: 0, place: claimPlace(g.world, me, true) });
+  Object.assign(now, { stage: 'scene', t: 0, place: claimPlace(g.world, me) });
 }
 
 /** While it is seen the night stands still, he turns to it, and half a step back is all he does. */
@@ -130,19 +132,24 @@ function seenNow(g: Game, now: Claiming): void {
   if (!now.drawn && now.t >= W.over) claimSeen(g, false); // (nobody draws it: a game with no picture goes on)
 }
 
+/** Whether it may come as soon as there is a place for it: the time has come, and it has been quiet long enough. */
+function isDue(g: Game, w: Watch): boolean {
+  const ow = g.overworld!;
+  if (minutesOf(g) < W.first && !sure(g)) return false;
+  if (!free(g, minutesOf(g) >= W.saddle) || fighting(g, g.ecs.c.transform.get(hostId(g))!.pos)) return (w.calm = 0) > 0;
+  w.calm += W.looks * DT;
+  return sure(g) && w.risen ? w.calm >= W.risen : w.calm >= W.calm && (ow.tally.kills > 0 || ow.slain.size > 0);
+}
+
 /** Every step: whether its hour has come, and how far it is. */
 export function claimSystem(g: Game): void {
   const ow = g.overworld;
   if (!ow) return;
   if (ow.claiming) return ow.claiming.stage === 'hush' ? hushed(g, ow.claiming) : seenNow(g, ow.claiming);
-  if (g.frame % W.looks !== 0 || ow.told.has(SEEN)) return;
-  if (minutesOf(g) < W.first && !sure(g)) return;
+  if (ow.told.has(SEEN)) return;
   const w = watchOf(g);
-  const me = g.ecs.c.transform.get(hostId(g))!.pos;
-  if (!free(g, minutesOf(g) >= W.saddle) || fighting(g, me)) return void (w.calm = 0);
-  w.calm += W.looks * DT;
-  if (sure(g) && w.risen) return void (w.calm >= W.risen && begin(g));
-  if (w.calm >= W.calm && (ow.tally.kills > 0 || ow.slain.size > 0) && claimPlace(g.world, me)) begin(g);
+  if (g.frame % W.looks === 0) w.due = isDue(g, w);
+  if (w.due && g.frame % W.each === 0 && ((sure(g) && w.risen) || claimOpens(g.world, g.ecs.c.transform.get(hostId(g))!.pos, w.looks++))) begin(g); // (so late that it has to come, it comes over the roofs)
 }
 
 /** His hand while it comes: in the last of the silence the feet slow down and stand, the saddle goes no further, and nothing else he asks for is done; while it is seen, nothing at all. */

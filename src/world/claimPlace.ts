@@ -23,7 +23,7 @@ export interface ClaimPlace {
 
 const DEG = Math.PI / 180;
 const BACKS = [7.2, 6.4, 5.6, 4.9] as const; // metres
-const FAR = 170; // metres as far as a wall or a hill is looked for; what stands beyond is low over the far land
+const FAR = 100; // metres as far as a wall or a hill is looked for: what stands beyond would have to be higher than any steeple to come before the point
 const CROWNS = 55; // ...and a tree
 const HEAD = 1.55;
 /** What is looked at, in degrees beside the point and up from the ground: the point itself and what would stand just under it; then the sky about it. */
@@ -55,34 +55,42 @@ function crownsAbout(him: XZ): readonly Collider[] {
   return standingAbout(props, mid, reach);
 }
 
-/** Every place the lens could stand at for him, the best first. */
-function places(w: CollisionWorld, him: XZ): ClaimPlace[] {
+/** The crowns about him as solids of their own, made when they are first asked for: most places fail on a wall before that. */
+const crownsOf = (w: CollisionWorld, him: XZ): (() => CollisionWorld) => {
+  let made: CollisionWorld | null = null;
+  return () => (made ??= { ...w, colliders: [...crownsAbout(him)], near: undefined, ground: () => -Infinity });
+};
+
+/** The places that are tried: from as far off as it likes to stand, over the right shoulder, then the left, and then from nearer. */
+const TRIED: readonly (readonly [back: number, side: 1 | -1])[] = BACKS.flatMap((back) => ([1, -1] as const).map((side) => [back, side] as const));
+
+/** One of them, for him: null where the lens cannot stand or does not see the point. */
+function tryPlace(w: CollisionWorld, him: XZ, [back, side]: readonly [number, 1 | -1], crowns: () => CollisionWorld): ClaimPlace | null {
   const y = w.ground(him.x, him.z);
-  const head = { x: him.x, y: y + HEAD, z: him.z };
-  const crowns: CollisionWorld = { ...w, colliders: [...crownsAbout(him)], near: undefined, ground: () => -Infinity };
-  const found: ClaimPlace[] = [];
-  for (const back of BACKS) {
-    for (const side of [1, -1] as const) {
-      const eye = claimEye(w.ground, him, back, CLAIM_LENS.side * side, CLAIM_LENS.up, CLAIM_LENS.turn * side * DEG);
-      const under = w.ground(eye.x, eye.z) - y;
-      if (under > STEP.over || under < -STEP.under || (inlandWater(eye.x, eye.z) ?? -Infinity) > w.ground(eye.x, eye.z)) continue;
-      if (raycast(w, head, eye, undefined, 0.35) < 1 || raycast(w, { ...head, y: y + 0.6 }, eye) < 1) continue; // (a wall behind him, a fence, a cart)
-      const sees = ([aside, up]: readonly [number, number]): boolean => raycast(w, eye, along(eye, aside, up, FAR)) >= 1 && raycast(crowns, eye, along(eye, aside, up, CROWNS)) >= 1;
-      if (!sees(POINT[0]!)) continue;
-      const [point, about] = [POINT.filter(sees).length / POINT.length, ABOUT.filter(sees).length / ABOUT.length];
-      found.push({ side, back, free: point < 1 ? 0.5 * about * point : about });
-    }
-  }
-  return found.sort((a, b) => b.free - a.free || b.back - a.back || b.side - a.side);
+  const eye = claimEye(w.ground, him, back, CLAIM_LENS.side * side, CLAIM_LENS.up, CLAIM_LENS.turn * side * DEG);
+  const land = w.ground(eye.x, eye.z);
+  if (land - y > STEP.over || y - land > STEP.under || (inlandWater(eye.x, eye.z) ?? -Infinity) > land) return null;
+  if (raycast(w, { x: him.x, y: y + HEAD, z: him.z }, eye, undefined, 0.35) < 1 || raycast(w, { x: him.x, y: y + 0.6, z: him.z }, eye) < 1) return null; // (a wall behind him, a fence, a cart)
+  const sees = ([aside, up]: readonly [number, number]): boolean => raycast(w, eye, along(eye, aside, up, FAR)) >= 1 && raycast(crowns(), eye, along(eye, aside, up, CROWNS)) >= 1;
+  if (!sees(POINT[0]!)) return null;
+  const [point, about] = [POINT.filter(sees).length / POINT.length, ABOUT.filter(sees).length / ABOUT.length];
+  return { side, back, free: point < 1 ? 0.5 * about * point : about };
+}
+
+/** Whether there is most of that sky from one of the places for him at `him`, the `n`th of them: a look at a time, for it is asked while he walks, and all at once would be felt. */
+export function claimOpens(w: CollisionWorld, him: XZ, n: number): boolean {
+  return (tryPlace(w, him, TRIED[n % TRIED.length]!, crownsOf(w, him))?.free ?? 0) >= OPEN;
 }
 
 /**
- * The place to play it from for him at `him`, or null if there is none. It wants most of that sky. `roofs`: so late that it has to come, it is let stand over roofs and behind boughs, as
- * long as the point itself is seen; and where not even that is, it is seen from straight behind him.
+ * The place to play it from for him at `him`: the one that has most of that sky; where none has enough, one over roofs and behind boughs, as long as the point itself is seen from it; and
+ * where not even that is, straight behind him. `free` says which it is.
  */
-export function claimPlace(w: CollisionWorld, him: XZ, roofs = false): ClaimPlace | null {
-  const best = places(w, him)[0];
-  if (best && best.free >= OPEN) return best;
-  if (!roofs) return null;
-  return best ?? { side: 1, back: 2.6, free: 0 };
+export function claimPlace(w: CollisionWorld, him: XZ): ClaimPlace {
+  const crowns = crownsOf(w, him);
+  const found = TRIED.map((at) => tryPlace(w, him, at, crowns)).filter((p) => p !== null);
+  return found.sort((a, b) => Math.min(b.free, OPEN) - Math.min(a.free, OPEN) || b.back - a.back || b.free - a.free || b.side - a.side)[0] ?? { side: 1, back: 2.6, free: 0 };
 }
+
+/** Whether a place has enough of the sky to be chosen of itself. */
+export const opens = (p: ClaimPlace): boolean => p.free >= OPEN;

@@ -91,9 +91,10 @@ if (mode === 'npcs') {
   await page.evaluate(async ({ stage, npcs }) => {
     const { buildFigure } = await import('/src/render/figures.ts');
     const { pose } = await import('/src/render/poses.ts');
+    await (await import('/src/render/figureModels.ts')).loadFigureModels(npcs); // (a body is fetched as one comes near it: without this they stood there as boxes)
     const [rx, rz] = [-Math.cos(stage.yaw), Math.sin(stage.yaw)];
     window.__lineup = [];
-    const spots = npcs.length <= 2 ? [-1.1, 1.1] : [-1.2, 1.2, -2.4, 2.4];
+    const spots = npcs.length <= 2 ? [-1.1, 1.1] : npcs.map((_, i) => (i % 2 ? 1 : -1) * (npcs.length > 4 ? 0.9 : 1.2) * (1 + (i >> 1)));
     npcs.forEach((id, i) => {
       const f = buildFigure(`npc:${id}`);
       const o = spots[i];
@@ -104,7 +105,8 @@ if (mode === 'npcs') {
       window.__lineup.push(f);
     });
   }, { stage, npcs });
-  await look(0.12, 6.4, 0.9, 36);
+  const back = npcs.length > 4 ? 8.6 : 6.4; // metres, for a longer row
+  await look(0.12, back, 0.9, 36);
   await shot('npcs_front', true);
   await look(Math.PI / 2 + 0.2, 6.4, 0.9, 36);
   await shot('npcs_side', true);

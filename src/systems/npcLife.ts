@@ -26,6 +26,7 @@ import { waiting } from '../data/placeFolk';
 import { SIM } from '../data/tuning';
 import { careFoe } from './careWalk';
 import { hourOf, phaseOf, type Hour } from './clock';
+import { gazeOf } from './claimStill';
 import { isAbsent, type Game } from './components';
 import { npcPlace } from './npcs';
 import { standing, stoodAt } from './placeFolk';
@@ -228,6 +229,14 @@ export function npcLife(g: Game, dt: number): void {
       table.set(e, (w = { home: place, spot, kind: doing?.kind ?? null, doing: false, breather: false, left: between(g, SPELL), goal: null, wait: doing ? 0 : between(g, [1, 6]), look: spot.yaw, pace: 0 }));
     }
     const act = actFor(id, g);
+    const gaze = act?.post ? null : gazeOf(g, e, tr.yaw);
+    if (gaze !== null) { // the thing in the night sky comes up: they leave off, and look to the southeast (claimStill.ts, 2027-01-02)
+      [w.doing, w.pace] = [false, 0];
+      tr.prev = { ...tr.pos };
+      tr.prevYaw = tr.yaw;
+      tr.yaw = gaze;
+      continue;
+    }
     if (wary(w, tr, act?.calm ? null : nearestFoe(foes, tr.pos), dt)) continue; // (nobody at a sign is `calm`, but one who is away from theirs: data/sitsAway.ts)
     const posted = !!act?.post; // one with a place of their own keeps to it all night, and never strolls off
     const busy = (hour !== 'waning' || posted) && w.kind !== null; // the last hour is dozing on their feet, whatever they do

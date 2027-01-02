@@ -10,7 +10,8 @@ export const CLAIM_WHEN = {
   deaths: 3, // ...or this many deaths, whichever comes sooner
   calm: 20, // seconds out of any fight, out of doors and with nobody talking
   risen: 6, // ...and after a rest or a rising, once it is sure
-  looks: 30, // frames between two looks for a place the lens can stand at
+  looks: 30, // frames between two times it is asked whether all that is so...
+  each: 3, // ...and between two looks for a place the lens can stand at, one of eight at a time
   waits: 14, // seconds more that the silence lasts for somebody who has walked in among houses while it fell, until he comes out from between them
   hour: 0.72, // of the night: the point has come up, and the false dawn has not (systems/clock.ts)
   runs: 0.2, // the least share of a night that runs by in the silence: the stars are to be seen to go

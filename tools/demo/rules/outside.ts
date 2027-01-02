@@ -16,7 +16,7 @@ const [npcs, shutIns, waiting] = [kept('npcs'), kept('shutIns'), kept('placePeop
 const speaks = (id: string): boolean => npcs(id) || shutIns(id) || waiting(id) || (KEEP.strangers as readonly string[]).includes(id);
 
 /** The three ways out of the dream (data/roads.ts): the demo has none, so what is said of them is not in it, nor whom it names; nor is the Court, its key, or the night before it. */
-const ofRoads = (key: string): boolean => /^(road|ways|court)\.|^sign\.court|^(end|title|n)\.night/.test(key) || ['lead.voices', 'lead.turnings', 'lead.doctor', 'hud.track.noWay', 'act.keyTry'].includes(key);
+const ofRoads = (key: string): boolean => (/^(road|ways|court)\.|^sign\.court|^(end|title|n)\.night/.test(key) || ['lead.voices', 'lead.turnings', 'lead.doctor', 'hud.track.noWay', 'act.keyTry'].includes(key)) && !['ways.own', 'ways.head', 'ways.hint', 'ways.here'].includes(key); // (...but for what heads every leaf of his own notebook, and how a name on one is followed)
 
 export const rules: readonly PruneRule[] = [
   ...(['en', 'de', 'fr', 'es'] as const).map((l): PruneRule => ({ file: `src/data/lang/outside/${l}.ts`, decl: `${l.toUpperCase()}_OUTSIDE`, shape: 'properties', keep: (key) => !ofRoads(key) })),

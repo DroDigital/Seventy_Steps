@@ -1,8 +1,9 @@
 // Dev only (tools/menu_shots.page.js): the saves behind the photographs of the journal's page Ways Out (src/ui/waysOut.ts). Each is what play could have come to.
 import { SHUT_INS } from '/src/data/shutIns.ts';
 import { QUESTS } from '/src/data/quests.ts';
-import { CLAIM, declinedKey, deedKey, HE_SPOKE, HIS_COPY, keptKey, replyKey, stepTaken, turnedKey, turningKey } from '/src/data/outsideKeys.ts';
+import { askedKey, CLAIM, CONFIDED, declinedKey, deedKey, HE_SPOKE, HIS_COPY, keptKey, replyKey, standingKey, stepTaken, STOOD_TOLD, stoodKey, turnedKey, turningKey } from '/src/data/outsideKeys.ts';
 import { remeasure } from '/src/systems/outsideness.ts';
+import { STOOD_WORDS } from '/src/data/stoodWords.ts';
 
 const DONE = (id) => QUESTS[id].stages.length;
 const ASKED = replyKey('kuranes', 'wake', 'somebody');
@@ -10,6 +11,12 @@ const MAIN = { sleepers: DONE('sleepers'), witch_house: DONE('witch_house'), des
 const doors = (n) => Object.fromEntries(SHUT_INS.slice(0, n).map((s) => [s.quest, DONE(s.quest)]));
 const told = (...who) => who.map(turningKey);
 const BEYOND = { kadath: DONE('kadath'), silver_key: 3 };
+
+/** Somebody stood by, in the way that weighs most of those there are for them; and one who was wronged and had it put right. */
+const by = (...who) => who.flatMap((id) => [STOOD_WORDS[id].did?.[0][0], stoodKey(id)].filter(Boolean));
+const righted = (id, deed) => [deedKey(deed), turnedKey(deed)];
+const upTo = (n) => [CLAIM, CONFIDED, STOOD_TOLD, ...Array.from({ length: n }, (_, i) => standingKey(i + 1))];
+const EVERYBODY = ['gilman', 'morgan', 'peaslee', 'comte', 'herrero', 'assistant', 'operator', 'mazurewicz', 'ammi', 'robber', 'manton', 'elwood', 'zadok', 'curtis', 'derby', 'willett', 'merluzzo', 'wilmarth', 'dyer', 'zamacona', 'kuranes', 'johansen'];
 
 const SAVES = {
   // just after Kuranes: Keziah is down, and nothing else was done for anybody
@@ -46,6 +53,14 @@ const SAVES = {
   book_name: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman', 'cold_doctor'].map(deedKey), stepTaken(1), stepTaken(2), keptKey('zadok')] },
   // a full page, all three steps, one thing done well since: the oldest lines have gone pale by themselves
   book_full: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman'].map(deedKey), stepTaken(1), ...['cold_doctor', 'quiet_now', 'candle_kept'].map(deedKey), stepTaken(2), ...['amulet_kept', 'instrument', 'chalk_operator', 'chalk_gilman', 'bottled', 'her_mail', 'proofs_returned', 'chalk_elwood'].map(deedKey), stepTaken(3), keptKey('zadok')] },
+  // those he stood by (src/ui/stoodPage.ts): one, and he said to another that it was nothing
+  stood_one: { quests: { ...MAIN }, slain: ['keziah_mason'], met: ['peaslee', 'gilman', 'morgan'], told: [CLAIM, STOOD_TOLD, deedKey('nothing_seen'), replyKey('morgan', 'pale', 'nothing'), ...by('gilman')] },
+  // six of them, one wronged and put right again, on the second step
+  stood_six: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason'], met: ['peaslee', 'gilman', 'morgan', 'elwood', 'zadok'], told: [...upTo(2), ...by('gilman', 'morgan', 'elwood'), ...righted('comte', 'chalk_comte'), ...by('zadok', 'johansen')] },
+  // two and twenty, on the last
+  stood_all: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon', 'wilbur_whateley', 'joseph_curwen', 'nyogtha'], met: EVERYBODY, told: [...upTo(5), ...by(...EVERYBODY)] },
+  // six, of whom two were wronged since, and the Oath is taken
+  stood_held: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'morgan', 'elwood'], told: [...upTo(1), HE_SPOKE, ...by('gilman', 'morgan', 'elwood', 'comte', 'herrero', 'zadok'), ...['chalk_comte', 'chalk_elwood', 'at_rest', 'quiet_now', 'candle_kept', 'kept_back'].map(deedKey), stepTaken(1)] },
   // all three steps, by his copy
   book_copy: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman', 'cold_doctor', 'quiet_now', 'candle_kept', 'amulet_kept', 'instrument'].map(deedKey), ...[1, 2, 3].map(stepTaken), turnedKey('at_rest'), HIS_COPY] },
 };
@@ -53,7 +68,7 @@ const SAVES = {
 /** Puts the journey in hand at one of them. */
 export function waysSave(g, which) {
   const [s, o] = [SAVES[which], g.overworld];
-  const kept = [...o.told].filter((k) => !/^(reply|asked|deed|turned|step|struck|turning|road|picked|led|claim|he\.|kept|declined|slipped|undid|copy|book)/.test(k));
+  const kept = [...o.told].filter((k) => !/^(reply|asked|deed|turned|step|struck|turning|road|picked|led|claim|he\.|kept|declined|slipped|undid|copy|book|stood|standing|confided|sung|claim)/.test(k));
   o.quests.clear();
   for (const [id, n] of Object.entries(s.quests)) o.quests.set(id, n);
   o.slain.clear();

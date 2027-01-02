@@ -365,6 +365,18 @@ export async function startLab() {
     if (late >= 500) await wait(500);
     await painted();
   };
+  /** One of the other leaves of his notebook (src/systems/notebook.ts), for one of the same saves: held open, or as it lies in the journal. */
+  const leaf = async (which, name, how = 'open') => {
+    spoilt = true;
+    waysSave(g, which);
+    await paused();
+    await click(2, 700);
+    await tab(2, 600);
+    if (how === 'open') await click(t(name), 500);
+    else await focus(t(name).toLowerCase());
+    await wait(500);
+    await painted();
+  };
   /** Two people are answered well; and a night is slept. */
   const eased = () => { keepGood(g, replyKey('herrero', 'bottle', 'pour_away')); keepGood(g, replyKey('gilman', 'sleep', 'sit_up')); };
   const slept = () => void letGo(g);
@@ -403,5 +415,5 @@ export async function startLab() {
   };
   /** The end of the page that is open. */
   const foot = () => panel()?.querySelectorAll('.scroll').forEach((b) => (b.scrollTop = b.scrollHeight));
-  return { LANTERN_OIL_IDS, ways, book, eased, slept, stopAt, saved, waysSign, fates, night, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { LANTERN_OIL_IDS, ways, book, leaf, eased, slept, stopAt, saved, waysSign, fates, night, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

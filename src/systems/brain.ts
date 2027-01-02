@@ -37,6 +37,7 @@ import { awaitsIntroduction } from './npcIntroduction';
 import { catchUp, followPace, followPoint, recordTrail } from './allyTrail';
 import { springs } from './ambush';
 import { careMind } from './careFoes';
+import { gazeOf } from './claimStill';
 import { letsBy } from './careLedger';
 import { isPilot } from './seats';
 
@@ -232,6 +233,12 @@ export function brainSystem(g: Game): void {
     m.vx = 0;
     m.vz = 0;
     if (careMind(g, id, br, a, m, tr)) continue; // (one of those who come for somebody in the investigator's care: careFoes.ts, 2026-12-29)
+    const gaze = g.ecs.c.fight.has(id) || a.move !== null ? null : gazeOf(g, id, tr.yaw);
+    if (gaze !== null) { // the thing in the night sky comes up: whatever lives here stands, and looks to the southeast (claimStill.ts, 2027-01-02)
+      letGo(br);
+      m.face = gaze;
+      continue;
+    }
     if (isSheltered(g) && isPilot(g, br.target)) letGo(br); // (nothing reaches the investigator while they are sheltered: targets.ts)
     if (g.cutscene && (isPilot(g, br.target) || g.ecs.c.fight.get(id)?.engaged)) continue; // (a horror stands through a scene whoever it is after)
     if (isAbsent(g, id) || a.frozen || (health.get(id)?.hp ?? 0) <= 0 || waitsToJoin(g, id, br)) continue;

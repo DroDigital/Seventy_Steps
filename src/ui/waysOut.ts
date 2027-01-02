@@ -21,7 +21,7 @@ import { typeset } from './typeset';
 type Choose = (part: Part, what?: string) => void;
 
 /** Words that can be followed: underlined; ringed, if they are. */
-function pen(host: HTMLElement, text: string, led: boolean, run: () => void): void {
+export function pen(host: HTMLElement, text: string, led: boolean, run: () => void): void {
   const at = led ? box(host, 'ring', '', 'span') : host;
   const b = button(at, text, run, true, t(led ? 'journal.storyAgain' : 'ways.here'));
   b.className = led ? 'pen quiet led' : 'pen quiet';
