@@ -50,7 +50,7 @@ export const MOTION: Motion = {
     ] }, letDown(92, 150), { from: 88, to: 150, does: [shaped({ risen: 0.9, furled: -0.9 }, { hold: 0.45 }), shaped({ swell: 0.8 }, { hold: 0.35 })] }],
     stagger: [{ from: 0, to: 34, does: [ // struck out of his balance he is thrown back over his hips with his mouth open, and his arms come after him one by one
       { bones: TRUNK, turn: [-6, 4, 0], side: 'own', to: 0.85, hold: 0.25 }, { bones: HEAD, turn: [-7, -6, 0], side: 'own', from: 0.06, to: 0.8, hold: 0.25 }, { bones: JAW, turn: [22, 0, 0], hold: 0.45 },
-      { bones: /^armL$/, turn: [-16, 0, 12], side: 'own', from: 0.08, hold: 0.25 }, { bones: /^armR$/, turn: [-24, 0, -9], side: 'own', from: 0.18, hold: 0.2 }, shaped({ risen: 0.9, furled: -0.9, gills: 0.9 }, { hold: 0.5 }),
+      { bones: /^armL$/, turn: [-9, 0, 7], side: 'own', from: 0.08, hold: 0.25 }, { bones: /^armR$/, turn: [-12, 0, -5], side: 'own', from: 0.18, hold: 0.2 }, shaped({ risen: 0.9, furled: -0.9, gills: 0.9 }, { hold: 0.5 }),
     ] }],
     death: [{ from: 66, to: 260, does: [ // and what was carried so high all goes down: the tail, the sail, the head last
       { bones: TAIL_ROOT, turn: [-11, 0, 0], side: 'own', to: 0.96, hold: 0.8 }, { bones: TAIL_END, turn: [-16, 0, 0], side: 'own', to: 0.96, hold: 0.8 }, { bones: TRUNK, turn: [4, 0, 2.5], side: 'own', from: 0.04, hold: 0.8 },

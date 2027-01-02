@@ -117,6 +117,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, draws: boolean
     [lag[0], lag[1]] = [behind * way[0], behind * way[1]];
     let last: number = SLIP.gathers;
     const picks = (SLIP.low + (1 - SLIP.low) * Math.min(1, much)) * (1 - SLIP.treads * s.steps); // (one who will not be seen to leap hardly lifts his feet, nor does one that only steps)
+    const spans = SLIP.near + (1 - SLIP.near) * Math.min(1, much);
     rig.legs.forEach((leg, i) => {
       if (!leg.side) { // a cane
         const { soon, trails, high, tips, push } = SLIP.staff;
@@ -132,17 +133,17 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, draws: boolean
       }
       const u = leads[i];
       const of = ([behind, before]: readonly [number, number]): number => behind + (before - behind) * u;
-      const short = (SLIP.stretch - SLIP.ends[1]) * leg.length; // (the foot in front is set down where it is to stand as soon as its leg has come to reach there, though the ground still goes by under it)
+      const short = (SLIP.stretch - SLIP.ends[1]) * spans * leg.length; // (the foot in front is set down where it is to stand as soon as its leg has come to reach there, though the ground still goes by under it)
       const sets = Math.max(SLIP.lifts * Math.sqrt(root) + SLIP.swings * root ** SLIP.rides.size, after(1 - short / whole, over) + SLIP.then);
-      const pushes = Math.min(sets + SLIP.then, after((SLIP.push * leg.length) / whole, over)); // (and the one behind stays where it is till its leg is stretched, or the other has come down)
+      const pushes = Math.min(sets + SLIP.then, after((SLIP.push * spans * leg.length) / whole, over)); // (and the one behind stays where it is till its leg is stretched, or the other has come down)
       const lifts = of([pushes, SLIP.lifts * Math.sqrt(root)]);
       const lands = of([Math.max(SLIP.lands, pushes + SLIP.brings), sets]);
       last = Math.max(last, lands);
       const w = Math.min(1, Math.max(0, (frame - lifts) / (lands - lifts)));
       skim.down[i] = frame < lifts || frame >= lands ? 1 : 0;
       const come = smooth(w);
-      const out = of(SLIP.reach) * leg.length;
-      const home = Math.min(SLIP.stretch * leg.length, of(SLIP.ends) * leg.length + whole * (1 - ridden(Math.min(frame, over), over))); // (from under the hip it goes with, to a place on the ground that it comes over)
+      const out = of(SLIP.reach) * spans * leg.length;
+      const home = Math.min(SLIP.stretch * spans * leg.length, of(SLIP.ends) * spans * leg.length + whole * (1 - ridden(Math.min(frame, over), over))); // (from under the hip it goes with, to a place on the ground that it comes over)
       const off = out + (home - out) * come;
       [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0] + lag[0], off * way[1] + lag[1]];
       skim.high[i] = of(SLIP.high) * leg.length * flight(w, of(SLIP.flat)) * picks;

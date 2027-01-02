@@ -97,7 +97,8 @@ describe('a great adversary', () => {
     const left = (t: Tick, i: number): boolean => up(t, i, 0.06) || Math.hypot(t.feet[i][0] - ticks[29].feet[i][0], t.feet[i][2] - ticks[29].feet[i][2]) > 0.08 * long;
     const pushes = ticks.slice(30).findIndex((t) => legs.every((_, i) => left(t, i))); // the frame by which none of its feet stands where it stood
     const way = ticks.map((t) => (t.place[0] + t.p[hips * 3] - ticks[29].place[0] - ticks[29].p[hips * 3]) / SLIP.far);
-    if (SLIP.far / long < SLIP.strides) expect(pushes).toBeGreaterThanOrEqual(legs.some((_, i) => up(ticks[29], i, 0.06)) ? 3 : 5); // (one that stands with a foot up already has only the other to push with; one that has no legs to speak of is flung there whole)
+    const least = legs.some((_, i) => up(ticks[29], i, 0.06)) ? 3 : (l.motion.slips ?? 1) < 1 ? 4 : 5; // (one that stands with a foot up already has only the other to push with; and one that is robed to the floor, or old, goes off a shorter step)
+    if (SLIP.far / long < SLIP.strides) expect(pushes).toBeGreaterThanOrEqual(least); // (one that has no legs to speak of is flung there whole)
     if (SLIP.far / long < SLIP.steps[0]) expect(ticks.slice(30).filter((t) => legs.every((_, i) => up(t, i, 0.1)))).toEqual([]); // (what is so great that this is one stride of it strides, and is never in the air)
     expect(way[32]).toBeLessThan(SLIP.far / long < SLIP.strides ? 0.08 : 0.2); // (three frames on the simulation has it nearly a quarter of the way: that was the snap)
     expect(Math.abs(way[69] - 1)).toBeLessThan(0.1);

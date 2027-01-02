@@ -59,7 +59,7 @@ export const MOTION: Motion = {
   breath: { every: 5.4, chest: 1.7, shoulders: 1.8, winded: 0.9 },
   shift: { every: [7, 13], over: 2, far: 0.014, list: 1.8, turn: 1.6 },
   gaze: { chest: 0.08, yaw: 60, up: 38, down: 34, hz: 0.75 },
-  slips: 0.6, // (he steps out of the way of it with his robe about his feet, and does not leap)
+  slips: 0.45, // (he steps out of the way of it with his robe about his feet, and does not leap)
   casts: {
     much: 1,
     step: 0,

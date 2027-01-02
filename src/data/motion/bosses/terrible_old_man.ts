@@ -78,6 +78,11 @@ export const MOTION: Motion = {
   carriage: { hips: 5, chest: 5, list: 5, sway: 0.016, bob: 0.01, arms: 2, elbow: 2 },
   breath: { every: 3.4, chest: 2.8, shoulders: 4, winded: 1.1 },
   shift: { every: [3.2, 7], over: 1.5, far: 0.025, list: 3.8, turn: 3.2 },
+  slips: 0.5, // (he hobbles out of its way bent over his cane, his feet under him: an old man does not leap)
+  aside: [
+    { bones: TRUNK, turn: [13, 0, 0], side: 'own', from: 0, to: 0.92, hold: 0.4 },
+    { bones: HEAD, turn: [-17, 0, 0], side: 'own', from: 0.04, to: 1, hold: 0.4 }, // (and has his eye on you the while)
+  ],
   gaze: { chest: 0.14, yaw: 54, up: 40, down: 28, hz: 0.9 },
   casts: {
     much: 1,
