@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { createRng } from '../../core/rng';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
-import { BRASS, chair, openBook, readingTable, rod, turned, WALNUT } from './furnish';
+import { chair, DULL_BRASS, openBook, readingTable, rod, turned, WALNUT } from './furnish';
 import { elderPages, lesserPages } from './grimoire';
 import { switchedLamp } from './lamps';
 import { cases } from './shelves';
@@ -91,9 +91,9 @@ const VELVET: Rgb = [0.24, 0.3, 0.2];
 /** What hangs at a window: a rod with its rings, and a heavy curtain drawn back to either side and tied. */
 function drapes(kit: Kit, o: Opening): void {
   const [top, tied, z] = [o.head + o.wide / 2 + 0.34, 1.62, BACK + 0.13];
-  kit.lay('metal', rod([o.x - 1.62, top, z], [o.x + 1.62, top, z], 0.021, BRASS, 10));
+  kit.lay('metal', rod([o.x - 1.62, top, z], [o.x + 1.62, top, z], 0.03, DULL_BRASS, 14));
   for (const s of [-1, 1]) {
-    kit.put('metal', { x: o.x + s * 1.66, y: top, z }, turned([[0, -0.05], [0.03, -0.04], [0.045, 0], [0.03, 0.04], [0.012, 0.06], [0.02, 0.075], [0, 0.09]], BRASS, 14).rotateZ(-s * (Math.PI / 2)));
+    kit.put('metal', { x: o.x + s * 1.66, y: top, z }, turned([[0, -0.05], [0.036, -0.04], [0.05, 0], [0.036, 0.04], [0.014, 0.06], [0.022, 0.075], [0, 0.09]], DULL_BRASS, 14).rotateZ(-s * (Math.PI / 2)));
     const [inner, outer] = o === WINDOWS[1] ? [o.x + s * 1.12, o.x + s * 1.68] : [o.x + s * 0.86, o.x + s * 1.54]; // (the middle one's leaves must be able to open)
     const waist = (y: number): number => { // how much of its breadth is left where it is tied, and how it falls out again
       const d = y - tied;
@@ -111,7 +111,7 @@ function drapes(kit: Kit, o: Opening): void {
     }
     const held = Math.abs(inner - outer) * 0.36; // (the cord it is tied with)
     kit.put('wool', { x: outer - s * held * 0.5, y: tied, z: z + 0.055 }, tint(new THREE.TorusGeometry(1, 0.012 / 0.1, 10, 32).scale(held * 0.5 + 0.018, 0.1, 0.1).rotateX(Math.PI / 2 - 0.2), [0.42, 0.33, 0.16]));
-    for (let k = 0; k < 9; k++) kit.put('metal', { x: outer + ((inner - outer) * (k + 0.5)) / 9, y: top, z }, tint(new THREE.TorusGeometry(0.036, 0.005, 6, 18).rotateY(Math.PI / 2), BRASS));
+    for (let k = 0; k < 9; k++) kit.put('metal', { x: outer + ((inner - outer) * (k + 0.5)) / 9, y: top, z }, tint(new THREE.TorusGeometry(0.043, 0.006, 8, 22).rotateY(Math.PI / 2), DULL_BRASS));
   }
 }
 

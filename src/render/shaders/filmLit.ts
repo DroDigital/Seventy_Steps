@@ -15,7 +15,7 @@ uniform sampler2D tFacing;
 uniform mat4 uProj;
 uniform mat4 uView;
 uniform mat4 uCamWorld;
-uniform vec3 uLampSet; // how far a point is held from its own shadow, how far off its face, how broad a lamp is: metres
+uniform vec2 uLampSet; // how far a point is held from its own shadow, and how far off its face: metres
 uniform vec4 uSun; // metres its maps take in across (near, far), metres they look, how broad it is (a share of the way a shadow falls)
 uniform vec3 uLightDir;
 uniform vec2 uTouch; // metres walked in the picture's own depth, and how thick what stands in the way is taken to be
@@ -63,7 +63,7 @@ float lampLit(int k, vec3 wp, vec3 wn, vec3 p, vec3 n) {
   float e = max(abs(uv.x - 0.5), abs(uv.y - 0.5)) * 2.0;
   if (e >= 1.0) return beside;
   float b = z - (uLampSet.x * 0.6 + 0.003 * z), texel = uLampInfo[k].z;
-  float wide = 0.5 * uLampProj[k][0][0] * uLampSet.z;
+  float wide = 0.5 * uLampProj[k][0][0] * uLampBroad[k];
   float search = clamp(wide * (z - nf.x) / (z * nf.x), 2.0 * texel, 0.06);
   float sum = 0.0, count = 0.0;
   for (int i = 0; i < LOOK; i++) {

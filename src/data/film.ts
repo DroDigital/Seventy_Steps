@@ -10,6 +10,16 @@ export type V3 = readonly [number, number, number];
 export type SetId = 'train' | 'ward' | 'stair' | 'key' | 'reading' | 'desk' | 'gate' | 'court' | 'lecture';
 export type FilmTint = 'black' | 'white' | 'clear';
 
+/** Where the lens is, and what of it, so many seconds into a shot that goes through several places. */
+export interface FilmPlace {
+  t: number;
+  eye: V3;
+  at: V3;
+  fov: number;
+  roll: number;
+  sharp: number; // metres from the lens to what is sharp
+}
+
 /** One shot: the lens goes from `eye` to `eyeTo` looking from `at` to `atTo`, in the set's own metres, for `dur` seconds; by way of `eyeBy` and `atBy`, where they are said. A cut comes after it. */
 export interface FilmShot {
   dur: number;
@@ -23,13 +33,15 @@ export interface FilmShot {
   fovTo?: number;
   roll?: number; // degrees the lens leans...
   rollTo?: number;
-  ease?: 'even' | 'settle' | 'gather' | 'glide'; // at one pace (the default), coming to rest, setting off slowly, or both
+  ease?: 'even' | 'settle' | 'gather' | 'glide' | 'rise'; // at one pace (the default), coming to rest, setting off slowly, or both; `rise`: under way from the first and faster to the last
   sway?: number; // how much of a hand's unrest is in it (1 by default, 0 on rails)
   set?: SetId; // seen in another set than the scene's own
   sharp?: number; // metres from the lens to what is sharp (as far as what it looks at, by default)...
   sharpTo?: number;
   pull?: readonly [from: number, to: number]; // ...and between which seconds of the shot it goes from the one to the other (all through it, by default)
   open?: number; // how open the lens is: 1 by default, 0 for a picture sharp all through
+  /** One take through several places (2027-01-02), in place of all of these but `open`, `sway` and `light`: it sets off slowly from the first, goes through the others without a stop, and is under way at the last. */
+  through?: readonly FilmPlace[];
   light?: number; // the exposure: 1 by default
 }
 
@@ -37,6 +49,14 @@ export interface FilmShot {
 export interface FilmBeat {
   at: number;
   fade: FilmTint;
+  secs: number;
+}
+
+/** A light in the picture that grows until there is nothing else (2027-01-02): what is brightest and nearest to it burns out first, the darkest last, and over its last tenth all is one white. It is light, and is
+ *  laid on what the lens gathers, before the print (render/film/filmFinish.ts); a set may have it run over what it shines on. */
+export interface FilmSwell {
+  to: V3; // the way to it from the lens
+  at: number; // seconds into the scene
   secs: number;
 }
 
@@ -83,6 +103,7 @@ export interface FilmScene {
   /** What happens in the set, each from one second to another of the scene: a set asks how far a mark has gone (0 before it, 1 after). */
   marks?: Readonly<Record<string, readonly [from: number, to: number]>>;
   beats?: readonly FilmBeat[];
+  swell?: FilmSwell;
   /** What the title's theme does under it (2026-12-26); where a film says nothing of it, it is left as it is. What else is heard is one recording to a scene (render/audio/filmTrack.ts). */
   score?: readonly FilmScore[];
 }
@@ -130,10 +151,39 @@ const EASES: Readonly<Record<NonNullable<FilmShot['ease']>, (k: number) => numbe
   settle: (k) => 1 - (1 - k) ** 2.4,
   gather: (k) => k ** 2.2,
   glide: (k) => k * k * k * (k * (k * 6 - 15) + 10),
+  rise: (k) => k * (0.3 + 0.7 * k),
 };
 
 /** A focus pulled by hand: slow to leave and slow to come, and by the ring's own measure, on which a far thing is next to one further off still. */
 const pulled = (from: number, to: number, k: number): number => 1 / (1 / from + (1 / to - 1 / from) * smooth(Math.min(1, Math.max(0, k))));
+
+/** A number that goes through others, each at its own second, with no corner at any, and never past one and back: it leaves the first slowly, and the last is passed and not come to. */
+function through(at: readonly number[], of: readonly number[], t: number): number {
+  const i = Math.max(0, Math.min(at.length - 2, at.filter((a) => a <= t).length - 1));
+  const pace = (k: number): number => (of[k + 1] - of[k]) / (at[k + 1] - at[k]);
+  const along = (k: number): number => { // how fast it goes by there: each side's pace, the nearer one's for the most part
+    if (k === 0) return 0;
+    if (k === at.length - 1) return pace(k - 1);
+    const [before, after] = [at[k] - at[k - 1], at[k + 1] - at[k]];
+    const [came, goes] = [pace(k - 1), pace(k)];
+    if (came * goes <= 0) return 0;
+    return Math.sign(came) * Math.min(Math.abs(came * after + goes * before) / (before + after), 3 * Math.abs(came), 3 * Math.abs(goes));
+  };
+  const long = at[i + 1] - at[i];
+  const k = Math.min(1, Math.max(0, (t - at[i]) / long));
+  const [k2, k3] = [k * k, k * k * k];
+  return (2 * k3 - 3 * k2 + 1) * of[i] + (k3 - 2 * k2 + k) * long * along(i) + (3 * k2 - 2 * k3) * of[i + 1] + (k3 - k2) * long * along(i + 1);
+}
+
+const HEFT = 0.35; // seconds
+/** The same of a thing that has weight, as what a lens is borne on has: the mean of where that would be from so long before until so long after, so that its pace never changes at once (and at either end it is there). */
+function borne(at: readonly number[], of: readonly number[], t: number): number {
+  const long = Math.min(HEFT, t - at[0], at[at.length - 1] - t);
+  if (long <= 0) return through(at, of, t);
+  let sum = 0;
+  for (let i = -4; i <= 4; i++) sum += (5 - Math.abs(i)) * through(at, of, t + (i / 5) * long);
+  return sum / 25;
+}
 
 const BREATHES = 0.02; // the share of what a lens sees that it loses for each step nearer its focus is pulled, in the ring's own measure (one over metres)
 
@@ -161,7 +211,7 @@ function wandering(x: number, n: number): number {
 const HAND = [[0.23, 1], [0.61, 0.52], [1.47, 0.17], [4.3, 0.022]] as const; // [times a second, how far]
 const handAt = (t: number, n: number): number => HAND.reduce((sum, [often, far], i) => sum + far * wandering(t * often + n * 7.3, n * 5 + i), 0);
 
-/** Where the lens is, `t` seconds into a scene. `unrest`: the share of the hand's sway that is let in (0 for reduced motion). */
+/** Where the lens is, `t` seconds into a scene. `unrest`: the share of the hand's sway that is let in, and of how far a take through several places is turned over (0 for reduced motion). */
 export function lensOf(s: FilmScene, t: number, unrest = 1): Lens {
   const { index, k, since } = shotAt(s, t);
   const shot = s.shots[index];
@@ -169,18 +219,22 @@ export function lensOf(s: FilmScene, t: number, unrest = 1): Lens {
   const mix = (a: number, b: number): number => a + (b - a) * e;
   const path = (from: V3, by: V3 | undefined, to: V3): number[] =>
     ([0, 1, 2] as const).map((i) => mix(from[i], to[i]) + (by ? 4 * e * (1 - e) * (by[i] - (from[i] + to[i]) / 2) : 0)); // (it is at `by` halfway)
-  const [eye, at] = [path(shot.eye, shot.eyeBy, shot.eyeTo ?? shot.eye), path(shot.at, shot.atBy, shot.atTo ?? shot.at)];
+  const times = shot.through?.map((p) => p.t);
+  const places = (of: (p: FilmPlace) => number): number | undefined => times && borne(times, shot.through!.map(of), since);
+  const point = (of: (p: FilmPlace) => V3): number[] | undefined => times && [0, 1, 2].map((i) => places((p) => of(p)[i])!);
+  const eye = point((p) => p.eye) ?? path(shot.eye, shot.eyeBy, shot.eyeTo ?? shot.eye);
+  const at = point((p) => p.at) ?? path(shot.at, shot.atBy, shot.atTo ?? shot.at);
   const far = Math.hypot(...at.map((x, i) => x - eye[i]));
   const hand = (shot.sway ?? 1) * unrest;
   const own = index * 31 + s.shots.length; // (each shot is another take)
   const [turn, step] = [0.0052 * hand * Math.min(far, 6), 0.0065 * hand];
   const [near, away] = [shot.sharp ?? far, shot.sharpTo ?? shot.sharp ?? far];
-  const focus = shot.pull ? pulled(near, away, (since - shot.pull[0]) / (shot.pull[1] - shot.pull[0])) : mix(near, away);
+  const focus = (times && through(times, shot.through!.map((p) => p.sharp), since)) ?? (shot.pull ? pulled(near, away, (since - shot.pull[0]) / (shot.pull[1] - shot.pull[0])) : mix(near, away));
   return {
     eye: eye.map((x, i) => x + step * handAt(t, own + i + 3)) as Lens['eye'],
     at: at.map((x, i) => x + turn * handAt(t, own + i)) as Lens['at'],
-    fov: mix(shot.fov, shot.fovTo ?? shot.fov) * (shot.pull ? 1 - BREATHES * (1 / focus - 1 / near) : 1),
-    roll: mix(shot.roll ?? 0, shot.rollTo ?? shot.roll ?? 0) + 0.22 * hand * handAt(t, own + 6),
+    fov: (places((p) => p.fov) ?? mix(shot.fov, shot.fovTo ?? shot.fov)) * (shot.pull ? 1 - BREATHES * (1 / focus - 1 / near) : 1),
+    roll: (places((p) => p.roll * Math.min(1, unrest)) ?? mix(shot.roll ?? 0, shot.rollTo ?? shot.roll ?? 0)) + 0.22 * hand * handAt(t, own + 6),
     focus,
     open: shot.open ?? 1,
     light: shot.light ?? 1,
@@ -193,6 +247,9 @@ export function markAt(s: FilmScene, name: string, t: number): number {
   if (!m) return 0;
   return m[1] <= m[0] ? (t >= m[0] ? 1 : 0) : smooth(Math.min(1, Math.max(0, (t - m[0]) / (m[1] - m[0]))));
 }
+
+/** How far the light a scene ends in has swollen at `t`, 0 to 1. */
+export const swellAt = ({ swell }: FilmScene, t: number): number => (swell ? Math.min(1, Math.max(0, (t - swell.at) / swell.secs)) : 0);
 
 const ENDS = /(?:[^.!?…]|\.{2,3}|…|[.!?](?=\S))+(?:[.!?]+["'”’»)]*|$)/gu;
 const SHORTENED = /(?:^|\s)(?:St|Ste|Dr|Mr|Mrs|Sta|Sto)\.$/u;

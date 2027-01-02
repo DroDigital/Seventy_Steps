@@ -21,6 +21,8 @@ export interface FilmCaster {
   readonly far: number;
   /** It lights nothing beside its map. */
   readonly beam?: boolean;
+  /** How broad it is, metres, where it is not as broad as any. */
+  readonly broad?: number;
 }
 
 const { lamps: LAMPS, sun: SUN } = FILM_SHADOWS;
@@ -32,6 +34,7 @@ export const mapsRead = {
   uLampView: { value: each(() => new THREE.Matrix4()) },
   uLampProj: { value: each(() => new THREE.Matrix4()) },
   uLampInfo: { value: each(() => new THREE.Vector4()) },
+  uLampBroad: { value: new THREE.Vector3() },
   uSunMap: { value: null as THREE.Texture | null },
   uSunFarMap: { value: null as THREE.Texture | null },
   uSunMat: { value: new THREE.Matrix4() },
@@ -112,6 +115,7 @@ export function createFilmMaps(): FilmMaps {
         info.w = lamp ? (lamp.beam ? 2 : 1) : 0;
         if (!lamp) return;
         info.y = lens.far = lamp.far;
+        r.uLampBroad.value.setComponent(k, lamp.broad ?? LAMPS.breadth);
         lens.fov = lamp.wide ?? (lamp.far > LAMPS.great.past ? LAMPS.great.fov : LAMPS.fov);
         lens.updateProjectionMatrix();
         lens.position.set(...lamp.at);

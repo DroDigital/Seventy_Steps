@@ -24,9 +24,94 @@ def layer_of(y):
     return next(k for k, (a, b) in LAYERS.items() if a <= y < b)
 
 
+def patches(rng, u, v, size):
+    """0 to 1 over a surface, in soft patches about `size` metres across."""
+    a, b = (u - u.min()) / size, (v - v.min()) / size
+    at = rng.random((int(a.max()) + 2, int(b.max()) + 2))
+    i, j = a.astype(int), b.astype(int)
+    f, g = a - i, b - j
+    f, g = f * f * (3 - 2 * f), g * g * (3 - 2 * g)
+    return (at[i, j] * (1 - f) + at[i + 1, j] * f) * (1 - g) + (at[i, j + 1] * (1 - f) + at[i + 1, j + 1] * f) * g
+
+
+SLATE = {2: (0.3, 0.2), 1: (0.46, 0.34), 0: (1.1, 0.8)}  # one slate's breadth and how much of it is seen, metres: larger ones farther off, where they would be less than a point of the picture
+
+
+class Slope:
+    """One side of a roof between two of its edges, laid with slates one by one: no two lie alike, some have slipped and some are gone, and moss has got in at the eaves."""
+
+    def __init__(self, mid, s, y0, long, lower, upper, top, sag):
+        (self.a0, self.b0), (self.a1, self.b1) = lower, upper
+        self.mid, self.s, self.y0, self.long, self.top, self.sag = mid, s, y0, long, top, sag
+        self.run = math.hypot(self.a1 - self.a0, self.b1 - self.b0)
+        self.out = np.array([s * (self.b1 - self.b0) / self.run, 0, (self.a0 - self.a1) / self.run])
+
+    def at(self, u, v, lift):
+        """Where `u` metres along, `v` up the slope and `lift` off it is: between its ends a roof has sunk a little, most along its ridge."""
+        k = v / self.run
+        b = self.b0 + (self.b1 - self.b0) * k
+        down = self.sag * np.sin(np.pi * np.clip(u / self.long, 0, 1)) * (0.1 + 0.9 * b / self.top)
+        p = np.stack([self.mid + self.s * (self.a0 + (self.a1 - self.a0) * k), self.y0 + u, b - down], -1)
+        return p + np.asarray(lift)[..., None] * self.out
+
+    def turned_away(self, h, z):
+        """Whether nothing of it is seen from where the picture is taken."""
+        a, b, c = h.world(np.stack([self.at(np.float64(u), np.float64(v), np.float64(0.0)) + [0, 0, z] for u, v in ((0, 0), (self.long, 0), (0, self.run))]))
+        out = np.cross(b - a, c - a) * self.s
+        return all(np.dot(out, p) > 0 for p in (a, b, c))
+
+    def lay(self, h, rng, z, stuff, size, near):
+        if self.turned_away(h, z):
+            return
+        wide, seen = size
+        rows, cols = max(1, math.ceil(self.run / seen)), math.ceil(self.long / wide) + 1
+        r, c = (a.ravel() for a in np.meshgrid(np.arange(rows), np.arange(cols), indexing='ij'))
+        n = len(r)
+        u = (c + 0.5 * (r % 2)) * wide + rng.normal(0, 0.03 * wide, n)
+        v = r * seen + rng.normal(0, 0.035 * seen, n)
+        turn = rng.normal(0, 0.014, n) + (rng.random(n) < 0.03) * rng.normal(0, 0.12, n)
+        v -= (rng.random(n) < 0.012) * seen * (0.2 + 0.7 * rng.random(n))
+        keep = (rng.random(n) > 0.006) & (u > 0) & (u < self.long)
+        if near:
+            for _ in range(rng.poisson(0.45)):  # where a storm has had a hole out of it
+                keep &= ((u - rng.random() * self.long) ** 2 + 2.2 * (v - rng.random() * self.run) ** 2) > (0.25 + 0.5 * rng.random()) ** 2 * (0.6 + 0.8 * rng.random(n))
+        r, u, v, turn = r[keep], u[keep], v[keep], turn[keep]
+        n = len(r)
+        if not n:
+            return
+        half, tall = wide * (0.475 + 0.02 * rng.random(n)) * 0.5 * 2, np.minimum(seen * 1.9, self.run + 0.03 - v)
+        foot = (0.022 + 0.012 * rng.random(n)) * (size[0] / 0.3) ** 0.7
+        foot = foot + (rng.random(n) < 0.02) * 0.03
+        corners = []
+        for du, dv, lift in ((-half, 0, foot), (half, 0, foot + rng.normal(0, 0.003, n)), (half, tall, 0.004), (-half, tall, 0.004)):
+            corners.append(self.at(np.clip(u + du - dv * turn, 0, self.long), np.clip(v + dv + du * turn, -0.05, self.run), np.broadcast_to(lift, n)))
+        q = np.stack(corners, 1)
+        g = (0.55 + 0.6 * rng.random(n) ** 1.4) * (0.72 + 0.56 * patches(rng, u, v, 2.4))
+        tint = np.stack([g * (1 + rng.normal(0, 0.07, n)), g, g * (1 + rng.normal(0, 0.07, n))], 1)
+        moss = np.clip(patches(rng, u, v, 1.5) * 1.5 - 0.62 - 0.35 * v / self.run, 0, 1)[:, None]
+        tint = tint * (1 - moss) + np.array([0.5, 0.62, 0.3]) * (0.6 + 0.5 * rng.random((n, 1))) * moss
+        q[..., 2] += z
+        own = rng.random((n, 1, 2)) * 40
+        uv = own + np.array([[0, 0], [1, 0], [1, 1], [0, 1]])[None] * np.array([wide, seen * 1.9])
+        h.many(stuff, q if self.s > 0 else q[:, ::-1], uv, tint)
+        if near:  # and its foot, that is as thick as it is
+            lower = np.stack([self.at(np.clip(u + du, 0, self.long), np.clip(v + du * turn, -0.05, self.run), np.broadcast_to(0.0, n)) for du in (-half, half)], 1)
+            lower[..., 2] += z
+            e = np.stack([lower[:, 0], lower[:, 1], q[:, 1], q[:, 0]], 1)
+            h.many(stuff, e if self.s > 0 else e[:, ::-1], uv, tint * 0.6)
+
+    def under(self, h, z, stuff, parts=7):
+        """The boards it is laid on, seen where it is gone and from below."""
+        us = np.linspace(0, self.long, parts + 1)
+        for a, b in zip(us, us[1:]):
+            q = [self.at(np.float64(u), np.float64(v), np.float64(-0.02)) + [0, 0, z] for u, v in ((a, 0), (b, 0), (b, self.run), (a, self.run))]
+            h.face(stuff, q if self.s > 0 else q[::-1])
+
+
 class House:
     def __init__(self, h, rng, w, d, storeys, fine):
         self.h, self.rng, self.w, self.d, self.n, self.fine = h, rng, w, d, storeys, fine
+        self.own = np.random.default_rng(int(abs(h.o[0] * 97 + h.o[1] * 1009)) + 7)  # what is its alone: how its slates lie, its beams, what hangs on it (so that the town stays as it stands)
 
     def wall(self, side, x0, x1, yf, yb):
         """(u along the wall, up, out of it) to the house's own frame, and how long it is."""
@@ -67,6 +152,25 @@ class House:
         """Half a gambrel's outline from its eave to its ridge: (across, up)."""
         return [(w / 2, 0), (w / 2 * 0.74, tall * 0.62), (0, tall)]
 
+    def beams(self, x0, x1, yf, yb, top):
+        """The timbers of a plastered wall: posts from its foot to its eaves between the windows, rails, and a brace here and there."""
+        rng = self.own
+        for side in 'flr':
+            p, long = self.wall(side, x0, x1, yf, yb)
+            n = max(1, int((long - 0.5) / (1.75 if side == 'f' else 2.6)))
+            for k in range(n + 1):
+                u = min(max(long * k / n, 0.1), long - 0.1) + rng.normal(0, 0.03) * (0 < k < n)
+                self.slab('beam', p, u - 0.09, u + 0.09, 3.3, top - 0.05, 0, 0.035 + 0.01 * rng.random())
+            for i in range(1, self.n):
+                z = 3.3 + 2.9 * (i - 1)
+                self.slab('beam', p, 0, long, z + 2.66, z + 2.84, 0, 0.04)
+                for k in range(n):
+                    if rng.random() < 0.3:
+                        a, b = long * (k + 0.06) / n, long * (k + 0.94) / n
+                        a, b = (a, b) if rng.random() < 0.5 else (b, a)
+                        q = [p(a, z + 0.05, 0.03), p(a + 0.16, z + 0.05, 0.03), p(b + 0.08, z + 0.8, 0.03), p(b - 0.08, z + 0.8, 0.03)]
+                        self.h.face('beam', q if a < b else q[::-1])
+
     def build(self, stuff, roof, lit):
         h, rng, w, d = self.h, self.rng, self.w, self.d
         z = 0.0
@@ -95,6 +199,8 @@ class House:
                         ww, hh = (0.95, 1.55) if i else (1.05, 1.5)
                         self.window(p, u, z + 0.85, ww, hh, rng.random() < lit)
             z += tall
+        if stuff == 'plaster' and self.fine:
+            self.beams(x0, x1, yf, yb, z)
         # the roof, its gable to the street
         rise = w * (0.95 + 0.35 * rng.random())
         half = self.gable(x1 - x0 + 0.5, z, rise)
@@ -103,12 +209,27 @@ class House:
         o = 0.42
         inner = [(mid - a * 0.965, b) for a, b in half] + [(mid + a * 0.965, b) for a, b in half[:-1][::-1]]
         h.face(stuff, [(x, yf, z + b * 0.985) for x, b in inner][::-1])
+        sag = (0.1 + 0.3 * self.own.random() ** 2) * (d / 10)
+        laid = {'slate': 'slab', 'tiles': 'tile'}[roof]
+        for s in (-1, 1):
+            for lower, upper in zip(half, half[1:]):
+                slope = Slope(mid, s, yf - o, yb - yf + 2 * o, lower, upper, rise, sag)
+                slope.under(h, z + 0.1, 'wood')
+                slope.lay(h, self.own, z + 0.12, laid, SLATE[self.fine], self.fine == 2)
+        along = np.linspace(0, yb - yf + 2 * o, int((yb - yf) / (0.38 if self.fine else 1.2)) + 2)
+        high = lambda u: z + rise + 0.17 - sag * math.sin(math.pi * u / along[-1])
+        for a, b in zip(along, along[1:]):  # the ridge's own tiles, each over the next one's end
+            jog = self.own.normal(0, 0.012, 2)
+            h.tube(laid, (mid + jog[0], yf - o + a, high(a) + jog[1]), (mid + jog[0], yf - o + b + 0.04, high(b) + jog[1] + 0.012), 0.13, 0.115, 8 if self.fine else 5, False)
+        if self.fine:  # gutters, and the pipe down from each
+            for s in (-1, 1):
+                x = mid + s * (half[0][0] + 0.05)
+                for a, b in zip(along[::4], along[4::4]):
+                    h.tube('iron', (x, yf - o + a, z + 0.02 - 0.03 * math.sin(a)), (x, yf - o + b, z + 0.02 - 0.03 * math.sin(b)), 0.07, 0.07, 6, False)
+                wall = x0 - 0.07 if s < 0 else x1 + 0.07
+                h.tube('iron', (x, yf + 0.3, z), (wall, yf + 0.3, z - 0.5), 0.045, 0.045, 6, False)
+                h.tube('iron', (wall, yf + 0.3, z - 0.5), (wall, yf + 0.3, 0.2), 0.045, 0.045, 6, False)
         for (xa, za), (xb, zb) in zip(prof, prof[1:]):
-            run = math.hypot(xb - xa, zb - za)
-            for lift, back in ((0.14, False), (0.0, True)):
-                q = [(xa, yf - o, z + za + lift), (xa, yb + o, z + za + lift), (xb, yb + o, z + zb + lift), (xb, yf - o, z + zb + lift)]
-                uv = [(0, 0), (yb - yf + 2 * o, 0), (yb - yf + 2 * o, run), (0, run)]
-                h.face(roof, q if back else q[::-1], uv if back else uv[::-1])
             h.face('wood', [(xa, yf - o, z + za - 0.1), (xb, yf - o, z + zb - 0.1), (xb, yf - o, z + zb + 0.16), (xa, yf - o, z + za + 0.16)])
         p, long = self.wall('f', x0, x1, yf, yb)
         for k, up in ((0, 0.12), (1, 0.55)):
@@ -230,10 +351,45 @@ def bridge(h, y, broad=3.2, people=()):
             h.face('stone', q[::turn])
         h.face('flags', [(a * half, -broad / 2, top(a)), (b * half, -broad / 2, top(b)), (b * half, broad / 2, top(b)), (a * half, broad / 2, top(a))])
         h.face('stone', [(a * half, broad / 2, under(a)), (b * half, broad / 2, under(b)), (b * half, -broad / 2, under(b)), (a * half, -broad / 2, under(a))])
-        for yy in (-broad / 2, broad / 2):
-            h.box('stone', a * half, b * half, yy - 0.14, yy + 0.14, top((a + b) / 2) + 0.9, top((a + b) / 2) + 1.02)
+        for yy in (-broad / 2, broad / 2):  # its coping, that goes up and down with it
+            e = [(a * half, top(a) + 0.93), (b * half, top(b) + 0.93), (b * half, top(b) + 1.06), (a * half, top(a) + 1.06)]
+            for o, turn in ((yy - 0.17, 1), (yy + 0.17, -1)):
+                h.face('stone', [(x, o, z) for x, z in e][::turn])
+            h.face('stone', [(e[3][0], yy - 0.17, e[3][1]), (e[2][0], yy - 0.17, e[2][1]), (e[2][0], yy + 0.17, e[2][1]), (e[3][0], yy + 0.17, e[3][1])])
     for t in people:
         person(h, x + t * half, y - broad / 2 + 0.55, top(t), 0.05 * t, 1.72 + 0.12 * math.sin(t * 40))
+
+
+def clutter(h, rng):
+    """What lies about on a quay by night: bollards with a turn of rope, barrels, chests under each other."""
+    for y in np.arange(17, 150, 4.6):
+        for s in (-1, 1):
+            h.layer = layer_of(y)
+            z = STREET + 0.03 * max(0, y - 45) + 0.06
+            edge = canal(y) + s * 6.75
+            if rng.random() < 0.55:
+                h.at(edge, y, z, rng.random() * 6)
+                h.tube('iron', (0, 0, 0), (0, 0, 0.5), 0.13, 0.11, 10)
+                h.tube('iron', (0, 0, 0.5), (0, 0, 0.62), 0.17, 0.15, 10)
+                for k in range(3):
+                    h.tube('rope', (0.15, 0, 0.08 + 0.07 * k), (-0.15, 0.02, 0.1 + 0.07 * k), 0.035, 0.035, 5)
+            at = canal(y) + s * (10.6 + 1.2 * rng.random())
+            pick = rng.random()
+            if pick < 0.3:
+                for k in range(int(1 + 3 * rng.random())):
+                    x, yy = at + 0.7 * rng.normal(), y + 0.8 * rng.normal()
+                    h.at(x, yy, z, rng.random() * 6, (rng.normal(0, 0.03), 0))
+                    for a, b, ra, rb in ((0, 0.16, 0.27, 0.32), (0.16, 0.44, 0.32, 0.345), (0.44, 0.72, 0.345, 0.32), (0.72, 0.88, 0.32, 0.27)):
+                        h.tube('crate', (0, 0, a), (0, 0, b), ra, rb, 14, b > 0.8)
+                    for a in (0.14, 0.72):
+                        h.tube('iron', (0, 0, a), (0, 0, a + 0.05), 0.328, 0.332, 14, False)
+            elif pick < 0.55:
+                for k in range(int(1 + 3 * rng.random())):
+                    w, d, t = 0.45 + 0.4 * rng.random(), 0.4 + 0.3 * rng.random(), 0.35 + 0.35 * rng.random()
+                    h.at(at + 0.75 * rng.normal(), y + 0.7 * rng.normal(), z, rng.normal(0, 0.5))
+                    h.box('crate', -w, w, -d, d, 0, t, 'd')
+                    for q in (-0.9, 0.9):
+                        h.box('crate', q * w - 0.05, q * w + 0.05, -d - 0.02, d + 0.02, 0, t + 0.02, 'd')
 
 
 def boat(h, x, y, yaw, lights):
@@ -268,7 +424,11 @@ def compose(h):
                 for (xa, xb, za, zb) in ((6.4, 12.5, 0, 0.1),) + tuple((12.5 + 14 * k, 26.5 + 14 * k, None, None) for k in range(16)):
                     g = lambda x, y, e, base: e + base if base is not None else ground(x, y) - 0.6
                     q = [(c0 + s * xa, y0, g(c0 + s * xa, y0, e0, za)), (c0 + s * xb, y0, g(c0 + s * xb, y0, e0, zb)), (c1 + s * xb, y1, g(c1 + s * xb, y1, e1, zb)), (c1 + s * xa, y1, g(c1 + s * xa, y1, e1, za))]
-                    h.face('flags', q[::s])
+                    h.face('flags' if za is not None else 'earth', q[::s])
+                    if za is None and xa == 12.5:  # the step between the quay and what lies behind it
+                        edge = [(c0 + s * xa, y0, e0 + 0.1), (c1 + s * xa, y1, e1 + 0.1)]
+                        h.face('stone', [q[0], q[3], edge[1], edge[0]][::s])
+                        h.face('stone', [q[0], q[3], edge[1], edge[0]][::-s])
     # the houses
     stuffs = ['brick', 'plaster', 'stone', 'brick', 'timber']
     y = 29.0
@@ -304,6 +464,7 @@ def compose(h):
                 person(h, canal(y + 5) + s * (7.6 + 2 * rng.random()), y + 5, STREET + 0.03 * max(0, y - 40), rng.normal(0, 0.12))
             if rng.random() < 0.4:
                 tree(h, rng, canal(y + 8) + s * 8.4, y + 8, STREET + 0.03 * max(0, y - 40), 9 + 4 * rng.random())
+    clutter(h, np.random.default_rng(SEED + 1))
     for y, who in ((47, (-0.55, -0.32, -0.05, 0.2, 0.31, 0.62)), (112, (-0.4, -0.1, 0.05, 0.5)), (190, (0.0, 0.3))):
         h.layer = layer_of(y)
         bridge(h, y, 3.2, who)

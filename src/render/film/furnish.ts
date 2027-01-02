@@ -16,6 +16,8 @@ import { placed, sheet, slab, type Kit, type Place } from './setKit';
 export const WALNUT: Rgb = [0.4, 0.25, 0.15];
 export const OAK: Rgb = [0.52, 0.36, 0.21];
 export const BRASS: Rgb = [0.8, 0.6, 0.3];
+/** ...and brass that nobody has polished for forty years. */
+export const DULL_BRASS: Rgb = [0.3, 0.215, 0.11];
 export const IRON: Rgb = [0.3, 0.3, 0.33];
 export const LINEN: Rgb = [0.82, 0.8, 0.76];
 

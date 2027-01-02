@@ -1,5 +1,6 @@
 import { CLOTH_VERT } from './cloth';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
+import { FILM_EYES_FRAG, FILM_EYES_LIGHT, FILM_EYES_WET } from './wetEyes';
 /**
  * World material GLSL (spec §2): Gouraud vertex lighting (ambient, moon, glow), the player's lantern
  * and the world's nearest lamps per pixel with a smooth falloff, PS1 vertex snapping, affine texture wobble (uv·w passed through,
@@ -803,7 +804,9 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #ifdef FIGURE_LIT
   tex = plainMetal(tex);
 #endif
-#ifdef PLAYER_EYES
+#if defined(PLAYER_EYES) && defined(FILM)
+  ${FILM_EYES_FRAG}
+#elif defined(PLAYER_EYES)
   ${PLAYER_EYES_FRAG}
 #elif defined(FIGURE_EYES)
   if (uBlink > 0.0 && vBind.z > 0.015) {
@@ -983,6 +986,8 @@ ${FIGURE_STONE_FRAG}
   }
 #endif
 ${CARVED_FRAG}  vec3 nl = fn, nh = fn; // 2026-12-20: the relief's facet (shaders/relief.ts): its normal unnormalised, n less the slope, which the lantern, the lamps and the moon light it by (a tile keeps its mean; 2026-12-21, the review: each light's share bounded, common.ts turnedShare), and normalised, which their highlights fall by
+#if defined(PLAYER_EYES) && defined(FILM)${FILM_EYES_WET}
+#endif
   float cav = 1.0;
   vec3 grad = vec3(0.0); // (the slope as a gradient on the face: nl is n less it)
   float keyLit = rel.w; // 2026-12-21: the share of the key light the form lets reach this point (shaders/relief.ts reliefMarch)
@@ -1287,6 +1292,8 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
   }
 #ifdef IN_GLASS
   col += glassEdge; // (shaders/common.ts)
+#endif
+#if defined(PLAYER_EYES) && defined(FILM)${FILM_EYES_LIGHT}
 #endif
 #endif
 #if !defined(CREATURE_MODEL) && !defined(FOLIAGE)

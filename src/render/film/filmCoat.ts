@@ -22,7 +22,7 @@ export function coatOf(a: Omit<Actor, 'coat'>): Coat | undefined {
   let was = -Infinity;
   return (time, indoors) => {
     if (time === was) return;
-    const { place, seat, bed } = a;
+    const { place, seat, bed, couch } = a;
     const size = place.scale.x;
     place.updateMatrixWorld(true);
     whole.copy(place.matrixWorld);
@@ -33,8 +33,8 @@ export function coatOf(a: Omit<Actor, 'coat'>): Coat | undefined {
     const floor = seat === undefined ? undefined : place.matrixWorld.elements[13] + seat;
     const ground = bed === undefined ? 0 : place.matrixWorld.elements[13] + bed - a.f.root.matrixWorld.elements[13]; // what he lies on, from where his feet are said to be
     const anew = !(time > was && time - was <= LATE);
-    if (anew) for (let i = SETTLE.steps; i > 0; i--) solve(time - i * SETTLE.each, false, indoors, floor, ground);
-    solve(time, false, indoors, floor, ground);
+    if (anew) for (let i = SETTLE.steps; i > 0; i--) solve(time - i * SETTLE.each, false, indoors, floor, ground, false, couch);
+    solve(time, false, indoors, floor, ground, false, couch);
     was = time;
     if (size === 1) return;
     unsized.copy(place.matrixWorld).invert();

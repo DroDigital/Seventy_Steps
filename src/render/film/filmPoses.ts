@@ -21,7 +21,8 @@ const REST: Omit<PoseInput, 'time'> = { move: null, def: undefined, frame: 0, sp
 export function rest(a: Actor, time: number, more: Partial<PoseInput> = {}): Figure {
   pose(a.f, { ...REST, time, weapon: 'none', ...more });
   lids(a, 0);
-  a.seat = a.bed = a.hangs = a.laps = undefined;
+  a.f.skin?.gaze?.set(0, 0);
+  a.seat = a.bed = a.couch = a.hangs = a.laps = undefined;
   for (const side of ['R', 'L'] as const) {
     a.hands[side].shape('loose');
     if (a.shoulders) armOf(a.f, side)[0].position.copy(a.shoulders[side]);

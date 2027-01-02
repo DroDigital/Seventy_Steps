@@ -19,7 +19,8 @@ const LEAVES: Rgb = [0.78, 0.7, 0.54];
 const SPINES = 16; // to the picture's breadth
 const TILE = 1 / SPINES;
 
-interface Book {
+/** How a book is bound, metres. */
+export interface Book {
   thick: number;
   tall: number;
   deep: number;
@@ -88,6 +89,35 @@ function bind(covers: Sheaf, leaves: Sheaf, b: Book, at: THREE.Matrix4): void {
   const top = h - 0.0045;
   leaves.quad([put(V(board, top, -0.003)), put(V(w - board, top, -0.003)), put(V(w - board, top, -d + 0.004)), put(V(board, top, -d + 0.004))],
     Array.from({ length: 4 }, () => way(V(0, 1, 0))), [[0, 0], [w, 0], [w, d], [0, d]], LEAVES);
+}
+
+const GATHERINGS = 11;
+/** One old volume laid flat somewhere, `p` the middle of what it lies on: its back toward +z, its head toward +x, and its leaves seen on the other three sides: sewn in gatherings none of which was cut
+ *  quite like the next, brown with the years and browner outward, between two boards that stand over them. */
+export function volume(kit: Kit, p: Place, b: Book): void {
+  const { thick: w, tall: h, deep: d, dye } = b;
+  const [covers, leaves, rng] = [new Sheaf(), new Sheaf(), createRng(5)];
+  const flat = new THREE.Matrix4().makeRotationZ(-Math.PI / 2).premultiply(new THREE.Matrix4().makeTranslation(-h / 2, w, d / 2));
+  bind(covers, leaves, b, flat);
+  const turn = new THREE.Matrix3().getNormalMatrix(flat);
+  const side = (by: Sheaf, n: THREE.Vector3, corners: readonly THREE.Vector3[], uv: readonly (readonly [number, number])[], c: Rgb): void =>
+    by.quad(corners.map((at) => at.applyMatrix4(flat)), corners.map(() => n.clone().applyMatrix3(turn).normalize()), uv, c);
+  /** From `x0` to `x1` of its thickness, along the edge before its leaves' ends and along its foot, `back` from where the boards end. */
+  const round = (by: Sheaf, x0: number, x1: number, back: number, uv: (long: number) => readonly (readonly [number, number])[], c: Rgb): void => {
+    side(by, V(0, 0, -1), [V(x0, back, -d + back), V(x0, h - back, -d + back), V(x1, h - back, -d + back), V(x1, back, -d + back)], uv(h), c);
+    side(by, V(0, -1, 0), [V(x0, back, -0.003), V(x0, back, -d + back), V(x1, back, -d + back), V(x1, back, -0.003)], uv(d), c);
+  };
+  const board = Math.min(0.0032, w * 0.16); // (as `bind` has it)
+  const u = b.spine * TILE;
+  for (const x of [0, w - board]) round(covers, x, x + board, 0, () => [[u + 0.012, 0.4], [u + 0.05, 0.4], [u + 0.05, 0.42], [u + 0.012, 0.42]], [dye[0] * 1.1, dye[1] * 1.1, dye[2] * 1.1]);
+  const each = (w - 2 * board) / GATHERINGS;
+  for (let i = 0; i < GATHERINGS; i++) {
+    const aged = (0.3 + 0.3 * rng()) * (1 - 0.35 * Math.abs((2 * i + 1) / GATHERINGS - 1));
+    const x = board + i * each;
+    round(leaves, x, x + each, 0.0045 + 0.002 * rng(), (long) => [[0, x], [long, x], [long, x + each], [0, x + each]], [LEAVES[0] * aged, LEAVES[1] * aged * 0.88, LEAVES[2] * aged * 0.7]);
+  }
+  kit.put('spines', p, covers.piece());
+  kit.put('paper', p, leaves.piece());
 }
 
 /** Where on the wall no book is to catch the eye: how far along, and how high its shelf is. */

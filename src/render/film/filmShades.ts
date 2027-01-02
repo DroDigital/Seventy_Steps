@@ -51,7 +51,7 @@ export function createFilmShades(ground: FilmGround): FilmShades {
   const face = createPass(FACING_FRAG, { ...view });
   const around = createPass(OPEN_FRAG, { ...view, ...eye, tFacing, uRoom: value(new THREE.Vector3(...FILM_LIGHTING.shade.room)), tGround: value(ground.shade), uGroundFrom: value(ground.from), uGround: value(new THREE.Vector3(0, FILM_GROUND.tall, FILM_GROUND.strength)) });
   const lights = createPass(LIT_FRAG, {
-    ...view, ...eye, ...mapsRead, tFacing, uHood: mapHoods, uLampSet: value(new THREE.Vector3(lamps.bias, lamps.offset, lamps.breadth)), uLightDir: w.uLightDir,
+    ...view, ...eye, ...mapsRead, tFacing, uHood: mapHoods, uLampSet: value(new THREE.Vector2(lamps.bias, lamps.offset)), uLightDir: w.uLightDir,
     uSun: value(new THREE.Vector4(2 * sun.range, 2 * sun.far.range, sun.depth - 1, broad)), uTouch: value(new THREE.Vector2(...touch)),
   });
   const calm = createPass(CALM_FRAG, { ...view, tFacing, tFrom: value<THREE.Texture | null>(null), uStep: value(1) });

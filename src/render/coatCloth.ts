@@ -78,6 +78,7 @@ export interface CoatFrame {
   time: number;
   striking?: boolean;
   seat?: CoatSeat; // when he sits; `floor` is then the cushion
+  bed?: CoatBed; // when he lies on what is no broader than a bench; `floor` is then its top
 }
 
 /** How his coat lies as he sits: its front along his thighs, its tails under him, and what is past the seat's front edge falling before his shins. */
@@ -92,6 +93,18 @@ export interface CoatSeat {
   edge: [number, number, number, number];
   drop: number;
 }
+
+/** What he lies on where that ends beside him (2027-01-02: a bench, over whose edge a skirt of his coat has slipped): a point of its middle line and the way across it, level (x, z); half as wide as it is; and how
+ *  far under its top the cloth may hang past it. */
+export interface CoatBed {
+  at: readonly [x: number, z: number];
+  across: readonly [x: number, z: number];
+  half: number;
+  drop: number;
+  /** How far the right front of the coat is thrown open, 0 to 1: it lies out over that edge then, and nothing draws it shut. */
+  open: number;
+}
+const BEDDED = { droop: 0.25, apart: 1.1 }; // the share of `COAT.droop` that holds where he lies: cloth sinks between his legs, and does not stand off along them; and the metres his fronts may part when they are thrown open
 
 /** A cloth cut to `rest` (each node's place as he stands: xyz by sheet, column, node; his hips' middle at x = z = 0). */
 export function createCoat(rest: Float32Array): CoatCloth {
@@ -252,16 +265,17 @@ function shutFront(p: Float32Array, over: number): void {
   }
 }
 
-function constrain(c: CoatCloth, fall: readonly [number, number, number], seat?: CoatSeat): void {
+function constrain(c: CoatCloth, fall: readonly [number, number, number], seat?: CoatSeat, bed?: CoatBed): void {
   const { p, down, across, home } = c;
   const [fx, fy, fz] = fall;
+  const droop = bed ? BEDDED.droop : 1;
   for (let i = 0; i < POINTS; i++) {
     const k = i % NODES;
     if (k + 1 < NODES) {
       const a = 3 * i;
       const lap = seat ? seat.lap[i + 1] : 0, one = lap ? 1 / Math.sqrt(1 + lap * lap) : 1; // (in his lap it falls ahead as well as down, and never back over itself)
       const x = (fx + (lap && lap * seat!.edge[2])) * one, y = fy * one, z = (fz + (lap && lap * seat!.edge[3])) * one;
-      const short = COAT.droop[k] * down[i] - ((p[a + 3] - p[a]) * x + (p[a + 4] - p[a + 1]) * y + (p[a + 5] - p[a + 2]) * z);
+      const short = droop * COAT.droop[k] * down[i] - ((p[a + 3] - p[a]) * x + (p[a + 4] - p[a + 1]) * y + (p[a + 5] - p[a + 2]) * z);
       if (short > 0) {
         p[a + 3] += x * short;
         p[a + 4] += y * short;
@@ -273,10 +287,10 @@ function constrain(c: CoatCloth, fall: readonly [number, number, number], seat?:
   }
   // buttoned in front as far as the hips, and free below but for the reach of the cloth; sewn behind down to the vent
   for (let k = 1; k < NODES; k++) {
-    hold(p, SHEET - NODES + k, SHEET + k, 1, 0.055 + (COAT.reach * (k - 1)) / (NODES - 2), 0, 0.6);
+    hold(p, SHEET - NODES + k, SHEET + k, 1, 0.055 + ((COAT.reach + BEDDED.apart * (bed?.open ?? 0)) * (k - 1)) / (NODES - 2), 0, 0.6);
     if (k < 3) hold(p, k, POINTS - NODES + k, 1, 0.012, 0, 0.8);
   }
-  if (!seat) {
+  if (!seat && !bed?.open) {
     shutFront(p, COAT.shut[0] * c.shut * c.ease * c.ease);
     layLaps(p, before);
   }
@@ -311,6 +325,43 @@ function constrain(c: CoatCloth, fall: readonly [number, number, number], seat?:
   if (hung) layUnder(p);
 }
 
+/** How far a point is over the edge of what he lies on, metres (less than nothing: so far within it), by `side` (1 or -1) of its middle line. */
+const besides = ({ at, across, half }: CoatBed, x: number, z: number, side: number): number => side * ((x - at[0]) * across[0] + (z - at[1]) * across[1]) - half;
+/** Which side of it a point is on. */
+const sideOf = ({ at, across }: CoatBed, x: number, z: number): number => ((x - at[0]) * across[0] + (z - at[1]) * across[1] < 0 ? -1 : 1);
+
+/** The cloth kept out of a bench he lies on where it goes over its edge: what is between two nodes of it, one on the top and one hanging, is straight, and would cut the corner off. */
+function overEdge(p: Float32Array, bed: CoatBed, top: number, across: Float32Array): void {
+  for (let i = 0; i < POINTS; i++) {
+    const k = i % NODES;
+    for (let to = 0; to < 2; to++) {
+      const j = to ? i + NODES : i + 1;
+      if (to ? !across[i] || !k : k + 1 === NODES) continue;
+      const a = 3 * i, b = 3 * j;
+      for (let n = 1; n < 4; n++) {
+        const u = n / 4, w = 1 - u;
+        const x = p[a] * w + p[b] * u, y = p[a + 1] * w + p[b + 1] * u, z = p[a + 2] * w + p[b + 2] * u;
+        const side = sideOf(bed, x, z);
+        const [deep, out] = [top - y, -besides(bed, x, z, side)];
+        if (deep <= 0 || out <= 0) continue;
+        const [wa, wb] = [k ? w : 0, u];
+        const share = wa * wa + wb * wb;
+        if (share < 0.05) continue;
+        const by = Math.min(deep, out, 0.03) / share;
+        const [gx, gy, gz] = deep < out ? [0, by, 0] : [side * bed.across[0] * by, 0, side * bed.across[1] * by];
+        for (const [q, s] of [[a, wa], [b, wb]] as const) {
+          p[q] += gx * s;
+          p[q + 1] += gy * s;
+          p[q + 2] += gz * s;
+          before[q] += gx * s;
+          before[q + 1] += gy * s;
+          before[q + 2] += gz * s;
+        }
+      }
+    }
+  }
+}
+
 /** Metres a node is past the seat's front edge. */
 const ahead = ({ edge }: CoatSeat, p: Float32Array, a: number): number => (p[a] - edge[0]) * edge[2] + (p[a + 2] - edge[1]) * edge[3];
 
@@ -342,7 +393,7 @@ export function carryCoat(c: CoatCloth, f: CoatFrame): void {
 /** One frame of `dt` seconds. */
 export function stepCoat(c: CoatCloth, f: CoatFrame, dt: number, calm = 1): void {
   const { p, v, pin, hips, down } = c;
-  const { seat } = f;
+  const { seat, bed } = f;
   hung = !!f.hangs;
   if (f.hangs && !c.hangs[4]) c.hangs.set(f.hangs); // (hung on him this moment)
   pressedTo = COAT.deep[f.striking ? 1 : 0];
@@ -419,7 +470,8 @@ export function stepCoat(c: CoatCloth, f: CoatFrame, dt: number, calm = 1): void
       }
       for (let k = 0; k < COAT.passes; k++) shove(p, a, deep);
     }
-    for (let pass = 0; pass < COAT.passes; pass++) constrain(c, f.fall, seat);
+    for (let pass = 0; pass < COAT.passes; pass++) constrain(c, f.fall, seat, bed);
+    if (bed) overEdge(p, bed, f.floor, c.across);
     if (!seat)
       for (let i = 0; i < POINTS; i++) {
         const a = 3 * i;
@@ -438,8 +490,14 @@ export function stepCoat(c: CoatCloth, f: CoatFrame, dt: number, calm = 1): void
     for (let i = 0; i < POINTS; i++) {
       const a = 3 * i;
       if (!(i % NODES)) continue;
-      if (p[a + 1] < f.floor) {
-        const past = seat ? ahead(seat, p, a) : 0;
+      const side = bed ? sideOf(bed, p[a], p[a + 2]) : 0;
+      const past = bed ? besides(bed, p[a], p[a + 2], side) : seat ? ahead(seat, p, a) : 0;
+      if (bed && past > p[a + 1] - f.floor) { // over its edge, or nearer to coming out there than up through its top
+        const over = Math.min(0, past);
+        p[a] -= over * side * bed.across[0];
+        p[a + 2] -= over * side * bed.across[1];
+        p[a + 1] = Math.max(p[a + 1], f.floor - bed.drop);
+      } else if (p[a + 1] < f.floor) {
         if (seat && (past > p[a + 1] - f.floor || ahead(seat, target, a) > 0)) { // before the seat, nearer to coming out there than up through the cushion, or cut to hang there
           const over = Math.min(0, Math.max(past, -COAT.through));
           p[a] -= over * seat.edge[2];

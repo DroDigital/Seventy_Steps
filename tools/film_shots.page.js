@@ -42,7 +42,7 @@ export async function startFilmLab() {
       const now = film ? filmAt(film, t) : { scene: find(id).scene, t, ending: null };
       for (const scene of [now.ending?.scene, now.scene]) if (scene) await ready(scene.id);
       const t0 = performance.now();
-      for (const back of [0.05, 0]) stage.draw(now.scene, Math.max(0, now.t - back), 0, now.ending && { ...now.ending, t: now.ending.t - back });
+      for (const back of [0.05, 0]) stage.draw(now.scene, Math.max(0, now.t - back), 1, now.ending && { ...now.ending, t: now.ending.t - back });
       return { ms: Math.round(performance.now() - t0), calls: pipeline.renderer.info.render.calls, png: pipeline.shot().toDataURL('image/png') };
     },
   };

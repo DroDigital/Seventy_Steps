@@ -158,6 +158,8 @@ uniform vec3 uCool; // over the shadows...
 uniform vec3 uWarm; // ...and over the lights
 uniform vec3 uStock; // halation, glare, colour density
 uniform vec3 uEven; // the light over the whole of the picture that is kept, how much each part's own is brought out, and the level it is evened to
+uniform vec3 uSwell; // where in the picture a light swells, and how far it has (0..1)
+const vec3 WHITE = vec3(0.957, 0.937, 0.878); // what it ends in: the player's own fade goes on from there (ui/cinemaUi.ts)
 
 float shoulder(float c) {
   const float FROM = 0.5;
@@ -188,6 +190,16 @@ void main() {
   float about = g.x * l + g.y;
   c *= exp2((about - uEven.z) * (uEven.x - 1.0) + (l - about) * (uEven.y - 1.0));
 
+  // A light that swells until it is all there is: what shines creeps over the edges of what stands before it, and then everything about the place where it stands is white, farther and farther out.
+  float swollen = 0.0;
+  if (uSwell.z > 0.0) {
+    float k = uSwell.z, off = length((uv - uSwell.xy) * vec2(uRes.x / uRes.y, 1.0));
+    float over = smoothstep(0.5, 1.03, k);
+    c += texture(tGlare, uv).rgb * 0.5 * k;
+    c += vec3(1.0, 1.0, 0.95) * smoothstep(0.0, 0.3, k) * min(exp((1.7 * over * over - 0.3 - off) / (0.09 + 0.12 * over)), 8.0);
+    swollen = smoothstep(0.9, 1.0, k);
+  }
+
   // 3. The print: the scene's inks by a share, the brightness the player asked for, exposure, a curve about its middle, and a shoulder, mostly by the brightest colour, so that skin in the
   // sun stays skin.
   vec3 p = shownOf(c);
@@ -205,6 +217,7 @@ void main() {
   float strong = max(max(p.r, p.g), p.b) - min(min(p.r, p.g), p.b);
   p *= 1.0 - uStock.z * strong * strong;
   p *= mix(uCool, uWarm, smoothstep(0.03, 0.5, lum));
+  p = mix(p, WHITE, swollen);
   gl_FragColor = vec4(p, dot(p, LUMA));
 }
 `;

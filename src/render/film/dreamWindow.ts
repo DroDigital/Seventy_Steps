@@ -4,9 +4,10 @@
  */
 
 import * as THREE from 'three';
+import { swellAt } from '../../data/film';
 import { worldUniforms } from '../worldMaterial';
 import type { FilmLight } from './filmLight';
-import { BRASS } from './furnish';
+import { DULL_BRASS, WALNUT } from './furnish';
 import type { Moment } from './filmSet';
 import { matteView } from './matteView';
 import { muslin } from './muslin';
@@ -16,6 +17,9 @@ import { createKit, sash, slab, type Opening } from './setKit';
 /** The way to the dream's moon, and its radius. */
 export const DREAM_MOON = [0.05, 0.27, -1, 0.12] as const;
 const DEEP = 0.34; // how far into the wall the window stands
+const LIES = 0.004; // metres a board of its own lies over the sill that the room has there
+/** How high the sill is that hands lie on there. */
+export const DREAM_SILL = WINDOWS[1].sill + LIES;
 
 export interface DreamWindow {
   readonly root: THREE.Group;
@@ -33,7 +37,7 @@ function leaf(wide: number, o: Opening, s: 1 | -1): { wood: THREE.BufferGeometry
     const y = foot + ((head - foot) * j) / 5;
     wood.push(piece(0, wide, y - bar / 2, y + bar / 2, 0.016));
   }
-  return { wood, brass: slab(s * (wide - 0.05), s * (wide - 0.03), 2.35, 2.55, 0.024, 0.06, BRASS) };
+  return { wood, brass: slab(s * (wide - 0.05), s * (wide - 0.03), 2.35, 2.55, 0.024, 0.06, DULL_BRASS) };
 }
 
 export function dreamWindow(parent: THREE.Object3D): DreamWindow {
@@ -50,6 +54,8 @@ export function dreamWindow(parent: THREE.Object3D): DreamWindow {
     kit.put('polish', { x, z: BACK - DEEP + 0.03, yaw }, ...wood);
     kit.put('metal', { x, z: BACK - DEEP + 0.03, yaw }, brass);
   }
+  kit.put('polish', { z: BACK }, slab(l - 0.1, r + 0.1, o.sill - 0.06, DREAM_SILL, -DEEP + 0.05, 0.164, WALNUT)); // its sill is wood as far as the leaves, and past them stone that is never dry
+  kit.put('trodden', { z: BACK }, slab(l - 0.1, r + 0.1, o.sill - 0.1, DREAM_SILL - 0.001, -DEEP - 0.24, -DEEP + 0.05, [0.15, 0.155, 0.15]));
   kit.build();
 
   const view = matteView('town', [0, 2.5, BACK], DREAM_MOON);
@@ -64,7 +70,7 @@ export function dreamWindow(parent: THREE.Object3D): DreamWindow {
   return {
     root,
     tick(m, light, wake, stir) {
-      view.tick(m.time, wake, stir);
+      view.tick(m.time, wake, stir, swellAt(m.scene, m.t));
       sheer.lay(m.scene.id, m.t);
       shared.uMoonTo.value.set(...light.sun.to);
       shared.uMoonTone.value.set(...light.sun.tone);

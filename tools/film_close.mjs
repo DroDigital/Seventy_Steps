@@ -21,7 +21,7 @@ for (const spec of scenes) {
   const [id, span] = spec.split('@');
   cells.push(...await page.evaluate(async ({ id, span, every, of, from, zoom, up, most }) => {
     const { FILMS } = await import('/src/data/films.ts');
-    const { shotAt, lengthOf } = await import('/src/data/film.ts');
+    const { shotAt, lengthOf, lensOf } = await import('/src/data/film.ts');
     const scene = Object.values(FILMS).flatMap((f) => f.scenes).find((s) => s.id === id);
     const { stage, sets, pipeline } = window.lab;
     await stage.prepare({ id, scenes: [scene] });
@@ -34,9 +34,7 @@ for (const spec of scenes) {
       for (const back of [0.05, 0]) stage.draw(scene, Math.max(0, t - back), 0);
       const { index } = shotAt(scene, t);
       const shot = scene.shots[index];
-      const part = Math.min(1, Math.max(0, (t - scene.shots.slice(0, index).reduce((sum, s) => sum + s.dur, 0)) / shot.dur));
-      const mix = (a, b = a) => a.map((x, i) => x + (b[i] - x) * part);
-      const [eye, at] = [mix(shot.eye, shot.eyeTo), mix(shot.at, shot.atTo)];
+      const { eye, at, fov } = lensOf(scene, t, 0);
       const away = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
       const looks = at.map((x, i) => (x - eye[i]) / away(at, eye));
       const wanted = [];
@@ -53,7 +51,7 @@ for (const spec of scenes) {
           }
           const far = away(p, eye);
           const ahead = looks.reduce((sum, x, i) => sum + x * (p[i] - eye[i]), 0) / far;
-          if (far < most && ahead > Math.cos(((shot.fov * 1.25) * Math.PI) / 180)) wanted.push({ who: a.who, name, p, far });
+          if (far < most && ahead > Math.cos(((fov * 1.25) * Math.PI) / 180)) wanted.push({ who: a.who, name, p, far });
         } else o.children.forEach(people);
       })(sets[shot.set ?? scene.set].root);
       for (const { who, name, p, far } of wanted) {
@@ -63,7 +61,7 @@ for (const spec of scenes) {
         if (from === 'below') way = [way[0] * 0.8, -0.5, way[2] * 0.8];
         if (from === 'side') way = [way[2], way[1] + 0.25, -way[0]];
         const l = Math.hypot(...way);
-        const mine = { ...shot, eye: p.map((x, i) => x + (way[i] / l) * off), at: p, eyeTo: undefined, atTo: undefined, fovTo: undefined, roll: 0, rollTo: 0, sharp: undefined, sharpTo: undefined, open: 0.05, sway: 0, fov: 30 / zoom, light: (shot.light ?? 1) * 1.8 };
+        const mine = { ...shot, eye: p.map((x, i) => x + (way[i] / l) * off), at: p, through: undefined, eyeBy: undefined, atBy: undefined, eyeTo: undefined, atTo: undefined, fovTo: undefined, roll: 0, rollTo: 0, sharp: undefined, sharpTo: undefined, open: 0.05, sway: 0, fov: 30 / zoom, light: (shot.light ?? 1) * 1.8 };
         stage.draw({ ...scene, shots: scene.shots.map((s, i) => (i === index ? mine : s)) }, t, 0);
         draw.drawImage(pipeline.shot(), 0, 0, 960, 540);
         found.push({ name: `${id} ${t.toFixed(1)} ${who} ${name}`, png: small.toDataURL('image/jpeg', 0.9) });

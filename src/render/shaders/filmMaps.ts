@@ -5,6 +5,7 @@ uniform sampler2D uLampMap[3]; // what each of the three lamps sees, and how it 
 uniform mat4 uLampView[3];
 uniform mat4 uLampProj[3];
 uniform vec4 uLampInfo[3]; // ...near, far, a point, and what it is (0: no lamp; 1: a lamp; 2: a beam, and there is no light of it beside its map)
+uniform vec3 uLampBroad; // how broad each is, metres: so soft are the edges of its shadows
 uniform vec3 uHood[3]; // the shade over each: the cosines its light ends between, and what comes through (render/film/filmLight.ts, lampHoods)
 uniform sampler2D uSunMap; // the sun's two: what is looked at, and the whole of the room...
 uniform sampler2D uSunFarMap;

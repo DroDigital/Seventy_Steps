@@ -22,6 +22,7 @@ import { detailed, filmed, grained } from './fine';
 import { fallsAt, type Falling } from './elbowTrack';
 import { castsAsItIs } from './filmShadow';
 import { measured } from './girth';
+import type { CoatBed } from '../coatCloth';
 import { coatOf, type Coat } from './filmCoat';
 import type { Moment } from './filmSet';
 
@@ -39,6 +40,7 @@ export interface Actor {
   shut: number; // how far the eyes are (filmPoses.ts `lids`)
   seat?: number; // the height of what they sit on, while they do
   bed?: number; // ...or of what they lie on
+  couch?: CoatBed; // and where that ends beside them, if their coat goes over its edge (the investigator's: filmCoat.ts)
   table?: Table; // what their elbows lie on, and do not go through
   hangs?: Partial<Record<Side, boolean>>; // which of their arms have nothing to do (filmPoses.ts `hang`)
   laps?: Partial<Record<Side, readonly [down: number, over: number]>>; // and which hands lie on a thigh, and where (`onThigh`)

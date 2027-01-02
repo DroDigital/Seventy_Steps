@@ -25,7 +25,9 @@ uniform vec4 uMoon; // the way to it, and its radius (radians)
 uniform float uTime;
 uniform float uWake; // how much of the town has lit its windows
 uniform float uStir; // how plainly what stands behind it is seen
+uniform float uSwell; // how far the moon has swollen over all of it: its light runs from the hill to us, along the water first
 uniform float uGain;
+uniform vec4 uSmoke[6]; // the chimneys that smoke: where each ends, and a number of its own
 
 float hash1(float x) { return fract(sin(x * 91.3458) * 47453.5453); }
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -44,6 +46,10 @@ float fbm(vec2 p) {
   }
   return sum;
 }
+
+// As the moon swells the sky is white about her, farther and farther out, and what stands before it is black on it.
+float whiteAt(float off) { return uSwell <= 0.0 ? 0.0 : smoothstep(0.0, 0.16, uSwell) * min(exp((1.5 * uSwell * uSwell - 0.02 - off) / (0.05 + 0.16 * uSwell)), 1.0); }
+const vec3 BLAZE = vec3(1.35, 1.42, 1.32);
 
 // The light the air takes from the moon, that way.
 vec3 airOf(vec3 dir, float off) {
@@ -84,16 +90,47 @@ vec3 skyOf(vec3 dir) {
   vec3 side = normalize(cross(vec3(0, 1, 0), uMoon.xyz)), top = cross(uMoon.xyz, side);
   vec2 on = vec2(-dot(dir, side), -dot(dir, top)) / sin(uMoon.w);
   float disc = smoothstep(1.0, 0.985, length(on));
-  c = mix(c, texture(tMoon, on * 0.4985 + 0.5).rgb * vec3(1.06, 1.12, 0.96), disc);
+  c = mix(c, texture(tMoon, on * 0.4985 + 0.5).rgb * vec3(1.06, 1.12, 0.96) * (1.0 + 9.0 * uSwell), disc);
   // what stands there, in the farthest air
   float shut = standing(dir) * uStir;
-  c = mix(c, airOf(dir, off) * 0.4 + vec3(0.003, 0.009, 0.012), shut * 0.95);
+  float white = whiteAt(off);
   // banks of cloud, their edges lit where the moon is behind them
   vec2 p = dir.xz / max(dir.y + 0.24, 0.05);
   float thick = fbm(p * vec2(1.25, 2.6) + vec2(uTime * 0.012, 0.0));
   float bank = smoothstep(0.5, 0.72, thick);
   vec3 lit = airOf(dir, off) * 0.55 + vec3(0.62, 0.74, 0.62) * exp(-off * 6.5) * smoothstep(0.8, 0.5, thick);
-  return mix(c, lit, bank * 0.8 * smoothstep(-0.02, 0.1, dir.y));
+  float cloud = bank * 0.8 * smoothstep(-0.02, 0.1, dir.y);
+  c = mix(c, BLAZE, white);
+  c = mix(c, airOf(dir, off) * 0.4 + vec3(0.003, 0.009, 0.012), shut * 0.95);
+  return mix(c, mix(lit, BLAZE * 0.8, white * 0.9), cloud);
+}
+
+// The smoke of some of its chimneys: it goes up, leans with the night wind and frays, and has the moon's light in it.
+float smokeOf(vec4 top, vec3 dir) {
+  vec3 p = cameraPosition + dir * ((top.z - cameraPosition.z) / dir.z);
+  float h = p.y - top.y;
+  if (h < 0.0 || h > 18.0) return 0.0;
+  float t = uTime * 1.1 + top.w * 37.0, wide = 0.2 + 0.15 * h;
+  float off = (p.x - top.x - 0.4 * h - 0.022 * h * h * (1.0 + 0.4 * sin(uTime * 0.35 + top.w * 5.0))) / wide;
+  off += 0.9 * (noise2(vec2(h * 0.34 - t * 0.5, top.w * 11.0)) - 0.5) * smoothstep(0.0, 3.0, h);
+  if (abs(off) > 2.0) return 0.0;
+  float puff = 0.62 * noise2(vec2(off * 1.2 + top.w * 9.0, h * 0.62 - t)) + 0.38 * noise2(vec2(off * 2.9 - top.w, h * 1.5 - t * 1.6));
+  return smoothstep(0.24, 0.72, puff + 0.3 * exp(-h)) * exp(-1.3 * off * off) * smoothstep(0.0, 0.3, h) * exp(-h / 7.5);
+}
+vec3 smoking(vec3 c, int from, int to, vec3 dir) {
+  float off = acos(clamp(dot(dir, uMoon.xyz), -1.0, 1.0));
+  for (int i = from; i < to; i++) c = mix(c, airOf(dir, off) * 2.4 + vec3(0.03, 0.042, 0.045), 0.8 * smokeOf(uSmoke[i], dir));
+  return c;
+}
+
+// The moon on water that moves, 'on' it so far across and away: short strokes along its ripples, fewer where less of her light lies.
+const float WATER = 15.0; // metres under where the view was taken from (tools/film/matte/town.py)
+float glintAt(vec2 on, float light) {
+  float ripple = mix(0.5, noise2(on * vec2(1.7, 5.2) + vec2(0.25, 1.3) * uTime), smoothstep(110.0, 40.0, on.y));
+  float fine = mix(0.5, noise2(on * vec2(4.6, 13.0) + vec2(-0.6, 2.2) * uTime), smoothstep(50.0, 20.0, on.y));
+  float high = 0.4 * noise2(on * vec2(0.5, 1.3) + vec2(0.0, 0.5) * uTime) + 0.35 * ripple + 0.25 * fine;
+  float from = mix(0.64, 0.47, smoothstep(0.03, 0.5, light));
+  return smoothstep(from, from + 0.09, high);
 }
 
 // One layer before all that has been laid behind it.
@@ -109,14 +146,24 @@ vec3 laid(vec3 behind, sampler2D lit, sampler2D data, vec4 how, vec3 dir, float 
   float d = mix(how.y, how.z, told.b);
   float wet = step(0.05, whose) * step(whose, 0.17);
   float ripple = noise2(vec2(k.x * d * 0.9, d * 0.35 + uTime * 0.8)) - 0.5 + 0.6 * (noise2(vec2(k.x * d * 2.7 + 9.0, d * 0.9 - uTime * 1.3)) - 0.5);
-  vec4 c = texture(lit, clamp(uv + wet * vec2(0.12, 0.6) * ripple / d, 0.001, 0.999));
+  vec4 c = texture(lit, clamp(uv + wet * vec2(0.12, 0.6) * ripple / d, 0.001, 0.999), -0.8); // (as sharp as it was painted)
   vec3 col = c.rgb * uGain;
+  col.b = min(col.b, 1.3 * max(col.r, col.g) + 0.003); // (slates by night are grey, and no blue of their own)
+  if (wet > 0.5) col *= 0.07 + 1.3 * glintAt(vec2(k.x, 1.0) * (WATER / max(-k.y, 0.03)), dot(col, vec3(0.3, 0.6, 0.1)));
+  col *= mix(1.0, 0.4, smoothstep(0.4, 0.95, abs(k.x))); // (to the sides it is lost in the dark)
   col /= 1.0 + 0.55 * max(max(col.r, col.g), col.b); // (the moon on a wet street is no snow)
+  // the moon's light as it swells: it has come so far toward us, along the water first; what it lay on already blazes, and what faces us is dark against it
+  float away = clamp(log(d / 8.0) / 4.4, 0.0, 1.0), come = smoothstep(0.0, 0.3, uSwell * 1.5 - 0.85 * (1.0 - away));
+  float pale = dot(col, vec3(0.3, 0.6, 0.1));
+  col = mix(col, vec3(0.95, 1.0, 0.95) * pale, 0.7 * come) * (1.0 + (0.1 + 6.0 * smoothstep(0.24, 0.6, pale) + 16.0 * wet) * come);
   // whose window it is, and whether anyone has lit it yet
   float lamp = step(0.2, whose), when = hash1(floor(whose * 63.0 + 0.5) + seed * 17.0);
   float since = (uWake * 1.12 - when) * 12.0;
   float on = lamp * smoothstep(0.0, 0.35, since) * (since < 2.0 ? 0.55 + 0.45 * step(0.35, noise2(vec2(uTime * 14.0, when * 50.0))) : 1.0) * (0.92 + 0.08 * sin(uTime * (2.0 + 3.0 * when) + when * 40.0));
   vec3 tone = hash1(when * 71.0 + 5.0) < 0.74 ? vec3(1.0, 0.56, 0.19) : vec3(0.42, 0.95, 0.5);
+  float burst = smoothstep(0.0, 0.12, uSwell * 1.6 - 0.8 * (1.0 - away) - 0.35 * when); // (and one window after another is white with it)
+  tone = mix(tone, vec3(1.0, 0.98, 0.92), burst) * (1.0 + 5.0 * burst);
+  on = max(on, lamp * burst);
   col += tone * (0.9 + 0.9 * hash1(when * 13.0)) * told.r * on;
   float spill = 0.6 * textureLod(data, uv, 3.6).r + 0.9 * textureLod(data, uv, 5.2).r; // what the windows lay on the walls about them, and on the air
   col += vec3(1.0, 0.48, 0.15) * spill * uWake * (0.4 + 2.2 * c.rgb) * c.a;
@@ -126,7 +173,8 @@ vec3 laid(vec3 behind, sampler2D lit, sampler2D data, vec4 how, vec3 dir, float 
   float drift = 0.45 + 1.1 * fbm(vec2(at.x * 0.045 + uTime * 0.05 + seed * 5.0, at.y * 0.11 - uTime * 0.012 + seed));
   float mist = 1.0 - exp(-d * how.w * (0.0026 + 0.0085 * low * drift));
   float off = acos(clamp(dot(dir, uMoon.xyz), -1.0, 1.0));
-  vec3 air = airOf(dir, off) * (0.6 + 0.6 * drift) + vec3(0.06, 0.03, 0.011) * uWake * low;
+  vec3 air = airOf(dir, off) * (0.6 + 0.6 * drift) + (vec3(0.03, 0.015, 0.006) + vec3(0.9, 0.45, 0.15) * spill) * uWake * low;
+  air = mix(air, BLAZE * 0.7, 0.8 * whiteAt(off));
   col = mix(col, air + tone * told.r * on * 0.25, mist);
   return mix(behind, col, c.a * edge.x * edge.y);
 }
@@ -140,8 +188,8 @@ void main() {
   vec3 c = skyOf(dir);
   c = laid(c, tLitD, tDataD, uLayers[3], dir, 4.0);
   c = laid(c, tLitC, tDataC, uLayers[2], dir, 3.0);
-  c = laid(c, tLitB, tDataB, uLayers[1], dir, 2.0);
-  c = laid(c, tLitA, tDataA, uLayers[0], dir, 1.0);
+  c = smoking(laid(c, tLitB, tDataB, uLayers[1], dir, 2.0), 0, 4, dir);
+  c = smoking(laid(c, tLitA, tDataA, uLayers[0], dir, 1.0), 4, 6, dir);
   gl_FragColor = vec4(c, 1.0);
 }
 `;

@@ -33,6 +33,8 @@ export interface Exposure {
 export interface FilmFinish extends Finish {
   /** For the frame about to be drawn, at `time` seconds, in a set lit so; `gamma`: the brightness the player asked for. */
   set(e: Exposure, light: FilmLight, time: number, gamma: number): void;
+  /** ...in which a light at `at` (shares of the picture, from its lower left) has swollen `k` of the way to all there is (data/film.ts `FilmSwell`). */
+  swell(at: readonly [number, number], k: number): void;
   /** What the next picture has to do with another scene's: it is `kept`, to lie under one that comes in over it; or it comes in over the one kept, `k` of the way; or nothing. */
   lay(how: 'kept' | { join: FilmJoin; k: number } | null): void;
   /** Everything it draws with, to be compiled before it is wanted. */
@@ -115,6 +117,7 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
     uWarm: value(new THREE.Vector3(...s.warm)),
     uStock: value(new THREE.Vector3(s.halation, s.glare[0], s.density)),
     uEven: value(new THREE.Vector3(s.even[0], s.modelling, s.even[1])),
+    uSwell: value(new THREE.Vector3(0.5, 0.5, 0)),
   });
   const joins = pass(JOIN_FRAG, { tFrom: value(under.texture), tTo: value(printed.texture), uRes: view.uRes, uK: value(0), uHow: value(new THREE.Vector4()), uGlow: value(new THREE.Vector3()), uRound: value(new THREE.Vector2()), uAt: value(new THREE.Vector4()) });
   let laid: 'kept' | 'over' | null = null;
@@ -159,6 +162,10 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
       air.uniforms.uAir.value.set(thick, on, deep, uneven);
       const { x, y, z } = w.uAmbient.value;
       air.uniforms.uAirTone.value.set(x * x, y * y, z * z).multiplyScalar(0.5);
+    },
+    swell([x, y], k) {
+      print.uniforms.uSwell.value.set(x, y, k);
+      show.uniforms.uFall.value.x = s.falloff * (1 - k); // (a white has no corners)
     },
     lay(how) {
       laid = typeof how === 'object' ? how && 'over' : how;

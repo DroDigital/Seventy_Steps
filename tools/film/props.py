@@ -4,7 +4,7 @@ the measure of the sets' own fine materials: its colour with the shade of its ho
 
     python3 -I tools/film/props.py <folder of downloads> [name ...]
 
-Each download is a folder of its own named as Poly Haven names it. Writes public/film/props/<name>.bin, .jpg and .form.webp for what props.json names: which download each is `from`, how wide a page, which of its pieces (by what their nodes are called, or by the box one
+Each download is a folder of its own named as Poly Haven names it. Writes public/film/props/<name>.bin, .jpg and .form.webp for what props.json names: which download each is `from`, how wide a page (and its `colour`'s, where that is seen from nearer than its form needs), how well they are kept (`keep`), which of its pieces (by what their nodes are called, or by the box one
 of its islands of faces lies in: `cut`) move by themselves, and `about` what.
 """
 import json
@@ -113,20 +113,22 @@ def main():
                 mats.append(p[1])
         # one page for all of its materials, side by side
         size = want.get('size', 1024)
+        wide = want.get('colour', size)
         many = len(mats)
-        colour, form = Image.new('RGB', (size * many, size)), Image.new('RGBA', (size * many, size))
+        colour, form = Image.new('RGB', (wide * many, wide)), Image.new('RGBA', (size * many, size))
         for i, m in enumerate(mats):
             pbr = m['pbrMetallicRoughness']
             base = page(folder, g, pbr.get('baseColorTexture'))
             arm = page(folder, g, pbr.get('metallicRoughnessTexture'))
             nor = page(folder, g, m.get('normalTexture'))
-            c = np.asarray(base.resize((size, size), Image.LANCZOS), np.float32) / 255
+            c = np.asarray(base.resize((wide, wide), Image.LANCZOS), np.float32) / 255
             a = np.asarray(arm.resize((size, size), Image.LANCZOS), np.float32) / 255 if arm else np.dstack([np.ones((size, size)), np.full((size, size), 0.6), np.zeros((size, size))])
-            c = c * (0.35 + 0.65 * a[..., :1]) * want.get('tone', 1)
+            hollow = np.asarray(arm.getchannel(0).resize((wide, wide), Image.LANCZOS), np.float32)[..., None] / 255 if arm else 1
+            c = c * (0.35 + 0.65 * hollow) * want.get('tone', 1)
             tint = want.get('tint')
             if tint:
                 c = c * np.array(tint)
-            colour.paste(Image.fromarray((np.clip(c, 0, 1) * 255 + 0.5).astype(np.uint8)), (i * size, 0))
+            colour.paste(Image.fromarray((np.clip(c, 0, 1) * 255 + 0.5).astype(np.uint8)), (i * wide, 0))
             n = np.asarray(nor.resize((size, size), Image.LANCZOS), np.float32) / 127.5 - 1 if nor else np.dstack([np.zeros((size, size)), np.zeros((size, size)), np.ones((size, size))])
             z = np.maximum(n[..., 2], 0.25)
             su, sv = -n[..., 0] / z, n[..., 1] / z
@@ -134,7 +136,7 @@ def main():
             f = np.dstack([(su * k / SLOPE + 1.004) / 2, (sv * k / SLOPE + 1.004) / 2, 1 - np.clip(a[..., 1] * want.get('rough', 1), 0, 1), 0.5 + 0.5 * a[..., 2]])
             form.paste(Image.fromarray((np.clip(f, 0, 1) * 255 + 0.5).astype(np.uint8)), (i * size, 0))
         colour.save(OUT / f'{name}.jpg', quality=88)
-        form.save(OUT / f'{name}.form.webp', quality=86, alpha_quality=80, exact=True)
+        form.save(OUT / f'{name}.form.webp', quality=want.get('keep', 86), alpha_quality=80, exact=True)  # (what is smooth and glossy shows the blocks of one kept badly: a clock's dial)
         if 'cut' in want:
             solid = cut(solid, want['cut'])
         groups = want.get('parts', {**{k: [k] for k in want.get('cut', {})}, '': ['']})  # its pieces that move by themselves, by what the names of their nodes hold

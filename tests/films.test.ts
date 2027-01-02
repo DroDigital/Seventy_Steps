@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale, story } from '../src/core/i18n';
 import { LANGS } from '../src/data/lang';
 import { ENDING_IDS, ENDINGS } from '../src/data/endings';
-import { filmAt, filmLength, lengthOf, lensOf, markAt, partsOf, sentencesOf, shotAt, startsOf, type FilmScene } from '../src/data/film';
+import { filmAt, filmLength, lengthOf, lensOf, markAt, partsOf, sentencesOf, shotAt, startsOf, swellAt, type FilmScene } from '../src/data/film';
 import { FILMS } from '../src/data/films';
 import { INTRO_FILM, READ_SECONDS, introRoom } from '../src/data/filmsIntro';
 import { INTRO, NARRATOR } from '../src/data/intro';
@@ -197,6 +197,29 @@ describe('a shot and its lens (data/film.ts)', () => {
     expect(on.fov).toBeLessThan(40);
     expect(after.fov).toBeLessThan(on.fov);
     expect(after.fov).toBeGreaterThan(39);
+  });
+
+  const place = (t: number, z: number, roll: number, sharp = 4) => ({ t, eye: [0, 1, z] as const, at: [0, 1, z + 5] as const, fov: 40 + t, roll, sharp });
+  const take: FilmScene = { id: 'z', set: 'train', words: [], shots: [{ dur: 6, eye: [0, 1, 0], at: [0, 1, 5], fov: 40, through: [place(0, 0, -80, 1), place(2, 1, -60), place(3, 3, 0), place(6, 9, 0)] }] };
+  it('goes through several places in one take, with no corner at any, and is under way at the last', () => {
+    for (const { t, eye, roll, sharp, fov } of take.shots[0].through!) {
+      const lens = lensOf(take, Math.min(t, 5.99999), 1);
+      expect(lens).toMatchObject({ focus: expect.closeTo(sharp, 2), fov: expect.closeTo(fov, 1) });
+      expect(Math.abs(lens.eye[2] - eye[2]), `at ${t}`).toBeLessThan(t % 6 ? 0.1 : 0.02); // (it has weight: it sets off where it is told to, and passes the others within a hand's breadth)
+      expect(Math.abs(lens.roll - roll), `at ${t}`).toBeLessThan(t % 6 ? 4 : 0.5);
+    }
+    const pace = (t: number): number => (lensOf(take, t + 0.01, 0).eye[2] - lensOf(take, t - 0.01, 0).eye[2]) / 0.02;
+    expect(pace(0.02)).toBeLessThan(0.1);
+    for (const t of [2, 3]) expect(Math.abs(pace(t + 0.03) - pace(t - 0.03)), `at ${t}`).toBeLessThan(0.15);
+    expect(pace(5.98)).toBeGreaterThan(1.9);
+    for (let t = 0.2; t < 5.8; t += 0.1) expect(Math.abs(pace(t + 0.1) - 2 * pace(t) + pace(t - 0.1)), `at ${t}`).toBeLessThan(0.12); // (nor is it pushed of a sudden)
+    expect(lensOf(take, 1, 0).roll).toBeCloseTo(0, 5); // (nobody is turned over who has asked for less of that)
+  });
+
+  it('has a light swell from nothing to all there is', () => {
+    const swells: FilmScene = { ...take, swell: { to: [0, 0.3, -1], at: 3, secs: 2 } };
+    expect([0, 3, 4, 5, 6].map((t) => swellAt(swells, t))).toEqual([0, 0, 0.5, 1, 1]);
+    expect(swellAt(take, 4)).toBe(0);
   });
 
   it('keeps still under reduced motion but for its own moves', () => {

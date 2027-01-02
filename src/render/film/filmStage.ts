@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { clockAt, lensOf, shotAt, type Film, type FilmJoin, type FilmScene, type SetId, type V3 } from '../../data/film';
+import { clockAt, lensOf, shotAt, swellAt, type Film, type FilmJoin, type FilmScene, type SetId, type V3 } from '../../data/film';
 import { FILM_SHADOWS } from '../../data/filmStock';
 import { RENDER } from '../../data/tuning';
 import { allEffectsOn, computeFx } from '../fx';
@@ -127,6 +127,12 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers): FilmStag
     };
   };
 
+  /** Where what lies that way from the lens is in the picture, shares of it from its lower left. */
+  const inPicture = (way: V3): [x: number, y: number] => {
+    const { x, y } = beam.set(...way).multiplyScalar(100).add(camera.position).project(camera);
+    return [0.5 + 0.5 * x, 0.5 + 0.5 * y];
+  };
+
   const paint = (scene: FilmScene, t: number, unrest: number, alone: boolean): void => {
     const time = clockAt(t);
     const { index } = shotAt(scene, t);
@@ -157,6 +163,7 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers): FilmStag
     const shines = Math.max(...sun.tone) > 0.001 && toSun.y > FILM_SHADOWS.sun.low;
     worldUniforms.uShadow.value.x = shines ? 1 : 0; // (that what stands before it takes its light: shaders/world.ts)
     finish.set(lens, set.light, time, pipeline.post.uniforms.uGamma.value);
+    finish.swell(scene.swell ? inPicture(scene.swell.to) : [0.5, 0.5], swellAt(scene, t));
     lamps.halos.mesh.visible = false; // (softened by what the picture has before them, and by nothing else)
     ground.draw(renderer, root, ...floorSeen(lens, set.floor ?? 0));
     view.around.draw(renderer, root, beforeIt(lens), fresh);
@@ -202,8 +209,8 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers): FilmStag
     },
     beacon() {
       if (!drawn?.beacon) return null;
-      const { x, y } = beam.set(...drawn.beacon).multiplyScalar(100).add(camera.position).project(camera);
-      return [0.5 + 0.5 * x, 0.5 - 0.5 * y];
+      const [x, y] = inPicture(drawn.beacon);
+      return [x, 1 - y];
     },
     finely: picture.finely,
     end() {

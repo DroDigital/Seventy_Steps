@@ -82,15 +82,31 @@ const BENCH: FilmScene = {
   id: 'bench', set: 'reading', ...card(4),
   into: { secs: 1.5, at: [0.545, 0.29], to: [0.36, 0.31], push: 1.1, back: 0.9, round: 0.14, blur: 0.006 }, // (the dark closes round the lantern's flame, and opens round it where it stands by the bench)
   words: [{ at: V, hold: 5.7, from: 0, to: 1 }, { at: V + 6.95, hold: 6.9, from: 1, to: 2, on: [[',', 1.9], ['...', 3.7]] }],
-  marks: { dark: [V + 8.5, V + 10.2], own: [V + 9.6, V + 10.4], open: [V + 7.0, V + 7.7], dream: [V + 10.6, V + 10.6], wake: [V + 12.6, V + 18.2], look: [V + 12.4, V + 15.4], stir: [V + 13.6, V + 17.0], past: [V + 11.8, V + 14.2] },
+  // the lamps go out first, and his eyes come open on that; then his own goes, and they turn to what is beyond the window; then he stands there
+  marks: {
+    dark: [V + 5.35, V + 7.1], open: [V + 7.4, V + 8.0], own: [V + 8.0, V + 8.7], turn: [V + 8.15, V + 9.0], dream: [V + 8.8, V + 8.8],
+    past: [V + 13.5, V + 15.9], look: [V + 12.4, V + 15.4], wake: [V + 12.0, V + 17.2], grip: [V + 12.9, V + 14.9], stir: [V + 13.6, V + 17.0],
+  },
   shots: [
     { dur: V + 2.7, eye: [3.1, 1.9, 5.6], eyeTo: [2.1, 1.6, 4.3], at: [-0.1, 0.9, -1.4], atTo: [-0.1, 0.9, -1.4], fov: 46, fovTo: 43, sharp: 6.2, sharpTo: 4.7, open: 0.6 },
-    { dur: 3.9, eye: [1.45, 1.3, -5.9], eyeTo: [1.83, 1.62, -7.1], at: [2.13, 1.35, -8.6], atTo: [2.15, 1.72, -8.6], fov: 34, fovTo: 24, ease: 'glide' },
-    { dur: 2.0, eye: [-0.63, 0.98, 0.9], eyeTo: [-0.5, 1.1, 0.74], at: [-0.83, 0.715, 0], atTo: [-0.84, 0.71, 0], fov: 28, fovTo: 25, rollTo: -3, ease: 'glide' },
-    { dur: 2.0, eye: [-2.6, 1.35, 4.9], eyeTo: [-2.45, 1.32, 4.6], at: [0.6, 2.0, -6], atTo: [0.6, 2.0, -6], fov: 52, sharp: 11, open: 0.4 },
-    { dur: 8.6, eye: [-0.55, 1.22, -4.9], eyeBy: [-0.32, 1.64, -7.3], eyeTo: [-0.1, 2.3, -9.8], at: [0.1, 1.95, -9], atBy: [0.15, 1.5, -14.5], atTo: [0.6, 4.2, -22], fov: 46, fovTo: 58, ease: 'glide', sharp: 3.6, sharpTo: 210, pull: [2.4, 4.6], open: 0.4 }, // past whoever stands there, through the muslin and out over the sill
+    { dur: 2.6, eye: [1.66, 1.4, -6.2], eyeTo: [1.83, 1.62, -7.1], at: [2.14, 1.45, -8.6], atTo: [2.15, 1.72, -8.6], fov: 31, fovTo: 24, ease: 'glide' }, // it strikes at 5.75
+    { dur: 1.9, eye: [-1.4, 0.97, 3.05], eyeTo: [-1.24, 0.91, 2.72], at: [-0.27, 0.53, -1.5], atTo: [-0.3, 0.52, -1.5], fov: 46, sharp: 3.1, sharpTo: 2.8, open: 0.4 }, // from beside the lantern, over him, down the room: the dark closes in on him
+    { dur: 1.6, eye: [-0.37, 1.21, 0.37], eyeTo: [-0.41, 1.19, 0.33], at: [-0.775, 0.765, 0.08], atTo: [-0.775, 0.765, 0.075], fov: 21, fovTo: 19, ease: 'glide' }, // over his breast, in under the brim: both his eyes
+    { dur: 10.4, eye: [-0.8, 0.78, 0.05], at: [0.05, 3.9, -9], fov: 36, open: 0.4, through: [ // what he sees from there; and the lens gets up, and goes to the window where he stands already, and out past him
+      { t: 0, eye: [-0.8, 0.78, 0.05], at: [0.05, 3.9, -9], fov: 36, roll: -84, sharp: 1.5 },
+      { t: 0.7, eye: [-0.8, 0.78, 0.05], at: [0.055, 3.87, -9], fov: 36, roll: -81.4, sharp: 9.5 },
+      { t: 1.8, eye: [-0.79, 0.84, -0.15], at: [0.07, 3.6, -9], fov: 36.5, roll: -61.5, sharp: 9.2 },
+      { t: 3.1, eye: [-0.72, 1.08, -1.35], at: [0.1, 2.8, -9], fov: 40, roll: -27.5, sharp: 7.6 },
+      { t: 4.4, eye: [-0.62, 1.26, -3.35], at: [0.1, 2.15, -9], fov: 44, roll: -2.6, sharp: 5.2 },
+      { t: 5.6, eye: [-0.48, 1.45, -5.57], at: [0.12, 1.86, -10.4], fov: 46.3, roll: 0, sharp: 3.3 },
+      { t: 6.15, eye: [-0.41, 1.55, -6.58], at: [0.145, 1.82, -12], fov: 47.3, roll: 0, sharp: 2.4 }, // (on his hand, as its fingers tighten; and from there to the town)
+      { t: 6.8, eye: [-0.3, 1.74, -7.77], at: [0.18, 1.8, -14], fov: 48.5, roll: 0, sharp: 190 },
+      { t: 8, eye: [-0.1, 2.12, -9.87], at: [0.3, 2.35, -17], fov: 50, roll: 0, sharp: 200 },
+      { t: 10.4, eye: [0.2, 3, -13.9], at: [0.55, 4.75, -22.9], fov: 52, roll: 0, sharp: 210 },
+    ] },
   ],
-  beats: [{ at: 19.7, fade: 'white', secs: 0.95 }],
+  swell: { to: [0.05, 0.27, -1], at: 19.0, secs: 1.6 }, // (the way to the dream's moon: render/film/dreamWindow.ts)
+  beats: [{ at: 20.47, fade: 'white', secs: 0.2 }],
   score: [{ at: 0, level: 0.3, tone: 1800, secs: 1.4 }, { at: V + 2.7, level: 0.16, tone: 900, secs: 0.4 }, { at: V + 8.4, level: 0.07, tone: 600, secs: 1.4 }, { at: V + 10.6, level: 0.43, tone: 3600, secs: 2.4 }, { at: V + 14.5, level: 0.95, tone: 20000, secs: 3.6 }],
 };
 

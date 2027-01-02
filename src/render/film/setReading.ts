@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { markAt, type V3 } from '../../data/film';
 import type { Figure } from '../figures';
+import type { Rgb } from '../palette';
 import { CASTER } from '../moonShadow';
 import { actor, armitage as makeArmitage, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
@@ -15,7 +16,8 @@ import { during, reach } from './filmMotion';
 import { lean, lids, lie, lookAt, onThigh, sit, slump, stand } from './filmPoses';
 import { hold, leanTo, spot, way } from './filmReach';
 import { keyAsh } from './keyAsh';
-import { DREAM_MOON, dreamWindow } from './dreamWindow';
+import { onBench, wakes } from './onBench';
+import { DREAM_MOON, DREAM_SILL, dreamWindow } from './dreamWindow';
 import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet, Moment } from './filmSet';
 import { filmSky } from './filmSky';
@@ -23,8 +25,9 @@ import { longcase } from './clock';
 import { bench, chair, feltHat } from './furnish';
 import { TABLE_HOOD, TABLE_LAMP } from './lamps';
 import { handLamp } from './ownLantern';
-import { abyss, BACK, elms, hall, island, LAMPS, PEASLEE, shutSash, WINDOWS } from './readingHall';
+import { abyss, BACK, elms, hall, island, LAMPS, PEASLEE, shutSash } from './readingHall';
 import { createKit } from './setKit';
+import { volume } from './shelves';
 
 /** The limbs of `wrongShadow`: which way each leans out from the back and how high on it, how many joints it has, and how late it stirs (0 the first, 1 the last). */
 const LIMBS = [[-1.25, 0.1, 11, 0.1], [-0.95, 0.26, 13, 0.5], [-0.5, 0.42, 12, 1], [0.55, 0.42, 14, 0.7], [1, 0.24, 12, 0], [1.3, 0.08, 11, 0.35]] as const;
@@ -82,6 +85,9 @@ function lying(face: THREE.Vector3, along: THREE.Vector3, yaw: number): THREE.Qu
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, face, x.clone().cross(face))).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw));
 }
 
+/** A folio out of the cases: calf gone brown, and a title on its back. */
+const FOLIO = { thick: 0.038, tall: 0.33, deep: 0.25, dye: [0.5, 0.27, 0.16] as Rgb, spine: 3 };
+
 export function readingRoom(): FilmSet {
   const all = new THREE.Group();
   const kit = createKit(); // the room and what stands in it...
@@ -105,6 +111,10 @@ export function readingRoom(): FilmSet {
   feltHat(left, { x: -0.62, y: 0.488, z: 0.02, yaw: 0.5 });
   left.build();
   kit.root.add(left.root);
+  const pillow = createKit(); // the folio he sleeps on, his hat's brim on it
+  volume(pillow, { x: -0.9, y: 0.493, z: 0.075, yaw: Math.PI + 0.07 }, FOLIO);
+  pillow.build();
+  kit.root.add(pillow.root);
   const key = keyAsh(kit);
   kit.build();
 
@@ -183,7 +193,7 @@ export function readingRoom(): FilmSet {
     const l = lamps[lamps.length - 1];
     [l.at, l.power, l.range, l.tone, l.halo, l.hood] = [[x, y, z], power, 4.5, tone, 0, undefined];
   };
-  const unfill = (): void => lamps.forEach((l, i) => ([l.at, l.range, l.tone, l.halo, l.aim, l.wide, l.air, l.hood, l.shadow, l.beam] = [[LAMPS[i][0], 0.765 + TABLE_LAMP, LAMPS[i][1]], 7.5, [1.05, 0.74, 0.42], 0.2, undefined, undefined, undefined, TABLE_HOOD, i < 2, false]));
+  const unfill = (): void => lamps.forEach((l, i) => ([l.at, l.range, l.tone, l.halo, l.aim, l.wide, l.air, l.hood, l.shadow, l.beam, l.broad] = [[LAMPS[i][0], 0.765 + TABLE_LAMP, LAMPS[i][1]], 7.5, [1.05, 0.74, 0.42], 0.2, undefined, undefined, undefined, TABLE_HOOD, i < 2, false, undefined]));
 
   /** Asleep on the bench, the head at -x. */
   const abed = (a: Actor, m: Moment): void => {
@@ -200,6 +210,64 @@ export function readingRoom(): FilmSet {
     if (s >= FAILS) return 0.3 * Math.exp(-(s - FAILS) / 0.16);
     const i = WAVERS.findIndex(([at]) => at > s);
     return i <= 0 ? 1 : THREE.MathUtils.mapLinear(s, WAVERS[i - 1][0], WAVERS[i][0], WAVERS[i - 1][1], WAVERS[i][1]);
+  };
+  /** The bench's shots, by what they show. */
+  const [CLOCK, FACE] = [1, 3];
+  /** What its windows have in them while he is awake: the yard's bare trees on a night sky, and a moon the size a moon is, where the other will stand. (The air is lit as far as the glass, and past it
+   *  clear: metres from the lens, shot by shot.) */
+  const outside = (shot: number): void => {
+    light.mist = [0.009, 0.3, 0.6, [14.4, 3.2, 12, 12][shot] ?? 12];
+    sky.look.uLow.value.set(0.055, 0.078, 0.14);
+    sky.look.uMoon.value.set(-0.2, 0.125, -1, 0.019);
+  };
+  /** When each of the tables' lamps goes out there, seconds after the first: those at the far end of the room from both sides in toward him, then those this side of him. */
+  const OUT = [0.34, 0.92, 0.66, 0.06, 1.18, 1.4, 1.5, 1.28];
+  /** What is left of a lamp `s` seconds after its current went: a wire cools, and is seen to. */
+  const burning = (s: number): number => (s <= 0 ? 1 : Math.exp(-s / 0.1));
+  /** The clock has its light from one side, and the wall about it none: as far round as leaves the shade of its case beside the dial, and not on it. */
+  const onDial = (): void => {
+    for (const l of lamps) l.power *= 0.3;
+    const key = lamps[0];
+    [key.at, key.aim, key.wide, key.beam, key.range, key.power, key.halo, key.hood, key.air] = [[0.2, 2.34, -5.5], [1.95, -0.76, -3.2], 29, true, 9, 1.45, 0, undefined, 0];
+  };
+  /** His face from near by: the lantern's light along it from the side, low, and when that has gone (`out`) the window's, that comes in under the hat's brim; each stands as a point in his eyes, and lights
+   *  nothing but him. */
+  const onFace = (out: number): void => {
+    own.at = [-0.72, 0.86, 0.72]; // (it burns on the floor, under the bench's edge, and none of it would come to his eyes)
+    own.halo = 0;
+    own.power *= 0.5;
+    const [cold, spark] = [lamps[0], lamps[1]];
+    [cold.at, cold.range, cold.tone, cold.halo, cold.hood, cold.power] = [[-0.2, 1.5, -1.5], 4, [0.5, 0.72, 1.1], 0, undefined, 0.3 + 0.9 * out];
+    [cold.shadow, cold.aim, cold.wide, cold.beam, cold.broad] = [true, [-0.6, -0.7, 1.55], 34, true, 0.55]; // (as broad from here as the window is that it stands for)
+    [spark.at, spark.range, spark.tone, spark.halo, spark.hood, spark.power, spark.shadow] = [[-0.3, 1.83, 0.21], 1.6, [1, 0.52, 0.2], 0, undefined, 0.26 * (1 - out), false]; // (the lantern in his eyes: a point in each, by the iris' lower edge; from where it stands the lids have it)
+  };
+  /** What is at the window when he opens them: himself, at the sill, both hands on it, with the town's light and the moon's about the edges of him. */
+  const atWindow = (m: Moment, f: Actor): void => {
+    const [wake, look, past, grip] = [m.k('wake'), m.k('look'), m.k('past'), m.k('grip')];
+    light.mist = [0.003 * (1 - past) + 0.00002, 0.25, 0.6, 7]; // (the glow is at the window and in the muslin, and the room is black)
+    light.air = [0.066, 0.092, 0.134];
+    dreamt.tick(m, light, wake, m.k('stir'));
+    const glow = lamps[0]; // what the town's windows lay on the window's own reveal, and on whoever stands there
+    [glow.at, glow.range, glow.tone, glow.halo, glow.hood, glow.power] = [[0.1, 1.5, BACK - 0.9], 7, [0.95, 0.62, 0.28], 0, undefined, 0.26 * wake];
+    for (const [i, x, y, power, aim] of [[1, -1.05, 3.1, 1.25, [0.3, -0.77, 0.57]], [2, 1.0, 3.5, 1.5, [-0.36, -0.75, 0.56]]] as const) { // the moon round the edges of him, and no more of it once the lens has gone by
+      const l = lamps[i];
+      [l.at, l.range, l.tone, l.halo, l.hood, l.power] = [[x, y, BACK - 0.5], 4.2, [0.62, 0.95, 1.05], 0, undefined, power * (1 - 0.7 * past)];
+      [l.shadow, l.aim, l.wide, l.beam] = [true, [...aim], 82, true]; // (on him, and not on the clock; what its map does not see had its light through the wall)
+    }
+    f.place.position.set(0.42, 0, BACK + 0.6);
+    f.place.rotation.set(0, Math.PI + 0.16, 0);
+    f.f.root.position.set(0, 0, 0);
+    f.f.root.rotation.set(0, 0, 0);
+    stand(f, m.time, { weight: 0.75, seed: 4 });
+    lookAt(f, -1.5 + 1.5 * look, -9 + 27 * look, -60, 0.95);
+    alive(f, m.time, 1, { breath: 1.25 + 0.5 * grip });
+    const on = DREAM_SILL;
+    for (const [side, x, z, out, most] of [['R', 0.838, 0.088, 0.1, 0.6], ['L', 0.13, 0.085, -0.1, 1]] as const) { // (the left is the one the lens goes by)
+      const tight = most * grip; // as the town wakes the fingers draw in over the wood: their ends stay on it, and the heel of the hand, and the knuckles go up
+      const up = 0.05 + 0.31 * tight;
+      f.hands[side].shape('flat', 'bears', 0.07 + 0.4 * tight);
+      hold(f, side, { at: [x, on + 0.017, BACK + z + 0.022 * tight], palm: [0, -1, -up], along: [out, up, -1], on });
+    }
   };
   const SCENES: Readonly<Record<string, (m: Moment) => void>> = {
     /** Peaslee, as he was found on Monday; then the floor goes from under him; then the two who are left. */
@@ -260,42 +328,27 @@ export function readingRoom(): FilmSet {
       lookAt(f, PEASLEE.x + 1.6 * turn, 1.0 + 0.6 * turn, -5.2, 1);
       alive(f, m.time, 1);
     },
-    /** The bench, the clock, the lamps that go out one after another; and whoever slept there at a window that stands open, before a town that wakes as it is looked at. */
+    /** The bench, the clock, the lamps that go out one after another, and his eyes that come open on the dark; what he sees from where he lies; and whoever slept there at a window that stands open, before a town that
+     *  wakes as it is looked at. */
     bench(m) {
-      const dark = m.k('dark');
       const dream = m.k('dream') > 0 ? 1 : 0;
       night(dream);
       clock.at(11.05 + m.t / 3600);
-      lit(() => 0.8, (i) => Math.max(0, 1 - Math.max(0, dark * 5.2 - [3, 2.4, 1, 0.4, 3.4, 2.8, 1.6, 1.2][i]) * 2.2));
-      if (m.shot === 1) { // the clock has its light from one side, and the wall about it none
-        for (const l of lamps) l.power *= 0.3;
-        const key = lamps[0];
-        [key.at, key.aim, key.wide, key.beam, key.range, key.power, key.halo, key.hood, key.air] = [[-0.9, 2.3, -5.6], [3.05, -0.72, -3.1], 25, true, 9, 1.7, 0, undefined, 0];
-      }
       const f = me();
+      if (!dream) outside(m.shot);
       if (dream) {
-        const [wake, look] = [m.k('wake'), m.k('look')];
+        lit(() => 0);
         setLamp(m, 0);
-        light.mist = [0.0062 * (1 - m.k('past')) + 0.00002, 0.55, 0.6, 7];
-        dreamt.tick(m, light, wake, m.k('stir'));
-        const glow = lamps[0]; // what the town's windows lay on the window's own reveal, and on whoever stands there
-        [glow.at, glow.range, glow.tone, glow.halo, glow.hood, glow.power] = [[0.1, 1.5, BACK - 0.9], 7, [0.95, 0.62, 0.28], 0, undefined, 0.85 * wake];
-        for (const [i, x, y, power] of [[1, -1.05, 3.1, 1.5], [2, 1.0, 3.5, 1.7]] as const) [lamps[i].at, lamps[i].range, lamps[i].tone, lamps[i].halo, lamps[i].hood, lamps[i].power, lamps[i].shadow] = [[x, y, BACK - 0.5], 4.2, [0.62, 0.95, 1.05], 0, undefined, power, true]; // the moon round the edges of him
-        f.place.position.set(0.42, 0, BACK + 0.6);
-        f.place.rotation.set(0, Math.PI + 0.16, 0);
-        f.f.root.position.set(0, 0, 0);
-        f.f.root.rotation.set(0, 0, 0);
-        stand(f, m.time, { weight: 0.75, seed: 4 });
-        lookAt(f, -1.5 + 1.5 * look, -9 + 27 * look, -60, 0.95);
-        alive(f, m.time, 1, { breath: 1.25 });
-        f.hands.R.shape('rests');
-        hold(f, 'R', { at: [0.78, 1.163, BACK + 0.07], palm: [0, -1, 0.05], along: [-0.18, -0.06, -1], on: WINDOWS[1].sill });
+        atWindow(m, f);
         return;
       }
+      const since = m.since('dark');
+      lit((i) => (i < 4 ? 0.8 : 0.5), (i) => burning(since - OUT[i]));
       setLamp(m, (t) => 1 - markAt(m.scene, 'own', t));
-      abed(f, m);
-      lids(f, 1 - m.k('open'));
-      alive(f, m.time, 1, { head: 0.3, hands: 0.5 });
+      onBench(f, m.time, 0.16);
+      wakes(f, m.time, m.since('open'), m.k('turn'));
+      if (m.shot === CLOCK) onDial();
+      if (m.shot === FACE) onFace(m.k('own'));
     },
     /** The morning after the Gate was shut: they wake, sit up, and what was the key runs through their fingers. */
     dawn(m) {
@@ -423,6 +476,7 @@ export function readingRoom(): FilmSet {
       cast.begin(m);
       unfill();
       seat.visible = left.root.visible = false;
+      pillow.root.visible = m.scene.id === 'bench';
       key.hide();
       const dream = m.scene.id === 'bench' && m.k('dream') > 0;
       kit.root.visible = true;
@@ -433,6 +487,6 @@ export function readingRoom(): FilmSet {
       (SCENES[m.scene.id] ?? SCENES.bench)(m);
       sky.look.uTime.value = m.time;
     },
-    dispose: () => [kit, found, under, dreamt, yard, shut, stool, left, shade].forEach((k) => k?.dispose()),
+    dispose: () => [kit, found, under, dreamt, yard, shut, stool, left, pillow, shade].forEach((k) => k?.dispose()),
   };
 }
