@@ -31,6 +31,14 @@ const [degrees, seconds] = flag('--walk', '0:0').split(':').map(Number);
 const name = what ? `again-${what}-${n ?? 1}` : fileOf(view);
 mkdirSync(out, { recursive: true });
 
+/** Where the game stands, for when something does not come. */
+const state = () => {
+  const { game: g, cinema } = window;
+  const { pos } = g.ecs.c.transform.get(g.player.id);
+  const { claiming, singing, region } = g.overworld;
+  return { frame: g.frame, at: [pos.x, pos.z].map(Math.round), region, claiming, singing, scene: [cinema.sceneId, cinema.time], cutscene: g.cutscene, sheltered: g.sheltered, peace: g.player.peace, marks: window.heard?.marks };
+};
+
 const began = Date.now();
 const lap = (s) => console.log(`[${((Date.now() - began) / 1000).toFixed(1)} s] ${s}`);
 const wait = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
@@ -53,7 +61,7 @@ try {
   await page.goto(`${server.url}/?fresh&debug`);
   const until = async (why, test, seconds = 300) => {
     for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(0.1)) if (await page.evaluate(test).catch(() => false)) return;
-    throw new Error(`it never came: ${why}`);
+    throw new Error(`it never came: ${why}; ${JSON.stringify(await page.evaluate(state).catch(String))}`);
   };
   await until('the game', () => !!(window.game && window.world && window.cinema && window.pipeline && window.audio));
   await blind(page, true);
@@ -122,6 +130,7 @@ try {
       if (!claimNow(g, true)) throw new Error('it does not come here');
     }
   }, { what, n: Number(n ?? 1) });
+  const [from, at] = [await page.evaluate(() => window.game.frame), Date.now()];
   if (away >= 0) {
     await page.evaluate((s) => { window.__away = s; }, away);
     await until('the second at which he looks away', () => window.cinema.sceneId === 'claim' && window.cinema.time >= window.__away, 120);
@@ -130,7 +139,9 @@ try {
     await page.keyboard.up('KeyE');
     await page.evaluate(() => window.heard.mark('he has looked away'));
   }
-  await until('the end of it', () => window.heardAll, 200);
+  await until('the end of it', () => window.heardAll, 400);
+  const kept60 = ((await page.evaluate(() => window.game.frame)) - from) / 60 / ((Date.now() - at) / 1000); // (the sound keeps real time, and the game does not where the machine has too much to do: then the one runs ahead of the other)
+  lap(`the game ran at ${(kept60 * 100).toFixed(1)} % of real time${kept60 < 0.97 ? ': TOO SLOW, record it again' : ''}`);
   await wait(after + 0.5);
   const kept = await keep(page, name, { out, before, after, say: lap });
   writeFileSync(`${out}/${name}.json`, JSON.stringify(kept, null, 1));
