@@ -2,7 +2,7 @@
  * The ear of the tools that record the running game (tools/journey_hear.mjs, tools/claim_hear.mjs): its whole mix as it goes to the loudspeakers, written down in the page beside them, with
  * marks at what happened. `listen` is run in the page before anything of it is (`page.addInitScript(listen)`; then `window.heard`), and `keep` writes what was heard as a wave and its picture
  * (the spectrum over the wave, a line at each mark; needs `ffmpeg`) and says which recordings were played and when, how loud each quarter of a second was (its middle and its peak, dBFS), and how loud
- * what the place itself sounds of is, by itself.
+ * what the place itself sounds of is, by itself. It answers with the wave's name, its length, and the second in it of every mark.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -171,4 +171,5 @@ export async function keep(page, name, { out, before, after, say = console.log }
     ofPlace.push(now.length ? decibels(Math.sqrt(now.reduce((sum, p) => sum + p.power, 0) / now.length)).toFixed(0) : '?');
   }
   console.log(`  the place itself, every half second, before the world goes under: ${ofPlace.join(' ')}`);
+  return { wav, seconds, marks: marks.map((m) => ({ what: m.what, at: Number((m.at - from).toFixed(3)) })) };
 }

@@ -4,6 +4,7 @@ import { SEA_PLACE } from '../src/data/ambienceRoles';
 import { AMBIENCE, DUNGEON_AMBIENCE, SAMPLE_SETS } from '../src/data/samples';
 import { CLOCK } from '../src/data/tuning';
 import { createAmbience } from '../src/render/audio/ambience';
+import { CLAIM_QUIET } from '../src/render/claimQuiet';
 import type { AudioEngine } from '../src/render/audio/engine';
 import { PLACED } from '../src/render/audio/exposure';
 import type { Sampler } from '../src/render/audio/sampler';
@@ -58,7 +59,8 @@ function fakeAudio() {
 
 /** Seconds of play at which the night is at `phase` (a game opens at CLOCK.start). */
 const secondsAt = (phase: number): number => ((((phase - CLOCK.start) % 1) + 1) % 1) * CLOCK.night;
-const hourOfReader = (pan: Pan): Gain => pan.from[0] as Gain; // the gain between the bed's own breath and its pan
+const quietOfReader = (pan: Pan): Gain => pan.from[0] as Gain; // what the silence about the thing in the night sky leaves of it (2027-01-02: it came between the hour's gain and the pan)
+const hourOfReader = (pan: Pan): Gain => quietOfReader(pan).from[0] as Gain; // the gain between the bed's own breath and that
 
 describe('the beds as WebAudio plays them (render/audio/ambience.ts, round 80)', () => {
   let seed = 1;
@@ -172,7 +174,7 @@ describe('the beds as WebAudio plays them (render/audio/ambience.ts, round 80)',
     const lean = SEA_PLACE.pan;
     expect(surf.map((p) => p.pan.last).sort()[1]).toBeCloseTo(0.6 * (1 - lean) + lean * 0.8 * SEA_PLACE.reach, 3);
     expect(surf.map((p) => p.pan.last).sort()[0]).toBeCloseTo(-0.6 * (1 - lean) + lean * 0.8 * SEA_PLACE.reach, 3);
-    const soft = (surf[0].from[0].from[0] as unknown) as Filter; // gain <- filter <- breath gain
+    const soft = (hourOfReader(surf[0]).from[0] as unknown) as Filter; // gain <- filter <- breath gain
     expect(soft.frequency.last).toBe(2800);
     Object.assign(PLACED, { shore: 0, pan: 0 });
     beds.update(t0 + 2);
@@ -187,6 +189,31 @@ describe('the beds as WebAudio plays them (render/audio/ambience.ts, round 80)',
     under.update(secondsAt(0.5));
     under.update(secondsAt(0.5) + 1);
     for (const p of cave.made.pans) expect(hourOfReader(p).gain.last).toBe(1);
+  });
+
+  it('in the silence before the thing in the night sky the insects stop at a word, the wind dies, and nothing calls; and they come back as it lets them (2027-01-02)', () => {
+    const { made, e, sampler, plays } = fakeAudio();
+    const beds = createAmbience(e, sampler);
+    beds.set(AMBIENCE.dunwich); // crickets and wind
+    const t0 = secondsAt(0.05);
+    beds.update(t0);
+    const left = (): number[] => made.pans.slice(0, 4).map((p) => quietOfReader(p).gain.last);
+    try {
+      expect(left()).toEqual([1, 1, 1, 1]);
+      Object.assign(CLAIM_QUIET, { insects: 0, wind: 0.3, calls: 0 });
+      plays.length = 0;
+      for (let k = 1; k < 400; k++) beds.update(t0 + k * 0.1);
+      expect(left()).toEqual([0, 0, 0.3, 0.3]);
+      expect(plays).toEqual([]);
+      const told = quietOfReader(made.pans[0]).gain.targets.length;
+      beds.update(t0 + 40.1);
+      expect(quietOfReader(made.pans[0]).gain.targets.length).toBe(told); // (it is told of a change, not every frame)
+      Object.assign(CLAIM_QUIET, { insects: 1, wind: 1, calls: 1 });
+      beds.update(t0 + 40.2);
+      expect(left()).toEqual([1, 1, 1, 1]);
+    } finally {
+      Object.assign(CLAIM_QUIET, { insects: 1, wind: 1, calls: 1 });
+    }
   });
 
   it('the stereo follows a turning head every frame, and the hour is told only twice a second', () => {

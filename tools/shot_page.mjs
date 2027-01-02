@@ -93,21 +93,22 @@ async function roomy() {
   }
 }
 
-async function open(base, { near = 2, errors = false, lang = '' }) {
+async function open(base, { near = 2, errors = false, lang = '', init = null }) {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
   try {
-    return await begin(browser, base, near, errors, lang);
+    return await begin(browser, base, near, errors, lang, init);
   } catch (e) {
     await browser.close().catch(() => {});
     throw e;
   }
 }
 
-async function begin(browser, base, near, errors, lang) {
+async function begin(browser, base, near, errors, lang, init) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, ...(lang && { locale: lang }) }); // (nothing is kept in it yet, so the game takes the browser's language: ui/shell.ts)
   page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
   if (errors) page.on('console', (m) => { if (m.type() === 'error' || /Shader Error|WebGLProgram/.test(m.text())) console.log('console', m.text().slice(0, 600)); });
+  if (init) await page.addInitScript(init); // (run in the page before anything of it is: tools/film_clock.mjs)
   await page.goto(`${base}/?fresh&debug`);
   await page.waitForFunction(() => window.game && window.world && window.cinema && window.pipeline, null, { timeout: 300000 });
   await blind(page, true);
