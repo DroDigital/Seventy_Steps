@@ -1,0 +1,12 @@
+import { headLine, type HeadKind } from '../wt/kit/src/render/chambers/kit/curve';
+import { MOULDINGS, moulding, handrail, coping, copingRoll } from '../wt/kit/src/render/chambers/kit/profile';
+import { writeFileSync } from 'node:fs';
+let s = '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" style="background:#fff">';
+const kinds: HeadKind[] = ['flat','round','segment','pointed','lancet','equilateral','fourcentred','ogee','trapezoid','corbelled','broken','horseshoe'];
+kinds.forEach((k,i)=>{ const ox=60+(i%12)*113, oy=230;
+ for(const off of [0,0.2,0.4]) s+=`<polyline fill="none" stroke="${off?'#c44':'#000'}" points="${headLine({kind:k,wide:1.6,high:3.2},off).map(([x,y])=>`${ox+x*40},${oy-y*40}`).join(' ')}"/>`;
+ s+=`<text x="${ox-30}" y="250" font-size="11">${k}</text>`;});
+const ms=[...Object.keys(MOULDINGS)].map(n=>[n,moulding(n as never)] as const); ms.push(['handrail',handrail()],['coping',coping(0.4)],['copingRoll',copingRoll(0.4)]);
+ms.forEach(([n,p],i)=>{ const h=Math.max(...p.knots.map(k=>Math.max(k.x,k.y)))-Math.min(...p.knots.map(k=>Math.min(k.x,k.y))); const f=120/h; const ox=30+(i%9)*152+(p.closed?50:0), oy=430+Math.floor(i/9)*170;
+ s+=`<polyline fill="#ddd" stroke="#000" points="${p.knots.map(k=>`${ox+k.x*f},${oy-k.y*f}`).join(' ')}"/><text x="${ox}" y="${oy+14}" font-size="11">${n}</text>`;});
+writeFileSync(process.argv[2], s+'</svg>');

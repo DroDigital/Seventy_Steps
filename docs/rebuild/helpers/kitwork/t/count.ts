@@ -1,0 +1,10 @@
+import { vault } from 'kit/vaults'; import { arcade } from 'kit/arcade'; import { pier } from 'kit/piers'; import { windowIn } from 'kit/windows';
+const n = (k: string, p: any) => console.log(k, p.triangles);
+n('vault high', vault({ wide: 8, long: 5.2, y: 9.5, rise: 5, bays: [1, 1], pointed: true, ridge: true }));
+n('vault low', vault({ wide: 3.8, long: 3.8, y: 2.1, rise: 1.9, bays: [1, 1], rib: 'chamfer' }));
+n('aisle', vault({ wide: 3.6, long: 5.2, y: 3.9, rise: 2.5, rib: 'chamfer' }));
+n('arcade1', arcade({ bays: 1, bay: 5.2, spring: 3.6, top: 8.3, thick: 1.5, orders: 2, arris: 'gothic', hood: 'hood', string: 'stringGothic', pier: null }));
+n('arcade1 chamfer', arcade({ bays: 1, bay: 5.2, spring: 3.6, top: 8.3, thick: 1.5, orders: 2, arris: 'chamfer', pier: null }));
+for (const form of ['round','cluster','octagon','fluted','stems','twisted'] as const) n(form, pier({ form, r: 0.75, high: 3.6 }));
+n('resp', pier({ form: 'cluster', shafts: 3, r: 0.3, high: 5.6, part: 'half', base: null }));
+n('win', windowIn({ head: { kind: 'equilateral', wide: 2, high: 3.4, sill: 9 }, thick: 1.5, tracery: 'pair', orders: 1, arris: 'chamfer', glass: 'lattice', broken: 0.4 }).parts);
