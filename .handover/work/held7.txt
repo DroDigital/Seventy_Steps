@@ -1,6 +1,2 @@
-ghast
 flying_polyp
-flying_polyp_boss
-nyarlathotep_eldritch
-the_outsider
 serpent_man

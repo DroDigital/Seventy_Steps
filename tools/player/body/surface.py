@@ -17,6 +17,7 @@ import pieces as Q
 import skirt
 import studio
 from bindpose import ramp
+from mottle import fbm, noise
 
 KIND = {k: i for i, k in enumerate(['coat', 'lining', 'belt', 'brass', 'scarf', 'felt', 'band', 'skin', 'hair', 'wool', 'boot', 'sole', 'lace', 'glove', 'neck', 'dark', 'tan', 'case', 'iron'])}
 # each cloth's colour (display sRGB), how much of the source's drawing it keeps, its sheen, the depth its grain is pressed to (metres). Of the colours only what he has no likeness of is
@@ -30,20 +31,6 @@ MATTER = {
     'tan': ((0.392, 0.226, 0.126), 0.0, 0.50, 0.0), 'case': ((0.262, 0.122, 0.080), 0.0, 0.55, 0.0), 'iron': ((0.112, 0.112, 0.114), 0.0, 0.62, 0.0),
 }
 GEAR = {'strap': 'tan', 'satchel': 'tan', 'holster': 'case', 'brass': 'brass', 'iron': 'iron'}  # what each of the gear's pieces is made of
-_LATTICE = np.random.default_rng(70).random((64, 64, 64))
-
-
-def noise(p, size, seed=0):
-    """Smooth noise through space, 0..1, its cells `size` metres."""
-    q = np.asarray(p) / size + np.array([17.3, 5.9, 41.1]) * (seed + 1)
-    i = np.floor(q)
-    f = q - i
-    f = f * f * (3 - 2 * f)
-    return map_coordinates(_LATTICE, (i + f).T % 64, order=1, mode='grid-wrap')
-
-
-def fbm(p, size, seed=0, octaves=4):
-    return sum(noise(p, size / 2 ** k, seed + k) * 0.5 ** k for k in range(octaves)) / sum(0.5 ** k for k in range(octaves))
 
 
 class Texels:

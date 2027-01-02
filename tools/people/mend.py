@@ -15,13 +15,14 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / 'creatures')]
+sys.path[:0] = [str(HERE), str(HERE.parent / 'creatures'), str(HERE.parent / 'player' / 'body')]
 
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
+from mottle import fbm  # noqa: E402
 from wear_anew import raster  # noqa: E402
 from wear_retouch import lab, ramp, shown  # noqa: E402
 
@@ -67,7 +68,7 @@ class Page:
 # The investigator's leathers, as their tint against their light (Oklab's a and b over its L): his belt is of one hide with the strap and the satchel he carries
 # (tools/player/body/surface.py `tan`), his boots the quieter one that is on their own fronts, a little stronger.
 TAN = np.array([0.110, 0.136])
-BOOT = np.array([0.056, 0.080])
+BOOT = np.array([0.072, 0.104])
 # His belt, all round him from the middle of his back (-pi) over his right side to it again: the height of its upper and its lower edge there, by his own height.
 BELT = np.array([[-3.142, 0.6325, 0.6093], [-2.44, 0.6350, 0.6112], [-1.75, 0.6361, 0.6121], [-1.05, 0.6343, 0.6110], [-0.38, 0.6313, 0.6082],
                  [0.40, 0.6290, 0.6069], [1.15, 0.6293, 0.6070], [1.95, 0.6300, 0.6075], [2.60, 0.6318, 0.6085], [3.142, 0.6325, 0.6093]])
@@ -82,19 +83,30 @@ BRASS, GLEAM = np.array([0.042, 0.161]), (0.36, 0.80)  # (its tint, and how ligh
 # His scarf's red, as deep as it has always been in the game.
 SCARF = np.array([0.250, 0.165])
 
-# The grey of his coat and his trousers, and the felt of his hat, a quiet brown, as both have always been in the game: as above. And how much of the pale and of the dark blots
+# The grey of his coat, the felt of his hat, a quiet brown, its darker band, the khaki of his trousers, the pale laces of his boots, his dark brown hair, and the road's mud, as all of them
+# have always been in the game: as above, the mud as a colour. And how much of the pale and of the dark blots
 # a hand's breadth of his coat has is taken back toward what is about them.
 WOOL = np.array([-0.003, 0.020])
 FELT = np.array([0.024, 0.056])
+BAND = np.array([0.052, 0.046])
+KHAKI = np.array([0.022, 0.074])
+LACE = np.array([0.016, 0.082])
+BROWN = np.array([0.034, 0.056])
+MUD = np.array([0.205, 0.158, 0.108]) * 255
+LEGS = 0.059, -0.015, 0.058  # (how far to either side and how far forward the middle of a trouser leg is below the coat, and how far its cloth is from that)
 BLOTS = 0.50, 0.30
 
 
 def dressed(p):
-    """The investigator: one light over all his cloth, his leathers, his brass, and the red of his scarf."""
+    """The investigator: one light over all his cloth, his leathers, his brass, the red of his scarf, and what of him the generator left out or drew too dark to be seen."""
     cloth(p)
     leathers(p)
     brass(p)
     scarf(p)
+    legs(p)
+    laces(p)
+    head(p)
+    road(p)
 
 
 def cloth(p):
@@ -122,6 +134,76 @@ def cloth(p):
     blot = about(11) - about(60)
     ok[:, 0] *= np.exp(-(np.where(blot > 0, *BLOTS) * blot * wool)[of])
     p.rgb[of] = shown(ok)
+
+
+def legs(p):
+    """The investigator's trousers below his coat, which the generator left nearly black: khaki again, and as light as they have always been, so that their folds are seen."""
+    of = p.on & (p.at[..., 1] > 0.118) & (p.at[..., 1] < 0.45)
+    at = p.at[of]
+    x, back, far = LEGS
+    share = ramp(0.126, 0.134, at[:, 1]) * ramp(far + 0.002, far - 0.002, np.hypot(np.abs(at[:, 0]) - x, at[:, 2] - back))
+    ok = lab(p.rgb[of])
+    L = 0.345 * np.power(np.maximum(ok[:, 0], 0.05) / 0.215, 1.15)
+    L = np.minimum(L, 0.50 + 0.35 * (L - 0.50))
+    want = np.column_stack([L, L[:, None] * KHAKI])
+    p.rgb[of] = shown(ok + (want - ok) * share[:, None])
+
+
+def laces(p):
+    """The laces of his boots, which came as dark as the tongues they lie on: pale cord. They are what is lighter than all about it up the front of a boot."""
+    of = p.on & (p.at[..., 1] > 0.035) & (p.at[..., 1] < 0.136)
+    at, ok = p.at[of], lab(p.rgb[of])
+    light = np.where(p.on, lab(p.rgb.reshape(-1, 3))[:, 0].reshape(p.on.shape), 0).astype(np.float32)
+    fine, about = p.even(light, 1.2)[of], p.even(light, 9)[of]
+    x, back, _ = LEGS
+    front = np.degrees(np.arctan2(np.abs(at[:, 0]) - x - 0.004, at[:, 2] - back + 0.02))
+    share = ramp(1.06, 1.24, fine / np.maximum(about, 0.05)) * ramp(44, 30, np.abs(front)) * ramp(0.046, 0.056, at[:, 1]) * ramp(0.134, 0.128, at[:, 1]) * ramp(0.40, 0.30, about)
+    L = np.clip(0.50 * (ok[:, 0] / np.maximum(about, 0.05)) ** 0.8, 0.3, 0.68)
+    want = np.column_stack([L, L[:, None] * LACE])
+    p.rgb[of] = shown(ok + (want - ok) * share[:, None])
+
+
+def head(p):
+    """The investigator's hair, which the generator drew the red of a fox; the band of his hat, as pale as its felt; and his face, drawn so softly that nothing was left of it a few steps off."""
+    of = p.on & (p.at[..., 1] > 0.845) & (p.at[..., 1] < 0.962)
+    at, way, ok = p.at[of], p.way[of], lab(p.rgb[of])
+    L = np.maximum(ok[:, 0], 0.03)
+    red = ok[:, 1] / L
+    # his hair
+    share = ramp(0.085, 0.115, red) * ramp(0.40, 0.32, L) * ramp(0.040, 0.030, at[:, 2]) * ramp(0.868, 0.874, at[:, 1])
+    light = 1.45 * L
+    ok += (np.column_stack([light, light[:, None] * BROWN]) - ok) * share[:, None]
+    # the band of his hat, but for what shines on it
+    top = 0.9455 + 0.0085 * np.clip((0.085 - at[:, 2]) / 0.17, 0, 1)
+    share = ramp(top + 0.0006, top - 0.0006, at[:, 1]) * ramp(0.925, 0.929, at[:, 1]) * ramp(0.62, 0.50, np.abs(way[:, 1])) * ramp(1.06, 1.0, np.hypot(at[:, 0] / 0.073, (at[:, 2] - 0.006) / 0.094))
+    share *= ramp(0.47, 0.40, L)
+    light = 0.62 * L
+    ok += (np.column_stack([light, light[:, None] * BAND]) - ok) * share[:, None]
+    # his face: its light and its shadow as they are, drawn harder
+    whole = np.zeros(p.on.shape, np.float32)
+    skin = np.zeros(p.on.shape, np.float32)
+    whole[of] = np.log(np.maximum(ok[:, 0], 0.05))
+    skin[of] = ramp(0.045, 0.065, red) * ramp(0.20, 0.28, L) * ramp(-0.020, 0.0, at[:, 2]) * ramp(0.925, 0.915, at[:, 1])
+    about = (p.even(whole * skin, 34) / np.maximum(p.even(skin, 34), 1e-3))[of]
+    ok[:, 0] *= np.exp(0.65 * np.clip(whole[of] - about, -0.5, 0.35) * skin[of])
+    p.rgb[of] = shown(ok)
+
+
+def road(p):
+    """What the roads have left on him: mud at the hem of his coat and on the ends of his trousers, and on his boots."""
+    of = p.on & (p.at[..., 1] < 0.37)
+    at = p.at[of]
+    x, back, far = LEGS
+    leg = ramp(far + 0.002, far - 0.002, np.hypot(np.abs(at[:, 0]) - x, at[:, 2] - back))
+    boot = ramp(0.134, 0.126, at[:, 1])
+    rough = lambda wide, seed: fbm(at * 1.8, wide, seed)
+    hem = np.clip(ramp(0.355, 0.245, at[:, 1]) * (0.35 + 1.3 * (rough(0.05, 9) - 0.32)), 0, 0.75) * (1 - leg) * (1 - boot)
+    ends = np.clip(ramp(0.29, 0.19, at[:, 1]) * (0.25 + 1.2 * (rough(0.05, 13) - 0.4)), 0, 0.5) * leg * (1 - boot)
+    soles = np.clip(ramp(0.095, 0.0, at[:, 1]) * (0.4 + 1.2 * (rough(0.03, 11) - 0.35)), 0, 0.7) * boot
+    share = (hem + ends + soles)[:, None]
+    light = p.rgb[of] @ LIGHT
+    weave = light / np.maximum(p.even(np.where(p.on, p.rgb @ LIGHT, 0), 10)[of], 4.0)  # (the cloth's own grain and folds show in it)
+    p.rgb[of] += (MUD * np.clip(weave, 0.5, 1.7)[:, None] * (0.75 + 0.5 * rough(0.16, 1)[:, None]) - p.rgb[of]) * share
 
 
 def on_button(at, button):
