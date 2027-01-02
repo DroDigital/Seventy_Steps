@@ -113,7 +113,8 @@ export function throwBy(t: Thrown, model: CreatureModel, stand: Stand, push: Pus
   for (const [k, soon] of SOON.entries()) { // (and where that is too little to be seen, those nearest the place give further, the first of them first)
     const j = joints[k];
     if (!j || short <= 0) break;
-    const more = Math.min(Math.max(0, t.most[j.bone] * push.bears(j.bone) - j.angle), short / j.lever, room / Math.max(1e-6, reach[j.bone]));
+    const has = Math.min(1, j.lever / (JOLT.lever * model.height)); // (a blow in the middle of the breast does not wring the breast round)
+    const more = Math.min(Math.max(0, t.most[j.bone] * has * push.bears(j.bone) - j.angle), short / j.lever, room / Math.max(1e-6, reach[j.bone]));
     j.angle += more;
     short -= more * j.lever * soon;
     room -= more * reach[j.bone];

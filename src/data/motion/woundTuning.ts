@@ -29,6 +29,7 @@ export const JOLT = {
   seen: 0.11, // of the height: how far the very place goes along the blow's way at the least, a plain blow on a man (ten pixels or so of the game's 360 lines: what goes no further than three is not seen to have gone)
   local: 0.45, // ...and for a taller body less by this power of its size: less so than what throws the whole of it (`FORCE.size`), for it is the flesh at that place and no more
   bends: [40, 16] as const, // degrees any one joint is turned for that, at the most: a light one, and a trunk a man's size (a taller one less, by its size)
+  lever: 0.1, // of the height: ...where the blow has that much of a lever on it, and the less the less it has
   shoves: { hz: 2.1, damp: 0.72, along: 0.75, most: { trunk: 0.07, limb: 0.045, joint: 0.025 } }, // where its joints do not give so far the flesh itself is knocked in: how that is back; how much of it what hangs from there goes along with, in a man (a taller one less, by its size); and of the height, the most of it: in a trunk, in a limb (of a leg that bears it only what does not stand on the ground), and in an arm or a neck, that have a joint there
   sags: 0.5, // a struck leg gives: how far the hips go down at once, and...
   aside: 0.35, // ...along the blow's way, of that
@@ -171,6 +172,7 @@ export const HANDS = {
   off: 0.018, // of the height: how far off the skin a palm is laid
   reach: [0.96, 1.2] as const, // of the arm, to the palm: a place no further than this it lays its hand on, and one further than that it does not try for
   across: [0.12, 0.5] as const, // how much rather the hand of the wound's own side goes than the other: to its body, and to its head
+  sets: 0.05, // seconds in which it sets out: it is not at its full pace from one picture to the next
   later: 0.07, // seconds the second hand comes after the first, where both go
   behind: 0.25, // how far round behind it a hand goes after a wound: the cosine, of where it came from
   girdle: 0.09, // of the arm's length: how far its shoulder comes along with it

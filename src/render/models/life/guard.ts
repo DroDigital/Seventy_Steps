@@ -234,7 +234,8 @@ export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, s
     const h = g.hands[k];
     h.waits -= dt;
     h.stays -= dt;
-    const want = h.waits <= 0 && h.stays > 0 ? h.much : 0;
+    const sets = Math.min(1, -h.waits / (HANDS.sets * h.slow));
+    const want = h.waits <= 0 && h.stays > 0 ? Math.max(Math.min(h.on, h.much), h.much * sets) : 0;
     const w = 3 / ((want > h.on ? ANSWER.hands.comes : ANSWER.hands.goes) * h.slow);
     const e = Math.exp(-w * dt);
     const off = h.on - want;
