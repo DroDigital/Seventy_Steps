@@ -36,11 +36,14 @@ place's points of interest (`src/data/poisOuter.ts`, `poisBeyond.ts`) and docs/B
   rust, not lime; in the Lattice lilac stays under .15 of saturation.
 - The Cloud Summit has snow: what stands in it has a foot in it, and rime.
 
-**The Beyond: the crowd.** From far off in the indigo mist one sees people standing, singly, in twos and in files along the road, at the height and with the shoulders of people. Near, each is a plant: a hood of one
-folded leaf on a stalk, a spathe with the dark inside it, a tall bract with a seam down it, a dry one fallen in on itself, a child's height among them. They all face him; they turned while he looked at the road. He
-walks through them and they bow. On the ground between: brain-crests and folded lobes in low patches, and threads like nerves that run from foot to foot and join them (they are one plant). Pale spores rise from the
-hoods, few (`sheds` with `up` .25). Palette: slate blue, lead, bone, one in forty with a lining of old rose. Forms: hood (3 or more variants), spathe, bract, husk, child, crest, lobes, nerve-thread, spore-cup.
-Drifts that are crowds: denser toward the gates, a file on both sides of the road, one alone where nobody would stand.
+**The Beyond: the crowd** (planted 2027-01-02: `data/plantings/beyond.ts`, `render/planting/forms/beyond.ts`). "The Ancient Shapes, on their pedestals", cloaked and cowled; and what has grown about them is cowled
+too. From far off in the indigo mist one sees people standing: in files along both sides of the road, the small before and the tall behind, as people stand to see one pass; in companies on every rise, against the light;
+close at the foot of every stone; here and there one alone; and now and then a ring of them about one. Near, each is a plant out of the cobra lily's kin: a ribbed stalk, its head a cowl drawn to a peak, black within, the
+crown of it set with pale windows, a forked bib under the chin; a third of them in a cloak of dry leaf. All have turned to him, the head first and the foot after it; they bow as he comes near, and now and then one
+looks aside to its neighbour and back. Under them the ground is folded as a brain is, in the dales most, and pale threads go from foot to foot (they are one plant). One in forty has old rose in it, by the stand and not by
+the head. Forms: `hood` (8 variants), `child`, `husk`, `spathe`, `bract`, `crest`, `mound`, `lobes` (the same underfoot, at half its faces), `nerves`, `scales`, `lap`, `cups`; the sculpts `leaf_cowl` (one among the tall)
+and `vegetable_brain` (on its own, per 190). What stands there in company (`works`, below): crescents of seated Shapes on six-sided pedestals, a way between two rows of them to an arch that leads nowhere, standing stones
+with their heads together. The land is long low ridges (10 m, 138 m from one to the next; it was 4 and 200).
 
 **The Cloud Summit: what falls upward.** *Planted 2027-01-02: `data/plantings/cloud_summit.ts`, `forms/cloud_summit.ts`, `render/masses/summit.ts`; the land's relief 28 m in 130.* What grows is what grows on the highest mountains, the
 strangest plants that are real, and everything fine on it hangs into the sky. Ten forms: `cushion` (rosettes as close as a fleece, in flower here and there: the floor, and the road's kerb), `grass` (tufts drawn up to a wisp), `silver`
@@ -65,10 +68,12 @@ nine like a shepherd's, each longer than the one before, fallen ones one can loo
 Motion `breathed`: a slow wave comes over the beds, and each stem swells from its foot up, and pales, as it goes through. Palette: bone, straw, black-brown, dried blood; what swells on the ground is grey, so that nothing is yellow.
 
 
-**The Gate of Spheres: what is counted.** Everything is globes, and there is no up in it: strings of globes, each a little larger than the one before, that rise out of the black water and bend over; heaps of globes like
-spawn; a globe on a stalk that holds smaller ones in it; flat round pads on the water with a bead of water on each. Oil colours on black glass, pearl and teal, drawn from the realm's own globes (find how they are
-shaded: no second way of it). The light runs up a string, one globe at a time, and starts again. Strings stand in arcs of growing size round the gates. Palette: black, teal, pearl, a film of rose and gold under .2 of
-saturation. Forms: string (3 lengths; a globe's place in it goes into the bough's phase, 0..1), heap, cluster, lensed globe, pad, bead-moss, single great globe half sunk.
+**The Gate of Spheres: what is counted** (planted 2027-01-02: `data/plantings/spheres.ts`, `render/planting/forms/spheres.ts`). "A congeries of iridescent globes, yet stupendous in its malign suggestiveness": everything is a
+globe, and everything is being counted. Strings of them, each a little larger than the one before, rise out of black water till they bend over under the last; heaps lie like spawn, whorls are laid out as a snail's shell
+is, a globe on a stalk holds others in it, and pins, pads and beads close the ground between, which is left bare in great pieces. The light goes up each string a globe at a time, and begins again. Over that the same thing
+ten times as large: spirals of black glass sunk in the ground, the least no larger than a fist and the last than a house; rows of tallies, each tally a step higher than the one before; and the light goes through those too,
+in the same order and at the same pace (`SURF_FILM` in `shaders/surfaces.ts` reads a globe's place in the count from its tint). The film on all of it is Yog-Sothoth's own (`GLOBE_OIL` in `shaders/globes.ts`), less its violet, which
+is an anomaly's. Forms: `string`, `tower`, `sprig`, `whorl`, `heap`, `lens`, `pins`, `tips`, `pads`, `beads`, `pool`. No sculpt. The land rises 8 m, and every hollow in it has black water.
 
 **The Court at the Centre: what dances.** (Planted 2 January 2027: `data/plantings/court_centre.ts`, `render/planting/forms/court_centre.ts`.) All of it is laid about Azathoth (`heart`): the growth in three arms that turn round
 him, 27 metres from one to the next (`bands.swirl`), bare slag between; ankle-low where he is, knee-high by a hundred metres, over a man's head beyond that. One thing all of it is: skin over something thin. Wing-plants
@@ -104,6 +109,10 @@ own idea; whoever plants a place does this with it:
 - **The place's own things**, from its tale and its secrets, not the common stones again: the Beyond's pedestals of the Ancient Shapes and arches that lead nowhere; the Summit's cairns, broken cloud-ships' ribs, the giants' steps; the
   Lattice's prisms in ranks, stones stopped as they fell, hung in the air; the Piping Dark's organ cliffs, hollow stones, flute-bones in drifts; the Spheres' globes by size in arcs, half sunk, and pools; the Court's stepped
   rings broken by the beat, drums, pillars leaning to the middle.
+- **How a company is laid** (`data/works.ts`, `world/groves.ts` `compose`): a planting names its `works`: pieces with their places about a middle, how many to a square kilometre, and how often along a road, on both sides of it and with
+  their fronts to it. They are laid before the groves and after everything else, so nothing that stood there moves; one is laid whole enough (`least`) or not at all, and an arch on both its piers or not at all. Their shapes are in
+  `render/outerForms.ts`; a place's strewn stones can have them too (`data/propLooks.ts`). `tests/works.test.ts` holds that they stand clear of roads and posts, and that no stretch of a road has fewer than two things over four metres
+  within forty.
 - **Growth** then, as told above, over, between and about all that.
 - **Plus what lives there**: the small lives and the air's own motes, where the place has any.
 - Fair still: roads, gates, signs, camps and arenas clear; foes seen; the great thing in the sky seen from the road. What each costs is measured.

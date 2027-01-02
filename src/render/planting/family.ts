@@ -8,6 +8,7 @@ import type { Rng } from '../../core/rng';
 import type { Level } from '../../world/planting';
 import type { Brush, RGB, Sheet } from './brush';
 import { ARKHAM_FORMS } from './forms/arkham';
+import { BEYOND_FORMS } from './forms/beyond';
 import { BLACK_WOOD_FORMS } from './forms/black_wood';
 import { CLOUD_SUMMIT_FORMS } from './forms/cloud_summit';
 import { DREAMLAND_FORMS } from './forms/dreamlands';
@@ -22,6 +23,7 @@ import { COURT_CENTRE_FORMS } from './forms/court_centre';
 import { PIPING_DARK_FORMS } from './forms/piping_dark';
 import { PALE_LATTICE_FORMS } from './forms/pale_lattice';
 import { PNAKOTUS_FORMS } from './forms/pnakotus';
+import { SPHERES_FORMS } from './forms/spheres';
 import { VERMONT_FORMS } from './forms/vermont';
 import { YUGGOTH_FORMS } from './forms/yuggoth';
 import type { Sprout } from './sprout';
@@ -53,5 +55,5 @@ export interface Family {
 export const FAMILIES: Readonly<Partial<Record<string, Family>>> = {
   hub: HUB_FORMS,
   arkham: ARKHAM_FORMS,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, dunwich: DUNWICH_FORMS, providence: PROVIDENCE_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS, kn_yan: KN_YAN_FORMS, yuggoth: YUGGOTH_FORMS, rlyeh: RLYEH_FORMS, black_wood: BLACK_WOOD_FORMS, pnakotus: PNAKOTUS_FORMS, mountains: MOUNTAINS_FORMS, piping_dark: PIPING_DARK_FORMS, court_centre: COURT_CENTRE_FORMS, cloud_summit: CLOUD_SUMMIT_FORMS, pale_lattice: PALE_LATTICE_FORMS }),
+  ...(__DEMO__ ? {} : { beyond: BEYOND_FORMS, spheres: SPHERES_FORMS, dreamlands: DREAMLAND_FORMS, dunwich: DUNWICH_FORMS, providence: PROVIDENCE_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS, kn_yan: KN_YAN_FORMS, yuggoth: YUGGOTH_FORMS, rlyeh: RLYEH_FORMS, black_wood: BLACK_WOOD_FORMS, pnakotus: PNAKOTUS_FORMS, mountains: MOUNTAINS_FORMS, piping_dark: PIPING_DARK_FORMS, court_centre: COURT_CENTRE_FORMS, cloud_summit: CLOUD_SUMMIT_FORMS, pale_lattice: PALE_LATTICE_FORMS }),
 };

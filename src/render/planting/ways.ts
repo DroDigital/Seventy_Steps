@@ -93,7 +93,7 @@ export function wayPose(realm: string, x: number, z: number, yaw: number, seed: 
   Object.assign(pose, { yaw, x: 0, z: 1, lean: 0, tall: 1, wide: 1 });
   if (way === 'turning') {
     if (!yields) return null;
-    const late = fract(seed * 5.31);
+    const late = fract(seed * 5.31) * (1 - WAY.turning.foot) + WAY.turning.foot * 0.3; // (it has no neck to turn: between its head's time and its foot's)
     const [dx, dz] = [who.x + (who.z - who.x) * late - x, who.y + (who.w - who.y) * late - z];
     const r = Math.hypot(dx, dz);
     const [near, far] = [WAY.turning.near[1], WAY.turning.near[0]];

@@ -150,6 +150,7 @@ export function* kindsAhead(): Generator<Ask> {
   }
   yield* before(shape(FACE), propMaterial('wax'), MIRRORED);
   yield* before(shape(MOVES), propMaterial('wax', false, true), MIRRORED);
+  yield* before(shape(FACE), propMaterial('film'), MIRRORED);
   yield* before(shape(FACE), propMaterial('mirror'), SEEN); // (a mirror is not seen in itself)
   yield* before(shape(FACE), propMaterial('glass'), MIRRORED);
   yield* before(shape(FACE), propMaterial('rune'), SEEN);

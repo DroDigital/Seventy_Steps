@@ -7,7 +7,9 @@
 import type { PropKind } from './regions';
 import type { PlantWay } from './plantWays';
 import type { StandId } from './stands';
+import type { Work } from './works';
 import { ARKHAM } from './plantings/arkham';
+import { BEYOND } from './plantings/beyond';
 import { BLACK_WOOD } from './plantings/black_wood';
 import { CLOUD_SUMMIT } from './plantings/cloud_summit';
 import { DREAMLANDS } from './plantings/dreamlands';
@@ -22,6 +24,7 @@ import { COURT_CENTRE } from './plantings/court_centre';
 import { PIPING_DARK } from './plantings/piping_dark';
 import { PALE_LATTICE } from './plantings/pale_lattice';
 import { PNAKOTUS } from './plantings/pnakotus';
+import { SPHERES } from './plantings/spheres';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
 
@@ -255,6 +258,8 @@ export interface Planting {
   /** The great thing in the sky that nothing of the `companies` may hide from a road, a gate or a sign: its bearing (radians), how far to either side of that, and how high over the eye its lower edge is (metres to one). */
   readonly sight?: { readonly at: number; readonly half: number; readonly low: number };
   readonly masses?: readonly Mass[];
+  /** What stands on it in company, composed (data/works.ts): laid before its groves and its solids, by the roads first. */
+  readonly works?: readonly Work[];
   readonly climbs?: Climbs;
   /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */
   readonly marsh?: number;
@@ -306,7 +311,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS, piping_dark: PIPING_DARK, court_centre: COURT_CENTRE, cloud_summit: CLOUD_SUMMIT, pale_lattice: PALE_LATTICE }),
+  ...(__DEMO__ ? {} : { beyond: BEYOND, spheres: SPHERES, dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS, piping_dark: PIPING_DARK, court_centre: COURT_CENTRE, cloud_summit: CLOUD_SUMMIT, pale_lattice: PALE_LATTICE }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */

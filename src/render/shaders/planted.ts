@@ -6,7 +6,7 @@
 
 import { BODY_PUSH } from '../../data/groundSkin';
 import { PLANTED } from '../../data/plantings';
-import { PLANT_WAYS } from '../../data/plantWays';
+import { PLANT_WAYS, WAY } from '../../data/plantWays';
 import { TINT } from '../planting/stamp';
 import { BLAST_BEND_GLSL } from './blast';
 import { WAYS_GLSL } from './ways';
@@ -145,5 +145,9 @@ float heartLight(vec3 at) {
   if (wayIs(${f(PLANT_WAYS.counted)}) || wayIs(${f(PLANT_WAYS.danced)})) return vHeart; // (told already, a globe and a beat at a time: shaders/ways.ts)
   float w = sin(dot(at.xz, vec2(0.061, 0.043)) - uTime * 0.34 + 1.7 * sin(dot(at.xz, vec2(-0.019, 0.027)) + uTime * 0.05));
   return vHeart * (0.16 + 0.34 * pow(max(w, 0.0), 6.0));
+}
+// What it falls on: the blossom's own colour; and where it goes from globe to globe the film on each, bright, and a little of the glass.
+vec3 heartOn(vec3 own) {
+  return wayIs(${f(PLANT_WAYS.counted)}) ? own * ${f(WAY.counted.film)} + vec3(${WAY.counted.glass.map(f).join(', ')}) : own;
 }
 `;
