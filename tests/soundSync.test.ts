@@ -26,6 +26,8 @@ describe('a sound lasts as long as the motion it goes with (round 40)', () => {
       ['inject', 'plunger', HAND_FRAMES.inject.plunger],
       ['throw', 'glug', HAND_FRAMES.throw.glug],
       ['throw', 'lob', HAND_FRAMES.throw.lob],
+      ['coat', 'stopper', HAND_FRAMES.coat.stopper],
+      ['coat', 'cloth', HAND_FRAMES.coat.cloth],
     ];
     for (const [m, sound, at] of plan) {
       const def = move(m);

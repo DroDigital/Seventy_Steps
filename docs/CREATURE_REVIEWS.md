@@ -1930,6 +1930,7 @@ one side, one high on the other). It rises from the well's mouth to its chest. I
 |---|---|---|---|---|---|---|---|
 | `pit_reach` (`grab`: "Something in the pit reaches up a long way") | Close punish no guard holds. | Wind-up 36, reach 1.8, power 1.4. | It leaps up in its well and the long limb seizes; the teeth after. | None. | None. | "leaping clumsily and frantically up and down"; "the sound of crunching teeth". | **Keep**, staged on the leap. |
 | `pit_thrash` (`tentacle_burst`: "It thrashes about the pit's mouth") | Wide close punish. | Wind-up 28, reach 2.4, arc 100 to -100, power 1.2. | Its unfinished limbs flailed round the well's mouth. | None. | None. | "blind, futile scrambling and slippery thumping". | **Keep.** |
+| `pit_leap` (2027-01-02) | All round it, close. | Wind-up 46, radius 2.9, power 1.1. | It leaps up its well and falls across the brick with all its weight. | None. | None. | "leaping clumsily and frantically up and down"; "slippery thumping". | **Added**: its reach is a grab, and grabs are rare since that day. |
 
 Read whole. Its long limb and teeth have one, its other limbs one; its voice none (question 20). Nothing changes.
 

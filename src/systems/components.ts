@@ -1,5 +1,8 @@
 /** Components, events and the Game state shared by the systems. Pure: no Three.js. */
 
+import type { Ailment } from './afflictions';
+import type { Coat } from './bladeOils';
+import type { Doing } from '../data/openGround';
 import type { Held } from './heldBlows';
 import type { Ecs, Entity } from '../core/ecs';
 import type { EventBus } from '../core/events';
@@ -7,7 +10,10 @@ import type { V3, XZ } from '../core/geom';
 import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
 import type { LootId } from '../data/foeLoot';
+import type { GripRank } from '../data/grips';
+import type { HeldPose } from '../data/holdStyles';
 import type { MoveSet } from '../data/moves';
+import type { BladeOilId } from '../data/bladeOils';
 import type { LanternOilId } from '../data/lanternOils';
 import type { SaltId } from '../data/salts';
 import type { BrainDef } from '../data/archetypes';
@@ -96,6 +102,8 @@ export interface Actor {
   idle: number; // frames since it finished
   guard: boolean; // blocking this step
   held?: Held; // the stretch of this move's wind-up that is drawn out (heldBlows.ts)
+  worry?: { was: number; now: number }; // (2026-12-29) it has hold of somebody and worries at them: where in the move it was on the last step, and is on this (grapple.ts)
+  risen?: { was: number; now: number }; // ...and how far off the ground it has gone with them, metres
 }
 
 export interface Combatant {
@@ -123,11 +131,13 @@ export interface Brain {
   aware?: number; // 0..1: how sure it is that a foe is about (alert below 1, hunting at 1)
   last?: XZ | null; // where it last saw or heard its quarry
   searching?: number; // frames it has left to look about there
+  company?: number; // how many hunt the same person, itself among them (`AI.company`)
   token?: boolean; // one of the few closing in on the investigator at once (the rest wait their turn)
   held?: boolean; // it had one last step (it keeps it a little more readily: tactics.ts)
   lookIn?: number; // frames before an idle creature next looks about or moves on
   roamTo?: XZ | null; // on its rounds: where it is ambling to (roam.ts)
   roamFor?: number; // frames it has left to get there
+  does?: Doing; // what it is about at its post, on the open ground (data/openGround.ts `STRAYS`)
   stuck?: number; // frames it has pushed without getting anywhere
   detour?: number; // frames it steps aside round what blocks it (the sign: which way)
   fallBack?: number; // frames it gives ground after its blow
@@ -236,6 +246,7 @@ export function createStores() {
     body: new Map<Entity, Body>(),
     mover: new Map<Entity, Mover>(),
     health: new Map<Entity, Health>(),
+    ail: new Map<Entity, Ailment>(), // bleeding, poisoned, burning, freezing, out of its mind, or on the way to it (afflictions.ts)
     poise: new Map<Entity, Poise>(),
     stamina: new Map<Entity, Stamina>(),
     actor: new Map<Entity, Actor>(),
@@ -356,6 +367,10 @@ export interface Pilot {
   salts: Record<SaltId, number>; // papers of the salts that colour it (2026-12-23: salts.ts)...
   salt: SaltId | null; // ...the one that is to go in the next flask (null: plain oil)...
   flask: SaltId | null; // ...and the one in the flask last taken up to throw
+  bladeOils: Record<BladeOilId, number>; // the weapon oils carried (2026-12-29: bladeOils.ts)...
+  bladeOil: BladeOilId | null; // ...the one chosen as next to hand (null: whichever comes first)...
+  cloth: BladeOilId | null; // ...the one on the cloth last taken to a blade...
+  coats: Partial<Record<WeaponId, Coat>>; // ...and what is on each blade, and for how long
   lantern: LanternState; // what burns at their hip, and what may (a companion's holds nothing: the light is the investigator's)
   ammo: number; // rounds in the revolver's cylinder (round 22)...
   rounds: number; // ...and the spare rounds carried (gun.ts), of lead...
@@ -368,6 +383,8 @@ export interface Pilot {
   helm?: HelmHand; // at the Alert's wheel: what their hand asks of her (signatures/alert.ts)
   mended: number; // frames left in which a shot of Reagent holds the body: lingering hurts (pools, the void) do no harm
   escape: number; // (2026-12-04) the frame until which no foe's blow lands: staggered by one, and a breath to roll after (systems/escape.ts)
+  held?: Hold | null; // (2026-12-29) what has hold of them (grapple.ts)...
+  spared?: number; // ...and the frame until which nobody reaches to take hold of them (2027-01-02: grabTurns.ts)
   listening: Entity | null; // the person talked with: they face them and the camera frames them until they move (round 12; round 68: or until the hand takes the camera, `glance`; looking about no longer ends the talk)
   glance: boolean; // the hand has turned the camera since this talk began: it lets go of the speaker and stays where it is put (round 68)
   kneeling: { x: number; z: number } | null; // the Elder Sign rested at: they kneel to it until they move or act (round 15)
@@ -378,6 +395,21 @@ export interface Pilot {
   gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number; came?: number; back?: { from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } } | null; // a realm's gate being walked into (round 60: gateWalk.ts), and how fast they came to it (m/s); `back`: a fight took hold on the way, and they are drawn back out of it
   knock: Knock | null; // on the way up to a lit door, or rapping at it (2026-12-28: knock.ts)
   peace: Peace | null; // just arrived, and at peace: sheltered, so no foe notices them and nothing reaches them (round 88: peace.ts)
+}
+
+/** A grab that has hold of the investigator (2026-12-29, grapple.ts). */
+export interface Hold {
+  pose: HeldPose; // how, for how long, how hard they fight it and how high they hang: what the picture is told (data/holdStyles.ts)
+  by: Entity;
+  move: string; // the blow it has them in (data/grips.ts)
+  rank: GripRank; // what the grabber is: how much breaks its hold
+  made: number; // wrenches at it so far
+  pressed: number; // the frame of the last
+  kept: number; // frames the dodge has been kept down since
+  hurts: number; // hurts of the hold so far
+  worry: number; // frames it has worried at them
+  gap: number; // metres between the two as the last step left them
+  from: V3; // where they stood when it caught them
 }
 
 /** A knock at a lit door (2026-12-28, knock.ts). */
