@@ -485,14 +485,14 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
       const [id, tr] = [g.player.id, g.ecs.c.transform.get(g.player.id)];
       const v = views.get(id);
       if (!tr || !v?.figure.root.visible) return;
-      const [prev, prevYaw, footing, burning, rise] = [tr.prev, tr.prevYaw, v.footing, v.lamp, lamps.length];
+      const [prev, prevYaw, footing, burning, swinging, rise] = [tr.prev, tr.prevYaw, v.footing, v.lamp, v.swing, lamps.length];
       const again = (at: number): void => draw(id, v, 1, at);
-      [tr.prev, tr.prevYaw, v.footing, v.lamp] = [{ ...tr.pos }, tr.yaw, undefined, newLanternState(0.37, burning.oil)]; // (they stand: no ground goes by; and where their boots were set down, and how their flame stood, is kept for when they are seen again)
+      [tr.prev, tr.prevYaw, v.footing, v.lamp, v.swing] = [{ ...tr.pos }, tr.yaw, undefined, newLanternState(0.37, burning.oil), newSwing()]; // (they stand: no ground goes by; and where their boots were set down, how their flame stood and how their lantern hung, is kept for when they are seen again)
       resting = true;
       for (let k = 1; k <= REST.draws; k++) again(time + k * REST.step);
       look();
       resting = false;
-      [tr.prev, tr.prevYaw, v.footing, v.lamp, v.lastTime] = [prev, prevYaw, footing, burning, time];
+      [tr.prev, tr.prevYaw, v.footing, v.lamp, v.swing, v.lastTime] = [prev, prevYaw, footing, burning, swinging, time];
       again(time); // (how one pose gives way to another is a matter of the time alone: poseBlend.ts)
       lamps.length = rise; // (one lantern, however often it was drawn)
     },
