@@ -1773,10 +1773,10 @@ index af32905c8..614d44632 100644
  };
 diff --git a/src/render/models/bodyCapsules.ts b/src/render/models/bodyCapsules.ts
 new file mode 100644
-index 000000000..a54b320aa
+index 000000000..2ee75c132
 --- /dev/null
 +++ b/src/render/models/bodyCapsules.ts
-@@ -0,0 +1,233 @@
+@@ -0,0 +1,264 @@
 +/**
 + * Where a body's parts are as its bones have them: the capsules a blade finds and the investigator is held off by. They are those its maker gave it, and, for a great adversary, what
 + * the bake of its hurt shape has made of them (data/hurt/shape.ts `HurtBody`, tools/creatures/body_fit.mjs; 2027-01-02): one that stood out into the air is drawn in, and skin that had
@@ -1861,10 +1861,41 @@ index 000000000..a54b320aa
 +  return k;
 +}
 +
++/** One of the shapes a wound is found against and a cut divides (modelParts.ts, modelSever.ts): its bone, its two ends at rest, its radius. */
++type Shape = readonly number[];
++const single = new WeakMap<CreatureModel, readonly (readonly Shape[])[]>();
++
++/** Where an end stands at rest: the middle of what its bones carry of it. */
++const atRest = ([bones]: CarriedEnd): number[] => [2, 3, 4].map((k) => bones.reduce((sum, b) => sum + b[1] * b[k as 2 | 3 | 4], 0));
++
++/**
++ * The same capsules, by part, as shapes of one bone each, the one that carries most of it: for a wound that stays in the flesh it was made in, and for what a cut leaves. Against the
++ * model's own, blood sprang a metre and more off Azathoth's rim, in the air behind who had struck it (2027-01-02).
++ */
++export function shapesOf(model: CreatureModel): readonly (readonly Shape[])[] {
++  let shapes = single.get(model);
++  if (shapes) return shapes;
++  const own = model.parts.map((p) => p.capsules);
++  if (HURT_DATA[model.id]?.body) {
++    const { near, far, radius, part } = capsulesOf(model);
++    const by: Shape[][] = own.map(() => []);
++    radius.forEach((r, i) => {
++      if (r <= 0) return;
++      const shares = new Map<number, number>();
++      for (const [bone, share] of [...near[i][0], ...far[i][0]]) shares.set(bone, (shares.get(bone) ?? 0) + share);
++      const bone = [...shares].reduce((most, b) => (b[1] > most[1] ? b : most))[0];
++      by[part[i]].push([bone, ...atRest(near[i]), ...atRest(far[i]), r]);
++    });
++    shapes = by;
++  } else shapes = own;
++  single.set(model, shapes);
++  return shapes;
++}
++
 +const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
 +
 +/** How much broader than it was made a limb on `bone` is: across it, so that one drawn out to a greater length is no thicker. */
-+function swollen(mats: Float32Array, bone: number): number {
++export function swollen(mats: Float32Array, bone: number): number {
 +  const o = bone * 12;
 +  const a = mats[o] ** 2 + mats[o + 4] ** 2 + mats[o + 8] ** 2;
 +  const b = mats[o + 1] ** 2 + mats[o + 5] ** 2 + mats[o + 9] ** 2;
@@ -2400,6 +2431,65 @@ index 000000000..029c445a1
 +  last.kind = 'burn';
 +  last.points = [at.x, at.y, at.z];
 +}
+diff --git a/src/render/models/modelParts.ts b/src/render/models/modelParts.ts
+index ce204f5a9..4ac53e848 100644
+--- a/src/render/models/modelParts.ts
++++ b/src/render/models/modelParts.ts
+@@ -4,8 +4,9 @@
+  * found here, on the picture's side, against the parts' capsules as the bones have them now. Pure: no Three.js.
+  */
+ 
++import { shapesOf, swollen } from './bodyCapsules';
+ import type { CreatureModel } from './modelFormat';
+-import { pointOn } from './modelPose';
++import { pointOn, swells } from './modelPose';
+ 
+ export interface PartJoint {
+   name: string;
+@@ -45,9 +46,10 @@ export interface PartHit { part: number; bone: number; gap: number; x: number; y
+  */
+ export function partNear(model: CreatureModel, mats: Float32Array, scale: number, x: number, y: number, z: number, only?: (part: number) => boolean, shapes?: readonly (readonly (readonly number[])[])[]): PartHit | null {
+   let best: PartHit | null = null;
+-  model.parts.forEach((p, i) => {
++  const grows = swells(model);
++  (shapes ?? shapesOf(model)).forEach((of, i) => {
+     if (only && !only(i)) return;
+-    for (const c of shapes?.[i] ?? p.capsules) {
++    for (const c of of) {
+       pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
+       pointOn(mats, 0, c[0], [c[4], c[5], c[6]], B);
+       const [dx, dy, dz] = [B.x - A.x, B.y - A.y, B.z - A.z];
+@@ -55,7 +57,8 @@ export function partNear(model: CreatureModel, mats: Float32Array, scale: number
+       const t = span > 1e-9 ? Math.min(1, Math.max(0, ((x - A.x) * dx + (y - A.y) * dy + (z - A.z) * dz) / span)) : 0;
+       const [nx, ny, nz] = [A.x + dx * t, A.y + dy * t, A.z + dz * t]; // the nearest point of its axis
+       const far = Math.hypot(x - nx, y - ny, z - nz);
+-      const [r, k] = [c[7] * scale, far > 1e-6 ? (c[7] * scale) / far : 0];
++      const r = c[7] * (grows ? swollen(mats, c[0]) : scale);
++      const k = far > 1e-6 ? r / far : 0;
+       const l = Math.sqrt(span) || 1;
+       if (!best || far - r < best.gap) best = { part: i, bone: c[0], gap: far - r, x: nx + (x - nx) * k, y: ny + (y - ny) * k, z: nz + (z - nz) * k, nx, ny, nz, ux: dx / l, uy: dy / l, uz: dz / l, r };
+     }
+diff --git a/src/render/models/modelSever.ts b/src/render/models/modelSever.ts
+index 6a890db7f..64a08a426 100644
+--- a/src/render/models/modelSever.ts
++++ b/src/render/models/modelSever.ts
+@@ -6,6 +6,7 @@
+ 
+ import type { Matter } from '../../data/impact';
+ import { cutCapsule } from '../physics/dollPlan';
++import { shapesOf } from './bodyCapsules';
+ import { fleshOf, type Flesh } from './flesh';
+ import { redden, stageAt } from './fleshPage';
+ import type { Carved } from './modelBatch';
+@@ -41,7 +42,7 @@ interface Left {
+ /** A whole body, before the first cut. */
+ export function remnantOf(model: CreatureModel, carve?: Carve): Remnant {
+   const n = model.bones.length;
+-  return remnant(model, carve, { flesh: fleshOf(model), lost: new Uint8Array(n), gone: new Uint8Array(n), shapes: model.parts.map((p) => p.capsules), born: [] });
++  return remnant(model, carve, { flesh: fleshOf(model), lost: new Uint8Array(n), gone: new Uint8Array(n), shapes: shapesOf(model), born: [] });
+ }
+ 
+ function remnant(model: CreatureModel, carve: Carve | undefined, its: Left): Remnant {
 diff --git a/src/render/models/modelViews.ts b/src/render/models/modelViews.ts
 index 52cd71001..f90726725 100644
 --- a/src/render/models/modelViews.ts
@@ -4097,6 +4187,19 @@ index b26ecd2eb..6ff2edf1a 100644
          const me = { x: tr.pos.x + sin * stand, y: tr.pos.y, z: tr.pos.z + cos * stand };
          const root = { x: me.x, y: me.y + hit.height, z: me.z };
          const tip = { x: me.x - sin * hit.reach, y: root.y, z: me.z - cos * hit.reach };
+diff --git a/tests/modelGore.test.ts b/tests/modelGore.test.ts
+index 8a77ac2cf..be5a65bf3 100644
+--- a/tests/modelGore.test.ts
++++ b/tests/modelGore.test.ts
+@@ -74,7 +74,7 @@ describe('a model as a body that is struck and cut', () => {
+       sampleClip(m.clips.get('death')!, 30, pose);
+       boneMatrices(m, pose, { x: 12, y: 3, z: -40, yaw: 1.1, scale: 1.2 }, createScratch(n), mats, 0);
+       m.parts.forEach((p, i) => {
+-        for (const c of p.capsules) {
++        for (const c of shapesOf(m)[i]) { // (a great adversary's as they were fitted to its skin: some of its maker's stood in the air, and are gone)
+           if (sizeOf(mats, 0, c[0]) < 1e-3) continue; // (gone out by then: one of Yog-Sothoth's globes, of which nothing is left to be found)
+           const mid: [number, number, number] = [(c[1] + c[4]) / 2, (c[2] + c[5]) / 2, (c[3] + c[6]) / 2];
+           pointOn(mats, 0, c[0], mid, at);
 diff --git a/tests/personas.ts b/tests/personas.ts
 index c0d897dbe..6600e4145 100644
 --- a/tests/personas.ts
