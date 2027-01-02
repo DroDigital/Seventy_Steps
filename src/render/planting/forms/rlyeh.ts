@@ -11,7 +11,7 @@ import type { Family, Form } from '../family';
 import { cloud, clouds, painted, ramp } from '../grain';
 import { bearing, cross, plus, unit, v, type Make, type Sprout } from '../sprout';
 import { skinned, turned, type Ring } from '../turned';
-import { between, by, dome, UP, type Tones } from './handful';
+import { between, by, dome, shunned, UP, type Tones } from './handful';
 
 const PITCH = hex('#14130c');
 const OLIVE: Tones = [hex('#211f14'), hex('#454227'), hex('#77703f')];
@@ -320,6 +320,7 @@ const AIR: Make = { flex: 0.5, flutter: 0.02 };
 /** A round thing along a bent line: `half` units through at each part of it. */
 function bent(b: Sprout, line: readonly V3[], half: (t: number) => number, sides: number, cell: string, o: { light?: readonly [number, number]; flex?: number; tint?: RGB; bough?: readonly [number, number]; phase?: number } = {}): void {
   const last = line.length - 1;
+  const shun = shunned(line);
   const at = (t: number): V3 => {
     const k = Math.min(last - 1, Math.floor(t * last));
     return plus(line[k]!, plus(line[k + 1]!, line[k]!, -1), t * last - k);
@@ -327,7 +328,7 @@ function bent(b: Sprout, line: readonly V3[], half: (t: number) => number, sides
   const [from, to] = o.light ?? [0.7, 1.05];
   skinned(b, SHEET, sides, last, (u, t) => {
     const ahead = unit(plus(at(Math.min(1, t + 0.5 / last)), at(Math.max(0, t - 0.5 / last)), -1));
-    const side = unit(cross(ahead, { x: 0.14, y: 0.1, z: 1 }));
+    const side = unit(cross(ahead, shun));
     const a = u * TURN;
     return plus(plus(at(t), side, Math.sin(a) * half(t)), cross(ahead, side), Math.cos(a) * half(t));
   }, { cell, flex: o.flex ?? 0.5, up: 0.3, light: (_, t) => from + (to - from) * t, ...(o.tint ? { tint: o.tint } : {}), ...(o.bough ? { bough: o.bough } : {}), phase: o.phase ?? 0 });

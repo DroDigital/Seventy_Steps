@@ -11,7 +11,7 @@ import type { Family, Form } from '../family';
 import { cloud, clouds, painted, ramp } from '../grain';
 import { bearing, cross, plus, rolled, unit, v, type Make, type Sprout } from '../sprout';
 import { skinned, turned } from '../turned';
-import { among, between, by, dome, UP, type Tones } from './handful';
+import { among, between, by, dome, shunned, UP, type Tones } from './handful';
 
 const NIGHT = hex('#0c0706');
 const PELT: Tones = [hex('#1b110e'), hex('#442b21'), hex('#82604a')];
@@ -341,6 +341,7 @@ interface Rod { readonly light?: readonly [number, number]; readonly flex?: numb
 /** A round thing along a bent line, `half` units through at each part of it. */
 function rod(b: Sprout, line: readonly V3[], half: (t: number) => number, sides: number, cell: string, o: Rod = {}): void {
   const last = line.length - 1;
+  const shun = shunned(line);
   const at = (t: number): V3 => {
     const k = Math.min(last - 1, Math.floor(t * last));
     return plus(line[k]!, plus(line[k + 1]!, line[k]!, -1), t * last - k);
@@ -349,7 +350,7 @@ function rod(b: Sprout, line: readonly V3[], half: (t: number) => number, sides:
   const [v0, v1] = o.v ?? [0, 1];
   skinned(b, SHEET, sides, last, (u, t) => {
     const ahead = unit(plus(at(Math.min(1, t + 0.5 / last)), at(Math.max(0, t - 0.5 / last)), -1));
-    const side = unit(cross(ahead, { x: 0.14, y: 0.1, z: 1 }));
+    const side = unit(cross(ahead, shun));
     const a = u * TURN;
     return plus(plus(at(t), side, Math.sin(a) * half(t)), cross(ahead, side), Math.cos(a) * half(t));
   }, { cell, flex: o.flex ?? 0.1, up: o.up ?? 0.3, light: (_, t) => from + (to - from) * t, map: (u, t) => [u, v0 + (v1 - v0) * t], ...(o.tint ? { tint: o.tint } : {}), ...(o.bough ? { bough: o.bough } : {}), phase: o.phase ?? 0 });
@@ -394,17 +395,18 @@ const fallen: Form = {
 const sinews: Form = {
   variants: [6, 3, 2], bows: true, uneven: 0.12,
   make(b, level, r) {
-    const long = by(level, 7.6, 8.6, 9.6);
-    for (let k = 0; k < by(level, 4, 2, 2); k++) {
-      const [side, own, yaw, shift] = [(k - 1.5) * between(r, 0.5, 0.95), r() * 9, (r() - 0.5) * 0.2, (r() - 0.5) * 3];
-      const steps = by(level, 9, 6, 4);
-      const thick = between(r, 0.15, 0.34) * by(level, 1, 1.3, 1.9);
+    const long = by(level, 9.5, 10, 10.5);
+    for (let k = 0; k < by(level, 5, 3, 2); k++) {
+      const [side, own, yaw, shift] = [((k * 2) % 5 - 2) * between(r, 0.5, 1), r() * 9, (r() - 0.5) * 0.3, (r() - 0.5) * 4];
+      const steps = by(level, 10, 6, 4);
+      const thick = (k === 0 ? between(r, 0.32, 0.46) : k < 3 ? between(r, 0.16, 0.26) : between(r, 0.07, 0.12)) * by(level, 1, 1.2, 1.7); // (one root, and what winds about it)
+      const [sway, turns] = [between(r, 0.7, 1.5), between(r, 2.4, 4)];
       const line = Array.from({ length: steps + 1 }, (_, q) => {
         const t = (q / steps) * 2 - 1;
-        const over = (0.92 - thick) * (0.3 + 0.7 * Math.abs(Math.cos(t * 2.6 + own))); // (up over the one beneath it, and down again)
-        return plus(plus(v(0, over * (1 - Math.abs(t) ** 4) - 0.06, 0), bearing(yaw), t * long + shift), bearing(yaw + 1.57), side * (1 - 0.3 * t) + 0.95 * Math.sin(t * 2.6 + own) + 0.3 * Math.sin(t * 7 + own * 2));
+        const over = (0.94 - thick) * (0.24 + 0.76 * Math.abs(Math.cos(t * turns + own))); // (up over the one beneath it, and down again)
+        return plus(plus(v(0, over * (1 - Math.abs(t) ** 4) - 0.1, 0), bearing(yaw), t * long + shift), bearing(yaw + 1.57), side * (1 - 0.45 * t) + sway * Math.sin(t * turns + own) + 0.34 * Math.sin(t * 9 + own * 2));
       });
-      rod(b, line, (t) => thick * (0.06 + 0.94 * Math.sin(Math.PI * (0.02 + 0.96 * t)) ** 0.7 * (1 + 0.2 * Math.sin(t * 17 + own))), by(level, 4, 3, 3), 'rope', { light: [0.84, 0.9], flex: 0, up: 0.5 });
+      rod(b, line, (t) => thick * (0.05 + 0.95 * Math.sin(Math.PI * (0.02 + 0.96 * t)) ** 0.7 * (1 + 0.16 * Math.sin(t * 17 + own))), by(level, 4, 3, 3), 'rope', { light: [0.84, 0.9], flex: 0, up: 0.5 });
     }
   },
 };
@@ -422,7 +424,7 @@ const clutch: Form = {
     for (let k = 0; k < n; k++) {
       const big = k === 0 ? 0.52 : between(r, 0.26, 0.44);
       const at = plus(v(0, big * 0.7, 0), bearing(k * 2.4 + r()), k === 0 ? 0.1 : between(r, 0.72, 1.4));
-      turned(b, SHEET, at, [[big * 0.7, -big * 0.74], [big, 0], [big * 0.74, big * 0.66], [big * 0.2, big * 0.92], [0.02, big * 0.8]].slice(level, 5) as [number, number][], by(level, 8, 5, 4), { cell: 'bag', flex: 0, axis: unit(plus(UP, bearing(r() * 6), 0.4)), wave: (a) => 1 + 0.05 * Math.sin(a * TURN * 3 + k), map: (u, t) => [u, t > 0.9 ? 1 : 0.24 + 0.5 * t], light: (_, t) => (t > 0.9 ? 0.2 : 0.62 + 0.46 * t), bough: [0, 0.01], phase: r() });
+      turned(b, SHEET, at, [[big * 0.7, -big * 0.74], [big, 0], [big * 0.74, big * 0.66], [big * 0.2, big * 0.92], [0.02, big * 0.8]].slice(level, 5) as [number, number][], by(level, 8, 5, 4), { cell: 'bag', flex: 0, axis: unit(plus(UP, bearing(r() * 6), 0.4)), wave: (a) => 1 + 0.05 * Math.sin(a * TURN * 3 + k), map: (u, t) => [u, t > 0.9 ? 1 : 0.24 + 0.5 * t], light: (_, t) => (t > 0.9 ? 0.2 : 0.46 + 0.42 * t), bough: [0, 0.01], phase: r() });
     }
   },
 };
