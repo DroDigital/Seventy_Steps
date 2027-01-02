@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","include":["tools/gulf/*.ts","src/**/*.d.ts"]}
