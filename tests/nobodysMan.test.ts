@@ -27,10 +27,10 @@ const fight = (id: string, seed: number, road?: Road): Outcome => {
   const s = bosses().find((b) => b.id === id)!;
   return personaFight({ id, kit: kitAt(s, 'standing'), persona: PERSONAS.learner, seed, road });
 };
-const without = (id: string, seed: number): Outcome => {
+const without = (id: string, seed: number, road?: Road): Outcome => {
   OFF.on = true;
   try {
-    return fight(id, seed);
+    return fight(id, seed, road);
   } finally {
     OFF.on = false;
   }
@@ -48,12 +48,12 @@ describe('whoever is on neither road', () => {
     expect(roads.restMends(g)).toBe(100);
   });
   it.each([['the_outsider', 1], ['joseph_curwen', 2], ['yig', 3]] as const)('fights %s blow for blow as if there were none', (id, seed) => {
-    const as = fight(id, seed);
-    expect(as).toEqual(without(id, seed));
-    expect(fight(id, seed, { way: 'none', step: 0 })).toEqual(as);
+    expect(fight(id, seed)).toEqual(without(id, seed));
+    const none = { way: 'none', step: 0 } as const; // (in the world, where there are roads to be on)
+    expect(fight(id, seed, none)).toEqual(without(id, seed, none));
   });
   it('and one who is on a road does not: the measure would notice', () => {
-    expect(fight('joseph_curwen', 2, { way: 'limbs', step: 5 })).not.toEqual(fight('joseph_curwen', 2));
+    expect(fight('joseph_curwen', 2, { way: 'limbs', step: 5 })).not.toEqual(fight('joseph_curwen', 2, { way: 'none', step: 0 }));
     setStage(g, 5);
     expect(roads.weighs(g, me, foe, {} as never)).toBeGreaterThan(1);
   });
