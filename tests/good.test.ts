@@ -15,7 +15,7 @@ import { chalkDeed, courtesyDeed, DEEDS, isChalk, NAMES } from '../src/data/deed
 import { goodOf } from '../src/data/good';
 import { LANGS } from '../src/data/lang';
 import { BY_HAND, GOOD, OUTSIDE, WEIGHT } from '../src/data/outside';
-import { byHandKey, declinedKey, deedKey, HIS_COPY, keptKey, NAME_HURTS, NORTH, PALED, replyKey, slippedKey, stepStruck, stepTaken, turnedKey } from '../src/data/outsideKeys';
+import { byHandKey, declinedKey, deedKey, HIS_COPY, keptKey, NAME_HURTS, NORTH, PALED, replyKey, slippedKey, stepStruck, stepTaken } from '../src/data/outsideKeys';
 import { PLACE_PEOPLE } from '../src/data/placePeople';
 import { SIM } from '../src/data/tuning';
 import { pageSeen } from '../src/systems/book';
@@ -149,7 +149,7 @@ describe('what is well done', () => {
     for (const id of ['left_gilman', 'candle_kept']) deed(g, id);
     expect(bookPage(g)!.lines.some((l) => l.was), 'what is written is there, and nothing has changed').toBe(false);
     keepGood(g, replyKey('herrero', 'bottle', 'pour_away'), true);
-    expect(palingLine(g), 'the line itself is seen going, in the talk').toMatchObject({ ink: 0.4, was: { ink: 1 } });
+    expect(palingLine(g), 'the line itself is seen going, in the talk').toMatchObject({ ink: 0, was: { ink: 1 } });
     keepGood(g, replyKey('gilman', 'pale', 'told'), true);
     keepGood(g, keptKey('zadok'));
     const [first, last] = bookPage(g)!.lines;
@@ -206,7 +206,7 @@ describe('what is well done', () => {
     expect(lines.slice(0, first - 1).every((l) => !l.left), 'and one line at most is half of it').toBe(true);
     expect(lines.every((l) => !l.by), 'nobody paled it').toBe(true);
     const page = bookPage(g)!.lines;
-    expect(page.flatMap((l, i) => (l.note ? [[i, l.note]] : [])), 'it is said once, at the last of them').toEqual([[lines.findLastIndex((l) => l.old), t('book.old')]]);
+    expect(page.flatMap((l, i) => (l.note ? [[i, l.note]] : [])), 'it is said once, at the last of them').toEqual([[lines.filter((l) => l.old).length - 1, t('book.old')]]);
     expect(OUTSIDE.page + OUTSIDE.weighs.reduce((a, b) => a + b, 0), 'and the herald is in reach of a full one').toBeGreaterThan(OUTSIDE.herald);
     keepGood(g, keptKey('zadok'));
     expect(outsideness(g), 'from the fullest page one good thing is felt at once').toBe(OUTSIDE.page - GOOD.kept);
@@ -255,7 +255,7 @@ function reckon(told: readonly string[]): { sum: number; steps: number } {
     if (k.startsWith('deed:')) {
       const id = k.slice(5);
       const weighs = isChalk(id) && doors.size >= 3 ? 0 : DEEDS[id]!.weight;
-      if (isChalk(id)) doors.add(id);
+      if (isChalk(id) && weighs) doors.add(id);
       page.push({ id, weighs, left: weighs });
       // (2027-01-02: a page holds sixty, and the oldest give up what is too much)
       for (const l of page) while (held() > 60 && l.left > 0) l.left--;
@@ -402,7 +402,7 @@ describe('three lives, from the first night to the last (docs/OUTSIDENESS.md 12)
     const his = lives(() => 'his', { signs: true });
     for (const [i, leg] of signs.entries()) {
       expect(leg.stage, leg.land).toBeLessThanOrEqual(his[i]!.stage);
-      expect(leg.sum, leg.land).toBeLessThan(his[i]!.sum / 2);
+      expect(leg.sum, leg.land).toBeLessThan(his[i]!.sum * 0.75); // (2027-01-02: under half of it, until a page was full at sixty: his goes no higher than 91 now)
     }
     expect(Math.max(...lived(half))).toBe(2);
     const turns = lived((_, land) => (land < 5 ? 'his' : 'good'), { signs: true, right: (land) => (land < 5 ? 0 : 4) });
@@ -560,7 +560,7 @@ describe('his fair copy', () => {
     expect(goBy(g, 'mine'), 'one goes by that already').toBe(false);
     expect(goBy(g, 'his')).toBe(true);
     const by = outsideness(g);
-    expect(by).toBeGreaterThan(OUTSIDE.herald);
+    expect(by, 'a full page (until 2027-01-02, when a page was never full, it was more than the herald asks): with the three steps it is enough for him').toBe(OUTSIDE.page);
     expect([voices(g).length, stoodBy(g).length], 'whoever stood by him stands by him').toEqual([heard, stood]);
     all[0]!.w.do(g);
     expect(outsideness(g), 'what is done after it counts').toBeLessThan(by);

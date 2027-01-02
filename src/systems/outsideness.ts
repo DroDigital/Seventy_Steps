@@ -39,9 +39,10 @@ interface Measure {
   sum: number;
   stage: Stage;
   lines: readonly Line[]; // in the order in which they were written
+  stood: readonly string[]; // whom the investigator stood by, in the order in which it was done
 }
 
-const NOTHING: Measure = { size: 0, sum: 0, stage: 0, lines: [] };
+const NOTHING: Measure = { size: 0, sum: 0, stage: 0, lines: [], stood: [] };
 const measured = new WeakMap<ReadonlySet<string>, Measure>();
 
 /** So many of his steps there are here. (A save of the full game goes on in the demo as far as the demo goes.) */
@@ -58,9 +59,9 @@ function readPage(told: ReadonlySet<string>): Line[] {
   const lines: Line[] = [];
   const keys = [...told];
   const copied = keys.indexOf(HIS_COPY); // (-1: the page is his own)
-  let doors = 0; // wiped clean, and not drawn again
+  const doors = (): number => lines.filter((l) => l.deed && isChalk(l.deed) && l.weight && !l.struck).length; // wiped clean, and not drawn again
   const write = (id: string): void => {
-    const weight = isChalk(id) && ++doors > OUTSIDE.chalks ? 0 : DEEDS[id]!.weight;
+    const weight = isChalk(id) && doors() >= OUTSIDE.chalks ? 0 : DEEDS[id]!.weight;
     lines.push({ deed: id, weight, left: weight, struck: false });
     let over = lines.reduce((all, l) => all + l.left, 0) - OUTSIDE.page; // (a step has nothing `left` here: what it weighs is its own, and is seen to below)
     for (const line of lines) {
@@ -99,13 +100,13 @@ function readPage(told: ReadonlySet<string>): Line[] {
     const elsewhere = line.weight - line.left;
     line.left = 0;
     line.struck = true;
-    if (isChalk(line.deed!)) doors--;
     pale(elsewhere, key);
   });
   return lines;
 }
 const DEED = deedKey('');
 const TURNED = turnedKey('');
+const STOOD = stoodKey('');
 
 /** Reads the deeds and the steps again: only when what has been told has grown, or after a step was undone. Before the thing in the sky has been seen it is stage 0, whatever was said to anybody. */
 function measure(g: Told): Measure {
@@ -115,7 +116,7 @@ function measure(g: Told): Measure {
   if (kept && kept.size === told.size) return kept;
   const { lines, steps, sum } = weigh(told);
   const stage = (steps ? steps + 2 : !told.has(CLAIM) ? 0 : sum >= OUTSIDE.shadow ? 2 : 1) as Stage;
-  const now: Measure = { size: told.size, sum, stage, lines };
+  const now: Measure = { size: told.size, sum, stage, lines, stood: [...told].filter((k) => k.startsWith(STOOD)).map((k) => k.slice(STOOD.length)) };
   measured.set(told, now);
   return now;
 }
@@ -184,8 +185,8 @@ export const taint = <K extends keyof StageRow>(g: Told, k: K): StageRow[K] => S
 export const isDone = (g: Told, id: string): boolean => !!g.overworld?.told.has(deedKey(id));
 export const isTurned = (g: Told, id: string): boolean => !!g.overworld?.told.has(turnedKey(id));
 
-/** Whom the investigator stood by, in the order it was done. */
-export const stoodBy = (g: Told): string[] => [...(g.overworld?.told ?? [])].filter((k) => k.startsWith(stoodKey(''))).map((k) => k.slice(stoodKey('').length));
+/** Whom the investigator stood by, each once and in the order in which it was done. Kept with the page: it can be asked for in every frame. */
+export const stoodBy = (g: Told): readonly string[] => measure(g).stood;
 
 /** Writes one into the book. The weight it is told of with is its own (on a full page an older line gives up as much): nothing, for a door past those that count. */
 function write(g: Game, id: string): void {
@@ -335,6 +336,7 @@ export function standBy(g: Game, who: string): boolean {
   const told = g.overworld?.told;
   if (!told || told.has(stoodKey(who))) return false;
   told.add(stoodKey(who));
+  remeasure(g);
   g.events.emit('StoodBy', { who });
   return true;
 }

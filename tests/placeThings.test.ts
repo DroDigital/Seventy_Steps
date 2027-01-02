@@ -17,8 +17,8 @@ const extent = (geos: readonly THREE.BufferGeometry[]): THREE.Vector3 => {
   return all.getSize(new THREE.Vector3());
 };
 
-/** What is carried on a shoulder and not in a hand: the last of the six from the camp, "corded in five places" and "longer than I am" (data/placePeople/old_one.ts). It never lies anywhere to be found. */
-const LONG: Readonly<Record<string, readonly [number, number]>> = { tent_cloth: [1.85, 2.1] };
+/** What is carried on a shoulder and not in a hand: the last of the six from the camp, "corded in five places" and "longer than I am" (data/placePeople/old_one.ts). It never lies anywhere to be found. (Measured along its box, and it is held aslant.) */
+const LONG: Readonly<Record<string, readonly [number, number]>> = { tent_cloth: [1.75, 2.1] };
 
 describe('the things of those who wait at the places', () => {
   it('each have a form, and no form is of a thing nobody has', () => {

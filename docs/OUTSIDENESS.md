@@ -450,7 +450,7 @@ The model is a creature's of limbs only, driven from his joints each frame (`ren
 
 "wild beasts followed him and licked his hands" `[p289]`: from IV on creatures that are beasts do not begin a fight. *That fox came right up to you. They do that for him.*
 
-Everything here is measured by a fourth test player before it is fixed (§12).
+None of it is worth more than what is taken beside it, and the one who stays away from him has a step of the same number for each of them, of another kind and no less (§8.2). Where a measurement says otherwise it is the gift here that is made smaller (§8.8).
 
 ### 7.3 What they do of themselves
 
@@ -828,7 +828,7 @@ What it must not do: draw from `g.rng` (chance is `hash2` of the seed and a coun
   (Before the point whoever leaves nothing out, after it whoever finds six in ten.) Of all two thousand nobody is locked out of any of the three for good. Of those who pick at random, one in twelve, and one in six of the others, has a step let go of him by itself; of those who repent at the middle hardly one in a hundred: what stands on a page beyond seventy has to be undone first, and nobody sees that it is there.
 - **Truth**: every line of his that names a thing has a condition, and a test holds it to the world.
 - **How often**: a journey simulated at three paces keeps to §6.4.
-- **Fairness**: a fourth test player with the gifts and prices of each stage fights every horror: at V the first and middle rings may be easier by at most what a well chosen pair of relics is, the last not at all (Azathoth stays the hardest fight of the game). If V loses more than IV, the tenth goes before the quarter.
+- **Parity** (§8.8): nobody's man, the one with the limbs at III, IV and V and the one in their midst at III, IV and V fight the same horrors, walk the same roads and keep the same purse. The corrupted one lies between equal and a little below nobody's man, so does the other, and the two are within 5 in 100 of each other. Azathoth stays the hardest fight of the game for all of them. If V loses more than IV, the tenth goes before the quarter.
 - **Picture**: the sky in ten frames before and after each round of work, its brightness and its red counted frame by frame; the body at each stage from behind, beside, in the hall's mirror, in water, in the saddle, on a stair, turned to stone; each blow as a row of frames.
 - **A new journey** begins clean. **Two at one screen**: the deeds are the host's, the companion's body does not change, and nothing false is shown. **The demo** has the sky, the first three stages whole, and names nobody who is not in it.
 - **Languages**: all of it in four. In German *das Draußen*, in French *le Dehors*, in Spanish *el Afuera* (as the translators settled it: something that can be let in). He says *Sie*, *vous*, *usted* from III on; the investigator's own thoughts and his friends do not.
