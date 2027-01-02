@@ -30,23 +30,23 @@ LOOKS = 5  # frames of a clip gone through for where two parts pass into each ot
 
 
 class Gate:
-    """A model's clips held to the self-hit gate on its own skin. `hit`: what each found; `bad`: the pairs of parts that fail it, by clip, but for those that
-    failed it in `than` (another Gate, of the skin as it was) too, no less deep."""
+    """A model's clips (`only` those named, if any are) held to the self-hit gate on its own skin. `hit`: what each found; `bad`: the pairs of parts that fail
+    it, by clip, but for those that failed it in `than` (another Gate, of the skin as it was) too, no less deep."""
 
-    def __init__(self, name, raw=None, than=None):
+    def __init__(self, name, raw=None, than=None, only=()):
         self.mod, self.sk, self.meta, self.blob, lod = reclip.load(name) if raw is None else _load(name, raw)
         mod = self.mod
         self.lod = selfhit.firm(mod, lod)
         self.cloth, self.soft = tuple(getattr(mod, 'CLOTH', ())), tuple(getattr(mod, 'SOFT_PARTS', ()))
         loose = set(getattr(mod, 'LOOSE_PARTS', ()))
         self.clips = []
-        for clip in self.meta['clips']:
+        for clip in (c for c in self.meta['clips'] if not only or c['name'] in only):
             rot, pos, morph, scale = reclip.tracks(self.meta, self.blob, self.sk, clip)
             row = {'rot': rot, 'pos': pos, **({'morph': morph} if morph.shape[1] else {}), **({'scale': scale} if scale is not None else {})}
             self.clips.append((clip['name'], rot, pos, *selfhit.more_of(row)))
         work = os.path.join(HERE, 'build', f'{name}_rehit')
         os.makedirs(work, exist_ok=True)
-        hit = selfhit.measure_kept(work, self.sk, self.lod, list(mod.PARTS), self.clips, cloth=self.cloth, soft=self.soft, own=selfhit.own_measure(mod))
+        hit = selfhit.measure_kept(work, self.sk, self.lod, list(mod.PARTS), self.clips, cloth=self.cloth, others=bool(only), soft=self.soft, own=selfhit.own_measure(mod))
         self.hit = {n: {k: r for k, r in pairs.items() if not set(k) & loose} for n, pairs in hit.items()}
         self.bad = {}
         for n, pairs in self.hit.items():

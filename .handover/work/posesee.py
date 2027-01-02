@@ -8,6 +8,8 @@ import argparse, tempfile, numpy as np, s7m, wear
 from numba import njit
 from PIL import Image
 from view import pages_of
+import wear_sheet
+if os.environ.get('POSETEX'): wear_sheet.TEXTURES=os.environ['POSETEX']
 ap=argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('asset'); ap.add_argument('poses'); ap.add_argument('--eye'); ap.add_argument('--at'); ap.add_argument('--fov',type=float,default=50); ap.add_argument('--h',type=int,default=700); ap.add_argument('--modes',default='pic,piece,drawn')
 argv=[]; i=1
 while i<len(sys.argv):

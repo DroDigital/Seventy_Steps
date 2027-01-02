@@ -52,8 +52,8 @@ SMALL = 0.03  # of its height: a stiff piece no larger (a tooth, a button) goes 
 LOST = 0.002  # of the whole skin: so much less than that a body may keep
 KEEPS, ENDS = 0.5, 0.9  # how much of the skin that was a bone's own stays its own; and of a limb's end: a hand goes where it is sent
 LEAST = 0.012  # the least share of a bone that is kept
-FIRM, ABOUT = 1e5, 0.03  # how much more a place is held to its own weights where the skin must stay as it was, and how far about it, of the height
-TRIES, WIDER = 12, 1.5  # how often a skin whose parts pass into each other is eased anew, and how much further about those places it then stays
+BACK, ABOUT = 0.2, 0.03  # where parts come to pass into each other the skin goes back by so much of the way, and how far about there, of its height
+TRIES, WIDER = 16, 1.35  # how often it does, and how much further about a place where all the way back was not enough
 NEAR = 6  # places of the nearest level a place of a further one goes by
 
 
@@ -213,11 +213,10 @@ class Skin:
         weights[goes] /= weights[goes].sum(1, keepdims=True)
         return weights
 
-    def eased(self, looks, end, firm=None, hold=None):
-        """The weights it comes to, how far its edges were and are drawn out, and how strongly each is held. `end`: which bones are the end of a limb; `firm`: how
-        much more than another each place is held to its own weights; `hold`: how strongly each edge was held when it was last gone through."""
+    def eased(self, looks, end):
+        """The weights it comes to, and how far its edges were drawn out. `end`: which bones are the end of a limb."""
         n, e = len(self.p), self.edges
-        own = np.maximum(self.area, 0.02 * self.area.mean()) / (OWN * self.height) ** 2 * (1.0 if firm is None else firm)
+        own = np.maximum(self.area, 0.02 * self.area.mean()) / (OWN * self.height) ** 2
         own[self.held] *= 1e6
         whose = self.was.argmax(1)
         theirs = np.where(whose[:, None] == np.arange(len(end)), self.was * self.area[:, None], 0.0)  # what skin is a bone's own, and how much so
@@ -226,8 +225,7 @@ class Skin:
         even = _spring(EVEN * self.across, e[:, 0], e[:, 1], n)
         weights, g = self.was.copy(), self.glued
         now, which = self.drawn(weights, looks)
-        before, best, least, strong = now, weights, np.inf, np.full(len(e), LOOSE)
-        hold = strong if hold is None else hold
+        before, best, least, hold = now, weights, np.inf, np.full(len(e), LOOSE)
         for turn in range(ROUNDS + 1):
             if turn % ALL == 0:  # (between two looks at every pose only those that draw some edge out the furthest are gone through)
                 if turn:
@@ -235,12 +233,11 @@ class Skin:
                 worse = float((self.long * self.across.clip(0, 1) * np.maximum(now / GIVES - 1, 0) ** 2).sum())
                 lost = float(np.maximum(least_of - kept(weights), 0.0).sum() / self.area.sum())
                 if worse < least and lost < LOST:
-                    best, least, strong = weights, worse, hold
+                    best, least = weights, worse
                 if now.max() <= GIVES:
                     break
                 hard = [v[np.unique(which[now > GIVES])] for v in looks]
-            if turn or hold is strong:
-                hold = np.clip(hold * (now / GIVES) ** GROWS, LOOSE, FAST)
+            hold = np.clip(hold * (now / GIVES) ** GROWS, LOOSE, FAST)
             i, j = np.concatenate([e[:, 0], g[:, 0]]), np.concatenate([e[:, 1], g[:, 1]])
             pull = _spring(np.concatenate([np.where(hold > LOOSE, hold, 0.0) * self.across, np.full(len(g), 2.0)]), i, j, n)
             due = -(pull @ self.was)
@@ -251,7 +248,7 @@ class Skin:
             weights = self.ridden(np.clip(weights, 0.0, None))
             own = own * np.where(kept(weights) < least_of, 2.5, 1.0)[whose]
             now, _ = self.drawn(weights, hard)
-        return best, before, self.drawn(best, looks)[0], strong
+        return best, before
 
 
 def four(weights):
@@ -279,22 +276,21 @@ def carried(skin, change, lod, bones):
 
 
 class Easing:
-    """A model whose skin is being eased: asked again (`done`) with places where its skin must stay as it was, it goes on from what it had come to."""
+    """A model whose skin is eased once, and given back (`done`) as often as it is asked for with more of it as it was."""
 
     def __init__(self, raw):
-        self.raw, (self.meta, self.blob) = raw, s7m.unpack(raw)
+        self.meta, self.blob = s7m.unpack(raw)
         bones = len(self.meta['bones'])
         self.lods = [repaint.level({**self.meta, 'lods': [l]}, self.blob, 0.0) for l in self.meta['lods']]
         self.skin = Skin(self.lods[0], self.meta['height'], bones, offsets(self.meta, self.blob))
-        self.looks, self.end, self.hold = poses(self.meta, self.blob), ends(self.meta, self.skin.was, self.skin.area), None
+        self.looks = poses(self.meta, self.blob)
+        self.eased, self.before = self.skin.eased(self.looks, ends(self.meta, self.skin.was, self.skin.area))
 
     def done(self, stay=None):
-        """The model's bytes with its skin eased. `stay` (N, 4): places of the rest pose about which, so many metres far, it keeps the weights it had."""
-        skin, firm = self.skin, None
-        for reach in np.unique(stay[:, 3]) if stay is not None else ():
-            far = cKDTree(stay[stay[:, 3] == reach, :3]).query(skin.p)[0] / reach
-            firm = np.maximum(1.0 if firm is None else firm, 1.0 + FIRM * np.exp(-4.0 * np.maximum(far - 1.0, 0.0) ** 2))
-        self.weights, self.before, self.after, self.hold = skin.eased(self.looks, self.end, firm, self.hold)
+        """The model's bytes with its skin eased. `stay` (N, 5): places of the rest pose, how far about each (metres) and how much of the way the skin goes back."""
+        skin, self.weights = self.skin, self.eased
+        if stay is not None and len(stay):
+            self.weights = skin.ridden(self.eased + gone_back(stay, skin.p)[:, None] * (skin.was - self.eased))
         b, bones = bytearray(bytes(self.blob)), len(self.meta['bones'])
         for k, (at, lod) in enumerate(zip(self.meta['lods'], self.lods)):
             bi, bw = four(self.weights[skin.of] if k == 0 else carried(skin, self.weights - skin.was, lod, bones))
@@ -306,10 +302,10 @@ class Easing:
         return s7m.pack(meta, b)
 
     def said(self):
-        long = self.skin.long
-        much = lambda d, v: f'{100 * long[d > v].sum() / long.sum():.1f}%'  # noqa: E731
-        return (f'skin drawn out over 2, 3 and 5 times by its clips: {"/".join(much(self.before, v) for v in (2, 3, 5))} -> {"/".join(much(self.after, v) for v in (2, 3, 5))} '
-                f'of its edges; {100 * (np.abs(self.weights - self.skin.was).max(1) > 0.02).mean():.0f}% of it on other shares of its bones')
+        long, after = self.skin.long, self.skin.drawn(self.weights, self.looks)[0]
+        much = lambda d: '/'.join(f'{100 * long[d > v].sum() / long.sum():.1f}%' for v in (2, 3, 5))  # noqa: E731
+        return (f'skin drawn out over 2, 3 and 5 times by its clips: {much(self.before)} -> {much(after)} of its edges; '
+                f'{100 * (np.abs(self.weights - self.skin.was).max(1) > 0.02).mean():.0f}% of it on other shares of its bones')
 
 
 def may(raw, again=False):
@@ -318,33 +314,48 @@ def may(raw, again=False):
     return bool((again or not meta.get('eased')) and meta['clips'] and meta['lods'] and 'globes' not in meta)
 
 
-def farther(stay, places, about):
-    """The places a skin stays as it was about (N, 4: a place, and how far about it), with those added where parts still meet: `about` far, and where one was
-    held already WIDER times further than it was."""
-    reach = np.full(len(places), about)
-    if len(stay) and len(places):
+def gone_back(stay, at):
+    """How much of the way back to the weights it had the skin has gone at each of these points: 0 to 1, dying away past a place's reach."""
+    out = np.zeros(len(at))
+    for reach, much in np.unique(stay[:, 3:], axis=0):
+        of = stay[(stay[:, 3] == reach) & (stay[:, 4] == much), :3]
+        far = cKDTree(of).query(at)[0] / reach
+        out = np.maximum(out, much * np.exp(-4.0 * np.maximum(far - 1.0, 0.0) ** 2))
+    return out
+
+
+def further(stay, places, about):
+    """The places where the skin goes back (N, 5), with those added where parts still meet: BACK further than it has gone there, and where that is all the way
+    and not enough, WIDER about."""
+    if not len(places):
+        return stay
+    much, reach = gone_back(stay, places), np.full(len(places), about)
+    if len(stay):
         far, which = cKDTree(stay[:, :3]).query(places, k=min(16, len(stay)))
         far, which = far.reshape(len(places), -1), which.reshape(len(places), -1)
-        reach = np.maximum(reach, np.where(far <= np.maximum(stay[which, 3], about), stay[which, 3] * WIDER, 0.0).max(1))
-    return np.concatenate([stay, np.c_[places, reach]])
+        by = far <= np.maximum(stay[which, 3], about)
+        reach = np.maximum(reach, np.where(by, stay[which, 3] * np.where(stay[which, 4] > 0.99, WIDER, 1.0), 0.0).max(1))
+    return np.concatenate([stay, np.c_[places, reach.round(4), np.minimum(much + BACK, 1.0).round(2)]])
 
 
 def ease(name, raw, again=False):
     """A model's bytes with its skin eased, and what there is to say of it. The bulge of a thigh that gives more softly may come to lie in the arm that swings
-    past it: so what is eased is held to the self-hit gate (rehit.py), and where two parts pass into each other the skin keeps the weights it had, a little
-    further about each time, until none does."""
+    past it: so what is eased is held to the self-hit gate (rehit.py), and where two parts pass into each other the skin goes back towards the weights it had,
+    by a little each time and no further than until they do not."""
     if not may(raw, again):
         return raw, 'as it was'
-    e, stay = Easing(raw), np.zeros((0, 4))
+    e, stay, clips = Easing(raw), np.zeros((0, 5)), set()
     about, before, now = ABOUT * e.meta['height'], rehit.Gate(name, raw), e.done()
-    for turn in range(TRIES + 1):
-        gate = rehit.Gate(name, now, before)
+    for _ in range(TRIES):
+        gate = rehit.Gate(name, now, before, clips)  # (first those alone that failed before: most of the time that settles it)
+        if not gate.bad and clips:
+            gate = rehit.Gate(name, now, before)
         if not gate.bad:
-            kept = f'; kept as it was about {len(stay)} places, where parts met' if len(stay) else ''
-            return s7m.pack({**gate.meta, 'selfHit': gate.record(e.meta['selfHit'])}, gate.blob), e.said() + kept
-        if turn < TRIES:
-            stay = farther(stay, gate.places(), about)
-            now = e.done(stay)
+            back = f'; gone back by {100 * stay[:, 4].min():.0f} to {100 * stay[:, 4].max():.0f}% about {len(stay)} places, where parts met' if len(stay) else ''
+            return s7m.pack({**gate.meta, 'selfHit': gate.record(e.meta['selfHit'])}, gate.blob), e.said() + back
+        clips |= set(gate.bad)
+        stay = further(stay, gate.places(), about)
+        now = e.done(stay)
     print('\n'.join('  FAIL ' + line for line in gate.said()), flush=True)
     return raw, 'LEFT AS IT WAS: eased, its parts pass into each other (above)'
 
