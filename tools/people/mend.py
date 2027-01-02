@@ -205,7 +205,7 @@ def head(p):
     light = 0.62 * L
     ok += (np.column_stack([light, light[:, None] * BAND]) - ok) * share[:, None]
     # his face: its light and its shadow as they are, drawn harder, against how light his face is about each place
-    skin = ramp(0.045, 0.065, red) * ramp(0.20, 0.28, L) * ramp(-0.020, 0.0, z) * ramp(0.925, 0.915, y)
+    skin = ramp(0.045, 0.065, red) * ramp(0.17, 0.14, red) * ramp(0.20, 0.28, L) * ramp(-0.020, 0.0, z) * ramp(0.925, 0.915, y)  # (his scarf is redder)
     light = np.log(np.maximum(ok[:, 0], 0.05))
     some = np.flatnonzero(skin > 0.5)
     some = some[np.random.default_rng(8).choice(len(some), min(len(some), 24000), replace=False)]
