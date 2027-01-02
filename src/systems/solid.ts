@@ -25,7 +25,7 @@ import { floorGap } from './bossArena';
 import { hoverOf, isAbsent, isUnroused, type ArenaCircle, type Body, type Game, type Transform } from './components';
 import { MODEL_PREFIX } from './creatures';
 import { awaitsIntroduction } from './npcIntroduction';
-import { shapeOf } from './hurtParts';
+import { solidShapeOf } from './hurtParts';
 import { LIMB, THIN, TRUNK, solidParts, stepParts, strikersOf, type SolidParts } from './solidPose';
 import { hasStance } from './stance';
 
@@ -351,7 +351,7 @@ function nears(g: Game, id: Entity): boolean {
   const { transform, body } = g.ecs.c;
   const at = transform.get(id)?.pos;
   const b = body.get(id)!;
-  const s = shapeOf(b);
+  const s = solidShapeOf(b);
   const reach = (s ? (s.reach * b.height) / s.height : b.radius) + SOLID.sees;
   const by = (who: Entity): boolean => {
     const p = transform.get(who)?.pos;

@@ -29,21 +29,27 @@ import { pressCaps } from './squeezeLimbs';
 
 const shapes = new Map<string, HurtShape | null>();
 
-/** The baked shape of a model, by its file's name; null for none, or for one that keeps its capsule. */
-export function hurtShape(asset: string | undefined): HurtShape | null {
+/** The baked shape of a model, by its file's name, whatever a blade finds of it; null for none. */
+function bakedShape(asset: string | undefined): HurtShape | null {
   if (!asset) return null;
   let s = shapes.get(asset);
   if (s === undefined) {
     const d = HURT_DATA[asset];
-    shapes.set(asset, (s = d && !d.keep ? readShape(d) : null));
+    shapes.set(asset, (s = d?.caps.length ? readShape(d) : null));
   }
   return s;
 }
+
+/** The baked shape of a model that a blade finds; null for none, or for one that keeps its capsule. */
+export const hurtShape = (asset: string | undefined): HurtShape | null => (asset && HURT_DATA[asset]?.keep ? null : bakedShape(asset));
 
 /** The shape a body is struck by; null for one struck as before (a colossus with a model too: stance.ts lets the investigator in among its legs). */
 export function shapeOf(body: Body | undefined): HurtShape | null {
   return hurtShape(body?.hurt);
 }
+
+/** The shape a body holds the investigator off with (solidPose.ts): the one it is struck by, and that of the Unnamable too, which is struck as its capsule but met where it is drawn. */
+export const solidShapeOf = (body: Body | undefined): HurtShape | null => bakedShape(body?.hurt);
 
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 const inBlow = (move: string | null | undefined): boolean => !!move && move !== 'death' && move !== 'evade' && !REACTIONS.has(move);

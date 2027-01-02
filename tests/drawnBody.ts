@@ -7,7 +7,7 @@
 import type { Entity } from '../src/core/ecs';
 import { bodyOf } from '../src/data/bodies';
 import type { Variant } from '../src/data/registry';
-import { capsulesDrawn } from '../src/render/models/livingBodies';
+import { capsulesDrawn } from '../src/render/models/bodyCapsules';
 import { createScratch, type PoseScratch } from '../src/render/models/modelPose';
 import { aloftLift } from '../src/systems/aloft';
 import { hoverOf, type Game } from '../src/systems/components';
@@ -43,7 +43,7 @@ export function drawnBody(g: Game, e: Entity, id: string, variant?: Variant, hz 
     const bones = body.model.bones.length;
     if (mats.length !== bones * 12) [scratch, mats] = [createScratch(bones), new Float32Array(bones * 12)];
     body.lay(at.x, at.y, at.z, scratch!, mats);
-    caps = capsulesDrawn(body.model, body.pose, mats, height / body.model.height);
+    caps = capsulesDrawn(body.model, body.pose, mats, height / body.model.height, [body.player.state, body.player.state.act]);
   };
   return {
     step() {
