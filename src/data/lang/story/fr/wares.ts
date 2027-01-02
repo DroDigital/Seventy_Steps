@@ -5,7 +5,7 @@ import type { StoryTable } from '..';
 export const FR_WARES: StoryTable = {
   oil: {
     "Flask of lamp oil": "Flacon d'huile à lampe",
-    "In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands.": "Dans une bouteille de pharmacie, bouchée d'un chiffon. Lancé ({throw}), il éclate et brûle là où il tombe.",
+    "In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands, and it burns whoever stands in it, you as well.": "Dans une bouteille de pharmacie, bouchée d'un chiffon. Lancé ({throw}), il éclate et brûle là où il tombe, et brûle quiconque y reste, vous compris.",
   },
   copper: {
     "Blue crystals": "Cristaux bleus",

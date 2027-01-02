@@ -488,7 +488,7 @@ export const EN = {
   'hint.transfer': 'At an Elder Sign, open Weapons and choose Move reinforcement. Moving levels costs Echoes and may require shards. Direct reinforcement uses star-stones or shards.',
   'hint.gun': "Fire with {shoot}. The revolver holds six rounds. {reload} loads it from your spare cartridges. It strikes hardest up close, weakens with distance, and misses small things at range. Rounds lie in boxes about the dream and are sold by merchants.",
   'hint.silver': "Silver rounds do what lead does, and far more to what has been a man and is one no longer: ghouls, the risen dead, the witches and wizards who would not die. The Bestiary names what silver hurts. Press {reload} with a full cylinder to change lead for silver, and again to change back.",
-  'hint.oil': '{throw} throws a flask of lamp oil; it bursts and burns where it lands. Lock on first to throw it at a foe.',
+  'hint.oil': '{throw} throws a flask of lamp oil; it bursts and burns where it lands, and burns you too if you stand in it. Lock on first to throw it at a foe.',
   'hint.salts': 'A salt colours burning lamp oil and changes what it does. {salt} chooses one for the next flask, and again the next, and after the last, plain oil. Each burns the colour of its crystals: throw one to learn what else it does.',
   'hint.grab': 'No guard stops a grab. Watch for a foe reaching out to seize you, and roll away ({dodge}).',
   'hint.unmoored': 'While Unmoored you deal less damage, take more damage, recover stamina more slowly and gradually lose health. Take Laudanum ({item}), find a lamp or fire, or rest to steady your mind. Your lantern goes out while you’re Unmoored and lights again when you recover.',

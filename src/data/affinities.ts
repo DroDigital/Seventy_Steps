@@ -83,7 +83,7 @@ export const AFFINITIES: Readonly<Record<string, Affinity>> = {
   edward_hutchinson: { weak: ['silver'], frail: ['burn'], hardy: ['frost', 'delirium', 'poison'] }, // "Baron Ferenczy", his castle blown to pieces on its Transylvanian crag
   curwen_pit_thing: { weak: ['silver'], frail: ['burn'], hardy: ['poison', 'bleed'] }, // raised from imperfect salts, and a century and a half unfed
   ephraim_waite: { weak: ['silver'], frail: ['burn'], hardy: ['delirium'], immune: ['poison'] }, // a will that wears bodies; the last word on him was cremation
-  haunter_of_the_dark: { weak: ['light'], resist: ['shot'], hardy: ['frost', 'poison'], immune: ['delirium'] }, // light sends it off, and nothing else does
+  haunter_of_the_dark: { weak: ['light'], resist: ['shot'], frail: ['burn'], hardy: ['frost', 'poison'], immune: ['delirium'] }, // light sends it off: a street of people with candles held it in its steeple
   whisperer: { weak: ['blunt'], resist: ['shot'], frail: ['burn'], hardy: ['delirium'], immune: ['frost'] }, // the mask of wax, and what of Yuggoth sat under it
   the_hound: { weak: ['silver'], resist: ['blunt'], hardy: ['poison', 'frost'], immune: ['delirium'] }, // a thing of bones and of the corpse-eating cult of Leng
   the_unnamable: { weak: ['light'], resist: ['blunt', 'thrust'], frail: ['burn'], hardy: ['bleed', 'poison'] }, // a slime and a vapour that had shapes

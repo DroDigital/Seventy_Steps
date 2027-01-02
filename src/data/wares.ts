@@ -22,7 +22,7 @@ export interface Ware {
 }
 
 export const WARES: Readonly<Record<WareId, Ware>> = {
-  oil: { name: 'Flask of lamp oil', note: 'In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands.', price: 150 },
+  oil: { name: 'Flask of lamp oil', note: 'In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands, and it burns whoever stands in it, you as well.', price: 150 },
   rounds: { name: 'Box of cartridges', note: 'Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. Only as many as can be carried are sold, and paid for.', price: 180 },
   silver: { name: 'Silver rounds', note: 'Six rounds cast in silver. They strike as lead does, and far harder what has been a man and is one no longer: ghouls, the risen dead, the witches and wizards who would not die. {reload} with a full cylinder changes lead for silver, and silver for lead.', price: 300 },
   copper: { name: 'Blue crystals', note: 'A paper of them, from a drawer without a label. Lamp oil burns blue with them. "Don\'t ask me what else it does," says Morgan. {salt} chooses what goes in the next flask.', price: 90 },
