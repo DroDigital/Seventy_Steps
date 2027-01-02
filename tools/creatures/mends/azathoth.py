@@ -14,6 +14,7 @@ SLATE = (74, 78, 84)  # what the most of him came as
 TAR = (74, 59, 48)  # what shows where a dome is drawn thin: “black as tar is, that shows brown at its thin edge” (his sheet)
 GUM, IVORY, STAIN = (74, 58, 78), (196, 184, 152), (92, 72, 52)
 GLEAM = 160.0, 68.0  # degrees round a dome (from +z toward +x) and up it that its gleam stands
+SECOND = 190.0, 36.0  # the streak beside it
 
 # His teeth: the rows, from the lips in: how far in their roots stand (a mouth one high), how many there are round it, how long they are
 ROWS = (0.075, 27, 0.056), (0.135, 32, 0.054), (0.196, 24, 0.050)
@@ -42,18 +43,32 @@ def _rope(p):
 
 def _dome(p):
     """“blasphemes and bubbles at the centre of all infinity” (The Dream-Quest of Unknown Kadath): of his bubbles one side came the tan of a drum-skin with a
-    fire inside, the other its shadow, and the whole a dull grey ball. It is his own black, drawn tight, its pits and stains as they were; where it is thinnest
-    the tar shows brown; and the light on it is one great wet gleam up there, for each of the four looks out of him and up."""
+    fire inside, the other its shadow, and the whole a dull grey ball. It is his own black, drawn tight, its pits and stains as they were and each with a wet
+    edge; where it is thinnest the tar shows brown; and the light on it is what black glass has: one great gleam up there, with an edge, for each of the four looks
+    out of him and up, a streak under it, and low down the pale of the horizon. (Until 2027-01-02 it was a third lighter and had the one gleam alone:
+    in the game, by the moon, it was the dullest thing on him, where his old domes had been black and white.)"""
     _cold(p, TAR)
     p.dye(SLATE, 0.85, ramp(0.006, 0.016, p.strength) * (1.0 - p.hue(50, 60)))
     p.evened(0.26, 0.92, 1.0, 0.16)
     way = p.at[0] - np.array([0.0, 0.42, 0.0], np.float32)
-    yaw, high = np.radians(GLEAM)
+    way = way / np.maximum(np.linalg.norm(way, axis=-1, keepdims=True), 1e-6)
+    off, beside = _from(way, *GLEAM), _from(way, *SECOND)
+    about = np.exp(-(off / 0.80) ** 2)
+    far = ramp(0.70, 1.02, off) * ramp(1.42, 1.14, off) * ramp(-0.75, 0.15, -way[..., 1])
+    off = off - 0.9 * np.clip(p.L - 0.26, -0.10, 0.10)  # (its edge runs as the skin does)
+    core = ramp(0.44, 0.33, off) * (0.86 + 0.14 * ramp(0.30, 0.0, off))
+    small = 0.60 * ramp(0.060, 0.025, np.abs(off - 0.62)) * ramp(0.46, 0.26, beside)
+    wet = 2.2 * np.maximum(p.L - 0.275, 0.0)  # (what stands up out of the skin catches it)
+    p.L = p.L * (0.50 + 2.35 * np.maximum(core, small) + 0.80 * about * (1.0 - core) + 0.62 * far) + wet * (0.5 + about)
+    light = np.maximum(np.maximum(core, small), 0.55 * np.maximum(about, far))
+    p.ab = p.ab * (1.0 - 0.80 * light)[..., None]  # (light on a wet thing is no colour of its own)
+
+
+def _from(way, yaw, high):
+    """How far round a dome, in radians, each place lies from the one `yaw` degrees round it and `high` up it."""
+    yaw, high = np.radians((yaw, high))
     to = np.array([np.sin(yaw) * np.cos(high), np.sin(high), np.cos(yaw) * np.cos(high)], np.float32)
-    off = np.arccos(np.clip(way @ to / np.maximum(np.linalg.norm(way, axis=-1), 1e-6), -1.0, 1.0))
-    core, about = np.exp(-(off / 0.34) ** 4), np.exp(-(off / 0.85) ** 2)
-    p.L = p.L * (0.85 + 1.75 * core + 0.95 * about)
-    p.ab = p.ab * (1.0 - 0.75 * core - 0.55 * about * (1.0 - core))[..., None]  # (light on a wet thing is no colour of its own)
+    return np.arccos(np.clip(way @ to, -1.0, 1.0))
 
 
 def _chance(k, n):
