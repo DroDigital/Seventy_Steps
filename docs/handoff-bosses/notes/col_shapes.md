@@ -58,3 +58,4 @@ CHANGELOG: "You can no longer walk into a Great One's gown, through Lilith's or 
 - bossPlace test adapted (reads capsulesOf), committed; ts4 others green but squeeze star-spawn timeout 30 s under load: rerun ts6
 - pictures of 6 taken + looked at: gown, shoggoth, haunter, cthulhu good; lilith_side shows nothing (lilith_wing queued); azathoth_air views useless: finding better side (sides.ts)
 - cost.txt: sim per picture azathoth .95>1.32, shub 1.27>1.44, haunter .38>.63; optimising layCapsules (flat arrays) in bodyCapsules.ts
+- layCapsules flattened + committed (bake byte-identical on yig); cost rerun cost.txt; pics3 (azathoth_gap, martins_gap) running; bands w0/w1 running
