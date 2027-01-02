@@ -4,8 +4,12 @@
  * is thrown out by a stride. Render only, and one for each figure: called once a frame, after he is posed, eased and placed.
  */
 import * as THREE from 'three';
-import { BONES, carryCoat, COAT, COLUMNS, createCoat, dropCoat, LEG, NODES, POINTS, stepCoat, type CoatFrame, type CoatSeat } from './coatCloth';
+import { carryCoat, COAT, COLUMNS, createCoat, dropCoat, NODES, POINTS, stepCoat, type CoatFrame, type CoatSeat } from './coatCloth';
 import type { Figure } from './figures';
+import { HANGS } from './lanternBulk';
+import { hangsNow } from './lanternSwing';
+import { BONES, LEG } from './legBulk';
+import { legsNow } from './legsNow';
 
 const { clamp, smoothstep } = THREE.MathUtils;
 const v = (): THREE.Vector3 => new THREE.Vector3();
@@ -18,20 +22,6 @@ function integrate(s: Spring, torque: number, stiffness: number, damping: number
   if ((s.angle === min && s.speed < 0) || (s.angle === max && s.speed > 0)) s.speed = 0;
 }
 
-/**
- * His legs as the cloth meets them: the joint each length begins and ends at, how far outward and ahead of the bone, by the first joint's own turn, the middle of what he wears on it lies
- * at either end, and how thick that is. (His breeches blouse out over the knee, before it and on its outer side: 13 cm off the bone, and 6 behind it.)
- */
-const LEGS = (['R', 'L'] as const).flatMap((s) => {
-  const out = s === 'R' ? -1 : 1;
-  return [
-    { from: `leg${s}`, at0: [0.006 * out, 0.008], r0: 0.1, to: `knee${s}`, at1: [0.026 * out, 0.05], r1: 0.092 },
-    { from: `knee${s}`, at0: [0.01 * out, 0.018], r0: 0.092, to: `foot${s}`, at1: [0, -0.004], r1: 0.066 },
-  ] as const;
-});
-/** ...and his hips, from side to side in their own frame: they turn within the coat as he strikes, and would come through it behind. */
-const HIPS = { x: 0.075, y: 0.02, z: 0.015, r: 0.08 };
-
 /** His coat as he sits. */
 const SAT = {
   tails: [0, 0.3, 0.8, 1, 1], // how far each node behind and beside him goes round with his thighs, from the belt down
@@ -39,6 +29,7 @@ const SAT = {
   edge: 0.22, // how far before his hips the seat ends...
   drop: 0.42, // ...and how far under it the hem may hang there
 };
+
 const [point, moved, along, hipsDown, axis] = [v(), v(), v(), v(), v()];
 const swing = new THREE.Quaternion();
 const turn = new THREE.Euler();
@@ -73,6 +64,7 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
   const cloth = createCoat(coat.rest);
   const cut = coat.rest.slice();
   const legs = new Float32Array(BONES * LEG);
+  const hangs = new Float32Array(HANGS);
   const wind: [number, number, number] = [0, 0, 0];
   const fall: [number, number, number] = [0, -1, 0];
   const frame: CoatFrame = { cut, legs, floor: 0, fall, wind, time: 0 };
@@ -167,25 +159,8 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
     hipsDown.set(-hips[4], -hips[5], -hips[6]).normalize();
     // upright it falls down; heels over head the turn he is in throws it along his legs, or it would hang about his ears and be about his waist when he is up again
     axis.set(0, -1, 0).lerp(hipsDown, smoothstep(1 + hipsDown.y, 0.12, 0.6)).normalize().toArray(fall);
-    LEGS.forEach((l, i) => {
-      const to = i * LEG;
-      const [from, end] = [f[l.from].matrixWorld, f[l.to].matrixWorld];
-      point.set(l.at0[0], 0, l.at0[1]).applyMatrix4(from).toArray(legs, to);
-      legs[to + 3] = l.r0;
-      point.set(l.at1[0], 0, l.at1[1]).transformDirection(from).multiplyScalar(Math.hypot(...l.at1)).add(moved.setFromMatrixPosition(end)).toArray(legs, to + 4);
-      legs[to + 7] = l.r1;
-      // which way its left and its front are to the coat: his hips' own, swung as the leg is, whichever way the knee is turned
-      along.setFromMatrixPosition(f[l.to].matrixWorld).sub(point.setFromMatrixPosition(f[l.from].matrixWorld)).normalize();
-      swing.setFromUnitVectors(hipsDown, along);
-      axis.set(hips[0], hips[1], hips[2]).normalize().applyQuaternion(swing).toArray(legs, to + 8);
-      axis.set(hips[8], hips[9], hips[10]).normalize().applyQuaternion(swing).toArray(legs, to + 11);
-    });
-    const to = LEGS.length * LEG;
-    for (const s of [0, 1]) {
-      point.set(s ? HIPS.x : -HIPS.x, HIPS.y, HIPS.z).applyMatrix4(f.body.matrixWorld).toArray(legs, to + 4 * s);
-      legs[to + 3 + 4 * s] = HIPS.r;
-      axis.fromArray(hips, 8 * s).normalize().toArray(legs, to + 8 + 3 * s);
-    }
+    legsNow(f, legs);
+    frame.hangs = hangsNow(f, hangs) ? hangs : undefined; // the lantern that lies on it, once that has swung to where it hangs now (lanternSwing.ts)
   }
 
   return (time, paused = false, sheltered = false, floor, snow = 0, striking = false) => {
