@@ -17,6 +17,11 @@
 export const MATERIAL_UNIFORMS = /* glsl */ `
 uniform vec3 uFill; // the moon's fill: its share of the moon's light, how much of that a face turned down keeps, how far it is cooled
 uniform vec3 uGloss; // this material's highlight: strength, tightness, the share of its own colour the highlight keeps (metal)
+#ifdef FIGURE_LIT
+#define uMoss vec3(1.0) // (nobody has moss on them: a person's material has no room for what it never asks)
+#else
+uniform vec3 uMoss; // what grows where the wet lies: what the stone's colour is multiplied by, the realm's own
+#endif
 uniform vec2 uGrime; // this material's weathering: streaks down what stands upright, moss on its ledges
 uniform vec4 uRoad; // a road's wear: cobbles gone, dirt drifted in, standing water, how ragged its edge is
 uniform vec3 uLeafGlow; // the light the realm's leaves give of themselves (a dreaming realm's luminous growth)
@@ -43,7 +48,7 @@ vec4 grimeOf(vec3 p, vec3 n) {
   float blot = smoothstep(0.55, 0.8, vnoise(vec2(along * 0.45 + 31.0, p.y * 0.5 + 7.0))); // a broad stain here and there
   float dark = uGrime.x * upright * (0.34 * streak + 0.18 * blot);
   float ledge = uGrime.y * smoothstep(0.55, 0.9, n.y) * smoothstep(0.4, 0.7, 0.6 * vnoise(p.xz * 1.6 + 13.0) + 0.4 * vnoise(p.xz * 5.0 + p.y)); // moss where the wet lies: sills, steps, the tops of walls and stones
-  return vec4(vec3(1.0 - dark) * mix(vec3(1.0), vec3(0.62, 0.86, 0.52), ledge), 1.0);
+  return vec4(vec3(1.0 - dark) * mix(vec3(1.0), uMoss, ledge), 1.0);
 }
 
 // A highlight's strength on a face whose normal is n, for a light toward l seen from v.

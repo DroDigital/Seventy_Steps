@@ -7,6 +7,7 @@
 import { HORROR_BAR as B, VEINS } from '../data/hudTuning';
 import { BOSS_ATTACK_THEME } from '../data/bossAttackTheme';
 import { goreOf } from '../data/gore';
+import { createAilMarks, type AilState } from './ailSigns';
 import { blend, el, percent, setStyle, setText } from './hudKit';
 import { markKeen } from './damageTally';
 import { BRIGHT } from './hudCss';
@@ -28,6 +29,7 @@ export interface HorrorState {
   sum: string; // what a run of blows adds up to
   sumShown: number;
   keen: number;
+  ails: readonly AilState[]; // what has been brought on it, or has begun to be
   status: string; // its signature's line, its buttons as {act}
 }
 
@@ -68,6 +70,7 @@ export function createHorrorBar(parent: HTMLElement): HorrorBar {
   const head = part('head');
   const name = part('name', head);
   const sum = part('sum', head);
+  const ails = createAilMarks(head, 24);
   const vein = part('vein');
   const [ghost, fill, run] = ['ghost', 'fill', 'run'].map((c) => part(c, vein, 'i'));
   const stance = part('stance');
@@ -112,6 +115,7 @@ export function createHorrorBar(parent: HTMLElement): HorrorBar {
           goes = { at: now, dead };
           if (dead) playOut(letters, inkSeed(shown.name), B.name);
           setStyle(sum, 'opacity', '0');
+          ails.set([]);
           setText(status, (said = ''));
           flag(vein, 'frays', dead);
           setStyle(worn, 'width', '0%');
@@ -134,6 +138,7 @@ export function createHorrorBar(parent: HTMLElement): HorrorBar {
       setText(sum, s.sum);
       setStyle(sum, 'opacity', s.sumShown.toFixed(2));
       markKeen(sum, s.keen, BRIGHT);
+      ails.set(s.ails);
 
       while (notches.length < s.notches.length) notches.push(part('notch', vein, 'b'));
       notches.forEach((n, i) => {
