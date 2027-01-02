@@ -239,7 +239,8 @@ function floorIn(plan: Plan, r: Rect, step: number, see: (g: Growth) => void): v
     const v = (plan.floor[k] || plan.floor[nearest(sheet, x, z)]!) + (seed - 0.5) * 0.07;
     const list = place ? (place.beds ? bedAt(place, v).floor : place.floor) : (q.ring?.floor ?? glades!.floor);
     const t = q.ring ? wander(Math.atan2(x - q.glade!.x, z - q.glade!.z) * RING_TURNS + q.glade!.seed * 9 + (seed - 0.5) * 0.07) : wander(v);
-    const grown = list[pick(list, t)]!;
+    const n = pick(list, t);
+    const grown = seed * 7.7 - Math.floor(seed * 7.7) > (list[n]!.few ?? 1) ? list[(n + 1) % list.length]! : list[n]!;
     if (!grown.form || !clear(sheet, x, z, 0.02)) continue;
     const tall = between(grown.tall!, mound(at.u) * 0.7 + 0.3 * b) * (0.88 + 0.24 * a);
     put(grown.form, x, z, Math.min(tall, s.room), seed, a * 7.3 + b, leanOf(sheet.planting, place, x, z), see);

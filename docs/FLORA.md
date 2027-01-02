@@ -149,7 +149,8 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
    - In a place: `floor` (ankle to shin; it **closes** the ground: shares of it that are `form: ''` are ground left open, where a desert or a heath wants it), `drifts` (knee to chest) or, along an edge, `runs`
      (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m; `gathered`: in stands so many metres from one to the next, each mostly of one kind, with open ground between them, and not strewn evenly:
      a wide land has its middle and its back from them). Floor and drifts lie beside each other **in the order they are written**, in long bands
-     along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken.
+     along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken: of drifts only, for a floor closes. What ought not to cover the whole of its band of floor is `few`: that
+     share of the band's places is its own, and the rest have what is written after it (roots over leaves, anemones among mussels).
      Or `beds`: each bed along the slope has a planting of its own, and they come round in turn. That is a *kept* garden, where one bed is one thing (Yuggoth); what grows wild wants `floor` and `drifts`.
    - `traces`: the ground plan of a town that lies under the land, square blocks and their streets, all turned one way and the most of it lost (`world/traces.ts`). A place can like or shun it by the measure
      `trace` (metres from the nearest buried wall): that is how a field tells what is under it, by what stands thick there and what does not (Pnakotus).

@@ -42,6 +42,8 @@ export interface Grown {
   readonly tall?: readonly [low: number, high: number];
   /** How thick it stands there, of all the places it could (1). */
   readonly thick?: number;
+  /** In a floor, for what ought not to cover the whole of its band: the share of its places that are its own. The rest have what is written after it, so that it lies or stands among that. */
+  readonly few?: number;
 }
 
 /** A few tall ones together: a leader and the rest about it, lower. */
