@@ -150,11 +150,14 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
      (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m). Floor and drifts lie beside each other **in the order they are written**, in long bands
      along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken.
      Or `beds`: each bed along the slope has a planting of its own, and they come round in turn. That is a *kept* garden, where one bed is one thing (Yuggoth); what grows wild wants `floor` and `drifts`.
+   - `traces`: the ground plan of a town that lies under the land, square blocks and their streets, all turned one way and the most of it lost (`world/traces.ts`). A place can like or shun it by the measure
+     `trace` (metres from the nearest buried wall): that is how a field tells what is under it, by what stands thick there and what does not (Pnakotus).
    - `marsh`: how much of its shore is grown over down into the shallows and not sand; without it nothing of a planting that likes the water is ever by the sea.
    - `combed`: where one wind has made all of it what it is, the bearing that what `bows` is bowed to and how far that wanders from drift to drift (none: each drift its own way).
    - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
      one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
-     (`render/floraKit.ts`); a list, where a realm has more than one wood; `rows` where they were planted in a square, `about` the props they stand round (a temple's grove), `avenue` along the roads (K'n-yan). `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks (several to one kind
+     (`render/floraKit.ts`); a list, where a realm has more than one wood; `rows` where they were planted in a square, `about` the props they stand round (a temple's grove), `avenue` along the roads (K'n-yan). `solids`: what was sculpted and is solid ("What was sculpted", below), strewn in groups, or in `rows` (along the
+     nearest buried wall where there are any), or by pairs as an `avenue` along the roads. `climbs`: what goes up walls and trunks (several to one kind
      of thing if you like, each with its share; on a house `rich` gives it the whole of a face), what hangs from boughs. `sheds`: which form lets petals go.
    - A **sculpt** that yields (`data/stands.ts`, no `solid`) is named as a `form` like any other, in a `tall` group or a glade's `hearts`; a solid one only in `solids`.
 3. **Its plants**: `src/render/planting/forms/<realm>.ts`, one `Family`, and its line in `FAMILIES` (`render/planting/family.ts`).
@@ -535,3 +538,57 @@ looks over them. *The stones*: folds, shells and caps heaped at the foot of wall
 belt of coral and fans, and about that, lower, a belt of goblets on black pins; a runnel of pitch with a string of beads between each and the next, three ways of pitch in, rods round the rim.
 
 **How it moves.** Flesh does: stiffly, from the foot, a third of a leaf's lean. The caps nod late, the pins run a little in a gust, the crusts not at all.
+
+### Pnakotus's planting plan
+
+What it was: a dozen lone olive tufts on bare orange dunes.
+
+**The words** (*The Shadow out of Time*). Of the city while it lived: "The omnipresent gardens were almost terrifying in their strangeness, with bizarre and unfamiliar forms of vegetation nodding over broad paths lined with curiously carven monoliths. Abnormally
+vast fern-like growths predominated; some green, and some of a ghastly, fungoid pallor. Among them rose great spectral things resembling calamites, whose bamboo-like trunks towered to fabulous heights. Then there were tufted forms like fabulous cycads"; "Flowers were
+small, colourless, and unrecognisable, blooming in geometrical beds and at large among the greenery". Of the place now: a "sand-and-rock waste" that Peaslee's son flew over, to scan it "for signs of dim, large-scale outlines—either differences of level or trails of
+scattered blocks".
+
+**The idea: crop marks.** From an aeroplane a field tells what is buried under it, for over a wall things grow otherwise than beside it. So this desert tells the ground plan of the city: over every buried wall stand small flowers without a colour, in a line that no dune
+bends, between two bands of black stones; and where a round bed was, there is the round bed. All else grows as the Great Sandy Desert does, in rings and long fields, and takes no notice. Nobody in the tale's present sees a garden. One sees that there was one.
+
+**One shape language, three strokes, and each of them twice: alive, and in stone.** *The needle*: spinifex, the grass-tree's crown, thorn; and the scales of a cycad. *The joint*: a desert oak's tresses, a vine without a leaf; and the calamite. *The ring*: the hummock that
+dies from its middle, the flower of paper; and a trunk broken through. Nothing that lives here has a broad leaf. The only broad leaf is a print in a slab.
+
+| What the gardens had | What is left of it in stone | What stands for it now |
+| --- | --- | --- |
+| calamites | the calamite (sculpted), *drums* | the desert oak (`desertoak`, the library's), *oak poles* |
+| "tufted forms like fabulous cycads" | the cycad's stump (sculpted) | *grass-trees* |
+| great ferns, some "of a ghastly, fungoid pallor" | *fern slabs* | *pale ferns*, in the middle of a few gardens, where the air of the vaults comes up |
+| flowers "small, colourless, and unrecognisable" in "geometrical beds" | | *everlastings* |
+| a bed, round | | the spinifex *ring* |
+
+**The palette.** Straw (`#a88c55`, `#dfca92`), silver (`#8f9486`, `#d3d7c8`) and bone (`#d8c9ac`, `#f6eedb`) over red sand; black (`#16110f`) where fire has been, in the trunks, and where the wind has varnished a stone. One accent, the desert pea's red (`#c43320`), and only at the foot of
+what stands out of the sand. The realm's grade draws all of it toward rust: what is told apart here is told by its light, so pale lies on black, and black stands on the sky.
+
+**The family.**
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Everlastings* | bone-white heads of paper, each with a boss of gold, on grey stalks | 0.13–0.25 | over the buried walls; the beds of the gardens; both kerbs of the road; a few at large |
+| *Gibbers* | stones polished black and set close | flat | both sides of a buried wall; the level streets between; the heads of the ridges |
+| *Spinifex* | a dome of needles in two ruffs | 0.26–0.7 | fields of it |
+| *Rings* | hummocks in a round four to nine metres about, in a horseshoe, in a crescent | 0.42–0.72 | singly on the sands; one over the other on the flanks of the dunes |
+| *Straw* | bleached tufts that bow before the one wind | 0.14–0.8 | the swales; between the hummocks |
+| *Saltbush* | a round grey bush of mealy leaves | 0.34–0.95 | the swales' middle, the pans, the gardens' outmost ring |
+| *Desert pea* | a mat of grey feathers, and red flowers with a black boss that look at one | 0.15–0.34 | at the foot of walls and monoliths; the middle of some gardens |
+| *Rolypoly* | balls of dead wire | 0.4–0.8 | blown up against walls |
+| *Drums* | lengths of a ribbed trunk, standing and fallen | 0.22–0.6 | the gardens' kerb, a ring of them; here and there along the lines; the road |
+| *Fern slabs* | split stone, and in it a frond as red as iron | 0.24–0.7 | about the blocks, behind the road's kerb |
+| *Grass-trees* | a burnt post, a skirt of hay, a burst of needles, a spear | 1.5–3.4 | by ones, threes and fives in the sands; the ridges, against the sky; gardens' hearts |
+| *Oak poles* | young oaks: a pole with a ruff of tresses at every joint | 1.9–4.2 | the pans, about the old oaks |
+| *Mulga* | a dead shrub that opens as a hand does, silver | 1.5–2.9 | the heads and the flanks |
+| *Pale fern* | fronds without a colour | 1.1–1.7 | hearts of a few gardens |
+| *Calamite, cycad stump* (sculpted) | the garden's trunks, in stone | 1.1–5; 0.8–1.6 | by pairs along the road; in rows over the buried walls |
+| *The desert oak* (`tree.desertoak`, made for this) | black and straight, its crown hanging in threads | 5.5–10.5 | lone, and in dark stands of a dozen |
+| *String vine* | jointed strings, no leaf | climbs to 3.4 | pillars, ruins, walls, rocks, monoliths |
+
+**The places.** *The sands* (`beds`): a field of spinifex on bare red sand; a swale of hay with silver bushes down the middle of it; a street of black stones; each some tens of metres broad, so that a pale field lies against a dark one. *The buried walls* and their
+*margins*: white between two bands of black, blocks of 33 m and streets of 8 m, all turned one way. *The flanks*: rings and crescents, with the ribbed sand about them. *The heads* of the ridges: black pavement, and what stands there stands on the sky. *The pans*: flowers, saltbush, poles. *Under
+the oaks*: what they let fall. *The blocks*: slabs, drums, blown wire and the one red flower. *The road*: "broad paths", a white kerb on both sides, trunks by pairs. *The gardens*: rings about one growth, four ways in, a kerb of drums between two belts of flowers.
+
+**How it moves.** There is one wind, and the straw lies before it. Needles shiver and do not bend; the oaks' tresses swing, late; paper nods; a ball of wire rocks where it lies. Stone stands.
