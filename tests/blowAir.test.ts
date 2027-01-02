@@ -142,6 +142,7 @@ describe('the eclipse a blow calls down (data/blowAir.ts BLOW_ECLIPSES)', () => 
       worldUniforms.uLightColor.value.set(1, 1, 1);
       worldUniforms.uAmbient.value.set(1, 1, 1);
       for (const c of [u.uMoonColor, u.uHorizon, u.uZenith, u.uFogColor]) (c.value as THREE.Vector3).set(1, 1, 1);
+      for (const c of [u.uSkyMid, u.uSide]) (c!.value as THREE.Vector4).set(1, 1, 1, 0.3);
       eclipse.update((t += 1 / 60));
       return { light: worldUniforms.uLightColor.value.x, ambient: worldUniforms.uAmbient.value.x, moon: (u.uMoonColor.value as THREE.Vector3).x, sky: (u.uZenith.value as THREE.Vector3).x };
     };
@@ -156,6 +157,7 @@ describe('the eclipse a blow calls down (data/blowAir.ts BLOW_ECLIPSES)', () => 
     expect(half.light).toBeGreaterThan(1 - dark.light);
     at('greatones_stars', 44);
     const deep = lit();
+    for (const c of [u.uSkyMid, u.uSide]) expect((c!.value as THREE.Vector4).toArray(), 'the middle of the sky sinks with its two ends, and lies no lower for it').toEqual([deep.sky, deep.sky, deep.sky, 0.3]);
     expect(deep.light).toBeCloseTo(1 - dark.light, 6);
     expect(deep.ambient).toBeCloseTo(1 - dark.ambient, 6);
     expect(deep.moon).toBeCloseTo(1 - dark.moon, 6);
