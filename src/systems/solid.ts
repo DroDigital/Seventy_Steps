@@ -790,9 +790,11 @@ function press(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; 
   if (inward && !walledIn(g, tr.pos, radius, height)) return; // (nor in a nook of its own limbs, which he walks out of as he came; but with a wall at his back, the way out may lead past it)
   h.paced = 0;
   h.left = SOLID.lets;
+  if (inward && h.out) return; // (a way out is open to him already, and he presses in at its middle: that is no way out, and it does not give way there too)
   const begins = h.out + 1;
   for (const any of [false, true]) { // (toward where he presses, whatever stands there, before the thinnest limb elsewhere, for he does not know of it; that, for one who presses at a wall)
     for (h.out = begins; h.out <= 3; h.out++) { // by the thinnest that lets him out: between two ropes, and not through a foot; and through its thickest at the last
+      if (h.out === 3 && inward && !any) break; // (but for one who presses in at it every limb elsewhere comes before its trunk: with a pillar behind him he walked into the middle of Ghatanothoa, six metres deep, and stood there for four seconds, 2027-01-02)
       const kind = h.out === 1 ? THIN : h.out === 2 ? LIMB : LIMB | TRUNK;
       const way = wayOut(g, tr.pos, goX, goZ, cx, cz, wide + radius, radius, height, kind, pocket, any);
       if (way && opened(g, h, tr.pos, way, kind, radius, height)) return;

@@ -36,17 +36,22 @@ const mashed = (g: Game, f: number, x: number, z: number) => {
 };
 
 /** `boss` stands as it does now, but that `n` of its parts stand upright in a row of posts from `from` to `to` (radians about a place `off` metres before it, `wide` metres from that), and the rest of it lies under the ground. */
-function fence(g: Game, boss: Entity, off: number, wide: number, from: number, to: number, n: number, thin = false): { x: number; z: number } {
+function fence(g: Game, boss: Entity, off: number, wide: number, from: number, to: number, n: number, thin: boolean | ((post: number) => boolean) = false): { x: number; z: number } {
   const body = g.ecs.c.body.get(boss)!;
   const shape = shapeOf(body)!;
   const scale = body.height / shape.height;
   const { kind } = solidParts(g, boss)!;
-  const posts = [...kind.keys()].sort((a, b) => ((kind[b] & THIN) - (kind[a] & THIN)) * (thin ? 1 : -1)); // (its thin limbs first, which a roll goes through, or last)
+  const all = [...kind.keys()];
+  const thins = all.filter((k) => kind[k] & THIN); // (which a roll goes through)
+  const others = all.filter((k) => !(kind[k] & THIN));
+  if (typeof thin !== 'boolean') others.sort((a, b) => kind[b] - kind[a]); // (its trunk, as long as there is any)
   const pose = new Float32Array(shape.part.length * 7).fill(-90);
   for (let i = 0; i < n; i++) {
     const a = from + ((to - from) * i) / (n - 1);
+    const first = (typeof thin === 'boolean' ? thin : thin(i)) ? thins : others;
+    const post = (first.shift() ?? thins.shift() ?? others.shift())!;
     const [x, z] = [(Math.sin(a) * wide) / scale, (off + Math.cos(a) * wide) / scale];
-    pose.set([x, 0, z, x, 3 / scale, z, 0.25 / scale], posts[i] * 7);
+    pose.set([x, 0, z, x, 3 / scale, z, 0.25 / scale], post * 7);
   }
   for (let o = 6; o < pose.length; o += 7) pose[o] = 0.25 / scale;
   holdAsDrawn(g, { step: (e) => (e === boss ? pose : null) });
@@ -89,6 +94,25 @@ describe('he is not shut in', () => {
       g.world.colliders = [{ kind: 'box', min: { x: mid.x - 20, y: -1, z: mid.z + 0.5 }, max: { x: mid.x + 20, y: 8, z: mid.z + 3 } }];
       Object.assign(me(g), { pos: { ...mid, y: 0 }, prev: { ...mid, y: 0 } });
       expect(outOf(g, boss, mid, 1.9, 0.3, -1, rolls), rolls ? 'dodging' : 'on foot').toBeLessThan(180);
+    }
+  });
+
+  it('with a pillar behind him too, what presses in at its middle is let out between its limbs, and never into its trunk', () => {
+    for (const rolls of [false, true]) {
+      const { g, boss } = at('hastur');
+      const him = g.ecs.c.transform.get(boss)!;
+      him.yaw = him.prevYaw = 0;
+      const mid = fence(g, boss, 6, 1.1, Math.PI / 4, Math.PI * 1.75, 19, (post) => post > 12); // (its trunk before him and to one side of him, thin limbs to the other, and a gap away from it, where the pillar is)
+      g.world.colliders = [{ kind: 'box', min: { x: mid.x - 1, y: -1, z: mid.z + 0.8 }, max: { x: mid.x + 1, y: 8, z: mid.z + 3 } }];
+      Object.assign(me(g), { pos: { ...mid, y: 0 }, prev: { ...mid, y: 0 } });
+      let nearest = Infinity;
+      for (let f = 0; f < 300; f++) {
+        hush(g, boss);
+        stepGame(g, rolls ? mashed(g, f, 0, -1) : ahead(g, 0, -1));
+        nearest = Math.min(nearest, gone(me(g).pos, him.pos));
+      }
+      expect(nearest, rolls ? 'dodging' : 'on foot').toBeGreaterThan(4.5); // (the posts of its trunk stand 4.9 metres off its middle)
+      expect(outOf(g, boss, mid, 1.9, -1, 0.5, rolls), rolls ? 'dodging, out' : 'on foot, out').toBeLessThan(180);
     }
   });
 
