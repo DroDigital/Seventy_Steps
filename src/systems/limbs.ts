@@ -102,9 +102,13 @@ function finds(g: Game, kind: StirKind, me: V3, yaw: number): Found | null {
     case 'feel': {
       for (const turn of [1.57, 1.2, 1.95]) {
         const [dx, dz] = [Math.sin(yaw + turn), Math.cos(yaw + turn)];
-        const at = (y: number): number => STIRS.wall * 1.6 * raycast(g.world, { x: me.x, y: me.y + y, z: me.z }, { x: me.x + dx * STIRS.wall * 1.6, y: me.y + y, z: me.z + dz * STIRS.wall * 1.6 }, (w) => !w.low && !w.fall);
+        const at = (y: number, aside = 0): number => {
+          const [x, z] = [me.x + dz * aside, me.z - dx * aside];
+          return STIRS.wall * 1.6 * raycast(g.world, { x, y: me.y + y, z }, { x: x + dx * STIRS.wall * 1.6, y: me.y + y, z: z + dz * STIRS.wall * 1.6 }, (w) => !w.low && !w.fall);
+        };
         const d = at(1.25);
-        if (d > STIRS.wall || Math.abs(at(1.7) - d) > 0.2 || Math.abs(at(0.8) - d) > 0.2) continue; // (a wall, and no rail or boulder)
+        if (d > STIRS.wall || Math.abs(at(1.7) - d) > 0.2 || Math.abs(at(0.8) - d) > 0.2) continue; // (a wall, and no rail or boulder...
+        if ([-0.45, 0.45].some((aside) => Math.abs(at(1.25, aside) - d) > 0.3)) continue; // ...and no lamp-post, and nobody who stands there)
         return { spot: { x: me.x + dx * d, y: me.y + 1.25, z: me.z + dz * d }, way: { x: -dx, z: -dz } };
       }
       return null;
