@@ -377,3 +377,71 @@ index 1dc34e452..a30dee73b 100644
 +    { every: [4, 9], over: 2.4, does: [{ bones: /^hood$/, turn: [0, 11, 15], hold: 0.5 }] },
    ],
  };
+diff --git a/tools/motion/play.mjs b/tools/motion/play.mjs
+index 201a9a325..07547dfca 100644
+--- a/tools/motion/play.mjs
++++ b/tools/motion/play.mjs
+@@ -5,6 +5,7 @@
+ 
+ const DT = 1 / 60;
+ const SEED = 0.3; // its own place in its breath and its small stirrings: the same each time
++const ROUND = 2.6; // radians off its facing: no one it turns to is further round it than this
+ const EYES = 1.45; // metres over his feet: what it looks at on who it fights
+ 
+ /** He runs `metres` on round it, to its left; and how far it comes round after him, `most` radians at a time. */
+@@ -18,6 +19,21 @@ function runsRound(him, place, metres, most) {
+   return Math.min(most, Math.max(-most, off));
+ }
+ 
++/** He is gone round it, to where it turns: as far off its facing as it has yet to come (`left`, radians), and no further than behind its shoulder. */
++function gone(him, place, left) {
++  const far = Math.hypot(him.x - place.x, him.z - place.z);
++  const at = place.yaw + Math.min(ROUND, Math.max(-ROUND, left));
++  him.x = place.x + far * Math.sin(at);
++  him.z = place.z + far * Math.cos(at);
++}
++
++/** How far it has yet to come round where it stands, radians, `f` ticks into beat `b` of a row. */
++function yet(beats, b, f) {
++  let left = 0;
++  for (let i = b; beats[i] && !beats[i].jumps && !beats[i].go?.left && beats[i].go?.turn; i++) left += beats[i].go.turn * (beats[i].ticks - (i === b ? f : 0));
++  return left;
++}
++
+ /** It is gone from where it stood, and there again on another side of him, facing him: how far that has turned it. */
+ function putElsewhere(him, place, { round, off }) {
+   const at = Math.atan2(place.x - him.x, place.z - him.z) + round;
+@@ -71,18 +87,19 @@ export function played(body, row, motion, kept = new Set()) {
+   let voice = 0; // how loud it is in the picture: that comes and goes as render/bossPresence.ts has it, and not in one tick
+   let stage = row.stage ?? body.stage;
+   let k = 0;
+-  for (const beat of row.beats) {
++  for (const [b, beat] of row.beats.entries()) {
+     for (let f = 0; f < beat.ticks; f++) {
+       const { left = 0, ahead = 0, turn: asked = 0 } = (typeof beat.go === 'function' ? beat.go(f) : beat.go) ?? {};
+-      const gone = beat.jumps?.at === f;
+-      const turn = gone ? putElsewhere(him, place, beat.jumps) : beat.runs ? runsRound(him, place, beat.runs, beat.follows(f)) : asked;
++      const jumps = beat.jumps?.at === f;
++      if (yet(row.beats, b, f)) gone(him, place, yet(row.beats, b, f)); // (it turns where it stands because he is elsewhere: it comes round to him, and not away from him)
++      const turn = jumps ? putElsewhere(him, place, beat.jumps) : beat.runs ? runsRound(him, place, beat.runs, beat.follows(f)) : asked;
+       const [sin, cos] = [Math.sin(place.yaw), Math.cos(place.yaw)];
+       const [dx, dz] = [left * cos + ahead * sin, ahead * cos - left * sin];
+       place.x += dx;
+       place.z += dz;
+       place.yaw += turn;
+-      if (gone) faced = place.yaw;
+-      if (gone) chains.live = chains.drape.live = false;
++      if (jumps) faced = place.yaw;
++      if (jumps) chains.live = chains.drape.live = false;
+       if (typeof beat.go === 'object' && !turn) { // (as it walks at him he backs off as fast, and comes on as it backs off)
+         him.x += dx;
+         him.z += dz;
+@@ -96,7 +113,7 @@ export function played(body, row, motion, kept = new Set()) {
+       voice += (loud - voice) * Math.min(1, DT / game.BOSS_PRESENCE[loud > voice ? 'voiceAttack' : 'voiceRelease']);
+       const pose = player.update({
+         time, dt: DT, kind: beat.kind ?? 'carried', move: beat.move ?? null, frame: beat.move ? (beat.from ?? 0) + f : 0, frames: beat.move ? beat.frames ?? beat.ticks : 1, window: beat.window, cast: beat.cast ?? null,
+-        travelled: Math.hypot(dx, dz), moved: gone ? null : { left, ahead }, turned: turn, seed: SEED, voice, stage,
++        travelled: Math.hypot(dx, dz), moved: jumps ? null : { left, ahead }, turned: turn, seed: SEED, voice, stage,
+         quarry: { left: hx * c - hz * s, up: EYES - place.y, ahead: hx * s + hz * c },
+       });
+       game.boneMatrices(model, pose, place, scratch, mats, 0, chains, DT, time);

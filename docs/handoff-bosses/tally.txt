@@ -1,0 +1,127 @@
+ancient_ones           now 7 before 0 same 1  marks life5 weight4 acts5 wounds6 blows5  wounds natural 6.0
+azathoth               now 11 before 0 same 2  marks life6 weight5 acts6 wounds4 blows4  wounds natural 4.3
+black_man              now 7 before 0 same 1  marks life4 weight6 acts4 wounds6 blows4  wounds natural 5.8
+bokrug                 now 6 before 2 same 0  marks life5 weight6 acts6 wounds5 blows6  wounds natural 5.4
+brown_jenkin           now 4 before 2 same 1  marks life7 weight7 acts6 wounds6 blows5  wounds natural 5.8
+charles_le_sorcier     now 6 before 1 same 2  marks life7 weight7 acts7 wounds8 blows7  wounds natural 7.4
+colossus_pyramids      now 5 before 2 same 1  marks life5 weight7 acts7 wounds6 blows6  wounds natural 6.1
+colour_out_of_space    now 7 before 0 same 1  marks life7 weight6 acts6 wounds7 blows5  wounds natural 6.8
+flying_polyp           now 6 before 0 same 0  marks life4 weight5 acts5 wounds5 blows4  wounds natural 6.2
+flying_polyp_boss      now 7 before 1 same 0  marks life7 weight6 acts6 wounds5 blows6  wounds natural 5.7
+ghatanothoa            now 7 before 1 same 0  marks life7 weight6 acts7 wounds5 blows7  wounds natural 5.4
+great_ones             now 9 before 0 same 0  marks life7 weight7 acts7 wounds7 blows8  wounds natural 6.7
+hastur                 now 6 before 0 same 4  marks life6 weight6 acts7 wounds5 blows7  wounds natural 5.6
+haunter_of_the_dark    now 7 before 1 same 1  marks life6 weight5 acts6 wounds6 blows7  wounds natural 7.0
+high_priest            now 6 before 0 same 2  marks life6 weight7 acts7 wounds6 blows7  wounds natural 6.1
+high_priest_eldritch   now 3 before 3 same 1  marks life7 weight7 acts6 wounds7 blows7  wounds natural 6.6
+cthulhu                now 7 before 1 same 2  marks life6 weight7 acts7 wounds6 blows8  wounds natural 5.8
+curwen_pit_thing       now 3 before 5 same 1  marks life6 weight5 acts5 wounds7 blows6  wounds natural 6.4
+daemon_pipers          now 6 before 1 same 1  marks life7 weight6 acts6 wounds7 blows6  wounds natural 6.6
+dr_munoz               now 8 before 1 same 0  marks life7 weight5 acts7 wounds7 blows6  wounds natural 6.9
+dunwich_horror         now 2 before 3 same 3  marks life8 weight6 acts7 wounds4 blows6  wounds natural 4.6
+edward_hutchinson      now 8 before 1 same 0  marks life6 weight6 acts6 wounds7 blows5  wounds natural 6.7
+ephraim_waite          now 8 before 1 same 0  marks life7 weight6 acts7 wounds7 blows6  wounds natural 6.9
+father_dagon           now 1 before 7 same 1  marks life7 weight7 acts7 wounds7 blows8  wounds natural 6.3
+simon_orne             now 8 before 0 same 1  marks life6 weight6 acts6 wounds5 blows5  wounds natural 5.4
+terrible_old_man       now 7 before 1 same 1  marks life7 weight6 acts5 wounds6 blows5  wounds natural 5.7
+the_hound              now 7 before 0 same 1  marks life7 weight7 acts6 wounds7 blows7  wounds natural 5.6
+the_outsider           now 3 before 2 same 3  marks life7 weight8 acts7 wounds6 blows8  wounds natural 5.8
+the_unnamable          now 8 before 0 same 0  marks life7 weight6 acts7 wounds6 blows6  wounds natural 5.7
+tsathoggua             now 8 before 1 same 1  marks life6 weight5 acts6 wounds5 blows5  wounds natural 5.3
+umr_at_tawil           now 7 before 1 same 2  marks life7 weight6 acts7 wounds4 blows7  wounds natural 5.3
+whisperer              now 3 before 1 same 5  marks life3 weight3 acts7 wounds4 blows4  wounds natural 4.5
+whisperer_eldritch     now 3 before 2 same 1  marks life6 weight4.5 acts6 wounds6 blows6.5  wounds natural 5.8
+wilbur_whateley        now 8 before 1 same 0  marks life6 weight6.5 acts6 wounds7 blows7  wounds natural 6.3
+yeb                    now 8 before 0 same 0  marks life6.5 weight6.5 acts6.5 wounds4.5 blows6  wounds natural 5.2
+yig                    now 5 before 2 same 1  marks life6.5 weight6 acts7 wounds7 blows7.5  wounds natural 6.5
+yog_sothoth            now 10 before 1 same 1  marks life6.5 weight4.5 acts7.5 wounds5.5 blows8  wounds natural 5.2
+zann_window_thing      now 2 before 0 same 6  marks life5.5 weight3 acts5 wounds2.5 blows4.5  wounds natural 3.7
+zkauba                 now 3 before 1 same 4  marks life6 weight6.5 acts6.5 wounds7 blows7  wounds natural 6.6
+zkauba_eldritch        now 2 before 3 same 1  marks life6 weight7 acts7 wounds6 blows7.5  wounds natural 5.7
+nyarlathotep           now 7 before 2 same 1  marks life4 weight5 acts6 wounds6 blows5  wounds natural 5.5
+nyarlathotep_eldritch  now 0 before 4 same 2  marks life5 weight6 acts6 wounds7 blows7  wounds natural 6.0
+other_gods             now 6 before 1 same 1  marks life7 weight7 acts7 wounds6 blows8  wounds natural 5.9
+rhan_tegoth            now 1 before 2 same 5  marks life6 weight6 acts6 wounds4 blows5  wounds natural 4.5
+shoggoth               now 2 before 2 same 2  marks life6 weight7 acts7 wounds6 blows7  wounds natural 6.0
+shoggoth_boss          now 3 before 2 same 3  marks life7 weight8 acts8 wounds6 blows8  wounds natural 5.1
+shub_niggurath         now 6 before 2 same 1  marks life6 weight6 acts6 wounds3 blows4  wounds natural 3.9
+shunned_house_entity   now 7 before 0 same 2  marks life6 weight3 acts7 wounds6 blows5  wounds natural 6.3
+hypnos                 now 6 before 2 same 1  marks life6 weight6 acts6 wounds6 blows6.5  wounds natural 5.6
+joseph_curwen          now 9 before 0 same 0  marks life7 weight6 acts6 wounds7.5 blows6  wounds natural 6.4
+keziah_mason           now 7 before 1 same 1  marks life6.5 weight6 acts6 wounds5.5 blows5  wounds natural 5.2
+lilith                 now 8 before 0 same 1  marks life6.5 weight6.5 acts6.5 wounds6 blows6.5  wounds natural 5.4
+martins_beach_horror   now 8 before 0 same 1  marks life5 weight4.5 acts5 wounds4.5 blows5  wounds natural 4.8
+medusa_gorgon          now 9 before 0 same 0  marks life7 weight6 acts6.5 wounds6.5 blows6.5  wounds natural 5.8
+mother_hydra           now 7 before 0 same 2  marks life5.5 weight5.5 acts6.5 wounds5 blows7  wounds natural 4.9
+nug                    now 7 before 0 same 1  marks life6 weight5.5 acts6.5 wounds4.5 blows5.5  wounds natural 4.2
+{'now': 332, 'before': 67, 'same': 77} sure>=3: {'now': 235, 'before': 28}
+{'life': 6.17, 'weight': 5.9, 'acts': 6.33, 'wounds': 5.79, 'blows': 6.14}
+
+lost to the clips alone:
+4 shub_niggurath dodge | step: legs spread and plant, a tentacle is dragged behind and comes in last (17-3)
+4 father_dagon turn:own | head and eyes lead, shoulders and tail follow
+3 yig turn:own | turn: the head snakes round first and the body follows
+3 yig dodge | sidestep: the tail sweeps out and coils up again; in a it lies in a heap to one side
+3 umr_at_tawil react:stagger | The head goes with the blow; in a only the orb dips.
+3 tsathoggua act:phase@2 | The head goes back and the jaws open in a roar; a only pushes out a red lip.
+3 the_outsider dodge | A long low lunge on the floor ending in a lurch; b kicks off with both feet in the air at f4.
+3 terrible_old_man dodge | A low hobble leaning on the cane with feet on the floor; b kicks and hops with both feet in the air at f4.
+3 shub_niggurath turn:own | turn: legs tread all through it; b's legs stay bundled and the mass catches up late
+3 shoggoth turn:own | turn: crown and eyes wring round ahead of the base
+3 rhan_tegoth turn:own | turn: the head looks first (7-15) and the legs cross after it
+3 rhan_tegoth react:stagger | reels by frame 4 with the head thrown up; a answers only at 10
+3 other_gods turn:own | turn: real steps with a lifted foot and shifted hips (15-50); a is stiffer
+3 nyarlathotep_eldritch react:stagger | rears higher, then drops its whole weight at 26; b is the same but milder
+3 nyarlathotep_eldritch dodge | step: sinks, heaves and lands; a slides across with only the hem moving
+3 nyarlathotep_eldritch ahead | walk: the whole shroud rises and falls with the crawling arms (106-154); a glides level
+3 nyarlathotep dodge | step aside: a kicks the whole skirt up in 4 frames (4-8) under a still torso; in b the hem trails and settles after the body
+3 high_priest_eldritch dodge | b plants its hand and pulls itself across; a hops with an arm in the air
+3 ghatanothoa turn:own | a's arms lift, step and spread through the turn; b's bunch up under the body
+3 father_dagon react:stagger | the head snaps at 4, the tail follows and the body settles late
+3 father_dagon dodge | he sinks, pushes off, then the arm swings; a flings an arm straight out
+3 dunwich_horror turn:own | the front legs re-plant and the trunk leads
+3 dunwich_horror react:stagger | it throws its arms up before it sags; a only sags
+3 dr_munoz ahead | the arms swing; in a the whole upper body is locked
+3 curwen_pit_thing react:stagger | a fast whip of the near arm at 4, then a drop
+3 curwen_pit_thing death | the hand recoils first and hangs limp at the end
+3 curwen_pit_thing act:arrive | it clearly lifts from a bowed head to a howl
+3 bokrug turn:own | The head leads, the body bends after it and it settles; a turns later and stiffer
+2 zkauba_eldritch turn:own | turn: the head leads and the steps are lower and surer
+2 zkauba_eldritch react:stagger | the arms fly out before the fall onto the hands and the head drops lower
+2 zkauba_eldritch dodge | sidestep: deeper crouch, all the arms are thrown out
+2 zkauba death | death: the clock shuts behind the fallen coat, which ends the scene; in b the door is left open
+2 yog_sothoth turn:own | turn: the globes change places instead of turning as one block
+2 wilbur_whateley turn:own | turn: the head and shoulders lead a little, the coat follows
+2 whisperer_eldritch death | near the same, but b's wings settle cleanly where a's near wing crumples at 57
+2 whisperer dodge | The chair stays down; in a it tips and jumps at f4. The robe flies up like a board in both.
+2 the_outsider turn:own | The head goes first and the body follows; a is close behind.
+2 shoggoth_boss react:stagger | gives sooner and the maw closes as it rises
+2 shoggoth_boss death | death: the maw opens at once (6), so the blow is felt
+2 shoggoth react:stagger | gives deeper and sooner (4)
+2 nyarlathotep_eldritch turn:own | turn: hood leads and the mass follows evenly; b stays front-on long, then catches up
+2 nyarlathotep turn:own | turn: the head leads a little more, the skirt swings through
+2 keziah_mason turn:own | The head leads and the robe opens a little more
+2 hypnos react:stagger | Arm and trunk go back further, slower settle
+2 hypnos dodge | The body dips and the arms trail; a shoots one arm out stiff
+2 high_priest_eldritch react:stagger | a is knocked up within 4 frames and doubles over; b is later and milder
+2 high_priest_eldritch ahead | b reaches farther with its arms and pulls; both lose the veil
+2 haunter_of_the_dark turn:own | b draws in the inner wing and banks
+2 flying_polyp_boss turn:own | b banks a little and its feelers lag more
+2 father_dagon stand:12 | the head turns and the tail works a little more
+2 father_dagon speak:4 | the jaw and head work more in speech
+2 father_dagon death | the tail falls after him and one arm reaches out; a ends as a ball
+2 ephraim_waite ahead | both arms swing with the stride; a has the left hand glued to the belly and a hand to the face in mid-run
+2 edward_hutchinson dodge | a gliding step with a trailing robe suits him; b hops with both feet off the floor
+2 dunwich_horror death | the tentacles go up sooner and fall in turn
+2 daemon_pipers death | the same death, but in b a flute stabs out behind at 6
+2 curwen_pit_thing dodge | a heave with both arms following; b settles on a bent wrist
+2 curwen_pit_thing act:phase | the arms lift with each heave
+2 cthulhu turn:own | the head leads, the tentacles trail, the body dips into the turn
+2 colossus_pyramids turn:own | The head leads and it ends on four feet; a ends with one paw held in the air 68-24.
+2 colossus_pyramids act:phase | A deeper bow before the roar, so the roar is greater
+2 charles_le_sorcier turn:own | The head looks round first and the shoulders follow 15-24
+2 brown_jenkin turn:own | The head leads and the back bends after it
+2 brown_jenkin react:stagger | Thrown flat on its nose at 10-20 and slow to lift the head
+2 bokrug act:arrive | It lies flat to the ground and wakes by degrees, so the roar stands out more
+1 whisperer_eldritch turn:own | turn: nearly the same, b twists the trunk a little ahead of the legs
+1 father_dagon act:arrive | only a livelier tail on rising

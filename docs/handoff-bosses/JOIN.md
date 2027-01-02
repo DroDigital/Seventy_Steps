@@ -14,3 +14,7 @@ You work in **/home/user/ss_e1** (branch `work/e1`) and make of the three, and o
 
 Your answer: what you kept of each and why, what you finished, test results, the cost, films (paths), and a list of what of ENGINE.md is now done and what is still to do.
 Notes as you go: `/tmp/claude-0/s/943920240105/scratchpad/notes/join.md`. The house rules, the attribution lines and the voice: as in ENGINE.md.
+
+## The state at the cut (2027-01-01, 10:36)
+Nearly done: all three are merged and mended further on `work/e1` (last commit 40d0ff776, tree clean). Notes: `notes/join.md`; words and commands: `brief/prev/join.md`; scratch: `/tmp/claude-0/s/943920240105/scratchpad/join/`. Left of the list above: merge `claude/adoring-newton-mm0rmd` again (newest `main`, eight more tuned bosses, `tests/bossSizes.test.ts`), the whole run of tests (point 4) on what stands now, the films (5), the cost (5), e2 and e3 to the same state (6), `join/e1was` and `e2was` taken away at the end (`git worktree remove --force`, they are yours).
+Put in now, their bosses being finished: `terrible_old_man.ts` `wields: /^cane$/` and `zkauba_eldritch.ts` `falls: /^key$/`, in your worktree; see both on film (his cane in `death` and after the cutlasses; the key at `death` 43).
