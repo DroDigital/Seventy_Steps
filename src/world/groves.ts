@@ -20,6 +20,8 @@ import { strandAt, surface } from './terrain';
 import { rowBy } from './traces';
 import { regionAt, regionRect } from './worldMap';
 import type { SpawnPoint } from './placements';
+import { shutFront } from './shutInHouse';
+import { clearSight } from './shutInSight';
 
 /** What of the plan they keep off. */
 export interface GroveGround {
@@ -229,4 +231,30 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
   };
   for (const s of planting.solids ?? []) strew(s);
   return out;
+}
+
+/** Metres before a thing somebody sends one for that stay open, and how wide: it is looked for from the way one comes (errandSpots.ts). */
+const LANE = { long: 16, half: 2.2, more: 0.22 } as const;
+
+/**
+ * Takes out of `props`, in place, those of `planted` that stand where something has to be seen (2027-01-02): before the lit door of somebody shut in, whose lantern a grove hid from a third of the
+ * land before it, and on the way one comes to what an errand is for. Everything else the land's plan had already made room for; the groves come after it.
+ */
+export function keepSights(props: Prop[], planted: readonly Prop[], sites: readonly { readonly errand: XZ | null; readonly yaw: number }[], shutIns: readonly { readonly house: Prop }[]): void {
+  const mine = new Set(planted);
+  const lanes = sites.flatMap((s) => (s.errand ? [{ ...s.errand, sin: Math.sin(s.yaw), cos: Math.cos(s.yaw) }] : []));
+  for (let i = props.length - 1; i >= 0; i--) {
+    const p = props[i]!;
+    if (!mine.has(p)) continue;
+    const before = lanes.some((l) => {
+      const [dx, dz] = [p.x - l.x, p.z - l.z];
+      const along = dx * l.sin + dz * l.cos;
+      return along > -1 && along < LANE.long && Math.abs(dx * l.cos - dz * l.sin) < LANE.half + LANE.more * Math.max(0, along) + Math.max(p.w, p.d) / 2;
+    });
+    if (before) props.splice(i, 1);
+  }
+  for (const { house } of shutIns) {
+    const front = shutFront(house);
+    if (front) clearSight(house, front, props, mine);
+  }
 }

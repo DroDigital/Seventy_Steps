@@ -36,7 +36,7 @@ import type { TraderSpot } from '../data/traders';
 import { nearestRoad, placeFillers, roadside, scatterBiome } from './planFill';
 import { makeProp, worldColliders, type Prop } from './props';
 import { thickets } from './thickets';
-import { planGroves } from './groves';
+import { keepSights, planGroves } from './groves';
 import { layTowns } from './townPlan';
 import { civicsLaid, type CivicSite } from './civics';
 import { MAZE_HALF } from './poiPlan';
@@ -192,11 +192,13 @@ function buildPlan(region: RegionDef): RegionPlan {
   thinLand(region, spawns); // (2026-12-25: and where the land's posts crowd each other, or a place's guard, some are left out: nothing else moves)
   const shutIns = planShutIns(region, props, spawns); // (2026-12-27: and the houses somebody is shut up in, their way in cleared and the posts about it given up)
   layNurseLogs(region.id, props, roads, (x, z, m) => open(x, z) && offSites(x, z, m) && spawns.every((s) => Math.hypot(s.at.x - x, s.at.z - z) > m + 2.5) && features.every((f) => f.kind === 'grove' || Math.hypot(f.x - x, f.z - z) > f.r + 2)); // (2027-01-01: great trunks long down, by Vermont's roads)
-  props.push(...planGroves(region, { props, spawns, roads, found: [ // (2027-01-01: and a planted realm's groves, last of all, on a stream of their own: nothing else has moved by them)
+  const planted = planGroves(region, { props, spawns, roads, found: [ // (2027-01-01: and a planted realm's groves, last of all, on a stream of their own: nothing else has moved by them)
     ...towns.map((t) => ({ x: t.x, z: t.z, r: t.radius + 3 })), ...features.map((f) => ({ x: f.x, z: f.z, r: f.r + 3 })), ...pois.sites.map((s) => ({ x: s.x, z: s.z, r: Math.min(s.r, 14) + 4 })),
     ...traders.map((t) => ({ x: t.x, z: t.z, r: 7 })), ...shutIns.map((s) => ({ x: s.house.x, z: s.house.z, r: 14 })), ...scenes.map((s) => ({ x: s.x, z: s.z, r: s.radius + 4 })),
     ...monuments.map((m) => ({ x: m.x, z: m.z, r: m.radius + 4 })), ...monuments.flatMap((m) => m.path ?? []).map((s) => ({ x: (s.a.x + s.b.x) / 2, z: (s.a.z + s.b.z) / 2, r: Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z) / 2 + 2 })),
-  ], open: (x, z, m) => roadClear(x, z, m) && offSites(x, z, m) && !inHarbourWay(x, z, m) && landings.every((s) => segmentDistance(x, z, s.a, s.b) > s.width / 2 + m) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + m)) && hillOver(w.dungeons, x, z) <= 0 }));
+  ], open: (x, z, m) => roadClear(x, z, m) && offSites(x, z, m) && !inHarbourWay(x, z, m) && landings.every((s) => segmentDistance(x, z, s.a, s.b) > s.width / 2 + m) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + m)) && hillOver(w.dungeons, x, z) <= 0 });
+  props.push(...planted);
+  keepSights(props, planted, pois.sites, shutIns); // (2027-01-02: none of them before a lit door, or before what somebody sends one for: groves.ts)
   deadenHeath(region.id, props); // (2026-12-31: the trees about the Colour's well, those of the groves among them)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders, shutIns);
   layPaths(plan.segs, monuments.flatMap((m) => m.path ?? [])); // the path from the nearest road to each monument's front
