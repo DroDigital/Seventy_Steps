@@ -33,3 +33,4 @@
 - running: press3 s4.json (azathoth_air). then: stop dev server pid(5233), report.
 - probe3.ts (exact faces): azathoth from 2.4 rad: nearest drawn face 3.15 m from his axis at any height (2.75 m thin air); .8: 2.3+; -.8: 2.1+ above .3 m; 3.14: 1.4. martins_beach behind 1.82 (1.4 air).
 - OPEN: pics/azathoth_air.png: in the running game (press3, from 2.4, start 23, 150 steps) he ended 10.8 m from the middle, in node he is stopped at 19.57. Find out why (walked through the rim?).
+- azathoth open point settled: the ?arena pen put him inside the thing at step 1, not a walk-through. Server stopped. REPORTING.

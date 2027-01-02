@@ -25,3 +25,5 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - corner.ts (the tightest corner of each real place, the horror on him): dunwich after>before: roll 42>169, walk 114>171. Queued first after wall (q2.sh).
 - FOUND (coop.ts, cp1/cp0.jsonl): co-op: a horror that goes for the host cannot get past a companion who stands in its way: yig in 30 s goes .1 m (before 24 m, reached the host and struck him 13 times), hastur 2.5 m (10.9). stopped() takes back its step at ANY held player's skin. Queued for all (tag coop).
 - the_hound wall T 210: my bot rolled along into the wall: no trap.
+- wall DONE (sum.py wall): before was WORSE at the walls: dunwich walk/roll/sprint all held 300 frames, shoggoth walk 300; now only dunwich by roll-mash 300. All else free < 180.
+- shudder traced (jltr.ts, `WAY=sprint TR=815:836 node run2.mjs /home/user/ss_e1 jltr.ts x.jsonl hastur`): the boss idle, he presses steadily (.30,.95): step +2.6,-2.7,-2.4,+3.2 cm in x, every 4 frames the same, for 47 frames; z (the way he presses) gains nothing. With the 2% cure the remaining ones are short (<=8).
