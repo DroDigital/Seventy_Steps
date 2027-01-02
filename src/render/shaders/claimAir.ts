@@ -20,6 +20,18 @@ uniform vec4 uClaimTurn; // how far the clouds have gone for it; how far over th
 uniform float uClaimBare; // 1: it is its lines alone, and nothing else in the sky answers it (most of every later night)
 uniform vec3 uClaimAt; // where the point is in this picture (0..1 both ways), and how much of its light comes in shafts
 
+// Its smoke is woven of the lattice that the mist and the clouds are woven of (render/mistNoise.ts), whose threads lie the same on every machine: what is composed here
+// is composed for everybody. (The sky's own \`fbm\` rests on a sine, and no two makers of graphics cards have the same.)
+float claimFbm(vec2 p) {
+  float sum = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    sum += a * fogNoise(vec3(p, float(i) * 7.0));
+    p = p * 2.03 + 17.0;
+    a *= 0.5;
+  }
+  return sum;
+}
+
 // how much of the night's own light is left toward d, and how far its clouds have parted
 float claimQuiet(vec3 d) {
   if (uClaim.x <= 0.0) return 1.0;
@@ -59,13 +71,13 @@ float claimShafts(vec2 at) {
 vec3 claimNight(vec3 d, float left) {
   float across = dot(d, normalize(vec3(0.42, 0.56, 0.71))) + 0.16;
   float river = exp(-across * across * 16.0);
-  float clot = fbm(d.xz * 5.0 + d.y * 3.0);
+  float clot = claimFbm(d.xz * 5.0 + d.y * 3.0);
   vec3 cell = floor(d * 230.0 + 57.0);
   float size = hash(cell + 3.1);
   float crowd = 0.35 + 0.9 * clot * clot + 0.8 * river * clot; // they stand in drifts, and between them it is empty
   float there = step(1.0 - 0.034 * crowd, hash(cell)) * smoothstep(0.0, 0.06, left * 1.06 - hash(cell + 7.7));
   vec3 star = mix(vec3(0.72, 0.8, 1.0), vec3(1.0, 0.84, 0.66), step(0.72, hash(cell + 5.3))) * there * (0.07 + 1.05 * pow(size, 7.0)); // a few are bright, and most hardly there
-  float dust = smoothstep(0.42, 0.66, fbm(d.zx * 7.0 + d.y * 5.0 + 3.1)) * exp(-across * across * 42.0); // dark lies along the middle of it
+  float dust = smoothstep(0.42, 0.66, claimFbm(d.zx * 7.0 + d.y * 5.0 + 3.1)) * exp(-across * across * 42.0); // dark lies along the middle of it
   return uClaimNight * (0.45 + 1.1 * clot) + (uClaimNight * 1.5 + uClaimRiver) * river * (0.25 + 1.9 * clot * clot) * (1.0 - 0.8 * dust) + star * (0.75 + 0.9 * river) * (1.0 - 0.6 * dust);
 }
 
@@ -80,18 +92,18 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   vec3 at = uClaimTo * d;
   float a = acos(clamp(at.z, -1.0, 1.0));
   vec2 q = at.xy / (1.15 + at.z);
-  vec2 by = vec2(fbm(q * 2.3 + uClaimHow.z), fbm(q * 2.3 + vec2(5.2, 1.3) - uClaimHow.z * 0.7));
-  float smoke = fbm(q * 3.4 + by * 2.2 + vec2(1.7, 9.2) + uClaimHow.z * 0.5);
-  float fine = fbm(q * 9.0 + by * 3.0 - uClaimHow.z * 0.8);
+  vec2 by = vec2(claimFbm(q * 2.3 + uClaimHow.z), claimFbm(q * 2.3 + vec2(5.2, 1.3) - uClaimHow.z * 0.7));
+  float smoke = claimFbm(q * 3.4 + by * 2.2 + vec2(1.7, 9.2) + uClaimHow.z * 0.5);
+  float fine = claimFbm(q * 9.0 + by * 3.0 - uClaimHow.z * 0.8);
   float shafts = uClaimAt.z > 0.0 ? mix(1.0, pow(claimShafts(here), 2.2) * 1.7, uClaimAt.z) : 1.0;
   vec4 thing = textureLod(tClaim, here, 0.0) * uClaim.x * clear;
   vec2 kind = textureLod(tClaimKind, here, 0.0).rg * uClaim.x * clear;
   // the change: it comes up over the edge of the land and soaks through the sky in blots, which run together; and where it meets what was there both are dark
-  float soaks = 0.75 * (1.0 - smoothstep(-0.02, 0.85, d.y)) + 0.3 * smoothstep(0.1, 1.6, a) + 1.5 * (fbm(q * 1.9 + by * 0.8 + 11.3) - 0.48) + 0.7 * (smoke - 0.48) + 0.6 * (fine - 0.48);
+  float soaks = 0.75 * (1.0 - smoothstep(-0.02, 0.85, d.y)) + 0.3 * smoothstep(0.1, 1.6, a) + 1.5 * (claimFbm(q * 1.9 + by * 0.8 + 11.3) - 0.48) + 0.7 * (smoke - 0.48) + 0.6 * (fine - 0.48);
   float turned = smoothstep(0.0, 0.34, uClaimChange * 3.1 - 1.85 + soaks);
   float meet = 1.0 - 2.6 * turned * (1.0 - turned);
   float clots = smoothstep(0.28, 0.76, smoke + 0.22 * (fine - 0.5));
-  float gaps = smoothstep(0.38, 0.8, smoke * 0.72 + 0.28 * fbm(q * 1.3 - by * 0.5 + 4.4) + 0.2 * (fine - 0.5));
+  float gaps = smoothstep(0.38, 0.8, smoke * 0.72 + 0.28 * claimFbm(q * 1.3 - by * 0.5 + 4.4) + 0.2 * (fine - 0.5));
   gaps = mix(gaps, 0.35 + 0.65 * gaps, exp(-a * a * 9.0)) * (1.0 - 0.45 * smoothstep(0.5, 1.5, a)); // (most of it about the point, behind the limbs)
   float torn = mix(1.0, mix(0.1 + 1.8 * clots, 0.05 + 1.9 * gaps * gaps, turned), uClaimHow.y); // (what comes is thicker than what was: one sees it only where it is torn open)
   float fades = exp(-a * uClaimHow.x);

@@ -59,6 +59,7 @@ export interface ClaimNow {
   still: number; // how still the stars stand
   clears: number; // how far the clouds have gone for it
   lies: number; // how far the mist has lain down before it, and opened overhead
+  mist: number; // how bright the mist is that is left, × its own
   other: number; // how far over the sky, from the point on, the stars of the night inside its limbs have turned to him
   gaze: number; // how bright those are
   night: Rgb; // what the night one sees inside its limbs has over the sky's own...
@@ -147,6 +148,8 @@ const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   still: [[10, 0], [14, 1], [67, 1], [75, 0]],
   clears: [[56, 0], [59.2, 1], [71, 1], [75, 0]],
   lies: [[4, 0], [12, 1], [67, 1], [75, 0]],
+  // (when they have stopped it is dark on the land too, but for its own lamps; and only then do the shadows go back to where they were)
+  mist: [[5, 1], [12, 0.62], [24, 0.7], [40, 0.9], [47, 0.82], [55.1, 0.82], [58.2, 0.05], [60.2, 0.05], [62.5, 0.5], [67, 0.55], [75, 1]],
   other: [[59.6, 0], [61.4, 1]],
   gaze: [[59.6, 1.5], [62, 1.25], [66, 1], [75, 0.9]],
   change: [[42, 0], [44.3, 0.42], [48.4, 0.74], [50.4, 1]],

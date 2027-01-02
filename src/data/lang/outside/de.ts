@@ -71,7 +71,7 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'end.nightButton': "In jene Nacht",
   'end.nightStorage': "Diese Nacht ließ sich nicht zurückholen, weil kein Speicher verfügbar ist. Eure jetzige Reise ist unverändert.",
   'title.night': "Platz {slot}: die Nacht vor dem Hof",
-  'title.nightLine': "Platz\u00A0{slot} kehrt in die Nacht vor dem Hof zurück. Was jetzt darauf ist, wird nicht aufbewahrt. Eure erreichten Enden bleiben gespeichert.",
+  'title.nightLine': "Platz\u00A0{slot} kehrt in die Nacht vor dem Hof zurück. Was jetzt darauf ist, geht verloren. Erreichte Enden bleiben.",
   'ways.title': "Wege hinaus",
   'ways.seal': "Aufwachen",
   'ways.silver_key': "Hindurchgehen",

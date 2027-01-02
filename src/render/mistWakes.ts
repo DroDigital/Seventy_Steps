@@ -46,7 +46,7 @@ const WAITING: ReadonlySet<string> = new Set(PLACE_PEOPLE.map((p) => p.id));
 export function thinBy(x: number, z: number, at: { x: number; z: number }): Wake {
   const { ahead, breadth, clears, high } = MIST_WAKES.waiting;
   const far = Math.max(0.01, Math.hypot(at.x - x, at.z - z));
-  const k = Math.min(ahead, far * 0.6) / far;
+  const k = Math.min(ahead, far * 0.75) / far;
   return { seg: [x, z, x + (at.x - x) * k, z + (at.z - z) * k], info: [breadth, clears, high, 0] };
 }
 
