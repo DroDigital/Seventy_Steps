@@ -121,8 +121,16 @@ const between = ([lo, hi]: readonly [number, number], t: number): number => lo +
 
 /** What the wind and the light have made of a whole drift: the way it bows, its tone. */
 const leanAt = (p: Planting, x: number, z: number): number => (p.combed?.to ?? 0) + (valueNoise(x / 46, z / 46, 101) - 0.5) * (p.combed?.wander ?? 3.2);
-/** Or, in a place that bows to the realm's heart, the way there. */
+/** Under this much of a rise a metre, water runs as it is sent and not as the land lies (`Planting.falls`). */
+const LEVEL = 0.05;
+/** Or the way the water drew off it, where that laid it; or, in a place that bows to the realm's heart, the way there. */
 function leanOf(p: Planting, place: Place | null, x: number, z: number): number {
+  if (p.falls && !place?.toward) { // (`s`, the point itself, was asked for before its lean is)
+    const [own, h] = [leanAt(p, x, z), heartOf(p)];
+    const far = h ? Math.hypot(x - h.x, z - h.z) || 1 : 1;
+    const [ox, oz] = h ? [(x - h.x) / far, (z - h.z) / far] : [0, 0];
+    return Math.atan2(-s.gx + LEVEL * (ox + 0.45 * Math.sin(own)), -s.gz + LEVEL * (oz + 0.45 * Math.cos(own)));
+  }
   const at = place?.toward ? heartOf(p) : null;
   return at ? Math.atan2(at.x - x, at.z - z) + (valueNoise(x / 4, z / 4, 113) - 0.5) * 0.9 : leanAt(p, x, z);
 }

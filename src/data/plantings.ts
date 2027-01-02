@@ -153,6 +153,8 @@ export interface Planting {
   readonly places: readonly Place[];
   /** Where one wind has made all of it what it is: the bearing that what bows is bowed to (radians, 0 is +z), and how far from one drift to another that wanders. */
   readonly combed?: { readonly to: number; readonly wander: number };
+  /** Where it was water that laid it, drawing off: what bows lies the way the land falls; and where that is level, away from the realm's `heart`, if it has one. */
+  readonly falls?: true;
   /**
    * How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. `one`: the floor keeps to the
    * bands of what stands in it, so that each is a bed.
