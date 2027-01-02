@@ -49,10 +49,19 @@ const smooth = (from: number, to: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
+/** How far (x, y, z) is on past the joints `ends` from `at`, the joint that bears them, metres: past the one it is least far past. */
+function beyond(at: readonly number[], ends: readonly (readonly number[])[], x: number, y: number, z: number): number {
+  return Math.min(...ends.map((end) => {
+    const [dx, dy, dz] = [end[0] - at[0], end[1] - at[1], end[2] - at[2]];
+    return ((x - end[0]) * dx + (y - end[1]) * dy + (z - end[2]) * dz) / (Math.hypot(dx, dy, dz) || 1);
+  }));
+}
+
 /** Lets the skin of `lod` that hangs on the bones `of` go from the bones `not`: what they held goes to the others that hold it, as each does. */
-function letGo(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): void {
+function letGo(model: CreatureModel, lod: ModelLod, { of, not, grows }: SkinStray): void {
   const { bones, height } = model;
   const [mine, stray] = [bones.map((b) => of.test(b.name)), bones.map((b, i) => (not.test(b.name) ? fleshOf(model, i) : null))];
+  const ends = bones.map((_, i) => (grows && stray[i] ? bones.filter((b, c) => mine[c] && b.parent === i).map((b) => b.at) : [])); // (what grows out of a thick neck is the head's from the joint on, however near the neck's flesh it is)
   const { pos, bones: on, weights } = lod;
   const left = [0, 0, 0, 0];
   for (let v = 0; v < lod.verts; v++) {
@@ -67,7 +76,9 @@ function letGo(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): voi
     let gone = 0;
     for (let k = 0; k < 4; k++) {
       const flesh = weights[o + k] ? stray[on[o + k]] : null;
-      const far = flesh ? Math.max(0, farFrom(flesh, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2])) / height : 0;
+      const [x, y, z] = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]];
+      const grown = ends[on[o + k]];
+      const far = flesh ? Math.max(0, grown.length ? beyond(bones[on[o + k]].at, grown, x, y, z) : farFrom(flesh, x, y, z)) / height : 0;
       left[k] = weights[o + k] * (1 - goes * smooth(STRAY.near, STRAY.far, far));
       gone += weights[o + k] - left[k];
     }

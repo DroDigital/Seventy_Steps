@@ -181,7 +181,7 @@ export const MOTION: Motion = {
   carriage: { hips: 6, chest: 5, list: 4, sway: 0.014, bob: 0.016, arms: 0, elbow: 0, arch: 13 },
   breath: null,
   shift: { every: [2.2, 5], over: 0.9, far: 0.028, list: 3.4, turn: 2.6 },
-  gaze: { chest: 0.1, yaw: 68, up: 36, down: 40, hz: 2, keep: 0.75 }, // (its head dips and casts about as it stands: that is its own)
+  gaze: { chest: 0.1, yaw: 68, up: 36, down: 40, hz: 2, keep: 0.75, throws: 1 }, // (its head dips and casts about as it stands: that is its own)
   waves: [
     { bones: /^wing[LR][1-5]$/, deg: 1.9, every: 3.6, late: 0.13 },
     { bones: /^(neck|head)$/, deg: 2.6, every: 4.3, late: 0.18 }, // its head is never quite at rest on its neck: it weighs the scent from side to side

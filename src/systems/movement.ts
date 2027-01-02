@@ -19,6 +19,7 @@ import { portalVeil } from './mountPortal';
 import { footprintClear } from './mountGround';
 import { fallStep, grounded, heldAt } from './drops';
 import { stopAtRock } from './rockWall';
+import { keptBySolid, solidSystem } from './solid';
 import { hasStance, stancePush } from './stance';
 import { feelRoom, giveWay } from './squeeze';
 import { stepPlaced } from './placed';
@@ -101,6 +102,7 @@ export function movementSystem(g: Game, dt: number): void {
   if (playerBody && (x !== rider.pos.x || z !== rider.pos.z) && !g.player.falling && !g.player.mount.active) {
     resolveCapsule(g.world, rider.pos, playerBody.radius, playerBody.height, !!g.overworld);
   }
+  solidSystem(g); // (2026-12-31) and every part of a horror is solid to him
   if (g.player.mount.active && !(g.player.gatePass && portalVeil(g)) && !footprintClear(g, rider.pos, rider.yaw)) dismissMount(g); // the veil's walk may clip the gate; the far side is checked as any other step
 }
 
@@ -130,7 +132,7 @@ function separate(g: Game): void {
   for (const [id, b] of body) {
     const tr = transform.get(id);
     if (!tr || isAbsent(g, id)) continue;
-    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || !!b.placed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
+    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), solid: !!b.solid, fixed: b.fixed || !!b.placed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
   }
   const [me, mate] = [g.player.id, g.player.knock && g.coop ? g.coop.seat.id : undefined];
   for (let i = 0; i < bodies.length; i++) {
@@ -140,6 +142,7 @@ function separate(g: Game): void {
       const bb = bodies[j];
       const { pos: pb, fixed: fixedB } = bb;
       if (fixedA && fixedB) continue;
+      if (ba.solid !== bb.solid && (ba.solid ? keptBySolid(g, bb.id, ba.id) : keptBySolid(g, ba.id, bb.id))) continue; // (2026-12-31: a horror's parts hold the investigator off, not its circle: solid.ts)
       if (mate !== undefined && ((ba.id === me && bb.id === mate) || (ba.id === mate && bb.id === me))) {
         makeRoom(ba.id === me ? pa : pb, transform.get(me)!.yaw, ba.id === me ? pb : pa, ba.radius + bb.radius);
         continue;

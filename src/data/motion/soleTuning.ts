@@ -31,6 +31,7 @@ export const CREEP = {
   swings: 0.24, // seconds a lobe is off the ground...
   quickest: 0.115, // ...and the least
   share: 0.62, // of the time it will stand: no longer than this it is off the ground, unless that is less than the least
+  hurries: 2, // times as quick, at the most, those in the air come down when another has stood too long and has to wait for it: else it is drawn out behind the body as a flat strip
   rests: 0.09, // seconds it stands at the least, whatever the body does over it
   soon: 0.8, // of its stand: from there on it goes before it must, if one beside it will have to go too
   off: 0.4, // of all the lobes: no more are off the ground at once...
@@ -73,6 +74,7 @@ export const POURS = {
   trails: 0.3, // the lobe furthest behind stays where it is till the body has come so far, and is drawn out after it...
   leads: 0.32, // ...and the one furthest before is put out at once to where it is to stay, and is there while the body has yet so far to come
   after: 0.09, // seconds behind the body that the last of it comes in
+  draws: 0.5, // but of the foot's radius: how far each is drawn from where it belongs at the most, one way or the other. Silk and flesh are pulled out a little and come along; at three metres they were a plank
   least: 0.1, // seconds the quickest of them takes
   high: 1.5, // how much higher they go than in its creeping: nothing of it is to skim the floor
 } as const;

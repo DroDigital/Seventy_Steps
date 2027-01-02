@@ -19,6 +19,7 @@ export const STREWN = {
   eases: 8 * DEG, // ...and how much further than its clip has it, where that does
   square: -0.1, // the cosine of the sharpest bend it goes down onto the ground in: past that it is peeled off further
   least: 2, // with fewer joints than this on the ground (its tip is one) it lies no longer
+  alone: 0.004, // of the height: ...and one that is down there by itself is carried so high over it
   pull: { by: 55, most: 440, hurries: 0.6, told: 2 } as const, // metres a second each second: how hard what of it is off the ground is drawn to where it is to be (muscle against weight: the same for every size); the most, where it has to be there by a strike; in how much of its time it is there at the soonest, to be over its place as it comes down; and how much quicker than it can follow the pace of that is taken in
   slackens: 0.12, // seconds in which one that was drawn out has its length again
   skids: 0.55, // how much of the way it still went as it came down it has left a frame later

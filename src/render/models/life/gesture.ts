@@ -30,6 +30,8 @@ export interface Acted {
   at: number; // seconds into it
   side: 1 | -1;
   much: number;
+  gone?: number; // seconds it has been giving way to something else that wants what it moves, and how long it takes about that
+  lets?: number;
   way?: number; // of a wound: how far round the way it came is from straight ahead, radians, to its left...
   place?: number; // ...and how far round where it landed is
 }
@@ -111,28 +113,54 @@ function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: n
   return last;
 }
 
-/** Lays all that is under way, `amount` of it, `dt` on; what is over is let go. */
+/** Lays all that is under way, `amount` of it, `dt` on; what is over, or has given way, is let go. */
 export function layActed(acts: Acted[], lay: Lay, move: Float32Array, dt: number, amount: number): void {
   for (let i = acts.length - 1; i >= 0; i--) {
-    const { gesture, side, much, way, place } = acts[i];
-    const t = (acts[i].at += dt) / gesture.over;
-    if (t >= layGesture(gesture, t, side, much * amount, lay, move, far, way, place)) acts.splice(i, 1);
+    const act = acts[i];
+    const { gesture, side, much, way, place, lets } = act;
+    const t = (act.at += dt) / gesture.over;
+    const stays = lets ? 1 - smooth((act.gone = (act.gone ?? 0) + dt) / lets) : 1;
+    if (stays <= 0 || t >= layGesture(gesture, t, side, much * amount * stays, lay, move, far, way, place)) acts.splice(i, 1);
   }
 }
 
+const [HIPS, SHAPE] = [-1, -2]; // in `usedBy`: that the hips are carried somewhere, and from here down the model's own shapes
+
+/** All that a gesture moves, done on `side`: bones, the hips if it carries them, and shapes. */
+export function usedBy({ strokes }: Gesture, side: 1 | -1): ReadonlySet<number> {
+  const uses = new Set<number>();
+  for (const { spec, joints, shapes } of strokes) {
+    const whose = spec.side ?? 'struck';
+    const sided = whose === 'struck' || whose === 'far';
+    if (spec.move?.some((v) => v)) uses.add(HIPS);
+    for (const [morph] of shapes) uses.add(SHAPE - morph);
+    if (!spec.turn.some((v) => v) && !spec.size) continue;
+    for (const j of joints) if (!sided || j.side === 0 || (whose === 'far') !== (j.side === side)) uses.add(j.bone);
+  }
+  return uses;
+}
+
 /** What is laid over a clip: from which of its frames to which, or round with it. */
-export interface Added { from: number; to: number; round: boolean; gesture: Gesture }
+export interface Added { from: number; to: number; round: boolean; loose: boolean; gesture: Gesture }
 export type Adds = ReadonlyMap<string, readonly Added[]>;
 
 export const addsOf = (model: CreatureModel, adds: Readonly<Record<string, readonly MotionAdd[]>>): Adds =>
-  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, does }) => ({ from, to, round: !!rounds, gesture: gestureOf(model, does, 1) }))]));
+  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, loose, does }) => ({ from, to, round: !!rounds, loose: !!loose, gesture: gestureOf(model, does, 1) }))]));
 
-/** Lays what `clip` is given at its frame `f`, `amount` of it. */
-export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array): void {
-  const list = adds.get(clip.name) ?? adds.get(clipBase(clip.name));
-  if (!list || amount <= 0) return;
-  for (const { from, to, round: rounds, gesture } of list) {
-    layGesture(gesture, (f - from) / (to - from), 1, amount, lay, move, rounds ? round : far);
-    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, amount, lay, move); // (what comes late at a loop's end goes on into its next round)
+/** What `clip` is given, of either name it goes by. */
+const addedTo = (adds: Adds, clip: ModelClip): readonly Added[] | undefined => adds.get(clip.name) ?? adds.get(clipBase(clip.name));
+
+/** All that is moved by what `clip` is given. */
+export const movedIn = (adds: Adds, clip: ModelClip): ReadonlySet<number> => new Set((addedTo(adds, clip) ?? []).flatMap(({ gesture }) => [...usedBy(gesture, 1)]));
+
+/** Lays what `clip` is given at its frame `f`, `amount` of it, and `always` of what strikes nothing. */
+export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array, always = amount): void {
+  const list = addedTo(adds, clip);
+  if (!list) return;
+  for (const { from, to, round: rounds, loose, gesture } of list) {
+    const much = loose ? always : amount;
+    if (much <= 0) continue;
+    layGesture(gesture, (f - from) / (to - from), 1, much, lay, move, rounds ? round : far);
+    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, much, lay, move); // (what comes late at a loop's end goes on into its next round)
   }
 }

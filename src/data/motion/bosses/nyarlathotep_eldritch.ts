@@ -66,6 +66,7 @@ export const MOTION: Motion = {
   rig: { hips: 'hips', trunk: ['spine', 'chest'], head: 'hood', legs: LEGS([4, 5, 8, 9]), limbs: /^(up|fore|hand)_[012367]$/ },
   steps: { turn: { hips: 0, chest: 0, feet: 0.4 }, stride: [0.72, 1.32], lift: 0.09 }, // (its hips and the hollow stay on you, whichever way it goes: turned into its way as a beast is, it crossed its hands, and was hoisted up over them at every stride)
   trails: { bones: /^tail[A-Z]+2$/, cloth: true }, // (the hem of what it wears lies on the floor all round it)
+  scuttles: /^creep_\d+$/, // (the small hands along that hem)
   carriage: { hips: 5, chest: 5, list: 3.5, sway: 0.016, bob: 0.013, arms: 0, elbow: 0 },
   breath: { every: 4.2, chest: 1.4, shoulders: 0, belly: 0.8, winded: 0.8 },
   shift: { every: [3, 7], over: 1, far: 0.03, list: 3, turn: 3 }, // (a tall thing on four hands: its weight goes from one pair to the other, and is seen to)

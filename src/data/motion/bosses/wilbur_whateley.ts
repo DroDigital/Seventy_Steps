@@ -122,7 +122,7 @@ const LIMBS: NonNullable<MotionHurt['own']> = [
       { bones: TRUNK, turn: [5, 0, -12], from: 0.05, to: 0.9, hold: 0.3 },
       { bones: HEAD, turn: [2, 0, 17], from: 0.12, hold: 0.35 },
       { bones: ARM, turn: [-6, 0, 24], from: 0.05, to: 0.86, hold: 0.3 },
-      { bones: ARM, turn: [-10, 0, 40], side: 'far', from: 0.08, to: 0.92, hold: 0.3 },
+      { bones: ARM, turn: [-10, 0, -20], side: 'far', from: 0.08, to: 0.92, hold: 0.3 },
       { bones: FORE, turn: [-14, 0, 0], side: 'pair', from: 0.12, to: 0.96, hold: 0.3 },
     ],
   },
@@ -153,7 +153,7 @@ export const MOTION: Motion = {
   carriage: { hips: 7, chest: 8.5, list: 6, sway: 0.023, bob: 0.015, arms: 15, elbow: 10 },
   breath: { every: 4, chest: 4.6, shoulders: 5, belly: 1.6, winded: 1.1 },
   shift: { every: [2.6, 5.5], over: 1.4, far: 0.036, list: 5.2, turn: 4.4 },
-  gaze: { chest: 0.2, yaw: 50, up: 26, down: 42, hz: 1.3 },
+  gaze: { chest: 0.2, yaw: 50, up: 26, down: 42, hz: 1.3, throws: 1 },
   lean: { start: 0.4, pace: 4.5, most: 10 },
   trembles: /^(feeler|lesser)/, // (the score of long tentacles that "protruded limply" from him writhe slowly: they do not shiver)
   casts: {

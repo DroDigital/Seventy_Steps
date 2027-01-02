@@ -10,15 +10,18 @@ import { motionOf } from '../src/data/motion/bossMotion';
 import { FEET, WHEEL } from '../src/data/motion/motionTuning';
 import type { Variant } from '../src/data/registry';
 import { gaitOf } from '../src/render/models/life/gait';
-import { tracksOf } from '../src/render/models/life/mend';
+import { alongOf, chainsOf, tracksOf } from '../src/render/models/life/mend';
 import { joltsOf, turnsOf } from '../src/render/models/life/steady';
-import { momentsOf } from '../src/render/models/life/strike';
+import { fallsOf, momentsOf, strikesOf, type Moment } from '../src/render/models/life/strike';
 import { resolveCreature, toCombatant } from '../src/systems/creatures';
 import { ADVERSARIES, blowOn, living, sharpest, type Living } from './lifeRig';
 
 const BODIES = [...ADVERSARIES, 'curwen_pit_thing'].sort();
 const FAR = 9; // frames from where a clip must be as it was made: from there on nothing of a jolt is left
 const LANDS = /^mask/; // what is thrown down stops at once, where it strikes the floor
+
+/** How many frames `f` of a clip is from any of `moments` and, if it is no loop, from its ends. */
+const clearOf = (moments: readonly Moment[], f: number, frames: number, loop: boolean): number => Math.min(loop ? Infinity : Math.min(f, frames - f), ...moments.map(([from, to]) => (f < from ? from - f : f > to ? f - to : 0)));
 
 describe('the clips of a great adversary', () => {
   it.each(BODIES)('%s: its joints are put over in no single frame, and strike where they were made to', (id) => {
@@ -29,8 +32,7 @@ describe('the clips of a great adversary', () => {
     let kept = 0;
     for (const clip of model.clips.values()) {
       const frames = Math.round(clip.frames);
-      const moments = momentsOf(rig, clip);
-      const clear = (f: number): number => Math.min(clip.loop ? Infinity : Math.min(f, frames - f), ...moments.map(([from, to]) => (f < from ? from - f : f > to ? f - to : 0)));
+      const [all, strikes, falls] = [momentsOf(rig, clip), strikesOf(rig, clip), fallsOf(model, clip)];
       const tracks = tracksOf(clip);
       const jolts = new Float32Array(frames + 1);
       clip.tracks.forEach((made, i) => {
@@ -42,6 +44,7 @@ describe('the clips of a great adversary', () => {
         const where = `${clip.name} ${model.bones[made.bone].name}`;
         if (legs.has(made.bone) && clip.stride > 0) off.push(`${where}: a leg of a gait`);
         const [was, is] = [turnsOf(made, frames), turnsOf(now, frames)];
+        const moments = legs.has(made.bone) ? all : [...strikes, ...falls.filter(({ bones }) => bones.has(made.bone)).map(({ at }) => at)]; // (where a hand comes down it is that arm that must be as made, and the trunk that bears it, and no feeler of the face)
         for (const [from, to] of moments) {
           for (let f = Math.max(0, Math.round(from)); f <= Math.min(frames, Math.round(to)); f++) {
             let dot = 0;
@@ -53,11 +56,30 @@ describe('the clips of a great adversary', () => {
         joltsOf(is, frames, clip.loop, jolts);
         if (LANDS.test(model.bones[made.bone].name)) return;
         const most = clip.loop ? 9 : 32;
-        for (let f = 0; f <= frames; f++) if (jolts[f] > most && clear(f) > FAR) sharp.push(`${where}@${f}: ${jolts[f].toFixed(0)}`);
+        for (let f = 0; f <= frames; f++) if (jolts[f] > most && clearOf(moments, f, frames, clip.loop) > FAR) sharp.push(`${where}@${f}: ${jolts[f].toFixed(0)}`);
       });
     }
     expect(kept, 'what has no jolt is played from the file itself').toBeGreaterThan(0);
     expect(off).toEqual([]);
+    expect(sharp).toEqual([]);
+  });
+
+  it.each(BODIES)('%s: no end of a limb of many joints is flicked by all of them going over at once', (id) => { // (600 times in all, by as much as 62 degrees, as long as each joint was looked at by itself)
+    const { model, rig } = living(id);
+    const sharp: string[] = [];
+    for (const clip of model.clips.values()) {
+      const frames = Math.round(clip.frames);
+      const moments = momentsOf(rig, clip);
+      const turns = new Map(tracksOf(clip).flatMap((t) => (t.kind === 'rot' ? [[t.bone, turnsOf(t, frames)] as const] : [])));
+      const jolts = new Float32Array(frames + 1);
+      for (const chain of chainsOf(model, rig)) {
+        if (LANDS.test(model.bones[chain[0]].name)) continue;
+        alongOf(chain.map((b) => turns.get(b) ?? null), frames).forEach((along, k) => {
+          joltsOf(along, frames, clip.loop, jolts);
+          for (let f = 0; f <= frames; f++) if (jolts[f] > 40 && clearOf(moments, f, frames, clip.loop) > FAR) sharp.push(`${clip.name} ${model.bones[chain[k]].name}@${f}: ${jolts[f].toFixed(0)}`);
+        });
+      }
+    }
     expect(sharp).toEqual([]);
   });
 });

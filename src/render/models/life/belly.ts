@@ -19,6 +19,8 @@ import { underneath } from './rig';
 import { carryBone, placeOn, type Stand } from './stand';
 
 export interface Belly {
+  /** How much lower than it was last laid its legs may bring it, metres: what was heaved clear of the ground is not let down onto it again for a foot that stands far out. */
+  readonly room: number;
   /** Lifts the body of `pose`, laid but for its legs (`stand`), as far as that is asked; `clip`: as its clips alone have it. `does`: the clip of what it is about, and its frame; `amount`: how much of its life there is; `fresh`: it was put somewhere else. */
   lay(pose: Pose, clip: Stand, stand: Stand, went: Went, dt: number, does: { clip: ModelClip; frame: number } | null, amount: number, fresh: boolean): void;
 }
@@ -77,7 +79,11 @@ export function createBelly(model: CreatureModel, hips: number, spec: MotionBell
     return frames;
   };
 
+  let room = Infinity;
   return {
+    get room() {
+      return room;
+    },
     lay(pose, clip, stand, went, dt, does, amount, fresh) {
       if (fresh) [known, up, still] = [false, 0, 0];
       const [low, goes] = lowest(stand, went, dt);
@@ -89,7 +95,9 @@ export function createBelly(model: CreatureModel, hips: number, spec: MotionBell
       const rests = Math.min(clear, lowest(clip, null, dt)[0]);
       let falls = 0; // how near it is to being thrown down there
       for (const f of does ? throwsOf(does.clip) : []) falls = Math.max(falls, does!.frame < f ? smooth(1 - (f - does!.frame) / BELLY.falls[0]) : smooth(1 - (does!.frame - f - BELLY.falls[0]) / (BELLY.falls[1] * root)));
-      const by = lifted(rests + (clear - rests) * up * (1 - falls) - low, eases) * amount;
+      const wants = rests + (clear - rests) * up * (1 - falls);
+      const by = lifted(wants - low, eases) * amount;
+      room = Math.max(0, low + by - wants) + (1 - amount) * height;
       if (by < 1e-5) return;
       carryBone(model, pose, stand, hips, 0, by, 0);
       for (const b of under) stand.p[b * 3 + 1] += by;

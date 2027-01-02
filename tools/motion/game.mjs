@@ -34,6 +34,7 @@ const TAKEN = {
   'data/motion/casts': 'castOf',
   'data/motion/bossMotion': 'motionOf',
   'data/cameraModes': 'CAMERA_MODES',
+  'data/fxTuning': 'BOSS_PRESENCE',
 };
 
 const index = (ids) => `${ids.map((id) => `import { MOTION as ${id} } from './bosses/${id}';`).join('\n')}

@@ -186,6 +186,7 @@ export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'body', trunk: ['mass0', 'mass1', 'mass2'], limbs: /^(trunk_\d+|(root|skirt)[LR]\d_\d)$/ },
   strewn: /^(root|skirt)[LR]\d_\d$/,
+  upheld: { bones: /^(trunk_\d+|lip)$/, clear: 0.07 }, // (clear of the arms that lie under it)
   sole: { of: /^(body|mass0)$/, lobes: 10, high: 0.3, far: 0.3, lift: 0.4 },
   surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
   lean: { start: 0.24, pace: 2.6, most: 7 },

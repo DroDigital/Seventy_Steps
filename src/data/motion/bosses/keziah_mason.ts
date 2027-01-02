@@ -218,6 +218,7 @@ export const MOTION: Motion = {
       ] },
     ],
   },
+  wields: /^(knife|bowl)$/, // (neither goes through the floor, however low she is bowed over it)
   hurt: { // old and light: a blow goes far with her. She screeches, and wards with both arms: what she carries she never lets go of
     give: 1.15, back: 1.1, looks: 0.5, knock: { far: 0.045, hz: 2, damp: 0.9 },
     own: [
@@ -295,7 +296,7 @@ export const MOTION: Motion = {
         { bones: HIPS, turn: [0, 0, 7], move: [0.02, -0.055, 0], hold: 0.35 },
         { bones: TRUNK, turn: [5, 0, 7], hold: 0.35 },
         { bones: /^arm[LR]$/, turn: [-14, 0, 30], from: 0.04 },
-        { bones: /^arm[LR]$/, turn: [-30, 0, 8], side: 'far', from: 0.08 },
+        { bones: /^arm[LR]$/, turn: [-26, 0, -44], side: 'far', from: 0.08 },
         { bones: FORE, turn: [-20, 0, 0], side: 'pair', from: 0.1 },
       ] },
       { at: /^shin[LR]$/, over: 1.1, does: [ // she claws after it with both hands, bent to the floor

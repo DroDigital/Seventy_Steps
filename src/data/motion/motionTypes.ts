@@ -120,6 +120,7 @@ export interface MotionGaze {
   down: number;
   hz: number; // how quickly it follows
   keep?: number; // of the way its clip holds the head, what is left under it (what the clip moves it by is left it)
+  throws?: number; // in a blow or an act that throws its head back to howl, or to look up at what it calls down: how much of that it is left (0, without it: it is drawn to its quarry as in any other)
   plumb?: RegExp; // what hangs from the head by its own weight, and hangs so still as the head is bowed: a beard of feelers, a rope
 }
 
@@ -130,6 +131,7 @@ export interface MotionSoft {
   damp: number; // 1: without swinging past
   share: number; // how much of what moves its parent it is left behind by
   most: number; // degrees, at the most
+  open?: number; // of the height: so high over the ground it swings as it will, the less the lower its joint is, and on the ground not at all (left out: wherever it is)
 }
 
 /** A slow stirring that travels down a chain of bones, or through a mass. */
@@ -163,6 +165,12 @@ export interface MotionHover {
 
 /** The belly of one that goes low: the bones whose skin it is, and how far clear of the ground it is as it goes over that (a share of the height). */
 export interface MotionBelly { of: RegExp; clear: number }
+
+/** What it holds up off the ground by its own strength: a trunk (render/models/life/upheld.ts). */
+export interface MotionUpheld {
+  bones: RegExp; // from what bears it to its end
+  clear: number; // the skin of it comes no nearer the ground than this (a share of the height), but where a clip has it lower
+}
 
 /** What goes over the ground in the air, and stands on it between whiles: it is borne up as it goes and as it comes round, and let down as it means to stand (render/models/life/borne.ts). */
 export interface MotionBorne {
@@ -249,7 +257,8 @@ export interface MotionStroke {
   late?: number; // of the gesture's time, how much later each bone is than the one of these that bears it: it runs to the tip
   /**
    * Whose: `struck` (the side it is done on: the wound's, or the one a habit happens to choose; what lies in the middle as well), `far` (the
-   * other), `pair` (both, each its own way about: said for the left one), `own` (these very bones on whichever side, turned as it is said).
+   * other: said as it is for a wound on the left, and so for the right arm, which goes out from the body with a z below 0 and across it with one
+   * above), `pair` (both, each its own way about: said for the left one), `own` (these very bones on whichever side, turned as it is said).
    */
   side?: 'struck' | 'far' | 'pair' | 'own';
   move?: readonly [aside: number, up: number, ahead: number]; // and moved so far (shares of the height; aside: to its left, or to the side it is done on): for the hips, its feet staying where they stand
@@ -270,6 +279,8 @@ export interface MotionAdd {
   does: readonly MotionStroke[]; // the times of each are shares of that
   /** Of a loop: it has neither a beginning nor an end, but goes round with it, `from` to `to` being once round. A stroke with `beats` sways so many times (a whole number, or it jumps), begun at its `from`; one without is at its furthest all the way: a lean the loop has not, or has and should not. */
   round?: boolean;
+  /** Of a blow: it is of parts that strike nothing (feelers, rags, a lip), and goes on through the frames that strike too, where all else is as its clip has it. A strike that lasts for half a second is no held breath. */
+  loose?: boolean;
 }
 
 /** A thing that its clips key into a hand while its model hangs it from the breast or the ground (a book, a flute): it goes with the hand (render/models/life/held.ts). */
@@ -375,9 +386,10 @@ export interface MotionSerpent {
  * after it). `apart`: the two stand side by side and are one nowhere (a pair of boots): each point of them goes wholly with whichever it
  * lies nearer to, and the few faces that joined them where they touched are left out. `claims`: skin far from all of the bones `not` that it
  * hangs on is wholly that one's of the bones `of` which it lies by, even where it had none of it (a claw that was hung on the rump). `lone`:
- * they are single points, and hang as those about them do on the bones `of`.
+ * they are single points, and hang as those about them do on the bones `of`. `grows`: those of them that are borne by one of the bones `not`
+ * grow out of it, and from their joint on their skin is their own, however thick what bears them is (a skull on a thick neck).
  */
-export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean; claims?: boolean; lone?: boolean }
+export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean; claims?: boolean; lone?: boolean; grows?: boolean }
 
 /**
  * A long garment that its maker hung on columns of two bones round the legs, as every robe is, but never told the game that it is cloth:
@@ -420,6 +432,9 @@ export interface MotionSole {
   clears?: RegExp; // what it holds out of itself and does not stand on, with its stalk (`handR` and `handRRoot`): borne up off the floor
 }
 
+/** A rope: its bones, and the clips it is thrown in. */
+export interface MotionLimp { of: RegExp; but?: RegExp }
+
 export interface Motion {
   rig?: MotionRig;
   steps?: MotionSteps | null; // null: it has no feet, or none that show
@@ -441,6 +456,10 @@ export interface Motion {
   swells?: readonly MotionSwell[];
   habits?: readonly MotionHabit[];
   holds?: readonly MotionHold[];
+  /** What comes off it and falls (a mitten, a mask, a flute let go of): as far as a clip has one off the joint it was made on, it goes as the clip has it and lies on the floor there, whatever the limb it hung from does (render/models/life/fallen.ts). */
+  falls?: RegExp;
+  /** What is stiff and held in a hand (a flute, a knife): turned up in its grip where that brings it down into the floor (render/models/life/wielded.ts). A staff that is one of its legs is so of itself, as it dies. */
+  wields?: RegExp;
   hurt?: MotionHurt | null;
   /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */
   late?: { head: number; fore: number; hand: number; digits: number } | null;
@@ -450,10 +469,18 @@ export interface Motion {
   trembles?: RegExp;
   /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
   lies?: RegExp;
+  /** What of that is a rope, and holds itself up by nothing: it hangs down to the ground from what bears it (render/models/life/limp.ts). */
+  limp?: MotionLimp;
   /** Of one whose belly lies on the ground, or goes close over it: that is lifted clear as it goes over the ground, and let down as it lies still (render/models/life/belly.ts). */
   belly?: MotionBelly;
+  /** What it holds up off the ground: whatever its body is bowed to, that is borne up over it. */
+  upheld?: MotionUpheld;
+  /** The bones, from its trunk to its very end, of one whose body goes down into the ground behind it: where it does it is held as a foot is (render/models/life/plunge.ts). */
+  plunges?: RegExp;
   /** The arms a mass lays on the ground about itself, bone by bone: what of them lies there stays there, and they are peeled off, swung over and laid down again as the body goes on or comes round (render/models/life/strewn.ts). */
   strewn?: RegExp;
+  /** Small hands on the ground that hang on no arm of it, each by the bone all of it goes with: one that lies there stays there, and goes on in quick steps of its own (render/models/life/scuttle.ts). */
+  scuttles?: RegExp;
   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
   place?: MotionPlace;
   /** What it sets down beside it and steps into, a clock as tall as he is: that stands where it was set down, and does not go round with him (placeTypes.ts). */
@@ -462,8 +489,8 @@ export interface Motion {
   trails?: MotionTrail;
   /** What of it is a serpent's body on the ground. */
   serpent?: MotionSerpent;
-  /** How far a link of what hangs in a chain may stand bent against the one before it, degrees, off how its clip has it: softly, so that no stop is seen (render/models/modelPose.ts). */
-  bends?: readonly { bones: RegExp; most: number }[];
+  /** How far a link of what hangs in a chain may stand bent against the one before it, degrees, off how its clip has it: softly, so that no stop is seen (render/models/modelPose.ts). `falls`: so many times as long as the rest of it from one clip to the next, where it hangs in one and flies in the other: what may not be left behind by its clip would else be snatched after it. */
+  bends?: readonly { bones: RegExp; most: number; falls?: number }[];
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
   train?: SkinTrain;

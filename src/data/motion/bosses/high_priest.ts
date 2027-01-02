@@ -73,8 +73,8 @@ export const MOTION: Motion = {
     { bones: /^paw[LR]$/, hz: 2.8, damp: 0.38, share: 0.3, most: 9 },
   ],
   bends: [ // (a mask is there to hide what is under it: as light as it was it blew up over his crown at every step, every note and every wound, and there was a hole where his face is)
-    { bones: /^maskF1$/, most: 7 },
-    { bones: /^maskF[2-4]$/, most: 9 },
+    { bones: /^maskF1$/, most: 7, falls: 2.6 },
+    { bones: /^maskF[2-4]$/, most: 9, falls: 2.6 },
     { bones: /^maskB[1-3]$/, most: 4 },
     { bones: /^capeB[12]$/, most: 9 },
   ],

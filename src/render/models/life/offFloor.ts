@@ -6,35 +6,13 @@
  */
 
 import { SOLE } from '../../../data/motion/soleTuning';
+import { endsOf, type Felt } from '../hangsOn';
 import type { CreatureModel } from '../modelFormat';
 import type { Pose } from '../modelPose';
 import { carryBone, placeOn, type Stand } from './stand';
 
-type Point = readonly [number, number, number];
-
-/** One shape: its bones, which hang from one place, and the furthest points of the skin of each, as they are at rest. */
-interface Shape {
-  bones: readonly number[];
-  ends: readonly { bone: number; at: Point }[];
-}
-
-const WAYS: readonly Point[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
-
-/** The furthest points of the skin that hangs most on `bone`, one in each direction there is. */
-function endsOf({ lods }: CreatureModel, bone: number): Shape['ends'] {
-  const { pos, bones, weights, verts } = lods[0];
-  const far = WAYS.map(() => ({ out: -Infinity, v: -1 }));
-  for (let v = 0; v < verts; v++) {
-    let share = 0;
-    for (let k = 0; k < 4; k++) if (bones[v * 4 + k] === bone) share += weights[v * 4 + k];
-    if (share < 128) continue;
-    WAYS.forEach(([x, y, z], i) => {
-      const out = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / Math.hypot(x, y, z);
-      if (out > far[i].out) far[i] = { out, v };
-    });
-  }
-  return [...new Set(far.map(({ v }) => v))].filter((v) => v >= 0).map((v) => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] as const }));
-}
+/** One shape: its bones, which hang from one place, and the furthest points of the skin of each. */
+interface Shape { bones: readonly number[]; ends: readonly Felt[] }
 
 /** Bears the shapes of `model` whose bones are called `names` up off the floor, on the pose about to be drawn, whose joints are in `stand`. */
 export function createOffFloor(model: CreatureModel, names: RegExp): (pose: Pose, stand: Stand) => void {

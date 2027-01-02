@@ -214,7 +214,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
 }
 
 const SHOVE_FRAMES = 12;
-const KNEE = 0.25; // metres over the ground the attacker stands on: no blow comes down lower
+const KNEE = COMBAT.knee;
 
 /** Pushes a body `metres` straight away from `from`, over a few frames (movement.ts moves it). */
 export function shove(g: Game, target: Entity, from: V3, metres: number): void {
@@ -239,7 +239,8 @@ export function aimAt(g: Game, target: Entity, feet: number, s: V3): V3 {
 /**
  * How near `t` a blow swung from `from` comes as its middle goes from `s0` to `s1`: the tip's own sweep, and for a long limb, a
  * thrust's whole line or a body struck only where its parts are (hurtParts.ts) the whole blade, from the hand out (a small body
- * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee.
+ * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee; so is one that passes over what of a horror lies before
+ * him on the ground (2027-01-01: its ropes, its tail and its hem hold his feet off it now, solid.ts, and he stood at them and struck the air over them).
  */
 export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1: V3): ReturnType<typeof capsuleGap2> {
   const tip = capsuleGap2(g, t, aimAt(g, t, from.y, s0), aimAt(g, t, from.y, s1), hit.radius);
@@ -247,7 +248,7 @@ export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1: 
   const hand = { x: from.x, y: s1.y, z: from.z };
   const swept = capsuleGap2(g, t, aimAt(g, t, from.y, hand), aimAt(g, t, from.y, s1), hit.radius);
   const best = swept.gap2 < tip.gap2 ? swept : tip;
-  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !liesLow(g, t)) return best;
+  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !(liesLow(g, t) || g.ecs.c.body.get(t)?.solid)) return best;
   const knee = from.y + KNEE;
   return capsuleGap2(g, t, { ...hand, y: knee }, { ...s1, y: knee }, hit.radius);
 }

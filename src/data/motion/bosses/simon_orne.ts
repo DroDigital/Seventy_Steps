@@ -274,6 +274,7 @@ export const MOTION: Motion = {
       { bones: /^jaw$/, turn: [8, 0, 0], side: 'own', beats: 3, to: 0.75 },
     ] }],
   },
+  wields: /^sword$/, // (its point comes to lie on the ground as he goes down, and not in it)
   hurt: { // he gives ground, and that is all he gives. The sword stays between you; beaten aside, it comes back to its line
     give: 0.95, back: 1.2, pain: 0.9, looks: 0.35, clip: 0.45, slow: 0.9, knock: { far: 0.045, hz: 1.7, damp: 1, tilt: 3 },
     own: [

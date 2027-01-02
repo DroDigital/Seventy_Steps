@@ -80,6 +80,13 @@ export const MOTION: Motion = {
     ],
     shoggoth_train: [
       { from: 8, to: 62, does: heaved(0, 10, 13, { side: 'own', beats: 1 }) }, // it rocks on itself before it goes
+      // As long as it comes on, everything on it that is not the train boils: its limbs are flung about, its flanks run in waves, its eyes swell and go.
+      { from: 56, to: 130, loose: true, does: [
+        { bones: /^podL\d_[0-5]$/, turn: [9, 0, 7], side: 'own', beats: 4.5, late: 0.03, hold: 0.7 }, { bones: /^podR\d_[0-5]$/, turn: [8, 0, -8], side: 'own', beats: 4, late: 0.03, hold: 0.7 },
+        { bones: /^(flankFL|flankR|crestL)$/, turn: [0, 6, 7], size: [0.1, 0.08, 0.1], side: 'own', beats: 4, hold: 0.7 }, { bones: /^(flankFR|flankL|crestR)$/, turn: [0, -6, -7], size: [0.1, 0.08, 0.1], side: 'own', beats: 4, from: 0.07, hold: 0.7 },
+        { bones: /^eye\d*[0369]$/, turn: [0, 0, 0], size: [0.3, 0.3, 0.3], side: 'own', beats: 5, hold: 0.7 }, { bones: /^eye\d*[147]$/, turn: [0, 0, 0], size: [0.3, 0.3, 0.3], side: 'own', beats: 4, from: 0.06, hold: 0.7 },
+        { bones: /^eye\d*[258]$/, turn: [0, 0, 0], size: [0.3, 0.3, 0.3], side: 'own', beats: 4.5, from: 0.12, hold: 0.7 }, { bones: /^mawLip[UD]$/, turn: [7, 0, 0], side: 'own', beats: 3.5, hold: 0.7 },
+      ] },
       { from: 118, to: 158, does: [{ bones: /^core$/, turn: [-9, 0, 0], side: 'own', hold: 0.2 }] }, // (it holds itself back to stop, or the front of it would go into the floor)
       { from: 146, to: 173, does: [{ bones: /^core$/, turn: [0, -10, 11], side: 'own', beats: 1 }, { bones: /^flank(L|R|FL|FR)$/, turn: [0, 0, 10], side: 'pair', beats: 2.5 }] },
     ],

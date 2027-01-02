@@ -11,10 +11,10 @@ import type { CreatureModel } from '../modelFormat';
 import type { Bound } from './bound';
 import { createCourses, type Swung } from './course';
 import { fade, near, smooth } from './drift';
-import { carries, landsIn, rakes, type Footwork } from './footwork';
+import { carries, landsIn, rakes, swept, type Footwork } from './footwork';
 import { BEATS, type Gait } from './gait';
 import { wrap, type Pace, type Went } from './pace';
-import type { Rig } from './rig';
+import { staffsOf, type Rig } from './rig';
 import type { Skim } from './slip';
 import { placeOn, type Stand } from './stand';
 import { feltAt, lowestOf, lowestPoint, tipOver, treadsOf, type Tread } from './tread';
@@ -26,6 +26,8 @@ export interface Footing {
   skim: Skim | null; // it steps aside from a blow (slip.ts)
   springs: boolean; // or springs from it, and none of its feet is on the ground
   free: boolean; // no foot is held (it flies, it rises out of the ground, it is dying)
+  whole: boolean; // an act has the whole body: none of its feet is held where it stood, but each is where that act has it, whatever else is laid on its hips
+  falls: boolean; // it is dying, and comes down on the ground: deathFall.ts keeps what has
   begun: boolean; // what it does with its legs has just changed
   swung: Swung; // how far it is carried aside, a beast that goes sidelong
 }
@@ -54,7 +56,9 @@ interface Foot {
   px: number; pz: number; // ...and where that was drawn, in the body's facing then
   does: number; // of a hand: whether it was in the air (0), lay on the ground (1) or was at a step of its own (2)...
   y: number; // ...how high its point was drawn...
-  off: number; // ...how far it yet is, since that changed, from where it is to be, metres up...
+  off: number; // ...how far it yet is, since that changed, from where it is to be, metres up (or a foot, since its own step was cut short)...
+  rose: number; tip: number; // ...how fast it rose, metres a second, and how far its heel was up of itself...
+  sinks: number; falls: number; heel: number; // ...of a foot whose own step was cut short: how fast `off` changes, the seconds till there is nothing left of it, and how far its heel is yet up besides what it does now...
   over: number; // ...how high over the ground the lowest of it is kept as it goes along...
   sx: number; sz: number; // ...and where its clip had it, in the body's own space
   led: boolean; // its loop had it on the ground
@@ -121,7 +125,8 @@ const rise = (u: number): number => 1 - Math.abs(2 * Math.min(1, Math.max(0, u))
 
 export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | null, stood: Gait, root: number): Feet {
   const n = rig.legs.length;
-  const feet: Foot[] = rig.legs.map(() => ({ x: 0, z: 0, yaw: 0, ex: 0, ez: 0, turn: 0, vx: 0, vz: 0, spin: 0, gx: 0, gz: 0, faces: 0, down: true, out: null, from: null, step: null, high: null, bears: 0, on: 0, px: 0, pz: 0, does: 1, y: 0, off: 0, over: 0, sx: 0, sz: 0, led: false }));
+  const staffs = staffsOf(rig);
+  const feet: Foot[] = rig.legs.map(() => ({ x: 0, z: 0, yaw: 0, ex: 0, ez: 0, turn: 0, vx: 0, vz: 0, spin: 0, gx: 0, gz: 0, faces: 0, down: true, out: null, from: null, step: null, high: null, bears: 0, on: 0, px: 0, pz: 0, does: 1, y: 0, off: 0, rose: 0, heel: 0, tip: 0, sinks: 0, falls: 0, over: 0, sx: 0, sz: 0, led: false }));
   const [at, q, down] = [new Float32Array(n * 3), new Float32Array(n * 4), new Uint8Array(n)];
   const [through, left, passed, strain] = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
   const held = new Float32Array(n).fill(1);
@@ -237,7 +242,9 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         const line = (footing.loop?.gait ?? stood).feet[i];
         const wheels = footing.loop?.wheels ?? 0;
         const loop = line.bears && (!wheels || line.duty < 1) ? footing.loop : null;
-        loose[i] = footing.springs || thrown > 0 || away[i] || (footing.free && !loop) ? 1 : 0;
+        const [from, whole] = [Math.max(FEET.under[0] * long, FEET.deep[0]), Math.max(FEET.under[1] * long, FEET.deep[1])];
+        const sunk = !leg.hand && stood.feet[i].floor - (loop ? line.floor : sy) >= whole; // (it goes on the sea's floor, his breast in the water: nothing of it is set down here, or heard)
+        loose[i] = footing.springs || thrown > 0 || away[i] || sunk || (footing.free && !loop && !footing.whole) ? 1 : 0;
         const bound = loop?.bound ?? null;
         if (loop && wheels) courses.wheel(line, loop.phase, wheels);
         else courses.set(i, line, sx, sz, loop ? loop.phase : null, pace, footing.swung, foot.faces + pace.feet, bound);
@@ -260,11 +267,12 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         const wasYaw = leg.hand ? 0 : foot.yaw - went.yaw;
         const most = FEET.most * long;
         const was = foot.down;
+        const stepped = foot.step;
         let swung = course.through; // how far through its swing it is
         let early = false;
         if (loop) {
           foot.down = course.down || (!!leg.hand && !!foot.step); // (a hand's own step is not cut short: below)
-          if ((wheels || bound) && foot.down && !was) landed.push(i); // (its walk's steps are told of by the loop's own marks)
+          if ((wheels || bound) && foot.down && !was && !sunk) landed.push(i); // (its walk's steps are told of by the loop's own marks)
           const lifted = !was && foot.from !== null && foot.from < 0; // (picked up before its time, and not down since)
           if (foot.down && course.left < FEET.soon * course.stance && (lifted || (was && !foot.step && strain[i] > FEET.strain))) {
             [foot.down, early, swung] = [false, true, -course.left / Math.max(0.02, course.air)];
@@ -272,7 +280,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         } else if (skim) {
           foot.down = !!skim.down[i];
           if (!foot.down) swung = skim.through[i];
-          else if (!was) landed.push(i);
+          else if (!was && !sunk) landed.push(i);
         } else {
           if (foot.high !== null && foot.high < FEET.touches * long && !loose[i]) [foot.step, foot.bears] = [null, FEET.bears]; // (a body in a leap comes down on it here)
           foot.bears -= dt;
@@ -280,8 +288,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
           if (foot.down && Math.hypot(went.left, went.ahead) * FEET.swift[was ? 0 : 1] * (1 / 60 / Math.max(dt, 1e-4)) > most) foot.down = false;
           if (!was && !footing.clip && !stood.feet[i].bears && (leg.hand || foot.bears <= 0)) foot.down = false; // (one it had in the air as it stopped goes home to its side: it only passes over the ground)
           const [left, ahead] = [went.left / dt, went.ahead / dt];
+          if (foot.down && !was && !begun && !footing.clip && !leg.hand && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, FEET.carried * long, left, ahead)) foot.down = false; // (a blow that left it in the air is over, and its pose brings it home low over the ground: it comes down there, and not on the way)
           if (foot.down && leg.hand) { // (what a blow does with a hand is measured as it is played: a giant stoops into the same blow, to what stands at his feet)
             if (!begun && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, LEANS.rakes * long, left, ahead)) foot.down = false;
+            else if (footing.clip && swept(footing.clip.work, n, footing.clip.frame, i, left, ahead)) foot.down = false; // (nor is one that wades held where it turns about)
           } else if (foot.down && footing.clip && carries(footing.clip.work, n, footing.clip.frame, i, FEET.carried * long, left, ahead)) foot.down = false;
         }
         let [ex, ez, turn] = [foot.ex * cos - foot.ez * sin, foot.ex * sin + foot.ez * cos, foot.turn];
@@ -334,7 +344,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
             s.at = Math.min(1, s.at + dt / s.over);
             if (s.at >= 1) {
               foot.step = null;
-              landed.push(i);
+              if (!sunk) landed.push(i);
             }
           } else { // in the air: what it is off by is gone when it comes down
             if (goes) [ex, ez] = [wx + foot.gx * dt - tx, wz + foot.gz * dt - tz]; // (in the air its course has it no further behind than its leg can reach, and is there at once: it goes there from where it stood)
@@ -357,7 +367,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
           const about = FEET.twist * FEET.sweeps;
           if (Math.abs(foot.turn + turns) > about) [foot.turn, foot.spin] = [Math.sign(foot.turn + turns) * about - turns, 0];
           // a step of its own, where no loop will take it, or not in time: the one furthest off first
-          if (foot.down && !foot.step && (skim ? skim.rests : loop || footing.clip || -pace.going > FEET.rest * root)) {
+          if (foot.down && !foot.step && !sunk && (skim ? skim.rests : loop || footing.clip || -pace.going > FEET.rest * root)) {
             const [near, round] = footing.clip ? FEET.strikes : FEET.stands;
             const wants = loop ? (Math.hypot(foot.ex, foot.ez) > FEET.shortest * long ? Math.max(strain[i] / FEET.strain, far / (0.9 * most)) : 0) : Math.max(far / (near * long), Math.abs(foot.turn) / round);
             if (wants > need) [need, needy] = [wants, i];
@@ -384,15 +394,29 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
           if (does && foot.off > 0 && footing.clip) foot.off = Math.min(foot.off, Math.max(0, sy - floor)); // (a blow brings it down no later than it was made to)
           lift += foot.off;
         }
+        else { // (a step of its own that its clip cuts short, the foot high in the air, leaves it as high as it was, going as it went: it comes down from there to where its clip has it)
+          if (begun) foot.falls = 0;
+          else if (stepped && !foot.step && foot.y > sy + lift) [foot.off, foot.sinks, foot.falls, foot.heel] = [foot.y - (sy + lift), foot.rose, FEET.cut * root, foot.tip - tip];
+          if (foot.falls > 0) {
+            fade(E, foot.heel, 0, foot.falls, dt);
+            foot.heel = E[0];
+            tip += foot.heel;
+            fade(E, foot.off, foot.sinks, foot.falls, dt);
+            [foot.off, foot.sinks] = E;
+            foot.falls -= dt;
+            lift += Math.max(0, foot.off);
+          }
+          foot.tip = tip;
+        }
         if (loop) lift = Math.max(lift, floor - sy); // (no foot stands in the ground, nor is dragged through it)
         const [X, Z] = [tx + foot.ex, tz + foot.ez];
         const fast = begun || dt <= 0 ? 0 : Math.hypot(X - wx, Z - wz) / dt; // (over the ground, metres a second)
         const clears = (spec?.clear ?? FEET.clear) * long;
         drawn[i] = 0;
         if (foot.step) clear[i] = clears * rise(foot.step.at);
-        else if (foot.down) clear[i] = 0;
+        else if (foot.down || (footing.whole && !loop)) clear[i] = 0; // (an act sets its feet down and takes them up itself)
         else if (skim) clear[i] = skim.high[i];
-        else if (loop) clear[i] = Math.max(clears * rise(u), course.high * long);
+        else if (loop) clear[i] = Math.max(clears * rise(u), course.high * long, (strain[i] - FEET.strain) * long); // (one taken up because its leg would not reach it is off the ground at once, and not pulled along it)
         else { // (a blow that has a foot go along the ground picks it up for that, the higher the faster it goes; a hand little by little, and it is down again when it is to bear)
           const [most, by] = leg.hand ? LEANS.drawn : FEET.drawn;
           clear[i] = Math.min(most * long, by * fast * (leg.hand ? 1 : root)); // (what is slow in a giant is quick for its size)
@@ -402,7 +426,8 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
             clear[i] = foot.over + (clear[i] * smooth(soon / (LEANS.comes * root)) - foot.over) * near(LEANS.lands * root, dt);
           }
         }
-        [foot.over, foot.y] = [clear[i], Math.max(sy + lift, floor + clear[i])];
+        const high = Math.max(sy + lift, floor + clear[i]);
+        [foot.over, foot.y, foot.rose] = [clear[i], high, begun || dt <= 0 ? 0 : (high - foot.y) / dt];
         tipped.fill(0);
         if (tip) tipOver(model, stand, leg, treads[i], foot.faces, tip, tipped);
         const turned = points - foot.faces + foot.turn;
@@ -439,11 +464,11 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         left[i] = down[i] ? 0 : foot.step ? (1 - foot.step.at) * foot.step.over : loop ? ((1 - swung) * course.air) / Math.max(1e-3, loop.rate) : skim ? skim.left[i] : FEET.air * root;
         const lifts = leg.hand ? LEANS.raised : FEET.raised;
         const rears = leg.fore && !loop && !skim ? 1 - smooth((strain[i] - FEET.rears[0]) / (FEET.rears[1] - FEET.rears[0])) : 1; // (a forepaw is let go of the ground by a trunk that has risen away from it)
-        const [from, whole] = [Math.max(FEET.under[0] * long, FEET.deep[0]), Math.max(FEET.under[1] * long, FEET.deep[1])];
-        const sinks = leg.hand ? 1 - smooth((stand.p[leg.bones[0] * 3 + 1] / long - LEANS.high[0]) / (LEANS.high[1] - LEANS.high[0])) : smooth((floor - sy - from) / (whole - from));
-        const under = loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
+        const low = leg.hand || footing.whole ? 1 - smooth((stand.p[leg.bones[0] * 3 + 1] / long - LEANS.high[0]) / (LEANS.high[1] - LEANS.high[0])) : 0;
+        const sinks = leg.hand ? low : Math.max(low, smooth((floor - sy - from) / (whole - from)));
+        const under = sunk ? 1 : loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
         const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
-        deep[i] = footing.free && !loop ? 1 : under;
+        deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff goes up through its hands: leant.ts)
         held[i] = begun || thrown > 0 || foot.bears > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
         comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
       }

@@ -61,7 +61,7 @@ export const MOTION: Motion = {
   carriage: { hips: 5, chest: 4, list: 2.5, sway: 0.008, bob: 0.004, arms: 8, elbow: 4 },
   breath: { every: 1.5, chest: 1.1, shoulders: 1, belly: 2.2, winded: 1 }, // it is the belly that goes in and out, as an insect's does
   shift: { every: [2.4, 6], over: 0.26, far: 0.02, list: 3, turn: 3 }, // he does not sway from foot to foot: he stands so, and then otherwise
-  gaze: { chest: 0.05, yaw: 66, up: 42, down: 42, hz: 3.4 },
+  gaze: { chest: 0.05, yaw: 66, up: 42, down: 42, hz: 3.4, throws: 1 },
   lean: { start: 0.22, pace: 3, most: 7 },
   waves: [{ bones: /^snout[0-2]$/, deg: 7, every: 1.9, late: 0.2, still: 0.3 }],
   soft: [
@@ -137,6 +137,7 @@ export const MOTION: Motion = {
     ],
     death: [{ from: 22, to: 50, does: [own(HEAD, [-3, 9, 12], { hold: 0.55 }), own(SNOUT, [-9, 0, 0], { beats: 2, from: 0.1, late: 0.03 })] }],
   },
+  falls: /^key$/, // (as he dies: the silver key)
   hurt: { // an insect's answer: one limb or another is shut up tight, like a knife, all at once; and it stays so, and nothing of him moves, before it is let out again
     give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
     shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],

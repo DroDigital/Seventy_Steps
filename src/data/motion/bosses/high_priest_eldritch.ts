@@ -19,6 +19,7 @@ const STIRS = /^stir[123]$/;
 export const MOTION: Motion = {
   ...BEAST,
   rig: { hips: 'haunch', trunk: ['spine1', 'spine2', 'spine3', 'chest'], neck: ['neck'], head: 'head', legs: legs('foot*', 'arm*', 'paw*'), things: /^(flute|lamp|flame)$/ },
+  skin: [{ of: /^head$/, not: /^neck$/, grows: true }], // (its crown hung in part on its neck: as that bowed deep, the skull was drawn out through the silk that goes with the head)
   sole: { // the silk it lies in and its haunch in that: they stay where they lie as its paws reach out, and are heaved after them as those pull
     of: /^(root|haunch|spine[12]|belly|flank[LR]|robe|fold\d|hem\d)$/, by: /^(robe|fold\d|hem\d)$/, within: /^(root|haunch|spine[12]|belly|flank[LR])$/, lobes: 10, high: 0.32, rim: 0.09, far: 1.4,
     pulled: { by: /^foot[LR]$/ },
@@ -31,6 +32,8 @@ export const MOTION: Motion = {
   gaze: { chest: 0.12, yaw: 48, up: 30, down: 26, hz: 1.2 },
   waves: [{ bones: /^spine[1-3]$/, deg: 1.4, every: 4.6, late: 0.2 }],
   swells: [{ bones: /^(haunch|belly|flank[LR]|hump|throat)$/, much: 0.045, every: 3.4, late: 0.14 }],
+  wields: /^(flute|lamp)$/,
+  falls: /^(mask|flute|lamp)$/, // (as it dies: what it held, and what it hid behind)
   hurt: { // a hide with too much in it: the blow goes round it in a wave; the paw that was struck is held up off the floor, and the silk mask is knocked from its place and settles again
     guard: 0, give: 1.2, pain: 1.15, looks: 0.5, slow: 1.1,
     dent: { bones: /^(haunch|spine[1-3]|hump|belly|flank[LR]|throat)$/, push: 0.02, girth: 0.08, reach: 0.22, speed: 1.6, hz: 2.1, damp: 0.22, over: true },

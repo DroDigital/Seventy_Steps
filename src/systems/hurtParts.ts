@@ -20,6 +20,7 @@ import { capsulesAt, hurtFrame, readShape, type HurtClip, type HurtShape } from 
 import { SIM } from '../data/tuning';
 import { moveDef } from './actions';
 import { hoverOf, type Body, type Game } from './components';
+import { drawnPose } from './drawnPose';
 import { actBegins } from './fightPhase';
 import { stooped } from './hurt';
 import { standsAt, turnApart } from './placed';
@@ -81,18 +82,32 @@ const posed = new WeakMap<Body, Posed>();
 
 /**
  * Its parts' capsules in the world now, seven floats each (two ends and a radius), and how many; null for a body with no shape.
- * The array is the body's own: read it before the body is asked again.
+ * The array is the body's own: read it before the body is asked again. `frame`: the step its pose is of, where it is the body as it is drawn.
  */
 export function partsNow(g: Game, e: Entity): Posed | null {
   const body = g.ecs.c.body.get(e);
   const s = shapeOf(body);
   const tr = g.ecs.c.transform.get(e);
   if (!body || !s || !tr) return null;
-  const { clip, frame } = hurtPose(g, e, s);
   const scale = body.height / s.height;
   const y0 = tr.pos.y + hoverOf(g.ecs.c.brain.get(e)); // (2026-12-08) a hovering body's parts stand where it is drawn (render/creatureViews.ts), not on the ground under it
   let p = posed.get(body);
   if (!p || p.n !== s.radius.length) posed.set(body, (p = { caps: new Float32Array(s.radius.length * 7), n: s.radius.length, frame: -1, felt: 0, clip: null, at: -1, x: 0, y: 0, z: 0, yaw: 0, scale: 0, top: 0 }));
+  const seen = drawnPose(g, body, p.n);
+  if (seen) { // (2027-01-01) a great adversary near him is struck where it is drawn, as it holds him off where it is drawn (solid.ts): by its clip alone a blade went by the arm he stood against
+    const faces = body.post ?? tr.yaw;
+    if (p.clip === null && p.frame === seen.frame && p.x === tr.pos.x && p.y === y0 && p.z === tr.pos.z && p.yaw === faces) return p;
+    p.caps.set(seen.pose);
+    p.top = stand(p.caps, p.n, tr.pos.x, y0, tr.pos.z, faces, scale);
+    p.clip = null;
+    p.frame = seen.frame;
+    p.x = tr.pos.x;
+    p.y = y0;
+    p.z = tr.pos.z;
+    p.yaw = faces;
+    return p;
+  }
+  const { clip, frame } = hurtPose(g, e, s);
   const { x: x0, z: z0, yaw } = standsAt(body, tr); // (2026-12-14) a body held at its post is struck where it is drawn: at its post's yaw (its head's turn to its facing is the picture's alone); (2026-12-28) one walked round on its corners, as it stands on them
   const risen = body.placed?.risen; // (2026-12-28) and what of it is part of the floor, or came up through it, where that is (placed.ts)
   const room = roomOf(body); // (2026-12-22) the walls about a body with no bones in it (squeeze.ts)
@@ -118,7 +133,7 @@ export function partsNow(g: Game, e: Entity): Posed | null {
  * Stands `n` capsules, posed in the body's own frame, in the world where the body is; answers the top of them. This and `nearestPart` run for every
  * part of every body several times a frame: they make no object or array for a part (2026-12-30: that was a third of all the time a fight took).
  */
-function stand(caps: Float32Array, n: number, atX: number, atY: number, atZ: number, yaw: number, scale: number): number {
+export function stand(caps: Float32Array, n: number, atX: number, atY: number, atZ: number, yaw: number, scale: number): number {
   const sin = Math.sin(yaw);
   const cos = Math.cos(yaw);
   let top = -Infinity;

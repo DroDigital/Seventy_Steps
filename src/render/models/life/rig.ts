@@ -63,6 +63,9 @@ export function underneath(model: CreatureModel, top: number): number[] {
   return out;
 }
 
+/** The staffs it leans on: each a leg of it that goes down through an arm and on past its hand. */
+export const staffsOf = ({ legs, arms }: Rig): Leg[] => legs.filter(({ bones }) => arms.some(({ hand }) => bones.slice(0, -1).includes(hand)));
+
 /** The middle of the skin that hangs on `bones` more than on any other. */
 function middleOf(model: CreatureModel, bones: readonly number[]): readonly [number, number, number] | null {
   const lod = model.lods[0];

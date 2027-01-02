@@ -19,7 +19,7 @@ export type OwnOver = Partial<Omit<AttackDef, 'kind' | 'follow' | Nested>> & { [
 /**
  * Who on the body strikes, and where what it looses leaves (2026-12-02; docs/CREATURE_MODELS.md §9, §10): `by` names the part that
  * delivers the blow (a model's part: its jaw, its hands), `from` the anchor a bolt, a cloud or a cry leaves by (its palm, its mouth).
- * Data for the picture and the model's checks: the simulation reads neither.
+ * Data for the picture and the model's checks; the simulation asks only which of a horror's limbs strikes, which does not push whom it is about to hit (2026-12-31, systems/solid.ts).
  */
 export interface Performer { by?: string; from?: string }
 

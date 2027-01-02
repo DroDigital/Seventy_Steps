@@ -17,6 +17,7 @@ export const MOTION: Motion = {
   waves: [{ bones: /^tl\d_[2-4]$/, deg: 4, every: 2.8, late: 0.18 }],
   swells: [{ bones: /^under$/, much: 0.05, every: 4, late: 0 }],
   lies: /^mw\d_\d$/, // (when she falls)
+  gaze: { chest: 0.16, yaw: 46, up: 22, down: 48, hz: 1.5, throws: 1 }, // (what she calls up she calls with her head back)
   bends: [{ bones: /^flap\d$/, most: 14 }, { bones: /^mw\d_\d$/, most: 6 }, { bones: /^crest$/, most: 7 }], // (her fins are stiff with their spines: they lift as she drops, and are never blown up over her breast like a parasol; and the necks go where they mean to, or they whip about over her as if in a gale)
   soft: [
     { bones: /^head$/, hz: 2.2, damp: 0.52, share: 0.24, most: 8 },

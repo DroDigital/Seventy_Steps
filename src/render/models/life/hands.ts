@@ -142,7 +142,7 @@ export function createHands(model: CreatureModel, rig: Rig, steps: MotionSteps, 
         const { now, much } = lain[i];
         if (much > 0) below.forEach((b, k) => toward(pose.rot, b * 4, now, k * 4, much, pose.rot, b * 4)); // (nothing that is laid over a clip stirs them there)
       });
-      legs.lay(pose, bent, stand, dt, 0, null, 0);
+      legs.lay(pose, bent, stand, dt, 0, Infinity, null, 0);
       rig.hands.forEach(({ bones, below }, i) => {
         const { turn, fingers } = lain[i].drawn;
         const end = bones[bones.length - 1] * 4;

@@ -65,6 +65,17 @@ export const MOTION: Motion = {
     ],
     nug_roll: [ // drawn back over its hams, its shoulder brought round to you, before the bulk goes; and it does not know at once which way it has come up
       { from: 2, to: 46, does: [heaved([0, -0.03, -0.045], { side: 'own', hold: 0.4 }), { bones: BULK, turn: [-11, 15, 6], side: 'own', hold: 0.4 }, { bones: CREST, turn: [8, -12, 0], side: 'own', from: 0.12, hold: 0.35 }, maw(-12, { hold: 0.4 })] },
+      // As long as it comes on, all that hangs on it is shaken: the feelers stream and whip, the long tooth slaps to and fro before the maw,
+      // and the flesh of its flanks runs in waves.
+      { from: 54, to: 108, loose: true, does: [
+        { bones: /^feel\d[0-5]$/, turn: [13, 0, 0], side: 'own', beats: 4, late: 0.035, hold: 0.7 }, { bones: /^feel\d[0-5]$/, turn: [0, 0, 11], side: 'own', beats: 3, late: 0.05, hold: 0.7 },
+        { bones: /^eye[LR][0-3]$/, turn: [13, 0, 9], side: 'own', beats: 3.5, late: 0.04, hold: 0.7 },
+        { bones: /^(bel|rump)[LR][0-4]$/, turn: [17, 0, 8], side: 'own', beats: 3, late: 0.04, hold: 0.7 },
+        { bones: /^beak[0-2]$/, turn: [12, 0, 11], side: 'own', beats: 2.5, late: 0.06, hold: 0.7 },
+        maw(17, { beats: 2.5, hold: 0.7 }), maw(6, { beats: 6, from: 0.1, hold: 0.7 }),
+        { bones: /^fold[LR]$/, turn: [0, 0, 0], size: [0.12, 0.08, 0.12], side: 'own', beats: 4, late: 0.1, hold: 0.7 },
+        { bones: /^(throat|knot[0-3])$/, turn: [0, 0, 0], size: [0.14, 0.14, 0.14], side: 'own', beats: 4, from: 0.08, hold: 0.7 },
+      ] },
       { from: 104, to: 150, does: [{ bones: BULK, turn: [0, 7, 11], side: 'own', beats: 1.5 }, { bones: CREST, turn: [0, 11, -11], side: 'own', beats: 1.5, from: 0.14 }, maw(13, { from: 0.2 })] },
     ],
     nug_burst: [

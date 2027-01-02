@@ -32,7 +32,10 @@ export const MOTION: Motion = {
     dagon_monolith: [letDown(138, 206)],
     dagon_tide: [letDown(114, 173)],
     dagon_breach: [letDown(160, 236)],
-    dagon_wade: [letDown(152, 232)],
+    dagon_wade: [letDown(152, 232), { from: 92, to: 156, loose: true, does: [ // (as he comes on through it: his gills pump, his jaw works, and the tail drives him)
+      { bones: JAW, turn: [8, 0, 0], beats: 3, hold: 0.7 }, shaped({ gills: 0.8 }, { from: 0.06, to: 0.34, hold: 0.25 }), shaped({ gills: 0.8 }, { from: 0.37, to: 0.65, hold: 0.25 }), shaped({ gills: 0.8 }, { from: 0.68, to: 0.96, hold: 0.25 }),
+      { bones: /^tail[1-5]$/, turn: [0, 11, 0], side: 'own', beats: 2.5, late: 0.05, hold: 0.7 },
+    ] }],
     dagon_wake: [letDown(108, 178)],
     dagon_arms: [letDown(142, 232)],
     dagon_bellow: [{ from: 2, to: 46, does: [shaped({ swell: 0.9 }, { hold: 0.4 }), { bones: COLLAR, turn: [0, 0, 6], side: 'pair', hold: 0.4 }] }], // (all the air there is goes in first)

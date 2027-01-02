@@ -25,7 +25,7 @@ import { spentShare } from '../src/systems/measure';
 import { bossRung } from '../src/systems/ngPlus';
 import { callsForLaudanum } from '../src/ui/mindHud';
 import { bossGame } from './bossHelpers';
-import { clearFor } from './botHelpers';
+import { clearFor, edgeOf } from './botHelpers';
 import { aroundBoss, foulAhead, groundEscape, lampCover } from './botMechanics';
 import { quietFor, showers, threats, type Threat } from './threats';
 
@@ -216,7 +216,7 @@ function play(g: Game, foes: readonly Entity[], p: Persona, m: Mind, frame: numb
   focusOn(g, boss, m);
   const at = (c.transform.get(m.focus) ?? c.transform.get(boss)!).pos;
   const part = c.body.has(m.focus) ? strikeAt(g, m.focus, me) : null;
-  const reach = (part?.gap ?? distXZ(at, me) - (c.body.get(m.focus)?.radius ?? 0.5)) + 0.5;
+  const reach = (part?.gap ?? distXZ(at, me) - (c.body.get(m.focus)?.radius ?? 0.5)) + edgeOf(g, m.focus);
   const aim = part && reach > REACH.close && distXZ(at, me) < UNDER ? part : at;
   const yaw = Math.atan2(aim.x - me.x, aim.z - me.z);
   g.camera.yaw = g.camera.prevYaw = yaw;

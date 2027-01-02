@@ -114,7 +114,10 @@ def _side() -> Clay:
     c.ball('thighL', _s((0.03, 0.074, -0.072)), _s((0.028, 0.038, 0.04)), k=0.012)
     c.cone('thighL', THIGH, KNEE, 0.016 * S, 0.011 * S, k=0.008)
     c.cone('shinL', KNEE, ANKLE, 0.0092 * S, 0.006 * S, k=0.005)
-    _hand(c, 'footL', np.array(ANKLE) + [0.0, -0.014, 0.0], np.array(TOE) - ANKLE + [0.0, 0.016, 0.0], (1.0, 0.0, 0.0), 0.024 * S, -1.0)
+    heel = np.array(ANKLE) + [0.0, -0.014, 0.0]
+    # its heel, from the ankle down to that hand: without it 5 mm of nothing lay between the two, and the feet stood free of the legs (till 2026-12-31)
+    c.cone('footL', np.array(ANKLE) + [0.0, 0.0004, 0.0004], heel + [0.0, 0.0026, 0.0012], 0.0058 * S, 0.0042 * S, k=0.004, squash=(0.92, 1.0), across=(1.0, 0.0, 0.0))
+    _hand(c, 'footL', heel, np.array(TOE) - ANKLE + [0.0, 0.016, 0.0], (1.0, 0.0, 0.0), 0.024 * S, -1.0)
     # an ear, small and round, half hidden in the hair
     c.cone('earL', EAR, EAR_TIP, 0.008 * S, 0.006 * S, k=0.003, squash=(1.0, 0.35), across=(0.7, 0, 0.7))
     # the face's side: a cheek, and the hair hanging off the flank

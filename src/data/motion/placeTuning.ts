@@ -71,5 +71,7 @@ export const GRIPS = {
   folds: 0.5, // ...and how near it may come to lie to that
   slack: 0.035, // of the height: so much nearer the edge a hand is laid than its clip has it, that the arm has something to give
   elbow: [1, 0.7] as const, // which way it bends: up, and out from the hole
+  falls: [-0.25, 1.5] as const, // and as it dies and its arms no longer bear it: a little down, and out to the side...
+  dies: [0.3, 0.8] as const, // ...from when to when, seconds
   fingers: 0.15, // how much of what its clip does with its fingers they do as they lie there
 } as const;
