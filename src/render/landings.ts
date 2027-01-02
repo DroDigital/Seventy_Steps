@@ -16,7 +16,7 @@ import { horrorOf } from './fromBody';
 import { landReader, type ModelLanding } from './models/modelMarks';
 import type { Particles } from './particles';
 import { addRipple } from './seaRipples';
-import { waterOver } from './wading';
+import { waterOver } from '../systems/wet';
 import { wetness } from './wetness';
 
 export interface Landings {

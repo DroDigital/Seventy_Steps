@@ -23,6 +23,7 @@ import { createMountState } from './mounts';
 import { playerControl } from './playerControl';
 import { reagentSystem } from './reagent';
 import { gunSystem } from './gun';
+import { noBladeOils } from './bladeOils';
 import { plainLantern } from './lanternOil';
 import { noSalts } from './salts';
 import { asSeat } from './seats';
@@ -83,6 +84,10 @@ export function joinCompanion(g: Game): boolean {
     salts: noSalts(),
     salt: null,
     flask: null,
+    bladeOils: noBladeOils(), // (the oils are the investigator's)
+    bladeOil: null,
+    cloth: null,
+    coats: {},
     lantern: plainLantern(), // (its flame lights nothing: the light is the host's, and so are its oils)
     ammo: GUN.chamber,
     rounds: COOP.rounds,
@@ -178,7 +183,7 @@ export function companionControl(g: Game): void {
   }
   c.cycled = cycle;
   lockStep(g, input);
-  const quiet: InputFrame = { ...input, pressed: { ...input.pressed, lock: false, mount: false, interact: false, item: false, throw: false, salt: false, oil: false, pour: false }, held: { ...input.held, interact: false }, switchTarget: 0 };
+  const quiet: InputFrame = { ...input, pressed: { ...input.pressed, lock: false, mount: false, interact: false, item: false, throw: false, salt: false, coat: false, nextCoat: false, oil: false, pour: false }, held: { ...input.held, interact: false }, switchTarget: 0 };
   asSeat(g, id, () => playerControl(g, quiet, false));
   tether(g, m);
 }

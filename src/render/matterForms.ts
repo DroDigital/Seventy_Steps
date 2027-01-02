@@ -24,7 +24,7 @@ import type { FxSheets, SheetSpec } from './fxSheets';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { addRipple } from './seaRipples';
-import { waterOver } from './wading';
+import { waterOver } from '../systems/wet';
 
 export const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const tau = Math.PI * 2;

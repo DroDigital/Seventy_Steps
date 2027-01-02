@@ -16,7 +16,7 @@ import type { FigureSkin } from './figureSkin';
 import { BONE_FLOATS, skinPoint, turn } from './figureSkinMath';
 import { WOUND_FLOATS } from './figureWounds';
 import type { StruckHim } from './struckHim';
-import { waterOver } from './wading';
+import { waterOver } from '../systems/wet';
 
 interface Wound {
   vertex: number; // of his model's first level

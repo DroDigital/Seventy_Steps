@@ -12,11 +12,13 @@
 import type { V3 } from '../core/geom';
 import type { Entity } from '../core/ecs';
 import { BOW, CROWN, DROP, RING, SKIM, STRUCK, SURGE_FX, TRAIL, VOICE } from '../data/fxMatter';
+import { GRIPS } from '../data/grips';
 import { TRACKS } from '../data/horrorFx';
 import type { MoveDef } from '../data/moves';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
+import { heldBy } from '../systems/grapple';
 import { shownFrame } from '../systems/heldBlows';
 import { LANDS } from './audio/impact';
 import { attackLook } from './attackLook';
@@ -95,7 +97,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     const { goes, baseGoes, speed } = now;
     const tall = clamp1((height - TRAIL.tall[0]) / (TRAIL.tall[1] - TRAIL.tall[0]));
     const [least, full] = [lerp(...TRAIL.least, tall), lerp(...TRAIL.full, tall)];
-    const k = clamp1((speed - least) / (full - least));
+    const k = height < NEAR && Object.hasOwn(GRIPS, blow.move) ? 0 : clamp1((speed - least) / (full - least)); // (hands no greater than his own that take hold of him cut nothing: no track, 2027-01-02)
     const T = TRACKS[w.track];
     const [w0, w1] = def.hit!.window;
     let owed = blow.owed.get(name) ?? 0;
@@ -186,7 +188,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     [blow.x, blow.z, blow.time] = [at.x, at.z, time];
     const h = def.hit;
     if (h) {
-      if (frame >= h.window[0] - TRAIL.before - 6) for (const l of points.limbs(id, blow.move, def)) follow(w, l.name, l.tip, l.base, blow, def, frame, time);
+      if (frame >= h.window[0] - TRAIL.before - 6 && !heldBy(g, id)) for (const l of points.limbs(id, blow.move, def)) follow(w, l.name, l.tip, l.base, blow, def, frame, time);
       if (h.reach < 0.05 && once(blow, 'ring', frame, h.window[0])) forms.ring(at.x, at.z, h.radius * RING.from, h.radius * 1.15, height, 1, w.stuff, time, at.y);
       if (h.push && once(blow, 'push', frame, (h.window[0] + h.window[1]) / 2 - 4)) { // the flood itself, or the air, sent on from the hand's sweep
         const [a, b] = [yaw - h.arc[0] * DEG, yaw - h.arc[1] * DEG];

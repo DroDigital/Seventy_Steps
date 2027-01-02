@@ -2,13 +2,17 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import type { AfflictionId } from '../data/afflictions';
+import type { BladeOilId } from '../data/bladeOils';
 import type { LootId } from '../data/foeLoot';
+import type { HoldStyle } from '../data/holdStyles';
 import type { CloudLook, LaneLook, MarkLook } from '../data/moves';
 import type { Variant } from '../data/registry';
 import type { LanternOilId } from '../data/lanternOils';
 import type { SaltId } from '../data/salts';
 import type { SampleSetId } from '../data/samples';
 import type { LevelId } from '../data/tuning';
+import type { WeaponId } from '../data/weapons';
 
 export type HitOutcome =
   | 'dodged'
@@ -34,7 +38,7 @@ export type NoticeMark =
   | 'moon' | 'book' | 'chart' | 'laurel' | 'pair' | 'cog' | 'quill' | 'door' | 'wheel' | 'gate' | 'time' | 'key' | 'hand' | 'light' | 'salts' | 'sound';
 
 export interface GameEvents {
-  Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; light?: boolean; keen?: boolean; silver?: boolean; move?: string }; // move: which blow it was, where the attacker may be at another by now; lingering: a pool's or the void's tick; light: the lantern's, that sears; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
+  Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; light?: boolean; keen?: boolean; wound?: boolean; silver?: boolean; bite?: 'weak' | 'turned'; held?: boolean; move?: string }; // wound: the weapon's edge opened one (edgeWounds.ts); held: a later hurt of the hold they are in, the same blow still (grapple.ts); bite: into what is weak to such a blow, or what turns it (affinity.ts); move: which blow it was, where the attacker may be at another by now; lingering: a pool's or the void's tick; light: the lantern's, that sears; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
   Shot: { shooter: Entity; from: V3; to: V3; target: Entity | null; silver?: boolean }; // silver: a silver round of the investigator's
   StrikeWarned: { at: V3; radius: number; frames: number }; // a ring of light marks ground where a bolt will fall (systems/skyStrikes.ts; round 52)
   StrikeLanded: { at: V3; radius: number }; // the bolt falls
@@ -58,13 +62,24 @@ export interface GameEvents {
   Reloading: { entity: Entity }; // a reload begun: the cylinder swings out (gun.ts; round 22)
   Reloaded: { entity: Entity; loaded: number }; // the revolver's cylinder filled from the spare rounds
   DryFire: { entity: Entity }; // the trigger pulled on an empty cylinder with nothing to load it from
-  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' | 'lantern' }; // 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
+  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' | 'bladeOil' | 'lantern' }; // 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
   SaltChosen: { salt: SaltId | null }; // 2026-12-23: which salt goes in the next flask of oil (null: none)
+  OilChosen: { oil: BladeOilId }; // 2026-12-29: which weapon oil is next to hand (bladeOils.ts)...
+  OilLaid: { entity: Entity; oil: BladeOilId; weapon: WeaponId }; // ...it is on the blade...
+  OilSpent: { oil: BladeOilId }; // ...and has worn off the weapon in hand
   LanternOilChosen: { oil: LanternOilId | null }; // 2026-12-28: which oil is to be poured into the lantern (null: none, and the hand works its hood): lanternOil.ts
   LanternFed: { oil: LanternOilId | null; was: LanternOilId | null }; // ...what burns in it from now (null: plain oil again, `was` burnt out)...
   LanternHooded: { hooded: boolean }; // ...and its hood drawn down over the flame, or opened
   Bared: { entity: Entity; flushed: boolean }; // the light of the oil of Ibn Ghazi has fallen on what was unseen, or lay in wait (`flushed`: turned out of hiding)
   Died: { entity: Entity; killer: Entity | null; at: V3 };
+  Afflicted: { entity: Entity; by: Entity; kind: AfflictionId }; // 2026-12-29: one of the five has taken hold (afflictions.ts)...
+  Ailed: { entity: Entity; by: Entity; kind: AfflictionId; damage: number }; // ...a hurt of it, which is no blow...
+  AfflictionEnded: { entity: Entity; kind: AfflictionId; how: 'cured' | 'answered' | 'over' }; // ...and it is gone: by a remedy, by its opposite, or of itself
+  Doused: { entity: Entity; by: Entity }; // 2027-01-02: fire touched one who stands in the rain or in water, and did not catch
+  Chilled: { entity: Entity }; // ...the cold of the place has half filled their gauge of it (cold.ts)
+  HeldFast: { entity: Entity; by: Entity; style: HoldStyle }; // 2026-12-29: a grab has hold of the investigator (grapple.ts)...
+  Wrenched: { entity: Entity; by: Entity; share: number }; // ...they wrench at it: how far it is worked loose, 0 to 1...
+  LetGo: { entity: Entity; by: Entity; how: 'torn' | 'freed' | 'flung' | 'dropped'; at: V3 }; // ...and are out of it: by themselves, by whoever stopped the grabber, or as it ends
   Fell: { entity: Entity; at: V3; frames: number; sea?: boolean }; // the investigator goes over an edge: the fall begins, and ends in Died `frames` later (systems/falls.ts; round 54)
   FloorTremor: { at: V3; strength: number }; // a weakened section of Azathoth's floor shudders locally
   MountJolt: { at: V3; force: number; ahead: number; side: number }; // a wheel of the mount strikes a knee-high thing and goes over it (mountJolts.ts): how hard, 0..1, and which wheel

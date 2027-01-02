@@ -51,7 +51,7 @@ export function registerKnocks(g: Game): void {
 }
 
 /** What may be pressed on the way without a change of mind: E again asks for the same, and to choose a salt, or an oil for the lantern, is no move (playerControl.ts). */
-const SAME_MIND: readonly Button[] = ['interact', 'salt', 'oil'];
+const SAME_MIND: readonly Button[] = ['interact', 'salt', 'nextCoat', 'oil'];
 
 /** Whether the hand has thought better of it: any other press, a stick pushed afresh, or one that was never let go and is pushed away from the door. */
 function thinksBetter(g: Game, input: InputFrame, toward: number): boolean {

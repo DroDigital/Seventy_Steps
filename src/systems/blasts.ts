@@ -7,6 +7,7 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import type { Carried } from '../data/afflictions';
 import { roofedAt, inDungeon } from '../world/terrain';
 import { strike } from './combat';
 import { onGround } from './hurtParts';
@@ -17,6 +18,7 @@ export interface BlastWeight {
   foe: readonly [base: number, share: number, cap: number]; // to anything else: a base, and a share of its health, to a cap
   poise: number;
   hitstop?: number;
+  carries?: Carried; // what it leaves in who it strikes (data/placeAfflictions.ts)
 }
 
 /** Strikes every body in the ring of `radius` about `at`. */
@@ -35,7 +37,7 @@ export function blast(g: Game, at: V3, radius: number, w: BlastWeight): void {
   for (const id of victims) {
     const [base, share, cap] = w.foe;
     const damage = id === g.player.id ? w.player : Math.min(cap, base + share * (c.health.get(id)?.max ?? 0));
-    strike(g, sky, id, { damage, poise: w.poise, guard: 0, hitstop: w.hitstop ?? 6, parryable: false, interrupts: false, unblockable: true }, at);
+    strike(g, sky, id, { damage, poise: w.poise, guard: 0, hitstop: w.hitstop ?? 6, parryable: false, interrupts: false, unblockable: true, ...(w.carries && { carries: w.carries }) }, at);
   }
   g.ecs.despawn(sky);
 }

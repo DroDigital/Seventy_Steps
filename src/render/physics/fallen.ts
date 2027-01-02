@@ -10,7 +10,7 @@ import type { V3 } from '../../core/geom';
 import { isAbsent, type Game } from '../../systems/components';
 import { isPilot } from '../../systems/seats';
 import type { Collider } from '../../world/colliders';
-import { waterOver } from '../wading';
+import { waterOver } from '../../systems/wet';
 import { knock, type KnockMatter } from './knocks';
 import { createLimbs } from './limbs';
 

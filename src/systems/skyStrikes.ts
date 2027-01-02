@@ -7,6 +7,7 @@
  */
 
 import type { V3 } from '../core/geom';
+import { BOLT } from '../data/placeAfflictions';
 import { SIM, SKY_STRIKE, WORLD } from '../data/tuning';
 import { roofedAt, inDungeon, standable } from '../world/terrain';
 import { blast } from './blasts';
@@ -70,7 +71,7 @@ function aim(g: Game): V3 | null {
 /** The bolt falls: everything with a body in the ring is struck. */
 function land(g: Game, p: Pending): void {
   g.events.emit('StrikeLanded', { at: { ...p.at }, radius: SKY_STRIKE.radius });
-  blast(g, p.at, SKY_STRIKE.radius, { player: SKY_STRIKE.player, foe: SKY_STRIKE.foe, poise: SKY_STRIKE.poise });
+  blast(g, p.at, SKY_STRIKE.radius, { player: SKY_STRIKE.player, foe: SKY_STRIKE.foe, poise: SKY_STRIKE.poise, carries: BOLT });
 }
 
 export function skyStrikeSystem(g: Game): void {

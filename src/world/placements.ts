@@ -5,6 +5,7 @@
  * that flatten the ground under sites, and the static colliders, bucketed by chunk. Built once. Pure.
  */
 
+import type { Doing } from '../data/openGround';
 import { NOTE_SITES } from '../data/documents';
 import { yawOf, type XZ } from '../core/geom';
 import type { HiddenPieceDef, Place } from '../data/arena';
@@ -99,6 +100,7 @@ export interface SpawnPoint {
   unique: boolean; // bosses and optional bosses stay slain
   arena?: { x: number; z: number; y?: number; tall?: number; radius: number; gap?: (p: XZ) => number }; // a boss's: its ring, and the walls of its court or its room (systems/fightTypes.ts `ArenaCircle`)
   lurk?: boolean; // round 127: it lies in wait, hidden, until it springs (systems/ambush.ts)
+  does?: Doing; // what one of the open ground is about at its post (data/openGround.ts `STRAYS`; 2026-12-29)
 }
 
 export type { Pad };

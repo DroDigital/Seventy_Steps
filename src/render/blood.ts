@@ -23,7 +23,7 @@ import { WOUNDS } from './models/modelBlows';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import type { Gobbets } from './physics/gobbets';
-import { waterOver } from './wading';
+import { waterOver } from '../systems/wet';
 import { woundPoint } from './wound';
 import { woundBurst, type Flung, type WoundBurst } from './woundBurst';
 

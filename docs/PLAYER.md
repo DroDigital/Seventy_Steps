@@ -16,7 +16,7 @@ Run each from the repository root with `python3 -I` (needs `pip install numpy sc
 ```
 node tools/player/export_data.mjs              the game's numbers (moves, weapons, colours) -> tools/player/build/game.json. Run it first, and after any change of a move's timing.
 tools/player/body/build.py [mesh paint pack]   the body -> public/people/investigator.s7m (needs the Studio's source, see "The body")
-tools/player/bake.py [parts hands clips]       what he carries, how his hands close, and the clips -> src/data/player/*.ts   (all: about a minute; --only id,id for some clips)
+tools/player/bake.py [parts hands clips]       what he carries, how his hands close, and the clips -> src/data/player/*.ts   (all: some minutes; --only id,id for some clips, or `parts --only <name>` for one thing he carries)
 tools/player/motion/sheet.py <clip id[,id]> <out.png> [--n 10] [--yaw 90,0,180] [--every]     a clip as a stick figure, in seconds: what you run again and again while keying
 ```
 
@@ -95,6 +95,7 @@ At run time two poses are never blended joint by joint where an arm is concerned
 - `pour` and `hood` (2026-12-28, `items.py`): at the lantern on his left hip (docs/LANTERN.md), and laid over his stride too. In the one a vessel comes out of his belt and his thumb takes the stopper off; he bows over his hip, holds its lip high over the filler of the tank, tips it as it empties and shakes out the last (`item`: the frame the oil catches, and his hand is away);
   in the other he takes the top of it between finger and thumb and gives it a turn. Which vessel he holds, its stopper, the thread of oil and the tank's cap are the picture's (`src/render/lanternPour.ts`);
 - `<weapon>.reload`: done as he walks on too, but with both arms (`both`): see below;
+- `held.<style>`, `<weapon>.tear`, `.kickoff`, `.flung`, `.dropped`, `.slain`: in something's grip and out of it, and `<weapon>.coat`, the oiling of his weapon: see "Held" and "Oiling a weapon" below;
 - `chant`, `helm`: the two rites; `take`: his free hand held out open for the silver key, in the last scene (read by how far it is out: `finalePose.ts`);
 - the loops `<weapon>.idle`, `.ready`, `.guard`, `.walk`, `.run`, `.sprint`, and `cane.wary` (on guard with the sword-cane still whole); `<weapon>.kneel`; `cane.sheathe`.
 
@@ -119,6 +120,34 @@ last move by `took` (`poseBlend.ts`, `reach`), and in a move he may walk out of 
 The way to the crook and back is keyed as the *bends of his wrist* and the weapon's slant in his fist (`swing`, `wrist.bend`), not as places for the weapon: eased so, it goes where such an arm takes it, where eased places had his wrist turn
 sixty degrees in a frame. A blade needs nothing between the two ends; the cane and the axe go by a point or two, past his face and his hat.
 
+### Held
+
+What has hold of him has him in one of eight ways (`src/data/holdStyles.ts`, docs/AFFLICTIONS.md §5), and for each there is a loop of his fight for his life (`clips/held.py`, 2026-12-29), the same for every weapon, since it stays in his right
+hand out at his side: `throat` (112 frames), `clasp` (118), `borne` (124), `wrapped` (126), `engulfed` (128), `pinned` (116), `clung` (122), `shoulder` (120). Each is two or three bouts of unlike length: a strain, a failing, breath, a strain
+again. To key one: his hips begin it, ribs, head and hands follow; the arms are put to what a man's give over three rounds of the loop (`held`, `solved`) and the middle one is cut out, so that the seam is closed; his free hand clenches
+upon something about where the grip would be, and the game brings it to the real thing.
+
+The ways out are of each weapon, for they end on its guard: `tear` (42 frames: gathers himself, bursts it outward, his shoulder through, a stumble back), `kickoff` (66: from his back, both boots driven up, over a shoulder, up), `flung` (96: through
+the air onto his back, over, up from a knee), `dropped` (68: boots down on frame 18, `FALL`; knees and a hand, two coughs, up). `slain` (150) is his death on his back under what has him pinned. The sword-cane's sheath is thrust in his belt while he is held, and
+is in his hand again from the mark `sheath`.
+
+`src/render/playerHeld.ts` plays them (its numbers: `HELD` in `src/data/holdTuning.ts`):
+
+- **`struggle`**: the loop at its own phase, which a wrench quickens and never jumps; the wrench takes each part of his trunk further from the middle of its course, turned on the part below it. A hurt goes through his ribs, then his head, then his limbs in
+  fourteen frames. Lifted, he is up by `lift`, his legs those of `borne` hung on the hips he has; not lifted, his boots stand by his own footing (`playerFooting.ts` `tread`). To be `pinned` he is first thrown on his back, over thirteen frames, from however he stood.
+- **`letDown`**, `outAt`: he comes down from as high as he hung. `dropped` is as long in the air as such a height takes (8 to 40 frames), and its clip is drawn out or in to it, so his boots strike when he is down and he is up at the move's end all the same. It carries him 0.72 m back, clear of the body that held him, and he rises facing it; from under one that had him pinned (`HOLD.lies`) it is `flung` that frees him, never `dropped` (2027-01-02).
+- **He may die there**: lifted, he falls so, his boots strike, and he goes down into `<weapon>.death` from its 43rd frame; pinned, his struggle runs down into `<weapon>.slain`; on his feet, he dies as anywhere.
+- **`holdPoints(figure)`**: where a grip lies on him, in the world, as he was last drawn: `neckL/R`, `shoulderL/R`, `upperArmL/R`, `ribsL/R`, `back`, `waistL/R`, `thighL/R` (L is his own left).
+- **`reachFor(figure, point, weight, dt, palm?)`**: his left palm brought to a point of the world, over his clip, within what his wrist, his elbow and his ribs allow. Call it once a frame after he is posed, and with `null` to let go; it says by how much he misses. A place
+  close by his own left shoulder or left ribs he misses by up to some sixteen centimetres, since no man reaches there with that hand.
+
+To see it: `node tools/player_shots.mjs <out> clip held.throat --lift 0.9 --wrench 1 --hurt 4`, or `tools/people/review.html?ids=investigator&clips=held.throat&weapon=axe&at=0,20,40&lift=0.9` for the figure by itself.
+
+### Oiling a weapon
+
+`<weapon>.coat` (`clips/coat.py`, 70 frames) is laid over his stride with both arms, as the reload is. He takes the phial and the cloth from his coat (`took`, frame 7, the thing `oilcloth`), holds the weapon across before him, and runs the cloth from the guard to the point (an axe:
+along its head); it leaves the point on `item`, frame 46, when the oil is on. He looks along it and puts the cloth away (`props`, 62).
+
 ### Making one
 
 ```python
@@ -135,7 +164,7 @@ hands on one haft), `plant` and `steps` (boots), `mix`, `mirrored`, `cut`, `then
 ground as the game will, brings the hips down to where the legs reach, and solves the joints.
 
 - `stance.py`: how he stands with each weapon, on guard and at ease. Every blow begins from it and ends in it; a chained blow begins from the last one at its `cancel` frame (`blow.pose_of`).
-- `blow.py`: a performance timed to a move and set between two stances. `dodges.py`, `parries.py`, `items.py`, `hurts.py`, `rest.py`: one of each for every weapon.
+- `blow.py`: a performance timed to a move and set between two stances. `dodges.py`, `parries.py`, `items.py`, `coat.py`, `hurts.py`, `held.py`, `rest.py`: one of each for every weapon.
 - `gaits.py`: the loops. A boot that is down goes back at exactly the ground's speed (`treadmill`), the right heel strikes as a loop begins and the left's half way on: sound and prints use those phases.
 
 ### What to hold to
@@ -229,6 +258,15 @@ The author, 2026-12-31: "Please consider implementing cloth simulation on the re
 - **When**: `sleeveRig.ts` steps, holds and hangs it with the sleeves, so whoever has the one has the other: in play, in the menus, the companion, the tall man, one who rides on a page.
 - What to tune is in `TOP`: `air` and `back` for how far it stands off as he runs, `keeps` and `still` for how fast and how long it swings, `folds` and `slack` for how readily it folds.
 
+### The collar and his neck
+
+The collar stands close about his nape. Carried by his ribs alone it let him out through its back as soon as he ran, for his trunk bends forward there and his head stays up: 26° between them, five centimetres at the nape. `render/collarRig.ts` (2027-01-02) gives it a bone of its own.
+
+- **How it goes** (`COLLAR`): it leans back and aside as his neck does, goes a third of the way as he looks aside (`turned`), and a quarter as he bows (`bowed`). `seam`, `front` and `round` say how much of a point goes with it: nothing below the seam, nothing of the scarf and the front edges, nothing of his shoulders, or the strap would stand
+  clear of the wool it lies on.
+- **His neck within it** (`NECK`): what stands inside the collar goes with the collar's bone too, so that the turn of his head begins above the cloth. Carried round whole, his throat came out through the side of the collar in every blow he looks along. Made wider than `NECK.round` it is cleaner still from behind, but his throat flares as he looks hard aside.
+- **On his body**: found on the model as it is read, like the sleeves, so a body built anew needs nothing done. One bone more, laid as he is drawn.
+
 ### Turned on a page
 
 A drag of the mouse comes in lumps, several in one picture and none in the next. Handed on as they came, they shook his sleeves by 43 to 55 mm and threw his skirts about his hips. `ui/handTurn.ts` has whatever is turned on a page come after the hand, a tenth of a second behind it, never past it; and his clothes feel
@@ -240,9 +278,9 @@ As he stands it hangs from `stance.HANG`: the wrist 18 cm out from the shoulder,
 
 ## Tests
 
-`handTurn` (what is turned on a page; his sleeves still and his skirts with him however the mouse goes), `coatTop` (the coat above the belt: off his back as he runs, at rest when he is, never jerked in a gait or a blow, held where it is sewn, the same at any picture rate, the strap and its brass with it), `sleeveCloth` (no point of the wrist or the heel of the hand through its sleeve in any move, gait or idle with any weapon; lengths kept; swinging as he goes and still when he is; no shaking as he turns about; the same at any picture rate), `playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
+`handTurn` (what is turned on a page; his sleeves still and his skirts with him however the mouse goes), `coatTop` (the coat above the belt: off his back as he runs, at rest when he is, never jerked in a gait or a blow, held where it is sewn, the same at any picture rate, the strap and its brass with it), `playerCollar` (his hair and his neck inside his collar, in every gait and at every level of detail, and but for the hardest turns in every blow; his shoulders and his scarf left where they were), `sleeveCloth` (no point of the wrist or the heel of the hand through its sleeve in any move, gait or idle with any weapon; lengths kept; swinging as he goes and still when he is; no shaking as he turns about; the same at any picture rate), `playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
 elbow or point whipped from one move into the next), `playerFootwork` and `gait` (boots do not slide at any speed or in any direction, on the level or a slope), `weaponGround` (nothing he has goes into the ground, whatever he does),
 `playerHands` (fingers lie on what they hold), `playerReload` (the revolver loaded with both hands: his weapon put by and in his fist again, never jumping, six rounds seen and heard to go in), `playerHolster` (the revolver in its leather until his hand is on it, home by his hand, his arm not through his coat), `struckHim` (where a blow meets him, from every side and height; what each part of him does and that it is at rest again exactly; no joint past a man's; his boots planted; the lens, the pad and the marks on him; the fight the same to the last number), `blowLands` (every blow that lands is seen at the one it struck while it stops them both), `playerArms` (no wrist, forearm or shoulder asked for more than a man's gives, and no arm in his trunk), `playerFooting` (each boot stands where it was set down as he goes, turns and stops, his
-hips never jerked, his boots back in their places within the second), `riderKit` (aboard a mount, driving or beside the driver: his coat laid in his lap and not in his legs, his lantern in its place, an idle hand open on his thigh, and all as it was once he is down), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second; the coat closed in front at his ease, and no knee through it as he goes; his free arm hanging and its wrist loose), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
+hips never jerked, his boots back in their places within the second), `riderKit` (aboard a mount, driving or beside the driver: his coat laid in his lap and not in his legs, his lantern in its place, an idle hand open on his thigh, and all as it was once he is down), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second; the coat closed in front at his ease, and no knee through it as he goes; his free arm hanging and its wrist loose), `playerHeld` (the loops closed and never still; into a grip from a run, a blow or a roll, and out of it by every way, from the ground or from where he hung, with no joint jumping; wrenches, hurts, lift and the deaths in it; his boots where they stand; `holdPoints`, `reachFor`; the holds as poses for the other tests are in `heldPoses.ts`), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
 `figureModels`, `playerLight` (what is turned is shaded round and a blade keeps its ridge; each thing's gloss; the page of forms against his skin), and `figuresWebGL`, which draws him with every weapon and everything he
 drives in a real WebGL context, lights him from either side, and counts the textures a material of his reads (WebGL2 promises sixteen).

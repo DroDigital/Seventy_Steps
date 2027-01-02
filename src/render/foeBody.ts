@@ -14,6 +14,7 @@ import type { Entity } from '../core/ecs';
 import { FOE_BODY, foeTrail } from '../data/foeTrails';
 import { FOE_FX } from '../data/fxTuning';
 import type { Mark } from '../data/foeBlows';
+import { GRIPS } from '../data/grips';
 import type { MoveDef } from '../data/moves';
 import { costOf } from './blowKit';
 import { hexRgb } from './blowPen';
@@ -100,7 +101,7 @@ export function createFoeBody(c: FoeCtx, { points, trails, forms }: BodyKit): Fo
     if (!was || !dt) return;
     const [w0, w1] = def.hit!.window;
     const k = clamp1((now.speed - FOE_BODY.least) / (FOE_BODY.full - FOE_BODY.least));
-    if (k > 0 && frame >= w0 - FOE_BODY.before && frame <= w1 + FOE_BODY.after) {
+    if (share > 0 && k > 0 && frame >= w0 - FOE_BODY.before && frame <= w1 + FOE_BODY.after) {
       const T = foeTrail(s.blow);
       const back = { x: tip.x + (base.x - tip.x) * T.wide, y: tip.y + (base.y - tip.y) * T.wide, z: tip.z + (base.z - tip.z) * T.wide };
       trails.lay(`${id}:${name}`, {
@@ -137,14 +138,15 @@ export function createFoeBody(c: FoeCtx, { points, trails, forms }: BodyKit): Fo
       const tier = c.crowd.tierOf(id);
       if (tier === 'none' || frame < w0 - FOE_BODY.before - 4 || frame > w1 + L.within[1]) return;
       const limbs = points.limbs(id, move, def);
-      for (const l of tier === 'full' ? limbs : limbs.slice(0, 1)) follow(id, s, l.name, l.tip, l.base, height, blow, def, frame, tier === 'full' ? 1 : FOE_BODY.far, time);
+      const grabs = Object.hasOwn(GRIPS, move); // (hands that take hold of him cut nothing: no track in the air and no mark, 2027-01-02)
+      for (const l of tier === 'full' ? limbs : limbs.slice(0, 1)) follow(id, s, l.name, l.tip, l.base, height, blow, def, frame, grabs ? 0 : tier === 'full' ? 1 : FOE_BODY.far, time);
       blow.lead = limbs[0]?.name;
       const sweeps = h.reach >= 0.05 && Math.abs(h.arc[0] - h.arc[1]) >= S.stampBelow;
       const at = sweeps ? (w0 + w1) / 2 : Math.min(w1, w0 + FOE_BODY.stamp);
       const lead = blow.lead === undefined ? undefined : blow.limbs.get(blow.lead);
       if (!blow.stamped && frame >= at && lead) {
         blow.stamped = true;
-        if (frame < at + 12) stamp(id, s, def, lead); // (a picture come late, after a hitch, does not draw what is over)
+        if (!grabs && frame < at + 12) stamp(id, s, def, lead); // (a picture come late, after a hitch, does not draw what is over)
       }
       const round = h.reach < 0.05 || (s.blow.mark === 'ripple' && Math.abs(h.arc[0] - h.arc[1]) >= 330);
       if (round && !blow.ringed && frame >= w0) { // a blow all round it: the ground rolls out from under it

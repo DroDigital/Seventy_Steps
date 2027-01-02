@@ -16,7 +16,7 @@ import { LANDS } from './audio/impact';
 import { GORE_SETTING, type Blood } from './blood';
 import type { Figure } from './figures';
 import type { Rgb } from './palette';
-import { waterOver } from './wading';
+import { waterOver } from '../systems/wet';
 
 /** Lets a material of his show it. */
 export function takesStains(m: THREE.ShaderMaterial): void {

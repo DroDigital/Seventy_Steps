@@ -104,9 +104,12 @@ edge and the doses: `SHORT`), for whoever comes too early, and the cap's bands a
 
 | Ordinary enemies (health bars lost) | Masher | Learner | Adept |
 |---|---|---|---|
-| A lesser one alone | 0.05 to 0.3 | up to 0.2 | up to 0.1 |
-| Three lesser ones together | 0.4 or more | up to 0.75 | up to 0.6 |
-| A greater one alone | 0.3 or more | up to 0.55 | up to 0.4 |
+| A lesser one alone | 0.13 to 0.4 | 0.08 to 0.25 | up to 0.15 |
+| Three lesser ones together | 0.6 or more | 0.4 to 0.85 | up to 0.65 |
+| A greater one alone | 0.4 or more | 0.25 to 0.65 | up to 0.4 |
+
+(Since 2026-12-29, "The land's rebalance" below. Until then 0.05 to 0.3, up to 0.2 and up to 0.1; 0.4 or more, up to 0.75 and up to 0.6; 0.3 or more, up to 0.55 and up to
+0.4. The floors are new: without them the ordinary enemies had sunk to a twentieth of a bar.)
 
 - These are what all of a rank come to together. A dozen fights are few, and any change to the game deals them anew, so one enemy alone may
   stray further (`EACH` and `COMMON_EACH`, `tests/bands.ts`).
@@ -255,6 +258,8 @@ Everybody comes back past the standing of nearly every horror. So what one has p
 - **Three greater ones together** kill whoever stands and fights them, however well: 1.48 (0.63 to 2.85) bars for the adept. That is one to lead away, or to
   leave. No camp, place or room holds three any more (docs/LEVEL_DESIGN.md).
 
+The table above is of 2026-12-28. What they cost since the day after stands in the next section.
+
 ### The road between the bosses
 
 The learner was walked through every camp, guarded place and dungeon room, each from full health with the levels, the cane and the doses a person has there, and
@@ -279,6 +284,89 @@ through the first two regions again as a brand-new character. The bars of health
 
 - **What still kills in the rooms is mostly a fall**, eighteen times in twenty-two: the test player is careless at the edge of a pit, and the pits are as they were.
 - **Arkham stays a step up** for whoever walks in with nothing bought: its ghoul warren, its illegible tomb and the Hound's churchyard are places to come back to.
+
+## The land's rebalance (2026-12-29)
+
+The author: "the damage output of most standard enemies is disproportionately low relative to their established lore, rendering open-world encounters excessively
+simple and not cautious enough for a souls-like", and "a substantial increase in damage output consistent with their respective narratives, provided these
+adjustments maintain overall balance". It stands against two older words of theirs, which hold: the game may not be made hard early on, nor by numbers of enemies
+at one place (2026-12-25, 2026-12-27).
+
+### What was wrong
+
+1. **A blow weighed too little.** A Deep One's three claws together took a fifth of a bar; a moon-beast, which the tale has gorging on slaves, took 6% with a blow.
+2. **It never fell.** Three in four of a lone creature's blows were cut short: the first light blow broke its poise, at any frame of its wind-up, and the second
+   felled it. One who only struck lost a twentieth of a bar, less than one who dodged well.
+3. **And so only packs hurt**, which is the thing the author found frustrating in the places of interest.
+
+### What was done
+
+- **Each creature's damage is set by its tale** (`src/data/entities/lesser.ts`, `greater.ts`; the number each had stands beside it). What tears a grown man apart in
+  its story takes a sixth to a third of a bar with its heaviest blow at the standing (ghast, gnoph-keh, moon-beast, the thing in the cave, wamp); what is as strong
+  as a man, a tenth to a fifth (Deep One, ghoul, cultist); vermin a twentieth, each. Nothing ordinary takes more than 36% with one blow.
+- **The first hours rose least**: the reanimated and the troglodytes by a third to a half, to 8% to 18% a blow, and the university's rats not at all (a dozen of their bites must
+  not fell a newcomer: `tests/standardFoes.test.ts`); the deep realms' own by two thirds and more.
+- **A blow's weight rises with its harm.** What a blow does to his stance, and to a crate, is reckoned from its damage (`src/data/attacks.ts`): a lesser creature's claw that now hurts as a grown
+  man's fist should also shakes him as one would. What a creature's blow must reach to break a crate went up with it (`BREAKS.heavy.lesser`, 30 to 42), so that what broke nothing before breaks nothing now.
+- **Nerve** (`src/data/foeNerve.ts`): the last frames of a wind-up are the creature's own. A light blow there hurts it and wears its poise as ever, but does not take
+  the swing out of it; it reels at the next. A heavy blow, a critical one, a shot, a flask and a parry stop it as they did. How many frames is its tale's to say:
+  the dead feel nothing (16 to 20), a beast in its rage little (14 to 20), a worshipper is a man (8).
+- **Company** (`AI.company`, `src/data/lifeTuning.ts`): a lone lesser hunter waits a quarter less between its blows, and three or more wait two fifths longer each. So
+  one of them alone is something to watch, and a pack rose by a smaller share than a lone one did: about half, where the lone one doubled (each of three strikes less often than it would alone).
+- Bleeding, poison, fire, frost and delirium come on top, from the blows whose tale has them (docs/AFFLICTIONS.md); the figures below hold their hurts.
+
+### Where it came to (health bars lost; twelve fights a figure; vermin left out)
+
+| | Masher | Learner | Adept |
+|---|---|---|---|
+| A lesser one alone, before | 0.09 (0.00 to 0.17) | 0.06 (0.00 to 0.17) | 0.03 (0.00 to 0.07) |
+| A lesser one alone, **now** | **0.18** (0.05 to 0.31) | **0.12** (0.02 to 0.27) | **0.05** (0.00 to 0.14) |
+| Three lesser ones, before | 0.52 (0.19 to 1.01) | 0.40 (0.18 to 0.69) | 0.34 (0.11 to 0.65) |
+| Three lesser ones, **now** | **0.83** (0.32 to 1.69) | **0.63** (0.25 to 1.03) | **0.45** (0.11 to 0.77) |
+| A greater one alone, before | 0.40 (0.11 to 0.95) | 0.30 (0.11 to 0.72) | 0.19 (0.04 to 0.45) |
+| A greater one alone, **now** | **0.56** (0.14 to 1.28) | **0.42** (0.13 to 0.92) | **0.25** (0.07 to 0.58) |
+
+- **Whoever pays attention is not punished**: one who dodges nine in ten loses a twentieth of a bar to a lone creature. One who does not loses twice what they did.
+- Every fight of one against one is won by all three players; three lesser ones together are won by each of them 98 times in 100 and more.
+- The Yithian's and the gug's damage was raised once more after this run (they had come out no harder than before): 70 and 85.
+
+## The horrors again (2027-01-02)
+
+Blades bleed what they cut now, every horror has its strengths and weaknesses, and a grab holds (docs/AFFLICTIONS.md). Each of the three moves a fight's length and its
+harm, so the horrors were measured again and held to the same bands ("provided these adjustments maintain overall balance").
+
+- **What bleeds fell sooner, and what a blade hardly touches stood longer.** A burst of bleeding takes a share of a horror's health, a smaller one each time, and the test players carry the blade
+  cane. So what is flesh has more health now (Lilith 3000 to 3400, the Gorgon 3350 to 4525, the High Priest 6600 to 8250), and what is stone, vapour or not of matter
+  has less (Ghatanothoa 9800 to 7850, the Colour 1300 to 1050, the thing at Zann's window 7450 to 5950, Zkauba 7700 to 6475, the Other Gods 7500 to 6150). Twenty-nine were changed in all; the old numbers
+  stand beside the new ones in `src/data/entities/`.
+- **The Colour mended itself faster than a slow weapon could wound it.** Its healing is 24 a second and not 30 (`COLOUR.heal`, `src/data/bossTuning.ts`).
+- **A horror's grip was a rest for whoever never dodges**: while it holds him it strikes nobody, and the masher won one fight in six by being caught. It bites harder at once and is sooner broken
+  (`HOLD.rank.horror`, `src/data/grips.ts`).
+- **Yig's venom is ended by a dose, and the dose heals in full** (the author's word of 2027-01-02: docs/AFFLICTIONS.md §2), so whoever never dodges won of him once in twelve: his health is 6725
+  (6350) and his damage 53 (51), and they win of him no more.
+- **Bleeding is for whoever strikes often.** A gauge runs off between blows, so that one who strikes and strikes opens wounds, and one who waits for an opening hardly does. Where a horror's health had
+  been raised by it, a careful player who came too early paid: of Wilbur Whateley the adept won 17 in 100 so (58 before). He bleeds as any man does now, and not sooner, with less health and a heavier
+  hand than that first answer gave him (3400 and 76; before 3150 and 66): 56 in 100 of 36 fights, and whoever never dodges wins one in seven at the standing.
+- **The Haunter's fight was mended and not only its numbers.** Once grabs were rare (docs/AFFLICTIONS.md §5), it had nothing left for whoever stood beside it and put out lamp after lamp: a careful
+  player's fight took six minutes, and one who never dodges won every time. It beats its wings at him from the first phase on, at 0.9 of its damage (0.5), which is 58 (68): a minute and a half.
+- **How often each player wins, by ring** (twelve fights with each horror; the band in brackets):
+
+| At its standing | Masher | Learner | Adept |
+|---|---|---|---|
+| First | 5.6% (0 to 6) | 85% (70 to 92) | 99% (90 to 100) |
+| Middle | 4% (0 to 6) | 58% (47 to 72) | 98% (90 to 100) |
+| Deep | 5% (0 to 6) | 68% (45 to 72) | 100% (90 to 100) |
+| Last | 2% (0 to 6) | 57% (30 to 60) | 100% (90 to 100) |
+| **With everything bought** | | | |
+| First | 72% (50 to 85) | 99% (90 to 100) | 100% (95 to 100) |
+| Middle | 60% (33 to 65) | 97% (85 to 100) | 99% (95 to 100) |
+| Deep | 52% (22 to 56) | 98% (85 to 100) | 100% (95 to 100) |
+| Last | 35% (10 to 42) | 98% (80 to 100) | 100% (95 to 100) |
+
+Measured again once the rest was done (the last entry of docs/DECISIONS.md says which eight hit harder for it). On the next journey whoever never dodges wins 3, 4, 3 and 0 in 100 of the
+four rings' fights, and one who knows them 95 and more ([NGPLUS_RESULTS.md](NGPLUS_RESULTS.md)).
+
+Each horror's own figures are in [BALANCE.md](BALANCE.md).
 
 ## Done when
 

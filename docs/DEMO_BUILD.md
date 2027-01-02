@@ -21,6 +21,11 @@ demo: its name, its words, its flame, its smoke, its sound, its flask and its pr
 cut with the oil (`oilsOrOther` in `rules/keep.ts`). None of the demo's foes shuns the light, so the hint that says so (`shy`) is left out as well. `tests/demoContent.test.ts` holds the list to what the demo's people sell, its creatures
 carry and its places hide; `tests/demo/lantern.test.ts` pours each of the five in the demo.
 
+### The weapon oils (2026-12-29)
+
+All five (docs/AFFLICTIONS.md §4) are kept: the demo's lamp traders sell them, and its creatures carry those their tales fit. The afflictions are kept whole with them. Dr. Muñoz's room is as cold as in
+the game; the two snowy realms are not in the demo, so `COLD.realms` (`data/placeAfflictions.ts`) is empty there. `tests/demo/afflictions.test.ts` holds both.
+
 ### The lit doors (2026-12-28)
 
 Of the 21 people shut in (`docs/SIDE_QUESTS.md`) the demo keeps the nine of its two realms, their nine favours and the six things
@@ -48,7 +53,7 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
    `...(__DEMO__ ? [] : [...])`. The bundler folds the condition and drops the side the demo does not use. The declaration is
    `src/demoFlag.d.ts`. Nothing reads it as a runtime lock.
 2. **Pruning.** `demoStrip` (`tools/demo/vitePlugin.ts`) runs `pruneModule` (`tools/demo/prune.ts`) over the modules its rules
-   name. The rules are in `tools/demo/rules/` (449 of them: world 134, creatures 129, story 114, assets 30, render 11, ui 6, oils 25). A rule
+   name. The rules are in `tools/demo/rules/` (455 of them: world 136, creatures 132, story 114, assets 31, render 11, ui 6, oils 25). A rule
    names a table, deletes each entry whose id the demo does not keep, and shakes out what only that entry used. A rule fails
    the build when its table has moved, or when it removes nothing (unless it says `mustRemove: false`), so a refactor that
    moves a table has to move its rule. Vite builds each worker as a bundle of its own, which the page's plugins never see:
@@ -110,7 +115,7 @@ markers name the module.
   `npm run check:demo` in CI, and verify `dist/edition.json` equals `"demo"` in both `desktop/main.js` (`--smoke-test`)
   and `tools/itch_push.mjs`.
 - **The Morgan line about Dunwich** (`src/data/npcs.ts`) is gated out of the demo, so its recording is not shipped either.
-- **Every recorded sound ships** but the motor car's and those of the axe, the cutlass and the rapier (`FULL_SOUNDS` in `tools/demo/assets.ts`): the demo has none of them. The sample sets name their sounds whole, and none of them is part of the story.
+- **Every recorded sound ships** but the motor car's and those of the axe, the cutlass and the rapier (`FULL_SOUNDS` in `tools/demo/assets.ts`): the demo has none of them. The sample sets name their sounds whole, and none of them is part of the story. (So a blow that has a sound of its own name is not looked for by the leak check, which looks for every other blow of a horror the demo has not: `BLOWS` in `leak/catalog.ts`, 2027-01-02.)
 - **The demo's cultist is named "Cultist"** (`DEMO_NAMES` in `pack_art.py`; `src/data/entities/lesser.ts`).
 - **`archives` and `cylinders` are in the engine's words** (`leak/vocabulary.ts`). The full game's dungeon of `archives` is cut
   from the data, but the word is in the Special Elite licence text the demo ships. `cylinders` is a wall item the engine draws
