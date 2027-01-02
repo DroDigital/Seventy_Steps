@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { BLAST, BODY_PUSH, FOOT_RINGS } from '../data/groundSkin';
-import { isCombed, isScan } from '../data/groundScans';
+import { isCombed, isScan, SCAN_ANISOTROPY } from '../data/groundScans';
 import { CAST_JOINTS } from '../data/lanternLook';
 import { FX, LAMP_SHADOWS, LANTERN, LIGHT, LIGHTING, MATERIAL, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
 import { BODY_LIGHT } from '../data/bodyLight';
@@ -271,7 +271,7 @@ export function pairTexture(a: TextureKind, b: TextureKind, seed: number): THREE
   };
   const size = texelsOf(a);
   if (size !== texelsOf(b)) throw new Error(`${key}: two tiles of different sizes`);
-  const tex = crispTexture(key, both(), size, 2 * size);
+  const tex = smooth(crispTexture(key, both(), size, 2 * size)); // (only scans come in pairs)
   textures.set(key, tex);
   pairs.push({ a, b, seed, again: () => (tex.image.data as Uint8Array).set(both()), tex });
   return tex;
@@ -280,6 +280,14 @@ const pairs: { a: TextureKind; b: TextureKind; seed: number; again: () => void; 
 
 /** How a ground hides that it is a tile (shaders/world.ts `bombed`). */
 const bombOf = (organic: boolean | undefined, kind: TextureKind | undefined): number => (organic ? (isCombed(kind) ? 2 : 1) : 0);
+
+/** 2027-01-01: a photographed ground is a photograph, and is read as one: each pixel takes what of it lies under it, between its texels and between its mips, where a painted one is shown texel by texel. */
+function smooth(tex: THREE.DataTexture): THREE.DataTexture {
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.anisotropy = SCAN_ANISOTROPY;
+  return tex;
+}
 
 function crispTexture(name: string, pixels: Uint8Array, width: number, height: number): THREE.DataTexture {
   const tex = new THREE.DataTexture(pixels, width, height);
@@ -293,7 +301,7 @@ function crispTexture(name: string, pixels: Uint8Array, width: number, height: n
   return tex;
 }
 
-/** Shared by kind, seed and treatment. Nearest mip of nearest texel: crisp up close, no moiré far away. */
+/** Shared by kind, seed and treatment. Nearest mip of nearest texel: crisp up close, no moiré far away; a photographed ground's are blended. */
 export function createTexture(kind: TextureKind, seed: number, detail = true): THREE.DataTexture {
   const key = `${kind}:${seed}${detail ? '' : ':plain'}`;
   const cached = textures.get(key);
@@ -306,6 +314,7 @@ export function createTexture(kind: TextureKind, seed: number, detail = true): T
   }
   const size = texelsOf(kind);
   const tex = crispTexture(key, pixels, size, size);
+  if (isScan(kind)) smooth(tex);
   textures.set(key, tex);
   return tex;
 }
@@ -415,13 +424,12 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uHasMap2: { value: o.texture2 && !alike ? 1 : 0 },
       ...(snow && { uSnowRoad: { value: trodden ? 1 : 0 } }),
       uMap3: { value: patches[1] ? pairTexture(patches[0]!, patches[1], o.seed ?? 1) : map(patches[0] ?? o.texture) },
-      uHasMap3: { value: o.texture3 ? 1 : 0 },
       uMap4: { value: map(o.texture4 ?? o.texture) },
       uHasMap4: { value: o.texture4 ? 1 : 0 },
       uMap5: { value: map(o.texture5 ?? o.texture2 ?? o.texture) },
       uHasMap5: { value: o.texture5 ? 1 : 0 },
       uPatchFade: { value: o.patchFade ? 1 : 0 },
-      uPatch: { value: new THREE.Vector4(o.patch?.[0] ?? 0.54, (o.patch?.[1] ?? (patches[1] ? 0.1 : 0.08)) + (patches[1] ? (isCombed(patches[0]) ? 1 : 0) + (isCombed(patches[1]) ? 2 : 0) : 0), patches[1] ? (o.patch?.[2] ?? 0.42) : -2, o.patch?.[3] ?? 0.7) },
+      uPatch: { value: new THREE.Vector4(o.texture3 ? o.patch?.[0] ?? 0.54 : 2, (o.patch?.[1] ?? (patches[1] ? 0.1 : 0.08)) + (patches[1] ? (isCombed(patches[0]) ? 1 : 0) + (isCombed(patches[1]) ? 2 : 0) : 0), patches[1] ? (o.patch?.[2] ?? 0.42) : -2, o.patch?.[3] ?? 0.7) },
       uVary: { value: o.vary ?? 0 },
       uBomb: { value: bombOf(o.bomb, o.texture) },
       ...(o.laid && { uLaid: { value: new THREE.Vector2(bombOf(o.laid.bomb, o.texture2), o.laid.patches) } }),
