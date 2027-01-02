@@ -94,7 +94,15 @@ face, and the fire before him is thinner than before a creature: one plays him, 
 
 In the small signs (13 to 24 px) the same in little: `ui/markArt.ts`.
 
-**The oils**: the steel stays steel, and wears the first stage of what it will cause.
+**The oils**: the steel stays steel, and the oil lies on it as matter of its own, thick here and thin there, toward the low end, worn from the edge by every blow, plainly drying in its last ten seconds.
+
+| Oil | On the steel | Its outline | In the blow | Going |
+|---|---|---|---|---|
+| Leech | a dark wet film in strings, slugs that creep to the hand | drops that hang and fall | strings that part and sag | the point bare first; clots |
+| Aconite | thin milk in runs and beads | beads, then lifted flakes | a veil that curdles | cracks to a pale crust, flakes off |
+| Phosphorus | dabs and runs of wax with a cold greenish-white light | runs of wax, small flames in the wind of a blow, smoke that falls | torn tongues of flame, sparks | gutters, goes brown |
+| Rime | hoar over cold blue metal | needles, all leaning to the point | splinters that hang and glint | needles shrink, melt-water |
+| Moon tree | thin as breath, a light that slides by itself | the blade twice more, 75 and 160 ms late | an edge, and another behind it | the others fade |
 
 ## 5. How it is judged
 

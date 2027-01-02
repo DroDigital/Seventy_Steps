@@ -30,7 +30,9 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **Every horror leaves its mark.** Each of the great ones has blows that make you bleed, burn, freeze, sicken or lose your mind, by what its tale says of it; and each can be made to, by one thing or another. Few of them by all: the
   Colour does not bleed, Doctor Muñoz does not mind the cold, and nothing you carry will madden what has no mind.
 - **Five oils for your weapon.** Leech Oil, Oil of Aconite, Phosphorus Oil, Rime Oil and Moon-Tree Oil, rubbed along the blade with a cloth (H for the next, N to lay it on; on a pad, hold down or left on the cross).
-  For a minute the blade wears it: it glistens, glows or freezes, drips from the point, and leaves it in whatever you strike. Enemies carry them, and some traders sell them.
+  For a minute the blade wears it and leaves it in whatever you strike. Enemies carry them, and some traders sell them.
+- **An oiled blade looks like what it will do.** The steel stays steel, and each oil lies on it as its own stuff. Leech Oil is dark and wet and creeps back toward your hand. Oil of Aconite is a milk that dries to a crust and flakes off. Phosphorus glows a cold, greenish white, smokes, and
+  catches fire as you swing. Rime stands off the blade in needles. Moon-Tree Oil shows you the blade again, a moment late. Your swings draw it through the air and it bursts where they land. It wears off the edge with every blow, and in its last ten seconds you can see that it is going.
 - **Everything has its strengths and weaknesses,** out of the tales: fire for what is wrapped in linen, silver for the dead, something heavy for a crust that cracks. Some have none. The Bestiary shows them once you know a creature.
 - **A grab takes hold of you.** Whatever can seize you now does: it draws you in, holds you by the throat, lifts you, winds about you, swallows you, or pins you to the ground, its palms flat on you and its fingers closed, and yours at
   them. Hammer strike, roll or guard to wrench free, or hold the dodge button down. Torn loose, a lesser enemy reels and is open; held to the end, you are thrown or let fall.
