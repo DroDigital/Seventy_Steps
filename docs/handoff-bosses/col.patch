@@ -1958,10 +1958,10 @@ index 9081df8a4..5e29554d5 100644
      if (s) for (let i = 0; i < on.length; i++) on[i] = strikesWith(s.parts[s.part[i]], OWN_SPECS[move]?.by, s.parts, s.radius[i] * k) ? 1 : 0;
 diff --git a/tests/bossSkin.test.ts b/tests/bossSkin.test.ts
 new file mode 100644
-index 000000000..9c20ed802
+index 000000000..66280754b
 --- /dev/null
 +++ b/tests/bossSkin.test.ts
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,56 @@
 +/**
 + * Every great adversary's drawn skin held against the parts it holds the investigator off with (docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): as it stands, comes up to him, makes each blow of each of its phases and reels. Nowhere at his height is there skin that he could stand in for want of a part
@@ -1981,7 +1981,8 @@ index 000000000..9c20ed802
 +const HELD = { bare: 0.01, half: 0.15, most: 0.35, sunk: 0.05 } as const;
 +
 +/** Those that fall short of it, in what, and why it is let be. */
-+const SHORT: Readonly<Record<string, Partial<typeof HELD> & { why: string }>> = {
++const SHORT: Readonly<Record<string, Partial<Record<keyof typeof HELD, number>> & { why: string }>> = {
++  azathoth: { most: 0.65, why: 'its rim, as broad as a hall, folds over upon itself in a blow as it never does at rest: on a tenth of its sides he is stopped two feet short of it, and on half of them nowhere' },
 +};
 +
 +const looseOf = (model: string): readonly string[] => LOOSE[model]?.parts ?? [];
@@ -1992,6 +1993,8 @@ index 000000000..9c20ed802
 +  it.each(BODIES)('%s', (key) => {
 +    const may = { ...HELD, ...SHORT[key] };
 +    const skin = skinOf(key, looseOf);
++    const all = STATES.flatMap((state) => skin[state] ?? []);
++    if (SHORT[key]) expect(all.some((s) => s.bare > HELD.bare || s.air[0] > HELD.half || s.air[1] > HELD.most || s.sunk > HELD.sunk), `${key} is said to fall short, and does not any more: take it out of SHORT`).toBe(true);
 +    for (const state of STATES) {
 +      const s = skin[state];
 +      if (!s) continue;

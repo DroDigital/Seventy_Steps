@@ -48,3 +48,4 @@ CHANGELOG: "You can no longer walk into a Great One's gown, through Lilith's or 
 - FOUND: parts with capsules but no skin in the mesh (drawn as a form's veils: shunned vapour/creep/mist, shub vapour, ancient_ones nimbus, nyarlathotep screen+legs): the fitter drew the Shunned House's vapour in from .4-.6 to .16 (wrong, it has no mesh there). Mending: veils' own skin into fitter + skinMeasure, or leave those capsules alone
 - cthulhu's bake dies silently (bm.log 'finished' alone): rerun with exit code + rss watch (bo.log, rss.log)
 - veils mended: metSkin() in formRibbons.ts (mesh + veils of parts with capsules and no mesh) used by fitter + skinMeasure; nimbus LOOSE; shunned rebaked (measures s0v/s1v.jsonl: .20 before and after, no exception needed); rebaking ancient_ones, nyarlathotep, then shub
+- hurtShapes all green (t3.log); cthulhu (bm) + yog + whisperer_eldritch + shunned committed. Next: s1v cthulhu/yog, table, docs, audit run, bands b2, pictures, cost

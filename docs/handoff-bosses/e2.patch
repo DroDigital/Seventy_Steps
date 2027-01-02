@@ -3491,7 +3491,7 @@ index 787f8b30d..10c17ce64 100644
    },
    habits: [ // it is never one shape for long: a side of it swells out and sinks in again, the top of it is heaved up and comes round, a few of its feelers feel about them, and the eyes in it roll
 diff --git a/src/data/motion/bosses/shub_niggurath.ts b/src/data/motion/bosses/shub_niggurath.ts
-index 836d9ad52..59421359a 100644
+index 836d9ad52..5418969fa 100644
 --- a/src/data/motion/bosses/shub_niggurath.ts
 +++ b/src/data/motion/bosses/shub_niggurath.ts
 @@ -66,6 +66,15 @@ const lifts = (k: number, deg: number, aside: number, more: More = {}): readonly
@@ -3581,7 +3581,7 @@ index 836d9ad52..59421359a 100644
      ],
      stagger: [{ from: 0, to: 34, does: [...leans(-6, 0, 9, { hold: 0.25 }), streams(0, 0, -4, { hold: 0.2 }), ...[1, 2, 7].flatMap((k) => gapes(k, 24, { from: 0.05, to: 0.8 })), ...splays(12)] }],
      speak: [{ from: 0, to: 120, does: [ // the words come out of one mouth and then another, and all of her is the chest of it
-@@ -220,8 +239,8 @@ export const MOTION: Motion = {
+@@ -220,20 +239,20 @@ export const MOTION: Motion = {
        { at: /^cloud$/, over: 1, does: [...leans(-5, 0, 0, { toward: true, to: 0.7, hold: 0.45 }), ...boils(0.25, { from: 0.14 })] }, // it gives, and from under the place the whole of her boils up
        { at: /^vapour$/, over: 1, does: [ // there was nothing there: it shuts again behind the blade
          { bones: /^bank\d[a-d]$/, turn: [0, 24, 0], hold: 0.4 },
@@ -3590,8 +3590,24 @@ index 836d9ad52..59421359a 100644
 +        { bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [-0.45, -0.3, -0.45], side: 'own', to: 0.45, hold: 0.3 },
 +        { bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [0.24, 0.2, 0.24], side: 'own', from: 0.4 }, ...leans(7, 0, 0, { along: true, to: 0.5, hold: 0.2 }), ...leans(-7, 0, 0, { along: true, from: 0.4, hold: 0.2 }),
        ] },
-       { at: /^horns$/, over: 1, does: [{ bones: /^horn[LR]\d$/, turn: [-9, 0, 0], along: true, side: 'own', hold: 0.35, late: 0.05, to: 0.8 }, { bones: /^top$/, turn: [-5, 9, 0], along: true, hold: 0.4 }] }, // they are torn aside as smoke is, and curl up again
+-      { at: /^horns$/, over: 1, does: [{ bones: /^horn[LR]\d$/, turn: [-9, 0, 0], along: true, side: 'own', hold: 0.35, late: 0.05, to: 0.8 }, { bones: /^top$/, turn: [-5, 9, 0], along: true, hold: 0.4 }] }, // they are torn aside as smoke is, and curl up again
++      { at: /^horns$/, over: 1, does: [{ bones: /^horn[LR]\d$/, turn: [-18, 0, 0], along: true, side: 'own', hold: 0.35, late: 0.05, to: 0.8 }, { bones: /^(mid|top)$/, turn: [-9, 9, 0], along: true, hold: 0.4, late: 0.04 }, ...boils(0.14, { from: 0.1 })] }, // they are torn aside as smoke is, and curl up again
        { at: /^mouths$/, over: 0.95, does: [ // that side of her cries out at once; the others take it up after
+         { bones: /^mid$/, turn: [-3, 4, 0], along: true, hold: 0.4 },
+         { bones: /^top$/, turn: [-5, 7, 0], along: true, hold: 0.4 },
+         ...bleats(1, 34, { to: 0.75, hold: 0.55 }), ...bleats(7, 30, { from: 0.16, to: 0.85 }), ...bleats(2, 30, { from: 0.28, to: 0.92 }), ...bleats(3, 30, { from: 0.36 }), ...bleats(6, 30, { from: 0.4 }), ...bleats(4, 30, { from: 0.48 }), ...bleats(5, 30, { from: 0.44 }),
+       ] },
+       { at: /^belly$/, over: 1.05, does: [ // the bag of it is swung away under her, and she is heaved up off it on all her legs
+-        { bones: /^belly$/, turn: [9, 0, 0], along: true, hold: 0.3, to: 0.6 },
++        { bones: /^belly$/, turn: [18, 0, 0], along: true, hold: 0.3, to: 0.6 },
+         { bones: /^womb$/, turn: [12, 0, 0], along: true, hold: 0.25, from: 0.06, to: 0.7 },
+-        { bones: /^low$/, turn: [0, 0, 0], move: [0, 0.035, 0], side: 'own', hold: 0.45 },
+-        ...leans(6, 0, 0, { toward: true, from: 0.1, hold: 0.4 }),
++        { bones: /^low$/, turn: [0, 0, 0], move: [0, 0.065, -0.02], side: 'own', hold: 0.45 },
++        ...leans(10, 0, 0, { toward: true, from: 0.06, hold: 0.4 }),
+         ...turnsOver(0.8, { from: 0.1 }),
+       ] },
+       { at: /^womb$/, over: 1.2, does: [ // "the All-Mother": she goes down over it, and her roots and her ropes close about it
 @@ -245,15 +264,17 @@ export const MOTION: Motion = {
        { at: /^ropes$/, over: 1, does: [{ bones: /^rope\d_([3-9]|1[01])$/, turn: [0, 9, 0], hold: 0.4, late: 0.02, to: 0.75 }, ...leans(0, 0, 4, { side: 'far', hold: 0.3 })] }, // it writhes; she does not care
        { at: /^roots$/, over: 0.9, does: [...splays(17, { beats: 2 })] }, // they knock together as boughs do
@@ -4041,7 +4057,7 @@ index c6a438dcf..41d580f45 100644
        },
        { // he hobbles off it, all of him over the other
 diff --git a/src/data/motion/bosses/tsathoggua.ts b/src/data/motion/bosses/tsathoggua.ts
-index 09fc2b54e..e9a4e7ae4 100644
+index 09fc2b54e..efe3fe69a 100644
 --- a/src/data/motion/bosses/tsathoggua.ts
 +++ b/src/data/motion/bosses/tsathoggua.ts
 @@ -42,6 +42,12 @@ const quakes = (by: number, beats: number, from: number, to: number): readonly M
@@ -4089,7 +4105,7 @@ index 09fc2b54e..e9a4e7ae4 100644
 +    ],
 +    tsath_gulp: [
 +      { from: 0, to: 28, does: [{ bones: /^(spine|chest)$/, turn: [8, 0, 0], hold: 0.3 }, { bones: /^hips$/, turn: NONE, move: [0, -0.03, 0.02], hold: 0.3 }, puffed(BELLY, -0.22, { hold: 0.35 })] }, // emptied first
-+      { from: 22, to: 82, loose: true, does: [ // then up on stiff arms, and the room goes in at him
++      { from: 22, to: 81, loose: true, does: [ // then up on stiff arms, and the room goes in at him
 +        { bones: /^hips$/, turn: [-8, 0, 0], move: [0, 0.05, -0.03], hold: 0.55 },
 +        { bones: /^head$/, turn: [-13, 0, 0], hold: 0.55 },
 +        { bones: /^jaw$/, turn: [9, 0, 0], beats: 3, hold: 0.6 },
@@ -7009,7 +7025,7 @@ index 7f1a0c449..9dd5fd576 100644
    });
  }
 diff --git a/src/render/models/life/strewn.ts b/src/render/models/life/strewn.ts
-index 712cdd08c..294a14246 100644
+index 712cdd08c..e65700472 100644
 --- a/src/render/models/life/strewn.ts
 +++ b/src/render/models/life/strewn.ts
 @@ -59,6 +59,7 @@ interface Lying {
@@ -7049,33 +7065,35 @@ index 712cdd08c..294a14246 100644
        let up = 0; // how many of them are off the ground
        let [needy, need] = [-1, 1];
        stepped += dt;
-+      const goes = (Math.hypot(left, ahead) + Math.abs(spin) * 0.5 * height) / height; // heights a second, as its arms go over the ground
-+      stiff += ((act ? 0 : smooth(goes / STREWN.stiff.from)) - stiff) * near(STREWN.stiff.takes * root, dt);
++      const brisk = (Math.hypot(left, ahead) + Math.abs(spin) * 0.5 * height) / height; // heights a second, as its arms go over the ground
++      stiff += ((act ? 0 : smooth(brisk / STREWN.stiff.from)) - stiff) * near(STREWN.stiff.takes * root, dt);
        all.forEach((one, i) => {
          const { arm, down, at, vel, to, pace, was, goes, turn } = one;
          const { bones: list, long, reach } = arm;
-@@ -270,7 +275,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+@@ -270,7 +275,8 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
          const sunk = Math.min(0, X[1] - STREWN.deep * height); // (a body that goes down into the ground takes them down with it)
          heights(arm, clip, high);
          for (let j = 0; j <= n; j++) {
 -          one.clear[j] += ((one.alone === j ? STREWN.alone * height : 0) - one.clear[j]) * near(STREWN.settles * root, dt);
-+          one.clear[j] += ((one.alone === j || (!down[j] && Math.hypot(vel[j * 3], vel[j * 3 + 2]) > STREWN.sweeps * height) ? STREWN.alone * height : 0) - one.clear[j]) * near(STREWN.settles * root, dt);
++          const sweeps = !down[j] && Math.hypot(vel[j * 3], vel[j * 3 + 2]) > STREWN.sweeps * height;
++          one.clear[j] += ((one.alone === j || sweeps ? STREWN.alone * height : 0) - one.clear[j]) * near(STREWN.settles * root, dt);
            over[j] = arm.over[j] + sunk;
            high[j] = Math.max(0, high[j] - sunk);
          }
-@@ -427,10 +432,22 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+@@ -427,10 +433,23 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
            pulled(at, vel, pace, o, 1, 1, by, lands[j], soon, dt); // (it is picked up, and is let down, whatever way it goes over the ground)
            X[o + 1] = Math.max(X[o + 1], over[j] + one.clear[j]);
          }
 +        for (let j = 1; j <= n; j++) one.free[j] = down[j] ? 0 : one.free[j] + (1 - one.free[j]) * near(STREWN.stiff.takes * root, dt);
-+        // (flesh is stiff: where one joint of it is off its clip's place, those next to it are as well)
-+        if (live && stiff * calm > 0.01) for (let pass = 0; pass < STREWN.stiff.passes; pass++) for (let j = 1; j <= n; j++) {
++        // flesh is stiff: where one joint of it is off its clip's place, those next to it are as well. Each is laid ahead, and pulled there, by itself; without this an arm goes in zigzags (2027-01-02)
++        const much = STREWN.stiff.much * stiff * calm;
++        for (let pass = 0; much > 1e-3 && live && pass < STREWN.stiff.passes; pass++) for (let j = 1; j <= n; j++) {
 +          if (down[j]) continue;
 +          const o = j * 3;
-+          const b = j < n ? o + 3 : o - 3;
++          const beyond = j < n ? o + 3 : o - 3; // (its end goes as the joint before it)
 +          for (let c = 0; c < 3; c += 2) {
-+            const off = j < n ? 0.5 * (X[o - 3 + c] - T[o - 3 + c] + X[b + c] - T[b + c]) : X[b + c] - T[b + c];
-+            X[o + c] += (T[o + c] + off - X[o + c]) * STREWN.stiff.much * one.free[j] * stiff * calm;
++            const off = 0.5 * (X[o - 3 + c] - T[o - 3 + c] + X[beyond + c] - T[beyond + c]);
++            X[o + c] += (T[o + c] + off - X[o + c]) * much * one.free[j];
 +          }
 +        }
 +        for (let j = 0; j <= n; j++) floor[j] = over[j] + (down[j] ? 0 : one.clear[j]);
@@ -7858,32 +7876,39 @@ index 000000000..99ec4be7d
 +    }
 +  });
 +});
-diff --git a/tests/zzTip.test.ts b/tests/zzTip.test.ts
-new file mode 100644
-index 000000000..e5b7011d5
---- /dev/null
-+++ b/tests/zzTip.test.ts
-@@ -0,0 +1,20 @@
-+import { it } from 'vitest';
-+import { writeFileSync } from 'node:fs';
-+import { living, sharpest } from '/home/user/ss_e2/tests/lifeRig';
-+import { deeds } from '/home/user/ss_e2/tests/lifeDeeds';
-+import { armsOf } from '/home/user/ss_e2/src/render/models/life/strewnArm';
-+it('x', () => {
-+  const l = living('ghatanothoa');
-+  const arms = armsOf(l.model, l.motion.strewn!);
-+  const links = arms.flatMap((a) => a.bones);
-+  const out: string[] = [];
-+  for (const [name, ticks] of deeds(l, 'ghatanothoa')) {
-+    const { much, bone, at } = sharpest(l, ticks, links);
-+    if (much < 50) continue;
-+    out.push(`${name} ${bone}@${at} ${much.toFixed(0)}`);
-+    if (out.length > 1) continue;
-+    const arm = arms.find((a) => a.bones.some((b) => l.model.bones[b]!.name === bone))!;
-+    for (let k = Math.max(0, at - 4); k < at + 3; k++) out.push(`  ${k} ` + arm.bones.map((b) => [0, 1, 2].map((c) => (100 * ticks[k]!.p[b * 3 + c]! / l.model.height).toFixed(1)).join(',')).join(' ') );
-+  }
-+  writeFileSync('/tmp/claude-0/s/943920240105/scratchpad/end/tip.txt', out.join('\n'));
-+});
+diff --git a/tests/bossStrewn.test.ts b/tests/bossStrewn.test.ts
+index 2e593f723..8d569c179 100644
+--- a/tests/bossStrewn.test.ts
++++ b/tests/bossStrewn.test.ts
+@@ -90,6 +90,28 @@ describe('the arms a mass has strewn about itself', () => {
+     expect(deep!.much, deep!.where).toBeLessThan(0.003);
+   });
+ 
++  it.each(STREWN)('of %s are bent as its clip bends them while it goes and comes round, and not in zigzags', (id) => {
++    /** How much one joint of an arm is bent the other way than the one before it, degrees, as one looks down on it: the worst of each arm, and of them all the mean. */
++    const kinks = (alive: boolean): Map<string, number> => {
++      const l = living(id, alive);
++      const arms = armsOf(l.model, l.motion.strewn!);
++      const all = new Map<string, number>();
++      for (const [name, ticks] of deeds(l, id)) {
++        if (name === 'stopping') break; // (he goes by then, and has gone round)
++        const each = ticks.filter((_, k) => k >= 40 && k % 5 === 0).flatMap((t) => arms.map((arm) => {
++          const at = jointsOf(arm, t);
++          const ways = at.slice(1).map((to, j) => Math.atan2(to[0]! - at[j]![0]!, to[2]! - at[j]![2]!));
++          const bends = ways.slice(1).map((way, j) => Math.atan2(Math.sin(way - ways[j]!), Math.cos(way - ways[j]!)));
++          return Math.max(...bends.slice(1).map((bend, j) => Math.abs(bend - bends[j]!))) * (180 / Math.PI);
++        }));
++        all.set(name, each.reduce((sum, kink) => sum + kink, 0) / each.length);
++      }
++      return all;
++    };
++    const [now, clips] = [kinks(true), kinks(false)];
++    for (const name of ['going ahead', 'going round who it faces']) expect(now.get(name)!, name).toBeLessThan(1.5 * clips.get(name)!);
++  });
++
+   it.each(STREWN)('of %s feel about them when it only sits there, one at a time and never all', (id) => {
+     const l = living(id);
+     const arms = armsOf(l.model, l.motion.strewn!);
 diff --git a/tools/motion/play.mjs b/tools/motion/play.mjs
 index 201a9a325..07547dfca 100644
 --- a/tools/motion/play.mjs
