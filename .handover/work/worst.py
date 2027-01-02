@@ -24,7 +24,7 @@ def body(path):
     meta,blob=s7m.unpack(open(path,'rb').read()); lv=wear.level(meta,blob,0,0.0); uv=lv['uv'].astype(float).copy(); uv[:,1]=1-uv[:,1]; T=np.asarray(lv['tris'],int); img=pages_of(meta,blob,'base')[...,:3].astype(np.float32) if meta.get('sheet') else None
     return path,uv,T,img,np.asarray(lv['pos'],float),meta
 def shot(b,Q,r):
-    path,uv,T,img,P0,meta=b; at=np.array(r['at']); far=max(1.6,2.1*r['side'],.35*H if H<3 else 0); y=np.radians(r['yaw']); eye=at+far*np.array([np.sin(-y)*-1*-1,0.22,np.cos(y)]) if False else at+far*np.array([-np.sin(y),0.2,np.cos(y)])
+    path,uv,T,img,P0,meta=b; at=np.array(r['at']); far=max(min(1.6,1.1*H+.3),2.1*r['side'],.35*H if H<3 else 0); y=np.radians(r['yaw']); eye=at+far*np.array([np.sin(-y)*-1*-1,0.22,np.cos(y)]) if False else at+far*np.array([-np.sin(y),0.2,np.cos(y)])
     f=at-eye; f/=np.linalg.norm(f); rt=np.cross(f,[0,1,0]); rt/=np.linalg.norm(rt); up=np.cross(rt,f); k=h/2/np.tan(np.radians(56)/2); dd=Q-eye; z=dd@f; iz=np.where(z>0.1,1/np.maximum(z,0.1),-1); sx,sy=h/2+dd@rt*k*np.maximum(iz,0),h/2-dd@up*k*np.maximum(iz,0)
     o=np.full((h,h,3),58,np.float32); zb=np.zeros((h,h)); ids=np.full((h,h),-1,np.int32); N=np.cross(Q[T[:,1]]-Q[T[:,0]],Q[T[:,2]]-Q[T[:,0]]); N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9); sh=(0.62+0.38*np.clip(-(N@f),0,1))[:,None]
     paint(sx,sy,iz,T,uv[T],img,np.repeat(sh,3,1),0,o,zb,ids); on=ids>=0; o[on]*=np.repeat(sh,3,1)[ids[on]]*1.35; return o

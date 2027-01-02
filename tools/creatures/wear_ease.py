@@ -8,9 +8,10 @@ the body as it takes. Nothing that is not drawn out changes: a head, a hand and 
 
 What lies on the skin goes with it: a tooth, a claw or a buckle, all of it on the same bones, takes what the skin about its root has come to (the game blends
 turns as turns: shaders/skin.ts, so it stays as stiff as it was); a coat over a shirt is held to what it lies on. The further levels take what the nearest
-came to. Only the weights are written, in their places in the file: a model is eased once, and says so (`eased` in its meta).
+came to. Only the weights are written, in their places in the file: a model is eased once, and says so (`eased` in its meta); `--again` after it was given
+other clips (reclip.py), for what those draw out.
 
-    python3 -I tools/creatures/wear_ease.py <id> [more ids] [--from dir] [--out dir]     models that wear their pictures, in place or from one place to another
+    python3 -I tools/creatures/wear_ease.py <id> [more ids] [--again] [--from dir] [--out dir]     models that wear their pictures, in place or to another place
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ import repaint  # noqa: E402
 import s7m  # noqa: E402
 
 GIVES = 1.45  # an edge may be drawn out so many times: less is not seen
-ROUNDS = 30  # times the clips are gone through, at the most
+ROUNDS = 48  # times the clips are gone through, at the most
 ALL = 6  # and every pose of them in one of so many; in the others, those alone that drew some edge out the furthest
 GROWS = 1.6  # how sharply an edge drawn out further than that holds its ends together in the next round
 LOOSE, FAST = 1e-3, 3e3  # how little and how much the ends of an edge may be held together, against their own weights
@@ -48,7 +49,9 @@ UNDER = -0.03  # of its height: what a clip has sunk so far under the ground is 
 EVERY = 18  # frames between two looks at a clip
 TOUCH = 0.012  # of its height: so near another piece a piece lies on it,
 ALIKE = 0.15  # if no bone has more than so much more of the one than of the other
-SMALL = 0.07  # of its height: a stiff piece no larger goes with the skin it stands in; the skin stays with one that is larger
+SMALL = 0.03  # of its height: a stiff piece no larger (a tooth, a button) goes with the skin it stands in; the skin stays with one that is larger (a hand of wax)
+LOST = 0.002  # of the whole skin: so much less than that a body may keep
+KEEPS, ENDS = 0.5, 0.9  # how much of the skin that was a bone's own stays its own; and of a limb's end: a hand goes where it is sent
 LEAST = 0.012  # the least share of a bone that is kept
 NEAR = 6  # places of the nearest level a place of a further one goes by
 
@@ -100,6 +103,17 @@ def _spring(c, i, j, n):
     off = coo_matrix((c, (i, j)), (n, n)).tocsr()
     off = off + off.T
     return diags(np.asarray(off.sum(1)).ravel()) - off
+
+
+def ends(meta, was, area):
+    """Which bones are the end of a limb: those past which there is less skin than they have themselves."""
+    own = (was * area[:, None]).sum(0)
+    past = np.zeros(len(own))
+    for i in range(len(own) - 1, -1, -1):
+        p = meta['bones'][i]['parent']
+        if p >= 0:
+            past[p] += past[i] + own[i]
+    return past < own
 
 
 class Skin:
@@ -182,11 +196,15 @@ class Skin:
         weights[goes] /= weights[goes].sum(1, keepdims=True)
         return weights
 
-    def eased(self, ways):
-        """The weights it comes to, and how far its edges were and are drawn out."""
+    def eased(self, ways, end):
+        """The weights it comes to, and how far its edges were and are drawn out. `end`: which bones are the end of a limb."""
         n, e = len(self.p), self.edges
         own = np.maximum(self.area, 0.02 * self.area.mean()) / (OWN * self.height) ** 2
         own[self.held] *= 1e6
+        whose = self.was.argmax(1)
+        theirs = np.where(whose[:, None] == np.arange(len(end)), self.was * self.area[:, None], 0.0)  # what skin is a bone's own, and how much so
+        least_of = np.where(end, ENDS, KEEPS) * theirs.sum(0)
+        kept = lambda w: (np.minimum(w / np.maximum(self.was, 1e-9), 1.0) * theirs).sum(0)  # noqa: E731
         even = _spring(EVEN * self.across, e[:, 0], e[:, 1], n)
         hold, weights = np.full(len(e), LOOSE), self.was.copy()
         now, which = self.drawn(weights, ways)
@@ -196,7 +214,8 @@ class Skin:
                 if turn:
                     now, which = self.drawn(weights, ways)
                 worse = float((self.long * self.across.clip(0, 1) * np.maximum(now / GIVES - 1, 0) ** 2).sum())
-                if worse < least:
+                lost = float(np.maximum(least_of - kept(weights), 0.0).sum() / self.area.sum())
+                if worse < least and lost < LOST:
                     best, least = weights, worse
                 if now.max() <= GIVES:
                     break
@@ -211,6 +230,7 @@ class Skin:
             change[:, some] = splu((diags(own) + pull + even).tocsc()).solve(due[:, some])
             weights = self.was + change
             weights = self.ridden(np.clip(weights, 0.0, None))
+            own = own * np.where(kept(weights) < least_of, 2.5, 1.0)[whose]
             now, _ = self.drawn(weights, hard)
         return best, before, self.drawn(best, ways)[0]
 
@@ -239,15 +259,15 @@ def carried(skin, change, lod, bones):
     return w / w.sum(1, keepdims=True)
 
 
-def ease(raw):
+def ease(raw, again=False):
     """A model's bytes with its skin eased, and what there is to say of it."""
     meta, blob = s7m.unpack(raw)
-    if meta.get('eased') or not meta['clips'] or not meta['lods'] or 'globes' in meta:
+    if (meta.get('eased') and not again) or not meta['clips'] or not meta['lods'] or 'globes' in meta:
         return raw, 'as it was'
     b, bones, ways = bytearray(bytes(blob)), len(meta['bones']), poses(meta, blob)
     lods = [repaint.level({**meta, 'lods': [l]}, blob, 0.0) for l in meta['lods']]
     skin = Skin(lods[0], meta['height'], bones)
-    weights, before, after = skin.eased(ways)
+    weights, before, after = skin.eased(ways, ends(meta, skin.was, skin.area))
     for k, (at, lod) in enumerate(zip(meta['lods'], lods)):
         bi, bw = four(weights[skin.of] if k == 0 else carried(skin, weights - skin.was, lod, bones))
         changed = np.abs(weights - skin.was).max(1)[skin.of] > LEAST if k == 0 else np.ones(len(bi), bool)
@@ -271,11 +291,13 @@ def main():
             i = args.index(flag)
             places[flag] = args[i + 1]
             del args[i:i + 2]
+    again = '--again' in args
+    args = [a for a in args if a != '--again']
     source = places.get('--from', repaint.MODELS)
     for name in args:
         began, path = time.time(), os.path.join(source, f'{name}.s7m')
         was = open(path, 'rb').read()
-        now, said = ease(was)
+        now, said = ease(was, again)
         out = os.path.join(places.get('--out', source), f'{name}.s7m')
         with open(out + '.new', 'wb') as f:
             f.write(now)
