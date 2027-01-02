@@ -11,6 +11,7 @@
  *      same shares, and by the same morphs. So a hem's follow its cloth, and a slime's its swelling. One that the skin bends away from in other poses is made shorter, thinner, or not
  *      at all.
  * The model is the one the game has once it is loaded, its skin put right (render/models/skinStray.ts): in its file a tail may still hang in part on a thigh.
+ * A part that is drawn as veils and has no mesh is met as its veils lie (render/models/formRibbons.ts `metSkin`): the Shunned House's vapour.
  * What hangs loose and hides nobody (a sash, a strand, a sheet of paper) is left as it is: data/hurt/policy.ts `LOOSE`.
  */
 
@@ -244,8 +245,8 @@ const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
  * own posing. Answers a `HurtBody` (src/data/hurt/shape.ts).
  */
 export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) {
-  const { boneMatrices, createPose, createScratch, sampleClip, morphOffsets, pointOn, layCapsules, swellOf } = api;
-  const lod = model.lods[0];
+  const { boneMatrices, createPose, createScratch, sampleClip, morphOffsets, pointOn, layCapsules, swellOf, metSkin } = api;
+  const lod = metSkin(model);
   const bones = model.bones.length;
   let top = BLADE + OVER;
   const wide = (Math.max(model.box[3] - model.box[0], model.box[5] - model.box[2]) + 2) * 1.2;
@@ -265,7 +266,11 @@ export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) 
   const mm = (v) => Math.round(v * 1000) / 1000;
 
   // The poses he may meet it in, and its skin in each.
-  const morphs = morphOffsets(model, 0);
+  const morphs = morphOffsets(model, 0).map((moves) => { // (a veil has none)
+    const all = new Float32Array(lod.verts * 3);
+    all.set(moves);
+    return all;
+  });
   const pose = createPose(bones);
   const scratch = createScratch(bones);
   const frames = clips.reduce((sum, clip) => sum + (clip.loop ? 0 : clip.frames), 0);

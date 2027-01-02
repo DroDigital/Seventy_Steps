@@ -24,6 +24,7 @@ export const CAPSULE_MODELS: Readonly<Record<string, string>> = {
  */
 export const LOOSE: Readonly<Record<string, { parts: readonly string[]; why: string }>> = __DEMO__ ? {} : {
   great_ones: { parts: ['sash', 'hair', 'halo'], why: 'a girdle\'s two ends, locks that stream behind her, and a ring of gold over his head: her gown and her mantle are her body' },
+  ancient_ones: { parts: ['nimbus'], why: 'a ring of light about each head' },
   zann_window_thing: { parts: ['pages', 'bow'], why: 'sheets of music that the night wind blows about the room, and a fiddler\'s bow' },
   yog_sothoth: { parts: ['echo', 'ring'], why: 'the light his globes leave where they were, and the rim of the gate' },
   hastur: { parts: ['sign'], why: 'the Yellow Sign, which is light' },

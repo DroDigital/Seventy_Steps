@@ -1,6 +1,6 @@
 /**
  * How a great adversary's parts, as the investigator is held off by them (docs/BOSS_SOLID.md), lie in the skin that is drawn: how much of the skin he could stand in, for no part is
- * beneath it, and how much air there is before it where he is stopped. The skin is the model's own, posed as the picture poses it (render/models/livingBodies.ts), each of its faces at
+ * beneath it, and how much air there is before it where he is stopped. The skin is the model's own, its mesh and the veils that are a part's only skin (render/models/formRibbons.ts `metSkin`), posed as the picture poses it (render/models/livingBodies.ts), each of its faces at
  * his height looked at in places a hand apart; the parts are asked of the simulation. It knows nothing of how the parts were made (tools/creatures/body_fit.mjs).
  * tests/bossSkin.test.ts holds every horror to it.
  */
@@ -8,6 +8,7 @@
 import { emptyInput } from '../src/core/input';
 import { PLAYER } from '../src/data/tuning';
 import { createScratch, type PoseScratch } from '../src/render/models/modelPose';
+import { metSkin, type MetSkin } from '../src/render/models/formRibbons';
 import type { CreatureModel } from '../src/render/models/modelFormat';
 import { morphOffsets } from '../src/render/models/modelMorphs';
 import { showBody, unseenOf } from '../src/render/models/modelShows';
@@ -69,15 +70,14 @@ function gapOf(c: Float32Array, o: number, x: number, y: number, z: number, cut:
 }
 
 /** One body's skin, posed again and again. */
-interface Posed { scratch: PoseScratch; mats: Float32Array; at: Float32Array; morphs: readonly Float32Array[]; unseen: ReturnType<typeof unseenOf>; shown: Float32Array }
+interface Posed { lod: MetSkin; scratch: PoseScratch; mats: Float32Array; at: Float32Array; morphs: readonly Float32Array[]; unseen: ReturnType<typeof unseenOf>; shown: Float32Array }
 
-/** Every vertex of `m` where its bones and its morphs have it. */
-function lay(m: CreatureModel, morph: ArrayLike<number>, { mats: M, at, morphs }: Posed): void {
-  const lod = m.lods[0];
+/** Every vertex of a skin where its bones and its morphs have it. */
+function lay(morph: ArrayLike<number>, { lod, mats: M, at, morphs }: Posed): void {
   const on = [...morphs.keys()].filter((i) => morph[i]);
   for (let v = 0; v < lod.verts; v++) {
     let [x, y, z] = [lod.pos[v * 3], lod.pos[v * 3 + 1], lod.pos[v * 3 + 2]];
-    for (const i of on) {
+    if (v < (morphs[0]?.length ?? 0) / 3) for (const i of on) { // (a veil has none)
       x += morphs[i][v * 3] * morph[i];
       y += morphs[i][v * 3 + 1] * morph[i];
       z += morphs[i][v * 3 + 2] * morph[i];
@@ -117,14 +117,15 @@ export function skinOf(key: string, looseOf: (model: string) => readonly string[
     if (!body) return;
     const m = body.model;
     const loose = looseOf(m.id);
-    const lod = m.lods[0];
     let p = posed.get(m);
     if (!p) {
       const bones = m.bones.length;
-      posed.set(m, (p = { scratch: createScratch(bones), mats: new Float32Array(bones * 12), at: new Float32Array(lod.verts * 3), morphs: morphOffsets(m, 0), unseen: unseenOf(m), shown: new Float32Array(m.parts.length) }));
+      const lod = metSkin(m);
+      posed.set(m, (p = { lod, scratch: createScratch(bones), mats: new Float32Array(bones * 12), at: new Float32Array(lod.verts * 3), morphs: morphOffsets(m, 0), unseen: unseenOf(m), shown: new Float32Array(m.parts.length) }));
     }
     body.lay(at.x, at.y, at.z, p.scratch, p.mats);
-    lay(m, body.pose.morph, p);
+    lay(body.pose.morph, p);
+    const { lod } = p;
     const { state: playing } = body.player;
     if (p.unseen) showBody(p.unseen, p.shown, [playing, playing.act], Infinity, 0);
     const shown = (part: number): boolean => !p.unseen?.hidden[part] || p.shown[part] >= SEEN;

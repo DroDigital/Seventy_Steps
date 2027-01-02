@@ -63,6 +63,7 @@ try {
   const { clipBase, clipStage } = await server.ssrLoadModule('/src/data/modelStages.ts');
   const { bodyCapsules, layCapsules, swellOf } = await server.ssrLoadModule('/src/render/models/bodyCapsules.ts');
   const { morphOffsets } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
+  const { metSkin } = await server.ssrLoadModule('/src/render/models/formRibbons.ts');
   const { ownLimb } = await server.ssrLoadModule('/src/data/solidTuning.ts');
   const great = await greatOnes(server);
   const { ZONES } = await server.ssrLoadModule('/src/data/bossTuning.ts');
@@ -84,7 +85,7 @@ try {
     const Q = head.q;
     const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clipBase(clip.name)));
     const body = great.has(id) ? fitBody({
-      model, own: bodyCapsules(model, { slim: {}, fit: [], limbs: [] }), clips: used, skip: (part) => (LOOSE[id]?.parts.includes(part) ?? false) || seldom(part), limb: ownLimb, api: { ...posing, morphOffsets, layCapsules, swellOf }, log: console.log,
+      model, own: bodyCapsules(model, { slim: {}, fit: [], limbs: [] }), clips: used, skip: (part) => (LOOSE[id]?.parts.includes(part) ?? false) || seldom(part), limb: ownLimb, api: { ...posing, morphOffsets, layCapsules, swellOf, metSkin }, log: console.log,
     }) : undefined;
     const caps = bodyCapsules(model, body);
     const many = caps.part.length;
