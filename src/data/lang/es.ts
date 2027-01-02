@@ -2,6 +2,7 @@
 
 import type { Key } from './en';
 import { ES_KEEPSAKES } from './keepsakes/es';
+import { ES_AILS } from './ails/es';
 import { ES_COOP } from './coop/es';
 import { ES_LOOT } from './loot/es';
 import { ES_OILS } from './oils/es';
@@ -467,7 +468,7 @@ export const ES: Readonly<Record<Key, string>> = {
   'hint.transfer': "En un Signo Arcano, abre Armas y elige Trasladar refuerzo. Trasladar niveles cuesta Ecos y puede requerir fragmentos. El refuerzo directo usa piedras estelares o fragmentos.",
   'hint.gun': "{shoot} dispara el revólver. Admite seis balas, y {reload} lo recarga con las que llevas de repuesto. Golpea más fuerte de cerca, pierde fuerza con la distancia y falla los blancos pequeños de lejos. Hay balas en cajas por el sueño y las venden los mercaderes.",
   'hint.silver': "Las balas de plata valen lo que el plomo, y mucho más contra lo que fue un hombre y ya no lo es: necrófagos, muertos alzados, brujas y hechiceros que no quisieron morir. El Bestiario nombra lo que la plata hiere. Pulsa {reload} con el tambor lleno para cambiar el plomo por plata, y otra vez para volver al plomo.",
-  'hint.oil': "{throw} lanza un frasco de aceite de lámpara; estalla y arde donde cae. Fija primero el objetivo para lanzarlo a un enemigo.",
+  'hint.oil': "{throw} lanza un frasco de aceite de lámpara; estalla y arde donde cae, y también te quema a ti si te quedas en él. Fija primero el objetivo para lanzarlo a un enemigo.",
   'hint.salts': "Una sal colorea el aceite de lámpara al arder y cambia lo que hace. {salt} elige una para el próximo frasco, luego la siguiente y, tras la última, el aceite solo. Cada una arde del color de sus cristales: lanza una para saber qué más hace.",
   'hint.grab': "Ninguna guardia detiene un agarre. Fíjate en cuándo un enemigo se estira para atraparte y rueda para evitarlo ({dodge}).",
   'hint.unmoored': "A la deriva, infliges menos daño, recibes más daño, recuperas aguante más despacio y pierdes salud poco a poco. Toma láudano ({item}), busca una lámpara o un fuego, o descansa para recobrar la calma. Tu farol se apaga mientras estás a la deriva y vuelve a encenderse cuando te recuperas.",
@@ -530,5 +531,6 @@ export const ES: Readonly<Record<Key, string>> = {
   ...ES_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...ES_COOP, // local co-op's words (2026-11-30)
   ...ES_LOOT, // what the foes leave (2026-12-28)
+  ...ES_AILS, // the afflictions, the weapon oils and the holds (2026-12-29)
   ...ES_OILS, // the lantern and its oils (2026-12-28)
 };

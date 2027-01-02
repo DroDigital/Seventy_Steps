@@ -5,7 +5,7 @@ import type { StoryTable } from '..';
 export const DE_WARES: StoryTable = {
   oil: {
     "Flask of lamp oil": "Flasche Lampenöl",
-    "In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands.": "In einer Arzneiflasche, mit einem Lappen verstopft. Geworfen ({throw}) zerplatzt sie und brennt, wo sie landet.",
+    "In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands, and it burns whoever stands in it, you as well.": "In einer Arzneiflasche, mit einem Lappen verstopft. Geworfen ({throw}) zerplatzt sie und brennt, wo sie landet, und verbrennt jeden, der darin steht, auch euch.",
   },
   copper: {
     "Blue crystals": "Blaue Kristalle",
@@ -42,6 +42,26 @@ export const DE_WARES: StoryTable = {
   dothur: {
     "Dark red oil": "Dunkelrotes Öl",
     "In a jar of a glass no one blows any more, sealed with the head of a king whose name has worn away. {oil} chooses what goes in the lantern, {pour} pours it in.": "In einem Krug aus Glas, wie es niemand mehr bläst, versiegelt mit dem Haupt eines Königs, dessen Name abgeschliffen ist. {oil} wählt, was in die Laterne kommt, {pour} gießt es ein.",
+  },
+  leech: {
+    "Leech Oil": "Blutegelöl",
+    "An oil that leeches were steeped in. Rubbed along a blade ({coat}), it keeps what the blade opens from closing, and in the end it pours. {nextCoat} chooses among the oils.": "Ein Öl, in dem Blutegel eingelegt waren. Auf eine Klinge gestrichen ({coat}) lässt es nicht mehr heilen, was die Klinge öffnet, und am Ende strömt es. {nextCoat} wählt unter den Ölen.",
+  },
+  aconite: {
+    "Oil of Aconite": "Eisenhutöl",
+    "Wolfsbane root in oil; a drop of it numbs the tongue. On a blade ({coat}) it is slow and sure, in whatever has blood for it to work in. {nextCoat} chooses among the oils.": "Eisenhutwurzel in Öl; ein Tropfen davon betäubt die Zunge. Auf einer Klinge ({coat}) wirkt es langsam und sicher, in allem, was Blut hat. {nextCoat} wählt unter den Ölen.",
+  },
+  phosphorus: {
+    "Phosphorus Oil": "Phosphoröl",
+    "It shines in the dark, and takes fire where it is rubbed. A blade wet with it ({coat}) sets what it strikes alight. {nextCoat} chooses among the oils.": "Es leuchtet im Dunkeln und fängt Feuer, wo man es reibt. Eine Klinge, die davon nass ist ({coat}), setzt in Brand, was sie trifft. {nextCoat} wählt unter den Ölen.",
+  },
+  rime: {
+    "Rime Oil": "Reiföl",
+    "The brine of a cooling engine, thickened, out of a house in New York whose lodger has no more need of it. A blade wet with it ({coat}) chills to the bone: what freezes is slow, and takes every blow the worse. {nextCoat} chooses among the oils.": "Die Sole einer Kältemaschine, eingedickt, aus einem Haus in New York, dessen Mieter sie nicht mehr braucht. Eine Klinge, die davon nass ist ({coat}), kühlt bis auf die Knochen: Was erfriert, ist langsam, und jeder Hieb trifft es härter. {nextCoat} wählt unter den Ölen.",
+  },
+  moontree: {
+    "Moon-Tree Oil": "Mondbaumöl",
+    "Pressed from the haunted tree whose sap the zoogs ferment. A blade wet with it ({coat}) turns the mind of what it strikes, which stands reeling, open to you. {nextCoat} chooses among the oils.": "Gepresst aus dem Spukbaum, dessen Saft die Zoogs vergären. Eine Klinge, die davon nass ist ({coat}), verdreht dem, was sie trifft, den Verstand; es steht taumelnd da, offen für euch. {nextCoat} wählt unter den Ölen.",
   },
   rounds: {
     "Box of cartridges": "Schachtel Patronen",

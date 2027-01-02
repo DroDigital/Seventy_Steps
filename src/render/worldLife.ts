@@ -8,6 +8,8 @@
 import type { Entity } from '../core/ecs';
 import type * as THREE from 'three';
 import type { Game } from '../systems/components';
+import { engagedFights } from '../systems/bossFight';
+import { phaseOf } from '../systems/clock';
 import { madnessOf } from '../systems/sanity';
 import { seaChopNow } from '../systems/seaChop';
 import { openPlace } from '../world/gloom';
@@ -58,7 +60,8 @@ import { createDragTentacle } from './dragTentacle';
 import { createSplashFx } from './splashFx';
 import { createWading } from './wading';
 import { worldUniforms } from './worldMaterial';
-import { createTentacles } from './tentacles';
+import { createSeaSights } from './seaSights';
+import { overcastOf } from './horizonGlow';
 import { createWayFx } from './wayFx';
 import { createWonders, type Wonders } from './wonders';
 import { createVigilMarks } from './vigilMarks';
@@ -70,6 +73,8 @@ import type { Skyline } from './skyline';
 import type { WorldLights } from './worldLights';
 import type { SpriteAtlas } from './sprites/atlas';
 import { createCryptFx } from './yaddithGho/cryptFx';
+import { createGulf } from './gulf';
+import { GULF } from '../data/gulf';
 
 export interface WorldLife {
   /** Each drawn frame, once the night's light is set; `enclosed`: under a dungeon's roof; `alpha`: how far the picture is from the last step to the next, as the bodies are drawn at it. */
@@ -90,14 +95,17 @@ export interface LifeParts {
   skyline: Skyline; // the far silhouettes, given a false one by a failing mind (round 26)
   particles: Particles; // dust and grit (round 26: what a colossus throws up)
   lights: WorldLights; // the fires that give off smoke and embers (round 79)
+  cap: () => number; // how much of what a failing mind does may be shown (Settings: FX intensity, reduced motion)
   ground: GroundFx; // the marks on the ground, where a bolt of lightning leaves its scar and a ring of light warns of it (round 52)
   beams: Beams; // whose ribbons draw a bolt of lightning
   creatures: { presence: BossPresence; painted: ReadonlyMap<Entity, number>; figure(id: Entity): { bottom: number; top: number } | undefined }; // a horror's phase and voice, and where its painted body stands (round 83: its aura and footfalls)
 }
 
 export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, parts: LifeParts): WorldLife {
-  const fauna = createFauna(scene, g, (voice, at, who) => audio.cry(voice, at, 1, who));
+  const splash = createSplashFx(g, parts.particles); // round 55: what the water throws up as the investigator goes in (2027-01-01: and a frog, or a fish)
+  const fauna = createFauna(scene, g, (voice, at, who, going, gain) => audio.cry(voice, at, gain ?? 1, who, going), splash.plop);
   const sky = createSkyLife(scene, g, fauna, parts.sheet, (voice, at, who) => audio.cry(voice, at, 1.4, who));
+  let listened = -Infinity; // when it was last said whose voices are about
   let eye: THREE.Camera | null = null; // the camera of the last frame, for the bolts drawn on the far ground
   let strikes: SkyStrikeFx | null = null;
   const lightning = createLightning(parts.sky, parts.post, (gain) => audio.thunder(gain), (far) => void (eye && strikes?.distant(far, eye)));
@@ -114,9 +122,14 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const poiFx = createPoiFx(scene, g); // round 61: a place's wrongness, drawn where it stands
   const night = createNightFx(g, parts.sky, parts.post); // round 26: the moon's course, and the grey of the last hour
   const weather = createWeatherFx(scene, g, parts.particles); // round 26: rain, gale and motes
-  const deep = createTentacles(scene, g, parts.particles, audio); // round 30: now and then, far out, a tentacle in the water
+  const sights = createSeaSights(scene, { // round 30, 2026-12-31: what is seen now and then on the sea and in it
+    ground: (x, z) => g.world.ground(x, z),
+    stands: (x, z, within) => !!g.overworld?.region && parts.skyline.blocks(g.overworld.region, x, z, within),
+    spawn: (p) => parts.particles.spawn(p),
+    sound: (set, gain, pitch) => audio.far(set, gain, pitch),
+  });
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug')) Object.assign(window, { seaSights: sights });
   const drag = createDragTentacle(scene, g, parts.particles); // round 55: the one that takes hold of the investigator in the water...
-  const splash = createSplashFx(g, parts.particles); // ...and what the water throws up as they go in
   const wading = createWading(g); // 2026-12-23: and the rings of a body that wades, in any water
   const doors = createDoors(scene, g, audio); // round 27: a door in each doorway that has one
   const shortcuts = createShortcutViews(scene, g, audio); // round 127: the barred doors of the shortcuts
@@ -127,6 +140,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const fires = createFireLife(parts.particles, parts.lights); // round 79: the smoke and embers of the fires
   const air = createArenaAir(g, parts.particles); // round 61: what drifts in an arena's air
   const crypt = __DEMO__ ? null : createCryptFx(g, parts.particles); // 2026-12-22: the fire under Ghatanothoa's hall
+  const gulf = __DEMO__ ? null : createGulf(scene, g, (at, loud) => audio.sampleAt('slumber/laughter', at, { gain: loud, range: GULF.wings.heard })); // 2027-01-02: what the Stairs of Slumber hang in
   const ways = createWayViews(scene, g); // round 62: the plates, tablets and lights of the trails to the open arenas
   const wayFx = createWayFx(g, parts.particles, parts.ground); // ...and their rings, bursts and blight
   const traps = createTrapViews(scene, g, parts.particles); // 2026-11-27: the dungeons' traps: spikes, darts, blades, jets, slabs, boulders, vents, eyes
@@ -142,7 +156,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const aura = createCreatureAura(g, parts.particles, parts.creatures.figure, parts.creatures.presence); // what the great ones give off
   const bossAuras = createBossAuras(scene, g, parts.creatures.figure, parts.creatures.painted, parts.creatures.presence);
   const dancers = __DEMO__ ? null : createDarkDancers(scene, g, parts.sky); // 2026-12-24: others like it, seen all round a horror's place (data/darkDancers.ts)
-  const wonders = createWonders(scene, g, audio); // 2026-12-31: the medusae of the Dreamlands, and what there is to be looked at in every other realm
+  const wonders = createWonders(scene, g, audio, splash, parts.cap); // 2026-12-31: the medusae of the Dreamlands, and what there is to be looked at in every other realm
   return {
     fauna,
     wonders,
@@ -155,6 +169,10 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       const outside = !enclosed && !!g.overworld;
       const seen = !!g.overworld && seesOut(camera.position.x, camera.position.z); // (2026-12-30: what lives out of doors is there still, seen out of a doorway from within)
       fauna.update(camera, time, !seen);
+      if (time - listened > 1.5 || time < listened) {
+        listened = time;
+        audio.livesAbout([...fauna.voices(), ...wonders.voices()]);
+      }
       sky.update(camera, time, !seen);
       wonders.update(camera, time, !seen);
       lightning.update(time, g.overworld?.region ?? null, !outside, g.overworld?.weather);
@@ -179,7 +197,10 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       aura.update(camera.position, time, alpha);
       bossAuras.update(camera, time, alpha);
       dancers?.update(time, alpha, enclosed);
-      deep.update(camera, time, !seen);
+      sights.update(time, {
+        region: g.overworld?.region ?? null, camera, hidden: !seen, madness: madnessOf(g.mind.sanity), overcast: overcastOf(g.overworld?.weather), phase: phaseOf(time),
+        calm: outside && engagedFights(g).length === 0 && g.player.listening === null,
+      });
       drag.update(time, alpha);
       splash.update(time);
       wading.update(camera.position, time, worldUniforms.uTime.value as number);
@@ -197,7 +218,8 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       omens.update(time);
       parts.skyline.wrong(Math.min(1, Math.max(0, 1 - g.mind.sanity / 100)));
       watchers.update(camera, time, !outside, () => audio.sample('whisper', { gain: 0.5, pitch: 0.8 })); // round 26: what a failing mind makes of the dark
-      atmosphere.update(camera, time, enclosed, alpha, gloom); // round 80: last, over what the rest has set
+      atmosphere.update(camera, time, enclosed, alpha, gloom); // round 80: last, over what the rest has set...
+      gulf?.update(camera, time); // ...but for the light of the place that has a sky of its own under a roof
     },
   };
 }
