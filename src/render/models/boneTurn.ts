@@ -40,6 +40,15 @@ export function round(axis: V3, angle: number): Quat {
 /** The turn that `bend` and `turned` make: one for all, written over by whoever turns. */
 export const turn: Quat = [0, 0, 0, 1];
 
+/** `turn` set to a share of the turn `q`, which is never more than half round. */
+export function part(q: Quat, share: number, most = Infinity): void {
+  const k = q[3] < 0 ? -1 : 1;
+  const sin = Math.hypot(q[0], q[1], q[2]);
+  const angle = Math.min(2 * Math.atan2(sin, k * q[3]) * share, most);
+  const n = sin < 1e-9 ? 0 : (k * Math.sin(angle / 2)) / sin;
+  [turn[0], turn[1], turn[2], turn[3]] = [q[0] * n, q[1] * n, q[2] * n, Math.cos(angle / 2)];
+}
+
 /** `turn` set to a share of the least turn that carries the way `a` onto the way `b`; its angle. */
 export function toward(ax: number, ay: number, az: number, bx: number, by: number, bz: number, share: number): number {
   const [x, y, z] = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];

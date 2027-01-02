@@ -137,13 +137,13 @@ export function handsOn(s: Held, d: ReturnType<typeof drawn>): Laid[] {
     const point = closesOn(grip, i);
     if (!point) return [];
     const a = d.model.anchors.find((x) => x.name === name)!;
-    const end = { x: 0, y: 0, z: 0 };
-    pointOn(d.mats, 0, a.bone, a.at, end);
-    const [on, out] = [m.on![point], m.out![point]];
     const up: number[] = [];
     for (let b = a.bone; b >= 0; b = d.model.bones[b].parent) up.push(b);
     const [from] = limbOfHand(grip, i);
     const palm = from > 0 ? palmOf(d.model, up[from - 1], name) : null;
+    const end = { x: 0, y: 0, z: 0 };
+    pointOn(d.mats, 0, a.bone, palm?.at ?? a.at, end);
+    const [on, out] = [m.on![point], m.out![point]];
     const gap = Math.hypot(end.x - on.x, end.y - on.y, end.z - on.z);
     const elbow = new THREE.Vector3().fromArray(d.scratch.wp, (palm?.fore ?? up[from]) * 3);
     if (!palm) return [{ name, gap, off: null, bend: 0, elbow, hand: q(up[Math.max(0, from - 1)]) }];

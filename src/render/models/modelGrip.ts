@@ -9,8 +9,8 @@ import type { V3 } from '../../core/geom';
 import { closesOn, GRIPS, limbOfHand } from '../../data/grips';
 import { HOLD_GIRTH, type HoldPoint } from '../../data/holdStyles';
 import type { Meeting } from '../heldMeeting';
-import { along, bend, below, round, toward, turn, turned, type Quat } from './boneTurn';
-import { closeFingers, layPalm, palmOf, palmTo, type Palm } from './gripHand';
+import { along, back, bend, below, part, round, times, toward, turn, turned, type Quat } from './boneTurn';
+import { closeFingers, layPalm, palmOf, type Palm } from './gripHand';
 import { writeBone } from './modelBones';
 import type { CreatureModel } from './modelFormat';
 import { pointOn, type PoseScratch } from './modelPose';
@@ -27,6 +27,7 @@ const CLOSE = {
   facing: 0.6, // of the turn the bending gave the hand that is taken back at the wrist...
   turned: 1.5, // ...less of it past so many radians, and none of half a turn, which would be taken back the one way in one picture and the other in the next
   near: 0.004, // metres that are near enough
+  keeps: 0.2, // seconds in which a limb would forget how it was bent in the picture before: it goes on from there, or an arm folded small would have its elbow on the one side now and on the other then
   shank: 0.11, // metres above its wrist that he has hold of what holds him
 };
 
@@ -45,6 +46,7 @@ interface Hand {
   out: V3 | null; // the way out of what it lies on, and how thick that is
   girth: number;
   eased: Eased | null; // how its wrist is eased
+  bent: Quat[] | null; // what each bone of the limb was turned by, past its clip, to bring the hand there
   t: number; // seconds it has had hold
   point: HoldPoint | null; // where on him it lies
   shift: V3; // metres it still is from there, where it has just gone from one place on him to another...
@@ -84,7 +86,8 @@ function limbOf(model: CreatureModel, name: string, [from, to]: readonly [number
     for (let b = point?.bone ?? -1; b >= 0; b = model.bones[b].parent) up.push(b);
     const bones = up.slice(from, to);
     const long = point ? up.slice(0, from + bones.length).reduce((sum, b, i) => sum + apart(model.bones[b].at, i ? model.bones[up[i - 1]].at : point.at), 0) : 0;
-    limb = point && bones.length ? { point, hand: from > 0 ? up[from - 1] : -1, bones, long, palm: from > 0 ? palmOf(model, up[from - 1], name) : null } : null;
+    const palm = point && from > 0 ? palmOf(model, up[from - 1], name) : null;
+    limb = point && bones.length ? { point: { bone: point.bone, at: palm?.at ?? point.at }, hand: from > 0 ? up[from - 1] : -1, bones, long, palm } : null;
     known.set(key, limb);
   }
   return limb;
@@ -140,16 +143,19 @@ function close(model: CreatureModel, s: PoseScratch, grip: Hand, scale: number, 
   const q = on * 4;
   along([-wq[q], -wq[q + 1], -wq[q + 2], wq[q + 3]], 0, [end.x - wp[on * 3], end.y - wp[on * 3 + 1], end.z - wp[on * 3 + 2]], arm); // where the end is on its own bone
   const local = [arm.x, arm.y, arm.z] as const;
+  const clip = limb.bones.map((b): Quat => [wq[b * 4], wq[b * 4 + 1], wq[b * 4 + 2], wq[b * 4 + 3]]);
+  goOn(model, s, grip, clip, dt);
   reach(model, s, limb, end, goal, CLOSE.passes);
+  grip.bent = limb.bones.map((b, i) => times(wq, b * 4, back(clip[i], 0), 0));
   if (limb.hand < 0) return;
   if (!limb.palm || !out) {
     faceAgain(model, s, limb, was);
     reach(model, s, limb, end, goal, CLOSE.passes / 2);
     return;
   }
-  const about = give(model, s, grip, limb.palm, was, out, k, dt);
+  give(model, s, grip, limb.palm, was, out, k, dt);
   for (let n = 0; n < 2; n++) { // (what turns the hand moves its palm, and what brings it back turns it again, by less)
-    layPalm(model, s, limb.palm, was, out, about, k);
+    layPalm(model, s, limb.palm, grip.eased!.lies, k);
     closeFingers(model, s, limb.palm, grip.girth / scale, k, grip.t);
     along(wq, q, local, end);
     Object.assign(end, { x: end.x + wp[on * 3], y: end.y + wp[on * 3 + 1], z: end.z + wp[on * 3 + 2] });
@@ -157,20 +163,34 @@ function close(model: CreatureModel, s: PoseScratch, grip: Hand, scale: number, 
   }
 }
 
-/** The arm gives for its wrist (wristEase.ts): its elbow swung about the line from its shoulder to its hand; how far the hand is to be turned in its place. */
-function give(model: CreatureModel, s: PoseScratch, grip: Hand, palm: Palm, was: Quat, out: V3, k: number, dt: number): number {
+/** The limb bent as it was in the last picture, and a little less, before it reaches from there. */
+function goOn(model: CreatureModel, s: PoseScratch, { limb, bent }: Hand, clip: readonly Quat[], dt: number): void {
+  if (!bent) return;
+  const { wq, wp } = s;
+  const keep = Math.exp(-dt / CLOSE.keeps);
+  for (let i = limb.bones.length - 1; i >= 0; i--) {
+    const b = limb.bones[i];
+    part(bent[i], keep);
+    const goes = times(times(turn, 0, clip[i], 0), 0, back(wq, b * 4), 0);
+    [turn[0], turn[1], turn[2], turn[3]] = goes;
+    const [cx, cy, cz] = [wp[b * 3], wp[b * 3 + 1], wp[b * 3 + 2]];
+    bend(model, s, b);
+    turned(end, cx, cy, cz);
+  }
+}
+
+/** The arm gives for its wrist (wristEase.ts): how its hand lies on him, and its elbow swung about the line from its shoulder to its hand. */
+function give(model: CreatureModel, s: PoseScratch, grip: Hand, palm: Palm, was: Quat, out: V3, k: number, dt: number): void {
   const { wq, wp } = s;
   const shoulder = grip.limb.bones[grip.limb.bones.indexOf(palm.fore) + 1] ?? -1;
   const [cx, cy, cz] = [wp[shoulder * 3], wp[shoulder * 3 + 1], wp[shoulder * 3 + 2]];
   const long = shoulder < 0 ? 0 : Math.hypot(end.x - cx, end.y - cy, end.z - cz);
   const axis = long ? { x: (end.x - cx) / long, y: (end.y - cy) / long, z: (end.z - cz) / long } : out;
   const f = palm.fore * 4;
-  grip.eased = easeWrist(grip.eased, palm, [wq[f], wq[f + 1], wq[f + 2], wq[f + 3]], palmTo(palm, was, out), out, axis, long > 0, dt);
-  if (long) {
-    [turn[0], turn[1], turn[2], turn[3]] = round(axis, grip.eased.elbow * k);
-    bend(model, s, shoulder);
-  }
-  return grip.eased.about;
+  grip.eased = easeWrist(grip.eased, palm, [wq[f], wq[f + 1], wq[f + 2], wq[f + 3]], was, out, axis, long > 0, dt);
+  if (!long) return;
+  [turn[0], turn[1], turn[2], turn[3]] = round(axis, grip.eased.elbow * k);
+  bend(model, s, shoulder);
 }
 
 /** What is no hand back toward the way its clip had it face: the turn from how it is to how it was, a share of it. */
@@ -211,7 +231,7 @@ export function layGrip(model: CreatureModel, state: GripState, move: string | n
       const limb = point && limbOf(model, name, limbOfHand(grip, i));
       if (!limb) return;
       closing.set(name, point);
-      if (!state.has(name)) state.set(name, { limb, k: 0, by: { x: 0, y: 0, z: 0 }, out: null, girth: 1, eased: null, t: 0, point: null, shift: { x: 0, y: 0, z: 0 }, left: 0 });
+      if (!state.has(name)) state.set(name, { limb, k: 0, by: { x: 0, y: 0, z: 0 }, out: null, girth: 1, eased: null, bent: null, t: 0, point: null, shift: { x: 0, y: 0, z: 0 }, left: 0 });
     });
   }
   if (!state.size && !state.stoop && !state.cling) return;

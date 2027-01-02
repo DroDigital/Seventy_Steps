@@ -1,11 +1,11 @@
 /**
  * A creature's hand laid on whoever it holds (2027-01-02, docs/AFFLICTIONS.md §5): its palm turned to what it has hold of, as far as a wrist goes and no further, and its fingers closed
- * by the girth of it: right round a throat or a sleeve, flat along his ribs, and never still. Which way a palm looks is read off the model: its `palm` point lies on it, and where there is none
- * the thumb says it. A paw, a pincer or a coil has no palm and is left as its clip has it. modelGrip.ts brings the hand there. Pure: no Three.js.
+ * by the girth of it: right round a throat or a sleeve, flat along his ribs, and never still. Which way a palm looks is read off the model: its `palm` point lies on it, and where there is none,
+ * or it lies on the knuckles, the thumb says it. A paw, a pincer or a coil has no palm and is left as its clip has it. modelGrip.ts brings the hand there. Pure: no Three.js.
  */
 
 import type { V3 } from '../../core/geom';
-import { along, back, bend, round, times, toward, turn, type Quat } from './boneTurn';
+import { along, back, bend, part, times, toward, turn, type Quat } from './boneTurn';
 import type { CreatureModel } from './modelFormat';
 import type { PoseScratch } from './modelPose';
 
@@ -36,6 +36,7 @@ export interface Palm {
   faces: Way; // the palm looks, at rest
   arm: Way; // the forearm runs, at rest
   fingers: readonly Finger[];
+  at?: Way; // where the palm lies on him, where the model's point is on the hand's back: as far through it on its other side
 }
 
 const sub = (a: readonly number[], b: readonly number[]): Way => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -86,27 +87,19 @@ function readPalm(model: CreatureModel, hand: number, name: string): Palm | null
   });
   const long = fingers.filter((f) => !f.thumb);
   const ahead = long.length ? unit(long.map((f) => sub(bones[f.bone].at, at)).reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]])) : arm;
+  // with the fingers ahead and the thumb up, a left hand's palm looks to its right
+  const thumb = bones.findIndex((b) => b.parent === hand && /^th[LR]$/.test(b.name));
+  const up = thumb < 0 || !long.length ? null : sub(bones[thumb].at, at);
+  const told = up && unit(bones[hand].name.endsWith('L') ? cross(ahead, up) : cross(up, ahead));
   const point = model.anchors.find((a) => a.name === name)!;
   const out = sub(point.at, at);
   const aside = sub(out, [ahead[0] * dot(out, ahead), ahead[1] * dot(out, ahead), ahead[2] * dot(out, ahead)]);
-  if (point.bone === hand && Math.hypot(...aside) > HAND.off) return { hand, fore, arm, fingers, faces: unit(aside) };
-  // no point lies on it: with the fingers ahead and the thumb up, a left hand's palm looks to its right
-  const thumb = bones.findIndex((b) => b.parent === hand && /^th[LR]$/.test(b.name));
-  if (thumb < 0 || !long.length) return null;
-  const up = sub(bones[thumb].at, at);
-  return { hand, fore, arm, fingers, faces: unit(bones[hand].name.endsWith('L') ? cross(ahead, up) : cross(up, ahead)) };
+  if (point.bone !== hand || Math.hypot(...aside) <= HAND.off) return told && { hand, fore, arm, fingers, faces: told };
+  if (!told || dot(aside, told) >= 0) return { hand, fore, arm, fingers, faces: unit(aside) };
+  return { hand, fore, arm, fingers, faces: unit(sub([0, 0, 0], aside)), at: sub(point.at, [2 * aside[0], 2 * aside[1], 2 * aside[2]]) }; // (knuckles)
 }
 
 const [face, lie]: V3[] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
-
-/** `turn` set to a share of the turn `q`, which is never more than half round. */
-function part(q: Quat, share: number, most = Infinity): void {
-  const k = q[3] < 0 ? -1 : 1;
-  const sin = Math.hypot(q[0], q[1], q[2]);
-  const angle = Math.min(2 * Math.atan2(sin, k * q[3]) * share, most);
-  const n = sin < 1e-9 ? 0 : (k * Math.sin(angle / 2)) / sin;
-  [turn[0], turn[1], turn[2], turn[3]] = [q[0] * n, q[1] * n, q[2] * n, Math.cos(angle / 2)];
-}
 
 /** How a hand that its clip has as `was` stands once its palm looks against `out`, by the least turn. */
 export function palmTo(palm: Palm, was: Quat, out: V3): Quat {
@@ -115,13 +108,12 @@ export function palmTo(palm: Palm, was: Quat, out: V3): Quat {
 }
 
 /**
- * The hand turned so that its palm looks against `out`, the way out of what it lies on, by the least turn from how its clip has it (`was`) and then flat on it by `about` (wristEase.ts),
- * within what a wrist does; `k` is how much of it. The forearm turns about itself for a part of it, which moves no joint.
+ * The hand turned to stand as it `lies` on him (wristEase.ts), as far as a wrist goes; `k` is how much of it. The forearm turns about itself for a part of it, which moves no joint.
  */
-export function layPalm(model: CreatureModel, s: PoseScratch, palm: Palm, was: Quat, out: V3, about: number, k: number): void {
+export function layPalm(model: CreatureModel, s: PoseScratch, palm: Palm, lies: Quat, k: number): void {
   const { wq } = s;
   const [f, h] = [palm.fore * 4, palm.hand * 4];
-  const onFore = times(back(wq, f), 0, times(round(out, about), 0, palmTo(palm, was, out), 0), 0);
+  const onFore = times(back(wq, f), 0, lies, 0);
   // about the forearm first, and what is left is the bend
   const spin = 2 * Math.atan2(dot(onFore, palm.arm), onFore[3]);
   const own = Math.max(-HAND.turns, Math.min(HAND.turns, spin > Math.PI ? spin - 2 * Math.PI : spin < -Math.PI ? spin + 2 * Math.PI : spin));
