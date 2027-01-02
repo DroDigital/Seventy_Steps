@@ -16,10 +16,8 @@ import { FIGHTS } from './solidMeasure';
 /** Of the skin at his height, as much as may lie bare in any state; and the metres of air he may be stopped by, on half the sides and on nine in ten. */
 const HELD = { bare: 0.01, half: 0.15, most: 0.35, sunk: 0.05 } as const;
 
-/** Those that fall short of it, in what, and why it is let be. */
-const SHORT: Readonly<Record<string, Partial<Record<keyof typeof HELD, number>> & { why: string }>> = {
-  azathoth: { most: 0.65, why: 'its rim, as broad as a hall, folds over upon itself in a blow as it never does at rest: on a tenth of its sides he is stopped two feet short of it, and on half of them nowhere' },
-};
+/** Those that fall short of it, in what, and why it is let be. None does: Azathoth's rim was the last, until it was fitted as it lies when he has turned too (tools/creatures/trail_poses.mjs, 2027-01-02). */
+const SHORT: Readonly<Record<string, Partial<Record<keyof typeof HELD, number>> & { why: string }>> = {};
 
 const looseOf = (model: string): readonly string[] => LOOSE[model]?.parts ?? [];
 /** Those with a body: the Colour is a light, and is met as a round (data/hurt/policy.ts). */

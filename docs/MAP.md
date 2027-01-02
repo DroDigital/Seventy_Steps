@@ -1010,7 +1010,7 @@ New work adds its line here, not to CLAUDE.md.
   `data/solidTuning.ts`. `Body.solid` marks the bodies it is for. Measured by `tools/solid.mjs` (`tests/solidMeasure.ts`; `tests/drawnBody.ts`: a body as a screen of any rate draws it, without one;
   `tests/asDrawn.ts`); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `tests/bossSolidFair.test.ts` (nobody is shut in, driven about or carried off by it, nor does a companion hold it off: 2027-01-02),
   `tests/fightRates.test.ts` (the same fight at 30, 60 and 144 pictures a second).
-  How a horror's parts lie in its skin: fitted to it by `tools/creatures/body_fit.mjs` as its hurt shape is baked
+  How a horror's parts lie in its skin: fitted to it by `tools/creatures/body_fit.mjs` as its hurt shape is baked (and, where its clips do not fit a great one that lies behind itself when it has turned, as it lies then: `trail_poses.mjs`)
   (`hurt_bake.mjs`; what came of it is the shape's `body`, `data/hurt/shape.ts`), posed by `render/models/bodyCapsules.ts` for the bake and the living body alike, what needs no part named in `data/hurt/policy.ts` `LOOSE`;
   measured against the drawn skin by `tests/skinMeasure.ts`, which the audit `tests/bossSkin.test.ts` holds every horror to.
   A wound is found against the same shapes (`shapesOf`, `bodyCapsules.ts`; `tests/bossBlood.test.ts`).

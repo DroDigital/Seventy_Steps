@@ -26,6 +26,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fitBody } from './body_fit.mjs';
+import { trailPoses } from './trail_poses.mjs';
 
 const Q0 = 0.005; // metres a step for a body up to two metres; as much more as a taller one is taller (its bound is too)
 const SUB = 2; // poses read a frame: a fast limb turns far enough in one frame to leave the straight line between two whole ones
@@ -65,6 +66,7 @@ try {
   const { morphOffsets } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
   const { metSkin } = await server.ssrLoadModule('/src/render/models/formRibbons.ts');
   const { ownLimb } = await server.ssrLoadModule('/src/data/solidTuning.ts');
+  const { livingChains, livingPlayer } = await server.ssrLoadModule('/src/render/models/modelLiving.ts');
   const great = await greatOnes(server);
   const { ZONES } = await server.ssrLoadModule('/src/data/bossTuning.ts');
   mkdirSync(outDir, { recursive: true });
@@ -84,8 +86,10 @@ try {
     }
     const Q = head.q;
     const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clipBase(clip.name)));
+    const own = bodyCapsules(model, { slim: {}, fit: [], limbs: [] });
+    const lived = great.has(id) ? trailPoses({ model, own, player: () => livingPlayer(model, model.height, 0.3), chains: () => livingChains(model, 0.3), api: { ...posing, layCapsules } }) : [];
     const body = great.has(id) ? fitBody({
-      model, own: bodyCapsules(model, { slim: {}, fit: [], limbs: [] }), clips: used, skip: (part) => (LOOSE[id]?.parts.includes(part) ?? false) || seldom(part), limb: ownLimb, api: { ...posing, morphOffsets, layCapsules, swellOf, metSkin }, log: console.log,
+      model, own, clips: used, lived, skip: (part) => (LOOSE[id]?.parts.includes(part) ?? false) || seldom(part), limb: ownLimb, api: { ...posing, morphOffsets, layCapsules, swellOf, metSkin }, log: console.log,
     }) : undefined;
     const caps = bodyCapsules(model, body);
     const many = caps.part.length;
