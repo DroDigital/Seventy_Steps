@@ -31,7 +31,8 @@ player would notice, newest first. Versions before 1.0 were never released.
   worth your attention. The first hours rose the least, and three together cost less than three times one.
 - **The land is no longer empty between its places.** You meet somebody every minute's walk or sooner, mostly one alone, about its own business: feeding, keeping watch, crossing your way. You see it from far off and may go
   round it. Camps, ruins and crossroads keep their groups, but they are smaller, and there are rests about Elder Signs, doors and traders.
-- **The great ones were weighed again.** What bleeds stands a little longer, and what a blade hardly touches falls a little sooner. The Colour mends itself more slowly.
+- **The great ones were weighed again.** What bleeds stands a little longer, and what a blade hardly touches falls a little sooner. The Colour mends itself more slowly. The Haunter of the Dark
+  beats its wings at whoever stands close, and no longer keeps you for minutes in a steeple without a lamp.
 - **What has no solid body looks it.** The Colour, the wraith of the bogs, the voice in the tomb, the flying polyps, the Unnamable and what swims about you From Beyond are smoke, light and half a body now: you see through them without a net of dots.
   The claws and teeth of ordinary creatures leave clean lines. Everything else that burns, beams and smoulders keeps its grain.
 - **New sounds** for all of it: the wound that opens, fire that catches, ice that cracks along a coat, a cork and a cloth on steel, and the creak of a grip that closes.

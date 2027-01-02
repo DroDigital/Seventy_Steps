@@ -64,7 +64,7 @@ export const OUTER_GODS = tier('outer_god', [
       ph(0.6, { umr_veil: 2, umr_light: 2, umr_step: 1, summon: 1, umr_seals: 1 }, { summons: ['ancient_ones'], hooks: ['time_skip', 'hidden_platforms'] }),
       ph(0.25, { umr_yield: 1 }), // it yields
     ), { range: [4, 14] }),
-    stats: st(10150, 190, 94, 3, 8, 18), drops: { echoes: 25000 }, insightOnSight: 5, // (2026-12-25, the rebalance: health 6350 to 10150, damage 86 to 94) (round 97: health 3650 to 3800, its highest in the tables) (2026-11-29 calibration: health 5850 to 6350, damage 84 to 86; its heaviest blow under 30% of a person there)
+    stats: st(10150, 190, 99, 3, 8, 18), drops: { echoes: 25000 }, insightOnSight: 5, // (2026-12-25, the rebalance: health 6350 to 10150, damage 86 to 94; 2027-01-02, for the blades' bleeding: 94 to 99) (round 97: health 3650 to 3800, its highest in the tables) (2026-11-29 calibration: health 5850 to 6350, damage 84 to 86; its heaviest blow under 30% of a person there)
   },
   {
     id: 'ancient_ones', name: 'The Ancient Ones', source: 'Through the Gates of the Silver Key', regions: ['pale_lattice'], canonLooks: true,
