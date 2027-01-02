@@ -55,8 +55,8 @@ function trail(p: Pen, r: Rng, line: readonly Point[], size: number, k: number, 
       const long = size * between(r, 0.84, 1.12) * (1 - 0.3 * (i / n));
       const dry = r() < 0.07;
       laid(p, at, way + s * turn, long, long * 0.25, (t, q) => {
-        const shine = q < -0.1 && q > -0.62 && t > 0.2 && t < 0.72 ? 1.5 : 1;
-        return lit((dry ? umber : myrtle)(k * shine, 0.12, 0.72)(t, q), 1);
+        const shine = q < -0.1 && q > -0.62 && t > 0.2 && t < 0.72 ? 1.24 : 1;
+        return lit((dry ? umber : myrtle)(k * shine, 0.08, 0.6)(t, q), 1);
       }, (r() - 0.5) * 0.2, 0.45, 0.4, 0.35);
     }
   }
@@ -373,6 +373,19 @@ const sheetOf = (cell: string, wide: readonly [number, number, number], up?: str
   },
 });
 
+/** A flower's head that is round from wherever one looks: what is painted flat on its cell, bent over it twice. */
+function globe(b: Sprout, at: V3, way: V3, size: number, o: Make, turn: number): void {
+  const s0 = unit(v(way.z + 0.01, 0, -way.x));
+  const u0 = v(way.y * s0.z - way.z * s0.y, way.z * s0.x - way.x * s0.z, way.x * s0.y - way.y * s0.x);
+  for (const q of [0, 1]) {
+    const [c, e] = [Math.cos(turn + q * 1.57), Math.sin(turn + q * 1.57)];
+    const along0 = plus(v(s0.x * c, s0.y * c, s0.z * c), u0, e);
+    const side = plus(v(-s0.x * e, -s0.y * e, -s0.z * e), u0, c);
+    const line = ([[-0.94, -0.5], [-0.52, 0.34], [0.52, 0.34], [0.94, -0.5]] as const).map(([x, h]) => plus(plus(at, along0, x * size), way, h * size * (1 - 0.08 * q)));
+    b.strip(line, () => size, side, 'mop', { normal: unit(plus(way, UP, 0.5)), ...o });
+  }
+}
+
 const MOUND: Outline = (t) => [0.56 * (1 - t ** 2.6) ** 0.55 * (t < 0.14 ? 0.8 + 1.4 * t : 1), 0.74 * t ** 0.9 - 0.05];
 /** A hydrangea that flowered all summer and was not cut: bare canes, brown leaves, and its heads, dried where they stood. */
 const hydrangea: Form = {
@@ -382,7 +395,7 @@ const hydrangea: Form = {
       crossed(b, r, 2, 0.66, ['hydside'], 1.02, { flex: 0.3, light: [0.56, 1.04] });
       return;
     }
-    round(b, r, { line: MOUND, staves: level === 0 ? 7 : 5, steps: level === 0 ? 4 : 2, cell: 'hydbody', sprays: level === 0 ? { cell: 'hydleaf', many: 16, size: 0.2 } : undefined }, { light: [0.5, 0.96] });
+    round(b, r, { line: MOUND, staves: level === 0 ? 7 : 6, steps: level === 0 ? 4 : 3, cell: 'hydbody', sprays: level === 0 ? { cell: 'hydleaf', many: 16, size: 0.2 } : undefined }, { light: [0.5, 0.96] });
     const n = level === 0 ? 17 : 10;
     const turn = r() * 6;
     for (let k = 0; k < n; k++) {
@@ -392,11 +405,9 @@ const hydrangea: Form = {
       const at = plus(plus(v(0, 0.16, 0), bearing(yaw), 0.56 * up), UP, 0.72 * Math.sqrt(1 - 0.72 * up * up) * between(r, 0.9, 1.06));
       const size = between(r, 0.1, 0.145) * (level === 0 ? 1 : 1.2);
       const k2 = between(r, 0.82, 1.06);
-      const cold = r() < 0.36;
-      const o: Make = { light: [0.86 * k2, 1.08 * k2], flex: 0.5, phase: (turn + k * 0.17) % 1, bough: [0.03, 0.05], tint: cold ? [0.84, 0.94, 1] : [1, 1, 1] };
-      b.face(at, way, size, 'mop', o, r() * 6);
-      if (level === 0) b.face(at, plus(bearing(yaw + 1.3), UP, 0.3), size * 0.96, 'mop', o, r() * 6);
-      if (level === 0) b.face(at, plus(bearing(yaw - 1.3), UP, 0.3), size * 0.96, 'mop', o, r() * 6);
+      const o: Make = { light: [0.68 * k2, 0.96 * k2], flex: 0.5, phase: (turn + k * 0.17) % 1, bough: [0.03, 0.05], tint: r() < 0.26 ? [0.86, 0.94, 0.96] : [1, 0.97, 0.92] };
+      if (level === 0) globe(b, at, way, size, o, r() * 3);
+      else b.face(at, way, size, 'mop', o, r() * 6);
     }
   },
 };
