@@ -63,6 +63,571 @@ index a50503ba9..1e7679362 100644
    },
    {
      id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
+diff --git a/src/data/motion/woundTuning.ts b/src/data/motion/woundTuning.ts
+index ecd58d897..1a30ecbc3 100644
+--- a/src/data/motion/woundTuning.ts
++++ b/src/data/motion/woundTuning.ts
+@@ -19,6 +19,20 @@ export const FORCE = {
+   within: [0.09, 1.5] as const, // at the least, and of what is smaller than a man at the most
+ } as const;
+ 
++/** What a blow does at once to whatever it lands on (render/models/life/jolt.ts): it is there in three pictures, and hangs there as the fight does. */
++export const JOLT = {
++  over: 0.022, // seconds in which what was struck is driven the most of its way: half of that is seen in the first picture after the blow...
++  further: 0.5, // ...so much longer for each joint further up, which the shock comes to softened...
++  size: 0.5, // ...and for what is heavy by this power of the time its size takes: the trunk of a giant does not jump, though the flesh of it does
++  stays: 0.05, // seconds it hangs there: a plain blow stops the fight for three pictures...
++  heavy: 0.017, // ...and a heavy one for four
++  seen: 0.11, // of the height: how far the very place goes along the blow's way at the least, a plain blow on a man (ten pixels or so of the game's 360 lines: what goes no further than three is not seen to have gone)
++  bends: [40, 16] as const, // degrees any one joint is turned for that, at the most: a light one, and a trunk a man's size (a taller one less, by its size)
++  shoves: { hz: 2.1, damp: 0.72, along: 0.75, most: 0.07 }, // where its joints do not give so far the flesh itself is knocked in: how that is back; how much of it what hangs from there goes along with, in a man (a taller one less, by its size); and of the height, the most of it
++  sags: 0.5, // a struck leg gives: how far the hips go down at once, and...
++  aside: 0.35, // ...along the blow's way, of that
++} as const;
++
+ /** What a blow does to the joints between where it landed and the hips (render/models/life/throw.ts). */
+ export const THROW = {
+   across: 0.62, // of a slash, how much of its push goes the way the blade went: the rest goes straight away from who struck
+@@ -26,11 +40,11 @@ export const THROW = {
+   most: 40, // degrees: no joint is thrown further, however light what hangs from it...
+   whole: 46, // ...nor all that are thrown together, one upon the other...
+   furthest: 0.3, // ...nor the end of what hangs from them, of the height
+-  hz: 1.75, // how quickly a man's trunk is back, turns of its spring a second...
++  hz: 1.75, // how quickly a man's trunk is back once it is let go, turns of its spring a second...
+   light: 0.12, // ...and how much quicker what is lighter is
+   within: [0.9, 4.5] as const, // (quicker than that a thing shivers from picture to picture)
+   damp: [0.86, 0.42] as const, // how a trunk swings past, and a finger
+-  passes: 0.018, // seconds the shock takes from one joint to the next
++  passes: 0.018, // seconds the shock takes from one joint to the next, in a man
+   stands: 1.6, // what stands in jelly, a horn, a hoof (`MotionRig.rides`), goes over so much further than what has a joint
+   lags: 0.5, // what hangs from the struck part is left behind by so much of what that is thrown
+ } as const;
+diff --git a/src/render/models/life/flesh.ts b/src/render/models/life/flesh.ts
+index 24d9d9e52..023cb4603 100644
+--- a/src/render/models/life/flesh.ts
++++ b/src/render/models/life/flesh.ts
+@@ -5,8 +5,10 @@
+  */
+ 
+ import type { MotionDent, MotionShy } from '../../../data/motion/motionTypes';
++import { JOLT } from '../../../data/motion/woundTuning';
+ import type { CreatureModel } from '../modelFormat';
+ import { isGlobes, type Pose } from '../modelPose';
++import { joltAt } from './jolt';
+ import { carryBone, turnedBy, type Lay, type Stand } from './stand';
+ 
+ const DEG = Math.PI / 180;
+@@ -14,10 +16,13 @@ const RINGS = 4; // at once
+ const OUTWARD = 0.4; // how much of the push goes out from the spot, the rest the way the blow went (its own: `out`)
+ const PRESSED = 0.45; // and the most a ball is pressed flat
+ const CLINGS = 0.08; // how much of its way along the ground what lies on it still goes (its own: `lies`)
++const SOFTENS = 8; // how many times longer the ring takes to drive what is the whole height off
+ const WAY = new Float32Array(3);
+ 
+ interface Ring { at: readonly [number, number, number]; way: readonly [number, number, number]; hard: number; age: number }
+ 
++const HARDEST = 1.5; // against a plain blow
++
+ export interface Flesh {
+   spec: MotionDent;
+   lobes: readonly number[];
+@@ -36,6 +41,9 @@ export function dent(f: Flesh, at: Ring['at'], way: Ring['way'], hard: number):
+   f.rings.push({ at, way, hard, age: 0 });
+ }
+ 
++/** How far a blow as `hard` as that drives in the very place, along its way, metres. */
++export const dentOf = ({ spec }: Flesh, height: number, hard: number): number => spec.push * height * Math.min(HARDEST, hard) * (1 - (spec.out ?? (spec.parts ? 1 : OUTWARD)));
++
+ /** `root`: the time its size takes. `stand`: its joints as its clip has them. */
+ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stand, dt: number, amount: number, root: number): void {
+   if (!f.rings.length) return;
+@@ -46,8 +54,6 @@ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stan
+   const slow = Math.max(1, root * Math.sqrt(spec.size ?? 1)); // (a globe of a great body shakes as a thing of the globe's size does)
+   const w = (2 * Math.PI * spec.hz) / slow;
+   const z = Math.min(0.95, spec.damp);
+-  const wd = w * Math.sqrt(1 - z * z);
+-  const top = Math.exp((-z / Math.sqrt(1 - z * z)) * Math.acos(z)) * Math.sqrt(1 - z * z); // (the furthest such a quiver goes)
+   for (let i = f.rings.length - 1; i >= 0; i--) {
+     f.rings[i].age += dt;
+     if (f.rings[i].age * w * z > 7 + (w * z * 2) / spec.speed) f.rings.splice(i, 1);
+@@ -62,7 +68,7 @@ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stan
+       const age = r.age - (off / spec.speed) * slow;
+       if (age <= 0) continue;
+       const fall = Math.exp(-off / spec.reach) * r.hard * amount;
+-      const k = spec.parts ? age * w * Math.exp(1 - age * w) : (Math.exp(-z * w * age) * Math.sin(wd * age)) / top;
++      const k = joltAt(age, w, spec.parts ? 1 : z, JOLT.over * (1 + SOFTENS * off), JOLT.stays); // (driven in at once where the blade went, and softer the further the ring has run)
+       const n = 1 / Math.max(1e-6, off * height);
+       const along = spec.parts ? dx * r.way[0] + dy * r.way[1] + dz * r.way[2] : 0; // (it opens to the sides of the blade's way)
+       const out = outward * Math.min(1, off * 12) * n;
+diff --git a/src/render/models/life/hurt.ts b/src/render/models/life/hurt.ts
+index c0392a2b7..f1afbbf2e 100644
+--- a/src/render/models/life/hurt.ts
++++ b/src/render/models/life/hurt.ts
+@@ -10,24 +10,25 @@
+  */
+ 
+ import type { MotionHurt, WoundRegion } from '../../../data/motion/motionTypes';
+-import { ANSWER, CATCH, DRIVEN, ENDS, FLINCH, FORCE, HANDS, KNOCK, LAMED, LEVEL, SOFT, THROW, UPRIGHT } from '../../../data/motion/woundTuning';
++import { ANSWER, CATCH, DRIVEN, ENDS, FLINCH, FORCE, HANDS, JOLT, KNOCK, LAMED, LEVEL, SOFT, THROW, UPRIGHT } from '../../../data/motion/woundTuning';
+ import type { CreatureModel, ModelClip } from '../modelFormat';
+ import type { Pose } from '../modelPose';
+ import { near, smooth } from './drift';
+ import type { Feet } from './feet';
+-import { dent, fleshOf, layFlesh, layShying, shy, shyingOf, type Flesh, type Shying } from './flesh';
++import { dent, dentOf, fleshOf, layFlesh, layShying, shy, shyingOf, type Flesh, type Shying } from './flesh';
+ import type { Quarry } from './gaze';
+ import { gestureOf, layActed, type Acted, type Gesture } from './gesture';
+ import { massesOf } from './mass';
+ import { createGuard, dropHands, layGuard, sendHands, type Guard } from './guard';
+ import { flingLeaf, stillLeaves, swings, type Hinges } from './hinge';
+ import { holdOf } from './hold';
++import { createJolts, jolt, joltedBy, stepJolts, stillJolts, type Jolts } from './jolt';
+ import type { Made } from './made';
+ import { add, type Posture } from './posture';
+ import { regionsOf, type Region } from './region';
+ import { standsIn, type Riders } from './ride';
+ import type { Rig } from './rig';
+-import { placeOn, turnedBy, type Lay, type Stand } from './stand';
++import { carryBone, placeOn, turnedBy, type Lay, type Stand } from './stand';
+ import { createThrown, flung, layThrown, stepThrown, stillThrown, throwBy, type Thrown } from './throw';
+ import { layShrunk, layWithdrawn, stillWithdrawn, withdraw, withdrawnOf, type Withdrawn } from './withdraw';
+ 
+@@ -92,8 +93,11 @@ export interface Hurt {
+   push: [left: number, ahead: number];
+   round: [number, number, number]; // and how far it is turned about its own middle, a rotation vector about the body's axes...
+   spin: [number, number, number]; // ...and how fast
+-  knees: Float32Array; // how far each leg's knee is knocked aside, radians
+-  bends: Float32Array;
++  knees: Float32Array; // how far each leg's knee is knocked aside, radians...
++  bends: Jolts; // ...as it is driven there and comes back (the first of each three numbers)
++  shoved: Jolts; // how far the flesh about each bone is knocked in, metres
++  sunk: Jolts; // and the hips, over a leg that gives
++  along: number; // how much of that what hangs from there goes along with
+   acts: Acted[];
+   eye: { bone: number; at: Turn; out: Turn; on: number; v: number; much: number; waits: number; stays: number };
+   flinch: number; // how much of its own clip of being struck plays
+@@ -120,7 +124,7 @@ export function createHurt(model: CreatureModel, rig: Rig, root: number, hangs:
+   return {
+     regions, drawn: withdrawnOf(model, regions), hangs, sheets, solved: new Set(solves ? rig.legs.flatMap((l) => [...l.bones]) : []), spared, made, hinges, riders, level: lies,
+     thrown: createThrown(model, root, made), guard: createGuard(model, rig, clips), answers: [], is: new Float32Array(CHANNELS), v: new Float32Array(CHANNELS), toss: { up: 0, v: 0, falls: 1 }, off: [0, 0], push: [0, 0], round: [0, 0, 0], spin: [0, 0, 0],
+-    knees: new Float32Array(rig.legs.length), bends: new Float32Array(rig.legs.length), acts: [],
++    knees: new Float32Array(rig.legs.length), bends: createJolts(rig.legs.length), shoved: createJolts(model.bones.length), sunk: createJolts(1), along: JOLT.shoves.along / Math.max(1, root * root), acts: [],
+     eye: { bone: -1, at: [0, 0, 0], out: [0, 0, 1], on: 0, v: 0, much: 0, waits: 0, stays: 0 }, flinch: 1, eases: 1, throws: 1, dies: 1, live: false,
+   };
+ }
+@@ -179,7 +183,14 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
+   let bone = struck; // (cloth goes its own way: what bears it is struck)
+   while (h.sheets.has(bone) && model.bones[bone].parent >= 0) bone = model.bones[bone].parent;
+   const top = of === 'leg' && region.limb >= 0 ? rig.legs[region.limb].bones[0] : rig.hips;
+-  throwBy(h.thrown, model, stand, { bone, at: w.at, way: w.way, hard, passes: THROW.passes * root, bears: (b) => (loose < 1 && !h.hangs.has(b) && !its?.includes(b) ? loose : 1), turns: h.made.turns, feet: h.riders }, top, (b) => h.sheets.has(b) || h.solved.has(b) || model.bones[b].parent < 0 || h.made.stiff[b] > 0 || (h.hinges?.by[b] ?? -1) >= 0, h.spared);
++  const stays = JOLT.stays + (w.heavy || w.kill ? JOLT.heavy : 0);
++  const goes = JOLT.seen * hard * loose * model.height; // how far the very place is to go at once
++  const given = soft && m.flesh ? dentOf(m.flesh, model.height, force * (spec.give ?? 1)) : 0; // (flesh that is dented goes so far by itself)
++  const short = throwBy(h.thrown, model, stand, { bone, at: w.at, way: w.way, hard, goes: Math.max(0, goes - given), stays, passes: THROW.passes * Math.sqrt(root), bears: (b) => (loose < 1 && !h.hangs.has(b) && !its?.includes(b) ? loose : 1), turns: h.made.turns, feet: h.riders }, top, (b) => h.sheets.has(b) || h.solved.has(b) || model.bones[b].parent < 0 || h.made.stiff[b] > 0 || (h.hinges?.by[b] ?? -1) >= 0, h.spared);
++  if (short > 0 && (of === 'trunk' || of === 'mass' || of === 'head') && !h.solved.has(bone)) {
++    const far = Math.min(short, JOLT.shoves.most * model.height);
++    jolt(h.shoved, bone, w.way[0] * far, w.way[1] * far, w.way[2] * far, JOLT.over, stays);
++  }
+   if (h.hinges) flingLeaf(h.hinges, model, stand, struck, w.at, w.way, hard, root);
+   const knock = spec.knock ?? KNOCK;
+   const driven = hard * loose * DRIVEN[of] * flung((2 * Math.PI * knock.hz) / root, knock.damp);
+@@ -241,7 +252,7 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
+   }
+   if (feet && (knock.drop ?? 0) < 0) feet.flung(tossed(h, -knock.drop! * model.height * Math.min(1.5, hard * loose * DRIVEN[of]), (FLUNG * root) / (2 * Math.PI * knock.hz))); // (it is taken off the ground)
+   else if (w.whole && feet && free) rig.legs.forEach((leg, i) => feet.snatch(i, (LAMED.over + 0.05 * i) * root, LAMED.lift * leg.length));
+-  if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root);
++  if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root, goes, stays);
+   const way = Math.hypot(w.way[0], w.way[2]) > 0.1 ? Math.atan2(-w.way[0], -w.way[2]) : 0; // how far round it whence it came is from straight ahead, to its left
+   const { middle } = massesOf(model);
+   const [mx, mz] = [w.at[0] - middle[0], w.at[2] - middle[2]];
+@@ -284,16 +295,18 @@ function caught(rig: Rig, stand: Stand, w: Wound, hard: number, feet: Feet, to:
+ }
+ 
+ /** A leg is struck: its knee is knocked aside, and its foot snatched up. */
+-function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: number, felt: number, feet: Feet | null, free: boolean, root: number): void {
++function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: number, felt: number, feet: Feet | null, free: boolean, root: number, goes: number, stays: number): void {
+   const leg = rig.legs[limb];
+   if (leg.bones.length < 3) return;
+   const { p } = stand;
+   const [a, k, b] = [leg.bones[0] * 3, leg.bones[leg.knee] * 3, leg.bones[leg.bones.length - 1] * 3];
+   const [dx, dy, dz] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
+   const [ex, ey, ez] = [p[k] - p[a], p[k + 1] - p[a + 1], p[k + 2] - p[a + 2]];
+-  const goes = (dy * ez - dz * ey) * w.way[0] + (dz * ex - dx * ez) * w.way[1] + (dx * ey - dy * ex) * w.way[2]; // the way the knee goes as the leg turns about its own line
++  const aside = (dy * ez - dz * ey) * w.way[0] + (dz * ex - dx * ez) * w.way[1] + (dx * ey - dy * ex) * w.way[2]; // the way the knee goes as the leg turns about its own line
+   const far = Math.min(1.5, hard) * LAMED.knee * DEG;
+-  h.bends[limb] += Math.sign(goes || 1) * far * flung((2 * Math.PI * LAMED.hz) / root, LAMED.damp);
++  jolt(h.bends, limb, Math.sign(aside || 1) * far, 0, 0, JOLT.over, stays);
++  const sinks = goes / root; // (the hips of a giant do not jump)
++  jolt(h.sunk, 0, w.way[0] * sinks * JOLT.aside, -sinks * JOLT.sags, w.way[2] * sinks * JOLT.aside, JOLT.over * Math.sqrt(root), stays);
+   if (!feet || !free || felt < 0.05) return;
+   const low = w.at[1] < p[k + 1];
+   if (low || w.heavy) feet.snatch(limb, LAMED.over * root, LAMED.lift * leg.length * Math.min(1.4, felt) * (low ? 1 : LAMED.high));
+@@ -376,9 +389,14 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
+   };
+   for (const c of [0, 1] as const) [h.off[c], h.push[c]] = swing(h.off[c], h.push[c], knock.hz, knock.damp);
+   if (knock.spin) for (const c of [0, 1, 2] as const) [h.round[c], h.spin[c]] = swing(h.round[c], h.spin[c], knock.hz, knock.damp);
+-  for (let i = 0; i < h.knees.length; i++) [h.knees[i], h.bends[i]] = swing(h.knees[i], h.bends[i], LAMED.hz, LAMED.damp);
++  const turnsAt = (hz: number): number => (2 * Math.PI * hz) / root;
++  stepJolts(h.bends, dt, () => [turnsAt(LAMED.hz), LAMED.damp]);
++  for (let i = 0; i < h.knees.length; i++) h.knees[i] = joltedBy(h.bends, i, 0);
++  stepJolts(h.sunk, dt, () => [turnsAt(THROW.hz), THROW.damp[0]]);
++  stepJolts(h.shoved, dt, () => [turnsAt(JOLT.shoves.hz) * Math.sqrt(root), JOLT.shoves.damp]);
++  if (h.bends.live.length || h.sunk.live.length || h.shoved.live.length) any = true;
+   stepThrown(h.thrown, dt, (spec.back ?? 1) / (spec.slow ?? 1), spec.damp ?? 1);
+-  if (h.thrown.live.length || h.thrown.due.length || h.acts.length || h.drawn.live.size) any = true;
++  if (h.thrown.joints.live.length || h.thrown.due.length || h.acts.length || h.drawn.live.size) any = true;
+   const { eye } = h;
+   eye.waits -= dt;
+   eye.stays -= dt;
+@@ -396,7 +414,8 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
+ export function calm(h: Hurt): void {
+   h.live = false;
+   h.answers.length = h.acts.length = 0;
+-  for (const v of [h.is, h.v, h.knees, h.bends]) v.fill(0);
++  for (const v of [h.is, h.v, h.knees]) v.fill(0);
++  for (const j of [h.bends, h.shoved, h.sunk]) stillJolts(j);
+   [h.off, h.push, h.round, h.spin] = [[0, 0], [0, 0], [0, 0, 0], [0, 0, 0]];
+   [h.toss.up, h.toss.v] = [0, 0];
+   Object.assign(h.eye, { on: 0, v: 0, waits: 0, stays: 0 });
+@@ -440,6 +459,7 @@ export function layAnswer(h: Hurt, m: Hurting, model: CreatureModel, p: Posture,
+   const [x, z] = [h.off[0] * thrown, h.off[1] * thrown];
+   p.move[0] += x;
+   p.move[2] += z;
++  for (const c of [0, 1, 2] as const) p.move[c] += joltedBy(h.sunk, 0, c) * thrown;
+   if (knock.spin) { // (its middle stays where it is as the rest goes round it)
+     const [rx, ry, rz] = h.round.map((v) => v * thrown);
+     for (const part of [p.hips, p.chest, p.head]) add(part, rx, ry, rz);
+@@ -472,6 +492,14 @@ export function layThrows(h: Hurt, m: Hurting, lay: Lay, move: Float32Array, dt:
+ 
+ export function layDents(h: Hurt, m: Hurting, model: CreatureModel, pose: Pose, stand: Stand, dt: number, answer: number, thrown: number, root: number): void {
+   if (!h.live) return;
++  for (const b of h.shoved.live) {
++    const [x, y, z] = [0, 1, 2].map((c) => joltedBy(h.shoved, b, c) * thrown);
++    const stays = h.along - 1; // (what hangs from there is not knocked in with it: it is a plate, a fold, a rib that gives, and the less of the whole body the greater that is)
++    model.bones.forEach((bone, i) => {
++      if (i === b || h.made.first[i] === b) carryBone(model, pose, stand, i, x, y, z);
++      else if (bone.parent === b && !h.hangs.has(i)) carryBone(model, pose, stand, i, x * stays, y * stays, z * stays);
++    });
++  }
+   if (m.flesh) layFlesh(m.flesh, model, pose, stand, dt, thrown, root);
+   if (h.drawn.live.size) layShrunk(h.drawn, model, pose, (b) => !!h.riders && standsIn(h.riders, b), answer);
+ }
+diff --git a/src/render/models/life/jolt.ts b/src/render/models/life/jolt.ts
+new file mode 100644
+index 000000000..d15b7a517
+--- /dev/null
++++ b/src/render/models/life/jolt.ts
+@@ -0,0 +1,88 @@
++/**
++ * What a blow does to a thing at once (docs/BOSS_MOTION.md; 2027-01-02, seven judges of nearly every body: "a hit reads as a remembered pain
++ * and not as an impact"). It is driven the way the blow drove, quickest in the very first picture and as far as it goes within three; it
++ * stays there while the blow hangs in it, which is the fight's own pause (systems/combat.ts); then it is let go, from rest, and its spring has
++ * it back as its weight allows. Before, such a thing was given speed and left to its spring, and a spring is furthest off a quarter of its
++ * turn later: six pictures for a man, half a second for a giant, and nobody saw the blow land. Pure numbers, no Three.js.
++ */
++
++const STEP = 1 / 120; // seconds: no spring is reckoned in longer steps
++
++/** So many things that can be struck, each three numbers (a rotation vector, or a way in metres). */
++export interface Jolts {
++  to: Float32Array; // where the spring of each has it...
++  v: Float32Array;
++  short: Float32Array; // ...and how far short of that it still is, as it is driven there
++  over: Float32Array; // seconds that takes, the most of it
++  stays: Float32Array; // seconds until it is let go
++  live: number[]; // those that are off at all
++  on: Uint8Array;
++}
++
++export const createJolts = (n: number): Jolts => ({
++  to: new Float32Array(n * 3), v: new Float32Array(n * 3), short: new Float32Array(n * 3), over: new Float32Array(n).fill(1), stays: new Float32Array(n), live: [], on: new Uint8Array(n),
++});
++
++/** Thing `i` is driven (x, y, z) further off, the most of it in `over` seconds, and let go after `stays`. */
++export function jolt(j: Jolts, i: number, x: number, y: number, z: number, over: number, stays: number): void {
++  [x, y, z].forEach((by, c) => {
++    j.to[i * 3 + c] += by;
++    j.short[i * 3 + c] += by;
++  });
++  j.over[i] = over;
++  j.stays[i] = Math.max(j.stays[i], stays);
++  if (j.on[i]) return;
++  j.on[i] = 1;
++  j.live.push(i);
++}
++
++/** How far off thing `i` is seen to be, along `c`. */
++export const joltedBy = (j: Jolts, i: number, c: number): number => j.to[i * 3 + c] - j.short[i * 3 + c];
++
++/** `dt` on for all of them: `spring` says how stiffly each is held, radians a second, and how soon it is still (1: it does not swing past); none goes further off than `most`. */
++export function stepJolts(j: Jolts, dt: number, spring: (i: number) => readonly [w: number, damp: number], most = Infinity): void {
++  if (dt <= 0) return;
++  for (let k = j.live.length - 1; k >= 0; k--) {
++    const i = j.live[k];
++    const [w, z] = spring(i);
++    const held = Math.min(dt, j.stays[i]);
++    const free = dt - held;
++    const steps = Math.ceil(free / STEP);
++    const s = steps ? free / steps : 0;
++    const comes = Math.exp(-dt / j.over[i]);
++    const stops = Math.exp(-held / j.over[i]); // (one that was on its way back is stopped by the next blow)
++    j.stays[i] -= held;
++    let [far, fast] = [0, 0];
++    for (let o = i * 3; o < i * 3 + 3; o++) {
++      let [x, v] = [j.to[o] + j.v[o] * j.over[i] * (1 - stops), j.v[o] * stops];
++      for (let n = 0; n < steps; n++) {
++        v += (-w * w * x - 2 * z * w * v) * s;
++        x += v * s;
++      }
++      [j.to[o], j.v[o]] = [x, v];
++      j.short[o] *= comes;
++      far += x * x;
++      fast += v * v;
++    }
++    far = Math.sqrt(far);
++    if (far > most) for (let o = i * 3; o < i * 3 + 3; o++) [j.to[o], j.v[o]] = [(j.to[o] * most) / far, j.v[o] * 0.6];
++    if (far >= 2e-4 || fast >= 1e-4 || j.stays[i] > 0) continue;
++    for (let o = i * 3; o < i * 3 + 3; o++) j.to[o] = j.v[o] = j.short[o] = 0;
++    j.on[i] = 0;
++    j.live.splice(k, 1);
++  }
++}
++
++export function stillJolts(j: Jolts): void {
++  for (const a of [j.to, j.v, j.short, j.stays, j.on]) a.fill(0);
++  j.live.length = 0;
++}
++
++/** The same said at once for one thing and one blow: how much of the way it was driven it is off, `age` seconds after that came to it. */
++export function joltAt(age: number, w: number, damp: number, over: number, stays: number): number {
++  if (age <= 0) return 0;
++  const a = Math.max(0, age - stays);
++  const s = Math.sqrt(Math.max(0, 1 - damp * damp));
++  const back = s < 1e-3 ? (1 + w * a) * Math.exp(-w * a) : Math.exp(-damp * w * a) * (Math.cos(s * w * a) + (damp / s) * Math.sin(s * w * a));
++  return back - Math.exp(-age / over);
++}
+diff --git a/src/render/models/life/throw.ts b/src/render/models/life/throw.ts
+index 74335ab9f..6e057b162 100644
+--- a/src/render/models/life/throw.ts
++++ b/src/render/models/life/throw.ts
+@@ -2,45 +2,49 @@
+  * What a blow throws (docs/BOSS_MOTION.md): every joint between the place it landed on and the hips is turned by it, by the leverage it
+  * has there against the weight that hangs from the joint. So a forearm is flung, a head is whipped aside and a trunk gives, the struck
+  * part first and what bears it after, each coming back at its own pace; and what hangs from the struck part is left behind by it. Each
+- * joint is a weight on a spring about where its clip has it. Pure numbers, no Three.js.
++ * joint is a weight on a spring about where its clip has it, driven off at once and then let go (jolt.ts). Pure numbers, no Three.js.
+  */
+ 
+-import { THROW } from '../../../data/motion/woundTuning';
++import { JOLT, THROW } from '../../../data/motion/woundTuning';
+ import type { CreatureModel } from '../modelFormat';
++import { createJolts, jolt, joltedBy, stepJolts, stillJolts, type Jolts } from './jolt';
+ import type { Made } from './made';
+ import { massesOf } from './mass';
+ import type { Riders } from './ride';
+ import { placeOn, type Lay, type Stand } from './stand';
+ 
+ const DEG = Math.PI / 180;
+-const STEP = 1 / 120;
+ const TRUNK = 0.022; // how hard a man's trunk, with all it bears, is to turn about his hips (mass.ts)
+ const FINGER = 1e-6; // and a finger
++const NEAR = 3; // joints that give for the place to go as far as it is to: those further up come too late to be seen to
+ 
+-interface Due { bone: number; x: number; y: number; z: number; in: number }
++interface Due { bone: number; x: number; y: number; z: number; in: number; over: number; stays: number }
+ 
+ export interface Thrown {
+-  off: Float32Array; // how far each joint is off its clip, a rotation vector about the body's axes
+-  v: Float32Array;
++  joints: Jolts; // how far each joint is off its clip, a rotation vector about the body's axes
+   w: Float32Array; // how stiffly it is held, radians a second
+   damp: Float32Array;
+-  live: number[]; // those that are off at all
+-  on: Uint8Array;
++  over: Float32Array; // seconds in which a blow on it drives it off...
++  most: Float32Array; // ...and how far it gives for the place that was struck to be seen to go, radians
+   due: Due[]; // what the shock has not come to yet
+ }
+ 
+ export function createThrown(model: CreatureModel, root: number, { turns }: Made): Thrown {
+   const n = model.bones.length;
+-  const [w, damp] = [new Float32Array(n), new Float32Array(n)];
++  const [w, damp, over, most] = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+   const all = Math.log(TRUNK / FINGER);
++  const slow = Math.max(1, root) ** JOLT.size;
+   for (let i = 0; i < n; i++) {
+     const light = Math.max(1e-9, TRUNK / Math.max(1e-9, turns[i]));
+     const hz = Math.min(THROW.within[1], Math.max(THROW.within[0], THROW.hz * light ** THROW.light));
+     w[i] = (2 * Math.PI * hz) / root;
+-    const [heavy, small] = THROW.damp;
+-    damp[i] = heavy + (small - heavy) * Math.min(1, Math.max(0, Math.log(light) / all));
++    const small = Math.min(1, Math.max(0, Math.log(light) / all)); // (0: a trunk, 1: a finger)
++    damp[i] = THROW.damp[0] + (THROW.damp[1] - THROW.damp[0]) * small;
++    over[i] = JOLT.over * (slow + (1 - slow) * small);
++    const trunk = JOLT.bends[1] / Math.max(1, root * root);
++    most[i] = (trunk + (JOLT.bends[0] - trunk) * Math.min(1, 2 * small)) * DEG;
+   }
+-  return { off: new Float32Array(n * 3), v: new Float32Array(n * 3), w, damp, live: [], on: new Uint8Array(n), due: [] };
++  return { joints: createJolts(n), w, damp, over, most, due: [] };
+ }
+ 
+ /** How fast a spring of the damping `z` that comes back at `w` has to be thrown to come one unit off. */
+@@ -50,17 +54,15 @@ export const flung = (w: number, z: number): number => {
+   return w * Math.exp((z / s) * Math.acos(z));
+ };
+ 
+-function kick(t: Thrown, bone: number, x: number, y: number, z: number, wait: number): void {
+-  t.due.push({ bone, x, y, z, in: wait });
+-}
+-
+ /** What a wound throws, and how hard. */
+ export interface Push {
+   bone: number; // the first joint it turns
+   at: readonly [number, number, number]; // where it landed, in the body's space
+   way: readonly [number, number, number]; // the way it drove, a unit vector
+   hard: number; // against a plain blow on a man
++  goes: number; // metres: how far that place is to go along that way at the least, if its joints let it
+   passes: number; // seconds the shock takes from joint to joint
++  stays: number; // seconds what was struck is held off by it
+   bears: (bone: number) => number; // how much of it each joint has to bear (1: all)
+   turns: Float32Array; // how hard each is to turn (made.ts)
+   feet?: Riders | null; // and what is turned not at its joint but where it stands in the skin (ride.ts)
+@@ -71,13 +73,15 @@ const kept = (v: number, most: number): number => (v > 1e-6 ? (most * Math.tanh(
+ 
+ const F = new Float32Array(3);
+ 
+-/** Throws every joint from `push.bone` up to `top` (with it), but those `held` says are not free; `spared`: those that already follow by themselves. */
+-export function throwBy(t: Thrown, model: CreatureModel, stand: Stand, push: Push, top: number, held: (bone: number) => boolean, spared: (bone: number) => boolean): void {
++interface Joint { bone: number; lever: number; x: number; y: number; z: number; angle: number; in: number; over: number }
++
++/** Throws every joint from `push.bone` up to `top` (with it), but those `held` says are not free; `spared`: those that already follow by themselves. How far short that leaves the place of `push.goes`, metres. */
++export function throwBy(t: Thrown, model: CreatureModel, stand: Stand, push: Push, top: number, held: (bone: number) => boolean, spared: (bone: number) => boolean): number {
+   const { reach } = massesOf(model);
+-  const { at, way, hard, turns } = push;
++  const { at, way, hard, turns, stays } = push;
+   const { p } = stand;
+-  const joints: Due[] = [];
+-  let [turned, gone, wait] = [0, 0, 0];
++  const joints: Joint[] = [];
++  let [turned, gone, wait, further] = [0, 0, 0, 1];
+   for (let b = push.bone; b >= 0; b = model.bones[b].parent) {
+     if (!held(b)) {
+       const stands = push.feet?.list.find((r) => r.bone === b);
+@@ -89,9 +93,10 @@ export function throwBy(t: Thrown, model: CreatureModel, stand: Stand, push: Pus
+       if (lever > 1e-6) {
+         const gives = (THROW.gives * hard * lever) / model.height / Math.max(1e-7, turns[b]);
+         const angle = ((THROW.most * DEG * gives) / (1 + gives)) * push.bears(b) * (stands ? THROW.stands : 1);
+-        joints.push({ bone: b, x: (x / lever) * angle, y: (y / lever) * angle, z: (z / lever) * angle, in: wait });
++        joints.push({ bone: b, lever, x: x / lever, y: y / lever, z: z / lever, angle, in: wait, over: t.over[b] * further });
+         turned += angle;
+         gone += (angle * reach[b]) / model.height;
++        further += JOLT.further;
+       }
+       wait += push.passes;
+     }
+@@ -99,18 +104,34 @@ export function throwBy(t: Thrown, model: CreatureModel, stand: Stand, push: Pus
+   }
+   // (many light joints in a row share what one would take alone, and the end of them all goes no further than flesh lets it)
+   const share = kept(turned, THROW.whole * DEG) * kept(gone, THROW.furthest);
+-  joints.forEach(({ bone, x, y, z, in: comes }, k) => {
+-    kick(t, bone, x * share, y * share, z * share, comes);
++  let short = push.goes;
++  let room = Math.max(0, THROW.furthest - gone * share) * model.height;
++  for (const j of joints) {
++    j.angle *= share;
++    short -= j.angle * j.lever;
++  }
++  for (const j of joints.slice(0, NEAR)) { // (and where that is too little to be seen, those nearest the place give further, the first of them first)
++    if (short <= 0) break;
++    const more = Math.min(Math.max(0, t.most[j.bone] * push.bears(j.bone) - j.angle), short / j.lever, room / Math.max(1e-6, reach[j.bone]));
++    j.angle += more;
++    short -= more * j.lever;
++    room -= more * reach[j.bone];
++  }
++  const kick = (bone: number, { x, y, z, angle }: Joint, much: number, wait: number, over: number): void => {
++    t.due.push({ bone, x: x * angle * much, y: y * angle * much, z: z * angle * much, in: wait, over, stays });
++  };
++  joints.forEach((j, k) => {
++    kick(j.bone, j, 1, j.in, j.over);
+     if (k > 0) return;
+     model.bones.forEach((c, i) => { // what hangs from the struck joint is left behind
+-      if (c.parent !== bone || held(i) || spared(i)) return;
+-      const lags = -THROW.lags * share;
+-      kick(t, i, x * lags, y * lags, z * lags, 0);
+-      model.bones.forEach((d, j) => {
+-        if (d.parent === i && !held(j) && !spared(j)) kick(t, j, x * lags * 0.6, y * lags * 0.6, z * lags * 0.6, push.passes);
++      if (c.parent !== j.bone || held(i) || spared(i)) return;
++      kick(i, j, -THROW.lags, 0, j.over);
++      model.bones.forEach((d, n) => {
++        if (d.parent === i && !held(n) && !spared(n)) kick(n, j, -THROW.lags * 0.6, push.passes, j.over);
+       });
+     });
+   });
++  return Math.max(0, short);
+ }
+ 
+ /** `dt` on; `back`, `damp`: how much quicker than its weight has it this body comes back, and how much sooner it is still. */
+@@ -118,55 +139,17 @@ export function stepThrown(t: Thrown, dt: number, back: number, damp: number): v
+   for (let i = t.due.length - 1; i >= 0; i--) {
+     const d = t.due[i];
+     if ((d.in -= dt) > 0) continue;
+-    const by = flung(t.w[d.bone] * back, Math.min(1, t.damp[d.bone] * damp));
+-    const o = d.bone * 3;
+-    t.v[o] += d.x * by;
+-    t.v[o + 1] += d.y * by;
+-    t.v[o + 2] += d.z * by;
+-    if (!t.on[d.bone]) {
+-      t.on[d.bone] = 1;
+-      t.live.push(d.bone);
+-    }
++    jolt(t.joints, d.bone, d.x, d.y, d.z, d.over, d.stays);
+     t.due.splice(i, 1);
+   }
+-  if (!t.live.length || dt <= 0) return;
+-  const steps = Math.ceil(dt / STEP);
+-  const h = dt / steps;
+-  const most = THROW.most * 1.35 * DEG;
+-  for (let k = t.live.length - 1; k >= 0; k--) {
+-    const b = t.live[k];
+-    const [w, z] = [t.w[b] * back, Math.min(1, t.damp[b] * damp)];
+-    const o = b * 3;
+-    let far = 0;
+-    let fast = 0;
+-    for (let c = 0; c < 3; c++) {
+-      let [x, v] = [t.off[o + c], t.v[o + c]];
+-      for (let s = 0; s < steps; s++) {
+-        v += (-w * w * x - 2 * z * w * v) * h;
+-        x += v * h;
+-      }
+-      [t.off[o + c], t.v[o + c]] = [x, v];
+-      far += x * x;
+-      fast += v * v;
+-    }
+-    far = Math.sqrt(far);
+-    if (far > most) for (let c = 0; c < 3; c++) [t.off[o + c], t.v[o + c]] = [(t.off[o + c] * most) / far, t.v[o + c] * 0.6];
+-    if (far < 2e-4 && fast < 1e-4) {
+-      for (let c = 0; c < 3; c++) t.off[o + c] = t.v[o + c] = 0;
+-      t.on[b] = 0;
+-      t.live.splice(k, 1);
+-    }
+-  }
++  stepJolts(t.joints, dt, (b) => [t.w[b] * back, Math.min(1, t.damp[b] * damp)], THROW.most * 1.35 * DEG);
+ }
+ 
+-export function layThrown(t: Thrown, lay: Lay, amount: number): void {
+-  for (const b of t.live) for (let c = 0; c < 3; c++) lay.turn[b * 3 + c] += t.off[b * 3 + c] * amount;
++export function layThrown({ joints }: Thrown, lay: Lay, amount: number): void {
++  for (const b of joints.live) for (let c = 0; c < 3; c++) lay.turn[b * 3 + c] += joltedBy(joints, b, c) * amount;
+ }
+ 
+ export function stillThrown(t: Thrown): void {
+-  t.off.fill(0);
+-  t.v.fill(0);
+-  t.on.fill(0);
+-  t.live.length = 0;
++  stillJolts(t.joints);
+   t.due.length = 0;
+ }
 diff --git a/tools/motion/rows.mjs b/tools/motion/rows.mjs
 index 92b34992d..6001bdb36 100644
 --- a/tools/motion/rows.mjs

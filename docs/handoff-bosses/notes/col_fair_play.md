@@ -35,3 +35,4 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
   cure tried in tree: press(): inward only refused if inOpen: ghat 300/300/149 > 281/140/61 (dunwich roll unchanged 256)
 - HELD land.ts (land.jsonl): every teleport/stride/vanish of every boss, 76 arrivals: never in him, free in <= 45 frames.
 - a stubborn walker (TURN=60) at ghatanothoa's corner: 300/154/155, rolling 23-80.
+- corner DONE (42 places x 9): walk median 56>57.5 p90 131>149, at cap 4>4; roll p90 88>88; sprint p90 76>88, cap 0>3 (tsathoggua's = spawn in the way; rhan_tegoth sprint 46>300, smart bot 176). Only ghatanothoa (50>250 walk) and dunwich roll (42>169, 257 smart) clearly worse.
