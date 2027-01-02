@@ -83,7 +83,7 @@ export const PNAKOTUS: Planting = {
     },
     { // at the foot of what stands out of the sand: what has broken off it, what the wind has rolled there, and the one red flower
       id: 'blocks', weight: 2.3, likes: { wall: [0.5, 0.78] },
-      floor: [stones(0.2, 0.24), wisps(0.3, 0.5), g('bloodpea', 0.1, [0.15, 0.24], 0.16), sand(0.2), paper(0.2, 0.6)],
+      floor: [stones(0.2, 0.24), wisps(0.36, 0.5), g('bloodpea', 0.12, [0.15, 0.24], 0.2), sand(0.2), paper(0.12, 0.6)],
       by: { of: 'wall', from: 1, to: 0.2 },
       runs: [
         [g('rolypoly', 0.6, [0.4, 0.8], 0.42), sand(0.4)],
@@ -94,7 +94,7 @@ export const PNAKOTUS: Planting = {
     },
     { // "broad paths lined with curiously carven monoliths": a kerb of paper flowers, broken trunks and prints behind it, and the hay beyond
       id: 'verge', weight: 2.5, likes: { road: [-0.6, 0.1, 4.4, 5.8] },
-      floor: [paper(0.46, 0.85), sand(0.2), wisps(0.34, 0.5)],
+      floor: [paper(0.34, 0.85), sand(0.22), wisps(0.44, 0.6)],
       by: { of: 'road', from: 0.5, to: 5.4 },
       runs: [
         [sand(0.3), g('drums', 0.3, [0.24, 0.55], 0.26), salt(0.4, 0.75, 0.6)],
@@ -123,7 +123,7 @@ export const PNAKOTUS: Planting = {
     ],
   },
   groves: [
-    { groves: 130, lone: 170, radius: [9, 18], apart: 4.8, kinds: [{ kind: 'tree', form: 'desertoak', weight: 1, tall: [5.5, 10.5], stout: 0.8 }] },
+    { groves: 210, lone: 240, radius: [9, 18], apart: 4.8, kinds: [{ kind: 'tree', form: 'desertoak', weight: 1, tall: [5.5, 10.5], stout: 0.8 }] },
   ],
   solids: [
     { form: 'calamite', per: 480, many: [3, 4, 5], rows: 4.6, tall: [1.1, 5], avenue: { off: 3.9, every: 10.5, left: 0.84 }, likes: { slope: [0.34, 0.2] } },

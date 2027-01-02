@@ -246,8 +246,8 @@ const sward: Form = {
   variants: [6, 4, 3], uneven: 0.12,
   make(b, level, r) {
     if (level === 2) {
-      for (const turn of [0.3, 1.35, 2.4]) b.card(plus(v(0, -0.05, 0), bearing(turn * 2), 0.5), turn, 1, 0.25, 2.3, 'sward', 1, { ...STILL, light: [0.55, 1] });
-      b.face(v(0, 0.45, 0), LIT, 3.6, 'mat', { flex: 0, light: [0.8, 0.8] }, r() * 6);
+      for (const turn of [0.3, 1.35, 2.4]) b.card(plus(v(0, -0.05, 0), bearing(turn * 2), 0.5), turn, 1, 0.25, 2.3, 'sward', 1, { ...STILL, light: [0.55, 1.34] });
+      b.face(v(0, 0.45, 0), LIT, 3.6, 'mat', { flex: 0, light: [1, 1] }, r() * 6);
       return;
     }
     const n = level === 0 ? 4 : 2;
@@ -260,7 +260,7 @@ const sward: Form = {
       if (level === 0) wheelAt(b, plus(foot, LIT, high * 0.5), half, 0.16, 5, 'wheelet', r(), 0.74);
       else flat(b, plus(foot, LIT, high * 0.45), half * 1.2, 'wheelet', r() * 6, 0.66);
     }
-    for (let k = 0; k < (level === 0 ? 2 : 1); k++) b.card(plus(v(0, -0.05, 0), bearing(r() * 6), 0.2), r() * 6, 0.95, 0.06, level === 0 ? 0.6 : 1, 'sward', 1, { ...STILL, light: [0.5, 1] });
+    for (let k = 0; k < (level === 0 ? 2 : 1); k++) b.card(plus(v(0, -0.05, 0), bearing(r() * 6), 0.2), r() * 6, 0.95, 0.06, level === 0 ? 0.6 : 1, 'sward', 1, { ...STILL, light: [0.5, level === 0 ? 1.06 : 1.22] });
   },
 };
 
@@ -325,7 +325,7 @@ const tails: Form = {
   variants: [5, 3, 2], casts: true, uneven: 0.09,
   make(b, level, r) {
     if (level === 2) {
-      for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.03, 0.95, 'tails', 1, { ...STILL, light: [0.5, 1.04] });
+      for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.03, 0.95, 'tails', 1, { ...STILL, light: [0.5, 1.42] });
       return;
     }
     const n = level === 0 ? 4 : 2;
