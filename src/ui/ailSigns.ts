@@ -3,7 +3,9 @@
  * triggers the effect once full, or depletes beforehand"). In the middle column, where the eyes are (ui/bossHud.ts), one row for each that has touched him, one under another where there are several: its
  * sign on dark glass, and a gauge beside it that each blow fills by a piece and that runs off between them, as long as what it holds (his levels lengthen it). Full, it flashes, its name stands by it for a
  * moment, its sign is lit, and the gauge burns down as the affliction runs its course; bleeding's fills anew meanwhile, over what is left of the wound. Beside a foe's line of life, a horror's name and the
- * companion's instruments, the same small and bare: the sign, filling from its foot, and a line under it. A gauge comes with the first touch and goes with the last of it. Read-only on the simulation.
+ * companion's instruments, the same small and bare: the sign, filling from its foot, and a line under it. A gauge comes with the first touch, faint until there is something in
+ * it, and goes with the last of it: what is taken from it by a dose of Reagent, a flame or the rain runs out of it before the eyes, and then it fades and those under it close up (2027-01-02, asked: "transitions during
+ * reagent-based remediation should also be visually seamless"). Read-only on the simulation.
  */
 
 import type { Entity } from '../core/ecs';
@@ -41,6 +43,9 @@ const FLASH: Keyframe[] = [{ filter: 'brightness(1)' }, { filter: 'brightness(3.
 const NAMED: Keyframe[] = [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
 const NAME_MS = 2600; // how long its name stands by it as it takes hold
 const LONG = 190; // pixels: an ordinary gauge, its whole length
+const DRAINS = 750; // milliseconds one that is emptied at a stroke takes to run dry (ui/hudCss.ts has the same)...
+const FADES = 400; // ...and to fade
+const FAINT = { from: 0.35, by: 0.3 } as const; // how much of it is to be seen with next to nothing in it, and how full it must be to be seen whole
 
 export interface AilRow {
   readonly row: HTMLDivElement;
@@ -53,39 +58,64 @@ export interface AilRow {
 /** One place in a row: what it is made of, how it takes a state, and what it does as its affliction takes hold. */
 interface Slot {
   readonly root: HTMLElement;
-  set(s: AilState): void;
+  set(s: Omit<AilState, 'kind'>): void;
   takes?(): void;
 }
 
-function rowOf(row: HTMLDivElement, make: (kind: AfflictionId) => Slot): AilRow {
-  const slots = new Map(AFFLICTION_IDS.map((kind) => [kind, make(kind)]));
-  const held = new Map<AfflictionId, number>(); // what was left of each when last seen: more than that, and it has taken hold anew
-  let whose: Entity | null = null;
-  const write = (states: readonly AilState[], known: boolean): void => {
-    setStyle(row, 'display', states.length ? 'flex' : 'none');
-    for (const [kind, slot] of slots) {
-      const s = states.find((x) => x.kind === kind);
-      setStyle(slot.root, 'display', s ? '' : 'none');
-      if (!s) {
-        held.delete(kind);
-        continue;
-      }
-      slot.set(s);
-      if (known && s.left > (held.get(kind) ?? 0)) slot.takes?.();
-      held.set(kind, s.left);
-    }
+/**
+ * A gauge that comes and goes without a jump: shows `s` in it, or lets it run dry and fade where there is none any more. `known`: it was the same body's before. True while there is anything of it to be seen.
+ */
+export function passing(slot: Slot): (s: Omit<AilState, 'kind'> | undefined, known?: boolean) => boolean {
+  let last: Omit<AilState, 'kind'> | null = null; // what it showed last
+  let until = 0; // when it is gone, once it goes
+  const gone = (): boolean => {
+    last = null;
+    setStyle(slot.root, 'display', 'none');
+    return false;
   };
-  write([], false);
+  gone();
+  return (s, known = true) => {
+    if (s) {
+      const took = known && s.left > (last?.left ?? 0);
+      setStyle(slot.root, 'display', '');
+      slot.set(s);
+      write(slot.root, '--seen', (s.left > 0 ? 1 : Math.min(1, FAINT.from + (1 - FAINT.from) * (s.fill / FAINT.by))).toFixed(2));
+      flag(slot.root, 'goes', false);
+      if (took) slot.takes?.();
+      [last, until] = [s, 0];
+      return true;
+    }
+    if (!last) return false;
+    if (!known) return gone();
+    const now = performance.now();
+    if (!until) {
+      const dry = Math.max(last.fill, last.left) < 0.03;
+      until = now + FADES + (dry ? 0 : DRAINS);
+      write(slot.root, '--dry', dry ? '0ms' : `${DRAINS}ms`);
+      slot.set({ fill: 0, left: 0, holds: last.holds });
+      flag(slot.root, 'goes', true);
+    }
+    return now < until ? true : gone();
+  };
+}
+
+function rowOf(row: HTMLDivElement, make: (kind: AfflictionId) => Slot): AilRow {
+  const slots = AFFLICTION_IDS.map((kind) => ({ kind, show: passing(make(kind)) }));
+  let whose: Entity | null = null;
+  const show = (states: readonly AilState[], known: boolean): boolean => {
+    let any = false;
+    for (const slot of slots) any = slot.show(states.find((x) => x.kind === slot.kind), known) || any;
+    setStyle(row, 'display', any ? 'flex' : 'none');
+    return any;
+  };
+  show([], false);
   return {
     row,
-    set: (states) => write(states, true),
+    set: (states) => void show(states, true),
     show(g, id) {
-      const states = id === null ? [] : ailStates(g, id);
       const known = id === whose; // (what already held as a plate came to stand over another is no news)
-      if (!known) held.clear();
       whose = id;
-      write(states, known);
-      return states.length > 0;
+      return show(id === null ? [] : ailStates(g, id), known);
     },
   };
 }
@@ -126,15 +156,23 @@ export function createGauge(parent: HTMLElement, { sign, colour, name, named = f
   const [rest, fill] = [classed('rest', run), classed('fill', run)];
   const words = classed('what', root);
   flag(words, 'always', named);
+  let [filled, lasts] = [0, 0]; // what was last shown
   return {
     root,
     set({ fill: full, left, holds }) {
       setText(words, t(name));
       setStyle(run, 'width', `${Math.round(LONG * holds)}px`);
+      if (left > 0 && lasts <= 0 && filled > 0) { // it takes hold: what burns down from here on goes on from where the gauge stood, up to its end
+        setStyle(rest, 'transition', 'none');
+        setStyle(rest, 'width', `${(filled * 100).toFixed(1)}%`);
+        void rest.offsetWidth;
+        setStyle(rest, 'transition', '');
+      }
+      [filled, lasts] = [full, left];
       setStyle(rest, 'width', `${(left * 100).toFixed(1)}%`);
       setStyle(fill, 'width', `${(full * 100).toFixed(1)}%`);
       flag(root, 'lit', left > 0);
-      flag(root, 'fills', full > 0);
+      flag(root, 'over', full > 0 && left > 0);
     },
     takes() {
       pop(medal);

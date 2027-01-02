@@ -56,11 +56,30 @@ export type Temper = keyof typeof TEMPER;
  */
 export const REMEDY: Readonly<Record<AfflictionId, 'reagent' | 'laudanum'>> = { bleed: 'reagent', poison: 'reagent', burn: 'reagent', frost: 'reagent', delirium: 'laudanum' };
 
+/**
+ * How each wanes while it holds (2027-01-02, asked: what is seen and what it does go together, and every roll takes some of a fire): what it does, and what is seen of it, is the share of it that is left, to
+ * this power: whole as it takes hold, nothing as it ends. What is written of it below is the mean over its whole course, so that a course run to its end takes what it says.
+ */
+export const WANES: Readonly<Record<AfflictionId, number>> = { bleed: 0.5, poison: 0.35, burn: 0.7, frost: 0.4, delirium: 0.5 };
+
+/**
+ * What the place and the body have to say in them, on either side (2027-01-02, asked: "burning conditions should be inapplicable during rain", "the freeze condition should dissipate when standing near a fire", and "additional
+ * context-specific mechanics should follow similar logical principles"). `held`: the seconds a whole course of it lasts there; `load`: what its gauge loses a second. The cold of a place is data/placeAfflictions.ts's.
+ */
+export const EASES = {
+  rain: { held: 1.5, load: 60 }, // a fire under the rain, where none is kindled (systems/wet.ts)...
+  water: { held: 0.2, load: 400 }, // ...and in water
+  fire: { held: 2, load: 45 }, // the cold by a fire, or under a lamp, as near as one can stand
+  light: 4, // how much faster a gauge of delirium runs off in the light of one
+  still: 1.5, // how much faster a wound closes on one who stands still
+  every: 6, // frames between two looks at how warm and how light it is about a body
+} as const;
+
 /** What it does to the investigator (shares are of their whole health; the difficulty weighs them as it does a foe's blow). */
 export const ON_HIM = {
   bleed: { frames: 360, atOnce: 0.1, second: 0.006, hurried: 2 }, // the blood it costs at once, and the wound's own running after; `hurried`: while they run or roll
   poison: { frames: 1320, atOnce: 0, second: 0.008 },
-  burn: { frames: 300, atOnce: 0, second: 0.026, roll: 0.5, out: 60, rain: 2 }, // a roll leaves this share of what is left, and one that leaves fewer frames than `out` puts it out; rain wears it off this much faster
+  burn: { frames: 300, atOnce: 0, second: 0.026, roll: 0.3, smothers: 0.45, out: 0.12 }, // a roll takes this share of its whole course off it, or of its gauge, and where the ground smothers it (snow, mud, sand, shallows) so much; one that leaves less than `out` puts it out
   frost: { frames: 600, atOnce: 0.04, second: 0, breath: 0.6, pace: 0.88 }, // the breath regained, and the pace
   delirium: { frames: 480, atOnce: 0, second: 0, mind: 12, mindSecond: 1.1 }, // sanity at once, and a second
 } as const;

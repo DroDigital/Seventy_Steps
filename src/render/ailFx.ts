@@ -2,7 +2,8 @@
  * What the five afflictions do about a body (2026-12-29, docs/AFFLICTIONS.md §2 "Where it shows"), from the points of the body as it is posed, so that
  * all of it goes where the body goes: blood that gushes as the wound opens and drips from one who runs with it; sweat and a sick vapour; flames that stand
  * on its joints, their sparks and their light; frost that falls from it, and its breath before its mouth; and in delirium the motes about its head, among
- * which eyes open. A burst as one takes hold, a beat as it hurts, a sign as it ends. And where a blow finds what a creature is weak to it flashes;
+ * which eyes open. All of it by how much of each is to be seen on the body (ailShown.ts), from nothing up: a gauge that has begun to fill sheds a drop now and then, or has one small flame on a shoulder; smoke, steam and
+ * melt-water come off by how fast it goes. A burst as one takes hold, a beat as it hurts. And where a blow finds what a creature is weak to it flashes;
  * where it is turned, it only chips. What lies on the skin itself is shaders/ailed.ts's. Render only, read-only on the simulation.
  */
 
@@ -13,7 +14,8 @@ import { AIL_COLOUR, type AfflictionId } from '../data/afflictions';
 import { AIL_FX } from '../data/ailLook';
 import { BLOOD } from '../data/gore';
 import type { Game } from '../systems/components';
-import { ailsOn, ailing } from './ailShown';
+import { inRain, inWater } from '../systems/wet';
+import { ailsOn, ailing, goneOf } from './ailShown';
 import { GORE_SETTING, type Blood } from './blood';
 import type { Figure } from './figures';
 import { kindle, standFire } from './looseFires';
@@ -109,7 +111,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     return { patch, lick: points.beside(id, patch, tall * 0.45) ?? patch, from, lasts: rand(B.lasts[0], B.lasts[1]), tall, own: Math.random() };
   }
 
-  /** The fires on the skin of `id`, `n` of them by its size, `strong` strong, each `leap` times its height; where their middle is. None for a body that is no model. */
+  /** The fires on the skin of `id`, as many by its size and as high as there is fire on it (`strong`, 0..1), each `leap` times its height; where their middle is. None for a body that is no model. */
   function blaze(id: Entity, h: number, strong: number, leap: number, time: number): V3 | undefined {
     const B = AIL_FX.burn.skin;
     const many = Math.round(Math.min(B.each[1], B.each[0] * Math.max(0.7, Math.sqrt(h / 1.8))));
@@ -121,13 +123,19 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       const [patch, lick] = f ? [points.on(id, f.patch), points.on(id, f.lick)] : [];
       if (!f || !patch || !lick || time < f.from) return;
       const age = (time - f.from) / f.lasts;
-      const k = Math.min(1, age / 0.16) * Math.min(1, (1 - age) / 0.34) * strong;
+      const k = Math.min(1, age / 0.16) * Math.min(1, (1 - age) / 0.34) * burns(i, many, strong);
+      if (k < 0.02) return;
       const full = f.tall * leap;
       standFire(patch.x, patch.y - full * 0.2 * k, patch.z, full * 0.8 * (0.3 + 0.7 * k), { own: f.own, gain: 0.6 + 0.5 * k, full: full * 0.8, wide: 1.7, form: 'mantle' });
       standFire(lick.x, lick.y - full * 0.12 * k, lick.z, full * 1.25 * (0.2 + 0.8 * k), { own: share(f.own + 0.37), gain: 0.6 + 0.5 * k, full: full * 1.25, wide: 1.2, form: 'lick' });
       [x, y, z, n] = [x + patch.x, y + patch.y, z + patch.z, n + 1];
     });
     return n ? { x: x / n, y: y / n, z: z / n } : undefined;
+  }
+
+  /** How high the `i`-th of `n` flames burns where there is `strong` of a fire: they catch one after another as it grows, each from nothing, and all of them are at their highest in a whole one. */
+  function burns(i: number, n: number, strong: number): number {
+    return Math.min(1, Math.max(0, strong * (n + 2) - i) / 3) * (0.35 + 0.65 * strong);
   }
 
   const bleeds = (id: Entity): Rgb | null => {
@@ -220,12 +228,32 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
   });
   g.events.on('AfflictionEnded', ({ entity, kind, how }) => {
     const p = middle(entity);
-    if (!p || !near(entity, seen)) return;
+    if (!p || how !== 'answered' || !near(entity, seen)) return; // (fire into frost, or frost into fire: that is a hiss. Else it goes as it goes: `leaves`)
     const k = Math.sqrt(tall(entity) / 1.8);
-    if (kind === 'burn') for (let i = 0; i < (how === 'over' ? 5 : 12); i++) cloud(some(entity, Math.random()) ?? p, how === 'over' ? SMOKE : STEAM, 0.26 * k, rand(0.5, 1.2), 0.42, 1.3);
+    for (let i = 0; i < 12; i++) cloud(some(entity, Math.random()) ?? p, STEAM, 0.26 * k, rand(0.5, 1.2), 0.42, 1.3);
     if (kind === 'frost') for (let i = 0; i < 12; i++) chip(some(entity, Math.random()) ?? p, ICE, 1.2, i % 4 === 0, 0.06 * k);
-    if (kind === 'delirium') for (let i = 0; i < 6; i++) mote(head(entity) ?? p, 0.8);
   });
+  const hissed = new Map<Entity, number>();
+  g.events.on('Doused', ({ entity }) => { // fire on a wet body: it hisses, and does not catch
+    const p = middle(entity);
+    if (!p || clock - (hissed.get(entity) ?? -9) < 0.25 || !near(entity, seen)) return;
+    hissed.set(entity, clock);
+    const k = Math.sqrt(tall(entity) / 1.8);
+    for (let i = 0; i < 3; i++) cloud(some(entity, Math.random()) ?? p, STEAM, 0.16 * k, rand(0.5, 1), 0.34, 0.9);
+  });
+
+  /** What comes off a body as one of them goes from it: `much` of the whole of it has gone since the last picture. */
+  function leaves(id: Entity, kind: AfflictionId, much: number, k: number): void {
+    const all = AIL_FX.leaves[kind as keyof typeof AIL_FX.leaves] ?? 0;
+    for (let i = Math.floor(all * much + Math.random()); i > 0; i--) {
+      const p = some(id, Math.random());
+      if (!p) return;
+      if (kind === 'burn') cloud(p, inWater(g, id) || inRain(g, id) ? STEAM : SMOKE, 0.24 * k, rand(0.5, 1.2), 0.4, 1.3);
+      else if (kind === 'frost') bead(p, ICE, rand(0.025, 0.045) * k);
+      else cloud(p, COLOUR.poison, 0.18 * k, rand(0.2, 0.5), 0.22, 1.2);
+    }
+  }
+
   g.events.on('Hit', (e) => { // a wound the blade has opened (systems/edgeWounds.ts) spurts along the way of the cut
     const colour = e.wound ? bleeds(e.target) : null;
     const w = colour && near(e.target, seen) ? woundPoint(g, e.target, e.attacker, 0.25) : undefined;
@@ -266,75 +294,75 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         const [k, area] = [Math.sqrt(h / 1.8), Math.min(6, h / 1.8)];
         const m = c.mover.get(id);
         const hurries = !!m && Math.hypot(m.vx, m.vz) > 3.5;
-        const holds = (kind: AfflictionId): number => Math.max(0, (s[kind] - 0.45) / 0.55); // (what falls and rises is for one it has hold of: a load is on the skin alone)
-        if (holds('bleed') > 0) {
+        if (dt > 0) for (const kind of ['burn', 'frost', 'poison'] as const) leaves(id, kind, goneOf(id, kind), k);
+        if (s.bleed > 0) {
           const colour = bleeds(id);
-          if (colour) for (let i = due(holds('bleed') * (hurries ? AIL_FX.bleed.hurried : AIL_FX.bleed.drips) * area); i > 0; i--) {
+          if (colour) for (let i = due(s.bleed * (hurries ? AIL_FX.bleed.hurried : AIL_FX.bleed.drips) * area); i > 0; i--) {
             const p = some(id, Math.random());
             if (p) bead(p, colour, rand(0.035, 0.065) * k);
           }
         }
-        if (holds('poison') > 0) {
-          for (let i = due(holds('poison') * AIL_FX.poison.beads * area); i > 0; i--) {
+        if (s.poison > 0) {
+          for (let i = due(s.poison * AIL_FX.poison.beads * area); i > 0; i--) {
             const p = some(id, Math.random());
             if (p) bead(p, COLOUR.poison, rand(0.025, 0.045) * k);
           }
-          for (let i = due(holds('poison') * AIL_FX.poison.vapour * area); i > 0; i--) {
+          for (let i = due(s.poison * AIL_FX.poison.vapour * area); i > 0; i--) {
             const p = some(id, Math.random());
             if (p) cloud(p, COLOUR.poison, 0.18 * k, rand(0.1, 0.35), 0.24, 1.4);
           }
         }
-        if (holds('burn') > 0) {
+        if (s.burn > 0) {
           burning.add(id);
           const { flames, tall: [lo, hi], most, before, surge, light, halo } = AIL_FX.burn;
           const leap = 1 + surge[0] * Math.exp(-Math.max(0, time - (caught.get(id) ?? -9)) / surge[1]);
           let [x, y, z, n] = [0, 0, 0, 0];
-          const skin = drawn.has(id) || points.height(id) === undefined ? null : blaze(id, h, holds('burn'), leap, time);
+          const skin = drawn.has(id) || points.height(id) === undefined ? null : blaze(id, h, s.burn, leap, time);
           if (skin) [x, y, z, n] = [skin.x, skin.y, skin.z, 1];
           const roots = skin === null ? standsOn.get(id) ?? standsOn.set(id, rootsOf(id, flames)).get(id)! : [];
           for (let i = 0; i < roots.length; i++) {
             const own = share(id * 0.377 + i * 0.618034);
-            const p = some(id, roots[i]);
-            if (!p) continue;
+            const p = some(id, roots[i]!);
+            if (!p || burns(i, roots.length, s.burn) < 0.02) continue;
             const front = i % 2 === 1; // (one that stands in the middle of a limb is hidden by it: every other one burns on the side he is seen from, and lower, so that he is still seen)
             const full = Math.min(most, h * (lo + (hi - lo) * share(own * 7.7))) * (front ? before[1] : 1);
-            const height = full * leap * holds('burn') * (0.88 + 0.12 * Math.sin(time * 11 + i * 2.1));
+            const height = full * leap * burns(i, roots.length, s.burn) * (0.88 + 0.12 * Math.sin(time * 11 + i * 2.1));
             const way = Math.max(0.01, Math.hypot(eye.x - p.x, eye.z - p.z));
             const out = front ? before[0] * k : 0;
             standFire(p.x + ((eye.x - p.x) / way) * out, p.y - height * 0.12, p.z + ((eye.z - p.z) / way) * out, height, { own, gain: 1.05, full, wide: 1.25, form: i % 3 === 0 ? 'mantle' : 'lick' }); // (a broad one among the tongues, or it stands there like a chandelier)
             [x, y, z, n] = [x + p.x, y + p.y, z + p.z, n + 1];
           }
-          if (n) kindle(`ail:${id}`, { x: x / n, y: y / n + 0.2, z: z / n, kind: 'fire', flame: 0, halo: halo * k, haloGain: 0.35 * holds('burn'), power: light * holds('burn') });
-          for (let i = due(holds('burn') * AIL_FX.burn.sparks * area); i > 0; i--) spark(some(id, Math.random()) ?? { x, y, z }, 1.5 * k);
-          for (let i = due(holds('burn') * AIL_FX.burn.smoke * area); i > 0; i--) {
+          if (n) kindle(`ail:${id}`, { x: x / n, y: y / n + 0.2, z: z / n, kind: 'fire', flame: 0, halo: halo * k, haloGain: 0.35 * s.burn, power: light * s.burn });
+          for (let i = due(s.burn * AIL_FX.burn.sparks * area); i > 0; i--) spark(some(id, Math.random()) ?? { x, y, z }, 1.5 * k);
+          for (let i = due(s.burn * AIL_FX.burn.smoke * area); i > 0; i--) {
             const p = some(id, Math.random());
             if (p) cloud({ x: p.x, y: p.y + 0.15 * k, z: p.z }, SMOKE, 0.22 * k, rand(0.7, 1.3), 0.34, 1.3);
           }
         }
-        if (holds('frost') > 0) {
-          for (let i = due(holds('frost') * AIL_FX.frost.mist * area); i > 0; i--) {
+        if (s.frost > 0) {
+          for (let i = due(s.frost * AIL_FX.frost.mist * area); i > 0; i--) {
             const p = some(id, Math.random());
             if (p) cloud(p, ICE, 0.17 * k, rand(-0.6, -0.25), 0.2);
           }
-          for (let i = due(holds('frost') * AIL_FX.frost.flakes * area); i > 0; i--) {
+          for (let i = due(s.frost * AIL_FX.frost.flakes * area); i > 0; i--) {
             const p = some(id, Math.random());
             if (p) fx.spawn({ ...p, vx: rand(-0.2, 0.2), vy: rand(-0.4, 0), vz: rand(-0.2, 0.2), life: rand(0.6, 1.1), size: rand(0.02, 0.035) * k, color: ICE, glow: true, shape: 'shard', spin: rand(-5, 5), gravity: 1.4, drag: 0.8 });
           }
           if (dt > 0 && time >= (breaths.get(id) ?? 0)) { // its breath stands before its mouth
             breaths.set(id, time + AIL_FX.frost.breath * rand(0.85, 1.15));
             const [q, yaw] = [head(id), c.transform.get(id)!.yaw];
-            if (q) for (let i = 0; i < 5; i++) fx.spawn({ x: q.x + Math.sin(yaw) * 0.16 * k, y: q.y - 0.04 * k, z: q.z + Math.cos(yaw) * 0.16 * k, vx: Math.sin(yaw) * rand(0.4, 0.9) + rand(-0.1, 0.1), vy: rand(0, 0.2), vz: Math.cos(yaw) * rand(0.4, 0.9) + rand(-0.1, 0.1), life: rand(0.7, 1.2), size: rand(0.07, 0.11) * k, grow: 3, color: ICE, alpha: 0.32, shape: 'puff', thick: Math.random() * 0.99, spin: rand(-1, 1), drag: 1.6 });
+            if (q) for (let i = Math.floor(5 * s.frost + Math.random()); i > 0; i--) fx.spawn({ x: q.x + Math.sin(yaw) * 0.16 * k, y: q.y - 0.04 * k, z: q.z + Math.cos(yaw) * 0.16 * k, vx: Math.sin(yaw) * rand(0.4, 0.9) + rand(-0.1, 0.1), vy: rand(0, 0.2), vz: Math.cos(yaw) * rand(0.4, 0.9) + rand(-0.1, 0.1), life: rand(0.7, 1.2), size: rand(0.07, 0.11) * k, grow: 3, color: ICE, alpha: 0.32, shape: 'puff', thick: Math.random() * 0.99, spin: rand(-1, 1), drag: 1.6 });
           }
         }
-        if (holds('delirium') > 0) {
+        if (s.delirium > 0) {
           const q = head(id);
           if (q) {
             const about = (r: number): V3 => {
               const a = rand(0, Math.PI * 2);
               return { x: q.x + Math.cos(a) * r, y: q.y + rand(-0.2, 0.35) * k, z: q.z + Math.sin(a) * r };
             };
-            for (let i = due(holds('delirium') * AIL_FX.delirium.motes); i > 0; i--) mote(about(rand(0.2, 0.5) * k), 0.3);
-            for (let i = due(holds('delirium') * AIL_FX.delirium.eyes); i > 0; i--) eyeOpens(about(rand(0.35, 0.7) * k));
+            for (let i = due(s.delirium * AIL_FX.delirium.motes); i > 0; i--) mote(about(rand(0.2, 0.5) * k), 0.3);
+            for (let i = due(s.delirium ** 2 * AIL_FX.delirium.eyes); i > 0; i--) eyeOpens(about(rand(0.35, 0.7) * k));
           }
         }
       }

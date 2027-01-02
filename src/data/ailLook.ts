@@ -41,13 +41,19 @@ export const COAT_FX = {
   cloth: [[15, 0], [19, 0.13], [23, 0.13], [29, 0.26], [37, 0.66], [46, 1]] as readonly (readonly [frame: number, along: number])[], // how far along the steel the cloth has come, by the frame of the move `coat` (tools/player/clips/coat.py)
 } as const;
 
-/** How quickly a body is seen to take each, and to be rid of it (shares a second), and how much of it shows while it is only loading. */
-export const AIL_EASE: Readonly<Record<AfflictionId, { comes: number; goes: number; hint: number }>> = {
-  bleed: { comes: 9, goes: 0.28, hint: 0.3 }, // (a burst: the blood stays on it a while)
-  poison: { comes: 2.5, goes: 0.8, hint: 0.42 },
-  burn: { comes: 5, goes: 1.4, hint: 0.2 },
-  frost: { comes: 3.5, goes: 0.7, hint: 0.45 },
-  delirium: { comes: 7, goes: 1.2, hint: 0.15 },
+/**
+ * How a gauge that fills is seen on the body (2027-01-02, asked: the looks "scale smoothly in proportion to the gauge, reaching full intensity at completion and remaining nearly imperceptible at low levels"): its share of the whole, to
+ * this power. A quarter full 7 in 100 of the look, half full 27, three quarters 58.
+ */
+export const AIL_SWELL = 1.9;
+
+/** How quickly what is seen of each goes after what there is of it: the share of the way a second, coming and going. Nothing of it is ever seen to jump, neither at a blow nor at a dose of Reagent. */
+export const AIL_EASE: Readonly<Record<AfflictionId, { comes: number; goes: number }>> = {
+  bleed: { comes: 12, goes: 0.9 }, // (a burst: the blood stays on a body a while)
+  poison: { comes: 5, goes: 2 },
+  burn: { comes: 7, goes: 2.6 },
+  frost: { comes: 5, goes: 2 },
+  delirium: { comes: 9, goes: 2.4 },
 };
 
 /** What rises, falls and burns about a body in the hold of one. Rates are a second, for a body of a man's height. */
@@ -58,9 +64,10 @@ export const AIL_FX = {
   poison: { beads: 5, vapour: 1.6 },
   burn: { flames: 9, tall: [0.22, 0.46], most: 2.4, before: [0.3, 0.75], surge: [0.9, 0.3], sparks: 9, smoke: 5, light: 0.55, halo: 0.8,
     // On a creature that is a model it burns on the skin itself: how many places of a man's height and at the most, metres tall (`most` times that on a great body), seconds each lasts before the fire is
-    // elsewhere, within how many they catch, and between which shares of its height.
+    // elsewhere, within how many they catch, and between which shares of its height. As many of them burn, and each as high, as there is fire on it.
     skin: { each: [13, 30], tall: [0.3, 0.58], most: 4.5, lasts: [0.7, 1.5], within: 0.35, low: 0.12, high: 0.96 } }, // `tall`: a flame against the body's height; `most`: metres; `before`: how far before it every other one stands, metres for a man's height, and how tall, of its own; `surge`: how much taller they all go up as it catches, and for how many seconds
   frost: { mist: 6, flakes: 4, breath: 2.3 }, // `breath`: seconds between two
+  leaves: { burn: 16, frost: 14, poison: 8 }, // what comes off a body in all as one of them goes from it: smoke (steam, where it is water that puts it out), drops of melting rime, a last sick breath
   delirium: { motes: 7, eyes: 3 },
   bite: { weak: 9, turned: 5 },
 } as const;

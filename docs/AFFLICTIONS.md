@@ -80,6 +80,31 @@ nothing, so skill is the first answer to all five. Each has its own gauge, so th
   fire stands on the skin itself, in nine to thirty places by its size, more of them high than low: each catches, burns for a second or so and dies down, and another has caught elsewhere
   (`AIL_FX.burn.skin`, the places of `models/modelPlaces.ts`, as petrol's light has them). What burned chars in patches, and glows in the char as coals do (`shaders/ailed.ts`).
 
+**One logic: as strong as it looks, and the place has its say** (2027-01-02, the author: "Ensure that the visual effects of status conditions scale smoothly in proportion to the gauge, reaching full intensity at completion and
+remaining nearly imperceptible at low levels; transitions during reagent-based remediation should also be visually seamless. Furthermore, the underlying logic must be consistent: for instance, rolling while burning should
+incrementally reduce the effect per roll; burning conditions should be inapplicable during rain (with the exception of oil, which ignites but cannot increase the gauge); the freeze gauge should fill gradually and continuously while
+traversing snowy regions; the freeze condition should dissipate when standing near a fire; and bleeding or poisoning should escalate rapidly when triggered by relevant traps. Additional context-specific mechanics should follow
+similar logical principles.").
+
+*What is seen.* One number for each affliction on a body, 0 to 1 (`ailTarget`): while the gauge fills, its share of the whole to the power 1.9 (a quarter full 7 in 100, half full 27, three quarters 58, full 1), and while it holds,
+what is left of it. Everything that draws it goes by that number and by nothing else: the skin, how many flames stand on it and how tall, the drops, the vapour, the breath, the light, the picture's own swimming. There is no step in
+it: at the moment the gauge is full the body already looks so, and what marks that moment is the burst. Steam, smoke and melt-water come off by how fast it is going, not in a puff at the end.
+
+*What it does.* While one holds, its hurt and its hindrance wane with what is left of it (`WANES`, `forceOf`): a fire that has been half beaten out burns half as hard, a limb half thawed is half as slow. The numbers in the table
+above are the means over its whole course, so that a whole course takes what it took before.
+
+*A dose* ends it at once in the rules (he bought that with a dose), and to the eye it goes in about a second and a half: the look sinks along one curve, the gauge on the screen runs empty and then fades, and the gauges under it close up.
+
+| | Fills it, or makes it worse | Keeps it off, or ends it sooner |
+|---|---|---|
+| **Burning** | | **Each roll takes three tenths of its whole course off it**, and as much of a half-filled gauge: the third puts it out. On snow, mud, sand or in shallows a roll takes nearly half. **Rain: nothing catches.** Oil still burns on the ground and in the lantern and still sears what stands in it, but fills no gauge; whoever walks burning into the rain is out in a second and a half. Water: at once. A touch of cold |
+| **Freezing** | **The cold of the place**: on the snow of the Mountains of Madness and the Cloud Summit, and in Dr. Muñoz's rooms, his gauge fills by itself, slowly and without a pause; faster in driven snow and in water | **A fire or a lamp** he stands by: the gauge runs empty, and what had hold of him thaws in two seconds or so, sooner the nearer he stands. Running keeps half of the cold out; petrol in the lantern, which burns hot, two thirds. A touch of fire |
+| **Bleeding** | Running, rolling. **A trap's spikes and blades** nearly fill the gauge at one stroke | Standing still: it closes half as fast again |
+| **Poison** | **A trap's darts and gas**: two darts, or two seconds | |
+| **Delirium** | | The light of a lamp or a fire: what has loaded runs off four times as fast |
+
+What is native to a cold place is used to it: the place fills no enemy's gauge. All else in the table holds for enemies too: rain keeps them from burning, a fire thaws them.
+
 **Your own fire** (2027-01-02, the author: "of course the new searing lantern oil and the throwing oil should inflict burn gauge fill-up to enemies as well, but stepping into your own thrown oil puddle will also does the same
 now to the investigator too").
 

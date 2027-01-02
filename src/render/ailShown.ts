@@ -1,27 +1,38 @@
 /**
  * How far each of the five afflictions is seen to have a body (2026-12-29; data/ailLook.ts `AIL_EASE`): it comes over it, stands while it holds and leaves it
- * again, each at its own pace, and shows a little already while it is only loading, so that the rime creeping over a foe says how near it is. Reckoned
- * once a picture for all who carry any (`stepAils`), and read by whatever draws them: the creatures' rows (models/modelViews.ts), the figures
+ * again, each at its own pace. It is what the gauge is and nothing else (2027-01-02, asked): next to nothing while little is in it, swelling to the whole as it fills, and then as much as is
+ * left of what holds, so that there is no step where it takes hold, a fire sinks with every roll, and a dose of Reagent lets all of it fade. Reckoned once a picture for all who carry any (`stepAils`), and read by whatever draws them: the creatures' rows (models/modelViews.ts), the figures
  * (render/figureAils.ts) and what falls and rises about them (render/ailFx.ts). Render only, read-only on the simulation. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
 import { AFFLICTION_IDS, type AfflictionId } from '../data/afflictions';
-import { AIL_EASE } from '../data/ailLook';
-import { fullOf, type Ailment } from '../systems/afflictions';
+import { AIL_EASE, AIL_SWELL } from '../data/ailLook';
+import { forceOf, fullOf, type Ailment } from '../systems/afflictions';
 import type { Game } from '../systems/components';
 import { SKIN_AIL } from './shaders/skinRow';
 
-export type AilShares = Record<AfflictionId, number>;
+/** What of each is to be seen, and how much of each has gone since it was last asked for (`goneOf`). */
+export type AilShares = Record<AfflictionId, number> & { going: Record<AfflictionId, number> };
+
+const none = (): Record<AfflictionId, number> => ({ bleed: 0, poison: 0, burn: 0, frost: 0, delirium: 0 });
 
 const shown = new Map<Entity, AilShares>();
 let last = NaN;
 
-/** What is to be seen of `kind` on one who carries `a`: 1 while it holds (going in its last half second), and a hint of it while its gauge, which holds `full`, fills. */
+const LEAST = 0.004; // less than this of it is none
+
+/** What is to be seen of `kind` on one who carries `a`: as much as its gauge, which holds `full`, has in it, or as is left of it while it holds, whichever is more. */
 export function ailTarget(a: Ailment | undefined, kind: AfflictionId, full: number): number {
   const held = a?.held[kind];
-  if (held && held.left > 0) return Math.min(1, 0.4 + held.left / 50);
-  return AIL_EASE[kind].hint * Math.min(1, (a?.load[kind] ?? 0) / full);
+  return Math.max(held ? forceOf(kind, held) : 0, Math.min(1, (a?.load[kind] ?? 0) / full) ** AIL_SWELL);
+}
+
+/** What was seen, `dt` seconds on, of what goes after `to`. */
+function nearer(was: number, to: number, kind: AfflictionId, dt: number): number {
+  const now = was + (to - was) * (1 - Math.exp(-dt * (to > was ? AIL_EASE[kind].comes : AIL_EASE[kind].goes)));
+  if (Math.abs(to - now) < LEAST) return to;
+  return now;
 }
 
 /** Brings them all up to `time` (render seconds): once a picture, before anything is drawn. */
@@ -29,14 +40,14 @@ export function stepAils(g: Game, time: number): void {
   const dt = Number.isNaN(last) ? 0 : Math.min(0.1, Math.max(0, time - last));
   last = time;
   const { ail } = g.ecs.c;
-  for (const id of ail.keys()) if (!shown.has(id)) shown.set(id, { bleed: 0, poison: 0, burn: 0, frost: 0, delirium: 0 });
+  for (const id of ail.keys()) if (!shown.has(id)) shown.set(id, { ...none(), going: none() });
   for (const [id, s] of shown) {
     const a = ail.get(id);
     let most = 0;
     for (const kind of AFFLICTION_IDS) {
-      const to = ailTarget(a, kind, a ? fullOf(g, id, kind) : 1);
-      const by = (to > s[kind] ? AIL_EASE[kind].comes : AIL_EASE[kind].goes) * dt;
-      s[kind] += Math.max(-by, Math.min(by, to - s[kind]));
+      const was = s[kind];
+      s[kind] = nearer(was, ailTarget(a, kind, a ? fullOf(g, id, kind) : 1), kind, dt);
+      if (s[kind] < was) s.going[kind] += was - s[kind];
       most = Math.max(most, s[kind]);
     }
     if (!a && most <= 0) shown.delete(id);
@@ -45,6 +56,14 @@ export function stepAils(g: Game, time: number): void {
 
 /** What of each is to be seen on `id` now: undefined for one who is whole. */
 export const ailsOn = (id: Entity): Readonly<AilShares> | undefined => shown.get(id);
+
+/** How much of `kind` has gone from `id` since this was last asked: what smokes, steams or drips from them by it. */
+export function goneOf(id: Entity, kind: AfflictionId): number {
+  const s = shown.get(id);
+  const gone = s?.going[kind] ?? 0;
+  if (gone) s!.going[kind] = 0;
+  return gone;
+}
 
 /** Those on whom any is to be seen. */
 export const ailing = (): Iterable<Entity> => shown.keys();
@@ -59,7 +78,7 @@ export function clearAils(): void {
 export function fadeAils(row: Float32Array, dt: number): void {
   AFFLICTION_IDS.forEach((kind, i) => {
     const at = SKIN_AIL * 4 + i;
-    if (row[at]! > 0) row[at] = Math.max(0, row[at]! - AIL_EASE[kind].goes * dt);
+    if (row[at]! > 0) row[at] = nearer(row[at]!, 0, kind, dt);
   });
 }
 

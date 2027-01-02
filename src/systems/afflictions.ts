@@ -4,19 +4,22 @@
  * gauge is empty: something at once, and something for as long as it lasts, until it is cured or has run its course. One that is left alone runs off.
  * While one holds its gauge does not fill again, but for bleeding's (AILING.again). What a gauge holds (`fullOf`) is the body's own.
  *
- * On the investigator (a companion too) a burn is rolled out or put out in water, bleeding is closed and poison burned out by a dose of Reagent
- * (reagent.ts), delirium steadied by Laudanum (sanity.ts), and the cold driven off by any flame. Those who fight beside them are not afflicted:
- * they are the dream's own. Pure: no Three.js.
+ * What one that holds does wanes with what is left of it (`forceOf`), and so does what is seen of it (render/ailShown.ts). On the investigator (a companion too) every roll takes a piece of a fire off them; a dose of Reagent ends
+ * all but delirium (reagent.ts), which Laudanum steadies (sanity.ts). The place has its say in them, on either side (data/afflictions.ts `EASES`, 2027-01-02): nothing catches fire in rain or in water, and what burns is put
+ * out there; a flame drives the cold off, and the cold of a place fills their gauge by itself (cold.ts). Those who fight beside them are not afflicted: they are the dream's own. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
-import { AFFLICTION_IDS, AILING, GRIT, HARDENS, ON_FOES, ON_HIM, REMEDY, TEMPER, type AfflictionId, type Carried, type Stature } from '../data/afflictions';
+import { AFFLICTION_IDS, AILING, EASES, GRIT, HARDENS, ON_FOES, ON_HIM, REMEDY, TEMPER, WANES, type AfflictionId, type Carried, type Stature } from '../data/afflictions';
+import { COLD } from '../data/placeAfflictions';
 import { DIFFICULTIES } from '../data/tuning';
+import { groundAt } from '../world/groundKind';
 import { startMove } from './actions';
 import { temperOf } from './affinity';
+import { coldOn, warmthAt } from './cold';
 import { isAbsent, isHorror, isSheltered, type Game } from './components';
 import { loseSanity } from './sanity';
-import { asSeat, creditOf, isPilot, pilotOf } from './seats';
+import { asSeat, creditOf, isPilot, pilotOf, standingPilots } from './seats';
 import { inRain, inWater } from './wet';
 
 /** One that has taken hold. */
@@ -42,6 +45,12 @@ const SOAKED = 15; // frames within which two pools or two banks of the same thi
 
 /** Whether `kind` holds `id` now. */
 export const holds = (g: Pick<Game, 'ecs'>, id: Entity, kind: AfflictionId): boolean => (g.ecs.c.ail.get(id)?.held[kind]?.left ?? 0) > 0;
+
+/** How strongly one that holds does what it does, and is seen to: 1 as it takes hold, 0 as it ends. */
+export const forceOf = (kind: AfflictionId, h: Pick<Holding, 'left' | 'total'>): number => Math.min(1, Math.max(0, h.left / h.total)) ** WANES[kind];
+
+/** The same against its mean over the whole course, which is what the tables tell of. */
+const weightOf = (kind: AfflictionId, h: Holding): number => forceOf(kind, h) * (1 + WANES[kind]);
 
 export function statureOf(g: Game, id: Entity): Stature {
   if (isHorror(g, id)) return 'horror';
@@ -77,7 +86,10 @@ export function load(g: Game, id: Entity, by: Entity, what: Carried, weight = 1,
   if (pilot && (g.cutscene || isSheltered(g))) return false;
   if (what.kind === 'delirium' && pilot && pilot.steady > 0) return false; // Laudanum holds the mind
   if (holds(g, id, what.kind) && !AILING.again.includes(what.kind)) return false;
-  if (what.kind === 'burn' && inWater(g, id)) return false;
+  if (what.kind === 'burn' && (inWater(g, id) || inRain(g, id))) { // what is wet does not catch, whatever burns about it
+    g.events.emit('Doused', { entity: id, by });
+    return false;
+  }
   const temper = pilot ? 'plain' : temperOf(g, id, what.kind);
   if (temper === 'immune') return false;
   const { ail } = g.ecs.c;
@@ -88,7 +100,13 @@ export function load(g: Game, id: Entity, by: Entity, what: Carried, weight = 1,
     a.soaked[what.kind] = g.frame;
   }
   a.touched[what.kind] = g.frame;
-  a.load[what.kind] = (a.load[what.kind] ?? 0) + what.load * weight * TEMPER[temper].load;
+  const more = what.load * weight * TEMPER[temper].load;
+  a.load[what.kind] = (a.load[what.kind] ?? 0) + more;
+  const other = AILING.answers[what.kind];
+  if (other && a.load[other]) { // a touch of fire warms, and one of frost cools
+    a.load[other] = a.load[other]! - more;
+    if (a.load[other]! <= 0) delete a.load[other];
+  }
   if (a.load[what.kind]! < fullOf(g, id, what.kind)) return false;
   takeHold(g, id, by, what.kind, a, TEMPER[temper].effect);
   return true;
@@ -182,45 +200,92 @@ export function clearAilments(g: Pick<Game, 'ecs'>, id: Entity): void {
   g.ecs.c.ail.delete(id);
 }
 
-/** The share of its pace `id` keeps: the cold's. */
+/** How strongly the cold has hold of `id`, against its mean: 0 where it has not. */
+function chill(g: Game, id: Entity): number {
+  const h = g.ecs.c.ail.get(id)?.held.frost;
+  return h && h.left > 0 ? weightOf('frost', h) : 0;
+}
+
+/** The share of its pace `id` keeps: the cold's. It comes back as they thaw. */
 export function paceOf(g: Game, id: Entity): number {
-  if (!holds(g, id, 'frost')) return 1;
-  if (isPilot(g, id)) return ON_HIM.frost.pace;
-  return statureOf(g, id) === 'horror' ? 1 : ON_FOES.frost.pace;
+  const cold = chill(g, id);
+  if (cold <= 0) return 1;
+  if (isPilot(g, id)) return 1 - (1 - ON_HIM.frost.pace) * cold;
+  return statureOf(g, id) === 'horror' ? 1 : 1 - (1 - ON_FOES.frost.pace) * cold;
 }
 
 /** The share of their breath one at the controls regains: the cold's. */
-export const breathInFrost = (g: Game, id: Entity): number => (isPilot(g, id) && holds(g, id, 'frost') ? ON_HIM.frost.breath : 1);
+export const breathInFrost = (g: Game, id: Entity): number => (isPilot(g, id) ? 1 - (1 - ON_HIM.frost.breath) * chill(g, id) : 1);
 
 /** What every blow into a foe that is freezing weighs. */
 export function brittle(g: Game, id: Entity): number {
   if (isPilot(g, id) || !holds(g, id, 'frost')) return 1;
-  return 1 + (ON_FOES.frost.taken[statureOf(g, id)] - 1) * (g.ecs.c.ail.get(id)!.held.frost!.strength);
+  return 1 + (ON_FOES.frost.taken[statureOf(g, id)] - 1) * g.ecs.c.ail.get(id)!.held.frost!.strength * chill(g, id);
 }
 
-/** Whether a flame is near enough to `id` to drive the cold off: burning oil underfoot or beside them, or a lamp, a torch or a fire they stand by. */
-function warmed(g: Game, id: Entity): boolean {
+/** Whether `id` begins a roll in this step. */
+function rolls(g: Game, id: Entity): boolean {
+  const act = g.ecs.c.actor.get(id);
+  return act?.move === 'roll' && act.frame === 1 && !act.frozen;
+}
+
+/** The share of a fire's whole course that a roll takes off it here: more where the ground smothers it. */
+function smothered(g: Game, id: Entity): number {
   const p = g.ecs.c.transform.get(id)!.pos;
-  for (const [e, h] of g.ecs.c.hazard) {
-    if (!h.fire) continue;
-    const at = g.ecs.c.transform.get(e)!.pos;
-    if (Math.hypot(at.x - p.x, at.z - p.z) < h.radius + WARMTH && Math.abs(at.y - p.y) < 2) return true;
-  }
-  return (g.lit?.(p) ?? 0) >= HEARTH;
+  return SMOTHERS.has(groundAt(g, p.x, p.y, p.z)) ? ON_HIM.burn.smothers : ON_HIM.burn.roll;
 }
-const WARMTH = 1.5; // metres from the edge of burning oil
-const HEARTH = 0.7; // how lit the ground must be by a fire or a lamp (0..1): within a step or two of it
+const SMOTHERS: ReadonlySet<string> = new Set(['snow', 'mud', 'sand', 'water']);
 
-/** What wears one off the investigator before its time: a roll in the dirt, the rain and the water for a burn, a flame for the cold. */
+/** Frames in which a course of `total` is over where it would last `seconds` at the most, for each frame that it does. */
+const sooner = (total: number, seconds: number): number => total / (seconds * AILING.second);
+
+/** What ends one before its time: a roll in the dirt, rain or water for a fire, a flame for the cold, and to stand still for a wound. */
 function ease(g: Game, id: Entity, kind: AfflictionId, h: Holding): void {
   if (kind === 'burn') {
-    const act = g.ecs.c.actor.get(id)!;
-    if (act.move === 'roll' && act.frame === 1 && !act.frozen) {
-      h.left = Math.floor(h.left * ON_HIM.burn.roll);
-      if (h.left < ON_HIM.burn.out) h.left = 0;
+    if (isPilot(g, id) && rolls(g, id)) {
+      h.left -= h.total * smothered(g, id);
+      if (h.left < h.total * ON_HIM.burn.out) h.left = 0;
     }
-    if (inRain(g, id)) h.left -= ON_HIM.burn.rain - 1;
-  } else if (kind === 'frost' && warmed(g, id)) h.left = 0;
+    if (inWater(g, id)) h.left -= sooner(h.total, EASES.water.held);
+    else if (inRain(g, id)) h.left -= sooner(h.total, EASES.rain.held) * (g.overworld!.weather.amount);
+  } else if (kind === 'frost') {
+    if (looks(g, id)) h.left -= EASES.every * sooner(h.total, EASES.fire.held) * warmthAt(g, id);
+  } else if (kind === 'bleed' && isPilot(g, id) && stands(g, id)) h.left -= EASES.still - 1;
+}
+
+/** Whether this is one of the steps in which it is looked how warm and how light it is about `id`. */
+const looks = (g: Game, id: Entity): boolean => (g.frame + id) % EASES.every === 0;
+
+/** Whether `id` stands still: on their feet, and about nothing. */
+function stands(g: Game, id: Entity): boolean {
+  const [m, act] = [g.ecs.c.mover.get(id), g.ecs.c.actor.get(id)];
+  return !!m && Math.hypot(m.vx, m.vz) < STILL && !act?.move;
+}
+const STILL = 0.4; // m/s
+
+/** What the gauge of `kind` loses in this step: a little, once it has been left alone for a while, and more where the place or a roll takes it off. */
+function runsOff(g: Game, id: Entity, kind: AfflictionId, a: Ailment, dt: number): number {
+  const alone = g.frame - (a.touched[kind] ?? 0) > AILING.calm ? AILING.fade * dt : 0;
+  if (kind === 'burn') {
+    const rolled = isPilot(g, id) && rolls(g, id) ? fullOf(g, id, kind) * smothered(g, id) : 0;
+    return alone + rolled + (inWater(g, id) ? EASES.water.load * dt : inRain(g, id) ? EASES.rain.load * dt : 0);
+  }
+  if (kind === 'frost' && looks(g, id)) return alone + EASES.every * EASES.fire.load * dt * warmthAt(g, id);
+  if (kind === 'delirium' && alone > 0 && looks(g, id)) {
+    const lit = Math.min(1, Math.max(0, g.lit?.(g.ecs.c.transform.get(id)!.pos) ?? 0));
+    return alone * (1 + EASES.every * (EASES.light - 1) * lit);
+  }
+  return alone;
+}
+
+/** The cold of the place they are in creeps into whoever is at the controls. */
+function creep(g: Game): void {
+  if (g.frame % COLD.every !== 0) return;
+  for (const id of standingPilots(g)) {
+    if (pilotOf(g, id)!.mended > 0 || holds(g, id, 'burn') || warmthAt(g, id) > 0) continue;
+    const cold = coldOn(g, id);
+    if (cold > 0) load(g, id, id, { kind: 'frost', load: (cold * COLD.every) / AILING.second });
+  }
 }
 
 /** One step of one that holds: its beat of hurt, what eases it, and its end. */
@@ -228,16 +293,14 @@ function run(g: Game, id: Entity, kind: AfflictionId, h: Holding, dt: number): v
   const pilot = pilotOf(g, id);
   const health = g.ecs.c.health.get(id)!;
   h.left--;
-  if (pilot) {
-    ease(g, id, kind, h);
-    if (kind === 'delirium') asSeat(g, id, () => loseSanity(g, ON_HIM.delirium.mindSecond * h.strength * dt));
-  }
-  if (kind === 'burn' && inWater(g, id)) h.left = 0;
+  ease(g, id, kind, h);
+  const weight = weightOf(kind, h);
+  if (pilot && kind === 'delirium') asSeat(g, id, () => loseSanity(g, ON_HIM.delirium.mindSecond * h.strength * weight * dt));
   if (h.left > 0 && --h.beat <= 0) {
     h.beat = AILING.beat;
     const share = pilot ? hisShare(g, id, kind) : foeShare(g, id, kind);
     if (share > 0 && !(pilot && pilot.mended > 0)) { // (a dose of Reagent holds the body: no lingering hurt does it harm)
-      h.due += health.max * share * h.strength * (AILING.beat / AILING.second);
+      h.due += health.max * share * h.strength * weight * (AILING.beat / AILING.second);
       const whole = Math.floor(h.due);
       h.due -= whole;
       hurt(g, id, h.by, kind, whole);
@@ -246,14 +309,14 @@ function run(g: Game, id: Entity, kind: AfflictionId, h: Holding, dt: number): v
   if (h.left <= 0 && health.hp > 0) end(g, id, kind, 'over');
 }
 
-/** Of the investigator's health, what `kind` takes a second now. */
+/** Of the investigator's health, what `kind` takes a second, in the mean. */
 function hisShare(g: Game, id: Entity, kind: AfflictionId): number {
   const act = g.ecs.c.actor.get(id)!;
   const hurried = kind === 'bleed' && (pilotOf(g, id)!.sprinting || act.move === 'roll' || act.move === 'backstep');
   return ON_HIM[kind].second * (hurried ? ON_HIM.bleed.hurried : 1);
 }
 
-/** Of a foe's health, what `kind` takes a second. */
+/** Of a foe's health, what `kind` takes a second, in the mean. */
 function foeShare(g: Game, id: Entity, kind: AfflictionId): number {
   const def = ON_FOES[kind];
   return def.over ? def.over[statureOf(g, id)] / (def.frames / AILING.second) : 0;
@@ -261,6 +324,7 @@ function foeShare(g: Game, id: Entity, kind: AfflictionId): number {
 
 export function afflictionSystem(g: Game, dt: number): void {
   if (g.cutscene) return;
+  creep(g);
   const { ail, health } = g.ecs.c;
   for (const [id, a] of ail) {
     if ((health.get(id)?.hp ?? 0) <= 0) {
@@ -273,9 +337,8 @@ export function afflictionSystem(g: Game, dt: number): void {
       const h = a.held[kind];
       if (h) run(g, id, kind, h, dt);
       if ((health.get(id)?.hp ?? 0) <= 0) break;
-      const was = a.load[kind];
-      if (was && g.frame - (a.touched[kind] ?? 0) > AILING.calm) {
-        a.load[kind] = was - AILING.fade * dt;
+      if (a.load[kind]) {
+        a.load[kind]! -= runsOff(g, id, kind, a, dt);
         if (a.load[kind]! <= 0) delete a.load[kind];
       }
       left ||= !!a.held[kind] || !!a.load[kind] || !!a.times[kind];
