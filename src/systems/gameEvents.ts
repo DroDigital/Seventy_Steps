@@ -170,6 +170,10 @@ export interface GameEvents {
   Claiming: { bearing: number }; // the thing in the night sky begins to come up, over this bearing (claim.ts)
   ClaimBroken: Record<string, never>; // ...but he went in somewhere before it had: the crickets are there again, and it comes another time
   Claimed: { away: boolean }; // ...and has been seen; `away`: he looked away from it
+  WroteOfIt: Record<string, never>; // ...and at the first rest since he has tried to wake, and written of it in his notebook (sungPage.ts; the words: data/claimPage.ts)
+  Sung: { what: 'seal' | 'step'; n: number; lines: readonly string[]; seconds: number }; // it is sung once more: a seal's couplet, or a step's one line; its words, in English (claimSung.ts)
+  SungCut: { by: string | null }; // ...and the voices go under: somebody makes a noise (`by`: who), or he has gone in or been set upon
+  SungThrough: { what: 'seal' | 'step'; n: number; by: string | null }; // ...and it is over, and kept; `by`: whose noise was over the second line of it
   Whispered: { id: string; text: string; where: 'low' | 'margin' }; // a line of the voice (influence.ts)
   SeenThrough: { id: string }; // something that was a little wrong, looked at again
   TallMan: { here: boolean; at?: V3; why?: string }; // the tall man stands somewhere, or is gone (tallMan.ts)

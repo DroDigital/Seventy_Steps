@@ -12,6 +12,7 @@ import { HIS_WORDS_LINES } from './hisWords';
 import { STOOD_LINES } from './stood';
 import { STOOD_FAR_LINES } from './stoodFar';
 import { STONES_FAR_LINES } from './stonesFar';
+import { SUNG_LINES } from './sung';
 import { TURNINGS_FAR_LINES } from './turningsFar';
 import { VOICE_LINES } from './voice';
 import { WRONGS_LINES } from './wrongs';
@@ -26,6 +27,7 @@ export const OUTSIDE_LINES: Readonly<Record<string, ThreeTongues>> = {
   stones_far: STONES_FAR_LINES,
   stood: STOOD_LINES,
   stood_far: STOOD_FAR_LINES,
+  sung: SUNG_LINES,
   voice: VOICE_LINES,
   wrongs: WRONGS_LINES,
 };

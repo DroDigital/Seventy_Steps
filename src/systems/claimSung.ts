@@ -1,0 +1,137 @@
+/**
+ * What is sung in the nights after (docs/OUTSIDENESS.md 4.6, 8.5; the thing itself: claim.ts). For each of the first four seals that break, the point in the southeast opens once more, as
+ * soon as he stands under an open sky and is out of any fight, and a couplet is sung, whose words he understands now. For each of the first four steps that bring him nearer to the
+ * tall man it is the first line alone, every time by fewer voices and from nearer by. Whoever is counted among those he stood by does not hear a couplet to its end: somebody makes a noise
+ * through the second line (`hushSong`), and what is kept then is that line's silence, and who made it. Either way a page is written. Broken off by a fight or a door, it is sung another time.
+ * What it looks like: render/claimNight.ts; what is heard: render/audio/claimVoice.ts. Pure: no Three.js.
+ */
+
+import { RHYME } from '../data/claimSong';
+import { CLAIM_AGAIN, type ClaimAgain } from '../data/claimNights';
+import { drownedKey, stepSungKey, sungAtKey, sungKey } from '../data/outsideKeys';
+import { SIM } from '../data/tuning';
+import { inDungeon } from '../world/terrain';
+import { coveredAt } from '../world/openings';
+import { NIGHT_LANDS } from './claimLands';
+import type { Game } from './components';
+import { claimed, outsideStage } from './outsideness';
+import { sealsBroken } from './sealCount';
+import { hostId } from './seats';
+import { fighting, inPlay } from './stirClock';
+
+/** It is being sung now. */
+export interface Singing {
+  what: ClaimAgain;
+  n: number; // which couplet, or which step: 1 to 4
+  t: number; // seconds into it
+  drowned: string | null; // whose noise is over it
+}
+
+export const SUNG_WHEN = {
+  calm: 14, // seconds under an open sky, in no fight and with nobody talking, before one begins...
+  apart: 150, // ...and since the last
+  looks: 30, // frames between two times it is asked
+  couplets: 4, // the fifth is piped at the Court, and nowhere else
+  steps: 4, // at the last stage there is nothing to hear any more
+} as const;
+
+interface Watch {
+  calm: number;
+  since: number; // seconds since the last was sung
+}
+const watches = new WeakMap<Game, Watch>();
+const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, since: SUNG_WHEN.apart }), watches.get(g)!);
+
+/** When the second line of a couplet begins, and when its last word is out (seconds). Whoever makes a noise makes it between the two. */
+export const SECOND_LINE: readonly [number, number] = [CLAIM_AGAIN.seal.sings + 12 * CLAIM_AGAIN.seal.beat, CLAIM_AGAIN.seal.sings + 24 * CLAIM_AGAIN.seal.beat];
+
+/** Whether a couplet was heard, to its end or half of it. */
+const had = (g: Game, n: number): boolean => {
+  const { told } = g.overworld!;
+  return told.has(sungKey(n)) || [...told].some((k) => k.startsWith(drownedKey(n)));
+};
+
+/** What is to be sung next, or null: a step's line first, then the couplets in their order. */
+export function nextSong(g: Game): { what: ClaimAgain; n: number } | null {
+  const ow = g.overworld;
+  if (!ow || !claimed(g)) return null;
+  const stage = outsideStage(g);
+  if (stage >= 1 && stage <= SUNG_WHEN.steps && !ow.told.has(stepSungKey(stage))) return { what: 'step', n: stage };
+  const seals = Math.min(SUNG_WHEN.couplets, sealsBroken(g));
+  for (let n = 1; n <= seals; n++) if (!had(g, n)) return { what: 'seal', n };
+  return null;
+}
+
+/** Whether there is a night sky over him, and nobody and nothing that has him. */
+function openSky(g: Game): boolean {
+  const { pos } = g.ecs.c.transform.get(hostId(g))!;
+  return NIGHT_LANDS.includes(g.overworld!.region ?? '') && inPlay(g) && !g.sheltered && !inDungeon(pos.x, pos.z) && !coveredAt(pos.x, pos.y + 1, pos.z) && !fighting(g, pos);
+}
+
+/** It is over: what was heard of it is kept. `by`: whose noise was over it; null: it was broken off, and is sung another time. */
+function end(g: Game, now: Singing, by: string | null, whole: boolean): void {
+  const ow = g.overworld!;
+  ow.singing = undefined;
+  Object.assign(watchOf(g), { calm: 0, since: whole || by !== null ? 0 : SUNG_WHEN.apart - 45 });
+  if (!whole && by === null) return;
+  if (now.what === 'step') for (let n = 1; n <= now.n; n++) ow.told.add(stepSungKey(n)); // (two taken at once: the nearer one is heard)
+  else {
+    ow.told.add(by === null ? sungKey(now.n) : drownedKey(now.n, by));
+    ow.told.add(sungAtKey(now.n, ow.region ?? ''));
+  }
+  g.events.emit('SungThrough', { what: now.what, n: now.n, by });
+}
+
+/** Every step. */
+export function songSystem(g: Game): void {
+  const ow = g.overworld;
+  if (!ow) return;
+  const now = ow.singing;
+  if (now) {
+    now.t += 1 / SIM.hz;
+    const over = now.what === 'step' ? CLAIM_AGAIN.step.sings + 12 * CLAIM_AGAIN.step.beat : SECOND_LINE[1];
+    if (now.drowned === null && now.t < over && !openSky(g)) {
+      g.events.emit('SungCut', { by: null });
+      return end(g, now, null, false);
+    }
+    if (now.t >= CLAIM_AGAIN[now.what].seconds) end(g, now, now.drowned, now.drowned === null);
+    return;
+  }
+  const w = watchOf(g);
+  w.since += 1 / SIM.hz;
+  if (g.frame % SUNG_WHEN.looks !== 0) return;
+  w.calm = openSky(g) ? w.calm + SUNG_WHEN.looks / SIM.hz : 0;
+  if (w.calm < SUNG_WHEN.calm || w.since < SUNG_WHEN.apart) return;
+  const next = nextSong(g);
+  if (!next) return;
+  ow.singing = { ...next, t: 0, drowned: null };
+  const lines = next.what === 'seal' ? RHYME[next.n - 1]! : [RHYME[0]![0]];
+  g.events.emit('Sung', { ...next, lines, seconds: CLAIM_AGAIN[next.what].seconds });
+}
+
+/**
+ * Somebody makes a noise over it (render/company, systems/company.ts): the voices go under it, and the sky closes. `by` says who, and stands in the margin of the page in place of the line
+ * (data/claimPage.ts). False where nothing is being sung, or its last word is out already: then it was heard.
+ */
+export function hushSong(g: Game, by: string): boolean {
+  const now = g.overworld?.singing;
+  if (!now || now.drowned !== null || now.t >= (now.what === 'seal' ? SECOND_LINE[1] : CLAIM_AGAIN.step.seconds)) return false;
+  now.drowned = by;
+  g.events.emit('SungCut', { by });
+  return true;
+}
+
+/** Seconds into the couplet that is being sung, or null: whoever makes a noise against it waits for its second line (`SECOND_LINE`). */
+export const coupletAt = (g: Game): number | null => (g.overworld?.singing?.what === 'seal' && g.overworld.singing.drowned === null ? g.overworld.singing.t : null);
+
+/** The couplets he has heard, by number, and by whose noise one of them has only its first line. */
+export function heardSongs(g: Pick<Game, 'overworld'>): { n: number; by: string | null; realm: string }[] {
+  const told = [...(g.overworld?.told ?? [])];
+  const out: { n: number; by: string | null; realm: string }[] = [];
+  for (let n = 1; n <= RHYME.length; n++) {
+    const cut = told.find((k) => k.startsWith(drownedKey(n)));
+    if (!cut && !told.includes(sungKey(n))) continue;
+    out.push({ n, by: told.includes(sungKey(n)) ? null : cut!.slice(drownedKey(n).length), realm: told.find((k) => k.startsWith(sungAtKey(n)))?.slice(sungAtKey(n).length) ?? '' });
+  }
+  return out;
+}

@@ -83,6 +83,7 @@ import { questSystem, startQuest } from './quests';
 import { registerHunts } from './hunts';
 import { npcLife } from './npcLife';
 import { claimHand, claimSystem, registerClaim } from './claim';
+import { songSystem } from './claimSung';
 import { influenceSystem } from './influence';
 import { tallManSystem } from './tallMan';
 import { emptyInput } from '../core/input';
@@ -100,6 +101,7 @@ import { registerRoads } from './roads';
 import { registerBook } from './book';
 import { registerStanding } from './standing';
 import { registerStoodPage } from './stoodPage';
+import { registerClaimPage } from './sungPage';
 import { registerSurvey } from './survey';
 import { wanderSystem } from './wanderers';
 import { easeSeaChop } from './seaChop';
@@ -215,6 +217,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerBook(g); // what the page does by itself: a step it does not hold any more lets go at a rest (2026-12-29)
   registerStanding(g); // ...and a step of the other road, that is counted in whom he stood by, is taken on at one (2027-01-02)
   registerStoodPage(g); // that there is a page of those he stood by, and the first morning of each of its steps
+  registerClaimPage(g); // and at the first rest after the night of the thing in the sky he writes of it
   registerCompany(g); // ...and at the second of them a small black kitten sits on the other side of the sign (8.3)
   registerRoads(g); // what is wanting for each way out of the dream (2026-12-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
@@ -328,6 +331,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   wanderSystem(g);
   hookSystem(g);
   claimSystem(g); // the thing in the night sky: when its hour has come (2026-12-28)
+  songSystem(g); // ...and what is sung in the nights after (2027-01-02)
   bargeSystem(g); // 2026-12-28: what a roll or a charge goes through gives way before it (breakBlows.ts)
   movementSystem(g, dt);
   fallSystem(g);

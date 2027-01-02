@@ -22,6 +22,8 @@ export const sungKey = (n: number | ''): string => `sung:${n}`;
 export const sungAtKey = (n: number, realm = ''): string => `sung.at:${n}.${realm}`;
 /** ...and only the first line of it, because somebody made a noise through the second (systems/claimSung.ts; docs/OUTSIDENESS.md 8.5): by what it was. */
 export const drownedKey = (n: number, by = ''): string => `drowned:${n}.${by}`;
+/** The first line of it alone, at a step nearer to the tall man: by a hundred, by twelve, by three, by one. */
+export const stepSungKey = (n: number): string => `sung.step:${n}`;
 
 /** The tall man has spoken with the investigator, once at the least (systems/tallMan.ts). */
 export const HE_SPOKE = 'he.spoke';

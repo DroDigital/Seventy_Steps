@@ -3,10 +3,10 @@
  * game's own 640 x 360, and counts over a strip of it what the eye must be spared. Needs Playwright with a Chromium (`PLAYWRIGHT_MODULE`, `CHROMIUM`). Without `--url` it serves the tree
  * itself, as the files are now, and others' edits do not disturb it.
  *
- *   node tools/claim_shots.mjs <out dir> [--t 8,14,...] [--views steeple,bank,shore,road,pool,quad] [--strip from,to,n] [--big 1] [--cols n] [--still]
+ *   node tools/claim_shots.mjs <out dir> [--t 8,14,...] [--views steeple,yard,bank,shore,road,pool,quad] [--strip from,to,n] [--big 1] [--cols n] [--still]
  *        [--rest stage[:phase]] [--again seal|step] [--with '{"near":0.3}'] [--info] [--url http://127.0.0.1:5173] [--quick]
  *
- * It writes `<view>-<second>.png`, and all of them on `sheet.png` with the seconds under them.
+ * It writes `<view>-<second>.png`, and those of a view on `<view>.png` with the seconds under them, as soon as the view is done: a run that dies has lost one view.
  *   --strip   a row of n pictures of one view's motion (`strip-<view>.png`), and what is counted over it (tools/claim/sheet.ts): take ten a second and more for the changes of brightness (8,10,20)
  *   --rest    what stays of it in later nights, at a stage of 1 to 4 (and an hour of the night, 0.7 to 0.97); with --again, as it comes near for a seal or for a step: --t are the seconds of that
  *   --with    anything of how it stands (data/claimCourse.ts `ClaimNow`) laid over that
@@ -21,7 +21,7 @@ import { blind, drawn, openGame, pageOptions, settle } from './shot_page.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-if (!args[0] || args[0].startsWith('--')) throw new Error('usage: claim_shots.mjs <out dir> [--t 8,14] [--views steeple,bank,shore,road,pool,quad] [--strip from,to,n] [--rest stage[:phase]] [--again seal|step]');
+if (!args[0] || args[0].startsWith('--')) throw new Error('usage: claim_shots.mjs <out dir> [--t 8,14] [--views steeple,yard,bank,shore,road,pool,quad] [--strip from,to,n] [--rest stage[:phase]] [--again seal|step]');
 const out = resolve(args[0]);
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const views = flag('--views', flag('--view', Object.keys(VIEWS).join())).split(',');
@@ -52,6 +52,19 @@ const shoot = async (page, f, label) => {
   }, label);
 };
 
+/** The pictures of a view, written down and let go. */
+async function keep(page, view) {
+  const all = await page.evaluate(async ({ cols, big }) => {
+    const { png, sheet } = await import('/tools/claim/sheet.ts');
+    const shots = window.__shots ?? [];
+    window.__shots = [];
+    return shots.length ? { sheet: sheet(shots, cols), pictures: shots.map((s) => ({ label: s.label, url: png(s.picture, big) })) } : null;
+  }, { cols: Number(flag('--cols', String(times.length || 1))), big });
+  if (!all) return;
+  save(`${view}.png`, all.sheet);
+  for (const p of all.pictures) save(`${view}-${p.label.split(' ')[1].padStart(2, '0')}.png`, p.url);
+}
+
 async function info(page, view) {
   for (const [name, f] of [['without', undefined], ['with', force(times[0] ?? 40)]]) {
     await asks(page, f);
@@ -76,9 +89,9 @@ try {
     await settle(page, pageOptions(args).settle);
     if (args.includes('--info')) await info(page, view);
     for (const t of times) await shoot(page, force(t), `${view} ${t} s`);
+    await keep(page, view);
     if (strip.length === 3) {
       const [from, to, n] = strip;
-      await page.evaluate(() => { window.__kept = [...(window.__kept ?? []), ...(window.__shots ?? [])]; window.__shots = []; });
       for (let i = 0; i < n; i++) {
         const t = from + ((to - from) * i) / Math.max(1, n - 1);
         await shoot(page, force(t), `${view} ${t.toFixed(2)} s`);
@@ -97,18 +110,6 @@ try {
     await asks(page, undefined);
     await blind(page, true);
     console.log(view);
-  }
-  const all = await page.evaluate(async ({ cols, big }) => {
-    const { png, sheet } = await import('/tools/claim/sheet.ts');
-    const shots = [...(window.__kept ?? []), ...(window.__shots ?? [])];
-    return shots.length ? { sheet: sheet(shots, cols), pictures: shots.map((s) => ({ label: s.label, url: png(s.picture, big) })) } : null;
-  }, { cols: Number(flag('--cols', String(times.length || 1))), big });
-  if (all) {
-    save('sheet.png', all.sheet);
-    for (const p of all.pictures) {
-      const [view, t] = p.label.split(' ');
-      save(`${view}-${t.padStart(2, '0')}.png`, p.url);
-    }
   }
 } finally {
   await browser.close();
