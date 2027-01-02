@@ -674,7 +674,6 @@ export const PLACE_SETS = {
     roused: { takes: 1, gain: 0.42, loop: [0.15, 14.9486] },
     drum: { takes: 1, gain: 0.80 },
     light: { takes: 1, gain: 0.80 },
-    flute: { takes: 2, gain: 0.80 },
     dancers: { takes: 2, gain: 0.80 },
     wake: { takes: 1, gain: 0.90 },
     end: { takes: 1, gain: 0.90 },

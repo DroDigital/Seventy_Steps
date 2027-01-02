@@ -8933,25 +8933,6 @@
      }
     ]
    },
-   "flute": {
-    "kind": "one",
-    "seconds": 4,
-    "prompt": "A thin accursed flute whines one long monotonous breathy note. One single sound effect, no voices, no music.",
-    "takes": [
-     {
-      "id": "atoaRWOnof5jU6YbwB1K",
-      "date": "2026-12-28",
-      "length": 4.0,
-      "loud": -15.0
-     },
-     {
-      "id": "koXoeGu12ohu5RNkxcL3",
-      "date": "2026-12-29",
-      "length": 4.0,
-      "loud": -15.0
-     }
-    ]
-   },
    "dancers": {
     "kind": "one",
     "seconds": 5,
@@ -8992,14 +8973,14 @@
    "end": {
     "kind": "end",
     "seconds": 7,
-    "prompt": "A monstrous roar of chaos is cut off at once, and out of silence one weak flute note begins again. One sound effect, no voices, no music.",
+    "prompt": "Something enormous, asleep, lets out one long slow breath: a deep hollow airy sigh like the wind leaving a great cave, beginning with the soft heavy sag of a huge body, sinking lower and lower, and dying away to nothing in the dark. Close, rich in the middle of the range, clearly audible. One single sound effect, no voices, no music, no flute, no whistling.",
     "takes": [
      {
-      "id": "L33ox69CAUSOUPALWEgM",
-      "date": "2026-12-28",
-      "length": 6.28,
+      "id": "KmBAjeJoZKl9WpRVrPfy+GgMxBC28hjA4lnPrxbj1+n8zXNioCFGVpc93hl0dW",
+      "date": "2027-01-02",
+      "length": 8.0,
       "loud": -15.0,
-      "prompt": "A monstrous roar of chaos is cut off at once, and out of silence one weak flute note begins again. One single sound effect, no voices, no music."
+      "prompt": "Three takes laid over one another, the two breaths at 0.66 and 0.44 of their speed, all of it darker to its end. The thud: A mountain-sized sleeping mass sinks back and settles: one immense low soft thud, then one long deep breath let out through the whole of it, dying away to nothing while a little grit trickles down from a great height. Huge, dark, far below. One single sound effect, no voices, no music, no flute, no whistling. The breaths: Something enormous, asleep, lets out one long slow breath: a deep hollow airy sigh like the wind leaving a great cave, beginning with the soft heavy sag of a huge body, sinking lower and lower, and dying away to nothing in the dark. Close, rich in the middle of the range, clearly audible. One single sound effect, no voices, no music, no flute, no whistling."
      }
     ]
    }

@@ -270,7 +270,7 @@ export const ARENAS: Readonly<Record<string, StageSound>> = {
       { what: 'signal', id: 'azathoth/light', range: 70, gain: 0.35, scale: [0.8, 1.35] },
     ],
     things: [
-      { id: 'azathoth/flute', at: [off(159, 52, 4), off(201, 52, 4)], range: 74, every: [11, 30], gain: 0.42, when: 'living', pitch: [0.82, 1.1] },
+      // (the flutes: until 2027-01-02 one held note, at any pitch. They have a tune now, and no other note is blown there: data/courtPiping.ts)
       { id: 'azathoth/dancers', at: [off(110, 56, 3), off(170, 58, 3), off(200, 58, 3), off(255, 56, 3)], range: 70, every: [8, 22], gain: 0.55 },
     ],
   },
