@@ -15,6 +15,7 @@ import { SIM } from '../data/tuning';
 import { breakablesNear, breakDef, breakableOf } from '../world/breakables';
 import { hasLineOfSight, raycast } from '../world/colliders';
 import { coveredAt } from '../world/openings';
+import { worldLayout } from '../world/placements';
 import { isBroken, strikeThing } from './breakables';
 import { isAbsent, type Game } from './components';
 import { lanternLit, lanternOf } from './lanternLight';
@@ -77,6 +78,7 @@ type Found = Partial<Pick<Stir, 'spot' | 'way' | 'target' | 'thing'>>;
 function finds(g: Game, kind: StirKind, me: V3, yaw: number): Found | null {
   const c = g.ecs.c;
   const id = hostId(g);
+  if (kind !== 'strike' && g.overworld && worldLayout().signs.some((s) => distXZ(s, me) < STIRS.sign)) return null; // (one laid itself along the stone as along any wall)
   switch (kind) {
     case 'strike': {
       const near: [Entity, number][] = [];

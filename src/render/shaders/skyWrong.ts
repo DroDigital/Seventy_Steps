@@ -73,7 +73,7 @@ vec3 greatStars(vec3 d, float spin) {
       float big = hash(id + 4.1);
       big *= sqrt(sqrt(big)); // a few are greater than the rest
       vec3 hue = wrongHue(hash(id + 6.7), 0.0);
-      float breath = 0.7 + 0.3 * sin(uTime * (0.5 + 0.9 * hash(id + 8.3)) + TAU * hash(id + 9.9));
+      float breath = 0.7 + 0.3 * mix(sin(uTime * (0.5 + 0.9 * hash(id + 8.3)) + TAU * hash(id + 9.9)), uClaimKeeps.y, uClaimKeeps.x);
       float reach = px * ${F(G.glint[1])};
       if (abs(across) < reach && abs(along) < reach) { // the head: drawn as the picture's pixels lie, so its glint is a clean cross
         float azW = (azP + turn) * TAU + spin;

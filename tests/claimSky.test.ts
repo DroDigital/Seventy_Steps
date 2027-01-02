@@ -281,8 +281,9 @@ describe('its shaders', () => {
 
   it('are told everything they ask for, and nothing twice', () => {
     const claim = createClaimSky();
-    const asked = [...CLAIM_AIR_GLSL.matchAll(/uniform \w+ (\w+)/g)].map((m) => m[1]!);
+    const asked = [...CLAIM_AIR_GLSL.matchAll(/uniform \w+ (\w+)/g), ...SKY_FRAG.matchAll(/uniform \w+ (uClaimKeeps)/g)].map((m) => m[1]!); // (that one is asked for by the sky's own stars, before the thing's part of the text)
     expect([...new Set(asked)].sort()).toEqual(Object.keys(claim.uniforms).sort());
+    expect(SKY_FRAG.match(/uniform vec2 uClaimKeeps;/g)).toHaveLength(1);
     const own = [CLAIM_LINES_VERT, CLAIM_LINES_FRAG, CLAIM_VEIL_FRAG, CLAIM_TIPS_VERT, CLAIM_TIPS_FRAG, CLAIM_POINT_FRAG].join('\n');
     const said = readFileSync('src/render/claimSky.ts', 'utf8');
     for (const [, name] of own.matchAll(/uniform \w+ (\w+)/g)) expect(said, name).toMatch(new RegExp(`\\b${name}:`));

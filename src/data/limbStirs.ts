@@ -65,6 +65,7 @@ export const STIRS = {
   loot: [1.1, 2.7] as const, // ...and a thing lies that it takes up
   slain: { near: 1.9, seconds: 42, tall: [1.3, 2.3] as const }, // somebody with eyes to close: as long as a body lies (data/dollTuning.ts `lie`), less what it takes
   people: 6.5,
+  sign: 6, // metres about an Elder Sign within which they do nothing of themselves: "It does not hold" there (docs/OUTSIDENESS.md 6.2)
   unseen: [5, 17] as const, // metres to what has not seen him
   leaves: 1.1, // metres he may go before it lets go of what it is at
 } as const;

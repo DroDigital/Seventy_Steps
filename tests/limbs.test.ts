@@ -16,6 +16,7 @@ import { setStage } from '../src/systems/outsideLever';
 import { createOverworld } from '../src/systems/overworld';
 import { setSanity } from '../src/systems/sanity';
 import { stirringFrom } from '../src/systems/stirClock';
+import { worldLayout } from '../src/world/placements';
 
 const HZ = 60;
 
@@ -225,6 +226,14 @@ describe('the harmless rest', () => {
     };
     expect(stands(0.1)).toBeNull();
     expect(stands(3)?.spot?.x).toBeCloseTo(x + 0.9, 1);
+  });
+
+  it('lies still beside an Elder Sign', () => {
+    const { g, me } = scene(4);
+    expect(stirIf(g, 'fidget')).not.toBeNull();
+    const sign = worldLayout().signs[0]!;
+    Object.assign(g.ecs.c.transform.get(me)!.pos, { x: sign.x + 2, y: sign.y, z: sign.z });
+    expect(stirIf(g, 'fidget')).toBeNull();
   });
 
   it('is heard where it knocks, as far as a blow of his and no longer than a rap', () => {

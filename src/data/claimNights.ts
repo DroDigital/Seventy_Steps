@@ -45,6 +45,28 @@ export const NOTES_OF = Object.fromEntries(
   }),
 ) as Record<ClaimAgain, { at: number; held: number; overtone: number }[]>;
 
+/**
+ * From that night on all the stars grow a little brighter and a little darker together, in the measure of the song (docs/OUTSIDENESS.md 4.4): nobody mentions it. `share`: how much of each one's
+ * twinkling is the common one, which nobody sees who does not look for a while; `sings`: while it sings and they are heard to.
+ */
+export const STARS_KEEP = { beat: 0.66, share: 0.4, sings: 0.85, comes: 0.34 } as const; // (a beat in seconds; and the seconds in which a note has come, if it is long enough for that)
+/** The first line, over and over: what they keep to when nobody is heard. */
+const ROUND = (() => {
+  let at = 0;
+  return HELD.map((beats) => ({ at: (at += beats * STARS_KEEP.beat) - beats * STARS_KEEP.beat, held: beats * STARS_KEEP.beat }));
+})();
+const ROUND_LASTS = ROUND.at(-1)!.at + ROUND.at(-1)!.held;
+/** How bright they are at `t` seconds of these notes, 0 to 1: with each of them they come up, and go until the next. */
+export function measureOf(notes: readonly { at: number; held: number }[], t: number): number {
+  let now: { at: number; held: number } | undefined;
+  for (const n of notes) if (n.at <= t) now = n;
+  if (!now || t >= now.at + now.held) return 0;
+  const came = now.at + Math.min(STARS_KEEP.comes, now.held * 0.45);
+  return smooth(now.at, came, t) * (1 - smooth(came, now.at + now.held, t));
+}
+/** ...and at any second of the nights after, while nothing is sung. */
+export const measureAt = (time: number): number => measureOf(ROUND, ((time % ROUND_LASTS) + ROUND_LASTS) % ROUND_LASTS);
+
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number): number => {
   const t = clamp01((x - a) / (b - a));

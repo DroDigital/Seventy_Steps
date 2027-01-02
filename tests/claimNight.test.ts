@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CLAIM_AGAIN, claimRestAt } from '../src/data/claimNights';
+import { CLAIM_AGAIN, claimRestAt, measureAt, measureOf, NOTES_OF, STARS_KEEP } from '../src/data/claimNights';
+import { HELD, NOTES } from '../src/data/claimSong';
 import { CLOCK } from '../src/data/tuning';
 import { CLAIM_NOW } from '../src/render/claimLook';
 import { createClaimNight } from '../src/render/claimNight';
@@ -65,6 +66,59 @@ describe('what stays of the thing in the night sky (docs/OUTSIDENESS.md 4.4)', (
     expect(sky.open).toBe(1);
     night.update(at(0.3) + CLAIM_AGAIN.seal.seconds + 1, false, false, false);
     expect(sky.open).toBe(0);
+  });
+
+  it('from that night on all the stars keep time, and in no night before it', () => {
+    const g = createWorldGame();
+    const sky = createClaimSky();
+    const night = createClaimNight(g, sky);
+    const told = (time: number): { share: number; measure: number } => {
+      night.update(time, false, false, false);
+      const { x, y } = sky.uniforms.uClaimKeeps!.value as { x: number; y: number };
+      return { share: x, measure: y };
+    };
+    expect(told(at(0.4)).share).toBe(0);
+    claim(g);
+    for (const phase of [0.35, 0.5, 0.9, 1.4]) expect(told(at(phase)).share, `${phase}`).toBeCloseTo(STARS_KEEP.share, 6); // (at every hour, whether the thing is up or not)
+
+    // in its measure, long and short by turns, over and over; and never with a leap, nor as a flicker: fewer than three times a second it turns from brighter to darker or back
+    const course = Array.from({ length: 60 * 40 }, (_, i) => told(at(0.5) + i / 60).measure);
+    expect(Math.min(...course)).toBeCloseTo(-1, 2);
+    expect(Math.max(...course)).toBeCloseTo(1, 1);
+    for (let i = 1; i < course.length; i++) expect(Math.abs(course[i]! - course[i - 1]!)).toBeLessThan(0.18);
+    const peaks = course.flatMap((v, i) => (i > 0 && i < course.length - 1 && v > course[i - 1]! && v >= course[i + 1]! ? [i / 60] : []));
+    const apart = peaks.slice(1).map((t, i) => (t - peaks[i]!) / STARS_KEEP.beat);
+    const k = apart.findIndex((_, i) => HELD.every((beats, j) => Math.abs(apart[(i + j) % apart.length]! - beats) < 0.1));
+    expect(k).toBeGreaterThanOrEqual(0);
+    for (let i = 0; i < 60; i++) expect(peaks.filter((t) => t >= i * 0.5 && t < i * 0.5 + 1).length * 2).toBeLessThanOrEqual(4);
+  });
+
+  it('while it sings the stars keep to its own notes, and are given back to the night without a leap, sung through or driven off', () => {
+    for (const driven of [false, true]) {
+      const g = createWorldGame();
+      claim(g);
+      const sky = createClaimSky();
+      const night = createClaimNight(g, sky);
+      const keeps = sky.uniforms.uClaimKeeps!.value as { x: number; y: number };
+      night.update(at(0.8) - 1 / 60, false, false, false);
+      night.comes(at(0.8), 'seal');
+      let was = { x: keeps.x, y: keeps.y };
+      for (let i = 0; i < 60 * 20; i++) {
+        const t = i / 60;
+        if (driven && i === 60 * 6) night.goes(at(0.8) + t);
+        night.update(at(0.8) + t, false, false, false);
+        expect(Math.abs(keeps.x - was.x), `${t}`).toBeLessThan(0.05);
+        expect(Math.abs(keeps.y * keeps.x - was.y * was.x), `${t}`).toBeLessThan(0.25);
+        was = { x: keeps.x, y: keeps.y };
+        if (t > 4.5 && t < 6) {
+          expect(keeps.x).toBeCloseTo(STARS_KEEP.sings, 1);
+          expect(keeps.y).toBeCloseTo(2 * measureOf(NOTES_OF.seal, t) - 1, 1);
+        }
+      }
+      expect(keeps.x).toBeCloseTo(STARS_KEEP.share, 2);
+      expect(keeps.y).toBeCloseTo(2 * measureAt(at(0.8) + 20 - 1 / 60) - 1, 1);
+    }
+    expect(measureOf(NOTES, NOTES[0]!.at - 0.1)).toBe(0); // (nothing before its first note)
   });
 
   it('is in the demo too, which holds the first hours', () => {

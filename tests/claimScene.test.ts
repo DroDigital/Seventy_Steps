@@ -52,7 +52,7 @@ function play(g: Game, o: { away?: number; still?: boolean; pausedAt?: number } 
   const said: Played['said'] = []; // (kept by hand: what a mock was called with is forgotten between two tests)
   const voice = { fetch: () => void said.push({ what: 'fetch' }), at: (t: number) => void said.push({ what: 'at', t }), away: () => void said.push({ what: 'away' }), forget: () => void said.push({ what: 'forget' }) };
   const lights = { add: vi.fn(), remove: vi.fn() };
-  const sky = { update: vi.fn() };
+  const sky = { update: vi.fn(), keeps: vi.fn() };
   const night = {
     begun: () => void said.push({ what: 'begun' }),
     rest: (time: number, still: boolean) => claimRestAt(phaseOf(time), 0, true, still ? time * CLAIM.still : time),

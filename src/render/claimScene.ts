@@ -11,9 +11,9 @@ import { clamp, wrapAngle } from '../core/geom';
 import { t as word } from '../core/i18n';
 import { claimNow, type ClaimNow } from '../data/claimCourse';
 import { CLAIM_GRASS } from '../data/claimLens';
-import { claimLeftAt } from '../data/claimNights';
+import { claimLeftAt, measureAt, measureOf, STARS_KEEP } from '../data/claimNights';
 import { CLAIM, course, type Key } from '../data/claimScene';
-import { BREATH, STOPS } from '../data/claimSong';
+import { BREATH, NOTES, STOPS } from '../data/claimSong';
 import { CLAIM_AWAY } from '../data/claimWhen';
 import { CLAIM_SCENE } from '../data/cutscenesClaim';
 import { resetAim } from '../systems/camera';
@@ -47,6 +47,10 @@ const ASKS: readonly Key[] = [[CLAIM_AWAY.from, 0], [CLAIM_AWAY.from + 1, 1], [2
  */
 const ON_HIM = { at: [[61.3, 0], [64, 1], [68.4, 1], [70.6, 0]] as readonly Key[], over: 0.95, before: 0.17, crown: 1.7, reach: 2.5, power: 3.3, spared: 0.4 } as const;
 
+/** How far the stars twinkle together while it plays, and how far they have gone over to the time they keep in every night after it (data/claimNights.ts). */
+const KEEPS: readonly Key[] = [[13, 0], [18.5, STARS_KEEP.sings], [53.8, STARS_KEEP.sings], [54.2, 1], [71, 1], [74, STARS_KEEP.share]];
+const KEEPS_ON: readonly Key[] = [[71, 0], [74, 1]];
+
 /** The ring comes with the breath, from his feet outward, in the dark (claimRing.ts); behind the back of whoever looks away it is there by the time he looks down. */
 const RING: readonly Key[] = [[BREATH, 0], [BREATH + 1.5, 1]];
 const RING_TORN = 0.35;
@@ -65,7 +69,7 @@ export interface ClaimScene {
 export interface ClaimParts {
   cinema: Pick<Cinema, 'play' | 'leap' | 'sceneId'>;
   ui: Pick<CinemaUi, 'leave' | 'fade'>;
-  sky: Pick<ClaimSky, 'update'>;
+  sky: Pick<ClaimSky, 'update' | 'keeps'>;
   night: Pick<ClaimNight, 'rest' | 'begun'>;
   voice: Pick<ClaimVoice, 'fetch' | 'at' | 'away' | 'forget'>;
   lights: Pick<WorldLights, 'add' | 'remove'>;
@@ -117,6 +121,12 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
     const [still, since] = [o.calm(), Math.max(0, at - LEFT)];
     if (torn) return claimLeftAt(since, claimNow(torn.left + Math.min(since, 0.5), still), o.night.rest(time, still));
     return at >= CLAIM_GRASS.at ? o.night.rest(time, still) : claimNow(at, still); // (in the dark of the cut)
+  };
+
+  /** The stars keep its measure from its first line on, and stand when it does; then they go on, as in every night from now. */
+  const keepTime = (time: number): void => {
+    const [stood, on] = [measureOf(NOTES, Math.min(torn?.left ?? at, STOPS)), course(KEEPS_ON, at)];
+    o.sky.keeps(course(KEEPS, at), 2 * (stood + (measureAt(time) - stood) * on) - 1);
   };
 
   const lightHim = (now: ClaimNow | null): void => {
@@ -175,6 +185,7 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
       if (o.cinema.sceneId !== CLAIM_SCENE.id) return seen || !now ? end(time) : undefined; // (or another is still on: it waits for that)
       const sky = shows(time);
       o.sky.update(sky);
+      keepTime(time);
       lightHim(sky);
       const turning = now?.turning ?? 0;
       o.ui.leave?.(word('hud.lookAway'), turning, torn ? 0 : Math.max(course(ASKS, at), Math.min(1, turning * 3)));

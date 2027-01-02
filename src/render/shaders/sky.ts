@@ -54,6 +54,7 @@ uniform float uWrong; // 0..1: a failing mind's stars, which crowd, flicker and 
 uniform float uCrawl; // radians they have spun about their axis (shaders/skyWrong.ts): summed on the CPU at the pace the mind sets (sky.ts, fx.ts spinOf), so a change in it changes the pace, never the place
 uniform float uTrail; // radians of that spin a fast star's streak shows behind it (0: none; at most WRONG_STARS.streak)
 uniform float uFlicker; // the phase their flicker has quickened by, summed the same way
+uniform vec2 uClaimKeeps; // how far they all twinkle together, and how bright they are in that now, -1 to 1 (data/claimNights.ts)
 uniform float uFlash; // a lightning stroke's light on the sky (lightning.ts)
 uniform float uMilky; // the Milky Way's strength
 uniform float uAurora; // the aurora's
@@ -212,7 +213,8 @@ void main() {
   float s = hash(cell);
   float hush = (1.0 - 0.85 * fig.z * uOmen) * (1.0 - 0.9 * min(1.0, face.z * 1.6));
   float deep = 0.4 + 0.25 * uWrong; // a failing mind's stars gutter out between their flickers, each at one to three times the quickening
-  float twinkle = max(0.0, 1.0 - deep + deep * sin(uTime * (1.3 + 2.5 * hash(cell + 7.7)) + uFlicker * floor(1.0 + 3.0 * hash(cell + 5.3)) + s * 60.0));
+  float own = sin(uTime * (1.3 + 2.5 * hash(cell + 7.7)) + uFlicker * floor(1.0 + 3.0 * hash(cell + 5.3)) + s * 60.0);
+  float twinkle = max(0.0, 1.0 - deep + deep * mix(own, uClaimKeeps.y, uClaimKeeps.x));
   float gone = step(1.0 - ${F(WRONG_STARS.tinted)} * uWrong, hash(cell + 9.3)); // more of them are the wrong colours the further the mind has sunk...
   vec3 starColor = mix(vec3(0.78, 0.8, 0.82), wrongHue(hash(cell + 2.3), ${F(WRONG_STARS.pale)} * (1.0 - tail)), gone); // ...pale at the head, the colour itself down the streak
   col += starColor * st.x * (1.0 + ${F(WRONG_STARS.glow)} * gone) * hush * twinkle * seen;

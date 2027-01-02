@@ -26,6 +26,8 @@ export interface ClaimSky {
   hang(sky: THREE.Mesh): void;
   /** Each frame: how it stands now, or null when it is not there. Before the frame's look is laid, if it can be: what answers it is a frame late otherwise. */
   update(state: ClaimNow | null): void;
+  /** How far all the stars of the sky twinkle together (0: each as it likes), and how bright they are in that now, -1 to 1 (data/claimNights.ts `STARS_KEEP`). */
+  keeps(share: number, measure: number): void;
   /** Its programs made ready while the world is quiet, so that nothing stutters when it comes. After the world's own (`warm`), never beside them. */
   warm(pipeline: Preparer, camera: THREE.Camera): Promise<void>;
 }
@@ -69,7 +71,7 @@ export function createClaimSky(): ClaimSky {
   const uniforms = {
     tClaim: { value: null as THREE.Texture | null }, tClaimKind: { value: null as THREE.Texture | null },
     uClaim: { value: new THREE.Vector4() }, uClaimBare: { value: 0 }, uClaimTo: { value: new THREE.Matrix3() }, uClaimLight: pair(), uClaimSky: rgb(), uClaimAir: pair(), uClaimOut: pair(), uClaimLow: rgb(),
-    uClaimChange: { value: 0 }, uClaimHow: { value: new THREE.Vector4() }, uClaimNight: rgb(), uClaimRiver: rgb(), uClaimTurn: { value: new THREE.Vector4() }, uClaimAt: rgb(),
+    uClaimChange: { value: 0 }, uClaimHow: { value: new THREE.Vector4() }, uClaimNight: rgb(), uClaimRiver: rgb(), uClaimTurn: { value: new THREE.Vector4() }, uClaimKeeps: { value: new THREE.Vector2() }, uClaimAt: rgb(),
   };
 
   const nodes = new THREE.InstancedInterleavedBuffer(body.drawn, NODE, 1).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedInterleavedBuffer;
@@ -216,6 +218,7 @@ export function createClaimSky(): ClaimSky {
       if (now) tell(now);
       else uniforms.uClaim.value.set(0, 0, 1, 1);
     },
+    keeps: (share, measure) => void uniforms.uClaimKeeps.value.set(share, measure),
     warm: (pipeline, camera) => pipeline.prepare(stage, camera),
   };
 }

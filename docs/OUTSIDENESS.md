@@ -528,6 +528,8 @@ Spread so far about the mean that nobody can count on it, and never two within a
 | It **hides** up his sleeve, and his coat is done up | III | people near | nothing |
 | **Two of them, with each other** | V | nothing | nothing |
 
+Within six metres of an Elder Sign they lie still and do none of it; only in a fight does one strike there too.
+
 Half of it is of no use, a third a small nuisance, the rest a small help; taken together they give nothing, and `tests/limbs.test.ts` holds that.
 
 **How.** For a tenth of a second nothing of it moves. Then it goes its own way, never quite the same one twice, is there on the frame on which the thing is done, and comes home slower than it went. His left shoulder is drawn a little after it; a third of a second later his head turns to it. That is laid over whatever he is doing: he is never held up, never locked, and his blows, his rolls and his steps are what they were to the frame. No word stands on the screen for it and none in the journal. Its blow is a wet slap, without a ribbon of light.
