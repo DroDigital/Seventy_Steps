@@ -4,10 +4,10 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { ANY_NIGHT } from '../src/data/claimHush';
-import { ZONES } from '../src/data/tuning';
 import { AFTER_SILENCE, createDread } from '../src/render/audio/dread';
 import type { AudioEngine } from '../src/render/audio/engine';
 import { CLAIM_QUIET } from '../src/render/claimQuiet';
+import { spawnCreature } from '../src/systems/creatures';
 import { createWorldGame } from '../src/systems/game';
 
 afterEach(() => void Object.assign(CLAIM_QUIET, ANY_NIGHT));
@@ -15,10 +15,8 @@ afterEach(() => void Object.assign(CLAIM_QUIET, ANY_NIGHT));
 describe('the vast ones, heard from far off', () => {
   it('hold their peace from the moment it sets out until long after it is over, and are heard again then', () => {
     const g = createWorldGame();
-    const [id] = [...g.ecs.c.fight].find(([e]) => g.ecs.c.body.get(e)!.height >= ZONES.height)!;
-    const at = g.ecs.c.transform.get(id)!.pos;
     const me = g.ecs.c.transform.get(g.player.id)!.pos;
-    Object.assign(me, { x: at.x + 90, z: at.z });
+    spawnCreature(g, 'cthulhu', { x: me.x + 90, z: me.z, yaw: 0 });
     const calls: number[] = [];
     let t = 0;
     const dread = createDread({ setHush: () => undefined } as unknown as AudioEngine, g, () => void calls.push(t));

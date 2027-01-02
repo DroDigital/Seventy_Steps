@@ -12,7 +12,7 @@
 import type { Entity } from '../core/ecs';
 import { distXZ, wrapAngle, yawOf, type V3, type XZ } from '../core/geom';
 import { HE_SPOKE } from '../data/outsideKeys';
-import { HIS_BODY, HIS_COMING, HIS_CORNER, HIS_GOING, HIS_MANNERS } from '../data/tallManTuning';
+import { HIS_BODY, HIS_COMING, HIS_CORNER, HIS_EAR, HIS_GOING, HIS_MANNERS } from '../data/tallManTuning';
 import { SIM } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { bodyFits, cornerIn, fallSpots, hillSpot, landAt, walksTo, waysOut, type HisSpot } from '../world/tallManAt';
@@ -47,6 +47,7 @@ interface Him {
   since: number; // the frame he was set down on
   done: number; // seconds since he had nothing more to say there and was looked at still
   walk: { by: XZ[]; pace: number } | null; // the turns of his way still before him
+  closer: { to: XZ; pace: number } | null; // he comes a step nearer, and does not turn from whoever it is
   hush: number; // how quiet it is about him, 0..1
   fell: Map<string, { frame: number; at: V3 }>; // the horrors seen to fall in this sitting, by their spawns
   visit: string | null; // where he has come only to say that a step is due
@@ -59,7 +60,7 @@ interface Him {
 const men = new WeakMap<Game, Him>();
 const himOf = (g: Game): Him => {
   let h = men.get(g);
-  if (!h) men.set(g, (h = { e: null, who: '', post: '', spot: null, since: 0, done: 0, walk: null, hush: 0, fell: new Map(), visit: null, corner: null, armed: true, hit: false, spoken: false }));
+  if (!h) men.set(g, (h = { e: null, who: '', post: '', spot: null, since: 0, done: 0, walk: null, closer: null, hush: 0, fell: new Map(), visit: null, corner: null, armed: true, hit: false, spoken: false }));
   return h;
 };
 
@@ -90,6 +91,13 @@ export function registerTallMan(g: Game): void {
   };
   g.events.on('Shot', ({ shooter, from, to }) => {
     if (shooter === g.player.id) meets(from, to, 0.05);
+  });
+  g.events.on('Signed', ({ n }) => { // (the name is for one's ear: if the way there is clear, he comes nearer for it)
+    if (n !== 2 || h.e === null || g.player.listening !== h.e) return;
+    const [at, me] = [g.ecs.c.transform.get(h.e)!.pos, g.ecs.c.transform.get(g.player.id)!.pos];
+    const d = distXZ(at, me);
+    const to = { x: me.x + ((at.x - me.x) / (d || 1)) * HIS_EAR.stands, z: me.z + ((at.z - me.z) / (d || 1)) * HIS_EAR.stands };
+    if (d > HIS_EAR.stands + 0.1 && walksTo(g.world, at, to)) h.closer = { to, pace: 0 };
   });
   g.events.on('BoltLanded', ({ at, radius }) => meets(at, at, radius));
 }
@@ -175,14 +183,14 @@ function setDown(g: Game, h: Him, post: Post, spot: HisSpot): void {
   c.body.set(e, { radius: HIS_BODY.radius, height: HIS_BODY.height, aimHeight: HIS_BODY.aim, fixed: true });
   c.model.set(e, 'npc:tall_man');
   c.npc.set(e, post.who);
-  Object.assign(h, { e, who: post.who, post: post.key, spot, since: g.frame, done: 0, walk: null, spoken: false });
+  Object.assign(h, { e, who: post.who, post: post.key, spot, since: g.frame, done: 0, walk: null, closer: null, spoken: false });
   g.events.emit('TallMan', { here: true, at: { ...pos } });
 }
 
 function takeAway(g: Game, h: Him, why: string): void {
   if (h.e !== null) g.ecs.despawn(h.e);
   if (h.post.startsWith('corner:')) h.corner = null;
-  Object.assign(h, { e: null, who: '', post: '', spot: null, done: 0, walk: null });
+  Object.assign(h, { e: null, who: '', post: '', spot: null, done: 0, walk: null, closer: null });
   g.events.emit('TallMan', { here: false, why });
 }
 
@@ -237,6 +245,18 @@ function walks(g: Game, h: Him): void {
   if (!w.by.length) h.walk = null;
 }
 
+/** The step or two to somebody's ear. He stands there then until one goes. */
+function comesCloser(g: Game, h: Him): void {
+  const tr = g.ecs.c.transform.get(h.e!)!;
+  const { to } = h.closer!;
+  const left = distXZ(tr.pos, to);
+  if (g.player.listening !== h.e || left < 0.01) return void (h.closer = null);
+  h.closer!.pace = Math.min(HIS_EAR.pace, h.closer!.pace + HIS_EAR.eases * DT, Math.sqrt(2 * HIS_EAR.eases * left) + 0.02);
+  const by = Math.min(1, (h.closer!.pace * DT) / left);
+  const [x, z] = [tr.pos.x + (to.x - tr.pos.x) * by, tr.pos.z + (to.z - tr.pos.z) * by];
+  tr.pos = { x, y: g.world.ground(x, z), z };
+}
+
 /** Whether a blow of the investigator's, or of whoever plays beside him, meets him in this step. */
 function blows(g: Game, at: V3): boolean {
   for (const id of new Set([g.player.id, hostId(g)])) {
@@ -255,7 +275,7 @@ export function tallManSystem(g: Game): void {
   const h = himOf(g);
   const c = g.ecs.c;
   const me = c.transform.get(hostId(g))!.pos;
-  if (h.e !== null && !c.transform.has(h.e)) Object.assign(h, { e: null, who: '', post: '', spot: null, walk: null }); // (the world was made anew)
+  if (h.e !== null && !c.transform.has(h.e)) Object.assign(h, { e: null, who: '', post: '', spot: null, walk: null, closer: null }); // (the world was made anew)
   if (g.cutscene || g.sheltered) for (const f of h.fell.values()) if (g.frame - f.frame < HIS_COMING.after) f.frame = Math.max(f.frame, g.frame - HIS_COMING.after / 2); // (the scene of its fall has the screen: he waits for the end of it, and a breath longer)
   cornered(g, h, me);
   const tr = h.e === null ? undefined : c.transform.get(h.e)!;
@@ -271,6 +291,7 @@ export function tallManSystem(g: Game): void {
     h.hit = false;
     if (g.player.listening === h.e) h.spoken = true;
     if (h.walk) walks(g, h);
+    else if (h.closer) comesCloser(g, h);
     firstWord(g, h, tr.pos, me);
   }
   if (g.frame % HIS_COMING.looks) return;

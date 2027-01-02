@@ -31,6 +31,9 @@ export const HIS_GOING = {
   eases: 1.3, // metres a second more, each second
 } as const;
 
+/** The step or two that he comes nearer by, to say the name at somebody's ear: how far from them he stands then, and his pace. */
+export const HIS_EAR = { stands: 0.86, pace: 0.5, eases: 0.7 } as const;
+
 /** How he is come to, and what is heard of him. */
 export const HIS_MANNERS = {
   turns: 6.5, // metres at which he turns to one...

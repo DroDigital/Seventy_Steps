@@ -21,6 +21,7 @@ import { createWorldGame } from '../src/systems/game';
 import { npcLife } from '../src/systems/npcLife';
 import { folkSystem, standing } from '../src/systems/placeFolk';
 import { personSpot } from '../src/world/personAt';
+import { hillSpot } from '../src/world/tallManAt';
 import { Measures, type Row } from '../tools/acts/measure';
 import type { Stage } from '../tools/acts/stage';
 import type { Surface } from '../tools/acts/surface';
@@ -174,12 +175,20 @@ function onTheTable(who: string, n: number) {
   if (at) {
     at.forEach((s, i) => (at[i] = { ...s, told: i < n ? 'nobody will ever tell this' : undefined, when: undefined }));
   }
-  const spot = personSpot(who, g)!;
+  const his = who === 'tall_man' ? hillSpot(g.world)! : null; // (he waits nowhere: systems/tallMan.ts sets him down, and by himself he is to be found on the hill)
+  const spot = his ?? personSpot(who, g)!;
   const [s, c] = [Math.sin(spot.yaw), Math.cos(spot.yaw)];
   const stand = (d: number): void => goTo(g, spot.x + s * d + 0.3 * c, spot.z + c * d - 0.3 * s, spot.yaw + Math.PI);
   stand(3);
   folkSystem(g, person ? regionOfWaiting(who)! : 'arkham');
-  const e = [...standing(g)].find(([, id]) => id === who)![0];
+  if (his) {
+    const e = g.ecs.spawn();
+    const pos = { x: his.x, y: g.world.ground(his.x, his.z), z: his.z };
+    g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: his.yaw, prevYaw: his.yaw });
+    g.ecs.c.model.set(e, `npc:${who}`);
+    g.ecs.c.npc.set(e, who);
+  }
+  const e = [...g.ecs.c.npc].find(([, id]) => id === who)![0];
   for (const other of [...g.ecs.c.model.keys()]) if (other !== e && other !== g.player.id) g.ecs.c.model.delete(other);
   const views = createActorViews(new THREE.Scene(), g);
   let time = 0;
@@ -246,7 +255,7 @@ describe('everybody who has an act of their own', () => {
   }, 240_000);
 
   it.each(Object.keys(OWN))('%s: into the talk and out of it at twenty moments, and no jump', (who) => {
-    const n = personSpot(who, createWorldGame())!.n ?? 0; // where one finds them at the beginning
+    const n = personSpot(who, createWorldGame())?.n ?? 0; // where one finds them at the beginning
     // Each talk begins at another moment of the act, and lasts from two seconds to nine.
     const begins = Array.from({ length: 20 }, (_, i) => 6 + i * 17 + 5 * hash2(i, 1, 7));
     const ends = begins.map((t, i) => t + 2 + 7 * hash2(i, 2, 7));

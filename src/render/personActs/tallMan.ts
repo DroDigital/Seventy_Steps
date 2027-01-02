@@ -81,15 +81,13 @@ const points = new Score([
 ]);
 /** Both hands behind him, so that there is no mistaking it; then from the hips, and the head aside at the end. */
 const ear = new Score([
-  STAND,
-  { t: 0.4, head: [6, 0, 0], R: UNDER, L: OVER },
-  { t: 0.9, R: SIDE(-1), L: SIDE(1) },
-  { t: 1.5, R: BACK_R, L: BACK_L, torso: [2, 0, 0], body: [0, 0, 0], hips: [0, 0.914, 0] },
-  { t: 2.5, hips: [0, 0.9, -0.05], body: [13, 0, 0], torso: [22, 4, 5], head: [-10, -12, 9] },
-  { t: 4.7, hips: [0, 0.9, -0.05], body: [13.5, 0, 0], torso: [23, 4, 5], head: [-9, -14, 10], R: BACK_R, L: BACK_L },
-  { t: 5.7, hips: [0, 0.914, 0], body: [0, 0, 0], torso: [1, 0, 0], head: [3, 0, 0], R: BACK_R, L: BACK_L },
-  { t: 6.3, R: SIDE(-1), L: SIDE(1) },
-  { ...STAND, t: 7.1 },
+  { ...STAND, R: BACK_R, L: BACK_L },
+  { t: 0.3, torso: [2, 0, 0], body: [0, 0, 0], hips: [0, 0.914, 0], head: [5, 0, 0], R: BACK_R, L: BACK_L },
+  { t: 1.3, hips: [0, 0.9, -0.05], body: [13, 0, 0], torso: [22, 4, 5], head: [-10, -12, 9] },
+  { t: 3.7, hips: [0, 0.9, -0.05], body: [13.5, 0, 0], torso: [23, 4, 5], head: [-9, -14, 10], R: BACK_R, L: BACK_L },
+  { t: 4.7, hips: [0, 0.914, 0], body: [0, 0, 0], torso: [1, 0, 0], head: [3, 0, 0], R: BACK_R, L: BACK_L },
+  { t: 5.3, R: SIDE(-1), L: SIDE(1) },
+  { ...STAND, t: 6.1 },
 ]);
 /** His left sleeve is turned to what light there is; the other glove takes the wet off it, once. */
 const SLEEVE: HandKey = { at: [0.03, 0.3, 0.33], fingers: [-0.85, 0.3, 0.3], palm: [0.05, -0.75, -0.65], elbow: [1, -0.75, 0], curl: -0.6 };
@@ -113,7 +111,8 @@ const struck = new Score([
   { ...STAND, t: 0.9 },
 ]);
 
-const HEARD = { from: 2.3, to: 4.7 } as const; // seconds into it: for two of them the world has no sound
+const BEHIND = 1.25; // seconds before both hands are behind him
+const HEARD = { from: 1.1, to: 3.5 } as const; // seconds into it: for two of them the world has no sound
 const LOOKS = { from: 11, every: 17, long: 5.6 } as const; // seconds: between the things he does by himself
 
 export class HisBody {
@@ -144,7 +143,7 @@ export class HisBody {
       chain: move(chain, (p, t, m) => this.heeds(p, m, 1 - hold(t, 0, 3.6, 0.4, 0.6)), { then: 'stands' }),
       points: move(points, (p, t, m) => this.pointsAt(p, t, m)),
       ear: move(ear, (p, t, m) => {
-        const down = hold(t, 1.4, 5.8, 1, 1);
+        const down = hold(t, 0.3, 4.7, 0.95, 0.95);
         this.heeds(p, m, 1 - down);
         this.beside(p, m, down);
       }, { then: 'stands' }),
@@ -161,7 +160,7 @@ export class HisBody {
         this.heeds(p, m, ramp(t, 1.0, 1.6));
         if (fell) this.looks(p, this.unturned(fell), on, 1.1);
       }, { within: 0.16 }),
-      walks: { score: stands, over: true, ends: 'stands', within: 0.9, lives: (p, t) => this.walks(p, t) },
+      walks: { score: stands, over: true, ends: 'stands', within: 0.9, lives: (p, t, m) => { this.walks(p, t); this.about(p, m.dt); } },
     });
   }
 
@@ -287,7 +286,6 @@ export class HisBody {
 
   pose(m: CareMoment, cue: HisCue): void {
     this.cue = cue;
-    if (m.is === 'walks') this.turned.at = NaN; // (from here on he faces the way he goes)
     this.act.pose(m);
     const { f } = this;
     const { is, t } = this.act;
@@ -311,6 +309,7 @@ export function tallMan(f: Figure): PersonAct {
   const was = new THREE.Vector3(NaN);
   let [pace, seen, idle, own, began] = [0, HIS.n, 0, '' as string, 0];
   let now: string = 'stands';
+  let behind = 0; // seconds since he began to put his hands behind him
   return {
     pose(m: Moment): void {
       const at = f.root.position;
@@ -324,11 +323,14 @@ export function tallMan(f: Figure): PersonAct {
       const u = idle - LOOKS.from;
       const k = Math.floor(u / LOOKS.every);
       own = u > 0 && HIS.by && u - k * LOOKS.every < LOOKS.long ? (HIS.by === 'window' && !HIS.window ? 'sleeve' : HIS.by) : '';
-      const is = pace > WALKS ? 'walks' : (HIS.is ?? (own || 'stands'));
+      let is = pace > WALKS ? 'walks' : (HIS.is ?? (own || 'stands'));
+      behind = is === 'walks' || (is === 'ear' && now !== 'ear') ? behind + m.dt : 0;
+      if (is === 'ear' && now !== 'ear' && behind < BEHIND) is = 'walks'; // (his hands go behind him first)
       if (is !== now || HIS.n !== seen) {
         [now, seen] = [is, HIS.n];
         began++;
       }
+      if (is === 'walks' && HIS.is !== 'ear') body.round = 0; // (he faces the way he goes; but not the step that he comes nearer by)
       Object.assign(said, { time: m.time, dt: m.dt, speed: pace, ground: m.ground, is, began, me: m.me });
       body.pose(said, HIS);
     },

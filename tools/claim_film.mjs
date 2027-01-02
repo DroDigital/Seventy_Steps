@@ -8,7 +8,7 @@
  * It writes `<view>.mkv` as it goes (a run that dies has lost nothing of it), one picture of every second of it (`<view>-012.png`), `<view>.json` (the second in the film of every mark), and at the end
  * `<view>.mp4`. `--sound`: a wave of tools/claim_hear.mjs, whose marks lie beside it: what comes before the scene and the scene itself are each laid where they belong, for the silence between is not
  * always as long.
- *   --walk    he walks that way (degrees round from where the thing will hang) for so many seconds, from the beginning of the film on
+ *   --walk    he walks that way (degrees round from where the thing will hang) for so many seconds, from the beginning of the film on, and comes to the view's place by it
  *   --from    the film sets in at that second of the scene, and nothing of what comes before is drawn; --to: and ends at that one
  *   --away    he looks away at that second; --calm: with reduced motion
  */
@@ -43,7 +43,7 @@ try {
   await ready(page);
   await stand(page, view);
   await settle(page, pageOptions(args).settle);
-  await page.evaluate((turn) => { // (the page as one plays it: its lens behind him, its words and dials)
+  await page.evaluate(async ([turn, walks]) => { // (the page as one plays it: its lens behind him, its words and dials)
     window.__cam = null;
     window.__plays = true;
     window.noPanel();
@@ -52,8 +52,13 @@ try {
     g.overworld.hurried = (g.overworld.hurried ?? 0) - 300; // (earlier in the night: it has to run on)
     const me = g.ecs.c.transform.get(g.player.id);
     me.yaw = me.prevYaw = me.yaw + (turn * Math.PI) / 180;
-    return import('/src/systems/camera.ts').then(({ resetAim }) => resetAim(g.camera, me.yaw));
-  }, degrees || 0);
+    const [{ resetAim }, { PLAYER }] = [await import('/src/systems/camera.ts'), await import('/src/data/tuning.ts')];
+    const back = walks * PLAYER.walkSpeed;
+    const [x, z] = [me.pos.x - Math.sin(me.yaw) * back, me.pos.z - Math.cos(me.yaw) * back];
+    Object.assign(me.pos, { x, y: g.world.ground(x, z), z });
+    Object.assign(me.prev, me.pos);
+    resetAim(g.camera, me.yaw);
+  }, [degrees || 0, seconds || 0]);
   await blind(page, true);
   await page.waitForTimeout(1500);
 
