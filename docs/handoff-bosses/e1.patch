@@ -4687,10 +4687,10 @@ index 9e6a9e133..06186f447 100644
   * `--at`: where it is met: at its standing, with half of what that has (short), with everything bought (cap), on the next journey (ng1) and the seventh (ng7) with what a person has
 diff --git a/tools/creatures/body_fit.mjs b/tools/creatures/body_fit.mjs
 new file mode 100644
-index 000000000..57356aee8
+index 000000000..1a4bec781
 --- /dev/null
 +++ b/tools/creatures/body_fit.mjs
-@@ -0,0 +1,853 @@
+@@ -0,0 +1,859 @@
 +/**
 + * A great adversary's capsules fitted to its drawn skin (docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip
 + * through"). Its maker wrote a capsule for each part it could be struck at, and nobody had ever held them against the skin: a gown, a mantle, a wing hung on the chest had none, a
@@ -4719,6 +4719,7 @@ index 000000000..57356aee8
 +const OUT = 0.3; // ...and that one may before it is drawn in, across the ground from all of it that is at his height: as far off it as he would be stopped
 +const WELL = 0.6; // metres: what stands out as far as this still, in more of its poses than `SELDOM` of them, is drawn in for those too: a mouth that dips as the body heaves stopped him two metres off it
 +const SELDOM = 0.1;
++const TURNED = 0.25; // ...and in more of those it lies in when it has turned than this share of them (trail_poses.mjs): it turns to him as often as he goes round it
 +const HEAD = 2.2; // metres: what is lower than this is at his height
 +const FAR = 0.25; // metres of skin that may stand out of every capsule over his blade's reach, where one that was drawn in had covered it
 +const GAP = 0.18; // metres: half a gap he could not get into
@@ -4935,11 +4936,11 @@ index 000000000..57356aee8
 +const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 +
 +/**
-+ * `own`: the capsules its maker gave `model`, as the game poses them (render/models/bodyCapsules.ts `bodyCapsules`); `clips`: those the simulation may see it in; `skip`: whether
++ * `own`: the capsules its maker gave `model`, as the game poses them (render/models/bodyCapsules.ts `bodyCapsules`); `clips`: those the simulation may see it in; `lived`: how it lies when it has turned, where that is not as in any of them (trail_poses.mjs); `skip`: whether
 + * what is of this part, or hangs on this bone, is left as it is; `limb`: the name of its own by which what hangs on this bone of this part is struck, if it has one; `api`: the game's
 + * own posing. Answers a `HurtBody` (src/data/hurt/shape.ts).
 + */
-+export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) {
++export function fitBody({ model, own, clips, lived = [], skip, limb, api, log = () => {} }) {
 +  const { boneMatrices, createPose, createScratch, sampleClip, morphOffsets, pointOn, layCapsules, swellOf, metSkin } = api;
 +  const lod = metSkin(model);
 +  const bones = model.bones.length;
@@ -4970,7 +4971,7 @@ index 000000000..57356aee8
 +  const scratch = createScratch(bones);
 +  const frames = clips.reduce((sum, clip) => sum + (clip.loop ? 0 : clip.frames), 0);
 +  const every = Math.max(EVERY, frames / POSES);
-+  const poses = clips.filter((clip) => !/^arrive/.test(clip.name)).flatMap((clip) => { // (it holds nobody off in a scene)
++  const poses = [...clips.filter((clip) => !/^arrive/.test(clip.name)).flatMap((clip) => { // (it holds nobody off in a scene)
 +    const [from, to] = clip.loop ? [0, 1] : clip.name === 'death' ? [0.1, 0.45] : [0.08, 0.92]; // (dead, it is solid until half of it is gone: systems/solid.ts)
 +    const n = Math.max(3, Math.round(((to - from) * clip.frames) / (clip.loop ? Math.max(every, clip.frames / 6) : every)));
 +    const at = Array.from({ length: n }, (_, i) => (from + ((to - from) * i) / (clip.loop ? n : n - 1)) * clip.frames);
@@ -4981,7 +4982,7 @@ index 000000000..57356aee8
 +      boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, mats, 0);
 +      return { name: clip.name, frame, loop: clip.loop, mats, morph: Float32Array.from(pose.morph) };
 +    });
-+  });
++  }), ...lived];
 +  const skinned = (v, { mats: M, morph }, out, at) => {
 +    let [x, y, z] = [lod.pos[v * 3], lod.pos[v * 3 + 1], lod.pos[v * 3 + 2]];
 +    for (let i = 0; i < morphs.length; i++) {
@@ -5093,6 +5094,7 @@ index 000000000..57356aee8
 +  }
 +  const allowed = own.part.map(() => []);
 +  const allowedWell = own.part.map(() => []);
++  const turned = own.part.map(() => []); // (and in those alone that it lies in when it has turned: the one and the other)
 +  for (const at of poses) {
 +    const off = plans.get(at);
 +    ownNow(at).forEach((ends, i) => {
@@ -5115,6 +5117,7 @@ index 000000000..57356aee8
 +      if (out(r) <= OUT) {
 +        allowed[i].push(own.radius[i]);
 +        allowedWell[i].push(own.radius[i]);
++        if (at.lived) turned[i].push([own.radius[i], own.radius[i]]);
 +        return;
 +      }
 +      let k = r;
@@ -5122,6 +5125,7 @@ index 000000000..57356aee8
 +      allowedWell[i].push(k / swell);
 +      while (k > 0.03 && out(k) > AIR) k *= 0.96;
 +      allowed[i].push(k / swell);
++      if (at.lived) turned[i].push([k / swell, allowedWell[i].at(-1)]);
 +    });
 +  }
 +  const slim = new Map();
@@ -5131,7 +5135,9 @@ index 000000000..57356aee8
 +    allowedWell[i].sort((x, y) => x - y);
 +    const third = list[Math.floor(list.length * 0.34)];
 +    const tenth = Math.floor(list.length * SELDOM);
-+    const r = allowedWell[i][tenth] < third ? list[tenth] : third;
++    let r = allowedWell[i][tenth] < third ? list[tenth] : third;
++    const [by, well] = [0, 1].map((k) => turned[i].map((t) => t[k]).sort((x, y) => x - y)[Math.floor(turned[i].length * TURNED)]);
++    if (well < r) r = by;
 +    if (r >= own.radius[i] * 0.999) return;
 +    slim.set(i, r < LEAST && !own.hides.some(({ into }) => into === i) ? 0 : mm(Math.max(r, LEAST)));
 +  });
@@ -5195,7 +5201,7 @@ index 000000000..57356aee8
 +  };
 +  /** It, as broad as it can be and stand out of the skin in next to none of the poses; nothing where it leaves the skin altogether. */
 +  const held = (f) => {
-+    const broadest = poses.flatMap((at) => {
++    const broadestIn = (some) => some.flatMap((at) => {
 +      const swell = swellOf(at.mats, f.grows);
 +      if (swell < 0.1) return []; // (put away)
 +      const out = beyond(f, at);
@@ -5204,8 +5210,8 @@ index 000000000..57356aee8
 +      while (k > 0.03 && out(k) > ASIDE * 0.7) k *= 0.9;
 +      return [k > 0.03 ? k / Math.max(0.05, swell) : 0];
 +    }).sort((x, y) => x - y);
-+    const r = broadest[Math.floor(poses.length * ASTRAY)];
-+    if (r === undefined) return [f];
++    const r = Math.min(broadestIn(poses)[Math.floor(poses.length * ASTRAY)] ?? Infinity, broadestIn(lived)[Math.floor(lived.length * TURNED)] ?? Infinity);
++    if (r === Infinity) return [f];
 +    return r < Math.max(LEAST, f.r * 0.4) ? [] : [{ ...f, r }];
 +  };
 +
@@ -5545,7 +5551,7 @@ index 000000000..57356aee8
 +  return { slim: Object.fromEntries(slim), fit, limbs };
 +}
 diff --git a/tools/creatures/hurt_bake.mjs b/tools/creatures/hurt_bake.mjs
-index 904a1b065..b950c5328 100644
+index 904a1b065..af54ef7df 100644
 --- a/tools/creatures/hurt_bake.mjs
 +++ b/tools/creatures/hurt_bake.mjs
 @@ -13,6 +13,8 @@
@@ -5557,15 +5563,16 @@ index 904a1b065..b950c5328 100644
   *
   *   node tools/creatures/hurt_bake.mjs <id> [more ids]     one model, or several
   *   node tools/creatures/hurt_bake.mjs --all               every .s7m
-@@ -23,6 +25,7 @@ import { createHash } from 'node:crypto';
+@@ -23,6 +25,8 @@ import { createHash } from 'node:crypto';
  import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
  import { dirname, join } from 'node:path';
  import { fileURLToPath } from 'node:url';
 +import { fitBody } from './body_fit.mjs';
++import { trailPoses } from './trail_poses.mjs';
  
  const Q0 = 0.005; // metres a step for a body up to two metres; as much more as a taller one is taller (its bound is too)
  const SUB = 2; // poses read a frame: a fast limb turns far enough in one frame to leave the straight line between two whole ones
-@@ -49,73 +52,56 @@ if (args.includes('--check')) {
+@@ -49,73 +53,59 @@ if (args.includes('--check')) {
  const server = await createServer({ root, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom', define: { __DEMO__: 'false' } });
  try {
    const { parseModel } = await server.ssrLoadModule('/src/render/models/modelFormat.ts');
@@ -5587,6 +5594,7 @@ index 904a1b065..b950c5328 100644
 +  const { morphOffsets } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
 +  const { metSkin } = await server.ssrLoadModule('/src/render/models/formRibbons.ts');
 +  const { ownLimb } = await server.ssrLoadModule('/src/data/solidTuning.ts');
++  const { livingChains, livingPlayer } = await server.ssrLoadModule('/src/render/models/modelLiving.ts');
 +  const great = await greatOnes(server);
    const { ZONES } = await server.ssrLoadModule('/src/data/bossTuning.ts');
    mkdirSync(outDir, { recursive: true });
@@ -5618,8 +5626,10 @@ index 904a1b065..b950c5328 100644
 -    const holds = opening ? caps.findIndex(({ part }) => part === opening.into) : -1;
 -    if (opening && holds < 0) throw new Error(`${id}: the part its opening's far side is drawn into has no capsule`);
 +    const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clipBase(clip.name)));
++    const own = bodyCapsules(model, { slim: {}, fit: [], limbs: [] });
++    const lived = great.has(id) ? trailPoses({ model, own, player: () => livingPlayer(model, model.height, 0.3), chains: () => livingChains(model, 0.3), api: { ...posing, layCapsules } }) : [];
 +    const body = great.has(id) ? fitBody({
-+      model, own: bodyCapsules(model, { slim: {}, fit: [], limbs: [] }), clips: used, skip: (part) => (LOOSE[id]?.parts.includes(part) ?? false) || seldom(part), limb: ownLimb, api: { ...posing, morphOffsets, layCapsules, swellOf, metSkin }, log: console.log,
++      model, own, clips: used, lived, skip: (part) => (LOOSE[id]?.parts.includes(part) ?? false) || seldom(part), limb: ownLimb, api: { ...posing, morphOffsets, layCapsules, swellOf, metSkin }, log: console.log,
 +    }) : undefined;
 +    const caps = bodyCapsules(model, body);
 +    const many = caps.part.length;
@@ -5665,7 +5675,7 @@ index 904a1b065..b950c5328 100644
      /** Whether every pose between frames `i` and `t` of the capsule at `o` lies within `tol` of the straight line from `a` to `b` (nothing
       * is made in it: a body of 200 bones and 9,000 frames is asked this a thousand million times). */
      const straight = (frames, o, i, t, a, b) => {
-@@ -127,6 +113,7 @@ try {
+@@ -127,6 +117,7 @@ try {
            const dz = (a[end + 2] + (b[end + 2] - a[end + 2]) * k) * Q - x[o + end + 2];
            if (Math.hypot(dx, dy, dz) > tol) return false;
          }
@@ -5673,7 +5683,7 @@ index 904a1b065..b950c5328 100644
        }
        return true;
      };
-@@ -144,32 +131,33 @@ try {
+@@ -144,32 +135,33 @@ try {
        const between = []; // the poses halfway between two read, each made once for every capsule
        clips[clip.name] = mean ? [0, -1, -1, out.length] : [clip.frames, clip.markers.hit0?.[0] ?? -1, clip.markers.hit1?.[0] ?? -1, out.length];
        for (const ci of live) {
@@ -5717,7 +5727,7 @@ index 904a1b065..b950c5328 100644
          keys += kept.length;
          if (!mean) worst = Math.max(worst, kept.length);
        }
-@@ -181,17 +169,18 @@ try {
+@@ -181,17 +173,18 @@ try {
      const { posed, out, clips, reach, keys, worst } = fitted;
      // how far its own capsule keeps a blade from it: standing, from each of sixteen places round it where the investigator may stand
      // against it, across the ground to its nearest part that comes within two metres of the ground; the worst of them
@@ -5741,7 +5751,7 @@ index 904a1b065..b950c5328 100644
        inside = Math.max(inside, near);
      }
      const data = packValues(out);
-@@ -199,13 +188,14 @@ try {
+@@ -199,13 +192,14 @@ try {
      const swap = acts[0]?.markers.swap[0]; // (2026-12-22: it may be a later phase's own act, `phase@2`: the High Priest's lamp lit)
      if (unpackValues(data, out.length).some((v, i) => v !== out[i])) throw new Error(`${id}: its numbers do not read back as they were written`);
      write(id, {
@@ -5758,7 +5768,7 @@ index 904a1b065..b950c5328 100644
    }
    const have = readdirSync(outDir).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3)).filter((id) => all.includes(id)).sort();
    const name = (id) => id.replace(/[^a-zA-Z0-9]/g, '_');
-@@ -221,6 +211,18 @@ try {
+@@ -221,6 +215,18 @@ try {
    await server.close();
  }
  
@@ -5779,48 +5789,54 @@ index 904a1b065..b950c5328 100644
      `/** ${id}'s hurt shape, baked from public/creatures/models/${id}.s7m by tools/creatures/hurt_bake.mjs: do not edit, bake it again. */`,
 diff --git a/tools/creatures/trail_poses.mjs b/tools/creatures/trail_poses.mjs
 new file mode 100644
-index 000000000..b27142ff5
+index 000000000..258bf10f9
 --- /dev/null
 +++ b/tools/creatures/trail_poses.mjs
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,64 @@
 +/**
-+ * How a great body lies behind itself when it has turned. Its clips are played on the spot, but what hangs from a colossus or lies about it on the ground follows a turn a second late
-+ * (render/models/dragged.ts), and there is more of it at the investigator's height than of anything else: Azathoth's rim is two metres from where its clip has it for as long. The fit of its
-+ * parts to its skin (body_fit.mjs) looks at it so as well (2027-01-02: for that second he was stopped a metre and a half short of it).
++ * How a great body lies behind itself when it has turned. Its clips are played on the spot, but the lobes it lies on creep round after it (render/models/life/creep.ts), and what it
++ * trails over the ground follows a second late (render/models/dragged.ts); and that is what there is of a colossus at the investigator's height. Azathoth's are two metres from where his
++ * clip has them for as long. So the fit of its parts to its skin (body_fit.mjs) looks at it so as well (2027-01-02: for that second he was stopped a metre and a half short of it).
 + */
 +
++const TICK = 1 / 60;
 +const TURN = 0.3; // radians it turns...
 +const WITHIN = 20; // ...in so many frames...
 +const AFTER = [0, 12, 24, 40]; // ...and is looked at so many after
 +const STOOD = 60; // frames it has stood before
 +const HIS = 2.2; // metres: what is lower than this is at his height
-+const TRAILS = 1; // metres that its parts there are off its clip, in the mean: what trails less is fitted well enough by its clips
++const TRAILS = 0.8; // metres that its parts there are off its clip, in the mean: what trails less is fitted well enough by its clips
++const SEED = 0.3;
 +
-+/** Its poses after a turn to either side, in its own frame, as body_fit.mjs has them; none for a body that does not trail. `own`: its capsules; `chains`: what hangs loose of it, made anew. */
-+export function trailPoses({ model, own, chains, api }) {
-+  const { createPose, createScratch, sampleClip, boneMatrices, layCapsules } = api;
-+  const idle = model.clips.get('idle');
++/** Its poses after a turn to either side, in its own frame, as body_fit.mjs has them; none for a body that does not trail. `own`: its capsules; `player`, `chains`: its life and what hangs loose of it, each made anew. */
++export function trailPoses({ model, own, player, chains, api }) {
++  const { createScratch, boneMatrices, layCapsules } = api;
 +  const bones = model.bones.length;
-+  if (!idle) return [];
-+  const [pose, scratch] = [createPose(bones), createScratch(bones)];
++  const scratch = createScratch(bones);
 +  const [mats, still] = [new Float32Array(bones * 12), new Float32Array(bones * 12)];
 +  const [laid, there] = [new Float32Array(own.part.length * 7), new Float32Array(own.part.length * 7)];
 +  const poses = [];
 +  let [off, many] = [0, 0];
 +  for (const side of [1, -1]) {
-+    const loose = chains();
++    const [turns, stands, loose] = [player(), player(), chains()]; // (one that turns, and one that stands by it)
 +    const last = STOOD + WITHIN + AFTER[AFTER.length - 1];
++    let yaw = 0;
 +    for (let f = 0; f <= last; f++) {
-+      const yaw = side * TURN * Math.min(1, Math.max(0, (f - STOOD) / WITHIN));
-+      const frame = f % idle.frames;
-+      sampleClip(idle, frame, pose);
-+      boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw, scale: 1 }, scratch, mats, 0, loose, 1 / 60, f / 60);
++      const turned = f >= STOOD && f < STOOD + WITHIN ? (side * TURN) / WITHIN : 0;
++      yaw += turned;
++      const told = {
++        time: 1 + f * TICK, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: 0, moved: { left: 0, ahead: 0 }, seed: SEED, stage: 0,
++        quarry: { left: 0, up: 1.45, ahead: 2 + 0.7 * model.height },
++      };
++      const pose = turns.update({ ...told, turned });
++      boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw, scale: 1 }, scratch, mats, 0, loose, TICK, told.time);
++      const rests = stands.update({ ...told, turned: 0 });
 +      if (!AFTER.includes(f - STOOD - WITHIN)) continue;
 +      const at = { name: 'turned', frame: f, loop: false, lived: true, mats: turnedBack(mats, yaw), morph: Float32Array.from(pose.morph) };
 +      poses.push(at);
-+      boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, still, 0);
++      boneMatrices(model, rests, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, still, 0);
 +      layCapsules(own, model, pose, at.mats, 1, laid);
-+      layCapsules(own, model, pose, still, 1, there);
++      layCapsules(own, model, rests, still, 1, there);
 +      for (let o = 0; o < there.length; o += 7) {
 +        if (Math.min(there[o + 1], there[o + 4]) - there[o + 6] > HIS) continue;
 +        off += Math.hypot(laid[o] - there[o], laid[o + 2] - there[o + 2]);
