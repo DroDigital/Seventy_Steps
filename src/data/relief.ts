@@ -28,12 +28,13 @@ export const RELIEF: Readonly<Record<string, Relief>> = {
   dreamlands: r(16, 240, 0.25, 0.35), // the Dreamlands' meadows and Hatheg-Kla's foothills
   rlyeh: r(14, 140, 0.7, 0.3), // the risen land's black, wrongly angled ridges
   yuggoth: r(12, 160, 0.4, 0.3), // Yuggoth's terraced fungus hills
-  beyond: r(4, 200, 0, 0.5),
-  cloud_summit: r(18, 160, 0.6, 0.25), // the summit's broken shoulders
+  beyond: r(10, 138, 0.7, 0.32), // long low ridges: what stands on them stands against the light (2027-01-02: 4 and 200, and the land lay as flat as its water)
+  cloud_summit: r(28, 130, 0.72, 0.16), // the summit's broken shoulders
   black_wood: r(10, 130, 0.1, 0.3), // the wood heaves like a body
-  pale_lattice: r(3, 220, 0, 0.6),
-  piping_dark: r(7, 150, 0.4, 0.4),
-  spheres: r(4, 240, 0, 0.6),
+  pale_lattice: r(7.5, 150, 0.1, 0.45),
+  piping_dark: r(13, 115, 0.6, 0.25), // ridges that the pipes stand along (2027-01-02: it lay all but flat)
+  spheres: r(8, 104, 0, 0.34), // domes, as of globes under the ground (2027-01-02: 4 and 240)
+  court_centre: r(7, 150, 0.2, 0.35), // a floor that has been danced out of true
 };
 
 /** How far into a town its streets are kept level: wholly within `inner` of its radius, the hills' full height beyond `outer`. */
