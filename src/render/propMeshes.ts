@@ -28,6 +28,7 @@ import { casting, shadowMesh } from './moonShadow';
 import { propPieces, type Piece, type PropMat } from './propShapes';
 import { settleOnLand } from './propSettle';
 import { surface } from '../world/terrain';
+import { mossOf } from '../data/coats';
 import type { Top } from './chimneys';
 import { burnsAt } from './fireSeat';
 import type { LightSpot } from './worldLights';
@@ -38,7 +39,9 @@ import { carried, carryMove, isMoving } from './motion';
 import { pavingOf } from './floors/lay';
 import { FOLIAGE_CASTER } from './foliageShadow';
 import { courtPlaysFor } from './courtPlays';
+import { lifeShown } from './models/lifeLoad';
 import { seatsItself } from './models/modelSeated';
+import { ALL_ALIVE } from '../world/sceneLives';
 import { breakablesOf } from '../world/breakables';
 import { markThings } from './breaks/drawnThings';
 
@@ -97,6 +100,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   liquid: { texture: 'cloth', emissive: 0.4, vertexColors: true, opacity: 0.55, surface: 'liquid' },
   wax: { texture: 'cloth', seed: 12, emissive: 0.1, vertexColors: true, vary: 0.2, surface: 'wax' },
   mirror: { texture: 'cloth', seed: 3, vertexColors: true, surface: 'mirror' },
+  film: { texture: 'cloth', seed: 7, vertexColors: true, vary: 0.1, surface: 'film' }, // 2027-01-02: a globe of black glass with an oil's film on it (render/outerForms.ts)
 };
 const materials = new Map<Mat, THREE.ShaderMaterial>();
 const wallMaterials = new Map<Mat, THREE.ShaderMaterial>();
@@ -135,14 +139,14 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 }
 
 /** What casts shadows (round 34: the moon's; 2026-12-27: the lantern's and the lamps' too): the bodies of things, not their lights, their windows or their glass (nor, till 2026-12-27, their cloth and trim: a tent threw no shadow, a sheeted body none). */
-const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'door', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror']);
+const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'door', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror', 'film']);
 /** What is clear: it stops some of a light, and has a dark of its own under its foot (render/glassGround.ts). */
 const CLEAR: ReadonlySet<Mat> = new Set(['glassware', 'liquid']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
 const UNSHADED: ReadonlySet<Mat> = new Set(['glow', 'rune', 'pane', 'mirror', 'glassware', 'liquid']);
 /** What takes the green of damp at its foot (2026-12-12: moss and grime where a wall meets the ground), and what its colour is multiplied by there. */
 const MOSSY: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'brick', 'clapboard', 'wood', 'bark', 'rock', 'slab', 'cobble']);
-const FOOT_DAMP = [0.8, 0.98, 0.7] as const;
+const footDamp = (region: string): Rgb => mixRgb([1, 1, 1], mossOf(region), 0.5); // (2027-01-02: half the way to what grows there on wet stone, data/coats.ts MOSS, and not one green for all)
 /** Keep window frames, panes and a door in its case in front at depth ties. Snapped props also need a slope adjustment. */
 const RELIEF: ReadonlySet<Mat> = new Set(['trim', 'pane', 'dressing', 'door']);
 const LAID_PROUD = 0.03; // metres the joints of paving may be sunk: less than it stands out of the ground, which would show through them (render/displaceField.ts)
@@ -158,8 +162,8 @@ export const propMaterial = (m: Mat, wall = false, move = false, laid = false): 
 };
 
 /** A piece's geometry darkened toward the ground, turned as its prop is and set down where it stands. */
-function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop): THREE.BufferGeometry {
-  if (!UNSHADED.has(piece.mat) && !p.set?.paves) groundShade(geo, p.kind === 'house' ? 0.62 : 0.55, p.kind === 'house' ? 2.2 : 1.6, MOSSY.has(piece.mat) ? FOOT_DAMP : undefined); // darker toward the ground, and green with damp where stone and timber stand in it (2026-12-12)
+function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop, region: string): THREE.BufferGeometry {
+  if (!UNSHADED.has(piece.mat) && !p.set?.paves) groundShade(geo, p.kind === 'house' ? 0.62 : 0.55, p.kind === 'house' ? 2.2 : 1.6, MOSSY.has(piece.mat) ? footDamp(region) : undefined); // darker toward the ground, and green with damp where stone and timber stand in it (2026-12-12)
   return geo.rotateY(p.yaw).translate(p.x, p.y - propDrop(p), p.z);
 }
 
@@ -168,7 +172,7 @@ export function standingPieces(p: Prop, region: RegionDef): { geo: THREE.BufferG
   const pieces = propPieces(p, regionStone(region), region.id);
   const local = localStone(region.id, p.x, p.z);
   const mats = pieces.map((piece) => matOf(piece, p, local)); // (its textures laid at their true size and in the stone of its place, as `propJob` has them)
-  const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p));
+  const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p, region.id));
   settleOnLand(put, p, surface);
   return pieces.flatMap((piece, k) => {
     const geo = put[k];
@@ -203,13 +207,14 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     if (!__DEMO__ && p.set?.plays && courtPlaysFor(p.set.plays.of)) continue; // (it is moved as it plays: render/courtPlays.ts)
     const [s, cs] = [Math.sin(p.yaw), Math.cos(p.yaw)];
     const id = p.set?.id;
+    if (id && id in ALL_ALIVE && lifeShown(ALL_ALIVE[id])) continue; // (the cat, or the row of birds, lives there itself: render/fauna.ts)
     const wall = p.kind === 'house' || p.kind === 'wall' || p.kind === 'ruin' || !!id && (id.startsWith('house_') || isWallModel(id));
     const batch = p.laid ? laid : wall ? walls : groups;
     const around = BURNS_THROUGH.has(id ?? p.kind) ? ownNumber() : undefined;
     const pieces = p.kind === 'house' ? housePieces(p, c, region.id) : propPieces(p, c, region.id); // in the realm's own forms (round 111)
     const local = localStone(region.id, p.x, p.z);
     const mats = pieces.map((piece) => matOf(piece, p, local));
-    const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p));
+    const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p, region.id));
     settleOnLand(put, p, surface); // on a slope, its foot carried down to the land (round 116)
     const key = breaks.get(p);
     for (const [k, piece] of pieces.entries()) {
