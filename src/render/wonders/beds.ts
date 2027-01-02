@@ -7,6 +7,7 @@ import type { V3 } from '../../core/geom';
 import { createRng } from '../../core/rng';
 import { WORLD } from '../../data/tuning';
 import type { BedDef } from '../../data/wonders';
+import { standingWater } from '../../world/marsh';
 import { chunkContent } from '../../world/chunks';
 import { contactsOf, edgeDistance } from '../../world/groundContact';
 import { worldLayout } from '../../world/placements';
@@ -43,6 +44,7 @@ export function spotsOf(def: BedDef, cx: number, cz: number, salt: number): read
     if (chunkOf(x) !== cx || chunkOf(z) !== cz || inDungeon(x, z)) return false;
     const y = surface(x, z);
     if (y < WORLD.seaLevel + 0.35 || Math.max(Math.abs(surface(x + 0.7, z) - y), Math.abs(surface(x, z + 0.7) - y)) > 0.42) return false;
+    if (y < (standingWater(x, z) ?? -Infinity) + 0.06) return false; // (nor in a pool)
     if (roadShare(content.roads, x, z) > 0.02) return false;
     if (pads.some((p) => padDistance(p, x, z) < room)) return false;
     if (courts.some((a) => Math.hypot(a.x - x, a.z - z) < a.radius + 2)) return false;
@@ -60,10 +62,11 @@ export function spotsOf(def: BedDef, cx: number, cz: number, salt: number): read
     const many = Math.round(between(rng(), def.count));
     const turn = rng() * Math.PI * 2;
     for (let k = 0; k < many; k++) {
-      const a = turn + k * 2.39996;
-      const r = def.at === 'open' ? def.spread * Math.sqrt((k + 0.4) / many) * (0.8 + 0.4 * rng()) : m.r + 0.12 + def.spread * rng() * rng();
+      // (a troop at a tree's foot keeps to one side of it)
+      const a = def.troop && def.at === 'trunk' ? turn + (k % 2 ? 1 : -1) * (0.15 + 0.3 * k) * (0.7 + 0.6 * rng()) : turn + k * 2.39996;
+      const r = def.at === 'open' ? def.spread * Math.sqrt((k + (def.troop ? 0 : 0.4)) / many) * (0.8 + 0.4 * rng()) : m.r + 0.12 + def.spread * rng() * rng();
       const [x, z] = [m.x + Math.cos(a) * r, m.z + Math.sin(a) * r];
-      const s = between(rng(), def.size) * (def.at === 'open' ? 1 - (0.25 * k) / many : 1);
+      const s = def.troop ? between(Math.pow(1 - k / many, 1.4) * (0.75 + 0.25 * rng()), def.size) : between(rng(), def.size) * (def.at === 'open' ? 1 - (0.25 * k) / many : 1);
       if (free(x, z, def.at === 'open' ? 0.45 : 0.04)) stand(x, z, s, bed, a, m);
     }
   });
