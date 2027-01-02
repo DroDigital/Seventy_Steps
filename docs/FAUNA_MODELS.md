@@ -6,6 +6,8 @@ are properly seated on props rather than suspended in the air."
 
 Three things, then: what crosses the sky, what lives low, and what everything sits on.
 
+What each realm has of its own besides (rabbits, deer, penguins, buopoths and the rest, 2027-01-01), made in code and living by the same engine: docs/FAUNA_REALMS.md.
+
 ## What crosses the sky
 
 `SKY_VISITORS` (`src/data/fauna.ts`) names the great winged things of a realm by their place in the roster. Each is drawn in the body it is fought in
