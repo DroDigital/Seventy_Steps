@@ -472,7 +472,7 @@ that looks straight up and holds itself level.
 
 **The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#7f95c1` to `#c8d6e9`, painted greyer than it is seen: the grade gives it its blue; night in its throat, a boss of bone). Accent: the **old gold** of the gorse, painted far yellower (`#bf861f` to `#ecc65a`) than it is seen, for the roof's blue takes half of it. Bone for
 what is ripe or dry. Under this blue light the flower is the one pale thing on the ground, and so it draws the picture; it gives back a trace
-of that light (`heart` .09) so that its rivers are still seen at forty metres.
+of that light (`heart` .07 at hand, .17 in the farthest drawing) so that its rivers are still seen at forty metres.
 
 **The family.**
 
