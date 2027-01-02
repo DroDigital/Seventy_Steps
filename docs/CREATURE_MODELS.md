@@ -1120,7 +1120,7 @@ picture laid anew takes no texel that nothing was drawn on (`wear_anew.py` `_dra
 **How much of it is code's**, `wear.py` says at its end, by area. It is nought for most. It is much, and right, where the repository made the thing: the Gorgon's ten ropes of hair (45 %), the flying polyp's tendrils (28 %), the wall of Curwen's pit (24 %), the table and the two machines the whisperer sits between (20 %).
 
 **What a tale forbids** (§6, rule 4) is put right on the generator's picture itself, at its full size, by the least that does it: `tools/creatures/mends/<id>.py`, one function a picture, each quoting the words it answers to, run by
-`python3 -I tools/creatures/wear_retouch.py <piece>` (`wear_retouch.Picture`: `dye` turns a hue and `light` and `evened` balance a light, both with every wrinkle and gleam left where it is; `healed` grows the skin about a place over it; `taken` lays one part of the body over another, a good eye over a spoilt one; `covered` lays a piece of an original over a place). A mend that looks for hair, or cloth, by its colour alone takes the shaded half of a grey face for it: tell it by place as well (`great_ones.py` `_face`: how far ahead the hair begins at each height). Painted in are only a few eyes the generator left blank or smeared (`eye`: Simon Orne's, Edward Hutchinson's) and the markings a tale names and a picture has not (rings, spots). @@MENDED@@ of the @@PICTURES@@ pictures are touched so; the others are the generator's to the byte, or the same picture at fewer texels. They are named in
+`python3 -I tools/creatures/wear_retouch.py <piece>` (`wear_retouch.Picture`: `dye` turns a hue and `light` and `evened` balance a light, both with every wrinkle and gleam left where it is; `healed` grows the skin about a place over it; `taken` lays one part of the body over another, a good eye over a spoilt one; `covered` lays a piece of an original over a place). A mend that looks for hair, or cloth, by its colour alone takes the shaded half of a grey face for it: tell it by place as well (`great_ones.py` `_face`: how far ahead the hair begins at each height). Painted in are only a few eyes the generator left blank or smeared (`eye`: Simon Orne's, Edward Hutchinson's) and the markings a tale names and a picture has not (rings, spots). 161 of the 220 pictures are touched so; the others are the generator's to the byte, or the same picture at fewer texels. They are named in
 `public/creatures/models/CREDITS.md`. After a mend `wear_retouch.py` names the creatures to be dressed again: what is laid anew, a second skin, and what was painted to match have the old colours until then.
 
 **Bodies built in code** have no generator's picture: Brown Jenkin, the rats, the children of Yig, the formless spawn, the Haunter, the Being from Beyond, the Shunned House's entity, the Unnamable. They keep their mesh and their unwrap and get one full-colour picture, `<id>_painted.jpg` (`wear_plain.py`), painted by their own painters
@@ -1142,7 +1142,20 @@ that fails is asked for again, six times, and the body keeps its small page mean
 
 **What holds it**: `tests/creatureModels.test.ts` (every picture a sheet names is there, at its size, and none lies there unworn), `tests/modelSheet.test.ts` (every triangle whole on one picture or patch; the store: failures, a lost card, a loading, the menus), `tests/modelGore.test.ts` (a closed stump at every level), `tests/demo/art.test.ts` (the demo ships its creatures' pictures and no other).
 
-**What it costs**, measured: @@COST@@
+**What it costs**, measured (103 dressed bodies against the same bodies with their baked pages; 2027-01-02)
+
+| | before | now |
+|---|---|---|
+| Model files | 201 MB | 274 MB |
+| Pictures beside them | none | 299 files, 206 MB |
+| The people, with their pictures | 14 MB | 31 MB |
+| One body's picture on the graphics card, in the middle and at most | 1.4 and 23 MB | 29 and 90 MB |
+| Triangles near, in the middle and at most | 12,000 and 34,000 | 21,914 and 77,359 |
+| Past 14 m | 6,000 and 20,000 | 8,968 and 47,213 |
+| Past 30 m | 2,800 and 14,000 | 4,116 and 20,278 |
+| Points in a shadow map with every creature in it once | 1,993,326 | 1,013,859 |
+
+The triangles are the old surface cut along the picture's islands, not new form. What each creature needs about one place in the world comes to 169 MB in the middle, 347 MB at the 95th place of a hundred and 568 MB at the most: `SHEETS.game` holds 447 MB and grows only while more is worn. Frame times: @@COST@@
 
 **For a creature made or changed from now on.** `build.py` writes the model as before, with its small page, and says at its end what comes next; `wear.py <id>` dresses it, and must be run again after every `build.py` (which writes an undressed file: the test above then finds its pictures unworn) and before `hurt_bake.mjs`.
 It needs the generated bodies unpacked under `tools/creatures/build/<piece>/`, each with the picture that came with it (`tripo_body.py` lays both down: `body.npz`, `original.jpg`). They are never committed: a Tripo body is on the author's account. `tools/creatures/originals.py` says which task each of the

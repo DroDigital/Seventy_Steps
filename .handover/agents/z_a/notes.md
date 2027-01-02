@@ -12,3 +12,4 @@
 --- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
 - deep_one + eldritch photographed 10:01-10:03, good (gills red both sides, pupils black); released from held7
 - dagon_priest photographed 10:03, no fleck, brow green; released
+- 11:12 tritons: scales thin over 6-9 cm now (OVER), dressed 10:45. gyaa: pelt edge in hanging points (_points, LOCKS), dressed 11:02. shoot3-5 were made without MODELS: void; shoot6 is right

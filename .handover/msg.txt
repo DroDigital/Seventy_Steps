@@ -1,11 +1,5 @@
-The investigator's brass and cloth, shadows without the picture's cuts, and the last review's six mends
+The credits name every shade of the second Nyarlathotep arm, and the cost stands in the documentation
 
-- The investigator's buttons, buckle and keeper are brass, his scarf its old red, the blots of his coat calmed; what he carries is painted
-  as his nearest level has it, not his farthest.
-- Each level of a dressed body names the triangles it casts a shadow by: a fifth of the points it has for its picture.
-- A limb comes off without a hitch on the finest bodies; the bestiary draws the faces in view, each as soon as it is there; servants called to
-  a broken mind are fetched as they will come; wounds on dressed people lie on their own grain; no small face is kept from a passing moment.
-- The sixth and seventh rounds of mends on the creatures' pictures and the sheets that describe them.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX

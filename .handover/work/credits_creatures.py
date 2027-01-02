@@ -25,7 +25,7 @@ import ast, glob
 COPIES = {}
 for f in glob.glob(R + '/tools/creatures/mends/*.py'):
     for node in ast.parse(open(f, encoding='utf-8').read()).body:
-        if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') == 'COPIES': COPIES.update(ast.literal_eval(node.value))
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') == 'COPIES': COPIES.update(eval(compile(ast.Expression(node.value), f, "eval"), {}))
 twice = {c: o for c, o in COPIES.items() if o in used}  # (a piece dyed another colour for some of its places: it is only in the laid picture)
 skins = [n for n in plain if re.search(r'_(eldritch|woken|white|gazing)$', n) and n not in mended and not os.path.isdir(R + '/tools/creatures/build/' + n)]
 lines = [HEAD, '',
