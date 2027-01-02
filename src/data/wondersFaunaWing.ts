@@ -6,7 +6,7 @@
 
 /**
  * The pigeons of Providence. "The Haunter of the Dark", of the black church on Federal Hill as Blake saw it from his window: "a vague, singular aura of desolation hovered over the
- * place, so that even the pigeons and swallows shunned its smoky eaves. Around other towers and belfries his glass would reveal great flocks of birds, but they never rested here." So they are
+ * place, so that even the pigeons and swallows shunned its smoky eaves. Around other towers and belfries his glass would reveal great flocks of birds, but here they never rested." So they are
  * about every tower but one; and a flock whose way goes over that one parts round it.
  */
 export const PIGEONS = {
@@ -46,6 +46,9 @@ export const PIGEONS = {
   cloud: 1.25, // metres from the middle of the flock the first of them is, and more with the root of how many
   lands: 34, // metres from their roof they break up at
   shot: 55, // metres from which a shot sends up every roof
+  /** Far off one on the wing is drawn so much larger, over so many metres: a bird is four points of the picture wide at sixty, and among the stars it would be one of them. */
+  grown: 1.0,
+  grows: [22, 62] as readonly [number, number],
 
   /** The church none of them goes near (data/dungeons: its own id). */
   shunned: {
@@ -53,11 +56,11 @@ export const PIGEONS = {
     keeps: 58, // metres from any part of it that no roof has a bird
     parts: 17, // metres to each side of its steeple a flock is pushed apart...
     long: 48, // ...beginning and ending so many before it and behind
-    over: [13, 19] as readonly [number, number], // metres over its floor the flock goes past
+    over: [22, 28] as readonly [number, number], // metres over its floor the flock goes past: clear of its roofs, about the foot of its spire, with the sky behind it
     within: 125, // while the investigator is so near, flocks cross over it...
     every: [30, 62] as readonly [number, number], // ...this often
     first: 9,
-    of: [20, 32] as readonly [number, number],
+    of: [26, 40] as readonly [number, number],
     from: 135, // metres off they are first seen, and last
   },
 } as const;
@@ -68,7 +71,8 @@ export const PIGEONS = {
  */
 export const MAGAH = {
   region: 'dreamlands',
-  size: 1.3, // times its model's: a body as long as a forearm, and a tail of more than a metre
+  size: 1.55, // times its model's: a body as long as a forearm and a hand, and a tail of a metre and a half
+  night: [2.5, 2.1] as readonly [number, number], // how many times over it takes the night's sky and its moon: it is to be seen from one grove to the next, and no lantern reaches there
   spread: 0.06,
   tone: 0.12, // the share of its realm's colour it takes: less than another, for it is what it is for
   every: 50, // metres to a side of the squares a grove of them is looked for in, in `share` of which there is one
@@ -100,23 +104,25 @@ export const MAGAH = {
   tail: {
     long: [1.14, 1.0, 1.0, 0.74, 0.74], // metres
     fan: [0, 0.055, -0.055, 0.15, -0.15], // radians each stands out from the way the tail points
-    wide: 0.036, // metres from its shaft to its edge, where it is a feather...
-    eye: 0.062, // ...and at the disc it ends in
+    wide: 0.045, // metres from its shaft to its edge, where it is a feather...
+    eye: 0.076, // ...and at the disc it ends in
     joints: 13,
     weight: 2.3, // m/s² it falls at
     air: 2.1, // how hard the air holds it: a feather goes where the one before it was
     stiff: 15, // how hard its root keeps to the way the tail points
     runs: 0.85, // of its colours, how many go by to each metre it is carried...
-    idle: 0.16, // ...and each second as it sits
+    idle: 0.28, // ...and each second as it sits
     turns: 1.5, // and how many it goes through as it is turned to the eye and away
-    sheen: 0.26, // the light it gives back whatever falls on it, as a beetle's shell does
+    sheen: 0.44, // the light it gives back whatever falls on it, as a beetle's shell does...
+    flash: 0.75, // ...and how much more where a flash of it runs down the feather, once in every so many colours that go by
+    flashes: 3.2,
   },
   /** The seven, display sRGB, in their order. None is the hue of an anomaly. */
   seven: [[0.155, 0.19, 0.56], [0.19, 0.44, 0.8], [0.2, 0.66, 0.73], [0.64, 0.74, 0.27], [0.94, 0.74, 0.24], [0.93, 0.5, 0.18], [0.85, 0.265, 0.205]] as readonly (readonly [number, number, number])[],
 } as const;
 
 /**
- * The mourning-cloaks of the blasted heath. "The Colour Out of Space": "and the great, overgrown mourning-cloak butterflies behaved strangely in connexion with these saxifrages." They sit on the sick growth
+ * The mourning-cloaks of the blasted heath. "The Colour Out of Space": "the way the great, overgrown mourning-cloak butterflies behaved in connexion with these saxifrages." They sit on the sick growth
  * round the well, all with their heads to it, and open and shut their wings together, as if one thing breathed them; whoever comes among them sends all of them up at one stroke.
  */
 export const CLOAKS = {
@@ -126,11 +132,14 @@ export const CLOAKS = {
   every: 24, // metres to a side of the squares a company is looked for in, in `share` of which there is one
   share: 0.8,
   about: 5.2, // how wide it sits
-  of: [15, 26] as readonly [number, number],
-  apart: 0.17,
+  of: [24, 40] as readonly [number, number],
+  apart: 0.34, // metres from one to the next...
+  tries: 6, // ...and how many places are looked at for each that is taken: the highest are
   tall: 0.34, // metres: no lower plant is sat on, and that not below `up` of its height
-  up: 0.62,
-  size: 0.205, // metres from tip to tip: a hand and a half
+  up: 0.82,
+  size: 0.24, // metres from tip to tip: two hands
+  /** The share of its colours it gives back of itself: "a dim though distinct luminosity seemed to inhere in all the vegetation, grass, leaves, and blossoms alike", and in what has fed on them; its pale hem above all. */
+  pale: 0.36,
   spread: 0.14,
   near: 44,
   rises: 12,
@@ -154,21 +163,24 @@ export const WHITES = {
   every: 21,
   share: 0.72,
   about: 7.5,
-  of: [36, 66] as readonly [number, number],
-  apart: 0.12,
+  of: [72, 118] as readonly [number, number],
+  apart: 0.17,
+  tries: 2.6,
   heart: 0.06, // how much of a blossom's heart a point must have
-  size: 0.115,
+  size: 0.145,
   spread: 0.22,
+  pale: 0.3, // the share of its own white it gives back in the dark, as chalk does: or it is one more flower among the flowers it sleeps on
   near: 34,
   rises: 9,
-  shy: 1.9, // metres from one of them he may come before it goes up...
-  wakes: 1.1, // ...and within which of that one others go with it
-  air: [3.5, 7.5] as readonly [number, number],
+  shy: 2.6, // metres from one of them he may come before it goes up...
+  wakes: 1.6, // ...and within which of that one others go with it
+  air: [4.5, 9] as readonly [number, number],
   about1: [0.9, 2.3] as readonly [number, number], // metres round him they go
   high: [0.7, 2.5] as readonly [number, number], // over his feet
   speed: 2.1,
   beat: 8.5,
   flits: [9, 50] as readonly [number, number], // seconds until one goes to another flower by itself
+  slack: 0.6, // how far open the slackest of them holds them asleep: most are shut, and edge-on a shut one is a line
   stirs: [5, 22] as readonly [number, number], // and until one half opens its wings in its sleep
 } as const;
 

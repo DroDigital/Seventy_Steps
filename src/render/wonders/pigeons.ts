@@ -104,6 +104,8 @@ export function createPigeons(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
     const pace = Math.hypot(b.vx, b.vz);
     const braking = ease(0.9, 0.15, left);
     leanPose(kind.pose, Math.atan2(b.vy, Math.max(2, pace)) * 0.7 + 0.75 * braking, b.bank);
+    const out = b.from ? ease(0.1, 1, left / b.from.takes) : b.act === 'fly' ? ease(0, 2, b.t) : 1; // (on its roof it is as large as it is)
+    place.scale = b.size * (1 + P.grown * out * ease(P.grows[0], P.grows[1], Math.hypot(b.x - eye.x, b.y - eye.y, b.z - eye.z)));
     place.y += 0.14 * b.size; // (its middle, over where its feet are)
     kind.put(w.wing, place, seen, dt, time);
   };

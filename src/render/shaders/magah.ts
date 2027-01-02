@@ -15,18 +15,23 @@ varying vec3 vAlong;
 attribute vec3 aAlong;
 ${WONDER_VERT_GLSL}
 void main() {
-  float away = length(uCamPos - position);
-  float wide = max(aWide, 0.0021 * away * smoothstep(0.0, 0.16, aFeather.y)); // (never so thin that it is lost between two points of the picture)
+  vec3 to = uCamPos - position;
+  // never so thin that it is lost between two points of the picture, neither far off nor where its edge is turned to the eye
+  float least = 0.0026 * length(to) * mix(0.4, 1.0, smoothstep(0.0, 0.16, aFeather.y));
+  vec3 face = normalize(cross(aAlong, to) + aSide * 1e-4);
+  float flat_ = dot(aSide, face);
+  float wide = max(aWide, least);
+  vec3 off = aSide * wide + face * (flat_ < 0.0 ? -1.0 : 1.0) * max(0.0, least - abs(flat_) * wide);
   vFeather = aFeather;
   vSide = aSide;
   vAlong = aAlong;
-  wonderLight(position + aSide * aFeather.x * wide);
+  wonderLight(position + off * aFeather.x);
 }
 `;
 
 export const MAGAH_FRAG = /* glsl */ `
 uniform vec3 uSeven[7];
-uniform vec2 uTail; // how many colours it goes through as it is turned, and how much it gives back of itself
+uniform vec4 uTail; // how many colours it goes through as it is turned, how much it gives back of itself, and how much more where a flash runs down it, one to so many colours
 varying vec4 vFeather;
 varying vec3 vSide;
 varying vec3 vAlong;
@@ -61,7 +66,8 @@ void main() {
   skin = mix(skin, skin * 0.45, smoothstep(0.16, 0.05, u) * (1.0 - disc));
   vec3 L = normalize(uLightDir), H = normalize(L + eye), T = normalize(vNearTo);
   float glance = pow(abs(dot(N, H)), 14.0) * 0.8 + pow(1.0 - turned, 3.0) * 0.5;
-  vec3 own = skin * (uTail.y * (0.55 + 0.9 * glance)) + skin * vNear * 0.5 * pow(max(dot(N, normalize(T + eye)), 0.0), 10.0);
+  float flash = pow(0.5 + 0.5 * sin((vFeather.z - v * 1.6) * 6.2832 / uTail.w), 6.0);
+  vec3 own = skin * (uTail.y * (0.55 + 0.9 * glance + uTail.z * flash)) + skin * vNear * 0.5 * pow(max(dot(N, normalize(T + eye)), 0.0), 10.0);
   vec4 c = wonderShade(skin, N, 0.45, own);
   gl_FragColor = vec4(c.rgb, 0.75);
 }

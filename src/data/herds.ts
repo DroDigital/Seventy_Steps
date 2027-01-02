@@ -85,7 +85,7 @@ export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
   dunwich: [{ critter: 'bullfrog', count: [3, 11], every: 64, share: 0.85, spread: 12, ground: { pool: true, depth: [-0.13, 0.075], slope: 1 } }],
   innsmouth: [
     { critter: 'crab', count: [3, 8], every: 21, share: 0.85, spread: 4.5, ground: { water: [0, 13], depth: [-0.85, 0.06], tide: 0.3, slope: 0.6 } },
-    { critter: 'heron', count: [1, 2], every: 34, share: 0.8, spread: 3.2, ground: { depth: [0.05, 0.2], slope: 0.2 } }, // along the whole of the shore, where the tide is out
+    { critter: 'heron', count: [1, 2], every: 24, share: 0.9, spread: 3.2, ground: { water: [0, 13], depth: [-0.24, -0.02], tide: 0.12, slope: 0.4 } }, // along the whole of the shore, in the wash: the swell comes up its legs and goes again. Deeper in they are gone, and it is a duck
   ],
   yuggoth: [{ critter: 'grazer', count: [5, 13], every: 38, share: 0.95, spread: 6.5, apart: 0.68, ground: { road: [4.8, 60], wall: [2.4, Infinity], slope: 0.6, row: { ends: 1.1 } } }], // along the beds' edges
   rlyeh: [

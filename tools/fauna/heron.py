@@ -35,7 +35,7 @@ EYE = (0.0268, 0.6525, 0.2000)
 EYE_R = 0.0092
 
 # How steeply each piece of its neck rises:
-HUNCH = (-34.0, 90.0, 172.0, 48.0)  # drawn into its shoulders, a fold of it lying on its breast
+HUNCH, SHORT = (46.0, 84.0, 96.0, 54.0), 0.34  # drawn into its shoulders: no more than a thick throat is to be seen of it
 WATCH = (-16.0, 42.0, 142.0, 14.0)  # over the water, all of it folded like a spring and the head low before it
 WADE = (8.0, 72.0, 128.0, 48.0)
 TALL = (52.0, 84.0, 98.0, 84.0)
@@ -238,9 +238,9 @@ def _plumes(s, f, n, lag=0.0, far=1.0):
 
 def _hunched(f, n):
     """Upright and drawn in, its bill on its breast, one foot gone into its feathers."""
-    s = Pose(HUNCH)
+    s = Pose(HUNCH, SHORT)
     s.add('body', (-12.0, 0, 0)).add('at', (-0.032, 0.004, 0.006)).add('chest', (4.0, 0, 0)).add('tail1', (9.0, 0, 0))
-    s.add('reach', (0.030, -0.012, -0.010)).add('mantle', (0, 0.026, 0.026)).add('breast', (0, 0.004, 0.010))
+    s.add('reach', (0.030, -0.012, -0.010)).add('mantle', (0, 0.026, 0.026)).add('breast', (0, 0.026, 0.020))
     s.add('footL', (-0.018, 0.186, 0.034)).add('toesL', (82.0, -18.0, 0))
     s.add('plume1', (-3.0, 0, 0)).add('plume2', (-16.0, 0, 0))
     _breath(s, f, n, round(n / 105))
@@ -521,6 +521,6 @@ def kind(name):
              ('graze', 492, ASIDE), ('graze', 515, ASIDE), ('graze', 570, ASIDE), ('graze', 617, AHEAD), ('alert', 0, ASIDE), ('alert', 380, AHEAD), *[('walk', round(WALK * k / 8), ASIDE) for k in range(8)], ('walk', 80, AHEAD),
              ('call', 20, ASIDE), ('spring', 6, ASIDE), ('spring', 10, ASIDE), ('spring', 13, ASIDE), ('spring', 16, ASIDE)]
     return Kind(size=1.0, placed=None, skeleton=lambda: BIRD.sk, weights=None, clips=still_clips, sheet=sheet, limits=(6800, 2400, 800),
-                made=lambda: Body(standing(), paint, plates=folded() + plumes(), step=0.0042, base=15000, page=1024, soft=0.014, rounds=5,
+                made=lambda: Body(standing(), paint, plates=folded() + plumes(), step=0.0042, base=15000, page=1024, soft=0.014, softs={n: 0.036 for n in NECK}, rounds=7,
                                   charts={'breast': 'trunk', 'chest': 'trunk', 'body': 'trunk', 'neck1': 'trunk', 'neck2': 'neck', 'neck3': 'neck', 'quill?': 'wing?'}, boost={'head': 1.8, 'jaw': 1.5}),
                 anchors={'eyeL': ('head', EYE), 'eyeR': ('head', (-EYE[0], *EYE[1:]))})

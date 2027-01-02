@@ -165,7 +165,7 @@ def paint(s):
     side = np.interp(z, [-0.11, -0.05, 0.0, 0.04, 0.06, 0.10], [0.118, 0.138, 0.178, 0.226, 0.268, 0.300])  # (the line along its side under which it is warm)
     warm = ramp(0.007, -0.007, y - side - 0.10 * (np.abs(x) - 0.03)) * (1 - s.on('head', 'neck') * ramp(0.302, 0.306, y))
     rgb = plumage(s, along, warm)
-    wing = on_wing(s)
+    wing = on_wing(s) * ramp(0.02, 0.38, s.n[:, 0] * np.sign(x))  # (and not on its back between them)
     way = np.array([0.0, -0.66, -0.75])
     d = s.p - v(0, 0.238, 0.036)
     far = d @ way
@@ -198,8 +198,8 @@ def face(rgb, s, hairs, o):
     mask = np.maximum(mask, s.on('head') * ramp(0.088, 0.094, z))
     rgb = mix(rgb, NIGHT, mask)
     rgb = mix(rgb, HORN, bill)
-    gape = bill * ramp(0.0011, 0.0004, np.abs(y - (0.2962 - 0.24 * (z - 0.098) - 2.4 * np.clip(z - 0.117, 0, 1) ** 1.3 * 0.25)))
-    return mix(rgb, (0.20, 0.13, 0.09), 0.8 * gape), hairs * (1 - bill) + 0.55 * bill
+    gape = bill * ramp(0.0017, 0.0002, np.abs(y - (0.2962 - 0.24 * (z - 0.098) - 2.4 * np.clip(z - 0.117, 0, 1) ** 1.3 * 0.25)))
+    return mix(rgb, (0.34, 0.25, 0.16), 0.65 * gape), hairs * (1 - bill) + 0.55 * bill
 
 
 def eyes(rgb, s, o):
@@ -253,7 +253,7 @@ def sing(f):
     s = _sits(f, SONG)
     up = held(f, 18, 420, 30, 34)
     s.add('body', (20.0, 0, 0), up).add('chest', (-4.0, 0, 0), up).add('at', (0, 0.018, 0.012), up).necks((74.0, 72.0), up).add('look', (0, -20.0, 0), up).add('plume1', (-46.0, 0, 0), up)
-    s.add('wings', (6.0, -12.0, 30.0), up).add('quills', (4.0, -8.0, 10.0), up).add('fans', (10.0, -46.0, 58.0), up).add('tail1', (-20.0, 0, 0), up)
+    s.add('wings', (6.0, -14.0, 20.0), up).add('quills', (4.0, -10.0, 5.0), up).add('fans', (10.0, -46.0, 58.0), up).add('tail1', (-20.0, 0, 0), up)
     shiver = up * np.sin(TAU * f / 5.0)
     s.add('wings', (0, 0, 3.0), shiver).add('fans', (0, 3.0, 4.0), up * np.sin(TAU * f / 5.0 - 1.0))
     for at, long, far, notes in ((52, 84, 0.8, 7), (166, 92, 0.9, 9), (288, 118, 1.0, 13)):

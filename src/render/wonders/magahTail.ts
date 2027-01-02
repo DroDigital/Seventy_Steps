@@ -48,7 +48,7 @@ export function createTails(scene: THREE.Object3D, most: number): Tails {
   geo.setIndex(new THREE.BufferAttribute(index, 1));
   geo.setDrawRange(0, 0);
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...worldUniforms, uSeven: { value: MAGAH.seven.map(([r, g, b]) => new THREE.Vector3(r, g, b)) }, uTail: { value: new THREE.Vector2(T.turns, T.sheen) } },
+    uniforms: { ...worldUniforms, uSeven: { value: MAGAH.seven.map(([r, g, b]) => new THREE.Vector3(r, g, b)) }, uTail: { value: new THREE.Vector4(T.turns, T.sheen, T.flash, T.flashes) } },
     vertexShader: MAGAH_VERT, fragmentShader: MAGAH_FRAG, side: THREE.DoubleSide,
   });
   const mesh = new THREE.Mesh(geo, material);
