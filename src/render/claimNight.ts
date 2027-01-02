@@ -4,6 +4,7 @@
  * Both are data/claimNights.ts's; this only asks the game how the night and the investigator stand. It keeps out of the way while the scene itself plays. Render only.
  */
 
+import type { ClaimNow } from '../data/claimCourse';
 import { CLAIM_AGAIN, claimAgainAt, claimRestAt, type ClaimAgain } from '../data/claimNights';
 import { CLAIM } from '../data/claimScene';
 import { phaseOf } from '../systems/clock';
@@ -18,6 +19,8 @@ export interface ClaimNight {
   comes(time: number, what: ClaimAgain): boolean;
   /** The night of the scene goes on: until its turn, what stays is as large as the moon. */
   begun(time: number): void;
+  /** What stays of it that night, for the scene to go over to before it is done. */
+  rest(time: number, still: boolean): ClaimNow | null;
 }
 
 export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
@@ -43,5 +46,6 @@ export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
     begun(time) {
       night = phaseOf(time);
     },
+    rest: (time, still) => claimRestAt(phaseOf(time), outsideStage(g), true, still ? time * CLAIM.still : time),
   };
 }

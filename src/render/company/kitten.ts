@@ -165,7 +165,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     m.next -= dt;
     // behind him, and he has not looked round: it is ahead again
     if (goes && front < -1.5 && m.unseen > 0.9 && m.since > 4) {
-      const at = hidden(g, sight, me, [7, 13], way, 1, w.tall, t, { x: me.x + Math.sin(way) * 7, y: me.y, z: me.z + Math.cos(way) * 7 });
+      const at = hidden(g, sight, me, w.build.size < 0.7 ? [4.5, 9] : [7, 13], way, 1, w.tall, t, { x: me.x + Math.sin(way) * 7, y: me.y, z: me.z + Math.cos(way) * 7 });
       if (at) {
         w.put(at, wrapAngle(way + (Math.sin(t * 7) * Math.PI) / 2));
         [m.next, m.ledge, m.since] = [0, null, 0];
@@ -217,19 +217,19 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
         return w.stay(front > 9 ? 'sit' : 'stand', w.settled ? null : turnTo(w, me));
       }
       const s = (side || 1) > 0 ? 1 : -1;
-      const lead = 4.5 + me.pace * 1.6;
+      const lead = w.build.size < 0.7 ? 2.6 + me.pace * 0.8 : 3.6 + me.pace * 1.3; // (the smallest nearer, or it is not made out)
       m.next = 0.6;
       w.eyes = null;
-      return w.go(me.x + Math.sin(way) * lead + Math.cos(way) * 1.3 * s, me.z + Math.cos(way) * lead - Math.sin(way) * 1.3 * s, Math.min(run, Math.max(pace * 1.3, me.pace * 1.15)), 0.3);
+      return w.go(me.x + Math.sin(way) * lead + Math.cos(way) * 1.6 * s, me.z + Math.cos(way) * lead - Math.sin(way) * 1.6 * s, Math.min(run, Math.max(pace * 1.3, me.pace * 1.15)), 0.3);
     }
     // he stands: it keeps him company, in its own way
     w.eyes = Math.sin(t * 0.37 + w.body.seed * 9) > -0.35 ? his() : null;
-    if (far > 3.2 || far < 0.8 || (front > 0 && Math.abs(side) < 0.45 && w.settled)) {
+    if (far > 3.2 || far < 0.8 || (w.settled && Math.abs(side) < 0.6)) {
       const a = far > 0.3 ? Math.atan2(w.x - me.x, w.z - me.z) : way;
       const o = wrapAngle(a - way);
-      const to = way + (o < 0 ? -1 : 1) * Math.max(0.55, Math.min(1.15, Math.abs(o))); // (where he may see it: not behind the lens, nor with himself before it)
-      m.next = 4;
-      const places = [0, 0.3, -0.3, 0.55].flatMap((more) => [1.75, 2.2, 1.4, 2.7].map((d) => ({ x: me.x + Math.sin(to + more * Math.sign(o || 1)) * d, z: me.z + Math.cos(to + more * Math.sign(o || 1)) * d }))).filter((p) => footAt(g, p.x, p.z) !== null);
+      const to = way + (o < 0 ? -1 : 1) * Math.max(1.25, Math.min(1.95, Math.abs(o))); // (beside him, where the lantern lights the ground it is black against: not behind the lens, nor with himself before it)
+      m.next = 4 + 2 * w.body.seed;
+      const places = [0, 0.3, -0.3, 0.55].flatMap((more) => [1.35, 1.15, 1.7, 2.2].map((d) => ({ x: me.x + Math.sin(to + more * Math.sign(o || 1)) * d, z: me.z + Math.cos(to + more * Math.sign(o || 1)) * d }))).filter((p) => footAt(g, p.x, p.z) !== null);
       const at = places.find((p) => bareAt(p.x, p.z)) ?? places[0]; // (where no grass stands over its head, if there is such a place)
       if (at) w.go(at.x, at.z, far > 6 ? run * 0.6 : pace * 1.25, 0.2);
       return;
@@ -395,8 +395,8 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     const { w } = m;
     brought = null;
     if (v.sign) { // it sat on the other side of the Elder Sign, as he got up
-      const a = ahead(); // (beside the line from the lens through him, or he himself would hide it; the lantern's side first)
-      const places = [0.62, -0.55, 0.85, -0.8, 1.1, -1.1, 0.4, -0.4].flatMap((o) => [2.3, 1.9, 2.8].map((d) => ({ x: me.x + Math.sin(a + o) * d, y: 0, z: me.z + Math.cos(a + o) * d }))).filter((p) => footAt(g, p.x, p.z, 0.25) !== null);
+      const a = ahead(); // (beside him, where the lantern lights the ground it is black against; its side first)
+      const places = [1.5, -1.5, 1.8, 1.2, -1.8, -1.2, 0.8, -0.8].flatMap((o) => [1.45, 1.2, 1.9].map((d) => ({ x: me.x + Math.sin(a + o) * d, y: 0, z: me.z + Math.cos(a + o) * d }))).filter((p) => footAt(g, p.x, p.z, 0.25) !== null);
       const at = places.find((p) => bareAt(p.x, p.z)) ?? places[0];
       if (!at) return void (known = -1);
       w.put({ ...at, y: g.world.ground(at.x, at.z) }, Math.atan2(me.x - at.x, me.z - at.z));

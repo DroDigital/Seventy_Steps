@@ -180,6 +180,9 @@ import { createCoopSession } from './ui/coopSession';
 import { coopPage } from './ui/coopPage';
 import { createCareHud } from './ui/careHud';
 import { createCareSea } from './render/careSea';
+import { createClaimNight } from './render/claimNight';
+import { createClaimQuiet } from './render/claimQuiet';
+import { createClaimScene } from './render/claimScene';
 import { createCareViews } from './render/careViews';
 import { createCoopHud } from './ui/coopHud';
 
@@ -301,7 +304,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     facts: () => pauseFacts(game, store, coop.state === 'here'),
     dossier: (stage) => pauseDossier(stage, game),
     quit: () => journeys.leave(() => void (location.href = location.pathname)), // out of the world, into the title's water
-    held: () => building || cinema.active || journeys.busy, // check building first: cinema is not made yet while the sprites load; leaving during loading or a cutscene must not pause
+    held: () => building || (cinema.active && !cinema.pauses) || journeys.busy, // check building first: cinema is not made yet while the sprites load; leaving during loading or a cutscene must not pause (but for the one that goes on where it was: the thing in the night sky)
   });
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
@@ -337,7 +340,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const bodyWeather = createBodyWeather(game, particles, creatures.figure, creatures.painted, (id) => creatures.models.head(id)); // round 113: rain on the creatures, rings where they wade (a model's: on its head)
   const echoFx = createEchoFx(game, particles, audio); // round 20: a slain foe's Echoes leave the body and are drawn into the investigator
   const lootTake = createLootTake(scene, game, { particles, audio }); // 2026-12-10: a find taken up lifts, turns and is drawn in
-  const cinema = createCinema(game, createCinemaUi(), audio, particles, { enabled: () => true, rise: views.rise, figure: creatures.figure }); // round 20: wake, arrivals, falls, endings
+  const cinemaUi = createCinemaUi();
+  const cinema = createCinema(game, cinemaUi, audio, particles, { enabled: () => true, rise: views.rise, figure: creatures.figure }); // round 20: wake, arrivals, falls, endings
   const director = createDirector(game, cinema, (id) => ending.show(id));
   const demoEnd = game.demo ? createDemoEnd(game, () => cinema.active || journeys.busy) : null; // round 56: the demo's end, once Keziah Mason has fallen
   const signs = createSignViews(scene, game, particles, lights);
@@ -371,6 +375,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
   const rumble = createRumbleFx(game); // the game felt in the hands: a pad's motors (2026-11-03)
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
+  const claimQuiet = createClaimQuiet(game); // 2027-01-02, the thing in the night sky (docs/OUTSIDENESS.md 4): the crickets stop...
+  const claimNight = createClaimNight(game, sky.claim); // ...what stays of it in every later night...
+  const claimScene = createClaimScene(game, { cinema, ui: cinemaUi, sky: sky.claim, night: claimNight, voice: audio.claim, lights, warm: () => void sky.claim.warm(pipeline, camera), calm: () => settings.reducedMotion > 0.5 }); // ...and the scene itself
   const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
   pipeline.nearField(nearField);
   pipeline.rain.roofs(() => worldLayout().dungeons); // 2026-12-31: they keep the rain off (render/rainShelter.ts)
@@ -493,10 +500,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (!through || labHold.on) return; // the world stands still
         simTime += dt;
         if (!cinema.step(dt)) return; // a cutscene: the world stands still, or takes only some of its steps
-        const held = menu?.open || shop.open || rise?.open || ending.open || cinema.active;
+        const shut = menu?.open || shop.open || rise?.open || ending.open;
+        const held = shut || cinema.active;
         game.sheltered = dialogue.open || shop.open || !!menu?.open; // a dialogue, a trade or a sign's rest is open: nothing reaches the investigator, and the foes let go of them (targets.ts, brain.ts)
         if (through.pressed.interact && !held) dialogue.meets(interactable(game));
-        stepGame(game, held ? emptyInput() : dialogue.talking ? { ...emptyInput(), lookX: through.lookX, lookY: through.lookY } : through); // talking, the world goes on while the investigator listens, and the camera is theirs to turn (round 68)
+        stepGame(game, shut || (held && !cinema.pauses) ? emptyInput() : dialogue.talking ? { ...emptyInput(), lookX: through.lookX, lookY: through.lookY } : through); // talking, the world goes on while the investigator listens, and the camera is theirs to turn (round 68)
       },
       render(blend) {
         const free = flight.active || !!editor?.active; // a camera of its own: the free flight's, or the world editor's
@@ -521,7 +529,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         [softness, softAt] = [softer, wall];
         pipeline.soften(SOFTENED * softness * (2 - softness));
         const making = (world?.pending ?? 0) > 0 || (reliefIsOn() && reliefStats.pending > 0);
-        const behind = (pause.open || map.open || !!finds?.open || dialogue.reading) && !free && !labHold.on && !veil.active && !journeys.busy && !cinema.active;
+        const behind = (pause.open || map.open || !!finds?.open || dialogue.reading) && !free && !labHold.on && !veil.active && !journeys.busy && (!cinema.active || cinema.pauses);
+        cinemaUi.rest?.(behind);
+        claimScene.hear();
         if (picture.holds(behind && !!heldFx, JSON.stringify([settings, state, making, innerWidth, innerHeight, devicePixelRatio, document.visibilityState]), wall) && heldFx) {
           if (making) { // the land and its relief go on being made, and are drawn when they are done
             const p = game.ecs.c.transform.get(game.player.id)!.pos;
@@ -553,6 +563,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const hall = world ? hallAt(camera.position.x, camera.position.z) : null; // a boss's hall may have a look of its own (data/hallLooks.ts)
         const court = world && !enclosed ? courtHere(camera.position.x, camera.position.z) : null; // and an open horror's court (data/courtLooks.ts)
         vaultView(camera.position); // (a boss hall's raised roof, or the hill over it: render/vaults/)
+        claimQuiet.update(time);
+        claimScene.update(time); // (before the land's look, which takes its own from what is in the sky)
+        claimNight.update(time, enclosed, claimScene.plays, calm);
         look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0, hall, court);
         sky.update(camera, time, game.overworld?.region ?? null, enclosed, outward);
         const playerAt = game.ecs.c.transform.get(game.player.id)!.pos;

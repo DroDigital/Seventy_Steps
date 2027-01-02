@@ -1,0 +1,176 @@
+/**
+ * The scene of the thing in the night sky, played (docs/OUTSIDENESS.md 4.3). The rules say when it is there and when it is over (systems/claim.ts); this holds together what is seen and heard of
+ * it, all of it by the one clock of the scene (cinema.ts): the lens (claimEye.ts), the sky and what the land takes of it (claimSky.ts), the voices (audio/claimVoice.ts), the words
+ * (data/cutscenesClaim.ts), the one thing that can be done in it, and the light that falls on him alone. Whoever looks away has his eyes torn down to the ground, the voices are gone, and
+ * behind his back it goes to what stays of it that night; whoever stays has the end of it, and comes to himself at the grass by his feet. So nothing is ever cut to where it can be seen.
+ * While the game is paused over it the scene stands, and its voices with it (`hear`). Render only.
+ */
+
+import { Euler, type PerspectiveCamera } from 'three';
+import { clamp, wrapAngle } from '../core/geom';
+import { t as word } from '../core/i18n';
+import { claimNow, type ClaimNow } from '../data/claimCourse';
+import { CLAIM_GRASS } from '../data/claimLens';
+import { claimLeftAt } from '../data/claimNights';
+import { CLAIM, course, type Key } from '../data/claimScene';
+import { STOPS } from '../data/claimSong';
+import { CLAIM_AWAY } from '../data/claimWhen';
+import { CLAIM_SCENE } from '../data/cutscenesClaim';
+import { resetAim } from '../systems/camera';
+import type { Game } from '../systems/components';
+import { hostId } from '../systems/seats';
+import type { CinemaUi } from '../ui/cinemaUi';
+import type { ClaimVoice } from './audio/claimVoice';
+import type { Cinema } from './cinema';
+import type { Frame } from './cinemaPlan';
+import { atHisFeet, composed, createKeeper, frameOfEye, leaned, leanOf, sinking, tornAway, type ClaimStand, type Eye } from './claimEye';
+import type { ClaimNight } from './claimNight';
+import type { ClaimSky } from './claimSky';
+import type { LightSpot, WorldLights } from './worldLights';
+
+/** The second of the scene whoever has looked away goes on from: the end of it is the same for both. */
+const LEFT = CLAIM.seconds - CLAIM_AWAY.takes;
+/** ...and, with motion reduced, how long the dark takes to fall before he sees the ground (the scene's own clears it). */
+const DARKENS = 0.24;
+/** From when the lens does not ask for the follow camera any more, so that this may be turned to where he will look afterwards. */
+const LEANT = 7;
+
+/** How plainly it stands there that one can look away: to be read once, then hardly there, and gone before they stop. */
+const ASKS: readonly Key[] = [[CLAIM_AWAY.from, 0], [CLAIM_AWAY.from + 1, 1], [21, 1], [24, 0.3], [STOPS - 1.6, 0.3], [STOPS - 0.4, 0]];
+
+/**
+ * The light on him when all of them have turned to him, and on nothing else: it comes from where the point is, and ends short of the ground he stands on. `over` and `before`: metres from his
+ * crown to where it hangs.
+ */
+const ON_HIM = { at: [[61.3, 0], [64, 1], [68.4, 1], [70.6, 0]] as readonly Key[], over: 0.66, before: 0.62, crown: 1.7, reach: 2.1, power: 1.7, spared: 0.4 } as const;
+
+export interface ClaimScene {
+  /** It is being seen now: the sky, and what the land takes of it, are the scene's. */
+  readonly plays: boolean;
+  /** Each drawn frame, over the scene's lens and before the land's look is asked for. */
+  update(time: number): void;
+  /** Each frame, also one in which nothing is drawn because a menu lies over it. */
+  hear(): void;
+}
+
+export interface ClaimParts {
+  cinema: Pick<Cinema, 'play' | 'leap' | 'sceneId'>;
+  ui: Pick<CinemaUi, 'leave' | 'fade'>;
+  sky: Pick<ClaimSky, 'update'>;
+  night: Pick<ClaimNight, 'rest' | 'begun'>;
+  voice: Pick<ClaimVoice, 'fetch' | 'at' | 'away' | 'forget'>;
+  lights: Pick<WorldLights, 'add' | 'remove'>;
+  /** Its programs are made ready while the silence lasts. */
+  warm: () => void;
+  /** Motion is reduced. */
+  calm: () => boolean;
+}
+
+const euler = new Euler();
+/** The lens as the follow camera has it. */
+export function eyeOf(camera: PerspectiveCamera): Eye {
+  euler.setFromQuaternion(camera.quaternion, 'YXZ');
+  const { x, y, z } = camera.position;
+  return { pos: { x, y, z }, yaw: wrapAngle(euler.y + Math.PI), pitch: euler.x, roll: euler.z, fov: camera.fov };
+}
+
+export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
+  const HIS = Symbol('claim');
+  const colour: [number, number, number] = [0, 0, 0];
+  let plays = false;
+  let stand: ClaimStand | null = null; // where he stood as it began
+  let from: Eye | null = null; // and the lens
+  let seen: Eye | null = null; // as it was last
+  let torn: { eye: Eye; left: number } | null = null; // he has looked away: the lens then, and the scene's second
+  let low = false; // the lens is at his feet
+  let turned = false; // the follow camera is
+  let keep = createKeeper();
+  let at = 0; // the scene's second of this picture
+
+  const lens = (t: number, camera: PerspectiveCamera): Frame => {
+    const now = g.overworld?.claiming;
+    const { pos } = g.ecs.c.transform.get(hostId(g))!;
+    const [dt, still] = [clamp(t - at, 0, 0.1), o.calm()];
+    at = t;
+    stand ??= { w: g.world, him: { ...pos }, place: now?.place ?? { side: 1, back: 1 } as ClaimStand['place'] };
+    from ??= eyeOf(camera);
+    const since = t - LEFT;
+    const grass = torn ? still && since >= DARKENS + 0.04 : t >= CLAIM_GRASS.at;
+    if (grass && !low) [low, keep] = [true, createKeeper()]; // (it has not come from anywhere)
+    const eye = grass ? atHisFeet(stand, pos)
+      : torn ? (still ? torn.eye : tornAway(stand, torn.eye, pos, since))
+        : sinking(leaned(from, composed(stand, t, still), stand.him, leanOf(t, still)), now?.turning ?? 0);
+    return frameOfEye((seen = keep(g.world, pos, eye, dt)));
+  };
+
+  /** What is in the sky now. */
+  const shows = (time: number): ClaimNow | null => {
+    const [still, since] = [o.calm(), Math.max(0, at - LEFT)];
+    if (torn) return claimLeftAt(since, claimNow(torn.left + Math.min(since, 0.5), still), o.night.rest(time, still));
+    return at >= CLAIM_GRASS.at ? o.night.rest(time, still) : claimNow(at, still); // (in the dark of the cut)
+  };
+
+  const lightHim = (now: ClaimNow | null): void => {
+    const share = torn ? 0 : course(ON_HIM.at, at);
+    if (share <= 0 || !now) return o.lights.remove(HIS);
+    const { pos, yaw } = g.ecs.c.transform.get(hostId(g))!;
+    now.star.forEach((c, i) => void (colour[i] = c * share * ON_HIM.power)); // (theirs)
+    const spot: LightSpot = {
+      x: pos.x + Math.sin(yaw) * ON_HIM.before, y: pos.y + ON_HIM.crown + ON_HIM.over, z: pos.z + Math.cos(yaw) * ON_HIM.before,
+      kind: 'lamp', slight: true, flame: 0, haloGain: 0, mendsSanity: false,
+      key: { colour, reach: ON_HIM.reach, spared: ON_HIM.spared, way: { x: 0, y: -1, z: 0 }, edge: 0, waver: 0 },
+    };
+    o.lights.add(HIS, [spot]);
+  };
+
+  const begin = (): void => {
+    [plays, stand, from, seen, torn, low, turned, keep, at] = [true, null, null, null, null, false, false, createKeeper(), 0];
+    void o.cinema.play(CLAIM_SCENE, { lens });
+  };
+  const end = (time: number): void => {
+    plays = false;
+    o.lights.remove(HIS);
+    o.ui.leave?.('', 0, 0);
+    o.voice.away();
+    o.voice.forget();
+    o.night.begun(time);
+  };
+  /** He has looked away: the scene goes on with its end. */
+  const tear = (left: number): void => {
+    torn = { eye: seen!, left };
+    keep = createKeeper();
+    o.voice.away();
+    if (o.calm()) o.ui.fade('black', DARKENS);
+    o.cinema.leap(LEFT);
+  };
+
+  g.events.on('Claiming', () => {
+    o.voice.fetch();
+    o.warm();
+  });
+  g.events.on('ClaimBroken', () => o.voice.forget());
+
+  return {
+    get plays() {
+      return plays;
+    },
+    update(time) {
+      const now = g.overworld?.claiming;
+      if (!plays) return now?.stage === 'scene' ? begin() : undefined;
+      if (o.cinema.sceneId !== CLAIM_SCENE.id) return seen || !now ? end(time) : undefined; // (or another is still on: it waits for that)
+      const sky = shows(time);
+      o.sky.update(sky);
+      lightHim(sky);
+      const turning = now?.turning ?? 0;
+      o.ui.leave?.(word('hud.lookAway'), turning, torn ? 0 : Math.max(course(ASKS, at), Math.min(1, turning * 3)));
+      if (!turned && at > LEANT) {
+        turned = true;
+        resetAim(g.camera, CLAIM.bearing);
+      }
+      if (now && now.away >= 0 && !torn && seen) tear(now.away);
+    },
+    hear() {
+      if (plays && !torn && seen) o.voice.at(at);
+    },
+  };
+}

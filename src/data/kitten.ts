@@ -25,7 +25,7 @@ export interface KittenBuild {
 }
 
 export const KITTEN: Readonly<Record<Grown, KittenBuild>> = {
-  1: { size: 0.4, legs: 0.84, trunk: 0.86, girth: [1.16, 1.1], apart: 1.3, head: 1.5, snout: 0.88, ears: 1.22, neck: 0.72, tail: [0.56, 1.1, 0.5], paws: 1.3, trips: 0.34, pace: 0.62, run: 2.7 },
+  1: { size: 0.47, legs: 0.84, trunk: 0.86, girth: [1.16, 1.1], apart: 1.3, head: 1.5, snout: 0.88, ears: 1.22, neck: 0.72, tail: [0.56, 1.1, 0.5], paws: 1.3, trips: 0.34, pace: 0.62, run: 2.7 },
   2: { size: 0.58, legs: 1.02, trunk: 0.97, girth: [0.94, 0.92], apart: 1.08, head: 1.24, snout: 0.95, ears: 1.26, neck: 0.95, tail: [0.84, 0.86, 0.7], paws: 1.2, trips: 0.1, pace: 0.85, run: 3.6 },
   3: { size: 0.86, legs: 1, trunk: 1, girth: [0.94, 0.94], apart: 1, head: 1.06, snout: 1, ears: 1.1, neck: 1, tail: [1, 0.94, 0.9], paws: 1.05, trips: 0, pace: 1, run: 5 },
   4: { size: 1.04, legs: 1, trunk: 1, girth: [0.97, 0.97], apart: 1, head: 1, snout: 1, ears: 1.04, neck: 1, tail: [1.04, 1, 1], paws: 1, trips: 0, pace: 1.05, run: 5.6 },

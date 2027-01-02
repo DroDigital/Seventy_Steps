@@ -112,9 +112,10 @@ export function createSky(look: RealmLook): Sky {
   const arrived = createArrival();
   const ease = (x: { value: number }, to: number, k: number): void => void (x.value += (to - x.value) * k);
   const easeVec = (x: { value: THREE.Vector3 }, to: readonly [number, number, number], k: number): void => void x.value.set(x.value.x + (to[0] - x.value.x) * k, x.value.y + (to[1] - x.value.y) * k, x.value.z + (to[2] - x.value.z) * k);
+  const asked = Object.assign(Object.create(claim) as ClaimSky, { update: (state: ClaimNow | null) => void (!shown && claim.update(state)) }); // (while a photograph holds it, nobody else says how it stands)
   return {
     mesh,
-    claim,
+    claim: asked,
     strange(amount, rate) {
       u.uWrong.value = amount;
       spin = Math.max(0, rate);

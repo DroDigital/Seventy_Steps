@@ -1,10 +1,11 @@
 /**
  * What stays of the thing in the night sky (docs/OUTSIDENESS.md 4.4): in the last part of every later night it stands about its star, so far off that it is a few hairs of light
  * between the others, farther out with each stage of the Tall Man's path (`claimRestAt`); and when he takes a step on that path, or a seal breaks, it comes nearer for as long as
- * two lines take, sings them, and goes back (`claimAgainAt`). It is the same body as in its scene (render/claimBody.ts), and only its distance makes it small. Pure data and arithmetic.
+ * two lines take, sings them, and goes back (`claimAgainAt`). And in its scene it goes back to that from wherever it is, as soon as he looks away (`claimLeftAt`). It is the same body
+ * as in its scene (render/claimBody.ts), and only its distance makes it small. Pure data and arithmetic.
  */
 
-import { sungAt, type ClaimNow, type Sung } from './claimCourse';
+import { claimNow, sungAt, type ClaimNow, type Sung } from './claimCourse';
 import { CLAIM } from './claimScene';
 import { HELD, TUNE } from './claimSong';
 
@@ -108,5 +109,25 @@ export function claimAgainAt(t: number, rest: ClaimNow, what: ClaimAgain = 'seal
     cloud: [lit([0.5, 0.38, 0.17], k), NONE],
     lies: 0.6 * k, mist: 1 - 0.3 * k,
     looks: [0.6 * k, 0, 0, 0, 0],
+  };
+}
+
+/** Seconds in which it goes back once he has looked away; and from which on what stays of it moves by the night's own clock: his face is down by then, and nobody sees it change over. */
+const LEFT = { goes: 1.6, down: 0.4 } as const;
+/** It when nothing of it is there, as its scene has it at the end. */
+const GONE = claimNow(CLAIM.seconds);
+
+type Led = number | readonly Led[];
+const led = (a: Led, b: Led, k: number): Led => (typeof a === 'number' ? a + ((b as number) - a) * k : a.map((x, i) => led(x, (b as readonly Led[])[i]!, k)));
+
+/** It `since` seconds after he looked away from it as it `was`: what is on the land of its light, its mist and its shadows goes back with it to what stays of it that night (`rest`), if anything does. */
+export function claimLeftAt(since: number, was: ClaimNow, rest: ClaimNow | null): ClaimNow {
+  const [k, to] = [smooth(0, LEFT.goes, since), rest ?? GONE];
+  const now = Object.fromEntries((Object.keys(was) as (keyof ClaimNow)[]).map((part) => [part, led(was[part] as Led, to[part] as Led, k)])) as unknown as ClaimNow;
+  return {
+    ...now,
+    near: 1 - Math.exp(Math.log(1 - was.near) * (1 - k) + Math.log(1 - to.near) * k), // (by the logarithm of how far off it is, as it comes and goes at any other time)
+    clock: since < LEFT.down ? was.clock : to.clock,
+    looks: was.looks.map((share) => share * (1 - k)), // (back to the land's the way it came, and not through those it had not come to)
   };
 }
