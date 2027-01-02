@@ -19,3 +19,4 @@ start Sat Jan  2 10:00:45 UTC 2027
 - hastur ground mended+committed. red: bossOnset flying_polyp (pause .47>.55), zann (two pictures on 1.8>4): mending
 - polyps redone for tests/bossMade (drives the way it went / down over cut limb): pass; filming. next: shoggoth core 'stays in skin' (bossMade)
 - shoggoth committed. ta/tb all reds mended; running tc.log: all 94 files for the 9 touched bodies; then report
+- polyp pod0 softened, committed; td.log: polyp over all files; then report
