@@ -123,7 +123,7 @@ async function toThePlace() {
   const blind = (on) => page.evaluate((off) => { // (nothing is drawn while the way there is made: in software that is most of the time)
     const r = window.pipeline.renderer;
     r.__draw ??= r.render.bind(r);
-    r.render = off ? () => {} : r.__draw;
+    r.render = off ? (...a) => { if (r.getRenderTarget()?.texture.name.endsWith(':sheet')) r.__draw(...a); } : r.__draw; // (a creature's sheet is finished also while nothing is drawn: render/models/modelSheet.ts)
   }, on);
   await blind(true);
   await page.evaluate(async (n) => {

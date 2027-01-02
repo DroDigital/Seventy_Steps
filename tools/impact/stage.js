@@ -36,11 +36,16 @@ export async function open({ resolution = 2, bright = 0.12 } = {}) {
   }
   const r = window.pipeline.renderer; // blind but for the frames a picture is taken of: a software renderer's frame is most of a second
   r.__draw ??= r.render.bind(r);
-  r.render = () => {};
+  const blind = (...a) => { if (r.getRenderTarget()?.texture.name.endsWith(':sheet')) r.__draw(...a); }; // (a creature's sheet is finished also while nothing is drawn: render/models/modelSheet.ts)
+  r.render = blind;
   window.__see = async (n = 2) => {
     r.render = r.__draw;
     await drawn(n);
-    r.render = () => {};
+    if (window.creatures?.models?.stats.making) { // (one first seen in them wears the whole of its pictures before the last is drawn)
+      while (window.creatures.models.stats.making) await drawn(1);
+      await drawn(1);
+    }
+    r.render = blind;
   };
   window.fxlab.hold(true);
   window.fxlab.skip(2);

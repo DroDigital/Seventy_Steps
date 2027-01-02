@@ -76,7 +76,8 @@ await page.evaluate(async () => {
   const shoot = async (zoom, label) => {
     r.render = r.__draw;
     await frame();
-    r.render = () => {};
+    await window.__dressed();
+    r.render = r.__blind;
     const shot = window.pipeline.shot();
     const cv = Object.assign(document.createElement('canvas'), { width: Math.round(640 * zoom), height: Math.round(360 * zoom) });
     const ctx = cv.getContext('2d');

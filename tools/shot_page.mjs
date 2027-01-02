@@ -43,11 +43,22 @@ export function pageOptions(args) {
   return { near: Number(flag('--near', quick ? '1' : '2')), settle: Number(flag('--settle', quick ? '2' : '4')) * 1000, lang: flag('--lang', '') };
 }
 
-/** The game goes on, drawing nothing (true), or draws again (false). */
+/**
+ * The game goes on, drawing nothing (true), or draws again (false). A tool that turns the drawing on and off in the page itself sets `render` to
+ * the renderer's `__draw` and `__blind`, and waits for `window.__dressed()` before it takes a picture: a creature first seen wears the whole of its
+ * pictures then.
+ */
 export const blind = (page, on) => page.evaluate((off) => {
   const r = window.pipeline.renderer;
   r.__draw ??= r.render.bind(r);
-  r.render = off ? (...a) => { if (r.getRenderTarget()?.texture.name.endsWith(':sheet')) r.__draw(...a); } : r.__draw; // (a creature's sheet is finished also while nothing is drawn: render/models/modelSheet.ts)
+  r.__blind ??= (...a) => { if (r.getRenderTarget()?.texture.name.endsWith(':sheet')) r.__draw(...a); }; // (a creature's sheet is finished also while nothing is drawn: render/models/modelSheet.ts)
+  window.__dressed ??= async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    if (!window.creatures?.models?.stats.making) return;
+    while (window.creatures.models.stats.making) await frame();
+    await frame();
+  };
+  r.render = off ? r.__blind : r.__draw;
 }, on);
 
 /** Waits for n frames to be drawn, and once more for as many if a creature first seen in them has only then come by the pictures it wears. */

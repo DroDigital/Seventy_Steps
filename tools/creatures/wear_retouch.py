@@ -354,7 +354,20 @@ def wearers(piece):
             out[name] = f'its other skin ({", ".join(skins)}) is a picture made from it'
         elif own:
             out[name] = 'its small page that stands in, and what was painted to match it, have the old colours'
+        elif _matter(name, piece):
+            out[name] = 'some of it is painted in matter that is taken from it (wear_swatch.py)'
     return out
+
+
+def _matter(name, piece):
+    """Whether the painter of `name`, or what its dressing is told, names `piece` as the matter of something."""
+    for f in (f'{name}_paint.py', f'{name}_wear.py'):
+        path = os.path.join(HERE, 'creatures', f)
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as text:
+                if f"('{piece}', " in text.read():
+                    return True
+    return False
 
 
 def main():

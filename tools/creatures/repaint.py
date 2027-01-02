@@ -97,8 +97,10 @@ def relaid(meta, blob, pages):
 
 def rehashed(name, was, now):
     """The hurt shape of `name` held to the model's new bytes, if it was held to the ones before them (returns whether it was): a page is no part of what a
-    blow meets."""
+    blow meets. A new creature has none yet."""
     path = os.path.join(SHAPES, f'{name}.ts')
+    if not os.path.exists(path):
+        return False
     text = open(path, encoding='utf-8').read()
     old, new = (hashlib.sha256(d).hexdigest()[:16] for d in (was, now))
     if old not in text:
