@@ -28,6 +28,9 @@ const LIVES: Readonly<Record<string, EffectLife>> = {
   him: { pitch: 0.04, open: [7000, 17000], level: 1, late: 0 },
   arms: { pitch: 0.05, open: [8000, 17000], level: 1, late: 0 },
   loot: { ...MATTER, second: { chance: 0.4, gain: 0.35, delay: [0.03, 0.1], pitch: 1.08 } },
+  // what ails him, and what has hold of him (2027-01-02)
+  ail: { pitch: 0.05, open: [5000, 13000], level: 1, late: 0 },
+  hold: { pitch: 0.06, open: [6000, 15000], level: 1, late: 0 },
   // the lantern, and what is wrong with the mind
   lamp: { pitch: 0.06, open: [6000, 14000], level: 1, late: 0 },
   mind: { pitch: 0.07, open: [3500, 9000], level: 1.5, late: 0.02 },
@@ -50,6 +53,12 @@ const OWN: Readonly<Partial<Record<EffectId, EffectLife>>> = {
   'him/heartbeat': { pitch: 0.025, open: [900, 1600], level: 0.6, late: 0 },
   'him/ring': { pitch: 0.05, open: [7000, 12000], level: 1, late: 0 },
   'mind/ring': { pitch: 0.03, open: [7000, 12000], level: 0.6, late: 0 },
+  'ail/bleed_beat': { pitch: 0.1, open: [2500, 7000], level: 2, late: 0.03 }, // (twice a second, for as long as it lasts)
+  'ail/poison_beat': { pitch: 0.1, open: [2500, 7000], level: 2, late: 0.03 },
+  'ail/burn_beat': { pitch: 0.1, open: [2500, 7000], level: 2, late: 0.03 },
+  'ail/delirium': { pitch: 0.025, open: [3000, 7000], level: 0.6, late: 0 }, // (a hum: two of them would beat)
+  'ail/delirium_end': { pitch: 0.025, open: [3000, 7000], level: 0.6, late: 0 },
+  'hold/wrench': { pitch: 0.06, open: [5000, 12000], level: 1.5, late: 0, second: { chance: 0.35, gain: 0.4, delay: [0.03, 0.09], pitch: 0.93 } }, // (as fast as he can press)
   'loot/rare': { pitch: 0.012, open: [9000, 15000], level: 0.5, late: 0 },
   'ship/telegraph': { pitch: 0.01, open: [7000, 12000], level: 1, late: 0 },
   'mount/whisper': { pitch: 0.12, open: [3500, 8000], level: 2, late: 0.05 },
@@ -66,13 +75,13 @@ const OWN: Readonly<Partial<Record<EffectId, EffectLife>>> = {
 
 export const lifeOf = (id: EffectId): EffectLife => OWN[id] ?? LIVES[id.split('/')[0]!] ?? MATTER;
 
-/** What is heard however many sounds are playing: a warning, and what tells the player that he struck, was struck or cannot. */
-export const mustBeHeard = (id: EffectId): boolean => /^(trap\/|storm\/|him\/|lurk\/spring|cue\/(sight|death|unmade|phase))/.test(id);
+/** What is heard however many sounds are playing: a warning, and what tells the player that he struck, was struck, is ailing, is held or cannot. */
+export const mustBeHeard = (id: EffectId): boolean => /^(trap\/|storm\/|him\/|lurk\/spring|ail\/(bleed|poison|burn|frost|delirium)$|hold\/(clamp|arms|coil|maw)$|cue\/(sight|death|unmade|phase))/.test(id);
 
-export type EffectGroup = 'ui' | 'hands' | 'act' | 'foot' | 'gear' | 'body' | 'him' | 'lamp' | 'mind' | 'loot' | 'arms' | 'cue' | 'mist' | 'tome' | 'vial' | 'paper' | 'gate' | 'lurk' | 'door' | 'trap' | 'room' | 'way' | 'mount' | 'ship' | 'storm' | 'voice' | 'far' | 'bed' | 'drone';
+export type EffectGroup = 'ui' | 'hands' | 'act' | 'foot' | 'gear' | 'body' | 'him' | 'lamp' | 'mind' | 'loot' | 'arms' | 'ail' | 'hold' | 'cue' | 'mist' | 'tome' | 'vial' | 'paper' | 'gate' | 'lurk' | 'door' | 'trap' | 'room' | 'way' | 'mount' | 'ship' | 'storm' | 'voice' | 'far' | 'bed' | 'drone';
 
 /** In what order the recordings are fetched when the game begins: what the first minute needs, then the rest, a group at a time. The far voices of a place, and every held sound, are fetched when the place is come to (render/audio/effects.ts, held.ts). */
-export const EFFECTS_FIRST: readonly EffectGroup[] = ['ui', 'him', 'foot', 'gear', 'arms', 'hands', 'body', 'lamp', 'act', 'cue', 'loot', 'door', 'mist', 'mount', 'trap', 'lurk', 'room', 'way', 'gate', 'storm', 'mind', 'voice', 'tome', 'vial', 'paper', 'ship'];
+export const EFFECTS_FIRST: readonly EffectGroup[] = ['ui', 'him', 'foot', 'gear', 'arms', 'ail', 'hold', 'hands', 'body', 'lamp', 'act', 'cue', 'loot', 'door', 'mist', 'mount', 'trap', 'lurk', 'room', 'way', 'gate', 'storm', 'mind', 'voice', 'tome', 'vial', 'paper', 'ship'];
 
 export const effectIds = Object.keys(EFFECT_SETS) as EffectId[];
 export const effectsIn = (group: EffectGroup): EffectId[] => effectIds.filter((id) => id.startsWith(`${group}/`));

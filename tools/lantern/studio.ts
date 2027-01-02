@@ -11,7 +11,6 @@ import { loadFigureModels } from '../../src/render/figureModels';
 import { buildFigure } from '../../src/render/figures';
 import { loadFireBook } from '../../src/render/fireBook';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
-import { landFaceOf } from '../../src/render/groundFaces';
 import { lightNight, throwLight } from '../../src/render/lantern';
 import { loadLanternModel } from '../../src/render/lanternModel';
 import { newSwing, swingLantern } from '../../src/render/lanternSwing';
@@ -19,6 +18,7 @@ import { driveLantern, newLanternState } from '../../src/render/lanternView';
 import { createLooseFires } from '../../src/render/looseFires';
 import { createParticles } from '../../src/render/particles';
 import { createPipeline } from '../../src/render/pipeline';
+import { createPlayerCloth } from '../../src/render/playerCloth';
 import { pose } from '../../src/render/poses';
 import { updatePostUniforms } from '../../src/render/postPass';
 import { createRealmLook, night } from '../../src/render/realmLook';
@@ -35,9 +35,10 @@ import { teleport } from '../../src/systems/checkpoints';
 import { createWorldGame } from '../../src/systems/game';
 import { worldLayout } from '../../src/world/placements';
 import { realmAt } from '../../src/world/worldMap';
+import { landFlat, readGrounds, snowFor } from '../ground/flat';
 
 const g = createWorldGame({ demo: false } as never);
-await Promise.all([loadFigureModels(['investigator', 'companion'] as never), loadLanternModel(), loadFireBook()]);
+await Promise.all([loadFigureModels(['investigator', 'companion'] as never), loadLanternModel(), loadFireBook(), readGrounds()]);
 const pipeline = createPipeline(document.body);
 pipeline.resize(true);
 const scene = new THREE.Scene();
@@ -90,12 +91,8 @@ function stage(region: string): { x: number; y: number; z: number } {
   for (const o of stood) scene.remove(o);
   const at = { x: sign.x, y: sign.y ?? g.world.ground(sign.x, sign.z), z: sign.z };
   floorY = at.y;
-  const geo = new THREE.PlaneGeometry(60, 60, 60, 60).rotateX(-Math.PI / 2);
-  const uv = geo.getAttribute('uv');
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 60 / 4, uv.getY(i) * 60 / 4);
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).map((_, k) => realm.biome.tint[k % 3]!), 3));
-  const ground = new THREE.Mesh(geo, createWorldMaterial({ texture: landFaceOf(realm), vertexColors: true, vary: 0.95 }));
-  ground.position.set(at.x, at.y, at.z);
+  const ground = landFlat(realm, at, 60, 60);
+  snowFor(pipeline.renderer, realm, at);
   const wallGeo = new THREE.BoxGeometry(9, 3, 0.4, 18, 6, 1);
   wallGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(wallGeo.getAttribute('position').count * 3).fill(0.62), 3));
   const wall = new THREE.Mesh(wallGeo, createWorldMaterial({ texture: 'hewn', vertexColors: true, vary: 0.4 }));
@@ -123,7 +120,7 @@ async function shoot(s: Shot): Promise<string[]> {
   const region = s.region ?? 'hub';
   const at = stage(region);
   const f = man(s.who ?? 'player');
-  const [swing, lamp] = [newSwing(), newLanternState(0.37, s.oil ?? null)];
+  const [swing, lamp, cloth] = [newSwing(), newLanternState(0.37, s.oil ?? null), createPlayerCloth(f)];
   let [stride, yaw, speed, x, z] = [0, 0, s.speed ?? 0, at.x, at.z];
   const dt = 1 / 60;
   const step = (): void => {
@@ -136,6 +133,7 @@ async function shoot(s: Shot): Promise<string[]> {
     f.root.rotation.set(0, yaw, 0);
     pose(f, { move: null, def: undefined, frame: 0, speed, stride, guard: false, flinch: 0, rollYaw: 0, time: clock, weapon: 'cane', travelX: 0, travelZ: 1 } as never);
     swingLantern(f, swing, clock, false, at.y);
+    cloth?.(clock, false, !s.wind);
     driveLantern(f, lamp, clock, { wind: { x: 0, z: -(s.wind ?? 0) }, rain: s.rain ?? 0, gain: s.gain ?? 1, hood: s.hood ?? 0, oil: s.oil ?? null, left: s.left ?? 1, floor: at.y });
   };
   pipeline.resize(true, s.scale ?? 1.6);
@@ -179,7 +177,7 @@ function draw(region: string, lamp: ReturnType<typeof newLanternState>, me: { x:
   looseFires.update(camera.position, clock);
   updateWorldUniforms(fx, clock, camera.position, new THREE.Vector3(1e6, 0, 1e6), pipeline.size);
   updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
-  pipeline.render(scene, camera, me, true);
+  pipeline.render(scene, camera, me, 1);
 }
 
 /** As a page of the menus shows the lantern by itself: burning `oil`, or, with `hood`, at that second of its hood's coming down and going up. */
@@ -209,8 +207,12 @@ function shootPage(s: Shot): string[] {
   const got: string[] = [];
   const { x, lit } = standing(s.who === 'companion' ? 'companion' : 'investigator', 'cane', 'whole', { oil: s.oil ?? null, left: s.left ?? 1, hood: s.hood ?? 0, gain: s.gain ?? 1 });
   for (let n = 0; n < (s.frames ?? 1); n++) {
-    for (let k = 0; k < 60; k++) x.tick?.((clock += 1 / 60));
-    paint(cv.getContext('2d')!, x, cv.width, cv.height, s.view[0], clock, lit);
+    const by = s.turn ? (s.every ?? 4) : 60; // sixtieths of a second between two pictures; `turn`: as the reader drags him round
+    for (let k = 0; k < by; k++) {
+      x.tick?.((clock += 1 / 60));
+      if (k < by - 1) x.hang?.(clock);
+    }
+    paint(cv.getContext('2d')!, x, cv.width, cv.height, s.view[0] + ((s.turn ?? 0) * n * by) / 60, clock, lit);
     const zoom = s.view[1] ?? 1; // (the page's own ground behind him; `zoom` times nearer about his lantern)
     const page = Object.assign(document.createElement('canvas'), { width: 720, height: 900 });
     const ctx = page.getContext('2d')!;

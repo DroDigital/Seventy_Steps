@@ -13,6 +13,7 @@ export interface PlateIn {
   width: number;
   keep?: boolean; // shown wherever it falls
   least?: number; // its top goes no higher than this (the vitals' corner, and the compass's)
+  signs?: number; // pixels the signs of what afflicts it take, to its left (`signsWidth`)
 }
 
 export interface PlateOut {
@@ -27,8 +28,18 @@ export const PLATE_SIDE = 40; // pixels the damage a run of blows adds up to tak
 /** How wide a plate is, by the length of its name (about 7 px a letter at the HUD's size, as little as the bar's 74). */
 export const plateWidth = (name: string): number => Math.max(74, Math.round(name.length * 7 + 8));
 
-const overlaps = (a: PlateIn, b: PlateIn, gap: number): boolean =>
-  Math.abs(a.x - b.x) < (a.width + b.width) / 2 + PLATE_SIDE * 0.5 + gap && a.y < b.y + PLATE_HEIGHT + gap && b.y < a.y + PLATE_HEIGHT + gap;
+/** What `signs` small signs of `size` pixels take beside a plate (`.plate .marks` in ui/hudCss.ts). */
+export const signsWidth = (signs: number, size: number): number => (signs ? signs * (size + 5) + 4 : 0);
+
+const SIGNS_APART = 5; // pixels more between two plates one over the other where one of them has signs: they are as high as the plate, and would else seem the other's
+
+/** How far apart, one over the other, two plates stand from top to top. */
+const clear = (a: PlateIn, b: PlateIn, gap: number): number => PLATE_HEIGHT + gap + (a.signs || b.signs ? SIGNS_APART : 0);
+
+const overlaps = (a: PlateIn, b: PlateIn, gap: number): boolean => {
+  const [left, right] = a.x < b.x ? [a, b] : [b, a];
+  return right.x - left.x < (a.width + b.width) / 2 + PLATE_SIDE * 0.5 + (right.signs ?? 0) + gap && Math.abs(a.y - b.y) < clear(a, b, gap);
+};
 
 /** The plates that find a place, each at its own spot or lifted clear of those placed before it (none placed over another). */
 export function layoutPlates(plates: readonly PlateIn[], gap = 2, lifts = 4): PlateOut[] {
@@ -38,8 +49,9 @@ export function layoutPlates(plates: readonly PlateIn[], gap = 2, lifts = 4): Pl
     for (let k = 0; k <= lifts; k++) {
       const over = placed.find((q) => overlaps(at, q, gap));
       if (!over) break;
-      const above = over.y - PLATE_HEIGHT - gap; // the one it lay on, or under it where there is no going up
-      at.y = above >= (p.least ?? -Infinity) ? above : over.y + PLATE_HEIGHT + gap;
+      const by = clear(at, over, gap);
+      const above = over.y - by; // the one it lay on, or under it where there is no going up
+      at.y = above >= (p.least ?? -Infinity) ? above : over.y + by;
     }
     if (!p.keep && placed.some((q) => overlaps(at, q, gap))) continue;
     placed.push(at);
