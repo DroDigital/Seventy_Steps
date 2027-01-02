@@ -45,6 +45,7 @@ export interface LimbShow {
   out: number; // how much of it is out of the cloth, 0 to 1 (a little over as it comes)
   long: number; // its length for what is asked of it, of its own
   hand: number; // how much the hand it hangs by is at work, 0 to 1
+  up: number; // how far it has drawn itself back into the cloth, that nobody see it, 0 to 1
   fell: number; // seconds since it fell from him, -1 while it is his
 }
 
@@ -100,6 +101,8 @@ export const GREY = 0.5;
 const PULSE = { deep: 0.05, hertz: 0.3, waves: 1.3 } as const; // (hertz: a man's breath at rest)
 /** How quickly its length changes (1/s); of one that comes, the share of its way by which it has its thickness; and of one that has fallen, the seconds after which it shrivels. */
 const GROW = { quick: 5, thick: 0.7, slender: 0.34, withers: [0.9, 1.7] } as const;
+/** What is left of its length and of its girth when it has gone up his sleeve: a hand's breadth, as thin as a wrist, and the cuff falls over that. */
+const HID = { long: 0.07, thick: 0.5 } as const;
 const FALL = 9.81;
 /** How much of the hue of his lantern and of the lamps they take. A creature takes a fifth, and is its own colour beside a fire; his coat takes all of it: by that alone they looked laid over him. */
 const WARM = 0.7;
@@ -134,7 +137,7 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
     of, cut: cuts[k], state: createLimb(cuts[k].joints, of.nature.hidden), back: new Float32Array(3), lamp: 0, tight: new Float32Array(of.nature.hidden + 1).fill(1),
     frame: createFrame(of.nature.hidden, of.against.length + 1),
   }));
-  const shows = six.map((): LimbShow => ({ on: false, ahead: false, out: 0, long: 1, hand: 0, fell: -1 }));
+  const shows = six.map((): LimbShow => ({ on: false, ahead: false, out: 0, long: 1, hand: 0, up: 0, fell: -1 }));
   const asks = six.map((): LimbAsk => ({ aim: new THREE.Vector3(), hold: 0, by: new THREE.Vector3(0, 1, 0), round: 0, still: 0, calm: 0, reach: 1, sudden: 1, bow: 0, girth: 1 }));
   const dropped = six.map((of) => new Float32Array((of.nature.hidden + 1) * 3)); // where one that fell from him left him
   const thick = new Float32Array(six.length).fill(1);
@@ -249,12 +252,12 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
         if (!l.state.live) l.frame.long = show.long;
         ask(k, l, s, dt);
         const { long } = l.frame;
-        l.frame.long = Math.max(0.03, long * show.out);
+        l.frame.long = Math.max(0.03, long * show.out * (1 - (1 - HID.long) * show.up));
         stepLimb(l.state, l.of.nature, l.frame, l.cut.step, l.cut.radius, dt);
         l.frame.long = long;
         const [from, to] = GROW.withers;
         thick[k] = (GROW.slender + (1 - GROW.slender) * smooth(show.out / GROW.thick)) * smooth(show.out / 0.06) * (show.fell < 0 ? 1 : 1 - smooth((show.fell - from) / (to - from)));
-        lay(l, thick[k] * asks[k].girth);
+        lay(l, thick[k] * asks[k].girth * (1 - (1 - HID.thick) * show.up));
       });
       if (drawn.some((_, k) => onHim(k))) row(s.far ? 2 : 0, onHim, s);
       if (drawn.some((_, k) => inGlass(k))) row(AHEAD, inGlass, s);

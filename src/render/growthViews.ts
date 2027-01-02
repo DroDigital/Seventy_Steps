@@ -160,7 +160,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
     }
     const want = doing && talk !== null && !g.cutscene ? 1 : 0;
     shut = Math.min(1, Math.max(0, shut + (want ? now.dt / DONE_UP.in : -now.dt / DONE_UP.out)));
-    shy = stirs.hides(); // (...and now and then it is they that do it, of themselves: systems/limbs.ts)
+    shy = ease(shy, stirs.hides(), 8, now.dt); // (...and now and then it is they that do it, of themselves: systems/limbs.ts)
   }
 
   /** The lantern in the limb that has it; or on its hook, as it hung. */
@@ -225,6 +225,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
         [show.on, show.ahead, show.out, show.fell] = [l.flesh, !l.flesh && l.out > 0, l.out, l.fell];
         const sleeve = SLEEVE.includes(i as 0);
         show.hand = sleeve ? hand : 0;
+        show.up = i === 0 ? shy : 0; // (docs/OUTSIDENESS.md 7.3: "up his sleeve")
         const own = i === 0 && outsideStage(g) < 4 ? YOUNG : 1;
         const under = saddle && UNDER.includes(i as 3) ? 0.5 : 1;
         show.long = own * under * lengthFor(state.haste, state.tense, light, fold, show.hand);

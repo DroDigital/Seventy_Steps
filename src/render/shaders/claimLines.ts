@@ -33,7 +33,7 @@ uniform vec2 uNear; // how far off a limb begins to come in front of the clouds,
 uniform float uSolid; // how much of a body a thick one is: 0, and it is all light
 uniform vec3 uFront; // how far from the point, along its own body, it begins to be there: a front of light that runs in from the stars; how bright that is; and how fine the finest of its lines are that are there (0: its great limbs alone, 3: every hair)
 uniform vec3 uSparkHue; // ...and of what colour that front is
-uniform vec3 uBeat; // how far the smoke about the great ones has drifted, where the heart is in its beat (0..1), and how hard that beats
+uniform vec3 uBeat; // how far the smoke about the large ones has drifted, where the heart is in its beat (0..1), and how hard that beats
 uniform vec4 uSung[5]; // the last notes that were sung: how far in the light of each has come (from the point), which of the lines sing it (0..5), how bright it is, and how bright their stars are
 `;
 
@@ -192,7 +192,7 @@ void main() {
   if (here <= 0.0) discard;
   float r = dot(vOff, vOff);
   float own = pow(fract(vStar.y * 7.31), 4.0); // most are faint
-  float core = r < 0.6 ? 1.0 : r < 1.3 ? max(0.0, own * 1.7 - 1.1) : 0.0; // one pixel, and the great ones five
+  float core = r < 0.6 ? 1.0 : r < 1.3 ? max(0.0, own * 1.7 - 1.1) : 0.0; // one pixel, and the large ones five
   float glow = exp(-r * 0.5) * 0.16 * own;
   float looks = vStar.x * vStar.x;
   vec3 hue = mix(uFarHue * (0.3 + 0.35 * vStar.z), uStarHue, looks);

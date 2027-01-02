@@ -108,6 +108,7 @@ describe('the limbs on him as they stir (render/limbStirs.ts)', () => {
     expect(r.begun, 'for a tenth of a second nothing of it moves').toBeLessThan(0.05);
     if (r.spot) expect(r.done.tip.distanceTo(r.spot), 'it is where the thing is').toBeLessThan(kind === 'strike' ? 0.2 : 0.14);
     if (kind !== 'hide') expect(r.long, 'it is a limb, and never a stump').toBeGreaterThan(0.45);
+    else expect(r.long, 'it is up his sleeve, and nobody sees it').toBeLessThan(0.12);
     expect(r.quick, 'it goes, and does not leap').toBeLessThan(kind === 'strike' ? 0.5 : 0.25);
     const last = r.row.at(-1)!;
     expect(last.tip.distanceTo(r.row[0]!.tip), 'it hangs again about where it hung').toBeLessThan(0.45);
