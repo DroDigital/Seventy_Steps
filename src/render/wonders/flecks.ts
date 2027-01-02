@@ -63,21 +63,29 @@ void main() {
   float d = dot(vQ, vQ), a;
   if (d >= 1.0) discard;
   if (vForm.x < 0.5) a = exp(-d * 26.0) * 1.3 + 0.3 * (1.0 - d) * (1.0 - d) * (1.0 - d);
-  else if (vForm.x < 1.5) { // rays from one point, that lengthen and shorten
+  else if (vForm.x < 1.5) { // a tongue of flame upon one point, that lengthens, shortens and licks to one side; thin rays out of its foot, and a breath of light about it
     vec2 q = vQ + vec2(0.0, 0.7);
-    float r = length(q), way = atan(q.x, q.y);
-    float ray = pow(0.5 + 0.5 * cos(way * 9.0 + vForm.y * 20.0 + 0.6 * sin(uTime * 7.0 + vForm.y * 50.0)), 3.0);
-    float reach = 0.5 + 0.7 * grain(vec2(way * 3.0 + vForm.y * 30.0, uTime * 6.0));
-    a = exp(-r * r * 22.0) * 1.5 + (0.25 + 0.75 * ray) * smoothstep(reach, 0.0, r) * smoothstep(1.5, 0.6, abs(way)) * 0.75 + 0.12 * (1.0 - d);
+    float r = length(q), way = atan(q.x, q.y), own = vForm.y * 50.0;
+    float high = 0.75 + 0.8 * grain(vec2(own, uTime * 5.0)), up = q.y / high;
+    float side = q.x - (0.2 * sin(q.y * 4.5 - uTime * 8.0 + own) + 0.12 * sin(uTime * 2.3 + own * 1.7)) * q.y * q.y;
+    float wide = 0.3 * sqrt(max(0.0, 1.0 - up)) * smoothstep(-0.2, 0.25, q.y);
+    float tongue = smoothstep(wide, wide * 0.25, abs(side)) * smoothstep(1.0, 0.75, up) * step(-0.2, q.y);
+    float ray = pow(0.5 + 0.5 * cos(way * 9.0 + own * 0.4 + 0.6 * sin(uTime * 7.0 + own)), 4.0) * smoothstep(0.85, 0.1, r) * smoothstep(1.7, 0.8, abs(way));
+    a = 0.9 * tongue * (1.15 - 0.55 * up) + 0.3 * ray + 0.45 * exp(-r * r * 20.0) + 0.1 * (1.0 - d) * (1.0 - d);
   } else {
     vec2 p = vQ * 3.2 + vForm.y * 40.0;
     float w = grain(p + uTime * 0.25) - grain(p * 1.7 - uTime * 0.2);
     a = (0.16 + 0.95 * smoothstep(0.22, 0.0, abs(w))) * (1.0 - d) * (1.0 - d) * (0.55 + 0.9 * grain(p * 3.0 + vec2(uTime * 0.7, 0.0)));
   }
   vec3 c = vLight * a;
+  if (vForm.x > 0.5 && vForm.x < 1.5) { // (its hue is not the same out along it, nor to one side and the other)
+    float most = max(vLight.r, max(vLight.g, vLight.b)), out_ = smoothstep(0.1, 1.1, length(vQ + vec2(0.0, 0.7)));
+    vec3 turned = mix(vLight.brg, vLight.gbr, 0.5 + 0.5 * sin(vQ.x * 3.0 + uTime * 1.1 + vForm.y * 30.0));
+    c = mix(c, a * mix(turned, vec3(most), 0.35), out_ * 0.6);
+  }
   float most = max(c.r, max(c.g, c.b));
   if (most < 0.004) discard;
-  c = mix(c, vec3(most), 0.45 * smoothstep(0.7, 1.6, most)); // (white where it burns)
+  c = mix(c, vec3(most), 0.35 * smoothstep(0.8, 1.7, most)); // (white where it burns)
   if (vForm.x < 1.5) c *= softShare(vMetres);
   gl_FragColor = vec4(keepWhole(vec3(0.0), c, 0.0), 1.0);
   float at = gl_FragCoord.z;

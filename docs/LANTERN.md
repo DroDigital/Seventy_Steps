@@ -84,6 +84,22 @@ that this investigator has come to know, one after another, its tank running dow
 only so much of the page's light that its dark side can be read. Every page shows it from its first picture on as it has come to burn (`settleLantern` in `render/lanternView.ts`), and goes by its own time (`clock` in
 `render/lanternBody.ts`); one that keeps still (Reduced motion) shows only that picture, and the hood's page then has the hood down.
 
+### On his coat
+
+The author, 2026-12-31: "Please ensure the lantern does not clip through the character's coat, potentially by implementing cloth collision detection. However, the lantern must remain stable and avoid erratic
+movement or glitches during walking, sprinting, or other actions, while still maintaining realistic swinging physics. Ensure it's also seen in the pause menu."
+
+It hung in his coat, not on it: 5 to 7 cm of its brass stood in the skirt in nearly every picture, one guard tube and half its handle out of sight. All that stopped the pendulum was an angle, and the cloth had never heard of it.
+
+- **One way, so that nothing trembles.** Two things that push each other shake. Here each gives way only to what comes before it: his pose, then the lantern, then the cloth, then the cloth as it is drawn. The coat never moves the lantern.
+- **The lantern** (`render/lanternSwing.ts`) is a weight on a chain that may hang any way at all, in a frame that turns with his hips. It leans on his left leg with the wool over it (`render/legBulk.ts`, `legsNow.ts`; the numbers are
+  `LANTERN_LEANS`) as on something thick: a firm spring that takes all its haste, so it neither knocks nor bounces. In a roll it is swept aside before the ground is there, where it used to be thrown over in one picture.
+- **The coat** (`render/coatCloth.ts` `layUnder`) keeps its nodes out from under the hollow that the lantern presses (`render/lanternBulk.ts`): its own outline, widened to a curve, because wool does not close about a thing.
+  Between its nodes the wool stands up to 2 cm out from them, so every point of the skirt is put out of the same hollow once more as it is drawn (`hollowed` in `shaders/looseCoat.ts`), its lining a little further, his breeches under it further still.
+  How the lantern hangs is in the first three texels of his joints' texture (`figureBones.ts`).
+- **His coat stays shut in front** (`COAT.shut`): the hollow takes the width of its cloth from the left front's edge, and a gust then opened him. As he stands the two edges lie at least 14 mm one over the other; as he goes, strikes or sits they are free.
+- **On the pages** (`render/showpieces.ts` `hung`) he has the same pendulum, cloth and press, worked after the page has turned him: the lantern swings as the reader turns him about, and lies on his coat from the first picture on.
+
 ## The flame
 
 A closed lantern's flame is hot gas in a jar. The glass keeps the wind itself off it. It leans *into* the lantern's own hurry, because the
@@ -236,6 +252,7 @@ How it sounds: docs/SOUND.md, "The lantern and its oils".
   after; the Haunter's law; saves old and new; new game plus; the four languages.
 - `tests/lanternFire.test.ts`: the fire at rest, hurried, blown on, starved, put out and lit again.
 - `tests/lanternBody.test.ts`, `lanternDrive`: the file whole; its programs given all they ask for; the driver from picture to picture; the shutter; the pour; what rises out of it.
+- `tests/lanternCoat.test.ts`: the lantern on his coat, in the running simulation and on a page: never in the cloth, never a jerk, still when he is, the same at any rate of pictures, his front closed in any wind (`lanternOnCoat.ts` is its gauge).
 - `tests/lanternGlow.test.ts`, `lanternLightWebGL` (the world's shader itself, measured as a graphics card draws it): the light of each oil; how each runs out, with no line or edge to it; the shadows of the brass and the legs; the procession.
 - `tests/lanternSounds.test.ts`: each sound on the frame of its picture.
 - `tests/searFx.test.ts`: what petrol's light does to a foe's skin.
