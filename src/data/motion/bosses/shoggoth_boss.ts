@@ -19,13 +19,16 @@ const heaved = (x: number, y: number, z: number, more: Partial<MotionStroke> = {
   ];
 };
 
-/** A feeler that was cut is rolled in to the body by all its joints (`x`, `y`, `z`), and the side it grows from is drawn in and heaved away after it. */
-const rolledIn = (n: string, [x, y, z]: MotionStroke['turn'], [u, v, w]: MotionStroke['turn']): MotionWince => ({
-  at: new RegExp(`^pod[LR]${n}$`), over: 1.3,
+/**
+ * A feeler that was cut is rolled in to the body by all its joints (`x`, `y`, `z`). It is a bud of that side of it: the side comes up under
+ * the place like a boil, and holds the root of it; and the hill goes as `goes` has it, by where that is.
+ */
+const rolledIn = (n: string, [x, y, z]: MotionStroke['turn'], goes: readonly MotionStroke[], over = 1.3): MotionWince => ({
+  at: new RegExp(`^pod[LR]${n}$`), over,
   does: [
     { bones: new RegExp(`^pod[LR]${n}_\\d$`), turn: [x, y, z], hold: 0.35, late: 0.02 },
-    { bones: /^flank(L|R|FL|FR)$/, turn: [0, 16, -10], hold: 0.3 },
-    ...heaved(u, v, w, { hold: 0.3 }),
+    { bones: /^flank(L|R|FL|FR)$/, turn: [0, 10, -4], size: [0.24, 0.16, 0.24], to: 0.88, hold: 0.6 },
+    ...goes,
   ],
 });
 
@@ -39,7 +42,7 @@ export const MOTION: Motion = {
     { bones: /^crest[LR]$/, deg: 2.8, every: 4.8, late: 0 },
     { bones: /^pod[LR]\d_\d$/, deg: 3.6, every: 4, late: 0.15, deeper: 1.1, still: 0.2 },
   ],
-  swells: [{ bones: /^(belly|core|chest|crown|crest[LR]|flank(L|R|FL|FR)|skirt[FBLR])$/, much: 0.055, every: 4.6, late: 0.17 }],
+  swells: [{ bones: /^(belly|core|chest|crown|crest[LR]|flank(L|R|FL|FR)|skirt[FBLR])$/, much: 0.075, every: 4.6, late: 0.17 }],
   lean: { start: -0.8, pace: 6, most: 13 }, // (its foot goes first, and the hill of it is left behind, and comes after, and rides on over it as it stops)
   soft: [
     { bones: /^core$/, hz: 0.8, damp: 0.16, share: 0.26, most: 6 }, // (the hill swings on over its foot when that has stopped)
@@ -87,6 +90,7 @@ export const MOTION: Motion = {
         { bones: /^eye\d*[0369]$/, turn: [0, 0, 0], size: [0.3, 0.3, 0.3], side: 'own', beats: 5, hold: 0.7 }, { bones: /^eye\d*[147]$/, turn: [0, 0, 0], size: [0.3, 0.3, 0.3], side: 'own', beats: 4, from: 0.06, hold: 0.7 },
         { bones: /^eye\d*[258]$/, turn: [0, 0, 0], size: [0.3, 0.3, 0.3], side: 'own', beats: 4.5, from: 0.12, hold: 0.7 }, { bones: /^mawLip[UD]$/, turn: [7, 0, 0], side: 'own', beats: 3.5, hold: 0.7 },
       ] },
+      { from: 68, to: 160, loose: true, does: [{ bones: /^mawThroat$/, turn: [0, 0, 0], size: [-0.93, -0.93, -0.93], side: 'own', hold: 0.75 }] }, // (its throat is drawn in behind the lip: run so far open, it came out through the roof of the mouth)
       { from: 118, to: 158, does: [{ bones: /^core$/, turn: [-9, 0, 0], side: 'own', hold: 0.2 }] }, // (it holds itself back to stop, or the front of it would go into the floor)
       { from: 146, to: 173, does: [{ bones: /^core$/, turn: [0, -10, 11], side: 'own', beats: 1 }, { bones: /^flank(L|R|FL|FR)$/, turn: [0, 0, 10], side: 'pair', beats: 2.5 }] },
     ],
@@ -117,6 +121,7 @@ export const MOTION: Motion = {
       { from: 256, to: 324, does: [...heaved(0, 12, 16, { side: 'own', beats: 2 }), { bones: /^flank[LR]$/, turn: [0, 12, 14], side: 'pair', beats: 4 }] }, // (its cry, as in the fight)
     ],
     death: [
+      { from: 0, to: 26, does: [shaped({ maw: 0.6, mouths: 0.8 }, { hold: 0.35 }), { bones: /^mawThroat$/, turn: [0, 0, 0], size: [-0.6, -0.6, -0.6], side: 'own', hold: 0.5 }, ...heaved(-9, 0, 0, { side: 'own', hold: 0.2 }), { bones: /^eye\d+$/, turn: [0, 0, 0], size: [0.35, 0.35, 0.35], side: 'own', hold: 0.3 }] }, // (every mouth it has is open, and every eye, as the blow goes home)
       { from: 2, to: 40, does: heaved(0, 12, 16, { side: 'own', beats: 1 }) },
       { from: 50, to: 79, does: [{ bones: /^flank(L|R|FL|FR)$/, turn: [0, 0, 7], side: 'pair', beats: 2 }] }, // (what is left of it quakes, and lies)
     ],
@@ -146,9 +151,32 @@ export const MOTION: Motion = {
         { bones: /^core$/, turn: [0, 0, 4], beats: 3, from: 0.15 },
         ...putOut(), // (and the eyes in it go out, and form again)
       ] },
-      rolledIn('0', [-8, 0, 12], [-14, 0, 12]), // (the crests are up at its top: they are snatched back over it)
-      rolledIn('[12]', [6, -12, 0], [-9, 12, 12]), // (those in front, in upon it)
-      rolledIn('[345]', [0, 12, 8], [5, -12, 20]), // (and those of its sides, back)
+      rolledIn('0', [-8, 0, 12], [ // the crests are up at its top: that shoulder of it is pulled down out of sight, and the other stands up over it
+        ...heaved(-12, 0, -22, { hold: 0.35 }),
+        { bones: /^crest[LR]$/, turn: [0, 0, -12], size: [-0.16, -0.26, -0.16], from: 0.03, hold: 0.45 },
+        { bones: /^crest[LR]$/, turn: [0, 0, 0], size: [0.16, 0.3, 0.16], side: 'far', from: 0.1, hold: 0.4 },
+      ]),
+      rolledIn('1', [6, -12, 0], [ // those in front it goes down over, as it goes down over what it eats
+        ...heaved(30, -6, 0, { to: 0.9, hold: 0.4 }),
+        { bones: /^(belly|skirtF)$/, turn: [0, 0, 0], size: [0.1, 0, 0.14], side: 'own', from: 0.1, to: 0.9, hold: 0.35 },
+      ]),
+      rolledIn('2', [6, -12, 0], [ // or rears back from, the lap of its foot drawn in, and falls forward again
+        ...heaved(-28, 8, 4, { to: 0.66, hold: 0.4 }),
+        ...heaved(14, 0, 0, { side: 'own', from: 0.6, to: 1, hold: 0.1 }),
+        { bones: /^skirtF$/, turn: [0, 16, 0], from: 0.05, to: 0.7, hold: 0.3 },
+      ]),
+      rolledIn('3', [0, 12, 8], [ // and those of its sides: it slumps over the other way, and runs out under that
+        ...heaved(0, 0, 34, { to: 0.92, hold: 0.42 }),
+        { bones: /^flank(L|R|FL|FR)$/, turn: [0, 0, 0], size: [0.18, -0.1, 0.18], side: 'far', from: 0.08, to: 0.92, hold: 0.35 },
+      ]),
+      rolledIn('4', [0, 12, 8], [ // or comes round to the place with all its eyes
+        ...heaved(4, 40, -12, { to: 0.94, hold: 0.45 }),
+      ], 1.45),
+      rolledIn('5', [0, 12, 8], [ // or sinks on its foot round it, and boils, and every mouth of it cries out
+        { bones: /^(core|chest)$/, turn: [0, 0, 0], size: [0.1, -0.16, 0.1], side: 'own', to: 0.9, hold: 0.4 },
+        ...heaved(6, -14, -14, { to: 0.9, hold: 0.35 }),
+        shaped({ pustules: 0.7, mouths: 0.9 }, { from: 0.06, to: 0.85, hold: 0.25 }),
+      ]),
     ],
   },
   habits: [ // it is never one shape for long: a side of it swells out and sinks in again, the top of it is heaved up and comes round, a few of its feelers feel about them, and the eyes in it roll
