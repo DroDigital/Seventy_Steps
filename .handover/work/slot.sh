@@ -6,6 +6,7 @@ free_mb() {  # what the shells' own memory group has left (its limit is under th
 # slot.sh <command...>: runs a command that opens a browser; at most two such at once on this machine
 L=/tmp/claude-0/s/094454384426/scratchpad/work
 while true; do
+  if [ -f "$L/galjobs/$$.done" ]; then cat "$L/galjobs/$$.done"; exit 0; fi  # another browser of gallery.mjs has carried out this order meanwhile
   for n in 1 2; do
     exec 9>"$L/browser$n.lock"
     if flock -n 9; then

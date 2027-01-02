@@ -162,9 +162,10 @@ How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CRE
 and colours "repainted" told above this are the baked page's.
 
 The painter makes only the embers in the torch's wrapped head, orange and lit of themselves, which smoulder whatever light there is. Body, spear and haft are
-the generator's: the robe and the turban one dull dark grey, the robe edged in rust, the arms grey, the face a warmer tan. The spear's iron is no longer
+the generator's: the robe and the turban one dull dark grey, the robe edged in rust, the skin grey. The spear's iron is no longer
 darkened. No eye light is given to him in `src/data/eyeLights.ts`; the white points in his eyes are the picture's.
 
 Since 2027-01-02 the turban's own cloth lies closed over both its humps, which had come as dark hollows in brown rims. The mouth was made open, a small black
-hole; the picture draws each corner of it on by half into the cheek, and a line from cheek to cheek, tried too, looked like a cut and was left. Seen and left: by the lantern his face is duller than the old page had it. There is a small dark scratch low on the
+hole; the picture draws each corner of it on by half into the cheek, and a line from cheek to cheek, tried too, looked like a cut and was left. His face had
+come a healthy tan over a neck, arms and shins that are grey, and by a lantern duller than they: it has their grey, and their light. Seen and left: there is a small dark scratch low on the
 robe's back.

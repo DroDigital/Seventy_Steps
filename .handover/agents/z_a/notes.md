@@ -10,3 +10,4 @@
 - sheets' last sections set right for all five. gyaa placed 09:30.
 - left: game photographs (shoot1.log: deep_one, eldritch, dagon; shoot2.log: tritons, gyaa), then held7.
 --- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
+- deep_one + eldritch photographed 10:01-10:03, good (gills red both sides, pupils black); released from held7

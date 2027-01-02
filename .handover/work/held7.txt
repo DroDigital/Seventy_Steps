@@ -1,5 +1,3 @@
-deep_one
-deep_one_eldritch
 dagon_priest
 tritons
 gyaa_yothn
@@ -9,9 +7,6 @@ flying_polyp_boss
 nyarlathotep_eldritch
 the_outsider
 cats_of_ulthar
-venusian_man_lizard
-man_of_leng
-martense_degenerate
 simon_orne
 nug
 bokrug
