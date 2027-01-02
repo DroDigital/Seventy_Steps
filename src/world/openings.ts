@@ -7,7 +7,7 @@
 
 import { THRESHOLD } from '../data/fogs';
 import { HALL_VAULTS } from '../data/hallVaults';
-import { DUNGEON } from '../data/tuning';
+import { DUNGEON, SLUMBER } from '../data/tuning';
 import { floorRange, kitOfRoom, type DungeonLayout, type RoomLayout } from './dungeonKit';
 import { dungeonRoomAt } from './terrain';
 import { DIRS } from './worldMap';
@@ -87,8 +87,18 @@ export function shareAt(metres: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** How much of the mist of a place that hangs in the gulf there is at a point of it (2027-01-02): all of it on the way down, and none a pace out past the parapets, where there is nothing for it to lie on. */
+export function gulfShare(r: RoomLayout, x: number, z: number): number {
+  const [whole, gone] = SLUMBER.gulf.lane;
+  let off = 0; // how far out it lies toward a side that nothing is beyond
+  for (const side of ['n', 'e', 's', 'w'] as const) if (!r.doors.includes(side)) off = Math.max(off, (x - r.x) * DIRS[side].x + (z - r.z) * DIRS[side].z);
+  const t = Math.min(1, Math.max(0, (gone - off) / (gone - (r.def.kind === 'stair' ? whole : (whole + gone) / 2))));
+  return t * t * (3 - 2 * t);
+}
+
 /** How far under its roof a point of room `r` is, by the shortest way through the doors. */
 export function shareWithin(d: DungeonLayout, r: RoomLayout, x: number, z: number): number {
+  if (r.def.gulf) return gulfShare(r, x, z);
   let near = Infinity;
   for (const o of inletsOf(d).get(r) ?? []) near = Math.min(near, o.come + fromOpening(o, x, z));
   return shareAt(near);
