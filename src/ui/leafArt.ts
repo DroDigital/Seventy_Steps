@@ -175,9 +175,8 @@ function build(host: HTMLElement, a: LeafArt): HTMLElement {
     case 'beast': {
       let seen = false;
       const draw = (ctx: CanvasRenderingContext2D, w: number, h: number, time: number, turned = 0): boolean => {
-        let there = false; // (in the small picture, while its own are read: of one not met yet no more is to be seen for that)
-        const drawn = paintBeast(ctx, a.key, w, h, { time, turned, still: reducedMotion(), dark: a.dark, meanwhile: () => (there = true) });
-        if ((drawn || there) && a.dark) shade(ctx, w, h);
+        const drawn = paintBeast(ctx, a.key, w, h, { time, turned, still: reducedMotion(), dark: a.dark });
+        if (drawn && a.dark) shade(ctx, w, h);
         if (drawn && !seen && !reducedMotion()) ctx.canvas.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); // (it had to be read first)
         seen ||= drawn;
         return drawn;
