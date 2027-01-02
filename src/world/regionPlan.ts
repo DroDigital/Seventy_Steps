@@ -36,11 +36,14 @@ import type { TraderSpot } from '../data/traders';
 import { nearestRoad, placeFillers, roadside, scatterBiome } from './planFill';
 import { makeProp, worldColliders, type Prop } from './props';
 import { thickets } from './thickets';
+import { keepSights, planGroves } from './groves';
 import { layTowns } from './townPlan';
 import { civicsLaid, type CivicSite } from './civics';
 import { MAZE_HALF } from './poiPlan';
 import { poisOf } from '../data/pois';
 import { hillOver } from './moundHill';
+import { deadenHeath } from './deadHeath';
+import { layNurseLogs } from './deadwood';
 import { apartHouses, apartMarks, clearDoors, clearHills, clearTrunks } from './tidyProps';
 import { padDistance } from './sitePads';
 import { addedFoes, applyProps, applySpawn } from './edits/editApply';
@@ -172,7 +175,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   const ways = planWays(region, props, (x, z) => offSites(x, z, 1.5) && spawns.every((s) => Math.hypot(s.at.x - x, s.at.z - z) > 3));
   const open = (x: number, z: number): boolean => offSites(x, z, 3) && !inHarbourWay(x, z, 2) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + 3)); // no secret, nor its guard, chest or walls, on a site's ground or a court's trail
   const monuments = planMonuments(region, { roads, features, ways, props }, props, spawns); // the realm's monuments find their ground and are raised, once all else is laid (monumentPlan.ts)
-  planScenes(region, { roads, features, ways, props }, props, spawns, open); // and the secrets' scenes, each at its own spot (scenePlan.ts)
+  const scenes = planScenes(region, { roads, features, ways, props }, props, spawns, open); // and the secrets' scenes, each at its own spot (scenePlan.ts)
   const pois = planPois(region, features, props, spawns, undefined, open); // after everything, on streams of its own: nothing earlier moves
   for (const site of pois.sites) if (site.def.maze) for (let i = props.length - 1; i >= 0; i--) if (Math.abs(props[i]!.x - site.x) < MAZE_HALF + 2 && Math.abs(props[i]!.z - site.z) < MAZE_HALF + 2) props.splice(i, 1); // nothing of the land stands in a maze's passages (2026-11-28: a rock shut one)
   props.push(...pois.props);
@@ -182,12 +185,22 @@ function buildPlan(region: RegionDef): RegionPlan {
   clearHouses(props); // (2026-11-27: no tree or rock left standing in a house's walls or wing, the wings now known)
   clearTrunks(props); // (2026-11-27: no trunk through a trunk, a headstone, a fence or a hedge)
   apartMarks(props); // (2026-11-28: no lamp a step from another, no mark in a rock: tidyProps.ts)
-  clearDoors(props, w.dungeons.flatMap((d) => (d.layout.region === region.id ? d.layout.doors.filter((o) => !o.b) : []))); // (2026-12-23: nothing the land scattered stands across a dungeon's way in)
+  const mouths = w.dungeons.flatMap((d) => (d.layout.region === region.id ? d.layout.doors.filter((o) => !o.b) : []));
+  clearDoors(props, mouths); // (2026-12-23: nothing the land scattered stands across a dungeon's way in)
   clearHills(props, (x, z) => hillOver(w.dungeons, x, z)); // nor in the flank of the hill over it
   settleSpawns(region, props, spawns); // (round 110: a foe in a wall, a house's wing among them, is moved out, or left out where no place is near)
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
   thinLand(region, spawns); // (2026-12-25: and where the land's posts crowd each other, or a place's guard, some are left out: nothing else moves)
   const shutIns = planShutIns(region, props, spawns); // (2026-12-27: and the houses somebody is shut up in, their way in cleared and the posts about it given up)
+  layNurseLogs(region.id, props, roads, (x, z, m) => open(x, z) && offSites(x, z, m) && spawns.every((s) => Math.hypot(s.at.x - x, s.at.z - z) > m + 2.5) && features.every((f) => f.kind === 'grove' || Math.hypot(f.x - x, f.z - z) > f.r + 2)); // (2027-01-01: great trunks long down, by Vermont's roads)
+  const planted = planGroves(region, { props, spawns, roads, sites: pois.sites, doors: mouths, found: [ // (2027-01-01: and a planted realm's groves, last of all, on a stream of their own: nothing else has moved by them)
+    ...towns.map((t) => ({ x: t.x, z: t.z, r: t.radius + 3 })), ...features.map((f) => ({ x: f.x, z: f.z, r: f.r + 3 })), ...pois.sites.map((s) => ({ x: s.x, z: s.z, r: Math.min(s.r, 14) + 4 })),
+    ...traders.map((t) => ({ x: t.x, z: t.z, r: 7 })), ...shutIns.map((s) => ({ x: s.house.x, z: s.house.z, r: 14 })), ...scenes.map((s) => ({ x: s.x, z: s.z, r: s.radius + 4 })),
+    ...monuments.map((m) => ({ x: m.x, z: m.z, r: m.radius + 4 })), ...monuments.flatMap((m) => m.path ?? []).map((s) => ({ x: (s.a.x + s.b.x) / 2, z: (s.a.z + s.b.z) / 2, r: Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z) / 2 + 2 })),
+  ], open: (x, z, m) => roadClear(x, z, m) && offSites(x, z, m) && !inHarbourWay(x, z, m) && landings.every((s) => segmentDistance(x, z, s.a, s.b) > s.width / 2 + m) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + m)) && hillOver(w.dungeons, x, z) <= 0 });
+  props.push(...planted);
+  keepSights(props, planted, pois.sites, shutIns, mouths); // (2027-01-02: none of them before a lit door, a dungeon's way in, or what somebody sends one for: groves.ts)
+  deadenHeath(region.id, props); // (2026-12-31: the trees about the Colour's well, those of the groves among them)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders, shutIns);
   layPaths(plan.segs, monuments.flatMap((m) => m.path ?? [])); // the path from the nearest road to each monument's front
   layPaths(plan.segs, landings); // and from a town's street to its harbour
@@ -326,4 +339,18 @@ export function roadShare(segs: readonly RoadSeg[] | undefined, x: number, z: nu
 function nearSegment(x: number, z: number, a: XZ, b: XZ, reach: number): boolean {
   return x >= Math.min(a.x, b.x) - reach && x <= Math.max(a.x, b.x) + reach &&
     z >= Math.min(a.z, b.z) - reach && z <= Math.max(a.z, b.z) + reach;
+}
+
+/**
+ * How far the middle of a road is from (x, z), as a cart road's vertices tell it (2027-01-01; render/shaders/cartRoad.ts): 1 upon it, 0 at `reach` and past it.
+ * From a road of another breadth it is so told that the road's edge, `half` from the middle of this realm's own, lies where it does lie.
+ */
+export function roadWay(segs: readonly RoadSeg[] | undefined, x: number, z: number, half: number, reach: number): number {
+  let way = 0;
+  for (const s of segs ?? []) {
+    const wider = s.width / 2 - half;
+    if (!nearSegment(x, z, s.a, s.b, reach + wider)) continue;
+    way = Math.max(way, 1 - Math.max(0, segmentDistance(x, z, s.a, s.b) - wider) / reach);
+  }
+  return Math.min(1, way);
 }

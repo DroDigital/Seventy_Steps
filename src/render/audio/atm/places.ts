@@ -133,6 +133,7 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
       for (const t of z.sound.things ?? []) if (!held(t)) fetchSet(t.id, seconds);
       for (const t of z.sound.spots ?? []) fetchSet(t.id, seconds);
       for (const h of z.sound.haunts ?? []) fetchSet(h.id, seconds);
+      for (const id of z.sound.shown ?? []) fetchSet(id, seconds);
       for (const s of furnished()) fetchSet(s.id, seconds);
       fetchSet(answer.setFor(z.sound.matter), seconds);
     }

@@ -11,7 +11,7 @@ import type { Entity } from '../core/ecs';
 import { REALITY, WORLD } from '../data/tuning';
 import { WADING } from '../data/waterTuning';
 import type { Game } from '../systems/components';
-import { inlandWater } from '../world/inlandWater';
+import { standingWater } from '../world/marsh';
 import { inDungeon } from '../world/terrain';
 import { MODEL_STEPS, stepReader, type ModelStep } from './models/modelSteps';
 import { addRipple } from './seaRipples';
@@ -21,7 +21,7 @@ export function waterOver(g: Game, x: number, z: number): number | null {
   const f = g.reality.floodAt;
   if (f && g.reality.flood > 0.01 && Math.hypot(x - f.x, z - f.z) < f.radius + 2) return f.y - 0.1 + REALITY.floodDepth * g.reality.flood;
   if (!g.overworld || inDungeon(x, z)) return null; // (a dungeon's floor is dry to them, however deep it lies)
-  return inlandWater(x, z) ?? WORLD.seaLevel;
+  return standingWater(x, z) ?? WORLD.seaLevel;
 }
 
 export interface Wading {
