@@ -92,7 +92,7 @@ export async function createModelTiles(): Promise<ModelTiles | null> {
         worldUniforms.uCamPos.value.copy(camera.position);
         renderer.render(scene, camera);
         c.ctx.drawImage(renderer.domElement, 0, 0);
-        c.caption.textContent = `model · ${c.player.state.clip} · ${c.model.lods[0].tris} triangles`;
+        c.caption.textContent = `model · ${c.player.state.clip} · ${c.model.lods[0]?.tris ?? 0} triangles`;
       }
     },
   };

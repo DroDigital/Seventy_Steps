@@ -57,12 +57,10 @@ NEAR = 6  # places of the nearest level a place of a further one goes by
 
 
 def sampled(meta, b, clip, frame, rest):
-    """A clip at a frame, as src/render/models/modelPose.ts has it: each bone's matrix, rest point to where it is (B, 3, 4)."""
+    """A clip at a frame, as src/render/models/modelPose.ts has it: each bone's matrix, rest point to where it is (B, 3, 4), and each morph's weight."""
     n = len(rest)
-    rot, pos, scl = np.tile([0.0, 0.0, 0.0, 1.0], (n, 1)), np.zeros((n, 3)), np.ones((n, 3))
+    rot, pos, scl, soft = np.tile([0.0, 0.0, 0.0, 1.0], (n, 1)), np.zeros((n, 3)), np.ones((n, 3)), np.zeros(len(meta.get('morphs', ())))
     for t in clip['tracks']:
-        if t['kind'] == 'morph':
-            continue
         wide = s7m.WIDE[t['kind']]
         times = np.frombuffer(b, '<u2', t['keys'], t['times'])
         v = np.frombuffer(b, '<i2', t['keys'] * wide, t['values']).reshape(-1, wide).astype(float)
@@ -73,6 +71,8 @@ def sampled(meta, b, clip, frame, rest):
         if t['kind'] == 'rot':
             q = v[lo] + (np.sign(v[lo] @ v[hi] + 1e-9) * v[hi] - v[lo]) * k
             rot[t['bone']] = q / max(np.linalg.norm(q), 1e-9)
+        elif t['kind'] == 'morph':
+            soft[t['bone']] = float(v[lo, 0] + (v[hi, 0] - v[lo, 0]) * k) * t['scale'] / 32767.0
         else:
             (pos if t['kind'] == 'pos' else scl)[t['bone']] = (v[lo] + (v[hi] - v[lo]) * k) * t['scale'] / 32767.0
     x, y, z, w = rot.T
@@ -85,17 +85,27 @@ def sampled(meta, b, clip, frame, rest):
         at[i] = rest[i] + pos[i] if p < 0 else at[p] + ways[p] @ (rest[i] - rest[p] + pos[i])
         out[i, :, :3] = ways[i] * scl[i]
         out[i, :, 3] = at[i] - out[i, :, :3] @ rest[i]
-    return out
+    return out, soft
 
 
 def poses(meta, blob):
-    """The bones' matrices at every look at every clip (K, B, 3, 4)."""
+    """The bones' matrices at every look at every clip (K, B, 3, 4), and the morphs' weights (K, M)."""
     b, out = bytes(blob), []
     rest = np.array([bone['at'] for bone in meta['bones']], float)
     for clip in meta['clips']:
         looks = int(np.clip(round(clip['frames'] / EVERY), 3, 12))
         out += [sampled(meta, b, clip, clip['frames'] * (i + 0.5) / looks, rest) for i in range(looks)]
-    return np.array(out, np.float32)
+    return np.array([ways for ways, _ in out], np.float32), np.array([soft for _, soft in out], np.float32)
+
+
+def offsets(meta, blob):
+    """What each morph moves each corner of the nearest level by, as src/render/models/modelMorphs.ts has it (M, V, 3)."""
+    b, verts = bytes(blob), meta['lods'][0]['verts']
+    out = np.zeros((len(meta.get('morphs', ())), verts, 3))
+    for to, morph in zip(out, meta.get('morphs', ())):
+        l = morph['lods'][0]
+        to[np.frombuffer(b, '<u2' if verts < 65536 else '<u4', l['n'], l['idx'])] = np.frombuffer(b, '<i2', l['n'] * 3, l['d']).reshape(-1, 3) * (l['scale'] / 32767.0)
+    return out
 
 
 def _spring(c, i, j, n):
@@ -119,10 +129,10 @@ def ends(meta, was, area):
 class Skin:
     """A level's places, each once however many corners lie there; the edges between them; and what lies on what."""
 
-    def __init__(self, lod, height, bones):
+    def __init__(self, lod, height, bones, soft):
         pos = np.asarray(lod['pos'], float)
         _, first, of = np.unique(np.round(pos / (2e-5 * height)).astype(np.int64), axis=0, return_index=True, return_inverse=True)
-        self.of, self.p, self.height = of.reshape(-1), pos[first], height
+        self.of, self.p, self.height, self.soft = of.reshape(-1), pos[first], height, soft[:, first].astype(np.float32)
         self.was = np.zeros((len(first), bones))
         np.add.at(self.was, (np.repeat(np.arange(len(first)), 4), np.asarray(lod['bi'], int)[first].reshape(-1)), np.asarray(lod['bw'], float)[first].reshape(-1))
         self.was /= self.was.sum(1, keepdims=True)
@@ -167,20 +177,26 @@ class Skin:
         self.held = np.unique(j[rides & ~small[self.piece[i]]])  # places of the skin that stay with a large stiff piece
         self.glued = np.stack([i[lies], j[lies]], 1)
 
-    def drawn(self, weights, ways):
-        """How many times each edge is drawn out in the pose that draws it furthest, and which pose that is."""
-        k = len(ways)
+    def drawn(self, weights, looks):
+        """How many times each edge is drawn out by the bones in the pose that draws it furthest, and which pose that is. What a morph has drawn out already is
+        not the bones' doing, and what one has put away is not seen."""
+        ways, much = looks
+        k, e = len(ways), self.edges
         m = (weights.astype(np.float32) @ ways.transpose(1, 0, 2, 3).reshape(ways.shape[1], -1)).reshape(len(weights), k, 3, 4)
-        h = np.concatenate([self.p, np.ones((len(self.p), 1))], 1).astype(np.float32)
-        at = np.einsum('vkrc,vc->vkr', m, h)
-        fine, out, which = FINE * self.height, np.empty(len(self.edges)), np.empty(len(self.edges), int)
-        for s in range(0, len(self.edges), 20000):
-            e = self.edges[s:s + 20000]
-            long = np.linalg.norm(at[e[:, 0]] - at[e[:, 1]], axis=2)
-            long[(at[e[:, 0], :, 1] < UNDER * self.height) & (at[e[:, 1], :, 1] < UNDER * self.height)] = 0.0
+        fine, out, which = FINE * self.height, np.empty(len(e)), np.empty(len(e), int)
+        shape = self.p[:, None].astype(np.float32) + np.einsum('km,mvc->vkc', much, self.soft)
+        at = np.einsum('vkrc,vkc->vkr', m[..., :3], shape) + m[..., 3]
+        for s in range(0, len(e), 20000):
+            i, j = e[s:s + 20000].T
+            long = np.linalg.norm(at[i] - at[j], axis=2)
+            long[(at[i, :, 1] < UNDER * self.height) & (at[j, :, 1] < UNDER * self.height)] = 0.0
+            own = self.long[s:s + 20000, None]
+            if len(self.soft):
+                own = np.maximum(own, np.linalg.norm(shape[i] - shape[j], axis=2))
+            long = (long + fine) / (own + fine)
             which[s:s + 20000] = long.argmax(1)
             out[s:s + 20000] = long.max(1)
-        return (out + fine) / (self.long + fine), which
+        return out, which
 
     def ridden(self, weights):
         """What stands in the skin, on the bones the skin about it is on now."""
@@ -196,7 +212,7 @@ class Skin:
         weights[goes] /= weights[goes].sum(1, keepdims=True)
         return weights
 
-    def eased(self, ways, end):
+    def eased(self, looks, end):
         """The weights it comes to, and how far its edges were and are drawn out. `end`: which bones are the end of a limb."""
         n, e = len(self.p), self.edges
         own = np.maximum(self.area, 0.02 * self.area.mean()) / (OWN * self.height) ** 2
@@ -207,19 +223,19 @@ class Skin:
         kept = lambda w: (np.minimum(w / np.maximum(self.was, 1e-9), 1.0) * theirs).sum(0)  # noqa: E731
         even = _spring(EVEN * self.across, e[:, 0], e[:, 1], n)
         hold, weights = np.full(len(e), LOOSE), self.was.copy()
-        now, which = self.drawn(weights, ways)
+        now, which = self.drawn(weights, looks)
         before, best, least, g = now, weights, np.inf, self.glued
         for turn in range(ROUNDS + 1):
             if turn % ALL == 0:  # (between two looks at every pose only those that draw some edge out the furthest are gone through)
                 if turn:
-                    now, which = self.drawn(weights, ways)
+                    now, which = self.drawn(weights, looks)
                 worse = float((self.long * self.across.clip(0, 1) * np.maximum(now / GIVES - 1, 0) ** 2).sum())
                 lost = float(np.maximum(least_of - kept(weights), 0.0).sum() / self.area.sum())
                 if worse < least and lost < LOST:
                     best, least = weights, worse
                 if now.max() <= GIVES:
                     break
-                hard = ways[np.unique(which[now > GIVES])]
+                hard = [v[np.unique(which[now > GIVES])] for v in looks]
             hold = np.clip(hold * (now / GIVES) ** GROWS, LOOSE, FAST)
             c = hold * self.across
             i, j = np.concatenate([e[:, 0], g[:, 0]]), np.concatenate([e[:, 1], g[:, 1]])
@@ -232,7 +248,7 @@ class Skin:
             weights = self.ridden(np.clip(weights, 0.0, None))
             own = own * np.where(kept(weights) < least_of, 2.5, 1.0)[whose]
             now, _ = self.drawn(weights, hard)
-        return best, before, self.drawn(best, ways)[0]
+        return best, before, self.drawn(best, looks)[0]
 
 
 def four(weights):
@@ -264,10 +280,10 @@ def ease(raw, again=False):
     meta, blob = s7m.unpack(raw)
     if (meta.get('eased') and not again) or not meta['clips'] or not meta['lods'] or 'globes' in meta:
         return raw, 'as it was'
-    b, bones, ways = bytearray(bytes(blob)), len(meta['bones']), poses(meta, blob)
+    b, bones = bytearray(bytes(blob)), len(meta['bones'])
     lods = [repaint.level({**meta, 'lods': [l]}, blob, 0.0) for l in meta['lods']]
-    skin = Skin(lods[0], meta['height'], bones)
-    weights, before, after = skin.eased(ways, ends(meta, skin.was, skin.area))
+    skin = Skin(lods[0], meta['height'], bones, offsets(meta, blob))
+    weights, before, after = skin.eased(poses(meta, blob), ends(meta, skin.was, skin.area))
     for k, (at, lod) in enumerate(zip(meta['lods'], lods)):
         bi, bw = four(weights[skin.of] if k == 0 else carried(skin, weights - skin.was, lod, bones))
         changed = np.abs(weights - skin.was).max(1)[skin.of] > LEAST if k == 0 else np.ones(len(bi), bool)

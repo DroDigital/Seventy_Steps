@@ -5,18 +5,20 @@ import { createServer } from '/home/user/Seventy_Steps/node_modules/vite/dist/no
 const server = await createServer({ root: '/home/user/Seventy_Steps', logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false }, appType: 'custom', define: { __DEMO__: 'false' }, optimizeDeps: { noDiscovery: true }, cacheDir: '/tmp/claude-0/s/094454384426/scratchpad/work/vitecache' });
 const { parseModel } = await server.ssrLoadModule('/src/render/models/modelFormat.ts');
 const { boneMatrices, createPose, createScratch, sampleClip } = await server.ssrLoadModule('/src/render/models/modelPose.ts');
+const { morphOffsets } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
 const [file, out, ...want] = process.argv.slice(2);
 const b = readFileSync(file);
 const m = parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 if (want[0] === 'list') { for (const [n, c] of m.clips) console.log(n, c.frames ?? c.length ?? Object.keys(c)); process.exit(0); }
-const l = m.lods[0]; const n = m.bones.length; const s = createScratch(n); const mats = new Float32Array(n * 12); const pose = createPose(n);
+const l = m.lods[0]; const soft = morphOffsets(m, 0); const n = m.bones.length; const s = createScratch(n); const mats = new Float32Array(n * 12); const pose = createPose(n);
 const res = new Float32Array(want.length * l.verts * 3);
 want.forEach((w, k) => {
   const [clip, f] = w.split(':');
-  if (clip !== 'rest') sampleClip(m.clips.get(clip), Number(f), pose); else { pose.rot.fill(0); for (let i = 0; i < n; i++) pose.rot[i * 4 + 3] = 1; pose.pos.fill(0); pose.scl.fill(1); }
+  if (clip !== 'rest') sampleClip(m.clips.get(clip), Number(f), pose); else { pose.morph.fill(0); pose.rot.fill(0); for (let i = 0; i < n; i++) pose.rot[i * 4 + 3] = 1; pose.pos.fill(0); pose.scl.fill(1); }
   boneMatrices(m, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, s, mats, 0);
+  const at = Float32Array.from(l.pos); soft.forEach((d, i) => { const w = pose.morph[i]; if (w) for (let q = 0; q < at.length; q++) at[q] += d[q] * w; });
   for (let v = 0; v < l.verts; v++) {
-    const [x, y, z] = [l.pos[v * 3], l.pos[v * 3 + 1], l.pos[v * 3 + 2]]; let [X, Y, Z] = [0, 0, 0];
+    const [x, y, z] = [at[v * 3], at[v * 3 + 1], at[v * 3 + 2]]; let [X, Y, Z] = [0, 0, 0];
     for (let j = 0; j < 4; j++) {
       const wt = l.weights[v * 4 + j] / 255; if (!wt) continue;
       const o = l.bones[v * 4 + j] * 12;
