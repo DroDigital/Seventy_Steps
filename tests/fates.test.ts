@@ -108,6 +108,14 @@ describe('whose is told', () => {
     }
   });
 
+  it('of somebody who was only met, and whose favour was never done, the line for that, and never the thanks', () => {
+    for (const who of EVERYBODY) {
+      const [line] = [fatesOf(who)?.undone];
+      if (!line || !favourOf(who) || FATES[who]) continue;
+      expect(toldFates(met(who), 'seal').map((t) => [t.kind, t.line]), who).toEqual([['left', line]]);
+    }
+  });
+
   it('what was done to somebody is told until it is put right', () => {
     const g = met('willett');
     finish(g, 'curwen');

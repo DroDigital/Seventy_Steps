@@ -28,7 +28,7 @@ import { fieldGuideTab } from './fieldGuide';
 import { handOf } from './hands';
 import { empty } from './journalKit';
 import { journeyTab, partName, roman } from './journeyPage';
-import { icon, item, mark, personIcon, sign, type LeafArt, type ShowId } from './leafArt';
+import { icon, item, mark, personArt, personIcon, sign, type LeafArt, type ShowId } from './leafArt';
 import { resources } from './menuChips';
 import type { Page } from './menuKit';
 import { box, button, columns, el, footer, heading, pictured, tabs, title } from './menuParts';
@@ -55,7 +55,7 @@ function goalArt(g: Game, goal: Goal, boss?: string): LeafArt {
   switch (goal.kind) {
     case 'talk':
     case 'answer':
-    case 'give': return { kind: 'person', id: goal.npc };
+    case 'give': return personArt(goal.npc);
     case 'visit': return sign('book'); // (what is to be seen there is in the note)
     case 'road': return sign('key');
     case 'lay': return item(`errand:${goal.thing}`);
@@ -65,7 +65,7 @@ function goalArt(g: Game, goal: Goal, boss?: string): LeafArt {
     case 'fetch': return item(`errand:${goal.thing}`); // (as it was told of: one is sent to look for it)
     case 'reach': return { kind: 'plate', src: plateOf(goal.sign) };
     case 'read': return sign('book');
-    case 'care': return { kind: 'person', id: goal.who };
+    case 'care': return personArt(goal.who);
     case 'seals': return sign('gate');
     case 'ending': return g.overworld?.discovered.has(COURT_SIGN) ? { kind: 'plate', src: plateOf(COURT_SIGN) } : sign('key');
   }

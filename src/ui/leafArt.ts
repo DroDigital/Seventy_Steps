@@ -13,13 +13,14 @@ import type { LanternOilId } from '../data/lanternOils';
 import { KEEPSAKES } from '../data/keepsakes';
 import type { RelicId } from '../data/relics';
 import { RELICS } from '../data/relics';
+import { placePerson } from '../data/placePeople';
 import { shutIn } from '../data/shutIns';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { modelled } from '../render/beastStage';
 import { canShow, paint } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
 import { isShown, lanternAlone, person, pieceReady, showpiece, standing, whenPiece, type Burns, type ShowId, type Who } from '../render/showpieces';
-import { paintBeast } from './beastView';
+import { beastIcon, paintBeast } from './beastView';
 import { handTurn } from './handTurn';
 import { keepsakeGlyph } from './keepsakeGlyphs';
 import { reducedMotion } from './menuFx';
@@ -282,8 +283,20 @@ function stillOf(name: string, of: () => Exhibit, w: number, h: number, dark = f
   return copy;
 }
 
+/** Someone who can be spoken with, at large: whoever waits at a place in a creature's body is shown in it. */
+export const personArt = (id: string): LeafArt => {
+  const body = placePerson(id)?.body;
+  if (body?.kind === 'creature') return { kind: 'beast', key: body.of };
+  return body?.kind === 'none' ? sign('sound') : body?.kind === 'light' ? sign('light') : { kind: 'person', id };
+};
+
 /** Someone's face, small, before what they have asked; of one who is shut in, their door. */
 export function personIcon(id: string): HTMLElement {
+  const body = placePerson(id)?.body.kind;
+  if (body === 'none') return mark('sound'); // (who is only heard, and who is only a light: a stranger's face stood for them)
+  if (body === 'light') return mark('light');
+  const art = personArt(id);
+  if (art.kind === 'beast') return beastIcon(art.key, 42);
   if (!canShow()) return mark(signOfPerson(id));
   const face = stillOf(`person|${id}`, () => person(id, 'face'), 42, 42);
   face.classList.add('face');
