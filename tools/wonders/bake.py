@@ -402,6 +402,11 @@ STANDS = {
     'black_roots': (1.5, (8500, 3200, 1500), 0),
     'leaf_cowl': (1.85, (9500, 3600, 1700), 0.5),
     'vegetable_brain': (1.25, (11000, 4200, 1900), 0),
+    'slumber_priest_nasht': (14.0, (30000, 11000, 4000), 0),  # the Stairs of Slumber (docs/SLUMBER.md): the two are cut out of the cavern's own rock, and looked up at from their feet
+    'slumber_priest_kaman': (14.0, (30000, 11000, 4000), 0),
+    'slumber_sphinx': (2.6, (16000, 6000, 2400), 0),
+    'oak_root': (13.0, (22000, 8000, 3000), 0),
+    'laughing_wing': (1.0, (12000, 4500, 1500), 0),
     'sky_lobelia': (2.7, (11000, 4400, 2000), 0.6),
     'prism_foot': (1.1, (9000, 3400, 1500), 0),
     'pipe_reeds': (2.1, (12000, 4600, 2000), 0),
@@ -411,7 +416,7 @@ STANDS = {
 
 
 # those with many parts that hang together with nothing (hairs, whiskers, buds): farther off the least of them go whole
-LOOSE = ('leaf_cowl', 'sky_lobelia', 'pipe_reeds', 'bat_flower', 'drum_growth')
+LOOSE = ('oak_root', 'leaf_cowl', 'sky_lobelia', 'pipe_reeds', 'bat_flower', 'drum_growth')
 
 
 # what of its height one of them has under the ground: the foot of cork is a low dome, as the elephant's foot of the Cape is that it was sculpted from, and not the egg it came as
