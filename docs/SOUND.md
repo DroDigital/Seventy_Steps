@@ -10,7 +10,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | **The effects that were made in code** (2026-12-31) | `data/effectSets.ts` (generated), `data/recordedAs.ts` (which recipe is which recording), `data/effectLife.ts` (how each play is varied), `render/audio/effects.ts` (heard once), `render/audio/held.ts` (held), `public/audio/made` | 1,350 takes of 295 sounds, ElevenLabs sound effects: [below](#every-made-sound-recorded-2026-12-31). A recipe is now its sound's level and length, and what stands in where its files cannot be read |
 | Event stingers | `data/sounds.ts` (`STINGERS`), `render/audio/cues.ts` | those recordings (`made/cue`); some with an older recording in front (`data/samples.ts` `STINGER_SAMPLES`) |
 | Recorded sounds | `data/samples.ts`, `public/audio/sfx` | 291 CC0 recordings (55 of them found in round 40 for the doors, hands, mist and acts: `data/plannedSounds.ts`), a few takes to a set, one drawn at random (never the last twice) at a pitch drawn from the set's range |
-| Hits, falls, breakages, the revolver (2026-12-28) | `data/impactSamples.ts` and what reads it (below, "Hits and blows"), `public/audio/sfx` | 350 takes cut from ElevenLabs sound effects, the arms' swishes and the shot's crack too since 2026-12-31 (`made/arms`), the shot's body and tails built on one CC0 recording |
+| Hits, falls, breakages, the revolver (2026-12-28) | `data/impactSamples.ts` and what reads it (below, "Hits and blows"), `public/audio/sfx` | 350 takes cut from ElevenLabs sound effects, the arms' swishes too since 2026-12-31 (`made/arms`), the shot and its tails since 2027-01-01 (`tools/revolver_sounds.py`) |
 | A horror's blows | `render/audio/attackAudio.ts`, `data/plannedSounds.ts` `atk(...)`, `public/audio/sfx/atk_*`, `swipe*` | CC0 recordings by element for a bolt's landing, a burst and a throw; a foe's swing its own whoosh. Caster attacks add no procedural tones or fallback while recordings load. |
 | The standard creatures (2026-12-25) | `data/creatureSounds.ts` (who has what), `data/creatureSets.ts` (generated), `render/audio/creatureVoices.ts`, `public/audio/foes` | ElevenLabs sound effects of each creature's own (its call, its start, its hurts, its death, its effort, its blows, its body), beside the shared recordings that suit it (below) |
 | Rain and a bolt on the ground (round 59) | `render/audio/weatherBed.ts`, `public/audio/amb/rain_*`, `sfx/strike*` | a light rain and a downpour recorded, each read twice and panned apart; four close strikes |
@@ -138,7 +138,7 @@ breath, then one; a cry for the back; cloth and teeth for an arm. An edge opens 
 speed and by the ground (stone hard, boards hollow, earth dull, leaves, water a splash); of a heap the heaviest three at once. The old `bodyfall` is heard only for a foe the physics has not taken up within a third of a second.
 **What breaks**: `Cracked` and `Broke`, by wood, pottery, glass and wicker, and what was in it spilling.
 
-**The revolver** (`gunAudio.ts`, `data/gunSounds.ts`): the hammer drawn, then crack, push, the slap of the iron, and the tail of the place, one of six (`gunPlace`: from the
+**The revolver** (`gunAudio.ts`, `data/gunSounds.ts`): the hammer drawn, then the shot (since 2027-01-01 one whole ElevenLabs recording, five takes, never cut or dulled as the small sounds are), the slap of the iron, and the tail of the place, recorded there, one of six (`gunPlace`: from the
 space he stands in, the trees about him, the houses near): moor, wood, street, room, cellar, cave. The ball is heard on what it found, as late as it flew and its sound came back;
 stone sends it whining off now and then. Its passing is not heard: a .38's ball is slower than sound and is gone from him before. The reload is on the frames of his hands: the cylinder out, the rod, the empties
 falling on that ground (as many as were fired), each cartridge (as many as he had), the cylinder home. The bed and the music give way under a shot (`DUCK`), the effects never do: a warning is an effect.
@@ -169,7 +169,7 @@ sound's first 400 ms, LUFS; the mean of four plays, so a decibel either way is c
 - **How unlike two blows are** (dB, band by band, where either is heard): the two most alike of four are further apart than they were (cane on flesh 5.7, before 3.9; razor 6.4, 3.9; cane on dry flesh 6.7, 2.6). One and the next on
   the average are closer than they were on flesh (cane 6.5, before 9.9; razor 7.5, 9.7), for the old sets held takes that were another sound altogether, a tonal whoop among them; on chitin as far (9.6, 9.0).
 
-Sources: `tools/impact_sounds.py` (cuts), `tools/revolver_sounds.py`, and for the swishes and the crack `tools/effect_sounds.py`; every take in `public/audio/CREDITS.md` and `public/audio/made/CREDITS.md`. `tests/blowSounds.test.ts`, `tests/struckAudio.test.ts`, `tests/fallAudio.test.ts`,
+Sources: `tools/impact_sounds.py` (cuts), `tools/revolver_sounds.py`, and for the swishes `tools/effect_sounds.py`; every take in `public/audio/CREDITS.md` and `public/audio/made/CREDITS.md`. `tests/blowSounds.test.ts`, `tests/struckAudio.test.ts`, `tests/fallAudio.test.ts`,
 `tests/gunAudio.test.ts`, `tests/severAudio.test.ts`. The game has captions for spoken lines only (`ui/captions.ts`), so none of these is captioned. What matters in them is seen and felt without the sound, as it was: a parry by the foe's recoil and the pad, an empty cylinder by its count on the HUD, which flinches, and the pad.
 
 ## Footsteps (round 124)
@@ -510,6 +510,42 @@ code, which is music and plays only where a theme is missing. **What it costs:**
 
 **Adding one.** Its words and stretches in `tools/effect_sounds.json`, `python3 -I tools/effect_sounds.py <the downloads>`, its recipe (for the level and the length) and its name in
 `data/recordedAs.ts`. `tests/effects.test.ts` refuses a recipe with no recording, a take too few, and a set whose takes are not of one loudness.
+
+## The afflictions, the weapon oils and a hold (2027-01-02)
+
+The sounds of the five afflictions, of the oils put on a weapon and of a hold were written as recipes (`data/ailSounds.ts`, `data/foleySounds.ts` `HANDS`) after every other made sound had been
+recorded. They are recorded now in the same way: 28 sets, 211 takes, in `public/audio/made/ail`, `hold` and `hands`.
+
+| What | Takes | What is heard |
+| --- | --- | --- |
+| `ail/bleed`, `poison`, `burn`, `frost`, `delirium`: it takes hold | 7, 6, 6, 5, 4 | a wet tear and its drops; a stomach turning over; the whump of cloth taking fire; ice creaking and cracking; a hum that swells and wavers |
+| `ail/bleed_beat`, `poison_beat`, `burn_beat`: a hurt that wears on | 11 each | a soft wet drip; a small gurgle; a lick of flame on cloth |
+| `ail/bleed_end`, `poison_end`, `burn_end`, `frost_end`, `delirium_end`: it is gone | 7, 7, 7, 8, 4 | a cloth pressed and tied off; a sick breath let go; flames beaten out of a coat; ice falling from it; a breath that steadies over one low hum |
+| `ail/weak`, `turned`: a blow of the kind it is weak to, and one it turns | 10 each | a short crack with a thud under it; a dull dead knock |
+| `hold/clamp`, `arms`, `coil`, `maw`: the grip closes | 8, 8, 7, 8 | a hand clapped on wool; two bodies coming together; wet rope drawn tight; something wet shutting |
+| `hold/wrench` | 10 | a man heaving in a wool coat, cloth and a short hard breath |
+| `hold/torn`, `freed`, `flung`, `dropped`: and is out of it | 5, 7, 8, 7 | cloth torn out of a grip; the coat falling slack; the rush of it through the air; a shorter rush, for the landing has a sound of its own |
+| `hands/stopper`, `cloth`, `bottles`, `dried`: an oil put on, chosen, and gone dry | 8, 7, 7, 7 | a ground stopper eased out; an oily cloth down the blade and back, two strokes; two full bottles turned in a pocket; a fingertip along dry steel |
+
+**A hold closes with sounds of its own.** It had borrowed a slap, a body's fall and a wet blow from the sounds of hitting, slowed down, so being caught sounded like being struck. Four grips now stand for the eight
+ways of being held (`GRIPS`, `HOLD_CLOSES`), at different levels and pitches, and his coat still strains beneath them (`coatStrain`).
+
+**How they are levelled.** As the others are: each set to the loudness of its recipe, its takes within 3 dB of one another. Two are louder than their recipe on purpose (`trim`): the drip of a bleeding
+wound by 6 dB, for it was some ten under the other two hurts, and the ice falling off by 3. In the mix an affliction taking hold lies at -22 to -26 dB (K-weighted, over the loudest fifth of a second), a grip closing at about
+-21 to -27, an end at -27 to -35, and a hurt that wears on at -34 to -39, which is under a step in grass (-29). An affliction taking hold and a grip closing are heard however much else is (`mustBeHeard`).
+What beats twice a second strays most in pitch and level from one play to the next, and the two hums hardly at all and are never doubled (`data/effectLife.ts`).
+
+**What was thrown away.** 89 recordings were made in three rounds (3,353 credits), and 19 of them gave no take:
+- *Delirium*, both sets, first round: eleven seconds of one drone where separate sounds were asked for. Asked for singly, three seconds long, they came right.
+- *The stopper*, first round: a tuned pop at 155 Hz, the same note every time, like a small drum. The takes kept are cut to a seventh of a second, for some of them rang on.
+- *The dry blade*, first round, and *the ice falling off*, first round: most of it over 5 kHz, which is a hiss.
+- *The cloth* and *the bottles*, first round: too faint or with a note in it; rustle, with hardly a bottle to be heard.
+- One recording each of bleeding's drip, the flame's lick, frost taking hold, the crack and the dry blade: too quiet over a hum, without separate sounds, or bright crackle with no weight.
+
+Single events were dropped too where they were clipped, doubled, or a breath drawn in where one let go was asked for.
+
+**What is weaker than the rest.** The flame's licks are cut from a fire that burns on, each at a moment when it leaps, so they start and end by a fade; the fingertip on steel is cut from longer rubs in the same way. The
+crack (`ail/weak`) is of two kinds, four takes of a split log and six drier and higher. None of it has been judged by ear: it was measured, and looked at as spectrograms.
 
 ## Adding
 

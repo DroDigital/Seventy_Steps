@@ -55,7 +55,7 @@ function glyphFor(id: string, size: number): SVGSVGElement | null {
   return g;
 }
 
-const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', silver: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', olibanum: 'lantern', petrol: 'lantern', sanctuary: 'lantern', river: 'lantern', ghazi: 'lantern', dothur: 'lantern', star_stone: 'stone', shard: 'shard', echo: 'echo' };
+const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', silver: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', leech: 'oiled', aconite: 'oiled', phosphorus: 'oiled', rime: 'oiled', moontree: 'oiled', olibanum: 'lantern', petrol: 'lantern', sanctuary: 'lantern', river: 'lantern', ghazi: 'lantern', dothur: 'lantern', star_stone: 'stone', shard: 'shard', echo: 'echo' };
 
 /** And in place of someone: two heads together, or for one who is shut in, of whom nothing is ever seen, the lantern that burns at their door. */
 const signOfPerson = (id: string): SignName => (shutIn(id) ? 'lantern' : 'pair');

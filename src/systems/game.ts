@@ -4,6 +4,7 @@
  * systems in their fixed order each step.
  */
 
+import { stairLens } from './stairLens';
 import { createEcs, type Entity } from '../core/ecs';
 import { createEventBus } from '../core/events';
 import type { InputFrame } from '../core/input';
@@ -18,7 +19,8 @@ import { DEEP_ONE, TRAINING_DUMMY } from '../data/placeholders';
 import type { Place } from '../data/arena';
 import { START_SIGN } from '../data/sites';
 import { CAMERA_MODES } from '../data/cameraModes';
-import { CAMERA, DEFAULT_DIFFICULTY, GUN, LAUDANUM, REAGENT, SIM, WORLD, type DifficultyId } from '../data/tuning';
+import { HOLD } from '../data/grips';
+import { CAMERA, DEFAULT_DIFFICULTY, GUN, LAUDANUM, REAGENT, SIM, SLUMBER, WORLD, type DifficultyId } from '../data/tuning';
 import { createArenaWorld } from '../world/arena';
 import type { CollisionWorld } from '../world/colliders';
 import { createWorldCollision } from '../world/worldCollision';
@@ -39,6 +41,7 @@ import { demoSystem } from './demo';
 import { fightActionSystem } from './fightActions';
 import { hallucinationSystem, registerHallucinations } from './hallucinations';
 import { hazardSystem } from './hazards';
+import { heldView } from './heldView';
 import { registerHiddenLayer, spawnPiece } from './hiddenLayer';
 import { explorationSystem } from './exploration';
 import { markerSystem } from './marker';
@@ -49,6 +52,7 @@ import { poiSystem } from './pois';
 import { createBuffer } from './inputBuffer';
 import { insightSystem, spawnTome } from './insight';
 import { aimPoint, frameOf, lockSystem } from './lockOn';
+import { grappleSystem } from './grapple';
 import { movementSystem } from './movement';
 import { createOverworld, registerOverworld } from './overworld';
 import { registerArms, unreinforced } from './arms';
@@ -58,6 +62,7 @@ import { registerTally, tallySystem } from './tally';
 import { overheardSystem } from './overheard';
 import { registerRoomWords, roomWordsSystem } from './roomWords';
 import { registerPeace, peaceSystem } from './peace';
+import { bladeOilSystem, noBladeOils } from './bladeOils';
 import { lanternSystem } from './lantern';
 import { plainLantern } from './lanternOil';
 import { registerLightShy } from './lightShy';
@@ -86,6 +91,7 @@ import { guidanceSystem } from './guidance';
 import { shutInSpot } from '../world/shutInAt';
 import { hookSystem } from './hook';
 import { registerSurvey } from './survey';
+import { waterOver } from './wet';
 import { wanderSystem } from './wanderers';
 import { easeSeaChop } from './seaChop';
 import { weatherSystem } from './weather';
@@ -101,6 +107,7 @@ import { registerNyarlathotep } from './signatures/nyarlathotep';
 import { shotSystem } from './revolver';
 import { gunSystem, registerGun } from './gun';
 import { createMind, registerSanity, sanitySystem } from './sanity';
+import { afflictionSystem } from './afflictions';
 import { applySave, type SaveData } from './save';
 import { spawnCombatant, spawnPlayer } from './spawn';
 import { specialSystem } from './specials';
@@ -137,7 +144,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
     ecs,
     world,
     events: createEventBus<GameEvents>(),
-    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, lantern: plainLantern(), ammo: GUN.chamber, rounds: GUN.start, silver: 0, silvered: false, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, knock: null, peace: null },
+    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, bladeOils: noBladeOils(), bladeOil: null, cloth: null, coats: {}, lantern: plainLantern(), ammo: GUN.chamber, rounds: GUN.start, silver: 0, silvered: false, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, knock: null, peace: null },
     mind: createMind(),
     camera: createCameraRig(spawn.yaw),
     lock: { target: null, unseen: 0 },
@@ -250,16 +257,19 @@ function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
   const tr = g.ecs.c.transform.get(g.player.id)!;
   g.camera.prevMountLift = g.camera.mountLift;
   const helm = !!g.player.helm; // at the Alert's wheel it stands off and above her, to see the whole of her and what lies ahead
-  g.camera.mountLift += ((helm ? ALERT.view.lift : g.player.mount.active ? 1.05 : 0) - g.camera.mountLift) * Math.min(1, dt * (helm ? 2.5 : 6));
+  g.camera.mountLift += ((helm ? ALERT.view.lift : g.player.mount.active ? 1.05 : (g.player.held?.pose.lift ?? 0) * HOLD.watched) - g.camera.mountLift) * Math.min(1, dt * (helm ? 2.5 : 6));
   const tune = CAMERA_MODES[g.camera.mode];
   const pivot = { x: tr.pos.x, y: followY(g.player.falling, tr.pos.y) + tune.pivotHeight + g.camera.mountLift, z: tr.pos.z };
-  const spread = shareCamera(g, dt); // local co-op: drawn toward a companion (coop.ts)
-  [pivot.x, pivot.z] = [pivot.x + g.camera.share!.x, pivot.z + g.camera.share!.z];
-  const focus = g.lock.target !== null ? aimPoint(g, g.lock.target) : g.player.listening !== null && !g.player.glance ? talkFocus(g, pivot, g.player.listening) : null;
+  const { longer, swing } = heldView(g, dt); // something as tall as a house has him
+  const stairs = g.player.mount.active ? 0 : stairLens(g, dt); // (out in the gulf it stands back: stairLens.ts)
+  const spread = shareCamera(g, dt) + longer + stairs; // local co-op: drawn toward a companion (coop.ts)
+  [pivot.x, pivot.y, pivot.z] = [pivot.x + g.camera.share!.x, pivot.y + stairs * SLUMBER.gulf.lens.lift, pivot.z + g.camera.share!.z];
+  const locked = g.player.held && g.lock.target !== g.player.held.by ? null : g.lock.target; // (in a hold the lens is on what has him: a lock on another waits until he is out of it)
+  const focus = locked !== null ? aimPoint(g, locked) : g.player.listening !== null && !g.player.glance ? talkFocus(g, pivot, g.player.listening) : null;
   g.camera.still = lookX !== 0 || lookY !== 0 ? 0 : (g.camera.still ?? 0) + 1;
   if (helm && !focus && g.camera.still > ALERT.view.still) g.camera.recenter = 2;
-  const frame = g.lock.target !== null && !g.player.mount.active && !helm ? frameOf(g, g.lock.target) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
-  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, behind: tr.yaw + (helm ? ALERT.view.aside : 0), distance: (helm ? ALERT.view.boom : g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
+  const frame = locked !== null && !g.player.mount.active && !helm ? frameOf(g, locked) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
+  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, swing, water: (x, z) => waterOver(g, x, z), behind: tr.yaw + (helm ? ALERT.view.aside : 0), distance: (helm ? ALERT.view.boom : g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
 }
 
 /**
@@ -295,6 +305,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   hookSystem(g);
   bargeSystem(g); // 2026-12-28: what a roll or a charge goes through gives way before it (breakBlows.ts)
   movementSystem(g, dt);
+  grappleSystem(g); // 2026-12-29: whoever is in a creature's hold is where its hands are, once both have moved
   fallSystem(g);
   fogBlockSystem(g);
   gateStepSystem(g);
@@ -311,8 +322,10 @@ export function stepGame(g: Game, input: InputFrame): void {
   breakSystem(g); // 2026-12-28: what this step's blows, shots, bursts and fires do to what a man could break (docs/IMPACT.md)
   discoverySystem(g); // round 63: a house seen, a page read, a vigil kept, a gate given
   vitalsSystem(g, dt);
+  afflictionSystem(g, dt); // 2026-12-29: bleeding, poison, burning, freezing, delirium, once every blow of the step has landed and before a remedy taken in it
   sanitySystem(g, dt);
   reagentSystem(g);
+  bladeOilSystem(g); // 2026-12-29: the oil a cloth has run along the blade, and what is left of those on it
   lanternSystem(g, dt); // 2026-12-28: what burns in the lantern, and what its light does to those in it
   gunSystem(g);
   fightSystem(g);

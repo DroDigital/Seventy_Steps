@@ -3,32 +3,22 @@
  * render/stairNewels.ts, setShapesDream.ts, data/slumberTuning.ts: none of it is touched here). Carter "descended the seventy steps to the
  * cavern of flame and talked of this design to the bearded priests Nasht and Kaman-Thah", who wear the pshent; then "the seven hundred
  * steps to the Gate of Deeper Slumber", which opens on "the enchanted wood" with its "phosphorescent fungi" and "great gnarled trunks".
- * So the head of the stair, the priests' temple, has its lamps of bronze hung on chains from the vault and the winged disc over the way
- * down; the cavern has the priests' censers swinging on their chains and, in the rock either side of the way to the deeper steps, their
- * own crowned and bearded faces cut huge; and at the last reach the wood comes through: roots down the walls from the vault, others
- * hanging and stirring, and the fungi glowing pale on the stone about the gate. Render only.
+ * So the head of the stair, the priests' temple, has the winged disc over the way down, and its censers; the cavern has the priests' censers swinging on their chains; and at the last reach the wood comes up
+ * through: roots over the parapets and in across the stone, and the fungi glowing pale about the gate. (2027-01-02, docs/SLUMBER.md: their effigies, their lamps and the censers are sculptures now, and the last
+ * hall has neither walls nor vault.) Render only.
  */
 
 import { bracket } from '../growths';
-import { censerPot } from '../lampForms';
+import type { CenserDef } from '../../data/slumberTuning';
+import { SLUMBER } from '../../data/tuning';
 import type { RoomOwnFn, RoomCtx } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { scaleRgb } from '../palette';
-import { ball, cube, cyl, frame, lathe, limb, rnd, type Frame, type G } from './deepKit';
+import { cube, cyl, frame, limb, rnd, type Frame, type G } from './deepKit';
 import { clearOfWays } from './deepSkyline';
 
-const BRONZE: Rgb = [0.62, 0.46, 0.24];
 const ROOT: Rgb = [0.3, 0.24, 0.2];
-const FUNGUS: Rgb = [0.72, 0.9, 0.95]; // the wood's cold phosphor, a bluish white (no anomaly hue)
-
-/** A lamp of bronze on a chain from the vault, lit. (2026-12-22: it hangs still: it swung, and its flame was an egg of light beside a second flame that did not.) */
-function lamp(x: RoomCtx, f: Frame, u: number, v: number, k: number): void {
-  const top = x.top - x.floor;
-  f.put('wall', cube(0.36, 0.08, 0.36, u, top - 0.04, v, scaleRgb(BRONZE, 0.7))); // its hook-plate on the vault
-  f.put('wall', [limb([u, top, v], [u, top - 1.5, v], 0.025, 0.025, scaleRgb(BRONZE, 0.6), 4), lathe([[0.04, 0], [0.26, 0.08], [0.34, 0.22], [0.2, 0.3], [0.13, 0.32], [0.11, 0.3], [0, 0.27]], u, top - 2.3, v, BRONZE, 16), cyl(0.045, 0.028, 0.09, u, top - 2.04, v, scaleRgb(BRONZE, 0.45), 8)]);
-  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + k; f.put('wall', limb([u, top - 1.5, v], [u + Math.cos(a) * 0.31, top - 2.06, v + Math.sin(a) * 0.31], 0.015, 0.015, scaleRgb(BRONZE, 0.6), 4)); }
-  f.light('fire', u, top - 1.8, v, { burns: 'wick', flame: 1.15, seat: -0.16 }); // (a dungeon's flames are torches and fires: tests/worldLights.test.ts)
-}
+const FUNGUS: Rgb = [0.27, 0.4, 0.47]; // the wood's cold phosphor, that only shines "dim" (no anomaly hue); white, it was the brightest thing on the stair
 
 /** The winged disc of the priests' temple over the way on, cut in low relief on the far wall above its lintel. */
 function wingedDisc(f: Frame): void {
@@ -41,67 +31,37 @@ function wingedDisc(f: Frame): void {
   f.put('trim', parts);
 }
 
-/** A censer of the priests on its chain from the cavern's vault, swinging, its coals lit. */
-function censer(x: RoomCtx, f: Frame, u: number, v: number, k: number): void {
-  const top = x.top - x.floor;
-  const pivot: [number, number, number] = [u, top, v];
-  const m = { pivot, axis: [1, 0, 0] as const, swing: 0.1, rate: 0.7 + k * 0.05, phase: k * 2.3 };
-  f.put('wall', cube(0.4, 0.08, 0.4, u, top - 0.04, v, scaleRgb(BRONZE, 0.6)));
-  f.put('wall', limb(pivot, [u, 3.68, v], 0.03, 0.03, scaleRgb(BRONZE, 0.55), 4), m);
-  x.hang(censerPot(1.7, BRONZE), [u, 3.7, v], m); // (2026-12-23: its coals were shut in it)
+/** The fire of one of the priests' censers, a child asleep curled about the coals of it: it swings, and its light with it (the censer and its chain: render/gulf/statuesPlan.ts). */
+function censer(x: RoomCtx, c: CenserDef, lights: boolean): void {
+  const at = c.y + SLUMBER.censers.coals * c.size;
+  x.hang({ metal: [], glass: [], wax: [], wicks: [[0, 0, 0]], flame: (lights ? 1.1 : 0.8) * c.size, power: lights ? 1 : 0 }, [c.u, at, c.v], { pivot: [c.u, c.from, c.v], axis: [1, 0, 0], swing: c.swing, rate: c.rate, phase: c.phase }, 0, lights ? { kind: 'fire' } : {});
 }
 
-/** A bearded face crowned with the pshent cut huge in the rock of the far wall: about 4.4 m from beard to crown. */
-function face(f: Frame, u: number): void {
-  const z = f.half - 0.5;
-  const rock: Rgb = [0.72, 0.5, 0.38];
-  const parts: G[] = [
-    ball(1, u, 2.9, z, rock, 2, [1.0, 1.3, 0.34]), // the face
-    cube(0.36, 0.7, 0.4, u, 2.95, z - 0.4, scaleRgb(rock, 1.1)), // its nose
-    cube(0.9, 1.3, 0.34, u, 1.15, z - 0.12, scaleRgb(rock, 0.9)), // the plaited beard, square
-    ...[0, 1, 2, 3].map((i) => cube(0.94, 0.06, 0.38, u, 0.65 + i * 0.3, z - 0.16, scaleRgb(rock, 0.75))), // its plaits
-    cube(0.56, 0.1, 0.08, u - 0.36, 3.25, z - 0.33, scaleRgb(rock, 0.55)), cube(0.56, 0.1, 0.08, u + 0.36, 3.25, z - 0.33, scaleRgb(rock, 0.55)), // the eyes, lidded
-    lathe([[0.95, 0], [0.86, 0.4], [0.62, 0.9], [0.5, 1.15]], u, 4.0, z - 0.02, scaleRgb(rock, 1.05), 10).scale(1, 1, 0.38).translate(0, 0, z * 0.62 - 0.01), // the white crown's bulb
-    cube(2.2, 0.5, 0.42, u, 4.05, z - 0.1, scaleRgb(rock, 0.95)), // the red crown's brim
-    cube(0.4, 1.4, 0.36, u + 0.9, 4.55, z - 0.08, scaleRgb(rock, 0.95)), // its tall back
-  ];
-  f.put('wall', parts);
-}
-
-/** The enchanted wood coming through: roots down the walls from the vault, roots hanging and stirring, the pale fungi on the stone. */
+/** The enchanted wood come up under the gate and over its parapets: roots creeping in across the stone from all sides to the two oaks, and the pale fungi on them. */
 function wood(x: RoomCtx, f: Frame): void {
   const h = f.half - 0.5;
-  const top = x.top - x.floor;
-  for (let i = 0; i < 14; i++) { // roots down the walls, held to them
+  for (let i = 0; i < 22; i++) {
     const k = 300 + i;
-    const side = i % 3;
-    const t = (rnd(k, 1) * 2 - 1) * (h - 1.5);
-    const [u, v, nu, nv] = side === 0 ? [t, h, 0, -1] : side === 1 ? [-h, t, 1, 0] : [h, t, -1, 0];
+    const side = i % 3, t = (rnd(k, 1) * 2 - 1) * (h - 1);
+    const [u, v, nu, nv] = side === 0 ? [t, h + 0.4, 0, -1] : side === 1 ? [-h - 0.4, t, 1, 0] : [h + 0.4, t, -1, 0];
     if (!clearOfWays(x, u, v, 2.4)) continue;
-    const r = 0.1 + rnd(k, 2) * 0.12;
-    const low = 0.4 + rnd(k, 3) * 2.4;
+    const r = 0.14 + rnd(k, 2) * 0.2;
+    const long = 1.6 + rnd(k, 3) * 3.4;
     const parts: G[] = [];
-    let prev: [number, number, number] = [u + nu * r * 0.6, top + 0.1, v + nv * r * 0.6];
-    for (let j = 1; j <= 5; j++) {
-      const y = top - (top - low) * (j / 5);
-      const p: [number, number, number] = [u + nu * r * 0.6 + (side === 0 ? (rnd(k, j) - 0.5) * 0.9 : 0), y, v + nv * r * 0.6 + (side === 0 ? 0 : (rnd(k, j) - 0.5) * 0.9)];
-      parts.push(limb(prev, p, r * (1 - (j - 1) * 0.15), r * (1 - j * 0.15), scaleRgb(ROOT, 0.85 + rnd(k, 9) * 0.3), 5 + (i % 2))); // (one root, one shade: two lengths of it meet in one plane)
-      prev = p;
+    // up from under, over the parapet, and along the floor, thinning
+    const rail = 1.12;
+    const pts: [number, number, number][] = [[u - nu * 0.9, -3.4, v - nv * 0.9], [u - nu * 0.7, -0.8, v - nv * 0.7], [u - nu * 0.25, rail + r * 0.5, v - nv * 0.25], [u + nu * 0.35, rail * 0.62, v + nv * 0.35], [u + nu * 0.7, r * 0.3, v + nv * 0.7]];
+    for (let j = 1; j <= 4; j++) {
+      const w = (rnd(k, 40 + j) - 0.5) * 0.9 * j * 0.6;
+      pts.push([u + nu * (0.7 + (long * j) / 4) + (nv ? w : 0), r * (0.25 - 0.12 * j), v + nv * (0.7 + (long * j) / 4) + (nu ? w : 0)]);
     }
+    for (let j = 1; j < pts.length; j++) parts.push(limb(pts[j - 1]!, pts[j]!, r * (1 - (j - 1) * 0.095), r * (1 - j * 0.095), scaleRgb(ROOT, 0.85 + rnd(k, 9) * 0.3), 7));
     f.put('wood', parts);
-    for (let j = 0; j < 3; j++) if (rnd(k, 20 + j) < 0.7) { // the fungi on the stone beside it, pale and glowing
-      const y = low + 0.3 + rnd(k, 23 + j) * 2;
-      const off = (rnd(k, 26 + j) - 0.5) * 1.4;
-      const [fu, fv] = side === 0 ? [u + off, v] : [u, v + off];
-      f.put('glow', bracket(0.17 + rnd(k, 29 + j) * 0.14, scaleRgb(FUNGUS, 0.6 + rnd(k, 32 + j) * 0.3), k * 3 + j).translate(fu, y, fv)); // (2026-12-23: shelves of it, half in the stone they grow from: they were flat lozenges)
+    for (let j = 0; j < 4; j++) if (rnd(k, 20 + j) < 0.75) { // the fungi: shelves of it on the parapet's face and by the root's side
+      const off = (rnd(k, 26 + j) - 0.5) * 1.2;
+      const at = [u + nu * 0.35 + (nv ? off : 0), 0.25 + rnd(k, 23 + j) * 0.7, v + nv * 0.35 + (nu ? off : 0)] as const;
+      f.put('glow', bracket(0.15 + rnd(k, 29 + j) * 0.14, scaleRgb(FUNGUS, 0.6 + rnd(k, 32 + j) * 0.3), k * 3 + j).translate(...at));
     }
-  }
-  for (let i = 0; i < 9; i++) { // roots hanging from the vault over the floor, stirring
-    const k = 400 + i;
-    const [u, v] = [(rnd(k, 1) * 2 - 1) * (h - 2), (rnd(k, 2) * 2 - 1) * (h - 2)];
-    const len = 1.2 + rnd(k, 3) * 1.6;
-    const pivot: [number, number, number] = [u, top, v];
-    f.put('wood', [limb([u, top + 0.15, v], [u + 0.2, top - len * 0.6, v + 0.1], 0.09, 0.05, ROOT, 5), limb([u + 0.2, top - len * 0.6, v + 0.1], [u + 0.1, top - len, v - 0.1], 0.05, 0.02, ROOT, 4)], { pivot, axis: [1, 0, 0.4], swing: 0.05, rate: 0.35 + rnd(k, 4) * 0.2, phase: k });
   }
 }
 
@@ -109,14 +69,10 @@ export const SLUMBER_ROOMS: Readonly<Record<string, RoomOwnFn>> = {
   'slumber/threshold': (x) => {
     const f = frame(x);
     wingedDisc(f);
-    lamp(x, f, -3.2, 2.5, 1);
-    lamp(x, f, 3.2, 2.5, 2);
+    for (const c of SLUMBER.censers.threshold) censer(x, c, true);
   },
   'slumber/cavern': (x) => {
-    const f = frame(x);
-    face(f, -7.5);
-    face(f, 7.5);
-    for (const [u, v, k] of [[-9, 8, 1], [9, 8, 2], [-9, -6, 3], [9, -6, 4]] as const) censer(x, f, u, v, k);
+    for (const c of SLUMBER.censers.cavern) censer(x, c, false); // (the cavern has fire enough to see by)
   },
   'slumber/deeper': (x) => wood(x, frame(x)),
 };
