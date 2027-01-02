@@ -9,3 +9,4 @@
 - CORRECTION keziah: hands were judged on a stale photo (Dec 28 17:20); the newer one shows them right. Mend put back as committed; only the _wear.py HANDMADE change stands, dressed & in place.
 - shoggoth: dressed, in place, line gone unlit; to photograph
 - gug second dressing in place 09:25; keziah photographed after last change: good
+- gug stone: dressed page had sine-stripes (moire) on it -> gug_paint.py `_rock()` (noise, pits, cracks, lichen crown, earth foot); rock.png. THIRD gug dressing needed/queued (log dress3_gug.log) -> place, log, photograph.

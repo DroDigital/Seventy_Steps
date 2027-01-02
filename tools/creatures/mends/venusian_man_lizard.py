@@ -98,6 +98,8 @@ def _pouch(p):
     wood = p.hue(68, 40) * ramp(0.020, 0.040, p.strength)
     starts = np.where(x < -0.02, 0.865, 0.745)  # (the two long ones at its left are blades to half their length)
     head = ramp(starts, starts + 0.02, y) * np.maximum(ramp(0.45, 0.85, 1.0 - wood), ramp(0.945, 0.955, y))
+    dipped = np.where(x < -0.02, 0.800, 0.832)  # (and the poison has run down the shafts: the spikes of the shipped body end lower, and wear of each dart what is there)
+    head = np.maximum(head, ramp(dipped, dipped + 0.02, y))
     p.light(1.12, head, about=0.62).dye(POISON, 0.88, head, least=0.5)
 
 
