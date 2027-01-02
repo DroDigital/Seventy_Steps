@@ -6990,6 +6990,39 @@ index 7f1a0c449..9dd5fd576 100644
 +    add(p.fore, (0.5 * ahead * drags - bend) * arm.swing, 0, -0.35 * left * drags * aside * arm.swing, k);
    });
  }
+diff --git a/src/render/models/life/strewn.ts b/src/render/models/life/strewn.ts
+index 712cdd08c..9370128dc 100644
+--- a/src/render/models/life/strewn.ts
++++ b/src/render/models/life/strewn.ts
+@@ -276,6 +276,11 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+         }
+         asked(one, pose, clip, live ? (STREWN.sways * Math.max(dt, 1e-3)) / root : Infinity);
+         const whole = reach[n];
++        const togetherOf = (a: Arm, m: number): [number, number] => {
++          let [w, st, c] = [0, 0, 0];
++          for (let j = 1; j <= m; j++) { if (!clock) break; comesDown(clock, a.from + j, beat, back, comes); if (!Number.isFinite(comes[0])) continue; w += comes[0]; st += Number.isFinite(comes[1]) ? comes[1] : 0; c++; }
++          return c ? [(w / c) * measure, loop && !act ? (st / c) * measure : STREWN.stands * root] : [Infinity, STREWN.stands * root];
++        };
+         // where all of it was, now that the body has gone on and come round
+         if (live) for (let j = 0; j <= n; j++) {
+           const o = j * 3;
+@@ -326,6 +331,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+         while (last > 0 && !down[last]) last--;
+         // where all of it is to be: what lies, where it lies; between two that lie, and out from the last, as its clip has it off those; and one that nothing holds, where it will be laid
+         const [hx, hy, hz] = [X[0] - T[0], X[1] - T[1], X[2] - T[2]];
++        const [whenAll, staysAll] = togetherOf(arm, n);
+         for (let j = 1; j <= n; j++) {
+           const o = j * 3;
+           lands[j] = Infinity;
+@@ -343,7 +349,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+             if (Number.isFinite(comes[1]) && loop && !act) stays = comes[1] * measure;
+           }
+           if (!count) {
+-            leads(one, j, left, ahead, spin, lands[j], stays);
++            leads(one, j, left, ahead, spin, one.step ? lands[j] : whenAll, one.step ? stays : staysAll);
+             const w = smooth(reach[j] / (STREWN.middle * whole));
+             const low = (1 - smooth(Math.max(0, high[j]) / (STREWN.high * whole))) * calm * w; // (what its clip has high up is not on its way to the ground yet)
+             X[o] = T[o] + hx * (1 - w) + V[0] * low;
 diff --git a/src/render/models/life/throw.ts b/src/render/models/life/throw.ts
 index 74335ab9f..a1f4df423 100644
 --- a/src/render/models/life/throw.ts
