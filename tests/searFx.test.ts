@@ -11,8 +11,8 @@ import { SEARED } from '../src/data/lanternSmoke';
 import { createLooseFires, putOutLooseFires } from '../src/render/looseFires';
 import { createBodyPoints, type BodyPoints, type Posed } from '../src/render/models/bodyPoints';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
-import { litPlace, placeBeside, placeNow } from '../src/render/models/modelPlaces';
-import { boneMatrices, createPose, createScratch, sampleClip } from '../src/render/models/modelPose';
+import { chiefOf, litPlace, placeBeside, placeNow } from '../src/render/models/modelPlaces';
+import { boneMatrices, createPose, createScratch, hiddenBy, sampleClip } from '../src/render/models/modelPose';
 import type { Particles, ParticleSpec } from '../src/render/particles';
 import { createSearFx, tongueAt } from '../src/render/searFx';
 import type { V3 } from '../src/core/geom';
@@ -168,6 +168,17 @@ describe('a foe in the light of petrol (2026-12-28)', () => {
     const spot = litPlace(body, middle, light)!;
     expect(placeNow({ ...body, model: modelOf('ghoul') }, spot), 'a body that has become another').toBeUndefined();
     expect(createBodyPoints(() => ({ ...body, model: modelOf('ghoul') })).beside(1, spot, 0.2)).toBeUndefined();
+  });
+
+  it('a part that its body has put away is never the place that burns: the moon-beast\'s javelin, which it has drawn in', () => {
+    const body = posedAt(modelOf('moon_beast'), [0, 0, 0], 'idle', 0);
+    const lod = body.model.lods[0]!, away = hiddenBy(body.model);
+    expect(away.some(Boolean)).toBe(true);
+    const at = { x: 0, y: body.model.height * 0.5, z: 1 };
+    for (let n = 0; n < 200; n++) {
+      const spot = litPlace(body, at, { x: 0, y: 2, z: 6 })!;
+      expect(away[chiefOf(lod, spot.vertex)], `vertex ${spot.vertex}`).toBeFalsy();
+    }
   });
 
   it('no other hurt lights it: not his blade, and not a pool of oil', () => {

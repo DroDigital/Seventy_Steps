@@ -33,7 +33,7 @@ narrator's own words already exclude it.
 | the man | "a tall, lean man" | a tall robed figure, 2.34 m | a long, lean frame, 1.93 m to the crown, carried upright and still |
 | his skin | "dead black colouration", "wholly devoid of either hair or beard" | hidden in the hood | a flat, dead black as no living skin is: no sheen, no warmth, no mottling; the scalp bare and as black |
 | his dress | "a shapeless robe of some heavy black fabric", his "only garment" | a hooded robe | one heavy black robe from the shoulders to the ground, long in the sleeve, no belt, no hood, closed all round; it hangs and swings slowly as cloth |
-| his face | "no trace of expression on his small, regular features" | two violet eyes in the hood | a small, regular face that never moves, its features shown only by the shade in their hollows; the eyes unlit (`MODEL_EYES`: none) |
+| his face | "no trace of expression on his small, regular features" | two violet eyes in the hood | a small, regular face that never moves, its features shown only by the shade in their hollows; the eyes unlit (`EYE_LIGHTS`: none) |
 | his feet | "indistinguishable ... he must have been shod, since there was a clicking whenever he changed position" | | unseen under the hem; each footfall his clips set down is heard as a click (`OWN_STEP`), whatever the ground |
 | his voice | "The man did not speak" | | the game's recorded lines stay (§1), and play over a still face: no `speak` clip (`model.still`) |
 | his acts | he points, he waits ahead, he seizes and chokes | bolts, ink, a beam, rows of a coven | he points, regards, is waiting ahead, seizes, chokes; the strike and the stride are what his body plainly can |
