@@ -8,7 +8,7 @@ upright body meets it: what passes over his head does not touch him, and what li
 
 Where it lives: `src/systems/solid.ts` (who is held, how he is stopped and moved), `src/systems/solidPose.ts` (where the parts are), `src/render/models/livingBodies.ts` (the body itself,
 played for the picture and the simulation both, which is where they come from), `src/systems/drawnPose.ts` (how it is handed over), `src/data/solidTuning.ts` (every number, and which parts
-are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The measure: `node tools/solid.mjs`.
+are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `tests/bossSolidFair.test.ts` (nobody is shut in, driven about or carried off), `tests/fightRates.test.ts`. The measure: `node tools/solid.mjs`.
 
 ## The rule
 
@@ -16,7 +16,8 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The
 2. **A part that comes into him moves him aside,** the shortest free way, gathering to `SOLID.give` metres a frame, and to at most twice that where it has come down about him and he is a
    metre within it (`SOLID.deeper`). What comes on at him bears him before it on top of that, at its own pace up to a bound: a limb `SOLID.bears`, a colossus's (its foot comes down further off
    at one step than he walks in a second: taller than `SOLID.towers`) `SOLID.strides`, a blow that carries its whole body along `SOLID.ram`. He is not thrown, shaken, or turned; his facing, his lock, his stamina and his
-   own move go on. Where a limb becomes solid that he already stands in (its blow is over, he was let into it) he is eased out from nothing, with no jolt. The way out never leads into a wall:
+   own move go on. All of it together is never more than `SOLID.most`, but in a blow that throws its whole body along; what comes faster goes over him. (Borne before the foot of a striding
+   colossus at the foot's own pace he was carried five metres in a quarter of a second: 2027-01-02.) What falls dead on him moves him at `SOLID.give` and no faster. Where a limb becomes solid that he already stands in (its blow is over, he was let into it) he is eased out from nothing, with no jolt. The way out never leads into a wall:
    then it is along it, or to the nearest place that is free.
 3. **What strikes him is a hit, not a push, and a blow is not spoilt by the body that gives it.** From `SOLID.lead` frames before a blow may land until it has met him, or can land no more, the
    limbs that deliver it (`strikesWith`, from the blow's own `by`) do not move him: he is where he was as the blow is judged, and it finds whom it found before. Of a blow that another follows in
@@ -27,23 +28,34 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The
    across before him as he turns to bite, and swept the man round with it. Now the bite strikes 42 in 42, and the dance 38 in 41.)
 4. **A dodge is the way out.** While nothing can touch him he goes through limbs thin enough to be thrown past (`SOLID.thin`), and through the whole of a body that throws itself at
    him. Not through a trunk that stands, nor a colossus's leg. What he was on his way through holds him again once he is out of it.
+   Where a limb has moved him, he does not press back in for `SOLID.settles` frames unless it gains him something (`SOLID.regains`), and a step of his that gains next to nothing (`SOLID.gains`) is not
+   taken: in the nook of two limbs each step went along one and back along the other, and he shook at sixty beats a second.
 5. **A lunge at point-blank range is not run through him.** The body comes no further than his skin till its blow has met him, and stops in its
-   own line, where it has him before it: it does not slip round him. A great one (`SOLID.ploughs`) bears him before it.
+   own line, where it has him before it: it does not slip round him. A great one (`SOLID.ploughs`) bears him before it. One that stoops on him through the air, over his head, goes no further than
+   to have him under its blow (`comesDown`): the Haunter and the whisperer went by over who stood close, and struck the ground behind him.
 6. **A body at rest is not a trap.** One that walks at him stops at his skin, and its brain counts it as having come up to him (`hasMet`) until he is `SOLID.stays` off it, so that it stands,
-   and does not shuffle at his feet; it does not herd him round with the side of its head as it turns to him.
+   and does not shuffle at his feet; it does not herd him round with the side of its head as it turns to him. Nor with its arms: it may put him round by `SOLID.herdsFor` metres, and then
+   comes round at him only by `SOLID.herdsOn` a frame (Ghatanothoa turned to one who stood still, and drove him round and round for as long as he stood there: 34 metres in eight seconds).
+   Only at his very skin does its brain count him as nearer than he is (`fightDistance`, fading over `SOLID.leans` metres): the horror of Martin's Beach held its rope out before it, took him for
+   near, and struck the air short of him for ever.
+   All of this is for him it is after. **Whom it is not after it walks past**, and puts out of its way as any part that comes into him does (`isAfter`): of two who play together one could hold it off
+   the other for as long as he stood in its way, and it struck neither.
 7. **Walls win.** He is never pressed into one. A body that has him against one gives him room, if it can move at all.
-8. **Never shut in.** Where he has pressed to be gone for `SOLID.waits` frames and got nowhere, the free ground about him is walked through (`SOLID.maze`). If it leads out, he is held, and has to
+8. **Never shut in.** Where he has pressed to be gone for `SOLID.waits` frames and got nowhere, on foot or at the dodge, or has gone to and fro in the same few feet for `SOLID.pacesFor`, the free
+   ground about him is walked through (`SOLID.maze`), which ends at a wall and at the edge of the arena's floor. If it leads out, he is held, and has to
    find it. If it is a pocket, the way out is looked for through the limbs, the fewest and the thinnest of them, toward where he presses, and those let him by till he is clear: first the
-   thin ones, if there is no such way the others, and if that does not free him whatever stands straight ahead. Nothing else of the body does, and nothing that comes at him after. (Yig's coil,
+   thin ones, if there is no such way the others, and if that does not free him whatever stands straight ahead. Nothing else of the body does, and nothing that comes at him after. Who presses in
+   at its middle is let through nothing: that is not a way out, unless a wall or the edge at his back has him shut in with it. And where the ground under him is marked for a blow, or burns, its
+   thin limbs let him by as soon as they slow him (`SOLID.waitsMarked`). (Yig's coil,
    Shub-Niggurath's ropes, Ghatanothoa's arms; between Dagon's arm and his chest.)
 9. **What holds him off he can strike.** His blade and his shot find a horror's parts where they are drawn, as he is held off where they are drawn. A blow that would pass over
    what lies before him on the ground (a rope, a tail, a hem, which keep his feet a metre from the rest) comes down to it, as it does to a small body. And he turns, locked on or not, to the
    middle of the horror as long as something of it lies before him on the way there within his blade's reach, else to the part that is nearest, which he keeps to till another is well nearer
-   (`strikeAt`, stance.ts). Of a colossus it is always the part that is nearest, as it was.
+   (`strikeAt`, stance.ts). Which one he keeps to is his own: a second player's aim does not turn it, nor does a look at what there is to strike. Of a colossus it is always the part that is nearest, as it was.
 
 Held are the investigator, a companion at his side (local co-op), and one who rides (`mountGround.ts` asks `partsPush` for the mount's footprint). Not in a cutscene, a fall, the walk
 through a fog gate or a portal, nor at a helm. Solid is every body with a boss's script: partners and those who join a fight (Hydra beside Dagon, Brown Jenkin beside Keziah), whatever they
-are called by; not before they are roused, and, dead, until half of them has gone. Horrors with no body to meet (light, vapour, a thing never seen whole: `data/hurt/policy.ts`) are an
+are called by; not before they are roused, and, dead, until half of them has gone, as they are drawn (`modelGone`). Horrors with no body to meet (light, vapour, a thing never seen whole: `data/hurt/policy.ts`) are an
 upright round, as broad as they are drawn (`ROUNDS`).
 
 Two creatures keep the old circle between themselves, and so does the investigator with an ordinary foe. **The large ordinary foes** (a dhole, a gug, a shoggoth of the plain) would take
@@ -72,7 +84,9 @@ simulation: its clips, its gait, its look, its tail on the ground, its cloth. Ea
 picture draws the same bones between the last two of those steps, as it draws everything else that moves. Two that were played apart, one for each, were tried first: they told each other their
 stride, and still stood a few centimetres apart at sixty pictures a second and a colossus's paws the better part of a metre at thirty, for a life that looks about, plants its feet and lets
 things swing never does the same twice at two rates. Now there is nothing between them at a step, and between two steps what the body goes in one (`tests/bossSolidPose.test.ts`, on
-screens of 30, 60 and 144 pictures a second). One more thing made it exact: what is taken back of a body's step, because he stands there, is taken back *before* its life is stepped (`stop`), or its feet
+screens of 30, 60 and 144 pictures a second). Nor may anything a picture does reach the body: **its wounds are told to it in the step** (`livingBodies` `answers`: where a blow meets it is found against
+its pose of the last step, `modelMeets.ts`), for a part thrown by a blow is a part that holds him off elsewhere. Told as they were drawn, a fight at thirty pictures a second was another
+than at a hundred and forty-four, and he stood metres elsewhere after half a minute (`tests/fightRates.test.ts`: now alike to the last digit). One more thing made it exact: what is taken back of a body's step, because he stands there, is taken back *before* its life is stepped (`stop`), or its feet
 go a step it never took.
 
 What it costs: nothing is posed twice. In a fight the body is posed sixty times a second with the simulation, and a picture only lays its bones between two of those. Measured in processor time of
@@ -87,7 +101,7 @@ the simulation and of posing together, for each picture, without the rule and wi
 | Azathoth | 1.24 > 1.96 | 0.78 > 0.74 | 0.52 > 0.31 |
 
 So at sixty it is what it was, on a quicker screen less, and on one that shows thirty half a millisecond to a millisecond more. Looking for a way out of a pocket (`press`) cannot be told from the
-machine's own unrest. Further off than `SOLID.sees` metres past its reach, or while a scene holds the world still, the picture takes the body on by itself.
+machine's own unrest. Further off than `SOLID.sees` metres past its reach (further than any arena is broad: a body the picture had taken on stood otherwise when he came up to it), or while a scene holds the world still, the picture takes the body on by itself.
 
 Where a body is drawn as its sprite (`?models=off`), or nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over
 into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
