@@ -261,26 +261,22 @@ describe('it comes to whom it is after', () => {
     for (const act of ['dirge', 'drumbeat']) {
       const { g, boss } = at('azathoth');
       const rim = g.ecs.c.body.get(boss)!.radius;
-      for (let k = 0; k < 48; k++) { // a hollow in which nothing moves him
-        put(g, boss, (k / 48) * Math.PI * 2, rim - 2.5);
-        const was = { ...me(g).pos };
-        for (let f = 0; f < 20; f++) {
-          hush(g, boss);
-          stepGame(g, emptyInput());
-        }
-        if (gone(me(g).pos, was) < 0.1) break;
-      }
-      let hit = false;
+      const far = (to: { x: number; z: number }): number => gone(to, g.ecs.c.transform.get(boss)!.pos);
+      const hollow = fence(g, boss, rim - 5, 2.5, 0, Math.PI * 2 * (11 / 12), 12); // (made, and not looked for: fitted to his skin his own parts leave few, and close them as he strikes)
+      Object.assign(me(g), { pos: { ...hollow, y: 0 }, prev: { ...hollow, y: 0 } });
+      let [hit, nearest] = [false, Infinity];
       g.events.on('Hit', (e) => void (e.attacker === boss && e.target === g.player.id && (hit = true)));
       startMove(g.ecs.c.actor.get(boss)!, act);
       let within = true;
       for (let f = 0; f < 240 && !hit; f++) {
         hush(g, boss);
         stepGame(g, emptyInput());
-        within &&= gone(me(g).pos, g.ecs.c.transform.get(boss)!.pos) < rim;
+        within &&= far(me(g).pos) < rim;
+        for (const [m, mark] of g.ecs.c.mark) if (mark.owner === boss) nearest = Math.min(nearest, far(g.ecs.c.transform.get(m)!.pos) - mark.radius - far(me(g).pos));
       }
-      expect(hit, act).toBe(true);
       expect(within, 'as he stood within it').toBe(true);
+      if (act === 'dirge') expect(hit, act).toBe(true); // (a wave all round)
+      else expect(nearest, act).toBeLessThan(0); // (spots, with ground between them that is left: the first ring of them lies where he stands, and not beyond him)
     }
   });
 

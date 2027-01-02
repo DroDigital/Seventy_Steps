@@ -252,9 +252,10 @@ describe('and his fight stays fair', () => {
     for (const key of ['yig', 'shub_niggurath', 'rhan_tegoth']) {
       const crosses = (roll: boolean): { past: number; deep: number } => {
         const { g, boss } = at(key);
-        for (let f = 0; f < 31; f++) {
+        for (let [f, free] = [0, false]; f < 240 && !free; f++) { // (till one of its limbs lies so that he can come at it: it stirs as it stands)
           hush(g, boss);
-          if (f === 30) freeze(g, boss);
+          free = f >= 30 && !!limbOf(g, boss);
+          if (free) freeze(g, boss);
           stepGame(g, emptyInput());
         }
         const limb = limbOf(g, boss)!;
