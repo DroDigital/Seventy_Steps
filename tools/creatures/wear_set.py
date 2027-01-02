@@ -80,19 +80,21 @@ class Lacking:
 class Globed:
     """A source with globes in it, an eye's ball each, that the creature's lighter mesh has as a few flat faces: one that cuts through the globe lies as near to
     the dark of the socket behind as to the white of the eye, and wore a black splinter of it. `globes`: the middle and the half width of each, on the
-    creature. What lies about as far from a middle as the globe is asked where it would be on the globe, wherever that is bare on the original."""
+    creature. What lies about as far from a middle as the globe is asked where it would be on the globe, wherever that is bare on the original. `looks`: for a
+    globe that needs it, by its number, the way the eye looks (`_under`)."""
 
     DEEP, BARE = 0.20, 0.07  # how far in or out of it, of its half width, a place is taken for the globe's; and how near to it the original must have a skin
 
-    def __init__(self, source, globes):
+    def __init__(self, source, globes, looks=()):
         self.source, self.globes = source, [(np.asarray(middle, float), float(half)) for middle, half in globes]
+        self.looks = {i: np.asarray(way, float) for i, way in dict(looks).items()}
 
     def __getattr__(self, name):
         return getattr(self.source, name)
 
     def _on(self, q, n):
         q, n = np.array(q, float), np.array(n, float)
-        for middle, half in self.globes:
+        for i, (middle, half) in enumerate(self.globes):
             off = q - middle
             long = np.linalg.norm(off, axis=1)
             here = np.flatnonzero(np.abs(long - half) < self.DEEP * half)
@@ -102,7 +104,22 @@ class Globed:
             at = middle + half * way
             bare = (self.source.asked(at, way)[0] < self.BARE * half) & ((n[here] * way).sum(1) > 0.3)
             q[here[bare]], n[here[bare]] = at[bare], way[bare]
+            if i in self.looks:
+                self._under(q, n, here, way, ~bare & (long[here] < half) & ((n[here] * way).sum(1) > 0.3), middle, half, self.looks[i])
         return q, n
+
+    def _under(self, q, n, here, way, lost, middle, half, look):
+        """Where the ball goes in under its lid the original has the lid alone: a flat face of the ball that lies within the globe there takes the nearest of the
+        white that is bare, toward where the eye looks."""
+        for step in (0.08, 0.16, 0.26, 0.40, 0.60, 0.90):
+            if not lost.any():
+                return
+            to = way[lost] + step * look
+            to = to / np.linalg.norm(to, axis=1, keepdims=True)
+            found = self.source.asked(middle + half * to, to)[0] < self.BARE * half
+            some = np.flatnonzero(lost)[found]
+            q[here[some]], n[here[some]] = middle + half * to[found], to[found]
+            lost[some] = False
 
     def asked(self, q, n):
         return self.source.asked(*self._on(q, n))
