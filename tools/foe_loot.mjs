@@ -17,7 +17,7 @@ const [{ LOOT_IDS, LOOT_OF, isSupply }, { rollLoot }, { createRng }, { getEntity
   '/src/data/foeLoot.ts', '/src/systems/foeLoot.ts', '/src/core/rng.ts', '/src/data/registry.ts', '/src/data/regions.ts', '/src/world/regionPlan.ts', '/src/world/placements.ts',
 ].map(load));
 
-const short = { reagent: 'reag', laudanum: 'laud', oil: 'oil', rounds: 'rnds', copper: 'cu', verdigris: 'verd', potash: 'pot', olibanum: 'olib', petrol: 'petr', sanctuary: 'sanc', river: 'rivr', ghazi: 'ghaz', dothur: 'doth', gold: 'gold', ruby: 'ruby', leaf: 'leaf', star_stone: 'STAR', shard: 'SHARD' };
+const short = { reagent: 'reag', laudanum: 'laud', oil: 'oil', rounds: 'rnds', copper: 'cu', verdigris: 'verd', potash: 'pot', olibanum: 'olib', petrol: 'petr', sanctuary: 'sanc', river: 'rivr', ghazi: 'ghaz', dothur: 'doth', leech: 'leec', aconite: 'acon', phosphorus: 'phos', rime: 'rime', moontree: 'moon', gold: 'gold', ruby: 'ruby', leaf: 'leaf', star_stone: 'STAR', shard: 'SHARD' };
 const line = (name, cells) => console.log(name.padEnd(24) + cells.map((c) => String(c).padStart(7)).join(''));
 const rng = createRng(20281228);
 

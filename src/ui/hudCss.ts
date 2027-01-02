@@ -139,7 +139,7 @@ const AILS = `
 [data-hud] .ail[data-lit='1'] .sign{background:var(--lit);-webkit-background-clip:text;background-clip:text}
 [data-hud] .plate .marks{right:100%;bottom:-1px;margin-right:7px}
 [data-hud] .horror .marks{left:2px;bottom:5px;gap:5px}
-[data-hud] .second .marks{right:0;top:12px}`;
+[data-hud] .second .marks{right:0;top:68px}`;
 
 /** What lies on the world itself: the mark on the foe locked on, the foes' plates, a blow from out of sight, what a blow did, who has something to ask. */
 const SCENE = `
