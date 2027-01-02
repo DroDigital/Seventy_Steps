@@ -55,16 +55,23 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   },
   // Where the seventy steps begin (round 122: the priests below wear the pshent, so the light slumber's head is an Egyptian temple's): a pair of sphinxes couched either side of the way, facing whoever comes in.
   'slumber/threshold': {
-    puts: [put('sphinx', at(0, 0, { side: 5, mirror: true, face: 'in' }), { size: 0.45, heart: true })],
+    puts: [put('dream_sphinx', at(0, 0, { side: 4.7, mirror: true, face: 'in' }), { heart: true, bare: true })],
   },
   // The Cavern of Flame (round 122, the tale's: "the cavern of flame" and "the bearded priests Nasht and Kaman-Thah" with their "pshent-bearing heads"):
   // a wide hall of raw rock (dungeons.ts), the flame that names it standing out of a rift at its heart within a ring of stalagmites, and the priests' seated effigies either side of the way on down to the seven hundred steps.
   // Round 123: a cavern of flame, not a black hall with one fire in it: four fissures about the flame that fire breaks out of, two flanking the
-  // priests at their place (dungeons.ts `allyAt`) and two nearer the way in, so that it and they are seen from the stair.
+  // priests at their place (dungeons.ts `allyAt`) and two nearer the way in, so that it and they are seen from the stair. 2027-01-02: the effigies are as tall as the cavern is now.
   'slumber/cavern': {
     puts: [
-      put('cleft', at(0, 0, { face: 'free' }), { heart: true }), put('priest', at(0.5, 180, { side: 6, mirror: true, face: 'in' }), { heart: true }),
-      put('vent', at(0.33, 180, { side: 12, mirror: true, face: 'in' }), { heart: true }), put('vent', at(0.33, 0, { side: 12, mirror: true, face: 'in' }), { heart: true }),
+      put('cleft', at(0, 0, { face: 'free' }), { heart: true }), put('priest', at(0.43, 180, { side: 6.9, mirror: true, face: 'in' }), { heart: true, bare: true }),
+      put('vent', at(0.2, 180, { side: 12, mirror: true, face: 'in' }), { heart: true }), put('vent', at(0.33, 0, { side: 12, mirror: true, face: 'in' }), { heart: true }),
+    ],
+  },
+  // 2027-01-02 (docs/SLUMBER.md): the terrace of the sleepers, three hundred steps and more below the cavern: "the dreamers of all the worlds", a king's bier, a lady's and a clerk's, and one that is empty. Against its two sides: the fight has the middle.
+  'slumber/landing_1': {
+    puts: [
+      put('bier', at(0.228, 0, { side: 5.25, mirror: true, face: 'in' }), { heart: true, bare: true, join: true }), put('bier', at(0.228, 180, { side: 5.25, face: 'in' }), { heart: true, bare: true, join: true }),
+      put('bier_empty', at(0.228, 180, { side: -5.25, face: 'in' }), { heart: true, bare: true, join: true }),
     ],
   },
   // The gate of deeper slumber: two braziers on one side of its aisle, the last light of the stair (round 104: the hall moved; its colonnade and its gate leave room for them only there).

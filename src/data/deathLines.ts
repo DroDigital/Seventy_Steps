@@ -5,6 +5,7 @@
  * carry back. Keyed by the attack the blow was (data/attacks.ts) and by region. Data only (systems/deathNotes.ts).
  */
 
+import type { AfflictionId } from './afflictions';
 import type { LibraryId } from './schema';
 
 /** Over an edge (round 54): the floor is not always where the eye leaves it. */
@@ -21,13 +22,21 @@ export const SEAS: readonly string[] = [
   'The deep takes what the shore lets slip. Turn back before the ground goes under the water.',
 ];
 
+/** When it was no blow but what a blow left (2026-12-29: data/afflictions.ts): how each is ended. */
+export const AILINGS: Readonly<Record<AfflictionId, string>> = {
+  bleed: 'Blood runs faster from a man who runs. Stand still, and let the Reagent close the wound.',
+  poison: 'Venom goes on with its work when the tooth is gone. A dose of the Reagent burns it out.',
+  burn: 'Fire is put out on the ground. Roll, and roll again, or go into the water.',
+  frost: 'The cold takes the breath first, and then the feet. Any flame undoes it: stand by one.',
+  delirium: 'A mind that has begun to swim goes on sinking. Keep a draught of Laudanum for it.',
+};
+
 /** What ends an investigator without being a blow of anybody's: the stone a gaze makes of them, the void off its stones, and what the blind god lays where it heard them (2026-12-29: the last two spoke of whatever blow their horror was at). */
 export const ENDS: Readonly<Record<string, string>> = {
-  petrified: 'Stone takes eight seconds. Break its sight behind a monolith, and it wears off.',
+  petrified: 'Stone takes eight seconds. Break its sight behind a monolith and it wears off; a dose of Reagent drives it out at once.',
   void: 'Off the stones the void takes a little of you at every breath. A little insight shows where they stand.',
   heard: 'It is blind, and struck where it heard you. A shot or a run carries to it; a walk does not.',
 };
-
 /** How each blow of the library is met (a horror's own blows carry their own lines: data/bossMoves.ts). */
 export const TIPS: Readonly<Record<LibraryId, string>> = {
   sweep: 'A sweep comes low and wide. Roll toward it, not away, and you are through it.',

@@ -7,6 +7,7 @@
  * the violet goes up all at once. Data only.
  */
 
+import type { Carried } from './afflictions';
 import type { PoolDef } from './moves';
 
 export type SaltId = 'copper' | 'verdigris' | 'potash';
@@ -22,13 +23,13 @@ export interface SaltDef {
   flame: string; // ...and its flame's, after
   kind: FlameKind;
   pool?: PoolDef; // what it leaves burning, where that is not what plain oil does (data/moves.ts `throw`)
-  burst?: { radius: number; damage: number; poise: number }; // it goes up all at once: a blow to every foe this near where it breaks
+  burst?: { radius: number; damage: number; poise: number; carries: Carried }; // it goes up all at once: a blow to every foe this near where it breaks, and its flash in their gauge of burning
 }
 
 export const SALTS: Readonly<Record<SaltId, SaltDef>> = {
   copper: { hue: 'cold', crystal: '#5c93b8', flame: '#6fb2ff', kind: 'light' },
-  verdigris: { hue: 'sickly', crystal: '#5fa67e', flame: '#8fe070', kind: 'fire', pool: { radius: 3.1, life: 780, tick: 30, damage: 8, fire: true } },
-  potash: { hue: 'violet', crystal: '#a27bb8', flame: '#c08cff', kind: 'fire', burst: { radius: 2.8, damage: 46, poise: 40 }, pool: { radius: 1.5, life: 90, tick: 20, damage: 9, fire: true } },
+  verdigris: { hue: 'sickly', crystal: '#5fa67e', flame: '#8fe070', kind: 'fire', pool: { radius: 3.1, life: 780, tick: 30, damage: 8, fire: true, carries: { kind: 'burn', load: 12 } } },
+  potash: { hue: 'violet', crystal: '#a27bb8', flame: '#c08cff', kind: 'fire', burst: { radius: 2.8, damage: 46, poise: 40, carries: { kind: 'burn', load: 34 } }, pool: { radius: 1.5, life: 90, tick: 20, damage: 9, fire: true, carries: { kind: 'burn', load: 14 } } },
 };
 
 /** What a flask's fire weighs on a foe the bestiary says is hurt by its kind. Plain oil is fire as well; what fears light meets it seldom, and fears it more. */

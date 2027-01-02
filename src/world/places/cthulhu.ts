@@ -24,7 +24,10 @@ const STEP: Put = { tint: [0.5, 0.68, 0.58], keep: 0.6 }; // the titan stair's b
 const DEEP: Put = { tint: [0.22, 0.34, 0.3], keep: 0.4 }; // what stands beyond the walls, darker with the distance
 const MUD: Put = { tint: [0.2, 0.25, 0.22], keep: 0.3 };
 const WEED: Put = { tint: [0.16, 0.3, 0.22], keep: 0.4, walk: true };
-const GLYPH = { glow: [0.17, 0.8, 0.5] } as const; // the monolith's hieroglyphs: the horror's green
+const GLYPH = { glow: [0.07, 0.27, 0.18] } as const; // the monolith's hieroglyphs: the horror's green, as little of it as an ember has (2027-01-02: at three times this they were two ladders of bright dashes in the mist, and nothing told that they were cut in a stone)
+
+/** How high the blocks of the court's wall stand, one beside another, metres: none is under fourteen, and no two together are of a height (2027-01-02: all were fourteen, and from without it was one line ruled across the sky). */
+const COURSE = [14, 17.5, 15.2, 21, 16.4, 14.6, 18.8, 14.2, 23, 16] as const;
 
 // the lagoon at the right-hand corner: an irregular pool about (51, 33), sunk 1.2 m (its bank is clear of the wall, the fight's fog and the stake), and the platform of the Great Door
 const [PA, PC, UP] = [51, 33, 1.4];
@@ -51,7 +54,7 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
   const [bedY, surfY] = [bed(LAGOON), -LAGOON.depth * SURFACE];
   // eight walls, none of them at a right angle to the next; the front's middle is the gate
   const pts: [number, number][] = [[G, 0], [G, 46], [40, 70], [-20, 66], [-62, 40], [-70, -12], [-48, -60], [10, -68], [G, -46]];
-  wallAbout(c, 'px_slab', pts, h.gate.width / 2 + 4.4, { ...SLAB, s: 2, lap: 0.8 }); // (2026-12-22: from the piers' outer faces, half a metre lapped: it ran through them, and their glyphs were inside it)
+  wallAbout(c, 'px_slab', pts, h.gate.width / 2 + 4.4, { ...SLAB, s: 2, lap: 0.8, highs: COURSE }); // (2026-12-22: from the piers' outer faces, half a metre lapped: it ran through them, and their glyphs were inside it)
 
   // the gate's flanking cyclopean piers and outer obelisks, and one at each corner the wall turns most
   for (const side of [-1, 1]) {
@@ -111,7 +114,7 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
       const [wa, wc] = [a + (k * 3.4 + (i % 2)) * Math.cos(turn * 0.0175), cc + k * 3.1 * (i % 2 ? 1 : -1)];
       const sz = 1.5 + ((i + k + 1) % 3) * 0.3;
       if (k === 0) c.flora('bush', wa, wc, { form: i % 2 ? 'tendril' : 'scrub', h: 1.2 * sz, r: 1.0 * sz, y: 1.12 * s - 0.3, tint: WEED.tint, turn: i * 50 + k * 70 });
-      else c.add('nt_reed', wa, wc, { ...WEED, s: sz, y: -0.05, ground: true, turn: i * 50 + k * 70 });
+      else c.flora('bush', wa, wc, { form: 'rushes', h: 1.1 * sz, r: 0.75 * sz, y: -0.05, tint: WEED.tint, turn: i * 50 + k * 70, face: 'front' });
     }
   }
 

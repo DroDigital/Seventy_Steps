@@ -3,7 +3,7 @@
 import type { Boat } from './boat';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
-import type { CloudLook, LaneLook, MarkLook, PoolDef } from '../data/moves';
+import type { Carrying, CloudLook, LaneLook, MarkLook, PoolDef } from '../data/moves';
 import type { SaltId } from '../data/salts';
 import type { ArenaChange, BossScript, PhaseOpening, RealityHook } from '../data/schema';
 import type { Collider } from '../world/colliders';
@@ -72,7 +72,7 @@ export interface Prop {
 }
 
 /** A bolt in flight (spec §3E). */
-export interface Bolt {
+export interface Bolt extends Carrying {
   enemyScale?: number;
   owner: Entity;
   faction: 'player' | 'enemy';
@@ -91,7 +91,7 @@ export interface Bolt {
 }
 
 /** A lingering pool on the ground (spec §3E): it hurts each hostile inside it, one tick at a time. */
-export interface Hazard {
+export interface Hazard extends Carrying {
   enemyScale?: number;
   owner: Entity;
   faction: 'player' | 'enemy';
@@ -112,7 +112,7 @@ export interface Hazard {
 }
 
 /** A marked spot on the ground (the eruption): it bursts once its delay runs out. */
-export interface Mark {
+export interface Mark extends Carrying {
   owner: Entity;
   faction: 'player' | 'enemy';
   radius: number;
@@ -127,7 +127,7 @@ export interface Mark {
 }
 
 /** A ring racing out along the ground from where it was loosed (the quake). */
-export interface Wave {
+export interface Wave extends Carrying {
   enemyScale?: number;
   owner: Entity;
   faction: 'player' | 'enemy';

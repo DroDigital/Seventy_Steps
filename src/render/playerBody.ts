@@ -10,9 +10,11 @@ import * as THREE from 'three';
 import { attachBones } from './figureBones';
 import { COLUMNS, layLaps, NODES } from './coatCloth'; // (a bone between each two nodes of a column)
 import { coatTopRig, looseOf } from './coatTopRig';
+import { collared, collarRig } from './collarRig';
 import type { FigureSkin } from './figureSkin';
 import { takesWounds } from './figureWounds';
 import { partMaterial, type Figure } from './figures';
+import { hangsNow } from './lanternSwing';
 import type { CreatureModel, ModelBone, ModelLod } from './models/modelFormat';
 import { MODEL_LOD } from './models/modelSwitch';
 import { glovesOf } from './playerHands';
@@ -225,9 +227,10 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   material.uniforms.uGaze = { value: gaze };
   material.addEventListener('dispose', () => page.dispose());
 
+  const carried = collared(model, sleevesOf(model).lods, file.length + sleeveNames().length, place('head')); // (the collar's bone comes after his sleeves')
   const levels = new THREE.LOD();
   const meshes = model.lods.map((level, i) => {
-    const mesh = new THREE.Mesh(geometry(level, f.hip, sleevesOf(model).lods[i], looseOf(model, level)), material);
+    const mesh = new THREE.Mesh(geometry(level, f.hip, carried[i], looseOf(model, level)), material);
     mesh.name = i ? 'skin' + i : 'skin';
     levels.addLevel(mesh, i ? MODEL_LOD[i - 1] : 0);
     mesh.visible = !i;
@@ -237,12 +240,14 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   const gloves = glovesOf(f, bone, { R: armBind('R'), L: armBind('L') });
   const top = coatTopRig(model, bone, (name) => bind[place(name)]);
   const sleeves = sleeveRig(model, bone, (name) => bind[place(name)], gloves, top);
+  const collar = collarRig(bone, (name) => bind[place(name)]);
   const skin: FigureSkin = {
-    ...rig, names: [...file.map((b) => b.name), ...sleeveNames()], bones: [...bones, ...sleeves.bones], inverseBind: [...inverseBind, ...sleeves.inverseBind], blends: [], gaze, coat, sleeves, top, mesh: meshes[0], own: model.lods[0].part, fitted: true,
+    ...rig, names: [...file.map((b) => b.name), ...sleeveNames(), collar.bone.name], bones: [...bones, ...sleeves.bones, collar.bone], inverseBind: [...inverseBind, ...sleeves.inverseBind, collar.inverseBind], blends: [], gaze, coat, sleeves, top, hangs: (into) => hangsNow(f, into, f.root.matrixWorld), mesh: meshes[0], own: model.lods[0].part, fitted: true,
     grip: () => {
       gloves();
       if (!coat.live) hangCoat(f, coat);
       layCoat(coat, restFrames);
+      collar.lay();
     },
   };
   skin.mesh.skin = skin;

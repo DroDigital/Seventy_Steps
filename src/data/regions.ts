@@ -122,7 +122,7 @@ const ALL: readonly RegionDef[] = [
   },
   {
     id: 'yuggoth', name: 'Yuggoth', dungeon: 'Mi-Go cities', bosses: ['rhan_tegoth', 'hastur'], area: [4, 4, 1, 1],
-    biome: biome(5, 4, 40, 'flesh', [0.55, 0.46, 0.5], true, 8, { monolith: 3, pillar: 3 }, 'rot'),
+    biome: biome(5, 4, 40, 'flesh', [0.62, 0.53, 0.54], true, 8, { monolith: 3, pillar: 3 }, 'rot'), // (2027-01-02: [0.55, 0.46, 0.5], and the lichen in his lantern's light was a dark brick red)
     spawns: { density: 1.8, table: { mi_go: 3, venusian_man_lizard: 2, yekubian: 1, being_from_beyond: 2 } },
   },
   {

@@ -84,6 +84,8 @@ void main() {
   vec3 is = matterStrip(kind, along, u, age, vMat.w);
   float there = is.x;
   float foam = is.y;
+  float hair = 0.0;
+  float px = 2.0 * fwidth(u * abs(vGrain.x)); // a pixel, of half a line's room
   if (vGrain.y > 0.0) { // a claw's, a blade's: it keeps its edge, and goes from its root and from its oldest end
     float lines = abs(vGrain.x);
     float keen = smoothstep(age * 0.9 - 0.05, age * 0.9 + 0.3, u) * (0.3 + 0.7 * u * u);
@@ -91,6 +93,8 @@ void main() {
     if (lines > 0.5) {
       float off = abs(fract(u * lines) - 0.5) * 2.0; // 0 along the middle of each line
       float thin = mix(0.72, 0.2, age) * (0.55 + 0.45 * vMat.w);
+      hair = small * step(0.99, vGrain.y) * (1.0 - smoothstep(0.6, 1.1, px)); // (an ordinary creature's claws, teeth, sting: each line is whole and never thinner than a pixel, and goes in dots only as it goes: sieved all along, 2027-01-02, a thin one was loose specks)
+      thin = mix(thin, max(0.5 * thin, 0.62 * px), hair);
       keen = 1.0 - smoothstep(thin - 0.12, thin + 0.12, off);
       edge = 1.0 - smoothstep(0.0, thin, off);
       if (vGrain.x < 0.0) keen *= smoothstep(0.42, 0.5, abs(fract(vMat.z * 3.4) - 0.5) + 0.22);
@@ -103,6 +107,7 @@ void main() {
   float solid = mix(mix(kind == M_WATER ? 0.78 : 0.97, 0.4, small), mix(1.0, 0.78, small), foam) * // (a small creature's is a smear in the air, no thing)
     (1.0 - vFog * 0.6) * vNear;
   if (kind != M_WATER && small < 0.5) solid = smoothstep(0.05, 0.75, solid);
+  solid = mix(solid, (1.0 - 0.8 * age) * (1.0 - vFog * 0.6) * vNear, hair);
   if (there * whole * solid < bayer4(gl_FragCoord.xy)) discard;
   vec3 face = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
   float turn = 0.78 + 0.32 * abs(face.y);
