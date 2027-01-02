@@ -872,7 +872,7 @@ index eaed71ac9..a4a02a749 100644
    // As it is brought lower it puffs harder, and no trunk of it is quiet.
    later: [
 diff --git a/src/data/motion/bosses/father_dagon.ts b/src/data/motion/bosses/father_dagon.ts
-index 0e085e392..b36744e1e 100644
+index 0e085e392..43a64e9d3 100644
 --- a/src/data/motion/bosses/father_dagon.ts
 +++ b/src/data/motion/bosses/father_dagon.ts
 @@ -7,7 +7,7 @@
@@ -956,16 +956,19 @@ index 0e085e392..b36744e1e 100644
      ] }],
    },
    aside: [ // he sinks into it with both arms drawn in, drives himself off, and only then does the arm he leaves behind him swing out after him; his tail is dragged round last
-@@ -75,7 +98,7 @@ export const MOTION: Motion = {
+@@ -75,8 +98,9 @@ export const MOTION: Motion = {
      give: 1.3, looks: 0.7, dwells: 0.7, slow: 0.9, guard: 0.7, clip: 0.6,
      own: [
        { over: 1, does: [shaped({ risen: 0.9, furled: -0.9 }, { to: 0.9, hold: 0.55 })] },
 -      { not: /^tail$/, over: 0.9, does: [{ bones: TAIL_ROOT, turn: [0, 15, 0], beats: 1, late: 0.12 }] },
+-      { at: /^head$/, not: /^jaw$/, over: 0.95, does: [ // struck in the head he shakes it as a bull does, and the gills labour
 +      { not: /^tail$/, over: 1, does: [{ bones: TAIL_ROOT, turn: [7, -17, 0], late: 0.1, hold: 0.35, to: 0.9 }, { bones: TAIL_END, turn: [3, -7, 0], from: 0.12, late: 0.08, hold: 0.3 }] }, // (it goes out behind him to the side away from the place, for his balance: it hung in between his legs)
-       { at: /^head$/, not: /^jaw$/, over: 0.95, does: [ // struck in the head he shakes it as a bull does, and the gills labour
++      { at: /^head$/, not: /^jaw$/, over: 0.95, does: [ // struck in the head he claps the hand of that side over his brow and shakes it under that as a bull does, and the gills labour
++        { bones: /^arm[LR]$/, turn: [-50, 0, 10], side: 'struck', hold: 0.45, to: 0.85 }, { bones: /^fore[LR]$/, turn: [-50, 0, 0], side: 'struck', hold: 0.45, to: 0.85 },
          { bones: HEAD, turn: [0, 11, 5], beats: 2, from: 0.34, late: 0.04 }, { bones: JAW, turn: [20, 0, 0], to: 0.5, hold: 0.4 }, { bones: COLLAR, turn: [0, 0, 9], side: 'pair', to: 0.8, hold: 0.45 },
          shaped({ gills: 0.95 }, { to: 0.5, hold: 0.45 }), shaped({ gills: 0.6 }, { from: 0.5, hold: 0.2 }),
-@@ -109,9 +132,9 @@ export const MOTION: Motion = {
+       ] },
+@@ -109,9 +133,9 @@ export const MOTION: Motion = {
          { bones: /^hips$/, turn: [0, 0, -4], move: [0.012, -0.05, 0], hold: 0.5 }, { bones: TRUNK, turn: [3, 0, -5], hold: 0.5 }, { bones: /^arm[LR]$/, turn: [-6, 0, -19], side: 'far', from: 0.05, hold: 0.45 },
          { bones: /^fore[LR]$/, turn: [-16, 0, 0], side: 'far', from: 0.12, hold: 0.4 },
        ] },
@@ -978,7 +981,7 @@ index 0e085e392..b36744e1e 100644
        ] },
        { at: /^foot[LR]$/, over: 1, does: [ // the foot is off the ground, and all of him comes down over the place to see it
          { bones: /^hips$/, turn: [0, 0, 0], move: [-0.018, -0.03, -0.03], hold: 0.5 }, { bones: TRUNK, turn: [10, 5, 0], hold: 0.5 }, { bones: JAW, turn: [18, 0, 0], from: 0.12, hold: 0.45 },
-@@ -128,7 +151,10 @@ export const MOTION: Motion = {
+@@ -128,7 +152,10 @@ export const MOTION: Motion = {
        ] },
      ],
    },
@@ -4323,7 +4326,7 @@ index fac7b8f57..50f0ee92b 100644
    habits: [ // The plates come open on what is in the pod, and shut; the hooks clack; it is drawn up on its four and turned to listen; a lash goes out to you; and the crown of it goes slowly round.
      { every: [3, 6], over: 1.5, does: [opens(1, { hold: 0.35 }), horns(14, { from: 0.1, hold: 0.3 })] },
 diff --git a/src/data/motion/bosses/yig.ts b/src/data/motion/bosses/yig.ts
-index 9fff7fc20..c4a887a31 100644
+index 9fff7fc20..5f738fd89 100644
 --- a/src/data/motion/bosses/yig.ts
 +++ b/src/data/motion/bosses/yig.ts
 @@ -10,6 +10,8 @@ import type { Motion, MotionStroke } from '../motionTypes';
@@ -4407,7 +4410,8 @@ index 9fff7fc20..c4a887a31 100644
 +        { bones: /^wing[LR]$/, turn: [0, -16, 24], side: 'pair', hold: 0.3 },
          { bones: /^wingtip[LR]$/, turn: [0, -10, 10], side: 'pair', late: 0.08, hold: 0.45 },
        ] },
-       // the neck: it is drawn down between his shoulders, which come up about it, and he gags on it
+-      // the neck: it is drawn down between his shoulders, which come up about it, and he gags on it
++      // the neck: it is drawn down between his shoulders, which come up about it, his face held up at you over it, and he gags on it
        { at: /^neck$/, over: 1.2, does: [
 -        { bones: /^(neck|nape)$/, turn: [14, 0, 0], hold: 0.6 },
 -        { bones: /^head$/, turn: [-32, 0, 8], hold: 0.6, from: 0.04 },
@@ -4415,7 +4419,7 @@ index 9fff7fc20..c4a887a31 100644
 -        { bones: /^scap[LR]$/, turn: [0, 0, 19], side: 'pair', hold: 0.6 },
 -        { bones: /^wing[LR]$/, turn: [0, 14, -10], side: 'pair', hold: 0.5 },
 +        { bones: /^(neck|nape)$/, turn: [14, 0, 0], hold: 0.32 },
-+        { bones: /^head$/, turn: [-32, 0, 8], hold: 0.32, from: 0.04 },
++        { bones: /^head$/, turn: [-58, 0, 8], hold: 0.32, from: 0.04 },
 +        { bones: /^(chest|neck|nape)$/, turn: [8, 0, 5], beats: 3, from: 0.2, late: 0.04 }, { bones: /^(chest|neck|nape)$/, turn: [0, 0, 0], size: [0.16, 0.16, 0], beats: 3, from: 0.2, late: 0.07 },
 +        { bones: /^scap[LR]$/, turn: [0, 0, 19], side: 'pair', hold: 0.32 },
 +        { bones: /^wing[LR]$/, turn: [0, 14, -10], side: 'pair', hold: 0.3 },
@@ -4432,8 +4436,8 @@ index 9fff7fc20..c4a887a31 100644
 -      // an arm: that shoulder goes back with the arm drawn up under it, and the other claw goes out at what did it
 +      // the head: it is whipped away down behind the wing on the other side, his neck gone round on itself, and comes up over the edge of that again, shaken
 +      { at: /^head$/, over: 1.3, does: [
-+        { bones: /^(neck|nape)$/, turn: [-3, -36, -14], hold: 0.3, to: 0.72 }, { bones: /^head$/, turn: [-4, -22, 0], hold: 0.3, to: 0.66 }, { bones: /^(spine|chest)$/, turn: [4, -7, -8], hold: 0.3, to: 0.76 },
-+        { bones: /^wing[LR]$/, turn: [0, 24, 12], side: 'far', hold: 0.4, to: 0.85 }, { bones: /^wingtip[LR]$/, turn: [0, 20, 0], side: 'far', hold: 0.35, from: 0.05, to: 0.9 }, { bones: /^head$/, turn: [0, 12, 10], beats: 2.5, from: 0.5 },
++        { bones: /^(neck|nape)$/, turn: [-3, -36, -14], hold: 0.24, to: 0.56 }, { bones: /^head$/, turn: [-4, -22, 0], hold: 0.24, to: 0.5 }, { bones: /^(spine|chest)$/, turn: [4, -7, -8], hold: 0.3, to: 0.76 },
++        { bones: /^wing[LR]$/, turn: [0, 24, 12], side: 'far', hold: 0.4, to: 0.85 }, { bones: /^wingtip[LR]$/, turn: [0, 20, 0], side: 'far', hold: 0.35, from: 0.05, to: 0.9 }, { bones: /^(nape|head)$/, turn: [0, 13, 12], beats: 3, from: 0.4, late: 0.02 },
 +      ] },
 +      // the jaw: his head goes up and back from it; it is out of its hinge, and he gapes and works it until it is home again, as they do
 +      { at: /^jaw$/, over: 1.25, does: [{ bones: /^head$/, turn: [-26, 0, 0], hold: 0.45 }, { bones: /^head$/, turn: [6, 0, 9], beats: 3, from: 0.3 }, { bones: /^jaw$/, turn: [20, 0, 0], beats: 3, from: 0.35 }, { bones: /^jaw$/, turn: [0, 9, 0], beats: 3, from: 0.3 }, { bones: /^(neck|nape)$/, turn: [-15, 0, 9], hold: 0.55 }, { bones: /^(spine|chest)$/, turn: [-8, 0, 0], hold: 0.55 }] },
@@ -5254,6 +5258,24 @@ index 4c717b3da..d91205237 100644
    /** Held still on purpose, and why: how much of what is laid on it as it stands is left (0: none). */
    still?: { share: number; why: string } | null;
    /** What is otherwise from a later phase of its fight on (counted from nought): one that has woken, one that has stopped. */
+diff --git a/src/data/motion/strewnTuning.ts b/src/data/motion/strewnTuning.ts
+index 55b5319f8..0413b6856 100644
+--- a/src/data/motion/strewnTuning.ts
++++ b/src/data/motion/strewnTuning.ts
+@@ -17,11 +17,12 @@ export const STREWN = {
+   folds: 0.58, // ...and pushed together to so much of it
+   bends: 48 * DEG, // the furthest one link of it is bent on the one before, where its clip does not bend it so...
+   eases: 8 * DEG, // ...and how much further than its clip has it, where that does
++  unfolds: 0.07, // and what the pull on each joint by itself has bent further than so is unfolded by this much of it a pass: not a snap, and never folded flat like paper (2027-01-02)
+   square: -0.1, // the cosine of the sharpest bend it goes down onto the ground in: past that it is peeled off further
+   least: 2, // with fewer joints than this on the ground (its tip is one) it lies no longer
+   alone: 0.004, // of the height: ...and one that is down there by itself is carried so high over it
+   sweeps: 0.06, // heights a second: ...as is one that goes over the ground quicker than this, off it: it is carried and not drawn along it
+-  pull: { by: 55, most: 440, hurries: 0.6, told: 2 } as const, // metres a second each second: how hard what of it is off the ground is drawn to where it is to be (muscle against weight: the same for every size); the most, where it has to be there by a strike; in how much of its time it is there at the soonest, to be over its place as it comes down; and how much quicker than it can follow the pace of that is taken in
++  pull: { by: 55, most: 440, snatched: 0.06, struck: 330, hurries: 0.6, told: 2 } as const, // metres a second each second: how hard what of it is off the ground is drawn to where it is to be (muscle against weight: the same for every size); the most, where it has to be there by a strike, and where it is snatched so high off the ground by its own life (of the arm: a wounded one came up a third of a second after the blow, 2027-01-02); in how much of its time it is there at the soonest, to be over its place as it comes down; and how much quicker than it can follow the pace of that is taken in
+   slackens: 0.12, // seconds in which one that was drawn out has its length again
+   skids: 0.55, // how much of the way it still went as it came down it has left a frame later
+   clears: 0.32, // how high it is carried over the ground, of what it still has to go along it...
 diff --git a/src/data/motion/strokes.ts b/src/data/motion/strokes.ts
 index 84abc14c4..d3b6b25c1 100644
 --- a/src/data/motion/strokes.ts
@@ -6268,6 +6290,89 @@ index 2e36a35dd..debc7f16e 100644
      t.n++;
      [dx, dz] = [x - t.x[t.n - 1], z - t.z[t.n - 1]];
      far = Math.hypot(dx, dz);
+diff --git a/src/render/models/life/strewn.ts b/src/render/models/life/strewn.ts
+index e65700472..5f8832f6f 100644
+--- a/src/render/models/life/strewn.ts
++++ b/src/render/models/life/strewn.ts
+@@ -417,7 +417,10 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+           }
+           const along = Math.max(Math.hypot(X[o] - at[o], X[o + 2] - at[o + 2]), calm * STREWN.skims * root * Math.hypot(vel[o], vel[o + 2]));
+           X[o + 1] = Math.max(X[o + 1], over[j] + STREWN.clears * Math.min(along, 0.4 * whole)); // (over the ground, not along it, by what it still has to go and by how fast it goes)
+-          const by = Number.isFinite(soon) ? Math.max(STREWN.pull.by, 1.3 * Math.sqrt(quick) * per) : STREWN.pull.by; // (as hard as a blow flings it; a drop onto the ground within a frame, in a gait or on its way back, is its clip's own fault)
++          const torn = STREWN.pull.snatched * whole;
++          const snatched = smooth((T[o + 1] - over[j] - high[j]) / torn) * smooth((X[o + 1] - at[o + 1]) / torn) * (1 - stiff); // what its life has off the ground was torn off it, by a blow or for one; it is let down at its leisure
++          const own = STREWN.pull.by + (STREWN.pull.struck - STREWN.pull.by) * snatched;
++          const by = Number.isFinite(soon) ? Math.max(own, 1.3 * Math.sqrt(quick) * per) : own; // (as hard as a blow flings it; a drop onto the ground within a frame, in a gait or on its way back, is its clip's own fault)
+           let k = 0;
+           for (let c = 0; c < 3; c++) {
+             V[c] = (X[o + c] - to[o + c]) * per - pace[o + c];
+@@ -449,10 +452,10 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+         const slack = 1 + (one.drawn - 1) * (1 - near(STREWN.slackens * root, dt));
+         one.drawn = slack;
+         for (let a = 0, b = 1; b <= last; b++) if (down[b]) {
+-          one.drawn = Math.max(one.drawn, bridge(arm, X, a, b, floor, null, height, a ? 1 : slack));
++          one.drawn = Math.max(one.drawn, bridge(arm, X, a, b, floor, bent, height, a ? 1 : slack, STREWN.unfolds));
+           a = b;
+         }
+-        for (let j = last + 1; j <= n; j++) follows(X, -1, j - 1, j, long[j - 1] * (count ? 1 : slack), over[j] + one.clear[j], 0);
++        for (let j = last + 1; j <= n; j++) follows(X, j - 2, j - 1, j, long[j - 1] * (count ? 1 : slack), over[j] + one.clear[j], bent[j - 1], STREWN.unfolds); // (the pull on each joint by itself folds it back on itself: an arm is bent, and not broken)
+         if (count && first < n) {
+           const [a, b, c] = [(first - 1) * 3, first * 3, (first + 1) * 3];
+           const dot = (X[b] - X[a]) * (X[c] - X[b]) + (X[b + 1] - X[a + 1]) * (X[c + 1] - X[b + 1]) + (X[b + 2] - X[a + 2]) * (X[c + 2] - X[b + 2]);
+diff --git a/src/render/models/life/strewnArm.ts b/src/render/models/life/strewnArm.ts
+index 084d6533c..efa893986 100644
+--- a/src/render/models/life/strewnArm.ts
++++ b/src/render/models/life/strewnArm.ts
+@@ -19,6 +19,7 @@ export interface Arm {
+ 
+ const TIMES = 12; // a run of it between two holds is brought to its length in no more passes than this
+ const CLOSE = 4e-5; // of the height: near enough
++const UNSURE = 0.5; // radians
+ const HALF = 128; // skin that hangs so much on a bone is its own, of 255
+ 
+ /** The arms of `model` that `which` names, bone by bone. */
+@@ -67,8 +68,9 @@ export const apart = (a: ArrayLike<number>, i: number, b: ArrayLike<number>, j:
+ /**
+  * Joint `j` of the arm whose joints stand at `at` brought to `long` from joint `i`, the way it is from there; none of it under the ground
+  * (`floor`). `before`: the joint on the other side of `i`, off whose way to that it is bent by no more than `most` (less than nought: none).
++ * `gives`: how much of what it is bent further than that is taken out of it now (less, and it unfolds within a few frames and never snaps).
+  */
+-export function follows(at: Float32Array, before: number, i: number, j: number, long: number, floor: number, most: number): void {
++export function follows(at: Float32Array, before: number, i: number, j: number, long: number, floor: number, most: number, gives = 1): void {
+   const [o, u] = [j * 3, i * 3];
+   let [x, y, z] = [at[o] - at[u], at[o + 1] - at[u + 1], at[o + 2] - at[u + 2]];
+   const n = 1 / (Math.hypot(x, y, z) || 1);
+@@ -83,7 +85,9 @@ export function follows(at: Float32Array, before: number, i: number, j: number,
+       let [sx, sy, sz] = [x - ax * cos, y - ay * cos, z - az * cos];
+       let sn = Math.hypot(sx, sy, sz);
+       if (sn < 1e-3) [sx, sy, sz, sn] = [0, 1, 0, 1]; // (straight back: it goes up)
+-      const [c, s] = [Math.cos(most), Math.sin(most) / sn];
++      const is = Math.acos(Math.max(-1, cos));
++      const to = gives < 1 ? is - (is - most) * gives * Math.min(1, (Math.PI - is) / UNSURE) : most; // (laid right back on itself it might go either way, and does not leap to one)
++      const [c, s] = [Math.cos(to), Math.sin(to) / sn];
+       [x, y, z] = [ax * c + sx * s, ay * c + sy * s, az * c + sz * s];
+     }
+   }
+@@ -102,14 +106,14 @@ export const archOf = (long: number, far: number): number => far * Math.sqrt(0.3
+ /**
+  * What of `arm` is off the ground between its joints `a` and `b`, that are held where `at` has them, brought to its length: drawn out as
+  * flesh is where the two are further apart than it is long (`is`: so far it is already). `over`: how high each joint of it is over the ground
+- * at least; `bent`: how far it may be bent (null: it is not asked). Answers how far it is drawn out now.
++ * at least; `bent`: how far it may be bent (null: it is not asked), and `gives` how much of more than that is taken out of it in one pass. Answers how far it is drawn out now.
+  */
+-export function bridge({ long, reach }: Arm, at: Float32Array, a: number, b: number, over: Float32Array, bent: Float32Array | null, height: number, is = 1, times = TIMES): number {
++export function bridge({ long, reach }: Arm, at: Float32Array, a: number, b: number, over: Float32Array, bent: Float32Array | null, height: number, is = 1, gives = 1): number {
+   const drawn = Math.max(is, (1.0005 * apart(at, a, at, b)) / (reach[b] - reach[a]));
+   if (b - a < 2) return drawn;
+-  for (let k = 0; k < times; k++) {
+-    for (let j = b - 1; j > a; j--) follows(at, bent && j + 2 <= b ? j + 2 : -1, j + 1, j, long[j] * drawn, over[j], bent ? bent[j + 1] : 0);
+-    for (let j = a + 1; j < b; j++) follows(at, bent && j - 2 >= a ? j - 2 : -1, j - 1, j, long[j - 1] * drawn, over[j], bent ? bent[j - 1] : 0);
++  for (let k = 0; k < TIMES; k++) {
++    for (let j = b - 1; j > a; j--) follows(at, bent && j + 2 <= b ? j + 2 : -1, j + 1, j, long[j] * drawn, over[j], bent ? bent[j + 1] : 0, gives);
++    for (let j = a + 1; j < b; j++) follows(at, bent && j - 2 >= a ? j - 2 : -1, j - 1, j, long[j - 1] * drawn, over[j], bent ? bent[j - 1] : 0, gives);
+     if (Math.abs(apart(at, b - 1, at, b) - long[b - 1] * drawn) < CLOSE * height) break;
+   }
+   return drawn;
 diff --git a/src/render/models/life/throw.ts b/src/render/models/life/throw.ts
 index a1f4df423..9289163ad 100644
 --- a/src/render/models/life/throw.ts
