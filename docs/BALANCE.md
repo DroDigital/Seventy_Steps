@@ -55,7 +55,7 @@ Endurance less), and the star-stones the bosses leave are set into the sword-can
 | 15 | Lilith | middle | 3400 | 11/5/10 +5, 8 doses | 8% · 68 s · 1.19 | 50% · 112 s · 1.03 | 100% · 153 s · 0.35 |
 | 16 | The Shunned House Entity | middle | 5050 | 11/5/11 +5, 8 doses | 0% · 50 s · 1.57 | 75% · 134 s · 0.89 | 100% · 137 s · 0.54 |
 | 17 | Joseph Curwen | middle | 7250 | 12/6/11 +5, 8 doses | 0% · 74 s · 1.71 | 92% · 183 s · 0.70 | 100% · 164 s · 0.32 |
-| 18 | Wilbur Whateley | middle | 4250 | 12/6/12 +5, 8 doses | 0% · 74 s · 1.59 | 42% · 136 s · 1.09 | 92% · 192 s · 0.51 |
+| 18 | Wilbur Whateley | middle | 3400 | 12/6/12 +5, 8 doses | 8% · 67 s · 1.38 | 58% · 118 s · 0.98 | 100% · 167 s · 0.48 |
 | 19 | The Dunwich Horror | middle | 5925 | 13/6/12 +5, 9 doses | 8% · 84 s · 1.43 | 25% · 124 s · 1.17 | 100% · 135 s · 0.34 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 13/6/13 +5, 9 doses | 8% · 92 s · 1.15 | 67% · 125 s · 0.77 | 100% · 123 s · 0.28 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 14/6/13 +5, 9 doses | 8% · 141 s · 1.18 | 58% · 205 s · 0.90 | 100% · 183 s · 0.20 |
@@ -110,7 +110,7 @@ player goes wherever the road leads. What is short of a horror's standing is lif
 | 15 | Lilith | middle | 3400 | 0% · 36 s · 2.16 | 0% · 59 s · 2.23 | 92% · 190 s · 0.53 |
 | 16 | The Shunned House Entity | middle | 5050 | 0% · 41 s · 2.44 | 0% · 120 s · 1.48 | 67% · 176 s · 0.89 |
 | 17 | Joseph Curwen | middle | 7250 | 0% · 45 s · 2.72 | 25% · 193 s · 1.28 | 83% · 211 s · 0.65 |
-| 18 | Wilbur Whateley | middle | 4250 | 0% · 53 s · 2.81 | 0% · 161 s · 3.15 | 17% · 225 s · 1.82 |
+| 18 | Wilbur Whateley | middle | 3400 | 0% · 43 s · 2.93 | 0% · 122 s · 2.21 | 33% · 229 s · 1.41 |
 | 19 | The Dunwich Horror | middle | 5925 | 0% · 38 s · 3.18 | 0% · 66 s · 2.65 | 100% · 167 s · 0.59 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 64 s · 1.67 | 0% · 117 s · 1.28 | 50% · 186 s · 0.67 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 80 s · 2.01 | 8% · 258 s · 1.50 | 100% · 229 s · 0.49 |
@@ -153,7 +153,7 @@ standing's heals 35% of what the last did. At the most, against its standing's:
 | 15 | Lilith | middle | 3400 | 100% · 51 s · 0.76 | 92% · 78 s · 0.65 | 100% · 113 s · 0.22 |
 | 16 | The Shunned House Entity | middle | 5050 | 8% · 66 s · 1.12 | 100% · 109 s · 0.57 | 100% · 113 s · 0.42 |
 | 17 | Joseph Curwen | middle | 7250 | 8% · 98 s · 1.33 | 100% · 141 s · 0.48 | 100% · 120 s · 0.18 |
-| 18 | Wilbur Whateley | middle | 4250 | 83% · 68 s · 0.87 | 100% · 115 s · 0.42 | 100% · 125 s · 0.23 |
+| 18 | Wilbur Whateley | middle | 3400 | 83% · 57 s · 0.81 | 100% · 103 s · 0.46 | 100% · 110 s · 0.18 |
 | 19 | The Dunwich Horror | middle | 5925 | 100% · 72 s · 0.80 | 100% · 97 s · 0.71 | 100% · 109 s · 0.23 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 83% · 69 s · 0.71 | 100% · 87 s · 0.52 | 100% · 80 s · 0.20 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 75% · 108 s · 0.86 | 92% · 129 s · 0.49 | 100% · 113 s · 0.06 |

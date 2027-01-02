@@ -80,6 +80,8 @@ nothing, so skill is the first answer to all five. Each has its own gauge, so th
 - **On the bodies.** Drops that fall and lie, a green sweat, flames, rime and breath, a shiver of the outline (`render/ailShown.ts`, `render/ailFx.ts`, `data/ailLook.ts`). On a creature that is a model the
   fire stands on the skin itself, in nine to thirty places by its size, more of them high than low: each catches, burns for a second or so and dies down, and another has caught elsewhere
   (`AIL_FX.burn.skin`, the places of `models/modelPlaces.ts`, as petrol's light has them). What burned chars in patches, and glows in the char as coals do (`shaders/ailed.ts`).
+  What bleeds bleeds from wounds (`ailWounds` there): each opens at its own share of the gauge, soaks what is about it and sends two threads down, of the creature's own blood, along the body however it bulges.
+  The things he carries do not bleed.
 
 **One logic: as strong as it looks, and the place has its say** (2027-01-02, the author: "Ensure that the visual effects of status conditions scale smoothly in proportion to the gauge, reaching full intensity at completion and
 remaining nearly imperceptible at low levels; transitions during reagent-based remediation should also be visually seamless. Furthermore, the underlying logic must be consistent: for instance, rolling while burning should
