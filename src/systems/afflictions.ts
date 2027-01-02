@@ -278,13 +278,19 @@ function runsOff(g: Game, id: Entity, kind: AfflictionId, a: Ailment, dt: number
   return alone;
 }
 
+const loaded = (g: Game, id: Entity, kind: AfflictionId): number => g.ecs.c.ail.get(id)?.load[kind] ?? 0;
+
 /** The cold of the place they are in creeps into whoever is at the controls. */
 function creep(g: Game): void {
   if (g.frame % COLD.every !== 0) return;
   for (const id of standingPilots(g)) {
-    if (pilotOf(g, id)!.mended > 0 || holds(g, id, 'burn') || warmthAt(g, id) > 0) continue;
+    if (pilotOf(g, id)!.mended > 0 || holds(g, id, 'burn')) continue;
     const cold = coldOn(g, id);
-    if (cold > 0) load(g, id, id, { kind: 'frost', load: (cold * COLD.every) / AILING.second });
+    if (cold <= 0 || warmthAt(g, id) > 0) continue;
+    const full = fullOf(g, id, 'frost');
+    const was = loaded(g, id, 'frost') / full;
+    load(g, id, id, { kind: 'frost', load: (cold * COLD.every) / AILING.second });
+    if (was < COLD.felt && loaded(g, id, 'frost') / full >= COLD.felt) g.events.emit('Chilled', { entity: id });
   }
 }
 

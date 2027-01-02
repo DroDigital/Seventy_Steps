@@ -5,7 +5,7 @@ import { AIL_EASE, BLADE_SPAN, COAT_FX, OIL_LOOK } from '../src/data/ailLook';
 import { BLADE_OIL_IDS, COATING } from '../src/data/bladeOils';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { WEAPONS } from '../src/data/weapons';
-import { ailsOn, ailTarget, clearAils, fadeAils, layAils, stepAils } from '../src/render/ailShown';
+import { ailsOn, ailTarget, clearAils, fadeAils, goneOf, layAils, stepAils } from '../src/render/ailShown';
 import { clothAt, oilShare } from '../src/render/bladeCoat';
 import { SKIN_AIL, SKIN_HEADER } from '../src/render/shaders/skinRow';
 import { cure, fullOf, load } from '../src/systems/afflictions';
@@ -22,12 +22,24 @@ function watch(g: Game, from: number, seconds: number): number {
 describe('an affliction on a body', () => {
   beforeEach(() => clearAils());
 
-  it('is hinted at while its gauge fills, by how full it is, and stands whole while it holds', () => {
-    const at = { load: { frost: 50 }, held: {}, times: {} } as never;
-    expect(ailTarget(at, 'frost', 100)).toBeCloseTo(AIL_EASE.frost.hint / 2);
-    expect(ailTarget(at, 'frost', 200), 'a longer gauge is not as full').toBeCloseTo(AIL_EASE.frost.hint / 4);
+  it('swells with its gauge, from next to nothing to the whole, and sinks with what is left of it', () => {
+    const at = (load: number, left = 0): never => ({ load: { frost: load }, held: left ? { frost: { left, total: 100 } } : {}, times: {} }) as never;
     expect(ailTarget(undefined, 'frost', 100)).toBe(0);
-    for (const kind of AFFLICTION_IDS) expect(ailTarget({ load: {}, held: { [kind]: { left: 200, total: 200 } }, times: {} } as never, kind, 100), kind).toBe(1);
+    expect(ailTarget(at(10), 'frost', 100), 'a tenth full: hardly to be seen').toBeLessThan(0.02);
+    expect(ailTarget(at(25), 'frost', 100)).toBeLessThan(0.1);
+    expect(ailTarget(at(50), 'frost', 200), 'a longer gauge is not as full').toBe(ailTarget(at(25), 'frost', 100));
+    for (let n = 1; n <= 100; n++) {
+      const step = ailTarget(at(n), 'frost', 100) - ailTarget(at(n - 1), 'frost', 100);
+      expect(step, `${n}: more than before, and no leap`).toBeGreaterThan(0);
+      expect(step).toBeLessThan(0.025);
+    }
+    expect(ailTarget(at(100), 'frost', 100), 'full, and it takes hold: no step between the two').toBe(1);
+    for (const kind of AFFLICTION_IDS) {
+      const held = (left: number): number => ailTarget({ load: {}, held: { [kind]: { left, total: 200 } }, times: {} } as never, kind, 100);
+      expect(held(200), kind).toBe(1);
+      for (let left = 199; left > 0; left--) expect(held(left), kind).toBeLessThan(held(left + 1));
+      expect(held(1), `${kind}: all but gone as it ends`).toBeLessThan(0.17);
+    }
   });
 
   it('comes over it at its own pace, stands, and leaves it again with nothing kept of it', () => {
@@ -41,12 +53,21 @@ describe('an affliction on a body', () => {
     const early = ailsOn(e)!.frost;
     expect(early, 'not all at once').toBeLessThan(0.6);
     expect(early).toBeGreaterThan(0.1);
-    t = watch(g, t, 1);
+    t = watch(g, t, 1.5);
     expect(ailsOn(e)!.frost).toBe(1);
     expect(ailsOn(e)!.burn).toBe(0);
     cure(g, e, 'frost');
-    t = watch(g, t, 0.5);
-    expect(ailsOn(e)!.frost, 'it does not vanish').toBeGreaterThan(0.3);
+    goneOf(e, 'frost');
+    for (let was = 1, i = 0; i < 60; i++) {
+      t = watch(g, t, 1 / 60);
+      const now = ailsOn(e)!.frost;
+      expect(was - now, 'it goes as one fades, without a leap').toBeLessThan(0.04);
+      expect(now).toBeLessThan(was);
+      was = now;
+    }
+    expect(ailsOn(e)!.frost).toBeLessThan(0.2);
+    expect(goneOf(e, 'frost'), 'what drips from it is as much as went').toBeCloseTo(1 - ailsOn(e)!.frost, 5);
+    expect(goneOf(e, 'frost')).toBe(0);
     watch(g, t, 3);
     expect(ailsOn(e)?.frost ?? 0).toBe(0);
   });
@@ -72,7 +93,7 @@ describe('a body that has fallen', () => {
     const row = new Float32Array(SKIN_HEADER * 4).fill(0.5);
     const at = SKIN_AIL * 4;
     fadeAils(row, 0.1);
-    AFFLICTION_IDS.forEach((kind, i) => expect(row[at + i], kind).toBeCloseTo(0.5 - AIL_EASE[kind].goes * 0.1, 5));
+    AFFLICTION_IDS.forEach((kind, i) => expect(row[at + i], kind).toBeCloseTo(0.5 * Math.exp(-AIL_EASE[kind].goes * 0.1), 5));
     for (let i = 0; i < 600; i++) fadeAils(row, 1 / 60);
     expect([...row.subarray(at, at + AFFLICTION_IDS.length)]).toEqual(AFFLICTION_IDS.map(() => 0));
     expect([...row.subarray(0, at)].every((v) => v === 0.5)).toBe(true);

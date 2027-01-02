@@ -49,6 +49,7 @@ export const BOLT: Carried = { kind: 'burn', load: 70 };
  */
 export const COLD = {
   every: 10, // frames between two touches of it
+  felt: 0.4, // how full the gauge is when it is said what it is, the first times
   realms: { mountains: 0.65, cloud_summit: 0.5 } as Readonly<Record<string, number>>, // the plateau of Leng and beyond; Hatheg-Kla's top
   snow: 0.45, // where snow lies in any other land
   rooms: { 'munoz_rooms/cold': 0.8 } as Readonly<Record<string, number>>, // ("Cool Air": his engine keeps the room at the cold of winter, and stops with him)

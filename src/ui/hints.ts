@@ -98,6 +98,7 @@ export function createHints(g: Game): Hints {
     if (isLanternOil(item)) hint('lantern');
   });
   g.events.on('Afflicted', (e) => isPilot(g, e.entity) && hint('ails'));
+  g.events.on('Chilled', (e) => isPilot(g, e.entity) && hint('ails'));
   g.events.on('LanternOilChosen', () => hint('lantern'));
   g.events.on('LanternHooded', () => hint('hood'));
   g.events.on('FirstSight', ({ entity }) => defOf(g, entity)?.shunsLight && hint('shy'));

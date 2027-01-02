@@ -10,7 +10,7 @@ import { SALT_IDS, type SaltId } from '../src/data/salts';
 import type { AttackId, EntityDef } from '../src/data/schema';
 import { DIFFICULTIES, SIM } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
-import { breathInFrost, brittle, cure, fullOf, holds, load, paceOf } from '../src/systems/afflictions';
+import { breathInFrost, brittle, cure, forceOf, fullOf, holds, load, paceOf } from '../src/systems/afflictions';
 import { kindWeight, temperOf } from '../src/systems/affinity';
 import { strike } from '../src/systems/combat';
 import type { Game } from '../src/systems/components';
@@ -281,33 +281,89 @@ describe('on the investigator', () => {
     expect(g.reality.petrify).toBe(0);
   });
 
-  it('a burn is rolled out in two rolls, and wears one who stands there by a tenth and more', () => {
+  it('every roll takes its share of a burn off them, and with it of what it does, and the third puts it out; it wears one who stands there by a tenth and more', () => {
     const { g, me, foe } = start();
     afflict(g, me, foe, 'burn');
     expect(lost(g, me, ON_HIM.burn.frames + 5)).toBeGreaterThan(0.1);
     expect(holds(g, me, 'burn')).toBe(false);
     afflict(g, me, foe, 'burn');
     const roll = { ...press('dodge'), moveY: 1 };
-    for (let i = 0; i < 2; i++) {
-      steps(g, 1, roll);
-      steps(g, 45, { ...emptyInput(), moveY: 1 });
+    const after: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      const h = g.ecs.c.ail.get(me)!.held.burn!;
+      const [left, force] = [h.left, forceOf('burn', h)];
+      steps(g, 1, roll); // (it begins as the key is let go)
+      steps(g, 5, { ...emptyInput(), moveY: 1 });
+      after.push(left - (g.ecs.c.ail.get(me)?.held.burn?.left ?? 0));
+      if (i < 2) expect(forceOf('burn', h), `roll ${i + 1}: it burns less`).toBeLessThan(force * 0.9);
+      if (i === 1) expect(holds(g, me, 'burn'), 'two are not enough').toBe(true);
+      steps(g, 40, { ...emptyInput(), moveY: 1 });
     }
     expect(holds(g, me, 'burn')).toBe(false);
+    for (const n of after.slice(0, 2)) expect(Math.abs(n - ON_HIM.burn.frames * ON_HIM.burn.roll), 'the same by each').toBeLessThan(8);
+  });
+
+  it('a roll beats the fire out of a gauge that is filling, too', () => {
+    const { g, me, foe } = start();
+    load(g, me, foe, { kind: 'burn', load: 60 });
+    const from = g.ecs.c.ail.get(me)!.load.burn!;
+    steps(g, 1, { ...press('dodge'), moveY: 1 });
+    steps(g, 5, { ...emptyInput(), moveY: 1 });
+    expect(from - g.ecs.c.ail.get(me)!.load.burn!).toBeCloseTo(fullOf(g, me, 'burn') * ON_HIM.burn.roll, 0);
+  });
+
+  it('a wound closes sooner on one who stands still than on one who walks', () => {
+    const left = (input: ReturnType<typeof emptyInput>): number => {
+      const { g, me, foe } = start();
+      afflict(g, me, foe, 'bleed');
+      steps(g, 120, input);
+      return g.ecs.c.ail.get(me)!.held.bleed!.left;
+    };
+    expect(left(emptyInput())).toBeLessThan(left({ ...emptyInput(), moveY: 0.5 }) - 30);
   });
 
   it('the cold slows the breath and the pace, and burning oil beside them drives it off', () => {
     const { g, me, foe } = start();
     expect([paceOf(g, me), breathInFrost(g, me)]).toEqual([1, 1]);
     afflict(g, me, foe, 'frost');
-    expect([paceOf(g, me), breathInFrost(g, me)]).toEqual([ON_HIM.frost.pace, ON_HIM.frost.breath]);
-    steps(g, 30);
+    const [pace, breath] = [paceOf(g, me), breathInFrost(g, me)];
+    expect(pace, 'at its worst as it takes hold').toBeLessThan(ON_HIM.frost.pace);
+    expect(breath).toBeLessThan(ON_HIM.frost.breath);
+    steps(g, 300);
     expect(holds(g, me, 'frost')).toBe(true);
+    expect(paceOf(g, me), 'and it comes back as they thaw').toBeGreaterThan(pace);
+    expect(breathInFrost(g, me)).toBeGreaterThan(breath);
+    cure(g, me, 'frost');
+    afflict(g, me, foe, 'frost');
     const at = g.ecs.c.transform.get(me)!.pos;
     const fire = g.ecs.spawn();
     g.ecs.c.transform.set(fire, { pos: { x: at.x + 1.5, y: at.y, z: at.z }, prev: { ...at }, yaw: 0, prevYaw: 0 });
     g.ecs.c.hazard.set(fire, { owner: me, faction: 'ally', radius: 1, life: 200, tick: 20, next: 20, damage: 1, fire: true } as never);
-    steps(g, 2);
+    steps(g, 40);
+    expect(holds(g, me, 'frost'), 'not at one stroke').toBe(true);
+    expect(g.ecs.c.ail.get(me)!.held.frost!.left).toBeLessThan(ON_HIM.frost.frames - 120);
+    steps(g, 120);
     expect(holds(g, me, 'frost')).toBe(false);
+  });
+
+  it('a touch of fire takes as much off the gauge of cold, and the other way round', () => {
+    const { g, me, foe } = start();
+    load(g, me, foe, { kind: 'frost', load: 50 });
+    load(g, me, foe, { kind: 'burn', load: 30 });
+    expect(g.ecs.c.ail.get(me)!.load).toEqual({ frost: 20, burn: 30 });
+    load(g, me, foe, { kind: 'frost', load: 40 });
+    expect(g.ecs.c.ail.get(me)!.load).toEqual({ frost: 60 });
+  });
+
+  it('takes in all over its whole course what is written of it, strongest as it takes hold', () => {
+    for (const kind of ['poison', 'burn'] as const) {
+      const { g, me, foe } = start();
+      afflict(g, me, foe, kind);
+      const half = lost(g, me, ON_HIM[kind].frames / 2);
+      const rest = lost(g, me, ON_HIM[kind].frames / 2 + 5);
+      expect(half, kind).toBeGreaterThan(rest * 1.2);
+      expect(half + rest, kind).toBeCloseTo((ON_HIM[kind].second * ON_HIM[kind].frames) / 60, 1);
+    }
   });
 
   /** A flask of theirs broken at (x, z), as the ground takes it. */
@@ -454,7 +510,10 @@ describe('on a foe', () => {
     expect(brittle(g, foe)).toBe(1);
     afflict(g, foe, me, 'frost');
     expect(brittle(g, foe)).toBeGreaterThan(1.1);
-    expect(paceOf(g, foe)).toBe(ON_FOES.frost.pace);
+    expect(paceOf(g, foe)).toBeLessThan(ON_FOES.frost.pace);
+    const slowest = paceOf(g, foe);
+    steps(g, ON_FOES.frost.frames / 2);
+    expect(paceOf(g, foe), 'it thaws').toBeGreaterThan(slowest);
     const b = foeGame('father_dagon');
     afflict(b.g, b.foe, b.me, 'frost');
     expect(paceOf(b.g, b.foe)).toBe(1);
