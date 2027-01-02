@@ -89,14 +89,15 @@ function saltOn(p: Pen, r: Rng, many: number, foot: number, high: number): void 
   }
 }
 
-/** One head of the paper flower seen from the front: bracts of straw-paper in three rows, and a boss. */
-function headOn(p: Pen, r: Rng, at: Point, big: number, k: number, flat = 1): void {
+/** One head of the paper flower seen from the front: bracts of straw-paper in three rows, and a boss. `age`: how far it has gone back to straw (they stand for years, and no two are of one year). */
+function headOn(p: Pen, r: Rng, at: Point, big: number, k: number, flat = 1, age = 0): void {
   const turn = r() * 6;
+  const [foot, tip] = [mixed(mixed(HAY, BONE, 0.5), EARTH, age * 0.4), mixed(mixed(BONE, CREAM, 0.68), HAY, age * 0.7)];
   for (const [n, long, tone] of [[13, 1, 0.84], [11, 0.78, 0.97], [8, 0.52, 1.07]] as const) for (let q = 0; q < n; q++) {
     const w = turn + n + ((q + 0.3 * r()) / n) * TURN;
     const out = big * long * between(r, 0.86, 1.06);
     const to: Point = [at[0] + Math.sin(w) * out, at[1] + Math.cos(w) * out * flat];
-    p.stroke([at, to], pointed(big * 0.17, 0.62, 0.5), (t, s) => lit(mixed(mixed(HAY, BONE, 0.6), CREAM, ramp(0.15, 0.75, t)), k * tone * (1.04 - 0.16 * Math.abs(s))));
+    p.stroke([at, to], pointed(big * 0.17, 0.62, 0.5), (t, s) => lit(mixed(foot, tip, ramp(0.15, 0.8, t)), k * tone * (1.04 - 0.16 * Math.abs(s))));
   }
   p.disc(at, big * 0.27, (out, w) => lit(mixed(hex('#c79a4a'), hex('#74502a'), out * 0.9), k * (0.94 + 0.16 * Math.sin(w * 9))), flat);
 }
@@ -185,13 +186,13 @@ function paint(b: Brush): void {
     const top: Point = [x + between(r, -12, 12), between(r, 96, 238) * (k < 13 ? 1 : 0.84)];
     paper.stroke(bow([x, -2], top, between(r, -0.06, 0.06), 7), tapered(1.7, 1.2), (t) => lit(mixed(EARTH, SILVER, 0.35 + 0.4 * t), k0));
     for (let q = 0; q < 5; q++) paper.petal([x, top[1] * (0.05 + 0.1 * q)], (q % 2 ? 1 : -1) * between(r, 0.3, 0.8), between(r, 22, 34), 1.9, (t) => lit(mixed(SHADE, SILVER, 0.4 + 0.5 * t), k0));
-    headOn(paper, r, top, between(r, 13, 19), k0 + 0.06, between(r, 0.42, 0.66));
+    headOn(paper, r, top, between(r, 12, 18), k0 + 0.02, between(r, 0.42, 0.66), r() ** 2);
   }
   const papers = b.pen('papers'); // the same from above: heads over heads, and the dark of their stalks between
   for (let k = 0; k < 200; k++) papers.petal([between(r, 20, 236), between(r, 20, 236)], r() * 6, between(r, 14, 26), 2, (t) => lit(mixed(DARK, SILVER, 0.2 + 0.4 * t), 0.8));
-  for (let k = 0; k < 84; k++) {
-    const [w, d] = [k * 2.399, 112 * Math.sqrt((k + 0.5) / 84)];
-    headOn(papers, r, [128 + Math.sin(w) * d, 128 + Math.cos(w) * d], between(r, 11, 17), between(r, 0.84, 1.1), between(r, 0.8, 1));
+  for (let k = 0; k < 70; k++) {
+    const [w, d] = [k * 2.399, 112 * Math.sqrt((k + 0.5) / 70)];
+    headOn(papers, r, [128 + Math.sin(w) * d + between(r, -5, 5), 128 + Math.cos(w) * d + between(r, -5, 5)], between(r, 9, 17), between(r, 0.78, 1.1), between(r, 0.78, 1), r() ** 2);
   }
   headOn(b.pen('head'), r, [64, 64], 60, 1.02);
   painted(b, 'char', (x, y) => { // the feet of all its old leaves, course upon course, as the fire left them
@@ -404,9 +405,9 @@ const everlasting: Form = {
       const turn = k * 2.399 + r();
       const at = plus(v(0, level ? 0.66 : between(r, 0.56, 1.02), 0), bearing(turn), k ? out * Math.sqrt(k / heads) * between(r, 0.8, 1.15) : 0);
       const tilt = level ? 0.16 : 0.9;
-      b.face(at, v((r() - 0.5) * tilt, 1, (r() - 0.5) * tilt), half * between(r, 0.8, 1.2), level ? 'papers' : 'head', { flex: 0.6, light: [1.1, 1.1] }, r() * 6);
+      b.face(at, v((r() - 0.5) * tilt, 1, (r() - 0.5) * tilt), half * between(r, 0.8, 1.2), level ? 'papers' : 'head', { flex: 0.6, light: level ? [1.14, 1.14] : [1.08, 1.08] }, r() * 6);
     }
-    if (level === 0) b.face(v(0, 0.56, 0), UP, 1.05, 'papers', { flex: 0.5, light: [0.94, 0.94] }, r() * 6);
+    if (level === 0) b.face(v(0, 0.56, 0), UP, 1.05, 'papers', { flex: 0.5, light: [0.86, 0.86] }, r() * 6);
   },
 };
 
@@ -501,9 +502,9 @@ function length(b: Sprout, r: Rng, level: Level_, at: V3, axis: V3, long: number
   const from = r();
   const map = (u: number, t: number): readonly [number, number] => [Math.min(0.999, ((u * 1.999 * Math.min(1, turns)) % 1)), 0.02 + ((from * 0.3 + t * Math.min(0.66, long * 0.3)) % 0.96)];
   const swell: readonly Ring[] = level === 2 ? [[half, 0], [half, long]] : [[half * 0.98, 0], [half * 1.06, long * 0.05], [half, long * 0.12], [half * 0.98, long * 0.9], [half * 1.05, long * 0.97], [half, long]];
-  turned(b, SHEET, at, swell, sides, { cell: 'stem', axis, map, flex: 0, up: 0.35, light: () => k });
-  turned(b, SHEET, at, [[half, long], [half * 0.1, long - half * 0.1]], sides, { cell: 'cut', disc: true, axis, flex: 0, light: () => 1.04 * k });
-  if (Math.abs(axis.y) < 0.8 && level < 2) turned(b, SHEET, at, [[half * 0.1, half * 0.1], [half, 0]], sides, { cell: 'cut', disc: true, axis, flex: 0, light: () => 0.9 * k });
+  turned(b, SHEET, at, swell, sides, { cell: 'stem', axis, map, flex: 0, up: 0.35, light: () => 0.6 * k });
+  turned(b, SHEET, at, [[half, long], [half * 0.1, long - half * 0.1]], sides, { cell: 'cut', disc: true, axis, flex: 0, light: () => 0.54 * k });
+  if (Math.abs(axis.y) < 0.8 && level < 2) turned(b, SHEET, at, [[half * 0.1, half * 0.1], [half, 0]], sides, { cell: 'cut', disc: true, axis, flex: 0, light: () => 0.5 * k });
 }
 
 /** What the trunks of that garden have broken into: a stump standing in its own ring of sand, and lengths of it lying as they fell. */

@@ -15,8 +15,8 @@ const gorse = (share: number, high = 1.15, thick = 0.75): Grown => ({ form: 'gor
 const briers = (share: number, high = 0.95, thick = 0.7): Grown => ({ form: 'briers', share, tall: [0.5, high], thick });
 const open = (share: number): Grown => ({ form: '', share });
 
-const SPIRES: Group = { form: 'spires', share: 1, tall: [2, 3.4], many: [3, 5, 5], spread: 1 };
-const CYCADS: Group = { form: 'cycads', share: 1, tall: [1.5, 2.6], many: [1, 3, 3], spread: 2.1 };
+const SPIRES: Group = { form: 'spires', share: 1, tall: [2.2, 4.4], many: [3, 5, 7], spread: 1.25 };
+const CYCADS: Group = { form: 'cycads', share: 1, tall: [1.6, 3.3], many: [1, 3, 3], spread: 2.3 };
 const GORSE: Group = { form: 'gorse', share: 1, tall: [1.1, 1.7], many: [3, 5], spread: 1.2 };
 
 export const KN_YAN: Planting = {
@@ -25,32 +25,32 @@ export const KN_YAN: Planting = {
   places: [
     { // "on every side the grassy level extended": pale and low, and through it the blue flower runs as a river does, with dark rushes along its one bank
       id: 'level', weight: 0.5, likes: {},
-      floor: [moss(0.1), sward(0.3), sward(0.14, 0.12, 0.22), bluets(0.22), moss(0.08), sward(0.16)],
-      drifts: [open(0.34), tails(0.17), dials(0.2, 0.5, 0.95, 0.9), open(0.13), gorse(0.16)],
+      floor: [moss(0.08), sward(0.28), sward(0.12, 0.12, 0.22), bluets(0.3), moss(0.06), sward(0.16)],
+      drifts: [open(0.26), tails(0.22), dials(0.28, 0.5, 0.95, 0.9), open(0.1), gorse(0.14)],
       runs: [
-        [open(0.34), tails(0.17), dials(0.2, 0.5, 0.95, 0.9), open(0.13), gorse(0.16)],
-        [open(0.5), dials(0.24, 0.45, 0.85, 0.9), open(0.26)],
-        [tails(0.2), open(0.3), dials(0.22, 0.55, 1.05, 0.9), open(0.28)],
+        [open(0.26), tails(0.22), dials(0.28, 0.5, 0.95, 0.9), open(0.1), gorse(0.14)],
+        [open(0.4), dials(0.34, 0.45, 0.85, 0.9), open(0.26)],
+        [tails(0.26), open(0.22), dials(0.3, 0.55, 1.05, 0.9), open(0.22)],
       ],
-      tall: { share: 0.24, of: [{ ...SPIRES, share: 0.5 }, { ...CYCADS, share: 0.35 }, { ...GORSE, share: 0.15 }] },
+      tall: { share: 0.44, of: [{ ...SPIRES, share: 0.6 }, { ...CYCADS, share: 0.3 }, { ...GORSE, share: 0.1 }] },
     },
     { // the gorse of Nith, in steps along every slope
       id: 'slope', weight: 0.95, likes: { slope: [0.12, 0.26] },
       floor: [moss(0.3), sward(0.4, 0.14, 0.28), moss(0.1), sward(0.2)],
-      drifts: [open(0.3), gorse(0.42), open(0.16), tails(0.12, 0.4, 0.8)],
-      tall: { share: 0.16, of: [{ ...CYCADS, share: 0.6 }, { ...GORSE, share: 0.4 }] },
+      drifts: [open(0.22), gorse(0.4), open(0.14), tails(0.24, 0.5, 1.0)],
+      tall: { share: 0.38, of: [{ ...CYCADS, share: 0.4 }, { ...SPIRES, share: 0.4 }, { ...GORSE, share: 0.2 }] },
     },
     { // the long crest west of Tsath: short grass, the blue flower lying across it, and what stands against the light
       id: 'heads', weight: 1.1, likes: { high: [9.5, 12] },
       floor: [sward(0.44, 0.14, 0.24), bluets(0.26, 0.28), moss(0.3)],
       drifts: [open(0.44), dials(0.2, 0.4, 0.75, 0.9), open(0.08), tails(0.28, 0.6, 1.1)],
-      tall: { share: 0.3, of: [{ ...SPIRES, share: 0.75 }, { ...CYCADS, share: 0.25 }] },
+      tall: { share: 0.44, of: [{ ...SPIRES, share: 0.75 }, { ...CYCADS, share: 0.25 }] },
     },
     { // "the green-blue twilight of the grove": moss, and briers where nobody has walked since
       id: 'grove', weight: 1.25, likes: { shade: [0.1, 0.34] },
       floor: [moss(0.62), sward(0.2, 0.12, 0.22), moss(0.1), bluets(0.08, 0.26)],
       drifts: [open(0.34), briers(0.3, 0.9, 0.6), open(0.2), tails(0.16, 0.4, 0.75)],
-      tall: { share: 0.24, of: [{ ...CYCADS, share: 1 }] },
+      tall: { share: 0.36, of: [{ ...CYCADS, share: 1 }] },
     },
     { // at the foot of what was built
       id: 'wall', weight: 1.35, likes: { wall: [0.25, 0.6] },
@@ -93,11 +93,11 @@ export const KN_YAN: Planting = {
   },
   groves: [
     { groves: 0, lone: 0, radius: [17, 24], apart: 5.6, rows: true, about: ['pyramid', 'altar'], kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [9, 13] }] },
-    { groves: 90, lone: 0, radius: [13, 22], apart: 6, rows: true, kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [8, 12.5] }] },
-    { groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3.7, every: 10 }, kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [9, 12] }] }, // "lined with huge trees"
-    { groves: 0, lone: 90, radius: [8, 12], apart: 7, kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [8, 14] }] },
+    { groves: 165, lone: 0, radius: [13, 24], apart: 6, rows: true, kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [8, 12.5] }] },
+    { groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3.7, every: 7 }, kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [9, 12] }] }, // "lined with huge trees"
+    { groves: 0, lone: 230, radius: [8, 12], apart: 7, kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [8, 14] }] },
   ],
-  solids: [{ form: 'cave_grove', per: 90, many: [1, 3, 3], tall: [6, 10.5], likes: { slope: [0.5, 0.2] } }],
+  solids: [{ form: 'cave_grove', per: 190, many: [1, 3, 3, 5], tall: [6, 12], likes: { slope: [0.5, 0.2] } }],
   climbs: {
     up: [
       { on: 'pillar', form: 'vine', share: 0.8, tall: [1.4, 5] }, { on: 'ruin', form: 'vine', share: 0.8, tall: [0.9, 3] },

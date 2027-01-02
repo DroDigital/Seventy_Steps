@@ -478,7 +478,7 @@ that looks straight up and holds itself level.
 
 **The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#7f95c1` to `#c8d6e9`, painted greyer than it is seen: the grade gives it its blue; night in its throat, a boss of bone). Accent: the **old gold** of the gorse, painted far yellower (`#bf861f` to `#ecc65a`) than it is seen, for the roof's blue takes half of it. Bone for
 what is ripe or dry. Under this blue light the flower is the one pale thing on the ground, and so it draws the picture; it gives back a trace
-of that light (`heart` .09) so that its rivers are still seen at forty metres.
+of that light (`heart` .07 at hand, .17 in the farthest drawing) so that its rivers are still seen at forty metres.
 
 **The family.**
 
@@ -491,15 +491,15 @@ of that light (`heart` .09) so that its rivers are still seen at forty metres.
 | *Tails* | jointed rushes older than any leaf, cups of wires, a pale cone | 0.4–1.15 | along one bank of the flowers; on the crests |
 | *Gorse* | straight shoots, all thorns, gold from the middle up | 0.55–1.7 | the slopes, in steps |
 | *Briers* | canes that leave the ground and go back to it, hoop over hoop | 0.5–1 | the groves, walls, the gardens' rims |
-| *Cycads* | a scarred bole and one wheel of stiff fronds, turned up at the ends | 1.5–3 | by ones and threes, under the groves and in the open |
-| *Spires* | whorl on whorl as high as two men, a ring of the blue flower in each | 2–3.8 | by threes and fives; the hearts of the gardens |
+| *Cycads* | a scarred bole and one wheel of stiff fronds, turned up at the ends | 1.6–3.3 | by ones and threes, under the groves and in the open |
+| *Spires* | whorl on whorl as high as two men and more, a ring of the blue flower in each | 2.2–4.4 | by threes to sevens, over the level, the slopes and the crests; the hearts of the gardens |
 | *Evergreen* (`candelabra`, `tools/flora`) | a bare ribbed column, and wheel over wheel of level boughs at its head | 8–14 | the groves and avenues |
-| *Cave-grove* (sculpted) | the pale tree-fungi | 6–10.5 | singly and by threes on level ground |
+| *Cave-grove* (sculpted) | the pale tree-fungi | 6–12 | singly, by threes and by fives on level ground |
 | *Vine*, *threads* | straight up the stone, a wheel at each joint; hung plumb from the boughs | climbs to 5, hangs to 2.4 | pillars, monoliths, ruins, walls; the evergreens |
 
 **The places.** *The level*: pale sward, and through it the blue flower runs as a river does, in bands of six or eight metres that wind along the contour, rushes on one bank, the gorse far off; from a hill one sees blue rivers on a grey plain. *The slopes*:
 gorse in steps, moss between. *The crests*: short sward, the blue flower lying in one band across it, rushes with their cones against the light, spires. *The grove* ("rows"): trunk behind trunk, square, all of one height, so that one looks down aisles whichever way one turns; moss below, briers where nobody
-has walked since, cycads. There is one about each pyramid and altar of the land, and some on the open plain. *The road*: an avenue of the same trees, a pair to ten metres, moss on the kerb, the flower or the rush in a rank behind it. *The gardens*: a wheel of beds
+has walked since, cycads. There is one about each pyramid and altar of the land, and some on the open plain. *The road*: an avenue of the same trees, a pair to seven metres, moss on the kerb, the flower or the rush in a rank behind it. *The gardens*: a wheel of beds
 with six ways in: rushes outermost, dials, bluets, moss between them, spires in the middle.
 
 **How it moves.** Hardly. All of it has under a third of a plant's common lean, and no leaf of it shivers: a slow breath. What is walked through parts and closes again, and in a land so still that is seen from far.
@@ -534,17 +534,17 @@ the growth is kept warm, so that it stands off them and nothing of it reads as a
 | *Parasols* | caps on black stalks, pleated beneath | 0.35–1.35 | beds; the inmost ring of a garden |
 | *Fans* | pleated shells, standing | 0.5–1.2 | beds |
 | *Nets* | a ball of one skin that is all pores: one sees through it | 0.7–1.6 | by twos, threes and fives in the beds and at the foot of walls |
-| *Terraces* | cap over cap on one stalk, each smaller: the cities' towers, grown | 1.8–4.8 | singly and by threes; gardens' hearts |
+| *Terraces* | cap over cap on one stalk, each smaller: the cities' towers, grown | 1.9–5.4 | by threes to fives, over two beds in three; gardens' hearts |
 | *Pipes* | ochre organ-pipes with rolled mouths | 1.3–3.4 | the same |
 | *Fungus rods* (sculpted) | what stands in the gardens beside the great fungi | 1.3–2.6 | the same, few |
-| *The great fungi* (`fungal`, the flora library's) | | 5–10 | in small groves |
+| *The great fungi* (`fungal`, the flora library's) | | 5–11.5 | in groves, and singly over all the land: what stands at the back of every view |
 | *Shelves* | brackets, one over the other | climb to 3.4 | pillars, monoliths, walls, rocks, trunks |
 
 **The places.** *The beds* (`beds`: the next along the slope has the next planting): gold coral behind goblets; black rods on pins; bone parasols; a low bed with goblets in it, where the eye rests; ochre fans. So dark lies against pale, whatever way one
 looks over them. *The stones*: folds, shells and caps heaped at the foot of walls, towers and ruins. *The crests*: rods and pins, thin and black on the sky, and pipes by threes. *The road*: beads, a rank of goblets or rods, fans behind. *The gardens*: one great growth in the midst on a cushion of folds; about it a
 belt of coral and fans, and about that, lower, a belt of goblets on black pins; a runnel of pitch with a string of beads between each and the next, three ways of pitch in, rods round the rim.
 
-**How it moves.** Flesh does: stiffly, from the foot, a third of a leaf's lean. The caps nod late, the pins run a little in a gust, the crusts not at all.
+**How it moves.** Flesh does: heavily, from the foot, with less than half a leaf's lean, each rod and cap at its own moment. The caps nod late, the pins run in a gust, the crusts not at all.
 
 ### Dunwich's planting plan
 
@@ -744,7 +744,7 @@ what stands out of the sand. The realm's grade draws all of it toward rust: what
 
 | Name | Shape | Height | Where |
 | --- | --- | --- | --- |
-| *Everlastings* | bone-white heads of paper, each with a boss of gold, on grey stalks | 0.13–0.25 | over the buried walls; the beds of the gardens; both kerbs of the road; a few at large |
+| *Everlastings* | heads of paper, bone-white and, the older they are, straw, each with a boss of gold, on grey stalks | 0.13–0.25 | over the buried walls; the beds of the gardens; both kerbs of the road; a few at large |
 | *Gibbers* | stones polished black and set close | flat | both sides of a buried wall; the level streets between; the heads of the ridges |
 | *Spinifex* | a dome of needles in two ruffs | 0.26–0.7 | fields of it |
 | *Rings* | hummocks in a round four to nine metres about, in a horseshoe, in a crescent | 0.42–0.72 | singly on the sands; one over the other on the flanks of the dunes |
@@ -759,7 +759,7 @@ what stands out of the sand. The realm's grade draws all of it toward rust: what
 | *Mulga* | a dead shrub that opens as a hand does, silver | 1.5–2.9 | the heads and the flanks |
 | *Pale fern* | fronds without a colour | 1.1–1.7 | hearts of a few gardens |
 | *Calamite, cycad stump* (sculpted) | the garden's trunks, in stone | 1.1–5; 0.8–1.6 | by pairs along the road; in rows over the buried walls |
-| *The desert oak* (`tree.desertoak`, made for this) | black and straight, its crown hanging in threads | 5.5–10.5 | lone, and in dark stands of a dozen |
+| *The desert oak* (`tree.desertoak`, made for this) | black and straight, its crown hanging in threads | 5.5–10.5 | lone, and in dark stands of a dozen: the black at the back of the pale fields |
 | *String vine* | jointed strings, no leaf | climbs to 3.4 | pillars, ruins, walls, rocks, monoliths |
 
 **The places.** *The sands* (`beds`): a field of spinifex on bare red sand; a swale of hay with silver bushes down the middle of it; a street of black stones; each some tens of metres broad, so that a pale field lies against a dark one. *The buried walls* and their
@@ -791,7 +791,7 @@ ground. It is upright: a fang, a cube, a trunk, against the white or the sky. Ma
 
 | Name | Shape | Height | Where |
 | --- | --- | --- | --- |
-| *Sastrugi* | a ridge with its nose up the wind and a long tail, by threes | 0.12–0.42 | in ranks over the white; the road's banks |
+| *Sastrugi* | a ridge with its nose up the wind, cut into tongues, and a long tail, by threes | 0.12–0.42 | in ranks over the white; the road's banks |
 | *Hoar* | flat crystals, standing as grass does | 0.07–0.3 | in the lee of the ridges; the hollows; the foot of stones |
 | *Frost flowers* | five feathers out of one point | 0.06–0.12 | on black ice; the rings about a grave |
 | *Glaze* | new ice, black, and in it how it broke | flat | the hollows; the brims of the water |
@@ -800,10 +800,10 @@ ground. It is upright: a fang, a cube, a trunk, against the white or the sky. Ma
 | *Hoods* | old snow cut by the sun into blades, a crowd of them, bowed one way | 0.4–1.15 | the heads, in hosts; the steeps; one bank of the road here and there; the rim about a grave |
 | *Cubes* | black stone, square, none askew to another, with snow on them | 0.24–1.05 | the steeps |
 | *Fangs* | splinters of black rock on end, white down their windward side | 0.9–2.5 | the steeps and the heads, by threes and fives; few on the white |
-| *Stone palms* | a fan-palm's trunk, scarred, some of its pleated leaves still on it, all stone | 1.7–3.6 | the hollows, by ones and threes |
+| *Stone palms* | a fan-palm's trunk, scarred, some of its pleated leaves still on it, all stone | 1.9–4.4 | the hollows, by ones to fives; few on the white |
 | *Splinters, lichen* | what the frost broke off; rosettes, grey and ochre | flat | the foot of what stands |
 | *Star mounds* | a grave, five-pointed, "punched over with groups of dots" | 0.5–0.72, four metres about | the middle of a grave's round |
-| *The rime crag* (sculpted) | a crag with a hundred years of the wind's ice on it, and all of them toward the wind | 1.3–3.8 | by ones to threes; by pairs along the road |
+| *The rime crag* (sculpted) | a crag with a hundred years of the wind's ice on it, and all of them toward the wind | 1.3–3.8; 3.4–8.5 | by ones to threes; by pairs along the road; and by fours to sevens the great ones, "vast silent pinnacles whose ranks shot up like a wall" |
 | *Rime coat, lichen coat* | feathers over feathers; rosettes | climb to 4 | pillars, ruins, walls, rocks, monoliths |
 
 **The graves** (`glades`: one looked for in every 70 m, and found only where the land lies level enough: a dozen in the realm). Trodden snow with a star in the middle of it; about it a ring of frost flowers, a ring of hoar and rime, a ring of flowers again, and hoods on the rim, bowed. Five ways in. Lake's men found six such. There are more.
