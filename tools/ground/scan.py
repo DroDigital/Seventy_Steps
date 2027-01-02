@@ -10,8 +10,10 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-SIZE = 512
+SIZE = 1024
 METRES = 4.0
+COARSE = 512  # the noises are made this fine, and drawn out
+FINE = SIZE / 512  # a length told in texels below is of a tile of 512, and is as many times as long in this one's
 LUMA = np.array([0.30, 0.59, 0.11])
 
 
@@ -46,12 +48,13 @@ def spread(h):
 def noise(seed, metres, rough=0.0):
     """Soft blotches about `metres` across, each value as common as any other (so `noise < 0.3` is three tenths of the tile); `rough`: with a finer grain in them."""
     rng = np.random.default_rng(seed)
-    s = metres / METRES * SIZE / 3.2
-    n = blur(rng.standard_normal((SIZE, SIZE)), s)
+    s = metres / METRES * COARSE / 3.2
+    n = blur(rng.standard_normal((COARSE, COARSE)), s)
     n /= n.std()
     if rough:
-        f = blur(rng.standard_normal((SIZE, SIZE)), max(s / 6, 0.7))
+        f = blur(rng.standard_normal((COARSE, COARSE)), max(s / 6, 0.7))
         n += rough * f / f.std()
+    n = blur(n.repeat(SIZE // COARSE, 0).repeat(SIZE // COARSE, 1), 0.5 * SIZE / COARSE)
     return n.ravel().argsort().argsort().reshape(n.shape) / (SIZE * SIZE - 1)
 
 
@@ -164,7 +167,7 @@ def depth(g, dark=0.5, light=0.18):
     """Its own hollows darkened and its crests lit, from its height: the light a flat picture of it lacks."""
     c = 0
     for s, w in ((1.2, 0.5), (3.5, 0.35), (9, 0.25)):
-        d = blur(g.h, s) - g.h
+        d = blur(g.h, s * FINE) - g.h
         c = c + w * d / max(d.std(), 1e-6)
     k = 1 - dark * np.clip(c, 0, 2.2) / 2.2 + light * np.clip(-c, 0, 2.2) / 2.2
     return Ground(np.clip(g.c * k[..., None], 0, 1), g.h)
@@ -187,7 +190,7 @@ def dye(g, stops, by='l', keep=0.35):
     x = x.ravel().argsort().argsort().reshape(x.shape) / (x.size - 1)
     at = [s[0] for s in stops]
     c = np.stack([np.interp(x, at, [s[1][i] for s in stops]) for i in range(3)], -1)
-    grain = luma(g.c) / np.maximum(blur(luma(g.c), 6), 1e-3)
+    grain = luma(g.c) / np.maximum(blur(luma(g.c), 6 * FINE), 1e-3)
     return Ground(np.clip(c * (1 + keep * (grain - 1))[..., None], 0, 1), g.h)
 
 
@@ -216,13 +219,91 @@ def strew(g, colours, count, size, seed, long=1.6, lift=0.12, where=None):
     return out
 
 
+def _petal(rng, n):
+    """One fallen petal from above, `n` texels a side, by eight times as many: narrow and deep-coloured at its root, broad and pale at its notched lip, one side of it curled up into the light."""
+    k = 8
+    t = (np.arange(n * k) + 0.5) / (n * k) * 2 - 1
+    xx, yy = np.meshgrid(t, t)
+    a, slim, bend = rng.random() * 2 * np.pi, 0.60 + 0.28 * rng.random(), 0.35 * (rng.random() - 0.5)
+    u, v = xx * np.cos(a) + yy * np.sin(a), yy * np.cos(a) - xx * np.sin(a)
+    along = (u + 0.95) / 1.85  # 0 its root, 1 its lip
+    v = v - bend * (along - 0.5) ** 2 * 1.6
+    half = slim * np.sqrt(np.clip(along, 0, 1)) * np.clip(1 - np.clip(along - 0.52, 0, 1) ** 2 * 2.9, 0, 1) ** 0.5
+    notch = (0.13 - 0.5 * np.abs(v)).clip(0)
+    inside = (np.abs(v) < half) & (along > 0) & (along < 1 - notch)
+    w = np.clip(v / np.maximum(half, 1e-3), -1, 1)
+    curl = rng.choice([-1, 1])
+    light = (0.70 + 0.42 * along) * (1 + 0.20 * curl * w) * (1 - 0.13 * np.exp(-(w / 0.13) ** 2)) * (1 - 0.09 * smooth(0.2, 0.9, np.sin(w * 17)) * smooth(0.05, 0.3, along))
+    deep = np.clip(0.95 - along * 1.25, 0, 1)  # how much of its root's own colour
+    lift = 0.35 + 0.65 * np.clip(curl * w, 0, 1) * along
+    cell = lambda m: m.reshape(n, k, n, k).mean((1, 3))
+    share = cell(inside.astype(float))
+    part = lambda m: cell(m * inside) / np.maximum(share, 1e-3)
+    return share, part(light), part(deep), part(lift)
+
+
+def _flower(rng, n, petals=5):
+    """One small flower that looks up: its petals about a golden eye, each darker toward it and creased, lapping over the next."""
+    k = 8
+    t = (np.arange(n * k) + 0.5) / (n * k) * 2 - 1
+    xx, yy = np.meshgrid(t, t)
+    r, a = np.hypot(xx, yy), np.arctan2(yy, xx) + rng.random() * 6.283
+    lean = rng.random() * 6.283
+    f = (a * petals / (2 * np.pi)) % 1.0 - 0.5
+    rim = 0.94 * (0.40 + 0.60 * np.sqrt(np.clip(1 - (2 * f) ** 2, 0, 1)))
+    inside = r < rim
+    light = (0.62 + 0.42 * np.clip(r / 0.8, 0, 1)) * (1 - 0.16 * np.exp(-(f / 0.07) ** 2)) * (1 + 0.16 * f * 2) * (1 + 0.10 * np.cos(a - lean))
+    eye = np.clip((0.25 - r) / 0.06, 0, 1)
+    lift = 0.45 + 0.55 * r
+    cell = lambda m: m.reshape(n, k, n, k).mean((1, 3))
+    share = cell(inside.astype(float))
+    part = lambda m: cell(m * inside) / np.maximum(share, 1e-3)
+    return share, part(light), part(eye), part(lift)
+
+
+def fallen(g, colours, root, count, size, seed, where=None, kind='petal', lift=0.10, shade=0.42, apart=0.0):
+    """Petals or flowers on it (2027-01-01), each drawn as one: `root` the colour at a petal's root or of a flower's eye; `apart`: the metres no two of this strewing stand nearer than."""
+    rng = np.random.default_rng(seed)
+    out = g.copy()
+    make = _petal if kind == 'petal' else _flower
+    bank = []
+    for _ in range(40):
+        n = max(5, int(round(size * (0.72 + 0.56 * rng.random()) / METRES * SIZE)))
+        bank.append((n, *make(rng, n)))
+    at = []
+    for _ in range(count):
+        x, y = (int(c) for c in rng.integers(0, SIZE, 2))
+        if where is not None and where[y, x] < 0.5:
+            continue
+        if apart and any(min(abs(x - p), SIZE - abs(x - p)) ** 2 + min(abs(y - q), SIZE - abs(y - q)) ** 2 < (apart / METRES * SIZE) ** 2 for p, q in at):
+            continue
+        at.append((x, y))
+        n, share, light, deep, up = bank[rng.integers(len(bank))]
+        c = np.asarray(colours[rng.integers(len(colours))]) * (0.90 + 0.18 * rng.random())
+        jj, ii = np.meshgrid((np.arange(n) + y) % SIZE, (np.arange(n) + x) % SIZE, indexing='ij')
+        # its shadow, eight millimetres down and across of it
+        js, is_ = (jj + round(FINE)) % SIZE, (ii + round(FINE)) % SIZE
+        out.c[js, is_] = out.c[js, is_] * (1 - shade * share)[..., None]
+        paint = np.clip((c * (1 - deep[..., None]) + np.asarray(root) * deep[..., None]) * light[..., None], 0, 1)
+        out.c[jj, ii] = out.c[jj, ii] * (1 - share[..., None]) + paint * share[..., None]
+        out.h[jj, ii] = np.maximum(out.h[jj, ii], (out.h[jj, ii] + lift * up) * (share > 0.4))
+    return out
+
+
 # ---- what hands laid: blocks, drawn here, whose faces are photographed stone
 
-def courses(seed, rows, across, chip=0.02, uneven=0.35):
-    """Paving in courses: which block each texel is of, and its distance (metres) from that block's edge. `across`: blocks to a course; `chip`: metres its edges have crumbled by."""
+def rounded(a, b, r):
+    """The distance from the edge of a block whose two nearest sides are `a` and `b` away (metres), its corner worn round to the radius `r`."""
+    return np.where((a < r) & (b < r), r - np.hypot(r - a, r - b), np.minimum(a, b))
+
+
+def courses(seed, rows, across, chip=0.02, uneven=0.35, worn=(0.012, 0.035), loose=0.006):
+    """Paving in courses: which block each texel is of, and its distance (metres) from that block's edge. `across`: blocks to a course; `chip`: metres the courses wander by, slowly; `worn`:
+    the radii its corners are worn round to, each its own; `loose`: metres a block may be less than its place."""
     rng = np.random.default_rng(seed)
+    own = np.random.default_rng(seed * 11 + 5)
     y, x = (np.mgrid[0:SIZE, 0:SIZE] + 0.5) / SIZE * METRES
-    wx, wy = [(noise(seed * 7 + k, 0.16, 0.8) - 0.5) * 2 * chip + (noise(seed * 7 + 2 + k, 1.6) - 0.5) * chip * 1.4 for k in (0, 1)]
+    wx, wy = [(noise(seed * 7 + k, 0.26) - 0.5) * 0.010 + (noise(seed * 7 + 2 + k, 1.6) - 0.5) * chip * 1.4 for k in (0, 1)]
     x, y = np.mod(x + wx, METRES), np.mod(y + wy, METRES)
     cuts = np.arange(rows) / rows + (rng.random(rows) - 0.5) * uneven / rows
     cuts = np.sort(np.mod(cuts, 1)) * METRES
@@ -237,22 +318,25 @@ def courses(seed, rows, across, chip=0.02, uneven=0.35):
         k = np.searchsorted(v, x) - 1
         left = np.where(k < 0, v[-1] - METRES, v[np.maximum(k, 0)])
         right = np.where(k + 1 >= n, v[0] + METRES, v[np.minimum(k + 1, n - 1)])
-        d = np.minimum(np.minimum(x - left, right - x), np.minimum(yy - a, b - yy))
+        corner = (x - left < right - x) * 1 + (yy - a < b - yy) * 2
+        radii, less = own.uniform(*worn, (n, 4))[np.mod(k, n), corner], own.uniform(0, loose, (n, 2))
+        across_ = np.minimum(x - left, right - x) - less[np.mod(k, n), 0]
+        d = rounded(across_, np.minimum(yy - a, b - yy) - less[np.mod(k, n), 1], radii)
         ids = np.where(row, r * 64 + np.mod(k, n), ids)
         edge = np.where(row, d, edge)
     return ids, edge
 
 
-def rubble(seed, count, chip=0.03, square=0.0):
-    """Blocks of any angle, each fitted to those about it: which, and its distance from the edge. `square`: how far they are set in rows."""
+def rubble(seed, count, chip=0.03, square=0.0, worn=(0.006, 0.02)):
+    """Blocks of any angle, each fitted to those about it: which, and its distance from the edge. `square`: how far they are set in rows; `chip` and `worn` as the courses have them."""
     rng = np.random.default_rng(seed)
     n = int(round(count ** 0.5))
     gy, gx = np.mgrid[0:n, 0:n]
     p = np.stack([(gx + 0.5 + 0.5 * (gy % 2) * square + (rng.random((n, n)) - 0.5) * (1.0 - 0.6 * square)) / n, (gy + 0.5 + (rng.random((n, n)) - 0.5) * (1.0 - 0.6 * square)) / n], -1).reshape(-1, 2) * METRES
     y, x = (np.mgrid[0:SIZE, 0:SIZE] + 0.5) / SIZE * METRES
-    x = x + (noise(seed * 7, 0.18, 0.8) - 0.5) * 2 * chip
-    y = y + (noise(seed * 7 + 1, 0.18, 0.8) - 0.5) * 2 * chip
-    best, second = np.full((SIZE, SIZE), 1e9), np.full((SIZE, SIZE), 1e9)
+    x = x + (noise(seed * 7, 0.45) - 0.5) * 2 * chip
+    y = y + (noise(seed * 7 + 1, 0.45) - 0.5) * 2 * chip
+    best = np.full((SIZE, SIZE), 1e9)
     ids = np.zeros((SIZE, SIZE), int)
     off = np.zeros((SIZE, SIZE, 2))
     for k, (px, py) in enumerate(p):
@@ -261,21 +345,21 @@ def rubble(seed, count, chip=0.03, square=0.0):
         ids = np.where(d < best, k, ids)
         off = np.where((d < best)[..., None], np.stack([dx, dy], -1), off)
         best = np.minimum(best, d)
-    edge = np.full((SIZE, SIZE), 9.0)
+    edge, next_ = np.full((SIZE, SIZE), 9.0), np.full((SIZE, SIZE), 9.0)
     for k, (px, py) in enumerate(p):
         dx, dy = np.mod(x - px + METRES / 2, METRES) - METRES / 2, np.mod(y - py + METRES / 2, METRES) - METRES / 2
         gx_, gy_ = off[..., 0] - dx, off[..., 1] - dy  # from this block's middle to that one's
         g = np.hypot(gx_, gy_)
-        far = (dx * dx + dy * dy - best) / np.maximum(2 * g, 1e-6)
-        edge = np.where((ids != k) & (g > 1e-6), np.minimum(edge, far), edge)
-    return ids, edge
+        far = np.where((ids != k) & (g > 1e-6), (dx * dx + dy * dy - best) / np.maximum(2 * g, 1e-6), 9.0)
+        edge, next_ = np.minimum(edge, far), np.minimum(next_, np.maximum(edge, far))
+    return ids, rounded(edge, next_, np.random.default_rng(seed * 11 + 5).uniform(*worn, len(p))[ids])
 
 
-def hexes(seed, across, chip=0.008):
+def hexes(seed, across, chip=0.002, worn=0.006):
     """Cells of six sides, `across` to the tile and as many rows of them (an even number) as fit: which, their distance from the edge, and where in its cell each texel is (metres from its middle)."""
     y, x = (np.mgrid[0:SIZE, 0:SIZE] + 0.5) / SIZE * METRES
-    x = x + (noise(seed * 7, 0.12, 0.8) - 0.5) * 2 * chip
-    y = y + (noise(seed * 7 + 1, 0.12, 0.8) - 0.5) * 2 * chip
+    x = x + (noise(seed * 7, 0.3) - 0.5) * 2 * chip
+    y = y + (noise(seed * 7 + 1, 0.3) - 0.5) * 2 * chip
     w = METRES / across
     rows = 2 * int(round(across / (3 ** 0.5)))
     t = METRES / rows
@@ -289,8 +373,8 @@ def hexes(seed, across, chip=0.008):
             d = dx * dx + dy * dy
             m = d < best
             best, ids, ux, uy = np.where(m, d, best), np.where(m, r * across + q, ids), np.where(m, dx, ux), np.where(m, dy, uy)
-    edge = w / 2 - np.maximum(np.abs(ux), np.abs(ux) * 0.5 + np.abs(uy) * (3 ** 0.5) / 2)
-    return ids, edge, ux / (w / 2), uy / (w / 2)
+    sides = np.sort(w / 2 - np.stack([np.abs(ux), np.abs(ux * 0.5 + uy * 3 ** 0.5 / 2), np.abs(ux * 0.5 - uy * 3 ** 0.5 / 2)]), 0)
+    return ids, rounded(sides[0], sides[1], worn), ux / (w / 2), uy / (w / 2)
 
 
 def engrave(g, line, deep=0.5, dark=0.45):
@@ -298,8 +382,36 @@ def engrave(g, line, deep=0.5, dark=0.45):
     return Ground(g.c * (1 - dark * line)[..., None], g.h * (1 - deep * line))
 
 
-def laid(blocks, stone, joint, seed, gap=0.03, bevel=0.05, uneven=0.16, vary=0.12, sunk=0.0):
-    """Blocks with the faces of `stone`, each cut from another place of it and turned its own way, some higher and some canted; `joint` lies between them; `sunk`: the share of them it has covered."""
+def from_middle(x, ids, n):
+    """How many texels each texel lies along `x` from the middle of its own block, also where that block goes on over the tile's edge (by the mean itself, its canted face was broken there in a line)."""
+    a = x * (2 * np.pi / SIZE)
+    sin, cos = [np.bincount(ids.ravel(), w.ravel(), n)[ids] for w in (np.sin(a), np.cos(a))]
+    return np.angle(np.exp(1j * (a - np.arctan2(sin, cos)))) * SIZE / (2 * np.pi)
+
+
+def chipped(ids, n, edge, share, size, seed):
+    """Where a corner or a stretch of an edge has been broken off: 0..1, how deep, over a `share` of the blocks, each break about `size` metres."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE]
+    x, y = [from_middle(w, ids, n) * METRES / SIZE for w in (xx, yy)]
+    out = np.zeros((SIZE, SIZE))
+    grain = (noise(seed + 1, 0.09, 0.6) - 0.5) * 0.7
+    for k in np.flatnonzero(rng.random(n) < share):
+        a, r, corner = rng.random() * 2 * np.pi, size * (0.5 + rng.random()), rng.random() < 0.7
+        at = np.flatnonzero((ids == k) & (edge > 0))
+        u, v = x.ravel()[at] * np.cos(a) + y.ravel()[at] * np.sin(a), y.ravel()[at] * np.cos(a) - x.ravel()[at] * np.sin(a)
+        if not len(at):
+            continue
+        i = at[np.argmax(u - (0 if corner else 50) * np.abs(v))]
+        d = np.hypot(x.ravel()[at] - x.ravel()[i], y.ravel()[at] - y.ravel()[i]) / r
+        out.ravel()[at] = np.clip((1 - d + grain.ravel()[at]) * 2.2, 0, 1)
+    return out
+
+
+def laid(blocks, stone, joint, seed, gap=0.012, bevel=0.025, uneven=0.16, vary=0.12, sunk=0.0, over_=0.008, rim=0.10, chips=0.18, chip=0.045):
+    """Blocks with the faces of `stone`, each cut from another place of it and turned its own way, some higher and some canted; `joint` lies between them, `gap` from each block's side, and by its
+    own grain up to `over_` metres over or short of that; `bevel`: the metres its shoulder is worn round over, paler by `rim`; `chips`: the share of them that are broken somewhere, by about
+    `chip` metres; `sunk`: the share of them the joint has covered."""
     ids, edge = blocks
     rng = np.random.default_rng(seed)
     names, inv = np.unique(ids, return_inverse=True)
@@ -314,18 +426,19 @@ def laid(blocks, stone, joint, seed, gap=0.03, bevel=0.05, uneven=0.16, vary=0.1
     warm = (rng.random(n) - 0.5) * vary * 0.5
     c = c * (tone_[inv][..., None] * (1 + warm[inv][..., None] * np.array([1.0, 0.1, -1.0])))
     a, cant = rng.random(n) * 2 * np.pi, rng.random(n) * uneven
-    mx, my = [np.bincount(inv.ravel(), w.ravel())[inv] / np.bincount(inv.ravel())[inv] for w in (xx.astype(float), yy.astype(float))]
-    lean = (np.cos(a)[inv] * (xx - mx) + np.sin(a)[inv] * (yy - my)) / SIZE * cant[inv] * 2.2
+    lean = (np.cos(a)[inv] * from_middle(xx, inv, n) + np.sin(a)[inv] * from_middle(yy, inv, n)) / SIZE * cant[inv] * 2.2
     top = 0.80 + (rng.random(n) - 0.5)[inv] * uneven + lean
-    face = smooth(gap * 0.4, gap * 0.4 + bevel, edge)
-    h2 = top * face ** 0.6 * (1 - 0.16 * (1 - h)) + 0.12 * (1 - face)
-    lit = 1 + 0.10 * np.exp(-((edge - gap - bevel * 0.7) / 0.02) ** 2)
-    g = Ground(np.clip(c * lit[..., None], 0, 1), np.clip(h2, 0, 1))
     low = (rng.random(n) < sunk)[inv]
-    k = np.clip(1 - smooth(gap * 0.5, gap * 1.3, edge) + 0.65 * low, 0, 1)
-    k = smooth(0.3, 0.7, k + (joint.h - 0.5) * 0.7 * (k > 0.02))
-    jh = 0.20 + 0.22 * joint.h + 0.45 * low
-    return Ground(g.c * (1 - k[..., None]) + joint.c * k[..., None], g.h * (1 - k) + np.maximum(jh, g.h * 0.55) * k)
+    broken = chipped(inv, n, edge - gap, chips, chip, seed * 13 + 7)
+    e = np.clip((edge - gap) / bevel, 0, 1)
+    shoulder = np.sqrt(1 - (1 - e) ** 2)  # a true round: steep at its foot, level at its top
+    face = top * (0.45 + 0.55 * shoulder) - 0.14 * (1 - h) * top - 0.42 * broken * top
+    lit = 1 + rim * np.exp(-((e - 0.45) / 0.33) ** 2) * (edge > gap) - 0.10 * broken
+    g = Ground(np.clip(c * lit[..., None], 0, 1), np.clip(face, 0, 1))
+    k = 1 - smooth(-0.003, 0.003, edge - gap - (joint.h - 0.5) * 2 * over_)
+    low = low * smooth(-0.02, 0.09, edge - gap)
+    k = np.maximum(k, smooth(0.3, 0.7, 0.65 + (joint.h - 0.5) * 0.7) * (low > 0) * smooth(0.0, 0.3, low))
+    return Ground(g.c * (1 - k[..., None]) + joint.c * k[..., None], g.h * (1 - k) + (0.20 + 0.22 * joint.h + 0.42 * low) * k)
 
 
 def done(g, light, dark=0.55, crest=0.18, sharp=0.6):
@@ -366,7 +479,7 @@ def cap(g, u, v, size, colour, rng):
     i, j = int(x), int(y)
     yy, xx = np.mgrid[-n:n + 1, -n:n + 1]
     a = np.arctan2(yy, xx)
-    wave = 1 + 0.07 * np.sin(a * rng.integers(2, 6) + rng.random() * 6) + 0.04 * np.sin(a * rng.integers(5, 10) + rng.random() * 6)
+    wave = 1 + 0.05 * np.sin(a * rng.integers(1, 4) + rng.random() * 6) + 0.018 * np.sin(a * rng.integers(5, 10) + rng.random() * 6)
     d = np.hypot(xx - (x - i), yy - (y - j)) / (r * wave)
     jj, ii = (yy + j) % SIZE, (xx + i) % SIZE
     under = np.clip((1.32 - d) / 0.32, 0, 1) * 0.55
