@@ -397,6 +397,7 @@ describe('and his fight stays fair', () => {
     for (const key of ['azathoth', 'cthulhu', 'shub_niggurath', 'ghatanothoa', 'tsathoggua', 'father_dagon']) {
       const { g, boss } = at(key);
       g.ecs.c.brain.delete(boss);
+      Object.assign(g.ecs.c.mover.get(boss)!, { vx: 0, vz: 0 }); // (with nobody to tell it otherwise it would walk on at the pace it had, and what walks at him bears him before it: 2027-01-02)
       stand(g, boss);
       hush(g, boss);
       stepGame(g, emptyInput());
