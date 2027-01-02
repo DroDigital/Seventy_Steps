@@ -18,16 +18,8 @@ import { SKIN_HEADER, SKIN_WOUNDS } from './skinRow';
 export const GLOBES_MOST = 80;
 export const GLOBES_GREAT = 7;
 
-/** The film, the picture in a globe, and the other place: shared by the body's and the orbs' fragment stages. */
-export const GLOBE_FILM = /* glsl */ `
-uniform sampler2D uMoments; // this place, small, at the last few moments (render/moments.ts)
-uniform vec4 uMomentAt; // which of them is the last, how many, and one across and down
-float globeHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float globeNoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(globeHash(i), globeHash(i + vec2(1.0, 0.0)), f.x), mix(globeHash(i + vec2(0.0, 1.0)), globeHash(i + 1.0), f.x), f.y);
-}
+/** The film's own round of colours: what is far off wears them too (shaders/farBody.ts). */
+export const GLOBE_RAMP = /* glsl */ `
 /** The film's colour at a place in its round: green-black, dull rose, sour yellow, green again and last a dead violet. */
 vec3 globeRamp(float x) {
   x = fract(x) * 5.0;
@@ -35,7 +27,17 @@ vec3 globeRamp(float x) {
   float f = smoothstep(0.25, 0.75, fract(x));
   return x < 1.0 ? mix(a, b, f) : x < 2.0 ? mix(b, c, f) : x < 3.0 ? mix(c, d, f) : x < 4.0 ? mix(d, e, f) : mix(e, a, f);
 }
-/** The film's colour where its skin faces \`dir\` (the ball's own), looked at \`c\` (the cosine) aslant, \`layers\` of it. */
+`;
+
+/** The film alone: what is a globe and no creature wears it too (shaders/surfaces.ts `SURF_FILM`). */
+export const GLOBE_OIL = /* glsl */ `
+float globeHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float globeNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(globeHash(i), globeHash(i + vec2(1.0, 0.0)), f.x), mix(globeHash(i + vec2(0.0, 1.0)), globeHash(i + 1.0), f.x), f.y);
+}
+${GLOBE_RAMP}/** The film's colour where its skin faces \`dir\` (the ball's own), looked at \`c\` (the cosine) aslant, \`layers\` of it. */
 vec3 globeFilm(vec3 dir, float c, float seed, float layers, float time) {
   float run = globeNoise(vec2(dir.x + dir.z * 0.6, dir.y * 1.7) * 2.1 + vec2(seed * 7.0, -time * 0.05)) * 0.62
             + globeNoise(vec2(dir.z - dir.x * 0.4, dir.y * 3.1 + dir.x) * 4.3 + vec2(time * 0.04, seed * 3.0)) * 0.3;
@@ -44,7 +46,13 @@ vec3 globeFilm(vec3 dir, float c, float seed, float layers, float time) {
   float at = thick * through * 2.3 * layers + seed * 0.7 + time * 0.012;
   return globeRamp(floor(at * 15.0) / 15.0);
 }
-/** This place as it was \`age\` moments ago, small and bent round in a globe: \`v\` its skin's facing as the eye has it. */
+`;
+
+/** The film, the picture in a globe, and the other place: shared by the body's and the orbs' fragment stages. */
+export const GLOBE_FILM = /* glsl */ `
+uniform sampler2D uMoments; // this place, small, at the last few moments (render/moments.ts)
+uniform vec4 uMomentAt; // which of them is the last, how many, and one across and down
+${GLOBE_OIL}/** This place as it was \`age\` moments ago, small and bent round in a globe: \`v\` its skin's facing as the eye has it. */
 vec3 globeMoment(vec3 v, float age, float seed) {
   vec2 turned = fract(seed * 3.7) < 0.4 ? -v.xy : v.xy; // (some hold it upside down, as a drop does, and no two from quite the same place)
   vec2 off = (vec2(fract(seed * 5.3), fract(seed * 8.9)) - 0.5) * vec2(0.34, 0.16);

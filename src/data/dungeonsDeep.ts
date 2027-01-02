@@ -15,7 +15,7 @@ const LIGHT_FLIGHT = -SLUMBER_STEPS.riser * SLUMBER_STEPS.light;
 const DEEP_FLIGHT = -SLUMBER_STEPS.riser * SLUMBER_STEPS.deep;
 /** A flight of the seven hundred steps (round 104): over the void, its words said as it is entered, its kit by depth, and (rounds 120, 121) what waits on it, if anything; (round 123) the veil on the way into it. */
 const deep = (id: string, from: string, dir: Dir, o: { words?: string; kit?: KitId; foes?: readonly string[]; hidden?: Veil } = {}): RoomDef =>
-  stair(id, from, dir, DEEP_FLIGHT, { steps: SLUMBER_STEPS.deep, abyss: true, kit: o.kit ?? 'dreamdeep', ...(o.foes?.length && { spawns: o.foes }), ...(o.words && { words: o.words }), ...(o.hidden && { hidden: o.hidden }) });
+  stair(id, from, dir, DEEP_FLIGHT, { steps: SLUMBER_STEPS.deep, abyss: true, gulf: true, kit: o.kit ?? 'dreamdeep', ...(o.foes?.length && { spawns: o.foes }), ...(o.words && { words: o.words }), ...(o.hidden && { hidden: o.hidden }) });
 
 
 export const DEEP_DUNGEONS: readonly DungeonDef[] = [
@@ -102,32 +102,32 @@ export const DEEP_DUNGEONS: readonly DungeonDef[] = [
       // nineteen; a moon-beast and two ghasts at the lower landing had come to be the hardest fight of the whole descent). Round 122
       // (asked: no notice every fifty steps, only at the important places): the words name the two stairs, the cavern and the gate alone.
       room('threshold', 'hall', undefined, 'n'),
-      stair('light_1', 'threshold', 'n', LIGHT_FLIGHT, { steps: 35, abyss: true, words: 'THE SEVENTY STEPS OF LIGHT SLUMBER', spawns: ['zoog'] }),
-      stair('light_2', 'light_1', 'n', LIGHT_FLIGHT, { steps: 35, abyss: true, spawns: ['zoog', 'zoog'] }),
+      stair('light_1', 'threshold', 'n', LIGHT_FLIGHT, { steps: 35, abyss: true, gulf: true, words: 'THE SEVENTY STEPS OF LIGHT SLUMBER', spawns: ['zoog'] }),
+      stair('light_2', 'light_1', 'n', LIGHT_FLIGHT, { steps: 35, abyss: true, gulf: true, spawns: ['zoog', 'zoog'] }),
       // Round 123 (asked: the priests must not be stuck anywhere when first come to; "it should have a fixed location in the cavern and you need to talk
       // to them to progress further down the steps and then they follow and help you"): they stand between their effigies before the way on down, and
       // that way is sealed until they are spoken with (`met`); then they go with the investigator (systems/allyTrail.ts).
-      room('cavern', 'hall', 'light_2', 'n', { wide: true, sign: { id: 'dream_cavern', name: 'Cavern of Flame' }, ally: 'nasht_kaman_thah', allyAt: [0, 13], words: 'THE CAVERN OF FLAME', kit: 'dreamflame' }),
+      room('cavern', 'hall', 'light_2', 'n', { wide: true, sign: { id: 'dream_cavern', name: 'Cavern of Flame' }, ally: 'nasht_kaman_thah', allyAt: [0, 13], words: 'THE CAVERN OF FLAME', kit: 'dreamflame', vault: 'cavern_of_flame' }),
       deep('deep_1', 'cavern', 'n', { words: 'THE SEVEN HUNDRED STEPS OF DEEPER SLUMBER', hidden: { met: 'nasht' } }),
       deep('deep_2', 'deep_1', 'n', { foes: ['night_gaunt'] }),
       deep('deep_3', 'deep_2', 'n', { foes: ['ghoul'] }),
       deep('deep_4', 'deep_3', 'n', ),
-      room('landing_1', 'hall', 'deep_4', 'n', { kit: 'dreamdeep', spawns: ['ghast', 'ghoul', 'zoog'] }),
+      room('landing_1', 'hall', 'deep_4', 'n', { gulf: true, kit: 'dreamdeep', spawns: ['ghast', 'ghoul', 'zoog'] }),
       deep('deep_5', 'landing_1', 'n'),
       deep('deep_6', 'deep_5', 'n', { foes: ['wamp', 'wamp'] }),
       deep('deep_7', 'deep_6', 'n', { foes: ['man_of_leng'] }),
-      room('turn_1', 'hall', 'deep_7', 'n', { kit: 'dreamdeep' }),
-      room('span', 'bridge', 'turn_1', 'e', { kit: 'dreamabyss', spawns: ['night_gaunt'] }),
-      room('turn_2', 'hall', 'span', 'e', { kit: 'dreamabyss' }),
+      room('turn_1', 'hall', 'deep_7', 'n', { gulf: true, kit: 'dreamdeep' }),
+      room('span', 'bridge', 'turn_1', 'e', { gulf: true, kit: 'dreamabyss', spawns: ['night_gaunt'] }),
+      room('turn_2', 'hall', 'span', 'e', { gulf: true, kit: 'dreamabyss' }),
       deep('deep_8', 'turn_2', 's', { kit: 'dreamabyss', foes: ['ghast'] }),
       deep('deep_9', 'deep_8', 's', { kit: 'dreamabyss' }),
       deep('deep_10', 'deep_9', 's', { kit: 'dreamabyss', foes: ['being_of_ib'] }),
-      room('landing_2', 'hall', 'deep_10', 's', { kit: 'dreamabyss', spawns: ['moon_beast', 'ghast'] }),
+      room('landing_2', 'hall', 'deep_10', 's', { gulf: true, kit: 'dreamabyss', spawns: ['moon_beast', 'ghast'] }),
       deep('deep_11', 'landing_2', 's', { kit: 'dreamabyss' }),
       deep('deep_12', 'deep_11', 's', { kit: 'dreamabyss', foes: ['man_of_leng', 'ghoul'] }),
       deep('deep_13', 'deep_12', 's', { kit: 'dreamabyss' }),
       deep('deep_14', 'deep_13', 's', { kit: 'dreamabyss', foes: ['moon_beast'] }),
-      room('deeper', 'hall', 'deep_14', 's', { kit: 'dreamabyss', gate: { id: 'dream_deeper', name: 'Gate of Deeper Slumber', to: 'dream_wood_gate' }, words: 'THE GATE OF DEEPER SLUMBER' }),
+      room('deeper', 'hall', 'deep_14', 's', { gulf: true, kit: 'dreamabyss', gate: { id: 'dream_deeper', name: 'Gate of Deeper Slumber', to: 'dream_wood_gate' }, words: 'THE GATE OF DEEPER SLUMBER' }),
     ],
   },
   {

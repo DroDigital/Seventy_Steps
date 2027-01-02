@@ -9,21 +9,28 @@
 import * as THREE from 'three';
 import { LOOT_GLINT } from '../data/foeLootTuning';
 import { FOG_THEMES } from '../data/fogThemes';
+import { REGIONS } from '../data/regions';
 import { DEPTH_ONLY, LAMP_CASTER, LANTERN_CASTER, SOLID } from './casterScene';
 import { materialOf, nearAhead } from './displaceField';
 import { createBloodPools } from './bloodPools';
 import { createBodyTrails } from './bodyTrails';
 import { createCorpseLights } from './corpseLights';
 import { fogCurtain } from './bossFog';
+import { farKinds } from './far/farKinds';
 import { FOLIAGE_CASTER, leafDepth } from './foliageShadow';
 import { buildFigure } from './figures';
 import { createFxSheets } from './fxSheets';
 import { footMesh } from './glassGround';
+import { landFaceOf } from './groundFaces';
 import { createHalos } from './halos';
 import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
 import { createParticles } from './particles';
+import { FAMILIES } from './planting/family';
+import { plantPoints, plantShadowPoints } from './planting/field';
+import { PLANT_CASTER, plantDepth, plantMaterial } from './planting/material';
 import type { Ask, Drawn, Into } from './programsAhead';
+import { standAhead } from './planting/stands';
 import { propMaterial } from './propMeshes';
 import { material as siteMaterial } from './siteMaterials';
 import { spriteBatch } from './sprites/batch';
@@ -93,6 +100,7 @@ function* cast(o: Drawn): Generator<Ask> {
   const on = (layer: number): boolean => o.layers.isEnabled(layer);
   if (on(CASTER)) yield { like: o, wears: DEPTH_ONLY, into: ['moon'] };
   if (on(FOLIAGE_CASTER)) yield { like: o, wears: leafDepth(), into: ['moon'] };
+  if (on(PLANT_CASTER)) yield { like: o, wears: materialOf(o as THREE.Mesh) ?? undefined, into: ['moon'] }; // (it wears what it throws its shadow with)
   if (on(LANTERN_CASTER)) yield { like: o, wears: SOLID, into: ['lantern', 'lamps'] };
   else if (on(LAMP_CASTER)) yield { like: o, wears: SOLID, into: ['lamps'] };
 }
@@ -125,7 +133,7 @@ const casts = (like: THREE.Mesh, ...layers: number[]): THREE.Mesh => {
 /** The kinds of surface of the world, and of what is thrown and spilt in it. */
 export function* kindsAhead(): Generator<Ask> {
   // The land: its plain ground (its coasts and its snows have a face each in the world's scene: render/worldScene.ts).
-  yield* before(new THREE.Mesh(landFace(), bare), groundMaterial('grass'), SEEN);
+  yield* before(new THREE.Mesh(landFace(), bare), groundMaterial(landFaceOf(REGIONS[0]!)), SEEN);
   // What stands on it (render/propMeshes.ts): each stuff that has a program of its own, on what is walked round, on what a wall is of, and on what moves.
   yield* before(shape(FACE), propMaterial('stone'), MIRRORED);
   yield* before(shape(FACE), propMaterial('trim'), MIRRORED); // (laid on it: the near field tells it so)
@@ -142,6 +150,7 @@ export function* kindsAhead(): Generator<Ask> {
   }
   yield* before(shape(FACE), propMaterial('wax'), MIRRORED);
   yield* before(shape(MOVES), propMaterial('wax', false, true), MIRRORED);
+  yield* before(shape(FACE), propMaterial('film'), MIRRORED);
   yield* before(shape(FACE), propMaterial('mirror'), SEEN); // (a mirror is not seen in itself)
   yield* before(shape(FACE), propMaterial('glass'), MIRRORED);
   yield* before(shape(FACE), propMaterial('rune'), SEEN);
@@ -176,8 +185,15 @@ export function* kindsAhead(): Generator<Ask> {
   const wet = createWorldMaterial({ texture: 'cloth', vertexColors: true, emissive: 0.75, character: 'creature' });
   for (const m of grassMaterials()) yield { like: crowd([...WIND, 'aLie'], true), wears: m, into: SEEN };
   yield { like: crowd(FACE, false), wears: instanced, into: SEEN };
+  for (const sways of [false, true]) yield* asksOf(standAhead(sways)); // (what was sculpted among the plants, before the eye and in every map of shadows: a crowd with tints has programs of its own there too, as the chips of a blow have: render/debris.ts)
   yield { like: shape(FACE), wears: paper, into: SEEN };
   for (const m of [flesh, wet]) yield { like: shape(['position', 'uv', 'color']), wears: m, into: SEEN };
+  // What a planted realm grows (render/planting/field.ts), before the eye and in the moon's maps: every realm's wears the one program.
+  const planted = Object.keys(FAMILIES)[0];
+  if (planted) {
+    yield { like: new THREE.Mesh(plantPoints(), bare), wears: plantMaterial(planted, 0), into: SEEN };
+    yield { like: new THREE.Mesh(plantShadowPoints(), bare), wears: plantDepth(planted, 0), into: ['moon'] };
+  }
   // The creatures' and the critters' pictures; the strips and sheets of matter that blows throw off, what flies and what is spilt; and the light in the air.
   const loose = new THREE.Scene();
   spriteBatch(loose, new THREE.DataTexture(new Uint8Array(4), 1, 1), 1);
@@ -188,6 +204,10 @@ export function* kindsAhead(): Generator<Ask> {
   createBloodPools(loose, () => 0);
   loose.add(createHalos(1, 0, true, LOOT_GLINT.sieved).mesh, ...createCorpseLights(1).meshes); // (over what a foe has left, first seen in a fight: its haze, its flame, and that flame to the mist: foeLootViews.ts)
   yield* asksOf(loose);
+  // The far land and what goes upon the sea, which come from their files as a realm is neared (the moon's map of them is one like the near one's).
+  const far = farKinds();
+  for (const like of far.seen) yield { like, into: MIRRORED };
+  for (const like of far.cast) yield { like, into: ['moon'] };
 }
 
 /** The investigator, a person and a gate, as they are built: once their models have been read (render/figureModels.ts). */
