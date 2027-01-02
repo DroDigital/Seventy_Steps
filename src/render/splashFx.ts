@@ -14,8 +14,8 @@ const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 export interface SplashFx {
   update(time: number): void;
-  /** Something small has gone into the water at `at`, or come out of it: a few drops and a ring, `size` 0..1 (a frog's is 0.2). */
-  plop(at: V3, size: number): void;
+  /** Something small has gone into the water at `at`, or come out of it: a few drops and a ring, `size` 0..1 (a frog's is 0.2). `rings`: how strong its rings are beside what they would be (there are sixteen rings in all the water, and a shoal took every one). */
+  plop(at: V3, size: number, rings?: number): void;
   /** The water boils at `at` from under, `wide` metres to its edge, `hard` 0..1, for `dt` seconds. */
   seethe(at: V3, wide: number, hard: number, dt: number): void;
 }
@@ -78,7 +78,7 @@ export function createSplashFx(g: Game, particles: Particles): SplashFx {
         addRipple(p.x, p.z, t, 0.1 + 0.1 * hard);
       }
     },
-    plop(at, size) {
+    plop(at, size, rings = 1) {
       const drops = Math.round(lerp(4, 22, size));
       for (let i = 0; i < drops; i++) {
         const a = rand() * Math.PI * 2;
@@ -86,8 +86,9 @@ export function createSplashFx(g: Game, particles: Particles): SplashFx {
         particles.spawn({ x: at.x + Math.cos(a) * 0.06, y: at.y + 0.02, z: at.z + Math.sin(a) * 0.06, vx: Math.cos(a) * out, vy: (1 + 1.5 * rand()) * (0.75 + 1.3 * size), vz: Math.sin(a) * out, life: 0.35 + rand() * 0.35 + 0.3 * size, size: (0.007 + rand() * 0.012) * (1 + 5 * size), color: [0.66, 0.74, 0.77], alpha: 0.75, hold: 0.5, gravity: 9.8, drag: 0.1, shape: rand() < 0.45 ? 'streak' : 'disc' });
       }
       const t = clock();
-      addRipple(at.x, at.z, t, 0.3 + 0.7 * size);
-      if (size > 0.1) addRipple(at.x, at.z, t + 0.3, 0.16 + 0.4 * size);
+      if (rings <= 0) return;
+      addRipple(at.x, at.z, t, (0.3 + 0.7 * size) * rings);
+      if (size > 0.1 && rings >= 1) addRipple(at.x, at.z, t + 0.3, 0.16 + 0.4 * size);
     },
     update(time) {
       const f = g.player.falling;

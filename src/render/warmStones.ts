@@ -88,7 +88,7 @@ export function warmPlace(n: Nest, region: string | undefined, taken: readonly N
   }
   if (!best || (taken.length && taken.every((o) => Math.hypot(o.x - best!.x, o.z - best!.z) > BASK.apart[1]))) return null;
   const broad = Math.atan2(light.x, light.z) + Math.PI / 2;
-  const yaw = (taken[0]?.yaw ?? broad + (p.seed & 1 ? Math.PI : 0)) + (((n.seed % 101) / 101) - 0.5) * BASK.askew * (taken.length ? 1 : 0.3) + (taken.length && n.seed % 7 === 0 ? Math.PI : 0); // (one in some the other way about)
+  const yaw = (taken[0]?.yaw ?? broad + (p.seed & 1 ? Math.PI : 0)) + (((n.seed % 101) / 101) - 0.5) * BASK.askew * (taken.length ? 1 : 0.3);
   const ways = Array.from({ length: BASK.ways }, (_, k) => wayFrom(d, best!, (k / BASK.ways) * Math.PI * 2)).filter((w) => w.length > 0);
   return ways.length ? { ...n, x: best.x, y: best.y, z: best.z, yaw, rises: { x: best.dx, z: best.dz }, ways } : null;
 }

@@ -180,10 +180,10 @@ def leap(f):
 
 
 def gasp(f):
-    """On its side in a hand's breadth of water. Its mouth goes, and its gill; and twice it slaps the stone, and lies as it lay."""
+    """On its side, and the belly a little up, in a hand's breadth of water. Its mouth goes, and its gill; and twice it slaps the stone, and lies as it lay."""
     s = Stance()
     u = f / GASP
-    s.add('body', (0, 4.0 * wander(u, 0.3), -84.0)).add('at', (0, 0.0185, 0))
+    s.add('body', (0, 4.0 * wander(u, 0.3), -106.0)).add('at', (0, 0.0185, 0))
     breath = 0.5 - 0.5 * np.cos(TAU * 5 * u)
     s.add('jaw', (26.0 * breath ** 1.5, 0, 0)).add('gill', (0, 17.0 * (0.5 - 0.5 * np.cos(TAU * 5 * u - 0.9)), 0))
     s.add('tail', (0, 5.0 * np.sin(TAU * 2 * u), 0)).add('fin', (0, 22.0 + 15.0 * np.sin(TAU * 3 * u), 0))

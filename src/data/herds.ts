@@ -90,7 +90,7 @@ export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
   yuggoth: [{ critter: 'grazer', count: [5, 13], every: 38, share: 0.95, spread: 6.5, apart: 0.68, ground: { road: [4.8, 60], wall: [2.4, Infinity], slope: 0.6, row: { ends: 1.1 } } }], // along the beds' edges
   rlyeh: [
     { critter: 'crab_pale', count: [3, 8], every: 26, share: 0.8, spread: 4.5, ground: { water: [0, 13], depth: [-0.85, 0.06], tide: 0.3, slope: 0.6 } },
-    { critter: 'fish', count: [1, 1], every: 64, share: 0.2, spread: 9, ground: { pool: true, depth: [-0.01, 0.06], slope: 1 } }, // (left there by the sea as the city rose)
+    { critter: 'fish', count: [1, 1], every: 64, share: 0.2, spread: 9, ground: { pool: true, depth: [0.025, 0.085], slope: 1 } }, // (left there by the sea as the city rose: the water does not cover it)
     { critter: 'crab_pale', count: [2, 6], every: 52, share: 0.5, spread: 4, ground: { wall: [0.6, 7], slope: 0.4 } },
   ],
   mountains: [{ critter: 'seal', count: [2, 6], every: 64, share: 0.62, spread: 15, apart: 2.5, ground: { pool: true, depth: [-0.55, -0.1], slope: 0.4 } }], // by the black water in the ice

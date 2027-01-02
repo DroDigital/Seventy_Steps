@@ -25,7 +25,8 @@ export const SHOAL = {
   turns: 1.15, // a whole turn about itself, and so much more or less, from the one side of its leap to the other
   size: [1, 2.1] as const, // times the body as it is made: up to a cod's seventy centimetres
   most: 40,
-  glint: { half: 0.17, rgb: [0.8, 0.95, 1], strong: 1.5 }, // as one turns over its side is to the moon, for a moment: that is seen where a fish is not
+  broken: { spots: 26, each: [0.35, 0.8], half: [0.22, 0.55], rgb: [0.3, 0.72, 0.72], strong: 0.62 }, // the water over it, broken in so many places at a time, each for so many seconds
+  glint: { half: 0.17, rgb: [0.8, 0.95, 1], strong: 1.7 }, // as one turns over its side is to the moon, for a moment: that is seen where a fish is not
   night: [3.8, 3] as const, // how many times over they take the night's sky and its moon: wet silver
 } as const;
 
@@ -68,6 +69,6 @@ export const PACK = {
   size: [0.9, 1.25] as const,
   night: [2.6, 3] as const, // (wet backs)
   rings: 42, // those this near leave a ring where a fin comes through
-  over: { half: 0.62, strong: 0.5 }, // the water that heaves up over a back and breaks along it: pale all round what is black, so that one sees the back
-  wake: { far: 95, long: 11, every: 0.5, opens: 0.15, half: 0.2, rgb: [0.5, 0.74, 0.68], strong: 1.15 }, // the line of it a fin draws on the sea, to either side, and how long it is seen: from the land one knows them by that, a back being black on black
+  over: { half: 0.66, strong: 0.6 }, // the water that heaves up over a back and breaks along it: pale all round what is black, so that one sees the back
+  wake: { far: 95, long: 11, every: 0.4, opens: 0.15, half: 0.27, rgb: [0.5, 0.74, 0.68], strong: 1.15, lies: [16, 38], glints: 0.75 }, // the line of it a fin draws on the sea, to either side, and how long it is seen: from the land one knows them by that, a back being black on black
 } as const;
