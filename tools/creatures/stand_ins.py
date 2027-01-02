@@ -142,7 +142,21 @@ def hastur(meta, lod):
     hastur_rig._crest = lambda: crest
 
 
-KNOWN = {f.__name__: f for f in (bokrug, shoggoth_boss, flying_polyp_boss, hastur)}
+def curwen_pit_thing(meta, lod):
+    """Its limbs' skin, which is kept out of its well's bricks (curwen_pit_thing_well.over_lip): the shipped skin's points, each bone's own."""
+    import curwen_pit_thing_well as well
+    held, much = _most(lod), np.asarray(lod['bw'], float).max(1)
+    much = much / max(float(much.max()), 1e-9)
+    points = np.asarray(lod['pos'], float)
+    out = {}
+    for i, b in enumerate(meta['bones']):
+        own = points[(held == i) & (much > 0.5)]
+        if b['name'].startswith(('long', 'hand')) and len(own):
+            out[b['name']] = own[np.linspace(0, len(own) - 1, min(len(own), 90)).astype(int)] - np.asarray(b['at'], float)
+    well._skins = lambda sk: out
+
+
+KNOWN = {f.__name__: f for f in (bokrug, shoggoth_boss, flying_polyp_boss, hastur, curwen_pit_thing)}
 
 
 def lay(name, meta, lod):

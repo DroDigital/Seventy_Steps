@@ -502,6 +502,7 @@ export const CREATURE_SETS = {
     loop: { takes: 1, gain: 0.30, loop: [0.15, 9.8973] },
     devour: { takes: 2, gain: 0.75 },
     quiver: { takes: 1, gain: 0.75 },
+    drift: { takes: 2, gain: 0.71 },
   },
   thousand_young: {
     call: { takes: 2, gain: 0.63 },
