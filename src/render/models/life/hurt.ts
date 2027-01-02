@@ -141,6 +141,21 @@ function backOn(stand: Stand, bone: number, x: number, y: number, z: number): Tu
   return [A[0], A[1], A[2]];
 }
 
+/** The bone of a leg that the place `at` lies over, no further from it than `within`; -1: of none. */
+function legUnder(rig: Rig, { p }: Stand, at: readonly number[], within: number): number {
+  let [best, least] = [-1, within];
+  for (const { bones } of rig.legs) {
+    for (let k = 0; k + 1 < bones.length; k++) {
+      const [a, b] = [bones[k] * 3, bones[k + 1] * 3];
+      const [x, y, z] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
+      const along = Math.min(1, Math.max(0, ((at[0] - p[a]) * x + (at[1] - p[a + 1]) * y + (at[2] - p[a + 2]) * z) / Math.max(1e-9, x * x + y * y + z * z)));
+      const far = Math.hypot(at[0] - p[a] - x * along, at[1] - p[a + 1] - y * along, at[2] - p[a + 2] - z * along);
+      if (far < least) [best, least] = [bones[k], far];
+    }
+  }
+  return best;
+}
+
 /** Adds `share` of `row` to an answer, for a wound on `side`. */
 function answers(to: Float32Array, row: Row, share: number, side: number): void {
   const turn = (at: number, [x, y, z]: Turn, k: number): void => {
@@ -165,23 +180,24 @@ function answers(to: Float32Array, row: Row, share: number, side: number): void 
  */
 export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, stand: Stand, w: Wound, feet: Feet | null, free: boolean, stands: boolean, size: number, root: number): void {
   const { spec } = m;
-  const region: Region = w.whole ? ALL : h.regions[w.bone];
+  const struck = h.made.takes[w.bone]; // (what is of wood is not bent: what bears it is struck)
+  const under = h.sheets.has(struck) && !w.whole && h.solved.size ? legUnder(rig, stand, w.at, JOLT.through * model.height) : -1; // (a blade goes through a coat into the leg that is in it)
+  const region: Region = w.whole ? ALL : h.regions[under >= 0 ? under : w.bone];
   const soft = !!spec.dent && !spec.dent.parts && spec.dent.bones.test(model.bones[w.bone].name);
   const of: WoundRegion = soft && !spec.dent!.over ? 'mass' : region.of;
   const slow = root * (spec.slow ?? 1);
   const [least, most] = FORCE.within;
   const force = forceOf(w);
-  const struck = h.made.takes[w.bone]; // (what is of wood is not bent: what bears it is struck)
   const slight = w.whole ? 1 : (spec.light?.find(({ at }) => at.test(w.part) || at.test(of))?.share ?? 1);
   const its = slight < 1 ? model.parts.find((p) => p.name === w.part)?.bones : undefined;
-  const loose = Math.min(slight, !w.whole && of !== 'limb' && h.hangs.has(w.bone) ? (spec.loose ?? ANSWER.loose) : 1); // (hair and coat tails are not flesh: what bears them only feels the tug)
+  const loose = Math.min(slight, !w.whole && under < 0 && of !== 'limb' && h.hangs.has(w.bone) ? (spec.loose ?? ANSWER.loose) : 1); // (hair and coat tails are not flesh: what bears them only feels the tug)
   const hard = force * FORCE.throws[w.kind] * (spec.give ?? 1) * Math.min(most, Math.max(least, (MAN / size) ** FORCE.size));
   const felt = force * FORCE.hurts[w.kind] * (spec.pain ?? 1) * Math.min(1.2, (MAN / size) ** FORCE.feels) * loose;
   h.live = true;
   h.flinch = (spec.clip ?? 1) * FLINCH[of] * slight;
 
   // what it does to it: the struck part thrown, all of it driven, its flesh dented
-  let bone = struck; // (cloth goes its own way: what bears it is struck)
+  let bone = under >= 0 ? under : struck; // (cloth goes its own way: what bears it is struck)
   while (h.sheets.has(bone) && model.bones[bone].parent >= 0) bone = model.bones[bone].parent;
   const top = of === 'leg' && region.limb >= 0 ? rig.legs[region.limb].bones[0] : rig.hips;
   const stays = JOLT.stays + (w.heavy || w.kill ? JOLT.heavy : 0);
