@@ -57,7 +57,7 @@ export const PALE_LATTICE: Planting = {
     rings: [
       { wide: 0.2, floor: [moss(1, 0.1, 0.22, 1)] },
       { wide: 0.34, floor: [paving(1)] },
-      { wide: 0.3, floor: [moss(1, 0.08, 0.18, 0.9)], stand: [hours(1, 0.7, 1.05, 1)] },
+      { wide: 0.3, floor: [moss(1, 0.08, 0.18, 0.9)], stand: [hours(1, 0.85, 1.25, 1)] },
       { wide: 0.16, floor: [combs(1, 0.3, 0.55, 1)] },
     ],
     rim: [grass(0.6, 0.6, 1, 1), plates(0.4, 1, 1.7, 1)],

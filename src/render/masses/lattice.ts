@@ -136,7 +136,7 @@ const shards: ShapeFn = (p) => {
     way.z += (r(190 + k) - 0.5) * 0.5;
     parts.push(splinter(at, way.normalize(), p.w * (0.1 + 0.46 * size), p.w * (0.018 + 0.085 * size), mixRgb(mixRgb(CHALK!, GLASS!, 0.75 * r(250 + k)), LILAC!, 0.3 * r(310 + k))));
   }
-  return [{ mat: 'slab', geo: fuse(parts) }];
+  return [{ mat: 'bone', geo: fuse(parts) }];
 };
 
 /** The stones of a round arch, each where it was but for a hand's breadth, and toward its one end further and further down and out of the line. */

@@ -13,6 +13,7 @@ import { bearing, plus, unit, v, type Make, type Sprout } from '../sprout';
 import { between, by, dome, leaf, plain, stand, UP, type Tones } from './handful';
 
 const BONE: Tones = [hex('#3c3832'), hex('#9b9384'), hex('#e6dfce')];
+const STRAW: Tones = [hex('#2f2c2c'), hex('#77716a'), hex('#d8d0c0')];
 const CHALK: Tones = [hex('#55525a'), hex('#b5b1b2'), hex('#f3f0ea')];
 const GREY: Tones = [hex('#2c2a31'), hex('#6d6a75'), hex('#b9b5bd')];
 const GLASS: Tones = [hex('#39434e'), hex('#7c8d9c'), hex('#cfdbe2')];
@@ -124,7 +125,7 @@ function paint(b: Brush): void {
   for (let k = 0; k < 74; k++) {
     const x = (k / 73) * 256;
     const high = 60 + 46 * clouds(x, 40, 34, 17) + between(r, -18, 20);
-    comb.stroke(bow([x, -2], [x + between(r, -3, 3), high], between(r, -0.04, 0.04), 5), (t) => 2.6 * (1 - 0.35 * t), (t) => lit(mixed(mixed(GREY[0], BONE[1], Math.min(1, t * 1.5)), CHALK[2], Math.max(0, t - 0.66) * 2.4), 0.84 + 0.3 * r()));
+    comb.stroke(bow([x, -2], [x + between(r, -3, 3), high], between(r, -0.04, 0.04), 5), (t) => 2.6 * (1 - 0.35 * t), (t) => lit(mixed(mixed(GREY[0], STRAW[1], Math.min(1, t * 1.4)), CHALK[2], Math.max(0, t - 0.7) * 2), 0.84 + 0.3 * r()));
   }
   plateOn(b, 'plate', [64, 64], 62, [GREY[0], GREY[2], CHALK[2]], 0.94);
   plateOn(b, 'glassy', [64, 64], 62, GLASS, 0.96);
@@ -147,7 +148,7 @@ function paint(b: Brush): void {
       const x = 128 + s * 30 + between(r, -10, 10);
       const end: Point = [128 + s * 104 + between(r, -12, 12), between(r, 120, 246) * (1 - 0.24 * Math.abs(s))];
       const m = 0.62 + 0.46 * (k / n);
-      p.stroke(bow([x, -2], end, 0.14 * s, 8), (t) => 2.1 * (1 - t) ** 0.7 + 0.5, plain(k % 4 ? BONE : GLASS, m, 0.05, 1));
+      p.stroke(bow([x, -2], end, 0.14 * s, 8), (t) => 2.1 * (1 - t) ** 0.7 + 0.5, plain(k % 4 ? STRAW : GLASS, m, 0, 1));
       if (name === 'heads' && k % 2) for (let q = 0; q < 7; q++) p.petal([end[0] - s * q * 2.4, end[1] - q * 7], (q % 2 ? 0.6 : -0.6) + s * 0.4, 13, 3.1, plain(CHALK, m * 1.05, 0.4, 1));
     }
   }
@@ -226,7 +227,7 @@ const combs: Form = {
 const grass: Form = {
   variants: [5, 3, 2], uneven: 0.1,
   make(b, level, r, n) {
-    stand(b, r, n % 2 ? ['grass', 'heads'] : ['heads', 'grass'], by(level, 4, 2, 2), by(level, 0.4, 0.46, 0.66), 1, 0.16, by(level, 4, 2, 1), { light: [0.34, 1.02], flex: 0.6, flutter: 0 });
+    stand(b, r, n % 2 ? ['grass', 'heads'] : ['heads', 'grass'], by(level, 4, 2, 2), by(level, 0.4, 0.46, 0.66), 1, 0.16, by(level, 4, 2, 1), { light: [0.32, 0.96], flex: 0.6, flutter: 0 });
   },
 };
 /** Bare branches in angles of sixty degrees, and on them the plates, all of them turned the same way. */
