@@ -1213,6 +1213,15 @@ public/surfaces/plasterStone_form.webp
 public/surfaces/silt.webp
 public/surfaces/silt_deep.webp
 public/surfaces/silt_form.webp
+public/surfaces/slab.webp
+public/surfaces/slab_deep.webp
+public/surfaces/slab_form.webp
+public/surfaces/stone.webp
+public/surfaces/stone_deep.webp
+public/surfaces/stone_form.webp
+public/surfaces/wood.webp
+public/surfaces/wood_deep.webp
+public/surfaces/wood_form.webp
 
 ## variants
 public/props/anchor_a.s7m
