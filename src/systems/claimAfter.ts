@@ -34,6 +34,9 @@ export const AFTER = {
   turns: 0.55, // radians a second
 } as const;
 
+/** Whether it has been made to stop, by the one ending that does (data/endingNarration.ts: "The piping has stopped"): nothing of it is up there any more, and nothing of it in him. */
+export const madeToStop = (g: Pick<Game, 'overworld'>): boolean => g.overworld?.ending === 'seal';
+
 /** What a game keeps of it, not in a save. */
 interface Watch {
   gaze: number; // seconds he has looked at it
@@ -46,7 +49,7 @@ const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { gaze: 0,
 /** Whether it can be seen from where he stands now: in its lands, under an open sky, in the last part of the night, and no weather before it. */
 export function pointIsUp(g: Game): boolean {
   const ow = g.overworld;
-  if (!ow || !NIGHT_LANDS.includes(ow.region ?? '') || (ow.weather.kind !== 'clear' && ow.weather.amount > 0.3)) return false;
+  if (!ow || madeToStop(g) || !NIGHT_LANDS.includes(ow.region ?? '') || (ow.weather.kind !== 'clear' && ow.weather.amount > 0.3)) return false;
   const { pos } = g.ecs.c.transform.get(hostId(g))!;
   return !inDungeon(pos.x, pos.z) && !coveredAt(pos.x, pos.y + 1, pos.z) && (claimRestAt(phaseOf(g.frame / SIM.hz), outsideStage(g))?.shown ?? 0) > 0.6;
 }
@@ -55,7 +58,7 @@ export function pointIsUp(g: Game): boolean {
 export const lookedUp = (g: Game): boolean => watches.get(g)?.answered === Math.floor(nightOf(g.frame / SIM.hz));
 
 /** How long he stands before he turns to it, or 0: he does not. */
-export const idleFor = (g: Game): number => AFTER.idle.nearer[outsideStage(g)]! * AFTER.idle.among[standingAt(g)]!;
+export const idleFor = (g: Game): number => (madeToStop(g) ? 0 : 1) * AFTER.idle.nearer[outsideStage(g)]! * AFTER.idle.among[standingAt(g)]!;
 
 /** Where his face goes while nobody moves him: up to the point, down to the floor, or nowhere. */
 export function idleGaze(g: Game): 'up' | 'down' | null {

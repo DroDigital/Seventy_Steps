@@ -14,8 +14,8 @@ import { CLAIM_PIECES, type ClaimPiece } from './claimSound';
 export const PIPING = {
   piper: 3, // which of the four has it (world/courtFlutes.ts): the tallest...
   light: 7, // ...and the small cold light that stands by its head
-  whole: 45, // metres from it within which it is heard whole...
-  thins: 0.45, // ...and how it thins out past that: (whole / metres) to this power
+  whole: 60, // metres from it within which it is heard whole...
+  thins: 0.35, // ...and how it thins out past that: (whole / metres) to this power
   top: 15000, // hertz: near by, with all its breath and its edge...
   dull: 1500, // ...and at `far` metres, where there are only the notes
   far: 260,
@@ -33,8 +33,9 @@ export const PIPING = {
   alone: 1.3, // the last couplet, when there is nothing else to be heard: nearer by this
   lets: 1.6, // seconds in which it is let go, where something has him
   stands: 0.12, // seconds the game's clock may stand before nothing is heard of it
-  music: 0.7, // how far the land's own music gives way while a round is heard...
-  gives: [1.5, 5], // ...and the seconds in which it does, and comes back
+  gives: { music: 0.7, wind: 0.75, far: 0.35 }, // how far the land is lulled by it, as he is who sleeps there: its own music, the wind (whose notes lie just where the flute has its), and what roars far below...
+  waits: { music: 1, wind: 0.6, far: 0.35 }, // ...and once he sleeps, until the one flute has had the last couplet
+  lulls: [1.5, 5], // the seconds in which it goes, and comes back. It goes before the first note: there is a stillness for it to come into
 } as const;
 
 /** The three in his fight: of what the recording has. */

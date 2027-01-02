@@ -11,6 +11,7 @@ import type { ClaimNow } from '../data/claimCourse';
 import { ANSWERS, CLAIM_AGAIN, claimAgainAt, claimAnswerAt, claimLeftAt, claimRestAt, GOES_IN, measureAt, measureOf, NOTES_OF, STARS_KEEP, type ClaimAgain } from '../data/claimNights';
 import { CLAIM } from '../data/claimScene';
 import { NIGHT_LANDS } from '../systems/claimLands';
+import { madeToStop } from '../systems/claimAfter';
 import { phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { claimed, outsideStage } from '../systems/outsideness';
@@ -44,9 +45,11 @@ export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
   let night = -1; // the phase the night of the scene was last seen at (-1: another night)
   let made = false; // its programs are ready
   let [led, sung, last] = [0, 0, -Infinity]; // how far a song has the stars (0: they keep the time of every night), how bright they were at its last word, and when that was asked
+  /** Anything of it is in the nights now: it has been seen, and nobody has made it stop. */
+  const stays = (): boolean => !!g.overworld && claimed(g) && !madeToStop(g);
   /** The stars keep time from that night on (data/claimNights.ts `STARS_KEEP`): by a song while there is one, and it has them and lets them go within a second or so. */
   const keeps = (time: number): void => {
-    if (!g.overworld || !claimed(g)) return claim.keeps(0, 0);
+    if (!stays()) return claim.keeps(0, 0);
     const t = time - from;
     const sings = t >= 0 && t < CLAIM_AGAIN[what].seconds - 1.5;
     if (sings) sung = measureOf(NOTES_OF[what], t);
@@ -62,7 +65,7 @@ export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
     asked = time;
     share = dt < 0 || dt > ANEW ? to : share + Math.max(-dt / COMES_BY, Math.min(dt / COMES_BY, to - share));
   };
-  const there = (enclosed: boolean): boolean => !!g.overworld && !enclosed && claimed(g) && share > 0;
+  const there = (enclosed: boolean): boolean => stays() && !enclosed && share > 0;
   /** It as it is now, out of what stands there tonight; null where nothing of it is to be seen. */
   const now = (time: number, rest: ClaimNow | null, still: boolean): ClaimNow | null => {
     if (left) return claimLeftAt(time - left.at, left.was, rest, true);
@@ -86,7 +89,7 @@ export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
       claim.update(it && share < 1 ? { ...it, shown: it.shown * share } : it);
     },
     comes(time, why) {
-      if (!g.overworld || !claimed(g)) return false;
+      if (!stays()) return false;
       [from, what, stage, left] = [time, why, outsideStage(g), null]; // (the stars have its measure wherever he is)
       return overhead();
     },

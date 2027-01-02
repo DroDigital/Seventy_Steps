@@ -13,6 +13,7 @@
 import { t } from '../core/i18n';
 import { GUN } from '../data/tuning';
 import { moveDef } from './actions';
+import { silverBurns } from './bothRoads';
 import type { Game, Pilot } from './components';
 import { roundsCarry } from './keepsakes';
 
@@ -142,6 +143,7 @@ export function gunSystem(g: Game): void {
   if (a.frozen || def?.use !== 'rounds' || a.frame !== def.item) return;
   const loaded = changes(g.player) ? changeRounds(g) : loadRounds(g);
   if (loaded > 0) g.events.emit('Reloaded', { entity: g.player.id, loaded });
+  if (loaded > 0 && g.player.silvered) silverBurns(g);
 }
 
 /** Rising again after a fall loads the cylinder (resting does too: checkpoints.ts). */

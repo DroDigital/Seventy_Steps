@@ -69,3 +69,12 @@ export const WAITERS: Readonly<Record<string, readonly string[]>> = __DEMO__
       kn_yan: ['kn_yan_dweller', 'kn_yan_dweller', 'kn_yan_dweller'],
       yuggoth: ['mi_go', 'mi_go', 'mi_go'],
     };
+
+/** He clears his throat before a blow from behind: seconds before he is heard to again. */
+export const THROAT = { apart: 8 } as const;
+
+/** A dog that has heard him: how often it is looked for (frames), how likely then, seconds from one to the next at the least, and metres to its house. */
+export const DOGS = { look: 120, chance: 0.14, apart: 70, house: [12, 42] } as const;
+
+/** What is seen of what lies hidden and in wait (the Shadow), and of what is near (the Transfiguration): metres; how lit the ground may be; how often a breath of it goes up, how long it stands and how strong; its colour; and the grey that what is near is seen in without a lamp. */
+export const SIGHTS = { reach: 15, dark: 0.35, every: 0.4, lasts: 1.9, faint: 0.3, colour: [0.5, 0.66, 0.62], sense: [0.5, 0.56, 0.62] } as const;

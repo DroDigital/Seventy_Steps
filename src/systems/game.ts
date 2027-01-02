@@ -102,6 +102,7 @@ import { shutInSpot } from '../world/shutInAt';
 import { hookSystem } from './hook';
 import { registerRoads } from './roads';
 import { registerBook } from './book';
+import { registerRoadsGifts, roadsSystem } from './roadsWalk';
 import { registerStanding } from './standing';
 import { registerStoodPage } from './stoodPage';
 import { registerClaimPage } from './sungPage';
@@ -222,6 +223,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerStanding(g); // ...and a step of the other road, that is counted in whom he stood by, is taken on at one (2027-01-02)
   registerStoodPage(g); // that there is a page of those he stood by, and the first morning of each of its steps
   registerClaimPage(g); // and at the first rest after the night of the thing in the sky he writes of it
+  registerRoadsGifts(g); // ...and what is given and taken from then on (roadsWalk.ts)
   registerCompany(g); // ...and at the second of them a small black kitten sits on the other side of the sign (8.3)
   registerAgainst(g); // ...and somebody makes a noise against the song (8.5)
   registerCompanySigns(g); // ...and a name that comes to the page leaves something small to be seen (8.3)
@@ -350,6 +352,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   limbSystem(g); // 2027-01-02: what the limbs on the investigator do of themselves, every few minutes (docs/OUTSIDENESS.md 7.3)
   companySystem(g); // ...and on the other road, and by the same clock, what comes to him of itself (docs/OUTSIDENESS.md 8.5)
   againstSong(g); // ...and the noise that is made through the second line of what is sung in the sky (8.5)
+  roadsSystem(g); // ...and what both roads give and take that has a time or a place of its own: the low note, the dose in his coat, what is put by, who waits (docs/OUTSIDENESS.md 7.2, 8.2)
   companySigns(g); // ...and what is seen of somebody as he walks off from them, and the street of candles (8.3)
   shotSystem(g);
   specialSystem(g);

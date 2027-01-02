@@ -15,7 +15,7 @@ import type { ArchetypeParams } from '../data/schema';
 import { AI } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
-import { heardFarther } from './bothRoads';
+import { heardFarther, seenFarther } from './bothRoads';
 import { isAbsent, type Game } from './components';
 import { keepScale } from './keepsakes';
 import { companyHeard } from './company';
@@ -40,7 +40,7 @@ export function sight(g: Game, self: Entity, other: Entity, p: ArchetypeParams):
   const d = distXZ(a.pos, b);
   if (fogBetween(g, a.pos, b)) return 0; // a boss's fog is a wall: nothing is seen across it, or heard (round 35)
   if (d <= p.hearing) return 1;
-  if (d > Math.max(p.aggro, AI.side)) return 0;
+  if (d > Math.max(p.aggro * seenFarther(g, other), AI.side)) return 0;
   const share = seenShare(g, other); // (2026-12-28: the lantern hooded, or burning the oil from under Kingsport, they are seen from less far)
   const [aggro, sure] = [p.aggro * share, AI.sure * share];
   const off = Math.abs(wrapAngle(yawOf(b.x - a.pos.x, b.z - a.pos.z) - a.yaw));

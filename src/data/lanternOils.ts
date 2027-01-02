@@ -60,6 +60,7 @@ export const LANTERN_WORK = {
   wanes: 8, // seconds before the end that the flame begins to fail
   shrink: 0.45, // ...and the share of its reach the light has drawn in to as it goes
   learn: 45, // frames an oil burns before it is known for what it is
+  dark: 0.35, // the ground is dark where the world's lamps light it less than this (0 to 1): there it is the lantern that gives him away
   hooded: 0.7, // foes see him from this share of their sight while the lantern is out
   horror: 2, // a horror is seared once in so many times
   flushed: 70, // frames before one flushed out of hiding by the light may strike: its surprise is gone

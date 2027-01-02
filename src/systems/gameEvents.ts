@@ -130,6 +130,7 @@ export interface GameEvents {
   Alert: { deed: 'comes' | 'boarded' | 'gun' | 'struck' | 'shoulders' | 'driven'; ship: Entity; at: V3; power: number }; // what the steam yacht does and is done (signatures/alert.ts): `power` a collision's share of her full speed, or the hull left her
   Title: { text: string }; // a set piece's words across the screen
   Notice: { text: string; must?: boolean; mark?: NoticeMark; tale?: boolean }; // a short line mid-screen, its first ` · ` parting what it says from what there is besides (`must`: it waits its turn however many wait before it, as the pay of a favour does: ui/noticeFade.ts; `mark`: what it is about; `tale`: the tale's own words, and not the game's: ui/notices.ts)
+  RoadSound: { what: 'note' | 'coat' | 'silver' | 'throat' | 'cough' | 'dog' | 'horse' | 'paper'; at: V3 | null }; // what is heard of the gifts and the prices of both roads (2027-01-02: bothRoads.ts; render/audio/roadSounds.ts); null: his own
   CareSeen: { words: string }; // what is to be seen while somebody is in the investigator's care, and nobody says it (systems/careWords.ts; 2026-12-29), in English
   CareSound: { what: 'boards' | 'splash' | 'climbs' | 'tide' | 'lamp' | 'snore' | 'pull'; at: V3 }; // what is heard on the wharf in Zadok Allen's night (systems/careNight.ts)
   Overheard: { name: string; text: string }; // someone near says a line to themselves (overheard.ts; round 34)

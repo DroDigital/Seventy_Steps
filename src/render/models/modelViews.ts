@@ -188,6 +188,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   const bidden = new Map<Entity, { act: string; at: number }>(); // what a body was bid before it was first drawn
   g.events.on('BodyAct', ({ entity, act }) => { // what a scene bids it do (data/cutscenes.ts `does`: the Hound's howl)
     const body = bodies.get(entity);
+    if (act === 'edge') return void body?.player.shrinks(time); // (the light of whoever is looked out for falls on it: systems/edgeOfLight.ts)
     if (body) body.player.act(act, time);
     else bidden.set(entity, { act, at: time }); // (2026-12-22: Ghatanothoa comes up out of the floor as his scene opens, and it may open on the frame he is made: the act was lost, and he stood there whole)
   });

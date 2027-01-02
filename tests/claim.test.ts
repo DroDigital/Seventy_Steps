@@ -251,6 +251,15 @@ describe('when the thing in the night sky comes', () => {
     expect(g.overworld!.claiming!.place).not.toBeNull();
   });
 
+  it('not in a journey that has had its ending before ever it was seen (a save from before it)', () => {
+    const g = outside();
+    Object.assign(g.overworld!.tally, { frames: 60 * 60 * SIM.hz, kills: 40 });
+    g.overworld!.ending = 'seal';
+    g.events.emit('Rested', {} as never);
+    run(g, 30 * SIM.hz);
+    expect([claimNears(g), g.overworld!.claiming]).toEqual([-1, undefined]);
+  });
+
   it('nobody speaks and nothing is found in it; what he stood in meanwhile he finds once it has gone', { timeout: 60_000 }, () => {
     const g = outside();
     const place = poiSitesOf('hub').find((s) => standsApart(s) && !g.overworld!.told.has(`poi:${s.def.id}`))!;

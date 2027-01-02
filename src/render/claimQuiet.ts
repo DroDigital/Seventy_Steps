@@ -88,7 +88,10 @@ export function createClaimQuiet(g: Game): ClaimQuiet {
       night.update(time);
       Object.assign(plain, CLAIM_QUIET);
       if (HIS.hush > 0) for (const k of QUIET_PARTS) CLAIM_QUIET[k] *= 1 - HIS.hush;
-      CLAIM_QUIET.score *= 1 - COURT_PIPES.music; // (the land's own music is not in the tune's key: courtPiping.ts)
+      const { music, wind, far } = COURT_PIPES.gives; // (the land's own music is not in the tune's key, and its wind has the same notes: data/courtPiping.ts)
+      CLAIM_QUIET.score *= 1 - music;
+      CLAIM_QUIET.wind *= 1 - wind;
+      CLAIM_QUIET.far *= 1 - far;
     },
   };
 }

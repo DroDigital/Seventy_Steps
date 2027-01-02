@@ -58,6 +58,7 @@ import { createLaidLights } from './laidLights';
 import { createShutInLife } from './shutInLife';
 import { createWatchers } from './watchers';
 import { createCompany, type Company } from './company/company';
+import { createRoadSights } from './roadSights';
 import { createWakingView, type WakingView } from './wakingView';
 import { createWrongWindow, type WrongWindow } from './wrongWindow';
 import { createDragTentacle } from './dragTentacle';
@@ -105,6 +106,7 @@ export interface LifeParts {
 export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, parts: LifeParts): WorldLife {
   const fauna = createFauna(scene, g, (voice, at, who) => audio.cry(voice, at, 1, who));
   const company = createCompany(scene, g, audio); // 2027-01-02: what comes to the investigator of itself on the road of those he stood by (docs/OUTSIDENESS.md 8.5)
+  const given = createRoadSights(g, parts.particles); // 2027-01-02: what whoever goes the tall man's road sees that others do not (docs/OUTSIDENESS.md 7.2)
   const wrong = createWrongWindow(scene, g); // 2027-01-02: one window lit that is dark (docs/OUTSIDENESS.md 6.2)...
   const waking = createWakingView(g); // ...and how the picture comes back when he has walked in his sleep (6.3)
   const sky = createSkyLife(scene, g, fauna, parts.sheet, (voice, at, who) => audio.cry(voice, at, 1.4, who));
@@ -175,6 +177,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       const seen = !!g.overworld && seesOut(camera.position.x, camera.position.z); // (2026-12-30: what lives out of doors is there still, seen out of a doorway from within)
       fauna.update(camera, time, !seen);
       company.update(camera, time, seen);
+      given.update(time);
       wrong.update(camera, time, seen);
       sky.update(camera, time, !seen);
       lightning.update(time, g.overworld?.region ?? null, !outside, g.overworld?.weather);

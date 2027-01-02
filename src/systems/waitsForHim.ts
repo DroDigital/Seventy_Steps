@@ -46,7 +46,7 @@ export function lonely(at: XZ): boolean {
     w.signs.every((s) => far(s, sign)) &&
     w.gates.every((s) => far(s, gate)) &&
     w.arenas.every((a) => far(a, a.radius + court)) &&
-    w.dungeons.every((d) => far(d.door, court)) &&
+    w.dungeons.every((d) => far(d.layout.origin, court)) &&
     !housesNear({ x: at.x, y: 0, z: at.z }, house).length
   );
 }

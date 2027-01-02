@@ -9,6 +9,7 @@ import { t } from '../core/i18n';
 import { MEASURE, REAGENT, SIM } from '../data/tuning';
 import { moveDef } from './actions';
 import { doseHelps } from './bothRoads';
+import { caseHolds } from './coatDose';
 import type { Game } from './components';
 import { doseShare } from './measure';
 
@@ -31,7 +32,7 @@ export function reagentSystem(g: Game): void {
 /** Rising again refills the Reagent (resting does too: checkpoints.ts). */
 export function registerReagent(g: Game): void {
   g.events.on('Respawned', ({ entity }) => {
-    if (entity === g.player.id) g.player.reagent = g.player.reagentMax;
+    if (entity === g.player.id) g.player.reagent = caseHolds(g);
   });
 }
 
@@ -43,6 +44,6 @@ export function addVial(g: Game): boolean {
     return false;
   }
   g.player.reagentMax++;
-  g.player.reagent = Math.min(g.player.reagentMax, g.player.reagent + 1);
+  g.player.reagent = Math.max(g.player.reagent, Math.min(caseHolds(g), g.player.reagent + 1));
   return true;
 }

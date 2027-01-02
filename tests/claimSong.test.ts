@@ -190,6 +190,16 @@ describe('when it is sung again', () => {
     falls(g, 'arkham');
     expect(nextSong(g)).toBeNull();
   });
+
+  it.each(['seal', 'silver_key', 'herald'] as const)('nor is anything sung once the dream has had its ending (%s), and what is being sung then is broken off for good', (ending) => {
+    const g = out();
+    falls(g, 'arkham');
+    expect(nextSong(g)).toMatchObject({ what: 'seal', n: 1 });
+    g.overworld!.ending = ending;
+    g.overworld!.told.delete(stepSungKey(1)); // (a step's line is wanting as well)
+    expect(nextSong(g)).toBeNull();
+    expect(begins(g, SUNG_WHEN.apart + SUNG_WHEN.calm + 5)).toBeNull();
+  });
 });
 
 describe('its words on the screen', () => {

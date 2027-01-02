@@ -30,6 +30,19 @@ describe('what stays of the thing in the night sky (docs/OUTSIDENESS.md 4.4)', (
     expect(shown(0.4)).toBe(0);
   });
 
+  it('is gone from the nights once the seal has made it stop, and the stars twinkle each as it likes again', () => {
+    const g = createWorldGame();
+    const sky = createClaimSky();
+    const night = createClaimNight(g, sky);
+    claim(g);
+    night.update(at(0.8), false, false, false);
+    expect([sky.open, (sky.uniforms.uClaimKeeps!.value as { x: number }).x]).toEqual([1, STARS_KEEP.share]);
+    g.overworld!.ending = 'seal';
+    night.update(at(0.8) + 1, false, false, false);
+    expect([sky.open, (sky.uniforms.uClaimKeeps!.value as { x: number }).x]).toEqual([0, 0]);
+    expect(night.comes(at(0.8) + 2, 'seal')).toBe(false);
+  });
+
   it('is as large as the moon for the rest of the night it was first seen in, and smaller from the next', () => {
     const g = createWorldGame();
     claim(g);

@@ -69,6 +69,8 @@ export interface ModelPlayer {
   /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. `stage`: the phase
    * whose clip it is (as a rule the one it plays now): a change of phase is the act of the phase it opens, before its clips are gone over to. */
   act(name: string, time: number, stage?: number): void;
+  /** It shrinks from a light that falls on it (systems/edgeOfLight.ts): its head and its shoulders turned aside as from a blow, slowly and without a sound, and back again. */
+  shrinks(time: number): void;
   /** What is playing, for the debug read-out. */
   readonly state: { clip: string; frame: number; walk: number; run: number; turn: number; act: { clip: string; frame: number } | null };
 }
@@ -130,7 +132,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let turnCycle = 0;
   let wStep = 0; // how much of the turn's shuffle a blow's legs take as the move's track turns it
   let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
-  let flinch: { clip: ModelClip; at: number; heard: number; beside?: Beside } | null = null; // (`heard`: the frame its markers are heard to)
+  let flinch: { clip: ModelClip; at: number; heard: number; beside?: Beside; slow?: true } | null = null; // (`heard`: the frame its markers are heard to)
   let acting: { clip: ModelClip; at: number; swapped: boolean; heard: number } | null = null; // (`swapped`: the phase's clips changed under it at its `swap` marker; `heard`: the frame its markers are heard to)
   let leaves = 0; // seconds the last act takes to have the whole body, and to give it back (`wholeSeconds`)
   // (`stoop`, a colossus's: the pose its head zone comes down to, docs/CREATURE_MODELS.md §8; by data, any model that has the loop)
@@ -199,6 +201,10 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
     hurt(side, time, beside) {
       const c = clip(`hurt_${side}`);
       if (c) flinch = { clip: c, at: time, heard: -1, beside };
+    },
+    shrinks(time) {
+      const c = clip('hurt_front');
+      if (c) flinch = { clip: c, at: time, heard: Infinity, slow: true };
     },
     act(name, time, stage = shown) {
       const c = staged(own, name, stage);
@@ -360,11 +366,12 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       }
       if (flinch && input.kind !== 'death') { // a wound's flinch from its side, over whatever plays
         const age = time - flinch.at;
-        if (age >= MODEL_PLAY.flinch) flinch = null;
+        const lasts = flinch.slow ? MODEL_PLAY.shrinks : MODEL_PLAY.flinch;
+        if (age >= lasts) flinch = null;
         else {
-          const f = (age / MODEL_PLAY.flinch) * flinch.clip.frames;
+          const f = (age / lasts) * flinch.clip.frames;
           if (marker && f > flinch.heard) passed(flinch.clip, flinch.heard, f, marker);
-          flinch.heard = f;
+          if (!flinch.slow) flinch.heard = f;
           sampleClip(flinch.clip, 0, from);
           sampleClip(flinch.clip, f, layer);
           const [most, { share, whole }] = [input.kind === 'reaction' ? 0.4 : 1, flinch.beside ?? { share: 1, whole: undefined }];

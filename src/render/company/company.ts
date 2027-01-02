@@ -11,6 +11,8 @@ import { birdsHold, carriedOf, visitNow } from '../../systems/company';
 import type { Game } from '../../systems/components';
 import { hostId } from '../../systems/seats';
 import type { GameAudio } from '../audio/gameAudio';
+import { soundsOfRoads } from '../audio/roadSounds';
+import { HORSE_HALT, MOUNT_MIX } from '../../data/mountSounds';
 import { createCompanySound, type Crash } from './companySound';
 import { Sight } from './footing';
 import { createSameWay } from './goesTheSameWay';
@@ -57,6 +59,17 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
     else if ((by === 'prayer' || by === 'hymn') && noise?.spot) sound.behindDoor(by, noise.spot);
   });
 
+  let roads = 0;
+  let clock = 0;
+  g.events.on('RoadSound', (e) => soundsOfRoads(e, roads++, { // what is heard of the gifts and the prices of both roads (systems/bothRoads.ts)
+    recipe: (key, sound, o) => audio.recipe(key, sound, o),
+    dog: (at, n) => sound.dog(at, n),
+    horse() {
+      g.player.mount.shied = clock; // (its head goes up, as he has the reins: render/mounts.ts)
+      audio.recipe('mount:grey:halt', HORSE_HALT, { gain: MOUNT_MIX.halt, vary: 0.4 });
+    },
+  }));
+
   const listen = (time: number, at: V3): void => {
     const v = visitNow(g);
     if (!v || v.over) return;
@@ -101,7 +114,12 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
     films: midst.films,
     at: () => windows.at() ?? sameWay?.at() ?? null,
     update(camera, time, seen) {
+      clock = time;
       eye.setFromMatrixPosition(camera.matrixWorld);
+      if (g.player.mount.shied !== undefined && g.player.mount.active) { // it shies: the head thrown up
+        g.player.mount.idleToss = { start: time + 0.1, peak: time + 0.34 };
+        delete g.player.mount.shied;
+      }
       parcel(seen);
       BIRDS.hold = birdsHold(g);
       midst.update(camera, time, seen);

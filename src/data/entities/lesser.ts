@@ -77,7 +77,7 @@ export const LESSER = tier('lesser', [
     id: 'wamp', name: 'Wamp', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: false,
     sprite: { silhouette: 'quadruped', palette: 'rust', scale: 1.3, eyes: 2, limbs: 8 }, model: { asset: 'wamp', approved: true }, // a toad's low trunk slung between eight arched legs, each on its web (docs/creature_models/wamp.md, 2026-12-21, Phase 16b)
     behavior: { archetype: 'pack_hunter', attacks: ['wamp_snap', 'wamp_slap', 'wamp_hop', 'wamp_gnaw', 'wamp_muck', 'wamp_croak'] }, // its own blows (2026-12-21, Phase 16b)
-    stats: st(100, 12, 12, 4, 0.2, 1), drops: { echoes: 50 }, insightOnSight: 0,
+    stats: st(100, 12, 12, 4, 0.2, 1), beast: true, drops: { echoes: 50 }, insightOnSight: 0,
   },
   {
     id: 'gnorri', name: 'Gnorri', source: 'Through the Gates of the Silver Key', regions: ['dreamlands'], canonLooks: false,
@@ -113,7 +113,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'quadruped', palette: 'pallid', scale: 3, eyes: 2 },
     model: { asset: 'gyaa_yothn', approved: true }, // the low white beast of burden, a black pelt down the spine and one stub of horn (docs/creature_models/gyaa_yothn.md, 2026-12-18, Phase 15b)
     behavior: { archetype: 'brute', attacks: ['gyaa_nip', 'gyaa_brow', 'gyaa_bolt', 'gyaa_lean', 'gyaa_stamp', 'gyaa_alarm'] }, // its own blows (2026-12-18, Phase 15b: data/foeMovesLesser.ts)
-    stats: st(600, 48, 75, 3.8, 0.5, 3), drops: { echoes: 180 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 460 to 640, damage 36 to 90; eased after it was played to 600 and 75)
+    stats: st(600, 48, 75, 3.8, 0.5, 3), beast: true, drops: { echoes: 180 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 460 to 640, damage 36 to 90; eased after it was played to 600 and 75)
   },
   {
     id: 'reanimated_corpse', name: 'Reanimated Corpse', source: 'Herbert West—Reanimator', regions: ['arkham', 'hub'], canonLooks: true,
@@ -138,7 +138,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'swarm', palette: 'charcoal', scale: 1.4, eyes: 2 },
     model: { asset: 'rat_swarm', approved: true }, // ten rats of one small model, filling the swarm's capsule (2026-12-03, docs/creature_models/rat_swarm.md)
     behavior: { archetype: 'swarm', attacks: ['rats_devour'] }, // its own blow (2026-12-02, Phase 3: data/foeMovesLesser.ts)
-    stats: st(75, 10, 11, 4.5, 0.4, 1), weak: ['fire'], drops: { echoes: 30 }, insightOnSight: 0,
+    stats: st(75, 10, 11, 4.5, 0.4, 1), weak: ['fire'], beast: true, drops: { echoes: 30 }, insightOnSight: 0,
   },
   {
     id: 'winged_hybrid', name: 'Winged Hybrid', source: 'The Festival', regions: ['providence'], canonLooks: true,
@@ -191,7 +191,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'swarm', palette: 'sand', scale: 1.4, eyes: 1 },
     model: { asset: 'child_of_yig', approved: true }, // four brown-speckled rattlers of one small model, the lead head raised (docs/creature_models/child_of_yig.md, 2026-12-18, Phase 15b)
     behavior: { archetype: 'swarm', attacks: ['brood_prick'] }, // its own blow (2026-12-18, Phase 15b: data/foeMovesLesser.ts; the second swarm)
-    stats: st(80, 10, 11, 4, 0.4, 2), drops: { echoes: 40 }, insightOnSight: 0,
+    stats: st(80, 10, 11, 4, 0.4, 2), beast: true, drops: { echoes: 40 }, insightOnSight: 0,
   },
   {
     id: 'albino_penguin', name: 'Blind Albino Penguin', source: 'At the Mountains of Madness', regions: ['mountains'], canonLooks: true, voice: 'squawk',

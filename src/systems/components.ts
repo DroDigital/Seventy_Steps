@@ -29,6 +29,7 @@ export type { Overworld } from './overworldTypes';
 export { BANDS, type Band, type GameEvents, type HitOutcome } from './gameEvents';
 import { parted } from './endings';
 import type { InputBuffer } from './inputBuffer';
+import type { Edge } from './edgeOfLight';
 import type { LightShyness } from './lightShy';
 import type { LockState } from './lockOn';
 import type { MountState } from './mounts';
@@ -139,6 +140,7 @@ export interface Brain {
   learnt?: Record<string, number>; // ...and how each has fared on the investigator in this fight, -1..1; all three forgotten when its fight resets
   joined?: boolean; // an ally that has fallen in beside the investigator (its notice said once: round 19)
   rearing?: number; // frames it has left to stand risen at the sight of its quarry (its `rears`: brain.ts)
+  edge?: Edge; // what one in a fight knows of the edge of his light (2027-01-02: edgeOfLight.ts)
   shy?: LightShyness; // what one that shuns the light remembers of the lantern's (2026-12-28: lightShy.ts)
 }
 

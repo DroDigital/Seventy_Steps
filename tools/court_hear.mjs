@@ -29,6 +29,8 @@ const stands = async (at) => {
     const g = window.game;
     const { HINT_IDS, HINT_KEPT } = await import('/src/data/fieldGuide.ts');
     for (const key of [...HINT_IDS.map((id) => HINT_KEPT + id), 'claim', 'claim.told', 'claim.page']) g.overworld.told.add(key);
+    const { priorOf } = await import('/src/systems/sealCount.ts');
+    for (let before = priorOf('azathoth'); before; before = priorOf(before)) g.overworld.slain.add(`boss:${before}`); // (until they have fallen his place stands empty)
     const [{ fluteCourt }, { worldLayout }, { teleport }] = [await import('/src/world/courtFlutes.ts'), await import('/src/world/placements.ts'), await import('/src/systems/checkpoints.ts')];
     const court = fluteCourt('court_centre');
     const sign = worldLayout().signs.find((s) => s.id === 'beyond_court');

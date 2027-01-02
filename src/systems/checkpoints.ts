@@ -26,6 +26,7 @@ import { worldLayout, type GatePlace, type SignPlace } from '../world/placements
 import { yawOfDir } from '../world/worldMap';
 import { engagedFights } from './bossFight';
 import { restMends } from './bothRoads';
+import { caseHolds } from './coatDose';
 import { isAway } from './careKept';
 import { isAbsent, type Game } from './components';
 import { resetFoes, restore } from './death';
@@ -121,7 +122,7 @@ export function rest(g: Game, id: string): boolean {
   const tr = g.ecs.c.transform.get(g.player.id)!;
   restore(g, g.player.id, { x: tr.pos.x, z: tr.pos.z, yaw: tr.yaw });
   g.player.laudanum = laudanumMax(g);
-  g.player.reagent = g.player.reagentMax;
+  g.player.reagent = caseHolds(g);
   loadRounds(g); // the cylinder filled from the spare rounds
   setSanity(g, Math.max(g.mind.sanity, restMends(g)));
   ow.sign = id;

@@ -83,7 +83,7 @@ export function loseSanity(g: Pick<Game, 'mind' | 'events' | 'cutscene' | 'shelt
   if (amount <= 0 || g.cutscene || isSheltered(g)) return;
   const resist = g.mind.upgrades.resolve * (UPGRADES.resolve.resist ?? 0);
   const before = g.mind.sanity;
-  setSanity(g, before - amount * (1 - resist) * mindTakes(g) * horrifies(g));
+  setSanity(g, before - amount * (1 - resist) * mindTakes(g) * horrifies(g, amount));
   const lost = before - g.mind.sanity;
   if (lost >= SANITY.jolt) g.events.emit('SanityLost', { amount: lost, sanity: g.mind.sanity });
 }
@@ -177,7 +177,7 @@ export function mendRate(g: Game): number {
   if (g.mind.sanity >= SANITY.max || g.ecs.c.actor.get(g.player.id)?.move === 'death' || g.overworld?.claiming?.stage === 'scene' || fighting(g)) return 0;
   const lit = Math.min(1, Math.max(0, g.lit?.(g.ecs.c.transform.get(g.player.id)!.pos) ?? 0));
   const dark = darkRate(g.mind);
-  return (dark + (Math.max(dark, SANITY.mend.lit) - dark) * lit * lampMends(g)) * boon(g, 'mend');
+  return (dark + (Math.max(dark, SANITY.mend.lit) - dark) * lit * lampMends(g, lit)) * boon(g, 'mend');
 }
 
 /** Unmoored, the body wears away as well (round 23): a little of full health a second, never to death, and none while a shot of Reagent holds the body, nor while the investigator is sheltered. */

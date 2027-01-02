@@ -311,6 +311,7 @@ export interface EntityDef {
   resist?: readonly DamageType[];
   weak?: readonly DamageType[];
   shunsLight?: boolean; // the tale says that light is hateful to it: it keeps out of the lantern's while sanctuary oil burns there (2026-12-28: systems/lightShy.ts)
+  beast?: boolean; // a beast and nothing else, wild or kept: it does not begin a fight with whoever has his name from the tall man (2027-01-02: systems/beasts.ts)
   drops: { echoes: number };
   insightOnSight: number;
   eldritchVariant?: EntityOverride; // at Fractured sanity or lower (Phase 3)

@@ -36,6 +36,7 @@ import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
 import { pocketHolds } from './gun';
 import { oilCarry } from './keepsakes';
+import { roadsFrom, type RoadsKept } from './roadsKept';
 import { stirringFrom, type Stirring } from './stirClock';
 import { influenceFrom, keptInfluence, type KeptInfluence } from './influenceState';
 import { lanternFrom, lanternKept, type KeptLantern } from './lanternOil';
@@ -99,6 +100,7 @@ export interface SaveData {
   hunted?: Record<string, number>; // how many have fallen of those a quest's open hunt asks (2026-12-27)
   tracked?: string; // the side quest followed on the minimap and the map
   stirring?: Stirring; // when what is in his sleeve stirs again (limbs.ts; 2027-01-02)
+  roads?: RoadsKept; // the dose in his coat, and who fetched him home (roadsKept.ts; 2027-01-02)
   influence?: KeptInfluence; // what the thing in the sky has left in his mind (influenceState.ts; 2027-01-02)
   marker?: { x: number; z: number }; // the place marked on the map (round 60; an older save's one, read as the first of `markers`)
   markers?: { x: number; z: number }[]; // the places marked on the map (round 68)
@@ -175,6 +177,7 @@ export function snapshot(g: Game): SaveData {
     ...(ow.hunted.size && { hunted: Object.fromEntries(ow.hunted) }),
     ...(ow.tracked && { tracked: ow.tracked }),
     ...(ow.stirring && { stirring: { ...ow.stirring } }),
+    ...(ow.roads && Object.keys(ow.roads).length > 0 && { roads: { ...ow.roads } }),
     ...(ow.influence && { influence: keptInfluence(ow.influence) }),
     ...(ow.markers.length && { markers: ow.markers.map((m) => ({ x: Math.round(m.x * 10) / 10, z: Math.round(m.z * 10) / 10 })) }),
     met: [...ow.met],
@@ -303,6 +306,7 @@ export function applySave(g: Game, s: SaveData): void {
   ow.quests = new Map(Object.entries(s.quests ?? {}).filter(([id]) => Object.hasOwn(QUESTS, id)).map(([id, n]) => [id, clampInt(n, -1, QUESTS[id].stages.length)]));
   ow.hunted = new Map(Object.entries(s.hunted ?? {}).filter(([id, n]) => ow.quests.has(id) && n > 0).map(([id, n]) => [id, Math.floor(n)]));
   ow.stirring = stirringFrom(s.stirring);
+  ow.roads = roadsFrom(s.roads);
   ow.tracked = s.tracked && canTrack(g, s.tracked) ? s.tracked : null;
   ow.markers = [...(s.markers ?? (s.marker ? [s.marker] : []))].slice(0, MARKER.most).map((m) => ({ x: m.x, z: m.z }));
   ow.met = new Set(s.met ?? []);
@@ -336,7 +340,7 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.echoes = Math.max(0, Math.round(s.echoes));
   g.player.laudanum = clampInt(s.laudanum, 0, laudanumMax(g));
   g.player.reagentMax = clampInt(s.reagentMax ?? REAGENT.doses, REAGENT.doses, REAGENT.maxDoses);
-  g.player.reagent = clampInt(s.reagent ?? g.player.reagentMax, 0, g.player.reagentMax);
+  g.player.reagent = clampInt(s.reagent ?? g.player.reagentMax, 0, g.player.reagentMax + 1); // (one may be over the count: putBy.ts)
   g.player.oil = clampInt(s.oil ?? 0, 0, oilCarry(g)); // (what was told is loaded by now: a keepsake's room counts)
   for (const id of SALT_IDS) g.player.salts[id] = clampInt(s.salts?.[id] ?? 0, 0, SALT_CARRY);
   g.player.salt = isSalt(s.salt) && g.player.salts[s.salt] > 0 ? s.salt : null;

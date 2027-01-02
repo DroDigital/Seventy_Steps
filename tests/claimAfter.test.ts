@@ -97,6 +97,19 @@ describe('whoever looks up at the point in the last part of a night', () => {
     goesOn(5);
     expect(answers).toHaveLength(0);
   });
+
+  it('is not once the seal has made it stop: it is not up there, and nobody turns to it; after the two other endings it is', () => {
+    const answers = record(g, 'SkyAnswered');
+    looks();
+    g.overworld!.ending = 'seal';
+    expect(pointIsUp(g)).toBe(false);
+    goesOn(40);
+    expect([answers.length, idleGaze(g)]).toEqual([0, null]);
+    g.overworld!.ending = 'silver_key';
+    expect(pointIsUp(g)).toBe(true);
+    goesOn(5);
+    expect(answers).toHaveLength(1);
+  });
 });
 
 describe('whoever is left standing', () => {

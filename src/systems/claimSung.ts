@@ -5,6 +5,7 @@
  * through the second line (`hushSong`), and what is kept then is that line's silence, and who made it. Either way a page is written. Broken off by a fight or a door, it is sung another time.
  * The last couplet is never sung. The flutes of the Court have piped that tune all the time (data/courtPiping.ts); when he who sleeps there sleeps again they have stopped, and then, as soon as
  * it has been still about the investigator for a little while, one of them begins again, for him alone, and has the two lines that were wanting (`court`).
+ * Once an ending has been told nothing is sung any more, whoever walks on in the dream: with the seal it has stopped, and the other two were his answer to it (2027-01-02).
  * What it looks like: render/claimNight.ts; what is heard: render/audio/claimVoice.ts. Pure: no Three.js.
  */
 
@@ -18,7 +19,7 @@ import { COURT_LAND, NIGHT_LANDS } from './claimLands';
 import { justCame } from './influenceState';
 import { speechless } from './claimStill';
 import type { Game } from './components';
-import { courtOpen } from './endings';
+import { courtOpen, ended } from './endings';
 import { claimed, outsideStage } from './outsideness';
 import { sealsBroken } from './sealCount';
 import { hostId } from './seats';
@@ -62,12 +63,12 @@ export const lastWordOf = (what: ClaimAgain): number => CLAIM_AGAIN[what].sings 
 /** Whether he is at the Court, and all of it is asleep. */
 export const courtSleeps = (g: Game): boolean => courtOpen(g) && g.overworld?.region === COURT_LAND;
 /** ...and the last two lines are wanting still to whoever has heard the others: until he has them nothing else makes music there (render/courtPiping.ts). */
-export const wantsLast = (g: Game): boolean => courtSleeps(g) && claimed(g) && !heardCouplet(g, SUNG_WHEN.last);
+export const wantsLast = (g: Game): boolean => courtSleeps(g) && claimed(g) && !ended(g) && !heardCouplet(g, SUNG_WHEN.last);
 
 /** What is to be sung next, or null: a step's line first, then the couplets in their order; and at the Court the last. */
 export function nextSong(g: Game): { what: ClaimAgain; n: number } | null {
   const ow = g.overworld;
-  if (!ow || !claimed(g)) return null;
+  if (!ow || !claimed(g) || ended(g)) return null;
   if (courtSleeps(g)) return wantsLast(g) ? { what: 'court', n: SUNG_WHEN.last } : null;
   const stage = outsideStage(g);
   if (stage >= 1 && stage <= SUNG_WHEN.steps && !ow.told.has(stepSungKey(stage))) return { what: 'step', n: stage };

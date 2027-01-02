@@ -39,6 +39,9 @@ import { springs } from './ambush';
 import { careMind } from './careFoes';
 import { gazeOf } from './claimStill';
 import { letsBy } from './careLedger';
+import { letsHimBe } from './beasts';
+import { foundByLight } from './bothRoads';
+import { atTheEdge } from './edgeOfLight';
 import { isPilot } from './seats';
 
 export { chooseAttack } from './tactics';
@@ -161,7 +164,9 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   const dt = 1 / SIM.hz;
   if (br.evadeIn) br.evadeIn--;
   let [quarry, clarity]: [Entity | null, number] = [null, 0];
-  const passes = br.state !== 'engage' && letsBy(g, id, tr.pos); // (whoever was given somebody lifts no head as the investigator goes by, until his next rest: careLedger.ts, 2026-12-29)
+  const beast = letsHimBe(g, id, br, m, tr); // (a beast, to whoever has his name from the tall man: beasts.ts, 2027-01-02)
+  if (beast === 'looks') return;
+  const passes = br.state !== 'engage' && (!!beast || letsBy(g, id, tr.pos)); // (whoever was given somebody lifts no head as the investigator goes by, until his next rest: careLedger.ts, 2026-12-29)
   if (br.state === 'engage' && br.target !== null && tracks(g, id, br.target, p, noise)) [quarry, clarity] = [br.target, 1];
   else if (!passes) for (const f of targetsOf(g, id)) {
     const s = sight(g, id, f, p);
@@ -194,6 +199,7 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
       g.events.emit('BodyAct', { entity: id, act: 'sight' });
     }
     br.state = 'engage';
+    if (tp) foundByLight(g, br.target, distXZ(tr.pos, tp), p.aggro);
     callPack(g, id, br.target);
     if (shunsLight(g, id, br, m, tr, home <= p.leash)) return; // (2026-12-29: and it does not open with a blow into that light as it takes notice)
   }
@@ -201,6 +207,7 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
     if (br.target === null || !tp || home > p.leash) return void Object.assign(br, { state: 'return', target: null, aware: 0 });
     if (br.lost > AI.lose * SIM.hz) return void Object.assign(br, { state: 'search', searching: Math.round(AI.search * SIM.hz), aware: 0.5 });
     if (br.rearing) return void br.rearing--; // it stands, risen to its height, its face to them
+    if (atTheEdge(g, id, br, m, tr)) return; // (it has come into the light of whoever is looked out for: edgeOfLight.ts, 2027-01-02)
     fight(g, id, br, m, br.target, undefined);
   } else if (br.state === 'search' || br.state === 'alert') {
     const last = br.last ?? anchor;

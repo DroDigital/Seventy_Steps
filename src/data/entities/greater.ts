@@ -71,7 +71,7 @@ export const GREATER = tier('greater', [
     id: 'shantak', name: 'Shantak', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'cloud_summit'], canonLooks: true,
     sprite: { silhouette: 'winged', palette: 'stone', scale: 4.6, eyes: 2, wings: 2 }, model: { asset: 'shantak', approved: true }, // horse-headed and scaled, the rime on its wings, hung under a heavy beat (docs/creature_models/shantak.md, 2026-12-21, Phase 16b)
     behavior: { archetype: 'flyer_swoop', attacks: ['shantak_bite', 'shantak_buffet', 'shantak_stoop', 'shantak_skim', 'shantak_toss', 'shantak_scream', 'shantak_nitre'] }, // its own blows (2026-12-21, Phase 16b)
-    stats: st(800, 90, 97, 6, 1, 4), weak: ['light'], drops: { echoes: 500 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 500 to 900, damage 26 to 135; eased after it was played to 800 and 97)
+    stats: st(800, 90, 97, 6, 1, 4), weak: ['light'], beast: true, drops: { echoes: 500 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 500 to 900, damage 26 to 135; eased after it was played to 800 and 97)
   },
   {
     id: 'formless_spawn', name: 'Formless Spawn of Tsathoggua', source: 'The Mound', regions: ['kn_yan'], canonLooks: true,

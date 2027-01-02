@@ -4,12 +4,15 @@
  * looks at a table and goes. Pure: no Three.js.
  */
 
+import { dogsBark } from './beasts';
 import { coatDose, registerCoat } from './coatDose';
 import type { Game } from './components';
 import { feelsPrices } from './bothRoads';
+import { lanternLit } from './lanternLight';
 import { lowNote } from './lowNote';
+import { taint } from './outsideness';
 import { putBy, registerPutBy } from './putBy';
-import { saysFelt } from './roadsFelt';
+import { feel, saysFelt } from './roadsFelt';
 import { registerWaits, waitsForHim } from './waitsForHim';
 
 export function roadsSystem(g: Game): void {
@@ -18,6 +21,8 @@ export function roadsSystem(g: Game): void {
   coatDose(g);
   putBy(g);
   waitsForHim(g);
+  dogsBark(g);
+  if (g.frame % 60 === 0 && taint(g, 'unlit') && !lanternLit(g)) feel(g, 'unlit'); // (what he sees then is the picture's: render/roadSights.ts)
   saysFelt(g);
 }
 

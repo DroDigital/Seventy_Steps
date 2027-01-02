@@ -22,6 +22,7 @@ import { WAKING_REALMS } from './claimLands';
 import { goesStill } from './claimStill';
 import { NIGHT, phaseOf } from './clock';
 import type { Game } from './components';
+import { ended } from './endings';
 import { changeInsight } from './insight';
 import { dismissMount } from './mounts';
 import { claim } from './outsideness';
@@ -248,7 +249,7 @@ export function claimSystem(g: Game): void {
   const ow = g.overworld;
   if (!ow) return;
   if (ow.claiming) return ow.claiming.stage === 'hush' ? hushed(g, ow.claiming) : seenNow(g, ow.claiming);
-  if (ow.told.has(SEEN)) return;
+  if (ow.told.has(SEEN) || ended(g)) return; // (a save from before it that has its ending is left as it is: there it has stopped, or is behind him)
   const w = watchOf(g);
   if (g.frame % W.looks === 0) {
     follow(g, w);

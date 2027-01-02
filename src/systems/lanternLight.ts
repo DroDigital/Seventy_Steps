@@ -13,6 +13,7 @@ import { hasLineOfSight } from '../world/colliders';
 import type { Game, LanternState } from './components';
 import { fogBetween } from './fogGates';
 import { keepScale } from './keepsakes';
+import { seenFarther } from './bothRoads';
 import { hostId } from './seats';
 
 type Lit = Pick<Game, 'player' | 'coop' | 'mind'>;
@@ -78,10 +79,12 @@ function hushOver(g: Game, other: Entity): LanternOilDef['hush'] {
   return hush && combatant.get(other)?.faction === combatant.get(hostId(g))?.faction && inLight(g, other) ? hush : undefined;
 }
 
-/** What share of its sight a foe has of `other` now: less while the lantern is out, and less yet of one in the light of the oil from under Kingsport. */
+/** What share of its sight a foe has of `other` now: less while the lantern is out, and less yet of one in the light of the oil from under Kingsport; more where it is dark and the lantern is known (bothRoads.ts). */
 export function seenShare(g: Game, other: Entity): number {
   if (!lanternLit(g)) return other === hostId(g) ? LANTERN_WORK.hooded : 1;
-  return hushOver(g, other)?.sight ?? 1;
+  const known = seenFarther(g, other);
+  const dark = known === 1 || (g.lit?.(g.ecs.c.transform.get(other)!.pos) ?? 0) < LANTERN_WORK.dark;
+  return (hushOver(g, other)?.sight ?? 1) * (dark ? known : 1);
 }
 
 /** ...and the share of the pace at which it grows sure of them. */

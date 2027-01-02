@@ -7,6 +7,7 @@ import { drownedKey, sungKey } from '../src/data/outsideKeys';
 import { REGIONS } from '../src/data/regions';
 import { SIM } from '../src/data/tuning';
 import type { ClaimHeard, ClaimSinging } from '../src/render/audio/claimVoice';
+import { CLAIM_QUIET, createClaimQuiet } from '../src/render/claimQuiet';
 import { createCourtPiping } from '../src/render/courtPiping';
 import { COURT_PIPES } from '../src/render/courtPipes';
 import { blown, courtPose, COURT_STOPS } from '../src/render/courtTime';
@@ -101,7 +102,8 @@ function wakes(g: Game, more: Partial<Fight> = {}): { fight: Fight; over(sleeps:
 }
 const asleep = (g: Game): void => void g.overworld!.slain.add('boss:azathoth');
 
-beforeEach(() => Object.assign(COURT_PIPES, { who: [], music: 0 }));
+const NOTHING = { music: 0, wind: 0, far: 0 };
+beforeEach(() => Object.assign(COURT_PIPES, { who: [], gives: { ...NOTHING } }));
 
 describe('the flutes of the Court', () => {
   it('stand there, four of them, the tallest has the tune, with a light by its head, and no other land has any', () => {
@@ -131,7 +133,7 @@ describe('the flutes of the Court', () => {
   it('are heard thin and dull at the last sign, nearer at the gate, and whole where he sleeps', () => {
     const at = (p: { x: number; z: number }): ReturnType<typeof pipedFrom> => pipedFrom(p, yawTo(p, FLUTE), FLUTE);
     const [sign, gate, middle] = [at(SIGN), at(COURT.gate), at(COURT)];
-    expect([sign.gain, gate.gain, middle.gain].map((x) => +x.toFixed(2))).toEqual([0.44, 0.66, 0.94]);
+    expect([sign.gain, gate.gain, middle.gain].map((x) => +x.toFixed(2))).toEqual([0.59, 0.8, 1]); // (0.44, 0.66, 0.94 until it was recorded in the running game: half its notes were under the wind)
     expect(sign.lowpass).toBeCloseTo(PIPING.dull, 0);
     expect(gate.lowpass).toBeGreaterThan(3 * sign.lowpass);
     expect(middle.lowpass).toBeGreaterThan(0.9 * PIPING.top);
@@ -150,7 +152,7 @@ describe('on the way to him', () => {
     expect(heard.map((h) => h.piece)).toEqual(['fluteA', 'fluteB', 'fluteC', 'fluteA', 'fluteB']);
     for (const h of heard) {
       expect(h.into, 'from its beginning').toBeLessThan(0.1);
-      expect(h.gain).toBeCloseTo(0.44, 2);
+      expect(h.gain).toBeCloseTo(0.59, 2);
     }
     const rests = heard.slice(1).map((h, i) => h.at - heard[i]!.at - CLAIM_PIECES[heard[i]!.piece].lasts);
     expect(rests[0]).toBeCloseTo(PIPING.rests[1], 0); // far off, and seldom
@@ -183,14 +185,24 @@ describe('on the way to him', () => {
     expect(other.next(5)).toBeCloseTo(PIPING.least, 1);
   });
 
-  it("has the land's own music give way for it, and come back", () => {
-    const { next, run } = there();
-    next(20);
-    expect(COURT_PIPES.music).toBeLessThan(0.05);
-    run(3);
-    expect(COURT_PIPES.music).toBeCloseTo(PIPING.music, 5);
+  it('lulls the land before its first note: its music, its wind and what roars there give way, and come back', () => {
+    const { g, next, run } = there();
+    run(PIPING.comes - PIPING.lulls[0] - 0.1);
+    expect(COURT_PIPES.gives).toEqual(NOTHING);
+    next(3);
+    for (const k of ['music', 'wind', 'far'] as const) expect(COURT_PIPES.gives[k], k).toBeCloseTo(PIPING.gives[k], 1);
+    run(2);
+    expect(COURT_PIPES.gives).toEqual(PIPING.gives);
+    const quiet = createClaimQuiet(g);
+    quiet.update(0);
+    expect(CLAIM_QUIET.score).toBeCloseTo(1 - PIPING.gives.music, 5);
+    expect(CLAIM_QUIET.wind).toBeCloseTo(1 - PIPING.gives.wind, 5);
+    expect(CLAIM_QUIET.far).toBeCloseTo(1 - PIPING.gives.far, 5);
+    expect([CLAIM_QUIET.calls, CLAIM_QUIET.insects], 'and nothing else of it').toEqual([1, 1]);
     run(CLAIM_PIECES.fluteA.lasts + 3);
-    expect(COURT_PIPES.music).toBe(0);
+    expect(COURT_PIPES.gives).toEqual(NOTHING);
+    quiet.update(0);
+    expect(CLAIM_QUIET.wind).toBe(1);
   });
 
   it('is under what somebody says, and begins nothing meanwhile', () => {
@@ -230,7 +242,7 @@ describe('on the way to him', () => {
     run(60);
     expect(heard[0]!.gone!.in).toBe(PIPING.lets);
     expect(heard).toHaveLength(1);
-    expect([COURT_PIPES.who, COURT_PIPES.music]).toEqual([[], 0]);
+    expect([COURT_PIPES.who, COURT_PIPES.gives]).toEqual([[], NOTHING]);
     g.overworld!.region = COURT_LAND;
     expect(next(20)).toBeCloseTo(PIPING.comes, 1);
     expect(heard[1]!.piece).toBe('fluteA');
@@ -266,7 +278,7 @@ describe('in his fight', () => {
     expect(heard[1]!.gain).toBeCloseTo(FLUTES.under, 5);
     run(200);
     expect(heard).toHaveLength(2);
-    expect(COURT_PIPES.music, 'his own music is in the same key').toBe(0);
+    expect(COURT_PIPES.gives, 'his own music is in the same key').toEqual(NOTHING);
     expect(COURT_PIPES.who.map((p) => p.n).sort()).toEqual([0, 1, 3]);
   });
 
@@ -319,7 +331,7 @@ describe('when he sleeps', () => {
     run(SUNG_WHEN.still - 1);
     expect(began).toHaveLength(0);
     expect(songNears(g), 'nothing draws in about him there').toBe(-1);
-    expect(COURT_PIPES.music, "the land's music waits for it").toBe(1);
+    expect(COURT_PIPES.gives, "the land's music waits for it, and it is still").toEqual(PIPING.waits);
     run(2);
     expect(began).toMatchObject([{ what: 'court', n: 5, lines: ['Only when my round is o’er', 'Shall the past disturb thy door.'] }]);
     expect(COURT_PIPES.who).toMatchObject([{ n: PIPING.piper, notes: NOTES_OF.court }]);
@@ -330,7 +342,7 @@ describe('when he sleeps', () => {
     run(300);
     expect(began).toHaveLength(1);
     expect(heard, 'and none of the rounds either').toEqual([]);
-    expect([COURT_PIPES.who, COURT_PIPES.music]).toEqual([[], 0]);
+    expect([COURT_PIPES.who, COURT_PIPES.gives]).toEqual([[], NOTHING]);
   });
 
   it('comes as well to whoever had him sleep long ago, and is heard in no other land', () => {
@@ -374,7 +386,7 @@ describe('when he sleeps', () => {
     const { g, heard, run } = there(COURT, false);
     asleep(g);
     run(120);
-    expect([g.overworld!.singing, heard.length, COURT_PIPES.music]).toEqual([undefined, 0, 0]);
+    expect([g.overworld!.singing, heard.length, COURT_PIPES.gives]).toEqual([undefined, 0, NOTHING]);
   });
 });
 

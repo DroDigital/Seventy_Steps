@@ -5,6 +5,7 @@
  * recovering it loses the old one. Kills pay the foe's bounty.
  */
 
+import { broughtHome, isFetched, wakesAtHome } from './broughtHome';
 import { candleFor } from './candles';
 import { careRise } from './care';
 import { signPlace } from './checkpoints';
@@ -51,7 +52,7 @@ export function bounty(g: Game, entity: Entity): void {
 /** Subscribes the Echo rules to deaths. Call once per game. */
 export function registerDeath(g: Game): void {
   g.events.on('Died', ({ entity, killer, at }) => {
-    if (entity === g.player.id) return dropEchoes(g, at);
+    if (entity === g.player.id) return broughtHome(g, at) ? undefined : dropEchoes(g, at); // (brought home with all that is on him: broughtHome.ts, 2027-01-02)
     if (killer === g.player.id) bounty(g, entity);
   });
 }
@@ -105,6 +106,7 @@ function respawn(g: Game, candle: Place | null): void {
   p.kneeling = !candle && sign && distXZ(sign, p.checkpoint) < 8 ? { x: sign.x, z: sign.z } : null; // up from the stone on one knee, as after fast travel (round 31)
   resetAim(g.camera, at.yaw);
   g.events.emit('Respawned', { entity: p.id });
+  wakesAtHome(g);
 }
 
 /** The choice made: rise at the candle that reaches the fall (or beside whoever is in their care, at the last halt: care.ts), or at the last Elder Sign. */
@@ -119,7 +121,7 @@ export function deathSystem(g: Game): void {
     if (a.move !== 'death' || dead.has(id) || a.frame < a.moves.death.frames - 1 || isCompanion(g, id)) continue; // (a companion struck down lies where it fell: coop.ts)
     if (id === g.player.id) {
       const beside = careRise(g); // with somebody in their care, first of all: beside them
-      const candle: Game['player']['rising'] = beside ? { ...beside, wall: '', care: g.care!.id } : candleFor(g, transform.get(id)!.pos);
+      const candle: Game['player']['rising'] = beside ? { ...beside, wall: '', care: g.care!.id } : isFetched(g) ? null : candleFor(g, transform.get(id)!.pos);
       if (!candle || !g.player.ask) respawn(g, candle);
       else if (!g.player.rising) { // a lit candle reaches the fall, and a screen is there to ask: they choose where to rise
         g.player.rising = candle;

@@ -15,7 +15,7 @@ import { courtOpen } from '../systems/endings';
 import { actBegins } from '../systems/fightPhase';
 import { fluteCourt, type FluteCourt } from '../world/courtFlutes';
 import type { ClaimSinging, ClaimVoice } from './audio/claimVoice';
-import { COURT_PIPES, type Piper } from './courtPipes';
+import { COURT_PIPES, type Lulled, type Piper } from './courtPipes';
 import { COURT_STOPS } from './courtTime';
 import { HIS } from './personActs/hisCue';
 
@@ -35,6 +35,9 @@ export interface PipingParts {
 /** What is being piped: one round of the one flute, or the three in the fight; and the game's second at which it began. */
 interface Plays { readonly round: number | null; readonly at: number }
 
+/** When nothing is piped, nothing gives way. */
+const NOTHING: Lulled = { music: 0, wind: 0, far: 0 };
+
 export function createCourtPiping(g: Game, voice: Pick<ClaimVoice, 'ready' | 'sing'>, { clock = () => performance.now() / 1000, chance = Math.random }: PipingParts = {}): CourtPiping {
   let place: FluteCourt | null | undefined;
   let plays: Plays | null = null;
@@ -43,6 +46,7 @@ export function createCourtPiping(g: Game, voice: Pick<ClaimVoice, 'ready' | 'si
   let [came, next, heard] = [-1, 0, 0]; // the game's seconds at which he came there, and from which it may begin again, and how many rounds there have been since
   let read = false; // whether it has been heard where the board says what it is
   let [fought, share] = [-1, 0]; // when his fight began, and what there is of the three now
+  let nears = false; // whether a round is about to begin: the land is still for it by then
 
   const court = (): FluteCourt | null => (place === undefined ? (place = fluteCourt(COURT_LAND)) : place);
   const me = (): { x: number; z: number } => g.ecs.c.transform.get(g.player.id)!.pos;
@@ -69,6 +73,7 @@ export function createCourtPiping(g: Game, voice: Pick<ClaimVoice, 'ready' | 'si
 
   /** One step of it there; `stands`: the game's clock does. */
   const pipe = (at: FluteCourt, now: number, dt: number, stands: boolean): void => {
+    nears = false;
     if (came < 0) {
       [came, next, heard, read] = [now, now + PIPING.comes, 0, false];
       voice.ready(piece(0).piece);
@@ -109,7 +114,9 @@ export function createCourtPiping(g: Game, voice: Pick<ClaimVoice, 'ready' | 'si
     const talks = g.player.listening !== null;
     const board = !read && now - came >= PIPING.least && Math.hypot(me().x - at.gate.x, me().z - at.gate.z) <= PIPING.board;
     if (!plays) {
-      if (sleeps || other || talks || g.cutscene || (now < next && !board)) return;
+      if (sleeps || other || talks || g.cutscene) return;
+      nears = now >= next - PIPING.lulls[0];
+      if (now < next && !board) return;
       plays = { round: heard, at: now };
     }
     read ||= board; // (also where a round was being heard as he came to it)
@@ -143,12 +150,13 @@ export function createCourtPiping(g: Game, voice: Pick<ClaimVoice, 'ready' | 'si
       if (at) pipe(at, now, dt, wall - moved > PIPING.stands);
       else if (came >= 0) {
         stop(PIPING.lets);
-        [came, plays] = [-1, null];
+        [came, plays, nears] = [-1, null, false];
       }
       COURT_PIPES.who = at ? pipers(now) : [];
-      const gives = at && (wantsLast(g) || g.overworld!.singing?.what === 'court') ? 1 : plays && plays.round !== null ? PIPING.music : 0;
-      const [down, back] = PIPING.gives;
-      COURT_PIPES.music += Math.max(-dt / back, Math.min(dt / down, gives - COURT_PIPES.music));
+      const waits = at && (wantsLast(g) || g.overworld!.singing?.what === 'court');
+      const gives: Lulled = waits ? PIPING.waits : nears || (plays && plays.round !== null) ? PIPING.gives : NOTHING;
+      const [down, back] = PIPING.lulls;
+      for (const k of ['music', 'wind', 'far'] as const) COURT_PIPES.gives[k] += Math.max(-dt / back, Math.min(dt / down, gives[k] - COURT_PIPES.gives[k]));
     },
   };
 }
