@@ -11,8 +11,10 @@ import { blind, drawn } from '../shot_page.mjs';
 export const VIEWS = {
   steeple: { him: [-74.9, 246.4] }, // a steeple of Arkham's under it: he stands in its shadow
   yard: { him: [-79.4, 243.6] }, // the same steeple beside it, and he in its light
-  bank: { him: [-116, 128] }, // the river's bank in Arkham, and the town beyond it
+  bank: { him: [-116, 128] }, // the wall about the Black Man's court, and the land beyond it (the scene never comes there of itself: world/claimPlace.ts)
   shore: { him: [-96, 140] }, // farther along, under the trees
+  street: { him: [-72.1, 214] }, // a street of Arkham's, its roofs on both sides: for `--play`, as is the next
+  campus: { him: [258.6, 203.2] }, // a way across the university's ground
   road: { him: [-268, 508] }, // a road out of Arkham, no light but the lantern's
   pool: { eye: [-80, 124], up: 1.75, pitch: -14 }, // still water under it
   quad: { eye: [262, 256], up: 1.75, pitch: 20 }, // the university's quadrangle, the open sky over its roofs
