@@ -104,7 +104,7 @@ const LEFT = ['armL', 'elbowL', 'handL'] as const;
 const PACE = 7.5; // radians a second a joint of it goes round at the most
 
 /** What he stands on the ground before him when he kneels at a stone; the others he has at his side already. */
-const STOOD: ReadonlySet<string> = new Set(['cane', 'axe', 'cutlass']);
+const STOOD: ReadonlySet<string> = new Set(['cane', ...(__DEMO__ ? [] : ['axe', 'cutlass'])]); // (the demo has neither of those)
 /** Radians the right arm stands off from where the kneel before a stone has it: out from him, on, and its elbow opened. */
 const ASIDE = { out: -0.9, on: 0, down: 0.5 } as const;
 const Z = new THREE.Vector3(0, 0, 1);

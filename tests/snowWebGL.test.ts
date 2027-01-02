@@ -34,4 +34,4 @@ it.skipIf(!chrome && !process.env.CI)('snow is white until it is trodden, a prin
   } finally {
     await browser.close();
   }
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)

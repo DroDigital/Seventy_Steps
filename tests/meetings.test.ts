@@ -131,6 +131,7 @@ describe('one meeting and the next', () => {
       take(g, 'peaslee', 'Do you know this glove');
       expect(say(g, 'alice')).toContain('And Wingate never told me');
       g = go(g);
+      alone(g, 60); // (he is at home again once the world has looked: systems/sitsAway.ts)
       const said = say(g, 'alice');
       expect(said.includes('Wingate has been')).toBe(another);
       expect(said).not.toContain('Four doctors');

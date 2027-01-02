@@ -33,6 +33,7 @@ import { createStores, type Game, type GameEvents } from './components';
 import { dreadOf, resolveCreature, spawnCreature } from './creatures';
 import { deathSystem, registerDeath } from './death';
 import { fallSystem } from './falls';
+import { bargeSystem, breakSystem, registerBreaks } from './breakBlows';
 import { foeLootSystem, registerFoeLoot } from './foeLoot';
 import { keyFocus } from './finale';
 import { demoSystem } from './demo';
@@ -59,6 +60,9 @@ import { registerTally, tallySystem } from './tally';
 import { overheardSystem } from './overheard';
 import { registerRoomWords, roomWordsSystem } from './roomWords';
 import { registerPeace, peaceSystem } from './peace';
+import { lanternSystem } from './lantern';
+import { plainLantern } from './lanternOil';
+import { registerLightShy } from './lightShy';
 import { noSalts } from './salts';
 import { registerPerception } from './perception';
 import { playerControl } from './playerControl';
@@ -144,7 +148,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
     ecs,
     world,
     events: createEventBus<GameEvents>(),
-    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, ammo: GUN.chamber, rounds: GUN.start, silver: 0, silvered: false, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, knock: null, peace: null },
+    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, lantern: plainLantern(), ammo: GUN.chamber, rounds: GUN.start, silver: 0, silvered: false, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, knock: null, peace: null },
     mind: createMind(),
     camera: createCameraRig(spawn.yaw),
     lock: { target: null, unseen: 0 },
@@ -157,6 +161,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerMounts(g);
   registerDeath(g);
   registerFoeLoot(g); // 2026-12-28: what an ordinary foe leaves, thrown for after its Echoes
+  registerBreaks(g); // 2026-12-28: what flies and bursts, for what a man could break (docs/IMPACT.md)
   registerSanity(g);
   registerHiddenLayer(g);
   registerVariantSwap(g);
@@ -166,6 +171,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerReagent(g);
   registerGun(g);
   registerPerception(g);
+  registerLightShy(g); // 2026-12-28: what keeps out of the lantern's light
   registerPeace(g);
   if (!__DEMO__) registerAlert(g); // what strikes the one at the Alert's helm strikes her
   registerCare(g); // whoever is in the investigator's care, after his rising and on a journey (care.ts)
@@ -312,6 +318,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   wanderSystem(g);
   hookSystem(g);
   claimSystem(g); // the thing in the night sky: when its hour has come (2026-12-28)
+  bargeSystem(g); // 2026-12-28: what a roll or a charge goes through gives way before it (breakBlows.ts)
   movementSystem(g, dt);
   fallSystem(g);
   fogBlockSystem(g);
@@ -326,10 +333,12 @@ export function stepGame(g: Game, input: InputFrame): void {
   skyStrikeSystem(g); // round 52: a thunderstorm's bolt on the ground, a ring of light before it
   waySystem(g); // round 62: the courts before the open arenas' gates: wards, vents, waves, blight, rites, omens
   dungeonTrapSystem(g); // 2026-11-27: the dungeons' traps: spikes, darts, blades, flames, crushers, boulders, gas, watchers, tides
+  breakSystem(g); // 2026-12-28: what this step's blows, shots, bursts and fires do to what a man could break (docs/IMPACT.md)
   discoverySystem(g); // round 63: a house seen, a page read, a vigil kept, a gate given
   vitalsSystem(g, dt);
   sanitySystem(g, dt);
   reagentSystem(g);
+  lanternSystem(g, dt); // 2026-12-28: what burns in the lantern, and what its light does to those in it
   gunSystem(g);
   fightSystem(g);
   realitySystem(g);

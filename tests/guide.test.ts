@@ -7,6 +7,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import { distXZ, yawOf } from '../src/core/geom';
+import { t } from '../src/core/i18n';
 import { COME_AGAIN, HEARD, NOT_THE_NINTH, READY, SIGNED_HAND } from '../src/data/asks/umr_at_tawil';
 import { GUIDE } from '../src/data/finale';
 import { GUIDE_YIELDED, replyKey, stepTaken, turningKey } from '../src/data/outsideKeys';
@@ -95,7 +96,7 @@ describe('he yields', () => {
     g.player.listening = null;
     run(g, 400);
     expect(begun).toEqual([]);
-    expect(said.filter((n) => /STOPPED/.test(n.text)), 'and it is said once').toEqual([]);
+    expect(said.filter((n) => n.text === t('sig.umrOffer')), 'and it is said once').toEqual([]);
     expect(f.phase).toBe(f.script.phases.length - 1);
     expect(g.ecs.c.health.get(him)!.hp).toBeGreaterThan(0);
   });
@@ -108,7 +109,7 @@ describe('he yields', () => {
     g.lock.target = him;
     g.ecs.c.health.get(him)!.hp *= 0.2;
     run(g, 3);
-    expect(said.filter((n) => n.text.includes('STOPPED') && n.text.includes('{interact}'))).toHaveLength(1);
+    expect(said.filter((n) => n.text === t('sig.umrOffer') && n.text.includes('{interact}'))).toHaveLength(1);
     expect(g.lock.target).toBeNull();
   });
 

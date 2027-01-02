@@ -12,6 +12,7 @@ import { distXZ, yawOf, type V3 } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
 import { isRare, isSupply, isTreasure, LOOT, LOOT_IDS, LOOT_OF, PURSES, TRINKET, type LootId, type LootRank, type SupplyId } from '../data/foeLoot';
 import { flightOf } from '../data/foeLootTuning';
+import { isLanternOil, LANTERN_OIL_CARRY } from '../data/lanternOils';
 import { isSalt, SALT_CARRY } from '../data/salts';
 import { PLAYER } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
@@ -21,7 +22,9 @@ import { hoverOf, type Game, type Loot, type Pilot } from './components';
 import { creatureOf } from './creatures';
 import { footingSafe } from './falls';
 import { changeInsight } from './insight';
-import { oilCarry, roundsCarry } from './keepsakes';
+import { leadHeld, roundsMost } from './gun';
+import { oilCarry } from './keepsakes';
+import { lanternOilName, takeLanternOil } from './lanternOil';
 import { laudanumMax } from './levels';
 import { bountyOf } from './relics';
 import { saltName } from './salts';
@@ -88,7 +91,8 @@ function pocket(g: Game, p: Pilot, id: SupplyId): [held: number, most: number] {
   if (id === 'reagent') return [p.reagent, p.reagentMax];
   if (id === 'laudanum') return [p.laudanum, laudanumMax(g)];
   if (id === 'oil') return [p.oil, oilCarry(g)];
-  if (id === 'rounds') return [p.rounds, roundsCarry(g)];
+  if (id === 'rounds') return [leadHeld(p), roundsMost(g)];
+  if (isLanternOil(id)) return [p.lantern.flasks[id], LANTERN_OIL_CARRY];
   return [p.salts[id], SALT_CARRY];
 }
 
@@ -102,8 +106,8 @@ export function heldOf(g: Game, id: LootId, whose?: Entity): [held: number, most
   return null;
 }
 
-/** What a thing is called: a salt by its crystals until its flame has been seen (salts.ts). */
-export const lootName = (g: Pick<Game, 'overworld'>, id: LootId): string => (isSalt(id) ? saltName(g, id) : t(`loot.${id}`));
+/** What a thing is called: a salt by its crystals until its flame has been seen (salts.ts), an oil for the lantern by its look until it has burnt (lanternOil.ts). */
+export const lootName = (g: Pick<Game, 'overworld'>, id: LootId): string => (isSalt(id) ? saltName(g, id) : isLanternOil(id) ? lanternOilName(g, id) : t(`loot.${id}`));
 
 /** How many more of a supply go into a hand's pocket. */
 function space(g: Game, p: Pilot, id: SupplyId): number {
@@ -124,10 +128,10 @@ function purseOf(g: Game, id: LootId, by: Entity): Pilot {
 const takes = (g: Game, id: LootId, by: Entity): boolean => !isSupply(id) || space(g, purseOf(g, id, by), id) > 0;
 
 /** Room for another of a supply: in the investigator's pocket and, of what it carries for itself, in a standing companion's, less what already lies about waiting for them. */
-function roomFor(g: Game, id: SupplyId): boolean {
+export function roomFor(g: Game, id: SupplyId): boolean {
   const pockets = ownPocket(id) ? standingPilots(g).map((e) => pilotOf(g, e)!) : [host(g)];
   let room = pockets.reduce((sum, p) => sum + space(g, p, id), 0);
-  for (const l of g.ecs.c.loot.values()) if (l.id === id) room -= l.n;
+  for (const l of g.ecs.c.loot.values()) if (l.id === id && !l.place) room -= l.n;
   return room > 0;
 }
 
@@ -173,9 +177,9 @@ export function registerFoeLoot(g: Game): void {
   g.events.on('Respawned', () => clearCommon(g));
 }
 
-/** Everything common on the ground goes; a star-stone or a shard stays. */
+/** Everything common on the ground goes; a star-stone or a shard stays, and so does what lies at a place of its own. */
 function clearCommon(g: Game): void {
-  for (const [e, l] of [...g.ecs.c.loot]) if (!isRare(l.id)) g.ecs.despawn(e);
+  for (const [e, l] of [...g.ecs.c.loot]) if (!isRare(l.id) && !l.place) g.ecs.despawn(e);
 }
 
 const SMALL = { radius: 0.24, height: 0.5 }; // the room a thing needs to lie in
@@ -214,9 +218,9 @@ export function restingPlace(g: Game, at: V3, radius: number, rng: Rng): V3 {
   return about(at, radius, [near + rng() * (far - near), near, 0.25]) ?? about(me, PLAYER.radius, [0.5, 0.9]) ?? { ...me };
 }
 
-/** Leaves a thing by a body at `at`: it is thrown from `from` after `delay` frames and lands where there is room. */
-export function leaveLoot(g: Game, d: Drawn, at: V3, o: { from?: V3; radius?: number; delay?: number } = {}): Entity {
-  const rng = rngOf(g);
+/** Leaves a thing by a body at `at`: it is thrown from `from` after `delay` frames and lands where there is room. `rng`: dice of the caller's own (what a broken thing held, breakLoot.ts), so that the foes' are thrown as they were. */
+export function leaveLoot(g: Game, d: Drawn, at: V3, o: { from?: V3; radius?: number; delay?: number; rng?: Rng } = {}): Entity {
+  const rng = o.rng ?? rngOf(g);
   const p = restingPlace(g, at, o.radius ?? 0.4, rng);
   const born = g.frame + (o.delay ?? 0);
   return place(g, p, { id: d.id, n: d.n, worth: d.worth, from: o.from ?? { ...at, y: at.y + 1 }, born, land: born + flightOf(d.id) }, rng() * Math.PI * 2);
@@ -235,13 +239,14 @@ function pocketLoot(g: Game, l: Loot, hand: Pilot): number {
   if (isSupply(l.id)) {
     const n = Math.min(l.n, space(g, hand, l.id));
     if (isSalt(l.id)) hand.salts[l.id] += n;
+    else if (isLanternOil(l.id)) for (let i = 0; i < n; i++) takeLanternOil(g, l.id, LANTERN_OIL_CARRY);
     else hand[l.id] += n;
     return n;
   }
   if (l.id === 'star_stone') giveStones(g, l.n);
   else if (l.id === 'shard') {
     p.shards += l.n;
-    g.events.emit('Notice', { text: t('n.shard', { n: p.shards }) });
+    g.events.emit('Notice', { text: t('n.shard', { n: p.shards }), mark: 'shard' });
   } else if (l.id === 'leaf') changeInsight(g, l.n * LOOT.leaf, 'leaf', l.id);
   else {
     p.echoes += l.worth;
@@ -258,7 +263,7 @@ export function foeLootSystem(g: Game): void {
   const me = transform.get(host(g).id)!.pos;
   for (const [e, l] of [...loot]) {
     const tr = transform.get(e)!;
-    if (!isRare(l.id) && distXZ(tr.pos, me) > LOOT.forget) {
+    if (!isRare(l.id) && !l.place && distXZ(tr.pos, me) > LOOT.forget) {
       g.ecs.despawn(e);
       continue;
     }
@@ -278,16 +283,23 @@ export function foeLootSystem(g: Game): void {
       g.events.emit('LootRefused', { item: l.id, by });
       continue;
     }
-    g.events.emit('Looted', { item: l.id, n, worth: l.worth, by, into: hand.id, at });
+    g.events.emit('Looted', { item: l.id, n, worth: l.worth, by, into: hand.id, at, ...(l.place && { found: true as const }) });
     if (n < l.n) {
       l.n -= n; // the rest lies where it is
       l.warned = g.frame;
       continue;
     }
+    if (l.place) g.overworld?.read.add(l.place); // taken for good
     g.events.emit('Taken', { model: lootModel(l.id, n), at, yaw: tr.yaw, ...(l.worth > 0 && { echoes: l.worth }), by });
     g.ecs.despawn(e);
   }
 }
+
+/** Lays a thing at a place of its own, at rest: it is no foe's leaving, so neither a rest nor the distance takes it away, and once taken it is gone for good under `name` (systems/pois.ts). */
+export const layFind = (g: Game, d: { id: LootId; x: number; z: number; yaw: number; name: string }): Entity => {
+  const p = { x: d.x, y: g.world.ground(d.x, d.z), z: d.z };
+  return place(g, p, { id: d.id, n: 1, worth: 0, from: { ...p }, born: -1e6, land: -1e6, place: d.name }, d.yaw);
+};
 
 /** A star-stone or a shard lying in the world, as the save holds it. */
 export interface KeptLoot { id: string; x: number; y: number; z: number }

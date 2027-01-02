@@ -116,7 +116,6 @@ export const FR_PAGES: Readonly<Record<PageKey, string>> = {
   'threat.beyond': "encore hors de votre portée",
   'threat.land.hard': "Ses horreurs sont rudes pour vos forces",
   'threat.land.beyond': "Ses horreurs sont encore hors de votre portée",
-  'threat.notice.land': "Les horreurs de ce royaume sont encore hors de votre portée.",
   'threat.notice.horror': "{name} dépasse votre force actuelle.",
   'threat.notice.journey': "Ouvrez Voyage dans le Journal pour trouver un royaume plus proche de votre rang.",
   // what is said before a border or a gate, and after a fall, to one out of their depth, with the way to go instead (systems/guidance.ts; 2026-12-27)

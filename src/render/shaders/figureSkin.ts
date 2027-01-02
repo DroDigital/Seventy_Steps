@@ -6,6 +6,7 @@
  * taken (`CREATURE_MODEL`: its light, its grade, its wounds, its death): the fragment stage is the figures' own, untouched.
  */
 
+import { HOLLOW_PLACE, LOOSE_COAT_PLACE, LOOSE_COAT_VERT } from './looseCoat';
 import { PLAYER_SHADE_PLACE, PLAYER_SHADE_VERT } from './playerShade';
 import { SKIN_BLEND, SKIN_HEADER, SKIN_PARTS } from './skin';
 
@@ -21,6 +22,7 @@ uniform vec4 uJoint[${SKIN_PARTS.most}]; // (named by the creatures' blend for w
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 ${SKIN_BLEND}
+${LOOSE_COAT_VERT}
 ${PLAYER_SHADE_VERT}
 `;
 
@@ -30,7 +32,9 @@ export const FIGURE_SKIN_PLACE = /* glsl */ `
   vBind = position;
 #endif
   vec3 figureAt, figureNormal;
-  skinBlend(position, normal, 0, aSkinIndex, aSkinWeight, 1.0, figureAt, figureNormal);
+  ${LOOSE_COAT_PLACE}
+  skinBlend(loose, normal + cross(looseLeans, normal), 0, aSkinIndex, aSkinWeight, 1.0, figureAt, figureNormal);
+  ${HOLLOW_PLACE('figureAt')}
 #ifndef FITTED_FIGURE
   if (aSkinIndex.z > -0.5) figureNormal = skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER} + int(aSkinIndex.z + 0.5) * 2, 0), 0), normal); // a shoulder's bend is lit as its own part was: the cloth is sheared about the pivot, and its faces keep their light
 #endif

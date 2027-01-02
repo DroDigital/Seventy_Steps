@@ -53,7 +53,7 @@ export interface Level {
 }
 
 let sheet: Level[] | null = null;
-/** The atlas as it was made in the worker (render/groundWorker.ts), kept unless it was wanted before it came. */
+/** The atlas as it was made off the page's thread (render/madeAhead.ts), kept unless it was wanted before it came. */
 export function keepFoliage(levels: Level[]): void {
   sheet ??= levels;
 }

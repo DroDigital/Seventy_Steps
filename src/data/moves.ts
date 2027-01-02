@@ -181,7 +181,7 @@ export interface MoveDef {
   sanity?: SanityDef;
   item?: number; // the frame a consumable takes effect
   raps?: readonly number[]; // the frames knuckles meet a door on (`knock`)
-  use?: 'laudanum' | 'reagent' | 'rounds'; // which consumable (default Laudanum); rounds: the revolver's cylinder is loaded
+  use?: 'laudanum' | 'reagent' | 'rounds' | 'lantern' | 'hood'; // which consumable (default Laudanum); rounds: the revolver's cylinder is loaded; lantern, hood: an oil goes into the lantern, or its hood over the flame (lantern.ts)
   anim?: SwingAnim; // how the weapon arm moves (poses.ts); by default it follows the hit arc
   hold?: boolean; // stays on its last frame until the game ends it (death)
   marks?: MarksDef;
@@ -281,6 +281,8 @@ export const PLAYER_MOVES = {
     track: { window: [0, 12], rate: 10 },
     volley: { frame: 16, count: 1, spread: 0, speed: 12, radius: 0.25, range: 24, damage: 16, poise: 12, lob: true, pool: { radius: 1.9, life: 300, tick: 20, damage: 9, fire: true } },
   },
+  pour: { frames: 78, cancel: 62, release: 58, item: 46, use: 'lantern', walk: 0.4 }, // (2026-12-28) a flask of oil tipped into the lantern at the hip, walking on: a blow that lands before it is in keeps the flask
+  hood: { frames: 30, cancel: 20, release: 18, item: 12, use: 'hood', walk: 0.7 }, // ...and the lantern's hood drawn down over its flame, or opened
   scatter: { frames: 30, cancel: 22 }, // a boss fight's E actions (spec §3E): the Powder of Ibn Ghazi...
   kindle: { frames: 40, cancel: 30 }, // ...relighting a lamp...
   unbar: { frames: 40, cancel: 30 }, // (the bar of a shortcut's door worked: the lamp's motions, and no match in them: render/playerClips.ts `clipOf`)

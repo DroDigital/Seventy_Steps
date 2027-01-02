@@ -9,10 +9,14 @@
 
 import type * as THREE from 'three';
 import { OVERCAST, VEIL } from '../data/skyAir';
+import type { V3 } from '../core/geom';
 import { LIGHTNING } from '../data/tuning';
 import type { Game } from '../systems/components';
 import type { PostPass } from './postPass';
+import { MOON_IN, moonIn, STRIKE } from './moonIn';
+import { ceilingAt, cloudThrough, directOf, keepsOf, MOON_OUT } from './moonOut';
 import { hash2, smooth, type SkyAtm } from './skyForce';
+import { CLOUDS_NOW } from './skyMap';
 import { worldUniforms } from './worldMaterial';
 
 /** How shut the sky is by a spell of `kind` at `amount` (0..1): the ceiling a kind closes, whole once the spell has gathered. */
@@ -36,41 +40,58 @@ export const bankShare = (clouds: number, moon: number): number => smooth(VEIL.c
 /** Lightning's share of a frame's light, read back off the sky's flash (lightning.ts sets it to 0.085 × LIGHTNING.sky × the strike's light), so the dimming leaves the flash whole. */
 export const flashOf = (flash: number): number => flash / (0.085 * LIGHTNING.sky);
 
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const take = (v: THREE.Vector3, k: number, added: number): void => void v.addScalar(-added).multiplyScalar(k).addScalar(added);
 
 export interface Overcast {
-  /** Each drawn frame, after the lightning has added its flash: `enclosed`, under a roof. */
-  update(time: number, enclosed: boolean): void;
+  /** Each drawn frame, after the lightning has added its flash: `enclosed`, under a roof; `eye`, where the lens is, for the clouds before the moon are those seen from there. */
+  update(time: number, enclosed: boolean, eye?: V3): void;
 }
 
 export function createOvercast(g: Game, sky: THREE.Mesh, post: PostPass, atm: SkyAtm): Overcast {
   const u = (sky.material as THREE.ShaderMaterial).uniforms;
   let last = -1;
   return {
-    update(time) {
+    update(time, _enclosed, eye) {
       const dt = last < 0 ? 1 : Math.min(0.1, Math.max(0, time - last));
       last = time;
       const w = g.overworld?.weather;
       const want = atm.force.over ?? (g.overworld ? overcastOf(w?.kind, w?.amount ?? 0) : 0);
       atm.over = !g.overworld && atm.force.over === undefined ? 0 : atm.force.snap ? want : slew(atm.over, want, dt, OVERCAST.rise, OVERCAST.fall); // (the arena has no weather)
-      const open = u.uOpen.value as number; // under a roof the room's light is nightFx's: the sky's weather does not reach it, and is there again at the door
+      const open = u.uOpen.value as number;
+      const above = u.uAbove.value as number; // under a roof the room's light is nightFx's: the sky's weather does not reach it, and is there again at the door (the land seen out of it is as dark as ever: 2026-12-30)
       const bank = atm.force.veil ?? veilAt(time) * bankShare(u.uClouds.value as number, u.uMoon.value as number);
       atm.veil = bank * (1 - atm.over);
+      // How much of the moon is out, by what the sky shows before her (2026-12-31: render/moonOut.ts): the land's shadows, the shafts in the mist and the panes on a floor all go by it.
+      const to = worldUniforms.uLightDir.value as THREE.Vector3;
+      const shut = ceilingAt(atm.over, to.y);
+      CLOUDS_NOW.cover = lerp(u.uClouds.value as number, 1, Math.max(shut, atm.veil));
+      CLOUDS_NOW.moon = (u.uMoon.value as number) > 0;
+      CLOUDS_NOW.over = shut;
+      CLOUDS_NOW.time = (u.uTime?.value as number | undefined) ?? time;
+      MOON_OUT.through = atm.force.moon ?? (!g.overworld ? 1 : CLOUDS_NOW.moon ? cloudThrough(eye?.x ?? 0, eye?.z ?? 0, to, CLOUDS_NOW.cover, shut, CLOUDS_NOW.time) : 1 - shut); // (where the sky has no moon the light is its own, and only a ceiling hides it; the arena has no weather)
+      const direct = (MOON_OUT.direct = directOf(MOON_OUT.through));
+      const [land, air, mists] = keepsOf(direct);
+      MOON_IN.now = moonIn(direct, atm.over, STRIKE.light);
       u.uOver.value = atm.over;
       u.uVeil.value = atm.veil;
       const k = atm.over * open;
-      const v = atm.veil * open;
       const f = Math.max(0, flashOf(u.uFlash.value as number));
-      const moon = 1 - OVERCAST.moon * Math.max(k, VEIL.light * v);
+      const moon = lerp(1, land * (1 - OVERCAST.moon * atm.over), above);
       const mist = 1 - OVERCAST.sky * k;
-      if (moon < 1) take(worldUniforms.uLightColor.value, moon, LIGHTNING.light * f);
+      const light = worldUniforms.uLightColor.value as THREE.Vector3;
+      if (moon < 1) take(light, moon, LIGHTNING.light * f);
+      const struck = Math.min(1, (LIGHTNING.light * f) / Math.max(light.y, 1e-4)); // (a stroke of lightning throws its own shadows, from under any cloud)
+      MOON_OUT.casts = lerp(direct / land, 1, struck);
+      const sky = lerp(1, air * (1 - OVERCAST.ambient * atm.over), above);
+      if (sky < 1) take(worldUniforms.uAmbient.value, sky, LIGHTNING.light * 0.5 * f);
+      if (mists < 1) take(post.uniforms.uFogColor.value, lerp(1, mists, open), LIGHTNING.mist * f);
       if (k > 0) {
-        take(worldUniforms.uAmbient.value, 1 - OVERCAST.ambient * k, LIGHTNING.light * 0.5 * f);
         for (const c of [u.uHorizon, u.uZenith, u.uFogColor]) (c.value as THREE.Vector3).multiplyScalar(mist); // the sky is darker, and so is what the land fades into
         worldUniforms.uFogColor.value.multiplyScalar(mist);
         take(post.uniforms.uFogColor.value, mist, LIGHTNING.mist * f);
       }
-      post.uniforms.uFogAir.value.z *= 1 - Math.min(1, OVERCAST.lobe * k + VEIL.mist * v); // the mist's pale lobe on the moon's side: a roof of cloud puts it out
+      post.uniforms.uFogAir.value.z *= 1 - Math.min(1, OVERCAST.lobe * k + VEIL.mist * (1 - direct) * open); // the mist's pale lobe on the moon's side: a cloud before her dims it, and a roof of cloud puts it out
     },
   };
 }

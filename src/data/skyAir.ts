@@ -12,8 +12,8 @@ export const OVERCAST = {
   gather: 0.6, // the spell's amount at which its ceiling is whole: the sky closes before the rain is at its hardest
   rise: 6, // seconds for the ceiling to close
   fall: 40, // seconds for the stars to come back after the spell
-  moon: 0.6, // the share of the moon's light a full overcast takes: the moon is never dimmed below 0.4 of itself
-  ambient: 0.12, // the share of the ambient light it takes
+  moon: 0.2, // the share of the moon's light a full overcast takes over what any cloud before her does (data/moonlight.ts MOON_VEIL): 0.56 of it is left
+  ambient: 0.05, // the share of the ambient light it takes, over the same
   sky: 0.14, // the share of the sky's haze, its horizon and the mist's own light it takes
   lobe: 1, // the share of the mist's pale lobe on the moon's side that a full overcast puts out
 };
@@ -23,8 +23,7 @@ export const VEIL = {
   slot: 260, // seconds: the night is laid in slots, each with (by chance) a bank somewhere in it
   chance: 0.85,
   last: [24, 48] as Pair, // seconds a bank takes to cross
-  light: 0.65, // the share of a full overcast's dimming a bank at its thickest does to the moonlight on the ground
-  mist: 0.6, // and the share of the mist's lobe it puts out
+  mist: 0.6, // the share of the mist's lobe that a cloud before the moon puts out, a bank or any other
   clouds: [0.15, 0.5] as Pair, // a realm's cloud cover (data SKY) from which it has no bank to where it has the whole: the Mountains, Pnakotus and Yuggoth have none
 };
 
@@ -55,6 +54,21 @@ export const OMEN = {
   swell: 0.3, // the moon's growth at its greatest and the mind at its worst
   period: 90, // seconds of its slow swelling
   sour: 0.5, // the share of the moon's colour that goes toward the stars' wrong violet
+};
+
+/** Whose sky has a face in its stars, and where (radians: 0 north and on toward the east; above the horizon; half its width). */
+export const STAR_FACES: Readonly<Record<string, { bearing: number; up: number; size: number }>> = {
+  rlyeh: { bearing: 0.44, up: 0.47, size: 0.41 }, // beside his house and over it, as it is seen from the strand, in the dark the moon does not reach
+};
+
+/** The face in the stars (render/skyFace.ts; 2027-01-01, asked: "way more subtle ... in the distant stars as a faintly dithered face"). Half noticed, and not sure of. */
+export const STAR_FACE = {
+  there: [0.75, 1.9] as Pair, // how much of it a sound mind and a lost one see
+  breath: 47, // seconds it takes to come and go...
+  least: 0.35, // ...and how much of it is left between
+  straight: 0.72, // the share of it that is there for an eye that looks straight at it...
+  aside: [0.1, 0.42] as Pair, // ...to one that looks this many radians past it
+  slow: 2.5, // seconds it takes to answer a turn of the head
 };
 
 /**

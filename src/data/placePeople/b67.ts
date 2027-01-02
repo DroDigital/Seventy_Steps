@@ -223,7 +223,7 @@ export const B67: PlacePerson = {
 
   mutters: [
     '[evenly] Do come in. There is nothing whatever to be afraid of.',
-    seen('The lenses are turned away, to a gap between the racks. The sun is in it. It is no larger than the other stars.'),
+    seen('The lenses are turned away, to a gap between the racks. The sun is in it, no larger than the other stars.'),
     '[evenly] I make it Tuesday.',
   ],
   design: {

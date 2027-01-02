@@ -16,6 +16,7 @@ import { COAST } from '../data/coasts';
 import { WORLD } from '../data/tuning';
 import { strandAt, surface } from '../world/terrain';
 import { CASTER } from './moonShadow';
+import { LAND_CASTER } from './landCaster';
 import { mixRgb, type Rgb } from './palette';
 
 const TILE = 2; // metres per texture repeat, as the terrain's (render/terrainMesh.ts)
@@ -286,6 +287,7 @@ export function* cliffJob(plan: CliffPlan, done: (mesh: THREE.Mesh | null) => vo
   geo.computeBoundingSphere();
   yield;
   const face = new THREE.Mesh(geo, plan.material());
+  face.layers.enable(LAND_CASTER);
   face.layers.enable(CASTER); // (2026-12-28: the beach under a cliff lay in the moon that the cliff stood before)
   done(face);
 }

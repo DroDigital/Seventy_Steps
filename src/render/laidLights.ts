@@ -32,22 +32,17 @@ export interface LaidLights {
 const SHOWN = 190; // metres off at which it is there: where the houses themselves are (tuning.ts WORLD.load)
 const LATE = 1.3; // seconds from the thing being taken in to the lamp
 const PROUD = 0.018; // metres the lit glass stands before the dark one's face: the sash's bars are 4 cm farther out
-/** How a house's windows stand in its walls (houseMesh.ts `windows`): the first from the corner, the step to the next, and what is kept from the door. Held to what is drawn by tests/laidLights.test.ts. */
-const ROW = { first: 1.3, last: 1.2, step: 2.3, door: 1.1, sill: 0.4, thick: 0.06, out: 0.04, cast: 0.56 } as const;
-const upperRow = (h: number): number => (h > 9.2 ? 0.74 : h > 4.6 ? 0.72 : 0.42);
+/** A lit window of a house as houseMesh.ts has it: how thick its glass is, and how far out from the wall its glow sits and its light begins. */
+const LIT = { thick: 0.06, out: 0.04, cast: 0.56 } as const;
 
 const landOf = (region: string): RegionDef => REGIONS.find((r) => r.id === region)!;
 
-/** The middle of the window that is to be lit, in the house's own frame, on the face of its glass; null where the front has none that is dark. */
+/** The middle of the window that is to be lit, in the house's own frame, on the face of its glass: of those the house says are dark, the nearest to its door. Null where the front has none. */
 export function darkWindow(p: Prop, region: string): { x: number; y: number; glass: number; face: number } | null {
   const c = regionStone(landOf(region));
-  const { h, wx, wd, style } = houseShape(p, c, region);
-  const y = ROW.sill + h * upperRow(h);
-  const lit = housePieces(p, c, region).flatMap((q) => (q.pane !== undefined && q.glass && Math.abs(q.glass[2] - wd) < 0.1 && Math.abs(q.glass[1] - y) < 0.05 ? [q.glass[0]] : []));
-  const row: number[] = [];
-  for (let x = -wx + ROW.first; x <= wx - ROW.last; x += ROW.step) if (h > 4.6 || Math.abs(x) >= ROW.door) row.push(x);
-  const x = row.filter((at) => !lit.some((l) => Math.abs(l - at) < 0.05)).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
-  return x === undefined ? null : { x, y, glass: wd + glassDepth(style) + ROW.thick / 2, face: wd };
+  const { wd, style } = houseShape(p, c, region);
+  const [at] = housePieces(p, c, region).flatMap((q) => q.dark ?? []).sort((a, b) => Math.abs(a[0]) - Math.abs(b[0]));
+  return at ? { x: at[0], y: at[1], glass: wd + glassDepth(style) + LIT.thick / 2, face: wd } : null;
 }
 
 /** That window lit: its glass, set where the house stands, and the light it throws. `n`: which of these windows it is, so that no two hang alike. */
@@ -60,7 +55,7 @@ export function litWindow(p: Prop, region: string, n: number): { geo: THREE.Buff
   geo.setAttribute('aPaneUv', geo.getAttribute('uv').clone());
   const [s, cs, y0] = [Math.sin(p.yaw), Math.cos(p.yaw), p.y - propDrop(p)];
   const at = (z: number): { x: number; y: number; z: number } => ({ x: p.x + w.x * cs + z * s, y: y0 + w.y, z: p.z - w.x * s + z * cs });
-  return { geo: geo.rotateY(p.yaw).translate(p.x, y0, p.z), spot: { ...at(w.face + ROW.cast), kind: 'window', glass: at(w.face + ROW.out), pane: seed } };
+  return { geo: geo.rotateY(p.yaw).translate(p.x, y0, p.z), spot: { ...at(w.face + LIT.cast), kind: 'window', glass: at(w.face + LIT.out), pane: seed } };
 }
 
 export function createLaidLights(scene: THREE.Scene, g: Game, lights: WorldLights): LaidLights {

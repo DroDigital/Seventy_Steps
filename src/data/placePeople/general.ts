@@ -89,7 +89,7 @@ const GRANDSON: Company = {
     { keeps: HIS_RANK, lines: ["[briskly] Sub-lieutenant. I'm to be a captain, after one more campaign. [pause] [hopefully] Is there one?"] },
   ],
   hush: { told: WAR },
-  mutters: ['[under his breath] Eyes front. Eyes front.', seen('A very small cat is standing to attention. There is a moth.')],
+  mutters: ['[under his breath] Eyes front. Eyes front.', '[under his breath] Chin up. Paws together. [pause] They ARE together.', seen('A very small cat is standing to attention. There is a moth.')],
   design: {
     voice: 'A very young officer, just out of school, from a good English family, about 1900. Light, clear, high tenor of a youth of eighteen, not a child, crisp and correct, trying to sound older than he is, and forgetting it in the middle of a word. Breathless with eagerness, quite without irony. Quick, small and close to the microphone, in the open air, no echo.',
     sample: "Sub-lieutenant. I'm to be a captain, after one more campaign. Is there one? Eleven grouse, fourteen quail, two pheasants. It's all right to smell them, isn't it? Don't look. Has it gone? The moth?",

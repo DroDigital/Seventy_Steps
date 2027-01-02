@@ -4,8 +4,11 @@
  * hold steps of the warm one (render/realmPalette.ts), so a fire is the colours of fire in every realm. Display colours. Pure.
  */
 
+import type { FlameHue } from '../data/flameHue';
 import { HDR } from '../data/fxTuning';
 import type { Rgb } from './palette';
+
+export type { FlameHue } from '../data/flameHue';
 
 /** The heats the six colours stand at; under the first a flame fades to nothing. */
 export const HEATS = [0.1, 0.26, 0.44, 0.62, 0.8, 0.96] as const;
@@ -16,11 +19,16 @@ export const FLAME_HUES = {
   sickly: [[0.03, 0.11, 0.03], [0.09, 0.32, 0.08], [0.24, 0.62, 0.17], [0.46, 0.88, 0.3], [0.7, 0.97, 0.52], [0.93, 1, 0.82]],
   violet: [[0.1, 0.03, 0.2], [0.29, 0.08, 0.5], [0.5, 0.19, 0.8], [0.7, 0.38, 1], [0.83, 0.63, 1], [0.96, 0.9, 1]],
   magenta: [[0.13, 0.02, 0.14], [0.39, 0.05, 0.35], [0.75, 0.14, 0.59], [0.98, 0.35, 0.78], [1, 0.62, 0.89], [1, 0.86, 0.962]], // 2026-12-23: the Colour's "foul flame" (render/lore/placesAColour.ts)
-} as const satisfies Record<string, readonly Rgb[]>;
-export type FlameHue = keyof typeof FLAME_HUES;
+  // 2026-12-28: the lantern's oils (data/lanternOils.ts): resin in oil, a spirit, clear olive oil, what runs under Kingsport, and Sarnath's
+  rose: [[0.2, 0.03, 0.03], [0.5, 0.12, 0.09], [0.82, 0.3, 0.19], [1, 0.55, 0.36], [1, 0.77, 0.58], [1, 0.94, 0.84]],
+  white: [[0.2, 0.068, 0.02], [0.52, 0.21, 0.045], [0.82, 0.49, 0.14], [1, 0.82, 0.42], [1, 0.95, 0.74], [1, 1, 0.96]],
+  gold: [[0.2, 0.06, 0.01], [0.52, 0.2, 0.02], [0.82, 0.44, 0.048], [1, 0.7, 0.14], [1, 0.87, 0.4], [1, 0.97, 0.76]],
+  corpse: [[0.02, 0.07, 0.05], [0.06, 0.2, 0.14], [0.16, 0.42, 0.3], [0.36, 0.68, 0.5], [0.62, 0.87, 0.7], [0.88, 0.98, 0.9]],
+  ruby: [[0.16, 0.01, 0.012], [0.44, 0.04, 0.025], [0.78, 0.12, 0.05], [1, 0.3, 0.1], [1, 0.56, 0.26], [1, 0.86, 0.62]],
+} as const satisfies Record<FlameHue, readonly Rgb[]>;
 export const HUE_ORDER = Object.keys(FLAME_HUES) as FlameHue[];
 /** What a fire of each hue but the common one throws on the walls about it (the common one's light is its kind's: `LIGHTS.kinds`). */
-export const HUE_LIGHT: Readonly<Record<Exclude<FlameHue, 'warm'>, Rgb>> = { cold: [0.42, 0.68, 1], sickly: [0.52, 0.95, 0.4], violet: [0.72, 0.5, 1], magenta: [1, 0.5, 0.88] };
+export const HUE_LIGHT: Readonly<Record<Exclude<FlameHue, 'warm'>, Rgb>> = { cold: [0.42, 0.68, 1], sickly: [0.52, 0.95, 0.4], violet: [0.72, 0.5, 1], magenta: [1, 0.5, 0.88], rose: [1, 0.66, 0.48], white: [1, 0.9, 0.7], gold: [1, 0.79, 0.42], corpse: [0.62, 0.84, 0.7], ruby: [1, 0.48, 0.26] };
 
 /** The flame a colour is nearest to: by its place on the wheel, warm where it has none. */
 export function hueOf([r, g, b]: Rgb): FlameHue {

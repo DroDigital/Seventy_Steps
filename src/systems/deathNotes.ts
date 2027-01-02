@@ -13,21 +13,24 @@ import { ownTip } from '../data/bossMoves';
 import { EDGES, ENDS, FRAGMENTS, GENERIC, SEAS, TIPS } from '../data/deathLines';
 import type { Game } from './components';
 import { atOrBelow, worstCry } from './sanity';
+import { hostId } from './seats';
 
 const last = new WeakMap<Game, string | null>(); // the blow that last took life in this one
 const said = new WeakMap<Game, string>(); // the line last read
+const under = new WeakMap<Game, string>(); // the line of the fall they lie under: whoever asks again until they rise (a page drawn anew) reads the same
 const before = new WeakMap<Game, string>(); // ...and the one that was read under the fall before this
 
 /** Remembers the blows the investigator takes (the last of them, at a fall). */
 export function registerDeathNotes(g: Game): void {
   g.events.on('Hit', (e) => {
-    if (e.target !== g.player.id || e.damage <= 0) return;
+    if (e.target !== hostId(g) || e.damage <= 0) return; // (whoever plays beside them falls and gets up again with no word said)
     last.set(g, e.move ?? g.ecs.c.actor.get(e.attacker)?.move ?? null);
   });
-  g.events.on('Fell', (e) => void last.set(g, e.sea ? 'drowned' : 'fell'));
+  g.events.on('Fell', (e) => void (e.entity === hostId(g) && last.set(g, e.sea ? 'drowned' : 'fell')));
   g.events.on('Petrified', () => void last.set(g, 'petrified'));
   g.events.on('Respawned', () => {
     last.delete(g);
+    under.delete(g);
     g.mind.cries.clear();
     const line = said.get(g);
     if (line) before.set(g, line);
@@ -39,7 +42,8 @@ export const tipOf = (move: string): string | undefined => (move in TIPS ? TIPS[
 
 /** The line to read under a fall, in the language chosen (1.5.0): how the last blow is met, or else a fragment of the place. */
 export function deathLine(g: Game): string {
-  const line = lineOf(g);
+  const line = under.get(g) ?? lineOf(g);
+  under.set(g, line);
   said.set(g, line);
   return story(line);
 }

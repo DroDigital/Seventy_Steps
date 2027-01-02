@@ -20,6 +20,11 @@ describe('foes\' nameplates never lie over one another (round 32)', () => {
     expect(b.y).toBeLessThanOrEqual(100 - PLATE_HEIGHT);
   });
 
+  it('sets it under the earlier one instead where a corner of the HUD is above (2026-12-30)', () => {
+    const [, b] = layoutPlates([plate(1, 200, 160), { ...plate(2, 205, 164), least: 154 }]);
+    expect(b.y).toBeGreaterThanOrEqual(160 + PLATE_HEIGHT);
+  });
+
   it('stacks several plates from one spot, none over another, the first where it began', () => {
     const list = Array.from({ length: 4 }, (_, i) => plate(i, 300, 200, 'Marlowe Degenerate'));
     const out = layoutPlates(list);

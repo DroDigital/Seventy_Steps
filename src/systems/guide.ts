@@ -44,7 +44,7 @@ export function yielded(g: Game, e: Entity): void {
   const a = g.ecs.c.actor.get(e);
   if (a?.move && a.move !== 'death') callOff(a); // no blow of his is struck to its end
   if (g.lock.target === e) setLock(g, null); // and the eye is let go of him: whoever still means to strike has to mean it
-  g.events.emit('Notice', { text: t('sig.umrOffer'), must: true }); // (the scene of his stopping has the screen as it is said: it waits until it can be read)
+  g.events.emit('Notice', { text: t('sig.umrOffer'), must: true, mark: 'gate' }); // (the scene of his stopping has the screen as it is said: it waits until it can be read)
 }
 
 /** Whether this spawn stands in the world though it was slain: he does. */

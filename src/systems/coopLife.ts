@@ -13,6 +13,7 @@ import type { ArenaCircle, Game } from './components';
 import { floorGap } from './bossArena';
 import { besideHost, companionDoses, faceToward, syncSeat } from './coop';
 import { restore } from './death';
+import { roundsCarry } from './keepsakes';
 import { createBuffer } from './inputBuffer';
 
 const registered = new WeakSet<Game>();
@@ -23,7 +24,8 @@ function refill(g: Game): void {
   if (!c) return;
   c.seat.reagentMax = companionDoses(c.host);
   c.seat.reagent = c.seat.reagentMax;
-  [c.seat.ammo, c.seat.rounds] = [GUN.chamber, COOP.rounds];
+  c.seat.ammo = GUN.chamber;
+  c.seat.rounds = Math.min(roundsCarry(g), Math.max(c.seat.rounds, COOP.rounds)); // (what it has found is kept)
   bringBack(g, 'returned');
 }
 

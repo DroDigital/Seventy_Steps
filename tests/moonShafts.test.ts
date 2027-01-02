@@ -4,7 +4,8 @@ import { SHAFT } from '../src/data/mistLight';
 import { CLOCK } from '../src/data/tuning';
 import { createNightFx } from '../src/render/nightFx';
 import type { Game } from '../src/systems/components';
-import { createMoonShafts, moonVeil, shaftStrength } from '../src/render/moonShafts';
+import { createMoonShafts, shaftStrength } from '../src/render/moonShafts';
+import { directOf, MOON_OUT } from '../src/render/moonOut';
 import { createPostPass } from '../src/render/postPass';
 import { POST_FRAG } from '../src/render/shaders/post';
 import { worldUniforms } from '../src/render/worldMaterial';
@@ -31,13 +32,18 @@ describe('the moon\'s shafts in the mist (round 80)', () => {
     expect(shaftStrength({ moonY: 0.4, veil: 1, mist: SHAFT.mistFull / 2 })).toBeLessThan(SHAFT.gain);
   });
 
-  it('fade as weather comes over the moon and are gone in a storm', () => {
-    expect(moonVeil(undefined)).toBe(1);
-    expect(moonVeil({ kind: 'clear', amount: 1 })).toBe(1);
-    expect(moonVeil({ kind: 'storm', amount: 1 })).toBe(0);
-    expect(moonVeil({ kind: 'rain', amount: 1 })).toBeGreaterThan(0);
-    expect(moonVeil({ kind: 'rain', amount: 0.5 })).toBeGreaterThan(moonVeil({ kind: 'rain', amount: 1 }));
-    expect(shaftStrength({ moonY: 0.4, veil: moonVeil({ kind: 'storm', amount: 1 }), mist: 0.06 })).toBe(0);
+  it('fade as a cloud comes over the moon, and are gone when it hides her', () => {
+    const under = (through: number): number => shaftStrength({ moonY: 0.4, veil: directOf(through), mist: 0.06 });
+    expect(under(1)).toBeCloseTo(SHAFT.gain, 6);
+    expect(under(0.5)).toBeLessThan(0.7 * SHAFT.gain);
+    expect(under(0.5)).toBeGreaterThan(0.2 * SHAFT.gain);
+    expect(under(0.05)).toBe(0);
+    const post = createPostPass(new THREE.Texture());
+    const shafts = createMoonShafts(post);
+    MOON_OUT.direct = 0;
+    for (let i = 0; i < 100; i++) shafts.update(i / 20, 0.4, 0.06, true);
+    MOON_OUT.direct = 1;
+    expect(post.uniforms.uShaft.value.x).toBe(0);
   });
 
   it('write one uniform, eased, and none at all when it is not the open air', () => {
@@ -45,13 +51,13 @@ describe('the moon\'s shafts in the mist (round 80)', () => {
     const shafts = createMoonShafts(post);
     const u = post.uniforms.uShaft.value;
     expect(u.x).toBe(0);
-    shafts.update(10, 0.4, 0.06, undefined, true);
-    shafts.update(10.1, 0.4, 0.06, undefined, true);
+    shafts.update(10, 0.4, 0.06, true);
+    shafts.update(10.1, 0.4, 0.06, true);
     expect(u.x).toBeGreaterThan(0);
     expect(u.x).toBeLessThan(SHAFT.gain); // eased in, not at once
-    for (let i = 0; i < 400; i++) shafts.update(10.2 + i / 20, 0.4, 0.06, undefined, true);
+    for (let i = 0; i < 400; i++) shafts.update(10.2 + i / 20, 0.4, 0.06, true);
     expect(u.x).toBeCloseTo(SHAFT.gain, 3);
-    for (let i = 0; i < 400; i++) shafts.update(40 + i / 20, 0.4, 0.06, undefined, false); // under a roof
+    for (let i = 0; i < 400; i++) shafts.update(40 + i / 20, 0.4, 0.06, false); // under a roof
     expect(u.x).toBe(0);
     expect(u.y).toBe(SHAFT.floor);
     expect(u.z).toBe(SHAFT.reach);
@@ -67,7 +73,7 @@ describe('the moon\'s shafts in the mist (round 80)', () => {
     expect(POST_FRAG).toContain('textureLod(uShadowMap');
     expect(POST_FRAG).toContain('uShaft.x > 0.0 && uShadow.x > 0.0');
     expect(POST_FRAG).toContain('SHAFT_STEPS');
-    expect(POST_FRAG).toContain('shaftAlong(dir, len, jitter)');
+    expect(POST_FRAG).toContain('shaftAlong(dir, len, jitter, full)');
   });
 
   it("makes the mist's bright quarter follow the moon across the sky, as the sky's own moon does (it stood where the night began)", () => {

@@ -5,23 +5,10 @@
  * the floor's dust. Render only.
  */
 
-import { noise, tone, type Layer } from '../data/sounds';
+import { LURK_SOUNDS } from '../data/lurkSounds';
 import type { Game } from '../systems/components';
 import type { GameAudio } from './audio/gameAudio';
 import type { Particles } from './particles';
-
-/** A foe springing from where it lay: a rush, a scrape, and under them a low thud of its weight. */
-const SPRING: Layer[] = [
-  noise('bandpass', 700, 0.45, 0.5, { to: 1800, q: 1.1, attack: 0.05 }),
-  noise('bandpass', 2400, 0.12, 0.25, { at: 0.08, q: 3 }),
-  tone('sine', 62, 0.35, 0.5, { at: 0.05, to: 40, attack: 0.01 }),
-];
-/** A body landing on stone from a ledge's height. */
-const LAND: Layer[] = [
-  tone('sine', 70, 0.28, 0.6, { to: 42, attack: 0.005 }),
-  noise('lowpass', 600, 0.16, 0.6),
-  noise('bandpass', 1500, 0.22, 0.2, { at: 0.04, q: 1.5 }), // the scuff of the boots
-];
 
 export function createLurkFx(g: Game, particles: Particles, audio: GameAudio): void {
   let seed = 23;
@@ -34,12 +21,12 @@ export function createLurkFx(g: Game, particles: Particles, audio: GameAudio): v
     }
   };
   g.events.on('AmbushSprung', (e) => {
-    audio.recipe('lurk:spring', SPRING, { at: { x: e.x, y: e.y + 1, z: e.z }, range: 28, gain: 1.4, vary: 0.5 });
+    audio.recipe('lurk:spring', LURK_SOUNDS.spring, { at: { x: e.x, y: e.y + 1, z: e.z }, range: 28, gain: 1.4, vary: 0.5 });
     dust(e.x, e.y, e.z, 12, 1.6);
   });
   g.events.on('Dropped', (e) => {
     const k = Math.min(1, e.height / 2.4);
-    audio.recipe('lurk:land', LAND, { at: { ...e.at, y: e.at.y + 0.2 }, range: 22, gain: 0.8 + 0.6 * k, vary: 0.4 });
+    audio.recipe('lurk:land', LURK_SOUNDS.land, { at: { ...e.at, y: e.at.y + 0.2 }, range: 22, gain: 0.8 + 0.6 * k, vary: 0.4 });
     dust(e.at.x, e.at.y, e.at.z, Math.round(6 + 6 * k), 1.2 + k);
   });
 }

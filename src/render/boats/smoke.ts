@@ -41,6 +41,7 @@ void main() {
 const FRAG = /* glsl */ `
 uniform vec3 uLightDir;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 uniform vec3 uAmbient;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
@@ -71,7 +72,7 @@ void main() {
   vec2 g = vec2(billow(at + vec2(0.18, 0.0)) - n, billow(at + vec2(0.0, 0.18)) - n) * mat2(c, s, -s, c) * 2.6;
   vec2 lean = vQ * 0.85 - g;
   vec3 normal = normalize(vRight * lean.x + vUp * lean.y + cross(vRight, vUp) * sqrt(max(0.05, 1.0 - r * r)));
-  vec3 light = uAmbient * (0.75 + 0.5 * normal.y) + uLightColor * (0.25 + 0.75 * max(dot(normal, normalize(uLightDir)), 0.0));
+  vec3 light = uAmbient * (0.75 + 0.5 * normal.y) + uLightColor * (0.25 * uMoonRound + 0.75 * max(dot(normal, normalize(uLightDir)), 0.0));
   light += lampLight(vWorld, normal, 0.6) + uLanternColor * lanternFalloff(length(uLanternPos - vWorld)) * 0.6;
   vec3 col = vTint * mix(light, vec3(1.0 + 0.5 * worn), vLife.w) * (0.72 + 0.5 * n);
   gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount * (1.0 - vLife.w)), 1.0);

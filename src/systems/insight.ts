@@ -18,6 +18,7 @@ import { giveStones, takeUp } from './arms';
 import { takeErrand } from './errands';
 import { grantKeepsake, oilCarry } from './keepsakes';
 import { giveRounds } from './gun';
+import { isBared } from './lanternLight';
 import { addVial } from './reagent';
 import { loseSanity, tollOnce } from './sanity';
 import { PASSAGE_NEED } from './veil';
@@ -45,7 +46,7 @@ export function changeInsight(g: Pick<Game, 'mind' | 'events'>, change: number, 
 export function inSight(g: Game, id: Entity): boolean {
   const c = g.ecs.c;
   if (isAbsent(g, id) || isConcealed(g, id) || isUnseen(g, id)) return false;
-  if (c.brain.get(id)?.def.params.hide === 'invisible' && c.actor.get(id)?.move === null) return false;
+  if (c.brain.get(id)?.def.params.hide === 'invisible' && c.actor.get(id)?.move === null && !isBared(g, id)) return false;
   const from = playerEye(g);
   const to = aimPoint(g, id)!;
   if (dist3(from, to) > SANITY.sightRange) return false;
@@ -98,11 +99,11 @@ export function insightSystem(g: Game): void {
       g.player.echoes += t.echoes;
       g.overworld?.read.add(t.name); // taken for good
       g.events.emit('Echoes', { change: 'earned', amount: t.echoes, total: g.player.echoes });
-      g.events.emit('Notice', { text: tr('n.cache', { n: t.echoes }) });
+      g.events.emit('Notice', { text: tr('n.cache', { n: t.echoes }), mark: 'echo' });
       if (t.stones) giveStones(g, t.stones); // a reliquary's star-stones (2026-11-29)
       if (t.shard) { // a shard of the Shining Trapezohedron lay with them (2026-11-29): a weapon's level past its fifth, at an Elder Sign
         g.player.shards++;
-        g.events.emit('Notice', { text: tr('n.shard', { n: g.player.shards }) });
+        g.events.emit('Notice', { text: tr('n.shard', { n: g.player.shards }), mark: 'shard' });
       }
     } else if (!t.vial) {
       if (t.insight > 0) changeInsight(g, t.insight, 'tome', t.name);
@@ -111,7 +112,7 @@ export function insightSystem(g: Game): void {
     } else {
       const held = addVial(g);
       g.overworld?.read.add(t.name);
-      g.events.emit('Notice', { text: held ? tr('n.vial', { n: g.player.reagentMax }) : tr('n.vialSold', { n: REAGENT.surplus }) });
+      g.events.emit('Notice', { text: held ? tr('n.vial', { n: g.player.reagentMax }) : tr('n.vialSold', { n: REAGENT.surplus }), mark: 'reagent' });
     }
   }
 }
@@ -167,12 +168,12 @@ function takeOil(g: Game, t: { oil?: number; warned?: number }): boolean {
   const n = t.oil ?? 0;
   if (n <= oilCarry(g) - g.player.oil) {
     g.player.oil += n;
-    g.events.emit('Notice', { text: tr('n.oil', { n: g.player.oil, most: oilCarry(g) }) });
+    g.events.emit('Notice', { text: tr('n.oil', { n: g.player.oil, most: oilCarry(g) }), mark: 'oil' });
     return true;
   }
   if (g.frame - (t.warned ?? -Infinity) > 3 * SIM.hz) {
     t.warned = g.frame;
-    g.events.emit('Notice', { text: tr('n.oilFull') });
+    g.events.emit('Notice', { text: tr('n.oilFull'), mark: 'oil' });
   }
   return false;
 }
@@ -185,12 +186,30 @@ function takeAway(g: Game, id: Entity, t: Tome): void {
   g.ecs.despawn(id);
 }
 
-/** A box of cartridges taken up if all its rounds can be carried; else it stays, and says so now and then. */
-function takeRounds(g: Game, t: { rounds?: number; silver?: boolean; warned?: number }): boolean {
-  if (giveRounds(g, t.rounds ?? 0, t.silver)) return true;
+/** What was left in a box of cartridges they could not carry all of, among what was told (so the save holds it): this and how many. */
+const leftIn = (name: string): string => `left:${name}:`;
+
+/** The boxes some rounds were taken from before the save hold what was left in them. */
+export function boxesAsLeft(g: Game): void {
+  for (const t of g.ecs.c.tome.values()) {
+    for (let k = 1; k < (t.rounds ?? 0); k++) if (g.overworld?.told.has(leftIn(t.name) + k)) t.rounds = k;
+  }
+}
+
+/** As many rounds of a box as can be carried are taken; true once it is empty. What is left stays in it, and it says so now and then. */
+function takeRounds(g: Game, t: { name: string; rounds?: number; silver?: boolean; warned?: number }): boolean {
+  const all = t.rounds ?? 0;
+  const taken = giveRounds(g, all, t.silver);
+  if (taken === all) return true;
+  if (taken > 0) {
+    t.rounds = all - taken;
+    t.warned = g.frame;
+    g.overworld?.told.add(leftIn(t.name) + t.rounds);
+    return false;
+  }
   if (g.frame - (t.warned ?? -Infinity) > 3 * SIM.hz) {
     t.warned = g.frame;
-    g.events.emit('Notice', { text: tr(t.silver ? 'n.silver' : 'n.rounds') });
+    g.events.emit('Notice', { text: tr(t.silver ? 'n.silver' : 'n.rounds'), mark: 'rounds' });
   }
   return false;
 }

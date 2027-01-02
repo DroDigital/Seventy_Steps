@@ -116,7 +116,6 @@ export const DE_PAGES: Readonly<Record<PageKey, string>> = {
   'threat.beyond': "noch über eurer Kraft",
   'threat.land.hard': "Seine Schrecken sind schwer für eure Kraft",
   'threat.land.beyond': "Seine Schrecken sind noch über eurer Kraft",
-  'threat.notice.land': "Die Schrecken dieses Reiches sind noch über eurer Kraft.",
   'threat.notice.horror': "{name} übersteigt eure derzeitige Stärke.",
   'threat.notice.journey': "Öffnet im Tagebuch die Reise, um ein Reich zu finden, das eurem Stand näher ist.",
   // what is said before a border or a gate, and after a fall, to one out of their depth, with the way to go instead (systems/guidance.ts; 2026-12-27)

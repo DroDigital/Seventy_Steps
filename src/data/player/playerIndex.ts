@@ -94,7 +94,7 @@ export const PLAYER_BELT_OIL = { at: [-0.075, 0.2476, 0.1899], turn: [-0.04998, 
 
 /** How the right hand holds a weapon (tools/player/grip.py; src/render/weaponHold.ts does its sums): the middle of the fist in the hand's frame and the point of a weapon's own that is there,
  * the middle of a knob under the palm, how far a weapon's line is out of the palm as it leaves the fist and when it is wholly under the palm, and the slants, degrees below square, his fingers are closed at. */
-export const PLAYER_HOLD = { centre: [0.012, -0.074, 0], seat: [0, -0.06, 0.02], palm: [0.0475, -0.062, 0.004], share: [0.3, 0.85], tilts: [-12, 12, 35, 58] } as const;
+export const PLAYER_HOLD = { centre: [0.012, -0.074, 0], seat: [0, -0.06, 0.02], palm: [0.0465, -0.073, 0.004], share: [0.3, 0.85], tilts: [-12, 12, 35, 58] } as const;
 /** How far up its own line is the point of a weapon that is under his palm as he leans on it. */
 export const PLAYER_KNOBS: Readonly<Record<string, number>> = { cane: 0.026, cutlass: -0.021, axe: 0.218 };
 /** Each weapon's far end in its own frame, the corners that would touch the ground first. */

@@ -31,6 +31,7 @@ import { foundIn } from './offers';
 import { byHisCopy, canTurn, claimed, freeHand, heraldOpen, isDone as deedDone, isTurned, namesRead, outsideness, remeasure, signed, stoodBy, toldNow, type Step } from './outsideness';
 import { isDone, stageOf, UNSTARTED } from './quests';
 import { landsFallen, wanting } from './steps';
+import { PASSAGES } from './veil';
 
 /** One thing that is wanting. */
 export type Need =
@@ -61,7 +62,7 @@ function known(g: Game): Known {
   const ow = g.overworld!;
   let stages = 0;
   for (const n of ow.quests.values()) stages += n + 1;
-  const [token, count] = [toldNow(g), `${ow.quests.size}|${stages}|${ow.read.size}|${ow.slain.size}|${ow.met.size}`];
+  const [token, count] = [toldNow(g), `${ow.quests.size}|${stages}|${ow.read.size}|${ow.slain.size}|${ow.met.size}|${g.mind.insight}`];
   const was = kept.get(ow);
   if (was && was.token === token && was.count === count) return was;
   const now: Known = { token, count, standing: whoStands(g), turnings: whichTurnings(g), ahead: new Map() };
@@ -79,11 +80,16 @@ export const voiceOf = (who: string): string => SAME_VOICE[who] ?? who;
 
 /** The favours somebody has to ask, by their quests, the first of them first: a side quest that is thanked for, begun by them or theirs by their door or their place. What the main road asks is nobody's favour, but for one (data/roads.ts `MAIN_FAVOUR`). */
 export function favoursOf(who: string): readonly string[] {
+  const kept = favours.get(who);
+  if (kept) return kept;
   const npc = npcDef(who);
   const begun = (npc?.topics ?? []).flatMap((x) => (x.starts && !QUESTS[x.starts]?.main ? [x.starts] : []));
   const all = [MAIN_FAVOUR[who], shutIn(who)?.quest, placePerson(who)?.quest, npc?.thanks?.quest, ...begun];
-  return [...new Set(all.filter((id): id is string => !!id && Object.hasOwn(QUESTS, id)))];
+  const theirs = [...new Set(all.filter((id): id is string => !!id && Object.hasOwn(QUESTS, id)))];
+  favours.set(who, theirs);
+  return theirs;
 }
+const favours = new Map<string, readonly string[]>(); // (it is asked of everybody at once, each time anything has changed)
 /** The first of them. */
 export const favourOf = (who: string): string | undefined => favoursOf(who)[0];
 
@@ -288,9 +294,12 @@ function toVoice(g: Game, who: string): Ahead | null {
   return favour(g, who);
 }
 
+/** Is a page beyond a door he could not see now? (Nobody is sent to one: insight can be spent.) */
+const behindVeil = (g: Game, doc: string): boolean => PASSAGES.some((p) => p.need > g.mind.insight && p.prizes.includes(doc));
+
 /** What it takes to have a turning that is not known yet: null where it is, or where it is not to be had now. */
 function toTurning(g: Game, x: Turning): Ahead | null {
-  if (x.doc) return x.hidden ? null : { need: 'turnings', how: 'page', cost: ERRANDS_OF.talk, doc: x.doc };
+  if (x.doc) return x.hidden || behindVeil(g, x.doc) ? null : { need: 'turnings', how: 'page', cost: ERRANDS_OF.talk, doc: x.doc };
   const who = x.from;
   if (isGone(g, who)) return null;
   const row = turningRow(who);

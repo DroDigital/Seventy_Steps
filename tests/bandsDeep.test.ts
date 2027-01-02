@@ -1,3 +1,3 @@
 import { auditBand } from './bandAudit';
 
-auditBand('deep');
+auditBand('deep', ['masher', 'learner']);

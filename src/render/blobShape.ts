@@ -19,14 +19,14 @@ export interface Blob {
 
 /**
  * A body of capsule radius `radius`, painted `painted` metres across (undefined: as its capsule), hovering `hover` metres;
- * `toMoon` is the unit direction to the moon, or null where the moon casts no shadows (a roof, the setting off, a moon too low).
+ * `toMoon` is the unit direction to the moon, or null where the moon casts no shadows (a roof, the setting off, a moon too low), and `casts` how deep her shadows are (0..1: a cloud before her, moonOut.ts): with none, it is the plain disc.
  */
-export function blobShape(radius: number, painted: number | undefined, hover: number, toMoon: { x: number; y: number; z: number } | null, out: Blob = { across: 0, along: 0, yaw: 0, shift: 0, alpha: 0 }): Blob {
+export function blobShape(radius: number, painted: number | undefined, hover: number, toMoon: { x: number; y: number; z: number } | null, casts = 1, out: Blob = { across: 0, along: 0, yaw: 0, shift: 0, alpha: 0 }): Blob {
   const k = 1 / (1 + hover * 0.5);
   const grow = painted && radius > 0 ? Math.min(BLOB.grow, Math.max(1, painted / (2 * radius))) : 1; // a colossus painted wider than its capsule keeps its shadow out from under its picture
   const r = radius * BLOB.base * k * grow;
   const flat = toMoon ? Math.hypot(toMoon.x, toMoon.z) : 0;
-  const long = toMoon && flat > 1e-4 ? Math.min(BLOB.most, 1 + BLOB.draw * (1 - Math.min(1, Math.max(0, toMoon.y)))) : 1;
+  const long = toMoon && flat > 1e-4 ? Math.min(BLOB.most, 1 + BLOB.draw * casts * (1 - Math.min(1, Math.max(0, toMoon.y)))) : 1;
   out.across = r;
   out.along = r * long;
   out.yaw = long > 1 && toMoon ? Math.atan2(-toMoon.x, -toMoon.z) : 0;

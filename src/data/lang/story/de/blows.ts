@@ -62,7 +62,7 @@ export const DE_BLOWS: StoryTable = {
     "It beats its wings and sweeps low and far. Roll aside at the very last.": "Es schlägt mit den Flügeln und fegt tief und weit heran. Rollt im allerletzten Augenblick zur Seite.",
     "Its web-wings whir it up past any blade's reach, and it drops on you. A shot brings it down; else roll as it falls.": "Seine Hautflügel tragen es surrend außer Reichweite jeder Klinge, dann stürzt es auf Euch. Ein Schuss holt es herab; sonst rollt, wenn es fällt.",
     "Claw, claw, and the jaws. Guard the claws; roll the bite.": "Kralle, Kralle und die Kiefer. Blockt die Krallen; rollt beim Biss.",
-    "The baying of a great hound carries far, and takes the mind. Steady yourself; it cannot reach you through it.": "Das Bellen eines großen Hundes trägt weit und nimmt den Geist. Fasst euch; es kann euch dadurch nicht erreichen.",
+    "The baying of a great hound takes the mind. Steady yourself with Laudanum: while it holds, no baying reaches you.": "Das Bellen eines großen Hundes nimmt den Geist. Fasst euch mit Laudanum: Solange es wirkt, erreicht euch kein Bellen.",
   },
   the_unnamable: {
     "It has no shape, and its grasp is wide. Roll away early; the guard is nothing to it.": "Es hat keine Gestalt, und sein Griff ist weit. Rollt früh weg; die Deckung ist ihm nichts.",

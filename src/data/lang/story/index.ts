@@ -16,7 +16,7 @@ import { FR_STORY } from './fr';
 export type StoryTable = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
 /** The domains of the story, each a table of its own in every language. */
-export const STORY_DOMAINS = ['intro', 'people', 'rumors', 'overheard', 'fates', 'quests', 'errands', 'documents', 'places', 'creatures', 'pois', 'deaths', 'blows', 'lore', 'scenes', 'arms', 'wares', 'achievements', 'rooms', 'credits', 'ways', 'talks', 'care', 'outside'] as const;
+export const STORY_DOMAINS = ['intro', 'people', 'rumors', 'overheard', 'fates', 'quests', 'errands', 'documents', 'places', 'creatures', 'pois', 'deaths', 'blows', 'lore', 'scenes', 'arms', 'wares', 'achievements', 'rooms', 'credits', 'ways', 'talks', 'care', 'outside', 'traps', 'wanderers'] as const;
 export type StoryDomain = (typeof STORY_DOMAINS)[number];
 export type StoryBook = Readonly<Record<StoryDomain, StoryTable>>;
 

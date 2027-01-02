@@ -46,6 +46,10 @@ describe('the monuments: what is written', () => {
   });
 });
 
+/** The lamp somebody who waits there has set down by them (world/placePeople.ts): theirs, and not a thing of the land's. */
+const theirLamp = (people: readonly { x: number; z: number }[], p: { kind: string; x: number; z: number; set?: { lit?: unknown } | undefined }): boolean =>
+  p.kind === 'set' && !!p.set?.lit && people.some((who) => Math.hypot(who.x - p.x, who.z - p.z) < 2);
+
 describe('the monuments: where they stand', () => {
   it('each resolves on dry, levelled ground within its own realm', () => {
     expect(places.length).toBe(MONUMENTS.length);
@@ -69,7 +73,7 @@ describe('the monuments: where they stand', () => {
       for (const q of [...w.signs.map((x) => x.rest), ...w.gates.map((x) => x.arrive)]) expect(Math.hypot(q.x - m.x, q.z - m.z), `${m.def.id}: its guard clear of a sign's or a gate's peace`).toBeGreaterThan(m.radius + WORLD.signClear + 2);
       for (const a of w.arenas) if (a.region === m.region) expect(Math.hypot(a.x - m.x, a.z - m.z), `${m.def.id} and the arena of ${a.bosses[0]}`).toBeGreaterThan(a.radius + m.radius + 5);
       for (const f of plan.features) expect(Math.hypot(f.x - m.x, f.z - m.z), `${m.def.id} and a ${f.kind}`).toBeGreaterThan(f.r + m.radius);
-      for (const p of [...plan.props.values()].flat()) if (!SOFT.has(p.kind) && !m.props.includes(p)) expect(Math.hypot(p.x - m.x, p.z - m.z), `${m.def.id} and a ${p.kind} that is built`).toBeGreaterThan(m.radius + 1);
+      for (const p of [...plan.props.values()].flat()) if (!SOFT.has(p.kind) && !m.props.includes(p) && !theirLamp(plan.people, p)) expect(Math.hypot(p.x - m.x, p.z - m.z), `${m.def.id} and a ${p.kind} that is built`).toBeGreaterThan(m.radius + 1);
       for (const s of plan.pois) if (!s.def.monument) expect(Math.hypot(s.x - m.x, s.z - m.z), `${m.def.id} and ${s.def.id}`).toBeGreaterThan(m.radius);
       for (const road of plan.roads) for (let i = 1; i < road.pts.length; i++) expect(segmentDistance(m.x, m.z, road.pts[i - 1]!, road.pts[i]!) - road.width / 2, `${m.def.id} and a road`).toBeGreaterThan(m.radius);
       for (const o of monumentsOf(m.region)) if (o !== m) expect(Math.hypot(o.x - m.x, o.z - m.z), `${m.def.id} and ${o.def.id}`).toBeGreaterThan(m.radius + o.radius + 25);
@@ -80,7 +84,7 @@ describe('the monuments: where they stand', () => {
     for (const m of places) {
       const plan = planOf(m.region);
       const mine = new Set(m.props);
-      for (const p of [...plan.props.values()].flat()) if (!mine.has(p)) expect(Math.hypot(p.x - m.x, p.z - m.z), `${m.def.id}: a ${p.kind} of the land`).toBeGreaterThan(m.radius);
+      for (const p of [...plan.props.values()].flat()) if (!mine.has(p) && !theirLamp(plan.people, p)) expect(Math.hypot(p.x - m.x, p.z - m.z), `${m.def.id}: a ${p.kind} of the land`).toBeGreaterThan(m.radius);
       for (const s of [...plan.spawns.values()].flat()) if (!s.id.startsWith(`poi:${m.def.id}:`)) expect(Math.hypot(s.at.x - m.x, s.at.z - m.z), `${m.def.id}: ${s.id}`).toBeGreaterThan(m.radius);
     }
   });
@@ -91,7 +95,10 @@ describe('the monuments: raised, guarded and walked into', () => {
     for (const m of places) {
       expect(m.props.length, m.def.id).toBeGreaterThanOrEqual(10);
       expect(Math.max(...m.props.map((p) => p.y - m.y + p.h)), `${m.def.id}'s height`).toBeGreaterThanOrEqual(7);
-      for (const p of m.props) expect(Math.hypot(p.x - m.x, p.z - m.z), `${m.def.id}: a piece beyond its ground`).toBeLessThan(m.radius + 1);
+      for (const p of m.props) {
+        if (Math.abs(surface(p.x, p.z) - m.y) < 0.03 && Math.hypot(p.x - m.x, p.z - m.z) < m.radius + 3) continue; // (the bricks Father Iwanicki has still to lay stand a step past the rim, where the ground is level yet)
+        expect(Math.hypot(p.x - m.x, p.z - m.z), `${m.def.id}: a piece beyond its ground`).toBeLessThan(m.radius + 1);
+      }
       const all = new Set([...planOf(m.region).props.values()].flat());
       expect(m.props.filter((p) => p.kind === 'set').every((p) => all.has(p)), `${m.def.id}: every piece built for it stands in its realm`).toBe(true); // (a log or a headstone of its dressing may be tidied away with the land's own)
     }

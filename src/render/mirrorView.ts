@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { RENDER } from '../data/tuning';
 import { CLAIM_MIRRORED } from './claimSky';
 import { inView, mirrorCamera, pickMirror, type MirrorSpot } from './mirrorMath';
+import { mirrorPicture } from './reflection';
 import { worldUniforms } from './worldMaterial';
 import { GLASS } from './playerGrowth';
 
@@ -29,7 +30,7 @@ export interface MirrorView {
 }
 
 export function createMirrorView(): MirrorView {
-  const target = new THREE.WebGLRenderTarget(WIDTH, Math.round((WIDTH * RENDER.height) / RENDER.width), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: true });
+  const target = mirrorPicture(WIDTH, Math.round((WIDTH * RENDER.height) / RENDER.width));
   const virtual = new THREE.PerspectiveCamera();
   virtual.layers.enable(GLASS); // (what he has not yet is seen in it: playerGrowth.ts)
   const [eye, forward] = [new THREE.Vector3(), new THREE.Vector3()];

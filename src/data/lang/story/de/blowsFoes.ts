@@ -155,7 +155,7 @@ export const DE_BLOWSFOES: StoryTable = {
   },
   hybrid_mummy: { // (2026-12-17, Phase 14a)
     "The pitch-stitched crocodile snout darts forward in a dry snap. Guard quick, or step a pace back.": "Die pechvernähte Krokodilschnauze schnellt zu einem trockenen Schnappen vor. Blockt rasch, oder weicht einen Schritt zurück.",
-    "Both bandaged arms lock overhead and crash down before it. Roll aside as they fall, then strike while it rights itself.": "Beide bandagierten Arme recken sich steif über den Kopf und krachen vor ihm nieder. Rollt zur Seite, wenn sie fallen, dann schlagt zu, während sie sich aufrichtet.",
+    "Both bandaged arms lock overhead and crash down before it. Roll aside as they fall, then strike while it rights itself.": "Beide bandagierten Arme recken sich steif über den Kopf und krachen vor ihr nieder. Rollt zur Seite, wenn sie fallen, dann schlagt zu, während sie sich aufrichtet.",
     "Wide rigid elbows draw back to lock you in a dead priest-grip; no guard holds it. Roll out as its fingers spread.": "Breite steife Ellbogen holen aus, um euch in totem Priestergriff zu packen; kein Block hält das auf. Rollt heraus, sobald sich die Finger spreizen.",
     "Rigid wrapped arms club across right then left in wooden cadence. Guard the first, and brace or roll the return.": "Steif umwickelte Arme schlagen im hölzernen Takt rechts und dann links herüber. Blockt den ersten, und wappnet euch oder rollt vor dem Rückschlag.",
     "It heaves an ancient clay offering jar that shatters into lingering tomb-dust. Keep moving away from where it falls.": "Sie schleudert einen alten Tonopferkrug, der in bleibendem Grabstaub zerschellt. Bleibt in Bewegung und meidet die Stelle.",

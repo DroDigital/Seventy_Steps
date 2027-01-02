@@ -644,4 +644,141 @@ export const MORE_FATES_LINES: Readonly<Record<string, ThreeTongues>> = {
       "Once in every quarter of an hour there is a pull on the line in Johansen's hands. He gives it a little more.": "Una vez cada cuarto de hora, el cabo da un tirón en las manos de Johansen. Él le da un poco más.",
     },
   },
+  old_one: {
+    de: {
+      "The matches at the wrecked camp stand upright in the snow, one for each of them. When the wind takes one, it is put back.": "Die Streichhölzer beim zerstörten Lager stehen aufrecht im Schnee, eines für jedes von ihnen. Nimmt der Wind eines mit, so wird es wieder hingestellt.",
+      "An electric torch still burns at the wrecked camp. Somebody lays out matches in the snow by its light, and does not know where to put the last.": "Beim zerstörten Lager brennt noch immer eine Taschenlampe. Jemand legt in ihrem Schein Streichhölzer in den Schnee und weiß nicht, wohin mit dem letzten.",
+      "Professor Dyer never reported that Lake's knives had been found. They lie by the sixth grave at the wrecked camp, and are kept clean.": "Professor Dyer hat nie gemeldet, dass Lakes Messer wieder da sind. Sie liegen am sechsten Grab beim zerstörten Lager und werden sauber gehalten.",
+    },
+    fr: {
+      "The matches at the wrecked camp stand upright in the snow, one for each of them. When the wind takes one, it is put back.": "Les allumettes du camp dévasté sont debout dans la neige, une pour chacun d'eux. Quand le vent en emporte une, on la remet.",
+      "An electric torch still burns at the wrecked camp. Somebody lays out matches in the snow by its light, and does not know where to put the last.": "Une lampe électrique brûle toujours au camp dévasté. Quelqu'un dispose des allumettes dans la neige, à sa lumière, et ne sait pas où mettre la dernière.",
+      "Professor Dyer never reported that Lake's knives had been found. They lie by the sixth grave at the wrecked camp, and are kept clean.": "Le professeur Dyer n'a jamais signalé qu'on avait retrouvé les couteaux de Lake. Ils sont près de la sixième tombe, au camp dévasté, et on les tient propres.",
+    },
+    es: {
+      "The matches at the wrecked camp stand upright in the snow, one for each of them. When the wind takes one, it is put back.": "Las cerillas del campamento destrozado están de pie en la nieve, una por cada uno de ellos. Cuando el viento se lleva una, vuelven a ponerla.",
+      "An electric torch still burns at the wrecked camp. Somebody lays out matches in the snow by its light, and does not know where to put the last.": "En el campamento destrozado sigue encendida una linterna eléctrica. Alguien va poniendo cerillas en la nieve, a su luz, y no sabe dónde dejar la última.",
+      "Professor Dyer never reported that Lake's knives had been found. They lie by the sixth grave at the wrecked camp, and are kept clean.": "El profesor Dyer nunca informó de que habían aparecido los cuchillos de Lake. Están junto a la sexta tumba, en el campamento destrozado, y alguien los tiene limpios.",
+    },
+  },
+  danforth: {
+    de: {
+      "Danforth rode out to Cambridge through the tunnel, and did not say the stations. At Harvard he got off, and bought a paper.": "Danforth fuhr durch den Tunnel nach Cambridge und sagte die Stationen nicht auf. In Harvard stieg er aus und kaufte eine Zeitung.",
+      "Professor Dyer still asks Danforth what he saw when he looked back. Danforth tells him the stations from Boston out to Cambridge, in their order.": "Professor Dyer fragt Danforth noch immer, was er sah, als er sich umblickte. Danforth nennt ihm die Stationen von Boston nach Cambridge, der Reihe nach.",
+      "Danforth writes to one person every spring, to ask whether it has got any smaller. His own, he says, is about the size of a dog.": "Danforth schreibt jedes Frühjahr an einen einzigen Menschen und fragt, ob es kleiner geworden ist. Seines, schreibt er, ist ungefähr so groß wie ein Hund.",
+    },
+    fr: {
+      "Danforth rode out to Cambridge through the tunnel, and did not say the stations. At Harvard he got off, and bought a paper.": "Danforth est allé à Cambridge par le tunnel, et n'a pas récité les stations. À Harvard il est descendu, et il a acheté un journal.",
+      "Professor Dyer still asks Danforth what he saw when he looked back. Danforth tells him the stations from Boston out to Cambridge, in their order.": "Le professeur Dyer demande toujours à Danforth ce qu'il a vu en se retournant. Danforth lui récite les stations de Boston à Cambridge, dans l'ordre.",
+      "Danforth writes to one person every spring, to ask whether it has got any smaller. His own, he says, is about the size of a dog.": "Danforth écrit chaque printemps à une seule personne, pour lui demander si ça a rapetissé. Le sien, dit-il, a à peu près la taille d'un chien.",
+    },
+    es: {
+      "Danforth rode out to Cambridge through the tunnel, and did not say the stations. At Harvard he got off, and bought a paper.": "Danforth fue a Cambridge por el túnel, y no recitó las estaciones. En Harvard se bajó, y compró un periódico.",
+      "Professor Dyer still asks Danforth what he saw when he looked back. Danforth tells him the stations from Boston out to Cambridge, in their order.": "El profesor Dyer sigue preguntándole a Danforth qué vio al mirar atrás. Danforth le recita las estaciones de Boston a Cambridge, por su orden.",
+      "Danforth writes to one person every spring, to ask whether it has got any smaller. His own, he says, is about the size of a dog.": "Danforth escribe cada primavera a una sola persona, para preguntarle si se le ha hecho más pequeño. El suyo, dice, es más o menos del tamaño de un perro.",
+    },
+  },
+  khephnes: {
+    de: {
+      "Somebody borrowed Khephnes's account from the archive at Pnakotus, and brought it back in good time. One sum had been put right in the margin.": "Jemand hat Khephnes' Abrechnung aus dem Archiv von Pnakotus entliehen und rechtzeitig zurückgebracht. Eine Summe war am Rand berichtigt.",
+      "Khephnes was sent home to Xois, and had forgotten all of it. A tall man still calls there with presents, and asks one small question before he goes.": "Khephnes wurde nach Xois heimgeschickt und hatte alles vergessen. Dort kommt noch immer ein hochgewachsener Mann mit Geschenken und stellt eine kleine Frage, ehe er geht.",
+      "Khephnes keeps the granary at Xois, and a page for a tall man who brings him presents. There is only one column on it.": "Khephnes führt den Kornspeicher von Xois und eine Seite für einen hochgewachsenen Mann, der ihm Geschenke bringt. Sie hat nur eine Spalte.",
+      "Khephnes was sent home to Xois with nothing in his head but barley. The next present that he was brought he put down among the debts, and could not have said why.": "Khephnes kam heim nach Xois und hatte nichts als Gerste im Kopf. Das nächste Geschenk, das man ihm brachte, trug er bei den Schulden ein und hätte nicht sagen können, warum.",
+      "There is a new account in the archive at Pnakotus, in two columns. It does not begin at Xois, and it is not finished.": "Im Archiv von Pnakotus liegt eine neue Abrechnung, in zwei Spalten. Sie beginnt nicht in Xois, und sie ist nicht abgeschlossen.",
+    },
+    fr: {
+      "Somebody borrowed Khephnes's account from the archive at Pnakotus, and brought it back in good time. One sum had been put right in the margin.": "Quelqu'un a emprunté le compte de Khephnes à l'archive de Pnakotus, et l'a rendu en temps voulu. Une somme avait été corrigée dans la marge.",
+      "Khephnes was sent home to Xois, and had forgotten all of it. A tall man still calls there with presents, and asks one small question before he goes.": "On a renvoyé Khephnes chez lui, à Xois, et il avait tout oublié. Un homme de haute taille y vient toujours avec des présents, et pose une petite question avant de partir.",
+      "Khephnes keeps the granary at Xois, and a page for a tall man who brings him presents. There is only one column on it.": "Khephnes tient le grenier de Xois, et une page pour un homme de haute taille qui lui apporte des présents. Elle n'a qu'une colonne.",
+      "Khephnes was sent home to Xois with nothing in his head but barley. The next present that he was brought he put down among the debts, and could not have said why.": "Khephnes est rentré à Xois sans rien d'autre en tête que de l'orge. Le présent suivant qu'on lui a apporté, il l'a inscrit parmi les dettes, et n'aurait pas su dire pourquoi.",
+      "There is a new account in the archive at Pnakotus, in two columns. It does not begin at Xois, and it is not finished.": "Il y a un nouveau compte dans l'archive de Pnakotus, sur deux colonnes. Il ne commence pas à Xois, et il n'est pas achevé.",
+    },
+    es: {
+      "Somebody borrowed Khephnes's account from the archive at Pnakotus, and brought it back in good time. One sum had been put right in the margin.": "Alguien sacó en préstamo la cuenta de Khephnes del archivo de Pnakotus, y la devolvió a su tiempo. Habían corregido una suma al margen.",
+      "Khephnes was sent home to Xois, and had forgotten all of it. A tall man still calls there with presents, and asks one small question before he goes.": "A Khephnes lo mandaron de vuelta a Xois, y lo había olvidado todo. Un hombre alto sigue yendo por allí con regalos, y hace una preguntita antes de irse.",
+      "Khephnes keeps the granary at Xois, and a page for a tall man who brings him presents. There is only one column on it.": "Khephnes lleva el granero de Xois, y una página para un hombre alto que le trae regalos. Solo tiene una columna.",
+      "Khephnes was sent home to Xois with nothing in his head but barley. The next present that he was brought he put down among the debts, and could not have said why.": "Khephnes volvió a Xois sin nada en la cabeza más que cebada. El siguiente regalo que le llevaron lo anotó entre las deudas, y no habría sabido decir por qué.",
+      "There is a new account in the archive at Pnakotus, in two columns. It does not begin at Xois, and it is not finished.": "Hay una cuenta nueva en el archivo de Pnakotus, a dos columnas. No empieza en Xois, y no está terminada.",
+    },
+  },
+  tla_yub: {
+    de: {
+      "Nobody stands at the sealed gate of Yoth any more. Zamacona has a second place laid at his supper, and puts the larger half of the bread there.": "Am versiegelten Tor von Yoth steht niemand mehr. Zamacona lässt beim Abendessen ein zweites Gedeck auflegen und legt die größere Hälfte des Brotes dorthin.",
+      "A blue torch still goes from side to side before the sealed gate of Yoth. Zamacona counts his beads by it, from a long way off.": "Vor dem versiegelten Tor von Yoth geht noch immer eine blaue Fackel hin und her. Zamacona zählt danach die Perlen an seinem Rosenkranz, aus weiter Ferne.",
+      "The steps before the sealed gate of Yoth are swept every evening. A gentleman comes as far as the second one, and says good evening.": "Die Stufen vor dem versiegelten Tor von Yoth werden jeden Abend gefegt. Ein Herr kommt bis zur zweiten und sagt guten Abend.",
+    },
+    fr: {
+      "Nobody stands at the sealed gate of Yoth any more. Zamacona has a second place laid at his supper, and puts the larger half of the bread there.": "Personne ne se tient plus à la porte scellée de Yoth. Zamacona fait mettre un second couvert à son souper, et y pose la plus grosse moitié du pain.",
+      "A blue torch still goes from side to side before the sealed gate of Yoth. Zamacona counts his beads by it, from a long way off.": "Une torche bleue va toujours de côté et d'autre devant la porte scellée de Yoth. Zamacona égrène son chapelet à cette cadence, de très loin.",
+      "The steps before the sealed gate of Yoth are swept every evening. A gentleman comes as far as the second one, and says good evening.": "On balaie chaque soir les marches de la porte scellée de Yoth. Un gentilhomme vient jusqu'à la deuxième, et dit bonsoir.",
+    },
+    es: {
+      "Nobody stands at the sealed gate of Yoth any more. Zamacona has a second place laid at his supper, and puts the larger half of the bread there.": "Ya no hay nadie ante la puerta sellada de Yoth. Zamacona manda poner un segundo cubierto a su mesa, y deja allí la mitad más grande del pan.",
+      "A blue torch still goes from side to side before the sealed gate of Yoth. Zamacona counts his beads by it, from a long way off.": "Una antorcha azul sigue yendo de un lado a otro ante la puerta sellada de Yoth. Zamacona pasa las cuentas del rosario a su compás, desde muy lejos.",
+      "The steps before the sealed gate of Yoth are swept every evening. A gentleman comes as far as the second one, and says good evening.": "Cada tarde barren los escalones de la puerta sellada de Yoth. Un caballero llega hasta el segundo, y da las buenas noches.",
+    },
+  },
+  b67: {
+    de: {
+      "The gentleman in B-67 still speaks of Thursday. When there is a step on the gravel he stops in the middle of a word, and listens.": "Der Herr in B-67 spricht noch immer vom Donnerstag. Wenn ein Schritt auf dem Kies zu hören ist, bricht er mitten im Wort ab und lauscht.",
+      "At the Winged Ones' Roost a cylinder stands apart from the others, with its lid off. The paste on the label has dried by now.": "Im Horst der Geflügelten steht ein Zylinder abseits von den anderen, ohne Deckel. Der Leim am Etikett ist inzwischen getrocknet.",
+      "On Thursdays somebody goes walking in the hills of Vermont, very civil, with his boots laced the wrong way round. It is only ever for an hour.": "Donnerstags geht in den Hügeln von Vermont jemand spazieren, sehr höflich und mit verkehrt geschnürten Stiefeln. Es ist immer nur für eine Stunde.",
+      "Henry Akeley is on nobody's list for Thursday. The gentleman in B-67 had told them that he was shy, and they were very nice about it.": "Henry Akeley steht für Donnerstag auf keiner Liste. Der Herr in B-67 hatte ihnen gesagt, er sei schüchtern, und sie waren sehr nett deswegen.",
+      "There is a cylinder at the Winged Ones' Roost with the label scraped off. They have been told that somebody is fond of walking.": "Im Horst der Geflügelten steht ein Zylinder, von dem das Etikett abgekratzt ist. Man hat ihnen gesagt, dass jemand gern zu Fuß geht.",
+    },
+    fr: {
+      "The gentleman in B-67 still speaks of Thursday. When there is a step on the gravel he stops in the middle of a word, and listens.": "Le monsieur de B-67 parle toujours de jeudi. Quand il y a un pas sur le gravier, il s'arrête au milieu d'un mot, et il écoute.",
+      "At the Winged Ones' Roost a cylinder stands apart from the others, with its lid off. The paste on the label has dried by now.": "Au Perchoir des Ailés, un cylindre est posé à l'écart des autres, sans son couvercle. La colle de l'étiquette a eu le temps de sécher.",
+      "On Thursdays somebody goes walking in the hills of Vermont, very civil, with his boots laced the wrong way round. It is only ever for an hour.": "Le jeudi, quelqu'un se promène dans les collines du Vermont, très poli, les bottines lacées à l'envers. Ce n'est jamais que pour une heure.",
+      "Henry Akeley is on nobody's list for Thursday. The gentleman in B-67 had told them that he was shy, and they were very nice about it.": "Henry Akeley n'est sur aucune liste pour jeudi. Le monsieur de B-67 leur avait dit qu'il était timide, et ils l'ont très bien pris.",
+      "There is a cylinder at the Winged Ones' Roost with the label scraped off. They have been told that somebody is fond of walking.": "Il y a au Perchoir des Ailés un cylindre dont on a gratté l'étiquette. On leur a dit que quelqu'un aimait marcher.",
+    },
+    es: {
+      "The gentleman in B-67 still speaks of Thursday. When there is a step on the gravel he stops in the middle of a word, and listens.": "El caballero de B-67 sigue hablando del jueves. Cuando hay un paso en la grava se detiene en mitad de una palabra, y escucha.",
+      "At the Winged Ones' Roost a cylinder stands apart from the others, with its lid off. The paste on the label has dried by now.": "En el nidal de los alados hay un cilindro apartado de los demás, sin la tapa. La cola de la etiqueta ya se ha secado.",
+      "On Thursdays somebody goes walking in the hills of Vermont, very civil, with his boots laced the wrong way round. It is only ever for an hour.": "Los jueves alguien pasea por las colinas de Vermont, muy cortés, con las botas atadas al revés. Nunca es más que una hora.",
+      "Henry Akeley is on nobody's list for Thursday. The gentleman in B-67 had told them that he was shy, and they were very nice about it.": "Henry Akeley no está en ninguna lista para el jueves. El caballero de B-67 les había dicho que era tímido, y ellos lo tomaron muy bien.",
+      "There is a cylinder at the Winged Ones' Roost with the label scraped off. They have been told that somebody is fond of walking.": "En el nidal de los alados hay un cilindro con la etiqueta raspada. Les han dicho que a alguien le gusta caminar.",
+    },
+  },
+  de_marigny: {
+    de: {
+      "Etienne de Marigny has put out two glasses beside his clock in New Orleans. He expects to hear a good deal about the other forty lines.": "Etienne de Marigny hat in New Orleans zwei Gläser neben seine Uhr gestellt. Er rechnet damit, über die übrigen vierzig Zeilen noch einiges zu hören.",
+      "Carter's parchment lies beside a tall clock in New Orleans, and Etienne de Marigny cannot read a word of it. It says how one comes back.": "Carters Pergament liegt in New Orleans neben einer hohen Uhr, und Etienne de Marigny kann kein Wort davon lesen. Es steht darin, wie man zurückkommt.",
+      "A gentleman called on Etienne de Marigny in New Orleans, and could read the parchment. He had to be asked in. He kept his gloves on.": "Ein Herr sprach bei Etienne de Marigny in New Orleans vor und konnte das Pergament lesen. Man musste ihn hereinbitten. Die Handschuhe behielt er an.",
+      "Etienne de Marigny found his umbrella again, in the foot of the clock where he had lost it. It was wet.": "Etienne de Marigny fand seinen Regenschirm wieder, im Fuß der Uhr, wo er ihm abhandengekommen war. Er war nass.",
+    },
+    fr: {
+      "Etienne de Marigny has put out two glasses beside his clock in New Orleans. He expects to hear a good deal about the other forty lines.": "Etienne de Marigny a sorti deux verres à côté de son horloge, à La Nouvelle-Orléans. Il s'attend à entendre beaucoup parler des quarante autres lignes.",
+      "Carter's parchment lies beside a tall clock in New Orleans, and Etienne de Marigny cannot read a word of it. It says how one comes back.": "Le parchemin de Carter est posé près d'une haute horloge, à La Nouvelle-Orléans, et Etienne de Marigny n'en lit pas un mot. Il y est dit comment on revient.",
+      "A gentleman called on Etienne de Marigny in New Orleans, and could read the parchment. He had to be asked in. He kept his gloves on.": "Un monsieur s'est présenté chez Etienne de Marigny, à La Nouvelle-Orléans, et savait lire le parchemin. Il a bien fallu le faire entrer. Il a gardé ses gants.",
+      "Etienne de Marigny found his umbrella again, in the foot of the clock where he had lost it. It was wet.": "Etienne de Marigny a retrouvé son parapluie, dans le pied de l'horloge où il l'avait perdu. Il était mouillé.",
+    },
+    es: {
+      "Etienne de Marigny has put out two glasses beside his clock in New Orleans. He expects to hear a good deal about the other forty lines.": "Etienne de Marigny ha puesto dos copas junto a su reloj, en Nueva Orleans. Espera oír hablar mucho de los otros cuarenta renglones.",
+      "Carter's parchment lies beside a tall clock in New Orleans, and Etienne de Marigny cannot read a word of it. It says how one comes back.": "El pergamino de Carter está junto a un reloj muy alto, en Nueva Orleans, y Etienne de Marigny no sabe leer ni una palabra. Dice cómo se vuelve.",
+      "A gentleman called on Etienne de Marigny in New Orleans, and could read the parchment. He had to be asked in. He kept his gloves on.": "Un caballero se presentó en casa de Etienne de Marigny, en Nueva Orleans, y sabía leer el pergamino. Hubo que hacerlo pasar. No se quitó los guantes.",
+      "Etienne de Marigny found his umbrella again, in the foot of the clock where he had lost it. It was wet.": "Etienne de Marigny encontró su paraguas, en el pie del reloj donde lo había perdido. Estaba mojado.",
+    },
+  },
+  zebulon: {
+    de: {
+      "Old Zebulon Whateley sleeps without his boots now. When he stops in the middle of a story, somebody in Dunwich says, \"And what then, Zeb?\"": "Der alte Zebulon Whateley schläft jetzt ohne seine Stiefel. Wenn er mitten in einer Geschichte stecken bleibt, sagt jemand in Dunwich: „Und dann, Zeb?“",
+      "Nobody could wake old Zebulon Whateley. He lies at Dunwich in his boots, and holds his mouth shut with both hands.": "Niemand konnte den alten Zebulon Whateley wecken. Er liegt in Dunwich in seinen Stiefeln und hält sich mit beiden Händen den Mund zu.",
+      "There is a wood past the bridge at Dunwich now, and nobody remembers planting it. It stands all round the first house, up to the door.": "Hinter der Brücke in Dunwich steht jetzt ein Wald, und niemand weiß, wer ihn gepflanzt hat. Er steht rings um das erste Haus, bis an die Tür.",
+      "Old Zebulon Whateley woke up hungry, and without his pipe. Now and then he hums the first half of something, and stops, and waits.": "Der alte Zebulon Whateley wachte hungrig auf und ohne seine Pfeife. Hin und wieder summt er die erste Hälfte von etwas, hält inne und wartet.",
+    },
+    fr: {
+      "Old Zebulon Whateley sleeps without his boots now. When he stops in the middle of a story, somebody in Dunwich says, \"And what then, Zeb?\"": "Le vieux Zebulon Whateley dort sans ses bottes, à présent. Quand il s'arrête au milieu d'une histoire, quelqu'un à Dunwich dit : « Et alors, Zeb ? »",
+      "Nobody could wake old Zebulon Whateley. He lies at Dunwich in his boots, and holds his mouth shut with both hands.": "Personne n'a pu réveiller le vieux Zebulon Whateley. Il est couché à Dunwich avec ses bottes, et se tient la bouche fermée des deux mains.",
+      "There is a wood past the bridge at Dunwich now, and nobody remembers planting it. It stands all round the first house, up to the door.": "Il y a maintenant un bois après le pont, à Dunwich, et personne ne se rappelle l'avoir planté. Il entoure la première maison, jusqu'à la porte.",
+      "Old Zebulon Whateley woke up hungry, and without his pipe. Now and then he hums the first half of something, and stops, and waits.": "Le vieux Zebulon Whateley s'est réveillé affamé, et sans sa pipe. De temps en temps il fredonne la première moitié de quelque chose, s'arrête, et attend.",
+    },
+    es: {
+      "Old Zebulon Whateley sleeps without his boots now. When he stops in the middle of a story, somebody in Dunwich says, \"And what then, Zeb?\"": "El viejo Zebulon Whateley duerme ya sin las botas. Cuando se para en mitad de una historia, alguien en Dunwich dice: «¿Y luego qué, Zeb?»",
+      "Nobody could wake old Zebulon Whateley. He lies at Dunwich in his boots, and holds his mouth shut with both hands.": "Nadie pudo despertar al viejo Zebulon Whateley. Está acostado en Dunwich con las botas puestas, y se tapa la boca con las dos manos.",
+      "There is a wood past the bridge at Dunwich now, and nobody remembers planting it. It stands all round the first house, up to the door.": "Hay ahora un bosque pasado el puente, en Dunwich, y nadie recuerda haberlo plantado. Rodea la primera casa, hasta la puerta.",
+      "Old Zebulon Whateley woke up hungry, and without his pipe. Now and then he hums the first half of something, and stops, and waits.": "El viejo Zebulon Whateley se despertó con hambre, y sin la pipa. De vez en cuando tararea la primera mitad de algo, se para, y espera.",
+    },
+  },
 };

@@ -92,7 +92,7 @@ export function startAutosave(g: Game, store: SaveStore): void {
     }
     if (refused) return; // said once, until a save is written again
     refused = true;
-    g.events.emit('Notice', { text: t('n.saveFailed'), must: true });
+    g.events.emit('Notice', { text: t('n.saveFailed'), mark: 'quill', must: true });
   };
   flush = save;
   g.events.on('Rested', save);

@@ -15,7 +15,7 @@ npm run dev        # in the browser, at http://localhost:5173/
 npm run check      # typecheck and the tests (Vitest)
 npm run build      # a production build into dist/
 npm run desktop    # build, then open it in the desktop shell (Electron): what ships on Steam
-npm run icon       # write the icon, drawn in code, to build/icon.png for packaging
+npm run icon       # draw the desktop icons in build/ (ICO, ICNS and PNG)
 ```
 
 Routes for testing: `?fresh` (a new game, no title), `?arena` (the combat arena), `?bestiary` (every

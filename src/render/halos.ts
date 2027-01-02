@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { HDR } from '../data/fxTuning';
+import { BAYER_GLSL } from './shaders/displace';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
 import { TONE_GLSL } from './shaders/tone';
 import { SOFT_GLSL } from './softParticles';
@@ -50,6 +51,9 @@ varying vec2 vQ;
 varying vec3 vCol;
 varying vec2 vBall;
 ${SOFT_GLSL}
+#ifdef SIEVED
+${BAYER_GLSL}
+#endif
 #ifdef LIGHT
 ${TONE_GLSL}
 ${LIGHT_KEEP_GLSL}
@@ -60,6 +64,12 @@ void main() {
   float a = 1.0 - r;
   float glow = pow(a, 2.5) * 0.85 + pow(a, 6.0) * 0.35;
   if (uSoft > 0.0) glow *= clamp((sceneMetres() - vBall.x) / max(vBall.y * sqrt(1.0 - r * r), 0.001) + 1.0, 0.0, 1.0); // all of it before what stands no nearer than the light, none where that is nearer than the ball
+#ifdef SIEVED
+  // 2026-12-29: a haze of whole pixels, thinning by the picture's own sieve, each of them as bright as the next.
+  float peak = max(max(vCol.r, vCol.g), vCol.b);
+  if (glow * peak < bayerAt(gl_FragCoord.xy) * SIEVED) discard;
+  glow = SIEVED / peak;
+#endif
 #ifdef LIGHT
   vec3 lit = vCol * glow * ${HDR.emit.halo.toFixed(2)}; // 2026-12-12: a lamp's glow is brighter than what it lights, and keeps its own colour through the realm's grade (shaders/lightKeep.ts)
   gl_FragColor = vec4(keepWhole(vec3(0.0), lit, 0.0), 1.0);
@@ -96,8 +106,8 @@ export function halosIn(scene: THREE.Object3D): THREE.Mesh[] {
   return out;
 }
 
-/** `fog`: the share of the fog the halos fade by (1: as much as the world); `light`: these are the glow of lamps, fires and windows, brighter than white at their middle and proof against the realm's grade (worldLights.ts). */
-export function createHalos(capacity: number, fog: number, light = false): Halos {
+/** `fog`: the share of the fog the halos fade by (1: as much as the world); `light`: these are the glow of lamps, fires and windows, brighter than white at their middle and proof against the realm's grade (worldLights.ts); `sieved`: they are dithered, each pixel of theirs this bright or not there (foeLootViews.ts; 0: smooth). */
+export function createHalos(capacity: number, fog: number, light = false, sieved = 0): Halos {
   const geo = new THREE.InstancedBufferGeometry();
   geo.copy(new THREE.PlaneGeometry(1, 1) as unknown as THREE.InstancedBufferGeometry);
   const halo = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
@@ -108,7 +118,7 @@ export function createHalos(capacity: number, fog: number, light = false): Halos
   geo.setAttribute('aHaloColor', tint);
   geo.instanceCount = 0;
   const material = new THREE.ShaderMaterial({
-    defines: light ? { LIGHT: 1 } : {},
+    defines: { ...(light && { LIGHT: 1 }), ...(sieved > 0 && { SIEVED: sieved.toFixed(3) }) },
     uniforms: { uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uHaloFog: { value: fog }, uSpriteTints: worldUniforms.uSpriteTints, uGradeShare: worldUniforms.uGradeShare, uSoftDepth: { value: null }, uSoft: { value: 0 } },
     vertexShader: HALO_VERT,
     fragmentShader: HALO_FRAG,

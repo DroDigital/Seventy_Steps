@@ -10,13 +10,14 @@
  * its last choice, or the pad's right stick).
  */
 
-import { useDevice, onDeviceChange } from '../core/device';
+import { onDeviceChange, steered, useDevice } from '../core/device';
 import { PAD_BUTTON, padSwapped } from '../core/padMap';
 import { activePad, muteHeldPad, type PadReading } from '../core/pads';
 import { SERIF } from './hudKit';
 import { reducedMotion } from './menuFx';
 import { menuSound } from './menuSounds';
 import { CSS, frame, INK, STEP_EVENT, tabJustChanged } from './menuParts';
+import { createLight } from './menuLight';
 import { beside, type Way } from './menuSteps';
 import { installCursor, menuCursor } from './cursor';
 import { attachSkin, SKIN, type Skin } from './menuSkin';
@@ -235,6 +236,7 @@ const TAB_KEYS = new Map<string, 1 | -1>([['KeyQ', -1], ['PageUp', -1], ['KeyE',
 
 /** Keys: capture phase, so the game's own listeners never hear a key pressed in a menu. */
 function onKey(e: KeyboardEvent): void {
+  steered();
   const top = stack.at(-1);
   if (!top) return;
   useDevice('keys');
@@ -274,7 +276,10 @@ function pollPad(now: number): void {
   const [lx, ly] = [pad?.axes[0] ?? 0, pad?.axes[1] ?? 0];
   if (padSwapped() !== swapWas) [swapWas, prev] = [padSwapped(), new Set(down)]; // the A that turned the exchange on or off is still held, and now reads as the other button: it is not a press of it
   const edge = (i: number): boolean => down.has(i) && !prev.has(i);
-  if ([...down].some((i) => !prev.has(i)) || Math.abs(lx) > STICK || Math.abs(ly) > STICK) useDevice('pad');
+  if ([...down].some((i) => !prev.has(i)) || Math.abs(lx) > STICK || Math.abs(ly) > STICK) {
+    steered();
+    useDevice('pad');
+  }
   const top = stack.at(-1);
   top?.tend();
   if (top) {
@@ -304,57 +309,6 @@ function pollPad(now: number): void {
   if (lx > STICK) down.add(-2);
   prev = down;
   requestAnimationFrame(pollPad);
-}
-
-interface Light {
-  /** The chosen line's light goes to it (or out, where the line has its own). */
-  follow(): void;
-  /** The page has been drawn anew: the light stands where it stood, and goes on from there. */
-  renew(): void;
-  /** Once a frame while the screen is open: goes after a line that has moved of itself (a picture above it has come in, a font). */
-  tend(): void;
-}
-
-/**
- * The light under the chosen line (2026-12-23): one light a panel, that glides from line to line in the body they are in, and stays where it was
- * when a page is drawn again. A tab, a card and a small button light themselves.
- */
-function createLight(panel: HTMLElement): Light {
-  const light = document.createElement('i');
-  light.className = 'glide';
-  let home: HTMLElement | null = null;
-  let [under, stood]: [HTMLElement | null, string] = [null, '']; // the line it lies under, and where that stood
-  const where = (e: HTMLElement): string => `${e.offsetTop},${e.offsetLeft},${e.offsetWidth},${e.offsetHeight}`;
-  const lay = (): void => {
-    const on = document.activeElement as HTMLElement | null;
-    const line = on && panel.contains(on) ? (on.closest<HTMLElement>('[data-row]') ?? (on.matches('.tab,.tag,.quiet,.card,.tile,.rise') ? null : (on.closest<HTMLElement>('label') ?? (on.matches('button') ? on : null)))) : null;
-    under = line;
-    if (!line) return light.classList.remove('on');
-    stood = where(line);
-    const body = line.closest<HTMLElement>(`${BODIES}, .pause, [data-lit]`) ?? panel;
-    const [a, b] = [line.getBoundingClientRect(), body.getBoundingClientRect()];
-    const k = body.offsetWidth ? b.width / body.offsetWidth : 1; // the UI's scale: what is measured on the screen, in the layer's own pixels
-    if (!a.width || !k) return light.classList.remove('on');
-    const moved = home === body && light.parentElement === body && light.classList.contains('on');
-    if (light.parentElement !== body) body.prepend(light);
-    home = body;
-    const { m41: aside, m42: down } = new DOMMatrixReadOnly(getComputedStyle(line).transform); // (a line leans out a little as it is chosen, or is still coming in: the light lies where it rests)
-    if (!moved) light.style.transition = 'opacity .18s ease';
-    light.style.transform = `translate(${((a.left - b.left) / k - aside + body.scrollLeft - body.clientLeft).toFixed(1)}px,${((a.top - b.top) / k - down + body.scrollTop - body.clientTop).toFixed(1)}px)`;
-    light.style.width = `${(a.width / k).toFixed(1)}px`;
-    light.style.height = `${(a.height / k).toFixed(1)}px`;
-    light.className = `glide on${body.classList.contains('pause') || body.dataset.lit === 'mid' ? ' mid' : ''}${line.classList.contains('exit') ? ' ash' : ''}`;
-    if (!moved) requestAnimationFrame(() => (light.style.transition = ''));
-  };
-  return {
-    follow: lay,
-    renew() {
-      const was = light.style.cssText;
-      lay();
-      if (light.classList.contains('on') && was && !reducedMotion()) light.animate?.([{ opacity: 0.35 }, { opacity: 1 }], { duration: 160 });
-    },
-    tend: () => void (under?.isConnected && where(under) !== stood && lay()),
-  };
 }
 
 function startOnce(): void {
@@ -463,7 +417,7 @@ export function createScreen(z: number, backdrop = '#050508c8', panelCss?: strin
       panel.replaceChildren();
       page.build(panel);
       if (entry) skinned?.fit();
-      if (entry) light.renew();
+      if (entry) light.renew(same);
       if (entry && (!same || tabbed)) bring(panel, ghost, tabbed); // another page, or another tab: it comes in (round 38)
       if (change) skinned?.stir(); // (the mist drifts a little; it does not brighten)
       root.style.display = 'block';

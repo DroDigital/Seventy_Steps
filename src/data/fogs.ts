@@ -68,3 +68,18 @@ export function dungeonFogOf(region: string | null): FogDef {
   const m = lookOf(region).mist;
   return { ...DUNGEON_FOG, color: [m[0] * 0.35, m[1] * 0.35, m[2] * 0.35] };
 }
+
+/**
+ * A dungeon's threshold (2026-12-30, asked: "Upon entering a dungeon, the fog immediately dissipates"): the mist of the land and the mist of a room are
+ * each where they are, and meet at the door (world/openings.ts, render/roofMap.ts, shaders/fog.ts). Metres.
+ */
+export const THRESHOLD = {
+  spill: 22, // how far within a doorway the open air's mist has given way to the room's own: it lies in the hall one comes into as it was seen from the road, and thins toward the far wall and through its doors (at 9 it was gone at the third step)
+  pour: [0.7, 2], // the metres over a room's floor between which what has come in of the land's tall banks gives out: they stand higher than a house out of doors
+  sight: 30, // from a doorway, how far within the land outside goes on being lit as it is (the moon's shadows, its shafts in the mist)
+  tide: 0.08, // deep under a roof, the share of the open air's cold tide (the current about the feet) that lies on the floor: a breath of it (at 0.35 it hid the far floor of every room in the dark)
+  cells: 256, // a side of the map of the roofs about the investigator...
+  cell: 0.5, // ...metres to a cell...
+  step: 10, // ...and how far they go before it is laid again
+  wall: 0.75, // how far past a room's own ground its roof counts: the thickness of its walls, so no mist of the land's stands along their inner side
+};

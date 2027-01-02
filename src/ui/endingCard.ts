@@ -27,15 +27,13 @@ import { placesOf } from '../world/namedPlaces';
 import type { Music } from '../render/audio/music';
 import { inPlaceOfSave } from './autosave';
 import { creditsPage } from './credits';
+import { NEW_GAME_FLAG } from './entry';
 import { ENDING_SIGNS } from './endingSigns';
 import { personIcon } from './leafArt';
 import { button, createScreen, heading, type Page } from './menuKit';
 import { box, fades, title } from './menuParts';
 import { nightNote } from './nightOffer';
 import { SIGNS } from './signs';
-
-/** Set before a reload: the page opens straight into a new game with its opening (main.ts). */
-export const NEW_GAME_FLAG = 'lovecraft-souls-like/new-game';
 
 export interface EndingCard {
   readonly open: boolean;

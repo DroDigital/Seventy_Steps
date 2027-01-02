@@ -37,6 +37,7 @@ export const IMPACT = {
   weight: { base: 0.5, damage: 0.35, full: 50, heavy: 0.2, stagger: 0.1, riposte: 0.25, kill: 0.3, keen: 0.25, most: 1.4 }, // a blow's weight: where it starts, what its damage adds (up to `full` of it), what each kind of blow adds; never past `most`
   big: 0.9, // metres of body radius from which a foe is big: a kill of one booms
   sparks: [6, 18] as const, // fewest and most sparks a blow throws, by its weight
+  smoke: 5, // puffs from a wound that silver burns
   chunks: [2, 7] as const, // and the ichor it flings
   kick: { push: 0.14, shake: 0.025, seconds: 0.22 }, // the camera's: metres it is pushed toward the blow at a weight of 1, how much it is shaken, and how long it takes to settle
   finisher: 3, // frames more hitstop for a blow that kills or lands as a riposte
@@ -97,7 +98,7 @@ export const LANTERN_SHADOW = {
   notch: (10 * Math.PI) / 180, // radians the map's aim steps by, and...
   hold: (17 * Math.PI) / 180, // ...how far the look must go from the aim held before it steps (round 35: so the shadows' edges do not crawl)
   near: 0.35,
-  reach: 2, // how far past the lantern's own range the map looks
+  reach: 2.5, // how far past the lantern's own range the map looks (sanctuary oil's light goes farthest, and a lens carries it farther yet: 10.8 m)
   height: 1.25, // above the investigator's feet that the map is drawn from: their chest, which is never inside a wall
   strength: 0.92, // the share of the lantern's light a shadow takes away (the rest leaks round: a wall is not black)
   bias: 0.012, // metres a surface is held from its own shadow (shaders/softShadow.ts: it is read along the surface, so it needs no more)
@@ -126,16 +127,27 @@ export const LAMP_SHADOWS = {
   edge: [1.1, 0.14], // a shadow's edge: texels at the least, the share of half a face at the most
   broad: { torch: 0.07, lamp: 0.06, fire: 0.16, window: 0.24, great: 0.34 }, // the half of a flame's breadth, metres: how soon the edge of a shadow goes soft behind what throws it
   fade: 0.35, // seconds a lamp's shadow takes to come in, and to go
-  budget: 9, // faces drawn in a frame, at the least a whole lamp's
-  every: [2, 4], // frames between one lamp's drawings: the nearest two, and the rest
+  budget: 9, // faces drawn in a frame of what stands, at the least a whole lamp's (what moves is laid over them in every frame: CASTER_MOTION)
+  every: [2, 4], // frames between one lamp's drawings of what stands, whose flame sways and whose signs swing: the nearest two, and the rest
   rooms: 1.15, // what a lamp, a torch, a fire and the investigator's lantern give under a room's roof, against what they gave (2026-12-28: the corners' dark and what now stands in the light took about a tenth of a room, and only the horrors' halls, which take none of this, were to grow darker: what is lit is as bright as it was, what is hidden is dark)
+};
+
+/**
+ * What casts, told apart by whether it stands or moves (render/casterMotion.ts; 2026-12-30): what stands is kept in the lamps' maps from frame to
+ * frame, what moves is laid over them in each.
+ */
+export const CASTER_MOTION = {
+  slack: 0.002, // metres a thing may stir and still stand: less than any map can tell
+  settle: 30, // frames it must lie still before it is taken for standing...
+  both: 90, // ...and frames more it is laid over the maps as well, till each of them has been drawn with it
+  crowd: 256, // the most things drawn as one mesh whose whereabouts are looked up, one by one (more: they are taken to be anywhere)
 };
 
 /** The moon's shadows (round 34, render/moonShadow.ts): one depth map drawn from the moon over the investigator. Lengths in metres. */
 export const SHADOW = {
   size: 1536, // texels a side: with `range`, a texel is 4.4 cm (round 54: it was 1024 and 6.6 cm, which a house's foot and a trunk's are within)
   range: 34, // half the width of ground the map covers about the investigator (the shadows fade out toward its edge)
-  depth: 160, // how far the map looks along the moon's rays, about the investigator
+  depth: 300, // how far the map looks along the moon's rays, about the investigator (2026-12-31: it was 160, under a high moon; at eleven degrees a hill 25 m high shades the ground 130 m from it)
   strength: 0.94, // the share of the moon's light a shadow takes away (the rest is the sky's, and what the land gives back)
   bias: 0.035, // metres a surface is held from its own shadow, more where it turns from the moon (round 54: 0.07, which left a hand's breadth of lit ground, a gap, under a wall's foot)
   offset: 0.06, // metres a point is pushed off its surface along the normal before it is looked up (round 54: 0.12)
@@ -225,7 +237,7 @@ export const PARTICLE_SOFT = 0.45;
 export const LIGHTING = {
   ao: { strength: 0.98, direct: 0.86, power: 2.1, radius: 2.4, reach: 60 }, // the dark where things meet (2026-12-27: render/grounding.ts; it was 0.85 over 0.75 m, and one part in a hundred of the picture; the day after, from 0.95, 0.62 and 1.5, at which boots and headstones still stood a little loose at the game's own size): the share of the light from all round that a point shut in on every side loses, and of a light's own; the power that deepens it; metres it looks about; metres from the lens it is gone by
   gi: { strength: 1.1 }, // how much of its own light what stands near gives back to a point it rises over
-  sheenMirror: { strength: 0.55, reach: 14, depth: 0.9, ripple: 0.025 }, // round 113, wet ground mirrors what stands over it: the most it shows, metres the mirrored ray is followed, metres deep a thing is taken to be, how much the rain ripples it
+  sheenMirror: { strength: 0.55, reach: 14, depth: 0.9, ripple: 0.006 }, // round 113, wet ground mirrors what stands over it: the most it shows, metres the mirrored ray is followed, metres deep a thing is taken to be, how much the wind ripples it (2026-12-31: 0.025, for the rain, whose rings are drawn in it now)
   contact: { strength: 0.92, reach: 0.7, lamps: 1.1, depth: 0.32, far: 48 }, // the shadow at a thing's foot (round 113; 2026-12-27: from every light, not the moon and the lantern alone): the share of a light a point loses at most to what stands across its way to it; metres the way is followed to the moon and the lantern, and to a lamp or a great light; metres deep a thing is taken to be; metres from the lens it is gone by
   bloom: { strength: 0.55, from: 0.8, knee: 0.7, wide: 0.62 }, // what shines bleeds into what is about it (2026-12-12: gathered from the scene's true brightness over five scales, render/bloom.ts; it was twelve taps in two rings from 0.58, which took a pale lit wall for a light): the strength, the brightness it begins at, how soft the start is, the share each wider scale keeps of the one within it
   vignette: 0.42, // how much the picture's corners darken, so the eye is kept toward the middle
@@ -307,6 +319,7 @@ export const MATERIAL = {
     bark: [0.1, 14, 0.2],
     clapboard: [0.12, 16, 0.1], // old paint
     panel: [0.14, 18, 0.2],
+    joinery: [0.2, 16, 0.15], // a door's paint, or its wood rubbed smooth
     shingle: [0.2, 20, 0], // slate under the moon
     tile: [0.22, 30, 0],
     parquet: [0.2, 24, 0.2],
@@ -334,7 +347,7 @@ export const MATERIAL = {
   woven: [0, 0, 0] as const, // carpets, canvas, hangings: none, nor (their tightness is 0) the streak a lamp throws over a floor (2026-12-28: a carpet shone as damp flags do)
   // weathering by what a face is made of: rain's streaks down what stands upright, moss on its ledges
   grime: {
-    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], boards: [0.8, 0.25],
+    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], boards: [0.8, 0.25], joinery: [0.5, 0.08],
     hewn: [0.7, 0.55], rubble: [0.7, 0.6], basalt: [0.6, 0.35], elder: [0.7, 0.4], frieze: [0.6, 0.35], onyx: [0.3, 0.15], drowned: [0.5, 0.6], wrack: [0.3, 0.6], marble: [0.5, 0.25], starstone: [0.35, 0.35], bone: [0.5, 0.2],
     bark: [0.6, 0.2], plaster: [0.9, 0],
   } as Readonly<Record<string, readonly [number, number]>>,
@@ -554,7 +567,7 @@ export const CAST = {
   turn: 0.3, // how far across the light (the cosine of the angle to the camera's right) the cut-out is turned about
   merge: 0.97, // over that turn the picture's cut rises to this opacity at the middle of it, where a texel is kept only if the picture and its mirror both have it: the shadow narrows to the shape they share and widens again as the picture or its mirror returns, and never swaps one for the other at once
   reach: 48, // metres from the investigator at which a foe casts none: the corners of the moon's map (34 m about it, a square) are 48 m off; but see `longest`
-  longest: 2.6, // the longest a shadow is, in the heights of the sheet that casts it (the lowest moon of the night, 21 degrees, 1 / tan): added to `reach`, so that no shadow that could reach the map is dropped with its body
+  longest: 5.2, // the longest a shadow is, in the heights of the sheet that casts it (the lowest moon of the night, 11 degrees, 1 / tan: data/moonlight.ts): added to `reach`, so that no shadow that could reach the map is dropped with its body
   least: 0.4, // the least opacity of a picture that casts: a shimmer in the air (an invisible stalker) casts none
   keep: 0.05, // the share of a picture left, below which it casts none (a creature dying)
   loom: { base: 0.15, size: 0.4, from: 3, to: 12, deep: 0.28, wide: 0.5 }, // how much larger its shadow is than the body: every foe's by `base`; by `size` more for a body 3 to 12 metres tall; by `deep` more for a horror in the last phase of its fight; and `wide` the share of that it is broader by

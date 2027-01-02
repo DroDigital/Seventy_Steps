@@ -13,6 +13,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/ui/endingSigns.ts', decl: 'ENDING_SIGNS', shape: 'properties', keep: () => false }, // the endings, which the demo does not reach
   { file: 'src/ui/hints.ts', decl: 'BOSS_HINTS', shape: 'properties', keep: bosses },
   { file: 'src/ui/leafArt.ts', decl: 'ERRAND_SIGN', shape: 'properties', keep: (id) => kept('errands')(id) || kept('placeThings')(id) },
+  { file: 'src/ui/journeys.ts', decl: 'GATE_CALLED', shape: 'properties', keep: kept('gates') }, // what the dark calls a gate, where the map has another name for it
 ];
 
 export const rest: readonly string[] = [];

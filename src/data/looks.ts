@@ -27,6 +27,7 @@ export interface LookDef {
   lamp?: Hex; // 2026-12-12: what its street lamps' light is multiplied by (white: the lamps as they are made, data/playTuning.ts LIGHTS)...
   pane?: Hex; // ...and its lit windows'
   leaf?: readonly [Hex, number]; // the light its leaves and grass give of themselves: its colour and how much (the Dreamlands' luminous growth; shaders/world.ts FOLIAGE)
+  fill?: number; // 2026-12-31: how much of the moon's light the sky and the land throw back from all round, × every realm's (data/moonlight.ts MOON_KEY.fill): snow throws nearly all of it, and lies blue in the shadow
   lens?: number; // 0..1: how far the lens itself is wrong here, with no mind failing (the Outer Dark; render/realmLens.ts)
   tones?: readonly Hex[]; // 2026-12-23: what the land itself is in this light, as the grade leaves it, for a realm that is all of one matter: the palette's own for it (render/realmPalette.ts `TONES`: as many at the most)
 }
@@ -46,6 +47,7 @@ export interface Look {
   glow: number;
   lamp: Vec3; // what the realm's street lamps' light and halo are multiplied by, and its lit windows' (render/lampTint.ts)
   pane: Vec3;
+  fill: number; // how much of the moon's light comes from all round, × every realm's
   lens: number; // how far the lens is wrong here (render/realmLens.ts)
   leaf: Vec3; // the light its leaves give of themselves, colour × amount (black: none)
   tones: readonly Vec3[];
@@ -76,6 +78,7 @@ export function look(d: LookDef): Look {
     glow: d.glow ?? 1,
     lamp: hex(d.lamp ?? '#ffffff'),
     pane: hex(d.pane ?? '#ffffff'),
+    fill: d.fill ?? 1,
     lens: d.lens ?? 0,
     leaf: d.leaf ? scale(hex(d.leaf[0]), d.leaf[1]) : [0, 0, 0],
     tones: (d.tones ?? []).map(hex),
@@ -116,7 +119,7 @@ export const LOOKS: Record<string, Look> = {
   // The Mountains of Madness: ice and a hard white light, lavender in the shadow.
   mountains: look({
     grade: ['#10163a', '#4a58a8', '#a0d4e8', '#ffffff'], native: 0.55, accents: ['#8ad0e8', '#9c8cc8'], mist: '#a8c8e6',
-    sky: ['#a8cce8', '#18305a'], ambient: ['#88a8d8', 0.5], moon: ['#d8ecff', 0.95], far: '#26406a', glow: 1.3,
+    sky: ['#a8cce8', '#18305a'], ambient: ['#88a8d8', 0.5], moon: ['#d8ecff', 0.95], far: '#26406a', glow: 1.3, fill: 3.8,
     tones: [ // snow under the moon, in the mist and by the lantern
       '#182130', '#29323c', '#263448', '#273651', '#2f3d4c', '#33465a', '#3f4a54', '#3a5167', '#4a5b6c', '#5e6874', '#5a697b', '#566b83',
       '#6a727d', '#5c7690', '#6b7c8f', '#66819c', '#678ca9', '#858f9c', '#8695a8', '#83a3c0', '#9ba7b6', '#83afd2', '#aebfd2', '#9bd1f7',
@@ -156,7 +159,7 @@ export const LOOKS: Record<string, Look> = {
   // The Cloud Summit: a sea of cloud lit gold under a pale moon, a bruise-black sky above (the Other Gods, on Hatheg-Kla's peak taken up out of the earth).
   cloud_summit: look({
     grade: ['#100e04', '#58461a', '#c7b447', '#f9f1a3'], native: 0.56, accents: ['#e8c868', '#7c8ca0'], mist: '#b8aa88',
-    sky: ['#e0c890', '#101420'], ambient: ['#c0b090', 0.56], moon: ['#fff0c8', 1.1], far: '#2c2a3a', glow: 1.4, lens: 0.3,
+    sky: ['#e0c890', '#101420'], ambient: ['#c0b090', 0.56], moon: ['#fff0c8', 1.1], far: '#2c2a3a', glow: 1.4, lens: 0.3, fill: 1.5,
     tones: [ // snow under a gold sky and a green one
       '#605f52', '#5b6454', '#6d6b5d', '#746d55', '#65725f', '#7e7c6c', '#788772', '#8e907b', '#928c7b', '#978f75', '#949479', '#8a9c85',
       '#9a9484', '#a19983', '#9da082', '#99a78d', '#bbb49c', '#b2ba9f', '#b9b2a2', '#c5ccb0', '#cec5af', '#e1dac4', '#dde1c5', '#ebe5cf',

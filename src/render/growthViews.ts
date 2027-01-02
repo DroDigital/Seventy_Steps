@@ -35,6 +35,7 @@ export interface GrownFrame {
   speed: number; // m/s, over the ground
   kneel: number;
   sunk: number; // metres he is down in the snow
+  rests: boolean; // he is only being pictured at rest, with the clock run on (actorViews.ts `atRest`): they hang still, and nothing of it comes or goes
 }
 
 /** Which of them come out of his left sleeve, and which hang under him when he rides. */
@@ -59,6 +60,8 @@ export interface GrowthView {
   bend(f: Figure, footing: Footing | undefined, now: GrownFrame): void;
   follow(f: Figure, now: GrownFrame): void;
   end(): void;
+  /** What is drawn of them this frame: part of him, wherever he is pictured by himself. */
+  meshes(): readonly THREE.Object3D[];
 }
 
 export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
@@ -180,7 +183,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
     },
     follow(f, now) {
       played = g;
-      const n = stepGrowth(g, now.halted ? 0 : now.dt);
+      const n = stepGrowth(g, now.halted || now.rests ? 0 : now.dt);
       if (!wanted()) return;
       if (!asked) {
         asked = true;
@@ -235,5 +238,6 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
       if (!drawn) growth?.hide();
       drawn = false;
     },
+    meshes: () => growth?.meshes ?? [],
   };
 }

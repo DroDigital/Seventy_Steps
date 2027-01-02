@@ -74,11 +74,16 @@ export function foamLace(n: number, seed: number): Float32Array {
 }
 
 let made: THREE.DataTexture | undefined;
+let ahead: Uint8Array | undefined;
+
+/** The tile as it was made off the page's thread (render/madeAhead.ts), kept unless it was wanted before it came. */
+export const keepWaves = (tile: Uint8Array): void => void (ahead = tile);
 
 /** The tile as every water's shader reads it, made once. */
 export function wavesTexture(): THREE.DataTexture {
   if (made) return made;
-  made = new THREE.DataTexture(wavesTile(), WAVES_MAP.size, WAVES_MAP.size, THREE.RGBAFormat);
+  made = new THREE.DataTexture(ahead ?? wavesTile(), WAVES_MAP.size, WAVES_MAP.size, THREE.RGBAFormat);
+  ahead = undefined;
   made.wrapS = made.wrapT = THREE.RepeatWrapping;
   made.magFilter = THREE.LinearFilter;
   made.minFilter = THREE.LinearMipmapLinearFilter;

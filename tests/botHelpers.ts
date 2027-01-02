@@ -28,6 +28,7 @@ import { worldLayout } from '../src/world/placements';
 /** How the bot plays. Balance runs use the player's expected build; invariant audits default to legal maximum Might and reinforcement. */
 export interface BotStyle {
   cycle?: number;
+  spares?: number; // spare rounds it starts with (GUN.carry, unless said)
   resources?: boolean; // real health, healing, ammunition and death, with no periodic refills
   reagentMax?: number;
   seed?: number;
@@ -144,7 +145,7 @@ export function driveBot(g: Game, boss: Entity, frames: number, stopAtHit = fals
     me.hp = me.max;
     g.player.reagent = g.player.reagentMax = style.reagentMax ?? REAGENT.maxDoses;
     g.player.gun = style.gun ?? GUN.level.max;
-    g.player.rounds = GUN.carry;
+    g.player.rounds = style.spares ?? GUN.carry;
   } else me.hp = me.max = 1e7;
   const brain = c.brain.get(boss);
   if (brain) Object.assign(brain, { state: 'engage', target: g.player.id, cooldown: 0 });

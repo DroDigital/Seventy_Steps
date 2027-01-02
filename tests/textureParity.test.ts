@@ -33,6 +33,7 @@ const RGB: Record<TextureKind, string> = {
   // (2026-12-23: and all that is built, stone to flesh above, drawn anew, render/textureBuilt.ts, with what one place alone is built of, texturePlaces.ts)
   rubble: '41e69b047a4c10a4', basalt: 'a952136c3ae8f649', octa: 'dab1712d40cc2445', elder: 'f84382ffd1b40e4b', frieze: '1f18c57313f13207', onyx: '8a882fb258729358', drowned: 'ae96cf2bb47cd6a2', obsidian: '37daa4f530b29b88', mycel: '45ddbb91d1f45d8a', paper: 'd1bd57ad06f1fabf', boards: '28dc1b450e2397a3', marble: '0c67aeaa491022de', tomette: '1d9814a7d14089a8', encaustic: '2f02c128440f5d09', mosaic: '9e957569ef4e9f97', starstone: 'aa4ae8c20526a5ec', hewn: '8565479b564688b3', bone: '337139da15086be8',
   rosette: 'ccaf9d291e8a87ae', keyed: 'c8c44cac70f43bad', wrack: '4e1217cc8a4118c3',
+  joinery: '18b6858d5d581495', // (2026-12-31: what a door is made of)
 };
 
 /** And the whole RGBA of the kinds whose alpha holds the parallax's height (render/relief.ts packHeight), which stays as it was. */

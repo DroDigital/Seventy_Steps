@@ -19,9 +19,6 @@ export const MIND_EARS = Object.freeze({
   ring: {
     from: 0.3, // stress: sanity 70, the Uneasy line
     ceiling: db(-46), // the most it is, at the end of madness (a whisper's take peaks twenty dB over it)
-    hz: 4150,
-    beat: 3, // Hz: the second sine is this far above
-    mix: [0.67, 0.33] as readonly [number, number], // the two sines' shares of it (they sum to one: it never passes the ceiling)
     rise: 3, // seconds it takes to creep in, ...
     fall: 0.5, // ...and to leave (a menu, a cutscene)
     /** A blow taken, by its share of the investigator's greatest health, rings the ears: `add` more than the ceiling, dying away over `decay` seconds, never more than once in `gap`. */

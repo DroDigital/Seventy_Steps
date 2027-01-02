@@ -29,4 +29,4 @@ it.skipIf(!chrome && !process.env.CI)('the shader shows a colour as the very ste
   } finally {
     await browser.close();
   }
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)

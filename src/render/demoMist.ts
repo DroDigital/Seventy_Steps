@@ -64,7 +64,7 @@ export function createDemoMist(scene: THREE.Scene): DemoMist {
   const height = 'vUv.y * (1.0 + 0.4 * noise(vec3((vWorld.x + vWorld.z) * 0.04, uTime * 0.05, 3.0)))'; // a ragged crown, rising and falling along it
   const far = `vUv.x * (1.0 - smoothstep(${NEAR.toFixed(1)}, ${FAR.toFixed(1)}, distance(vWorld.xz, cameraPosition.xz)))`; // (uv.x: its open ends feathered)
   const lit = (m: THREE.ShaderMaterial): THREE.ShaderMaterial => {
-    Object.assign(m.uniforms, { uAmbient: worldUniforms.uAmbient, uLightColor: worldUniforms.uLightColor }); // the world's own, as day turns to night
+    Object.assign(m.uniforms, { uAmbient: worldUniforms.uAmbient, uLightColor: worldUniforms.uLightColor, uMoonRound: worldUniforms.uMoonRound }); // the world's own, as day turns to night
     return m;
   };
   const material = lit(fogMaterial(FOG_THEMES.grey, { x: 0, y: 0, z: 0 }, 0, HEIGHT, fogFrag({ height, far, lit: true })));

@@ -23,16 +23,16 @@ uniform float uSoft; // the radius of the softening, in picture pixels; 0: none
 void main() {
   vec2 texel = gl_FragCoord.xy * uSrc / uOut; // where this screen pixel's middle falls on the picture, in its pixels
   if (uSoft > 0.0) {
-    vec3 sum = texture(tPicture, texel / uSrc).rgb * 2.0;
+    vec4 sum = texture(tPicture, texel / uSrc) * 2.0; // (with its alpha: as a journey is made the world is clear where it does not stand, render/passage.ts)
     float weight = 2.0;
     for (int i = 0; i < 24; i++) { // (a golden spiral: even over the disc, and no two on a line)
       float k = sqrt((float(i) + 0.5) / 24.0);
       float a = float(i) * 2.399963;
       float w = 1.0 - 0.7 * k * k;
-      sum += texture(tPicture, (texel + vec2(cos(a), sin(a)) * k * uSoft) / uSrc).rgb * w;
+      sum += texture(tPicture, (texel + vec2(cos(a), sin(a)) * k * uSoft) / uSrc) * w;
       weight += w;
     }
-    gl_FragColor = vec4(sum / weight, 1.0);
+    gl_FragColor = sum / weight;
     return;
   }
   if (uEven < 0.5) {

@@ -9,8 +9,8 @@ export interface Slicer {
   cancel(key: number): void;
   has(key: number): boolean;
   readonly pending: number;
-  /** Runs steps until `budgetMs` has passed (a step already started finishes); returns how many ran. */
-  run(budgetMs: number): number;
+  /** Runs steps until `budgetMs` has passed (a step already started finishes), the jobs of `first` before any other; returns how many ran. */
+  run(budgetMs: number, first?: readonly number[]): number;
   /** Runs one job to its end now, outside the budget (for work that cannot wait). */
   finish(key: number): void;
 }
@@ -24,13 +24,13 @@ export function createSlicer(now: () => number): Slicer {
     get pending() {
       return jobs.size;
     },
-    run(budgetMs) {
+    run(budgetMs, first = []) {
       const start = now();
       let steps = 0;
       while (jobs.size > 0 && now() - start < budgetMs) {
-        const [key, job] = jobs.entries().next().value!;
+        const key = first.find((k) => jobs.has(k)) ?? jobs.keys().next().value!;
         steps++;
-        if (job.next().done) jobs.delete(key);
+        if (jobs.get(key)!.next().done) jobs.delete(key);
       }
       return steps;
     },

@@ -15,16 +15,35 @@ const DIRS: readonly (readonly [number, number])[] = [[1, 0], [-1, 0], [0, 1], [
 export function walkOut(blocked: (x: number, z: number) => boolean, x: number, z: number, reach = ESCAPE_REACH, step = ESCAPE_STEP): { out: boolean; cells: number } {
   const key = (i: number, j: number): number => i * 100003 + j;
   const seen = new Set<number>([key(0, 0)]);
-  const stack: [number, number][] = [[0, 0]];
+  const stack = [0, 0]; // i and j of each cell to be looked about from, one after the other
+  const ni = [0, 0, 0, 0, 0, 0, 0, 0]; // the cells next to one...
+  const nj = [0, 0, 0, 0, 0, 0, 0, 0];
+  const far = [0, 0, 0, 0, 0, 0, 0, 0]; // ...and how far each lies from the first, squared
   while (stack.length) {
-    const [i, j] = stack.pop()!;
+    const j = stack.pop()!;
+    const i = stack.pop()!;
     if (Math.hypot(i, j) * step >= reach) return { out: true, cells: seen.size };
-    const next: [number, number][] = [];
-    for (const [a, b] of DIRS) if (!seen.has(key(i + a, j + b))) next.push([i + a, j + b]);
-    next.sort((p, q) => Math.hypot(p[0], p[1]) - Math.hypot(q[0], q[1])); // the farthest is pushed last, and so tried first
-    for (const [a, b] of next) {
-      seen.add(key(a, b));
-      if (!blocked(x + a * step, z + b * step)) stack.push([a, b]);
+    let n = 0;
+    for (const [a, b] of DIRS) {
+      const p = i + a;
+      const q = j + b;
+      if (seen.has(key(p, q))) continue;
+      const d = p * p + q * q;
+      let k = n++;
+      for (; k > 0 && far[k - 1]! > d; k--) { // the farthest comes last, and so is tried first
+        ni[k] = ni[k - 1]!;
+        nj[k] = nj[k - 1]!;
+        far[k] = far[k - 1]!;
+      }
+      ni[k] = p;
+      nj[k] = q;
+      far[k] = d;
+    }
+    for (let k = 0; k < n; k++) {
+      const p = ni[k]!;
+      const q = nj[k]!;
+      seen.add(key(p, q));
+      if (!blocked(x + p * step, z + q * step)) stack.push(p, q);
     }
   }
   return { out: false, cells: seen.size };

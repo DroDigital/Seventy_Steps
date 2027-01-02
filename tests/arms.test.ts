@@ -55,7 +55,7 @@ describe('arms (data/weapons.ts, systems/arms.ts)', () => {
     place(g, g.player.id, t.at.x, t.at.z, 0);
     steps(g, 2);
     expect(g.player.arms).toContain('razor');
-    expect(notices.some((n) => n.startsWith('STRAIGHT RAZOR'))).toBe(true);
+    expect(notices.some((n) => n.startsWith('Straight Razor'))).toBe(true);
     equip(g, 'razor');
     const loaded = createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! });
     expect(loaded.player.arms).toEqual(['cane', 'razor']);

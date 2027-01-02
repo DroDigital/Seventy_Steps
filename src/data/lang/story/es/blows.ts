@@ -62,7 +62,7 @@ export const ES_BLOWS: StoryTable = {
     "It beats its wings and sweeps low and far. Roll aside at the very last.": "Bate las alas y se lanza bajo y lejos. Rueda a un lado en el último instante.",
     "Its web-wings whir it up past any blade's reach, and it drops on you. A shot brings it down; else roll as it falls.": "Sus alas membranosas lo alzan fuera del alcance de toda hoja y cae sobre ti. Un disparo lo derriba; si no, rueda cuando caiga.",
     "Claw, claw, and the jaws. Guard the claws; roll the bite.": "Garra, garra, y las fauces. Bloquea las garras; rueda el mordisco.",
-    "The baying of a great hound carries far, and takes the mind. Steady yourself; it cannot reach you through it.": "El aullido de un gran sabueso llega lejos, y se lleva la mente. Serénate; no puede alcanzarte a través de él.",
+    "The baying of a great hound takes the mind. Steady yourself with Laudanum: while it holds, no baying reaches you.": "El aullido de un gran sabueso se lleva la mente. Serénate con láudano: mientras dure su efecto, ningún aullido te alcanza.",
   },
   the_unnamable: {
     "It has no shape, and its grasp is wide. Roll away early; the guard is nothing to it.": "No tiene forma, y su agarre es amplio. Rueda lejos pronto; la guardia no es nada para él.",

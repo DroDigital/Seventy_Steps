@@ -5,6 +5,7 @@
  */
 
 import * as THREE from 'three';
+import { still } from '../core/jobs';
 import { thingsOf } from '../data/personThings';
 import { part, partMaterial, type Figure } from './figures';
 import { parseModel, type CreatureModel } from './models/modelFormat';
@@ -41,7 +42,9 @@ async function fetchThing(id: string): Promise<void> {
   try {
     const response = await fetch(`${import.meta.env.BASE_URL}people/things/${id}.s7m`);
     if (!response.ok) throw Error(String(response.status));
-    const model = parseModel(await response.arrayBuffer());
+    const bytes = await response.arrayBuffer();
+    await still();
+    const model = parseModel(bytes);
     if (model.id !== id || model.plan !== 'thing' || !model.lods[0]?.tris) throw Error('Expected one thing in its picture');
     here.set(id, model);
     void readPicture(id);

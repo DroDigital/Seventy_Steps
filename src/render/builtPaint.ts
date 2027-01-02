@@ -5,8 +5,8 @@
  * run from a corner, water that ran down it, moss in its joints, lichen, soot. Colour and height are laid at once, so what the lantern sees sunk is
  * what is drawn sunk. No light is painted in from a side (render/groundPaint.ts `settle` only darkens what lies under what is about it).
  *
- * A material is painted once (`builtFace`), whatever seeds it is asked for with: another seed starts the one painting in another place. So all of
- * them are made ahead in the thread the grounds are (render/groundWorker.ts), and no wall waits. Everything wraps about the tile. Pure: no Three.js.
+ * A material is painted once (`builtFace`), whatever seeds it is asked for with: another seed starts the one painting in another place. All of
+ * them are made ahead, off the page's own thread (render/madeAhead.ts), and no wall waits. Everything wraps about the tile. Pure: no Three.js.
  */
 
 import { fbm } from '../core/noise';
@@ -21,7 +21,7 @@ export const TAU = Math.PI * 2;
 /** A material's colour and its form, from the one tile painted for it. */
 export interface Face { texel: TexelFn; form: (u: number, v: number, seed: number) => number }
 
-const PAINTING = 1; // the seed every built material is painted with, as the terrain's grounds are (render/groundWarm.ts)
+const PAINTING = 1; // the seed every built material is painted with, as the terrain's grounds are (render/wornSurfaces.ts)
 const HOME: ReadonlySet<number> = new Set([1, 8]); // these start it at its own corner: 8 is the sites' (render/siteMaterials.ts SITE_SEED), whose floors' inlays are laid on its joints
 /** Where a seed starts a painting, in texels across and up it. */
 export function startOf(seed: number): readonly [x: number, y: number] {
