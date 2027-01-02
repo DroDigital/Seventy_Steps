@@ -209,11 +209,24 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
 2. **Held.** The rest of the blow's damage comes in two or three hurts as it worries, throttles, crushes or feeds, each seen coming in its body. Every press of light, heavy, roll, guard or
    parry is a wrench at the grip; holding roll wrenches by itself, more slowly, for whoever cannot hammer buttons. A lesser enemy's grip breaks after eight, a greater one's eleven, a
    boss's twelve. The buttons, and how far the grip is worked loose, stand in the middle column while it lasts (`src/ui/holdSign.ts`). Nobody else's blow lands on him while he is held.
-3. **Out.** Torn free, he drives off it and it reels back from him, open to a blow (a boss only recovers). Let go at the end, he is flung, dropped or spat out as the blow has it, and rises
-   from the ground. From either, nothing touches him until he stands and may act.
+3. **Out.** Torn free, he drives off it and it reels back from him, open to a blow (a boss only recovers). Let go at the end, he is flung, dropped or spat out as the blow has it, clear of the body that held him
+   (from under one that had him pinned he is flung free first), and rises from the ground facing it. From either, nothing touches him until he stands and may act.
 - In all, a grab held to its end costs a quarter more than it did, and one torn free at once costs little more than half. A boss's costs two fifths more held to its end, and most of that in
   its first second and a half: while it has him it strikes nobody, so a gentle grip was a rest for whoever never dodges, and he won one fight in six by it (2027-01-02). It bites harder now and is
   sooner over; whoever wrenches free at once pays as much as the blow cost before there were holds.
+- **A grab is rare, and never comes one upon another** (2027-01-02, the author: "Make sure the grabs don't happen frequently, because it will be frustrating especially in larger groups when every enemy does their grab once after
+  another..."; `src/systems/grabTurns.ts`, `GRASP`). Whoever has tried one waits 24 to 38 seconds before the next (a horror 18 to 28), and after one that held, 50 to 75 (34 to 50). All who fight him share one clock, and it runs
+  the longer the more they are: by a third for each beyond the first, to 2.2 times at the most. Whose turn it is not chooses another of its blows, and nobody stands waiting. In two minutes of fight without end, against a player
+  who is learning:
+
+  | | Grabs tried a minute | that held | Of his time, held |
+  |---|---|---|---|
+  | an ordinary enemy alone | 5.53 → 1.22 | 1.81 → 0.39 | 6.5% → 1.4% |
+  | three together | 8.50 → 0.92 | 2.06 → 0.31 | 7.8% → 1.1% |
+  | five together | 9.06 → 0.72 | 2.53 → 0.17 | 9.8% → 0.7% |
+  | a horror | 3.92 → 1.08 | 1.90 → 0.54 | 8.5% → 2.4% |
+
+  In a pack one grab used to follow another at once; the least gap is about 46 seconds now.
 - A companion or an ally who staggers the grabber frees him. If the grabber falls, he is dropped.
 
 **In the picture.** Both bodies are posed for it, on every grab:

@@ -286,8 +286,9 @@ nothing and cries nothing. Its tale's passing through solids is not given it: no
 |---|---|---|---|---|---|---|---|---|
 | `being_devour` | close, the heavy (the old grab: no guard holds it) | the mass launches itself and closes over its prey | 88, 36–44 | 25° to -25°, 1.03 m, r 0.67, 0.98 m up | 1.4 m | 31, 13 | slime | a blot swelling, an eye at the wound |
 | `being_quiver` | close, all round (the old tentacles' job) | its filaments quiver out all round it at once | 90, 40–58 | all round, 1.44 m, r 0.93, 0.98 m up | none | 26, 22 | whip | its own line: a lash in two beats, an eye |
+| `being_drift` (2027-01-02) | from a step to five metres off: it need not close in | the whole mass, straight through him | 108, 42–72 | its own body, r 0.72, along its way | 6.4 m | its power 1, half the poise | `drift` | its ink drawn out along its way, turning where it passed |
 
-- **How it chooses**: both within 2.9 m, never twice running, so it gives them in turn; it closes in to do so.
+- **How it chooses**: never twice running; the devouring is a grab and rare since 2027-01-02 (docs/AFFLICTIONS.md §5), so it drifts and quivers between.
 - **Its budget**: 2.6 of power, as its grab and tentacles had.
 
 **Its model must have** (a soft body, docs/CREATURE_MODELS.md "The formats"):

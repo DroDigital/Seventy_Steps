@@ -38,6 +38,7 @@ Tales printing, vol. 31 no. 2, February 1938, on 2026-12-03):
 | how it quivers | "flabbily quivered in harmony with the vibrations from the machine" | | its skin quivers always (the `quiver` morph run on by the shader's own ripple, `SOFT_QUIVER`), hardest as it strikes and when struck |
 | how it devours | "the attacker launching itself at its victim" | | `being_devour`: it gathers itself in and up (`gather`), then launches forward and opens over what it takes (`spread`), its threads streaming behind |
 | its second blow | | | `being_quiver`: its threads stiffen out all round it at once and shake, then fall |
+| its third (2027-01-02) | "occasionally walking or drifting through my supposedly solid body" | | `being_drift`: it draws off and heaps back, leans into its way and comes on without haste, drawn out long, its lumps parted to either side of what it passes through; past him its mass washes on over itself and comes to rest shuddering. It goes right through him (`passes` in `data/foeMovesGreater.ts`), and brings delirium. It was made when its devouring, which is a grab, became rare (docs/AFFLICTIONS.md §5): it had been left with one blow |
 | how it dies | | it fades | it shudders, slumps flatter and wider (`sag`) and sinks 26 cm, its threads drawn up and out; then its texels go |
 | who sees it | "it was the seeing that made the poor devils scream" | | as the sprite: only a mind sunk to its last band sees it (`hidden: { maxSanity: 15 }`, unchanged); photographed so |
 
