@@ -150,7 +150,7 @@ for (const spec of ids) for (const light of lights.split(',')) {
     }, { id, variant, phase, world, moon, light });
     say('stood', spec, light);
     const size = Math.max(s.tall, s.wide * 0.62);
-    const d = Math.max(1.6, size * 1.35);
+    const d = Math.max(1.6, size * 1.35 * Number(process.env.FAR ?? 1));
     const look = (v) => page.evaluate(({ x, z, a, d, tall, play, reach }) => { const y = window.game.world.ground(x, z); if (play) d = Math.max(7, reach + 6.5); window.__cam = { pos: [x + Math.sin(a) * d, play ? y + 2.3 : y + tall * 0.62 + 0.15, z + Math.cos(a) * d], at: [x, play ? y + Math.min(tall * 0.5, 2.4) : y + tall * 0.48, z], fov: play ? 66 : 50 }; }, { x: s.x, z: s.z, a: s.yaw + V[v], d, tall: s.tall, play: v === 'play', reach: s.reach });
     for (const v of views.split(',')) {
       await look(v);
