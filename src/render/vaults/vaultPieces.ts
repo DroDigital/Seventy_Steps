@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2 } from '../../core/rng';
 import type { DungeonKit } from '../../data/kits';
-import { HALL_VAULTS, type HallVault } from '../../data/hallVaults';
+import { vaultKey, vaultNamed, type HallVault } from '../../data/hallVaults';
 import { DUNGEON } from '../../data/tuning';
 import { floorRange, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from '../../world/dungeonKit';
 import type { Part } from '../../world/dungeonParts';
@@ -21,13 +21,13 @@ import { panesOf } from './panes';
 import { vaultShape, type P3, type Rib, type Skin, type VaultShape } from './shape';
 
 /** The raised roof of a room, if it has one. */
-export const vaultOf = (d: DungeonLayout, r: RoomLayout): HallVault | undefined => (r.def.boss && kitOfRoom(d, r).roof !== 'open' ? HALL_VAULTS[r.def.boss[0]!] : undefined);
+export const vaultOf = (d: DungeonLayout, r: RoomLayout): HallVault | undefined => (kitOfRoom(d, r).roof !== 'open' ? vaultNamed(r.def) : undefined);
 
 const PROUD = 0.04; // metres its upper walls stand in from the faces of the walls under them: a storey of the house beside it may go up in the same plane
 const shapes = new Map<string, VaultShape>();
 /** Its form. */
 export function shapeOf(r: RoomLayout, vault: HallVault): VaultShape {
-  const key = r.def.boss![0]!;
+  const key = vaultKey(r.def);
   let s = shapes.get(key);
   if (!s) shapes.set(key, (s = vaultShape(vault, r.half - DUNGEON.wall / 2 - PROUD)));
   return s;
@@ -36,6 +36,7 @@ export function shapeOf(r: RoomLayout, vault: HallVault): VaultShape {
 const WOOD: Rgb = [0.62, 0.5, 0.38];
 const IRON: Rgb = [0.2, 0.21, 0.23];
 const ROOT: Rgb = [0.3, 0.25, 0.18];
+const FIRE: Rgb = [1, 0.36, 0.09];
 const CREASE = 0.62; // radians: a web's faces that turn less than this into one another are one curve
 
 /** The skins of one kind as one body. */
@@ -134,6 +135,7 @@ export function* vaultPieces(d: DungeonLayout, r: RoomLayout, parts: readonly Pa
   const frosted = vault.form === 'glass';
   put(frosted ? 'faint' : web, skinned(s.skins.filter((k) => k.of === 'web'), frosted ? [0.62, 0.76, 0.86] : scaleRgb(web === 'wood' ? WOOD : own, 0.86)));
   put(kit.wall, skinned(s.skins.filter((k) => k.of === 'wall'), scaleRgb(own, 0.95)));
+  put('glow', skinned(s.skins.filter((k) => k.of === 'fire'), FIRE));
   yield;
   const panes = panesOf(vault, s);
   const { roots } = comeDown(vault, s);
@@ -151,7 +153,7 @@ export function* vaultPieces(d: DungeonLayout, r: RoomLayout, parts: readonly Pa
   };
   lay(s.ribs);
   yield;
-  lay(carried(d, r, parts, vault, s));
+  if (vault.form !== 'cave') lay(carried(d, r, parts, vault, s)); // (nobody built that one)
   lay(panes.ribs);
   lay(roots, ROOT);
   for (const g of panes.glass) {

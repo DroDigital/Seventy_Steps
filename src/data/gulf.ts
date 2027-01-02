@@ -1,0 +1,85 @@
+/**
+ * The gulf of sleep about the Stairs of Slumber (2027-01-02, asked: "include the seventy steps of light and deeper slumber, and cavern of flames area into the whole plan"; docs/SLUMBER.md). What lies about a
+ * sleeper on the way down is told in `Celephaïs`: the village that is "eaten away at the edge like the moon" and the precipice where "all the village and all the world fell abruptly into the unechoing emptiness
+ * of infinity"; then "dark, shapeless, undreamed dreams, faintly glowing spheres that may have been partly dreamed dreams, and laughing winged things that seemed to mock the dreamers of all the worlds"; then
+ * "a rift seemed to open in the darkness before him". In that order, going down. Nothing here lights the stair. Shares are of the whole descent, 0 at its head, 1 at the gate. Data only.
+ */
+
+import type { Vec3 } from './tuning';
+
+/** From nothing to whole between the first two shares of the descent, and back to nothing between the other two. */
+export type Stretch = readonly [from: number, whole: number, going: number, gone: number];
+
+export interface HalfDream {
+  name: string;
+  /** What stands behind, over and under it: the far sky's colour, the light low in it, and its own dark things'. */
+  sky: Vec3; low: Vec3; dark: Vec3;
+  /** Its few lights, or the glint on its water. */
+  light: Vec3;
+}
+
+export const GULF = {
+  /** The emptiness itself: what is over the eye, level with it and under it, and how much of a slow billowing there is in it. */
+  dark: { over: [0.018, 0.019, 0.034] as Vec3, level: [0.036, 0.037, 0.058] as Vec3, under: [0.008, 0.008, 0.016] as Vec3, billow: 0.75 },
+  /** Nothing of the stair's is nearer to what hangs in the gulf than this, metres (but for what is built onto it). */
+  clear: 11,
+  dreams: {
+    of: 16, out: [62, 170] as const, size: [13, 40] as const, rise: [-165, 34] as const,
+    turn: 0.05, // how fast they change their shape
+    thought: 19, // seconds between two glimmers in one of them, as of a thought that does not come to anything
+    shown: [0, 0.02, 0.8, 1] as Stretch,
+    glow: [[0.3, 0.36, 0.5], [0.5, 0.36, 0.25], [0.3, 0.42, 0.42]] as readonly Vec3[],
+  },
+  spheres: {
+    of: 52, out: [13, 92] as const, size: [0.7, 5.2] as const, rise: [-128, -12] as const,
+    bob: 1.3, shown: [0.06, 0.16, 0.72, 0.97] as Stretch,
+    /** Each turns to the one who looks at it, and lights up a little as they come near: metres, and how much. */
+    near: 26, wakes: 0.55,
+    life: 64, // seconds from the first of a dream to its going out; another begins in its place
+  },
+  /** What is half dreamed in them, each of the tales' own: the picture of each is a column of public/wonders/half_dreams.png (tools/gulf/dreams.py draws them in this order). */
+  halfDreams: [
+    { name: 'the minarets of Ooth-Nargai under the snow of Aran', sky: [0.2, 0.33, 0.44], low: [0.74, 0.6, 0.44], dark: [0.06, 0.09, 0.13], light: [0.95, 0.85, 0.6] },
+    { name: 'a galley bound for Serannian, where the sea meets the sky', sky: [0.16, 0.27, 0.4], low: [0.62, 0.55, 0.5], dark: [0.05, 0.07, 0.11], light: [0.9, 0.78, 0.55] },
+    { name: 'the peaked roofs of Ulthar, and a cat on them', sky: [0.15, 0.22, 0.33], low: [0.5, 0.46, 0.4], dark: [0.05, 0.05, 0.07], light: [0.98, 0.74, 0.36] },
+    { name: 'the basalt pillars of the West', sky: [0.2, 0.3, 0.33], low: [0.55, 0.62, 0.58], dark: [0.04, 0.07, 0.08], light: [0.8, 0.88, 0.85] },
+    { name: 'the onyx castle on Kadath, and one pale light in its tower', sky: [0.15, 0.19, 0.27], low: [0.34, 0.4, 0.5], dark: [0.03, 0.03, 0.05], light: [0.86, 0.9, 0.95] },
+    { name: 'the sunset city: its terraces and its fountains', sky: [0.34, 0.25, 0.24], low: [0.86, 0.56, 0.3], dark: [0.11, 0.07, 0.07], light: [1, 0.82, 0.5] },
+    { name: 'the great stone house covered with ivy, where he was born', sky: [0.17, 0.25, 0.3], low: [0.55, 0.52, 0.38], dark: [0.05, 0.07, 0.06], light: [0.96, 0.78, 0.45] },
+    { name: 'the cave in the hill they called the snake-den, and the key', sky: [0.17, 0.21, 0.24], low: [0.46, 0.46, 0.42], dark: [0.05, 0.05, 0.05], light: [0.85, 0.82, 0.72] },
+  ] as readonly HalfDream[],
+  wings: {
+    of: 7, size: [2.7, 3.7] as const, every: [46, 88] as const, first: 9,
+    /** They come up out of the dark `from` metres off, go about the one who climbs down `round` metres away, so many times, and leave as they came. */
+    from: 125, round: [19, 31] as const, turns: 1.4, pace: 10.5, apart: 0.62,
+    beat: 1.15, // a second: slow, and they glide between
+    laughs: 3.4, // seconds between two laughs of a company
+    shown: [0.05, 0.09, 0.86, 0.95] as Stretch,
+  },
+  /** The world's edge, behind and over the head of the stair: how far it goes to either side, how high the village stands over the head of the steps, how deep it is seen, and the share of the descent by which its last window has gone out. */
+  edge: { wide: 118, top: 15, deep: 130, houses: 34, out: [0.015, 0.16] as const },
+  /** "the crumbling moon and the peering stars": over the village, and not ahead. Where it hangs from the head of the stair (x, up, back), how broad it is, and by which share of the descent it is no more seen. */
+  moon: { at: [-74, 92, -240] as const, size: 21, colour: [0.72, 0.7, 0.62] as Vec3, shown: [-1, 0, 0.16, 0.3] as Stretch },
+  /** The rock the cavern of flame is in, hanging: how far it goes beyond the cavern's walls, up and down from its floor. */
+  crag: { beyond: 13, up: 27, down: 62, ember: [1, 0.36, 0.1] as Vec3 },
+  /** "whose cavern-temple with its pillar of flame": how tall it stands in the middle of the cavern, how broad, how much broader what it is drawn on, and in how many steps the eye goes through it. */
+  pillar: { tall: 13.5, girth: 1.55, card: 3.4, steps: 14 },
+  /** The roots of the wood: how many stand about the last flights, how far off, how tall. */
+  roots: { of: 15, out: [15, 52] as const, tall: [42, 95] as const, shown: [0.5, 0.66, 2, 3] as Stretch, fungi: [0.42, 0.56, 0.6] as Vec3 },
+  /** The rift: metres beyond the gate, how wide it is at the last step, how far it goes down and up from the gate's floor, and when it begins to open. */
+  rift: { beyond: 46, wide: 17, down: 46, up: 74, opens: [0.5, 1] as const, sky: [0.5, 0.58, 0.64] as Vec3, low: [0.95, 0.84, 0.66] as Vec3, hills: [0.2, 0.3, 0.38] as Vec3 },
+} as const;
+
+const smooth = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / Math.max(1e-6, b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** How much of what is seen over that stretch is seen at a share of the descent. */
+export const shownAt = ([from, whole, going, gone]: Stretch, share: number): number => smooth(from, whole, share) * (1 - smooth(going, gone, share));
+
+/** How far the rift has opened at a share of the descent: a hair at first, and wider with every flight. */
+export const riftOpen = (share: number): number => {
+  const t = Math.min(1, Math.max(0, (share - GULF.rift.opens[0]) / (GULF.rift.opens[1] - GULF.rift.opens[0])));
+  return t ** 2.2;
+};
