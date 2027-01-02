@@ -6,6 +6,7 @@
  *   node tools/player_shots.mjs <out dir> turn [--weapon axe] [--drawn]
  *   node tools/player_shots.mjs <out dir> npcs [--npcs peaslee,morgan,gilman,zadok]
  *   node tools/player_shots.mjs <out dir> clip <move>[,<move>...] [--frames 0,6,12] [--views side,front] [--weapon cane] [--guard]
+ *       (a grip on him, docs/PLAYER.md "Held", is `held.<style>`, its frames counted from when he is caught: [--lift 0.6] [--wrench 1] [--hurt 3])
  *   node tools/player_shots.mjs <out dir> gait [--speed 4.2] [--cycles 1] [--shots 8] [--views side] [--weapon cane] [--guard]   (a figure of his own striding at that speed, from the stride clock)
  *   node tools/player_shots.mjs <out dir> kneel [--downs 1,0.6,0.3,0] [--views side] [--weapon razor]   (before an Elder Sign: how far down he is, from 1 to 0 as he gets up)
  *
@@ -110,12 +111,18 @@ if (mode === 'npcs') {
   await shot('npcs_side', true);
 }
 
-if (mode === 'clip') for (const move of args[2].split(',')) { // one or several moves, the page loaded once
+if (mode === 'clip') for (const name of args[2].split(',')) { // one or several moves, the page loaded once
+  const [move, style] = name.startsWith('held.') ? name.split('.') : [name];
+  const held = style && { style, lift: Number(flag('--lift', '0')), wrench: Number(flag('--wrench', '0')), hurt: Number(flag('--hurt', '1000')) };
   const views = flag('--views', 'q34,side').split(',');
   const frames = flag('--frames', '').split(',').filter(Boolean).map(Number);
   const guard = args.includes('--guard');
-  const info = await page.evaluate(async ({ move, weapon, drawn, guard }) => {
+  const info = await page.evaluate(async ({ move, weapon, drawn, guard, held }) => {
     const g = window.game;
+    const { stepAt } = await import('/src/systems/travel.ts');
+    const { playerClip } = await import('/src/render/playerClips.ts');
+    window.__stepAt = stepAt;
+    g.player.held = held && { pose: { ...held, t: 0 } };
     const { equip } = await import('/src/systems/arms.ts');
     const { startMove } = await import('/src/systems/actions.ts');
     if (weapon !== 'cane') g.player.arms.push(weapon), (g.player.reinforced[weapon] ??= 0);
@@ -127,15 +134,15 @@ if (mode === 'clip') for (const move of args[2].split(',')) { // one or several 
     const tr = g.ecs.c.transform.get(g.player.id);
     if (a.dir) (a.dir.x = Math.sin(tr.yaw), a.dir.z = Math.cos(tr.yaw)); // a roll goes the way he faces, as its clip is made (else actorViews turns it by rollYaw)
     if (guard) a.guard = true;
-    return { frames: a.moves[move]?.frames ?? null, weapon: g.player.weapon };
-  }, { move, weapon, drawn, guard });
-  if (!info.frames) throw new Error(`no move ${move} with ${weapon}`);
+    return { frames: (held ? playerClip(`held.${held.style}`)?.frames : a.moves[move]?.frames) ?? null, weapon: g.player.weapon };
+  }, { move, weapon, drawn, guard, held });
+  if (!info.frames) throw new Error(`no move ${name} with ${weapon}`);
   await page.waitForTimeout(600); // a frame drawn, so the pose crossfade (poseBlend.ts) has its start...
   await page.evaluate(() => window.fxlab.skip(0.14)); // ...and the held clock a little on, so it has run its course
   const list = frames.length ? frames : Array.from({ length: 9 }, (_, i) => Math.round((i * (info.frames - 1)) / 8));
   for (const v of views) {
     for (const f of list) {
-      await page.evaluate(({ f, move, stage }) => { // the held game moves nothing, so the root's travel (the move's motion window) is laid by hand
+      await page.evaluate(({ f, move, stage, held }) => { // the held game moves nothing, so the root's travel (the move's motion window) is laid by hand
         const g = window.game;
         const a = g.ecs.c.actor.get(g.player.id);
         const tr = g.ecs.c.transform.get(g.player.id);
@@ -143,7 +150,8 @@ if (mode === 'clip') for (const move of args[2].split(',')) { // one or several 
         a.frame = f;
         a.hitstop = 99999; // the frame is drawn as it is, with no share of the next
         const mo = a.moves[move].motion;
-        const d = mo ? ((mo.dir === 'back' ? -1 : 1) * mo.distance * Math.min(1, Math.max(0, (f - mo.window[0]) / (mo.window[1] - mo.window[0])))) : 0;
+        const d = mo ? (mo.dir === 'back' ? -1 : 1) * Array.from({ length: f }, (_, i) => window.__stepAt(mo, i)).reduce((s, x) => s + x, 0) : 0;
+        g.player.held = held && { pose: { ...held, t: f } };
         const place = () => {
           tr.pos.x = tr.prev.x = stage.x + Math.sin(stage.yaw) * d;
           tr.pos.z = tr.prev.z = stage.z + Math.cos(stage.yaw) * d;
@@ -154,9 +162,9 @@ if (mode === 'clip') for (const move of args[2].split(',')) { // one or several 
         // game never moves on: the clock is stepped past it (the frame held by the hitstop), so no picture carries what is left of the last one.
         window.fxlab.skip(0.26);
         place();
-      }, { f, move, stage });
-      await look(VIEWS[v], 4.4, 0.92, 30, 0, true);
-      await shot(`${move}_${weapon}_${v}_${String(f).padStart(3, '0')}`);
+      }, { f, move, stage, held });
+      await look(VIEWS[v], 4.4, 0.92 + (held?.lift ?? 0), 30, 0, true); // (as high as he is held)
+      await shot(`${name}_${weapon}_${v}_${String(f).padStart(3, '0')}`);
     }
   }
 }

@@ -4,6 +4,7 @@
  * marble studio were one low cellar. Each now has the roof its tale gives it, sprung from the tops of its walls and carried by the pillars
  * the hall has (world/roomStyle.ts says where those stand). By boss; metres over the hall's floor. The walls, the pillars and the slab that
  * keeps the camera down are as they were (world/dungeonParts.ts): this is what is seen above them (render/vaults/). Data only.
+ * 2027-01-02: and over a room that is nobody's hall, where the room asks for one by name (`vault`, data/dungeons.ts).
  */
 
 import type { KitTexture } from './kits';
@@ -13,6 +14,7 @@ import type { Vec3 } from './tuning';
 export type VaultForm =
   | 'gable' | 'gambrel' | 'hull' | 'garret' | 'spire' | 'sail' | 'jack' // over all of it: rafters; a barn's broken slope; a ship's hull upturned; a crooked garret; a steeple; a dome on the walls themselves; brick arches between beams
   | 'groin' | 'barrel' | 'cove' // a nave: groined bays; one long barrel; a coved and coffered flat
+  | 'cave' // one skin of raw rock from the floor up
   | 'dome' | 'hive' | 'stepped' | 'glass' | 'bottle'; // round: a dome on a drum; a tomb's corbelled hive; rings of cyclopean blocks; iron and panes; an oubliette's neck
 
 /** A window high in a wall, a gable or a drum: `at` along the wall from its middle (a drum's: degrees, 0 the far side), `h` its middle's height. */
@@ -84,4 +86,11 @@ export const HALL_VAULTS: Readonly<Record<string, HallVault>> = {
   hypnos: { form: 'sail', spring: 6.6, crown: 17.5, every: 6, eye: { wide: 1.6, glass: [0.36, 0.42, 0.6] }, panes: [{ on: 'far', at: 6, h: 9.2, wide: 2.6, tall: 2.6, form: 'round', glass: [0.95, 0.52, 0.2] }, { on: 'left', at: -6, h: 9.2, wide: 1.9, tall: 3, form: 'lancet', glass: MOON }] },
   // Zann's garret: the highest in the street, all roof.
   zann_window_thing: { form: 'gable', spring: 6.2, crown: 18.5, every: 3.4, web: 'plaster', panes: row('far', [0], { h: 11.5, wide: 3.4, tall: 5, form: 'lancet', glass: [0.44, 0.5, 0.66] }) },
+  // The cavern of flame: raw rock from its floor to where the smoke is, split by clefts that the fire is seen in (render/vaults/cave.ts).
+  cavern_of_flame: { form: 'cave', spring: 6, crown: 21, tint: [0.86, 0.8, 0.8] },
 };
+
+/** The raised roof a room asks for: its own, or the one of the hall of whoever is fought there. */
+export const vaultNamed = (def: { readonly vault?: string; readonly boss?: readonly string[] }): HallVault | undefined => HALL_VAULTS[vaultKey(def)];
+/** What its form is known by. */
+export const vaultKey = (def: { readonly vault?: string; readonly boss?: readonly string[] }): string => def.vault ?? def.boss?.[0] ?? '';

@@ -36,8 +36,9 @@ vec3 nebula(vec3 d, float t) {
 
 // A canopy: the trunks of a wood that lean in from every side, and fork, and fork again, until they close overhead; three rows of them, the farther the redder with the light behind. An eye opens in it now and
 // then, with a goat's pupil, level whichever way the limb runs.
-float limbs(vec2 p, float seed, float t, float px) {
-  float hit = 0.0;
+// x: how much of a limb is there; y: how far out from its middle it is, 1 at its rim; z: how its bark lies there
+vec3 limbs(vec2 p, float seed, float t, float px) {
+  vec3 hit = vec3(0.0, 0.0, 0.5);
   float wide = 0.062 + 0.03 * seed;
   float len = 0.36 + 0.1 * fract(seed * 5.1);
   p.x += 0.045 * sin(p.y * 6.0 + seed * 9.0) + 0.02 * sin(p.y * 15.0 + seed * 4.0);
@@ -46,8 +47,24 @@ float limbs(vec2 p, float seed, float t, float px) {
     float y = clamp(p.y / len, 0.0, 1.0);
     float w = wide * (1.0 - 0.42 * y) * (1.0 + 0.5 * bark) + (i == 0 ? 0.07 * exp(-max(p.y, 0.0) * 16.0) : 0.0); // it spreads at the root
     float dist = length(vec2(p.x, p.y - y * len));
-    hit = max(hit, smoothstep(w + px, w - px, dist));
-    if (hit > 0.99) break;
+    float here = smoothstep(w + px, w - px, dist);
+    if (here > hit.x) {
+      float s = p.x / w;
+      float turn = s * 1.9 + 0.55 * sin(p.y * 21.0 + seed * 30.0) + seed * 31.0; // its plates and its sinews run up it, and wind
+      hit = vec3(here, abs(s), sf(vec2(turn, p.y / wide * 0.34 + seed * 11.0), 5.0 + float(i)));
+    }
+    if (hit.x > 0.99) break;
+    if (i < 4) { // the small twigs that stand out of it on both sides
+      float off = abs(p.x) - w * 0.8;
+      float row = (p.y - off * (0.5 + 0.5 * fract(seed * 3.3))) * 30.0;
+      float h2 = hash(vec3(floor(row), seed, p.x < 0.0 ? 1.0 : 2.0));
+      float long1 = (0.02 + 0.085 * h2 * h2) * (1.0 - 0.13 * float(i));
+      if (off > 0.0 && off < long1 && h2 > 0.3 && row > 0.5 && row < len * 30.0) {
+        float thin = 0.0032 * (1.0 - off / long1) + 0.35 * px;
+        float twig = smoothstep(thin + px, thin - px * 0.5, abs(fract(row) - 0.5 + 0.22 * sin(off * 70.0 + h2 * 20.0)) / 30.0);
+        if (twig > hit.x) hit = vec3(twig, 0.6, 0.5);
+      }
+    }
     p.y -= len * (0.7 + 0.2 * fract(seed * 7.3));
     float h = hash(vec3(seed, float(i), sign(p.x)));
     float side = p.x < 0.0 ? -1.0 : 1.0;
@@ -71,7 +88,7 @@ vec3 canopy(vec3 d, float t, vec3 col) {
     float fk = float(k);
     float count = 7.0 + 6.0 * fk;
     float u = (az + fk * 0.7) / 6.2832 * count;
-    float shut = 0.0;
+    vec3 limb = vec3(0.0, 0.0, 0.5);
     for (int j = 0; j < 2; j++) {
       float cell = floor(u) + (j == 0 ? 0.0 : (fract(u) < 0.5 ? -1.0 : 1.0));
       float id = mod(cell + count, count);
@@ -80,10 +97,14 @@ vec3 canopy(vec3 d, float t, vec3 col) {
       float far = 1.0 + 0.42 * fk;
       vec2 p = vec2(dphi * cos(el) * 0.92, el / 1.5708 * 1.15 - 0.02 + 0.05 * fk) * far;
       p.x += (h - 0.5) * 0.5 * p.y; // it leans
-      shut = max(shut, limbs(p / (1.0 + 0.3 * h), h, t, skyPx * 1.1 * far));
+      vec3 one = limbs(p / (1.0 + 0.3 * h), h, t, skyPx * 1.1 * far);
+      if (one.x > limb.x) limb = one;
     }
-    vec3 dark = mix(vec3(0.01, 0.004, 0.005), vec3(0.15, 0.03, 0.022), fk * 0.42);
-    col = mix(col, dark, shut * (0.985 - 0.06 * fk));
+    vec3 dark = mix(vec3(0.045, 0.015, 0.013), vec3(0.165, 0.036, 0.026), fk * 0.5); // (the farther, the nearer to the light behind)
+    float plate = smoothstep(0.34, 0.66, limb.z);
+    dark *= (0.4 + 1.1 * plate) * (1.15 - 0.45 * limb.y * limb.y);
+    dark += vec3(0.3, 0.07, 0.042) * glow * smoothstep(0.62, 1.0, limb.y) * (0.25 + 0.75 * plate) * (0.5 - 0.1 * fk); // and that light comes round the rim of each, and catches on its bark
+    col = mix(col, dark, limb.x * (0.985 - 0.06 * fk));
     if (k == 1) for (int i = 0; i < 7; i++) { // between the rows, so that limbs cross them
       vec4 E = EYES[i];
       vec2 q = vec2(turnTo(az, E.x) * cos(el), el - E.y) / E.z;
@@ -229,7 +250,7 @@ vec3 lattice(vec3 d, float t, vec3 col) {
         vec3 hue = 0.94 + 0.06 * cos(6.2832 * (h.y + v * 0.35 + vec3(0.0, 0.3, 0.6)));
         vec3 body = vec3(0.17, 0.165, 0.24) + vec3(0.66, 0.67, 0.76) * key + vec3(0.42, 0.41, 0.54) * inner * (0.35 + 0.65 * v) + vec3(0.2, 0.2, 0.26) * flaw * thick;
         body += vec3(0.7, 0.7, 0.84) * (back * 0.55 + 0.55 * pow(max(dot(d, m), 0.0), 5.0) * (0.3 + 0.7 * v)); // and the moon behind it, all through it
-        body = body * hue * (0.66 + 0.85 * v * v) + mix(vec3(0.7, 0.68, 0.8), vec3(0.24, 0.22, 0.34), clamp(r.y, 0.0, 1.0)) * fres;
+        body = body * hue * (0.66 + 0.85 * v * v) * (1.0 - 0.3 * smoothstep(0.55, 0.95, d.y)) + mix(vec3(0.7, 0.68, 0.8), vec3(0.24, 0.22, 0.34), clamp(r.y, 0.0, 1.0)) * fres;
         float ground = 1.0 - smoothstep(0.004 + 0.02 * wide, 0.004 + 0.02 * wide + 1.5 * w, edge); // where two faces meet
         body = mix(body, vec3(0.86, 0.87, 1.0) * (0.5 + 0.5 * v + 0.3 * key), ground * 0.62);
         float a = cover * clamp(0.62 + 0.3 * thick + 0.4 * fres + 0.25 * ground, 0.0, 0.97);

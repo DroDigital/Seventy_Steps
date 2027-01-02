@@ -359,7 +359,7 @@ describe('a fight is as it was', () => {
     g.ecs.c.brain.delete(e);
     const a = g.ecs.c.actor.get(e)!;
     const blows = Object.entries(a.moves).filter(([, m]) => m.hit);
-    const strikes = (heavy: boolean): string | undefined => blows.find(([, m]) => breaksThings(m.hit!, g.ecs.c.body.get(e)!) === heavy)?.[0];
+    const strikes = (heavy: boolean): string | undefined => blows.find(([, m]) => breaksThings(m.hit!, g.ecs.c.body.get(e)!, true) === heavy)?.[0];
     for (const heavy of [false, true]) {
       const move = strikes(heavy);
       if (!move) throw new Error(`the ghoul has no ${heavy ? 'heavy' : 'light'} blow`);
@@ -379,13 +379,13 @@ describe('a fight is as it was', () => {
       const e = spawnCreature(g, id, { x: 0, z: 0, yaw: 0 })!;
       const body = g.ecs.c.body.get(e)!;
       const hits = Object.values(g.ecs.c.actor.get(e)!.moves).flatMap((m) => (m.hit ? [m.hit] : []));
-      const heavy = hits.filter((h) => breaksThings(h, body)).length;
+      const heavy = hits.filter((h) => breaksThings(h, body, ROSTER.lesser.includes(id))).length;
       if (hits.length && !heavy) none.push(id);
       if (ROSTER.lesser.includes(id) && heavy && heavy === hits.length) only.push(id);
       g.ecs.despawn(e);
     }
     expect(none.sort(), 'too small, or (the wraith of the bog) with no blow but its touch').toEqual(['brown_jenkin', 'cat_from_saturn', 'cats_of_ulthar', 'child_of_yig', 'moon_bog_wraith', 'rat_swarm', 'wamp', 'zoog']);
-    expect(only.sort(), 'strong enough that every blow of theirs breaks a crate').toEqual(['beast_in_the_cave', 'gnorri', 'kn_yan_dweller', 'nameless_city_reptile']);
+    expect(only.sort(), 'strong enough that every blow of theirs breaks a crate').toEqual(['beast_in_the_cave', 'kn_yan_dweller', 'moon_beast', 'nameless_city_reptile', 'serpent_man', 'venusian_man_lizard']);
   });
 
   it('a great body in a charge of its own goes through a crate; a man\'s goes round it', () => {
