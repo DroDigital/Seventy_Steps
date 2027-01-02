@@ -11,3 +11,4 @@
 - death: scarf shrunk into hood from 24 on; hood's nape (neck5+head5) still stands: trying skin/neck.
 - whisperer: blows cylinders/scan/summon rebuilt, chair rocks twice, body no longer rocks it much; test run started -> commit if green
 ## high_priest_eldritch: started
+- high_priest_eldritch: veil=silk closes over (size), lamp=SITS_FAT, mask=crouch+thrust, wounds body/mask/lamp/flute/pawR/robe remade; films hp/b0..b6; test+commit next

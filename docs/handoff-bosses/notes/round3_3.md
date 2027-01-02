@@ -4,3 +4,4 @@ start: base 542db7a20; was files in film/round3/was_masses
 - strokes.ts: new driven()/allDriven(): part of a stroke there in 2-3 pictures, the rest swelling behind, never a held statue. For all of mine.
 - azathoth: 30 m, never moves (`mobile: false`): judge's "ahead" rows are the sheet's own. Wounds rewritten (knocked/jarred/sprung/shaken/caves), blows drumbeat/miasma/crescendo/seethe given wind-ups of their own outline, TAPER (round add on every clip) makes the rope ends thin instead of sawn. Films a3, ab2, ap1. Running tests.
 - private quiet tree /home/user/ss_e2m (detached, node_modules linked; remove at the end: git worktree remove --force); scripts sync.sh m.sh w.sh t.sh bent.mjs bones.mjs in film/round3
+- 19:08 azathoth committed (all boss tests pass; first run only timeouts of 30 s under load). Ghatanothoa: strewn.ts folds arms (paper) -> unfolds .07 mends; snatched pull; g2/gb2 films.
