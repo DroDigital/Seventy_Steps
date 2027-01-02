@@ -13,11 +13,11 @@
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { fileOf, LEAD, ready, served, setOff, stand, viewOf } from './claim/places.mjs';
-import { keep, listen } from './heard.mjs';
-import { blind, made, pageOptions } from './shot_page.mjs';
+import { resolve } from 'node:path';
+import { ear, wait } from './claim/ear.mjs';
+import { fileOf, LEAD, ready, setOff, stand, viewOf } from './claim/places.mjs';
+import { keep } from './heard.mjs';
+import { made } from './shot_page.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -31,45 +31,8 @@ const [degrees, seconds] = flag('--walk', '0:0').split(':').map(Number);
 const name = what ? `again-${what}-${n ?? 1}` : fileOf(view);
 mkdirSync(out, { recursive: true });
 
-/** Where the game stands, for when something does not come. */
-const state = () => {
-  const { game: g, cinema } = window;
-  const { pos } = g.ecs.c.transform.get(g.player.id);
-  const { claiming, singing, region } = g.overworld;
-  return { frame: g.frame, at: [pos.x, pos.z].map(Math.round), region, claiming, singing, scene: [cinema.sceneId, cinema.time], cutscene: g.cutscene, sheltered: g.sheltered, peace: g.player.peace, marks: window.heard?.marks };
-};
-
-const began = Date.now();
-const lap = (s) => console.log(`[${((Date.now() - began) / 1000).toFixed(1)} s] ${s}`);
-const wait = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
-const server = await served(flag('--url', ''), resolve(dirname(fileURLToPath(import.meta.url)), '..'));
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+const { page, lap, until, fetched, paced, close } = await ear(args);
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  page.on('pageerror', (e) => console.log('page error:', String(e).slice(0, 400)));
-  let [loading, last] = [0, Date.now()];
-  const counts = (k) => (r) => {
-    if (!/^\/(audio|music|voice)\//.test(new URL(r.url()).pathname)) return;
-    loading += k;
-    last = Date.now();
-  };
-  page.on('request', counts(1));
-  page.on('requestfinished', counts(-1));
-  page.on('requestfailed', counts(-1));
-  await page.addInitScript(listen);
-  await page.goto(`${server.url}/?fresh&debug`);
-  const until = async (why, test, seconds = 300) => {
-    for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(0.1)) if (await page.evaluate(test).catch(() => false)) return;
-    throw new Error(`it never came: ${why}; ${JSON.stringify(await page.evaluate(state).catch(String))}`);
-  };
-  await until('the game', () => !!(window.game && window.world && window.cinema && window.pipeline && window.audio));
-  await blind(page, true);
-  await page.evaluate(async (near) => {
-    const { WORLD } = await import('/src/data/tuning.ts');
-    [WORLD.load, WORLD.keep] = [near, near + 1];
-    window.audio.start();
-  }, pageOptions(args).near);
   await ready(page);
   await stand(page, view);
   await made(page);
@@ -81,8 +44,7 @@ try {
     if (what === 'step') (await import('/src/systems/outsideLever.ts')).setStage(g, n);
     else if (what) for (const key of ['claim', 'claim.told']) g.overworld.told.add(key);
   }, { what, n: Number(n ?? 1) });
-  await wait(9); // (the land's own beds have come by then: data/playTuning.ts `AUDIO.fade`)
-  for (const end = Date.now() + 60000; Date.now() < end; await wait(0.25)) if (Date.now() - last > (loading > 0 ? 8000 : 2500)) break; // (a track that is played as it comes is never done with)
+  await fetched();
   lap('the night is heard');
   await page.evaluate(async (later) => {
     const [{ claimNears }, { songNears }] = [await import('/src/systems/claim.ts'), await import('/src/systems/claimSung.ts')];
@@ -130,7 +92,7 @@ try {
       if (!claimNow(g, true)) throw new Error('it does not come here');
     }
   }, { what, n: Number(n ?? 1) });
-  const [from, at] = [await page.evaluate(() => window.game.frame), Date.now()];
+  const pace = await paced();
   if (away >= 0) {
     await page.evaluate((s) => { window.__away = s; }, away);
     await until('the second at which he looks away', () => window.cinema.sceneId === 'claim' && window.cinema.time >= window.__away, 120);
@@ -140,13 +102,11 @@ try {
     await page.evaluate(() => window.heard.mark('he has looked away'));
   }
   await until('the end of it', () => window.heardAll, 400);
-  const kept60 = ((await page.evaluate(() => window.game.frame)) - from) / 60 / ((Date.now() - at) / 1000); // (the sound keeps real time, and the game does not where the machine has too much to do: then the one runs ahead of the other)
-  lap(`the game ran at ${(kept60 * 100).toFixed(1)} % of real time${kept60 < 0.97 ? ': TOO SLOW, record it again' : ''}`);
+  await pace();
   await wait(after + 0.5);
   const kept = await keep(page, name, { out, before, after, say: lap });
   writeFileSync(`${out}/${name}.json`, JSON.stringify(kept, null, 1));
 } finally {
-  await browser.close();
-  await server.close();
+  await close();
 }
 process.exit(0);
