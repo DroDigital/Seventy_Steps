@@ -22,6 +22,8 @@ export interface Whispers {
   update(page: number, held: boolean): void;
   /** What was seen stands here, or waits to: nothing that must be read is said beside it. */
   readonly busy: boolean;
+  /** Something is being read here: what was seen, or what somebody near said to themselves. */
+  readonly reading: boolean;
   /** A death, a fall: what was seen goes, and is not seen again. */
   clear(): void;
 }
@@ -86,6 +88,9 @@ export function createWhispers(g: Game, column: CentreColumn, others: Others = {
   return {
     get busy() {
       return seen.busy;
+    },
+    get reading() {
+      return seen.busy || performance.now() - at < HEARD.shown * 1000;
     },
     clear: () => seen.clear(),
     update(page, held) {

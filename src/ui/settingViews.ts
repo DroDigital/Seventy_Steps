@@ -358,6 +358,43 @@ const stillness: View = (host) => {
   return [node, () => undefined];
 };
 
+/** A line of handwriting too small to be read: loops and strokes from `x` on, `wide`, as a pen makes them. */
+const scribble = (x: number, y: number, wide: number, seed: number): string => {
+  let path = `M${x} ${y}`;
+  for (let at = 0, i = seed; at < wide; i++) {
+    const step = 5 + (i * 7) % 5;
+    const high = (i * 5) % 7 === 0 ? 15 : 5 + (i * 3) % 4;
+    const gap = (i * 11) % 6 === 0 ? 7 : 0;
+    path += `q${step * 0.2} ${-high} ${step * 0.6} ${-high * 0.8}t${step * 0.4} ${high * 0.8}`;
+    if (gap) path += `m${gap} 0`;
+    at += step + gap;
+  }
+  return path;
+};
+/** A leaf of the notebook with its margin ruled, and what is drawn on it. */
+const leafWith = (host: HTMLElement, inner: string): SVGElement => svg(layer(host), '0 0 480 232', `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="92" y="14" width="296" height="240" rx="3" fill="#d8ccb0" opacity=".93"/><path d="M168 14V232" stroke="#9c5a4a" opacity=".5"/><g stroke="#3a3040" stroke-width="1.7">${inner}</g></g>`);
+const PAGE_ROWS = [46, 78, 110, 142, 174, 206];
+
+/** How often a short line stands in the margin beside what was written. */
+const heSpeaks: View = (host, s) => {
+  const art = leafWith(host, `${PAGE_ROWS.map((y, i) => `<path d="${scribble(182, y, 176 - (i * 37) % 60, i + 3)}" opacity=".5"/>`).join('')}${[46, 94, 142, 190].map((y, i) => `<path data-aside d="${scribble(106, y, 46, i * 4 + 2)}" stroke="#6b3d1e" stroke-width="2" style="transition:opacity .25s ease"/>`).join('')}`);
+  const asides = [...art.querySelectorAll<SVGPathElement>('[data-aside]')];
+  const SHOWN = [[0, 1, 2, 3], [1, 3], [2]];
+  return [art as unknown as HTMLElement, () => asides.forEach((a, i) => (a.style.opacity = SHOWN[s.heSpeaks]!.includes(i) ? '1' : '0'))];
+};
+
+/** A line among the others that is not what it was: in the same ink, in browner, or as it should be. */
+const misleads: View = (host, s) => {
+  const art = leafWith(host, `${PAGE_ROWS.map((y, i) => (i === 3 ? '' : `<path d="${scribble(182, y, 176 - (i * 37) % 60, i + 3)}" opacity=".62"/>`)).join('')}<path data-true d="${scribble(182, 142, 150, 6)}" opacity=".62"/><g data-other transform="rotate(-2.2 182 142)" style="transition:stroke .25s ease"><path d="${scribble(182, 145, 168, 23)}" stroke="inherit"/></g>`);
+  const [right, other] = [art.querySelector<SVGPathElement>('[data-true]')!, art.querySelector<SVGGElement>('[data-other]')!];
+  return [art as unknown as HTMLElement, () => {
+    right.style.display = s.misleads === 2 ? '' : 'none';
+    other.style.display = s.misleads === 2 ? 'none' : '';
+    other.style.stroke = s.misleads === 1 ? '#a04e16' : '#3a3040';
+    other.style.strokeWidth = s.misleads === 1 ? '2.3' : '1.7';
+  }];
+};
+
 /** A window on the desk, or the whole of it. */
 const fullscreen: View = (host) => {
   const node = layer(host);
@@ -385,7 +422,7 @@ const VIEWS: Readonly<Record<Exclude<ViewId, 'devConsole'>, View>> = {
   camera: photographs('camera', CAMERA_MODE_IDS.map((_, i) => set(`camera_${i}`))),
   font, captions, captionBack: captions, flashes, gore, shake, rumble,
   fxCap: photographs('fxCap', [set('fx_0'), set('fx_1')]),
-  reducedMotion: stillness,
+  reducedMotion: stillness, heSpeaks, misleads,
 };
 
 export interface SettingViews {

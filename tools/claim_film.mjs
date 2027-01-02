@@ -1,6 +1,6 @@
 /**
- * Films the thing in the night sky (docs/OUTSIDENESS.md 4) in the running game: somebody walks along at night, the crickets stop, and then the whole scene with its own lens, his body, the light
- * and the words, until he may walk on. The page's clocks are held and let go a step at a time (tools/film_clock.mjs), so the film is as smooth as the game however long a frame takes to draw: about two
+ * Films the thing in the night sky (docs/OUTSIDENESS.md 4) in the running game: somebody walks along at night, the crickets draw in about him and stop, and then the whole scene with its own lens,
+ * his body, the light and the words, until he may walk on. The page's clocks are held and let go a step at a time (tools/film_clock.mjs), so the film is as smooth as the game however long a frame takes to draw: about two
  * seconds a picture in software. Needs Playwright (`PLAYWRIGHT_MODULE`) and `ffmpeg`; serves the tree itself, as the files are when it begins.
  *
  *   node tools/claim_film.mjs <out dir> [--view street] [--fps 20] [--walk degrees:seconds] [--before 3] [--after 5] [--from s [--to s]] [--away s] [--calm] [--sound f.wav] [--url u] [--quick]
@@ -8,7 +8,7 @@
  * It writes `<view>.mkv` as it goes (a run that dies has lost nothing of it), one picture of every second of it (`<view>-012.png`), `<view>.json` (the second in the film of every mark), and at the end
  * `<view>.mp4`. `--sound`: a wave of tools/claim_hear.mjs, whose marks lie beside it: what comes before the scene and the scene itself are each laid where they belong, for the silence between is not
  * always as long.
- *   --walk    he walks that way (degrees round from where the thing will hang) for so many seconds before the crickets stop, and a second longer
+ *   --walk    he walks that way (degrees round from where the thing will hang) for so many seconds, from the beginning of the film on
  *   --from    the film sets in at that second of the scene, and nothing of what comes before is drawn; --to: and ends at that one
  *   --away    he looks away at that second; --calm: with reduced motion
  */
@@ -76,22 +76,26 @@ try {
     if (pictures % (fps * 5) === 0) lap(`${now().toFixed(0)} s of film${at.scene >= 0 ? `, the scene's second ${at.scene.toFixed(1)}` : ''}`);
     return at;
   };
-  const comes = () => page.evaluate(async () => {
+  const comes = (soon) => page.evaluate(async (soon) => {
     const { claimNow } = await import('/src/systems/claim.ts');
-    if (!claimNow(window.game)) throw new Error('it does not come here');
-  });
+    if (!claimNow(window.game, soon)) throw new Error('it does not come here');
+  }, soon);
   let at = { stage: '', away: -1, scene: -1 };
   if (from < 0) {
     await blind(page, false);
     await page.evaluate(() => window.filmClock.hold());
     if (seconds) await page.keyboard.down('KeyW');
-    while (now() < Math.max(before, seconds || 0)) await step();
+    while (now() < before) await step();
+    mark('it sets out');
+    await comes(true);
+    for (let walks = !!seconds; !at.stage || walks; at = await step()) {
+      if (!walks || (!at.stage && now() < seconds)) continue;
+      walks = false;
+      await page.keyboard.up('KeyW');
+    }
     mark('the crickets stop');
-    await comes();
-    for (let i = 0; i < fps; i++) await step();
-    if (seconds) await page.keyboard.up('KeyW');
   } else {
-    await comes();
+    await comes(false);
     await page.evaluate((s) => new Promise((done) => {
       const look = () => (window.cinema.sceneId === 'claim' && window.cinema.time >= s ? done() : requestAnimationFrame(look));
       look();
@@ -137,7 +141,7 @@ if (sound) {
   const heard = JSON.parse(readFileSync(sound.replace(/\.wav$/, '.json'), 'utf8'));
   const [of, its] = [marks, heard.marks].map((list) => (what) => list.find((m) => m.what === what)?.at);
   const scene = of('the scene') ?? -from; // where the scene's first second lies in the film, and in the wave
-  const first = Math.max(0, scene); // what comes before it: from the crickets on
+  const first = Math.max(0, scene); // what comes before it: laid by the moment the crickets stop
   const stops = of('the crickets stop') ?? 0;
   const a = its('the crickets stop') - stops;
   const parts = first > 0.1 ? [`[1:a]atrim=${Math.max(0, a).toFixed(3)}:${(a + first).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=out:st=${(first - 0.4).toFixed(3)}:d=0.4[a]`] : [];

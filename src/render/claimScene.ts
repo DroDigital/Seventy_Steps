@@ -13,6 +13,7 @@ import { claimNow, type ClaimNow } from '../data/claimCourse';
 import { CLAIM_GRASS } from '../data/claimLens';
 import { claimLeftAt, measureAt, measureOf, STARS_KEEP } from '../data/claimNights';
 import { CLAIM, course, type Key } from '../data/claimScene';
+import type { ClaimPiece } from '../data/claimSound';
 import { BREATH, NOTES, STOPS } from '../data/claimSong';
 import { CLAIM_AWAY } from '../data/claimWhen';
 import { CLAIM_SCENE } from '../data/cutscenesClaim';
@@ -55,6 +56,9 @@ const KEEPS_ON: readonly Key[] = [[71, 0], [74, 1]];
 const RING: readonly Key[] = [[BREATH, 0], [BREATH + 1.5, 1]];
 const RING_TORN = 0.35;
 
+/** What is heard as it ends, past the song, once: a cricket begins again; and he lets go the breath he has held since the first star. From which second of the scene on: for whoever stayed, and for whoever looked away. */
+const ENDS: readonly { readonly piece: ClaimPiece; readonly at: number; readonly torn: number }[] = [{ piece: 'cricket', at: 72.2, torn: 72.9 }, { piece: 'letsGo', at: 73.2, torn: LEFT + 0.5 }];
+
 export interface ClaimScene {
   /** It is being seen now: the sky, and what the land takes of it, are the scene's. */
   readonly plays: boolean;
@@ -71,7 +75,7 @@ export interface ClaimParts {
   ui: Pick<CinemaUi, 'leave' | 'fade'>;
   sky: Pick<ClaimSky, 'update' | 'keeps'>;
   night: Pick<ClaimNight, 'rest' | 'begun'>;
-  voice: Pick<ClaimVoice, 'fetch' | 'at' | 'away' | 'forget'>;
+  voice: Pick<ClaimVoice, 'fetch' | 'at' | 'away' | 'forget' | 'ready' | 'sing'>;
   lights: Pick<WorldLights, 'add' | 'remove'>;
   /** Its programs are made ready while the silence lasts. */
   warm: () => void;
@@ -99,6 +103,7 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
   let turned = false; // the follow camera is
   let keep = createKeeper();
   let at = 0; // the scene's second of this picture
+  let heard: readonly ClaimPiece[] = []; // what has been heard of its end
 
   const lens = (t: number, camera: PerspectiveCamera): Frame => {
     const now = g.overworld?.claiming;
@@ -143,7 +148,7 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
   };
 
   const begin = (): void => {
-    [plays, stand, from, seen, torn, low, turned, keep, at] = [true, null, null, null, null, false, false, createKeeper(), 0];
+    [plays, stand, from, seen, torn, low, turned, keep, at, heard] = [true, null, null, null, null, false, false, createKeeper(), 0, []];
     void o.cinema.play(CLAIM_SCENE, { lens });
   };
   const end = (time: number): void => {
@@ -165,6 +170,7 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
 
   g.events.on('Claiming', () => {
     o.voice.fetch();
+    for (const { piece } of ENDS) o.voice.ready(piece);
     o.warm();
   });
   g.events.on('ClaimBroken', () => o.voice.forget());
@@ -196,7 +202,13 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
       if (now && now.away >= 0 && !torn && seen) tear(now.away);
     },
     hear() {
-      if (plays && !torn && seen) o.voice.at(at);
+      if (!plays || !seen) return;
+      if (!torn) o.voice.at(at);
+      for (const end of ENDS) {
+        if (at < (torn ? end.torn : end.at) || heard.includes(end.piece)) continue;
+        heard = [...heard, end.piece];
+        o.voice.sing(end.piece);
+      }
     },
   };
 }

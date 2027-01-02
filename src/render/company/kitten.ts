@@ -157,6 +157,18 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     }
   };
 
+  /** Where it springs up on a wall: at the nearer end of it; and while he walks, before him, where there is some way of it left for the two of them. */
+  const entry = (l: Ledge, w: Walker, goes: boolean, way: number): number | null => {
+    const last = l.pts.length - 1;
+    const d = (k: number): number => Math.hypot(l.pts[k]!.x - w.x, l.pts[k]!.z - w.z);
+    if (!goes) return w.endOf(l);
+    const front = (k: number): number => (l.pts[k]!.x - me.x) * Math.sin(way) + (l.pts[k]!.z - me.z) * Math.cos(way);
+    const most = Math.max(front(0), front(last));
+    let best: number | null = null;
+    for (let k = 1; k < last; k++) if (front(k) > 2 && most - front(k) > 2.2 && (best === null || d(k) < d(best))) best = k;
+    return best;
+  };
+
   /** Walks with him for a while: ahead and on the wall, or sat where he stands. */
   const along = (m: Mate, dt: number, t: number): void => {
     const { w } = m;
@@ -181,11 +193,11 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       const { pts } = w.on.ledge;
       w.eyes = !w.moving || Math.sin(t * 0.9) > 0.55 ? his() : null;
       const end = Math.hypot(pts.at(-1)!.x - me.x - Math.sin(way) * 9, pts.at(-1)!.z - me.z - Math.cos(way) * 9) < Math.hypot(pts[0]!.x - me.x - Math.sin(way) * 9, pts[0]!.z - me.z - Math.cos(way) * 9) ? pts.length - 1 : 0;
-      if (goes && Math.abs(w.on.at - end) > 1.1 && front > -2.5) { // abreast of him and a little before, at his own pace; too far ahead it stops, and looks round
+      if (goes && Math.abs(w.on.at - end) > 1.1 && front > -4) { // abreast of him and a little before, at his own pace; too far ahead it stops, and looks round
         if (m.next > 0) return;
         [m.done, m.next] = [1, 0.35];
         if (front > 5) w.stay('stand');
-        else w.walkOn(end, Math.min(run, Math.max(pace, me.pace * (front < 2 ? 1.3 : 1))));
+        else w.walkOn(end, front < 1 ? run : Math.min(run, Math.max(pace, me.pace * (front < 3 ? 1.2 : 1))));
         return;
       }
       if (w.moving) return;
@@ -200,13 +212,15 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       return;
     }
     if (m.ledge) { // making for a wall
-      const e = [m.ledge.pts[1]!, m.ledge.pts.at(-2)!].sort((a, b) => Math.hypot(a.x - w.x, a.z - w.z) - Math.hypot(b.x - w.x, b.z - w.z))[0]!;
+      const k = entry(m.ledge, w, goes, way);
+      const e = m.ledge.pts[k ?? 1]!;
       const d = Math.hypot(e.x - w.x, e.z - w.z);
-      if (d < 1 && e.y - w.y < 1.7) {
-        w.mount(m.ledge);
-        [m.done, m.next, m.ledge] = [0, 0.5, null];
+      if (k === null) [m.last, m.ledge, m.next] = [m.ledge, null, 0];
+      else if (d < (goes ? 1.5 : 1) && e.y - w.y < 1.7) {
+        w.mount(m.ledge, k);
+        [m.done, m.next, m.ledge] = [0, goes ? 0 : 0.5, null];
       } else if (m.next < -4 || w.stuck > 0.6) [m.last, m.ledge, m.next] = [m.ledge, null, 0];
-      else w.go(e.x, e.z, goes ? run * 0.75 : pace * 1.4, 0.85);
+      else w.go(e.x, e.z, goes ? run : pace * 1.4, goes ? 1.3 : 0.85);
       return;
     }
     if (goes && far < 1 && front > -0.3) { // out of the way of his feet
@@ -216,7 +230,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     if (w.moving && m.next > 0 && w.stuck < 0.5) return;
     if (!w.moving && m.next > 0 && !(goes && front < 3)) return;
     if (w.stuck >= 0.5) w.stuck = 0;
-    const wall = m.since > 1.2 && m.done < 3 ? ledgesNear(g, w, goes ? 8 : 6).find((l) => l !== m.last && (!goes || l.pts.some((p) => (p.x - me.x) * Math.sin(way) + (p.z - me.z) * Math.cos(way) > 3))) : undefined;
+    const wall = m.since > 1.2 && m.done < 3 ? ledgesNear(g, w, goes ? 8 : 6).find((l) => l !== m.last && entry(l, w, goes, way) !== null) : undefined;
     if (wall) {
       [m.ledge, m.next] = [wall, 0];
       return;

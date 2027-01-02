@@ -1,11 +1,11 @@
 /**
- * Records what is heard of the thing in the night sky (docs/OUTSIDENESS.md 4) in the running game: the land, the crickets that stop, the silence, the scene and the minute after it, or one of the
- * songs of the later nights. The game's whole mix, in real time, as it goes to the loudspeakers (tools/heard.mjs); nothing is drawn, so a machine without a graphics card keeps up with it. Needs
+ * Records what is heard of the thing in the night sky (docs/OUTSIDENESS.md 4) in the running game: the land, the crickets that draw in and stop, the silence, the scene and the minute after it, or
+ * one of the songs of the later nights. The game's whole mix, in real time, as it goes to the loudspeakers (tools/heard.mjs); nothing is drawn, so a machine without a graphics card keeps up with it. Needs
  * Playwright (`PLAYWRIGHT_MODULE`) and `ffmpeg`; serves the tree itself. About four minutes.
  *
- *   node tools/claim_hear.mjs <out dir> [--view campus] [--before 6] [--after 14] [--away s] [--again seal:1|step:2] [--url u] [--quick]
+ *   node tools/claim_hear.mjs <out dir> [--view campus] [--before 5] [--after 40] [--away s] [--again seal:1|step:2] [--url u] [--quick]
  *
- * `<view>.wav` is the whole of it, `<view>.png` its picture, and `<view>.json` the second in it of every mark: when the crickets stop, when the scene begins (its second N is that plus N) and ends. What is
+ * `<view>.wav` is the whole of it, `<view>.png` its picture, and `<view>.json` what was played in it, and the second in it of every mark: when it sets out (the crickets draw in), when they stop, when the scene begins (its second N is that plus N) and ends. What is
  * printed is which recordings were played and when, and how loud each quarter of a second was. tools/claim_film.mjs lays it under its film.
  *   --away    he looks away from it at that second of the scene
  *   --again   instead of the scene, the song for the nth seal or step of the tall man's road (`again-seal-1.wav`), in the last part of a later night
@@ -24,7 +24,7 @@ if (!args[0] || args[0].startsWith('--')) throw new Error('usage: claim_hear.mjs
 const out = resolve(args[0]);
 const view = flag('--view', 'campus');
 if (!VIEWS[view]) throw new Error(`no view called ${view}: ${Object.keys(VIEWS).join(', ')}`);
-const [before, after, away] = [Number(flag('--before', '6')), Number(flag('--after', '14')), Number(flag('--away', '-1'))];
+const [before, after, away] = [Number(flag('--before', '5')), Number(flag('--after', '40')), Number(flag('--away', '-1'))];
 const [what, n] = flag('--again', '').split(':');
 const name = what ? `again-${what}-${n ?? 1}` : view;
 mkdirSync(out, { recursive: true });
@@ -73,11 +73,15 @@ try {
   await wait(9); // (the land's own beds have come by then: data/playTuning.ts `AUDIO.fade`)
   for (const end = Date.now() + 60000; Date.now() < end; await wait(0.25)) if (Date.now() - last > (loading > 0 ? 8000 : 2500)) break; // (a track that is played as it comes is never done with)
   lap('the night is heard');
-  await page.evaluate((later) => {
+  await page.evaluate(async (later) => {
+    const [{ claimNears }, { songNears }] = [await import('/src/systems/claim.ts'), await import('/src/systems/claimSung.ts')];
     window.heard.forget();
-    let [was, scene] = ['', false];
+    let [was, scene, comes] = ['', false, false];
     const look = () => { // (what happens, as it happens)
       const { claiming, singing } = window.game.overworld;
+      const near = Math.max(claimNears(window.game), songNears(window.game)) >= 0;
+      if (near && !comes && !window.heardAll) window.heard.mark('it sets out');
+      comes = near;
       const now = later ? (singing ? 'the song' : '') : (claiming?.stage ?? '');
       if (now !== was && !window.heardAll) {
         if (now === 'hush') window.heard.mark('the crickets stop');
@@ -97,10 +101,10 @@ try {
     const g = window.game;
     if (what) {
       const { singNow } = await import('/src/systems/claimSung.ts');
-      if (!singNow(g, what === 'seal' ? n : 0)) throw new Error('nothing is sung here');
+      if (!singNow(g, what === 'seal' ? n : 0, true)) throw new Error('nothing is sung here');
     } else {
       const { claimNow } = await import('/src/systems/claim.ts');
-      if (!claimNow(g)) throw new Error('it does not come here');
+      if (!claimNow(g, true)) throw new Error('it does not come here');
     }
   }, { what, n: Number(n ?? 1) });
   if (away >= 0) {

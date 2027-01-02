@@ -151,7 +151,7 @@ export async function keep(page, name, { out, before, after, say = console.log }
 
   say(`${name}: ${seconds.toFixed(1)} s, ${wav}, ${drawnTo}`);
   console.log(`  ${marks.map((m) => `${m.what} ${(m.at - from).toFixed(2)}`).join('; ')}`);
-  console.log(`  played: ${played.filter((p) => p.at >= from).map((p) => `${(p.at - from).toFixed(2)} ${p.name.split('/').at(-1)}${p.lasts === null ? ' (goes on)' : ` ${p.lasts.toFixed(1)} s`}`).join(', ')}`);
+  console.log(`  played: ${played.filter((p) => p.at >= from).map((p) => `${(p.at - from).toFixed(2)} ${p.name.split('/').slice(-2).join('/')}${p.lasts === null ? ' (goes on)' : ` ${p.lasts.toFixed(1)} s`}`).join(', ')}`);
   if (frames.length) console.log(`  ${frames.length} frames on the way: one took ${frames[frames.length >> 1].toFixed(0)} ms, the longest ${frames.at(-1).toFixed(0)} ms`);
   const cell = Math.round(rate / 4) * 2;
   const row = [];
@@ -171,5 +171,8 @@ export async function keep(page, name, { out, before, after, say = console.log }
     ofPlace.push(now.length ? decibels(Math.sqrt(now.reduce((sum, p) => sum + p.power, 0) / now.length)).toFixed(0) : '?');
   }
   console.log(`  the place itself, every half second, before the world goes under: ${ofPlace.join(' ')}`);
-  return { wav, seconds, marks: marks.map((m) => ({ what: m.what, at: Number((m.at - from).toFixed(3)) })) };
+  return {
+    wav, seconds, marks: marks.map((m) => ({ what: m.what, at: Number((m.at - from).toFixed(3)) })),
+    played: played.filter((p) => p.at + (p.lasts ?? Infinity) >= from).map((p) => ({ name: p.name, at: Number((p.at - from).toFixed(3)), lasts: p.lasts === null ? null : Number(p.lasts.toFixed(3)) })), // (those that had begun before, too)
+  };
 }

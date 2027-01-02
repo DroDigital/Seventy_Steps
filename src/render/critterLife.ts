@@ -11,6 +11,8 @@
  * and gets up before it does; no rat or cat runs through a wall (world/wayClear.ts); a cat on a wall leaps off it, where it sank
  * through it, and one on a roof with no way down keeps its place; a bird gathers way as it takes wing. A scene's own (`nest.set`)
  * keep their places.
+ *
+ * 2027-01-02: and how all of them hold still for the thing in the night sky (`hold`; docs/OUTSIDENESS.md 4.3).
  */
 
 import type { V3 } from '../core/geom';
@@ -42,8 +44,14 @@ export interface Life extends V3 {
   waiting?: boolean; // not yet carried onto its prop as drawn (render/fauna.ts, render/perches.ts): neither lives nor is drawn
   pass?: number; // crossing the sky (a flock passing over): seconds it takes, and then it is gone for good
   homeless?: boolean; // what it sat on is broken (systems/breakables.ts): once gone it does not come back
+  held?: 'stands' | 'turned'; // everything holds still (`hold`): it has stopped, or has turned already...
+  gazes?: Way; // ...and looks that way, and at nobody
+  dim?: number; // 0..1: how much there is of what is on the wing then, or glows, as it goes out and comes again
   rng: Rng;
 }
+
+/** A way to look, of the world's: round from south, and up from the level (radians). */
+export interface Way { readonly yaw: number; readonly pitch: number }
 
 const GOLDEN = 0.6180339887;
 const GRAVITY = 13; // m/s², of a cat's leap: a little under a stone's, for a body that lets itself down
@@ -52,6 +60,8 @@ const RISE = 0.62; // seconds a cat takes to get up before it strolls
 const GATHER = 0.55; // seconds a bird takes to come to its pace
 const TURNS = { prowl: 2.6, scurry: 13, flee: 11 } as const; // radians a second what goes on legs turns at: at a stroll, dashing about, bolting
 const TRIES = 7; // ways it looks for one that is clear before it stays where it is
+/** Everything holds still: between how many seconds after it began one turns to where the thing hangs; how far off its way a cat must be lying for that to go a step toward it, and how long a step; in how many seconds what is on the wing goes out, and is there again. */
+const HOLDS = { turns: [0.5, 3.4], past: 0.9, step: 0.9, dims: 1.2, returns: 6 } as const;
 
 export function birth(nest: Nest): Life {
   const rng = createRng(nest.seed);
@@ -64,6 +74,15 @@ const between = (rng: Rng, [lo, hi]: readonly [number, number]): number => lo + 
 /** A bird of a flock crossing the sky: from `at`, level, at (vx, vz) m/s, for `seconds`. */
 export function passing(nest: Nest, vx: number, vz: number, seconds: number): Life {
   return { ...birth(nest), vx, vz, mode: 'flee', t: -createRng(nest.seed + 1)() * 0.4, seen: 0, pass: seconds };
+}
+
+/** Whether it goes round a tree or a lamp, or is a light in the grass. */
+const hovers = ({ def, nest }: Life): boolean => def.habit === 'orbit' || def.habit === 'drift' || (def.habit === 'flit' && nest.set?.pose !== 'hang'); // (one that hangs is asleep)
+
+/** There is more of one of those, or less. */
+function dims(l: Life, by: number): void {
+  l.dim = Math.max(0, Math.min(1, (l.dim ?? 1) + by));
+  l.seen = l.def.habit === 'drift' ? l.seen * l.dim : l.dim; // (a firefly has its own glow)
 }
 
 /** Turns what goes on legs toward (dx, dz) at `rate` radians a second at the most; how squarely it faces it then (1: straight at it). */
@@ -224,8 +243,13 @@ function idle(l: Life, dt: number): void {
 /** One moment of its life; `me` where the investigator stands, `pace` how fast they go (m/s). True as it takes fright. */
 export function live(l: Life, dt: number, time: number, me: V3, pace: number): boolean {
   l.t += dt;
-  const habit = l.def.habit;
-  if (habit === 'orbit' || habit === 'drift' || (habit === 'flit' && l.nest.set?.pose !== 'hang')) return wander(l, time, dt), false; // (one that hangs is asleep)
+  if (hovers(l)) {
+    wander(l, time, dt);
+    if (l.dim !== undefined) dims(l, dt / HOLDS.returns);
+    if (l.dim === 1) l.dim = undefined;
+    return false;
+  }
+  if (l.held) [l.held, l.gazes, l.wait] = [undefined, undefined, between(l.rng, [2, 9])]; // (it is over: each goes on when it will)
   if (l.mode === 'gone') {
     if (!l.homeless && (l.wait -= dt) <= 0 && Math.hypot(me.x - l.nest.x, me.z - l.nest.z) > FAUNA.backBeyond) {
       Object.assign(l, { x: l.nest.x, y: l.nest.y, z: l.nest.z, vx: 0, vy: 0, vz: 0, face: l.nest.yaw ?? l.face, mode: 'rest', t: 0, wait: between(l.rng, [2, 6]), to: null, seen: 0 });
@@ -237,6 +261,35 @@ export function live(l: Life, dt: number, time: number, me: V3, pace: number): b
   if (nerve > 0 && Math.hypot(l.x - me.x, l.z - me.z) < nerve) return startle(l, me);
   idle(l, dt);
   return false;
+}
+
+/**
+ * One moment of it while everything holds still for the thing in the night sky (render/claimQuiet.ts `CLAIM_STILL`), for `since` seconds now. What sits goes on sitting, and what ran stops where
+ * it is; and then, each in its own time, they turn to where it hangs (`there`): a bird on its perch, a cat with a step toward it, a rat not at all. Nobody minds the investigator. What is on
+ * the wing about a tree or a lamp, and every light in the grass, goes out, one after another. Whoever had flown goes on into the dark, and does not come back before it is over.
+ */
+export function hold(l: Life, dt: number, time: number, there: Way, since: number): void {
+  l.t += dt;
+  const own = HOLDS.turns[0] + (HOLDS.turns[1] - HOLDS.turns[0]) * ((l.phase * GOLDEN) % 1);
+  if (hovers(l)) {
+    wander(l, time, dt);
+    return dims(l, since > own * 0.4 ? -dt / HOLDS.dims : 0);
+  }
+  if (l.mode === 'gone') return;
+  if (l.mode === 'flee') return flee(l, dt);
+  if (!l.held) {
+    l.held = 'stands';
+    if (l.mode === 'move') Object.assign(l, { mode: 'rest', t: 0, to: null, vx: 0, vz: 0 });
+  }
+  if (l.held === 'stands' && since >= own) {
+    [l.held, l.gazes] = ['turned', there];
+    const way = { x: Math.sin(there.yaw), z: Math.cos(there.yaw) };
+    const to = { x: l.x + way.x * HOLDS.step, z: l.z + way.z * HOLDS.step };
+    if (l.def.habit === 'perch' && l.nest.slope === undefined) l.face = there.yaw + ((l.phase % 1) - 0.5) * 0.5;
+    else if (l.def.habit === 'prowl' && !l.high && !l.nest.set && Math.sin(l.face) * way.x + Math.cos(l.face) * way.z < Math.cos(HOLDS.past) && wayClear(l.x, l.z, to.x, to.z)) [l.mode, l.t, l.to] = ['move', -RISE, to];
+  }
+  if (l.mode === 'move') return idle(l, dt);
+  l.seen = Math.min(1, l.seen + dt / FAUNA.fade);
 }
 
 /** Which of its frames it shows: on the move (wings beating, legs running) or at rest, and how fast they turn over. */

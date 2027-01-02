@@ -5,6 +5,7 @@
  * (ui/uiScale.ts scales them); nothing that is read is set under 13. Everything is under `[data-hud]`.
  */
 
+import { hisLineCss } from './hisHand';
 import { COMPASS } from '../data/hudTuning';
 import { DISPLAY, SERIF, STRONG } from './hudKit';
 import { shadeGround } from './softShade';
@@ -326,6 +327,6 @@ export function hudCss(): void {
   if (document.getElementById('hud-css')) return;
   const sheet = document.createElement('style');
   sheet.id = 'hud-css';
-  sheet.textContent = [ROOT, KEYS, LAYERS, SCENE, VITALS, BELT, QUIET_WALK, MIDDLE, HORROR, COMPASS_CARD, QUEST, COUNTS, LOOT, COMPANION, CARD, NARROW, STILL].join('\n');
+  sheet.textContent = [ROOT, KEYS, LAYERS, SCENE, VITALS, BELT, QUIET_WALK, MIDDLE, HORROR, COMPASS_CARD, QUEST, COUNTS, LOOT, COMPANION, CARD, hisLineCss(), NARROW, STILL].join('\n');
   document.head.append(sheet);
 }

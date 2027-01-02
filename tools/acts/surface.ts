@@ -35,7 +35,7 @@ interface Skinned extends Piece {
   skin: FigureSkin;
   rest: Float32Array;
   restNormal: Float32Array;
-  bone: Uint8Array;
+  bone: Uint16Array; // (the investigator has more than two hundred and fifty-six of them, sleeves and all)
   weight: Float32Array;
   bones: Float32Array;
 }
@@ -100,7 +100,7 @@ export class Surface {
       s.skin = skin;
       s.rest = floats(geo.getAttribute('position'), 3);
       s.restNormal = floats(geo.getAttribute('normal'), 3);
-      s.bone = Uint8Array.from(floats(geo.getAttribute('aSkinIndex'), 4), (b) => Math.max(0, b));
+      s.bone = Uint16Array.from(floats(geo.getAttribute('aSkinIndex'), 4), (b) => Math.max(0, b));
       s.weight = floats(geo.getAttribute('aSkinWeight'), 4);
       s.bones = new Float32Array(skin.names.length * BONE_FLOATS);
       const parts = skin.names.map(partOf);

@@ -3,7 +3,8 @@
  * world, a flock of the region's birds (drawn by fauna.ts) or one of its realm's great winged things
  * (a roster creature, in its own body: models/flownBodies.ts; as its sprite where that is off:
  * skySprites.ts) comes out of the dark on one side, passes high over the investigator, wandering as it
- * goes (skyCourse.ts), and is gone on the other, crying as it passes nearest. Read-only on the simulation.
+ * goes (skyCourse.ts), and is gone on the other, crying as it passes nearest. None sets out, and none cries, from when the thing
+ * in the night sky begins to come until something calls again (claimQuiet.ts). Read-only on the simulation.
  */
 
 import * as THREE from 'three';
@@ -12,6 +13,7 @@ import { SKY_VISITORS, type SkyVisitor } from '../data/fauna';
 import { FAUNA } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import type { Game } from '../systems/components';
+import { CLAIM_QUIET } from './claimQuiet';
 import type { Fauna } from './fauna';
 import { createFlownBodies, type FlownBody } from './models/flownBodies';
 import { courseAt, type SkyCourse, type SkyPose } from './skyCourse';
@@ -79,12 +81,12 @@ export function createSkyLife(scene: THREE.Scene, g: Game, fauna: Fauna, sheet: 
         if (due === undefined) next.set(v, time + between(v.every) * 0.6); // the first comes a little sooner
         else if (time >= due) {
           next.set(v, time + between(v.every));
-          launch(v, me!, time);
+          if (CLAIM_QUIET.calls >= 1) launch(v, me!, time);
         }
       }
       for (let i = cries.length - 1; i >= 0; i--) {
         if (time < cries[i].when) continue;
-        cry(cries[i].voice, cries[i].at, cries[i].who);
+        if (CLAIM_QUIET.calls >= 1) cry(cries[i].voice, cries[i].at, cries[i].who);
         cries.splice(i, 1);
       }
       fog.value = worldUniforms.uFogAmount.value * FAUNA.fog;

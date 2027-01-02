@@ -45,6 +45,7 @@ import { createTipCard } from './tipCard';
 import { layerSize } from './onPicture';
 import { PICTURE_LAYER } from './uiScale';
 import { createVitals } from './vitals';
+import { createHisLine } from './hisLine';
 import { createSungLine } from './sungLine';
 import { createWhispers } from './whispers';
 
@@ -97,11 +98,12 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
   const hints = createHints(g);
 
   const column = createCentreColumn(root); // from the top down
-  const whispers = createWhispers(g, column, { free: () => !sung.busy && !notices.up && !dying && !cardsHeld(), wait: () => notices.wait() });
+  const whispers = createWhispers(g, column, { free: () => !sung.busy && !his.busy && !notices.up && !dying && !cardsHeld(), wait: () => notices.wait() });
   const sung = createSungLine(column); // (what is sung in the sky, in its later nights: the words come as they are sung)
+  const his = createHisLine(g, column); // (what comes from the thing in the sky, in the investigator's own hand)
   const builds = column.slot();
   const notices = createNotices(column.slot(), () => dying, () => menuOpen() && !g.sheltered);
-  const prompts = createPrompts(g, () => !(tipsOn() && tipWaiting(steps, 'mount')), (what) => whispers.busy || notices.tells(what)); // (the first steps' card teaches the summons first; and where a way leads is not said under what is being read of what was just done)
+  const prompts = createPrompts(g, () => !(tipsOn() && tipWaiting(steps, 'mount')), (what) => whispers.busy || his.busy || notices.tells(what)); // (the first steps' card teaches the summons first; and where a way leads is not said under what is being read of what was just done)
   const promptLine = createPromptLine(column);
   const horrors = column.slot();
 
@@ -148,6 +150,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
     dying = true; // UNMADE alone: the bars, notices and plates fade, and no other great words are shown over it
     notices.clear(); // (and the notice that is up goes, not to be seen again at the waking)
     whispers.clear();
+    his.clear();
     banner.show(t('hud.unmade'), 'death');
     setTimeout(() => banner.hide(), UNMADE_MS); // it stands while the world is unmade behind it, and goes with the last of that (journeys.ts); what the last blow teaches is said in the dark
   });
@@ -155,6 +158,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
     dying = true;
     notices.clear();
     whispers.clear();
+    his.clear();
   });
   g.events.on('Respawned', () => {
     dying = false;
@@ -228,7 +232,8 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
       const said = !!opts.said?.(); // (the line of the dark stands over the prompt, where a notice would: nothing lies on anything)
       sung.update(now, g.overworld?.singing, unseen || said);
       whispers.update(now, unseen || said);
-      notices.update(now, unseen || said, !dying && !cardsHeld() && !said, whispers.busy || sung.busy);
+      his.update(now, !whispers.reading && !sung.busy && !notices.up && !dying && !cardsHeld(), unseen || said);
+      notices.update(now, unseen || said, !dying && !cardsHeld() && !said, whispers.busy || sung.busy || his.busy);
       promptLine.show(open ? null : prompts.pick(now, true));
       bosses.update(now, !open && !screenHeld);
 

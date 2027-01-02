@@ -79,6 +79,7 @@ export function createHints(g: Game): Hints {
   g.events.on('Vanished', (e) => e.struck && hint('phantom'));
   g.events.on('Discovered', () => hint('sign'));
   g.events.on('CandleLit', () => hint('candle'));
+  g.events.on('SeenThrough', () => hint('twice'));
   g.events.on('Echoes', (e) => {
     if (e.change === 'dropped') hint('echoes');
     if (e.change === 'spent' && g.player.oil > 0) hint('oil');

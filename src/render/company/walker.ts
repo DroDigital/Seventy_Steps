@@ -106,11 +106,15 @@ export class Walker {
     [this.goal, this.along, this.deed, this.on, this.face] = [null, null, null, null, null];
   }
 
-  /** Up on `ledge`, at the end it is nearest to. */
-  mount(ledge: Ledge): void {
+  /** Where `ledge` is nearest to it, of its two ends. */
+  endOf(ledge: Ledge): number {
     const last = ledge.pts.length - 1;
     const d = (k: number): number => Math.hypot(ledge.pts[k]!.x - this.x, ledge.pts[k]!.z - this.z);
-    const at = d(0) < d(last) ? 1 : last - 1;
+    return d(0) < d(last) ? 1 : last - 1;
+  }
+
+  /** Up on `ledge`, at its point `at`. */
+  mount(ledge: Ledge, at = this.endOf(ledge)): void {
     this.leap(ledge.pts[at]!, 0.12);
     this.on = { ledge, at };
   }

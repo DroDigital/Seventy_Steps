@@ -1,7 +1,7 @@
 /**
  * The songs of the nights after (docs/OUTSIDENESS.md 4.4, 4.6; when there is one, and what ends it: systems/claimSung.ts). Here one is heard and seen: the thing comes near for it
  * (claimNight.ts), and two seconds after the crickets have stopped its recording begins (audio/claimVoice.ts), from where the point stands in the sky, to whichever side that is of him, and
- * duller with his back to it. Somebody's noise goes over it, and both let go at once. While the game is paused it holds its breath, and goes on from there. And whoever looks up at the
+ * duller with his back to it; and when it has been sung to its end, there is one cricket, and then there are all of them. Somebody's noise goes over it, and both let go at once. While the game is paused it holds its breath, and goes on from there. And whoever looks up at the
  * point is answered: with the first note of its own night, and by a little more of it. Render only.
  */
 
@@ -20,6 +20,7 @@ export const SONG_HEARD = {
   drowned: 1.2, // seconds in which it goes under somebody's noise...
   broken: 0.5, // ...and when a fight or a door has him
   stands: 0.12, // seconds the song's clock may stand before nothing is heard of it
+  cricket: 0.9, // seconds after it was sung through: the first that begins again
   looks: 1, // seconds between two times it is asked which is the next
 } as const;
 
@@ -55,6 +56,7 @@ export function createClaimSongs(g: Game, { night, voice, clock = () => performa
   let seen: Singing | null = null; // the one it has come near for
   let [asked, fetched] = [-Infinity, '']; // when it was last asked which is next, and which was fetched for that
   let answers = false; // he has looked up at it, and it has not answered yet
+  let over = Infinity; // when one was over that had been sung through (the wall's seconds)
 
   const ahead = (wall: number): void => {
     if (wall - asked < SONG_HEARD.looks) return;
@@ -78,7 +80,13 @@ export function createClaimSongs(g: Game, { night, voice, clock = () => performa
       const now = g.overworld?.singing ?? null;
       if (now !== heard) {
         if (heard) quiet(SONG_HEARD.broken);
+        over = heard && !driven(heard) ? wall : Infinity;
+        if (now) voice.ready('cricket');
         [heard, told, moved] = [now, -1, wall];
+      }
+      if (wall - over >= SONG_HEARD.cricket) {
+        over = Infinity;
+        voice.sing('cricket');
       }
       if (!now) return ahead(wall);
       if (now.t !== told) [told, moved] = [now.t, wall];

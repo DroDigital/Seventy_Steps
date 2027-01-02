@@ -43,9 +43,10 @@ interface Watch {
   calm: number;
   since: number; // seconds since the last was sung
   waits: boolean; // there is one to be sung, and nothing between it and him but these seconds
+  sent: { what: ClaimAgain; n: number } | null; // one somebody has sent for (`singNow`)
 }
 const watches = new WeakMap<Game, Watch>();
-const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, since: SUNG_WHEN.apart, waits: false }), watches.get(g)!);
+const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, since: SUNG_WHEN.apart, waits: false, sent: null }), watches.get(g)!);
 
 /** When the second line of a couplet begins, and when its last word is out (seconds). Whoever makes a noise makes it between the two. */
 export const SECOND_LINE: readonly [number, number] = [CLAIM_AGAIN.seal.sings + 12 * CLAIM_AGAIN.seal.beat, CLAIM_AGAIN.seal.sings + 24 * CLAIM_AGAIN.seal.beat];
@@ -105,7 +106,8 @@ export function songSystem(g: Game): void {
   w.since = speechless(g) ? 0 : w.since + 1 / SIM.hz; // (after the night itself nothing is said, and nothing sung, for as long as between two songs)
   if (g.frame % SUNG_WHEN.looks !== 0) return;
   w.calm = openSky(g) ? w.calm + SUNG_WHEN.looks / SIM.hz : 0;
-  const next = w.calm > 0 && !justCame(g) ? nextSong(g) : null; // (nor within the minute of a word in his head: influenceState.ts)
+  if (w.calm === 0) w.sent = null;
+  const next = w.calm > 0 && !justCame(g) ? w.sent ?? nextSong(g) : null; // (nor within the minute of a word in his head: influenceState.ts)
   w.waits = next !== null;
   if (next && w.calm >= SUNG_WHEN.calm && w.since >= SUNG_WHEN.apart) sing(g, next);
 }
@@ -120,6 +122,7 @@ export function songNears(g: Game): number {
 
 function sing(g: Game, next: { what: ClaimAgain; n: number }): void {
   g.overworld!.singing = { ...next, t: 0, drowned: null };
+  watchOf(g).sent = null;
   g.events.emit('Sung', { ...next, lines: next.what === 'seal' ? RHYME[next.n - 1]! : [RHYME[0]![0]], seconds: CLAIM_AGAIN[next.what].seconds });
 }
 
@@ -135,11 +138,14 @@ export function hushSong(g: Game, by: string): boolean {
   return true;
 }
 
-/** One is sung now, for whoever builds or shows it (developerCommands.ts): the next that is due, or the one that is named. False where there is no open sky over him. */
-export function singNow(g: Game, n = 0): boolean {
+/** One is sung now, for whoever builds or shows it (developerCommands.ts): the next that is due, or the one that is named; or (`soon`) it sets out now, and is heard to come first. False where there is no open sky over him. */
+export function singNow(g: Game, n = 0, soon = false): boolean {
   const ow = g.overworld;
   if (!ow || ow.singing || !openSky(g)) return false;
-  return sing(g, n ? { what: 'seal', n } : nextSong(g) ?? { what: 'seal', n: 1 }), true;
+  const one = n ? { what: 'seal' as const, n } : nextSong(g) ?? { what: 'seal' as const, n: 1 };
+  if (soon) Object.assign(watchOf(g), { sent: one, waits: true, calm: SUNG_WHEN.calm - SUNG_WHEN.comes, since: SUNG_WHEN.apart });
+  else sing(g, one);
+  return true;
 }
 
 /** Seconds into the couplet that is being sung, or null: whoever makes a noise against it waits for its second line (`SECOND_LINE`). */

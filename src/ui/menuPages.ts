@@ -32,6 +32,8 @@ const NAMES: Partial<Record<Line, () => readonly string[]>> = {
   minimap: () => [t('val.minimap.turn'), t('val.minimap.north')],
   runLatch: () => [t('val.run.hold'), t('val.run.latch')],
   camera: () => CAMERA_MODE_IDS.map((id) => t(`val.camera.${id}` as Key)),
+  heSpeaks: () => [t('val.heSpeaks.written'), t('val.heSpeaks.seldom'), t('val.heSpeaks.must')],
+  misleads: () => [t('val.misleads.come'), t('val.misleads.marked'), t('val.misleads.never')],
   font: () => ['Vollkorn', 'IM Fell English', 'EB Garamond'],
 };
 const NAME = (id: SettingId): string => t(`set.${id}` as Key);
@@ -40,7 +42,7 @@ const TABS: readonly (readonly [Key, readonly Line[]])[] = [
   ['set.tab.display', ['language', 'resolution', 'brightness', 'uiScale', 'relief']],
   ['set.tab.sound', ['volume', 'music', 'sfx', 'ambience', 'speech']],
   ['set.tab.play', ['sensitivity', 'invertY', 'camera', 'minimap', 'controlTips', 'runLatch']],
-  ['set.tab.access', ['font', 'captions', 'captionBack', 'flashes', 'gore', 'shake', 'rumble', 'fxCap', 'reducedMotion']],
+  ['set.tab.access', ['font', 'captions', 'captionBack', 'flashes', 'gore', 'shake', 'rumble', 'fxCap', 'reducedMotion', 'heSpeaks', 'misleads']],
 ];
 /** A tab's lines; the developer console's only once Ctrl+Alt+Shift+D has revealed it (ui/devReveal.ts). */
 const linesOf = (tab: number, s: Settings): readonly Line[] => TABS[tab]![0] === 'set.tab.play' && s.devRevealed > 0.5 ? [...TABS[tab]![1], 'devConsole'] : TABS[tab]![1];

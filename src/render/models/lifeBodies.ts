@@ -178,6 +178,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
 
   /** Where the investigator is from straight ahead of it, if it looks at them now. */
   const lookedAt = (l: Life, b: Body, me: V3, t: number, up: number): { yaw: number; pitch: number } | undefined => {
+    if (l.mode === 'rest' && l.gazes) return { yaw: wrap(l.gazes.yaw - b.yaw), pitch: l.gazes.pitch - b.slope }; // (2027-01-02: it has something else to look at)
     const [dx, dz] = [me.x - l.x, me.z - l.z];
     const d = Math.hypot(dx, dz);
     if (l.mode !== 'rest' || d > b.life.watches || d < 0.3) return undefined;

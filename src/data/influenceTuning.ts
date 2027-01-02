@@ -107,3 +107,6 @@ export const MOMENT = {
   lossTo: 5 * MINUTE,
   quicker: 0.9, // of the time the last of its kind took him
 } as const;
+
+/** The smaller line under a favour (systems/keepIt.ts): from this stage on, and for these things, which are of use in the hand. */
+export const KEEP_IT: { from: number; things: readonly string[] } = { from: 2, things: ['signed_leaf', 'easter_candle', 'jade_amulet'] };

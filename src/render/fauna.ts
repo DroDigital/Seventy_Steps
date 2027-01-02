@@ -5,11 +5,13 @@
  * where there is none); fireflies are glows alone. With them live those a scene has in it (world/
  * sceneLives.ts), and those of a dungeon's rooms (roomLives.ts), which are all that is drawn under a
  * dungeon's roof. A shot, or a blow struck near, sends the birds and beasts off, and the first of a
- * startled flock cries as it goes. Read-only on the simulation.
+ * startled flock cries as it goes. 2027-01-02: and when the crickets stop for the thing in the night sky, all of them hold still
+ * with them, and make no sound (claimQuiet.ts). Read-only on the simulation.
  */
 
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
+import { CLAIM } from '../data/claimScene';
 import type { CritterId } from '../data/fauna';
 import { FAUNA } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
@@ -24,7 +26,8 @@ import { chunkContent } from '../world/chunks';
 import { sceneLivesOf } from '../world/sceneLives';
 import { chunkKey, chunkOf } from '../world/worldMap';
 import { seatOf } from './beds';
-import { birth, live, passing, startle, type Life } from './critterLife';
+import { CLAIM_QUIET, CLAIM_STILL } from './claimQuiet';
+import { birth, hold, live, passing, startle, type Life, type Way } from './critterLife';
 import { createCritterSprites } from './critterSprites';
 import { createHalos } from './halos';
 import { createLifeBodies } from './models/lifeBodies';
@@ -35,6 +38,7 @@ import { worldUniforms } from './worldMaterial';
 const ROOMS = 45; // metres from the lens a room's own are drawn
 const GLOWS = 120;
 const FIREFLY = [0.9, 0.86, 0.52] as const;
+const THERE: Way = { yaw: CLAIM.bearing, pitch: CLAIM.elevation }; // where the thing in the night sky hangs
 const SEAT_MS = 2; // ms a frame given to carrying perched critters onto their drawn props (render/beds.ts)
 
 export interface Fauna {
@@ -57,8 +61,9 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   lives.set(NaN, []); // flocks crossing the sky, of no chunk
   const me = { x: 0, y: 0, z: 0 };
   let [here, last, now, lastCry, pace] = [NaN, -1, 0, -Infinity, 0];
+  let still = 0; // seconds all of them have held still
   const heard = (l: Life): void => {
-    if (!l.def.cry || now - lastCry < FAUNA.cryGap || (l.nest.critter === 'whippoorwill' && birdsHold(g))) return; // (they stop, all of them, when it comes: docs/OUTSIDENESS.md 8.5)
+    if (!l.def.cry || CLAIM_QUIET.calls < 1 || now - lastCry < FAUNA.cryGap || (l.nest.critter === 'whippoorwill' && birdsHold(g))) return; // (they stop, all of them, when it comes: docs/OUTSIDENESS.md 8.5)
     lastCry = now;
     bodies.cried(l);
     cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.nest.critter);
@@ -184,7 +189,12 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         }
       }
       seat(SEAT_MS);
-      if (dt > 0) for (const list of lives.values()) for (const l of list) if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
+      still = CLAIM_STILL.on ? still + dt : 0;
+      if (dt > 0) for (const list of lives.values()) for (const l of list) {
+        if (l.waiting) continue;
+        if (CLAIM_STILL.on) hold(l, dt, time, THERE, still);
+        else if (live(l, dt, time, me, pace)) heard(l);
+      }
       if (dt > 0 && p && !hidden) for (const list of lives.values()) for (const l of list) if (idles(l) && Math.random() < dt / l.def.idle!) heard(l);
       const flying = lives.get(NaN)!;
       if (flying.some((l) => l.mode === 'gone')) lives.set(NaN, flying.filter((l) => l.mode !== 'gone')); // a flock over, gone for good

@@ -113,6 +113,8 @@ export const SETTINGS = {
   devRevealed: [0, 1, 1, 0], // 1: the developer options are shown in Settings › Play (revealed and hidden again by Ctrl+Alt+Shift+D: ui/devReveal.ts); never drawn as a slider
   devConsole: [0, 1, 1, 0], // 1: < (or D-pad Right twice) opens the developer console (ui/developerConsole.ts); only while devRevealed
   padSwap: [0, 1, 1, 0], // 1: the pad's A and B are read the other way round (round 45: a pad that reports them swapped; Settings › Controls)
+  heSpeaks: [0, 2, 1, 0], // how often what the thing in the sky has left speaks (2027-01-02; docs/OUTSIDENESS.md 6.4): 0 as written, 1 seldom, 2 only after the three steps
+  misleads: [0, 2, 1, 0], // what is a little wrong: 0 as it comes, 1 in browner ink from the first, 2 never
   reducedMotion: [0, 1, 1, 0], // 1: the one switch for a calmer picture: no camera jolt, lightning at its softest, the dream's effects at their gentlest (2026-12-08: the system's own "reduce motion" reached the menus only); a settings entry that never had it takes the system's
   runLatch: [0, 1, 1, 0], // 0: hold the dodge button to run; 1: a hold sets the run off and it goes on without holding (2026-12-08: a hand that cannot hold a button could not run)
   // The sound's levels (round 61, asked with a picture of Settings › Sound: all five at 100%; round 60 had 0.5, 0.5, 1, 0.45 and 0.55, the best mix a

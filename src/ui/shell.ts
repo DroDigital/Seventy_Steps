@@ -21,6 +21,7 @@ import type { Music } from '../render/audio/music';
 import { playSound } from '../render/audio/synth';
 import { createVarier } from '../render/audio/vary';
 import type { Stage } from '../render/stage';
+import { chosen } from '../systems/atPeace';
 import type { SaveStore } from '../systems/save';
 import { browserStore } from './autosave';
 import { recallSlot } from '../systems/save';
@@ -72,6 +73,7 @@ export function createShell(): Shell {
   applyUiScale(settings.uiScale);
   applyCaptions(settings.captions, settings.captionBack > 0.5);
   setPadSwap(settings.padSwap > 0.5); // (A and B the other way round: core/padMap.ts)
+  Object.assign(chosen, { speaks: settings.heSpeaks, misleads: settings.misleads }); // (what the thing in the sky has left: systems/atPeace.ts)
   addEventListener('resize', () => applyUiScale(settings.uiScale));
   const change = (id: SettingId, v: number): void => {
     settings[id] = clampSetting(id, v);
@@ -87,6 +89,7 @@ export function createShell(): Shell {
     if (id === 'uiScale') applyUiScale(settings.uiScale);
     if (id === 'captions' || id === 'captionBack') applyCaptions(settings.captions, settings.captionBack > 0.5);
     if (id === 'padSwap') setPadSwap(settings.padSwap > 0.5);
+    if (id === 'heSpeaks' || id === 'misleads') Object.assign(chosen, { speaks: settings.heSpeaks, misleads: settings.misleads });
     if (id === 'language') {
       setLocale(settings.language);
       document.documentElement.lang = localeId();

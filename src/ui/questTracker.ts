@@ -7,7 +7,8 @@
  * (2026-12-30, docs/HUD.md). Where it ends in a horror that asks more than the investigator has,
  * a second, quieter entry under it says what is nearer their strength and the way to that (2026-12-28; systems/guidance.ts `turnTo`): a favour
  * begun, someone behind a lit door, a realm. While no way out of the dream is ready, a small line under the main step says so
- * (2026-12-28; docs/OUTSIDENESS.md 9.5). It is not shown in a menu, a fight with a horror, the dying, or
+ * (2026-12-28; docs/OUTSIDENESS.md 9.5). Under a favour whose thing is in the bag and is of use in the hand there is a smaller line, from the second stage of
+ * what the thing in the sky has left, in browner ink and another hand (2027-01-02; 6.3: systems/keepIt.ts). It is not shown in a menu, a fight with a horror, the dying, or
  * when the setting is off (Settings › Play). The lead is read a few times a second; the pointer follows the camera every frame.
  */
 
@@ -17,6 +18,7 @@ import { QUESTS, type Goal } from '../data/quests';
 import type { Game } from '../systems/components';
 import { engagedFights } from '../systems/bossFight';
 import { turnTo } from '../systems/guidance';
+import { mayKeep } from '../systems/keepIt';
 import { currentLead, goalPlace } from '../systems/lead';
 import { noWayYet } from '../systems/roads';
 import { grave, horrorGrade } from '../systems/threat';
@@ -66,6 +68,8 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
   line.className = 'line';
   goal.append(line);
   const main = createWay(box);
+  const keep = part('keep', box); // the other thing that could be done with it
+  keep.style.display = 'none';
   const after = part('after', box); // that nothing is ready for the end of it yet, and under it where that is written (a narrow picture has no room for either: hudCss.ts)
   const notYet = document.createElement('span');
   const readIt = document.createElement('span');
@@ -107,6 +111,9 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
           const horror = lead.goal.kind === 'slay' ? lead.goal.boss : lead.boss;
           const grade = horror ? horrorGrade(g, horror) : null; // (2026-12-27: what a horror asks, where it is more than they have)
           const words = goalLine(g, lead.goal, lead.quest) + threatWords(grade);
+          const keeps = mayKeep(g, lead.quest);
+          setStyle(keep, 'display', keeps ? 'block' : 'none');
+          if (keeps) setText(keep, tr('hud.track.keepIt'));
           const turn = grave(grade) ? turnTo(g) : null;
           setStyle(other, 'display', turn ? 'block' : 'none');
           if (turn) {
