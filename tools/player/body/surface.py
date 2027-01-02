@@ -6,6 +6,7 @@ Studio left out is drawn in: the storm flap across his back, the seams, the stit
 """
 import os
 import time
+from types import SimpleNamespace
 
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates
@@ -16,44 +17,31 @@ import pieces as Q
 import skirt
 import studio
 from bindpose import ramp
+from mottle import fbm, noise
 
 KIND = {k: i for i, k in enumerate(['coat', 'lining', 'belt', 'brass', 'scarf', 'felt', 'band', 'skin', 'hair', 'wool', 'boot', 'sole', 'lace', 'glove', 'neck', 'dark', 'tan', 'case', 'iron'])}
-# each cloth's colour (display sRGB), how much of the source's drawing it keeps, its sheen, the depth its grain is pressed to (metres)
+# each cloth's colour (display sRGB), how much of the source's drawing it keeps, its sheen, the depth its grain is pressed to (metres). Of the colours only what he has no likeness of is
+# still seen (dressed.py: the glove, the lining, tan, case, brass, iron, and the wool of the trousers' seat); his belt and his buttons are mended to the same tan and brass (tools/people/mend.py)
 MATTER = {
-    'coat': ((0.272, 0.275, 0.266), 0.80, 0.15, 0.00042), 'lining': ((0.300, 0.088, 0.078), 0.0, 0.34, 0.0), 'belt': ((0.255, 0.162, 0.100), 0.7, 0.55, 0.0003),
+    'coat': ((0.272, 0.275, 0.266), 0.80, 0.35, 0.00042), 'lining': ((0.300, 0.088, 0.078), 0.0, 0.34, 0.0), 'belt': ((0.255, 0.162, 0.100), 0.7, 0.55, 0.0003),
     'brass': ((0.640, 0.468, 0.205), 0.8, 1.0, 0.0), 'scarf': ((0.318, 0.126, 0.084), 0.6, 0.05, 0.0007),
-    'felt': ((0.196, 0.164, 0.138), 0.7, 0.09, 0.0002), 'band': ((0.092, 0.066, 0.060), 0.7, 0.40, 0.0002), 'skin': ((0.560, 0.395, 0.315), 1.0, 0.30, 0.0),
-    'hair': ((0.150, 0.110, 0.085), 0.9, 0.25, 0.0005), 'wool': ((0.262, 0.222, 0.172), 0.85, 0.08, 0.0005), 'boot': ((0.226, 0.148, 0.098), 0.8, 0.60, 0.0003),
+    'felt': ((0.196, 0.164, 0.138), 0.7, 0.16, 0.0002), 'band': ((0.092, 0.066, 0.060), 0.7, 0.40, 0.0002), 'skin': ((0.560, 0.395, 0.315), 1.0, 0.30, 0.0),
+    'hair': ((0.150, 0.110, 0.085), 0.9, 0.25, 0.0005), 'wool': ((0.112, 0.101, 0.080), 0.85, 0.08, 0.0005), 'boot': ((0.226, 0.148, 0.098), 0.8, 0.60, 0.0003),
     'sole': ((0.120, 0.098, 0.082), 0.6, 0.25, 0.0), 'lace': ((0.430, 0.352, 0.245), 0.6, 0.12, 0.0), 'glove': ((0.330, 0.200, 0.122), 0.0, 0.46, 0.0), 'neck': ((0.300, 0.200, 0.158), 0.0, 0.12, 0.0), 'dark': ((0.070, 0.062, 0.058), 0.0, 0.05, 0.0),
     'tan': ((0.392, 0.226, 0.126), 0.0, 0.50, 0.0), 'case': ((0.262, 0.122, 0.080), 0.0, 0.55, 0.0), 'iron': ((0.112, 0.112, 0.114), 0.0, 0.62, 0.0),
 }
 GEAR = {'strap': 'tan', 'satchel': 'tan', 'holster': 'case', 'brass': 'brass', 'iron': 'iron'}  # what each of the gear's pieces is made of
-_LATTICE = np.random.default_rng(70).random((64, 64, 64))
-
-
-def noise(p, size, seed=0):
-    """Smooth noise through space, 0..1, its cells `size` metres."""
-    q = np.asarray(p) / size + np.array([17.3, 5.9, 41.1]) * (seed + 1)
-    i = np.floor(q)
-    f = q - i
-    f = f * f * (3 - 2 * f)
-    return map_coordinates(_LATTICE, (i + f).T % 64, order=1, mode='grid-wrap')
-
-
-def fbm(p, size, seed=0, octaves=4):
-    return sum(noise(p, size / 2 ** k, seed + k) * 0.5 ** k for k in range(octaves)) / sum(0.5 ** k for k in range(octaves))
 
 
 class Texels:
     """Each used texel of the page: where it lies, which triangle it is of, and what the source has there."""
 
-    def __init__(self, lod, size, out):
+    def __init__(self, lod, size, s=None, surf=None):
         import paint_surface
         import ray
         t = time.time()
-        s = studio.load()
-        self.s = s
-        surf = paint_surface.Surface(lod, size)
+        self.s = s = s or studio.load()
+        surf = surf or paint_surface.Surface(lod, size)
         self.mask, self.size = surf.mask, size
         self.at = np.nonzero(surf.mask)
         self.pos, self.own, tri = surf.pos[self.at], surf.nrm[self.at], surf.tri[self.at]
@@ -145,6 +133,8 @@ class Texels:
 
 def evened(pos, rgb, cell, rounds=2):
     """The colour each place has about it: means over cells of space, eased."""
+    if not len(pos):
+        return rgb
     lo = pos.min(0) - 2 * cell
     n = np.ceil((pos.max(0) - lo) / cell).astype(int) + 3
     q = (pos - lo) / cell
@@ -252,6 +242,8 @@ def kinds(x):
     front = (up | of('skirtR') | of('skirtL')) & (D[:, 2] > 0.09) & np.isin(k, [KIND['coat'], KIND['belt']])
     for bx, by in BUTTONS:
         near = np.flatnonzero(front & (np.hypot(D[:, 0] - bx, D[:, 1] - by) < 0.018))
+        if not len(near):
+            continue
         w = np.clip(x.bump[near] - 0.0006, 0, 0.002)
         c = (D[near, :2] * w[:, None]).sum(0) / w.sum()
         x.button[near] = np.minimum(x.button[near], np.hypot(*(D[near, :2] - c).T) / BUTTON)
@@ -371,15 +363,8 @@ def _about(P, l, name, skirts):
     return out
 
 
-def paint(lod, out, size):
-    import paint as creature
-    keep = os.path.join(out, 'texels.pkl')
-    import pickle
-    if os.path.exists(keep) and os.path.getmtime(keep) > os.path.getmtime(os.path.join(out, 'mesh.npz')):
-        x = pickle.load(open(keep, 'rb'))
-    else:
-        x = Texels(lod, size, out)
-        pickle.dump(x, open(keep, 'wb'))
+def coloured(x):
+    """The colour of each texel, and what it was made from, which the forms and the sheen are made from too."""
     k = kinds(x)
     P, D = x.pos, x.drawn
     n = len(P)
@@ -451,16 +436,33 @@ def paint(lod, out, size):
     # where a cloth is only ever seen in shadow
     inside = (x.part == build.PIECES.index('upper')) & ((x.nrm * (P - [0, 0, 0])).sum(1) < -9)
     col[inside] *= 0.5
+    return SimpleNamespace(col=col, k=k, h=h, dark=dark, detail=detail, fine=fine, cloth=cloth, leather=leather, out_=out_, in_=in_, splash=splash, dust=dust)
+
+
+def paint(lod, out, size):
+    import paint as creature
+    keep = os.path.join(out, 'texels.pkl')
+    import pickle
+    if os.path.exists(keep) and os.path.getmtime(keep) > os.path.getmtime(os.path.join(out, 'mesh.npz')):
+        x = pickle.load(open(keep, 'rb'))
+    else:
+        x = Texels(lod, size)
+        pickle.dump(x, open(keep, 'wb'))
+    P, n = x.pos, len(x.pos)
+    c = coloured(x)
+    k, col = c.k, c.col
     # the sheen
     gloss = np.array([MATTER[m][2] for m in KIND])[k]
-    gloss = gloss * np.clip(1 + 0.5 * out_ - 0.6 * in_ + 0.9 * (fbm(P, 0.04, 21) - 0.5), 0.2, 1.7) * (1 - 0.75 * splash) * (1 - 0.6 * dust)
-    wet = np.clip(splash * 1.4 - 0.5, 0, 1)
+    gloss = gloss * np.clip(1 + 0.5 * c.out_ - 0.6 * c.in_ + 0.9 * (fbm(P, 0.04, 21) - 0.5), 0.2, 1.7) * (1 - 0.75 * c.splash) * (1 - 0.6 * c.dust)
+    oiled = np.clip(1.15 - 0.9 * np.log(np.maximum(c.detail, 0.2)), 0.45, 1.5)  # (his coat is oiled leather: where it is rubbed pale the oil is gone)
+    gloss = np.where(k == KIND['coat'], gloss * oiled, gloss)
+    wet = np.clip(c.splash * 1.4 - 0.5, 0, 1)
     gloss = np.clip(gloss + 0.25 * wet, 0, 1)
     # the form: the source's, the grain of the cloth pressed in by its drawing, and what was drawn in
     grain = np.array([MATTER[m][3] for m in KIND])[k]
-    height = h + grain * np.clip(np.log(np.maximum(detail, 0.2)) * 1.6, -1.2, 1.2) + np.where(leather, 0.00025, 0.00016) * (cloth | leather) * fine * 2
+    height = c.h + grain * np.clip(np.log(np.maximum(c.detail, 0.2)) * 1.6, -1.2, 1.2) + np.where(c.leather, 0.00025, 0.00016) * (c.cloth | c.leather) * c.fine * 2
     nrm = x.sloped(x.nrm, height)
-    cav = np.clip(0.55 + 0.45 * x.ao - 0.45 * in_ - 0.35 * dark, 0, 1)
+    cav = np.clip(0.55 + 0.45 * x.ao - 0.45 * c.in_ - 0.35 * c.dark, 0, 1)
     glow = np.zeros((size, size))
     page, _ = creature.pad_islands(x.page(np.clip(col, 0, 1)), glow, x.mask, rounds=8)
     form, _ = creature.pad_islands(x.page(nrm), glow, x.mask, rounds=8)

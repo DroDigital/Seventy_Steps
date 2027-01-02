@@ -1,4 +1,4 @@
-import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
+import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, FIGURE_TINT_GLSL, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
 /**
  * World material GLSL (spec §2): Gouraud vertex lighting (ambient, moon, glow), the player's lantern
  * and the world's nearest lamps per pixel with a smooth falloff, PS1 vertex snapping, affine texture wobble (uv·w passed through,
@@ -370,6 +370,12 @@ ${FIGURE_STAIN_HEAD}
 ${FIGURE_WOUNDS_HEAD}
 ${FIGURE_STONE_HEAD}
 uniform sampler2D uMap;
+#ifdef SKIN_SHEET
+uniform vec2 uGrain; // a body in its generator's own pictures (render/models/modelSheet.ts): the cells across its sheet by which goes what goes texel by texel, each as large as a baked page's texel was
+#define PAGE_GRAIN uGrain
+#else
+#define PAGE_GRAIN vec2(textureSize(uMap, 0))
+#endif
 uniform sampler2D uMap2;
 uniform sampler2D uMap3;
 uniform sampler2D uMap4;
@@ -439,7 +445,7 @@ FROM_VERTEX float vCard;
 uniform vec3 uLightDir;
 ${LANTERN_GLSL}
 ${LANTERN_POOL_GLSL}
-${PLAYER_SHADE_FRAG}
+${PLAYER_SHADE_FRAG}${FIGURE_TINT_GLSL}
 ${LAMPS_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${NOISE_GLSL}
@@ -651,7 +657,7 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) 
     if (keep < 1.0 && keep < bayerAt(gl_FragCoord.xy)) discard;
   }
 #endif
-  vec2 uv = affineUv(vec2(textureSize(uMap, 0)));
+  vec2 uv = affineUv(PAGE_GRAIN);
 #if defined(NEAR_SHADE) || defined(NEAR_CUT)
   vec2 gx = nearUvX, gy = nearUvY; // (shaders/displace.ts)
   vec3 dpx = nearWorldX, dpy = nearWorldY;
@@ -723,9 +729,12 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #elif defined(CREATURE_MODEL)
   vec4 tex4 = textureGrad(uMap, uv, gx, gy); // a creature's own page (its alpha: how far a texel is lit of itself): no form beside it, and nothing laid over it
 #ifdef SKIN_TURN
-  if (skinTurned(floor(uv * vec2(textureSize(uMap, 0))))) tex4 = textureGrad(uTurn, uv, gx, gy);
+  if (skinTurned(floor(uv * PAGE_GRAIN))) tex4 = textureGrad(uTurn, uv, gx, gy);
 #endif
-  if (vBody.z != 0.0) deathSet(tex4, vRest, floor(uv * vec2(textureSize(uMap, 0))), vBody.z, uBodyScale); // dying: some set into stone (shaders/deathModel.ts deathSet)
+#ifdef SKIN_SHEET
+  tex4.a = 1.0 - tex4.a; // (a picture is whole where it is not lit of itself)
+#endif
+  if (vBody.z != 0.0) deathSet(tex4, vRest, floor(uv * PAGE_GRAIN), vBody.z, uBodyScale); // dying: some set into stone (shaders/deathModel.ts deathSet)
   vec3 tex = tex4.rgb;
 #elif defined(SNOW_ALONE)
   vec3 tex = texelAt(uMap, uv, gx, gy).rgb; // 2026-12-23: all of it is snow, whatever is laid over what: one look, and none of the relief's work or of its layers' meetings (they are not in this shader at all)
@@ -744,6 +753,9 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
   vec3 tex = sampleMap(uMap, baseUv, gx, gy, uReliefSlot[0], reliefKey, rel, relH);
   if (reliefK > 0.0) relMean = reliefMean(uReliefSlot[0]);
   relPool = uReliefSlot[0].w;
+#endif
+#ifdef FIGURE_TINT
+  tex = figureTint(uMap3, tex); // (its table comes where the ground has its patches' texture, which no body has)
 #endif
 #ifdef FIGURE_LIT
   tex = plainMetal(tex);

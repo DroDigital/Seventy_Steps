@@ -2,8 +2,11 @@
 The moon-beast's page (docs/creature_models/moon_beast.md): the textures Tripo AI painted on the body and on the feelers it made, found
 again on the baked mesh and carried where the tale and the sheet have them: "great greyish-white slippery things", wet grey-white, a
 faint green under the skin in its folds; the feelers ("short pink tentacles") a fleshy pink, darker at their roots. The props are
-painted here: the pole's shaft dark wood and its head iron (the man of Leng's spear read for its grain), the javelin iron, the flute a
-yellowed ivory with carved rings. No glow.
+painted here: the pole's shaft dark wood and its head iron (the man of Leng's spear read for its grain), the javelin iron, the flute
+the ivory Tripo carved for the High Priest's. No glow.
+
+Since 2026-12-28 it wears the generator's own pictures (moon_beast_wear.py, mends/moon_beast.py), and so do the pole and the javelin.
+Of this page only the flute is seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -11,6 +14,7 @@ from __future__ import annotations
 import numpy as np
 
 import region_skin as rs
+import tripo
 import tripo_paint as tp
 
 HIDE = np.array([0xc4, 0xc2, 0xb6]) / 255  # the wet grey-white the hide is swung to
@@ -23,7 +27,7 @@ PINK = np.array([0xd0, 0x7c, 0x86]) / 255  # the feelers' fleshy pink
 ROOT = np.array([0x7a, 0x3a, 0x46]) / 255  # darker at their roots
 WOOD = np.array([0x3c, 0x2c, 0x22]) / 255
 IRON = np.array([0x5a, 0x5c, 0x60]) / 255
-IVORY = np.array([0xd8, 0xc8, 0x9a]) / 255
+IVORY = np.array([0xd8, 0xca, 0xa6]) / 255
 
 
 def _forgotten(raw, p, hide, made_by):
@@ -35,6 +39,22 @@ def _forgotten(raw, p, hide, made_by):
             gone = rs.smooth(outer, inner, far) * hide
             raw = raw + (plain - raw) * gone[..., None]
     return raw
+
+
+def _carven(q, length):
+    """The flute's ivory: Tripo's own of the flute it carved for the High Priest Not to Be Described, laid along this pipe and round it. The same tale has both:
+    “a disgustingly carven flute of ivory”, and of these beasts “Certain of the toad-things produced disgustingly carven flutes of ivory”."""
+    made = tripo.Body('high_priest_flute', 1.0)
+    axis = (made.P.max(0) + made.P.min(0)) / 2
+    half = float(np.ptp(made.P[:, 0])) / 2
+    along = np.clip(-q[:, 0] / length, 0.0, 1.0)  # (from its mouth to its bell)
+    about = q[:, 1:] / np.maximum(np.linalg.norm(q[:, 1:], axis=1, keepdims=True), 1e-9)
+    wide = np.interp(along, (0.0, 0.88, 1.0), (0.30, 0.30, 0.50))[:, None]  # (its own half thickness, the body one high)
+    at = np.concatenate([axis[0] + half * (1.0 - 2.0 * along)[:, None], axis[1:] + about * wide], 1)
+    round_ = np.stack([np.zeros(len(q)), -about[:, 1], about[:, 0]], 1)
+    near = [at + np.array([a, 0.0, 0.0]) + round_ * b for a in (-0.03, 0.03) for b in (-0.05, 0.05)]  # (a texel here is as wide as many of its own)
+    ivory = np.mean([made.colour(k) for k in near], 0)
+    return ivory + (IVORY * (tp.luma(ivory) / tp.luma(IVORY))[:, None] - ivory) * 0.8  # (his came as yellow as brass)
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -77,9 +97,7 @@ def paint(surf, kit, skin, mod, sk):
         col[on] = np.where(head[:, None], IRON * shade, WOOD * shade)
     on = props['flute']
     if on.any():
-        along = (np.asarray(mod.FLUTE_AT)[0] - p[on][:, 0]) / parts.FLUTE['length']
-        rings = (np.abs(((along * 9.0) % 1.0) - 0.5) < 0.08) & (along > 0.12) & (along < 0.92)
-        col[on] = np.where(rings[:, None], IVORY * 0.62, IVORY)
+        col[on] = _carven(p[on] - np.asarray(mod.FLUTE_AT), parts.FLUTE['length'])
     col *= (0.8 + 0.25 * surf.ao)[..., None]
     glow = np.zeros(m.shape)
     return np.clip(col, 0, 1) * m[..., None], glow * m

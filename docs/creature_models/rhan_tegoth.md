@@ -20,7 +20,7 @@ pounding like the strokes of a battering-ram” and “a black paw ending in a c
 |---|---|---|
 | “an almost globular torso”, “dark, slender tentacles or sucking filaments, each tipped with a mouth” | A squat tan-brown globe set with thorns, 2.6 m high and 3.9 m wide as drawn. Frames 2220, 2241, 2233, 2241m, 2229, 2230. | A dark globe under a living fur of small mouths that turn toward whatever is nearest. No thorns; the tan stays in the skin under the fur. |
 | “six long, sinuous limbs”, “black paws and crab-like claws” | Two raised arms with black pincers, four clawed legs, suckers down the flanks | Six alike, long and bending all their length, each a wet black paw with a crab’s claw at the end. |
-| “a subsidiary globe bulged forward bubble-like”, a “triangle of three staring, fishy eyes” | Three dark eyes in the globe itself | A second globe pushed out in front of the first, on no neck. Three bulging fish’s eyes, one above two, pale and wet, not lit. |
+| “a subsidiary globe bulged forward bubble-like”, a “triangle of three staring, fishy eyes” | Three dark eyes in the globe itself | A second globe pushed out in front of the first, on no neck. Three bulging fish’s eyes, one above two, pale and wet. No light of their own; since 2027-01-01 they throw the lantern’s back (`shine`, docs/EYES.md). |
 | “its foot-long and evidently flexible proboscis” | A trunk down to the floor | Half a metre at rest, on a body this size, and never still. It stretches to a metre in the stab. |
 | “a distended lateral system analogous to gills” | None | Add them: three swollen folds at each side of the head, dark red inside, that fill before it trumpets. |
 | “serpent-locks”, “spiral stripes” | None | Add eight about the head and under the proboscis, as thick as a wrist, striped in spirals, each with an asp’s blind mouth. |
@@ -86,6 +86,8 @@ model leaves that out. How the six limbs share the work, the three folds of gill
 
 ## Page and paint
 
+(The colours hold. The page and the triangles are the ones he was built with: what he wears now is in the last section.)
+
 One 1024 px page and 17,000 / 8,200 / 3,500 triangles, in the upper half of a horror’s range (§6): about 9,600 for the body
 and its limbs, 7,000 for the 702 hairs of fur laid over it. Near black, wet, blue in the lights and brown in the shadows;
 the skin between the tufts a dull tan; the claws black and polished; the locks striped dark and paler in spirals; the eyes a
@@ -136,7 +138,7 @@ Left out: pictures made with AI; figures for games; humanised ones; jokes; one t
 - **What makes it frightening.** It is greedy. It has not finished with the last one and it is already looking at you; and
   the whole of its skin is looking too, every hair of it a mouth, all of them turning as you walk round it.
 
-## Built (Phase 18b, 2026-12-22)
+## Built (Phase 18b, 2026-12-22; his page, his colours and his triangles overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=rhan_tegoth`: 16,618 / 8,199 / 3,499 triangles, one 1024 px page at 169 texels to
 the metre, 107 bones, ten shapes of the skin, 32 clips. Every piece of him is Tripo’s and was made alone, none rigged. The
@@ -312,7 +314,7 @@ read as what it is: the note and the beat at his arrival say it is his meal, and
 - [rhan_tegoth_change.png](rhan_tegoth_change.png): the change of phase: the hide wrung, seen from before him, and flung away
 - [rhan_tegoth_fall.png](rhan_tegoth_fall.png): the flinches, the stagger and the fall
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 The page wears Tripo's own colours now, each piece's found where it was laid: the warts of the globe and the head, the red gills,
 the wrinkled limbs, the claws, each filament of the fur, the paper of the hide; their painted-in light evened, their highlights
@@ -329,3 +331,31 @@ lands on frame 53 (was 40), `rhan_throne` lands on frame 53 (was 44), `rhan_prob
 
 Heard: its suckers taking hold and letting go, the proboscis that sniffs and drinks, the claws wrung, and the squat weight of it
 stamping.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`rhan_tegoth`, `rhan_head_1216` (1216 px), `rhan_hide_1024` (1024
+px); 2048 px a side where nothing else is said), on one sheet of 3072 × 3264: 359 texels to the metre where the baked page had 178. The pieces laid on it many
+times, and the triangles that no cut could put right, 72 % of its surface, wear a picture sampled anew from the originals' own colours
+(`rhan_tegoth_laid.jpg`). Cut along the pictures' islands, its three levels have 29,698 / 12,757 / 5,605 triangles (they had 16,618 / 8,199 / 3,499); shape,
+bones, clips and hurt shapes are as they were. The file is 4,320 kB (was 3,940). Put right on the generator's own picture, at its full size and no further
+than this (`tools/creatures/mends/rhan_tegoth.py`): “an almost globular torso”, "the skin between the tufts a dull tan" (docs/creature_models/rhan_tegoth.md).
+The crown and the backs of the gills, which the generator left nearly white, go into the globe's skin; the face keeps the blue it came in, a third less of it,
+for the game's moon and lantern made it a kingfisher's on a black beast. What he feeds on is "riddled with a million punctures" (The Horror in the Museum);
+the hide came whole. “a black paw ending in a crab-like claw”: it came a pale grey blue, like a mitten at the end of a black arm. It is a fifth darker and
+goes toward the limb's hue; its polish, the orange of its joints and the bone of its teeth stay. “a black paw” on “six long, sinuous limbs” (The Horror in the
+Museum): "near black, wet, blue in the lights and brown in the shadows" (docs/creature_models/rhan_tegoth.md). It came ultramarine, and lit from one side
+alone: three of its four sides were a hole in the dark, in the darkest hall of the realm. The light is evened round it, so that its folds are seen ring on
+ring from every side; its deepest creases stay black and its gleams blue. The locks are "longer and thicker, and marked with spiral stripes—suggesting the
+traditional serpent-locks of Medusa" (the same). The generator wound a tan cord about them, as thin as a thread by the time it is on him: the stripe is made
+three times as broad, on the skin's own wrinkles to both sides of the cord, and paler; the skin between goes from ultramarine to the limbs' black.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of his painter's (`rhan_tegoth_paint.py`) is seen on him any more. The three eyes are the generator's own, a cloudy white with a ring of rust about a
+black pupil, where the painter had made them a clouded yellow. The locks' stripe and the holes in the hide, which the painter drew, are in the pictures
+themselves now (`_lock` and `_rhan_hide` in the mends).
+
+Seen and left: the claws are smoother and greyer than the limbs, with a clean edge at the wrist, which helps to find them in a fight; the lower half of his left
+foreleg is darker than it was on the old page, but its folds are seen in the colours of his own hall too.

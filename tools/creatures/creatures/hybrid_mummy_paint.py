@@ -4,6 +4,9 @@ The Hybrid Mummy's page (docs/creature_models/hybrid_mummy.md): the texture Trip
 head with its yellow teeth, the cracked gold plates of the collar. The light painted into it is evened and its highlights are held. The frayed strips made
 in code wear the linen they hang beside. Painted still: the pitch the head is joined on with ("the artificial union of human trunks and limbs with the
 heads of animals"; the sheet: "black asphaltum resin"), the sunk black sockets with nothing lit in them, and the clay jar it offers, which is code's own.
+
+Since 2026-12-28 it wears the generator's own picture (wear.py) as it came, the pitch and the sockets with it. Of this page only the clay jar and the frayed
+strips are seen (hybrid_mummy_wear.py); the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 # 85. Cats of Ulthar
 
-[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `cats_of_ulthar` · ally · `ally` · built (Phase 21b, 2026-12-24); its sprite is drawn until the author has seen the model
+[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `cats_of_ulthar` · ally · `ally` · built (Phase 21b, 2026-12-24)
 
 [The Cats of Ulthar](https://www.hplovecraft.com/writings/texts/fiction/cu.aspx) says why “no man may kill a cat” there.
 The old cotter and his wife killed them; then one night every cat was gone, “cats large and small, black, grey, striped,
@@ -83,9 +83,9 @@ sitting down.
 
 ## Page and paint
 
-Standard budget: 5,000 / 2,500 / 1,150 triangles, one 256 px page; at half a metre high the far model will be drawn
-most. Fur is paint: broken dark bars on a warm brown, pale chin and chest, grey in the muzzle. Eyes green-gold with a
-slit, wet, unlit.
+He wears the picture his body was generated with, as it was made (the last section); at half a metre high the far model is drawn
+most. Fur is paint: broken dark bars on a warm brown, pale chin and chest, grey in the muzzle. Eyes green with a
+slit, wet, with no light of their own: they give back what falls on them, as a cat's do (`src/data/eyeLights.ts`).
 
 ## Tripo
 
@@ -138,7 +138,7 @@ repository’s (`tools/creatures/creatures/cats_of_ulthar*.py`).
   its own line, fine as a whisker, on a bone a side.
 - **His page is Tripo’s own texture**, baked with every highlight it was painted with. Laid over it: the muzzle silvered a
   little more, the inside of the mouth, which Tripo closed, and the whiskers, the grey of that silver (paler, the moon
-  broke them into blue-white dashes).
+  broke them into blue-white dashes). (Overtaken by the last section: of these only the mouth's inside is laid over it now.)
 - **How it moves.** At rest he sits with his tail round his feet, looks past you, flicks an ear behind him, washes a paw and
   then his cheek. He walks slowly, tail up, its tip bent. Before every blow the ears go flat and the tail stands on end.
 - **The clan** are the town’s own cats: the small cats the streets are drawn with (`src/render/clanCats.ts`; since 2026-12-31 in their 3D bodies,
@@ -153,3 +153,17 @@ there; and he has 41 bones, not 45.
 - [cats_of_ulthar_turn.png](cats_of_ulthar_turn.png): his four sides by moon and by lantern, and beside his sprite
 - [cats_of_ulthar_clips.png](cats_of_ulthar_clips.png): sitting, washing, walking, running, struck, dying
 - [cats_of_ulthar_blows.png](cats_of_ulthar_blows.png): the eight blows at the frames they strike, and the clan’s leap
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cats_of_ulthar`, 2048 px a side), on one sheet of 2560 × 2048: 1465
+texels to the metre where the baked page had 199. The triangles that no cut could put right, 22 % of its surface, wear a picture sampled anew from the
+original's own colours (`cats_of_ulthar_laid.jpg`). Cut along the picture's islands, its three levels have 12,907 / 4,091 / 1,961 triangles (they had 4,987 /
+2,499 / 1,149); shape, bones, clips and hurt shapes are as they were. The file is 1,042 kB (was 489).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter has the inside of the mouth and next to nothing else. The further silver on the muzzle is gone, and the whiskers are the generator's own near white, which the
+baked page had greyed because the moon broke them into blue-white dashes; no mend was made. Many triangles are laid anew because, cut from the
+generator's own unwrap alone, his flank had facets of the wrong fur on it.

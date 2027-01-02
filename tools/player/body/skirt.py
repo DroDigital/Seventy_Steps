@@ -45,6 +45,7 @@ class Unrolled:
         self.hem = self._hem(hole, r)
         hole |= self.ys[:, None] < self.hem[None, :] + 0.004
         self.hole = hole
+        self.hit = np.where(hole[:, :, None], np.nan, at.reshape(ny, nx, 3))  # where on the source each place of the coat is
         r = self._filled(self._hung(np.where(hole, np.nan, r)))
         self.colour = np.stack([self._filled(self._hung(np.where(hole, np.nan, self.colour[:, :, i]))) for i in range(3)], -1)
         smooth = self.smooth
@@ -68,7 +69,7 @@ class Unrolled:
         low = np.where((low < 0.425) | (low > 0.52), np.nan, low)
         ok = ~np.isnan(low)
         low = np.interp(np.arange(self.nx), np.flatnonzero(ok), low[ok])
-        low = gaussian_filter1d(median_filter(low, 61, mode='wrap'), 26, mode='wrap')
+        low = self.low = gaussian_filter1d(median_filter(low, 61, mode='wrap'), 26, mode='wrap')  # (the source's own)
         return 0.462 + 0.35 * (low - 0.462)  # (his tailor cut it level; the source's hem dips a hand's breadth in front)
 
     def _hung(self, f):

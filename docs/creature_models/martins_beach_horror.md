@@ -74,8 +74,8 @@ last sound is the laugh.
 5. The sweep of its fore-body, the squall driven before it, the heave after the undertow, every timing of its clips.
 6. **What Tripo added to the words** (as built): the rows of long pale teeth in the vast mouth, the knobs down its back, the rumpled
    hide over the gill folds; its dark blue-green (the game tones it to its realm from that, as Father Dagon's).
-7. **The single eye's look**: set in a socket pressed into the middle of the brow, a sea-green iris with a vertical slit, black ball,
-   a wet light (the tale gives the eye "single, deep-set" and "alight", not its colour or its pupil).
+7. **The single eye's look**: set in a socket pressed into the middle of the brow, a yellow-green iris about a dark pupil, in a black
+   ball (the tale gives the eye "single, deep-set" and "alight", not its colour or its pupil).
 8. **The rope as a prop** on six bones, hung from the mouth to the sand in every clip and drawn taut only for its blow; 7 cm through.
 9. **Its gait and its turn**: the forelegs drawn through the shallows one and then the other, the fore-body rolled over each.
 10. **The stagger, the hurts, `speak`** (the vast jaw and the gills working to its cries and the laugh), and the death's rearing once
@@ -114,7 +114,8 @@ Father Dagon's budget; `martins_beach_horror_body.py`):
    sea-green iris with a vertical slit, a wet light, the rim darkened (`martins_beach_horror_paint.py`). Its iris keeps half the page's
    glow, the eye's dim light (the sheet's invention). (2026-12-07, Phase 9's fixes: the iris is painted on the socket's floor, within
    10 cm of its axis; it had been asked of the ball's face toward the brow's normal, which the floor, 6 cm behind the eye's middle,
-   never turns, so the page carried no iris and the socket read as a black hole from every side.)
+   never turns, so the page carried no iris and the socket read as a black hole from every side.) (Overtaken by the last section: the eye
+   is one of the generator's own two now.)
 3. **The skeleton is ours**, fitted to the body by hand: a fish's spine of six bones from the shoulders back (`spine1` the fore-body
    to the head, `spine2` to `spine6` down the trunk under the floor), the head, a jaw (everything below the gape line, so the vast
    mouth opens), two gill flaps over the gill folds, and two forelegs of three bones each (foreleg, shin, foot). Each point of the
@@ -122,7 +123,7 @@ Father Dagon's budget; `martins_beach_horror_body.py`):
 4. **The rope**, a prop made in code (`rope_mesh`: a tube of eight sides, 7 cm through, 240 triangles beyond the budget), on its own
    chain of six bones from the mouth: posed hanging from the mouth to the sand on every frame, unless a clip draws it taut (the rope's
    blow).
-5. **Its colour is its page's** (`OWN_MATTER`): Tripo's dark blue-green, wet, kept.
+5. **Its colour is its picture's** (`OWN_MATTER`): Tripo's dark blue-green, wet, kept.
 
 ![its page (1024 px, shown at half)](martins_beach_horror_page.png)
 
@@ -207,7 +208,7 @@ in any clip (0.0 cm). Its parts are the head, the jaw, the fore-body, the trunk 
   lower rim hides part of the iris; it shows the more as the lens rises.
 - **Motion** only in strips and still frames: the heave of its walk and the breaker's weight on the flood I could not see at speed.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -220,3 +221,20 @@ Of its 7 blows (each phase's taken apart), 4 were quicker than a body of 5.1 m c
 (was 32).
 
 Heard: the hawser drawn taut under it, the swell about it as it moves, its back breaking the water, the undertow drawing back.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`martins_beach_horror`, 2048 px a side), on one sheet of 2048 × 2288:
+159 texels to the metre where the baked page had 53. The few triangles that no cut could put right, 0.7 % of its surface, wear a picture sampled anew from the
+original's own colours (`martins_beach_horror_laid.jpg`). Cut along the picture's islands, its three levels have 24,536 / 13,172 / 6,614 triangles (they had
+19,960 / 9,000 / 3,999); shape, bones, clips and hurt shapes are as they were. The file is 1,511 kB (was 2,166). What no generator made of it, 2 % of its
+surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no
+further than this (`tools/creatures/mends/martins_beach_horror.py`): “its single, deep-set eye” (The Horror at Martin's Beach), and “a single eye, equally
+alight”: it came with two, at its sides. One of them is set in the socket of the brow, larger, its iris alight; the hide has closed over the places of both.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter has only the rope left: three strands laid round one another, tarred dark between them ("the hempen line"). The eye it had painted, sea-green with an
+upright slit, is laid nowhere now. The one in the brow is lit in its own yellow-green (`LIT` in `martins_beach_horror_wear.py`) and burns pale besides
+(`src/data/eyeLights.ts`).

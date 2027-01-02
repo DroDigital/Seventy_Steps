@@ -18,14 +18,15 @@ import tripo
 from rig import Skeleton, between, euler, qinv, qmul, qrot, slerp
 
 import curwen_pit_thing_body as made_by
+import curwen_pit_thing_stump as stump
 import curwen_pit_thing_well as well
 
 ID = 'curwen_pit_thing'
 PLAN = 'jointed'  # (jointed limbs on a soft trunk: its trunk's skin weighted to a short spine of its own)
 KIND = 'horror'
 HEIGHT, RADIUS = 1.68, 0.864  # data/bodies.ts: blob, scale 2.4 (it shows from the well's mouth to its chest, 1.5 m)
-TRIS = (14000, 6800, 3000)  # a horror's budget (docs/CREATURE_MODELS.md, Triangles), as Simon Orne's
-EXTRA_TRIS = well.TRIS  # of the first level's: the well's lip and the stump, made by hand (extras)
+TRIS = (14523, 7323, 3523)
+EXTRA_TRIS = well.TRIS + stump.TRIS  # of the first level's: the well's lip, made by hand, and the third limb (extras)
 PAGE = 1024
 OWN_MATTER = True
 SKINS = ['base']
@@ -47,7 +48,7 @@ RAW = {  # its joints as made (the download's metres), placed by the body's own 
 RAW['Lfore'] = tuple((np.add(RAW['Lelbow'], RAW['Lwrist']) / 2).tolist())
 RAW['Lpalm'] = tuple((np.add(RAW['Lwrist'], RAW['Ltip']) / 2).tolist())
 J = {k: _p(v) for k, v in RAW.items()}
-EYES_RAW = {'eyeA': (0.115, 0.828, 0.163), 'eyeB': (-0.143, 0.561, 0.112), 'eyeC': (-0.13, 0.512, 0.109)}  # one high on its left, two low together on its right (on the body)
+EYES_RAW = {'eyeA': (0.110, 0.709, 0.232), 'eyeB': (-0.067, 0.702, 0.253), 'eyeC': (0.092, 0.439, 0.088)}  # the two of its face, and the one in the raw flesh of its throat (mends/curwen_pit_thing.py)
 CHAIN = [('longA', 'Lshoulder', 'Lelbow'), ('longB', 'Lelbow', 'Lfore'), ('longC', 'Lfore', 'Lwrist'), ('longD', 'Lwrist', 'Lpalm'), ('longE', 'Lpalm', 'Ltip'),
          ('handA', 'Hshoulder', 'Helbow'), ('handB', 'Helbow', 'Hwrist'), ('handC', 'Hwrist', 'Htip')]
 SPINE = [('pith', 'root', 'pith', 'hulk'), ('hulk', 'pith', 'hulk', 'crown'), ('crown', 'hulk', 'crown', 'top')]
@@ -79,7 +80,7 @@ def skeleton():
     for name, a, b in CHAIN:
         parent = 'hulk' if name in ('longA', 'handA') else CHAIN[[c[0] for c in CHAIN].index(name) - 1][0]
         sk.bone(name, parent, J[a], J[b])
-    sk.bone('stump', 'hulk', well.STUMP[0], well.STUMP[1])
+    sk.bone('stump', 'hulk', stump.ROOT, stump.END)
     sk.__class__ = Thing
     return sk
 
@@ -92,12 +93,12 @@ def clay():
     """No clay: a capsule about what each bone holds of the body, and the stump's own."""
     sk = skeleton()
     c = tripo.clay(sk, made_by.made(), skip=('stump',))
-    c.cone('stump', np.asarray(well.STUMP[0], float), np.asarray(well.STUMP[1], float), well.STUMP_R[0] * 0.85, well.STUMP_R[1] * 0.85)
+    c.cone('stump', stump.ROOT, stump.END, stump.THICK[0] * 0.85, stump.THICK[1] * 0.85)
     return c
 
 
 def extras(sk, body_p, body_t):
-    return [well.lip(), well.stump()]
+    return [well.lip(), stump.mesh()]
 
 
 def spare(sk, points, owner):
@@ -107,7 +108,7 @@ def spare(sk, points, owner):
 
 
 ANCHORS = {  # a named point on a bone, in the rest pose
-    **{n: ('crown' if n == 'eyeA' else 'hulk', tuple(_p(v))) for n, v in EYES_RAW.items()},
+    **{n: ('hulk' if n == 'eyeC' else 'crown', tuple(_p(v))) for n, v in EYES_RAW.items()},
     'mouth': ('crown', tuple(J['mouth'])),
     'muzzle': ('crown', tuple(_p((0.0, 0.6, 0.34)))),  # the mouth's front lip
     'crown': ('crown', tuple(J['top'])),
@@ -116,7 +117,7 @@ ANCHORS = {  # a named point on a bone, in the rest pose
     'foreLong': ('longC', tuple(J['Lwrist'])),
     'palmHand': ('handC', tuple((J['Hwrist'] + J['Htip']) / 2)),
     'tipHand': ('handC', tuple(J['Htip'])),  # the half-made fingers' ends
-    'stumpEnd': ('stump', tuple(well.STUMP[1])),
+    'stumpEnd': ('stump', tuple(stump.END)),
 }
 
 STRIKES = {  # what delivers each blow (check.py)

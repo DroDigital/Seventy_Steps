@@ -25,6 +25,7 @@ const TYPES = {
   '.mp3': 'audio/mpeg',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg', // the creatures' and the people's own pictures (public/creatures/textures, public/people/textures)
   '.webp': 'image/webp', // the menus' views of the realms (public/plates)
   '.woff2': 'font/woff2',
   '.md': 'text/markdown; charset=utf-8',

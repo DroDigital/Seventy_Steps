@@ -126,11 +126,11 @@ def mx(p):
     return (-p[0], p[1], p[2])
 
 
-_EYE = (0.125, 1.84, 0.31)  # "prodigious bulging eyes that never closed": the balls' fronts
+_EYE_L, _EYE_R = (0.172, 1.830, 0.292), (-0.156, 1.840, 0.294)  # "prodigious bulging eyes that never closed": the fronts of the generator's own balls
 _PALM = np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.6 + np.array(J['palm']) * 0.03
 _TIP = np.array(J['f1'][1])  # the first fingers' tips: the web's edge
 ANCHORS = {  # a named point on a bone, in the rest pose
-    'eyeL': ('head', _EYE), 'eyeR': ('head', mx(_EYE)),
+    'eyeL': ('head', _EYE_L), 'eyeR': ('head', _EYE_R),
     'muzzle': ('head', (0.0, 1.66, 0.4)), 'mouth': ('jaw', (0.0, 1.625, 0.33)), 'brow': ('head', (0.0, 1.8, 0.33)),
     'gillL': ('gillL', (0.23, 1.65, -0.02)), 'gillR': ('gillR', (-0.23, 1.65, -0.02)),
     'palmL': ('handL', tuple(_PALM)), 'palmR': ('handR', mx(_PALM)),

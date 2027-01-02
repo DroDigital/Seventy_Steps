@@ -1,99 +1,71 @@
 """
-The star-spawn's page (docs/creature_models/star_spawn.md: "Grey-green, darker and wetter along the ridges of the mantle; the pale stripe
-down the crown; the undersides, suckers and feelers cream to ochre; the eyes amber with a black bar, unlit"). The hide is the texture
-Tripo AI painted on the body it made, found again on the skin and brought to that grey-green; on the arms it is the one arm's, laid along
-each of them, its underside lightened from the dark brown it was painted, its two rows of suckers set out afresh so that each keeps its
-round shape at the page's size. The eyes, their lids, the beak and the feelers are painted here. No glow: it is seen by what light there is.
+The star-spawn's page (docs/creature_models/star_spawn.md: "One green all over, wet in every fold; the cream stripe down the crown;
+the arms’ undersides brown with cream suckers; the feelers cream to ochre; the eyes amber with a black bar, unlit"). The hide is the texture
+Tripo AI painted on the body it made and on the one arm, as they are worn (mends/star_spawn.py), found again on the skin: where an arm
+grows out of the body the one runs into the other. The feelers are of the arm's hide too, gone cream and ochre. The eyes and the beak are
+painted here, and the lids as the hide is. No glow: it is seen by what light there is.
+
+Since 2026-12-28 it wears those two pictures themselves (star_spawn_wear.py). Of this page what was made by hand is seen: the eyes, the
+beak, the edges of the lids and the feelers; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
+from scipy.spatial import cKDTree
 
-import tripo_paint as tp
-
-import star_spawn_arms as arms
 import star_spawn_body as made_by
 import star_spawn_flesh as flesh
+import tripo_paint as tp
+import wear_sheet
 
 HIDE = np.array([0x5a, 0x68, 0x4e]) / 255
-CROWN = 0.64  # the body's hide against the arms': by moon its crown takes the light square, and what is pale burns to white
-ARM = 0.80  # and its arms' (a lantern stands within a stride of them, and burnt them white)
-DEEP = np.array([0x22, 0x30, 0x2a]) / 255  # the furrows, and the wet dark down the ridges' sides
-STRIPE = np.array([0x66, 0x64, 0x4b]) / 255  # (pale beside its hide and no more: lantern and moon together burnt a paler one to white)
-CREAM = np.array([0x84, 0x74, 0x54]) / 255  # (darker than it looks: an underside thrown up to the moon takes it square)
-OCHRE = np.array([0x62, 0x4a, 0x2e]) / 255
-CUP = np.array([0x36, 0x22, 0x18]) / 255  # a sucker's dark middle
-RIM = np.array([0xa2, 0x94, 0x72]) / 255
+DEEP = np.array([0x22, 0x30, 0x2a]) / 255  # the wet dark under a lid's edge
+CREAM = np.array([0xa6, 0x94, 0x70]) / 255
+OCHRE = np.array([0x7c, 0x5c, 0x38]) / 255
 AMBER = np.array([0xe0, 0x94, 0x22]) / 255
-BLOOD = np.array([0x7e, 0x34, 0x12]) / 255  # the amber's edge
+STRAW = np.array([0xec, 0xc0, 0x5e]) / 255  # the amber next to the bar
+BLOOD = np.array([0x7e, 0x34, 0x12]) / 255  # and its edge
 BAR = np.array([0x08, 0x08, 0x0a]) / 255
 SOCKET = np.array([0x16, 0x14, 0x12]) / 255
 HORN = np.array([0x26, 0x1a, 0x14]) / 255
-PULL = 0.62  # how far each hue goes to the hide's
-ROWS = 0.136  # turns either side of the underside's middle: where Tripo set its two rows
-APART = 0.66  # girths from one sucker to the next
+FEELER = 9.0  # girths of the arm's hide to a feeler's length
 
 
 def _mix(a, b, k):
     return a + (b - a) * np.clip(np.asarray(k, float), 0.0, 1.0)[..., None]
 
 
-def _light(col, mid):
-    """A colour's own light and dark about its middle: what Tripo painted into the hide, whatever hue it had."""
-    return np.clip(tp.luma(col) / max(mid, 1e-3), 0.25, 1.9)
+@lru_cache(maxsize=1)
+def _arm_hide():
+    """The arm made alone, unrolled: (a tree of its points by girths along the stretch that is worn and by turns round, their colours as they are worn)."""
+    tube = flesh._tube()
+    tube.body.tex = wear_sheet.original('star_spawn_arm')
+    from_, to = flesh.PATTERN
+    on = ~tube.is_mouth & (tube.u > from_ - 0.02) & (tube.u < to + 0.02)
+    along = (tube.u[on] - from_) / (to - from_) * flesh.REPEAT
+    round_ = (np.arctan2(tube.y, tube.x)[on] - flesh.UNDER + np.pi) % (2 * np.pi)
+    col = tube.body.colour(tube.P[on])
+    at = np.concatenate([np.stack([along, round_ + k * 2 * np.pi], 1) for k in (-1, 0, 1)])
+    return cKDTree(at), np.concatenate([col] * 3)
 
 
-def _trunk(q, spots):
-    """The body's hide at points of its skin; `spots`: noise over it (0..1, a foot across and finer), for its mottling."""
-    raw = flesh.made().colour(q)
-    lum = _light(raw, float(np.median(tp.luma(raw))))
-    own = flesh.own(q)
-    d = own - np.array(flesh.BAG[0])
-    bag = flesh.smooth(0.02, 0.12, d @ np.array(flesh.BAG[1]))
-    col = _mix(raw * CROWN, HIDE * CROWN * (0.30 + 0.70 * lum)[:, None], PULL + 0.22 * bag)  # (the bag was made bluer than the rest, and nearly even: it is one hide with the arms)
-    ridge = flesh.folds(own)
-    col = _mix(col, DEEP * (0.55 + 0.45 * lum)[:, None], 0.50 * bag * (1.0 - ridge) + 0.10 * bag)
-    col = _mix(col, HIDE * 0.93 * (0.40 + 0.60 * lum)[:, None], 0.74 * bag * flesh.smooth(0.34, 0.80, ridge) * flesh.smooth(0.60, 0.46, spots))  # (a wet line down each ridge, broken, gathered at the bag's end)
-    col = _mix(col, HIDE * 0.74 * (0.40 + 0.60 * lum)[:, None], 0.50 * bag * flesh.smooth(0.47, 0.33, spots))  # (and mottled, as the arms are: paler spots, and dark ones)
-    col = _mix(col, DEEP * (0.30 + 0.35 * lum)[:, None], 0.70 * bag * flesh.smooth(0.48, 0.64, spots))
-    crest = np.abs(own[:, 0] - flesh.MIDDLE - 0.010 * np.sin(38.0 * own[:, 2] + 9.0 * own[:, 1]))  # the stripe, ragged, from the brow over the crown and down the back
-    wide = 0.030 + 0.012 * np.sin(61.0 * own[:, 1] - 23.0 * own[:, 2]) + 0.008 * np.sin(131.0 * own[:, 1] + 57.0 * own[:, 2] + 1.0)
-    over = flesh.smooth(0.735, 0.79, own[:, 1]) * flesh.smooth(wide + 0.014, wide - 0.008, crest) * flesh.smooth(0.30, 0.02, d @ np.array(flesh.BAG[1]))
-    return _mix(col, STRIPE * ((0.18 + 0.82 * np.minimum(lum, 1.15)) * (1.25 - 0.5 * spots))[:, None], (0.94 - 0.5 * flesh.smooth(0.50, 0.66, spots)) * over), lum
+def _arm(girths, turn):
+    """The arm's hide `girths` along it and `turn` turns round from the middle of its back; an arm longer than the one made wears it there and back again."""
+    tree, col = _arm_hide()
+    f = np.abs((girths / flesh.REPEAT + 1.0) % 2.0 - 1.0)
+    d, i = tree.query(np.stack([f * flesh.REPEAT, (turn % 1.0) * 2 * np.pi], 1), k=3, workers=-1)
+    w = 1.0 / np.maximum(d, 0.01)
+    return np.einsum('nk,nkd->nd', w / w.sum(1, keepdims=True), col[i])
 
 
-def _arm(q, a):
-    """An arm's hide and underside: `a`, its places on the arms (star_spawn_flesh.on_arm)."""
-    n = np.array([arms.kind(x)['n'] for x in arms.NAMES])[a[:, 0].astype(int)]
-    along, turn, girths = a[:, 1] / n, a[:, 4], a[:, 5]
-    raw = flesh.RELIEF.at(flesh.RELIEF.colour, girths, turn)
-    under = np.abs(turn - 0.5)  # (0 the middle of the suckered side, 0.5 the middle of its back)
-    lum = np.clip(tp.luma(raw) / np.where(under > 0.24, 0.42, 0.17), 0.35, 1.7)
-    back = _mix(raw * ARM, HIDE * ARM * (0.32 + 0.68 * lum)[:, None], PULL + 0.1)
-    back = _mix(back, DEEP * lum[:, None], 0.45 * flesh.smooth(0.42, 0.28, under))  # (dark along its sides, where the hide ends)
-    belly = _mix(_mix(OCHRE[None] * np.ones((len(q), 1)), CREAM, flesh.smooth(0.20, 0.03, under)), CREAM, 0.35 * flesh.smooth(0.4, 0.9, along)) * (0.55 + 0.45 * lum)[:, None]
-    col = _mix(belly, back, flesh.smooth(0.205, 0.255, under))
-    col = _mix(col, _suckers(a, girths, turn), _on_sucker(a, girths, turn))
-    return col, lum
-
-
-def _sucker(a, girths, turn):
-    """How far each point is from the nearest sucker's middle, in that sucker's radii."""
-    best = np.full(len(girths), 9.0)
-    for row, late in ((0.5 - ROWS, 0.0), (0.5 + ROWS, 0.5)):  # (the two rows stand a half step apart)
-        step = (girths / APART + late) % 1.0 - 0.5
-        best = np.minimum(best, np.hypot(step * APART, (turn - row) * 2 * np.pi) / 0.285)
-    return best
-
-
-def _on_sucker(a, girths, turn):
-    return flesh.smooth(1.12, 0.92, _sucker(a, girths, turn))
-
-
-def _suckers(a, girths, turn):
-    far = _sucker(a, girths, turn)
-    return _mix(np.tile(CUP, (len(far), 1)), RIM, flesh.smooth(0.30, 0.52, far))
+def _body(q):
+    """The body's hide at points of its skin."""
+    body = flesh.made()
+    body.tex = wear_sheet.original('star_spawn')
+    return body.colour(q)
 
 
 def _eyes(p, bone, sk, col):
@@ -108,14 +80,16 @@ def _eyes(p, bone, sk, col):
         u = np.cross(f, r)
         d = (p[on] - flesh.eye(s)) / flesh.BALL
         x, y, z = d @ r, d @ u, d @ f
-        off = np.degrees(np.arctan2(np.hypot(x, y), z))
-        iris = _mix(np.tile(AMBER, (len(d), 1)), BLOOD, flesh.smooth(26.0, 50.0, off))
-        iris *= (0.86 + 0.20 * np.sin(np.arctan2(y, x) * 17.0) ** 2)[:, None]
-        iris = _mix(iris, SOCKET, flesh.smooth(54.0, 66.0, off))
+        off, round_ = np.degrees(np.arctan2(np.hypot(x, y), z)), np.arctan2(y, x)
         sag = y + 0.10 * np.cos(np.clip(x / 0.62, -1.0, 1.0) * np.pi)  # (an octopus' bar: bowed a little down at its middle)
-        bar = (np.abs(sag) < 0.155) & (np.abs(x) < 0.60)
-        iris = np.where(bar[:, None], BAR, iris)
-        iris = np.where((np.hypot(x - 0.30, y - 0.40) < 0.12)[:, None], np.array([0.93, 0.92, 0.82]), iris)
+        from_bar = np.hypot(np.maximum(np.abs(x) - 0.50, 0.0), np.maximum(np.abs(sag) - 0.055, 0.0))
+        fibre = 0.5 + 0.5 * np.sin(round_ * 47.0 + 1.6 * np.sin(round_ * 9.0) + 0.05 * off)
+        iris = _mix(np.tile(STRAW, (len(d), 1)), AMBER, flesh.smooth(0.12, 0.34, from_bar))
+        iris = _mix(iris, BLOOD, flesh.smooth(30.0, 52.0, off)) * (0.72 + 0.34 * fibre)[:, None]
+        iris = _mix(iris, SOCKET, flesh.smooth(52.0, 62.0, off))
+        iris = _mix(iris, BAR, flesh.smooth(0.125, 0.085, from_bar))
+        iris *= (1.0 - 0.35 * flesh.smooth(0.25, 0.75, y))[:, None]  # (in the shadow of the lid)
+        iris = _mix(iris, np.array([0.93, 0.92, 0.82]), flesh.smooth(0.12, 0.07, np.hypot(x - 0.30, y - 0.36)))
         col[on] = iris
     return col
 
@@ -128,15 +102,8 @@ def paint(surf, kit, skin, mod, sk):
     skin_ = m & ~made
     q = p[skin_]
     a = flesh.on_arm(q)
-    off = flesh.off_body(q)
-    trunk, light = _trunk(q, kit.noise(3.6, 11, 3)[skin_])
-    limb, limb_light = _arm(q, a)
-    on = flesh.smooth(-0.10, 0.10, off - a[:, 2])  # (where the two meet, one runs into the other)
-    out = _mix(trunk, limb, on)
-    lum = light + (limb_light - light) * on
-    down = surf.nrm[skin_][:, 1]
-    low = flesh.smooth(-0.35, -0.85, down) * flesh.smooth(1.9, 1.35, q[:, 1]) * (1.0 - on)  # the knot's own underside, between the arms
-    out = _mix(out, OCHRE * (0.5 + 0.5 * lum)[:, None], 0.8 * low)
+    on = flesh.smooth(-0.10, 0.10, flesh.off_body(q) - a[:, 2])  # (where the two meet, one runs into the other)
+    out = _mix(_body(q), _arm(a[:, 5], a[:, 4]), on)
     for s in 'LR':  # the sockets: dark about each ball, so that no pale rim shows under it
         near = np.linalg.norm(q - flesh.eye(s), axis=1)
         out = _mix(out, SOCKET, flesh.smooth(flesh.BALL + 0.075, flesh.BALL + 0.03, near))
@@ -147,7 +114,7 @@ def paint(surf, kit, skin, mod, sk):
         lid = m & (bone == sk.index('lid' + s))
         if lid.any():
             edge = (p[lid] - flesh.eye(s)) @ made_by.looks(s) / flesh.BALL
-            col[lid] = _mix(np.tile(HIDE * 0.72, (lid.sum(), 1)), DEEP, flesh.smooth(0.55, 0.9, edge))
+            col[lid] = _mix(_body(p[lid]), DEEP, 0.8 * flesh.smooth(0.55, 0.9, edge))
     horn = m & np.isin(bone, [sk.index('beakU'), sk.index('beakL')])
     if horn.any():
         tip = flesh.smooth(made_by.BEAK['U'][0][2], made_by.BEAK['U'][2][2], p[horn][:, 2])
@@ -158,13 +125,16 @@ def paint(surf, kit, skin, mod, sk):
             continue
         line = made_by.feeler_line(i)
         way = line[-1] - line[0]
-        t = np.clip((p[on] - line[0]) @ way / (way @ way), 0.0, 1.0)
-        c = _mix(np.tile(HIDE * 0.62, (on.sum(), 1)), CREAM * (0.82 + 0.16 * np.cos(2.3 * i)), flesh.smooth(0.0, 0.30, t))
-        c = _mix(c, OCHRE, 0.75 * flesh.smooth(0.72, 1.0, t))
-        rings = 0.5 + 0.5 * np.cos(t * 2 * np.pi * 9.0)
-        col[on] = c * (0.84 + 0.16 * rings)[:, None]
+        off = p[on] - line[0]
+        t = np.clip(off @ way / (way @ way), 0.0, 1.0)
+        off = off - t[:, None] * way
+        hide = _arm(FEELER * t + 1.7 * i, 0.42 * np.arctan2(off[:, 0], off[:, 2]) / (2 * np.pi))  # (of its back alone, drawn round it)
+        # (its warts and folds are too large for so thin a thing: a breath of them)
+        light = 1.0 + 0.35 * (np.clip(tp.luma(hide) / tp.luma(HIDE), 0.25, 1.7) - 1.0)
+        hide = tp.luma(HIDE) * light[:, None] * hide.mean(0) / tp.luma(hide.mean(0))
+        flesh_ = _mix(np.tile(CREAM * (0.90 + 0.12 * np.cos(2.3 * i)), (on.sum(), 1)), OCHRE, 0.75 * flesh.smooth(0.60, 1.0, t))
+        col[on] = _mix(hide, flesh_ * light[:, None], 0.85 * flesh.smooth(0.02, 0.35, t))
     keep = np.isin(bone, [sk.index('eyeL'), sk.index('eyeR')])
-    shade = np.where(keep, 1.0, 0.66 + 0.40 * surf.ao)
-    grain = np.where(keep, 1.0, 0.94 + 0.12 * kit.noise(3.1, 5))
-    col = col * (shade * grain)[..., None]
+    shade = np.where(keep | skin_, 1.0, 0.66 + 0.40 * surf.ao)
+    col = col * shade[..., None]
     return np.clip(col, 0, 1) * m[..., None], glow

@@ -49,8 +49,7 @@ export function doJobs(jobs: readonly Job[], { made, failed, now = () => perform
       return one;
     });
     begun.set(job.name, Promise.all(before).then(async () => {
-      const wait = still();
-      if (wait) await wait;
+      if (still()) await turn();
       const from = now();
       try {
         await job.run((share) => say(job, share));
@@ -100,7 +99,7 @@ export function atLatest(ms: number, then: () => void): void {
   setTimeout(() => late === mine && due(), ms);
 }
 
-/** What to wait for before a step that is long and goes by no `turn` (a file just read, to be opened): nothing, unless it stands still. */
+/** What to wait for before something else is waited for (a frame): nothing, unless it stands still. All who wait here go on in one piece: what is long asks for a `turn`. */
 export function still(): Promise<void> | undefined {
   if (late && performance.now() >= late.at) due();
   return held?.over;
@@ -109,17 +108,20 @@ export function still(): Promise<void> | undefined {
 let channel: MessageChannel | null = null;
 const waiting: (() => void)[] = [];
 
-/** Lets whatever else waits for the thread have its turn. (Not a timer, which waits four milliseconds more each time; nor a frame, of which a page that is put away has none.) */
+/**
+ * Lets whatever else waits for the thread have its turn. (Not a timer, which waits four milliseconds more each time; nor a frame, of which a page that is put
+ * away has none.) Before any step that is long: of those that stood still meanwhile, each has a turn of its own once they are let go. (A hundred files read
+ * while the menu opened were all opened in one piece after it, a second on a quick machine and minutes on a slow one: 2027-01-02.)
+ */
 export function turn(): Promise<void> {
   const wait = still();
   if (wait) return wait.then(turn);
   if (!channel) {
     channel = new MessageChannel();
     channel.port1.onmessage = () => {
-      const go = waiting.shift();
-      const over = still(); // (it may have come to a stand since the turn was asked for)
-      if (over) void over.then(go);
-      else go?.();
+      const over = still(); // (it may have come to a stand since the turn was asked for: it is asked for again)
+      if (over) void over.then(() => channel!.port2.postMessage(0));
+      else waiting.shift()?.();
     };
   }
   return new Promise((resolve) => {

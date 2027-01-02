@@ -8,6 +8,7 @@
  * thing that is still being made (render/errandCarveAhead.ts), until the thing comes up in its place.
  */
 
+import { turn } from '../core/jobs';
 import type { KeepsakeId } from '../data/keepsakes';
 import type { LanternOilId } from '../data/lanternOils';
 import { KEEPSAKES } from '../data/keepsakes';
@@ -16,7 +17,7 @@ import { RELICS } from '../data/relics';
 import { shutIn } from '../data/shutIns';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { modelled } from '../render/beastStage';
-import { canShow, paint } from '../render/showcase';
+import { canShow, dressed, paint, paintable, undressed } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
 import { isShown, lanternAlone, person, pieceReady, showpiece, standing, whenPiece, type Burns, type ShowId, type Who } from '../render/showpieces';
 import { paintBeast } from './beastView';
@@ -130,7 +131,7 @@ function round(host: HTMLElement, a: InTheRound, first?: () => void): HTMLElemen
     const drawn = paint(ctx, x, w, h, turned + own, t, lit);
     if (drawn && (a.kind === 'item' || a.kind === 'figure') && a.dark) shade(ctx, w, h);
     if (drawn) first = void first?.();
-    return drawn;
+    return drawn && !undressed(); // (one that is held still is drawn till it wears its pictures)
   });
 }
 
@@ -214,7 +215,8 @@ export function showArt(host: HTMLElement, a: LeafArt | undefined): void {
   shown.set(host, { key, now });
 }
 
-const stills = new Map<string, HTMLCanvasElement>();
+interface Still { canvas: HTMLCanvasElement; copies: HTMLCanvasElement[] | null } // its copies so far, while it is to be painted anew
+const stills = new Map<string, Still>();
 const LONG = new Set<string>([...Object.keys(WEAPONS), 'gun', 'reagent']);
 const ICON = 46;
 
@@ -248,23 +250,36 @@ function signIcon(id: string, size: number): HTMLElement {
   return span;
 }
 
-/** A picture of a thing in the round, `w` by `h` layout pixels, painted once and stamped wherever it is asked for. */
+/** A picture of a thing in the round, `w` by `h` layout pixels, painted once and stamped wherever it is asked for: someone first in the small picture of them that is at hand, and anew when their whole one is. */
 function stillOf(name: string, of: () => Exhibit, w: number, h: number, dark = false): HTMLCanvasElement {
   const [width, height] = [Math.round(w * sharpness()), Math.round(h * sharpness())];
   const key = `${name}|${width}|${height}`;
   let still = stills.get(key);
   if (!still) {
-    still = Object.assign(document.createElement('canvas'), { width, height });
-    const ctx = still.getContext('2d')!;
-    paint(ctx, of(), width, height, 0, 0);
-    if (dark) shade(ctx, width, height);
-    stills.set(key, still);
+    stills.set(key, (still = { canvas: Object.assign(document.createElement('canvas'), { width, height }), copies: [] }));
+    paintStill(still, of(), dark);
   }
   const copy = document.createElement('canvas');
-  Object.assign(copy, { width: still.width, height: still.height, className: 'icon' });
+  Object.assign(copy, { width, height, className: 'icon' });
   copy.style.cssText = `width:${w}px;height:${h}px`;
-  copy.getContext('2d')?.drawImage(still, 0, 0);
+  copy.getContext('2d')?.drawImage(still.canvas, 0, 0);
+  still.copies?.push(copy);
   return copy;
+}
+
+function paintStill(still: Still, x: Exhibit, dark: boolean): void {
+  const { width, height } = still.canvas;
+  const ctx = still.canvas.getContext('2d')!;
+  paint(ctx, x, width, height, 0, 0);
+  const whole = dressed();
+  if (dark) shade(ctx, width, height);
+  for (const copy of still.copies!) {
+    const on = copy.getContext('2d');
+    on?.clearRect(0, 0, width, height);
+    on?.drawImage(still.canvas, 0, 0);
+  }
+  if (whole) void whole.then(() => paintStill(still, x, dark));
+  else still.copies = null;
 }
 
 /** Someone's face, small, before what they have asked; of one who is shut in, their door. */
@@ -294,16 +309,21 @@ export function picture(parent: HTMLElement, a: LeafArt, style = ''): HTMLElemen
 /**
  * What the menus show first, made ready while the world loads (main.ts), a picture to a step: the investigator with the weapon in hand (the
  * pause menu), a thing with glass in it (the wares, the relics) and someone met (the journal). Each is kept once it is built, and so are the
- * shaders it needs; without this the first page to show one stood still until they were made (2026-12-24).
+ * shaders it needs; without this the first page to show one stood still until they were made (2026-12-24). Each step is over once its picture is
+ * drawn: the shaders are waited for without holding the page (2027-01-02).
  */
-export function warmArt(weapon: WeaponId): readonly (() => void)[] {
+export function warmArt(weapon: WeaponId): readonly (() => Promise<void>)[] {
   const ctx = canShow() ? document.createElement('canvas').getContext('2d') : null;
   if (!ctx) return [];
-  const once = (x: Exhibit, lit?: Parameters<typeof paint>[6]): void => void paint(ctx, x, 16, 16, 0, 0, lit);
+  const once = async (x: Exhibit, lit?: Parameters<typeof paint>[6]): Promise<void> => {
+    await paintable(x);
+    await turn(); // (the menu may be opening meanwhile)
+    paint(ctx, x, 16, 16, 0, 0, lit);
+  };
   return [
     () => {
       const { x, lit } = standing('investigator', weapon);
-      once(x, lit);
+      return once(x, lit);
     },
     () => once(showpiece('vial')),
     () => once(person('peaslee')),

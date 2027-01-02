@@ -1,6 +1,6 @@
 # 51. Zoog
 
-[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `zoog` · lesser · `skirmisher` · design for review
+[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `zoog` · lesser · `skirmisher` · built (Phase 16a)
 
 In [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx) “one sees their weird eyes
 long before one can discern their small, slippery brown outlines”. The “furtive and secretive zoogs” keep the enchanted wood,
@@ -10,7 +10,7 @@ groups of cats unawares”.
 
 | The tale says | The sprite says | The model does |
 |---|---|---|
-| Small, slippery, brown; the eyes are seen first | Small orange-brown frog-like crouching thing, big amber eyes, a ridged crest, splayed fingers. Frames 296, 317, 311, 317m, 307, 308. | Keep the crouch, the big eyes and the splayed hands. Darken the hide to a wet brown so the eyes lead in the dark. No eye light. |
+| Small, slippery, brown; the eyes are seen first | Small orange-brown frog-like crouching thing, big amber eyes, a ridged crest, splayed fingers. Frames 296, 317, 311, 317m, 307, 308. | Keep the crouch, the big eyes and the splayed hands. Darken the hide to a wet brown so the eyes lead in the dark. They burn of themselves since 2027-01-01 (docs/EYES.md). |
 | Burrows and hollow trees; furtive, quick | Crouches low | A low four-limbed scuttle; it stands on the hind legs to strike. The crest flattens as it hides and lifts as it flutters. |
 | A fluttering language | — | The throat and crest quiver together on the cry. |
 
@@ -73,17 +73,18 @@ Draft Tripo prompt for the zoog
 ## Built (Phase 16a, 2026-12-21)
 
 Built and drawn under `?models` and `?spawn=zoog`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page), 23
-bones, 19 clips. The Tripo HD body below, brought unrigged and turned to face +z; the lizard's tail it grew anyway is cut and the
-rump rounded in code (`zoog_body.py`), then closed on a 4 mm grid. Our own skeleton and clips (`zoog.py`, `_body`, `_clips`,
-`_blows`, `_fall`, `_paint`): the fingers and the outer toes are skinned to the hand and foot alone, so a splayed finger never
-follows the forearm. At rest it peers about in small jerks, the crest trembles and the throat breathes; having no lids, it
-blinks by dipping the head and laying the crest flat. It walks in a diagonal trot, runs in a frog's bound, scuttles to turn.
-Its move list `zoog_nibble`, `_pounce`, `_worry`, `_worry_2`, `_worry_3`, `_dart`, `_spring`, `_flutter`, `_eyes` is in
-`src/data/foeMovesLesser.ts`; its parts are named for who performs each blow (the mouth, each hand, the throat, the head; the
-gaze is loosed from `eyes`). The stagger sits it back on its haunches; it dies rolling onto its left side and curling.
-Severed: the head, each arm (the hand with it) and each leg, on the killing cut. The eyes are the brightest paint of the body:
-a full amber over Tripo's own iris and dark slit, no light of their own. `check.py` is clean (the death's curled pose touches
-2.1 cm, within the 2.5 allowed; guardBreak and parried borrow the stagger, evade the run).
+bones, 19 clips. The Tripo HD body below, brought unrigged and turned to face +z; the lizard's tail it grew anyway is cut
+and the rump rounded in code (`zoog_body.py`), then closed on a 4 mm grid. Our own skeleton and clips (`zoog.py`, `_body`,
+`_clips`, `_blows`, `_fall`, `_paint`): the fingers and the outer toes are skinned to the hand and foot alone, so a splayed
+finger never follows the forearm. At rest it peers about in small jerks, the crest trembles and the throat breathes; having
+no lids, it blinks by dipping the head and laying the crest flat. It walks in a diagonal trot, runs in a frog's bound,
+scuttles to turn. Its move list `zoog_nibble`, `_pounce`, `_worry`, `_worry_2`, `_worry_3`, `_dart`, `_spring`, `_flutter`,
+`_eyes` is in `src/data/foeMovesLesser.ts`; its parts are named for who performs each blow (the mouth, each hand, the
+throat, the head; the gaze is loosed from `eyes`). The stagger sits it back on its haunches; it dies rolling onto its left
+side and curling. Severed: the head, each arm (the hand with it) and each leg, on the killing cut. The eyes are the
+brightest paint of the body: a full amber over Tripo's own iris and dark slit, no light of their own (they have one since:
+the last section). `check.py` is clean (the death's curled pose touches 2.1 cm, within the 2.5 allowed; guardBreak and
+parried borrow the stagger, evade the run).
 
 ### Tripo
 
@@ -107,8 +108,26 @@ Negative prompt: `cartoon, cute, toy, chibi, frog toy, tail, wings, fur, hair, h
 - [zoog_strike.png](zoog_strike.png) (`zoog_nibble`, `zoog_pounce`, `zoog_worry --volumes`, enlarged twice)
 - [zoog_clips.png](zoog_clips.png) (`clip idle` and `clip death`, frames 0, 8, 16, 24, 32, enlarged twice)
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 The page wears Tripo's own colours now, its painted-in light evened and its highlights held, laid dark so that the eyes lead: the
 warty hide, the creased throat and belly. Put right: the hide goes under half of the way to a wet brown ("slippery brown"), for its
 back leans to violet, and the throat is paler and less orange. Painted still: the full amber over the eyes' own iris and slit.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`zoog`, 2048 px a side), on one sheet of 2048 × 2176: 2155 texels to
+the metre where the baked page had 265. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the original's own
+colours (`zoog_laid.jpg`). Cut along the picture's islands, its three levels have 10,432 / 3,054 / 1,354 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 746 kB (was 397). Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/zoog.py`): “one sees their weird eyes long before one can discern their small, slippery brown outlines” (The Dream-Quest of
+Unknown Kadath). Its back, its flanks and its crown came a mauve grey with a white light over the brow, and were found before the eyes: they are brown, that
+light is a lesser one, and the amber of the eyes is a clear one. Its wet limbs, its throat and all its warts are as they came.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Of the painter's work only the rump is still seen, where the lizard's tail was cut away. The eyes are the generator's own, iris and dark slit, and are lit
+of themselves a little; in the game they burn besides (2027-01-01, docs/EYES.md).
+
+Seen and left: the rump is smoother and paler than the warty back above it.

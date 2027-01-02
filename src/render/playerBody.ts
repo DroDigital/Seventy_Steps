@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { attachBones } from './figureBones';
 import { COLUMNS, layLaps, NODES } from './coatCloth'; // (a bone between each two nodes of a column)
 import { coatTopRig, looseOf } from './coatTopRig';
+import { readySheet, wearSheet } from './figureSheet';
 import type { FigureSkin } from './figureSkin';
 import { takesWounds } from './figureWounds';
 import { partMaterial, type Figure } from './figures';
@@ -90,6 +91,7 @@ function geometry(level: ModelLod, hip: number, carried: { places: Float32Array;
   geo.setAttribute('position', new THREE.BufferAttribute(carried.places, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(level.nrm, 4, true));
   geo.setAttribute('uv', new THREE.BufferAttribute(level.uv, 2, true));
+  if (level.was) geo.setAttribute('aFormUv', new THREE.BufferAttribute(level.was, 2, true));
   const shade = new Float32Array(level.verts * 3);
   for (let v = 0; v < level.verts; v++) shade.fill(level.ao[v] / 255, v * 3, v * 3 + 3);
   geo.setAttribute('color', new THREE.BufferAttribute(shade, 3));
@@ -218,6 +220,8 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   material.defines.FITTED_FIGURE = material.defines.UNDER_COAT = material.defines.LOOSE_COAT = '';
   material.defines.FIGURE_BIND = material.defines.FIGURE_EYES = material.defines.PLAYER_EYES = ''; // (where a point is on him at rest: for his eyes, and for the stone that climbs him)
   material.defines.FIGURE_FORM = '';
+  if (model.lods[0].was) material.defines.FORM_APART = ''; // (his colours are his generator's own picture: figureSheet.ts, tools/player/body/dressed.py)
+  readySheet(material, model);
   takesWounds(material); // what blows leave on his clothes (docs/IMPACT.md §4)
   material.uniforms.uMap2.value = formTexture(model); // (`uForm`: shaders/playerShade.ts)
   const gaze = new THREE.Vector2();
@@ -239,7 +243,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   const top = coatTopRig(model, bone, (name) => bind[place(name)]);
   const sleeves = sleeveRig(model, bone, (name) => bind[place(name)], gloves, top);
   const skin: FigureSkin = {
-    ...rig, names: [...file.map((b) => b.name), ...sleeveNames()], bones: [...bones, ...sleeves.bones], inverseBind: [...inverseBind, ...sleeves.inverseBind], blends: [], gaze, coat, sleeves, top, hangs: (into) => hangsNow(f, into, f.root.matrixWorld), mesh: meshes[0], own: model.lods[0].part, fitted: true,
+    ...rig, names: [...file.map((b) => b.name), ...sleeveNames()], bones: [...bones, ...sleeves.bones], inverseBind: [...inverseBind, ...sleeves.inverseBind], blends: [], gaze, coat, sleeves, top, hangs: (into) => hangsNow(f, into, f.root.matrixWorld), mesh: meshes[0], own: model.lods[0].part, fitted: true, model,
     grip: () => {
       gloves();
       if (!coat.live) hangCoat(f, coat);
@@ -252,6 +256,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   for (const mesh of meshes)
     mesh.onBeforeRender = function (...args) {
       material.uniforms.uBlink.value = skin.blink ?? 0;
+      wearSheet(args[0], mesh.material as THREE.ShaderMaterial, model, page); // (its material is the menus' own where they show him: render/showcase.ts)
       update.apply(this, args);
     };
   f.root.add(levels);

@@ -7,7 +7,7 @@ for both the standard greater Shoggoth (`shoggoth`) and its `bossVariant`, the *
 
 - **Standard Shoggoth** (`src/data/entities/greater.ts`, `brute`, `voice: 'tekeli'`, `resist: ['slash', 'shot']`, `weak: ['fire']`,
   `gore: P('black')`): met in the realm's spawn table (`regions.ts`: weight 1) and at the Shoggoth's Tunnel (`poisBeyond.ts`). Nothing here
-  changes a number in the game; its own moveset below is the one it will be built with (`src/data/foeMovesGreater.ts`, under §10).
+  changes a number in the game; its own moveset below is the one it was built with (`src/data/foeMovesGreater.ts`, under §10).
 - **Elder Shoggoth** (`shoggoth#boss`, `bossVariant` in `src/data/entities/greater.ts`, middle band, `insightOnSight: 2`, no summons):
   fought in the `abyss` hall of the Elder City (`src/data/dungeonsDeep.ts`: `wide: true` = 48 m × 48 m, `elder` kit with `roof: 'open'`;
   `hallLore.ts`: five five-lobed pillars and a green glow `[0.52, 0.78, 0.44]`; `hallSetsEarth.ts`: a black rock tunnel mouth at its
@@ -427,7 +427,7 @@ bubbles, faintly self-luminous, and with myriads of temporary eyes forming and u
 no eye open in it; they open one after another, from the floor to the crest; it heaves itself up behind them till it fills the picture,
 comes on in three surges with its limbs poured out along the walls, and pipes from every mouth.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -441,3 +441,21 @@ Of its 11 blows (each phase's taken apart), 7 were quicker than a body of 6.3 m 
 
 Heard: the rush of a thing "vaster than any subway train"; the mass shouldering the air aside; and jelly coming down in one
 slump.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`shoggoth`, `shoggoth_boss_tentacle_576` (576 px); 2048 px a side
+where nothing else is said), on one sheet of 3072 × 2624: 292 texels to the metre where the baked page had 25. The triangles that no cut could put right, 19 %
+of its surface, wear a picture sampled anew from the originals' own colours (`shoggoth_laid.jpg`). Cut along the pictures' islands, its three levels have
+13,528 / 7,608 / 4,350 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 2,558 kB (was 1,229).
+What no generator made of it, 7 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/shoggoth.py`, `tools/creatures/mends/shoggoth_boss.py`): “myriads
+of temporary eyes forming and unforming as pustules of greenish light”, “a nightmare, plastic column of fetid black iridescence” (At the Mountains of
+Madness): its eyes came white and rose, its slime a navy blue. The whites go green, the blue some way to black. The violet is its sheen and stays, but no
+stronger or lighter than the slime about it: it lay in crescents by the eyes and shone like a lamp under moon and lantern. The sole it was made standing on
+came one flat pale grey, which showed round the foot of it as a thin light line: it is of the slime's black. The great bubble on its back is no eye: the broad
+gleam on it is as soft as it came, and dim. Its pustules came an acid lime, one at its root as broad as the mass's own great eyes: beside those they were
+another creature's. They are of the one greenish light now, and as light; and the violet in its folds is a sheen, no stronger than the mass's (`SHEEN`).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.

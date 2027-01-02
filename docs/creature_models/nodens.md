@@ -1,6 +1,6 @@
 # 83. Nodens
 
-[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `nodens` · ally · `ally` · built (Phase 21a, 2026-12-24); its sprite is drawn until the author has seen the model
+[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `nodens` · ally · `ally` · built (Phase 21a, 2026-12-24)
 
 [The Strange High House in the Mist](https://www.hplovecraft.com/writings/texts/fiction/shh.aspx) sees him once. The
 door on the sea side is opened, and “there floated into that room from the deep all the dreams and memories of earth’s
@@ -120,7 +120,8 @@ brow, one long hand open.
 Horror’s budget, for a god seen from two metres off in the last fight: 17,000 / 8,200 / 3,500 triangles, one 1024 px
 page. Grey-blue flesh, never white; the beard a dirty bone; the shell pearl inside and barnacled without, its ribs
 painted and modelled; the dolphins slate over pale. The gold is kept for the flames, which are drawn unlit and cast
-nothing. Eyes: a wet dark glint, no light.
+nothing. Eyes: a wet dark glint, no light. (The plan. Since 2026-12-28 he wears the pictures of his pieces, and his flesh has
+half its blue, the beard a hoary grey: the last section, which has the triangles too.)
 
 Three Tripo parts beside him (the shell, one dolphin laid twice, a lock of hair laid along the chains), each a first try
 and up to two retries.
@@ -244,7 +245,7 @@ Negative prompt: `head, face, lips, mouth, teeth, nose, human, tentacles with su
 
 Negative prompt: `head, face, wig, two locks, braid, plait, ponytail, ribbon, knot, bow, curl, spiral, bent, coiled, tentacle with suckers, feather, leaf, beads, blond, stand, stone base, pedestal, glowing, fire, cartoon, cute, toy`
 
-## Built (Phase 21a, 2026-12-24)
+## Built (Phase 21a, 2026-12-24; the page, the triangles and the bytes overtaken by the last section)
 
 Drawn under `?models` and `?spawn=nodens`: the horror’s budget (16,100 / 7,540 / 3,340 triangles, one page of 1024 px, 123
 texels to the metre, most of them on the face and hands), 100 bones, 18 clips (1,541 frames), four shapes of the skin
@@ -271,7 +272,8 @@ valve, one dolphin laid twice, one lock laid twelve times. Skeleton, weights and
   The hue of each piece is brought toward one stone grey, his flesh having gone blue under the moon. And where a whole
   patch was so light that the moon or a near lantern burnt it white (his left arm, the bowl of the shell, the dolphins’
   heads), the patch is let down together, its lights and darks as far apart as before. Only the flames, and the weed and
-  wet that darken the locks toward their ends, are laid on it.
+  wet that darken the locks toward their ends, are laid on it. (Overtaken by the last section: of all this only the flames
+  are still laid on by the painter; the locks' weed and wet are in their picture now, and no patch is let down.)
 - **He leaves no body.** The dolphins turn down, shell and god sink out of sight, the hand last, the locks floating up
   after him.
 
@@ -286,3 +288,26 @@ in it. No foot is heard and no print left (`AFLOAT`, `data/creatureSteps.ts`).
 - [nodens_clips.png](nodens_clips.png): at rest, going, turning, struck, reeling, sinking
 - [nodens_blows.png](nodens_blows.png): the eight blows at the frames they strike
 - [nodens_court.png](nodens_court.png): with a triton beside him
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`nodens_1472` (1472 px), `nodens_shell1`, `nodens_dolphin_896`
+(896 px); 2048 px a side where nothing else is said), on one sheet of 2944 × 3520: 414 texels to the metre where the baked page had 183. The pieces laid on it
+many times, and the triangles that no cut could put right, 24 % of its surface, wear a picture sampled anew from the originals' own colours
+(`nodens_laid.jpg`). Cut along the pictures' islands, its three levels have 33,306 / 14,610 / 7,045 triangles (they had 16,100 / 7,540 / 3,336); shape, bones,
+clips and hurt shapes are as they were. The file is 2,781 kB (was 2,380). Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/nodens.py`): “the grey and awful form of primal Nodens”: the blue that lies in the shades of him half taken out, for a grey man; and
+the hair and beard that were carved on his skull, blue stone beside the “weedy locks” laid over it, brought most of the way to their hoary grey. “hoary
+Nodens”, “golden flames played about weedy locks” (The Strange High House in the Mist): it came the yellow of straw, one side pale and the other dun, and from
+a few steps off its hairs ran together and each lock was a plank. Grey; its own strands, light and dark, stronger as they are gathered in wisps; dark at its
+two edges, where one lock lies on the next; and wet and weedy toward its end.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter makes the flames and nothing else: lit gold, golden at the foot too and paler at the tip (`_flame` in `nodens_paint.py`). `nodens_wear.py` tells
+by their place which triangles are theirs, and gives those no picture. The twelve locks are one hank laid twelve times, so what is done to its picture is done
+to all of them, hair and beard.
+
+The hair carved on his skull and the locks laid over it are two pictures, and close by they are still two: the mend brings the one most of the way to the
+other, not all of it. A change to the colour of the locks (`HOARY`, `WEED`) asks for the same change there (`LOCKS`).

@@ -7,10 +7,13 @@ mesh, shell by shell, and kept as light and dark: every wart, crease and band of
             tool in it, patch by patch each its own way; pale veins, a few dark cracks; the lake's slime on what faces up and in every
             hollow. The eyes are blank as a statue's, and what is within the jaws is stone too
     woken   the god: the same drawing wet and full, a back near black, sea-green flanks blotched as a newt's are, the throat and the belly pale
-            and banded; the web of the fin a thin yellow-green between dark spines, rust along its edge; the mouth raw; and the eyes open, a
+            and banded; the web of the fin yellow-green between pale green spines, rust along its edge; the mouth raw; and the eyes open, a
             dull green gold with a slit in it. Nothing on him is lit: the lights are the doom's, under the water
 
 The page turns from the one to the other as he wakes (bokrug.py `TURN`), from the jaws back.
+
+Since 2026-12-28 the god wears the generator's own pictures (bokrug_wear.py, mends/bokrug.py), and of `woken` only the eyes are seen, which the
+generator left blank. `base` is worn whole: it is cut out of those pictures' own light and dark, at their grain.
 """
 
 from __future__ import annotations

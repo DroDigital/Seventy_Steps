@@ -1,6 +1,6 @@
 # 87. Nasht and Kaman-Thah
 
-[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `nasht_kaman_thah` · ally · `ally` · built (Phase 21c, 2026-12-24); their sprite is drawn until the author has seen the model
+[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `nasht_kaman_thah` · ally · `ally` · built (Phase 21c, 2026-12-24)
 
 [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx) opens with them. They
 are “the bearded priests Nasht and Kaman-Thah, whose cavern-temple with its pillar of flame lies not far from the gates
@@ -79,9 +79,9 @@ is the younger, and how they catch and hold one another.
 
 ## Page and paint
 
-Standard budget for the pair: 5,000 / 2,500 / 1,150 triangles, one 256 px page. The two robes share their weave and
-differ in dye. Undyed wool and walnut brown, hems singed. If two faces will not hold on 256 px, I will show it and ask
-for 512. Two Tripo bodies and one pshent, laid twice.
+Each man and the crown wear Tripo AI's own pictures (the last section). Undyed cream cloth and walnut brown wool, hems singed;
+one brown skin for both, white beard and iron-grey, crowns of brick red and dull white. Two Tripo bodies and one pshent, laid
+twice.
 
 Studied for the crown: the [drawing](https://en.wikipedia.org/wiki/Pschent) of the pshent’s two parts, and the granite
 head of Amenhotep III there, for how it sits on a brow.
@@ -218,6 +218,7 @@ Drawn under `?models` and `?spawn=nasht_kaman_thah`: 4,996 / 2,496 / 1,148 trian
 - **The page is Tripo’s own textures**, baked with every highlight. Laid over them: the dark painted between sleeve and robe
   takes the cloth beside it; Kaman-Thah’s skin is brought to Nasht’s brown, one people and one temple, and his robe to walnut;
   the two takes of the crown are one red; the whites are let down as a whole, or the moon burnt them out. Never gold, never lit.
+  (Since 2026-12-28 nothing is baked and the whites are as they came: the last section.)
 - **How they move.** Nasht speaks and Kaman-Thah nods; both shake their heads, the elder a little after; then Kaman-Thah
   speaks. They walk with their hands in their sleeves and take them out only to work, and put them back. Struck, the one who was
   not struck looks to the other; rocked, Nasht catches Kaman-Thah under the arm.
@@ -232,3 +233,27 @@ figure for the talk keeps its staff until the model stands there.
 - [nasht_kaman_thah_turn.png](nasht_kaman_thah_turn.png): their four sides by moon and by lantern, and beside their sprite
 - [nasht_kaman_thah_clips.png](nasht_kaman_thah_clips.png): speaking, shaking their heads, walking, struck, rocked, dying
 - [nasht_kaman_thah_blows.png](nasht_kaman_thah_blows.png): the five blows at the frames they strike
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`nasht_1536` (1536 px), `kaman`, `pshent1_640` (640 px),
+`pshent2_896` (896 px); 2048 px a side where nothing else is said), on one sheet of 2432 × 3584: 643 texels to the metre where the baked page had 62. The few
+triangles that no cut could put right, 10 % of its surface, wear a picture sampled anew from the originals' own colours (`nasht_kaman_thah_laid.jpg`). Cut
+along the pictures' islands, its three levels have 15,356 / 6,616 / 3,242 triangles (they had 4,996 / 2,496 / 1,148); shape, bones, clips and hurt shapes are
+as they were. The file is 1,464 kB (was 669). Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/nasht_kaman_thah.py`): His linen robe is one cream all round, but for its singed hem: under both arms, and behind his beard, stood a
+black and ragged blotch like a burn. His face, his hands and his feet as brown as the other's, every line of them kept; his habit let up out of the black to a
+brown, its folds as they came. “their pshent-bearing heads”: the high back of the crown in the cap's own red, not a crimson beside it.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing on either man is painted in code now: what the painter had laid over the old page is done on the pictures. The whites of wool, beards and crowns are no
+longer let down; how brightly a body in its generator's picture takes the moon and the lantern is held for all of them in one place (`PICTURE_LIGHT` in
+`src/data/creatureFx.ts`).
+
+One mend more than the paragraph above says: the plain shins Nasht's feet stand on wore the shadow under his hem, all but black, and where a step or a stagger
+pushed one through the linen it stood there as a black slit. Above the hem they are of the linen's colour (`_shins` in `mends/nasht_kaman_thah.py`).
+
+Seen and left: in a step and in the stagger a shin still goes through his robe, a soft grey patch on it. That is a fault of the movement, of leg and cloth, and
+not of the picture.

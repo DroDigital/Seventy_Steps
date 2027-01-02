@@ -1,6 +1,6 @@
 # 77. Shub-Niggurath
 
-[Phase 20 attack review](../CREATURE_REVIEWS.md#77-shub-niggurath) · `shub_niggurath` · horror · design for review
+[Phase 20 attack review](../CREATURE_REVIEWS.md#77-shub-niggurath) · `shub_niggurath` · horror · built (Phase 20b, 2026-12-24)
 
 She is in no tale but as a name that is cried. [The Whisperer in
 Darkness](https://www.hplovecraft.com/writings/texts/fiction/wid.aspx) has it whole: “Iä! Shub-Niggurath! The Black Goat
@@ -76,7 +76,7 @@ hanging womb is the game’s own (`shub_womb`), kept dark and without likeness.
 
 ## Page and paint
 
-One 2048 px page, 30,000 / 14,000 / 5,000 triangles. Black with brown in it, as wet bark and burnt hair have; the hooves
+(Her pictures and her triangles now: the last section.) Black with brown in it, as wet bark and burnt hair have; the hooves
 like old horn, split; the lips grey. The hair is matted and goes off into vapour at its ends. Wet sheen low down, none
 above. No eyes that shine: the sprite’s eight are taken out, and the bestiary’s `eyes: 8` with them.
 
@@ -112,7 +112,7 @@ Looked for on two sites with six queries: 605 results, 457 kept to look through.
   on, and the “sophisticated Astarte” is a people’s idea of her; left out.
 - **What makes it frightening.** You came to look for an animal in a wood, and the wood’s dark was the animal.
 
-Draft Tripo prompt for Shub-Niggurath (nothing is generated until the author has decided)
+Draft Tripo prompt for Shub-Niggurath (nothing was generated until the author had decided)
 
 > A colossal black cloud-like living mass, seen whole from the front, low and very wide: a boiling thunderhead shape
 > made of wet matted black hair and dark flesh in heavy rounded lobes, sagging in the middle to a great dark hanging
@@ -181,14 +181,14 @@ Negative: tentacle, suckers, octopus, snake, head, eyes, mouth, teeth, hand, cla
 ## Built (Phase 20b, 2026-12-24)
 
 Built and drawn under `?models` and `?spawn=shub_niggurath`: 29,996 / 13,946 / 5,034 triangles, one page of 2048 px at 37
-texels to the metre, 209 bones, 40 clips, 9.9 MB. Every piece of her is Tripo’s and was made alone, none rigged: the
+texels to the metre, 209 bones, 40 clips, 9.9 MB (triangles, pictures and file now: the last section). Every piece of her is Tripo’s and was made alone, none rigged: the
 storm of hair, one leg laid eight times, one root laid as four ropes and twelve hanging roots, one horn laid twice and one
 goat’s muzzle laid seven times. They are joined, weighted, painted and moved in this repository
 (`tools/creatures/creatures/shub_niggurath*.py`).
 
 - **Her colours are the ones Tripo made her with** (2026-12-24): hair, horn and lip each their own, the light Tripo painted into them left
   in, its highlights with it. They were made a plain grey-black, which the game’s moon turns blue; so the middle of each piece leans to a burnt brown, and what
-  differs in it differs still. Laid over: the dark of her folds and underside, and of the throats.
+  differs in it differs still. Laid over: the dark of her folds and underside, and of the throats. (Since 2026-12-28 nothing is laid over: the last section.)
   She takes a fifth of her realm’s colour (`MODEL_TONE_SHARE`) and stays black-brown by moon and by lantern; and in the deep of her wood’s
   night she takes more of its sky and moon (`NIGHT_READ`), for no lantern reaches past her knees and she stood there a black lump.
 - **She has no front.** Eight cloven legs stand round her, seven mouths look every way, and her horns are weather. She turns
@@ -223,3 +223,24 @@ lands on frame 68 (was 32), `shub_young` lands on frame 68 (was 40), `shub_womb_
 
 Heard: the young within her bleating, the drag of her roots and ropes, the creak of black wood, the stamp and the gallop, the
 water she stands in.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`shub_niggurath`, 2048 px a side), on one sheet of 4096 × 3400: 48
+texels to the metre where the baked page had 50. The pieces laid on it many times, and the triangles that no cut could put right, 72 % of its surface, wear a
+picture sampled anew from the originals' own colours (`shub_niggurath_laid.jpg`). Cut along the picture's islands, its three levels have 66,586 / 47,213 /
+15,834 triangles (they had 29,996 / 13,946 / 5,034); shape, bones, clips and hurt shapes are as they were. The file is 9,073 kB (was 9,063). Put right on the
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/shub_niggurath.py`): Wet: the gleams on it are the brightest she
+has, and white, for a wet light takes no colour from what is under it: by the moon they are all that is seen of the rope that hangs before her.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Her five originals, the mass, the leg, the horn, the rope and the mouth, had been brought in facing the wrong way (`originals.py` has the right one now,
+`-y`). The colours could not be found again where they were looked for, and most of her had been painted by code. Turned, she wears them: nothing on her body
+is painted any more, and her painter makes only the page of her vapour (`veils`). The darkness in her folds, under her and in her throats is the generator's.
+
+All five are mended, not the rope alone. The generator took black at its word, and by the moon she was a hole in the sky; no lantern reaches past her knees,
+so what her hair is like has to be in the picture. The light painted on it is made stronger, its folds stay black, and the grey, the olive and the blue the
+five came in go part of the way to one burnt brown. The horns are laid anew like the legs, the ropes and the mouths: cut along the islands of their picture
+they alone took more than a third of all her triangles. The mass is the one piece that is cut.

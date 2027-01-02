@@ -105,7 +105,7 @@ In code, as the Unnamable and the Hound's wings were (`tools/creatures/creatures
 - **The eye**: three lobes like a clover leaf, about 0.6 m across, in a hollow 0.8 m wide cut in the hood, each a part of its own on its own bone (`eye`, `eye2`,
   `eye3`), hidden but when a clip opens it, one lobe after another (`unseen`: the body is drawn whole, `body: 1`,
   render/models/modelShows.ts). No `eye` anchor: it has no glow but while it is open (its lobes' bones `eyeA`, `eyeB`, `eyeC` say how far: docs/EYES.md, 2027-01-01).
-- **The paint** (`haunter_of_the_dark_paint.py`): a black deeper than the night, blacker in its folds, a faint oily sheen on its swells
+- **The paint** (`haunter_of_the_dark_paint.py`; as it was first, overtaken by the last section): a black deeper than the night, blacker in its folds, a faint oily sheen on its swells
   where they face up, smoke-grey toward its edge and up its tongues; the wings dull charred black, their bones a shade paler, the web
   paling to its frayed edge; the lobes the game's magenta (#D80073), white-hot at their hearts, the palette's glow 0.98.
 - **Where it is drawn**: 2 m up (its archetype's hover), so every clip hangs the mass 0.8 m lower than its rest (`HANG`), and
@@ -174,11 +174,11 @@ Its fall (`death`, 0, 16, 34, 56, 80): it rears, sinks and spreads, the eye the 
 
 ![its fall](haunter_of_the_dark_fall.png)
 
-Its page:
+Its page (the first one; what it wears now is told in the last section):
 
 ![its page](haunter_of_the_dark_page.png)
 
-**Size and load**: `public/creatures/models/haunter_of_the_dark.s7m` is 1,919,584 bytes (678,848 gzipped): 11,608 / 6,000 / 2,798
+**Size and load** (of 2026-12-07; the page and the bytes are overtaken by the last section): `public/creatures/models/haunter_of_the_dark.s7m` is 1,919,584 bytes (678,848 gzipped): 11,608 / 6,000 / 2,798
 triangles, 44 bones, 21 clips, four morphs, one 1024 px page (95 texels to the metre; a triangle's density 0.91 to 1.68 of the
 median, the worst pull 1.31). Its hurt shape (`node tools/creatures/hurt_bake.mjs haunter_of_the_dark`): 20 capsules, 15 clips,
 29,239 bytes. `check.py haunter_of_the_dark` is clean (its lowest point 3 cm over the ground at rest); the self-hit gate: the deepest
@@ -198,3 +198,21 @@ touch 0.3 cm (`haunter_snuff`), 1.5 allowed, every other clip 0.0.
 - `tools/creature_shots.mjs` crashes this machine's page when it presses `h` (the debug panel), with every creature; the pictures were
   taken with a scratch copy without that key, which also raises the model and sprite to the hover after each step (the shots take
   the brain, and with it the hover).
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It has a body built in code, so there is no generator's picture of it. Its painter lays matter cut from the pictures of other creatures over it
+(`tools/creatures/wear_swatch.py`), at 211 texels to the metre where there were 106: `haunter_of_the_dark_painted.jpg`, 2048 px a side.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The mass wears the wet black breast of one of the Other Gods, laid in laps so that what runs on it runs down, with that hide's own gleams where the swells
+face up, and goes to a dull smoke-grey up its tongues. Each wing wears a night-gaunt's wing, stretched over it finger for finger (`ARM`, `DIGITS`, `SCALLOPS`
+in `haunter_of_the_dark_paint.py` say which place of that picture lies on which bone here): a change to the wings' bones has to be followed there. The eye is
+as it was, three lobes in the game's magenta, and throws its light by `src/data/eyeLights.ts` while it is open.
+
+The shader tears away as smoke whatever the page has lighter than a black, unless it is a little lit of itself. So the leather and the gleams are marked as
+lit by a tenth and a little (`HELD`), too little to be seen as light. Without that mark the wings hang in rags.
+
+Seen and left: the lobes are three plain balls beside a body that has detail now.

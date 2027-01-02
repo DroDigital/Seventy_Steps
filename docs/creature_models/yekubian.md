@@ -90,6 +90,8 @@ gaze keep the three jobs it has today.
 
 ## Page and paint
 
+(As it was built. The colours hold in the main; the page, the triangles and where each colour comes from now are in the last section.)
+
 A greater enemy is a standard body (§13): 5,000 / 2,500 / 1,150 triangles, one 256 px page, ≤128 bones. Pale grey, wet, a
 little pink where it creases, darker down the back; the rim of the disc and the comb a dull purple, the orifice a deep one;
 the spikes dark red with paler roots; the legs grey going to black at the claws; the fan a thin veined grey membrane. The box
@@ -143,7 +145,7 @@ for the cilia. They were studied for form only; nothing of them goes into the ga
 - **What makes it frightening.** It has no face and it is polite. It comes on without haste, upright, holding out something
   bright for you to look at, clicking like a clock; and everything it knows about you is that you are a body it could use.
 
-## Built (Phase 18a, 2026-12-22)
+## Built (Phase 18a, 2026-12-22; its page, its paint and its triangles overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=yekubian`: the standard budget (4,983 / 2,500 / 1,150 triangles, 256 px page, 42
 texels to the metre), 104 bones, seven shapes of the skin, 17 clips. The trunk, with its disc and its fan, is Tripo’s, and
@@ -266,7 +268,34 @@ first. Near, by the lantern or with the moon on it, the model is the better of t
 - [yekubian_box.png](yekubian_box.png): the spark (plucked from 17, loosed on 48) and the mirror (50-75)
 - [yekubian_fall.png](yekubian_fall.png): the flinches, the stagger, the death, and the raised half cut off
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`yekubian`, `yekubian_comb_192` (192 px), `yekubian_arm_640` (640
+px), `yekubian_leg_512` (512 px), `yekubian_box_704` (704 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3488: 612 texels to the
+metre where the baked page had 47. The triangles that no cut could put right, 21 % of its surface, wear a picture sampled anew from the originals' own colours
+(`yekubian_laid.jpg`). Cut along the pictures' islands, its three levels have 24,348 / 8,239 / 3,820 triangles (they had 4,983 / 2,500 / 1,150); shape, bones,
+clips and hurt shapes are as they were. The file is 2,641 kB (was 1,048). What no generator made of it, 6 % of its surface, is painted by its painter, at the
+new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/yekubian.py`): “a disc-like, apparently eyeless, cilia-fringed head bearing a purple central orifice”: the orifice came an even violet
+to its very floor, and in the game lay on the disc like the iris of an eye. It is a throat now: wet dark purple at the lip, black down in it. And the disc
+came as pale as porcelain, and burnt white by a lantern: flesh, pinker and duller than the hide, its rim a dull purple; its folds are a little deeper and its
+wet gleams are as they came. And the foot of the “curious purple comb” is the comb's purple, not ink blue. The hide itself was lavender: it is “pale-grey”, a
+little pink where it creases, every fold and wet gleam of it as they came. Its fore legs, held as arms: the generator carved them of bone, with deep black
+hollows between the joints. A worm's limb has none, and on its slighter joints they lay as black splinters: they are the limb's own shade now. The talons are
+black, as they came. And they were bone white on a grey worm, as if another beast had lent them: they are of the hide's own pale grey, a tenth less light. “a
+metal box of bizarre proportions and glassy, mirror-like surfaces”: it came a flat grey, as card is, but for the one bright plate. A mirror has no colour of
+its own, it has what stands before it: in each plate a night sky, torn cloud over dark land, no two alike, and the hard slanting lights that glass has. The
+seams and the lit edges are the generator's, and so is the brightest plate, a little less burnt.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What its painter (`yekubian_paint.py`) still lays is the ring of red spikes and the fringe of cilia. Both were shaped from the man-lizard's tentacle, which was
+never red, so no picture of them exists. The fringe is named in `HANDMADE` (`yekubian_wear.py`): brought to the colours of what it joins, it was dyed the paper
+white of the disc. Everything else, the box with its night sky too, is the generator's picture with its mends; the painter's own sky, disc, comb and hide are not
+worn. Nothing on it is lit.

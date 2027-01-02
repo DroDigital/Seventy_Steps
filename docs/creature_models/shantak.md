@@ -76,6 +76,7 @@ A greater enemy is a standard body (§13): one 256 px page. The scales are a dul
 their gaps; the horse’s face a darker grey, bare of scales; the teeth yellow, the mouth a dark red; the eyes dark, a cold glint in
 each (lit of itself a little, so the leer is seen out of the dark); the webs near black, thin and paler where they stretch, flecked
 with ice; the arms and the leading edges of the wings under a white crust of rime, broken where the scales show through.
+(So it was first painted, on a page since replaced: the last section.)
 
 ## Built (Phase 16b, 2026-12-21)
 
@@ -142,7 +143,7 @@ spheres on their active frames, the yellow one the place the shards leave.
 - [shantak_clips.png](shantak_clips.png) (`fly` twice over; idle, walk, run, turn; the flinches and the stagger; the scream; the death)
 - [shantak_blows.png](shantak_blows.png) (bite, buffet, stoop, skim, the three tosses, nitre)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -155,3 +156,24 @@ lands on frame 86 (was 32), `shantak_stoop` lands on frame 80 (was 34), `shantak
 
 Heard: a titter like the scratching of ground glass, and wings larger than any bird's, beating slowly. It strikes from the air,
 and only what does reach the ground is heard there.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`shantak`, 2048 px a side), on one sheet of 3072 × 2048: 246 texels to
+the metre where the baked page had 24. The few triangles that no cut could put right, 8 % of its surface, wear a picture sampled anew from the original's own
+colours (`shantak_laid.jpg`). Cut along the picture's islands, its three levels have 16,443 / 7,656 / 4,110 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 1,534 kB (was 732). Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/shantak.py`): “a noxious horde of leering shantaks to whose wings still clung the rime and nitre of the nether pits” (The
+Dream-Quest of Unknown Kadath): rime lies along the wings' leading edges, before and behind, where the generator had made a few white flecks at the torn hem;
+and for the leer, whose eyes had come a dull olive, the sockets and the balls go dark with a small cold light caught in each.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Two things are mended. “a noxious horde of leering shantaks to whose wings still clung the rime and nitre of the nether pits” (The Dream-Quest of Unknown
+Kadath): of it the generator made a few white flecks at the torn hem. It lies now where frost gathers, along the arm, over the wrist and down the leading
+finger, before and behind; its lower edge runs out in points. It is the glazed white of an albino penguin's breast. And “leering shantaks”: its eyes came a
+dull olive, no lighter and no darker than the face, and no leer was seen. The sockets and the balls go dark, and a small cold light is caught in each.
+
+That glint alone is lit of itself. Its eyes also throw back the lantern, as a horse's do (2027-01-01, docs/EYES.md). Nothing else its painter laid is still
+seen: the hide, the webs and the yellow teeth are the generator's own.

@@ -3,6 +3,9 @@ Shub-Niggurath's page (docs/creature_models/shub_niggurath.md, Phase 20b): the c
 (shells.py `coloured`; the author's rule, docs/DECISIONS.md 2026-12-24), the light it painted in taken out and the five brought to one look: black hair,
 brown where it is burnt, hoofs of old horn, grey lips. Laid over that, only what the tale asks: she is nearly nothing in every fold and beneath, and the
 throats have no colour in them. No eye, and nothing glows. Her vapour's page is made here.
+
+Since 2026-12-28 she wears the generator's own pictures (shub_niggurath_wear.py, mends/shub_niggurath.py), the dark in her folds and throats as it came. Of
+these only her vapour's page is seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

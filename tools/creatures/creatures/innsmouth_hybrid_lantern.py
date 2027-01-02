@@ -2,7 +2,8 @@
 The lantern the Innsmouth man carries (docs/creature_models/innsmouth_hybrid.md): "lanterns bobbing in the darkness" ("The Shadow over
 Innsmouth": the hunt goes by lantern-light). The tale gives no lantern's shape; so (invented, fitting: the sheet) a tin hurricane lantern of
 the time, its wire bail in the left hand, a cap, a smoked glass globe and a tank, made by hand on the finished body and rigid on a bone of
-its own (`lantern`) that hangs from the hand by the bail, whatever way the hand is turned (`hung`). Its left is +x, it faces +z; metres.
+its own (`lantern`) that hangs from the hand by the bail, whatever way the hand is turned (`hung`). Its colours: innsmouth_hybrid_paint.py.
+Its left is +x, it faces +z; metres.
 """
 
 from __future__ import annotations
@@ -61,15 +62,6 @@ def stowed(p, n, bones, w):
     d = np.zeros_like(p)
     d[on] = GRIP - p[on]
     return d
-
-
-def colour(pos):
-    """The lantern's colours at its rest points: dull tin, and the globe's smoked glass with the flame's warmth behind it."""
-    t = (GRIP[1] - TOP - pos[..., 1]) / LONG
-    tin = np.array([0.24, 0.22, 0.19])
-    glass = np.array([0.78, 0.58, 0.3])
-    g = np.clip((t - GLASS[0]) / 0.04, 0, 1) * np.clip((GLASS[1] - t) / 0.04, 0, 1)
-    return tin * (1.0 - g[..., None]) + glass * g[..., None]
 
 
 def hung(mod, sk):

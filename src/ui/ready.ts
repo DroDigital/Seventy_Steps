@@ -19,6 +19,7 @@ import { makeAhead } from '../render/madeAhead';
 import { MODELS } from '../render/models/modelSwitch';
 import { reliefHeld, setRelief } from '../render/reliefAtlas';
 import { createStage } from '../render/stage';
+import { unaided } from '../render/unaided';
 import { signPlace } from '../systems/checkpoints';
 import { peekSave } from '../systems/save';
 import { gatePlan } from '../world/gatePlan';
@@ -39,6 +40,26 @@ const BEHIND = 8; // ...and behind the menu, where a cursor waits for an answer:
 
 /** About how long each file's reading takes beside the rest of the work. */
 const READING: Record<Asset, number> = { models: 2, flora: 2, people: 2, mounts: 3, fires: 1, creatures: 12, eyes: 1, lantern: 1 };
+
+/**
+ * What it is at, for a packed build's own check (desktop/main.js `smoke`, which asks for it by `?steps`): each piece as it begins and ends, and whatever
+ * held the page for seconds in one go. A page that is held answers no question, and what it said last is all there is to go by (2027-01-02).
+ */
+const step = new URLSearchParams(location.search).has('steps') ? (what: string): void => console.info(`step: ${what}`) : null;
+const HELD = 3000; // ms
+if (step) new PerformanceObserver((seen) => {
+  for (const { startTime, duration } of seen.getEntries()) if (duration > HELD) step(`held for ${Math.round(duration / 1000)} s from ${Math.round(startTime / 1000)}`);
+}).observe({ type: 'longtask', buffered: true });
+
+/** The same piece, telling when it begins and when it is done. */
+const told = (job: Job): Job => (!step ? job : {
+  ...job,
+  async run(say) {
+    step(`${job.name} begins`);
+    await job.run(say);
+    step(`${job.name} is done`);
+  },
+});
 
 /** Resolves when the menu may open. What it sets up is left in `shell.stage`, for the game to take. */
 export function prepare(shell: Shell): Promise<void> {
@@ -104,17 +125,18 @@ export function prepare(shell: Shell): Promise<void> {
       graphicsStage('looked about before the menu');
       return stage.work.looks(waking(), say);
     } },
-    { name: 'pictures', weight: 3, after: ['people', 'models', 'lantern'], run: async () => {
+    { name: 'pictures', weight: 3, after: ['people', 'models', 'lantern', 'renderer'], run: async () => {
+      if (!stage.pipeline || unaided(stage.pipeline.renderer.getContext())) return; // (none before the menu, as of every other program: render/stage.ts. This one piece made its own all the same, and held the page for twenty seconds: 2027-01-02)
       const held = kept?.weapon;
       for (const show of warmArt(held !== undefined && isWeapon(held) ? held : 'cane')) {
-        show();
+        await show();
         await breathe();
       }
     } },
   ];
-  const told = document.getElementById('startup');
-  if (told) told.textContent = t('start.status');
-  const { done, times } = doJobs(jobs, {
+  const status = document.getElementById('startup');
+  if (status) status.textContent = t('start.status');
+  const { done, times } = doJobs(jobs.map(told), {
     made: deep.kindle,
     failed(name, error) {
       note('making ready', `${name}: ${error instanceof Error ? error.message : String(error)}`);
@@ -129,7 +151,8 @@ export function prepare(shell: Shell): Promise<void> {
       behind = true;
       hold(); // (until the menu stands: ui/titleFlow.ts)
       deep.kindle(1);
-      told?.remove();
+      status?.remove();
+      step?.('the menu opens');
       resolve();
     };
     void done.then(open);

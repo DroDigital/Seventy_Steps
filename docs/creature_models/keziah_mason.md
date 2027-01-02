@@ -8,7 +8,8 @@ own sheet (`brown_jenkin.md`).
 
 > **Remade with Tripo (2026-12-10).** Her body, skeleton, page and clips are new ("Remade with Tripo" below); her robe's file
 > (`keziah_mason_robe.py`) is gone, the knife and bowl in `keziah_mason_held.py`. What follows is the sheet as built on
-> 2026-12-06; where it names the clay body, its robe or its sizes, that section stands over it.
+> 2026-12-06; where it names the clay body, its robe or its sizes, that section stands over it. What she wears now, and how her
+> knife and her bowl are painted, is in the last section.
 
 ## The tale, the sprite and the model
 
@@ -219,14 +220,34 @@ acts (the idle, the walk, the arms):
 ![her acts](keziah_mason_tripo_acts.png)
 
 **What falls short**: Tripo gave her thick, long grey hair, not thin and lank with the scalp showing; her knees are bent deep, so she
-reads crouched more than bowed; her claws came reddish from Tripo's colour; she is dark at a distance, the knife and bowl what catch the
+reads crouched more than bowed; her claws came reddish from Tripo's colour (put right since: the last section); she is dark at a distance, the knife and bowl what catch the
 light; her blows' clips are reshaped round the new body (the rite's knife raised out at her side, the throttle's claws wider), each
 still within its hit sphere; the page uses 26% of its area (Tripo's charts are many and small: 2,025 of them); the file is 18% larger
 than the clay body's.
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 At the author's word (2026-12-24) the page is Tripo's own texture (`keziah_mason_paint.py`, `tripo_page.worn`): the ragged brown wool, the creased and
 spotted face, the claws, the thin grey hair. Wool, flesh and hair are each held at a brightness of their own (.15, .27, .27), so that her face and her hands
 are seen at play distance (she was dark all over). Put right: her raw red pink goes 0.45 of the way to a sallow one. Painted still: the knife and the
 bowl, made by hand. Its colour is now its page's own (`OWN_MATTER`).
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`keziah_mason`, 2048 px a side), on one sheet of 2048 × 2168: 735
+texels to the metre where the baked page had 241. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the
+original's own colours (`keziah_mason_laid.jpg`). Cut along the picture's islands, its three levels have 32,798 / 13,346 / 4,800 triangles (they had 14,000 /
+6,800 / 2,998); shape, bones, clips and hurt shapes are as they were. The file is 2,631 kB (was 2,107). What no generator made of it, 2 % of its surface, is
+painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/keziah_mason.py`): “the crone's withered claws” (The Dreams in the Witch House): the generator gave her an old woman's brown and
+furrowed face and a young one's clean pink hands. They have the face's sallow brown, a little darker, and what lies deep between the knuckles and in the
+creases deeper.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What its painter (`keziah_mason_paint.py`) still makes is the two things she holds, out of matter the generator made for others: the blade is the steel of a spear
+of Leng and the haft the knotted wood of a torch from there, the bowl the beaten metal of the platter of Ib gone pale, chased in crooked flutes that wind down from
+a ring under the rim. They are as large as can be told on a thing no wider than a hand: finer ones were noise. Knife and bowl are named in `HANDMADE`
+(`keziah_mason_wear.py`), for they lie so near her fingers that the haft had gone the red of her flesh. Nothing of her is lit. Seen and left: the bowl's two walls
+are wound with their backs to one another (`keziah_mason_held.py`), so the painter tells its inside from its outside the other way about.

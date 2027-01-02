@@ -52,13 +52,18 @@ export async function openFx(base, creature, { variant = '', width = 480, height
     const r = window.pipeline.renderer;
     r.__draw ??= r.render.bind(r);
     const frame = () => new Promise((done) => requestAnimationFrame(done));
-    /** Draws `n` frames, and is blind again. */
+    const blind = (...a) => { if (r.getRenderTarget()?.texture.name.endsWith(':sheet')) r.__draw(...a); }; // (a creature's sheet is finished also while nothing is drawn: render/models/modelSheet.ts)
+    /** Draws `n` frames, and is blind again: a creature first seen in them wears the whole of its pictures before the last is drawn. */
     window.__see = async (n = 1) => {
       r.render = r.__draw;
       for (let i = 0; i < n; i++) await frame();
-      r.render = () => {};
+      if (window.creatures?.models?.stats.making) {
+        while (window.creatures.models.stats.making) await frame();
+        await frame();
+      }
+      r.render = blind;
     };
-    r.render = () => {};
+    r.render = blind;
   });
   return { page, close: () => browser.close() }; // (one that is kept is only let go of)
 }

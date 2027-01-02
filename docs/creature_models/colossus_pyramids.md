@@ -9,7 +9,7 @@ Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §38). A n
   0.5, 0.6)`, `bossStanding.ts:33`: `[17, 16, 5, 41]`, `EYE_LIGHTS.colossus_pyramids = null` (strictly unlit dark eyes, ZERO glow/halo),
   `MODEL_TONE_SHARE.colossus_pyramids = 0.25`. Arrival (`cutscenesBoss.ts:181`): *"It is the hands you see first."* / *"The mummies are only its
   servants."* Fall (`cutscenesFall.ts:167`, `bossDeathsWaking.ts:125`): crumbles back into cascading desert sand beneath the Sphinx.
-- **Built asset (`public/creatures/models/colossus_pyramids.s7m`)**: `3,181,410` bytes, `[14600, 7200, 3400]` tris, `65` bones `<= 256`
+- **Built asset (`public/creatures/models/colossus_pyramids.s7m`)**, the first body's; the one that stands now is told under "Finished mesh and motion" and in the last section: `3,181,410` bytes, `[14600, 7200, 3400]` tris, `65` bones `<= 256`
   (23 core Sphinx bones incl. hinged `jaw` + 4-bone tail, plus 42 twin 5-headed forepaw bones `paw{L,R}_h0..4`, `_j0..4`, `_t0..4{a,b}` with
   exact Lovecraftian digit scale proportions `0.62 / 0.84 / 1.04 / 1.04 / 0.74`, 60 weathered ivory fangs, and 20 twin parallel darting
   rigid `SCALES` tentacles), `1024 px` page (`33` texels/m, density `0.80..1.17`, worst pull `1.48`), smooth radial orbital/mouth darkening (`glow = 0`), `22` clips (`1844` frames, `0` warnings; incl. `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows), `check.py` = `clean` (`0.0 cm` deepest touch across all 22 clips).
@@ -115,7 +115,8 @@ geometry.
 
 ## Page and paint
 
-One 1024 px page. Ancient weathered desert ochre sandstone (`0.22..0.34` luma), crusted dunes in crevices, matted filthy yellowish-brown
+(The first body's page. What the god wears now is told in the last section: yellow hair, bare skin the yellow grey of old sandstone, a dark
+gape, dull ivory hooks, eyes unlit as before.) One 1024 px page. Ancient weathered desert ochre sandstone (`0.22..0.34` luma), crusted dunes in crevices, matted filthy yellowish-brown
 coarse beast-hair covering shoulders, Sphinx-mane, and all ten graduated finger-heads (`palette: 'sand'`, `MEAN_LUMA ~0.27`), dark
 asphalt-charcoal cracks between weathered stone plates and gums, dull weathered ivory teeth, and **strictly unlit archaic beast eyes** (zero
 neon ring, `EYE_LIGHTS.colossus_pyramids = null`).
@@ -186,6 +187,7 @@ lion. The higher forequarters now show the blue-black chest, belly and inner leg
 Spearhafoc's contrast of dark flesh with ochre. The face sinks in behind the jaws. Six jointed feelers curl over
 the opening and spread as the god calls, following Muninsheim's hollow. The hair darkens where it meets the mouths.
 Each head has its own pitch, height and swell of hair. The hooks have a dull ivory finish with no emission.
+(The blue-black is no longer followed since 2026-12-28: the last section says why.)
 All twenty meshes have consistent outward winding. Both lighter levels preserve the seams of the texture.
 
 Export GLB, unpack with glb_plain.mjs and import each with tripo_body.py --ahead x.
@@ -214,7 +216,8 @@ windup. The fall starts on one side and the two hands come down at different tim
 ### Finished mesh and motion
 
 The crouched body stands 13.74 m in its 14 m capsule. The 1,024 px page carries 24 texels per metre
-(density 0.78 to 1.20 of the median, worst pull 1.50). The three levels have 14,600, 10,600 and 7,200 triangles.
+(density 0.78 to 1.20 of the median, worst pull 1.50). The three levels have 14,600, 10,600 and 7,200 triangles
+(page, triangles and file now: the last section).
 The 77 bones carry 35 clips over 2,820 frames. The file is 3,954,400 bytes. The combat bake keeps 44 capsules
 and 5,196 keys across 25 clips in 51,737 bytes.
 
@@ -225,22 +228,23 @@ from 1.6 m eye height, the whole body at fighting distance and frames 35, 54 and
 
 ### The coat
 
-The game grows the fur from the painted skin. The longest locks lie along the mane and shoulders.
+The game grows the fur where the painted page is ochre. That page is kept in the file for this alone, as `coat`; the picture the god
+wears gives each lock its colour. The longest locks lie along the mane and shoulders.
 Those on the hands shorten around the wet mouths. The jaw hollow, hooks and lip feelers stay clear.
 The hairs trail the moving joints and settle after a blow. To see the effect, stand off one wrist
 as the hammer comes down, then watch the mane when the great head lifts.
 
 | Level | Locks | Line segments |
 | --- | ---: | ---: |
-| Near | 25,172 | 50,344 |
-| Middle | 13,426 | 26,852 |
-| Far | 5,836 | 5,836 |
+| Near | about 25,300 | 50,700 |
+| Middle | about 13,500 | 27,000 |
+| Far | about 5,800 | 5,800 |
 
 The near and middle levels bend each lock halfway along its length. At the far level a single
 line carries the tip. Motion comes from shared springs along the skeleton. Hairs do not collide
 with one another or cast individual shadows. The offline mesh checker shows the underlying skin.
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section, but the locks still grow by this page)
 
 At the author's word (2026-12-24) the page is Tripo's own textures (`colossus_pyramids_paint.py`): the body's wrinkled hide and matted mane, the hands'
 shaggy back, the feeding heads' golden hair, dark muzzles and teeth. The light painted in is evened, and the three coats, a red brown, an ochre and a gold
@@ -257,3 +261,33 @@ Of its 12 blows (each phase's taken apart), 12 were quicker than a body of 14 m 
 
 Heard: stone turning on stone in every joint as it gathers; the sand running off it after each blow; its hooks' clack; the paw
 on sand. It has no breath: it is the thing the Sphinx was cut to look like, and its stone and sand speak for it.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`colossus_source3`, 2048 px a side), on one sheet of 4096 × 4096: 86
+texels to the metre where the baked page had 24. The pieces laid on it many times, and the triangles that no cut could put right, 25 % of its surface, wear a
+picture sampled anew from the originals' own colours (`colossus_pyramids_laid.jpg`). Cut along the picture's islands, its three levels have 27,594 / 21,527 /
+13,039 triangles (they had 14,600 / 10,600 / 7,200); shape, bones, clips and hurt shapes are as they were. The file is 7,537 kB (was 4,072). What no generator
+made of it, 8 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at
+its full size and no further than this (`tools/creatures/mends/colossus_pyramids.py`): “Something yellowish and hairy”, and “that of which it is the merest
+fore paw” (Imprisoned with the Pharaohs): a red mane and a grey hide came with it, and the hands of a golden beast. Its locks are yellow now, and so is its
+hide where they grow out of it; what is bare is the yellow grey of old sandstone. No wrinkle or tuft is evened. And “the Unknown God of the Dead, which licks
+its colossal chops”: the great gape behind its jaws is dark. “five separate shaggy heads springing in a row” (Imprisoned with the Pharaohs), “yellowish and
+hairy”: in the very yellow of the hand they stand on they were lost upon it. The hand's hair still, but a brighter tuft of it to each head, with something
+left of the gold it came in. “five separate shaggy heads springing in a row” (Imprisoned with the Pharaohs): the five are made and stand on the hand, but the
+generator had set faces of its own all round it, a dozen, and claws below. They are hair, as the back of the hand is; found by their noses and their mouths,
+which are not.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+**No blue-black any more.** The "blue-black chest, belly and inner legs between the locks" was this sheet's own, after a painting, and not the tale's. The
+tale has "something yellowish and hairy", and the feeding hand is the fore paw of the beast behind it. So body, hands and heads are one yellow beast, and what
+is bare on it is old sandstone. The heads came golden and keep something of it, a brighter tuft on each, or they would be lost on the hand. Their muzzles are
+the generator's, dark and wet. The hands had come with fur of two colours and a ring of faces and claws the generator had set there unasked: these wear hair
+from the back of the same hand now.
+
+Its painter still draws the twenty hooks and the six feelers of the lip. Both are horn, ringed and stained, in matter taken from Lilith's horn, dark where
+they leave the flesh; they keep that colour and are not brought to the hair behind them (`MATCHED` in `colossus_pyramids_wear.py`). The hide and the mane in
+the painter are only for the page `coat`. Whoever changes where the mane ends must change it there and in the mend (`_grown`), or locks will stand on bare
+skin.

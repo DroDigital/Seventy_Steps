@@ -8,7 +8,7 @@ blows, throws, curse and fall, its page), his blows' data in `src/data/bossMoves
 
 > **Remade with Tripo (2026-12-19, rework 2).** His body, skeleton, page and change of phase are new, and his clips are made for
 > two phases ("Rework" below). What follows is the sheet as built on 2026-12-04 and 2026-12-06; where it names the clay body, its
-> hand-made tunic, its one beard bone or its sizes, that section stands over it.
+> hand-made tunic, its one beard bone or its sizes, that section stands over it, and for what he wears and his triangles the last one.
 
 ## The tale, the sprite and the model
 
@@ -229,6 +229,7 @@ exported as glb (export `01a28f88-8d00-7df4-9daf-55514a064da6`); `glb_plain.mjs`
    forward, the hair lifted from the skull and the neck).
 6. **His page** (`charles_le_sorcier_paint.py`): Tripo's texture, its pink flesh taken out to marble white with its lines kept as
    grey, the hair and the beard taken down to black, the sockets black with nothing in them, the whole brought to the frames' mean.
+   (Overtaken by the last section: the marble and the black sockets are in the picture itself now, the rest is not done any more.)
 
 **Every finger on its own bones, and the sleeves swung** (the author, 2026-12-19: "add bones to each finger to make the animations
 even better and more realistic, also ... add cloth sim"). Each finger and thumb has three bones (`FINGERS`: 30 in all, on Tripo's own
@@ -280,7 +281,30 @@ In the game (`creature_shots.mjs ... clip phase --frames 13,47,72,100`): the cha
 over, the hands before the face, the phial high at the break; the arena's grade takes his marble flesh to its pale blue, as it takes
 his sprite's.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`charles_le_sorcier`, 2048 px a side), on one sheet of 2048 × 2096:
+848 texels to the metre where the baked page had 303. The few triangles that no cut could put right, 0.5 % of its surface, wear a picture sampled anew from
+the original's own colours (`charles_le_sorcier_laid.jpg`). Cut along the picture's islands, its three levels have 22,684 / 9,558 / 4,478 triangles (they had
+14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,997 kB (was 2,251). Put right on the generator's own picture, at
+its full size and no further than this (`tools/creatures/mends/charles_le_sorcier.py`): “his hands, long, claw-like, and gnarled, were of such a deathly,
+marble-like whiteness as I have never elsewhere seen in man” (The Alchemist): the hollows of them came as brown as tanned leather. “long mediaeval tunic of
+dark colour”, “the voluminous folds of his peculiar garment”: it came so dark that behind him no fold was left of it by night. It is as dark a stuff still,
+and its folds are seen.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing on him is painted by code now. What is done to his picture is more than the words above say. The pink goes out of his face and hands to a marble with
+no blue in it, for the moon lays its own on him; the hollows of the face, which came rust red, take marble's grey; and the white is let up where it was nearly
+white, so that it stays as white by moon as the tale has it, its wrinkles left. His eyes had come with a grey iris and a light in each, in red sockets: “twin
+caves of abysmal blackness”, so within the lids there is nothing but black, deepest in the middle (`_eyes`; `CAVES` says where). `src/data/eyeLights.ts` holds
+them dark. His hair, his beard and his tunic are as the generator made them: the black that was laid on the hair on the old page is not laid on now.
+
+Seen and left: unlit and from very near, a few small white points of the forehead under the rim of the cap, and a straight seam at his left temple. Neither
+was made out in the game.

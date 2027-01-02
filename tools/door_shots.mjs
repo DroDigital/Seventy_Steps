@@ -84,8 +84,9 @@ await page.evaluate(async ({ hour, lang }) => {
       const r = window.pipeline.renderer;
       r.render = r.__draw;
       for (let i = 0; i < draws; i++) await frame();
+      await window.__dressed();
       const cv = window.pipeline.shot();
-      r.render = () => {};
+      r.render = r.__blind;
       return { url: cv.toDataURL('image/png'), label };
     },
     frame,

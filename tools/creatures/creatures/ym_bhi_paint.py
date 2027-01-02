@@ -4,6 +4,9 @@ grey-pink skin ... A ragged dark cloth wraps the waist"), found again on the bak
 dead skin reads dull; the sheet's warmer pink is carried across the shoulders, so their first movement catches the light; the rag is
 kept matte and darker than the skin, its hem apart from the hand's shadow; and the graft reads by the grey a little cooler on the hand's
 side of its seam round the left forearm (where Tripo laid its ring).
+
+Since 2026-12-28 it wears the generator's own picture (wear.py) as it came, and of this page nothing is seen: it is only what build.py
+lays on the undressed model, and wear.py takes off again. The graft it shows is the generator's ring, round the right forearm.
 """
 
 from __future__ import annotations

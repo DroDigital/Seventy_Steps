@@ -4,6 +4,10 @@ the tale's words (the long white hair and beard, the thin spotted skin, the old 
 shirt and breeches, the knotted cane), found again on the baked mesh. Tripo painted his eyes unlike (the right darker, hardly yellow):
 the right is painted from the left, mirrored (a hand change), and both irises are brought to "a dull old yellow" ("now he saw that they
 were yellow") and keep a faint light of their own, so they read in the bottle room's dark (invented, fitting: the sheet).
+
+Since 2026-12-28 he wears the generator's own picture, and its eyes, as yellow as they came, are what is lit
+(mends/terrible_old_man.py, terrible_old_man_wear.py). Of this page nothing is seen: it is only what build.py lays on the undressed
+model, and wear.py takes off again.
 """
 
 from __future__ import annotations

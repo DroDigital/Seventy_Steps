@@ -5,7 +5,7 @@ docs/creature_models/moon_bog_wraith.md). Decided 2026-12-06 (docs/CREATURE_REVI
 a stream and a column by its acts; the game's magenta with its green accent; the shaft stands at the well; the globules cut; one
 blow added, a pull toward the well. Its sources: `tools/creatures/creatures/colour_out_of_space.py` (skeleton, ribbons, layers,
 parts, anchors), `_clips.py` (what it does when it strikes nothing), `_blows.py` (a clip for each blow), `_paint.py` (its page).
-Its file: `public/creatures/models/colour_out_of_space.s7m` (275,652 bytes; 25 ribbons, 212 rows, 374 triangles, 52 bones, 20
+Its file: `public/creatures/models/colour_out_of_space.s7m` (314,900 bytes; 25 ribbons, 212 rows, 374 triangles, 52 bones, 21
 clips, a 256 px page; the plan allows 32 ribbons, 800 triangles, 64 bones). `python3 -I tools/creatures/check.py
 colour_out_of_space`: clean (67 held, 2 notes: `guardBreak` and `parried` play its stagger).
 

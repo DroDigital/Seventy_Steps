@@ -9,17 +9,22 @@ tale asks and must read at the game's distance:
 - "thick lips": the mouth's line darkened; "coarse crinkly hair" (Tripo left him balding): a dark crinkled growth laid over his scalp
   behind the brow, and his beard kept dark;
 - "shabby, dirty": the coat's rust-brown kept, dirtied toward its hem and its cuffs;
-- under the coat (the under-skin, wilbur_whateley_coat): "the leathery, reticulated hide of a crocodile or alligator" on his chest, a net
-  of dark grooves between raised scutes; "The back was piebald with yellow and black, and dimly suggested the squamous covering of certain
-  snakes"; "Below the waist ... the skin was thickly covered with coarse black fur";
+- under the coat (the under-skin, wilbur_whateley_coat; 2026-12-28 in matter from the generator's own pictures, wear_swatch.py): "the leathery,
+  reticulated hide of a crocodile or alligator" on his chest, the net of scales on the serpent man's thigh, grown to his size; "The back was
+  piebald with yellow and black, and dimly suggested the squamous covering of certain snakes"; "Below the waist ... the skin was thickly
+  covered with coarse black fur", which is that of his own legs;
 - the hip eyes (wilbur_whateley_beast, rework 1): "deep set in a kind of pinkish, ciliated orbit ... a rudimentary eye": the orbit's
-  ring pink and creased, the lashes a darker pink, the eye a dull yellow with a dark pupil, a fleshy pink patch about them on the hide;
+  ring pink and creased, the lashes a darker pink, the eye a dull yellow with a dark pupil, wet pink flesh about them in creases that run out
+  into the hide;
 - the saurian legs (rework 1): the Tripo leg's own texture, its black fur brought to the under-skin's below the waist so the two read
   as one pelt, its pale claws darkened to horn ("neither hooves nor claws");
 - the feelers (rework 1): the Tripo tentacle's own texture, "greenish-grey ... with red sucking mouths", each a little lighter or
   darker than the next, the lesser paler; the trunk the same skin "with purple annular markings", its mouth the throat;
 - the book: old dark leather boards, worn paler at their edges, a tooled frame on each, the spine banded, the pages' yellowed edges
   showing between the boards on its other three sides.
+
+Since 2026-12-28 he wears the generator's own pictures (wilbur_whateley_wear.py, mends/wilbur_whateley.py). Of this page the under-skin, the
+hip eyes and the book are seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -28,6 +33,7 @@ import numpy as np
 
 import tripo_paint as tp
 
+import wear_swatch as swatch
 import wilbur_whateley_beast as beast
 import wilbur_whateley_book as book
 import wilbur_whateley_coat as coat
@@ -40,8 +46,11 @@ EYE = np.array([0.03, 0.025, 0.025])
 LIP = np.array([0.30, 0.17, 0.13])
 HAIR = np.array([0.07, 0.06, 0.05])  # coarse, dark
 EYE_R = (0.019, 0.012)
-HIDE = np.array([0.40, 0.42, 0.27])  # the crocodile hide: a dull olive grey (2026-12-13: lighter, its grooves darker, to read at the game's distance)
-GROOVE = np.array([0.045, 0.045, 0.03])
+HIDE = np.array([0.31, 0.315, 0.215])  # the crocodile hide in the mean: a dull olive grey
+SCUTES = ('serpent_man', 90, (-0.020, 0.030, 0.375, 0.500), -90)  # its matter: the net of scales on the serpent man's thigh (wear_swatch.py, 2026-12-28)
+SCALES = ('serpent_man', 180, (0.008, 0.050, 0.665, 0.800), -90)  # the back's: the lesser scales beside his spine
+PELT = ('wilbur_whateley_leg', 90, (-0.100, 0.100, 0.480, 0.850), -90)  # and below the waist the fur of his own legs
+REACH = 0.075, 0.110  # how far the flesh about a hip eye reaches whole, and to nothing (m)
 YELLOW = np.array([0.80, 0.66, 0.16])  # the piebald back's yellow
 BLACK = np.array([0.035, 0.032, 0.03])
 FUR = np.array([0.045, 0.04, 0.038])
@@ -55,9 +64,10 @@ LEATHER = np.array([0.20, 0.12, 0.08])
 LEAVES = np.array([0.62, 0.55, 0.40])  # the old pages' edges
 
 
-def _ranges(n):
-    """The triangle index each of wilbur_whateley.extras' pieces starts at, in build order (after the body, its legs and tentacles)."""
-    at = n - (coat.UNDER_TRIS + beast.EYE_TRIS + book.TRIS)
+def _ranges():
+    """Which triangles, told from the end of a level (paint_surface.Surface.last), each of wilbur_whateley.extras' pieces has: they come after the body, its legs and
+    its tentacles, in build order."""
+    at = -(coat.UNDER_TRIS + beast.EYE_TRIS + book.TRIS)
     out = {'under': (at, at + coat.UNDER_TRIS)}
     at += coat.UNDER_TRIS
     for s in 'LR':
@@ -67,13 +77,12 @@ def _ranges(n):
     return out
 
 
-def _groups(surf, sk, n_body):
+def _groups(surf, sk, last):
     """The piece each texel lies on (wilbur_whateley_pieces.groups, told by the level's faces): only the body's triangles asked."""
     lod = surf.lod
     g = pieces.groups(sk, lod['pos'], lod['tris'])
     tri_g = g[lod['tris'][:, 0]]
-    tri_g[n_body:] = pieces.OTHER
-    return np.where(surf.tri >= 0, tri_g[np.maximum(surf.tri, 0)], pieces.OTHER)
+    return np.where((surf.tri >= 0) & (surf.last < last), tri_g[np.maximum(surf.tri, 0)], pieces.OTHER)
 
 
 def _cells(p, size, seed=0):
@@ -98,9 +107,8 @@ def _cells(p, size, seed=0):
 def paint(surf, kit, skin, mod, sk):
     body = mod.made()
     m, p = surf.mask, surf.pos
-    n = len(surf.lod['tris'])
-    r = _ranges(n)
-    tri = surf.tri
+    r = _ranges()
+    tri = surf.last
     within = lambda key: m & (tri >= r[key][0]) & (tri < r[key][1])  # noqa: E731
     group = _groups(surf, sk, r['under'][0])
     made = m & (tri < r['under'][0]) & (group == pieces.BODY)
@@ -142,23 +150,32 @@ def paint(surf, kit, skin, mod, sk):
     if u.any():
         a = coat.angle(p)
         y = p[..., 1]
-        ridge, cv = _cells(p, 0.085, seed=1.0)  # the chest's scutes (2026-12-13: from 5 cm, too small to see at the game's distance)
-        scutes = HIDE * (0.7 + 0.6 * cv)[..., None]
-        hide = np.where((ridge < 0.16)[..., None], GROOVE, scutes)
-        pr, pv = _cells(p * [1.0, 0.6, 1.0], 0.2, seed=4.0)  # the back's patches, yellow and black, scaled within (2026-12-13: from 11 cm)
-        scale, _ = _cells(p, 0.04, seed=7.0)
-        pie = np.where((pv > 0.5)[..., None], YELLOW, BLACK) * (0.75 + 0.25 * tp.ramp(0.0, 0.2, scale))[..., None]
-        fur = FUR * (0.7 + 0.6 * kit.noise(300.0, seed=13))[..., None]
-        back = tp.ramp(85.0, 115.0, np.abs(a))
-        upper = tp.ramp(1.48, 1.56, y)
+        back, upper = tp.ramp(85.0, 115.0, np.abs(a)), tp.ramp(1.48, 1.56, y + 0.05 * (kit.noise(9.0, seed=15) - 0.5))
+        down = (0.0, -1.0, 0.0)
+        of = u & (upper > 0.0) & (back < 1.0)
+        hide = swatch.toned(swatch.laid(surf, SCUTES, 4.2, down, seed=1, on=of, wide=0.10, even=0.6), of, HIDE, contrast=1.15)
+        of = u & (upper > 0.0) & (back > 0.0)  # "piebald with yellow and black": patches of either, each scaled within
+        scale = tp.luma(swatch.laid(surf, SCALES, 3.6, down, seed=2, on=of, wide=0.08, even=0.7))
+        q = p * [1.0, 0.6, 1.0] + 0.045 * np.stack([kit.noise(8.0, seed=17 + k) - 0.5 for k in range(3)], -1)
+        _, pv = _cells(q, 0.2, seed=4.0)
+        pie = np.where((pv > 0.5)[..., None], YELLOW, BLACK * 2.2) * np.clip(scale / 0.42, 0.15, 1.35)[..., None]
+        of = u & (upper < 1.0)
+        fur = swatch.toned(swatch.laid(surf, PELT, 1.15, down, seed=3, on=of, wide=0.12, even=0.6), of, FUR * 1.5, contrast=0.9)
         top = hide * (1.0 - back)[..., None] + pie * back[..., None]
         under = fur * (1.0 - upper)[..., None] + top * upper[..., None]
         col = np.where(u[..., None], under, col)
-        for s in 'LR':  # about each hip eye a fleshy pink patch in a dark rim (2026-12-13: to read at the game's distance)
-            c, _ = beast.eye_place(s)
-            d = np.linalg.norm(p - c, axis=-1)
-            col = np.where((u & (d < 0.125))[..., None], GROOVE, col)
-            col = np.where((u & (d < 0.105))[..., None], PINK * (0.55 + 0.3 * kit.noise(90.0, seed=11))[..., None], col)
+        for s in 'LR':  # about each hip eye "a kind of pinkish, ciliated orbit": wet flesh in creases that run out from it, and end raggedly in the hide
+            c, out = beast.eye_place(s)
+            v = p - c
+            d = np.linalg.norm(v, axis=-1)
+            up_ = np.cross(out, np.cross([0.0, 1.0, 0.0], out))
+            turn = np.arctan2(v @ up_, v @ np.cross(out, up_))
+            crease = 0.5 + 0.5 * np.sin(turn * 22.0 + 5.0 * (kit.noise(26.0, seed=21) - 0.5))
+            flesh = PINK * (0.42 + 0.34 * crease + 0.24 * kit.noise(110.0, seed=11))[..., None] * tp.ramp(0.030, 0.062, d)[..., None]
+            flesh = flesh + (LASH * 0.7 - flesh) * (0.6 * tp.ramp(0.070, 0.105, d))[..., None]
+            on = u * tp.ramp(REACH[1], REACH[0], d + 0.030 * (kit.noise(30.0, seed=23) - 0.5) + 0.012 * crease)
+            col = col * (1.0 - 0.65 * u * tp.ramp(0.150, 0.090, d))[..., None]
+            col = col + (flesh - col) * on[..., None]
     for s in 'LR':
         e = within('eye' + s)
         if e.any():

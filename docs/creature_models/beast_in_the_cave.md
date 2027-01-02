@@ -57,6 +57,7 @@ rock, new weapon or articulated grasp.
 
 ## Page and paint
 
+(As planned. It wears its generator's own picture since 2026-12-28: the last section.)
 On the 256 px page separate the cold white hair from the warmer white skin by shadow under the locks.
 Leave room for the black eyes and the turn of the lower lip. Test the face by lantern light before lightening
 the back. Fit the longest locks in separate strips that swing clear of the palms.
@@ -101,7 +102,26 @@ Negative prompt: `shirt, tunic, vest, apron, robe, clothing on chest, clothing a
 - [beast_in_the_cave_strike.png](beast_in_the_cave_strike.png) (`cave_pin`)
 - [beast_in_the_cave_run.png](beast_in_the_cave_run.png) (`clip run --view left`, frames 0 to 38: the scramble on palms and soles)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`beast_in_the_cave`, 2048 px a side), on one sheet of 2048 × 2232: 942
+texels to the metre where the baked page had 84. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the
+original's own colours (`beast_in_the_cave_laid.jpg`). Cut along the picture's islands, its three levels have 13,576 / 5,918 / 2,974 triangles (they had 5,000
+/ 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,137 kB (was 455). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/beast_in_the_cave.py`): Eyes “deep, jetty black, in hideous contrast to the snow-white hair and flesh”
+(The Beast in the Cave). It came the blue-grey of slate where the generator's own light did not fall on it, and what leans to blue the game's light holds
+down: the blue is taken out, and where the body as a whole lies between its shadows and its gleams it comes nearer to white, every fold and lock as deep in it
+as it was; the shadows keep a breath of the cold. The eyes stay as they are.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What its painter did to the old page is done on the picture now, or not at all: skin and hair are both a dead white, the hair the colder of the two, and the
+shadow under the locks is the one the generator painted. The highlights are left in. The wrap takes the same dye as the skin.
+
+The eyes are black and nothing lights them, as the tale has them: there is no light for them in the picture, and none in `src/data/eyeLights.ts`.

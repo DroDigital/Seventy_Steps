@@ -200,12 +200,40 @@ describe('the work stands still while the menu comes', () => {
     expect(still()).toBeUndefined();
   });
 
-  it('is asked by whatever reads a model, between the file and its opening: none of those goes by a turn', () => {
+  it('gives each of those that stood still a turn of its own once they are let go, whether they asked before or meanwhile: what came between is heard between them', async () => {
+    let task = 0;
+    vi.resetModules();
+    vi.stubGlobal('MessageChannel', class { // (as a browser has it, each message a task: here they would all be handed out in one)
+      port1 = { onmessage: (): void => undefined };
+      port2 = { postMessage: (): void => void setTimeout(() => {
+        task++;
+        this.port1.onmessage();
+      }) };
+    });
+    const jobs = await import('../src/core/jobs');
+    const in_: number[] = [];
+    const reader = async (): Promise<void> => {
+      await jobs.turn();
+      in_.push(task);
+    };
+    const before = [reader(), reader(), reader()];
+    jobs.hold();
+    const meanwhile = [reader(), reader(), reader()];
+    await soon();
+    expect(in_).toEqual([]);
+    jobs.letGo();
+    await Promise.all([...before, ...meanwhile]);
+    vi.unstubAllGlobals();
+    expect(in_).toHaveLength(6);
+    expect(new Set(in_).size, 'of six').toBe(6);
+  });
+
+  it('is asked by whatever reads a model, between the file and its opening, for a turn of its own', () => {
     const readers = (readdirSync('src', { recursive: true }) as string[])
       .filter((file) => file.endsWith('.ts'))
       .map((file) => ({ file, source: readFileSync(`src/${file}`, 'utf8') }))
       .filter(({ source }) => source.includes('fetch(') && /parse(Model|Lantern)\(/.test(source));
     expect(readers.length).toBeGreaterThanOrEqual(5); // (the lantern's own among them)
-    for (const { file, source } of readers) expect(source, file).toMatch(/await response\.arrayBuffer\(\);\n\s*await still\(\);\n.*parse(Model|Lantern)\(/);
+    for (const { file, source } of readers) expect(source, file).toMatch(/await response\.arrayBuffer\(\);\n\s*await turn\(\);\n.*parse(Model|Lantern)\(/);
   });
 });

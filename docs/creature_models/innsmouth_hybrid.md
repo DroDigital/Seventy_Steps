@@ -1,9 +1,10 @@
 # The Innsmouth hybrid
 
-Phase 9 on paper (2026-12-07; docs/CREATURE_REVIEWS.md, "Phase 9 on paper: Innsmouth"): its sheet, not built. A standard enemy of
-Innsmouth (`src/data/entities/lesser.ts`, `skirmisher`), met in the realm's table, in the Waite House, in Y'ha-nthlei, at its places
-and in the tide procession. It is the "Innsmouth look": a townsman of the Marsh blood, still a man, going toward the Deep Ones' kind.
-Nothing here changes a number in the game; the moveset below is the one it will be built with (`src/data/foeMovesLesser.ts`, §10).
+Phase 9 on paper (2026-12-07; docs/CREATURE_REVIEWS.md, "Phase 9 on paper: Innsmouth"): its sheet, built the same day ("How it was
+made", below). A standard enemy of Innsmouth (`src/data/entities/lesser.ts`, `skirmisher`), met in the realm's table, in the Waite
+House, in Y'ha-nthlei, at its places and in the tide procession. It is the "Innsmouth look": a townsman of the Marsh blood, still a
+man, going toward the Deep Ones' kind. Nothing here changes a number in the game; the moveset below is the one it was built with
+(`src/data/foeMovesLesser.ts`, §10).
 
 ## The tale's words
 
@@ -137,6 +138,7 @@ generations of the same words (the brief's one more) and one rig.
 4. **The page**: Tripo's living pink skin greyed ("coarse-pored, greyish cheeks"), its bright blue clothes dulled to a worn
    grey-blue and darkened ("shabby blue"), the yellow hairs kept, the bright blue eyes faded to a watery one with a wet light. The **eldritch skin** (the far
    stage) is the same body repainted: the skin gone to its kind's greyish-green, darker and mottled, the eyes paler and larger.
+   (So until 2026-12-28; what both skins wear now is in the last section.)
 5. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.decimate`) to the standard budget.
 
 **Numbers**: 4,990 / 2,500 / 1,150 triangles over three levels; 30 bones; a 256 px page, 70 texels to the metre, 48% of it used, no
@@ -206,14 +208,40 @@ the stoop, the unwinking eyes and the hands. The fright is in its far stage and 
 
 - **The clothes' blue under the moon.** Dulled three times, now a worn grey-blue on the page and by the lantern; the arena's moon
   still blues the whole figure (face and cap too). A fourth dulling would lose "blue" by the lantern; in the town's fog and lamplight
-  it may sit right.
+  it may sit right. (Since 2026-12-28 the cloth is the generator's own blue with about a third of its colour taken out.)
 - **The far stage** is a repaint of the same body (invented item 7), not the gills, webbed fingers and the changed head the sheet
   allows for. Seen only in stills by the paint, not in a played fight.
 - **The lantern put away** at the frame it is thrown and back in the hand as the next clip begins (over the blend into it, it grows
   from the hand): seen in stills, not in a played fight.
 - **Motion in play**: frame strips and stills only, no played fight.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`innsmouth_hybrid`, 2048 px a side), on one sheet of 2048 × 2168: 897
+texels to the metre where the baked page had 81. For its eldritch skin it wears `innsmouth_hybrid_eldritch` and `innsmouth_hybrid_laid_eldritch` over them.
+The few triangles that no cut could put right, 3 % of its surface, wear a picture sampled anew from the original's own colours (`innsmouth_hybrid_laid.jpg`).
+Cut along the picture's islands, its three levels have 10,455 / 4,678 / 2,262 triangles (they had 4,990 / 2,500 / 1,150); shape, bones, clips and hurt shapes
+are as they were. The file is 926 kB (was 517). What no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the
+colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/innsmouth_hybrid.py`):
+“bulging, watery-blue eyes that seemed never to wink”, “coarse-pored, greyish cheeks” with “some sparse yellow hairs”, “a grey scabrous surface”; his hands
+“had a very unusual greyish-blue tinge”; he goes “dressed in shabby blue civilian clothes”. It came rosy, with a red bruise under one eye, eyes like blue
+lamps, and a suit as blue as the day it was sewn. The colour alone is turned: each pore and scab, the yellow hair, the rents and the patches are as they were.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+His painter paints the lantern and the other skin. **The lantern** is tin, dull and pitted, its iron that of a Leng man's spear (`wear_swatch.py`), rusted in
+the seams and worn bright along the rims; the globe is smoked black to its shoulder, the flame stands low in it behind the guard's wires, and it is lit.
+
+**The far stage has a picture of its own.** All his bare flesh, face, neck and hands, is the Deep One's greyish-green hide, laid in the light and the wrinkles
+his own has, and over the eyes is a pale film like a dead fish's. Hair, cap and clothes are the first skin's. After a change to `mends/innsmouth_hybrid.py` it
+must be dressed again, for it is made from that picture.
+
+**The eyes** are the generator's, turned from blue lamps to a pale watery blue, and are lit a little of themselves on both skins; the white marks the old
+painter laid over them for a gleam were blots, and are dropped (`innsmouth_hybrid_wear.py`). In the lantern's light they shine as a fish's do and never close
+(`shine`, `lidless` in `src/data/eyeLights.ts`).

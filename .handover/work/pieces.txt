@@ -1,0 +1,377 @@
+dunwich_horror: 27680/11940/5170 -> 328203/204726/76428
+    dunwich_body                    27178 (19.1% of the skin, x 5.1)   17444 (19.7% of the skin, x 7.4)    6817 (20.5% of the skin, x 6.4)
+    dunwich_face                    26511 ( 6.2% of the skin, x15.3)   16351 ( 6.1% of the skin, x22.3)    8133 ( 6.7% of the skin, x23.4)
+    dunwich_leg                    134041 (45.2% of the skin, x10.7)   85391 (44.4% of the skin, x16.1)   28970 (43.0% of the skin, x13.0)
+    dunwich_trunk2_1856            105532 (23.0% of the skin, x16.6)   64537 (23.5% of the skin, x23.0)   23694 (23.9% of the skin, x19.2)
+    dunwich_rope_1664               34849 ( 6.4% of the skin, x19.7)   20953 ( 6.3% of the skin, x28.0)    8747 ( 5.8% of the skin, x29.0)
+    (code)                             92 ( 0.0% of the skin, x12.4)      50 ( 0.0% of the skin, x42.5)      67 ( 0.1% of the skin, x19.5)
+rhan_tegoth: 16618/8199/3499 -> 278042/125639/36656
+    rhan_tegoth                     10961 (18.9% of the skin, x 3.5)    5354 (22.0% of the skin, x 3.0)    1807 (25.9% of the skin, x 2.0)
+    rhan_head                       12964 ( 9.3% of the skin, x 8.4)    8081 (10.6% of the skin, x 9.3)    4007 (11.0% of the skin, x10.4)
+    rhan_limb                       29870 (17.2% of the skin, x10.5)   15387 (20.1% of the skin, x 9.4)    4431 (22.5% of the skin, x 5.6)
+    rhan_claw                       13463 ( 4.8% of the skin, x16.8)    7765 ( 5.6% of the skin, x17.1)    3934 ( 6.0% of the skin, x18.7)
+    rhan_lock_1664                   6648 ( 3.1% of the skin, x12.8)    4786 ( 3.6% of the skin, x16.1)    2104 ( 3.8% of the skin, x15.6)
+    rhan_hide                        4492 ( 3.3% of the skin, x 8.3)    2931 ( 3.7% of the skin, x 9.6)     738 ( 4.1% of the skin, x 5.1)
+    rhan_tuft                      199626 (43.4% of the skin, x27.6)   81328 (34.5% of the skin, x28.7)   19620 (26.6% of the skin, x21.1)
+    (code)                             18 ( 0.0% of the skin, x18.0)       7 ( 0.0% of the skin, x 7.0)      15 ( 0.0% of the skin, x15.0)
+azathoth: 33760/19032/5800 -> 211073/174585/74093
+    azathoth_mass                   82800 (51.6% of the skin, x 4.8)   69116 (52.0% of the skin, x 7.0)   28390 (52.3% of the skin, x 9.4)
+    azathoth_dome_1216              23929 (19.5% of the skin, x 3.6)   19217 (19.2% of the skin, x 5.3)    9082 (18.8% of the skin, x 8.3)
+    azathoth_mouth_960              39565 (14.1% of the skin, x 8.3)   31296 (14.0% of the skin, x11.7)   14067 (14.0% of the skin, x17.3)
+    azathoth_rope_704               64668 (14.8% of the skin, x13.0)   54851 (14.7% of the skin, x19.6)   22304 (14.7% of the skin, x26.2)
+    (code)                            111 ( 0.1% of the skin, x 4.0)     105 ( 0.0% of the skin, x12.1)     250 ( 0.2% of the skin, x17.5)
+shub_niggurath: 29996/13946/5034 -> 131205/112767/47599
+    shub_niggurath_leg              83981 (25.6% of the skin, x10.9)   74539 (26.2% of the skin, x20.4)   33693 (30.8% of the skin, x21.8)
+    shub_niggurath_rope_1216        19179 ( 5.1% of the skin, x12.6)   22309 ( 7.6% of the skin, x21.1)    7874 ( 6.8% of the skin, x23.1)
+    shub_niggurath_mouth_1984        9654 ( 1.2% of the skin, x26.1)    7637 ( 1.2% of the skin, x44.2)    3164 ( 1.3% of the skin, x47.2)
+    (code)                          18391 (68.1% of the skin, x 0.9)    8282 (65.0% of the skin, x 0.9)    2868 (61.1% of the skin, x 0.9)
+zann_window_thing: 16080/7516/3544 -> 115861/35713/16906
+    zann_frame                      13647 (44.1% of the skin, x 1.9)    5165 (45.7% of the skin, x 1.5)    2518 (46.0% of the skin, x 1.5)
+    zann_casement_768               34164 ( 6.5% of the skin, x32.8)    6777 ( 6.5% of the skin, x13.8)    3313 ( 8.8% of the skin, x10.6)
+    zann_shutter_1216               15179 ( 6.0% of the skin, x15.7)    3769 ( 6.1% of the skin, x 8.2)    1417 ( 5.3% of the skin, x 7.5)
+    zann_curtain_1216               13935 (16.0% of the skin, x 5.4)    7247 (16.2% of the skin, x 5.9)    3780 (15.6% of the skin, x 6.9)
+    zann_sheet_256                  10724 ( 5.3% of the skin, x12.5)    2195 ( 2.6% of the skin, x11.3)    1064 ( 1.4% of the skin, x21.3)
+    zann_boards                      6368 (11.0% of the skin, x 3.6)    2276 (11.6% of the skin, x 2.6)     935 (11.9% of the skin, x 2.2)
+    zann_man_1280                   15618 ( 9.4% of the skin, x10.4)    6013 ( 9.5% of the skin, x 8.5)    2812 ( 8.8% of the skin, x 9.0)
+    zann_viol_576                    4884 ( 1.5% of the skin, x20.4)    1722 ( 1.6% of the skin, x14.6)     781 ( 1.6% of the skin, x14.1)
+    zann_bow_128                     1261 ( 0.1% of the skin, x60.7)     456 ( 0.1% of the skin, x45.9)     185 ( 0.1% of the skin, x55.7)
+    (code)                             81 ( 0.0% of the skin, x59.0)      93 ( 0.1% of the skin, x11.0)     101 ( 0.4% of the skin, x 6.5)
+hastur: 17072/8700/3699 -> 109582/59414/29758
+    hastur_robe                     22331 (39.3% of the skin, x 3.3)   16088 (40.8% of the skin, x 4.5)    8524 (38.5% of the skin, x 6.0)
+    hastur_face_1472                 2969 ( 0.8% of the skin, x21.0)    1247 ( 0.8% of the skin, x17.1)     630 ( 0.8% of the skin, x20.2)
+    hastur_hand_1344                 6351 ( 1.7% of the skin, x21.7)    2385 ( 1.6% of the skin, x16.7)    1051 ( 1.5% of the skin, x18.7)
+    hastur_sleeve                    8201 ( 9.2% of the skin, x 5.2)    5729 ( 9.2% of the skin, x 7.2)    2587 ( 9.3% of the skin, x 7.5)
+    hastur_strip                    69721 (49.0% of the skin, x 8.3)   33938 (47.5% of the skin, x 8.2)   16924 (49.8% of the skin, x 9.2)
+    (code)                              9 ( 0.0% of the skin, x 9.0)      27 ( 0.0% of the skin, x12.3)      42 ( 0.1% of the skin, x11.3)
+wilbur_whateley: 20000/8999/4000 -> 96239/30396/14242
+    wilbur_whateley                 23298 (53.8% of the skin, x 2.2)    9907 (53.9% of the skin, x 2.0)    4779 (54.2% of the skin, x 2.2)
+    wilbur_whateley_leg_1856        36764 (17.6% of the skin, x10.4)    8134 (17.6% of the skin, x 5.1)    3293 (17.8% of the skin, x 4.6)
+    wilbur_whateley_feeler_448      36019 (28.4% of the skin, x 6.3)   12194 (28.3% of the skin, x 4.8)    6002 (27.8% of the skin, x 5.4)
+    (code)                            158 ( 0.1% of the skin, x 5.3)     161 ( 0.2% of the skin, x 9.7)     168 ( 0.3% of the skin, x15.8)
+mother_hydra: 19000/9000/3600 -> 92216/71845/40626
+    mother_hydra_torso              34069 (33.3% of the skin, x 5.4)   19897 (32.6% of the skin, x 6.8)   13335 (32.2% of the skin, x11.5)
+    mother_hydra_tendril            41297 (36.6% of the skin, x 5.9)   38792 (37.2% of the skin, x11.6)   20301 (37.5% of the skin, x15.1)
+    mother_hydra_neck               16844 (30.1% of the skin, x 2.9)   13153 (30.3% of the skin, x 4.8)    6983 (30.4% of the skin, x 6.4)
+    (code)                              6 ( 0.0% of the skin, x 6.0)       3 ( 0.0% of the skin, x 3.0)       7 ( 0.0% of the skin, x 7.0)
+yithian_archivist: 13323/6082/2556 -> 86916/29488/12467
+    yithian_cone                    25305 (35.9% of the skin, x 5.3)    8251 (36.5% of the skin, x 3.7)    2625 (36.9% of the skin, x 2.8)
+    yithian_head2_768                2932 ( 4.6% of the skin, x 4.8)    1389 ( 4.7% of the skin, x 4.8)     613 ( 4.9% of the skin, x 4.9)
+    yithian_claw_896                 9343 ( 7.4% of the skin, x 9.4)    2745 ( 6.8% of the skin, x 6.6)    1193 ( 6.4% of the skin, x 7.3)
+    yithian_trumpet_512              5128 ( 7.8% of the skin, x 4.9)    2290 ( 7.8% of the skin, x 4.8)    1156 ( 7.6% of the skin, x 5.9)
+    yithian_flower_384               8010 ( 3.8% of the skin, x15.8)    2628 ( 3.2% of the skin, x13.4)     872 ( 2.7% of the skin, x12.5)
+    yithian_feeler_256               7052 ( 3.1% of the skin, x17.1)    2459 ( 3.1% of the skin, x13.2)    1089 ( 2.8% of the skin, x15.3)
+    simon_orne_1088                 12101 (17.3% of the skin, x 5.2)    3755 (17.2% of the skin, x 3.6)    1761 (17.4% of the skin, x 4.0)
+    yekubian_box_448                 2225 ( 6.2% of the skin, x 2.7)    1227 ( 6.5% of the skin, x 3.1)     640 ( 6.9% of the skin, x 3.6)
+    hastur_clasp_192                 3481 ( 1.1% of the skin, x24.2)    1072 ( 1.1% of the skin, x15.9)     423 ( 1.2% of the skin, x13.6)
+    eryx_tube_192                    4133 ( 0.6% of the skin, x51.1)    1912 ( 0.6% of the skin, x52.9)    1245 ( 0.7% of the skin, x71.0)
+    yithian_limb3_896                6900 (12.2% of the skin, x 4.3)    1495 (12.0% of the skin, x 2.0)     765 (12.4% of the skin, x 2.4)
+    (code)                            306 ( 0.1% of the skin, x29.9)     265 ( 0.3% of the skin, x12.6)      85 ( 0.2% of the skin, x20.5)
+ghatanothoa: 20202/9500/3999 -> 80417/71693/36264
+    ghatanothoa                     29649 (56.3% of the skin, x 2.6)   21396 (56.5% of the skin, x 4.0)   13233 (57.2% of the skin, x 5.8)
+    ghatanothoa_root_192            43140 (28.3% of the skin, x 7.6)   43380 (28.0% of the skin, x16.3)   18334 (26.7% of the skin, x17.2)
+    ghatanothoa_trunk_832            5542 (12.3% of the skin, x 2.2)    5372 (12.3% of the skin, x 4.6)    3447 (12.5% of the skin, x 6.9)
+    (code)                           2086 ( 3.1% of the skin, x 3.3)    1545 ( 3.2% of the skin, x 5.1)    1250 ( 3.6% of the skin, x 8.8)
+shoggoth_boss: 16000/6800/3000 -> 80125/53984/23129
+    shoggoth_boss                   24534 (69.2% of the skin, x 2.2)   14843 (69.5% of the skin, x 3.1)    8582 (69.7% of the skin, x 4.1)
+    shoggoth_boss_tentacle_448      55542 (28.9% of the skin, x12.0)   39078 (28.5% of the skin, x20.2)   14491 (28.2% of the skin, x17.1)
+    (code)                             49 ( 1.9% of the skin, x 0.2)      63 ( 2.0% of the skin, x 0.5)      56 ( 2.1% of the skin, x 0.9)
+zkauba_eldritch: 16712/8110/4034 -> 75122/30946/14009
+    zkauba_trunk_1664               17157 (16.6% of the skin, x 6.2)    6255 (17.0% of the skin, x 4.5)    3053 (18.1% of the skin, x 4.2)
+    zkauba_head_896                  9689 ( 4.6% of the skin, x12.7)    2815 ( 4.6% of the skin, x 7.5)    1364 ( 4.7% of the skin, x 7.2)
+    zkauba_hand_128                  3586 ( 0.3% of the skin, x77.7)     984 ( 0.3% of the skin, x38.8)     885 ( 0.4% of the skin, x54.0)
+    zkauba_arm_320                   8875 ( 7.7% of the skin, x 6.9)    4075 ( 7.0% of the skin, x 7.2)    1746 ( 6.1% of the skin, x 7.1)
+    zkauba_claw_320                 15161 ( 4.5% of the skin, x20.1)    6777 ( 4.0% of the skin, x20.8)    3562 ( 3.8% of the skin, x23.2)
+    zkauba_key_192                   2352 ( 0.1% of the skin, x103.2)     406 ( 0.1% of the skin, x36.5)     246 ( 0.1% of the skin, x44.0)
+    zkauba_clock                    18242 (66.2% of the skin, x 1.6)    9612 (66.9% of the skin, x 1.8)    3130 (66.7% of the skin, x 1.2)
+    (code)                             60 ( 0.0% of the skin, x 9.6)      22 ( 0.0% of the skin, x 9.8)      23 ( 0.1% of the skin, x 8.0)
+yithian: 10915/4834/1976 -> 68052/22544/9240
+    yithian_cone                    24922 (46.3% of the skin, x 4.9)    8205 (47.5% of the skin, x 3.6)    2746 (48.2% of the skin, x 2.9)
+    yithian_head2_768                2990 ( 5.9% of the skin, x 4.6)    1439 ( 6.2% of the skin, x 4.8)     648 ( 6.4% of the skin, x 5.1)
+    yithian_claw_896                 9096 ( 9.6% of the skin, x 8.7)    2786 ( 8.9% of the skin, x 6.5)    1236 ( 8.3% of the skin, x 7.5)
+    yithian_weapon_704               3574 ( 3.5% of the skin, x 9.3)    1273 ( 3.5% of the skin, x 7.5)     491 ( 3.3% of the skin, x 7.5)
+    yithian_trumpet_512              5149 (10.0% of the skin, x 4.7)    2294 (10.1% of the skin, x 4.7)    1189 ( 9.9% of the skin, x 6.1)
+    yithian_flower_384               8163 ( 4.9% of the skin, x15.3)    2629 ( 4.1% of the skin, x13.1)     926 ( 3.6% of the skin, x13.0)
+    yithian_feeler_256               7079 ( 4.0% of the skin, x16.3)    2458 ( 4.0% of the skin, x12.8)    1142 ( 3.8% of the skin, x15.4)
+    yithian_limb3_896                7074 (15.7% of the skin, x 4.1)    1413 (15.6% of the skin, x 1.9)     836 (16.3% of the skin, x 2.6)
+    (code)                              5 ( 0.0% of the skin, x 2.8)      47 ( 0.1% of the skin, x 8.1)      26 ( 0.1% of the skin, x11.2)
+zkauba: 15110/7216/3691 -> 66299/28167/13916
+    zkauba_clothes                  19200 (32.2% of the skin, x 3.9)    7751 (32.4% of the skin, x 3.3)    4314 (33.0% of the skin, x 3.5)
+    zkauba_mask_512                  3163 ( 1.1% of the skin, x18.3)     988 ( 1.2% of the skin, x11.9)     448 ( 1.2% of the skin, x10.1)
+    zkauba_hat_896                   3899 ( 3.6% of the skin, x 7.2)    1472 ( 3.6% of the skin, x 5.7)    1109 ( 2.3% of the skin, x13.0)
+    zkauba_head_704                   989 ( 1.0% of the skin, x 6.6)     395 ( 1.0% of the skin, x 5.6)     236 ( 0.9% of the skin, x 6.7)
+    zkauba_hand_128                  3556 ( 0.1% of the skin, x209.0)     957 ( 0.1% of the skin, x117.4)     878 ( 0.1% of the skin, x211.4)
+    zkauba_muffler_1024              3272 ( 5.4% of the skin, x 4.0)    1651 ( 5.2% of the skin, x 4.4)     884 ( 4.9% of the skin, x 4.9)
+    zkauba_mitten_512                3150 ( 2.3% of the skin, x 9.0)    1149 ( 2.3% of the skin, x 6.8)     709 ( 2.4% of the skin, x 7.9)
+    zkauba_claw_384                  7212 ( 1.4% of the skin, x34.4)    3018 ( 1.2% of the skin, x34.0)    1562 ( 1.2% of the skin, x35.5)
+    zkauba_arm_448                   1239 ( 0.8% of the skin, x10.0)     680 ( 0.8% of the skin, x11.9)     329 ( 0.8% of the skin, x10.6)
+    zkauba_key_192                   2353 ( 0.1% of the skin, x145.6)     424 ( 0.1% of the skin, x54.9)     246 ( 0.1% of the skin, x59.6)
+    zkauba_clock                    18216 (51.9% of the skin, x 2.3)    9675 (52.1% of the skin, x 2.6)    3186 (52.7% of the skin, x 1.6)
+    (code)                             50 ( 0.0% of the skin, x50.0)       7 ( 0.0% of the skin, x 7.0)      15 ( 0.3% of the skin, x 1.4)
+bokrug: 13989/6800/2999 -> 65952/42828/19666
+    bokrug                          23143 (72.9% of the skin, x 2.3)   14516 (74.4% of the skin, x 2.9)    8402 (75.9% of the skin, x 3.7)
+    bokrug_fin_1152                 18442 (16.4% of the skin, x 8.0)   13967 (16.7% of the skin, x12.3)    5501 (16.9% of the skin, x10.9)
+    bokrug_weed_320                 24359 (10.7% of the skin, x16.3)   14338 ( 8.9% of the skin, x23.8)    5745 ( 7.2% of the skin, x26.7)
+    (code)                              8 ( 0.0% of the skin, x 8.0)       7 ( 0.0% of the skin, x 7.0)      18 ( 0.0% of the skin, x13.1)
+nyarlathotep_eldritch: 16068/7579/3401 -> 65499/41736/23500
+    nyarlathotep_robe2              32456 (63.1% of the skin, x 3.2)   21064 (62.8% of the skin, x 4.4)   10310 (62.4% of the skin, x 4.9)
+    nyarlathotep_arm_320            27305 (35.7% of the skin, x 4.8)   18353 (35.9% of the skin, x 6.7)   11860 (36.3% of the skin, x 9.6)
+    nyarlathotep_head_256            3715 ( 0.3% of the skin, x69.0)    1146 ( 0.3% of the skin, x43.4)     679 ( 0.3% of the skin, x63.0)
+    nyarlathotep_crown_384           2008 ( 0.9% of the skin, x13.9)    1157 ( 0.9% of the skin, x16.7)     615 ( 0.9% of the skin, x19.1)
+    (code)                             15 ( 0.0% of the skin, x13.5)      16 ( 0.0% of the skin, x10.2)      36 ( 0.1% of the skin, x11.3)
+nug: 19000/9000/3599 -> 65482/31251/14868
+    nug                             34686 (82.4% of the skin, x 2.2)   16837 (82.5% of the skin, x 2.3)    8353 (82.8% of the skin, x 2.8)
+    nug_tentacle_256                26609 (15.2% of the skin, x 9.2)   12211 (15.0% of the skin, x 9.0)    5352 (14.6% of the skin, x10.2)
+    nug_eyestalk_320                 4181 ( 2.4% of the skin, x 9.1)    2182 ( 2.5% of the skin, x 9.9)    1135 ( 2.5% of the skin, x12.4)
+    (code)                              6 ( 0.0% of the skin, x 6.0)      21 ( 0.0% of the skin, x17.9)      28 ( 0.1% of the skin, x12.2)
+tsathoggua: 13800/7000/5658 -> 62893/40312/29865
+    tsathoggua                      52322 (84.7% of the skin, x 4.5)   35037 (84.8% of the skin, x 5.9)   27682 (70.6% of the skin, x 6.9)
+    tsathoggua_ear_256               8813 ( 2.9% of the skin, x22.3)    4309 ( 2.7% of the skin, x23.0)     714 ( 1.1% of the skin, x11.6)
+    (code)                           1758 (12.4% of the skin, x 1.0)     966 (12.5% of the skin, x 1.1)    1469 (28.3% of the skin, x 0.9)
+ancient_ones: 17000/8200/3564 -> 62650/34210/14063
+    ancient_ones                     9555 (28.5% of the skin, x 2.0)    4956 (29.1% of the skin, x 2.1)    2099 (30.4% of the skin, x 1.9)
+    ancient_ones_a2                 38167 (59.6% of the skin, x 3.8)   22119 (58.8% of the skin, x 4.6)    7992 (58.2% of the skin, x 3.9)
+    ancient_ones_mitre2_832          3361 ( 3.4% of the skin, x 5.9)    1559 ( 3.4% of the skin, x 5.6)     732 ( 3.6% of the skin, x 5.7)
+    ancient_ones_fold_1088           6897 ( 5.0% of the skin, x 8.0)    3409 ( 5.1% of the skin, x 8.1)    2046 ( 4.0% of the skin, x14.4)
+    ancient_ones_sceptre_896         4661 ( 3.5% of the skin, x 7.9)    2166 ( 3.6% of the skin, x 7.4)    1191 ( 3.8% of the skin, x 8.9)
+    (code)                              9 ( 0.0% of the skin, x 9.0)       1 ( 0.0% of the skin, x 1.0)       3 ( 0.0% of the skin, x 3.0)
+star_spawn: 6280/2800/1400 -> 59251/19417/8639
+    star_spawn                       9126 (49.1% of the skin, x 3.0)    3719 (49.5% of the skin, x 2.7)    2073 (49.3% of the skin, x 3.0)
+    star_spawn_arm                  50113 (50.9% of the skin, x15.7)   15578 (50.4% of the skin, x11.0)    6447 (49.9% of the skin, x 9.2)
+    (code)                             12 ( 0.0% of the skin, x12.0)     120 ( 0.1% of the skin, x36.7)     119 ( 0.7% of the skin, x11.8)
+nodens: 16100/7540/3336 -> 55589/21374/9754
+    nodens_1472                     12780 (26.0% of the skin, x 3.1)    5807 (26.4% of the skin, x 2.9)    2650 (26.4% of the skin, x 3.0)
+    nodens_shell1                   14142 (44.8% of the skin, x 2.0)    3789 (43.6% of the skin, x 1.2)    2103 (44.2% of the skin, x 1.4)
+    nodens_dolphin_896               8697 (17.5% of the skin, x 3.1)    4217 (18.0% of the skin, x 3.1)    2181 (19.1% of the skin, x 3.4)
+    nodens_lock_192                 19888 (11.7% of the skin, x10.6)    7383 (11.5% of the skin, x 8.5)    2779 (10.2% of the skin, x 8.2)
+    (code)                             82 ( 0.1% of the skin, x 9.3)     178 ( 0.4% of the skin, x 5.4)      41 ( 0.2% of the skin, x 7.0)
+yeb: 19000/8999/3599 -> 53255/25332/16278
+    yeb_tendril                     28498 (34.0% of the skin, x 4.4)   14068 (33.7% of the skin, x 4.6)   13284 (91.2% of the skin, x 4.0)
+    yeb_trunk                        7632 (16.5% of the skin, x 2.4)    3337 (16.4% of the skin, x 2.3)     869 ( 3.8% of the skin, x 6.4)
+    yeb_skirt_1856                   9959 ( 6.0% of the skin, x 8.8)    4727 ( 5.8% of the skin, x 9.1)    2116 ( 5.0% of the skin, x11.8)
+    (code)                           7166 (43.6% of the skin, x 0.9)    3200 (44.1% of the skin, x 0.8)       9 ( 0.0% of the skin, x 9.0)
+gug: 5000/2500/1150 -> 51963/22702/9953
+    gug                             17101 (77.9% of the skin, x 4.4)    9872 (78.4% of the skin, x 5.0)    4705 (80.3% of the skin, x 5.1)
+    gug_arm_576                     23131 (14.6% of the skin, x31.8)    8237 (14.3% of the skin, x23.0)    3376 (13.0% of the skin, x22.5)
+    gug_head_832                    11708 ( 7.5% of the skin, x31.1)    4583 ( 7.2% of the skin, x25.4)    1867 ( 6.6% of the skin, x24.5)
+    (code)                             23 ( 0.0% of the skin, x23.0)      10 ( 0.0% of the skin, x10.0)       5 ( 0.0% of the skin, x 5.0)
+other_gods: 17056/8200/3499 -> 50207/21945/10955
+    other_gods                      25148 (77.2% of the skin, x 1.9)   11841 (77.2% of the skin, x 1.9)    6026 (77.3% of the skin, x 2.2)
+    other_gods_arm_512              16739 (15.6% of the skin, x 6.3)    6204 (15.5% of the skin, x 4.9)    2931 (15.2% of the skin, x 5.5)
+    other_gods_paw_448               8314 ( 7.2% of the skin, x 6.7)    3899 ( 7.2% of the skin, x 6.6)    1995 ( 7.5% of the skin, x 7.6)
+    (code)                              6 ( 0.0% of the skin, x 6.0)       1 ( 0.0% of the skin, x 1.0)       3 ( 0.0% of the skin, x 3.0)
+nyarlathotep: 16960/7787/3218 -> 49145/19154/7831
+    nyarlathotep_body               20176 (75.6% of the skin, x 1.6)   10134 (75.9% of the skin, x 1.7)    3753 (76.5% of the skin, x 1.5)
+    nyarlathotep_head_640            9494 ( 6.1% of the skin, x 9.2)    2641 ( 5.7% of the skin, x 6.0)    1295 ( 5.5% of the skin, x 7.3)
+    nyarlathotep_crown_1152          3968 ( 8.8% of the skin, x 2.7)    1749 ( 8.8% of the skin, x 2.6)     828 ( 9.0% of the skin, x 2.9)
+    nyarlathotep_instr_768           9238 ( 3.8% of the skin, x14.2)    2591 ( 3.9% of the skin, x 8.6)    1161 ( 3.3% of the skin, x10.8)
+    nyarlathotep_arm_576             6262 ( 5.7% of the skin, x 6.5)    2035 ( 5.7% of the skin, x 4.6)     793 ( 5.7% of the skin, x 4.3)
+    (code)                              7 ( 0.0% of the skin, x 7.0)       4 ( 0.0% of the skin, x 4.0)       1 ( 0.0% of the skin, x 1.0)
+daemon_pipers: 17000/8140/3486 -> 48694/26367/13372
+    daemon_pipers_a4                16981 (59.7% of the skin, x 1.7)    8437 (59.7% of the skin, x 1.7)    4270 (60.0% of the skin, x 2.0)
+    daemon_pipers_flute_768          9432 ( 8.6% of the skin, x 6.4)    5195 ( 8.7% of the skin, x 7.3)    3052 ( 9.1% of the skin, x 9.7)
+    daemon_pipers_paw3_832          22277 (31.6% of the skin, x 4.1)   12733 (31.6% of the skin, x 5.0)    6047 (31.0% of the skin, x 5.6)
+    (code)                              4 ( 0.0% of the skin, x 3.5)       2 ( 0.0% of the skin, x 2.0)       3 ( 0.0% of the skin, x 3.0)
+high_priest: 13960/6800/3000 -> 47614/23777/11098
+    high_priest                     43857 (97.0% of the skin, x 3.2)   21678 (97.0% of the skin, x 3.3)    9738 (96.8% of the skin, x 3.4)
+    high_priest_flute_448            2602 ( 1.1% of the skin, x17.7)    1289 ( 1.1% of the skin, x17.8)     820 ( 1.1% of the skin, x24.7)
+    high_priest_eldritch             1155 ( 1.9% of the skin, x 4.2)     808 ( 2.0% of the skin, x 6.0)     538 ( 2.0% of the skin, x 8.8)
+    (code)                              0 ( 0.0% of the skin, x 0.0)       2 ( 0.0% of the skin, x 2.0)       2 ( 0.1% of the skin, x 1.3)
+high_priest_eldritch: 13945/6799/2999 -> 46683/15648/6760
+    high_priest_eldritch            22498 (51.4% of the skin, x 3.1)    7251 (51.5% of the skin, x 2.1)    2549 (52.9% of the skin, x 1.6)
+    high_priest_1600                19695 (45.8% of the skin, x 3.1)    6332 (45.7% of the skin, x 2.0)    2807 (44.2% of the skin, x 2.1)
+    high_priest_flute_256            2095 ( 1.0% of the skin, x15.5)     911 ( 1.0% of the skin, x14.0)     584 ( 1.0% of the skin, x19.6)
+    high_priest_lamp_320             2395 ( 1.8% of the skin, x 9.4)    1148 ( 1.8% of the skin, x 9.2)     820 ( 1.9% of the skin, x14.5)
+cthulhu: 34000/20000/14000 -> 45932/29982/21697
+    cthulhu                         35902 (58.6% of the skin, x 1.8)   19932 (58.5% of the skin, x 1.7)   11688 (58.4% of the skin, x 1.4)
+    (code)                          10030 (41.4% of the skin, x 0.7)   10050 (41.5% of the skin, x 1.2)   10009 (41.6% of the skin, x 1.7)
+yekubian: 4983/2500/1150 -> 44019/10767/4814
+    yekubian                        10054 (59.2% of the skin, x 3.4)    3555 (59.6% of the skin, x 2.4)    1553 (64.0% of the skin, x 2.1)
+    yekubian_comb_192                7181 ( 4.9% of the skin, x29.3)     848 ( 3.2% of the skin, x10.6)     461 ( 3.3% of the skin, x12.2)
+    yekubian_arm_576                 9687 ( 9.9% of the skin, x19.6)    2570 ( 9.6% of the skin, x10.7)    1433 ( 8.4% of the skin, x14.8)
+    yekubian_leg_512                16409 (21.4% of the skin, x15.4)    3527 (22.4% of the skin, x 6.3)    1178 (17.6% of the skin, x 5.8)
+    yekubian_box_704                  608 ( 4.5% of the skin, x 2.7)     245 ( 5.0% of the skin, x 2.0)     156 ( 6.2% of the skin, x 2.2)
+    (code)                             80 ( 0.0% of the skin, x35.1)      22 ( 0.2% of the skin, x 5.5)      33 ( 0.5% of the skin, x 5.8)
+umr_at_tawil: 16835/7999/3493 -> 39188/25040/14407
+    umr_body_a4                     18000 (60.2% of the skin, x 1.8)    9852 (60.3% of the skin, x 2.0)    5293 (60.7% of the skin, x 2.5)
+    umr_fold_p1_1664                18922 (34.9% of the skin, x 3.2)   14040 (34.9% of the skin, x 5.0)    8518 (34.5% of the skin, x 7.1)
+    umr_sphere_p1_768                2261 ( 4.8% of the skin, x 2.8)    1146 ( 4.8% of the skin, x 3.0)     590 ( 4.8% of the skin, x 3.5)
+    (code)                              5 ( 0.0% of the skin, x 5.0)       2 ( 0.0% of the skin, x 2.0)       6 ( 0.0% of the skin, x 6.0)
+great_ones: 13510/6799/3000 -> 38434/17340/7860
+    great_ones                      14678 (55.0% of the skin, x 2.0)    6661 (55.0% of the skin, x 1.8)    2470 (55.7% of the skin, x 1.5)
+    great_ones_head_896              6726 ( 7.2% of the skin, x 6.9)    3110 ( 7.2% of the skin, x 6.3)    1741 ( 7.0% of the skin, x 8.3)
+    great_ones_legs                  7886 (14.1% of the skin, x 4.2)    3061 (14.0% of the skin, x 3.2)    1079 (13.7% of the skin, x 2.6)
+    great_ones_mantle_1600           5881 (17.0% of the skin, x 2.6)    2119 (17.0% of the skin, x 1.8)     954 (16.7% of the skin, x 1.9)
+    great_ones_crown_640             2501 ( 3.8% of the skin, x 4.8)    1747 ( 3.8% of the skin, x 6.7)    1148 ( 3.9% of the skin, x 9.9)
+    great_ones_halo_576               757 ( 2.9% of the skin, x 1.9)     639 ( 2.9% of the skin, x 3.2)     467 ( 2.9% of the skin, x 5.3)
+    (code)                              5 ( 0.0% of the skin, x 5.0)       3 ( 0.0% of the skin, x 3.0)       1 ( 0.0% of the skin, x 1.0)
+hypnos: 13792/6800/3000 -> 36792/12566/5916
+    hypnos                          13188 (87.4% of the skin, x 1.1)    6515 (87.4% of the skin, x 1.1)    2764 (88.0% of the skin, x 1.0)
+    hypnos_head_1408                18272 (10.3% of the skin, x12.9)    3930 (10.2% of the skin, x 5.7)    1154 ( 9.5% of the skin, x 4.0)
+    hypnos_poppy_192                 5328 ( 2.4% of the skin, x16.4)    2117 ( 2.4% of the skin, x13.2)    1996 ( 2.5% of the skin, x26.3)
+    (code)                              4 ( 0.0% of the skin, x 4.0)       4 ( 0.0% of the skin, x 4.0)       2 ( 0.0% of the skin, x 2.0)
+martense_degenerate: 5000/2500/1150 -> 36429/16050/7324
+    martense_degenerate             36429 (100.0% of the skin, x 7.3)   16050 (100.0% of the skin, x 6.4)    7324 (100.0% of the skin, x 6.4)
+lilith: 14000/6799/2999 -> 35590/15739/9092
+    lilith                           9162 (37.3% of the skin, x 1.8)    4078 (37.6% of the skin, x 1.6)    2270 (38.5% of the skin, x 2.0)
+    lilith_wing                     22696 (59.9% of the skin, x 2.7)   10327 (59.6% of the skin, x 2.5)    5963 (58.7% of the skin, x 3.4)
+    lilith_horn_640                  3732 ( 2.9% of the skin, x 9.3)    1334 ( 2.8% of the skin, x 7.1)     859 ( 2.8% of the skin, x10.4)
+keziah_mason: 14000/6800/2998 -> 35055/17853/7023
+    keziah_mason                    35055 (100.0% of the skin, x 2.5)   17850 (100.0% of the skin, x 2.6)    7023 (100.0% of the skin, x 2.3)
+yig: 13944/7000/3000 -> 33767/17107/8034
+    yig_torso_1536                  13392 (36.0% of the skin, x 2.7)    6041 (35.9% of the skin, x 2.4)    3621 (36.4% of the skin, x 3.3)
+    yig_a4                          15073 (38.7% of the skin, x 2.8)    8573 (38.6% of the skin, x 3.2)    3273 (37.9% of the skin, x 2.9)
+    (code)                           5302 (25.2% of the skin, x 1.5)    2493 (25.4% of the skin, x 1.4)    1140 (25.8% of the skin, x 1.5)
+gnorri: 5000/2500/1156 -> 33697/17133/6750
+    gnorri                          16638 (84.0% of the skin, x 4.0)    9118 (84.7% of the skin, x 4.3)    5681 (88.7% of the skin, x 5.5)
+    gnorri_beard_640                 6278 ( 2.3% of the skin, x54.1)    2317 ( 2.1% of the skin, x45.0)     238 ( 0.6% of the skin, x36.3)
+    gnorri_fin_512                  10742 ( 4.6% of the skin, x46.7)    5671 ( 4.0% of the skin, x56.1)     794 ( 0.9% of the skin, x74.9)
+    (code)                             39 ( 9.1% of the skin, x 0.1)      27 ( 9.2% of the skin, x 0.1)      37 ( 9.8% of the skin, x 0.3)
+gnoph_keh: 4898/2500/1150 -> 33041/10428/4281
+    gnoph_keh                       32536 (88.7% of the skin, x 7.5)    9930 (87.8% of the skin, x 4.5)    3778 (86.7% of the skin, x 3.8)
+    (code)                            505 (11.3% of the skin, x 0.9)     498 (12.2% of the skin, x 1.6)     503 (13.3% of the skin, x 3.3)
+terrible_old_man: 14000/6800/3000 -> 29896/14371/8404
+    terrible_old_man                29896 (100.0% of the skin, x 2.1)   14370 (100.0% of the skin, x 2.1)    8404 (100.0% of the skin, x 2.8)
+the_hound: 14000/6800/3000 -> 29452/16329/10346
+    the_hound                       29452 (100.0% of the skin, x 2.1)   16329 (100.0% of the skin, x 2.4)   10346 (100.0% of the skin, x 3.4)
+flying_polyp_boss: 14000/6800/2998 -> 29277/14887/7142
+    flying_polyp_boss               27004 (66.8% of the skin, x 2.9)   12751 (66.7% of the skin, x 2.8)    5042 (65.9% of the skin, x 2.6)
+    (code)                           2273 (33.2% of the skin, x 0.5)    2136 (33.3% of the skin, x 0.9)    2100 (34.1% of the skin, x 2.1)
+mi_go: 5000/2499/1679 -> 29006/20469/8975
+    mi_go                           23646 (60.8% of the skin, x 7.8)   16943 (61.5% of the skin, x11.0)    8428 (89.0% of the skin, x 5.6)
+    mi_go_wings                      5359 (39.2% of the skin, x 2.7)    3526 (38.5% of the skin, x 3.7)     547 (11.0% of the skin, x 3.0)
+    (code)                              1 ( 0.0% of the skin, x 1.0)       0 ( 0.0% of the skin, x 0.0)       0 ( 0.0% of the skin, x 0.0)
+venusian_man_lizard: 4999/2499/1149 -> 26525/14608/6706
+    venusian_man_lizard              7591 (70.2% of the skin, x 2.2)    3760 (70.3% of the skin, x 2.1)    1979 (71.3% of the skin, x 2.4)
+    eryx_stump_704                   2319 (11.6% of the skin, x 4.0)    1560 (11.6% of the skin, x 5.4)    1073 (11.7% of the skin, x 8.0)
+    eryx_snout_384                    864 ( 0.9% of the skin, x19.8)     368 ( 0.9% of the skin, x17.3)     204 ( 0.9% of the skin, x20.0)
+    eryx_tentacle_448                6374 ( 9.0% of the skin, x14.2)    3733 ( 8.9% of the skin, x16.9)    1235 ( 7.6% of the skin, x14.1)
+    eryx_sword_640                   2726 ( 3.5% of the skin, x15.4)    1521 ( 3.5% of the skin, x17.2)     589 ( 3.6% of the skin, x14.2)
+    eryx_tube_640                    4108 ( 3.7% of the skin, x22.3)    2633 ( 3.7% of the skin, x28.5)    1093 ( 3.7% of the skin, x25.6)
+    eryx_pouch_448                   2524 ( 1.1% of the skin, x44.4)    1026 ( 1.1% of the skin, x36.3)     524 ( 1.1% of the skin, x39.9)
+    (code)                             19 ( 0.0% of the skin, x19.0)       7 ( 0.0% of the skin, x 7.0)       9 ( 0.0% of the skin, x 9.0)
+whisperer_eldritch: 14000/6800/3000 -> 26078/16821/10988
+    whisperer_eldritch              26078 (100.0% of the skin, x 1.9)   16821 (100.0% of the skin, x 2.5)   10988 (100.0% of the skin, x 3.7)
+father_dagon: 14000/6800/3000 -> 25804/18293/14740
+    father_dagon                    25804 (100.0% of the skin, x 1.8)   18293 (100.0% of the skin, x 2.7)   14740 (100.0% of the skin, x 4.9)
+martins_beach_horror: 19960/9000/3999 -> 24453/13139/7129
+    martins_beach_horror            24453 (100.0% of the skin, x 1.2)   13139 (100.0% of the skin, x 1.5)    7129 (100.0% of the skin, x 1.8)
+the_outsider: 14000/6800/3000 -> 24122/11133/6604
+    the_outsider                    24122 (100.0% of the skin, x 1.7)   11133 (100.0% of the skin, x 1.6)    6604 (100.0% of the skin, x 2.2)
+curwen_pit_thing: 13999/6799/2999 -> 23876/15208/9245
+    curwen_pit_thing                23507 (74.3% of the skin, x 2.3)   14839 (74.1% of the skin, x 2.9)    8873 (73.3% of the skin, x 4.0)
+    (code)                            369 (25.7% of the skin, x 0.1)     369 (25.9% of the skin, x 0.2)     372 (26.7% of the skin, x 0.5)
+whisperer: 14000/6800/3000 -> 23261/10303/4722
+    whisperer                       22209 (80.3% of the skin, x 2.0)    9249 (80.1% of the skin, x 1.7)    3663 (79.5% of the skin, x 1.5)
+    (code)                           1052 (19.7% of the skin, x 0.4)    1054 (19.9% of the skin, x 0.8)    1059 (20.5% of the skin, x 1.7)
+dr_munoz: 14000/6800/3000 -> 22984/10467/5944
+    dr_munoz                        22984 (100.0% of the skin, x 1.6)   10467 (100.0% of the skin, x 1.5)    5944 (100.0% of the skin, x 2.0)
+medusa_gorgon: 14000/6800/3000 -> 22786/10515/5844
+    medusa_gorgon                   20966 (55.2% of the skin, x 2.7)    8695 (55.2% of the skin, x 2.3)    4024 (54.7% of the skin, x 2.5)
+    (code)                           1820 (44.8% of the skin, x 0.3)    1820 (44.8% of the skin, x 0.6)    1820 (45.3% of the skin, x 1.3)
+charles_le_sorcier: 14000/6800/3000 -> 22704/10772/5312
+    charles_le_sorcier              22704 (100.0% of the skin, x 1.6)   10772 (100.0% of the skin, x 1.6)    5312 (100.0% of the skin, x 1.8)
+edward_hutchinson: 14000/6800/3000 -> 22689/11075/5219
+    edward_hutchinson               20612 (90.6% of the skin, x 1.6)   10013 (90.5% of the skin, x 1.6)    4746 (90.8% of the skin, x 1.7)
+    (code)                           2077 ( 9.4% of the skin, x 1.6)    1062 ( 9.5% of the skin, x 1.6)     473 ( 9.2% of the skin, x 1.7)
+cthulhu_cultist: 5000/2500/1150 -> 22646/9060/4241
+    cthulhu_cultist                 22643 (100.0% of the skin, x 4.5)    9060 (100.0% of the skin, x 3.6)    4241 (100.0% of the skin, x 3.7)
+    (code)                              3 ( 0.0% of the skin, x 3.0)       0 ( 0.0% of the skin, x 0.0)       0 ( 0.0% of the skin, x 0.0)
+simon_orne: 13992/6800/3000 -> 22028/10425/5276
+    simon_orne                      22027 (100.0% of the skin, x 1.6)   10425 (100.0% of the skin, x 1.5)    5276 (100.0% of the skin, x 1.8)
+    (code)                              1 ( 0.0% of the skin, x 1.0)       0 ( 0.0% of the skin, x 0.0)       0 ( 0.0% of the skin, x 0.0)
+ephraim_waite: 14000/6800/3000 -> 22004/10072/5110
+    ephraim_waite                   22004 (100.0% of the skin, x 1.6)   10072 (100.0% of the skin, x 1.5)    5110 (100.0% of the skin, x 1.7)
+hybrid_mummy: 5000/2500/1150 -> 21717/14721/5092
+    hybrid_mummy                    21717 (100.0% of the skin, x 4.3)   14721 (100.0% of the skin, x 5.9)    5092 (100.0% of the skin, x 4.4)
+deep_one_eldritch: 8359/3959/1860 -> 21632/15917/8136
+    deep_one                        21083 (97.2% of the skin, x 2.6)   15440 (97.1% of the skin, x 4.0)    7512 (92.5% of the skin, x 4.4)
+    (code)                            549 ( 2.8% of the skin, x 2.3)     477 ( 2.9% of the skin, x 4.1)     624 ( 7.5% of the skin, x 4.5)
+wamp: 5000/2500/1150 -> 21275/7374/3402
+    wamp                             6272 (26.6% of the skin, x 4.7)    2165 (27.0% of the skin, x 3.2)    1043 (28.2% of the skin, x 3.2)
+    wamp_leg                        15001 (73.4% of the skin, x 4.1)    5209 (73.0% of the skin, x 2.9)    2359 (71.8% of the skin, x 2.9)
+    (code)                              2 ( 0.0% of the skin, x 2.0)       0 ( 0.0% of the skin, x 0.0)       0 ( 0.0% of the skin, x 0.0)
+shoggoth: 5000/2500/1150 -> 21033/8218/4703
+    shoggoth                        11339 (85.6% of the skin, x 2.6)    5681 (85.8% of the skin, x 2.6)    2639 (85.0% of the skin, x 2.7)
+    shoggoth_boss_tentacle_512       9664 (14.4% of the skin, x13.5)    2537 (14.2% of the skin, x 7.1)    2062 (15.0% of the skin, x12.0)
+    (code)                             30 ( 0.0% of the skin, x30.0)       0 ( 0.0% of the skin, x 0.0)       2 ( 0.0% of the skin, x 2.0)
+winged_hybrid: 5000/2500/1150 -> 20461/13737/7152
+    winged_hybrid                   20461 (100.0% of the skin, x 4.1)   13737 (100.0% of the skin, x 5.5)    7152 (100.0% of the skin, x 6.2)
+being_of_ib: 4992/2500/1150 -> 20087/9939/4802
+    being_of_ib                     15546 (85.1% of the skin, x 3.7)    7654 (85.1% of the skin, x 3.6)    3524 (85.2% of the skin, x 3.6)
+    being_of_ib_ears                 1100 ( 5.1% of the skin, x 4.3)     482 ( 5.1% of the skin, x 3.8)     166 ( 4.9% of the skin, x 2.9)
+    being_of_ib_platter_896          3437 ( 9.8% of the skin, x 7.0)    1803 ( 9.8% of the skin, x 7.3)    1111 ( 9.9% of the skin, x 9.8)
+    (code)                              4 ( 0.0% of the skin, x 4.0)       0 ( 0.0% of the skin, x 0.0)       1 ( 0.0% of the skin, x 1.0)
+joseph_curwen: 14000/6800/3000 -> 19599/9185/4880
+    joseph_curwen                   19599 (100.0% of the skin, x 1.4)    9185 (100.0% of the skin, x 1.4)    4880 (100.0% of the skin, x 1.6)
+black_man: 14000/6800/3000 -> 19583/9216/4323
+    black_man                       19583 (100.0% of the skin, x 1.4)    9216 (100.0% of the skin, x 1.4)    4323 (100.0% of the skin, x 1.4)
+moon_beast: 5000/2500/1150 -> 18643/8255/3987
+    moon_beast                       6264 (90.8% of the skin, x 1.4)    3956 (90.8% of the skin, x 1.7)    2137 (90.7% of the skin, x 2.0)
+    moon_beast_feelers_512           7782 ( 1.5% of the skin, x106.8)    1609 ( 1.4% of the skin, x46.0)     710 ( 1.3% of the skin, x46.3)
+    man_of_leng_spear_448            4595 ( 7.8% of the skin, x11.8)    2690 ( 7.8% of the skin, x13.8)    1138 ( 8.0% of the skin, x12.4)
+    (code)                              2 ( 0.0% of the skin, x 2.0)       0 ( 0.0% of the skin, x 0.0)       2 ( 0.0% of the skin, x 2.0)
+cats_of_ulthar: 4987/2499/1149 -> 18517/8466/3999
+    cats_of_ulthar                  18517 (100.0% of the skin, x 3.7)    8466 (100.0% of the skin, x 3.4)    3999 (100.0% of the skin, x 3.5)
+gyaa_yothn: 5000/2500/1150 -> 18346/12433/7841
+    gyaa_yothn                      18344 (100.0% of the skin, x 3.7)   12432 (100.0% of the skin, x 5.0)    7272 (69.4% of the skin, x 9.1)
+    (code)                              2 ( 0.0% of the skin, x 2.0)       1 ( 0.0% of the skin, x 1.0)     569 (30.6% of the skin, x 1.6)
+nasht_kaman_thah: 4996/2496/1148 -> 18139/7115/3387
+    nasht_1472                       6948 (38.0% of the skin, x 3.7)    2766 (37.9% of the skin, x 2.9)    1386 (38.4% of the skin, x 3.1)
+    kaman                            6033 (50.7% of the skin, x 2.4)    2678 (50.8% of the skin, x 2.1)    1299 (50.5% of the skin, x 2.2)
+    pshent1_640                      4197 ( 8.8% of the skin, x 9.5)    1351 ( 8.8% of the skin, x 6.2)     611 ( 8.7% of the skin, x 6.1)
+    pshent2_896                       957 ( 2.5% of the skin, x 7.8)     319 ( 2.4% of the skin, x 5.3)      89 ( 2.4% of the skin, x 3.2)
+    (code)                              4 ( 0.0% of the skin, x 4.0)       1 ( 0.0% of the skin, x 1.0)       2 ( 0.0% of the skin, x 2.0)
+beast_in_the_cave: 5000/2500/1150 -> 17700/10685/5695
+    beast_in_the_cave               17700 (100.0% of the skin, x 3.5)   10685 (100.0% of the skin, x 4.3)    5695 (100.0% of the skin, x 5.0)
+ghast: 5000/2500/1150 -> 17674/10346/4314
+    ghast                           17674 (100.0% of the skin, x 3.5)   10346 (100.0% of the skin, x 4.1)    4314 (100.0% of the skin, x 3.8)
+deep_one: 5000/2500/1150 -> 17037/11215/5538
+    deep_one                        17037 (100.0% of the skin, x 3.4)   11215 (100.0% of the skin, x 4.5)    5538 (100.0% of the skin, x 4.8)
+serpent_man_eldritch: 9404/4404/2104 -> 16917/8320/4008
+    serpent_man_eldritch            16917 (100.0% of the skin, x 1.8)    8320 (100.0% of the skin, x 1.9)    4008 (100.0% of the skin, x 1.9)
+thousand_young: 5000/2500/1150 -> 15613/12459/5883
+    thousand_young                  15613 (100.0% of the skin, x 3.1)   12459 (100.0% of the skin, x 5.0)    5883 (100.0% of the skin, x 5.1)
+night_gaunt: 5000/2500/1150 -> 15451/10825/5524
+    night_gaunt                     15451 (100.0% of the skin, x 3.1)   10825 (100.0% of the skin, x 4.3)    5524 (100.0% of the skin, x 4.8)
+nameless_city_reptile: 5000/2500/1150 -> 15303/10557/4379
+    nameless_city_reptile           15303 (100.0% of the skin, x 3.1)   10557 (100.0% of the skin, x 4.2)    4379 (100.0% of the skin, x 3.8)
+shantak: 5000/2500/1150 -> 15057/13196/8426
+    shantak                         15057 (100.0% of the skin, x 3.0)   13196 (100.0% of the skin, x 5.3)    8425 (100.0% of the skin, x 7.3)
+    (code)                              0 ( 0.0% of the skin, x 0.0)       0 ( 0.0% of the skin, x 0.0)       1 ( 0.0% of the skin, x 1.0)
+zoog: 5000/2500/1150 -> 14007/7502/3316
+    zoog                            14007 (100.0% of the skin, x 2.8)    7502 (100.0% of the skin, x 3.0)    3316 (100.0% of the skin, x 2.9)
+ym_bhi: 5000/2500/1150 -> 13842/9317/5099
+    ym_bhi                          13842 (100.0% of the skin, x 2.8)    9317 (100.0% of the skin, x 3.7)    5099 (100.0% of the skin, x 4.4)
+reanimated_corpse: 5000/2500/1150 -> 13441/8699/4562
+    reanimated_corpse               13441 (100.0% of the skin, x 2.7)    8699 (100.0% of the skin, x 3.5)    4562 (100.0% of the skin, x 4.0)
+ghoul: 5000/2500/1150 -> 13313/6295/3215
+    ghoul                           13313 (100.0% of the skin, x 2.7)    6295 (100.0% of the skin, x 2.5)    3215 (100.0% of the skin, x 2.8)
+man_of_leng: 5000/2500/1148 -> 13204/6546/3712
+    man_of_leng                     11468 (92.9% of the skin, x 2.5)    5664 (92.8% of the skin, x 2.4)    3103 (92.7% of the skin, x 2.9)
+    man_of_leng_torch_512            1586 ( 2.0% of the skin, x16.1)     732 ( 2.0% of the skin, x14.7)     458 ( 2.0% of the skin, x19.8)
+    (code)                            150 ( 5.1% of the skin, x 0.6)     150 ( 5.2% of the skin, x 1.2)     151 ( 5.3% of the skin, x 2.5)
+serpent_man: 5000/2500/1150 -> 13173/9180/4561
+    serpent_man                     13173 (100.0% of the skin, x 2.6)    9180 (100.0% of the skin, x 3.7)    4561 (100.0% of the skin, x 4.0)
+innsmouth_hybrid: 4990/2500/1150 -> 13039/8448/4395
+    innsmouth_hybrid                13039 (100.0% of the skin, x 2.6)    8448 (100.0% of the skin, x 3.4)    4395 (100.0% of the skin, x 3.8)
+pickman: 5000/2500/1150 -> 11570/7101/3726
+    pickman                         11341 (93.8% of the skin, x 2.4)    6907 (93.8% of the skin, x 2.9)    3547 (93.7% of the skin, x 3.3)
+    (code)                            229 ( 6.2% of the skin, x 0.7)     194 ( 6.2% of the skin, x 1.3)     179 ( 6.3% of the skin, x 2.5)
+flying_polyp: 5000/2498/1150 -> 11412/5930/2837
+    flying_polyp                     8395 (58.6% of the skin, x 2.9)    4151 (58.6% of the skin, x 2.8)    1722 (57.6% of the skin, x 2.6)
+    (code)                           3017 (41.4% of the skin, x 1.5)    1779 (41.4% of the skin, x 1.7)    1115 (42.4% of the skin, x 2.3)
+cat_from_saturn: 5000/2500/1150 -> 11195/4789/2659
+    cat_from_saturn                 11195 (100.0% of the skin, x 2.2)    4789 (100.0% of the skin, x 1.9)    2659 (100.0% of the skin, x 2.3)
+dagon_priest: 4966/2500/1150 -> 11119/7007/2652
+    dagon_priest                    11119 (100.0% of the skin, x 2.2)    7007 (100.0% of the skin, x 2.8)    2652 (100.0% of the skin, x 2.3)
+tritons: 5000/2500/1150 -> 10959/4519/2514
+    tritons                          8695 (90.3% of the skin, x 1.9)    3357 (90.3% of the skin, x 1.5)    1714 (90.2% of the skin, x 1.7)
+    tritons_conch_896                2264 ( 9.7% of the skin, x 4.7)    1162 ( 9.7% of the skin, x 4.8)     800 ( 9.8% of the skin, x 7.1)
+kn_yan_dweller: 4990/2500/1150 -> 10611/6447/3729
+    kn_yan_dweller                  10611 (100.0% of the skin, x 2.1)    6447 (100.0% of the skin, x 2.6)    3729 (100.0% of the skin, x 3.2)
+albino_penguin: 5000/2500/1150 -> 10158/6393/3487
+    albino_penguin                  10158 (100.0% of the skin, x 2.0)    6393 (100.0% of the skin, x 2.6)    3487 (100.0% of the skin, x 3.0)
+exham_troglodyte: 5000/2500/1150 -> 9309/5636/3334
+    exham_troglodyte                 9309 (100.0% of the skin, x 1.9)    5636 (100.0% of the skin, x 2.3)    3334 (100.0% of the skin, x 2.9)
+dhole: 5000/2500/1150 -> 8134/4940/2796
+    dhole                            8134 (100.0% of the skin, x 1.6)    4940 (100.0% of the skin, x 2.0)    2796 (100.0% of the skin, x 2.4)

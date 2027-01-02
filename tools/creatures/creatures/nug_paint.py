@@ -5,7 +5,12 @@ the texture Tripo AI painted on the body it made (`a3`), found again on the bake
 eyes, hooked horns and black claws its own. The parts made apart (nug_tentacles.py: the tentacle `p1` on the crown's feelers and the
 hung tentacles, the eye stalk `p2`) are drawn most of the way to the body's pink-ivory, their rings, black globe eyes and pale suckers
 kept, and where each leaves the body it is the body's colour outright, so no seam shows. A stalk's great eye is a wet black ball (Tripo
-painted it pale) with a little light of its own. The maw's inside is a deep wet red, and a dark lip runs down either side of the cleft.
+painted it pale) with a little light of its own. On the body that wears the generator's own pictures (wear.py) that ball is not laid: each stalk's end,
+which was cut flat and looks ahead, has the eye the generator gave the same stalk, lid and white and iris, as it is seen from before it. The maw's inside is a deep wet red, and a dark lip runs down either side of the cleft.
+
+Since 2026-12-28 it wears the generator's own pictures (nug_wear.py, mends/nug.py), the tentacles darker than the body as they came and
+no lip laid down the cleft. Of this page only the black ends of the two eye stalks are seen; the rest is only what build.py lays on the
+undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -23,6 +28,9 @@ PULL = {'tentacle': 0.6, 'stalk': 0.5}  # how far each part's colour is drawn to
 ROOT = (0.05, 0.22)  # along a part from its root: where it is the body's hide outright, and where its own colour is whole
 EYE = (0.86, 0.9)  # along a stalk: where its eye begins, and where it is the eye outright
 BLACK = np.array([0x14, 0x10, 0x12]) / 255  # the stalks' eyes, as the body's globe eyes
+DISCS = [((0.665, 6.570, 1.365), (0.0, 0.604, 0.797)), ((-0.650, 6.385, 1.215), (0.02, 0.595, 0.803))]  # the flat ends of the stalks (m): each one's middle, and its way
+LID = ('nug_eyestalk', 0, (-0.224, -0.024, 0.763, 0.963))  # the generator's own eye on the stalk, its lid about it, seen from ahead
+WIDE = 0.175  # metres from the middle of that eye to the outside of its lid
 LINING = np.array([0x6e, 0x12, 0x16]) / 255  # the maw's wet inside
 LIP = np.array([0x3c, 0x16, 0x1a]) / 255  # the dark lip down either side of the cleft
 
@@ -42,6 +50,23 @@ def _rim(p):
     band = edge * made_by.smooth(0.85, 1.05, z) * made_by.smooth(1.5, 1.3, z) * made_by.smooth(1.25, 1.55, y) * made_by.smooth(4.5, 4.2, y)
     ridge = made_by._beak(p, None).sum(0)
     return band * (1.0 - np.clip(ridge * 1.5, 0.0, 1.0))
+
+
+def _seeing(surf, col):
+    """The generator's own eye laid once on each stalk's flat end: what of `surf` it lies on, and how far (0..1)."""
+    import wear_swatch
+    high = WIDE / (0.5 * (LID[2][1] - LID[2][0]))
+    much = np.zeros(surf.mask.shape)
+    for middle, way in DISCS:
+        way = np.array(way) / np.linalg.norm(way)
+        across = np.cross([0.0, 1.0, 0.0], way)
+        rgb, on = wear_swatch.thrown(surf, (*LID, 0.0), high, middle, across, np.cross(way, across))
+        off = surf.pos - np.array(middle)
+        flat = np.linalg.norm(off - (off @ way)[..., None] * way, axis=-1)
+        here = on * tp.ramp(WIDE, 0.9 * WIDE, flat) * tp.ramp(0.35, 0.6, surf.nrm @ way) * (np.abs(off @ way) < 0.15)
+        col = col + (rgb - col) * here[..., None]
+        much = np.maximum(much, here)
+    return col, much
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -93,4 +118,10 @@ def paint(surf, kit, skin, mod, sk):
     rim[own] = _rim(flat)
     col = col + (LIP[None, None, :] * (0.8 + 0.4 * lum)[..., None] - col) * (0.75 * rim)[..., None]
     col *= (0.8 + 0.26 * surf.ao)[..., None]
+    if 'was' in getattr(surf, 'lod', {}) and made.any():  # (on the worn body the stalks are the generator's own)
+        stalk = np.zeros(m.shape, bool)
+        stalk[made] = kinds == 'stalk'
+        col[stalk] = theirs[kinds == 'stalk']
+        col, _ = _seeing(surf, col)
+        glow = np.zeros(m.shape)
     return np.clip(col, 0, 1) * m[..., None], glow * m

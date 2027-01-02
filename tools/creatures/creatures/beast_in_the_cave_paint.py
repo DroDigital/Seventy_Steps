@@ -4,6 +4,9 @@ sheet's words ("snow-white skin ... long white hair falling over the shoulders .
 Tripo's baked highlights are drawn in, so the white reads by lantern and not as a lamp; the sheet's two whites are parted, the hair a
 cold blue-white and the skin a warmer one, with a shadow under the locks where they lie on the shoulders; the eyes are kept black
 and without iris; the wrap at the hips is left as Tripo made it, matte.
+
+Since 2026-12-28 it wears the generator's own picture (mends/beast_in_the_cave.py), highlights and all, and of this page nothing is
+seen: it is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

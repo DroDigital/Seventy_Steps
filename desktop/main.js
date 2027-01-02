@@ -16,7 +16,7 @@
  */
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, protocol, screen, shell, utilityProcess } from 'electron';
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -36,7 +36,7 @@ const DEV = process.argv.includes('--dev');
 const SMOKE = process.argv.includes('--smoke-test'); // starts, reaches the title, reports, quits: a packed build's own check
 const SMOKE_UNTIL = Number(process.env.SMOKE_UNTIL) || Date.now() + 150_000; // when a smoke test gives up waiting for its title (tools/smoke_packaged.mjs sets it, a little before it would end the game: under Rosetta this line alone is reached after a minute and a half)
 const SMOKE_HOLD = Number(process.env.SMOKE_HOLD) || 0; // seconds it stays open before it says how it did (past the first look for controllers, say: padRescan.js)
-const URL_TO_OPEN = DEV ? 'http://localhost:5173/' : `${ORIGIN}/`;
+const URL_TO_OPEN = DEV ? 'http://localhost:5173/' : `${ORIGIN}/${SMOKE ? '?steps' : ''}`; // (a check hears what the page is at: src/ui/ready.ts)
 const GAME_PAGE = 'https://digitaldro.itch.io/seventy-steps'; // the one page the game may open (src/data/links.ts says the same; tests/demo.test.ts)
 const PADS = 'Seventy Steps controllers'; // the controllers' worker, as the system's list of processes names it
 const canImportAutomobileDlc = importOffered({ channel: channel(), edition: edition(), steamDlcId: automobileDlcAppId() }); // itch.io, or a build Steam cannot vouch for the car in
@@ -293,7 +293,8 @@ ipcMain.handle('desktop:pads-get', () => pads); // a page loaded (or reloaded) a
  * On a Mac, also that the game alone stands in the Dock (dock.js), asked from when the worker has started to the end: an icon seen once is a no. `helper` says what the worker costs: how often it wakes in a second (it reads the pads every 8 ms:
  * padWorker.js) and its share of the whole machine, in the last second.
  * The page is asked, and a picture of the window taken, each on its own and never twice at once: with no graphics card a picture may be a minute in coming. The answer is given by SMOKE_UNTIL whatever either is waiting for, and says when each last
- * came; if it is a no, the last picture is kept at SMOKE_PICTURE.
+ * came; if it is a no, the last picture is kept at SMOKE_PICTURE. What the page was at is told as well, when it is a no or Chromium's own log was asked for; and on a Mac, if it is a no, what the page's thread was doing then (`sample`): a page that
+ * is held by one long step answers nothing (2027-01-02: the menu stood there, and was asked for in vain for eight minutes).
  */
 function smoke(win) {
   const needs = (process.env.SMOKE_REQUIRE ?? '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -305,6 +306,9 @@ function smoke(win) {
   let picture = null;
   let title = false; // whether the line's letters were in the last picture
   let drawnBy = ''; // the graphics card, or what stands in for one
+  /** @type {string[]} */
+  const steps = []; // the second, and what the page said then
+  win.webContents.on('console-message', ({ message }) => void (message.startsWith('step: ') && steps.push(`${seconds()} ${message.slice(6)}`)));
   const at = { page: 0, menu: 0, picture: 0, pictures: 0 }; // the seconds at which the page last answered, "New game" first stood and the last picture came, and how many have come
   /** @type {{ game: string, helper: string, strays: number[] } | null} */
   let dock = null; // macOS: how the game and the controllers' worker are known to it, and whatever else of the game's has stood in the Dock
@@ -356,8 +360,18 @@ function smoke(win) {
     ].filter(Boolean);
     if (missing.length && picture && process.env.SMOKE_PICTURE) writeFileSync(process.env.SMOKE_PICTURE, picture.resize({ width: 480 }).toJPEG(60));
     console.log(`${missing.length ? 'SMOKE FAIL' : 'SMOKE OK'} ${JSON.stringify(report)}${missing.length ? ` :: ${missing.join('; ')}` : ''}`);
+    if (missing.length || process.env.ELECTRON_ENABLE_LOGGING) console.log(`what the page was at, by the second: ${steps.join(' · ')}`);
+    if (missing.length && process.platform === 'darwin') console.log(pageThread(win.webContents.getOSProcessId()));
     app.exit(missing.length ? 1 : 0);
   }, 1000);
+}
+
+/** macOS: what the page's own thread was doing for the next two seconds, as `sample` tells it. */
+function pageThread(pid) {
+  const { stdout } = spawnSync('/usr/bin/sample', [String(pid), '2'], { encoding: 'utf8', maxBuffer: 1 << 26, timeout: 60_000 });
+  const lines = (stdout ?? '').split('\n');
+  const at = lines.findIndex((l) => l.includes('CrRendererMain'));
+  return at < 0 ? 'what its thread was doing could not be read' : lines.slice(at, at + 70).join('\n');
 }
 
 /** The menu bar: none in a release on Windows and Linux (it held developer tools); on macOS the app menu a Mac needs (About, Hide, Quit) and full screen. */

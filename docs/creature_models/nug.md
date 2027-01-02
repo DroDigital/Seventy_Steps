@@ -1,6 +1,6 @@
 # 48. Nug
 
-[Phase 15 attack review](../CREATURE_REVIEWS.md#48-nug) · `nug` · great old one · design for review
+[Phase 15 attack review](../CREATURE_REVIEWS.md#48-nug) · `nug` · great old one · built (Phase 15d, 2026-12-21)
 
 In [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx) “The ceremonies of Nug and Yeb sickened him
 especially” and Zamacona withheld a description. This is evidence for the cult, with no anatomical detail to override
@@ -42,7 +42,8 @@ cannot explain the current forelimbs, maw or double pound.
 
 On the 1024 px page group the pink-ivory skin into large folds. The deep red cleft needs a dark lip
 on either side so it still reads during the burst. Keep the pale knuckles distinct against the belly in
-the first pound. Fit the eyes, mobile lips and feelers separately. Check the underside during the roll.
+the first pound. Fit the eyes, mobile lips and feelers separately. Check the underside during the roll. (The plan; what it wears is
+told in the last section.)
 
 Draft Tripo prompt for the trunk and supports
 
@@ -92,7 +93,7 @@ word above (docs/DECISIONS.md).
 
 Text to model, family `hd`, `v3.5-20261108`, textured, **unrigged** (our own skeleton, the body brought with `tripo_body.py --ahead`),
 our own decimation to 19,000 / 9,000 / 3,600 triangles (a horror's budget raised as Mother Hydra's was, for the twelve chains its
-parts are laid on) on a 1024 px page. Three generations of the five allowed for the body:
+parts are laid on) on a 1024 px page (triangles and page: overtaken by the last section). Three generations of the five allowed for the body:
 
 - `s15-nug-a1-20261221` (task `01a29663-e871-7922-91fc-e729ddfd7766`), the sheet's draft prompt made fuller: a gorilla with a head.
   Set aside.
@@ -165,7 +166,7 @@ the flank in the hold, is still there: weighted as well as it could be (`SOFTEN`
 
 Its stiffness only in small pictures (the clips' frames at 512 px), never in the running game; its fight beside Yeb only by the bot.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
@@ -177,3 +178,27 @@ Of its 8 blows (each phase's taken apart), 6 were quicker than a body of 5.8 m c
 lands on frame 62 (was 47), `nug_pound` lands on frame 45 (was 35), `nug_rumble` lands on frame 39 (was 30).
 
 Heard: flesh clenching before each blow, the breath let out after it, and the weight of him as he rolls and pounds.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`nug`, 2048 px a side), on one sheet of 3840 × 4024: 190 texels to the
+metre where the baked page had 57. The pieces laid on it many times, and the triangles that no cut could put right, 21 % of its surface, wear a picture
+sampled anew from the originals' own colours (`nug_laid.jpg`). Cut along the picture's islands, its three levels have 36,416 / 18,346 / 8,880 triangles (they
+had 19,000 / 9,000 / 3,599); shape, bones, clips and hurt shapes are as they were. The file is 2,919 kB (was 2,443). What no generator made of it, 1 % of its
+surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no
+further than this (`tools/creatures/mends/nug.py`): The wet red lining within its two long slits of a maw is there in the generator's picture, but so dark
+that by moon and lantern both slits stood black. "Preserve the dark red interior": that lining alone is lit, and its red with it, every fold of it as it was;
+the lips, the teeth and the pale hide stay.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The feelers, the hung tentacles and the eye stalks wear their own originals, sampled anew along their chains. They are no longer drawn to the colour of the
+body's hide: the tentacles are rose with dark creases and small black eyes, and leave the ivory-pink body as a darker thing. The dark lip that was painted
+down either side of the cleft, and the flat red over the whole throat, are gone with the old page.
+
+The painter lays only the eyes on the flat ends of the two stalks: the generator's own, lid, white and iris, as it made it on that stalk (`_seeing` in
+`nug_paint.py`, since 2027-01-02). None of it is lit of itself. No eye light is given to it in `src/data/eyeLights.ts`.
+
+Seen and left: each stalk has two eyes, for the one Tripo AI modelled on it looks out of its side and back. That lies in how the stalk was cut and set
+(`nug_tentacles.py`), which left a flat disc ahead, black until now. If the stalks are laid again, turn them so that the modelled eye looks ahead. From straight ahead by moon the two slits of the maw are still dark; the red is seen best from a quarter.

@@ -1,8 +1,8 @@
 # Father Dagon
 
 **Remade on 2026-12-20** (the boss rework programme): a new body, skeleton, page, clips and change of phase. The section
-"Rework" at the end of this sheet is what he is now; what stands between here and there describes the body of 2026-12-07 and is kept
-as its record.
+"Rework" below is what he is now, but for what he wears, which the last section tells; what stands between here and there describes
+the body of 2026-12-07 and is kept as its record.
 
 A colossus, 11 m, fought beside Mother Hydra in the flooded temple of Y'ha-nthlei (systems/seaBosses.ts). Remade on 2026-12-07 at
 the author's word ("The bosses look ridiculous and not even scary, it's a lovecraftian horror soulslike experience after all.....
@@ -19,7 +19,8 @@ grown from clay. Sources: `tools/creatures/creatures/father_dagon.py` (the skele
 monolith, about which it flung its gigantic scaly arms, the while it bowed its hideous head and gave vent to certain measured
 sounds." His features are the carvings': "damnably human in general outline despite webbed hands and feet, shockingly wide and
 flabby lips, glassy, bulging eyes, and other features less pleasant to recall." He and Mother Hydra are the pair the Deep Ones "all
-come from" ("The Shadow over Innsmouth"): kin, so one hide, one wetness, one palette family.
+come from" ("The Shadow over Innsmouth"): kin by their scales, their webs and their wetness. In their look they are two: the author had them look nothing alike (2026-12-20), and where the
+pages of the first bodies were swung to one greyish-green (below), each now wears the picture its own body came with.
 
 | | the tale says | the model does |
 |---|---|---|
@@ -281,8 +282,10 @@ mended by hand (below); the other two stand as generated.
   throat and flanks as he breathes and calls.
 - **The page** is Tripo's own picture carried onto the game's 1024 px page, deepened a little toward a dark sea-olive. The pale
   of the belly, the throat and the teeth is drawn to a sickly yellow-grey and capped: as painted it went white in the game's
-  moonlight, as Mother Hydra's white belly does. The eyes keep their pale and a little light of their own.
-- **Triangles**: 14,000, 6,800 and 3,000 over the three levels (the old body had 20,000, 9,000 and 4,000).
+  moonlight, as Mother Hydra's white belly does. The eyes keep their pale and a little light of their own. (Overtaken by the last
+  section: he wears the picture itself, and its slate grey.)
+- **Triangles**: 14,000, 6,800 and 3,000 over the three levels (the old body had 20,000, 9,000 and 4,000), before the cutting the last
+  section tells of.
 
 ### Two phases, one body
 
@@ -357,7 +360,7 @@ low), not by ear.
 - **No shared build tool changed.** The two carriages, the hand facing and the stepping are in his own files.
 - **One test's list**: `tests/modelMorphs.test.ts` names the bodies that change shape; his name is added to it.
 
-### The build's numbers (2026-12-20)
+### The build's numbers (2026-12-20; the bytes, the triangles and the page overtaken by the last section)
 
 - `public/creatures/models/father_dagon.s7m`: 2,199,128 bytes; 23,800 triangles over three levels (14,000, 6,800, 3,000); 34 bones;
   35 clips; a 1024 px page; 10.99 m tall in his 11.00 m capsule.
@@ -374,7 +377,7 @@ low), not by ear.
 - **Whether the gills should be on the ribs** as the design said. They are at the head's sides, where Tripo put them; Mother
   Hydra's red frills are at her neck, so the two are nearer each other there than the design meant.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -388,3 +391,24 @@ Of its 10 blows (each phase's taken apart), 9 were quicker than a body of 11 m c
 
 Heard: the sea he carries: water pouring off him as he rises, his wading stride, the deep breath, the arms heard coming, and wet
 hands of many tons on the ground.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`father_dagon`, 2048 px a side), on one sheet of 2048 × 2744: 104
+texels to the metre where the baked page had 36. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the
+original's own colours (`father_dagon_laid.jpg`). Cut along the picture's islands, its three levels have 25,510 / 16,582 / 10,021 triangles (they had 14,000 /
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,512 kB (was 2,211). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/father_dagon.py`): “glassy, bulging eyes” (Dagon): two balls of one pale glass; the one on his right lay
+in the shade the generator painted into the picture. “Vast, Polyphemus-like, and loathsome”: his belly came the yellow of butter on a slate-grey hide, and is
+brought more than half of the way to the sickly pale grey of what lies where no light comes; its own light and dark stand as they were.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing on him is painted by code now. The sea-olive that `father_dagon_paint.py` drew his hide toward, and the cap it held the pale of his belly under, went
+with the baked page: his hide is the slate grey Tripo AI gave it, and only the belly is dyed, in the picture. The painter's marks at the eyes are dropped
+(`father_dagon_wear.py`): they had drawn a ring about the one eye and missed the other. The two balls keep the picture's own pale, lit a little of itself, and
+the lids about them are not lit. What flashes on them in the lantern's light is the game's (`src/data/eyeLights.ts`): they shine as a fish's do, and never
+close.
+
+Seen and left: his hide leans to blue beside the greyish-green of the Deep Ones. The tale gives that colour to them and not to him.

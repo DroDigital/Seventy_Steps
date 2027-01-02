@@ -1,0 +1,16 @@
+# z_a notes
+- deep_one/eldritch: cause of (a): the mend itself greened the right gills (its red test needed strength 0.03-0.05; the right ones are dark, 0.03) plus the back fronds. Now gills by place (y, z, |x|) + hue at low strength; right ones light x1.25, dyed to left's red. (b) flap of neck skin (pale blue as generated) was half in the 'belly' mask: now neck skin, green. Dark sliver = a wear_fit triangle, see after redress.
+- eldritch eyes: smear = generator's knob on the ball standing out past the painter's radius; radius wider in front; one gleam over pupil. Dressed, placed 09:13.
+- dagon_priest: fleck = painter's wet light of the filmed eye, above the real eye: DROPPED, real eyes LIT .45. Also found: the tiara's gold dyed the brow under it: edge now follows its slant.
+- dagon_priest placed 09:17, deep_one placed 09:20. Photographing (shoot1.log).
+- tritons: scales over the hip in _hip (net of 34 round, each coloured by mean of its own tail's picture mirrored under the waist), bare back patch: _back (front scales' net in the back's own light). Dressing (dress_tr.log).
+- gyaa_yothn: hooves grown over with white of the legs, grey toward ground (_feet); bare places filled with two more laps of mane; flecks under LOOSE texels dropped below the edge. Dress: dress_gy.log -> place.sh gyaa_yothn
+- tritons placed 09:27
+- deep_one: sliver = two small triangles (0.5, 1.4 cm2) of the thin flap that wear its dark underside; not cured by redressing; the underside lit in the mend (flap). deep_one.jpg written again 09:35 with wear_retouch (no dressing needed).
+- sheets' last sections set right for all five. gyaa placed 09:30.
+- left: game photographs (shoot1.log: deep_one, eldritch, dagon; shoot2.log: tritons, gyaa), then held7.
+--- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
+- deep_one + eldritch photographed 10:01-10:03, good (gills red both sides, pupils black); released from held7
+- dagon_priest photographed 10:03, no fleck, brow green; released
+- 11:12 tritons: scales thin over 6-9 cm now (OVER), dressed 10:45. gyaa: pelt edge in hanging points (_points, LOCKS), dressed 11:02. shoot3-5 were made without MODELS: void; shoot6 is right
+- 11:57 tritons, gyaa photographed rightly (shoot6), good, released. all five done

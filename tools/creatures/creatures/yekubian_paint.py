@@ -6,6 +6,9 @@ gigantic, pale-grey worm", wet, a little pink where it creases, darker down the 
 purple, the "purple central orifice" deep; the "flexible red spikes" dark red with paler roots; the legs and the arms grey going to black at
 the claws, each arm growing out of the hide at its shoulder; the fan a thin veined grey membrane. Its box is dark polished steel with a
 broken night sky in every plate, each its own, the plate it holds to you a little the brightest. Nothing glows.
+
+Since 2026-12-28 it wears the generator's own pictures (yekubian_wear.py, mends/yekubian.py), the box with its sky too. Of this page only the
+red spikes and the fringe are seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

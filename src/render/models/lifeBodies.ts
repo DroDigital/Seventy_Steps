@@ -86,7 +86,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
   const eyes = createLifeShine(scene, FLOCKS + MOST);
   let now = 0;
 
-  const kindOf = (key: string, model: () => CreatureModel, most: number, tone: number, look: { skin?: string; shade?: number } = {}): Kind => {
+  const kindOf = (key: string, model: () => CreatureModel, most: number, tone: number | undefined, look: { skin?: string; shade?: number } = {}): Kind => {
     let kind = kinds.get(key);
     if (!kind) {
       const m = model();
@@ -100,7 +100,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
   const stillOf = (l: Life, life: LifeModel): Kind | undefined => {
     const own = l.nest.set?.body;
     const fought = own ? loadedModel(own) : undefined;
-    if (own && fought) return kindOf(own, () => fought, MOST, MODEL_TONE_SHARE[own] ?? 1, { skin: getEntity(own)?.model?.skin });
+    if (own && fought) return kindOf(own, () => fought, MOST, MODEL_TONE_SHARE[own], { skin: getEntity(own)?.model?.skin });
     if (l.nest.set?.pose === 'hang' && life.hung) return kindOf(life.hung, () => lifeModel(life.hung!)!, MOST, life.tone, { shade: VAULT_SHADE });
     if (!life.still) return undefined;
     const model = lifeModel(life.still)!;

@@ -6,7 +6,7 @@
  * In the file each lies deflated, a row as what it differs by from the row above it, and is opened once as the model is read.
  */
 import * as THREE from 'three';
-import { still } from '../core/jobs';
+import { turn } from '../core/jobs';
 import type { CreatureModel } from './models/modelFormat';
 
 interface Shelf { at: number; bytes: number }
@@ -23,7 +23,7 @@ const made = new WeakMap<CreatureModel, MountTextures>();
 async function taken(model: CreatureModel, { at, bytes }: Shelf, across: number, rows: number): Promise<Uint8Array> {
   const stream = new Blob([model.slice(at, bytes)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   const page = new Uint8Array(await new Response(stream).arrayBuffer());
-  await still();
+  await turn();
   if (page.length !== across * rows) throw new Error('a page of it is not whole');
   for (let i = across; i < page.length; i++) page[i] += page[i - across]; // (a byte: it goes round)
   return page;
@@ -34,7 +34,7 @@ export async function openMountPages(model: CreatureModel): Promise<void> {
   const maps = model.meta.maps as Maps;
   const { width, height } = maps;
   const [rgb, lean, sheen] = await Promise.all([taken(model, maps.colour, width * 3, height), taken(model, maps.lean, width * 2, height), taken(model, maps.sheen, width / 2, height / 2)]);
-  await still();
+  await turn();
   const colour = new Uint8Array(width * height * 4), form = new Uint8Array(width * height * 4);
   for (let row = 0, from = 0; row < height; row++) {
     const shine = (row >> 1) * (width >> 1);

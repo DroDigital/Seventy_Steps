@@ -1,0 +1,2 @@
+by|zkauba --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fo_zk.png --view 25 --box=-0.35,0.35,0.0,1.0 --h 800
+by|tsathoggua --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fo_ts.png --view 25 --box=-0.6,0.6,0.0,1.0 --h 700

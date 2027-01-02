@@ -1,6 +1,6 @@
 # 68. Cthulhu
 
-[Phase 17 attack review](../CREATURE_REVIEWS.md#68-cthulhu) · `cthulhu` · great old one · built 2026-12-23 (“Built” below), awaiting the author’s look
+[Phase 17 attack review](../CREATURE_REVIEWS.md#68-cthulhu) · `cthulhu` · great old one · built 2026-12-23 (“Built” below)
 
 [The Call of Cthulhu](https://www.hplovecraft.com/writings/texts/fiction/cc.aspx) shows him three times. On the dreamer’s
 clay: “A pulpy, tentacled head surmounted a grotesque and scaly body with rudimentary wings”, giving “simultaneous pictures of
@@ -24,7 +24,7 @@ body was made”).
 | “shining eyes” in a swamp legend; no number | Six small eyes, three on each side, sunk under one heavy brow. Lovecraft’s own drawing of the idol has three on the side he drew (decision 5). Amber with a black bar; lit since 2027-01-01 (docs/EYES.md), as the legend has them, each as far as its lids are open. |
 | “scaly, rubbery-looking”, “somewhat bloated corpulence”; in the flesh “gelatinous”, “sticky”, a “jelly” | A stooping mountain, broad and heavy but not a fat man: drowned hide in slack folds over a barrel of ribs, which shivers after every step and settles late. |
 | Dead and dreaming in a drowned city since before men | He is overgrown: barnacles in crusts on his shoulders and forearms, moss between them, and weed hanging from his arms, his flanks and his back in long torn curtains that swing behind his moves. |
-| “prodigious claws on hind and fore feet”; “flabby claws” | Five long digits on each hand and the claws of four toes on each foot, dark at the root and worn pale at the point. The paw is 9 m across when it is spread. |
+| “prodigious claws on hind and fore feet”; “flabby claws” | Five long digits on each hand and the claws of four toes on each foot, pale horn from root to tip. The paw is 9 m across when it is spread. |
 | “rudimentary wings” on the clay; “long, narrow wings” on the idol; “scaly wings” on another | Rotten bat’s wings, a hooked claw at each wrist. Until 66% they hang folded down his back; then they are opened finger by finger. |
 | The idol squats, its paws on its knees | The idol’s crouch is where every direct blow leaves him while he recovers. |
 
@@ -87,11 +87,11 @@ no shore; in the tale he slides into the sea.
 
 ## Page and paint
 
-34,000 / 20,000 / 14,000 triangles and 244 bones on one page of 2048 px, about 21 texels to the metre (a 1024 px page would
-give a body of 40 m about 12, against 33 on the 14 m Colossus). The brief allows a colossus two pages, but the game draws only
-the first page of a skin; one larger page needed no change to the engine. Grave grey-green hide, darker in the folds and down
-the back; bone-pale barnacles; olive moss and weed; the feelers dark at the root and going to a bruised flesh colour at their
-ends, with pale suckers under them; claws from horn to ivory; wing-skins a rotten plum-brown.
+244 bones. His flesh wears Tripo AI's own picture; what was made in code (feelers, wings, weed, eyes) keeps the page of 2048
+px he was built with, about 21 texels to the metre: the last section has the numbers. Dark sea-green hide, darker in the folds
+and toward the feet, paler on belly and face; bone-pale barnacles; olive moss and weed; the feelers dark at the root and going
+to a bruised flesh colour at their ends, with pale suckers under them; claws of bone-pale horn; wing-skins a rotten
+plum-brown.
 
 ## Reference synthesis (2026-12-21)
 
@@ -158,7 +158,7 @@ covers whose type hides him; pictures posted twice.
   small eyes on you, before it is hauled up again. He is never quite still and never quite one shape. You can walk about
   beneath him. Whatever is done to him, he draws together again.
 
-Draft Tripo prompt for Cthulhu (nothing is generated until the author has decided)
+Draft Tripo prompt for Cthulhu (nothing was generated until the author had decided)
 
 > Cthulhu of H. P. Lovecraft, a loathsome god as big as a mountain, seen whole from the front. A monster of vaguely human
 > outline, bloated and corpulent, standing with the legs apart and a little bent, both huge arms held well away from the body,
@@ -285,7 +285,8 @@ Built and drawn under `?models` and `?spawn=cthulhu`: 34,000 / 20,000 / 14,000 t
 **His body** is Tripo's `a5`, made from the turnaround. Its own blunt root-ends of feelers are cut away (`cthulhu_source.py`), a heavy
 brow and a fold of hide about each of six eyes are joined to it as one skin (`cthulhu_flesh.py`), and laid beside that skin are the
 twelve feelers, the wings, the weed, the balls and lids of the eyes, and the six flaps he bursts into. His hide's page is Tripo's with
-its light and dark drawn apart; the feelers with their suckers, the weed and the eyes are painted here (`cthulhu_paint.py`).
+its light and dark drawn apart; the feelers with their suckers, the weed and the eyes are painted here (`cthulhu_paint.py`). (Since
+2026-12-28 his hide wears Tripo's picture itself, turned from grey to green: the last section.)
 
 **His wings** are read off a picture of one (`w1`): cut out along its torn edge, laid flat, its arm and four fingers' bones laid where
 the picture has them. They fold and open as a bat's do, finger by finger (`cthulhu_fold.py`).
@@ -389,3 +390,27 @@ lands on frame 200 (was 120), `cthulhu_drown_burst` lands on frame 94 (was 22), 
 
 Heard: "slobberingly": the wet drag of him along the ground, the slap of his paws, the feelers' lash, the wings' thump, the
 water he throws aside; his mass is heard under all of it.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cthulhu`, 2048 px a side), on one sheet of 3544 × 2776: 29 texels to
+the metre where the baked page had 22. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the original's own
+colours (`cthulhu_laid.jpg`). Cut along the picture's islands, its three levels have 42,920 / 26,482 / 19,306 triangles (they had 34,000 / 20,000 / 14,000);
+shape, bones, clips and hurt shapes are as they were. The file is 9,605 kB (was 10,181). What no generator made of it, 56 % of its surface, keeps the page its
+painter had made for it, at its old grain. Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/cthulhu.py`): “the green, sticky spawn of the stars”, “its gelatinous green immensity” (The Call of Cthulhu): it came grey, and dull.
+The generator's two tones stay two, a paler green on belly and face and a darker on the hide, and the broken lights on them are let up. What the sea has grown
+on him is none of his hide: olive moss on shoulders and forearms and bone-pale barnacles (his sheet), these a little lighter: broken lights on the dark of
+him; and the “prodigious claws” are horn from root to tip.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+**What keeps the old page.** More than half of his surface is not the generator's: the wings, the feelers, the weed, the eyes with their lids and the flaps he
+bursts into. It is not painted anew, as is said above of every such surface: it keeps the page he was built with, at its old grain, so these parts are coarser
+than his hide (`wear_kept.py`, `KEPT` in `cthulhu_wear.py`). His painter cannot be run again, for his wings are read off a picture (`w1`) that is not kept with
+the repository. Whoever wants them finer must first bring that picture back: its node and its generation stand in "How the body was made".
+
+That page had his hide grey. What of it is his hide (the lids, the outside of the flaps, the feelers where they leave his face, the flesh close about each eye)
+is turned as green as the picture is (`greened` in `mends/cthulhu.py`). The weed, the wings and the feelers' lower ends keep their colours (`MATCHED`). On the
+picture itself the slits the generator had painted for eyes are taken out, and it is darker about each place, for his six eyes are balls set in there.

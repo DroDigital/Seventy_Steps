@@ -4,6 +4,9 @@ The gug's page (docs/creature_models/gug.md): the textures Tripo AI painted on t
 grey-pink, the bare skin about the eyes a dark grey, the slit's inside a dark wet red. Where the ape's head was cut away there was no fur to
 find: there the back's own is laid. The talons are horn-yellow, darker at their roots, the fangs a dirtier yellow, the eyes a wet pink with
 a black pupil. The stone is painted here: grey rock, pale lichen at its crown, dark earth on its foot. Nothing glows.
+
+Since 2026-12-28 it wears the generator's own pictures (gug_wear.py, mends/gug.py). Of this page only the eyes, with the dark skin about
+them, and the stone are seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -105,6 +108,23 @@ def _dense(shells, k=10):
     return np.concatenate(out), np.concatenate(along)
 
 
+def _rock(q, noise):
+    """The stone of the circles they reared, at points of its own measure: weathered grey rock, cloudy in the large and grained in the small, pitted and cracked,
+    with crusts of pale lichen that thin out down from its crown, and the earth it stood in on its foot. `noise`: (how wide its clouds are in metres, which)."""
+    down = q[:, 1] / gug_stone.LONG + 0.5  # 0 its crown, 1 its foot
+    grain = 0.34 * noise(0.45, 31) + 0.28 * noise(0.16, 32) + 0.22 * noise(0.06, 33) + 0.16 * noise(0.022, 34)
+    out = ROCK * np.clip(0.95 + 2.2 * (grain - 0.5), 0.35, 1.75)[:, None]
+    out *= 1.0 - 0.55 * tp.ramp(0.30, 0.18, noise(0.05, 35))[:, None]  # its pits
+    bent = q[:, 0] * 0.8 + q[:, 1] * 0.45 + 0.30 * noise(0.60, 36) + 0.07 * noise(0.12, 37)
+    split = np.abs((bent / 0.42) % 1.0 - 0.5) * 0.42
+    out *= 1.0 - 0.60 * (tp.ramp(0.012, 0.003, split) * tp.ramp(0.46, 0.58, noise(0.30, 38)))[:, None]  # its cracks: long, aslant, and broken off
+    crust = 0.55 * noise(0.20, 39) + 0.30 * noise(0.07, 40) + 0.15 * noise(0.025, 41)
+    pale = tp.ramp(0.52, 0.60, crust + 0.16 * tp.ramp(0.60, 0.0, down) - 0.11)
+    out = out + (LICHEN * (0.72 + 0.56 * noise(0.03, 42))[:, None] - out) * (0.80 * pale)[:, None]
+    earth = tp.ramp(0.62, 0.80, down + 0.16 * (noise(0.18, 43) - 0.5) + 0.08 * (noise(0.05, 44) - 0.5))
+    return out + (EARTH * (0.65 + 0.75 * noise(0.05, 45))[:, None] - out) * (0.92 * earth)[:, None]
+
+
 def paint(surf, kit, how, mod, sk):
     m, p = surf.mask, surf.pos
     names = np.array(sk.names)
@@ -183,14 +203,7 @@ def paint(surf, kit, how, mod, sk):
         col[on] = out
     # the stone
     if stone.any():
-        q = gug_stone.own(p[stone])
-        down = q[:, 1] / gug_stone.LONG + 0.5  # 0 its crown, 1 its foot
-        grain = 0.86 + 0.16 * np.sin(23 * q[:, 0] + 7 * np.sin(9 * q[:, 1])) + 0.10 * np.sin(31 * q[:, 1] + 12 * q[:, 2])
-        out = ROCK * grain[:, None]
-        pale = tp.ramp(0.45, 0.05, down) * (0.5 + 0.5 * np.sin(17 * q[:, 0] + 11 * q[:, 1]))
-        out = out + (LICHEN - out) * (0.75 * np.clip(pale, 0, 1))[:, None]
-        out = out + (EARTH - out) * (0.92 * tp.ramp(0.60, 0.80, down + 0.05 * np.sin(14 * q[:, 0])))[:, None]
-        col[stone] = out
+        col[stone] = _rock(gug_stone.own(p[stone]), lambda wide, seed: kit.noise(1.0 / wide, seed=seed)[stone])
     lit = 0.80 + 0.25 * surf.ao
     col *= lit[..., None]
     return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)

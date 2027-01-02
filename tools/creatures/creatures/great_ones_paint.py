@@ -3,6 +3,10 @@ The Great One's page (docs/creature_models/great_ones.md). Tripo's own textures 
 was drawn from, and brought to one god's colours: a skin of "carved and polished" stone, pale grey with a warm cast; a gown and a mantle of
 pale vapour with dusk in their folds (the sprite's violet-grey), a faint dull gold at its hem, its neck and its girdle; an ochre sash (the
 sprite's); long dark hair; the crown and the halo's ring old gold with no light of their own; the long narrow eyes dark.
+
+Since 2026-12-28 it wears the generator's own pictures (great_ones_wear.py), and what makes one god of them is done there
+(mends/great_ones.py). Of this page only the inside of the mouth is seen; the rest is only what build.py lays on the undressed model, and
+wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -32,6 +36,7 @@ GOWN = (np.array([0.130, 0.115, 0.150]), np.array([0.445, 0.428, 0.432]))  # in 
 DUSK = (np.array([0.075, 0.062, 0.098]), np.array([0.290, 0.258, 0.310]))  # and the same at its hem: it darkens downward like a cloud's foot
 MANTLE = (np.array([0.165, 0.158, 0.205]), np.array([0.520, 0.518, 0.538]))
 SASH = (np.array([0.145, 0.086, 0.044]), np.array([0.450, 0.305, 0.140]))
+UNDER = np.array([0.533, 0.478, 0.486])  # her legs within the gown
 LINEN = (np.array([0.150, 0.132, 0.125]), np.array([0.430, 0.398, 0.360]))  # the wrapped shins
 GOLD = (np.array([0.125, 0.092, 0.048]), np.array([0.430, 0.335, 0.175]))
 HAIR = (np.array([0.020, 0.018, 0.022]), np.array([0.150, 0.132, 0.130]))
@@ -282,7 +287,9 @@ def _leg(p, told, ao, grain):
     wound = smooth(0.545, 0.575, p[:, 1]) * smooth(1.22, 1.18, p[:, 1])
     skin = _stone(told, lum, ao, grain, np.maximum(_about(p, lum, 0.10), 0.2))
     linen = _between(LINEN, _ranked(lum)) * (0.75 + 0.25 * ao)[:, None]
-    return skin + (linen - skin) * wound[:, None]
+    out = skin + (linen - skin) * wound[:, None]
+    hidden = smooth(1.10, 1.22, p[:, 1])[:, None]  # (a knee that the gown's folds let through is of the gown's colour there, mends/great_ones.py)
+    return out + (UNDER * (0.85 + 0.15 * ao)[:, None] - out) * hidden
 
 
 def _cloth(name, p, told, ao):

@@ -4,6 +4,10 @@ Azathoth's page (docs/creature_models/azathoth.md, Phase 20d): the colours Tripo
 brightness. What the tale asks beyond that is laid over: the orange heat is drawn out of the domes ("black Azathoth"), the insides of his mouths are a
 dead violet going to nothing, and far in are teeth, rows of them, too many, of which nothing is seen till the mouths stand wide. No eye, no star, and
 nothing on the page glows (the whirl is the game's: src/render/shaders/whirl.ts).
+
+Since 2026-12-28 he wears the generator's own pictures (azathoth_wear.py, mends/azathoth.py), and the teeth are painted into the mouth's. Of this page
+only what is swallowed down in his throats is seen (azathoth_throats.py); the rest is only what build.py lays on the undressed model, and wear.py
+takes off again.
 """
 
 from __future__ import annotations
@@ -17,7 +21,10 @@ import azathoth_pieces as pieces
 import azathoth_rig as rig_
 import azathoth_whole as whole
 import mesh_ops
+import tripo
+import wear_sheet
 from azathoth_pieces import smooth
+from azathoth_throats import swallowed
 from shells import STAYS, coloured
 
 
@@ -112,15 +119,15 @@ def _mouth(raw, faced, ao, n):
     return np.where((inside > 0.5)[:, None], wall, _over(out, wall, inside))
 
 
-def _swallowed(P):
-    """How far a point of him lies within one of his mouths, behind its lips: what shows down there is dark, whatever it is."""
-    out = np.zeros(len(P))
-    for k in range(len(rig_.MOUTHS)):
-        at, m, big = rig_.mouth_frame(k)
-        x, y, z = ((P - at) @ m.T / big + [0.0, 0.5, 0.0]).T
-        ring = np.hypot(x / 0.30, (y - 0.56) / 0.34)
-        out = np.maximum(out, smooth(1.15, 0.80, ring) * smooth(0.22, 0.10, z) * smooth(-1.2, -0.9, z))
-    return out
+_WORN = {}
+
+
+def _as_worn(p, kind, place):
+    """The piece's picture there, in the light he wears it in (mends/azathoth.py), so that the dark comes over it without an edge."""
+    if kind not in _WORN:
+        _WORN[kind] = tripo.Body('azathoth_' + kind, 1.0)
+        _WORN[kind].tex = wear_sheet.original('azathoth_' + kind)
+    return _WORN[kind].colour(_raw(p, kind, place)[0])
 
 
 PAINTS = {'mass': _mass, 'dome': _dome, 'rope': _rope, 'mouth': _mouth}
@@ -135,5 +142,6 @@ def paint(surf, kit, skin, mod, sk):
             more = (surf.nrm[m] @ rig_.mouth_frame(int(name[6:]))[1].T,) if kind == 'mouth' else ()  # (which way it faces, on the piece)
             page[m] = PAINTS[kind](*_raw(surf.pos[m], kind, place), surf.ao[m], *more)
             if kind != 'mouth':
-                page[m] = _over(page[m], THROAT, 0.94 * _swallowed(surf.pos[m]))
+                gone = swallowed(surf.pos[m])
+                page[m] = np.where((gone > 0.4)[:, None], _over(_as_worn(surf.pos[m], kind, place), THROAT, 0.94 * smooth(0.5, 1.0, gone)), page[m])
     return np.clip(page, 0.0, 1.0), np.zeros(surf.mask.shape)

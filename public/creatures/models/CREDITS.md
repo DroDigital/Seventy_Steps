@@ -1,10 +1,12 @@
 # The creatures' models: sources
 
-Every creature model under this folder is made by code in `tools/creatures/` (docs/CREATURE_MODELS.md): its body from clay
-described in its own file, its texture from the author's painted frames, free surface scans and detail made in code, its clips
-keyed by hand in code. No model, part or motion of another's work is in any of them. What is taken from the web is listed
-here, with its licence as read on its own page the day it was fetched (docs/CREATURE_MODELS.md §5: CC0 or CC BY only). The raw
-downloads are fetched by `tools/creatures/fetch.py` into a work folder and never committed.
+Every creature model under this folder is put together by code in `tools/creatures/` (docs/CREATURE_MODELS.md). Most bodies, and
+the pictures they wear, were generated with Tripo AI on the author's account from this repository's own prompts ("Generated with
+Tripo AI" and "Their pictures", below); the others are clay described in their own files. The cutting and joining, the skeletons,
+the weights and the clips, keyed by hand in code, are this repository's. No model, part or motion of another's work is in any of
+them. What is taken from the web is listed here, with its licence as read on its own page the day it was fetched
+(docs/CREATURE_MODELS.md §5: CC0 or CC BY only). The raw downloads are fetched by `tools/creatures/fetch.py` into a work folder and
+never committed.
 
 | source | author | licence | fetched | used in | what is taken, and what was changed |
 |---|---|---|---|---|---|
@@ -18,9 +20,8 @@ Universal License"; no credit is required). The author's painted frames (public/
 
 ## Generated with Tripo AI (2026-12-07)
 
-Since 2026-12-24 the models docs/DECISIONS.md names as kept that day ("The highlights stay"), and the two remodelled then, wear the texture Tripo AI made with
-their pieces, baked onto a smaller page and its painted-in light evened: where an entry below says "repainted" of one of those eighteen, that is what it means
-now. Of every other model it means what it says.
+Since 2026-12-28 each wears the generator's own pictures, unbaked ("Their pictures", at the end). Where an entry says "repainted",
+or "baked" and "evened here", it speaks of the page the model wore before that day.
 
 - `father_dagon.s7m`: body generated with Tripo AI on the author's account from the tale's words (text to model, task
   01a24fc9-8fb2-78fa-9fff-fa416e8de2e0; rigged by Tripo, task 01a24fd3-9d4e-740c-a0a1-c81762063f04). Decimated, re-skeletoned,
@@ -495,3 +496,67 @@ now. Of every other model it means what it says.
   from Hastur's clasp (01a2a06c-5082-74da-95a4-d59d9c579e3e), the rods and the pen from the Man-Lizard's tube
   (01a29e63-4acf-73ae-9de9-0acf362d56b9); his skeleton, weights, clips, blows and hurt bake made in this repository
   (docs/creature_models/yithian_archivist.md).
+
+## Their pictures (2026-12-28)
+
+Since that day a creature with a body made by Tripo AI wears the very picture the generator made with it (2048 px a side), on
+its own unwrap, not baked and not painted over: `public/creatures/textures/<body>.jpg` is the downloaded file's picture, byte
+for byte, or, where nobody could see all of it, the same made smaller (`<body>_<side>.jpg`). Which picture belongs to which
+model stands in the model's own file and in its sheet (docs/creature_models). The tasks they come from are the ones given with
+the bodies above. "Repainted", where an entry says it, is what was done to the page it wore before. Not the generator's to the
+byte are:
+
+- **mended, on the generator's own picture** (159 of the 219, and 11 pictures that are one of them taken once more in another
+  colour), only where it went against the tale or where the pieces of one body did not agree, by a script that turns a hue,
+  balances a light or lays the picture's own matter over a place, never by a brush (`tools/creatures/mends/`, each with the
+  words it answers to): `ancient_ones`, `ancient_ones_a2`, `ancient_ones_fold`, `ancient_ones_mitre2`, `ancient_ones_sceptre`,
+  `azathoth_dome`, `azathoth_mass`, `azathoth_mouth`, `azathoth_rope`, `beast_in_the_cave`, `being_of_ib`, `being_of_ib_ears`,
+  `being_of_ib_platter`, `black_man`, `bokrug`, `bokrug_fin`, `bokrug_weed`, `cat_from_saturn`, `charles_le_sorcier`,
+  `colossus_feeder`, `colossus_source2`, `colossus_source3`, `cthulhu`, `cthulhu_cultist`, `curwen_pit_thing`,
+  `daemon_pipers_a4`, `daemon_pipers_flute`, `daemon_pipers_paw3`, `dagon_priest`, `deep_one`, `dhole`, `dr_munoz`,
+  `dunwich_body`, `dunwich_rope`, `dunwich_trunk2`, `edward_hutchinson`, `elder_thing`, `elder_thing_a1`, `ephraim_waite`,
+  `eryx_pouch`, `eryx_snout`, `eryx_stump`, `eryx_sword`, `eryx_tentacle`, `father_dagon`, `flying_polyp_boss`, `ghast`,
+  `ghatanothoa`, `ghatanothoa_root`, `ghatanothoa_trunk`, `gnoph_keh`, `gnorri`, `gnorri_fin`, `great_ones`, `great_ones_head`,
+  `great_ones_legs`, `great_ones_mantle`, `great_ones_sash`, `gug`, `gug_arm`, `gug_head`, `gyaa_yothn`, `hastur_clasp`,
+  `hastur_face`, `hastur_hand`, `hastur_robe`, `hastur_sleeve`, `hastur_strip`, `high_priest_eldritch`, `innsmouth_hybrid`,
+  `joseph_curwen`, `kaman`, `keziah_mason`, `kn_yan_dweller`, `lilith`, `lilith_horn`, `lilith_wing`, `man_of_leng`,
+  `martense_degenerate`, `martins_beach_horror`, `medusa_gorgon`, `mi_go`, `moon_beast`, `mother_hydra_neck`,
+  `mother_hydra_tendril`, `mother_hydra_torso`, `nasht`, `night_gaunt`, `nodens`, `nodens_lock`, `nug`, `nyarlathotep_arm`,
+  `nyarlathotep_arm_brown`, `nyarlathotep_arm_dark`, `nyarlathotep_arm_old`, `nyarlathotep_arm_young`, `nyarlathotep_crown`,
+  `nyarlathotep_robe2`, `other_gods`, `other_gods_arm`, `other_gods_paw`, `pickman`, `pshent2`, `rhan_claw`, `rhan_head`,
+  `rhan_hide`, `rhan_limb`, `rhan_lock`, `rhan_tegoth`, `serpent_man`, `serpent_man_eldritch`, `shantak`, `shoggoth`,
+  `shoggoth_boss`, `shoggoth_boss_tentacle`, `shub_niggurath`, `shub_niggurath_horn`, `shub_niggurath_leg`,
+  `shub_niggurath_mouth`, `shub_niggurath_rope`, `simon_orne`, `star_spawn`, `star_spawn_arm`, `terrible_old_man`, `the_hound`,
+  `the_outsider`, `thousand_young`, `tritons`, `tsathoggua`, `tsathoggua_ear`, `umr_body_a4`, `umr_fold_p1`, `umr_sphere_p1`,
+  `venusian_man_lizard`, `wamp`, `wamp_leg`, `whisperer`, `wilbur_whateley`, `wilbur_whateley_leg`, `wilbur_whateley_trunk`,
+  `yeb`, `yeb_tendril`, `yekubian`, `yekubian_arm`, `yekubian_box`, `yithian_case`, `yithian_claw`, `yithian_cone`,
+  `yithian_feeler`, `yithian_limb3`, `yithian_mirror`, `yithian_pen`, `yithian_weapon`, `yithian_wheel`, `ym_bhi`,
+  `zann_boards`, `zann_curtain`, `zann_frame`, `zann_man`, `zann_sheet`, `zkauba_arm`, `zkauba_clock`, `zkauba_clothes`,
+  `zkauba_head`, `zkauba_hidden`, `zkauba_key`, `zkauba_mitten`, `zkauba_snout`, `zkauba_trunk`, `zoog`;
+- **sampled a second time from the originals' own colours**, for pieces that are laid on a body many times over
+  (`<id>_laid.jpg`): `albino_penguin`, `ancient_ones`, `azathoth`, `beast_in_the_cave`, `being_of_ib`, `black_man`, `bokrug`,
+  `cat_from_saturn`, `cats_of_ulthar`, `charles_le_sorcier`, `colossus_pyramids`, `cthulhu`, `cthulhu_cultist`,
+  `curwen_pit_thing`, `daemon_pipers`, `dagon_priest`, `deep_one`, `deep_one_eldritch`, `dhole`, `dr_munoz`, `dunwich_horror`,
+  `edward_hutchinson`, `elder_thing`, `ephraim_waite`, `exham_troglodyte`, `father_dagon`, `flying_polyp`, `flying_polyp_boss`,
+  `ghast`, `ghatanothoa`, `ghoul`, `gnoph_keh`, `gnorri`, `great_ones`, `gug`, `gyaa_yothn`, `hastur`, `high_priest`,
+  `high_priest_eldritch`, `hybrid_mummy`, `hypnos`, `innsmouth_hybrid`, `joseph_curwen`, `keziah_mason`, `kn_yan_dweller`,
+  `lilith`, `man_of_leng`, `martense_degenerate`, `martins_beach_horror`, `medusa_gorgon`, `mi_go`, `moon_beast`,
+  `mother_hydra`, `nameless_city_reptile`, `nasht_kaman_thah`, `night_gaunt`, `nodens`, `nug`, `nyarlathotep`,
+  `nyarlathotep_eldritch`, `other_gods`, `pickman`, `reanimated_corpse`, `rhan_tegoth`, `serpent_man`, `serpent_man_eldritch`,
+  `shantak`, `shoggoth`, `shoggoth_boss`, `shub_niggurath`, `simon_orne`, `star_spawn`, `terrible_old_man`, `the_hound`,
+  `the_outsider`, `thousand_young`, `tritons`, `tsathoggua`, `umr_at_tawil`, `venusian_man_lizard`, `wamp`, `whisperer`,
+  `whisperer_eldritch`, `wilbur_whateley`, `winged_hybrid`, `yeb`, `yekubian`, `yig`, `yithian`, `yithian_archivist`, `ym_bhi`,
+  `zann_window_thing`, `zkauba`, `zkauba_eldritch`, `zoog`;
+- **painted by this repository** for the bodies built in code, in matter cut from the pictures of other creatures here
+  (`<id>_painted.jpg`, `tools/creatures/wear_swatch.py`): `being_from_beyond`, `brown_jenkin`, `child_of_yig`, `formless_spawn`,
+  `haunter_of_the_dark`, `rat_swarm`, `shunned_house_entity`, `the_unnamable`;
+- **taken once more in another colour**, for another part of the same cloth, skin or metal: `great_ones_sash` (of
+  `great_ones_mantle`), `nyarlathotep_arm_brown` (of `nyarlathotep_arm`), `nyarlathotep_arm_dark` (of `nyarlathotep_arm`),
+  `nyarlathotep_arm_old` (of `nyarlathotep_arm`), `nyarlathotep_arm_young` (of `nyarlathotep_arm`), `yithian_case` (of
+  `yekubian_box`), `yithian_mirror` (of `hastur_clasp`), `yithian_wheel` (of `hastur_clasp`), `zkauba_hidden` (of
+  `zkauba_head`);
+- **a second skin** made from the first (`<body>_<skin>.jpg`): `ephraim_waite_eldritch`, `ephraim_waite_laid_eldritch`,
+  `ghoul_eldritch`, `ghoul_laid_eldritch`, `hypnos_head_1408_white`, `hypnos_laid_white`, `innsmouth_hybrid_eldritch`,
+  `innsmouth_hybrid_laid_eldritch`, `mi_go_eldritch`, `mi_go_laid_eldritch`, `mi_go_wings_eldritch`, `umr_body_a4_gazing`;
+- **what no generator made of a body** (a knife, a rope, a flute, an eye set in): painted by the creature's own painter, in
+  small patches inside its model file, in the colours of what it joins.

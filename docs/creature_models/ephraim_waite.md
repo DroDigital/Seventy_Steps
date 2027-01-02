@@ -35,10 +35,10 @@ black silk muffler concealed the face." "What they finally found inside Edward's
 | whose body | Asenath's while he wore it | "a stern grey-green man in a long jacket and trousers" | Asenath's: the painted man is set aside (Ephraim's old body, dead before the tale begins) |
 | her size | "smallish" | a man | about 1.6 m, in the 1.8 m capsule as it stands |
 | her face | "dark", "over-protuberant eyes", "premature crow's-feet", "aged tremendously" | stern | a dark-haired woman under thirty who looks past forty: hard, set, the firm mouth, crow's-feet; the eyes over-protuberant |
-| her eyes | "Ephraim's soul glaring out of that she-devil's eyes"; "blazing vision" | | wide and blazing; a faint pale light in them, as the sprite's eyes glint |
-| her blood | "that female shell that wasn't even quite human" | grey-green skin | a greyish cast to the skin: the Innsmouth look at its first stage, no more |
+| her eyes | "Ephraim's soul glaring out of that she-devil's eyes"; "blazing vision" | | wide and blazing: the whites and a light in each iris lit of themselves, and since 2027-01-01 a pale burning light seen from afar (docs/EYES.md) |
+| her blood | "that female shell that wasn't even quite human" | grey-green skin | little red in the skin: the Innsmouth look at its first stage, no more |
 | what she wears | (nothing named while alive) "one of Edward's overcoats" at the end | "a long jacket and trousers" | a plain dark dress of the 1930s under a long dark man's overcoat too big for her, the sleeves turned back |
-| her eldritch skin | "liquescent horror"; "Asenath's rotting carcass" | "stooped, green-skinned corpse-like man in a dark green suit" | the same body as it truly is: rotting, darkened, sunken, in the same coat |
+| her eldritch skin | "liquescent horror"; "Asenath's rotting carcass" | "stooped, green-skinned corpse-like man in a dark green suit" | the same body as it truly is: rotting, mottled, sunken, in the same coat, soaked at the hem and the cuffs |
 
 ## Sheet
 
@@ -130,6 +130,9 @@ weights the skin's. Two Tripo tasks in all.
    with a grey-green sheen in streaks (`soaked`); the same light in the eyes.
 7. **Her colour is her page's** (`OWN_MATTER`, as the other Tripo bodies).
 
+Points 3 to 6 are the baked page's and are overtaken by the last section: one eye is still laid over the other, but on the generator's own picture;
+the greenish grey cast is off; the eyes are the generator's, lit; the eldritch skin is made of other matter.
+
 ![her two pages: the base and the eldritch skin (1024 px each, shown at half)](ephraim_waite_page.png)
 
 ## Clips (§8)
@@ -219,7 +222,8 @@ solves it, keeps her legs inside the coat in every clip (`tests/modelDrapeBuilt.
 - **The eyes at play distance** (2026-12-07, Phase 9's fixes): the eyes now carry a pale light of their own (above, How she was made, 5),
   and at five metres, her face in shadow, they are a pale point or two on it; at ten metres an eye (1.7 cm) is under one of the game's
   pixels and shows only where a pixel falls on it. A halo far off (`FAR_READ`, as the Hound's eyes keep to 30 m) would carry it
-  there; I left that, the light being an invention to keep faint.
+  there; I left that, the light being an invention to keep faint. (Overtaken: since 2027-01-01 her eyes burn in the game,
+  `src/data/eyeLights.ts`, docs/EYES.md, for "the same blazing vision", and are seen from far off.)
 - **The eldritch skin** reads in the face and hands, and now at the coat's hem and cuffs (soaked, a grey-green sheen); the rest of
   the coat is dark either way.
 - **Motion** only in strips and still frames: the knock's rhythm (three knocks, the pause, two rakes) is the move's frames from the
@@ -272,7 +276,7 @@ in every clip of her phase and his in every clip of his. `npm run check`: 578 fi
 and as a darker, harder set of it at the fight's distance; and from the three-quarter view, as her hands are drawn down (50 to 60),
 the near hand passes in front of her mouth.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -284,3 +288,29 @@ one ahead of it was over. Her hand is up already when a link begins, so with the
 herself now in all four (`ephraim_waite_knock.py`, `deep`): the hand goes back over the shoulder, the trunk winds away and leans over
 her heels, the knees give, and it all goes out of her through the eight frames before the blow. Made with `reclip.py`; no part touches
 another by more than 0.9 cm.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`ephraim_waite`, 2048 px a side), on one sheet of 2048 × 2128: 958
+texels to the metre where the baked page had 337. For its eldritch skin it wears `ephraim_waite_eldritch` and `ephraim_waite_laid_eldritch` over them. The few
+triangles that no cut could put right, 0.4 % of its surface, wear a picture sampled anew from the original's own colours (`ephraim_waite_laid.jpg`). Cut along
+the picture's islands, its three levels have 21,528 / 9,092 / 4,082 triangles (they had 14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as
+they were. The file is 1,678 kB (was 2,983). Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/ephraim_waite.py`): “old Ephraim's soul glaring out of that she-devil's eyes”, “the same blazing vision” (The Thing on the Doorstep):
+one soul, one glare. Her right eye came a pale milky blue and her left one dark and set: the left one, turned about, is on both, and their whites, which lay
+pink in a painted shade, are lifted out of it, and each iris has caught a light, for the glare is what is seen of her across a dark room. And she came as
+ruddy as a farmer's wife who was never “quite human”: a third of the red is out of her face, her neck and her hands, which came redder still. Every line and
+light of them is as it was.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+On her first skin the painter does nothing of its own: it begins from the generator's picture as it is mended and leaves it so. The pale marks it had laid
+on the eyes blotted them out, and are dropped (`DROPPED` in `ephraim_waite_wear.py`). Lit of themselves are only what is light within each eyeball, the
+whites and the caught light in the iris (`LIT`), not the lids, on both skins alike; over that the game draws its own light (`src/data/eyeLights.ts`,
+`burn`).
+
+Her eldritch skin is the painter's work on the same picture. Her flesh is the small of the ghoul's back laid over her own face's light and dark
+(`wear_swatch.py`), livid where the blood has sunk, with the sockets sunk, the lips black and the whites yellowed; the irises stay, for the same soul looks
+out. Her hair is dull and grey. The wet that has crept from her into the hem, the cuffs and the stockings is the growth on the Exham troglodyte's hump,
+toned to a dull grey-green. So that skin needs those two originals at hand, and must be dressed again when her own mend changes.

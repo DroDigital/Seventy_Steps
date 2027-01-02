@@ -33,7 +33,7 @@ the head is there first. On a killing blow he chips (`gore.ts`: chip, dust), as 
 ## Shots and phases
 
 - `cutscenesDeep.ts` gives 3.2 / 2.8 / 2.4 s. The 0.2 s black fade is a long blink; at 1.6 s the eyes open on the
-  close shot and must read as the tale’s black luminous eyes, without a glow; the 3.6 s motes cross the face; named at
+  close shot and must read as the tale’s black luminous eyes, without a glow (since 2027-01-01 with a cold light in the black: docs/EYES.md); the 3.6 s motes cross the face; named at
   5.7 s.
 - Phase one keeps `time_skip` (“Of the progress of time we kept no record”). At 50% the hair and beard go white (“the
   thinning hair and beard of my friend had become snow-white”) and `camera_warp` joins. No new body: `phase`, below.
@@ -51,7 +51,8 @@ crown. The coat’s cut is not described beyond black.
 
 Use the 1024 px page for the face: the marble-white brow against the dark hair, the wan cheeks, the beard, and the eyes’
 wet black with a hard highlight painted in. Paint the hair twice (raven-grey and snow-white) on one page or two, for the
-phase change (two pages, `base` and `white`). The clothes are flat black with a little grey at the folds.
+phase change (two pages, `base` and `white`). The clothes are flat black with a little grey at the folds. (So it was planned; what he
+wears: the last section.)
 
 ## Reference synthesis (2026-12-22, Phase 16c)
 
@@ -240,7 +241,7 @@ pure white with a glow about it, the eyes, the moustache and the beard lost in i
 light at a fold's edge, so that it parts from the night; the hands `#4f4e4a` to `#706e6a`; the poppies `#54040f`, `#78161f` where they
 take the light, black at the heart; the eyes black, with one wet glint of Tripo's own, and the lids' edges of the marble.
 The second page differs only in the hair, the beard and the brows (`#656564`, lights `#9d9d9c`) and in the lines of his age.
-No glow and no violet.
+No glow and no violet. (These colours are the baked pages'; what he wears now, and his eyes' light: the last section.)
 
 ## Proof (drawn offline from the built model; without the game's light, its marble and its cloth)
 
@@ -259,8 +260,34 @@ of them, and the dark blocks behind are the arena's own.)
 
 ![Hypnos in the running game](hypnos_game.png)
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 The head, the hands and the poppies wore Tripo's own colours already. The coat does now: the black Tripo gave it, a little warm, its
 folds drawn apart as before (it was a neutral black of ours, and stood blue by moon). Each piece is told by its whole connected
 shell now: point by point, the skirt under his fingertips could be taken for the hand and stood bone white.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`hypnos`, `hypnos_head_1408` (1408 px), `hypnos_poppy_256` (256
+px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3456: 841 texels to the metre where the baked page had 297. For his white hair it
+wears `hypnos_head_1408_white` and `hypnos_laid_white` over them. The few triangles that no cut could put right, 3 % of its surface, wear a picture sampled
+anew from the originals' own colours (`hypnos_laid.jpg`). Cut along the pictures' islands, its three levels have 35,808 / 12,454 / 5,860 triangles (they had
+13,792 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 3,785 kB (was 3,478).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+While he sleeps all of him is the generator's as it came, mended nowhere: the marble a good deal lighter than the 0.55 it was held at, which the game's
+light for such a picture now takes care of (`PICTURE_LIGHT`), the locks raven, the poppies dark red, the coat's black with its folds as they were painted.
+The inside of his mouth alone is the painter's. The eyes are black with no light in the picture; the cold light in them is the game's
+(`src/data/eyeLights.ts`, `burn`), and his lids take it with them.
+
+For the hunted man the painter still paints both heads, and what changes from the one to the other is carried over to the original (`wear_skins.py`): hair,
+beard and brows white, the brow and the cheeks creased and sunk. This gives the white hair a picture of its own. Three things of it were set by looking,
+and a change to the one asks for a look at the others. Half of the white goes by the painter's own soft light (`_whitened` in `hypnos_wear.py`), for wholly
+white the locks came as hard as foil and the lantern made one patch of them. The shade between the locks is held up (`_aged` in `hypnos_paint.py`), or he
+is grey from behind, not "snow-white". And the hairs at the edge of brows, beard and hairline are taken in by place (`_fringed`), with the ears, the neck
+and the mouth left out (`_no_hair`): they had stood as a dark fringe about the white.
+
+Seen and left: coarse steps at the beard's edge on his left cheek, which show only from a few centimetres; the white beard lies rather flat on the cheek by
+the lantern.

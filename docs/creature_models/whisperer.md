@@ -132,8 +132,9 @@ shows its side: the hand points where the pulse goes; the lens turns first to th
 
 ## Invented, fitting (the author's rule of 2026-12-07)
 
-1. The gown's colour (a dull old brown), the chair's (a dark worn upholstery), the scarf's yellow.
-2. The clamps' look and place: a thin dark metal rim at the face's edge under the scarf; bands at the wrists under the cuffs.
+1. The gown's colour (a dark grey with a little green in it), the chair's (a worn brown upholstery, its wood a warm brown), the scarf's yellow.
+2. The clamps' look and place: a thin dark metal rim at the face's edge under the scarf; bands at the wrists under the cuffs (since 2026-12-28
+   not seen on him: 12).
 3. The side table (decided 3): a small table at the chair's side, toward the wall; the tale puts the cylinder and its machines on "the
    great centre-table". And the instruments' bodies beyond the tale's words.
 4. Every blow's staging (above), and that its vibration, its odour and its instruments wound at all (the game's): the pulse along the
@@ -151,22 +152,22 @@ shows its side: the hand points where the pulse goes; the lens turns first to th
    machine's sweep drawn as plain light is mine too: the tale gives the lenses, not what they cast.
 
 10. The second body's wings folded close up its back by drawing their span in to a fifth (Tripo spread them wide), and opened again at
-    its fall (a morph, `spread`); the tale gives "vast membranous wings", not how they fold.
+    its fall (a morph, `spread`); the tale gives "vast pairs of dorsal fins or membraneous wings", not how they fold.
 11. The second body has no hood and no yellow scarf (what fell away when the mind saw under them; a scarf with no throat would hang in
     the air).
-12. The clamps painted on the skin (a thin rim at the face's edge, a band where each hand meets its forearm), not shaped.
+12. The clamps painted on the skin (a thin rim at the face's edge, a band where each hand meets its forearm), not shaped. They were on the baked
+    page alone: the generator's picture, which he wears now, has none.
 13. Where its words and needle leave (the game's volleys): the needle from the pointing fingertip, the words from the speech machine
     on the side table.
 
 ## Page and paint
 
-One 1024 px page a body. The face pale and waxen-grey (the tale's "white blur", "corpselike" by a low lamp), its weather-beaten creases
-and the cropped grizzled beard and grey moustache kept dark enough to read by lantern, the eyes glassy, a wet glint and no light of their
-own; the hands the same pale, lean, the knuckles and tendons drawn; the scarf a vivid yellow dulled toward ochre by dust, the one colour;
-the gown a dull old brown, worn pale at the folds' crests; the bandages a soiled off-white; the chair's upholstery dark and worn, its wood
-near black; the cylinder a dull unknown metal (a cold grey with a faint violet cast), the lenses glassy (they take the lantern: decided
-9), the tubes dark. No light of its own anywhere (decided 9). Its realm tone as every model's. The second body's thing: dull pink and
-mauve plates mottled with fungoid ridges, as the Mi-Go's tale-words, on its own page.
+He wears the generator's own picture, the face and hands mended to wax on it (the last section). The face pale and waxen (the tale's "white
+blur", "corpselike" by a low lamp), its weather-beaten creases and the cropped grizzled beard and grey moustache kept dark enough to read by
+lantern, the eyes pale and glassy, with no light of their own; the hands the same pale, lean, the knuckles and tendons drawn; the scarf a vivid
+yellow, the one colour; the gown a dark grey, a little green in it; the bandages a soiled off-white; the chair's upholstery brown and worn, its
+wood a warm brown; the cylinder a dull unknown metal (a cold grey with a faint violet cast), the lenses glassy (they take the lantern: decided
+9), the tubes pale green glass. No light of its own anywhere (decided 9). Its realm tone as every model's.
 
 ## Clips and acts
 
@@ -228,7 +229,8 @@ wings, dragon, clothing, chair, weapon, base, pedestal`
 Why the second is its own and not the Mi-Go's (`mi_go.s7m`): a standard enemy's body and page, clips §8 will not share, and a boss that
 could not be told from its own summons (decided 6).
 
-Generated (2026-12-14): each body took its first try, kept; no second generation of either. Both brought in unrigged, turned to face
+Generated (2026-12-14): each body took its first try, kept; no second generation of either. The first body's task is
+`01a272e7-6bcd-7001-8b8f-092f75debb07` (the second's, of 2026-12-19, stands under "Rework"). Both brought in unrigged, turned to face
 +z (`--ahead=x`: the first import, read with the other axis, faced sideways and was done again from the same download). The first
 body's chair and man split by their colours (the leather and the gown) and its edge; the second's thing fitted into the first's chair
 and gown with its face and hands (`whisperer_eldritch_body.py`), the rest of the man dropped. Each 14,000 / 6,800 / 3,000 triangles
@@ -399,7 +401,32 @@ man's was; the gown, the scarf, the hood, the bandaged feet, the face and the ha
   band; whether a low hover reads as flight, and whether the stoop's climb is fair.
 - Whether the Mi-Go should ever again be seen by a failing mind before the change (it no longer is).
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`whisperer`, 2048 px a side), on one sheet of 3548 × 2272: 632 texels
+to the metre where the baked page had 207. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the original's
+own colours (`whisperer_laid.jpg`). Cut along the picture's islands, its three levels have 22,357 / 10,036 / 4,614 triangles (they had 14,000 / 6,800 /
+3,000); shape, bones, clips and hurt shapes are as they were. The file is 4,493 kB (was 1,904). What no generator made of it, 20 % of its surface, is painted
+by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/whisperer.py`): “the white blur of a man's face and hands”; “damnably abnormal and corpselike”; the narrator hopes they were wax (The
+Whisperer in Darkness). They came a healthy man's, ruddy: pale as wax now, every crease as deep as it was; the grizzled beard, the vivid yellow scarf, the
+gown and the chair as they came.
+
+`whisperer_eldritch` (its eldritch form) wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`whisperer_eldritch`, 2048 px a
+side), on one sheet of 2048 × 2240: 580 texels to the metre where the baked page had 205. The few triangles that no cut could put right, 3 % of its surface,
+wear a picture sampled anew from the original's own colours (`whisperer_eldritch_laid.jpg`). Cut along the picture's islands, its three levels have 23,561 /
+10,928 / 4,984 triangles (they had 14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,852 kB (was 1,948).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+On him the painter's work is the table alone and what stands on it, which the repository's code made. Each piece wears the matter of what is most like it among
+the other creatures' originals: the lens machine the riveted iron and the lens of the Yithians' weapon, the speech machine a viol's belly and the glass bulbs of
+Nyarlathotep's instrument, the disc the face of Zkauba's clock, the cylinder the metal of Hastur's clasp, the table the boards of Zann's shutters, stained dark.
+Those colours are their own and are not brought to the chair's (`MATCHED` in `whisperer_wear.py`). What the painter still has to say of the man (a brown gown, a dusty
+scarf, the clamps at the face's edge and at the wrists) is laid nowhere now. His right eye had come torn into squares and is his left one, turned over. The Mi-Go's picture is as it was made.

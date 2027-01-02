@@ -43,16 +43,20 @@ const FISH: Rgb = [0.78, 0.86, 0.7]; // a fish's eye in a lamp: pale, a breath o
 /** By the creature's sprite key (`id` or `id#variant`), or by its id for every form of it. */
 export const EYE_LIGHTS: Readonly<Record<string, EyeLight | null>> = {
   ghoul: { kind: 'burn', rgb: [0.95, 0.16, 0.07], size: 0.02 }, // "glaring red eyes" (Pickman's Model)
-  the_hound: { kind: 'burn', rgb: [0.42, 1, 0.5], size: 0.02, power: 1.1 }, // "leering and staring sentiently ... with phosphorescent sockets" (The Hound)
+  the_hound: { kind: 'burn', rgb: [0.42, 1, 0.5], size: 0.02, power: 1.1, places: {
+    the_hound: [{ bone: 'head', at: [0.078, 1.251, 0.841] }, { bone: 'head', at: [-0.051, 1.248, 0.847] }], // (its own marks hang before the sockets)
+  } }, // "leering sentiently at me with phosphorescent sockets" (The Hound)
   martense_degenerate: { kind: 'shine', rgb: [0.55, 0.33, 0.12], right: [0.3, 0.55, 0.95], size: 0.018, power: 1.25, own: 0.22 }, // "one eye was blue, the other brown"; "two daemoniac reflections of my expiring lamp ... glowing with a baneful and unmistakable effulgence" (The Lurking Fear)
-  deep_one: { kind: 'shine', rgb: FISH, size: 0.03, power: 0.6, own: 0.5, lidless: true }, // "prodigious bulging eyes that never closed" (The Shadow over Innsmouth)
+  deep_one: { kind: 'shine', rgb: FISH, size: 0.03, power: 0.6, own: 0.5, lidless: true, places: {
+    deep_one: [{ bone: 'head', at: [0.174, 1.798, 0.299] }, { bone: 'head', at: [-0.161, 1.797, 0.301] }], // (its own marks stand on the balls, over the pupils)
+  } }, // "prodigious bulging eyes that never closed" (The Shadow over Innsmouth)
   innsmouth_hybrid: { kind: 'shine', rgb: FISH, size: 0.015, own: 0.12, lidless: true }, // "bulging, watery-blue eyes that seemed never to wink"
   rat_swarm: { kind: 'shine', rgb: [0.95, 0.5, 0.3], size: 0.006, power: 0.8, own: 0 }, // no light of their own (2026-12-04): what a lantern finds of them
   charles_le_sorcier: null, // "twin caves of abysmal blackness" (The Alchemist): nothing lit in them, where his frames have magenta ones in a hood
   black_man: null, // "no trace of expression on his small, regular features" (The Dreams in the Witch House; 2026-12-05)
   ...(__DEMO__ ? {} : {
     gug: { kind: 'burn', rgb: [1, 0.47, 0.52], size: 0.06, power: 1.15, reach: 58 }, // "two pink eyes shone, and the head of the awakened gug sentry, large as a barrel, wobbled into view" (The Dream-Quest of Unknown Kadath)
-    ghast: { kind: 'burn', rgb: [1, 0.46, 0.14], size: 0.022, reach: 52 }, // "there glowed in the gloom ... two yellowish-red eyes" (the same)
+    ghast: { kind: 'burn', rgb: [1, 0.46, 0.14], size: 0.015, power: 1.1, reach: 52 }, // "there glowed in the gloom ... two yellowish-red eyes" (the same)
     zoog: { kind: 'burn', rgb: [1, 0.72, 0.3], size: 0.014, reach: 52, lidless: true }, // "one sees their weird eyes long before one can discern their small, slippery brown outlines" (the same)
     cat_from_saturn: { kind: 'shine', rgb: [0.72, 0.9, 0.42], size: 0.014, own: 0 }, // (a cat's, and no more: the tale gives them no light)
     cats_of_ulthar: { kind: 'shine', rgb: [0.8, 0.88, 0.4], size: 0.011, own: 0 },
@@ -72,18 +76,24 @@ export const EYE_LIGHTS: Readonly<Record<string, EyeLight | null>> = {
       zkauba_eldritch: [{ bone: 'head', at: [0.07, 1.659, 0.155] }, { bone: 'head', at: [-0.07, 1.659, 0.155] }],
     } }, // "night-black, burning, almost irisless eyes" (Through the Gates of the Silver Key), in the mask and in the face under it
     father_dagon: { kind: 'shine', rgb: FISH, size: 0.17, own: 0.3, lidless: true }, // "glassy, bulging eyes" (Dagon)
-    mother_hydra: { kind: 'shine', rgb: FISH, size: 0.14, own: 0.3, lidless: true },
+    mother_hydra: { kind: 'shine', rgb: FISH, size: 0.14, own: 0.3, lidless: true, places: {
+      mother_hydra: [{ bone: 'head', at: [0.39, 8.925, 0.672] }, { bone: 'head', at: [-0.284, 8.925, 0.658] }], // (the mark of her right eye hangs beside her head)
+    } },
     rhan_tegoth: { kind: 'shine', rgb: [0.86, 0.84, 0.6], size: 0.07, own: 0.4, lidless: true, lids: { shapes: ['lid0', 'lid1', 'lid2'] } }, // "three staring, fishy eyes" (The Horror in the Museum)
     terrible_old_man: { kind: 'shine', rgb: [0.95, 0.74, 0.3], size: 0.011, own: 0.3, lidless: true }, // "Mr. Czanek had never before noticed the colour of that man's eyes; now he saw that they were yellow", in the pallid glow of a street-lamp (The Terrible Old Man)
-    the_outsider: { kind: 'shine', rgb: [0.93, 0.9, 0.8], size: 0.012, own: 0.4, lidless: true }, // "the glassy orbs which stared loathsomely into them" (The Outsider)
+    the_outsider: { kind: 'shine', rgb: [0.93, 0.9, 0.8], size: 0.012, own: 0.4, lidless: true, places: {
+      the_outsider: [{ bone: 'head', at: [0.032, 1.641, 0.159] }, { bone: 'head', at: [-0.046, 1.636, 0.158] }], // (its own marks stand over the orbs)
+    } }, // "the glassy orbs which stared loathsomely into them" (The Outsider)
     medusa_gorgon: { kind: 'shine', rgb: [0.86, 0.71, 0.66], size: 0.012, own: 0.4 }, // "the eyes of some unholy forest creature" (Medusa's Coil)
-    dunwich_horror: { kind: 'shine', rgb: [0.95, 0.2, 0.12], size: 0.16, own: 0.3, lidless: true }, // "that face with the red eyes an' crinkly albino hair" (The Dunwich Horror)
+    dunwich_horror: { kind: 'shine', rgb: [0.95, 0.2, 0.12], size: 0.16, own: 0.3, lidless: true, places: {
+      dunwich_horror: [{ bone: 'face', at: [0.43, 7.345, 2.21] }, { bone: 'face', at: [-0.47, 7.27, 2.21] }], // (its own marks hang before them)
+    } }, // "that face with the red eyes an' crinkly albino hair" (The Dunwich Horror)
     shantak: { kind: 'shine', rgb: [0.86, 0.78, 0.5], size: 0.035, own: 0.1 }, // (a horse's, for its head is one's: "heads like a horse's")
-    serpent_man: { kind: 'shine', rgb: [1, 0.72, 0.12], size: 0.015, own: 0.4, lidless: true, places: {
-      serpent_man: [{ bone: 'head', at: [0.063, 1.905, 0.078] }, { bone: 'head', at: [-0.059, 1.905, 0.078] }], // (its own marks stand in its jaw)
-    } },
+    serpent_man: { kind: 'shine', rgb: [1, 0.72, 0.12], size: 0.015, own: 0.4, lidless: true },
     winged_hybrid: { kind: 'shine', rgb: [0.72, 0.72, 0.68], size: 0.02, own: 0.4 },
-    'serpent_man#eldritch': { kind: 'shine', rgb: [1, 0.58, 0.12], size: 0.02, own: 0.4, lidless: true }, // the amber its model's eyes are painted (2026-12-24)
+    'serpent_man#eldritch': { kind: 'shine', rgb: [1, 0.58, 0.12], size: 0.02, own: 0.4, lidless: true, places: {
+      serpent_man_eldritch: [{ bone: 'head', at: [0.11, 1.651, 0.275] }, { bone: 'head', at: [-0.058, 1.644, 0.303] }], // (its own marks stand a little out of the slits of its pupils)
+    } }, // the amber its model's eyes are painted (2026-12-24)
     albino_penguin: null, // "atrophied their eyes to mere useless slits" (At the Mountains of Madness; 2026-12-16)
     gnoph_keh: null, // small deep-set animal eyes under matted fur: no light is told of (2026-12-16)
     nameless_city_reptile: null, // none is told of (The Nameless City; 2026-12-17)

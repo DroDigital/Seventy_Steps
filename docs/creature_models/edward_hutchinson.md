@@ -103,9 +103,9 @@ have been for a beard alone). **Rigged** by Tripo as a biped (key `s10-edward_hu
    cloak to the ground does (Tripo's fell straight to the toes: a stride came through it), raised 3 cm off the ground.
 4. **The hood on a bone of its own** (`hood`, on the head; the dark cloth above the brow and behind the skull, by colour), the sheet's
    `hood` part.
-5. **His pallor and the hood's shadow**: the living pink Tripo gave the hands and face taken half out ("long, pale"), and the face
+5. **His pallor and the hood's shadow** (on the baked page; not laid on the picture he wears since 2026-12-28): the living pink Tripo gave the hands and face taken half out ("long, pale"), and the face
    darkened toward the hood's rim and under the brow, so it lies in the hood's shadow.
-6. **A faint light in the deep-set eyes** (0.34 of the page's glow), the only light of his face (the sheet's `eyeL`/`eyeR`).
+6. **A faint light in the deep-set eyes** (0.34 of the page's glow; other eyes since 2026-12-28, see the last section), the only light of his face (the sheet's `eyeL`/`eyeR`).
 7. **His colour is his page's** (`OWN_MATTER`).
 8. **His beard lies on his breast**: the jaw (which carries the long beard) is kin to the chest (`sk.kin`, as Charles le Sorcier's
    beard), so the self-hit gate does not count the beard laid on the breast as he bows; his bows are kept shallow all the same.
@@ -208,7 +208,28 @@ browser: amber, pale blue, red), but in the strike pictures the links and their 
 volumes, so whether the change of colour reads in play is for the author's eye; whether the long beard Tripo gave him (kept) is right
 for the man; how the flared hem looks under the game's cloth when he runs.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`edward_hutchinson`, 2048 px a side), on one sheet of 2048 × 2376: 699
+texels to the metre where the baked page had 259. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
+original's own colours (`edward_hutchinson_laid.jpg`). Cut along the picture's islands, its three levels have 22,496 / 9,868 / 4,468 triangles (they had
+14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,949 kB (was 1,814). What no generator made of it, 9 % of its
+surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no
+further than this (`tools/creatures/mends/edward_hutchinson.py`): “a career already so long as to antedate all common memory” (The Case of Charles Dexter
+Ward): the deep sockets under his hood held two smears of the flesh about them. In each is an old man's eye, the white yellowed and the iris filmed. Nothing
+else of him is touched.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What his painter (`edward_hutchinson_paint.py`) still lays is black cloth, and nearly all of it is the cloak's hem, where it was flared, and the mouths of the
+sleeves, where they were gathered: there the picture would have been drawn out. His face, his beard and his hands are the picture's alone: the pallor and the
+hood's shadow that the painter laid on them are not worn. Nor are its two lights (`DROPPED` in `edward_hutchinson_wear.py`), which stood on his cheeks: the eyes
+the mend draws are lit in their own colours instead, the balls and not the lids (`LIT`), and are still the only light of his face. They are no light in the mist:
+`src/data/eyeLights.ts` has no line for him, for the tale gives his eyes none. Seen and left: by moon the eyes are hardly found from before him, and the back of
+the hem has black slits and streaks where the painted cloth meets the picture, which show only without the game's light.

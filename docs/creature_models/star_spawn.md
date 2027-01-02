@@ -78,9 +78,9 @@ Old Ones. The skin that darkens in bands is an octopus’. Slam, grab and burst 
 
 ## Page and paint
 
-A greater enemy is a standard body (§13): 5,000 / 2,500 / 1,150 triangles, one 256 px page, ≤128 bones. Grey-green, darker and
-wetter along the ridges of the mantle; the pale stripe down the crown; the undersides, suckers and feelers cream to ochre; the
-eyes amber with a black bar, unlit. The bands of the dream are the mantle’s ridges swelling and darkening in turn (morphs that
+A greater enemy is a standard body (§13), ≤128 bones; its triangles and its pictures are in the last section. One green all
+over, wet in every fold; the cream stripe down the crown; the arms' undersides brown with cream suckers; the feelers cream to
+ochre; the eyes amber with a black bar, unlit. The bands of the dream are the mantle’s ridges swelling and darkening in turn (morphs that
 shade the skin they move, as Dr Muñoz’s do), not light.
 
 ## Reference synthesis (2026-12-21)
@@ -207,7 +207,8 @@ heavy below and lolling to one side, so that from behind it is a wet sack and no
 evened and enlarged. The eyes, their lids, the beak and the ten feelers are made by hand (`star_spawn_body.py`). Each arm wears
 even rings (`hose_mesh.py`) and is one strip of the page, with its two rows of suckers painted afresh so that they stay
 round (`star_spawn_uv.py`, `star_spawn_paint.py`). The mantle, which came bluer and smoother than the arms, is brought to their
-grey-green, mottled pale and dark, with broken wet lines along its ridges.
+grey-green, mottled pale and dark, with broken wet lines along its ridges. (Since 2026-12-28 both wear Tripo's own pictures, brought to one
+green there, and the suckers are the generator's: the last section.)
 
 **Its skeleton** is its own: the knot of flesh the arms grow from, the head low before it, the mantle in three bones, the siphon's
 two openings, eyes that turn, lids that shut, a beak, ten feelers of three bones, and eight arms: ten bones to each great arm, eight
@@ -283,7 +284,7 @@ drawn over it.
 - [star_spawn_cut.png](star_spawn_cut.png): a killing cut takes the left great arm; it falls, lies, comes home and goes (frames from
   the blow, sixty a second)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
@@ -295,3 +296,26 @@ Of its 7 blows (each phase's taken apart), 1 were quicker than a body of 4.2 m c
 lands on frame 91 (was 44), `spawn_seize` lands on frame 39 (was 38).
 
 Heard: the suck of a soft body peeling off the ground, its sigh, a limb heard coming, and wet weight on stone.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`star_spawn`, `star_spawn_arm_768` (768 px); 2048 px a side where
+nothing else is said), on one sheet of 2816 × 4008: 263 texels to the metre where the baked page had 30. The pieces laid on it many times, and the triangles
+that no cut could put right, 53 % of its surface, wear a picture sampled anew from the originals' own colours (`star_spawn_laid.jpg`). Cut along the pictures'
+islands, its three levels have 10,010 / 4,394 / 2,174 triangles (they had 6,280 / 2,800 / 1,400); shape, bones, clips and hurt shapes are as they were. The
+file is 1,891 kB (was 1,080). What no generator made of it, 10 % of its surface, is painted by its painter, at the new grain and in the colours of what it
+joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/star_spawn.py`): “the green, sticky spawn
+of the stars” (The Call of Cthulhu), of whose kin it is: every fold as wet as it came, the stripe down its crown cream. The hide beside the stripe and the
+mantle behind came nearly white, and by any light were a stone's: they are held back a little, their gleams are not. The same green to its roots: its back
+came a sea blue, and slate where it is cut off, which is as light now as the rest of it. What is black in it (a wart's shadow, a rag of black once it lies
+along an arm) is a dark green. Its underside stays brown and its suckers cream.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Its painter draws what was made by hand, and no more: the eyes, the beak, the edges of the lids and the ten feelers, these in the arm's own hide gone cream and
+ochre. It takes that hide from the picture as it is mended (`wear_sheet.original`), so nothing is brought to another colour afterwards (`MATCHED`). The eyes are
+dark, as before (`src/data/eyeLights.ts`).
+
+The skin drawn in code over the feelers, where the generated body had feelers of its own, wears a stretch of the mantle's right side that has no folds (`_chin`
+in `star_spawn_wear.py`). The one arm is worn eight times, and where an arm is longer than it, there and back again (`wear_relief.py`).

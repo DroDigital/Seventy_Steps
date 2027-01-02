@@ -116,7 +116,8 @@ drawn from the same row of bones on a page of their own (`tools/creatures/formve
 - **The paint** (`shunned_house_entity_paint.py`): the head a duller corpse-yellow, darker in its folds, paler to its crown; the eyes
   lit pale yellow, a dark slit, a dark rim; the elbow blue-white jelly, veined, earth smeared up it from below; the fungi white,
   gilled grey, faintly lit; the nitre a whitish crust, thicker along the figure's middle. The veils: corpse-yellow, densest at the
-  axis, thin and paler toward each hem and tip, a greener thread in it, dimly lit of itself (0.3 to 0.65).
+  axis, thin and paler toward each hem and tip, a greener thread in it, dimly lit of itself (0.3 to 0.65). Of this only the veils are
+  still so painted; the rest is overtaken by the last section.
 - **Its layers** (`FORM`): a dim light at its heart (`#8c7a32`, size 8), its mist (`reek`, `data/formTuning.ts`, new: yellowish, a
   greener accent) off the thread's end, the shimmer over the licks, the currents and the mist.
 
@@ -219,3 +220,22 @@ allowed, every other clip 0.0; no veil through another, every clip, swung (`form
 - Its arrival's timing against its scene (`does: 'arrive'` at 0.2 s) was set from the clip's length, not watched in the scene; no video.
 - `tools/creature_shots.mjs` crashes this machine's page when it presses `h`: the pictures were taken with a scratch copy without that
   key.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It has a body built in code, so there is no generator's picture of it. Its painter lays matter cut from the pictures of other creatures over it
+(`tools/creatures/wear_swatch.py`), at 552 texels to the metre where there were 276: `shunned_house_entity_painted.jpg`, 2048 px a side.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What it lays, and where: on the head the wrinkled folds of a star-spawn's mantle, gone a diseased yellow and paler toward the crown; on the elbow the
+dripping folds of the daemon pipers, wound once round the tube, blue-white, with a moon-beast's wet gleam over them and earth smeared up from below; on the
+fungi an albino penguin's cracked white hide; on the nitre the Gnoph-keh's rime, which thins to bare earth at its edge. The head, the fungi and the veils
+are lit of themselves as they were.
+
+Each eye is painted for itself now. Several ride one bone, and until that day only one of those that share a bone was painted: the others hung in the
+vapour as dark leaves. All are lit yellow about a dark slit.
+
+Seen and left: the nitre's edge is stepped, for it is cut so in the mesh. The elbow is still bluish by the moon, and its wet gleams are hardly seen at the
+game's resolution.

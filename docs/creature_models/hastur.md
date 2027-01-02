@@ -89,10 +89,10 @@ with the hood, the hands and the height.
 
 ## Page and paint
 
-One 1024 px page and 18,000 / 8,700 / 3,700 triangles, in the upper half of a horror’s range (§6), for so much cloth. Dull
-old yellow, brown toward the hem and black at its edge, as if it had stood in water. In the folds and on the inner tiers thin
-stains of other colours, sea green, rose, violet, seen only from near: the “fantastic colours”. The hands grey-black, the
-face the white of chalk, the clasp black with its gold. The insides of the hood and the mantle are drawn, dark (`LINED`, as
+He wears Tripo AI's own pictures of his pieces, mended to the tale's colours (the last section). Dull old yellow; the tatters
+and the sleeves brown toward the hem and black at its edge, as if it had stood in water. In the folds thin stains of other
+colours, sea green, rose, violet, seen only from near: the “fantastic colours”. The hands grey-black, the face the white of
+chalk, cracked, with nothing in its eyes, the clasp black with its gold. The insides of the hood and the mantle are drawn, dark (`LINED`, as
 the High Priest’s silk). Nothing in him is lit but the light within the
 mantle, and the face, faintly: his stage goes dark as it comes up, and your lantern does not reach so high.
 
@@ -308,7 +308,7 @@ open mantle is read as Aldebaran’s: the lesson says it, and nothing on him doe
 - [hastur_change.png](hastur_change.png): the two changes of phase: the face, and the mantle
 - [hastur_fall.png](hastur_fall.png): the flinches, the stagger and the fall
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
@@ -321,3 +321,29 @@ lands on frame 43 (was 36).
 
 Heard: cloth and wind: the drag of the tatters, their lash, the dry stir of what is not inside them. There is nothing in him to
 come down, so he lands nowhere.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`hastur_robe`, `hastur_hand_256` (256 px), `hastur_sleeve_768`
+(768 px), `hastur_face_256` (256 px), `hastur_clasp_128` (128 px); 2048 px a side where nothing else is said), on one sheet of 4096 × 3792: 153 texels to the
+metre where the baked page had 72. The pieces laid on it many times, and the triangles that no cut could put right, 55 % of its surface, wear a picture
+sampled anew from the originals' own colours (`hastur_laid.jpg`). Cut along the pictures' islands, its three levels have 38,488 / 21,703 / 9,337 triangles
+(they had 17,072 / 8,700 / 3,699); shape, bones, clips and hurt shapes are as they were. The file is 7,100 kB (was 5,513). What no generator made of it, 4 %
+of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size
+and no further than this (`tools/creatures/mends/hastur.py`): The King in Yellow. It came greenish behind, and slate and violet low in the middle of its
+front, where it shows between the tatters. “long, thin, grey-black” (his sheet): it came with the blue of slate in it, which the moon makes bluer. The yellow
+of the mantle down to its scorched edge, and let up to it. “The Pallid Mask”; “I wear no mask.” Its porcelain and its light as they came, a little to the
+white of chalk. Where the generator left the eyes blank there is nothing at all; and it is cracked, most about the sockets, as what is very old and was never
+alive. The game's own Yellow Sign, let into the polished stone it came as, of the gold of its own rim. Every tatter is cut from this one: yellow, “brown
+toward the hem and black at its edge” (his sheet), so that tier is told from tier.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+His painter draws two things now: the dark in the hood, and the light within the mantle, which is lit of itself. The pallid face is faintly lit as it was. What
+was painted on the page before is drawn on the pictures: the stains, the sockets and the cracks of the face, the closed line of its mouth, the Sign on the
+clasp. The robe itself is one yellow from hood to hem; brown and black are the sleeves' and the tatters'.
+
+Every tatter, the fourteen long and the ten short and the curtains within the mantle, is cut from the one strip and wears its picture, laid anew (`hastur_strip`
+in `ANEW`). The curtains had been painted darker the deeper they hang; they are not now. Which tatter a triangle belongs to is told by points all over it and
+not by its corners alone (`all_over(…, many=4)` in `hastur_wear.py`): told by the corners, some wore the middle of a longer one behind them and had no end.

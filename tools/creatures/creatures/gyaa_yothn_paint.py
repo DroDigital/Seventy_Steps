@@ -4,6 +4,9 @@ pelt follows the spine over its shoulders"), found again on the baked mesh, and 
 fur on their backs". Tripo laid its black over the head and the hump only; here the black runs on down the spine to the rump, its edge
 broken into coarse tufts down the flanks (the sheet: no shell seam). The feet, drawn round into pads (gyaa_yothn_body), are greyed soft, a shade lighter than the
 chin so the leading foot stays apart from it; the horn's boss is a dull bone; the baked highlights are drawn in.
+
+Since 2026-12-28 it wears the generator's own picture (mends/gyaa_yothn.py), where the black is laid down the back in its own mane, and of this page nothing
+is seen: it is only what build.py lays on the undressed model, and wear.py takes off again. The feet are as they were generated.
 """
 
 from __future__ import annotations

@@ -1,47 +1,39 @@
 /** Costume and geometry only. All motion still comes from the figure's own joints. */
 import * as THREE from 'three';
-import { still } from '../core/jobs';
+import { turn } from '../core/jobs';
 import type { FigureSkin } from './figureSkin';
 import { gloveRig, validGloves } from './figureGrip';
 import { attachBones } from './figureBones';
+import { readySheet, tintTable, wearSheet } from './figureSheet';
 import { partMaterial, type Figure } from './figures';
 import { parseModel, type CreatureModel, type ModelLod } from './models/modelFormat';
 import { MODEL_LOD } from './models/modelSwitch';
 import type { Rgb } from './palette';
 import { playerSkin } from './playerBody';
 
+/** The page its file holds: what it wears, or, for a body with a sheet, what stands in for that while it is being made. */
 function pageTexture(model: CreatureModel): THREE.DataTexture {
   const p = model.pages[0];
   const tex = new THREE.DataTexture(p.rgba, p.size, p.size, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.name = `creature:${model.id}:${p.name}`;
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestMipmapNearestFilter;
+  tex.magFilter = model.sheet ? THREE.LinearFilter : THREE.NearestFilter;
+  tex.minFilter = model.sheet ? THREE.LinearMipmapLinearFilter : THREE.NearestMipmapNearestFilter;
   tex.generateMipmaps = true;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.needsUpdate = true;
   return tex;
 }
 
-/** Recolor a figure's private page, shared by its three levels of detail. */
-export function tintFittedPage(skin: FigureSkin | undefined, tint: (color: Rgb) => Rgb): THREE.ShaderMaterial | undefined {
+/** Shows a figure's body in other colours, whichever picture it wears: `tint` says what each becomes. */
+export function tintFitted(skin: FigureSkin | undefined, tint: (color: Rgb) => Rgb): THREE.ShaderMaterial | undefined {
   if (!skin?.fitted) return;
   const material = skin.mesh.material as THREE.ShaderMaterial;
-  const texture = material.uniforms.uMap.value as THREE.DataTexture;
-  // The texture belongs to this figure. Its original pixels belong to the loaded model.
-  const rgba = new Uint8Array(texture.image.data as Uint8Array);
-  const byte = (v: number): number => Math.round(v * 255) & 255;
-  const [seen, made] = [new Int32Array(1 << 16).fill(-1), new Int32Array(1 << 16)]; // the last colours met and what each came to (2026-12-28): most texels are of one lately met
-  for (let i = 0; i < rgba.length; i += 4) {
-    const colour = (rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2];
-    const at = (colour ^ (colour >>> 11)) & 0xffff;
-    if (seen[at] !== colour) {
-      const [r, g, b] = tint([rgba[i] / 255, rgba[i + 1] / 255, rgba[i + 2] / 255]);
-      [seen[at], made[at]] = [colour, (byte(r) << 16) | (byte(g) << 8) | byte(b)];
-    }
-    [rgba[i], rgba[i + 1], rgba[i + 2]] = [made[at] >> 16, (made[at] >> 8) & 255, made[at] & 255];
-  }
-  texture.image.data = rgba;
-  texture.needsUpdate = true;
+  const table = tintTable(tint);
+  skin.tint = tint;
+  material.defines.FIGURE_TINT = '';
+  material.uniforms.uMap3.value = table; // (`figureTint`: shaders/world.ts)
+  material.needsUpdate = true;
+  material.addEventListener('dispose', () => table.dispose());
   return material;
 }
 
@@ -57,7 +49,7 @@ export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
         const response = await fetch(`${import.meta.env.BASE_URL}people/${id}.s7m`);
         if (!response.ok) throw Error(String(response.status));
         const bytes = await response.arrayBuffer();
-        await still();
+        await turn();
         const model = parseModel(bytes);
         if (model.id !== id || model.plan !== (id === 'investigator' ? 'player' : 'figure') || model.clips.size || model.lods.length !== 3 || model.pages.length !== 1)
           throw Error('Expected three levels of one figure, one page and no clips');
@@ -125,6 +117,7 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
   const texture = pageTexture(model);
   material.uniforms.uMap.value = texture;
   material.uniforms.uUvScale.value.set(1, 1);
+  readySheet(material, model);
   material.defines.FITTED_FIGURE = '';
   material.defines.FIGURE_BIND = ''; // (where a point is on them at rest: for their eyelids, and for the stone that climbs them)
   const eyes = model.meta.eyes;
@@ -142,13 +135,14 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
     mesh.visible = !i;
     return mesh;
   });
-  const skin: FigureSkin = { ...rig, mesh: meshes[0], own: model.lods[0].part, fitted: true };
+  const skin: FigureSkin = { ...rig, mesh: meshes[0], own: model.lods[0].part, fitted: true, model };
   skin.mesh.skin = skin;
   attachBones(skin);
   const update = skin.mesh.onBeforeRender;
   for (const mesh of meshes)
     mesh.onBeforeRender = function (...args) {
       if (material.uniforms.uBlink) material.uniforms.uBlink.value = (1 - f.loose!.eyes!.scale.y) / 0.92;
+      wearSheet(args[0], mesh.material as THREE.ShaderMaterial, model, texture); // (its material is the menus' own where they show it: render/showcase.ts)
       update.apply(this, args);
     };
   f.root.add(levels);

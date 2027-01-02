@@ -2,6 +2,9 @@
 The page of 'Umr at-Tawil (docs/creature_models/umr_at_tawil.md, Phase 19c). One "neutral-coloured fabric": a grey that is no colour, warm where the light is on it and
 cold in its folds, close-woven, with no seam in it, no hem and no stain, neither old nor new; it takes whatever hue is laid on it. The sphere is
 dark metal, and what runs over it in colours is the light's to give (render/shaders/gleam.ts): here it is only a little uneven, as a cast thing is.
+
+Since 2026-12-28 he wears the generator's own pictures (mends/umr_at_tawil.py), cloth and metal both. Of these pages the second skin's, `gazing`, is carried
+over to that cloth (wear_skins.py), and the nimbus's is as it was.
 """
 
 from __future__ import annotations

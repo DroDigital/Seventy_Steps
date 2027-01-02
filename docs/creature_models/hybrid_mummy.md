@@ -1,7 +1,7 @@
 # The Hybrid Mummy
 
-Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §35): no model, no clip, no code, no Tripo generation until the author decides. A
-standard enemy of Pnakotus (`src/data/entities/lesser.ts:163`, `brute`, `canonLooks: true`), met in the realm's spawn table
+Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §35): no model, no clip, no code, no Tripo generation until the author decides;
+built the same day ("Built", below). A standard enemy of Pnakotus (`src/data/entities/lesser.ts:163`, `brute`, `canonLooks: true`), met in the realm's spawn table
 (`regions.ts:103`: weight 2), at all five places (`poisBeyond.ts:23-32`: Archive of Cylinders, Nameless City's Low Doors, Crawlway Maze,
 Mummies' Rest), at all three monuments (`monumentsDeep.ts:21-27`), and inside the Archives of the Great Race (`dungeonsDeep.ts:57-61`: Hall
 of Machines, Shaft, Basalt Deeps).
@@ -101,6 +101,8 @@ unfair in `tests/foeAfar.test.ts`.
 
 ## Page and paint
 
+(As planned on paper. What it wears now is in the last section; that nothing glows still holds.)
+
 One 256 px page. Tea-and-sand stained dirty linen bandages in banded warm buff, raw umber, and ochre (`MEAN_LUMA ~0.27`, safely below
 bloom), charred bitumen-blackened neck/shoulder seam where head meets trunk, desiccated charcoal-olive crocodile skull scales with cracked
 ivory teeth and faded gold-leaf pectoral fragments, sunken dark pitch sockets (**no glow**, `EYE_LIGHTS.hybrid_mummy = null`,
@@ -121,7 +123,7 @@ ivory teeth and faded gold-leaf pectoral fragments, sunken dark pitch sockets (*
 Negative prompt: `glowing eyes, green magic, floating wraps, pharaoh crown clean gold, normal human head, anubis jackal clean fantasy,
 sci-fi, sword, staff, shield, stone base, pedestal, cartoon, cute`
 
-## Built (2026-12-17, Phase 14a)
+## Built (2026-12-17, Phase 14a; its page and its triangles overtaken by the last section)
 
 - **Tripo generation**: gen `a1` (`s14-hybrid_mummy-a1-20261217`, task `01a28254-39c7-73b3-8642-5bf289d6f30f`) rejected due to cropped knees;
   selected gen `a2` (`s14-hybrid_mummy-a2-20261217`, task `01a28256-9a79-7e20-9c4d-44630a0b7a56`, model `01a28258-7200-75e0-be24-d1d33bbc9ebe`,
@@ -146,9 +148,25 @@ sci-fi, sword, staff, shield, stone base, pedestal, cartoon, cute`
   order in `by` (`armR` then `armL`); `clavicleL/R` ride in `PARTS['body']` so `armL/R` sever cleanly at the upper shoulder outside the chest
   capsule; `death` self-hit check is advisory (`clear`).
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 At the author's word (2026-12-24) the page is Tripo's own texture (`hybrid_mummy_paint.py`, `tripo_page.worn`): the tea-stained linen with the dark between
 its bands, the green-black hide and the yellow teeth of the crocodile, the cracked gold of the collar; the hanging strips wear the linen they hang beside.
 Its light is evened, its middle held at .27; no hue of it is changed. Painted still: the pitch at the neck where the head is joined on (laid half over
 Tripo's own), the black sockets, and the clay jar.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`hybrid_mummy`, 2048 px a side), on one sheet of 2048 × 2168: 827
+texels to the metre where the baked page had 74. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the
+original's own colours (`hybrid_mummy_laid.jpg`). Cut along the picture's islands, its three levels have 12,094 / 5,258 / 2,640 triangles (they had 5,000 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,025 kB (was 508). What no generator made of it, 6 % of its surface, is
+painted by its painter, at the new grain and in the colours of what it joins.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What its painter (`hybrid_mummy_paint.py`) still makes is the clay jar and the frayed strips at its arms and hips, both of which are the repository's own: the jar
+terracotta with dark bands and a pale stopper, the strips in the linen they hang beside. The jar is named in `HANDMADE` (`hybrid_mummy_wear.py`), for its fist is
+closed about it, and two thirds of it had been covered with the hand's linen. The pitch at the neck and in the sockets is the picture's; the painter's own, laid
+over the baked page, is not worn. Nothing of its picture is mended, and nothing is lit.

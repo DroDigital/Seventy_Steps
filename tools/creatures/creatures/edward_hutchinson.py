@@ -181,7 +181,7 @@ def mx(p):
 def _on(a, b, t):
     return np.asarray(a, float) + (np.asarray(b, float) - np.asarray(a, float)) * t
 
-_EYE = (0.029, 1.758, 0.1)  # deep set, in the hood's shadow (edward_hutchinson_paint.py gives them the only light of his face)
+_EYE = (0.028, 1.783, 0.102)  # deep set, in the hood's shadow: the front of the eyes the generator made (edward_hutchinson_wear.py lights them a little)
 _PALM = tuple(_on(J['wrist'], J['knuckle'], 0.5) + np.array(J['palm']) * 0.025)
 _NAILS = tuple(J['f1'][1])
 _HEEL, _BALL = (J['ankle'][0], 0.0, J['heel']), (J['ball'][0], 0.0, J['ball'][2])

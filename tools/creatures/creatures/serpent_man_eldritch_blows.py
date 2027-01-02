@@ -18,12 +18,12 @@ import numpy as np
 from biped_blow import centre
 from hands_facing import facing
 from keykit import Clip
-from serpent_man_eldritch_poses import MOVES, added, alive, arm, arms, bump, mixed, rest, struck, turned
+from serpent_man_eldritch_poses import added, alive, arm, arms, bump, mixed, moves, rest, struck, turned
 
 
 def begun(sk, mod, name, start=None):
     """A blow's clip, its first key laid: (the clip, the move, its hit or nothing, him as he is carried)."""
-    m = MOVES[name]
+    m = moves()[name]
     c = Clip(name, m['frames'], base=mod.base(sk))
     r = rest(mod, sk)
     c.key(0, **(start or r))

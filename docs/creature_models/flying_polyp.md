@@ -10,6 +10,7 @@ Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §37). Met
   Built asset: `public/creatures/models/flying_polyp.s7m` (`1,325,902` bytes, `[5000, 2498, 1150]` tris, `73` bones `<= 128`, `256 px` body page
   at `42` texels/m + `256 px` subdued `formveil` page with `14` ribbons / `156` tris, `17` clips, `check.py` = `clean` with `0.0 cm` self-hit &
   `formHit` clean, hurt shape `src/data/hurt/shapes/flying_polyp.ts` `39` capsules / `28,369` baked bytes with zero veil hurtboxes, `idleMaxXZ = 0.711 m`).
+  So it was first built; its size and its page today: the last section.
 - **Polyp Swarm (`flying_polyp#boss`, `bossVariant`, vaulted boss of `archives`'s `vault`)**: **`5.840 m` tall (`5.66 m` built, `OVER = 0` under the
   `6.0 m` basalt vault), `2.000 m` in radius** (`body: [0.73, 0.25]` at scale 8), `hp 1900`, `poise 800`, `damage 55`, `speed 5.0`, `8000` echoes,
   `insightOnSight: 2`, §9 boss blows `polyp_wind`, `polyp_grip`, `polyp_lash`, `polyp_gale -> polyp_gale_burst`, `polyp_burst`, `polyp_whistle`
@@ -18,7 +19,8 @@ Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §37). Met
   bones `<= 256`, `1024 px` body page at `70` texels/m + `256 px` subdued `formveil` page with `16` ribbons / `180` tris, `4` coalesced
   asymmetric fluted secondary Swarm lobes voxel-fused around the spire, `19` clips incl. `phase` & `arrive`, `check.py` = `clean` with `0.0 cm`
   deepest touch across all clips incl. `polyp_lash` + `formHit` clean, hurt shape `src/data/hurt/shapes/flying_polyp_boss.ts` `65` capsules /
-  `46,690` baked bytes with zero veil hurtboxes, `nearest part 0.67 m`).
+  `46,690` baked bytes with zero veil hurtboxes, `nearest part 0.67 m`). So it was first built; its body since: "Rework" below; what it
+  wears: the last section.
 
 ## The tale's words
 
@@ -106,6 +108,9 @@ Two pages (`256 px` standard, `1024 px` boss) + dedicated translucent `formveil`
 semi-translucent polyp flesh (`palette: 'ichor'`, `MEAN_LUMA ~0.16`), pale rubbery lavender-grey circular suction rims under the five basal
 toe-pads and tentacle suckers, subtle damp specular oiliness, and **strictly zero eyes / zero glow** (`EYE_LIGHTS.flying_polyp = null`).
 `formveil` wind ribbons carry subdued dark violet-ash mist (`0.22..0.44` albedo, glow `<= 0.12`) with zero hurt capsules.
+
+So both were first painted. The Swarm has had milky eyes since its rework, which see nothing and have no light; the skin of both is the generator's own
+since 2026-12-28 (the last section). The wind ribbons are as told here.
 
 ## Tripo
 
@@ -216,7 +221,7 @@ temporary lapses of visibility". So while the whistling is all there is, the win
 `lapses`, `render/models/modelShows.ts`) until the lamps are out. Then it is overhead. It lapses twice more, and is each time somewhere
 else, lower and nearer; and it lets itself down on its five round toes. How far it hangs and that it lapses twice are invented.
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 The lesser one's page wears Tripo's own colours now, not a ramp of ours laid by its light and dark: its smoked flesh, its painted-in
 light evened. Put right: its indigo has two fifths of its strength (at its own the night's grade keeps it a neon's) and goes half
@@ -231,3 +236,36 @@ Of its 10 blows (each phase's taken apart), 5 were quicker than a body of 5.8 m 
 lands on frame 39 (was 22), `polyp_gale_burst` lands on frame 12 (was 8), `polyp_lash` lands on frame 39 (was 37).
 
 Heard: the wind it goes by, drawn in and let go; its arms through the air. It hangs in the air and lands nowhere.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`flying_polyp`, 2048 px a side), on one sheet of 2048 × 2292: 450
+texels to the metre where the baked page had 42. The few triangles that no cut could put right, 0.7 % of its surface, wear a picture sampled anew from the
+original's own colours (`flying_polyp_laid.jpg`). Cut along the picture's islands, its three levels have 9,278 / 5,000 / 2,458 triangles (they had 5,000 /
+2,498 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 2,025 kB (was 1,005). What no generator made of it, 28 % of its surface, is
+painted by its painter, at the new grain and in the colours of what it joins.
+
+`flying_polyp_boss` (the great form) wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`flying_polyp_boss`, 2048 px a
+side), on one sheet of 4096 × 2496: 263 texels to the metre where the baked page had 52. The few triangles that no cut could put right, 3 % of its surface,
+wear a picture sampled anew from the original's own colours (`flying_polyp_boss_laid.jpg`). Cut along the picture's islands, its three levels have 27,333 /
+14,355 / 6,126 triangles (they had 14,000 / 6,800 / 2,998); shape, bones, clips and hurt shapes are as they were. The file is 7,415 kB (was 4,959). What no
+generator made of it, 33 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own
+picture, at its full size and no further than this (`tools/creatures/mends/flying_polyp_boss.py`): “their senses did not include that of sight” (The Shadow
+out of Time); its sheet keeps “these milky eyes”, and two or three had come with irises of a burning amber and black pupils that looked at one. A film lies
+over iris and pupil as over an old dog's, thickest on the great ones: the amber goes out of them, the pupil is a dim place under the milk, and the rays, the
+wet and every gleam are still there.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter of the lesser one still paints its feelers and its five pads, which were made in code: they take the body's colour and keep their own lights
+and pale rims. The body's violet is the generator's own again, at its full strength.
+
+On the great form the one body Tripo AI made is laid three times, once for each of its sacs. Its feelers, its striking limbs and its pads were made here.
+They all take one colour, the one the sacs lean to in their folds, and pale over their ridges. Matched each to the skin beside it, the lowest limbs on its
+right had gone as pale as the underside they grow from. Nothing on either form is lit, and the wind ribbons are drawn as before.
+
+The Swarm's eyes came with amber irises and black pupils that looked at one; since 2027-01-02 a milky film lies over them, thickest on the three great ones, and
+they are the "milky eyes" of this sheet again. Their rays and their gleams are still the generator's.
+
+Seen and left: the feelers are smoother than the skin they grow from.

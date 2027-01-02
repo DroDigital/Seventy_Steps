@@ -1,6 +1,6 @@
 # 79. The Daemon Pipers
 
-[Phase 20 attack review](../CREATURE_REVIEWS.md#79-the-daemon-pipers) · `daemon_pipers` · horror · design for review
+[Phase 20 attack review](../CREATURE_REVIEWS.md#79-the-daemon-pipers) · `daemon_pipers` · horror · built (Phase 20c, 2026-12-24)
 
 [The Rats in the Walls](https://www.hplovecraft.com/writings/texts/fiction/rw.aspx) counts them: at the earth’s centre
 “Nyarlathotep, the mad faceless god, howls blindly to the piping of two amorphous idiot flute-players”. They play for
@@ -71,7 +71,8 @@ is another author’s; left out, and so is every eye and beak it has been painte
 
 ## Page and paint
 
-One 1024 px page and 17,000 / 8,200 / 3,500 triangles. Grey of wet clay, a little violet low down, thin and nearly
+(As planned; the colours hold, the page and the triangles are overtaken by the last section.) One 1024 px page and 17,000 / 8,200 /
+3,500 triangles. Grey of wet clay, a little violet low down, thin and nearly
 see-through where it stretches over a paw; the flutes old ivory, the crack black with a pale edge. No eyes, no teeth.
 
 ## Reference synthesis (2026-12-23)
@@ -102,7 +103,7 @@ Looked for on two sites with seven queries: 140 results. The ones that settled t
 - **What makes it frightening.** They are not playing to you, or to anyone. They cannot stop, and it would be worse if
   they did.
 
-Draft Tripo prompt for the Daemon Pipers (nothing is generated until the author has decided)
+Draft Tripo prompt for the Daemon Pipers (nothing was generated until the author had decided)
 
 > A shapeless boneless living mass standing upright, seen whole from the front: one broad sagging base of heavy wet
 > folds on the ground that rises and divides into two thick bent necks of the same flesh, side by side, slightly
@@ -161,7 +162,7 @@ Negative: human hand, thumb, long fingers, knuckles, claws, talons, nails, finge
 
 Negative: fingers, thumb, human hand, hand, knuckles, palm lines, claws, talons, nails, fingernails, separate toes, fist, bone, skeleton, muscles, tendons, veins, roots, vines, elbow, body, head, shoulder, second arm, foot, leg, tentacle, suckers, hoof, fur, hair, scales, glove seam, sleeve, cloth, bracelet, flute, stick, pipe, eyes, mouth, teeth, blood, red, glow, stone base, pedestal, stand, cartoon, cute, toy, plush, cat paw, bear
 
-## Built (Phase 20c, 2026-12-24)
+## Built (Phase 20c, 2026-12-24; its page, its paint and its triangles overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=daemon_pipers`: 17,000 / 8,140 / 3,486 triangles, one page of 1024 px, 66
 bones, 37 clips, 5.0 MB. The mass with its two necks, the one paw laid five times and the flute laid twice are Tripo’s;
@@ -189,3 +190,24 @@ by ear), their blows as a person fights them, their cost on a real GPU, and thei
 
 ![In the Piping Dark (the picture a little brightened)](daemon_pipers_game.png)
 ![By lantern, in the arena](daemon_pipers_lantern.png)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`daemon_pipers_a4`, `daemon_pipers_flute_768` (768 px),
+`daemon_pipers_paw3_896` (896 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3440: 611 texels to the metre where the baked page had
+232. The few triangles that no cut could put right, 8 % of its surface, wear a picture sampled anew from the originals' own colours
+(`daemon_pipers_laid.jpg`). Cut along the pictures' islands, its three levels have 39,936 / 17,020 / 7,782 triangles (they had 17,000 / 8,140 / 3,486); shape,
+bones, clips and hurt shapes are as they were. The file is 5,488 kB (was 3,831). Put right on the generator's own picture, at its full size and no further
+than this (`tools/creatures/mends/daemon_pipers.py`): The sheet's “grey of wet clay, a little violet low down”: grey above, and the lilac it came in kept low.
+“the high, thin whining / Of a cracked flute clutched in a monstrous paw” (Azathoth): it came whole, and the orange of bamboo. Old ivory, yellow also where it
+is brightest (a white there is blue by the moon, and the flute “is read first, always”: docs/creature_models/daemon_pipers.md), its darker sides let up toward
+the lit one, its polish and the light along its grain paler than the rest; and down one side of it, from its foot to half its length, the crack as it goes in
+bone: black, and its edges pale. “grey of wet clay”: the paws are of the mass they come out of.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing its painter (`daemon_pipers_paint.py`) lays is worn: the crack down each flute is drawn into the flute's picture by the mend, along the same line, and
+the pucker that closes on a flute is the one Tripo AI made. Nothing is lit. The flutes are of two colours (`IVORY` where the bone is dull, `GLEAM` where it is
+polished), because one even ivory looked flat by lantern and its white gleams came out blue by moon. Seen and left: the arms are a little darker and more
+wrinkled than the smooth mass they come out of, and there are dark smears under the bend of the left neck.

@@ -10,7 +10,7 @@ import { modelMatter } from '../creatureMatter';
 import { layNightRead } from '../nightRead';
 import type { Rgb } from '../palette';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
-import { toneForForm } from '../spriteTone';
+import { modelTone, toneForForm } from '../spriteTone';
 import { worldUniforms } from '../worldMaterial';
 import { createModelBatch } from './modelBatch';
 import type { CreatureModel, ModelClip } from './modelFormat';
@@ -74,11 +74,12 @@ export function createLentKind(scene: THREE.Scene, model: CreatureModel, capacit
   const mats = new Float32Array(model.bones.length * 12);
   const from = { x: 0, y: 0, z: 0 };
   const matter = modelMatter(model.meta) ?? look.tone.matter;
+  const { share, most } = modelTone(!!model.sheet, look.tone.share);
 
   const state = (row: Float32Array, o: number, at: Placement, seen: number, seed: number): void => {
     const mid = worldUniforms.uSpriteTints.value[2] as THREE.Vector3;
     const realm: [number, number, number] = [mid.x, mid.y, mid.z];
-    const tone = toneForForm(look.tone.key, matter ?? realm, realm, (worldUniforms.uSpriteGrade.value as number) * (look.tone.share ?? 1), true);
+    const tone = toneForForm(look.tone.key, matter ?? realm, realm, (worldUniforms.uSpriteGrade.value as number) * share, true, most);
     const tall = model.height * at.scale;
     row.fill(0, o, o + SKIN_HEADER * 4);
     row.set([0, 1 - seen, 0, 0, tone.cos, tone.sin, Math.min(tone.boost, look.tone.vivid ?? Infinity), tone.fill, tall, at.y, seed * Math.PI * 2, look.texel?.(tall) ?? tall / 320, at.x, at.y, at.z, 0], o);

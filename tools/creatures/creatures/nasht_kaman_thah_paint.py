@@ -8,6 +8,9 @@ The priests' page (docs/creature_models/nasht_kaman_thah.md, Phase 21c): the tex
   the crown     the two takes it is made of are one red (the brick red of the cap)
   the whites    wool, beards and linen came as white as paper, and the game's moon and lantern burnt them out, folds and all, in a halo: each is let down
                 as a whole, in one measure, to the lightness of the game's other pale cloth, so that its own highlights are what is seen (PALE)
+
+Since 2026-12-28 they wear the generator's own pictures (nasht_kaman_thah_wear.py); what is put right in them is done there (mends/nasht_kaman_thah.py), and
+the whites are no longer let down. Of this page nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

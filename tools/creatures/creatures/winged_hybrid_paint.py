@@ -4,6 +4,9 @@ sheet's words (the crow's black, the ragged grey membranes, the dead grey skin w
 again on the baked mesh as squared by hand (winged_hybrid_body.py). Tripo left its eyes black in the black head, lost: each is given a
 small dim film, a rheumy grey-yellow about a dark pupil ("dim eyes", the sheet), with the faintest wet light of its own so they read in
 the festival's dark (invented, fitting: the sheet).
+
+Since 2026-12-28 it wears the generator's own picture (wear.py) as it came. Of this page only the two eyes are seen; the rest is only
+what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

@@ -9,7 +9,6 @@ import gloves as G
 import pieces as Q
 import skirt
 
-DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'public', 'people', 'investigator.s7m')
 PARENT = {'body': None, 'torso': 'body', 'chest': 'torso', 'head': 'chest', 'hat': 'head', 'scarf0': 'chest', 'scarf1': 'scarf0', **{n: 'torso' for n in Q.HUNG}}
 
 
@@ -60,9 +59,9 @@ def write(lods, nodes, out):
     meta['coat'] = {s: [[[round(float(v), 4) for v in p] for p in column] for column in nodes[s]] for s in 'RL'}
     meta['eyes'] = [int(v) for v in EYES]
     data = s7m.pack(meta, blob)
-    with open(DEST, 'wb') as f:
+    with open(os.path.join(out, 'investigator.s7m'), 'wb') as f:
         f.write(data)
-    print('wrote', os.path.normpath(DEST), len(data), 'bytes;', len(meta['bones']), 'bones;', [l['tris'] for l in meta['lods']])
+    print('packed', len(data), 'bytes;', len(meta['bones']), 'bones;', [l['tris'] for l in meta['lods']])
 
 
 EYES = (-43, 1737, 27, 1737)  # millimetres: where his eyes are in the bind (measured on the painted head)

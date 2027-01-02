@@ -34,7 +34,7 @@ the tale are not it: the young workman of I (the first body's build), IV's fresh
 | its hands | "a watchman having been clawed to death" (II); "pawed at Sefton bars" (VI); "a scratching at a shuttered window" (II) | dark-fingered, thrust out | long-fingered and hooked, the blood dried dark on them to the wrists, the nails black, spattered up the forearms; at rest the right paws and scratches at the air |
 | its wound | "stopped by a bullet, though not a fatal one ... They dressed its wound" (II) | | a dressing about the left upper arm, where the torn sleeve bares it, dark at its middle |
 | its blood | "strewed red death in its wake"; "It had not left behind quite all that it had attacked" (II) | a long rust stain down the smock's front | that stain is its victims' blood, dried, about a tear that bares its white chest; and on its hands, its mouth, its chin |
-| what it wears | nothing said (the "strange garments" found in West's room were burnt, II) | a loose grey smock with short sleeves, torn down its front; dark baggy trousers; bare feet | the frames' smock (an asylum's, for its sixteen years at Sefton), trousers and bare feet, in their measured colours; the feet dirty with where it has gone |
+| what it wears | nothing said (the "strange garments" found in West's room were burnt, II) | a loose grey smock with short sleeves, torn down its front; dark baggy trousers; bare feet | the frames' smock (an asylum's, for its sixteen years at Sefton), trousers and bare feet, in the greys its generated body came in (until 2026-12-28 in the frames' measured colours); the feet dirty with where it has gone |
 | how it moves | "the voiceless, sadistic monster that crept abroad"; "the voiceless simianism, and the daemoniac savagery"; "the terrific leap from the second story to the lawn" (II) | stands square; its attack thrusts both hands out | it creeps low on bent legs with a rolling gait, its long arms swung from the shoulders; it runs low and bounding, the arms flung forward; it rears up out of its stoop to strike, and its blows are savage |
 | at rest | "the carnivorous thing that gnawed and pawed at Sefton bars" (VI) | stands square | never still and never at rest as a man is: it rocks on its bent legs from one foot to the other, its stare thrown about in jerks and held, its jaw gnaws, its right hand paws, and now and then it starts, the head flung up and the shoulders hunched |
 | its voice | "voiceless" (II); "a horde of silent toiling things" (VI) | | silent but for its scream, the moveset's |
@@ -80,8 +80,8 @@ man's growl and death), its gore (`sever`, blood `dark`).
 What they say: a burly man in a loose grey smock with short sleeves that hangs to mid-thigh, its front soaked in a long rust-brown
 stain from the breastbone to the belly; dark baggy trousers gathered above bare feet; the arms bare and pale, blotched; close-cropped
 dark hair over a pale crown; a raw red band round the base of the neck; the face grey, the eye sockets dark, the mouth a slack slit.
-It stands square and heavy. What the model takes from them: its size, and what it wears with the colours it is painted in. Not its
-skin, its shape, its face or its stance, which are the tale's; and the frames are not thrown onto the page (they paint an upright,
+It stands square and heavy. What the model takes from them: its size, and what it wears (until 2026-12-28 with the colours it is painted
+in). Not its skin, its shape, its face or its stance, which are the tale's; and the frames are not thrown onto the page (they paint an upright,
 grey-skinned man, and this body is neither). It has no eldritch variant (no `eldritchVariant` in its row and no frames of one), so
 it has one skin.
 
@@ -115,7 +115,7 @@ and further forward; the head turned and tilted; the left sleeve torn short at t
 about the left upper arm; the left trouser leg rolled to mid-calf, the right gathered at the ankle; the left foot turned out and the
 right in; the tear and the stain off the middle.
 
-**Palette**: the skin a dead white `#b0aca4`, `#c2beb5` where it faces up, the cold grey `#7e7b76` in its hollows and under what
+**Palette** (of the baked page; what it wears now is told in the last section): the skin a dead white `#b0aca4`, `#c2beb5` where it faces up, the cold grey `#7e7b76` in its hollows and under what
 faces down (never pink); the smock the painted smock's lit tones `#857e76` `#9d968d`, the trousers `#373635`, the hair `#26211d` (the
 frames' measured colours); its victims' blood dried `#5e3428` on the cloth, `#4a1c16` to `#74221a` on the skin; the bruise
 `#6c4c56`; the earth `#2e2419`; the dressing gone grey `#b0a898`; the eyes' whites yellowed `#d8cfa2`, the iris `#2e241e`; the
@@ -298,7 +298,22 @@ the lantern its white skin takes a pinkish-lilac cast and its bald crown a faint
 the middle, kept where Tripo put them); the batter's second blow drives the brow in on a body whose face stands 5 cm further out than the
 clay's, so the brow is deeper in its sphere than it was (10 cm inside, never out).
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`reanimated_corpse`, 2048 px a side), on one sheet of 2048 × 2152:
+1014 texels to the metre where the baked page had 98. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
+original's own colours (`reanimated_corpse_laid.jpg`). Cut along the picture's islands, its three levels have 10,702 / 4,532 / 2,164 triangles (they had 5,000
+/ 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 872 kB (was 422).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing on it is the painter's and nothing is mended: it is the generator's picture whole. What the painter of 2026-12-09 had done is gone with the page: the trousers
+taken to the frames' dark, the skin taken to `#b0aca4`, the whole brought down to the frames' mean. So the skin is the white the generator gave it, flushed a little at
+the shins and feet, the smock a cold grey, the trousers a darker one, the dressing the colour of old linen, the blood at its mouth, breast and hands red. The
+yellowed eyes are the picture's own and have no light; the tale gives them none.

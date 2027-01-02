@@ -1,0 +1,285 @@
+albino_penguin 7
+ancient_ones 5
+azathoth 62
+beast_in_the_cave 57
+being_from_beyond 35
+being_of_ib 10
+black_man 5
+bokrug 18
+brown_jenkin 0
+cat_from_saturn 0
+cats_of_ulthar 0
+charles_le_sorcier 14
+child_of_yig 0
+colossus_pyramids 10
+cthulhu 1
+cthulhu_cultist 9
+curwen_pit_thing 51
+daemon_pipers 248
+dagon_priest 30
+deep_one 4
+deep_one_eldritch 12
+dhole 99
+dr_munoz 10
+dunwich_horror 63
+edward_hutchinson 18
+elder_thing 46
+ephraim_waite 0
+exham_troglodyte 6
+father_dagon 25
+flying_polyp 35
+flying_polyp_boss 16
+formless_spawn 222
+ghast 0
+ghatanothoa 0
+ghoul 7
+gnoph_keh 4
+gnorri 47
+great_ones 36
+gug 6
+gyaa_yothn 57
+hastur 13
+haunter_of_the_dark 18
+high_priest 232
+high_priest_eldritch 157
+hybrid_mummy 12
+hypnos 8
+innsmouth_hybrid 10
+joseph_curwen 41
+keziah_mason 16
+kn_yan_dweller 11
+lilith 7
+man_of_leng 20
+martense_degenerate 1
+martins_beach_horror 20
+medusa_gorgon 21
+mi_go 29
+moon_beast 63
+mother_hydra 27
+nameless_city_reptile 8
+nasht_kaman_thah 60
+night_gaunt 19
+nodens 44
+nug 82
+nyarlathotep 27
+nyarlathotep_eldritch 15
+other_gods 46
+pickman 13
+rat_swarm 0
+reanimated_corpse 4
+rhan_tegoth 5
+serpent_man 6
+serpent_man_eldritch 10
+shantak 26
+shoggoth 117
+shoggoth_boss 132
+shub_niggurath 1
+shunned_house_entity 95
+simon_orne 25
+star_spawn 14
+terrible_old_man 20
+the_hound 9
+the_outsider 11
+the_unnamable 117
+thousand_young 119
+tritons 5
+tsathoggua 29
+umr_at_tawil 124
+venusian_man_lizard 9
+wamp 0
+whisperer 53
+whisperer_eldritch 5
+wilbur_whateley 35
+winged_hybrid 19
+yeb 4
+yekubian 107
+yig 27
+yithian 11
+yithian_archivist 113
+ym_bhi 6
+zann_window_thing 62
+zkauba 67
+zkauba_eldritch 48
+zoog 0
+azathoth                 14129 mm = 47.1% of its height, 1962 px at 2 m; from 270 deg up -0.3; at [-0.74  0.12 -1.48]; azathoth_mass; beside it 5.6, off by 10; colour [39. 39. 39.]
+shoggoth                  1176 mm = 40.0% of its height,  163 px at 2 m; from 270 deg up -0.3; at [-0.1   0.   -0.03]; shoggoth; beside it 17.0, off by 38; colour [ 77. 101.  98.]
+umr_at_tawil               865 mm = 24.0% of its height,  120 px at 2 m; from 90 deg up 0.12; at [0.42 1.73 0.13]; umr_body_a4; beside it 5.1, off by 14; colour [217. 213. 204.]
+curwen_pit_thing           389 mm = 23.1% of its height,   54 px at 2 m; from 0 deg up 1.2; at [ 0.75  0.1  -0.2 ]; patch; beside it 8.8, off by 0; colour [50. 47. 44.]
+daemon_pipers              574 mm = 22.8% of its height,   80 px at 2 m; from 90 deg up -0.3; at [-0.09  0.   -0.05]; daemon_pipers_a4; beside it 12.0, off by 29; colour [34. 31. 30.]
+umr_at_tawil               709 mm = 19.7% of its height,   99 px at 2 m; from 270 deg up 0.12; at [-0.32  1.04  0.42]; umr_body_a4; beside it 14.9, off by 25; colour [50. 50. 46.]
+man_of_leng                379 mm = 19.1% of its height,   53 px at 2 m; from 240 deg up 0.6; at [-0.07  1.07 -0.11]; man_of_leng; beside it 7.4, off by 22; colour [30. 30. 28.]
+whisperer                  236 mm = 16.8% of its height,   33 px at 2 m; from 90 deg up -0.3; at [ 0.01  0.17 -0.06]; whisperer; beside it 5.4, off by 5; colour [37. 27. 17.]
+dagon_priest               332 mm = 16.1% of its height,   46 px at 2 m; from 270 deg up -0.3; at [-0.09  0.01 -0.01]; dagon_priest; beside it 7.1, off by 15; colour [17. 14.  9.]
+dagon_priest               327 mm = 15.8% of its height,   45 px at 2 m; from 90 deg up -0.3; at [0.1  0.01 0.02]; dagon_priest; beside it 16.8, off by 50; colour [17. 14.  9.]
+nameless_city_reptile      132 mm = 13.3% of its height,   18 px at 2 m; from 270 deg up -0.3; at [ 0.29  0.13 -0.28]; nameless_city_reptile; beside it 5.9, off by 22; colour [45. 26. 12.]
+daemon_pipers              336 mm = 13.3% of its height,   47 px at 2 m; from 180 deg up 1.2; at [ 0.09  0.94 -0.25]; daemon_pipers_a4; beside it 5.0, off by 18; colour [155. 148. 142.]
+dhole                      515 mm = 13.1% of its height,   71 px at 2 m; from 0 deg up 0.12; at [0.   3.14 0.14]; dhole; beside it 25.3, off by 83; colour [39. 29. 19.]
+shoggoth_boss              813 mm = 12.9% of its height,  113 px at 2 m; from 225 deg up 0.12; at [-0.53  5.58  0.1 ]; shoggoth_boss; beside it 5.1, off by 3; colour [34. 39. 42.]
+man_of_leng                254 mm = 12.8% of its height,   35 px at 2 m; from 240 deg up 0.6; at [-0.16  0.56 -0.05]; man_of_leng; beside it 7.4, off by 3; colour [29. 29. 28.]
+azathoth                  3804 mm = 12.7% of its height,  528 px at 2 m; from 300 deg up 0.6; at [-10.93   7.64  -2.58]; azathoth_laid; beside it 5.8, off by 12; colour [85. 86. 89.]
+shunned_house_entity       195 mm = 11.6% of its height,   27 px at 2 m; from 0 deg up 1.2; at [-0.03  1.55  1.59]; shunned_house_entity_painted; beside it 5.2, off by 5; colour [220. 232. 239.]
+shoggoth_boss              714 mm = 11.3% of its height,   99 px at 2 m; from 300 deg up 0.6; at [-1.6   4.04 -0.43]; shoggoth_boss; beside it 5.8, off by 5; colour [30. 35. 38.]
+curwen_pit_thing           186 mm = 11.1% of its height,   26 px at 2 m; from 180 deg up 1.2; at [-0.82  0.1   0.35]; patch; beside it 5.6, off by 3; colour [56. 52. 48.]
+whisperer                  134 mm =  9.5% of its height,   19 px at 2 m; from 315 deg up 0.12; at [-0.14  0.91 -0.26]; whisperer; beside it 6.7, off by 11; colour [66. 54. 38.]
+dhole                      356 mm =  9.0% of its height,   49 px at 2 m; from 315 deg up 0.12; at [0.32 3.22 0.73]; dhole; beside it 11.1, off by 39; colour [46. 34. 22.]
+flying_polyp               223 mm =  8.9% of its height,   31 px at 2 m; from 180 deg up 1.2; at [0.15 1.66 0.19]; flying_polyp; beside it 5.4, off by 9; colour [38. 31. 59.]
+high_priest                168 mm =  7.8% of its height,   23 px at 2 m; from 45 deg up 0.12; at [0.08 1.59 0.42]; high_priest; beside it 7.1, off by 12; colour [231. 202.  95.]
+shunned_house_entity       129 mm =  7.7% of its height,   18 px at 2 m; from 180 deg up 0.6; at [0.02 1.43 0.87]; shunned_house_entity_painted; beside it 5.4, off by 5; colour [217. 227. 229.]
+the_unnamable              170 mm =  7.6% of its height,   24 px at 2 m; from 315 deg up 0.12; at [-0.51  0.46  0.98]; the_unnamable_painted; beside it 5.9, off by 8; colour [35. 37. 32.]
+nameless_city_reptile       73 mm =  7.4% of its height,   10 px at 2 m; from 0 deg up 0.6; at [-0.29  0.26 -0.15]; nameless_city_reptile; beside it 6.0, off by 10; colour [39. 28. 19.]
+high_priest_eldritch       168 mm =  7.4% of its height,   23 px at 2 m; from 45 deg up 0.12; at [0.08 1.73 0.52]; high_priest_1792; beside it 7.2, off by 14; colour [231. 202.  95.]
+gyaa_yothn                 116 mm =  7.0% of its height,   16 px at 2 m; from 240 deg up 0.6; at [0.18 0.21 0.33]; gyaa_yothn; beside it 6.0, off by 11; colour [162. 159. 152.]
+dunwich_horror             625 mm =  6.9% of its height,   87 px at 2 m; from 90 deg up -0.3; at [-3.21  0.05  1.54]; dunwich_horror_laid; beside it 11.1, off by 10; colour [14. 14. 16.]
+formless_spawn             143 mm =  6.8% of its height,   20 px at 2 m; from 0 deg up 0.6; at [-0.3   0.41  0.84]; formless_spawn_painted; beside it 5.3, off by 4; colour [31. 28. 35.]
+wilbur_whateley            206 mm =  6.8% of its height,   29 px at 2 m; from 45 deg up 0.12; at [ 0.49  1.82 -0.14]; wilbur_whateley_laid; beside it 7.5, off by 1; colour [49. 30. 20.]
+dunwich_horror             608 mm =  6.8% of its height,   84 px at 2 m; from 90 deg up -0.3; at [ 0.47  0.05 -3.32]; dunwich_horror_laid; beside it 12.6, off by 11; colour [14. 14. 16.]
+nyarlathotep               156 mm =  6.6% of its height,   22 px at 2 m; from 135 deg up 0.12; at [ 0.06  2.33 -0.12]; nyarlathotep_crown_1152; beside it 8.3, off by 11; colour [209. 164.  80.]
+moon_beast                 104 mm =  6.6% of its height,   14 px at 2 m; from 270 deg up -0.3; at [-0.35  0.02 -0.14]; moon_beast; beside it 9.3, off by 20; colour [51. 52. 47.]
+nyarlathotep               153 mm =  6.6% of its height,   21 px at 2 m; from 45 deg up 0.12; at [ 0.31  1.67 -0.02]; nyarlathotep_body; beside it 5.3, off by 9; colour [248. 241. 224.]
+shoggoth                   188 mm =  6.4% of its height,   26 px at 2 m; from 135 deg up 0.12; at [-0.51  0.79 -0.7 ]; shoggoth; beside it 6.3, off by 7; colour [16. 20. 25.]
+night_gaunt                124 mm =  6.3% of its height,   17 px at 2 m; from 0 deg up 0.6; at [-0.01  1.7   0.43]; night_gaunt; beside it 8.7, off by 8; colour [15. 16. 20.]
+the_outsider               113 mm =  6.3% of its height,   16 px at 2 m; from 300 deg up 0.6; at [-0.19  1.07 -0.  ]; the_outsider; beside it 5.0, off by 1; colour [47. 46. 37.]
+formless_spawn             132 mm =  6.3% of its height,   18 px at 2 m; from 180 deg up 1.2; at [-0.86  0.59 -0.05]; formless_spawn_painted; beside it 5.0, off by 4; colour [34. 30. 39.]
+tsathoggua                 226 mm =  6.3% of its height,   31 px at 2 m; from 60 deg up 0.6; at [1.3  1.08 0.7 ]; tsathoggua; beside it 5.5, off by 2; colour [37. 36. 31.]
+moon_beast                  96 mm =  6.2% of its height,   13 px at 2 m; from 90 deg up -0.3; at [ 0.35  0.02 -0.12]; moon_beast; beside it 6.6, off by 18; colour [50. 51. 46.]
+terrible_old_man            99 mm =  6.1% of its height,   14 px at 2 m; from 315 deg up 0.12; at [0.04 0.59 0.02]; terrible_old_man; beside it 8.6, off by 18; colour [34. 30. 23.]
+gug                        346 mm =  6.1% of its height,   48 px at 2 m; from 90 deg up -0.3; at [ 0.92  0.02 -0.14]; gug; beside it 5.8, off by 13; colour [25. 21. 16.]
+other_gods                 321 mm =  5.9% of its height,   45 px at 2 m; from 0 deg up 0.12; at [0.52 1.69 0.96]; other_gods; beside it 5.0, off by 5; colour [42. 43. 47.]
+nug                        336 mm =  5.8% of its height,   47 px at 2 m; from 0 deg up 0.6; at [0.67 6.65 1.31]; nug_laid; beside it 38.5, off by 89; colour [29. 23. 26.]
+charles_le_sorcier         107 mm =  5.7% of its height,   15 px at 2 m; from 60 deg up 0.6; at [0.   0.36 0.11]; charles_le_sorcier; beside it 5.2, off by 4; colour [23. 19. 16.]
+beast_in_the_cave           96 mm =  5.6% of its height,   13 px at 2 m; from 60 deg up 0.6; at [0.2  1.42 0.05]; beast_in_the_cave; beside it 8.4, off by 9; colour [247. 244. 236.]
+nug                        327 mm =  5.6% of its height,   45 px at 2 m; from 0 deg up 1.2; at [-0.68  6.48  1.14]; nug_laid; beside it 39.1, off by 101; colour [30. 24. 27.]
+flying_polyp               141 mm =  5.6% of its height,   20 px at 2 m; from 0 deg up 0.6; at [0.5  0.07 0.25]; patch; beside it 5.4, off by 15; colour [19. 14. 29.]
+nasht_kaman_thah           120 mm =  5.6% of its height,   17 px at 2 m; from 315 deg up 0.12; at [-0.39  1.98 -0.02]; pshent2_896; beside it 18.4, off by 40; colour [80. 37. 30.]
+high_priest                118 mm =  5.5% of its height,   16 px at 2 m; from 315 deg up 0.12; at [0.19 0.35 0.44]; high_priest; beside it 8.5, off by 2; colour [52. 23.  3.]
+yithian_archivist          177 mm =  5.5% of its height,   25 px at 2 m; from 0 deg up 1.2; at [-0.72  1.57  1.34]; yithian_case_512; beside it 23.4, off by 2; colour [78. 82. 84.]
+venusian_man_lizard        113 mm =  5.4% of its height,   16 px at 2 m; from 270 deg up -0.3; at [ 0.19  0.01 -0.21]; eryx_stump_704; beside it 7.0, off by 3; colour [23. 16.  7.]
+zann_window_thing          152 mm =  5.4% of its height,   21 px at 2 m; from 45 deg up 0.12; at [-0.5   0.88  0.32]; zann_curtain_960; beside it 20.5, off by 10; colour [55. 51. 67.]
+venusian_man_lizard        112 mm =  5.4% of its height,   16 px at 2 m; from 270 deg up -0.3; at [-0.22  0.01 -0.23]; eryx_stump_704; beside it 7.0, off by 15; colour [24. 17.  8.]
+flying_polyp_boss          313 mm =  5.4% of its height,   43 px at 2 m; from 0 deg up 0.6; at [-0.03  3.42  1.  ]; flying_polyp_boss; beside it 17.1, off by 2; colour [27. 13.  6.]
+other_gods                 288 mm =  5.3% of its height,   40 px at 2 m; from 45 deg up 0.12; at [-0.01  3.82  2.24]; other_gods; beside it 6.8, off by 3; colour [32. 32. 34.]
+nasht_kaman_thah           112 mm =  5.2% of its height,   16 px at 2 m; from 315 deg up 0.12; at [ 0.38  2.   -0.19]; pshent2_896; beside it 19.3, off by 40; colour [80. 37. 30.]
+simon_orne                  98 mm =  5.2% of its height,   14 px at 2 m; from 0 deg up 1.2; at [-0.11  1.69  0.05]; simon_orne; beside it 5.2, off by 3; colour [27. 27. 27.]
+joseph_curwen               96 mm =  5.1% of its height,   13 px at 2 m; from 0 deg up 0.12; at [-0.12  0.63  0.08]; joseph_curwen; beside it 5.1, off by 3; colour [29. 29. 26.]
+simon_orne                  94 mm =  5.0% of its height,   13 px at 2 m; from 270 deg up 0.12; at [-0.13  0.9  -0.14]; simon_orne; beside it 6.1, off by 3; colour [22. 23. 22.]
+the_hound                   64 mm =  4.8% of its height,    9 px at 2 m; from 315 deg up 0.12; at [-0.35  1.37  0.04]; the_hound; beside it 7.1, off by 9; colour [38. 24. 22.]
+albino_penguin              85 mm =  4.7% of its height,   12 px at 2 m; from 0 deg up 0.12; at [0.42 0.63 0.05]; albino_penguin; beside it 19.0, off by 9; colour [128. 124. 114.]
+wilbur_whateley            144 mm =  4.7% of its height,   20 px at 2 m; from 270 deg up -0.3; at [ 0.07  1.15 -0.41]; wilbur_whateley; beside it 5.9, off by 7; colour [37. 30. 19.]
+gyaa_yothn                  78 mm =  4.7% of its height,   11 px at 2 m; from 240 deg up 0.6; at [ 0.09  0.64 -0.77]; gyaa_yothn; beside it 10.4, off by 8; colour [119. 111.  98.]
+colossus_pyramids          655 mm =  4.7% of its height,   91 px at 2 m; from 300 deg up 0.6; at [ 1.44  1.29 -3.85]; colossus_source3; beside it 5.4, off by 12; colour [49. 37. 19.]
+zann_window_thing          130 mm =  4.6% of its height,   18 px at 2 m; from 315 deg up 0.12; at [0.5  0.8  0.31]; zann_curtain_960; beside it 19.3, off by 14; colour [55. 51. 67.]
+terrible_old_man            75 mm =  4.6% of its height,   10 px at 2 m; from 0 deg up 0.12; at [-0.    0.59 -0.16]; terrible_old_man; beside it 9.2, off by 18; colour [14. 14. 13.]
+yekubian                    83 mm =  4.6% of its height,   11 px at 2 m; from 45 deg up 0.12; at [-0.07  1.51  0.46]; yekubian; beside it 16.7, off by 18; colour [55. 42. 65.]
+thousand_young              80 mm =  4.6% of its height,   11 px at 2 m; from 90 deg up -0.3; at [0.53 0.69 0.17]; thousand_young; beside it 8.1, off by 4; colour [21. 23. 25.]
+yithian_archivist          146 mm =  4.5% of its height,   20 px at 2 m; from 0 deg up 0.12; at [-0.84  1.29  1.56]; yithian_case_512; beside it 30.7, off by 22; colour [85. 89. 91.]
+elder_thing                106 mm =  4.4% of its height,   15 px at 2 m; from 270 deg up -0.3; at [-0.1   1.37  0.74]; elder_thing; beside it 15.5, off by 51; colour [65. 91. 94.]
+mi_go                       79 mm =  4.3% of its height,   11 px at 2 m; from 240 deg up 0.6; at [-0.03  1.41  0.02]; mi_go; beside it 5.3, off by 7; colour [254. 231. 232.]
+joseph_curwen               81 mm =  4.3% of its height,   11 px at 2 m; from 45 deg up 0.12; at [-0.18  0.79  0.09]; joseph_curwen; beside it 5.4, off by 7; colour [27. 43. 62.]
+lilith                      80 mm =  4.3% of its height,   11 px at 2 m; from 225 deg up 0.12; at [0.1  0.7  0.02]; lilith; beside it 5.9, off by 8; colour [75. 71. 56.]
+thousand_young              72 mm =  4.1% of its height,   10 px at 2 m; from 270 deg up -0.3; at [-0.54  0.75  0.07]; thousand_young; beside it 11.3, off by 1; colour [26. 26. 28.]
+yekubian                    73 mm =  4.0% of its height,   10 px at 2 m; from 0 deg up 0.12; at [0.   0.71 0.74]; yekubian_box_704; beside it 28.9, off by 103; colour [14. 17. 24.]
+innsmouth_hybrid            76 mm =  4.0% of its height,   11 px at 2 m; from 300 deg up 0.6; at [ 0.14  0.3  -0.08]; innsmouth_hybrid; beside it 5.4, off by 3; colour [68. 77. 86.]
+high_priest_eldritch        92 mm =  4.0% of its height,   13 px at 2 m; from 90 deg up 0.12; at [0.08 1.87 0.51]; high_priest_1792; beside it 8.5, off by 4; colour [232. 204.  95.]
+the_unnamable               90 mm =  4.0% of its height,   12 px at 2 m; from 90 deg up -0.3; at [0.6  0.26 0.72]; the_unnamable_painted; beside it 6.7, off by 5; colour [25. 26. 23.]
+serpent_man                 76 mm =  3.8% of its height,   11 px at 2 m; from 135 deg up 0.12; at [ 0.13  1.05 -0.15]; serpent_man; beside it 5.6, off by 6; colour [82. 78. 66.]
+zkauba                      69 mm =  3.8% of its height,   10 px at 2 m; from 135 deg up 0.12; at [ 0.24  0.97 -0.01]; zkauba_clothes; beside it 7.3, off by 14; colour [21. 21. 18.]
+zkauba                      69 mm =  3.8% of its height,   10 px at 2 m; from 0 deg up 0.12; at [-0.1   0.3   0.08]; zkauba_clothes; beside it 6.4, off by 6; colour [31. 30. 24.]
+tsathoggua                 135 mm =  3.8% of its height,   19 px at 2 m; from 270 deg up -0.3; at [-2.23  1.44  0.59]; tsathoggua_laid; beside it 7.0, off by 12; colour [36. 36. 37.]
+kn_yan_dweller              70 mm =  3.7% of its height,   10 px at 2 m; from 270 deg up -0.3; at [-0.12  0.09 -0.06]; kn_yan_dweller; beside it 8.6, off by 15; colour [34. 14.  4.]
+edward_hutchinson           73 mm =  3.7% of its height,   10 px at 2 m; from 45 deg up 0.12; at [-0.09  1.75  0.11]; edward_hutchinson; beside it 8.6, off by 2; colour [27. 26. 24.]
+beast_in_the_cave           62 mm =  3.7% of its height,    9 px at 2 m; from 45 deg up 0.12; at [ 0.33  1.16 -0.05]; beast_in_the_cave; beside it 14.8, off by 18; colour [251. 248. 240.]
+medusa_gorgon               68 mm =  3.6% of its height,    9 px at 2 m; from 270 deg up -0.3; at [-0.14  0.55 -0.04]; medusa_gorgon; beside it 5.2, off by 1; colour [66. 63. 53.]
+haunter_of_the_dark        101 mm =  3.6% of its height,   14 px at 2 m; from 90 deg up -0.3; at [ 0.88  0.34 -0.63]; haunter_of_the_dark_painted; beside it 6.2, off by 2; colour [20. 20. 22.]
+charles_le_sorcier          67 mm =  3.6% of its height,    9 px at 2 m; from 180 deg up 0.6; at [-0.21  1.46 -0.15]; charles_le_sorcier; beside it 6.2, off by 7; colour [35. 33. 31.]
+father_dagon               392 mm =  3.6% of its height,   54 px at 2 m; from 315 deg up 0.12; at [-1.37  5.87  0.32]; father_dagon; beside it 6.6, off by 4; colour [31. 30. 25.]
+martins_beach_horror       178 mm =  3.5% of its height,   25 px at 2 m; from 90 deg up 0.12; at [-2.41  0.3   0.19]; martins_beach_horror; beside it 9.0, off by 6; colour [21. 29. 34.]
+edward_hutchinson           68 mm =  3.4% of its height,    9 px at 2 m; from 90 deg up -0.3; at [-0.14  0.04  0.01]; edward_hutchinson; beside it 5.3, off by 14; colour [31. 32. 27.]
+martins_beach_horror       175 mm =  3.4% of its height,   24 px at 2 m; from 90 deg up -0.3; at [-0.34  1.96  2.59]; martins_beach_horror; beside it 25.7, off by 10; colour [20. 17. 12.]
+great_ones                 142 mm =  3.4% of its height,   20 px at 2 m; from 315 deg up 0.12; at [-0.37  1.21 -0.48]; great_ones_mantle; beside it 9.8, off by 3; colour [145. 136. 158.]
+hypnos                      69 mm =  3.3% of its height,   10 px at 2 m; from 90 deg up -0.3; at [-0.2   0.44  0.07]; hypnos; beside it 7.6, off by 34; colour [49. 49. 46.]
+nodens                      96 mm =  3.3% of its height,   13 px at 2 m; from 180 deg up 0.12; at [0.02 0.73 0.11]; nodens_1472; beside it 15.6, off by 40; colour [24. 23. 20.]
+shantak                    107 mm =  3.3% of its height,   15 px at 2 m; from 315 deg up 0.12; at [0.19 0.6  0.15]; shantak; beside it 5.3, off by 0; colour [26. 28. 27.]
+keziah_mason                48 mm =  3.3% of its height,    7 px at 2 m; from 315 deg up 0.12; at [0.32 0.76 0.05]; keziah_mason; beside it 6.8, off by 6; colour [34. 24. 15.]
+pickman                     62 mm =  3.3% of its height,    9 px at 2 m; from 270 deg up -0.3; at [ 0.12  0.19 -0.23]; pickman; beside it 5.9, off by 9; colour [34. 35. 31.]
+ghoul                       61 mm =  3.3% of its height,    8 px at 2 m; from 135 deg up 0.12; at [0.03 1.01 0.71]; ghoul; beside it 8.1, off by 8; colour [43. 36. 23.]
+haunter_of_the_dark         91 mm =  3.3% of its height,   13 px at 2 m; from 270 deg up -0.3; at [-0.77  1.01 -0.98]; haunter_of_the_dark_painted; beside it 7.4, off by 3; colour [18. 18. 20.]
+great_ones                 135 mm =  3.2% of its height,   19 px at 2 m; from 225 deg up 0.12; at [-0.26  1.59 -0.41]; great_ones_mantle; beside it 6.2, off by 0; colour [154. 149. 152.]
+gnorri                      54 mm =  3.2% of its height,    8 px at 2 m; from 135 deg up 0.12; at [-0.08  1.19 -0.29]; gnorri; beside it 11.1, off by 3; colour [ 94. 116.  82.]
+being_from_beyond           61 mm =  3.1% of its height,    8 px at 2 m; from 45 deg up 0.12; at [ 0.25  1.43 -0.25]; being_from_beyond_painted; beside it 5.4, off by 4; colour [13. 16. 36.]
+being_from_beyond           59 mm =  3.0% of its height,    8 px at 2 m; from 315 deg up 0.12; at [-0.12  1.09  0.46]; being_from_beyond_painted; beside it 5.7, off by 4; colour [27. 30. 54.]
+ancient_ones                86 mm =  3.0% of its height,   12 px at 2 m; from 90 deg up -0.3; at [0.5  0.48 0.23]; ancient_ones_laid; beside it 7.9, off by 9; colour [15. 16. 11.]
+hypnos                      62 mm =  3.0% of its height,    9 px at 2 m; from 315 deg up 0.12; at [-0.07  1.66  0.05]; hypnos; beside it 5.9, off by 9; colour [49. 49. 47.]
+gnorri                      50 mm =  2.9% of its height,    7 px at 2 m; from 240 deg up 0.6; at [-0.3   1.13  0.05]; patch; beside it 6.0, off by 3; colour [55. 91. 76.]
+mother_hydra               308 mm =  2.9% of its height,   43 px at 2 m; from 270 deg up -0.3; at [-0.65  3.82 -0.7 ]; mother_hydra_torso_1792; beside it 10.2, off by 4; colour [39.  4. 13.]
+mi_go                       53 mm =  2.9% of its height,    7 px at 2 m; from 0 deg up 0.6; at [0.35 0.22 0.49]; mi_go_laid; beside it 17.1, off by 2; colour [131. 103.  90.]
+exham_troglodyte            44 mm =  2.9% of its height,    6 px at 2 m; from 135 deg up 0.12; at [-0.04  0.34 -0.29]; exham_troglodyte; beside it 5.4, off by 16; colour [41. 36. 29.]
+elder_thing                 68 mm =  2.9% of its height,    9 px at 2 m; from 90 deg up -0.3; at [0.58 1.42 0.13]; elder_thing_a1; beside it 13.5, off by 14; colour [28. 29. 29.]
+yig                        129 mm =  2.9% of its height,   18 px at 2 m; from 135 deg up 0.12; at [ 1.7   3.46 -2.09]; yig_a4; beside it 16.7, off by 23; colour [172. 160. 161.]
+winged_hybrid               47 mm =  2.8% of its height,    7 px at 2 m; from 300 deg up 0.6; at [-0.15  0.98  0.  ]; winged_hybrid; beside it 6.7, off by 7; colour [33. 35. 34.]
+star_spawn                 115 mm =  2.8% of its height,   16 px at 2 m; from 270 deg up -0.3; at [-0.33  2.54  0.73]; star_spawn_laid; beside it 10.3, off by 18; colour [22. 20. 18.]
+shantak                     88 mm =  2.7% of its height,   12 px at 2 m; from 315 deg up 0.12; at [-2.76  1.28 -0.75]; shantak; beside it 7.3, off by 8; colour [28. 28. 28.]
+albino_penguin              49 mm =  2.7% of its height,    7 px at 2 m; from 90 deg up -0.3; at [-0.    0.21 -0.21]; albino_penguin; beside it 7.4, off by 1; colour [28. 28. 26.]
+colossus_pyramids          375 mm =  2.7% of its height,   52 px at 2 m; from 270 deg up -0.3; at [1.82 3.63 1.98]; colossus_source3; beside it 5.3, off by 8; colour [71. 56. 30.]
+yithian                     86 mm =  2.7% of its height,   12 px at 2 m; from 270 deg up -0.3; at [-0.25  0.02  0.85]; yithian_cone; beside it 10.2, off by 2; colour [16. 15. 10.]
+cthulhu_cultist             50 mm =  2.6% of its height,    7 px at 2 m; from 270 deg up -0.3; at [ 0.36  0.17 -0.04]; cthulhu_cultist; beside it 7.4, off by 9; colour [38. 26. 17.]
+winged_hybrid               44 mm =  2.6% of its height,    6 px at 2 m; from 270 deg up -0.3; at [-0.2   0.67  0.08]; winged_hybrid; beside it 5.2, off by 0; colour [46. 45. 42.]
+nodens                      75 mm =  2.6% of its height,   10 px at 2 m; from 90 deg up 0.12; at [-0.83  0.32 -0.59]; nodens_dolphin_896; beside it 19.7, off by 2; colour [20. 12.  9.]
+star_spawn                 106 mm =  2.5% of its height,   15 px at 2 m; from 0 deg up 0.6; at [-0.01  1.55  0.99]; star_spawn_laid; beside it 37.9, off by 97; colour [24. 16. 13.]
+yig                        114 mm =  2.5% of its height,   16 px at 2 m; from 45 deg up 0.12; at [ 1.63  3.88 -0.86]; yig_a4; beside it 6.1, off by 6; colour [39. 39. 41.]
+being_of_ib                 43 mm =  2.5% of its height,    6 px at 2 m; from 225 deg up 0.12; at [ 0.07  0.79 -0.18]; being_of_ib; beside it 5.9, off by 2; colour [54. 66. 43.]
+serpent_man_eldritch        41 mm =  2.5% of its height,    6 px at 2 m; from 0 deg up 0.12; at [0.09 0.66 0.13]; serpent_man_eldritch; beside it 11.9, off by 6; colour [78. 68. 62.]
+medusa_gorgon               47 mm =  2.5% of its height,    6 px at 2 m; from 90 deg up 0.12; at [ 0.06  0.12 -0.04]; medusa_gorgon; beside it 6.1, off by 1; colour [27. 25. 19.]
+keziah_mason                36 mm =  2.5% of its height,    5 px at 2 m; from 225 deg up 0.12; at [-0.14  0.73 -0.11]; keziah_mason; beside it 7.6, off by 4; colour [34. 25. 15.]
+ancient_ones                71 mm =  2.4% of its height,   10 px at 2 m; from 315 deg up 0.12; at [0.08 1.88 0.03]; ancient_ones_a2; beside it 15.2, off by 13; colour [25. 24. 20.]
+nyarlathotep_eldritch      103 mm =  2.4% of its height,   14 px at 2 m; from 180 deg up 0.6; at [-1.39  0.31  0.78]; nyarlathotep_eldritch_laid; beside it 15.6, off by 0; colour [138. 138. 136.]
+tritons                     48 mm =  2.4% of its height,    7 px at 2 m; from 45 deg up 0.12; at [-0.26  0.1  -0.03]; tritons; beside it 10.0, off by 16; colour [101. 126. 145.]
+yithian                     78 mm =  2.4% of its height,   11 px at 2 m; from 300 deg up 0.6; at [-0.42  0.05  0.63]; yithian_cone; beside it 25.9, off by 33; colour [16. 15.  9.]
+lilith                      46 mm =  2.4% of its height,    6 px at 2 m; from 90 deg up -0.3; at [-0.3   0.21 -0.12]; lilith; beside it 6.8, off by 6; colour [73. 35. 31.]
+dr_munoz                    43 mm =  2.4% of its height,    6 px at 2 m; from 120 deg up 0.6; at [-0.06  0.27 -0.04]; dr_munoz; beside it 6.7, off by 4; colour [66. 66. 62.]
+the_hound                   31 mm =  2.4% of its height,    4 px at 2 m; from 315 deg up 0.12; at [-0.39  1.44  0.14]; the_hound; beside it 9.0, off by 10; colour [26. 14. 11.]
+serpent_man_eldritch        39 mm =  2.4% of its height,    5 px at 2 m; from 240 deg up 0.6; at [-0.06  0.11 -2.3 ]; serpent_man_eldritch; beside it 6.7, off by 4; colour [19. 16.  8.]
+hastur                     168 mm =  2.3% of its height,   23 px at 2 m; from 45 deg up 0.12; at [-0.24  0.87  0.86]; hastur_robe; beside it 17.9, off by 68; colour [26. 21. 17.]
+deep_one_eldritch           46 mm =  2.3% of its height,    6 px at 2 m; from 270 deg up 0.12; at [0.28 0.05 0.1 ]; deep_one; beside it 5.7, off by 3; colour [71. 78. 63.]
+gug                        133 mm =  2.3% of its height,   18 px at 2 m; from 270 deg up -0.3; at [-0.97  3.09 -0.06]; gug; beside it 6.6, off by 3; colour [33. 30. 25.]
+zkauba_eldritch             42 mm =  2.3% of its height,    6 px at 2 m; from 315 deg up 0.12; at [0.02 0.81 0.07]; zkauba_trunk_1664; beside it 9.8, off by 1; colour [48. 46. 41.]
+deep_one_eldritch           45 mm =  2.3% of its height,    6 px at 2 m; from 90 deg up 0.12; at [-0.27  0.04  0.  ]; deep_one; beside it 11.9, off by 19; colour [57. 63. 49.]
+the_outsider                41 mm =  2.3% of its height,    6 px at 2 m; from 270 deg up -0.3; at [-0.16  0.01  0.09]; the_outsider; beside it 12.6, off by 21; colour [22. 21. 18.]
+hastur                     164 mm =  2.3% of its height,   23 px at 2 m; from 315 deg up 0.12; at [0.26 6.49 0.99]; hastur_robe; beside it 7.6, off by 8; colour [108.  88.  27.]
+nyarlathotep_eldritch       95 mm =  2.3% of its height,   13 px at 2 m; from 45 deg up 0.12; at [0.61 1.94 0.2 ]; nyarlathotep_robe2; beside it 30.5, off by 77; colour [29. 28. 26.]
+ym_bhi                      40 mm =  2.2% of its height,    6 px at 2 m; from 225 deg up 0.12; at [ 0.63  0.97 -0.  ]; ym_bhi; beside it 7.3, off by 11; colour [35. 22. 21.]
+mother_hydra               233 mm =  2.2% of its height,   32 px at 2 m; from 90 deg up -0.3; at [ 3.86  8.78 -1.14]; mother_hydra_neck_960; beside it 15.7, off by 11; colour [38. 16. 20.]
+pickman                     41 mm =  2.2% of its height,    6 px at 2 m; from 60 deg up 0.6; at [0.2  1.36 0.08]; pickman; beside it 6.1, off by 5; colour [131. 134.  95.]
+zkauba_eldritch             40 mm =  2.2% of its height,    6 px at 2 m; from 180 deg up 0.12; at [ 0.14  0.03 -1.27]; zkauba_clock; beside it 9.0, off by 1; colour [36. 35. 33.]
+exham_troglodyte            33 mm =  2.1% of its height,    5 px at 2 m; from 180 deg up 0.12; at [ 0.    0.42 -0.29]; exham_troglodyte; beside it 7.5, off by 11; colour [23. 15.  8.]
+dr_munoz                    38 mm =  2.1% of its height,    5 px at 2 m; from 60 deg up 0.6; at [-0.07  0.15 -0.03]; dr_munoz; beside it 7.4, off by 9; colour [71. 71. 66.]
+hybrid_mummy                42 mm =  2.1% of its height,    6 px at 2 m; from 0 deg up 0.12; at [-0.    1.76  0.34]; hybrid_mummy; beside it 56.5, off by 63; colour [31.  8.  0.]
+cthulhu_cultist             40 mm =  2.1% of its height,    6 px at 2 m; from 90 deg up -0.3; at [ 0.13  1.16 -0.07]; cthulhu_cultist; beside it 6.2, off by 7; colour [32. 29. 25.]
+innsmouth_hybrid            39 mm =  2.1% of its height,    5 px at 2 m; from 60 deg up 0.6; at [-0.16  0.2  -0.12]; innsmouth_hybrid; beside it 6.7, off by 12; colour [64. 71. 77.]
+whisperer_eldritch          44 mm =  2.1% of its height,    6 px at 2 m; from 270 deg up -0.3; at [0.53 0.75 0.23]; whisperer_eldritch; beside it 8.5, off by 10; colour [72. 44. 44.]
+reanimated_corpse           39 mm =  2.1% of its height,    5 px at 2 m; from 120 deg up 0.6; at [-0.06  0.37 -0.08]; reanimated_corpse; beside it 7.0, off by 7; colour [22. 22. 22.]
+night_gaunt                 40 mm =  2.0% of its height,    6 px at 2 m; from 315 deg up 0.12; at [-0.04  1.78  0.37]; night_gaunt; beside it 7.0, off by 8; colour [15. 16. 20.]
+being_of_ib                 35 mm =  2.0% of its height,    5 px at 2 m; from 135 deg up 0.12; at [0.21 1.49 0.08]; being_of_ib_ears_1024; beside it 10.0, off by 10; colour [77. 96. 72.]
+reanimated_corpse           38 mm =  2.0% of its height,    5 px at 2 m; from 135 deg up 0.12; at [-0.07  0.56 -0.12]; reanimated_corpse; beside it 6.1, off by 12; colour [15. 15. 14.]
+whisperer_eldritch          41 mm =  2.0% of its height,    6 px at 2 m; from 300 deg up 0.6; at [-0.17  1.23 -0.05]; whisperer_eldritch; beside it 10.7, off by 8; colour [30. 13. 22.]
+rhan_tegoth                 59 mm =  2.0% of its height,    8 px at 2 m; from 120 deg up 0.6; at [0.19 2.65 0.85]; rhan_head_1216; beside it 13.3, off by 5; colour [82. 79. 76.]
+yeb                        102 mm =  1.9% of its height,   14 px at 2 m; from 300 deg up 0.6; at [0.11 3.48 0.8 ]; yeb; beside it 14.8, off by 2; colour [16. 16. 18.]
+kn_yan_dweller              35 mm =  1.8% of its height,    5 px at 2 m; from 90 deg up -0.3; at [ 0.19  0.06 -0.05]; kn_yan_dweller; beside it 9.2, off by 13; colour [35. 14.  3.]
+ghoul                       34 mm =  1.8% of its height,    5 px at 2 m; from 270 deg up 0.12; at [ 0.17  0.54 -0.04]; ghoul; beside it 5.1, off by 3; colour [33. 28. 22.]
+hybrid_mummy                35 mm =  1.8% of its height,    5 px at 2 m; from 270 deg up -0.3; at [0.02 1.87 0.27]; hybrid_mummy; beside it 29.3, off by 73; colour [31. 11.  2.]
+ym_bhi                      32 mm =  1.8% of its height,    4 px at 2 m; from 315 deg up 0.12; at [ 0.37  1.28 -0.05]; ym_bhi; beside it 14.5, off by 10; colour [24. 10.  8.]
+flying_polyp_boss          102 mm =  1.8% of its height,   14 px at 2 m; from 0 deg up 0.6; at [-1.04  1.81  1.02]; flying_polyp_boss; beside it 18.7, off by 1; colour [26. 12.  5.]
+father_dagon               192 mm =  1.7% of its height,   27 px at 2 m; from 90 deg up -0.3; at [-0.18  8.55 -2.37]; father_dagon; beside it 6.5, off by 7; colour [60. 61. 63.]
+deep_one                    34 mm =  1.7% of its height,    5 px at 2 m; from 90 deg up -0.3; at [-0.18  0.04 -0.13]; deep_one; beside it 5.3, off by 0; colour [57. 63. 49.]
+bokrug                      85 mm =  1.7% of its height,   12 px at 2 m; from 90 deg up 0.12; at [0.91 2.49 1.46]; bokrug_laid; beside it 8.8, off by 4; colour [39. 52. 27.]
+black_man                   33 mm =  1.7% of its height,    5 px at 2 m; from 90 deg up 0.12; at [0.08 1.29 0.13]; black_man; beside it 5.9, off by 5; colour [14. 14. 15.]
+black_man                   33 mm =  1.7% of its height,    5 px at 2 m; from 270 deg up 0.12; at [-0.18  0.05  0.02]; black_man; beside it 7.5, off by 19; colour [28. 28. 30.]
+bokrug                      83 mm =  1.7% of its height,   11 px at 2 m; from 270 deg up -0.3; at [-0.58  0.65  0.33]; bokrug; beside it 11.9, off by 5; colour [ 90. 120.  93.]
+martense_degenerate         23 mm =  1.6% of its height,    3 px at 2 m; from 90 deg up 0.12; at [-0.67  0.56  0.16]; martense_degenerate; beside it 6.3, off by 6; colour [38. 20. 16.]
+cthulhu                    609 mm =  1.5% of its height,   85 px at 2 m; from 270 deg up 0.12; at [4.69 2.04 1.09]; cthulhu; beside it 6.1, off by 4; colour [50. 62. 45.]
+deep_one                    29 mm =  1.5% of its height,    4 px at 2 m; from 0 deg up 1.2; at [0.04 1.79 0.32]; deep_one; beside it 8.7, off by 2; colour [118. 132. 107.]
+shub_niggurath             265 mm =  1.5% of its height,   37 px at 2 m; from 270 deg up -0.3; at [-8.08 10.54  4.51]; shub_niggurath_laid; beside it 37.5, off by 9; colour [29. 23. 18.]
+tritons                     27 mm =  1.4% of its height,    4 px at 2 m; from 180 deg up 1.2; at [ 0.02  0.99 -0.09]; tritons; beside it 6.1, off by 11; colour [52. 68. 81.]
+gnoph_keh                   26 mm =  1.3% of its height,    4 px at 2 m; from 90 deg up -0.3; at [ 0.3   0.04 -0.19]; gnoph_keh; beside it 9.0, off by 1; colour [13. 13. 13.]
+rhan_tegoth                 40 mm =  1.3% of its height,    6 px at 2 m; from 180 deg up 1.2; at [-0.14  2.61  0.71]; rhan_head_1216; beside it 8.1, off by 5; colour [83. 79. 76.]
+yeb                         68 mm =  1.2% of its height,    9 px at 2 m; from 315 deg up 0.12; at [0.09 3.18 0.72]; yeb; beside it 10.3, off by 1; colour [24. 25. 24.]
+gnoph_keh                   24 mm =  1.2% of its height,    3 px at 2 m; from 315 deg up 0.12; at [ 0.62  0.86 -0.24]; gnoph_keh; beside it 8.0, off by 4; colour [48. 49. 52.]

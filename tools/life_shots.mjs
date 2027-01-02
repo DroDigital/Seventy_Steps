@@ -64,6 +64,7 @@ async function overhead(subject) {
     const { FAUNA } = await import('/src/data/tuning.ts');
     const r = regionRect(REGIONS.find((q) => q.id === region));
     const [px, pz] = [r.x0 + Number(x), r.z0 + Number(z)];
+    if (px >= r.x1 || pz >= r.z1) throw new Error(`${region} is ${r.x1 - r.x0} by ${r.z1 - r.z0} m: (${x}, ${z}) is not in it`);
     teleport(g, { x: px, z: pz, yaw: 0 });
     g.ecs.c.health.get(g.player.id).immortal = true;
     window.__visitors ??= Object.fromEntries(Object.entries(SKY_VISITORS).map(([k, v]) => [k, [...v]]));
@@ -74,6 +75,7 @@ async function overhead(subject) {
     const eye = [px + 1.5, g.world.ground(px, pz) + 1.7, pz]; // (clear of the brim of their hat)
     window.__cam = { pos: eye, at: [px + 12, g.world.ground(px, pz) + 10, pz], fov };
   }, { region, x, z, what, fov });
+  await page.waitForFunction((r) => window.game.overworld?.region === r, region, { timeout: 600000 }); // (who passes over goes by where the investigator is, and the game begins to run only when all of its start is ready)
   await settle(page, page0.settle);
   await blind(page, true);
   await page.evaluate(({ from }) => { // it sets out, and is hurried on to where the row begins (each step is a tenth of a second at the most)

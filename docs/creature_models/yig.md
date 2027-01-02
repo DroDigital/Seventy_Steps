@@ -1,6 +1,6 @@
 # 46. Yig, Father of Serpents
 
-[Phase 15 attack review](../CREATURE_REVIEWS.md#46-yig) · `yig` · great old one · design for review
+[Phase 15 attack review](../CREATURE_REVIEWS.md#46-yig) · `yig` · great old one · built (Phase 15c, 2026-12-18)
 
 [The Curse of Yig](https://www.hplovecraft.com/writings/texts/fiction/cy.aspx) calls him the “half-human father of serpents”
 and gives him a “relentless devotion to his children”. In [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx)
@@ -143,7 +143,8 @@ the wings slumping and folding, the tail settling last.
 
 The paint is one hide, the torso part's (`yig_paint.py`). Above the waist its own texture. Below it the coil and the tail wear
 that same texture, read off its back for their upper side and off its belly plates for their under side. The wings keep the a4's
-veins and folds, brought to the torso's colours. No gore: his death is his own. `check.py` is clean.
+veins and folds, brought to the torso's colours. (Since 2026-12-28 they keep its colours too, and the front of the trunk is laid
+otherwise: the last section.) No gore: his death is his own. `check.py` is clean.
 
 ### Tripo
 
@@ -173,7 +174,7 @@ The torso, generated on its own (§13 of CREATURE_MODELS.md: a try and up to two
 
 Negative prompt: `wings, tail, coil, legs, feet, hips, snake neck, cartoon, cute, toy, clothing, armour, jewellery, crown, staff, weapon, multiple heads, pedestal, stone base, ground`
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
@@ -185,3 +186,24 @@ Of its 9 blows (each phase's taken apart), 6 were quicker than a body of 4.5 m c
 lands on frame 55 (was 26), `yig_slither` lands on frame 56 (was 44), `yig_fangs` lands on frame 34 (was 33).
 
 Heard: the rattle, first, as his warning; the coils over dry ground, drawn tight and let go; the strike.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`yig_torso`, `yig_a4`, 2048 px a side), on one sheet of 4096 ×
+3816: 234 texels to the metre where the baked page had 74. The few triangles that no cut could put right, 9 % of its surface, wear a picture sampled anew from
+the originals' own colours (`yig_laid.jpg`). Cut along the pictures' islands, its three levels have 28,660 / 15,923 / 7,644 triangles (they had 13,944 / 7,000
+/ 3,000); shape, bones, clips and hurt shapes are as they were. The file is 3,461 kB (was 1,869). What no generator made of it, 28 % of its surface, is
+painted by its painter, at the new grain and in the colours of what it joins.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The torso and the two wings wear their own pictures, and nothing of them is mended. Painted are the coil, the tail, the rattle and the tongue: the coil and
+the tail in the torso's own scales and plates, as before, the upper side laid lighter than the back it is read from, or the coil was lost on the floor.
+
+New is the waist. The trunk is wider there than the torso that was set in it, and the torso's picture lay on it in torn ends and streaks. So it is not worn
+there (`_Torso` in `yig_wear.py`, `WAIST` in `yig_paint.py`: both read the one place), and the painter runs the torso's belly plates on, whole, down into the
+coil (`_plates`).
+
+His eyes burn amber in the picture and are not lit. Seen and left: behind, the torso's lower edge still stands out over the trunk as a ledge; that is its
+shape, not its picture.

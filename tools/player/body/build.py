@@ -1,8 +1,8 @@
-"""The investigator's body, built (docs/PLAYER.md, "The body"): `python3 -I tools/player/body/build.py [mesh] [paint] [pack]` (all three by default).
+"""The investigator's body, built (docs/PLAYER.md, "The body"): `python3 -I tools/player/body/build.py [mesh] [paint] [pack] [dress]` (all four by default).
 
 `mesh` cuts and closes his parts from the Studio's figure (studio.py, pieces.py, skirt.py, gloves.py), makes what he wears over the coat (gear.py), brings them to three
-levels of detail, lays them on one page (charts.py) and shares their points among his joints; `paint` (surface.py) bakes the page's colour, form and sheen off the full figure; `pack` writes
-public/people/investigator.s7m, which src/render/playerBody.ts reads. The source is a Tripo Studio generation kept out of the repo (tools/people/sources.json):
+levels of detail, lays them on one page (charts.py) and shares their points among his joints; `paint` (surface.py) bakes the page's form and sheen off the full figure; `pack`
+(packed.py) makes one file of them; and `dress` (dressed.py) gives him the picture the generator made and writes public/people/investigator.s7m, which src/render/playerBody.ts reads. The source is a Tripo Studio generation kept out of the repo (tools/people/sources.json):
 INVESTIGATOR_GLB names it, else tools/people/build/investigator.glb.
 """
 import os
@@ -226,7 +226,7 @@ def lods():
 
 
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['mesh', 'paint', 'pack']
+    what = sys.argv[1:] or ['mesh', 'paint', 'pack', 'dress']
     if 'mesh' in what:
         mesh()
     if 'paint' in what:
@@ -235,3 +235,6 @@ if __name__ == '__main__':
     if 'pack' in what:
         import packed
         packed.write(*lods(), OUT)
+    if 'dress' in what:
+        import dressed
+        dressed.dress(lods()[0], OUT)

@@ -55,6 +55,15 @@ def blob(verts, faces, cols, gloss):
     return base64.b64encode(bytes(b)).decode(), len(f)
 
 
+def few(colours, gloss):
+    """A part's colours, no finer than the 255 a part may have (`blob`) lets them be; and its gloss, as it is."""
+    for steps in (31, 24, 19, 15, 11, 7):
+        out = np.round(colours * steps) / steps
+        if len(np.unique(np.round(np.column_stack([out, gloss]), 4), axis=0)) <= 255:
+            break
+    return out, gloss
+
+
 def fallback():
     """[(joint, points in its frame, faces, a colour for each face, a gloss)]: the body's coarsest level cut at the joints, standing as the figure is built; and where the revolver's grip and
     the oil flask hang at his belt, in the torso's frame."""
@@ -123,7 +132,7 @@ def fallback():
     spots = np.einsum('pk,fkc->fpc', cells, far['uv'][tris])
     px = np.clip((spots[..., 0] * size).astype(int), 0, size - 1)
     py = np.clip(((1 - spots[..., 1]) * size).astype(int), 0, size - 1)  # (a page's first row is its top)
-    colour = (z['palette'][z['texels'][py, px]][..., :3] / 255.0).mean(1)
+    colour = (np.load(os.path.join(BODY, 'worn.npz'))['colour'][py, px] / 255.0).mean(1)  # (his picture as body/dressed.py laid it on this page)
     gloss = (z['sheen'][py, px, 0] / 255.0).mean(1)
     out = []
     for i, j in enumerate(joints):
@@ -131,7 +140,7 @@ def fallback():
         if not len(f):
             continue
         used, inv = np.unique(f, return_inverse=True)
-        out.append((j, at[used] - F.REST[j], inv.reshape(-1, 3), np.round(colour[of == i] * 31) / 31, np.round(gloss[of == i] * 4) / 4))
+        out.append((j, at[used] - F.REST[j], inv.reshape(-1, 3), *few(colour[of == i], np.round(gloss[of == i] * 4) / 4)))
     belt = {n: np.linalg.inv(bind['torso']) @ nodes[n] for n in ('holstered', 'oil')}
     return out, belt
 

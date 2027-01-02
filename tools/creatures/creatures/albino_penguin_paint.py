@@ -4,6 +4,9 @@ The blind albino penguin's page (docs/creature_models/albino_penguin.md): the te
 feet with their dark claws. The light painted into it is evened and its highlights are held (a white body burns out by lantern and moon). Put right for
 the tale's sake: Tripo left the back a blue-grey and the breast a cream; both go part of the way to one bone white ("white, waddling thing", "combined
 albinism"). No eye and no glow ("atrophied their eyes to mere useless slits").
+
+Since 2026-12-28 it wears the generator's own picture (wear.py), and of this page nothing is seen: it is only what build.py lays on the undressed model,
+and wear.py takes off again. So its back keeps its faint cold and its breast its cream.
 """
 
 from __future__ import annotations

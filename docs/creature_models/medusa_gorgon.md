@@ -1,6 +1,6 @@
 # The Gorgon of Medusa's Coil
 
-Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §26): her sheet, not built. A horror of Dunwich
+Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §26); built in Phase 11b (2026-12-11; How it was made, below). A horror of Dunwich
 (`src/data/entities/named.ts`, `mind_thief`, standing 22, first band), fought at her burned plantation house (`world/places/gorgon.ts`,
 `sites.ts`); she has no summons. Her blows' data live in `src/data/bossMovesFirst.ts`; their review and the decisions are §26 and
 "Decided (2026-12-08, Phase 11)". Nothing of "Medusa's Coil"'s racial caricature or twist is carried into any body or word here.
@@ -46,13 +46,15 @@ The blasphemies that lurk and leer and hold a witches' sabbat with that woman as
 | | the tale says | the sprite says | the model does |
 |---|---|---|---|
 | her body | "not much over twenty; of medium size, fairly slim, and as graceful as a tigress in posture and motions"; "complexion was a deep olive—like old ivory"; "small, classically regular features" | "a figure in dark clothes and boots with snake-like tentacle hair and white glowing eyes" (`palette: 'charcoal'`) | a slim, pale-olive woman of eerie stillness and feline carriage, high-cheekboned, unnaturally composed; **nothing** of the tale's racial caricature |
-| her eyes | "her eyes were large and very dark"; "the eyes of some unholy forest creature or animal-goddess too immeasurably ancient to be fully human" | "white glowing eyes" | **large, very dark eyes** with a faint cold wet glint; **no white glow** (tale outweighs sprite) |
+| her eyes | "her eyes were large and very dark"; "the eyes of some unholy forest creature or animal-goddess too immeasurably ancient to be fully human" | "white glowing eyes" | **large, very dark eyes** with a faint cold wet glint; **no white glow** (tale outweighs sprite); since 2027-01-01 they throw the lantern's light back, as a beast's do (docs/EYES.md) |
 | her hair | "jet black hair ... well below her knees"; "arrange itself in distinct ropes or strands"; "oily inkiness"; "Tough—like iron wires"; "suggestion of numberless reptilian heads at the out-turned ends"; **not** literal green snakes | "snake-like tentacle hair" (`tentacles: 10`) | ten heavy, oily, coarse jet-black ropy hair strands hanging below her knees (two thick main braids and eight long knotted ropes), their out-turned knotted tips only *suggesting* serpent heads—never scaly cartoon reptiles |
 | her dress | living dress undescribed (1916 Paris / Missouri); nude in Marsh's portrait | "dark clothes and boots" | invented, fitting 1916 and the frames: a slim, high-collared long dark charcoal-black dress to the ankles and dark laced boots, keeping her ominous and never sexualised |
 | her hands | "claws out like a leopard's" | | long slim hands with dark curved nails |
 | her field note | (the game's words) "A Gorgon of Medusa's Coil: a woman whose hair is a living thing and whose husband painted her. She looks at him as though from a long way back." | | **reported**: her husband Denis did not paint her; his artist friend Frank Marsh painted her portrait. Also reported: the porch's stone figures (`world/places/gorgon.ts`) are the game's own—in the tale she hypnotizes rather than petrifies |
 
 ## Sheet
+
+(As planned on paper. What was built of it: How it was made, below; her triangles and what she wears: the last section.)
 
 **Size and capsule** (`data/bodies.ts`, unchanged): `humanoid` (`[0.9, 0.18]`) at a sprite scale of 2.1: **1.89 m tall, 0.378 m in
 radius**. She stands about 1.76 m tall (1.82 m to the coiled crown of oily hair over her brow), slim inside the capsule so baked hurt
@@ -180,7 +182,7 @@ of the four allowed, kept.
 3. **The page** (`medusa_gorgon_paint.py`): Tripo's colours, its baked light drawn in; the face and hands pulled to a pale olive-ivory
    (the tale's "deep olive—like old ivory"), the gown kept a dark charcoal, the scalp ink-black; the **eyes large and near-black**,
    shadowed lids and a small wet glint, the **lips dark**, the nails dark; the ropes oily ink-black, crinkled, with an oily sheen by
-   their normal. No glow anywhere.
+   their normal. No glow anywhere. (Overtaken by the last section: only the ropes are still painted, and otherwise.)
 4. **The mesh**: Tripo's HD body collapsed by our own decimation (`mesh_ops.py`), more texels to the face, the jaw and the hands
    (`DENSITY`, `spare`). **The gown's skirts hung as cloth** (2026-12-11, the author asked that her hem drape and swing): Tripo bound
    them to her legs; from the hips (0.92 m) to the hem (0.32 m, mid-calf, its flare kept) they ride the garment's eight columns of two
@@ -326,10 +328,33 @@ behind her head, and the right braid crawls off alone.
   game's carry while still within 3 cm of the ground (the kit's step); the dance's turn no longer slides (it is off the ground).
 - **A faint bluish halo** shows near her head in some shots by moon; I could not tell whether it is the scene's mist or the page's edge.
 - **Her eyes**: large and dark as the tale has them, but at the game's distance only two dark marks; the "hypnotic" look is the
-  blow's, not the paint's.
+  blow's, not the paint's. (Since 2027-01-01 they shine in the lantern's light, and a little by the night alone: docs/EYES.md.)
 - **Motion in play**: frame strips and stills only, no played fight and no video.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`medusa_gorgon`, 2048 px a side), on one sheet of 2048 × 2616: 850
+texels to the metre where the baked page had 250. The few triangles that no cut could put right, 0.3 % of its surface, wear a picture sampled anew from the
+original's own colours (`medusa_gorgon_laid.jpg`). Cut along the picture's islands, its three levels have 21,914 / 9,174 / 4,146 triangles (they had 14,000 /
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,611 kB (was 2,354). What no generator made of it, 45 % of its surface, is
+painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/medusa_gorgon.py`): “her complexion was a deep olive—like old ivory—and her eyes were large and very dark”; “the most singular
+head of jet black hair that I ever saw” (Medusa's Coil). Her face and hands came a rosy white, the left cheek mauve; the iris of her left eye pale grey,
+beside a dark right one; her hair brown in its lights, the wisps of it at her ears green or of the colour of her skin.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Her painter does one thing now: the ten ropes, which the repository's code made. They wear the hair the generator gave her head, the locks drawn back over
+her right ear, laid along each rope in strands wound about one another (three to a braid, two to a tress), dark between them and oily on their backs, with
+most of its brown taken out, for the tale's is "jet black hair". A change to that hair in the mend changes the ropes too. What the painter still has for
+her skin, her gown, her lips and nails and for larger eyes lies under the generator's picture and is not seen: her eyes are the size the generator made
+them, both dark, with the glint it gave them.
+
+Nothing of her picture is lit. What shines in her eyes is the game's (`src/data/eyeLights.ts`, `shine`): the lantern thrown back, for "the eyes of some
+unholy forest creature".

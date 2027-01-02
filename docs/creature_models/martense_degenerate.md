@@ -1,12 +1,12 @@
 # The Martense Degenerate
 
-Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §23): its sheet, not built. A standard enemy of Dunwich
+Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §23): its sheet; built on 2026-12-10. A standard enemy of Dunwich
 (`src/data/entities/lesser.ts`, `pack_hunter`), met in packs in the realm's table (`regions.ts`: weight 3), at the Altar on Sentinel
 Hill, the Old Bishop Farm, Old Whateley's Plot, the Round Mountain Stones (`poisWaking.ts`), the Tunnel of the Bridge, the Whateley
 Cattle Barn, the Mill at the Falls (`monumentsWaking.ts`), the Whateley Farmhouse (`lairs.ts`), Sentinel Hill (`dungeonsWaking.ts`),
-and in the hills' wandering pack (`wanderers.ts`, `hill_rite`, 3–4); it also appears in Vermont. Built in Phase 11 (2026-12-10):
-how it was made, its clips and its blows as built are below, from "How it was made"; every blow that differs from the paper's
-proposal is marked **(blow change)**, for the author to overturn.
+and in the hills' wandering pack (`wanderers.ts`, `hill_rite`, 3–4); it also appears in Vermont. How it was made, its clips and its
+blows as built are below, from "How it was made"; every blow that differs from the paper's proposal is marked **(blow change)**, for
+the author to overturn.
 
 ## The tale's words
 
@@ -36,7 +36,7 @@ tree into a weak-roofed cabin". Their tunnels: "Molehills . . . the damned place
 |---|---|---|---|
 | its body | "dwarfed, deformed hairy devils or apes—monstrous and diabolic caricatures of the monkey tribe"; "a filthy whitish gorilla thing" | "a hulking, shaggy black ape-like creature with dim amber eyes and long arms" | a dwarfed, hunched, deformed ape-like thing with long heavy forelimbs and narrow knotted flanks; **not** hulking and **not** black |
 | its fur and skin | "filthy whitish ... with ... matted fur"; "leprous life" | "shaggy black" (`palette: 'charcoal'`) | filthy, earth-stained whitish matted fur, thin in patches over pale, scabby, leprous skin; **tale outweighs sprite** |
-| its eyes | "One eye was blue, the other brown. They were the dissimilar Martense eyes"; "stared with vacuous viciousness" | "dim amber eyes" | **one pale blue eye and one dark brown eye**, wide and staring, with a faint wet glint; **not** amber |
+| its eyes | "One eye was blue, the other brown. They were the dissimilar Martense eyes"; "stared with vacuous viciousness" | "dim amber eyes" | **one pale blue eye and one brown eye**, wide and staring; each throws the lantern's light back in its own colour (`src/data/eyeLights.ts`); **not** amber |
 | its teeth and claws | "sharp yellow fangs"; "only a claw. But what a claw!"; "daemon teeth and talons" | | heavy crooked jaws full of sharp yellow fangs; oversized, thick, earth-caked digging talons on long heavy hands and feet |
 | how it goes | "a heavy arm or fore leg"; "rat-like scurrying"; "dropped from an overhanging tree" | crouched (`hunched`) | hunched low on two bowed legs at rest, dropping onto all four to scurry, charge, and spring |
 | its sound | "They were so hideously silent; there was hardly a squeal"; "But it was so silent."; "hellish panting and stifled grunting" | | **no roar and no howl**: only stifled panting, dry grunting and claws in earth; `hill_rite`'s `sound: 'howl'` (`wanderers.ts`) is reported |
@@ -48,7 +48,8 @@ tree into a weak-roofed cabin". Their tunnels: "Molehills . . . the damned place
 radius**. The model stands about 1.38 m crouched to the hunched shoulders and crown—smaller than a man ("dwarfed, deformed"), fitting
 cleanly inside the capsule so baked hurt parts lie exactly where the body is drawn.
 
-**Budget**: standard enemy — 5,000 / 2,500 / 1,150 triangles, one 256 px page, at most 64 bones.
+**Budget**: standard enemy — 5,000 / 2,500 / 1,150 triangles, one 256 px page, at most 64 bones. (As planned and built; the last
+section has the triangles and the picture of today.)
 
 **Body plan**: jointed, on the `biped` kit with the `four` gait (as the Exham troglodyte and the Deep One: hunched on two legs, down on
 all four to run and pounce). Tripo's biped rig (the author's rule for bipeds) fitted to our kit, with a jaw of its own for the snapping fangs and heavy
@@ -145,7 +146,8 @@ One's it was copied from.
 2. **The page**: Tripo's own colours, the fur kept a filthy off-white (never taken toward the sprite's charcoal), burrow-earth drawn
    into the folds and low on the limbs, Tripo's baked highlights drawn in so it does not read clean white by the moon, and the two
    eyes laid again small at their anchors so the collapse never loses them (`martense_degenerate_paint.py`): **the right eye blue, the
-   left brown**, as Tripo painted them (the tale gives no sides).
+   left brown**, as Tripo painted them (the tale gives no sides). (Overtaken by the last section: no earth is drawn in, no highlight
+   held down, and the eyes are Tripo's own.)
 3. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.py`) to a standard enemy's budget, the face,
    fangs, eyes and talons spared; the two lighter levels collapse across seams (`ACROSS_SEAMS`), which they could not otherwise reach.
 4. **The unwrap**: Blender's smart projection at 66 degrees (the creature's `WAYS`, a hook added to `build.py`) and more texels to the
@@ -153,7 +155,7 @@ One's it was copied from.
 5. **The forearms' hit capsules** end 12 cm short of the wrist, so a blade at the wrist takes the clawed hand, not the arm
    (`clay()`; `tests/modelGore.test.ts`).
 
-**Numbers**: 5,000 / 2,500 / 1,150 triangles over three levels; 29 bones; a 256 px page, 56 texels to the metre, every triangle 0.79
+**Numbers** (triangles, page and bytes: overtaken by the last section): 5,000 / 2,500 / 1,150 triangles over three levels; 29 bones; a 256 px page, 56 texels to the metre, every triangle 0.79
 to 1.90 of the median; 703,068 bytes; 18 clips; 1.44 m tall in its 1.45 m capsule. Its hurt shape is baked from the model
 (`hurt_bake.mjs martense_degenerate`: 27 capsules, 13 clips).
 
@@ -233,7 +235,27 @@ rears and rakes across, the drop goes flat and springs, it dies sitting and then
 - **The `q34b` view by moon** needed a second run: the first lost the page after five views.
 - **Motion in play**: frame strips and stills only, no played fight and no video.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`martense_degenerate`, 2048 px a side), on one sheet of 2560 × 2048:
+575 texels to the metre where the baked page had 61. The triangles that no cut could put right, 30 % of its surface, wear a picture sampled anew from the
+original's own colours (`martense_degenerate_laid.jpg`). Cut along the picture's islands, its three levels have 26,630 / 8,816 / 3,926 triangles (they had
+5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,975 kB (was 574). What no generator made of it, 1 % of its
+surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no
+further than this (`tools/creatures/mends/martense_degenerate.py`): “One eye was blue, the other brown. They were the dissimilar Martense eyes of the old
+legends” (The Lurking Fear): the brown one came amber. Its iris goes brown, and as dark as that is; its pupil and the light in it stay, and the blue eye is as
+it came.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter lays the eyes and the nose and nothing else, and what it lays there is the generator's own picture as it is seen from straight before it (`_seen`
+in `martense_degenerate_paint.py`; `FACE` has the three places). Lids and balls, the nose and its holes lie over one another there, and the few large
+triangles of so small a creature took the one where the other shows. So the eyes are Tripo AI's: the right one pale blue, the left one brown
+(it came amber, and was made darker and redder on 2027-01-02: `tools/creatures/mends/martense_degenerate.py`). None of it is lit of itself. What they throw back of the lantern, the one blue and the other brown, is the game's. The earth in the folds and on
+the shins, and the highlights held down, went with the old page: the fur is the whitish one it came with, spotted dark, and the fangs are yellow.

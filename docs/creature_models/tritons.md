@@ -1,6 +1,6 @@
 # 84. Tritons of Nodens’ Court
 
-[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `tritons` · ally · `ally` · built (Phase 21a, 2026-12-24); its sprite is drawn until the author has seen the model
+[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `tritons` · ally · `ally` · built (Phase 21a, 2026-12-24)
 
 They have one sentence and a half in [The Strange High House in the
 Mist](https://www.hplovecraft.com/writings/texts/fiction/shh.aspx): “sportive tritons and fantastic nereids” come in
@@ -83,8 +83,9 @@ upright in the water). Bernini’s fountain triton has two tails; that is the al
 ## Page and paint
 
 Standard budget: 5,000 / 2,500 / 1,150 triangles, one 256 px page. The join at the hip is on the page, scales thinning
-upward over a hand’s breadth, not a belt. The conch is the brightest thing on him, cream with a rose lip, and takes its
-share of the page. Two Tripo parts: the fluke and the conch.
+upward over a hand’s breadth, not a belt (in the generator’s own picture they ended in a line, which is mended: the last section). The conch is the
+brightest thing on him, cream with a rose lip, and takes its share of the page. Two Tripo parts: the fluke and the
+conch.
 
 ## Tripo
 
@@ -159,7 +160,7 @@ water that everything trails in and the keeping of a blow to the fight’s own s
   author, 2026-12-24: “yes i want the after”): the wet white on his breastbone and shoulders, the sheen down the tail. Only a
   patch so light that the moon burnt it white is let down, all together; the back of the tail and the fluke, near black as
   generated, are raised off the black of the ground; and the tail is held to steel and navy, which the game’s moon had made
-  a loud blue. His eyes, a texel or two each, are drawn.
+  a loud blue. His eyes, a texel or two each, are drawn. (Overtaken by the last section.)
 - **How it moves.** One wave runs through the whole of him, breast to fluke. Tail, fluke and curls are springs in water,
   each coming late and swinging past. At rest he turns the conch over, listens to it, takes it to his lips, thinks
   better of it, and floats looking about him. The one-footed things of a walker (steps, prints, a skid) are none of his.
@@ -177,3 +178,26 @@ planned: ten bones of tail, six of fluke, four locks of hair.
 - [tritons_turn.png](tritons_turn.png): his four sides by moon and by lantern, and beside his sprite
 - [tritons_clips.png](tritons_clips.png): at rest with the shell, swimming, turning, reeling, dying
 - [tritons_blows.png](tritons_blows.png): the eight blows at the frames they strike
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`tritons`, `tritons_conch_896` (896 px); 2048 px a side where
+nothing else is said), on one sheet of 2048 × 2944: 1258 texels to the metre where the baked page had 128. The few triangles that no cut could put right, 3 %
+of its surface, wear a picture sampled anew from the originals' own colours (`tritons_laid.jpg`). Cut along the pictures' islands, its three levels have 8,924
+/ 3,832 / 1,790 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 845 kB (was 535). Put right on
+the generator's own picture, at its full size and no further than this (`tools/creatures/mends/tritons.py`): “a man to the hips”, and a man's face, by which
+an ally is told from a foe (his sheet). The generator set a lamp to his left: the one eye came a white ball with two moons in it, the other half of his face
+was lost in brown, and the shade under his nose was a scab. The shade is lifted by half, the eyes are two of one kind, dark, a light in each, and beneath his
+nose is a plain shadow. And his tail ended at the waist in a line, as a belt does: its own scales go on over the hip now, each whole, fewer and fewer, “scales
+thinning” (his sheet); the bare place on the back of it has the scales of its front.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+His tail is mended too. His fluke, and the tail behind him, came near black where no lamp of the generator's fell, and were lost against the ground: they
+are raised to the steel and navy of the scales before him, each ray and scale kept; the gleam down the front is not touched. Nothing of him is painted by
+his painter any more, and nothing is lit.
+
+The scales went on over the hip on the old page and ended in a line on the generator's picture. They go on again (`_hip` in the mend): a net of 34 round him,
+each scale of the colour the tail has as far under the waist, all of them at the line and fewer the higher, farther up on the flanks than on the belly. The bare
+blue place on the back of the tail has the net of the front's scales, in the light and the blue it had (`_back`).

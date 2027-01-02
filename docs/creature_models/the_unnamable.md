@@ -82,11 +82,11 @@ and read by `skinGhost`, so the skin between a part shown and the body unseen th
 
 **What it lays**: nothing: no feet, no contacts, no print.
 
-**Its page** (1024 px, painted in code, `the_unnamable_paint.py`): grey slime, darker in its folds, clotted, wet where it faces up;
+**Its page** (painted by `the_unnamable_paint.py`; its matter and its size are in the last section since 2026-12-28): grey slime, darker in its folds, clotted, wet where it faces up;
 the shapes dark hide going to horn at their ends, the horns ringed; the eyes pale with a dark iris, the blemished one filmed. No
 light of its own. Nothing is taken from the painted frames (their blue and their tentacles are what the decision outranks).
 
-![its page](the_unnamable_page.png)
+![its page as first painted in code](the_unnamable_page.png)
 
 ## Block-out (§12.2)
 
@@ -172,3 +172,18 @@ and larger); the burst was drawn twice and lit the floor (one burst, unlit: fall
 - The hurts and the stagger show nothing (the strict reading of "a part shows only as it strikes").
 - The sound of the threshing (`rip`, for the library's `whip`) and of the bricks (`rattle`) were chosen unheard.
 - No video was taken; the easing of a part's coming and going was judged from stills alone.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It has a body built in code, so there is no generator's picture of it. Its painter lays matter cut from the pictures of other creatures over it
+(`tools/creatures/wear_swatch.py`), at 347 texels to the metre where there were 174: `the_unnamable_painted.jpg`, 2048 px a side.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What the matter is (`the_unnamable_paint.py`): the jelly is a moon-beast's wet folds, and where it is thickest the clotted slime on the breast of one of the Other
+Gods, both gone grey. The hands and the shank are that god's creased flank; then comes horn: Lilith's ringed horn is wound about the two horns (`wound`), and a
+gug's claws are on the fingers and the split hoof. The six eyes are three of Rhan-Tegoth's, each rolled its own way (`LOOKS`) and a little of the jelly's grey
+in their lids; over half of the largest lies the blind white of a flying polyp's, the blemish. They are wet and have a gleam in them, and nothing of it is lit.
+The hands, the shank and the hoof are lighter than the slime they come from would be (`DARK`, `WALL`), for by moon their creases were lost. A change to
+the body needs only its painter run again: no picture has a place of its own on it.

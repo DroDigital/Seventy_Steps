@@ -23,7 +23,7 @@ DENSITY = {'head': 1.8, 'handR': 1.55, 'handL': 1.55}
 CAST = json.loads((HERE / 'sources.json').read_text())['cast']
 
 
-def yoke(pos, t, fit):
+def yoke(pos, t, fit, rounds=4):
     """Fair out the fold at each armhole left by lowering the T pose. All joint positions stay fixed."""
     from scipy.sparse import coo_matrix
     x,y,z = pos.T
@@ -34,7 +34,7 @@ def yoke(pos, t, fit):
     graph = coo_matrix((np.ones(len(a)), (a,b)), shape=(len(pos),len(pos))).tocsr()
     graph = graph + graph.T
     count = np.maximum(1, graph @ np.ones(len(pos)))
-    for _ in range(4):
+    for _ in range(rounds):
         pos += .46*strength[:,None]*((graph @ pos)/count[:,None]-pos)
 
 

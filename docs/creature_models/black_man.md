@@ -7,7 +7,7 @@ page), his blows' data in `src/data/bossMovesFirst.ts`, his death's in `src/data
 
 > **Remade with Tripo (2026-12-10).** His body, skeleton, page and clips are new ("Remade with Tripo" below); the robe below the
 > waist is Tripo's, hung on the same columns, not made by hand. What follows is the sheet as built on 2026-12-06; where it names
-> the clay body, its robe or its sizes, that section stands over it.
+> the clay body, its robe, its page or its sizes, that section and the last one stand over it.
 
 ## The tale, the sprite and the model
 
@@ -202,7 +202,7 @@ triangles, a horror's budget; never Tripo's Smart Mesh):
    His **carriage** is the clay body's again (the chest a degree forward, the neck on, the regard level) and the shoulders let down 2°.
    **The hips lowered** in the walk (1.5 cm) and the run (4 cm), and **held low** in the choke and the seize (not lifted as he holds
    the throat): Tripo's legs are 2 cm shorter, and the feet could not reach the ground. Never a blow's number or frame.
-6. **The page** (as first remade; now "Its own texture again", at the end): Tripo's colour found again on the baked mesh, its lightness kept but its hue dropped for the
+6. **The page** (as first remade; now the last section): Tripo's colour found again on the baked mesh, its lightness kept but its hue dropped for the
    sheet's cold, dead black (`SKIN` for the head, neck and hands, a shade darker than `ROBE`), half its mottling kept (`FLAT`; the
    face's still less, its painted sockets read as a band), shaded by its occlusion (the face's hollows half as deep), and its mean
    brought to the painted frames' (`MATTER`). No scan is used.
@@ -239,9 +239,25 @@ he is a near-black silhouette under the moon, his features lost at play distance
 clay body's (but 25% smaller gzipped); the bot's fight with him is 3 s longer than with the clay body, the leaner body struck as
 it is drawn.
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 At the author's word (2026-12-24) the page is Tripo's own texture (`black_man_paint.py`, `tripo_page.worn`; it takes the place of the flat colours above):
 the robe's folds and its worn cloth, the face's bones, the lines of the hands. Its light is evened, its middle held at .095. Put right by "dead
 black colouration": every hue goes 0.6 of the way to a cold black, and the skin is laid a little darker than the robe. Nothing glows. Its colour is now its
 page's own (`OWN_MATTER`), not the painted frames' mean.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`black_man`, 2048 px a side), on one sheet of 2048 × 2104: 1027 texels
+to the metre where the baked page had 355. The few triangles that no cut could put right, 0.1 % of its surface, wear a picture sampled anew from the
+original's own colours (`black_man_laid.jpg`). Cut along the picture's islands, its three levels have 19,206 / 8,588 / 3,900 triangles (they had 14,000 /
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,143 kB (was 1,747). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/black_man.py`): “a tall, lean man of dead black colouration ... a shapeless robe of some heavy black
+fabric” (The Dreams in the Witch House). It came olive.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+All of him is the generator's, so his painter draws nothing now. The mend turns every hue to one cold black and lowers the light by rather more than a
+quarter; the folds, the weave and the bones of the face keep their own light and dark. The skin is no longer laid darker than the robe: both stand as the
+generator lit them. Nothing on him is lit, his eyes least of all (`src/data/eyeLights.ts`: none).

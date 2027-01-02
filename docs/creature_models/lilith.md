@@ -1,10 +1,10 @@
 # Lilith
 
-Phase 10 on paper (2026-12-07; docs/CREATURE_REVIEWS.md §19): her sheet, not built. A horror of Providence, the sixteenth met
-(`src/data/entities/named.ts`, `caster`, standing 27), fought in the shrine at the end of the vaults under Red Hook (`src/data/lairs.ts`),
-by the canal and the golden pedestal; she calls the cultist (already modelled). Her blows' data `src/data/bossMovesMiddle.ts`; their
-review and the decisions are §19 and "Decided (2026-12-07, Phase 10)". Nothing of the tale's racial caricature is carried into her
-body, her worshippers' or any word here.
+Phase 10 on paper (2026-12-07; docs/CREATURE_REVIEWS.md §19): her sheet; built on 2026-12-08 ("How she was made", below). A horror
+of Providence, the sixteenth met (`src/data/entities/named.ts`, `caster`, standing 27), fought in the shrine at the end of the
+vaults under Red Hook (`src/data/lairs.ts`), by the canal and the golden pedestal; she calls the cultist (already modelled). Her
+blows' data `src/data/bossMovesMiddle.ts`; their review and the decisions are §19 and "Decided (2026-12-07, Phase 10)". Nothing of
+the tale's racial caricature is carried into her body, her worshippers' or any word here.
 
 ## The tale's words
 
@@ -24,7 +24,7 @@ sacrifices!"; "forming at once into a ceremonial procession"; her place, "Somewh
 |---|---|---|---|
 | her body | "a naked phosphorescent thing"; "the leprous limbs" | "a very thin, pale, bald, nude-looking humanoid" | a gaunt, naked thing in a woman's long shape, drawn without sex: no breast, nothing between the legs, smooth where a body would show it |
 | her skin | "leprous"; "phosphorescent" | pale, a magenta glow | dead-pale, scabbed and flaking in patches; a cold green-white glow from within, strongest at the joints and the scabs |
-| her head | (nothing more) "squat leeringly" | bald, red eyes, horns | bald, the face lean and leering, the mouth wide; the eyes dark and wet; **no horns, no red eyes** (the frames' alone) |
+| her head | (nothing more) "squat leeringly" | bald, red eyes, horns | bald, the face lean and leering, the mouth wide; the eyes dark and wet; **no red eyes** (the frames' alone); no horns either, until the author asked for them (2026-12-19: below) |
 | her hands | "the claw-mark ... could not have come from her husband's or any other human hand" | | long hands ending in hooked claws |
 | her feet | "anointed its feet with red" | | the feet stained red to the ankle |
 | how she goes | "swam into sight, scrambled ashore, and climbed up to squat"; "strode insolently"; "raced" | stands | she squats, scrambles, strides; she swims in the black water |
@@ -111,7 +111,7 @@ painted discs (handled below). Nothing cute in it. **Rigged** by Tripo as a bipe
 2. **The chest pressed flat** (`_flat` in `lilith.py`): the swell Tripo gave the chest is pressed back to a flat, ribbed breast before
    anything else reads the body (the sheet: drawn without sex).
 3. **The paint unsexed** (`lilith_paint.py` `_unsexed`): the two painted discs on the chest and the shading at the groin blurred out
-   into the skin about them.
+   into the skin about them. (Since 2026-12-28 the generator's own picture is mended so: the last section.)
 4. **Her phosphorescence** (`lilith_paint.py`): a cold green-white lit from within over all her skin (0.16 of the page's glow), most at
    the joints and the scabs (up to 0.6), in the Void Green the palette allows an anomaly; not on the red feet, the eyes or the mouth.
    Where it glows the skin is drawn toward that cold white by a third of its glow.
@@ -149,7 +149,7 @@ pale, gaunt, leprous thing, horned, with a bat's wings. The body is kept as it w
    texel cap (2026-12-19) check.py only notes that spread. They rise 0.2 m over her capsule, as her entity says (`model.over`).
 4. **One colour** (`lilith_paint.py` `_as_skin`): each part's own texture is read, then each channel's mean and spread is matched to
    her skin's. A quarter of the wing's own colour is kept and half of the horn's; the membrane is a little darker and the horn a little
-   paler. They glow as her skin glows.
+   paler. They glow as her skin glows. (Since 2026-12-28 each wears its own picture, drawn toward her skin by a mend: the last section.)
 5. **The wings are jointed** (`lilith.py`). Each has three bones (two until 2026-12-21, when her change of phase needed the elbow):
    `wing`, the arm from the shoulder blade to its elbow, `wingfore`, the arm from the elbow to the knuckle, and `wingtip`, the fingers.
    The elbow lies 37% of the way out along the arm, where the source's arm bows (`lilith_parts.ELBOW`); the arm's weights pass from
@@ -231,7 +231,7 @@ palms outside the knees.
 7. **Her coming at 0.4 s of her scene**, and the staging of every blow, rite and fall as listed in the clips above.
 8. **The horns and the wings** (the author's, 2026-12-19), their placing, their colour and every motion of the wings (above).
 
-## Proof (§13)
+## Proof (§13; the page and the triangles overtaken by the last section)
 
 **The build** (`SELFHIT_JOBS=1 python3 -I tools/creatures/build.py lilith`): 14,000 / 6,800 / 3,000 triangles (23,800 over the three
 levels), 29 bones, 24 clips, the page 1024 px at 364 texels to the metre, a triangle's density 0.62 to 1.79 of the median, no clip
@@ -324,7 +324,31 @@ checks), 2.08 m tall in her 1.89 m capsule. **hurt_bake**: 27 capsules, 25 clips
 it like a cowl rather than lying down her back, as the fold is limited so the two membranes do not cross; and how the titter (2 s) sits
 under her recorded voice in the fight.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`lilith`, `lilith_wing`, `lilith_horn_640` (640 px); 2048 px a
+side where nothing else is said), on one sheet of 2688 × 4096: 1159 texels to the metre where the baked page had 237. The few triangles that no cut could put
+right, 2 % of its surface, wear a picture sampled anew from the originals' own colours (`lilith_laid.jpg`). Cut along the pictures' islands, its three levels
+have 29,166 / 12,087 / 5,551 triangles (they had 14,000 / 6,799 / 2,999); shape, bones, clips and hurt shapes are as they were. The file is 3,493 kB (was
+2,040). What no generator made of it, 5 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/lilith.py`): The sheet has her drawn without sex, and her chest is
+pressed flat to its ribs (creatures/lilith.py `_flat`): but the generator had painted a bosom on it, lit above and shaded beneath. The light and colour of the
+breastbone and the flanks run on over it, and it has the drawing of the ribs that the generator gave her beneath her right arm. So has the fork, plain skin.
+Made alone too, with brown bones and blue folds: drawn half way to her own cold grey-green, so that they are hers; the sheen of the membrane stays. It was
+made alone, as a trophy's; grown out of her it is hers at the root (lilith_parts.HORN_CUT): the ragged rim that lies on her scalp is skin, and goes over into
+the horn's ivory.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Her light is still her painter's (`lilith_paint.py`), and is as it was: faint over all her skin, her wings and her horns, and not on the red feet, the eyes or
+the mouth. Where it is faint the generator's colours stay as they are and only shine a little. At the joints and the scabs, where it is strongest, the painter's
+own colour, drawn toward the cold white, is laid over them: that is what is told above as made by no generator.
+
+Seen and left: the horns still stand on her scalp with a hard edge at the root, as they did on the old page; dark open sores on her shoulders and a thigh are the
+generator's.

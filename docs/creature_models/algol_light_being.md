@@ -80,10 +80,11 @@ its capsule.
 ![strikes](algol_light_being_strikes.png)
 
 **Size**: `algol_light_being.s7m` 106,668 bytes (46,738 gzipped); 11 ribbons, 77 rows, 132 triangles, 24 bones, 11 clips, a 128 px
-page. `check.py algol_light_being`: clean.
+page. `check.py algol_light_being`: clean. It wears no generator's picture, as nearly every other creature does since 2026-12-28: it has no body for one to lie
+on, and its white page (`algol_light_being_paint.py`) is still what is drawn.
 
 **What I could not judge**: how its dither and its halos read on a real screen and in motion (the pictures are software frames);
 whether the cream at its heart (the game's grade on anything that bright) is white enough for "plain light"; its marking is now the whitest path the drift rule allows (`data/foeBlows.ts`: #ffffff to #bad0ff to #243a66, so the beam's line is
 #e7efff and its core whiter), yet in the arena the beam and the heart's halo still read cream: they are added light over the ground
 and the sky, which the realm's grade (`shaders/post.ts`, its `high` colour) tints as it does every lamp's halo; only texels marked
-as a character keep their own colour, and added light carries no such mark; its sprite (shown until the model is approved) is unchanged and still has its green glow and its lozenge.
+as a character keep their own colour, and added light carries no such mark; its sprite (drawn only with `?models=off` since the model was approved) is unchanged and still has its green glow and its lozenge.

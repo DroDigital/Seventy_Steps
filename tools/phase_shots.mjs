@@ -58,7 +58,14 @@ async function stage(browser, first) {
     document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')); // (the debug panel)
     const g = window.game;
     g.ecs.c.health.get(g.player.id).immortal = true;
-    const drawn = () => new Promise((done) => requestAnimationFrame(done)); // (the game's own frame was asked for before this one: it has been drawn)
+    const frame = () => new Promise((done) => requestAnimationFrame(done)); // (the game's own frame was asked for before this one: it has been drawn)
+    /** A frame drawn, and once more if a creature in it has only then come by the pictures it wears (render/models/modelSheet.ts): stepped by hand, a scene passes in fewer frames than they take to be handed over. */
+    const drawn = async () => {
+      await frame();
+      if (!window.creatures?.models?.stats.making) return;
+      while (window.creatures.models.stats.making) await frame();
+      await frame();
+    };
     const frames = (n) => { for (let i = 0; i < n; i++) if (window.cinema.step(1 / 60)) window.fxlab.skip(1 / 60); };
     const past = () => { for (let i = 0; i < 400 && window.cinema.active; i++) { window.cinema.skip(); frames(10); } };
     window.__photo = { drawn, frames, past };

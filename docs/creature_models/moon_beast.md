@@ -1,6 +1,6 @@
 # 53. Moon-beast
 
-[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `moon_beast` · lesser · `brute` · design for review
+[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `moon_beast` · lesser · `brute` · built (Phase 16a, 2026-12-21)
 
 [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx): “great greyish-white slippery
 things which could expand and contract at will, and whose principal shape—though it often changed—was that of a sort of toad
@@ -62,6 +62,7 @@ mind it is the game’s. The feelers as a striking fan are the existing blow’s
 
 On the 256 px page paint the body a wet grey-white with a faint green under the skin where it folds, the feelers a
 fleshy pink, darker at the roots. The pole is dark wood, the javelins iron, the flute yellowed ivory with carving.
+(So it was planned and first painted. Now the pole and the javelin both wear the dark iron of the spear they are made from: the last section.)
 
 Draft Tripo prompt for the moon-beast
 
@@ -93,7 +94,8 @@ is now laid at 0.70 of full (`_paint.py` `LEVEL`), greyish-white again, and tone
 blue. A pinhole and a small fold in the smooth of its belly, which the reduction left as a slit and a notch in every clip, are
 smoothed away as the eye mounds are (`_body.py` `DIMPLES`); what Tripo had painted of the eyes' sockets and of those creases is
 plain hide now (`_paint.py` `_forgotten`). The pole and the javelin were a broken line of scraps: the spear they are laid from
-is closed under one skin first (`_parts.py` `SPEAR_VOXEL`).
+is closed under one skin first (`_parts.py` `SPEAR_VOXEL`). (How light the hide is, and the plain hide over the eyes, are the
+mend's since 2026-12-28: the last section.)
 
 ### Tripo
 
@@ -134,7 +136,27 @@ The pole and the javelin: the man of Leng's spear, model `01a298f3-20b7-7d12-930
 - [moon_beast_javelin.png](moon_beast_javelin.png): frames 8-60, drawn out, raised by the cheek, the throw (loosed on 52)
 - [moon_beast_flute.png](moon_beast_flute.png): frames 6-96, drawn out, held across the breast, filled, played, put away
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`moon_beast`, `moon_beast_feelers_512` (512 px),
+`man_of_leng_spear_640` (640 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 2688: 665 texels to the metre where the baked page had
+78. The few triangles that no cut could put right, 9 % of its surface, wear a picture sampled anew from the originals' own colours (`moon_beast_laid.jpg`).
+Cut along the pictures' islands, its three levels have 12,790 / 5,057 / 2,551 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes
+are as they were. The file is 1,486 kB (was 542). What no generator made of it, 1 % of its surface, is painted by its painter, at the new grain and in the
+colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/moon_beast.py`): “a sort
+of toad without any eyes” (The Dream-Quest of Unknown Kadath): it came with two, and with a seam on its belly.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The mend does two things. Where the two eyes and the fold of the belly were, it lays hide from a little way round the same body, wrinkles and all, not one
+flat colour. And it leans the hide to a greyish white and lays it a little darker, for by the moon its even grey went a plain blue: “great greyish-white
+slippery things”. The feelers, the pole and the javelin wear their own pictures as they came. The painter's only part is the flute: it is made in code, and
+wears the ivory Tripo carved for the High Priest Not to Be Described, made less yellow. `HANDMADE` keeps it from being brought to the colour of the paw that
+holds it. It has no eyes and nothing of it is lit. The feelers are told from the hide by the bones they hang on (`HUNG`): they droop at rest, far from where they were
+generated, and until 2027-01-02 two of them wore the hide's picture at their ends and two went nearly black.

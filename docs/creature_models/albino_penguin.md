@@ -97,7 +97,7 @@ tracks and peaceful indifference; left to invent:
 
 ## Page and paint
 
-(As first painted; the page it wears now is "Its own texture again", at the end.)
+(As first painted; what it wears now is the last section.)
 One 256 px page. Matte bone-white and pale cool grey plumage—kept below 0.78 luminance so snow light and the investigator's lantern never
 blow it to flat white—with darker cool-grey feather seams down the back and flanks, soiled pale grey near the tail and feet, pallid
 flesh-grey webbed feet, pale horn-grey beak with dark nostril grooves, and sunken pale-pinkish atrophied eye-slits with **no eye pupils
@@ -139,7 +139,7 @@ smiling, bowtie, tuxedo, snow base, pedestal, wings feathered like eagle`
 3. **Weights by region** (`albino_penguin_body.py`): flippers isolated along the exact measured air-gap midpoint between flank and
    paddle (`y = 0.40..1.18`) so flapping flippers never pull torso flank vertices; lower mandible (`jaw`) hinged under the beak slit;
    short legs and broad webbed feet weighted below `y = 0.30`; stiff wedged tail behind `z = -0.28`.
-4. **Page and paint** (as first built; now "Its own texture again", at the end): Tripo's texture reprojected onto the 256 px page, compressed to `MEAN_LUMA = 0.33`
+4. **Page and paint** (as first built; now the last section): Tripo's texture reprojected onto the 256 px page, compressed to `MEAN_LUMA = 0.33`
    and capped at `MAX_LUMA = 0.45` (the initial 0.54 luminance pass bloomed to flat white under the investigator's lantern), with AO
    hollows deepened, subtle damp cool-grey staining near the lower belly/tail/ankles, cool horn-grey beak shading, pale-pinkish
    webbing and eye-slits preserved, and strictly **zero emissive glow anywhere** (`EYE_LIGHTS.albino_penguin = null` and
@@ -148,7 +148,7 @@ smiling, bowtie, tuxedo, snow base, pedestal, wings feathered like eagle`
    `OWN_STEP.albino_penguin` in `src/data/creatureSteps.ts` (`smack`, gain 0.45, pitch 0.72, `feet: { hind: 2, fore: 0, walk: 0.24, run: 0.36, soft: true }`)
    so its broad webbed waddle is heard on snow and cavern stone.
 
-**Numbers**: **5,000 / 2,500 / 1,150** triangles across three LODs; **24 bones**; one **256 px** page (91 texels/m, 64% used, density
+**Numbers** (as built; now the last section): **5,000 / 2,500 / 1,150** triangles across three LODs; **24 bones**; one **256 px** page (91 texels/m, 64% used, density
 0.75–1.92 of median, worst pull 1.42); 335,496 bytes; **10 clips** (550 frames, 0 warnings; `guardBreak`/`parried` borrow `stagger`,
 `evade` borrows `run`); 1.80 m tall in its 1.805 m capsule. Baked hurt shape (`hurt_bake.mjs albino_penguin`): 23 capsules, 5 clips,
 4,792 bytes.
@@ -180,9 +180,24 @@ exact measured air-gap midpoint removed all flank stretching across `walk`, `run
   faults across all active clips, with a single-frame 2.8 cm brief touch on `body`/`footL` in `run`).
 - **Motion in play**: verified from stills and motion strips, not a live snow-march run across the Mountains of Madness.
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 At the author's word (2026-12-24) the page is Tripo's own texture (`albino_penguin_paint.py`, `tripo_page.worn`): the layered down, the horn-grey beak,
 the fleshy pink of the feet and the closed eyes. The light Tripo painted in is evened, and its middle held at .39 so that white down does not burn by the
 lantern. Put right by "combined albinism" and "white": the down's faint cast goes 0.6 of the way to a bone white, the pinks spared. Nothing is painted
 over it, and nothing glows.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`albino_penguin`, 2048 px a side), on one sheet of 2048 × 2168: 813
+texels to the metre where the baked page had 93. The few triangles that no cut could put right, 0.9 % of its surface, wear a picture sampled anew from the
+original's own colours (`albino_penguin_laid.jpg`). Cut along the picture's islands, its three levels have 9,222 / 4,270 / 2,060 triangles (they had 5,000 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 646 kB (was 335).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+All of it is the generator's: it has no mend, and its painter draws nothing. So its light is no longer evened and its down no longer goes to one bone white:
+the back keeps its faint cold and the breast its faint cream, and the lids and the feet are a plain pink. Both are white enough for "combined albinism". It
+has no eyes, only the closed lids, and nothing of it is lit. Seen and left: by the lantern the left of its breast goes nearly flat white, and the tips of its
+flippers and its tail are dark.

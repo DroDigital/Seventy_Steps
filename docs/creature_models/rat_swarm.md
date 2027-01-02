@@ -2,7 +2,8 @@
 
 > **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** The torn ear, the bite, the mange, the scar and the eyes'
 > red glint were the build's, not the tale's: they are gone, the eyes are black beads, and the swarm keeps no light of its own
-> (data/creatureFx.ts FAR_READ: its backs' sheen alone). What follows is the sheet as built on 2026-12-02; where it names those, this
+> (data/creatureFx.ts FAR_READ: its backs' sheen alone). They are eighteen since that day, not ten ("Mended far off", below), and the
+> field note names no glint and no lantern any more. What follows is the sheet as built on 2026-12-02; where it names those, this
 > note stands over it.
 
 Phase 3 (docs/CREATURE_MODELS.md §15), by §12's method: the first body of the plan `swarm` ("The formats": `members`). One small
@@ -120,7 +121,7 @@ where they stand; the rest flee outward and fall within half a second, then go a
 
 Videos (in the scratch folder, not committed): the run, `rats_devour` and idle.
 
-**Size and load**: `public/creatures/models/rat_swarm.s7m` is 107,692 bytes (57,044 gzipped): one rat of 291 / 169 / 143 triangles
+**Size and load** (the page now: the last section): `public/creatures/models/rat_swarm.s7m` is 107,692 bytes (57,044 gzipped): one rat of 291 / 169 / 143 triangles
 (2,910 / 1,690 / 1,430 for the ten), 28 bones, eleven clips, one 128 px page (49% of it used: a rat's islands are small, and the page
 cannot be smaller than the texels a rat needs at 2 m). Read in 1 to 5 ms (the game's reader in Node). `check.py rat_swarm` is clean,
 the self-hit gate with it: nothing through its own body on any frame of any clip. Rebuilt in Phase 6b (2026-12-06) with its new clips (the
@@ -143,3 +144,16 @@ swarm has no `REVIEWED_GLINTS` entry). Before and after at 5, 10 and 25 m under 
 ![before and after](rat_swarm_far_mend.png)
 
 At 10 m it is a mound of pale-backed bodies with red eyes, where it was a black slab; at 25 m it is seen, smaller than the heap.
+(The red halo is gone since: their eyes give back what a lantern throws on them and have no light of their own, `src/data/eyeLights.ts`.)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It has a body built in code, so there is no generator's picture of it. Its painter lays matter cut from the pictures of other creatures over it
+(`tools/creatures/wear_swatch.py`), at 928 texels to the metre where there were 232: `rat_swarm_painted.jpg`, 512 px a side.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The coat is the flank of one of Ulthar's cats and the naked parts a zoog's warted tail. The cat's stripes and spots are taken out of it (`plain` in
+`rat_swarm_paint.py`) and its hair is left: with them the swarm was blotched and was lost on the paving. It is laid black-brown, darkest down the spine, with
+grey on the tips of the hairs that stand up along the back. The teeth, the rings of the tail and the black bead eyes are still drawn by code.

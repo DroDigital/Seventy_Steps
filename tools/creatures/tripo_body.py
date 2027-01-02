@@ -4,7 +4,10 @@ and the skeleton and weights Tripo's own rigging gave it, as plain arrays in the
 (the download is not put in the repository; only what build.py bakes from it is):
 
     node tools/creatures/glb_plain.mjs <download.glb> <plain.glb>          (Tripo's glb is meshopt-packed; Blender's importer wants it plain)
-    python3 -I tools/creatures/tripo_body.py <id> <plain.glb> [--page 2048]   -> tools/creatures/build/<id>/body.npz
+    python3 -I tools/creatures/tripo_body.py <id> <plain.glb> [--page 2048]   -> tools/creatures/build/<id>/body.npz, original.jpg
+
+`original.jpg` (or .png) is the picture the body came with, its own bytes: what the creature wears in the game (wear.py). Which task made
+each piece, and which way round it is brought in: originals.py.
 
 The glb is the rigged model's (tripo_rig_model, its native download). The arrays are in the game's axes (its left +x, up +y, ahead
 +z), feet on the ground, in the download's own size (a creature's module grows it: tripo.py). Run with -I: it reads a download.
@@ -15,6 +18,8 @@ the download's axis its head points along (Blender's, after the import: x, -x, y
 from __future__ import annotations
 
 import argparse
+import io
+import json
 import os
 import sys
 
@@ -80,16 +85,27 @@ def main():
     _save(a, p, tris, uv, px, names=np.array(names), parent=np.array(parent), head=head, tail=tail, SI=si, SW=sw)
 
 
+def picture_of(path):
+    """(the bytes of the picture a download wears as its colour, as the generator gave them, and their kind: 'jpg' or 'png')."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    size = int.from_bytes(data[12:16], 'little')
+    js, rest = json.loads(data[20:20 + size]), data[28 + size:]
+    worn = js['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']  # (never simply the largest picture in it, which may be its normals)
+    image = js['images'][js['textures'][worn]['source']]
+    kind = {'image/jpeg': 'jpg', 'image/png': 'png'}.get(image['mimeType'])
+    if kind is None:
+        raise SystemExit(f'{path}: its picture is {image["mimeType"]}: export it with JPEG or PNG textures')
+    view = js['bufferViews'][image['bufferView']]
+    at = view.get('byteOffset', 0)
+    return rest[at:at + view['byteLength']], kind
+
+
 def _page(a):
     """The download's texture, row 0 at the top, at most `--page` texels square."""
-    import bpy
-    img = max((i for i in bpy.data.images if i.size[0] > 0), key=lambda i: i.size[0])
-    w, h = img.size
-    px = (np.array(img.pixels[:], np.float32).reshape(h, w, 4)[::-1, :, :3] * 255 + 0.5).astype(np.uint8)  # (row 0 at the top)
-    if max(w, h) > a.page:
-        from PIL import Image
-        px = np.array(Image.fromarray(px).resize((a.page, a.page), Image.LANCZOS))
-    return px
+    from PIL import Image
+    im = Image.open(io.BytesIO(picture_of(a.glb)[0])).convert('RGB')
+    return np.array(im if max(im.size) <= a.page else im.resize((a.page, a.page), Image.LANCZOS))
 
 
 def _unrigged(a, p, tris, uv):
@@ -107,6 +123,9 @@ def _save(a, p, tris, uv, px, **rig):
     os.makedirs(work, exist_ok=True)
     out = os.path.join(work, 'body.npz')
     np.savez_compressed(out, P=p.astype(np.float32), T=tris, UV=uv, tex=px, **rig)
+    data, kind = picture_of(a.glb)
+    with open(os.path.join(work, f'original.{kind}'), 'wb') as f:
+        f.write(data)
     print(f'{out}: {len(p)} points, {len(tris)} triangles, {len(rig.get("names", []))} bones, a {px.shape[1]} px texture; {p[:, 1].max():.3f} high, '
           f'{np.ptp(p[:, 0]):.3f} across, {np.ptp(p[:, 2]):.3f} deep')
 

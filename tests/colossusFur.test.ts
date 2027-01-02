@@ -27,7 +27,7 @@ describe('the coat of the Colossus', () => {
     expect(rows.every((v) => v === 0)).toBe(true);
   });
 
-  it('grows fewer locks at each distance and leaves the hooks and lip feelers bare', () => {
+  it('grows a full coat, with fewer locks at each distance, and leaves the hooks and lip feelers bare', () => {
     const file = readFileSync('public/creatures/models/colossus_pyramids.s7m');
     const model = parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
     let last = Infinity;
@@ -39,7 +39,7 @@ describe('the coat of the Colossus', () => {
       const size = level === 2 ? 2 : 3;
       expect(lock.count / size).toBeLessThan(last);
       last = lock.count / size;
-      expect(last).toBeGreaterThan(1000);
+      expect(last).toBeGreaterThan([20000, 10500, 4500][level]); // (25,410, 13,552 and 5,847 on the model as build.py writes it; 25,330, 13,519 and 5,827 once wear.py has dressed it: 2026-12-28)
       let bad = 0;
       const covered = new Set<string>();
       for (let i = 0; i < lock.count; i += size) {

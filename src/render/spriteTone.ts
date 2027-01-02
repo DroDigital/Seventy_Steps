@@ -16,6 +16,7 @@
  * calculation for each form drawn. No Three.js.
  */
 
+import { PICTURE_LIGHT, PICTURE_TONE_SHARE } from '../data/creatureFx';
 import { luma, type Rgb } from './palette';
 
 const E1 = [Math.SQRT1_2, -Math.SQRT1_2, 0] as const; // the plane of colour about the greys, in two axes
@@ -50,7 +51,7 @@ export interface Tone {
 /** The identity: a form drawn as it is. */
 export const PLAIN: Tone = { cos: 1, sin: 0, boost: 1, fill: 0 };
 
-export const BOOST_MOST = 2.5; // the most a dull form's colour is raised
+export const BOOST_MOST = 2.5; // the most a dull form's colour is raised (a body in its generator's pictures: PICTURE_LIGHT.lift, data/creatureFx.ts)
 export const FILL = 0.5; // the share of the realm's colour a grey takes
 export const OWN_FROM = 0.45; // a form's colour strength (its chroma against its brightness) from which its hue is held as drawn, over to OWN_TO
 export const OWN_TO = 0.54; // (the dull forms of the older art are 0.02 to 0.44 and the strongly drawn ones 0.55 and over: the band is in the gap between them, 0.4423 to 0.5494 when it was cut; tests/spriteTone.test.ts says when a redrawn form falls into it)
@@ -65,7 +66,7 @@ export const FAR_TO = (3 * Math.PI) / 4; // and from here is crossed wholly: no 
  * FAR_FROM or more round from the realm's it is crossed toward the realm's instead of turned (its colour cut by `boost` under
  * 1 and the realm's given by `fill`), wholly from FAR_TO, so it lands between the two by the short way and never on a third.
  */
-export function toneOf(form: Rgb, realm: Rgb, share: number, cross = false): Tone {
+export function toneOf(form: Rgb, realm: Rgb, share: number, cross = false, most = BOOST_MOST): Tone {
   if (share <= 0) return PLAIN;
   const [f, r] = [chromaOf(form), chromaOf(realm)];
   const relForm = f.length / Math.max(0.05, luma(form)); // the form's colour strength, against its brightness
@@ -75,13 +76,17 @@ export function toneOf(form: Rgb, realm: Rgb, share: number, cross = false): Ton
   const apart = arc(f.angle, r.angle);
   const far = cross ? smooth(FAR_FROM, FAR_TO, Math.abs(apart)) * own * (1 - held) : 0; // 1: crossed, not turned
   const turn = apart * share * own * (1 - held) * (1 - far);
-  const lift = 1 + (Math.min(BOOST_MOST, Math.max(1, 1 + (relRealm / Math.max(0.02, relForm) - 1) * share)) - 1) * (1 - held);
+  const lift = 1 + (Math.min(most, Math.max(1, 1 + (relRealm / Math.max(0.02, relForm) - 1) * share)) - 1) * (1 - held);
   const fade = share * far; // the share of its own colour given over to the realm's
   const sin = Math.sin(turn) || 0; // (never a negative zero: a software renderer's atan takes one for half a turn, and a form held as drawn, a yellow silk, went blue in patches)
   return { cos: Math.cos(turn), sin, boost: (1 + (lift - 1) * (1 - far)) * (1 - fade), fill: relRealm * (share * (1 - own) * FILL + fade) };
 }
 
 /** The newly drawn Azathoth keeps its approved palette in every realm; other forms use the usual measured grading (`cross`: a model's, toneOf). */
-export function toneForForm(key: string, form: Rgb, realm: Rgb, share: number, cross = false): Tone {
-  return !__DEMO__ && key === 'azathoth' ? PLAIN : toneOf(form, realm, share, cross);
+/** What a creature's model takes of its realm: the `share` its kind is given (data/creatureFx.ts MODEL_TONE_SHARE), else by what it wears, and how many times over its own colour may be raised at the most: one in its generator's own pictures (`sheeted`) is not dyed, nor lifted. */
+export const modelTone = (sheeted: boolean, share?: number): { share: number; most: number | undefined } =>
+  ({ share: share ?? (sheeted ? PICTURE_TONE_SHARE : 1), most: sheeted ? PICTURE_LIGHT.lift : undefined });
+
+export function toneForForm(key: string, form: Rgb, realm: Rgb, share: number, cross = false, most = BOOST_MOST): Tone {
+  return !__DEMO__ && key === 'azathoth' ? PLAIN : toneOf(form, realm, share, cross, most);
 }

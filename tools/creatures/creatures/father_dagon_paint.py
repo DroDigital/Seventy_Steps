@@ -6,6 +6,9 @@ mouth's inside and the pale of the eyes, which are left as painted; the pale of 
 sickly yellow-grey and capped (as painted it went white in the game's moonlight, as Mother Hydra's white belly does). Not his kin's shared greyish-green of 2026-12-06
 (tripo_paint.kin): Mother Hydra and he are to look nothing alike (the author, 2026-12-20). The eyes, "glassy, bulging", are Tripo's own;
 each keeps a little light of its own, as a glassy eye catches the lantern's (invented, fitting: the sheet).
+
+Since 2026-12-28 he wears the generator's own picture (mends/father_dagon.py), slate grey as it came, its eyes lit a little as they are
+(father_dagon_wear.py), and of this page nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

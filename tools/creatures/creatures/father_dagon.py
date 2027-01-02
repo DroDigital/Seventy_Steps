@@ -132,7 +132,7 @@ def _on(a, b, t):
     return tuple(a + (b - a) * t)
 
 
-_EYE_L, _EYE_R = (0.5, 9.5, 2.2), (-0.72, 9.52, 2.2)  # "glassy, bulging eyes": the balls' fronts (the face is a little to his right)
+_EYE_L, _EYE_R = (0.5, 9.45, 2.2), (-0.7, 9.46, 2.2)  # "glassy, bulging eyes": the balls' fronts (the face is a little to his right)
 _PALM = tuple(np.array(_on(J['wrist'], J['knuckle'], 0.55)) + np.array(J['palm']) * 0.25)
 _WEB = _on(J['f1'][0], J['f1'][1], 0.55)  # between the long webbed fingers: the hand's blade
 _HEEL, _BALL = (J['ankle'][0], 0.0, J['heel'] + 0.25), (J['ball'][0], 0.0, J['ball'][2])

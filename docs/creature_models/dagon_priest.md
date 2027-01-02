@@ -1,9 +1,10 @@
 # The priest of the Esoteric Order of Dagon
 
-Phase 9 on paper (2026-12-07; docs/CREATURE_REVIEWS.md, "Phase 9 on paper: Innsmouth"): its sheet, not built. A standard enemy of
-Innsmouth (`src/data/entities/lesser.ts`, `caster`), met one at a time in the realm's table, in Y'ha-nthlei, at its places, and at the
-head of the tide procession; it summons the Deep One. Nothing here changes a number in the game; the moveset below is the one it will
-be built with (`src/data/foeMovesLesser.ts`, §10). Its blows are named `order_*`: `priest_*` is the Leng high priest's.
+Phase 9 on paper (2026-12-07; docs/CREATURE_REVIEWS.md, "Phase 9 on paper: Innsmouth"), built the same day (below: "How it
+was made"). A standard enemy of Innsmouth (`src/data/entities/lesser.ts`, `caster`), met one at a time in the realm's table,
+in Y'ha-nthlei, at its places, and at the head of the tide procession; it summons the Deep One. Nothing here changes a
+number in the game; the moveset below is the one it was built with (`src/data/foeMovesLesser.ts`, §10). Its blows are named
+`order_*`: `priest_*` is the Leng high priest's.
 
 ## The tale's words
 
@@ -130,10 +131,11 @@ generation and one rig, no second take.
 4. **The lead charm** on its cord from the right paw (`dagon_priest_charm.py`, 86 triangles: the cord and the lump): a rough lump of
    cast lead, a little out of round, rigid on a bone of its own that swings on a chain and hangs from the paw whichever way it turns;
    the call lets it go (`let_go`, `free`: the bone carried from the paw by an offset of its own while it is down).
-5. **The page**: the robes brought to the frames' colours (decided, point 14: the sprite's dull `sea` grey-green over Tripo's
-   grey-brown, its folds and the darker stole kept by their brightness); the skin where it shows (snout, paws) brought to the kin's greyish-green
-   (`tripo_paint.kin`); the face under the tiara darkened ("indeterminate"); the bulging eyes filmed pale with no pupil; the tiara's
-   near-white brought to a pale gold (under the lantern it shone like a lamp).
+5. **The page**: the robes brought to the frames' colours (decided, point 14: the sprite's dull `sea` grey-green over
+   Tripo's grey-brown, its folds and the darker stole kept by their brightness); the skin where it shows (snout, paws)
+   brought to the kin's greyish-green (`tripo_paint.kin`); the face under the tiara darkened ("indeterminate"); the bulging
+   eyes filmed pale with no pupil; the tiara's near-white brought to a pale gold (under the lantern it shone like a lamp).
+   Overtaken by the last section: of all this only the tiara's gold is still put right.
 6. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.decimate`) to the standard budget.
 
 **Numbers**: 4,966 / 2,500 / 1,150 triangles over three levels; 47 bones (the 16 of the robe's columns among them); a 256 px page, 66
@@ -172,7 +174,7 @@ paw's turn 67° in a frame before): no bone turns more than 51° a frame now (`t
    priest stoops to it and takes it up by its cord (drawn upright over the lump, then lifted with the paw). (Quick fixes, 2026-12-07:
    before, it was lowered on its cord and rose again with the paw, never let go.)
 8. **The tiara's gold** held darker than Tripo's near-white, its lustre left in the relief; the robes' grey-green a tint of the
-   frames' palette laid over Tripo's folds.
+   frames' palette laid over Tripo's folds (until 2026-12-28: they are Tripo's own grey-brown now).
 9. **The staging of every blow, rite and fall** as listed in the clips above.
 
 ## Proof
@@ -204,13 +206,15 @@ low sphere, the bow brings the tiara down into it, the call raises a Deep One be
 are the raised paw with no sphere; the robe's cloth stays clear of the legs within it; nothing through its body. (4) **In motion**:
 the walk is a slow, rolling glide, the hem swinging, the paws carried before it: a celebrant, not a fighter. Frightening? The
 silhouette is: the hump, the tiara and the forward head, seen across the dark. Close by, the face is the Deep One's, and that is the
-tale's horror (the narrator's "some unknown loathsomeness").
+tale's horror (the narrator's "some unknown loathsomeness"). (Seen on the page of that day; the robe's sea grey-green is gone since
+2026-12-28.)
 
 ## What I could not judge
 
 - **The stole.** The frames give the robe a red stole down its front; here it is paint on the cloth, dark and faint, not a part on
   bones of its own; it barely reads.
-- **The tiara's gold** may be too yellow by the lantern; it was too white before. One more step toward bronze is a paint change only.
+- **The tiara's gold** may be too yellow by the lantern; it was too white before. Since 2026-12-28 it is set in
+  `tools/creatures/mends/dagon_priest.py` (`GOLD`).
 - **The robe as a drape** replaces the sheet's "skinned to the legs": the legs are a man's capsules within the cloth (what keeps the
   cloth out, `modelDrape.ts`), so the robe never takes the legs' shape.
 - **The charm let go** is small at the game's distance: a dark lump on the ground before the hem. In the game its swinging chain stands
@@ -218,7 +222,26 @@ tale's horror (the narrator's "some unknown loathsomeness").
   by a blow brings it back to the paw over the blend. Seen in stills and frame strips, not in a played fight.
 - **Motion in play**: frame strips and stills only, no played fight.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`dagon_priest`, 2048 px a side), on one sheet of 2048 × 2232: 731
+texels to the metre where the baked page had 70. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
+original's own colours (`dagon_priest_laid.jpg`). Cut along the picture's islands, its three levels have 9,880 / 4,794 / 2,252 triangles (they had 4,966 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 809 kB (was 416). Put right on the generator's own picture, at its full size
+and no further than this (`tools/creatures/mends/dagon_priest.py`): “some of them had tall tiaras of that nameless whitish-gold metal”; “The material seemed
+to be predominantly gold, though a weird lighter lustrousness hinted at some strange alloy” (The Shadow over Innsmouth). The rim and the chased figures came
+gold and the ground they stand on a white enamel: all of it is the one pale metal, the ground paler than the rest, every light on it as it was, and what lies
+deep between the figures a little deeper, so that they are seen on its lit half too. The brow under it stays green.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Of the painter's work only the lead charm and its cord are still seen. The robes are the generator's own grey-brown, the
+stole in them hardly darker than the cloth about it, and the skin its own green. The eyes are dark with a wet gleam, no longer filmed, and
+are lit a little of themselves (`LIT` in `dagon_priest_wear.py`); the wet light its painter had laid on the filmed ones is dropped, for it stood above them as a
+white fleck on the brow. The gold ends where the tiara does, higher before than behind, and leaves the brow green.

@@ -1,6 +1,6 @@
 # The Thing in Curwen's Pits
 
-Phase 10 on paper (2026-12-07; docs/CREATURE_REVIEWS.md §21): its sheet, not built. A horror of Providence
+Phase 10 on paper (2026-12-07; docs/CREATURE_REVIEWS.md §21), built since (below: "How it was made"). A horror of Providence
 (`src/data/entities/named.ts`, `stationary_horror`, `canonLooks: false`, no standing of its own), met in the pit room of Curwen's
 Catacombs (`src/data/dungeonsWaking.ts`, room `pits`) on the way to Joseph Curwen. Its blows' data `src/data/bossMovesMiddle.ts`; their
 review and the decisions are §21 and "Decided (2026-12-07, Phase 10)".
@@ -22,7 +22,7 @@ have crouched and whined and waited and feebly leaped". Their teeth: "the sound 
 | its colour | "something dark" | pinkish-tan | old flesh gone dark grey, dusted bluish-grey with the salts it was raised from; the frames' pink only in the wet folds |
 | its mouth | "the sound of crunching teeth" | "a gaping hole on top" | the frames' hole on top as its mouth, ringed with teeth |
 | its limbs | "deficiencies were of the most surprising sort" | "tentacles at its base" | three limbs never finished, of unequal length: one too long and boneless at the end, one with a half-made hand, one a stump |
-| its eyes | nothing | three eyes | the frames' three, set wrong: two together low on one side, one high on the other |
+| its eyes | nothing | three eyes | three, one set wrong: the two of its face, and one more in the raw flesh of its throat |
 | how it goes | "leaping clumsily and frantically up and down"; "crouched and whined and waited and feebly leaped" | | it leaps in place in its well; it never climbs out |
 | its field note | (the game's words) "One of them is not a failure, which is why it is chained." | | reported, not changed: no chain in the tale |
 
@@ -92,21 +92,27 @@ decimated by our own welded decimation, `mesh_ops.py`, to 14,000 / 6,800 / 3,000
 budget and 1,024 px page; never Tripo's Smart Mesh):
 
 1. **Unfinished** (`curwen_pit_thing_body.py`): its left shoulder raised and its left forearm and hand drawn out to nearly twice
-   their length (the long limb, boneless at its end: its last two joints a soft chain the game swings, `CHAINS`); its right shoulder
-   sunk and its right hand shrunk toward the wrist (the half-made hand); its two round eyes pressed back into the hide and painted
-   over (the hollows stay); its haunches drawn in to fit the well.
+   their length (the long limb, boneless at its end: its last two joints a soft chain the game swings, `CHAINS`); its right
+   shoulder sunk and its right hand shrunk toward the wrist (the half-made hand); its two round eyes pressed back into the hide
+   and painted over (the hollows stay; since 2026-12-28 the eyes are seen in them again); its haunches drawn in to fit the well.
 2. **Its mouth on top**: the whole tipped back 38 degrees about its haunches, so the mouth gapes up out of the well; grown to 2.3 m
    as made and sunk so that it shows from the well's mouth to its chest (1.49 m above the floor).
-3. **The stump** made by hand (`curwen_pit_thing_well.py`): a short, lumpy, tapered limb out of the right flank below the shoulder it
-   lacks, on a bone of its own (`stump`, 117 triangles), coloured from the hide nearest it, its swollen end pinker.
+3. **The third limb** (`curwen_pit_thing_stump.py`; since 2026-12-29): made of nothing but its own generated body, by the author's rule
+   that a creature's extra parts are the generator's: its right leg once more, two thirds as large, grown out of its right flank below the
+   shoulder it lacks: a knee whose raw flesh has the beginnings of an eye and of lips in it, and under that a shank and a foot that stopped
+   growing at half of that size ("deficiencies were of the most surprising sort"). The leg's root is drawn together and sunk into the
+   flank; 640 triangles, on a bone of its own (`stump`). Until then it was a tapered lump of rings built in code
+   (117 triangles), which in the generator's picture stood out as a pale, faceted stone on its breast.
 4. **The well**: "the brick-faced top of a cylindrical well", made by hand on the root (which never moves): a ring of brick 0.76 to
    1.0 m in radius and 9 cm high, its shaft's face going down into a black mouth (a disc just above the floor, so the floor drawn
    under it does not show in its well); 252 triangles. A little wider than the tale's yard and a half: the body is bigger than its
    well, and pressed into it.
 5. **Its eyes set wrong**: three small eyes, milky and yellowed, painted where eyes should not be (`eyeA` high on its left of the
-   crown, `eyeB` and `eyeC` low together on its right flank), with a faint light of their own (0.22 of the page's glow).
+   crown, `eyeB` and `eyeC` low together on its right flank), with a faint light of their own (0.22 of the page's glow). Overtaken
+   since 2026-12-28: these three marks are let go. Its eyes are the two Tripo made in its face, open again, and one more in its
+   throat (the last section).
 6. **Its colour**: Tripo's texture, held darker and its blue dulled toward grey, the pink in the folds kept ("something dark");
-   its colour is its page's (`OWN_MATTER`).
+   its colour is its page's (`OWN_MATTER`). Since 2026-12-28 the texture is worn as it was made, neither darker nor duller.
 7. **The skeleton is ours** (`curwen_pit_thing.py`): a short spine (`pith`, the haunches; `hulk`, the trunk; `crown`, with the
    mouth), the lower jaw (`maw`), the long limb's five bones (`longA`..`longE`), the hand's three (`handA`..`handC`) and the stump's
    one: 14 bones. The trunk's skin is weighted in level bands by height as it stands, the limbs' by where each point lay as made.
@@ -149,9 +155,9 @@ and the point, each bone swung the shortest way from where its keys hold it).
 ## Invented in the build (to the list above)
 
 4. **The well's lip and its black mouth**, made with the model (the sheet asks a well; the tale's words).
-5. **The long limb's length** (drawn out of Tripo's left forearm), **the half-made hand** (Tripo's right, shrunk) and the stump's
-   shape, place and length.
-6. **The three eyes' places and look** (milky, yellowed, a faint light): the frames give three; the tale none.
+5. **The long limb's length** (drawn out of Tripo's left forearm), **the half-made hand** (Tripo's right, shrunk) and **the third
+   limb** (Tripo's right leg over again, dwarfed), its place and its length.
+6. **The third eye's place**, in its throat, and the faint light of all three: the frames give three; the tale none.
 7. **The staging of every blow, rite and fall** as listed in the clips above; the lip's bricks, their colour and courses.
 
 ## Proof (§13)
@@ -161,6 +167,10 @@ the stump's 369 among the first level's (23,797 over the three levels), 14 bones
 a triangle's density 0.62 to 1.76 of the median, the worst pull 1.42, no clip warning; the model
 `public/creatures/models/curwen_pit_thing.s7m`, 1,825,804 bytes. **check.py**: clean, 51 checks; nothing inside on any clip (the
 deepest touch 0.8 cm, in `run`). **hurt_bake**: 13 capsules, 9 clips, 2,077 keys, 20,266 bytes (`src/data/hurt/shapes/curwen_pit_thing.ts`).
+
+**Built again on 2026-12-29** with the third limb of its own flesh: 14,521 / 7,323 / 3,523 triangles, the trunk's own mesh as large as it
+was (the lip's and the limb's 891 among the first level's); 14 bones, 15 clips, no clip warning; **check.py**: clean. What it wears stands
+in the last section.
 
 Four sides and the two quarters beside the sprite, idle, by the moon (`creature_shots.mjs curwen_pit_thing turn`; the model at the
 left of each frame, the sprite at the right): the mouth gaping up out of the black well, the brick lip, the long limb laid over the rim
@@ -188,9 +198,29 @@ it reads as a dark, starved, unfinished thing gaping up out of a pit, the teeth 
 moon its dark grey goes deep blue (the page itself is a near-neutral dark grey, 0.17 to 0.18). **Could not be judged**: how it reads
 in Curwen's pit room in the dungeon (only the arena and the shots' world were seen); the long limb's soft end as the game swings it
 (`CHAINS`: the shots hold no spring); the treatment's sink at death (`move: y -0.5`) takes the well's lip down with the body; the three
-painted eyes are small at the game's resolution (a few pixels each), the pressed-back hollows of Tripo's two eyes still read as sockets.
+painted eyes are small at the game's resolution (a few pixels each), the pressed-back hollows of Tripo's two eyes still read as sockets. (The eyes are
+others since 2026-12-28: the last section.)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`curwen_pit_thing`, 2048 px a side), on one sheet of 2048 × 2972: 409
+texels to the metre where the baked page had 144. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the
+original's own colours (`curwen_pit_thing_laid.jpg`). Cut along the picture's islands, its three levels have 23,834 / 11,929 / 5,815 triangles (they had
+14,521 / 7,323 / 3,523); shape and clips are those of its third limb built anew for it on 2026-12-29. The file is 2,017 kB (was 1,869). What no generator made
+of it, 24 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its
+full size and no further than this (`tools/creatures/mends/curwen_pit_thing.py`): “Nature had never made it in this form, for it was too palpably unfinished.
+The deficiencies were of the most surprising sort, and the abnormalities of proportion could not be described” (The Case of Charles Dexter Ward): one eye more
+opens in the raw flesh of its throat, where no eye should be.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Only the well is its painter's now: the ring of brick and the black mouth in it. The third limb lies where the right leg lies on the picture and wears that
+leg's skin. Lit of themselves, and faintly, are the wet red of the two eyes in its face and of the one in its throat.
+
+Seen and left: its back and the outer sides of its arms are a paler blue-grey than "something dark" asks; the pink and the near-black are on its front.

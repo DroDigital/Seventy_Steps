@@ -6,6 +6,9 @@ The poppies are the tale's ("poppy-crowned"), Tripo's own dark red.
 
 The second page is the same man after "It is hideous to see wrinkles form and hair whiten almost before one's eyes": the same locks,
 beard and brows "snow-white", and "deep lines in the face"; nothing else differs, so that the page can turn as one looks (`TURN`).
+
+Since 2026-12-28 he wears the generator's own pictures (hypnos_wear.py), as light as they came; of the first page only the inside of his
+mouth is seen. What the second changes from the first is carried over to those pictures (wear_skins.py), and is a picture of its own.
 """
 
 from __future__ import annotations
@@ -31,7 +34,7 @@ CLOTH = 0.100  # how light the coat's black is, at a fold's lit edge about twice
 WEAVE = ((0.0, 0.5, 0.85, 1.0), (0.50, 0.66, 1.08, 1.75))  # Tripo's own light and dark in it, ranked from its darkest to its lightest, to shares of CLOTH
 THROAT = np.array([0.080, 0.012, 0.014])  # the mouth's inside
 PETAL = 1.12
-SNOW = np.array([0.59, 0.59, 0.585])  # the whitened hair, no paler for the same reason
+SNOW = 0.79 * np.array([1.0, 1.0, 0.99])  # the whitened hair, "snow-white"; its lit locks are lighter than this, and told apart by lantern
 BEARD_AT = ((0.0, 0.06, 0.10, 0.14, 0.18, 0.22, 0.26), (0.232, 0.240, 0.270, 0.325, 0.40, 0.47, 0.55))  # the beard's upper edge, by how far across
 BROW_AT = ((0.03, 0.08, 0.14, 0.19, 0.23), (0.622, 0.640, 0.650, 0.640, 0.620))  # and the brows' line
 LINES = (  # the creases of his age in the head's units: whose side (0 both), a run of points (across, up), its half width, its depth
@@ -46,8 +49,9 @@ LINES = (  # the creases of his age in the head's units: whose side (0 both), a 
     (0, ((0.198, 0.536), (0.222, 0.524), (0.242, 0.512)), 0.0052, 0.16),
 )
 SUNK = (  # and what is sunk in shadow, seen from farther off: about (+-across, up), how wide, how high, how deep; the pouches, the cheeks
-    (0.130, 0.513, 0.052, 0.012, 0.34), (0.138, 0.486, 0.050, 0.010, 0.20), (0.168, 0.372, 0.040, 0.075, 0.30), (0.215, 0.655, 0.034, 0.050, 0.16),
+    (0.130, 0.513, 0.052, 0.015, 0.28), (0.138, 0.486, 0.050, 0.013, 0.16), (0.215, 0.655, 0.034, 0.050, 0.16),
 )
+HOLLOW = ((0.226, 0.420), (0.190, 0.384), (0.160, 0.338)), 0.058, 0.17  # and each cheek under its bone, from the ear down toward the mouth: how wide the shade is, how deep
 
 
 def shells(surf, sk):
@@ -224,8 +228,8 @@ def _aged(col, dark, u, fine, slow):
     level, none unbroken, each with a paler ridge of skin under it."""
     lum = tp.luma(col)
     lock = np.clip(lum / 0.115, 0.0, 1.6)  # the lock's own light and dark
-    snow = SNOW * (0.46 + 0.36 * lock + 0.10 * (fine - 0.5))[:, None]
-    hair = smooth(0.12, 0.6, dark)
+    snow = SNOW * (0.56 + 0.40 * lock + 0.10 * (fine - 0.5))[:, None]
+    hair = np.maximum(smooth(0.04, 0.35, dark), _fringed(u, lum)) * (1.0 - _no_hair(u, lum))
     out = col + (snow - col) * hair[:, None]
     ahead = (u[:, 2] > 0.05) * (1.0 - hair)
     crease, ridge = np.zeros(len(col)), np.zeros(len(col))
@@ -233,11 +237,33 @@ def _aged(col, dark, u, fine, slow):
         x = np.abs(u[:, 0]) if side == 0 else side * u[:, 0]
         d, up = _off(run, x + 0.016 * (fine - 0.5), u[:, 1] + 0.030 * (slow - 0.5))
         kept = smooth(0.30, 0.55, fine + 0.35 * (slow - 0.5))  # (broken as it goes)
-        crease = np.maximum(crease, depth * np.exp(-(d / half) ** 2) * kept)
+        crease = np.maximum(crease, depth * (0.55 * np.exp(-(d / (2.4 * half)) ** 2) + 0.35 * np.exp(-(d / (0.8 * half)) ** 2)) * kept)  # (a fold of flesh, with a fine line at its bottom)
         ridge = np.maximum(ridge, 0.35 * depth * np.exp(-((up + 1.9 * half) / half) ** 2) * (d < 3.2 * half) * kept)
+    run, wide, depth = HOLLOW
+    sunk = depth * np.exp(-(_off(run, np.abs(u[:, 0]), u[:, 1])[0] / wide) ** 2) * (0.8 + 0.4 * (slow - 0.5))
     for x, y, wide, high, depth in SUNK:
-        crease = np.maximum(crease, depth * np.exp(-((np.abs(u[:, 0]) - x) / wide) ** 2 - ((u[:, 1] - y) / high) ** 2) * (0.75 + 0.5 * (slow - 0.5)))
-    return out * (1.0 - crease * ahead)[:, None] * (1.0 + ridge * ahead)[:, None]
+        sunk = np.maximum(sunk, depth * np.exp(-((np.abs(u[:, 0]) - x) / wide) ** 2 - ((u[:, 1] - y) / high) ** 2) * (0.75 + 0.5 * (slow - 0.5)))
+    return out * ((1.0 - crease * ahead) * (1.0 - sunk * ahead) * (1.0 + ridge * ahead))[:, None]
+
+
+def _fringed(u, lum):
+    """The black hairs at the edge of what is hair on the first page (its marble is about 0.42 light): they stood as a dark fringe about the whitened brows,
+    beard and locks."""
+    a, y, z = np.abs(u[:, 0]), u[:, 1], u[:, 2]
+    brows = smooth(0.37, 0.30, lum) * smooth(0.040, 0.026, np.abs(y - np.interp(a, BROW_AT[0], BROW_AT[1]))) * smooth(0.250, 0.225, a) * (z > 0.15)
+    edge = np.interp(a, BEARD_AT[0], BEARD_AT[1])
+    beside = 1.0 - made._bare(np.stack([a + 0.035, y, z], 1))  # (the face's own margin, along the temples and the cheeks)
+    near = np.maximum.reduce([smooth(edge + 0.036, edge + 0.014, y) * smooth(0.10, 0.14, z), smooth(0.655, 0.690, y), beside * smooth(0.40, 0.44, y) * (z > 0.06)])
+    return np.maximum(brows, smooth(0.30, 0.20, lum) * near)
+
+
+def _no_hair(u, lum):
+    """Where what is dark is a shadow and no hair: the hollows of his ears, his neck between the locks and the beard, and about his mouth down to the beard."""
+    a, y, z = np.abs(u[:, 0]) * made.SIZE, u[:, 1] * made.SIZE + made.TOP - made.SIZE, u[:, 2] * made.SIZE + made.AHEAD
+    ear = smooth(1.0, 0.8, np.hypot((z - 0.019) / 0.017, (y - 1.833) / 0.022)) * (a > 0.074)
+    neck = smooth(1.798, 1.786, y) * smooth(-0.085, -0.075, z) * smooth(0.050, 0.040, z) * smooth(0.15, 0.23, lum)
+    mouth = smooth(0.212, 0.226, u[:, 1]) * smooth(0.40, 0.36, u[:, 1]) * smooth(0.130, 0.105, np.abs(u[:, 0])) * (u[:, 2] > 0.1)
+    return np.maximum.reduce([ear, neck, mouth])
 
 
 def _off(run, x, y):

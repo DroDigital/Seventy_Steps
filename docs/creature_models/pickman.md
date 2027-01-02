@@ -1,6 +1,6 @@
 # 86. Richard Upton Pickman
 
-[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `pickman` · ally · `ally` · built (Phase 21b, 2026-12-24); his sprite is drawn until the author has seen the model
+[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `pickman` · ally · `ally` · built (Phase 21b, 2026-12-24)
 
 [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx) finds him in the vale of
 ghouls. “There, on a tombstone of 1768 stolen from the Granary Burying Ground in Boston, sat the ghoul which was once
@@ -90,9 +90,9 @@ throw unseen. The manner of his death.
 
 ## Page and paint
 
-Standard budget: 5,000 / 2,500 / 1,150 triangles, one 256 px page. Olive going to grey-green, mould in soft pale blooms
-on the shoulders and thighs, brown-red down the jaw and breast; rubber’s dull shine, no gloss. The face takes a quarter
-of the page.
+Standard budget: 5,000 / 2,500 / 1,150 triangles, one 256 px page (both as built: the last section has them now). Olive going
+to grey-green, mould in soft pale blooms on the shoulders and thighs, brown-red down the jaw and breast; rubber’s dull shine,
+no gloss.
 
 ## Tripo
 
@@ -198,7 +198,8 @@ nothing of the ghoul’s is used or changed.
   fist, and is brought to its mark by his whole arm, within what a man’s wrist can do (`pickman_hold.py`).
 - **His page is Tripo’s own texture**, baked with every highlight. It had lit him from a cold sky, blue-white on all he turns
   up to it, and by moon that made a white thing of him: those places take the olive he has everywhere else, each as
-  light as it was. Both eyes are the bloodshot one; the inside of the mouth is drawn.
+  light as it was. Both eyes are the bloodshot one; the inside of the mouth is drawn. (Since 2026-12-28 the picture is worn
+  unbaked, and the olive and the eye are put right on the picture itself: the last section.)
 - **How it moves.** He squats, draws a line in the dust and looks at it. He walks as a man for three strides, forgets, slumps,
   and remembers. He runs on three limbs. He dies looking for a gravestone to sit on that is not there.
 - **His ghouls’ javelins** fall one after another out of the dark and stand in the ground a moment (`fallenJavelins.ts`).
@@ -211,3 +212,22 @@ have toes with a hoof’s bend, not half a hoof.
 - [pickman_turn.png](pickman_turn.png): his four sides by moon and by lantern, and beside his sprite
 - [pickman_clips.png](pickman_clips.png): squatting, walking, running, struck, reeling, dying
 - [pickman_blows.png](pickman_blows.png): the eight blows at the frames they strike, and the javelins falling
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`pickman`, 2048 px a side), on one sheet of 2048 × 2168: 861 texels to
+the metre where the baked page had 80. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the original's own
+colours (`pickman_laid.jpg`). Cut along the picture's islands, its three levels have 10,021 / 4,572 / 2,260 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 1,004 kB (was 522). What no generator made of it, 6 % of its surface, is painted by its painter, at
+the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/pickman.py`): “bloodshot eyes”, “the mould-caked body”, “a kind of unpleasant rubberiness” (Pickman's Model). His left eye came with a
+white window in it and the right one bloodshot: the right one is on both. And all he turns up to the sky, and the whole of his back, came the blue-white of
+plaster, on a body olive before and below: it takes the olive too, each place as light as it was. His nose and lips, his ears, his claws and the raw of his
+throat stay.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Two things are left to his painter: the inside of the mouth, which the generator closed, and the javelin, whose iron he reads from the man of Leng's spear.
+The olive and the eye were his too; they are the mend's now, so a change to either is made there. His eyes are bloodshot and not lit. His back is one even
+olive, where his front keeps the mould's blooms: that is the generator's, and is left.

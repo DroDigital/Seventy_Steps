@@ -6,11 +6,16 @@ the page brought to the sheet's black, a faint wet sheen kept on the folds' crow
 are laid again at their anchors, in their curved row, large enough to read from a distance and faintly aglow (the sheet's "faint pale
 wet sheen; eldritch glow if ever added": invented, fitting), so the collapse never loses them; the maw's slit is darkened from corner to
 corner round the blunt front, and its fangs (thousand_young_maw) are a stained ivory.
+
+Since 2026-12-28 it wears the generator's own picture, and the spots on its brow are that picture's (mends/thousand_young.py,
+thousand_young_wear.py). Of this page only the fangs are seen; the rest is only what build.py lays on the undressed model, and wear.py
+takes off again.
 """
 
 from __future__ import annotations
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 import tripo_paint as tp
 
@@ -26,6 +31,25 @@ SHEEN = 0.45  # how far each spot glows (its middle)
 MAW = np.array([0x05, 0x03, 0x04]) / 255
 LIPS = 0.016  # the slit's half-height ahead (m), narrowing to two-thirds at the corners
 TOOTH = np.array([0xd6, 0xcc, 0xa8]) / 255  # stained ivory
+STAIN = np.array([0x7c, 0x62, 0x3e]) / 255
+
+
+def _fangs(p, m):
+    """Which texels lie on the fangs of the maw, and how far each is from the root to the point (0..1)."""
+    spots, far = [], []
+    for piece in maw.teeth():
+        a, b = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 1, 25))
+        ring, tip = piece['points'][:3], piece['points'][3]
+        for k in range(3):
+            side = ring[k] + (ring[(k + 1) % 3] - ring[k]) * a[..., None]
+            spots.append((side + (tip - side) * b[..., None]).reshape(-1, 3))
+            far.append(b.reshape(-1))
+    on, t = np.zeros(m.shape, bool), np.zeros(m.shape)
+    d, k = cKDTree(np.concatenate(spots)).query(p[m], distance_upper_bound=0.0035)
+    there = np.isfinite(d)
+    on[m] = there
+    t[m] = np.where(there, np.concatenate(far)[np.where(there, k, 0)], 0.0)
+    return on, t
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -39,12 +63,13 @@ def paint(surf, kit, skin, mod, sk):
     col = col + (grey - col) * 0.6  # its colour drawn toward a cold black (Tripo's hide had a blue cast)
     col *= (0.7 + 0.36 * surf.ao)[..., None]  # shade in the folds
     col = col * (HIDE / max(float(tp.luma(col[m]).mean()), 1e-6))
-    fang = m & (surf.tri >= len(surf.lod['tris']) - maw.TRIS)  # (the added pieces' triangles come after the body's)
+    fang, tip = _fangs(p, m)
     a = np.degrees(np.arctan2(p[..., 0], p[..., 2] - maw.MIDDLE))
     lips = LIPS * (1.0 - np.clip(np.abs(a) / maw.WIDE, 0.0, 1.0) ** 2 / 3)
     slit = m & ~fang & (np.abs(p[..., 1] - mod.made_by.SLIT) < lips) & (p[..., 2] > maw.MIDDLE) & (np.abs(a) < maw.WIDE + 4)
     col = np.where(slit[..., None], MAW, col)
-    col = np.where(fang[..., None], TOOTH * (0.7 + 0.35 * surf.ao)[..., None], col)
+    stain = STAIN + (TOOTH - STAIN) * tp.ramp(0.0, 0.32, tip + 0.12 * (kit.noise(140.0, 7) - 0.5))[..., None]  # brown in the gum, old ivory from there to the point
+    col = np.where(fang[..., None], stain * (0.8 + 0.3 * kit.noise(420.0, 3))[..., None], col)
     glow = np.zeros(m.shape)
     for k in range(6):
         r = np.linalg.norm(p - np.array(mod.ANCHORS[f'eye{k}'][1]), axis=-1)

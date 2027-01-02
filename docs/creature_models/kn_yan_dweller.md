@@ -8,7 +8,7 @@ Their “unvocal radiations of thought” make an unusually readable attack poss
 
 | The tale says | The sprite says | The model does |
 |---|---|---|
-| Tall, lean, poised, dark patterned robe, filleted black hair, bright trappings | Black hair and a gold-edged coat narrow from the side. Frames 532, 549, 543, 549m, 539, 540. | Bound hair and narrow gilt edges on a dark blue-black robe. Use bearing, clothing and gesture for identity. |
+| Tall, lean, poised, dark patterned robe, filleted black hair, bright trappings | Black hair and a gold-edged coat narrow from the side. Frames 532, 549, 543, 549m, 539, 540. | Bound hair and narrow gilt edges on a dark blue robe (blue-black until 2026-12-28). Use bearing, clothing and gesture for identity. |
 | Swords and partial dematerialisation | A blade crosses the waist in the attack. | Short sword low in the right hand, free left hand always visible against the robe. Leave a fading outline on the step. |
 
 ## Body and motion
@@ -56,6 +56,8 @@ reachable and non-damaging. Avoid a special-only opener that displaces either fa
 
 ## Page and paint
 
+(As planned on paper; what it wears now is in the last section.)
+
 Spend the 256 px page on the face, bare left hand, hem and fillet. Paint the blue-black cloth pattern
 a little lighter at the sleeves so the eyes-to-brow gesture survives the blue light. Save the sharpest gilt
 edge for the sword guard. Fit sword, bound hair and closed lower robe separately. At rest the thumb shifts
@@ -67,7 +69,7 @@ Draft Tripo prompt for the figure
 > narrow sleeves and bright gold edging. Calm expression, straight back. Stand square, hands empty and visible
 > well clear of the hips, with both feet planted. No weapon, head ornament beyond the band, or base.
 
-## Built (Phase 15a, 2026-12-18)
+## Built (Phase 15a, 2026-12-18; its page and its triangles overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=kn_yan_dweller`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page),
 46 bones, 17 clips. The Tripo HD figure below, rigged by Tripo as a biped, with our own robe hung as cloth (`drape`, `CLOTH`), its
@@ -97,7 +99,26 @@ Negative prompt: `sword, weapon, staff, hat, crown, feathers, headdress, beard, 
 - [kn_yan_dweller_turn_moon.png](kn_yan_dweller_turn_moon.png)
 - [kn_yan_dweller_strike.png](kn_yan_dweller_strike.png) (`tsathian_draw`, `tsathian_measure --volumes`)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
-better, for its highlights, and it was put back as it was. Leave it so.
+better, for its highlights, and it was put back as it was. Leave it so (the author's word of 2026-12-27 and what follows stand over this).
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`kn_yan_dweller`, 2048 px a side), on one sheet of 2048 × 2232: 869
+texels to the metre where the baked page had 86. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
+original's own colours (`kn_yan_dweller_laid.jpg`). Cut along the picture's islands, its three levels have 9,716 / 4,366 / 2,130 triangles (they had 4,990 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 758 kB (was 400). What no generator made of it, 2 % of its surface, is
+painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/kn_yan_dweller.py`): Its “long dark blue patterned robe” (its sheet): blue only before and at its left, black at its right and
+down its back, and all of it so dark that by night neither the scrolls nor the folds were to be seen. One blue cloth all round, let up, most where it was
+darkest; each scroll and fold stands as it was made, and the gold, the skin and the hair as they came.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What its painter (`kn_yan_dweller_paint.py`) still makes is the short sword, built in code: a dull steel blade, a gilt guard and pommel, a grip of dark leather. It
+is named in `HANDMADE` (`kn_yan_dweller_wear.py`), for the fist is closed about it, and guard and pommel had gone the colour of its skin. The painter's lighter
+sleeves and drawn-in highlights are not worn: the mend lets the whole robe up, so the eyes-to-brow gesture is seen against it. The face, the hair and the gold are
+the picture's as they came, and nothing is lit.

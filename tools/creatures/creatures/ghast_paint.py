@@ -5,6 +5,10 @@ hooves". The hide is swung to two near greys, a little warmer on the hind legs (
 the shoulders drawn in, so the face stays the palest of it; the forehooves and the long hind hooves keep Tripo's dark and are given a
 horn's brown; the eyes are Tripo's dark red lifted to a yellowish red; the inside of the mouth's line a dull red. No eye light (the
 sheet): the glow is nothing.
+
+Since 2026-12-28 it wears the generator's own picture (mends/ghast.py), and of this page nothing is seen: it is only what build.py lays
+on the undressed model, and wear.py takes off again. The light its eyes have had since 2027-01-01 is the game's (src/data/eyeLights.ts,
+docs/EYES.md).
 """
 
 from __future__ import annotations

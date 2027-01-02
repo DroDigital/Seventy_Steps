@@ -145,7 +145,7 @@ blows. `guardBreak` and `parried` play `stagger`; `evade` plays `run` (`BORROWS`
 
 6. **The cane on a bone of its own** and set down where he walks; its tapping for the fog and its stroke for the shipmates.
 7. **The arrival** (bent over a bottle, turning, the smile), **the bow onto the cane** where he would die, and the shaking of the hands.
-8. **The eyes' dull yellow and faint light**, the right painted from the left.
+8. **The eyes' faint light**; the right made as yellow as the left (2026-12-28: on the generator's own picture, no longer painted over from the left).
 
 ## Proof
 
@@ -203,7 +203,25 @@ cm inside the hit sphere upright (check.py), as it was stooped: his reach is unc
 **Sounds** (`CLIP_SOUNDS.terrible_old_man`): `creak` (12, the cane bearing his weight), `crack` (42 and 54, the spine), `breath`
 (56), `cane` (88, set down), `laugh` (96). ElevenLabs v3, one take of two kept each (public/audio/CREDITS.md).
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
-better, for its highlights, and it was put back as it was. Leave it so.
+better, for its highlights, and it was put back as it was. Leave it so. (It was so until 2026-12-28.)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`terrible_old_man`, 2048 px a side), on one sheet of 2304 × 2048: 779
+texels to the metre where the baked page had 281. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the
+original's own colours (`terrible_old_man_laid.jpg`). Cut along the picture's islands, its three levels have 28,374 / 11,306 / 5,584 triangles (they had
+14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,192 kB (was 2,058). Put right on the generator's own picture, at
+its full size and no further than this (`tools/creatures/mends/terrible_old_man.py`): “Mr. Czanek had never before noticed the colour of that man's eyes; now
+he saw that they were yellow” (The Terrible Old Man). The left came yellow; the right all but black, with one gleam of the same gold in it: it is raised to
+the other's, its lids and its gleam as they were.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Its painter lays nothing on him now. The dull yellow it had painted over both eyes, the pupils and the shadow it put about each lay beside the generator's own eyes,
+on his nose and his cheek. His eyes are the picture's, a deep orange gold under heavy brows; they have a little light of their own (`LIT` in
+`terrible_old_man_wear.py`) and give back what falls on them (`src/data/eyeLights.ts`). The coat came nearly black on one side and a worn grey-brown on the other,
+with blue in it behind; it is left so.

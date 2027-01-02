@@ -1,6 +1,6 @@
 # 55. Cat from Saturn
 
-[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `cat_from_saturn` · lesser · `pack_hunter` · design for review
+[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `cat_from_saturn` · lesser · `pack_hunter` · built (Phase 16a)
 
 [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx) says only this: earth’s cats
 post a watch for “the one foe which earth’s cats fear; the very large and peculiar cats from Saturn, who for some reason have
@@ -51,12 +51,12 @@ stare.
 ## Invented, fitting
 
 The tale gives these cats no body beyond size and strangeness, so all of it is the sprite’s and a cat’s. The stare on the
-mind is the game’s; keep it without an eye light. Earth’s cats in the same battle “spit and yowled and roared”.
+mind is the game’s; it has no light of its own (the eyes only give back what falls on them, as a cat’s do: `src/data/eyeLights.ts`). Earth’s cats in the same battle “spit and yowled and roared”.
 
 ## Page and paint
 
-On the 256 px page paint the fur a deep black with a cold blue-black sheen along the back, the eyes violet with a black
-slit, the mouth’s inside purple-dark as the sprite has it.
+It wears the picture its body was generated with, mended (the last section): the fur black with a cold blue-black sheen, slate where
+the light was painted on it, the eyes a greyed violet with a black slit.
 
 Draft Tripo prompt for the cat from Saturn
 
@@ -100,8 +100,24 @@ Negative prompt: `head turned, looking sideways, looking at viewer, twisted neck
 - [cat_from_saturn_poses.png](cat_from_saturn_poses.png) (`check.py`, brightened): `saturn_yowl` 16–82, `saturn_stare` 22–80, `death`
   8–79 (front, then left), `stagger` 5–25
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 At the author's word (2026-12-24) the page is Tripo's own texture (`cat_from_saturn_paint.py`, `tripo_page.worn`): the blue-black fur with its sheen, the
 violet eyes with their slits, as it painted them. Its light is evened, its middle held at .095, so the fur is told from the night and not lost in
 it. Painted still: the tip of the tail black, where Tripo left it pale, and the lips and the mouth's inside half gone to the sprite's purple-dark.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cat_from_saturn`, 2048 px a side), on one sheet of 2048 × 2104: 1977
+texels to the metre where the baked page had 221. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
+original's own colours (`cat_from_saturn_laid.jpg`). Cut along the picture's islands, its three levels have 10,814 / 3,628 / 1,876 triangles (they had 5,000 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 862 kB (was 441). Put right on the generator's own picture, at its full size
+and no further than this (`tools/creatures/mends/cat_from_saturn.py`): “the very large and peculiar cats from Saturn” (The Dream-Quest of Unknown Kadath), of
+whom the tale gives no colour and the sheet a deep black: the tail's tip came white, as a house cat's may. “The violet stays in the eyes' paint, unlit” (the
+sheet): it was so strong that a lantern turned it to a hot magenta and drowned the slits; it is greyer and bluer, as light as it was, and the slits are black.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter has only a few single triangles left about the muzzle. The fur's light is no longer evened nor held dark: it is as it was generated, lighter and greyer
+behind, along the back of the head, the rump and the hind legs, than before. The purple-dark on the lips is gone with the old page.

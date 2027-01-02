@@ -4,6 +4,9 @@ words ("close-set olive scales, pale throat and abdomen ... A short dark cloth w
 baked highlights are drawn in; the scales are brought a little toward the frames' old olive in broad bands that survive the first
 reduction, the pale throat and belly kept; the wrap kept duller than the claws; the forked tongue a dull red
 (serpent_man_tongue.py).
+
+Since 2026-12-28 he wears the generator's own picture (mends/serpent_man.py), where its olive is now. Of this page only the tongue is
+seen (serpent_man_wear.py); the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

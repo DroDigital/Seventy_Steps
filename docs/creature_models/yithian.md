@@ -1,15 +1,17 @@
 # The Yithian
 
 **Remodelled 2026-12-24**, asked for by the author ("Please refine the new Yithian 3D model, as the current version appears rudimentary"): the body,
-its bones, its page and all eighteen clips are new, and are told in the last section, "The remodel". What stands before it is Phase 14's: the tale's
+its bones, its page and all eighteen clips are new, and are told in the section "The remodel"; what it has worn since 2026-12-28 is told in the last section.
+What stands before "The remodel" is Phase 14's: the tale's
 words, the capsule, the blows and their numbers hold; its budget, its body plan, its page, its prompt and "Built" are the first body's, kept as history.
 
-Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §36): no model, no clip, no code, no Tripo generation until the author decides. A
-greater enemy of Pnakotus and the Pale Lattice (`src/data/entities/greater.ts:37`, `caster`, `canonLooks: true`), met in Pnakotus's spawn
-table (`regions.ts:103`: weight 2) and Pale Lattice (`regions.ts:149`: weight 2), at four places (`poisBeyond.ts:23-34` Archive of Cylinders,
-Polyps' Pit; `monumentsDeep.ts`: Vaulted Hall; `monumentsDream.ts:42-44`), at outer-dark crystal rings (`poisOuter.ts:30`), and in the
-Archives of the Great Race (`dungeonsDeep.ts:56-62`: catalogue, machines, down-stair). *(Ally variant `yithian_archivist`,
-`src/data/entities/allies.ts:43`, shares this species anatomy and is saved for the allies-last phase per §15.)*
+Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §36): no model, no clip, no code, no Tripo generation until the author
+decides; built the same day ("Built", below). A greater enemy of Pnakotus and the Pale Lattice (`src/data/entities/greater.ts:37`,
+`caster`, `canonLooks: true`), met in Pnakotus's spawn table (`regions.ts:103`: weight 2) and Pale Lattice (`regions.ts:149`: weight
+2), at four places (`poisBeyond.ts:23-34` Archive of Cylinders, Polyps' Pit; `monumentsDeep.ts`: Vaulted Hall;
+`monumentsDream.ts:42-44`), at outer-dark crystal rings (`poisOuter.ts:30`), and in the Archives of the Great Race
+(`dungeonsDeep.ts:56-62`: catalogue, machines, down-stair). *(Ally variant `yithian_archivist`, `src/data/entities/allies.ts:43`,
+shares this species anatomy and is saved for the allies-last phase per §15.)*
 
 ## The tale's words
 
@@ -165,7 +167,7 @@ robot, sci-fi armor, stone base, pedestal, cartoon, cute`
   `yithian_body.py` with `CLOSED = ()` and verified full balanced manifold volumes across LOD 0/1/2 on re-shot PNGs; `yith_nip`/`yith_nip_2`
   `by` aligned cleanly to right-then-left arcs; `death` self-hit check is advisory (`head`/`tendrils` `5.6 cm` graze on frame `40` during slump).
 
-## The remodel (2026-12-24)
+## The remodel (2026-12-24; its page and its triangles overtaken by the last section)
 
 ### Why the first was crude
 
@@ -415,3 +417,28 @@ lands on frame 29 (was 22), `yith_clamp` lands on frame 29 (was 24), `yith_nip_2
 
 Heard: "the clicking or scraping of their enormous claws", which is its speech, and the viscous layer it glides on. A cone that
 glides on its base lands nowhere.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`yithian_cone`, `yithian_head2_768` (768 px), `yithian_limb3_960`
+(960 px); 2048 px a side where nothing else is said), on one sheet of 2944 × 3008: 434 texels to the metre where the baked page had 94. The pieces laid on it
+many times, and the triangles that no cut could put right, 50 % of its surface, wear a picture sampled anew from the originals' own colours
+(`yithian_laid.jpg`). Cut along the pictures' islands, its three levels have 28,944 / 10,923 / 4,597 triangles (they had 10,915 / 4,834 / 1,976); shape,
+bones, clips and hurt shapes are as they were. The file is 3,818 kB (was 1,849). Put right on the generator's own picture, at its full size and no further
+than this (`tools/creatures/mends/yithian.py`): “enormous, iridescent cones”, “the scaly, rugose, iridescent bulk” (The Shadow Out of Time). It came pale and
+grey on one side and dark and blue on the other: one creature all round now, the blue shared out, and the petrol, the violet and the brass of its own folds on
+every side of it. “four flexible, cylindrical members, each a foot thick, and of a ridgy substance like the cones themselves”: the cone's sheen along their
+ridges, fainter. “enormous claws or nippers”: black horn as it came, the light on its ridges and along its edges a little stronger. “eight greenish antennae
+or tentacles”: its rot holes, black, healed over. “camera-like weapons which produced tremendous electrical effects” (The Shadow Out of Time): what strikes is
+found in the dark by the brass of its edges and the blue in its glass. The iron between them is a little lighter than it came.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Of its painter's marks (`yithian_paint.py`) one is still laid: the small blue light in the weapon's glass. The wet points in the three eyes are the gleams
+the generator gave them, and are not lit. The sheen of the hide, which the painter laid over the baked page, is in the pictures of the cone and the limb
+themselves now (`_cone`, `_limb` in the mends), on the crests of their folds.
+
+Seen and left: from behind by moon the sheen is dark; the flowers are a darker violet than the old page had them. The plates and the glass of the Mi-Go's
+machines are cut from this weapon's picture (`whisperer_paint.py`), and the archivist wears the cone, the limb, the claw and the feeler: look at them too when
+one of these is mended.

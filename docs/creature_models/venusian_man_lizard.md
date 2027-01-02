@@ -92,17 +92,17 @@ six (`foeBlows.ts`): dash, crescent, ripple, splat, dash and lash.
 The tale never shows what sends the darts, so the tube is ours; one of the artists below draws the same, two give it a bow.
 Treading on a man is how they “crush a wriggling sificligh or akman”, turned on something larger. The laugh as a thing that
 wears at the mind is what it does to the man in the maze: “hideous mirth”, “sardonic silent laughter”. The tale gives the
-tapir’s snout to one of them only. The dart’s poison is seen (a wet green head) and does nothing more, because the game has
-no poison. The dart and the cut keep the two jobs it has today. A rope that holds the sword while both hands are on the tube is
+tapir’s snout to one of them only. The dart’s poison is seen (a wet green head on the one it blows) and does nothing more, because
+the game has no poison. The dart and the cut keep the two jobs it has today. A rope that holds the sword while both hands are on the tube is
 ours (in the tale they brush the flies off “with its limbs or tentacles”; some of the artists below have them hold things). So is the
-strap of hide that the tube and the pouch hang by, painted on its hips.
+strap of hide that the tube and the pouch hang by, painted on its hips (since 2026-12-28 on the generator's picture, in the pouch's own hide).
 
 ## Page and paint
 
-A lesser enemy is a standard body (§13): 5,000 / 2,500 / 1,150 triangles, one 256 px page, ≤128 bones. Frog green, darker and
-browner in blotches down the back, the belly, throat and tentacles a paler yellow-green; wet highlights painted into the
-folds; mud from the discs to the knee; small dull yellow eyes, unlit; the sword a dark, chipped, straight metal; the tube a
-dull reed.
+It wears the pictures its pieces were generated with, mended to one hide (the last section). Frog green, darker and browner in
+blotches down the back; the belly and the throat a pale yellowish buff, the tentacles a pale yellow-green; mud from the discs to the
+knee; a frog's great gold eyes with a dark bar, as they were made, faintly lit in their own colours; the sword a dark, chipped,
+straight metal; the tube a dull reed.
 
 ## Reference synthesis (2026-12-22)
 
@@ -247,7 +247,7 @@ The tube, **`s18a-manlizard-tube-p1-20261222`**, task `01a29e61-753a-73fc-8f67-5
 Negative prompt: `flute holes, finger holes, feathers, leaves, spear, arrow, point, blade, gun, metal, curved, bent, several pipes, bundle, hand, stand, stone base, pedestal, ground, glowing, cartoon, toy`
 
 The pouch, **`s18a-manlizard-pouch-p1-20261222`**, task `01a29e61-79f4-7c88-ae82-f12dc8c1fbe2`, model
-`01a29e62-feee-7144-b60f-8f638bd75bf0` (its six darts stand heads up, and the heads are painted wet green):
+`01a29e62-feee-7144-b60f-8f638bd75bf0` (its six darts stand heads up; they were made with bare grey points, which the mend of 2027-01-02 makes the wet green of the one it blows):
 
 > One single small hanging pouch on its own, seen whole, upright. A narrow deep bag of dark wet hide, like a short quiver, open at the
 > top, with the thin wooden ends of six darts standing up out of it close together. A flat back side to lie against a hip. Stitched
@@ -273,7 +273,33 @@ the rhythm. Beside its sprite it is the greener and, at 25 m, the plainer to rea
 - [venusian_man_lizard_dart.png](venusian_man_lizard_dart.png): the tube drawn, the dart seated and blown (loosed on 46)
 - [venusian_man_lizard_fall.png](venusian_man_lizard_fall.png): the flinches, the stagger, the death, and an arm cut off
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`venusian_man_lizard`, `eryx_stump_704` (704 px),
+`eryx_snout_384` (384 px), `eryx_tentacle_448` (448 px), `eryx_sword_640` (640 px), `eryx_tube_640` (640 px), `eryx_pouch_448` (448 px); 2048 px a side where
+nothing else is said), on one sheet of 2048 × 3368: 727 texels to the metre where the baked page had 69. The few triangles that no cut could put right, 12 %
+of its surface, wear a picture sampled anew from the originals' own colours (`venusian_man_lizard_laid.jpg`). Cut along the pictures' islands, its three
+levels have 13,259 / 6,511 / 3,655 triangles (they had 4,999 / 2,499 / 1,149); shape, bones, clips and hurt shapes are as they were. The file is 1,297 kB (was
+547). Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/venusian_man_lizard.py`): “the green, slimy,
+frog-like skin” (In the Walls of Eryx): its front came a frog's and its back grey stone. Its belly, its scabs and its eyes stay as they were. “their odd,
+thick stumps, and their suction-discs made curious noises in the mud”: muddied from the disc to the knee, as the leg is that they stand under, and the disc's
+rim the most: it came as clean as cream. “with a snout like a tapir's”: of its head's green, paler beneath. “four long, ropy pectoral tentacles”: flesh of its
+breast, not brass. “swords” (In the Walls of Eryx): a dark, chipped, straight metal. The black of its middle stays; its bare edges and its chips are a third
+to a half lighter, by which a blow with it is seen in a lantern's light. “swords and poison darts” (In the Walls of Eryx): the heads of the six darts that
+stand in its pouch were bare grey points, and the one it blows has a wet green head. They are as green, and as they were but for that: the shafts are wood,
+the pouch its hide.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The heads of the darts in its pouch are wet green again (2027-01-02), as the one in flight has always been; of so small a thing at its hip, half under the arm,
+little is seen in a fight. The painter has next to nothing left on it: two slivers under the snout. The old page had closed the lids of the generator's great eyes about a small dull yellow one each;
+the great gold ones are back, and lit a little in their own colours (`LIT` in `venusian_man_lizard_wear.py`), with no light thrown: the tale says nothing of its eyes.
+The seven pieces were generated apart and came each of its own colour, so what the mends do is to make one skin of them, and the strap is laid on the body's picture
+at its full size, with a stitch along each edge and the skin dented dark beneath it. By the moon it still takes the small share of the realm's blue it was given on
+2026-12-22 (`MODEL_TONE_SHARE`, 0.08).

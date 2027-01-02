@@ -3,6 +3,7 @@
 **Remodelled 2026-12-24**, asked for by the author ("address the Dunwich Horror model as well"): the body, its bones, its page and all twenty-two clips are
 new, and are told in the last section, "The remodel". What stands before it is Phase 11's: the tale's words, the capsule, the blows and their numbers hold;
 its budget, its counts of legs and bones, its page, "How it was made", "What it came to", "Proof" and "What I could not judge" are the first body's, kept as history.
+What it wears since 2026-12-28 is told at the end, in "The generator's own pictures".
 
 Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §28); **built in Phase 11b** (2026-12-12; How it was made, below). A colossal
 horror of Dunwich (`src/data/entities/named.ts`, `boss`, standing 32, middle band, `unseen: true`, resistant to shot), fought on the
@@ -379,14 +380,15 @@ The design keeps what the clearest of them share:
 | "that haff face on top", yards across, red eyes, crinkly albino hair, no chin | a half face 3.95 m high sunk in the egg's top, bowed to whoever stands before it, its brow and its jaw moving |
 | "dozens o' legs like hogsheads that haff shut up when they step" | twenty: twelve great ones splayed 2.4 to 3.6 m out, eight lesser beneath; each foot folds its fan and draws up as it lifts |
 | "ten or twenty maouths or trunks ... big as stovepipes, an' all a-tossin'" | twelve, 3.5 to 4.7 m long, each a girth and a curve of its own, tossing and opening in times of their own |
-| "all grey, with kinder blue or purple rings" | one grey over every piece; the dark bands Tripo gave the trunks lean to blue, those of the legs and the ropes to purple |
+| "all grey, with kinder blue or purple rings" | grey over every piece; the trunks and the loose ropes ringed in blue and purple by turns, the legs banded as Tripo made them (since 2026-12-28; until then the trunks' bands leaned to blue, the legs' and the ropes' to purple) |
 
 - **Twenty legs, not two dozen.** With feet a metre and more across, more than twenty tread on each other; fewer and thicker reads as "hogsheads".
-- **27,680 / 11,940 / 5,170 triangles, one 1024 px page, 209 bones, 22 clips** (1,933 frames). The hairlines a collapse leaves in long limbs, a tenth to a third
+- **27,680 / 11,940 / 5,170 triangles, one 1024 px page, 209 bones, 22 clips** (1,933 frames; triangles and pictures now: the last section). The hairlines a collapse leaves in long limbs, a tenth to a third
   of their triangles, are taken out (`tools/creatures/hairlines.py`) and spent on their shape.
 - **The page is Tripo's own** (`dunwich_horror_paint.py`): the light painted into each piece evened out; the egg, sallow before and blue behind as it was made,
   brought to one cast, and the egg, the legs, the trunks and the ropes, made apart, to one grey; the eyes, the mouths' flesh and the face keep their own hues in
   it. Laid over: the rings' lean, tar at the soles ("a kind o' tar-like stuff that smells awful") and a small wet light in each of the half face's red eyes.
+  (Overtaken by the last section: of all this only the light in the eyes is still laid.)
 - **It takes a tenth of the realm's colour** (`MODEL_TONE_SHARE`, 0.3 before): the lift the game gives a dull body's colour is greatest for one so near a pure grey,
   and made its faint rings and its face vivid.
 - **Its fight is unchanged**: the nine blows, their numbers and their ranges are as `src/data/bossMovesMiddle.ts` has them.
@@ -527,3 +529,22 @@ lands on frame 48 (was 30), `dunwich_furrow` lands on frame 48 (was 32), `dunwic
 
 Heard: "a kind o' mushy saound, like a elephant puffin' an' treadin'": its feet, its puffing breath, the ropes of it squirming,
 and the swishing, lapping sound of it at its feeding.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`dunwich_body`, 2048 px a side), on one sheet of 4096 × 3968: 137
+texels to the metre where the baked page had 45. The pieces laid on it many times, and the triangles that no cut could put right, 85 % of its surface, wear a
+picture sampled anew from the originals' own colours (`dunwich_horror_laid.jpg`). Cut along the picture's islands, its three levels have 42,764 / 21,178 /
+8,763 triangles (they had 27,680 / 11,940 / 5,170); shape, bones, clips and hurt shapes are as they were. The file is 6,994 kB (was 4,870). Put right on the
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/dunwich_horror.py`): The sallow of its ropes and of the rims of its
+eyes taken half way to grey; the eyes, and the blue and purple in the folds, are as they came. Grey as the rest of it, and blue or purple in rings only. The
+grey between the folds lifted, the wet lights left as they are; and each of its bands a whole ring round it.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing on it was made by code, so its painter has little left to do: it lays the small wet light in the half face's two red eyes and nothing else. They throw
+the lantern back besides (`src/data/eyeLights.ts`, `shine`); the eyes all over the egg are dark. The one grey is the mend's now, and so are the rings: blue
+and purple by turns on the trunks and the loose ropes, each where the drum had a band of its own or about there, with a ragged edge that wavers as the folds
+do. Rings drawn as clean hoops were tried and thrown out: they looked like toys. The half face and the legs wear their pictures as Tripo AI made them. So the
+soles are as dark as it made them, with no tar laid over, and a leg is paler and warmer on one side than on the other.

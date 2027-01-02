@@ -4,6 +4,10 @@ the body, the tail and the cloth's hanging end each where it came from. Over it 
 back's (they were painted for another place on it), the pale plates of the throat and the breast run on down under the cloth and all along the tail, as a
 serpent's do (they are the breast's own plates, laid again and again: `plates`); the two sides of the muzzle brought together; the inside of the mouth the
 cut opened; and in Tripo's amber eyes a serpent's upright pupil. His left is +x, he faces +z; metres.
+
+Since 2026-12-28 he wears the generator's own pictures (serpent_man_eldritch_wear.py, mends/serpent_man_eldritch.py), the tail its own great scales and
+belly. Of this page the tongue, the inside of the mouth, the eyes and the cloth at the small of his back are seen; the rest is only what build.py lays on
+the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -176,6 +180,18 @@ def _mouth(col, glow, q):
     return mixed(col, MOUTH + (THROAT - MOUTH) * deep, within), np.maximum(glow, FAINT * (within > 0.5))
 
 
+def _wrap(q, body):
+    """The wrap's own colours for what presses out through it (the tail's root, at the small of his back): at each place those of the nearest of its cloth."""
+    P, T = body.welded()
+    c = P[T].mean(1)
+    c = c[(c[:, 1] > 1.24) & (c[:, 1] < 1.45) & (np.abs(c[:, 0]) < 0.24)]
+    col = body.colour(c)
+    woven = (col[:, 1] - col[:, 2] < 0.16 * tp.luma(col)) & (col[:, 0] > col[:, 1]) & (tp.luma(col) > 0.12)  # (brown, where his hide is olive)
+    d, i = cKDTree(c[woven]).query(q, k=12)
+    w = 1.0 / np.maximum(d, 2e-3)
+    return (col[woven][i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
+
+
 def paint(surf, kit, skin, mod, sk):
     import serpent_man_tongue as tongue
     made_by, pieces = mod.made_by, mod.pieces
@@ -188,7 +204,11 @@ def paint(surf, kit, skin, mod, sk):
     cloth = np.isin(bone[m], [sk.index(b) for b in pieces.CLOTH]) | pieces.on_cloth(p)
     red = bone[m] == sk.index('tongue')
     flesh = ~(of_tail | cloth | red)
+    wrapped = of_tail & (made_by.under_cloth(q) > 0.0)
+    of_tail &= ~wrapped
     c, glow = np.zeros(p.shape), np.zeros(len(p))
+    if wrapped.any():
+        c[wrapped] = _wrap(q[wrapped], body)
     c[flesh] = body.colour(q[flesh])
     c[flesh] = _muzzle(c[flesh], q[flesh])
     c[flesh], glow[flesh] = _mouth(c[flesh], glow[flesh], q[flesh])
@@ -199,7 +219,7 @@ def paint(surf, kit, skin, mod, sk):
     c[cloth] *= np.clip(CLOTH / max(float(np.median(tp.luma(c[cloth]))), 1e-3), 0.7, 1.8)
     c[red] = np.array(tongue.RED) / 255
     glow[red] = FAINT
-    skin_ = ~(cloth | red) & (glow < 0.02)
+    skin_ = ~(cloth | red | wrapped) & (glow < 0.02)
     c[skin_] *= _held(p[skin_], surf.nrm[m][skin_], tp.luma(c[skin_]))[:, None]
     c *= (0.80 + 0.24 * surf.ao[m])[:, None]
     col, lit = np.zeros(surf.pos.shape), np.zeros(m.shape)

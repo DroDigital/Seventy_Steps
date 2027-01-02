@@ -7,7 +7,7 @@
 import type { V } from '../physics/turns';
 import type { Matter } from '../../data/impact';
 import { createAhead } from '../ahead';
-import { boneParting, flatParting, fleshOf, part, type Flesh, type Limb, type Parting } from './flesh';
+import { boneParting, flatParting, fleshOf, part, trianglesBy, type Flesh, type Limb, type Parting } from './flesh';
 import type { CreatureModel } from './modelFormat';
 import { partJoints } from './modelParts';
 import { capRing, closeRing, drawsBack, stout, within, type Face, type Inside } from './stumpCap';
@@ -121,6 +121,7 @@ function* neckOf(model: CreatureModel, head: number, part: number): Generator<vo
   const out = unit(sub(middle, foot));
   const root = /^neck/.test(model.bones[up].name) ? up : head;
   const limb = limbOf(model, { root, bone: root, r: own?.[7] ?? 0.1 * man }, man);
+  limb.near = trianglesBy(flesh, [foot, top, middle], limb.reach);
   const path: V[] = [];
   const steps = (from: V, to: V, a: number): void => {
     const n = Math.max(2, Math.ceil((size(sub(to, from)) * (1 - a)) / (CUTTING.neck.step * man)));
@@ -206,6 +207,7 @@ function straying(flesh: Flesh, p: Parting, at: V, out: V, man: number): number 
 export function cutThrough(model: CreatureModel, flesh: Flesh, l: Length, share: number, wanted: V): Cut | null {
   const man = model.height / 1.8;
   const limb = limbOf(model, l, man);
+  limb.near = trianglesBy(flesh, [l.a, l.b], limb.reach);
   const axis = wayOut(l);
   const done = (k: number, out: V, p: Parting): Cut => ({
     length: l, share: k, at: p.rings[0].middle, out, parting: p, off: gone(model, flesh, l, p, out),
@@ -260,7 +262,8 @@ function gone(model: CreatureModel, flesh: Flesh, l: Length, p: Parting, out: V)
   const n = model.bones.length;
   const [here, there] = [new Uint32Array(n), new Uint32Array(n)];
   const used = new Uint8Array(flesh.verts);
-  for (const v of flesh.index) used[v] = 1;
+  const { index } = flesh;
+  for (let k = 0; k < index.length; k++) used[index[k]] = 1;
   for (let v = 0; v < flesh.verts; v++) if (used[v]) (p.far[v] > 0 ? there : here)[flesh.strong[v]]++;
   const off = new Uint8Array(n);
   const at = p.rings[0].middle;

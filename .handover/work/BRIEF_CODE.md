@@ -1,0 +1,16 @@
+# Creatures built in code: their skin from the generator's matter (read BRIEF2.md first)
+
+Eight creatures have no Tripo body at all: they were modelled in code, and their skin was painted in code on a page of 128 to 1024 texels: blotches and lines of noise. Beside a creature in its generator's picture they look
+like toys. No new Tripo pictures may be made (it costs the author's credits). So their painters are written anew in MATTER TAKEN FROM THE GENERATOR'S PICTURES THE GAME ALREADY HAS: slime, scales, wet hide, fur. Two are done
+and are the worked examples: read them first, whole:
+- `tools/creatures/creatures/brown_jenkin_paint.py` (a cat's fur laid over the rat-thing, an old man's face thrown on its muzzle, a warted tail) and `rat_swarm_paint.py`; before and after: `$S/work/sw/bj2.png`, `$S/work/sw/rat1.png`.
+- `tools/creatures/wear_swatch.py`: the tool. Its docstring says how a kind of matter is named: `(piece, view in degrees toward its left, (x0, x1, y0, y1) in shares of its height, lie in degrees)`. `laid(surf, kind, size, way, seed=, on=, wide=, even=, crisp=)`
+  lays it in laps over the body or the part of it that is `on`; `thrown(...)` lays a face or an eye on once from in front; `toned(rgb, on, colour, contrast=, hues=, of=)` brings the mean to a colour and keeps every light and dark; `shells(surf)` tells hand-set small parts.
+  `cd /tmp; python3 -I /home/user/Seventy_Steps/tools/creatures/wear_swatch.py <out.png> <piece> <view> <x0,x1,y0,y1>` shows a piece straight on.
+- Which pieces there are: the names in `$S/work/manifest.txt`; contact sheets of all 124 originals: `$S/shots/originals_0.png`, `_1.png`, `_2.png`.
+What a painter gets and gives is unchanged: `paint(surf, kit, skin, mod, sk)` -> (display colours 0..1, how far lit 0..1), `surf.pos` (metres), `surf.nrm`, `surf.mask`, `surf.bone`, `surf.ao`, `surf.tri`, `surf.lod`, `surf.stretch()['texels_per_metre']`, `kit.noise(per_metre, seed=)`, `kit.cells`.
+**Try it at once, unlit, OLD above (or left of) NEW** (needs 1.5 GB; under `dslot.sh`): `cd /tmp; $S/work/dslot.sh python3 -I $S/work/ptry.py <asset> <out.png> <views, e.g. front,left,back> <box x0,x1,y0,y1 or -> <height of the picture> [page side: 512 to try, 1024 or 2048 to judge]`.
+Then dress it (`wear_quick.py`, as in BRIEF2.md; the page is painted at up to 2048 texels a side) and photograph it in the game (`shoot.py`): that is what counts.
+Learned on the first two: work on the texels that are `on` only (the whole page at 2048 takes minutes; aim at 60 seconds for the whole painter); `toned`'s mean is taken over what is `on`, or over `of`; a small creature must read at 70 pixels: its large
+lights and darks (a pale belly, a dark back) matter more than its hairs; in the game's moonlight a grey reads as nothing: keep its colour. The wet shine of slime is in the generator's pictures: keep it (contrast 1.0 or a little more), it is what makes jelly look like jelly.
+Keep a copy of the old painter in `$S/agents/<your lane>/` before you rewrite it. The new docstring says what the tale gives and which originals its matter is from (they are credited by it). The creature's shape, bones and clips stay as they are. A page may be lit of itself only where the tale lights it.

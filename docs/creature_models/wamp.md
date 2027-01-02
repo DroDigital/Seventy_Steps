@@ -61,8 +61,8 @@ spider’s feet and one of them twitching last. It has no teeth: neither the tal
 
 ## Page and paint
 
-On the 256 px page paint the body a dull earth-brown, the webs a thin orange-brown that the light passes through, the eyes
-a flat yellow, and the belly and webs crusted with darker grave-earth.
+It wears the pictures of its two generated bodies (the last section): the hide and the legs a dull earth-brown, the webs a
+brighter orange-brown, the throat pale, the eyes and the mouth yellow as they came.
 
 Draft Tripo prompt for the wamp
 
@@ -104,7 +104,7 @@ each other (to 7.5 cm, judged by eye).
 
 The page is one cloud of both bodies' own colours read where they were laid, brought to one dull earth-brown (`#745539`), the
 webs a thin orange-brown (`#7c5030`, toes `#905e38`), the sac pale, the eyes a flat yellow (`#dcb42c`) in a dark rim, grave-earth
-caked dark on the belly, under the webs and up the shins. No glow.
+caked dark on the belly, under the webs and up the shins. No glow. (Overtaken by the last section.)
 
 ### Tripo
 
@@ -156,7 +156,28 @@ Negative prompt: `human foot, human toes, toenails, claws, talons, separate toes
 - [wamp_croak.png](wamp_croak.png): frames 14–74, the gulp, the sac pumped up, the mouth open on it, spent
 - [wamp_death.png](wamp_death.png): frames 6–80, stiff, giving way, belly down, the webs curled shut (the last from above)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`wamp`, `wamp_leg_640` (640 px); 2048 px a side where nothing
+else is said), on one sheet of 2688 × 3280: 881 texels to the metre where the baked page had 86. The triangles that no cut could put right, 30 % of its
+surface, wear a picture sampled anew from the originals' own colours (`wamp_laid.jpg`). Cut along the pictures' islands, its three levels have 24,954 / 7,206
+/ 3,438 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,973 kB (was 644). Put right on the
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/wamp.py`): One beast of one hide with its legs; its warts, its
+yellow mouth and its eyes as they came. Its throat hangs in a shade that was painted into it, where the night has shade enough: it is as light as the lips,
+for it is by the pale throat and the jaws over it that the thing is found, and they are what bites. “the web-footed wamps”: its webs are all the tale has of
+it, and are to be seen: a brighter brown than the leg, and that no darker than the trunk it bears.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of it is painted in code now. The grave-earth its painter caked on the belly, the webs and the shins is not laid over the pictures, nor is the flat
+yellow of the eyes: they are the generator's, lit a little of themselves to be found in the dark (`LIT` in `wamp_wear.py`). It has no light in
+`src/data/eyeLights.ts`.
+
+Where the six legs it was generated with were cut off, its own hide from between two of them on the same flank is laid over the stumps (`STUMPS`): there the
+picture would else be drawn in from the rim to a point.

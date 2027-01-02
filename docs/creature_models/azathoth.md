@@ -1,6 +1,6 @@
 # 81. Azathoth
 
-[Phase 20 attack review](../CREATURE_REVIEWS.md#81-azathoth) · `azathoth` · horror · design for review
+[Phase 20 attack review](../CREATURE_REVIEWS.md#81-azathoth) · `azathoth` · horror · built (Phase 20d)
 
 [The Dream-Quest](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx) names him first: “that last amorphous
 blight of nethermost confusion which blasphemes and bubbles at the centre of all infinity—the boundless daemon-sultan
@@ -83,7 +83,7 @@ spread since the throne was made. The dancers’ number and their faces are the 
 
 ## Page and paint
 
-One 2048 px page and 34,000 / 20,000 / 6,000 triangles, the budget raised for Cthulhu. Black as tar is, that shows brown
+He wears the pictures his pieces were generated with, mended (the last section). Black as tar is, that shows brown
 at its thin edge; a skin on it like cooled milk, wrinkled where it slides; the mouths’ insides a dead violet, their gums
 without teeth at first and with too many later. In the whirl deep violet, then white, very small. No pink, no eyes, no
 stars on the skin.
@@ -118,7 +118,7 @@ Looked for on two sites with six queries: 684 results, 450 kept to look through.
 - Most let him float, a world among worlds. In the tale he “sprawls”; ours lies down.
 - **What makes it frightening.** He is what everything is for, and he is eating in his sleep.
 
-Draft Tripo prompt for Azathoth (nothing is generated until the author has decided)
+Draft Tripo prompt for Azathoth (nothing was generated until the author had decided)
 
 > A gigantic shapeless black heap of boiling living matter sprawled over the ground, very wide, seen whole from the
 > front: rounded lobes piled on lobes and sliding down each other, some swollen into huge smooth thin-skinned bubbles,
@@ -165,7 +165,8 @@ mass laid twice, eight mouths, twelve ropes and four domes are Tripo's; they are
 (`tools/creatures/creatures/azathoth*.py`).
 
 - **His colours are the ones Tripo made him with**, wet blue-black with rust at the torn edges; the light Tripo painted into them stays, its highlights
-  with it (2026-12-24), and the pieces are brought to one brightness. Only the domes' orange heat is drawn in, and the mouths’ insides, their dark and their teeth are laid over.
+  with it (2026-12-24), and the pieces are brought to one brightness. Only the domes' orange heat is drawn in, and the mouths’ insides, their dark and their teeth are laid over. (Since 2026-12-28 the pieces are not brought
+  to one brightness, and all of this is done on the generator's own pictures: the last section.)
 - **He boils.** A wave goes out from the middle of him to the edge every four seconds, and each of his 42 lobes, knobs and domes swells and is
   heaved out as it goes under; every clip is laid on that, and he boils harder in each part of the fight.
 - **The whirl** in the hollow of the heaped part is the game's (`src/render/shaders/whirl.ts`): two depths of three arms, near black between them, a dead
@@ -192,3 +193,31 @@ beyond any lantern, and the author had said of his old picture that it was barel
 
 ![In his court, standing](azathoth_game.png)
 ![Put to sleep, before that](azathoth_fall.png)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`azathoth_mass`, 2048 px a side), on one sheet of 4096 × 3952: 36
+texels to the metre where the baked page had 27. The pieces laid on it many times, and the triangles that no cut could put right, 58 % of its surface, wear a
+picture sampled anew from the originals' own colours (`azathoth_laid.jpg`). Cut along the picture's islands, its three levels have 55,706 / 39,256 / 17,890
+triangles (they had 33,760 / 19,032 / 5,800); shape, bones, clips and hurt shapes are as they were. The file is 7,293 kB (was 8,552). What no generator made
+of it, 3 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its
+full size and no further than this (`tools/creatures/mends/azathoth.py`): “the monstrous nuclear chaos beyond angled space which the Necronomicon had
+mercifully cloaked under the name of Azathoth” (The Whisperer in Darkness). “blasphemes and bubbles at the centre of all infinity” (The Dream-Quest of Unknown
+Kadath): of his bubbles one side came the tan of a drum-skin with a fire inside, the other its shadow, and the whole a dull grey ball. It is his own black,
+drawn tight, its pits and stains as they were and each with a wet edge; the light lies broad on the third of it that looks up and out of him, as on black
+glass, with one harder gleam in it and a streak under that; where the light runs out the tar shows brown, and low down stands the pale of the horizon. (Until
+2027-01-02 it was a third lighter with one gleam alone, then black with a spot and a streak: in the game both were the dullest thing on him from ahead, where
+his old domes had been half white.) “who gnaws hungrily in inconceivable, unlighted chambers beyond time” (The Dream-Quest of Unknown Kadath). The gum came
+the pink of a living mouth: “the mouths’ insides a dead violet” (his sheet); and it goes down into nothing.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The generator was asked for a mouth without teeth, and the teeth are painted into its picture at the picture's own size: three rows that lie back along the gum, ivory
+and brown at the root, no two alike and here and there one missing. Behind them the throat goes to black. The mass and the ropes are let up a little and their gleams
+more, and the rust is gone from the mass.
+
+The painter has only what shows at the bottom of a throat: each mouth stands with its lips over whatever of the heap, a dome or a rope lies behind them, and that would
+be seen down it as light as it is outside. What is dark there is told by lines of sight, from all about him, near and far (`azathoth_throats.py`): a place seen between
+the lips and from nowhere else is swallowed; one that is seen from without as well keeps its light. The domes, the
+mouths and the ropes are laid anew (`ANEW`), for each lies on him many times.

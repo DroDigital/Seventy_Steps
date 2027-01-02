@@ -27,3 +27,5 @@ The visual details beyond the passages above are invented, drawn from [the game�
 Tripo Studio HD · Take 4 · [Game asset](../../public/people/carter.s7m)
 
 Generation `01a26b58-fc7e-78c4-838c-7e209d9401cb` · Model `01a26b59-f478-789f-9b22-12a389542a6e`
+
+He wears the picture made with it, mended in two places ([mend.py](../../tools/people/mend.py)): his hair, which the generator drew in the plum of his waistcoat, is the dark hair the prompt asks for (2026-12-28; only its tint was changed), and the sides of his face, where it had drawn a lamp's glare as a white blot that showed as soon as one spoke to him, are of the skin of his cheeks, with every pore and hair as drawn (2027-01-02).

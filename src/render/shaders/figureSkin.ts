@@ -51,6 +51,23 @@ export const UNDER_COAT_PLACE = /* glsl */ `
 #endif
 `;
 
+/** How many steps of each colour the table has that says what a figure's colours become (render/figureSheet.ts `tintTable`). */
+export const TINT_SIDE = 64;
+
+/** What a colour becomes on the companion or the tall man, who wear the investigator's body in other colours: read between the table's steps in all three. */
+export const FIGURE_TINT_GLSL = /* glsl */ `
+#ifdef FIGURE_TINT
+vec3 figureTint(sampler2D table, vec3 colour) {
+  const float n = ${TINT_SIDE}.0;
+  vec3 at = clamp(colour, 0.0, 1.0) * (n - 1.0);
+  float square = floor(at.b);
+  vec2 uv = (vec2(at.r, at.g) + 0.5) / vec2(n * n, n);
+  vec3 less = textureLod(table, uv + vec2(square / n, 0.0), 0.0).rgb;
+  return mix(less, textureLod(table, uv + vec2(min(square + 1.0, n - 1.0) / n, 0.0), 0.0).rgb, at.b - square);
+}
+#endif
+`;
+
 /** Painted detail under the brim at portrait distance. Fade before the
  * iris becomes subpixel. Use the same coordinates on all three meshes. */
 export const PLAYER_EYES_FRAG = /* glsl */ `

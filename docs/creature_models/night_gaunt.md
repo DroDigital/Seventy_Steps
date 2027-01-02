@@ -1,6 +1,6 @@
 # 52. Night-gaunt
 
-[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `night_gaunt` · lesser · `flyer_swoop` · design for review
+[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `night_gaunt` · lesser · `flyer_swoop` · built (Phase 16a, 2026-12-21)
 
 [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx): “shocking and uncouth black
 beings with smooth, oily, whale-like surfaces, unpleasant horns that curved inward toward each other, bat-wings whose beating
@@ -59,7 +59,8 @@ suggestive blankness where a face ought to be”. The purple tint of the membran
 ## Page and paint
 
 On the 256 px page keep one black for the hide with a cool oily highlight band, and let the wing membranes take a deep
-violet-black only where the light comes through. The blank face gets no features at all, only the sheen.
+violet-black only where the light comes through. The blank face gets no features at all, only the sheen. (The plan; the webs are
+blue-black now: the last section.)
 
 Draft Tripo prompt for the night-gaunt
 
@@ -67,7 +68,7 @@ Draft Tripo prompt for the night-gaunt
 > wings, long prehensile clawed hands, a long thin barbed tail. No face at all: a smooth blank where the face should be.
 > Wings half open, arms slightly forward, tail curved. No eyes, mouth, clothing or base.
 
-## Built (Phase 16a, 2026-12-21)
+## Built (Phase 16a, 2026-12-21; the triangles and the page overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=night_gaunt`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page,
 83 texels to the metre), 40 bones, 18 clips. The Tripo body below, unrigged (`--ahead x`), on our own skeleton
@@ -109,9 +110,28 @@ its brain kept for the lookups alone); the sprite floats above, as it does in pl
 - [night_gaunt_strike.png](night_gaunt_strike.png) (`gaunt_tickle`, `gaunt_lash`, `gaunt_clutch`, `gaunt_swoop --volumes`)
 - [night_gaunt_clips.png](night_gaunt_clips.png) (`gaunt_drop` 40 and 48, `gaunt_blank` 40, `death` 20, 40 and 79)
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 At the author's word (2026-12-24) the page is Tripo's own texture (`night_gaunt_paint.py`, `tripo_page.worn`): its own blue-black, its folds, ribs,
 horns and webs, and the oily lights along its limbs ("smooth, oily, whale-like surfaces"). It is laid dark ("shocking and uncouth black") with the
 light painted into it evened, so only the moon and the lantern light it. Put right for the tale: the webs keep a violet-black in their middles, and
 the blank where a face ought to be is given no feature at all, the generator's included.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`night_gaunt`, 2048 px a side), on one sheet of 2048 × 2136: 785
+texels to the metre where the baked page had 85. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the
+original's own colours (`night_gaunt_laid.jpg`). Cut along the picture's islands, its three levels have 11,998 / 5,446 / 2,610 triangles (they had 5,000 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 995 kB (was 471). Put right on the generator's own picture, at its full size
+and no further than this (`tools/creatures/mends/night_gaunt.py`): “shocking and uncouth black beings with smooth, oily, whale-like surfaces”, “no faces at
+all”, “only a suggestive blankness where a face ought to be” (The Dream-Quest of Unknown Kadath). Its back and its tail came pale grey; and on the blank there
+stood the lights of two windows, one high and one low, that looked out of it like the eyes of a broken skull. The blank is one black, with a single broad
+breath of a sheen on its brow, and the crown over it is no paler than the horns.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of it is painted by code. The blank is made in the mend, which finds it by its place on the head (`half`, `blank` in `_night_gaunt`) and ends it in a
+point at the chin: if the head is ever drawn otherwise, those numbers have to follow, or what stood for a face comes back at the edge. The webs are the
+generator's blue-black; the violet that was laid in their middles went with the old page. Ribs, sinews and folds stand out more than “smooth, oily, whale-like
+surfaces” asks, and are left as Tripo AI made them.

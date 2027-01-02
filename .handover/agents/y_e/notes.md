@@ -1,0 +1,18 @@
+# y_e notes (2027-01-02)
+- tools: told_all.py (told by corners against points all over), dressall.sh (queue of task 5, log dressall.log), told2.log.
+- task 4 looked at: zann_window_thing, shub_niggurath, tsathoggua, yeb, umr_at_tawil, high_priest_eldritch, nug, other_gods: all better than old; remarks: Umr's sleeve mouths plain grey in the bind pose (dark in the game's pose: nit); other_gods' left heel good.
+- task 2: azathoth's numbers in per_piece_all.txt are older than his dressing of 03:12: now as light as the old.
+- nodens dressed again (08:13) and put in place: the black specks between his back locks are gone, else the same; 4 -> 44 patches (the flames), glows stay.
+- task 1: high_priest: told by corners 3 shells (8.3 % of his area: sleeves' inner sides, cape's lining) wear the sleeve/cape itself instead of the borrowed stretch; seen only as slits under the arms, same silk: no fault seen (hp2.png, mk_hp.png), not changed. star_spawn, high_priest_eldritch: nothing told otherwise.
+- task 3: crops 125-225 and 0-104 looked at; gnorri's yellow-green boxes are the stone it throws (hidden in the game until then); tritons' smooth light oval on the tail's back, Rhan-Tegoth's bare grey, Hypnos' trouser patch: not seen in the game's pictures; Nug's stalk ends flat black discs (known nit, same in old).
+- hypnos dressed again 08:19: byte for byte what is worn; nothing placed. wilbur: told right at level 0, but his two legs' vote is narrow (361 of 610): levels 1, 2 being checked (told3.log).
+- gnorri dressed again 08:22, placed: the black holes at both lip corners closed; else the same.
+- serpent_man_eldritch 08:25, placed: same numbers; only specks by the sash/hand differ.
+- task 1 done. wilbur_whateley: no shell told otherwise at any level (his two legs' votes narrow: 361 of 610, 357 of 610; still right). elder_thing: 11.2 % of the area told to the OTHER HAND of the same piece (shank, foot; pairs that wear_set.fused joins again: no effect); cilia better told by corners. other_gods: the body is told -1 (nearest) by choice, its 16 other shells the same either way. star_spawn, high_priest_eldritch, great_ones: none. zkauba/_eldritch: level 2 only, two claws of 12 triangles each (0.14 %) a tie with the mitten; level 0: specks of 2 triangles.
+- tsathoggua 08:30 placed: 0.1-0.2 % of pixels; a few specks at the mouth's corner; rest noise.
+- yithian_archivist 08:42: byte for byte what is worn; nothing placed.
+- rhan_tegoth 08:46 placed: textures the same, model differs: thin streaks drawn across the sheet in its tentacles (the punctured skin) are gone; 25 kB smaller.
+- stray block figure in the new Nodens pictures of 08:49: in the .bare.png too (Nodens taken away), so the studio's, not his. photographing again.
+- serpent_man_eldritch: the game's lantern picture of 09:30 showed the lower belly as flat cream (old: every plate). mends/serpent_man_eldritch.py: the belly's lines deepened to the breast's; dressed 09:41, placed. Before: y_e/before_sme_mend.py, before_first/.
+- tsathoggua seen in the game 10:05: fine.
+- serpent_man:eldritch seen in the game 11:05: plates read by lantern and moon (sme_old_before_after.png).

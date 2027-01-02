@@ -3,7 +3,7 @@ Yeb's body as generated, made whole, lifted and its skin's weights (docs/creatur
 pod from the sheet's second prompt (`a2`, the take the sheet names): a black pod of wet ridged shell set with thorns and warts, two great
 curved plates on its flanks sweeping forward and down to pincer points like a scarab's mandibles, two hooked crests on its top, a red
 cleft down its front between ribbed edges with one round eye in it, and under it a compact root (`bulb`) that the limbs hang from;
-tripo_body.py brought it unrigged to build/yeb/body.npz (`--ahead=-y`). Here it is grown to 4.26 m and remeshed closed, and lifted 1.2 m
+tripo_body.py brought it unrigged to build/yeb/body.npz (`--ahead=x`). Here it is grown to 4.26 m and remeshed closed, and lifted 1.2 m
 off the ground: Yeb floats, held up on the four supports that reach down from its root (the author, 2026-12-21, asked: "Should yeb float
 with just moving tendrils hanging down which also attack?"; docs/DECISIONS.md), its root low enough for the cane. Weighted by region onto
 the module's own skeleton: each plate to its two bones (the shell from its hinge on the flank down to the widest, then the pincer), each

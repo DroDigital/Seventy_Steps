@@ -1,10 +1,10 @@
 # The Deep One
 
-Phase 9 on paper (2026-12-07; docs/CREATURE_REVIEWS.md, "Phase 9 on paper: Innsmouth"): its sheet, not built. A standard enemy of
-Innsmouth (`src/data/entities/lesser.ts`, `pack_hunter`), met in packs of three in the realm's table, in Y'ha-nthlei, at its places
-and in the deep procession; the Order's priest summons it. It is Mother Hydra's and Father Dagon's kind at a man's size, so its body,
-hide and palette are theirs (docs/creature_models/mother_hydra.md, father_dagon.md). Nothing here changes a number in the game; the
-moveset below is the one it will be built with (`src/data/foeMovesLesser.ts`, under §10).
+Phase 9 on paper (2026-12-07; docs/CREATURE_REVIEWS.md, "Phase 9 on paper: Innsmouth"): its sheet, built the same day ("How it was
+made", below). A standard enemy of Innsmouth (`src/data/entities/lesser.ts`, `pack_hunter`), met in packs of three in the realm's
+table, in Y'ha-nthlei, at its places and in the deep procession; the Order's priest summons it. It is Mother Hydra's and Father
+Dagon's kind at a man's size, so its body, hide and palette are theirs (docs/creature_models/mother_hydra.md, father_dagon.md).
+Nothing here changes a number in the game; the moveset below is the one it was built with (`src/data/foeMovesLesser.ts`, under §10).
 
 ## The tale's words
 
@@ -40,6 +40,8 @@ hands".
 **Kin to the remade pair**: the same hide and the same palette (`tripo_paint.kin`: greyish-green held dull, the reds of the gills and
 mouth kept), the same fish's head with the dead filmed eyes and the needle teeth, the same red frills. It is younger and leaner: no
 barnacles, no sea growth, no bloated belly; slick rather than crusted. Side by side with Mother Hydra it reads as one of the children.
+(Since 2026-12-28 each of the three wears the picture its own body came with, and the shared palette is laid on none. This one's and
+hers are dyed to the tale's greyish-green; Father Dagon's hide is slate. The last section.)
 
 ## Sheet
 
@@ -137,11 +139,12 @@ generations of the same words (the brief's one more) and one rig.
 3. **The page**: brought to the pair's palette (`tripo_paint.kin`: greyish-green, held dull, the white belly kept), but for the reds of
    the frills and the mouth; the right frill given the left's colours (Tripo painted only the left red); the red crest Tripo painted
    down the back of the head brought to the hide with the rest (no fin); the eyes Tripo made as white balls filmed over a dead
-   grey-white, no pupil, with a wet light, as the pair's.
+   grey-white, no pupil, with a wet light, as the pair's. (Overtaken by the last section: the frills, the crest and the eyes are as
+   Tripo painted them.)
 4. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.decimate`) to the standard budget.
 
 **Numbers**: 5,000 / 2,500 / 1,150 triangles over three levels; 32 bones; a 256 px page, 63 texels to the metre, 47% of it used, no
-triangle stretched past 1.97 of the median; 436,976 bytes; 17 clips. Its hurt shape is baked from the model (`hurt_bake.mjs deep_one`:
+triangle stretched past 1.97 of the median; 436,976 bytes; 17 clips (the triangles, the page and the bytes: overtaken by the last section). Its hurt shape is baked from the model (`hurt_bake.mjs deep_one`:
 28 capsules, 12 clips).
 
 ## Clips
@@ -164,7 +167,7 @@ gout is not followed by the gills' layer (`FOLLOW_SKIP`), which stands them out 
 | `deep_gout` | 81 | looses on 40 | a lobbed gout | `mouth` | 0 cm from where it leaves |
 | `deep_bay` | 96 | sanity 44 to 66 | about it, 9.3 m | (`mouth`) | none |
 
-## Invented in the build (to the list above)
+## Invented in the build (to the list above; 5 and 6 overtaken by the last section)
 
 5. **The right frill's red** (Tripo painted only the left), and the head's red crest taken back into the hide.
 6. **The eyes' film** over Tripo's white balls, and their wet light.
@@ -202,12 +205,12 @@ least of it (filmed grey, they read dead rather than comic).
 - **Its page** is 47% used (the build's own unwrap of Tripo's body).
 - **Motion in play**: frame strips and stills only, no played fight; the summons' Deep One (the priest's) is this model.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
 
-## Its eldritch form (2026-12-24)
+## Its eldritch form (2026-12-24; its colours, triangles and page overtaken by the last section)
 
 The author: "The deep one eldritch looks exactly the same like the normal one". It did: the variant named no model of its own, so the lean one was drawn
 for both. Then: "don't take inspo from the 2d sprites", "only from the tale", and "you could just use the same deep one but remodel and texture it a little
@@ -242,3 +245,41 @@ the gout and the bay the pouch swells. It dies on its back, the white belly up. 
 ![by the investigator's lantern](deep_one_eldritch_turn_lantern.png)
 
 ![at the frames they strike on: rake, drag, flail, hop](deep_one_eldritch_strike.png)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`deep_one`, 2048 px a side), on one sheet of 2048 × 2176: 769 texels
+to the metre where the baked page had 72. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the original's
+own colours (`deep_one_laid.jpg`). Cut along the picture's islands, its three levels have 12,207 / 5,644 / 2,718 triangles (they had 5,000 / 2,500 / 1,150);
+shape, bones, clips and hurt shapes are as they were. The file is 996 kB (was 436). Put right on the generator's own picture, at its full size and no further
+than this (`tools/creatures/mends/deep_one.py`): “their predominant colour was a greyish-green, though they had white bellies … At the sides of their necks
+were palpitating gills” (The Shadow over Innsmouth). It came slate blue; its gills stay red, and those on its right, which the generator left in the dark, are
+as red as those on its left.
+
+`deep_one_eldritch` (its eldritch form) wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`deep_one`, 2048 px a side), on
+one sheet of 2696 × 2048: 489 texels to the metre where the baked page had 85. The few triangles that no cut could put right, 14 % of its surface, wear a
+picture sampled anew from the original's own colours (`deep_one_eldritch_laid.jpg`). Cut along the picture's islands, its three levels have 18,907 / 9,061 /
+4,494 triangles (they had 8,359 / 3,959 / 1,860); shape, bones, clips and hurt shapes are as they were. The file is 1,891 kB (was 880). What no generator made
+of it, 3 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its
+full size and no further than this (`tools/creatures/mends/deep_one.py`): “their predominant colour was a greyish-green, though they had white bellies … At
+the sides of their necks were palpitating gills” (The Shadow over Innsmouth). It came slate blue; its gills stay red, and those on its right, which the
+generator left in the dark, are as red as those on its left.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing on the lean one is painted by code now: the greyish-green and the white of the belly are dyed into the picture, and what is red in it is left: the
+frill on its left and the fronds that lie back from both sides of its head. Those on its right came nearly black, where no lamp of the generator's fell, and
+the first dye took them for hide; since 2027-01-02 they are told by where they are, lit by a quarter more and as red as the left ones. The flap of skin beside
+the left frill is the neck's green and no longer half the belly's white. The eyes are the generator's wet white balls, each with a small dark pupil; the painter's marks are dropped, for they stood above them. They are lit a little of
+themselves (`LIT` in `deep_one_wear.py`), and the lantern's flash on them is the game's (`src/data/eyeLights.ts`, for both forms): a fish's eyes, which never
+close.
+
+The eldritch form wears the same picture, so it has the lean one's green and not the toad's dark blotches its page of 2026-12-24 had. Its painter makes only
+what no generator did: the webs between its fingers and toes, and the eyes, a fish's wide pupil in a pale ring. Its flanks are swollen out of a strip of bare
+skin that is narrow on the lean one and hidden by its arm; drawn out to a hand's breadth it was smooth and streaked. There the plated hide of its own back is
+laid, its triangles carried round to the flank and drawn out to the strip's width (`deep_one_eldritch_wear.py`, `STRIP` and `HIDE`). A change to its shape
+moves the strip, and the numbers there with it.
+
+The edge between that hide and the white belly is asked height by height (`_edge`) and runs even. Its pupils are black with one wet light over the upper
+edge: the smear that was in them was the small knob the generator made on each ball, which stood out past the ball its painter drew.

@@ -174,6 +174,10 @@ async function worker() {
       console.log(`${name}: ${String(e).split('\n')[0].slice(0, 700)}`);
     }
     await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime)), null, { timeout: 2500 }).catch(() => {}); // (the page has come in, and the light under the chosen line has come to rest)
+    if (await page.evaluate(() => window.lab.undressed())) { // (who is on show stands in a small page till the picture made for them is in: models/modelSheet.ts)
+      await page.waitForFunction(() => !window.lab.undressed(), null, { timeout: 15000 }).catch(() => console.log(`${name}: somebody's pictures did not come`));
+      await page.waitForTimeout(400);
+    }
     await page.screenshot({ path: `${out}/${name}.png` });
     if (args.includes('--check')) for (const line of await page.evaluate(overruns)) console.log(`${name}: ${line}`);
   }

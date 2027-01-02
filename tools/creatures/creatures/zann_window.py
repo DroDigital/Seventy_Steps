@@ -159,6 +159,15 @@ def _front(q):
     return q[:, 2] > BOARDS[0]
 
 
+def _both(cloud):
+    """The boards' face laid on their back too: what the generator hid between its two panels is torn, and none of it is to be shown."""
+    P, N, C, Q = cloud
+    side = np.repeat([1.0, -1.0], len(P))
+    out = np.concatenate([P, P - [0.0, 0.0, 0.01]]), np.concatenate([N, -N]), np.concatenate([C, C]), np.concatenate([Q, Q])
+    keep = out[1][:, 2] * side > -0.2
+    return tuple(v[keep] for v in out)
+
+
 def _framed(p):
     """Which of the frame's own bones a point of it hangs on, so that each part of it is struck where it stands."""
     top = smooth(1.86, 1.95, p[:, 1])
@@ -203,7 +212,7 @@ def shells():
         off = [0.0, 0.0, -0.05 * k]  # (each a little past the last as it is made, so that no two of them are one: the page is found by place)
         out.append(Shell(f'page{k}', P + off, T, (cloud[0] + off, *cloud[1:]), {f'page{k}': 1.0}, kin='page', far=(0.6, 0.34)))
     P, T = boards()
-    cloud = _cloud('boards', boards_place, keep=_front)
+    cloud = _both(_cloud('boards', boards_place, keep=_front))
     out.append(Shell('boards', P, T, cloud, {'bare': 1.0}, far=(0.6, 0.35)))
     P, T = pane()
     dark = (P, np.repeat([[0.0, 0.0, 1.0], [0.0, 0.0, -1.0]], 4, 0), np.zeros((8, 3)), P)

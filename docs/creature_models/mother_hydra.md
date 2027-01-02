@@ -272,7 +272,7 @@ the Starter plan; trimmed, faded 40 ms, peak -1.5 dBFS, mono 96 kbps; `public/au
   104, as she rises; her own cry at 98).
 
 **The body as built**: 31,600 triangles over three levels (19,000, 9,000 and 3,600), 146 bones, 39 clips (3,067 frames),
-3,559,800 bytes; one 1024 px page at 30 texels to the metre, 31% of it used.
+3,559,800 bytes; one 1024 px page at 30 texels to the metre, 31% of it used. (Triangles, file and pictures now: the last section.)
 
 **Her blows on the new body** (`python3 -I tools/creatures/check.py mother_hydra`; a negative figure is how far inside the
 game's volume the part that strikes is at its worst frame; the table above, "Her blows (as decided)", is the old body's):
@@ -316,7 +316,7 @@ keep it as a decision"): the skirt's leaves, the tendrils' curled ends, the firs
 her trunk under the skirt's hem, and the crest's spines and hair. Her arms, hands, head, trunk, the standing part of each tendril
 and every neck are held to the gate.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -329,3 +329,31 @@ lands on frame 135 (was 46), `hydra_clasp` lands on frame 100 (was 41), `hydra_d
 
 Heard: her stride through water, her breath, the leap and the fall of all of her, the arms heard coming, the eels' hiss and
 their snap.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`mother_hydra_torso_1792` (1792 px), `mother_hydra_neck_960` (960
+px)), on one sheet of 4096 × 3976: 136 texels to the metre where the baked page had 32. The pieces laid on it many times, and the triangles that no cut could
+put right, 52 % of its surface, wear a picture sampled anew from the originals' own colours (`mother_hydra_laid.jpg`). Cut along the pictures' islands, its
+three levels have 46,876 / 26,987 / 12,286 triangles (they had 19,000 / 9,000 / 3,600); shape, bones, clips and hurt shapes are as they were. The file is
+5,638 kB (was 3,600). What no generator made of it, 5 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put
+right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/mother_hydra.py`): Her back and arms came out a blue
+near violet, the scales of her breast an emerald that nothing else on her has; the reds of fins and mouth and the bone of the belly are left alone. Her hide
+came near black, and the green of it was seen on its gleams alone: it is let up by a quarter, and the plates of her “white belly” a little, and made one bone.
+“Prodigious bulging eyes that never closed”: the balls came the grey of old glass, and are let up until they are found in the dark, one small wet light on
+each. The eel's yellow belly is as pale as hers and its blue back is hers; the red of the mouth stays. Its tail half was cut away (mother_hydra_pieces.CUT):
+what was its middle is rooted in her back, and is a little darker there; the shade its own coils had left on it in dark patches is out. (No more than a
+little: a ring of it wears the hide from nearer the head, which is not darkened, and half as dark the two met in a torn edge. The dark between her shoulders
+is the game's own.) Turquoise as painted china: the scales take her back's hue, their lights and darks and the gold of the suckers' rims stay. “They were
+mostly shiny and slippery”: each scale has its wet edge, and the gaps between them are as dark as they are deep.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The torso, the eight tendrils and the four necks each have a picture of their own, and the mend brings all three to one sea-green hide with a bone-pale belly.
+Her eyes are the generator's own pale balls: the old painter's marks lay on the one ball alone and are let go (`DROPPED` in `mother_hydra_wear.py`). Both keep
+a little light of their own, the wet of them most, and they throw the lantern back besides (`src/data/eyeLights.ts`, `shine`). Her painter still lights the
+red of the necks' heads faintly, their eyes and the flesh of their open mouths with them. The eel its necks are dressed in had lain curled. Where it was
+straightened a slanting ring of its hide behind the head was drawn out to four times its length, in long pale streaks; that ring wears the clean skin from
+either side of it now, laid over it and turned back at the edge (`_neck` in `mother_hydra_wear.py`). A change to the necks' length or curve must be looked at
+there again.

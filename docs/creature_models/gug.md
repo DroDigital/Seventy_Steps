@@ -136,7 +136,7 @@ they are cut, laid and joined, the skeleton, weights, clips and paint are this r
 The page is Tripo's three textures found again on the joined skin and brought to one hide: fur `#2f251f` with lights of `#685545`,
 the ape's broad pale places taken out of it; palms and pads `#a28078`; talons `#d6b054`, darker at the root; fangs `#e2c86c`; eyes
 `#e07e8c`, veined `#9c2e3a`, with a black pupil; the mouth `#5e1012`, dark in the throat. The stone is grey rock (`#747470`) with
-pale lichen at its crown and earth on its foot. No glow.
+pale lichen at its crown and earth on its foot. No glow. (The pink light of its eyes is the game's, since 2027-01-01: docs/EYES.md.)
 
 ### Tripo
 
@@ -202,7 +202,7 @@ Negative prompt: `skull, bare bone, nose bone, nose, nostrils, snout, muzzle, be
 - [gug_grimace.png](gug_grimace.png): frames 10–80, down onto four knuckles, the face shut, open, closing
 - [gug_death.png](gug_death.png): frames 9–80, reared, down on its paws, on its face; the lowest row from its left
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
@@ -215,3 +215,18 @@ lands on frame 63 (was 38), `gug_jaws` lands on frame 38 (was 22), `gug_talons` 
 
 Heard: "gugs have no voice", so it has none here: its breath, its talons, the jaws that meet from side to side, the stone it
 wrenches up, and the fists on the ground.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`gug`, `gug_head_1152` (1152 px), `gug_arm_704` (704 px); 2048 px
+a side where nothing else is said), on one sheet of 3968 × 4080: 210 texels to the metre where the baked page had 23. The pieces laid on it many times, and
+the triangles that no cut could put right, 43 % of its surface, wear a picture sampled anew from the originals' own colours (`gug_laid.jpg`). Cut along the
+pictures' islands, its three levels have 14,114 / 8,159 / 3,624 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they
+were. The file is 1,481 kB (was 651). What no generator made of it, 8 % of its surface, is painted by its painter, at the new grain and in the colours of what
+it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/gug.py`): “hairy and gigantic”, and met
+in the dark of the Vaults of Zin: its pelt stays black, but no side of it is lost in the night. Its toes' talons stay. “That mouth had great yellow fangs”:
+the yellow of its talons. Its fur, the blackest of it, came next to nothing, and behind quite: it is still the blackest. “both of the paws were attached by
+short forearms” to that arm, and are of the same black fur. The palms, the bare thumb and the talons are as they came.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.

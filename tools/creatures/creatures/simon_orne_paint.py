@@ -4,6 +4,10 @@ pale, cold, shaven face, the low black brim, the long black coat, the waistcoat,
 found again on the baked mesh and held a little colder and paler ("a pale, white-faced" man, the frames'). The drawn smallsword (made by
 hand, simon_orne_sword.py) painted by hand: a dull steel, its grip bound in dark cord. The eyes keep a faint cold light of their own (the
 sheet's `eyeL`/`eyeR`: invented, fitting), so that they read under the brim.
+
+Since 2026-12-28 he wears the generator's own picture, the pink of his face with it, and its eyes are what is lit (mends/simon_orne.py,
+simon_orne_wear.py). Of this page only the smallsword is seen; the rest is only what build.py lays on the undressed model, and wear.py
+takes off again.
 """
 
 from __future__ import annotations

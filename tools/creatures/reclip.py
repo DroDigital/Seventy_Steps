@@ -31,6 +31,7 @@ import keykit  # noqa: E402
 import s7m  # noqa: E402
 import stand_ins  # noqa: E402
 from rig import IDENT, qinv, qmul, slerp  # noqa: E402
+from s7m import WIDE  # noqa: E402
 
 SAME = 2e-3  # metres (or a share of a great body's height, 1e-3 of it): how far a bone may stand from where the shipped model has it
 
@@ -84,7 +85,7 @@ def dense(meta, blob, level):
         row = m['lods'][level]
         k, d = row['n'], np.zeros((n, 3))
         if k:
-            at = np.frombuffer(b, '<u2', k, row['idx']).astype(int)
+            at = np.frombuffer(b, s7m.named(n), k, row['idx']).astype(int)
             d[at] = np.frombuffer(b, '<i2', k * 3, row['d']).reshape(k, 3) / 32767.0 * row['scale']
         out.append(d)
     return out
@@ -197,9 +198,6 @@ def named(mod, sk, names):
     if set(names) - set(by):
         raise SystemExit(f'{mod.ID}: no clip {sorted(set(names) - set(by))} (its clips: {", ".join(by)})')
     return [by[n] for n in names]
-
-
-WIDE = {'rot': 4, 'pos': 3, 'scale': 3, 'morph': 1}  # how many values a track's key has
 
 
 def carried_over(meta, blob, gone):

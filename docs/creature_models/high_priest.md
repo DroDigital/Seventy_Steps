@@ -48,9 +48,9 @@ tale; the priest holding it in the dark is the game’s.
 
 ## Page and paint
 
-Use the 1024 px page for the silk: a deep saffron yellow, figured with red in an old, angular pattern, darker in the folds;
-the mask a paler yellow silk, its weave visible. The paws a dead greyish-white, slick. The second body’s page adds the
-slippery grey-white flesh where the silk has slipped, with no features drawn under the mask.
+Both bodies wear Tripo AI's own pictures (the last section). The silk is a deep saffron yellow, figured with red in an old,
+angular pattern, darker in the folds; the mask a paler yellow silk. The paws are a dead greyish-white, slick. The second body
+adds the slippery grey-white flesh where the silk has slipped, with no features drawn under the mask.
 
 ## Reference synthesis (2026-12-22, Phase 16c)
 
@@ -148,7 +148,8 @@ The figures run on where a sheet was closed; what lies within is a quarter darke
 drawn too, dark (`LINED`), or the sky showed through a slit at the nape. The flute (Tripo's yellowed ivory, dark in its
 carvings) and the bare paw (`#c4c2b6`, laid at 0.62) are painted by the second body's own numbers, for both are its from the
 change on: the paw at 0.79 of them (`AS_THERE`), as dark as the second's comes out by its folds and its shade, and with sixteen
-colours of the page's palette to itself (`APART`), or so small a part of a yellow page went yellow. No glow.
+colours of the page's palette to itself (`APART`), or so small a part of a yellow page went yellow. No glow. (So until 2026-12-28;
+the last section says what it wears now.)
 
 Invented to fit: that what is under the robe goes about in it, and that something under the mask is not a face; the signs he
 makes to the Men of Leng; that he can be a heap of silk in one place and rise out of one in another.
@@ -256,7 +257,7 @@ where the mask goes over it is the same colour on both to within one part in 255
 than the same silk hanging (`SLID`), for its low folds catch less light; that was matched on frames 111 and 112 of the change in
 the running game. The mask's inner face and the inside of the robe lie dark. The shade the robe throws on the haunch as the body
 is built is taken out of the page again (`_shade`), or its edge would stay drawn across the rump when that slides up out of the
-silk. Only the lamp's flame is lit of itself.
+silk. Only the lamp's flame is lit of itself. (So until 2026-12-28, but for the flame: the last section says what it wears now.)
 
 Invented to fit: the bull seal's haul; that it takes the lamp out of the folds of its own robe, by feel; the paw's signs; that
 it can sink into its silk in one place and come up out of it in another. No tentacles, no crown (decision 7).
@@ -371,3 +372,27 @@ Set aside:
   with six fingers of a man's; the second body's own paws were better.
 - `s16c-priest-lamp-p1-20261222` (task `01a29c61-546c-756b-99d2-1acf6c7e343b`, model `01a29c62-df12-7942-a67a-a8d7e44b4ff6`): a
   cooking pot.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+`high_priest_eldritch` (its eldritch form) wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`high_priest_eldritch`,
+`high_priest_1792` (1792 px), `high_priest_flute_256` (256 px), `high_priest_lamp_320` (320 px); 2048 px a side where nothing else is said), on one sheet of
+2560 × 3840: 330 texels to the metre where the baked page had 173. The triangles that no cut could put right, 25 % of its surface, wear a picture sampled anew
+from the originals' own colours (`high_priest_eldritch_laid.jpg`). Cut along the pictures' islands, its three levels have 32,683 / 14,461 / 6,513 triangles
+(they had 13,945 / 6,799 / 2,999); shape, bones, clips and hurt shapes are as they were. The file is 4,860 kB (was 2,664). Put right on the generator's own
+picture, at its full size and no further than this (`tools/creatures/mends/high_priest_eldritch.py`): “one of the greyish-white paws” (The Dream-Quest of
+Unknown Kadath): the paws came dark and the belly a reddish brown. And between the breast and the forelimbs, that lay close on it and stand well out from it
+here, the generator had painted their shade all but black: its back's hide is laid on there, and where the fringe of its own silk hung, for it wears the mask
+of the first body, and its shoulders came out from under it.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing on either body is painted in code now but the lamp's flame, which alone is lit of itself. Both wear the same pictures: the silk of `high_priest`, the
+hide of `high_priest_eldritch`, the one flute. So the mask, the flute and the bare paw are of one picture on both sides of the change (frame 78), and the
+painters' shared rule (`high_priest_cloth.laid`, `AS_THERE`) is no longer what matches them.
+
+The sheets of silk no generator made, which are seen when a fold lifts (the robe under the robe, the sleeves' inner sides, the cape's lining, the cape under the
+mask), wear the robe's, the sleeves' and the cape's own picture from where the painter had borrowed their figures (`high_priest_wear.py`). They are no longer
+laid a quarter darker than the outer silk, nor the slid robe a tenth brighter (`SLID`): what darkens an inside is the game's (`LINED`). On the second body the
+hide runs on, turned to and fro, over what the generated one had under a veil or in silk of its own (`high_priest_eldritch_wear.py`).

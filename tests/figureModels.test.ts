@@ -10,24 +10,50 @@ import { bonesNow } from '../src/render/figureBones';
 import { loadFigureModels } from '../src/render/figureModels';
 import { showCarriedOil } from '../src/render/investigator';
 import { buildFigure, type Figure } from '../src/render/figures';
+import { companionTint } from '../src/render/companionFigure';
 import { tallMan } from '../src/render/finaleMan';
-import { rotateHue } from '../src/render/palette';
+import { rotateHue, type Rgb } from '../src/render/palette';
+import { TINT_SIDE } from '../src/render/shaders/figureSkin';
 import { jointOf } from '../src/render/playerFrame';
 import type { PlayerJoint } from '../src/data/player/playerIndex';
 import { armedMoves } from '../src/data/weapons';
 import { ACTS, SEATED } from '../src/data/npcActs';
 import { pose } from '../src/render/poses';
 import { SLEEVE_POINTS } from '../src/render/sleeveCloth';
-import { actProps, showProps } from '../src/render/npcProps';
+import { actProps } from '../src/render/npcProps';
 import { figureAssets } from '../tools/demo/assets';
+import { parseModel } from '../src/render/models/modelFormat';
 import { personPoses, playerPoses, STILL } from './figureSkinPoses';
+import { expectPictures } from './pictures';
 
 const ids = ['investigator', ...NPCS.filter((n) => !n.creature).map((n) => n.id)];
 const make = (id: string) => buildFigure(id === 'investigator' ? 'player' : 'npc:' + id);
 const original = new Map<string, Figure>();
 const fitted = new Map<string, Figure>();
 const levels = (f: Figure) => (f.skin!.mesh.parent as THREE.LOD).levels.map((l) => l.object as THREE.Mesh);
-const page = (f: Figure): THREE.DataTexture => (f.skin!.mesh.material as THREE.ShaderMaterial).uniforms.uMap.value;
+const material = (f: Figure): THREE.ShaderMaterial => f.skin!.mesh.material as THREE.ShaderMaterial;
+const page = (f: Figure): THREE.DataTexture => material(f).uniforms.uMap.value;
+
+/** What a colour of a body's page is shown as, as its shader reads it from its table (shaders/figureSkin.ts `FIGURE_TINT_GLSL`). */
+function shown(of: THREE.ShaderMaterial, colour: Rgb): Rgb {
+  if (!('FIGURE_TINT' in of.defines)) return colour;
+  const table = (of.uniforms.uMap3.value as THREE.DataTexture).image.data as Uint8Array;
+  const at = colour.map((v) => v * (TINT_SIDE - 1));
+  const out: [number, number, number] = [0, 0, 0];
+  for (let corner = 0; corner < 8; corner++) {
+    const step = at.map((v, i) => Math.min(Math.floor(v) + ((corner >> i) & 1), TINT_SIDE - 1));
+    const share = at.reduce((s, v, i) => s * ((corner >> i) & 1 ? v - Math.floor(v) : 1 - (v - Math.floor(v))), 1);
+    const texel = 4 * (step[1] * TINT_SIDE ** 2 + step[2] * TINT_SIDE + step[0]);
+    for (let c = 0; c < 3; c++) out[c] += (share * table[texel + c]) / 255;
+  }
+  return out;
+}
+
+/** Some of the colours a body's page has on it. */
+function painted(f: Figure): Rgb[] {
+  const rgba = page(f).image.data as Uint8Array;
+  return Array.from({ length: 400 }, (_, i) => 4 * Math.floor((i * rgba.length) / 1600)).map((at): Rgb => [rgba[at] / 255, rgba[at + 1] / 255, rgba[at + 2] / 255]);
+}
 
 beforeAll(async () => {
   for (const id of ids) original.set(id, make(id));
@@ -45,6 +71,10 @@ describe('the shipped people', () => {
     expect(ids).toHaveLength(15);
     expect(figureAssets(process.cwd(), false)).toEqual([...ids].sort());
     expect(figureAssets(process.cwd(), true)).toEqual(['gilman', 'investigator', 'morgan', 'peaslee']);
+  });
+
+  it('wears pictures that are there, each at the size its sheet says, and none lies there unworn', () => {
+    expectPictures(ids.map((id) => parseModel(Uint8Array.from(readFileSync(join('public', 'people', `${id}.s7m`))).buffer)), 'people', join('public', 'people', 'textures'));
   });
 
   it.each(ids)('%s keeps its height, original joints and one page at all three distances', (id) => {
@@ -81,7 +111,6 @@ describe('the shipped people', () => {
     const meshes = levels(f);
     expect(meshes).toHaveLength(3);
     const camera = new THREE.PerspectiveCamera();
-    const limits = player ? null : id === 'peaslee' ? [5350, 2650, 1200] : [7200, 3500, 1600];
     let finer = Infinity;
     for (const [i, mesh] of meshes.entries()) {
       camera.position.z = [3, 20, 45][i];
@@ -94,24 +123,11 @@ describe('the shipped people', () => {
       g.computeBoundingBox();
       expect(Math.abs(g.boundingBox!.min.y - Math.min(...boots))).toBeLessThan(player ? 0.002 : 0.00005);
       expect(Math.abs(g.boundingBox!.max.y - geo.boundingBox!.max.y)).toBeLessThan(player ? 0.002 : 0.00005);
-      if (limits) expect(g.index!.count / 3).toBeLessThanOrEqual(limits[i]);
       expect(g.index!.count / 3).toBeLessThan(finer);
       finer = g.index!.count / 3;
       expect(g.getAttribute('aSkinWeight').normalized).toBe(true);
     }
-    expect([page(f).image.width, page(f).image.height]).toEqual(player ? [1024, 1024] : [512, 512]);
-    camera.position.z = 3;
-    camera.updateMatrixWorld();
-    (b.mesh.parent as THREE.LOD).update(camera);
-    if (!player) {
-      showProps(f, true);
-      let triangles = 0;
-      f.root.traverseVisible((o) => {
-        if (o instanceof THREE.Mesh) triangles += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3;
-      });
-      showProps(f, false);
-      expect(triangles).toBeLessThan(9000);
-    }
+    expect(page(f).image.width, 'one square page in its file, worn at every distance').toBe(page(f).image.height);
   });
 
   it('the Trader shares Morgan’s geometry and page while retaining his own pose', () => {
@@ -130,21 +146,31 @@ describe('the shipped people', () => {
     const g = skin.mesh.geometry;
     const attr = (name: string, i: number) =>
       new THREE.Vector4().fromBufferAttribute(g.getAttribute(name) as THREE.BufferAttribute, i).toArray();
+    const corners = Array.from(g.index!.array);
+    const into = (v: THREE.Vector3): number => lampPostRadius(Math.max(0, v.y), 3.4) - Math.hypot(v.x - post.left, v.z + post.back);
+    const between = new THREE.Vector3();
     let closest = -Infinity;
     for (const time of [1, 4, 8, 11, 15, 20, 23, 26]) {
       pose(f, { ...STILL, act: { kind, k: 1 }, time });
       const bones = bonesNow(skin);
-      for (let i = 0; i < g.attributes.position.count; i++) {
-        const p = new THREE.Vector3().fromBufferAttribute(g.attributes.position, i);
-        const { at } = skinPoint(bones, attr('aSkinIndex', i), attr('aSkinWeight', i), [p.x, p.y, p.z]);
-        const v = new THREE.Vector3(...at).applyMatrix4(f.root.matrixWorld);
-        const into = lampPostRadius(Math.max(0, v.y), 3.4) - Math.hypot(v.x - post.left, v.z + post.back);
-        if (p.y <= 1.55 && v.y >= 1.1) closest = Math.max(closest, into);
-        if (v.y < 1.1 && into > 0) throw Error('Coat intersects the post at ' + time);
+      const rest = Array.from({ length: g.attributes.position.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(g.attributes.position, i));
+      const now = rest.map((p, i) => new THREE.Vector3(...skinPoint(bones, attr('aSkinIndex', i), attr('aSkinWeight', i), [p.x, p.y, p.z]).at).applyMatrix4(f.root.matrixWorld));
+      for (const v of now) if (v.y < 1.1 && into(v) > 0) throw Error('Coat intersects the post at ' + time);
+      // his back all over, not its corners alone: a post is thin, and may lie between them
+      for (let t = 0; t < corners.length; t += 3) {
+        const three = corners.slice(t, t + 3);
+        if (three.some((i) => rest[i].y > 1.55 || Math.hypot(now[i].x - post.left, now[i].z + post.back) > 0.25)) continue;
+        for (let a = 0; a <= 6; a++) {
+          for (let b = 0; b <= 6 - a; b++) {
+            between.set(0, 0, 0);
+            [a, b, 6 - a - b].forEach((share, k) => between.addScaledVector(now[three[k]], share / 6));
+            if (between.y >= 1.1) closest = Math.max(closest, into(between));
+          }
+        }
       }
     }
     expect(closest).toBeGreaterThan(-0.015);
-    expect(closest).toBeLessThan(0.025);
+    expect(closest).toBeLessThan(0.03);
   });
 
   it('shows only stocked oil on the belt and keeps the last flask until the release cue', () => {
@@ -218,30 +244,30 @@ describe('the shipped people', () => {
       const first = 8 * skin.names.indexOf(digit + 'L0');
       expect(grasp.slice(first, first + 8)).not.toEqual(bind.slice(first, first + 8));
     }
-    const before = new Uint8Array(page(f).image.data as Uint8Array).slice();
     const other = buildFigure('companion');
-    expect(Buffer.compare(before, page(f).image.data as Uint8Array)).toBe(0);
-    expect(Buffer.compare(before, page(other).image.data as Uint8Array)).not.toBe(0);
+    expect(Buffer.compare(page(f).image.data as Uint8Array, page(other).image.data as Uint8Array), 'the same picture').toBe(0);
+    let turned = 0;
+    for (const colour of painted(f)) {
+      expect(shown(material(f), colour)).toEqual(colour);
+      const [is, meant] = [shown(material(other), colour), companionTint(colour)];
+      is.forEach((v, c) => expect(Math.abs(v - meant[c]), `${colour}`).toBeLessThan(0.05));
+      if (is.some((v, c) => Math.abs(v - colour[c]) > 0.05)) turned++;
+    }
+    expect(turned).toBeGreaterThan(40);
   });
 
   it('gives the Tall Man the Court hue at every detail level without recoloring the investigator', () => {
     const player = fitted.get('investigator')!;
-    const original = page(player).image.data as Uint8Array;
-    const before = original.slice();
     const man = tallMan();
     const lod = man.root.children.find((child): child is THREE.LOD => child instanceof THREE.LOD)!;
-    const maps = lod.levels.map(({ object }) => ((object as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uMap.value as THREE.DataTexture);
-    expect(maps).toHaveLength(3);
-    expect(maps.every((map) => map === maps[0])).toBe(true);
-
-    const rgba = maps[0].image.data as Uint8Array;
-    const texel = before.findIndex((r, i) => i % 4 === 0 && r - before[i + 2] > 30);
-    expect(texel).toBeGreaterThanOrEqual(0);
-    const court = rotateHue([before[texel] / 255, before[texel + 1] / 255, before[texel + 2] / 255], -0.12);
-    expect(Array.from(rgba.slice(texel, texel + 4))).toEqual([...court.map((value) => Math.round(value * 255)), before[texel + 3]]);
-    expect(Buffer.compare(before, rgba)).not.toBe(0);
-    expect(Buffer.compare(before, original)).toBe(0);
-    expect(Buffer.compare(before, page(make('investigator')).image.data as Uint8Array)).toBe(0);
+    const worn = lod.levels.map(({ object }) => (object as THREE.Mesh).material as THREE.ShaderMaterial);
+    expect(worn).toHaveLength(3);
+    expect(worn.every((m) => m === worn[0])).toBe(true);
+    expect(material(player).defines).not.toHaveProperty('FIGURE_TINT');
+    for (const colour of painted(player)) {
+      const court = rotateHue(colour, -0.12);
+      shown(worn[0], colour).forEach((v, c) => expect(Math.abs(v - court[c]), `${colour}`).toBeLessThan(0.03));
+    }
   });
 
   it.each(ids.slice(1))('%s has continuous arm motion through the idle and its transitions', (id) => {

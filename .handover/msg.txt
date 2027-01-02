@@ -1,0 +1,13 @@
+Pickman is olive all over, the moon-beast's feelers pink to their tips, the Great One's gold one gold
+
+The last judges' three findings. Pickman's crown, arms and back had come out blue-white by the moon and
+mint by the lantern, where his front is olive: they are turned the whole way. Two of the moon-beast's
+feelers wore the hide's picture at their ends, since they droop far from where they were generated: they
+are told by the bones they hang on now (`HUNG`, tools/creatures/wear_bodies.py). The Great One's girdle
+and arm-rings had been greyed with the gown's cloth, and the sash's ends were another gold.
+
+Three pictures of the Great One that an earlier dressing left in another size are taken out: nothing
+wore them, and tests/creatureModels.test.ts was red for it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX

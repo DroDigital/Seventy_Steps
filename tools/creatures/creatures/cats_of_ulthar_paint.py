@@ -7,6 +7,9 @@ author, 2026-12-24): the broken dark bars on warm brown, the pale chin and breas
   the muzzle    "silvered at the muzzle" (the sheet): the grizzle Tripo gave it, a little of its orange let go
   the eyes      as painted, wet, the crease's shade kept off them
   the mouth     the inside, which Tripo closed: dark, and pink toward the lip
+
+Since 2026-12-28 he wears the generator's own picture (wear.py), whiskers and all. Of this page only the inside of the mouth is seen; the rest is only what
+build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

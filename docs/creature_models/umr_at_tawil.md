@@ -85,13 +85,13 @@ game’s: the tale’s Guide opens a door for a man who asked. Every blow of his
 sphere put forward, its light, the hexagons of the thrones on the floor. His staff was a staff because somebody who guides
 should have one.
 
-His Companions, `ancient_ones`, are called up from 60%. They are the horror of a later realm, the Pale Lattice,
-and stay the sprite they are until it is reached (decision 10).
+His Companions, `ancient_ones`, are called up from 60%. They are the horror of a later realm, the Pale Lattice, and stayed
+the sprite they were until it was reached (decision 10): they have a body of their own since 2026-12-24 (Phase 20c).
 
 ## Page and paint
 
-One 1024 px page and 17,000 / 8,200 / 3,500 triangles, nearly all of it cloth. One grey, warm in the light and cold in the
-folds, close-woven, without a seam, a hem or a stain; it is not old and it is not new. The sphere a dark metal with a film of
+Its pictures and its triangles are told in the last section; nearly all of him is cloth. One pale grey with a breath of warmth in it, deep grey in the
+folds, without a seam, a hem or a stain; it is not old and it is not new. The sphere a dark metal with a film of
 colours on it, as oil has. The light the pale of his own blows (`bossAttackTheme.ts`), its hue going slowly round and never far
 from white: none of the game’s warning hues may be read in it. Nothing on him is lit until 60% but in a blow.
 
@@ -145,7 +145,7 @@ Draft Tripo prompt for ’Umr at-Tawil (accepted 2026-12-23; what was sent is un
 
 Built and drawn under `?models` and `?spawn=umr_at_tawil`. 16,835 / 7,999 / 3,493 triangles, 122 bones, 46 clips, 3.0 m to the
 crown and 3.6 m with the nimbus (`umr_*`, tools/creatures/creatures). One 1024 px page at 148 texels to the metre, and a
-second for one square foot of him. Every piece is Tripo’s and was made alone, none rigged.
+second for one square foot of him (both, and the triangles, overtaken by the last section). Every piece is Tripo’s and was made alone, none rigged.
 
 **There is no one in it.** One cloth hangs from a crown to a hem that never touches the floor, and it has no opening. A spine
 of bones carries the length of it, twelve chains its skirts, and six bones with nothing on them push it out from within: a
@@ -272,7 +272,7 @@ photographed only as he comes into it: over the void he was looked at in the tes
 - [umr_at_tawil_cut.png](umr_at_tawil_cut.png): a cut, and how it closes
 - [umr_at_tawil_fall.png](umr_at_tawil_fall.png): the fall
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
@@ -285,3 +285,25 @@ lands on frame 43 (was 35).
 
 Heard: the swing of his robes and of the light he bears, a hum, a chant. There is nothing in the cloth to come down, so he lands
 nowhere.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`umr_body_a4`, `umr_fold_p1_1664` (1664 px), `umr_sphere_p1_768`
+(768 px); 2048 px a side where nothing else is said), on one sheet of 2816 × 3712: 587 texels to the metre where the baked page had 154. For the face that
+presses through his cloth it wears `umr_body_a4_gazing` over them. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled
+anew from the originals' own colours (`umr_at_tawil_laid.jpg`). Cut along the pictures' islands, its three levels have 36,088 / 17,340 / 8,675 triangles (they
+had 16,835 / 7,999 / 3,493); shape, bones, clips and hurt shapes are as they were. The file is 4,159 kB (was 4,665). Put right on the generator's own picture,
+at its full size and no further than this (`tools/creatures/mends/umr_at_tawil.py`): “some neutral-coloured fabric”: one cloth all round, and pale. The
+generator lit him from before and from his left, dimly; behind him and on his right the same grey was near black. The two folds thrown out before him are of
+the shroud's cloth, as pale. Their grooves were black to the edge, slots cut in the robe where they cross before him: they are a deep grey, and run out into
+the light softly. “of some obscurely iridescent metal”: the red, the blue and the green there are in it already, drawn out until they are seen; and as dark as
+metal is between its gleams.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing on him was made by code but the nimbus, which is light, so his painter draws one thing: the second skin, `gazing`, which he wears while he regards
+you. It is no eye and no opening. The folds that hung before the face are drawn nearly out of the cloth, and the light lies on what is under it. All the rest
+is the generator's cloth and metal, and the weave the old painter drew is gone with its page. The colours that run over the sphere are still the game's
+(`src/render/shaders/gleam.ts`), over the film its picture has. Seen and left: with all the mend lifts it, his back is a darker grey than his front, as the
+generator lit him.

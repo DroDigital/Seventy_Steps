@@ -7,11 +7,10 @@ between a lit back and a dark band. What the robe stops is left out here: the pa
 
 from __future__ import annotations
 
-import os
-
 import numpy as np
 
 import high_priest_eldritch_slid as slid
+import last_build
 import mesh_ops
 
 MOST = 2.0  # the page is made no lighter than this
@@ -22,7 +21,7 @@ def _open(sk):
     """The points of the made body that are no part of the robe, and how open the sky is over each with the robe away, as the build bakes it."""
     if not _KEPT:
         import bpy  # noqa: F401  (the rays are its mathutils')
-        made = np.load(os.path.join(os.path.dirname(mesh_ops.__file__), 'build', 'high_priest_eldritch', 'mesh.npz'))
+        made = last_build.mesh('high_priest_eldritch')
         p, n, tris = made['pos0'], made['nrm0'], made['tris0']
         own = np.array(sk.names)[made['bi0'][np.arange(len(p)), made['bw0'].argmax(1)]]
         bare = ~np.isin(own, [*slid.NAMES, 'robeIn', 'flute', 'lamp', 'flame'])

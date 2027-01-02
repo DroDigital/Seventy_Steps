@@ -1,6 +1,6 @@
 # Joseph Curwen
 
-Phase 10 on paper (2026-12-07; docs/CREATURE_REVIEWS.md §22): his sheet, not built. The lord of Providence, the nineteenth horror met
+Phase 10 on paper (2026-12-07; docs/CREATURE_REVIEWS.md §22), built on 2026-12-08 (below: "How he was made"). The lord of Providence, the nineteenth horror met
 (`src/data/entities/named.ts`, `boss`, standing 30), fought in the laboratory at the end of Curwen's Catacombs
 (`src/data/dungeonsWaking.ts`), three phases, the last with `camera_warp`; he calls the reanimated corpse (already modelled). His blows'
 data `src/data/bossMovesMiddle.ts`; their review and the decisions are §22 and "Decided (2026-12-07, Phase 10)".
@@ -106,7 +106,7 @@ painted over the left eye. Nothing comic in it. **Rigged** by Tripo as a biped (
    sides are exchanged within a small round about it (`joseph_curwen_paint.py`), so it lies above the right, where the tale has it;
    the `scar` anchor is there.
 4. **His pallor**: the face and hands taken from Tripo's living pink toward "that lean, pallid visage". The eyes are left as painted
-   (the tale gives them no light).
+   (the tale gives them no light). (3 and 4 are done in his picture now, and his eyes burn: the last section.)
 5. **His colour is his page's** (`OWN_MATTER`).
 
 ## Clips (§8)
@@ -162,7 +162,8 @@ as the salts blow out, and stands slowly after.
 
 ## Proof (§13)
 
-**The build** (`SELFHIT_JOBS=1 python3 -I tools/creatures/build.py joseph_curwen`): 14,000 / 6,800 / 3,000 triangles (23,800 over the
+**The build** (`SELFHIT_JOBS=1 python3 -I tools/creatures/build.py joseph_curwen`; triangles, page and bytes: overtaken by the
+last section): 14,000 / 6,800 / 3,000 triangles (23,800 over the
 three levels), 45 bones (the kit's and the coat's columns), 26 clips, 2,317 frames, the page 1024 px at 332 texels to the metre, a
 triangle's density 0.65 to 1.78 of the median, no clip warning; the model `public/creatures/models/joseph_curwen.s7m`, 1,809,896
 bytes. **check.py**: clean (86 checks): nothing inside on any clip (the deepest touch 1.4 cm, `hurt_front`; the coat pressed 4.0 cm,
@@ -200,13 +201,34 @@ invocation (the head back, the forefingers high); fallen to his salts (`curwen_r
 **Looked at twice** (the turns and the nearer crop; then the workings and the motions): he reads as the portrait's man, spare and
 upright in the blue coat and the white wig, never comic; the fright is in the stillness of the cold face and in the raised
 forefingers, not in the body. The pit over the right brow is a few texels and does not read at the game's resolution, nearer or not;
-the eyes are dark in the pallid face under the moon, the wig blown out white by the lantern.
+the eyes are dark in the pallid face under the moon, the wig blown out white by the lantern. (That was the old page: near, the pit is
+a dark spot now, and the lantern leaves the wig its locks.)
 
 **What I could not judge**: whether the pit should read at all (a darker texel or two would make it); whether he is frightening
 enough to the author as a calm gentleman (the tale's horror of him is that he looks undistinguished); how the coat's skirts lie in
 the game's cloth when he kneels to die and falls to his salts.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`joseph_curwen`, 2048 px a side), on one sheet of 2048 × 2080: 938
+texels to the metre where the baked page had 353. The few triangles that no cut could put right, 0.2 % of its surface, wear a picture sampled anew from the
+original's own colours (`joseph_curwen_laid.jpg`). Cut along the picture's islands, its three levels have 19,378 / 8,224 / 3,600 triangles (they had 14,000 /
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,248 kB (was 1,809). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/joseph_curwen.py`): “that lean, pallid visage”, his hands with it: they came a living pink. And “a
+slight scar or pit in the smooth brow above the right eye” (The Case of Charles Dexter Ward): it came above the left; it is moved across, and the left brow
+grown smooth.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of him is painted by code: the generator made all of him, and his pallor and the pit are put into its picture. The pit stands over his right eye, a
+small dark spot that is seen from near. Where it was, on the left brow, two or three faint grey marks are left. The eyes are the generator's, dark under the
+brows and not lit of themselves. What burns in them is the game's, a low amber (`joseph_curwen` in `src/data/eyeLights.ts`).
+
+Skin and wig are a little less white by moon and lantern than the old page had them; the mend raises both for it (`light` in `_joseph_curwen`). Take it
+farther there if he is to be paler, face and hands by the same share.

@@ -33,7 +33,7 @@ import { SIM } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { pixelAt } from '../eyeLights';
 import { spriteKey } from '../sprites/atlas';
-import { PLAIN, toneForForm } from '../spriteTone';
+import { modelTone, PLAIN, toneForForm, type Tone } from '../spriteTone';
 import { worldUniforms } from '../worldMaterial';
 import { createFurState, type FurState } from './colossusFur';
 import type { Posed } from './bodyPoints';
@@ -46,6 +46,8 @@ import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel } from './modelLoad';
 import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
+import { nextBodies, type Body as Worn } from './modelForesight';
+import { SHEETS, sheetsOf } from './modelSheet';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { globesOf, layEchoes } from './modelGlobes';
 import { bodyShown, fillShown, showBody, unseenOf } from './modelShows';
@@ -76,6 +78,11 @@ import type { Blood } from '../blood';
 
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export { MODEL_LOD };
+/** How a creature's model is given to the realm it stands in, `sky` of the way (0: under a roof): toned from its page's own measured colour, else its sprite's, and crossed, not turned, toward a realm of another colour altogether (render/spriteTone.ts). */
+const toned = (id: string, key: string, model: CreatureModel, realm: ModelDraw['realm'], sky: number): Tone => {
+  const { share, most } = modelTone(!!model.sheet, MODEL_TONE_SHARE[id]);
+  return toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? realm, realm, (worldUniforms.uSpriteGrade.value as number) * sky * share, true, most);
+};
 const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
 
 export interface ModelDraw {
@@ -103,6 +110,8 @@ export interface ModelViews {
   begin(time: number, camera: THREE.Camera): void;
   /** Draws the creature as its model: true if it did (or would, hidden), so its sprite is not drawn. */
   draw(d: ModelDraw): boolean;
+  /** Has the pictures made of creature `id`, which is there and not to be seen: a horror not yet roused, one that lies in wait. It is seen whole from the first. */
+  expect(id: Entity, def: EntityDef): void;
   end(): void;
   forget(live: ReadonlySet<Entity>): void;
   /** How wide, and how tall, the model of creature `id` stands, if it was drawn as one this frame. */
@@ -125,7 +134,7 @@ export interface ModelViews {
   readonly sprites: Set<Entity>;
   readonly pins: Map<Entity, { clip: string; frame: number }>;
   /** For the debug read-out and the proof: what was drawn this frame. */
-  readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
+  readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']>; readonly making: number }; // (`making`: the sheets of pictures not yet whole)
 }
 
 interface Body { struck?: Struck; beside?: Beside; fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
@@ -133,7 +142,7 @@ const HEAD = new Float32Array(16); // a row's first four texels, as the body bei
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
 
-export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number, now?: EyeNow) => void, blood?: Blood, physics?: PhysicsHost): ModelViews {
+export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number, now?: EyeNow) => void, blood?: Blood, physics?: PhysicsHost, renderer?: THREE.WebGLRenderer): ModelViews { // (`renderer`: whose graphics card the sheets are to be on that are sent for before their bodies are drawn)
   const batches = batchesIn(scene);
   const batchOf = batches.of;
   const scratch = new Map<CreatureModel, PoseScratch>();
@@ -143,7 +152,18 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   const sprites = new Set<Entity>();
   const pins = new Map<Entity, { clip: string; frame: number }>();
   const pinned = new Map<CreatureModel, Pose>();
-  const stats = { drawn: 0, triangles: 0, markers: 0, playing: new Map<Entity, ModelPlayer['state']>() };
+  const stats = { drawn: 0, triangles: 0, markers: 0, playing: new Map<Entity, ModelPlayer['state']>(), get making() { return SHEETS.making; } };
+  const foresaw = new Map<Entity, number>(); // when each creature was last looked ahead for, ms: by the clock on the wall, for under a veil the views' own stands still
+  /** Has the pictures made of what may be seen at any moment where creature `id` is; asked every little while, which holds them (a sheet is kept for longer than that). */
+  const foresee = (id: Entity, bodies: () => readonly Worn[]): void => {
+    const now = performance.now();
+    if (!renderer || now - (foresaw.get(id) ?? -Infinity) < SHEETS.ahead * 1000) return;
+    foresaw.set(id, now);
+    for (const { asset, skin } of bodies()) {
+      const model = loadedModel(asset);
+      if (model) sheetsOf(renderer).ahead(model, skin);
+    }
+  };
   for (const made of everyBatch(scene)) void made; // before the first frame, so its programs are compiled with the world's (render/pipeline.ts); most stand already (2026-12-28: render/stage.ts)
   let [time, eye, frame, pixel] = [0, new THREE.Vector3(), 0, 0]; // (pixel: how large one is a metre off, metres)
   const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
@@ -202,7 +222,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   /** HEAD as a body has it that only stands there, whole and unstruck: a first body left behind, one that sits and keeps time. */
   const whole = (def: EntityDef, model: CreatureModel, x: number, y: number, z: number, scale: number, realm: ModelDraw['realm'], sky: number, weird: number, seed: number): void => {
     const key = spriteKey(def.id, undefined);
-    const tone = toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? realm, realm, (worldUniforms.uSpriteGrade.value as number) * sky * (MODEL_TONE_SHARE[def.id] ?? 1), true);
+    const tone = toned(def.id, key, model, realm, sky);
     HEAD[0] = HEAD[1] = HEAD[2] = 0; HEAD[3] = weird;
     HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
     HEAD[8] = model.height * scale; HEAD[9] = y; HEAD[10] = (seed * 12.9898) % 6.2832; HEAD[11] = artTexel(def, model.height * scale);
@@ -269,7 +289,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     const model = def?.model && loadedModel(def.model.asset);
     if (!def?.model || !model) return false;
     const [key, scale] = [spriteKey(def.id, undefined), bodyOf(def).height / model.height];
-    const tone = toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * (MODEL_TONE_SHARE[def.id] ?? 1), true);
+    const tone = toned(def.id, key, model, d.realm, d.sky);
     LENT.set(HEAD);
     LENT[4] = tone.cos; LENT[5] = tone.sin; LENT[6] = tone.boost; LENT[7] = tone.fill;
     LENT[8] = model.height * scale; LENT[11] = artTexel(def, model.height * scale);
@@ -373,6 +393,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       [body.x, body.z, body.yaw, body.at] = [d.x, d.z, d.yaw, time];
       stats.playing.set(d.id, body.player.state);
       const batch = batchOf(model, recipe.skin ?? 'base', d.def.tier);
+      foresee(d.id, () => nextBodies(g, d.id, d.def));
       const lodAt = (x: number, y: number, z: number): number => { const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail); return far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2; };
       const dissolve = d.look.dissolve === undefined ? 0 : modelGone(deathOf(spriteKey(d.cid, d.variant)), d.look.dissolve);
       const appear = risesOnItsOwn(model, body.player.state.act) ? 1 : d.look.appear ?? 1; // how far a horror just roused has come into view (render/bossArrival.ts)
@@ -385,7 +406,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const key = spriteKey(d.cid, d.variant);
       const own = modelMatter(model.meta); // its page's own colour, measured (tools/creatures/paint.py), where it was: what it is toned from, and what its wounds throw (render/creatureMatter.ts)
       if (own) drawnMatter(g).set(d.id, own);
-      const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, own ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * (MODEL_TONE_SHARE[d.cid] ?? 1), true); // (a block-out stays grey; a model is toned from its own colour, else its sprite's, and crossed, not turned, toward a realm whose hue is far round from it: render/spriteTone.ts)
+      const tone = model.pages[0].name === 'grey' ? PLAIN : toned(d.cid, key, model, d.realm, d.sky); // (a block-out stays grey)
       HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)
@@ -560,7 +581,13 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         stats.triangles += b.triangles;
       }
     },
+    expect(id, def) {
+      const recipe = def.model;
+      const asset = assetAt(def, g.ecs.c.fight.get(id)?.phase);
+      if (asset && recipe && showsModel(recipe) && !g.ecs.c.dead.has(id)) foresee(id, () => [{ asset, skin: recipe.skin ?? 'base' }]);
+    },
     forget(live) {
+      for (const id of foresaw.keys()) if (!live.has(id)) foresaw.delete(id);
       for (const id of bodies.keys()) if (!live.has(id)) (bodies.delete(id), stats.playing.delete(id), MODEL_STEPS.own.delete(id));
       for (const id of bidden.keys()) if (!live.has(id)) bidden.delete(id);
       gore.forget(live);

@@ -8,6 +8,9 @@ hands, the grey smock torn down its front and soaked, the dressing on the left u
 baked mesh. What it wears below the smock is taken toward the painted frames' dark trousers (`WOOL`): Tripo greyed them like the smock.
 The whole page is then brought to the frames' mean (`MATTER`, what its realm tone is measured on) by one share, as the clay body's was,
 its light skin taken to the sheet's cold dead white (`DEAD`), and its pale end eased down (`PALE`), so the white skin stays the palest of it without burning. Nothing keeps its own light.
+
+Since 2026-12-28 it wears the generator's own picture (wear.py) as it came, and of this page nothing is seen: it is only what build.py lays on the undressed
+model, and wear.py takes off again.
 """
 
 from __future__ import annotations

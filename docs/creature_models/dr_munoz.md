@@ -8,7 +8,7 @@
 > ammonia and the cold running round the walls are his rooms' ("an absorption system of ammonia cooling"): he steps back from the
 > fumes, his forearm before his face, and draws his coat about him while the cold runs. He is a `brute` now, not a `caster`. His
 > coat's skirts were in `dr_munoz_coat.py` (gone since 2026-12-09: the coat hangs as cloth, "Remade with Tripo" below). What follows is the sheet as built on 2026-12-03; where it names the gear or the cut blows,
-> this note stands over it.
+> this note stands over it; where it tells of the clay body and the page painted in code, "Remade with Tripo" and the last section do.
 
 Phase 4 (docs/CREATURE_MODELS.md §15), by §12's method and §9's table (docs/CREATURE_REVIEWS.md §1, decided 2026-12-02): the first
 horror met, the first drawn as a body. A short physician in a grey three-piece suit, his apparatus at his hip, a knife in his
@@ -240,7 +240,8 @@ triangles, a horror's budget; never Tripo's Smart Mesh):
    frame 9, not through his belly. Never a blow's number or frame.
 5. **The page** (`dr_munoz_paint.py`): Tripo's colour found again on the baked mesh, its mauve casts (the hands and face came lilac)
    taken toward a livid grey (`CAST` 0.9, lightness kept), shaded by its occlusion and set to the clay page's grey at 0.98 (`MATTER`,
-   `EXPOSURE`), the pale above the mean lifted (`PALE` 0.6). No scan is used.
+   `EXPOSURE`), the pale above the mean lifted (`PALE` 0.6). No scan is used. (Overtaken by the last section: none of this is laid on
+   him now.)
 
 **Proof**: `build.py` writes 1,891,844 bytes (23,800 triangles over three levels, 45 bones, 17 clips, one 1024 px page, 297 texels to
 the metre). `check.py`: clean; nothing passes through his own body on any clip (the deepest touch 1.7 cm, brief and unseen in play:
@@ -319,7 +320,29 @@ strangled cry cut short), `slacken` (42, the flesh loosening, wet and quiet), `s
 **What I could not judge**: check.py's pictures draw no shading, so the darkening is seen only in the game's own pictures; the seeps
 are laid on a body of 14,000 triangles, so their runs are as fine as its vertices allow (136 at the collar, 106 at the cuffs).
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`dr_munoz`, 2048 px a side), on one sheet of 2048 × 2080: 959 texels
+to the metre where the baked page had 323. The few triangles that no cut could put right, 0.6 % of its surface, wear a picture sampled anew from the
+original's own colours (`dr_munoz_laid.jpg`). Cut along the picture's islands, its three levels have 22,274 / 9,038 / 4,116 triangles (they had 14,000 / 6,800
+/ 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,718 kB (was 2,095). Put right on the generator's own picture, at its full size
+and no further than this (`tools/creatures/mends/dr_munoz.py`): “his lividly inclined complexion and coldness of touch”, “his bloodless-looking hands” (Cool
+Air): his face came lilac with red cheeks, his neck and ears and above all his hands a raw violet. They take a corpse's grey, a little livid (“pale, livid in
+the hollows and at the fingertips; never an anomaly hue”: his sheet), each wrinkle and spot as light as it was, the hands a little lighter. And the glasses,
+lit deep blue, are “an old-fashioned pince-nez” before “full, dark eyes”: dark glass, a breath of blue left.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing on him is painted by code now: what `dr_munoz_paint.py` did to his skin is done in the picture, and its levelling of the whole page to the frames'
+mean is not done at all. Two things more were put right in the picture than are told above. The worsted came a charcoal, darkest down his back, and is let up
+to the mid-grey of the prompt; his hair, beard and face are let up a little with it. And between his shoulder blades a triangle of the jacket reached past the
+end of its cloth in the picture and stood as a white fleck on his back: about that end the picture's margin is given the colour of the cloth (`_behind`). What
+his second phase darkens (`SHADES`, `dr_munoz_decay.py`) is laid on by the shader, over whatever he wears, and is as it was.
+
+His eyes lie behind dark glass and have no light: `src/data/eyeLights.ts` has no line for him.

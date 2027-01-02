@@ -4,6 +4,10 @@ platter, found again on the baked mesh and carried where the tale has them: "in 
 it", paler down the breast and the belly; the lips swollen, a dull red going green; the eyes glassy and pale, clouded like a dead fish's,
 with a dim pupil so that their turning is seen. The platter is bright gold, its stones "rubies and diamonds" turn about: four red, four
 white (Tripo made its rubies magenta). The flames are painted here, the hue the thrown one has (src/data/shotForms.ts), and glow.
+
+Since 2026-12-28 it wears the generator's own pictures (being_of_ib_wear.py, mends/being_of_ib.py), its eyes among them. Of this page
+only the flames are seen, and a few small places on the platter; the rest is only what build.py lays on the undressed model, and wear.py
+takes off again.
 """
 
 from __future__ import annotations
@@ -27,7 +31,8 @@ GOLD = np.array([0xe2, 0xaa, 0x3c]) / 255
 GRIME = np.array([0x5a, 0x40, 0x18]) / 255
 RUBY = np.array([0xc0, 0x16, 0x1e]) / 255
 DIAMOND = np.array([0xe6, 0xee, 0xf0]) / 255
-FIRE = (np.array([1.0, 0.93, 0.66]), np.array([0.98, 0.70, 0.32]), np.array([0.86, 0.38, 0.14]))  # its foot, its body, its tip
+FIRE_AT = (0.0, 0.22, 0.50, 0.78, 1.0)  # how far up a flame each of these is
+FIRE = np.array([[1.0, 0.95, 0.70], [1.0, 0.84, 0.42], [0.98, 0.62, 0.20], [0.88, 0.34, 0.10], [0.58, 0.15, 0.06]])
 PULL = 0.72  # how far each hue of the hide goes to the lake's
 
 
@@ -122,14 +127,13 @@ def _platter(p, plate):
     return col, glow
 
 
-def _flame(p, name, plate):
-    """A flame: pale at its foot, orange through its body, red at its tip; all of it its own light."""
+def _flame(p, name, plate, lick):
+    """A flame: white-gold at its foot, orange through its body and a dull red where it parts, in licks that run up it (`lick`: 0..1), and
+    all of it its own light."""
     _, h, *_ = plate.TONGUES[name]
     t = np.clip((p[:, 1] - plate.foot(name)[1]) / h, 0.0, 1.0)
-    foot, mid, tip = FIRE
-    low = np.clip(t / 0.5, 0.0, 1.0)[:, None]
-    high = np.clip((t - 0.5) / 0.5, 0.0, 1.0)[:, None]
-    return foot + (mid - foot) * low + (tip - mid) * high, 1.0 - 0.2 * t
+    t = np.clip(t + 0.60 * (lick - 0.5) * np.clip(t * 4.0, 0.25, 1.0), 0.0, 1.0)
+    return np.stack([np.interp(t, FIRE_AT, FIRE[:, k]) for k in range(3)], 1), 1.0 - 0.30 * t
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -164,7 +168,8 @@ def paint(surf, kit, skin, mod, sk):
         col[dish], glow[dish] = _platter(p[dish], plate)
     for name, on in fires.items():
         if on.any():
-            col[on], glow[on] = _flame(p[on], name, plate)
+            lick = kit.noise(np.array([70.0, 14.0, 70.0]), seed=3)  # (drawn out upward)
+            col[on], glow[on] = _flame(p[on], name, plate, lick[on])
     shade = 0.82 + 0.23 * surf.ao
     for on in fires.values():
         shade = np.where(on, 1.0, shade)

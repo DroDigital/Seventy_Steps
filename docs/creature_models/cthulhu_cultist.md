@@ -170,7 +170,7 @@ clips, one 256 px page); parsed in 10.3 ms the first time and 2.9 to 8.3 ms afte
 `check.py cthulhu_cultist` is clean, the self-hit gate with it (its deepest touch 1.44 cm, under the gate's 1.5). Rebuilt in Phase 6b (2026-12-06), the headroom used: 392,448 bytes (244,149 gzipped), 5,000 / 2,500 / 1,150 triangles, 29 bones,
 18 clips, the same 256 px page; nothing of it touches itself.
 
-**The entity**: `src/data/entities/lesser.ts`, `model: { asset: 'cthulhu_cultist' }` beside its sprite; drawn only with the switch on.
+**The entity**: `src/data/entities/lesser.ts`, `model: { asset: 'cthulhu_cultist' }` beside its sprite; drawn only with the switch on then, and always now.
 
 **What could not be judged**: its hair is short and close to the skull in the game's frame, where the tale's "wild" hair would need
 another clay; the piece the killing cut parts could not be told apart at this size; the chant and the howl were judged without their
@@ -212,7 +212,7 @@ triangles, a standard enemy's budget; never Tripo's Smart Mesh):
    make about 200 loops in the surface, and a collapse can take no triangle off a loop, so it stalled at 2,382 triangles. That level is
    voxel-remeshed (2.2 cm) first, then collapsed to 1,150; its corners take the page's uv where they lie on the finer level. Only a
    level that stalls is closed (`ACROSS_SEAMS = (2,)`); the rats' far level collapses as before.
-3. **The page** (as first remade; now "Its own texture again", at the end): Tripo's texture found again on the baked mesh; what it left a living pink of bare skin is
+3. **The page** (as first remade; what it wears now is in the last section): Tripo's texture found again on the baked mesh; what it left a living pink of bare skin is
    taken most of the way to the morass's grey; the whole page brought to the painted frames' mean, as the clay body's was, so its realm
    tone is unchanged.
 4. **The clips** are the clay body's (the same files, names and strike frames), with three mends for a body whose thighs are thicker with
@@ -257,7 +257,7 @@ long-haired, mud-caked man whose wild hair and clawed hands read at the game's f
 **What fell short** (on 2026-12-08, all four mended below): its hair did not swing; under the moon it read lighter than the sprite's
 dark robe; its eyes did not read at play distance; its farthest level was a closed, smoothed body whose hair was one mass.
 
-### Mended (2026-12-09)
+### Mended (2026-12-09; the page of points 2 and 3, and its triangles, overtaken by the last section)
 
 1. **Its hair swings** (`cthulhu_cultist_hair.py`, new): three chains of two bones from the head, a lock either side of the face and
    the curtain down its back (35 bones). The body is one surface, the strands fused to the scalp and, behind, to one another; a strand
@@ -298,9 +298,30 @@ Its back at rest and with the curtain lifted 25°; the head bowed, before and no
 
 **What still falls short**: the eyes do not read beyond about 3 m (a pixel or two in the game's frame; no glint, the tale gives none).
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 At the author's word (2026-12-24) the page is Tripo's own texture (`cthulhu_cultist_paint.py`, `tripo_page.worn`): the mud caked and cracked on a man's
 flesh, the matted hair, the open screaming mouth. Its light is evened, its middle held at .15. Put right by the morass he comes from: what Tripo left a clean
 living pink goes 0.45 of the way to the mud's grey, and the orange of a fire it painted on him goes with it, for the game lights him. Painted still: the
 sooted sockets, the pale eyes, and the back under the hair where Tripo's locks lay. Its colour is now its page's own (`OWN_MATTER`).
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cthulhu_cultist`, 2048 px a side), on one sheet of 2048 × 2136: 957
+texels to the metre where the baked page had 93. The few triangles that no cut could put right, 6 % of its surface, wear a picture sampled anew from the
+original's own colours (`cthulhu_cultist_laid.jpg`). Cut along the picture's islands, its three levels have 16,403 / 5,175 / 2,196 triangles (they had 5,000 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,269 kB (was 489). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/cthulhu_cultist.py`): “Void of clothing, this hybrid spawn were braying, bellowing, and writhing about a
+monstrous ring-shaped bonfire” (The Call of Cthulhu), in “the black morass”: the generator lit his shins by that fire, which is wherever he stands no longer
+there. They are the mud's grey with the flesh still under it, as the rest of him. The leather band it had sewn about his hips is gone under the mud that is
+caked on his thighs. What was clean bare skin has the same mud dried thin on it, for he is caked grey with it (data/bestiaryNotes). And his staring mad eyes
+(docs/creature_models/cthulhu_cultist.md), two black hollows, show their whites all round.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of its painter's (`cthulhu_cultist_paint.py`) is left on it: no sooted sockets, no pale discs for eyes, no shaded back under the hair. The eyes are the
+mend's, on the generator's own face: a yellowed white all round, bloodshot at the corners, and a small pale iris. They are smaller than the painted ones were, and
+are not lit (the tale gives them no light). The mud over the hips is a piece of the mud that has dried on his own right thigh.
+
+Seen and left: by the moon the eyes sink into their sockets sooner than the old pale discs did.

@@ -1,9 +1,12 @@
 """
-The Other Gods' page (docs/creature_models/other_gods.md: "nearly black, wet, a little violet in it ... dead pink-grey only where it has soles and palms"):
+The Other Gods' page (docs/creature_models/other_gods.md: "like a wet slug’s, near black with a little violet in it ... the soles and palms a dead pink-grey"):
 the colours Tripo AI made the body, the sleeve and the paw with (the author's rule, docs/DECISIONS.md 2026-12-24), found again where each lies. The light
 painted into them (its front black, its back pale) is taken out, and the three, made apart, are brought to one brightness and one cast. What is bare, the
 lobes of its feet, their soles and the hollows of its paws, has the pink it was made with, drained: the flesh of something that has never been in any
 light. Laid over that, only the dark of the folds. No eye, no mouth, no glow, no red.
+
+Since 2026-12-28 they wear the generator's own pictures (other_gods_wear.py), made one in mends/other_gods.py. Of this page only the crown's feelers are
+seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

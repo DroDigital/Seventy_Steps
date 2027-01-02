@@ -5,6 +5,7 @@
  */
 
 import * as THREE from 'three';
+import { SHEETS, sheetsOf } from './models/modelSheet';
 
 let renderer: THREE.WebGLRenderer | null | undefined;
 
@@ -17,6 +18,7 @@ export function showRenderer(): THREE.WebGLRenderer | null {
     renderer.setPixelRatio(1);
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    sheetsOf(renderer, SHEETS.menus);
   } catch {
     renderer = null;
   }

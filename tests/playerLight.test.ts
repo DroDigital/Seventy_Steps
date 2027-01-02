@@ -62,7 +62,7 @@ describe('the page of his forms (tools/player/body/surface.py, render/playerBody
 
   it('says of every texel which way it looks, as his skin does there, and how glossy it is', () => {
     const { data, width } = (f.skin!.mesh.material as THREE.ShaderMaterial).uniforms.uMap2.value.image as { data: Uint8Array; width: number };
-    const g = f.skin!.mesh.geometry, nor = g.getAttribute('normal'), uv = g.getAttribute('uv');
+    const g = f.skin!.mesh.geometry, nor = g.getAttribute('normal'), uv = g.getAttribute('aFormUv'); // (his forms lie on a page of their own, not as his picture does)
     let agree = 0, off = 0;
     for (let i = 0; i < nor.count; i++) {
       const at = (Math.min(width - 1, Math.floor(uv.getY(i) * width)) * width + Math.min(width - 1, Math.floor(uv.getX(i) * width))) * 4;

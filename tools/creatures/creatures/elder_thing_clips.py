@@ -21,7 +21,7 @@ from keykit import Clip
 from motion import wander
 from rig import qmul, quat
 
-import elder_thing_body as made_by
+import elder_thing_ways as ways
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['elder_thing']
@@ -43,16 +43,17 @@ def _q_to_yxz(q):
 
 def rad_rot(ang, down=0.0, yaw=0.0, roll=0.0):
     """Rotation in degrees (YXZ) for a radial limb at azimuth `ang`: +down pitches downward, +yaw swings CCW (+tdir), +roll twists."""
-    q = qmul(qmul(quat((0.0, 1.0, 0.0), yaw), quat(made_by.tdir(ang), down)), quat(made_by.rdir(ang), roll))
+    q = qmul(qmul(quat((0.0, 1.0, 0.0), yaw), quat(ways.tdir(ang), down)), quat(ways.rdir(ang), roll))
     return _q_to_yxz(q)
 
 
-def wing_pose(k, open_share=0.0, flutter=0.0):
-    """All 5 bones of wing `k` (wingRoot, wingMid, wingTip, wingRibA, wingRibB): 0=pleated sleekly in furrow, 1=fanned wide."""
-    ang = made_by.FURROW_ANG[k]
+def wing_pose(k, open_share=0.0, flutter=0.0, up=0.0):
+    """All 5 bones of wing `k` (wingRoot, wingMid, wingTip, wingRibA, wingRibB): 0=pleated sleekly in furrow, 1=fanned wide. `up`: degrees the whole fan is
+    lifted at its root, out of the way of the arms that swing beneath it."""
+    ang = ways.FURROWS[k]
     t = float(open_share)
     # Closed (t=0): folded sleekly downward along furrow; Open (t=1): fanned dramatically upward and wide
-    root_d = 20.0 * (1.0 - t) - 14.0 * t + flutter * 3.0
+    root_d = 20.0 * (1.0 - t) - 14.0 * t + flutter * 3.0 - up
     mid_d = 32.0 * (1.0 - t) - 10.0 * t + flutter * 4.0
     tip_d = 36.0 * (1.0 - t) - 8.0 * t + flutter * 5.0
     rib_a = 24.0 * (1.0 - t) - 4.0 * t + flutter * 3.0
@@ -66,16 +67,16 @@ def wing_pose(k, open_share=0.0, flutter=0.0):
     }
 
 
-def wings_all(open_share=0.0, flutter=0.0):
+def wings_all(open_share=0.0, flutter=0.0, up=0.0):
     out = {}
     for k in range(5):
-        out.update(wing_pose(k, open_share, flutter))
+        out.update(wing_pose(k, open_share, flutter, up))
     return out
 
 
 def arm_pose(k, down=34.0, yaw=0.0, branch_down=22.0, tip_down=18.0, branch_yaw=0.0, tip_yaw=0.0):
     """All 3 bones of crinoid arm `k`."""
-    ang = made_by.RIDGE_ANG[k]
+    ang = ways.RIDGES[k]
     return {
         f'armStalk{k}': rad_rot(ang, down=down, yaw=yaw),
         f'armBranch{k}': rad_rot(ang, down=branch_down, yaw=branch_yaw),
@@ -92,7 +93,7 @@ def arms_all(down=34.0, yaw=0.0, branch_down=22.0, tip_down=18.0):
 
 def foot_pose(k, lift=0.0, stride_yaw=0.0, stretch=0.0):
     """All 4 bones of lower muscular starfish limb `k`: lift (0..1) raises knee & curls paddle, stride_yaw swings tangentially."""
-    ang = made_by.RIDGE_ANG[k]
+    ang = ways.RIDGES[k]
     hip_d = -26.0 * lift - 10.0 * stretch
     knee_d = 38.0 * lift + 14.0 * stretch
     ankle_d = -10.0 * lift - 4.0 * stretch
@@ -124,9 +125,7 @@ def carried(b, sk=None):
     out.update(wings_all(open_share=0.08))
     out.update(arms_all(down=30.0, branch_down=22.0, tip_down=16.0))
     out.update(feet_all(lift=0.0, stretch=0.0))
-    # Emitter carried cleanly against lower front ridge (well clear of arm0 above and barrel behind)
-    out['emitterBase'] = (0.0, 0.0, 0.0)
-    out['emitter'] = (0.0, 0.0, 0.0)
+    # The front arm holds its device out before the belly, its mouth to the ground
     out.update(arm_pose(0, down=12.0, branch_down=18.0, tip_down=14.0))
     return out
 
@@ -154,7 +153,7 @@ def idle(sk, mod):
         ch['ciliaL'] = (3.0 * sh, 0.0, 4.0 * env * cos(tau * 7 * u))
         ch['ciliaR'] = (-3.0 * sh, 0.0, -4.0 * env * cos(tau * 7 * u))
         # Five eye-stalks swivel independently to scan the surroundings
-        for k, ang in enumerate(made_by.RIDGE_ANG):
+        for k, ang in enumerate(ways.RIDGES):
             w1 = env * wander(u, 3, seed=0.7 + 1.9 * k)
             w2 = env * wander(u, 4, seed=3.1 + 1.3 * k)
             ch[f'eyeStalk{k}'] = rad_rot(ang, down=10.0 * w1, yaw=18.0 * w2)
@@ -199,12 +198,12 @@ def _stride_clip(name, frames, stride, lift_max, yaw_amp, lean_x, wing_open):
                     lift = 0.0
                     sw = 1.0 - 2.0 * s  # +1 -> -1 pushing backward
                 # Project forward (+z) stepping into each radial limb's own (radial stretch, tangential yaw) components!
-                ang = made_by.RIDGE_ANG[k]
+                ang = ways.RIDGES[k]
                 # Forward (+z) dot radial = cos(ang), dot tangent = -sin(ang)
                 fwd_r = cos(ang) * sw
                 fwd_t = -sin(ang) * sw
                 ch.update(foot_pose(k, lift=lift, stride_yaw=yaw_amp * fwd_t, stretch=0.45 * fwd_r))
-                # Crinoid arms trail smoothly with swift motion (keep arm0 clear above the front emitter)
+                # Crinoid arms trail smoothly with swift motion (the front one held higher: its device is in it)
                 d_arm = 12.0 if k == 0 else 34.0
                 ch.update(arm_pose(k, down=d_arm + 4.0 * sin(a + k), branch_down=18.0 + 4.0 * cos(a + k), tip_down=16.0))
                 # Wings stay sleekly folded (lifting slightly more at a run)

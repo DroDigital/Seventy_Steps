@@ -1,6 +1,6 @@
 # 47. Tsathoggua
 
-[Phase 15 attack review](../CREATURE_REVIEWS.md#47-tsathoggua) · `tsathoggua` · great old one · design for review
+[Phase 15 attack review](../CREATURE_REVIEWS.md#47-tsathoggua) · `tsathoggua` · great old one · built (Phase 15c, 2026-12-18)
 
 [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx) describes a “very terrible black toad-idol” and
 distinguishes the living slime from the god. [The Whisperer in Darkness](https://www.hplovecraft.com/writings/texts/fiction/wid.aspx)
@@ -42,6 +42,7 @@ cast material. No new summon on a spit or a pool.
 
 ## Page and paint
 
+(As planned. He wears the pictures of his body and of the ear since 2026-12-28: the last section.)
 Use the 1024 px page to separate close brown-black fur on the back from smoother throat folds and
 the damp inside of the mouth. The crease under each lid should remain visible during the first darkness.
 Unwrap the tongue near full reach. Check both its root and tip when folded back into the mouth.
@@ -135,7 +136,7 @@ task `01a28a53-0ee7-767d-9d0f-f60d06696501`, model `01a28a54-8b36-7e26-89a8-8997
 
 Negative prompt: `head, face, body, two ears, pair, rabbit, cat, elf, cartoon, cute, toy, earring, jewellery, pedestal, base, stand`
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 At the author's word (2026-12-24) the page is Tripo's own textures (`tsathoggua_paint.py`, `tripo_page.worn`): the shaggy fur lock by lock, the warts of the
 belly and throat, the claws, the dull pale eyes under their lids. The light painted in is evened a little and its middle held at .14; the ears, a
@@ -149,3 +150,28 @@ None of its 10 blows was quicker than a body of 3.6 m can move: it had been give
 
 Heard: slow, wet, furred and half asleep: deep breaths, a lazy croak, the shift of his bulk, a furred thud, and his formless
 spawn as thick as tar.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`tsathoggua`, `tsathoggua_ear_320` (320 px); 2048 px a side where
+nothing else is said), on one sheet of 4096 × 2768: 188 texels to the metre where the baked page had 80. The few triangles that no cut could put right, 12 %
+of its surface, wear a picture sampled anew from the originals' own colours (`tsathoggua_laid.jpg`). Cut along the pictures' islands, its three levels have
+48,193 / 25,274 / 20,278 triangles (they had 13,800 / 7,000 / 5,658); shape, bones, clips and hurt shapes are as they were. The file is 5,418 kB (was 2,041).
+What no generator made of it, 12 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/tsathoggua.py`): “His sleepy lids were half-lowered over his
+globular eyes” (Clark Ashton Smith, The Tale of Satampra Zeiros): a bright window stood mirrored in the one, and nothing in the other, so that by night a
+white heart hung beside its slit. It is as dim as the other now, with one small wet light. “an imitation of short fur, giving somehow a vague suggestion of
+both the bat and the sloth” (Clark Ashton Smith), sooty black on the sheet: the ear came of a blue leather, and is of the hide's own brownish black, each fold
+as light as it was.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+His painter paints only what this repository cut and built: the mouth's lining, lip where the lips meet, a wet red behind them and dark down the throat, and the
+darker red tongue. The fur is the black the generator gave it and no longer goes a third of the way to black-brown; only the ear is dyed. Over the round end
+where his tail was cut off lies the warty hide from above it, for what was generated there is the tail itself (`stump` in `tsathoggua_wear.py`).
+
+In the picture his eyes are the dark glassy ones the generator made, a pale gleam in each, and nothing of it is lit. Their light is the game's: two slits that
+burn a yellow-green and go out behind the lids (`src/data/eyeLights.ts`, [EYES.md](../EYES.md)).
+
+Seen and left: a few dark specks at the corners of the mouth, along the upper lip.

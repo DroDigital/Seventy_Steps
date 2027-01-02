@@ -3,11 +3,15 @@ The gnorri's page (docs/creature_models/gnorri.md, Phase 16b): the textures Trip
 again on the baked mesh and carried where the sheet has them: the hide a deep sea teal going olive over the back and paler under the belly,
 the plate over the face a worn bone-white where Tripo laid it, the sail and the fans thin and paler toward their edges, the beard a darker,
 wet green-black, the claws dark horn. The slit cut for its mouth is dark flesh within; the eyes are small, dark and wet, deep in the plate's
-great sockets. The block of stone it throws is painted here in the shot's own colours (data/foeBlows.ts), the spiral cut on its face pale.
+great sockets. The block of stone it throws is painted here in the shot's own colours (data/shotForms.ts), the spiral cut on its face pale.
 No glow but the wet of the eye.
 
 A texel here is near two centimetres, wider than the paint's own specks, so each reads the mean of the few places about it; and the light
 Tripo painted in, from the body's left, is evened between its two sides, for the game lights it.
+
+Since 2026-12-28 it wears the generator's own pictures (gnorri_wear.py, mends/gnorri.py), which have the eyes too. Of this page the inside of
+the mouth, the skin between the two sides of the jaw and the block of stone are seen; the rest is only what build.py lays on the undressed
+model, and wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -128,14 +132,20 @@ def _hide(raw, P, N, q, names):
     return out + (HORN * (0.7 + 0.6 * np.clip(k, 0.0, 1.5))[:, None] - out) * np.clip(tip + toe, 0, 0.85)[:, None]
 
 
-def _slab(local):
-    """The block: rough stone, weed at its foot, the spiral pale."""
-    x, y, z = local.T
-    rough = 0.86 + 0.14 * np.sin(23.0 * x + 3.0 * np.sin(17.0 * z)) * np.sin(19.0 * y + 2.0 * np.sin(13.0 * x))
-    rock = SLAB * rough[:, None]
-    weed = rs.smooth(-0.02, -0.20, y + 0.05 * np.sin(14.0 * x + 9.0 * z))
-    rock = rock + (WEED - rock) * (0.75 * weed)[:, None]
-    rock[block.carved(local)] = CUT
+def _slab(kit, stone, local):
+    """The block: a hewn stone long under water, its edges worn pale, pitted and cracked, weed run down it, and the spiral cut into its upper face: dark
+    under the cut's edge and pale where the sea has scoured its floor."""
+    y = local[:, 1]
+    broad, mid, crack = (kit.noise(per, seed=k, octaves=2)[stone] for per, k in ((4.0, 3), (13.0, 9), (6.5, 21)))  # (a texel of it is a centimetre: no finer)
+    worn = np.sort(np.abs(local) / (block.SIZE / 2), axis=1)[:, 1]  # (how near an edge between two sides)
+    light = 0.52 + 0.55 * broad + 0.38 * mid + 0.20 * rs.smooth(0.78, 0.96, worn + 0.2 * (mid - 0.5))
+    light = light * (1.0 - 0.50 * rs.smooth(0.030, 0.008, np.abs(crack - 0.5)))
+    rock = SLAB * light[:, None]
+    weed = rs.smooth(-0.02, -0.20, y + 0.30 * (broad - 0.5) + 0.12 * (mid - 0.5))
+    rock = rock + (WEED * (0.55 + 0.8 * mid)[:, None] - rock) * (0.85 * weed)[:, None]
+    cut, deep = block.carved(local), block.carved(local, 0.55)
+    rock[cut] = rock[cut] * 0.34
+    rock[deep] = (CUT * (0.40 + 0.40 * broad + 0.35 * mid)[:, None])[deep]
     return rock
 
 
@@ -170,6 +180,9 @@ def paint(surf, kit, skin, mod, sk):
     deep = rs.smooth(0.44, 0.33, q[:, 2])[:, None]
     out[maw] = (MAW + (GULLET - MAW) * deep)[maw]
 
+    if getattr(mod, 'MATCHED', False):  # (worn beside the generator's own picture, wear.py: what is left to paint of its jaw is of that picture too)
+        out[~maw] = (_read(body, P, N) / LEVEL)[~maw]
+        is_beard = is_beard & False
     if is_beard.any():
         k = tp.luma(beard[is_beard])
         k = np.clip(k / max(float(np.median(k)), 1e-3), 0.0, 2.0)
@@ -192,5 +205,5 @@ def paint(surf, kit, skin, mod, sk):
     col[ij] = out
     col, glow = _holes(col, glow, made_by.raw(p), m & np.isin(bone, [sk.index(n) for n in ('head', 'jaw', 'neck')]))
     if stone.any():
-        col[stone] = _slab(p[stone] - np.asarray(block.AT))
+        col[stone] = _slab(kit, stone, p[stone] - np.asarray(block.AT))
     return np.clip(col, 0, 1) * m[..., None], glow * m

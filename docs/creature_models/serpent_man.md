@@ -63,6 +63,7 @@ The biped’s 256 px page needs space for the eye line, chin and belly. Group th
 that survive the first reduction. Keep the wrap duller than the claws. On the coil’s page run the pale throat
 unbroken down to the inside of the first loop. Test the narrowest hood fold with the head turned. Build this
 second surface along the spine in code. At rest let the hood settle a moment after each breath.
+(So it was planned. The second body has no hood and is not made in code: "Its eldritch form". What both wear: the last section.)
 
 Draft Tripo prompt for the walking body alone
 
@@ -109,7 +110,7 @@ Negative prompt: `tail, lizard tail, reptile tail, snake tail, tail on the groun
 - [serpent_man_eldritch_turn_moon.png](serpent_man_eldritch_turn_moon.png), [serpent_man_eldritch_turn_lantern.png](serpent_man_eldritch_turn_lantern.png),
   [serpent_man_eldritch_strike.png](serpent_man_eldritch_strike.png) (`--variant eldritch --alone`: nip, butt, weave, weave_2, drop, fix)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -137,6 +138,30 @@ passed over in Phase 15a for the tail that grew between its legs. Nothing new wa
   the whole body: the nip darts out with the arms thrown back; the butt rears with both hands up and comes down on the brow and the palms; the weave sweeps
   across with the arm raking and snaps back; the fixing stare holds a palm out at the prey. Each hand faces its work (`tools/creatures/hands_facing.py`).
 
-Triangles 9,404 / 4,404 / 2,104, 46 bones, a 512 px page, 16 clips, `MODEL_TONE_SHARE` 0.14 as the standing body's. He stands 12 cm over his capsule
+Triangles 9,404 / 4,404 / 2,104 and a 512 px page (both as built, and the tail's plates and scales with them: now the last section),
+46 bones, 16 clips, `MODEL_TONE_SHARE` 0.14 as the standing body's. He stands 12 cm over his capsule
 (`over`). `check.py` is clean: what strikes is inside the hit sphere on every active frame, and nothing passes through its own body but as he lies dead.
 Severed on the killing cut: the neck, an arm, a hand or the tail.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+`serpent_man_eldritch` (its eldritch form) wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`serpent_man_eldritch`, 2048
+px a side), on one sheet of 2048 × 2176: 628 texels to the metre where the baked page had 178. The few triangles that no cut could put right, 4 % of its
+surface, wear a picture sampled anew from the original's own colours (`serpent_man_eldritch_laid.jpg`). Cut along the picture's islands, its three levels have
+15,022 / 6,420 / 2,918 triangles (they had 9,404 / 4,404 / 2,104); shape, bones, clips and hurt shapes are as they were. The file is 1,327 kB (was 803). What
+no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own
+picture, at its full size and no further than this (`tools/creatures/mends/serpent_man_eldritch.py`): “the serpent-men of Valusia” (The Haunter of the Dark):
+one animal from the head to the tail's end. The tail hung thin behind two legs, and came with a brown belly and a smooth pale back, where the breast over it
+is plated in cream and the back dark and close-scaled. Its belly goes the breast's cream and its back the back's, and the lines between its scales are as deep
+as those: under a lantern the plates of the belly ran together without them.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Of the standing body the painter's only part left is the forked tongue. The bands of olive, the duller wrap and the lowered highlights were the baked page's:
+the olive is the mend's now. Its eyes' anchors stand on the eyes of the picture (`serpent_man.py`); they had stood too low.
+
+Of the eldritch form the painter draws the tongue, the inside of the mouth that was cut open, the amber eyes with their upright pupils and a faint wet light,
+and the cloth at the small of his back, where the tail's root presses out through it. The tail wears its own great scales again, in the back's colour, and its
+own belly in the breast's cream: the breast's plates and the back's small scales are no longer laid over them. The tail's picture stops under the cloth's
+lower edge, so that the band goes round him unbroken (`tail` in `serpent_man_eldritch_wear.py`).

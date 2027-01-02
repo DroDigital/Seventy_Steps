@@ -5,6 +5,9 @@ thin and pale on the breast and the arms, the long matted hair, the open mouth. 
 the "monstrous ring-shaped bonfire" and left the bare skin a clean pink, and both go part of the way to the mud's grey, the man's flesh still under it; his
 "staring mad eyes" (the sheet) are laid again, sockets sooted dark and the whites pale in them, for Tripo's were nothing at the game's distance. The back
 laid under the hair's curtain (cthulhu_cultist_hair.py) takes the mud of the back below the hair, shaded. Nothing keeps its own light.
+
+Since 2026-12-28 he wears the generator's own picture (mends/cthulhu_cultist.py), and of this page nothing is seen: it is only what build.py lays on the
+undressed model, and wear.py takes off again. His eyes are the mend's.
 """
 
 from __future__ import annotations
@@ -38,7 +41,7 @@ def _under(body, p):
 def paint(surf, kit, skin_name, mod, sk):
     body = mod.made()
     m, p = surf.mask, surf.pos
-    under = surf.tri[m] >= len(surf.lod['tris']) - hair.BACK_TRIS  # (the last triangles)
+    under = surf.last[m] >= -hair.BACK_TRIS  # (the last triangles)
 
     def find(q, n):
         c = body.colour(q)

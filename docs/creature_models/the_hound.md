@@ -7,7 +7,8 @@ in `src/data/bossDeathsWaking.ts`, read on its body by `src/render/shaders/death
 
 > **Remade with Tripo (2026-12-10).** Its body, page and clips are new, on a skeleton of our own fitted to Tripo's body ("Remade with
 > Tripo" below); its wings are Tripo's, not made by hand (`the_hound_wings.py` is gone). What follows is the sheet as built on
-> 2026-12-02 to 12-04; where it names the clay body, its hand-made wings or its sizes, that section stands over it.
+> 2026-12-02 to 12-04; where it names the clay body, its hand-made wings or its sizes, that section stands over it. Since 2026-12-28 it
+> wears Tripo's own picture: what is said below of a page painted or toned in code is overtaken by the last section.
 
 ## The tale, the sprite and the model
 
@@ -246,7 +247,7 @@ triangles, a horror's budget; never Tripo's Smart Mesh):
    of it), the gallop's hind feet 8 cm wider and its wings lifted higher, so a hind paw no longer meets a fore and the web no back.
 6. **The page** (`the_hound_paint.py`): Tripo's colour found again on the baked mesh, toned toward the sheet's tan-grey of old bone
    (`MATTER`), the jade kept its green, the sockets darkened and a green glint laid in each (the phosphorescent sockets). No scan is
-   used.
+   used. (Overtaken: the last section.)
 
 **Proof**: `build.py` writes 2,012,468 bytes (912,683 gzipped; 23,800 triangles over three levels, 42 bones, 22 clips, one 1024 px
 page, 30% of it used), no warnings. `check.py`: clean; nothing passes through its own body on any clip (the deepest touches, each on
@@ -274,7 +275,26 @@ skull are bone); its two wings are not each other's mirror (each side has its ow
 and its muzzle carried at 1.2 m, not 1.05; by the moon it reads as pale bone beside its green sprite; the page uses 30% of its area
 (Tripo's charts are many and small); the file is 12% larger than the clay body's (11% gzipped).
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`the_hound`, 2048 px a side), on one sheet of 2048 × 2256: 663 texels
+to the metre where the baked page had 222. The few triangles that no cut could put right, 3 % of its surface, wear a picture sampled anew from the original's
+own colours (`the_hound_laid.jpg`). Cut along the picture's islands, its three levels have 28,140 / 11,644 / 5,332 triangles (they had 14,000 / 6,800 /
+3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,057 kB (was 2,012). Put right on the generator's own picture, at its full size and
+no further than this (`tools/creatures/mends/the_hound.py`): “leering sentiently at me with phosphorescent sockets” (The Hound): both came black. A green
+light stands in the depth of each and dies before the rim.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of it is painted in code now. The green light its old painter laid had fallen beside the left socket, on the bone, and is dropped; the one drawn in the
+depth of both on the picture is lit of itself there (`LIT` in `the_hound_wear.py`), and the game draws it through dark and mist as a light of their own (`burn`
+in `src/data/eyeLights.ts`). The bone keeps the light and the hue the generator gave it: it is no longer toned toward the frames.
+
+One thing more is mended than the paragraph above says: the front of its left web came a rust red, and is brought halfway to the right one's brown, so that both
+are “a dull mauve-brown”.

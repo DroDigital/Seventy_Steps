@@ -3,6 +3,9 @@ The Daemon Pipers' page (docs/creature_models/daemon_pipers.md, Phase 20c): the 
 laid (shells.py `coloured`; the author's rule, docs/DECISIONS.md 2026-12-24), the light it painted in taken out and the mass and the paws brought to one
 look: the grey of wet clay with a little violet in it, and the flutes old ivory gone amber. Laid over that, only what the sheet asks: each closes on its
 flute like a lip, darker in, and there is a crack down each flute, black with a pale edge. No eye, no tooth, and nothing on them glows.
+
+Since 2026-12-28 they wear the generator's own pictures (mends/daemon_pipers.py), into which the crack down each flute is drawn, and of this page
+nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

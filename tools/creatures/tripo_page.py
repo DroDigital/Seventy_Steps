@@ -26,6 +26,8 @@ def worn(surf, find, middle, reach=0.30, share=0.7, knee=1.45, top=2.1, rich=1.0
     normals)` gives the colours at places on the body (N, 3); `where` (S, S): only there. `reach` metres: how broad the painted-in light is."""
     m = surf.mask if where is None else surf.mask & where
     p, n = surf.pos[m], surf.nrm[m]
+    if not len(p):  # (a patch of a page with nothing of this on it: wear_paint.py)
+        return np.zeros(surf.pos.shape), np.zeros(surf.pos.shape)
     raw = np.asarray(find(p, n), float)
     even = evened((p, n, raw), reach, share)
     c = even * (middle / max(float(np.median(luma(even))), 1e-3))

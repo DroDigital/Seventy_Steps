@@ -1,7 +1,7 @@
 /**
  * What blows have left on the investigator's clothes (docs/IMPACT.md §4; `FIGURE_WOUNDS` in shaders/world.ts; render/struckWounds.ts lays them): rents side by side where an edge went through,
  * with frayed lips, dark inside, the blood come through the cloth about them and run down it; or, from a crushing blow, dirt ground in and, on his face, a dull bruise. Each is told by where it
- * is on him at rest (vBind), so it goes with his body. Needs, before it: vnoise, hash12, `tex`, `sheen`, uv.
+ * is on him at rest (vBind), so it goes with his body. Needs, before it: vnoise, hash12, PAGE_GRAIN, `tex`, `sheen`, uv.
  */
 
 import { STRUCK_WOUNDS as W } from '../../data/struckWounds';
@@ -19,7 +19,7 @@ uniform int uWoundCount;
 export const FIGURE_WOUNDS_FRAG = /* glsl */ `
 #ifdef FIGURE_WOUNDS
   if (uWoundCount > 0) {
-    vec2 page = vec2(textureSize(uMap, 0));
+    vec2 page = PAGE_GRAIN; // (the cells of his page, whatever picture he wears: shaders/world.ts)
     float thread = hash12(floor(uv * page) * 0.61 + 7.3);
     float ragged = vnoise(vBind.xy * 31.0 + vBind.z * 23.0);
     float broad = vnoise(vBind.xy * 13.0 + vBind.z * 11.0 + 4.7);

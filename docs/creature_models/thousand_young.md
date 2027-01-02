@@ -1,6 +1,6 @@
 # The Thousand Young of Shub-Niggurath
 
-Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §24): its sheet, not built. A standard enemy of Dunwich
+Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §24): its sheet; built on 2026-12-10 ("How it was made", below). A standard enemy of Dunwich
 (`src/data/entities/greater.ts`, `pack_hunter`, `canonLooks: false`, weak to fire), met in the realm's table (`regions.ts`: weight 2),
 at the Altar on Sentinel Hill, the Round Mountain Stones (`poisWaking.ts`), the Whateley Cattle Barn (`monumentsWaking.ts`), the
 Whateley Farmhouse (`lairs.ts`), and Sentinel Hill (`dungeonsWaking.ts`), and summoned by Wilbur Whateley in his first phase
@@ -124,7 +124,7 @@ pale dots on the blunt front verified or painted by hand on the 256 px page. The
 Negative prompt: `bipedal, standing on two legs, tall tree monster, goat head, horns, fur, wool, antlers, deer, dog, bull, rhino,
 spider, crab, bright glowing neon eyes, colourful, green leaves, moss, cartoon, cute, toy, base, pedestal`
 
-## How it was made (Phase 11, 2026-12-10)
+## How it was made (Phase 11, 2026-12-10; its page and its triangles overtaken by the last section)
 
 **Tripo** (text to model, family `hd`, `v3.5-20261108`, textured, the prompt and negative prompt above): both generations of the two
 allowed.
@@ -249,16 +249,34 @@ and crashes, it dies sinking onto its belly.
 
 - **Its feet are toed, not cloven**: both generations gave clawed, toed feet; the sheet's cloven hooves were not made, and are not
   painted (the hooves are named for the blows only).
-- **The maw's lips** are Tripo's, closed: the slit is painted and fanged, not cut open, so it reads wide and toothed but shows no
+- **The maw's lips** are Tripo's, closed: the slit is drawn (since 2026-12-28 by the generator alone) and fanged, not cut open, so it reads wide and toothed but shows no
   hollow until the jaw gapes.
 - **The right curl's hooked end** hangs nearly on the brow and is left as made there (the growing fades out above it), so it thins
   at its very end.
-- **The eye-spots' glow** is the sheet's "if ever added": faint, and the author's to take away (`SHEEN` in the paint).
+- **The eye-spots' glow** is the sheet's "if ever added": faint, and the author's to take away (`_pale` in `thousand_young_wear.py`).
 - **Three creases are allowed** to the self-hit pass (`kin`): the upper arm to the spine and the forearm to the chest (the legs rise
   out of the barrel's underside and the elbow tucks under its overhang) and the shin to the hips (the hock under the haunch).
 - **Motion in play**: frame strips and stills only, no played fight and no video.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`thousand_young`, 2048 px a side), on one sheet of 2048 × 2304: 498
+texels to the metre where the baked page had 54. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the
+original's own colours (`thousand_young_laid.jpg`). Cut along the picture's islands, its three levels have 10,987 / 5,400 / 2,820 triangles (they had 5,000 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,017 kB (was 486). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/thousand_young.py`): “The Black Goat of the Woods with a Thousand Young!” (The Whisperer in Darkness):
+it came grey. The tale says no more of them; the sheet gives them six lidless pale spots in a row across the brow, and the generator's own there were too
+small to be seen but from an arm's length: they are as they were, grown.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Of what its painter (`thousand_young_paint.py`) made only the 25 fangs are still its own, a stained ivory: they lie so near the lips that they were taken for the
+hide, and `thousand_young_wear.py` tells them apart. Its six spots are not laid (`DROPPED`), for they stood beside the generator's. The spots that are seen are
+the generator's, grown in the picture itself to about three times as wide, on the black they are sunk in, and they alone are lit, in their own colours
+(`LIT`). Two bare knobs of hide under them, which shone like a second pair of eyes, are dulled (`BALLS` in the mend).

@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { byteRange, serveFrom } from '../desktop/serve.js';
 
@@ -40,6 +41,17 @@ describe('the desktop shell serves the built game (playtest round 11)', () => {
     expect(csp).toContain("connect-src 'self'");
     expect(csp).not.toContain('http://');
     expect(csp).not.toContain('https://');
+  });
+
+  it('says of every picture that ships what kind it is (2027-01-02: the creatures’ own were handed over as unknown bytes)', async () => {
+    const serve = serveFrom('public');
+    const first = new Map<string, string>();
+    for (const file of readdirSync('public', { recursive: true }).map(String)) {
+      const kind = /\.(png|jpe?g|webp|svg)$/.exec(file)?.[1];
+      if (kind && !first.has(kind)) first.set(kind, file);
+    }
+    expect([...first.keys()]).toContain('jpg');
+    for (const [kind, file] of first) expect((await serve(get(`/${file.split(sep).map(encodeURIComponent).join('/')}`))).headers.get('content-type'), `a .${kind}`).toMatch(/^image\//);
   });
 
   it('opens on the index, and serves nothing outside the game', async () => {

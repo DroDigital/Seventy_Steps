@@ -70,8 +70,8 @@ tunnel, with the tail thrown up and beaten down; the body sinking whole into the
 
 ## Page and paint
 
-A greater enemy is a standard body (§13): one 256 px page. Paint it bleached grey-white with a faint yellow in the folds,
-wet highlights painted in the texture (never a light), the mouth’s inside a pale bruised grey.
+It wears the picture its body was generated with, mended (the last section): bleached, a cream white with a faint yellow in the folds
+and greyer along the back, wet highlights painted in the texture (never a light), the mouth’s inside a pale grey-brown that goes dark.
 
 Draft Tripo prompt for the dhole
 
@@ -119,7 +119,8 @@ morphs, clips and paint are this repository's (`dhole.py` the tables, `_body`, `
   every active frame, and the mouth is where the slime leaves (0 cm).
 - **Paint**: Tripo's fine folds over a dead grey-white, a faint yellow in the folds, the underside dulled with dust, wet lights
   painted along the back, a pale bruised grey inside the lip that goes dark with the depth. Nothing pink, nothing lit. The whole is
-  laid at two thirds of full, the wet lights higher (`LEVEL`): seen by moon in the game at paper white it glared like a lamp.
+  laid at two thirds of full, the wet lights higher (`LEVEL`): seen by moon in the game at paper white it glared like a lamp. (Overtaken by the last
+  section: it wears the generator's picture, as light as it was made.)
 
 ### Tripo
 
@@ -151,7 +152,7 @@ Negative prompt: `eyes, eye sockets, nostrils, ears, face, skull, fish, eel, sna
 - [dhole_tunnel.png](dhole_tunnel.png): `dhole_tunnel`, frames 10–86 (the ridge starts on 48)
 - [dhole_death.png](dhole_death.png): the death, frames 4–80
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -165,3 +166,22 @@ Of its 7 blows (each phase's taken apart), 7 were quicker than a body of 3.9 m c
 
 Heard: "the rustling they make amongst mountains of bones": the drag of its length; the wet of its maw; the boring as it goes
 under the ground.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`dhole`, 2048 px a side), on one sheet of 2048 × 2248: 248 texels to
+the metre where the baked page had 34. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the original's own
+colours (`dhole_laid.jpg`). Cut along the picture's islands, its three levels have 7,756 / 4,422 / 2,384 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 1,530 kB (was 749). Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/dhole.py`): “a bleached, viscous end” (Through the Gates of the Silver Key). The end of the ring, which rises here off the ground
+and goes over into the column, came with the shadow and the blue of what lies on the ground: it is as light round about as the column is, and as cream. The
+rest lies, and keeps its shade. Where the column came up out of the ring its skin ended in a torn hem: it is grown smooth, and the two are of one light and
+one cream where they meet.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The mend does one thing more: “a great slippery length”, “the slimy touch they have when they wriggle past” (The Dream-Quest of Unknown Kadath). The generator gave the
+front of the ring the gleam of a wet thing and left the back of all of it dry, so two long wet lights are laid down the back of the length and one along the coil,
+broken at each fold. The painter lays nothing on it now: its bruised grey mouth, its dust beneath and its holding down of the whole are gone. Behind, low
+on the raised length, a torn hem showed where the coil gives over to the column; since 2027-01-02 it is grown smooth.

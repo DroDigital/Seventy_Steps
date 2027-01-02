@@ -64,12 +64,12 @@ Draft Tripo prompt for the worker
 > A ragged dark cloth wraps the waist and upper legs. Unfocused eyes, slack jaw, broad half-open hands.
 > Both feet flat, elbows away from the ribs, fingers visible. Plain figure without tools, machinery or base.
 
-## Built (Phase 15a, 2026-12-18)
+## Built (Phase 15a, 2026-12-18; the triangles and the page overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=ym_bhi`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page), 29
 bones, 16 clips. The Tripo HD worker below, rigged by Tripo as a biped (the rag carried by the thighs' own weights), with our
 jaw and clips (`ym_bhi.py`, `_clips`, `_blows`, `_fall`, `_paint`): the unfinished grasp at rest, the dragged right foot, the
-graft's cooler side on the left forearm. Its move list `bhi_check`, `_tamp`, `_take`, `_take_2`, `_cast` (loosed from the right
+graft's cooler side on the left forearm (since 2027-01-02 on the right one, where the seam is: the last section). Its move list `bhi_check`, `_tamp`, `_take`, `_take_2`, `_cast` (loosed from the right
 palm), `_tread` is in `src/data/foeMovesLesser.ts`; the tread's narrow wave throws a grain of grit every fourth frame, not a
 colossus's spray. Severed: the head, the shoulders, the hands at the wrist and the thighs, each on the killing cut. `check.py`
 is clean.
@@ -94,7 +94,27 @@ Negative prompt: `glowing eyes, machinery, metal implants, cyborg, robot parts, 
 - [ym_bhi_turn_moon.png](ym_bhi_turn_moon.png)
 - [ym_bhi_strike.png](ym_bhi_strike.png) (`bhi_check`, `bhi_take --volumes`)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`ym_bhi`, 2048 px a side), on one sheet of 2048 × 2144: 805 texels to
+the metre where the baked page had 76. The few triangles that no cut could put right, 3 % of its surface, wear a picture sampled anew from the original's own
+colours (`ym_bhi_laid.jpg`). Cut along the picture's islands, its three levels have 11,420 / 5,288 / 2,536 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 881 kB (was 401). Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/ym_bhi.py`): "an old graft seam round one forearm": the stitched ring was there, about the right one, and the skin of one colour
+on both sides of it. "The graft reads by a slight change of grey on either side of the seam" (docs/creature_models/ym_bhi.md): past it forearm and hand are a
+colder, greyer dead man's.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of it is painted by code, and only the graft was put right on its picture: dull grey-pink skin, a dark grey-green rag, dull brown eyes without a light (it
+has none in `src/data/eyeLights.ts` either). The warmer pink over the shoulders went with the old page.
+
+The graft is the generator's: a raised, stitched ring round the right forearm, a little below the elbow. The skin came of one colour on both sides of
+it; since 2027-01-02 forearm and hand past the seam are greyer and colder (`tools/creatures/mends/ym_bhi.py`). The old page had that grey on the left forearm,
+where there is no seam.

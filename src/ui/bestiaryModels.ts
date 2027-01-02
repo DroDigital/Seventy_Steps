@@ -13,6 +13,7 @@ import type { CreatureModel } from '../render/models/modelFormat';
 import { loadCreatureModels, loadedModel } from '../render/models/modelLoad';
 import { createModelPlayer, type ModelPlayer, type PlayInput } from '../render/models/modelPlayer';
 import { boneMatrices, createScratch, skinTexels } from '../render/models/modelPose';
+import { SHEETS, sheetsOf } from '../render/models/modelSheet';
 import { MODELS } from '../render/models/modelSwitch';
 import { SKIN_HEADER, SKIN_MORPH } from '../render/shaders/skin';
 import { worldUniforms } from '../render/worldMaterial';
@@ -40,6 +41,7 @@ export async function createModelTiles(): Promise<ModelTiles | null> {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.setSize(SIZE, SIZE, false);
   renderer.setClearColor(new THREE.Color(...FX.fogColor));
+  sheetsOf(renderer, SHEETS.menus); // (two made at a time, and let go a second after their cards are out of sight)
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.3, 200);
   const cards: Card[] = [];
@@ -60,7 +62,11 @@ export async function createModelTiles(): Promise<ModelTiles | null> {
       worldUniforms.uFogAmount.value = 0;
       worldUniforms.uSnap.value = 1;
       worldUniforms.uAffine.value = 1;
-      for (const c of cards) {
+      const seen = cards.filter(({ ctx }) => { // (only what is looked at is drawn: each wears a sheet of some 40 MB)
+        const { top, bottom } = ctx.canvas.getBoundingClientRect();
+        return bottom > 0 && top < window.innerHeight;
+      });
+      for (const c of seen) {
         for (const other of cards) other.batch.begin();
         const [state, frames, part] = SHOW[c.step];
         const clip = c.model.clips.get(state === 'attack' ? c.attack : state) ?? c.model.clips.get('idle')!;

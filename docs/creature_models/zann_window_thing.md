@@ -92,10 +92,10 @@ if you look for them.
 
 ## Page and paint
 
-One 1024 px page and 17,000 / 8,200 / 3,500 triangles, about a third of them his. The wood grey and wormed, its paint gone; the
-glass almost black; the curtains the sprite’s violet-grey, moth-eaten, paler at the edge; his coat rusty black, his hands and
-head the colour of tallow, his eyes blue and dull. The viol is the only warm thing in the picture. The strings’ violet is the
-sprite’s, and lit only while something sounds.
+Every piece wears the picture it was generated with (the last section). The wood grey and wormed, its paint gone; the glass almost
+black; the curtains a faded violet-grey, moth-eaten, torn at the foot; his coat a rusty black gone green and threadbare, his
+head and hands a dead man’s tallow, red only about the eyes, which are blue and glassy, and down the folds of his face. The viol’s red is the
+warmest thing in the picture. The strings’ violet is the sprite’s, and lit only while something sounds.
 
 ## Reference synthesis (2026-12-23)
 
@@ -133,7 +133,7 @@ KittyWillCutYou. Left out: pictures that looked made with AI, and portraits with
 - **What makes it frightening.** It is an ordinary window, and it is looking at you. Then the music gets closer, and there is
   somebody in it.
 
-Draft Tripo prompts for the Thing Beyond Erich Zann’s Window (nothing is generated until the author has decided)
+Draft Tripo prompts for the Thing Beyond Erich Zann’s Window (nothing was generated until the author had decided)
 
 > *The window.* A single tall old attic window standing free with no wall around it, seen whole from the front: a narrow
 > weathered wooden frame with a steep pointed gable top and a deep worn sill, two small-paned casements standing open toward
@@ -305,7 +305,7 @@ sickle, stand, case, stone base, pedestal, ground plate, cartoon, cute, toy, shi
 
 A sheet of his music, **`s19b-zann-sheet-p1-20261223`**, task `01a2a511-15cf-7dbf-9224-2f78c0d28df3`, model
 `01a2a512-923c-7c26-bc7e-9aa9e7a3592a`, of which its curl is kept: the leaf is laid sixteen times and the writing on it
-ruled by the painter:
+ruled by the painter (until 2026-12-28; since then it wears its own):
 
 > One single loose SHEET OF OLD PAPER with HANDWRITTEN MUSIC on it, on its own, caught in a wind, seen from the front: a
 > rectangular yellowed page, taller than it is wide, very thin, gently CURLED along one side with one corner bent over, a
@@ -352,7 +352,34 @@ are seen by someone who has not been told of them: they are meant to be doubted.
 - [zann_window_thing_second.png](zann_window_thing_second.png): the music, the frenzy, the bow and the wind with him in it
 - [zann_window_thing_fall.png](zann_window_thing_fall.png): the fall, and what a killing blow does in the fight
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`zann_frame`, `zann_curtain_960` (960 px), `zann_boards`,
+`zann_man_1024` (1024 px); 2048 px a side where nothing else is said), on one sheet of 4096 × 4032: 375 texels to the metre where the baked page had 113. The
+pieces laid on it many times, and the triangles that no cut could put right, 36 % of its surface, wear a picture sampled anew from the originals' own colours
+(`zann_window_thing_laid.jpg`). Cut along the pictures' islands, its three levels have 42,506 / 18,451 / 8,914 triangles (they had 16,080 / 7,516 / 3,544);
+shape, bones, clips and hurt shapes are as they were. The file is 5,176 kB (was 3,942). What no generator made of it, 11 % of its surface, is painted by its
+painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/zann_window_thing.py`): The “single gable window”, of old grey wood with its paint long gone. It came the grey of wet slate, and by
+lantern it stood darker than the night about it: the raised grain of it is as pale as weathered boards are, and its cracks and worm-holes are as black as they
+were. “nondescript curtains”, old and faded: they came a clear violet, and dark. Most of the violet is out of them and they are dusty, palest down the ridges
+of their folds. Of the same wood as the window before them (`_wood`), and hardly darker than it as they came. “the ice-cold, stiffened, unbreathing face whose
+glassy eyes bulged uselessly into the void”: the generator gave a dead man a living one's pink face and hands, the palm as red as if he had bled. His skin is
+tallow, and only about his eyes, in his ears and down the folds of his face does some of the red stay. The gust “caught up the manuscript and bore it toward
+the window”, written that same night: the sheets came as brown and gold as a treasure map, and by lantern they were taken for gold leaf. The paper is lighter
+and hardly yellow; the ink on it as black as it was.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The curtains, the boards, the old man and his viol keep the stuff and the colours they were made with; only the sheets of music are mended. What the painter still
+paints is the black that stands in the opening, two flat pieces at the back of it (the share of the surface named above), and the strings and what hangs over the
+sill, which are ribbons and have a page of their own. A little light of their own lies, as before, on the curtains' pale folds, the paper and his skin, so that the
+garret's dark does not lose them. The blue eyes the painter had drawn lay as flat patches over the generator's and are gone: his own are lit half instead
+(`zann_window_thing_wear.py`), for they came as the tale has them, blue, bulging and glassy. His flesh came warmer than the tallow the old page had,
+and was left so.

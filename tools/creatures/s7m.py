@@ -51,10 +51,40 @@ def quantise_weights(w):
     return q.astype(np.uint8)
 
 
+def named(verts):
+    """The kind of number a level names its vertices by: two bytes, or four where it has more than those can count (the last of them, 65,535, is a graphics
+    card's own word for the end of a strip)."""
+    return '<u2' if verts < 65536 else '<u4'
+
+
+def faced(nrm, pos, tris):
+    """A level's normals, with one for each point that has none (two sheets back to back, or a triangle with no surface, had added up to nothing): the way the
+    triangles that meet in it face, each by how large it is, or the largest of them where these too are back to back. A light reckoned from nothing draws the
+    whole of a triangle white: one stood in Rhan-Tegoth's eye (2027-01-02)."""
+    nrm = np.array(nrm, float)
+    blind = np.linalg.norm(nrm, axis=1) < 0.5
+    if not blind.any():
+        return nrm
+    tris = np.asarray(tris)
+    of = tris[blind[tris].any(1)]
+    way = np.cross(pos[of[:, 1]] - pos[of[:, 0]], pos[of[:, 2]] - pos[of[:, 0]])
+    large = np.linalg.norm(way, axis=1)
+    for i in np.flatnonzero(blind):
+        mine = np.flatnonzero((of == i).any(1))
+        if not len(mine):
+            nrm[i] = (0.0, 1.0, 0.0)  # (no triangle has it: nothing is drawn of it)
+            continue
+        n = way[mine].sum(0)
+        if np.linalg.norm(n) < 0.2 * large[mine].max() or not np.any(n):
+            n = way[mine[np.argmax(large[mine])]]
+        nrm[i] = n / np.linalg.norm(n) if np.any(n) else (0.0, 1.0, 0.0)
+    return nrm
+
+
 def mesh_block(blob: Blob, lod, box):
-    """One level of detail's arrays: positions, normals, uvs, occlusion, bones, weights, parts and triangles."""
-    assert len(lod['pos']) < 65536, f"{len(lod['pos'])} points: a triangle's corner is told in two bytes (src/render/models/modelFormat.ts), and cannot say so many"
-    nrm = np.concatenate([np.clip(np.round(lod['nrm'] * 127.0), -127, 127), np.zeros((len(lod['nrm']), 1))], 1).astype(np.int8)
+    """One level of detail's arrays: positions, normals, uvs, occlusion, bones, weights, parts and triangles; and, of a body with a page of its forms that has a sheet
+    besides, where each vertex is on that page (`was`)."""
+    nrm = np.concatenate([np.clip(np.round(faced(lod['nrm'], lod['pos'], lod['tris']) * 127.0), -127, 127), np.zeros((len(lod['nrm']), 1))], 1).astype(np.int8)
     return {
         'verts': int(len(lod['pos'])), 'tris': int(len(lod['tris'])),
         'pos': blob.add(quantise_positions(lod['pos'], box)),
@@ -64,7 +94,8 @@ def mesh_block(blob: Blob, lod, box):
         'bi': blob.add(lod['bi'].astype(np.uint8)),
         'bw': blob.add(quantise_weights(lod['bw'])),
         'part': blob.add(lod['part'].astype(np.uint8)),
-        'idx': blob.add(lod['tris'].astype('<u2')),
+        'idx': blob.add(lod['tris'].astype(named(len(lod['pos'])))),
+        **({'was': blob.add(np.clip(np.round(lod['was'] * 65535.0), 0, 65535).astype('<u2'))} if 'was' in lod else {}),
     }
 
 
@@ -93,6 +124,9 @@ def page_block(blob: Blob, name, palette, texels):
     palette, texels = unspelt(palette, texels)
     return {'name': name, 'size': int(texels.shape[0]), 'colours': int(len(palette)),
             'palette': blob.add(np.asarray(palette, np.uint8)), 'texels': blob.add(np.asarray(texels, np.uint8))}
+
+
+WIDE = {'rot': 4, 'pos': 3, 'scale': 3, 'morph': 1}  # how many values a key of each kind of track has
 
 
 def track_block(blob: Blob, bone: int, kind: str, times, values):
@@ -131,7 +165,7 @@ def lod(meta: dict, blob, level=0):
             'bi': np.frombuffer(b, np.uint8, n * 4, at['bi']).reshape(n, 4).astype(int),
             'bw': np.frombuffer(b, np.uint8, n * 4, at['bw']).reshape(n, 4).astype(float) / 255.0,
             'part': np.frombuffer(b, np.uint8, n, at['part']).astype(int),
-            'tris': np.frombuffer(b, '<u2', t * 3, at['idx']).reshape(t, 3).astype(int)}
+            'tris': np.frombuffer(b, named(n), t * 3, at['idx']).reshape(t, 3).astype(int)}
 
 
 def as_module(data: bytes, name: str) -> str:

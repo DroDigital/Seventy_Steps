@@ -78,7 +78,9 @@ One 1024 px page and, for sixteen chains and the trunk, 20,000 / 9,500 / 4,000 t
 twins have 19,000 for the same reason). At 20 m a page gives about 23 texels a metre, against 33 on the 14 m Colossus: spend
 most of it on the eyes, the lids, the trunk’s end and the front of the skirt, and let the back repeat. Slate grey and dark
 plum, mauve at the tentacles’ ends; the scales a colder grey; stone dust in the wrinkles, as on something that has lain under
-a mountain; the eyes a wet yellowish white with black bars; the trunk’s mouth dark red.
+a mountain; the eyes a wet yellowish white with black bars; the trunk’s mouth dark red. (The plan, and the page of 2026-12-22. Since
+2026-12-28 it wears the pictures of its pieces, at the grain and with the triangles the last section gives. The colours hold; the stone
+dust was the painter’s, and is gone.)
 
 ## Reference synthesis (2026-12-21)
 
@@ -133,7 +135,7 @@ humanised ones; emblems, a cover, its priests; grimoire pages whose text hides i
   back one after another, and that is how long you have to reach the stone. You never see the whole of it: some part is always
   still under the floor.
 
-Draft Tripo prompt for Ghatanothoa (nothing is generated until the author has decided)
+Draft Tripo prompt for Ghatanothoa (nothing was generated until the author had decided)
 
 > Ghatanothoa, a gigantic loathsome god like a living hill, seen whole from the front. A vast heavy footless mound, much
 > broader than it is high, of sagging, folded, half shapeless flesh like the mantle of an enormous octopus, running out at the
@@ -216,7 +218,7 @@ three allowed for each part, one for the trunk and two for the tentacle.
   toy`
 
 
-## Built (Phase 17b, 2026-12-22)
+## Built (Phase 17b, 2026-12-22; the page, the triangles and the bytes overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=ghatanothoa`: 20,202 / 9,500 / 3,999 triangles on one 1024 px page, 24 texels to
 the metre, 173 bones, 31 clips, 4.3 MB. In the game it stands beside its sprite as the tale's “gigantic—tentacled—
@@ -228,7 +230,8 @@ alone, are laid where they were: the trunk once, the tentacle sixteen times, a t
 thickest. All of it is joined as one skin with no seam (`ghatanothoa_flesh.py`). The three balls, the bars of their pupils, their
 heavy lids, and the trunk's lip, throat and blunt teeth are made by hand (`ghatanothoa_pieces.py`). The heap's page is Tripo's
 own hide with the baked light taken out of it; its cracks, the tentacles' scales and suckers and the trunk's rings are painted
-afresh, so that they keep their shape at any girth (`ghatanothoa_paint.py`).
+afresh, so that they keep their shape at any girth (`ghatanothoa_paint.py`). (Overtaken by the last section: cracks, scales, suckers and
+rings are the generator’s own now.)
 
 **Its skeleton** is its own: five masses one on another that lean, slide, swell and sag; eight lobes in the flanks; the face with
 the eyes; and seventeen hoses with no joint in them. Each tentacle is posed as one curve of its own length that comes out from
@@ -367,7 +370,7 @@ calls (the spec allows 150) and 704,000 triangles, shadows included. I have no g
 - [ghatanothoa_gaze.png](ghatanothoa_gaze.png): the gaze as it was and as it is
 - [ghatanothoa_hall.png](ghatanothoa_hall.png): the hall as it was and as it is
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -380,3 +383,37 @@ lands on frame 72 (was 30), `ghatan_tremor` lands on frame 72 (was 38), `ghatan_
 
 Heard: the mound: a grinding as it shifts, the suck of its foot, the crush of it coming down, its trunk's breath and its roar,
 the lids drawn over its eyes.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`ghatanothoa`, `ghatanothoa_root_384` (384 px),
+`ghatanothoa_trunk_832` (832 px); 2048 px a side where nothing else is said), on one sheet of 3840 × 4096: 64 texels to the metre where the baked page had 26.
+The pieces laid on it many times, and the triangles that no cut could put right, 53 % of its surface, wear a picture sampled anew from the originals' own
+colours (`ghatanothoa_laid.jpg`). Cut along the pictures' islands, its three levels have 32,541 / 20,406 / 9,683 triangles (they had 20,202 / 9,500 / 3,999);
+shape, bones, clips and hurt shapes are as they were. The file is 5,990 kB (was 4,275). What no generator made of it, 7 % of its surface, is painted by its
+painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/ghatanothoa.py`): “partly squamous and partly rugose” (Out of the Aeons). Beside the trunk that was cut from it stood two lumps the
+colour of horn, and their rims are left: they go as grey as the hide. The generator had painted it as if the light came from its left alone, warm there and
+cold on its right, half as light: the edge ran down the middle of the face. And its three eyes, which lie behind the balls that move in the game, were seen
+white at the rims of the lids: there is hide in their place. So there is at its foot, where the generator had made it black beneath and nothing but folds:
+that is what is seen between the roots. It is slate grey and dark plum (its sheet): the plum lies in its folds, in clouds over its hide, and all about its
+foot. “gigantic—tentacled—proboscidian—octopus-eyed” (Out of the Aeons): its scales came as blue as a mackerel and its belly the pink of salmon, on a grey
+heap. The scales go the heap's grey, a little colder, and nearly as light; the flesh plum, and all of it mauve toward the end; the suckers keep their bone.
+“Partly squamous and partly rugose”: where each grows out of the heap its scales thin out and go over into the heap's hide, scale by scale. The same: its
+violet blue goes the heap's slate, with plum in its folds and in clouds over it, and it is let up a little, for it came a third darker than what it grows
+from: no more than that, for it is reared into the light. Its mouth stays the dark red it came.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter makes only what was made by hand: the three balls and their bars, the lids, and the trunk's lip, throat and teeth. The lids wear the hide of the
+heap's left flank, in folds that run along their edge. The lip and the throat wear the mouth Tripo AI gave the trunk, laid along the outline of this one; its
+own teeth are painted over there, for the teeth of the model stand elsewhere. The whites keep a wet ball's sheen in the dark and no more: no light of its eyes
+is told of, and `src/data/eyeLights.ts` gives them none.
+
+In front, where the stump of a trunk and the two lumps were cut from the heap, the generator's hide is missing. The hide of the right flank is turned round to
+the front and laid there (`_flank` in `ghatanothoa_wear.py`, and `SCAR` and `WIDE` for the place). The balls are larger than the generator's eyes, and the
+skin stands further out than it was generated, so a change to the face or to the sagging of the heap has to be looked at from before it, low down between the
+front roots, where a hole showed at first.
+
+Seen and left: from its side one sees through its throat.

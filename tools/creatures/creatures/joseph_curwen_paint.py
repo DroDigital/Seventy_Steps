@@ -5,6 +5,10 @@ thin calm face), found again on the baked mesh. Two hand changes: the face and h
 painted them a living pink), and the "slight scar or pit in the smooth brow above the right eye", which Tripo set above the left, put
 where the tale has it (the brow's two sides exchanged about the middle within a small round). The eyes are left as painted: the tale
 gives them no light.
+
+Since 2026-12-28 he wears the generator's own picture (mends/joseph_curwen.py), where his pallor and the pit are now, and of this page
+nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off again. What burns in his eyes is the game's
+(src/data/eyeLights.ts).
 """
 
 from __future__ import annotations

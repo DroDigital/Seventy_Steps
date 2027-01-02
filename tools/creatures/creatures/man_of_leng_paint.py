@@ -4,6 +4,10 @@ The Man of Leng's page (docs/creature_models/man_of_leng.md): the texture Tripo 
 the torch from their own textures (man_of_leng_arms.py). The sheet asks the mouth a long dark line from cheek to cheek, the iron dark
 grey, its point taking the torch's orange only as reflected light; the torch's wrapped head smoulders (its glow), whatever light
 there is. Tripo's baked highlights are drawn in.
+
+Since 2026-12-28 he wears the generator's own pictures (man_of_leng_wear.py), the spear's and the torch's with them, highlights and
+all. Of this page only the embers in the torch's head are seen; the rest is only what build.py lays on the undressed model, and
+wear.py takes off again.
 """
 
 from __future__ import annotations

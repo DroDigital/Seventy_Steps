@@ -5,6 +5,8 @@ import { setLocale, story, t } from '/src/core/i18n.ts';
 import { deviceInUse, useDevice } from '/src/core/device.ts';
 import { createShell } from '/src/ui/shell.ts';
 import { createWorldGame } from '/src/systems/game.ts';
+import { SHEETS } from '/src/render/models/modelSheet.ts';
+import { waitingInSight } from '/src/ui/inSight.ts';
 import { saveGame, snapshot, slotKey } from '/src/systems/save.ts';
 import { signPlace } from '/src/systems/checkpoints.ts';
 import { grant } from '/src/systems/relics.ts';
@@ -52,7 +54,7 @@ import { slotLines } from '/src/ui/titleSlots.ts';
 import { NPCS } from '/src/data/npcs.ts';
 import { SHUT_INS } from '/src/data/shutIns.ts';
 import { BODIES, menuOpen } from '/src/ui/menuKit.ts';
-import { paint } from '/src/render/showcase.ts';
+import { dressed, paint } from '/src/render/showcase.ts';
 import { person, showpiece, standing } from '/src/render/showpieces.ts';
 import { CURIO_IDS } from '/src/render/curios.ts';
 import { ERRAND_IDS } from '/src/render/errandCurios.ts';
@@ -212,7 +214,7 @@ export async function startLab() {
     sheet.dataset.labStays = '';
     sheet.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b0a0f;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;font:11px sans-serif;color:#cfc7b8;overflow:auto';
     document.body.append(sheet);
-    const one = (label, draw, w, h) => {
+    const one = async (label, draw, w, h) => {
       const cell = document.createElement('div');
       cell.textContent = label;
       const c = document.createElement('canvas');
@@ -221,16 +223,20 @@ export async function startLab() {
       cell.append(c);
       sheet.append(cell);
       draw(c.getContext('2d'));
+      const whole = dressed(); // (a person whose own picture is not in yet is drawn again in it: models/modelSheet.ts)
+      if (!whole) return;
+      await whole;
+      draw(c.getContext('2d'));
     };
-    if (only === 'doors') { for (const s of SHUT_INS) { const [f, b] = [person(s.id, 'face'), person(s.id)]; for (const t of [1, 2]) paint(document.createElement('canvas').getContext('2d'), f, 60, 60, 0, t), paint(document.createElement('canvas').getContext('2d'), b, 60, 60, 0, t); one(`${s.id} (their door)`, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); one('', (c) => paint(c, b, 260, 190, 0, 1), 260, 190); } return void (await wait(300)); } // (nobody shut in is ever seen: render/doorShown.ts)
+    if (only === 'doors') { for (const s of SHUT_INS) { const [f, b] = [person(s.id, 'face'), person(s.id)]; for (const t of [1, 2]) paint(document.createElement('canvas').getContext('2d'), f, 60, 60, 0, t), paint(document.createElement('canvas').getContext('2d'), b, 60, 60, 0, t); await one(`${s.id} (their door)`, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); await one('', (c) => paint(c, b, 260, 190, 0, 1), 260, 190); } return void (await wait(300)); } // (nobody shut in is ever seen: render/doorShown.ts)
     if (only) {
-      for (const id of only) for (const t of turns) one(id, (c) => paint(c, showpiece(id), 150, 150, t, 1), 150, 150);
+      for (const id of only) for (const t of turns) await one(id, (c) => paint(c, showpiece(id), 150, 150, t, 1), 150, 150);
       return void (await wait(300));
     }
-    for (const who of ['investigator', 'companion']) { const p = standing(who, 'axe'); one(who, (c) => paint(c, p.x, 80, 160, 0, 1, p.lit), 80, 160); const b = standing(who, 'cane', 'bust'); one(who, (c) => paint(c, b.x, 100, 160, 0.2, 1, b.lit), 100, 160); }
-    for (const n of NPCS) { const [f, b] = [person(n.id, 'face'), person(n.id)]; one(n.id, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); one(`${n.id} bust`, (c) => paint(c, b, 60, 90, 0, 1), 60, 90); }
+    for (const who of ['investigator', 'companion']) { const p = standing(who, 'axe'); await one(who, (c) => paint(c, p.x, 80, 160, 0, 1, p.lit), 80, 160); const b = standing(who, 'cane', 'bust'); await one(who, (c) => paint(c, b.x, 100, 160, 0.2, 1, b.lit), 100, 160); }
+    for (const n of NPCS) { const [f, b] = [person(n.id, 'face'), person(n.id)]; await one(n.id, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); await one(`${n.id} bust`, (c) => paint(c, b, 60, 90, 0, 1), 60, 90); }
     if (!turns.length) return;
-    for (const id of ['cane', 'axe', 'razor', 'rapier', 'cutlass', 'gun', 'laudanum', 'reagent', 'vial', 'rounds', 'silver', 'oil', ...CURIO_IDS, ...ERRAND_IDS.map((x) => `errand:${x}`)]) for (const t of turns) one(id, (c) => paint(c, showpiece(id), 78, 78, t, 1), 78, 78);
+    for (const id of ['cane', 'axe', 'razor', 'rapier', 'cutlass', 'gun', 'laudanum', 'reagent', 'vial', 'rounds', 'silver', 'oil', ...CURIO_IDS, ...ERRAND_IDS.map((x) => `errand:${x}`)]) for (const t of turns) await one(id, (c) => paint(c, showpiece(id), 78, 78, t, 1), 78, 78);
     await wait(300);
   };
   const rested = (sign = 'innsmouth_square') => { g.events.emit('Rested', { sign, name: signPlace(sign).name }); return wait(700); };
@@ -245,5 +251,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { ERRAND_IDS, LANTERN_OIL_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { undressed: () => SHEETS.making > 0 || waitingInSight(), ERRAND_IDS, LANTERN_OIL_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

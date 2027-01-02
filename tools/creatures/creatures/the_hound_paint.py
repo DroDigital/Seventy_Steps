@@ -6,6 +6,10 @@ the throat and the green jade on it, the fangs reddened at the gums, the sockets
 its baked highlights drawn in (Tripo laid its pale bone on the faces seen), and the page brought to a share of their mean; the jade
 keeps its own colour. The "phosphorescent sockets": a green light deep in each (the frames' glint, data/reviewedLook.ts), the
 one thing that keeps its own light.
+
+Since 2026-12-28 it wears the generator's own picture, its bone as light as it came, and the green in the sockets is drawn and lit there
+(mends/the_hound.py, the_hound_wear.py). Of this page nothing is seen: it is only what build.py lays on the undressed model, and wear.py
+takes off again.
 """
 
 from __future__ import annotations

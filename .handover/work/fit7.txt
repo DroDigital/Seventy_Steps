@@ -1,0 +1,12 @@
+b|cats_of_ulthar --set wear.PIXEL=(0.0022,0.034,0.072) --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fb_cat_l.png --view 60 --box=-0.75,0.75,0.1,1.0 --h 560
+b|cats_of_ulthar --set wear.PIXEL=(0.0022,0.034,0.072) --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fb_cat_r.png --view -60 --box=-0.75,0.75,0.1,1.0 --h 560
+b|hypnos --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fb_hyp.png --view 0 --box=-0.3,0.3,0.0,1.0 --h 900
+b|charles_le_sorcier --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fb_char.png --view 30 --box=-0.12,0.12,0.8,1.02 --h 700
+b|gug --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fb_gug.png --view 20 --box=-0.5,0.5,0.0,1.0 --h 800
+b|albino_penguin --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fb_pen.png --view 30 --box=-0.4,0.4,0.0,1.0 --h 700
+b|mi_go --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fb_mig.png --view 20 --box=-0.6,0.6,0.0,1.0 --h 700
+b|terrible_old_man --level 1
+b|terrible_old_man --level 2
+b|cats_of_ulthar --level 1
+b|cats_of_ulthar --level 2
+b|yithian --level 1

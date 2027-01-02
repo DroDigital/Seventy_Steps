@@ -74,6 +74,7 @@ import { createBaredDust } from './render/baredDust';
 import { createSearFx } from './render/searFx';
 import { createCreatureViews } from './render/creatureViews';
 import { MODEL_LOAD } from './render/models/modelLoad';
+import { sheetsOf } from './render/models/modelSheet';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
 import { lampQuality, modelQuality } from './render/autoQuality';
 import { createFallenDust } from './render/fallenDust';
@@ -172,6 +173,7 @@ import { createCoopSession } from './ui/coopSession';
 import { coopPage } from './ui/coopPage';
 import { createCoopHud } from './ui/coopHud';
 
+const WARM_FOR = 4; // seconds the start waits for the menus' first pictures
 const SOFTEN_MS = 260; // how long the picture takes to soften behind a menu, and to come sharp again
 const SOFTENED = 0.0065; // the radius of it, as a share of the picture's height
 const INTERACT_GRACE_MS = 350; // after a talk or a menu closes, E is held back this long
@@ -251,8 +253,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     world?.ensureNear(p.x, p.z);
     reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
-    return skyline.ready(realmAt(p.x, p.z)?.id ?? '', 4).then(nextFrame).then(() => pipeline.warm(scene, camera)).then(nextFrame); // (the far land stands there when the veil lifts, and the card has it)
-  }); // before the veil lifts, once near chunks stand and the GPU has caught up
+    return skyline.ready(realmAt(p.x, p.z)?.id ?? '', 4).then(nextFrame).then(() => pipeline.warm(scene, camera)).then(() => sheetsOf(pipeline.renderer).behindVeil()).then(nextFrame); // (the far land stands there when the veil lifts, and the card has it)
+  }); // before the veil lifts, once near chunks stand, the GPU has caught up and whoever is in sight, the investigator first, wears the picture made for him
   const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.hidden, veil.darken) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
   await made(0.1);
@@ -290,7 +292,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   });
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
-  const views = createActorViews(scene, game, (id, move, def) => bossFx.points.limbs(id, move, def), { drop: (at, size, time) => his.drop(at, size, time), burst: (id, s, time) => his.burst(id, s, time) }); // (made below)
+  const views = createActorViews(scene, game, (id, move, def) => bossFx.points.limbs(id, move, def), { drop: (at, size, time) => his.drop(at, size, time), burst: (id, s, time) => his.burst(id, s, time) }, pipeline.renderer); // (made below)
   await everyAsset(); // the arenas' models and (round 125) the flora library, read before the world is built about them; the investigator's lantern, and the four eyes of the HUD's dial
   const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
@@ -300,7 +302,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const gobbets = createGobbets(scene, game, physics, marks);
   const blood = createBlood(game, particles, marks, gobbets);
   const his = bloodOfHim(game, blood);
-  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood, physics); // and a blade's cut
+  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood, physics, pipeline.renderer); // and a blade's cut
   const stains = createStains(game, blood, views.figures);
   const bloodSteps = createBloodSteps(game, marks);
   const fights = createFightViews(scene, game, particles, lights);
@@ -411,7 +413,13 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   graphicsStage('the shaders compiling');
   void pipeline.compile(scene, camera); // compiling while the chunks are built (in parallel, where the browser can)
   await made(0.55);
-  for (const show of warmArt(game.player.weapon)) (show(), await nextFrame()); // the first pictures of the menus, or the first Esc would wait for them (2026-12-24)
+  const warmed = (async () => { // the first pictures of the menus, or the first Esc would wait for them (2026-12-24)
+    for (const show of warmArt(game.player.weapon)) {
+      await show();
+      await nextFrame();
+    }
+  })().catch((error) => console.warn('The menus\' first pictures could not be made ahead', error));
+  await Promise.race([warmed, new Promise((done) => setTimeout(done, WARM_FOR * 1000))]); // (nobody has asked for them yet: where the processor draws, they come behind the game)
   keepWarm(game);
 
   let lowRes = state.enabled.pixelate;

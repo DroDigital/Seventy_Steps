@@ -125,7 +125,7 @@ New work adds its line here, not to CLAUDE.md.
   up, where it is drawn (`partsNow`, `partsGap`; `tests/hurtHover.test.ts`), and a model too fast for half frames is baked at
   quarter frames (its shape's `sub`).
 - Tripo-made bodies (2026-12-07): `tools/creatures/tripo.py`, `tripo_body.py`, `glb_plain.mjs` (a Tripo GLB made plain, read
-  into `build/<id>/body.npz`, fitted to the biped kit's skeleton and skinned with Tripo's weights); `tripo_paint.py` (a Tripo
+  into `build/<id>/body.npz`, fitted to the biped kit's skeleton and skinned with Tripo's weights; its picture beside it, `original.jpg`), `originals.py` (which of the author's bodies each piece is, and which way it lies); `tripo_paint.py` (a Tripo
   page brought to a family's shared colours, `kin`, and its eyes repainted, `eyes`); `paint.py` `matter()` measures a page's own
   colour into `meta.matter` for a module with `OWN_MATTER`; `render/models/modelViews.ts` tones a model from it, crossing toward
   the realm's hue where the two are far apart (`render/spriteTone.ts` `cross`); `render/creatureMatter.ts` `modelMatter`,
@@ -204,7 +204,8 @@ New work adds its line here, not to CLAUDE.md.
   body and rig, a jaw added, the coat's columns, the pit moved to the right brow; `_paint`; `_clips`; `_arts` his forefingers'
   workings; `_rites` salts, pyre, invocation, summon, rise, dust, the coat laid over the knees in the crouch, `LAID`; `_fall`);
   `curwen_pit_thing*.py` (an unrigged Tripo body on our own 14-bone skeleton, module; `_body` the long limb, the half-made hand, the
-  eyes pressed back, the trunk's weights; `_well` the brick lip and black shaft made by hand, the limbs kept over the lip;
+  eyes pressed back, the trunk's weights; `_stump` the third limb, its own right leg dwarfed (2026-12-29); `_well` the brick lip and black shaft made by
+  hand, the limbs kept over the lip;
   `_clips`, `_fall`, `_blows`, `_paint`); `shunned_house_entity*.py` (made in code: a soft body wearing veils; `_vapour` the veils,
   `_clay` head and elbow, the elbow carried under the floor, `SUNK`; `_bits` eyes and the nitre's figure; `_kit`, `_clips`,
   `_blows`, `_paint` both pages). `tools/creatures/formveil.py`: veils, a form's ribbons worn over a soft or rig mesh on their own
@@ -320,8 +321,8 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-16, Mountains of Madness, part 1 (Phase 13a; `docs/creature_models/albino_penguin.md`, `gnoph_keh.md`, `elder_thing.md`):
   `tools/creatures/creatures/albino_penguin*.py` (Tripo HD unrigged on 24 bones, hinged beak jaw, matte bone-white page with zero glow;
   `OWN_STEP.albino_penguin` webbed footfalls in `data/creatureSteps.ts`, `EYE_LIGHTS.albino_penguin = null`, `MODEL_TONE_SHARE = 0.22`),
-  `tools/creatures/creatures/gnoph_keh*.py` (Tripo HD unrigged on 44 six-limbed bones; `_parts` single curved snout horn and muscular shaggy
-  middle rib-limbs; 4/6/2-limb gaits; `_blows` `gnoph_*` in `data/foeMovesLesser.ts`, new `'ice'` shot form in `data/shotForms.ts` &
+  `tools/creatures/creatures/gnoph_keh*.py` (Tripo HD unrigged on 44 six-limbed bones; `_body`, since 2026-12-29 nothing in code any more: the horn that
+  grew on its brow, and its own long arms once more, smaller, as the middle limbs; 4/6/2-limb gaits; `_blows` `gnoph_*` in `data/foeMovesLesser.ts`, new `'ice'` shot form in `data/shotForms.ts` &
   `render/shotShapesCast.ts`, `EYE_LIGHTS.gnoph_keh = null`, `MODEL_TONE_SHARE = 0.24`), and `tools/creatures/creatures/elder_thing*.py`
   (strict 72° 5-fold pentaradial body over Tripo HD organic texture donor on 78 bones, five folding serrated wings of 5 bones each = 25 wing
   bones, `_parts` five-sided metallic molecular-disturbance emitter, pentagram 5-paddle stride, `_blows` `elder_*` in
@@ -834,7 +835,8 @@ New work adds its line here, not to CLAUDE.md.
   under its marks `render/strikePedestals.ts`.
 - 2026-12-24, Phase 20d, Yog-Sothoth and Azathoth: their models `tools/creatures/creatures/yog_sothoth*.py` (`_globes` what he is made of, `_throng` how the globes keep
   together, `_clips`, `_blows`, `_fall`, `_paint`) and `azathoth*.py` (`_pieces` what is cut from each generated piece, `_rig`, `_whole` the shells laid and joined, `_pose` the
-  ropes and mouths solved, `_seethe` the boiling every clip is laid on, `_clips`, `_blows`, `_fall`, `_paint`); their fights tests/yogSothoth.test.ts; their sheets in `docs/creature_models/`.
+  ropes and mouths solved, `_seethe` the boiling every clip is laid on, `_clips`, `_blows`, `_fall`, `_paint`, `_throats` what of him is dark because it is seen down a
+  mouth only); their fights tests/yogSothoth.test.ts; their sheets in `docs/creature_models/`.
 - 2026-12-24, a body of globes: the film and what stands in it `render/shaders/globes.ts`, what the shader is told and the after-images `render/models/modelGlobes.ts`, this
   place at its last few moments `render/moments.ts`, the spheres that are gates in his court `render/globeOrb.ts`; the whirl in Azathoth's hollow
   `render/shaders/whirl.ts`; where a creature's row of texels holds what `render/shaders/skinRow.ts`.
@@ -1006,3 +1008,10 @@ New work adds its line here, not to CLAUDE.md.
   The face in R'lyeh's stars: `data/skyAir.ts` `STAR_FACES`, `render/skyFace.ts`, `render/shaders/skyFace.ts`, its picture by `tools/far/star_face.py`; `tests/skyFace.test.ts`. The sea: `render/sea.ts` (the far sea, nine kilometres of it, is its second mesh), `render/shaders/sea.ts`.
   What is seen on it and in it: `data/seaSights.ts` (each one's reach, sounds, and weight by realm), `render/seaSights.ts` (when they come and which), `render/sights/`: `courses` (the lines what sails goes by), `ships`, `bridge` (the bridge of moonbeams), `leviathan`, `armLine` + `armBody` + `arms` (the arms out of the deep; `render/dragTentacle.ts` wears the same flesh), `watchers` (the heads),
   `below` + `render/shaders/seaBelow.ts` (the city under the sea and what goes by there), `spray`, `kit`. Tests: `farLand`, `skyline`, `horizonGlow`, `seaSights`, `skyFace`, `dragTentacle`, `arrival`, `tentacles` (+ `farDisk.ts`). Seen with `tools/horizon_shots.mjs` and, in seconds, `tools/far_studio.mjs` (`tools/far/views.mjs` holds the views of both).
+- 2026-12-28, the generators' own pictures, worn unbaked (docs/CREATURE_MODELS.md, "The generator's own picture, worn as it was made"). In the game: `render/models/modelSheet.ts` (a body's sheet: its pictures fetched, put together on the
+  graphics card, kept and let go; `SHEETS`), `render/models/pictures.ts` + `pictureWorker.ts` + `pictureOpen.ts` (a picture fetched and opened off the main thread), `render/models/modelForesight.ts` (which bodies a creature may turn into next, asked for ahead),
+  `render/figureSheet.ts` (the colour table a figure's own picture is dyed through: the co-op companion, the tall man); the pictures in `public/creatures/textures`, `public/people/textures` (whose they are: `public/creatures/models/CREDITS.md`, `public/people/CREDITS.md`).
+  The tools: `tools/creatures/wear.py` (the step), `wear_source.py`, `wear_bodies.py`, `wear_laid.py`, `wear_set.py` (which originals a body is made of, and where they lie), `wear_cut.py`, `wear_fit.py`, `wear_seams.py` (the mesh cut for their unwrap, and closed again), `wear_sheet.py`, `wear_cast.py` (the uncut triangles its shadow is cast by), `wear_file.py`
+  (what is laid on a sheet, and the file), `wear_paint.py`, `wear_match.py`, `wear_kept.py`, `wear_relief.py` (what code made of a body), `wear_lit.py` (what is lit), `wear_skins.py` (second skins), `wear_levels.py` (whether the farther levels of detail show what the nearest does), `wear_anew.py` (pieces laid many times), `wear_retouch.py` + `mends/<id>.py` (what a tale forbids, put right on the
+  picture), `last_build.py` (the mesh a creature's painter numbers its parts by, read back from the shipped model where the build's own is not at hand), `wear_plain.py` + `wear_swatch.py` (bodies built in code, in matter from the originals), and what a creature tells them, `creatures/<id>_wear.py`. The people's: `tools/people/dress.py`, `mend.py`; the investigator's: `tools/player/body/dressed.py` (`mottle.py`: the noise his grime and his mud go by).
+  `tests/modelSheet.test.ts`, `tests/pictures.ts` (every picture there, at its size, and none unworn: `creatureModels`, `figureModels`), `tests/picturesAhead.test.ts` (which pictures are sent for before they are seen), `tests/pictureOpen.test.ts` (how long one is waited for), `tests/stillWhileRead.test.ts` + `renderStill.ts` (a menu's picture stays while the next is read), a closed stump in `modelGore`, the demo's in `tests/demo/art.test.ts`.

@@ -1,7 +1,7 @@
 # 82. Nyarlathotep
 
 [Phase 20 attack review](../CREATURE_REVIEWS.md#82-nyarlathotep) · `nyarlathotep`, `nyarlathotep#eldritch` · horror ·
-design for review
+built (Phase 20e)
 
 He is the one of them that has faces, and he has them from three tales. In [The
 Dream-Quest](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx), down a “wide lane” between two columns of
@@ -94,10 +94,10 @@ which he was “a kind of itinerant showman or lecturer” (his letter of 1921 t
 
 ## Page and paint
 
-Two 1024 px pages, one for each file, and 17,000 / 8,200 / 3,500 triangles each. *The Pharaoh:* skin dark warm brown
+Both wear the pictures their pieces were generated with (the last section). *The Pharaoh:* skin dark warm brown
 with a sheen on it; linen nearly white, so that the shader may split the light over its pleats; gold that is lit from
-inside, soft, never white. *The last form:* the same linen gone grey and wet; hands of every age, dark, all with one
-finger too many or one too few; the hollow black, with a rim of what the face was. No red, no teeth, no eyes.
+inside, soft, never white. *The last form:* linen gone grey and wet; hands dark, all of the one brown skin and all with one
+finger too many or one too few; the hollow black, with a rim of torn cloth. No red, no teeth, no eyes.
 
 ## Reference synthesis (2026-12-23)
 
@@ -216,7 +216,7 @@ three levels, one page of 1024 px, 93 bones, 38 clips, 3.2 MB. **The Crawling Ch
 painted and moved in this repository. The screen in his robe, the wind in the hollow and the three burning lobes are drawn in code.
 
 - **Their colours are the ones Tripo made them with**, their light and dark left in. Two things are the tale's against Tripo: the pshent, which came white and red, is gold; and
-  the last form's linen, the Pharaoh's own, is grey and wet: set darker, its folds and its ridges further apart than in the dry cloth.
+  the last form's linen, the Pharaoh's own, is grey and wet: set darker, its folds and its ridges further apart than in the dry cloth. (Overtaken: since 2026-12-28 it has the grey its robe was made in.)
 - **"Gay with prismatic robes"**: the linen is near white, and what falls on it is split over its seven broad pleats by where you stand (`src/render/shaders/prism.ts`), from a dull
   red to blue. It is light, not dye. A tenth of it is left in the last form's.
 - **His crown lights the floor** and the decoys' do not (`src/render/pharaohLights.ts`). The place is paved in black stone, on which a lantern's own light is hardly seen, so it is
@@ -226,7 +226,7 @@ painted and moved in this repository. The screen in his robe, the wind in the ho
 - **At three tenths** (210 frames, both bodies on the same frames, `nyarlathotep_beats.py`): he looks at where he was struck and at you, lets go of his instrument, which stays on the
   air, takes the crown in both hands, and the face comes away with it. The robe is empty; something fills it, grey goes over the white, and as the crown goes out the face is in the
   second body's hand, where the first held it. It holds it up, puts it away inside itself, stands to its height, and howls.
-- **The last form** stoops, and its robe drags on some forty fingers. Six of its ten arms bear on the floor by turns. No two of the hands are of one shade. It strikes with them: a rake by three, a clutch, a
+- **The last form** stoops, and its robe drags on some forty fingers. Six of its ten arms bear on the floor by turns. The hands are of four shades of one brown. It strikes with them: a rake by three, a clutch, a
   fist made of four. What it has in place of a head is a hole, with a slow black wind going round in it; in the maw three lobes of fire open far down in it, once.
 - **What it takes from the horrors slain last** is struck with those same clips (`src/data/borrowedBlows.ts`).
 - **He comes** down the lane between the giants with his instruments put together in his hands, and **he falls** smiling: he steps into his shadow, and it goes off in black threads.
@@ -246,3 +246,43 @@ Of its 7 blows (each phase's taken apart), 3 were quicker than a body of 4.2 m c
 `nyar_maw_burst` lands on frame 43 (was 26), `nyar_fist` lands on frame 64 (was 48), `nyar_grip` lands on frame 40 (was 36).
 
 Heard: the howl, the slap of the great hands, the crowd in his maw, and the ground under his fist.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`nyarlathotep_body`, `nyarlathotep_head_640` (640 px),
+`nyarlathotep_crown_1152` (1152 px), `nyarlathotep_instr_704` (704 px), `nyarlathotep_arm_512` (512 px); 2048 px a side where nothing else is said), on one
+sheet of 2048 × 3712: 820 texels to the metre where the baked page had 283. The triangles that no cut could put right, 16 % of its surface, wear a picture
+sampled anew from the originals' own colours (`nyarlathotep_laid.jpg`). Cut along the pictures' islands, its three levels have 34,431 / 12,563 / 5,288
+triangles (they had 16,960 / 7,787 / 3,218); shape, bones, clips and hurt shapes are as they were. The file is 3,559 kB (was 2,604). What no generator made of
+it, 1 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/nyarlathotep.py`): “crowned with a golden pshent that glowed with inherent light” (The Dream-Quest of
+Unknown Kadath). It was made as the painted reliefs have it, the crown of the north red, faded to rose behind, and that of the south white: all of it is gold,
+as the band already was. White is lighter than gold can be. Swart to the finger ends: his face is a warm brown, and the arm had come redder, with a cold rose
+sheen down it that by the moon was a white man's skin. It has the face's brown, and its sheen the same brown in the light. The last form's hands are “dark,
+all of the one brown skin” (its sheet), so each is darker than the Pharaoh's own (by the lantern his would be rose on a thing so near), and no two that are
+side by side of one shade: brown, darker, lighter, and an old man's, dull and spotted.
+
+`nyarlathotep_eldritch` (its eldritch form) wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`nyarlathotep_robe2`,
+`nyarlathotep_head_192` (192 px), `nyarlathotep_crown_384` (384 px); 2048 px a side where nothing else is said), on one sheet of 3968 × 2432: 275 texels to
+the metre where the baked page had 110. The pieces laid on it many times, and the triangles that no cut could put right, 42 % of its surface, wear a picture
+sampled anew from the originals' own colours (`nyarlathotep_eldritch_laid.jpg`). Cut along the pictures' islands, its three levels have 32,639 / 15,017 /
+7,526 triangles (they had 16,068 / 7,579 / 3,401); shape, bones, clips and hurt shapes are as they were. The file is 3,528 kB (was 3,082). Put right on the
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/nyarlathotep.py`): “linen gone grey and wet” (its sheet): it came a
+dry light grey, and in the game stood as white as the Pharaoh's own. Soaked, a cloth's folds are black and its ridges glint: the two are drawn apart about a
+darker middle, the highest lights left where they were; and it is the darkest where it drags. “crowned with a golden pshent that glowed with inherent light”
+(The Dream-Quest of Unknown Kadath). It was made as the painted reliefs have it, the crown of the north red, faded to rose behind, and that of the south
+white: all of it is gold, as the band already was. White is lighter than gold can be.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+On the Pharaoh the painter has only the light in the glass of the instrument he carries: the filaments no generator made. The crown's light is no longer painted:
+the picture's own gold is lit, the more the lighter it is and more toward its top (`glowing` in `nyarlathotep_wear.py`). His eyes have no light; the "languid
+sparkle" in them is the picture's.
+
+His hands came redder than his face, with a cold rose sheen: since 2027-01-02 they have the face's brown (`_arm`).
+
+On the last form nothing is painted and nothing is lit: the crown it holds is out. Since 2027-01-02 its linen is "gone grey and wet" on the picture itself (it had
+stood as white as the Pharaoh's), its folds black, its ridges glinting, darkest where it drags. Its ten arms and the fingers at the hem are laid anew from the one
+arm, in four shades of the one brown skin (`COPIES`; `nyarlathotep_eldritch_wear.py` says which hand has which): each darker than his own: brown, darker,
+a woman's and a child's lighter, an old man's dull and spotted. The skin of his face along the rim of the hollow, which the old page had, is not laid again: the rim is torn cloth.

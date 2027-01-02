@@ -5,6 +5,9 @@ the back and the shoulders, the filth on the limbs, the slack old face with its 
 green, laid over the whole of it before, is off it. The light painted into it is evened and its highlights are held (its back burned white by moon and
 lantern). Put right: Tripo's skin was a living pink over the rump, and goes part of the way to a pale that has seen no day; the soles and the palms it goes
 on are dark with the pens' filth ("wallowing in filth"). Nothing keeps its own light.
+
+Since 2026-12-28 it wears the generator's own picture (wear.py) as it came, and of this page nothing is seen: it is only what build.py lays on the
+undressed model, and wear.py takes off again. So the evened light, the paler skin and the filth on soles and palms are off it.
 """
 
 from __future__ import annotations

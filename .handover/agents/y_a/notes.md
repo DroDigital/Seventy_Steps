@@ -1,0 +1,15 @@
+- yig: nothing changed but dressed anew (in place in worn + textures, 514 s). black_laid 309 -> 111 cm2, 91 -> 22 triangles; no black speck to be seen about the shoulders (yig1.png, yig1c.png, yig2.png). Game photo: pending.
+- zkauba clock: mends/zkauba.py `_clock` written (flanks, top, foot to the front's dark wood). Before in the game: ck0.png (my clock.mjs: MODELS=worn slot.sh node clock.mjs <out> 5175 moon,lantern arena front,q34,left,right zkauba). Dressing of both pending (chain.sh).
+- yekubian: mends/yekubian.py `_face`, HANDMADE cilia in yekubian_wear.py. Dressing pending.
+- yig: photographed 08:31, looked at: no specks; better than old; lantern tops a little under (p99 184 : 199), belly gold, all fine. DONE.
+- yekubian: dressed and in place; unlit good (yk4.png). Photograph pending.
+- zkauba, zkauba_eldritch: dressed and in place. Photos pending. yekubian: round 2 mend (lip ragged and duller, comb's foot plum, disc's light half evened); dressing again.
+--- mine: 09:0x mends/shoggoth_boss.py has the tentacle's lime turned to the eyes' green (both shoggoths): I dress both once more, you need not
+- clock: seen in the game before|after: ck1.png. Good. Waiting for shoot_3 (yekubian zkauba zkauba:eldritch).
+--- leader, 09:30: seen in yekubian_game.png and unlit: the hide has gone lavender-white where the tale has a "gigantic pale-grey worm or centipede", and the four fore-arms are cream white beside it (two stuffs). Bring the hide to a pale grey (its blue and violet mostly out, its light and dark kept), and the arms to the same grey. The comb stays purple ("a curious purple comb"), a shade less saturated than now if it reads as violet light by moon. The orifice ring is still a bright violet by lantern: duller, wetter.
+--- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
+--- leader, 09:53: I mend the Yekubian's hide and arms to one pale grey myself now (mends/yekubian.py): leave that file and its dressing to me; go on with your other looks.
+- yekubian round 2 photographed (yt2.png): disc and throat good; comb's foot went neon on the lower back: COMB duller, lip a little darker; round 3 dressing.
+- yekubian round 3 in place (also takes the blue out of the hide: median 126,127,139 -> 128,127,130). Photo pending in shoot_4.log
+- yekubian round 3 photographed & judged: good (yt3.png, packs/yekubian_game.png). DONE.
+- zkauba, eldritch: done. zkauba photographed (packs/zkauba_game.png), clock in step ck1.png; eldritch's standing _game.png not taken anew (queue), his clip photographed by moon.

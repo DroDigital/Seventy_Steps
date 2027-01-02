@@ -5,6 +5,10 @@ pale at the elbows, the wax the yellow-white of old candles, "large white mitten
 wrinkle, a little paler and scaled over the back and the outer arms, claws black and polished, the mouth under the snout a dull violet. The Silver
 Key tarnished, its signs in relief; the clock dark old wood with a face of worn gilt. Lit of themselves are a wet point in each eye,
 and, a little, the wax and the mittens (`PALLOR`): by a lantern alone, in the dark of his own court, there was no face to be seen.
+
+Since 2026-12-28 both wear the generator's own pictures (zkauba_wear.py, zkauba_eldritch_wear.py, mends/zkauba.py), and the light of the wax and the
+mittens is told there. Of these pages only the balls of his eyes are seen, each with its wet point; the rest is only what build.py lays on the
+undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -19,7 +23,7 @@ from zkauba_pieces import smooth
 COAT, WORN, DUST = _hex(0x35312f), _hex(0x6a6052), _hex(0x575047)
 TROUSER, SHOE = _hex(0x2e2b2f), _hex(0x1b1715)
 FELT, BAND = _hex(0x37353a), _hex(0x1a191c)
-WOOL, FRINGE = _hex(0x4a3b45), _hex(0x6a5a5a)
+WOOL, FRINGE = _hex(0x23252f), _hex(0x343743)  # (the navy of the generator's muffler, which it is seen beside)
 WAX, WARM, SMOKE = _hex(0x94865a), _hex(0x7c623d), _hex(0x453c27)
 MITTEN, SOILED = _hex(0x85806f), _hex(0x575146)
 NIGHT, EYE, GLINT = _hex(0x0b0a0c), _hex(0x060507), _hex(0xcfd6e8)

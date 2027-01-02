@@ -1,6 +1,6 @@
 # 50. Ghast
 
-[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `ghast` · lesser · `pack_hunter` · design for review
+[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `ghast` · lesser · `pack_hunter` · built (Phase 16a)
 
 In [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx) “something about the size of
 a small horse hopped out into the grey twilight”: “that scabrous and unwholesome beast, whose face is so curiously human despite
@@ -9,9 +9,9 @@ kangaroos”, and fight the gug “nipping and tearing with their muzzles, and m
 
 | The tale says | The sprite says | The model does |
 |---|---|---|
-| Small-horse size, scabrous, a face curiously human with no nose or forehead, two yellowish-red eyes | Pale bone-white quadruped on long legs, large flaps at the haunches, hooves, a rounded noseless face. Frames 263, 288, 278, 288m, 274, 275. | Keep the pale scabrous hide and the hooves. A low brow straight into the scalp, no nose, a wide lipped muzzle and two small yellowish-red eyes, unlit. |
+| Small-horse size, scabrous, a face curiously human with no nose or forehead, two yellowish-red eyes | Pale bone-white quadruped on long legs, large flaps at the haunches, hooves, a rounded noseless face. Frames 263, 288, 278, 288m, 274, 275. | Keep the pale scabrous hide and the hooves. A low brow straight into the scalp, no nose, a wide lipped muzzle and two small yellowish-red eyes, which burn in the gloom since 2027-01-01 (docs/EYES.md). |
 | Long hind legs, hops like a kangaroo, hard pointed hooves | Stands on four legs; the attack frames rear | Long digitigrade hind legs carry the weight; short forelegs with pointed hooves reach and maul. The body rides forward of the hips. |
-| Coughing gutturals; they die in the light | — | The throat pumps on each cough. Light is the existing weakness; no added glow. |
+| Coughing gutturals; they die in the light | — | The throat pumps on each cough. Light is the existing weakness; no glow but the eyes'. |
 
 ## Body and motion
 
@@ -61,7 +61,8 @@ cough as a cry on the mind follows the tale’s “coughing gutturals” and the
 ## Page and paint
 
 On the 256 px page give the face its own strip so the missing nose and brow read as smooth skin, not shadow. Paint the hide
-scabrous in two near greys, warmer on the hind legs. The hooves are darker horn, the inside of the muzzle dull red.
+scabrous in two near greys, warmer on the hind legs. The hooves are darker horn, the inside of the muzzle dull red. (So it was first painted; what it wears
+today: the last section.)
 
 Draft Tripo prompt for the ghast
 
@@ -114,7 +115,24 @@ Negative prompt: `tail, dinosaur, lizard, reptile, crocodile, raptor, spikes, sp
 - [ghast_fling.png](ghast_fling.png) (drawn by `check.py --clip ghast_fling`, not the game: frames 12, 27, 38, 46, 52 and 80,
   from the side and the quarter; the game's clip shots crashed on a shared machine)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`ghast`, 2048 px a side), on one sheet of 2048 × 2120: 1529 texels to
+the metre where the baked page had 177. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the original's own
+colours (`ghast_laid.jpg`). Cut along the picture's islands, its three levels have 9,963 / 3,604 / 1,608 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 726 kB (was 385). Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/ghast.py`).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of it is painted by its painter any more: the hide is the generator's own pale grey, the hind hooves its own black and the eyes its own red. The light
+in the eyes is the game's (docs/EYES.md), not the picture's. Two places are put right since 2027-01-02: the picture had two nostrils where the tale has no nose,
+and the forehooves were painted finger by finger; they are one black horn now, paler toward the wrist.
+
+Seen and left: the forehooves were modelled cleft to the wrist, with a spur behind like a thumb, and no picture can close that.

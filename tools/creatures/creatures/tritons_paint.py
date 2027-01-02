@@ -12,6 +12,9 @@ lip. No colour is chosen here. What is done to them:
 
 A texel is over a centimetre, so each reads the mean of the few places about it; on the tail it reads the place alone, or the scales would melt into
 one blue. His eyes, two texels each, are drawn where Tripo has them, in its own three tones of them.
+
+Since 2026-12-28 they wear the generator's own pictures (tritons_wear.py, mends/tritons.py), and of this page nothing is seen: it is only what build.py
+lays on the undressed model, and wear.py takes off again. The scales over the hip are the mend's since 2027-01-02.
 """
 
 from __future__ import annotations

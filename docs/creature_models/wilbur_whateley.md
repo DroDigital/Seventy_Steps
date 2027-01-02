@@ -59,12 +59,14 @@ the air told me at Sabbat"; "I can see it a little when I make the Voorish sign 
 | his head and face | "very man-like hands and head, and the goatish, chinless face"; "firm ... nose", "large, dark, almost Latin eyes", "thick lips, large-pored, yellowish skin, coarse crinkly hair, and oddly elongated ears", "bearded" | "a goat-like head" | **a gaunt, chinless, yellowish, bearded human-like face** with dark eyes, thick lips, coarse dark crinkly hair and long ears—ugly and animalistic, **never** a literal goat's head |
 | his hands | "very man-like hands" | `limbs: 2` | long, bony, yellowish man-like hands reaching out from shabby sleeves |
 | his clothes | "complete and tightly buttoned attire"; "shabby, dirty" | "a long red-brown coat ... thin legs and writhing tentacles on his torso" (`palette: 'rust'`) | shabby, dirty, loose rust-brown New England farm overcoat, waistcoat and dark trousers: **buttoned tight in phase 1**, **burst open down the front in phase 2** when the feelers lash out |
-| beneath the clothes (phase 2) | reticulated crocodilian chest; yellow-and-black piebald snake-like back; coarse black fur below the waist; a score of greenish-grey abdominal tentacles with red sucking mouths; two hip-eyes in pinkish ciliated orbits; purple-ringed tail-trunk ("many evidences of being an undeveloped mouth or throat"); saurian black-furred legs with ridgy-veined pads | "writhing tentacles on his torso" (`tentacles: 8`) | exposed when the coat bursts open in phase 2: crocodilian chest, piebald torn-back glimpses, coarse black fur, **ten** greenish-grey red-mouthed abdominal tentacles (standing in for a score within 128 bones), both pink-rimmed hip-eyes, purple-ringed tail-trunk behind, thick saurian lower legs |
+| beneath the clothes (phase 2) | reticulated crocodilian chest; yellow-and-black piebald snake-like back; coarse black fur below the waist; a score of greenish-grey abdominal tentacles with red sucking mouths; two hip-eyes in pinkish ciliated orbits; purple-ringed tail-trunk ("many evidences of being an undeveloped mouth or throat"); saurian black-furred legs with ridgy-veined pads | "writhing tentacles on his torso" (`tentacles: 8`) | exposed when the coat bursts open in phase 2: crocodilian chest, piebald torn-back glimpses, coarse black fur, **twenty** greenish-grey red-mouthed abdominal tentacles (ten that strike, ten lesser led by them: Rework, below), both pink-rimmed hip-eyes, purple-ringed tail-trunk behind, thick saurian lower legs |
 | his blood | "foetid greenish-yellow ichor" | `gore.ts`: `S('yellow')` | kept; fits the tale |
 | his book | Dr. Dee's defective *Necronomicon* | `shotForms.ts`: `'page'` | a worn leather-bound folio carried in his left hand |
 | his field note | (the game's words) "Wilbur Whateley came to his growth in a year and a half, stood seven feet tall at ten, and read the Necronomicon aloud in the barn in his grandfather's voice. He is not entirely his mother's son." | | **reported**: in the tale he was 6'9" at twelve, over 7 ft at fourteen and almost 9 ft at fifteen-and-a-half; and his voice was his own "heavy bass voice", not his grandfather's |
 
 ## Sheet
+
+(As planned on paper. What was built of it: How it was made and Rework, below; his triangles and what he wears: the last section.)
 
 **Size and capsule** (`data/bodies.ts`, unchanged): `giant` (`[0.95, 0.2]`) at a sprite scale of 3.2: **3.04 m tall, 0.64 m in
 radius**. Stooped forward in his gorilla-like lope, he stands about 2.75 m tall ("almost nine feet tall"), fitting cleanly inside the
@@ -219,7 +221,8 @@ generations of the four allowed.
    trunk grey between purple rings, its end a dark lipped throat; the book old dark leather, worn paler at the edges. No glow anywhere.
    (2026-12-13, to read at the game's distance: the feelers a greener grey, the trunk a sickly greyish-white between deeper purple
    rings, the scutes 8.5 cm with darker grooves, the piebald patches 20 cm, brighter and blacker, and the hip eyes half again larger,
-   set in a dark rim.) **As he breathes** the feelers' green deepens and the trunk between its rings goes yellowish and back to
+   set in a dark rim.) (Since 2026-12-28 the page is not worn: of all this the painter still lays only what is under the coat, the hip eyes and
+   the book; the last section.) **As he breathes** the feelers' green deepens and the trunk between its rings goes yellowish and back to
    greyish-white, as the tale has it: in the skin shader (`BREATH`, `data/creatureFx.ts`), 0.6 breaths a second, his idle's pace.
 6. **His face made goatish** (`_goatish`, 2026-12-13, on Tripo's body before it is made whole): each ear drawn out to its side, a
    little down and back, as a goat's (to about 0.38 m from the middle of his face, the hair above left alone), and the chin drawn back
@@ -337,7 +340,7 @@ formulas, and everything under the clothes as the library saw it. It gives no mo
     hand, whatever a clip bends them to); tucked under his arm where it was. Painted as a book: the
     yellowed edges of its pages between the boards on three sides, a banded spine, a tooled frame on each board.
 11. **His colouring** beyond the tale's words: Tripo's rust-brown coat kept, dirt on the cloth, the sallow skin pulled toward the tale's
-    yellowish, the dark crinkly hair, the dark eyes, the lip line; the feelers' greenish grey paler on their inner side; the trunk grey
+    yellowish, the dark crinkly hair, the dark eyes; the feelers' greenish grey paler on their inner side; the trunk grey
     between its purple rings.
 12. **His evade**: a long low bound, both feet off the ground (the game carries him 3.2 m).
 13. **How he dies**: his left hand clutched to his chest as he sinks and goes over (the tale finds him already fallen), and the feelers
@@ -402,8 +405,8 @@ the floor before him. No limb goes visibly through his body in any strip, his de
   (his hand's is fitted from the skin it weighs, not the hand's true shape); the self-hit pass on the skin stays the check.
 - **The feelers' reach**: lashed to 66 degrees either side, splayed to 70 in the roar and the burst, and to 30 in the draw (Blow
   changes 5); the game's arcs and spheres are unchanged, so a feeler's end lies inside each sphere (check.py) but not to its edge.
-- **The feelers' colour**: at the game's distance they read pale grey with red ends, not the tale's greenish grey; the hip eyes, the
-  crocodile hide and the piebald back are on the page but too small to be seen there.
+- **The feelers' colour** (the page of 2026-12-13): at the game's distance they read pale grey with red ends, not the tale's greenish grey;
+  the hip eyes, the crocodile hide and the piebald back were on the page but too small to be seen there. What they wear now: the last section.
 - **The book**: still a box (no boards or pages made in the mesh; they are painted on it), so near it reads as a box painted as a book.
   Tucked, it is where it was, fixed to his chest under his arm, and his arm and chest pass into it as the arm swings (to its middle;
   the self-hit pass does not measure them, the book's neighbours). Places that kept it out were tried (riding his upper arm; lower and
@@ -467,7 +470,7 @@ pale claws. Brought unrigged: `tripo_body.py wilbur_whateley_leg <plain.glb> --a
    straightened on its own line, its curl cut away, and laid along each chain at the chain's girth, turned about its line by its
    own twist and mirrored on every other, its root sunk 14 cm into him, its mouth carried whole at the end; the trunk's mouth a
    third larger, its throat. Its colour is the tentacle's own, each a little lighter or darker than the next, the lesser paler, the
-   trunk ringed purple down to its throat.
+   trunk ringed purple down to its throat. (Since 2026-12-28 all twenty wear the one colour the tentacle came with.)
 3. **The saurian legs** (`wilbur_whateley_beast.py`). The Tripo leg, remeshed on 1 cm voxels (its fur was thin blades) and
    lightened, is fitted over each trouser leg: its column laid along the line from above his hip through his knee to his ankle,
    its distance from the line set at each height and angle so its fur lies just outside the trousers, and held 1.2 cm within the
@@ -507,7 +510,7 @@ jump (seams.py). The feelers and the trunk are `LOOSE_PARTS` (the author: their 
 where they pass in, up to 8 cm on a few clips, and no fault; every other pair holds the gate. Hurt shapes: 155 capsules, 23 clips.
 Two warnings stay as they were: the run's loop does not quite close, and the death's right hand comes 1.9 cm short of its reach.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
@@ -519,3 +522,34 @@ Of its 10 blows (each phase's taken apart), 1 were quicker than a body of 3 m ca
 `wilbur_sabbat` lands on frame 45 (was 40).
 
 Heard: the coat straining over what it hides, the feelers spilling out, and heavy boots; his fall when he dies.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`wilbur_whateley`, `wilbur_whateley_trunk_640` (640 px); 2048 px
+a side where nothing else is said), on one sheet of 2688 × 3544: 360 texels to the metre where the baked page had 97. The pieces laid on it many times, and
+the triangles that no cut could put right, 45 % of its surface, wear a picture sampled anew from the originals' own colours (`wilbur_whateley_laid.jpg`). Cut
+along the pictures' islands, its three levels have 31,295 / 14,002 / 6,602 triangles (they had 20,000 / 8,999 / 4,000); shape, bones, clips and hurt shapes
+are as they were. The file is 4,171 kB (was 3,904). What no generator made of it, 8 % of its surface, is painted by its painter, at the new grain and in the
+colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/wilbur_whateley.py`):
+“large-pored, yellowish skin, coarse crinkly hair”, and “large, dark, almost Latin eyes”: his face, his ears and his hands turned sallow, as light as they
+came and the lights on brow, nose, cheekbones and knuckles stronger, for by the moon's blue light yellow is a dull colour; the crinkled hair of the back of
+his head brought over his scalp to the brow; the eyes dark from lid to lid, their wet glints kept. “a kind of trunk or feeler with purple annular markings”:
+the rings go round it as its own wrinkles do, and what is wet on it stays wet. “Below the waist, though, it was the worst; for here all human resemblance left
+off and sheer phantasy began. The skin was thickly covered with coarse black fur”: it came a slate blue. It is black, and only the tips of its locks catch the
+light.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What his painter does now is only what no generator made: the skin under his coat, the eyes on his hips and the book. The under-skin is matter from
+originals, laid in laps (`wear_swatch.py`): on his chest the net of scales of the serpent man's thigh, grown to his size and toned a dull olive grey; over
+his back the lesser scales from beside that body's spine, in patches of yellow and black; below the waist the fur of his own legs, brought to black. About
+each hip eye wet pink flesh runs out in creases into the hide. The face, the hair, the coat, the legs and the feelers he also knows how to paint lie under
+the generator's pictures and are not seen: a change to those goes into the mend.
+
+The trunk wears a copy of the tentacle's picture with the rings on it, the feelers the tentacle's as it came, all of one grey-green. The breath (`BREATH`)
+still runs over both: it tells the rings from what lies between them by their colour, so rings dyed otherwise would need it looked at again. Nothing on him
+is lit, and he has no line in `src/data/eyeLights.ts`: the tale gives his eyes no light.
+
+Seen and left: in his second phase the chest reads as grey-green hide behind the flung coat and does not stand out, and the yellow on his back is the
+tale's piebald.

@@ -44,9 +44,9 @@ where it has a jaw, and a tiny hand of two fingers and a thumb at each paw and f
 as the rat's. Anchors besides the eyes and muzzle: `mouth` (between the fangs, what bites), the four hands. Its gait cycles are capped
 at the rats' 6 a second (`CADENCE`).
 
-**Its page** (512 px, painted in code, `brown_jenkin_paint.py`): the brown coat streaked and clumped, the spine darker, the belly
-greyer, grimed low; the face and the hands bare and grey, creased; the tail a dull ringed flesh, darker to its tip; the fangs
-yellowish-white; the eyes dark, lit of nothing. The coat brought to the frames' own mean. Nothing keeps its own light.
+**Its page** (painted by `brown_jenkin_paint.py`; its matter is told in the last section): the brown coat streaked and clumped, the spine darker, the belly
+paler, grimed low; the face bare and grey, creased, the hands bare and much paler; the tail a dull ringed flesh, darker to its tip; the fangs
+yellowish-white; the eyes dark, lit of nothing. Nothing keeps its own light but the fangs (since 2026-12-28).
 
 **The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 14,000 / 6,800 / 3,000 triangles; the tail and the four fangs
 are 64 of the first, made by hand.
@@ -118,7 +118,7 @@ draws in:
 
 ![the killing blow](brown_jenkin_kill.png)
 
-Its page (512 px, painted in code):
+Its page as it was first painted (512 px, in code):
 
 ![its page](brown_jenkin_page.png)
 
@@ -135,3 +135,18 @@ long, every point lies within the 8 cm sought of most of its faces. It stands 0.
 
 Whether a rat-sized body reads at all at 10 m in a dark garret: it is meant to be hard to see, as the tale's is, and its titter and
 the rats about it tell where it is. The tiny hands at that size by eye.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It has a body built in code, so there is no generator's picture of it. Its painter lays matter cut from the pictures of other creatures over it
+(`tools/creatures/wear_swatch.py`), as fine as its page was and in full colour, where that had a palette: `brown_jenkin_painted.jpg`, 1024 px a side.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What the matter is (`brown_jenkin_paint.py`): the coat is from the flank of one of Ulthar's cats, brown, darker down the spine; the man's face is Charles Le
+Sorcier's, gone grey and dull, with the coat's own hair hanging under it for the beard; his brow's skin is on the four tiny hands, and a zoog's warted tail on
+the naked one. The hands are far paler than the coat, or they are lost in it. The fangs "glistened shockingly": they are lit (`GLISTEN`), before a darkened mouth
+and beard, and because they are thinner than a dot of the game's picture each upper one is painted once more, broader and longer, on the lip and the beard right
+behind it (`stroke`). The eyes are dark, and `src/data/eyeLights.ts` has no line for them. Seen and left: as it stands at rest the hind feet are a little
+parted from the legs; that is the body's, and older than this picture.

@@ -6,6 +6,9 @@ flat in lilith.py). Her phosphorescence ("the leprous limbs of phosphorescent Li
 a faint cold green-white over all her skin, strongest at the joints and at the scabs, in the Void Green the palette allows an anomaly
 (render/palette.ts); not the red of her feet, nor the eyes and the mouth. Her horns and wings (lilith_parts.py) are painted from their own
 textures, brought to her skin's colours so that they read as grown from her (`_as_skin`), and glow as her skin does.
+
+Since 2026-12-28 she wears the generator's own pictures (lilith_wear.py, mends/lilith.py), and of this page her light is laid on them:
+where it is faint their colours stay, and only at the joints and the scabs are this painter's seen.
 """
 
 from __future__ import annotations

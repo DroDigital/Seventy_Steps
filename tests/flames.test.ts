@@ -239,8 +239,8 @@ describe('what a fire gives off', () => {
     const particles: Particles = { spawn: (p) => void (p.glow && at.push(now)), update: () => undefined };
     const lights = createWorldLights();
     lights.add(1, [{ x: 2, y: 1, z: 0, kind: 'fire' }]);
+    const random = vi.spyOn(Math, 'random').mockImplementation(((state) => () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; })(7)); // (before the fire takes hold of it)
     const life = createFireLife(particles, lights);
-    const random = vi.spyOn(Math, 'random').mockImplementation(((state) => () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; })(7));
     let now = 0;
     for (; now <= 60; now += 1 / 30) life.update(new THREE.Vector3(0, 1.5, 0), now);
     random.mockRestore();

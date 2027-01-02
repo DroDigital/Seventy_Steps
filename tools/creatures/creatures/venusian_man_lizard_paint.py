@@ -9,6 +9,10 @@ painted on the hips. No part of it glows.
 
 A texel here is near two centimetres, wider than the paint's own specks, so the body's colour is the mean of the few places about it. By
 moon the game lays its own blue over all of it: the greens have little blue in them, and the pale side is held well under white.
+
+Since 2026-12-28 it wears the generator's own pictures (venusian_man_lizard_wear.py), made one skin in mends/venusian_man_lizard.py,
+where the strap is too; its eyes are the great gold ones, lit a little. Of this page nothing is seen: it is only what build.py lays on
+the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

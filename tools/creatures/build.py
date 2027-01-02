@@ -357,6 +357,8 @@ def main():
     path = os.path.join(a.out, f'{mod.ID}.s7m')
     open(path, 'wb').write(data)
     log(f'{path}: {len(data)} bytes ({sum(l["tris"].shape[0] for l in lods)} triangles over {len(lods)} levels, {len(sk.names)} bones, {len(clips)} clips)')
+    if not a.grey and 'globes' not in meta:  # (a body of globes wears no picture: src/render/shaders/globes.ts)
+        log(f'it has only its small page on: python3 -I tools/creatures/wear.py {mod.ID} dresses it in its pictures, and hurt_bake.mjs comes after that')
     if a.module:
         open(os.path.join(work, 'model.ts'), 'w').write(s7m.as_module(data, 'MODEL'))
     json.dump({k: v for k, v in meta.items() if k not in ('lods', 'pages', 'clips')}, open(os.path.join(work, 'meta.json'), 'w'), indent=1)

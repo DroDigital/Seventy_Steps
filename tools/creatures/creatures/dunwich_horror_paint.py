@@ -4,6 +4,9 @@ again where it was laid (tripo_colours.py). The generator's painted light is eve
 are balanced to one grey (tripo_match.py), for the tale's thing is "all grey, with kinder blue or purple rings" and Tripo's egg came out sallow; its rings,
 its eyes, its mouths' flesh and the half face keep their own hues in it. Laid over that: the tar at its soles ("a kind o' tar-like stuff"), and a small wet
 light in each of the half face's red eyes.
+
+Since 2026-12-28 it wears the generator's own pictures (mends/dunwich_horror.py), which have the one grey and the rings. Of this page only the small light
+in each of the half face's eyes is seen, and no tar; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

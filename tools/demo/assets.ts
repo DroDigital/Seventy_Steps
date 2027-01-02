@@ -14,7 +14,8 @@
  *   - the baked 3D model of each creature the demo keeps that has one (public/creatures/models/<roster id>.s7m: docs/CREATURE_MODELS.md),
  *   - the models of the small lives that keep about the demo's realms (public/creatures/life: docs/FAUNA_MODELS.md),
  *     with its variants' and phases' own bodies (`<roster id>_eldritch`, `_boss`, `_phase<k>`: src/data/modelAssets.ts), and of no
- *     other: a model's file is named for the creature it is.
+ *     other: a model's file is named for the creature it is. And the pictures each of them wears, and each person the demo keeps (public/creatures/textures,
+ *     public/people/textures): their names stand in the model file's own head.
  *   - the bodies of the far land its realms and its sea show (public/far/<id>.s7f: docs/HORIZON.md), and the picture each of those wears.
  * Left out: every CREDITS.md (their texts name what the full game holds), the source indexes, the full atlases.
  * Paths are relative to the build's root, with forward slashes.
@@ -105,6 +106,14 @@ export function voiceClipsFor(lines: ReadonlySet<string>): Set<string> {
   return clips;
 }
 
+/** The pictures a shipped model wears (its sheet's pieces: src/render/models/modelSheet.ts), read out of the model file's own head. */
+function picturesOf(file: string): string[] {
+  const bytes = readFileSync(file);
+  const head = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(8, true); // (a model's bytes: `S7CM`, its version, its head's length, its head)
+  const { sheet } = JSON.parse(new TextDecoder().decode(bytes.subarray(12, 12 + head)));
+  return (sheet?.pieces ?? []).map((p: { texture: string }) => `${sheet.from ?? 'creatures'}/textures/${p.texture}.jpg`);
+}
+
 /** What the demo ships from the repository at `root`, given the strings its bundle holds (`literalsOf`, tools/demo/leak.ts). */
 export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const pub = join(root, 'public');
@@ -112,9 +121,14 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const all = JSON.parse(readFileSync(join(pub, 'voice', 'index.json'), 'utf8')) as string[];
   const clips = voiceClipsFor(lines);
   const voiceIndex = all.filter((clip) => clips.has(clip));
+  const bodies = [
+    ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    ...listed(join(pub, MODELS), /\.s7m$/).filter((f) => (KEEP.entities as readonly string[]).includes(assetOwner(f.slice(0, -4)))).map((f) => `${MODELS}/${f}`), // (a kept creature's own and its forms' own: src/data/modelAssets.ts)
+  ];
   const files = [
     ...FONTS,
-    ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    ...bodies,
+    ...new Set(bodies.flatMap((f) => picturesOf(join(pub, f)))),
     ...MOUNTS,
     LANTERN,
     ...EYES,
@@ -133,7 +147,6 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...new Set(listed(join(pub, 'far'), /\.s7f$/).filter((f) => FAR_KEPT.has(f.slice(0, -4))).flatMap((f) => [`far/${f}`, ...pictureOf(join(pub, 'far', f))])), // (what stands at the horizon and goes upon the sea of the realms it keeps: docs/HORIZON.md)
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),
     ...listed(join(art, 'allies'), /^(index\.json|allies-\d+\.png)$/).map((f) => `creatures/allies/${f}`),
-    ...listed(join(pub, MODELS), /\.s7m$/).filter((f) => (KEEP.entities as readonly string[]).includes(assetOwner(f.slice(0, -4)))).map((f) => `${MODELS}/${f}`), // (a kept creature's own and its forms' own: src/data/modelAssets.ts)
     ...Object.entries(LIFE_MODELS).filter(([id]) => livesThere(id)).flatMap(([, life]) => [life.still, life.wing, life.hung]).flatMap((id) => (id ? [`${LIVES}/${id}.s7m`] : [])),
   ];
   return { files, voiceIndex };
@@ -141,7 +154,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
 
 /** Where a shipped file is copied from (under the build's root). `voice/index.json` is written from the voice index, not copied. */
 export function sourceOf(root: string, file: string): string {
-  return file.startsWith('creatures/') && !file.startsWith(`${MODELS}/`) && !file.startsWith(`${LIVES}/`) ? join(root, ART_ROOT, file) : join(root, 'public', file);
+  return /^creatures\/(reviewed|allies)\//.test(file) ? join(root, ART_ROOT, file) : join(root, 'public', file);
 }
 
 /** Baked figure bodies present for this edition. The Trader always uses Morgan. */

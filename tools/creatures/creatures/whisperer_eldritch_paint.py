@@ -3,8 +3,11 @@ The Whisperer's second body: its page (the sheet: docs/creature_models/whisperer
 painted on the body it made from the sheet's words, found again on the baked mesh as made (whisperer_eldritch_body.made: the limbs
 set on twice more carry the first pair's own paint, so the three pairs are one make). Tripo baked its own light in, which is drawn in
 above the knee; the hollows are shaded (the head's knots and ropes deeper still, so the convolutions read from afar), the wings' skin
-is drawn a little toward a dusky rose and darkened ("great membranous wings"), and the whole is brought to one mean luma: a dull pink
+is drawn a little toward a dusky rose and darkened ("membraneous wings"), and the whole is brought to one mean luma: a dull pink
 mottled with mauve, the references' and the tale's "pinkish things". No light of its own, and never an eye.
+
+Since 2026-12-28 it wears the generator's own picture as it was made, and of this page nothing is seen: it is only what build.py lays
+on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

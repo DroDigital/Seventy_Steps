@@ -9,6 +9,7 @@ His left is +x, he faces +z; metres and degrees.
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 from math import cos, pi, sin
@@ -19,8 +20,15 @@ from hands_facing import facing, mirrored
 from rig import euler, qmul, qrot
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['serpent_man_eldritch']
-MOVES = GAME['moves']
+
+
+@functools.cache
+def moves():
+    """His blows as the game has them (export_data.mjs): asked for as they are made, for a dressing (wear.py) reads this file and not them."""
+    with open(os.path.join(os.path.dirname(HERE), 'build', 'game.json'), encoding='utf-8') as f:
+        return json.load(f)['serpent_man_eldritch']['moves']
+
+
 BEND = ('hips_rot', 'spine', 'chest', 'neck', 'nape', 'head')  # the trunk's own channels, from the cloth up
 EASY = np.array([14.0, 14.0, 12.0, 12.0, 12.0, 12.0])  # how readily each gives of its pitch, degrees
 TURN = (0.24, 0.24, 0.20, 0.14, 0.10, 0.08)  # how a turn to the side is shared up it

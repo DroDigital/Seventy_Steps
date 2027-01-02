@@ -6,7 +6,8 @@
  *
  * `FIGURE_LIT`: he and what he carries: the moon's, the sky's and the flames' light found at each pixel, and a glint on what is metal (a face's own, `aSplat`:
  * render/playerParts.ts). `FIGURE_FORM`: his body: which way each texel looks, its folds and seams and stitches with it, and its gloss, from the page of his forms
- * (tools/player/body/surface.py; render/playerBody.ts `formTexture`), which his bones have turned as they turn his skin.
+ * (tools/player/body/surface.py; render/playerBody.ts `formTexture`), which his bones have turned as they turn his skin. `FORM_APART` (2026-12-28): his colours are a picture on a layout
+ * of its own (tools/player/body/dressed.py), and each point says besides where it lies on that page.
  * `MOUNT_FORM` (2026-12-27): the horse and the wagon he drives stand in the same light and take it the same way; their page says how each texel leans
  * from its skin, along the page (render/mountPages.ts), and the page's own ways in the world are found from the pixels.
  */
@@ -21,6 +22,10 @@ export const PLAYER_SHADE_VERT = /* glsl */ `
 varying vec3 vFormX;
 varying vec3 vFormY;
 #endif
+#ifdef FORM_APART
+attribute vec2 aFormUv;
+varying vec2 vFormUv;
+#endif
 `;
 
 /** After \`skinBlend\` (shaders/figureSkin.ts), which leaves its turn in \`skinnedTurn\`. */
@@ -28,6 +33,9 @@ export const PLAYER_SHADE_PLACE = /* glsl */ `
 #ifdef FIGURE_FORM
   vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0) + cross(looseLeans, vec3(1.0, 0.0, 0.0))); // (and the cloth's own lean: shaders/looseCoat.ts)
   vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0) + cross(looseLeans, vec3(0.0, 1.0, 0.0)));
+#endif
+#ifdef FORM_APART
+  vFormUv = aFormUv;
 #endif
 `;
 
@@ -48,6 +56,9 @@ uniform vec3 uFlamePos; // his lantern's flame, where it swings (the light it th
 #ifdef FIGURE_FORM
 varying vec3 vFormX;
 varying vec3 vFormY;
+#endif
+#ifdef FORM_APART
+varying vec2 vFormUv;
 #endif
 #if defined(FIGURE_FORM) || defined(MOUNT_FORM)
 #define uForm uMap2 // a texel's way (rgb) and its gloss (a): it comes where the ground has its road's texture, which no body has (WebGL2 promises sixteen, and the shader declares as many)
@@ -70,7 +81,11 @@ float ownShare(vec3 n, vec3 p) {
 // Which way he faces at a texel, and how glossy he is there. Far off, where a texel is many of the page's, they disagree and the gloss spreads.
 vec3 figureForm(vec3 n, vec2 uv, vec2 gx, vec2 gy, out vec2 gloss) {
 #ifdef FIGURE_FORM
+#ifdef FORM_APART
+  vec4 form = textureGrad(uForm, vFormUv, dFdx(vFormUv), dFdy(vFormUv));
+#else
   vec4 form = textureGrad(uForm, uv, gx, gy);
+#endif
   vec3 way = form.xyz * 2.0 - 1.0;
   float agree = clamp(length(way), 0.05, 1.0);
   vec3 x = normalize(vFormX), y = normalize(vFormY);
@@ -110,7 +125,7 @@ vec3 mountMirror(vec3 tex, vec3 n, vec3 toEye, float gloss) {
 
 // What he carries shares one drawn pattern to a part, wood's or cloth's: what is lacquered or metal shows none of it.
 vec3 plainMetal(vec3 tex) {
-#if defined(FIGURE_FORM) || defined(MOUNT_FORM)
+#if defined(FORM_APART) || defined(FIGURE_FORM) || defined(MOUNT_FORM)
   return tex;
 #else
   return mix(tex, vec3(0.5), smoothstep(${N(PLAYER_LIGHT.plain[0])}, ${N(PLAYER_LIGHT.plain[1])}, vSplat));

@@ -63,7 +63,32 @@ describe('a model as a body that is struck and cut', () => {
       });
       for (const name of Object.keys(m.sever)) expect(m.parts.some((p) => p.name === name), `${id} severs ${name}`).toBe(true);
       if (bodies.has(id)) expect(Object.values(m.sever).includes('kill'), `${id} has something a killing cut may take, if its death lets a blade part it`).toBe(cuttable.has(id));
-      for (const lod of m.lods) for (let v = 0; v < lod.verts; v++) expect(lod.part[v]).toBeLessThan(m.parts.length);
+      for (const lod of m.lods) expect(lod.part.reduce((most, part) => Math.max(most, part), 0), `${id}: every vertex is of a part it has`).toBeLessThan(m.parts.length); // (asked once: the vertices are millions)
+    }
+  });
+
+  // 2026-12-28: a body dressed in its generator's own picture is cut anew along that picture's islands, and each new corner must be of the part its neighbours there are of:
+  // where they were not, what was cut away took its triangles with it, and the stump was a hole one looked through (docs/CREATURE_MODELS.md §6)
+  it('what is cut away leaves a closed stump: corners that meet in one place go with it, or stay, together, at every level', () => {
+    for (const [id, m] of bodies) {
+      const cuts = partJoints(m).flatMap((j) => (j.sever ? [new Set(j.below)] : []));
+      if (!cuts.length) continue;
+      const side = m.parts.map((_, p) => cuts.reduce((bits, cut, i) => (cut.has(p) ? bits + 2 ** i : bits), 0)); // which of the cuts would take each part
+      m.lods.forEach((lod, level) => {
+        const [low, high] = [[0, 1, 2], [0, 1, 2]].map((axes, end) => axes.map((a) => { let v = lod.pos[a]; for (let i = a; i < lod.pos.length; i += 3) v = end ? Math.max(v, lod.pos[i]) : Math.min(v, lod.pos[i]); return v; }));
+        const cell = high.map((v, a) => (2 ** 17 - 1) / Math.max(1e-6, v - low[a])); // (finer than the file's own two bytes to a place)
+        const met = new Map<number, number>();
+        let torn = 0;
+        for (let v = 0; v < lod.verts; v++) {
+          const [x, y, z] = [0, 1, 2].map((a) => Math.round((lod.pos[v * 3 + a] - low[a]) * cell[a]));
+          const place = (x * 2 ** 17 + y) * 2 ** 17 + z;
+          const with_ = side[lod.part[v]];
+          const first = met.get(place);
+          if (first === undefined) met.set(place, with_);
+          else if (first !== with_) torn++;
+        }
+        expect(torn / met.size, `${id}, level ${level}: ${torn} corners on the wrong side of a cut`).toBeLessThan(0.002);
+      });
     }
   });
 

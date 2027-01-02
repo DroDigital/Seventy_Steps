@@ -1,0 +1,5 @@
+source 0.2 s
+pass 0 mesh 5000 -> 12502 cut 0.6 placed 0.9 checked 0.3 s; colour off mean 0.0129 share over 0.1 0.0153 over 0.2 0.0048 to split 187
+pass 1 mesh 6024 -> 14191 cut 0.7 placed 0.8 checked 0.2 s; colour off mean 0.011 share over 0.1 0.0099 over 0.2 0.0014 to split 79
+pass 2 mesh 6484 -> 14922 cut 0.6 placed 0.6 checked 0.2 s; colour off mean 0.0107 share over 0.1 0.009 over 0.2 0.0014 to split 34
+pass 3 mesh 6688 -> 15233 cut 0.5 placed 0.6 checked 0.2 s; colour off mean 0.0106 share over 0.1 0.0091 over 0.2 0.0013 to split 32

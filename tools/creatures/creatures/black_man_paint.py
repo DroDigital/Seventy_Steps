@@ -4,6 +4,9 @@ The Black Man's page (docs/creature_models/black_man.md): the texture Tripo AI p
 weave of the robe. The light painted into it is evened and it is laid dark, but not so dark that the robe's folds and the face are lost. Put right for the
 tale's sake: Tripo's black is an olive one, and goes part of the way to a cold black ("a tall, lean man of dead black colouration", "some heavy black
 fabric"), the skin a shade under the robe, so that head and hands read against it. Nothing keeps its own light.
+
+Since 2026-12-28 he wears the generator's own picture (mends/black_man.py), and of this page nothing is seen: it is only what build.py lays on the
+undressed model, and wear.py takes off again. What makes its black a cold one is the mend, and the skin is no darker than the robe.
 """
 
 from __future__ import annotations

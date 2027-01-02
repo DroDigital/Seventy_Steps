@@ -236,7 +236,7 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     martense_stare: mine('martense_degenerate', 'eye', 'bloom', 'none'), // the stare: an eye swelling, silent
   },
   gnoph_keh: { // (2026-12-16, Phase 13a)
-    gnoph_gore: mine('gnoph_keh', 'jaws', 'snap', 'none'), // the snout horn and cannibal jaws lunging quick
+    gnoph_gore: mine('gnoph_keh', 'jaws', 'snap', 'none'), // the horn of its brow and cannibal jaws lunging quick
     gnoph_sweep: mine('gnoph_keh', 'rake', 'drag', 'frost'), // long upper arm raked wide off a bipedal rear
     gnoph_maul: mine('gnoph_keh', 'rake', 'snap', 'down'), // upper-left claw slash, shaggy hoar-fur shaken off
     gnoph_maul_2: mine('gnoph_keh', 'crescent', 'snap', 'none'), // middle rib-limb slashing back across

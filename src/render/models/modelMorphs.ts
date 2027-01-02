@@ -6,7 +6,7 @@
  * row's morph texel (a clip's `morph` tracks, modelPose.ts), before its bones carry the vertex (shaders/skin.ts). Pure: no Three.js.
  */
 
-import type { CreatureModel } from './modelFormat';
+import { numbers, type CreatureModel } from './modelFormat';
 
 /** Morphs at once: four texels of weights a row (one, four morphs, until 2026-12-12); the first four ride the vertex, the rest a texture
  * (`morphTexels`, shaders/skin.ts SKIN_MORPHS_MORE). */
@@ -48,7 +48,8 @@ export function morphOffsets(model: CreatureModel, lod: number): Float32Array[] 
     const out = new Float32Array(verts * 3);
     const l = m.lods[lod];
     if (!l || l.n === 0) return out;
-    const idx = new Uint16Array(model.slice(l.idx, l.n * 2));
+    const wide = verts < 65536 ? 2 : 4;
+    const idx = numbers(model.slice(l.idx, l.n * wide), 0, l.n, verts);
     const d = new Int16Array(model.slice(l.d, l.n * 6));
     const s = l.scale / 32767;
     for (let i = 0; i < l.n; i++) for (let c = 0; c < 3; c++) out[idx[i] * 3 + c] = d[i * 3 + c] * s;
@@ -57,7 +58,7 @@ export function morphOffsets(model: CreatureModel, lod: number): Float32Array[] 
 }
 
 /** The unit normal of each vertex of a mesh at `pos`, vertices at one place in the rest pose (a seam's) as one: three floats a vertex. */
-function normalsOf(pos: Float32Array, index: Uint16Array, one: Uint32Array): Float32Array {
+function normalsOf(pos: Float32Array, index: ArrayLike<number>, one: Uint32Array): Float32Array {
   const sum = new Float32Array(pos.length);
   for (let t = 0; t < index.length; t += 3) {
     const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3];

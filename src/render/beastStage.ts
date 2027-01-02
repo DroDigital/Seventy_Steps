@@ -28,6 +28,7 @@ import { formOf, isForm } from './models/formRibbons';
 import { adriftOf } from './models/modelAdrift';
 import type { CreatureModel } from './models/modelFormat';
 import { loadCreatureModels, loadedModel } from './models/modelLoad';
+import { sheetsOf } from './models/modelSheet';
 import { MODELS } from './models/modelSwitch';
 import { createModelViews, type ModelViews } from './models/modelViews';
 import { TONE_GLSL } from './shaders/tone';
@@ -110,6 +111,8 @@ interface Body {
   skin: Skin | null; // the points the eye is held by; a swarm has none, and goes by its volumes
   beyond: Frame[]; // how far past those it is seen, by the quarter it is seen from
   round: Float32Array | null; // the outermost of it in all of its idle (x, y, z and a radius each), once it has gone through that
+  shape: boolean; // it has been wanted for its outline alone, in which nothing of a picture is seen
+  undressed: boolean; // a still of it waits for the pictures it wears (models/modelSheet.ts)
 }
 
 /* The small world the models' drawing reads. */
@@ -305,7 +308,7 @@ function bodyOf(key: string): Body | null {
   const first = ID + bodies.size * 2;
   const b: Body = {
     key, def, variant, asset, held: { id: first, clock: 0 }, live: { id: first + 1, clock: 0 }, state: 'known', asked: 0, leaf: false, time: 0, seen: 0,
-    light: 1, black: 1, veiled: null, fine: false, shown: 1, astray: new Set(), flown: false, skin: null, beyond: [], round: null,
+    light: 1, black: 1, veiled: null, fine: false, shown: 1, astray: new Set(), flown: false, skin: null, beyond: [], round: null, shape: true, undressed: false,
   };
   bodies.set(key, b);
   return b;
@@ -315,9 +318,20 @@ function bodyOf(key: string): Body | null {
 let busy = false;
 let begun = 0; // when this frame's share of it began
 
-function ask(b: Body, leaf: boolean): void {
-  [b.asked, b.leaf] = [performance.now(), b.leaf || leaf];
+function ask(b: Body, leaf: boolean, shape: boolean): void {
+  [b.asked, b.leaf, b.shape] = [performance.now(), b.leaf || leaf, b.shape && shape];
   if (!busy) void makeAll();
+}
+
+/** Does something with the body on the stage, for its `shape` alone or not: then no picture that it wears is sent for (2026-12-28: a horror not yet met is measured, and seen, as an outline). */
+function seenAs<T>(shape: boolean, does: () => T): T {
+  const sheets = sheetsOf(showRenderer()!);
+  sheets.outline = shape;
+  try {
+    return does();
+  } finally {
+    sheets.outline = false;
+  }
 }
 
 /** Whether there is something of a body still to be made ready: for its page it goes once through its idle as well. */
@@ -358,7 +372,7 @@ async function make(b: Body): Promise<boolean> {
   if (!model) return false;
   await rest();
   const before = new Set(scene.children);
-  lay(b, b.held, 0);
+  seenAs(b.shape, () => lay(b, b.held, 0));
   const made = scene.children.filter((o) => !before.has(o)) as THREE.Mesh[];
   for (const o of made) {
     plainly(o.material as THREE.ShaderMaterial);
@@ -370,7 +384,7 @@ async function make(b: Body): Promise<boolean> {
   await Promise.all(programs);
   for (let i = 0; i < STAGE.settle; i++) {
     await rest();
-    lay(b, b.held, STAGE.step);
+    seenAs(b.shape, () => lay(b, b.held, STAGE.step));
   }
   return measure(b, r, model);
 }
@@ -381,7 +395,7 @@ async function goRound(b: Body): Promise<void> {
   let round: Float32Array = new Float32Array();
   for (let i = -STAGE.settle; i < steps; i++) { // (what hangs from it comes to hang first)
     await rest();
-    lay(b, b.live, STAGE.step);
+    seenAs(b.shape, () => lay(b, b.live, STAGE.step));
     if (i < 0 || i % STAGE.every) continue;
     const ends = endsOf(b, b.live);
     const all = new Float32Array(round.length + ends.length);
@@ -487,8 +501,7 @@ async function measure(b: Body, r: THREE.WebGLRenderer, model: CreatureModel): P
   let volumes: Float32Array = new Float32Array();
   let ends = volumes;
   const from = (side: number): void => look(STAGE.from + (side * Math.PI) / 2, pitchOf(model.height), 1);
-  for (let side = 0; side < 4; side++) {
-    await rest();
+  const seeFrom = (side: number): Seen | null => {
     lay(b, b.held, 0);
     from(side);
     volumes = capsuleEnds(views!.capsules(id)!);
@@ -499,6 +512,11 @@ async function measure(b: Body, r: THREE.WebGLRenderer, model: CreatureModel): P
       lightBy(b, coarse);
     }
     clear();
+    return found;
+  };
+  for (let side = 0; side < 4; side++) {
+    await rest();
+    const found = seenAs(b.shape, () => seeFrom(side));
     if (!found) break;
     seen.push(found);
     for (const i of unseen(volumes, found)) astray.add(i >> 1);
@@ -648,6 +666,7 @@ function keep(b: Body): void {
       if (!o.name.startsWith(`creature:${gone.asset}:`)) continue;
       o.geometry.dispose();
       for (const u of Object.values((o.material as THREE.ShaderMaterial).uniforms)) if (u.value instanceof THREE.DataTexture && u.value.name.startsWith('creature:')) u.value.dispose();
+      for (const page of (o.userData.pages ?? []) as THREE.Texture[]) page.dispose(); // (the small ones it wore till its sheet was whole)
     }
   }
 }
@@ -688,6 +707,7 @@ export interface Shot {
   readonly still?: boolean; // one moment of it, held
   readonly shape?: boolean; // for its outline alone: nothing about it, and what is only partly there (a vapour, a light) is there for it
   readonly small?: 'face' | 'whole'; // a still for a list, of which its page knows nothing: its head and shoulders, or all of it
+  readonly meanwhile?: () => void; // told where a still is drawn that has to be drawn again: it is there, in the small picture that stands in for its own
 }
 
 /** Draws a creature as its model, idling, into a canvas `w` by `h` of its pixels. False while it is being made ready, or where it has none (`modelled` says). */
@@ -695,7 +715,33 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
   const b = bodyOf(key);
   if (!b || b.state === 'none') return false;
   const figure = shot.still || shot.small ? b.held : b.live;
-  if (b.state !== 'ready' || (figure === b.live && !b.round)) return ask(b, !shot.small), false;
+  if (b.state !== 'ready' || (figure === b.live && !b.round)) return ask(b, !shot.small, !!shot.shape), false;
+  if (shot.small && b.undressed) return false; // (a list's still alone waits: the page of the same body goes on)
+  const sheets = sheetsOf(showRenderer()!);
+  sheets.reckon();
+  sheets.first = !shot.small; // (whom the page is about, before the faces of its list)
+  try {
+    seenAs(!!shot.shape, () => show(ctx, b, figure, w, h, shot));
+  } finally {
+    sheets.first = false;
+  }
+  keep(b);
+  if (!shot.small || !sheets.lacking) { // (a page shows the small picture meanwhile: one that is held still there is drawn till it wears its pictures, also where one could not be read just now)
+    if (!shot.still || !sheets.bare) return true;
+    shot.meanwhile?.();
+    return false;
+  }
+  ctx.clearRect(0, 0, w, h);
+  b.undressed = true; // (a still is drawn once: not in the small picture that stands in for its own)
+  void sheets.next().then(() => (b.undressed = false)); // (not when all of them are made: in a long list the next is begun before the last is whole)
+  return false;
+}
+
+/** When a still that was drawn last can be drawn anew in the whole of its pictures, one of which could not be read just now (models/modelSheet.ts); null where it was, or has none to wait for. */
+export const paintAnew = (): Promise<void> | null => sheetsOf(showRenderer()!).anew();
+
+/** Draws a body that is ready, `figure` of it, into the page's canvas. */
+function show(ctx: CanvasRenderingContext2D, b: Body, figure: Figure, w: number, h: number, shot: Shot): void {
   const middle = STAGE.from + (shot.turned ?? 0);
   let turn = middle;
   if (figure === b.live) {
@@ -718,8 +764,6 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
   if (!shot.shape) about(ctx, b, w, h, shot.small ? null : caps);
   else if (b.veiled) for (let i = 0; i < STAGE.solid; i++) ctx.drawImage(ctx.canvas, 0, 0);
   clear();
-  keep(b);
-  return true;
 }
 
 /** Takes this view of a body into the page's canvas. */

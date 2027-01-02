@@ -36,8 +36,8 @@ The leading head follows the paint. The note’s scent trail already describes p
 
 ## Page and paint
 
-Build the member in code. Use the same strip of the 256 px page along all four backs. Offset the pattern
-where the necks meet so the brown speckles break up at the edge of each snake. Put the widest pale scale
+The member is built in code and wears one picture, painted for it (the last section): all four snakes wear the same. Its brown
+speckles and blotches run on from scale to scale. Put the widest pale scale
 under the leading jaw. Stagger the resting ripples so the heads can be counted at the altar. In both lighter
 meshes keep the angle of the open jaw, sacrificing individual rattle segments first.
 
@@ -47,7 +47,7 @@ Built in code and drawn under `?models` and `?spawn=child_of_yig`: one young rat
 page, 11 bones, 11 clips) drawn four times as the swarm's knot (`MEMBERS`: four, the lead's head raised over the others).
 The same model serves both encounters (decided 4). It slides on its own S-curve (`walk`, `run`), the rattle buzzing only
 in the tell; `brood_prick` raises the lead head over the knot, the rattle stops, and it darts low (`child_of_yig.py`,
-`_clips`, `_paint`). Tan and brown blotches over a pale belly, the horn rings of the rattle, dark eyes. No part severs (a
+`_clips`, `_paint`). Tan and brown blotches over a pale belly, the horn rings of the rattle, dark eyes (painted anew on 2026-12-28: the last section). No part severs (a
 swarm). `check.py` is clean.
 
 **On the ground (2026-12-24).** Its slither had been written into the hips' place and not their turn, and it swam metres above and below
@@ -63,3 +63,16 @@ the ground (docs/DECISIONS.md, "The Children of Yig's heads on their necks").
 
 - [child_of_yig_turn_moon.png](child_of_yig_turn_moon.png): the brood at rest from six sides (2026-12-25, each head on its neck)
 - [child_of_yig_strike.png](child_of_yig_strike.png): the bite, `brood_prick`, on frames 1, 12, 18, 20, 24 and 34 (2026-12-25; its hit sphere is held by `check.py`)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It has a body built in code, so there is no generator's picture of it. Its painter lays matter cut from the pictures of other creatures over it
+(`tools/creatures/wear_swatch.py`), at 1025 texels to the metre where there were 256: `child_of_yig_painted.jpg`, 512 px a side.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The matter is its father's: the scales of Yig's back, tanned, and the broad plates of his breast, wound along the snake as it lies, so that there are as many rows about
+its thin neck as about its middle. Over them the painter lays what the tale has, “brown-speckled”: speckles all over the back, brown blotches down the spine with a darker
+edge and a pale line about each, smaller ones on the flanks, drawn together into rings before the rattle. A dark band runs through each eye; the belly is palest under
+the jaw; the rattle is dry horn with dark grooves. The eyes are dark and wet, and nothing of it is lit. Mesh, unwrap, bones and clips are as they were.

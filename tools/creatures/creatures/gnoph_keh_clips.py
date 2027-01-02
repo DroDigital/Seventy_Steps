@@ -54,9 +54,19 @@ def carried(b):
     out['hips'] = np.asarray(b['hips'], float)
     for k in ('handL', 'handR', 'footL', 'footR', 'footL_rot', 'footR_rot', 'elbowL', 'elbowR', 'kneeL', 'kneeR'):
         out[k] = np.asarray(b[k], float)
-    out['curlL'] = np.array([0.0])
-    out['curlR'] = np.array([0.0])
+    for s in 'LR':
+        out.update({k + s: np.array([0.0]) for k in ('curl', 'spread', 'wrist', 'hook')})
+        out['face' + s] = np.zeros(3)
     return out
+
+
+def claws(s, face, hook=0.0, curl=0.0, spread=0.0, wrist=1.0):
+    """A long hand at work (gnoph_keh.solve): going on from its forearm as far as `wrist` says, its palm looking `face`'s way, bent toward it by `hook`, its claws
+    closed by `curl` and apart by `spread` degrees."""
+    return {'wrist' + s: np.array([wrist]), 'face' + s: np.asarray(face, float), 'hook' + s: np.array([hook]), 'curl' + s: np.array([curl]), 'spread' + s: np.array([spread])}
+
+
+PAW = (0.0, -0.4, -1.0)  # where a long hand's palm looks that is walked on: down and back, its claws in the snow ahead of it
 
 
 def reachable(mod, sk):
@@ -155,14 +165,15 @@ def walk(sk, mod):
             ch['foot' + s + '_rot'] = (-16.0 * sin(pi * sw), m * 4.0, 0.0)
             adz, ady, asw = step(u - (ph + 0.5), duty, half * 0.85, 0.13)
             ch['hand' + s] = np.array([0.74 * m, 0.28 + ady, 0.34 + adz])
-            ch['hand' + s + '_rot'] = (-22.0 + 18.0 * sin(pi * asw), 0.0, 0.0)
-            ch['curl' + s] = np.array([25.0 - 15.0 * sin(pi * asw)])
-            # Middle rib-limbs tucked forward-clear between thighs and wide upper arms while prowling on 4
-            sw_m = sin(a + ph * tau)
-            ch['midShoulder' + s] = (-26.0 + 4.0 * sw_m, -m * 18.0, m * 4.0)
-            ch['midUpper' + s] = (-34.0 + 6.0 * sw_m, -m * 12.0, m * 4.0)
-            ch['midFore' + s] = (-24.0, 0.0, 0.0)
-            ch['midClaw' + s] = (14.0, 0.0, 0.0)
+            ch['hand' + s + '_rot'] = (-34.0 + 40.0 * sin(pi * asw), 0.0, 0.0)  # (it trails as it is lifted, and reaches out as it comes down)
+            ch['face' + s] = np.asarray(PAW)
+            ch['curl' + s] = np.array([10.0 + 22.0 * sin(pi * asw)])
+            # the middle limbs hang before the thighs, inside the long arms, and swing with the leg of the other side: the forearm later than the shoulder, the claws last
+            ch['midShoulder' + s] = (-9.0 + 6.0 * sin(a + ph * tau), -m * 8.0, m * 3.0)
+            ch['midUpper' + s] = (-13.0 + 9.0 * sin(a + ph * tau - 0.4), -m * 5.0, m * 3.0)
+            ch['midFore' + s] = (-16.0 + 9.0 * sin(a + ph * tau - 1.0), 0.0, 0.0)
+            ch['midHand' + s] = (10.0 + 8.0 * sin(a + ph * tau - 1.6), 0.0, 0.0)
+            ch['midClaw' + s] = (12.0 + 6.0 * sin(a + ph * tau - 2.0), 0.0, 0.0)
         ch['hips'] = np.array([0.025 * sin(a), -0.08 + 0.02 * cos(2 * a), 0.04])
         ch['hips_rot'] = (8.0 + 2.0 * cos(2 * a), -5.0 * cos(a), 4.0 * sin(a))
         ch['belly'] = (6.0, 3.0 * cos(a), -2.0 * sin(a))
@@ -191,18 +202,20 @@ def run(sk, mod):
             dz, dy, sw = step(u - ph_h, duty, half * 0.60, 0.10)
             ch['foot' + s] = np.array([0.30 * m, 0.15 + dy, -0.30 + dz])
             ch['foot' + s + '_rot'] = (-16.0 * sin(pi * sw), m * 5.0, 0.0)
-            # Middle rib-limbs reach DOWN and forward cleanly in the corridor between thighs and wide upper arms (6-limbed sprint)
-            am = tau * (u - ph_m)
-            ch['midShoulder' + s] = (-38.0 - 8.0 * cos(am), -m * 22.0, m * 4.0)
-            ch['midUpper' + s] = (-46.0 - 10.0 * cos(am), -m * 16.0, m * 4.0)
-            ch['midFore' + s] = (22.0 - 10.0 * sin(am), 0.0, 0.0)
-            ch['midHand' + s] = (-12.0, 0.0, 0.0)
-            ch['midClaw' + s] = (16.0 * max(0.0, sin(am)), 0.0, 0.0)
+            # the middle limbs run too, inside the long arms: each claws the snow at `ph_m`, is drawn back under the belly, and comes forward folded
+            am = tau * (u - ph_m) + 1.25
+            fold = max(0.0, -sin(am))
+            ch['midShoulder' + s] = (-10.0 - 13.0 * cos(am), -m * 16.0, m * 7.0)
+            ch['midUpper' + s] = (-16.0 - 19.0 * cos(am - 0.2), -m * 10.0, m * 7.0)
+            ch['midFore' + s] = (-6.0 - 46.0 * fold, 0.0, 0.0)
+            ch['midHand' + s] = (-8.0 + 42.0 * fold, 0.0, 0.0)
+            ch['midClaw' + s] = (-6.0 + 30.0 * fold, 0.0, 0.0)
             # Long upper arms drive wide and low ahead
             adz, ady, asw = step(u - ph_a, duty, half * 0.68, 0.15)
             ch['hand' + s] = np.array([0.78 * m, 0.26 + ady, 0.56 + adz])
-            ch['hand' + s + '_rot'] = (-26.0 + 22.0 * sin(pi * asw), 0.0, 0.0)
-            ch['curl' + s] = np.array([26.0 - 16.0 * sin(pi * asw)])
+            ch['hand' + s + '_rot'] = (-38.0 + 52.0 * sin(pi * asw), 0.0, 0.0)
+            ch['face' + s] = np.asarray(PAW)
+            ch['curl' + s] = np.array([8.0 + 24.0 * sin(pi * asw)])
         ch['hips'] = np.array([0.02 * sin(a), -0.13 + 0.035 * cos(a), 0.08])
         ch['hips_rot'] = (19.0 + 4.0 * sin(a), 3.0 * cos(a), 3.0 * sin(a))
         ch['belly'] = (10.0 + 4.0 * sin(a - 0.5), 0.0, 0.0)

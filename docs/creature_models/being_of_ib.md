@@ -71,6 +71,7 @@ over on its rim. The ears fold and stand each in its own time; the eyes go each 
 
 On the 256 px page paint the skin the green of a lake under mist, paler on the belly, the lips a dull swollen red-green,
 the eyes glassy and pale, the platter bright gold with eight stones in its rim, four red and four white turn about (Tripo made eight, the red ones magenta: painted red).
+(So it was first painted; what it wears today: the last section.)
 
 Draft Tripo prompt for the being of Ib
 
@@ -91,7 +92,7 @@ an ear, shoulder blades, arms with a twist bone, three fingers and a thumb of tw
 bone to each of three flames. The paws keep the long fingers the body came with, in place of the sprite's claws. The page is
 Tripo's own, carried to lake green, paler down the front, the lips dull red going green, the eyes pale and clouded with a dim
 pupil so that their turning is seen (`_paint.py`). Its green holds little blue and the flesh is laid at 0.80 of full: seen by moon in
-the game, with more of either it went to ice and its crown to white.
+the game, with more of either it went to ice and its crown to white. (Overtaken by the last section.)
 
 **The platter** (`_platter.py`) is a Tripo part 42 cm across, rigid on one bone. In the carried pose both palms are under it, thumbs
 beside the rim, fitted to within half a centimetre of its foot; `_hold.py` solves the arms from where the dish is, and keeps every
@@ -180,7 +181,29 @@ eyes) and a4 (task `01a29a71-1784-709f-af98-b3e9748e7209`, model `01a29a72-63a6-
 - [being_of_ib_mist.png](being_of_ib_mist.png): `ib_mist`, the breath drawn in and the mist let go on 50, the lips close
 - [being_of_ib_fall.png](being_of_ib_fall.png): the four hurts, the stagger, and the death
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`being_of_ib`, `being_of_ib_ears_1024` (1024 px),
+`being_of_ib_platter_896` (896 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3280: 827 texels to the metre where the baked page had
+94. The few triangles that no cut could put right, 9 % of its surface, wear a picture sampled anew from the originals' own colours (`being_of_ib_laid.jpg`).
+Cut along the pictures' islands, its three levels have 12,072 / 5,608 / 2,788 triangles (they had 4,992 / 2,500 / 1,150); shape, bones, clips and hurt shapes
+are as they were. The file is 1,856 kB (was 701). What no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the
+colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/being_of_ib.py`): “in
+hue as green as the lake and the mists that rise above it” (The Doom That Came to Sarnath). It came grey down the limbs and the back: its hide is turned
+toward the lake's green, less where it is pale, which is the mist's; its light and its mottling stay as they are, and its lips red. “curious ears”, on a head
+“in hue as green as the lake”: the shells of the other take came cream with ochre rims. They go the head's green, their pleats as pale beside their folds as
+they were. “golden platters set with rubies and diamonds”: its rubies came magenta.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Its eyes are mended too, “they had bulging eyes”: they came as balls of dark grey glass, which from any way off were two holes in the head. They are a dead
+fish's now, pale and clouded over, with a dim pupil in each by which their turning is seen; the wet light on them and the veins in them stay. The pale of
+the balls is lit of itself, for by them it is found at night.
+
+Of the painter's work only the flames are still seen, and a few small places on the dish.

@@ -8,6 +8,9 @@ on them ("I actually liked all the highlights"): nothing of it is evened or held
   the eyes      Tripo gave the left one a white window and the right one the bloodshot red; one creature has one pair: the right one's, on both
   the mouth     the inside, which Tripo closed: dark, and raw toward the lip
   the javelin   the iron's own texture, as Tripo made it for the men of Leng (pickman_spear.py)
+
+Since 2026-12-28 he wears the generator's own picture (mends/pickman.py), where the olive and the one pair of eyes are now. Of this page only the inside
+of the mouth and the javelin are seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

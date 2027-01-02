@@ -100,20 +100,50 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
 export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: number]>> = __DEMO__ ? {} : { cthulhu: [8, 4.5], star_spawn: [4, 2.5], shub_niggurath: [6, 3.5], azathoth: [4, 2.5], nyarlathotep_eldritch: [8, 4.5] }; // (his spawn, of his own hide, beside him: black lumps at his feet else; the last two in their own dark colours, 2026-12-24; none in the demo, which has none of them)
 
 /**
- * The models given back the texture Tripo made for them (2026-12-24, the author: "Please apply the original textures to all existing 3D models ... that
- * light interactions are accurate"; docs/CREATURE_MODELS.md §6): each keeps those colours by any realm's moon, as the ones named below had come to one by one.
- */
-const OWN_TEXTURE: readonly string[] = __DEMO__ ? [] : [
-  'black_man', 'cat_from_saturn', 'cthulhu_cultist', 'exham_troglodyte', 'ghoul', 'high_priest', 'keziah_mason', 'night_gaunt', 'tsathoggua',
-];
-
-/**
  * By model: the share of its realm's colour its model takes, against what any other body takes (render/models/modelViews.ts; the
  * tone itself is render/spriteTone.ts toneOf). A grey body otherwise takes half the realm's colour as its own. The Dunwich Horror
  * (2026-12-13): "all grey, with kinder blue or purple rings", where by moon the night's blue filled its grey and it read blue.
+ * A body in its generator's own pictures (2026-12-27; render/models/modelSheet.ts) keeps those colours by any realm's moon, `PICTURE_TONE_SHARE`, unless it is named here.
  */
+export const PICTURE_TONE_SHARE = 0.2;
+
+/**
+ * And how such a body takes the light (2026-12-27). The baked pages had been held dark, and what FX.spriteVivid adds on the way to the screen (more
+ * colour, and more light again in the high lights) was set for them; the generator's pictures come as bright as they were made, highlights and all, and by a
+ * full moon a pale head burnt out to white. So they are given less colour, and from `shoulder` (of white) up their light comes on ever more softly, as the
+ * investigator's does (PLAYER_SHOULDER): the brightest side keeps its shape and its colour. (2026-12-28: the light in their high lights had been left out
+ * altogether and the shoulder begun at 0.55, and by lantern a pale thing's face was a tenth to a fifth duller than its old one's.) `lift`: the most their
+ * colour is raised where a realm's tone is laid on them (render/spriteTone.ts BOOST_MOST: 2.5 for the dull forms of the older art, the more the greyer
+ * they are): not at all, for a faint tint the generator put into a grey fur came out cobalt.
+ */
+export const PICTURE_LIGHT = { vivid: [1.1, 0.24] as readonly [colour: number, light: number], shoulder: 0.66, lift: 1 };
+
+/**
+ * By model: how much more light its high lights take, where `PICTURE_LIGHT` leaves them duller than they were (2027-01-02). These are the palest bodies:
+ * their pictures are near white already, so nothing is left to lift in them, and by lantern their brightest places came out one step of the game's palette
+ * under the old page's (Charles Le Sorcier, whose face and hands are "of such a deathly, marble-like whiteness", was a pale grey). Theirs is the later and
+ * higher shoulder `PALEST_SHOULDER` (from where, and up to what, of white), for the screen has one of its own behind it (`HDR`, data/fxTuning.ts): the
+ * usual one and that together let nothing past five sixths of white, and keep these from burning out just as well without it.
+ */
+export const PICTURE_GLEAM: Readonly<Record<string, number>> = {
+  charles_le_sorcier: 0.8,
+  ...(__DEMO__ ? {} : { // (none of these in the demo)
+    pickman: 0.7,
+    innsmouth_hybrid: 0.6,
+    moon_beast: 0.32,
+    nug: 0.45,
+    gyaa_yothn: 0.8,
+    ghast: 0.36,
+    lilith: 0.6,
+    bokrug: 0.4,
+    shub_niggurath: 0.4,
+    flying_polyp_boss: 0.4,
+    beast_in_the_cave: 0.6,
+  }),
+};
+export const PALEST_SHOULDER: readonly [from: number, most: number] = [0.8, 1.3];
+
 export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : {
-  ...Object.fromEntries(OWN_TEXTURE.map((id) => [id, 0.2])),
   dunwich_horror: 0.1, // (none in the demo, which has no Horror; 0.3 until 2026-12-24: so near a pure grey, the lift a dull body is given made its faint rings and its half face vivid)
   albino_penguin: 0.22, // bone-white albino plumage: stays pale grey-white under the moon instead of turning bright blue (2026-12-16, Phase 13a)
   gnoph_keh: 0.24, // weathered hoar-grey / dirty off-white polar fur: reads hoar-grey rather than bright blue under the moon (2026-12-16, Phase 13a)
@@ -154,9 +184,9 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   nasht_kaman_thah: 0.2, // undyed cream wool, walnut wool, brown skin and brick-red leather: each keeps its own colour by moon (2026-12-24, Phase 21c)
   yithian_archivist: 0.24, // the Yithian's own hide and globe, brown bags and a grey case: read as his race's by moon, and the bags stay brown (2026-12-24, Phase 21d)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
-  star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
+  star_spawn: 0.24, // green octopus skin, brown undersides, cream suckers: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
   ghatanothoa: 0.2, // slate-grey wrinkled hide, plum in the folds, mauve at the tentacles' ends: stays a dead slate and plum by moon rather than washing violet all over (2026-12-22, Phase 17b)
-  cthulhu: 0.2, // a grey-green wet hide, bone-pale barnacles, olive weed: stays green by moon rather than washing violet (2026-12-23, Phase 17c)
+  cthulhu: 0.2, // a green wet hide, paler on belly and face, bone-pale barnacles, olive moss: stays green by moon rather than washing violet (2026-12-23, Phase 17c)
   ancient_ones: 0.2, // old bone-grey cloth on a green-black stone: by a lantern its cloth burnt out white, and by moon it washed blue (2026-12-24, Phase 20c)
   daemon_pipers: 0.2, // grey-rose flesh, never of one colour for long: keeps its own by moon (2026-12-24, Phase 20c)
   shub_niggurath: 0.2, // black-brown matted hair and grey hide: it went slate by moon (2026-12-24, in its own colours)
@@ -202,7 +232,10 @@ export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { hig
 /**
  * By model: how far a body's edge goes to smoke (shaders/skin.ts `uSmoke`): where its skin turns from the eye it is torn away in
  * streaming tatters, the more in the lantern's light. The Haunter (2026-12-07): "a great spreading blur of denser blackness ...
- * something like a formless cloud of smoke", and light is what it cannot bear.
+ * something like a formless cloud of smoke", and light is what it cannot bear. The shader (shaders/skin.ts, `uSmoke`) tears a texel away the more
+ * the body turns from the eye there and the further its mean colour is past 0.06 to 0.10 (his body is painted near black, and only the smoke at its rim
+ * lighter), but never one that is a tenth or more lit of itself. So what is pale on him and must stay whole has to be marked lit a little more than that by
+ * his painter: `HELD`, 0.135 (tools/creatures/creatures/haunter_of_the_dark_paint.py).
  */
 export const SMOKE_EDGE: Readonly<Record<string, number>> = __DEMO__ ? {} : { haunter_of_the_dark: 0.55 }; // (none in the demo, which has no Haunter)
 

@@ -1,6 +1,6 @@
 # 49. Yeb
 
-[Phase 15 attack review](../CREATURE_REVIEWS.md#49-yeb) · `yeb` · great old one · design for review
+[Phase 15 attack review](../CREATURE_REVIEWS.md#49-yeb) · `yeb` · great old one · built (Phase 15d, 2026-12-21)
 
 [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx) lists “the temples of Yig, Tulu, Nug, Yeb,
 and the Not-to-Be-Named One”. The ceremonies go undescribed. Neither that passage nor the list of gods in
@@ -40,6 +40,7 @@ cast and relax. Avoid adding permanent human hands, a torch or another light sou
 
 ## Page and paint
 
+(As planned. It wears the pictures of its four generated pieces since 2026-12-28: the last section.)
 Run the dark ridges down the 1024 px page, preserving a thin warm edge where each plate opens onto
 the red interior. Keep the tip of each working limb readable against the floor through the veil. Build
 all six limbs separately, with the same ridge spacing at the joins. Test the cleft from behind Nug.
@@ -124,7 +125,7 @@ turned to its inner side, `way_<lash>`), the trunk and six whips. 31,598 triangl
 
 **Its paint** (`yeb_paint.py`) is mostly Tripo's: the baked highlights softened, each part drawn toward the shell's black so the
 tendrils, whips and trunk read as one body, the talons horn, the cleft's inside a deep red lining with a thin ember edge where the
-plates open, and the eye gold with a dark pupil and a wet light, painted where Tripo's eye ball lies (4.3 m up).
+plates open, and the eye gold with a dark pupil and a wet light, painted where Tripo's eye ball lies (4.3 m up). (Overtaken by the last section: none of this is laid over its pictures now, and the eye is the generator's.)
 
 **Its blows** are those of the game's data (§49's reshapes were already in `bossMovesDeep.ts`): `yeb_tendrils` swept by `lashR` round
 the whole body with the rear supports folded and planted; `yeb_grope` fanned by `lashL` across the front only (the pod turns through
@@ -147,10 +148,11 @@ touches by the author's rule (a graze is never a hit, 2026-12-21): in `yeb_tendr
 
 Its stiffness only in small pictures (the clips' frames at 512 px), never in the running game; its fight against Nug only by the bot.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
-better, for its highlights, and it was put back as it was. Leave it so.
+better, for its highlights, and it was put back as it was. (It was left so until 2026-12-28, when every body made with Tripo was given its own pictures
+unbaked, highlights and all.)
 
 ## Its weight and its sounds (2026-12-24)
 
@@ -159,3 +161,27 @@ Of its 7 blows (each phase's taken apart), 2 were quicker than a body of 5.5 m c
 lands on frame 45 (was 40), `yeb_tendrils` lands on frame 38 (was 36).
 
 Heard: chitin folding and opening, the ropes drawn out, the tar gathered before it is spat.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`yeb`, `yeb_trunk_896` (896 px); 2048 px a side where nothing
+else is said), on one sheet of 4096 × 3952: 284 texels to the metre where the baked page had 73. The pieces laid on it many times, and the triangles that no
+cut could put right, 41 % of its surface, wear a picture sampled anew from the originals' own colours (`yeb_laid.jpg`). Cut along the pictures' islands, its
+three levels have 37,674 / 19,011 / 8,752 triangles (they had 19,000 / 8,999 / 3,599); shape, bones, clips and hurt shapes are as they were. The file is 2,957
+kB (was 2,386). Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/yeb.py`): “Keep the opening
+visible between the two casting limbs”, "preserving a thin warm edge where each plate opens onto the red interior": in the dark the generator's cleft was one
+black line more on a black thing. Its wet flesh goes from the red of old blood to that of an ember, twice as light, with every vein, tooth and gleam it has;
+and the inner edge of either plate has caught the glow. It came as a piece of its own, a brown black with olive and gold under its plates, on a body that is
+blue-black all over: it is turned to the pod's own colour, and let up by a fifth, for a limb that strikes is to be seen; its gleams are left as they are. Its
+hooks are "horn", so that "the tip of each working limb" is "readable against the floor".
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Its painter paints next to nothing of it now. The eye is the generator's own, pale and wet in its red ring, and not the painter's gold one with a dark pupil,
+whose mark is dropped; it is lit of itself, and the wet red between the plates, with their warm edges, smoulders with it (`_cleft` in `yeb_wear.py`), so that by
+night a player finds the place both volleys come from. It has no light in `src/data/eyeLights.ts`. The hooks are horn in the picture, and keep the faint light
+the painter gives them.
+
+The limbs and the skirt wear a picture laid anew, since one tendril dresses six limbs and one whip the six of the skirt. When the pod was brought in again for
+its picture it came facing the wrong way, and was turned. Which way each of the four pieces is brought in stands in `tools/creatures/originals.py`.

@@ -64,11 +64,12 @@ unseen block over in its hands and looks at it. Dying, it goes to its knees, bea
 
 ## Page and paint
 
-On the 256 px page paint the hide a deep sea teal going olive on the back, the fins thin and paler at the edges, the
-face-plate bone-white and worn, the beard a darker wet green-black. Seen by moon in the running game (2026-12-22) that teal went
+It wears the pictures its pieces were generated with, mended (the last section): the hide sea-green all over, cracked and wet, the
+fins of the same green, the face-plate bone-white and worn, the beard nearly black. The page it had before (256 px) was painted a
+deep sea teal going olive on the back. Seen by moon in the running game (2026-12-22) that teal went
 electric blue and the plate blew out to white with its eyes lost in it: the moon lays its own blue on whatever is pale or blue. So the
-hide is laid greener than it reads (`TEAL`), the plate a duller bone (`BONE`, `WORN`), the whole at .86 (`LEVEL`): by moon it is a
-sea-green body with a pale face and two dark sockets.
+hide was laid greener than it reads, and the mend does the same with the generator's picture (`SEA` in `mends/gnorri.py`): by moon it
+is a sea-green body with a pale face and two dark sockets.
 
 ## Built (Phase 16b, 2026-12-21)
 
@@ -151,7 +152,28 @@ Negative prompt: `fish, body, head, eyes, tail, shark fin, wing, feathers, leaf,
 - [gnorri_brine.png](gnorri_brine.png): the brine (loosed on 44) and the stone drawn, borne and thrown (loosed on 50)
 - [gnorri_fall.png](gnorri_fall.png): the flinches, the stagger and the death
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`gnorri`, `gnorri_beard_640` (640 px), `gnorri_fin_512` (512 px);
+2048 px a side where nothing else is said), on one sheet of 2048 × 3200: 557 texels to the metre where the baked page had 53. The few triangles that no cut
+could put right, 12 % of its surface, wear a picture sampled anew from the originals' own colours (`gnorri_laid.jpg`). Cut along the pictures' islands, its
+three levels have 18,505 / 7,292 / 3,250 triangles (they had 5,000 / 2,500 / 1,156); shape, bones, clips and hurt shapes are as they were. The file is 1,870
+kB (was 758). What no generator made of it, 24 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on
+the generator's own picture, at its full size and no further than this (`tools/creatures/mends/gnorri.py`): “the bearded and finny Gnorri” of “the twilight
+sea” (Through the Gates of the Silver Key): the generator had painted it slate blue and as if the light came from its left alone, so that by moon one half of
+it went into the ground's own blue and the other, with the arm that strikes, into the night. The dark of it is brought up to the light of the rest, its gleams
+stay as they came, and it is sea-green; the bone stays the bone it came, and the plate over the face, which went half blue on the brow and brown on its right,
+is bone all over: the pale face it is known by from afar. The same hide.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The plate's two great sockets came filled with rubble, blind. The mend darkens them and sets in each a small wet black eye with one pale glint; they have no light.
+The painter has what no generator made: the dark red inside of the mouth that was cut, the skin between the two sides of the jaw (in the picture's own colours), and
+the block of stone it throws, which is by far the most of it and lies inside the chest until it is drawn. The block keeps its own stone, for nothing the painter
+does here is brought to the colours of the hide (`MATCHED` in `gnorri_wear.py`).

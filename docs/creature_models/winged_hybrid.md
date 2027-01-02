@@ -128,8 +128,8 @@ same words, not rigged (a man's rig does not fit a body of wings and a bird's le
    its feet (`CARRY`, `base`).
 5. **The mesh**: Tripo's HD body welded and collapsed by our own decimation to a standard enemy's budget.
 
-**Numbers**: 5,000 / 2,500 / 1,150 triangles over three levels; 26 bones; a 256 px page, 52 texels to the metre, 47%
-of it used, every triangle 0.64 to 1.78 of the median; 486,220 bytes; 17 clips. Its hurt shape is baked from the model
+**Numbers** (as built; triangles, page and file now: the last section): 5,000 / 2,500 / 1,150 triangles over three levels; 26
+bones; a 256 px page, 52 texels to the metre, 47% of it used, every triangle 0.64 to 1.78 of the median; 486,220 bytes; 17 clips. Its hurt shape is baked from the model
 (`hurt_bake.mjs winged_hybrid`: 25 capsules, 12 clips).
 
 ## Clips
@@ -197,7 +197,21 @@ crouches, climbs and comes down feet first; the flop heaves up and falls forward
   played aloft.
 - **Motion in play**: frame strips, stills and a walk video only, no played fight.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`winged_hybrid`, 2048 px a side), on one sheet of 2432 × 2048: 513
+texels to the metre where the baked page had 50. The few triangles that no cut could put right, 10 % of its surface, wear a picture sampled anew from the
+original's own colours (`winged_hybrid_laid.jpg`). Cut along the picture's islands, its three levels have 17,559 / 8,054 / 4,000 triangles (they had 5,000 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,464 kB (was 486).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The generator's picture is worn as it came: it has no mend. The painter's only work is still the eyes, for they came black in a black head: the rheumy
+grey-yellow film, the dark pupil and the light they have of their own. What a lantern finds in them besides is in `src/data/eyeLights.ts`. Seen and left: the
+bill is pale on its right and slate on its left, as the generator lit it.

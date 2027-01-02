@@ -142,7 +142,7 @@ def mx(p):
 _PALM = np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.6 + np.array(J['palm']) * 0.03
 _TIP = np.array(J['f1'][1])
 ANCHORS = {  # a named point on a bone, in the rest pose
-    'eyeL': ('head', (0.05, 1.883, 0.05)), 'eyeR': ('head', (-0.05, 1.883, 0.05)),  # Tripo's eye bones
+    'eyeL': ('head', (0.070, 1.931, 0.076)), 'eyeR': ('head', (-0.066, 1.927, 0.080)),  # on the front of the eyes in its picture
     'eyes': ('head', (0.0, 1.89, 0.09)),  # between them: where the fix's whine gathers and the fang leaves
     'brow': ('head', (0.0, 1.92, 0.07)), 'muzzle': ('head', (0.0, 1.86, 0.175)),
     'mouth': ('jaw', (0.0, 1.81, 0.15)),  # where the venom bead leaves

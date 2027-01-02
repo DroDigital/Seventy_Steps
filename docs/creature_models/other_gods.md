@@ -1,6 +1,6 @@
 # 76. The Other Gods
 
-[Phase 20 attack review](../CREATURE_REVIEWS.md#76-the-other-gods) · `other_gods` · horror · design for review
+[Phase 20 attack review](../CREATURE_REVIEWS.md#76-the-other-gods) · `other_gods` · horror · built (Phase 20a, 2026-12-24)
 
 In [The Other Gods](https://www.hplovecraft.com/writings/texts/fiction/og.aspx) nobody sees them. Barzai the Wise climbs
 Hatheg-Kla to look on the gods of earth, and those he hears dancing are not the gods of earth. Atal, below him, learns
@@ -82,7 +82,8 @@ which is the sprite’s, and the 5.4 m. That the eclipse shows the others is our
 
 One 1024 px page and 17,000 / 8,200 / 3,500 triangles. Hide like a wet slug’s, near black with a little violet in it,
 folded at the joints; the soles and palms a dead pink-grey, worn smooth; grit of the summit pressed into the feet. No
-light of its own, no eyes, no teeth, no red.
+light of its own, no eyes, no teeth, no red. (The plan. The colours hold; the grit was never laid on; the picture and the
+triangles of today are in the last section.)
 
 ## Reference synthesis (2026-12-23)
 
@@ -116,7 +117,7 @@ settled the design:
 - **What makes it frightening.** It is dancing, badly, and it has not noticed you. Then it steps your way because the
   dance does.
 
-Draft Tripo prompt for the Other Gods (nothing is generated until the author has decided)
+Draft Tripo prompt for the Other Gods (nothing was generated until the author had decided)
 
 > A gigantic blind mindless dancing god, seen whole from the front, standing: a heavy sagging trunk on two very short
 > thick legs with enormous swollen flat feet, four long heavy arms of slightly different lengths hanging clear of the
@@ -184,7 +185,7 @@ Negative: human hand, fingers, long fingers, thumb, knuckles, fist, claws, talon
 
 Negative: human hand, human foot, hand, palm, fingers, thumb, knuckles, fist, separate toes, claws, talons, nails, fingernails, toenails, hoof, bird foot, body, head, tentacle, suckers, muscles, bone, fur, hair, scales, glove, sleeve, cloth, boot, shoe, bracelet, cuff, eyes, mouth, teeth, blood, gore, glow, stone base, pedestal, stand, cartoon, cute, toy, plush
 
-## Built (Phase 20a, 2026-12-23 and 24)
+## Built (Phase 20a, 2026-12-23 and 24; the page, the triangles and the bytes overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=other_gods`: 28,755 triangles over three levels, 90 bones, 20 clips, one page of
 1024 px, 2.4 MB. One body, one arm laid four times and one paw set four times are joined here, with the feelers, skeleton,
@@ -200,7 +201,8 @@ kept out of the body’s own posed skin, `_rope` and `_touch`). No limb passes i
 - **Its colours are the ones Tripo made it with** (2026-12-24): the black of the hide with its wet lights left bright, the flesh’s pink
   drained to a dead one. A third of the broad light painted into them is evened, no more, and body, sleeve and paw are brought to one brightness and one cast,
   a trace warm, of which the moon makes the sheet’s little violet. It takes a fifth of its realm’s colour, as other black bodies do
-  (`MODEL_TONE_SHARE`): before, it went teal by moon and purple by lantern. Shape, weights and clips did not change.
+  (`MODEL_TONE_SHARE`): before, it went teal by moon and purple by lantern. Shape, weights and clips did not change. (Overtaken by
+  the last section: the evening is done in the picture now, and the three are no longer brought to one cast by the painter.)
 - To build it again: the three GLBs through `glb_plain.mjs`, then `tripo_body.py … --ahead=x` for each of the three (body, `_arm`,
   `_paw`). Any other turn gives a body that faces aside and stands on its own feet.
 
@@ -219,3 +221,29 @@ Of its 8 blows (each phase's taken apart), 4 were quicker than a body of 5.4 m c
 41 (was 30).
 
 Heard: the slop of their dragging, a paw's slap, a stamp, the breath of the trunks, and the whole heap tumbling over.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`other_gods`, `other_gods_arm_896` (896 px); 2048 px a side where
+nothing else is said), on one sheet of 3456 × 2944: 232 texels to the metre where the baked page had 93. The pieces laid on it many times, and the triangles
+that no cut could put right, 26 % of its surface, wear a picture sampled anew from the originals' own colours (`other_gods_laid.jpg`). Cut along the pictures'
+islands, its three levels have 26,747 / 13,536 / 6,699 triangles (they had 17,056 / 8,200 / 3,499); shape, bones, clips and hurt shapes are as they were. The
+file is 2,448 kB (was 2,412). What no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the colours of what it
+joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/other_gods.py`): Its left breast came as
+asked, near black and wet, its back and its right flank the dull grey of a dry elephant: that light is brought down to the breast's, and what gleamed still
+gleams. Its toes came the red of a sore foot, and redder between: “the soles and palms a dead pink-grey”, no red. They are given the pink-grey its paws are
+made of, weaker by a third, their creases left. The arms, made alone, came blue; they are the trunk's black.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter makes only the feelers of the crown, which have no piece of their own: violet-grey, ringed, paler toward the tip. Body, arms and paws are the
+pictures', and what has to be one on them is made one there: a change to the black of the body (`_hide` in the mend) has to be looked at beside the arms and
+the paws (`_arm`).
+
+The left heel wears the right heel's hide. Behind the left leg a string of hide hung down to the ground on the generated body and was cut off, and under it
+the generator had made nothing: one triangle there was pure black. The hide of the other foot is turned round to that place and laid on it (`_sack` in
+`other_gods_wear.py`; `STRING`, `HEEL`, `ROUND` and `OTHER` say where and from where). If the feet are moved or the string is cut otherwise, these numbers
+have to follow.
+
+Seen and left: unlit, the feelers are evenly striped beside the wet black of the head. Against the sky they are black, and no stripe is seen.

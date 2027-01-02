@@ -1,10 +1,10 @@
 # The Mi-Go
 
-Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §25): its sheet, not built. A standard enemy of Dunwich
-(`src/data/entities/greater.ts`, `hover_ranged`, `voice: 'buzz'`, `fliesIn: ['yuggoth']`, resistant to shot, with an eldritch
-variant), met in the realm's table (`regions.ts`: weight 1), at the Mill at the Falls (`monumentsWaking.ts`), and in Sentinel Hill
-(`dungeonsWaking.ts`: ledge, lookout, stones); it is met again in Vermont, Yuggoth and the Black Wood. Nothing here changes a number in
-the game; the moveset below is the one it will be built with (`src/data/foeMovesGreater.ts`, under §10).
+Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §25): its sheet; built on 2026-12-11 ("How it was made", below). A standard
+enemy of Dunwich (`src/data/entities/greater.ts`, `hover_ranged`, `voice: 'buzz'`, `fliesIn: ['yuggoth']`, resistant to shot, with
+an eldritch variant), met in the realm's table (`regions.ts`: weight 1), at the Mill at the Falls (`monumentsWaking.ts`), and in
+Sentinel Hill (`dungeonsWaking.ts`: ledge, lookout, stones); it is met again in Vermont, Yuggoth and the Black Wood. Nothing here
+changes a number in the game; the moveset below is the one it was built with (`src/data/foeMovesGreater.ts`, under §10).
 
 ## The tale's words
 
@@ -45,7 +45,7 @@ biological, chemical, and mechanical skill".
 | | the tale says | the sprite says | the model does |
 |---|---|---|---|
 | its body | "pinkish things about five feet long; with crustaceous bodies"; "a sort of huge, light-red crab"; "somewhat fungoid structure" | "a pink-mauve winged crustacean-fungus creature ... a segmented body" (`palette: 'fungus'`) | a segmented pinkish-mauve crustacean-fungoid body about 1.55 m long, dull chitinous plates mottled with soft fungoid ridges |
-| its head | "a sort of convoluted ellipsoid, covered with multitudes of very short antennae, where a head would ordinarily be"; "pyramided fleshy rings or knots of thick, ropy stuff covered with feelers"; **no eyes** (the tale gives them none: "They have other, subtler senses") | "an egg-like ridged head" (`eyes: 0`); eldritch sprite prompt wrongly says "glowing violet eyes" | a convoluted, pyramided fleshy ellipsoid bristling with short feelers; **no eyes anywhere**. The head's rings shift colour (`head` lit region); the eldritch page lights those rings and feelers in violet, **never** eyes |
+| its head | "a sort of convoluted ellipsoid, covered with multitudes of very short antennae, where a head would ordinarily be"; "pyramided fleshy rings or knots of thick, ropy stuff covered with feelers"; **no eyes** (the tale gives them none: "They have other, subtler senses") | "an egg-like ridged head" (`eyes: 0`); eldritch sprite prompt wrongly says "glowing violet eyes" | a convoluted, pyramided fleshy ellipsoid bristling with short feelers; **no eyes anywhere**. On the eldritch skin the cords of the head are seen and faintly lit in violets, blues and roses that pass into one another, **never** eyes |
 | its wings | "vast pairs of dorsal fins or membraneous wings"; "two great bat-like wings in the middle of the back"; "clumsy, powerful wings" | "bat-like wings" (`wings: 2`) | two great ribbed, bat-like membranous wings rising from the middle of the back, **six bones per wing** (meeting the author's rule of at least five bones each), folded clumsy on Earth and beating wide in Yuggoth |
 | its limbs | "several sets of articulated limbs"; "many pairs of legs"; "From a central pad, pairs of saw-toothed nippers projected in opposite directions" | "many clawed limbs" (`limbs: 6`) | four pairs of articulated crustacean legs (hindmost pair stout for standing upright; two middle pairs for walking and carrying; front pair ending in central pads with opposing saw-toothed nippers) |
 | how it goes | walks on all legs or hindmost pair only ("loose, hard-surfaced clattering"); wings "too poor at steering to be of much use in helping them about on earth", made to fly "through" interstellar space ("ether-resisting wings") | `hover_ranged`, `fliesIn: ['yuggoth']` | walks and clumsily hops on Earth (`Brain.hover = 0`, hitboxes on the ground); flies and hovers in Yuggoth (`hoverOf` raises its baked hurt parts to match the drawn body) |
@@ -65,7 +65,7 @@ by `hoverOf(brain)` so a blade or shot meets the flying body where it is drawn. 
 then): its legs are drawn up under it, and at 2 m the cane passed below them, so that one took fifty seconds to fell instead of eleven.
 
 **Budget**: standard enemy — 5,000 / 2,500 / 1,150 triangles, one 256 px page (plus one eldritch page lighting the head's colour-changing
-rings in violet), at most 64 bones.
+rings in violet), at most 64 bones. (The plan's; what it has now stands in the last section.)
 
 **Body plan**: jointed crustacean with two great dorsal wings, on bones of our own (`limbed` + winged skeleton laid on the unrigged
 Tripo body, brought with `tripo_body.py --ahead`, **46 bones** in all; as built, 40 bones and three pairs of legs: "How it was made" below):
@@ -195,7 +195,7 @@ biped).
 6. **The page** (`mi_go_paint.py`): Tripo's colours, its baked light drawn in; the first's wings, a little redder, drawn halfway toward
    the body's own pinkish mauve; the hollows shaded, the ellipsoid's knots deeper than the rest so its rings read from afar; the
    nippers a dull pinkish horn, darker in the teeth's gaps. The **eldritch page** lights bands round the ellipsoid's knots and the
-   feeler tufts violet (glowing), the hollows between left dark: never an eye.
+   feeler tufts violet (glowing), the hollows between left dark: never an eye. (Overtaken by the last section.)
 7. **The mesh**: Tripo's two HD bodies collapsed by our own decimation (`mesh_ops.py`) to a standard enemy's budget, more texels to
    the ellipsoid and the nipper-limbs (`DENSITY`).
 
@@ -268,8 +268,8 @@ tell) and the buzz (its drone rising as its tell).
    footfalls).
 7. **The spore's pluck**: a nipper takes the pod from its back by the wing's root and flings it (the bolt leaves before it).
 8. **The flight's beat**: wide and clumsy, the legs drawn up and trailing (the tale gives "clumsy, powerful wings" and no more).
-9. **The eldritch light's bands** round the ellipsoid's knots (the tale's heads "changed colour in different ways"; the violet is the
-   game's eldritch hue).
+9. **The eldritch light** on the ellipsoid's cords (the tale's heads "changed colour in different ways"): violets, blues and roses that
+   melt into one another; the violet is the game's eldritch hue.
 10. **Its idle and death**: the feelers twitching each to itself, the ellipsoid turning as if it heard; the legs folding in as a
     crab's as it dies.
 
@@ -294,17 +294,39 @@ legs folding in under it and its wings slumped.
   sheet's fourth pair (a second middle pair) was not added.
 - **Its walk on the hindmost pair only** ("sometimes on the hindmost pair only, using the others to convey large objects") is the
   seize's rear alone; it never walks upright.
-- **The ellipsoid's rings**: they are Tripo's netted knots, deepened by the paint, not "pyramided" rings as such; the eldritch light
-  lays bands round them by height.
+- **The ellipsoid's rings**: they are Tripo's netted knots, not "pyramided" rings as such; the eldritch colours pass over them by
+  height, wavering.
 - **The graft's seam**: the first's wings sit on the third's shoulders, their roots blended into the ellipsoid's flank; close by,
-  the join of two hides shows where the paint could not draw them wholly together.
+  the join of two hides shows where the paint could not draw them wholly together (since 2026-12-28 each wears its own picture, and the
+  body's bright parts are brought toward the pink of the wings).
 - **The touches the self-hit gate allows as brief** (two frames at most, 3 cm at most): the right nipper-limb on the middle leg as
   it is lifted to pluck the spore pod and in the seize, the ellipsoid on the left wing's root once in the flight's beat, the hind and
   middle legs passing in the run, a hind leg on its slumped wing in the death.
 - **Its far level** is 1,679 triangles, over the budget's 1,150 (Numbers, above).
 - **Motion in play**: frame strips and stills only, no played fight and no video; the flight only as the game shows it in Yuggoth.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`mi_go`, `mi_go_wings`, 2048 px a side), on one sheet of 2432 ×
+4096: 557 texels to the metre where the baked page had 55. For its eldritch skin it wears `mi_go_eldritch` and `mi_go_wings_eldritch` and
+`mi_go_laid_eldritch` over them. The few triangles that no cut could put right, 15 % of its surface, wear a picture sampled anew from the originals' own
+colours (`mi_go_laid.jpg`). Cut along the pictures' islands, its three levels have 17,855 / 7,984 / 4,158 triangles (they had 5,000 / 2,499 / 1,679); shape,
+bones, clips and hurt shapes are as they were. The file is 1,893 kB (was 632). What no generator made of it, 1 % of its surface, is painted by its painter, at
+the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/mi_go.py`): “pinkish things about five feet long; with crustaceous bodies” and “a sort of huge, light-red crab” (The Whisperer in
+Darkness): the cords of its head and the upper joints of its legs came duller than its wings, and by a lantern they are what is seen of it first. What is
+bright on them is an eighth brighter and as much fuller in its pink; the hollows between the cords, the belly and the claws stay as they are.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Body and wings are two generations of Tripo AI's, each in its own picture; the wings as they came. Its painter has two things left. The first is the nippers,
+which were set in by hand and have no picture: a dull horn, darker in the gaps of the teeth, brought to the colours of the claws they sit on. The second is
+the eldritch skin, on which the head speaks: every cord keeps the light and shade the generator gave it and takes a violet, a blue or a rose, and the hollows
+between are dark. How far the cords are lit is told from those colours (`LIT` in `mi_go_wear.py`); none of the old page's marks is laid (`DROPPED`). The first
+skin has no light on it at all, and neither has an eye.

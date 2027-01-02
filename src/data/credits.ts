@@ -40,8 +40,8 @@ export const CREDITS: readonly CreditBlock[] = [
       'the fifteen tracks of the realms and the forty-eight boss themes were made with Suno',
       'the code was written with the help of Claude Code, from Anthropic; the text and dialogue with the help of Claude',
       'the pictures of the creatures were made with image-generation tools (ChatGPT, ElevenLabs), with frames the author drew afterwards',
-      'the bodies of most of the creatures, of the investigator and of the people, the draft horse, the motor car, and the ships and the greatest of what stands at the horizon were generated with Tripo Studio, then cut, rigged and animated for the game',
-      'the textures and effects are made in code; the other models are free ones, baked for the game and credited above, or built in code',
+      'the bodies of most of the creatures, of the investigator and of the people, with the pictures they wear, the draft horse, the motor car, and the ships and the greatest of what stands at the horizon were generated with Tripo Studio, then cut, rigged and animated for the game',
+      'the other textures and the effects are made in code; the other models are free ones, baked for the game and credited above, or built in code',
     ],
   },
   {

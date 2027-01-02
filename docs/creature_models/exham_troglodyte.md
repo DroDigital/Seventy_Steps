@@ -2,7 +2,7 @@
 
 > **Amended 2026-12-04 (nothing invented, docs/CREATURE_MODELS.md §3).** No tale or place gives it a loincloth: it is gone, the hips
 > caked with the warren's dirt instead. What follows is the sheet as built on 2026-12-02; where it names the loincloth, this note
-> stands over it.
+> stands over it. (Since 2026-12-28 the hips are as Tripo AI painted them, pale and bare: the last section.)
 
 Phase 3 (docs/CREATURE_MODELS.md §15), built by §12's method: its sheet, its block-out, its model and rig, its clips, the passes in
 the game, and its proof. It is a plantigrade biped on the corpse's kit (`tools/creatures/biped.py`, `biped_gait.py`,
@@ -25,7 +25,7 @@ the bare body.
 | its build | "fungous, flabby beasts", "evidently fattened", "the plump ... body" of what it feeds on | gaunt, the ribs showing | heavy and soft, the belly hanging, the limbs thick |
 | a man | "in every case definitely human" | a man | a man's limbs, hands, feet and face: no muzzle, no claws, no hair on the body |
 | its skin | "fungous" | bone-pale, bald | a man's skin gone pale in the dark, soft and blotched with grey-green and ochre growth over the back, shoulders and flanks; bald |
-| its filth | "wallowing in filth", "stone pens" | | the pens' dirt up its legs and forearms and on its belly; the palms (the clay body's knuckles) and soles black and horned |
+| its filth | "wallowing in filth", "stone pens" | | the pens' dirt on its forearms and hands and about its feet; the palms and soles darker than the rest (the clay body's were black and horned, and its legs and belly caked) |
 | its face | "the flabby features of one of them" | large ears, a heavy jaw | slack, fat about small grey eyes, the mouth hanging on worn yellow teeth |
 | what it wears | nothing said | a ragged hide loincloth | the loincloth painted about its hips, its lower edge ragged (no cloth is modelled) |
 | how it moves | "drove about", "wallowing" | crouches | a slow rolling walk over its hanging belly, a heavy bounding gallop, never still at rest: it rocks, gnaws at nothing, lifts its face to the dark's smell |
@@ -264,7 +264,7 @@ triangles, a standard enemy's budget; never Tripo's Smart Mesh):
 4. **Its hands go flat on their palms**, as Tripo made them (`WRIST` 20 degrees and rolled 15 against the forearm's lean, the fingers
    closed 8): folded onto their backs, as the clay body's were, Tripo's long single-jointed fingers read as claws. The gait plants the
    pad under the knuckles (`knuckL`, `knuckR`, their names kept) and closes the fingers a little as a hand swings.
-5. **The page** (as first remade; now "Its own texture again", at the end): Tripo's texture found again on the baked mesh, its colour taken 0.6 of the way toward the
+5. **The page** (as first remade; what it wears now: the last section): Tripo's texture found again on the baked mesh, its colour taken 0.6 of the way toward the
    painted frames' balance, its baked highlights drawn in above a knee (`KNEE` 0.38, 0.3 kept), the trunk and the upper limbs taken
    toward the clay page's grey-green mould (`GROWTH`: 0.35 of the way everywhere, 0.75 in its blotches, most on what faces up: Tripo's
    pale skin read pink under the moon), the soles and palms it walks on horned dark, and the page set to 0.72 of the frames' mean
@@ -312,9 +312,27 @@ pressed down); its back sloping up from a low rump and its body 1.5 m long (now 
 backs, reading as claws (now flat on their palms); its page pale and pink by the lantern (now grey-green); the frenzy's trunk turning less
 than the clay body's (now as far).
 
-## Its own texture again (2026-12-24)
+## Its own texture again (2026-12-24; overtaken by the last section)
 
 At the author's word (2026-12-24) the page is Tripo's own texture (`exham_troglodyte_paint.py`, `tripo_page.worn`): the pale flabby skin with its folds, the
 sores, the yellow-green mould where it grew on the shoulders, the bald man's face. The green laid all over it before is off: it hid the skin and burned by the
 lantern. Its light is evened, its middle held at .29. Put right by "pale": the living pink goes 0.35 of the way to a cellar's white. Painted still: the
 filth of the soles and the palms it walks on. Its colour is now its page's own (`OWN_MATTER`).
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`exham_troglodyte`, 2048 px a side), on one sheet of 2048 × 2136: 886
+texels to the metre where the baked page had 86. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
+original's own colours (`exham_troglodyte_laid.jpg`). Cut along the picture's islands, its three levels have 8,760 / 3,936 / 1,806 triangles (they had 5,000 /
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 682 kB (was 376).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of it is painted by code now, and nothing was mended: the picture is the generator's as it came. So the evened light, the pink drawn toward a
+cellar's white and the filth the painter laid on the soles and the palms are off it; what is dark there is what Tripo AI painted, the dirt of the forearms,
+the hands and the feet. The growth on the neck and the shoulders is stone grey with yellow-green crusts. The eyes are small, grey and unlit, and it has no
+line in `src/data/eyeLights.ts`.
+
+Seen and left: its hind parts and the backs of its legs are clean and a little pink, where the tale has the drove "wallowing in filth". If that is to be
+mended, it goes into a mend of its picture (`tools/creatures/mends/`), not into `exham_troglodyte_paint.py`, which no texel it wears comes from.

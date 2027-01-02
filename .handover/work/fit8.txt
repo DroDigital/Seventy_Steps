@@ -1,0 +1,2 @@
+none|zkauba --set wear_fit.STUBBORN=(9.0,9.0) --set wear_fit.SPLINTER=1e9 --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fo_zk0.png --view 25 --box=-0.05,0.4,0.0,1.0 --h 1100
+now|zkauba --pic /tmp/claude-0/s/094454384426/scratchpad/shots/fo_zk1.png --view 25 --box=-0.05,0.4,0.0,1.0 --h 1100

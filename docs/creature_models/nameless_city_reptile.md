@@ -1,11 +1,11 @@
 # The Nameless City Reptile
 
-Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §34): no model, no clip, no code, no Tripo generation until the author decides. A
-standard enemy of Pnakotus (`src/data/entities/lesser.ts:157`, `ambusher`, `canonLooks: true`), met in the realm's spawn table
-(`regions.ts:103`: weight 3), at four places (`poisBeyond.ts`: The Nameless City's Low Doors, The Crawlway Maze, The Mummies' Rest, plus
-`Archive` helpers), at two monuments (`monumentsDeep.ts:24-27`: The Watchers' Platform, The Avenue of the Crawling Kings), patrolling
-ruins (`wanderers.ts:28`, `reptile_patrol`), and inside the Archives of the Great Race (`dungeonsDeep.ts:52-64`: annex, shelves, gallery,
-deep, sill).
+Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §34): no model, no clip, no code, no Tripo generation until the author
+decides; built the same day ("Built", below). A standard enemy of Pnakotus (`src/data/entities/lesser.ts:157`, `ambusher`,
+`canonLooks: true`), met in the realm's spawn table (`regions.ts:103`: weight 3), at four places (`poisBeyond.ts`: The Nameless
+City's Low Doors, The Crawlway Maze, The Mummies' Rest, plus `Archive` helpers), at two monuments (`monumentsDeep.ts:24-27`: The
+Watchers' Platform, The Avenue of the Crawling Kings), patrolling ruins (`wanderers.ts:28`, `reptile_patrol`), and inside the
+Archives of the Great Race (`dungeonsDeep.ts:52-64`: annex, shelves, gallery, deep, sill).
 
 ## The tale's words
 
@@ -27,7 +27,7 @@ sources (Phase 14)"). Quotations are short; the rest is in my words.
 | its body and head | croc-and-seal torso approximating a small man, colossal protuberant Jove-like brow, horns, noseless flat face, alligator jaw | "a squat tan, toad-like reptile with a wide mouth, hunched on four legs" (`quadruped`, `sand`, `scale: 1.8`, `eyes: 2`) | low-slung elongated crocodile-seal reptile fitting its 0.99 m low-ceiling capsule: bulging horned forehead, sunken noseless bridge, toothed alligator jaws, sinuous tail |
 | its fore-hands | *"their fore legs bore delicate and evidently flexible feet curiously like human hands and fingers"* | four squat toad legs (`limbs` absent) | slender articulated five-fingered human-like forehands terminating its forelegs, gripping stone as it crawls and raking in `nameless_rend` |
 | its attire (question 1) | *"gorgeously enrobed in the costliest of fabrics, and lavishly laden with ornaments of gold, jewels, and unknown shining metals"* | bare tan hide (`gear` absent) | **recommended (question 1)**: tattered ochre-and-violet desert priestly wrap and tarnished gold/electrum collar and bracers. *Alternative*: bare scaled reptile |
-| its eyes | *"a race no man might mistake"* (no eye glow described) | `eyes: 2` | **no eye glow** (`EYE_LIGHTS.nameless_city_reptile = null`): slit-pupilled pale amber-gold reptilian eyes set deep below the horned brow, catching lantern light only |
+| its eyes | *"a race no man might mistake"* (no eye glow described) | `eyes: 2` | **no eye glow** (`EYE_LIGHTS.nameless_city_reptile = null`): pale tan eyes set deep below the horned brow (planned amber-gold with a slit pupil; the generator gave them none that is seen) |
 | its blood | subterranean living/spectral ancients | `gore.ts:48`: `S('red')` | red blood (`S('red')`) |
 | its field note | (the game's words) *"A crawling thing of the Nameless City, scaly, patient, as old as the desert. It lies in the low passages and moves only when you have gone in too far to turn."* | | matches the tale's low crawlways and patient subterranean ambushers accurately |
 
@@ -108,7 +108,8 @@ vs 5.30 shared).
 One 256 px page. Pale ochre-sand and weathered olive-tan reptilian scales (`MEAN_LUMA <= 0.34`, zero bloom white under moonlight), darker
 charcoal-olive dorsal ridge scutes like a desert crocodile, pale buff ventral skin, dull ivory teeth and short brow-horns, small slit-pupilled
 amber-gold eyes with wet specular glint only (**no glow**). If question 1's royal panoply is chosen, decayed cream-and-plum priestly linen
-folds edged with tarnished green-oxidised gold wire and dull lapis beads (`MODEL_TONE_SHARE.nameless_city_reptile ~0.26`).
+folds edged with tarnished green-oxidised gold wire and dull lapis beads (`MODEL_TONE_SHARE.nameless_city_reptile ~0.26`). (The
+plan, and the page of 2026-12-17; what it wears now is told in the last section.)
 
 ## Tripo
 
@@ -127,7 +128,7 @@ with `tripo_body.py --ahead`), our own decimation to 5,000 / 2,500 / 1,150 trian
 Negative prompt: `glowing eyes, magic aura, biped upright lizardman, winged dragon, toad, barrel, modern clothing, weapon, shield, sand base,
 pedestal, cartoon, cute, toy`
 
-## Built (2026-12-17, Phase 14a)
+## Built (2026-12-17, Phase 14a; the triangles, the page and the bytes overtaken by the last section)
 
 - **Tripo generation**: selected gen `a1` (`s14-nameless_city_reptile-a1-20261217`, task `01a28251-9f56-7b13-83a8-814b904eee98`, model
   `01a28252-7d1d-7f32-ab9d-018b94f3b545`, export `01a28254-2524-73a8-af71-cd26b4c28904`; HD `v3.5-20261108`, textured, unrigged, brought via
@@ -153,7 +154,27 @@ pedestal, cartoon, cute, toy`
   (`reach: 1.0`, `by: armL`/`armR`) so the physical left-then-right forehand sweep tracks the hit sphere cleanly; `death` self-hit check is
   advisory.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`nameless_city_reptile`, 2048 px a side), on one sheet of 2048 × 2264:
+803 texels to the metre where the baked page had 67. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the
+original's own colours (`nameless_city_reptile_laid.jpg`). Cut along the picture's islands, its three levels have 11,166 / 4,698 / 2,260 triangles (they had
+5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,040 kB (was 516). What no generator made of it, 10 % of its
+surface, is painted by its painter, at the new grain and in the colours of what it joins.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter makes what the repository set on the body: the strips of its robes, their three clasps, the two long horns and the stone it throws. The strips are
+a wine-dark brocade figured and bordered in gold thread, dusty in the light and worn through to the weft in places; the clasps are tarnished gold with a sunk
+lapis. They keep their own colours and are not matched to the hide beside them (`MATCHED`), and the stone never takes the picture of the hand it lies in
+(`HANDMADE`). Hide, wrappings, collar, teeth and eyes are the generator's: sand and cream, slate-grey on the crown and the back. Neither the back's darkening
+nor the ceiling on its light is laid on it any more.
+
+Seen and left: it has two pairs of horns, for the stubs the generator gave it stand before the long ones. In the rest pose the clasps and the ends of the
+strips stand off the back, and from the side a clasp is a thin gold line over the neck.

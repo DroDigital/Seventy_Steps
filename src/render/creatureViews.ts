@@ -84,7 +84,7 @@ export interface CreatureFrame {
   source: string; mirror: boolean; page: number; width: number; height: number;
 }
 
-export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAtlas, gore?: Gore, blood?: Blood, physics?: PhysicsHost): CreatureViews {
+export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAtlas, gore?: Gore, blood?: Blood, physics?: PhysicsHost, renderer?: THREE.WebGLRenderer): CreatureViews {
   const tex = new THREE.DataTexture(atlas.data, atlas.width, atlas.height);
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
@@ -110,7 +110,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const presence = createBossPresence(g); // how deep in its fight a horror is, and how loud its voice
   scene.add(glow.mesh, glow.lights);
   let lens = new THREE.Vector3(); // the eye, this frame
-  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out, reach, now) => glow.spot(mx, my, mz, spread, rgb, look, lens, out, reach, now), blood, physics); // the creatures that are bodies, not pictures, while the switch shows them
+  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out, reach, now) => glow.spot(mx, my, mz, spread, rgb, look, lens, out, reach, now), blood, physics, renderer); // the creatures that are bodies, not pictures, while the switch shows them
   const counts = pages.map(() => 0); // billboards put in each reviewed page's batch this frame
   const sizes = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSize(entity, art!.manifest)]));
   const spans = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSpan(entity, art!.manifest)]));
@@ -235,6 +235,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
         const y = tr.prev.y + (tr.pos.y - tr.prev.y) * alpha + hoverLift(g.ecs.c.brain.get(id), time, id, died === undefined ? undefined : g.frame / SIM.hz - died) + aloftLift(g.ecs.c.actor.get(id), alpha) + hopLift(g.ecs.c.brain.get(id), g.ecs.c.mover.get(id), time, id); // (and up in the air through a blow's `aloft`, or hopping where it cannot fly: aloft.ts)
         const flash = FEEDBACK.flashLevel * Math.max(0, 1 - (time - (hitAt.get(id) ?? -Infinity)) / FEEDBACK.flashSeconds);
         const [voice, deep] = [presence.voice(id, time), presence.deep(id)]; // a horror's voice and how far into its fight it is, worn by its picture (round 83)
+        if (!look && def.model) models.expect(id, def); // (it may be seen at any moment, and its pictures take a while to be made: 2026-12-28)
         const post = g.ecs.c.body.get(id)?.post; // (2026-12-14) a body held at its post: drawn at it, its head turned to its facing (render/models/modelTrack.ts)
         if (look && def.model && models.draw({ id, cid, variant, def, look, x, y, z, yaw: def.model.rooted ? 0 : post ?? yaw, facing: post === undefined ? undefined : yaw, alpha, flash, weird: g.ecs.c.phantom.has(id) ? PHANTOM_WEIRD : 0, sky: roofs.sky(id, roofedAt(x, z), time), realm, out: glow.mistLook(id, time), wade: grounds.of(id, x, y, z, hover)[0], voice })) { // a body, not a picture (docs/CREATURE_MODELS.md); the sea it wades in, as the picture is told it
           roofSeen.add(id);

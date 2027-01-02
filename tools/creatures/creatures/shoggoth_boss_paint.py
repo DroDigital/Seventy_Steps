@@ -4,9 +4,9 @@ the pods (shoggoth_boss_pods.py), worn as they were made (tripo_page.py; the aut
 greenish eyes staring out all over it ("myriads of temporary eyes forming and unforming"), the tentacle's small green pustules. The light painted in is
 evened and the eyes' whites held, so that only the eyes that move are lit; the pods are brought to the mass's brightness and most of the way to its hue
 (tripo_match.py), one matter. Black as it came, it goes a little to a petrol black, and a violet sheen turns through it where the mass faces away (the
-tale's "iridescent", the references' oil on tar: `tar`). Painted still: the 24 eye-pustules that swell and sink and are lit, the crimson
-throat (shoggoth_kit.paint_shoggoth), and the five mouths, shut, each a puckered scar with a ring of pale teeth in its folds, that opens when its morph
-does.
+tale's "iridescent", the references' oil on tar: `tar`). What its code made is in matter of the generator's (shoggoth_paint.py), and is all of this page that is worn
+since 2026-12-27: the eye-pustules that swell and sink, each one of the great eyes it made on the mass; its throat; and the five toothed mouths
+its flesh opens, and the three that tear open at its change of phase, fainter.
 """
 
 from __future__ import annotations
@@ -16,15 +16,17 @@ import numpy as np
 import shoggoth_boss_body as bd
 import shoggoth_boss_pods as pods
 import shoggoth_kit as sk_kit
+import shoggoth_paint as matter
 import tripo_match as match
 import tripo_paint as tp
 import tripo_page as page
 
 MIDDLE = 0.10
 PODS = 0.7  # how far the pods are balanced to the mass
-SCAR = np.array([0.090, 0.030, 0.045])  # a shut mouth's deep pucker
-TOOTH = np.array([0.62, 0.60, 0.48])  # its teeth, yellowed
-TEETH = 14  # teeth about a mouth
+TORN = 0.40  # how far a mouth that has not torn open yet is seen
+# The finest eyes the generator made on the mass, one high: the middle of each ball, how wide it is, and which way it looks
+EYES = (((0.077, 0.748, 0.211), 0.0452, (0.15, 0.05, 0.98)), ((-0.031, 0.677, 0.252), 0.0386, (-0.21, 0.26, 0.94)), ((0.161, 0.558, 0.233), 0.0500, (0.27, 0.16, 0.95)),
+        ((-0.125, 0.515, 0.284), 0.0451, (-0.38, -0.03, 0.92)), ((0.078, 0.486, 0.283), 0.0456, (0.04, -0.10, 0.99)))
 PETROL = np.array([0.34, 0.45, 0.46])  # the black it goes toward
 VIOLET = np.array([0.45, 0.34, 0.58])  # and the sheen that turns through it
 
@@ -63,36 +65,10 @@ def paint(surf, kit, skin, mod, sk):
     bone = surf.bone[on]
     col = tar(surf, kit, lambda p, n: _whole(p, bone, sk), on, MIDDLE, petrol=0.35)
     out = col[on]
-    _mouths(out, surf.pos[on], ~np.isin(bone, list(pod_idx)))
     made[on] = np.clip(out, 0.0, 1.0)
+    scales = np.array([sx, sy, sx])
+    matter.mouths(surf, made, glow, bd.ID, scales, bd.mouth_specs(), 1.0)
+    matter.mouths(surf, made, glow, bd.ID, scales, bd.tear_specs(), TORN)
+    matter.pustules(surf, made, glow, bd.ID, scales, bd.EYE_SPECS, EYES)
+    matter.throat(surf, made, glow, throat, bd.maw_center(), 0.80 * bd.MAW_R)
     return made, glow
-
-
-def _mouths(out, p, mass):
-    """The five mouths, shut: a dark pucker, folds drawn into it, a ring of teeth in the folds, and a wet lip round them. The three
-    that tear open at its change of phase (`bd.tear_specs`) are only a faint pucker in the flesh until then, their teeth deeper in."""
-    for mo, faint in [(m, False) for m in bd.mouth_specs()] + [(t, True) for t in bd.tear_specs()]:
-        c, nm, r = mo['surface'], mo['normal'], mo['rad']
-        v = p - c
-        depth = v @ nm
-        flat_v = v - depth[:, None] * nm
-        flat = np.linalg.norm(flat_v, axis=1)
-        near = mass & (np.abs(depth) < 0.6 * r) & (flat < 1.25 * r)
-        if not near.any():
-            continue
-        side = np.cross([0.0, 1.0, 0.0], nm)
-        side /= max(float(np.linalg.norm(side)), 1e-6)
-        up = np.cross(nm, side)
-        ang = np.arctan2(flat_v @ up, flat_v @ side)
-        u = flat / r
-        fold = 0.5 + 0.5 * np.cos(9.0 * ang + 3.0 * u)
-        dark = np.clip(1.0 - u / 0.9, 0.0, 1.0) ** 0.8 * (0.55 + 0.45 * fold) * (0.45 if faint else 1.0)
-        tooth = (np.abs(u - (0.32 if faint else 0.5)) < 0.08) & (np.cos(TEETH * ang) > 0.55)
-        lip = np.exp(-(((u - 1.0) / 0.12) ** 2)) * (0.4 if faint else 1.0)
-        c_near = out[near]
-        c_near = c_near + (SCAR - c_near) * dark[near, None]
-        c_near = c_near + 0.10 * lip[near, None]
-        t = tooth[near]
-        teeth = TOOTH * (0.75 + 0.25 * fold[near][t, None])
-        c_near[t] = c_near[t] + (teeth - c_near[t]) * (0.5 if faint else 1.0)
-        out[near] = c_near

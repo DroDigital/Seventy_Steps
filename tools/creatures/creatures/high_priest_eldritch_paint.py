@@ -4,6 +4,9 @@ own, read where it was made and laid by the one rule both bodies share (high_pri
 change; the mask's inner face and the inside of the robe lie dark. The hide is Tripo's, its browns carried to the tale's "greyish-white",
 darker and a little green in its folds, wet above and dull beneath, and dark where it goes in under the mask. The flute is Tripo's carved
 ivory, the lamp Tripo's clay; only the lamp's flame is lit of itself. It has no eyes, and nothing of what the mask covers is drawn.
+
+Since 2026-12-28 he wears the generator's own pictures (high_priest_eldritch_wear.py, mends/high_priest_eldritch.py). Of this page only
+the lamp's flame is seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

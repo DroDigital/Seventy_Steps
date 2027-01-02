@@ -3,9 +3,13 @@ The Thing in Curwen's Pits: its page (docs/creature_models/curwen_pit_thing.md).
 the sheet's words (dark grey old flesh dusted bluish-grey, wet pink in the folds), found again on the baked mesh and held a little
 darker ("something dark"). Tripo's two round eyes, pressed back into the hide (curwen_pit_thing_body.py), are painted over with the hide
 about them; the sheet's three are painted where eyes should not be (`eyeA` high on its left, `eyeB`, `eyeC` low together on its
-right: invented, fitting), small, milky and yellowed, with a faint light of their own so they read in the dark of the pit. The stump
-takes the hide nearest it, darker, its swollen end pinker. The well's lip: old brick, dark red and soot-grey in courses, its mortar
+right: invented, fitting), small, milky and yellowed, with a faint light of their own so they read in the dark of the pit. The third
+limb is a copy of a leg (curwen_pit_thing_stump.py) and has that leg's colours. The well's lip: old brick, dark red and soot-grey in courses, its mortar
 dark, its top worn paler; the shaft's face going down into the dark, and its mouth black.
+
+Since 2026-12-28 it wears the generator's own picture (curwen_pit_thing_wear.py, mends/curwen_pit_thing.py), its two eyes in its face and one more in
+its throat, and the three painted here are let go. Of this page only the well is seen; the rest is only what build.py lays on the undressed model, and
+wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ import numpy as np
 import tripo_paint as tp
 
 import curwen_pit_thing_body as made_by
+import curwen_pit_thing_stump as stump
 import curwen_pit_thing_well as well
 
 EYE = 0.034  # each wrong eye's radius (m)
@@ -59,17 +64,13 @@ def paint(surf, kit, skin_name, mod, sk):
     pos, nrm = surf.pos, surf.nrm
     bone = np.array(sk.names)[surf.bone]
     lip = m & (bone == 'root')
-    stump = m & (bone == 'stump')
     flesh = m & ~lip
+    third = flesh & (bone == 'stump')
     body = made_by.made()
     col = np.zeros(pos.shape)
     col[flesh] = body.colour(pos[flesh])
+    col[third] = stump.limb().colour(pos[third])  # (its own places in the same picture)
     fine = kit.noise(40.0, seed=5, octaves=2)
-    if stump.any():  # the hide nearest it, darker, its end pinker
-        a, b = (np.asarray(v, float) for v in well.STUMP)
-        t = np.clip(((pos[stump] - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
-        col[stump] = col[stump] * (0.8 + 0.1 * fine[stump])[:, None]
-        col[stump] += (np.array([0.42, 0.24, 0.24]) - col[stump]) * (0.45 * tp.ramp(0.55, 1.0, t))[:, None]
     lum = tp.luma(col)[..., None]
     wet = np.clip(tp.reds(col) * 4.0, 0, 1)[..., None]  # the pink in the folds kept
     dull = lum + (col - lum) * 0.7  # the salts' blue dulled toward grey

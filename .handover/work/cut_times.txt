@@ -1,0 +1,10 @@
+ghoul | bare 5000 tris, 35.7 ms a cut | worn 12460 tris, 19.7 ms a cut
+deep_one | bare 5000 tris, 9.6 ms a cut | worn 12195 tris, 4.3 ms a cut
+cthulhu_cultist | bare 5000 tris, 5.8 ms a cut | worn 16414 tris, 4.1 ms a cut
+zoog | bare 5000 tris, 2.6 ms a cut | worn 10274 tris, 7.5 ms a cut
+gug | bare 5000 tris, 6.4 ms a cut | worn 13796 tris, 8.0 ms a cut
+elder_thing | bare 32250 tris, 42.3 ms a cut | worn 77359 tris, 54.9 ms a cut
+cthulhu | bare none | worn none
+whisperer | bare none | worn none
+gnoph_keh | bare 13999 tris, 11.9 ms a cut | worn 40940 tris, 44.1 ms a cut
+dunwich_horror | bare none | worn none

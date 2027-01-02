@@ -118,7 +118,7 @@ class Studio:
         P[:, 0] -= 0.0107 * 0.95
         P[:, 2] += 0.048 * 0.95
         self.S, self.T = welded(P, s.T)
-        self.UV, self.tex = s.UV, s.tex  # a uv for each corner of each triangle (v up)
+        self.UV, self.tex, self.picture = s.UV, s.tex, s.picture  # a uv for each corner of each triangle (v up); the page, and its bytes as they were downloaded
         self.g = adjacency(self.T, len(self.S))
         self.count = np.asarray(self.g.sum(1)).ravel()
         self._split()

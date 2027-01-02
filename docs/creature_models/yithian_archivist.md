@@ -1,6 +1,6 @@
 # 88. Yithian Archivist
 
-[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `yithian_archivist` · ally · `ally` · built (Phase 21d, 2026-12-24); his sprite is drawn until the author has seen the model
+[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `yithian_archivist` · ally · `ally` · built (Phase 21d, 2026-12-24) and drawn as his model
 
 [The Shadow out of Time](https://www.hplovecraft.com/writings/texts/fiction/sot.aspx) describes the body in full; it is
 quoted on the [Yithian’s sheet](yithian.md) and is the same here: “enormous iridescent cones, about ten feet high and
@@ -44,8 +44,8 @@ into its own folds; the case is set down first.
 
 Field note: it holds. The tale names no archivist, only such work.
 
-**Blood.** Both Yithians bleed `pale` (`gore.ts`). The tale: “Their blood was a sort of deep-greenish ichor of great
-thickness.” I propose `ichor` for the two together, decision 8.
+**Blood.** Both Yithians bled `pale` (`gore.ts`). The tale: “Their blood was a sort of deep-greenish ichor of great
+thickness.” I proposed `ichor` for the two together, decision 8; since 2026-12-24 both bleed a green of their own (`green`).
 
 ## What he must not be taken for
 
@@ -89,6 +89,8 @@ they had taken, and it works on minds. The number of the satchels. The case as a
 
 ## Page and paint
 
+(As it was on paper. What was built stands under “Built”, and what he wears now in the last section.)
+
 Standard budget: 5,000 / 2,500 / 1,150 triangles, one 256 px page. Pale horn and grey-green, ridged, with a slow
 iridescence painted in the ridges, rose to blue; the globe dull yellow with three black eyes; trumpets red; bags dark
 brown; the case the one clean flat thing on him. The colours of the race follow the new Yithian. Two Tripo parts of his
@@ -104,7 +106,7 @@ Draft Tripo prompt for the archivist’s trunk
 > crossing it from the top with three full leather satchels hanging on them. No arms, no head, no face, no legs, no
 > machine, no base.
 
-## Built (Phase 21d, 2026-12-24)
+## Built (Phase 21d, 2026-12-24; his page and his triangles overtaken by the last section)
 
 Drawn under `?models` and `?spawn=yithian_archivist`: 13,323 / 6,082 / 2,556 triangles, one 512 px page, 91 bones, 18 clips, 2.1 MB (the Yithian’s 1.8). The skeleton, weights and clips are this
 repository’s (`tools/creatures/creatures/yithian_archivist*.py`, `archivist_*.py`).
@@ -143,3 +145,39 @@ Of its 7 blows (each phase's taken apart), 2 were quicker than a body of 3.2 m c
 lands on frame 29 (was 22), `archive_clack` lands on frame 29 (was 24).
 
 Heard: the Yithian's claws and its gliding base, softer: it is the one that helps.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`yithian_cone`, `yithian_head2_768` (768 px), `simon_orne_1920`
+(1920 px), `yithian_case_512` (512 px), `yithian_mirror_320` (320 px), `yithian_wheel_192` (192 px), `eryx_tube_192` (192 px), `yithian_pen_192` (192 px),
+`yithian_limb3_960` (960 px); 2048 px a side where nothing else is said), on one sheet of 3328 × 4008: 444 texels to the metre where the baked page had 86.
+The pieces laid on it many times, and the triangles that no cut could put right, 43 % of its surface, wear a picture sampled anew from the originals' own
+colours (`yithian_archivist_laid.jpg`). Cut along the pictures' islands, its three levels have 41,898 / 17,296 / 7,847 triangles (they had 13,323 / 6,082 /
+2,556); shape, bones, clips and hurt shapes are as they were. The file is 5,449 kB (was 2,074). Put right on the generator's own picture, at its full size and
+no further than this (`tools/creatures/mends/yithian.py`, `tools/creatures/mends/simon_orne.py`, `tools/creatures/mends/yithian_archivist.py`): “enormous,
+iridescent cones”, “the scaly, rugose, iridescent bulk” (The Shadow Out of Time). It came pale and grey on one side and dark and blue on the other: one
+creature all round now, the blue shared out, and the petrol, the violet and the brass of its own folds on every side of it. The generator closed the one eye
+of him upon a pink blank and left the other a smear of four pale blots. He that was “Simon Orne” in Salem and has not aged since (The Case of Charles Dexter
+Ward) looks at whom he meets: under the lids that are there each eye has its white, a cold grey iris and a light in it. He is to have a "pale white face, cold
+and composed" (docs/creature_models/simon_orne.md), and it came the pink of a man in health, his hands a raw red: the pink is taken most of the way out of
+face, neck and hands, and no wrinkle, shade or gleam of them with it. “of a strange, extremely light rustless metal of greyish hue, decorated with
+mathematical designs” (The Shadow Out of Time): the box came nearly white and plain. A grey now, and the figures cut in its two broad sides. “queer mixture of
+rods, wheels, and mirrors”, the “central mirror ... circular and convex”: a glass in the clasp's round, the clasp its frame. A convex glass draws the whole of
+what is before it together: the ground low and dark, a bright line where the sky begins, and the sky. And its “wheels”: the clasp without the Yellow Sign,
+which is none of Yith's, and of old bronze where that was a black stone. “Sometimes writing diligently with a penlike rod gripped in the greenish
+head-tentacles”: the tube came the brown of old bronze, and was lost among them. The pale metal of his books' cases, its wear and its gleams left on it. “four
+flexible, cylindrical members, each a foot thick, and of a ridgy substance like the cones themselves”: the cone's sheen along their ridges, fainter. “enormous
+claws or nippers”: black horn as it came, the light on its ridges and along its edges a little stronger. “eight greenish antennae or tentacles”: its rot
+holes, black, healed over.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+His hide, his globe and his organs wear the same pictures as the Yithian's ([yithian.md](yithian.md)), so the race is still one: a mend of its cone, limb, claw
+or feeler is a mend of his. Of Simon Orne's picture he wears the satchel and its strap, and nothing of the eyes told of above. The glass of his machine, its
+two wheels, his cases and his pen each wear a copy of another creature's picture made for him (`COPIES` in `tools/creatures/mends/yithian_archivist.py`), so
+that what is done to Hastur's clasp, the Yekubian's box or the Man-Lizard's tube is not done to them, nor the other way about: there is no Yellow Sign on him.
+His painter (`yithian_archivist_paint.py`) lays one mark over all this, a small light in the upper part of the convex glass.
+
+Seen and left: two or three small flakes of the rim lie on the glass, which is its triangles and not its colour; seen from ahead the pen is mostly behind the
+end of the feeler that holds it.

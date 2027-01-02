@@ -98,7 +98,8 @@ await page.evaluate(async (yaw) => {
   const see = async (n = 1) => {
     r.render = r.__draw;
     for (let i = 0; i < n; i++) await frame();
-    r.render = () => {};
+    await window.__dressed();
+    r.render = r.__blind;
   };
   const shoot = async (zoom, label) => {
     await see(1);

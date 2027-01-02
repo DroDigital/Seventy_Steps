@@ -6,7 +6,7 @@
  * frames of its idle, unchanged, at a whole number of the screen's pixels to one of theirs.
  */
 
-import { modelled, paintModel } from '../render/beastStage';
+import { modelled, paintAnew, paintModel } from '../render/beastStage';
 import type { ReviewedArt, ReviewedEntity } from '../render/sprites/reviewed';
 import { whenInSight } from './inSight';
 import { creatureArt } from './loading';
@@ -57,11 +57,12 @@ export interface BeastShot {
   readonly turned?: number; // radians it has been turned by hand, where it is a model
   readonly still?: boolean;
   readonly dark?: boolean; // for its shape alone: no shadow under it
+  readonly meanwhile?: () => void; // told where one that is still is there, and is to be drawn again for all that (render/beastStage.ts `Shot`)
 }
 
 /** Draws a creature into a canvas `w` by `h` of the screen's pixels; false while it is still being read, or where there is no picture of it. */
-export function paintBeast(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, { time = 0, turned = 0, still = false, dark = false }: BeastShot = {}): boolean {
-  if (modelled(key)) return paintModel(ctx, key, w, h, { time, turned, still, shape: dark });
+export function paintBeast(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, { time = 0, turned = 0, still = false, dark = false, meanwhile }: BeastShot = {}): boolean {
+  if (modelled(key)) return paintModel(ctx, key, w, h, { time, turned, still, shape: dark, meanwhile });
   return paintDrawn(ctx, key, w, h, time, dark);
 }
 
@@ -101,25 +102,34 @@ export function beastIcon(key: string, size = 40, dark = false): HTMLCanvasEleme
   const canvas = Object.assign(document.createElement('canvas'), { width: n, height: n, className: dark ? 'icon shape' : 'icon face' });
   const kept = `${key}|${n}|${dark}`; // (a shape has no light behind it)
   const stamp = (face: HTMLCanvasElement): void => {
-    faces.set(kept, face);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    ctx.globalCompositeOperation = 'copy'; // (it may have been drawn before, without its pictures)
     ctx.drawImage(face, 0, 0);
     if (!dark) return;
     ctx.globalCompositeOperation = 'source-in';
     ctx.fillStyle = '#4b4459';
     ctx.fillRect(0, 0, n, n);
   };
-  const drawn = (): void => whenDrawn(() => stamp(faces.get(kept) ?? drawnStill(key, n, dark)));
+  const keep = (face: HTMLCanvasElement): void => void (faces.set(kept, face), stamp(face));
+  const drawn = (): void => whenDrawn(() => keep(faces.get(kept) ?? drawnStill(key, n, dark)));
   if (faces.has(kept)) stamp(faces.get(kept)!);
   else if (!modelled(key)) drawn();
-  else whenInSight(canvas, () => {
-    if (!faces.has(kept) && !modelled(key)) return drawn(), true; // (its model could not be read)
-    const face = faces.get(kept) ?? Object.assign(document.createElement('canvas'), { width: n, height: n });
-    if (!faces.has(kept) && !paintModel(face.getContext('2d')!, key, n, n, { small: dark ? 'whole' : 'face', shape: dark })) return false;
-    stamp(face);
-    return true;
-  });
+  else {
+    const painted = (): boolean => {
+      if (!faces.has(kept) && !modelled(key)) return drawn(), true; // (its model could not be read)
+      const face = faces.get(kept);
+      if (face) return stamp(face), true;
+      const fresh = Object.assign(document.createElement('canvas'), { width: n, height: n });
+      if (!paintModel(fresh.getContext('2d')!, key, n, n, { small: dark ? 'whole' : 'face', shape: dark })) return false;
+      const anew = paintAnew();
+      if (!anew) return keep(fresh), true;
+      stamp(fresh);
+      void anew.then(() => whenInSight(canvas, painted)); // (a picture of it could not be read: it is shown as it is meanwhile, and not kept)
+      return true;
+    };
+    whenInSight(canvas, painted);
+  }
   return canvas;
 }
 

@@ -108,9 +108,10 @@ a scabbard at the left hip. Nothing cute or comic in it. **Rigged** by Tripo as 
    and a smallsword is made by hand in his right fist (`simon_orne_sword.py`: pommel, wound grip, shell guard and knuckle-bow, a
    three-faced blade 0.8 m long; 172 triangles on a bone `sword`, which the clips turn in the fist by a channel of its own so the
    point goes where each blow needs it).
-5. **His pallor**: Tripo painted his face and hands a living pink; the pink is taken most of the way out to a cold white ("a pale,
-   white-faced" man, the frames'), on the face and hands only.
-6. **A faint cold light in the eyes** (0.3 of the page's glow), so they read under the brim (the sheet's `eyeL`/`eyeR`).
+5. **His pallor**: Tripo painted his face and hands a living pink; the pink was taken most of the way out to a cold white ("a pale,
+   white-faced" man, the frames'), on the face and hands only. (Since 2027-01-02 it is done in the generator's own picture: the last section.)
+6. **A faint cold light in the eyes**, so they read under the brim (the sheet's `eyeL`/`eyeR`). It was a mark of the painter's; it
+   is the eyeballs of his picture now (the last section).
 7. **His colour is his page's** (`OWN_MATTER`), as the other Tripo bodies'.
 
 ## Clips (§8)
@@ -203,7 +204,31 @@ hip. Under the moon the brass of the hilt and the satchel's buckle catch a few w
 whether the salts' eleven grains read as salts and not as sparks at a distance; how the coat's skirts swing in the game's cloth when
 he kneels.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`simon_orne`, 2048 px a side), on one sheet of 2048 × 2096: 861 texels
+to the metre where the baked page had 291. The few triangles that no cut could put right, 0.9 % of its surface, wear a picture sampled anew from the
+original's own colours (`simon_orne_laid.jpg`). Cut along the picture's islands, its three levels have 21,123 / 9,042 / 3,952 triangles (they had 13,992 /
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,502 kB (was 1,887). What no generator made of it, 1 % of its surface, is
+painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/simon_orne.py`): The generator closed the one eye of him upon a pink blank and left the other a smear of four pale blots. He that
+was “Simon Orne” in Salem and has not aged since (The Case of Charles Dexter Ward) looks at whom he meets: under the lids that are there each eye has its
+white, a cold grey iris and a light in it. He is to have a "pale white face, cold and composed" (docs/creature_models/simon_orne.md), and it came the pink of
+a man in health, his hands a raw red: the pink is taken most of the way out of face, neck and hands, and no wrinkle, shade or gleam of them with it.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Of what his painter does only the smallsword is worn: blade, shell, bow and pommel a dull steel, the grip bound in dark cord. The dressing is told that the
+sword is the repository's own (`HANDMADE` in `simon_orne_wear.py`), for his fist is closed about it, and it had taken the colour of the skin beside it. The two
+pale marks the painter laid for eyes stood on and beneath the real ones, and are dropped; the eyeballs in his picture, and not the lids, are lit of themselves
+so that they are found under the brim.
+
+His face, neck and hands had kept the pink the generator gave them; since 2027-01-02 most of it is taken out, in the picture itself and by its hue alone, so that
+he is pale as he was before, with every wrinkle and shade still there. He has no light of the eyes
+in `src/data/eyeLights.ts`.

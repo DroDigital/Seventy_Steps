@@ -5,7 +5,7 @@
 > filaments and their bones, the glowing motes and the eye at the wound are gone. Its second blow is the whole mass quivering out all
 > round it (`being_quiver`, by its mass: the rim of each lobe strikes; reach 0.9, radius 0.85); its mark is a plume of its ink
 > (data/foeBlows.ts). It reads less far off for want of its lights (FAR_READ: its wet skin's sheen alone). What follows is the sheet
-> as built on 2026-12-02; where it names those, this note stands over it.
+> as built on 2026-12-02; where it names those, this note stands over it. What it wears since 2026-12-28 is told in the last section.
 
 Phase 3 (docs/CREATURE_MODELS.md §15), by §12's method: the first body of the plan `soft` ("The formats": `morphs`). A lopsided
 mass of black jelly afloat at a man's chest, carried by a few bones, its surface changed by four morphs that its clips weigh and
@@ -152,3 +152,15 @@ deepest into the mass (`FAR_READ.being_from_beyond.glow`), and its lit texels an
 7 m it is as made: inky. Before and after at 5, 10 and 25 m under the moon, the sprite beside each:
 
 ![before and after](being_from_beyond_far_mend.png)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It has a body built in code, so there is no generator's picture of it. Its painter lays matter cut from the pictures of other creatures over it
+(`tools/creatures/wear_swatch.py`), at 790 texels to the metre where there were 99: `being_from_beyond_painted.jpg`, 2048 px a side.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What it lays: the thick wet jelly of a moon-beast's back, gone the blue-black of ink, blacker where the mass is deepest and bluer where it is thin and
+where a lighter ink is stirred through it; and over its folds, most where they face up, the gloss of the slime on the breast of one of the Other Gods. The
+deep creases of that back are filled, for in a jelly they would be slits, a mouth. Nothing of it is lit.

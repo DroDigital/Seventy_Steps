@@ -11,8 +11,11 @@ import numpy as np
 class Surface:
     """The page's texels on the body: for each, whether it is used, where it is, how it faces, which bone owns it."""
 
-    def __init__(self, lod, size):
+    def __init__(self, lod, size, order=None):
+        """`order`: the triangles in the order they are laid, the later over the earlier where two share a texel; as they come if it is not said."""
         self.size = size
+        self.first = None  # how many of its triangles are what is asked for, where a whole body lies beside them for the painter's sake (wear_paint.painted)
+        self.back = None  # and how far from the end of the level build.py wrote each of them comes, where they are not that level itself (`last`)
         pos, nrm, uv, tris = lod['pos'], lod['nrm'], lod['uv'], lod['tris']
         self.lod = lod
         self.mask = np.zeros((size, size), bool)
@@ -23,7 +26,8 @@ class Surface:
         self.bone = np.zeros((size, size), np.int64)
         self.ao = np.ones((size, size))
         sx, sy = uv[:, 0] * size, (1 - uv[:, 1]) * size
-        for t, (a, b, c) in enumerate(tris):
+        for t in range(len(tris)) if order is None else order:
+            a, b, c = tris[t]
             x0, x1 = int(max(np.floor(min(sx[a], sx[b], sx[c])) - 1, 0)), int(min(np.ceil(max(sx[a], sx[b], sx[c])) + 1, size - 1))
             y0, y1 = int(max(np.floor(min(sy[a], sy[b], sy[c])) - 1, 0)), int(min(np.ceil(max(sy[a], sy[b], sy[c])) + 1, size - 1))
             area = (sx[b] - sx[a]) * (sy[c] - sy[a]) - (sx[c] - sx[a]) * (sy[b] - sy[a])
@@ -48,9 +52,16 @@ class Surface:
             self.bone[box][take] = owner[[a, b, c]][w.argmax(-1)][take]
             self.ao[box][take] = (w @ lod['ao'][[a, b, c]])[take]
 
+    @property
+    def last(self):
+        """How far from the end of its level, as build.py wrote it, the triangle under each texel comes: -1 the last of all; 0 where there is none. What a creature's
+        code added by hand comes last at every level. (`tri` counts among the triangles given: a model in its originals is cut finer, and its painter given a few.)"""
+        back = np.arange(-len(self.lod['tris']), 0) if self.back is None else self.back
+        return np.where(self.tri >= 0, back[np.maximum(self.tri, 0)], 0)
+
     def stretch(self):
         """How many times more (or fewer) texels a triangle has to the metre than the page's median (reported, not capped: 2026-12-19)."""
-        pos, uv, tris = self.lod['pos'], self.lod['uv'], self.lod['tris']
+        pos, uv, tris = self.lod['pos'], self.lod['uv'], self.lod['tris'][:self.first]
         a3 = 0.5 * np.linalg.norm(np.cross(pos[tris[:, 1]] - pos[tris[:, 0]], pos[tris[:, 2]] - pos[tris[:, 0]]), axis=1)
         e1, e2 = uv[tris[:, 1]] - uv[tris[:, 0]], uv[tris[:, 2]] - uv[tris[:, 0]]
         a2 = 0.5 * np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) * self.size * self.size

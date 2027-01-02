@@ -16,6 +16,7 @@ import os
 import numpy as np
 from scipy.spatial import cKDTree
 
+import originals
 from rig import Skeleton
 from sdf import Clay
 
@@ -43,11 +44,8 @@ def bone_map():
 
 class Body:
     def __init__(self, creature, height):
-        path = os.path.join(HERE, 'build', creature, 'body.npz')
-        if not os.path.exists(path):
-            raise SystemExit(f'{creature}: its body is not here ({path}). It was generated with Tripo AI on the author\'s account and is not in the '
-                             'repository: download the rigged model named in its sheet, then glb_plain.mjs and tripo_body.py (docs/TOOLS.md)')
-        d = np.load(path)
+        d = originals.body(creature)
+        self.creature, self.height = creature, height
         self.k = k = height / float(d['P'][:, 1].max())
         self.P, self.T, self.UV, self.tex = d['P'].astype(float) * k, d['T'], d['UV'], d['tex']
         self.names = [str(n) for n in d['names']]

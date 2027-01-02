@@ -6,6 +6,7 @@
 import { reducedMotion } from './menuFx';
 
 type Paint = () => boolean; // false: not ready yet, asked again a frame later
+const SPENT = 2; // ms: one that took longer and was not ready was drawn all the same, and waits for its pictures (render/beastStage.ts): it has had this frame
 
 const unseen = new WeakMap<Element, Paint>();
 const inView = new Map<Element, Paint>();
@@ -28,9 +29,16 @@ export function whenInSight(canvas: HTMLCanvasElement, paint: Paint): void {
   watcher.observe(canvas);
 }
 
+/** Whether anything in view is still to be painted (tools/menu_shots.mjs waits for it). */
+export const waitingInSight = (): boolean => inView.size > 0;
+
 function next(): void {
   for (const [canvas, paint] of inView) {
-    if (canvas.isConnected && !paint()) continue;
+    const began = performance.now();
+    if (canvas.isConnected && !paint()) {
+      if (performance.now() - began > SPENT) break;
+      continue;
+    }
     inView.delete(canvas);
     unseen.delete(canvas);
     watcher!.unobserve(canvas);

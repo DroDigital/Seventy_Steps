@@ -45,10 +45,11 @@ below, under “Built”.
 
 ## Page and paint
 
-Two pages of 1024 px, and he turns from the one to the other (`TURN`). `base`, the idol: one sea-green stone, worn and
-smoothed most on the head, slime in its hollows, the eyes a statue’s, blank. `woken`, the god: wet sea-green hide, darker
-along the back and paler on the throat and the belly, the web of the fin yellow-green, the eyes open, a dull green with a
-slit, unlit. The weed a dark olive-brown on both.
+Two skins, and he turns from the one to the other (`TURN`). `base`, the idol: one sea-green stone, worn and
+smoothed most on the head, slime in its hollows, the eyes a statue’s, blank. `woken`, the god, in the generator's own picture,
+mended (the last section): wet sea-green hide, darker along the back, the throat and the belly the pale of bone, the mouth red, the
+web of the fin yellow-green between pale green spines, the eyes open, a dull green gold with a slit, unlit. The weed a dark
+olive-brown on both.
 
 ## Reference synthesis (2026-12-22, Phase 16d)
 
@@ -292,7 +293,8 @@ coloured here. *The idol*: stone `#4e6c59`, worn to `#6c8671` where water would 
 `#3d6a52` blotched `#15241f`, limbs `#35594a`, throat and belly `#6d7251` with patches of `#836338`; the web `#76853e`, its
 edge `#84502a`; the mouth `#7a2a2c`, the teeth `#b9ad84`; the eyes `#7c9040` with a slit, unlit. The weed `#181f12` to
 `#434a20`. The palest were brought down after the first look in the game: by the investigator's lantern the stone and the
-throat burnt to white. Nothing on him is lit: the lights are the doom's.
+throat burnt to white. Nothing on him is lit: the lights are the doom's. (Since 2026-12-28 the idol alone is coloured so; of the god
+only his eyes are.)
 
 ## Proof (drawn offline from the built model; without the game's light, its stone and its water)
 
@@ -310,7 +312,7 @@ effects; the change of phase and his fall. (The dark blocks behind are the arena
 
 ![Bokrug in the running game](bokrug_game.png)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
@@ -323,3 +325,27 @@ lands on frame 97 (was 50), `bokrug_lunge` lands on frame 86 (was 47), `bokrug_j
 
 Heard: its breath; its bellow; the fin along its back; the water-lizard's limbs heard coming, and its weight on the lake's
 shore.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`bokrug`, 2048 px a side), on one sheet of 3712 × 4064: 202 texels to
+the metre where the baked page had 67. For the idol of stone it wears `bokrug_base` and `bokrug_laid_base` over them. The pieces laid on it many times, and
+the triangles that no cut could put right, 32 % of its surface, wear a picture sampled anew from the originals' own colours (`bokrug_laid.jpg`). Cut along the
+picture's islands, its three levels have 25,180 / 12,934 / 6,401 triangles (they had 13,989 / 6,800 / 2,999); shape, bones, clips and hurt shapes are as they
+were. The file is 2,900 kB (was 3,507). Put right on the generator's own picture, at its full size and no further than this
+(`tools/creatures/mends/bokrug.py`): Where Sarnath had stood “now crawled only the detestable green water-lizard” (The Doom that Came to Sarnath), and his
+idol was “sea-green”: he came a slate blue, grey at the legs and the tail. The hide goes sea-green, darker along the back; the belly, the claws and the teeth
+stay what they are, the teeth a little lighter: they are what he strikes with. The mouth behind them, nearly black, is let up until its own dark red is seen.
+The underside, which the generator had left in its own shade, is as light as a belly is, the jaw with it. The web of the fin is "yellow-green between pale
+green spines" (docs/creature_models/bokrug.md); it came the dark teal of deep water, and as good as black in the game. The spines go a breath toward the hide
+they grow out of. “an exceedingly ancient idol coated with seaweed” (The Doom that Came to Sarnath): "dark olive-brown" (docs/creature_models/bokrug.md), and
+all of it; one frond came as pale as straw, with white crumbs at its end.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The generator made the living lizard, so its picture is the woken god's, and there the painter draws only the eyes, which the generator left blank: a dull green gold
+with a slit (`EYES` in `bokrug_wear.py`). An idol's eyes may be blank. The idol is still the painter's: he cuts it out of that picture's own light and dark, wart by wart,
+at its full grain, in the stone, the veins, the cracks and the slime told under "Built". The blotches, the clay-yellow on the belly and the rust along the web, which
+were the old page's, are on neither now. Each strand of the weed is one of the generator's fronds straightened along its line, and the fin and the weed are laid anew
+on their own uncut triangles (`ANEW`).

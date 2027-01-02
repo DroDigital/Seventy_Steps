@@ -1,6 +1,6 @@
 # 78. The Ancient Ones
 
-[Phase 20 attack review](../CREATURE_REVIEWS.md#78-the-ancient-ones) · `ancient_ones` · horror · design for review
+[Phase 20 attack review](../CREATURE_REVIEWS.md#78-the-ancient-ones) · `ancient_ones` · horror · built (Phase 20c, 2026-12-24)
 
 [Through the Gates of the Silver Key](https://www.hplovecraft.com/writings/texts/fiction/tgsk.aspx) describes them
 closely. Beyond the First Gate stands “a curved line of gigantic hieroglyphed pedestals more hexagonal than otherwise
@@ -73,9 +73,9 @@ sheet.
 
 ## Page and paint
 
-One 1024 px page and 17,000 / 8,200 / 3,500 triangles, 4,000 of them the stone. Cloth the sprite’s bone-pale, grey in
-its folds; stone darker, green-black, its signs worn and none of them in any script; the mitre painted in three colours
-that meet along no line, mixed by the angle of sight in the shader. No gold, no jewels, no face.
+It wears the pictures its pieces were generated with; they and the triangles are in the last section. Cloth the sprite’s
+bone-pale, grey in its folds; stone darker, green-black, its signs worn and none of them in any script; the mitre in colours
+that meet along no line, and that change by the angle of sight in the shader. No gold, no jewels, no face.
 
 ## Reference synthesis (2026-12-23)
 
@@ -108,7 +108,7 @@ they are. The last three rows show other subjects, and are here for a pose.
 - YoteMan fills the hood with eyes. The tale has none; left out.
 - **What makes it frightening.** It nods at you, politely, as at someone expected.
 
-Draft Tripo prompt for the Ancient Ones (nothing is generated until the author has decided)
+Draft Tripo prompt for the Ancient Ones (nothing was generated until the author had decided)
 
 > A tall cloaked seated figure on top of a low six-sided stone pedestal, figure and stone as one object, seen whole from
 > the front: the whole body swathed in long heavy pale grey-white cloth that falls in deep folds over the edge of the
@@ -171,6 +171,7 @@ repository (`tools/creatures/creatures/ancient_ones*.py`), and the light behind 
 - **Its colours are the ones Tripo made it with** (2026-12-24): the cloth’s stains and worn edges, the stone’s lichen, the mitre’s
   own violet and rust under what changes as one goes round it. The light painted into them is taken out, the pieces are brought to one
   look, and the cloth leans a little warm, or the game’s moon makes it blue. Laid over: the hood’s nothing and the damp hem.
+  (Overtaken by the last section: the light is left in, and nothing is laid over.)
 - **Nobody is in it.** The hood is black to the back. The cloth sways as one hanging thing, from the seat up, and never
   twice in one time; a blow goes into it, and the wave of it runs up to the mitre.
 - **The sceptre** is held by a fold of the sleeve and not by a hand. It nods with the rite, is let down on whoever stands
@@ -194,3 +195,26 @@ chosen by their lengths and levels, not by ear), its blows as a person fights th
 
 ![In the Pale Lattice, five of the eight behind it](ancient_ones_game.png)
 ![The sceptre let down, by moon in the arena](ancient_ones_sceptre.png)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`ancient_ones`, `ancient_ones_a2`, `ancient_ones_mitre2_768` (768
+px), `ancient_ones_fold_1344` (1344 px), `ancient_ones_sceptre_768` (768 px); 2048 px a side where nothing else is said), on one sheet of 3584 × 4096: 491
+texels to the metre where the baked page had 151. The triangles that no cut could put right, 35 % of its surface, wear a picture sampled anew from the
+originals' own colours (`ancient_ones_laid.jpg`). Cut along the pictures' islands, its three levels have 33,602 / 14,926 / 6,874 triangles (they had 17,000 /
+8,200 / 3,564); shape, bones, clips and hurt shapes are as they were. The file is 2,737 kB (was 2,200). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/ancient_ones.py`): “gigantic hieroglyphed pedestals”: it is cut with signs all round, but was lit from
+its left: its other four sides came black, with nothing to be seen on them. They have the signs of the two that were lit; and the whole of it is let up from
+black to green-black. The swathings came as dark as wet slate beside the pale cloth they fall on; and stone where they hide a stone. “tall, uncertainly
+coloured mitres”: red, blue and white that run into one another. On the side it shows, all three stood in the dark. Carved all round, and black behind.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of it is painted in code now: neither the dark in the hood nor the damp of the hem is laid over the pictures. What brings the pieces to one look is done
+on the pictures themselves, so that the stone has its signs and the mitre its colours from every side. The shader still turns the mitre's colour as one goes
+round it (`src/data/creatureFx.ts`).
+
+The robe was laid anew (`ancient_ones_wear.py`). The cloth was generated with its foot in a heap on the stone, and a stray pipe came out of it low on its left
+side; here it hangs free over the rim. Its own folds from right above are turned over and let down over the heap's place and over the hole the pipe left, so
+that every fold runs on to the hem. The picture lies within 3.5 mm of the generator's cloth, where it had lain up to 4.5 cm off.

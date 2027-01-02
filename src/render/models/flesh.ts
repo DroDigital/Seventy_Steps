@@ -192,8 +192,11 @@ export class HalfFlesh {
       carried.uv.data.set(laid.uv.map((x) => Math.round(x * 65535)), v * 2);
       carried.color.data.fill(Math.round(laid.ao * 255), v * 3, v * 3 + 3);
     });
-    const all = [...this.skin, ...this.raw];
-    return { verts: n, carried, index: n < 65536 ? Uint16Array.from(all) : Uint32Array.from(all), raw: this.skin.length, weld, strong, cut, stages: [...whole.stages, 0] };
+    const corners = this.skin.length + this.raw.length;
+    const index = n < 65536 ? new Uint16Array(corners) : new Uint32Array(corners);
+    index.set(this.skin);
+    index.set(this.raw, this.skin.length);
+    return { verts: n, carried, index, raw: this.skin.length, weld, strong, cut, stages: [...whole.stages, 0] };
   }
 }
 
@@ -229,8 +232,41 @@ export const PART = {
   sliver: 0.35, // what is no broader than this share of the limb is not the limb
 } as const;
 
-/** Every ring in which the field `d` changes its side over the mesh, the widest first. */
-function ringsOf(flesh: Flesh, d: Float32Array): Ring[] {
+/**
+ * Where in the index the triangles begin that come within `reach` of the line through `along`. A limb is tried at a dozen places, and a ring that runs further from it than that is none of its own (`flatParting`):
+ * it is enough to follow the field over these, for one that leaves them has a point past `reach` in the last of them.
+ */
+export function trianglesBy(flesh: Flesh, along: readonly V[], reach: number): Uint32Array {
+  const { index } = flesh;
+  const pos = flesh.carried.position.data;
+  const out = new Uint32Array(index.length / 3);
+  let count = 0;
+  for (let t = 0; t < index.length; t += 3) {
+    const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3];
+    const x = (pos[a] + pos[b] + pos[c]) / 3;
+    const y = (pos[a + 1] + pos[b + 1] + pos[c + 1]) / 3;
+    const z = (pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3;
+    const wide = Math.sqrt(Math.max(apart(pos, a, x, y, z), apart(pos, b, x, y, z), apart(pos, c, x, y, z)));
+    for (let k = 1; k < along.length; k++) {
+      if (offLine(along[k - 1], along[k], x, y, z) > (reach + wide) ** 2) continue;
+      out[count++] = t;
+      break;
+    }
+  }
+  return out.slice(0, count);
+}
+/** How far a vertex is from a point, squared. */
+const apart = (pos: Numbers, at: number, x: number, y: number, z: number): number => (pos[at] - x) ** 2 + (pos[at + 1] - y) ** 2 + (pos[at + 2] - z) ** 2;
+/** How far a point is from the line between `a` and `b`, squared. */
+function offLine(a: V, b: V, x: number, y: number, z: number): number {
+  const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const share = ((x - a[0]) * dx + (y - a[1]) * dy + (z - a[2]) * dz) / (dx * dx + dy * dy + dz * dz || 1);
+  const k = Math.min(1, Math.max(0, share));
+  return (x - a[0] - dx * k) ** 2 + (y - a[1] - dy * k) ** 2 + (z - a[2] - dz * k) ** 2;
+}
+
+/** Every ring in which the field `d` changes its side over the mesh, the widest first; over the triangles that begin at `near` alone, where they are told. */
+function ringsOf(flesh: Flesh, d: Float32Array, near?: Uint32Array): Ring[] {
   const { index, weld, verts } = flesh;
   const known = new Map<number, number>();
   const made: Made[] = [];
@@ -245,9 +281,15 @@ function ringsOf(flesh: Flesh, d: Float32Array): Ring[] {
     }
     return n;
   };
-  for (let t = 0; t < index.length; t += 3) {
-    const [a, b, c] = [index[t], index[t + 1], index[t + 2]];
-    const [pa, pb, pc] = [d[a] > 0, d[b] > 0, d[c] > 0];
+  const all = near ? near.length : index.length / 3;
+  for (let s = 0; s < all; s++) { // (nothing is made for a triangle that the field does not cross: they are most of them)
+    const t = near ? near[s] : s * 3;
+    const a = index[t];
+    const b = index[t + 1];
+    const c = index[t + 2];
+    const pa = d[a] > 0;
+    const pb = d[b] > 0;
+    const pc = d[c] > 0;
     if (pa === pb && pb === pc) continue;
     const [o, q, r] = pb === pc ? [a, b, c] : pa === pc ? [b, c, a] : [c, a, b]; // (the one that is alone on its side)
     const [m, n] = d[o] > 0 ? [pointAt(q, o), pointAt(r, o)] : [pointAt(o, q), pointAt(o, r)];
@@ -312,8 +354,8 @@ function about(flesh: Flesh, ring: Ring, at: V, out: V): boolean {
 
 const reachOf = (flesh: Flesh, ring: Ring, from: V): number => ring.points.reduce((s, m) => Math.max(s, Math.hypot(...sub(placeOf(flesh, m), from))), 0);
 
-/** The limb a cut goes through: which bones are of it (the one that is cut, and all that hang from it), which of those are past the cut whole, half its breadth, how far from the cut its ring may reach, and how large the body is (1: a man). */
-export interface Limb { of(bone: number): boolean; past(bone: number): boolean; r: number; reach: number; size: number }
+/** The limb a cut goes through: which bones are of it (the one that is cut, and all that hang from it), which of those are past the cut whole, half its breadth, how far from the cut its ring may reach, how large the body is (1: a man), and the triangles about the places it is tried at (`trianglesBy`). */
+export interface Limb { of(bone: number): boolean; past(bone: number): boolean; r: number; reach: number; size: number; near?: Uint32Array }
 
 /** The limb's own of these rings: the widest that goes round the point `at` of its axis, or that has it hard by; a sliver of something beside it is none. */
 function ownOf(flesh: Flesh, rings: readonly Ring[], at: V, out: V, limb: Limb): Ring | undefined {
@@ -321,10 +363,16 @@ function ownOf(flesh: Flesh, rings: readonly Ring[], at: V, out: V, limb: Limb):
   return rings.find((r) => r.area > least && about(flesh, r, at, out)) ?? rings.find((r) => r.area > least && Math.hypot(...sub(r.middle, at)) < limb.r);
 }
 
-function depths(flesh: Flesh, at: V, out: V): Float32Array {
+/** How far past the plane each vertex lies; of the triangles that begin at `near` alone, where they are told. */
+function depths(flesh: Flesh, at: V, out: V, near?: Uint32Array, far: Float32Array = new Float32Array(flesh.verts)): Float32Array {
+  const { index } = flesh;
   const pos = flesh.carried.position.data;
-  const far = new Float32Array(flesh.verts);
-  for (let v = 0; v < flesh.verts; v++) far[v] = (pos[v * 3] - at[0]) * out[0] + (pos[v * 3 + 1] - at[1]) * out[1] + (pos[v * 3 + 2] - at[2]) * out[2] || PART.eps;
+  const { eps } = PART;
+  const [x, y, z] = at;
+  const [nx, ny, nz] = out;
+  const lies = (v: number): number => (pos[v * 3] - x) * nx + (pos[v * 3 + 1] - y) * ny + (pos[v * 3 + 2] - z) * nz || eps;
+  if (near) for (let s = 0; s < near.length; s++) for (let k = near[s]; k < near[s] + 3; k++) far[index[k]] = lies(index[k]);
+  else for (let v = 0; v < far.length; v++) far[v] = lies(v);
   return far;
 }
 
@@ -337,7 +385,8 @@ function clumps(flesh: Flesh, parted: (a: number, b: number) => boolean): (v: nu
     return v;
   };
   for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) {
-    const [a, b] = [index[t + k], index[t + ((k + 1) % 3)]];
+    const a = index[t + k];
+    const b = index[k === 2 ? t : t + k + 1];
     if (!parted(a, b)) up[root(a)] = root(b);
   }
   for (let v = 0; v < verts; v++) up[v] = root(v);
@@ -347,10 +396,11 @@ function clumps(flesh: Flesh, parted: (a: number, b: number) => boolean): (v: nu
 /** How the plane (at, out) parts the limb it goes through at `at`, where the ring it opens there is the limb's alone: flat from one side to the other. Null where it runs on into the body, or the limb has grown to something else past it. */
 export function flatParting(flesh: Flesh, at: V, out: V, limb: Limb): Parting | null {
   const { verts, weld, strong } = flesh;
-  const far = depths(flesh, at, out);
-  const near = ringsOf(flesh, far).filter((r) => reachOf(flesh, r, at) < limb.reach);
+  const far = depths(flesh, at, out, limb.near);
+  const near = ringsOf(flesh, far, limb.near).filter((r) => reachOf(flesh, r, at) < limb.reach);
   const main = ownOf(flesh, near, at, out, limb);
   if (!main) return null;
+  if (limb.near) depths(flesh, at, out, undefined, far);
   const wide = reachOf(flesh, main, main.middle) * PART.beside;
   const rings = [main, ...near.filter((r) => r !== main && reachOf(flesh, r, main.middle) < wide)];
   const cut = new Set<number>();
@@ -397,8 +447,12 @@ export function part(flesh: Flesh, parting: Parting, back: (p: V) => number = ()
   }
   const { index, raw } = flesh;
   for (let t = 0; t < index.length; t += 3) {
-    const [a, b, c] = [index[t], index[t + 1], index[t + 2]];
-    const [pa, pb, pc] = [far[a] > 0, far[b] > 0, far[c] > 0];
+    const a = index[t];
+    const b = index[t + 1];
+    const c = index[t + 2];
+    const pa = far[a] > 0;
+    const pb = far[b] > 0;
+    const pc = far[c] > 0;
     if (pa === pb && pb === pc) {
       const h = halves[pa ? 1 : 0];
       (t < raw ? h.skin : h.raw).push(a, b, c);

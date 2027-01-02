@@ -8,9 +8,10 @@
  */
 
 import * as THREE from 'three';
-import { PLAYER_EYES_FRAG } from './shaders/figureSkin';
+import { FIGURE_TINT_GLSL, PLAYER_EYES_FRAG } from './shaders/figureSkin';
 import { HOLLOW_PLACE, LOOSE_COAT_PLACE, LOOSE_COAT_VERT } from './shaders/looseCoat';
 import { SKIN_BLEND } from './shaders/skin';
+import { sheetsOf } from './models/modelSheet';
 import { showRenderer } from './showRenderer';
 import { UV_PER_TEXTURE } from './textures';
 
@@ -62,6 +63,10 @@ varying vec3 vFormY;
 attribute float aSplat; // how glossy a face of what he carries is
 varying float vGloss;
 #endif
+#ifdef FORM_APART
+attribute vec2 aFormUv; // where that page has a point, if its colours lie elsewhere (shaders/playerShade.ts)
+varying vec2 vFormUv;
+#endif
 #ifdef UNDER_COAT
 attribute float aUnder; // what his coat lies over
 #endif
@@ -85,6 +90,9 @@ void main() {
 #ifdef FIGURE_FORM
   vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0) + cross(looseLeans, vec3(1.0, 0.0, 0.0)));
   vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0) + cross(looseLeans, vec3(0.0, 1.0, 0.0)));
+#endif
+#ifdef FORM_APART
+  vFormUv = aFormUv;
 #endif
 #ifdef FIGURE_LIT
   vGloss = aSplat;
@@ -122,10 +130,18 @@ varying vec3 vFormX;
 varying vec3 vFormY;
 uniform sampler2D uForm; // which way a texel looks, its folds and seams with it (rgb), and its gloss (a)
 #endif
+#ifdef FORM_APART
+varying vec2 vFormUv;
+#else
+#define vFormUv vUv
+#endif
 #ifdef FIGURE_LIT
 varying float vGloss;
 #endif
-const vec3 KEY = normalize(vec3(-0.62, 0.78, 0.66));
+#ifdef FIGURE_TINT
+uniform sampler2D uTint; // what each of a body's colours is shown as
+#endif
+${FIGURE_TINT_GLSL}const vec3 KEY = normalize(vec3(-0.62, 0.78, 0.66));
 const vec3 RIM = normalize(vec3(0.7, 0.35, -0.78));
 void main() {
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
@@ -134,12 +150,15 @@ void main() {
 #endif
   vec3 v = normalize(cameraPosition - vP);
   vec3 tex = texture2D(uMap, vUv).rgb;
+#ifdef FIGURE_TINT
+  tex = figureTint(uTint, tex);
+#endif
 #ifdef PLAYER_EYES
 ${PLAYER_EYES_FRAG}
 #endif
   vec3 gloss = uGloss;
 #ifdef FIGURE_FORM
-  vec4 form = texture2D(uForm, vUv);
+  vec4 form = texture2D(uForm, vFormUv);
   vec3 way = form.xyz * 2.0 - 1.0;
   vec3 fx = normalize(vFormX), fy = normalize(vFormY);
   n = normalize(fx * way.x + fy * way.y + cross(fx, fy) * way.z);
@@ -230,8 +249,9 @@ export function onShow(root: THREE.Object3D, paint = 1): void {
       (m.uniforms.uUvScale.value as THREE.Vector2).copy(u.uUvScale.value as THREE.Vector2);
       m.uniforms.uPaint.value = paint;
       for (const name of ['uBones', 'uEyes', 'uBlink', 'uGaze']) if (u[name]) m.uniforms[name] = u[name];
-      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FIGURE_LIT', 'UNDER_COAT', 'LOOSE_COAT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
+      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FORM_APART', 'FIGURE_LIT', 'UNDER_COAT', 'LOOSE_COAT', 'FIGURE_TINT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
       if (m.defines.FIGURE_FORM !== undefined) m.uniforms.uForm = u.uMap2; // (his page of forms comes where the ground has its road's texture)
+      if (m.defines.FIGURE_TINT !== undefined) m.uniforms.uTint = u.uMap3; // (and what his colours become where it has its patches')
       if (m.defines.FITTED_FIGURE !== undefined) m.side = was.side; // (a modelled body's garments have an inside of their own, drawn a little behind their outside: seen from both sides that would cover it)
       made.set(was, m);
     }
@@ -292,11 +312,26 @@ function place(x: Exhibit, w: number, h: number, angle: number): void {
   camera.lookAt(0, 0, 0);
 }
 
+const LOOK_MS = 10; // how often it is asked whether a program is there
 const FINE = 2; // it is drawn so many times finer than it is shown...
 const LARGE = 1.4e6; // ...but a picture of more pixels than this: a screen it takes that many of has small ones
 
 /** Whether the menus can show things in the round here. */
 export const canShow = (): boolean => showRenderer() !== null;
+
+/**
+ * Asks for the programs a thing is drawn with, and resolves once they are there, or once the graphics card has let go of this page's menus and there is nothing
+ * to wait for. A first drawing that finds them unmade waits for them with the page's own thread, behind everything else the card has been asked for: twenty
+ * seconds in one piece where the processor draws (2027-01-02). Every program of every material, a liquid's far wall too, whose own it is: three's `compileAsync`
+ * asks only after the last of each.
+ */
+export async function paintable(x: Exhibit): Promise<void> {
+  const r = showRenderer();
+  const gl = r?.getContext();
+  if (!r || !gl || gl.isContextLost()) return;
+  const made = [...r.compile(x.scene, x.camera)].flatMap((m) => [...(r.properties.get(m) as { programs?: Map<string, { isReady(): boolean }> }).programs?.values() ?? []]);
+  while (!gl.isContextLost() && !made.every((program) => program.isReady())) await new Promise((done) => setTimeout(done, LOOK_MS));
+}
 
 /** Draws a thing into a canvas, `w` by `h` of its pixels; false where it cannot be. */
 export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: number, angle: number, time: number, lit?: THREE.Vector4): boolean {
@@ -313,10 +348,23 @@ export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: n
   else lamp.w = 0;
   if (x.hue) lampHue.copy(x.hue);
   else lampHue.set(...OILS_HUE);
+  sheetsOf(r).reckon();
   r.render(x.scene, x.camera);
   ctx.clearRect(0, 0, w, h);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(r.domElement, 0, 0, w, h);
   return true;
+}
+
+/** Whether what was drawn last had to do without its pictures. */
+export function undressed(): boolean {
+  const r = showRenderer();
+  return !!r && sheetsOf(r).bare;
+}
+
+/** When what was drawn last can be drawn anew in the whole of its pictures (models/modelSheet.ts); null where it was, or has none to wait for. */
+export function dressed(): Promise<void> | null {
+  const r = showRenderer();
+  return r && sheetsOf(r).anew();
 }

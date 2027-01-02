@@ -6,7 +6,7 @@
  * baked with the rest of his kit hangs at his belt. In metres, y up, z ahead, the ring at his belt the origin.
  */
 import * as THREE from 'three';
-import { still } from '../core/jobs';
+import { turn } from '../core/jobs';
 
 export const LANTERN_PARTS = ['metal', 'chain', 'shutter'] as const;
 export type LanternPart = (typeof LANTERN_PARTS)[number];
@@ -40,7 +40,7 @@ let model: LanternModel | null = null;
 async function opened(blob: Uint8Array, { at, bytes, size, channels }: RawPage): Promise<Uint8Array> {
   const stream = new Blob([blob.slice(at, at + bytes)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   const page = new Uint8Array(await new Response(stream).arrayBuffer());
-  await still(); // (four million texels to turn over: not while the menu is opening)
+  await turn(); // (four million texels to turn over: not while the menu is opening)
   const across = size * channels;
   if (page.length !== across * size || channels !== 4) throw new Error('a page of it is not whole');
   for (let i = across; i < page.length; i++) page[i] += page[i - across]; // (each row in the file is what it differs by from the row above; a byte: it goes round)
@@ -107,7 +107,7 @@ export async function loadLanternModel(): Promise<void> {
     const response = await fetch(`${import.meta.env.BASE_URL}lantern/lantern.s7m`);
     if (!response.ok) throw new Error(String(response.status));
     const bytes = await response.arrayBuffer();
-    await still();
+    await turn();
     model = await parseLantern(bytes);
   } catch (error) {
     console.warn('Using the lantern baked with the investigator\'s kit', error);
