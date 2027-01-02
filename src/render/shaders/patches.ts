@@ -4,7 +4,8 @@
  * first lies where the land's own noise is high; the other where it is low, and wherever the land is steep, so a hillside shows its bones.
  */
 export const PATCHES_GLSL = /* glsl */ `
-uniform vec4 uPatch; // where the first begins in the noise and how soft its edge is (with 1 more if the first is combed one way, and 2 if the second is: bombed); the other: below what of the noise it lies (-2: there is none), and how much of that a slope adds
+uniform vec4 uPatch; // where the first begins in the noise (2: nothing lies over the ground) and how soft its edge is (with 1 more if the first is combed one way, and 2 if the second is: bombed); the other: below what of the noise it lies (-2 and less: there is none, and by how much less, how the one there is hides that it is a tile: 'bombed'), and how much of that a slope adds
+bool patched() { return uPatch.x < 1.5; }
 float tileRow = -1.0; // which of a picture's two tiles is read (-1: it has but one)
 
 // the share of the ground its patches take at \`p\`, whose normal's upright share is \`up\`; \`row\`: which of the two
@@ -24,4 +25,9 @@ float patchShare(vec3 p, float up, out float row) {
 
 float patchCombed() { return 1.0 + step(0.5, tileRow > 0.5 ? floor(uPatch.y * 0.5) : mod(floor(uPatch.y), 2.0)); }
 vec2 inRow(vec2 uv) { return vec2(uv.x, (fract(uv.y) + tileRow) * 0.5); }
+// the same, held as far inside its own tile as the pixel's reading of it reaches (\`gx\`, \`gy\`: its uv's derivatives): blended, the one tile's edge would take in the other's
+vec2 inRow(vec2 uv, vec2 gx, vec2 gy) {
+  float e = clamp(max(length(gx), length(gy)), 0.0005, 0.5);
+  return vec2(uv.x, (clamp(fract(uv.y), e, 1.0 - e) + tileRow) * 0.5);
+}
 `;
