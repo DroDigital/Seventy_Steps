@@ -83,8 +83,6 @@ export function capsulesOf(model: CreatureModel): BodyCapsules {
 }
 
 const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
-const moved: [number, number, number] = [0, 0, 0];
-const rest: [number, number, number] = [0, 0, 0];
 
 /** How much broader than it was made a limb on `bone` is: across it, so that one drawn out to a greater length is no thicker. */
 function swollen(mats: Float32Array, bone: number): number {
@@ -102,30 +100,79 @@ export function swellOf(mats: Float32Array, by: readonly (readonly [bone: number
   return all;
 }
 
-/** Where an end stands, into `out` from `o` on. */
-function layEnd([bones, morphs]: CarriedEnd, pose: Pose, mats: Float32Array, out: Float32Array, o: number): void {
-  moved.fill(0);
-  if (morphs) for (const [morph, x, y, z] of morphs) {
-    const w = pose.morph[morph];
-    moved[0] += x * w;
-    moved[1] += y * w;
-    moved[2] += z * w;
+/** The same capsules in rows of numbers, as they are laid sixty times a second: of ends `2 * i` and `2 * i + 1` of capsule `i`, which rows are its. */
+interface Rows {
+  from: Int32Array; // by end: where its bones begin, and where the next one's do
+  bone: Uint16Array;
+  held: Float64Array; // four a bone: its share, and the place at rest it carries
+  morphFrom: Int32Array;
+  morph: Uint16Array;
+  moves: Float64Array; // three a morph
+  growFrom: Int32Array; // by capsule: where those begin by whose swell it grows
+  grown: Uint16Array;
+  share: Float64Array;
+  swelling: readonly number[]; // every bone among them, once
+  swell: Float64Array; // by bone: how much broader it is now
+}
+const laidOut = new WeakMap<BodyCapsules['near'], Rows>();
+
+function rowsOf({ near, far, grows }: BodyCapsules): Rows {
+  let rows = laidOut.get(near);
+  if (rows) return rows;
+  const ends = near.flatMap((end, i) => [end, far[i]]);
+  /** Where each of `lists` begins among them all, and where the last one ends. */
+  const starts = (lists: readonly { length: number }[]): Int32Array => {
+    const at = new Int32Array(lists.length + 1);
+    lists.forEach((list, i) => void (at[i + 1] = at[i] + list.length));
+    return at;
+  };
+  const bones = ends.map(([list]) => list);
+  const morphs = ends.map(([, list]) => list ?? []);
+  const by = grows ?? [];
+  const grown = by.flatMap((list) => list.map(([bone]) => bone));
+  rows = {
+    from: starts(bones),
+    bone: Uint16Array.from(bones.flat(), ([bone]) => bone),
+    held: Float64Array.from(bones.flat().flatMap(([, ...rest]) => rest)),
+    morphFrom: starts(morphs),
+    morph: Uint16Array.from(morphs.flat(), ([morph]) => morph),
+    moves: Float64Array.from(morphs.flat().flatMap(([, ...move]) => move)),
+    growFrom: starts(by),
+    grown: Uint16Array.from(grown),
+    share: Float64Array.from(by.flatMap((list) => list.map(([, share]) => share))),
+    swelling: [...new Set(grown)],
+    swell: new Float64Array(Math.max(0, ...grown) + 1),
+  };
+  laidOut.set(near, rows);
+  return rows;
+}
+
+/** Where every end of `caps` stands, into `out`: seven floats a capsule, the last left alone. */
+function layEnds({ from, bone, held, morphFrom, morph, moves }: Rows, pose: Pose, mats: Float32Array, out: Float32Array): void {
+  for (let end = 0; end < from.length - 1; end++) {
+    let [mx, my, mz] = [0, 0, 0];
+    for (let m = morphFrom[end]; m < morphFrom[end + 1]; m++) {
+      const w = pose.morph[morph[m]];
+      mx += moves[m * 3] * w;
+      my += moves[m * 3 + 1] * w;
+      mz += moves[m * 3 + 2] * w;
+    }
+    let [x, y, z] = [0, 0, 0];
+    for (let b = from[end]; b < from[end + 1]; b++) {
+      const o = bone[b] * 12;
+      const w = held[b * 4];
+      const px = held[b * 4 + 1] + mx;
+      const py = held[b * 4 + 2] + my;
+      const pz = held[b * 4 + 3] + mz;
+      x += (mats[o] * px + mats[o + 1] * py + mats[o + 2] * pz + mats[o + 3]) * w;
+      y += (mats[o + 4] * px + mats[o + 5] * py + mats[o + 6] * pz + mats[o + 7]) * w;
+      z += (mats[o + 8] * px + mats[o + 9] * py + mats[o + 10] * pz + mats[o + 11]) * w;
+    }
+    const o = (end >> 1) * 7 + (end & 1) * 3;
+    out[o] = x;
+    out[o + 1] = y;
+    out[o + 2] = z;
   }
-  let x = 0;
-  let y = 0;
-  let z = 0;
-  for (const [bone, share, px, py, pz] of bones) {
-    rest[0] = px + moved[0];
-    rest[1] = py + moved[1];
-    rest[2] = pz + moved[2];
-    pointOn(mats, 0, bone, rest, A);
-    x += A.x * share;
-    y += A.y * share;
-    z += A.z * share;
-  }
-  out[o] = x;
-  out[o + 1] = y;
-  out[o + 2] = z;
 }
 
 /** A ball in the middle of capsule `into`: where what is put away in it is. (`into` may be put away itself: the whole of the Whisperer's true body lies within one part of it until it unfolds.) */
@@ -150,11 +197,15 @@ const isShown = (model: CreatureModel, part: number, playing: readonly (Playing 
 export function layCapsules(
   caps: BodyCapsules, model: CreatureModel, pose: Pose, mats: Float32Array, scale: number, out: Float32Array, playing: readonly (Playing | null | undefined)[] = [],
 ): Float32Array {
-  const { near, far, radius, part, hides, grows } = caps;
+  const { radius, part, hides, grows } = caps;
+  const rows = rowsOf(caps);
+  layEnds(rows, pose, mats, out);
+  const { growFrom, grown, share, swelling, swell } = rows;
+  for (const bone of swelling) swell[bone] = swollen(mats, bone);
   for (let i = 0; i < part.length; i++) {
-    layEnd(near[i], pose, mats, out, i * 7);
-    layEnd(far[i], pose, mats, out, i * 7 + 3);
-    out[i * 7 + 6] = radius[i] * (grows ? swellOf(mats, grows[i]) : scale); // (its bones are as large as the body is)
+    let size = grows ? 0 : scale; // (its bones are as large as the body is)
+    if (grows) for (let k = growFrom[i]; k < growFrom[i + 1]; k++) size += swell[grown[k]] * share[k];
+    out[i * 7 + 6] = radius[i] * size;
   }
   for (const { morph, caps: hidden, into } of hides) if (pose.morph[morph] >= 0.5) for (const i of hidden) away(out, i, into);
   if (caps.unseen.length) {
