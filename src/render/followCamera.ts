@@ -3,7 +3,7 @@
 import { Vector3, type PerspectiveCamera } from 'three';
 import { wrapAngle } from '../core/geom';
 import { CAMERA_MODES } from '../data/cameraModes';
-import { CAMERA } from '../data/tuning';
+import { CAMERA, SLUMBER } from '../data/tuning';
 import { QUIET } from '../data/uiMood';
 import { anchorClearance, anchorPoint, boomDir, clearBoom, followY, hangPoint, lensPosition } from '../systems/camera';
 import type { Game } from '../systems/components';
@@ -27,6 +27,7 @@ export function placeCamera(camera: PerspectiveCamera, g: Game, alpha: number, c
     pivot.x += lerp(rig.prevShare?.x ?? rig.share.x, rig.share.x);
     pivot.z += lerp(rig.prevShare?.z ?? rig.share.z, rig.share.z);
   }
+  if (rig.drawn) pivot.y += lerp(rig.prevDrawn ?? rig.drawn, rig.drawn) * SLUMBER.gulf.lens.lift; // (on the open flights of the Stairs of Slumber: systems/stairLens.ts)
   const yaw = rig.prevYaw + wrapAngle(rig.yaw - rig.prevYaw) * alpha;
   const lead = lerp(rig.prevLead, rig.lead);
   const rise = lerp(rig.prevRise, rig.rise);

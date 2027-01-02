@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { LIGHTS } from '../src/data/tuning';
+import { stopsSound } from '../src/render/audio/occlusion';
 import { colliderMesh } from '../src/render/colliderMesh';
 import { clearOf, createLightSight, type Sighted } from '../src/render/lightSight';
 import { loadModels } from '../src/render/modelKit';
@@ -15,7 +16,7 @@ import { createWorldLights, type LightSpot } from '../src/render/worldLights';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { raycast, sameCollider, type Collider, type CollisionWorld } from '../src/world/colliders';
 import { floorRange } from '../src/world/dungeonKit';
-import { doorwayClear, partCollider } from '../src/world/dungeonParts';
+import { doorwayClear, dungeonParts, partCollider } from '../src/world/dungeonParts';
 import { worldLayout } from '../src/world/placements';
 import { ground } from '../src/world/terrain';
 import { createWorldCollision } from '../src/world/worldCollision';
@@ -294,6 +295,26 @@ describe('what stands in a place does not put out the lights of it', () => {
       }
     }
     expect(through).toBeGreaterThan(10);
+  }, 60_000);
+
+  it('nor over the gulf of the stairs by a wall that is not drawn', () => {
+    const d = worldLayout().dungeons.find((x) => x.layout.def.id === 'slumber')!;
+    const unseen = dungeonParts(d.layout).parts.filter((q) => q.solid && q.look === 'none').map(partCollider);
+    expect(unseen.length).toBeGreaterThan(20);
+    for (const c of unseen) expect([c.lightPass, stopsSound(c)]).toEqual([true, false]);
+    const lights: LightSpot[] = [];
+    for (const _ of dungeonJob(d, (_m, l) => void lights.push(...l))) void _;
+    const open: CollisionWorld = { ...world(...unseen), ground: () => -1000 };
+    const gulf = d.layout.rooms.filter((q) => q.def.gulf);
+    let over = 0;
+    for (const q of gulf) for (const l of lights) {
+      const at = { x: q.x, y: q.level + CHEST, z: q.z };
+      const far = Math.hypot(l.x - at.x, l.z - at.z);
+      if (far < q.half || far > LIGHTS.reach) continue;
+      over++;
+      expect(clearOf(open, at, l, pull, lift), `${q.def.id}: ${l.kind} ${l.x.toFixed(1)}, ${l.z.toFixed(1)}`).toBe(true);
+    }
+    expect(over).toBeGreaterThan(20);
   }, 60_000);
 
   it('nor in a horror\'s court but behind a wall or what is as broad as a house', () => {
