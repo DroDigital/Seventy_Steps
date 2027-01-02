@@ -35,6 +35,10 @@ const FORMS: Readonly<Record<Mark, Form>> = {
 /** The light each matter gives of itself: a dark thing takes the scene's, an ember its own. */
 const GLOWS: Readonly<Record<Matter, number>> = { none: 0.2, brine: 0.2, ash: 0.15, dust: 0.14, spore: 0.24, frost: 0.34, ichor: 0.12, ember: 0.6, mote: 0.42, down: 0.16 };
 
+/** What is wet keeps some of its water between its lines: a webbed hand's track is a sheet that parts, where a dry claw's are lines (render/bodyTrails.ts `hair`). */
+const WET: ReadonlySet<Matter> = new Set<Matter>(['brine', 'ichor']);
+const WET_CLEAN = 0.92;
+
 /** How the tempo of a blow stretches its track (as it does its mark: data/foeTuning.ts `tempo`). */
 const LASTS = { snap: 0.85, drag: 1.2, bloom: 1.25, settle: 1.3, flutter: 1.1, pulse: 1 } as const;
 
@@ -45,7 +49,7 @@ export function foeTrail(blow: FoeBlow): FoeTrail {
   let t = made.get(key);
   if (!t) {
     const [form, k] = [FORMS[blow.mark], LASTS[blow.tempo]];
-    made.set(key, (t = { ...form, glow: GLOWS[blow.matter], life: [form.life[0] * k, form.life[1] * k], falls: form.falls + (blow.tempo === 'settle' ? 1.2 : 0) }));
+    made.set(key, (t = { ...form, clean: WET.has(blow.matter) ? Math.min(form.clean, WET_CLEAN) : form.clean, glow: GLOWS[blow.matter], life: [form.life[0] * k, form.life[1] * k], falls: form.falls + (blow.tempo === 'settle' ? 1.2 : 0) }));
   }
   return t;
 }

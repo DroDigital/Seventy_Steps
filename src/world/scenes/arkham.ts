@@ -5,6 +5,7 @@
 
 import type { Vec3 } from '../../data/tuning';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 import { candles, deadTree, gnawed, HUES, menhir, onMound, paving, row, scree } from './common';
 
 const SCORCH: Vec3 = [0.3, 0.27, 0.24];
@@ -56,7 +57,7 @@ export function blastedWell(k: SceneKit): void {
     put('px_chimney', -0.5, 4, { tint: DUST, keep: 0.4, s: 0.62 });
     put('fh_beam_lean', 1.2, 1.4, { tint: DUST, keep: 0.3, walk: true, s: 1.3, face: 20 });
   });
-  k.put('fh_crate', 2.5, 4.6, { tint: DUST, keep: 0.3, face: 50 });
+  k.put('fh_crate', 3.5, 5.5, { tint: DUST, keep: 0.3, face: 50, y: -0.04 }); // (on the lip of the hollow, where the ground is level again)
   k.put('bn_ribcage', 5.2, 3.2, { s: 1.5, face: 100, walk: true, tint: DUST, keep: 0.7 });
   k.put('bn_spine', 5.8, 4.6, { s: 1.2, face: 130, walk: true, tint: DUST, keep: 0.7 });
   row([10.6, -4.2], [12.2, -10], 4, (a, c, i) => k.put('ms_rail_post', a, c, { tint: DUST, keep: 0.3, s: 0.9, face: i * 9 - 10, height: 1.2 - (i % 2) * 0.35 }));
@@ -113,15 +114,15 @@ export function brownJenkin(k: SceneKit): void {
   k.put('px_chimney', 1.4, -6.2, { s: 0.7, tint: [0.36, 0.24, 0.2], keep: 0.6, face: 90 });
   k.put('rh_door', 3.6, -4.9, { ...old, face: 40, y: 0.05, s: 0.95 });
   k.put('lb_iron_bed', -2.6, 3.2, { face: 105, s: 1.2 });
-  k.put('fh_table', -0.8, -3.7, { ...old, face: 20 });
-  k.put('bookpile', -0.8, -3.5, { y: 0.71, walk: true, s: 0.8 });
-  k.put('sc_candles', -0.7, -4.2, { y: 0.72, s: 0.8 });
+  const table = k.put('fh_table', -0.8, -3.7, { ...old, face: 20 });
+  standOn(k, table, 'bookpile', -0.96, -3.56, { walk: true, s: 0.8 });
+  standOn(k, table, 'sc_candles', -0.33, -3.76, { s: 0.8 });
   k.put('fh_shelf', -4.3, -1.7, { ...old, face: -16, s: 1.05 });
   k.put('fh_trunk', -3.6, 5, { face: 285, s: 1.2 });
   k.put('fh_beam_lean', 1.2, 3.8, { ...old, face: 70, s: 1.6, walk: true });
   k.put('fh_beam_lean', -1.2, -5.1, { ...old, face: 190, s: 1.4, walk: true });
   k.put('fh_beam_drop', 3, 1.9, { ...old, face: 120, s: 1.4, walk: true });
-  k.put('unn_window', -5.05, -3.9, { face: -16, y: 0.6, walk: true, s: 0.8 });
+  k.put('unn_window', -4.87, -4.69, { face: -16, y: 1.2, walk: true, s: 0.8 }); // its frame on the wall, over the gap in it, and four centimetres proud of its stone
   k.put('sc_boards', 1.4, 0.6, { face: 30, walk: true });
   k.put('bn_ribcage', 0.4, 2.3, { face: 140, s: 0.7, walk: true });
   k.chest(-3, 0.9);
@@ -138,7 +139,7 @@ export function crowninshieldDoor(k: SceneKit): void {
   k.put('nt_stone_flat', 0.85, 0, { stretch: [1.1, 0.28, 0.6], walk: true });
   k.put('swp_lantern', 0.95, 1.25, { lit: 'lamp', flame: 0.85 });
   k.put('px_bollard', 1.05, -1.25, { s: 0.6 });
-  k.put('lb_sheets', 1.6, 0.35, { walk: true, face: 30, s: 1.3 });
+  k.put('lb_sheets', 1.6, 0.35, { y: -0.01, walk: true, face: 30, s: 1.3 });
   k.put('sc_boards', -1.3, 0.6, { walk: true, face: 70, s: 0.8 });
   k.put('sc_prints', 3.4, 0.1, { v: 1, face: 180, s: 0.75 });
   k.motes(0.2, 0, 1.4, [0.95, 0.8, 0.5], { rate: 2.5 });

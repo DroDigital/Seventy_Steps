@@ -1,6 +1,6 @@
 /**
  * A horror's fight on the screen (docs/HUD.md; 2026-12-29): its bar at the foot of the middle column (ui/bossBar.ts), two of them where a pair fights together; the gaze and the stone, which a horror lays on the investigator
- * until they break, over the notices, where the eyes are (they stood in the far corner under the vitals); a flash when time skips or the room folds; Hastur's name, which comes of itself; a set piece's
+ * until they break, and the afflictions anything may (ui/ailSigns.ts), over the notices, where the eyes are (the first two stood in the far corner under the vitals); a flash when time skips or the room folds; Hastur's name, which comes of itself; a set piece's
  * titles; and what its hooks and its signature have to say (body theft, a full gaze, stone, the powder, the lamps, what a phase asks).
  */
 
@@ -12,14 +12,15 @@ import type { Fight, Game } from '../systems/components';
 import { hooksOf } from '../systems/reality';
 import { SIGNATURES } from '../systems/signatures';
 import type { Banner } from './banner';
+import { ailStates, createAilGauges, createGauge, passing } from './ailSigns';
 import { createHorrorBar, type HorrorState } from './bossBar';
 import type { Slot } from './centreColumn';
 import { createTally } from './damageTally';
-import { DISPLAY, el, percent, setStyle, setText } from './hudKit';
+import { DISPLAY, el, setStyle } from './hudKit';
 import { reducedMotion } from './menuFx';
 import type { Say } from './notices';
 import { opening } from './openings';
-import { SIGNS, type SignName } from './signs';
+import type { SignName } from './signs';
 
 const BARS = 2; // at once: a pair of horrors fights together at most
 const FLASH_MS = 160;
@@ -58,20 +59,8 @@ export function createBossHud(g: Game, { over, builds, horrors, say, great }: Bo
   const bars = Array.from({ length: BARS }, () => ({ bar: createHorrorBar(horrors.root), who: null as Entity | null, left: false }));
   const column = el('', '', builds.root);
   column.className = 'builds';
-  const rows = BUILDS.map((b) => {
-    const row = el(`--tone:${b.tone}`, '', column);
-    row.className = 'build';
-    const part = (cls: string, text = '', into: HTMLElement = row, tag = 'div'): HTMLElement => {
-      const e = document.createElement(tag);
-      e.className = cls;
-      e.textContent = text;
-      into.append(e);
-      return e;
-    };
-    part('mark', SIGNS[b.mark]);
-    const words = part('what');
-    return { b, row, words, fill: part('', '', part('run'), 'i') };
-  });
+  const ails = createAilGauges(column); // (over the two that only a horror lays on them)
+  const rows = BUILDS.map((b) => ({ b, show: passing(createGauge(column, { sign: b.mark, colour: b.tone, name: b.words, named: true })) }));
   const flash = el('position:absolute;inset:0;background:#e8e0cc;opacity:0', '', over);
   const name = el(`position:absolute;left:0;right:0;top:34%;text-align:center;font:400 86px/1.2 ${DISPLAY};letter-spacing:.24em;padding-left:.24em;color:#efe6c4;opacity:0`, '', over);
   const tally = createTally(g);
@@ -124,6 +113,7 @@ export function createBossHud(g: Game, { over, builds, horrors, say, great }: Bo
       sum,
       sumShown,
       keen: tally.keen(e, now),
+      ails: ailStates(g, e),
       status: SIGNATURES[f.id]?.status?.(g, e, f) ?? '',
     };
   };
@@ -147,14 +137,10 @@ export function createBossHud(g: Game, { over, builds, horrors, say, great }: Bo
       }
       horrors.show(any && seen);
 
-      let grows = false;
-      for (const { b, row, words, fill } of rows) {
+      let grows = ails.show(g, g.player.id);
+      for (const { b, show } of rows) {
         const come = b.come(g);
-        setStyle(row, 'display', come > 0 ? 'flex' : 'none');
-        if (come <= 0) continue;
-        grows = true;
-        setText(words, t(b.words));
-        setStyle(fill, 'width', percent(come, 1));
+        grows = show(come > 0 ? { fill: Math.min(1, come), left: 0, holds: 1 } : undefined) || grows;
       }
       builds.show(grows && seen);
 
