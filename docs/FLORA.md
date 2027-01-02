@@ -157,7 +157,7 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
    - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
      one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
      (`render/floraKit.ts`); a list, where a realm has more than one wood; `rows` where they were planted in a square, `about` the props they stand round (a temple's grove), `avenue` along the roads (K'n-yan). `solids`: what was sculpted and is solid ("What was sculpted", below), strewn in groups, or in `rows` (along the
-     nearest buried wall where there are any), or by pairs as an `avenue` along the roads. `climbs`: what goes up walls and trunks (several to one kind
+     nearest buried wall where there are any), or by pairs as an `avenue` along the roads; `turn` has all of them look one way, where one wind made them (the Mountains' crags bear their ice on its side). `climbs`: what goes up walls and trunks (several to one kind
      of thing if you like, each with its share; on a house `rich` gives it the whole of a face), what hangs from boughs. `sheds`: which form lets petals go.
    - A **sculpt** that yields (`data/stands.ts`, no `solid`) is named as a `form` like any other, in a `tall` group or a glade's `hearts`; a solid one only in `solids`.
 3. **Its plants**: `src/render/planting/forms/<realm>.ts`, one `Family`, and its line in `FAMILIES` (`render/planting/family.ts`).
@@ -616,13 +616,13 @@ ground. It is upright: a fang, a cube, a trunk, against the white or the sky. Ma
 
 | Name | Shape | Height | Where |
 | --- | --- | --- | --- |
-| *Sastrugi* | a ridge with its nose up the wind, undercut, and a long tail | 0.12–0.4 | in ranks over the white; the road's banks |
+| *Sastrugi* | a ridge with its nose up the wind and a long tail, by threes | 0.12–0.42 | in ranks over the white; the road's banks |
 | *Hoar* | flat crystals, standing as grass does | 0.07–0.3 | in the lee of the ridges; the hollows; the foot of stones |
 | *Frost flowers* | five feathers out of one point | 0.06–0.12 | on black ice; the rings about a grave |
 | *Glaze* | new ice, black, and in it how it broke | flat | the hollows; the brims of the water |
 | *Rime* | feathers, fanned up the wind, on a stone | 0.28–1 | the foot of rocks and walls; the road; few in the hollows |
 | *Slabs* | plates of old ice pushed up against each other | 0.2–0.85 | the brims of the water, as pressure-ridges |
-| *Hoods* | old snow cut by the sun into blades, a crowd of them, bowed one way | 0.4–1.15 | the heads, in hosts; the rim about a grave |
+| *Hoods* | old snow cut by the sun into blades, a crowd of them, bowed one way | 0.4–1.15 | the heads, in hosts; the steeps; one bank of the road here and there; the rim about a grave |
 | *Cubes* | black stone, square, none askew to another, with snow on them | 0.24–1.05 | the steeps |
 | *Fangs* | splinters of black rock on end, white down their windward side | 0.9–2.5 | the steeps and the heads, by threes and fives; few on the white |
 | *Stone palms* | a fan-palm's trunk, scarred, some of its pleated leaves still on it, all stone | 1.7–3.6 | the hollows, by ones and threes |
@@ -631,7 +631,7 @@ ground. It is upright: a fang, a cube, a trunk, against the white or the sky. Ma
 | *The rime crag* (sculpted) | a crag with a hundred years of the wind's ice on it, and all of them toward the wind | 1.3–3.8 | by ones to threes; by pairs along the road |
 | *Rime coat, lichen coat* | feathers over feathers; rosettes | climb to 4 | pillars, ruins, walls, rocks, monoliths |
 
-**The graves** (`glades`, one in every 88 m or so). Trodden snow with a star in the middle of it; about it a ring of frost flowers, a ring of hoar and rime, a ring of flowers again, and hoods on the rim, bowed. Five ways in. Lake's men found six such. There are more.
+**The graves** (`glades`: one looked for in every 70 m, and found only where the land lies level enough: a dozen in the realm). Trodden snow with a star in the middle of it; about it a ring of frost flowers, a ring of hoar and rime, a ring of flowers again, and hoods on the rim, bowed. Five ways in. Lake's men found six such. There are more.
 
 **How it moves.** Nothing does. Everything else in the land is a plant that gives; here the picture is still, and what moves is the snow that is blown over it.
 
