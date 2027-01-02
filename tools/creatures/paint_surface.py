@@ -11,7 +11,8 @@ import numpy as np
 class Surface:
     """The page's texels on the body: for each, whether it is used, where it is, how it faces, which bone owns it."""
 
-    def __init__(self, lod, size):
+    def __init__(self, lod, size, order=None):
+        """`order`: the triangles in the order they are laid, the later over the earlier where two share a texel; as they come if it is not said."""
         self.size = size
         self.first = None  # how many of its triangles are what is asked for, where a whole body lies beside them for the painter's sake (wear_paint.painted)
         self.back = None  # and how far from the end of the level build.py wrote each of them comes, where they are not that level itself (`last`)
@@ -25,7 +26,8 @@ class Surface:
         self.bone = np.zeros((size, size), np.int64)
         self.ao = np.ones((size, size))
         sx, sy = uv[:, 0] * size, (1 - uv[:, 1]) * size
-        for t, (a, b, c) in enumerate(tris):
+        for t in range(len(tris)) if order is None else order:
+            a, b, c = tris[t]
             x0, x1 = int(max(np.floor(min(sx[a], sx[b], sx[c])) - 1, 0)), int(min(np.ceil(max(sx[a], sx[b], sx[c])) + 1, size - 1))
             y0, y1 = int(max(np.floor(min(sy[a], sy[b], sy[c])) - 1, 0)), int(min(np.ceil(max(sy[a], sy[b], sy[c])) + 1, size - 1))
             area = (sx[b] - sx[a]) * (sy[c] - sy[a]) - (sx[c] - sx[a]) * (sy[b] - sy[a])

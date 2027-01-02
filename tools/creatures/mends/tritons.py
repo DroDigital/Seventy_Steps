@@ -18,7 +18,7 @@ TAN = (184, 134, 102)  # his cheek where the light is on it
 STEEL = (92, 128, 158)  # the scales where a soft light is on them
 NOSTRIL = 0.0040, 0.0600  # how far to a side, how far ahead
 WAIST, TURNS = (0.620, 0.652), 72  # his scales end somewhere between these heights; asked at so many places round him
-OVER = 0.030, 0.062  # how high the last of them stand over that line: on the belly and the small of his back, and on his flanks
+OVER = 0.058, 0.088  # how high the last of them stand over that line: on the belly and the small of his back, and on his flanks
 UNDER, ROUND = 0.030, 0.07  # how far under it the scales are whole and clear; his tail's own half width
 SCALES = 34, 0.0088  # so many go round him, each so high
 BARE = (0.004, 0.505, -0.050), (0.056, 0.125, 0.060)  # the place on the back of his tail where the generator left no scales
@@ -112,7 +112,7 @@ def _hip(p):
     many, lot = np.bincount(member), np.random.default_rng(7)
     high, flank = np.bincount(member, over[man]) / many, np.bincount(member, np.sin(turn[man]) ** 2) / many
     few = np.clip(high / (OVER[0] + (OVER[1] - OVER[0]) * flank), 0.0, 1.0)
-    large = np.where(lot.random(len(many)) > few ** 0.7, 1.12 - 0.35 * few, 0.0)[member]
+    large = np.where(lot.random(len(many)) > few ** 0.6, 1.12 - 0.35 * few, 0.0)[member]
     low = np.clip(0.5 - (up - 0.5 * (one - two)), 0.0, 1.0)  # (how far down a scale: it stands out from him there)
     shade = (0.80 + 0.30 * low) * (1.0 + 0.2 * (lot.random(len(many))[member] - 0.5)) * ramp(1.0, 0.72, off / np.maximum(large, 0.01))
     there = ramp(1.06, 0.98, off / np.maximum(large, 0.01))[:, None] * (large > 0.0)[:, None]

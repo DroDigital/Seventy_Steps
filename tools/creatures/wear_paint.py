@@ -43,7 +43,8 @@ def corners_of(worn, lod, some, asks=()):
 def painted(mod, sk, lod, corners, at, size, skins):
     """Triangles painted where they lie on a page of `size`: `corners` (T, 3) into `lod`, or a dict of their own arrays by corner; `at` (T, 3, 2) texels right
     and down; `lod` is the whole body they are of. `corners` may name the `last` of each triangle: how far from the end of its shipped level the one it was cut
-    from comes (paint_surface.py). Returns the patches ([(x, y, w, h)], and for each its colours in every skin) and which of them each triangle is on."""
+    from comes (paint_surface.py); and its `level`: all levels of a part have one place on the page, and it is painted as the finest of them has it, not as the
+    few flat triangles are that stand for it far off. Returns the patches ([(x, y, w, h)], and for each its colours in every skin) and which of them each triangle is on."""
     patches = boxes(covered(at, size), EDGE)
     mid, near = at.mean(1), np.full(len(at), np.inf)
     on = np.zeros(len(at), int)
@@ -63,7 +64,9 @@ def painted(mod, sk, lod, corners, at, size, skins):
     flat = {k: np.concatenate([v, its[k][body]]).reshape((-1,) + its[k].shape[1:]) for k, v in asked.items()}
     n = len(there)
     canvas = {**flat, 'uv': np.stack([there[..., 0] / side, 1.0 - there[..., 1] / side], -1).reshape(-1, 2), 'tris': np.arange(3 * n).reshape(n, 3)}
-    surf = Surface(canvas, side)
+    level = corners.get('level') if isinstance(corners, dict) else None
+    order = None if level is None else np.concatenate([np.argsort(-level, kind='stable'), np.arange(len(at), n)])  # (the finest last)
+    surf = Surface(canvas, side, order)
     surf.first = len(at)  # (how fine it is, is asked of the patches, not of the body beside them)
     last = corners['last'] if isinstance(corners, dict) else np.full(len(at), -len(body))
     surf.back = np.concatenate([last, np.arange(-len(body), 0)])

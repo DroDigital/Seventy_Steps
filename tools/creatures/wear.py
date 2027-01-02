@@ -172,6 +172,7 @@ class CodeMade:
         self.old, pages = side_by_side(places, [w.whose[o] for w, o in zip(worn, self.own)], grain)
         told = [wear_paint.corners_of(w, l, o, getattr(mod, 'ASKS', ())) for l, w, o in zip(lods, worn, self.own)]
         self.every = {k: np.concatenate([t[k] for t in told]) for k in told[0]}
+        self.every['level'] = np.repeat(np.arange(len(told)), [len(o) for o in self.own])
         self.apart = borne(self.every['bi'], self.every['bw'], handmade).all(1)
         self.patches, self.inks, self.on = wear_paint.painted(mod, sk, lods[0], self.every, np.concatenate(self.old), (grain * pages, grain), skins)
         self.sizes = [(w, h) for _, _, w, h in self.patches]

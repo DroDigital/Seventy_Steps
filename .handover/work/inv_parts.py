@@ -20,3 +20,13 @@ for n,(f,t) in {'old':('/home/user/before_copy/public/people/investigator.s7m',N
     for k in range(part.max()+1):
         s=part==k
         if s.any(): i=np.argsort(col[s].sum(1)); cs=np.cumsum(ar[s][i]); q=[col[s][i][np.searchsorted(cs,f*cs[-1])].round().astype(int).tolist() for f in (.1,.5,.9)]; print(k,(P+['g%d'%j for j in range(9)])[k],q)
+# a flat look at him from the front, unlit, old beside new
+sys.path.insert(0,'/home/user/Seventy_Steps/tools/people')
+if len(sys.argv)>1:
+    import mend
+    ims=[]
+    for f,t in (('/home/user/before_copy/public/people/investigator.s7m',None),('/home/user/Seventy_Steps/public/people/investigator.s7m','/home/user/Seventy_Steps/public/people/textures')):
+        m,l,im=load(f,t)
+        for yaw in (0,150): ims.append(mend.drawn(l['pos'],l['tris'],l['uv'][l['tris']],im,yaw,height=1100,low=0.45,high=0.9))
+    ims=[ims[0],ims[2],ims[1],ims[3]]
+    Image.fromarray(np.concatenate(ims,1)).save(sys.argv[1]); print(ims[0].shape)
