@@ -73,7 +73,18 @@ export function hewn(out: Parts, a: V3, b: V3, w: number, h: number, o: ChamferO
   for (const [i, s] of [[0, -1], [rows.length - 1, 1]] as const) sheet.face([...Array(8).keys()].map((j) => at(i, j)).filter((p, j, all) => len3(sub3(p, all[(j + 1) % 8])) > 1e-5), mul3(d, s), dim(tone, 0.9), 1, off);
 }
 
-export interface PostOptions { high: number; w: number; d?: number; flare?: number; stop?: number; seed?: number; slot?: Slot; tone?: Tone; pad?: boolean; lean?: number }
+export interface PostOptions {
+  high: number;
+  w: number;
+  d?: number; // (w)
+  flare?: number; // metres broader at its head, toward +z (the gunstock post)
+  stop?: number; // where its chamfers end (0.35)
+  seed?: number;
+  slot?: Slot;
+  tone?: Tone;
+  pad?: boolean; // on a stone
+  lean?: number; // metres its head stands to the side
+}
 
 /** An upright: squared, its arrises off between stops; `flare` metres broader at its head on the side of +z, to bear two beams at once (the gunstock post of New England); on a pad of stone if asked. */
 export function post(o: PostOptions): Parts {
@@ -284,7 +295,18 @@ export function frameWall(o: FrameWallOptions): Parts {
   return out;
 }
 
-export interface WainscotOptions { wide: number; high: number; panel?: number; rows?: readonly number[]; slot?: Slot; cap?: MouldingName | null; skirting?: MouldingName | null; raised?: boolean; seed?: number; tone?: Tone }
+export interface WainscotOptions {
+  wide: number;
+  high: number;
+  panel?: number; // a panel's breadth (0.62)
+  rows?: readonly number[]; // shares of its height from the foot up
+  slot?: Slot; // ('board')
+  cap?: MouldingName | null; // ('dado')
+  skirting?: MouldingName | null; // ('skirting')
+  raised?: boolean; // bevelled fields, as in 1740 (true); false: flat ones between small mouldings, as in 1650
+  seed?: number;
+  tone?: Tone;
+}
 
 /** Panelling along a wall: stiles and rails, and in each frame a panel, raised with a bevel (1740) or flat between small mouldings (1650). `rows` are shares of its height from the foot up. */
 export function wainscot(o: WainscotOptions): Parts {
@@ -345,7 +367,18 @@ export function panelIn(out: Parts, x0: number, x1: number, y0: number, y1: numb
   sheet.face(ring(...steps[steps.length - 1]), [0, 0, 1], c, 1, off, [0, 1, 0]);
 }
 
-export interface FallenPlasterOptions { wide: number; high: number; spots: readonly { x: number; y: number; r: number }[]; holes?: readonly (readonly V2[])[]; thick?: number; stud?: number; slot?: Slot; seed?: number; tone?: Tone; through?: boolean }
+export interface FallenPlasterOptions {
+  wide: number;
+  high: number;
+  spots: readonly { x: number; y: number; r: number }[]; // where it has fallen
+  holes?: readonly (readonly V2[])[];
+  thick?: number; // (0.018)
+  stud?: number; // metres from stud to stud (0.42)
+  slot?: Slot; // ('plaster')
+  seed?: number;
+  tone?: Tone;
+  through?: boolean; // nothing closes it behind the laths: one looks between them into what lies beyond
+}
 
 /** A plastered wall from which some has fallen: a ragged lip, the laths behind it on their studs, and the dark between them; its crumbs at the foot. */
 export function fallenPlaster(o: FallenPlasterOptions): Parts {
@@ -381,7 +414,16 @@ export function fallenPlaster(o: FallenPlasterOptions): Parts {
   return out;
 }
 
-export interface PropSetOptions { wide: number; high: number; log?: number; lagging?: boolean; long?: number; lean?: number; seed?: number; tone?: Tone }
+export interface PropSetOptions {
+  wide: number; // clear, between the props' feet
+  high: number; // clear
+  log?: number; // how thick its logs are (0.2)
+  lagging?: boolean; // boards behind and over (true)
+  long?: number; // metres the lagging runs toward -z (1.5)
+  lean?: number; // metres the props lean in (0.14)
+  seed?: number;
+  tone?: Tone;
+}
 
 /** A set of a mine's timbers: two props leaning in, a cap notched over them, wedges, and the lagging boards behind and over them for `long` metres toward -z. Its middle stands on the origin. */
 export function propSet(o: PropSetOptions): Parts {

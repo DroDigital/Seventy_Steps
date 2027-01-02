@@ -518,7 +518,19 @@ export function corbelled(o: { outline: readonly V2[]; mid?: V2; y: number; rise
   return out;
 }
 
-export interface SlabRoofOptions { wide: number; long: number; y: number; beams?: number; beam?: V2; slab?: number; thick?: number; slot?: Slot; seed?: number; tone?: Tone; corbels?: boolean }
+export interface SlabRoofOptions {
+  wide: number;
+  long: number;
+  y: number; // the slabs' undersides
+  beams?: number; // how many (by its length)
+  beam?: V2; // a beam's breadth and height
+  slab?: number; // a slab's breadth, about (1.1)
+  thick?: number; // a slab's (0.3)
+  slot?: Slot;
+  seed?: number;
+  tone?: Tone;
+  corbels?: boolean; // stones in the walls under the beams' ends
+}
 
 /** Slabs laid from beam to beam, the beams from wall to wall across: Egypt's, and older. The slabs' undersides lie at `y`. */
 export function slabRoof(o: SlabRoofOptions): Parts {
@@ -550,7 +562,16 @@ export function slabRoof(o: SlabRoofOptions): Parts {
   return out;
 }
 
-export interface CorbelOptions { wide: number; out: number; high: number; yaw?: number; kind?: 'round' | 'stepped' | 'moulded'; seed?: number; slot?: Slot; tone?: Tone }
+export interface CorbelOptions {
+  wide: number;
+  out: number; // how far it stands out
+  high: number;
+  yaw?: number; // (0: it looks to +z)
+  kind?: 'round' | 'stepped' | 'moulded'; // ('moulded')
+  seed?: number;
+  slot?: Slot;
+  tone?: Tone;
+}
 
 /** A stone standing out of a wall to bear something: its head is at `at`, on the wall's face, and it looks to +z turned by `yaw`. */
 export function corbel(out: Parts, at: V3, o: CorbelOptions): void {

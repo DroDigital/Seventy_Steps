@@ -321,7 +321,16 @@ export function pinnacle(o: { wide: number; high: number; buds?: number; seed?: 
   return out;
 }
 
-export interface FlyerOptions { reach: number; rise: number; high: number; thick?: number; deep?: number; seed?: number; tone?: Tone; slot?: Slot }
+export interface FlyerOptions {
+  reach: number; // from the pier to the wall
+  rise: number; // of its half arch
+  high: number; // where its crown presses the wall
+  thick?: number; // (0.55)
+  deep?: number; // (0.5)
+  seed?: number;
+  tone?: Tone;
+  slot?: Slot;
+}
 
 /** A flying buttress: half an arch from a pier standing `reach` before the wall up to the wall, where its crown presses `high` over the origin. It springs `rise` lower. */
 export function flyer(o: FlyerOptions): Parts {

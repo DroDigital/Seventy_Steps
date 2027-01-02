@@ -20,7 +20,7 @@ export interface ArcadeOptions extends FaceOptions {
   thick: number;
   kind?: HeadKind; // ('equilateral')
   rise?: number;
-  pier?: Omit<PierOptions, 'high' | 'part'> | null; // what stands between: one at each joint, half ones at the ends
+  pier?: (Omit<PierOptions, 'high' | 'part' | 'r'> & { r?: number }) | null; // what stands between: one at each joint, half ones at the ends. A `stepped` one is cut to the arches' orders
   ends?: 'half' | 'whole' | 'none'; // ('half')
   string?: MouldingName | null; // a band along the wall over the arches' crowns
   holes?: readonly (readonly V2[])[]; // more holes through the wall (a triforium's arches, a clerestory's windows), both faces alike
@@ -30,11 +30,17 @@ export interface ArcadeOptions extends FaceOptions {
   tone?: Tone;
 }
 
+/** A stepped pier's measures, so that each order of the arches has its own step to stand on. `turned`: it is laid with its z along the wall, as the half ones at the ends are. */
+function steppedTo(orders: number, step: number, recess: number, thick: number, turned: boolean): Pick<PierOptions, 'r' | 'deep' | 'step' | 'steps'> {
+  const [along, through] = [orders * step + 0.05, thick / 2];
+  return turned ? { r: through, deep: along, step: [recess, step], steps: orders - 1 } : { r: along, deep: through, step: [step, recess], steps: orders - 1 };
+}
+
 /** A row of arches on piers, and the wall over them. */
 export function arcade(o: ArcadeOptions): Parts {
   const out = new Parts();
   const seed = o.seed ?? 1;
-  const p = o.pier === undefined ? { form: 'round' as const, r: Math.min(0.9, o.thick * 0.55) } : o.pier;
+  const p = o.pier === undefined ? { form: 'round' as const } : o.pier;
   const orders = o.orders ?? 2;
   const step = o.step ?? Math.min(0.34, o.thick * 0.24);
   const recess = o.recess ?? Math.min(o.thick * 0.24, (o.thick * 0.42) / orders);
@@ -70,8 +76,10 @@ export function arcade(o: ArcadeOptions): Parts {
     for (let i = 0; i <= o.bays; i++) {
       const end = i === 0 || i === o.bays;
       if (end && ends === 'none') continue;
-      const one = pier({ ...p, high: o.spring, seed: seed * 3 + i, tone: p.tone ?? o.tone, part: end && ends === 'half' ? 'half' : 'whole' });
-      out.add(one, { at: [-long / 2 + o.bay * i, 0, -o.thick / 2], yaw: end && ends === 'half' ? (i === 0 ? Math.PI / 2 : -Math.PI / 2) : 0 });
+      const half = end && ends === 'half';
+      const fit = p.form === 'stepped' ? steppedTo(orders, step, recess, o.thick, half) : { r: p.r ?? Math.min(0.9, o.thick * 0.55) };
+      const one = pier({ ...p, ...fit, high: o.spring, seed: seed * 3 + i, tone: p.tone ?? o.tone, part: half ? 'half' : 'whole' });
+      out.add(one, { at: [-long / 2 + o.bay * i, 0, -o.thick / 2], yaw: half ? (i === 0 ? Math.PI / 2 : -Math.PI / 2) : 0 });
     }
   }
   if (o.string) {

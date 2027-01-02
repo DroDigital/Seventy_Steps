@@ -135,7 +135,7 @@ export interface PitchedOptions extends CoverOptions {
   eaves?: number; // metres its edges hang over the wall's face below them (0.32); the profile is that of the wall's head
   verge?: number; // ...and over the gables (0.2)
   sag?: number; // metres its ridge has sunk in the middle (0)
-  holes2?: readonly { side: number; z: number; v: number; r: number }[]; // fallen in: on which stretch of the profile, where along it, how far up it
+  fallen?: readonly { side: number; z: number; v: number; r: number }[]; // fallen in: on which stretch of the profile, where along it, how far up it
   barge?: boolean; // boards along its gables (true)
   gables?: Slot | null; // closes the ends over the walls' heads with this (null: they are the walls' own affair)
 }
@@ -168,7 +168,7 @@ export function pitched(o: PitchedOptions): Parts {
     const rising = t[1] >= q[1];
     const [lo, hi] = rising ? [q, t] : [t, q];
     const z = rising ? 1 : -1; // from without, its left end is at -z on the left side of the roof
-    const own2 = (o.holes2 ?? []).filter((w) => w.side === i);
+    const own2 = (o.fallen ?? []).filter((w) => w.side === i);
     cover(own, [lo[0], lo[1], -h * z], [lo[0], lo[1], h * z], [hi[0], hi[1], h * z], [hi[0], hi[1], -h * z], {
       ...o, seed: seed * 5 + i, gone: own2.length ? (u, v) => own2.some((w) => Math.hypot(u - (w.z * z + h), v - w.v) < w.r * (0.7 + noise2(u * 2, v * 2, seed) * 0.6)) : o.gone,
     });
@@ -255,7 +255,16 @@ export function finial(out: Parts, at: V3, high: number, tone?: Tone): void {
   out.add(own, { at });
 }
 
-export interface DormerOptions { wide: number; high: number; pitch: number; rise?: number; window?: Parameters<typeof sash>[0]; kind?: CoverKind; seed?: number; tone?: Tone }
+export interface DormerOptions {
+  wide: number;
+  high: number; // its front, foot to eaves
+  pitch: number; // metres the slope it stands in climbs to a metre
+  rise?: number; // of its own small gable
+  window?: Parameters<typeof sash>[0]; // a sash's measures (windows.ts)
+  kind?: CoverKind; // ('shingle')
+  seed?: number;
+  tone?: Tone;
+}
 
 /** A dormer standing out of a slope. Its front is at z = 0, its sill's foot at y = 0; the roof it stands in climbs toward -z by `pitch` metres to a metre, and passes under its foot. */
 export function dormer(o: DormerOptions): Parts {
@@ -292,7 +301,18 @@ export function dormer(o: DormerOptions): Parts {
   return out;
 }
 
-export interface ChimneyOptions { wide: number; deep: number; high: number; flues?: number; pots?: boolean; slot?: Slot; broken?: number; lean?: number; seed?: number; tone?: Tone }
+export interface ChimneyOptions {
+  wide: number;
+  deep: number;
+  high: number;
+  flues?: number; // how many pots
+  pots?: boolean; // (true)
+  slot?: Slot; // ('brick')
+  broken?: number; // it ends, torn, at so many metres
+  lean?: number; // metres its head stands to the side
+  seed?: number;
+  tone?: Tone;
+}
 
 /** A stack: a foot, a shaft, brick courses oversailing at its head, its pots, or its torn end. */
 export function chimney(o: ChimneyOptions): Parts {

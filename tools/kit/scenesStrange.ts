@@ -3,7 +3,7 @@ import { Parts, type V2 } from '../../src/render/chambers/kit/mesh';
 import { arcade } from '../../src/render/chambers/kit/arcade';
 import { pier } from '../../src/render/chambers/kit/piers';
 import { weather } from '../../src/render/chambers/kit/shade';
-import { spiral } from '../../src/render/chambers/kit/stairs';
+import { spiral, spiralAt, type SpiralOptions } from '../../src/render/chambers/kit/stairs';
 import { askew, band, cyclopean, flags, monolith, onepiece, rounded, starLine, wrongPortal, type BandKind } from '../../src/render/chambers/kit/strange';
 import { barrel, dome } from '../../src/render/chambers/kit/vaults';
 import { wall } from '../../src/render/chambers/kit/wall';
@@ -34,7 +34,7 @@ SCENES.fitted = () => {
   for (const x of [1, -3.2]) parts.add(slab('wall', [x, 0, -1.3], [2, 3.4, 0.1]));
   parts.add(figure(), { at: [-1, 0, 1] });
   weather(parts, { reach: 1.2 });
-  return { parts, sky: true, moon: [-0.6, 0.6, 0.53], views: { far: { eye: [-2.4, 1.7, 7.4], to: [1.2, 2.6, 0], fov: 68 }, near: { eye: [-1.6, 1.6, 2.6], to: [-3.4, 1.6, 0], fov: 66 } } };
+  return { parts, skin: 'strange', sky: true, moon: [-0.6, 0.6, 0.53], views: { far: { eye: [-2.4, 1.7, 7.4], to: [1.2, 2.6, 0], fov: 68 }, near: { eye: [-1.6, 1.6, 2.6], to: [-3.4, 1.6, 0], fov: 66 } } };
 };
 
 /** The Old Ones': a five-pointed hall under a dome, a ramp climbing its wall, the carved bands between plain ones, octagonal flags. */
@@ -55,7 +55,13 @@ SCENES.fivehall = () => {
     parts.add(own, { at: [(p[0] + q[0]) / 2, 0, (p[1] + q[1]) / 2], yaw: Math.atan2(p[1] - q[1], q[0] - p[0]) });
   });
   parts.add(dome({ outline: line, y: h, rise: 6, eye: 2.2, seed: 3 }));
-  parts.add(spiral({ kind: 'ramp', r0: 3.2, r1: 5, rise: 7, sweep: 300, from: 30, core: 'open', outer: 'open', seed: 2 }));
+  const ramp: SpiralOptions = { kind: 'ramp', r0: 3.2, r1: 5.1, rise: 7, sweep: 300, from: 30, core: 'open', outer: 'open', thick: 0.55, band: 'dots', seed: 2 };
+  parts.add(spiral(ramp));
+  // It rides on five piers, each with its head in the ramp's belly.
+  for (let i = 0; i < 5; i++) {
+    const [x, y, z] = spiralAt(ramp, 0.3 + i * 0.167, (ramp.r0 + ramp.r1) / 2, -0.38);
+    parts.add(pier({ form: 'fivefold', r: 0.36, high: y, capital: 'slab', seed: 6 + i }), { at: [x, 0, z] });
+  }
   parts.add(flags({ wide: 20, long: 20, kind: 'octagon', size: 1.5, seed: 3 }));
   parts.add(pier({ form: 'fivefold', r: 1, high: 12.5, seed: 4 }));
   parts.add(figure(), { at: [1.4, 0, 5.6] });
@@ -69,11 +75,11 @@ SCENES.racehall = () => {
   const [w, l, h] = [11, 24, 8];
   for (const s of [-1, 1]) {
     const own = new Parts();
-    own.add(arcade({ bays: 4, bay: 6, spring: 4.6, top: h, thick: 1.6, kind: 'round', rise: 2.2, pier: { form: 'square', r: 0.8, base: 'slab', capital: 'slab' }, ends: 'half', seed: 2 }));
+    own.add(arcade({ bays: 4, bay: 6, spring: 4.6, top: h, thick: 1.6, kind: 'round', rise: 2.1, orders: 3, step: 0.4, recess: 0.28, arris: 'gothic', hood: 'hoodNorman', voussoir: 0.56, close: true, pier: { form: 'stepped' }, seed: 2 }));
     own.add(band({ wide: l, high: 0.7, kind: 'curves', seed: 5, slot: 'trim' }), { at: [0, 7.15, 0.0] });
     parts.add(own, { at: [(s * w) / 2, 0, 0], yaw: (-s * Math.PI) / 2 });
     const back = new Parts();
-    back.add(cyclopean({ x0: -l / 2, x1: l / 2, y1: 8, size: 2.6, finish: 'sheer', seed: 4 + s, proud: 0.015 }));
+    back.add(cyclopean({ x0: -l / 2, x1: l / 2, y1: 8, size: 2.3, course: 1.2, beds: 'arched', seed: 4 + s, proud: 0.02 }));
     parts.add(back, { at: [s * (w / 2 + 4), 0, 0], yaw: (-s * Math.PI) / 2 });
   }
   parts.add(barrel({ wide: w, long: l, y: h, rise: w / 2, seed: 3 }));
@@ -82,7 +88,7 @@ SCENES.racehall = () => {
   parts.add(flags({ wide: 20, long: l, kind: 'octagon', size: 2, seed: 4 }));
   parts.add(figure(), { at: [1, 0, 2.6] });
   weather(parts);
-  return { parts, skin: 'strange', views: { along: { eye: [-1.4, 1.7, 9.6], to: [0.6, 4.4, -6], fov: 74 }, side: { eye: [2, 1.7, 5], to: [-6, 3.4, 0.6], fov: 74 } } };
+  return { parts, skin: 'strange', fires: [{ x: -1.5, y: 0.5, z: -5.4, kind: 'fire' }, { x: 2.6, y: 0.5, z: 3.2, kind: 'fire' }], views: { along: { eye: [-1.4, 1.7, 9.6], to: [0.6, 4.4, -6], fov: 74 }, side: { eye: [2, 1.7, 5], to: [-6, 3.4, 0.6], fov: 74 } } };
 };
 
 /** Kadath's: a hall cut out of one onyx, no joint in it; and K'n-yan's friezes on a wall, one of each kind. */
@@ -108,12 +114,10 @@ SCENES.friezes = () => {
 SCENES.cavern = () => {
   const parts = new Parts();
   const line: V2[] = [[-7, -6], [-2, -8], [5, -7], [8, -2], [6, 5], [0, 7], [-6, 5], [-8.5, 0]];
-  const hollow = less(both(chamber({ line, high: 6.5 }), passage({ a: [5, 0, 4], b: [14, 0.6, 9], wide: 2.6, high: 2.8 }), passage({ a: [-7, 0, -3], b: [-13, 1.4, -6], wide: 3, high: 3.4, to: { wide: 4, high: 3 } })), stump(-2.6, -1.6, 0.9, 6));
+  const hollow = less(both(chamber({ line, high: 6.5 }), passage({ a: [5, 0, 4], b: [12.4, 0.6, 8], wide: 2.6, high: 2.8 }), passage({ a: [-7, 0, -3], b: [-11, 1.2, -5], wide: 3, high: 3.4, to: { wide: 4, high: 3 } })), stump(-2.6, -1.6, 0.9, 6));
   parts.add(cave({ hollow, min: [-14, -1.2, -10], max: [15, 8.6, 11], seed: 4, cell: 0.45, floor: -0.3 }));
   parts.add(drips({ min: [-6, -6], max: [6, 5], groups: 6, seed: 2, at: (x, z) => { let y = 0.5; if (hollow(x, y, z) < 0.5) return null; while (hollow(x, y, z) > 0.1 && y < 9) y += 0.1; return { roof: y + 0.25, floor: 0 }; } }));
   parts.add(slab('rock', [0, -0.3, 0], [32, 0.3, 24]));
-  parts.add(slab('rock', [15, -0.3, 9], [0.3, 5, 8]));
-  parts.add(slab('rock', [-14, -0.3, -6], [0.3, 6, 8]));
   parts.add(figure(), { at: [1.4, 0, -1.4] });
   return { parts, fires: [{ x: -3.6, y: 0.5, z: 2.6, kind: 'fire' }], views: { in: { eye: [3.4, 1.7, 3.8], to: [-4, 2.6, -4], fov: 76 }, back: { eye: [-4.6, 1.7, -4], to: [4, 2.4, 3.4], fov: 76 }, up: { eye: [0.4, 1.6, 4.4], to: [0, 7, -2], fov: 80 } } };
 };

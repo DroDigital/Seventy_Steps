@@ -37,7 +37,7 @@ SCENES.gateway = () => {
   parts.add(slab('wall', [0, 0, -4.4], [3.6, 6, 0.3]));
   parts.add(figure(), { at: [0.9, 0, 2.2] });
   weather(parts, { reach: 1.4, rise: 1.4 });
-  return { parts, sky: true, moon: MOON, views: { front: { eye: [-3.5, 1.7, 21], to: [1, 8, -2], fov: 64 }, near: { eye: [-1.2, 1.6, 7.4], to: [1.6, 5.5, -2], fov: 74 }, head: { eye: [1, 1.7, 8], to: [5.4, 13.4, 0], fov: 50 }, wallwalk: { eye: [-12, 9.7, -1.6], to: [-6, 12.5, -2], fov: 62, lamp: null } } };
+  return { parts, sky: true, moon: MOON, views: { front: { eye: [-3.5, 1.7, 21], to: [1, 8, -2], fov: 64 }, near: { eye: [-1.2, 1.6, 7.4], to: [1.6, 5.5, -2], fov: 74 }, head: { eye: [1, 1.7, 8], to: [5.4, 13.4, 0], fov: 50 }, wallwalk: { eye: [-17, 9.7, -1.7], to: [-5, 11.4, -2.2], fov: 62, lamp: null } } };
 };
 
 /** The flank of an abbey church: bays with windows, buttresses, flyers over the aisle's lean-to roof, a tower's corner with its spire behind. */
@@ -69,7 +69,7 @@ SCENES.flank = () => {
     parts.add(buttress({ high: 10.4, wide: 0.95, deep: 1.9, stages: 3, cap: 'pinnacle', seed: i + 1 }), { at: [x, 0, 5] });
     parts.add(flyer({ reach: 5.3, rise: 3.2, high: 12.6, thick: 0.6, seed: i }), { at: [x, 0, 0] });
   }
-  parts.add(pitched({ profile: roofLine.gable(9, 6.5), long, kind: 'slate', eaves: 0.4, seed: 5, sag: 0.16, holes2: [{ side: 1, z: 3, v: 4.4, r: 1.1 }] }), { at: [0, 15, -4.5], yaw: Math.PI / 2 });
+  parts.add(pitched({ profile: roofLine.gable(9, 6.5), long, kind: 'slate', eaves: 0.4, seed: 5, sag: 0.16, fallen: [{ side: 1, z: 3, v: 4.4, r: 1.1 }] }), { at: [0, 15, -4.5], yaw: Math.PI / 2 });
   const tower = new Parts();
   for (let i = 0; i < 4; i++) {
     const own = new Parts();

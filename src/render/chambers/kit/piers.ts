@@ -5,19 +5,22 @@
  */
 
 import { bellOf } from './openings';
-import { clamp, dim, lerp, noise2, Parts, PLAIN, stream, type Slot, type Tone, type V3 } from './mesh';
-import { bar, pen, rod, type Knot, type Profile } from './profile';
+import { clamp, dim, lerp, noise2, Parts, PLAIN, stream, type Slot, type Tone, type V2, type V3 } from './mesh';
+import { bar, moulding, pen, rod, scaled, type Knot, type Profile } from './profile';
 import { block, lump, stone } from './stone';
 import { corbel } from './vaults';
-import { freeTrack, ringTrack, sweep, type SweepOptions } from './sweep';
+import { freeTrack, ringTrack, runTrack, sweep, type SweepOptions } from './sweep';
 
-export type PierForm = 'round' | 'square' | 'octagon' | 'cluster' | 'fluted' | 'fivefold' | 'twisted' | 'cyclopean' | 'brick' | 'stems' | 'basalt' | 'onepiece';
+export type PierForm = 'round' | 'square' | 'stepped' | 'octagon' | 'cluster' | 'fluted' | 'fivefold' | 'twisted' | 'cyclopean' | 'brick' | 'stems' | 'basalt' | 'onepiece';
 export type Base = 'attic' | 'chamfer' | 'gothic' | 'slab';
 export type Capital = 'cushion' | 'bell' | 'doric' | 'slab' | 'corbelled' | 'bud';
 
 export interface PierOptions {
   form: PierForm;
   r: number; // half the breadth of its shaft at the foot
+  deep?: number; // of a stepped one: half its breadth along z (r)
+  steps?: number; // ...how often its corners step back (2): one fewer than the orders of the arches it bears
+  step?: V2; // ...and how far each time, along x and along z (a quarter of its breadth)
   high: number; // in all, base and capital with it
   base?: Base | null;
   capital?: Capital | null;
@@ -76,6 +79,7 @@ export function pier(o: PierOptions): Parts {
   const base = o.base === undefined ? (PLAINEST.has(form) ? null : form === 'cluster' || form === 'octagon' ? 'gothic' : form === 'square' ? 'chamfer' : form === 'stems' ? 'slab' : 'attic') : o.base;
   const capital = o.capital === undefined ? (PLAINEST.has(form) ? (form === 'brick' ? 'corbelled' : null) : form === 'cluster' || form === 'octagon' ? 'bell' : form === 'fluted' ? 'doric' : form === 'square' ? 'slab' : form === 'stems' ? 'bud' : 'cushion') : o.capital;
   if (form === 'cyclopean') cyclopean(out, o, slot, seed, top);
+  else if (form === 'stepped') stepped(out, o, slot, seed, top);
   else if (form === 'basalt') basalt(out, o, slot, seed, top);
   else {
     const y0 = base ? baseOf(out, base, r, form, slot, seed, o.tone) : -0.05;
@@ -214,6 +218,39 @@ function capitalOf(out: Parts, kind: Capital, r: number, high: number, form: Pie
   const tall = k * 0.5;
   abacus(r + k * 0.3, tall);
   return tall * 0.96;
+}
+
+/** The outline of a pier whose corners step back `n` times, as (x, z) round it from +x toward +z. */
+export function steppedLine(r: number, deep: number, [sx, sz]: V2, n: number): V2[] {
+  const corner: V2[] = [[r, deep - n * sz]];
+  for (let k = 1; k <= n; k++) corner.push([r - k * sx, deep - (n - k + 1) * sz], [r - k * sx, deep - (n - k) * sz]);
+  const back = [...corner].reverse();
+  return [...corner, ...back.map(([x, z]): V2 => [-x, z]), ...corner.map(([x, z]): V2 => [-x, -z]), ...back.map(([x, z]): V2 => [x, -z])];
+}
+
+/** The great churches' pier before they had clustered shafts: a step for each order of the arches, one moulding about all of them at its foot and another at its head. */
+function stepped(out: Parts, o: PierOptions, slot: Slot, seed: number, top: number): void {
+  const deep = o.deep ?? o.r;
+  const n = o.steps ?? 2;
+  const step = o.step ?? [o.r / (n + 2), deep / (n + 2)];
+  const line = steppedLine(o.r, deep, step, n);
+  const big = clamp(Math.min(o.r, deep) * 1.5, 0.5, Math.min(1.5, (Math.min(...step) * 0.9) / 0.13)); // (two mouldings have to meet in a nook)
+  const c = Math.min(...step) * 0.16;
+  const run = 2 * n + 1; // points to a corner; every other one, beginning with the first, is an arris
+  const knots = line.flatMap(([x, y], i): Knot[] => {
+    if ((i % run) % 2) return [{ x, y, soft: false }];
+    const [before, after] = [line[(i + line.length - 1) % line.length], line[(i + 1) % line.length]];
+    const toward = ([a, b]: V2): Knot => ({ x: x + Math.sign(Math.round((a - x) * 1e6)) * c, y: y + Math.sign(Math.round((b - y) * 1e6)) * c, soft: false });
+    return [toward(before), toward(after)];
+  });
+  const whole = o.broken === undefined;
+  const capital = o.capital === null ? null : scaled(moulding('impost'), big);
+  const y1 = whole && capital ? o.high - 0.27 * big : top;
+  sweep(out, { closed: true, knots }, freeTrack([[0, -0.05, 0], [0, y1 + (whole && capital ? 0.02 : 0), 0]], [0, 0, 1]), { slot, seed: seed + 2, tone: o.tone, stones: o.drum ?? 0.62, joint: 0.006, deep: 0.01, proud: 0.004, step: 2.4, end: whole ? 'open' : 'broken' });
+  if (o.base !== null) sweep(out, scaled(moulding('base'), big), runTrack(line, -0.03, true, -1), { slot, seed: seed + 11, tone: o.tone, stones: 1.1 });
+  if (!whole || !capital) return;
+  sweep(out, capital, runTrack(line, y1, true, -1), { slot, seed: seed + 12, tone: o.tone, stones: 1.1 });
+  out.sheet(slot).face(line.map(([x, z]): V3 => [x, o.high, z]), [0, 1, 0], o.tone);
 }
 
 /** Two or three huge stones to a course, and no course like another. */

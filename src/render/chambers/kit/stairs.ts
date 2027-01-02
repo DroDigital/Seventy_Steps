@@ -4,10 +4,11 @@
  * toward -z, clockwise seen from above. A rail is laid along `flightLine` or `spiralLine` (rails.ts).
  */
 
-import { clamp, lerp, noise2, Parts, RAD, stream, type Slot, type Tone, type V3 } from './mesh';
+import { clamp, lerp, noise2, Parts, RAD, stream, type Slot, type Tone, type V2, type V3 } from './mesh';
 import { wornStone } from './openings';
-import { moulding, pen, rod } from './profile';
+import { moulding, pen, rod, type Profile } from './profile';
 import { beam, block, loft, stone } from './stone';
+import { band, type BandKind } from './strange';
 import { freeTrack, ringTrack, runTrack, sweep } from './sweep';
 
 export type StairKind = 'stone' | 'timber' | 'iron';
@@ -140,45 +141,98 @@ export function flightLine(o: Pick<FlightOptions, 'wide' | 'rise' | 'long' | 'st
   return [[x, h, t * 0.5], [x, o.rise, o.long - t * 0.5]];
 }
 
-export interface RampOptions { wide: number; rise: number; long: number; ribs?: number; rib?: readonly [high: number, deep: number]; under?: 'solid' | 'open'; sides?: readonly [Side2, Side2]; slot?: Slot; side?: Slot; seed?: number; tone?: Tone }
+export interface RampOptions {
+  wide: number;
+  rise: number;
+  long: number; // in plan
+  ribs?: number; // across its tread, for whatever climbs it (one to 0.62 m; 0: none)
+  rib?: readonly [high: number, deep: number]; // ([0.045, 0.12])
+  under?: 'solid' | 'open'; // solid down to the floor it starts from ('solid'), or a slab borne by two beams and the ribs between them, hung in the air
+  sides?: readonly [left: Side2, right: Side2]; // as one climbs it ('open', 'open')
+  kerb?: number | false; // how high its edge stands where a side is open (0.3)
+  thick?: number; // how deep the beams are of one that hangs (0.25 to 0.6, by its length)
+  band?: BandKind; // what is carved along those beams
+  slot?: Slot; // its tread ('floor')
+  side?: Slot; // its flanks, where it is solid ('wall')
+  seed?: number;
+  tone?: Tone;
+}
 
-function rampBody(out: Parts, x0: number, x1: number, o: RampOptions, cuts: number): void {
+/** How high a ramp's edge stands, and how broad it is. */
+const kerbOf = (o: Pick<RampOptions, 'kerb'>): number => (o.kerb === false ? 0 : o.kerb ?? 0.3);
+const edgeWide = (deep: number): number => clamp(deep * 0.5, 0.2, 0.36);
+
+/** A ramp's open edge, seen from its end: x out of it, y over its tread. A hollow under the beam, its face, a roll at the tread's height, the kerb. */
+function edgeLine(deep: number, kerb: number): Profile {
+  const b = edgeWide(deep);
+  const p = pen(-b, -deep, 4).to(-0.1, -deep).cove(-0.015, -deep + 0.1).to(0, -deep + 0.1).to(0, -0.085).roll(0, 0.015, 0.045, 5);
+  if (kerb > 0.08) p.to(0, kerb - 0.05).to(-0.05, kerb).to(-b + 0.05, kerb).to(-b, kerb - 0.05);
+  else p.to(-b, 0.015);
+  return p.done(true);
+}
+
+/** `mid`: where it is to be wound into a spiral, the radius at which its length is true. */
+function rampBody(out: Parts, x0: number, x1: number, o: RampOptions, cuts: number, mid?: number): void {
   const slot = o.slot ?? 'floor';
   const seed = o.seed ?? 1;
   const n = o.ribs ?? Math.max(1, Math.round(o.long / 0.62));
   const [rh, rd] = o.rib ?? [0.045, 0.12];
-  const thick = clamp(o.long * 0.05, 0.25, 0.6);
-  const y = (s: number): number => (o.rise * s) / o.long;
-  const m = Math.max(1, n * cuts);
-  const line = (x: number, lift = 0): V3[] => [...Array(m + 1).keys()].map((i): V3 => [x, y((o.long * i) / m) + lift, (-o.long * i) / m]);
-  loft(out, slot, line(x0), line(x1), { facing: () => [0, 1, 0], across: Math.max(1, Math.round((x1 - x0) / 0.9)), tone: o.tone });
-  if (n) {
-    for (let i = 0; i < n; i++) {
-      const s = ((i + 0.5) * o.long) / n;
-      const own: V3[] = [];
-      for (let k = 0; k < 8; k++) {
-        const q = s + (k & 4 ? -rd / 2 : rd / 2);
-        own.push([k & 1 ? x1 - 0.05 : x0 + 0.05, y(q) + (k & 2 ? rh : -0.05), -q]);
-      }
-      stone(out, own, { slot: 'trim', seed: seed * 7 + i, bevel: 0.016, rough: 0.003, tone: o.tone, skip: ['-y'] });
-    }
-  }
   const solid = (o.under ?? 'solid') === 'solid';
-  const foot = (s: number): number => (solid ? -0.05 : y(s) - thick);
-  ([[x0, -1, o.sides?.[0]], [x1, 1, o.sides?.[1]]] as const).forEach(([x, k, end]) => {
-    if (end === 'wall') return;
-    const sheet = out.sheet(o.side ?? 'wall');
-    for (let i = 0; i < m; i++) {
-      const [s0, s1] = [(o.long * i) / m, (o.long * (i + 1)) / m];
-      const c = (s: number, h: number): number => sheet.corner([x, h, -s], [k, 0, 0], s, h, o.tone, 0.94);
-      sheet.quad(c(s0, Math.min(foot(s0), y(s0))), c(s1, Math.min(foot(s1), y(s1))), c(s1, y(s1)), c(s0, y(s0)));
+  const deep = solid ? 0.2 : o.thick ?? clamp(o.long * 0.05, 0.25, 0.6);
+  const slab = clamp(deep * 0.42, 0.12, 0.32);
+  const kerb = kerbOf(o);
+  const y = (s: number): number => (o.rise * s) / o.long;
+  const m = Math.max(1, Math.max(1, n) * cuts);
+  const line = (x: number, lift = 0): V3[] => [...Array(m + 1).keys()].map((i): V3 => [x, y((o.long * i) / m) + lift, (-o.long * i) / m]);
+  const [left, right] = [(o.sides?.[0] ?? 'open') !== 'wall', (o.sides?.[1] ?? 'open') !== 'wall'];
+  const b = edgeWide(deep);
+  const [a0, a1] = [left ? x0 + b - 0.03 : x0, right ? x1 - b + 0.03 : x1]; // between its edges
+  const across = Math.max(1, Math.round((a1 - a0) / 0.9));
+  loft(out, slot, line(a0), line(a1), { facing: () => [0, 1, 0], across, tone: o.tone });
+  /** A bar across it: its head and its foot so high over the tread, at its left and at its right. */
+  const bar = (s: number, wide: number, head: number, foot: readonly [number, number], k: number, bevel: number): void => {
+    const c: V3[] = [];
+    for (let i = 0; i < 8; i++) {
+      const q = s + (i & 4 ? -wide / 2 : wide / 2);
+      c.push([i & 1 ? a1 - 0.02 : a0 + 0.02, y(q) + (i & 2 ? head : foot[i & 1]), -q]);
     }
+    stone(out, c, { slot: 'trim', seed: seed * 7 + k, bevel, rough: 0.003, tone: o.tone, skip: [head > 0 ? '-y' : '+y'] });
+  };
+  for (let i = 0; i < n; i++) bar(((i + 0.5) * o.long) / n, rd, rh, [-0.05, -0.05], i, 0.016);
+  ([[x0, -1, left], [x1, 1, right]] as const).forEach(([x, k, open]) => {
+    if (!open) return;
+    if (solid) {
+      const sheet = out.sheet(o.side ?? 'wall');
+      for (let i = 0; i < m; i++) {
+        const [s0, s1] = [(o.long * i) / m, (o.long * (i + 1)) / m];
+        const c = (s: number, h: number): number => sheet.corner([x, h, -s], [k, 0, 0], s, h, o.tone, 0.94);
+        sheet.quad(c(s0, Math.min(-0.05, y(s0))), c(s1, -0.05), c(s1, y(s1)), c(s0, y(s0)));
+      }
+    }
+    const pts = line(x + (solid ? k * 0.02 : 0));
+    sweep(out, edgeLine(deep, kerb), runTrack(pts.map((p): V2 => [p[0], p[2]]), pts.map((p) => p[1]), false, k), { slot: 'trim', seed: seed + 40 + k, stones: 1.3, tone: o.tone, start: 'flat', end: 'flat' });
+    const tall = deep - 0.235;
+    if (solid || !o.band || tall < 0.14) return;
+    const true1 = mid ? Math.abs(x) / mid : 1;
+    const flat = band({ wide: o.long * true1 - 0.06, high: tall, kind: o.band, seed: seed + k, tone: o.tone, cell: 0.5 });
+    out.add(flat.bend(([u, v, w]) => {
+      const s = o.long / 2 + (k * u) / true1;
+      return [x + k * (w + 0.004), y(s) + v - deep + 0.125, -s];
+    }));
   });
-  out.sheet(o.side ?? 'wall').face([[x0, foot(o.long), -o.long], [x1, foot(o.long), -o.long], [x1, o.rise, -o.long], [x0, o.rise, -o.long]], [0, 0, -1], o.tone, 0.9);
-  if (!solid) loft(out, 'web', line(x0, -thick), line(x1, -thick), { facing: () => [0, -1, 0], across: Math.max(1, Math.round((x1 - x0) / 0.9)), tone: o.tone, shade: () => 0.85 });
+  if (solid) {
+    out.sheet(o.side ?? 'wall').face([[x0, -0.05, -o.long], [x1, -0.05, -o.long], [x1, o.rise, -o.long], [x0, o.rise, -o.long]], [0, 0, -1], o.tone, 0.9);
+    return;
+  }
+  // From beneath: the slab, and the ribs that carry it from beam to beam; where a side is a wall they are brackets, and deepen toward it.
+  loft(out, 'web', line(a0, -slab), line(a1, -slab), { facing: () => [0, -1, 0], across, tone: o.tone, shade: () => 0.74 });
+  out.sheet('web').face([[a0, o.rise - slab, -o.long], [a1, o.rise - slab, -o.long], [a1, o.rise, -o.long], [a0, o.rise, -o.long]], [0, 0, -1], o.tone, 0.9);
+  const q = Math.max(1, Math.round(o.long / 1.2));
+  const foot = (open: boolean): number => -deep * (open ? 0.84 : 1.5);
+  for (let i = 0; i < q; i++) bar(((i + 0.5) * o.long) / q, clamp(deep * 0.42, 0.16, 0.34), -slab + 0.02, [foot(left), foot(right)], 60 + i, 0.035);
 }
 
-/** A slope, up along +z, with ribs across it for the feet of whoever has feet. */
+/** A slope, up along +z, with ribs across it for the feet of whoever has feet, and a kerb where its side is open. */
 export function ramp(o: RampOptions): Parts {
   const own = new Parts();
   rampBody(own, -o.wide / 2, o.wide / 2, o, 1);
@@ -201,12 +255,22 @@ export interface SpiralOptions {
   seed?: number;
   tone?: Tone;
   newelOver?: number; // metres its newel stands on over the last step (1)
+  kerb?: RampOptions['kerb']; // these three for a ramp
+  thick?: number;
+  band?: BandKind;
 }
 
 const turnOf = (o: SpiralOptions): { mid: number; long: number; dir: 1 | -1 } => {
   const mid = (o.r0 + o.r1) / 2;
   return { mid, long: Math.abs(o.sweep) * RAD * mid, dir: o.sweep >= 0 ? 1 : -1 };
 };
+
+/** The middle of a straight ramp's kerb, for a rail to stand on: `side` -1 its left, 1 its right as one climbs. */
+export function rampLine(o: Pick<RampOptions, 'wide' | 'rise' | 'long' | 'kerb'>, side: 1 | -1): V3[] {
+  const x = -side * (o.wide / 2 - 0.11);
+  const k = kerbOf(o) - 0.01;
+  return [[x, k, 0], [x, o.rise + k, o.long]];
+}
 
 /** A winding stair about the origin. */
 export function spiral(o: SpiralOptions): Parts {
@@ -222,7 +286,7 @@ export function spiral(o: SpiralOptions): Parts {
   const ends: readonly [Side2, Side2] = dir > 0 ? [o.outer ?? 'wall', inner] : [inner, o.outer ?? 'wall'];
   const n = o.steps ?? Math.max(2, Math.round(o.rise / 0.19));
   const cuts = Math.max(1, Math.round(Math.abs(o.sweep) / n / 9));
-  if (kind === 'ramp') rampBody(own, x0, x1, { wide: 0, rise: o.rise, long, under: 'open', sides: ends, slot: o.slot, seed, tone: o.tone, ribs: Math.round(long / 0.62) }, Math.max(1, Math.round(Math.abs(o.sweep) / Math.max(1, Math.round(long / 0.62)) / 8)));
+  if (kind === 'ramp') rampBody(own, x0, x1, { wide: 0, rise: o.rise, long, under: 'open', sides: ends, slot: o.slot, seed, tone: o.tone, kerb: o.kerb, thick: o.thick, band: o.band }, Math.max(1, Math.round(Math.abs(o.sweep) / Math.max(1, Math.round(long / 0.62)) / 6)), mid);
   else steps(own, x0, x1, { kind, n, rise: o.rise, long, solid: false, thick: clamp(o.r1 * 0.1, 0.16, 0.45), ends, worn: o.worn ?? 0.8, gone: new Set(o.gone ?? []), risers: kind === 'timber', slot: o.slot ?? (kind === 'timber' ? 'board' : kind === 'iron' ? 'iron' : 'trim'), side: 'trim', seed, tone: o.tone, cuts });
   const from = (o.from ?? 0) * RAD;
   own.bend(([x, y, z]) => {
@@ -252,14 +316,24 @@ export function spiralAt(o: SpiralOptions, s: number, r: number, lift = 0): V3 {
   const a = ((o.from ?? 0) + o.sweep * s) * RAD;
   return [Math.sin(a) * r, o.rise * s + lift, -Math.cos(a) * r];
 }
-/** The line a rail stands on along a spiral's outer or inner edge, or a groove for the hand along its wall. */
+/** The line a rail stands on along a spiral's outer or inner edge (a ramp's: on its kerb), or a groove for the hand along its wall. */
 export function spiralLine(o: SpiralOptions, r = o.r1 - 0.08): V3[] {
   const n = Math.max(6, Math.ceil(Math.abs(o.sweep) / 9));
   const h = o.rise / (o.steps ?? Math.max(2, Math.round(o.rise / 0.19)));
-  return [...Array(n + 1).keys()].map((i) => spiralAt(o, i / n, r, lerp(h, 0, i / n) + h * 0.3));
+  return [...Array(n + 1).keys()].map((i) => spiralAt(o, i / n, r, o.kind === 'ramp' ? kerbOf(o) - 0.01 : lerp(h, 0, i / n) + h * 0.3));
 }
 
-export interface GiantOptions { wide: number; steps: number; rise: number; tread: number; cut?: { at: number; wide: number } | null; lean?: number; slot?: Slot; seed?: number; tone?: Tone }
+export interface GiantOptions {
+  wide: number;
+  steps: number;
+  rise: number; // of one step
+  tread: number; // of one step
+  cut?: { at: number; wide: number } | null; // the small steps men have hacked into them: metres from the middle, and how broad
+  lean?: number; // metres they have tipped
+  slot?: Slot;
+  seed?: number;
+  tone?: Tone;
+}
 
 /** Steps for what had longer legs, each of two or three great blocks; and, where `cut`, the small ones that men have hacked into them since, at so many metres from the middle. */
 export function giantStairs(o: GiantOptions): Parts {

@@ -11,7 +11,16 @@ import { freeTrack, sweep } from './sweep';
 
 export type TrussKind = 'king' | 'queen' | 'hammer' | 'collar' | 'tie';
 
-export interface TrussOptions { kind: TrussKind; span: number; y: number; rise: number; size?: number; seed?: number; tone?: Tone; z?: number }
+export interface TrussOptions {
+  kind: TrussKind;
+  span: number;
+  y: number; // the walls' heads
+  rise: number; // from there to the ridge
+  size?: number; // its tie-beam's breadth in metres (by the span, at most 0.42)
+  seed?: number;
+  tone?: Tone;
+  z?: number; // where along the hall it stands (0)
+}
 
 /** One truss across the room. The upper faces of its rafters lie on the roof's slope. */
 export function truss(out: Parts, o: TrussOptions): void {
@@ -162,7 +171,18 @@ export function timberRoof(o: TimberRoofOptions): Parts {
   return out;
 }
 
-export interface GarretOptions { wide: number; long: number; y: number; rise: number; collars?: number | null; every?: number; lathed?: boolean; holes?: TimberRoofOptions['holes']; chimney?: { x: number; z: number; w: number; d: number } | null; seed?: number; tone?: Tone }
+export interface GarretOptions {
+  wide: number;
+  long: number;
+  y: number; // the eaves' height over the floor
+  rise: number; // from there to the ridge
+  collars?: number | null; // how high, as a share of the rise (0.56); null: none
+  every?: number; // metres from rafter to rafter (0.72)
+  lathed?: boolean; // a few laths hang where it was once plastered
+  holes?: TimberRoofOptions['holes'];
+  seed?: number;
+  tone?: Tone;
+}
 
 /** A garret: close rafters, a collar to every pair, boards with the nails of the shingles through them, and where it was once plastered a few laths hanging. */
 export function garret(o: GarretOptions): Parts {

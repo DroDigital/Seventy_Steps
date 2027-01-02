@@ -31,7 +31,7 @@ const square: V2[] = [[-3, -3], [3, -3], [3, 3], [-3, 3]];
 const PARTS: Record<string, () => Parts> = {
   ...Object.fromEntries(MOULDINGS.map((m) => [`moulding ${m}`, () => drawn((out, slot) => sweep(out, moulding(m), runTrack([[-2, 0], [2, 0], [2, 3]]), { slot, stones: 0.8 }))])),
   ...Object.fromEntries(RAILS.map((kind) => [`rail ${kind}`, () => rail({ kind, line: [[-3, 0, 0], [3, 0, 0], [3, 0, 3]], seed: 2 })])),
-  ...Object.fromEntries((['round', 'square', 'octagon', 'cluster', 'fluted', 'fivefold', 'twisted', 'cyclopean', 'brick', 'stems', 'basalt', 'onepiece'] as const).map((form) => [`pier ${form}`, () => pier({ form, r: 0.6, high: 5, seed: 3 })])),
+  ...Object.fromEntries((['round', 'square', 'stepped', 'octagon', 'cluster', 'fluted', 'fivefold', 'twisted', 'cyclopean', 'brick', 'stems', 'basalt', 'onepiece'] as const).map((form) => [`pier ${form}`, () => pier({ form, r: 0.6, high: 5, seed: 3 })])),
   ...Object.fromEntries((['flat', 'round', 'pointed', 'segment', 'trapezoid', 'slab'] as const).map((kind) => [`opening ${kind}`, () => opening({ head: { kind, wide: 1.6, high: 2.9 }, thick: 1, orders: 2, seed: 3 }).parts])),
   ...Object.fromEntries((['fret', 'scale', 'dots', 'star', 'arabesque', 'curves'] as const).map((kind) => [`band ${kind}`, () => band({ wide: 5, high: 0.7, kind })])),
   ...Object.fromEntries((['king', 'queen', 'hammer', 'collar', 'tie'] as const).map((kind) => [`roof on ${kind}`, () => timberRoof({ wide: 7, long: 9, y: 4, rise: 4, kind })])),
@@ -41,6 +41,7 @@ const PARTS: Record<string, () => Parts> = {
   respond: () => respond({ y0: 1, y1: 6, r: 0.3, corbel: true }),
   drums: () => fallenDrums({ r: 0.5, n: 4 }),
   arcade: () => arcade({ bays: 3, bay: 4, spring: 3, top: 6.5, thick: 1, kind: 'pointed', pier: { form: 'octagon', r: 0.45 } }),
+  'arcade on stepped piers': () => arcade({ bays: 2, bay: 5, spring: 3.4, top: 7, thick: 1.5, kind: 'round', orders: 3, step: 0.36, recess: 0.26, arris: 'gothic', hood: 'hoodNorman', voussoir: 0.5, pier: { form: 'stepped' } }),
   'blind arcade': () => blindArcade({ bays: 4, bay: 1, high: 2.4 }).parts,
   niche: () => niche({ head: { kind: 'round', wide: 1, high: 2 }, deep: 0.5 }).parts,
   'rib vault': () => vault({ wide: 6, long: 5, y: 4, rise: 3.4, ribs: true, pointed: true, seed: 2 }),
@@ -53,6 +54,9 @@ const PARTS: Record<string, () => Parts> = {
   flight: () => flight({ kind: 'stone', wide: 2, rise: 2, long: 3.4, sides: ['wall', 'open'] }),
   'timber flight': () => flight({ kind: 'timber', wide: 1.2, rise: 2.6, long: 3.2, sides: ['string', 'string'] }),
   ramp: () => ramp({ wide: 3, rise: 1.5, long: 8 }),
+  'ramp in the air': () => ramp({ wide: 2.4, rise: 1.5, long: 8, under: 'open', sides: ['wall', 'open'], band: 'fret' }),
+  'ramp without a kerb': () => ramp({ wide: 2.4, rise: 1, long: 5, kerb: false, ribs: 0 }),
+  'winding ramp': () => spiral({ kind: 'ramp', r0: 3.2, r1: 5, rise: 7, sweep: 300, core: 'open', outer: 'open', thick: 0.55, band: 'dots' }),
   spiral: () => spiral({ kind: 'stone', r0: 0.2, r1: 1.5, rise: 4, sweep: 540 }),
   giants: () => giantStairs({ wide: 8, steps: 5, rise: 0.9, tread: 1.4 }),
   ladder: () => ladder({ high: 4, look: 'wood' }),
@@ -84,6 +88,7 @@ const PARTS: Record<string, () => Parts> = {
   dormer: () => dormer({ wide: 1.3, high: 1.2, pitch: 1.2 }),
   chimney: () => chimney({ wide: 1.2, deep: 0.8, high: 2.4 }),
   cyclopean: () => cyclopean({ x0: -7, x1: 7, y1: 7, gates: [{ wide: 1.6, high: 2.8, head: 1.2 }] }),
+  'the Great Race\'s blocks': () => cyclopean({ x0: -7, x1: 7, y1: 7, course: 1.2, beds: 'arched', gates: [{ wide: 1.6, high: 2.8, head: 1.2 }] }),
   'cut blocks': () => cyclopean({ x0: -6, x1: 6, y1: 6, finish: 'sheer' }),
   'wrong portal': () => wrongPortal({ wide: 4, high: 7, leaf: true }).parts,
   flags: () => flags({ wide: 6, long: 8 }),
@@ -247,14 +252,14 @@ describe('no light comes through where stone should be', () => {
   });
 
   it('between the blocks of a fitted wall, and along its gate', () => {
-    for (const finish of ['pillow', 'sheer'] as const) for (const seed of [1, 2, 3]) {
-      const tris = faces(cyclopean({ x0: -6, x1: 6, y1: 6, finish, seed, gates: [{ wide: 1.6, high: 2.7, head: 1.2 }] }));
+    for (const [finish, beds] of [['pillow', 'stepped'], ['sheer', 'stepped'], ['pillow', 'arched']] as const) for (const seed of [1, 2, 3]) {
+      const tris = faces(cyclopean({ x0: -6, x1: 6, y1: 6, finish, beds, seed, gates: [{ wide: 1.6, high: 2.7, head: 1.2 }] }));
       let light = 0;
       for (let x = -5.95; x < 6; x += 0.0937) for (let y = 0.05; y < 6; y += 0.0871) {
         if (Math.abs(x) < 0.83 && y < 2.73) continue;
         if (!blocked(tris, [x, y, 2], [x + 0.01, y + 0.02, -2])) light++;
       }
-      expect(light, `${finish} ${seed}`).toBe(0);
+      expect(light, `${finish} ${beds} ${seed}`).toBe(0);
     }
   });
 

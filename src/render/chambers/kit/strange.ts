@@ -29,6 +29,7 @@ export interface CyclopeanOptions {
   gates?: readonly Gate[]; // openings through it, under lintels of one block
   thick?: number; // how deep those go (1.2)
   finish?: 'pillow' | 'sheer'; // blocks that swell between their joints, as at Sacsayhuaman; or cut flat with joints like a hair ('pillow')
+  beds?: 'stepped' | 'arched'; // joints that step, no two alike; or as the Great Race laid them: each block's head a low arch, the course over it hollowed to fit ('stepped')
   proud?: number; // how unevenly their faces stand (0.05)
   slot?: Slot;
   seed?: number;
@@ -47,11 +48,12 @@ export function cyclopean(o: CyclopeanOptions): Parts {
   const course = o.course ?? size * 0.62;
   const y0 = o.y0 ?? 0;
   const sheer = o.finish === 'sheer';
+  const arched = o.beds === 'arched';
   const gates = (o.gates ?? []).map(cutOf);
   const within = (g: Cut, x: number, y: number, more = 0): boolean => x > g.x(y, -1) - more && x < g.x(y, 1) + more;
   // The beds' mean heights: the nearest is moved to each lintel and each sill.
   const rows = Math.max(2, Math.round((o.y1 - y0) / course));
-  const beds = [...Array(rows + 1).keys()].map((j) => y0 + ((o.y1 - y0) * j) / rows + (j && j < rows ? (r() - 0.5) * course * 0.3 : 0));
+  const beds = [...Array(rows + 1).keys()].map((j) => y0 + ((o.y1 - y0) * j) / rows + (j && j < rows && !arched ? (r() - 0.5) * course * 0.3 : 0));
   const pinned = new Set<number>([0, rows]);
   for (const y of gates.flatMap((g) => [g.hi, g.lo])) {
     if (y <= y0 + 0.01) continue;
@@ -90,11 +92,19 @@ export function cyclopean(o: CyclopeanOptions): Parts {
       const span = stop.lo - last.lo;
       const c = (last.lo + stop.lo) / 2;
       const whole = lintels.some(([p, q]) => c > p && c < q) || gates.some((g) => mid > g.lo && mid < g.hi && within(g, c, mid));
-      const m = whole ? 1 : Math.max(1, Math.round(span / (size * (0.7 + r() * 0.75))));
+      const m = whole ? 1 : Math.max(1, Math.round(span / (size * (arched ? 1 : 0.7 + r() * 0.75))));
       const shift = j % 2 ? 0.5 : 0;
-      for (let i = 1; i < m; i++) {
-        const x = last.lo + (span * clamp((i + (shift - 0.25) * 0.5 + (r() - 0.5) * 0.75) / m, 0.16 / m, 1 - 0.16 / m));
-        row.push({ lo: x, hi: x + (r() - 0.5) * course * 0.62 * (o.wild ?? 0.7) });
+      if (arched && !whole) {
+        // Each upright joint stands on the crown of the arch under it.
+        for (let i = 1; i < m + (shift ? 1 : 0); i++) {
+          const x = last.lo + (span * (i - shift)) / m;
+          row.push({ lo: x, hi: x });
+        }
+      } else {
+        for (let i = 1; i < m; i++) {
+          const x = last.lo + (span * clamp((i + (shift - 0.25) * 0.5 + (r() - 0.5) * 0.75) / m, 0.16 / m, 1 - 0.16 / m));
+          row.push({ lo: x, hi: x + (r() - 0.5) * course * 0.62 * (o.wild ?? 0.7) });
+        }
       }
       row.push(stop);
       last = stop;
@@ -106,6 +116,12 @@ export function cyclopean(o: CyclopeanOptions): Parts {
   const lines: V2[][] = beds.map((y, j) => {
     const keeps = (x: number): boolean => gates.some((g) => (on(j, g.hi) || on(j, g.lo)) && within(g, x, y, size * 0.6));
     if (j === 0 || j === rows) return [[o.x0, y], [o.x1, y]];
+    if (arched) return joints[j - 1].slice(0, -1).flatMap((q, i, all): V2[] => {
+      const [a, b] = [q.hi, joints[j - 1][i + 1].hi];
+      const up = keeps(a) || keeps(b) || keeps((a + b) / 2) ? 0 : Math.min((b - a) * 0.14, course * 0.28);
+      const n = up > 0.02 ? 7 : 1;
+      return [...Array(n + (i === all.length - 1 ? 1 : 0)).keys()].map((k): V2 => [lerp(a, b, k / n), y + up * (1 - ((2 * k) / n - 1) ** 2)]);
+    });
     const xs = [...joints[j].map((q) => q.lo), ...joints[j - 1].map((q) => q.hi)].sort((a, b) => a - b);
     const line: V2[] = [];
     let level = 0;
@@ -188,11 +204,11 @@ function fitted(out: Parts, poly: V2[], o: { slot: Slot; deep: number; seed: num
   const tone = dim(o.tone ?? PLAIN, 0.88 + r() * 0.22);
   const off: V2 = [r() * 8, r() * 8];
   if (o.sheer) {
-    const [a, b] = [pts.map((p): V3 => [p[0], p[1], -o.deep]), inset(0.012).map((p) => face(p, 1))];
+    const [a, b] = [pts.map((p): V3 => [p[0], p[1], -o.deep]), inset(0.02).map((p) => face(p, 1))]; // (no finer: at the game's resolution a hair's breadth breaks into dashes)
     for (let i = 0; i < n; i++) {
       const m: V3 = norm3([dir[i][1], -dir[i][0], 0.35]);
       const q = (i + 1) % n;
-      sheet.face([a[i], a[q], b[q], b[i]], m, tone, 0.5);
+      sheet.face([a[i], a[q], b[q], b[i]], m, tone, 0.4);
     }
     sheet.face(b, [0, 0, 1], tone, 1, off);
     return;
@@ -213,7 +229,19 @@ function fitted(out: Parts, poly: V2[], o: { slot: Slot; deep: number; seed: num
   sheet.face(rings[3], [0, 0, 1], tone, 1, off);
 }
 
-export interface WrongPortalOptions { wide: number; high: number; frames?: number; wrong?: number; step?: number; deep?: number; thick?: number; leaf?: boolean; slot?: Slot; seed?: number; tone?: Tone; band?: BandKind | null }
+export interface WrongPortalOptions {
+  wide: number; // clear, at its foot
+  high: number; // clear
+  frames?: number; // (4)
+  wrong?: number; // how wrong: 1 a few degrees
+  step?: number; // a frame's breadth
+  deep?: number; // how far each lies behind the last (0.42)
+  leaf?: boolean; // shut by one slab, set askew
+  slot?: Slot;
+  seed?: number;
+  tone?: Tone;
+  band?: BandKind | null; // carved on its outermost frame (null: none)
+}
 
 /**
  * A portal of nested frames, each cut from single stones and each leaning its own few degrees, so that no two of its lines agree and the eye cannot say whether it stands or lies. Its
@@ -284,9 +312,9 @@ export type BandKind = 'dots' | 'star' | 'arabesque' | 'fret' | 'scale' | 'curve
 
 /**
  * A carved band, its foot y = 0, its face z = 0, sunk between two fillets. `dots`: cartouches with groups of dots in patterns of five, the Old Ones' hand; `star`: their five-rayed
- * figures; `arabesque`: lines woven at fifths of a turn; `curves`: the Great Race's curved writing; `fret` and `scale`: K'n-yan's, stepped keys and the overlapping plates of Yig.
+ * figures; `cell`: metres to a piece, for one that is to be wound about a tower (0.5). `arabesque`: lines woven at fifths of a turn; `curves`: the Great Race's curved writing; `fret` and `scale`: K'n-yan's, stepped keys and the overlapping plates of Yig.
  */
-export function band(o: { wide: number; high: number; kind: BandKind; seed?: number; slot?: Slot; tone?: Tone; deep?: number }): Parts {
+export function band(o: { wide: number; high: number; kind: BandKind; seed?: number; slot?: Slot; tone?: Tone; deep?: number; cell?: number }): Parts {
   const out = new Parts();
   const seed = o.seed ?? 1;
   const r = stream(seed * 307);
@@ -299,11 +327,20 @@ export function band(o: { wide: number; high: number; kind: BandKind; seed?: num
   const [lo, hi] = [edge, o.high - edge];
   const h = hi - lo;
   // fillets, the sunk ground between them
-  for (const [y0, y1] of [[0, lo], [hi, o.high]]) sweep(out, pen(-0.02, y0).to(d * 0.35, y0).to(d * 0.35, y1).to(-0.02, y1).done(), runTrack([[-a, 0], [a, 0]], 0), { slot, tone, seed, start: 'flat', end: 'flat' });
-  sheet.face([[-a, lo, -d * 0.01], [a, lo, 0.001], [a, hi, 0.001], [-a, hi, 0.001]], [0, 0, 1], dim(tone, 0.72));
+  const pieces = o.cell ? Math.max(1, Math.ceil(o.wide / o.cell)) : 1;
+  const xs = [...Array(pieces + 1).keys()].map((i) => -a + (o.wide * i) / pieces);
+  for (const [y0, y1] of [[0, lo], [hi, o.high]]) sweep(out, pen(-0.02, y0).to(d * 0.35, y0).to(d * 0.35, y1).to(-0.02, y1).done(), runTrack(xs.map((x): V2 => [x, 0]), 0), { slot, tone, seed, start: 'flat', end: 'flat' });
+  for (let i = 0; i < pieces; i++) sheet.face([[xs[i], lo, 0.001], [xs[i + 1], lo, 0.001], [xs[i + 1], hi, 0.001], [xs[i], hi, 0.001]], [0, 0, 1], dim(tone, 0.72));
+  /** No stretch longer than what may be bent. */
+  const cutUp = (pts: readonly V2[], closed: boolean): V2[] => (o.cell ? pts.flatMap((p, i): V2[] => {
+    if (!closed && i === pts.length - 1) return [p];
+    const q = pts[(i + 1) % pts.length];
+    const n = Math.max(1, Math.ceil(Math.abs(q[0] - p[0]) / (o.cell! * 0.7)));
+    return [...Array(n).keys()].map((k): V2 => [lerp(p[0], q[0], k / n), lerp(p[1], q[1], k / n)]);
+  }) : [...pts]);
   const rib = (pts: readonly V2[], w: number, closed = false, z = d): void => {
     const p = pen(w / 2, 0, 3).to(w / 2, z * 0.5).cove(w * 0.28, z).to(-w * 0.28, z).cove(-w / 2, z * 0.5).to(-w / 2, 0).done();
-    sweep(out, { closed: false, knots: p.knots }, archTrack(pts, 0, closed, 50), { slot, tone, wall: false, seed });
+    sweep(out, { closed: false, knots: p.knots }, archTrack(cutUp(pts, closed), 0, closed, 50), { slot, tone, wall: false, seed });
   };
   const dot = (x: number, y: number, q: number): void => {
     const m = 7;
@@ -483,7 +520,7 @@ export const askew = (parts: Parts, o: { lean?: V2; twist?: number; tip?: number
 });
 
 /** A monolith set on end: four faces, each tapering its own way. */
-export function monolith(o: { high: number; wide: number; deep?: number; taper?: number; lean?: V2; seed?: number; slot?: Slot; tone?: Tone; band?: BandKind }): Parts {
+export function monolith(o: { high: number; wide: number; deep?: number; taper?: number; lean?: V2; seed?: number; slot?: Slot; tone?: Tone }): Parts {
   const out = new Parts();
   const r = stream((o.seed ?? 1) * 11);
   const d = o.deep ?? o.wide * 0.7;
