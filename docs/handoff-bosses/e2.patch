@@ -2617,7 +2617,7 @@ index e8be57627..322f707b9 100644
      { every: [2.5, 5.5], over: 1.9, does: [{ bones: /^prob[0-4]$/, turn: [-8, 0, 0], hold: 0.4, late: 0.04 }, { bones: /^prob[1-4]$/, turn: [0, 9, 0], beats: 2, from: 0.2 }] },
      { every: [3, 7], over: 1, does: [{ bones: /^gill\d[LR]$/, turn: [0, 21, 0], side: 'pair', beats: 1.5 }] },
 diff --git a/src/data/motion/bosses/shoggoth.ts b/src/data/motion/bosses/shoggoth.ts
-index 272dadb06..962ce3c60 100644
+index 272dadb06..a0d581a45 100644
 --- a/src/data/motion/bosses/shoggoth.ts
 +++ b/src/data/motion/bosses/shoggoth.ts
 @@ -7,6 +7,7 @@
@@ -2714,7 +2714,7 @@ index 272dadb06..962ce3c60 100644
 -        { bones: /^flank[LR]$/, turn: [0, 12, 9], hold: 0.2 },
 -        { bones: /^flank[LR]$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
 +      { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.45, does: [ // the whole front of it is stove in, and the ring of that runs out through all of it to its foot; then it comes up in boils where it was cut
-+        ...jarred([{ bones: /^core$/, turn: [-11, 0, 0], along: true, to: 0.34 }, { bones: /^belly$/, turn: [6, 0, 0], along: true, to: 0.34 }, { bones: /^crown$/, turn: [-8, 0, 0], along: true, to: 0.4 }, { bones: /^(core|crown)$/, turn: [0, 0, 0], size: [0.1, -0.08, 0.1], side: 'own', to: 0.36 }], 0.7),
++        ...jarred([{ bones: /^core$/, turn: [-11, 0, 0], along: true, to: 0.34 }, { bones: /^belly$/, turn: [6, 0, 0], along: true, to: 0.34 }, { bones: /^crown$/, turn: [-8, 0, 0], along: true, to: 0.4 }, { bones: /^(core|crown)$/, turn: [0, 0, 0], size: [0.05, -0.04, 0.05], side: 'own', to: 0.36 }], 0.7),
 +        ...rings(0.34, { side: 'own' }), ...heaved(9, 0, 0, { along: true, from: 0.3, to: 0.8, hold: 0.1 }),
          { bones: /^skirt[LR]$/, turn: [0, 22, 0], hold: 0.25, from: 0.04 },
 -        shaped({ pustules: 0.85 }, { from: 0.1, to: 0.9, hold: 0.2 }), // (and it boils up)
@@ -2987,7 +2987,7 @@ index 10c17ce64..cbf6bdddf 100644
      { every: [4, 8], over: 4.2, does: heaved(-11, 20, 18, { hold: 0.15 }) },
      { every: [2.5, 5.5], over: 2.8, does: [{ bones: /^pod[LR][03]_\d$/, turn: [-8, 5, 9], late: 0.06 }] },
 diff --git a/src/data/motion/bosses/shub_niggurath.ts b/src/data/motion/bosses/shub_niggurath.ts
-index 5418969fa..57fcf2888 100644
+index 5418969fa..3fd948efb 100644
 --- a/src/data/motion/bosses/shub_niggurath.ts
 +++ b/src/data/motion/bosses/shub_niggurath.ts
 @@ -8,6 +8,7 @@
@@ -3223,7 +3223,7 @@ index 5418969fa..57fcf2888 100644
 +            jerks(near, 18, { from: -0.018, to: 0.7, hold: 0.35 }), ...bleats(near, 32, { from: -0.018, to: 0.75, hold: 0.5 }, 7), ...bleats(next, 24, { from: 0.16, to: 0.85 }, 5),
 +          ] },
 +          { at: new RegExp(`^hoof_${k}$`), over: 0.85, does: [ // the hoof rings: she is off it with a start as a goat is, all of her leant away over the far legs, and comes down hard on them again, and that goes up through her and out at the top
-+            ...jarred([...thrown(-17, 0, 0, { toward: true, to: 0.62 }), { bones: /^low$/, turn: [0, 0, 0], move: [0, 0.03, -0.035], side: 'own', toward: true, to: 0.6 }], 0.15),
++            ...jarred([...thrown(-17, 0, 0, { toward: true, to: 0.62 }), { bones: /^low$/, turn: [0, 0, 0], move: [0, 0.03, -0.035], side: 'own', toward: true, to: 0.6 }], 0.09),
 +            { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.05, 0], side: 'own', from: 0.52, hold: 0.1 }, ...boils(0.2, { from: 0.5 }), streams(8, 0, 0, { toward: true, from: 0.5, to: 1 }),
 +            ...bleats(near, 28, { from: 0.04, to: 0.5 }, 3), ...bleats(last, 24, { from: 0.55, to: 1 }, 3),
 +          ] },
@@ -4200,7 +4200,7 @@ index 6af004ccc..93b491e15 100644
        ] },
      ],
 diff --git a/src/data/motion/bosses/yeb.ts b/src/data/motion/bosses/yeb.ts
-index fac7b8f57..1eaccceeb 100644
+index fac7b8f57..50f0ee92b 100644
 --- a/src/data/motion/bosses/yeb.ts
 +++ b/src/data/motion/bosses/yeb.ts
 @@ -7,7 +7,8 @@
@@ -4213,7 +4213,7 @@ index fac7b8f57..1eaccceeb 100644
  
  const POD = /^pod$/;
  const CORE = /^core$/;
-@@ -35,6 +36,21 @@ const lifts = (deg: number, more: More = {}): MotionStroke => ({ bones: LASHES,
+@@ -35,6 +36,24 @@ const lifts = (deg: number, more: More = {}): MotionStroke => ({ bones: LASHES,
  /** What hangs beneath it curls up, or is flung. */
  const curls = (deg: number, more: More = {}): MotionStroke => ({ bones: UNDER, turn: [deg, 0, 0], side: 'own', late: 0.06, ...more });
  
@@ -4225,26 +4225,29 @@ index fac7b8f57..1eaccceeb 100644
 +const gives = (at: number, takes: number): More => ({ from: at / DIES, hold: 1 - takes / (0.42 * (DIES - at)) });
 +/** One of its four is drawn in under it by all its joints, as a dead spider's are: from frame `at` on, within `takes`; its claw first, and from its root last. */
 +const curled = (leg: string, at: number, takes: number): readonly MotionStroke[] => [
-+  { bones: new RegExp(`^${leg}[3-5]$`), turn: [0, 0, -17], side: 'pair', ...gives(at, takes - 6) },
++  { bones: new RegExp(`^${leg}[3-5]$`), turn: [0, 0, -14], side: 'pair', ...gives(at, takes - 6) },
 +  { bones: new RegExp(`^${leg}[12]$`), turn: [0, 0, -12], side: 'pair', ...gives(at + 3, takes - 3) },
 +  { bones: new RegExp(`^${leg}0$`), turn: [0, 0, -44], side: 'pair', ...gives(at + 2, takes) },
 +];
-+/** And one that it comes down on gives by all its joints alike, and not at one of them as at a knee. */
-+const sags = (leg: string, at: number, deg: number): MotionStroke => ({ bones: new RegExp(`^${leg}[2-5]$`), turn: [0, 0, -deg], side: 'pair', ...gives(at, 20) });
++/** And one that it comes down on shoots out from under it first, stiff, its claw off the ground. */
++const shoots = (leg: string, at: number, takes: number): readonly MotionStroke[] => [
++  { bones: new RegExp(`^${leg}0$`), turn: [0, 0, 30], side: 'pair', from: at / DIES, to: (at + takes) / DIES, hold: 0.2 },
++  { bones: new RegExp(`^${leg}[2-5]$`), turn: [0, 0, 13], side: 'pair', from: at / DIES, to: (at + takes) / DIES, hold: 0.3 },
++];
 +
  /** As it goes, its lashes feel the way before it, each at its own time: one goes out and up as the other comes in. */
  const FEELS: readonly MotionStroke[] = [
    { bones: /^lashL[12]$/, turn: [-9, 7, 0], side: 'own', beats: 2, late: 0.05 },
-@@ -46,7 +62,7 @@ export const MOTION: Motion = {
+@@ -46,7 +65,7 @@ export const MOTION: Motion = {
    ...BEAST,
    lies: /^lash[LR]\d$/,
    rig: { hips: 'pod', trunk: ['core'], head: 'crown', legs: [...legs('fore*', 'supF*0', 'supF*6', 'supF*3'), ...legs('foot*', 'supB*0', 'supB*6', 'supB*3')], limbs: /^(lash[LR]\d|trunk\d|whip\d\d)$/ },
 -  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3] },
-+  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3], drops: [{ feet: /^foreL$/, from: 34 }, { feet: /^footL$/, from: 37 }, { feet: /^foreR$/, from: 47 }, { feet: /^footR$/, from: 51 }] },
++  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3], drops: [{ feet: /^foreL$/, from: 34 }, { feet: /^footL$/, from: 37 }, { feet: /^foreR$/, from: 9 }, { feet: /^footR$/, from: 14 }] },
    carriage: { hips: 5, chest: 6, list: 5, sway: 0.028, bob: 0.02, arms: 0, elbow: 0 },
    breath: null,
    shift: { every: [2.6, 5.5], over: 1.5, far: 0.03, list: 3.4, turn: 4 },
-@@ -58,12 +74,14 @@ export const MOTION: Motion = {
+@@ -58,12 +77,14 @@ export const MOTION: Motion = {
      ] }],
      walk: [{ from: 0, to: 96, round: true, does: FEELS }],
      run: [{ from: 0, to: 60, round: true, does: FEELS }],
@@ -4261,7 +4264,7 @@ index fac7b8f57..1eaccceeb 100644
        { from: 58, to: 88, does: [bowed([13, 0, 5], { hold: 0.3 }), nods([12, 0, -9], { from: 0.1, hold: 0.25 }), { bones: HOOKS, turn: [0, -14, 0], side: 'pair', beats: 3 }] },
      ],
      // It has nothing to throw with but itself, and each time it goes about it otherwise, so that it can be told what is coming.
-@@ -100,18 +118,27 @@ export const MOTION: Motion = {
+@@ -100,18 +121,27 @@ export const MOTION: Motion = {
        { from: 66, to: 130, does: [slung([0, 0.055, 0], [-7, 0, 0], { hold: 0.4 }), bowed([-15, 0, 0], { from: 0.03, hold: 0.4 }), nods([-13, 0, 0], { from: 0.08, hold: 0.35 }), opens(1.1, { hold: 0.5 }), horns(30, { hold: 0.5 }), curls(-18, { beats: 1.5 }), lifts(12, { hold: 0.6 })] },
      ],
      stagger: [{ from: 0, to: 34, does: [slung([0.02, -0.045, -0.045], [-10, 9, 6], { hold: 0.4 }), bowed([-15, 0, 9], { from: 0.05, hold: 0.35 }), nods([-13, 0, 10], { from: 0.1, hold: 0.3 }), opens(0.5, { hold: 0.4 }), curls(20, { hold: 0.3 }), lifts(12, { hold: 0.5 })] }],
@@ -4287,7 +4290,7 @@ index fac7b8f57..1eaccceeb 100644
 +      { from: 0, to: DIES, does: [
 +        slung([0.02, -0.07, 0.025], [6, 0, 13], gives(11, 15)), bowed([8, 0, -14], gives(15, 18)), slung([0.02, -0.04, -0.02], [-4, 0, 15], gives(23, 15)),
 +        slung([-0.02, -0.04, 0], [0, 8, 50], gives(34, 20)), bowed([0, 0, 20], gives(42, 16)), nods([10, 0, 24], gives(48, 18)),
-+        sags('supFR', 22, 9), sags('supBR', 26, 9), ...curled('supFL', 40, 32), ...curled('supBL', 46, 31), ...curled('supFR', 47, 26), ...curled('supBR', 51, 26),
++        ...shoots('supFR', 9, 50), ...shoots('supBR', 14, 48), ...curled('supFL', 40, 32), ...curled('supBL', 46, 31), ...curled('supFR', 47, 26), ...curled('supBR', 51, 26),
 +        { bones: /^plateL$/, turn: [0, 34, 30], side: 'own', ...gives(52, 20) }, { bones: /^hookL$/, turn: [0, 0, 24], side: 'own', ...gives(58, 20) },
 +        horns(-30, gives(46, 26)), curls(-22, gives(40, 26)),
 +        { bones: LASHES, turn: [13, 0, 0], side: 'own', late: 0.006, ...gives(34, 24) }, { bones: ENDS, turn: [-9, 0, 0], side: 'own', late: 0.006, ...gives(40, 26) }, // (they fall, and lie along the ground)
@@ -4297,7 +4300,7 @@ index fac7b8f57..1eaccceeb 100644
      ],
    },
    waves: [
-@@ -127,10 +154,10 @@ export const MOTION: Motion = {
+@@ -127,10 +157,10 @@ export const MOTION: Motion = {
      { bones: /^(crest|crestTip|plate|hook)[LR]$/, hz: 2.8, damp: 0.34, share: 0.35, most: 12 },
    ],
    hurt: { // it hangs, so a blow swings it; and it shuts on the blade, or comes open, as what was struck of it bids
@@ -4310,7 +4313,7 @@ index fac7b8f57..1eaccceeb 100644
        { at: /^(mass|core|cleft)$/, over: 0.75, does: [lifts(12, { to: 0.85, hold: 0.55 })] }, // (it bows over them, and the lashes are held off the ground for as long as it does)
        { at: /^mass$/, over: 1.3, does: [ // the whole pod is swung out by it upon its four as a lamp on its chains, and round, and comes back, and past
          { bones: POD, turn: [-16, 0, 0], move: [0, 0.02, -0.06], along: true, to: 0.6, hold: 0.3 }, { bones: POD, turn: [0, 42, 0], beats: 1.5, from: 0.06 }, { bones: POD, turn: [0, 0, 15], beats: 1.5, from: 0.2 }, bowed([0, 0, -12], { beats: 1.5, from: 0.28 }), nods([0, 0, -10], { beats: 1.5, from: 0.34 }), opens(-0.7, { hold: 0.5 }), curls(-24, { beats: 1.5 }),
-@@ -165,7 +192,7 @@ export const MOTION: Motion = {
+@@ -165,7 +195,7 @@ export const MOTION: Motion = {
        { at: /^skirt$/, over: 0.9, does: [ // the whips about its foot are whirled out, and it is up off them and shakes itself over them as a wet dog does
          { bones: UNDER, turn: [30, 0, 20], side: 'own', beats: 2.5, late: 0.08 }, slung([0, 0.075, 0], [0, 0, 0], { hold: 0.45 }), { bones: POD, turn: [0, 24, 0], beats: 3, from: 0.05 }, bowed([0, -13, 0], { beats: 3, from: 0.12 }), nods([0, -15, 0], { beats: 3, from: 0.18 }), lifts(16, { hold: 0.35 }), { bones: ENDS, turn: [0, 11, 0], side: 'own', beats: 3, from: 0.1, late: 0.04 },
        ] },
