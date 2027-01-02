@@ -6,13 +6,14 @@
  * All of it is data/claimNights.ts's; this only asks the game how the night and the investigator stand. It keeps out of the way while the scene itself plays. Render only.
  */
 
+import type * as THREE from 'three';
 import type { ClaimNow } from '../data/claimCourse';
 import { ANSWERS, CLAIM_AGAIN, claimAgainAt, claimAnswerAt, claimLeftAt, claimRestAt, GOES_IN, measureAt, measureOf, NOTES_OF, STARS_KEEP, type ClaimAgain } from '../data/claimNights';
 import { CLAIM } from '../data/claimScene';
 import { phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { claimed, outsideStage } from '../systems/outsideness';
-import type { ClaimSky } from './claimSky';
+import type { ClaimSky, Preparer } from './claimSky';
 
 export interface ClaimNight {
   /** Each drawn frame. `playing`: its scene has it now; `still`: reduced motion. */
@@ -27,6 +28,8 @@ export interface ClaimNight {
   begun(time: number): void;
   /** What stays of it that night, for the scene to go over to before it is done. */
   rest(time: number, still: boolean): ClaimNow | null;
+  /** Its programs made ready behind the veil of an arrival, once it has been seen: it comes back late in every night, and the first picture of it would stand still otherwise. (For its scene they are made ready as the crickets stop.) */
+  ready(pipeline: Preparer, camera: THREE.Camera): Promise<void>;
 }
 
 export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
@@ -35,6 +38,7 @@ export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
   let left: { at: number; was: ClaimNow } | null = null; // when it was driven off, and from what
   let looked = -Infinity; // when it last answered him
   let night = -1; // the phase the night of the scene was last seen at (-1: another night)
+  let made = false; // its programs are ready
   let [led, sung, last] = [0, 0, -Infinity]; // how far a song has the stars (0: they keep the time of every night), how bright they were at its last word, and when that was asked
   /** The stars keep time from that night on (data/claimNights.ts `STARS_KEEP`): by a song while there is one, and it has them and lets them go within a second or so. */
   const keeps = (time: number): void => {
@@ -82,5 +86,10 @@ export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
       night = phaseOf(time);
     },
     rest: (time, still) => claimRestAt(phaseOf(time), outsideStage(g), true, still ? time * CLAIM.still : time),
+    async ready(pipeline, camera) {
+      if (made || !claimed(g)) return;
+      made = true;
+      await claim.warm(pipeline, camera);
+    },
   };
 }

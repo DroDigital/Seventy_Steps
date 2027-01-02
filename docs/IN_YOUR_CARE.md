@@ -157,7 +157,7 @@ Whoever sent one and has not been told keeps back more than a voice: Akeley also
 
 ### 3.5 The voice, and the tall man
 
-**The voice** does not push. In one quest only, old Mr. Ward's, between the first lamp and the second, it remarks: *He is slow.* That is true, and it is all. And once in the whole game, after the first loss, at the next quiet moment: *It is quieter now.* That is true too. When somebody has been kept it says nothing.
+**The voice** does not push. While somebody is in his care it says nothing whatever, nor does anything else of it come (`systems/atPeace.ts`; 2 January 2027: the one remark it had for the way with old Mr. Ward is out). Once in the whole game, after the first loss, at the next quiet moment: *It is quieter now.* That is true too. When somebody has been kept it says nothing.
 
 **The tall man makes no offer over the dying.** A price on every deathbed would make all seven into one scene, and if a death can be bought back nobody was ever lost. No tale has him give back a life. He does something worse. When one has lost somebody and next goes up to him, he says, once: *Nobody could have been expected to do more.* He is the only one in the game who says so. And to somebody who gave a person up: *That was considerate.*
 

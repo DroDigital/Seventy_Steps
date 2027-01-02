@@ -372,7 +372,7 @@ const scribble = (x: number, y: number, wide: number, seed: number): string => {
   return path;
 };
 /** A leaf of the notebook with its margin ruled, and what is drawn on it. */
-const leafWith = (host: HTMLElement, inner: string): SVGElement => svg(layer(host), '0 0 480 232', `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="92" y="14" width="296" height="240" rx="3" fill="#d8ccb0" opacity=".93"/><path d="M168 14V232" stroke="#9c5a4a" opacity=".5"/><g stroke="#3a3040" stroke-width="1.7">${inner}</g></g>`);
+const leafWith = (host: HTMLElement, inner: string): SVGElement => svg(host, '0 0 480 232', `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="92" y="14" width="296" height="240" rx="3" fill="#d8ccb0" opacity=".93"/><path d="M168 14V232" stroke="#9c5a4a" opacity=".5"/><g stroke="#3a3040" stroke-width="1.7">${inner}</g></g>`);
 const PAGE_ROWS = [46, 78, 110, 142, 174, 206];
 
 /** How often a short line stands in the margin beside what was written. */
@@ -380,14 +380,14 @@ const heSpeaks: View = (host, s) => {
   const art = leafWith(host, `${PAGE_ROWS.map((y, i) => `<path d="${scribble(182, y, 176 - (i * 37) % 60, i + 3)}" opacity=".5"/>`).join('')}${[46, 94, 142, 190].map((y, i) => `<path data-aside d="${scribble(106, y, 46, i * 4 + 2)}" stroke="#6b3d1e" stroke-width="2" style="transition:opacity .25s ease"/>`).join('')}`);
   const asides = [...art.querySelectorAll<SVGPathElement>('[data-aside]')];
   const SHOWN = [[0, 1, 2, 3], [1, 3], [2]];
-  return [art as unknown as HTMLElement, () => asides.forEach((a, i) => (a.style.opacity = SHOWN[s.heSpeaks]!.includes(i) ? '1' : '0'))];
+  return [art.parentElement!, () => asides.forEach((a, i) => (a.style.opacity = SHOWN[s.heSpeaks]!.includes(i) ? '1' : '0'))];
 };
 
 /** A line among the others that is not what it was: in the same ink, in browner, or as it should be. */
 const misleads: View = (host, s) => {
   const art = leafWith(host, `${PAGE_ROWS.map((y, i) => (i === 3 ? '' : `<path d="${scribble(182, y, 176 - (i * 37) % 60, i + 3)}" opacity=".62"/>`)).join('')}<path data-true d="${scribble(182, 142, 150, 6)}" opacity=".62"/><g data-other transform="rotate(-2.2 182 142)" style="transition:stroke .25s ease"><path d="${scribble(182, 145, 168, 23)}" stroke="inherit"/></g>`);
   const [right, other] = [art.querySelector<SVGPathElement>('[data-true]')!, art.querySelector<SVGGElement>('[data-other]')!];
-  return [art as unknown as HTMLElement, () => {
+  return [art.parentElement!, () => {
     right.style.display = s.misleads === 2 ? '' : 'none';
     other.style.display = s.misleads === 2 ? 'none' : '';
     other.style.stroke = s.misleads === 1 ? '#a04e16' : '#3a3040';

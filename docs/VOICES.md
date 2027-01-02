@@ -284,6 +284,7 @@ preview 3; the design is `tall_man` in `tools/voices/people.json`, and the trial
 `data/asks/tall_man*.ts`, and `askLines()` gathers them. In the demo he says those of the hill alone.
 
 - **To give him a new line:** `python3 -I tools/voice_lines.py ask tall_man "<performed line>" ...`, ten to fifteen of his lines to a take, as they are short.
+- **What he says when he is not there** (`data/speechNear.ts`, 2 January 2027): the twenty-five lines of the voice at the third stage and the fifth that stand low on the screen, in the same voice, nearer and quieter than his others and with no hush in them. They are played near the ear and dry (`render/audio/speech.ts` `near`), three quarters of a second after the line comes; each is to begin at once. A line without its recording is read.
 - *Gaol* is asked for as "jail"; every other name as it is written.
 - What is marked `[quietly]` or `[gently]` tends to come out hushed, with breath in it, which he must not have: most such lines came out nearer when they were asked for again with `[kindly]` in the request. The data keep their tags.
 - One or two words alone (*Yes?*, *Quite.*, *Certainly.*) were always asked for in the middle of a longer take.

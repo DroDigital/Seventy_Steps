@@ -60,6 +60,8 @@ export function bodyReady(id: string): boolean {
   return false;
 }
 const done = new Set<string>(); // come, or given up
+/** Whether somebody has a body of their own and it could not be had: in the world the figure built in code stands in for it, on a page their sign does (2027-01-02). */
+export const bodyLost = (id: string): boolean => done.has(id) && !bodies.has(id) && __FIGURE_ASSETS__.includes(id);
 /** Somebody's body as it was read, for whoever is cut from it (tallManBody.ts). */
 export const bodyModel = (id: string): CreatureModel | undefined => bodies.get(id);
 

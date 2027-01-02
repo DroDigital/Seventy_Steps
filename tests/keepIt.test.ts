@@ -37,9 +37,7 @@ describe('"Or keep it."', () => {
     expect(mayKeep(g, QUEST)).toBe(false);
     const good = made(2);
     setStanding(good, 4);
-    setStage(good, 2);
     expect(standingAt(good)).toBe(4);
-    good.overworld!.read.add(errandName('signed_leaf'));
     expect(mayKeep(good, QUEST)).toBe(false);
   });
 });

@@ -415,7 +415,7 @@ He is never drawn or named by the colour of his skin; nor is the horror whose pl
 
 ## 6. The influence
 
-**What of it is played, and what is only written** (looked up in the code on 2 January 2027). *Played*: the light that leans and the holds that grow (§6.3, 1: `data/outside.ts` `LEAN`, `systems/answers.ts`, `ui/replies.ts`); how he is turned to the southeast when he stands, and the walk north against it (§3.3: `systems/byHand.ts`, which is all that `systems/influence.ts` calls so far). *Written, read and translated, and not heard or seen by anybody yet*: the voice (§6.1, `data/whispers.ts`), what is a little wrong (§6.2, `data/wrongs.ts`), the three nights of sleepwalking (§6.3, 2, `data/sleepwalks.ts`), the second line under a favour (§6.3, 3, `hud.track.keepIt`), and with them §6.4 and its two settings. What follows is the design they are to be built by, in the present tense as the rest of this page.
+**All of it is played since 2 January 2027.** When each may come and what keeps it away: `systems/influence.ts` (every step), `systems/atPeace.ts` (never in a fight, at a sign, in a talk, with less than half of his life, within two minutes of a death, with somebody in his care, or soon after anything else of the night), every number in `data/influenceTuning.ts`. *The voice* (§6.1): `systems/voice.ts`, its moments `systems/moments.ts`, on the screen `ui/hisLine.ts`, in the margin `ui/hisPages.ts`, heard `render/audio/hisVoice.ts`. *What is a little wrong* (§6.2): `systems/wrongThings.ts`, the window `render/wrongWindow.ts`. *The three nights* (§6.3, 2): `systems/sleepwalk.ts`, `render/wakingView.ts`, `render/wakingBody.ts`. *The second line under a favour*: `systems/keepIt.ts`. **What waits**: the lines whose cause is not in the game yet (the table `WAITS` in `systems/moments.ts` names each and what it waits for; whoever builds the cause takes it off), and the hold that wipes the sign at the third waking: until then he stands before that door with the wet rag and may walk away.
 
 **It never says that his way pays more.** "Ultimately, both paths should present balanced advantages and disadvantages, maintaining parity between the two options." (The author, 2 January 2027.) The voice, the row that is his, the second line of a favour and the book's foot say what there is and who waits; that one of the two is the better bargain none of them says or hints, for it would not be so. What each road has that the other has not stands in [WHAT_IT_PAYS.md](WHAT_IT_PAYS.md).
 
@@ -428,6 +428,8 @@ People always have.*); at II *one* and *you*; at III *you* and *I*, two people w
 
 Its rules: it is so when it is said; it does not threaten, plead, hurry, laugh or raise its voice; it leaves the matter to you; it praises skill and blames nobody; it is short and concrete, a door, a coat, a dog, the rain; it has no contractions, as the investigator's notebook has none; and **no epigrams**: a sentence that turns on itself is a cleverer man's devil, of whom there are hundreds. This one is dull on purpose. What is dreadful is
 that he is considerate. It never speaks at an Elder Sign, in a fight, when life is low or after a death.
+
+**What is heard of it.** At I and II nothing. From III on one's own breath is held for a second as the line comes: what the world sounds of gives way, the crickets leave off, and nothing begins. At III and V the line is then said, in the tall man's own voice (`data/speechNear.ts`), near the ear and dry, whatever room one is in, with the world a little lower until he has done; a line with no recording is read. At IV, where it says *we*, nobody is heard, and as at V the first word is there at once.
 
 ### 6.2 What is a little wrong
 
@@ -455,7 +457,8 @@ Now and then a thing is not as it is: a page that says something else the second
 | the voice, hours 0 to 4 after the sky | once in 15 minutes of play, 8 in all |
 | hours 4 to 12 | once in 30, 8 more |
 | later | once in 90, 10 more. **About 26 in a journey**, of some ninety written: a second journey is another one |
-| a thing a little wrong | once in 25 minutes, never the same kind twice running; **36 in a journey** (4 at I, 10 at II, 12 at III, 10 at IV, none at V: he sees rightly now, and that is the horror). For whoever refuses him 12, and the last of them is a friend's true line where he expects a false one |
+| a thing a little wrong | once in 32 minutes and commonly in 45, never the same kind twice running; **21 in a journey at the most** (3 at I, 6 at II, 7 at III, 5 at IV, none at V: he sees rightly now, and that is the horror). For whoever refuses him 12, and the last of them is a friend's true line where he expects a false one |
+| any two of them, of whatever kind | twelve minutes apart |
 | after a no | 15 minutes of nothing; after being seen through 20 |
 | after the Secret Name | an hour of nothing at all: he has what he wanted, and goes. It is noticed then |
 | coming back to the game after days | nothing for the first half hour |

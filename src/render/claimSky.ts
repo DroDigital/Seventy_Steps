@@ -13,7 +13,7 @@ import { claimBody, NODE, POINT_AT, pose, TIP } from './claimBody';
 import { CLAIM_NOW } from './claimLook';
 import { CLAIM_LINES_FRAG, CLAIM_LINES_VERT, CLAIM_POINT_FRAG, CLAIM_TIPS_FRAG, CLAIM_TIPS_VERT, CLAIM_VEIL_FRAG } from './shaders/claimLines';
 
-interface Preparer {
+export interface Preparer {
   prepare(o: THREE.Object3D, camera: THREE.Camera): Promise<void>;
 }
 

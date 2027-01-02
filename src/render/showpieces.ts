@@ -27,7 +27,7 @@ import { lanternModel } from './lanternModel';
 import { newSwing, swingLantern } from './lanternSwing';
 import { driveLantern, newLanternState, settleLantern, type LanternAir, type LanternState } from './lanternView';
 import { merge } from './lootKit';
-import { bodyReady } from './figureModels';
+import { bodyLost, bodyReady } from './figureModels';
 import { bodyOf, npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
 import { VIAL_BELOW, vialFigure } from './lootVial';
@@ -228,13 +228,13 @@ const PORTRAITS: Readonly<Record<'bust' | 'face', readonly [below: number, above
 const folk = new Map<string, Exhibit>();
 
 /** Whether somebody can be shown as they are: their body is fetched as one comes near them (figureModels.ts), and whoever opens the journal before that is not to see them, for good, as the boxes that stand in for it (2027-01-02). It is sent for by this. */
-export const personReady = (id: string): boolean => !!shutIn(id) || bodyReady(bodyOf(id));
+export const personReady = (id: string): boolean => !!shutIn(id) || (bodyReady(bodyOf(id)) && !bodyLost(bodyOf(id)));
 
 const LOOKS_AGAIN = 150; // ms between two looks whether a body has come
 /** Calls `then` when they can; `wanted`: whether anybody still waits for it. */
 export function whenPerson(id: string, wanted: () => boolean, then: () => void): void {
   const look = (): void => {
-    if (!wanted()) return;
+    if (!wanted() || bodyLost(bodyOf(id))) return; // (one that cannot be had is not waited for: their sign stays)
     if (personReady(id)) then();
     else setTimeout(look, LOOKS_AGAIN);
   };

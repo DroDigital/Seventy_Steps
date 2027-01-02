@@ -231,6 +231,8 @@ describe('the moments of the voice (docs/THE_VOICE.md)', () => {
 
   it('he waits: he stands before the investigator with a question that has no answer yet', () => {
     const e = g.ecs.spawn();
+    const heath = sign('arkham_heath');
+    put({ x: heath.x + 20, z: heath.z + 20 });
     const from = me().pos;
     g.ecs.c.npc.set(e, 'tall_man');
     stands();
@@ -238,6 +240,7 @@ describe('the moments of the voice (docs/THE_VOICE.md)', () => {
       const [x, z] = [from.x + Math.sin(yaw) * 24, from.z + Math.cos(yaw) * 24];
       return hasLineOfSight(g.world, { x: from.x, y: from.y + 1.5, z: from.z }, { x, y: g.world.ground(x, z) + 1.5, z });
     })!;
+    expect(clear).toBeDefined();
     const at = { x: from.x + Math.sin(clear) * 24, y: 0, z: from.z + Math.cos(clear) * 24 };
     at.y = g.world.ground(at.x, at.z);
     g.ecs.c.transform.set(e, { ...me(), pos: at, prev: { ...at } });

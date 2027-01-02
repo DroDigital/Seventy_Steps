@@ -17,7 +17,7 @@ In "The Dreams in the Witch House" nobody speaks to Gilman. There is only “a g
 4. It is short, and about a door, a coat, a dog, the rain. No contractions: his notebook has none. No turn of phrase: of two wordings the duller one stands.
 5. It never touches self-harm or a child, and never speaks to a player, only to him.
 6. It is silent in a fight, at an Elder Sign, with less than half of his life, for two minutes after a death, after a no, and after something was seen through.
-7. Each is heard once in a journey, about twenty-six of them in all. Whoever plays again hears others.
+7. Each is heard once in a journey, twenty-six at the most; twelve to sixteen in the journeys that were walked. Whoever plays again hears others.
 
 **The first hour after the sky** matters most: *I ought to be tired.* · *It looks like rain.* · *I seem to know this corner. I do not remember learning it.* Until two of these three have been heard, or forty minutes have gone by, nothing else is said (`OPENING`). They are about nothing. One would think them oneself, on the way to something else. All three are answered later: the rain at III, being tired at V, and the corner whenever he goes and looks.
 
@@ -50,7 +50,6 @@ In "The Dreams in the Witch House" nobody speaks to Gilman. There is only “a g
 | *I have stopped noticing the smell.* | `in_land` (innsmouth) | “Pervading everything was the most nauseous fishy odour imaginable” [soi] | He has been ten minutes in Innsmouth, and has done nothing about it. |
 | *I could whistle that.* | `at_place` (mountains_piping_peaks) | “musical piping, with notes extending over a wide range” [mm] | He is where the peaks pipe. In the tale it is “disquieting and even dimly terrible” [mm]. He has the tune. |
 | *It is quieter now.* (at any stage) | `after_loss` | ours (docs/IN_YOUR_CARE.md 3.5) | Somebody he had in his care has been lost. Something has stopped, and it is quieter. It is said once in the whole game, after the first, and nothing is said of the others. |
-| *He is slow.* (at any stage) | `led_behind` | “crawled in agonised caution on hands and knees” [cdw], of whoever has walked there without a light | Old Mr. Ward is sixty, and has fallen a few steps behind. It is so, and that is the whole of it. |
 
 ### II, the Shadow: "one", "you"
 
@@ -110,9 +109,7 @@ In "The Dreams in the Witch House" nobody speaks to Gilman. There is only “a g
 
 | Line | When (`MOMENTS`) | It leans on | Why it is so |
 |---|---|---|---|
-| *It does not hurt. It did, and then it was ours.* | `led_behind` |  | people | Somebody whom he leads by his own light, between the first lamp and the second, has fallen four metres behind, and nothing is the matter with him. | `is_slow` |
-| `after_loss` |  | event | Somebody in his care has been lost: whoever came for them is gone, nothing hunts him, and he has stood or walked in quiet for half a minute. | `quieter` |
-| `wound_closes` | ours: the wounds that close (docs/OUTSIDENESS.md 7.2) | It did hurt. |
+| *It does not hurt. It did, and then it was ours.* | `wound_closes` | ours: the wounds that close (docs/OUTSIDENESS.md 7.2) | It did hurt. |
 | *Leave it done up. They would only ask.* (must) | `person_ahead` | the author's design has it: the flattest of all of them | The coat is done up over what is under it. They would ask. |
 | *Nobody has called us by our name in some time.* | `set_out` | “His folk and friends are now an alien throng” [p289] | Since the Secret Name he is called something else, and by few. |
 | *We might walk.* | `horse_shies` | “wild beasts followed him and licked his hands” [p289], which is the other half of it | The horse will not be mounted. |
@@ -191,6 +188,7 @@ A closed table (`MOMENTS`): one small function each that says yes or no, asked o
 | `arm_steadied` |  | event | The first blow of a fight did not stagger him, as it would have, and that fight is over. | `steadying` |
 | `by_a_lamp` |  | ground | He has stood in the light of a lamp, and of no fire, for fifteen seconds, and his mind is not whole. | `little_good` |
 | `wound_closes` |  | event | His wounds have just closed by themselves, as far as they do. | `then_ours` |
+| `after_loss` |  | event | Somebody in his care has been lost: whoever came for them is gone, nothing hunts him, and he has stood or walked in quiet for half a minute. | `quieter` |
 
 ## 4. What is a little wrong
 
