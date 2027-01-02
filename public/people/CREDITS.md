@@ -10,7 +10,7 @@ they hold and carry is built by the game's own code.
 painted over. Eleven are the downloaded bytes; Nathaniel Wingate Peaslee's, Kuranes's, Randolph Carter's and the investigator's are
 mended (`tools/people/mend.py`): the weave of Nathaniel's coat, which ran out in pale smears on its back and sides, is
 drawn on (10.7 % of the picture); a fold of Kuranes's robe drawn black is closed (0.3 %); Carter's hair, drawn plum, is near-black brown
-(1.1 %, the tint alone); the investigator's coat and hat, lit navy from his left and grey elsewhere, are one
+(the tint alone), and a white glare drawn on his temples is his own skin (1.4 % in all); the investigator's coat and hat, lit navy from his left and grey elsewhere, are one
 grey cloth and one brown felt, as light as the game has always had them (the generator drew the coat a quarter darker) and with their folds drawn harder, and the pale and dark blots of the coat are calmed under its weave and its folds; his boots and belt, brown
 in front and grey behind, are one brown leather; his buttons, his buckle and its keeper, drawn as dull as the cloth, are brass; his scarf
 is the deeper red he has always worn; and what the picture had lost of him as the game has always had him is back: khaki trousers

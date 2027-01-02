@@ -1,7 +1,7 @@
 """
 What is mended of the picture a generator made for a person before they wear it (dress.py, tools/player/body/dressed.py). Every picture is worn as it came,
 byte for byte, but for four with a fault of the generator's own that anyone would see: the weave of Nathaniel's coat runs out on its back and its sides and
-leaves pale smears, Kuranes's robe has a fold drawn black, Carter's hair is plum, and the investigator's boots are brown leather in front and grey behind, his
+leaves pale smears, Kuranes's robe has a fold drawn black, Carter's hair is plum and his temples are bleached white, and the investigator's boots are brown leather in front and grey behind, his
 belt nearly the grey of his coat, his buttons and his buckle dull as the cloth they are on, his coat blotted, and his left side is lit blue, hat and all. The investigator is the
 one the player looks at all along, so he also has back what he had in the game before and the generator did not draw: a coat and a hat as light as they were, khaki
 trousers, pale laces, brown hair, the dark band of his hat, a face drawn harder, mud from the road. It is done on the picture itself, at its full size, and only there (docs/FIGURE_MODELS.md; public/people/CREDITS.md names them).
@@ -403,7 +403,7 @@ GLARE = 0.65, 0.60
 
 
 def combed(p):
-    """Carter's hair, which the generator drew plum: near-black brown. Only its tint is changed: every lock and light on it stays."""
+    """Carter's hair, which the generator drew plum: near-black brown. Only its tint is changed: every lock and light on it stays. And his temples (below)."""
     y = p.at[..., 1]
     of = p.on & (y > 0.86) & (y < 0.94) & (np.abs(p.at[..., 0]) < 0.07)
     ok = lab(p.rgb[of])

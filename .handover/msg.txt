@@ -1,9 +1,14 @@
-The investigator as light as he was, Bokrug's stone skin whole at every distance, Azathoth's black dome
+The investigator without the extra light, Carter's own skin, and a check of every level of a second skin
 
-- The investigator's coat was a quarter darker than it had been, darkest at his back, where the player sees it. Coat, hat and trousers are as light as they have always been now, their folds are drawn harder, and his face is of one colour on both sides (tools/people/mend.py; the commit 282c141b, which bears another's message by mistake, holds the round before this one).
-- Bokrug's idol was painted only where the nearest level of detail wears its picture: some triangles of the farther levels were left black, and showed from a few steps off until the god woke. A second skin is painted for every level now (tools/creatures/wear_skins.py), and all seven creatures with one are dressed anew.
-- Azathoth's dome is black tar with one great gleam and a streak under it, as his painter had it.
-- The Deep Ones and the eldritch Nyarlathotep are dressed anew with the mended tools.
+His picture carries his brightness itself since its third mending, so the light the shader gave his
+shadows (PLAYER_LIGHT.lift) is gone: he stands as bright beside his old self, and his darks are dark.
+The body he falls back on is coloured by the same dressing as the one he wears (tests/playerLight.test.ts
+found it a round behind).
+
+Carter's temples, a white glare with no skin in it, are the skin of his own face.
+
+tools/creatures/wear_levels.py holds every farther level of a dressed body against the nearest, in every
+skin it has; wear.py says its result of each body it dresses. None of the 103 has anything to look at.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX
