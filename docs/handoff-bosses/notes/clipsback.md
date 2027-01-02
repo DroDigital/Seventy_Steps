@@ -42,3 +42,4 @@
 - stagger onset table: log/onset_*.txt (ticks 2,4,6,9).
 - FINAL HALVES: 2905/2916 passed; 10 are 30 s timeouts (re-run alone); 1 REAL REGRESSION OF MINE: bossSolid the_hound 'stood clear' moved .064 > .03 (base ss_e3_was passes 226/226). Finding why.
 - drawnPose.ts: solid parts AND what a blade finds come from the DRAWN body when drawn and near. So 'picture only' is not quite so, and the docs line on SLIP.rides ('where a blade did not find him') must be checked/corrected.
+- hound: NOT the filter (2nd order follow tried: .054, and Yog worse: dropped). Chest lead swings neck+head on a long lever in a body that lies along its spine. Trying to scale HEFT.led by 'level'. Diagnostic: e3/zz_hound.test.ts (copy into tests/, run, remove) -> log/hound.txt

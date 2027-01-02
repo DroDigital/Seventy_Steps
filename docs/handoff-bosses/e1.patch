@@ -475,24 +475,46 @@ index 004d7ea87..c962d859b 100644
  }
  
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
-index 12278307f..a3030006f 100644
+index 12278307f..a4b5b6dac 100644
 --- a/src/systems/solid.ts
 +++ b/src/systems/solid.ts
-@@ -20,10 +20,11 @@ import { SIM, PLAYER } from '../data/tuning';
+@@ -14,23 +14,30 @@
+ 
+ import type { Entity } from '../core/ecs';
+ import { wrapAngle, yawOf } from '../core/geom';
+-import { dissolved } from '../data/creatureFx';
++import { deathOf, modelGone } from '../data/bossDeaths';
+ import type { HitDef, MoveDef } from '../data/moves';
+ import { SIM, PLAYER } from '../data/tuning';
  import { SOLID } from '../data/solidTuning';
  import { resolveCapsule } from '../world/colliders';
  import { inWindow, moveDef } from './actions';
 -import { isAbsent, isUnroused, type Body, type Game, type Transform } from './components';
 +import { floorGap } from './bossArena';
 +import { isAbsent, isUnroused, type ArenaCircle, type Body, type Game, type Transform } from './components';
++import { MODEL_PREFIX } from './creatures';
  import { awaitsIntroduction } from './npcIntroduction';
  import { shapeOf } from './hurtParts';
 -import { LIMB, THIN, solidParts, stepParts, strikersOf, type SolidParts } from './solidPose';
 +import { LIMB, THIN, TRUNK, solidParts, stepParts, strikersOf, type SolidParts } from './solidPose';
  import { hasStance } from './stance';
  
- /** Whether a body's parts are solid to the investigator now: one that fights as a horror does, roused, for as long as it is there. As it falls it is till half of it has gone. */
-@@ -38,6 +39,10 @@ interface Hold {
+-/** Whether a body's parts are solid to the investigator now: one that fights as a horror does, roused, for as long as it is there. As it falls it is till half of it has gone. */
++/**
++ * Whether a body's parts are solid to the investigator now: one that fights as a horror does, roused, for as long as it is there. As it falls it is till half of it has gone, as it is drawn
++ * (2027-01-02: by how its sprite goes, he walked through a great body that was whole still).
++ */
+ export function isSolid(g: Game, id: Entity): boolean {
+   if (!g.ecs.c.body.get(id)?.solid || isAbsent(g, id) || isUnroused(g, id) || awaitsIntroduction(g, id)) return false;
+   const a = g.ecs.c.actor.get(id);
+-  return a?.move !== 'death' || dissolved(a.frame / a.moves.death.frames) < 0.5;
++  if (a?.move !== 'death') return true;
++  const death = deathOf((g.ecs.c.model.get(id) ?? '').slice(MODEL_PREFIX.length));
++  return modelGone(death, Math.min(1, a.frame / a.moves.death.frames / (death?.body.by ?? 1))) < 0.5;
+ }
+ 
+ /** What is kept of each who is held off: how fast he is being moved, how long he has pressed and got nowhere, and what has let him in. */
+@@ -38,6 +45,10 @@ interface Hold {
    pace: number;
    deep: number; // how deep he still stood in a part as the last step ended
    pressed: number;
@@ -503,7 +525,7 @@ index 12278307f..a3030006f 100644
    out: number; // 0: he is held; 1: thin limbs let him out, where the way leads through them; 2: other limbs do; 3: whatever stands in the way he presses...
    opens: Map<Entity, Uint8Array>; // ...which of each body's those are...
    left: number; // ...for so many frames yet, and till he is clear of it...
-@@ -53,10 +58,12 @@ interface Hold {
+@@ -53,10 +64,12 @@ interface Hold {
  const holds = new WeakMap<Body, Hold>();
  /** The frame a body that walked last walked into one of them (tactics.ts: it has come as near as it can). */
  const met = new WeakMap<Body, number>();
@@ -517,7 +539,7 @@ index 12278307f..a3030006f 100644
    return h;
  };
  
-@@ -201,14 +208,24 @@ function clear(y: number, radius: number, height: number): number {
+@@ -201,14 +214,24 @@ function clear(y: number, radius: number, height: number): number {
    return worst(atX, y, atZ, radius, height);
  }
  
@@ -542,7 +564,7 @@ index 12278307f..a3030006f 100644
    resolveCapsule(g.world, trial, radius, height, !!g.overworld);
    return Math.hypot(trial.x - x, trial.z - z) < WALLED;
  }
-@@ -270,10 +287,12 @@ function inOpen(g: Game, at: { x: number; y: number; z: number }, begun: number,
+@@ -270,10 +293,12 @@ function inOpen(g: Game, at: { x: number; y: number; z: number }, begun: number,
  
  /**
   * The easiest way from where he stands, in a pocket, to the open (round a limb, or over the end of it, before through the thick of it), through the limbs of the kind `but` and nothing else, toward where he presses (goX, goZ):
@@ -558,7 +580,7 @@ index 12278307f..a3030006f 100644
    const came = new Map<number, number>([[BEGUN, BEGUN]]); // each place that was come to, and where from
    const next: number[][] = [[BEGUN]]; // the places yet to be gone on from, by how hard each is to come to: a step, and for each ten centimetres it is within a limb as much again
    for (let hard = 0; hard < next.length && came.size < most; hard++) for (const here of next[hard] ?? []) {
-@@ -284,7 +303,7 @@ function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, g
+@@ -284,7 +309,7 @@ function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, g
        while (way[way.length - 1] !== BEGUN) way.push(came.get(way[way.length - 1])!);
        return way;
      }
@@ -567,11 +589,12 @@ index 12278307f..a3030006f 100644
      for (const by of STEPS) {
        const there = here + by;
        if (came.has(there)) continue;
-@@ -354,6 +373,16 @@ function stop(g: Game, who: Entity): void {
+@@ -354,6 +379,17 @@ function stop(g: Game, who: Entity): void {
  // what was found as the parts about him were gathered
  let [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
  let [blowX, blowZ, blowFar, blowAt] = [0, 0, Infinity, false]; // the middle of a body that is about to strike him, how far from there its blow comes, and whether it is he that it goes for: he stands before it
 +let throws = false; // whether one of them throws itself along in a blow of its own
++let alive = false; // and whether any that touches him lives
 +
 +/**
 + * Whether he is the one it is after. Whom it is not after it walks on past, and puts out of its way as a part that comes into him does: two who play together
@@ -584,16 +607,16 @@ index 12278307f..a3030006f 100644
  
  /**
   * Gathers what is solid to him now of every body near him, `margin` metres about his step. Not the limbs that are about to strike him or that draw him in,
-@@ -369,7 +398,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
+@@ -369,7 +405,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
    const y = tr.pos.y;
    count = 0;
    [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
 -  [blowFar, blowAt] = [Infinity, false];
-+  [blowFar, blowAt, throws] = [Infinity, false, false];
++  [blowFar, blowAt, throws, alive] = [Infinity, false, false, false];
    for (const id of bodies) {
      const t = c.transform.get(id)!;
      const body = c.body.get(id)!;
-@@ -392,6 +421,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
+@@ -392,6 +428,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
      const [stepX, stepZ] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
      const step = Math.hypot(stepX, stepZ);
      const flies = !!bdef?.motion && step > 1e-4 && step < 3 && inWindow(bdef.motion.window, ba!.frame);
@@ -601,10 +624,11 @@ index 12278307f..a3030006f 100644
      let passed = h.passed.get(id);
      if (!passed || passed.length !== whole.n) h.passed.set(id, (passed = new Uint8Array(whole.n)));
      const now = passed;
-@@ -414,9 +444,11 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
+@@ -414,9 +451,12 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
      };
      const begun = count;
      gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
++    alive ||= begun < count && ba?.move !== 'death';
 +    const coming = stage === 'stops' && flies && !!hit && !dodging && ba!.frame < hit.window[1] && !ba!.hits.has(who) && isAfter(g, id, who);
 +    if (coming && (begun === count || body.radius <= SOLID.ploughs)) comesDown(t, hit.reach, tr.pos);
      if (begun < count && stage === 'stops') {
@@ -614,7 +638,7 @@ index 12278307f..a3030006f 100644
      } else if (begun < count && stage === 'holds') {
        ram = Math.max(ram, flies ? SOLID.ram : body.height > SOLID.towers ? SOLID.strides : 0);
        if (!flies && !ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
-@@ -455,14 +487,18 @@ function hold(g: Game, who: Entity): void {
+@@ -455,14 +495,18 @@ function hold(g: Game, who: Entity): void {
      h.opens.clear();
    }
    if (!count) {
@@ -635,7 +659,7 @@ index 12278307f..a3030006f 100644
    tr.pos.x = atX;
    tr.pos.z = atZ;
  
-@@ -509,6 +545,20 @@ function halted(t: Transform, body: Body, first: number, at: { x: number; z: num
+@@ -509,6 +553,20 @@ function halted(t: Transform, body: Body, first: number, at: { x: number; z: num
    t.pos.z -= nz * back;
  }
  
@@ -656,7 +680,7 @@ index 12278307f..a3030006f 100644
  /**
   * A body that walks at him walks no further than his skin: what of its step went into him is taken back. Nor does it turn a part against him once he is
   * before it: it stands turned as it is, and does not herd him round with the side of its head; behind it he is put aside no faster than he can be moved,
-@@ -536,10 +586,14 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
+@@ -536,10 +594,14 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
    const turn = wrapAngle(t.yaw - t.prevYaw);
    const [ax, az] = [at.x - t.pos.x, at.z - t.pos.z];
    const into = turn * (az * nx - ax * nz); // metres a frame that what touches him goes toward him as it turns
@@ -675,7 +699,7 @@ index 12278307f..a3030006f 100644
  }
  
  /**
-@@ -579,6 +633,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
+@@ -579,6 +641,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
      if (--h.sought <= 0) {
        h.sought = SOLID.seek.every;
        gatherAll(g, h, who, tr, from, radius, height, ringAt(SOLID.seek.steps), 'looks');
@@ -683,16 +707,16 @@ index 12278307f..a3030006f 100644
        seek(g, h, tr.pos, radius, height);
      }
      if (!h.free) {
-@@ -611,7 +666,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
+@@ -611,7 +674,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
    const comes = sudden ? 0 : Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
    const haste = 1 + SOLID.deeper * Math.min(1, deep);
    h.pace = Math.min(Math.max(SOLID.give * haste, h.pace - SOLID.ramp), h.pace + SOLID.ramp * haste);
 -  const go = h.pace + comes;
-+  const go = throws ? h.pace + comes : Math.min(SOLID.most, h.pace + comes);
++  const go = throws ? h.pace + comes : Math.min(alive ? SOLID.most : SOLID.give, h.pace + comes); // (what falls dead on him does not carry him along with it: it has him out from under it at a run)
    const k = Math.min(1, go / Math.hypot(dx, dz));
    const was = Math.hypot(tr.pos.x - blowX, tr.pos.z - blowZ);
    const now = Math.hypot(tr.pos.x + dx * k - blowX, tr.pos.z + dz * k - blowZ);
-@@ -650,38 +705,99 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
+@@ -650,38 +713,99 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
    resolveCapsule(g.world, p, b.radius, b.height);
  }
  
@@ -808,7 +832,7 @@ index 12278307f..a3030006f 100644
  }
  
  const letBy = (g: Game, h: Hold, k: number): void => {
-@@ -759,7 +875,9 @@ export function standOff(g: Game, id: Entity, at: { x: number; y: number; z: num
+@@ -759,7 +883,9 @@ export function standOff(g: Game, id: Entity, at: { x: number; y: number; z: num
  /**
   * How far off one who fights it counts as to a body that chooses its blow, or comes on: from its middle, as its blows are measured, but where its parts keep
   * him further out before it than its circle would (a head held low, a skirt of arms), as much nearer as they do. So a blow made for one who stands against
@@ -819,7 +843,7 @@ index 12278307f..a3030006f 100644
   */
  export function fightDistance(g: Game, id: Entity, who: Entity): number {
    const c = g.ecs.c;
-@@ -768,6 +886,7 @@ export function fightDistance(g: Game, id: Entity, who: Entity): number {
+@@ -768,6 +894,7 @@ export function fightDistance(g: Game, id: Entity, who: Entity): number {
    const d = Math.hypot(dx, dz);
    const wide = (b?.radius ?? 0) + PLAYER.radius;
    if (!b?.solid || d <= wide || !keptBySolid(g, who, id) || Math.abs(wrapAngle(yawOf(dx, dz) - t.yaw)) > SOLID.front) return d;
@@ -930,6 +954,44 @@ index b24d48fc9..da24e4aca 100644
        if (g.rng() < 0.01) br.strafe = br.strafe === 1 ? -1 : 1;
        circle(m, pos, tp, br.speed * Math.max(p.strafe, 0.5), br.strafe);
      }
+diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
+index 3439f0097..13e48d18b 100644
+--- a/tests/bossSolid.test.ts
++++ b/tests/bossSolid.test.ts
+@@ -29,7 +29,7 @@ const me = (g: Game) => g.ecs.c.transform.get(g.player.id)!;
+ /** It is in no move of its own: what `hush` lets it end. */
+ const stand = (g: Game, boss: number): void => void Object.assign(g.ecs.c.actor.get(boss)!, { move: null, frame: 0 });
+ const DEEP = 0.06; // metres he may be within a part for a moment, as one comes into him
+-const PUSHED = SOLID.give * (1 + SOLID.deeper) + SOLID.strides + 1e-6; // metres a frame: the most a part that comes into him moves him
++const PUSHED = SOLID.most + 1e-6; // metres a frame: the most a part that comes into him moves him
+ const FASTEST = SOLID.give * (1 + SOLID.deeper) + SOLID.ram; // metres a frame: as a body throws itself at him in a blow
+ const LONG = 24; // frames: what comes at him faster than he may be moved has gone by, or has him out of it, in less
+ const KEYS = FIGHTS.map((f) => f.key);
+@@ -110,17 +110,21 @@ describe('every part of every horror is solid to the investigator', () => {
+       c.transform.get(boss)!.prev = { ...home };
+       stand(g, boss);
+       put(g, boss, 0.4, skinAt(g, boss, 0.4) + 0.05);
+-      let most = 0;
++      let [most, charged] = [0, 0];
+       through(g, boss, act, 30, 6, () => {
+         hush(g, boss);
+         const thrown = c.shove.has(g.player.id);
+         const pulled = !!moveDef(c.actor.get(boss)!)?.pull;
+         const was = { ...me(g).pos };
++        const throwsItself = !!moveDef(c.actor.get(boss)!)?.motion;
+         stepGame(g, emptyInput());
+         const went = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
+-        if (!thrown && !pulled && !c.shove.has(g.player.id) && went < 3) most = Math.max(most, went);
++        if (thrown || pulled || c.shove.has(g.player.id) || went >= 3) return;
++        if (throwsItself || moveDef(c.actor.get(boss)!)?.motion) charged = Math.max(charged, went);
++        else most = Math.max(most, went);
+       });
+-      expect(most, act).toBeLessThanOrEqual(FASTEST + 0.02);
++      expect(most, act).toBeLessThanOrEqual(PUSHED + 0.02);
++      expect(charged, `${act}, as it throws itself along`).toBeLessThanOrEqual(FASTEST + 0.02);
+     }
+   });
+ });
 diff --git a/tests/hintLab.ts b/tests/hintLab.ts
 index e17b80091..8f435d07b 100644
 --- a/tests/hintLab.ts
@@ -1017,3 +1079,62 @@ index e17b80091..8f435d07b 100644
  
    const out: Took = { hp: 0, mind: 0, where: '' };
    startMove(actor, b.id);
+diff --git a/tests/personas.ts b/tests/personas.ts
+index c0d897dbe..6600e4145 100644
+--- a/tests/personas.ts
++++ b/tests/personas.ts
+@@ -64,10 +64,10 @@ export interface Kit {
+ 
+ export type Waiver = 'petrify' | 'roots' | 'void';
+ 
+-/** A horror as it would be with so many times its health and its damage (tools/bands.mjs `--try`): how its numbers are found. */
++/** A horror as it would be with so many times its health and its damage (tools/bands.mjs `--try`): how its numbers are found. What is not said of it stays its own (health alone made it harmless, 2027-01-02). */
+ export interface Tried {
+-  health: number;
+-  damage: number;
++  health?: number;
++  damage?: number;
+   mate?: Tried; // ...and its mate's (`MATES`)
+ }
+ 
+@@ -359,7 +359,7 @@ function trying<T>(id: string, tried: Tried | undefined, fn: () => T): T {
+   if (!tried || !def) return fn();
+   const of = [def, def.bossVariant].filter((x): x is { stats: Numbers } => !!x?.stats);
+   const own = of.map((x) => x.stats);
+-  for (const x of of) x.stats = { ...x.stats, hp: Math.round(x.stats.hp * tried.health), damage: x.stats.damage * tried.damage };
++  for (const x of of) x.stats = { ...x.stats, hp: Math.round(x.stats.hp * (tried.health ?? 1)), damage: x.stats.damage * (tried.damage ?? 1) };
+   try {
+     return fn();
+   } finally {
+diff --git a/tests/solidMeasure.ts b/tests/solidMeasure.ts
+index 7b72b774f..d2a114940 100644
+--- a/tests/solidMeasure.ts
++++ b/tests/solidMeasure.ts
+@@ -151,10 +151,12 @@ export function skinAt(g: Game, boss: Entity, a: number, circle = false): number
+   return 0;
+ }
+ 
+-/** The blows it has of its own, and what holds it: a stagger, its stance broken. */
++/** The blows it has of its own in every phase of its fight (2027-01-02: 133 of the later ones were in no measure), and what holds it: a stagger, its stance broken. */
+ export const actsOf = (g: Game, boss: Entity): string[] => {
+   const moves = g.ecs.c.actor.get(boss)!.moves;
+-  return [...new Set(g.ecs.c.brain.get(boss)!.def.attacks.map((a) => a.move as string).concat('stagger'))].filter((m) => moves[m]);
++  const first = g.ecs.c.brain.get(boss)!.def.attacks.map((a) => a.move as string);
++  const later = g.ecs.c.fight.get(boss)?.script.phases.flatMap((p) => p.attacks.map((a) => a.id as string)) ?? [];
++  return [...new Set([...first, ...later, 'stagger'])].filter((m) => moves[m]);
+ };
+ 
+ const nameOf = (g: Game, boss: Entity, which: number): string => {
+diff --git a/tools/bands.mjs b/tools/bands.mjs
+index 9e6a9e133..06186f447 100644
+--- a/tools/bands.mjs
++++ b/tools/bands.mjs
+@@ -5,7 +5,7 @@
+  * Fights every horror (or those named by their ids) with the three players of the rebalance (docs/REBALANCE.md; tests/personas.ts) and
+  * prints what the fights come to: the share won, how long, what of a person's health and Reagent they cost. `--foes`: the ordinary enemies
+  * instead, alone and three together, in the first realm each is met in and the hardest (tests/foeRuns.ts); a name is the start of one's key.
+- * `--try`: a file of { id: { health, damage } }, so many times each horror's own: how its numbers are found before they are written.
++ * `--try`: a file of { id: { health, damage } }, so many times each horror's own (either may be left out): how its numbers are found before they are written.
+  * `--blows`: what each blow took of the player's health, too.
+  * Dagon is fought with Hydra beside him, and Keziah with Brown Jenkin once he joins her: neither of those two has a row of its own.
+  * `--at`: where it is met: at its standing, with half of what that has (short), with everything bought (cap), on the next journey (ng1) and the seventh (ng7) with what a person has
