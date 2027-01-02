@@ -4,8 +4,9 @@
  * found here, on the picture's side, against the parts' capsules as the bones have them now. Pure: no Three.js.
  */
 
+import { shapesOf, swollen } from './bodyCapsules';
 import type { CreatureModel } from './modelFormat';
-import { pointOn } from './modelPose';
+import { pointOn, swells } from './modelPose';
 
 export interface PartJoint {
   name: string;
@@ -45,9 +46,10 @@ export interface PartHit { part: number; bone: number; gap: number; x: number; y
  */
 export function partNear(model: CreatureModel, mats: Float32Array, scale: number, x: number, y: number, z: number, only?: (part: number) => boolean, shapes?: readonly (readonly (readonly number[])[])[]): PartHit | null {
   let best: PartHit | null = null;
-  model.parts.forEach((p, i) => {
+  const grows = swells(model);
+  (shapes ?? shapesOf(model)).forEach((of, i) => {
     if (only && !only(i)) return;
-    for (const c of shapes?.[i] ?? p.capsules) {
+    for (const c of of) {
       pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
       pointOn(mats, 0, c[0], [c[4], c[5], c[6]], B);
       const [dx, dy, dz] = [B.x - A.x, B.y - A.y, B.z - A.z];
@@ -55,7 +57,8 @@ export function partNear(model: CreatureModel, mats: Float32Array, scale: number
       const t = span > 1e-9 ? Math.min(1, Math.max(0, ((x - A.x) * dx + (y - A.y) * dy + (z - A.z) * dz) / span)) : 0;
       const [nx, ny, nz] = [A.x + dx * t, A.y + dy * t, A.z + dz * t]; // the nearest point of its axis
       const far = Math.hypot(x - nx, y - ny, z - nz);
-      const [r, k] = [c[7] * scale, far > 1e-6 ? (c[7] * scale) / far : 0];
+      const r = c[7] * (grows ? swollen(mats, c[0]) : scale);
+      const k = far > 1e-6 ? r / far : 0;
       const l = Math.sqrt(span) || 1;
       if (!best || far - r < best.gap) best = { part: i, bone: c[0], gap: far - r, x: nx + (x - nx) * k, y: ny + (y - ny) * k, z: nz + (z - nz) * k, nx, ny, nz, ux: dx / l, uy: dy / l, uz: dz / l, r };
     }

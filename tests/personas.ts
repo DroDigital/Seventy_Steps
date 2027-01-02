@@ -64,10 +64,10 @@ export interface Kit {
 
 export type Waiver = 'petrify' | 'roots' | 'void';
 
-/** A horror as it would be with so many times its health and its damage (tools/bands.mjs `--try`): how its numbers are found. */
+/** A horror as it would be with so many times its health and its damage (tools/bands.mjs `--try`): how its numbers are found. What is not said of it stays its own (health alone made it harmless, 2027-01-02). */
 export interface Tried {
-  health: number;
-  damage: number;
+  health?: number;
+  damage?: number;
   mate?: Tried; // ...and its mate's (`MATES`)
 }
 
@@ -359,7 +359,7 @@ function trying<T>(id: string, tried: Tried | undefined, fn: () => T): T {
   if (!tried || !def) return fn();
   const of = [def, def.bossVariant].filter((x): x is { stats: Numbers } => !!x?.stats);
   const own = of.map((x) => x.stats);
-  for (const x of of) x.stats = { ...x.stats, hp: Math.round(x.stats.hp * tried.health), damage: x.stats.damage * tried.damage };
+  for (const x of of) x.stats = { ...x.stats, hp: Math.round(x.stats.hp * (tried.health ?? 1)), damage: x.stats.damage * (tried.damage ?? 1) };
   try {
     return fn();
   } finally {

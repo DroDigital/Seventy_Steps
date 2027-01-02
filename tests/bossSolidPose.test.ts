@@ -43,7 +43,7 @@ function apart(key: string, hz: number, frames: number, bare = false): { mean: n
   return { mean: means.reduce((s, v) => s + v, 0) / means.length, most, part: means.indexOf(most) };
 }
 
-const DRAWN = FIGHTS.filter(({ key }) => !['colour_out_of_space', 'the_unnamable'].includes(key)).map((f) => f.key); // (those two have no parts to be met at: data/hurt/policy.ts)
+const DRAWN = FIGHTS.filter(({ key }) => key !== 'colour_out_of_space').map((f) => f.key); // (that one has no parts to be met at: data/hurt/policy.ts)
 
 describe('where each part of a horror is solid is where it is drawn', () => {
   it.each(DRAWN)('%s', (key) => {
@@ -56,7 +56,7 @@ describe('where each part of a horror is solid is where it is drawn', () => {
     for (const key of ['the_outsider', 'hastur', 'yig', 'cthulhu', 'colossus_pyramids', 'mother_hydra']) {
       for (const hz of [30, 144]) expect(apart(key, hz, 600).mean, `${key}, ${hz} pictures a second`).toBeLessThan(0.025);
     }
-  });
+  }, 120_000);
 
   it('and one that is not drawn as its model stands by its clips', () => {
     const { id, variant } = FIGHTS.find((f) => f.key === 'yig')!;

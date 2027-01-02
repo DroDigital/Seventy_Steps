@@ -14,30 +14,47 @@
 
 import type { Entity } from '../core/ecs';
 import { wrapAngle, yawOf } from '../core/geom';
-import { dissolved } from '../data/creatureFx';
+import { deathOf, modelGone } from '../data/bossDeaths';
 import type { HitDef, MoveDef } from '../data/moves';
 import { SIM, PLAYER } from '../data/tuning';
 import { SOLID } from '../data/solidTuning';
 import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
-import { isAbsent, isUnroused, type Body, type Game, type Transform } from './components';
+import { aloftLift } from './aloft';
+import { floorGap } from './bossArena';
+import { hoverOf, isAbsent, isUnroused, type ArenaCircle, type Body, type Game, type Transform } from './components';
+import { MODEL_PREFIX } from './creatures';
 import { awaitsIntroduction } from './npcIntroduction';
-import { shapeOf } from './hurtParts';
-import { LIMB, THIN, solidParts, stepParts, strikersOf, type SolidParts } from './solidPose';
+import { solidShapeOf } from './hurtParts';
+import { LIMB, THIN, TRUNK, solidParts, stepParts, strikersOf, type SolidParts } from './solidPose';
 import { hasStance } from './stance';
 
-/** Whether a body's parts are solid to the investigator now: one that fights as a horror does, roused, for as long as it is there. As it falls it is till half of it has gone. */
+/**
+ * Whether a body's parts are solid to the investigator now: one that fights as a horror does, roused, for as long as it is there. As it falls it is till half of it has gone, as it is drawn
+ * (2027-01-02: by how its sprite goes, he walked through a great body that was whole still).
+ */
 export function isSolid(g: Game, id: Entity): boolean {
   if (!g.ecs.c.body.get(id)?.solid || isAbsent(g, id) || isUnroused(g, id) || awaitsIntroduction(g, id)) return false;
   const a = g.ecs.c.actor.get(id);
-  return a?.move !== 'death' || dissolved(a.frame / a.moves.death.frames) < 0.5;
+  if (a?.move !== 'death') return true;
+  const death = deathOf((g.ecs.c.model.get(id) ?? '').slice(MODEL_PREFIX.length));
+  return modelGone(death, Math.min(1, a.frame / a.moves.death.frames / (death?.body.by ?? 1))) < 0.5;
 }
 
 /** What is kept of each who is held off: how fast he is being moved, how long he has pressed and got nowhere, and what has let him in. */
 interface Hold {
   pace: number;
+  putX: number; // how what came into him last moved him...
+  putZ: number;
+  torn: boolean; // ...and whether he was put back and forth between two of them: then it is the nearest place that is free of both
+  putAt: number; // ...the frame that was in...
+  settles: number; // ...and for how many frames yet he does not press back in there
   deep: number; // how deep he still stood in a part as the last step ended
   pressed: number;
+  slowed: number; // and for how long something has been in his way at all
+  paced: number; // and how long he has gone to and fro within SOLID.paces of (aboutX, aboutZ)
+  aboutX: number;
+  aboutZ: number;
   out: number; // 0: he is held; 1: thin limbs let him out, where the way leads through them; 2: other limbs do; 3: whatever stands in the way he presses...
   opens: Map<Entity, Uint8Array>; // ...which of each body's those are...
   left: number; // ...for so many frames yet, and till he is clear of it...
@@ -53,10 +70,12 @@ interface Hold {
 const holds = new WeakMap<Body, Hold>();
 /** The frame a body that walked last walked into one of them (tactics.ts: it has come as near as it can). */
 const met = new WeakMap<Body, number>();
+/** How far a body at rest has lately put somebody round before it as it turned, in metres, and the frame that was counted in. */
+const herded = new WeakMap<Body, { far: number; frame: number }>();
 
 const holdOf = (b: Body): Hold => {
   let h = holds.get(b);
-  if (!h) holds.set(b, (h = { pace: 0, deep: 0, pressed: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
+  if (!h) holds.set(b, (h = { pace: 0, putX: 0, putZ: 0, torn: false, putAt: -1, settles: 0, deep: 0, pressed: 0, slowed: 0, paced: 0, aboutX: Infinity, aboutZ: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
   return h;
 };
 
@@ -201,14 +220,24 @@ function clear(y: number, radius: number, height: number): number {
   return worst(atX, y, atZ, radius, height);
 }
 
+/** The floors of the fights he is held to by their fog (bossArena.ts `holdInVeil`): past the edge of one there is no way out. */
+const floors: ArenaCircle[] = [];
+function floorsOf(g: Game): void {
+  floors.length = 0;
+  for (const [, f] of g.ecs.c.fight) if (f.engaged && f.veiled) floors.push(f.arena);
+}
+
 const WALLED = 0.02; // metres a wall may move one who stands at a place for it to be free
+let unwalled = false; // as if there were no wall and no edge to the floor: whether its parts alone shut him in
 const trial = { x: 0, y: 0, z: 0 };
 /** Whether one could stand at (x, z): clear of the parts about him (but for those of the kind `but`), and of the walls. */
 function stands(g: Game, x: number, y: number, z: number, radius: number, height: number, but = 0): boolean {
   if (worst(x, y, z, radius, height, but) > SOLID.skin) return false;
+  if (unwalled) return true;
   trial.x = x;
   trial.y = y;
   trial.z = z;
+  for (const a of floors) if (floorGap(a, trial) + radius > 0) return false;
   resolveCapsule(g.world, trial, radius, height, !!g.overworld);
   return Math.hypot(trial.x - x, trial.z - z) < WALLED;
 }
@@ -270,10 +299,12 @@ function inOpen(g: Game, at: { x: number; y: number; z: number }, begun: number,
 
 /**
  * The easiest way from where he stands, in a pocket, to the open (round a limb, or over the end of it, before through the thick of it), through the limbs of the kind `but` and nothing else, toward where he presses (goX, goZ):
- * the places it goes by, from the last back to his own. Null: there is none. `shut`: the places of his pocket.
+ * the places it goes by, from the last back to his own. Null: there is none. `shut`: the places of his pocket. `any`: whichever
+ * way it lies, for one who has the wall at his back and the horror before him.
  */
-function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, goZ: number, cx: number, cz: number, reach: number, radius: number, height: number, but: number, shut: Set<number>): number[] | null {
-  const { cell, most, cone } = SOLID.maze;
+function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, goZ: number, cx: number, cz: number, reach: number, radius: number, height: number, but: number, shut: Set<number>, any: boolean): number[] | null {
+  const { cell, most } = SOLID.maze;
+  const cone = any ? -2 : SOLID.maze.cone;
   const came = new Map<number, number>([[BEGUN, BEGUN]]); // each place that was come to, and where from
   const next: number[][] = [[BEGUN]]; // the places yet to be gone on from, by how hard each is to come to: a step, and for each ten centimetres it is within a limb as much again
   for (let hard = 0; hard < next.length && came.size < most; hard++) for (const here of next[hard] ?? []) {
@@ -284,7 +315,7 @@ function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, g
       while (way[way.length - 1] !== BEGUN) way.push(came.get(way[way.length - 1])!);
       return way;
     }
-    if (on < -2 * cell) continue; // (not back the way he comes from)
+    if (!any && on < -2 * cell) continue; // (not back the way he comes from)
     for (const by of STEPS) {
       const there = here + by;
       if (came.has(there)) continue;
@@ -320,7 +351,7 @@ function nears(g: Game, id: Entity): boolean {
   const { transform, body } = g.ecs.c;
   const at = transform.get(id)?.pos;
   const b = body.get(id)!;
-  const s = shapeOf(b);
+  const s = solidShapeOf(b);
   const reach = (s ? (s.reach * b.height) / s.height : b.radius) + SOLID.sees;
   const by = (who: Entity): boolean => {
     const p = transform.get(who)?.pos;
@@ -354,6 +385,18 @@ function stop(g: Game, who: Entity): void {
 // what was found as the parts about him were gathered
 let [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
 let [blowX, blowZ, blowFar, blowAt] = [0, 0, Infinity, false]; // the middle of a body that is about to strike him, how far from there its blow comes, and whether it is he that it goes for: he stands before it
+let throws = false; // whether one of them throws itself along in a blow of its own
+let alive = false; // and whether any that touches him lives...
+let giant = false; // ...or is a colossus
+
+/**
+ * Whether he is the one it is after. Whom it is not after it walks on past, and puts out of its way as a part that comes into him does: two who play together
+ * held it off each other for as long as one stood in its way, and it struck neither (2027-01-02).
+ */
+function isAfter(g: Game, id: Entity, who: Entity): boolean {
+  const to = g.ecs.c.brain.get(id)?.target ?? null;
+  return to === null || to === who || !g.ecs.c.transform.has(to);
+}
 
 /**
  * Gathers what is solid to him now of every body near him, `margin` metres about his step. Not the limbs that are about to strike him or that draw him in,
@@ -369,7 +412,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
   const y = tr.pos.y;
   count = 0;
   [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
-  [blowFar, blowAt] = [Infinity, false];
+  [blowFar, blowAt, throws, alive, giant] = [Infinity, false, false, false, false];
   for (const id of bodies) {
     const t = c.transform.get(id)!;
     const body = c.body.get(id)!;
@@ -392,6 +435,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     const [stepX, stepZ] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
     const step = Math.hypot(stepX, stepZ);
     const flies = !!bdef?.motion && step > 1e-4 && step < 3 && inWindow(bdef.motion.window, ba!.frame);
+    throws ||= flies;
     let passed = h.passed.get(id);
     if (!passed || passed.length !== whole.n) h.passed.set(id, (passed = new Uint8Array(whole.n)));
     const now = passed;
@@ -414,9 +458,13 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     };
     const begun = count;
     gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
+    alive ||= begun < count && ba?.move !== 'death';
+    giant ||= begun < count && body.height > SOLID.towers;
+    const coming = stage === 'stops' && flies && !!hit && !dodging && (ba!.frame < hit.window[1] || ba!.hits.has(who)) && hoverOf(c.brain.get(id)) + aloftLift(ba) > 0 && isAfter(g, id, who);
+    if (coming && (begun === count || body.radius <= SOLID.ploughs)) comesDown(t, hit.reach, tr.pos);
     if (begun < count && stage === 'stops') {
       if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
-      else if (!ba?.move && !hasStance(g, id)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
+      else if (!hit && ba?.move !== 'death' && !hasStance(g, id) && isAfter(g, id, who)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
     } else if (begun < count && stage === 'holds') {
       ram = Math.max(ram, flies ? SOLID.ram : body.height > SOLID.towers ? SOLID.strides : 0);
       if (!flies && !ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
@@ -455,16 +503,22 @@ function hold(g: Game, who: Entity): void {
     h.opens.clear();
   }
   if (!count) {
-    h.pace = h.pressed = h.sought = h.deep = 0;
+    h.pace = h.pressed = h.slowed = h.paced = h.sought = h.deep = 0;
     return;
   }
 
   // his own step: no deeper into any part than the part has come into him
   for (let k = 0; k < count; k++) allow[k] = Math.max(0, depthOf(near, k * 7, from.x, y, from.z, radius, height, midX[k], midZ[k]));
   [atX, atZ] = [tr.pos.x, tr.pos.z];
-  if (from !== tr.pos && clear(y, radius, height) > SOLID.skin) [atX, atZ] = [from.x, from.z];
+  if (from !== tr.pos) {
+    const [wantX, wantZ] = [tr.pos.x - from.x, tr.pos.z - from.z];
+    const gains = clear(y, radius, height) > SOLID.skin ? 0 : (atX - from.x) * wantX + (atZ - from.z) * wantZ;
+    const again = h.settles > 0 && (atX - from.x) * h.putX + (atZ - from.z) * h.putZ < -0.3 * Math.hypot(atX - from.x, atZ - from.z) * Math.hypot(h.putX, h.putZ); // (and back in where it has just had him out of, not along it)
+    if (gains <= (again ? SOLID.regains : SOLID.gains) * (wantX * wantX + wantZ * wantZ)) [atX, atZ] = [from.x, from.z]; // (he leans on it, and stands: in the nook of two of its parts each step went along one and back along the other, and he shuddered, 2027-01-02)
+  }
   tr.pos.x = atX;
   tr.pos.z = atZ;
+  const [steppedX, steppedZ] = [atX, atZ];
 
   // and what has come into him moves him
   let deep = 0;
@@ -472,12 +526,17 @@ function hold(g: Game, who: Entity): void {
     deep = Math.max(deep, allow[k]);
     allow[k] = 0;
   }
+  h.settles = Math.max(0, h.settles - 1);
   if (deep > SOLID.skin) push(g, h, who, tr, from, radius, height, deep);
   else {
     h.pace = Math.max(0, h.pace - SOLID.ramp);
     h.sought = 0;
+    h.torn = false;
   }
   const [px, pz] = [tr.pos.x, tr.pos.z];
+  const put = Math.hypot(px - steppedX, pz - steppedZ);
+  if (put > SOLID.skin) [h.putX, h.putZ, h.putAt] = [px - steppedX, pz - steppedZ, g.frame];
+  if (put > SOLID.skin && put < SOLID.stirs) h.settles = SOLID.settles;
   resolveCapsule(g.world, tr.pos, radius, height, who === g.player.id && !!g.overworld);
   if (Math.hypot(tr.pos.x - px, tr.pos.z - pz) > 1e-4 && worst(tr.pos.x, y, tr.pos.z, radius, height) > SOLID.meets) giveRoom(g, tr, y, radius, height);
   h.deep = worst(tr.pos.x, y, tr.pos.z, radius, height);
@@ -510,6 +569,20 @@ function halted(t: Transform, body: Body, first: number, at: { x: number; z: num
 }
 
 /**
+ * One that throws itself at him through the air, over his head, goes no further than to have him under its blow, and when it has struck him it is down, and does not fly on: who stood close
+ * under the Haunter as it stooped had it pass over him, and come down behind him on nothing (2027-01-02).
+ */
+function comesDown(t: Transform, reach: number, at: { x: number; z: number }): void {
+  const [was, now] = [Math.hypot(at.x - t.prev.x, at.z - t.prev.z), Math.hypot(at.x - t.pos.x, at.z - t.pos.z)];
+  const [x, z] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
+  const past = x * (at.x - t.pos.x) + z * (at.z - t.pos.z) < 0; // (it is over him already, or beyond)
+  if (x * (at.x - t.prev.x) + z * (at.z - t.prev.z) <= 0 || (now >= reach && !past)) return;
+  const share = was <= reach ? 0 : Math.min(1, (was - reach) / Math.hypot(x, z));
+  t.pos.x = t.prev.x + x * share;
+  t.pos.z = t.prev.z + z * share;
+}
+
+/**
  * A body that walks at him walks no further than his skin: what of its step went into him is taken back. Nor does it turn a part against him once he is
  * before it: it stands turned as it is, and does not herd him round with the side of its head; behind it he is put aside no faster than he can be moved,
  * and it comes round as slowly.
@@ -536,10 +609,14 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
   const turn = wrapAngle(t.yaw - t.prevYaw);
   const [ax, az] = [at.x - t.pos.x, at.z - t.pos.z];
   const into = turn * (az * nx - ax * nz); // metres a frame that what touches him goes toward him as it turns
-  if (into > 1e-5) {
-    const most = Math.abs(wrapAngle(yawOf(ax, az) - t.yaw)) < SOLID.faces ? 0 : SOLID.herds * Math.max(0.3, 1 - deep);
-    if (into > most) t.yaw = t.prevYaw + (turn * most) / into;
-  }
+  if (into <= 1e-5) return;
+  let h = herded.get(body);
+  if (!h) herded.set(body, (h = { far: 0, frame: g.frame }));
+  h.far = Math.max(0, h.far - (g.frame - h.frame) * SOLID.herdsOn);
+  h.frame = g.frame;
+  const most = Math.abs(wrapAngle(yawOf(ax, az) - t.yaw)) < SOLID.faces ? 0 : Math.min(SOLID.herds * Math.max(0.3, 1 - deep), Math.max(0, SOLID.herdsFor - h.far));
+  if (into > most) t.yaw = t.prevYaw + (turn * most) / into;
+  h.far += Math.min(into, most);
 }
 
 /**
@@ -575,10 +652,12 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
       left = clear(y, radius, height);
     }
   }
-  if (left > SOLID.jammed) { // between two of them, or one and a wall, or with one all about him
+  if (h.putAt === g.frame - 1 && !giant && (atX - tr.pos.x) * h.putX + (atZ - tr.pos.z) * h.putZ < -0.5 * Math.hypot(atX - tr.pos.x, atZ - tr.pos.z) * Math.hypot(h.putX, h.putZ)) h.torn = true; // (out of the one hand into the other, and back; the feet of a colossus are set down one after the other, and he goes on between them)
+  if (h.torn || left > SOLID.jammed) { // between two of them, or one and a wall, or with one all about him
     if (--h.sought <= 0) {
       h.sought = SOLID.seek.every;
       gatherAll(g, h, who, tr, from, radius, height, ringAt(SOLID.seek.steps), 'looks');
+      floorsOf(g);
       seek(g, h, tr.pos, radius, height);
     }
     if (!h.free) {
@@ -611,7 +690,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
   const comes = sudden ? 0 : Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
   const haste = 1 + SOLID.deeper * Math.min(1, deep);
   h.pace = Math.min(Math.max(SOLID.give * haste, h.pace - SOLID.ramp), h.pace + SOLID.ramp * haste);
-  const go = h.pace + comes;
+  const go = throws ? h.pace + comes : Math.min(alive ? SOLID.most : SOLID.give, h.pace + comes); // (what falls dead on him does not carry him along with it: it has him out from under it at a run)
   const k = Math.min(1, go / Math.hypot(dx, dz));
   const was = Math.hypot(tr.pos.x - blowX, tr.pos.z - blowZ);
   const now = Math.hypot(tr.pos.x + dx * k - blowX, tr.pos.z + dz * k - blowZ);
@@ -650,38 +729,102 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
   resolveCapsule(g.world, p, b.radius, b.height);
 }
 
-/** Whether he presses and gets nowhere: where no way leads out from among its parts, it lets him through until he is clear of it. */
+/** Whether the ground he stands on is about to be struck, or burns: a limb that shuts him in there is not to hold him till it does. */
+function isMarked(g: Game, at: { x: number; z: number }, radius: number): boolean {
+  const c = g.ecs.c;
+  const on = (e: Entity, r: number): boolean => {
+    const p = c.transform.get(e)?.pos;
+    return !!p && Math.hypot(p.x - at.x, p.z - at.z) < r + radius;
+  };
+  for (const [e, m] of c.mark) if (m.faction === 'enemy' && on(e, m.radius)) return true;
+  for (const [e, z] of c.hazard) if (z.faction === 'enemy' && on(e, z.radius)) return true;
+  return false;
+}
+
+/**
+ * Whether he presses and gets nowhere, on foot or in a dodge: where no way leads out from among its parts, and the walls and the edge of the floor about him, it lets him through until
+ * he is clear of it. Neither the walk nor the roll need be all one way: who tries every side of a pocket one after another is as much shut in as one who leans on one (`paced`).
+ */
 function press(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y: number; z: number }, radius: number, height: number): void {
+  const a = g.ecs.c.actor.get(who);
   const m = g.ecs.c.mover.get(who);
-  const want = m && g.ecs.c.actor.get(who)?.move === null ? Math.hypot(m.vx, m.vz) / SIM.hz : 0;
-  if (!m || want < PLAYER.walkSpeed / SIM.hz / 4) {
-    h.pressed = 0;
+  const def = a && moveDef(a);
+  const rolls = !!def?.motion && !!def.iframes;
+  if (!a || !m || (a.move !== null && !rolls)) { // (he strikes, drinks, or reels: he is not on his way out, nor has he given it up)
+    h.pressed = Math.max(0, h.pressed - 1);
     return;
   }
-  const went = ((tr.pos.x - from.x) * m.vx + (tr.pos.z - from.z) * m.vz) / (want * SIM.hz);
+  if (rolls && !inWindow(def.motion!.window, a.frame)) return; // (getting up again)
+  const back = rolls && def.motion!.dir !== 'input';
+  const [vx, vz] = !rolls ? [m.vx, m.vz] : back ? [-Math.sin(tr.yaw), -Math.cos(tr.yaw)] : [a.dir.x, a.dir.z];
+  const pace = Math.hypot(vx, vz);
+  const want = rolls ? PLAYER.walkSpeed / SIM.hz : pace / SIM.hz;
+  if (pace < 1e-4 || want < PLAYER.walkSpeed / SIM.hz / 4) {
+    h.pressed = h.slowed = h.paced = 0;
+    return;
+  }
+  const [goX, goZ] = [vx / pace, vz / pace];
+  const went = (tr.pos.x - from.x) * goX + (tr.pos.z - from.z) * goZ;
   h.pressed = went < want * 0.25 ? h.pressed + 1 : Math.max(0, h.pressed - 2);
-  if (h.pressed < SOLID.waits) return;
+  if (Math.hypot(tr.pos.x - h.aboutX, tr.pos.z - h.aboutZ) > SOLID.paces) [h.aboutX, h.aboutZ, h.paced] = [tr.pos.x, tr.pos.z, 0];
+  h.paced++;
+  h.slowed = went < want * 0.9 ? h.slowed + 1 : Math.max(0, h.slowed - 1);
+  if (h.out === 0 && h.slowed >= SOLID.waitsMarked && isMarked(g, tr.pos, radius)) { // (there may be another way out, and no time for it)
+    gatherAll(g, h, who, tr, from, radius, height, SOLID.leaves, 'looks');
+    [h.goX, h.goZ] = [goX, goZ];
+    const at = (tr.pos.x - cx) * goX + (tr.pos.z - cz) * goZ < -0.7 * Math.hypot(tr.pos.x - cx, tr.pos.z - cz); // (one who presses in at its middle is not on his way out of anything; one who goes round it may be)
+    if (!at && ahead(g, h, tr.pos, THIN, SOLID.leaves, radius, height)) {
+      [h.out, h.left, h.pressed, h.paced, h.slowed] = [1, SOLID.lets, 0, 0, 0];
+      return;
+    }
+  }
+  if (h.pressed < SOLID.waits && h.paced < SOLID.pacesFor) return;
   h.pressed = 0;
-  if ((tr.pos.x - cx) * m.vx + (tr.pos.z - cz) * m.vz <= 0) return; // (he presses in, not out)
+  h.paced = Math.min(h.paced, SOLID.pacesFor - SOLID.asks);
   gatherAll(g, h, who, tr, from, radius, height, wide * 2, 'looks');
-  const pace = Math.hypot(m.vx, m.vz);
-  [h.goX, h.goZ] = [m.vx / pace, m.vz / pace];
+  const inward = (tr.pos.x - cx) * goX + (tr.pos.z - cz) * goZ <= 0;
+  [h.goX, h.goZ] = [goX, goZ];
+  floorsOf(g);
   const pocket = new Set<number>();
-  if (h.out === 0 && inOpen(g, tr.pos, BEGUN, cx, cz, wide + radius, radius, height, pocket)) return;
+  if ((inward || h.out === 0) && inOpen(g, tr.pos, BEGUN, cx, cz, wide + radius, radius, height, pocket)) return; // (one who presses in at it in the open is let through nothing)
+  if (inward && !walledIn(g, tr.pos, radius, height)) return; // (nor in a nook of its own limbs, which he walks out of as he came; but with a wall at his back, the way out may lead past it)
+  h.paced = 0;
   h.left = SOLID.lets;
-  while (++h.out < 3) { // by the thinnest that lets him out: between two ropes, and not through a foot
-    const kind = h.out === 1 ? THIN : LIMB;
-    const way = wayOut(g, tr.pos, h.goX, h.goZ, cx, cz, wide + radius, radius, height, kind, pocket);
-    if (way && opened(g, h, tr.pos, way, kind, radius, height)) return;
+  if (inward && h.out) return; // (a way out is open to him already, and he presses in at its middle: that is no way out, and it does not give way there too)
+  const begins = h.out + 1;
+  for (const any of [false, true]) { // (toward where he presses, whatever stands there, before the thinnest limb elsewhere, for he does not know of it; that, for one who presses at a wall)
+    for (h.out = begins; h.out <= 3; h.out++) { // by the thinnest that lets him out: between two ropes, and not through a foot; and through its thickest at the last
+      if (h.out === 3 && inward && !any) break; // (but for one who presses in at it every limb elsewhere comes before its trunk: with a pillar behind him he walked into the middle of Ghatanothoa, six metres deep, and stood there for four seconds, 2027-01-02)
+      const kind = h.out === 1 ? THIN : h.out === 2 ? LIMB : LIMB | TRUNK;
+      const way = wayOut(g, tr.pos, goX, goZ, cx, cz, wide + radius, radius, height, kind, pocket, any);
+      if (way && opened(g, h, tr.pos, way, kind, radius, height)) return;
+    }
   }
   h.out = 3; // (or straight on, whatever stands there)
+  ahead(g, h, tr.pos, 0, wide * 2, radius, height);
+}
+
+/** Whether it is a wall, or the edge of the floor, that shuts him in with its parts: without them he would stand in the open. */
+function walledIn(g: Game, at: { x: number; y: number; z: number }, radius: number, height: number): boolean {
+  unwalled = true;
+  const open = inOpen(g, at, BEGUN, cx, cz, wide + radius, radius, height, new Set());
+  unwalled = false;
+  return open;
+}
+
+/** Lets him by what stands straight ahead where he presses, for so many metres, or only by what of it is of `kind`; false where there is nothing. */
+function ahead(g: Game, h: Hold, at: { x: number; y: number; z: number }, kind: number, far: number, radius: number, height: number): boolean {
+  let any = false;
   for (let k = 0; k < count; k++) {
-    for (let d = 0; d <= wide * 2; d += radius / 2) {
-      if (depthOf(near, k * 7, tr.pos.x + h.goX * d, tr.pos.y, tr.pos.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
+    if (kind && !(kinds[k] & kind)) continue;
+    for (let d = 0; d <= far; d += radius / 2) {
+      if (depthOf(near, k * 7, at.x + h.goX * d, at.y, at.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
       letBy(g, h, k);
+      any = true;
       break;
     }
   }
+  return any;
 }
 
 const letBy = (g: Game, h: Hold, k: number): void => {
@@ -759,7 +902,9 @@ export function standOff(g: Game, id: Entity, at: { x: number; y: number; z: num
 /**
  * How far off one who fights it counts as to a body that chooses its blow, or comes on: from its middle, as its blows are measured, but where its parts keep
  * him further out before it than its circle would (a head held low, a skirt of arms), as much nearer as they do. So a blow made for one who stands against
- * it is still struck at one who stands against its skin, and it does not walk on at him for ever.
+ * it is still struck at one who stands against its skin, and it does not walk on at him for ever. Only there: further off than `SOLID.leans` metres from its
+ * skin he counts as what he is, for its blows come no further than they did (2027-01-02: the horror of Martin's Beach held its rope out before it, took one who
+ * stood two metres from that for one within its reach, came no nearer, and swept the air for as long as he stood there).
  */
 export function fightDistance(g: Game, id: Entity, who: Entity): number {
   const c = g.ecs.c;
@@ -768,6 +913,7 @@ export function fightDistance(g: Game, id: Entity, who: Entity): number {
   const d = Math.hypot(dx, dz);
   const wide = (b?.radius ?? 0) + PLAYER.radius;
   if (!b?.solid || d <= wide || !keptBySolid(g, who, id) || Math.abs(wrapAngle(yawOf(dx, dz) - t.yaw)) > SOLID.front) return d;
-  const over = standOff(g, id, w.pos) - wide;
-  return over > 0 ? Math.max(wide, d - over) : d;
+  const skin = standOff(g, id, w.pos);
+  const at = Math.min(1, Math.max(0, 1 - (d - skin) / SOLID.leans));
+  return skin > wide ? Math.max(wide, d - (skin - wide) * at) : d;
 }

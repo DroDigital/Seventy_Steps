@@ -14,7 +14,7 @@ import { moveDef, startMove } from '../src/systems/actions';
 import type { Game } from '../src/systems/components';
 import { resolveCreature } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
-import { hurtShape, shapeOf } from '../src/systems/hurtParts';
+import { solidShapeOf } from '../src/systems/hurtParts';
 import { holdAsDrawn } from '../src/systems/drawnPose';
 import { solidParts } from '../src/systems/solidPose';
 import { asDrawn, picturesOf } from './asDrawn';
@@ -141,7 +141,7 @@ export function put(g: Game, boss: Entity, a: number, d: number): void {
 export function skinAt(g: Game, boss: Entity, a: number, circle = false): number {
   const c = g.ecs.c;
   const [tr, b] = [c.transform.get(boss)!, c.body.get(boss)!];
-  const s = shapeOf(b);
+  const s = solidShapeOf(b);
   const p = solidParts(g, boss);
   if (!s || !p || circle) return b.radius + PLAYER.radius;
   const [sin, cos] = [Math.sin(tr.yaw + a), Math.cos(tr.yaw + a)];
@@ -151,14 +151,16 @@ export function skinAt(g: Game, boss: Entity, a: number, circle = false): number
   return 0;
 }
 
-/** The blows it has of its own, and what holds it: a stagger, its stance broken. */
+/** The blows it has of its own in every phase of its fight (2027-01-02: 133 of the later ones were in no measure), and what holds it: a stagger, its stance broken. */
 export const actsOf = (g: Game, boss: Entity): string[] => {
   const moves = g.ecs.c.actor.get(boss)!.moves;
-  return [...new Set(g.ecs.c.brain.get(boss)!.def.attacks.map((a) => a.move as string).concat('stagger'))].filter((m) => moves[m]);
+  const first = g.ecs.c.brain.get(boss)!.def.attacks.map((a) => a.move as string);
+  const later = g.ecs.c.fight.get(boss)?.script.phases.flatMap((p) => p.attacks.map((a) => a.id as string)) ?? [];
+  return [...new Set([...first, ...later, 'stagger'])].filter((m) => moves[m]);
 };
 
 const nameOf = (g: Game, boss: Entity, which: number): string => {
-  const s = shapeOf(g.ecs.c.body.get(boss));
+  const s = solidShapeOf(g.ecs.c.body.get(boss));
   return s && which >= 0 ? s.parts[s.part[which]] : '';
 };
 
@@ -261,7 +263,7 @@ export function measureSolid(key: string, quick = false): Solid {
   }
 
   // walking away: from wherever he may stand among its parts, as it stands and as it strikes
-  const s = shapeOf(c.body.get(boss));
+  const s = solidShapeOf(c.body.get(boss));
   const reach = s ? s.reach * (c.body.get(boss)!.height / s.height) : c.body.get(boss)!.radius;
   const spots = quick ? 6 : 16;
   let [held, tried] = [0, 0];
@@ -339,6 +341,3 @@ export function measureSolid(key: string, quick = false): Solid {
   }
   return out;
 }
-
-/** Whether a horror has parts to be met at (one with none is met at its circle). */
-export const hasParts = (asset: string | undefined): boolean => hurtShape(asset) !== null;

@@ -29,7 +29,7 @@ const me = (g: Game) => g.ecs.c.transform.get(g.player.id)!;
 /** It is in no move of its own: what `hush` lets it end. */
 const stand = (g: Game, boss: number): void => void Object.assign(g.ecs.c.actor.get(boss)!, { move: null, frame: 0 });
 const DEEP = 0.06; // metres he may be within a part for a moment, as one comes into him
-const PUSHED = SOLID.give * (1 + SOLID.deeper) + SOLID.strides + 1e-6; // metres a frame: the most a part that comes into him moves him
+const PUSHED = SOLID.most + 1e-6; // metres a frame: the most a part that comes into him moves him
 const FASTEST = SOLID.give * (1 + SOLID.deeper) + SOLID.ram; // metres a frame: as a body throws itself at him in a blow
 const LONG = 24; // frames: what comes at him faster than he may be moved has gone by, or has him out of it, in less
 const KEYS = FIGHTS.map((f) => f.key);
@@ -110,17 +110,21 @@ describe('every part of every horror is solid to the investigator', () => {
       c.transform.get(boss)!.prev = { ...home };
       stand(g, boss);
       put(g, boss, 0.4, skinAt(g, boss, 0.4) + 0.05);
-      let most = 0;
+      let [most, charged] = [0, 0];
       through(g, boss, act, 30, 6, () => {
         hush(g, boss);
         const thrown = c.shove.has(g.player.id);
         const pulled = !!moveDef(c.actor.get(boss)!)?.pull;
         const was = { ...me(g).pos };
+        const throwsItself = !!moveDef(c.actor.get(boss)!)?.motion;
         stepGame(g, emptyInput());
         const went = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
-        if (!thrown && !pulled && !c.shove.has(g.player.id) && went < 3) most = Math.max(most, went);
+        if (thrown || pulled || c.shove.has(g.player.id) || went >= 3) return;
+        if (throwsItself || moveDef(c.actor.get(boss)!)?.motion) charged = Math.max(charged, went);
+        else most = Math.max(most, went);
       });
-      expect(most, act).toBeLessThanOrEqual(FASTEST + 0.02);
+      expect(most, act).toBeLessThanOrEqual(PUSHED + 0.02);
+      expect(charged, `${act}, as it throws itself along`).toBeLessThanOrEqual(FASTEST + 0.02);
     }
   });
 });
@@ -157,6 +161,7 @@ describe('and he can strike what holds him off', () => {
     let hit = false;
     g.events.on('Hit', (e) => void (e.attacker === g.player.id && e.target === boss && (hit = true)));
     c.brain.delete(boss); // (it neither steps out of his blow's way nor strikes first)
+    Object.assign(c.mover.get(boss) ?? {}, { vx: 0, vz: 0 }); // (and does not go on for ever as it went when it had a mind: it would be past him, 2027-01-02)
     stand(g, boss);
     for (let f = 0; f < 31; f++) {
       hush(g, boss);
@@ -247,9 +252,10 @@ describe('and his fight stays fair', () => {
     for (const key of ['yig', 'shub_niggurath', 'rhan_tegoth']) {
       const crosses = (roll: boolean): { past: number; deep: number } => {
         const { g, boss } = at(key);
-        for (let f = 0; f < 31; f++) {
+        for (let [f, free] = [0, false]; f < 240 && !free; f++) { // (till one of its limbs lies so that he can come at it: it stirs as it stands)
           hush(g, boss);
-          if (f === 30) freeze(g, boss);
+          free = f >= 30 && !!limbOf(g, boss);
+          if (free) freeze(g, boss);
           stepGame(g, emptyInput());
         }
         const limb = limbOf(g, boss)!;
@@ -397,6 +403,7 @@ describe('and his fight stays fair', () => {
     for (const key of ['azathoth', 'cthulhu', 'shub_niggurath', 'ghatanothoa', 'tsathoggua', 'father_dagon']) {
       const { g, boss } = at(key);
       g.ecs.c.brain.delete(boss);
+      Object.assign(g.ecs.c.mover.get(boss)!, { vx: 0, vz: 0 }); // (with nobody to tell it otherwise it would walk on at the pace it had, and what walks at him bears him before it: 2027-01-02)
       stand(g, boss);
       hush(g, boss);
       stepGame(g, emptyInput());
