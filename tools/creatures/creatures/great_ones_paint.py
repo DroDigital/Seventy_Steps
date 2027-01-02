@@ -36,6 +36,7 @@ GOWN = (np.array([0.130, 0.115, 0.150]), np.array([0.445, 0.428, 0.432]))  # in 
 DUSK = (np.array([0.075, 0.062, 0.098]), np.array([0.290, 0.258, 0.310]))  # and the same at its hem: it darkens downward like a cloud's foot
 MANTLE = (np.array([0.165, 0.158, 0.205]), np.array([0.520, 0.518, 0.538]))
 SASH = (np.array([0.145, 0.086, 0.044]), np.array([0.450, 0.305, 0.140]))
+UNDER = np.array([0.533, 0.478, 0.486])  # her legs within the gown
 LINEN = (np.array([0.150, 0.132, 0.125]), np.array([0.430, 0.398, 0.360]))  # the wrapped shins
 GOLD = (np.array([0.125, 0.092, 0.048]), np.array([0.430, 0.335, 0.175]))
 HAIR = (np.array([0.020, 0.018, 0.022]), np.array([0.150, 0.132, 0.130]))
@@ -286,7 +287,9 @@ def _leg(p, told, ao, grain):
     wound = smooth(0.545, 0.575, p[:, 1]) * smooth(1.22, 1.18, p[:, 1])
     skin = _stone(told, lum, ao, grain, np.maximum(_about(p, lum, 0.10), 0.2))
     linen = _between(LINEN, _ranked(lum)) * (0.75 + 0.25 * ao)[:, None]
-    return skin + (linen - skin) * wound[:, None]
+    out = skin + (linen - skin) * wound[:, None]
+    hidden = smooth(1.10, 1.22, p[:, 1])[:, None]  # (a knee that the gown's folds let through is of the gown's colour there, mends/great_ones.py)
+    return out + (UNDER * (0.85 + 0.15 * ao)[:, None] - out) * hidden
 
 
 def _cloth(name, p, told, ao):

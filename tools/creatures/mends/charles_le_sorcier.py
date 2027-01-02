@@ -14,7 +14,8 @@ CAVES = ((-0.0222, 0.9080), (0.0145, 0.9075))  # the middles of his eyes, seen f
 
 def _charles(p):
     """“his hands, long, claw-like, and gnarled, were of such a deathly, marble-like whiteness as I have never elsewhere seen in man” (The Alchemist):
-    the hollows of them came as brown as tanned leather."""
+    the hollows of them came as brown as tanned leather. “long mediaeval tunic of dark colour”, “the voluminous folds of his peculiar garment”: it came so dark
+    that behind him no fold was left of it by night. It is as dark a stuff still, and its folds are seen."""
     flesh = p.hue(45, 48) * ramp(0.40, 0.55, p.L) * ramp(0.018, 0.035, p.strength)
     q = p.at[0]
     face = ramp(0.838, 0.850, q[..., 1]) * ramp(0.010, 0.025, q[..., 2]) * p.hue(48, 60) * ramp(0.10, 0.07, p.strength)  # (not his lips)
@@ -24,7 +25,18 @@ def _charles(p):
     p.L = np.where(p.L > 0.30, np.minimum(p.L * (1.0 + 0.15 * np.maximum(flesh, face) * ramp(0.42, 0.62, p.L)), 0.90 + 0.35 * (np.maximum(p.L, 0.78) - 0.78)), p.L)  # (and every wrinkle as deep beside it)
     hand = ramp(0.315, 0.330, np.abs(q[..., 0])) * ramp(0.655, 0.645, q[..., 1]) * p.hue(48, 60)
     p.dye(MARBLE, 0.85, hand * (1.0 - flesh))  # (the hollow of each: the shade in it came as brown as tanned leather)
+    _robe(p, 1.0 - np.maximum.reduce([flesh, face, hand]))
     _eyes(p)
+
+
+def _robe(p, bare):
+    """The cloth of him, not his hair, his beard or his cap, which are black: a third lighter, and the more so along its folds."""
+    q = p.at[0]
+    x, y, z = np.abs(q[..., 0]), q[..., 1], q[..., 2]
+    beard = ramp(0.085, 0.070, x) * ramp(0.44, 0.47, y) * ramp(0.02, 0.04, z) * ramp(0.016, 0.009, p.strength)
+    hair = ramp(0.80, 0.82, y) * ramp(0.010, 0.006, p.strength)
+    cloth = bare * ramp(0.865, 0.850, y) * (1.0 - np.maximum(beard, hair)) * ramp(0.50, 0.40, p.L)
+    p.light(1.24 + 0.26 * ramp(0.17, 0.27, p.L), cloth)
 
 
 def _eyes(p):

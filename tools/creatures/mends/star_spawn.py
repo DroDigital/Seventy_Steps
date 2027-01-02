@@ -10,7 +10,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 
 from wear_retouch import ramp
 
-GREEN, CREAM = (80, 105, 73), (198, 182, 140)
+GREEN, CREAM = (80, 105, 73), (182, 177, 134)
 CROWN = 0.72  # of its height: from here up the pale stripe runs, about its middle
 
 
@@ -23,7 +23,7 @@ def _body(p):
     bald = ramp(0.44, 0.54, q[..., 1]) * np.maximum(ramp(0.02, -0.08, q[..., 2]), ramp(0.12, 0.09, off))  # (not the wet folds beside them)
     p.light(0.84, bald * (1.0 - stripe), about=0.74)
     p.dye(GREEN, 0.72, 1.0 - stripe)
-    p.light(0.93, stripe).dye(CREAM, 0.80, stripe)
+    p.light(0.88, stripe).dye(CREAM, 0.85, stripe)
 
 
 def _brown(p, wide=0.10):

@@ -43,9 +43,9 @@ def _lips(q, flesh):
 
 def _tendril(p):
     """It came as a piece of its own, olive and gold under its plates, on a body that is blue-black all over: that underside is turned to the pod's own colour,
-    its light and its gleams left as they are. Its hooks are "horn", so that "the tip of each working limb" is "readable against the floor"."""
-    p.dye((58, 65, 76), 0.80, p.hue(95, 70))
+    and it is let up by a fifth, for a limb that strikes is to be seen; its gleams are left as they are. Its hooks are "horn", so that "the tip of each working limb" is "readable against the floor"."""
     hook = ramp(1.41, 1.53, p.at[0][..., 2])  # (it lies along its length, more than three times as long as it is high)
+    p.dye((58, 65, 76), 0.88, p.hue(95, 70)).light(1.22, 1.0 - hook, about=0.60)
     p.evened(0.56, 0.90, hook, wide=0.12, most=3.2).dye(HORN, 0.85, hook, least=0.6)
 
 

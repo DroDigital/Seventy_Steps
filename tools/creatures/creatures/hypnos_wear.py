@@ -11,7 +11,7 @@ import hypnos_hands as hands
 import hypnos_mouth as mouth
 import tripo_paint as tp
 from wear_bodies import Body, whole
-from wear_set import Set, bent, but_for, some
+from wear_set import Lacking, Set, bent, but_for, some
 
 
 def _whitened(col, to, of):
@@ -40,6 +40,8 @@ def poppy(i):
 SKIN = 0.36  # how light the coat's own picture is where it is not cloth (the light along a fold is under it)
 HANDS, NECK = (0.15, 0.74, 1.04), 1.66  # where the coat was generated with hands (from so far out, from and to what height) and, above, with a neck and a head
 
+LINED = 1.725  # above this there is no collar
+
 
 def _cloth(p):
     """What of the generated coat is cloth. It came with hands and a neck of its own in it: the linings of his cuffs and his collar lay as near to those as to
@@ -49,8 +51,18 @@ def _cloth(p):
     return ~(skin & (((across > HANDS[0]) & (high > HANDS[1]) & (high < HANDS[2])) | (high > NECK)))
 
 
+class _Neck(Lacking):
+    """The head where his neck stands in the collar: what faces the neck there is the collar's lining, and cloth. It lay nearer to the marble than to the
+    coat it is of, which was generated with a neck in it and has no lining, and wore a white hook of the neck's picture."""
+
+    def asked(self, q, n):
+        far, *there = self.source.asked(q, n)
+        inward = ((q - [made.COLLAR[0], 0.0, made.COLLAR[1]]) * n)[:, [0, 2]].sum(1) < 0.0
+        return (np.where(inward & (q[:, 1] < LINED) & (made._opening(q) > -0.006), np.inf, far), *there)
+
+
 def laid(mod, sk):
     hand = whole(hands.body())  # (the skin alone: of the whole coat, a thumb wore the black of the skirt it was generated against)
     right = Set(hand, lambda p: np.asarray(p) * [-1.0, 1.0, 1.0])
-    out = [some(made.coat(), _cloth), whole(made.head()), hand, right, *(poppy(i) for i in range(len(crown.FLOWERS)))]
+    out = [some(made.coat(), _cloth), _Neck(whole(made.head()), None), hand, right, *(poppy(i) for i in range(len(crown.FLOWERS)))]
     return but_for(Body(out, mod.HEIGHT, apart=True), lambda p: mouth.inside(p) > 0.5)
