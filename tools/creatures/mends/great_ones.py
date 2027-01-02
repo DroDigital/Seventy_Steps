@@ -12,7 +12,9 @@ from wear_retouch import lab, ramp
 
 GOLD = (150, 120, 74)  # her girdle's, and the sash's
 DUSK = (112, 101, 121)  # what the cloth goes to at its hem: a violet at nightfall, with more grey in it than it seems to want (the moon adds blue, and a clear one came out lilac)
-GIRDLE = (0.640, 0.679)  # where its lower and its upper edge lie, the gown's body one high
+WAIST = -0.0023, 0.0290  # what the girdle goes about (x, z), and where its lower and its upper edge lie, by the bearing: on her left the gown's band is laid over it
+GIRDLE = ((0, 60, 100, 180, 270, 360), (0.6435, 0.6415, 0.6405, 0.6390, 0.6420, 0.6435)), (
+    (0, 30, 45, 54, 66, 78, 90, 110, 120, 132, 144, 155, 164, 200, 300, 360), (0.6745, 0.6735, 0.6690, 0.6675, 0.6640, 0.6600, 0.6575, 0.6580, 0.6595, 0.6625, 0.6665, 0.6710, 0.6740, 0.6740, 0.6750, 0.6745))
 RINGS = (1, 0.071, 0.7145, 0.16), (-1, 0.078, 0.7205, 0.20)  # the ring on each arm: the side, how far out its inner end lies, how high it is there, and how it rises outward
 THICK = 0.0245  # how high the roll is at the most, where the cloth runs out over it without a crease
 STEP = 3  # degrees
@@ -71,13 +73,15 @@ def _bare(p):
 
 
 def _gold(p):
-    """Her girdle, and the two rings on her arms. The gown's band is laid over the girdle on her left."""
+    """Her girdle, and the two rings on her arms."""
     q, _ = p.at
-    x, y = q[..., 0], q[..., 1]
-    girdle = ramp(GIRDLE[0] - 0.001, GIRDLE[0] + 0.001, y) * ramp(GIRDLE[1] + 0.001, GIRDLE[1] - 0.001, y) * (1.0 - _bare(p))
-    band = ramp(0.010, 0.016, x) * ramp(0.646, 0.650, y) * ramp(0.048, 0.040, p.strength)
-    rings = [ramp(0.0062, 0.0050, np.abs(y - high - rise * (x * side - out))) * (x * side > out - 0.012) for side, out, high, rise in RINGS]
-    return girdle * (1.0 - band), np.maximum(*rings) * ramp(0.125, 0.120, np.abs(x))
+    x, y, arm = q[..., 0], q[..., 1], _bare(p)
+    bearing = np.degrees(np.arctan2(x - WAIST[0], q[..., 2] - WAIST[1])) % 360.0
+    low, top = (np.interp(bearing, *edge) for edge in GIRDLE)
+    girdle = ramp(-0.0008, 0.0008, y - low) * ramp(0.0008, -0.0008, y - top) * (np.abs(x) < 0.072) * (1.0 - arm)
+    beside = np.abs(x) - np.interp(y, (0.700, 0.706, 0.741), (0.062, 0.065, 0.068)) - 0.0085 * (x < 0.0)  # (the gown's side is as high as the rings are)
+    rings = [ramp(0.0062, 0.0050, np.abs(y - high - rise * (x * side - out))) * (x * side > 0.0) for side, out, high, rise in RINGS]
+    return girdle, np.maximum(*rings) * ramp(0.0005, 0.0025, beside) * (np.abs(x) < 0.13)
 
 
 def _great_one(p):
