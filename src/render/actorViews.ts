@@ -56,6 +56,7 @@ import { personShadow } from './moonShadow';
 import { castParts, castSkin } from './personCast';
 import { BASE } from './palette';
 import { clipOf } from './playerClips';
+import { layDown } from './company/lying';
 import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { cower, layStone } from './figureStone';
 import { STONE } from './stoneGaze';
@@ -444,7 +445,10 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root, id === g.player.id && g.player.gatePass ? (x, z) => groundWalked(g, x, z) : undefined), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, turning: id === g.player.id ? turningOf() ?? undefined : undefined, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined, held: pilot ? cast.hand(id, f, time, dt) : undefined });
     if (v.own && v.actK > 0) atTheirOwn(id, v, post?.yaw ?? tr.yaw, dt, time);
     const cared = person ? cast.pose(id, v.who!, f, { time: time + id * 1.7, dt, speed, ground: groundAbout(g, f.root) }) : 0; // in his care, or in the scene of it
-    if (id === g.player.id) setFinaleHand(f.handL);
+    if (id === g.player.id) {
+      setFinaleHand(f.handL);
+      layDown(f); // (in the midst of the cats he lies, and sits up: company/lying.ts)
+    }
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
       const beat = pipeBeat(time + id * 1.7);

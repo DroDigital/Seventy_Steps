@@ -34,7 +34,7 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
   const sound = createCompanySound(audio);
   const kitten = createKitten(scene, g, (what, at, size) => sound.cat(what, at, size));
   const windows = createWindowSigns(scene, g);
-  const sameWay = createSameWay(scene, g);
+  const sameWay = __DEMO__ ? null : createSameWay(scene, g); // (the demo has no Mountains)
   const things = createThings(scene, g);
   const sight = new Sight(g);
   const eye = new THREE.Vector3();
@@ -89,12 +89,12 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
   return {
     kitten,
     windows,
-    at: () => windows.at() ?? sameWay.at(),
+    at: () => windows.at() ?? sameWay?.at() ?? null,
     update(camera, time, seen) {
       eye.setFromMatrixPosition(camera.matrixWorld);
       kitten.update(camera, time, seen);
       windows.update(eye, time, seen);
-      sameWay.update(camera, time, seen);
+      sameWay?.update(camera, time, seen);
       sight.look(camera);
       const at = me();
       if (at && g.overworld) listen(time, at);

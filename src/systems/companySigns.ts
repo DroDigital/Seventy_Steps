@@ -16,6 +16,7 @@ import { chunkOf } from '../world/worldMap';
 import type { Game } from './components';
 import { keepsHere } from './company';
 import { hostId } from './seats';
+import { midstWaits, registerMidst } from './midst';
 import { standingAt } from './standing';
 import { fighting, inPlay } from './stirClock';
 
@@ -71,6 +72,7 @@ export function housesNear(me: V3, reach: number): Prop[] {
 
 /** Each step, with the rest of their company (game.ts, by company.ts's). */
 export function companySigns(g: Game): void {
+  midstWaits(g);
   const s = states.get(g);
   if (!g.overworld || (!s && standingAt(g) < STREET.step)) return;
   const st = of(g);
@@ -113,5 +115,6 @@ function street(g: Game, st: State, pos: V3): void {
 /** Call once per game. */
 export function registerCompanySigns(g: Game): void {
   if (!g.overworld) return;
+  registerMidst(g);
   g.events.on('StoodBy', ({ who }) => void of(g).owed.push({ who, kind: signOf(who), at: g.frame }));
 }
