@@ -1,0 +1,7 @@
+grain|cats_of_ulthar --set wear.PIXEL=(0.0022,0.034,0.072)
+grain|zoog --set wear.PIXEL=(0.00196,0.034,0.072)
+as_is|zoog
+as_is|wamp
+grain|wamp --set wear.PIXEL=(0.0028,0.034,0.072)
+as_is|albino_penguin
+as_is|moon_beast

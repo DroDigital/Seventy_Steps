@@ -26,6 +26,8 @@ def _deep_one(p):
     red = np.maximum(red, gills)
     p.dye(GREEN, 0.78, (1.0 - red) * (1.0 - belly))
     p.dye(WHITE, 0.60, belly * (1.0 - red)).light(1.12, belly * (1.0 - red))
+    flap = p.ball((0.090, 0.808, 0.008), 0.022) * (1.0 - red) * ramp(-0.1, -0.5, n[..., 1])
+    p.evened(0.52, 0.9, flap, 0.01, 2.0).dye(GREEN, 0.78, flap)  # (a flap of skin there is so thin that a little of its dark underside is seen from before)
     right = gills * ramp(0.01, -0.01, x)
     p.light(1.25, right).dye(BLOOD, 0.8, right)
 

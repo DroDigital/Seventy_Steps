@@ -1,0 +1,1 @@
+clip:walk:0,8,16,24,32,40:q34 clip:run:0,5,10,15,20,25:left strike:gnoph_gore:8,16,20,24,30,40:q34 strike:gnoph_sweep:10,20,26,30,36,50:q34 strike:gnoph_maul_3:12,28,36,42,50,66:q34 strike:gnoph_howl:10,30,45,60,75,92:q34 strike:gnoph_ice:12,28,40,48,56,76:q34 clip:death:10,24,36,48,60,79:q34

@@ -1,0 +1,2392 @@
+[600] Bash: Find the tests that read the model files | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy && grep -l "creatures/models\|\.s7m\|parseModel\|modelRig\|modelWeight\|modelClips\|creatures/textures" tests/*.ts | xargs -n1 basename | tr '\n' ' '; echo; sed -n 1,60p vitest.config.ts 2>/dev/null || ls *.config.*
+[602] -> beastEye.test.ts bodyFx.test.ts bossFxHelpers.ts bossWeight.test.ts cinemaPhase.test.ts colossusFur.test.ts colossusPhase.test.ts creatureFoley.test.ts creatureModels.test.ts creatureSteps.test.ts cthulhu.test.ts darkDancers.test.ts figuresWebGL.test.ts foeBody.test.ts formViews.test.ts ghatanothoa. ... k, not the code.
+const TIMEOUT = 30_000;
+
+// 2026-12-14: the git worktrees Claude Code's parallel workers keep under .claude/ hold whole copies of tests/: the main checkout runs its own alone.
+const WORKTREES = ['.claude/**'];
+
+// `--mode demo` runs the demo's own tests (tests/demo) over the demo's build of the sources: __DEMO__ true and the rest of the game pruned out
+// (tools/demo, docs/DEMO_BUILD.md). Every other mode has __DEMO__ false: the sources whole.
+export default defineConfig(({ mode }) => ({
+  define: { __DEMO__: JSON.stringify(mode === 'demo') },
+  plugins: mode === 'demo' ? [demoStrip(), restStub()] : [],
+  test: {
+    testTimeout: TIMEOUT,
+    ...(mode === 'demo'
+      ? { include: ['tests/demo/**/*.test.ts'] }
+      : mode === 'audit'
+        ? { include: AUDITS }
+        : mode === 'all'
+          ? { exclude: [...configDefaults.exclude, ...WORKTREES, 'tests/demo/**'] }
+[604] Bash: Run every test that reads the models, one file at a time, in my private copy | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/tests.sh <<'EOF'
+#!/bin/bash
+# runs each named test file on its own in my private copy, one after another, one worker
+cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy
+out=/tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt
+for t in "$@"; do
+  echo "=== $t $(date -u +%H:%M:%S)" >> $out
+  timeout 900 nice -n 12 npx vitest run --maxWorkers=1 tests/$t.test.ts > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/t_$t.txt 2>&1
+  echo "exit $?" >> $out
+  grep -E "Tests |Test Files |FAIL|AssertionError|✗|×" /tmp/claude-0/s/094454384426/scratchpad/agents/readers/t_$t.txt | cut -c1-300 | sort -u | head -30 >> $out
+done
+echo "DONE $(date -u +%H:%M:%S)" >> $out
+EOF
+chmod +x /tmp/claude-0/s/094454384426/scratchpad/agents/rea
+[605] Bash: Prove what repainting does to a dressed model's patches | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/relaid.py <<'EOF'
+"""what repaint.py and far_pages.py do to the bytes a dressed model's sheet lies in (nothing written)"""
+import sys, json; sys.path[:0] = ['/home/user/Seventy_Steps/tools/creatures', '/home/user/Seventy_Steps/tools/creatures/creatures', '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts']
+import numpy as np
+import s7m, repaint
+WORN = '/tmp/claude-0/s/094454384426/scratchpad/worn'
+def patchbytes(meta, blob, p):
+    b = bytes(blob); w, h = p['size']; n = p['colours'] * 4
+    return b[p['palette']:p['palette'] + n], b[p['texels']:p['texels'] + w * h]
+for name in sys.argv[1:]:
+    was = open(f'{WORN}/{name}.s7m', 'rb').read()
+    meta, blob = s7m.unpack(was)
+    page = meta['pages'][0]
+    # the pages as the painter gives them today: 23
+[607] -> Command running in background with ID: bbo60mb2p. Output is being written to: /tmp/claude-0/-home-user-Seventy-Steps/033bb711-b9bb-50b2-80c9-7e35e03dd944/tasks/bbo60mb2p.output. If it exits while you are still working you will be notified, but it is terminated when you give your final response and no notification can follow that — so do not end your turn to wait for it; if you need its result, wait for it before giving your final response. To check interim output, use Read on that file path.
+[610] -> ghoul palette (216, 232) patches unchanged 0 of 14 moved by 64 offset of first patch before/after 989840 989840
+deep_one palette (224, 232) patches unchanged 0 of 4 moved by 32 offset of first patch before/after 860044 860044
+shantak palette (224, 232) patches unchanged 0 of 1 moved by 32 offset of first patch before/after 1171284 1171284
+hypnos palette (216, 232) patches unchanged 0 of 14 moved by 64 offset of first patch before/after 2999044 2999044
+rhan_tegoth palette (216, 232) patches unchanged 0 of 2 moved by 64 offset of first patch before/after 3258152 3258152
+[613] Bash: Look for what the docs say about running the tools on a dressed model | grep -n "wear\.py\|repaint\.py\|far_pages\.py\|reclip\.py\|weigh\.py\|foley\.py" docs/TOOLS.md docs/CREATURE_MODELS.md docs/MAP.md docs/BOSS_WEIGHT.md CLAUDE.md tools/creatures/*.py docs/ASSETS.md | cut -c1-260
+[614] Bash: See what docs and tests the branch has changed, and the dressing tool's own notes | git diff origin/main...HEAD --stat -- docs CLAUDE.md tests tools | tail -60; sed -n 1,60p tools/creatures/wear.py; sed -n 180,300p tools/creatures/wear.py
+[616] -> docs/TOOLS.md:19:- `python3 -I tools/creatures/weigh.py --need|--measure|--lay [ids] [--write] [--base REV] [--md]` (2026-12-24; docs/BOSS_WEIGHT.md): a
+docs/TOOLS.md:24:- `python3 -I tools/creatures/foley.py [ids] [--write]` (2026-12-24): what each great body's clips mark, the places its mass lands ... e game's frames (after --write and export_data.mjs)
+tools/creatures/weigh.py:14:build.py and reclip.py lay what they solve out the same way (`laid`), for a creature's module goes on keying to the blows as they are
+tools/creatures/weigh.py:569:    """The clips a creature's module solved, each blow whose move its weight has changed laid out on the game's frames (build.py, reclip.py)."""
+tools/creatures/weigh.py:578:    """`laid`, for what build.py and reclip.py have in hand: the model as far as it is written, and its solved clips. What a body never seen
+tools/creatures/wingbeats.py:3:stroke is marked `snd_flap`, laid by foley.py and heard from src/data/creatureFoley.ts. Only the bodies in WINGS, none of them great ones, so
+tools/creatures/wingbeats.py:4:foley.py marks no landings on them. The shantak's strokes are its own (foley.py `beats`), and the night-gaunt has none: its wings "made no
+[619] ->  tools/creatures/creatures/man_of_leng_wear.py      |  13 +
+ tools/creatures/creatures/mi_go_wear.py            |  17 +
+ tools/creatures/creatures/moon_beast_wear.py       |  27 +
+ tools/creatures/creatures/mother_hydra_wear.py     |  16 +
+ tools/creatures/creatures/nasht_kaman_thah_wear.py |  41 ++ ... b, wear_bodies.of(name, mod, sk), skins, shift, mod, sk, says=says)
+    meta['matter'] = matter(made[0][0], whole[skins[0]])
+    meta['selfHit'] = {**meta['selfHit'], 'digest': hashlib.sha256(blob.bytes()).hexdigest()[:16]}
+    now = s7m.pack(meta, blob)
+    os.makedirs(out or repaint.MODELS, exist_ok=True)
+    with open(os.path.join(out or repaint.MODELS, f'{name}.s7m'), 'wb') as f:
+        f.write(now)
+    if not out:
+        repaint.rehashed(name, was, now)
+    print(f'{name}: {said}; {len(was) // 1000} -> {len(now) // 1000} kB; matter {meta["matter"]}; {time.time() - began:.0f} s', flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('creatures', nargs='+')
+    ap.add_argument('--from', dest='source')
+    ap.add_argument('--out')
+    a = ap.parse_args()
+    for name in a.creatures:
+        wear(name, a.source, a.out)
+
+
+if __name__ == '__main__':
+    main()
+[623] Bash: Look for tools that assume two-byte indices, and see how the tests stand | grep -n "'<u2'\|uint16" tools/creatures/*.py tools/people/*.py tools/player/body/*.py tools/creatures/creatures/*.py | grep -v "^tools/creatures/build/" | cut -c1-220; cat tools/creatures/s7m.py | sed -n 1,200p; cat /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt
+[624] Bash: See how each tool reads a shipped model's mesh and pages | grep -n "s7m\.\|lod(\|pages\|'uv'\|idx" tools/creatures/capfit.py tools/creatures/stand_ins.py tools/creatures/clip_sheet.py tools/creatures/hitpool.py tools/creatures/selfhit.py tools/creatures/hitsay.py tools/creatures/check.py tools/creatures/weigh.py tools/creatures/reclip.py tools/creatures/keykit.py tools/creatures/morphs.py tools/creatures/formkit.py tools/creatures/formveil.py tools/creatures/formbuild.py | cut -c1-210
+[626] -> tools/creatures/far_pages.py:39:WIDTH = {'pos': ('<i2', 3), 'nrm': (np.int8, 4), 'uv': ('<u2', 2), 'ao': (np.uint8, 1), 'bi': (np.uint8, 4), 'bw': (np.uint8, 4), 'part': (np.uint8, 1)}
+tools/creatures/far_pages.py:46:    out['tris'] = np.frombuffer(blob, '<u2', at['tris'] * 3, at['idx']).reshape(-1, ... frombuffer(b, np.uint8, n * 4, at['bi']).reshape(n, 4).astype(int),
+            'bw': np.frombuffer(b, np.uint8, n * 4, at['bw']).reshape(n, 4).astype(float) / 255.0,
+            'part': np.frombuffer(b, np.uint8, n, at['part']).astype(int),
+            'tris': np.frombuffer(b, named(n), t * 3, at['idx']).reshape(t, 3).astype(int)}
+
+
+def as_module(data: bytes, name: str) -> str:
+    """The same bytes as a module of the game (the other way to ship it: measured against the file in docs/CREATURE_MODELS.md)."""
+    b64 = base64.b64encode(data).decode('ascii')
+    return f"/** Generated by tools/creatures/build.py (docs/CREATURE_MODELS.md): do not edit by hand. */\n\nexport const {name} = '{b64}';\n"
+=== modelWhole 08:45:57
+exit 0
+      Tests  1 passed (1)
+ Test Files  1 passed (1)
+=== modelFarPages 08:45:59
+exit 0
+      Tests  109 passed (109)
+ Test Files  1 passed (1)
+=== modelGore 08:46:04
+[629] -> tools/creatures/capfit.py:8:shipped model; its skin from build/<id>/mesh.npz or the shipped model's first level of detail (s7m.lod).
+tools/creatures/capfit.py:47:    return s7m.unpack(open(path, 'rb').read())
+tools/creatures/capfit.py:77:    return s7m.lod(meta, blob, 0)
+tools/creatures/check.py:57: ... ette, texels))
+tools/creatures/formveil.py:50:        meta['pages'].append(s7m.page_block(blob, 'veils', palette, texels))
+tools/creatures/formveil.py:53:    meta['form'] = {**formkit.form_block(blob, sk, ribs, list(mod.PARTS), dict(getattr(mod, 'FORM', {}))), 'page': len(meta['pages']) - 1}
+tools/creatures/formbuild.py:46:    blob = s7m.Blob()
+tools/creatures/formbuild.py:51:        meta['pages'] = [s7m.page_block(blob, 'grey', palette, texels)]
+tools/creatures/formbuild.py:57:        meta['pages'] = [s7m.page_block(blob, 'base', palette, texels)]
+tools/creatures/formbuild.py:72:    data = s7m.pack(meta, blob)
+tools/creatures/formbuild.py:78:        open(os.path.join(work, 'model.ts'), 'w').write(s7m.as_module(data, 'MODEL'))
+tools/creatures/formbuild.py:79:    json.dump({k: v for k, v in meta.items() if k not in ('pages', 'clips')}, open(os.path.join(work, 'meta.json'), 'w'), indent=1)
+[633] Bash: Check whether the far-pages tool would rewrite any dressed file | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/farpages.py <<'EOF'
+"""would far_pages.py (no id: every model) rewrite a dressed file, and what would be left of it (nothing written)"""
+import sys, glob, os; sys.path[:0] = ['/home/user/Seventy_Steps/tools/creatures', '/home/user/Seventy_Steps/tools/creatures/creatures']
+import numpy as np, s7m, far_pages
+W = '/tmp/claude-0/s/094454384426/scratchpad/worn'
+n = 0
+for f in sorted(glob.glob(f'{W}/*.s7m')):
+    meta, view = s7m.unpack(open(f, 'rb').read())
+    b = bytes(view)
+    big = [l['verts'] for l in meta['lods']]
+    lv = [far_pages.raw(b, l) for l in meta['lods']]
+    ok = [int(l['tris'].max()) < len(l['pos']) for l in lv]
+    t = [far_pages.taken(l) if o else float('nan') for l, o in zip(lv, ok)]
+    trig = [i for i in range(1, len(t)) if not t[i] <=
+[634] Bash: See the tests' progress and the heights of the morph textures | cat /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/morphtex.py <<'EOF'
+import sys, glob, os; sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+import rd
+from rd import *
+rows = []
+for f in sorted(glob.glob(f'{WORN}/*.s7m')):
+    m = M(f); k = len(m.meta.get('morphs', []))
+    if k > 4:
+        rows.append((max(int(np.ceil(l['verts'] * (k - 4) / 1024)) for l in m.meta['lods']), os.path.basename(f), k, [l['verts'] for l in m.meta['lods']]))
+for r in sorted(rows)[::-1]: print(r)
+tot = sorted(((M(f).meta['lods'][0]['verts'], M(f).meta['lods'][0]['tris'], os.path.basename(f)) for f in glob.glob(f'{WORN}/*.s7m') if M(f).meta['lods']), reverse=True)[:12]
+print(tot)
+EOF
+python3 -I /tmp/claude-0/s/094454384426/sc
+[636] -> ancient_ones.s7m verts [88420, 31501, 14494] taken [25.761, 0.395, 0.385] 
+azathoth.s7m verts [161662, 147023, 62498] taken [130.901, 85.742, 1.521] 
+elder_thing.s7m verts [133969, 54891, 34962] taken [37.077, 0.573, 0.497] 
+high_priest_eldritch.s7m verts [87399, 28751, 12853] taken [13.196, 0.233, 0.222] 
+mother_hydra.s7m verts [68223, 49019, 27307] taken [4.812, 0.515, 0.438] 
+tsathoggua.s7m verts [84829, 46775, 37211] taken [15.804, 0.22, 0.158] 
+yekubian.s7m verts [68865, 18157, 9439] taken [33.969, 0.863, 0.687] 
+yithian_archivist.s7m verts [71720, 30734, 13410] taken [15.982, 0.336, 0.305] 
+zann_window_thing.s7m verts [70698, 33170, 18959] taken [20.623, 0.41, 0.37] 
+zkauba.s7m verts [91712, 44512, 25324] taken [28.525, 0.543, 0.473] 
+10 of 95
+[639] -> === modelWhole 08:45:57
+exit 0
+      Tests  1 passed (1)
+ Test Files  1 passed (1)
+=== modelFarPages 08:45:59
+exit 0
+      Tests  109 passed (109)
+ Test Files  1 passed (1)
+=== modelGore 08:46:04
+(513, 'high_priest_eldritch.s7m', 10, [87399, 28751, 12853])
+(355, 'rhan_tegoth.s7m', 10, [60485, 23464, ... m', 16, [8308, 4995, 3056])
+(71, 'yithian_archivist.s7m', 5, [71720, 30734, 13410])
+(63, 'star_spawn.s7m', 9, [12889, 5360, 2987])
+(56, 'shoggoth.s7m', 6, [28198, 11467, 7970])
+(53, 'yithian.s7m', 5, [53713, 22564, 9301])
+(48, 'great_ones.s7m', 5, [48449, 23262, 12283])
+(45, 'whisperer.s7m', 6, [22762, 11797, 6728])
+(32, 'wilbur_whateley.s7m', 5, [31809, 16658, 9745])
+(23, 'moon_beast.s7m', 5, [22883, 8613, 4731])
+(16, 'flying_polyp.s7m', 5, [16280, 8872, 4449])
+[(161662, 98556, 'azathoth.s7m'), (133969, 93950, 'elder_thing.s7m'), (91712, 66299, 'zkauba.s7m'), (88420, 58551, 'ancient_ones.s7m'), (87399, 47840, 'high_priest_eldritch.s7m'), (84829, 59720, 'tsathoggua.s7m'), (71720, 54943, 'yithian_archivist.s7m'), (70698, 54662, 'zann_window_thing.s7m'), (68865, 44019, 'yekubian.s7m'), (68223, 54734, 'mother_hydra.s7m'), (62557, 41650, 'high_priest.s7m'), (60485, 36116, 'rhan_tegoth.s7m')]
+[642] Bash: Re-read how the seams are closed and how vertices are written | cat tools/creatures/wear_seams.py; sed -n 120,222p tools/creatures/wear_fit.py
+[643] Bash: Look at my earlier measure of open edges | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers && ls scripts; grep -n "open" compare.txt | head -60; sed -n 1,80p scripts/levels.mjs
+[645] -> """
+The edges of a level that was cut along an original's islands (tools/creatures/wear_cut.py), closed again: where a sliver was let go, the triangle over the edge
+may be left without a corner that the ones on this side have, and as the file rounds the places of both, the ground shows between them  ... ['was'] = self.old.reshape(n, 2)
+        moved = [np.einsum('nk,nkd->nd', share, m[of]) for m in morphs]
+        fine = [(out['nrm'], 127), (out['uv'], 65535), (out['ao'][:, None], 255), (bw, 255)] + ([(out['was'], 65535)] if was else []) + [(m, 1e5) for m in moved]
+        key = np.concatenate([s7m.quantise_positions(out['pos'], box), bi, out['part'][:, None]] + [np.round(v * by) for v, by in fine], 1).astype(np.int64)
+        _, first, corner = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        order = np.argsort(first)
+        rank = np.empty(len(order), int)
+        rank[order] = np.arange(len(order))
+        keep = first[order]
+        out = {k: v[keep] for k, v in out.items()}
+        t = rank[corner.reshape(-1)].reshape(-1, 3)
+        out['tris'] = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+        return out, [m[keep] for m in moved]
+[648] -> __pycache__
+compare.mjs
+cutrun.sh
+farpages.py
+fur.mjs
+furpic.py
+levels.mjs
+lib.mjs
+morphtex.py
+rd.py
+relaid.py
+ribbons.py
+sever.mjs
+shots_worn.mjs
+stump.mjs
+tests.sh
+thresholds.py
+wilbur.py
+import { readdirSync, writeFileSync } from 'node:fs';
+import { open, bytesOf, BARE, WORN } from './lib.mjs';
+c ...  [mx, my] = [M.morphOffsets(a, k), M.morphOffsets(b, k)];
+    row.morphs = M.morphNames(a).map((n, i) => {
+      const far = (o) => { let m = 0; for (let v = 0; v < o.length; v += 3) m = Math.max(m, Math.hypot(o[v], o[v + 1], o[v + 2])); return +m.toFixed(4); };
+      let crack = 0, count = 0;
+      const o = my[i];
+      for (let v = 0; v < y.one.length; v++) if (y.one[v] !== v) { const w = y.one[v] * 3; const d = Math.hypot(o[v * 3] - o[w], o[v * 3 + 1] - o[w + 1], o[v * 3 + 2] - o[w + 2]); if (d > 0.002) count++; crack = Math.max(crack, d); }
+      const ox = mx[i]; let was = 0;
+      for (let v = 0; v < x.one.length; v++) if (x.one[v] !== v) { const w = x.one[v] * 3; was = Math.max(was, Math.hypot(ox[v * 3] - ox[w], ox[v * 3 + 1] - ox[w + 1], ox[v * 3 + 2] - ox[w + 2])); }
+      return [n, far(mx[i]), far(my[i]), +was.toFixed(4), +crack.toFixed(4), count];
+    });
+    rows.push(row);
+[653] Bash: Measure holes and flaps left by the cutting on six bodies | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/holes.py <<'EOF'
+"""how far the shipped surface lies from the dressed one, and back: holes and flaps left by the cutting, a level at a time (bind pose)"""
+import sys, os, time; sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+import numpy as np, rd
+from rd import *
+import bpy
+from mathutils.bvhtree import BVHTree
+PX = (0.0072, 0.034, 0.072)  # a pixel at each level's nearest
+def tree(l): return BVHTree.FromPolygons(l['pos'].tolist(), l['tris'].tolist(), all_triangles=True)
+def far(t, pts): return np.array([t.find_nearest(p)[3] for p in pts.tolist()])
+def pts(l, n, r):
+    p = l['pos'][l['tris']]; a = 0.5 * np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
+    i = r.choice(len(a), n, p=a / a.sum()); s = np
+[655] -> done 9.01883101
+
+real	0m11.989s
+user	0m8.607s
+sys	0m0.523s
+=== modelRootHeights 08:46:57
+exit 0
+      Tests  110 passed (110)
+ Test Files  1 passed (1)
+=== modelTreatments 08:47:01
+[658] Bash: Measure all bodies in the background and look at the tests' posing kit | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts && (nice -n 14 python3 -I holes.py > ../holes.txt 2>&1 &) ; cd /home/user/Seventy_Steps && sed -n 1,80p tests/modelRig.ts; ls src/render/models | tr '\n' ' '
+[659] Bash: List the remaining readers of a model's levels and pages | grep -n "lods\|\.pages\|\.rgba\|\.index\b\|\.part\b\|\.uv\b" src/render/models/modelRemains.ts src/render/models/modelHusk.ts src/render/models/modelShows.ts src/render/models/modelSwarm.ts src/render/models/modelSwarm*.ts src/render/models/modelRisen.ts src/render/models/modelSeated.ts src/render/models/modelGlimpses.ts src/render/models/modelGlobes.ts src/render/models/modelDrape.ts src/render/models/modelSolids.ts src/render/models/bestiary*.ts src/render/mountModels.ts src/render/figureModels.ts src/render/playerBody.ts src/render/softVeils.ts src/render/models/nightRead.ts src/render/nightRead.ts 2>/dev/null | cut -c1-200
+[661] -> /** A creature's own model, posed as it moves, for tests of what is drawn from a body (render/models/bodyPoints.ts): the file as the game loads it, sampled by the move it is in. */
+
+import { readFileSync } from 'node:fs';
+import type { Entity } from '../src/core/ecs';
+import { assetAt } from '../src ... ;
+    if (!tr || !k) return;
+    sampleClip(k, frame, pose);
+    boneMatrices(model, pose, { x: tr.pos.x, y: tr.pos.y, z: tr.pos.z, yaw: tr.yaw, scale: posed.scale }, scratch, posed.mats, 0);
+  };
+  lay('idle', 0);
+  return {
+    posed,
+    pose() {
+      const a = c.actor.get(e);
+      if (a?.move) lay(a.move, a.frame);
+    },
+  };
+}
+bodyPoints.ts colossusFur.ts formRibbons.ts formViews.ts limbMotion.ts modelAdrift.ts modelBatch.ts modelBeyond.ts modelBlows.ts modelBones.ts modelDrape.ts modelFormat.ts modelGleam.ts modelGlimpse.ts modelGlobes.ts modelGore.ts modelHusk.ts modelLie.ts modelLimp.ts modelLoad.ts modelMarks.ts modelMorphs.ts modelParts.ts modelPlayer.ts modelPose.ts modelRemains.ts modelRisen.ts modelSeated.ts modelSheet.ts modelShows.ts modelSqueeze.ts modelSteps.ts modelStrikers.ts modelSwarm.ts modelSwarmViews.ts modelSwitch.ts modelTrack.ts modelViews.ts modelWeather.ts
+[664] -> src/render/mountModels.ts:36:  if (model.id !== id || model.plan !== 'mount' || !model.meta.maps || model.lods.length !== 3) throw new Error('not three levels of one mount with its pictures whole');
+src/render/mountModels.ts:38:  for (const l of model.lods) if (l.bones.some((b) => b >= model.bones.l ... y.from(out.shade), bones: Uint8Array.from(out.bones),
+src/render/softVeils.ts:78:    weights: Uint8Array.from(out.weights), part: Uint8Array.from(out.part), form: Float32Array.from(out.form), index: out.index,
+src/render/softVeils.ts:87:  const from = out.part.length;
+src/render/softVeils.ts:91:    out.index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+src/render/softVeils.ts:128:    out.uv.push(Math.round(blend(v.uv, 2, 0)), Math.round(blend(v.uv, 2, 1)));
+src/render/softVeils.ts:131:    out.part.push(v.part[first]!);
+src/render/softVeils.ts:188:  const v = softened({ pos: of('position'), nrm: of('normal'), uv: of('uv'), shade: of('color'), bones: of('aSkinIndex'), weights: of('aSkinWeight'), part: of('aPart'), for
+src/render/softVeils.ts:192:  lay('uv', v.uv, 2, true);
+src/render/softVeils.ts:196:  lay('aPart', v.part, 1);
+src/render/softVeils.ts:198:  geo.setIndex(Array.from(v.index));
+[668] Bash: See who uses a figure's own parts | grep -rn "\.own\b" src/render/*.ts src/render/models/*.ts | grep -v "\.own\.\(x\|y\|z\|w\)" | cut -c1-200 | head -40; ls /tmp/claude-0/s/094454384426/scratchpad/base/public/people | head -40; ls public/people | head -40
+[669] Bash: Compare the townspeople's and the investigator's models before and after | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/people.py <<'EOF'
+import sys, os; sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+import numpy as np, rd
+from rd import *
+A, B = '/tmp/claude-0/s/094454384426/scratchpad/base/public/people', '/home/user/Seventy_Steps/public/people'
+for f in sorted(q for q in os.listdir(B) if q.endswith('.s7m')):
+    a, b = M(f'{A}/{f}'), M(f'{B}/{f}')
+    if 'sheet' not in b.meta: print(f, 'no sheet'); continue
+    d = [k for k in set(a.meta) | set(b.meta) if a.meta.get(k) != b.meta.get(k) and k not in ('lods', 'pages', 'clips', 'morphs', 'sheet')]
+    out = []
+    for k in range(len(b.meta['lods'])):
+        x, y = a.lod(k), b.lod(k)
+        mx = lambda l: int((np.ptp(l['part'][l['tris']], axis=1) > 0).sum())
+        pa = lam
+[671] -> src/render/attackLook.ts:162:    look = { ...own, line, accent: line, core: mixRgb(line, [1, 1, 1], 0.7), ember: scaleRgb(mixRgb(line, BASE.charcoal, 0.4), 0.5) };
+src/render/bodyFire.ts:61:    const [side, front] = [f.side * breadth * 0.5, f.front * (0.08 + 0.06 * f.own) * breadth];
+src/render/body ... own.cells, table);
+src/render/nearEngine.ts:176:      e.own = e.next = null;
+src/render/nearEngine.ts:198:    const old = e.own;
+src/render/nearEngine.ts:199:    e.own = g;
+src/render/nearEngine.ts:228:        if (e.own && !e.anew && e.own.asked >= radius && dist(e.own.at, look.eye) <= t.again) continue;
+src/render/nearEngine.ts:247:      const can = e.own ? (e.own.radius - dist(e.own.at, l.eye)) / e.mesh.share : 0; // how far the field may reach by this mesh
+src/render/nearEngine.ts:256:      const { cells, faces } = e.own!;
+akeley.s7m
+carter.s7m
+curtis.s7m
+dyer.s7m
+gilman.s7m
+investigator.s7m
+johansen.s7m
+kuranes.s7m
+morgan.s7m
+nathaniel.s7m
+peaslee.s7m
+willett.s7m
+wilmarth.s7m
+zadok.s7m
+zamacona.s7m
+akeley.s7m
+carter.s7m
+curtis.s7m
+dyer.s7m
+gilman.s7m
+investigator.s7m
+johansen.s7m
+kuranes.s7m
+morgan.s7m
+nathaniel.s7m
+peaslee.s7m
+textures
+willett.s7m
+wilmarth.s7m
+zadok.s7m
+zamacona.s7m
+[674] -> Exit code 1
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/people.py", line 6, in <module>
+    a, b = M(f'{A}/{f}'), M(f'{B}/{f}')
+           ~^^^^^^^^^^^^
+  File "/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/rd.py", line 16, in __init__
+    self.box = self.meta['box']; self.parts = [p['name'] for p in self.meta['parts']]
+                                                                  ~~~~~~~~~^^^^^^^^^
+KeyError: 'parts'
+[676] Bash: Compare the people's models once more | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts && python3 - <<'EOF'
+s=open('rd.py').read()
+s=s.replace("self.parts = [p['name'] for p in self.meta['parts']]","self.parts = [p['name'] for p in self.meta['parts']] if 'parts' in self.meta else [str(i) for i in range(256)]")
+open('rd.py','w').write(s)
+EOF
+python3 -I people.py; cat ../holes.txt; tail -4 ../tests.txt
+[677] Bash: Read how the figures use their parts, uv and sheet | sed -n 60,140p src/render/figureModels.ts; sed -n 60,120p src/render/playerBody.ts; cat src/render/figureSheet.ts; grep -n "own" src/render/figureSkin.ts src/render/figures.ts src/render/figureLife.ts src/render/heldRig.ts src/render/playerHands.ts 2>/dev/null | head -20
+[679] -> akeley.s7m 256 meta differs [] [(7196, 13030, 1748, 0, []), (3496, 5748, 1074, 0, []), (1596, 2722, 634, 0, [])]
+carter.s7m 256 meta differs [] [(7196, 12738, 1741, 0, []), (3496, 5622, 1134, 0, []), (1596, 2726, 687, 0, [])]
+curtis.s7m 256 meta differs [] [(7196, 13082, 1536, 0, []), (3496, 5406, 1 ... 96, 2526, 628, 0, [])]
+morgan.s7m 256 meta differs [] [(7196, 12220, 1696, 0, []), (3496, 5476, 1104, 0, []), (1596, 2630, 665, 0, [])]
+nathaniel.s7m 256 meta differs [] [(7196, 12124, 1691, 0, []), (3496, 5408, 1129, 0, []), (1596, 2556, 696, 0, [])]
+peaslee.s7m 256 meta differs [] [(5346, 9716, 1370, 0, []), (2646, 4466, 894, 0, []), (1196, 2176, 515, 0, [])]
+willett.s7m 256 meta differs [] [(7196, 11518, 1642, 0, []), (3496, 5020, 1055, 0, []), (1596, 2342, 646, 0, [])]
+wilmarth.s7m 256 meta differs [] [(7196, 12276, 1689, 0, []), (3496, 5242, 1082, 0, []), (1596, 2580, 649, 0, [])]
+zadok.s7m 256 meta differs [] [(7196, 16142, 1597, 0, []), (3496, 6402, 996, 0, []), (1596, 2896, 597, 0, [])]
+zamacona.s7m 256 meta differs [] [(7196, 11844, 1445, 0, []), (3496, 4948, 895, 0, []), (1596, 2244, 550, 0, [])]
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelRisen 08:47:32
+[682] ->           }
+        }
+        bodies.set(id, model);
+      } catch (error) {
+        console.warn('Using the original figure for ' + id, error);
+      }
+    }),
+  );
+}
+
+function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribut ... n's own chair and table: set where they are put and kept there as they stand and turn (npcProps.ts, actorViews.ts)
+src/render/figures.ts:78:  loose?: Loose; // a person's hat, shawl, scarf and eyes, each on a joint of its own (npcFigures.ts), laid by personLife.ts
+src/render/figures.ts:83:/** Where an arm hangs from in the torso's frame, as the figure stands posed: the shoulder's own place, or, on the investigator, where his ribs and collarbone have carried it. */
+src/render/figures.ts:100:/** What a person has on a joint of its own (round 83): hung from `group`'s pivot; `k` is how freely a hat sits; `wares`, what a merchant shows while any is left. */
+src/render/figures.ts:175:/** A figure's own world material, so a hit flash lights only this figure; `figure`: for its skin, placed by its joints (figureSkin.ts). */
+src/render/figures.ts:183:/** Adds a mesh with its own world material. */
+[686] Bash: Find who reads the figures' part of each vertex | grep -rnE "skin\??!?\.own|\bown\[|\.own\[|own: " src/render/*.ts src/render/models/*.ts tests/*.ts | cut -c1-200 | head -20; tail -3 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; cat /tmp/claude-0/s/094454384426/scratchpad/agents/readers/holes.txt
+[687] Bash: Check each remaining model module for uses of the mesh or page | for f in modelRemains modelHusk modelShows modelSwarm modelRisen modelSeated modelGlimpse modelGlobes modelDrape modelMarks modelWeather modelLimp modelLie modelSqueeze modelSwitch modelSteps modelStrikers modelAdrift modelTrack modelBones modelLoad; do echo "== $f $(wc -l < src/render/models/$f.ts)"; grep -nE "\blod|\.pos\b|\.uv\b|\.nrm\b|\.part\b|\.index\b|page|rgba|sheet|skins|matter|verts|tris" src/render/models/$f.ts | grep -v "^\S*:\s*\*" | cut -c1-190 | head -12; done
+[689] -> src/render/armMix.ts:24:    if (cos < 0) return a.slerp(b, k); // (straight up and straight down: any way is as short)
+src/render/armReach.ts:28:function frameOf(down: THREE.Vector3, ahead: THREE.Vector3, out: THREE.Quaternion): THREE.Quaternion {
+src/render/attackTheme.ts:1:/** The colours of a blo ... k % 4 < 2 ? 1 : -1, height: (tall[1] + (tall[0] - tall[1]) * up) * (0.86 + 0.28 * share(o * 13.7)), 
+src/render/bodyFire.ts:62:    standFire(at.x + right.x * side - right.z * front, at.y + now.up * height - 0.03, at.z + right.z * side + right.x * front, now.height * height, { own: f.own, gain: 1.1, h
+src/render/bossDeathFx.ts:74:  own: boolean; // drawn from its body: what it lets go of is let go from its bones, and in pieces
+src/render/bossDeathFx.ts:184:        const body: Body = { at, floor: groundAt(at.x, at.z), height: height * m.sy, breadth: breadth * m.sx, k: Math.min(3, Math.max(0.7, height / 2.2)), right, who: key
+src/render/builtPaint.ts:128:      if (own) own[i] = p.id;
+src/render/builtPaint.ts:167:    if (own && own[i] !== mine) return;
+src/render/builtPaint.ts:173:      if (!own || own[j] === mine) {
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelRisen 08:47:32
+[692] -> == modelRemains 95
+== modelHusk 50
+== modelShows 86
+== modelSwarm 189
+== modelRisen 199
+152:    const me = g.ecs.c.transform.get(by)?.pos;
+== modelSeated 109
+== modelGlimpse 38
+== modelGlobes 42
+== modelDrape 296
+== modelMarks 135
+== modelWeather 70
+== modelLimp 248
+== modelLie 173
+37:  spread: numb ... w much
+71:    for (const [t, share] of [[0, 1 / 6], [0.5, 2 / 3], [1, 1 / 6]]) matter.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, bulk * share]);
+74:  const bulk = matter.reduce((sum, m) => sum + m[2], 0) || 1;
+75:  const up = matter.reduce((sum, m) => sum + m[0] * m[2], 0) / bulk;
+76:  const on = matter.reduce((sum, m) => sum + m[1] * m[2], 0) / bulk;
+77:  const spread = matter.reduce((sum, m) => sum + ((m[0] - up) ** 2 + (m[1] - on) ** 2) * m[2], 0) / bulk + 0.4 * thick ** 2;
+== modelSqueeze 182
+164:      for (let c = 0; c < 3; c++) out.pos[b * 3 + c] += (s[c] - 1) * (model.bones[b].at[c] - model.bones[from].at[c]);
+== modelSwitch 36
+27:/** Reads the switch from the page's address: `routeShows` is true on a route that shows models of itself (`?spawn`, `?bestiary`). */
+== modelSteps 56
+== modelStrikers 139
+== modelAdrift 77
+== modelTrack 52
+== modelBones 73
+== modelLoad 37
+[696] Bash: See who sets and who reads a body's own colour | grep -rn "OWN_MATTER" tools/creatures/*.py tools/creatures/creatures/*.py docs/CREATURE_MODELS.md | cut -c1-260; grep -n "def matter" -A28 tools/creatures/wear.py tools/creatures/paint.py; grep -rn "drawnMatter\|creatureMatter\|modelMatter\|matterOf\b" src --include=*.ts | cut -c1-200
+[697] Bash: Compare each body's own colour before and after | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/matter.py <<'EOF'
+import sys, os; sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+import numpy as np, rd
+from rd import *
+for f in sorted(q[:-4] for q in os.listdir(BARE) if q.endswith('.s7m')):
+    a, b = bare(f), worn(f)
+    if 'sheet' not in b.meta: continue
+    x, y = a.meta.get('matter'), b.meta.get('matter')
+    d = 9 if x is None else max(abs(p - q) for p, q in zip(x, y))
+    print(f, 'had', x, 'has', y, '' if x is None else round(d, 2))
+EOF
+python3 -I /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/matter.py
+[699] -> tools/creatures/build.py:310:        own = getattr(mod, 'OWN_MATTER', False)  # its page's own colour (paint.matter): what the game tones it from, not its sprite's, and what its wounds throw
+tools/creatures/repaint.py:121:    own = getattr(mod, 'OWN_MATTER', False)
+tools/creatures/creatures/albino_p ...  it is drawn so (render/models/modelViews.ts says which, each frame: `drawnMatter`).
+src/render/creatureMatter.ts:27:export function modelMatter(meta: Readonly<Record<string, unknown>>): Rgb | undefined {
+src/render/creatureMatter.ts:35:export function drawnMatter(g: Game): Map<Entity, Rgb> {
+src/render/creatureMatter.ts:41:export const matterOf = (g: Game, id: Entity): Rgb | undefined => {
+src/render/blowMatter.ts:18:export const matterOf = (matter: Matter): MatterSpec | undefined => (matter === 'none' ? undefined : FOE_FX.matter[matter]);
+src/render/blowMatter.ts:45:  const m = matterOf(blow.matter) ?? matterOf(fallback);
+src/render/blowMatter.ts:59:  const m = matterOf(blow.matter);
+src/render/impactFx.ts:14:import { matterOf } from './creatureMatter';
+src/render/impactFx.ts:72:    burst(wound.at, d, w, landed.outcome === 'kill' || landed.outcome === 'riposte', matterOf(g, e.target));
+[702] -> albino_penguin had [0.385, 0.379, 0.368] has [0.563, 0.575, 0.59] 0.22
+ancient_ones had [0.276, 0.266, 0.238] has [0.134, 0.139, 0.124] 0.14
+azathoth had [0.212, 0.214, 0.219] has [0.139, 0.139, 0.141] 0.08
+beast_in_the_cave had [0.471, 0.487, 0.505] has [0.435, 0.464, 0.495] 0.04
+being_of_ib had [0 ...  had [0.364, 0.265, 0.181] has [0.228, 0.168, 0.127] 0.14
+whisperer had None has [0.258, 0.212, 0.157] 
+whisperer_eldritch had None has [0.377, 0.245, 0.278] 
+wilbur_whateley had [0.164, 0.138, 0.121] has [0.187, 0.159, 0.141] 0.02
+winged_hybrid had [0.111, 0.113, 0.111] has [0.114, 0.116, 0.113] 0.0
+yeb had [0.129, 0.13, 0.141] has [0.129, 0.128, 0.13] 0.01
+yekubian had [0.376, 0.359, 0.347] has [0.331, 0.319, 0.344] 0.04
+yig had [0.187, 0.177, 0.148] has [0.18, 0.165, 0.141] 0.01
+yithian had [0.299, 0.273, 0.236] has [0.287, 0.249, 0.246] 0.02
+yithian_archivist had [0.299, 0.263, 0.228] has [0.281, 0.231, 0.222] 0.03
+ym_bhi had [0.243, 0.198, 0.196] has [0.217, 0.176, 0.175] 0.03
+zann_window_thing had None has [0.266, 0.248, 0.25] 
+zkauba had None has [0.149, 0.147, 0.136] 
+zkauba_eldritch had None has [0.192, 0.193, 0.187] 
+zoog had [0.171, 0.118, 0.092] has [0.245, 0.177, 0.148] 0.07
+[707] Bash: Read the tone's arithmetic to weigh the High Priest's two colours | cat src/render/spriteTone.ts | sed -n 1,140p; sed -n 185,215p src/render/models/modelViews.ts; grep -n "high_priest" src/data/*.ts | cut -c1-200 | head -20; tail -6 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt
+[709] -> /**
+ * The recolour of each drawn creature to its realm (round 83), worked out for each form from its own measured
+ * colour (`REVIEWED_MATTER`: the mean of the middle half of its front view's solid texels, by brightness) and
+ * the realm's gradient map (render/realmPalette.ts). Every pixel of a for ... reFx.ts:88:  high_priest_eldritch: { from: 10, to: 22, sheen: 0, glow: 0, marks: 40, halos: { prefix: 'flame', rgb: [1, 0.62, 0.24], size: 0.16 } }, // the merchant's "small clay lamp",
+src/data/creatureFx.ts:201:export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { high_priest_eldritch: 0, zkauba_eldritch: 0, nyarlathotep_eldritch: 0 }; // (none in the demo, w
+src/data/creatureSounds.ts:296:  high_priest: s('priestPiping', 'priestShrill', 'slime', 'dieSlime', 0.92, 1.02,
+src/data/creatureSteps.ts:88:    high_priest: { set: 'flesh', gain: 1.4, pitch: 0.62, feet: { hind: 2, fore: 0, walk: 0.34, run: 0.6, soft: true } }, // "the stealthy padding of shapeless paws on the 
+src/data/cutscenesMore.ts:63:  high_priest: (name, epithet) =>
+ Test Files  1 passed (1)
+=== modelTone 08:47:43
+exit 0
+      Tests  6 passed (6)
+ Test Files  1 passed (1)
+=== modelDrapeBuilt 08:47:52
+[713] Bash: Check how the demo picks the models' pictures, and what scripts install the files | git diff origin/main...HEAD -- tools/demo | head -80; sed -n 1,200p tools/demo/assets.ts | cut -c1-240; ls /tmp/claude-0/s/094454384426/scratchpad/work | head -80
+[714] Bash: See how the tests and the hole measure stand | tail -30 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; cat /tmp/claude-0/s/094454384426/scratchpad/agents/readers/holes.txt; free -m | sed -n 2p; uptime
+[716] -> /**
+ * The files of the demo's build (docs/DEMO_BUILD.md): each one ships because the demo reaches it, and nothing else of public/ does.
+ *   - the fonts the interface loads, with their licence texts (public/fonts), and the title's theme;
+ *   - the wagon and its horse (public/mounts);
+ *   - the me ... ing.join(', '));
+  return ids.sort();
+}
+__pycache__
+arm0.npz
+around.py
+belt.py
+belt2.py
+belt3.py
+bring.py
+bring_all.log
+bring_all.sh
+browser.lock
+bypiece.py
+bytes.py
+c1.png
+c12.png
+c2.png
+charts.py
+check_base.py
+close.py
+contact.py
+count.py
+cover.sh
+crop.py
+cth.log
+cut.py
+dagon_priest_cut.npz
+dev.sh
+dolph.py
+e1.py
+e10.log
+e10.py
+e10b.log
+e10c.log
+e11.py
+e12.py
+e13.py
+e14.py
+e15.py
+e16.py
+e17.py
+e2.py
+e20.log
+e20.npz
+e20.py
+e21.py
+e22.py
+e3.py
+e4.py
+e5.py
+e6.py
+e7.py
+e8.py
+e9.py
+edit_fig.py
+elder_look.py
+elder_look_a1.py
+elder_parts.py
+elder_points.npz
+elder_points_a1.npz
+elder_roll.py
+elder_thing_body_old.py
+elder_thing_old.s7m
+elder_weld.npz
+fc
+find.py
+find_elder.py
+folk.mjs
+folk_debug.mjs
+fork1.log
+fork1.sh
+fork1_being_of_ib.log
+fork1_bokrug.log
+fork1_colossus_pyramids.log
+fork1_dhole.log
+fork1_gnorri.log
+fork1_probe.py
+fork1_queue.sh
+fork1_queue.txt
+fork1_see.py
+forms.json
+g_quick.png
+[719] ->  Test Files  1 passed (1)
+=== modelTreatments 08:47:01
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelSelfHit 08:47:23
+exit 0
+      Tests  110 passed (110)
+ Test Files  1 passed (1)
+=== modelRemains 08:47:26
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelRisen 08:47:32
+exit 0
+      Tests  8 passed (8)
+ Test Files  1 passed (1)
+=== modelTone 08:47:43
+exit 0
+      Tests  6 passed (6)
+ Test Files  1 passed (1)
+=== modelDrapeBuilt 08:47:52
+exit 0
+      Tests  21 passed (21)
+ Test Files  1 passed (1)
+=== modelSwarm 08:48:13
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelTurnSteps 08:48:14
+Mem:           16087       11806        1893          57        2760        4280
+ 08:48:21 up 47 min,  0 user,  load average: 12.31, 10.65, 8.98
+[723] Bash: Check whether the demo's build ships the new pictures | grep -rn "textures" tools/demo tests/demo vite.config.ts desktop packaging tools/package*.mjs tools/steam* .github 2>/dev/null | grep -v node_modules | cut -c1-220 | head -20; ls tools/demo; git status --short tools/demo tests/demo; git log --oneline -3 -- tools/demo; grep -rn "demoShip\|sourceOf" tools tests vite.config.ts | grep -v "^tools/demo/assets.ts" | cut -c1-200; ls public/people/textures | head -40; du -sh public/people/textures public/creatures/textures
+[724] Bash: Read the demo's build step and which creatures it keeps | sed -n 1,140p tools/demo/vitePlugin.ts | cut -c1-220; grep -n "entities:" -A12 src/data/demoContent.ts | cut -c1-400; grep -n "npcs:" src/data/demoContent.ts | cut -c1-300
+[726] -> /**
+ * The demo build's plugins (docs/DEMO_BUILD.md). `editionMarker` is in every production build: it writes dist/edition.json,
+ * which the packaged shell and the smoke test read to be sure a pack is the edition it says it is. `demoStrip` is in the demo's
+ * alone: it prunes the data tables of the ... nd', 'the_unnamable', 'voice_in_the_tomb', 'dr_munoz', 'charles_le_sorcier', 'the_outsider', // named
+29-    'algol_light_being', // ally
+30-  ],
+31-  /** The horrors that fall in the demo (the named tier of `entities`). */
+32-  bosses: ['colour_out_of_space', 'keziah_mason', 'brown_jenkin', 'black_man', 'the_hound', 'the_unnamable', 'voice_in_the_tomb', 'dr_munoz', 'charles_le_sorcier', 'the_outsider'],
+33-  /** The horrors with a set, a way and a discovery of their own in the demo's courts and halls (keys of the arena tables). */
+34-  halls: ['keziah_mason', 'dr_munoz', 'charles_le_sorcier', 'the_outsider', 'the_hound', 'the_unnamable', 'voice_in_the_tomb'],
+35-  npcs: ['peaslee', 'gilman', 'morgan'],
+36-  quests: ['borrowed_reins', 'sleepers', 'witch_house'], // (and the two `discover_<horror>` the arenas' discoveries make)
+37-  documents: [
+35:  npcs: ['peaslee', 'gilman', 'morgan'],
+[729] -> art
+assets.ts
+build.ts
+config.ts
+leak
+leak.ts
+pack_art.py
+prune.ts
+rules
+smoke.mjs
+vitePlugin.ts
+e868c98f Merge main into the effects rework and the rebalance
+0c0b6d68 The rebalance: every enemy as hard as a soulslike's, and beatable
+3055423f Mend three findings of the menus' review: the demo's car, ... utes.position), stone), stone)).toBe(null);
+tests/nearField.test.ts:413:    const [still, bent] = [rails[0], trunk[0]].map((m) => sourceOf(m, m.material)!);
+tests/demo/plates.test.ts:15:import { demoShip } from '../../tools/demo/assets.ts';
+tests/demo/plates.test.ts:22:  const shipped = demoShip(ROOT, new Set()).files.filter((f) => f.startsWith('plates/')).map(file);
+tests/demo/art.test.ts:68:    const { demoShip } = await import('../../tools/demo/assets.ts');
+tests/demo/art.test.ts:69:    const shipped = demoShip(ROOT, new Set()).files.filter((f) => f.startsWith('creatures/models/')).map((f) => f.slice('creatures/models/'.length).replace(/\.s7m$/, ''));
+akeley.jpg
+carter.jpg
+curtis.jpg
+dyer.jpg
+gilman.jpg
+investigator.jpg
+johansen.jpg
+kuranes.jpg
+morgan.jpg
+nathaniel.jpg
+peaslee.jpg
+willett.jpg
+wilmarth.jpg
+zadok.jpg
+zamacona.jpg
+14M	public/people/textures
+193M	public/creatures/textures
+[733] Bash: Look for a script that will move the dressed files in and renew their hashes | cd /tmp/claude-0/s/094454384426/scratchpad/work && ls | tail -n +60 | tr '\n' ' '; cat bring.py | head -60; cat bring_all.sh; grep -ln "SHAPES\|rehashed\|hurt/shapes" *.py *.sh *.mjs 2>/dev/null
+[734] Bash: Prove which pictures the demo's build leaves out | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/demo.mjs <<'EOF'
+import { readFileSync, existsSync } from 'node:fs';
+import { open, COPY } from './lib.mjs';
+const { load, close } = await open();
+const A = await load('/tools/demo/assets.ts');
+const { files } = A.demoShip(COPY, new Set());
+const meta = (f) => { const b = readFileSync(f); return JSON.parse(b.subarray(12, 12 + b.readUInt32LE(8)).toString('utf8')); };
+console.log('files the demo ships', files.length, '; under textures/:', files.filter((f) => f.includes('textures')).length);
+for (const f of files.filter((x) => x.endsWith('.s7m'))) {
+  const m = meta(`${COPY}/public/${f}`);
+  if (!m.sheet) { console.log('  ', f, 'no sheet'); continue; }
+  const dir = f.startsWith('people/') ? 'people/textures/' : 'creatures/textures/';
+  const names = [...new Set(m.sheet.pi
+[736] -> elder_thing_body_old.py elder_thing_old.s7m elder_weld.npz fc find.py find_elder.py folk.mjs folk_debug.mjs fork1.log fork1.sh fork1_being_of_ib.log fork1_bokrug.log fork1_colossus_pyramids.log fork1_dhole.log fork1_gnorri.log fork1_probe.py fork1_queue.sh fork1_queue.txt fork1_see.py forms.json g_q ... ack([uv[..., 0], 1.0 - uv[..., 1]], -1)  # (Blender's v runs up)
+    q = np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1)  # (Blender's axes: z up)
+    ahead = {'x': (1., 0, 0), '-x': (-1., 0, 0), 'y': (0, 1., 0), '-y': (0, -1., 0)}[how]
+    up = np.array([0., 0, 1.]); axes = np.stack([np.cross(up, ahead), up, np.array(ahead)])
+#!/bin/bash
+S=/tmp/claude-0/s/094454384426/scratchpad
+B=/home/user/Seventy_Steps/tools/creatures/build
+one() { read -r n id how <<< "$1"; [ -f $B/$n/body.npz ] && [ -f $B/$n/original.jpg ] && exit 0
+  full=$(ls $S/tripo/glb | grep "^$id" | head -1); [ -z "$full" ] && { echo "NONE $n $id"; exit 0; }
+  python3 -I $S/work/bring.py $n $full $how > /tmp/claude-0/s/094454384426/scratchpad/work/log_$n.txt 2>&1 && rm -f $S/work/log_$n.txt || echo "FAILED $n"; }
+export -f one; export S B
+grep -v '^#' $S/work/manifest.txt | xargs -P 3 -d '\n' -I{} bash -c 'one "$@"' _ {}
+echo done
+[739] -> files the demo ships 1058 ; under textures/: 0
+   people/gilman.s7m wants people/textures/gilman.jpg | shipped: 0 of 1
+   people/investigator.s7m wants people/textures/investigator.jpg | shipped: 0 of 1
+   people/morgan.s7m wants people/textures/morgan.jpg | shipped: 0 of 1
+   people/peaslee.s7m wan ... xtures/the_hound.jpg | shipped: 0 of 1
+   creatures/models/the_outsider.s7m wants creatures/textures/the_outsider.jpg | shipped: 0 of 1
+   creatures/models/the_unnamable.s7m no sheet
+   creatures/models/voice_in_the_tomb.s7m no sheet
+3: * error, console error, failed request or missing file. Needs the Playwright install the sandbox has (its browser is found by the
+33:    res.writeHead(404).end();
+44:  page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
+45:  page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()}`));
+46:  page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+61:  console.error(problems.join('\n'));
+64:console.log('demo smoke: a new game started and walked, with no page error, console error, failed request or missing file');
+[742] Bash: Check the packaging for filters, and the running measures | grep -rnl "creatures\|people" packaging desktop tools/*.mjs tools/*.ts scripts package.json vite.config.ts .github 2>/dev/null | head -40; grep -n "creatures\|people" package.json vite.config.ts packaging/* desktop/*.* 2>/dev/null | cut -c1-200 | head; tail -40 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; cat /tmp/claude-0/s/094454384426/scratchpad/agents/readers/holes.txt
+[743] Bash: Find the photographing tools that load models and whether they wait for the pictures | grep -rln "creatures/\|people/\|\.s7m\|loadedModel\|modelsReady\|pages\b" tools/*.mjs tools/*.js tools/*.py tools/*/*.mjs 2>/dev/null | grep -v "/build/" | head -40; grep -n "making\|sheet" tools/*.mjs tools/*.js | cut -c1-200
+[745] -> tools/creature_shots.mjs
+tools/fx_page.mjs
+tools/hud_shots.mjs
+tools/menu_shots.mjs
+tools/moment_shots.mjs
+tools/phase_shots.mjs
+tools/player_shots.mjs
+.github/workflows/release-builds.yml
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelRisen 08:47:32
+exit 0
+      Tests  8 passed (8)
+ Test Files  1 passed (1)
+=== modelTone 08:47:43
+exit 0
+      Tests  6 passed (6)
+ Test Files  1 passed (1)
+=== modelDrapeBuilt 08:47:52
+exit 0
+      Tests  21 passed (21)
+ Test Files  1 passed (1)
+=== modelSwarm 08:48:13
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelTurnSteps 08:48:14
+exit 0
+      Tests  2 passed (2)
+ Test Files  1 passed (1)
+=== modelSwing 08:48:22
+exit 0
+      Tests  3 passed (3)
+ Test Files  1 passed (1)
+=== modelLie 08:48:24
+exit 0
+      Tests  7 passed (7)
+ Test Files  1 passed (1)
+=== modelLimp 08:48:44
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelSettle 08:48:52
+exit 0
+      Tests  3 passed (3)
+ Test Files  1 passed (1)
+=== modelActs 08:48:54
+[748] -> tools/fx_page.mjs
+tools/menu_shots.mjs
+tools/phase_shots.mjs
+tools/menu_shots.page.js
+tools/add_reviewed_frames.py
+tools/install_sprite_paint.py
+tools/pack_reviewed_assets.py
+tools/repaint_creature_sprites.py
+tools/replace_reviewed_sprite.py
+tools/reviewed_look.py
+tools/test_install_sprite_paint.py
+ ... res: making the world twice is a second)
+tools/menu_shots.page.js:145:  const chart = async () => { for (let i = 0; i < 10; i++) { await wait(120); workArt(30000); } }; // the map's sheets, drawn whole (each is asked for as a frame of the ma
+tools/menu_shots.page.js:171:    const sheet = document.createElement('div');
+tools/menu_shots.page.js:172:    sheet.dataset.labStays = '';
+tools/menu_shots.page.js:173:    sheet.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b0a0f;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;font:11px sans-serif;color:#cf
+tools/menu_shots.page.js:174:    document.body.append(sheet);
+tools/menu_shots.page.js:182:      sheet.append(cell);
+tools/menu_shots.page.js:207:  return { undressed: () => SHEETS.making > 0, bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, minim
+[752] Bash: See which photographing tools were taught to wait for the pictures | git diff origin/main...HEAD -- tools/creature_shots.mjs tools/fx_page.mjs tools/menu_shots.mjs tools/player_shots.mjs tools/phase_shots.mjs tools/moment_shots.mjs tools/boss_shots.mjs tools/fx_shots.mjs tools/store_shots.mjs tools/scene_shots.mjs | cut -c1-260; sed -n 140,175p tools/creature_shots.mjs | cut -c1-300; ls tools/*.mjs | xargs -n1 basename | tr '\n' ' '
+[753] Bash: See what each photographing tool waits for before it takes a picture | for f in fx_page phase_shots moment_shots boss_shots fx_shots player_shots hud_shots scene_shots store_shots town_shots shot_page shot_forms spot_shots; do [ -f tools/$f.mjs ] && { echo "=== $f"; grep -n "waitFor\|modelsReady\|ready\|settle\|making\|setTimeout\|import .*from '\./" tools/$f.mjs | cut -c1-230 | head -20; }; done
+[755] -> diff --git a/tools/creature_shots.mjs b/tools/creature_shots.mjs
+index 691994a9..4ad329cc 100644
+--- a/tools/creature_shots.mjs
++++ b/tools/creature_shots.mjs
+@@ -144,7 +144,7 @@ const lens = (x, z, yaw, bearing, d, h, aim, fov) => page.evaluate(({ x, z, yaw,
+   window.__cam = { pos: [x + Math.sin(a ... , left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2, q34b: -Math.PI * 0.75 };
+
+if (args.includes('--verbose')) {
+  await place(X, Z, YAW, GAP, far, 0);
+  await settle();
+  console.log(JSON.stringify(await page.evaluate(() => {
+bands.mjs boss_shots.mjs check_release.mjs creature_shots.mjs dlc_car_art.mjs dungeon_map.mjs flora_shots.mjs fx_page.mjs fx_shots.mjs gate_shots.mjs gate_studio.mjs ground_shots.mjs hud_shots.mjs itch_art.mjs itch_push.mjs menu_plates.mjs menu_shots.mjs moment_shots.mjs monument_shots.mjs monument_sites.mjs mount_shots.mjs package_mac.mjs phase_shots.mjs player_shots.mjs poi_studio.mjs realm_plates.mjs release_retry.mjs render_bench.mjs ride_ab.mjs room_shots.mjs scene_shots.mjs sdl_links.mjs shell_shots.mjs shot_forms.mjs shot_page.mjs sim_bench.mjs smoke_packaged.mjs sound_ab.mjs steam_upload.mjs store_shots.mjs town_shots.mjs water_shots.mjs world_edits.mjs
+[758] -> Exit code 1
+=== fx_page
+14:/** The arena with `creature` in it, ready and blind. */
+23:  const ready = (timeout) => page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout });
+45:    await ready(240000);
+46:    await page.waitForTimeout(1500);
+=== pha ... s making a world at once): once more, after a breath
+65:      await new Promise((res) => setTimeout(res, 15000));
+78:    await new Promise((res) => setTimeout(res, 5000));
+98:  await page.waitForFunction(() => window.game && window.world && window.cinema && window.pipeline, null, { timeout: 300000 });
+102:  // second while a software renderer's frame holds the page: 2026-12-21, why a dungeon's page died. `settle` hides the debug panel with the rest)
+120:  for (let i = 0; i < 40 && !(await arrived()); i++) await page.waitForTimeout(250);
+123:    await page.waitForTimeout(300);
+130: * A view made ready for its picture: blind until the chunks about the eye are made and the view has eased in for `ms`, the
+133:export async function settle(page, ms, gain = 1) {
+137:    await page.waitForTimeout(250);
+145:  await page.waitForTimeout(ms);
+=== shot_forms
+15:import { openFx } from './fx_page.mjs';
+[762] Bash: Read how the photographing tools draw their few frames | sed -n 84,175p tools/shot_page.mjs; sed -n 95,150p tools/boss_shots.mjs; sed -n 14,80p tools/fx_page.mjs
+[763] Bash: See who waits for the pictures in the game, and how the blows' tool photographs | grep -rn "behindVeil\|sheetsOf\|\.settled()\|stats\.making\|SHEETS\b" src --include=*.ts | cut -c1-220; sed -n 100,200p tools/fx_shots.mjs | cut -c1-240
+[765] ->   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+  try {
+    return await begin(browser, base, near, errors);
+  } catch (e ... t page.evaluate(() => {
+    document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden'));
+    window.settings.fxCap = 0;
+    window.settings.resolution = 1;
+    const r = window.pipeline.renderer;
+    r.__draw ??= r.render.bind(r);
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    /** Draws `n` frames, and is blind again. */
+    window.__see = async (n = 1) => {
+      r.render = r.__draw;
+      for (let i = 0; i < n; i++) await frame();
+      r.render = () => {};
+    };
+    r.render = () => {};
+  });
+  return { page, close: () => browser.close() }; // (one that is kept is only let go of)
+}
+
+if (process.argv[1]?.endsWith('fx_page.mjs')) {
+  const port = process.argv[2] ?? '9222';
+  await launch([`--remote-debugging-port=${port}`]);
+  console.log(`a page is kept at FX_PAGE=http://127.0.0.1:${port}`);
+  setInterval(() => {}, 60000);
+}
+[768] -> src/ui/mapPainter.ts:139:  function sheetsOf(view: MapView, realm: readonly RegionDef[]): Sheet[] {
+src/ui/mapPainter.ts:172:    const sheets = sheetsOf(view, realm);
+src/ui/mapPainter.ts:205:        if (layLand(view, sheetsOf(view, realm), fine)) ctx.drawImage(land.canvas, 0, 0, land.canvas.width / ... d.motion?.dir === 'facing' ? (d.motion.distance ?? 0) * 0.6 : 0) : 8;
+  const gap = Number(flag('--gap', String(Math.min(14, Math.max(about.radius + 1.6, reach)))));
+  const [rows, labels] = [[], []];
+  costs[name] = { live, frames };
+  for (const view of views) {
+    await begin(name, view, gap);
+    await page.evaluate(() => { window.__fx.fresh = true; });
+    const [row, label] = [[], []];
+    for (const f of frames) {
+      const p = await at(f);
+      row.push(p.url);
+      label.push(`${view} f${f} (${f - live[0] >= 0 ? '+' : ''}${f - live[0]})  ${JSON.stringify(p.cost)}`);
+      (costs[name][view] ??= []).push(p.cost);
+    }
+    for (let i = 0; i < row.length; i += PER) { rows.push(row.slice(i, i + PER)); labels.push(label.slice(i, i + PER)); }
+  }
+  await sheet(name, rows, labels);
+  console.log(name, 'live', live.join('..'), JSON.stringify(costs[name].play ?? costs[name].side));
+[772] Bash: See how the tools stop the game from drawing | sed -n 28,82p tools/shot_page.mjs; grep -n "r.render\b\|renderer.render\|\.render = " tools/*.mjs tools/*.js | cut -c1-200
+[773] Bash: Read how the phase and moment tools draw | sed -n 40,135p tools/phase_shots.mjs | cut -c1-260; sed -n 60,150p tools/moment_shots.mjs | cut -c1-220
+[775] -> /** The flags read here that take a value: a tool leaves them and their values out of its own list. */
+export const PAGE_FLAGS = ['--near', '--settle'];
+
+const DRAWN = 4; // frames drawn before a picture: the first compiles what is new to the view, the rest bring the shadow maps and the mirrored pas ... ewhere it does not wait). */
+async function roomy() {
+  const { readFileSync } = await import('node:fs');
+  for (let i = 0; i < 60; i++) {
+    let free = Infinity;
+    try { free = Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity) / 1024; } catch { return; }
+    if (free >= 4500) return;
+    if (i === 0) lap(`waiting for memory (${Math.round(free)} MB free)`);
+    await new Promise((res) => setTimeout(res, 5000));
+  }
+}
+
+async function open(base, { near = 2, errors = false }) {
+tools/fx_page.mjs:53:    r.__draw ??= r.render.bind(r);
+tools/fx_page.mjs:57:      r.render = r.__draw;
+tools/fx_page.mjs:59:      r.render = () => {};
+tools/fx_page.mjs:61:    r.render = () => {};
+tools/render_bench.mjs:38:    pipeline.render = () => {};
+tools/shot_page.mjs:48:  r.__draw ??= r.render.bind(r);
+tools/shot_page.mjs:49:  r.render = off ? () => {} : r.__draw;
+[778] ->   return list;
+})();
+const queue = roster.flatMap((b) => {
+  const phases = Array.from({ length: b.changes }, (_, i) => i + 1).filter((k) => wanted.includes('all') || wanted.includes(b.id) || wanted.includes(`${b.id}@${k}`));
+  return phases.length ? [{ ...b, phases }] : [];
+});
+if (!queue.length) t ...  move);
+      calls = a.moves[move].effect.window[0];
+    }
+  }
+  let done = 0;
+  let waits = called;
+  const shots = [];
+  for (const f of frames) {
+    while (done < f + calls) {
+      const n = Math.min(2, f + calls - done);
+      window.fxlab.skip(n / 60);
+      done += n;
+      if (waits && done >= calls) { // (its own summons, as its phase has them; what no blow of its calls up comes as its phase begins)
+        waits = false;
+        if (![...c.minion.values()].includes(boss)) for (const who of specials.summonsOf(g, boss).slice(0, 2)) specials.summon(g, boss, who);
+        for (const m of c.minion.keys()) c.brain.delete(m);
+      }
+      await frame();
+    }
+    shots.push(await window.__shoot(o.zoom, `${what} ${id} f${f}`));
+  }
+  for (const m of [...c.minion.keys()]) g.ecs.despawn(m);
+  return shots;
+}, { what, id, frames, o });
+
+/** The pictures on one sheet, `row` to a row. */
+[782] Bash: Re-read how a batch takes its sheet and turned page | sed -n 96,140p src/render/models/modelBatch.ts; sed -n 196,330p src/render/models/modelBatch.ts
+[783] Bash: Look at the tests, the holes and the memory | tail -40 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; cat /tmp/claude-0/s/094454384426/scratchpad/agents/readers/holes.txt; free -m | sed -n 2p; ps aux --sort=-%mem | awk 'NR<9{print $2,$3,$4,$6/1024,$11,$12,$13,$14,$15,$16}'
+[785] ->   const bones = new THREE.DataTexture(rows, stride / 4, capacity, THREE.RGBAFormat, THREE.FloatType);
+  bones.magFilter = bones.minFilter = THREE.NearestFilter;
+  bones.generateMipmaps = false;
+  const { sheet } = model; // (it wears its generator's own pictures, and its pages only till they are in) ... ;
+      return used++;
+    },
+    finish() {
+      fur?.finish();
+      for (const l of all) {
+        l.mesh.visible = l.geo.instanceCount > 0;
+        if (l.geo.instanceCount > 0) l.row.needsUpdate = true;
+      }
+      if (used > 0) { // only the rows in use are sent: most are room for a crowd (2026-12-25)
+        bones.clearUpdateRanges();
+        for (let r = 0; r < used; r++) bones.addUpdateRange(r * stride, stride);
+        bones.needsUpdate = true;
+      }
+      if (used > 0 && globes) wantMoments();
+      if (used > 0 && sheet && drawnBy) wear(drawnBy);
+      material.uniforms.uSkinDual.value = cast.uniforms.uSkinDual.value = MODELS.dual;
+      layNightRead(model.id, material.uniforms.uNightSky.value, material.uniforms.uNightMoon.value); // a body beyond any lantern
+      if (veil) (veil.mesh.material as THREE.ShaderMaterial).uniforms.uSkinDual.value = MODELS.dual;
+    },
+  };
+}
+[788] -> exit 0
+      Tests  6 passed (6)
+ Test Files  1 passed (1)
+=== modelDrapeBuilt 08:47:52
+exit 0
+      Tests  21 passed (21)
+ Test Files  1 passed (1)
+=== modelSwarm 08:48:13
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelTurnSteps 08:48:14
+exit 0
+      Tests  2 passed (2)
+ Test F ... /s/094454384426/scratchpad/work/wear_quick.py wilbur_whateley --from /tmp/claude-0/s/094454384426/scratchpad/bare
+19387 35.1 9.3 1499.19 python3 -I /tmp/claude-0/s/094454384426/scratchpad/work/wear_quick.py yithian --from /tmp/claude-0/s/094454384426/scratchpad/bare
+21449 87.4 6.8 1105.32 /opt/node22/bin/node --experimental-import-meta-resolve --require /home/user/Seventy_Steps/node_modules/vitest/suppress-warnings.cjs --conditions node
+14692 46.7 3.6 584.121 python3 -I /tmp/claude-0/s/094454384426/scratchpad/work/wear_quick.py elder_thing --from /tmp/claude-0/s/094454384426/scratchpad/bare
+31326 0.6 2.8 451.102 node /tmp/claude-0/s/094454384426/scratchpad/base/node_modules/.bin/vite --port 5174 --strictPort 
+26406 0.6 2.4 400.715 node node_modules/vite/bin/vite.js --port 5173 --strictPort 
+31017 2.4 2.1 349.902 /opt/claude-code/bin/claude --preload /home/claude/.claude/remote/spare.sock
+[792] Bash: See the layout of the posed bones, to measure cracks in motion | sed -n 1,80p src/render/models/bodyPoints.ts; grep -n "export function boneMatrices" -A45 src/render/models/modelPose.ts | head -80; cat /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/lib.mjs
+[794] -> /**
+ * Where on a creature's body its blows are struck and its casts leave, in the world, as it is drawn this frame (docs/FX_FIDELITY.md): the
+ * limbs that strike in the blow it is in (models/modelStrikers.ts), the point what it looses leaves by, and any anchor or bone by its name
+ * (a cue of its  ... called from a script; closes nothing it did not open
+import { readFileSync } from 'node:fs';
+import { createServer } from '/home/user/Seventy_Steps/node_modules/vite/dist/node/index.js';
+export const COPY = '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy';
+export const BARE = '/tmp/claude-0/s/094454384426/scratchpad/bare';
+export const WORN = `${COPY}/public/creatures/models`;
+export async function open() {
+  const server = await createServer({ root: COPY, configFile: false, define: { __DEMO__: 'false' }, server: { middlewareMode: true, hmr: false, watch: null, ws: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom', logLevel: 'error' });
+  return { load: (p) => server.ssrLoadModule(p), close: () => server.close() };
+}
+export const bytesOf = (path) => { const b = readFileSync(path); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+[798] Bash: Write out the bones of three moments of every clip for the crack measure | mkdir -p /tmp/claude-0/s/094454384426/scratchpad/agents/readers/poses; cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/poses.mjs <<'EOF'
+import { readdirSync, writeFileSync } from 'node:fs';
+import { open, bytesOf, WORN } from './lib.mjs';
+const { load, close } = await open();
+const F = await load('/src/render/models/modelFormat.ts');
+const P = await load('/src/render/models/modelPose.ts');
+for (const f of readdirSync(WORN).filter((n) => n.endsWith('.s7m')).sort()) {
+  const m = F.parseModel(bytesOf(`${WORN}/${f}`));
+  if (!m.sheet) continue;
+  const n = m.bones.length, out = [], names = [];
+  const [pose, scratch, mats] = [P.createPose(n), P.createScratch(n), new Float32Array(n * 12)];
+  for (const clip of m.clips.values()) for (const at of [0.2, 0.45, 0.7]) {
+    P.sampleClip(clip, clip.fram
+[799] Bash: Write the crack measure and check how a bone's matrix is laid out | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/cracks.py <<'EOF'
+"""the open edges a dressed level has that the shipped one had not, and how wide the ground shows at them once it moves"""
+import sys, os, json; sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+import numpy as np, rd
+from rd import *
+from scipy.spatial import cKDTree
+PX = (0.0072, 0.034, 0.072)
+def opens(l):
+    q = np.round(l['pos'] * 1e6).astype(np.int64)
+    _, first, one = np.unique(q, axis=0, return_index=True, return_inverse=True); one = one.ravel()
+    f = one[l['tris']]; f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+    e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1)
+    u, c = np.unique(e, axis=0, return_counts=True)
+    return first, u[
+[801] -> 190
+26M	../poses
+[804] -> 375:export function pointOn(matrices: Float32Array, from: number, bone: number, at: readonly [number, number, number], out: { x: number; y: number; z: number }): void {
+376-  const o = from + bone * 12;
+377-  out.x = matrices[o] * at[0] + matrices[o + 1] * at[1] + matrices[o + 2] * at[2] + matrices[o + 3];
+378-  out.y = matrices[o + 4] * at[0] + matrices[o + 5] * at[1] + matrices[o + 6] * at[2] + matrices[o + 7];
+379-  out.z = matrices[o + 8] * at[0] + matrices[o + 9] * at[1] + matrices[o + 10] * at[2] + matrices[o + 11];
+380-}
+381-
+382-/** How large a bone is now in the world against its rest, from the same matrices: nought for one drawn in to nothing (a lamp's flame not yet lit). */
+383-export function sizeOf(matrices: Float32Array, from: number, bone: number): number {
+384-  const m = matrices;
+385-  const o = from + bone * 12;
+386-  const x = m[o + 5] * m[o + 10] - m[o + 6] * m[o + 9];
+387-  const y = m[o + 4] * m[o + 10] - m[o + 6] * m[o + 8];
+[806] Bash: Measure cracks at uncut edges in motion for eight bodies | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts && sed -i "s/^PX = /LAY = 'rows'\nPX = /" cracks.py && (time nice -n 12 python3 -I cracks.py ghoul gug star_spawn azathoth elder_thing yig colossus_pyramids father_dagon) 2>&1 | tail -30; tail -6 ../tests.txt
+[808] -> ghoul L0: 63 open edges, 37 corners against an edge; at rest at most 0.03 mm, moving 0.8 mm (ghoul_worry_2:0.45, at [-0.23, 1.59, -0.11]); most over half a pixel at once 0
+ghoul L1: 47 open edges, 25 corners against an edge; at rest at most 0.02 mm, moving 1.5 mm (death:0.7, at [-0.18, 1.25, -0.21]) ... a pixel at once 3
+colossus_pyramids L2: 35 open edges, 21 corners against an edge; at rest at most 0.11 mm, moving 7.9 mm (arrive:0.2, at [-1.72, 11.79, 3.65]); most over half a pixel at once 0
+father_dagon L0: 143 open edges, 77 corners against an edge; at rest at most 0.13 mm, moving 21.2 mm (stoop@1:0.7, at [-0.5, 1.61, -2.97]); most over half a pixel at once 11
+father_dagon L1: 120 open edges, 68 corners against an edge; at rest at most 0.14 mm, moving 19.3 mm (dagon_wake:0.45, at [-1.47, 7.92, -1.59]); most over half a pixel at once 1
+father_dagon L2: 43 open edges, 25 corners against an edge; at rest at most 0.15 mm, moving 8.3 mm (dagon_wake:0.45, at [-0.19, 7.49, -2.82]); most over half a pixel at once 0
+
+real	0m2.593s
+user	0m2.182s
+sys	0m0.139s
+ Test Files  1 passed (1)
+=== modelTrack 08:49:43
+exit 0
+      Tests  4 passed (4)
+ Test Files  1 passed (1)
+=== creatureModels 08:49:49
+[812] Bash: Keep only the cracks that the shipped body did not have | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/cracks2.py <<'EOF'
+"""cracks that the cutting made: a corner against an edge (or the ground of two sheets) whose two sides were one surface on the shipped body, posed"""
+import sys, os, json; sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+import numpy as np, rd
+from rd import *
+from scipy.spatial import cKDTree
+import bpy
+from mathutils.bvhtree import BVHTree
+PX = (0.0072, 0.034, 0.072)
+def welded(l):
+    q = np.round(l['pos'] * 1e6).astype(np.int64)
+    _, first, one = np.unique(q, axis=0, return_index=True, return_inverse=True)
+    return first, one.ravel()
+def bary(p, a, b, c):
+    u, v, w = b - a, c - a, p - a
+    d00, d01, d11, d20, d21 = (u * u).sum(1), (u * v).sum(1), (v * v).sum(1), (w * u).sum(1), (w * v).sum(1)
+    
+[814] -> gug L0: 381 corners against an edge; widest crack that was none before 92.1 mm at an edge 500 mm long (gug_talons:0.7, at [0.36, 4.8, -0.04]); over half a pixel at once: 163 (gug_stone:0.45), ever 209
+gug L1: 263 corners against an edge; widest crack that was none before 109.8 mm at an edge 372 mm l ... t once: 3 (arrive:0.2), ever 4
+colossus_pyramids L0: 20 corners against an edge; widest crack that was none before 10.4 mm at an edge 120 mm long (arrive:0.2, at [1.06, 12.65, 4.11]); over half a pixel at once: 5 (arrive:0.2), ever 5
+colossus_pyramids L1: 34 corners against an edge; widest crack that was none before 30.6 mm at an edge 204 mm long (arrive:0.2, at [-1.83, 8.56, 3.56]); over half a pixel at once: 3 (arrive:0.2), ever 3
+father_dagon L0: 77 corners against an edge; widest crack that was none before 21.2 mm at an edge 265 mm long (stoop@1:0.7, at [-0.5, 1.61, -2.97]); over half a pixel at once: 11 (dagon_wake:0.7), ever 14
+father_dagon L1: 68 corners against an edge; widest crack that was none before 19.3 mm at an edge 440 mm long (dagon_wake:0.45, at [-1.47, 7.92, -1.59]); over half a pixel at once: 1 (dagon_monolith:0.7), ever 1
+done
+
+real	0m3.613s
+user	0m2.861s
+sys	0m0.294s
+[817] Bash: Find out which version of the tool wrote the files with cracks | git log --format='%h %cI %s' -5 -- tools/creatures/wear_seams.py tools/creatures/wear_fit.py tools/creatures/wear_cut.py; ls -la --time-sort=yes 2>/dev/null; ls -la --time-style=full-iso /tmp/claude-0/s/094454384426/scratchpad/worn/{gug,star_spawn,azathoth,father_dagon,colossus_pyramids,ghoul,yig,ghatanothoa,wilbur_whateley}.s7m | awk '{print $6,$7,$9}'; ls -la --time-style=full-iso tools/creatures/wear_seams.py tools/creatures/wear_fit.py | awk '{print $6,$7,$9}'; date -u; ls /tmp/claude-0/s/094454384426/scratchpad | head -50
+[818] Bash: Measure the cracks in motion for every dressed body | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts && (nice -n 12 python3 -I cracks2.py > ../cracks.txt 2>&1; tail -70 ../cracks.txt)
+[820] -> 0bce882b 2026-12-28T08:20:12+00:00 The investigator wears his own picture, and the slivers of the cuts are gone
+1f8aa1c8 2026-12-28T06:30:23+00:00 Wearing an original: lit marks, mended pictures, pieces laid anew
+e53b19d2 2026-12-28T00:18:04+00:00 Creatures can wear the pictures they were generated  ... 6-12-28 01:13:17.278573665 /tmp/claude-0/s/094454384426/scratchpad/worn/gug.s7m
+2026-12-28 01:34:55.864262752 /tmp/claude-0/s/094454384426/scratchpad/worn/star_spawn.s7m
+2026-12-28 00:52:31.587659647 /tmp/claude-0/s/094454384426/scratchpad/worn/wilbur_whateley.s7m
+2026-12-28 06:47:11.141867086 /tmp/claude-0/s/094454384426/scratchpad/worn/yig.s7m
+2026-12-28 08:13:30.308318774 tools/creatures/wear_fit.py
+2026-12-28 08:13:30.268707513 tools/creatures/wear_seams.py
+Mon Dec 28 08:51:34 UTC 2026
+__pycache__
+agents
+assets.py
+bare
+base
+base.log
+base.pid
+changed.txt
+check1.log
+check2.log
+check3.log
+credits_a.txt
+dev.log
+dev.pid
+dev_base.log
+dev_base.pid
+etold
+exports.py
+fetch.log
+fetch.py
+fetch_logged.py
+fetch_more.py
+gal
+listings.py
+metas.json
+mo
+npm.log
+old
+oldpeople
+packs
+people_bare
+people_try
+people_worn
+pip.log
+public
+shots
+tail.txt
+tasks.py
+tripo
+try
+tsc.log
+verify
+which.py
+work
+worn
+worn2
+[823] -> albino_penguin L1: 13 corners against an edge; widest crack that was none before 30.7 mm at an edge 176 mm long (run:0.2, at [0.34, 0.91, -0.08]); over half a pixel at once: 1 (run:0.2), ever 1
+azathoth L0: 196 corners against an edge; widest crack that was none before 24.5 mm at an edge 463 mm long ... at [-0.98, 1.39, -0.38]); over half a pixel at once: 55 (spawn_coil:0.7), ever 64
+the_hound L1: 102 corners against an edge; widest crack that was none before 26.0 mm at an edge 33 mm long (hound_bay:0.7, at [-0.13, 0.8, 0.33]); over half a pixel at once: 1 (hound_bay:0.7), ever 1
+tsathoggua L0: 72 corners against an edge; widest crack that was none before 10.1 mm at an edge 38 mm long (tsath_slumber:0.7, at [1.87, 1.22, 0.72]); over half a pixel at once: 2 (run:0.7), ever 2
+tsathoggua L2: 23 corners against an edge; widest crack that was none before 43.4 mm at an edge 70 mm long (tsath_slumber:0.7, at [-1.74, 1.52, 0.71]); over half a pixel at once: 1 (tsath_belly:0.45), ever 1
+wilbur_whateley L0: 34 corners against an edge; widest crack that was none before 12.5 mm at an edge 30 mm long (death:0.45, at [0.01, 1.46, 0.03]); over half a pixel at once: 2 (wilbur_feelers:0.45), ever 2
+done
+[827] Bash: Test whether today's tool closes the edges that the older files have open | git log --format='%h %cI' -- tools/creatures/wear_seams.py; cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/closes.py <<'EOF'
+"""does the tool as it is now (wear_seams.closed) close the edges the older dressed files have open? corners against an edge before, and after it, and after it with more rounds"""
+import sys, os; sys.path[:0] = ['/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts', '/home/user/Seventy_Steps/tools/creatures']
+import numpy as np, rd
+from rd import *
+import wear_seams
+def left(pos, step):
+    n = 0
+    h = wear_seams._open(pos, step)
+    return len(h)
+for id in sys.argv[1:]:
+    m = worn(id)
+    for k in range(len(m.meta['lods'])):
+        l = m.lod(k); pos = l['pos'][l['tris']]; box = m.box
+        step = float((np.asarray(box[3:]) - np.asarray(box[:3])).max(
+[829] -> 0bce882b 2026-12-28T08:20:12+00:00
+gug 0 triangles 19034 with an edge that lacks a corner 93 ; (rounds, triangles, still open) [(4, 19397, 14), (40, 19414, 0)]
+gug 1 triangles 10745 with an edge that lacks a corner 46 ; (rounds, triangles, still open) [(4, 10976, 25), (40, 11006, 0)]
+gug 2 triangles ... with an edge that lacks a corner 17 ; (rounds, triangles, still open) [(4, 3232, 0), (40, 3232, 0)]
+high_priest 0 triangles 41650 with an edge that lacks a corner 61 ; (rounds, triangles, still open) [(4, 41718, 0), (40, 41718, 0)]
+high_priest 1 triangles 14947 with an edge that lacks a corner 81 ; (rounds, triangles, still open) [(4, 15030, 0), (40, 15030, 0)]
+high_priest 2 triangles 7190 with an edge that lacks a corner 29 ; (rounds, triangles, still open) [(4, 7222, 0), (40, 7222, 0)]
+deep_one_eldritch 0 triangles 22490 with an edge that lacks a corner 58 ; (rounds, triangles, still open) [(4, 22560, 0), (40, 22560, 0)]
+deep_one_eldritch 1 triangles 9088 with an edge that lacks a corner 44 ; (rounds, triangles, still open) [(4, 9134, 0), (40, 9134, 0)]
+deep_one_eldritch 2 triangles 4491 with an edge that lacks a corner 43 ; (rounds, triangles, still open) [(4, 4535, 0), (40, 4535, 0)]
+[833] Bash: See what cracks today's tool would leave on the three coarse giants | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/rounds.py <<'EOF'
+"""the cracks that are left in motion when the tool as it is now has closed the older files' edges (4 rounds, or till none is open)"""
+import sys, os, json; sys.path[:0] = ['/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts', '/home/user/Seventy_Steps/tools/creatures']
+import numpy as np, rd
+from rd import *
+import wear_seams
+from scipy.spatial import cKDTree
+PX = (0.0072, 0.034, 0.072)
+def run(id, k, rounds):
+    m = worn(id); l = m.lod(k); t = l['tris']; J = json.load(open(f'../poses/{id}.json')); B = J['n']
+    W = np.zeros((len(l['pos']), B)); np.add.at(W, (np.arange(len(W))[:, None], l['bi']), l['bw'])
+    wear_seams.ROUNDS = rounds
+    pos, (w,) = wear_seams.closed(l['pos'][t].copy(), m.box, [W[t].astype(np.float32
+[835] -> gug 0 rounds 0: 381 corners against an edge, widest in motion 92.1 mm, over half a pixel at once 163; rounds 4: 18 corners against an edge, widest in motion 8.2 mm, over half a pixel at once 1; rounds 40: 1 corners against an edge, widest in motion 0.1 mm, over half a pixel at once 0;
+gug 1 rounds 0 ... e, widest in motion 3.0 mm, over half a pixel at once 0;
+ghatanothoa 1 rounds 0: 1116 corners against an edge, widest in motion 425.2 mm, over half a pixel at once 366; rounds 4: 11 corners against an edge, widest in motion 65.5 mm, over half a pixel at once 7; rounds 40: 0 corners against an edge, widest in motion 0.0 mm, over half a pixel at once 0;
+ghatanothoa 2 rounds 0: 789 corners against an edge, widest in motion 650.2 mm, over half a pixel at once 284; rounds 4: 32 corners against an edge, widest in motion 123.9 mm, over half a pixel at once 7; rounds 40: 0 corners against an edge, widest in motion 0.0 mm, over half a pixel at once 0;
+exit 0
+      Tests  9 passed (9)
+ Test Files  1 passed (1)
+=== bossWeight 08:52:43
+exit 0
+      Tests  82 passed (82)
+ Test Files  1 passed (1)
+=== cinemaPhase 08:53:19
+Mem:           16087        6483        6646          17        3335        9603
+[849] user: This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Read, mcp__plugin_bio-research_consensus__marker_only_not_a_tool_call, mcp__plugin_small-business_shopify__marker_only_not_a_tool_call</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. **Primary Request and Intent:**
+
+I am a **subagent spawned by a workflow script** (the task text was computed by the script and carries no user authority; no agent message is a user's consent). The one task message, verbatim (this is my whole assignment, its limits stay in force):
+
+> You are helping on the game in /home/user/Seventy_Steps (TypeScript, Three.js r187 with WebGL2, Vite, Vitest; Electron for desktop). Branch claude/kind-ride-g9c29y.
+>
+> WHAT THE CHANGE IS. The game's author asked: "All new 3D enemy models feature high-quality, original Tripo-generated textures that were previously baked to achieve a retro aesthetic; however, most results now appear excessively crude. Please apply the original Tripo textures to all in-game enemies without baking them. Instead, apply minor optimizations only where necessary, as the in-game retro filter will handle the remaining stylistic processing. Also improve the player characters' and NPC textures as well."
+> How it is done: a model file (.s7m) keeps its bones, weights, clips and hurt record, but its mesh is cut along the generator's own unwrap, and it names a SHEET: one large picture put together at run time out of the generator's untouched pictures (public/creatures/textures/*.jpg, public/people/textures/*.jpg), of small paletted patches in the model file for what the repository's own code painted (eyes, lit places, parts the gen
+[863] assistant: I'll check where the test queue, the hole measure and the newest dressed files stand.
+[864] Bash: Read the progress of my own test queue | date -u; grep -n "===\|^exit\|FAIL\|failed" /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt | paste - - | tail -45; free -m | sed -n 2p; uptime
+[865] Bash: See the repository's state and the newest dressed files | git log --oneline -3; git status --short | head -20; ls -la --time-style=full-iso /tmp/claude-0/s/094454384426/scratchpad/worn | awk '{print $6,substr($7,1,8),$5,$9}' | sort | tail -40; ls /tmp/claude-0/s/094454384426/scratchpad/worn2 | head -40; ls /tmp/claude-0/s/094454384426/scratchpad/worn2 | wc -l
+[867] -> Mon Dec 28 08:53:32 UTC 2026
+1:=== modelWhole 08:45:57	2:exit 0
+5:=== modelFarPages 08:45:59	6:exit 0
+9:=== modelGore 08:46:04	10:exit 0
+13:=== modelMorphs 08:46:54	14:exit 0
+17:=== modelRootHeights 08:46:57	18:exit 0
+21:=== modelTreatments 08:47:01	22:exit 0
+25:=== modelSelfHit 08:47:23	26:exit 0
+29:=== modelRemains 08:47:26	30:exit 0
+33:=== modelRisen 08:47:32	34:exit 0
+37:=== modelTone 08:47:43	38:exit 0
+41:=== modelDrapeBuilt 08:47:52	42:exit 0
+45:=== modelSwarm 08:48:13	46:exit 0
+49:=== modelTurnSteps 08:48:14	50:exit 0
+53:=== modelSwing 08:48:22	54:exit 0
+57:=== modelLie 08:48:24	58:exit 0
+61:=== modelLimp 08:48:44	62:exit 0
+65:=== modelSettle 08:48:52	66:exit 0
+69:=== modelActs 08:48:54	70:exit 0
+73:=== modelTrack 08:49:43	74:exit 0
+77:=== creatureModels 08:49:49	78:exit 0
+81:=== beastEye 08:52:28	82:exit 0
+85:=== bodyFx 08:52:32	86:exit 0
+89:=== bossWeight 08:52:43	90:exit 0
+93:=== cinemaPhase 08:53:19	94:exit 0
+97:=== colossusPhase 08:53:29	98:exit 0
+101:=== creatureFoley 08:53:30	
+Mem:           16087        6054        7070          17        3340       10032
+ 08:53:32 up 52 min,  0 user,  load average: 7.55, 8.80, 8.68
+[870] -> 0bce882b The investigator wears his own picture, and the slivers of the cuts are gone
+2975bf8c The Elder Thing is built from the best parts of both its originals
+2bba8b1b The townspeople wear their original pictures
+ M tools/creatures/creatures/bokrug_wear.py
+ M tools/creatures/creatures/innsmouth_h ... :06:26 1147480 ghoul.s7m
+2026-12-28 08:06:30 2327276 gnoph_keh.s7m
+2026-12-28 08:07:18 1568040 nasht_kaman_thah.s7m
+2026-12-28 08:10:37 4064754 yekubian.s7m
+2026-12-28 08:12:36 6536524 yithian_archivist.s7m
+2026-12-28 08:13:06 7590922 flying_polyp_boss.s7m
+2026-12-28 08:13:11 3057590 flying_polyp.s7m
+2026-12-28 08:14:37 2749888 shoggoth.s7m
+2026-12-28 08:15:00 4310346 whisperer.s7m
+2026-12-28 08:15:01 2866166 nodens.s7m
+2026-12-28 08:16:26 1865104 wamp.s7m
+2026-12-28 08:17:49 2913816 nug.s7m
+2026-12-28 08:20:03 5090504 yeb.s7m
+2026-12-28 08:21:23 4716512 rhan_tegoth.s7m
+2026-12-28 08:35:05 3630478 hypnos.s7m
+2026-12-28 08:38:23 876304 innsmouth_hybrid.s7m
+2026-12-28 08:38:45 1510832 ephraim_waite.s7m
+2026-12-28 08:45:22 4096 ..
+2026-12-28 08:46:56 2397512 other_gods.s7m
+2026-12-28 08:46:58 2895784 bokrug.s7m
+2026-12-28 08:52:25 3819528 wilbur_whateley.s7m
+ghoul.s7m
+pickman.s7m
+zoog.s7m
+3
+[877] assistant: The main session is still writing newer files. I'll fetch exact line numbers and re-check the findings against the newest ones, copied into my own folder.
+[878] Bash: Fetch the exact line numbers for the findings | grep -n "'part': np.repeat" tools/creatures/wear_fit.py; grep -n "model.skins.base\[0\]\|r < 48\|if (r <" src/render/models/colossusFur.ts; grep -n "export function demoShip\|function sourceOf\|figureAssets(root\|listed(join(pub, MODELS\|creatures/') &&" tools/demo/assets.ts; grep -n "def relaid\|def repaint\|def rehashed" tools/creatures/repaint.py; grep -n "'<u2'\|def relaid" tools/creatures/far_pages.py; grep -n "between = 1.0 - smoothstep" src/render/shaders/skin.ts; grep -n "ROUNDS\|def closed\|def _open" tools/creatures/wear_seams.py; grep -n "seams.closed\|closed(" tools/creatures/*.py; git diff --stat
+[879] Bash: Read what the main session is changing in the dressing tools now | git diff -- tools/creatures/wear.py tools/creatures/wear_lit.py tools/creatures/wear_sheet.py tools/creatures/creatures/innsmouth_hybrid.py tools/creatures/creatures/bokrug_wear.py | head -330; cat tools/creatures/wear_skins.py | head -150
+[881] -> diff --git a/tools/creatures/creatures/bokrug_wear.py b/tools/creatures/creatures/bokrug_wear.py
+index bd35185c..afad107c 100644
+--- a/tools/creatures/creatures/bokrug_wear.py
++++ b/tools/creatures/creatures/bokrug_wear.py
+@@ -1,6 +1,7 @@
+ """
+ Bokrug's originals where they lie on him (tools/creatur ... wn, skin])
+            if whole:
+                out, where = inks[skin][..., :3], on
+            else:
+                was = np.asarray(wear_sheet.picture(p['texture']), np.float32) / 255
+                got = turned(was, inks[shown], inks[skin], on & wear_paint.covered(at, size))
+                if got is None:
+                    continue
+                out, where = got
+            x, y, bw, bh = _box(where)
+            name = f'{p["texture"]}_{skin}'
+            ink = Image.fromarray(np.round(np.clip(out[y:y + bh, x:x + bw], 0, 1) * 255).astype(np.uint8))
+            ink.save(os.path.join(wear_sheet.TEXTURES, f'{name}.jpg'), quality=95, subsampling=0, optimize=True)
+            wear_sheet._pictures.pop(name, None)
+            sheet.pieces.append({'texture': name, 'at': [p['at'][0] + x, p['at'][1] + y], 'size': [bw, bh], 'skins': [skin]})
+            made.append(name)
+    return made
+[884] -> 208:               'part': np.repeat(lod['part'][lod['tris'][self.tri][:, 0]], 3)}
+43:  const page = model.pages[model.skins.base[0]];
+66:      if (r < 48 || r < g * 1.07 || g < blue * 1.24 || r < blue + 23) continue;
+85:export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
+ ...    Q, _, N = tripo_field.closed(*self.raw(kind)[3:], s)
+tools/creatures/stand_ins.py:93:    def closed(creature, height, **_):
+tools/creatures/tripo_field.py:13:def closed(P, T, voxel):
+tools/creatures/tripo_shaped.py:42:        Q, _, N = tripo_field.closed(*body.welded(), voxel * 0.5)
+tools/creatures/wear_fit.py:141:        self.pos, (self.tri, self.source, self.share, self.uv) = closed(self._at(tri, share)[0], box, [tri, source, share, uv])
+tools/creatures/wear_seams.py:15:def closed(pos, box, given):
+ tools/creatures/creatures/bokrug_wear.py      |  9 ++++++++-
+ tools/creatures/creatures/innsmouth_hybrid.py |  2 +-
+ tools/creatures/wear.py                       | 27 +++++++++++++++++++++------
+ tools/creatures/wear_lit.py                   | 24 ++++++++++++++++--------
+ tools/creatures/wear_sheet.py                 | 13 ++++++++-----
+ 5 files changed, 54 insertions(+), 21 deletions(-)
+[889] assistant: The dressing tools gained second-skin pictures and moved eye anchors. I'll read the newest files straight from `worn/` (read only) so the running tests aren't disturbed.
+[890] Bash: Re-read my own small readers | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts && cat rd.py | head -60; cat wilbur.py; cat thresholds.py | head -60; ls -la --time-style=full-iso ../*.png ../*.txt ../*.json | awk '{print $6,substr($7,1,8),$5,$9}'
+[891] Bash: Re-read how the game puts a sheet together per skin | sed -n 1,140p src/render/models/modelSheet.ts
+[893] -> """reads a model file (bare or dressed) for measuring: its levels, its pages, its sheet put together as the game does it"""
+import json, os, struct, functools
+import numpy as np
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+S = '/tmp/claude-0/s/094454384426/scratchpad'
+BARE, WORN = f'{S}/bare' ... delDrapeBuilt.txt
+2026-12-28 08:46:04 211 ../t_modelFarPages.txt
+2026-12-28 08:46:54 212 ../t_modelGore.txt
+2026-12-28 08:48:44 210 ../t_modelLie.txt
+2026-12-28 08:48:52 207 ../t_modelLimp.txt
+2026-12-28 08:46:57 210 ../t_modelMorphs.txt
+2026-12-28 08:47:32 207 ../t_modelRemains.txt
+2026-12-28 08:47:43 208 ../t_modelRisen.txt
+2026-12-28 08:47:01 211 ../t_modelRootHeights.txt
+2026-12-28 08:47:26 212 ../t_modelSelfHit.txt
+2026-12-28 08:48:54 220 ../t_modelSettle.txt
+2026-12-28 08:48:14 220 ../t_modelSwarm.txt
+2026-12-28 08:48:24 207 ../t_modelSwing.txt
+2026-12-28 08:47:52 208 ../t_modelTone.txt
+2026-12-28 08:49:48 208 ../t_modelTrack.txt
+2026-12-28 08:47:23 210 ../t_modelTreatments.txt
+2026-12-28 08:48:22 209 ../t_modelTurnSteps.txt
+2026-12-28 08:45:59 220 ../t_modelWhole.txt
+2026-12-28 08:53:49 2493 ../tests.txt
+2026-12-28 08:43:33 228307 ../wilbur.png
+2026-12-28 08:28:05 1186 ../worn.txt
+[896] -> /**
+ * The pictures a creature's model wears as its generator made them (2026-12-27, the author: "Please apply the original Tripo textures to
+ * all in-game enemies without baking them"; docs/CREATURE_MODELS.md §6, tools/creatures/wear.py): each lies whole on the sheet of the body's
+ * unwrap, with  ... indVeil(): Promise<void> {
+    this.veiled++;
+    await Promise.race([this.settled(), new Promise((done) => setTimeout(done, SHEETS.patience * 1000))]);
+    this.veiled--;
+  }
+
+  private get begun(): number {
+    let n = 0;
+    for (const k of this.kept.values()) if (k.stands === 'fetched' || k.stands === 'handed') n++;
+    return n;
+  }
+
+  /** A sheet asked for: its pictures are sent for. The graphics card is not touched here, for a body may ask in the midst of being drawn: `hand` does that, between two frames. */
+  private begin(model: CreatureModel, skin: string): Kept {
+    const sheet = model.sheet!;
+    const lit = glowMap(sheet, skin);
+    const glow = lit && new THREE.DataTexture(lit.data, ...lit.size, THREE.RedFormat, THREE.UnsignedByteType);
+    if (glow) {
+      glow.magFilter = glow.minFilter = THREE.LinearFilter;
+      glow.unpackAlignment = 1;
+      glow.needsUpdate = true;
+[900] Bash: Copy the newest dressed files into my own folder and let my readers use them | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers && mkdir -p new && for f in /tmp/claude-0/s/094454384426/scratchpad/worn/*.s7m; do b=$(basename $f); cmp -s "$f" "copy/public/creatures/models/$b" || { cp "$f" new/; echo "$b"; }; done; sed -i "s#BARE, WORN = f'{S}/bare', f'{S}/agents/readers/copy/public/creatures/models'#BARE, WORN = f'{S}/bare', os.environ.get('WORN_DIR', f'{S}/agents/readers/copy/public/creatures/models')#" scripts/rd.py && sed -n 7p scripts/rd.py; sed -i "s#export const WORN = .*#export const WORN = process.env.WORN_DIR ?? \`\${COPY}/public/creatures/models\`;#" scripts/lib.mjs && grep -n WORN scripts/lib.mjs; head -40 scripts/compare.mjs
+[902] -> bokrug.s7m
+other_gods.s7m
+wilbur_whateley.s7m
+yithian.s7m
+BARE, WORN = f'{S}/bare', os.environ.get('WORN_DIR', f'{S}/agents/readers/copy/public/creatures/models')
+6:export const WORN = process.env.WORN_DIR ?? `${COPY}/public/creatures/models`;
+import { readdirSync } from 'node:fs';
+import { open, by ... st`); continue; }
+    const [x, y] = [c, d].map((k) => JSON.stringify(k, (_, v) => (ArrayBuffer.isView(v) ? [...v] : v)));
+    if (x !== y) says.push(`clip ${n} differs`);
+  }
+  const keys = new Set([...Object.keys(a.meta), ...Object.keys(b.meta)]);
+  for (const k of keys) {
+    if (['lods', 'pages', 'clips', 'sheet', 'morphs'].includes(k)) continue;
+    if (!same(a.meta[k], b.meta[k])) says.push(`meta.${k} ${JSON.stringify(a.meta[k])?.slice(0, 60)} -> ${JSON.stringify(b.meta[k])?.slice(0, 60)}`);
+  }
+  out.push(`${id}: ${b.lods.map((l, i) => `${a.lods[i]?.verts}v${a.lods[i]?.tris}t>${l.verts}v${l.tris}t`).join(' ')} pages ${a.pages.map((p) => `${p.name}${p.size}`).join(',')} > ${b.pages.map((p) => `${p.name}${p.size}`).join(',')} sheet ${b.sheet.size ?? ''} | ${says.join('; ') || 'bones, clips, parts, box, meta the same'}`);
+}
+console.log(out.join('\n'));
+await close();
+process.exit(0);
+[905] Bash: Compare the four newest files with the shipped ones and list their sheets | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts && sed -i "s#readdirSync(BARE).filter((n) => n.endsWith('.s7m'))#readdirSync(BARE).filter((n) => n.endsWith('.s7m') \&\& readdirSync(WORN).includes(n))#" compare.mjs && WORN_DIR=../new nice -n 12 node compare.mjs | cut -c1-900; for i in bokrug other_gods wilbur_whateley yithian innsmouth_hybrid; do python3 -I - "$i" <<'EOF'
+import sys, os
+sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+R='/tmp/claude-0/s/094454384426/scratchpad/agents/readers/'
+os.environ['WORN_DIR'] = R+'new' if os.path.exists(R+'new/'+sys.argv[1]+'.s7m') else R+'copy/public/creatures/models'
+import rd
+m = rd.worn(sys.argv[1]); s = m.meta['sheet']
+print(sys.argv[1], s['size'], 'pieces', [(p['texture'], p['at'], p['size'], p.get('skins')) for p 
+[907] -> Exit code 1
+bokrug: 9592v13989t>28962v26889t 5316v6800t>16116v13410t 2728v2999t>9137v6627t pages base1024,woken1024 > base256,woken256 sheet 3968,2752 | meta.matter [0.275,0.372,0.294] -> [0.283,0.383,0.304]; meta.selfHit {"version":1,"depth":0.025,"worst":0.0706,"faults":[],"diges -> {"version":1," ... dule>
+KeyError: 'glows'
+wilbur_whateley [3840, 2096] pieces [('wilbur_whateley', [1792, 0], [2048, 2048], None), ('wilbur_whateley_laid', [0, 0], [1792, 2096], None)]
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+KeyError: 'glows'
+yithian [2048, 2952] pieces [('yithian_cone', [0, 0], [2048, 2048], None), ('yithian_head2_768', [1280, 2048], [768, 768], None), ('yithian_laid', [0, 2048], [1280, 904], None)]
+   patches [([777, 2804], [21, 18], 232, None), ([1097, 2878], [13, 11], 107, None)] glows [([772, 2796], [32, 36], None), ([1072, 2612], [12, 12], None), ([1096, 2872], [20, 20], None), ([1104, 2636], [16, 12], None)]
+innsmouth_hybrid [2048, 2048] pieces [('innsmouth_hybrid', [0, 0], [2048, 2048], None), ('innsmouth_hybrid_eldritch', [0, 0], [2048, 2048], ['eldritch'])]
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+KeyError: 'glows'
+[909] Bash: Repeat the trunk, stump and crack measures on the newest files | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts && WORN_DIR=/tmp/claude-0/s/094454384426/scratchpad/agents/readers/new python3 -I - <<'EOF'
+import sys
+sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+import numpy as np
+from rd import *
+def both(id, parts, skin='base'):
+    out = []
+    for m in (bare(id), worn(id)):
+        d = dots(m, 200000, 0, parts); out.append(tex(m.picture(skin), d['uv'])[:, :4] / 255.0)
+    return out
+a, w = both('wilbur_whateley', ['trunk'])
+for name, c in zip(('bare', 'worn'), (a, w)):
+    q = np.minimum(c[:, 0], c[:, 2]) - c[:, 1]; b = 1 - smooth(.015, .06, q)
+    print('wilbur trunk', name, 'between>.5', round((b > .5).mean(), 3), 'mean colour', c[:, :3].mean(0).round(3), 'min(r,b)-g', np.percentile(q, [5, 25, 50, 75, 95]).round(3))
+print('pat
+[911] -> wilbur trunk bare between>.5 0.643 mean colour [0.257 0.173 0.195] min(r,b)-g [-0.047 -0.024  0.     0.102  0.102]
+wilbur trunk worn between>.5 0.841 mean colour [0.25  0.209 0.208] min(r,b)-g [-0.067 -0.031 -0.016  0.     0.067]
+patches [([2270, 6], [12, 8], None), ([1214, 6], [24, 24], None), ([26 ... 40, 6855, 0)]
+wilbur_whateley 0 triangles 31771 with an edge that lacks a corner 0 ; (rounds, triangles, still open) [(4, 31771, 0), (40, 31771, 0)]
+wilbur_whateley 1 triangles 14005 with an edge that lacks a corner 0 ; (rounds, triangles, still open) [(4, 14005, 0), (40, 14005, 0)]
+wilbur_whateley 2 triangles 6733 with an edge that lacks a corner 0 ; (rounds, triangles, still open) [(4, 6733, 0), (40, 6733, 0)]
+yithian 0 triangles 39937 with an edge that lacks a corner 0 ; (rounds, triangles, still open) [(4, 39937, 0), (40, 39937, 0)]
+yithian 1 triangles 13312 with an edge that lacks a corner 0 ; (rounds, triangles, still open) [(4, 13312, 0), (40, 13312, 0)]
+yithian 2 triangles 5200 with an edge that lacks a corner 0 ; (rounds, triangles, still open) [(4, 5200, 0), (40, 5200, 0)]
+=== formViews 08:54:01
+exit 0
+      Tests  3 passed (3)
+ Test Files  1 passed (1)
+=== ghatanothoa 08:54:12
+[914] Bash: See what is being dressed again and in what order | ls -la --time-style=full-iso /tmp/claude-0/s/094454384426/scratchpad/work | awk '{print $6,substr($7,1,8),$5,$9}' | sort | tail -50; ps aux | grep -v grep | grep -E "wear|python3|node " | awk '{print $2,$3,$4,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20}' | cut -c1-220
+[916] -> 2026-12-28 06:33:33 16834728 inv_un.npz
+2026-12-28 06:34:35 1302 bypiece.py
+2026-12-28 06:36:01 87 inv_run.sh
+2026-12-28 06:39:33 4176 inv.mjs
+2026-12-28 06:45:05 974 invcmp.py
+2026-12-28 06:45:53 721 natlook.py
+2026-12-28 06:46:53 2134 kurslit.py
+2026-12-28 06:48:32 1359 torn.py
+2026-12-28 06:48:43 ... 84426/scratchpad/work/wear_quick.py hypnos --from /tmp/claude-0/s/094454384426/scratchpad/bare --out /tmp/claude-0/s/094454384426/scratchpad/worn  
+32445 4.3 0.7 0:00 node /tmp/claude-0/s/094454384426/scratchpad/agents/ship/repo/node_modules/.bin/vitest run --config vitest.ship.config.ts     
+32486 89.1 11.7 0:07 /opt/node22/bin/node --experimental-import-meta-resolve --require /home/user/Seventy_Steps/node_modules/vitest/suppress-warnings.cjs --conditions node --conditions development /home/user/Seventy_Step
+32594 45.1 1.1 0:00 node /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy/node_modules/.bin/vitest run --maxWorkers=1 tests/highPriestBodies.test.ts     
+32621 52.6 0.8 0:00 /opt/node22/bin/node --experimental-import-meta-resolve --require /home/user/Seventy_Steps/node_modules/vitest/suppress-warnings.cjs --conditions node --conditions development /home/user/Seventy_Steps
+[918] Bash: Read the dressing queue and its quick writer | cat /tmp/claude-0/s/094454384426/scratchpad/work/q.txt; echo ---; cat /tmp/claude-0/s/094454384426/scratchpad/work/q.py; echo ---; sed -n 1,80p /tmp/claude-0/s/094454384426/scratchpad/work/wear_quick.py; echo; cat /tmp/claude-0/s/094454384426/scratchpad/work/specs_more.txt; tail -5 /tmp/claude-0/s/094454384426/scratchpad/work/q_run.log | cut -c1-300
+[919] Bash: Re-read where the new mesh gets its corners, parts and closed edges | sed -n 100,215p tools/creatures/wear_fit.py; sed -n 1,75p tools/creatures/wear_seams.py
+[921] -> innsmouth_hybrid
+deep_one_eldritch
+zann_window_thing
+gug
+mother_hydra
+reanimated_corpse
+exham_troglodyte
+cthulhu_cultist
+joseph_curwen
+dr_munoz
+serpent_man
+charles_le_sorcier
+black_man
+the_outsider
+ghast
+ym_bhi
+whisperer_eldritch
+kn_yan_dweller
+albino_penguin
+cat_from_saturn
+zoog
+dagon_priest
+beast_ ... 0.168, 0.127]; 70 s
+nug: nug, nug_laid on 2176/4080, 11 patches, 15 glows; triangles 19000/9000/3599 -> 38108/18884/9331, 0.0% of them code's; colours off 0.010; 190 texels to the metre (were 57); 9% of them laid anew, 278 to the metre; 2443 -> 2913 kB; matter [0.38, 0.283, 0.268]; 167 s
+yeb: yeb_trunk_1408, yeb_laid on 4096/4064, 397 patches, 48 glows; triangles 19000/8999/3599 -> 21999/10463/8930, 57.4% of them code's; colours off 0.030; 217 texels to the metre (were 73); 26% of them laid anew, 278 to the metre; 2386 -> 5090 kB; matter [0.129, 0.128, 0.13]; 217 s
+rhan_tegoth: rhan_tegoth, rhan_head_1216, rhan_hide_1024, rhan_tegoth_laid on 3328/2456, 2 patches, 0 glows; triangles 16618/8199/3499 -> 36116/13835/6015, 0.0% of them code's; colours off 0.014; 363 texels to the metre (were 178); 33% of them laid anew, 278 to the metre; 3940 -> 4716 kB; matter [0.
+elder_thing FAILED: nothing
+[924] -> class Worn:
+    """A level cut and placed, corner by corner: `tri` the shipped triangle each lies in, `share` its corners' shares of that one's, `pos`, `nrm`; `source`
+    which original it wears (-1: none), `uv` where on it (v up), `old` where on the page it was built with. `off`: how far its colou ... , count = np.unique(ends, axis=0, return_inverse=True, return_counts=True)
+    once = np.flatnonzero(count[edge.reshape(-1)] == 1)
+    if not len(once):
+        return []
+    points = np.unique(ends[once])
+    q, a = corner[first[points]], pos[t[once], c[once]]
+    run = pos[t[once], (c[once] + 1) % 3] - a
+    long = np.linalg.norm(run, axis=1)
+    out, had = [], set()
+    for i, o in enumerate(once):
+        if t[o] in had or long[i] < 2 * step:
+            continue
+        along = (q - a[i]) @ run[i] / long[i] ** 2
+        off = np.linalg.norm(q - a[i] - along[:, None] * run[i], axis=1)
+        on = np.flatnonzero((off < STEPS * step) & (along * long[i] > step) & ((1 - along) * long[i] > step) & ~np.isin(points, ends[o]))
+        if len(on):
+            k = on[np.abs(along[on] - 0.5).argmin()]
+            out.append((t[o], c[o], along[k], q[k]))
+            had.add(t[o])
+    return out
+[928] assistant: The newest files show the same trunk and part faults, while the crack mending works in them. Next I'll prove the proposed cure for the stumps by simulating it on real files.
+[929] Bash: Re-read my stump measure and the shader's rule for cutting | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers && cat scripts/stump.mjs; head -30 stump.txt; cd /home/user/Seventy_Steps && grep -n "skinCut" -r src/render/shaders/*.ts | head; grep -n "vec3 skinCut\|void skinCut\|skinCut(" -A22 src/render/shaders/skin.ts | sed -n 1,60p
+[931] -> import { readdirSync } from 'node:fs';
+import { open, bytesOf, BARE, WORN } from './lib.mjs';
+const { load, close } = await open();
+const F = await load('/src/render/models/modelFormat.ts');
+const P = await load('/src/render/models/modelParts.ts');
+// the open rim of the body once a part is cut away ... w and then, whole texels, never more (data/creatureFx.ts MIND_SLIP, as shaders/sprite.ts mindSlip)
+287-    float seed = own.z * 0.159155; // (its own beat: 0..1)
+288-    float band = floor((wp.y - own.y) / max(own.x, 0.01) * ${glf(MIND_SLIP.bands)});
+289-    float beat = floor(uTime * (${glf(MIND_SLIP.beat[0])} + ${glf(MIND_SLIP.beat[1])} * uMind) + seed * 13.0);
+290-    float on = step(1.0 - ${glf(MIND_SLIP.chance)} * uMind, skinHash(vec2(band + seed * 31.0, beat)));
+291-    float shift = clamp(floor((skinHash(vec2(beat + 3.0, band)) - 0.5) * (${glf(MIND_SLIP.spread[0])} + ${glf(MIND_SLIP.spread[1])} * uMind) + 0.5), -${glf(MIND_SLIP.most)}, ${glf(MIND_SLIP.most)});
+292-    wp += across * on * shift * own.w;
+293-  }
+294-  if (wp.y < vSea) wp += across * bodyWaverTexels(wp.y) * own.w; // under the sea's surface it wavers, a texel of its art either way (shaders/bodyMatter.ts)
+295-}
+296-`;
+[935] Bash: Simulate the proposed cure for the open stumps on seven bodies | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/cure.py <<'EOF'
+"""the stumps if each new corner took the part it lies nearest to in its shipped triangle, not the part of that triangle's first corner"""
+import sys; sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+import numpy as np, json
+from rd import *
+import bpy
+from mathutils.bvhtree import BVHTree
+def bary(p, a, b, c):
+    u, v, w = b - a, c - a, p - a
+    d00, d01, d11, d20, d21 = (u * u).sum(1), (u * v).sum(1), (v * v).sum(1), (w * u).sum(1), (w * v).sum(1)
+    d = np.maximum(d00 * d11 - d01 * d01, 1e-18); y = (d11 * d20 - d01 * d21) / d; z = (d00 * d21 - d01 * d20) / d
+    return np.stack([1 - y - z, y, z], 1)
+def rim(P, F, part, gone, at):
+    """open edge (m) of the standing body, corners given one by one: P
+[936] Bash: Check my test queue again | tail -30 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; free -m | sed -n 2p; date -u
+[938] -> deep_one mixed triangles: shipped 539 dressed 0 cured 979
+    head 0.00 > 6.68 > cured -0.22, armL 0.00 > 1.55 > cured 0.00, armR 0.00 > 2.17 > cured -0.04, foreL 0.00 > 1.14 > cured 0.00, foreR 0.00 > 0.82 > cured -0.04, handL 0.00 > 1.52 > cured 0.00, handR 0.00 > 0.97 > cured -0.04, thighL 0.00 > ... 02, armL 0.00 > 0.38 > cured 0.00, armR 0.00 > 0.30 > cured -0.05, legL 0.00 > 0.68 > cured -0.07, legR 0.00 > 0.86 > cured -0.10
+night_gaunt mixed triangles: shipped 718 dressed 0 cured 1179
+    neck 0.00 > 4.81 > cured -0.05, head 0.00 > 1.47 > cured -0.05, armL 0.00 > 3.88 > cured 0.00, armR 0.00 > 4.19 > cured 0.00, wingL 0.00 > 3.11 > cured 0.00, wingR 0.00 > 3.68 > cured 0.00
+innsmouth_hybrid mixed triangles: shipped 438 dressed 0 cured 683
+    chest 0.00 > 1.86 > cured 0.00, head 0.00 > 0.89 > cured 0.00, armL 0.00 > 1.04 > cured 0.00, armR 0.00 > 1.38 > cured 0.00, foreL 0.00 > 0.99 > cured 0.00, foreR 0.00 > 1.09 > cured 0.00, handL 0.00 > 0.87 > cured 0.00, handR 0.00 > 0.88 > cured 0.00, thighL 0.00 > 1.59 > cured 0.00, thighR 0.00 > 1.78 > cured 0.00, shinL 0.00 > 1.06 > cured 0.00, shinR 0.00 > 1.37 > cured 0.00, footL 0.00 > 1.59 > cured 0.00, footR 0.00 > 1.35 > cured 0.00
+[941] ->  Test Files  1 passed (1)
+=== foeBody 08:53:49
+exit 0
+      Tests  10 passed (10)
+ Test Files  1 passed (1)
+=== formViews 08:54:01
+exit 0
+      Tests  3 passed (3)
+ Test Files  1 passed (1)
+=== ghatanothoa 08:54:12
+exit 0
+      Tests  13 passed (13)
+ Test Files  1 passed (1)
+=== heldLook 08:54:22
+exit 0
+      Tests  29 passed (29)
+ Test Files  1 passed (1)
+=== highPriestBodies 08:54:30
+exit 0
+      Tests  11 passed (11)
+ Test Files  1 passed (1)
+=== hitFlashes 08:54:36
+exit 0
+      Tests  6 passed (6)
+ Test Files  1 passed (1)
+=== horrorFx 08:54:41
+exit 0
+      Tests  14 passed (14)
+ Test Files  1 passed (1)
+=== hurtShapes 08:54:49
+Mem:           16087        8342        3957          45        4196        7744
+Mon Dec 28 08:55:16 UTC 2026
+[944] assistant: The cure closes every stump in the simulation. Next: who else uses the per-vertex part, and what do the tools that photograph miss.
+[945] Bash: List every use of a vertex's part in the shaders and geometry | grep -rn "aPart\|vPart\|vCut" src --include=*.ts | cut -c1-230
+[946] Bash: Re-read the effects page tool and who waits for the sheets | sed -n 20,130p tools/fx_page.mjs | cut -c1-230; grep -n "making\|undressed\|behindVeil" tools/*.mjs tools/*.js | cut -c1-200
+[948] -> src/systems/seaBosses.ts:31:export function seaPartnerBusy(g: Game, id: Entity, target: Entity): boolean {
+src/systems/tactics.ts:26:import { seaPartnerBusy, seaStruck } from './seaBosses';
+src/systems/tactics.ts:215:  const seaWaiting = seaPartnerBusy(g, id, target);
+src/render/models/modelBatch.ts ...  + vec3(0.05, 0.0, 0.0), vec3(0.5, 0.45, 0.37), smoothstep(0.66, 0.88, vCut + grit * 0.1));
+src/render/shaders/skin.ts:437:      col = mix(col, meat * lightOn, smoothstep(0.02, 0.22, vCut));
+src/render/shaders/skinCast.ts:18:attribute float aPart;
+src/render/shaders/skinCast.ts:33:  vBody.y = skinGhost(row, aPart, vBody.y); // (a part shown or hidden of itself casts as it is drawn: render/models/modelShows.ts)
+src/render/shaders/skinCast.ts:39:  if (skinCut(row, aPart, stump)) at = stump;
+src/render/shaders/spriteFx.ts:29:varying vec4 vCut;
+src/render/shaders/spriteFx.ts:47:  float mode = vCut.z;
+src/render/shaders/spriteFx.ts:51:  vec2 n = vec2(cos(vCut.w), sin(vCut.w));
+src/render/shaders/spriteFx.ts:55:  float d = dot(n, p - vCut.xy) + jag * (vnoise(vec2(along, vFx.w * 7.0)) - 0.5) * 2.0;
+src/render/shaders/spriteFx.ts:72:    return vec3(uv, vCut.z < -0.5 ? inCell.x * inCell.y : 1.0);
+[951] ->   await page.setViewportSize({ width, height });
+  page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 400)));
+  page.on('console', (m) => { if (m.type() === 'error' && m.text().includes('Shader')) console.log(m.text().slice(0, 1400)); });
+  const ready = (timeout) => page.waitFo ... => !
+tools/menu_shots.mjs:156:    if (await page.evaluate(() => window.lab.undressed())) { // (who is on show stands in a small page till the picture made for them is in: models/modelSheet.ts)
+tools/menu_shots.mjs:157:      await page.waitForFunction(() => !window.lab.undressed(), null, { timeout: 15000 }).catch(() => console.log(`${name}: somebody's pictures did not come`));
+tools/shot_page.mjs:62:      // a page that dies as the world is made was killed for want of memory (several browsers making a world at once): once more, after a breath
+tools/menu_shots.page.js:59:  const kept = sessionStorage.getItem('lab-save'); // (made once for a run of pictures: making the world twice is a second)
+tools/menu_shots.page.js:207:  return { undressed: () => SHEETS.making > 0, bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, minim
+[955] Bash: Re-read how a finished sheet gets its lit places, and what the start waits for | sed -n 140,330p src/render/models/modelSheet.ts; sed -n 215,250p src/main.ts
+[956] Bash: Read how the shared page tool opens, draws and photographs | sed -n 82,175p tools/shot_page.mjs; sed -n 1,60p tools/player_shots.mjs | cut -c1-240; grep -n "blind\|drawn(" tools/*.mjs | cut -c1-160 | head -60
+[958] ->       glow.needsUpdate = true;
+    }
+    const kept: Kept = { target: null, name: keyOf(model, skin), size: sheet.size, texels: sheet.size[0] * sheet.size[1], worn: 0, copies: [], glow, stands: 'fetched' };
+    SHEETS.making++;
+    const pieces = inSkin(sheet.pieces, skin);
+    Promise.all(pieces.ma ... orld is made behind it
+  if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
+  await made(0.1);
+  const lights = createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
+  const world = opts.arena ? null : createWorldScene(lights);
+  const scene = world?.scene ?? createArenaScene(true);
+  let debris: { update(time: number): void } | undefined;
+  // Stream the optional physics module alongside the scene. The rest of the effects also work without WASM.
+  if (world) void import('./render/debris').then(({ createDebris }) => {
+    debris = createDebris(world, game);
+  }).catch((err) => console.warn('Debris unavailable', err));
+  scene.add(lights.halos);
+  const shafts = createLightShafts(); // 2026-12-25: the light in the air of a boss's place
+[961] -> async function open(base, { near = 2, errors = false }) {
+  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-bl ... :46:export const blind = (page, on) => page.evaluate((off) => {
+tools/shot_page.mjs:55:/** Opens the game at a new journey with the debug hooks (`?fresh` plays no wake: only a new game begun from the title does), blind, the 
+tools/shot_page.mjs:99:  await blind(page, true);
+tools/shot_page.mjs:130: * A view made ready for its picture: blind until the chunks about the eye are made and the view has eased in for `ms`, the
+tools/shot_page.mjs:131: * interface hidden, then drawn. `gain` multiplies the finished picture. Call `blind(page, true)` before the eye is moved again.
+tools/shot_page.mjs:134:  await blind(page, true);
+tools/shot_page.mjs:148:  await blind(page, false);
+tools/shot_page.mjs:149:  await drawn(page);
+tools/water_shots.mjs:14:import { blind, frameInfo, lap, openGame, PAGE_FLAGS, pageOptions, settle } from './shot_page.mjs';
+tools/water_shots.mjs:95:  await blind(page, true);
+[965] Bash: See how the other photographing tools wait before a picture | sed -n 60,140p tools/player_shots.mjs | cut -c1-260; echo ----- ; grep -n "waitForTimeout\|settle(\|drawn\|requestAnimationFrame" tools/town_shots.mjs tools/scene_shots.mjs tools/store_shots.mjs tools/hud_shots.mjs tools/boss_shots.mjs tools/mount_shots.mjs tools/moment_shots.mjs tools/fx_shots.mjs tools/shot_forms.mjs 2>/dev/null | cut -c1-220
+[966] Bash: Check how the hurt-shape test ended | sleep 60; tail -24 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; tail -40 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/t_hurtShapes.txt | cut -c1-300; date -u
+[968] -> const stage = await page.evaluate(() => {
+  const t = window.game.ecs.c.transform.get(window.game.player.id);
+  return { x: t.pos.x, y: t.pos.y, z: t.pos.z, yaw: t.yaw };
+});
+
+/** The camera round the point (x, z) at `yaw` from the figure's front, `d` metres off, looking at height `h`, the lens `fov ... 33:  const frame = () => new Promise((done) => requestAnimationFrame(done));
+tools/fx_shots.mjs:15: * lights alive at each moment. The world is stepped two ticks a drawn picture, so that what an effect sheds is shed as it is in play.
+tools/fx_shots.mjs:41:    Object.assign(looks.hub, roof ? indoors(looks[realm]) : looks[realm]); // (the arena is drawn in the hub's)
+tools/fx_shots.mjs:59:  /** One drawn picture, `n` ticks on; the flood, if asked for, held full. */
+tools/fx_shots.mjs:64:    await new Promise((done) => requestAnimationFrame(done));
+tools/fx_shots.mjs:91:  window.fxlab.skip(12); // (what the last blow left is let go of, undrawn)
+tools/fx_shots.mjs:116:  const quiet = f - now() - 40; // (a long wait is stepped undrawn: only what is shed in the last two thirds of a second is seen)
+tools/shot_forms.mjs:68:  const frame = () => new Promise((done) => requestAnimationFrame(done));
+[971] -> exit 0
+      Tests  12 passed (12)
+ Test Files  1 passed (1)
+=== starSpawn 08:56:15
+exit 0
+      Tests  7 passed (7)
+ Test Files  1 passed (1)
+=== umrAtTawil 08:56:22
+exit 0
+      Tests  17 passed (17)
+ Test Files  1 passed (1)
+=== whispererBodies 08:56:30
+exit 0
+      Tests  6 passed (6)
+ Test File ... s model was rebuilt and its bake is stale (node tools/creatures/hurt_bake.mjs albino_penguin): expected '073133aeec96724c' to be '8591baf127399d96' // Object.is equality
+
+Expected: "8591baf127399d96"
+Received: "073133aeec96724c"
+
+ ❯ tests/hurtShapes.test.ts:115:119
+    113|       const d = HURT_DATA[id];
+    114|       expect(d, `${id}: no bake (node tools/creatures/hurt_bake.mjs ${…
+    115|       expect(d.hash, `${id}: its model was rebuilt and its bake is sta…
+       |                                                                                                                       ^
+    116|       expect(d.v, `${id}: baked by an older bake (node tools/creatures…
+    117|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  08:54:50
+   Duration  34.50s (tests 88%, import 8%, transform 4%)
+
+Mon Dec 28 08:56:49 UTC 2026
+[975] Bash: See how the hurt shapes' hashes are meant to follow a dressed file | sed -n 1,34p tools/creatures/wear.py; sed -n 246,300p tools/creatures/wear.py; sed -n 60,150p tools/creatures/repaint.py; grep -rn "rehashed" tools docs --include=*.py --include=*.md --include=*.mjs | head; grep -rn "rehash\|hurt_bake" /tmp/claude-0/s/094454384426/scratchpad/work/*.py /tmp/claude-0/s/094454384426/scratchpad/work/*.sh 2>/dev/null | head
+[976] Bash: Read what holds a model to its hurt shapes | sed -n 95,135p tests/hurtShapes.test.ts; sed -n 1,60p tools/creatures/hurt_bake.mjs | cut -c1-240; ls src/data/hurt | head; head -c 600 src/data/hurt/shapes/ghoul.ts
+[978] ->   const e = spawnCreature(g, assetOwner(id), { x: 40, z: 40, yaw: 0.7 }, form === 'eldritch' || form === 'boss' ? form : undefined)!;
+  g.ecs.c.brain.delete(e);
+  const a = g.ecs.c.actor.get(e)!;
+  if (move) { startMove(a, move); a.frame = frame; }
+  return { g, e };
+}
+
+/** How far a short blade at  ... lipStage } = await server.ssrLoadModule('/src/data/modelStages.ts');
+  const { beyondOf, pastSill } = await server.ssrLoadModule('/src/render/models/modelBeyond.ts');
+  const { morphNames } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
+index.ts
+pack.ts
+policy.ts
+shape.ts
+shapes
+/** ghoul's hurt shape, baked from public/creatures/models/ghoul.s7m by tools/creatures/hurt_bake.mjs: do not edit, bake it again. */
+import type { HurtData } from '../shape';
+
+const shape: HurtData = {"id":"ghoul","v":2,"hash":"3c09a3ff6cc10e6e","height":1.87,"q":0.005,"sub":2,"gait":[0.25,2.3],"tol":0.02,"reach":2.38,"inside":0.43,"parts":["hips","chest","head","jaw","earL","earR","armL","armR","foreL","foreR","handL","handR","thighL","thighR","shinL","shinR"],"caps":[[0,0.197],[1,0.257],[1,0.203],[1,0.215],[1,0.225],[2,0.158],[2,0.161],[3,0.064],[4,0.038],[5,0.044],[6,0.105],[7,0.1],[8,0.07
+[981] -> """
+A creature given the textures the generator made for it, as they were made (the author, 2026-12-27: "Please apply the original Tripo textures to all in-game
+enemies without baking them. Instead, apply minor optimizations only where necessary, as the in-game retro filter will handle the remaining ... et("matter")}', flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('creatures', nargs='+')
+    ap.add_argument('--out')
+    ap.add_argument('--page')
+    ap.add_argument('--dry', action='store_true')
+    a = ap.parse_args()
+    for name in a.creatures:
+        repaint(name, a.out, a.dry, a.page)
+
+
+if __name__ == '__main__':
+    main()
+tools/creatures/far_pages.py:11:the morphs that move it follow. The self-hit record's digest and the hurt shape's hash are taken anew (repaint.py `rehashed`): both are measured on the
+tools/creatures/far_pages.py:34:from repaint import MODELS, rehashed  # noqa: E402
+tools/creatures/far_pages.py:175:                rehashed(name, was, now)
+tools/creatures/repaint.py:98:def rehashed(name, was, now):
+tools/creatures/repaint.py:132:        rehashed(name, was, now)
+tools/creatures/wear.py:268:        repaint.rehashed(name, was, now)
+[986] Bash: List every tool that opens a model file, and every fixed index width | grep -rln "s7m\.unpack\|unpack(open\|\.s7m'" tools --include=*.py --include=*.mjs --include=*.ts --include=*.js | sort; echo ---; grep -rn "'<u2'\|np.uint16\|Uint16Array" tools --include=*.py --include=*.mjs --include=*.js | grep -v "wear" | cut -c1-200
+[987] Bash: Check index widths in the game and who reads a figure's own skin record | grep -rn "Uint16Array\|Uint32Array" src --include=*.ts | cut -c1-200; grep -rn "skin\.own\|skin?\.own\|\.own\b" src/render/figure*.ts src/render/player*.ts src/render/models/*.ts src/render/*.ts 2>/dev/null | grep -i "skin\|figure" | cut -c1-200 | head -20
+[989] -> tools/creatures/build.py
+tools/creatures/capfit.py
+tools/creatures/far_pages.py
+tools/creatures/foley.py
+tools/creatures/formbuild.py
+tools/creatures/hurt_bake.mjs
+tools/creatures/reclip.py
+tools/creatures/repaint.py
+tools/creatures/wear.py
+tools/creatures/weigh.py
+tools/demo/assets.ts
+tools/mounts/ ... ), 'scale': scale, 'idx': blob.add(idx.astype('<u2')),
+tools/finale/bake_finale.py:91:        comp = {5126: '<f4', 5123: '<u2', 5125: '<u4', 5121: '<u1'}[a['componentType']]
+tools/mounts/glb.py:42:            dtype = {5126: '<f4', 5125: '<u4', 5123: '<u2'}[a['componentType']]
+tools/models/bake_models.py:73:CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+tools/models/boss/pack.py:71:    blob += inv.astype('<u2').tobytes()
+tools/player/bake.py:54:    b += qv.astype('<i2').tobytes() + f.astype('<u2').tobytes() + ci.astype(np.uint8).tobytes() + pal.astype('<f4').tobytes()
+tools/player/motion/decode.mjs:11:const TYPED = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+tools/people/source.py:35:            dtype = {5126: '<f4', 5125: '<u4', 5123: '<u2'}[a['componentType']]
+[992] -> src/render/boats/builtModels.ts:16:  faces: Uint16Array;
+src/render/boats/builtModels.ts:30:  const out: Faces = { points: new Float32Array(pos.array), faces: Uint16Array.from({ length: pos.count }, (_, i) => i), kind: new Uint8Array(n), both: new Uint8Arra
+src/render/displaceTess.ts:58:  u: Uint32A ... aterial: number; shape: number; cells: Uint32Array<ArrayBuffer> }[];
+src/render/nearEngine.ts:77:  faces: Uint32Array;
+src/render/nearEngine.ts:274:      const cells: Uint32Array<ArrayBuffer>[] = [];
+src/render/nearEngine.ts:279:        draws.push({ material, shape: s, cells: (cells[s] = new Uint32Array(count[s] * 2)) });
+src/render/figureSkin.ts:89:  const skin: FigureSkin = { ...rig, mesh, own: data.own };
+src/render/models/modelViews.ts:270:    risen.own(d.id, d.cid, model, def.model.skin ?? 'base', scale, LENT);
+src/render/models/modelViews.ts:378:      if (!lend(d)) risen.own(d.id, d.cid, model, recipe.skin ?? 'base', scale, HEAD);
+src/render/figureSkin.ts:89:  const skin: FigureSkin = { ...rig, mesh, own: data.own };
+src/render/wading.ts:64:        const foot = MODEL_STEPS.own.has(id) ? down.get(id) ?? null : undefined; // (undefined: a figure or a picture, by the ground it covers)
+[996] Bash: Find what a person's skin data calls its own, and who uses it | grep -n "own" src/render/figureSkin.ts src/render/figureSkinData.ts src/render/figureSheet.ts src/render/figures.ts src/render/playerFigure*.ts src/render/figure*.ts 2>/dev/null | cut -c1-220 | sort -u | head -40; grep -rn "\bown\b *[\[:]" src/render/figureSkinData.ts | head
+[997] Bash: List every place that reads a person's or a creature's file | grep -rn "loadFigure\|figureModel(\|figureSkinData\|parseModel(" src --include=*.ts | cut -c1-190 | head -40
+[999] -> src/render/figureBlink.ts:2: * A person's blink (round 83; render only, pure): once in every few seconds, at an instant of its own for each person, the eyes
+src/render/figureBlink.ts:4: * It is a function of the time and the person alone, so it needs no clock of its own and two people never blink to ... nt8Array;
+src/render/figureSkin.ts:4: * by one: what a hand holds, the holstered grip, the eyes and the flame stay parts of their own), carries each into the figure's own frame
+src/render/figureSkin.ts:6: * a share of its neighbour (figureJoints.ts), and makes one mesh of them in one material: the parts' own, with `figure` set, whose vertex
+src/render/figureSkin.ts:81:  geo.setAttribute('color', new THREE.BufferAttribute(data.color.slice(), 3)); // (its own: the companion's tint and the tall man's hues are written into it)
+src/render/figureSkin.ts:89:  const skin: FigureSkin = { ...rig, mesh, own: data.own };
+src/render/figureSkinData.ts:103:      own.push(b);
+src/render/figureSkinData.ts:107:  return { position: f(all.position), normal: f(all.normal), color: f(all.color), uv: f(all.uv), index: f(index), weight: f(weight), own: Uint8Array.from(own) };
+grep: Unmatched [, [^, [:, [., or [=
+[1002] -> src/ui/mountGallery.ts:12:import { loadFigureModels } from '../render/figureModels';
+src/ui/mountGallery.ts:57:  await Promise.all([loadFigureModels(['investigator']), loadMountModels(), loadFireBook()]); // the driver, and the flames in the lamps, as the game has them
+src/render/figureSwing.ts:9: * ... el(buffer: ArrayBuffer): CreatureModel {
+src/render/figureSkin.ts:10: * The cutting and the weighing are figureSkinData.ts's, kept by what they were made of: the second figure of a kind costs a copy of its colours.
+src/render/figureSkin.ts:20:import { buildSkinData, keptSkin, skinKey, type SkinPart } from './figureSkinData';
+src/render/mountModels.ts:49:      const model = checked(id, parseModel(await response.arrayBuffer()));
+src/render/figureModels.ts:43:export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
+src/render/figureModels.ts:50:        const model = parseModel(await response.arrayBuffer());
+src/main.ts:114:import { loadFigureModels } from './render/figureModels';
+src/main.ts:274:  await Promise.all([loadModels(), loadFlora(), loadFigureModels(), loadMountModels(__DEMO__ ? ['horse', 'wagon'] : undefined), loadFireBook(), MODELS.on ? loadCreatureModels
+[1006] Bash: Find readers of a figure's own parts, and check the tests | grep -rnE "\.own\b" src/render/*.ts src/ui/*.ts tests/*.ts | grep -vE "MODEL_STEPS|risen\.own|h\.own|data\.own" | cut -c1-200 | head -20; tail -40 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; date -u
+[1008] -> src/render/attackLook.ts:162:    look = { ...own, line, accent: line, core: mixRgb(line, [1, 1, 1], 0.7), ember: scaleRgb(mixRgb(line, BASE.charcoal, 0.4), 0.5) };
+src/render/bodyFire.ts:61:    const [side, front] = [f.side * breadth * 0.5, f.front * (0.08 + 0.06 * f.own) * breadth];
+src/render/body ... .cells) letGo(e, e.next.cells);
+exit 0
+      Tests  13 passed (13)
+ Test Files  1 passed (1)
+=== zannWindow 08:56:45
+exit 0
+      Tests  12 passed (12)
+ Test Files  1 passed (1)
+=== zkaubaBodies 08:56:47
+exit 0
+      Tests  9 passed (9)
+ Test Files  1 passed (1)
+=== modelOwnAssets 08:56:55
+exit 0
+      Tests  8 passed (8)
+ Test Files  1 passed (1)
+=== webModels 08:57:01
+exit 0
+      Tests  2 passed (2)
+ Test Files  1 passed (1)
+=== modelSolids 08:57:02
+exit 0
+      Tests  1 passed (1)
+ Test Files  1 passed (1)
+=== modelTwins 08:57:04
+exit 0
+      Tests  2 passed (2)
+ Test Files  1 passed (1)
+=== modelShows 08:57:07
+exit 0
+      Tests  6 passed (6)
+ Test Files  1 passed (1)
+=== modelRaised 08:57:09
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelDrape 08:57:11
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelHusk 08:57:13
+Mon Dec 28 08:57:20 UTC 2026
+[1012] Bash: See whether a test or a doc holds a creature to its original pictures | grep -rln "\.sheet\b\|textures/\|modelSheet" tests | head -20; grep -n "wear" CLAUDE.md docs/TOOLS.md docs/MAP.md docs/CREATURE_MODELS.md | cut -c1-260 | head -20; grep -n "s7m.pack\|MODELS\b\|def main\|redo\|'sheet'" tools/creatures/build.py | head -40
+[1013] Bash: Look at what the tests ask of a sheet and how the build writes a model | grep -n "sheet" tests/figureModels.test.ts tests/modelOwnAssets.test.ts tests/modelWhole.test.ts tests/modelFarPages.test.ts tests/spriteTone.test.ts tests/modelTone.test.ts 2>/dev/null | cut -c1-220; sed -n 100,175p tools/creatures/build.py | cut -c1-200
+[1015] -> CLAUDE.md:77:- **A model from Tripo wears Tripo's own textures** (2026-12-24, 2026-12-27): not baked, not painted over, their highlights left in, the parts of one
+docs/MAP.md:8:- `src/systems`: the simulation, no Three.js. `game.ts` builds the world and fixes the system order; `components` (+ `overw ... n asked (`--redo`) or missing. `--grey` bakes the block-out: the
+40:# the game, docs/CREATURE_MODELS.md "What a full Blender adds"). `--alt unwrap=smart66,pack=skyline` is the first ghoul's way.
+187:def main():
+191:    ap.add_argument('--redo', default='', help='stages to make again: mesh,paint,clips (or all)')
+203:    redo = set(a.redo.split(',')) if a.redo else set()
+204:    if 'all' in redo:
+205:        redo = {'mesh', 'paint', 'clips'}
+210:        a.redo_set = redo
+214:    if 'mesh' in redo or not os.path.exists(os.path.join(work, 'mesh.npz')):
+220:        redo.add('paint')
+234:    # anchors and capsules): a body built off its middle, brought where a blade from its front can meet it (docs/CREATURE_MODELS.md §8)
+303:        pages = paint.pages(mod, sk, lods, work, redo='paint' in redo)
+319:    clips = keykit.bake(mod, sk, work, redo='clips' in redo)
+355:    data = s7m.pack(meta, blob)
+[1018] ->     for i, (name, bones) in enumerate(mod.PARTS.items()):
+        part_of_bone[[sk.index(b) for b in bones]] = i
+    lods = []
+    for level, target in enumerate(mod.TRIS):
+        if level == 0:
+            p, tris, cuv = P, T, corner_uv
+            fix, two = fixed, np.concatenate(blend_of)
+       ... 
+def _blend(sk, e):
+    """A hand-made piece's points that ride two bones (drape.py's `blend`): (bone, weight) twice a point, or -1 where it rides one."""
+    out = np.full((len(e['points']), 2, 2), -1.0)
+    for i, b in enumerate(e.get('blend') or []):
+        if len(b) == 2:
+            out[i] = [(sk.index(b[0][0]), b[0][1]), (sk.index(b[1][0]), b[1][1])]
+    return out
+
+
+def load_mesh(work):
+    d = np.load(os.path.join(work, 'mesh.npz'))
+    return [{k: d[f'{k}{i}'] for k in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'part', 'tris')} for i in range(int(d['levels']))]
+
+
+def grey_page(size=16):
+    return np.array([[150, 150, 146, 0]], np.uint8), np.zeros((size, size), np.uint8)
+
+
+def borrows(mod, clips):
+    """The moves that play another move's clip, as the creature declares them: every move of the game is keyed or named, and none is both."""
+    table = dict(getattr(mod, 'BORROWS', {}))
+[1022] Bash: Find every tool that opens the shipped creature models | grep -rn "creatures/models\|'models')\|MODELS\b" tools --include=*.py --include=*.mjs --include=*.ts --include=*.js | grep -v "^tools/creatures/wear" | cut -c1-210 | head -50
+[1023] Bash: Check the capsule fitter and the form builder on a dressed file | sed -n 1,60p tools/creatures/capfit.py | cut -c1-220; grep -n "unpack\|MODELS\|pages\|lods" tools/creatures/formbuild.py | head -30
+[1025] -> """
+Where a creature's capsules come from (2026-12-11): the parts' capsules build.py writes in the model (`capsules`, what is struck and what
+strikes), and a capsule for each bone that has none of them (a chain's bones mostly: a tail, ropes, locks made as pieces by hand, with no
+clay of their own),  ... y were read: the clay, the last build's meta, the shipped model."""
+    try:
+        return capsules(mod, sk, mod.clay()), 'clay'
+    except (SystemExit, Exception):  # (a Tripo body not here: its clay is fitted to it)
+        pass
+    meta, where = None, None
+    if work and os.path.exists(os.path.join(work, 'meta.json')):
+        meta, where = json.load(open(os.path.join(work, 'meta.json'))), 'the last build'
+    else:
+        meta, _ = _shipped(mod)
+2:build.py for the bodiless (`PLAN = 'form'`, docs/CREATURE_MODELS.md "The formats"): a skeleton, its clips and markers as any model's,
+44:        'lods': [],
+51:        meta['pages'] = [s7m.page_block(blob, 'grey', palette, texels)]
+57:        meta['pages'] = [s7m.page_block(blob, 'base', palette, texels)]
+79:    json.dump({k: v for k, v in meta.items() if k not in ('pages', 'clips')}, open(os.path.join(work, 'meta.json'), 'w'), indent=1)
+[1028] -> tools/creatures/biped_gait.py:2:How an upright plantigrade biped's feet go (docs/CREATURE_MODELS.md §8, §12: "feet slide under 2 cm and sink under 1 cm"): a foot
+tools/creatures/hurt_bake.mjs:4: * public/creatures/models/<id>.s7m, each part's capsules as every clip poses them, in the body's own fram ... 000)  # four members and twenty organs on them: more than a man's five thousand, which are a floor (docs/CREATURE_MODELS.md)
+tools/creatures/creatures/beast_in_the_cave.py:24:TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget (docs/CREATURE_MODELS.md, Triangles)
+tools/creatures/creatures/gug.py:32:TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget (docs/CREATURE_MODELS.md, Triangles)
+tools/creatures/creatures/yig_wingbeat.py:3:CREATURE_MODELS.md §8). Laid as a layer over each clip, after its own keys, and timed by the clip's own marks: the wings breathe half
+tools/creatures/creatures/brown_jenkin.py:26:TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
+tools/creatures/creatures/brown_jenkin.py:28:PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
+[1032] Bash: List the callers of the model reader in the Python tools, and check the tests | grep -rn "s7m\.lod\|s7m\.unpack\|unpack(" tools --include=*.py | cut -c1-200; tail -16 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; date -u; free -m | sed -n 2p
+[1033] Bash: See what the docs tell a reader to run on a creature's file | grep -n "wear.py\|dress.py\|repaint.py\|far_pages.py\|reclip.py\|build.py" docs/TOOLS.md docs/CREATURE_MODELS.md docs/ASSETS.md docs/FIGURE_MODELS.md | cut -c1-330 | head -30
+[1035] -> tools/creatures/s7m.py:123:def unpack(data: bytes):
+tools/creatures/s7m.py:125:    version, length = struct.unpack('<II', data[4:12])
+tools/creatures/capfit.py:8:shipped model; its skin from build/<id>/mesh.npz or the shipped model's first level of detail (s7m.lod).
+tools/creatures/capfit.py:47:     ... ead(8))
+tools/models/bake_models.py:63:    magic, ver, length = struct.unpack('<III', b[:12])
+tools/models/bake_models.py:66:        cl, ct = struct.unpack('<II', b[off:off + 8])
+tools/player/body/dressed.py:266:    meta, blob = s7m.unpack(was)
+tools/people/source.py:25:            length, kind = struct.unpack('<II', f.read(8))
+tools/people/dress.py:72:    meta, blob = s7m.unpack(was)
+tools/people/hands.py:62:        lod = s7m.lod(meta,data,level)
+exit 0
+      Tests  5 passed (5)
+ Test Files  1 passed (1)
+=== modelHusk 08:57:13
+exit 0
+      Tests  2 passed (2)
+ Test Files  1 passed (1)
+=== spriteTone 08:57:21
+exit 0
+      Tests  14 passed (14)
+ Test Files  1 passed (1)
+=== creatureMatter 08:57:28
+exit 0
+      Tests  3 passed (3)
+ Test Files  1 passed (1)
+=== figureModels 08:57:35
+Mon Dec 28 08:57:41 UTC 2026
+Mem:           16087       10778        1342          45        4384        5309
+[1038] -> docs/TOOLS.md:28:  capsules through every clip) into `src/data/hurt/shapes/<id>.ts`; rerun after every `build.py` of that creature (`npm run check`
+docs/TOOLS.md:30:- `python3 -I tools/creatures/repaint.py <id> [more] [--out dir] [--page out.png] [--dry]` (2026-12-24): paints a shipped creature mode ... ay costs.** Everything that won is Blender's own or numpy, run by `build.py` from this repository, and is in
+docs/CREATURE_MODELS.md:1521:module, the mesh tools and the `--alt` it was made with; the Blender it was made by). `build.py` then paints, keys and bakes
+docs/CREATURE_MODELS.md:1554:1. **The charts' unwrap is the build's default** (`WAYS` in `build.py`: `unwrap=charts`, `pack=blender`; the first ghoul's way
+docs/CREATURE_MODELS.md:1576:`Blender -b --factory-startup --python-exit-code 1 --python tools/creatures/in_blender.py -- tools/creatures/build.py ghoul
+docs/CREATURE_MODELS.md:1950:**Proof**: `build.py` writes 541,344 bytes (8,650 triangles over three levels, 33 bones, 18 clips, one 256 px page, 54 texels to the
+docs/FIGURE_MODELS.md:75:The investigator is not made here: `tools/player/body/build.py` builds him from the same kind of export ([PLAYER.md](PLAYER.md), “The body”).
+[1043] Bash: See how the weight tool measures a body from its mesh | sed -n 150,330p tools/creatures/weigh.py | cut -c1-210
+[1044] Bash: Read again how the clip tool and the self-hit pass read a mesh | sed -n 36,130p tools/creatures/reclip.py | cut -c1-210; grep -n "part'\]\|\['part\|bw'\]\|bi'\]" tools/creatures/selfhit.py tools/creatures/selfhit*.py | cut -c1-200 | head -30
+[1046] ->         if k in move:
+            return (*move[k]['window'], k)
+    for k in ('volley', 'marks', 'wave', 'cloud', 'pool', 'shot'):
+        if k in move:
+            return move[k]['frame'], move[k]['frame'] + 1, k
+    return None
+
+
+def shipped_at(name, base=None):
+    """A shipped model as it lies  ... urning(move):
+    """Whether a blow goes on moving through its active frames (a sweep, a charge, a beam), and is not a fall that ends as it lands."""
+    a, b, kind = strike(move)
+    return b - a > 1 and (kind != 'hit' or 45 < abs(move['hit']['arc'][0] - move['hit']['arc'][1]) < 360)  # (all the way round it is a landing)
+
+
+def lands(body, points, move):
+    """The frame of a clip its blow truly lands on. Its maker often had the strike begin a few frames before the weight was down; a fall given
+    its time would make those a long while, so it is the end of that fall that is laid on the game's strike."""
+    a, b, kind = strike(move)
+    if turning(move) or (b - a > 8 and 'motion' in move):  # (nor does a charge land)
+        return a
+    slow, most = held(body, points) > 1.0, b - 1 if kind == 'hit' else min(a + 8, move['frames'] - 1)
+    if not slow[a - 1:a + 1].any():
+        return a
+[1049] -> def path_of(mod):
+    return os.path.join(capfit.MODELS, f'{mod.ID}.s7m')
+
+
+def load(name):
+    """The module, its skeleton, and the shipped model it is held to: (mod, sk, meta, blob, lod)."""
+    path = os.path.join(capfit.MODELS, f'{name}.s7m')
+    meta, blob = s7m.unpack(open(path, 'rb').read())
+ ...         print('  WARN', line, flush=True)
+        row = {'name': c.name, 'frames': c.frames, 'loop': c.loop, 'stride': c.stride, 'markers': c.markers, 'rot': rot, 'pos': pos}
+tools/creatures/selfhit.py:86:        self.bi = np.asarray(lod['bi'])[first].astype(int)
+tools/creatures/selfhit.py:87:        self.bw = np.asarray(lod['bw'], float)[first]
+tools/creatures/selfhit.py:88:        self.part = np.asarray(lod['part'])[first].astype(int)
+tools/creatures/selfhit.py:308:    part, tris = np.asarray(lod['part']), np.asarray(lod['tris'])
+tools/creatures/selfhit.py:86:        self.bi = np.asarray(lod['bi'])[first].astype(int)
+tools/creatures/selfhit.py:87:        self.bw = np.asarray(lod['bw'], float)[first]
+tools/creatures/selfhit.py:88:        self.part = np.asarray(lod['part'])[first].astype(int)
+tools/creatures/selfhit.py:308:    part, tris = np.asarray(lod['part']), np.asarray(lod['tris'])
+[1053] Bash: Compare the weight tool's bulk by bone, shipped against dressed | grep -n "^def masses" -A32 tools/creatures/weigh.py | cut -c1-200; cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/bulk.py <<'EOF'
+"""a body's bulk by bone, as tools/creatures/weigh.py measures it, shipped against dressed"""
+import sys; sys.path[:0] = ['/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts', '/home/user/Seventy_Steps/tools/creatures']
+import numpy as np
+from rd import *
+import s7m, weigh
+worst = []
+for id in sorted(f[:-4] for f in os.listdir(BARE) if f.endswith('.s7m')):
+    try:
+        out = []
+        for d in (BARE, WORN):
+            meta, blob = s7m.unpack(open(f'{d}/{id}.s7m', 'rb').read()); out.append((meta, weigh.masses(meta, s7m.lod(meta, blob, 0))))
+        if 'sheet' not in out[1][0]: continue
+        (a, ca), (b, cb) = out[0][1], out[1][1]
+        big = a > .02
+  
+[1055] -> 70:def masses(meta, lod):
+71-    """Each bone's share of the body's bulk, and where that bulk's middle is at rest: from the skin that rides it (the volume its
+72-    triangles close about their own middle; a sheet of skin, which closes none, by its area and a hide's thickness)."""
+73-    pos, tris = ...  - ax * bx - ay * by - az * bz], -1)
+96-
+97-
+98-def turn(q, v):
+99-    u, w = q[..., :3], q[..., 3:]
+100-    v = np.broadcast_to(v, u.shape)
+101-    t = 2 * np.cross(u, v)
+102-    return v + w * t + np.cross(u, t)
+algol_light_being IndexError('list index out of range')
+colour_out_of_space IndexError('list index out of range')
+moon_bog_wraith IndexError('list index out of range')
+voice_in_the_tomb IndexError('list index out of range')
+95 bodies; largest change of a bone's share of the bulk, of a bone's middle against its height: [('shoggoth', 0.0072, 0.0252), ('azathoth', 0.0062, 0.0188), ('winged_hybrid', 0.0038, 0.0067), ('shoggoth_boss', 0.0037, 0.0223), ('cats_of_ulthar', 0.0037, 0.0083), ('kn_yan_dweller', 0.0035, 0.0048)]
+by middle: [('shoggoth', 0.0252), ('shoggoth_boss', 0.0223), ('nyarlathotep', 0.0203), ('daemon_pipers', 0.0197), ('azathoth', 0.0188), ('cats_of_ulthar', 0.0083)]
+[1060] Bash: Read the final tally of my tests and find any model test I missed | tail -12 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; grep -c "^exit 0" /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; grep -n "^exit [^0]" /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt; grep "^===" /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt | wc -l; cd /home/user/Seventy_Steps && ls tests/*.test.ts | wc -l; grep -rln "parseModel\|creatureModel(\|loadCreatureModels\|modelOf(\|creatures/models" tests/*.test.ts | xargs -n1 basename | sed 's/.test.ts//' | sort > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/readers_tests.txt; grep "^===" /tmp/claude-0/s/094454384426/scratchpad/agents/readers/tests.txt | awk '{print $2}' | sort > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/ran.txt; comm -23 /tmp/claude-0/s/094454384426/scratc
+[1061] Bash: List tests in subfolders and helpers that read models | ls tests | grep -v test.ts | head; ls tests/demo tests/audit 2>/dev/null | head -40; grep -rln "parseModel\|creatures/models\|loadCreatureModels" tests tools/demo | head -80 | tr '\n' ' '
+[1063] -> exit 0
+      Tests  3 passed (3)
+ Test Files  1 passed (1)
+=== figureModels 08:57:35
+exit 0
+      Tests  72 passed (72)
+ Test Files  1 passed (1)
+=== mountModels 08:58:06
+exit 0
+      Tests  15 passed (15)
+ Test Files  1 passed (1)
+DONE 08:58:25
+60
+146:exit 1
+61
+814
+attacks bossStand brain colossusFur creatures directionalSprites foeAfar foeChoice foeDistance foesStrike hunt modelCrowd redrawnBodyHeights swarmBlows variantSwap warned
+[1066] -> airAudit.ts
+armRange.ts
+balanceModel.ts
+balanceTable.ts
+bandAudit.ts
+bandRuns.ts
+bands.ts
+barrowSoup.ts
+blowIn.ts
+bossFxHelpers.ts
+tests/demo:
+art.test.ts
+plates.test.ts
+story.test.ts
+world.test.ts
+tests/restSounds.test.ts tests/motherHydra.test.ts tests/modelGore.test.ts tests/highPriestBodies.test ... otHeights.test.ts tests/modelTreatments.test.ts tests/nyarlathotepBodies.test.ts tests/creatureModels.test.ts tests/modelTurnSteps.test.ts tests/swarmBlows.test.ts tests/modelActs.test.ts tests/modelFarPages.test.ts tests/modelDrapeBuilt.test.ts tests/modelMorphs.test.ts tests/creatureSteps.test.ts tests/starSpawn.test.ts tests/foeBody.test.ts tests/colossusPhase.test.ts tests/modelTone.test.ts tests/heldLook.test.ts tests/otherMoments.test.ts tests/hurtShapes.test.ts tests/colossusFur.test.ts tests/cinemaPhase.test.ts tests/modelCrowd.test.ts tests/demo/art.test.ts tests/modelRemains.test.ts tests/landings.test.ts tests/creatureFoley.test.ts tests/umrAtTawil.test.ts tests/whispererBodies.test.ts tests/darkDancers.test.ts tests/bossWeight.test.ts tests/beastEye.test.ts tests/modelSwarm.test.ts tests/modelSwing.test.ts tests/modelTrack.test.ts tests/zannWindow.test.ts tools/demo/assets.ts
+[1070] Bash: Run the remaining model tests on the dressed files in my copy | free -m | sed -n 2p; cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy && for t in modelCrowd redrawnBodyHeights swarmBlows variantSwap; do echo "=== $t"; timeout 400 nice -n 12 npx vitest run --maxWorkers=1 tests/$t.test.ts 2>&1 | tail -30 | grep -E "Tests|Test Files|FAIL|Error" | cut -c1-300; done; sed -n 1,60p vitest.config.ts 2>/dev/null | head -60; grep -n "check:demo\|\"check\"" package.json
+[1072] -> Mem:           16087        7128        5837         116        3608        8958
+=== modelCrowd
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+=== redrawnBodyHeights
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+=== swarmBlows
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+=== varian ... --mode demo` runs the demo's own tests (tests/demo) over the demo's build of the sources: __DEMO__ true and the rest of the game pruned out
+// (tools/demo, docs/DEMO_BUILD.md). Every other mode has __DEMO__ false: the sources whole.
+export default defineConfig(({ mode }) => ({
+  define: { __DEMO__: JSON.stringify(mode === 'demo') },
+  plugins: mode === 'demo' ? [demoStrip(), restStub()] : [],
+  test: {
+    testTimeout: TIMEOUT,
+    ...(mode === 'demo'
+      ? { include: ['tests/demo/**/*.test.ts'] }
+      : mode === 'audit'
+        ? { include: AUDITS }
+        : mode === 'all'
+          ? { exclude: [...configDefaults.exclude, ...WORKTREES, 'tests/demo/**'] }
+13:    "check": "tsc --noEmit && tsc -p tsconfig.shell.json && vitest run",
+16:    "check:demo": "tsc --noEmit && tsc -p tsconfig.shell.json && vitest run --mode demo && vitest run tests/demoLeak.test.ts tests/demoContent.test.ts",
+[1075] Bash: See whether the demo's own tests notice the missing pictures | free -m | sed -n 2p; cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy && (timeout 500 nice -n 12 npx vitest run --maxWorkers=1 --mode demo tests/demo/art.test.ts 2>&1 | tail -30 | cut -c1-300); (timeout 500 nice -n 12 npx vitest run --maxWorkers=1 tests/demoLeak.test.ts tests/demoContent.test.ts 2>&1 | tail -20 | cut -c1-300)
+[1076] Bash: Re-read the demo's list of files at today's state | sed -n 60,135p tools/demo/assets.ts; sed -n 1,30p tools/demo/smoke.mjs; sed -n 30,60p tools/demo/smoke.mjs; git status --short | head; git log --oneline -3
+[1078] -> Mem:           16087        8770        3605          34        4116        7316
+
+ RUN  v5.1.2 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  09:03:03
+   Duration  1.15s (transform 56%, tests 24%, import 19%, worker 1%)
+
+
+ RUN  v5.1.2 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy
+
+
+ Test Files  2 passed (2)
+      Tests  26 passed (26)
+   Start at  09:03:06
+   Duration  88.21s (tests 98%, import 1%, transform 1%)
+[1081] -> /** The creature art the demo's own atlases hold, under tools/demo/art (tools/demo/pack_art.py). */
+export const ART_ROOT = 'tools/demo/art';
+
+/** Where the creatures' baked models are, under public/ and under a build's root. */
+const MODELS = 'creatures/models';
+
+/** What the demo ships: its files  ... 
+  if (!sized) problems.push('no drawn canvas: the world did not appear');
+  await page.keyboard.down('w');
+  await page.waitForTimeout(2000);
+  await page.keyboard.up('w');
+  await page.waitForTimeout(1000);
+} finally {
+  await browser.close();
+  server.close();
+}
+
+if (problems.length) {
+ M tools/creatures/creatures/bokrug_wear.py
+ M tools/creatures/creatures/hypnos_paint.py
+ M tools/creatures/creatures/hypnos_wear.py
+ M tools/creatures/creatures/innsmouth_hybrid.py
+ M tools/creatures/creatures/innsmouth_hybrid_paint.py
+ M tools/creatures/wear.py
+ M tools/creatures/wear_bodies.py
+ M tools/creatures/wear_lit.py
+ M tools/creatures/wear_paint.py
+ M tools/creatures/wear_sheet.py
+0bce882b The investigator wears his own picture, and the slivers of the cuts are gone
+2975bf8c The Elder Thing is built from the best parts of both its originals
+2bba8b1b The townspeople wear their original pictures
+[1085] Bash: See the other reviewers' folders and what has been dressed since | ls -la /tmp/claude-0/s/094454384426/scratchpad/agents; cd /home/user/Seventy_Steps && git diff --stat; ls -la --time-style=full-iso /tmp/claude-0/s/094454384426/scratchpad/worn | awk '$7>"08:52"{print substr($7,1,8),$9}' | grep -v "^06\|^07" | sort | tail -20; ls /tmp/claude-0/s/094454384426/scratchpad/work/q.txt && head -3 /tmp/claude-0/s/094454384426/scratchpad/work/q.txt
+[1087] -> total 24
+drwxr-xr-x  6 root root 4096 Dec 28 08:27 .
+drwx------ 23 root root 4096 Dec 28 08:45 ..
+drwxr-xr-x  5 root root 4096 Dec 28 09:04 looks
+drwxr-xr-x  8 root root 4096 Dec 28 09:02 readers
+drwxr-xr-x 15 root root 4096 Dec 28 09:04 ship
+drwxr-xr-x  3 root root 4096 Dec 28 09:04 store
+ tools/cr ... ++++++++++++++++-----
+ tools/creatures/wear_bodies.py                     |  5 +-
+ tools/creatures/wear_lit.py                        | 32 +++++++----
+ tools/creatures/wear_paint.py                      | 13 ++++-
+ tools/creatures/wear_sheet.py                      | 13 +++--
+ 10 files changed, 141 insertions(+), 52 deletions(-)
+08:52:25 wilbur_whateley.s7m
+08:53:57 yithian.s7m
+08:56:02 ephraim_waite.s7m
+08:58:05 child_of_yig.s7m
+08:58:12 brown_jenkin.s7m
+08:58:23 being_from_beyond.s7m
+08:58:37 formless_spawn.s7m
+08:58:41 haunter_of_the_dark.s7m
+08:58:53 hypnos.s7m
+08:58:59 bokrug.s7m
+08:59:02 the_unnamable.s7m
+08:59:33 shunned_house_entity.s7m
+09:00:18 .
+09:00:18 rat_swarm.s7m
+09:01:36 deep_one_eldritch.s7m
+09:02:11 ghoul.s7m
+09:04:34 innsmouth_hybrid.s7m
+19:22:35 cats_of_ulthar.s7m
+22:49:37 zkauba.s7m
+/tmp/claude-0/s/094454384426/scratchpad/work/q.txt
+zann_window_thing
+gug
+mother_hydra
+[1090] assistant: New dressed files have appeared for creatures that had no generator picture (swarms, soft bodies, veils). My earlier "sound" verdicts for those assumed undressed bodies, so I need to check them now.
+[1091] Bash: Copy the newest files into my folder and list what each wears | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers && for f in /tmp/claude-0/s/094454384426/scratchpad/worn/*.s7m; do b=$(basename $f); cmp -s "$f" "copy/public/creatures/models/$b" || { cmp -s "$f" "new/$b" || cp "$f" new/; }; done; ls new; python3 -I - <<'EOF'
+import sys, os
+sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+R='/tmp/claude-0/s/094454384426/scratchpad/agents/readers/'
+os.environ['WORN_DIR'] = R+'new'
+import rd
+for f in sorted(os.listdir(R+'new')):
+    id = f[:-4]; m = rd.worn(id); s = m.meta.get('sheet')
+    if not s: print(id, 'NO SHEET'); continue
+    print(id, 'plan', m.meta.get('plan'), 'size', s['size'], 'grain', s.get('grain'), 'from', s.get('from'), 'pieces', [(p['texture'], p['size'], p.get('skins')) for p in s['pieces']], 'patches', len(s.get('patches', []))
+[1092] Bash: Read the newest changes of the dressing tools | git diff -- tools/creatures/wear.py tools/creatures/wear_bodies.py tools/creatures/wear_paint.py tools/creatures/wear_lit.py tools/creatures/creatures/hypnos_wear.py tools/creatures/creatures/hypnos_paint.py | grep "^[+-]" | cut -c1-260
+[1094] -> being_from_beyond.s7m
+bokrug.s7m
+brown_jenkin.s7m
+child_of_yig.s7m
+deep_one_eldritch.s7m
+ephraim_waite.s7m
+formless_spawn.s7m
+ghoul.s7m
+haunter_of_the_dark.s7m
+hypnos.s7m
+innsmouth_hybrid.s7m
+other_gods.s7m
+rat_swarm.s7m
+shunned_house_entity.s7m
+the_unnamable.s7m
+wilbur_whateley.s7m
+yithian.s7m
+bein ... ize [2048, 2048] grain [1024, 1024] from None pieces [('shunned_house_entity_painted', [2048, 2048], None)] patches 0 glows 1 skins {'base': [0]} tris [11958, 6000, 3000] keys ['form']
+the_unnamable plan soft size [2048, 2048] grain [1024, 1024] from None pieces [('the_unnamable_painted', [2048, 2048], None)] patches 0 glows 0 skins {'base': [0]} tris [12000, 6000, 2800] keys []
+wilbur_whateley plan jointed size [3840, 2096] grain [1008, 550] from None pieces [('wilbur_whateley', [2048, 2048], None), ('wilbur_whateley_laid', [1792, 2096], None)] patches 73 glows 0 skins {'base': [0]} tris [31771, 14005, 6733] keys ['drapes', 'hides']
+yithian plan soft size [2048, 2952] grain [472, 681] from None pieces [('yithian_cone', [2048, 2048], None), ('yithian_head2_768', [768, 768], None), ('yithian_laid', [1280, 904], None)] patches 2 glows 4 skins {'base': [0]} tris [39937, 13312, 5200] keys []
+[1097] -> --- a/tools/creatures/creatures/hypnos_paint.py
++++ b/tools/creatures/creatures/hypnos_paint.py
+-SNOW = np.array([0.59, 0.59, 0.585])  # the whitened hair, no paler for the same reason
++SNOW = np.array([1.0, 1.0, 0.99])  # the whitened hair, "snow-white"
+-    (0.130, 0.513, 0.052, 0.012, 0.34), (0.1 ... a/tools/creatures/wear_paint.py
++++ b/tools/creatures/wear_paint.py
+-def lit(meta, blob, lod, skin):
+-    """The shipped triangles with anything lit of itself on the page of `skin`, and those about them."""
+-    glow, out = glow_of(meta, blob, skin), np.zeros(len(lod['tris']), bool)
++def glow_anew(mod, sk, lod, skin, size):
++    """The same as its painter has it now, on a page of `size`: for a model whose eyes have been set right since its page was made (wear.py, `moved`)."""
++    surf = Surface(lod, size)
++    painter = mod if hasattr(mod, 'paint') else importlib.import_module(f'{mod.ID}_paint')
++    return np.clip(np.round(painter.paint(surf, paint.Kit(mod.ID, surf), skin, mod, sk)[1] * 255), 0, 255).astype(np.uint8)
++
++
++def lit(glow, lod):
++    """The shipped triangles with anything lit of itself on a page's `glow`, and those about them."""
++    out = np.zeros(len(lod['tris']), bool)
+[1102] Bash: Read the new writer for creatures built in code | cat tools/creatures/wear_plain.py
+[1103] Bash: Compare the code-built creatures' new files with the shipped ones | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts && WORN_DIR=../new nice -n 12 node compare.mjs | grep -E "being_from|brown_jenkin|child_of|formless|haunter|rat_swarm|shunned|unnamable|ephraim|hypnos|innsmouth|deep_one_eld|ghoul|bokrug" | cut -c1-1100
+[1105] -> """
+A creature that was never a generator's (tools/creatures/wear.py): its body was built in code, a brood of rattlers, a slime, a swarm of rats, and there is
+no picture of it. It keeps its mesh and its unwrap; its own painter (creatures/<id>_paint.py) paints its page again as fine as the originals  ... , its levels as they were, what it has to the metre). `old`: the texels its page had to the metre."""
+    page = meta['pages'][0]['size']
+    side = side_of(page, old, meta['height'])
+    pieces, lights = [], {}
+    for skin in skins:
+        rgb, lights[skin] = drawn(mod, sk, lods[0], side, skin)
+        texture = f'{name}_painted' + ('' if skin == skins[0] else f'_{skin}')
+        Image.fromarray(rgb).save(os.path.join(TEXTURES, f'{texture}.jpg'), quality=95, subsampling=0, optimize=True)
+        pieces.append({'texture': texture, 'at': [0, 0], 'size': [side, side], **({} if skin == skins[0] else {'skins': [skin]})})
+    sheet = Sheet((side, side), pieces)
+    for skin, lit in lights.items():
+        if lit.any():
+            sheet.glow(lit, {} if len(skins) == 1 else {'skins': [skin]})
+    return sheet, [(lod, morphs_of(meta, blob, k)) for k, lod in enumerate(lods)], old * side / page
+[1108] -> being_from_beyond: 1778v3200t>1778v3200t 1096v1900t>1096v1900t 607v1000t>607v1000t pages base256 > base256 sheet 2048,2048 | meta.selfHit {"version":1,"depth":0.015,"worst":0,"faults":[],"digest":"0 -> {"version":1,"depth":0.015,"worst":0,"faults":[],"digest":"a; meta.matter undefined -> [0.049,0.05 ... s -> {"version":1,"depth":0.015,"worst":0.0009,"faults":[],"diges; meta.matter undefined -> [0.174,0.14,0.141]
+shunned_house_entity: 7389v11958t>7389v11958t 4130v6000t>4130v6000t 2322v3000t>2322v3000t pages base1024,veils256 > base256,veils256 sheet 2048,2048 | meta.matter [0.648,0.662,0.66] -> [0.648,0.662,0.664]; meta.form {"version":1,"ribbons":[{"kind":"ribbon","name":"reek0","par -> {"version":1,"ribbons":[{"kind":"ribbon","name":"reek0","par; meta.selfHit {"version":1,"depth":0.015,"worst":0.0114,"faults":[],"diges -> {"version":1,"depth":0.015,"worst":0.0114,"faults":[],"diges
+the_unnamable: 7745v12000t>7745v12000t 4278v6000t>4278v6000t 2266v2800t>2266v2800t pages base1024 > base256 sheet 2048,2048 | meta.selfHit {"version":1,"depth":0.015,"worst":0.0091,"faults":[],"diges -> {"version":1,"depth":0.015,"worst":0.0091,"faults":[],"diges; meta.matter undefined -> [0.138,0.139,0.127]
+[1112] Bash: List every place in the game that asks whether a model has a sheet | grep -rn "\bsheet\b\|SKIN_SHEET\|uGrain\|PAGE_GRAIN" src/render --include=*.ts | grep -v "^src/render/models/modelSheet.ts\|contactSheet\|spritesheet" | cut -c1-240
+[1113] Bash: Re-read the body's fragment shader with the new kinds of body in mind | sed -n 300,470p src/render/shaders/skin.ts | cut -c1-260
+[1115] -> varying vec4 vBody; // how lit of itself, how far dithered away, how far gone, how far it slips
+varying vec4 vTone;
+varying vec3 vRest;
+varying float vCut;
+varying float vSea; // the sea's surface it wades in (far below: none)
+flat varying float vRow;
+varying vec2 vBreath; // how far this is of a pa ...  looks deepest into it
+    }
+    vec2 markRange = uFarMarks > 0.0 ? vec2(uFarMarks * 0.6, uFarMarks) : uEyeRange;
+    col = mix(col, tex4.rgb * 1.15, tex4.a * (1.0 - smoothstep(markRange.x, markRange.y, seen))); // eyes and marks keep their light in the dark, until too far to pick out
+    if (vBody.z > 0.0) { // dying: it goes texel by texel, a rim of its matter's light about what is going
+      vec2 texel = floor(uv * PAGE_GRAIN);
+      if (uDeath >= 0.0) { // a horror's own death: its order, its tint and its rim (shaders/deathModel.ts)
+        vec4 own = texelFetch(uBones, ivec2(2, woundRow), 0);
+        if (!deathModelKeep(col, vRest, texel, vBody.z, uBodyScale, own.w, own.z, uTime)) discard;
+      } else {
+        float go = hash12(texel * 0.37 + 3.1);
+        if (go < vBody.z) discard;
+        col += vec3(0.5, 0.42, 0.3) * smoothstep(vBody.z + 0.08, vBody.z, go) * 0.5;
+      }
+    }
+[1118] -> <persisted-output>
+Output too large (45.3KB). Full output saved to: /root/.claude/projects/-home-user-Seventy-Steps/033bb711-b9bb-50b2-80c9-7e35e03dd944/tool-results/bije90yzq.txt
+
+Preview (first 2KB):
+src/render/boats/hull.ts:32:/** A sheet of quads through a grid of points, coloured at each; `flip ... ts:3: * now and then a bank of cloud low on the far horizon flickers silently with a sheet of light, two to four pulses, and is dark again. Never twice
+src/render/fxSheets.ts:3: * one point, and water, dust and ash are none of them that. A sheet here is a wall thrown up round a point, or along an arc of it: a
+src/render/fxSheets.ts:20:const [ROUND, UP] = [56, 8]; // quads round a sheet and up it
+src/render/strikeArms.ts:55:  for (let f = 0; f < 3; f++) { // the web: a thin sheet from the palm to between each pair of tips, seen from both sides
+src/render/bodyTrails.ts:2: * The sheet a striking limb draws through the air behind it (docs/FX_FIDELITY.md; render only): the investigator's own blade leaves a
+src/render/bodyTrails.ts:5: * The curtain a hand lifts off the water and the bow wave of a body that drives through it are the same sheet with another start (`lay`'s
+...
+</persisted-output>
+[1122] Bash: Find every use of a model's own matter colour | grep -rn "matter" src/render/models/*.ts src/render/creature*.ts src/render/body*.ts src/render/gore.ts src/render/spriteTone.ts src/render/hit*.ts src/render/blow*.ts 2>/dev/null | grep -v "^\S*:\s*\*\|no matter" | cut -c1-230 | head -50
+[1123] Bash: See who has an edge of smoke, and how the sheet's texel is read | grep -n "SMOKE_EDGE" -A6 src/data/creatureFx.ts | cut -c1-240 | head -30; grep -n "SKIN_SHEET" -B4 -A14 src/render/shaders/world.ts | cut -c1-240; grep -n "SKIN_SHEET\|tex4" src/render/shaders/*.ts | cut -c1-200 | head -50
+[1125] -> src/render/models/formRibbons.ts:15:  matter?: { kind: string; from: readonly string[]; at: 'tip' };
+src/render/models/formRibbons.ts:18:/** A point a layer of matter leaves from: the middle of a ribbon's last row, on its heaviest bone. */
+src/render/models/formRibbons.ts:38:  const shed = new Set(m ... tterSpec | undefined => (matter === 'none' ? undefined : FOE_FX.matter[matter]);
+src/render/blowMatter.ts:20:/** The matter's colour with the blow's hues come in: at birth, half way, and at death (an ember goes dark). */
+src/render/blowMatter.ts:21:function matterTone(pen: Pen, blow: FoeBlow, m: MatterSpec): Tone {
+src/render/blowMatter.ts:35:  life?: number; // seconds (the matter's own by default)
+src/render/blowMatter.ts:39:  /** Which of the matter's shapes, by turn. */
+src/render/blowMatter.ts:43:/** One speck of `blow`'s matter (or of `fallback` for a blow that sheds none), flung as the caller says. */
+src/render/blowMatter.ts:45:  const m = matterOf(blow.matter) ?? matterOf(fallback);
+src/render/blowMatter.ts:51:    tone: matterTone(pen, blow, m), alpha: FOE_FX.speckAlpha, glow: p.glow ?? m.glow, gravity, drag: m.drag,
+src/render/blowMatter.ts:59:  const m = matterOf(blow.matter);
+[1128] -> 208:export const SMOKE_EDGE: Readonly<Record<string, number>> = __DEMO__ ? {} : { haunter_of_the_dark: 0.55 }; // (none in the demo, which has no Haunter)
+209-
+210-/**
+211- * By form: the colour (0..1) of a model's eyes in the dark, where its tale gives them a colour its painted frames do not (2026- ... ts alpha: how far a texel is lit of itself): no form beside it, and nothing laid over it
+src/render/shaders/world.ts:650:  if (skinTurned(floor(uv * PAGE_GRAIN))) tex4 = textureGrad(uTurn, uv, gx, gy);
+src/render/shaders/world.ts:652:#ifdef SKIN_SHEET
+src/render/shaders/world.ts:653:  tex4.a = 1.0 - tex4.a; // (a picture is whole where it is not lit of itself)
+src/render/shaders/world.ts:655:  if (vBody.z != 0.0) deathSet(tex4, vRest, floor(uv * PAGE_GRAIN), vBody.z, uBodyScale); // dying: some set into stone (shaders/deathModel.ts deathSet)
+src/render/shaders/world.ts:656:  vec3 tex = tex4.rgb;
+src/render/shaders/world.ts:1023:  col = mix(col, tex4.rgb * 1.2, tex4.a); // its own light keeps at any distance: where a face would be, and its fingertips
+src/render/shaders/world.ts:1029:  col = beyondColour(col, tex4); // an opening on somewhere else, and what stands in it (shaders/beyond.ts)
+[1132] Bash: Compare the code-built creatures' meshes, colours and light with the shipped ones | cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/built.py <<'EOF'
+"""the creatures built in code, painted anew: is their mesh the same, their colours, their light, and what the shader tells by thresholds"""
+import sys, os
+sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts')
+os.environ['WORN_DIR'] = '/tmp/claude-0/s/094454384426/scratchpad/agents/readers/new'
+import numpy as np
+from rd import *
+for id in ('being_from_beyond', 'brown_jenkin', 'child_of_yig', 'formless_spawn', 'haunter_of_the_dark', 'rat_swarm', 'shunned_house_entity', 'the_unnamable'):
+    a, b = bare(id), worn(id)
+    same = all(np.array_equal(a.lod(k)[q], b.lod(k)[q]) for k in range(len(a.meta['lods'])) for q in ('pos', 'nrm', 'uv', 'ao', 'bi', 'bw', 'part', 'tris'))
+    near = {q: max(f
+[1134] -> being_from_beyond mesh differs at most {'pos': 0.0, 'nrm': 0.007874015748031593, 'uv': 0.0, 'ao': 0.0, 'bi': 0.0, 'bw': 0.0, 'part': 0.0, 'tris': 0.0} | mean colour [0.051 0.057 0.103] [0.054 0.059 0.104] stand-in [0.055 0.06  0.105] | lit > .1: 0.0 0.0 stand-in 0.0 mean 0.0 0.0 | luma quartiles [0. ... 631 0.636 0.616] stand-in [0.634 0.638 0.615] | lit > .1: 0.3311 0.2387 stand-in 0.4162 mean 0.1008 0.0989 | luma quartiles [0.281 0.723 0.791] [0.282 0.712 0.788] | paler than .08: 1.0 0.998
+the_unnamable mesh differs at most {'pos': 0.0, 'nrm': 0.007874015748031593, 'uv': 0.0, 'ao': 0.0, 'bi': 0.0, 'bw': 0.0, 'part': 0.0, 'tris': 0.0} | mean colour [0.139 0.141 0.127] [0.141 0.141 0.127] stand-in [0.141 0.142 0.127] | lit > .1: 0.0 0.0 stand-in 0.0 mean 0.0 0.0 | luma quartiles [0.077 0.124 0.231] [0.078 0.123 0.238] | paler than .08: 0.833 0.828
+258383 08:58:23 being_from_beyond_painted.jpg
+442091 08:58:12 brown_jenkin_painted.jpg
+67647 08:58:05 child_of_yig_painted.jpg
+184227 08:58:36 formless_spawn_painted.jpg
+298619 08:58:41 haunter_of_the_dark_painted.jpg
+80178 09:00:18 rat_swarm_painted.jpg
+676921 08:59:33 shunned_house_entity_painted.jpg
+539381 08:59:02 the_unnamable_painted.jpg
+[1137] Bash: See what specks these creatures shed before and now | sed -n 1,60p src/render/creatureMatter.ts; grep -rn "matterOf(\|modelMatter\|matterColour(" src --include=*.ts | grep -v "^src/render/creatureMatter.ts" | cut -c1-200 | head -20; cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/matter2.mjs <<'EOF'
+import { open, bytesOf, BARE } from './lib.mjs';
+const { load, close } = await open();
+const F = await load('/src/render/models/modelFormat.ts');
+const M = await load('/src/render/creatureMatter.ts');
+const f = (c) => c && c.map((v) => v.toFixed(3)).join(' ');
+for (const id of ['being_from_beyond', 'brown_jenkin', 'haunter_of_the_dark', 'rat_swarm', 'the_unnamable', 'formless_spawn', 'shunned_house_entity', 'ghoul']) {
+  const m = F.parseModel(bytesOf(`../new/${id}.s7m`)), o = F.parseModel(bytesOf(`${BARE}/${id}.s7m`));
+  console.log(id, 'table', f(M.matterColour(`creatur
+[1138] Bash: See how the tone treats a body with a sheet | grep -n "PICTURE_TONE_SHARE\|MODEL_TONE_SHARE\|PICTURE_LIGHT" -r src --include=*.ts | cut -c1-240; free -m | sed -n 2p; date -u
+[1140] -> /**
+ * What a creature is made of, as a colour (round 83; render only): the flesh, hide, shell or stone of its drawing
+ * (data/reviewedLook.ts, measured from the art), lifted so a clot of a dark body shows on dark ground. A blow
+ * throws it off as chunks and spray; every form threw the same grey b ... 
+src/render/impactFx.ts:72:    burst(wound.at, d, w, landed.outcome === 'kill' || landed.outcome === 'riposte', matterOf(g, e.target));
+being_from_beyond table 0.444 0.421 0.423 | shipped file undefined | new file 0.049 0.050 0.092
+brown_jenkin table 0.307 0.219 0.183 | shipped file undefined | new file 0.245 0.143 0.102
+haunter_of_the_dark table 0.205 0.184 0.214 | shipped file undefined | new file 0.045 0.045 0.046
+rat_swarm table 0.222 0.197 0.202 | shipped file undefined | new file 0.174 0.140 0.141
+the_unnamable table 0.232 0.232 0.246 | shipped file undefined | new file 0.138 0.139 0.127
+formless_spawn table 0.188 0.177 0.199 | shipped file 0.084 0.070 0.103 | new file 0.085 0.072 0.103
+shunned_house_entity table 0.486 0.433 0.321 | shipped file 0.648 0.662 0.660 | new file 0.648 0.662 0.664
+ghoul table 0.307 0.287 0.213 | shipped file 0.194 0.172 0.130 | new file 0.214 0.192 0.150
+[1143] -> src/render/models/modelBatch.ts:11:import { BREATH, FAR_READ, MODEL_RIM, PICTURE_LIGHT, PRISM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
+src/render/models/modelBatch.ts:123:      m.uniforms.uSpriteVivid = { value: new THREE.Vector2(...PICTURE_LIGHT.vivid) };
+src/render/models/modelViews.ts:2 ...  on a bright picture (PICTURE_LIGHT)
+src/render/shaders/skin.ts:395:    if (top > ${glf(PICTURE_LIGHT.shoulder)}) col *= (${glf(PICTURE_LIGHT.shoulder)} + ${glf(1 - PICTURE_LIGHT.shoulder)} * (1.0 - exp((${glf(PICTURE_LIGHT.shoulder)} - top) / ${glf(1 - PICTURE_LIGHT.shoulder)
+src/data/creatureFx.ts:106: * A body in its generator's own pictures (2026-12-27; render/models/modelSheet.ts) keeps those colours by any realm's moon, `PICTURE_TONE_SHARE`, unless it is named here.
+src/data/creatureFx.ts:108:export const PICTURE_TONE_SHARE = 0.2;
+src/data/creatureFx.ts:116:export const PICTURE_LIGHT = { vivid: [1.1, 0] as readonly [colour: number, light: number], shoulder: 0.55 };
+src/data/creatureFx.ts:117:export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : {
+Mem:           16087        6590        5967          57        3952        9496
+Mon Dec 28 09:06:11 UTC 2026
+[1147] Bash: Bring my copy up to date and ask the demo again what it ships | cat /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts/demo.mjs | head -40; cp /tmp/claude-0/s/094454384426/scratchpad/agents/readers/new/*.s7m /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy/public/creatures/models/ && cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/scripts && nice -n 12 node demo.mjs
+[1149] -> import { readFileSync, existsSync } from 'node:fs';
+import { open, COPY } from './lib.mjs';
+const { load, close } = await open();
+const A = await load('/tools/demo/assets.ts');
+const { files } = A.demoShip(COPY, new Set());
+const meta = (f) => { const b = readFileSync(f); return JSON.parse(b.subarra ... m_troglodyte.s7m wants creatures/textures/exham_troglodyte.jpg | shipped: 0 of 1
+   creatures/models/ghoul.s7m wants creatures/textures/ghoul.jpg, creatures/textures/ghoul_eldritch.jpg | shipped: 0 of 2
+   creatures/models/keziah_mason.s7m wants creatures/textures/keziah_mason.jpg | shipped: 0 of 1
+   creatures/models/moon_bog_wraith.s7m no sheet
+   creatures/models/rat_swarm.s7m wants creatures/textures/rat_swarm_painted.jpg | shipped: 0 of 1
+   creatures/models/reanimated_corpse.s7m wants creatures/textures/reanimated_corpse.jpg | shipped: 0 of 1
+   creatures/models/the_hound.s7m wants creatures/textures/the_hound.jpg | shipped: 0 of 1
+   creatures/models/the_outsider.s7m wants creatures/textures/the_outsider.jpg | shipped: 0 of 1
+   creatures/models/the_unnamable.s7m wants creatures/textures/the_unnamable_painted.jpg | shipped: 0 of 1
+   creatures/models/voice_in_the_tomb.s7m no sheet
+[1153] Bash: Prove in my copy what blinding the renderer does to a sheet being finished | mkdir -p /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy/tests && cat > /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy/tests/zz_blind.test.ts <<'EOF'
+// what a tool that blinds the renderer (tools/fx_page.mjs, tools/shot_page.mjs) does to a sheet that is finished meanwhile
+import { readFileSync } from 'node:fs';
+import { expect, it, vi } from 'vitest';
+import { parseModel } from '../src/render/models/modelFormat';
+import { SheetStore, SHEETS } from '../src/render/models/modelSheet';
+
+const frames: (() => void)[] = [];
+vi.stubGlobal('requestAnimationFrame', (f: () => void) => frames.push(f));
+vi.stubGlobal('fetch', async () => ({ ok: true, blob: async () => ({}) }));
+const sizes: [number, number][] = [];
+vi.stubGlobal('createImageBitmap', async () => { const [width, height] = sizes.shift(
+[1154] Bash: Look for the newest gug, and how the one tool that waits does it | head -4 /tmp/claude-0/s/094454384426/scratchpad/work/q.txt; ls -la --time-style=full-iso /tmp/claude-0/s/094454384426/scratchpad/worn/{gug,zann_window_thing,mother_hydra,elder_thing}.s7m | awk '{print substr($7,1,8),$9}'; tail -4 /tmp/claude-0/s/094454384426/scratchpad/work/run_all.log | cut -c1-200; cat /home/user/Seventy_Steps/tools/creature_shots.mjs | sed -n 100,150p | cut -c1-240
+[1156] ->  RUN  v5.1.2 /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  09:06:44
+   Duration  698ms (tests 47%, import 30%, transform 22%, worker 1%)
+[1159] -> gug
+mother_hydra
+reanimated_corpse
+exham_troglodyte
+09:05:09 /tmp/claude-0/s/094454384426/scratchpad/worn/elder_thing.s7m
+01:13:17 /tmp/claude-0/s/094454384426/scratchpad/worn/gug.s7m
+01:13:22 /tmp/claude-0/s/094454384426/scratchpad/worn/mother_hydra.s7m
+00:59:40 /tmp/claude-0/s/094454384426/scratch ... ight[1] * aside[1], yaw + Math.PI);
+}, { x, z, yaw, gap, aside, bearing });
+
+/** The lens `d` metres from (x, z) at `bearing` round from the creatures' front, `h` up, looking at height `aim`. */
+const lens = (x, z, yaw, bearing, d, h, aim, fov) => page.evaluate(({ x, z, yaw, bearing, d, h, aim, fov }) => {
+  const a = yaw + bearing;
+  const y = window.game.world.ground(x, z);
+  window.__cam = { pos: [x + Math.sin(a) * d, y + h, z + Math.cos(a) * d], at: [x, y + aim, z], fov };
+}, { x, z, yaw, bearing, d, h, aim, fov });
+
+const settle = async (frames = 4) => { await page.evaluate(() => window.fxlab.skip(0.4)); await page.waitForTimeout(250 + frames * 120); await page.waitForFunction(() => !window.creatures.models.stats.making, null, { timeout: 60000 }); }; /
+const grab = async (name, crop) => {
+  const url = await page.evaluate(({ zoom, crop }) => {
+    const src = window.pipeline.shot();
+[1162] Bash: Print the result of the blind-renderer test and re-read how pictures are taken | cd /tmp/claude-0/s/094454384426/scratchpad/agents/readers/copy && nice -n 12 npx vitest run --maxWorkers=1 --disable-console-intercept tests/zz_blind.test.ts 2>&1 | grep "whole:" | cut -c1-260; rm tests/zz_blind.test.ts; ls tests/zz_* 2>/dev/null; cd /home/user/Seventy_Steps && sed -n 14,34p tools/fx_page.mjs | cut -c1-220; sed -n 50,75p tools/fx_shots.mjs | cut -c1-220; sed -n 20,60p tools/moment_shots.mjs | cut -c1-200
+[1164] -> Command did not complete within its 120s timeout and was moved to the background (ID: bq2rooqnk). Output is being written to: /tmp/claude-0/-home-user-Seventy-Steps/033bb711-b9bb-50b2-80c9-7e35e03dd944/tasks/bq2rooqnk.output. If it exits while you are still working you will be notified, but it is terminated when you give your final response and no notification can follow that — so do not end your turn to wait for it; if you need its result, wait for it before giving your final response. It is running now: do not start a second copy while it runs. No output had been read from it when it was moved. A program that buffers its output, or a pipe into one such as tail, can keep the output file empty until the command finishes. To check interim output, use Read on that file path.
+Session cwd remains /home/user/Seventy_Steps; directory changes made by the backgrounded command do not apply to subsequent commands.
+[1166] assistant: You've hit your 5-hour limit · resets 1pm (UTC)

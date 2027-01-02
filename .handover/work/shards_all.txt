@@ -1,0 +1,352 @@
+albino_penguin: 7 shards, 0.03% of the body
+    at [0.151, 0.507, -0.081]: 2 cm2, [57, 55, 53] among [111, 110, 109]
+    at [-0.085, 0.011, 0.121]: 2 cm2, [68, 63, 65] among [109, 102, 103]
+    at [0.236, 0.255, -0.005]: 2 cm2, [132, 133, 130] among [79, 78, 73]
+ancient_ones: 245 shards, 0.76% of the body
+    at [-0.037, 0.243, 0.078]: 51 cm2, [101, 98, 87] among [24, 27, 24]
+    at [0.202, 0.179, 0.08]: 69 cm2, [50, 51, 45] among [19, 20, 10]
+    at [0.081, 0.156, 0.034]: 38 cm2, [61, 61, 56] among [13, 13, 4]
+azathoth: 82 shards, 0.10% of the body
+    at [-0.173, 0.319, -0.199]: 7627 cm2, [54, 56, 60] among [23, 24, 24]
+    at [0.051, 0.077, -0.006]: 3726 cm2, [67, 71, 76] among [32, 32, 32]
+    at [0.253, 0.233, -0.112]: 4477 cm2, [30, 29, 27] among [64, 59, 56]
+beast_in_the_cave: 9 shards, 0.09% of the body
+    at [-0.092, 0.776, 0.121]: 9 cm2, [92, 97, 104] among [121, 129, 137]
+    at [-0.099, 0.77, 0.119]: 2 cm2, [149, 159, 167] among [89, 94, 101]
+    at [0.076, 0.824, 0.106]: 3 cm2, [142, 148, 155] among [188, 197, 203]
+being_from_beyond: 0 shards, 0.00% of the body
+being_of_ib: 10 shards, 0.08% of the body
+    at [0.111, 0.874, 0.113]: 14 cm2, [48, 60, 39] among [80, 98, 67]
+    at [0.075, 0.584, 0.21]: 1 cm2, [230, 238, 242] among [146, 131, 109]
+    at [-0.097, 0.583, 0.288]: 1 cm2, [195, 180, 197] among [168, 36, 54]
+black_man: 0 shards, 0.00% of the body
+bokrug: 0 shards, 0.00% of the body
+brown_jenkin: 0 shards, 0.00% of the body
+cat_from_saturn: 0 shards, 0.00% of the body
+cats_of_ulthar: 7 shards, 0.17% of the body
+    at [0.001, 0.652, 0.593]: 5 cm2, [68, 42, 39] among [130, 110, 97]
+    at [-0.011, 0.402, 0.496]: 2 cm2, [134, 106, 81] among [167, 139, 111]
+    at [0.03, 0.399, 0.499]: 2 cm2, [180, 149, 119] among [143, 115, 87]
+charles_le_sorcier: 1 shards, 0.01% of the body
+    at [0.02, 0.916, 0.073]: 2 cm2, [169, 168, 168] among [133, 128, 126]
+child_of_yig: 0 shards, 0.00% of the body
+colossus_pyramids: 68 shards, 0.17% of the body
+    at [0.173, 0.667, 0.238]: 919 cm2, [89, 66, 29] among [183, 141, 75]
+    at [0.182, 0.661, 0.23]: 1076 cm2, [205, 157, 82] among [136, 102, 47]
+    at [0.161, 0.834, 0.28]: 835 cm2, [119, 90, 46] among [162, 125, 68]
+cthulhu: 72 shards, 0.06% of the body
+    at [0.038, 0.289, -0.198]: 7873 cm2, [56, 64, 43] among [95, 110, 85]
+    at [-0.126, 0.285, -0.135]: 3305 cm2, [44, 53, 37] among [74, 88, 66]
+    at [-0.188, 0.539, 0.086]: 1760 cm2, [120, 127, 98] among [81, 85, 61]
+cthulhu_cultist: 12 shards, 0.12% of the body
+    at [0.096, 0.414, 0.055]: 7 cm2, [63, 67, 68] among [94, 99, 102]
+    at [-0.061, 0.687, 0.035]: 3 cm2, [45, 37, 30] among [106, 91, 79]
+    at [-0.399, 0.585, -0.002]: 4 cm2, [136, 128, 124] among [168, 160, 157]
+curwen_pit_thing: 15 shards, 0.02% of the body
+    at [-0.153, 0.489, 0.332]: 9 cm2, [40, 46, 51] among [69, 80, 88]
+    at [0.23, 0.417, 0.191]: 6 cm2, [13, 19, 25] among [41, 51, 60]
+    at [0.1, 0.691, 0.178]: 4 cm2, [112, 120, 132] among [76, 82, 90]
+daemon_pipers: 163 shards, 0.30% of the body
+    at [-0.192, 0.001, 0.011]: 18 cm2, [128, 119, 116] among [30, 28, 30]
+    at [0.099, 0.32, 0.07]: 16 cm2, [111, 101, 91] among [163, 153, 141]
+    at [-0.198, 0.561, 0.427]: 18 cm2, [130, 113, 86] among [88, 76, 57]
+dagon_priest: 16 shards, 0.06% of the body
+    at [0.018, 0.875, 0.056]: 2 cm2, [127, 109, 75] among [198, 181, 141]
+    at [0.069, 0.915, 0.022]: 2 cm2, [250, 226, 177] among [182, 162, 119]
+    at [-0.002, 0.794, 0.101]: 2 cm2, [118, 100, 63] among [187, 165, 118]
+deep_one: 10 shards, 0.04% of the body
+    at [0.079, 0.81, 0.016]: 3 cm2, [126, 132, 121] among [79, 81, 73]
+    at [-0.06, 0.789, 0.018]: 3 cm2, [12, 14, 9] among [55, 53, 48]
+    at [0.002, 0.826, -0.179]: 2 cm2, [104, 116, 96] among [58, 66, 53]
+deep_one_eldritch: 99 shards, 1.11% of the body
+    at [-0.276, 0.025, 0.027]: 405 cm2, [112, 117, 86] among [48, 51, 40]
+    at [0.05, 0.61, 0.097]: 93 cm2, [87, 93, 73] among [137, 139, 122]
+    at [0.3, 0.026, 0.011]: 78 cm2, [107, 110, 81] among [62, 68, 54]
+dhole: 2 shards, 0.00% of the body
+    at [-0.216, 0.006, -0.286]: 5 cm2, [30, 28, 24] among [91, 89, 83]
+    at [-0.217, 0.006, -0.289]: 2 cm2, [115, 115, 112] among [55, 56, 55]
+dr_munoz: 2 shards, 0.01% of the body
+    at [-0.011, 0.735, 0.032]: 2 cm2, [104, 103, 102] among [138, 137, 136]
+    at [0.274, 0.497, -0.0]: 1 cm2, [141, 145, 144] among [91, 93, 93]
+dunwich_horror: 288 shards, 0.18% of the body
+    at [0.143, 0.574, 0.233]: 1946 cm2, [136, 128, 123] among [92, 84, 80]
+    at [0.108, 0.607, 0.256]: 1332 cm2, [93, 87, 77] among [127, 119, 108]
+    at [0.04, 0.796, -0.168]: 551 cm2, [142, 132, 138] among [89, 82, 83]
+edward_hutchinson: 1 shards, 0.01% of the body
+    at [0.059, 0.241, 0.061]: 4 cm2, [48, 42, 38] among [9, 9, 8]
+elder_thing: 278 shards, 0.63% of the body
+    at [-0.044, 0.888, -0.015]: 136 cm2, [214, 197, 146] among [179, 158, 115]
+    at [0.0, 0.888, -0.046]: 140 cm2, [213, 195, 144] among [182, 160, 115]
+    at [-0.379, 0.651, -0.119]: 43 cm2, [83, 84, 82] among [52, 52, 51]
+ephraim_waite: 1 shards, 0.00% of the body
+    at [0.032, 0.748, 0.006]: 1 cm2, [28, 27, 25] among [83, 62, 53]
+exham_troglodyte: 4 shards, 0.02% of the body
+    at [-0.122, 0.527, 0.269]: 2 cm2, [166, 166, 147] among [122, 120, 105]
+    at [-0.165, 0.429, 0.289]: 2 cm2, [109, 106, 94] among [71, 67, 57]
+    at [0.065, 0.417, 0.377]: 1 cm2, [108, 89, 85] among [54, 37, 32]
+father_dagon: 16 shards, 0.04% of the body
+    at [-0.078, 0.751, 0.121]: 304 cm2, [89, 80, 55] among [52, 46, 33]
+    at [-0.156, 0.775, 0.059]: 133 cm2, [26, 22, 15] among [64, 59, 46]
+    at [-0.169, 0.777, 0.058]: 77 cm2, [150, 140, 117] among [86, 78, 62]
+flying_polyp: 0 shards, 0.00% of the body
+flying_polyp_boss: 68 shards, 0.20% of the body
+    at [-0.169, 0.496, 0.126]: 699 cm2, [152, 144, 150] among [118, 110, 115]
+    at [0.22, 0.364, -0.033]: 493 cm2, [59, 45, 44] among [90, 77, 79]
+    at [0.146, 0.506, 0.09]: 127 cm2, [151, 144, 147] among [101, 90, 94]
+formless_spawn: 0 shards, 0.00% of the body
+ghast: 12 shards, 0.20% of the body
+    at [0.168, 0.612, -0.043]: 2 cm2, [33, 29, 29] among [110, 106, 113]
+    at [0.075, 0.799, -0.031]: 3 cm2, [105, 100, 100] among [143, 138, 139]
+    at [-0.019, 0.786, -0.009]: 2 cm2, [135, 120, 113] among [84, 69, 64]
+ghatanothoa: 240 shards, 0.49% of the body
+    at [-0.017, 0.001, -0.033]: 3258 cm2, [128, 130, 130] among [87, 79, 77]
+    at [-0.134, 0.327, 0.244]: 2978 cm2, [119, 117, 118] among [81, 79, 83]
+    at [-0.008, 0.001, 0.115]: 1775 cm2, [148, 147, 146] among [91, 83, 81]
+ghoul: 16 shards, 0.05% of the body
+    at [-0.025, 0.881, 0.145]: 4 cm2, [83, 80, 69] among [148, 143, 125]
+    at [-0.004, 0.89, 0.144]: 4 cm2, [127, 121, 105] among [72, 69, 62]
+    at [-0.101, 0.893, 0.043]: 3 cm2, [19, 16, 11] among [85, 84, 74]
+gnoph_keh: 187 shards, 0.80% of the body
+    at [-0.19, 0.794, 0.111]: 16 cm2, [80, 85, 86] among [166, 171, 175]
+    at [-0.205, 0.744, 0.155]: 24 cm2, [139, 144, 148] among [109, 114, 117]
+    at [0.129, 0.232, -0.027]: 22 cm2, [61, 62, 66] among [30, 31, 32]
+gnorri: 54 shards, 0.23% of the body
+    at [0.041, 0.493, 0.297]: 19 cm2, [187, 187, 151] among [91, 93, 77]
+    at [0.115, 0.587, 0.13]: 17 cm2, [106, 109, 95] among [66, 66, 56]
+    at [0.498, 0.466, -0.16]: 16 cm2, [111, 124, 119] among [75, 89, 87]
+great_ones: 297 shards, 1.75% of the body
+    at [0.022, 0.812, -0.034]: 1293 cm2, [145, 135, 120] among [108, 100, 87]
+    at [-0.038, 0.348, 0.014]: 464 cm2, [49, 44, 35] among [87, 82, 72]
+    at [0.126, 0.127, 0.085]: 160 cm2, [121, 103, 89] among [166, 150, 143]
+gug: 25 shards, 0.16% of the body
+    at [-0.046, 0.928, 0.091]: 91 cm2, [1, 1, 1] among [143, 70, 80]
+    at [0.046, 0.928, 0.091]: 91 cm2, [1, 1, 1] among [143, 70, 80]
+    at [0.033, 0.928, 0.097]: 91 cm2, [1, 1, 1] among [139, 68, 77]
+gyaa_yothn: 26 shards, 0.08% of the body
+    at [0.156, 0.684, 0.296]: 7 cm2, [26, 26, 23] among [69, 68, 62]
+    at [0.12, 0.692, 0.479]: 2 cm2, [28, 28, 25] among [119, 115, 107]
+    at [0.142, 0.004, 0.276]: 4 cm2, [81, 78, 70] among [26, 22, 13]
+hastur: 91 shards, 0.08% of the body
+    at [-0.057, 0.681, 0.069]: 235 cm2, [206, 180, 102] among [156, 136, 79]
+    at [-0.061, 0.67, 0.064]: 133 cm2, [207, 180, 105] among [165, 143, 86]
+    at [0.101, 0.007, 0.209]: 108 cm2, [51, 41, 36] among [93, 77, 61]
+haunter_of_the_dark: 0 shards, 0.00% of the body
+high_priest: 142 shards, 0.46% of the body
+    at [0.105, 0.592, 0.137]: 25 cm2, [209, 155, 44] among [146, 90, 18]
+    at [0.092, 0.695, 0.127]: 33 cm2, [181, 122, 15] among [127, 72, 12]
+    at [0.097, 0.577, 0.181]: 26 cm2, [198, 140, 45] among [155, 79, 21]
+high_priest_eldritch: 274 shards, 0.91% of the body
+    at [0.016, 0.804, 0.225]: 74 cm2, [102, 70, 7] among [167, 137, 52]
+    at [0.051, 0.588, 0.238]: 50 cm2, [172, 130, 43] among [127, 83, 17]
+    at [0.002, 0.002, 0.045]: 49 cm2, [56, 53, 50] among [88, 86, 81]
+hybrid_mummy: 75 shards, 1.67% of the body
+    at [-0.046, 0.862, 0.014]: 321 cm2, [87, 78, 59] among [131, 118, 92]
+    at [-0.043, 0.859, -0.051]: 40 cm2, [103, 89, 66] among [57, 47, 30]
+    at [-0.144, 0.788, 0.058]: 49 cm2, [210, 187, 144] among [179, 153, 115]
+hypnos: 30 shards, 0.43% of the body
+    at [0.007, 0.856, 0.078]: 62 cm2, [173, 168, 159] among [136, 129, 123]
+    at [0.0, 0.86, 0.076]: 14 cm2, [21, 6, 6] among [78, 63, 54]
+    at [0.122, 0.474, 0.019]: 16 cm2, [16, 15, 13] among [49, 48, 43]
+innsmouth_hybrid: 6 shards, 0.04% of the body
+    at [-0.072, 0.883, -0.032]: 5 cm2, [149, 137, 129] among [115, 106, 99]
+    at [-0.026, 0.873, 0.054]: 1 cm2, [20, 28, 35] among [97, 121, 136]
+    at [0.028, 0.729, 0.023]: 1 cm2, [8, 10, 15] among [47, 52, 59]
+joseph_curwen: 4 shards, 0.02% of the body
+    at [-0.034, 0.786, 0.011]: 2 cm2, [9, 10, 10] among [72, 74, 73]
+    at [0.021, 0.779, 0.021]: 2 cm2, [163, 167, 168] among [108, 111, 111]
+    at [0.008, 0.751, 0.033]: 2 cm2, [79, 81, 79] among [122, 123, 122]
+keziah_mason: 30 shards, 0.65% of the body
+    at [0.385, 0.508, 0.126]: 48 cm2, [159, 154, 146] among [77, 75, 71]
+    at [0.391, 0.469, 0.067]: 49 cm2, [140, 137, 125] among [65, 64, 58]
+    at [0.38, 0.48, 0.12]: 9 cm2, [140, 137, 127] among [36, 36, 34]
+kn_yan_dweller: 5 shards, 0.04% of the body
+    at [-0.29, 0.623, 0.079]: 5 cm2, [132, 104, 79] among [172, 155, 120]
+    at [-0.338, 0.589, 0.018]: 3 cm2, [95, 78, 36] among [32, 24, 4]
+    at [-0.296, 0.632, 0.071]: 2 cm2, [40, 29, 25] among [99, 81, 66]
+lilith: 41 shards, 0.17% of the body
+    at [0.09, 0.774, -0.098]: 16 cm2, [128, 129, 117] among [95, 94, 84]
+    at [-0.544, 1.094, -0.363]: 12 cm2, [140, 140, 127] among [108, 108, 97]
+    at [0.068, 0.482, 0.037]: 3 cm2, [57, 55, 46] among [151, 153, 145]
+man_of_leng: 9 shards, 0.11% of the body
+    at [-0.084, 0.546, 0.479]: 19 cm2, [98, 99, 99] among [66, 67, 67]
+    at [0.141, 0.478, 0.137]: 11 cm2, [26, 24, 19] among [64, 58, 48]
+    at [-0.192, 0.409, -0.281]: 4 cm2, [175, 176, 179] among [132, 133, 135]
+martense_degenerate: 26 shards, 0.17% of the body
+    at [0.022, 0.973, 0.121]: 7 cm2, [115, 106, 95] among [171, 161, 148]
+    at [-0.439, 0.615, -0.065]: 6 cm2, [50, 44, 36] among [87, 80, 74]
+    at [-0.058, 0.469, -0.102]: 7 cm2, [72, 52, 45] among [33, 25, 18]
+martins_beach_horror: 0 shards, 0.00% of the body
+medusa_gorgon: 0 shards, 0.00% of the body
+mi_go: 123 shards, 0.77% of the body
+    at [-0.413, 0.985, -0.066]: 41 cm2, [158, 127, 132] among [116, 88, 92]
+    at [-0.095, 0.353, 0.066]: 24 cm2, [139, 99, 87] among [71, 46, 39]
+    at [0.137, 0.657, -0.004]: 40 cm2, [34, 20, 20] among [71, 49, 50]
+moon_beast: 18 shards, 0.09% of the body
+    at [-0.437, 0.351, 0.874]: 26 cm2, [34, 35, 34] among [67, 67, 66]
+    at [-0.439, 0.337, 0.393]: 7 cm2, [36, 37, 36] among [77, 78, 76]
+    at [-0.13, 0.739, 0.296]: 4 cm2, [64, 65, 60] among [117, 118, 110]
+mother_hydra: 122 shards, 0.08% of the body
+    at [0.153, 0.254, -0.043]: 280 cm2, [74, 68, 51] among [36, 31, 25]
+    at [-0.313, 0.89, -0.214]: 187 cm2, [26, 32, 31] among [58, 71, 71]
+    at [-0.058, 0.185, -0.206]: 176 cm2, [72, 64, 47] among [41, 32, 16]
+nameless_city_reptile: 32 shards, 0.70% of the body
+    at [-0.199, 0.534, -0.012]: 131 cm2, [145, 108, 64] among [109, 59, 56]
+    at [-0.316, 0.025, 0.584]: 61 cm2, [142, 114, 76] among [75, 53, 32]
+    at [-0.274, 0.046, 0.585]: 16 cm2, [43, 29, 19] among [142, 114, 76]
+nasht_kaman_thah: 72 shards, 0.34% of the body
+    at [0.162, 0.028, -0.105]: 26 cm2, [82, 40, 10] among [110, 75, 46]
+    at [0.166, 0.047, -0.104]: 19 cm2, [157, 137, 105] among [127, 98, 68]
+    at [0.21, 0.036, -0.103]: 11 cm2, [69, 31, 6] among [99, 68, 41]
+night_gaunt: 0 shards, 0.00% of the body
+nodens: 270 shards, 0.84% of the body
+    at [-0.132, 0.148, -0.011]: 83 cm2, [48, 42, 35] among [112, 108, 99]
+    at [0.302, 0.296, 0.205]: 33 cm2, [151, 142, 129] among [50, 42, 33]
+    at [0.293, 0.276, 0.194]: 61 cm2, [63, 55, 44] among [114, 106, 92]
+nug: 49 shards, 0.19% of the body
+    at [0.097, 0.785, 0.289]: 999 cm2, [65, 46, 40] among [108, 76, 67]
+    at [0.408, 0.148, 0.281]: 455 cm2, [128, 96, 90] among [170, 135, 132]
+    at [0.189, 0.745, 0.151]: 208 cm2, [181, 150, 141] among [144, 115, 107]
+nyarlathotep: 134 shards, 1.13% of the body
+    at [-0.045, 0.212, -0.003]: 61 cm2, [196, 182, 140] among [133, 124, 112]
+    at [0.024, 0.106, -0.003]: 36 cm2, [143, 120, 103] among [184, 174, 158]
+    at [-0.036, 0.26, -0.003]: 43 cm2, [137, 128, 116] among [171, 160, 144]
+nyarlathotep_eldritch: 696 shards, 0.75% of the body
+    at [-0.034, 1.134, 0.023]: 251 cm2, [154, 155, 154] among [103, 104, 104]
+    at [0.12, 0.023, -0.19]: 353 cm2, [35, 35, 33] among [69, 69, 66]
+    at [-0.07, 0.038, -0.201]: 138 cm2, [152, 152, 150] among [115, 115, 112]
+other_gods: 24 shards, 0.03% of the body
+    at [0.215, 0.624, -0.128]: 52 cm2, [8, 7, 9] among [44, 45, 54]
+    at [0.231, 0.589, 0.076]: 23 cm2, [12, 6, 11] among [47, 48, 54]
+    at [-0.133, 0.654, 0.158]: 11 cm2, [10, 11, 14] among [53, 55, 60]
+pickman: 7 shards, 0.03% of the body
+    at [0.084, 0.019, 0.01]: 2 cm2, [117, 118, 102] among [50, 50, 45]
+    at [0.005, 0.839, 0.144]: 2 cm2, [154, 134, 126] among [93, 70, 59]
+    at [0.083, 0.028, 0.006]: 1 cm2, [131, 133, 112] among [54, 55, 50]
+rat_swarm: 0 shards, 0.00% of the body
+reanimated_corpse: 9 shards, 0.06% of the body
+    at [0.059, 0.87, 0.006]: 2 cm2, [208, 202, 198] among [104, 97, 96]
+    at [0.066, 0.707, 0.007]: 3 cm2, [81, 73, 72] among [25, 17, 16]
+    at [0.003, 0.809, 0.092]: 2 cm2, [218, 215, 210] among [157, 146, 140]
+rhan_tegoth: 328 shards, 0.34% of the body
+    at [0.146, 0.752, 0.149]: 143 cm2, [97, 105, 115] among [53, 56, 58]
+    at [0.116, 0.439, 0.475]: 146 cm2, [178, 160, 136] among [142, 124, 107]
+    at [-0.146, 0.415, 0.452]: 81 cm2, [189, 171, 143] among [157, 138, 112]
+serpent_man: 7 shards, 0.05% of the body
+    at [0.023, 0.899, -0.024]: 2 cm2, [175, 168, 141] among [103, 92, 64]
+    at [0.032, 0.977, 0.04]: 2 cm2, [136, 134, 120] among [72, 67, 52]
+    at [0.012, 0.805, 0.031]: 1 cm2, [91, 78, 55] among [167, 154, 115]
+serpent_man_eldritch: 33 shards, 0.34% of the body
+    at [0.016, 0.947, 0.177]: 58 cm2, [47, 12, 12] among [106, 96, 58]
+    at [-0.076, 0.512, -0.033]: 21 cm2, [122, 116, 90] among [53, 49, 37]
+    at [-0.001, 0.961, 0.149]: 11 cm2, [28, 6, 6] among [86, 72, 31]
+shantak: 75 shards, 0.14% of the body
+    at [0.058, 0.615, 0.31]: 96 cm2, [105, 112, 115] among [66, 71, 72]
+    at [-0.396, 0.722, 0.099]: 39 cm2, [137, 145, 153] among [87, 93, 97]
+    at [0.923, 0.363, -0.28]: 29 cm2, [15, 17, 17] among [49, 51, 51]
+shoggoth: 2 shards, 0.00% of the body
+    at [-0.685, 0.322, 0.262]: 4 cm2, [14, 17, 11] among [38, 52, 45]
+    at [0.451, 0.607, 0.584]: 2 cm2, [15, 18, 13] among [47, 64, 50]
+shoggoth_boss: 5 shards, 0.00% of the body
+    at [-0.285, 0.571, 0.035]: 27 cm2, [24, 25, 29] among [68, 85, 58]
+    at [-0.283, 0.575, 0.034]: 15 cm2, [64, 76, 56] among [28, 30, 31]
+    at [-0.268, 0.548, -0.145]: 11 cm2, [58, 59, 49] among [22, 23, 24]
+shub_niggurath: 12 shards, 0.00% of the body
+    at [0.171, 0.893, -0.05]: 226 cm2, [6, 6, 6] among [39, 39, 39]
+    at [-0.135, 0.498, -0.415]: 206 cm2, [28, 29, 28] among [58, 60, 60]
+    at [-0.028, 0.703, -0.43]: 91 cm2, [12, 12, 13] among [50, 52, 53]
+shunned_house_entity: 0 shards, 0.00% of the body
+simon_orne: 9 shards, 0.12% of the body
+    at [-0.387, 0.727, 0.396]: 14 cm2, [143, 119, 114] among [84, 71, 67]
+    at [-0.387, 0.725, 0.396]: 14 cm2, [115, 96, 92] among [71, 59, 56]
+    at [-0.388, 0.73, 0.02]: 1 cm2, [29, 20, 18] among [140, 106, 103]
+star_spawn: 39 shards, 0.21% of the body
+    at [0.093, 0.653, 0.124]: 610 cm2, [22, 20, 18] among [60, 64, 53]
+    at [0.114, 0.688, 0.165]: 38 cm2, [160, 174, 147] among [118, 127, 104]
+    at [-0.079, 0.351, 0.239]: 29 cm2, [136, 144, 119] among [85, 86, 69]
+terrible_old_man: 1 shards, 0.00% of the body
+    at [-0.02, 0.627, 0.086]: 1 cm2, [71, 65, 41] among [29, 26, 18]
+the_hound: 9 shards, 0.04% of the body
+    at [-0.093, 0.851, 0.196]: 5 cm2, [46, 26, 19] among [81, 57, 47]
+    at [-0.487, 1.147, 0.247]: 3 cm2, [118, 109, 106] among [161, 151, 149]
+    at [0.143, 0.473, 0.248]: 2 cm2, [64, 39, 32] among [116, 96, 89]
+the_outsider: 1 shards, 0.01% of the body
+    at [-0.206, 0.668, -0.039]: 2 cm2, [27, 23, 16] among [69, 66, 58]
+the_unnamable: 0 shards, 0.00% of the body
+thousand_young: 25 shards, 0.04% of the body
+    at [-0.233, 0.14, 0.286]: 3 cm2, [70, 74, 80] among [22, 23, 25]
+    at [0.303, 0.475, 0.175]: 4 cm2, [55, 63, 71] among [22, 26, 30]
+    at [-0.067, 0.618, 0.534]: 2 cm2, [19, 18, 16] among [81, 79, 69]
+tritons: 7 shards, 0.09% of the body
+    at [-0.373, 0.852, -0.044]: 7 cm2, [132, 114, 96] among [164, 148, 128]
+    at [-0.345, 0.789, -0.075]: 2 cm2, [52, 31, 18] among [107, 88, 65]
+    at [-0.363, 0.807, -0.141]: 2 cm2, [164, 146, 106] among [125, 102, 72]
+tsathoggua: 67 shards, 0.04% of the body
+    at [-0.26, 0.912, 0.373]: 22 cm2, [75, 71, 66] among [37, 34, 31]
+    at [-0.328, 1.097, 0.269]: 17 cm2, [32, 31, 28] among [67, 64, 61]
+    at [-0.263, 0.918, 0.369]: 11 cm2, [103, 99, 93] among [64, 60, 56]
+umr_at_tawil: 76 shards, 0.68% of the body
+    at [-0.109, 0.619, 0.091]: 761 cm2, [93, 95, 95] among [62, 64, 63]
+    at [0.165, 0.545, 0.189]: 19 cm2, [28, 31, 30] among [72, 75, 75]
+    at [-0.083, 0.61, 0.116]: 16 cm2, [34, 35, 33] among [80, 82, 80]
+venusian_man_lizard: 80 shards, 0.47% of the body
+    at [-0.151, 0.478, -0.05]: 66 cm2, [98, 114, 65] among [64, 66, 44]
+    at [-0.14, 0.516, -0.058]: 26 cm2, [84, 100, 56] among [53, 50, 32]
+    at [-0.091, 0.74, 0.055]: 12 cm2, [229, 234, 170] among [169, 169, 117]
+wamp: 99 shards, 0.67% of the body
+    at [-0.7, 0.026, -0.035]: 15 cm2, [155, 107, 75] among [109, 74, 51]
+    at [0.74, 0.013, -0.087]: 11 cm2, [125, 86, 60] among [78, 52, 34]
+    at [-0.811, 0.032, 0.249]: 8 cm2, [172, 119, 84] among [122, 82, 56]
+whisperer: 6 shards, 0.08% of the body
+    at [-0.657, 0.636, 0.089]: 25 cm2, [23, 21, 16] among [97, 74, 42]
+    at [-0.657, 0.564, 0.089]: 25 cm2, [22, 20, 15] among [93, 71, 40]
+    at [0.091, 0.421, 0.207]: 3 cm2, [75, 66, 58] among [133, 123, 111]
+whisperer_eldritch: 82 shards, 0.22% of the body
+    at [-0.153, 0.178, -0.175]: 5 cm2, [102, 55, 63] among [184, 133, 144]
+    at [-0.056, 0.412, -0.014]: 9 cm2, [133, 93, 100] among [168, 121, 129]
+    at [-0.153, 0.174, -0.169]: 5 cm2, [154, 108, 118] among [86, 52, 57]
+wilbur_whateley: 13 shards, 1.09% of the body
+    at [0.13, 0.599, -0.046]: 1200 cm2, [47, 28, 19] among [121, 100, 72]
+    at [0.163, 0.599, -0.046]: 1200 cm2, [45, 27, 18] among [111, 85, 60]
+    at [0.146, 0.664, -0.046]: 300 cm2, [145, 127, 92] among [60, 41, 28]
+winged_hybrid: 27 shards, 0.14% of the body
+    at [0.483, 0.619, 0.068]: 15 cm2, [31, 30, 29] among [63, 62, 60]
+    at [-0.202, 0.768, 0.019]: 11 cm2, [46, 49, 51] among [80, 85, 86]
+    at [-0.063, 0.465, 0.102]: 11 cm2, [24, 23, 22] among [62, 57, 55]
+yeb: 60 shards, 0.18% of the body
+    at [0.201, 0.69, 0.145]: 162 cm2, [36, 39, 43] among [67, 71, 76]
+    at [0.082, 0.802, 0.119]: 133 cm2, [61, 67, 74] among [32, 35, 38]
+    at [0.071, 0.79, 0.133]: 57 cm2, [22, 25, 28] among [69, 74, 79]
+yekubian: 500 shards, 1.42% of the body
+    at [-0.017, 0.504, 0.396]: 84 cm2, [250, 250, 249] among [213, 213, 213]
+    at [-0.168, 0.675, 0.401]: 46 cm2, [186, 185, 180] among [146, 144, 139]
+    at [0.168, 0.676, 0.402]: 44 cm2, [185, 183, 179] among [150, 148, 143]
+yig: 161 shards, 0.21% of the body
+    at [0.453, 0.989, -0.116]: 88 cm2, [95, 97, 101] among [31, 31, 30]
+    at [0.426, 0.969, -0.086]: 111 cm2, [69, 69, 63] among [37, 37, 36]
+    at [0.025, 0.801, 0.171]: 57 cm2, [128, 119, 89] among [77, 70, 49]
+yithian: 188 shards, 0.42% of the body
+    at [-0.119, 0.288, -0.079]: 27 cm2, [24, 20, 14] among [62, 60, 62]
+    at [-0.137, 0.185, -0.085]: 23 cm2, [117, 108, 86] among [63, 59, 46]
+    at [-0.121, 0.316, 0.028]: 26 cm2, [156, 140, 128] among [113, 102, 88]
+yithian_archivist: 295 shards, 0.51% of the body
+    at [0.172, 0.339, 0.025]: 59 cm2, [117, 121, 124] among [81, 85, 88]
+    at [0.067, 0.38, 0.138]: 34 cm2, [110, 105, 99] among [69, 58, 51]
+    at [0.099, 0.336, -0.074]: 34 cm2, [50, 45, 27] among [79, 80, 68]
+ym_bhi: 4 shards, 0.02% of the body
+    at [0.038, 0.69, 0.077]: 2 cm2, [131, 108, 99] among [67, 45, 39]
+    at [-0.01, 0.662, 0.057]: 3 cm2, [73, 53, 46] among [34, 20, 18]
+    at [0.061, 0.75, 0.081]: 2 cm2, [173, 140, 132] among [138, 106, 99]
+zann_window_thing: 218 shards, 0.48% of the body
+    at [-0.201, 0.44, -0.029]: 547 cm2, [95, 95, 92] among [64, 64, 61]
+    at [-0.198, 0.593, -0.096]: 63 cm2, [131, 125, 116] among [94, 88, 79]
+    at [0.039, 0.319, -0.106]: 46 cm2, [70, 66, 61] among [104, 100, 92]
+zkauba: 41 shards, 0.70% of the body
+    at [-0.046, 0.358, -0.658]: 114 cm2, [67, 68, 68] among [27, 27, 24]
+    at [0.063, 0.507, -0.562]: 63 cm2, [92, 89, 78] among [36, 35, 31]
+    at [0.095, 0.487, -0.658]: 73 cm2, [59, 59, 58] among [25, 24, 23]
+zkauba_eldritch: 135 shards, 1.02% of the body
+    at [-0.046, 0.358, -0.658]: 114 cm2, [67, 68, 68] among [27, 27, 24]
+    at [0.063, 0.507, -0.562]: 63 cm2, [92, 89, 78] among [36, 35, 31]
+    at [0.095, 0.487, -0.658]: 73 cm2, [59, 59, 58] among [25, 24, 23]
+zoog: 0 shards, 0.00% of the body
+MOST: great_ones 1.75%  hybrid_mummy 1.67%  yekubian 1.42%  nyarlathotep 1.13%  deep_one_eldritch 1.11%  wilbur_whateley 1.09%  zkauba_eldritch 1.02%  high_priest_eldritch 0.91%  nodens 0.84%  gnoph_keh 0.80%  mi_go 0.77%  ancient_ones 0.76%  nyarlathotep_eldritch 0.75%  zkauba 0.70%  nameless_city_reptile 0.70%  umr_at_tawil 0.68%  wamp 0.67%  keziah_mason 0.65%  elder_thing 0.63%  yithian_archivist 0.51%  ghatanothoa 0.49%  zann_window_thing 0.48%  venusian_man_lizard 0.47%  high_priest 0.46%  hypnos 0.43%  yithian 0.42%  nasht_kaman_thah 0.34%  serpent_man_eldritch 0.34%  rhan_tegoth 0.34%  daemon_pipers 0.30%  gnorri 0.23%  whisperer_eldritch 0.22%  yig 0.21%  star_spawn 0.21%  ghast 0.20%  flying_polyp_boss 0.20%  nug 0.19%  yeb 0.18%  dunwich_horror 0.18%  martense_degenerate 0.17%  lilith 0.17%  colossus_pyramids 0.17%  cats_of_ulthar 0.17%  gug 0.16%  winged_hybrid 0.14%  shantak 0.14%  cthulhu_cultist 0.12%  simon_orne 0.12%  man_of_leng 0.11%  azathoth 0.10%  moon_beast 0.09%  beast_in_the_cave 0.09%  tritons 0.09%  whisperer 0.08%  mother_hydra 0.08%  being_of_ib 0.08%  hastur 0.08%  gyaa_yothn 0.08%  cthulhu 0.06%  reanimated_corpse 0.06%  dagon_priest 0.06%  ghoul 0.05%  serpent_man 0.05%  father_dagon 0.04%  deep_one 0.04%  tsathoggua 0.04%  thousand_young 0.04%  the_hound 0.04%  kn_yan_dweller 0.04%  innsmouth_hybrid 0.04%  pickman 0.03%  albino_penguin 0.03%  other_gods 0.03%  curwen_pit_thing 0.02%  ym_bhi 0.02%  joseph_curwen 0.02%  exham_troglodyte 0.02%  dr_munoz 0.01%  edward_hutchinson 0.01%  the_outsider 0.01%  charles_le_sorcier 0.01%  ephraim_waite 0.00%  shub_niggurath 0.00%  shoggoth_boss 0.00%  terrible_old_man 0.00%  dhole 0.00%  shoggoth 0.00%  zoog 0.00%  the_unnamable 0.00%  shunned_house_entity 0.00%  rat_swarm 0.00%  night_gaunt 0.00%  medusa_gorgon 0.00%  martins_beach_horror 0.00%  haunter_of_the_dark 0.00%  formless_spawn 0.00%  flying_polyp 0.00%  child_of_yig 0.00%  cat_from_saturn 0.00%  brown_jenkin 0.00%  bokrug 0.00%  black_man 0.00%  being_from_beyond 0.00%

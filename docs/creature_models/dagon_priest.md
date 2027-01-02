@@ -241,7 +241,7 @@ deep between the figures a little deeper, so that they are seen on its lit half 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.
 
-Of the painter's work only the lead charm and its cord are still seen, and a faint light in the eyes. The robes are the generator's own grey-brown, the
-stole in them hardly darker than the cloth about it, and the skin its own green. The eyes are dark with a wet gleam, no longer filmed.
-
-Seen and left: one small lit fleck on the brow over its left eye.
+Of the painter's work only the lead charm and its cord are still seen. The robes are the generator's own grey-brown, the
+stole in them hardly darker than the cloth about it, and the skin its own green. The eyes are dark with a wet gleam, no longer filmed, and
+are lit a little of themselves (`LIT` in `dagon_priest_wear.py`); the wet light its painter had laid on the filmed ones is dropped, for it stood above them as a
+white fleck on the brow. The gold ends where the tiara does, higher before than behind, and leaves the brow green.

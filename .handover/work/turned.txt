@@ -1,0 +1,454 @@
+being_of_ib 3.0 % painted  
+  platter         0.10 %  [217, 162, 67] -> [152, 115, 39]   light x0.71 hue 0.026
+  flame0          1.53 %  [248, 208, 111] -> [254, 203, 96]   light x0.99 hue 0.031
+  flame2          0.64 %  [248, 208, 111] -> [253, 196, 90]   light x0.96 hue 0.043
+cat_from_saturn 0.0 % painted  nothing much changed
+cats_of_ulthar 0.2 % painted  
+  neck            0.18 %  [39, 16, 15] -> [64, 30, 29]   light x1.62 hue 0.034
+  jaw             0.06 %  [40, 26, 17] -> [61, 29, 28]   light x1.27 hue 0.079
+colossus_pyramids 7.8 % painted MATCHED 
+  lipL0           0.72 %  [29, 32, 37] -> [92, 74, 53]   light x2.24 hue 0.176
+  lipL0tip        0.13 %  [29, 32, 37] -> [141, 115, 77]   light x3.37 hue 0.188
+  lipL1           0.75 %  [29, 32, 37] -> [87, 71, 51]   light x2.14 hue 0.172
+  lipL1tip        0.15 %  [32, 36, 40] -> [148, 119, 80]   light x3.18 hue 0.185
+  lipL2           0.76 %  [29, 32, 37] -> [86, 69, 50]   light x2.10 hue 0.174
+  lipL2tip        0.18 %  [29, 33, 37] -> [148, 120, 81]   light x3.46 hue 0.186
+  lipR0           0.72 %  [30, 33, 38] -> [91, 74, 53]   light x2.17 hue 0.172
+  lipR0tip        0.13 %  [28, 31, 36] -> [144, 116, 78]   light x3.51 hue 0.191
+  lipR1           0.75 %  [30, 33, 38] -> [88, 71, 52]   light x2.09 hue 0.169
+  lipR1tip        0.15 %  [32, 36, 40] -> [150, 120, 80]   light x3.21 hue 0.188
+  lipR2           0.76 %  [29, 32, 37] -> [87, 70, 50]   light x2.12 hue 0.176
+  lipR2tip        0.18 %  [29, 32, 37] -> [145, 118, 80]   light x3.46 hue 0.186
+  pawL_t0b        0.05 %  [72, 51, 35] -> [109, 88, 58]   light x1.59 hue 0.033
+  pawL_t1a        0.11 %  [64, 46, 29] -> [103, 83, 55]   light x1.67 hue 0.036
+  pawL_t1b        0.13 %  [64, 46, 29] -> [108, 88, 59]   light x1.76 hue 0.041
+  pawL_t2a        0.16 %  [72, 51, 35] -> [108, 89, 58]   light x1.59 hue 0.039
+  pawL_t2b        0.21 %  [72, 51, 35] -> [108, 89, 58]   light x1.59 hue 0.039
+  pawL_t3a        0.16 %  [64, 46, 29] -> [106, 88, 58]   light x1.74 hue 0.043
+  pawL_t3b        0.21 %  [64, 46, 29] -> [105, 85, 56]   light x1.70 hue 0.037
+  pawL_t4a        0.07 %  [72, 51, 35] -> [105, 86, 58]   light x1.55 hue 0.039
+  pawL_t4b        0.09 %  [72, 51, 35] -> [106, 88, 57]   light x1.57 hue 0.041
+  pawR_t0b        0.05 %  [72, 51, 35] -> [109, 89, 58]   light x1.60 hue 0.036
+  pawR_t1a        0.11 %  [72, 51, 35] -> [106, 86, 57]   light x1.55 hue 0.035
+  pawR_t1b        0.13 %  [64, 46, 29] -> [105, 86, 56]   light x1.71 hue 0.039
+  pawR_t2a        0.16 %  [64, 46, 29] -> [103, 84, 55]   light x1.68 hue 0.038
+  pawR_t2b        0.21 %  [72, 51, 35] -> [105, 87, 57]   light x1.55 hue 0.041
+  pawR_t3a        0.16 %  [64, 46, 29] -> [105, 86, 56]   light x1.71 hue 0.039
+  pawR_t3b        0.21 %  [72, 51, 35] -> [105, 86, 57]   light x1.54 hue 0.038
+  pawR_t4a        0.07 %  [64, 46, 29] -> [106, 87, 58]   light x1.73 hue 0.042
+  pawR_t4b        0.09 %  [64, 46, 29] -> [105, 87, 59]   light x1.73 hue 0.047
+cthulhu 55.9 % painted MATCHED 
+  head            0.41 %  [12, 14, 13] -> [42, 51, 34]   light x2.81 hue 0.078
+  feelerL0_0      0.26 %  [70, 67, 58] -> [61, 70, 52]   light x0.98 hue 0.047
+  feelerL0_1      0.24 %  [68, 67, 58] -> [62, 70, 52]   light x0.99 hue 0.039
+  feelerR0_0      0.31 %  [68, 67, 58] -> [61, 70, 52]   light x0.99 hue 0.042
+  feelerL1_0      0.23 %  [68, 67, 53] -> [58, 70, 51]   light x0.98 hue 0.049
+  feelerL1_1      0.21 %  [61, 61, 52] -> [56, 64, 48]   light x1.00 hue 0.036
+  feelerR1_0      0.20 %  [68, 63, 53] -> [58, 66, 50]   light x0.98 hue 0.050
+  feelerR1_1      0.16 %  [63, 63, 53] -> [57, 65, 50]   light x0.99 hue 0.032
+  feelerL2_0      0.18 %  [63, 63, 53] -> [56, 66, 50]   light x0.99 hue 0.040
+  feelerL2_1      0.16 %  [66, 64, 54] -> [60, 66, 50]   light x0.98 hue 0.032
+  feelerR2_0      0.26 %  [62, 61, 52] -> [56, 65, 48]   light x1.00 hue 0.043
+  feelerR2_1      0.20 %  [68, 67, 54] -> [61, 68, 51]   light x0.97 hue 0.030
+  feelerL3_0      0.19 %  [70, 67, 58] -> [61, 70, 52]   light x0.98 hue 0.047
+  feelerL3_1      0.18 %  [78, 74, 64] -> [70, 77, 60]   light x0.99 hue 0.037
+  feelerL3_2      0.16 %  [86, 75, 65] -> [77, 78, 61]   light x0.98 hue 0.037
+  feelerR3_0      0.23 %  [70, 71, 58] -> [62, 73, 54]   light x0.98 hue 0.037
+  feelerR3_1      0.18 %  [79, 75, 65] -> [72, 80, 61]   light x1.00 hue 0.040
+  feelerL4_0      0.18 %  [56, 59, 50] -> [51, 62, 46]   light x1.00 hue 0.038
+  feelerL4_1      0.17 %  [52, 51, 45] -> [49, 53, 41]   light x1.00 hue 0.031
+  feelerR4_0      0.16 %  [56, 57, 49] -> [50, 59, 44]   light x0.98 hue 0.039
+  feelerL5_0      0.12 %  [71, 72, 59] -> [65, 74, 54]   light x0.98 hue 0.032
+  feelerR5_0      0.18 %  [71, 72, 59] -> [65, 75, 56]   light x1.00 hue 0.032
+  wingLK          0.10 %  [41, 35, 34] -> [38, 30, 27]   light x0.89 hue 0.034
+  weedRarm0       0.27 %  [50, 47, 31] -> [51, 51, 37]   light x1.07 hue 0.032
+curwen_pit_thing 24.0 % painted  nothing much changed
+dagon_priest 0.4 % painted  
+  charm           0.41 %  [33, 34, 24] -> [34, 31, 22]   light x0.96 hue 0.032
+deep_one_eldritch 3.0 % painted  nothing much changed
+dunwich_horror 0.0 % painted  nothing much changed
+edward_hutchinson 8.9 % painted  
+  sleeveL         0.38 %  [16, 16, 14] -> [20, 20, 14]   light x1.17 hue 0.049
+elder_thing 1.6 % painted  
+  ciliaL          0.29 %  [75, 67, 45] -> [61, 77, 64]   light x1.05 hue 0.122
+  ciliaR          0.30 %  [75, 67, 42] -> [62, 77, 64]   light x1.06 hue 0.130
+  emitter         0.49 %  [72, 75, 70] -> [62, 88, 90]   light x1.09 hue 0.090
+  emitterRing     0.48 %  [75, 78, 75] -> [67, 93, 95]   light x1.11 hue 0.080
+  emitterTip      0.06 %  [74, 77, 75] -> [89, 104, 102]   light x1.29 hue 0.031
+flying_polyp 27.9 % painted  
+  pad0            1.71 %  [22, 20, 27] -> [18, 14, 27]   light x0.82 hue 0.075
+  pad1            1.71 %  [23, 21, 28] -> [19, 14, 29]   light x0.81 hue 0.091
+  pad2            1.71 %  [22, 20, 27] -> [19, 14, 28]   light x0.84 hue 0.080
+  pad3            1.71 %  [23, 20, 28] -> [19, 15, 29]   light x0.85 hue 0.073
+  pad4            1.71 %  [23, 21, 28] -> [19, 15, 29]   light x0.83 hue 0.081
+  podL0_0         0.63 %  [47, 42, 57] -> [39, 31, 59]   light x0.83 hue 0.079
+  podL0_1         0.76 %  [50, 44, 60] -> [41, 33, 63]   light x0.83 hue 0.082
+  podL0_2         0.71 %  [52, 46, 63] -> [43, 35, 66]   light x0.84 hue 0.079
+  podL0_3         0.64 %  [52, 46, 63] -> [43, 35, 66]   light x0.84 hue 0.079
+  podR0_0         0.63 %  [49, 43, 59] -> [41, 33, 65]   light x0.85 hue 0.090
+  podR0_1         0.76 %  [50, 45, 61] -> [41, 33, 65]   light x0.83 hue 0.090
+  podR0_2         0.71 %  [51, 46, 62] -> [41, 34, 65]   light x0.82 hue 0.087
+  podR0_3         0.64 %  [51, 45, 62] -> [41, 34, 64]   light x0.83 hue 0.079
+  podL1_0         0.59 %  [48, 43, 58] -> [41, 33, 63]   light x0.86 hue 0.083
+  podL1_1         0.72 %  [51, 45, 61] -> [43, 35, 65]   light x0.85 hue 0.077
+  podL1_2         0.67 %  [51, 45, 62] -> [44, 35, 66]   light x0.86 hue 0.075
+  podL1_3         0.62 %  [50, 45, 61] -> [44, 34, 65]   light x0.85 hue 0.078
+  podR1_0         0.59 %  [47, 42, 57] -> [38, 31, 58]   light x0.82 hue 0.077
+  podR1_1         0.72 %  [50, 45, 61] -> [40, 33, 61]   light x0.81 hue 0.075
+  podR1_2         0.67 %  [51, 46, 62] -> [41, 34, 61]   light x0.81 hue 0.069
+  podR1_3         0.62 %  [51, 45, 61] -> [39, 33, 60]   light x0.80 hue 0.076
+  podL2_0         0.51 %  [47, 42, 57] -> [41, 33, 61]   light x0.87 hue 0.073
+  podL2_1         0.61 %  [50, 44, 60] -> [43, 34, 65]   light x0.86 hue 0.081
+  podL2_2         0.58 %  [51, 45, 62] -> [44, 35, 65]   light x0.86 hue 0.070
+  podL2_3         0.53 %  [51, 45, 62] -> [44, 35, 66]   light x0.86 hue 0.075
+  podR2_0         0.51 %  [47, 42, 57] -> [38, 31, 58]   light x0.82 hue 0.077
+  podR2_1         0.62 %  [50, 45, 61] -> [41, 33, 63]   light x0.82 hue 0.081
+  podR2_2         0.58 %  [50, 44, 61] -> [41, 33, 63]   light x0.83 hue 0.078
+  podR2_3         0.53 %  [51, 45, 61] -> [41, 33, 63]   light x0.82 hue 0.083
+  podL3_0         0.47 %  [50, 44, 60] -> [42, 35, 64]   light x0.86 hue 0.075
+  podL3_1         0.58 %  [50, 45, 61] -> [42, 35, 64]   light x0.85 hue 0.074
+  podL3_2         0.55 %  [51, 45, 62] -> [44, 36, 66]   light x0.87 hue 0.070
+  podL3_3         0.51 %  [53, 47, 64] -> [45, 37, 68]   light x0.86 hue 0.074
+  podR3_0         0.47 %  [48, 43, 58] -> [38, 32, 58]   light x0.82 hue 0.074
+  podR3_1         0.58 %  [50, 44, 60] -> [39, 33, 61]   light x0.82 hue 0.080
+  podR3_2         0.55 %  [52, 46, 63] -> [42, 35, 64]   light x0.83 hue 0.073
+  podR3_3         0.51 %  [53, 47, 64] -> [43, 35, 65]   light x0.82 hue 0.076
+flying_polyp_boss 33.1 % painted MATCHED nothing much changed
+ghatanothoa 6.7 % painted  
+  face            1.18 %  [26, 23, 30] -> [67, 56, 68]   light x2.21 hue 0.029
+  eyeL            0.63 %  [93, 84, 71] -> [112, 103, 72]   light x1.19 hue 0.043
+  lidL            0.41 %  [76, 59, 74] -> [142, 129, 141]   light x1.97 hue 0.036
+  lowL            0.32 %  [70, 56, 71] -> [146, 136, 147]   light x2.17 hue 0.038
+  lidM            0.33 %  [71, 58, 72] -> [123, 108, 120]   light x1.74 hue 0.024
+  lowM            0.25 %  [70, 56, 72] -> [141, 125, 137]   light x2.03 hue 0.035
+  eyeR            0.63 %  [89, 78, 71] -> [111, 102, 71]   light x1.24 hue 0.059
+  lidR            0.41 %  [72, 58, 74] -> [122, 107, 119]   light x1.71 hue 0.030
+  lowR            0.32 %  [71, 58, 73] -> [124, 115, 125]   light x1.81 hue 0.034
+  trunk_16        0.61 %  [28, 9, 12] -> [10, 2, 3]   light x0.47 hue 0.020
+  lip             1.04 %  [92, 55, 60] -> [73, 50, 40]   light x0.85 hue 0.060
+gnorri 24.3 % painted MATCHED 
+  head            0.24 %  [13, 17, 14] -> [49, 25, 26]   light x1.82 hue 0.223
+  jaw             0.31 %  [28, 36, 27] -> [61, 46, 35]   light x1.44 hue 0.142
+great_ones 0.0 % painted  nothing much changed
+gug 7.4 % painted  
+  eyeR            0.04 %  [170, 131, 83] -> [204, 98, 112]   light x0.96 hue 0.126
+  stone           7.30 %  [107, 90, 75] -> [96, 96, 92]   light x1.02 hue 0.070
+hastur 3.9 % painted  
+  hood            0.68 %  [4, 3, 6] -> [5, 4, 6]   light x1.10 hue 0.045
+high_priest_eldritch 0.0 % painted  nothing much changed
+hybrid_mummy 6.0 % painted  
+  hips            0.84 %  [79, 67, 47] -> [112, 94, 65]   light x1.38 hue 0.006
+  foreArmL        0.30 %  [74, 60, 40] -> [134, 108, 67]   light x1.74 hue 0.018
+  foreArmR        0.30 %  [83, 65, 40] -> [119, 94, 57]   light x1.41 hue 0.004
+  wrapArmL0       0.48 %  [69, 54, 34] -> [113, 89, 53]   light x1.59 hue 0.013
+  wrapHipR0       0.66 %  [79, 64, 43] -> [124, 102, 66]   light x1.54 hue 0.008
+keziah_mason 2.2 % painted  
+  knife           0.69 %  [46, 34, 26] -> [93, 85, 85]   light x2.21 hue 0.101
+  bowl            1.48 %  [82, 78, 74] -> [138, 134, 122]   light x1.66 hue 0.009
+kn_yan_dweller 2.1 % painted  nothing much changed
+lilith 5.1 % painted  
+  head            0.35 %  [94, 100, 89] -> [108, 95, 75]   light x1.00 hue 0.071
+  thL             0.07 %  [64, 60, 53] -> [69, 56, 51]   light x0.98 hue 0.037
+  f1L             0.18 %  [82, 82, 72] -> [95, 78, 75]   light x1.02 hue 0.047
+  f2L             0.05 %  [82, 82, 72] -> [91, 74, 73]   light x0.98 hue 0.049
+  thR             0.08 %  [64, 60, 53] -> [65, 48, 46]   light x0.88 hue 0.058
+  f1R             0.18 %  [94, 100, 89] -> [106, 89, 86]   light x0.97 hue 0.057
+  f2R             0.05 %  [64, 60, 53] -> [75, 59, 56]   light x1.05 hue 0.042
+  shinR           0.28 %  [122, 131, 119] -> [122, 119, 100]   light x0.93 hue 0.039
+  wingtipR        0.10 %  [82, 82, 72] -> [67, 61, 51]   light x0.78 hue 0.033
+man_of_leng 0.8 % painted  nothing much changed
+martense_degenerate 0.6 % painted  nothing much changed
+martins_beach_horror 2.3 % painted  
+  rope1           0.26 %  [133, 142, 123] -> [109, 93, 69]   light x0.70 hue 0.086
+  rope2           0.38 %  [58, 71, 76] -> [87, 74, 55]   light x1.11 hue 0.161
+  rope3           0.36 %  [36, 44, 36] -> [95, 81, 60]   light x1.92 hue 0.110
+  rope4           0.33 %  [36, 44, 36] -> [93, 79, 59]   light x1.88 hue 0.109
+  rope5           0.33 %  [36, 44, 36] -> [97, 83, 61]   light x1.96 hue 0.110
+  rope6           0.67 %  [30, 36, 33] -> [92, 78, 58]   light x2.18 hue 0.124
+medusa_gorgon 44.8 % painted  
+  head            0.88 %  [20, 20, 23] -> [28, 27, 23]   light x1.26 hue 0.078
+  braidL1         0.38 %  [18, 18, 21] -> [29, 28, 25]   light x1.41 hue 0.070
+  braidL2         0.81 %  [17, 17, 20] -> [27, 27, 26]   light x1.43 hue 0.049
+  braidL3         0.79 %  [19, 18, 22] -> [27, 27, 24]   light x1.33 hue 0.072
+  braidL4         0.78 %  [18, 18, 21] -> [27, 27, 26]   light x1.37 hue 0.047
+  braidL5         0.76 %  [19, 19, 22] -> [26, 25, 24]   light x1.24 hue 0.052
+  braidL6         0.74 %  [18, 18, 21] -> [28, 27, 24]   light x1.37 hue 0.071
+  braidL7         0.72 %  [19, 19, 22] -> [28, 27, 25]   light x1.32 hue 0.060
+  braidL8         1.37 %  [17, 17, 20] -> [27, 27, 24]   light x1.42 hue 0.068
+  braidR1         0.38 %  [18, 18, 21] -> [32, 31, 27]   light x1.54 hue 0.076
+  braidR2         0.81 %  [19, 19, 22] -> [32, 31, 29]   light x1.48 hue 0.057
+  braidR3         0.80 %  [18, 18, 21] -> [28, 27, 25]   light x1.37 hue 0.062
+  braidR4         0.78 %  [18, 18, 21] -> [29, 29, 27]   light x1.45 hue 0.056
+  braidR5         0.76 %  [19, 19, 22] -> [31, 30, 28]   light x1.44 hue 0.058
+  braidR6         0.74 %  [19, 19, 22] -> [32, 31, 28]   light x1.48 hue 0.066
+  braidR7         0.72 %  [19, 19, 22] -> [31, 30, 28]   light x1.44 hue 0.058
+  braidR8         1.37 %  [18, 18, 21] -> [32, 31, 28]   light x1.54 hue 0.067
+  tress01         0.24 %  [20, 20, 23] -> [24, 24, 20]   light x1.13 hue 0.078
+  tress02         0.52 %  [19, 19, 22] -> [28, 28, 26]   light x1.35 hue 0.055
+  tress03         0.51 %  [19, 19, 22] -> [28, 28, 26]   light x1.35 hue 0.055
+  tress04         0.50 %  [19, 18, 22] -> [27, 27, 25]   light x1.34 hue 0.063
+  tress05         0.49 %  [19, 19, 22] -> [28, 28, 26]   light x1.35 hue 0.055
+  tress06         0.48 %  [18, 18, 21] -> [27, 27, 25]   light x1.36 hue 0.057
+  tress07         0.47 %  [19, 19, 22] -> [27, 26, 25]   light x1.28 hue 0.051
+  tress08         0.79 %  [18, 18, 21] -> [28, 27, 25]   light x1.37 hue 0.062
+  tress11         0.24 %  [20, 20, 23] -> [32, 31, 26]   light x1.41 hue 0.082
+  tress12         0.52 %  [20, 20, 23] -> [29, 28, 25]   light x1.30 hue 0.067
+  tress13         0.51 %  [19, 19, 22] -> [29, 28, 27]   light x1.36 hue 0.050
+  tress14         0.50 %  [19, 18, 22] -> [28, 27, 26]   light x1.35 hue 0.057
+  tress15         0.49 %  [19, 19, 22] -> [27, 26, 25]   light x1.28 hue 0.051
+  tress16         0.48 %  [19, 18, 22] -> [28, 28, 26]   light x1.38 hue 0.062
+  tress17         0.47 %  [19, 19, 22] -> [27, 27, 24]   light x1.30 hue 0.065
+  tress18         0.79 %  [19, 19, 22] -> [28, 27, 24]   light x1.31 hue 0.070
+  tress21         0.25 %  [20, 20, 23] -> [28, 27, 23]   light x1.26 hue 0.078
+  tress22         0.53 %  [20, 20, 23] -> [26, 25, 22]   light x1.18 hue 0.071
+  tress23         0.52 %  [19, 19, 22] -> [28, 27, 26]   light x1.32 hue 0.051
+  tress24         0.51 %  [19, 19, 22] -> [29, 28, 26]   light x1.36 hue 0.059
+  tress25         0.50 %  [19, 19, 22] -> [27, 26, 25]   light x1.28 hue 0.051
+  tress26         0.48 %  [18, 18, 21] -> [27, 27, 25]   light x1.36 hue 0.057
+  tress27         0.47 %  [19, 19, 22] -> [29, 28, 26]   light x1.36 hue 0.059
+  tress28         0.80 %  [19, 19, 22] -> [28, 27, 25]   light x1.32 hue 0.060
+  tress31         0.25 %  [19, 19, 22] -> [30, 29, 24]   light x1.39 hue 0.086
+  tress32         0.53 %  [19, 19, 22] -> [28, 27, 23]   light x1.31 hue 0.080
+  tress33         0.52 %  [19, 18, 22] -> [29, 28, 25]   light x1.39 hue 0.075
+  tress34         0.51 %  [19, 19, 22] -> [28, 27, 25]   light x1.32 hue 0.060
+  tress35         0.50 %  [19, 18, 22] -> [28, 28, 27]   light x1.38 hue 0.053
+  tress36         0.48 %  [19, 19, 22] -> [27, 27, 25]   light x1.31 hue 0.055
+  tress37         0.47 %  [19, 19, 22] -> [28, 27, 24]   light x1.31 hue 0.070
+  tress38         0.80 %  [19, 18, 22] -> [28, 27, 25]   light x1.35 hue 0.066
+  tress41         0.22 %  [20, 20, 23] -> [27, 26, 23]   light x1.22 hue 0.069
+  tress42         0.46 %  [19, 18, 22] -> [29, 28, 27]   light x1.40 hue 0.056
+  tress43         0.46 %  [19, 18, 22] -> [28, 27, 25]   light x1.35 hue 0.066
+  tress44         0.45 %  [18, 18, 21] -> [26, 26, 25]   light x1.32 hue 0.048
+  tress45         0.44 %  [19, 19, 22] -> [28, 27, 26]   light x1.32 hue 0.051
+  tress46         0.43 %  [19, 19, 22] -> [28, 28, 26]   light x1.35 hue 0.055
+  tress47         0.42 %  [19, 18, 22] -> [28, 28, 26]   light x1.38 hue 0.062
+  tress48         0.71 %  [18, 18, 22] -> [28, 27, 25]   light x1.36 hue 0.064
+  tress51         0.22 %  [20, 20, 23] -> [26, 26, 22]   light x1.21 hue 0.075
+  tress52         0.46 %  [19, 19, 22] -> [28, 27, 26]   light x1.32 hue 0.051
+  tress53         0.46 %  [19, 19, 22] -> [30, 29, 27]   light x1.40 hue 0.059
+  tress54         0.45 %  [19, 18, 22] -> [27, 27, 25]   light x1.34 hue 0.063
+  tress55         0.44 %  [18, 18, 21] -> [28, 27, 26]   light x1.38 hue 0.052
+  tress56         0.43 %  [19, 19, 22] -> [29, 29, 27]   light x1.39 hue 0.054
+  tress57         0.42 %  [19, 19, 22] -> [27, 27, 25]   light x1.31 hue 0.055
+  tress58         0.71 %  [18, 18, 21] -> [28, 27, 25]   light x1.37 hue 0.062
+  tress61         0.23 %  [20, 20, 23] -> [25, 24, 20]   light x1.14 hue 0.083
+  tress62         0.50 %  [20, 20, 23] -> [28, 27, 25]   light x1.27 hue 0.059
+  tress63         0.49 %  [19, 19, 22] -> [27, 27, 24]   light x1.30 hue 0.065
+  tress64         0.48 %  [19, 19, 22] -> [28, 27, 26]   light x1.32 hue 0.051
+  tress65         0.47 %  [18, 18, 21] -> [28, 27, 25]   light x1.37 hue 0.062
+  tress66         0.46 %  [18, 18, 21] -> [29, 28, 25]   light x1.41 hue 0.070
+  tress67         0.45 %  [18, 18, 21] -> [29, 28, 25]   light x1.41 hue 0.070
+  tress68         0.76 %  [19, 19, 22] -> [27, 26, 24]   light x1.28 hue 0.061
+  tress71         0.25 %  [22, 22, 25] -> [31, 30, 24]   light x1.27 hue 0.090
+  tress72         0.54 %  [21, 21, 24] -> [28, 27, 22]   light x1.20 hue 0.087
+  tress73         0.52 %  [19, 19, 22] -> [29, 28, 26]   light x1.36 hue 0.059
+  tress74         0.52 %  [19, 19, 22] -> [28, 27, 25]   light x1.31 hue 0.058
+  tress75         0.50 %  [18, 18, 21] -> [28, 27, 26]   light x1.38 hue 0.052
+  tress76         0.49 %  [19, 19, 22] -> [28, 28, 25]   light x1.34 hue 0.064
+  tress77         0.48 %  [19, 19, 22] -> [27, 27, 24]   light x1.30 hue 0.065
+  tress78         0.81 %  [18, 18, 21] -> [27, 27, 25]   light x1.36 hue 0.057
+moon_beast 1.2 % painted  
+  feel1           0.04 %  [114, 55, 64] -> [236, 115, 133]   light x2.01 hue 0.001
+  feel2           0.05 %  [114, 55, 64] -> [234, 102, 119]   light x1.88 hue 0.034
+  feel3           0.05 %  [125, 60, 70] -> [234, 110, 133]   light x1.81 hue 0.007
+  feel4           0.07 %  [143, 73, 84] -> [83, 19, 29]   light x0.44 hue 0.178
+  flute           0.71 %  [204, 187, 156] -> [107, 96, 71]   light x0.52 hue 0.031
+mother_hydra 4.6 % painted  
+  mw0_8           0.85 %  [45, 7, 23] -> [55, 11, 23]   light x1.21 hue 0.055
+  mw1_8           0.84 %  [45, 7, 23] -> [58, 12, 25]   light x1.28 hue 0.051
+  mw2_8           1.41 %  [54, 7, 23] -> [57, 12, 25]   light x1.15 hue 0.051
+  mw3_8           1.42 %  [45, 7, 23] -> [59, 12, 25]   light x1.29 hue 0.053
+nameless_city_reptile 9.6 % painted MATCHED 
+  spine           0.79 %  [113, 97, 74] -> [102, 71, 52]   light x0.80 hue 0.065
+  chest           2.02 %  [97, 79, 42] -> [102, 69, 54]   light x0.96 hue 0.071
+  head            1.36 %  [64, 52, 42] -> [136, 118, 90]   light x2.11 hue 0.017
+  robeL           0.80 %  [58, 29, 49] -> [101, 64, 56]   light x1.76 hue 0.129
+  robeR           0.81 %  [58, 29, 49] -> [115, 66, 59]   light x1.89 hue 0.135
+  hemB0           1.25 %  [58, 29, 49] -> [109, 61, 54]   light x1.77 hue 0.141
+  hemB1           0.53 %  [58, 29, 49] -> [70, 47, 41]   light x1.29 hue 0.126
+  sashL           0.43 %  [58, 29, 49] -> [102, 69, 52]   light x1.82 hue 0.156
+  sashR           0.51 %  [58, 29, 49] -> [123, 86, 62]   light x2.22 hue 0.164
+  shard           1.07 %  [75, 58, 40] -> [127, 102, 68]   light x1.67 hue 0.010
+nodens 0.1 % painted  nothing much changed
+nug 0.6 % painted  nothing much changed
+nyarlathotep 0.9 % painted  nothing much changed
+other_gods 2.6 % painted  
+  t4              0.36 %  [55, 51, 54] -> [47, 48, 54]   light x0.93 hue 0.036
+  t5              0.49 %  [55, 49, 51] -> [46, 46, 54]   light x0.93 hue 0.054
+  snout           0.05 %  [48, 42, 46] -> [42, 41, 47]   light x0.95 hue 0.036
+  footL           0.07 %  [58, 52, 54] -> [60, 63, 71]   light x1.15 hue 0.054
+  feel0_0         0.10 %  [50, 46, 50] -> [46, 44, 57]   light x0.97 hue 0.054
+  feel0_1         0.07 %  [60, 58, 60] -> [48, 49, 61]   light x0.86 hue 0.058
+  feel1_0         0.07 %  [50, 46, 50] -> [44, 44, 58]   light x0.96 hue 0.066
+  feel1_1         0.05 %  [66, 61, 61] -> [52, 52, 63]   light x0.86 hue 0.064
+  feel2_0         0.08 %  [50, 46, 50] -> [41, 41, 54]   light x0.90 hue 0.066
+  feel2_1         0.06 %  [60, 58, 60] -> [50, 51, 66]   light x0.90 hue 0.069
+  feel3_0         0.10 %  [50, 46, 50] -> [44, 43, 56]   light x0.95 hue 0.059
+  feel3_1         0.08 %  [71, 65, 64] -> [54, 54, 65]   light x0.84 hue 0.069
+  feel4_0         0.05 %  [50, 46, 50] -> [42, 41, 54]   light x0.91 hue 0.062
+  feel5_0         0.06 %  [51, 48, 51] -> [47, 47, 65]   light x1.00 hue 0.082
+  feel5_1         0.05 %  [66, 61, 61] -> [59, 60, 78]   light x0.99 hue 0.087
+  feel6_0         0.07 %  [50, 46, 50] -> [46, 46, 62]   light x1.00 hue 0.073
+  feel6_1         0.06 %  [70, 64, 63] -> [53, 55, 72]   light x0.87 hue 0.099
+  feel7_0         0.07 %  [51, 48, 51] -> [45, 44, 58]   light x0.94 hue 0.064
+  feel7_1         0.05 %  [70, 64, 63] -> [49, 49, 60]   light x0.78 hue 0.073
+  feel8_0         0.09 %  [51, 48, 51] -> [44, 43, 55]   light x0.92 hue 0.056
+  feel8_1         0.07 %  [60, 58, 60] -> [46, 47, 59]   light x0.83 hue 0.061
+  feel9_0         0.05 %  [50, 46, 50] -> [42, 42, 57]   light x0.93 hue 0.074
+  feel10_0        0.04 %  [51, 48, 51] -> [47, 47, 59]   light x0.98 hue 0.055
+  feel11_0        0.05 %  [50, 46, 50] -> [46, 46, 61]   light x1.00 hue 0.068
+pickman 6.1 % painted  
+  head            0.26 %  [30, 12, 12] -> [20, 10, 7]   light x0.79 hue 0.055
+  spear           5.81 %  [38, 38, 30] -> [38, 39, 39]   light x1.04 hue 0.061
+serpent_man 0.2 % painted  
+  tongue          0.22 %  [89, 50, 38] -> [138, 44, 48]   light x1.19 hue 0.131
+serpent_man_eldritch 2.9 % painted  
+  hips            2.22 %  [80, 76, 56] -> [48, 44, 41]   light x0.62 hue 0.054
+  head            0.19 %  [56, 34, 17] -> [52, 39, 12]   light x1.03 hue 0.071
+  tail0           0.33 %  [93, 89, 61] -> [57, 47, 42]   light x0.59 hue 0.057
+shoggoth 7.3 % painted MATCHED 
+  mawThroat       2.76 %  [54, 15, 22] -> [29, 16, 20]   light x0.78 hue 0.171
+  eye0            0.44 %  [8, 10, 9] -> [28, 35, 38]   light x2.68 hue 0.049
+  eye1            0.40 %  [8, 10, 9] -> [59, 78, 63]   light x5.31 hue 0.034
+  eye2            0.37 %  [8, 10, 9] -> [60, 80, 60]   light x5.37 hue 0.048
+  eye3            0.26 %  [8, 10, 9] -> [31, 39, 44]   light x2.95 hue 0.061
+  eye4            0.27 %  [8, 10, 9] -> [58, 78, 64]   light x5.28 hue 0.031
+  eye5            0.24 %  [8, 10, 9] -> [59, 78, 61]   light x5.28 hue 0.039
+  eye6            0.26 %  [8, 10, 9] -> [30, 37, 40]   light x2.82 hue 0.046
+  eye7            0.26 %  [8, 10, 9] -> [59, 81, 65]   light x5.43 hue 0.038
+  eye8            0.27 %  [8, 10, 9] -> [59, 76, 61]   light x5.19 hue 0.032
+  eye9            0.27 %  [8, 10, 9] -> [28, 34, 38]   light x2.64 hue 0.053
+  eye10           0.23 %  [8, 10, 9] -> [60, 80, 64]   light x5.40 hue 0.035
+  eye11           0.23 %  [8, 10, 9] -> [62, 81, 61]   light x5.47 hue 0.046
+  eye12           0.24 %  [8, 10, 9] -> [28, 35, 39]   light x2.68 hue 0.056
+  eye13           0.24 %  [8, 10, 9] -> [58, 77, 64]   light x5.24 hue 0.028
+  eye14           0.26 %  [8, 10, 9] -> [62, 81, 60]   light x5.45 hue 0.050
+  eye15           0.26 %  [8, 10, 9] -> [30, 37, 40]   light x2.82 hue 0.046
+shoggoth_boss 10.5 % painted MATCHED 
+  crestL          0.27 %  [29, 25, 35] -> [25, 29, 31]   light x1.02 hue 0.068
+  flankR          0.17 %  [26, 25, 32] -> [23, 25, 28]   light x0.96 hue 0.032
+  mawThroat       2.76 %  [50, 14, 20] -> [27, 16, 20]   light x0.81 hue 0.190
+  eye0            0.30 %  [8, 10, 9] -> [27, 31, 34]   light x2.46 hue 0.043
+  eye1            0.17 %  [8, 10, 9] -> [27, 32, 35]   light x2.51 hue 0.045
+  eye2            0.36 %  [8, 10, 9] -> [24, 28, 28]   light x2.23 hue 0.021
+  eye3            0.09 %  [8, 10, 9] -> [38, 43, 44]   light x3.26 hue 0.026
+  eye4            0.10 %  [8, 10, 9] -> [26, 30, 33]   light x2.39 hue 0.044
+  eye5            0.08 %  [8, 10, 9] -> [28, 31, 34]   light x2.48 hue 0.042
+  eye6            0.14 %  [8, 10, 9] -> [28, 32, 35]   light x2.53 hue 0.042
+  eye7            0.14 %  [8, 10, 9] -> [28, 33, 32]   light x2.55 hue 0.014
+  eye8            0.07 %  [8, 10, 9] -> [30, 33, 35]   light x2.61 hue 0.034
+  eye9            0.06 %  [8, 10, 9] -> [26, 30, 33]   light x2.39 hue 0.044
+  eye10           0.14 %  [8, 10, 9] -> [28, 33, 35]   light x2.57 hue 0.036
+  eye11           0.14 %  [8, 10, 9] -> [27, 31, 34]   light x2.46 hue 0.043
+  eye12           0.22 %  [8, 10, 9] -> [25, 29, 30]   light x2.30 hue 0.029
+  eye13           0.06 %  [8, 10, 9] -> [31, 36, 37]   light x2.77 hue 0.027
+  eye14           0.28 %  [8, 10, 9] -> [26, 30, 33]   light x2.39 hue 0.044
+  eye15           0.13 %  [8, 10, 9] -> [27, 31, 34]   light x2.46 hue 0.043
+  eye16           0.13 %  [8, 10, 9] -> [28, 33, 35]   light x2.57 hue 0.036
+  eye17           0.08 %  [8, 10, 9] -> [24, 28, 28]   light x2.23 hue 0.021
+  eye18           0.08 %  [8, 10, 9] -> [31, 34, 36]   light x2.70 hue 0.030
+  eye19           0.13 %  [8, 10, 9] -> [27, 31, 34]   light x2.46 hue 0.043
+  eye20           0.13 %  [8, 10, 9] -> [27, 31, 33]   light x2.45 hue 0.035
+  eye21           0.26 %  [8, 10, 9] -> [29, 33, 36]   light x2.60 hue 0.041
+  eye22           0.06 %  [8, 10, 9] -> [39, 47, 37]   light x3.39 hue 0.038
+  eye23           0.13 %  [8, 10, 9] -> [32, 35, 36]   light x2.74 hue 0.029
+  eye24           0.11 %  [8, 10, 9] -> [28, 32, 35]   light x2.53 hue 0.042
+  eye25           0.09 %  [8, 10, 9] -> [26, 30, 33]   light x2.39 hue 0.044
+  eye26           0.07 %  [8, 10, 9] -> [28, 33, 36]   light x2.58 hue 0.044
+  eye27           0.13 %  [8, 10, 9] -> [25, 29, 29]   light x2.30 hue 0.021
+  eye28           0.08 %  [8, 10, 9] -> [31, 35, 37]   light x2.73 hue 0.033
+  eye29           0.10 %  [8, 10, 9] -> [26, 30, 33]   light x2.39 hue 0.044
+  eye30           0.19 %  [8, 10, 9] -> [27, 31, 34]   light x2.46 hue 0.043
+  eye31           0.06 %  [8, 10, 9] -> [29, 33, 36]   light x2.60 hue 0.041
+simon_orne 1.4 % painted  nothing much changed
+star_spawn 10.1 % painted MATCHED 
+  body            0.84 %  [65, 50, 32] -> [33, 37, 24]   light x0.68 hue 0.107
+  eyeL            0.50 %  [65, 50, 21] -> [34, 22, 18]   light x0.54 hue 0.112
+  lidL            0.40 %  [60, 69, 54] -> [98, 109, 85]   light x1.55 hue 0.009
+  eyeR            0.50 %  [65, 50, 21] -> [44, 25, 18]   light x0.62 hue 0.094
+  lidR            0.40 %  [60, 71, 56] -> [42, 51, 36]   light x0.73 hue 0.021
+  beakU           0.31 %  [31, 33, 24] -> [41, 28, 22]   light x1.00 hue 0.114
+  beakL           0.24 %  [45, 38, 28] -> [49, 34, 26]   light x0.97 hue 0.052
+  armR0           0.10 %  [90, 79, 56] -> [36, 36, 25]   light x0.47 hue 0.036
+  armL0           0.11 %  [82, 73, 50] -> [36, 36, 25]   light x0.51 hue 0.036
+  feel0_0         0.42 %  [105, 92, 66] -> [124, 122, 92]   light x1.27 hue 0.039
+  feel1_0         0.40 %  [74, 69, 53] -> [109, 109, 82]   light x1.51 hue 0.018
+  feel1_1         0.14 %  [82, 73, 53] -> [125, 116, 87]   light x1.54 hue 0.015
+  feel1_2         0.12 %  [88, 74, 53] -> [125, 110, 79]   light x1.44 hue 0.013
+  feel2_0         0.37 %  [82, 73, 56] -> [110, 112, 84]   light x1.44 hue 0.035
+  feel2_1         0.13 %  [99, 86, 62] -> [135, 124, 94]   light x1.40 hue 0.023
+  feel4_0         0.29 %  [74, 66, 47] -> [105, 108, 81]   light x1.53 hue 0.045
+  feel4_1         0.11 %  [82, 73, 53] -> [117, 108, 82]   light x1.44 hue 0.017
+  feel4_2         0.08 %  [82, 73, 53] -> [123, 108, 76]   light x1.45 hue 0.011
+  feel5_0         0.27 %  [99, 86, 62] -> [118, 116, 87]   light x1.28 hue 0.039
+  feel5_1         0.10 %  [105, 92, 66] -> [144, 133, 100]   light x1.40 hue 0.021
+  feel6_0         0.33 %  [99, 86, 62] -> [120, 115, 87]   light x1.28 hue 0.034
+  feel6_1         0.12 %  [105, 92, 66] -> [140, 129, 97]   light x1.36 hue 0.021
+  feel7_0         0.31 %  [74, 66, 47] -> [105, 107, 81]   light x1.52 hue 0.044
+  feel7_1         0.11 %  [82, 73, 53] -> [119, 110, 83]   light x1.46 hue 0.016
+  feel7_2         0.09 %  [88, 74, 53] -> [122, 107, 77]   light x1.40 hue 0.012
+  feel9_0         0.25 %  [82, 73, 53] -> [114, 114, 86]   light x1.48 hue 0.037
+  feel9_1         0.09 %  [88, 79, 56] -> [130, 120, 90]   light x1.48 hue 0.017
+thousand_young 0.4 % painted  nothing much changed
+tsathoggua 11.7 % painted  
+  hips            0.29 %  [39, 36, 33] -> [37, 37, 37]   light x1.01 hue 0.037
+  chest           1.12 %  [40, 18, 16] -> [14, 6, 6]   light x0.46 hue 0.039
+  cheekL          0.31 %  [41, 18, 17] -> [47, 32, 27]   light x1.37 hue 0.106
+  cheekR          0.25 %  [40, 18, 16] -> [26, 18, 16]   light x0.86 hue 0.122
+venusian_man_lizard 0.0 % painted  nothing much changed
+whisperer 19.7 % painted MATCHED 
+  shedL           0.07 %  [110, 106, 104] -> [155, 149, 139]   light x1.38 hue 0.014
+  table          16.59 %  [20, 15, 12] -> [53, 40, 31]   light x2.26 hue 0.015
+  lens            2.47 %  [35, 30, 28] -> [48, 50, 51]   light x1.50 hue 0.065
+  discTop         0.40 %  [105, 99, 97] -> [106, 98, 80]   light x0.98 hue 0.049
+wilbur_whateley 8.3 % painted  
+  hips            3.69 %  [11, 11, 9] -> [25, 23, 20]   light x1.79 hue 0.019
+  spine           1.96 %  [62, 47, 35] -> [84, 82, 37]   light x1.50 hue 0.097
+  chest           1.48 %  [38, 38, 26] -> [78, 77, 35]   light x1.86 hue 0.086
+winged_hybrid 0.1 % painted  
+  head            0.07 %  [46, 46, 39] -> [32, 33, 25]   light x0.73 hue 0.023
+yeb 0.0 % painted  nothing much changed
+yekubian 6.4 % painted  
+  spk0            0.23 %  [77, 62, 69] -> [85, 62, 59]   light x1.02 hue 0.060
+  spk1            0.26 %  [69, 53, 58] -> [78, 52, 49]   light x1.02 hue 0.069
+  spk2            0.27 %  [73, 57, 63] -> [75, 56, 54]   light x0.98 hue 0.043
+  spk3            0.24 %  [73, 57, 63] -> [72, 52, 51]   light x0.93 hue 0.046
+  spk4            0.23 %  [89, 68, 71] -> [84, 61, 58]   light x0.91 hue 0.033
+  spk5            0.26 %  [69, 53, 58] -> [87, 62, 61]   light x1.17 hue 0.043
+  spk6            0.26 %  [69, 32, 30] -> [88, 61, 59]   light x1.54 hue 0.118
+  spk7            0.20 %  [69, 46, 50] -> [81, 54, 51]   light x1.14 hue 0.034
+  spk8            0.19 %  [69, 46, 50] -> [77, 45, 43]   light x1.02 hue 0.062
+  spk9            0.18 %  [69, 53, 58] -> [85, 60, 58]   light x1.14 hue 0.049
+  spk10           0.22 %  [69, 32, 30] -> [71, 41, 39]   light x1.14 hue 0.064
+  spk11           0.21 %  [69, 32, 30] -> [72, 42, 40]   light x1.17 hue 0.067
+  spk12           0.19 %  [69, 53, 58] -> [75, 49, 47]   light x0.97 hue 0.070
+  spk13           0.23 %  [69, 53, 58] -> [80, 47, 45]   light x0.97 hue 0.100
+  cil0            0.16 %  [160, 150, 148] -> [219, 237, 232]   light x1.50 hue 0.038
+  cil1            0.16 %  [158, 150, 147] -> [217, 231, 226]   light x1.47 hue 0.031
+  cil2            0.17 %  [158, 150, 147] -> [200, 215, 212]   light x1.37 hue 0.034
+  cil3            0.16 %  [158, 150, 147] -> [182, 198, 195]   light x1.26 hue 0.037
+  cil4            0.17 %  [160, 150, 148] -> [213, 230, 227]   light x1.46 hue 0.038
+  cil5            0.14 %  [160, 150, 148] -> [247, 255, 255]   light x1.63 hue 0.028
+  cil6            0.16 %  [158, 150, 147] -> [248, 255, 255]   light x1.64 hue 0.025
+  cil7            0.13 %  [160, 150, 148] -> [255, 255, 255]   light x1.65 hue 0.020
+  cil8            0.16 %  [158, 150, 147] -> [255, 255, 255]   light x1.66 hue 0.017
+  cil9            0.17 %  [156, 149, 146] -> [255, 255, 255]   light x1.67 hue 0.016
+  cil10           0.17 %  [158, 150, 147] -> [252, 255, 255]   light x1.65 hue 0.020
+  cil11           0.16 %  [158, 150, 147] -> [232, 254, 254]   light x1.61 hue 0.041
+yig 27.7 % painted MATCHED 
+  hips            2.16 %  [71, 65, 56] -> [63, 57, 42]   light x0.88 hue 0.038
+  tongue1         0.04 %  [37, 30, 19] -> [42, 22, 26]   light x0.93 hue 0.120
+  tongue2         0.04 %  [37, 30, 19] -> [41, 21, 25]   light x0.91 hue 0.122
+  wingL           2.13 %  [26, 26, 21] -> [21, 22, 20]   light x0.87 hue 0.035
+  coil1           1.36 %  [74, 64, 56] -> [66, 59, 42]   light x0.90 hue 0.044
+yithian 0.0 % painted  nothing much changed
+yithian_archivist 0.0 % painted  nothing much changed
+zann_window_thing 11.3 % painted  
+  pane           10.95 %  [8, 7, 6] -> [5, 5, 6]   light x0.83 hue 0.082
+  curLb0          0.07 %  [112, 104, 105] -> [73, 68, 85]   light x0.69 hue 0.058
+  curRb0          0.05 %  [112, 104, 105] -> [75, 70, 86]   light x0.70 hue 0.054
+zkauba 0.1 % painted  
+  head            0.08 %  [8, 5, 6] -> [6, 5, 7]   light x0.96 hue 0.082
+zkauba_eldritch 0.2 % painted  
+  head            0.19 %  [7, 5, 6] -> [6, 5, 7]   light x0.98 hue 0.055
+zoog 1.5 % painted  nothing much changed

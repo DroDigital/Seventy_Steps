@@ -1,0 +1,9 @@
+- yig: nothing changed but dressed anew (in place in worn + textures, 514 s). black_laid 309 -> 111 cm2, 91 -> 22 triangles; no black speck to be seen about the shoulders (yig1.png, yig1c.png, yig2.png). Game photo: pending.
+- zkauba clock: mends/zkauba.py `_clock` written (flanks, top, foot to the front's dark wood). Before in the game: ck0.png (my clock.mjs: MODELS=worn slot.sh node clock.mjs <out> 5175 moon,lantern arena front,q34,left,right zkauba). Dressing of both pending (chain.sh).
+- yekubian: mends/yekubian.py `_face`, HANDMADE cilia in yekubian_wear.py. Dressing pending.
+- yig: photographed 08:31, looked at: no specks; better than old; lantern tops a little under (p99 184 : 199), belly gold, all fine. DONE.
+- yekubian: dressed and in place; unlit good (yk4.png). Photograph pending.
+- zkauba, zkauba_eldritch: dressed and in place. Photos pending. yekubian: round 2 mend (lip ragged and duller, comb's foot plum, disc's light half evened); dressing again.
+--- mine: 09:0x mends/shoggoth_boss.py has the tentacle's lime turned to the eyes' green (both shoggoths): I dress both once more, you need not
+- clock: seen in the game before|after: ck1.png. Good. Waiting for shoot_3 (yekubian zkauba zkauba:eldritch).
+--- leader, 09:30: seen in yekubian_game.png and unlit: the hide has gone lavender-white where the tale has a "gigantic pale-grey worm or centipede", and the four fore-arms are cream white beside it (two stuffs). Bring the hide to a pale grey (its blue and violet mostly out, its light and dark kept), and the arms to the same grey. The comb stays purple ("a curious purple comb"), a shade less saturated than now if it reads as violet light by moon. The orifice ring is still a bright violet by lantern: duller, wetter.

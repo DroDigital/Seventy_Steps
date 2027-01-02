@@ -24,7 +24,7 @@ GLEAM = 0.965
 def _dhole(p):
     """“a bleached, viscous end” (Through the Gates of the Silver Key). The end of the ring, which rises here off the ground and goes over into the column,
     came with the shadow and the blue of what lies on the ground: it is as light round about as the column is, and as cream. The rest lies, and keeps its
-    shade. Where the column came up out of the ring its skin ended in a torn hem: it is grown smooth, and is as light there as what it goes on from."""
+    shade. Where the column came up out of the ring its skin ended in a torn hem: it is grown smooth, and the two are of one light and one cream where they meet."""
     x, y, z = np.moveaxis(p.at[0] * HIGH, -1, 0)
     out, up = np.hypot(x, z) - RING[0], y - RING[1]
     degrees = np.degrees(np.arctan2(x, z)) % 360.0
@@ -36,6 +36,7 @@ def _dhole(p):
     p.dye((214, 203, 184), 0.8, rises)
     column = np.hypot(out, up) > THICK + 0.06
     _mended_foot(p, column)
+    _joined(p, column, rises * ramp(108.0, 146.0, degrees))
     _wet(p, column, degrees)
 
 
@@ -44,7 +45,13 @@ def _mended_foot(p, column):
     back = column * ramp(0.060, -0.020, q[..., 2])
     hem = back * ramp(HEM[1], HEM[1] * 0.55, np.abs(q[..., 1] - HEM[0]))
     p.healed(hem, lambda at, way: (at + np.array([0.0, 0.085, 0.0], np.float32), way), fine=0.010, broad=0.008)
-    p.evened(0.73, 0.75, back * ramp(0.37, 0.31, q[..., 1]), wide=0.05, most=1.8)
+
+
+def _joined(p, column, ring):
+    """Where the ring is cut and the column set on it both are of one light and one cream, all round: 160 degrees about the ring, and a quarter of its height up the column."""
+    there = np.maximum(ring, column * ramp(0.40, 0.25, p.at[0][..., 1]))
+    p.evened(0.70, 0.85, there, wide=0.05, most=1.8)
+    p.dye((214, 203, 184), 0.8, there)
 
 
 def _wet(p, column, degrees):

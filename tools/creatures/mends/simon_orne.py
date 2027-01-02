@@ -21,8 +21,8 @@ def _simon_orne(p):
     He is to have a "pale white face, cold and composed" (docs/creature_models/simon_orne.md), and it came the pink of a man in health, his hands a raw red: the pink is
     taken most of the way out of face, neck and hands, and no wrinkle, shade or gleam of them with it."""
     q = p.at[0]
-    bare = np.maximum(ramp(0.815, 0.825, q[..., 1]), ramp(0.345, 0.365, np.abs(q[..., 0])))
-    skin = bare * p.hue(38, 75) * ramp(0.012, 0.030, p.strength) * ramp(0.24, 0.38, p.L)
+    bare = np.maximum(ramp(0.800, 0.812, q[..., 1]), ramp(0.325, 0.340, np.abs(q[..., 0])))
+    skin = bare * p.hue(38, 75) * ramp(0.010, 0.022, p.strength) * ramp(0.17, 0.29, p.L)
     p.dye(PALLOR, 0.80, skin).light(1.10, skin, about=0.78)
     for middle, nose in EYES:
         p.eye(middle, nose, OPEN, IRIS, WHITE, PALE)

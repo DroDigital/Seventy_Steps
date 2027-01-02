@@ -1,0 +1,1 @@
+08:45 wear_fit.py holds small triangles place by place now (y_d's fix, in the repository's tool). No need to dress anything again for it: the creatures it touches are in my list (work/q7.txt).

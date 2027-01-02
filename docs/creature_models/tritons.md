@@ -197,5 +197,6 @@ His tail is mended too. His fluke, and the tail behind him, came near black wher
 are raised to the steel and navy of the scales before him, each ray and scale kept; the gleam down the front is not touched. Nothing of him is painted by
 his painter any more, and nothing is lit.
 
-Seen and left: the scales end at his waist in a line, as the generator made them, for it was the painter who carried them up over the hip. On the back of
-the tail, below the waist, is a plain blue patch without scales.
+The scales went on over the hip on the old page and ended in a line on the generator's picture. They go on again (`_hip` in the mend): a net of 34 round him,
+each scale of the colour the tail has as far under the waist, all of them at the line and fewer the higher, farther up on the flanks than on the belly. The bare
+blue place on the back of the tail has the net of the front's scales, in the light and the blue it had (`_back`).

@@ -1,0 +1,13 @@
+The investigator wears his own picture, and the slivers of the cuts are gone
+
+His head, coat, sleeves, trousers and boots are the generator's picture as it was made (2048 square); what he has no likeness of (gloves, lining,
+strap, satchel, holster, brass) is painted at twice its old grain in the colours of the generator's leathers. The companion keeps brown boots and a
+worn coat in the paler cloth, and the menus set his brightness by the new picture.
+
+- tools/people/mend.py: the three pictures that are mended, and how (his belt and boots one brown; Nathaniel's weave; Kuranes's fold).
+- tools/creatures/wear_seams.py: the joints the cuts left open are closed; wear_fit.py lays small slivers at the place their middle has.
+- A person's sheet is made between two frames, not in the midst of one: the first frame that showed one lost what was drawn after it.
+- A journey's veil waits for the pictures; tools/menu_shots.mjs waits for them too.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX

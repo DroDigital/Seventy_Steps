@@ -1,0 +1,7 @@
+L1|terrible_old_man --level 1
+L2|terrible_old_man --level 2
+L1|cats_of_ulthar --level 1
+L2|cats_of_ulthar --level 2
+L1|yithian --level 1
+L0|gug --level 0
+L1|gug --level 1

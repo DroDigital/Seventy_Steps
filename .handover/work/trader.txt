@@ -1,0 +1,4 @@
+old lounge: corners 4.4 mm, whole surface 28.7 mm (t 8 at -0.003,1.366,-0.507 bind y 1.480)
+new lounge: corners 28.9 mm, whole surface 28.9 mm (t 8 at -0.001,1.366,-0.507 bind y 1.454)
+old shoulder: corners -14.0 mm, whole surface -14.0 mm (t 23 at 0.455,1.343,-0.049 bind y 1.410)
+new shoulder: corners -14.0 mm, whole surface -14.0 mm (t 23 at 0.455,1.343,-0.049 bind y 1.410)

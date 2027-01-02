@@ -1,0 +1,7 @@
+# z_b notes (2027-01-02)
+- ghast: two nostrils in the picture (the old page had them too); forehooves painted as four black fingers. NEW mends/ghast.py: nostrils healed with the skin of the ridge; finger lines and lights let go into one black horn, paler at the coronet. Dressed 09:18, in place. Not yet photographed. The silhouette is still cleft: geometry.
+- flying_polyp_boss: NEW mends/flying_polyp_boss.py: a milky film over iris and pupil (3 great eyes, 9 lesser), amber out, gleams and rays kept. Dressed 09:19, in place. the_unnamable borrows a blank ball of this picture (place left out of the film on purpose). Not yet photographed.
+- nyarlathotep_eldritch: in the game the robe stood near white and flat, the arms rose-white by the moon. Sheet: "linen gone grey and wet; hands dark, all of the one brown skin ... a rim of torn cloth". mends/nyarlathotep.py: _robe (robe2, wet), _arm (the face's brown; SHARED with the Pharaoh, must be dressed too: he is in q7), COPIES dark/young/old; NEW creatures/nyarlathotep_eldritch_wear.py gives each hand its shade (sets wear_bodies.ANEW itself: better in the table). The rim of face skin is NOT in the sheet's design: left out.
+- the_outsider: NEW mends/the_outsider.py: rose/raw red flesh -> grey-green, a breath of it on the skull, the skull's light 0.86 but for its gleams. Dressing.
+- cats_of_ulthar: nothing changed; whisker rows being photographed (cats.sh).
+- nyarlathotep_eldritch dressed 09:23 and the_outsider dressed 09:24, both in place. Waiting for photographs.

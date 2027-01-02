@@ -28,9 +28,12 @@ import { SKIN_BONE } from '../src/render/shaders/skin';
 import { formOf, hasVeils, isForm, veilPage } from '../src/render/models/formRibbons';
 import { toCombatant } from '../src/systems/creatures';
 import { clipDistance, sameClip } from './modelClips';
+import { expectPictures } from './pictures';
 import { asks, LEAST } from './shaderUniforms';
 
 const DIR = join(fileURLToPath(new URL('../', import.meta.url)), 'public', 'creatures', 'models');
+/** Those no picture lies on: four of light and mist, which have no body, and the globes whose film is reckoned for every pixel (render/shaders/globes.ts). */
+const UNDRESSED = ['algol_light_being', 'colour_out_of_space', 'moon_bog_wraith', 'voice_in_the_tomb', 'yog_sothoth'];
 const read = (asset: string): CreatureModel => {
   const bytes = readFileSync(join(DIR, `${asset}.s7m`));
   return parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
@@ -56,6 +59,23 @@ describe('the creatures that have a model', () => {
     expect(files).toEqual([...new Set(withModel.flatMap((d) => assetsOf(d)))].sort());
     for (const d of withModel) expect(d.model!.asset, 'a model is named for the creature it is').toBe(d.id);
     for (const d of withModel) for (const asset of assetsOf(d)) expect(assetOwner(asset), `${asset} is named for its creature`).toBe(d.id);
+  });
+
+  it('wears pictures that are there, each at the size its sheet says, and none lies there unworn', () => {
+    const assets = [...new Set(withModel.flatMap((d) => assetsOf(d)))].sort();
+    expect(assets.filter((a) => !read(a).sheet), 'one is not dressed in its pictures: python3 -I tools/creatures/wear.py <id>').toEqual(UNDRESSED);
+    expectPictures(assets.map(read), 'creatures', join(DIR, '..', 'textures'));
+  });
+
+  it("says in its credits which of the generator's pictures were changed", () => {
+    const [, credits] = readFileSync(join(DIR, 'CREDITS.md'), 'utf8').split('\n## Their pictures');
+    expect(credits, 'CREDITS.md has its part on the pictures').toBeDefined();
+    const mends = join(DIR, '..', '..', '..', 'tools', 'creatures', 'mends');
+    for (const file of readdirSync(mends).filter((f) => f.endsWith('.py'))) {
+      const [, named] = /^MENDED = \{([\s\S]*?)\}/m.exec(readFileSync(join(mends, file), 'utf8')) ?? [];
+      expect(named, `${file} names the pictures it changes`).toBeDefined();
+      for (const [, piece] of named.matchAll(/'(\w+)':/g)) expect(credits, `${file} changes ${piece}`).toContain(`\`${piece}\``);
+    }
   });
 
   // 2026-12-24: the world shader's text holds the numbers of every strange body beside the land's (tests/lanternShafts.test.ts): what a body's own programs keep of them

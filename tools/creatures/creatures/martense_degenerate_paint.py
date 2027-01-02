@@ -13,6 +13,8 @@ where the other shows.
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 from scipy.spatial import cKDTree
 
@@ -62,7 +64,10 @@ def paint(surf, kit, skin, mod, sk):
         col = np.where((m & (r < IRIS * 1.7))[..., None], col + (DARK - col) * (0.5 * tp.ramp(IRIS * 1.7, IRIS, r))[..., None], col)
         col = np.where((m & (r < IRIS))[..., None], iris, col)
         col = np.where((m & (r < IRIS * 0.35))[..., None], DARK, col)  # the pupil
-    if hasattr(surf, 'lod') and 'was' in surf.lod:  # (on the worn body)
+    if hasattr(surf, 'lod') and 'was' in surf.lod:  # (on the worn body, of the picture it wears: its brown eye set right in it)
+        import wear_sheet
+        body = copy.copy(body)
+        body.tex = np.asarray(wear_sheet.original(mod.ID))[..., :3]
         here = m & np.any([np.linalg.norm(p - np.array(c), axis=-1) < 1.15 * r for c, r in FACE], axis=0)
         if here.any():
             before = tp.ramp(0.15, 0.4, surf.nrm[here][:, 2])[:, None]

@@ -1,0 +1,30 @@
+## What changes in the game
+
+Every enemy, horror and ally made with Tripo now wears **the picture Tripo made for it**, at its full 2048 × 2048, on that picture's own layout. Before, each wore a small palette page baked from it (256 to 1,024 texels a side). The game's retro filter does the rest, as the author asked. The investigator, the co-op companion and the townspeople wear theirs too.
+
+- **Creatures**: 60–100 texels to the metre before, 350–1,100 on most bodies now. Shape, bones, clips and hurt shapes are the ones that shipped, but for three bodies built anew from their own Tripo parts: the Elder Thing (the better parts of its *two* generations), the Gnoph-keh and the thing in Curwen's pit.
+- **People**: 711 texels to the metre for the investigator (363 before), 750–1,000 for the townspeople (150–200 before).
+- **Against the tales**: where an original contradicted the lore (a blue Cthulhu, a two-eyed horror of Martin's Beach), the picture itself is touched, as little as will do, each time by a small script that quotes the words it follows (`tools/creatures/mends/`).
+
+## Said openly
+
+- What no generator made (ropes, staffs, lids, a torn limb's stump) is painted by the repository's own painters, at four times the old grain.
+- A few long pieces, and the few triangles no cut could put right, wear a picture copied once from the original, in full colour (`<id>_laid.jpg`).
+- Eight creatures never had a Tripo picture; they are painted anew at the same grain. Yog-Sothoth, and four that are only light or mist, stay as they were.
+- Cthulhu's wings, feelers, weed and eyes keep the page they had.
+
+## How it works
+
+`tools/creatures/wear.py` dresses a built model; `src/render/models/modelSheet.ts` puts a body's pictures together on the graphics card when it is first needed. The whole of it: `docs/CREATURE_MODELS.md`, "The generator's own picture, worn as it was made".
+
+## What it costs
+
+@@COST@@
+
+## How it was checked
+
+@@CHECKED@@
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX

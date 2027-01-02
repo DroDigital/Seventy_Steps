@@ -1,0 +1,87 @@
+--ahead x 
+--ahead x albino_penguin.md:48
+--ahead x colossus_pyramids.md:62
+--ahead x flying_polyp.md:112
+--ahead x gyaa_yothn_body.py:4
+--ahead x hybrid_mummy_body.py:6
+--ahead x lilith_parts.py:3
+--ahead x mi_go_body.py:4
+--ahead x moon_beast.md:77
+--ahead x moon_beast.py:6
+--ahead x moon_beast_body.py:4
+--ahead x moon_beast_parts.py:5
+--ahead x mother_hydra_body.py:4
+--ahead x nameless_city_reptile.md:42
+--ahead x night_gaunt.md:73
+--ahead x night_gaunt.py:9
+--ahead x night_gaunt_body.py:4
+--ahead x nug.md:93
+--ahead x nug.py:6
+--ahead x nug_body.py:7
+--ahead x pickman_body.py:5
+--ahead x shoggoth_boss_pods.py:5
+--ahead x thousand_young.py:9
+--ahead x thousand_young_body.py:4
+--ahead x tritons_body.py:4
+--ahead x tritons_conch.py:3
+--ahead x tsathoggua.py:6
+--ahead x tsathoggua_body.py:5
+--ahead x tsathoggua_ears.py:5
+--ahead x whisperer_body.py:6
+--ahead x whisperer_eldritch_body.py:6
+--ahead x wilbur_whateley_beast.py:8
+--ahead x yig_wings.py:3
+--ahead x yithian.md:242
+--ahead x zoog.py:7
+--ahead x zoog_body.py:5
+--ahead y the_hound_body.py:4
+--ahead y wilbur_whateley.md:458
+--ahead y wilbur_whateley_tentacles.py:5
+--ahead y yeb.md:76
+--ahead y yeb_body.py:6
+--ahead=-y mi_go.py:11 
+--ahead=-y mother_hydra_pieces.py:5 
+--ahead=-y nameless_city_reptile_body.py:6 
+--ahead=-y yig_body.py:6 
+--ahead=x mother_hydra_pieces.py:4 
+--ahead=x wilbur_whateley.md:445 
+albino_penguin.md:109 docs/creature_models/albino_penguin.md:130 
+albino_penguin.py:8 --ahead x
+albino_penguin_body.py:6 --ahead x
+cat_from_saturn.py:7 --ahead x
+cat_from_saturn_body.py:4 --ahead x
+cats_of_ulthar.py:6 --ahead x
+cats_of_ulthar_body.py:4 --ahead x
+colossus_pyramids.md:126 --ahead=x 
+colossus_pyramids.md:191 --ahead x
+curwen_pit_thing.md:90 --ahead=x 
+dunwich_horror.md:73 docs/creature_models/dunwich_horror.md:143 
+elder_thing.md:162 docs/creature_models/elder_thing.md:185 
+exham_troglodyte_body.py:4 --ahead x
+flying_polyp.md:172 --ahead=-y 
+flying_polyp_boss_body.py:16 --ahead=-y 
+ghast.py:7 --ahead x
+ghast_body.py:5 --ahead x
+ghoul_body.py:4 --ahead x
+gnoph_keh.md:152 --ahead x
+gnoph_keh.md:44 docs/creature_models/gnoph_keh.md:130 
+gnoph_keh.py:7 --ahead x
+gnoph_keh_body.py:5 --ahead x
+gnorri_body.py:5 --ahead x
+gnorri_parts.py:3 --ahead x
+gug_body.py:3 tools/creatures/creatures/gyaa_yothn.py:6 
+hybrid_mummy.md:128 --ahead x
+hybrid_mummy.md:38 docs/creature_models/hybrid_mummy.md:112 
+lilith.md:133 --ahead=-y 
+lilith.md:315 --ahead=-y 
+mi_go.md:175 --ahead x
+mi_go.md:71 docs/creature_models/mi_go.md:145 
+nameless_city_reptile.md:116 docs/creature_models/nameless_city_reptile.md:134 
+other_gods.md:204 --ahead=x 
+shoggoth.md:231 --ahead x
+shoggoth.md:260 --ahead x
+shoggoth.md:321 --ahead y
+thousand_young.md:137 --ahead x
+thousand_young.md:43 docs/creature_models/thousand_young.md:112 
+whisperer.md:196 docs/creature_models/whisperer.md:232 
+yithian.md:51 docs/creature_models/yithian.md:147 

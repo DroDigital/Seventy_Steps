@@ -201,7 +201,7 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'gnoph_keh', name: 'Gnoph-keh', source: 'Polaris', regions: ['mountains'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 2.3, eyes: 2 }, model: { asset: 'gnoph_keh', approved: true, over: 0.15 }, // six-limbed horned polar beast in weathered hoar-grey fur (docs/creature_models/gnoph_keh.md)
+    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 2.3, eyes: 2 }, model: { asset: 'gnoph_keh', approved: true, over: 0.34 }, // six-limbed horned polar beast in weathered hoar-grey fur (docs/creature_models/gnoph_keh.md)
     behavior: { archetype: 'pack_hunter', attacks: ['gnoph_gore', 'gnoph_sweep', 'gnoph_maul', 'gnoph_rush', 'gnoph_ice', 'gnoph_howl'] }, // its own blows (2026-12-16, Phase 13a: data/foeMovesLesser.ts)
     stats: st(380, 48, 55, 3.8, 0.2, 1), drops: { echoes: 100 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 300 to 420, damage 32 to 70; eased after it was played to 380 and 55)
   },

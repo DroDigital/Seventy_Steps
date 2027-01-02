@@ -266,9 +266,10 @@ the sides of their necks were palpitating gills” (The Shadow over Innsmouth). 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.
 
-Nothing on the lean one is painted by code now: the greyish-green and the white of the belly are dyed into the picture, and what is red in it is left. So the
-red is where Tripo AI put it: in the frill on its left and in the fronds that lie back from both sides of its head, and the frill on its right is green. The
-eyes are the generator's wet white balls, each with a small dark pupil; the painter's marks are dropped, for they stood above them. They are lit a little of
+Nothing on the lean one is painted by code now: the greyish-green and the white of the belly are dyed into the picture, and what is red in it is left: the
+frill on its left and the fronds that lie back from both sides of its head. Those on its right came nearly black, where no lamp of the generator's fell, and
+the first dye took them for hide; since 2027-01-02 they are told by where they are, lit by a quarter more and as red as the left ones. The flap of skin beside
+the left frill is the neck's green and no longer half the belly's white. The eyes are the generator's wet white balls, each with a small dark pupil; the painter's marks are dropped, for they stood above them. They are lit a little of
 themselves (`LIT` in `deep_one_wear.py`), and the lantern's flash on them is the game's (`src/data/eyeLights.ts`, for both forms): a fish's eyes, which never
 close.
 
@@ -278,4 +279,5 @@ skin that is narrow on the lean one and hidden by its arm; drawn out to a hand's
 laid, its triangles carried round to the flank and drawn out to the strip's width (`deep_one_eldritch_wear.py`, `STRIP` and `HIDE`). A change to its shape
 moves the strip, and the numbers there with it.
 
-Seen and left: on the eldritch form the edge between that hide and the white belly is ragged from close by, and there is a paler smear in its pupils.
+The edge between that hide and the white belly is asked height by height (`_edge`) and runs even. Its pupils are black with one wet light over the upper
+edge: the smear that was in them was the small knob the generator made on each ball, which stood out past the ball its painter drew.

@@ -125,6 +125,6 @@ Nothing of it is painted by code. The black on its back is its own mane laid aga
 and straight down over the rump. Face, flanks and legs are the generator's white, and the horn is a pale bone. No eye light is given to it in
 `src/data/eyeLights.ts`.
 
-Seen and left: the soft grey that was painted over the feet went with the old page, and the generator's hooves show again, dark grey with a cleft in front,
-where the tale has pads. The shape is still the round pad; only the picture says hoof. Over the shoulders a few bare grey-brown places show between the locks,
-and under the pelt's edge small black flecks lie loose on the white.
+The mesh has round pads, and the generator's picture said hoof on them, dark grey with a cleft in front. The white of the legs is grown down over that and goes
+a soft grey toward the ground (`_feet`). Where the white between the locks of its mane showed over the shoulders, more laps of the mane lie, and no fleck of
+black is left loose under the pelt's edge (`LOOSE`).

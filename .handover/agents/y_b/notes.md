@@ -1,0 +1,11 @@
+# y_b notes (2027-01-02)
+- gug: mend gug.py (_great_arm: bald brown elbow laid over with back fur), gug_wear.py (HANDMADE stone; ape fur was carried on to the fangs -> black blotches: fangs now excluded in _fur). Eyes pink both = tale ("two pink eyes shone"). Dressing into work/y_out_gug.
+- keziah: HANDMADE knife, bowl (haft had gone flesh red). Dressed in work/y_out_keziah_mason.
+- shoggoth: pale line = generator's flat pale sole (L .49 below y .005); mends/shoggoth.py darkens it. Dressing into y_out_shoggoth. shoggoth_boss has no such line.
+- keziah in game: knife/bowl right; her hands shone raw pink by lantern -> mends/keziah_mason.py hands more sallow, second dressing (y_out_keziah_mason).
+- gug first dressing in place (fangs clean, patch gone; left arm patch too blue beside brown shoulder -> second mend, second dressing in y_out_gug).
+- wilbur: phase 2 photographed: chest reads as grey-green crocodile hide, does not stand out; yellow on the back = "piebald with yellow and black". No change.
+- queue scripts: q.sh (dress), p.sh (photos)
+- CORRECTION keziah: hands were judged on a stale photo (Dec 28 17:20); the newer one shows them right. Mend put back as committed; only the _wear.py HANDMADE change stands, dressed & in place.
+- shoggoth: dressed, in place, line gone unlit; to photograph
+- gug second dressing in place 09:25; keziah photographed after last change: good

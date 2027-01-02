@@ -1,0 +1,1 @@
+charles_le_sorcier charles_le_sorcier islands 244 dots/m 952 by width in dots: 0-5: 3 (0.0%); 5-10: 10 (0.0%); 10-20: 27 (0.2%); 20-40: 28 (0.9%); 40-80: 57 (7.0%); 80-160: 76 (33.0%); 160-: 43 (58.9%)

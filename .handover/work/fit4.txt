@@ -1,0 +1,10 @@
+off3|cats_of_ulthar --set wear_fit.OFF=0.03
+off3|terrible_old_man --set wear_fit.OFF=0.03
+off3|zkauba --set wear_fit.OFF=0.03
+off3grain|cats_of_ulthar --set wear_fit.OFF=0.03 --set wear.PIXEL=(0.0022,0.034,0.072)
+off3L1|terrible_old_man --level 1 --set wear_fit.OFF=0.03
+off3L2|terrible_old_man --level 2 --set wear_fit.OFF=0.03
+off3|tsathoggua --set wear_fit.OFF=0.03
+off3L1|cats_of_ulthar --level 1 --set wear_fit.OFF=0.03
+off3L2|cats_of_ulthar --level 2 --set wear_fit.OFF=0.03
+off3|albino_penguin --set wear_fit.OFF=0.03
