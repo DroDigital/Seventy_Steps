@@ -121,7 +121,7 @@ function paint(b: Brush): void {
   const leaf = b.pen('leaf'); // burnt: black to near its tip, and the tip ash, and cracked
   leaf.petal([32, 2], 0, 250, 27, (t, s) => {
     const crack = cells(s * 40, t * 190, 15, 61);
-    return lit(mixed(mixed(SOOT, CHAR, 0.5 + 0.5 * t), ASH, ramp(0.5, 0.92, t + 0.1 * Math.abs(s))), (crack.next - crack.near < 0.12 ? 0.62 : 1) * (Math.abs(s) < 0.1 ? 1.25 : 1.02 - 0.2 * s));
+    return lit(mixed(mixed(SOOT, CHAR, 0.5 + 0.5 * t), mixed(ASH, CLAY, 0.24), ramp(0.58, 0.97, t + 0.1 * Math.abs(s))), (crack.next - crack.near < 0.12 ? 0.62 : 1) * (Math.abs(s) < 0.1 ? 1.25 : 1.02 - 0.2 * s));
   }, 0.03, 0.5, 0.44);
   painted(b, 'husk', (x, y) => {
     const [u, t] = [x / 256, y / 256];
@@ -289,7 +289,7 @@ const ash: Form = {
       const t0 = k / n;
       const [long, up] = [between(r, 1.1, 1.45) * (1 - 0.4 * t0), 0.18 + 0.62 * t0];
       const line = [0, 0.34, 0.68, 1].map((t) => plus(plus(v(0, -0.02, 0), out, long * (t - 0.34 * t ** 3)), UP, up * Math.sin(t * 1.9) + 0.42 * t ** 3));
-      b.strip(level === 0 ? line : [line[0]!, line[2]!, line[3]!], (t) => between(r, 0.13, 0.16) * (1 - 0.2 * t), side, 'leaf', { light: [0.6, 1.1], flex: 0.2, flutter: 0.1, phase: r() });
+      b.strip(level === 0 ? line : [line[0]!, line[2]!, line[3]!], (t) => between(r, 0.13, 0.16) * (1 - 0.2 * t), side, 'leaf', { light: [0.55, 1], flex: 0.2, flutter: 0.1, phase: r() });
     }
   },
 };

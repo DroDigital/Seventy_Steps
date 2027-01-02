@@ -8,7 +8,7 @@
 import type { Group, Grown, Planting } from '../plantings';
 
 const cinder = (share: number, high = 0.1): Grown => ({ form: 'cinder', share, tall: [0.05, high], thick: 0.8 });
-const ash = (share: number, high = 0.46, thick = 0.6): Grown => ({ form: 'ash', share, tall: [0.16, high], thick });
+const ash = (share: number, high = 0.5, thick = 0.5): Grown => ({ form: 'ash', share, tall: [0.16, high], thick });
 const husk = (share: number, low = 0.3, high = 0.75, thick = 0.5): Grown => ({ form: 'husk', share, tall: [low, high], thick });
 const wing = (share: number, low = 0.7, high = 1.35, thick = 0.95): Grown => ({ form: 'wing', share, tall: [low, high], thick });
 const drum = (share: number, low = 0.24, high = 0.62, thick = 0.7): Grown => ({ form: 'drum', share, tall: [low, high], thick });
@@ -30,8 +30,8 @@ export const COURT_CENTRE: Planting = {
   places: [
     { // the outer court: an arm of the whirl after another, each of one kind, and slag between them
       id: 'court', weight: 0.5, likes: {}, toward: true,
-      floor: [open(0.17), cinder(0.13), ash(0.4), cinder(0.17), open(0.13)],
-      drifts: [open(0.24), treader(0.15), wing(0.24), open(0.05), whip(0.12), open(0.2)],
+      floor: [open(0.19), cinder(0.15), ash(0.26), cinder(0.13), ash(0.06, 0.24, 0.8), cinder(0.07), open(0.14)],
+      drifts: [open(0.22), treader(0.15), wing(0.28), open(0.04), whip(0.14), open(0.17)],
       runs: [
         [open(0.26), drum(0.1), wing(0.3, 0.8, 1.5), open(0.04), treader(0.1), open(0.2)],
         [open(0.24), treader(0.24, 0.6, 1.2), open(0.05), whip(0.22), open(0.25)],
@@ -62,7 +62,7 @@ export const COURT_CENTRE: Planting = {
     },
     { // the way: it is kept by drums, low, and behind them by what bows over them
       id: 'verge', weight: 1.3, likes: { road: [-1, 0, 4.6, 7] }, toward: true,
-      floor: [cinder(0.42), ash(0.36, 0.32), open(0.22)],
+      floor: [cinder(0.46), ash(0.26, 0.34), cinder(0.08), open(0.2)],
       by: { of: 'road', from: 0.5, to: 6.6 },
       runs: [
         [open(0.4), drum(0.34, 0.2, 0.4), open(0.26)],
@@ -80,11 +80,11 @@ export const COURT_CENTRE: Planting = {
   },
   masses: [
     { kind: 'monolith', form: 'tier', by: { rounds: [66, 430, 19], share: 0.4 }, many: [1], set: 'rank', step: 7.4, tall: [0.8, 5.6], wide: 0.8, deep: 0.3, within: [3.2, 4.1], faces: 'heart' },
-    { kind: 'monolith', form: 'tier', by: { roads: 33, off: [7, 17] }, many: [2, 3], set: 'bow', step: 7.2, tall: [1.6, 3.8], wide: 0.9, deep: 0.33, within: [3.2, 3.7], faces: 'heart' },
+    { kind: 'monolith', form: 'tier', by: { per: 240 }, many: [2, 3, 4], set: 'bow', step: 7.4, tall: [1.6, 4.4], wide: 0.9, deep: 0.33, within: [3.2, 3.7], faces: 'heart' },
     { kind: 'monolith', form: 'rib', by: { roads: 24, off: [7, 32] }, many: [3, 5, 5, 7], set: 'bow', step: 3.6, tall: [5, 12], wide: 0.085, deep: 0.1, within: [0.5, 1], faces: 'heart' },
-    { kind: 'monolith', form: 'rib', by: { per: 330 }, many: [3, 5, 7, 9], set: 'bow', step: 4, tall: [6, 15], wide: 0.085, deep: 0.1, within: [0.55, 1.2], faces: 'heart' },
+    { kind: 'monolith', form: 'rib', by: { per: 430 }, many: [3, 5, 7, 9], set: 'bow', step: 4, tall: [6, 15], wide: 0.085, deep: 0.1, within: [0.55, 1.2], faces: 'heart' },
     { kind: 'rock', form: 'drum', by: { roads: 26, off: [4.5, 11] }, many: [1, 2, 3, 4], set: 'heap', step: 3.7, tall: [1.2, 2.5], wide: 0.86, within: [1.1, 2] },
-    { kind: 'rock', form: 'drum', by: { per: 330 }, many: [1, 2, 3, 5], set: 'heap', step: 4, tall: [1.3, 3], wide: 0.86, within: [1.2, 2.4] },
+    { kind: 'rock', form: 'drum', by: { per: 430 }, many: [1, 2, 3, 5], set: 'heap', step: 4, tall: [1.3, 3], wide: 0.86, within: [1.2, 2.4] },
   ],
   solids: [
     { form: 'drum_growth', per: 330, many: [1, 2, 3], tall: [0.8, 1.4], likes: { off: [70, 100] } },
