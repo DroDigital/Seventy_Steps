@@ -158,6 +158,9 @@ export function placeOn(way: readonly Place[], at: number, into: [number, number
   into[3] = p[4] + (q[4] - p[4]) * u;
 }
 
+/** Metres of the loop in which each goes to what is near. */
+const BOWS: Partial<Record<Stir['kind'], number>> = { snuff: 0.42, topple: 0.34, knock: 0.36, fetch: 0.3, feel: 0.36, close: 0.34, fidget: 0.3 };
+
 const WAYS: Readonly<Record<Exclude<Stir['kind'], 'hide' | 'fidget'>, (x: Stir, m: Mark) => Place[]>> = { strike: strikeWay, snuff: snuffWay, topple: toppleWay, knock: knockWay, fetch: fetchWay, warn: warnWay, feel: feelWay, point: pointWay, close: closeWay };
 
 /** What he does about it: how far his shoulder is drawn after it and which way; and how much he looks at it, and where it is. */
@@ -221,6 +224,8 @@ export function createLimbStirs(g: Game): LimbStirs {
     [q.hold, q.round, q.reach] = [hold, 0, x.kind === 'strike' ? LEAD.reach : LEAD.reach * 0.7];
     q.still = x.at < STILL ? 1 : x.kind === 'point' || x.kind === 'warn' ? 0.8 * hold : 0;
     q.sudden = hard ? LEAD.sudden : LEAD.soft;
+    q.bow = BOWS[x.kind] ?? 0;
+    if (x.kind === 'snuff') q.round = 0.045; // (its end lies down about the top of it)
     q.girth = x.kind === 'strike' ? 1 + (LEAD.girth - 1) * hold : 1;
   }
 
@@ -253,7 +258,7 @@ export function createLimbStirs(g: Game): LimbStirs {
       }
       noticed.pull += (pull - noticed.pull) * Math.min(1, LEAD.ease * dt);
       noticed.look += (look - noticed.look) * Math.min(1, LEAD.ease * dt);
-      for (const k of led) if (!mine.includes(k) && k !== HELD.limb) Object.assign(growth.asks[k]!, { hold: 0, still: 0, round: 0, reach: 1, sudden: 1, girth: 1 }); // (it is nobody's again)
+      for (const k of led) if (!mine.includes(k) && k !== HELD.limb) Object.assign(growth.asks[k]!, { hold: 0, still: 0, round: 0, reach: 1, sudden: 1, bow: 0, girth: 1 }); // (it is nobody's again)
       led = mine;
     },
   };

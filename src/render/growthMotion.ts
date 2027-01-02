@@ -57,12 +57,14 @@ export interface LimbFrame {
   round: number;
   /** How hard it goes there, of how it takes hold of a lantern (1): a blow of theirs is over in a few frames. */
   sudden: number;
+  /** Metres it goes out of its opening and comes to the thing from its side, at the least: near things are reached in a loop, and not by a stump. */
+  bow: number;
 }
 
 /** A frame that asks nothing of a limb with `hidden` joints in the cloth and `bodies` things to lie against. */
 export const createFrame = (hidden: number, bodies: number): LimbFrame => ({
   path: new Float32Array((hidden + 1) * 3), out: new Float32Array(3), hang: new Float32Array([0, -1, 0]), toward: new Float32Array(3), bodies: new Float32Array(bodies * 8), floor: 0, haste: 0, tense: 0, long: 1, quick: 1,
-  beat: 0, time: 0, limp: 0, slope: new Float32Array(2), at: new Float32Array(2), wall: new Float32Array(4), aim: new Float32Array(3), hold: 0, by: new Float32Array([0, 1, 0]), round: 0, sudden: 1,
+  beat: 0, time: 0, limp: 0, slope: new Float32Array(2), at: new Float32Array(2), wall: new Float32Array(4), aim: new Float32Array(3), hold: 0, by: new Float32Array([0, 1, 0]), round: 0, sudden: 1, bow: 0,
 });
 
 export interface LimbState {
@@ -136,8 +138,8 @@ function shapeAt(n: LimbNature, f: LimbFrame, u: number, clock: number): void {
 function heldAt(f: LimbFrame, u: number, root: number, reach: number): void {
   const { path, out, aim, by } = f;
   const k = Math.min(1, f.round > 0 ? u / LIMB.wrap : u);
-  const bow = reach * 0.42;
-  const near = reach * 0.3;
+  const bow = Math.max(f.bow, reach * 0.42);
+  const near = Math.max(f.bow, reach * 0.3);
   const [a, b, c, d] = [(1 - k) ** 3, 3 * k * (1 - k) ** 2, 3 * k * k * (1 - k), k ** 3];
   const past = f.round > 0 ? Math.max(0, (u - LIMB.wrap) / (1 - LIMB.wrap)) : 0;
   const turn = past * 4.6;

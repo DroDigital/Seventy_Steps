@@ -43,7 +43,6 @@ attribute vec4 aKind;
 attribute vec4 bPlace;
 attribute vec4 bWay;
 attribute vec4 bKind;
-uniform mat4 projectionMatrix;
 ${TOLD}
 uniform float uWide;
 varying vec4 vAt; // across (pixels), half its breadth (pixels), how far along its line, how far from its tip

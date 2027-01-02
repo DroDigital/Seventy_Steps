@@ -33,6 +33,7 @@ export interface LimbAsk {
   still: number; // 0 to 1: it keeps still, and close, as before a blow
   reach: number; // how long it may draw itself for it, of its length
   sudden: number; // how hard it goes there, 1 as it takes hold of a thing (growthMotion.ts), and so many times as quickly it draws itself out
+  bow: number; // metres of a loop it goes there in, at the least (growthMotion.ts)
   girth: number; // how thick it is, of its own: it swells for a blow, or it would be drawn out to a thread
 }
 
@@ -133,7 +134,7 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
     frame: createFrame(of.nature.hidden, of.against.length + 1),
   }));
   const shows = six.map((): LimbShow => ({ on: false, ahead: false, out: 0, long: 1, hand: 0, fell: -1 }));
-  const asks = six.map((): LimbAsk => ({ aim: new THREE.Vector3(), hold: 0, by: new THREE.Vector3(0, 1, 0), round: 0, still: 0, reach: 1, sudden: 1, girth: 1 }));
+  const asks = six.map((): LimbAsk => ({ aim: new THREE.Vector3(), hold: 0, by: new THREE.Vector3(0, 1, 0), round: 0, still: 0, reach: 1, sudden: 1, bow: 0, girth: 1 }));
   const dropped = six.map((of) => new Float32Array((of.nature.hidden + 1) * 3)); // where one that fell from him left him
   const thick = new Float32Array(six.length).fill(1);
   let clock = 0;
@@ -179,7 +180,7 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
     const { frame: q, of } = l;
     const show = shows[k];
     const { aim, hold, by, round, still, reach, sudden } = asks[k];
-    q.sudden = sudden;
+    [q.sudden, q.bow] = [sudden, asks[k].bow];
     q.haste = s.haste;
     q.tense = Math.max(s.tense, still);
     q.quick = 1 - still;
