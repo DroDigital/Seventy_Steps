@@ -71,6 +71,21 @@ export const companyHeard = (g: Game): number => {
   return s >= 0 && s < lasts && v.at % 40 < 3 ? COMPANY.heard : 0;
 };
 
+/** How many of the moths are at his lantern now, 0 to 1: they gather, they are there, and something else takes them (the picture: render/company/things.ts; the light: render/lanternLife.ts). */
+export const mothsNow = (g: Game): number => {
+  const v = states.get(g)?.now;
+  if (!v || v.over || v.kind !== 'moths') return 0;
+  const { does, lasts } = COMPANY_DEFS.moths;
+  const s = v.at / SIM.hz;
+  return Math.max(0, Math.min(1, s / (does + 3), (does + lasts + 4 - s) / 3));
+};
+
+/** Whether the birds of the hills hold their peace: they have stopped, all at once, for the small one that goes by (render/fauna.ts, render/audio/ambience.ts). */
+export const birdsHold = (g: Game): boolean => {
+  const v = states.get(g)?.now;
+  return !!v && !v.over && v.keeps === 'whippoorwills' && v.kind !== 'lamp' && v.kind !== 'dog';
+};
+
 /** Minutes to the next, in the mean, on a step and with so much of the mind left. */
 export function companyMean(step: 2 | 3 | 4 | 5, sanity: number): number {
   const [sound, lost] = COMPANY.mean[step];

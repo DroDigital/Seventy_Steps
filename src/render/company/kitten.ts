@@ -405,8 +405,9 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       m.mind = v.kind === 'walk' ? 'along' : 'errand';
     }
     mates = [...mates.filter((o) => o.mind === 'leaves'), m];
-    if (grown < 4 || v.kind === 'leap' || v.kind === 'rat' || v.sign) return;
-    const some = 1 + (v.seed % 3);
+    const many = v.keeps === 'many'; // (in the land of dreams there are more of them than anywhere)
+    if ((grown < 4 && !many) || v.kind === 'leap' || v.kind === 'rat' || v.sign) return;
+    const some = (many ? 2 : 1) + (v.seed % 3);
     for (let i = 0; i < some; i++) {
       const [coat, size] = OTHERS[(v.seed + i) % OTHERS.length]!;
       const o = raise(kindOf(coat, { ...KITTEN[4], size }, coat), ((v.seed * 7 + i * 331) % 997) / 997);

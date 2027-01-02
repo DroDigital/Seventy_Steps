@@ -9,6 +9,7 @@
  */
 import type { LanternOilId } from '../data/lanternOils';
 import { SANITY } from '../data/tuning';
+import { mothsNow } from '../systems/company';
 import type { Game } from '../systems/components';
 import { lanternOf } from '../systems/lanternLight';
 import { lanternShare } from '../systems/lanternOil';
@@ -96,7 +97,7 @@ export function flameGain(g: Game, alpha = 0): number {
   const floor = SANITY.bands[2];
   const lost = clamp((SANITY.max - g.mind.sanity) / (SANITY.max - floor));
   const steady = 1 - (1 - LANTERN_LIFE.minGain) * Math.pow(lost, LANTERN_LIFE.dimPower);
-  return steady * lanternLifeGain(g, alpha) * uncovered(g, alpha);
+  return steady * lanternLifeGain(g, alpha) * uncovered(g, alpha) * (1 - 0.2 * mothsNow(g) * smooth(0.45 + 0.5 * stutter(((g.frame + alpha) / 60) * 0.6))); // (moths before it, more and more: docs/OUTSIDENESS.md 8.5)
 }
 
 /** How it burns at this moment, for a page that shows him (render/showpieces.ts `standing`): as it hangs at his belt behind the page, its oil, its hood and all. */

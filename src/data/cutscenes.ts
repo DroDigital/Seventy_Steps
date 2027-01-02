@@ -66,6 +66,8 @@ export interface Scene {
   dark?: boolean; // it opens on black
   shut?: boolean; // it ends on black: the card that follows comes up out of it
   firm?: boolean; // no key skips it (a horror's change of phase, the first time it is seen: 2026-12-25)
+  bare?: boolean; // no bars come in: the whole of the picture is the scene's (the thing in the night sky: 2027-01-02)
+  pauses?: boolean; // it takes no keys for itself: Esc and Start open the pause menu over it, as they do in play, and it stands still under that
 }
 
 export const shot = (s: Partial<Shot> & Pick<Shot, 'dur'>): Shot => ({ on: 'target', yaw: [0, 0], dist: [3, 3], up: [1, 1], look: [1, 1], fov: [56, 56], body: false, ...s });

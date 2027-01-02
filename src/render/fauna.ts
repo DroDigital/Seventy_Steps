@@ -14,6 +14,7 @@ import type { CritterId } from '../data/fauna';
 import { FAUNA } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import { isBroken } from '../systems/breakables';
+import { birdsHold } from '../systems/company';
 import type { Game } from '../systems/components';
 import { calmOf } from '../systems/omens';
 import { propKey } from '../world/breakables';
@@ -57,7 +58,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   const me = { x: 0, y: 0, z: 0 };
   let [here, last, now, lastCry, pace] = [NaN, -1, 0, -Infinity, 0];
   const heard = (l: Life): void => {
-    if (!l.def.cry || now - lastCry < FAUNA.cryGap) return;
+    if (!l.def.cry || now - lastCry < FAUNA.cryGap || (l.nest.critter === 'whippoorwill' && birdsHold(g))) return; // (they stop, all of them, when it comes: docs/OUTSIDENESS.md 8.5)
     lastCry = now;
     bodies.cried(l);
     cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.nest.critter);

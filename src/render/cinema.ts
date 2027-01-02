@@ -8,6 +8,8 @@
  * A `firm` scene (a horror's change of phase, the first time it is seen) is not skipped by anything, and shows no hint that it could be.
  * Esc is heard here rather than by the pause menu, and so is the mouse being let go. A scene
  * refused (the setting off) resolves at once, so what follows it, an ending's card, never waits.
+ * A scene may bring a lens of its own (`Cast.lens`: the thing in the night sky, claimScene.ts), which has stood wherever it stands already:
+ * its shots then say only how long it lasts. `leap` goes on with it from another of its seconds, and what was between is not done.
  */
 
 import { Matrix4, Quaternion, Vector3, type PerspectiveCamera } from 'three';
@@ -29,7 +31,7 @@ import type { GameAudio } from './audio/gameAudio';
 import { comesFromBody } from './bossArrivalFx';
 import { burst } from './cinemaBursts';
 import { fogKeeper } from './cinemaFog';
-import { advanceScene, beatsBetween, frameOf, holdOf, keepGrain, sceneLength, shotAt, tremor, type Anchor } from './cinemaPlan';
+import { advanceScene, beatsBetween, frameOf, holdOf, keepGrain, sceneLength, shotAt, tremor, type Anchor, type Frame } from './cinemaPlan';
 import { hasBody, horrorOf } from './fromBody';
 import { closeHand, noteScene, openHand, raiseHand, resetHand } from './finalePose';
 import type { Particles } from './particles';
@@ -47,6 +49,8 @@ export interface Cast {
   target?: Entity;
   /** A scene's sign, when it is not the player's current checkpoint. */
   sign?: string;
+  /** A lens planned elsewhere, by the scene's seconds, and by the follow camera the frame has placed. */
+  lens?: (t: number, camera: PerspectiveCamera) => Frame;
 }
 
 export interface Cinema {
@@ -55,8 +59,12 @@ export interface Cinema {
   /** Plays a scene; resolves once it has ended or been skipped. Waits for the one playing. */
   play(scene: Scene, cast?: Cast): Promise<void>;
   skip(): void;
+  /** Goes on with the scene playing from this second of it, later than where it is. */
+  leap(t: number): void;
   /** A scene is on (its bars are up, the pause menu is held off). */
   readonly active: boolean;
+  /** ...and the pause menu is not held off. */
+  readonly pauses: boolean;
   /** The simulation stands still under it. */
   readonly frozen: boolean;
   /** Which scene is playing ('' when none). */
@@ -200,7 +208,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     g.player.buffer.action = null;
     pulled = 1;
     inFog.reset();
-    ui.bars(true);
+    if (!scene.bare) ui.bars(true);
     if (scene.dark) ui.fade('black', 0);
     for (const b of beatsBetween(scene, -1, 0)) perform(r, b);
   };
@@ -247,10 +255,21 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     ui.fade('black', SKIP_FADE);
   };
 
+  /** The camera set where the scene has it, as firmly as it holds. */
+  const stand = (camera: PerspectiveCamera, f: Frame, pos: V3): void => {
+    fov = f.fov;
+    eye.set(pos.x, pos.y, pos.z);
+    m.lookAt(eye, aim.set(f.look.x, f.look.y, f.look.z), up);
+    q.setFromRotationMatrix(m);
+    if (f.roll) q.multiply(spin.set(0, 0, Math.sin(f.roll / 2), Math.cos(f.roll / 2)));
+    camera.position.lerp(eye, hold);
+    camera.quaternion.slerp(q, hold);
+  };
+
   addEventListener(
     'keydown',
     (e) => {
-      if (!run || !(SKIP_KEYS.has(e.code) || e.code === keyLayout.interact)) return;
+      if (!run || run.scene.pauses || !(SKIP_KEYS.has(e.code) || e.code === keyLayout.interact)) return;
       e.preventDefault();
       e.stopImmediatePropagation(); // the pause menu never hears this Esc
       if (e.repeat) return;
@@ -268,12 +287,18 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
       return new Promise((resolve) => (run ? waiting.push({ scene, cast, resolve }) : begin(scene, cast, resolve)));
     },
     skip,
+    leap(t) {
+      if (run && t > run.t) run.t = Math.min(t, run.length);
+    },
     heightOf(e) {
       const drawn = o.figure?.(e);
       return drawn && drawn.top - drawn.bottom > 0.2 ? drawn.top - drawn.bottom : g.ecs.c.body.get(e)?.height ?? 2;
     },
     get active() {
       return !!run;
+    },
+    get pauses() {
+      return !!run?.scene.pauses;
     },
     get frozen() {
       return !!run && run.scene.sim === 'frozen';
@@ -329,6 +354,11 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
       const r = run;
       if (!r) return;
       const t = Math.min(r.length, r.t + (blend * (r.scene.sim === 'slow' ? (r.scene.slow ?? 0.3) : 1)) / SIM.hz);
+      hold = holdOf(r.scene, t, r.length);
+      if (r.cast.lens) {
+        const f = r.cast.lens(t, camera);
+        return stand(camera, f, f.pos);
+      }
       const alpha = alphaOf(r, blend);
       const { shot, u } = shotAt(r.scene, t);
       const on = anchorOf(shot.on, alpha) ?? anchorOf('player', alpha);
@@ -343,15 +373,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
       const head = { x: from.x, y: from.y + from.height * 0.85, z: from.z };
       const wanted = { x: f.pos.x + wobble(71) * shake, y: f.pos.y + wobble(59) * shake, z: f.pos.z + wobble(83) * shake };
       const inside = inFog(fogsAround(g, from), { on, head, toward: opposite, pos: wanted, turn: shot.on === 'player' });
-      const pos = clear(head, inside);
-      hold = holdOf(r.scene, t, r.length);
-      fov = f.fov;
-      eye.set(pos.x, pos.y, pos.z);
-      m.lookAt(eye, aim.set(f.look.x, f.look.y, f.look.z), up);
-      q.setFromRotationMatrix(m);
-      if (f.roll) q.multiply(spin.set(0, 0, Math.sin(f.roll / 2), Math.cos(f.roll / 2)));
-      camera.position.lerp(eye, hold);
-      camera.quaternion.slerp(q, hold);
+      stand(camera, f, clear(head, inside));
     },
     lensFov: (base) => (run ? base + (fov - base) * hold : base),
   };
