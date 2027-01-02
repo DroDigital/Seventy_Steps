@@ -61,12 +61,13 @@ def paged(uv, tris, pictures):
     hi = np.ceil(hi).astype(int) + PAD
     sizes = hi - lo
     area = int((sizes[:, 0] * sizes[:, 1]).sum())
-    side = max(256, int(np.ceil(np.sqrt(area * 1.04) / 4) * 4), int(sizes[:, 0].max()))
+    even = lambda v: int(np.ceil(v / 64) * 64)  # (a side that divides well: what is left over stays empty, and nothing is resampled)
+    side = even(max(256, np.sqrt(area * 1.04), sizes[:, 0].max()))
     while True:
         at, need = packed(sizes, side)
         if need <= side:
             break
-        side = int(np.ceil(side * 1.03 / 4) * 4)
+        side += 64
     out = {}
     for k, pic in pictures.items():
         h, w = pic.shape[:2]
