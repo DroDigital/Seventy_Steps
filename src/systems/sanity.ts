@@ -10,6 +10,7 @@
  * count). Pure.
  */
 
+import { load, remedied } from './afflictions';
 import { placeDread } from './placeAura';
 import { boon } from './relics';
 import type { Entity } from '../core/ecs';
@@ -21,6 +22,7 @@ import { inWindow, moveDef } from './actions';
 import { BANDS, isAbsent, isSheltered, type Band, type Game, type Mind, type Toll } from './components';
 import { mindTakes } from './lanternLight';
 import { laudanumMax } from './levels';
+import { standingPilots } from './seats';
 import { aimPoint, playerEye } from './lockOn';
 
 export const bandIndex = (b: Band): number => BANDS.indexOf(b);
@@ -145,6 +147,7 @@ function drain(g: Game, dt: number): number {
     const seen = hasLineOfSight(g.world, aimPoint(g, id)!, playerEye(g));
     if (s.sight && !seen) continue;
     const cry = (s.amount / (s.window[1] - s.window[0])) * blowWeight(dread.get(id)?.tier ?? 'lesser') * (seen ? 1 : SANITY.muffled); // a roar past a wall is muffled (round 12)
+    if (s.carries) load(g, me, id, s.carries, (seen ? 1 : SANITY.muffled) / (s.window[1] - s.window[0])); // (heard to its end it has loaded the whole)
     cried(g, a.move, cry);
     loss += cry;
   }
@@ -208,6 +211,7 @@ export function sanitySystem(g: Game, dt: number): void {
   if (a.frozen || a.frame !== def?.item || (def.use ?? 'laudanum') !== 'laudanum') return;
   restoreSanity(g, LAUDANUM.sanity); // a fixed draught, however soon after the last (2026-11-29: round 58's dulling of a dose taken again within the minute is gone, asked)
   g.player.steady = Math.round(LAUDANUM.steady * SIM.hz);
+  for (const id of standingPilots(g)) remedied(g, id, 'laudanum'); // (a companion's too: the mind is one, and it is the host who swallows for it)
 }
 
 /**
@@ -227,10 +231,10 @@ export function tollOnce(t: Toll, frame: number, cost: number, spell: number): n
 
 /** Subscribes the event-driven rules: landed blows take the attacker's sanityDamage, once a volley; respawning restores sanity and Laudanum. */
 export function registerSanity(g: Game): void {
-  g.events.on('Hit', ({ attacker, target, damage, lingering }) => {
+  g.events.on('Hit', ({ attacker, target, damage, lingering, held }) => {
     const dread = g.ecs.c.dread.get(attacker);
     const blow = dread?.blow ?? 0;
-    if (target === g.player.id && damage > 0 && !lingering && blow > 0 && g.player.steady <= 0) {
+    if (target === g.player.id && damage > 0 && !lingering && !held && blow > 0 && g.player.steady <= 0) {
       loseSanity(g, tollOnce(g.mind.struck, g.frame, blow * blowWeight(dread!.tier), SANITY.volley));
     }
     const me = g.player.id;

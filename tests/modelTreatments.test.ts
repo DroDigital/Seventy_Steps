@@ -28,7 +28,8 @@ import { RIPPLES } from '../src/render/seaRipples';
 import { SKIN_FRAG_APPLY, SKIN_VERT } from '../src/render/shaders/skin';
 import { SPRITE_FRAG } from '../src/render/shaders/sprite';
 import { WORLD_FRAG } from '../src/render/shaders/world';
-import { createWading, waterOver, type Wading } from '../src/render/wading';
+import { createWading, type Wading } from '../src/render/wading';
+import { waterOver } from '../src/systems/wet';
 import { spawnCreature } from '../src/systems/creatures';
 import { createWorldGame } from '../src/systems/game';
 

@@ -29,7 +29,7 @@ export interface Palette {
 /** A form's palette in its realm's look, optionally leaned toward a place's tint (burned, blasted, wet). */
 export function paletteOf(look: PropLook, form: string, shift: number, tint?: Rgb): Palette {
   const baseBark = form === 'oak' ? scaleRgb(look.bark, 0.9) : form === 'fungal' ? scaleRgb(look.bark, 1.5) : look.bark;
-  const baseLeaves = form === 'birch' ? BIRCH_LEAVES : look.leaves;
+  const baseLeaves = form === 'birch' ? BIRCH_LEAVES : form === 'willow' ? look.willow ?? look.leaves : look.leaves;
   const baseNeedles = form === 'scrub' ? mixRgb(look.needles, look.top, 0.35) : look.needles;
   const lean = (c: Rgb): Rgb => (tint ? mixRgb(c, tint, 0.72) : c);
   return {
