@@ -161,9 +161,9 @@ export interface Mass {
    * or anywhere, so many companies to a square kilometre.
    */
   readonly by: { readonly roads: number; readonly off: readonly [number, number] } | { readonly about: number; readonly off: readonly [number, number] } | { readonly rounds: readonly [first: number, last: number, apart: number]; readonly share: number } | { readonly per: number };
-  /** How many to a company: in a row, each taller than the one before (`rank`); in a curve open to what it faces (`bow`); close about the first, which is the tallest (`heap`). */
+  /** How many to a company: in a row, each taller than the one before (`rank`); in a curve open to what it faces (`bow`); close about the first, which is the tallest (`heap`); what lies, side by side (`raft`). */
   readonly many: readonly number[];
-  readonly set: 'rank' | 'bow' | 'heap';
+  readonly set: 'rank' | 'bow' | 'heap' | 'raft';
   /** Metres from one to the next. */
   readonly step: number;
   /** How tall, from the lowest to the tallest; half its breadth, and half its depth (none: it is round), for each metre of that, and the least and the most of the breadth. */

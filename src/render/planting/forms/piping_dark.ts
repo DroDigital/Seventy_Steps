@@ -228,7 +228,7 @@ const litter: Form = {
   variants: [4, 3, 2], uneven: 0.14,
   make(b, level, r) {
     const big = [4.6, 6, 11][level]!;
-    b.face(v(0, 0.5, 0), unit(v(between(r, -0.1, 0.1), 1, between(r, -0.1, 0.1))), big, 'mat', { flex: 0, light: [0.95, 0.95] }, r() * 6);
+    b.face(v(0, 0.5, 0), unit(v(between(r, -0.5, 0.5) / big, 1, between(r, -0.5, 0.5) / big)), big, 'mat', { flex: 0, light: [0.95, 0.95] }, r() * 6);
     if (level === 0) for (let k = 0; k < 2; k++) strapAt(b, plus(v(0, 0.3, 0), bearing(r() * 6), 2), r() * 6, between(r, 2, 3.4), 0.3, 0.9, 1, r);
   },
 };
@@ -283,7 +283,7 @@ const horn: Form = {
 const gourd: Form = {
   variants: [5, 3, 2], uneven: 0.1, casts: true,
   make(b, level, r) {
-    const n = [3, 2, 3][level]!;
+    const n = [3, 2, 2][level]!;
     for (let k = 0; k < n; k++) {
       const size = k === 0 ? 1 : between(r, 0.45, 0.72);
       const at = k === 0 ? v(0, -0.06, 0) : plus(v(0, -0.06, 0), bearing(k * 2.5 + r()), between(r, 0.7, 1) * (level === 2 ? 1.8 : 1));

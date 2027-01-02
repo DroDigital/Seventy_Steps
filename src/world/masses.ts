@@ -103,12 +103,15 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
       if (m.set === 'heap') {
         const [a, far] = [along + k * 2.4 + rng() * 0.5, k ? m.step * (0.85 + 0.35 * Math.sqrt(k - 1)) : 0];
         [px, pz, h] = [x + Math.sin(a) * far, z + Math.cos(a) * far, range(m.tall, k ? 0.6 * rng() : 0.7 + 0.3 * rng())];
+      } else if (m.set === 'raft') {
+        const slid = (rng() - 0.5) * 1.6;
+        [px, pz, h] = [x + Math.sin(front) * on + Math.cos(front) * slid, z + Math.cos(front) * on - Math.sin(front) * slid, range(m.tall, rng())];
       } else {
         const back = m.set === 'bow' ? -(((t - 0.5) * 2) ** 2) * many * m.step * 0.2 : 0; // (its ends come forward)
         [px, pz] = [x + Math.sin(along) * on - Math.sin(front) * back, z + Math.cos(along) * on - Math.cos(front) * back];
         if (m.set === 'bow') h = range(m.tall, 1 - Math.abs(t * 2 - 1) * 0.8) * (0.9 + 0.2 * rng());
       }
-      const yaw = m.faces === 'heart' && heart ? Math.atan2(heart.x - px, heart.z - pz) : m.faces ? front : rng() * Math.PI * 2;
+      const yaw = m.faces === 'heart' && heart ? Math.atan2(heart.x - px, heart.z - pz) : m.faces || m.set === 'raft' ? front + (m.set === 'raft' ? (rng() - 0.5) * 0.08 : 0) : rng() * Math.PI * 2;
       h *= low;
       const piece: Piece = { x: px, z: pz, h, yaw, ...sized(m, h) };
       if (stands(piece)) pieces.push(piece);
