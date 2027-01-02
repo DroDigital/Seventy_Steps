@@ -117,14 +117,20 @@ vec4 wheel(vec3 dir) {
   float body = arm * fall * (0.1 + 0.75 * n2 + 1.1 * n3 * n3) * smoothstep(0.02, 0.2, r) * (1.0 - 0.7 * smoothstep(0.5, 0.66, billows(vec3(f * 6.0 + 1.7 * n, 11.0))) * smoothstep(0.06, 0.2, r));
   float heart = 0.9 * exp(-r * r * 420.0) + 0.5 * exp(-r * 15.0) * (0.5 + 0.9 * billows(vec3(f * 26.0, 4.0)));
   vec3 col = mix(uArms, uHub, exp(-r * 4.2)) * body * 2.1 + uHub * heart * 0.95;
-  // its lamps: three sizes of them, and as many as there is dust to dream in
+  // its lamps: as many as there is dust to dream in, the most of them a point and a few near ones a small globe of light; round to the eye however the wheel leans (they lay in it as flat rings, like confetti: 2027-01-02)
+  float ray = length(dFdx(dir)) + 1e-6; // how much of the sky a pixel is
   for (float k = 0.0; k < 3.0; k += 1.0) {
     vec2 g = f * (26.0 + 34.0 * k), i = floor(g), e = fract(g) - 0.5;
-    float h = gHash(vec3(i, k + 3.0));
-    vec2 at = 0.6 * (vec2(gHash(vec3(i, k + 20.0)), gHash(vec3(i, k + 40.0))) - 0.5);
-    float size = (0.1 + 0.2 * h * h), d = length(e - at);
-    float lit = smoothstep(size, size * 0.45, d) * (0.5 + 0.5 * smoothstep(0.0, size, d)); // (a globe, brighter at its rim)
-    col += mix(mix(uArms, vec3(0.9), 0.35), uHub, gHash(vec3(i, k + 60.0))) * lit * smoothstep(0.35, 0.95, h + 1.5 * arm * fall - 0.1) * smoothstep(1.7, 0.6, r) * (0.6 + 0.2 * sin(uTime * (0.2 + h) + h * 50.0)) * (1.0 - 0.22 * k);
+    mat2 lie = mat2(dFdx(g), dFdy(g));
+    float flat_ = abs(determinant(lie));
+    if (flat_ < 1e-7) continue;
+    float h = gHash(vec3(i, k + 3.0)), great = pow(gHash(vec3(i, k + 80.0)), 9.0);
+    vec2 at = 0.56 * (vec2(gHash(vec3(i, k + 20.0)), gHash(vec3(i, k + 40.0))) - 0.5);
+    float d = length(inverse(lie) * (e - at)); // in pixels
+    float room = 0.22 / max(max(length(vec2(lie[0].x, lie[1].x)), length(vec2(lie[0].y, lie[1].y))), 1e-5); // (and no larger than its own place in the wheel)
+    float size = min(max(0.8, (0.0011 + 0.0042 * great) / ray), room);
+    float lit = exp(-1.6 * d * d / (size * size)) * smoothstep(0.15, 0.8, size) * (0.75 + 0.9 * great);
+    col += mix(mix(uArms, vec3(0.9), 0.35), uHub, gHash(vec3(i, k + 60.0))) * lit * smoothstep(0.35, 0.95, h + 1.5 * arm * fall - 0.1) * smoothstep(1.7, 0.6, r) * (0.75 + 0.25 * sin(uTime * (0.2 + h) + h * 50.0)) * (1.0 - 0.22 * k);
   }
   return vec4(col, clamp(body * 1.6 + heart, 0.0, 1.0)) * uWheelTurn.y;
 }
