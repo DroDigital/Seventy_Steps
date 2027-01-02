@@ -36,7 +36,7 @@ export const NAMED = tier('named', [
     id: 'dunwich_horror', name: 'The Dunwich Horror', source: 'The Dunwich Horror', regions: ['dunwich'], canonLooks: true,
     assembly: { body: 'lathe', palette: 'rubber', scale: 9, tentacles: 10, eyes: 12 }, model: { asset: 'dunwich_horror', approved: true }, // the model (2026-12-12): a 9 m grey egg of packed wriggling ropes ringed blue and purple, studded with bulging eyes, the half face on top with its red eyes, on two dozen hogshead legs whose fan soles half shut as they lift, twelve stovepipe trunks along its flanks opening and shutting (docs/creature_models/dunwich_horror.md)
     ...scripted('boss', { ...phases(ph(1, { dunwich_ropes: 2, dunwich_tread: 2, dunwich_crash: 1, dunwich_furrow: 1 }), ph(0.55, { dunwich_tread: 2, dunwich_crash: 2, dunwich_cry: 1, dunwich_rush: 1, dunwich_furrow: 1, dunwich_foetor: 1, dunwich_suck: 1 }), ph(0.12, { dunwich_tread: 1, dunwich_ropes: 1, dunwich_cry: 2, dunwich_furrow: 1 }, { hooks: ['camera_warp'] })), unseen: true }),
-    stats: st(5925, 150, 59, 3, 4, 10), drops: { echoes: 6000 }, insightOnSight: 2, // (2026-12-25, the rebalance: health 2950 to 5700, damage 54 to 59) (2026-11-29 calibration: damage 58 to 54)
+    stats: st(5925, 150, 62, 3, 4, 10), drops: { echoes: 6000 }, insightOnSight: 2, // (2026-12-25, the rebalance: health 2950 to 5700, damage 54 to 59) (2026-11-29 calibration: damage 58 to 54)
   },
   {
     id: 'keziah_mason', name: 'Keziah Mason', source: 'The Dreams in the Witch House', regions: ['arkham'], canonLooks: true,

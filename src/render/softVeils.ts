@@ -7,9 +7,10 @@
  */
 
 import * as THREE from 'three';
+import { FORM_FX } from '../data/formTuning';
 import { VEIL_SOLID } from './shaders/formRibbon';
 
-interface Soft { past: number; before: number; closes: number; whole: number; across: number; along: number; bend: readonly [least: number, most: number]; crown: number; cloud: readonly [from: number, to: number]; uneven: number }
+interface Soft { past: number; before: number; closes: number; whole: number; across: number; along: number; bend: readonly [least: number, most: number]; crown: number; cloud: readonly [from: number, to: number]; uneven: number; body: number }
 const SOFT: Soft = {
   past: 0.42, // how far a strip goes on past either of its sides, in its own widths
   before: 1, // and past its beginning, in rows...
@@ -21,9 +22,15 @@ const SOFT: Soft = {
   crown: 0.86, // the height of the middle of its head, as a share of the whole body's: what is over it is bent about that
   cloud: [0.3, 0.85], // metres: a strip as wide as this is no cloth but a vapour, uneven as smoke is...
   uneven: 0.85, // ...by as much as this
+  body: 1, // how much more of it there is at its middle than the strip it was, for what is thinner toward its sides
 };
-/** And of what is a vapour altogether (the Colour, the gases over the tomb: the form's own `matter`): each strip is a tongue of it beside the next, not a breadth of one gown, and thins all the way from its middle. */
-const AIRY: Soft = { ...SOFT, past: 0.2, whole: 0.02, bend: [0.03, 0.1], uneven: 0.45 };
+/**
+ * And of what is a vapour altogether, by the kind of it (the form's own `matter`: data/formTuning.ts). Gases over a tomb, a reek, soot: each strip is a
+ * wisp beside the next, not a breadth of one gown, and thins all the way from its middle. The Colour is one cloud: its tongues run far into each other.
+ */
+const AIRY: Soft = { ...SOFT, past: 0.2, whole: 0.02, bend: [0.03, 0.1], uneven: 0.45, body: 1.7 };
+const CLOUD: Soft = { ...SOFT, past: 0.75, whole: 0.05, bend: [0.05, 0.16], uneven: 0.6, body: 1.1 };
+const softOf = (kind: string | undefined): Soft => (kind === 'vapour' ? CLOUD : kind && kind in FORM_FX.kinds ? AIRY : SOFT);
 
 /** What a point of a strip is made of, as many numbers to a point as `size` says. */
 export interface Veils {
@@ -55,8 +62,8 @@ export function stripsOf(index: ArrayLike<number>): { first: number; rows: numbe
 }
 
 /** The same strips, each cut finer, bent about the upright line the body stands on, wider than it was and thinning out toward its sides and its ends. */
-export function softened(v: Veils, airy = false): Veils {
-  const soft = airy ? AIRY : SOFT;
+export function softened(v: Veils, kind?: string): Veils {
+  const soft = softOf(kind);
   const out = { pos: [], nrm: [], uv: [], shade: [], bones: [], weights: [], part: [], form: [], index: [] } as { [k in keyof Veils]: number[] };
   let top = 0;
   for (let i = 1; i < v.pos.length; i += 3) top = Math.max(top, v.pos[i]!);
@@ -131,7 +138,7 @@ function row(v: Veils, out: Out, soft: Soft, first: number, rows: number, at: nu
     skin(v, out, near, share);
     out.part.push(v.part[first]!);
     const there = ends * (1 - smooth(soft.whole, 0.5 + soft.past, Math.abs(u))) * (1 - soft.uneven * cloud * puffs(u * 3.1 + first, at * 0.8));
-    out.form.push(blend(v.form, 3, 0) * there, blend(v.form, 3, 1), v.form[first * 3 + 2]!);
+    out.form.push(Math.min(0.95, blend(v.form, 3, 0) * soft.body) * there, blend(v.form, 3, 1), v.form[first * 3 + 2]!);
   }
 }
 
@@ -182,11 +189,11 @@ function skin(v: Veils, out: Out, near: readonly number[], share: readonly numbe
   for (let k = 0; k < 4; k++) out.weights.push(whole[k] ?? 0);
 }
 
-/** Makes the veils in a model's geometry soft (`airy`: they are a vapour, and no cloth), and says whether there are any in it (`aForm`, its strips' own attribute). */
-export function softenVeils(geo: THREE.BufferGeometry, airy = false): boolean {
+/** Makes the veils in a model's geometry soft (`kind`: of what matter they are), and says whether there are any in it (`aForm`, its strips' own attribute). */
+export function softenVeils(geo: THREE.BufferGeometry, kind?: string): boolean {
   const of = <T>(name: string): T => geo.getAttribute(name).array as T;
   if (!geo.hasAttribute('aForm')) return false;
-  const v = softened({ pos: of('position'), nrm: of('normal'), uv: of('uv'), shade: of('color'), bones: of('aSkinIndex'), weights: of('aSkinWeight'), part: of('aPart'), form: of('aForm'), index: geo.index!.array }, airy);
+  const v = softened({ pos: of('position'), nrm: of('normal'), uv: of('uv'), shade: of('color'), bones: of('aSkinIndex'), weights: of('aSkinWeight'), part: of('aPart'), form: of('aForm'), index: geo.index!.array }, kind);
   const lay = (name: string, array: THREE.TypedArray, size: number, whole = false): void => void geo.setAttribute(name, new THREE.BufferAttribute(array, size, whole));
   lay('position', v.pos, 3);
   lay('normal', v.nrm, 4, true);

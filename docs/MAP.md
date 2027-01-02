@@ -208,7 +208,7 @@ New work adds its line here, not to CLAUDE.md.
   `_clips`, `_fall`, `_blows`, `_paint`); `shunned_house_entity*.py` (made in code: a soft body wearing veils; `_vapour` the veils,
   `_clay` head and elbow, the elbow carried under the floor, `SUNK`; `_bits` eyes and the nitre's figure; `_kit`, `_clips`,
   `_blows`, `_paint` both pages). `tools/creatures/formveil.py`: veils, a form's ribbons worn over a soft or rig mesh on their own
-  page, their capsules and `formHit`, called by `build.py`; `render/models/formRibbons.ts` `hasVeils`/`veilPage`, drawn by
+  page, their capsules and `formHit`, called by `build.py`; `render/models/formRibbons.ts` `hasVeils`/`veilPage` (2027-01-02: made soft by `render/softVeils.ts` and laid over what is behind by `render/blend.ts` `VEILED`; how far off they stand is told to the mist by `render/veilDepth.ts`), drawn by
   `modelBatch.ts` from the body's rows with a form's light and mist (`formViews.ts`, `gaps?: false`; `data/formTuning.ts` mist
   `reek`).
 - Phase 11 (2026-12-10), Dunwich's creatures: `tools/creatures/creatures/martense_degenerate*.py` (Tripo body and biped rig, a jaw
