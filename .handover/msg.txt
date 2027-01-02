@@ -1,11 +1,14 @@
-The judges' last small places: the cultist's mud, a brown palm, a patch under a jaw, a torn cuff
+The palest bodies' highlights open as far as they used to
 
-Eighteen more creatures were judged old against new, all of them better, and what the judges still named is put right on the generators' own pictures:
-the cultist is caked grey as the bestiary tells it (by lantern his arms were living pink) and his staring eyes show again at five metres; Charles's hands
-are white inside as well; the Great One's jaw has the skin of her cheek where strands had left their shade; Hypnos's coat keeps its colour when his hair
-turns white; the roots of Mother Hydra's four necks are of one green; Shub-Niggurath's ropes gleam as wet as before, without the white splinters.
+Measured over 71 forms in the same place, the light on the bodies in their
+original pictures is the old pages' (median 1.00 by moon and by lantern, at
+the middle, the bright tenth and the brightest hundredth). Ten of the palest
+fell a step of the palette short at their brightest by lantern: their
+pictures are near white already, so nothing is left to lift in them. Their
+high lights open further now (PICTURE_GLEAM).
 
-tests/flames.test.ts set its dice only after the fire had already thrown its own: about one run in 150 counted too few sparks. They are set first now.
+CREDITS.md no longer names a second coat picture that nobody wears.
+
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX

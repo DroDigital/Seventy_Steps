@@ -132,11 +132,13 @@ export const PICTURE_GLEAM: Readonly<Record<string, number>> = {
     nug: 0.45,
     gyaa_yothn: 0.5,
     ghast: 0.45,
+    lilith: 0.45,
     bokrug: 0.45,
     shub_niggurath: 0.4,
     flying_polyp_boss: 0.45,
   }),
 };
+
 export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : {
   dunwich_horror: 0.1, // (none in the demo, which has no Horror; 0.3 until 2026-12-24: so near a pure grey, the lift a dull body is given made its faint rings and its half face vivid)
   albino_penguin: 0.22, // bone-white albino plumage: stays pale grey-white under the moon instead of turning bright blue (2026-12-16, Phase 13a)
