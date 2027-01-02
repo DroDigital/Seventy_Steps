@@ -7003,7 +7003,7 @@ index 7f1a0c449..9dd5fd576 100644
    });
  }
 diff --git a/src/render/models/life/strewn.ts b/src/render/models/life/strewn.ts
-index 712cdd08c..b050c0eca 100644
+index 712cdd08c..b2f545ee8 100644
 --- a/src/render/models/life/strewn.ts
 +++ b/src/render/models/life/strewn.ts
 @@ -59,6 +59,7 @@ interface Lying {
@@ -7058,6 +7058,15 @@ index 712cdd08c..b050c0eca 100644
          const slack = 1 + (one.drawn - 1) * (1 - near(STREWN.slackens * root, dt));
          one.drawn = slack;
          for (let a = 0, b = 1; b <= last; b++) if (down[b]) {
+@@ -449,7 +464,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+             for (let c = 0; c < 3; c++) vel[o + c] = live ? (X[o + c] - at[o + c]) * per : 0;
+             const u = swings(one, j);
+             if (grounded(high[j]) && T[o + 1] - over[j] - high[j] < STREWN.leaves * height && !(u > 0 && u < 1) && j >= first % (n + 1)
+-              && X[o + 1] - over[j] < STREWN.low * height && Math.hypot(goes[o], goes[o + 2]) < flung && (!live || Math.hypot(X[o] - to[o], X[o + 2] - to[o + 2]) < STREWN.near * height)
++              && X[o + 1] - over[j] < STREWN.low * height && Math.hypot(goes[o], goes[o + 2]) < flung && (!live || Math.hypot(X[o] - to[o], X[o + 2] - to[o + 2]) < (STREWN.near + Number(process.env.M ?? 0) * stiff) * height)
+               && !(down[j - 1] && shrunk(arm, j)) && !(j < n && down[j + 1] && shrunk(arm, j + 1))) due[j] = 1;
+             more += due[j];
+           }
 diff --git a/src/render/models/life/throw.ts b/src/render/models/life/throw.ts
 index 74335ab9f..a1f4df423 100644
 --- a/src/render/models/life/throw.ts
