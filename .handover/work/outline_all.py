@@ -9,7 +9,7 @@ for n in ids:
     f=f'{S}/worn/{n}.s7m'; stamp=os.stat(f).st_mtime_ns; raw=open(f,'rb').read(); m,b=s7m.unpack(raw)
     if 'cast' in m['lods'][0]: continue
     m0,b0=s7m.unpack(open(f'{S}/bare/{n}.s7m','rb').read())
-    m2,b2=outlined(m0,b0,m,b); data=s7m.pack(m2,b2); m3,b3=s7m.unpack(data)
+    m2,b2=outlined(m0,b0,m,b); m2['selfHit']={**m2['selfHit'],'digest':__import__('hashlib').sha256(b2.bytes()).hexdigest()[:16]} if 'selfHit' in m2 else None; data=s7m.pack(m2,b2); m3,b3=s7m.unpack(data)
     for k in range(len(m3['lods'])):
         l,l0=m3['lods'][k],s7m.lod(m3,b3,k); cast=np.frombuffer(bytes(b3),s7m.named(l['verts']),l['cast']['tris']*3,l['cast']['idx']).reshape(-1,3).astype(int)
         a,c=area(l0['pos'],l0['tris']),area(l0['pos'],cast)

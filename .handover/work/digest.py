@@ -1,12 +1,11 @@
-"""python3 digest.py <agent file> [from HH:MM] [chars]: what a helper did: each tool call's description or first words, with its time."""
-import json,sys
-D='/root/.claude/projects/-home-user-Seventy-Steps/033bb711-b9bb-50b2-80c9-7e35e03dd944/subagents/workflows/wf_01c6b1c8-b00/'
-f=sys.argv[1]; since=sys.argv[2] if len(sys.argv)>2 else '00:00'; n=int(sys.argv[3]) if len(sys.argv)>3 else 170
-for l in open(D+f):
-    d=json.loads(l); m=d.get('message',{}); t=d.get('timestamp','')[11:16]
-    if t<since or m.get('role')!='assistant' or not isinstance(m.get('content'),list): continue
-    for x in m['content']:
-        if x.get('type')=='tool_use':
-            i=x['input']; print(t,x['name'],(i.get('description') or i.get('file_path') or json.dumps(i))[:n].replace('\n',' '))
-        elif x.get('type')=='text' and x['text'].strip(): print(t,'SAYS',x['text'].strip()[:n*3].replace('\n',' '))
-        elif x.get('type')=='thinking' and x.get('thinking','').strip(): print(t,'THINKS',x['thinking'].strip()[:n*3].replace('\n',' '))
+import sys,glob,os,hashlib
+S='/tmp/claude-0/s/094454384426/scratchpad'; sys.path.insert(0,'/home/user/Seventy_Steps/tools/creatures'); import s7m
+n=0; names=sys.argv[1:] or sorted(glob.glob(S+'/worn/*.s7m'))
+for f in names:
+    st=os.stat(f).st_mtime_ns; m,b=s7m.unpack(open(f,'rb').read())
+    if 'selfHit' not in m: continue
+    d=hashlib.sha256(bytes(b)).hexdigest()[:16]
+    if m['selfHit'].get('digest')!=d:
+        m['selfHit']={**m['selfHit'],'digest':d}; out=s7m.Blob(); out.parts=[bytes(b)]; out.size=len(b); data=s7m.pack(m,out)
+        if os.stat(f).st_mtime_ns==st: open(f+'.new','wb').write(data); os.replace(f+'.new',f); n+=1
+print(n,'of',len(names),'set right')

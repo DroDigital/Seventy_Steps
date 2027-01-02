@@ -10,3 +10,5 @@ yig
 lilith
 yithian
 ancient_ones
+yeb
+hypnos
