@@ -289,7 +289,7 @@ const ash: Form = {
       const t0 = k / n;
       const [long, up] = [between(r, 1.1, 1.45) * (1 - 0.4 * t0), 0.18 + 0.62 * t0];
       const line = [0, 0.34, 0.68, 1].map((t) => plus(plus(v(0, -0.02, 0), out, long * (t - 0.34 * t ** 3)), UP, up * Math.sin(t * 1.9) + 0.42 * t ** 3));
-      b.strip(level === 0 ? line : [line[0]!, line[2]!, line[3]!], (t) => between(r, 0.13, 0.16) * (1 - 0.2 * t), side, 'leaf', { light: [0.55, 1], flex: 0.2, flutter: 0.1, phase: r() });
+      b.strip(level === 0 ? line : [line[0]!, line[2]!, line[3]!], (t) => between(r, 0.13, 0.16) * (1 - 0.2 * t), side, 'leaf', { light: [0.5, 0.92], flex: 0.2, flutter: 0.1, phase: r() });
     }
   },
 };
@@ -298,7 +298,7 @@ const ash: Form = {
 const cinder: Form = {
   variants: [4, 3, 2], uneven: 0.2,
   make(b, level, r) {
-    b.face(v(0, 0.35, 0), unit(v(between(r, -0.08, 0.08), 1, between(r, -0.08, 0.08))), [4.2, 5.6, 10][level]!, 'cinder', { flex: 0, light: [0.96, 0.96] }, r() * 6);
+    b.face(v(0, 0.35, 0), unit(v(between(r, -0.08, 0.08), 1, between(r, -0.08, 0.08))), [4.2, 5.6, 10][level]!, 'cinder', { flex: 0, light: [0.74, 0.74] }, r() * 6);
     if (level === 0) for (let k = 0; k < 4; k++) {
       const q = between(r, 0.6, 1.2);
       turned(b, SHEET, plus(v(0, -0.1, 0), bearing(k * 1.9 + r()), between(r, 0.6, 2.4)), [[0.5 * q, 0], [0.36 * q, 0.62 * q], [0, 0.85 * q]], 5, { cell: 'lump', arc: [0.5, 1.5], light: (u) => white(u, 0.5, 1.1), flex: 0 });

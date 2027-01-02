@@ -157,9 +157,10 @@ export interface Mass {
   readonly form: string;
   /**
    * Where a company stands: beside the roads, now on the one hand and now on the other, one to every so many metres of them, its middle so far from their edge; or on rounds about the realm's `heart`, from
-   * the first radius to the last (each so much farther out than the one before), that share of each round, in long stretches; or anywhere, so many companies to a square kilometre.
+   * the first radius to the last (each so much farther out than the one before), that share of each round, in long stretches; or so many of them round every gate and sign, so far from it (what one sees first);
+   * or anywhere, so many companies to a square kilometre.
    */
-  readonly by: { readonly roads: number; readonly off: readonly [number, number] } | { readonly rounds: readonly [first: number, last: number, apart: number]; readonly share: number } | { readonly per: number };
+  readonly by: { readonly roads: number; readonly off: readonly [number, number] } | { readonly about: number; readonly off: readonly [number, number] } | { readonly rounds: readonly [first: number, last: number, apart: number]; readonly share: number } | { readonly per: number };
   /** How many to a company: in a row, each taller than the one before (`rank`); in a curve open to what it faces (`bow`); close about the first, which is the tallest (`heap`). */
   readonly many: readonly number[];
   readonly set: 'rank' | 'bow' | 'heap';

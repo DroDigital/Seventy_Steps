@@ -153,6 +153,19 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
         }
         for (const p of round) set(m, p);
       }
+    } else if ('about' in m.by) {
+      const { about, off } = m.by;
+      for (const e of ground.eyes) {
+        const from = rng();
+        for (let k = 0; k < about; k++) {
+          for (let tries = 0; tries < 14; tries++) {
+            const [a, out] = [((k + from + (rng() - 0.5) * 0.7) / about) * Math.PI * 2, range(off, rng())];
+            const [x, z] = [e.x + Math.sin(a) * out, e.z + Math.cos(a) * out];
+            const front = m.faces === 'heart' && heart ? Math.atan2(heart.x - x, heart.z - z) : a + Math.PI; // (by a road: to him who stands there)
+            if (company(m, x, z, front + Math.PI / 2, front, tries > 7 ? 0.65 : 1)) break;
+          }
+        }
+      }
     } else {
       const km2 = ((rect.x1 - rect.x0) * (rect.z1 - rect.z0)) / 1e6;
       let left = Math.round(m.by.per * km2);

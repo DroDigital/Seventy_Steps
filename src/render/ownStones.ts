@@ -23,7 +23,7 @@ const smooth = (a: number, b: number, v: number): number => {
 
 // --- pipes ---
 
-const [BONE, STRAW, SOOT, BLOOD]: Rgb[] = [[1, 0.94, 0.76], [0.86, 0.76, 0.54], [0.045, 0.038, 0.03], [0.34, 0.11, 0.07]];
+const [BONE, STRAW, SOOT, BLOOD]: Rgb[] = [[1.6, 1.5, 1.24], [1.3, 1.16, 0.86], [0.05, 0.04, 0.03], [0.5, 0.16, 0.1]];
 
 interface Pipe {
   readonly r: number;
@@ -151,7 +151,7 @@ function fallenPipe(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
 
 // --- what is burnt on one side ---
 
-const [CHAR, ASH, EMBER]: Rgb[] = [[0.1, 0.085, 0.09], [0.86, 0.8, 0.74], [0.42, 0.13, 0.09]];
+const [CHAR, ASH, EMBER]: Rgb[] = [[0.14, 0.12, 0.125], [1.7, 1.6, 1.5], [0.7, 0.2, 0.14]];
 
 /** Every face of it coloured by how far it looks to the middle: ash-white there, black behind, and a dull red where the one goes over into the other. */
 function burnt(geo: THREE.BufferGeometry, salt: number, k = 1): THREE.BufferGeometry {
@@ -234,8 +234,8 @@ function drum(p: Prop, rng: Rng): THREE.BufferGeometry {
   const geo = new THREE.LatheGeometry(rings.map(([o, y]) => new THREE.Vector2(Math.max(1e-4, o * w), y * h)), sides);
   const pos = geo.getAttribute('position');
   const colour = new Float32Array(pos.count * 3);
-  const skin: Rgb = [0.72, 0.6, 0.5];
-  const red: Rgb = [0.36, 0.13, 0.1];
+  const skin: Rgb = [1.15, 0.97, 0.82];
+  const red: Rgb = [0.52, 0.18, 0.14];
   for (let i = 0; i < pos.count; i++) {
     const [ring, spoke] = [i % rings.length, Math.floor(i / rings.length) % sides];
     const of = rings[ring]![2];
