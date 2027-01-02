@@ -42,7 +42,7 @@ the game's own pixels; and it goes by how far off things are, so it is seen to g
 | A fall, over an edge or into the sea (2026-12-30) | whoever falls, then their lantern | while they fall: the edge they went over and all beyond it go by them, upward | the lantern sinks on alone under UNMADE, then climbs to the sign's root |
 | The descent into dream | the flame | the ground goes first, and what was the world goes by us, upward: we sink | the seventy are seventy steps, going down |
 | Back to the title | the flame | as fast travel | the title's own water, which the page begins with again |
-| A game begun or continued | (from the title we have sunk already: docs/TITLE.md) | | the sign |
+| A game begun or continued | (from the title we have sunk already: docs/TITLE.md) | | the sign; a game begun has the opening's film between the water and it |
 
 All of them open the same way, about the lantern: the player has control from the first moment, so what stands near comes first and is clear at once.
 
@@ -70,7 +70,8 @@ was lit again from behind as violet noise when the death's own transition began.
 further than half. What stands goes by upward, the lantern is the last of it and falls on through streaming water. UNMADE stands over that and nothing else (`LULL` in `data/passage.ts`: 3.1 s in which the seventy hold back). Then the lantern
 turns, climbs to where the sign's root will be, and the sign grows from it. In the sea the lamp dims as it goes under and is a glow in the water, where it had made a white disc of the splash.
 
-**A game begun** had one hard cut: the opening's mist was black, and the blue water stood behind it from one frame to the next. The mist falls away now over the same water one sank into from the title, with the sign already coming in it.
+**A game begun** had one hard cut: the opening's mist was black, and the blue water stood behind it from one frame to the next. The opening is a film now (docs/TITLE.md), and has no cut at either end: `darken(words, true)` keeps the water drawn under it, and `gives()` hands over the seventy's place, so that its first
+picture comes up out of them and its last light becomes the flame the sign grows from (`arrive(then, upTo)`). The pages, where there is no film, have their mist, which falls away over the same water, with the sign already coming in it.
 
 **A death on land** and **the descent** were filmed as well, and are as they were.
 

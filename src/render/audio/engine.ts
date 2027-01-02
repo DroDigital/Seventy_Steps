@@ -8,6 +8,7 @@
  * sooner, `start`, where the browser already lets sound play); until then (or without WebAudio)
  * everything stays silent and nothing fails. Round 80: the one-shots (and a share of the bed) are also sent into a room
  * of convolution reverb (space.ts) that follows where the investigator stands; its answer joins before the shaper.
+ * 2026-12-26: a film is heard on a bus of its own (`film`), which nothing of the world's touches, and the world is put by meanwhile (`setAside`).
  * 2026-12-28 (docs/IMPACT.md §6): the blows go through a bus of their own into the one-shots', which holds a pile of them together, so
  * five foes struck at once do not press the last compressor down on the sound that warns of the sixth; a blow to the head closes the
  * world's high end for a moment (`daze`), and under a shot the bed, what a place sounds of and the music give way (`duck`), never the one-shots.
@@ -24,6 +25,7 @@ export interface AudioEngine {
   readonly sfx: AudioNode | null; // one-shots in
   readonly blows?: AudioNode | null; // hits, falls and shots in: held together, then on into the one-shots' (absent where a test casts a fake engine)
   readonly bed: AudioNode | null; // drones and ambience in
+  readonly film: AudioNode | null; // what is heard of a film's scenes in (filmTrack.ts): the ambience's level, there while the world's is put by, and past all that is done to the world's
   readonly placed?: AudioNode | null; // 2026-12-28: what a dungeon, a hall or an arena itself sounds of in: the ambience's level, a fuller share of the room's answer than the bed's, and heard on where the land has gone quiet before a horror (docs/PLACE_SOUND.md)
   readonly score: AudioNode | null; // the boss scores in (sanity FX, like the bed)
   readonly music: AudioNode | null; // the title's theme in: the volume setting only, no sanity FX
@@ -44,6 +46,8 @@ export interface AudioEngine {
   setMuffle(amount: number): void;
   /** The ambience and drones give way (round 26: the ground goes quiet before a horror): 0 not at all, 1 to almost nothing. Not the title's theme or the boss scores. */
   setHush(amount: number): void;
+  /** The world's ambience and drones, what its places sound of, the scores and a journey's own are put by while a film is shown, and come back after it: they go on unheard. */
+  setAside(on: boolean): void;
   /** A blow to the head (2026-12-28): the world's high end shut at once by `amount` (0..1), and open again within a second. The spoken lines are not touched. */
   daze(amount: number): void;
   /** Something louder than all else (a shot): the bed, what a place sounds of, the scores and the music give way by `amount` (0..1) for a moment. The one-shots do not, so no warning is lost under it. */
@@ -79,6 +83,7 @@ interface Graph {
   ctx: AudioContext;
   sfx: GainNode;
   bed: GainNode;
+  film: GainNode;
   placed: GainNode;
   score: GainNode;
   music: GainNode;
@@ -130,6 +135,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   const ctx = new AudioContext();
   const sfx = ctx.createGain();
   const bed = ctx.createGain();
+  const film = ctx.createGain();
   const placed = ctx.createGain();
   const score = ctx.createGain();
   const shaper = ctx.createWaveShaper();
@@ -161,6 +167,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   limiter.connect(master).connect(ctx.destination);
   music.connect(under[1]!).connect(master);
   speech.connect(limiter);
+  film.connect(limiter); // as the lines do: it is seen with a clear eye (render/film/filmStage.ts), and what still settles in the world (its muffle, a daze, a journey) is none of the film's
   let space: SpaceBus | undefined;
   try {
     space = createSpaceBus(ctx, sfx, bed.connect(under[2]!), shaper); // round 80: the one-shots and a share of the bed are sent into the room the investigator stands in; its answer joins before the shaper
@@ -170,7 +177,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   } catch {
     space = undefined; // no room: the sound is as it was
   }
-  const graph = { ctx, sfx, bed, placed, score, music, speech, shaper, muffle, dazed, under, blows: createBlowBus(ctx, sfx), master, space };
+  const graph = { ctx, sfx, bed, placed, film, score, music, speech, shaper, muffle, dazed, under, blows: createBlowBus(ctx, sfx), master, space };
   setBusLevels(graph, levels);
   return { ...graph, deep };
 }
@@ -178,12 +185,11 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
 const HUSHED = 0.94; // the share of the bed a full hush takes away
 const PLACED_HUSHED = 0.25; // ...and of what the place itself sounds of: the land falls still before a horror, and what is left to hear is its own ground
 
-function setBusLevels(g: Graph, l: Levels, hush = 0): void {
-  g.deep?.level(l.sfx);
+function setBusLevels(g: Graph, l: Levels, hush = 0, aside = false): void {
+  g.deep?.level(aside ? 0 : l.sfx);
   const at = g.ctx.currentTime;
-  for (const [node, v] of [[g.music, l.music], [g.score, l.music], [g.sfx, l.sfx]] as const) node.gain.setTargetAtTime(v, at, 0.05);
-  g.bed.gain.setTargetAtTime(l.ambience * (1 - HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
-  g.placed.gain.setTargetAtTime(l.ambience * (1 - PLACED_HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
+  for (const [node, v] of [[g.music, l.music], [g.score, aside ? 0 : l.music], [g.sfx, l.sfx], [g.film, l.ambience]] as const) node.gain.setTargetAtTime(v, at, 0.05);
+  for (const [node, share] of [[g.bed, HUSHED], [g.placed, PLACED_HUSHED]] as const) node.gain.setTargetAtTime(aside ? 0 : l.ambience * (1 - share * hush), at, hush > 0 || aside ? 0.8 : 0.05);
 }
 
 export function createAudioEngine(volume: number, levels: Levels = { music: 1, sfx: 1, ambience: 1 }): AudioEngine {
@@ -192,6 +198,7 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
   let amount = 0;
   let muffled = 0; // how far the world's sound is dulled (setMuffle)
   let hushed = 0; // how far the bed has given way (setHush)
+  let aside = false; // the world's own sound is put by (setAside)
   const waiting: ((ctx: AudioContext) => void)[] = [];
   const start = (): void => {
     if (graph) {
@@ -200,6 +207,7 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     }
     try {
       graph = build(volume, levels, speechLevel);
+      if (aside) setBusLevels(graph, levels, hushed, aside);
     } catch {
       return; // No WebAudio: the game stays silent.
     }
@@ -220,6 +228,9 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     get bed() {
       return graph?.bed ?? null;
     },
+    get film() {
+      return graph?.film ?? null;
+    },
     get placed() {
       return graph?.placed ?? null;
     },
@@ -233,7 +244,7 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
       return graph?.speech ?? null;
     },
     get hushed() {
-      return hushed;
+      return aside ? 1 : hushed;
     },
     get space() {
       return graph?.space;
@@ -253,13 +264,18 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     },
     setLevels(l) {
       levels = { ...l };
-      if (graph) setBusLevels(graph, levels, hushed);
+      if (graph) setBusLevels(graph, levels, hushed, aside);
     },
     setHush(a) {
       const k = Math.min(1, Math.max(0, a));
       if (!graph || Math.abs(k - hushed) < 0.02) return; // asked every frame: told of a change
       hushed = k;
-      setBusLevels(graph, levels, k);
+      setBusLevels(graph, levels, k, aside);
+    },
+    setAside(on) {
+      if (on === aside) return;
+      aside = on;
+      if (graph) setBusLevels(graph, levels, hushed, aside);
     },
     setDistortion(a) {
       if (!graph || Math.abs(a - amount) <= 0.02) return;

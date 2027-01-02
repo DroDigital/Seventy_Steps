@@ -145,7 +145,7 @@ flat varying vec3 vEye;
 float glintOf(vec3 n, vec3 l, vec3 v, float rough) {
   float a = rough * rough;
   float power = 2.0 / max(a * a, 1e-4) - 2.0;
-  return min(pow(max(dot(n, normalize(l + v)), 0.0), power) * (power + 2.0) * 0.06, 9.0) * step(0.0, dot(n, l));
+  return min(pow(max(dot(n, normalize(l + v)), 1e-4), power) * (power + 2.0) * 0.06, 9.0) * step(0.0, dot(n, l)); // (beside the flame its power is nought, and nought to the power of nought is no number)
 }
 
 void main() {
@@ -153,7 +153,7 @@ void main() {
   vec2 gx = dFdx(vUv), gy = dFdy(vUv);
   float lod = 0.5 * log2(max(max(dot(gx, gx), dot(gy, gy)) * uPageSize * uPageSize, 1e-8));
   float afar = smoothstep(${f(M.afar[0])}, ${f(M.afar[1])}, lod);
-  vec4 colour = vColour, form = vForm, lit = vLit;
+  vec4 colour = clamp(vColour, 0.0, 1.0), form = clamp(vForm, 0.0, 1.0), lit = clamp(vLit, 0.0, 1.0); // (2027-01-02: a face thinner than a pixel is told numbers thousands out of its page's; one such pixel in what a film's brass mirrors was no number, and the whole room had a blue light on it for as long as it stood there)
   if (afar < 1.0) {
     colour = mix(textureGrad(uPageColour, vUv, gx, gy), colour, afar);
     form = mix(textureGrad(uPageForm, vUv, gx, gy), form, afar);
@@ -215,7 +215,7 @@ void main() {
   warm += uLanternColor * ${f(M.bounce)} * open * (1.0 - smoothstep(-0.9, 0.35, n.y)) / (1.0 + uLanternDecay * uHigh * uHigh * 2.0);
 
   // What it mirrors.
-  float aslant = pow(1.0 - max(dot(n, eye), 0.0), 4.0);
+  float aslant = pow(1.0 - clamp(dot(n, eye), 0.0, 1.0), 4.0);
   vec3 f0 = mix(vec3(0.045), tex * 1.9, metal);
   f0 = mix(f0, max(f0, vec3(0.6) * (0.3 + dot(tex, vec3(1.0)))), aslant * ${f(M.sheen)} * (1.0 - rough));
   vec3 back = reflect(-eye, n), backOwn = reflect(-look, own);

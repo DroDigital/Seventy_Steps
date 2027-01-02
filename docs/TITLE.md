@@ -156,9 +156,11 @@ black picture between the menu and the world. The fall eases into a slow drift w
 is made. They are the same sign, in the same place and of the same size, as on every journey after. When the world stands and the last light has landed (it is waited for 1.2 s at the most) the sign's lights run back into one flame, the flame goes to where the lantern hangs, and the world
 comes together about it: from here on it is a journey like any other (docs/VEIL.md, which took the place of the old veil's dark here a day after this was built).
 
-**A new game** goes the same way down, and the first page of its beginning comes up out of the same water. When the opening ends its mist falls away over that water again, with the sign already coming in it (2026-12-30: it had cut from black to blue).
+**A new game** goes the same way down, and under that water the opening is made ready. It is a film (2026-12-26; `data/filmsIntro.ts`): its first picture comes up out of the water, the lights that had stood in it run together and go to the one light that picture has. At its end the
+last light of the last picture draws together again into the flame at the sign's root, the seventy rise about it, and the world forms round it as it does after any journey. The title's theme plays on through all of it, from where it was when the choice was made. Only where the film
+cannot be drawn do the pages of before stand in its place, with their mist, which falls away over that water with the sign already coming in it (2026-12-30: it had cut from black to blue).
 
-**The dream begun anew** after an ending has no menu: the water, the seventy, and down.
+**The dream begun anew** after an ending has no menu: the water, the seventy, and down; the theme sets in with the water, for the opening is cut to it.
 
 **With reduced motion** nothing falls, flies, sways, beats or turns: the lights come and go where they are, the thing comes up out of the dark as a whole (1.6 s) and hangs lit and still, a canopy over the name, and the way down is a
 dusk and a dawn. **Without WebGL 2** the water's ground stands alone, and nobody waits for a light: on the way in there is that ground, with the place's name on it.

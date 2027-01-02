@@ -74,6 +74,9 @@ float moonLitFar(vec3 wp, vec3 n, float ndl) {
 }
 
 float moonLit(vec3 wp, vec3 n, float ndl) {
+#ifdef FILM
+  return filmLit.a; // (found before anything was lit, and soft: shaders/filmLit.ts)
+#else
   if (uShadow.x <= 0.0) return 1.0;
   float slope = 1.0 + 2.0 * (1.0 - ndl);
   vec3 c = (uShadowMat * vec4(wp + n * uShadow.w * slope, 1.0)).xyz;
@@ -82,6 +85,7 @@ float moonLit(vec3 wp, vec3 n, float ndl) {
   float nearLit = softMoon(uShadowMap, uShadowMat, c, n, uShadow, slope);
   if (weight >= 1.0) return nearLit;
   return mix(moonLitFar(wp, n, ndl), nearLit, weight);
+#endif
 }
 
 uniform highp sampler2D uLShadowMap;

@@ -89,6 +89,7 @@ where a line about how to work stands in the way of a better result, do the bett
 | Blows, effects, changes of phase | FX_FIDELITY, ATTACK_FX, PHASE_CHANGES | `fx_shots`, `shot_forms`, `phase_shots`, `moment_shots` |
 | How hard a fight is | REBALANCE, NGPLUS | `bands` |
 | The investigator, the people, the mounts | PLAYER, FIGURE_MODELS, MOUNTS | `player_shots`, `mount_shots` |
+| The films: the opening, and what follows an ending | DECISIONS (`grep -n "filmed\|^### .*film"`), MAP (`render/film`) | `film_shots` (stills), `film_close` (near by), `film_motion` and `film_clips` (what is jerked, what goes through what) |
 | HUD, menus, maps, words on screen | UI_REVIEW (its last section), LOCALIZATION | `hud_shots`, `menu_shots` (`--check` finds text cut off, too small or hard to read) |
 | Sound, music, voices | SOUND, VOICES | `python3 tools/audio_levels.py` after adding or changing a recording |
 | Store, demo, release | RELEASE, STEAM, DEMO_BUILD | `scene_shots`, `store_shots` |

@@ -50,6 +50,7 @@ export const AUDITS = [
   'tests/bandsFirstEarly.test.ts', // (come upon too early)
   'tests/bandsMiddleEarly.test.ts',
   'tests/bandsFoes.test.ts', // (and the ordinary enemies)
+  'tests/filmLaid.test.ts', // (2026-12-27: the films gone through sixty times a second: what was laid for them still fits, and nobody is jerked)
   'tests/ngPlus.test.ts',
   'tests/blowHints.test.ts', // (2026-12-29: every blow struck at somebody who does as its hint under UNMADE says)
   'tests/breakableStockAll.test.ts', // (2026-12-28: every dungeon's crates and casks, as drawn and as written down)

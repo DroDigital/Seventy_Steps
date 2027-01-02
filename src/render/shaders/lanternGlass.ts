@@ -116,7 +116,7 @@ void main() {
   }
 #endif
   float facing = max(-dot(n, ray), 0.0);
-  float aslant = 1.0 - facing;
+  float aslant = max(1.0 - facing, 0.0); // (a wall that faces the eye straight on may come out a hair past it, and a power of less than nothing is no number)
 
   // Soot: a breath of it all over, more under the chimney, in the bands a flame's draught lays it in.
   float soot = mix(${f(G.soot[0])}, ${f(G.soot[1])}, uSooty) * mix(0.08, 1.0, smoothstep(0.35, 1.0, up)) * (0.75 + 0.5 * vnoise(vec2(atan(vAt.x, vAt.z) * 5.0, vAt.y * 260.0)));
@@ -144,6 +144,9 @@ void main() {
   vec3 streak;
   lampShades(vWorld, wn);
   lampLightGloss(vWorld, wn, wn, wn, 1.0, eye, 260.0, streak);
+#ifdef FILM
+  streak *= 0.3; // (2026-12-27, the review: in a film one sees the flame turned up, and a reader's lamp beside it stood in the globe as bright as a flame that was there already)
+#endif
   about += (uLightColor * uMoonRound * moon * (0.6 + drop) + streak * 1.5) * ${f(G.moon)};
   col += keepWhole(about, vec3(0.0), 1.0);
   if (drop > 0.0) { // (a drop is a lens: the flame stands in it, and its rim is dark)

@@ -48,13 +48,13 @@ export function tintFittedPage(skin: FigureSkin | undefined, tint: (color: Rgb) 
 declare const __FIGURE_ASSETS__: readonly string[];
 const bodies = new Map<string, CreatureModel>();
 
-/** Loaded before building the first actor, independently of the adversary switch. */
-export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
+/** Loaded before building the first actor, independently of the adversary switch. (`folder` and `into`: the films have copies of their own, render/film/ownBodies.ts.) */
+export async function loadFigureModels(ids = __FIGURE_ASSETS__, folder = 'people', into = bodies): Promise<void> {
   await Promise.all(
     ids.map(async (id) => {
-      if (bodies.has(id)) return;
+      if (into.has(id)) return;
       try {
-        const response = await fetch(`${import.meta.env.BASE_URL}people/${id}.s7m`);
+        const response = await fetch(`${import.meta.env.BASE_URL}${folder}/${id}.s7m`);
         if (!response.ok) throw Error(String(response.status));
         const bytes = await response.arrayBuffer();
         await still();
@@ -70,12 +70,124 @@ export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
             if (!w[at] || w[at] + w[at + 1] + w[at + 2] + w[at + 3] !== 255) throw Error('Invalid weights');
           }
         }
-        bodies.set(id, model);
+        into.set(id, model);
       } catch (error) {
         console.warn('Using the original figure for ' + id, error);
       }
     }),
   );
+}
+
+let others: ReadonlyMap<string, CreatureModel> | undefined;
+/** Has whoever `make` makes wear one of `theirs`, where there is one of them, and not the body that the world has of them. */
+export function wearing<T>(theirs: ReadonlyMap<string, CreatureModel>, make: () => T): T {
+  const were = others;
+  others = theirs;
+  try {
+    return make();
+  } finally {
+    others = were;
+  }
+}
+
+/** A body as it was loaded, for what is made of a part of it (render/film/filmHands.ts). */
+export const bodyModel = (id: string): CreatureModel | undefined => others?.get(id) ?? bodies.get(id);
+
+/** A fitted figure's own skin, in each of its levels. */
+export function figureMeshes(f: Figure): THREE.Mesh[] {
+  const all: THREE.Mesh[] = [];
+  f.skin!.mesh.parent!.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.geometry.getAttribute('aSkinIndex') && o.material === f.skin!.mesh.material) all.push(o);
+  });
+  return all;
+}
+
+/** Leaves undrawn the faces of a fitted figure whose corners `gone` names (each of a face's, or with `any` one of them); the model it was loaded from keeps them. */
+export function dropFaces(f: Figure, gone: (g: THREE.BufferGeometry) => (v: number) => boolean, any = false): void {
+  for (const o of figureMeshes(f)) {
+    const index = o.geometry.index!;
+    const is = gone(o.geometry);
+    const kept: number[] = [];
+    for (let i = 0; i < index.count; i += 3) {
+      const face = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+      if (!(any ? face.some(is) : face.every(is))) kept.push(...face);
+    }
+    const rest = new THREE.BufferGeometry();
+    for (const name of Object.keys(o.geometry.attributes)) rest.setAttribute(name, o.geometry.getAttribute(name));
+    rest.setIndex(kept);
+    rest.boundingSphere = o.geometry.boundingSphere;
+    o.geometry = rest;
+  }
+}
+
+/** How much of a corner `v` goes with the joints of `f` that `is` names, 0..1. */
+export function boundTo(f: Figure, is: (name: string) => boolean): (g: THREE.BufferGeometry) => (v: number) => number {
+  const names = f.skin!.names.map(is);
+  return (g) => {
+    const [bones, weights] = [g.getAttribute('aSkinIndex'), g.getAttribute('aSkinWeight')];
+    return (v) => {
+      let sum = 0;
+      for (let k = 0; k < 4; k++) if (names[bones.getComponent(v, k)]) sum += weights.getComponent(v, k);
+      return sum;
+    };
+  };
+}
+
+/** Leaves undrawn whatever is bound to the joints `is` names by more than the share `from`. */
+export function dropBound(f: Figure, is: (name: string) => boolean, from: number, any = false): void {
+  const share = boundTo(f, is);
+  dropFaces(f, (g) => {
+    const of = share(g);
+    return (v) => of(v) > from;
+  }, any);
+}
+
+/** Which whole piece of a form (what no face joins to the rest) each of its corners is of, by one corner of that. */
+function pieceOf(g: THREE.BufferGeometry): (v: number) => number {
+  const [pos, index] = [g.getAttribute('position'), g.index!];
+  const at = new Map<number, number>();
+  const same = new Int32Array(pos.count);
+  for (let v = 0; v < pos.count; v++) { // (a point is there once for each of its places on the page)
+    const [x, y, z] = [Math.round(pos.getX(v) * 5e4), Math.round(pos.getY(v) * 5e4), Math.round(pos.getZ(v) * 5e4)];
+    const key = ((x + 65536) * 262144 + y + 65536) * 131072 + z + 65536; // (one number: a body is no wider than two and a half metres)
+    if (!at.has(key)) at.set(key, v);
+    same[v] = at.get(key)!;
+  }
+  const root = (v: number): number => {
+    while (same[v] !== v) v = same[v] = same[same[v]];
+    return v;
+  };
+  for (let i = 0; i < index.count; i += 3) for (const k of [1, 2]) same[root(index.getX(i + k))] = root(index.getX(i));
+  return root;
+}
+
+/** The corners of every whole piece of a form that has one bound to the joints `is` names by more than the share `from`. */
+export function piecesWith(f: Figure, is: (name: string) => boolean, from: number): (g: THREE.BufferGeometry) => (v: number) => boolean {
+  const share = boundTo(f, is);
+  return (g) => {
+    const [of, root, index] = [share(g), pieceOf(g), g.index!];
+    const its = new Set<number>();
+    for (let i = 0; i < index.count; i++) if (of(index.getX(i)) > from) its.add(root(index.getX(i)));
+    return (v) => its.has(root(v));
+  };
+}
+
+/** Leaves undrawn every such piece. */
+export function dropPieces(f: Figure, is: (name: string) => boolean, from: number): void {
+  dropFaces(f, piecesWith(f, is, from));
+}
+
+/** Leaves undrawn every whole piece of the form that lies, at rest, wholly where `is` says. */
+export function dropApart(f: Figure, is: (at: readonly [x: number, y: number, z: number]) => boolean): void {
+  dropFaces(f, (g) => {
+    const [pos, root, index] = [g.getAttribute('position'), pieceOf(g), g.index!];
+    const stays = new Set<number>();
+    for (let i = 0; i < index.count; i++) {
+      const v = index.getX(i);
+      if (!is([pos.getX(v), pos.getY(v), pos.getZ(v)])) stays.add(root(v));
+    }
+    return (v) => !stays.has(root(v));
+  });
 }
 
 function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
@@ -95,7 +207,7 @@ function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
 
 /** Never replace the bind frame. A stale bake falls back to the original costume. */
 export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' | 'own'>): FigureSkin | undefined {
-  const model = bodies.get(id);
+  const model = bodyModel(id);
   if (!model) return;
   if (model.plan === 'player') return playerSkin(f, model, rig, pageTexture(model));
   const base = model.bones.slice(0, rig.bones.length);

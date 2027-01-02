@@ -11,7 +11,7 @@ import type { Figure } from './figures';
 /** Lets a material of theirs be turned to stone. */
 export function takesStone(m: THREE.ShaderMaterial): void {
   m.defines.FIGURE_STONE = '';
-  m.uniforms.uStoneBody = { value: new THREE.Vector4() };
+  m.uniforms.uStoneBody = { value: new THREE.Vector4(0, 0, 0, 0) };
 }
 
 /** Lays `share` (0..1) of stone on a figure that stands at height `foot`. */

@@ -4,7 +4,8 @@
  * is thrown out by a stride. Render only, and one for each figure: called once a frame, after he is posed, eased and placed.
  */
 import * as THREE from 'three';
-import { carryCoat, COAT, COLUMNS, createCoat, dropCoat, NODES, POINTS, stepCoat, type CoatFrame, type CoatSeat } from './coatCloth';
+import { carryCoat, COAT, COLUMNS, createCoat, dropCoat, NODES, POINTS, stepCoat, type CoatBed, type CoatFrame, type CoatSeat } from './coatCloth';
+import { LAP, lapColumn } from './coatLap';
 import type { Figure } from './figures';
 import { HANGS } from './lanternBulk';
 import { hangsNow } from './lanternSwing';
@@ -55,8 +56,12 @@ interface Hung {
   lay(drive: THREE.Vector3, h: number): void;
 }
 
-/** One solver per actor. Call once after pose blending and placement, never per draw call. `floor`: what he sits on, when he does; `snow`: metres of it over the ground he stands on, whose face his skirts lie on; `striking`: he is in a blow. */
-export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, sheltered?: boolean, floor?: number, snow?: number, striking?: boolean) => void) | undefined {
+/** How a skirt of his coat lies that is thrown open beside him where he lies: by node from the belt down, how much of it is laid out so; and metres it hangs off the edge it goes over. */
+const THROWN = { by: [0, 0.35, 0.85, 1, 1], off: 0.02, side: 3 }; // (`side`: the column under his arm, from which it is laid out)
+const WEIGHS = 0.3; // the share of its weight that goes along his legs there, and not down (LAP.drawn is for a bed he lies drawn up straight in)
+
+/** One solver per actor. Call once after pose blending and placement, never per draw call. `floor`: what he sits on, when he does; `snow`: metres of it over the ground he stands on, whose face his skirts lie on; `striking`: he is in a blow; `bed`: what he lies on, where his coat goes over its edge. */
+export function createPlayerCloth(f: Figure, near = false): ((time: number, paused?: boolean, sheltered?: boolean, floor?: number, snow?: number, striking?: boolean, bed?: CoatBed) => void) | undefined {
   const skin = f.skin;
   const coat = skin?.coat;
   if (!skin?.fitted || !coat) return;
@@ -126,9 +131,31 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
 
   const level = [0, 0]; // how far each thigh, right and left, has come up from hanging to lying on a seat
   const within = [new THREE.Matrix4(), new THREE.Matrix4()]; // from the world into each thigh's frame
+  /** ...and as he sits, near a lens: the whole of it laid about his thighs. */
+  function layLap(floor: number): void {
+    for (let top = 0; top < POINTS; top += NODES) {
+      const s = top < POINTS / 2 ? 0 : 1, [leg, knee] = s ? [f.legL, f.kneeL] : [f.legR, f.kneeR];
+      moved.fromArray(cut, 3 * top).applyMatrix4(within[s]);
+      const laid = lapColumn(moved, (top / NODES) % COLUMNS, s ? 1 : -1, cloth.down.subarray(top, top + NODES), leg, knee, leg.matrixWorld.elements[13] - floor);
+      for (let k = 1; k < NODES; k++) point.copy(laid[k]).applyMatrix4(leg.matrixWorld).toArray(cut, 3 * (top + k));
+    }
+  }
+
+  /** ...and as he lies on a bench, the right front of it thrown open: from under his arm out over the bench, and down past its edge. `point` is one of its nodes as it was cut, in the body's frame. */
+  function layOut(i: number, bed: CoatBed): void {
+    const [k, column] = [i % NODES, Math.floor(i / NODES)];
+    if (!bed.open || !k || column <= THROWN.side || column >= COLUMNS) return;
+    const from = 3 * (THROWN.side * NODES + k);
+    const x = coat!.rest[from];
+    let wide = 0;
+    for (let c = THROWN.side; c < column; c++) wide += cloth.across[c * NODES + k];
+    const on = Math.min(wide, Math.max(0, bed.half + THROWN.off + x));
+    const under = f.body.matrixWorld.elements[13] - frame.floor;
+    point.lerp(moved.set(x - on, point.y, -under - (wide - on)), THROWN.by[k] * bed.open);
+  }
+
   /** Where the cut has the cloth, and where his legs are, now. */
-  function measure(seated: boolean): void {
-    f.root.updateWorldMatrix(true, true);
+  function measure(seated: boolean, floor?: number, bed?: CoatBed): void {
     const { rest } = coat!;
     if (seated)
       [f.legR, f.legL].forEach((leg, s) => {
@@ -153,21 +180,27 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
         }
         point.add(leg.position);
       }
+      if (bed) layOut(i, bed);
       point.applyMatrix4(k ? f.body.matrixWorld : f.torso.matrixWorld).toArray(cut, 3 * i); // (the top row goes with the belt)
     }
+    if (seated && near) layLap(floor!);
     const hips = f.body.matrixWorld.elements;
     hipsDown.set(-hips[4], -hips[5], -hips[6]).normalize();
     // upright it falls down; heels over head the turn he is in throws it along his legs, or it would hang about his ears and be about his waist when he is up again
-    axis.set(0, -1, 0).lerp(hipsDown, smoothstep(1 + hipsDown.y, 0.12, 0.6)).normalize().toArray(fall);
+    // (in a film nobody goes over: on one who lies there it lies drawn down over his legs, and rests on them)
+    axis.set(0, -1, 0).lerp(hipsDown, (bed ? WEIGHS : near ? LAP.drawn : 1) * smoothstep(1 + hipsDown.y, 0.12, 0.6)).normalize().toArray(fall);
     legsNow(f, legs);
     frame.hangs = hangsNow(f, hangs) ? hangs : undefined; // the lantern that lies on it, once that has swung to where it hangs now (lanternSwing.ts)
   }
 
-  return (time, paused = false, sheltered = false, floor, snow = 0, striking = false) => {
+  return (time, paused = false, sheltered = false, floor, snow = 0, striking = false, bed) => {
     const dt = time - timeWas;
     if (dt === 0) return;
     timeWas = time;
-    measure(floor !== undefined);
+    f.root.updateWorldMatrix(true, true);
+    frame.floor = (floor ?? f.root.matrixWorld.elements[13] + snow) + 0.012;
+    frame.bed = bed;
+    measure(floor !== undefined, floor, bed);
     frame.seat = floor === undefined ? undefined : seat;
     if (frame.seat) {
       const m = f.root.matrixWorld.elements, flat = Math.hypot(m[8], m[10]) || 1;
@@ -180,9 +213,9 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
         seat.under[i] = Number(tails[i] * up > 0.5);
         if (i % NODES === 2) seat.sat[i] = tails[i] * up ** 6;
         else if (i % NODES === 1 && front[i] > 0.5) seat.sat[i] = up ** 6; // (and the crease of his lap)
+        if (near && i % NODES) seat.sat[i] = Math.max(seat.sat[i], LAP.held * up);
       }
     }
-    frame.floor = (floor ?? f.root.matrixWorld.elements[13] + snow) + 0.012;
     frame.time = time;
     frame.striking = striking;
     wind[0] = sheltered ? 0 : 0.5 * Math.sin(1.1 * time) + 0.22 * Math.sin(2.7 * time + 1);

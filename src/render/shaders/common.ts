@@ -58,7 +58,15 @@ float paneLight(int i, vec3 p) {
 }
 `;
 export const LAMPS_GLSL = /* glsl */ `
+#ifdef FILM
+uniform vec3 uFilmBeams; // 1: that one of its three lamps with shadows lights nothing beside its map
+// The share of it that comes here: found before anything was lit, and soft (shaders/filmLit.ts); what is only seen in something smooth has no beam on it.
+float lampShadowOf(int k, vec3 wp, vec3 n) {
+  return uDepthOnly < -0.5 && uFilmBeams[k] > 0.5 ? 0.0 : filmLit[k];
+}
+#else
 ${LAMP_SHADOW_GLSL}
+#endif
 ${WINDOW_LIGHT_GLSL}
 uniform vec4 uLampBounds;
 bool outsideLamps(vec3 p) {
@@ -136,15 +144,22 @@ void lampShades(vec3 p, vec3 n) {
     vec4 l = uLamps[i];
     float slot = uLampSlot[i];
     float d = length(l.xyz - p);
+#ifdef FILM
+    lampShade[i] = !away && slot > -0.5 && l.w > 0.0 && d < l.w ? lampShadowOf(int(slot + 0.5), p, n) : mix(1.0, filmOpen, 0.7); // (a lamp with no map: a corner is dark to it all the same)
+#else
     if (away || slot < -0.5 || l.w <= 0.0 || d >= l.w) continue; // (as lampLightGloss reaches a lamp: in its range)
     float x2 = d * d / (l.w * l.w);
     float win = 1.0 - x2 * x2;
     float most = max(max(uLampColors[i].r, uLampColors[i].g), uLampColors[i].b) * win * win / (1.0 + lampDecay(i) * d * d);
     if (uLampWindows[i].w < -1.5) most *= paneLight(i, p);
     if (most > 0.006) lampShade[i] = lampShadowOf(int(slot + 0.5), p, n); // (2026-12-31: a light too faint to show leaves no shadow that shows, and its map is not asked)
+#endif
   }
 }
 
+#ifdef IN_GLASS
+vec3 glassEdge = vec3(0.0);
+#endif
 vec3 lampMoon = vec3(0.0); // of what lampLightGloss last gave, the moon's part: the realm's grade takes it as it takes the moon's own (shaders/world.ts), where a lamp's colour is kept
 vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, float power, out vec3 streak) { // (nl, nh: the relief's facet, unnormalised for its light and normalised for its streak: shaders/relief.ts; n: the face's own, for the shadow; lampShades(p, n) first)
   vec3 sum = vec3(0.0);
@@ -163,6 +178,12 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     float face = mix(1.0, max(dot(n, dir), 0.0), facing);
 #ifdef FIGURE_LIT
     face = figureShare(nl, dir, vec2(PLAYER_LAMPS)); // (2026-12-23: the investigator, by the way he faces it: shaders/playerShade.ts)
+#ifdef IN_GLASS
+    vec3 even = normalize(mix(n, nl / max(length(nl), 0.001), 0.12)); // (2027-01-02: whoever is in the glass alone is black, and has the edge of him lit and no more: render/film/filmPane.ts; by the way his sleeve goes and hardly by its threads, each of which was a spark)
+    float turned = 1.0 - clamp(dot(even, eye), 0.0, 1.0);
+    face = smoothstep(0.0, 0.5, dot(even, dir)) * (0.05 + 1.15 * turned * turned * turned);
+    glassEdge += uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * lampShade[i] * smoothstep(-0.15, 0.45, dot(even, dir)) * pow(turned, 3.3) * 0.115; // (of wool it is the nap that shines so, however dark the cloth)
+#endif
 #else
     face *= turnedShare(n, nl, dir, 1.0 / max(face, 0.001)); // (2026-12-21, the review: the relief's facet, bounded; the turned normal in the facing alone let a joint's wall take more than a wall facing the lamp)
 #endif
@@ -170,7 +191,14 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     vec3 c = uLampColors[i] * steppedLamp(i, win * win / (1.0 + lampDecay(i) * d * d) * sh) * paneLight(i, p);
     sum += c * face;
     if (uLampWindows[i].w < 0.0) lampMoon += c * face;
+#ifdef FILM
+    streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power) * smoothstep(0.0, 0.35, dot(n, dir)); // (what is lit from behind has no highlight along its edge: it was a row of white dots there)
+#ifdef THIN
+    sum += uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * max(-dot(n, dir), 0.0) * mix(1.0, filmOpen, 0.7) * vec3(0.3, 0.22, 0.13); // (2027-01-02: a sheet of paper with the lamp behind it lets some of it through: it went black)
+#endif
+#else
     streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power);
+#endif
   }
   float peak = max(max(sum.r, sum.g), sum.b);
   lampMoon /= 1.0 + 0.55 * peak;

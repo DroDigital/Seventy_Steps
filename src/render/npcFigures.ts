@@ -12,7 +12,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { WARE_SHOWN } from '../data/fxTuning';
 import { ACTS, SEATED } from '../data/npcActs';
-import { npcDef, type NpcLook } from '../data/npcs';
+import { npcLook, type NpcLook } from '../data/npcLooks';
+import { npcDef } from '../data/npcs';
 import { SHOPS, WARES, type WareId } from '../data/wares';
 import { bevel, coatForms, coatSkirt, faceForms, fist, foreArm, loft, prism, shin, shoe, thigh, upperArm } from './bodyKit';
 import { jointsOf, skinFigure } from './figureSkin';
@@ -112,7 +113,7 @@ function wareToken(f: Figure, ware: WareId, steel: Rgb, brass: Rgb): THREE.Objec
 
 /** The person `id` as a figure (a plain grey stranger if the id is unknown). */
 export function npcFigure(id: string): Figure {
-  const look: NpcLook = npcDef(id)?.look ?? { coat: 'grey', hat: 'none', hair: 'dark' };
+  const look: NpcLook = npcDef(id)?.look ?? npcLook(id) ?? { coat: 'grey', hat: 'none', hair: 'dark' };
   const asset = npcDef(id)?.figure ?? id;
   const who = WHO[asset] ?? { cut: 'short' as Cut, items: [] as readonly Item[] }; // (the trader at the lamps is built as Morgan)
   const has = (i: Item): boolean => who.items.includes(i);

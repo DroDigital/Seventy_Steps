@@ -82,9 +82,12 @@ export function title(shell: Shell, ready: Promise<unknown>, start: (fresh: bool
   });
 }
 
-/** The dream begun anew from an ending: no menu, only the water, the seventy, and down. */
+/** The dream begun anew from an ending: no menu, only the water, the seventy, and down; and the theme, for the opening that follows is a film played over it (data/filmsIntro.ts), and without it the page would have no sound at all before a key. */
 export function anew(shell: Shell, ready: Promise<unknown>, start: () => void): void {
-  void ready.then(() => theDeep().whole).then(() => after(HOLD)).then(() => sinkInto(shell, start));
+  void ready.then(() => theDeep().whole).then(() => after(HOLD)).then(() => {
+    shell.music = playMenuMusic(shell.engine, shell.settings.volume);
+    sinkInto(shell, start);
+  });
 }
 
 /** Once it is dark, the world is made under the veil, which has it from there. */

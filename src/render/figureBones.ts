@@ -15,7 +15,7 @@ import type { PlacedBlend } from './figureJoints';
 import { madeShares } from './figureSwing';
 import type { FigureSkin } from './figureSkin';
 import { HANGS } from './lanternBulk';
-import { BONE_FLOATS, writeBone } from './figureSkinMath';
+import { BONE_FLOATS, skinInto, writeBone } from './figureSkinMath';
 import { SKIN_HEADER } from './shaders/skin';
 
 const HEADER = SKIN_HEADER * 4; // floats before the first joint
@@ -70,6 +70,22 @@ export function bonesNow(skin: FigureSkin): Float32Array {
   skin.root.updateMatrixWorld(true);
   const out = new Float32Array(skin.names.length * BONE_FLOATS);
   writeBones(skin, out);
+  return out;
+}
+
+/** Where every corner of a form of that skin is, posed as it is: three numbers a corner, in the figure's frame. */
+export function placesNow(skin: FigureSkin, g: THREE.BufferGeometry): Float32Array {
+  const bones = bonesNow(skin);
+  const [at, joint, share] = ['position', 'aSkinIndex', 'aSkinWeight'].map((name) => g.getAttribute(name));
+  const out = new Float32Array(at.count * 3);
+  const [ids, weights] = [[0, 0, 0, 0], [0, 0, 0, 0]];
+  for (let v = 0; v < at.count; v++) {
+    for (let k = 0; k < 4; k++) {
+      ids[k] = joint.getComponent(v, k);
+      weights[k] = share.getComponent(v, k);
+    }
+    skinInto(bones, ids, weights, 0, at.getX(v), at.getY(v), at.getZ(v), out, v * 3);
+  }
   return out;
 }
 

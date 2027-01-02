@@ -18,6 +18,7 @@ import { theDeep, type Deep, type Journey } from './deep';
 import { reducedMotion } from './menuFx';
 import { createVeilWords, type VeilWords } from './veilWords';
 
+type Two = readonly [number, number];
 /** The light a gate's journey falls in (0..1 a channel): the realm beyond's. */
 export type Light = readonly [number, number, number];
 
@@ -42,10 +43,12 @@ export interface Veil {
   lift(): Promise<void>;
   /** Nothing came of the journey: the world comes together again the way it went, from however little of it stands; resolves once it is whole. */
   back(): Promise<void>;
-  /** Nothing stands from now on (a world that is only being made), or it is said where that is. */
-  darken(words?: string): void;
+  /** Nothing stands from now on (a world that is only being made), or it is said where that is. `behind`: what a scene has laid over the page (a film's last light) lies over the water, and goes from over it by itself. */
+  darken(words?: string, behind?: boolean): void;
   /** Something else hides it by now, and will until it is asked for again (a new game's opening): nothing of it is drawn. */
   hidden(): void;
+  /** Something else than the world comes up out of it (that opening, as a film): the seventy go back into their flame, that goes to where a light burns in the first picture (shares of it, from its top left), and in so many `seconds` nothing of the water is left. */
+  gives(light: Two, seconds: number): void;
   /** Every one of the seventy stands, once the other place is made: what the water shows has come to its end (waited for, but not for ever). */
   settled(): Promise<unknown>;
   /** So much of the other place is made (0..1): it never draws back until the next cover. */
@@ -115,6 +118,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
   let next: (() => void) | null = null; // a journey begun while the world was still coming together
   let settle = (): void => undefined;
   let fill = 0;
+  let given: ReturnType<typeof setTimeout> | undefined; // it has given way to something else, and is hidden once this runs out
 
   const go = (to: typeof state): void => {
     [state, at, gone, frames] = [to, 0, false, 0];
@@ -328,7 +332,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       turnsBack();
       return whole;
     },
-    darken(name = '') {
+    darken(name = '', behind = false) {
       if (state !== 'shut') fill = 0;
       done();
       next = null;
@@ -336,8 +340,10 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       show(NOTHING);
       [gate, lull] = [null, 0];
       how = goesAs = { way: 'title' };
-      if (!deep().awake) {
-        deep().begin({ way: 'title', eye: [0, 0], flame: [0.5, 0.5], stress: 0, down: true }, true);
+      if (!deep().awake || given !== undefined) {
+        clearTimeout(given);
+        given = undefined;
+        deep().begin({ way: 'title', eye: [0, 0], flame: [0.5, 0.5], stress: 0, down: true }, behind ? 'behind' : true);
         deep().shut();
         deep().kindle(fill);
       }
@@ -345,6 +351,15 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       words.come();
     },
     hidden: () => deep().rest(),
+    gives(light, seconds) {
+      words.go();
+      deep().lift(light);
+      clearTimeout(given);
+      given = setTimeout(() => {
+        given = undefined;
+        deep().rest();
+      }, seconds * 1000);
+    },
     settled: () => Promise.race([deep().again(), wait(PATIENCE)]),
     progress(share) {
       fill = Math.max(fill, Math.min(1, share));

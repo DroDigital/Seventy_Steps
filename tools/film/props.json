@@ -1,0 +1,8 @@
+{
+  "clock": { "from": "vintage_grandfather_clock_01", "size": 2048, "colour": 4096, "keep": 96, "parts": { "hour": ["HourHand"], "minute": ["MinuteHand"], "": [""] }, "about": { "hour": [0, 1.7319388, 0.1255319], "minute": [0, 1.7319388, 0.1255319] } },
+  "volumes": { "from": "book_encyclopedia_set_01", "size": 1024 },
+  "bust": { "from": "marble_bust_01", "size": 1024 },
+  "suitcase": { "from": "vintage_suitcase", "size": 1024, "parts": { "one": ["suitcase_01"], "two": ["suitcase_02"] }, "about": { "one": [0.4585, 0, 0], "two": [-0.4559, 0, 0] } },
+  "painting": { "from": "fancy_picture_frame_01", "size": 512 },
+  "microscope": { "from": "vintage_microscope", "size": 1024 }
+}

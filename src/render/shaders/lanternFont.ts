@@ -147,7 +147,7 @@ void main() {
   // Its face, looked down on: a dark mirror of the lid, with what comes past the burner lying on it; and the bright line it draws round the glass, near and far.
   if (meets > 0.0) {
     vec3 at = vAt + ray * meets;
-    float skim = pow(1.0 - abs(dot(ray, up)), 3.0);
+    float skim = pow(max(1.0 - abs(dot(ray, up)), 0.0), 3.0);
     float rim = smoothstep(uBowl.z - 0.0022 - pixel, uBowl.z - 0.0004, length(at.xz));
     float glare = 0.0009 / (0.0009 + dot(at.xz, at.xz));
     warmCol += uFire * ${f(F.skin)} * (glare * (0.10 + 0.5 * skim) + rim * (0.35 * self + 0.12)) * (s0 > 0.0 ? 1.0 : 0.4);

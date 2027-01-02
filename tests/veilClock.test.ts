@@ -620,6 +620,50 @@ describe('a world that is only being made', () => {
     expect(deep.kindle).toHaveBeenLastCalledWith(0.7);
   });
 
+  it('hands its lights over to the first picture of an opening, and is gone when that has come up out of them (2027-01-01)', () => {
+    vi.useFakeTimers();
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    try {
+      const { veil, told, deep } = scene();
+      deep.awake = true;
+      veil.darken();
+      told.length = 0;
+      veil.gives([0.3, 0.2], 1.2);
+      expect(told).toEqual(['go', 'lift']);
+      expect(deep.lift).toHaveBeenCalledWith([0.3, 0.2]);
+      vi.advanceTimersByTime(1100);
+      expect(deep.awake).toBe(true); // (the film's picture is not whole yet)
+      vi.advanceTimersByTime(200);
+      expect(deep.awake).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('comes again under the last picture of an opening, and one that was passed at once does not take it away (2027-01-01)', () => {
+    vi.useFakeTimers();
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    try {
+      const { veil, told, deep } = scene();
+      deep.awake = true;
+      veil.darken();
+      veil.progress(0.5);
+      veil.gives([0.3, 0.2], 1.2);
+      vi.advanceTimersByTime(300);
+      told.length = 0;
+      veil.darken('', true); // (passed while it was still coming up)
+      expect(deep.begin.mock.calls.at(-1)).toEqual([expect.objectContaining({ way: 'title', down: true }), 'behind']);
+      expect(deep.kindle).toHaveBeenLastCalledWith(0.5);
+      vi.advanceTimersByTime(5000);
+      expect(deep.awake).toBe(true);
+      expect(told).not.toContain('rest');
+      veil.darken(); // (and nothing of it is begun twice)
+      expect(told.filter((t) => t.startsWith('begin'))).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('opens as every other does', () => {
     const { veil, stand, told } = scene();
     veil.darken('THE QUAD');

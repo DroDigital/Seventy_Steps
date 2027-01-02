@@ -8,6 +8,9 @@
  *   - every recorded sound (public/audio) but the motor car's and those of the arms it has not (FULL_SOUNDS), and the burning of an oil it has not: the sample sets name them whole, and none of them is the story's; of the
  *     effects that were once made in code (public/audio/made) only those of what it has (`hasEffect`); of the
  *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives', and of the places' (public/audio/places) only its own;
+ *     of the films' (public/audio/film) only the opening's (OPENING_SCENES);
+ *   - what the opening's film is made of (public/film): its materials, its things and people and how they move, its painted views, and how its people's cloth falls
+ *     (public/film/laid: none of the endings');
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
@@ -22,7 +25,7 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { KEEP } from '../../src/data/demoContent.ts';
+import { KEEP, OPENING_CAST, OPENING_SCENES } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { OFFERED_MOUNT_IDS } from '../../src/data/mounts.ts';
 import { LIFE_MODELS } from '../../src/data/lifeModels.ts';
@@ -115,6 +118,9 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const files = [
     ...FONTS,
     ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    ...['film', 'film/props', 'film/views'].flatMap((dir) => listed(join(pub, dir), /\.(jpg|webp|bin|txt)$/).map((f) => `${dir}/${f}`)), // (what the opening's film is made of: its materials, its things and people, how they move, and the licence of each)
+    ...figureAssets(root, true).flatMap((id) => [`film/people/${id}.s7m`, `film/people/${id}.jpg`, `film/people/${id}.tones.bin`]).filter((f) => existsSync(join(pub, f))),
+    ...['nets', ...OPENING_SCENES].map((id) => `film/laid/${id}.bin`), // (how the cloth of the opening's people falls)
     ...MOUNTS,
     LANTERN,
     ...EYES,
@@ -128,6 +134,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...listed(join(pub, 'audio', 'foes'), /^[a-z_]+$/).filter(hasVoice).flatMap((who) => listed(join(pub, 'audio', 'foes', who), /\.mp3$/).map((f) => `audio/foes/${who}/${f}`)),
     ...listed(join(pub, 'audio', 'places'), /^[a-z_]+$/).filter(hasPlaceSound).flatMap((who) => listed(join(pub, 'audio', 'places', who), /\.mp3$/).map((f) => `audio/places/${who}/${f}`)),
     ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f) && oilKept(f.slice(0, -4))).map((f) => `audio/amb/${f}`),
+    ...OPENING_SCENES.map((id) => `audio/film/${id}.mp3`),
     ...voiceIndex.map((clip) => `voice/${clip}.mp3`),
     'voice/index.json',
     ...new Set(listed(join(pub, 'far'), /\.s7f$/).filter((f) => FAR_KEPT.has(f.slice(0, -4))).flatMap((f) => [`far/${f}`, ...pictureOf(join(pub, 'far', f))])), // (what stands at the horizon and goes upon the sea of the realms it keeps: docs/HORIZON.md)
@@ -147,7 +154,7 @@ export function sourceOf(root: string, file: string): string {
 /** Baked figure bodies present for this edition. The Trader always uses Morgan. */
 export function figureAssets(root: string, demo: boolean): string[] {
   const cast = JSON.parse(readFileSync(join(root, 'tools/people/sources.json'), 'utf8')).cast;
-  const ids = demo ? ['investigator', ...KEEP.npcs] : Object.keys(cast);
+  const ids = demo ? ['investigator', ...KEEP.npcs, ...OPENING_CAST] : Object.keys(cast);
   const missing = ids.filter(id => !existsSync(join(root, 'public/people', id + '.s7m')));
   if (missing.length) throw new Error('Missing character models in public/people for ' + missing.join(', '));
   return ids.sort();

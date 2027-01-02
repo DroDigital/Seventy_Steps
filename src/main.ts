@@ -16,6 +16,7 @@ import { waterAbout } from './render/reflection';
 import { brightnessGamma, CLOCK, LIGHT, RENDER, SIM, type DifficultyId } from './data/tuning';
 import type { Variant } from './data/registry';
 import { EDITION } from './data/edition';
+import { FILMS } from './data/films';
 import { cameraModeOf } from './data/cameraModes';
 import { setCameraMode } from './systems/camera';
 import { createActorViews } from './render/actorViews';
@@ -135,6 +136,7 @@ import { menuOpen, menuVeils, onMenusClear } from './ui/menuKit';
 import { createPauseMenu } from './ui/pauseMenu';
 import { keepWarm, pauseDossier, pauseFacts } from './ui/pauseLedger';
 import { createDialogue } from './ui/dialogue';
+import { createFilmPlayer, type Shown } from './ui/filmPlayer';
 import { showIntro, type Intro } from './ui/intro';
 import { journalPage } from './ui/journal';
 import { armsPage } from './ui/armsPage';
@@ -199,7 +201,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const { settings, veil } = shell;
   if (!__DEMO__ && import.meta.env.DEV && !opts.arena) (await import('./editor/editorBoot')).bootEdits(); // the world editor's working set, put in force before the world is laid (round 110; never in a release)
   if (!veil.covered) veil.darken(); // the world is made out of sight
-  const made = (share: number): Promise<void> => (veil.progress(share), nextFrame());
+  const ours = opts.intro && !opts.arena ? 0.5 : 1; // the share of the seventy lights that come as the world is made: a new game's opening has the rest (ui/filmPlayer.ts)
+  const made = (share: number): Promise<void> => (veil.progress(share * ours), nextFrame());
   const state: FxState = { sanity: 100, cap: settings.fxCap, anomalyProximity: 0, enabled: allEffectsOn() };
   const stage = opts.arena ? undefined : shell.stage; // set up before the menu, where there was one (render/stage.ts)
   let pipeline: Pipeline;
@@ -249,15 +252,32 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     shell.music = undefined;
     if (opts.intro) director.wake(); // a new game: the investigator wakes in the dream (round 20)
   };
-  const journeys = createJourneys(game, veil, () => {
+  let toOpen = ours < 1; // the opening is still to be shown: on the way into a new game, and on no later journey
+  let cards: Intro | null = null; // the opening's cards, read where its film cannot be drawn
+  /** A new game's opening (2026-12-25: a film; 2026-12-31: up out of the water we have sunk into from the title, and down into it again), while nothing of the world is shown. */
+  const opening = async (): Promise<void> => {
+    toOpen = false;
+    const shown = await films.play(FILMS.intro, {
+      made: (share) => veil.progress(ours + (1 - ours) * share),
+      settled: veil.settled,
+      gives: veil.gives,
+      takes: () => veil.darken('', true),
+    });
+    if (shown === 'failed') await new Promise<void>((done) => (cards = showIntro(done, shell.engine, veil.hidden, veil.darken)));
+    veil.progress(1);
+    await veil.settled();
+    capture();
+  };
+  const journeys = createJourneys(game, veil, async () => {
     const p = game.ecs.c.transform.get(game.player.id)!.pos;
     world?.ensureNear(p.x, p.z);
     reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
-    return skyline.ready(realmAt(p.x, p.z)?.id ?? '', 4).then(nextFrame).then(() => pipeline.warm(scene, camera)).then(nextFrame); // (the far land stands there when the veil lifts, and the card has it)
+    await skyline.ready(realmAt(p.x, p.z)?.id ?? '', 4).then(nextFrame); // (the far land stands there when the veil lifts, and the card has it)
+    await pipeline.warm(scene, camera).then(nextFrame);
+    if (toOpen) await opening();
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
-  const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.hidden, veil.darken) : null; // the world is made behind it
-  if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
+  journeys.arrive(reveal, ours); // names where the investigator wakes while the world is made
   await made(0.1);
   const lights = stage?.lights ?? createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
   const world = opts.arena ? null : stage?.world ?? createWorldScene(lights);
@@ -303,7 +323,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const gobbets = createGobbets(scene, game, physics, marks);
   const blood = createBlood(game, particles, marks, gobbets);
   const his = bloodOfHim(game, blood);
-  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood, physics); // and a blade's cut
+  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress((0.1 + 0.4 * p) * ours)), createGore(game, blood), blood, physics); // and a blade's cut
   const stains = createStains(game, blood, views.figures);
   const bloodSteps = createBloodSteps(game, marks);
   const fights = createFightViews(scene, game, particles, lights);
@@ -326,7 +346,14 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const echoFx = createEchoFx(game, particles, audio); // round 20: a slain foe's Echoes leave the body and are drawn into the investigator
   const lootTake = createLootTake(scene, game, { particles, audio }); // 2026-12-10: a find taken up lifts, turns and is drawn in
   const cinema = createCinema(game, createCinemaUi(), audio, particles, { enabled: () => true, rise: views.rise, figure: creatures.figure }); // round 20: wake, arrivals, falls, endings
-  const director = createDirector(game, cinema, (id) => ending.show(id));
+  const films = createFilmPlayer({ pipeline, engine: shell.engine, theme: () => shell.music, calm: () => settings.reducedMotion > 0.5 });
+  game.events.on('Ending', ({ id }) => FILMS[id] && films.bring(FILMS[id])); // (its film's files come while its scene plays)
+  const director = createDirector(game, cinema, (id) => { // an ending's scene is over: its closing words, filmed, and then its card
+    const film = FILMS[id];
+    const close = (told?: Shown): void => (ending.show(id, told === 'seen'), films.lift());
+    if (film) void films.play(film).then(close);
+    else close();
+  });
   const demoEnd = game.demo ? createDemoEnd(game, () => cinema.active || journeys.busy) : null; // round 56: the demo's end, once Keziah Mason has fallen
   const signs = createSignViews(scene, game, particles, lights);
   const signCallMarks = createSignCallViews(scene, game); // what a sign is worth resting at for now (systems/signCalls.ts)
@@ -380,7 +407,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const input = createInput(canvas, () => !menuOpen());
   const dialogue = createDialogue(game);
   const shop = createShopMenu(game);
-  const finds = opts.arena ? null : createFindCard(game, () => dialogue.open || ending.open || !!intro?.open || !!demoEnd?.open || cinema.active || journeys.busy); // round 60: a weapon or a relic found says so, and what to do with it
+  const finds = opts.arena ? null : createFindCard(game, () => dialogue.open || ending.open || films.open || !!cards?.open || !!demoEnd?.open || cinema.active || journeys.busy); // round 60: a weapon or a relic found says so, and what to do with it
   const rise = opts.arena ? null : createRiseMenu(game); // where to rise, when a lit candle reaches a fall (round 45)
   const painter = createMapPainter(game);
   const hud = createHud(game, painter, echoFx.pending, () => true, { held: () => veil.active || cinema.active || journeys.busy, quiet: () => true, northUp: () => settings.minimap > 0.5, tips: () => settings.controlTips > 0.5, said: () => veil.says }); // round 80: the cards wait for the veil; the quiet walk
@@ -409,7 +436,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
   if (debug) Object.assign(window, { coop });
-  if (debug) Object.assign(window, { journeys, veil, game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, physics, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
+  if (debug) Object.assign(window, { journeys, veil, game, world, audio: shell.engine, life, cinema, films, pipeline, sky, scene, camera, settings, look, mist, creatures, physics, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
@@ -429,7 +456,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   resize();
   addEventListener('resize', resize);
 
-  const extras = createExtras(game, shell, store, opts, () => input.describe()); // the frame meter (with what the input hears), the first launch's picture, the benchmark, the trailer (round 46)
+  const extras = createExtras(game, shell, store, opts, () => input.describe(), () => films.open || !!cards?.open); // the frame meter (with what the input hears), the first launch's picture, the benchmark, the trailer (round 46)
   let simTime = 0;
   const labHold = { on: false }; // the effects lab (?debug, ui/fxLab.ts) holds the world still and steps it by hand
   installFxLab(game, camera, { hold: labHold, particles, scene, parts: (id) => creatures.models.capsules(id), pass: (n) => void (simTime += n / SIM.hz), step(n) { for (let i = 0; i < n; i++) { simTime += 1 / SIM.hz; stepGame(game, emptyInput()); } } });
@@ -466,7 +493,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         finds?.update();
         if (menu?.open || shop.open || dialogue.open || pause.open || map.open || finds?.open) heldAt = performance.now();
         else if (performance.now() - heldAt < INTERACT_GRACE_MS) frame.pressed.interact = false; // E mashed through a talk does not rest at the sign behind it (round 17)
-        const through = pause.open || map.open || finds?.open || dialogue.reading || intro?.open || demoEnd?.open ? null : journeys.before(frame); // (the demo's end card holds the world still, as the pause does)
+        const through = pause.open || map.open || finds?.open || dialogue.reading || films.open || cards?.open || demoEnd?.open ? null : journeys.before(frame); // (the demo's end card holds the world still, as the pause does)
         if (!through || labHold.on) return; // the world stands still
         simTime += dt;
         if (!cinema.step(dt)) return; // a cutscene: the world stands still, or takes only some of its steps
@@ -476,7 +503,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
       },
       render(blend) {
         const free = flight.active || !!editor?.active; // a camera of its own: the free flight's, or the world editor's
-        const still = developerConsole.open || free || pause.open || map.open || !!finds?.open || dialogue.reading || !!intro?.open || !!demoEnd?.open || journeys.still || labHold.on;
+        const still = developerConsole.open || free || pause.open || map.open || !!finds?.open || dialogue.reading || films.open || !!cards?.open || !!demoEnd?.open || journeys.still || labHold.on;
         const alpha = still || cinema.frozen ? 1 : cinema.alpha(blend);
         const time = simTime + (cinema.frozen && !still ? blend : alpha) / SIM.hz; // (a cutscene that stands the world still still runs its clocks smoothly: the rise and the sway)
         extras.tick();
@@ -490,6 +517,13 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (lowRes !== state.enabled.pixelate || scale !== settings.resolution || pipeline.dpr !== (devicePixelRatio || 1)) {
           [lowRes, scale] = [state.enabled.pixelate, settings.resolution];
           resize(); // (and when the window has moved to a screen of another pixel ratio, which need not fire a resize)
+        }
+        if (films.open) { // nothing of the world is drawn under a film
+          if (spawned && heldFx) audio.update(heldFx, time, camera, true, false, nearLens(camera, game));
+          hud.hide(true);
+          coopHud.update(camera, true);
+          films.draw();
+          return;
         }
         const wall = performance.now();
         const softer = Math.min(1, Math.max(0, softness + ((menuVeils() && !veil.active ? 1 : -1) * (wall - softAt)) / SOFTEN_MS));

@@ -3,7 +3,8 @@
  * fade to a colour and back, a line said low on the screen, a horror's name with a line beneath it,
  * and the small hint that a key skips it. All of it sits under the menus (z 5, the pause menu's 6
  * above), and none of it takes a click. The scene's timing is cinema.ts's; each call here starts a
- * transition of the browser's own.
+ * transition of the browser's own. A light that the screen has gone to may draw together again into
+ * one point of it, what is behind it by then seen about it (2026-12-31: the moon that the opening ends in becomes the flame that the world comes out of).
  */
 
 import { CAPTION_BAND, captionSize } from './captions';
@@ -25,13 +26,19 @@ const BAR = 11.5; // % of the screen's height, each
 const RISE = 1300; // ms a horror's name takes to come...
 const GO = 1000; // ...and any words to go, once they have been up their time
 const CUT = 280; // ms, and when they are cut short
+const PART = 500; // ms a part of a sentence takes to come after the rest
+/** A light that draws together: how large it is against the screen's longer side as it begins and as it ends, and ms that it burns on then, and takes to go out. */
+const GATHERS = { from: 5.4, to: 0.03, stays: 140, goes: 420 } as const;
 
 export interface CinemaUi {
   /** The bars slide in (or out) over `seconds`. */
   bars(on: boolean, seconds?: number): void;
   /** The screen goes to `tint` (or, for clear, lifts) over `seconds`; a `seconds` of 0 is at once. */
   fade(tint: Tint, seconds: number): void;
-  caption(text: string, hold: number): void;
+  /** The light that it has gone to draws together over `seconds` into a point at `at` (shares of the screen, from its top left), burns there a moment, and is out. */
+  gather?(at: readonly [number, number], seconds: number): void;
+  /** Words at the foot of the picture for `hold` seconds; of `parts` of them, each comes its own time after the first. */
+  caption(text: string, hold: number, parts?: readonly { text: string; at: number }[]): void;
   /** Pause or resume the current caption while an action holds the scene. */
   holdCaption?(on: boolean): void;
   title(name: string, line: string | undefined, hold: number): void;
@@ -60,7 +67,7 @@ export function createCinemaUi(): CinemaUi {
   const veil = div('position:absolute;inset:0;background:#000;opacity:0', root);
   const bar = (edge: 'top' | 'bottom'): HTMLDivElement => div(`position:absolute;left:0;right:0;${edge}:0;height:${BAR}%;background:#000;transform:translateY(${edge === 'top' ? '-100%' : '100%'})`, root);
   const [top, bottom] = [bar('top'), bar('bottom')];
-  const caption = div(`position:absolute;left:0;right:0;bottom:${BAR / 2}%;transform:translateY(50%);text-align:center;font:italic ${captionSize(22, true)}/1.5 ${PERIOD};letter-spacing:.06em;color:${BONE};text-shadow:0 0 10px #000,0 0 3px #000;opacity:0;padding:0 8vw`, root);
+  const caption = div(`position:absolute;left:0;right:0;bottom:${BAR / 2}%;transform:translateY(50%);text-align:center;font:italic ${captionSize(22, true)}/1.5 ${PERIOD};letter-spacing:.06em;color:${BONE};text-shadow:0 0 10px #000,0 0 3px #000;opacity:0;padding:0 8vw;text-wrap:balance`, root); // (of two lines neither is a word left over)
   const card = div(`position:absolute;left:0;right:0;bottom:${BAR + 3}%;display:flex;justify-content:center;text-align:center;opacity:0;padding:calc(14px * var(--ui, 1)) 0`, root);
   const words = div('position:relative;flex:none', card);
   const shade = softShade(words, 'calc(280px * var(--ui, 1))', 'calc(110px * var(--ui, 1))', 0.5);
@@ -98,6 +105,7 @@ export function createCinemaUi(): CinemaUi {
   const slide = (node: HTMLElement, edge: 'top' | 'bottom', on: boolean, seconds: number): void => {
     const [out, at] = [edge === 'top' ? '-100%' : '100%', 'translateY(0)'];
     const now = getComputedStyle(node).transform;
+    node.getAnimations().forEach((a) => a.cancel()); // (one that was still on its way in would show again once this one is over, and leave its bar there)
     to(node, [{ transform: now === 'none' ? (on ? `translateY(${out})` : at) : now }, { transform: on ? at : `translateY(${out})` }], seconds * 1000, 'ease-in-out');
   };
 
@@ -113,23 +121,52 @@ export function createCinemaUi(): CinemaUi {
     },
     fade(tint, seconds) {
       root.style.display = 'block';
-      const from = Number(getComputedStyle(veil).opacity) || 0;
+      const now = getComputedStyle(veil);
+      const [from, was] = [Number(now.opacity) || 0, now.backgroundColor];
       veilAnim?.cancel();
-      veil.style.opacity = String(from);
-      if (tint !== 'clear') veil.style.background = COLOURS[tint];
-      const goal = tint === 'clear' ? 0 : 1;
-      if (seconds <= 0.02) veil.style.opacity = String(goal);
-      else veilAnim = to(veil, [{ opacity: from }, { opacity: goal }], seconds * 1000, tint === 'clear' ? 'ease-out' : 'ease-in');
+      const [goal, colour] = tint === 'clear' ? [0, was] : [1, COLOURS[tint]];
+      const first = { opacity: String(from), backgroundColor: from > 0 ? was : colour }; // (from one colour to another it goes through what lies between them)
+      const last = { opacity: String(goal), backgroundColor: colour };
+      Object.assign(veil.style, seconds <= 0.02 ? last : first);
+      if (seconds > 0.02) veilAnim = to(veil, [first, last], seconds * 1000, tint === 'clear' ? 'ease-out' : 'ease-in');
     },
-    caption(text, hold) {
-      const words = document.createElement('span'); // (the band, where asked for, follows each wrapped line)
-      words.style.cssText = CAPTION_BAND;
-      words.textContent = text;
-      caption.replaceChildren(words);
+    gather([x, y], seconds) {
+      const all = seconds * 1000 + GATHERS.stays + GATHERS.goes;
+      const sphere = (light: string): HTMLDivElement => div(`position:absolute;left:${x * 100}%;top:${y * 100}%;width:100vmax;height:100vmax;margin:-50vmax 0 0 -50vmax;border-radius:50%;background:radial-gradient(closest-side,${light})`, root);
+      const seen = getComputedStyle(veil).backgroundColor;
+      // (as far off by every moment as it is by the one before, times as much: so a thing goes from us that goes at one pace. Its light warms on the way, from the moon's to a flame's.)
+      const steps = Array.from({ length: 25 }, (_, i) => i / 24);
+      const gone = steps.map((k) => ({ transform: `scale(${GATHERS.from * (GATHERS.to / GATHERS.from) ** (k * k * (3 - 2 * k))})`, offset: (k * seconds * 1000) / all }));
+      const last = gone[gone.length - 1];
+      const moon = sphere(`${seen} 0,${seen} 34%,rgb(196 184 255/.55) 47%,rgb(106 61 200/.22) 66%,transparent`);
+      const flame = sphere('#fff3d6 0,#ffd28a 22%,rgb(255 168 74/.5) 42%,rgb(150 70 160/.18) 68%,transparent');
+      const [to, out] = [{ duration: all, fill: 'forwards' } as const, GATHERS.goes / all];
+      moon.animate(gone.concat({ ...last, offset: 1 }), to);
+      flame.animate(gone.concat({ ...last, offset: 1 }), to);
+      moon.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 * (1 - out) }, { opacity: 0, offset: 0.92 * (1 - out) }, { opacity: 0 }], to);
+      flame.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 * (1 - out) }, { opacity: 1, offset: 0.86 * (1 - out) }, { opacity: 1, offset: 1 - out }, { opacity: 0 }], to).onfinish = () => [moon, flame].forEach((light) => light.remove());
+      veilAnim?.cancel();
+      veilAnim = undefined;
+      veil.style.opacity = '0'; // (the sphere of it covers the screen as it begins)
+    },
+    caption(text, hold, parts = [{ text, at: 0 }]) {
+      caption.replaceChildren(...parts.map((part, i) => {
+        const words = document.createElement('span'); // (the band, where asked for, follows each wrapped line)
+        words.style.cssText = CAPTION_BAND;
+        if (i) words.style.paddingLeft = '0'; // (they stand as one sentence, and where it breaks does not change as the rest of it comes)
+        if (i < parts.length - 1) words.style.paddingRight = '0';
+        words.textContent = i ? ` ${part.text}` : part.text;
+        if (part.at > 0) words.animate([{ opacity: 0 }, { opacity: 1 }], { duration: PART, delay: part.at * 1000, easing: 'ease-in-out', fill: 'both' });
+        return words;
+      }));
       shown(caption, hold, 900);
     },
     holdCaption(on) {
-      caption.getAnimations().forEach((a) => (on ? a.pause() : a.play()));
+      for (const a of caption.getAnimations({ subtree: true })) {
+        if (a.playState === 'finished') continue; // (one that is over would begin anew)
+        if (on) a.pause();
+        else a.play();
+      }
     },
     title(text, under, hold) {
       name.textContent = text;

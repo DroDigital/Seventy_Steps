@@ -70,6 +70,11 @@ export interface Pipeline {
   soften(share: number): void;
   /** Puts the last picture on the canvas again, the world undrawn (render/heldPicture.ts): only its softening may have changed, and what stands of it. */
   again(): void;
+  /** Shows `picture` in place of the world's from the next `again` on, whatever its size (a film's: render/film/filmPicture.ts), on a canvas of the screen's own pixels; null: the world's. */
+  instead(picture: THREE.WebGLRenderTarget | null): void;
+  /** What such a picture is measured by: the canvas, in its own pixels, and how many times over the world's is drawn (0: as finely as the screen shows). */
+  readonly canvas: THREE.Vector2;
+  readonly scale: number;
   /** The particles' batch, drawn after the world and softened where they meet it (round 113: render/softParticles.ts); none: drawn with the world. */
   softParticles(mesh: THREE.Mesh | undefined): void;
   /** The faces near the eye displaced (2026-12-22: render/displaceField.ts): what the camera sees of them drawn before the world is, for it to light. */
@@ -144,6 +149,9 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   veilsInMist(post.uniforms);
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
+  let other: THREE.WebGLRenderTarget | null = null; // what is shown in place of the world's picture
+  const otherSize = new THREE.Vector2();
+  let asked: Parameters<Pipeline['resize']> = [true]; // the size the game last asked for
 
   const render = (scene: THREE.Scene, camera: THREE.Camera, shadowAt: { x: number; y: number; z: number } | null = null, moon: number | null = 1): void => {
     renderer.info.reset();
@@ -201,7 +209,8 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     show();
   };
   const show = (): void => {
-    present.shows(passage.render(renderer));
+    if (other) present.set(otherSize.set(other.width, other.height), canvasSize, true);
+    present.shows(other ? other.texture : passage.render(renderer));
     renderer.setRenderTarget(null);
     renderer.render(present.scene, present.camera);
   };
@@ -217,7 +226,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     for (const root of roots) use(root);
   };
 
-  return {
+  const self: Pipeline = {
     renderer,
     post,
     shadow,
@@ -236,6 +245,15 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     render,
     soften: present.soften,
     again: show,
+    instead(picture) {
+      other = picture;
+      self.resize(...asked);
+    },
+    canvas: canvasSize,
+    get scale() {
+      const [lowRes, scale = SETTINGS.resolution[3]] = asked;
+      return lowRes ? scale : 0;
+    },
     compile,
     prepare: (o, camera) => renderer.compileAsync(o, camera).then(() => use(o)),
     softParticles(mesh) {
@@ -264,9 +282,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       return { data, width, height };
     },
     shot() {
-      const [width, height] = [picture.width, picture.height];
+      const from = other ?? picture;
+      const { width, height } = from;
       const data = new Uint8Array(width * height * 4);
-      renderer.readRenderTargetPixels(picture, 0, 0, width, height, data);
+      renderer.readRenderTargetPixels(from, 0, 0, width, height, data);
       const image = new ImageData(width, height);
       for (let y = 0; y < height; y++) image.data.set(data.subarray((height - 1 - y) * width * 4, (height - y) * width * 4), y * width * 4); // (its rows come from the bottom)
       const canvas = Object.assign(document.createElement('canvas'), { width, height });
@@ -274,6 +293,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       return canvas;
     },
     resize(lowRes, scale = SETTINGS.resolution[3], even = true) {
+      asked = [lowRes, scale, even];
       const aspect = RENDER.width / RENDER.height;
       const cssW = Math.min(innerWidth, innerHeight * aspect);
       const cssH = cssW / aspect;
@@ -282,7 +302,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       const screenH = Math.max(1, Math.round(cssH * dpr));
       const w = lowRes ? Math.round(RENDER.width * scale) : screenW;
       const h = lowRes ? Math.round(RENDER.height * scale) : screenH;
-      const spread = lowRes && even;
+      const spread = (lowRes && even) || !!other;
       canvasSize.set(spread ? screenW : w, spread ? screenH : h);
       renderer.setSize(canvasSize.x, canvasSize.y, false);
       renderer.domElement.style.width = `${spread ? screenW / dpr : cssW}px`; // spread: one canvas pixel to each of the screen's
@@ -300,4 +320,5 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       present.set(size, canvasSize, spread);
     },
   };
+  return self;
 }

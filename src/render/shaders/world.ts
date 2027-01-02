@@ -1,4 +1,6 @@
+import { CLOTH_VERT } from './cloth';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
+import { FILM_EYES_FORM, FILM_EYES_FRAG, FILM_EYES_HEAD, FILM_EYES_LIGHT } from './wetEyes';
 /**
  * World material GLSL (spec §2): Gouraud vertex lighting (ambient, moon, glow), the player's lantern
  * and the world's nearest lamps per pixel with a smooth falloff, PS1 vertex snapping, affine texture wobble (uv·w passed through,
@@ -21,12 +23,15 @@ import { PARALLAX_GLSL } from './parallax';
 import { RELIEF_GLSL, RELIEF_VIEW_GLSL, RELIEF_VIEW_SPLIT_GLSL } from './relief';
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { PLAYER_SHADE_FRAG } from './playerShade';
+import { SLEEVE_HEM } from './sleeveHem';
 import { SHADOW_GLSL } from './shadow';
 import { SNOW } from '../../data/snowTuning';
 import { SNOW_APPLY_GLSL, SNOW_FRAG, SNOW_GLINT_GLSL } from './snow';
+import { FILM_LOOK_GLSL } from './filmLook';
+import { MOUTH_VERT, SLEEPING_FRAG } from './sleeping';
 import { FORM_FRAG, FORM_VERT } from './formRibbon';
 import { GLOBE_FRAG, GLOBE_ORB, GLOBE_ORB_HEAD } from './globes';
-import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_FRAG_LINED, SKIN_FRAG_TURN, SKIN_VERT } from './skin';
+import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_FRAG_LINED, SKIN_FRAG_TURN, SKIN_HEADER, SKIN_VERT } from './skin';
 import { WHIRL_FRAG } from './whirl';
 import { BEYOND_FRAG, BEYOND_FRAG_GATE, BEYOND_VERT, BEYOND_VERT_LAID } from './beyond';
 import { GLEAM_FRAG, GLEAM_VERT, GLEAM_VERT_LAID } from './gleam';
@@ -48,6 +53,7 @@ import { PUDDLE_DROWNS_GLSL, PUDDLE_FACE_GLSL, PUDDLE_LEVEL_GLSL, RAIN_RINGS_GLS
 import { SHELTER_GLSL } from './shelter';
 import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
+import { FINE_SLOPE, GRAIN_SLOPE } from '../../data/filmMatter';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 import { LANTERN_CAST } from '../../data/lanternLook';
 import { LANTERN_PAINT_GLSL } from './lanternCast';
@@ -228,8 +234,10 @@ varying float vCard; // 2026-12-23: 1 on a crown's leaf cards, which thin out as
 ${GOURAUD_GLSL}
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
+#elif defined(FILM_CLOTH)
+${CLOTH_VERT}
 #endif
-${FIGURE_STAIN_VARY}
+${MOUTH_VERT}${FIGURE_STAIN_VARY}
 #ifdef NEAR_RELIEF
 void main() { // 2026-12-21: a point of the near field's patch, displaced, and carried as its flat face is blown and warped (shaders/displace.ts)
   nearSetup();
@@ -250,6 +258,14 @@ ${FIGURE_STAIN_PLACE}#ifdef CREATURE_MODEL
 #endif
 #elif defined(FIGURE_SKIN)
 ${FIGURE_SKIN_PLACE}
+#ifdef FILM_MOUTH
+  wp.xyz += mat3(modelMatrix) * skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER} + int(aSkinIndex.x + 0.5) * 2, 0), 0), jawDown(position)); // (2027-01-02: somebody who speaks in their sleep: shaders/sleeping.ts)
+#endif
+#elif defined(FILM_CLOTH)
+  vec3 clothAt, wn; // 2026-12-27: a hem, a scarf, a blanket, as a solver laid it (render/film/filmCloth.ts)
+  clothPlace(clothAt, wn);
+  vec4 wp = modelMatrix * vec4(clothAt, 1.0);
+  wn = normalize(mat3(modelMatrix) * wn);
 #elif defined(MOVE)
   vec3 pos = position;
   vec3 nrm = normal;
@@ -259,6 +275,9 @@ ${MOVE_APPLY_GLSL}
 #else
   vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * normal);
+#ifdef FILM_MOUTH
+  wp.xyz += mat3(modelMatrix) * jawDown(position); // (and the beard on it)
+#endif
 #endif
 #if defined(USE_INSTANCING) && defined(WORLD_INSTANCED)
   vLocal = (instanceMatrix * vec4(position, 1.0)).xyz / max(uBodyScale, 0.001); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts; 2026-12-23: a horse's bones, mountKit.ts, which rewrote this text for themselves)
@@ -381,12 +400,22 @@ ${FIGURE_STONE_HEAD}
 ${AILED_FIGURE_HEAD}
 uniform sampler2D uMap;
 uniform sampler2D uMap2;
+#ifdef FINE
+#define uFine uMap2 // (it comes where the ground has its road's texture, as the investigator's form does: shaders/playerShade.ts)
+uniform float uPolish; // how much of a mirror it is, lying level
+uniform float uMetal; // 1: it is metal, and has no colour but that of what it throws back
+uniform samplerCube uAround; // 2026-12-26: what stands about the place that is looked at (render/film/filmAround.ts)
+uniform vec3 uGrain; // 2026-12-26: what it is from a hand's breadth (uMap3: render/film/fine.ts): its tiles to one of the picture's, and how much of its slope and of its light and dark is laid on
+uniform vec3 uAmbient;
+#ifdef INKED
+uniform vec3 uInk; // 2026-12-26: what is written on a sheet as a pen goes (uMap2: render/film/ink.ts): how far along it has come, how long it stays wet, and how much light is in it
+uniform vec3 uInkTone;
+uniform vec3 uInkGlow;
+#endif
+#endif
 uniform sampler2D uMap3;
 uniform sampler2D uMap4;
-uniform float uHasMap4; // 1: uMap4 (the region beside's ground) blends in by vEdge
 uniform sampler2D uMap5;
-uniform float uHasMap5; // 1: uMap5 (its road's) cross-fades with uMap2 by vEdge
-uniform float uPatchFade; // 1: the patches (uMap3) fade out toward the border, where vEdge is a half either side
 uniform float uAffine;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
@@ -410,7 +439,6 @@ uniform float uBomb; // 1: organic ground never repeats (sampleMap)
 uniform vec2 uLaid; // 2026-12-22: what uMap2 and uMap5 are here is no road but a ground laid over this one by vSplat (a beach, a realm across a corner): 1, it never repeats; and how this ground's patches give way to it: below 0 as to a beach, 0 or 1 as uPatchFade does toward a border
 #endif
 uniform vec2 uPatternOffset; // shift in texture repeats that keeps the pattern's joints aligned
-uniform float uHasMap2; // 1: uMap2 blends in by vSplat (roads)
 uniform float uSeaLevel;
 uniform float uWet; // how soaked the ground is, 0..1 (weather.ts; round 34)
 uniform float uDamp; // round 113: how wet a drowned hall's floor stands, 0..1 (render/wetSheen.ts)
@@ -419,11 +447,17 @@ uniform vec3 uSheen; // damp stone's streak: its strength and its tightness; and
 #define uMoonRound uSheen.z
 uniform float uCoatOn; // how much of the realm's coat this material takes: 1 all, less what is walked on, 0 none (render/worldMaterial.ts: what is a prop of stone, wood or cloth)
 uniform vec3 uCoatCol; // round 80: what lies on the stones of the realm (data/coats.ts, render/coat.ts): the matter on what faces up and into the wind...
-uniform vec3 uCoatStain; // ...what a stained surface's colour is multiplied by...
 uniform vec4 uCoatA; // ...how much of what faces up, what faces the wind and what lies below the line it covers; and how much of it there is now (0: none)
+#ifndef FITTED_FIGURE // 2027-01-02: what only ground, walls and stones are asked for; the program of a body in its clothes has the room for what is its own
+uniform float uHasMap2; // 1: uMap2 blends in by vSplat (roads)
+uniform float uHasMap3; uniform vec2 uPatch; // 1: uMap3 is laid over the ground in patches of the land's own noise, from uPatch.x, softly over uPatch.y (round 32: a field is not one ground)
+uniform float uHasMap4; // 1: uMap4 (the region beside's ground) blends in by vEdge
+uniform float uHasMap5; // 1: uMap5 (its road's) cross-fades with uMap2 by vEdge
+uniform float uPatchFade; // 1: the patches (uMap3) fade out toward the border, where vEdge is a half either side
+uniform vec3 uCoatStain; // (the coat, uCoatA) ...what a stained surface's colour is multiplied by...
 uniform vec4 uCoatLine; // ...the stain's line (metres), how it thins above it, how it wanders, how pale the salt on it is
 uniform vec4 uStep[${FOOT_RINGS.slots}]; // round 80: where and when a boot last landed (x, z, the time, its strength): a ring in a puddle (render/bodyPush.ts)
-uniform float uHasMap3; uniform vec2 uPatch; // 1: uMap3 is laid over the ground in patches of the land's own noise, from uPatch.x, softly over uPatch.y (round 32: a field is not one ground)
+#endif
 
 #ifdef NEAR_SHADE
 #define FROM_VERTEX // (2026-12-22: the near field's pixels find these themselves: shaders/displace.ts nearResolve)
@@ -447,9 +481,10 @@ FROM_VERTEX float vEdge;
 FROM_VERTEX float vCard;
 #endif
 uniform vec3 uLightDir;
+${FILM_LOOK_GLSL}
 ${LANTERN_GLSL}
 ${LANTERN_POOL_GLSL}
-${PLAYER_SHADE_FRAG}
+${PLAYER_SHADE_FRAG}${SLEEVE_HEM}
 ${LAMPS_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${NOISE_GLSL}
@@ -575,6 +610,7 @@ vec2 affineUv(vec2 texels) {
 // Rings spreading from where boots have landed, a double ring that thins as it widens and dies in ${FOOT_RINGS.life} s (round 80; 2026-12-31: as the slope of the water's face, which shows them by what it mirrors).
 vec2 footRings(vec2 p) {
   vec2 sum = vec2(0.0);
+#ifndef FITTED_FIGURE
   for (int i = 0; i < ${FOOT_RINGS.slots}; i++) {
     vec4 s = uStep[i];
     float age = uTime - s.z;
@@ -589,6 +625,7 @@ vec2 footRings(vec2 p) {
       sum += to / max(r, 0.001) * s.w * fade * fade * (wave.x + 0.55 * wave.y) * ${PUDDLE.boot.toFixed(3)};
     }
   }
+#endif
   return sum;
 }
 
@@ -622,13 +659,13 @@ ${FILL_VERT}
 ${GOURAUD_GLSL}
 #endif
 ${NEAR_LEFT_GLSL}
-${NEAR_SHADE_GLSL}
+${NEAR_SHADE_GLSL}${SLEEPING_FRAG}
 #if !defined(CREATURE_MODEL) && !defined(FOLIAGE)
 const vec2 PUDDLE_OPEN = vec2(${PUDDLE.open.map((x) => x.toFixed(3)).join(', ')});
 const float PUDDLE_STILL = ${PUDDLE.still.toFixed(5)};
 const vec3 PUDDLE_MIRROR = vec3(${[PUDDLE.mirror.least, PUDDLE.mirror.power, PUDDLE.mirror.sky].map((x) => x.toFixed(3)).join(', ')});
 const vec4 PUDDLE_GLINT = vec4(${[PUDDLE.moon, PUDDLE.lamp, ...PUDDLE.most].map((x) => x.toFixed(3)).join(', ')});
-#if !defined(NEAR_SHADE) && !defined(FIGURE_LIT) // (those have it with the light they reckon themselves)
+#if !defined(NEAR_SHADE) && !defined(FIGURE_LIT) && !defined(FINE) // (those have it with the light they reckon themselves, or with what they mirror)
 uniform vec3 uAmbient;
 #endif
 #ifndef SNOW // (shaders/snow.ts has it)
@@ -641,7 +678,7 @@ const float uRain = 0.0;
 float openSky(vec3 p) { return 1.0; }
 #endif
 ${PUDDLE_LEVEL_GLSL}${RAIN_RINGS_GLSL}${PUDDLE_FACE_GLSL}#endif
-
+${FILM_EYES_HEAD}
 #if defined(NEAR_SHADE) || defined(NEAR_CUT)
 void lit();
 void main() {
@@ -663,6 +700,13 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) 
     float keep = (distance(cameraPosition, vWorld) - uNearFade.x) / (uNearFade.y - uNearFade.x);
     if (keep < 1.0 && keep < bayerAt(gl_FragCoord.xy)) discard;
   }
+#endif
+#ifdef FILM
+  if (uDepthOnly > 0.5) {
+    gl_FragColor = 8.0 * vec4(normalize(vNormal), -1.0); // (which way it faces, for where no depth can tell: shaders/filmShade.ts, FACING_FRAG; what else is drawn has an alpha from nought up)
+    return;
+  }
+  filmLook();
 #endif
   vec2 uv = affineUv(vec2(textureSize(uMap, 0)));
 #if defined(NEAR_SHADE) || defined(NEAR_CUT)
@@ -694,6 +738,21 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) 
   vec3 toLamp = uLanternPos - vWorld;
   float ld = length(toLamp);
   vec3 n = normalize(vNormal);
+#ifdef FILM
+  bool within = !gl_FrontFacing; // (it is seen from its inner side)
+#endif
+#ifdef FIGURE_CLOTH
+  { // 2026-12-27: cloth that was laid in folds is seen from both its sides, and a face that lies across a sharp one looks away from whoever sees it: neither is black
+    vec3 seen = normalize(cameraPosition - vWorld);
+#ifdef FILM
+    if (within && dot(n, seen) > -0.35 && filmRim()) within = false;
+    if (within) n = -n;
+#else
+    if (!gl_FrontFacing) n = -n;
+#endif
+    n = normalize(n + seen * max(0.0, 0.06 - dot(n, seen)));
+  }
+#endif
 ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
   float character = min(uCharacter, 1.0);
   vec3 fn = n; // which way a lit point looks: the face's own way, but the investigator's by the page of his forms (shaders/playerShade.ts)
@@ -703,8 +762,23 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
   fn = mountForm(n, uv, gx, gy, dpx, dpy, sheen);
 #else
   fn = figureForm(n, uv, gx, gy, sheen);
+#ifdef FIGURE_FINE
+  fn = figureFine(fn, uv, gx, gy, dpx, dpy);
 #endif
-  gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
+#ifdef FIGURE_GRAIN
+  vec3 worn = figureGrain(fn, textureGrad(uMap, uv, gx, gy), sheen, dpx, dpy);
+#ifdef SLEEVE_HEMS
+  worn *= sleeveHem(fn, dpx, dpy);
+#endif
+#endif
+#endif
+#if defined(FILM_DREAMS) && defined(FIGURE_EYES)
+  { // (2027-01-02: a closed lid is round, and what is behind it moves: shaders/sleeping.ts)
+    vec2 ax = dFdx(vBind.xy), ay = dFdy(vBind.xy);
+    if (uBlink > 0.75 && vBind.z > 0.015) fn = normalize(fn - reliefGradient(n, ax, ay, dpx, dpy, lidSlope(eyeOf(vBind))));
+  }
+#endif
+${FILM_EYES_FORM}  gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
 #endif
   float falloff = lanternFalloff(ld);
   float lanternVis = 1.0;
@@ -730,6 +804,9 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
   }
   float moonVis = dot(n, uLightDir) > 0.0 || vMoon.r + vMoon.g + vMoon.b > 0.003 ? 1.0 - uShadow.x * (1.0 - moonLit(vWorld, n, max(dot(n, uLightDir), 0.0))) : 0.0; // shared by diffuse light and gloss (2026-12-31: what faces away from a low moon hides it from itself, and its maps are not asked)
+#if defined(FILM) && defined(FIGURE_WOOL)
+  if (within) moonVis *= 0.12; // 2027-01-02: one looks into a fold there, and what closes over it is nearer to it than a shadow is drawn: the moon stood in the crease of a sleeve as white as on a wall
+#endif
   lampShades(vWorld, n); // and the lamps' (shaders/common.ts)
 #ifdef FOLIAGE
   vec3 tex = uBomb < 0.5 && uPatternOffset == vec2(0.0) ? leaf.rgb : sampleMap(uMap, uv, gx, gy, vec4(-1.0, 0.0, 0.0, 0.0), vec2(0.0), slotRel, slotH);
@@ -740,6 +817,13 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
   if (vBody.z != 0.0) deathSet(tex4, vRest, floor(uv * vec2(textureSize(uMap, 0))), vBody.z, uBodyScale); // dying: some set into stone (shaders/deathModel.ts deathSet)
   vec3 tex = tex4.rgb;
+#elif defined(FINE) || defined(FINE_PAGE)
+  vec3 tex = textureGrad(uMap, uv, gx, gy).rgb; // 2026-12-25: a film's own fine pictures (render/film/fine.ts), smooth between their texels
+#elif defined(FILM) && defined(FITTED_FIGURE)
+  vec3 tex = filmPaint(uv, gx, gy);
+#ifdef FIGURE_GRAIN
+  tex *= worn;
+#endif
 #elif defined(SNOW_ALONE)
   vec3 tex = texelAt(uMap, uv, gx, gy).rgb; // 2026-12-23: all of it is snow, whatever is laid over what: one look, and none of the relief's work or of its layers' meetings (they are not in this shader at all)
 #else
@@ -761,9 +845,17 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #ifdef FIGURE_LIT
   tex = plainMetal(tex);
 #endif
-#ifdef PLAYER_EYES
+#ifdef EYES_MADE
+  ${FILM_EYES_FRAG}
+#elif defined(PLAYER_EYES)
   ${PLAYER_EYES_FRAG}
 #elif defined(FIGURE_EYES)
+#ifdef FILM_DREAMS
+  if (uBlink > 0.0 && vBind.z > 0.015) tex = lidPaint(tex, eyeOf(vBind)); // (2027-01-02: shaders/sleeping.ts)
+#ifdef FILM_MOUTH
+  tex *= 1.0 - 0.93 * lipsApart(vBind);
+#endif
+#else
   if (uBlink > 0.0 && vBind.z > 0.015) {
     vec2 eye = vBind.x < 0.0 ? uEyes.xy : uEyes.zw;
     vec2 lid = (vBind.xy - eye) / vec2(0.022, 0.009);
@@ -772,11 +864,12 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
     tex = mix(tex, mix(tex, vec3(0.46, 0.30, 0.22), 0.75) * (0.50 + 0.50 * crease), cover);
   }
 #endif
+#endif
 ${FIGURE_STAIN_FRAG}
 ${FIGURE_WOUNDS_FRAG}
 ${FIGURE_STONE_FRAG}
   float shift = glossShift(tex, uGlossVariation[0]);
-#ifdef CREATURE_MODEL
+#if defined(CREATURE_MODEL) || defined(FINE) || defined(FITTED_FIGURE)
   float rut = 0.0;
 #elif defined(SNOW_ALONE)
   float rut = 0.0;
@@ -971,6 +1064,42 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     nh = normalize(nl);
   }
 #endif
+#ifdef FINE
+#ifdef SHEET
+  vec4 fine = vec4(0.502, 0.502, 0.5, 0.0); // (a picture on a sheet: render/film/paper.ts)
+#else
+  vec4 fine = textureGrad(uFine, uv, gx, gy); // the slope of its surface along u and v, and how glossy it is there
+#endif
+  vec2 bent = (fine.xy * 2.0 - 1.004) * ${FINE_SLOPE.toFixed(3)};
+#ifdef FINE_BENT
+  bent *= FINE_BENT;
+#endif
+  if (uGrain.x > 0.0) { // (twice, at two sizes, so that it is not seen to come round again)
+    vec3 grain = 0.62 * textureGrad(uMap3, uv * uGrain.x, gx * uGrain.x, gy * uGrain.x).rgb + 0.38 * textureGrad(uMap3, uv * uGrain.x * 0.37 + 0.19, gx * uGrain.x * 0.37, gy * uGrain.x * 0.37).rgb;
+    bent += (grain.xy * 2.0 - 1.004) * uGrain.y * ${GRAIN_SLOPE.toFixed(3)};
+    tex *= max(1.0 + (grain.z * 2.0 - 1.004) * uGrain.z, 0.0);
+  }
+#ifdef INKED
+  vec3 came = texture(uFine, uv).rgb; // how much of it lies here, when it came, and how much light is on the sheet here if it gives any
+  float inked = came.r * smoothstep(came.g - 0.0015, came.g + 0.0015, uInk.x);
+  tex = mix(tex, uInkTone, inked);
+  float wetInk = inked * smoothstep(uInk.y, 0.0, uInk.x - came.g) * step(0.001, uInk.y);
+  fine.z = mix(fine.z, 0.95, wetInk);
+  bent *= 1.0 - 0.8 * wetInk;
+#endif
+  grad = reliefGradient(n, gx, gy, dpx, dpy, bent);
+  nl = n - grad;
+  nh = normalize(nl);
+  relief = true;
+  vec3 facetX = dFdx(nh), facetY = dFdy(nh);
+  float facets = min(0.5 * (dot(facetX, facetX) + dot(facetY, facetY)), 0.25); // (as many ways as its surface looks within a pixel, so far is a highlight spread there: far tiles glittered)
+#ifdef SCANNED
+  float metal = clamp(fine.a * 2.0 - 1.0, 0.0, 1.0); // (a real thing's own pictures: render/film/propModel.ts)
+#else
+  float metal = uMetal;
+  formGloss = 2.0 * fine.z * fine.z;
+#endif
+#endif
   bool hollowed = reliefK > 0.0;
 ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, open), uSoak); // (2026-12-31: what stands under a roof, or on a wall's lee side, has little of it)
   float shine = 0.0; // round 113: how much of a mirror what faces up is, rain-soaked or in a drowned hall: told to the post pass in the alpha (shaders/wetReflect.ts)
@@ -983,11 +1112,15 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
     float pool = uDamp > 0.0 ? smoothstep(0.42, 0.68, vnoise(vWorld.xz * 0.31 + 3.0)) : 0.0;
     shine = max(flat0 * max(wet * 0.3, uDamp * (0.35 + 0.65 * pool)), pud);
   }
+#ifdef FINE
+  shine = max(uPolish, 0.0) * fine.z * smoothstep(0.86, 0.97, n.y); // a waxed floor: the room lies in it
+#endif
   if (uEmissive < 0.5 && uCharacter < 0.5) { // rain's streaks down what stands upright, moss on its ledges (shaders/material.ts)
     vec4 grime = grimeOf(vWorld, n);
     tex *= grime.rgb;
   }
   float coated = 0.0; // how much of what a pixel shows is the realm's matter: snow and salt hold the sky's light a little, as the pale things of a night do
+#ifndef FITTED_FIGURE
   if (uCoatOn * uCoatA.w > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) { // round 80: the realm's matter lies on its stones: a cap on what faces up, a film on what faces the wind, a stain below a line (data/coats.ts)
     float cn = 0.6 * vnoise(vWorld.xz * 0.8 + vWorld.y * 0.37 + 23.0) + 0.4 * vnoise(vWorld.xz * 2.3 - vWorld.y * 0.9 + 5.0);
     float cap = uCoatA.x * smoothstep(0.4, 0.75, n.y + (cn - 0.5) * 0.7);
@@ -1002,6 +1135,7 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
     tex = mix(tex * mix(vec3(1.0), uCoatStain, stain), vec3(0.8, 0.82, 0.78), crust * 0.85);
     coated = max(cover, crust);
   }
+#endif
   if (uWet > 0.01 && uEmissive < 0.5 && uCharacter > 0.5) tex *= 1.0 - uWet * (${FIGURE_LIFE.wet[0].toFixed(3)} + ${FIGURE_LIFE.wet[1].toFixed(3)} * max(n.y, 0.0)); // a character's cloth in the rain (the people's, the investigator's, a mount's, a built colossus's): darker, most where it faces the sky (shoulders, hat; round 83, as the sprites are darker wet)
   if (uCoatOn * uCoatA.w > 0.01 && uEmissive < 0.5 && uCharacter > 0.5 && uCharacter < 1.5) { // a person met out of doors wears the realm's matter on whatever of them faces up (their hat, shoulders, the tops of their boots): snow, drifted sand, soot (data/coats.ts; round 83: the people only, not the investigator; there is no height cut)
     float dust = clamp(uCoatA.x * smoothstep(0.55, 0.9, n.y) * ${FIGURE_LIFE.dust.toFixed(2)}, 0.0, 1.0) * uCoatA.w;
@@ -1028,11 +1162,25 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
 #else
   vec3 lamp = lanternHue(ld) * through * falloff * mix(facing, share, character) * lanternVis;
 #endif
+#ifdef FINE
+  float floorish = 0.0; // (its gloss is its own on every face)
+#else
   float floorish = smoothstep(0.55, 0.9, n.y) * (1.0 - uEmissive) * (1.0 - character); // damp stone, up where the light falls on it, catches it in a streak (round 39)
+#endif
   vec3 streak = vec3(0.0);
   vec3 toEye = normalize(cameraPosition - vWorld);
   // Roughness affects only highlight width. A covering layer hides the finish.
+#if defined(SCANNED)
+  float tightness = exp2(1.5 + 7.5 * fine.z);
+#elif defined(FINE)
+  float tightness = mix(0.3, 1.7, fine.z);
+#else
   float tightness = 1.0 + shift * (1.0 - max(pud, shine)) * (1.0 - coated) * (1.0 - uEmissive);
+#endif
+#ifdef FINE
+  float whole = 1.0 / (1.0 + facets * uGloss.y * tightness);
+  tightness *= whole;
+#endif
 #ifdef FIGURE_LIT
   float finish = sheen.y;
 #else
@@ -1053,6 +1201,9 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
   lamp *= (1.0 - uEmissive) * vTint;
   vec3 lit = vLight - vMoon * (1.0 - moonVis) + lamp; // what stands between a point and the moon takes the moon's light
   if (relief) lit += vMoon * moonVis * (reliefLight(n, nl, uLightDir, 1.0 / max(dot(n, uLightDir), 0.05), keyLit) - 1.0) * max(moonDisc(), smoothstep(0.0, 0.3, dot(n, uLightDir))); // 2026-12-21: and its relief takes the moon's as the lantern's (2026-12-31: a face turned from a hidden moon has light without a side)
+#ifdef FILM
+  lit -= (vLight - vMoon - vGlow) * (1.0 - mix(filmOpen, 1.0, 0.25 * character)); // (what stands about a place shuts out the light from everywhere, and no other: shaders/filmShade.ts)
+#endif
   if (hollowed) lit -= (vLight - vMoon - vGlow) * (1.0 - cav); // a hollow keeps less of the sky's and the mist's light, a crest a little more (shaders/relief.ts)
 #ifndef CREATURE_MODEL
 ${LANTERN_OVER}
@@ -1090,6 +1241,9 @@ ${FIGURE_STONE_LIT}
   tex = mountMirror(tex, fn, toEye, sheen.x);
 #endif
   vec3 col = eldritch(tex * lit);
+#ifdef FINE
+  col *= 1.0 - 0.8 * metal;
+#endif
 #ifdef CREATURE_FORM
   float veiled = formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
   if (veiled < 0.02) discard;
@@ -1115,6 +1269,14 @@ ${GLOBE_ORB}
   if (uEldritch <= 0.0 && uEmissive < 0.5) { // 2026-12-12: what the lantern and the lamps lit keeps its own colour through the realm's grade (shaders/lightKeep.ts): warm against cold
     vec3 warm = tex * max(lamp - lampMoon * lampShare * (1.0 - uEmissive) * vTint, 0.0) * held; // (the moon over a scene is moonlight: with what the sky lit; its share as it is in lamp, on the thing's own colour)
     col = keepWhole(max(col - warm, 0.0), warm, character);
+  }
+#endif
+#ifdef INKED
+  if (uInk.z > 0.0) { // what is written gives light: it runs through it the way the pen went, nearly white in the middle of its strokes, and lies on the sheet about them
+    float wakes = uInk.z * smoothstep(0.0, 0.45, uInk.z * 1.5 - came.g);
+    float core = smoothstep(0.2, 0.95, inked);
+    col = mix(col, vec3(0.0), 0.85 * core * min(wakes, 1.0));
+    col += uInkGlow * wakes * (core * 0.9 + tex * (0.3 * came.b + 0.7 * came.b * came.b)) + wakes * vec3(2.5, 2.35, 2.1) * core * core * core;
   }
 #endif
 ${AILED_FIGURE_FRAG}
@@ -1154,15 +1316,47 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * moonDisc() * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)
     if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * glint * formGloss * keyLit;
     spec += streak * (1.0 - floorish); // the lamps' (a floor has its streak above)
+#ifdef FINE
+    spec *= mix(whole, 1.0, 0.25); // (what is spread is thinner)
+#endif
+#ifdef SCANNED
+    col += spec * mix(0.3, 1.0, metal) * (0.2 + fine.z) * mix(vec3(1.0), tex * 1.8, metal);
+#else
     col += spec * glossy * mix(vec3(1.0), tex * vTint * 2.4, uGloss.z);
+#endif
   }
+#ifdef FINE
+  { // 2026-12-26: and the room about it, more of it the more aslant it is seen, as sharp as it is smooth
+    float keen = clamp(log2(max(uGloss.y * tightness, 1.0)) / 8.5, 0.0, 1.0);
+#ifndef SCANNED
+    keen *= smoothstep(0.02, 0.3, uGloss.x) * step(0.0, uPolish); // (no room is seen in hair, however bright: its strands look all ways)
+#endif
+    float aslant = 1.0 - clamp(dot(nh, toEye), 0.0, 1.0);
+    vec3 own = mix(vec3(uPolish < 0.0 ? 0.03 * aslant * aslant : 0.04), min(tex * tex * vTint * vTint * 1.2, vec3(1.0)), metal); // (into hair that is looked at straight it goes, in among the strands: the room lay as a pale patch on the back of a head)
+    vec3 share = own + (max(vec3(keen * keen), own) - own) * pow(aslant, 5.0);
+    vec3 seen = textureLod(uAround, reflect(-toEye, nh), 6.5 * (1.0 - keen)).rgb;
+    col = sqrt(col * col + share * seen * seen * mix(filmOpen, 1.0, 0.3)); // (light is added as light: what is shown is its root)
+  }
+#endif
 #ifdef FIGURE_LIT
   if (sheen.x > 0.02) { // 2026-12-23: leather, brass and steel catch the moon and the flames (shaders/playerShade.ts)
-    vec3 spec = uLightColor * glossAt(fn, uLightDir, toEye, sheen.y) * moonVis * moonDisc() * 1.4 + streak;
+    vec3 spec = uLightColor * glossAt(fn, uLightDir, toEye, sheen.y) * moonVis * moonDisc() * 1.4;
+#ifdef FILM
+    spec *= smoothstep(0.0, 0.35, dot(fn, uLightDir)); // (as the lamps': a hand or a crown with the moon behind it had white scratches along its edge)
+#endif
+    spec += streak;
     vec3 toFlame = (self > 0.5 ? uFlamePos : uLanternPos) - vWorld;
     spec += uLanternColor * falloff * lanternVis * glossAt(fn, normalize(toFlame), toEye, sheen.y) * mix(1.0, PLAYER_GLINT, self);
+#ifdef IN_GLASS
+    spec *= 0.4; // (his straps and his brass: an edge of light, and no row of sparks along it)
+#endif
     col += spec * PLAYER_GLOSS * sheen.x * sheen.x * (1.0 - uEmissive) * mix(vec3(1.0), tex * vTint * 2.4, smoothstep(PLAYER_METAL, sheen.x));
   }
+#ifdef IN_GLASS
+  col += glassEdge; // (shaders/common.ts)
+#endif
+#ifdef EYES_MADE${FILM_EYES_LIGHT}
+#endif
 #endif
 #if !defined(CREATURE_MODEL) && !defined(FOLIAGE)
   if (pud > 0.01) { // a puddle: a dark mirror of the sky's haze, with the lamps, the lantern and the moon in it as they lie in any water (docs/WATER.md), all of it turned by what moves on its face
@@ -1210,6 +1404,11 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
   float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 && uOpacity > 0.99 ? 0.75 : uOpacity; // (a character's mark is for what is solid: a lamp's clear glass on a rig was three quarters solid by it, 2026-12-23)
 ${SURFACE_APPLY}
 ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
+#ifdef FILM
+  if (alpha > 0.999) alpha -= 0.08 * clamp(shine, 0.0, 1.0); // (what is over 1 is a flame there: render/film/filmFinish.ts)
+  if (isnan(col.r + col.g + col.b)) col = vec3(0.0); // (one such point, seen in brass, and the lens's glare is made of it)
+  col = min(col, vec3(12.0));
+#else
   if (alpha > 0.999) {
     alpha = mix(alpha - 0.08 * clamp(shine, 0.0, 1.0), ${(1 + OWN_MARK).toFixed(2)}, smoothstep(0.3, 0.9, uEmissive)); // (0.92..1: a surface, over 1: one that shines of itself; below 0.9 a character, below 0.5 the Colour)
 #ifdef FOLIAGE
@@ -1221,6 +1420,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
 #elif defined(HALF_SEEN)
   float turned = 1.0 - abs(dot(n, toEye));
   alpha = min(1.0, (1.0 - uGhost) * (1.0 + ${HALF_RIM.toFixed(2)} * uGhost * turned * turned)); // (so is a body that is half there, and the more where it turns from the eye, as of a jelly or a film one sees more there: render/halfSeen.ts)
+#endif
 #endif
 #ifdef SKIN_BEYOND
   gl_FragColor = vec4(mix(col, uFogColor, beyondFog * uFogAmount), alpha);

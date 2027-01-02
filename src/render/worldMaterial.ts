@@ -134,6 +134,11 @@ export const worldUniforms = {
   uShadowFarMap: { value: blankMoonMap }, // the far map over a wider ground (round 113)
   uShadowFarMat: { value: new THREE.Matrix4() },
   uShadowFar: { value: new THREE.Vector4() },
+  uDepthOnly: { value: 0 }, // 2026-12-26: a film's scene is drawn once for its depth and then lit by what is found from that (shaders/filmLook.ts): the first of the two
+  uFilmLit: { value: null as THREE.Texture | null },
+  uFilmOpen: { value: null as THREE.Texture | null },
+  uAround: { value: null as THREE.CubeTexture | null }, // what a film's brass and glass have about them (render/film/filmAround.ts)
+  uFilmBeams: { value: new THREE.Vector3() }, // 1: that one of its three lamps with shadows lights nothing beside its map (render/film/filmMaps.ts)
   uLShadowMap: { value: null as THREE.Texture | null }, // the lantern's depth map, how it is looked through, and its numbers (lanternShadow.ts; round 34)
   uLShadowView: { value: new THREE.Matrix4() },
   uLShadowProj: { value: new THREE.Matrix4() },

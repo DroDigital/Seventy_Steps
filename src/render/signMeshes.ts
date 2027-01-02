@@ -17,7 +17,7 @@ import { trueUv } from './trueUv';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 
 /** The sign's strokes, after the veil's (veil.ts): start x and y above the stem's foot, lean from upright (radians), length. */
-const STROKES: readonly (readonly [number, number, number, number])[] = [
+export const STROKES: readonly (readonly [number, number, number, number])[] = [
   [0, 0, 0, 1.35], // the stem
   [0, 0.88, 0.65, 0.5], // the upper branches
   [0, 0.88, -0.65, 0.5],

@@ -31,7 +31,7 @@ import { hold, letGo, still } from '../src/core/jobs';
 import { anew, COMES, HOLD, title } from '../src/ui/titleFlow';
 
 const pending = (): Promise<void> => new Promise(() => {});
-const music = (sounding = pending(), refused = pending()): Music => ({ sounding, refused, setVolume: vi.fn(), stands: () => stands, fadeOut: vi.fn() });
+const music = (sounding = pending(), refused = pending()): Music => ({ sounding, refused, setVolume: vi.fn(), lay: vi.fn(), stands: () => stands, fadeOut: vi.fn() });
 const shell = (): Shell => ({ engine: {}, settings: { volume: 1 }, veil: { darken: vi.fn() } } as unknown as Shell);
 /** Lets what waits for nothing but its turn have it. */
 const settle = (): Promise<unknown> => vi.advanceTimersByTimeAsync(0);
@@ -212,13 +212,15 @@ describe('the dream begins once it is dark', () => {
     expect(deep.end).not.toHaveBeenCalled(); // (the water stays: it is the veil's from there on, and its own to let go of)
   });
 
-  it('begun anew from an ending, it goes the same way down with no menu and no theme between', async () => {
+  it('begun anew from an ending, it goes the same way down with no menu between, and with the theme for its opening to be played over', async () => {
     deep.sink.mockResolvedValue(undefined);
-    const start = vi.fn();
-    anew(shell(), Promise.resolve(), start);
+    const [s, start] = [shell(), vi.fn()];
+    anew(s, Promise.resolve(), start);
+    expect(play).not.toHaveBeenCalled(); // (nothing sounds while the seventy come)
     await held();
     expect(start).toHaveBeenCalledTimes(1);
     expect(show).not.toHaveBeenCalled();
-    expect(play).not.toHaveBeenCalled();
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(s.music).toBeDefined(); // (the world's reveal sinks it: main.ts)
   });
 });

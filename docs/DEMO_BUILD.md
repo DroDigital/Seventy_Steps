@@ -14,6 +14,11 @@ The demo's realms are the university, Arkham and the Blasted Heath. Their border
 `p_edge`, `v_edge` in `regions.ts`), and `full_game` is the edge where the demo's end is said (`sites.ts`).
 `tests/demoContent.test.ts` holds each list to the full game's data from the other side: a kept id the data lacks fails it.
 
+`OPENING_CAST`, beside it, are the people the opening's film shows asleep whom the demo never meets (2026-12-25, asked for): their
+bodies (`public/people`), their looks (`data/npcLooks.ts`) and their figures' parts ship, and nothing they say or are asked.
+The films' materials, their hands and the hands' licence (`public/film`) ship too. Of what is a person's or a scene's (`film/people`, `film/laid`,
+`audio/film`) only the opening's does (`OPENING_SCENES`, the same file): nothing of the endings' films.
+
 ### The lantern's oils (2026-12-28)
 
 Of the six (docs/LANTERN.md) the demo keeps five. Dothur's is sold by nobody and lies only on the shore of Ib and in the purses of the dreamlands' creatures and the black galleys' crews, so nobody can come by it in the
@@ -38,7 +43,7 @@ whoever is added to the university or Arkham has to be added to `KEEP` with thei
 What differs in the demo's words (`__DEMO__` in the data):
 
 - the chain ends with Elwood (`black_book` has no `next`), and his last line sends nobody to Providence;
-- Manton does not name Carter, who is nobody the demo has: he told "a friend" that nothing was unnamable, and it was "my friend" who was right.
+- Manton does not name Carter, whom the demo never meets (its opening shows him asleep, and names nobody there): he told "a friend" that nothing was unnamable, and it was "my friend" who was right.
   Those two lines and Elwood's stand by themselves (`DEMO_OWN` in `src/data/speechShutIns.ts`), and each has a recording of its own beside the
   full game's (`demoLines` in `src/data/speechLines.ts`, held by `tests/voiceCoverage.test.ts`);
 - what lies on Hangman's Hill is "The Field Telephone", and not Carter's.
@@ -66,7 +71,7 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
 4. **Files.** `public/` is not copied. `demoShip` (`tools/demo/assets.ts`) names what ships: the interface's fonts and the
    title's theme; the realm and boss tracks the keep lists name; every recorded sound but the motor car's, and of the effects in `audio/made` those of what it has (`hasEffect` in `tools/demo/rules/keep.ts`) (the sample sets name them whole); the
    voice clips whose words the bundle holds (a clip is `clipOf(speaker, words)`, `src/data/speech.ts`), with the voice index
-   cut down to them; the menus' views of its signs, of every mount its page offers and of the settings
+   cut down to them; what the opening's film is made of; the menus' views of its signs, of every mount its page offers and of the settings
    (`tests/demo/plates.test.ts`: every view a page asks for ships); the bodies of the far land its realms show, and the picture each of them wears (`public/far`); and the creature art in `tools/demo/art/`. Every
    CREDITS.md of the full game is left out, since their texts name what it holds; the fonts' licence texts ship with the fonts.
 5. **Creature art.** `tools/demo/pack_art.py` (needs `pip install pillow`) repacks the kept creatures from the full atlases

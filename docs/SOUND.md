@@ -23,6 +23,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | Doors | `data/doorSounds.ts`, `render/doorViews.ts`, `render/audio/throughDoor.ts` | a recording by the leaf's matter, played to last as long as the swing; the knock at a lit door, and the voice behind it (below) |
 | Menus | `data/foleySounds.ts` `UI`, `ui/menuSounds.ts` | seven small sounds (move, choose, back, tab, open, close, tick), quiet, wood and paper |
 | The investigator's hands | `data/foleySounds.ts` `HANDS`, `render/audio/foley.ts` | a guard lifted, a draught swallowed, the Reagent's needle and plunger, a flask lobbed and burst (with the violet salt in it, gone up at once), a paper of salts opened for the next one, an arm taken up, an arm reinforced, a knee bent and risen from, coins counted |
+| The films, which are the opening and what follows each ending (2026-12-26) | `data/films*.ts` (each scene's `score` and voice), `render/audio/filmTrack.ts`, `public/audio/film`, `tools/film/sound` | one mixed stereo track a scene, of recordings and of sounds made with ElevenLabs (`public/audio/film/CREDITS.md`; below, "The films"); the title's theme plays on under the opening and is ridden by each scene, the narrator speaks over it |
 | The lantern and its oils (2026-12-28) | `data/lanternSounds.ts`, `render/audio/lanternFoley.ts`, `render/audio/lanternVoice.ts`, `public/audio/sfx/{oil,lantern}_*`, `amb/lantern_*` | CC0 recordings of a flask opened and poured, of flames catching, shaking and going out, and of four oils burning; one more burning, and the powder that lays a thing bare, ElevenLabs (below) |
 | What the slain leave | `data/foeLootSounds.ts`, `render/foeLootViews.ts` | by what a thing is made of: its touches of the ground, softer each, and its going into the pocket; a star-stone and a shard ring four notes as they come to rest |
 | The mist wall | `data/foleySounds.ts` `mistPass`, `render/bossFog.ts` | made for the length of the walk through it |
@@ -452,6 +453,8 @@ What is heard of each journey, and why, is in [VEIL.md](VEIL.md), "What is heard
 - **All of the world goes through one place** (`deepBus.ts`): effects, beds and score come together as before, bend with the failing mind, are dulled near death, and only then go through the world's own low-pass and level, which close as a journey takes the world apart (`SUNK`: from 20 kHz to 260 Hz over the whole of it, to silence over
   its second half). The music does not run through it; it dips (`musicUnder`). Speech does not either.
 - **What must be heard with no world there** is given `e.deep.node` as its bus: the journey's own sounds, UNMADE, the whispers under it. A menu's sounds ask `overWater(engine)`, which is that bus while the world is under and nothing otherwise. A new sound that belongs to the head and not to the land should do the same.
+- **While a film runs the world is put aside**: `setAside` (`render/audio/engine.ts`) holds the beds, what is placed in the land, the score and the deep at nothing, for the film has a track of its own. The film's bus, the title's theme and the voices go past it. A new bus of the
+  world's must be put by there too (`tests/worldAside.test.ts` asks for it).
 - **The beds change behind the dark**: a land's beds take 0.8 s over it after a journey (`LEAP`) and as long as they always did at a border that is walked across.
 - **Over an edge** the rush of the air is the journey's own recording now. `STINGERS.plunge` had made one of noise, with a whistle in it, that was at its height just as the recording set in; it keeps the breath caught and the low weight.
 - **Levels**: -42 to -22 dBFS as they play, the water's loop under -32 (`tests/journeyAudio.test.ts`). `node tools/journey_hear.mjs <out>` writes down the whole mix of a journey in the running game: in it the water stands at -28 to -33 dBFS, where the lands on either side of it are at -22 to -28.
@@ -510,6 +513,24 @@ code, which is music and plays only where a theme is missing. **What it costs:**
 
 **Adding one.** Its words and stretches in `tools/effect_sounds.json`, `python3 -I tools/effect_sounds.py <the downloads>`, its recipe (for the level and the length) and its name in
 `data/recordedAs.ts`. `tests/effects.test.ts` refuses a recipe with no recording, a take too few, and a set whose takes are not of one loudness.
+
+## The films (2026-12-26; of recordings throughout since 2027-01-01)
+
+**What a scene's track is.** One stereo file to each of the twelve scenes, mixed ahead of time to the scene's own seconds by `tools/film/sound`: the beds of a place, foley at the hands' own moments (`times.json` is read out of the scenes, so a wheel
+clicks where it is seen to turn), tones and winds, and the echoes of the room they are in. The narrator and the title's theme are not in it: the game says the one over it and rides the other (`filmTrack.ts`, a scene's `score`), and the beds
+give way where he speaks. The theme is in C minor, so whatever sounds a note in the opening sounds C, G or E flat.
+
+**What moves and sounds a note is a recording too** (`played.py`). Until 2027-01-01 code drew it of sines and noise, as it did the game's own sounds before they were all recorded: the ground under a moment, a blow that falls, a bowl, air going by. Now:
+- **a tone led along a pitch** is an organ's low C. Its own swinging is followed through the take, and it is read at a half to a quarter of its speed, so that it stands or sinks exactly where the moment wants it; its ranks are parted, evened and joined again, or one of
+  them would go out for a moment every second or two;
+- **a blow that falls** is a deep drop led the same way, the ground's held tone joined to it where its wave falls in, and under both the broad air of a real blow, struck as the tone begins;
+- **a bowl** is one of five bronze bowls, tuned to its note, ringing as long as it is told; heard backwards it swells to the moment it would be touched;
+- **air going by** is a wind without its whistles and cracks, run faster and slower, and only so much of it let through as lies about a moving pitch.
+
+Each moment draws its take by its own name, and a scene does not hear one again while there is another. Code adds only the rooms' echoes, and spreads a sound between the ears or in time.
+
+**To mix them again** the recordings have to be there: the CC0 ones are fetched by hand from the pages `sources.json` names; what was made with ElevenLabs lies beside the tool (`tools/film/sound/eleven`), for the same words never give the same sound twice.
+`tests/films.test.ts` holds each track to its scene's length, `tests/filmTrack.test.ts` how it is played with the picture.
 
 ## The afflictions, the weapon oils and a hold (2027-01-02)
 

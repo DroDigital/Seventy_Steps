@@ -105,6 +105,30 @@ describe('a line said', () => {
     expect(speech.speaking).toBe(false);
   });
 
+  it('leaves out a silence it is told to, and only for who told it', async () => {
+    const id = clip('npc:peaslee', LINE);
+    files['v/index.json'] = JSON.stringify([id]);
+    files[`v/${id}.mp3`] = new ArrayBuffer(64);
+    const { engine, sources } = fakeEngine();
+    const [hz, whole] = [10, Float32Array.from({ length: 40 }, (_, i) => i)];
+    const made = (channels: number, length: number): unknown => {
+      const data = Array.from({ length: channels }, () => new Float32Array(length));
+      return { numberOfChannels: channels, length, sampleRate: hz, duration: length / hz, getChannelData: (c: number) => data[c] };
+    };
+    const recorded = made(2, whole.length) as AudioBuffer;
+    for (const c of [0, 1]) recorded.getChannelData(c).set(whole);
+    Object.assign(engine.ctx!, { decodeAudioData: async () => recorded, createBuffer: made });
+    const speech = createSpeech(engine, 'v/');
+    speech.say('npc:peaslee', LINE, [1, 2.5]);
+    await flush();
+    const said = sources[0].buffer as AudioBuffer;
+    expect(said.duration).toBe(2.5);
+    for (const c of [0, 1]) expect([...said.getChannelData(c)]).toEqual([...whole.slice(0, 10), ...whole.slice(25)]);
+    speech.say('npc:peaslee', LINE);
+    await flush();
+    expect(sources[1].buffer).toBe(recorded);
+  });
+
   it('plays nothing, and throws nothing, where it has no recording or no list', async () => {
     const { engine, sources } = fakeEngine();
     const speech = createSpeech(engine, 'v/'); // no index.json at all

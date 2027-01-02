@@ -34,8 +34,8 @@ import type { Veil } from './veil';
 export interface Journeys {
   /** Covers, makes the jump, and lifts once the world about the investigator stands; a journey with its own `line` (the descent into dream) goes its own way, slower, and holds until it can be read. `region` (round 80): where it goes, whose epigraph the first journey there says. */
   go(words: string, jump: () => void, line?: string, region?: string): void;
-  /** The veil already covers (a game begun, even before its making is done): names the region the investigator stands in, lifts once the world stands, then calls `then`. */
-  arrive(then?: () => void): void;
+  /** The veil already covers (a game begun, even before its making is done): names the region the investigator stands in, lifts once the world stands, then calls `then`. `upTo`: the share of the seventy lights that stand by then, where what `ready` has to make has the rest. */
+  arrive(then?: () => void, upTo?: number): void;
   /** Out of the world altogether (quit to the title): it stands still and comes apart, and `then` is called with nothing of it left. */
   leave(then: () => void): void;
   /** Before a step: the input the world steps with, or null while it stands still. */
@@ -68,11 +68,11 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
   let fallen = false; // the veil has begun to fall on a death
   let walked = false; // ...and had already, for it came on the walk into a gate
   let rise = 0; // steps the world takes on arrival, before it waits
-  let [from, peak] = [0, 0]; // the share made before this hold, and the most jobs it has seen pending of what it waits for
+  let [from, peak, upTo] = [0, 0, 1]; // the share made before this hold, the most jobs it has seen pending of what it waits for, and the share made once none are
   let least: number = HOLD_MS[0]; // this hold's shortest
 
-  const hold = (after?: () => void): void => {
-    [phase, since, then, rise] = ['holding', -1, after, 1];
+  const hold = (after?: () => void, most = 1): void => {
+    [phase, since, then, rise, upTo] = ['holding', -1, after, 1, most];
   };
   const lift = (): void => {
     phase = 'idle';
@@ -125,13 +125,13 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
         hold();
       });
     },
-    arrive(after) {
+    arrive(after, most) {
       const at = g.ecs.c.transform.get(g.player.id)!.pos;
       if (g.overworld) {
         const realm = realmAt(at.x, at.z);
         veil.darken(realm && met(realm.id) ? story(realm.name).toUpperCase() : ''); // (one come to for the first time is named by its own card, as it is seen: ui/realmCards.ts)
       }
-      hold(after);
+      hold(after, most);
     },
     leave(after) {
       phase = 'covering';
@@ -160,7 +160,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       if (since < 0) [since, from, peak] = [now, veil.fill, 0];
       const near = pending - farther;
       peak = Math.max(peak, near);
-      veil.progress(from + (1 - from) * (peak > 0 ? 1 - near / peak : 1));
+      veil.progress(from + (upTo - from) * (peak > 0 ? 1 - near / peak : 1));
       if (now - since < Math.max(least, near > 0 ? HOLD_MS[1] : farther > 0 ? FARTHER_MS : 0)) return;
       [phase, least] = ['readying', HOLD_MS[0]];
       void Promise.all([ready?.(), veil.settled()]).then(lift, lift); // (what is seen in the dark comes to its end meanwhile: the last of the seventy)

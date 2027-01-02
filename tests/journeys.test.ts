@@ -31,6 +31,7 @@ function fakeVeil() {
     back: () => (asked.push('back'), (covered = false), Promise.resolve()),
     darken: () => void (covered = true),
     hidden: () => undefined,
+    gives: () => undefined,
     settled: () => Promise.resolve(),
     progress: (share) => void (fill = Math.max(fill, share)),
     sees: () => undefined,
@@ -378,6 +379,17 @@ describe('loading under the veil (playtest round 10)', () => {
     expect(veil.fill).toBeCloseTo(0.75);
     j.update(0);
     expect(veil.fill).toBe(1);
+  });
+
+  it('leaves some of the seventy to what comes between the world and its opening (2027-01-01)', () => { // (a new game: its opening has the other half, as its film is made ready)
+    const { veil, j } = arrived();
+    veil.progress(0.5 * 0.8);
+    j.arrive(undefined, 0.5);
+    j.update(8);
+    j.update(4);
+    expect(veil.fill).toBeCloseTo(0.45);
+    j.update(0);
+    expect(veil.fill).toBe(0.5);
   });
 
   it('what is left to make only farther out, in the mist, is not told on the line, and holds the journey no longer than a moment (2026-12-28)', async () => {

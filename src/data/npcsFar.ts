@@ -5,6 +5,7 @@
  * through the ally who stands for them in the Cavern (`creature`). Data only.
  */
 
+import { NPC_LOOKS } from './npcLooks';
 import type { NpcDef } from './npcs';
 import { asks, at, beside, type Beside } from './topics';
 
@@ -27,7 +28,7 @@ const COURT: readonly string[] = ['It is closed, then. Or as closed as it ever w
 export const FAR_NPCS: readonly NpcDef[] = [
   {
     id: 'nathaniel', name: 'Nathaniel Wingate Peaslee', title: 'Professor of Political Economy', sign: 'pnakotus_camp', side: 1,
-    look: { coat: 'tweed', hat: 'fedora', hair: 'white', glasses: true, stoop: 0.12 },
+    look: NPC_LOOKS.nathaniel,
     thanks: { quest: 'archives', lines: ["It's quiet down there now. I remember more than I did. The scholar wasn't unkind. It only wanted to know.", 'Take these. The Great Race cut them for something. You will find a use.'] },
     topics: [
       { when: [at('archives', 'unstarted')], starts: 'archives', lines: [
@@ -45,7 +46,7 @@ export const FAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'zamacona', name: 'Pánfilo de Zamacona', title: 'Of the company of Coronado, 1541', sign: 'knyan_depths', side: -1,
-    look: { coat: 'rust', hat: 'none', hair: 'dark', beard: true },
+    look: NPC_LOOKS.zamacona,
     thanks: { quest: 'zamacona', lines: ['It is quiet under Tsath now. I felt it go still.', "The espada is yours. It was made in Toledo, forty years before I was born. Don't let it rust."] },
     topics: [
       { when: [at('zamacona', 'unstarted')], starts: 'zamacona', lines: [
@@ -60,7 +61,7 @@ export const FAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'johansen', name: 'Gustaf Johansen', title: 'Second mate of the Emma, out of Auckland', sign: 'rlyeh_deck', side: 1,
-    look: { coat: 'black', hat: 'cap', hair: 'grey', beard: true },
+    look: NPC_LOOKS.johansen,
     thanks: { quest: 'alert', lines: ["You did it. I heard it go down. I'm going to try to sleep now.", 'These came up with the island. I kept them. I didn\'t want them in my pockets any more.'] },
     topics: [
       { when: [at('alert', 'unstarted')], starts: 'alert', lines: [
@@ -75,7 +76,7 @@ export const FAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'akeley', name: 'Henry Wentworth Akeley', title: 'Of Townshend, Vermont, as the Outer Ones keep him', sign: 'yuggoth_landing', side: -1,
-    look: { coat: 'grey', hat: 'none', hair: 'white', beard: true, stoop: 0.18 },
+    look: NPC_LOOKS.akeley,
     thanks: { quest: 'cylinders', lines: ["They're opening. I can feel mine. Thank you.", 'Take the vial, and these stones. The Outer Ones thought them important. I never learned why.'] },
     topics: [
       { when: [at('cylinders', 'unstarted')], starts: 'cylinders', lines: [
@@ -93,7 +94,7 @@ export const FAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'carter', name: 'Randolph Carter', title: 'Of Boston and of Arkham', sign: 'beyond_threshold', side: 1,
-    look: { coat: 'black', hat: 'fedora', hair: 'dark' },
+    look: NPC_LOOKS.carter,
     topics: [
       { when: [at('silver_key', 'unstarted')], starts: 'silver_key', lines: [
         "Carter. Yes, the key was mine. My great-great-grandfather's. He asked me for it very politely, and I said no, and he came back when I was asleep.",
@@ -111,7 +112,7 @@ export const FAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'nasht', name: 'Nasht & Kaman-Thah', title: 'Priests of the Cavern of Flame', sign: 'dream_cavern', side: 1, creature: 'nasht_kaman_thah',
-    look: { coat: 'robe', hat: 'band', hair: 'white', beard: true },
+    look: NPC_LOOKS.nasht,
     topics: [
       { when: [at('kadath', 'unstarted')], lines: [
         'We are Nasht and Kaman-Thah. Seven hundred steps more lie below this cavern, down to the Gate of Deeper Slumber and the enchanted wood.',

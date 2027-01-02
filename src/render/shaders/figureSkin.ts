@@ -8,11 +8,19 @@
 
 import { HOLLOW_PLACE, LOOSE_COAT_PLACE, LOOSE_COAT_VERT } from './looseCoat';
 import { PLAYER_SHADE_PLACE, PLAYER_SHADE_VERT } from './playerShade';
+import { CLOTH_VERT } from './cloth';
 import { SKIN_BLEND, SKIN_HEADER, SKIN_PARTS } from './skin';
+import { FILM_EYES_PLACE, FILM_EYES_VERT } from './wetEyes';
 
 export const FIGURE_SKIN_VERT = /* glsl */ `
 #ifdef FIGURE_BIND
 varying vec3 vBind;
+#endif
+${FILM_EYES_VERT}#ifdef FIGURE_HUNG
+attribute vec3 aHung; // where each corner was while the arms hung: a sleeve is woven down its own length (render/film/armsOut.ts)
+#endif
+#ifdef FIGURE_CLOTH
+${CLOTH_VERT}
 #endif
 #ifdef UNDER_COAT
 attribute float aUnder; // 1: what his coat lies over (render/playerBody.ts)
@@ -28,15 +36,25 @@ ${PLAYER_SHADE_VERT}
 
 /** The vertex in the figure's frame, then the world: `wp`, `wn` as the rigid path declares them. */
 export const FIGURE_SKIN_PLACE = /* glsl */ `
-#ifdef FIGURE_BIND
+#ifdef FIGURE_HUNG
+  vBind = aHung;
+#elif defined(FIGURE_BIND)
   vBind = position;
 #endif
-  vec3 figureAt, figureNormal;
+${FILM_EYES_PLACE}  vec3 figureAt, figureNormal;
   ${LOOSE_COAT_PLACE}
   skinBlend(loose, normal + cross(looseLeans, normal), 0, aSkinIndex, aSkinWeight, 1.0, figureAt, figureNormal);
   ${HOLLOW_PLACE('figureAt')}
 #ifndef FITTED_FIGURE
   if (aSkinIndex.z > -0.5) figureNormal = skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER} + int(aSkinIndex.z + 0.5) * 2, 0), 0), normal); // a shoulder's bend is lit as its own part was: the cloth is sheared about the pivot, and its faces keep their light
+#endif
+#ifdef FIGURE_CLOTH
+  if (aCloth.w < 1.0) { // what a solver laid as cloth (render/film/filmCloth.ts), which goes over into the skin where it is sewn to it
+    vec3 clothAt, clothWay;
+    clothPlace(clothAt, clothWay);
+    figureAt = mix(clothAt, figureAt, aCloth.w);
+    figureNormal = clothSure(mix(clothWay, figureNormal, aCloth.w), figureNormal);
+  }
 #endif
   vec4 wp = modelMatrix * vec4(figureAt, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * figureNormal);

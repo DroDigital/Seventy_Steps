@@ -19,6 +19,7 @@ import { ACTS, SEATED } from '../src/data/npcActs';
 import { pose } from '../src/render/poses';
 import { SLEEVE_POINTS } from '../src/render/sleeveCloth';
 import { actProps, showProps } from '../src/render/npcProps';
+import { KEEP, OPENING_CAST } from '../src/data/demoContent';
 import { figureAssets } from '../tools/demo/assets';
 import { personPoses, playerPoses, STILL } from './figureSkinPoses';
 
@@ -44,7 +45,7 @@ describe('the shipped people', () => {
   it('ships one bake per person and only the opening cast in the demo', () => {
     expect(ids).toHaveLength(15);
     expect(figureAssets(process.cwd(), false)).toEqual([...ids].sort());
-    expect(figureAssets(process.cwd(), true)).toEqual(['gilman', 'investigator', 'morgan', 'peaslee']);
+    expect(figureAssets(process.cwd(), true)).toEqual(['investigator', ...KEEP.npcs, ...OPENING_CAST].sort());
   });
 
   it.each(ids)('%s keeps its height, original joints and one page at all three distances', (id) => {

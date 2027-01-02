@@ -95,3 +95,45 @@ export function skinPoint(bones: ArrayLike<number>, index: ArrayLike<number>, we
   const nl = Math.hypot(tn[0], tn[1], tn[2]) || 1;
   return { at, normal: [tn[0] / nl, tn[1] / nl, tn[2] / nl] };
 }
+
+const [B0, BE] = [new Float64Array(4), new Float64Array(4)];
+/**
+ * The same for many points a frame (render/film/filmCloth.ts), with nothing made for any of them: where the bones carry (`x`, `y`, `z`), held by the four of `ids` from `held` on by their
+ * `weights`, into `out` from `to`; and after it, `ways` given, the normal (`nx`, `ny`, `nz`) into that.
+ */
+export function skinInto(
+  bones: ArrayLike<number>, ids: ArrayLike<number>, weights: ArrayLike<number>, held: number, x: number, y: number, z: number, out: Float32Array | Float64Array, to: number,
+  ways?: Float32Array | Float64Array, nx = 0, ny = 0, nz = 0,
+): void {
+  B0.fill(0);
+  BE.fill(0);
+  for (let k = 0; k < 4; k++) {
+    const w = weights[held + k];
+    if (!(w > 0)) continue;
+    const o = ids[held + k] * BONE_FLOATS;
+    const size = bones[o + 7] || 1;
+    let [qx, qy, qz, qw] = [bones[o], bones[o + 1], bones[o + 2], bones[o + 3]];
+    const [tx, ty, tz] = [bones[o + 4] / size, bones[o + 5] / size, bones[o + 6] / size];
+    if (qx * B0[0] + qy * B0[1] + qz * B0[2] + qw * B0[3] < 0) [qx, qy, qz, qw] = [-qx, -qy, -qz, -qw];
+    B0[0] += w * qx;
+    B0[1] += w * qy;
+    B0[2] += w * qz;
+    B0[3] += w * qw;
+    BE[0] += w * 0.5 * (tx * qw + ty * qz - tz * qy);
+    BE[1] += w * 0.5 * (ty * qw + tz * qx - tx * qz);
+    BE[2] += w * 0.5 * (tz * qw + tx * qy - ty * qx);
+    BE[3] -= w * 0.5 * (tx * qx + ty * qy + tz * qz);
+  }
+  const l = 1 / Math.max(Math.sqrt(B0[0] * B0[0] + B0[1] * B0[1] + B0[2] * B0[2] + B0[3] * B0[3]), 1e-5);
+  const [rx, ry, rz, rw] = [B0[0] * l, B0[1] * l, B0[2] * l, B0[3] * l];
+  const [dx, dy, dz, dw] = [BE[0] * l, BE[1] * l, BE[2] * l, BE[3] * l];
+  let [ix, iy, iz] = [ry * z - rz * y + rw * x, rz * x - rx * z + rw * y, rx * y - ry * x + rw * z];
+  out[to] = x + 2 * (ry * iz - rz * iy) + 2 * (rw * dx - dw * rx + ry * dz - rz * dy);
+  out[to + 1] = y + 2 * (rz * ix - rx * iz) + 2 * (rw * dy - dw * ry + rz * dx - rx * dz);
+  out[to + 2] = z + 2 * (rx * iy - ry * ix) + 2 * (rw * dz - dw * rz + rx * dy - ry * dx);
+  if (!ways) return;
+  [ix, iy, iz] = [ry * nz - rz * ny + rw * nx, rz * nx - rx * nz + rw * ny, rx * ny - ry * nx + rw * nz];
+  ways[to] = nx + 2 * (ry * iz - rz * iy);
+  ways[to + 1] = ny + 2 * (rz * ix - rx * iz);
+  ways[to + 2] = nz + 2 * (rx * iy - ry * ix);
+}

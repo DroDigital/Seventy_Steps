@@ -51,6 +51,7 @@ function readPrograms(where) {
     if (window.seenPrograms.has(p.cacheKey)) continue;
     window.seenPrograms.add(p.cacheKey);
     const m = by.get(p)?.[0];
+    if (m?.defines && 'FILM' in m.defines) continue; // (a film's own are made as the film is)
     const [v, f] = [p.vertexShader?.src ?? '', p.fragmentShader?.src ?? ''];
     out.push({
       where, name: m?.name || p.name, size: v.length + f.length, made: lines(m?.madeBy).slice(0, 4), side: m?.side, blending: m?.blending, transparent: !!m?.transparent,
@@ -149,7 +150,10 @@ async function open(n) {
       await page.evaluate(() => document.querySelector('[data-menu]:not([data-ghost]) .card').click());
     }
     await page.waitForFunction(() => window.game && window.pipeline, null, { timeout: 120000, polling: 250 });
-    await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }))); // (past the opening's words)
+    await page.waitForFunction(() => document.querySelector('[data-keys]'), null, { timeout: 150000, polling: 250 }); // (its opening, a film, is on)
+    await page.evaluate(() => { // past it; and again, for a page of words that came in its place has a key of its own
+      const past = setInterval(() => (window.veil.active ? document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true })) : clearInterval(past)), 500);
+    });
   }
   await page.waitForFunction(() => window.game && window.veil && !window.veil.active, null, { timeout: 150000, polling: 250 });
   await read('into the world');

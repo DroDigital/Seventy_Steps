@@ -1,0 +1,26 @@
+These surfaces are photographed ones from Poly Haven (https://polyhaven.com) and, where it says so, from ambientCG (https://ambientcg.com), each released
+under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): nobody's permission is needed for any use of them, and no credit. It is given all the same:
+
+  joinery       Walnut Veneer (https://polyhaven.com/a/walnut_veneer), by Jenelle van Heerden
+  planks        Wood Floor Worn (https://polyhaven.com/a/wood_floor_worn), by Dimitrios Savva
+  herringbone   Herringbone Parquet (https://polyhaven.com/a/herringbone_parquet), by Sergej Majboroda (photography) and Jenelle van Heerden (processing)
+  quarry        Floor Tiles 06 (https://polyhaven.com/a/floor_tiles_06), by Rob Tuytel
+  glazed        Long White Tiles (https://polyhaven.com/a/long_white_tiles), by Sergej Majboroda (photography) and Jenelle van Heerden (processing)
+  distemper     Painted Plaster Wall (https://polyhaven.com/a/painted_plaster_wall), by Amal Kumar
+  blanket       Poly Wool Herringbone (https://polyhaven.com/a/poly_wool_herringbone), by colormass (photography) and Rico Cilliers (processing)
+  sheeting      Rough Linen (https://polyhaven.com/a/rough_linen), by colormass (photography) and Rico Cilliers (processing)
+  baize         Caban (https://polyhaven.com/a/caban), by colormass (photography) and Rico Cilliers (processing)
+  plush         Quatrefoil Jacquard Fabric (https://polyhaven.com/a/quatrefoil_jacquard_fabric), by colormass (photography) and Rico Cilliers (processing)
+  hide          Brown Leather (https://polyhaven.com/a/brown_leather), by Rob Tuytel
+  marble        Marble 01 (https://polyhaven.com/a/marble_01), by Rob Tuytel
+  ashlar        Medieval Blocks 03 (https://polyhaven.com/a/medieval_blocks_03), by Rob Tuytel
+  flags         Monastery Stone Floor (https://polyhaven.com/a/monastery_stone_floor), by Amal Kumar
+  bricks        Red Brick 03 (https://polyhaven.com/a/red_brick_03), by Rob Tuytel
+  tiles         Grey Roof Tiles 02 (https://polyhaven.com/a/grey_roof_tiles_02), by Rob Tuytel
+  crag          Rock Boulder Dry (https://polyhaven.com/a/rock_boulder_dry), by Dimitrios Savva (photography) and Rico Cilliers (processing)
+  basalt        Seaside Rock (https://polyhaven.com/a/seaside_rock), by Dimitrios Savva
+  homespun      Dirty Carpet (https://polyhaven.com/a/dirty_carpet), by Rohit Seervi
+  serge         Fabric 029 (https://ambientcg.com/a/Fabric029), by ambientCG
+
+Each was brought to the films' own two pictures (<name>.jpg, its colour, and <name>.form.jpg, its slope and its gloss) by tools/film/scans.py.
+The other pictures in this folder are drawn by tools/film/materials.py and tools/film/grain.py.

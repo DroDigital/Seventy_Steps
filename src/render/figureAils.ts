@@ -8,9 +8,9 @@ import type { Entity } from '../core/ecs';
 import { ailsOn, bloodSeen } from './ailShown';
 import type { Figure } from './figures';
 
-/** Lets a material of theirs show them. */
+/** Lets a material of theirs show them. They are well until somebody says otherwise (a new Vector4 has a w of 1: he was all rime wherever nothing lays it, as in a film). */
 export function takesAils(m: THREE.ShaderMaterial): void {
-  m.uniforms.uAiled = { value: new THREE.Vector4() };
+  m.uniforms.uAiled = { value: new THREE.Vector4(0, 0, 0, 0) };
   m.uniforms.uAiledMind = { value: new THREE.Vector2() };
 }
 

@@ -63,6 +63,9 @@ describe("the lantern's shafts in the mist (round 116)", () => {
   // guards a uniform belongs to one of these kinds, or this fails with the uniform's name.
   const KINDS: Record<string, RegExp> = {
     'a person': /^(FIGURE_|FITTED_|PLAYER_)/,
+    'a person in a film': /^(FIGURE_|FITTED_|PLAYER_|FORM_|EYES_MADE$|FINE_PAGE$|FILM$)/,
+    'who sleeps and speaks in a film': /^(FIGURE_|FITTED_|FORM_|FINE_PAGE$|FILM$|FILM_(DREAMS|MOUTH)$)/, // (2027-01-02, shaders/sleeping.ts: never the investigator, whose eyes are their own)
+    'a thing in a film': /^(FINE|FINE_PAGE|FILM|SURF_MIRROR|SCANNED|SHEET|INKED)$/,
     'the land, near': /^(SNOW|SNOW_ALONE|LAID_GROUND|SHORE|NEAR_SHADE)$/,
     'a built thing, near': /^(CARVED|PANES|BAKED_GLOW|FOLIAGE|WAKE|NEAR_SHADE)$/,
     'a blade with an oil on it': /^(FIGURE_|FITTED_|PLAYER_|BLADE_OIL$)/, // (2026-12-29: shaders/ailed.ts)

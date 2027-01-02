@@ -1,0 +1,12 @@
+The things in this folder are models of Poly Haven (https://polyhaven.com), each released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+nobody's permission is needed for any use of them, and no credit. It is given all the same:
+
+  clock        Vintage Grandfather Clock 01 (https://polyhaven.com/a/vintage_grandfather_clock_01), by James Ray Cock and Yann Kervran
+  suitcase     Vintage Suitcase (https://polyhaven.com/a/vintage_suitcase), by Maximilian Schuster
+  volumes      Book Encyclopedia Set 01 (https://polyhaven.com/a/book_encyclopedia_set_01), by John Malcolm
+  bust         Marble Bust 01 (https://polyhaven.com/a/marble_bust_01), by Rico Cilliers
+  painting     Fancy Picture Frame 01 (https://polyhaven.com/a/fancy_picture_frame_01), by Rob Tuytel and Rico Cilliers
+  microscope   Vintage Microscope (https://polyhaven.com/a/vintage_microscope), by Luis José Fernández Rodríguez
+
+Each was cut into the parts that move, its pictures laid into two (its colour; its slope, gloss and metal) and written in the films' own form by
+tools/film/props.py, as tools/film/props.json says. The lantern in the films is the game's own, drawn from public/lantern (its LICENSE is there).
