@@ -225,8 +225,8 @@ const ALLOWED: Record<string, Record<string, number>> = {
     'weight past what carries it': 6.5, 'a joint of an arm dead': 4.5, 'hand turned on the forearm': 100, 'upper arm behind the back': 72, '...against the step before it': 17.5,
   },
   'alice:0': { 'moves with both hands on one step': 100 }, // they lie on the bag, and the bag stands on her knees: when a rat goes by and her feet are drawn in, it goes with them
-  'ed:1': { // against the door, when it is over: nothing of it goes on but what holds it up
-    'every joint dead at once': 180, 'hips, chest or head dead': 180, 'a joint of an arm dead': 180, 'unlike itself later (0: it repeats)': 0,
+  'ed:1': { // against the door, when it is over: the coat fills by an inch, more slowly than one sees, and sinks together again; its arms lie where they fell, in sleeves longer than they are
+    'hips, chest or head dead': 4, 'a joint of an arm dead': 20, 'hand turned on the forearm': 104,
   },
   iwanicki: {
     '...against the step before it': 16, // the trowel's knock, when he is in a hurry to be done, for somebody has come
