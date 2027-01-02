@@ -15,6 +15,7 @@ IRIS, PUPIL = 0.0025, 0.0011
 WHITE, BLOOD, PALE = (226, 216, 190), (150, 66, 52), (92, 108, 108)  # the ball, its corners, the iris
 MUD = ('cthulhu_cultist', -38, (-0.105, -0.045, 0.320, 0.455), 0)  # what has dried on his right thigh
 DIRT = (84, 77, 65)
+WET = (70, 67, 60)  # the crust about his hips behind, wet through as it is before: dried pale in its crests it read as a spotted hide
 GREY = (143, 136, 119)  # the morass's mud, dried thin on bare skin: olive enough that a lantern does not turn it to clean flesh
 HIPS = 0.545, 0.592  # between these the generator had put a sewn band about him
 
@@ -39,8 +40,9 @@ def _caked(p):
     light, colour = p.covered(crust > 0.0, MUD, np.array([0.0, -1.0, 0.0]), seed=2, wide=0.040, even=0.8)
     film = hips * ramp(0.02, 0.60, much) * ramp(0.30, 0.60, _creep(q, 11)) * (1.0 - crust) * behind  # (and a thin film of it beyond)
     p.light(0.66, film).dye(DIRT, 0.6, film)
-    p.over(light * 0.74, colour, crust * (0.35 + 0.65 * behind))
-    p.dye(DIRT, 0.55, crust * behind)
+    wet = 0.12 * ramp(0.62, 0.80, light) * ramp(0.45, 0.62, _creep(q, 53))  # (a gleam on some of its crests)
+    p.over(light * 0.58 + wet, colour, crust * (0.35 + 0.65 * behind))
+    p.dye(WET, 0.70, crust * behind)
 
 
 def _cultist(p):

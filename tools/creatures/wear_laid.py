@@ -55,6 +55,24 @@ def laid_by(source, place, many=MANY, keep=None, on=None):
     return Carried(source, L[fine], ways[fine], P[fine], N[fine])
 
 
+def onto(p, points, faces, k=6):
+    """The nearest place to each point on a mesh (`points`, a tree of them): of the triangles about its nearest points."""
+    first = np.argsort(faces.ravel(), kind='stable')
+    start = np.searchsorted(faces.ravel()[first], np.arange(len(points.data) + 1))
+    out, least = p.copy(), np.full(len(p), np.inf)
+    near = points.query(p, k=k, workers=-1)[1]
+    for j in range(k):
+        for n in range(8):  # (the triangles that point has)
+            at = start[near[:, j]] + n
+            has = at < start[near[:, j] + 1]
+            t = points.data[faces[first[at[has]] // 3]]
+            q = np.einsum('nk,nkd->nd', tripo._closest(p[has], t), t)
+            d = np.linalg.norm(q - p[has], axis=1)
+            better = np.flatnonzero(has)[d < least[has]]
+            out[better], least[better] = q[d < least[has]], d[d < least[has]]
+    return out
+
+
 def _cut(pieces, kind):
     """What is left of the original of a piece (shells.Piece), one high and turned as the piece is; and places all over the surface the piece was closed to,
     with the ways they face. That surface is the outermost one: a cloth's folds lie in many layers, which come to lie on one another where the piece is drawn

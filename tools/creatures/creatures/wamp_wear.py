@@ -11,9 +11,8 @@ from scipy.spatial import cKDTree
 
 import wamp_body as made_by
 import wamp_legs as legs
-from tripo import _closest
 from wear_bodies import Body
-from wear_laid import laid_by, original
+from wear_laid import laid_by, onto, original
 from wear_lit import eyeballs
 from wear_source import Source
 
@@ -43,30 +42,12 @@ def _stumps(b, left):
         which, tris = np.unique(b.T[some], return_inverse=True)
         half, mid, high = made_by._girth(z[which])
         a = np.radians(a[which])
-        on = _onto(np.stack([side * half * np.cos(a), mid + high * np.sin(a), z[which]], 1) * b.k - [0.0, made_by.DOWN, 0.0], skin, faces)
+        on = onto(np.stack([side * half * np.cos(a), mid + high * np.sin(a), z[which]], 1) * b.k - [0.0, made_by.DOWN, 0.0], skin, faces)
         bare = there.query(on[tris].reshape(-1, 3, 3).mean(1), workers=-1)[0] > BARE
         T.append(tris.reshape(-1, 3)[bare] + sum(len(p) for p in P))
         P.append(on)
         UV.append(b.UV[some][bare])
     return np.concatenate(P), np.concatenate(T), np.concatenate(UV)
-
-
-def _onto(p, points, faces, k=6):
-    """The nearest place to each point on a mesh (`points`, a tree of them): of the triangles about its nearest points."""
-    first = np.argsort(faces.ravel(), kind='stable')
-    start = np.searchsorted(faces.ravel()[first], np.arange(len(points.data) + 1))
-    out, least = p.copy(), np.full(len(p), np.inf)
-    near = points.query(p, k=k, workers=-1)[1]
-    for j in range(k):
-        for n in range(8):  # (the triangles that point has)
-            at = start[near[:, j]] + n
-            has = at < start[near[:, j] + 1]
-            t = points.data[faces[first[at[has]] // 3]]
-            q = np.einsum('nk,nkd->nd', _closest(p[has], t), t)
-            d = np.linalg.norm(q - p[has], axis=1)
-            better = np.flatnonzero(has)[d < least[has]]
-            out[better], least[better] = q[d < least[has]], d[d < least[has]]
-    return out
 
 
 def trunk():

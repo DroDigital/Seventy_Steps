@@ -16,6 +16,7 @@ THICK = 0.0245  # how high the roll is at the most, where the cloth runs out ove
 STEP = 3  # degrees
 MIDDLE = -0.0020, 0.0212  # what the gown hangs about (x, z), the body one high
 CLOTH = (186, 178, 162), 0.66  # the gown's, and how light
+HIDDEN, SHADED = (136, 122, 124), 0.58  # her legs under it: the gown's own colour between its waist and its hem, and how light that is
 STONE, PALE = (176, 167, 150), 0.70  # her skin, and how light it is in the mean (0 black, 1 white)
 HAIRLINE = ((0.746, 0.778, 0.810, 0.826, 0.842, 0.857, 0.873, 0.889, 0.905, 0.921, 0.937, 0.960),
             (-0.023, -0.005, 0.009, 0.015, 0.030, 0.044, 0.062, 0.078, 0.090, 0.100, 0.107, 0.117))  # heights on the head, it being one high, and how far ahead its hair begins there
@@ -175,8 +176,12 @@ def _great_head(p):
 
 
 def _great_legs(p):
-    """Her feet are of the same stone as her hands: they came whiter."""
-    p.evened(PALE, 0.60, 1.0, wide=0.06, most=1.5).dye(STONE, 0.55)
+    """Her feet are of the same stone as her hands: they came whiter. Above the bands the shade of the tunic's hem lay on her legs, nearly black: a knee that the
+    gown's folds let through stood in it as a slit. There they are of the gown's own colour."""
+    y = p.at[0][..., 1]
+    under = ramp(0.236, 0.250, y) * ramp(0.345, 0.335, y)
+    p.evened(PALE, 0.60, 1.0 - under, wide=0.06, most=1.5).dye(STONE, 0.55, 1.0 - under)
+    p.evened(SHADED, 0.92, under, wide=0.014, most=6.0).dye(HIDDEN, 0.9, under)
 
 
 MENDED = {'great_ones': _great_one, 'great_ones_head': _great_head, 'great_ones_legs': _great_legs, 'great_ones_mantle': _great_mantle, 'great_ones_sash': _great_sash}
