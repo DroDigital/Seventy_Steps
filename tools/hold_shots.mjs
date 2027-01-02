@@ -30,7 +30,7 @@ const makers = (page) => page.evaluate(async (asked) => {
   const all = new Map();
   for (const e of ENTITIES) for (const v of [undefined, 'eldritch', 'boss']) {
     const def = v ? resolveCreature(e.id, v) : e;
-    if (def && def.tier !== 'ally') for (const a of attacksOf(def)) if (GRIPS[a] && !all.has(a)) all.set(a, { grab: a, id: e.id, variant: v ?? '', rank: { lesser: 'lesser', greater: 'greater' }[def.tier] ?? 'horror' });
+    if (def && def.tier !== 'ally') for (const a of attacksOf(def)) if (GRIPS[a] && !all.has(a)) all.set(a, { grab: a, id: e.id, variant: v ?? '', hidden: def.hidden ?? e.hidden ?? null, rank: { lesser: 'lesser', greater: 'greater' }[def.tier] ?? 'horror' });
   }
   return asked === 'all' ? [...all.values()] : ['lesser', 'greater', 'horror'].includes(asked) ? [...all.values()].filter((m) => m.rank === asked) : asked.split(',').map((a) => all.get(a) ?? { grab: a });
 }, asked);
@@ -45,7 +45,8 @@ const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
   window.__its = id;
   for (const [e, m] of c.model) if (e !== g.player.id && e !== id && m.startsWith('creature:')) g.ecs.despawn(e);
   for (const e of [id, g.player.id]) c.health.get(e).hp = c.health.get(e).max = 1e7;
-  g.mind.sanity = 60;
+  g.mind.sanity = Math.min(60, (maker.hidden?.maxSanity ?? 100) - 8); // (what only a failing mind sees is there for one)
+  g.mind.insight = Math.max(g.mind.insight, maker.hidden?.minInsight ?? 0);
   if (!g.player.arms.includes(look.weapon)) (g.player.arms.push(look.weapon), (g.player.reinforced[look.weapon] ??= 0));
   if (g.player.weapon !== look.weapon) window.__h.equip(g, look.weapon);
   window.fxlab.hold(true);
