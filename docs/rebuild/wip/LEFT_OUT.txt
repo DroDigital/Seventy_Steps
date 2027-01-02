@@ -1177,6 +1177,9 @@ public/surfaces/brickThin_form.webp
 public/surfaces/cobble.webp
 public/surfaces/cobble_deep.webp
 public/surfaces/cobble_form.webp
+public/surfaces/elm.webp
+public/surfaces/elm_deep.webp
+public/surfaces/elm_form.webp
 public/surfaces/flagWet.webp
 public/surfaces/flagWet_deep.webp
 public/surfaces/flagWet_form.webp
@@ -1189,6 +1192,9 @@ public/surfaces/lead_form.webp
 public/surfaces/limeBeds.webp
 public/surfaces/limeBeds_deep.webp
 public/surfaces/limeBeds_form.webp
+public/surfaces/limestone.webp
+public/surfaces/limestone_deep.webp
+public/surfaces/limestone_form.webp
 public/surfaces/lutetian.webp
 public/surfaces/lutetianSalt.webp
 public/surfaces/lutetianSalt_deep.webp
@@ -1204,6 +1210,9 @@ public/surfaces/oakWorn_form.webp
 public/surfaces/plasterStone.webp
 public/surfaces/plasterStone_deep.webp
 public/surfaces/plasterStone_form.webp
+public/surfaces/silt.webp
+public/surfaces/silt_deep.webp
+public/surfaces/silt_form.webp
 
 ## variants
 public/props/anchor_a.s7m
