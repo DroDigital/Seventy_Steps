@@ -191,7 +191,7 @@ const cushion: Form = {
     if (level === 2) return;
     for (let k = by(level, 2, 1, 0); k > 0; k--) {
       const a = r() * 6.28;
-      dome(b, r, 'cushion', between(r, 0.5, 0.8), between(r, 0.5, 0.8), { light: [0.84, 1] }, false);
+      if (k < 2) dome(b, r, 'cushion', between(r, 0.5, 0.8), between(r, 0.5, 0.8), { light: [0.84, 1] }, false);
       if (level === 0) b.face(plus(v(0, 0.86, 0), bearing(a), between(r, 0.1, 0.5)), plus(UP, bearing(a), 0.3), 0.17, 'bloom', { flex: 0 });
     }
   },
@@ -236,8 +236,8 @@ const catkins: Form = {
       const yaw = from + k * 2.39996;
       const [out, up] = [between(r, 0.14, 0.44), between(r, 0.26, 0.48)];
       const line = [0, 0.4, 0.75, 1].map((t) => plus(v(0, up * t ** 0.8, 0), bearing(yaw), out * t ** 1.3));
-      b.tube(line, tapered(0.016, 0.007), by(level, 3, 2, 2), 'bark', { light: [0.6, 0.9], flex: 0.6, u: [0.3, 0.5] });
-      for (let q = 0; q < by(level, 2, 1, 0); q++) strand(b, r, line[3 - q]!, between(r, 0.44, 0.62), by(level, 0.034, 0.05, 0), 'catkin', by(level, 6, 3, 1), {}, 0.06);
+      b.tube(line, tapered(0.016, 0.007), 2, 'bark', { light: [0.6, 0.9], flex: 0.6, u: [0.3, 0.5] });
+      for (let q = 0; q < by(level, 2, 1, 0); q++) strand(b, r, line[3 - q]!, between(r, 0.44, 0.62), by(level, 0.034, 0.05, 0), 'catkin', by(level, 5, 3, 1), {}, 0.06);
       if (level === 0) b.card(line[2]!, yaw + 1, 0.16, 0.05, 0.035, 'felt', 2, { light: [0.7, 1.05] });
     }
   },
@@ -262,7 +262,7 @@ const felts: Form = {
   variants: [4, 3, 2],
   make(b, level, r) {
     if (level === 2) return void dome(b, r, 'cushion', 1, 0.8, { light: [0.9, 1.05] }, true);
-    rosette(b, r, by(level, 9, 5, 0), v(0, 0, 0), 0.62, 0.95, by(level, 0.2, 0.26, 0), 'felt', by(level, 4, 2, 1), { light: [0.42, 1.08] }, level === 0);
+    rosette(b, r, by(level, 9, 4, 0), v(0, 0, 0), 0.62, 0.95, by(level, 0.2, 0.27, 0), 'felt', 2, { light: [0.42, 1.08] }, level === 0);
   },
 };
 /** Groundsel, as tall as a cottage: a trunk in the felt of its dead leaves, parted in two or three, on each a rosette, and out of every rosette its hair goes up. */
@@ -292,7 +292,7 @@ const spikes: Form = {
       const [a, d] = [k * 2.4, 0.36 * Math.sqrt(k / n)];
       const high = k ? between(r, 0.25, 0.75) : 1;
       const at = plus(v(0, -0.03, 0), bearing(a), d);
-      b.tube([at, plus(plus(at, UP, high * 0.5), bearing(a), d * 0.12), plus(plus(at, UP, high), bearing(a), d * 0.3)], (t) => (0.035 + 0.045 * high) * (1 - 0.98 * t) + 0.001, by(level, 5, 3, 2), 'spike', { light: [0.84, 1.14], flex: 0, flutter: 0, u: [0.3, 0.62] });
+      b.tube([at, plus(plus(at, UP, high * 0.5), bearing(a), d * 0.12), plus(plus(at, UP, high), bearing(a), d * 0.3)], (t) => (0.035 + 0.045 * high) * (1 - 0.98 * t) + 0.001, by(level, 3, 2, 2), 'spike', { light: [0.84, 1.14], flex: 0, flutter: 0, u: [0.3, 0.62] });
     }
   },
 };
