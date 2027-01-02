@@ -8223,58 +8223,6 @@
     }
    ]
   },
-  "arms/gun_crack": {
-   "kind": "row",
-   "most": 0.22,
-   "bright": -3,
-   "loud": -17.8,
-   "takes": [
-    {
-     "id": "AtaXBwcR7pGxmSCcGPRS",
-     "date": "2026-12-31",
-     "seconds": 11.0,
-     "prompt": "Five separate single shots of an old heavy revolver, one hard dry crack and a short boom each, one second of silence between each, every one a little different, close, outdoors, no echo.",
-     "from": 0,
-     "to": 0.748,
-     "length": 0.23,
-     "loud": -17.0,
-     "hz": 1146
-    },
-    {
-     "id": "AtaXBwcR7pGxmSCcGPRS",
-     "date": "2026-12-31",
-     "seconds": 11.0,
-     "prompt": "Five separate single shots of an old heavy revolver, one hard dry crack and a short boom each, one second of silence between each, every one a little different, close, outdoors, no echo.",
-     "from": 3.109,
-     "to": 3.871,
-     "length": 0.23,
-     "loud": -16.1,
-     "hz": 1073
-    },
-    {
-     "id": "AtaXBwcR7pGxmSCcGPRS",
-     "date": "2026-12-31",
-     "seconds": 11.0,
-     "prompt": "Five separate single shots of an old heavy revolver, one hard dry crack and a short boom each, one second of silence between each, every one a little different, close, outdoors, no echo.",
-     "from": 6.032,
-     "to": 6.835,
-     "length": 0.23,
-     "loud": -16.0,
-     "hz": 1083
-    },
-    {
-     "id": "AtaXBwcR7pGxmSCcGPRS",
-     "date": "2026-12-31",
-     "seconds": 11.0,
-     "prompt": "Five separate single shots of an old heavy revolver, one hard dry crack and a short boom each, one second of silence between each, every one a little different, close, outdoors, no echo.",
-     "from": 8.507,
-     "to": 9.279,
-     "length": 0.23,
-     "loud": -15.9,
-     "hz": 1150
-    }
-   ]
-  },
   "arms/silver_sear": {
    "kind": "row",
    "most": 0.7,
@@ -14968,42 +14916,6 @@
      "length": 5.61,
      "loud": -15.0,
      "hz": 408
-    }
-   ]
-  },
-  "cue/found": {
-   "kind": "one",
-   "most": 5.6,
-   "bright": -12,
-   "slow": 1,
-   "loud": -14.1,
-   "takes": [
-    {
-     "id": "LxA2aHiXet5rhknul02Y",
-     "date": "2026-12-31",
-     "seconds": 6.0,
-     "prompt": "One stroke of a great cracked church bell close by, low and out of tune with itself, a deep swell felt in the chest and a breath of air over stone, long decay.",
-     "length": 4.95,
-     "loud": -15.0,
-     "hz": 1087
-    },
-    {
-     "id": "4Qs8auTLWH4N0Yv5DK5R",
-     "date": "2026-12-31",
-     "seconds": 6.0,
-     "prompt": "One stroke of a great cracked church bell close by, low and out of tune with itself, a deep swell felt in the chest and a breath of air over stone, long decay.",
-     "length": 5.23,
-     "loud": -15.0,
-     "hz": 741
-    },
-    {
-     "id": "Zq3o1RtxOXAGdRqin763",
-     "date": "2026-12-31",
-     "seconds": 6.0,
-     "prompt": "One stroke of a great cracked church bell close by, low and out of tune with itself, a deep swell felt in the chest and a breath of air over stone, long decay.",
-     "length": 5.26,
-     "loud": -15.0,
-     "hz": 1039
     }
    ]
   },
