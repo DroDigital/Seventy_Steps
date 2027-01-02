@@ -10,7 +10,7 @@ const fall = (share: number, low = 0.34, high = 0.58): Grown => ({ form: 'fallgr
 const wire = (share: number, high = 0.2): Grown => ({ form: 'wire', share, tall: [0.1, high] });
 const litter = (share: number): Grown => ({ form: 'litter', share, tall: [0.07, 0.14] });
 const barrow = (share: number, low = 0.7, high = 1.6, thick = 0.15): Grown => ({ form: 'barrow', share, tall: [low, high], thick });
-const bracken = (share: number, high = 1.1): Grown => ({ form: 'bracken', share, tall: [0.6, high], thick: 0.62 });
+const bracken = (share: number, high = 1.1): Grown => ({ form: 'bracken', share, tall: [0.6, high], thick: 0.46 });
 const teasel = (share: number, high = 1.6): Grown => ({ form: 'teasel', share, tall: [1, high], thick: 0.5 });
 const dock = (share: number, high = 1.1): Grown => ({ form: 'dock', share, tall: [0.66, high], thick: 0.75 });
 const thorn = (share: number, high = 0.95): Grown => ({ form: 'thornapple', share, tall: [0.55, high], thick: 0.5 });

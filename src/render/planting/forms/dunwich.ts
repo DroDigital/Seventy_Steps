@@ -81,7 +81,7 @@ function teaselHead(p: Pen, r: Rng, at: Point, way: number, size: number, k = 1)
     for (let q = 0; q < 4; q++) {
       const s = q % 2 ? 1 : -1;
       const wide = (front ? 0.3 : 0.62) * size * between(r, 0.8, 1.2);
-      p.stroke(bow(up(0, s * size * 0.1), up(size * between(r, 1.1, 1.75), s * wide), s * 0.3, 7), tapered(size * 0.045 + 0.5, 0.4), () => lit(front ? EDGE : DRY, k * between(r, 0.8, 1.05)));
+      p.stroke(bow(up(0, s * size * 0.1), up(size * between(r, 1.3, 2), s * wide), s * 0.34, 7), tapered(size * 0.05 + 0.6, 0.5), () => lit(front ? DRY : CANE, k * between(r, 0.9, 1.2)));
     }
   };
   bracts(false);
@@ -140,7 +140,7 @@ function frond(p: Pen, r: Rng, line: readonly Point[], wide: number, tone: (k: n
     const n = Math.max(3, Math.round(long / 4.4));
     for (let i = 0; i < n; i++) for (const e of [-1, 1]) {
       const { at: c, way: w } = along(rib, 0.1 + 0.88 * (i / n));
-      p.petal(c, w + e * 1.15, Math.max(2.4, long * 0.2 * (1 - 0.72 * (i / n))), Math.max(1.05, long * 0.045), paint);
+      p.petal(c, w + e * 1.15, Math.max(2.4, long * 0.16 * (1 - 0.72 * (i / n))), Math.max(1.05, long * 0.04), paint);
     }
     p.stroke(rib, tapered(0.9, 0.4), () => lit(RUST[0], 1.1));
   }
@@ -295,7 +295,7 @@ function paint(b: Brush): void {
       }
     }
   }
-  frond(b.pen('bracken'), r, bow([64, -2], [66, 253], 0.05, 20), 60, (k) => (r() < 0.78 ? rust(k, 0.1, 0.96) : ochre(k, 0.1, 0.95)), 0.24, 17);
+  frond(b.pen('bracken'), r, bow([64, -2], [66, 253], 0.05, 20), 60, (k) => (r() < 0.78 ? rust(k, 0.1, 0.96) : ochre(k, 0.1, 0.95)), 0.24, 11);
   {
     const p = b.pen('brackenside');
     for (let k = 0; k < 15; k++) {
@@ -550,7 +550,7 @@ const teasel: Form = {
     const phase = r();
     const o: Make = { light: [0.7, 1.05], flex: 0.55, phase, bough: [0, 0.03] };
     const head = (at: V3, way: V3, size: number): void => {
-      for (const turn of [0, 1.57]) b.strip([plus(at, way, -size * 0.16), plus(at, way, size * 1.04)], () => size * 0.3, bearing(phase * 6 + turn), 'teaselhead', { ...o, light: [0.96, 1.1], bough: [0.03, 0.04] });
+      for (const turn of [0, 1.57]) b.strip([plus(at, way, -size * 0.16), plus(at, way, size * 1.04)], () => size * 0.3, bearing(phase * 6 + turn), 'teaselhead', { ...o, light: [0.66, 0.96], bough: [0.03, 0.04] });
     };
     for (let m = 0; m < 2; m++) {
       const tall = m ? between(r, 0.6, 0.78) : 0.86;
