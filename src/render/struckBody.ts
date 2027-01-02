@@ -11,6 +11,8 @@
 import * as THREE from 'three';
 import { PLAYER_FRAME, type PlayerJoint } from '../data/player/playerIndex';
 import { STRUCK as T, STRUCK_GIVES, STRUCK_PARTS, STRUCK_SPRING, type StruckPart } from '../data/struckTuning';
+import { AIL_CARRY } from '../data/ailLook';
+import type { Carriage } from './ails/carriage';
 import { mixUpperArm, mixWrist } from './armMix';
 import { reach, type Limb } from './armReach';
 import type { Figure } from './figures';
@@ -69,14 +71,15 @@ export interface StruckBody {
   cycle: [number, number]; // where each boot was in its stride
   phase: number;
   going: number; // 0 standing, 1 on his way
-  share: { up: number; low: number; arms: number; acts: number };
+  share: { up: number; low: number; arms: number; acts: number; ails: number };
+  ails: Carriage | null; // how he carries himself under what ails him, while anything does (ails/carriage.ts)
 }
 
 export const newStruckBody = (): StruckBody => ({
   awake: false, clock: 0, x: new Float64Array(N * 3), v: new Float64Array(N * 3), coming: [], owed: 0,
   clutch: newAct(), spot: new THREE.Vector3(0, 0.16, 0.13), spotOut: new THREE.Vector3(0, 0, 1), fold: newAct(), wind: newAct(), droop: newAct(), breath: -1,
   hang: [newAct(), newAct()], close: [newAct(), newAct()], buckle: [newAct(), newAct()], limp: [0, 0], cycle: [0, 0], phase: 0, going: 0,
-  share: { ...T.shares.carried },
+  share: { ...T.shares.carried }, ails: null,
 });
 
 const at = (j: PlayerJoint): THREE.Vector3 => new THREE.Vector3(...PLAYER_FRAME[j].at);
@@ -297,7 +300,7 @@ export function stepStruck(s: StruckBody, dt: number, doing: Doing, speed: numbe
   dt = Math.min(dt, 0.1);
   const want = T.shares[doing];
   const ease = 1 - Math.exp(-T.share * dt);
-  for (const k of ['up', 'low', 'arms', 'acts'] as const) s.share[k] += (want[k] - s.share[k]) * ease;
+  for (const k of ['up', 'low', 'arms', 'acts', 'ails'] as const) s.share[k] += (want[k] - s.share[k]) * ease;
   s.going += ((speed > 0.4 ? 1 : 0) - s.going) * (1 - Math.exp(-7 * dt));
   for (const i of [0, 1] as const) {
     const was = s.cycle[i];
@@ -347,7 +350,7 @@ export function stepStruck(s: StruckBody, dt: number, doing: Doing, speed: numbe
       }
     }
   }
-  const moving = s.coming.length > 0 || Math.abs(s.owed) > 1e-6 || s.limp[0] > 0 || s.limp[1] > 0 || s.breath >= 0 || ![s.clutch, s.fold, s.wind, s.droop, ...s.hang, ...s.close, ...s.buckle].every((a) => over(a, s.clock));
+  const moving = !!s.ails || s.coming.length > 0 || Math.abs(s.owed) > 1e-6 || s.limp[0] > 0 || s.limp[1] > 0 || s.breath >= 0 || ![s.clutch, s.fold, s.wind, s.droop, ...s.hang, ...s.close, ...s.buckle].every((a) => over(a, s.clock));
   if (moving) return;
   for (let c = 0; c < N * 3; c++) if (Math.abs(s.x[c]) > T.still || Math.abs(s.v[c]) > 20 * T.still) return;
   calm(s);
@@ -361,6 +364,7 @@ export function calm(s: StruckBody): void {
   s.owed = 0;
   s.limp = [0, 0];
   s.breath = -1;
+  s.ails = null;
   for (const a of [s.clutch, s.fold, s.wind, s.droop, ...s.hang, ...s.close, ...s.buckle]) Object.assign(a, { k: 0, v: 0, from: 0, until: -1, level: 0 });
   Object.assign(s.share, T.shares.carried);
   s.awake = false;
@@ -498,6 +502,14 @@ export function layStruck(f: Figure, s: StruckBody, m: Manner): void {
   thrown(s, 'waist', up, waist);
   thrown(s, 'ribs', up, ribs);
   thrown(s, 'head', up, head);
+  const ails = s.ails;
+  const ill = ails ? s.share.ails * AIL_CARRY.his : 0;
+  if (ails) { // (no spring of his: a shiver is quicker than any of them)
+    waist.addScaledVector(off.fromArray(ails.waist), ill);
+    ribs.addScaledVector(off.fromArray(ails.waist).add(p2.fromArray(ails.ribs)), ill);
+    head.addScaledVector(off.add(p2.fromArray(ails.head)), ill);
+    if (low > 0) hips.addScaledVector(off.fromArray(ails.hips), ill);
+  }
   within(waist, pelvis, T.joints.waist);
   within(ribs, waist, T.joints.ribs);
   within(head, ribs, T.joints.neck);
@@ -514,7 +526,9 @@ export function layStruck(f: Figure, s: StruckBody, m: Manner): void {
     upperNow(NOW, i, qc);
     qa.fromArray(NOW.arms, j).premultiply(turnBy(thrown(s, clav, k, off), qb)).toArray(B.arms, j);
     // his arm from upright: gone as far as its own spring has it, or, as much as he is using it, with his ribs
-    off.copy(thrown(s, upper, 1, p2)).sub(ribs).multiplyScalar(up > 0 ? k / Math.max(up, 1e-3) : 0).add(ribs);
+    thrown(s, upper, 1, p2);
+    if (ails) p2.addScaledVector(off.fromArray(ails.arms[i]), ill * (m.full[i] ? AIL_CARRY.armed : 1));
+    off.copy(p2).sub(ribs).multiplyScalar(up > 0 ? k / Math.max(up, 1e-3) : 0).add(ribs);
     qb.copy(B.chest).multiply(qd.fromArray(B.arms, j)).invert();
     qb.multiply(turnBy(off, qa)).multiply(qc).normalize().toArray(B.arms, j + 4);
     bendTo(NOW, B, i, bendOf(NOW, i) + thrown(s, fore, k, off).x);
@@ -525,7 +539,8 @@ export function layStruck(f: Figure, s: StruckBody, m: Manner): void {
     hanging(B, i, s.hang[i].k * (m.full[i] ? T.arm.armed : 1) * (0.35 + 0.65 * free));
     holding(B, i, s.close[i].k * (1 - s.hang[i].k) * (m.full[i] ? 1.3 * T.arm.armed : 0.9) * free, m.full[i]);
   }
-  const left = s.clutch.k * m.hands[1] * (1 - s.close[1].k) * (1 - s.hang[1].k);
+  const ache = ails && m.weapon !== 'axe' ? ails.clutch * s.share.ails : 0; // (his hand goes to where it hurts, and stays there)
+  const left = Math.max(s.clutch.k, ache) * m.hands[1] * (1 - s.close[1].k) * (1 - s.hang[1].k);
   clutching(B, s, 1, left * (m.full[1] ? 0.8 : 1));
 
   if (m.seated || low === 0) {

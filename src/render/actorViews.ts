@@ -49,6 +49,7 @@ import { tieHold } from './heldTie';
 import { inHold, offFloor } from './playerHeld';
 import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { cower, layStone } from './figureStone';
+import { ailsOn } from './ailShown';
 import { layFigureAils } from './figureAils';
 import { layOil, oilOfTrail } from './bladeCoat';
 import { STONE } from './stoneGaze';
@@ -406,7 +407,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
         his?.burst(id, s, time);
       }
       const ground = groundAbout(g, f.root, id === g.player.id && g.player.gatePass ? (x, z) => groundWalked(g, x, z) : undefined);
-      answerStruck((v.struck ??= newAnswer()), f, held ? [] : felt, held ? [] : landed, { dt, time, halted: !!a && a.hitstop > 0, still, move, def, guard, kneel: v.kneel, seated: cushion !== undefined, speed, phase: v.stride, footing, weapon: pilot.weapon, ground, snow: v.sunk }); // (what a hold does to him goes through him by his struggle: playerHeld.ts)
+      answerStruck((v.struck ??= newAnswer()), f, held ? [] : felt, held ? [] : landed, { dt, time, halted: !!a && a.hitstop > 0, still, move, def, guard, kneel: v.kneel, seated: cushion !== undefined, speed, phase: v.stride, footing, weapon: pilot.weapon, ground, snow: v.sunk, ails: held ? undefined : ailsOn(id), seed: (id * 0.6180339887) % 1 }); // (what a hold does to him goes through him by his struggle: playerHeld.ts)
       wounds.update(id, f, time, his?.drop);
     }
     if (pilot) tieHold(f, id, held ?? null, pilot.held?.move ?? null, dt); // what has hold of them: where it lies on them, and their hand on it

@@ -5,7 +5,10 @@
 
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
+import { AIL_CARRY } from '../data/ailLook';
 import type { MoveDef } from '../data/moves';
+import type { AilShares } from './ailShown';
+import { carriageOf, newCarriage, type Carriage } from './ails/carriage';
 import type { Figure } from './figures';
 import type { Ground } from './gait';
 import type { Footing } from './playerFooting';
@@ -13,7 +16,7 @@ import { calm, layStruck, newStruckBody, stepStruck, takeBlow, type Doing, type 
 import type { StruckHim } from './struckHim';
 import type { Felt } from './struckRead';
 
-export interface Answer { body: StruckBody }
+export interface Answer { body: StruckBody; carriage?: Carriage }
 export const newAnswer = (): Answer => ({ body: newStruckBody() });
 
 export interface Manner {
@@ -32,6 +35,8 @@ export interface Manner {
   weapon: string;
   ground?: Ground;
   snow: number;
+  ails?: Readonly<AilShares>; // what of each affliction is to be seen on him (ailShown.ts)
+  seed?: number; // 0..1: whose body it is, for no two to shiver in step
 }
 
 /** In a blow's stop he has begun to go with it already, slowly. */
@@ -79,6 +84,9 @@ export function answerStruck(a: Answer, f: Figure, felt: readonly Felt[], landed
   }
   for (const s of felt) if (s.jolt) takeBlow(body, f, own(f, s));
   for (const s of landed) takeBlow(body, f, own(f, s));
+  const ill = m.ails && Math.max(m.ails.bleed, m.ails.poison, m.ails.burn, m.ails.frost, m.ails.delirium) >= AIL_CARRY.least ? m.ails : null;
+  body.ails = ill && carriageOf(ill, body.clock, m.seed ?? 0, a.carriage ??= newCarriage());
+  if (ill) body.awake = true;
   if (!body.awake) return;
   stepStruck(body, m.halted ? m.dt * STOPPED : m.dt, doingOf(m), m.speed, m.phase);
   layStruck(f, body, { footing: m.footing, weapon: m.weapon, ground: m.ground, snow: m.snow, seated: m.seated, ...handsOf(f, m.weapon) });

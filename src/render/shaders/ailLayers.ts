@@ -124,11 +124,13 @@ float fireHeat() {
   float k = vFire.x, much = vFire.y;
   vec3 p = vAt * vFire.z + vFire.w * 17.0;
   float t = uTime * 1.5;
-  vec2 warp = vec2(ailNoise(vec3(p.x * 1.9, p.y * 1.5 - t * 1.6, p.z * 1.9)), ailNoise(vec3(p.z * 1.9 + 7.0, p.y * 1.5 - t * 1.6, p.x * 1.9 + 3.0))) - 0.5;
-  p.xz += warp * (0.22 + 0.5 * k);
-  float body = ailNoise(vec3(p.x * 3.0, p.y * 0.76 - t * 1.25, p.z * 3.0)); // the tongues...
-  float licks = ailNoise(vec3(p.x * 7.4, p.y * 1.8 - t * 3.1, p.z * 7.4) + 9.0); // ...and what runs up them
-  float heat = (body * 0.63 + licks * 0.37) * 2.5 - 0.90 - 0.66 * k - 0.52 * vFront.x; // (from skin that is all alight to tips that are few)
+  vec2 warp = (vec2(ailNoise(vec3(p.x * 2.2, p.y * 1.7 - t * 1.9, p.z * 2.2)), ailNoise(vec3(p.z * 2.2 + 7.0, p.y * 1.7 - t * 1.9, p.x * 2.2 + 3.0))) - 0.5) * (0.16 + 0.34 * k);
+  p.xz += warp + (ailNoise(vec3(p.x * 6.0, p.y * 4.0 - t * 3.6, p.z * 6.0 + 4.0)) - 0.5) * 0.10 * (0.3 + k);
+  // Its tongues run along the ridges of a noise, not over its hills: a ridge comes to a point where it gives out, and is hottest along its middle, as a flame does and is.
+  float tongues = 1.0 - abs(2.0 * ailNoise(vec3(p.x * 3.7, p.y * 0.58 - t * 1.15, p.z * 3.7)) - 1.0);
+  float licks = 1.0 - abs(2.0 * ailNoise(vec3(p.x * 8.6, p.y * 1.7 - t * 2.6, p.z * 8.6) + 9.0) - 1.0);
+  float mass = ailNoise(vec3(p.x * 2.0, p.y * 0.46 - t * 0.9, p.z * 2.0) + 21.0); // where there is more of it, and less
+  float heat = (tongues * sqrt(tongues) * 0.41 + licks * 0.28 + mass * 0.31) * 2.0 - 0.64 - 0.72 * k - 0.46 * vFront.x; // (from skin that is all alight to tips that are few)
   heat -= 0.10 * smoothstep(0.55, 0.0, abs(vFront.y)); // (where a layer turns away it gives out before the next one does: none of their edges is seen)
   heat += (much - 1.0) * 0.75;
   return clamp(heat, 0.0, 0.98) * (1.0 - 0.9 * vFog);

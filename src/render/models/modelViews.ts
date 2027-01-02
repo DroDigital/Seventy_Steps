@@ -7,7 +7,9 @@
  * its veils are formViews.ts's. Read-only on the simulation.
  */
 
-import { fadeAils, layAils } from '../ailShown';
+import { ailsOn, fadeAils, layAils } from '../ailShown';
+import { AIL_CARRY } from '../../data/ailLook';
+import { carriageOf, carriedBy, newCarriage, type Carriage } from '../ails/carriage';
 import * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import { bodyOf } from '../../data/bodies';
@@ -133,7 +135,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { struck?: Struck; beside?: Beside; fur?: FurState; grip?: GripState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
+interface Body { ails?: { t: number; much: number; now: Carriage }; struck?: Struck; beside?: Beside; fur?: FurState; grip?: GripState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
@@ -298,6 +300,23 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     row[2] = -1; // (all of the rest is gone)
     layMarks(model, heard, mats, { id, yaw: place.yaw, scale: place.scale, time, clips: heardIn }, blood);
     heard.length = 0;
+  };
+
+  /** What ails it has its body too (ails/carriage.ts), over all it does but its blows, what it holds, its changes of phase and its death: those have to be read. */
+  const carries = (id: Entity, body: Body, model: CreatureModel, pose: Pose, kind: string, stands: boolean, pin: boolean, scale: number, dt: number): Pose => {
+    const s = ailsOn(id);
+    if (!s || isForm(model)) return pose;
+    const free = !pin && kind !== 'attack' && kind !== 'death' && !body.player.state.act && !heldBy(g, id);
+    const own = (body.ails ??= { t: 0, much: 0, now: newCarriage() });
+    own.t += dt;
+    own.much += ((free ? 1 : 0) - own.much) * (1 - Math.exp(-dt * (free ? AIL_CARRY.comes : AIL_CARRY.goes)));
+    if (own.much < 0.02 || Math.max(s.bleed, s.poison, s.burn, s.frost, s.delirium) < AIL_CARRY.least) return pose;
+    plans.want(model);
+    const plan = plans.get(model);
+    if (!plan) return pose;
+    const f = frameOf(model, plan);
+    carriageOf(s, own.t, (id * 0.6180339887) % 1, own.now, Math.max(1, (model.height * scale) / 1.8) ** 0.5);
+    return layStruck(carriedBy(own.now, f, model, own.much), f, model, pose, stands);
   };
 
   const views: ModelViews = {
@@ -483,6 +502,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         stepStruck(body.struck, dt);
         pose = layStruck(body.struck, frameOf(model, plan), model, pose, !input.aloft);
       }
+      pose = carries(d.id, body, model, pose, kind, !input.aloft, !!pin, scale, (a?.hitstop ?? 0) > 0 ? 0 : dt);
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       const has = heldBy(g, d.id); // whoever it holds: its hands are on them (modelGrip.ts)
       if (has || body.grip?.size || body.grip?.stoop || body.grip?.cling) layGrip(model, (body.grip ??= new Map()), has?.held!.move ?? null, has ? meeting(has.id) : null, s, mats, scale, dt);

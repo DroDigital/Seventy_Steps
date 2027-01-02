@@ -17,7 +17,7 @@ export const createCrystals = (parent: THREE.Object3D, skin: AilSkin): Layers =>
 
 /** Boils, in clusters. */
 export const createBoils = (parent: THREE.Object3D, skin: AilSkin): Layers =>
-  createLayers(parent, skin, { shape: domeShape(), at: { count: AIL_LAYERS.boils.many, near: { patches: 9, reach: 0.09 }, wants: (_, up) => 0.25 + up } }, [material(skin, BOIL_VERT, BOIL_FRAG)], [0], 'boils');
+  createLayers(parent, skin, { shape: domeShape(), at: { count: AIL_LAYERS.boils.many, near: { patches: 14, reach: 0.09 }, wants: (_, up) => 0.25 + up } }, [material(skin, BOIL_VERT, BOIL_FRAG)], [0], 'boils');
 
 const threads = (parent: THREE.Object3D, skin: AilSkin, colour: THREE.IUniform, how: { many: number; thread: readonly [number, number, number, number] }, name: string): Layers =>
   createLayers(parent, skin, { shape: threadShape(), at: { count: how.many, wants: (n) => Math.max(0.02, 0.35 - n.y) } }, [material(skin, THREAD_VERT, THREAD_FRAG, { uThread: { value: new THREE.Vector4(...how.thread) }, uThreadColour: colour })], [0], name);

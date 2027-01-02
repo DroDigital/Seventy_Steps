@@ -121,17 +121,17 @@ export const STRUCK = {
   },
   /** Taken on his guard: how far both arms are driven in upon him. */
   guard: { arm: 0.46, bend: 0.6, clav: 0.17 },
-  /** How much of it is laid on him by what he is doing: above his waist, below it, on the arms he is using, and whether he may put a hand to it or limp. */
+  /** How much of it is laid on him by what he is doing: above his waist, below it, on the arms he is using, and whether he may put a hand to it or limp. `ails`: and of how he carries himself under what ails him (ails/carriage.ts). */
   shares: {
-    carried: { up: 1, low: 1, arms: 1, acts: 1 }, // standing or going
-    guard: { up: 0.75, low: 1, arms: 0.8, acts: 0 },
-    walkOn: { up: 0.7, low: 1, arms: 0.3, acts: 0.4 }, // drinking or loading as he walks
-    reeling: { up: 0.75, low: 0.45, arms: 0.8, acts: 1 }, // his own clip has him thrown already
-    busy: { up: 0.45, low: 0.5, arms: 0.25, acts: 0 }, // in a blow of his, a shot, a parry
-    tumbling: { up: 0.25, low: 0, arms: 0.3, acts: 0 }, // a roll or a spring back
-    kneeling: { up: 0.6, low: 0, arms: 0.6, acts: 0 },
-    seated: { up: 0.8, low: 0, arms: 0.35, acts: 0 },
-    fallen: { up: 0.5, low: 0, arms: 0.4, acts: 0 },
+    carried: { up: 1, low: 1, arms: 1, acts: 1, ails: 1 }, // standing or going
+    guard: { up: 0.75, low: 1, arms: 0.8, acts: 0, ails: 0.5 },
+    walkOn: { up: 0.7, low: 1, arms: 0.3, acts: 0.4, ails: 0.7 }, // drinking or loading as he walks
+    reeling: { up: 0.75, low: 0.45, arms: 0.8, acts: 1, ails: 0.4 }, // his own clip has him thrown already
+    busy: { up: 0.45, low: 0.5, arms: 0.25, acts: 0, ails: 0 }, // in a blow of his, a shot, a parry
+    tumbling: { up: 0.25, low: 0, arms: 0.3, acts: 0, ails: 0 }, // a roll or a spring back
+    kneeling: { up: 0.6, low: 0, arms: 0.6, acts: 0, ails: 0.8 },
+    seated: { up: 0.8, low: 0, arms: 0.35, acts: 0, ails: 0.6 },
+    fallen: { up: 0.5, low: 0, arms: 0.4, acts: 0, ails: 0 },
   },
   share: 16, // a second: how soon one share gives way to another
 } as const;

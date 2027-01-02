@@ -65,6 +65,23 @@ export const AIL_BODY = {
 } as const;
 
 /**
+ * How a body carries itself under each, at its whole (render/ails/carriage.ts): radians it is bowed, sways, shakes, writhes or is jerked by, a man's metres it sinks by, and times a second. `late`: the power of the gauge by which it comes. `heaves`: for how much of the time
+ * between two hurts of the poison it heaves. `his`: how much of it there is on the investigator, who has to be steered; `comes`, `goes`: a second, how quickly it is given way to and left off, for a blow of its own.
+ */
+export const AIL_CARRY = {
+  frost: { late: 1.3, bow: 0.2, shake: 0.034, hz: 8.6, arms: 0.24, teeth: 5 },
+  poison: { bow: 0.3, sway: 0.05, heaves: 0.9, heave: 0.34, drop: 0.045, gapes: 0.3 },
+  bleed: { bow: 0.18, beat: 0.035, drop: 0.012, list: 0.1, sway: 0.03 },
+  burn: { writhe: 0.13, back: 0.12, arms: 0.34, screams: 0.4 },
+  delirium: { hangs: 0.3, jerk: 0.34, sway: 0.05, gapes: 0.22 },
+  his: 0.6,
+  armed: 0.35, // how much of it goes into an arm of his that has something in its hand
+  comes: 4,
+  goes: 14,
+  least: 0.01, // less than this of it on a body is not laid at all
+} as const;
+
+/**
  * What wraps a body and what grows on it (render/ails/): under how much of an affliction none of it is drawn; and of each, metres for a metre of the body's height, to that power (a great body's is bigger, but not by as much), and at the most. `many`: how many
  * of them on one body. `thread`: how long and how thick a thread is, of those metres, how many a second it draws out, and how far its drop falls.
  */
@@ -72,7 +89,7 @@ export const AIL_LAYERS = {
   least: 0.02,
   fire: { per: 0.38, grows: 0.8, most: 7 },
   crystals: { per: 0.088, grows: 0.8, most: 2.4, many: 230 },
-  boils: { per: 0.029, grows: 0.8, most: 0.6, many: 90 },
+  boils: { per: 0.034, grows: 0.8, most: 0.7, many: 130 },
   blood: { per: 0.15, grows: 0.8, most: 3, many: 46, thread: [1.5, 0.028, 0.5, 0.5] },
   bile: { per: 0.15, grows: 0.8, most: 3, many: 26, thread: [2.2, 0.036, 0.28, 0.35] },
   eyes: { per: 0.032, grows: 0.8, most: 0.9, many: 9 },

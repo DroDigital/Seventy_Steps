@@ -147,11 +147,11 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     if (!q) return;
     const way = facing(id);
     const mouth = { x: q.x + way.x * 0.14 * k, y: q.y - 0.1 * k, z: q.z + way.z * 0.14 * k };
-    for (let i = 0; i < Math.round(4 * strong); i++) {
+    for (let i = 0; i < Math.round(6 * strong); i++) {
       const out = rand(0.9, 1.9) * strong * k;
       fx.spawn({
-        ...mouth, vx: way.x * out + rand(-0.25, 0.25) * k, vy: rand(-0.3, 0.7) * k, vz: way.z * out + rand(-0.25, 0.25) * k, life: 0.9, size: rand(0.05, 0.1) * k, grow: 0.9, color: mixRgb(BILE, WHITE, 0.06), colorEnd: scaleRgb(BILE, 0.55),
-        gravity: 9.8, drag: 0.3, shape: 'gout', stretch: 0.22, thick: Math.random() * 0.999, floor: ground(mouth.x, mouth.z), bounce: 0, hold: 0.8,
+        ...mouth, vx: way.x * out + rand(-0.25, 0.25) * k, vy: rand(-0.3, 0.7) * k, vz: way.z * out + rand(-0.25, 0.25) * k, life: 0.9, size: rand(0.06, 0.13) * k, grow: 0.9, color: mixRgb(BILE, WHITE, 0.2), colorEnd: BILE, own: true,
+        gravity: 9.8, drag: 0.3, shape: 'gout', stretch: 0.3, thick: Math.random() * 0.999, floor: ground(mouth.x, mouth.z), bounce: 0, hold: 0.8,
       });
     }
   }
