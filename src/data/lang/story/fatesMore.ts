@@ -781,4 +781,84 @@ export const MORE_FATES_LINES: Readonly<Record<string, ThreeTongues>> = {
       "Old Zebulon Whateley woke up hungry, and without his pipe. Now and then he hums the first half of something, and stops, and waits.": "El viejo Zebulon Whateley se despertó con hambre, y sin la pipa. De vez en cuando tararea la primera mitad de algo, se para, y espera.",
     },
   },
+  edmund: {
+    de: {
+      "In the hills behind Arkham, a little way above the old Carter place, somebody has walked up and down in the night. He did not seem to be in any hurry.": "In den Hügeln hinter Arkham, ein Stück oberhalb des alten Carterhofs, ging nachts jemand auf und ab. Eilig schien er es nicht zu haben.",
+      "In the first glass of the Pale Lattice there is a man with one foot off the ground. He is listening for somebody behind him.": "Im ersten Glas des Bleichen Gitters steht ein Mann mit einem Fuß in der Luft. Er horcht, ob jemand hinter ihm ist.",
+      "The attic of the Carters smells of spices, and nobody can say of which. Whatever is laid away there is found with its lid off.": "Auf dem Dachboden der Carters riecht es nach Gewürzen, und niemand kann sagen, nach welchen. Was man dort auch weglegt, man findet es mit offenem Deckel wieder.",
+      "There was a slip of paper in the box with Randolph Carter's key. He has it in his pocket-book now, and has begun to take it seriously.": "Im Kasten lag bei Randolph Carters Schlüssel ein Zettel. Er trägt ihn jetzt in der Brieftasche und fängt an, ihn ernst zu nehmen.",
+    },
+    fr: {
+      "In the hills behind Arkham, a little way above the old Carter place, somebody has walked up and down in the night. He did not seem to be in any hurry.": "Dans les collines derrière Arkham, un peu au-dessus de l'ancienne maison des Carter, quelqu'un a marché de long en large, la nuit. Il n'avait pas l'air pressé.",
+      "In the first glass of the Pale Lattice there is a man with one foot off the ground. He is listening for somebody behind him.": "Dans le premier verre du Treillis pâle, il y a un homme qui a un pied en l'air. Il écoute s'il y a quelqu'un derrière lui.",
+      "The attic of the Carters smells of spices, and nobody can say of which. Whatever is laid away there is found with its lid off.": "Le grenier des Carter sent les épices, et personne ne peut dire lesquelles. Tout ce qu'on y range, on le retrouve sans son couvercle.",
+      "There was a slip of paper in the box with Randolph Carter's key. He has it in his pocket-book now, and has begun to take it seriously.": "Il y avait un bout de papier dans le coffret, avec la clé de Randolph Carter. Il l'a maintenant dans son portefeuille, et commence à le prendre au sérieux.",
+    },
+    es: {
+      "In the hills behind Arkham, a little way above the old Carter place, somebody has walked up and down in the night. He did not seem to be in any hurry.": "En las colinas de detrás de Arkham, un poco más arriba de la vieja casa de los Carter, alguien ha estado paseando de noche. No parecía tener ninguna prisa.",
+      "In the first glass of the Pale Lattice there is a man with one foot off the ground. He is listening for somebody behind him.": "En el primer cristal del Entramado Pálido hay un hombre con un pie en el aire. Escucha por si hay alguien detrás de él.",
+      "The attic of the Carters smells of spices, and nobody can say of which. Whatever is laid away there is found with its lid off.": "El desván de los Carter huele a especias, y nadie sabe decir a cuáles. Lo que se guarda allí aparece siempre con la tapa quitada.",
+      "There was a slip of paper in the box with Randolph Carter's key. He has it in his pocket-book now, and has begun to take it seriously.": "En la caja, junto a la llave de Randolph Carter, había un papelito. Ahora lo lleva en la cartera, y empieza a tomárselo en serio.",
+    },
+  },
+  sngac: {
+    de: {
+      "There is a violet light at the edge of the Piping Dark, and it is not a star. Anybody who should fall out there has something to fall toward. S'ngac is still not sure what a planet is for.": "Am Rand des Pfeifenden Dunkels ist ein violettes Licht, und es ist kein Stern. Wer dort hinausfällt, hat etwas, worauf er zufallen kann. Wozu ein Planet gut ist, weiß S'ngac noch immer nicht recht.",
+      "The pipes of the Mute Choir say good evening from time to time, one note to each word. It is S'ngac, practising.": "Die Pfeifen des stummen Chors sagen von Zeit zu Zeit guten Abend, ein Ton für jedes Wort. Das ist S'ngac, es übt.",
+      "A brown bottle stands on a shelf, and is a little warm. Whoever takes the room for a night asks in the morning which of the neighbours plays the flute.": "Auf einem Bord steht eine braune Flasche und ist ein wenig warm. Wer das Zimmer für eine Nacht nimmt, fragt am Morgen, wer von den Nachbarn Flöte spielt.",
+      "S'ngac has been as far as the harp, and on one occasion a little farther. It has told the others. They do not believe in harps.": "S'ngac ist bis zur Harfe gekommen und einmal noch ein wenig weiter. Es hat den anderen davon erzählt. An Harfen glauben sie nicht.",
+    },
+    fr: {
+      "There is a violet light at the edge of the Piping Dark, and it is not a star. Anybody who should fall out there has something to fall toward. S'ngac is still not sure what a planet is for.": "Il y a une lumière violette au bord des Ténèbres aux flûtes, et ce n'est pas une étoile. Qui tomberait par là aurait vers quoi tomber. S'ngac ne sait toujours pas bien à quoi sert une planète.",
+      "The pipes of the Mute Choir say good evening from time to time, one note to each word. It is S'ngac, practising.": "Les flûtes du Chœur muet disent bonsoir de temps en temps, une note par mot. C'est S'ngac, qui s'exerce.",
+      "A brown bottle stands on a shelf, and is a little warm. Whoever takes the room for a night asks in the morning which of the neighbours plays the flute.": "Il y a sur une étagère une bouteille brune, un peu chaude. Quiconque prend la chambre pour une nuit demande le matin lequel des voisins joue de la flûte.",
+      "S'ngac has been as far as the harp, and on one occasion a little farther. It has told the others. They do not believe in harps.": "S'ngac a été jusqu'à la harpe, et une fois un peu plus loin. Les autres en ont entendu le récit. Ils ne croient pas aux harpes.",
+    },
+    es: {
+      "There is a violet light at the edge of the Piping Dark, and it is not a star. Anybody who should fall out there has something to fall toward. S'ngac is still not sure what a planet is for.": "Hay una luz violeta al borde de la Oscuridad de las Flautas, y no es una estrella. Quien llegue a caer por allí tiene hacia dónde caer. S'ngac sigue sin saber muy bien para qué es un planeta.",
+      "The pipes of the Mute Choir say good evening from time to time, one note to each word. It is S'ngac, practising.": "Las flautas del Coro mudo dan las buenas noches de vez en cuando, a nota por palabra. Es S'ngac, que practica.",
+      "A brown bottle stands on a shelf, and is a little warm. Whoever takes the room for a night asks in the morning which of the neighbours plays the flute.": "En un estante hay una botella marrón, un poco caliente. Quien toma el cuarto por una noche pregunta a la mañana cuál de los vecinos toca la flauta.",
+      "S'ngac has been as far as the harp, and on one occasion a little farther. It has told the others. They do not believe in harps.": "S'ngac ha llegado hasta el arpa, y en una ocasión un poco más allá. Se lo ha contado a los demás. No creen en las arpas.",
+    },
+  },
+  corey: {
+    de: {
+      "In the Spheres, near the great key, an old man used to call somebody in to his supper. He has been told something, and has left off calling.": "In den Sphären, beim großen Schlüssel, rief früher ein alter Mann jemanden zum Abendbrot herein. Man hat ihm etwas gesagt, und er hat aufgehört zu rufen.",
+      "An old man goes round the Spheres with a lantern, and calls somebody in to his supper. Those who have heard him say that they very nearly went.": "Ein alter Mann geht mit einer Laterne durch die Sphären und ruft jemanden zum Abendbrot herein. Wer ihn gehört hat, sagt, er wäre um ein Haar gegangen.",
+      "Benijah Corey is sitting by the great key with his lantern at his feet. Somebody is expected. There is a plate for him, with another plate over it.": "Benijah Corey sitzt beim großen Schlüssel, die Laterne zu seinen Füßen. Es wird jemand erwartet. Ein Teller steht bereit, mit einem zweiten darüber.",
+      "Benijah Corey has gone in, and sat down. He let the kitchen door bang, and nobody at the table said a word about it.": "Benijah Corey ist hineingegangen und hat sich gesetzt. Er ließ die Küchentür zuschlagen, und niemand am Tisch sagte ein Wort dazu.",
+    },
+    fr: {
+      "In the Spheres, near the great key, an old man used to call somebody in to his supper. He has been told something, and has left off calling.": "Dans les Sphères, près de la grande clé, un vieil homme appelait quelqu'un pour souper. On lui a dit quelque chose, et il a cessé d'appeler.",
+      "An old man goes round the Spheres with a lantern, and calls somebody in to his supper. Those who have heard him say that they very nearly went.": "Un vieil homme fait le tour des Sphères avec une lanterne, et appelle quelqu'un pour souper. Ceux qui l'ont entendu disent qu'ils ont bien failli y aller.",
+      "Benijah Corey is sitting by the great key with his lantern at his feet. Somebody is expected. There is a plate for him, with another plate over it.": "Benijah Corey est assis près de la grande clé, sa lanterne à ses pieds. On attend quelqu'un. Son assiette est prête, avec une autre par-dessus.",
+      "Benijah Corey has gone in, and sat down. He let the kitchen door bang, and nobody at the table said a word about it.": "Benijah Corey est rentré, et s'est assis. Il a laissé claquer la porte de la cuisine, et personne à table n'a dit un mot.",
+    },
+    es: {
+      "In the Spheres, near the great key, an old man used to call somebody in to his supper. He has been told something, and has left off calling.": "En las Esferas, cerca de la llave grande, un viejo llamaba a alguien a cenar. Alguien le dijo algo, y ha dejado de llamar.",
+      "An old man goes round the Spheres with a lantern, and calls somebody in to his supper. Those who have heard him say that they very nearly went.": "Un viejo recorre las Esferas con un farol, y llama a alguien a cenar. Los que lo han oído dicen que les faltó muy poco para ir.",
+      "Benijah Corey is sitting by the great key with his lantern at his feet. Somebody is expected. There is a plate for him, with another plate over it.": "Benijah Corey está sentado junto a la llave grande, con el farol a los pies. Se espera a alguien. Tiene su plato puesto, con otro plato encima.",
+      "Benijah Corey has gone in, and sat down. He let the kitchen door bang, and nobody at the table said a word about it.": "Benijah Corey ha entrado, y se ha sentado. Dejó que la puerta de la cocina diera el golpe, y en la mesa nadie dijo una palabra.",
+    },
+  },
+  lillibridge: {
+    de: {
+      "A reporter was at the Court to the end, with a notebook. He is said to have got all of it, and to have spelt everybody correctly.": "Ein Reporter war bis zum Schluss am Hof, mit einem Notizbuch. Er soll alles haben und alle Namen richtig geschrieben.",
+      "Edwin Lillibridge is still looking for a witness who can do without the word 'large'.": "Edwin Lillibridge sucht noch immer einen Zeugen, der ohne das Wort „groß“ auskommt.",
+      "A very full account of the Court has been going from hand to hand. It is beautifully written, and whoever has read it says that there is really nothing to worry about.": "Ein sehr ausführlicher Bericht über den Hof geht von Hand zu Hand. Er ist wunderschön geschrieben, und wer ihn gelesen hat, sagt, es gebe wirklich keinen Grund zur Sorge.",
+      "The Providence Telegram had forty pages from its Mr. Lillibridge, thirty-five years late. Father Merluzzo has cut them out, and keeps them with the candles.": "Das Providence Telegram bekam vierzig Seiten von seinem Mr. Lillibridge, mit fünfunddreißig Jahren Verspätung. Pater Merluzzo hat sie ausgeschnitten und verwahrt sie bei den Kerzen.",
+    },
+    fr: {
+      "A reporter was at the Court to the end, with a notebook. He is said to have got all of it, and to have spelt everybody correctly.": "Un reporter est resté à la Cour jusqu'à la fin, avec un carnet. On dit qu'il a tout, et que personne n'y est mal orthographié.",
+      "Edwin Lillibridge is still looking for a witness who can do without the word 'large'.": "Edwin Lillibridge cherche toujours un témoin qui puisse se passer du mot « grand ».",
+      "A very full account of the Court has been going from hand to hand. It is beautifully written, and whoever has read it says that there is really nothing to worry about.": "Un compte rendu très complet de la Cour circule de main en main. Il est admirablement écrit, et tous ceux qui l'ont lu disent qu'il n'y a vraiment pas de quoi s'inquiéter.",
+      "The Providence Telegram had forty pages from its Mr. Lillibridge, thirty-five years late. Father Merluzzo has cut them out, and keeps them with the candles.": "Le Providence Telegram a reçu quarante pages de son Mr. Lillibridge, avec trente-cinq ans de retard. Le père Merluzzo les a découpées, et les garde avec les cierges.",
+    },
+    es: {
+      "A reporter was at the Court to the end, with a notebook. He is said to have got all of it, and to have spelt everybody correctly.": "Un reportero estuvo en la Corte hasta el final, con una libreta. Dicen que lo tiene todo, y que no hay un nombre mal escrito.",
+      "Edwin Lillibridge is still looking for a witness who can do without the word 'large'.": "Edwin Lillibridge sigue buscando un testigo que sepa arreglárselas sin la palabra «grande».",
+      "A very full account of the Court has been going from hand to hand. It is beautifully written, and whoever has read it says that there is really nothing to worry about.": "Un informe muy completo de la Corte anda de mano en mano. Está escrito que da gusto, y quien lo ha leído dice que de verdad no hay de qué preocuparse.",
+      "The Providence Telegram had forty pages from its Mr. Lillibridge, thirty-five years late. Father Merluzzo has cut them out, and keeps them with the candles.": "El Providence Telegram recibió cuarenta páginas de su Mr. Lillibridge, con treinta y cinco años de retraso. El padre Merluzzo las ha recortado, y las guarda con las velas.",
+    },
+  },
 };

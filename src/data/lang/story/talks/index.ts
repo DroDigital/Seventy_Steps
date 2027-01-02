@@ -28,6 +28,10 @@ import { PARKER_TALK } from './parker';
 import { B67_TALK } from './b67';
 import { DE_MARIGNY_TALK } from './de_marigny';
 import { ZEBULON_TALK } from './zebulon';
+import { EDMUND_TALK } from './edmund';
+import { SNGAC_TALK } from './sngac';
+import { COREY_TALK } from './corey';
+import { LILLIBRIDGE_TALK } from './lillibridge';
 import { AKELEY_TALK } from './akeley';
 import { AMMI_TALK } from './ammi';
 import { ASSISTANT_TALK } from './assistant';
@@ -97,6 +101,10 @@ export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   b67: B67_TALK,
   de_marigny: DE_MARIGNY_TALK,
   zebulon: ZEBULON_TALK,
+  edmund: EDMUND_TALK,
+  sngac: SNGAC_TALK,
+  corey: COREY_TALK,
+  lillibridge: LILLIBRIDGE_TALK,
   akeley: AKELEY_TALK,
   ammi: AMMI_TALK,
   assistant: ASSISTANT_TALK,

@@ -30,6 +30,7 @@ const LEAF = { left: 0.62, open: 0.5, half: 0.03 } as const;
 const WAY = { left: -Math.cos(LEAF.open), out: Math.sin(LEAF.open) } as const; // along the leaf, from its hinges
 const FACE = { left: Math.sin(LEAF.open), out: Math.cos(LEAF.open) } as const; // out of its face
 const KNOCK = { along: 0.545, up: 1.13 } as const; // where on the leaf the cuff meets it, with whatever is in it
+const HEAP = { every: 19, deep: 0.04 } as const; // seated: the seconds (about) the coat takes to fill and to sink together again, and how far, metres
 
 const PENCIL = { long: 0.56, thick: 0.01, held: 0.08, writes: 0.27 } as const; // metres; how far from its end it is held out, and from its point it writes. It comes out of the dark of the sleeve, and by nothing that holds it
 const SHEET = { w: 0.34, h: 0.44, over: 0.09 } as const; // and how far below its top edge it is run through
@@ -206,20 +207,36 @@ export function ed(f: Figure): PersonAct {
   /** The door in its own frame: the spot on the leaf that is knocked on, and out of its face. */
   const leafAt = (m: Moment, along: number, up: number): THREE.Vector3 => m.at(WAY.out * along + FACE.out * LEAF.half, LEAF.left + WAY.left * along + FACE.left * LEAF.half, up);
 
-  /** Seated on the step, its back against the door: what was in the coat has gone, or sleeps. Only the breeze is in it (personLife.ts), and in the sheet. */
+  /**
+   * How full the coat is as it sits there, 0 to 1, `ago` seconds since: it fills by an inch, so slowly that nobody sees it begin, and sinks together again all at once, as a heap of
+   * wet cloth does; never after the same time. Nobody can say whether that is a breath.
+   */
+  const filled = (time: number, ago: number): number => {
+    const at = Math.max(0, time - ago) / HEAP.every;
+    const n = Math.floor(at);
+    const falls = 0.72 + 0.22 * hash2(SEED, n, 61); // (the share of its round at which it goes)
+    const u = at - n;
+    const since = (u - falls) * HEAP.every;
+    const most = 0.7 + 0.3 * hash2(SEED, n, 67);
+    return most * (since < 0 ? ease(u / falls) : Math.exp(-since * 5) * Math.cos(since * 7));
+  };
+
+  /** Seated on the step, its back against the door: what was in the coat has gone, or sleeps. The breeze is in it (personLife.ts) and in the sheet, and now and then it settles. */
   function sit(m: Moment): void {
+    const [full, fullLate, fullLast] = [0, 0.16, 0.34].map((ago) => filled(m.time, ago)) as [number, number, number]; // (hips, then the shoulders, then the hat and the cuffs)
+    const air = (seed: number): number => wander(m.time * 0.45, seed);
     against(f, leafAt(m, 0.4, 0), m.at(1 + FACE.out, FACE.left, 0).sub(m.at(1, 0, 0)));
     const breeze = wander(m.time * 0.8, 3);
     const back = -0.2 / f.root.scale.z; // (it stands clear of the door, as far as a body in the world must; what sits is behind that, its back to the wood)
-    f.body.position.set(0, 0.17 / f.root.scale.y, back - 0.22);
-    f.body.rotation.set(-0.12, 0, 0.05, 'YXZ');
-    f.torso.rotation.set(0.42, 0.06, 0.07, 'YXZ');
-    f.head.rotation.set(0.3, 0.16, 0.24, 'YXZ'); // (as far down as hides what is not there, and no farther: from above, a hat hung lower is a ring)
+    f.body.position.set(0, (0.17 + HEAP.deep * (full - 0.5)) / f.root.scale.y, back - 0.22);
+    f.body.rotation.set(-0.12, 0, 0.05 + 0.012 * air(41), 'YXZ');
+    f.torso.rotation.set(0.46 - 0.1 * fullLate, 0.06 + 0.025 * air(43), 0.07 + 0.03 * air(44), 'YXZ');
+    f.head.rotation.set(0.3 + 0.1 * fullLate - 0.13 * fullLast + 0.02 * air(45), 0.16 + 0.04 * air(46), 0.24 + 0.035 * air(47), 'YXZ'); // (as far down as hides what is not there, and no farther: from above, a hat hung lower is a ring)
     legTo(f, 'R', V(-0.19, 0, back + 0.44), 0.1, -0.12);
     legTo(f, 'L', V(0.17, 0, back + 0.5), 0.62, -0.2);
     f.skirt.forEach((panel, i) => panel.rotation.set(-0.95, 0, (i ? 1 : -1) * 0.22, 'YXZ'));
-    armTo(f, 'L', { at: V(0.23, 0.2, back + 0.3), fingers: V(0.05, -0.5, 1), palm: V(0, -1, 0) });
-    armTo(f, 'R', { at: V(-0.3, 0.13, back + 0.33), fingers: V(-0.2, -0.45, 1), palm: V(0.4, -1, 0) });
+    armTo(f, 'L', { at: V(0.23, 0.2 + 0.022 * fullLast, back + 0.3 - 0.012 * fullLate), fingers: V(0.05, -0.5, 1), palm: V(0, -1, 0) });
+    armTo(f, 'R', { at: V(-0.3, 0.13 + 0.016 * fullLast, back + 0.33 + 0.006 * air(48)), fingers: V(-0.2, -0.45, 1), palm: V(0.4, -1, 0) });
     const hand = knucklesOf(f, 'R');
     const way = V(-0.5, 0.1, 0.86).normalize();
     pencil.position.copy(hand).addScaledVector(way, -0.12);

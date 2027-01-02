@@ -60,7 +60,7 @@ vec3 claimNight(vec3 d, float left) {
   float across = dot(d, normalize(vec3(0.42, 0.56, 0.71))) + 0.16;
   float river = exp(-across * across * 16.0);
   float clot = fbm(d.xz * 5.0 + d.y * 3.0);
-  return uClaimNight * (0.45 + 1.1 * clot) + uClaimNight * river * (0.3 + 3.2 * clot * clot) + star * (0.75 + 0.9 * river);
+  return uClaimNight * (0.45 + 1.1 * clot) + uClaimNight * river * (0.3 + 1.7 * clot * clot) + star * (0.75 + 0.9 * river);
 }
 
 /** The night with the thing in it, its clouds (\`clouds\`, and how much they hide) before it: of its limbs what is nearer than they are comes out of them. */

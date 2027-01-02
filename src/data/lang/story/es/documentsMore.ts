@@ -33,6 +33,13 @@ export const ES_DOCUMENTSMORE: StoryTable = {
     "A leather notebook with a Boston stationer's mark. The last entry reads: \"Went beyond the last gate with the Key. The Guide says one does not walk here; one is agreed upon.\"": "Un cuaderno de cuero con la marca de un papelero de Boston. La última anotación dice: «Pasé más allá de la última puerta con la Llave. El Guía dice que aquí no se camina; se es acordado.»",
     "\"Left the lantern behind, since there is nothing here to light. I find I do not miss it. This worries me a great deal less than it ought.\"": "«Dejé atrás el farol, pues aquí no hay nada que alumbrar. Descubro que no lo echo de menos. Esto me inquieta mucho menos de lo que debería.»",
   },
+  "Lillibridge's Notes": {
+    "Lillibridge's Notes": "Las notas de Lillibridge",
+    "A paper covered with pencilled memoranda, out of a crumbling leather pocketbook: Edwin M. Lillibridge, of the Providence Telegram, 1893.": "Una hoja cubierta de apuntes a lápiz, sacada de una cartera de cuero que se deshace: Edwin M. Lillibridge, del Providence Telegram, 1893.",
+    "\"Fr. O'Malley tells of devil-worship with box found in great Egyptian ruins—says they call up something that can't exist in light. Flees a little light, and banished by strong light. Then has to be summoned again. Probably got this from deathbed confession of Francis X. Feeney, who had joined Starry Wisdom in '49. These people say the Shining Trapezohedron shews them heaven & other worlds, & that the Haunter of the Dark tells them secrets in some way.\"": "«El P. O'Malley habla de culto al diablo con caja hallada en grandes ruinas egipcias; dice que invocan algo que no puede existir con luz. Huye de una luz pequeña, y una fuerte lo destierra. Entonces hay que invocarlo otra vez. Lo sabrá por la confesión de Francis X. Feeney en su lecho de muerte, que entró en la Sabiduría Estelar en el 49. Esta gente dice que el Trapezoedro Resplandeciente les muestra el cielo y otros mundos, y que el morador de las tinieblas les cuenta secretos de algún modo.»",
+    "\"181 persons leave city before end of '77—mention no names.\"": "«181 personas dejan la ciudad antes de acabar el 77; no dar nombres.»",
+    "\"Ask Lanigan for photograph of place taken 1851.\"": "«Pedir a Lanigan la fotografía del lugar hecha en 1851.»",
+  },
   "Ward's Last Letter": {
     "Ward's Last Letter": "La última carta de Ward",
     "To Dr. Willett. \"I have been foolish, and I am afraid I cannot be undone by being sorry. You will find me, if you look, at the farm in Pawtuxet. Do not go down the stair alone.\"": "Al Dr. Willett. «He sido un necio, y me temo que arrepentirme no basta para deshacerme. Me encontrará, si me busca, en la granja de Pawtuxet. No baje solo la escalera.»",

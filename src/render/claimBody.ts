@@ -3,8 +3,8 @@
  * in a curl so fine that from here it is a star. Every line is a curve that carries its children; what moves it is its curvature alone, so nothing of it ever
  * bends like a stick: a curl opens from its root to its tip, each line a little after the one that carries it, and one slow wave runs out through all of them.
  *
- * And each can be turned to look at whoever looks: then it lies along his own line of sight, behind its tip, and of all its length only the tip is seen. That is
- * what a star is. So the thing comes out of the stars by turning away from him, and goes back into them by turning to him.
+ * Every node knows how far it lies from the point along all that carries it. By that measure a front of light can run over the whole body at once: inward from
+ * every star to the point, so that lines meet at each fork in the same moment, or out of the point into every star (shaders/claimLines.ts).
  *
  * Pure numbers, without Three.js. Its axes: z toward the point, y up, x to the right of whoever looks at it, who stands at 0. `pose` lays every node for a moment
  * and hands the lines over from the farthest to the nearest (`drawn`), as they have to be drawn; between two nodes the picture draws a cubic (shaders/claimLines.ts).
@@ -64,10 +64,10 @@ const NODES = [30, 16, 11, 9] as const; // along a line of each level
 const KIN = [0, 6, 3, 0] as const; // how many a line of a level carries (the limbs' own number stands above)
 const DENSER = 1.4; // how much closer together a line's nodes lie toward its end, where it curls
 
-/** Floats to a node, as it is handed over: where (3), how thick; which way it runs there (3), how far it has turned to him; how far along its line (0..1), its level, a number of its line's own, how far from the point along all that carry it. */
+/** Floats to a node, as it is handed over: where (3), how thick; which way it runs there (3), when its line stirs; how far along its line (0..1), its level, a number of its line's own, how far from the point along all that carry it. */
 export const NODE = 12;
 
-/** Floats to a tip: where (3), how far its line has turned to him; a number of its own, its level, how thick its line is, when it stirs. */
+/** Floats to a tip: where (3), how far it is from the point along all that carry it; a number of its own, its level, how thick its line is, when it stirs. */
 export const TIP = 8;
 
 function random(seed: number): () => number {
@@ -159,7 +159,6 @@ export interface ClaimPose {
   open: number; // 0: every curl shut; 1: all open
   near: number; // 0..1 of the way between the point and whoever looks
   close: number; // 0: its limbs lie spread over the sky; 1: they have bent toward him, and lie round him
-  turned: number; // 1: every line looks at him, and is its tip; 0: none does
   swell: number; // how thick its lines are, × their own
 }
 
@@ -342,60 +341,29 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
     const ex = place[end]!;
     const ey = place[end + 1]!;
     const ez = place[end + 2]! - gone;
-    const away = Math.hypot(ex, ey, ez) || 1;
     const thick = now.swell * l.radius * (1 + (l.great - 1) * now.close);
-    const start = at;
     for (let i = 0; i < l.count; i++) {
       const j = (l.first + i) * 3;
-      const left = (1 - u[i]!) * l.length;
-      let x = place[j]!;
-      let y = place[j + 1]!;
-      let z = place[j + 2]! - gone;
-      let wx = way[j]!;
-      let wy = way[j + 1]!;
-      let wz = way[j + 2]!;
-      const sees = ease(now.turned * 2.1 - 0.6 * l.late - 0.5 * u[i]!); // how far this one has turned to him: its root lets go first, and it runs into its tip
-      if (sees > 0) {
-        const back = 1 + (left * 0.5) / away; // behind its tip, on his own line of sight
-        x += (ex * back - x) * sees;
-        y += (ey * back - y) * sees;
-        z += (ez * back - z) * sees;
-        wx *= 1 - sees;
-        wy *= 1 - sees;
-        wz *= 1 - sees;
-      }
-      drawn[at] = x;
-      drawn[at + 1] = y;
-      drawn[at + 2] = z;
-      drawn[at + 3] = thick * (1 - sees) ** (1 + 2 * (1 - u[i]!)) * (0.16 + 0.84 * (1 - u[i]!) ** 0.75) * (l.parent < 0 ? 0.3 + 0.7 * smooth(u[i]! / 0.3) : 1); // (out of a point that has no breadth)
+      drawn[at] = place[j]!;
+      drawn[at + 1] = place[j + 1]!;
+      drawn[at + 2] = place[j + 2]! - gone;
+      drawn[at + 3] = thick * (0.16 + 0.84 * (1 - u[i]!) ** 0.75) * (l.parent < 0 ? 0.3 + 0.7 * smooth(u[i]! / 0.3) : 1); // (out of a point that has no breadth)
       const reach = l.length * (i + 1 < l.count ? u[i + 1]! - u[i]! : u[i]! - u[i - 1]!); // the way, as long as the piece it begins: what the cubic between two nodes is made with
-      drawn[at + 4] = wx * reach;
-      drawn[at + 5] = wy * reach;
-      drawn[at + 6] = wz * reach;
-      drawn[at + 7] = sees;
+      drawn[at + 4] = way[j]! * reach;
+      drawn[at + 5] = way[j + 1]! * reach;
+      drawn[at + 6] = way[j + 2]! * reach;
+      drawn[at + 7] = l.late;
       drawn[at + 8] = u[i]!;
       drawn[at + 9] = l.level;
       drawn[at + 10] = l.seed;
       drawn[at + 11] = l.from + u[i]! * l.length;
       at += NODE;
     }
-    if (now.turned > 0 && now.turned < 1) { // while it turns, one part of it is farther round than the next: its way is the way from node to node
-      for (let i = 0; i < l.count; i++) {
-        const a = start + Math.max(0, i - 1) * NODE;
-        const b = start + Math.min(l.count - 1, i + 1) * NODE;
-        const k = start + i * NODE;
-        const gap = i + 1 < l.count ? u[i + 1]! - u[i]! : u[i]! - u[i - 1]!;
-        const per = gap / (u[Math.min(l.count - 1, i + 1)]! - u[Math.max(0, i - 1)]!);
-        drawn[k + 4] = (drawn[b]! - drawn[a]!) * per;
-        drawn[k + 5] = (drawn[b + 1]! - drawn[a + 1]!) * per;
-        drawn[k + 6] = (drawn[b + 2]! - drawn[a + 2]!) * per;
-      }
-    }
     const e = n * TIP;
     tips[e] = ex;
     tips[e + 1] = ey;
     tips[e + 2] = ez;
-    tips[e + 3] = ease(now.turned * 2.1 - 0.6 * l.late - 0.5);
+    tips[e + 3] = l.from + l.length;
     tips[e + 4] = l.seed;
     tips[e + 5] = l.level;
     tips[e + 6] = l.radius;

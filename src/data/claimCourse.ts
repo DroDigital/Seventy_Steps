@@ -12,7 +12,8 @@ export interface ClaimNow {
   clock: number; // its own seconds: whatever moves of itself moves by these
   shown: number; // how much of it there is at all
   hush: number; // how far the sky's own stars have gone for it
-  turned: number; // 1: every line looks at whoever looks, and is a star; 0: none does
+  front: number; // how far from the point, along its own body, it begins to be there (the stars' light runs in along it, and out again)...
+  spark: number; // ...and how bright that front is
   open: number; // how far its curls have opened
   near: number; // how much of the way between it and him it has come
   close: number; // how far its limbs have bent toward him
@@ -93,12 +94,13 @@ const CARMINE: Rgb = [0.69, 0.141, 0.204];
 const EMBER: Rgb = [0.95, 0.4, 0.2];
 const NONE: Rgb = [0, 0, 0];
 
-type Led = 'shown' | 'hush' | 'turned' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'clears' | 'other' | 'zone' | 'gold' | 'carmine' | 'indigo';
+type Led = 'shown' | 'hush' | 'front' | 'spark' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'clears' | 'other' | 'zone' | 'gold' | 'carmine' | 'indigo';
 const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   shown: [[1, 0], [6, 1], [70, 1], [75, 0]],
   hush: [[2, 0], [7, 0.9], [60, 1], [61, 0.4], [66, 0.2], [75, 0]],
-  turned: [[6, 1], [8.5, 0.74], [13, 0.24], [16, 0], [59.6, 0], [61.1, 1]],
-  open: [[6, 0.92], [12, 0.8], [20, 0.52], [26, 0.58], [34, 0.86], [42, 1]],
+  front: [[6.5, 330], [9, 215], [14, -12], [59.6, -12], [60.5, 75], [61.6, 340]],
+  spark: [[7, 1], [13, 1], [20, 0], [59, 0], [59.8, 2], [61.4, 2]],
+  open: [[6, 0.5], [18, 0.44], [26, 0.58], [34, 0.86], [42, 1]],
   near: [[10, 0], [24, 0.04], [34, 0.1], [42, 0.18], [54, 0.28]],
   close: [[16, 0], [34, 0.35], [44, 0.8], [54, 1]],
   swell: [[8, 0.35], [24, 0.55], [36, 0.85], [46, 1.15], [54, 1.25]],
@@ -117,8 +119,8 @@ const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   torn: [[10, 1], [40, 1], [48, 0.9], [57, 0.8], [60.9, 0.04]],
   shafts: [[26, 0], [40, 0.7], [48, 1], [54, 1], [56, 0.3]],
   still: [[10, 0], [14, 1], [67, 1], [75, 0]],
-  clears: [[57, 0], [61, 1], [70, 1], [75, 0]],
-  other: [[59.8, 0], [61.2, 1], [71, 1], [75, 0]],
+  clears: [[57, 0], [61.2, 1], [70, 1], [75, 0]],
+  other: [[60, 0], [61.5, 1], [71, 1], [75, 0]],
   gold: [[7, 0], [20, 1]],
   carmine: [[41, 0], [49, 1]],
   indigo: [[64.5, 0], [68, 1]],
@@ -132,7 +134,7 @@ export function claimNow(t: number, still = false): ClaimNow {
   const clock = moves * pace;
   return {
     clock,
-    shown: at('shown'), hush: at('hush'), turned: at('turned'), open: at('open'), near: at('near'), close: at('close'), swell: at('swell'), solid: at('solid'), roll: still ? 0 : 0.004 * clock,
+    shown: at('shown'), hush: at('hush'), front: at('front'), spark: at('spark'), open: at('open'), near: at('near'), close: at('close'), swell: at('swell'), solid: at('solid'), roll: still ? 0 : 0.004 * clock,
     lines: at('lines'), hides: at('hides'), thread: at('thread'), veil: at('veil'), tips: at('tips'), few: at('few'),
     run: clock * 0.085, running: at('running'), heart: clock * 1.05, beating: at('beating'), wide: at('wide'), fails: at('fails'), torn: at('torn'), shafts: at('shafts'), still: at('still'), clears: at('clears'), other: at('other'),
     night: tint([[30, [0.02, 0.024, 0.07]], [44, [0.008, 0.022, 0.07]], [57, [0.007, 0.017, 0.056]], [61, [0.03, 0.006, 0.014]], [64.5, [0.02, 0.006, 0.014]], [69, [0.02, 0.028, 0.12]], [75, [0.01, 0.014, 0.05]]], t),
