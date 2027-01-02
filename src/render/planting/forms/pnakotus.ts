@@ -150,13 +150,13 @@ function paint(b: Brush): void {
   b.wither = EARTH;
   spines(b.pen('needles'), r, 170, 30, 1.0, [0.5, 0.98], 1.7, [DARK, NEEDLE, STRAW]);
   const mat = b.pen('mat'); // from above: a round the middle of which one does not see into
-  mat.disc([128, 128], 92, (out, w) => lit(mixed(DARK, EARTH, 0.5 * out), 0.6 + 0.3 * cloud(Math.cos(w) * 20 + 30, out * 20, 4, 3)));
+  mat.disc([128, 128], 92, (out, w) => lit(mixed(DARK, NEEDLE, 0.2 + 0.3 * out), 0.7 + 0.3 * cloud(Math.cos(w) * 20 + 30, out * 20, 4, 3)));
   for (let k = 0; k < 520; k++) {
     const [w, from] = [r() * TURN, 86 * Math.sqrt(r())];
     const long = between(r, 26, 46);
     const way = w + between(r, -0.42, 0.42);
     const at: Point = [128 + Math.sin(w) * from, 128 + Math.cos(w) * from];
-    mat.stroke([at, [at[0] + Math.sin(way) * long, at[1] + Math.cos(way) * long]], tapered(1.5, 0.7), spine(DARK, r() < 0.2 ? ASH : NEEDLE, STRAW, between(r, 0.72, 1.12)));
+    mat.stroke([at, [at[0] + Math.sin(way) * long, at[1] + Math.cos(way) * long]], tapered(1.5, 0.7), spine(mixed(DARK, NEEDLE, 0.45), r() < 0.2 ? ASH : NEEDLE, STRAW, between(r, 0.8, 1.16)));
   }
   hummockAt(b.pen('hummock'), r, 128, 124, 122, 300, 1);
   const row = b.pen('hummocks');
@@ -316,7 +316,7 @@ function hummock(b: Sprout, r: Rng, level: Level_, at: V3, wide: number, high: n
   for (let q = 0; q < ruff; q++) { // (a low ruff that leans out over the sand, and a high one out of the crown)
     const low = q % 2 === 0;
     const yaw = ((q + (r() - 0.5) * 0.5) / ruff) * TURN;
-    const from = plus(plus(at, UP, high * (low ? 0.04 : 0.36)), bearing(yaw), wide * (low ? 0.3 : 0.12));
+    const from = plus(plus(at, UP, high * (low ? 0.04 : 0.36)), bearing(yaw), wide * (low ? 0.3 : 0.05 + 0.2 * ((q * 0.37) % 1)));
     b.card(from, yaw, high * (low ? between(r, 0.5, 0.72) : between(r, 0.58, 0.72)), wide * (low ? between(r, 0.62, 0.84) : between(r, 0.24, 0.44)), wide * between(r, 0.5, 0.64), 'needles', 1, { ...STIFF, light: [(low ? 0.56 : 0.72) * k, 1.1 * k] }, (r() - 0.5) * 0.4);
   }
 }
@@ -329,7 +329,7 @@ const spinifex: Form = {
       turned(b, SHEET, v(0, 0, 0), [[1.5, 0], [0, 0.8]], 5, { cell: 'mat', disc: true, flex: 0, light: (_, t) => 0.7 + 0.3 * t });
       return;
     }
-    hummock(b, r, level, v(0, -0.05, 0), between(r, 1.05, 1.35) * [1, 1.15, 1][level]!, 1, 1, [11, 6, 0][level]!);
+    hummock(b, r, level, v(0, -0.05, 0), between(r, 1.05, 1.35) * [1, 1.15, 1][level]!, 1, 1, [14, 7, 0][level]!);
     if (level === 0 && r() < 0.6) hummock(b, r, 1, plus(v(0, -0.05, 0), bearing(r() * 6), 1.25), between(r, 0.5, 0.75), between(r, 0.5, 0.7), 0.95, 6);
   },
 };
