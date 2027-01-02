@@ -64,7 +64,7 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   // The companies of the ground, each of its own realm (2027-01-01: docs/FAUNA_REALMS.md).
   rabbit: { habit: 'herd', size: 0.36, speed: 5.6, reach: 0, startle: 7, watch: 14, pace: 0.8, flight: 3.2, zig: [0.75, 5.2], cry: 'scurry' },
   rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6, cry: 'scurry', says: 'rabbit' },
-  fox: { habit: 'round', size: 0.6, speed: 5.4, reach: 0, startle: 8.5, watch: 18, pace: 1.95, flight: 7, cry: 'bay', idle: 75, carries: 80 },
+  fox: { habit: 'round', size: 0.6, speed: 5.4, reach: 0, startle: 6.5, watch: 17, pace: 1.95, flight: 7, cry: 'bay', idle: 75, carries: 80 },
   heron: { habit: 'herd', size: 0.68, speed: 5.4, reach: 0, startle: 8, watch: 18, pace: 0.21, goes: 'flies', flight: 9, climb: [1.15, 0.12], turns: 0.8, rests: ['sit', 'sit', 'graze'], feeds: [16, 46], cry: 'croak', idle: 110, carries: 40 },
   bullfrog: { habit: 'herd', size: 0.2, speed: 2.2, reach: 0, startle: 4.2, watch: 9.5, goes: 'dives', rests: ['pipe'], spreads: 0.3, leap: { long: 0.95, takes: 0.5, enters: 0.84 }, back: { beyond: 20, after: [12, 34] }, cry: 'croak', sings: 0.6 },
   crab: { habit: 'herd', size: 0.34, speed: 1.5, reach: 0, startle: 2.5, watch: 5.5, pace: 0.32, goes: 'digs', digs: 1.05, sidles: true, dares: true, rests: ['graze', 'graze', 'sit'], spreads: 0.3, back: { beyond: 17, after: [10, 32] }, cry: 'scurry' },
