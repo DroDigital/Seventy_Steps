@@ -71,7 +71,8 @@ lowered until it lies over the silk at the collar, and from no side is there a f
 (`src/data/bodyJoints.ts`, `src/render/gown.ts`), never on a leg: it follows a moment late, parts at the front as it goes down for the pencil, and heaps on the step.
 
 What the body changed in the act (`src/render/personActs/ed.ts`): it knocks with the cuff and not with knuckles; the pencil comes straight out of the sleeve; the sheet stands above the hat, so that one who comes up behind it sees something white held up; the
-arm lies under the sheet and not through it. When the letter has been taken in it sits on the step with its back to the door (a second standing, `src/data/placePeople/ed.ts`), and only the breeze is in the coat.
+arm lies under the sheet and not through it. When the letter has been taken in it sits on the step with its back to the door (a second standing, `src/data/placePeople/ed.ts`), and only the breeze is in the coat; and now and then, at no regular time, the heap sinks together by an inch: the hips, the shoulders a moment after, the hat and the cuffs last, as
+something settles that nobody holds up any more (2027-01-02: for two minutes together nothing in it had moved).
 
 ## 7. What must not go wrong
 

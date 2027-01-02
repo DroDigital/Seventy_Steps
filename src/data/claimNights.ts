@@ -16,9 +16,9 @@ type Rgb = readonly [number, number, number];
 
 /** By the stage of the Tall Man's path, 0 to 5. At the last it is not there any more: there is no need. */
 export const CLAIM_REST = {
-  across: [4, 2, 4, 7, 12, 0], // degrees of the sky
+  across: [2, 2, 4, 7, 12, 0], // degrees of the sky
   first: 4, // on the night of the scene itself: as large as the moon
-  fine: [0.9, 0.2, 0.9, 1.3, 2, 0], // how fine the finest of its lines are that one sees
+  fine: [0.2, 0.2, 0.9, 1.3, 2, 0], // how fine the finest of its lines are that one sees
   turn: [0, 0, 0.1, 0.35, 0.8, 1], // how far its gold has gone to carmine
   wide: 28, // degrees to each side, when it has come near
 } as const;
@@ -104,7 +104,7 @@ export function claimAgainAt(t: number, rest: ClaimNow, what: ClaimAgain = 'seal
     sung: sungAt(t, NOTES_OF[what]),
     point: lit(rest.point, 1 + 0.5 * k), wide: rest.wide + 8 * k,
     behind: mix(ALL, [0.62, 0.6, 0.68], k),
-    air: [lit([0.24, 0.17, 0.085], k), NONE], wider: [lit([0.06, 0.05, 0.12], k), NONE], fails: 2.6,
+    air: [lit([0.24, 0.17, 0.085], k), NONE], wider: [lit([0.06, 0.05, 0.12], k), NONE], fails: rest.fails + (2.6 - rest.fails) * k,
     cloud: [lit([0.5, 0.38, 0.17], k), NONE],
     lies: 0.6 * k,
     looks: [0.6 * k, 0, 0, 0, 0],

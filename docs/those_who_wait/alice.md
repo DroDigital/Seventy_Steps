@@ -45,6 +45,10 @@ She waits as one waits for somebody else's train. An act of her own, about twent
 
 **As it is made** (2026-12-29, `src/render/personActs/alice.ts`): the bag stands on the empty chair and keeps the place; somebody comes, and she takes it on her knees. After the end nobody's place is kept, and the bag stays with her: with the glove gone her hand lies a while on the empty seat, or smooths the coat over her knee; with the glove back her thumb goes over the clasp. All four standings are the same chair, so the change happens before one's eyes. The act brings the two folding chairs and the lantern itself (`waitingRoom.ts`, its group `site`): whoever builds the row of chairs in the theatre hides that group and puts theirs where it stood, the empty one 0.6 m to her left.
 
+**Between those** (2027-01-02, `WAITS` in the same file): for ten and twenty seconds together she had sat like a picture of herself. Every seven or eight seconds now she looks somewhere for a while:
+to the doorway by her right shoulder, at the chair beside her, at the bag; or her hand goes up and draws the collar together, for it is October and there is no roof. Her back, straight since
+the lights went down, sinks in a third of a minute and is drawn up. Then the rostrum again, and quite still. The ring is turned over the bag too when that is on her knees, and she looks at her hand as it does it.
+
 **Her son, two rows off** (2026-12-29, `src/data/sitsAway.ts`, `src/systems/sitsAway.ts`): once Wingate has the glove, he is found on a folding chair of the college's two rows before her and a little to one side, with his book and his back to
 her: she has him before her eyes, and he need not know it. He stays until somebody has told her what the boy was asked for; from then on she says herself that he has been. It is one body, at one place: there while the investigator is within sixty
 metres of that chair, on the quad for whoever goes to the quad, changed over only where neither chair can be seen, and not within a minute of his saying so. His own armchair, with its table, stands on the quad meanwhile, empty.

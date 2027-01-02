@@ -88,6 +88,10 @@ lantern are the act's.
 **How long he can be watched.** He lays twelve bricks, which takes him about five minutes. Then all he can reach from where he kneels is laid, and the wall grows no more: he fills the joint between its two sides with mortar, and every fourth time takes up a brick that
 does not please him, butters it anew and knocks it level again. When whoever watched has gone far off, the twelve are bricks in a pile again.
 
+**As he stands to talk** (2027-01-02): the right hand lies over the left wrist, low before him; now and then the left goes to his belt and the right hangs. He stood with a fist at either side of his
+belt, one the mirror of the other. **By his own light** he was yellow from his hair to his hem: his lantern is weaker by a fifth, and nobody who waits is lit past a limit any more
+(`PEOPLE_LIGHT` in `src/data/fxTuning.ts`, `src/render/shaders/world.ts`), nor wholly in the lamp's colour. Nor does the mist close over him where he sits by the door (`src/render/mistWakes.ts`).
+
 **The lantern's flame** goes where the lantern goes: on the wall, along the string in his hand (weaker there, for it is so near his cuffs), and with him to the church door, where it stands before
 the four new bricks: they are in the face of the buttress beside the door, the one part of that wall a player sees squarely as he comes. It is a lamp to rest by, as every lantern of those who wait is. **What is heard**: the brick lifted, the blade in the mortar, its two strokes, the brick set down,
 and the knocks, two and one more softly, from thirty metres off; and the rats behind him, who stop for some seconds at every knock (`src/data/foleySounds.ts` STRUCK: the game's own recordings).
