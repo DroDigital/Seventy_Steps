@@ -36,7 +36,7 @@ const DOOR: Rgb = scaleRgb(mixRgb(BASE.rust, BASE.charcoal, 0.5), 1.4);
 const pick = <T,>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
 
 /** The window rows of a wall `top` high, as shares of its height (three storeys of windows on an inn: 2026-11-28; no house stood so tall before). */
-const floorsOf = (top: number): readonly number[] => (top > 9.2 ? [0.2, 0.47, 0.74] : top > 4.6 ? [0.35, 0.72] : [0.42]);
+export const floorsOf = (top: number): readonly number[] => (top > 9.2 ? [0.2, 0.47, 0.74] : top > 4.6 ? [0.35, 0.72] : [0.42]);
 /** A wing's: two rows in a wall just high enough for them are spread a little, or the heads of the one stand on the sills of the other (2026-12-28). */
 const wingFloors = (top: number): readonly number[] => (top > 4.6 && top < 5.5 ? [0.3, 0.74] : floorsOf(top));
 
