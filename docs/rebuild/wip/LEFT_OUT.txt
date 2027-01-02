@@ -1171,6 +1171,9 @@ public/props/wall_slab_a.s7m
 public/props/wall_tumbled_a.s7m
 public/props/well_stone_a.s7m
 public/props/woodpile_a.s7m
+public/surfaces/ashlar.webp
+public/surfaces/ashlar_deep.webp
+public/surfaces/ashlar_form.webp
 public/surfaces/boards.webp
 public/surfaces/boards_deep.webp
 public/surfaces/boards_form.webp
