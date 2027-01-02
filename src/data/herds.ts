@@ -100,5 +100,5 @@ export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
     critter: 'deer', with: [{ critter: 'deer_young', most: 1, share: 0.8 }, { critter: 'deer_buck', most: 1, share: 0.4 }], count: [3, 6], every: 96, share: 0.9, spread: 8, bitten: 0.3, ways: DEER,
     knows: [{ who: 'mi_go', hears: 120, flees: 34 }, { who: 'dark', hears: 70, flees: 16 }], ground: { road: [6, 30], wood: [3, 12], wall: [10, Infinity], slope: 0.32 },
   }],
-  pnakotus: [{ critter: 'kangaroo', count: [2, 5], every: 72, share: 0.85, spread: 8, ways: KANGAROOS, ground: { road: [9, 110], wall: [5, Infinity], crest: [0.38, 30], slope: 0.34 } }],
+  pnakotus: [{ critter: 'kangaroo', count: [3, 6], every: 60, share: 0.85, spread: 8, ways: KANGAROOS, ground: { road: [9, 60], wall: [5, Infinity], crest: [0.38, 30], slope: 0.34 } }],
 };
