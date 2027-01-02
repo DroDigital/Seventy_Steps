@@ -77,7 +77,7 @@ export function told(g: Game): string {
 
 const asleep = new WeakSet<Game>();
 
-/** The next rest is one from which he gets up somewhere else (docs/OUTSIDENESS.md 6.3). Nothing reads it yet: systems/influence.ts is to ask `walksAsleep` when it decides on a rest. */
+/** The next rest is one from which he gets up somewhere else (docs/OUTSIDENESS.md 6.3). systems/sleepwalk.ts asks `walksAsleep` as he rests. */
 export const sleepwalk = (g: Game): void => void asleep.add(g);
 /** Whether the lever has asked for it; asked once, and taken. */
 export const walksAsleep = (g: Game): boolean => asleep.delete(g);
