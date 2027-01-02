@@ -18,7 +18,7 @@ import type { Game } from '../src/systems/components';
 import { createWorldGame } from '../src/systems/game';
 import { talk } from '../src/systems/npcs';
 import { offered } from '../src/systems/offers';
-import { claim, outsideness, outsideStage, signed, undoStep } from '../src/systems/outsideness';
+import { claim, deed, outsideness, outsideStage, signed, undoStep } from '../src/systems/outsideness';
 import { heraldOpen } from '../src/systems/outsideness';
 import { unseen } from '../src/systems/placeFolk';
 import { landsFallen, stepDue } from '../src/systems/steps';
@@ -30,7 +30,15 @@ import { worldLayout } from '../src/world/placements';
 import { poiSitesOf } from '../src/world/poiSites';
 import { bodyFits, cornerIn, fallSpots, hillBook, hillSpot, holds, waysOut, walksTo } from '../src/world/tallManAt';
 import { createWorldCollision } from '../src/world/worldCollision';
-import { creatureOf, goTo, kill, record, run } from './worldHelpers';
+import { goTo, record, run as steps, sendAway } from './worldHelpers';
+
+/** Steps on, with nobody about who would hunt the investigator: this is about one man only. */
+function run(g: Game, n: number): void {
+  for (let i = 0; i < n; i++) {
+    sendAway(g);
+    steps(g, 1);
+  }
+}
 
 const world = createWorldCollision();
 const horrors = worldLayout().spawns.filter((s) => s.id.startsWith('boss:'));
@@ -47,7 +55,9 @@ function fall(g: Game, id: string): void {
   const s = spawnOf(id);
   for (const x of horrors) if (x !== s && x.arena && distXZ(x.arena, s.arena!) < 2) g.overworld!.slain.add(x.id); // (whoever was with it)
   g.overworld!.slain.add(s.id);
-  goTo(g, s.arena!.x + 1.5, s.arena!.z + 1.5, 0);
+  const best = fallSpots(world, s.id)[0]!;
+  const k = 2.4 / distXZ(best, s.arena!);
+  goTo(g, s.arena!.x - (best.x - s.arena!.x) * k, s.arena!.z - (best.z - s.arena!.z) * k, 0); // (a step off the middle, which may be a pit)
   run(g, 2);
 }
 /** Turns him about where he stands, until the tall man is there; gives how long that took, or null. */
@@ -190,13 +200,18 @@ describe('the first meeting', () => {
   it('nobody who looks straight at him sees him go: he walks off himself', () => {
     const g = begun();
     fall(g, 'black_man');
+    for (const w of waysOut('boss:black_man')) { // (he came in by the gate, and it stands open behind him)
+      goTo(g, w.at.x - w.out.x * 3, w.at.z - w.out.z * 3);
+      run(g, 240);
+    }
+    fall(g, 'black_man');
     comes(g);
     speak(g);
     says(g, 'tall_man_here', 'told');
     g.player.listening = null;
     const from = { ...at(g) };
     let far = 0;
-    for (let i = 0; i < 2400 && tallMan(g); i++) {
+    for (let i = 0; i < 6000 && tallMan(g); i++) {
       const [p, me] = [at(g), g.ecs.c.transform.get(g.player.id)!.pos];
       g.camera.yaw = g.camera.prevYaw = yawOf(p.x - me.x, p.z - me.z);
       far = Math.max(far, distXZ(p, from));
@@ -310,7 +325,7 @@ describe('on the hill', () => {
   it('asks for a step once, and a no is the end of it, until the investigator speaks of it himself', () => {
     const g = met();
     setStage(g, 2);
-    while (stepDue(g) !== 1) g.overworld!.told.add(deedKey(Object.keys(COURTESIES).map(courtesyDeed).find((d) => !g.overworld!.told.has(deedKey(d)))!));
+    while (stepDue(g) !== 1) deed(g, Object.keys(COURTESIES).map(courtesyDeed).find((d) => !g.overworld!.told.has(deedKey(d)))!);
     parted(g);
     toTheHill(g);
     speak(g);

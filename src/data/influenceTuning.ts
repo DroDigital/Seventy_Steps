@@ -10,7 +10,7 @@ const HOUR = 60 * MINUTE;
 /** When nothing of it comes, whatever is due. */
 export const STILL = {
   after: 6 * MINUTE, // after the thing in the sky has been seen: what has just been has the night to itself
-  apart: 10 * MINUTE, // between any two of them: a line, a thing that is wrong, a waking somewhere else
+  apart: 12 * MINUTE, // between any two of them: a line, a thing that is wrong, a waking somewhere else
   stir: 75, // after a limb has stirred, the kitten has been, or a couplet was sung (stirClock.ts), and before the next may come
   death: 2 * MINUTE,
   fight: 30, // since the last blow struck or taken
@@ -46,7 +46,7 @@ export const VOICE = {
 
 /** What is a little wrong. How many of each, and at which stage: data/wrongs.ts. */
 export const WRONG = {
-  least: 25 * MINUTE,
+  least: 32 * MINUTE,
   more: 0.8,
   steady: 5 * MINUTE, // after Laudanum nothing is anything but what it is
   sign: 14,

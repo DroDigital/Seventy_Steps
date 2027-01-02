@@ -29,6 +29,7 @@ import { hostId } from './seats';
 import { courtesyOpen, justStruck, lastFallen, sentFor, speaksFirst, takesIt } from './tallManSays';
 
 const DT = 1 / SIM.hz;
+const BEYOND = [2.4, 4, 6, 9, 12, 16, 20]; // metres beyond a way out at which he looks for a place out of sight: to the side first, else straight on
 const WIDE = 2.4; // the widest picture anybody has, by its height: what is outside that is outside every one
 
 /** Where he is wanted. */
@@ -206,7 +207,7 @@ export function wayOff(g: Game, from: V3, me: V3, spawn: string): XZ[] | null {
     const on = (m: number, aside: number): XZ => ({ x: at.x + out.x * m + out.z * aside, z: at.z + out.z * m - out.x * aside });
     const before = on(-1.6, 0);
     if (!walksTo(w, from, before)) continue;
-    for (const m of [2.4, 4, 6, 9]) {
+    for (const m of BEYOND) {
       if (!walksTo(w, before, on(m, 0))) break;
       for (const aside of [3, -3, 4.5, -4.5, 6, -6]) if (walksTo(w, on(m, 0), on(m, aside)) && gone(on(m, aside))) return [before, on(m, 0), on(m, aside)];
       if (gone(on(m, 0))) return [before, on(m, 0)];
