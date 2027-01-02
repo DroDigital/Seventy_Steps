@@ -353,7 +353,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, body: bossFx, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
-  const ailFx = createAilFx(game, particles, blood, bossFx.points, (id) => creatures.models.head(id)); // 2026-12-29: what bleeding, poison, fire, frost and delirium do about a body...
+  const ailFx = createAilFx(game, particles, blood, bossFx.points, (id) => creatures.models.head(id), scene); // 2026-12-29: what bleeding, poison, fire, frost and delirium do about a body...
   const bladeFx = createBladeFx(game, particles); // ...and what comes off an oiled blade
   const struckView = createStruckView(); // 2026-12-28: the lens pushed by where he is struck (docs/IMPACT.md §4)
   const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in

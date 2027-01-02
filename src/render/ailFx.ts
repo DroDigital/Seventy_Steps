@@ -11,12 +11,16 @@ import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { AIL_COLOUR, type AfflictionId } from '../data/afflictions';
-import { AIL_FX } from '../data/ailLook';
+import { AIL_COLOURS, AIL_FX, AIL_SHADOW } from '../data/ailLook';
+import { BLOOD_SHEETS } from '../data/bloodSheets';
 import { BLOOD } from '../data/gore';
 import type { Game } from '../systems/components';
 import { inRain, inWater } from '../systems/wet';
 import { ailsOn, ailing, goneOf } from './ailShown';
+import { createGroundIce } from './ails/groundIce';
+import { createSquatters } from './ails/squatter';
 import { GORE_SETTING, type Blood } from './blood';
+import { sheetKind } from './bloodSheets';
 import type { Figure } from './figures';
 import { kindle, standFire } from './looseFires';
 import type { BodyPoints } from './models/bodyPoints';
@@ -33,11 +37,12 @@ const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const share = (n: number): number => n - Math.floor(n);
 const COLOUR = Object.fromEntries(Object.entries(AIL_COLOUR).map(([k, v]) => [k, hexToRgb(v)])) as Record<AfflictionId, Rgb>;
 const [WHITE, ICE, SMOKE, STEAM]: Rgb[] = [[1, 1, 1], [0.8, 0.92, 1], [0.16, 0.14, 0.13], [0.8, 0.82, 0.84]];
+const [BILE, VAPOUR]: Rgb[] = [[...AIL_COLOURS.bile], [0.5, 0.5, 0.26]];
 const [WEAK, TURNED]: Rgb[] = [[1, 0.9, 0.66], [0.46, 0.45, 0.44]];
 const JOINTS = ['head', 'torso', 'armR', 'armL', 'elbowR', 'elbowL', 'legR', 'legL', 'kneeR', 'kneeL', 'body', 'chest'] as const; // of a figure
 const BURNS: readonly (typeof JOINTS)[number][] = ['armL', 'chest', 'armR', 'elbowL', 'legR', 'elbowR', 'torso', 'legL', 'kneeR']; // and where he burns, as they are taken
 
-export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPoints, headOf: (id: Entity) => V3 | undefined): AilFx {
+export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPoints, headOf: (id: Entity) => V3 | undefined, scene: THREE.Object3D): AilFx {
   const c = g.ecs.c;
   const at = new THREE.Vector3();
   const drawn = new Map<Entity, Figure>();
@@ -47,7 +52,11 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
   const caught = new Map<Entity, number>(); // when each caught fire
   let last = NaN;
   let clock = 0; // the render second of the last picture
+  const later: { when: number; go: () => void }[] = []; // what of a burst is still to come
+  const after = (seconds: number, go: () => void): void => void later.push({ when: clock + seconds, go });
   const ground = (x: number, z: number): number => (fx.ground ?? g.world.ground)(x, z);
+  const ice = createGroundIce(scene, ground);
+  const shadows = createSquatters(scene);
 
   const tall = (id: Entity): number => (drawn.has(id) ? 1.8 : points.height(id) ?? c.body.get(id)?.height ?? 1.8);
 
@@ -99,48 +108,76 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     fx.spawn({ ...p, vx: v[0], vy: v[1], vz: v[2], life: 0.9, size, grow: 0.8, color: mixRgb(colour, WHITE, 0.08), colorEnd: scaleRgb(colour, 0.6), gravity: 9.8, drag: 0.4, floor: ground(p.x, p.z), bounce: 0.03, hold: 0.7 });
   const cloud = (p: V3, colour: Rgb, size: number, vy: number, alpha: number, life = 1.1): void =>
     fx.spawn({ ...p, vx: rand(-0.12, 0.12), vy, vz: rand(-0.12, 0.12), life: life * rand(0.8, 1.2), size: size * rand(0.8, 1.2), grow: 2.6, color: colour, colorEnd: colour, alpha, shape: 'puff', thick: Math.random() * 0.99, spin: rand(-0.8, 0.8), drag: 0.5 });
-  const mote = (p: V3, out: number): void =>
-    fx.spawn({ ...p, vx: rand(-out, out), vy: rand(-0.1, 0.35), vz: rand(-out, out), life: rand(0.7, 1.3), size: rand(0.045, 0.08), grow: 0.3, color: mixRgb(COLOUR.delirium, WHITE, 0.15), colorEnd: COLOUR.delirium, glow: true, wander: 2.2, rot: rand(0, 6), drag: 1.4 });
-  const eyeOpens = (p: V3, strong = 1): void => // (half out of their mind, they see small ones, and faintly)
-    fx.spawn({ ...p, vx: rand(-0.1, 0.1), vy: rand(0, 0.12), vz: rand(-0.1, 0.1), life: rand(0.7, 1.1), size: rand(0.2, 0.32) * (0.3 + 0.7 * strong), grow: 1.15, color: mixRgb(COLOUR.delirium, WHITE, 0.2), colorEnd: COLOUR.delirium, glow: true, alpha: 0.25 + 0.75 * strong, hold: 0.7, shape: 'eye', rot: rand(-0.4, 0.4), drag: 1 });
   const chip = (p: V3, colour: Rgb, speed: number, glow = false, size = 0.06): void => {
     const [a, t] = [rand(0, Math.PI * 2), rand(-0.2, 1)];
     fx.spawn({ ...p, vx: Math.cos(a) * speed * rand(0.4, 1), vy: t * speed * 0.8, vz: Math.sin(a) * speed * rand(0.4, 1), life: rand(0.4, 0.8), size: size * rand(0.6, 1.3), grow: 0.6, color: colour, glow, shape: 'shard', spin: rand(-10, 10), gravity: 8, drag: 0.7, floor: ground(p.x, p.z), hold: 0.5 });
   };
 
-  /** One takes hold: once, and plainly. */
+  /** Which way its head faces, level. */
+  const facing = (id: Entity): { x: number; z: number } => {
+    const yaw = c.transform.get(id)?.yaw ?? 0;
+    return { x: Math.sin(yaw), z: Math.cos(yaw) };
+  };
+  /** One breath of what it retches, out of its mouth and down. */
+  function retch(id: Entity, k: number, strong: number): void {
+    const q = head(id);
+    if (!q) return;
+    const way = facing(id);
+    const mouth = { x: q.x + way.x * 0.14 * k, y: q.y - 0.1 * k, z: q.z + way.z * 0.14 * k };
+    for (let i = 0; i < Math.round(4 * strong); i++) {
+      const out = rand(0.9, 1.9) * strong * k;
+      fx.spawn({
+        ...mouth, vx: way.x * out + rand(-0.25, 0.25) * k, vy: rand(-0.3, 0.7) * k, vz: way.z * out + rand(-0.25, 0.25) * k, life: 0.9, size: rand(0.05, 0.1) * k, grow: 0.9, color: mixRgb(BILE, WHITE, 0.06), colorEnd: scaleRgb(BILE, 0.55),
+        gravity: 9.8, drag: 0.3, shape: 'gout', stretch: 0.22, thick: Math.random() * 0.999, floor: ground(mouth.x, mouth.z), bounce: 0, hold: 0.8,
+      });
+    }
+  }
+
+  /** One takes hold: once, and plainly. No ring goes out from any of them: each does what it is. */
   const takes: Record<AfflictionId, (id: Entity, p: V3, h: number) => void> = {
-    bleed(id, p, h) {
+    bleed(id, p, h) { // the wound opens on a beat of the heart, and it beats twice more, each weaker
       const colour = bleeds(id);
       const k = Math.sqrt(h / 1.8);
       if (!colour) return void Array.from({ length: 8 }, () => chip(p, TURNED, 2.4 * k));
-      const a = rand(0, Math.PI * 2);
-      blood.spray(p, { x: Math.cos(a), z: Math.sin(a) }, blood.kindOf(id), AIL_FX.burst.drops, 3.2 * k, clock);
-      blood.spray(p, { x: -Math.cos(a), z: -Math.sin(a) }, blood.kindOf(id), AIL_FX.burst.drops, 2.6 * k, clock);
-      blood.gush(p, { x: Math.cos(a + 1), z: Math.sin(a + 1) }, blood.kindOf(id), AIL_FX.burst.gush * k, clock);
-      fx.spawn({ ...p, life: 0.22, size: 0.5 * k, grow: 2.4, color: mixRgb(colour, WHITE, 0.2), alpha: 0.85, shape: 'ring', thick: 0.16 });
+      const [kind, a] = [blood.kindOf(id), rand(0, Math.PI * 2)];
+      AIL_FX.burst.beats.forEach((strong, i) => after(i * AIL_FX.burst.beat, () => {
+        const from = (i ? some(id, share(a * 3.7)) : undefined) ?? middle(id) ?? p;
+        const way = { x: Math.cos(a + i * 0.5), z: Math.sin(a + i * 0.5) };
+        for (let n = 0; n < Math.round(3 * strong); n++) { // a sheet of it, that tears as it flies
+          const [out, aside] = [rand(1.6, 3) * strong * k, rand(-0.5, 0.5)];
+          fx.spawn({
+            ...from, vx: (way.x - way.z * aside) * out, vy: rand(1.4, 2.8) * strong * k, vz: (way.z + way.x * aside) * out, life: rand(0.34, 0.5), hold: 1, size: rand(0.3, 0.46) * strong * k, color: colour, own: true, shape: 'sheet', thick: sheetKind(Math.floor(Math.random() * BLOOD_SHEETS.kinds)),
+            stretch: 1.5, gravity: 7, drag: 1.1,
+          });
+        }
+        blood.spray(from, way, kind, Math.round(AIL_FX.burst.drops * strong), 3.4 * k * strong, clock);
+        blood.gush(from, way, kind, AIL_FX.burst.gush * k * strong, clock);
+      }));
     },
-    poison(_, p, h) {
+    poison(id, p, h) { // it heaves, and brings up bile; what it breathes out hangs about its knees
       const k = Math.sqrt(h / 1.8);
-      for (let i = 0; i < AIL_FX.burst.puffs; i++) cloud({ x: p.x + rand(-0.3, 0.3) * k, y: p.y + rand(-0.4, 0.4) * k, z: p.z + rand(-0.3, 0.3) * k }, COLOUR.poison, 0.3 * k, rand(0.1, 0.5), 0.5, 1.3);
-      for (let i = 0; i < AIL_FX.burst.drops; i++) bead(p, COLOUR.poison, rand(0.04, 0.07) * k, [rand(-1.6, 1.6) * k, rand(0.6, 2.6) * k, rand(-1.6, 1.6) * k]);
+      for (let i = 0; i < 9; i++) after(0.12 + i * 0.055, () => retch(id, k, i < 5 ? 1 : 0.6));
+      for (let i = 0; i < 4; i++) after(0.85 + i * 0.06, () => retch(id, k, 0.5));
+      for (let i = 0; i < AIL_FX.burst.puffs; i++) cloud({ x: p.x + rand(-0.4, 0.4) * k, y: ground(p.x, p.z) + rand(0.15, 0.6) * k, z: p.z + rand(-0.4, 0.4) * k }, VAPOUR, 0.34 * k, rand(-0.05, 0.1), 0.34, 2);
     },
-    burn(id, p, h) {
-      caught.set(id, clock); // (its flames leap up: `surge`)
-      for (let i = 0; i < AIL_FX.burst.sparks; i++) spark(p, 2.4 * Math.sqrt(h / 1.8));
+    burn(id, p, h) { // it goes up in one rush (its own fire leaps: render/ailShown.ts), and takes what is loose with it
+      caught.set(id, clock);
+      const [k, foot] = [Math.sqrt(h / 1.8), c.transform.get(id)?.pos.y ?? p.y - 1];
+      for (let i = 0; i < AIL_FX.burst.sparks; i++) after(rand(0, 0.28), () => {
+        const a = rand(0, Math.PI * 2);
+        fx.spawn({ x: p.x + Math.cos(a) * 0.35 * k, y: foot + rand(0.1, 0.8) * h, z: p.z + Math.sin(a) * 0.35 * k, vx: Math.cos(a) * 0.5, vy: rand(2.2, 4.6) * k, vz: Math.sin(a) * 0.5, life: rand(0.5, 1.1), size: rand(0.022, 0.045) * k, grow: 0.3, color: [1, 0.8, 0.42],
+          colorEnd: [0.8, 0.2, 0.05], glow: true, shape: 'spark', wander: 7, rot: rand(0, 6), drag: 1.3, hold: 0.3 });
+      });
+      for (let i = 0; i < 6; i++) after(0.18 + i * 0.05, () => cloud({ x: p.x + rand(-0.2, 0.2) * k, y: foot + h * rand(0.95, 1.2), z: p.z + rand(-0.2, 0.2) * k }, SMOKE, 0.42 * k, rand(1.4, 2.4), 0.42, 1.5));
     },
-    frost(_, p, h) {
+    frost(id, p, h) { // ice shoots up about its feet (render/ails/groundIce.ts) and over it, and what does not hold flies off
       const k = Math.sqrt(h / 1.8);
-      fx.spawn({ ...p, life: 0.3, size: 0.5 * k, grow: 3, color: ICE, glow: true, alpha: 0.8, shape: 'ring', thick: 0.12 });
-      for (let i = 0; i < AIL_FX.burst.shards; i++) chip(p, mixRgb(ICE, WHITE, Math.random() * 0.5), 3 * k, i % 3 === 0, 0.08 * k);
-      for (let i = 0; i < AIL_FX.burst.puffs; i++) cloud(p, ICE, 0.32 * k, rand(-0.5, 0.1), 0.34, 1.2);
+      const foot = c.transform.get(id)?.pos;
+      if (foot) ice.shoot(foot, c.body.get(id)?.radius ?? 0.4, k, clock);
+      for (let i = 0; i < AIL_FX.burst.shards; i++) chip(some(id, Math.random()) ?? p, mixRgb(ICE, WHITE, Math.random() * 0.5), 2.6 * k, i % 3 === 0, 0.075 * k);
+      for (let i = 0; i < AIL_FX.burst.puffs; i++) cloud({ x: p.x + rand(-0.3, 0.3) * k, y: ground(p.x, p.z) + rand(0.1, 0.5) * k, z: p.z + rand(-0.3, 0.3) * k }, ICE, 0.34 * k, rand(-0.12, 0.02), 0.3, 1.6);
     },
-    delirium(id, p, h) {
-      const [q, k] = [head(id) ?? p, Math.sqrt(h / 1.8)];
-      fx.spawn({ ...q, life: 0.45, size: 0.35 * k, grow: 4, color: COLOUR.delirium, glow: true, alpha: 0.75, shape: 'ring', thick: 0.1 });
-      for (let i = 0; i < AIL_FX.burst.motes; i++) mote(q, 1.3 * k);
-      for (let i = 0; i < 4; i++) eyeOpens({ x: q.x + rand(-0.5, 0.5) * k, y: q.y + rand(-0.25, 0.45) * k, z: q.z + rand(-0.5, 0.5) * k });
-    },
+    delirium() { /* (the body itself comes apart into three and together again: render/ails/, by the leap of render/ailShown.ts; and something sits down on its head: render/ails/squatter.ts) */ },
   };
 
   function spark(p: V3, speed: number): void {
@@ -238,7 +275,9 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       drawn.clear();
       for (const [id, f] of figures) if (f.rig === 'humanoid') drawn.set(id, f);
       const due = (rate: number): number => (dt > 0 ? Math.floor(rate * dt + Math.random()) : 0); // (nothing is shed while the game stands still, but a flame stands on)
+      for (let i = later.length - 1; i >= 0; i--) if (later[i]!.when <= time) later.splice(i, 1)[0]!.go();
       const burning = new Set<Entity>();
+      shadows.begin();
       for (const id of ailing()) {
         const s = ailsOn(id)!;
         if (!near(id, eye) || !c.transform.has(id)) continue;
@@ -307,18 +346,14 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
             if (q) for (let i = Math.floor(5 * s.frost + Math.random()); i > 0; i--) fx.spawn({ x: q.x + Math.sin(yaw) * 0.16 * k, y: q.y - 0.04 * k, z: q.z + Math.cos(yaw) * 0.16 * k, vx: Math.sin(yaw) * rand(0.4, 0.9) + rand(-0.1, 0.1), vy: rand(0, 0.2), vz: Math.cos(yaw) * rand(0.4, 0.9) + rand(-0.1, 0.1), life: rand(0.7, 1.2), size: rand(0.07, 0.11) * k, grow: 3, color: ICE, alpha: 0.32, shape: 'puff', thick: Math.random() * 0.99, spin: rand(-1, 1), drag: 1.6 });
           }
         }
-        if (s.delirium > 0) {
+        if (s.delirium > AIL_SHADOW.from) {
           const q = head(id);
-          if (q) {
-            const about = (r: number): V3 => {
-              const a = rand(0, Math.PI * 2);
-              return { x: q.x + Math.cos(a) * r, y: q.y + rand(-0.2, 0.35) * k, z: q.z + Math.sin(a) * r };
-            };
-            for (let i = due(s.delirium * AIL_FX.delirium.motes); i > 0; i--) mote(about(rand(0.2, 0.5) * k), 0.3);
-            for (let i = due(s.delirium ** 2 * AIL_FX.delirium.eyes); i > 0; i--) eyeOpens(about(rand(0.5, 0.8) * k), s.delirium);
-          }
+          const size = Math.min(AIL_SHADOW.most, AIL_SHADOW.per * h ** AIL_SHADOW.grows) * (id === g.player.id ? AIL_SHADOW.his : 1);
+          if (q) shadows.sit({ x: q.x, y: q.y + size * 0.12, z: q.z }, size, (s.delirium - AIL_SHADOW.from) / (1 - AIL_SHADOW.from), share(id * 0.618034));
         }
       }
+      shadows.finish();
+      ice.update(time);
       for (const id of alight) {
         if (burning.has(id)) continue;
         kindle(`ail:${id}`, null);

@@ -126,9 +126,9 @@ float fireHeat() {
   float t = uTime * 1.5;
   vec2 warp = vec2(ailNoise(vec3(p.x * 1.9, p.y * 1.5 - t * 1.6, p.z * 1.9)), ailNoise(vec3(p.z * 1.9 + 7.0, p.y * 1.5 - t * 1.6, p.x * 1.9 + 3.0))) - 0.5;
   p.xz += warp * (0.22 + 0.5 * k);
-  float body = ailNoise(vec3(p.x * 3.4, p.y * 0.80 - t * 1.25, p.z * 3.4)); // the tongues...
-  float licks = ailNoise(vec3(p.x * 8.0, p.y * 1.9 - t * 3.1, p.z * 8.0) + 9.0); // ...and what runs up them
-  float heat = (body * 0.62 + licks * 0.38) * 2.4 - 0.72 - 0.92 * k - 0.58 * vFront.x; // (from skin that is all alight to tips that are few)
+  float body = ailNoise(vec3(p.x * 3.0, p.y * 0.76 - t * 1.25, p.z * 3.0)); // the tongues...
+  float licks = ailNoise(vec3(p.x * 7.4, p.y * 1.8 - t * 3.1, p.z * 7.4) + 9.0); // ...and what runs up them
+  float heat = (body * 0.63 + licks * 0.37) * 2.5 - 0.90 - 0.66 * k - 0.52 * vFront.x; // (from skin that is all alight to tips that are few)
   heat -= 0.10 * smoothstep(0.55, 0.0, abs(vFront.y)); // (where a layer turns away it gives out before the next one does: none of their edges is seen)
   heat += (much - 1.0) * 0.75;
   return clamp(heat, 0.0, 0.98) * (1.0 - 0.9 * vFog);
@@ -152,7 +152,7 @@ ${FLAME_RAMP_GLSL}
 void main() {
   float heat = fireHeat();
   if (!itsOwn(heat)) discard;
-  float seen = clamp(0.15 + heat * 0.84, 0.0, 0.94);
+  float seen = clamp(0.15 + heat * 0.88, 0.0, 0.95);
   gl_FragColor = vec4(flameRamp(0, seen) * flameShine(seen), 0.0);
 }
 `;

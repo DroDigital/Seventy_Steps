@@ -72,7 +72,7 @@ export const AIL_LAYERS = {
   least: 0.02,
   fire: { per: 0.38, grows: 0.8, most: 7 },
   crystals: { per: 0.088, grows: 0.8, most: 2.4, many: 230 },
-  boils: { per: 0.021, grows: 0.8, most: 0.6, many: 90 },
+  boils: { per: 0.029, grows: 0.8, most: 0.6, many: 90 },
   blood: { per: 0.15, grows: 0.8, most: 3, many: 46, thread: [1.5, 0.028, 0.5, 0.5] },
   bile: { per: 0.15, grows: 0.8, most: 3, many: 26, thread: [2.2, 0.036, 0.28, 0.35] },
   eyes: { per: 0.032, grows: 0.8, most: 0.9, many: 9 },
@@ -85,10 +85,16 @@ export const AIL_COLOURS = {
   blood: [0.62, 0.075, 0.04], // a person's
 } as const;
 
+/** Ice that shoots up about the feet of one who freezes: how many spikes, how tall for a man's measure (metres), how long they stand (seconds), how many there can be at once (the oldest give way). */
+export const AIL_ICE = { spikes: 15, tall: [0.14, 0.5], stands: 5.5, most: 240 } as const;
+
+/** What squats on the head of one out of their mind: from how much of it, its size for a metre of their height (to that power) and at the most; on the investigator's own it is smaller, for he is seen past it. */
+export const AIL_SHADOW = { from: 0.3, per: 0.44, grows: 0.8, most: 4.5, his: 0.8 } as const;
+
 /** What rises, falls and burns about a body in the hold of one. Rates are a second, for a body of a man's height. */
 export const AIL_FX = {
   far: 55, // metres past which none of it is drawn
-  burst: { drops: 16, gush: 1.3, sparks: 18, shards: 16, puffs: 9, motes: 10 },
+  burst: { beats: [1, 0.62, 0.36], beat: 0.45, drops: 15, gush: 1.3, sparks: 34, shards: 18, puffs: 8 }, // `beats`: how strong each spurt is, `beat` seconds apart
   bleed: { drips: 2.4, hurried: 5, opens: 9 },
   poison: { beads: 5, vapour: 1.6 },
   burn: {
@@ -104,7 +110,6 @@ export const AIL_FX = {
   },
   frost: { mist: 6, flakes: 4, breath: 2.3 }, // `breath`: seconds between two
   leaves: { burn: 16, frost: 14, poison: 8 }, // what comes off a body in all as one of them goes from it: smoke (steam, where it is water that puts it out), drops of melting rime, a last sick breath
-  delirium: { motes: 7, eyes: 3 },
   bite: { weak: 9, turned: 5 },
 } as const;
 

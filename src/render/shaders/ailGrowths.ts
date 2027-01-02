@@ -9,10 +9,9 @@ import { LAMPS_GLSL, LANTERN_GLSL } from './common';
 import { AIL_NOISE, AIL_PLACE } from './ailLayers';
 import { SHADOW_GLSL } from './shadow';
 
-const HEAD = /* glsl */ `
+/** What lights each and says where it is seen; `place`: what places it. */
+const lightHead = (place: string): string => /* glsl */ `
 #define SOFT_STILL
-attribute vec4 aLayer;
-attribute vec4 aLag;
 attribute vec3 aShape;
 uniform float uFogNear;
 uniform float uFogFar;
@@ -27,7 +26,7 @@ uniform float uSelfMax;
 ${LANTERN_GLSL}
 ${LAMPS_GLSL}
 ${SHADOW_GLSL}
-${AIL_PLACE}
+${place}
 varying vec3 vAt; // in the world
 varying vec3 vSoft; // the light that comes from everywhere about it
 varying vec3 vMoonlight; // and what comes straight from the moon,
@@ -48,6 +47,11 @@ void stands(vec3 at) { // where it is seen, or that it is not
 }
 float pixelAt(vec3 at) { return 2.0 * distance(cameraPosition, at) / max(projectionMatrix[1][1] * uRes.y, 1.0); } // metres to one of the picture's pixels there
 const vec4 NOWHERE = vec4(0.0, 0.0, 2.0, 1.0);
+`;
+const HEAD = /* glsl */ `
+attribute vec4 aLayer;
+attribute vec4 aLag;
+${lightHead(AIL_PLACE)}
 /** How far this one has grown, of what there is: none of them under a seventh of it, all of them at the whole. */
 float grown(float much) { return smoothstep(0.0, 1.0, clamp((clamp((much - 0.13) / 0.87, 0.0, 1.0) - aLayer.y * 0.72) / 0.28, 0.0, 1.0)); }
 `;
@@ -76,7 +80,7 @@ vec3 glintOf(vec3 n, vec3 eye, float power) {
 vec4 seen(vec3 col) { return vec4(mix(col / (1.0 + 0.35 * max(col.r, max(col.g, col.b))), uFogColor, vFog * uFogAmount), uMarkCharacters > 0.5 ? 0.75 : 1.0); }
 `;
 
-/** A cluster of crystals: needles that stand off the skin and lean to where the cold came from, icicles where the skin hangs over. \`aLag.xy\`: which way the cold came from; \`aShape\`: across, along (0 at the skin, 1 at the point), across. */
+/** A cluster of crystals: needles that stand off the skin and lean to where the cold came from, icicles where the skin hangs over. `aLag.xy`: which way the cold came from; `aShape`: across, along (0 at the skin, 1 at the point), across. */
 export const CRYSTAL_VERT = /* glsl */ `
 ${HEAD}
 varying vec2 vIce; // how far along it, its own shade
@@ -110,15 +114,38 @@ void main() {
   vec3 eye = normalize(cameraPosition - vAt);
   if (dot(n, eye) < 0.0) n = -n;
   float h = clamp(vIce.x, 0.0, 1.0);
-  vec3 deep = mix(vec3(0.30, 0.43, 0.54), vec3(0.46, 0.60, 0.70), vIce.y), pale = vec3(0.84, 0.90, 0.94);
+  vec3 deep = mix(vec3(0.42, 0.56, 0.67), vec3(0.58, 0.71, 0.80), vIce.y), pale = vec3(0.88, 0.93, 0.96);
   vec3 ice = mix(deep, pale, clamp(0.20 + 0.75 * h * h + 0.35 * (vIce.y - 0.5), 0.0, 1.0));
-  vec3 col = ice * (litBy(n, 0.25) * 1.08 + 0.02); // one face light and the next dark: it is cut, not rounded
+  vec3 col = ice * (litBy(n, 0.25) + litBy(-n, 0.6) * 0.45 + 0.03); // one face light and the next dark: it is cut, not rounded; and light goes through it
   col += glintOf(n, eye, 30.0) * vec3(0.9, 0.97, 1.0) * 1.3;
   gl_FragColor = seen(col);
 }
 `;
 
-/** A boil: it swells, its skin thins to a yellow head with a dent in it, and it breaks and falls in. \`aLag.z\`: how full they all are since the last hurt. */
+/**
+ * Ice that has shot up out of the ground (render/ails/groundIce.ts): it stands a while and sinks as it melts. `aAt`: where, and metres; `aWhen`: when it came, how long it stands, which way it leans, its seed.
+ */
+export const GROUND_ICE_VERT = /* glsl */ `
+attribute vec4 aAt;
+attribute vec4 aWhen;
+${lightHead('uniform float uTime;')}
+varying vec2 vIce;
+void main() {
+  float age = uTime - aWhen.x, r = fract(aWhen.w * 7.31);
+  float g = (1.0 - exp(-max(age, 0.0) * (22.0 + 16.0 * r))) * (1.0 - smoothstep(0.45 + 0.2 * r, 1.0, age / max(aWhen.y, 0.01)));
+  if (age < 0.0 || g < 0.02) { gl_Position = NOWHERE; return; }
+  vec3 up = normalize(vec3(sin(aWhen.z) * (0.30 + 0.45 * r), 1.0, cos(aWhen.z) * (0.30 + 0.45 * r)));
+  vec3 side = normalize(cross(up, vec3(0.0, 0.0, 1.0)));
+  vec3 s = aShape * vec3(1.15 - 0.15 * g, g, 1.15 - 0.15 * g) * aAt.w; // (it melts down, not away)
+  vec3 at = aAt.xyz + side * s.x + up * (s.y - 0.05 * aAt.w) + cross(up, side) * s.z;
+  lightAt(aAt.xyz + vec3(0.0, 0.1, 0.0), vec3(0.0, 1.0, 0.0));
+  vAt = at;
+  vIce = vec2(aShape.y, r);
+  stands(at);
+}
+`;
+
+/** A boil: it swells, its skin thins to a yellow head with a dent in it, and it breaks and falls in. `aLag.z`: how full they all are since the last hurt. */
 export const BOIL_VERT = /* glsl */ `
 ${HEAD}
 varying vec3 vBall; // where on the half ball
@@ -165,7 +192,7 @@ void main() {
 `;
 
 /**
- * A thread: it gathers where the body hangs over, draws out with a drop at its end, thins, and the drop falls; it swings after a body that moves. \`aLag.xy\`: which way it is left behind; \`aLag.z\`: the beat of the heart. \`aShape\`: across (-1..1), along
+ * A thread: it gathers where the body hangs over, draws out with a drop at its end, thins, and the drop falls; it swings after a body that moves. `aLag.xy`: which way it is left behind; `aLag.z`: the beat of the heart. `aShape`: across (-1..1), along
  * (0 at the skin, 1 at the drop). Never thinner than a pixel: a broken line is no thread.
  */
 export const THREAD_VERT = /* glsl */ `
@@ -269,8 +296,8 @@ void main() {
 `;
 
 /**
- * The body again, out of its place: a second and a third of it, as a plate exposed twice has them, one drawn in the red of the picture and one in its blue, each a moment late. Behind the true body always, so that what is fought stands clear. \`aLag.z\`: how far
- * apart they fly as it takes hold; \`aLayer.y\`: which of them.
+ * The body again, out of its place: a second and a third of it, as a plate exposed twice has them, one drawn in the red of the picture and one in its blue, each a moment late. Behind the true body always, so that what is fought stands clear. `aLag.z`: how far
+ * apart they fly as it takes hold; `aLayer.y`: which of them.
  */
 export const GHOST_VERT = /* glsl */ `
 ${HEAD}

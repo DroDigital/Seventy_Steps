@@ -108,24 +108,24 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float come = smoothstep(0.0, 0.30, a.y * 1.35 - (1.0 - heart) * 0.95); // (the far ends first)
     float vein = max(smoothstep(0.86, 0.95, trunk), smoothstep(0.88, 0.96, twig) * smoothstep(0.42, 0.72, trunk)) * come;
     float bruise = smoothstep(0.55, 0.92, trunk) * come;
-    col = mix(col, vec3(0.30, 0.27, 0.16) * (0.15 + light), bruise * 0.55);
+    col = mix(col, vec3(0.30, 0.27, 0.16) * (0.15 + light), bruise * 0.68);
     vec3 b = ailBent(n, vein * 0.010 * deep1);
-    col = mix(col, vec3(0.085, 0.085, 0.045) * (0.25 + light) + ailGlint(b, toEye, 18.0) * 0.22, vein * 0.92);
+    col = mix(col, vec3(0.060, 0.062, 0.034) * (0.25 + light) + ailGlint(b, toEye, 18.0) * 0.22, vein * 0.92);
     vec3 sweat = ailBent(n, ailNoise(q * 15.0 + vec3(0.0, uTime * 0.5, 0.0)) * 0.012 * deep1);
     col += ailGlint(sweat, toEye, 26.0) * vec3(1.0, 0.97, 0.78) * 0.55 * a.y; // (it is wet with it)
   }
   if (a.x > 0.004) { // blood: gashes open one after another, soak what is about them and run down it, wet; the rest of it pales
     vec4 torn = ailWounds(q, flat3, a.x);
     col = mix(col, dot(col, vec3(0.3, 0.5, 0.2)) * vec3(1.16, 1.03, 0.90) + vec3(0.022, 0.019, 0.016) * light, a.x * 0.5 * (1.0 - torn.x));
-    vec3 cloth = col * mix(vec3(0.20), vec3(0.50), gore / max(max(gore.r, gore.g), max(gore.b, 0.02))) + gore * 0.30 * light; // (of its own blood's hue: not all of them bleed red)
+    vec3 cloth = col * mix(vec3(0.20), vec3(0.50), gore / max(max(gore.r, gore.g), max(gore.b, 0.02))) + gore * 0.42 * light; // (of its own blood's hue: not all of them bleed red)
     vec3 b = ailBent(n, (torn.y * 0.016 - torn.z * 0.020) * deep1);
     vec3 on = ailRelit(lit, n, b);
     float l = clamp(dot(on, vec3(0.333)), 0.06, 1.3);
     float fresh = clamp(torn.z * 0.5 + torn.w + ailBeat * 0.45, 0.0, 1.0);
-    vec3 blood = gore * (0.30 + 1.10 * l) * (1.0 + 0.9 * fresh) * (0.72 + 0.5 * lump);
+    vec3 blood = gore * (0.48 + 1.45 * l) * (1.0 + 0.9 * fresh) * (0.72 + 0.5 * lump);
     col = mix(col, cloth, torn.x * 0.94);
     col = mix(col, blood, torn.y * 0.96);
-    col = mix(col, gore * (0.14 + 0.30 * l), smoothstep(0.55, 1.0, torn.z)); // (down in it, dark)
+    col = mix(col, gore * (0.16 + 0.36 * l), smoothstep(0.55, 1.0, torn.z)); // (down in it, dark)
     col += (ailGlint(b, toEye, 34.0) * (0.95 + 0.6 * ailBeat) + gore * 0.5 * l * torn.w) * max(torn.y, torn.w) * (1.0 - 0.6 * torn.z);
   }
   float burnt = max(a.z, ailDead.x);
@@ -135,9 +135,9 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float scorched = smoothstep(front - 0.20, front - 0.02, patchy), ash = smoothstep(front - 0.03, front + 0.05, patchy);
     vec3 cw = q * 5.2 + 0.5 * vec3(ailNoise(q * 3.0), ailNoise(q * 3.0 + 9.0), ailNoise(q * 3.0 + 17.0));
     float crack = 1.0 - abs(ailNoise(cw) * 2.0 - 1.0);
-    float split = smoothstep(0.84, 0.96, crack) * ash;
+    float split = smoothstep(0.87, 0.97, crack) * ash;
     float draught = ailNoise(vec3(q.x * 1.6, q.y * 1.3 - uTime * 0.85, q.z * 1.6 + uTime * 0.3)); // (the air that goes up it wakes them)
-    float hot = split * smoothstep(0.40, 0.74, draught) * a.z;
+    float hot = split * smoothstep(0.50, 0.80, draught) * a.z;
     float line = smoothstep(front - 0.05, front, patchy) * (1.0 - smoothstep(front, front + 0.05, patchy)) * smoothstep(0.35, 0.65, draught) * min(1.0, a.z * 2.0) * (1.0 - 0.6 * a.z);
     col = mix(col, col * vec3(0.62, 0.42, 0.28) + vec3(0.030, 0.014, 0.004) * light, scorched * 0.9);
     vec3 b = ailBent(n, (ailNoise(q * 11.0) * 0.5 - split) * 0.016 * deep1);
@@ -156,12 +156,12 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float grows = 0.44 * lump + 0.20 * n.y + 0.22 * dot(n.xz, ailCold) + 0.16 * edge * edge + 0.14 * needle + 0.16 * fern + 0.10 * heart;
     float creeps = 0.56 * iced * (1.45 - 0.45 * iced); // (evenly to the eye, as the blood above)
     float rime = smoothstep(0.90 - creeps, 1.00 - creeps, grows);
-    float clear1 = smoothstep(0.52, 0.62, ailNoise(q * 2.9 + 41.0)) * smoothstep(0.35, 0.75, iced); // where it has run and set clear
-    float seam = smoothstep(0.93, 0.985, 1.0 - abs(ailNoise(q * 4.6 + 13.0) * 2.0 - 1.0)) * clear1;
+    float clear1 = smoothstep(0.58, 0.68, ailNoise(q * 2.9 + 41.0)) * smoothstep(0.35, 0.75, iced); // where it has run and set clear
+    float seam = 0.4 * smoothstep(0.95, 0.99, 1.0 - abs(ailNoise(q * 4.6 + 13.0) * 2.0 - 1.0)) * clear1;
     vec3 b = ailBent(n, (rime * (0.4 + 0.6 * needle + 0.5 * fern) * (1.0 - clear1) + clear1 * 0.5 * lump) * 0.022 * deep1);
     vec3 on = ailRelit(lit, n, b);
     vec3 crust = mix(vec3(0.44, 0.56, 0.66), vec3(0.87, 0.92, 0.95), clamp(0.18 + 0.62 * needle + 0.45 * fern * fern - 0.25 * (1.0 - lump), 0.0, 1.0)) * (on * 0.92 + 0.025);
-    vec3 glass = mix(col * 0.50, vec3(0.20, 0.30, 0.37) * (0.15 + light), 0.55) + vec3(0.62, 0.74, 0.82) * seam * (0.1 + light) * 0.6;
+    vec3 glass = mix(col * 0.55, vec3(0.26, 0.36, 0.48) * (0.18 + light), 0.6) + vec3(0.62, 0.74, 0.82) * seam * (0.1 + light) * 0.6;
     col = mix(col, mix(crust, glass, clear1), max(rime, clear1 * 0.9) * 0.94);
     col += ailGlint(b, toEye, mix(20.0, 70.0, clear1)) * vec3(0.90, 0.97, 1.0) * (0.10 * rime + 1.5 * clear1);
     col += vec3(0.75, 0.88, 0.95) * rime * (0.15 + light) * step(0.988, ailCell(floor(q * 26.0) + floor(uTime * 1.3 + needle * 3.0)));
