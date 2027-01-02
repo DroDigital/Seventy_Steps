@@ -78,7 +78,7 @@ export const SNGAC: PlacePerson = {
   ],
   quest: QUEST,
   tale: TALE,
-  deeds: { [DEED]: { weight: WEIGHT.betrayal, about: ID, realm: 'piping_dark', line: 'It asked me what the stopper was for, and I said that it was nothing.' } },
+  deeds: { [DEED]: { weight: WEIGHT.betrayal, about: ID, realm: 'piping_dark', line: 'I said that the stopper was for nothing.' } },
 
   leads: [
     {

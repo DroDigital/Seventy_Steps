@@ -74,7 +74,7 @@ export const SNGAC_TALK: ThreeTongues = {
     "Put your ear to it": "Das Ohr daran legen",
     "It gives me back my breath. Under the breath there is something quick and dull, and I take it for a drum, a long way off. It is some time before I find out where it is. I have my hand on it, under the coat.": "Es gibt mir meinen Atem zurück. Unter dem Atem ist etwas Schnelles, Dumpfes, und ich halte es für eine Trommel, weit weg. Es dauert, bis ich dahinterkomme, wo sie ist. Ich habe die Hand darauf, unter dem Mantel.",
     "I have touched a string, said my name, and listened to my own heart. I should like to hear what a colour makes of that.": "Ich habe eine Saite angefasst, meinen Namen gesagt und mein eigenes Herz gehört. Ich bin gespannt, was eine Farbe damit anfängt.",
-    "It asked me what the stopper was for, and I said that it was nothing.": "Es fragte mich, wozu der Stöpsel sei, und ich sagte, zu nichts.",
+    "I said that the stopper was for nothing.": "Ich sagte, der Stöpsel sei zu nichts da.",
   },
 
   fr: {
@@ -147,7 +147,7 @@ export const SNGAC_TALK: ThreeTongues = {
     "Put your ear to it": "Y coller l'oreille",
     "It gives me back my breath. Under the breath there is something quick and dull, and I take it for a drum, a long way off. It is some time before I find out where it is. I have my hand on it, under the coat.": "Il me rend mon souffle. Sous le souffle il y a quelque chose de rapide et de sourd, et je le prends pour un tambour, très loin. Il me faut un moment pour découvrir où il est. J'ai la main dessus, sous le manteau.",
     "I have touched a string, said my name, and listened to my own heart. I should like to hear what a colour makes of that.": "J'ai touché une corde, dit mon nom, et écouté mon propre cœur. J'aimerais savoir ce qu'une couleur en pense.",
-    "It asked me what the stopper was for, and I said that it was nothing.": "S'ngac m'a demandé à quoi servait le bouchon, et j'ai dit : à rien.",
+    "I said that the stopper was for nothing.": "J'ai dit que le bouchon ne servait à rien.",
   },
 
   es: {
@@ -220,6 +220,6 @@ export const SNGAC_TALK: ThreeTongues = {
     "Put your ear to it": "Arrimar el oído",
     "It gives me back my breath. Under the breath there is something quick and dull, and I take it for a drum, a long way off. It is some time before I find out where it is. I have my hand on it, under the coat.": "Me devuelve mi respiración. Debajo de la respiración hay algo rápido y sordo, y lo tomo por un tambor, muy a lo lejos. Tardo un rato en descubrir dónde está. Tengo la mano encima, debajo del abrigo.",
     "I have touched a string, said my name, and listened to my own heart. I should like to hear what a colour makes of that.": "He tocado una cuerda, he dicho mi nombre y he escuchado mi propio corazón. Me gustaría oír qué le parece eso a un color.",
-    "It asked me what the stopper was for, and I said that it was nothing.": "Me preguntó para qué era el tapón, y le dije que para nada.",
+    "I said that the stopper was for nothing.": "Dije que el tapón no era para nada.",
   },
 };

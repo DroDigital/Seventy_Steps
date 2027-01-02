@@ -287,8 +287,8 @@ export const PLAYER_LIGHT = {
  */
 export const PEOPLE_LIGHT = {
   hue: 0.5, // how much of a lamp's colour they take (all of its brightness): Arkham's lamps are yellow-green, and skin and white linen were that and nothing else
-  shoulder: 0.5, // the brightness (a lit colour's brightest channel) past which they are held back softly...
-  most: 0.9, // ...and what it never passes
+  shoulder: 0.34, // the brightness (a lit colour's brightest channel) past which they are held back softly...
+  most: 0.66, // ...and what it never passes: at 0.9 a face in two lanterns (its own and the investigator's) still had no features at 640 × 360
 };
 
 /** How steeply a texel of a mount's page may lean from its skin (a tangent: tools/mounts/relief.py `STEEPEST` writes the page by the same). */
