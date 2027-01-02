@@ -35,3 +35,4 @@
 - COMMITTED step 4 (rides 16/22, push .54, no banks for place, docs). bossLeads on the judged engine: 75 of 134 fail (10 turns, 33 staggers, 32 steps aside). h1/h2 restarted on this state.
 - Keziah slips .5 (uncommitted). d6-d8.png good. Measuring feet over all bodies (log/steps_*.txt).
 - Numbers: log/lead_*.txt (head before the facing: table in the answer: man 0 -> 25-50 deg at tick 9; Dagon 2->11 at 18, 6->16 at 24), log/steps_*.txt (feet: slid, % of height per foot over a whole turn: clip 40, judged 10.8, now 10.1). Waiting for h1/h2.
+- High Priest's other form sets down the hand it had up as it throws itself aside (steps.plants, SLIP.plants, Foot.puts). film F/hp.png. Uncommitted till bossLeads/bossFeet/bossSole pass.

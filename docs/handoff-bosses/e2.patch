@@ -138,7 +138,7 @@ index ecd58d897..94a26b85b 100644
    behind: 0.25, // how far round behind it a hand goes after a wound: the cosine, of where it came from
    girdle: 0.09, // of the arm's length: how far its shoulder comes along with it
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index cf4682a6e..0f9e45e83 100644
+index cf4682a6e..c2b8e1ccb 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -37,6 +37,7 @@ interface Step {
@@ -168,7 +168,7 @@ index cf4682a6e..0f9e45e83 100644
  const NOT = [0, 0, 0, 0] as const;
  
  const E: [number, number] = [0, 0];
-@@ -184,9 +186,11 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -184,9 +186,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
        thrown = -Infinity;
        strain.fill(0);
      },
@@ -176,13 +176,21 @@ index cf4682a6e..0f9e45e83 100644
 +    snatch(i, over, high, starts, x = 0, z = 0) {
        const foot = feet[i];
 -      if (foot.down && !foot.step) foot.step = { at: 0, over, high, was: 0, on: null };
-+      (globalThis as any).DBG && console.log('SN', i, over, high, x, z, foot.down, !!foot.step);
 +      if (starts && (x || z)) [foot.vx, foot.vz] = [(FURTHEST * x) / over, (FURTHEST * z) / over]; // (one that is in the air already as well)
-+      if (foot.down && !foot.step) foot.step = { at: 0, over, high, was: 0, on: null, starts };
++      if ((foot.down || starts) && !foot.step) foot.step = { at: 0, over, high, was: 0, on: null, starts };
      },
      flung(over) {
        thrown = Math.max(thrown, over);
-@@ -377,7 +381,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -306,7 +309,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+           const kept = begun ? 0 : Math.exp(-dt / FEET.loosen);
+           [foot.ex, foot.ez, foot.turn, foot.vx, foot.vz, foot.spin, foot.step, foot.from] = [ex * kept, ez * kept, turn * kept, 0, 0, 0, null, null];
+         } else {
+-          const cut = !!foot.step && !foot.down && !(foot.step.on && !loop); // its loop takes up a foot that was at a step of its own
++          const cut = !!foot.step && !foot.down && (!!loop || !(foot.step.on || foot.step.starts)); // its loop takes up a foot that was at a step of its own
+           if (cut) foot.step = null;
+           const leaves = !!skim && was && !foot.down; // a step aside takes it off the ground: its course is somewhere else at once, and it goes there from where it stood
+           const taken = (footing.begun && !foot.down) || cut || leaves; // its clip has changed under it, and it goes on from where it was
+@@ -377,7 +380,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
          let tip = 0;
          let u = swung;
          if (foot.step) {
@@ -290,7 +298,7 @@ index 08d8d5de9..8204b05da 100644
      const e = Math.exp(-w * dt);
      const off = h.on - want;
 diff --git a/src/render/models/life/hurt.ts b/src/render/models/life/hurt.ts
-index c0392a2b7..6e484bdf9 100644
+index c0392a2b7..1827616da 100644
 --- a/src/render/models/life/hurt.ts
 +++ b/src/render/models/life/hurt.ts
 @@ -9,24 +9,26 @@
@@ -386,18 +394,18 @@ index c0392a2b7..6e484bdf9 100644
    if (feet && (knock.drop ?? 0) < 0) feet.flung(tossed(h, -knock.drop! * model.height * Math.min(1.5, hard * loose * DRIVEN[of]), (FLUNG * root) / (2 * Math.PI * knock.hz))); // (it is taken off the ground)
    else if (w.whole && feet && free) rig.legs.forEach((leg, i) => feet.snatch(i, (LAMED.over + 0.05 * i) * root, LAMED.lift * leg.length));
 -  if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root);
-+  if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root, model.height, goes, stays);
++  if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, model, rig, stand, w, bone, region.limb, hard, felt, feet, free, root, goes, stays);
 +  const staff = of === 'arm' && feet && free ? staffsOf(rig).find(({ bones }) => bones.includes(bone)) : undefined;
 +  if (staff) feet!.snatch(rig.legs.indexOf(staff), LAMED.over * root, LAMED.knocked * goes, LAMED.starts, w.way[0] * goes, w.way[2] * goes); // (what it leans on is knocked from under that hand)
    const way = Math.hypot(w.way[0], w.way[2]) > 0.1 ? Math.atan2(-w.way[0], -w.way[2]) : 0; // how far round it whence it came is from straight ahead, to its left
    const { middle } = massesOf(model);
    const [mx, mz] = [w.at[0] - middle[0], w.at[2] - middle[2]];
-@@ -284,19 +295,22 @@ function caught(rig: Rig, stand: Stand, w: Wound, hard: number, feet: Feet, to:
+@@ -284,19 +295,24 @@ function caught(rig: Rig, stand: Stand, w: Wound, hard: number, feet: Feet, to:
  }
  
  /** A leg is struck: its knee is knocked aside, and its foot snatched up. */
 -function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: number, felt: number, feet: Feet | null, free: boolean, root: number): void {
-+function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: number, felt: number, feet: Feet | null, free: boolean, root: number, height: number, goes: number, stays: number): void {
++function lamed(h: Hurt, model: CreatureModel, rig: Rig, stand: Stand, w: Wound, bone: number, limb: number, hard: number, felt: number, feet: Feet | null, free: boolean, root: number, goes: number, stays: number): void {
    const leg = rig.legs[limb];
    if (leg.bones.length < 3) return;
    const { p } = stand;
@@ -409,18 +417,21 @@ index c0392a2b7..6e484bdf9 100644
    const far = Math.min(1.5, hard) * LAMED.knee * DEG;
 -  h.bends[limb] += Math.sign(goes || 1) * far * flung((2 * Math.PI * LAMED.hz) / root, LAMED.damp);
 -  if (!feet || !free || felt < 0.05) return;
+-  const low = w.at[1] < p[k + 1];
+-  if (low || w.heavy) feet.snatch(limb, LAMED.over * root, LAMED.lift * leg.length * Math.min(1.4, felt) * (low ? 1 : LAMED.high));
 +  jolt(h.bends, limb, Math.sign(aside || 1) * far, 0, 0, JOLT.over, stays);
-+  const sinks = Math.min(goes, JOLT.seen * height) / root; // (the hips of a giant do not jump)
++  const sinks = Math.min(goes, JOLT.seen * model.height) / root; // (the hips of a giant do not jump)
 +  jolt(h.sunk, 0, w.way[0] * sinks * JOLT.aside, -sinks * JOLT.sags, w.way[2] * sinks * JOLT.aside, JOLT.over * JOLT.falls * Math.sqrt(root), stays);
 +  if (!feet || !free) return;
-   const low = w.at[1] < p[k + 1];
--  if (low || w.heavy) feet.snatch(limb, LAMED.over * root, LAMED.lift * leg.length * Math.min(1.4, felt) * (low ? 1 : LAMED.high));
++  let of = bone;
++  while (of >= 0 && !leg.bones.includes(of)) of = model.bones[of].parent;
++  const low = w.at[1] < p[k + 1] || leg.bones.indexOf(of) > leg.knee; // (or at its very foot, or what that holds, wherever it has it)
 +  if (low) feet.snatch(limb, LAMED.over * root, Math.max(LAMED.lift * leg.length * Math.min(1.4, felt), LAMED.knocked * goes), LAMED.starts, w.way[0] * goes, w.way[2] * goes); // (knocked from under it, and that whether it feels it or not)
 +  else if (w.heavy && felt > 0.05) feet.snatch(limb, LAMED.over * root, LAMED.lift * leg.length * Math.min(1.4, felt) * LAMED.high, LAMED.starts);
  }
  
  /** What it does as a wound is taken, that says how much of all this there is. */
-@@ -376,9 +390,14 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
+@@ -376,9 +392,14 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
    };
    for (const c of [0, 1] as const) [h.off[c], h.push[c]] = swing(h.off[c], h.push[c], knock.hz, knock.damp);
    if (knock.spin) for (const c of [0, 1, 2] as const) [h.round[c], h.spin[c]] = swing(h.round[c], h.spin[c], knock.hz, knock.damp);
@@ -437,7 +448,7 @@ index c0392a2b7..6e484bdf9 100644
    const { eye } = h;
    eye.waits -= dt;
    eye.stays -= dt;
-@@ -396,7 +415,8 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
+@@ -396,7 +417,8 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
  export function calm(h: Hurt): void {
    h.live = false;
    h.answers.length = h.acts.length = 0;
@@ -447,7 +458,7 @@ index c0392a2b7..6e484bdf9 100644
    [h.off, h.push, h.round, h.spin] = [[0, 0], [0, 0], [0, 0, 0], [0, 0, 0]];
    [h.toss.up, h.toss.v] = [0, 0];
    Object.assign(h.eye, { on: 0, v: 0, waits: 0, stays: 0 });
-@@ -440,6 +460,7 @@ export function layAnswer(h: Hurt, m: Hurting, model: CreatureModel, p: Posture,
+@@ -440,6 +462,7 @@ export function layAnswer(h: Hurt, m: Hurting, model: CreatureModel, p: Posture,
    const [x, z] = [h.off[0] * thrown, h.off[1] * thrown];
    p.move[0] += x;
    p.move[2] += z;
@@ -455,7 +466,7 @@ index c0392a2b7..6e484bdf9 100644
    if (knock.spin) { // (its middle stays where it is as the rest goes round it)
      const [rx, ry, rz] = h.round.map((v) => v * thrown);
      for (const part of [p.hips, p.chest, p.head]) add(part, rx, ry, rz);
-@@ -472,6 +493,7 @@ export function layThrows(h: Hurt, m: Hurting, lay: Lay, move: Float32Array, dt:
+@@ -472,6 +495,7 @@ export function layThrows(h: Hurt, m: Hurting, lay: Lay, move: Float32Array, dt:
  
  export function layDents(h: Hurt, m: Hurting, model: CreatureModel, pose: Pose, stand: Stand, dt: number, answer: number, thrown: number, root: number): void {
    if (!h.live) return;
