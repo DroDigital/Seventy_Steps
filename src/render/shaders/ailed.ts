@@ -35,7 +35,7 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     col = mix(col, ${rgb(AIL_COLOUR.poison)} * (0.20 + 1.05 * light) + 0.25 * light * step(0.95, own), drop * a.y * 0.8);
   }
   if (a.x > 0.004) { // blood: it soaks out about the wounds, and goes down from them in threads, wet
-    float open = 0.82 - 0.21 * a.x;
+    float open = 0.82 - 0.21 * a.x * (2.0 - a.x); // (few places of the noise are as high as the first of it: so it opens soonest at first, and what is seen grows evenly)
     float ragged = 0.10 * (ailNoise(q * 12.0) - 0.5);
     float soak = smoothstep(open, open + 0.07, ailNoise(q * 2.3 + 11.0) + ragged);
     float above = soak; // whether a wound lies over this place, and how near
@@ -61,11 +61,11 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float ash = smoothstep(front - 0.10, front + 0.08, patchy);
     float beat = ailNoise(vec3(q.x * 2.2, q.y * 2.2 - uTime * 1.9, q.z * 2.2 + uTime * 0.6));
     float coal = smoothstep(front - 0.02, front + 0.05, patchy) * (1.0 - smoothstep(front + 0.06, front + 0.24, patchy));
-    float hot = coal * smoothstep(0.60, 0.90, fine * 0.70 + beat * 0.46);
+    float hot = coal * smoothstep(0.68, 0.98, fine * 0.70 + beat * 0.46);
     col = mix(col, col * vec3(0.70, 0.50, 0.38), a.z * 0.85);
     col *= 1.0 - 0.82 * ash * a.z;
-    col += vec3(0.24, 0.038, 0.006) * coal * (0.25 + 0.9 * beat) * a.z;
-    col += mix(vec3(0.62, 0.13, 0.015), vec3(1.0, 0.52, 0.15), hot * hot) * hot * a.z;
+    col += vec3(0.16, 0.024, 0.004) * coal * (0.25 + 0.9 * beat) * a.z;
+    col += mix(vec3(0.62, 0.13, 0.015), vec3(1.0, 0.52, 0.15), hot * hot) * hot * a.z * 0.85;
     col += vec3(0.85, 0.26, 0.05) * ash * step(0.93, ailCell(floor(q * 17.0) + floor(uTime * 2.0 + beat * 4.0))) * beat * a.z * 0.9; // (sparks in the char)
     col += vec3(0.62, 0.20, 0.04) * pow(edge, 2.5) * a.z * (0.55 + 0.45 * beat); // (the light of what burns about it)
   }
@@ -75,7 +75,8 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float grain = ailCell(floor(q * 34.0));
     float needle = ailNoise(vec3(q.x * 19.0 + q.y * 7.0, q.y * 5.0 - q.x * 3.0, q.z * 19.0));
     float grows = 0.46 * lump + 0.22 * n.y + 0.30 * edge * edge + 0.20 * needle + 0.08 * grain;
-    float rime = smoothstep(0.88 - 0.46 * a.w, 1.02 - 0.46 * a.w, grows);
+    float creeps = 0.46 * a.w * (1.55 - 0.55 * a.w); // (evenly to the eye, as the blood above)
+    float rime = smoothstep(0.88 - creeps, 1.02 - creeps, grows);
     vec3 ice = mix(vec3(0.46, 0.64, 0.78), vec3(0.86, 0.95, 1.0), clamp(needle * 0.9 + grain * 0.35, 0.0, 1.0)) * (0.14 + 0.92 * light);
     col = mix(col, ice, rime * 0.9);
     col += vec3(0.8, 0.93, 1.0) * rime * (0.25 + light) * step(0.985, ailCell(floor(q * 26.0) + floor(uTime * 1.5 + grain * 3.0)));

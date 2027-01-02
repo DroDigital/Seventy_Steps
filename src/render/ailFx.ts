@@ -149,8 +149,8 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     fx.spawn({ ...p, vx: rand(-0.12, 0.12), vy, vz: rand(-0.12, 0.12), life: life * rand(0.8, 1.2), size: size * rand(0.8, 1.2), grow: 2.6, color: colour, colorEnd: colour, alpha, shape: 'puff', thick: Math.random() * 0.99, spin: rand(-0.8, 0.8), drag: 0.5 });
   const mote = (p: V3, out: number): void =>
     fx.spawn({ ...p, vx: rand(-out, out), vy: rand(-0.1, 0.35), vz: rand(-out, out), life: rand(0.7, 1.3), size: rand(0.045, 0.08), grow: 0.3, color: mixRgb(COLOUR.delirium, WHITE, 0.15), colorEnd: COLOUR.delirium, glow: true, wander: 2.2, rot: rand(0, 6), drag: 1.4 });
-  const eyeOpens = (p: V3): void =>
-    fx.spawn({ ...p, vx: rand(-0.1, 0.1), vy: rand(0, 0.12), vz: rand(-0.1, 0.1), life: rand(0.7, 1.1), size: rand(0.2, 0.32), grow: 1.15, color: mixRgb(COLOUR.delirium, WHITE, 0.2), colorEnd: COLOUR.delirium, glow: true, alpha: 1, hold: 0.7, shape: 'eye', rot: rand(-0.4, 0.4), drag: 1 });
+  const eyeOpens = (p: V3, strong = 1): void => // (half out of their mind, they see small ones, and faintly)
+    fx.spawn({ ...p, vx: rand(-0.1, 0.1), vy: rand(0, 0.12), vz: rand(-0.1, 0.1), life: rand(0.7, 1.1), size: rand(0.2, 0.32) * (0.3 + 0.7 * strong), grow: 1.15, color: mixRgb(COLOUR.delirium, WHITE, 0.2), colorEnd: COLOUR.delirium, glow: true, alpha: 0.25 + 0.75 * strong, hold: 0.7, shape: 'eye', rot: rand(-0.4, 0.4), drag: 1 });
   const chip = (p: V3, colour: Rgb, speed: number, glow = false, size = 0.06): void => {
     const [a, t] = [rand(0, Math.PI * 2), rand(-0.2, 1)];
     fx.spawn({ ...p, vx: Math.cos(a) * speed * rand(0.4, 1), vy: t * speed * 0.8, vz: Math.sin(a) * speed * rand(0.4, 1), life: rand(0.4, 0.8), size: size * rand(0.6, 1.3), grow: 0.6, color: colour, glow, shape: 'shard', spin: rand(-10, 10), gravity: 8, drag: 0.7, floor: ground(p.x, p.z), hold: 0.5 });
@@ -362,7 +362,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
               return { x: q.x + Math.cos(a) * r, y: q.y + rand(-0.2, 0.35) * k, z: q.z + Math.sin(a) * r };
             };
             for (let i = due(s.delirium * AIL_FX.delirium.motes); i > 0; i--) mote(about(rand(0.2, 0.5) * k), 0.3);
-            for (let i = due(s.delirium ** 2 * AIL_FX.delirium.eyes); i > 0; i--) eyeOpens(about(rand(0.35, 0.7) * k));
+            for (let i = due(s.delirium ** 2 * AIL_FX.delirium.eyes); i > 0; i--) eyeOpens(about(rand(0.35, 0.7) * k), s.delirium);
           }
         }
       }
