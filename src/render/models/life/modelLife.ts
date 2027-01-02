@@ -618,7 +618,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       }
       pose.strikes = !!now.clip && now.strikes;
       if (serpent) {
-        serpent.lay(pose, stand, gone, dt, { fresh, goes: !!now.gait, clip: now.clip, strike, soon: now.strikes ? soonOf(moments, now.frame) : Infinity, whole: now.whole, dying: now.dying });
+        serpent.lay(pose, stand, gone, dt, { fresh, slips: now.slip !== null, goes: !!now.gait, clip: now.clip, strike, soon: now.strikes ? soonOf(moments, now.frame) : Infinity, whole: now.whole, dying: now.dying });
       }
       if (beside) layBeside(beside, model, pose, clipStand, stand);
       air?.lay(pose, clipStand, stand, airing);

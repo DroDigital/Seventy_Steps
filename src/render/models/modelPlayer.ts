@@ -390,7 +390,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         key = now;
       }
       const slow = now.startsWith('carried') && now.endsWith(WHOLE) !== key.endsWith(WHOLE) ? leaves : cut; // into an act of the whole body from wherever it stood, or out of it
-      const soon = input.kind === 'attack' && input.window ? Math.max(0, input.window[0] - input.frame) / 60 : Infinity;
+      const soon = input.kind === 'reaction' ? MODEL_PLAY.blend : input.kind === 'attack' && input.window ? Math.max(0, input.window[0] - input.frame) / 60 : Infinity; // (and a blow throws a great body out of what it was about as quickly as a small one)
       if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) { // a new move, or the same begun again
         let next: Pose | null = null;
         if (life && (wWalk > 0.5 || (playing && input.kind !== 'reaction' && input.kind !== 'evade'))) { // (its speed as it is gone over to is taken up too: nothing starts at a jerk. But one that is staggered, parried, or has its guard broken is jerked: a blow did it, and what its clip has in the first frames is that blow)

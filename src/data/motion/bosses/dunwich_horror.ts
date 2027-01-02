@@ -45,7 +45,7 @@ export const MOTION: Motion = {
   steps: { turn: { hips: 0.12, chest: 0.04, feet: 0.4 }, stride: [0.75, 1.3] },
   carriage: { hips: 2, chest: 2, list: 4.4, sway: 0.022, bob: 0.015, arms: 0, elbow: 0 },
   lean: { start: 0.22, pace: 2, most: 6 },
-  gaze: { chest: 0.1, yaw: 16, up: 8, down: 20, hz: 1 },
+  gaze: { chest: 0.3, yaw: 40, up: 8, down: 20, hz: 2.2 }, // (2027-01-02: its face goes before it as it comes round, and did not: it was half a second in coming)
   waves: [{ bones: /^(belly|waist|chest)$/, deg: 3.2, every: 3.6, late: 0.14, axes: [0.75, 1] }],
   swells: [{ bones: EGG, much: 0.045, every: 2.7, late: 0.18 }],
   soft: [

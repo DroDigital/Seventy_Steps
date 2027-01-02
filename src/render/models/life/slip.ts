@@ -66,8 +66,8 @@ function along(keys: readonly (readonly [frame: number, value: number])[], f: nu
   return x + (y - x) * smooth((f - a) / (b - a));
 }
 
-/** How far up a foot is through its flight, 0 to 1: at once off the ground, level over it, and at once down. */
-const flight = (w: number): number => 1 - Math.abs(2 * w - 1) ** SLIP.flat;
+/** How far up a foot is through its flight, 0 to 1: at once off the ground, level over it, and at once down; or, the less `flat`, the more slowly. */
+const flight = (w: number, flat: number = SLIP.flat[1]): number => 1 - Math.abs(2 * w - 1) ** flat;
 
 /** How much of its way the body has gone, `frame` frames into it, if it takes `over` to go it: from a stand, and to one. */
 const ridden = (frame: number, over: number): number => smooth(frame / over);
@@ -116,7 +116,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, draws: boolean
     const behind = Math.min(0, whole * ridden(Math.min(frame, over), over) - s.gone); // (one that a wall stops is not drawn behind where it is for long)
     [lag[0], lag[1]] = [behind * way[0], behind * way[1]];
     let last: number = SLIP.gathers;
-    const picks = SLIP.low + (1 - SLIP.low) * Math.min(1, much); // (one who will not be seen to leap hardly lifts his feet)
+    const picks = (SLIP.low + (1 - SLIP.low) * Math.min(1, much)) * (1 - SLIP.treads * s.steps); // (one who will not be seen to leap hardly lifts his feet, nor does one that only steps)
     rig.legs.forEach((leg, i) => {
       if (!leg.side) { // a cane
         const { soon, trails, high, tips, push } = SLIP.staff;
@@ -145,7 +145,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, draws: boolean
       const home = Math.min(SLIP.stretch * leg.length, of(SLIP.ends) * leg.length + whole * (1 - ridden(Math.min(frame, over), over))); // (from under the hip it goes with, to a place on the ground that it comes over)
       const off = out + (home - out) * come;
       [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0] + lag[0], off * way[1] + lag[1]];
-      skim.high[i] = of(SLIP.high) * leg.length * flight(w) * picks;
+      skim.high[i] = of(SLIP.high) * leg.length * flight(w, of(SLIP.flat)) * picks;
       skim.tip[i] = picks * of(SLIP.tips) * DEG * Math.sin(Math.PI * Math.min(1, w * 1.15));
       [skim.through[i], skim.left[i]] = [w, ((1 - w) * (lands - lifts)) / 60];
     });

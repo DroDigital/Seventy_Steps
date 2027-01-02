@@ -232,7 +232,8 @@ export const SLIP = {
   ends: [-0.02, 0.2] as const, // ...and as it comes down
   high: [0.13, 0.11] as const, // of the leg: how high the lowest of it is carried over the ground
   low: 0.35, // ...and how much of that is left for one who throws nothing of himself into it (`Motion.slips`)
-  flat: 4, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown)
+  treads: 0.35, // and how much less, of one that takes the whole of it in a stride
+  flat: [2.2, 4] as const, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown). The one behind is still on its toes as it is drawn after him
   tips: [38, -10] as const, // degrees its heel is up: the foot behind trails its toes, the one before it comes down heel first
   soon: 0.45, // of its swing: how long a foot takes from where it was left to that course
   staff: { push: 0.32, soon: 0.07, trails: -0.1, high: 0.12, tips: 16 }, // a cane is no foot: it is leant on till the body has gone so far (of the arm and the cane); it is caught up at once (seconds), and its tip trails after its hand (of the arm and the cane, and degrees)
