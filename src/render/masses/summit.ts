@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
-import { fuse, rnd, stoneLump, sweep, type V3 } from '../lore/kitPlacesC';
+import { fuse, rnd, stoneLump, type V3 } from '../lore/kitPlacesC';
 import type { ShapeFn } from '../lore/types';
 import { moving } from '../motion';
 import { mixRgb, scaleRgb, type Rgb } from '../palette';
@@ -52,34 +52,44 @@ export function faced(points: readonly V3[], faces: readonly (readonly [number, 
   return g;
 }
 
-/** A needle: beds of rock one on another, each with its own edge and its ledge. `v` 0 whole, 1 its top gone and the break ragged, 2 a low shoulder of it. */
+/**
+ * A needle, as frost leaves one: pillars of rock two or three sides broad that stand against each other, sheer in their beds, and each broken off at heights of its own, so that no side of it is as another and none has a skirt. `v` 0 whole,
+ * 1 its top gone and the break ragged, 2 a low shoulder of it.
+ */
 function crag(p: Prop): THREE.BufferGeometry {
   const r = (k: number): number => rnd(p.seed, k);
-  const sides = 8;
+  const sides = 9;
   const [v, h] = [p.set?.v ?? 0, p.h];
-  const beds = Math.max(2, Math.round(h / (1.15 + 0.5 * r(1))));
-  const buttress = Array.from({ length: sides }, (_, k) => 0.72 + 0.46 * r(10 + k));
-  const tip = v === 1 ? 0.5 : v === 2 ? 0.42 : 0.07;
+  const beds = Math.max(3, Math.round(h / (0.85 + 0.45 * r(1))));
   const way = r(2) * 6.28;
-  const lean: V3 = [Math.sin(way) * 0.16 * p.w, 0, Math.cos(way) * 0.16 * p.w];
+  const lean: V3 = [Math.sin(way) * 0.3 * p.w, 0, Math.cos(way) * 0.3 * p.w];
+  const tip = v === 1 ? 0.5 : v === 2 ? 0.34 : 0.13;
+  // Where each side's pillar is broken off, once and again, and what is left of its breadth after either.
+  const pillars = Array.from({ length: sides }, (_, k) => {
+    const own = Math.floor((k + r(3) * 2) / 2) % 5;
+    return { out: 0.76 + 0.36 * r(10 + own) + 0.08 * r(20 + k), low: 0.16 + 0.42 * r(30 + own), high: 0.56 + 0.4 * r(40 + own), first: 0.6 + 0.24 * r(50 + own), last: 0.3 + 0.24 * r(60 + own) };
+  });
   const points: V3[] = [];
   const rings: number[] = [];
-  const ring = (t: number, half: number, salt: number, rag = 0): void => {
+  const ring = (t: number, above: number, salt: number, rag = 0): void => {
     rings.push(points.length);
     for (let k = 0; k < sides; k++) {
-      const a = ((k + 0.35 * (r(40 + k) - 0.5)) / sides) * Math.PI * 2;
-      const out = half * buttress[k]! * (0.93 + 0.14 * r(salt * 31 + k));
+      const q = pillars[k]!;
+      const a = ((k + 0.5 * (r(70 + k) - 0.5)) / sides) * Math.PI * 2;
+      const at = t + above * 0.01;
+      const whole = v === 2 ? 1 - 0.5 * at : 1 - 0.3 * at;
+      const left = (at < q.low ? 1 : at < q.high ? q.first : q.last) * whole;
+      const end = at > 0.9 && v !== 1 ? tip + (left - tip) * Math.max(0, (1 - at) / 0.1) : Math.max(left, v === 1 ? tip : 0);
+      const out = p.w * q.out * end * (0.95 + 0.1 * r(salt * 31 + k));
       const [x, z] = [Math.sin(a) * out + lean[0] * t * t, Math.cos(a) * out + lean[2] * t * t];
-      points.push([x, t * h - 0.5 * (1 - t) + x * DIP.x + z * DIP.z * (1 - 0.4 * t) + rag * r(salt * 17 + k) * h, z]);
+      points.push([x, t * h - 0.5 * (1 - t) + (x * DIP.x + z * DIP.z) * (1 - 0.4 * t) + rag * r(salt * 17 + k) * h, z]);
     }
   };
   let t = 0;
   for (let b = 0; b < beds; b++) {
-    const top = b === beds - 1 ? 1 : Math.min(0.97, (b + 0.72 + 0.5 * r(70 + b)) / beds);
-    const at = (q: number): number => p.w * (tip + (1.02 - tip) * (1 - q) ** (v === 2 ? 0.55 : 0.84));
-    const ledge = r(90 + b) < 0.62 ? 0.86 : 0.98;
-    ring(t, at(t) * ledge, 2 * b + 3);
-    ring(top, at(top) * (1.03 + 0.1 * r(110 + b)), 2 * b + 4, v === 1 && b === beds - 1 ? 0.13 : 0);
+    const top = b === beds - 1 ? 1 : Math.min(0.97, (b + 0.7 + 0.6 * r(90 + b)) / beds);
+    ring(t, 1, 2 * b + 3);
+    ring(top, -1, 2 * b + 4, v === 1 && b === beds - 1 ? 0.14 : 0);
     t = top;
   }
   const faces: [number, number, number][] = [];
@@ -170,13 +180,13 @@ const ice: ShapeFn = (p) => {
   const r = (k: number): number => rnd(p.seed, k);
   const points: V3[] = [];
   const faces: [number, number, number][] = [];
-  const n = 9 + Math.floor(r(1) * 5);
+  const n = 15 + Math.floor(r(1) * 6);
   for (let k = 0; k < n; k++) {
     const [a, d] = [k * 2.4 + r(2), Math.sqrt(k / n)];
     const foot: V3 = [Math.sin(a) * d * p.w * 0.8, -0.3, Math.cos(a) * d * p.w * 0.8];
-    const high = p.h * (k ? (1 - 0.7 * d) * (0.6 + 0.5 * r(10 + k)) : 1);
-    const wide = (0.1 + 0.05 * high) * (0.8 + 0.4 * r(30 + k));
-    const out = 0.1 + 0.22 * d;
+    const high = p.h * (k ? (1 - 0.62 * d) * (0.56 + 0.5 * r(10 + k)) : 1);
+    const wide = (0.13 + 0.066 * high) * (0.8 + 0.4 * r(30 + k));
+    const out = 0.1 + 0.4 * d;
     const at = points.length;
     for (const [t, w] of [[0, 1], [0.34, 0.74], [0.7, 0.36]] as const) for (let q = 0; q < 5; q++) {
       const b = (q / 5) * 6.283 + k;
@@ -192,27 +202,66 @@ const ice: ShapeFn = (p) => {
   return [{ mat: 'rock', geo: faced(points, faces, ([, y], _, k) => scaleRgb(mixRgb(ICE_FOOT, ICE, Math.min(1, 0.1 + (1.25 * y) / p.h)), 0.84 + 0.26 * rnd(p.seed + 3, k))) }];
 };
 
-/** A rib: out of the snow, outward, and over inward (toward its own right) to its end; `v` 1 broken off half way. */
-const rib: ShapeFn = (p) => {
-  const [h, w] = [p.h, p.w];
-  const whole: V3[] = [[0.1 * h, -0.5, 0], [0, 0.18 * h, 0], [0.03 * h, 0.44 * h, 0.01 * h], [-0.06 * h, 0.7 * h, 0.02 * h], [-0.24 * h, 0.9 * h, 0.02 * h], [-0.44 * h, h, 0.03 * h]];
-  const path = p.set?.v === 1 ? whole.slice(0, 4) : whole;
-  const end = p.set?.v === 1 ? 0.62 : 0.3;
-  const fine = Array.from({ length: 13 }, (_, k): V3 => {
-    const f = (k / 12) * (path.length - 1);
+/** A line through points, rounded between them. */
+function rounded(path: readonly V3[], n: number): V3[] {
+  return Array.from({ length: n + 1 }, (_, k): V3 => {
+    const f = (k / n) * (path.length - 1);
     const i = Math.min(path.length - 2, Math.floor(f));
     const u = f - i;
     const q = (j: number): V3 => path[Math.min(path.length - 1, Math.max(0, j))]!;
     const at = (c: 0 | 1 | 2): number => 0.5 * (2 * q(i)[c] + (q(i + 1)[c] - q(i - 1)[c]) * u + (2 * q(i - 1)[c] - 5 * q(i)[c] + 4 * q(i + 1)[c] - q(i + 2)[c]) * u * u + (3 * q(i)[c] - q(i - 1)[c] - 3 * q(i + 1)[c] + q(i + 2)[c]) * u * u * u);
     return [at(0), at(1), at(2)];
   });
-  return [{ mat: 'wood', geo: sweep(fine, (t) => w * (1 - (1 - end) * t), { sides: 6, wide: 0.72, tall: 1.15, colour: (t) => scaleRgb(mixRgb(KEEL, RIB, Math.min(1, t * 2.2)), 0.9 + 0.2 * rnd(p.seed, 3)) }) }];
+}
+/** A timber along a line that lies in a plane, `across` being the way out of it: six-sided, `half` metres along it and `deep` times that in the plane. */
+function timber(line: readonly V3[], across: V3, half: (t: number) => number, deep: number, tone: (t: number) => Rgb, seed: number): THREE.BufferGeometry {
+  const points: V3[] = [];
+  const faces: [number, number, number][] = [];
+  const a = new THREE.Vector3(...across);
+  const sides = 6;
+  line.forEach((at, k) => {
+    const [b, c] = [line[Math.max(0, k - 1)]!, line[Math.min(line.length - 1, k + 1)]!];
+    const along = new THREE.Vector3(c[0] - b[0], c[1] - b[1], c[2] - b[2]).normalize();
+    const out = new THREE.Vector3().crossVectors(a, along).normalize();
+    const w = half(k / (line.length - 1));
+    for (let q = 0; q < sides; q++) {
+      const [u, v] = [Math.cos((q / sides) * 6.2832) * w, Math.sin((q / sides) * 6.2832) * w * deep];
+      points.push([at[0] + a.x * u + out.x * v, at[1] + a.y * u + out.y * v, at[2] + a.z * u + out.z * v]);
+    }
+    if (k === 0) return;
+    for (let q = 0; q < sides; q++) {
+      const [e, f] = [(k - 1) * sides + q, (k - 1) * sides + ((q + 1) % sides)];
+      faces.push([e, f + sides, f], [e, e + sides, f + sides]);
+    }
+  });
+  const last = (line.length - 1) * sides;
+  for (let q = 1; q < sides - 1; q++) faces.push([last, last + q, last + q + 1]);
+  return faced(points, faces, (_, up, k) => scaleRgb(tone(k / faces.length), (up > 0.6 ? 1.12 : 1) * (0.88 + 0.2 * rnd(seed, k % 24))));
+}
+/** A rib: out of the snow, outward, and over inward (toward its own right) to its end; `v` 1 broken off half way. */
+const rib: ShapeFn = (p) => {
+  const [h, w] = [p.h, p.w];
+  const whole: V3[] = [[0.16 * h, -0.5, 0], [0.03 * h, 0.16 * h, 0], [0.02 * h, 0.42 * h, 0.01 * h], [-0.05 * h, 0.68 * h, 0.03 * h], [-0.22 * h, 0.9 * h, 0.04 * h], [-0.46 * h, h, 0.05 * h]];
+  const broken = p.set?.v === 1;
+  const end = broken ? 0.7 : 0.26;
+  return [{ mat: 'wood', geo: timber(rounded(broken ? whole.slice(0, 4) : whole, 12), [0, 0, 1], (t) => 0.72 * w * (1 - (1 - end) * t), 1.9, (t) => scaleRgb(mixRgb(KEEL, RIB, Math.min(1, 0.15 + t * 2)), 0.86 + 0.26 * rnd(p.seed, 3)), p.seed) }];
 };
-/** Her keel along z, going down into the snow at the stern, and the post of her bow standing up out of it and curling over. */
+/** Her keel along z, going down into the snow at the stern; the post of her bow, up and over and to a point; and what is left of the wales that ran along her ribs, high on her whole side, broken off where they are. */
 const keel: ShapeFn = (p) => {
   const [long, h] = [p.d, p.h];
-  const path: V3[] = [[0, -0.5, -long], [0, 0.34 * h, -long * 0.7], [0, 0.42 * h, 0], [0, 0.5 * h, long * 0.7], [0, 2 * h, long * 0.98], [0, 5.4 * h, long * 1.1], [0, 8 * h, long * 1.02], [0, 8.5 * h, long * 0.9], [0, 7.9 * h, long * 0.84]];
-  return [{ mat: 'wood', geo: sweep(path, (t) => p.w * (t < 0.5 ? 1 : 1 - 1.2 * (t - 0.5)), { sides: 8, wide: 0.9, tall: 1.1, colour: (t) => mixRgb(KEEL, RIB, 0.2 + 0.7 * t) }) }];
+  const s = long / 7.5;
+  const path: V3[] = [[0, -0.6, -long], [0, 0.5 * h, -long * 0.72], [0, 0.66 * h, 0], [0, 0.8 * h, long * 0.66], [0, 2.2 * h, long * 0.94], [0, 5 * h, long * 1.1], [0, 8 * h, long * 1.16], [0, 10.4 * h, long * 1.04], [0, 11 * h, long * 0.86], [0, 10.2 * h, long * 0.74]];
+  const wood = (t: number): Rgb => mixRgb(KEEL, RIB, 0.2 + 0.75 * t);
+  const parts = [timber(rounded(path, 30), [1, 0, 0], (t) => p.w * (t < 0.34 ? 1 : 1 - 1.34 * (t - 0.34)), 1.7, wood, p.seed)];
+  for (const [up, from, to] of [[0.64, 0.04, 0.8], [0.42, 0.24, 0.95]] as const) {
+    const wale = Array.from({ length: 15 }, (_, k): V3 => {
+      const t = from + (to - from) * (k / 14);
+      const swell = Math.sin(Math.PI * (0.12 + 0.8 * t)) ** 0.7;
+      return [-(2.5 + 0.05) * s * swell - 0.16 * s, up * 6 * s * swell, (t * 2 - 1) * long * 0.9];
+    });
+    parts.push(timber(wale, [1, 0, 0], (t) => 0.09 * s * Math.min(1, 6 * t + 0.25, 6 * (1 - t) + 0.25), 2.6, (t) => wood(0.5 + 0.3 * Math.sin(t * 30)), p.seed + up * 100));
+  }
+  return [{ mat: 'wood', geo: fuse(parts) }];
 };
 
 export const SUMMIT_SHAPES: Readonly<Record<string, ShapeFn>> = {

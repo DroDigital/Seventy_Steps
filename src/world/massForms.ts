@@ -54,7 +54,7 @@ const ridge = (many: readonly [number, number], loose: number): MassForm => (r, 
     const w = between(r, 0.7, 1.35) * s;
     out.push(round('pk_crag', between(r, -0.6, 0.6) * x, (r() < 0.5 ? -1 : 1) * between(r, 4.4, 7.5) * s, w, w * between(r, 1.1, 2.2), { v: 2 }));
   }
-  cut.forEach((q, k) => out.push({ id: 'pk_adrift', x: q.x, z: q.z, y: q.size[2] + 0.5, size: [q.size[0] * 0.62, q.size[0] * 0.62, q.size[2] * between(r, 1.25, 1.9)], of: k }));
+  cut.forEach((q, k) => out.push({ id: 'pk_adrift', x: q.x, z: q.z, y: q.size[2] + 0.9, size: [q.size[0] * 0.5, q.size[0] * 0.5, q.size[2] * between(r, 1.25, 1.9)], of: k }));
   return out;
 };
 
@@ -62,12 +62,12 @@ const ridge = (many: readonly [number, number], loose: number): MassForm => (r, 
 const ship: MassForm = (r, s) => {
   const long = 7.5 * s;
   const out: MassPiece[] = [{ id: 'pk_keel', x: 0, z: 0, size: [0.34 * s, long, 0.8 * s], boxy: true }];
-  for (const side of [-1, 1]) for (let k = 0; k < 7; k++) {
-    if (r() < (side > 0 ? 0.3 : 0.12)) continue;
-    const t = (k + 0.5) / 7;
+  for (const side of [-1, 1]) for (let k = 0; k < 9; k++) {
+    if (r() < (side > 0 ? 0.28 : 0.08)) continue;
+    const t = (k + 0.5) / 9;
     const swell = Math.sin(Math.PI * (0.12 + 0.8 * t)) ** 0.7;
-    const high = (side > 0 ? 3.6 : 5.2) * s * swell * between(r, 0.82, 1.05);
-    out.push(round('pk_rib', side * 2.5 * s * swell, (t * 2 - 1) * long * 0.9, 0.24 * s, high, { yaw: side > 0 ? 0 : Math.PI, v: r() < 0.3 ? 1 : 0 }));
+    const high = (side > 0 ? 4 : 6.2) * s * swell * between(r, 0.82, 1.05);
+    out.push(round('pk_rib', side * 2.5 * s * swell, (t * 2 - 1) * long * 0.9, 0.3 * s, high, { yaw: side > 0 ? 0 : Math.PI, v: r() < (side > 0 ? 0.5 : 0.16) ? 1 : 0 }));
   }
   return out;
 };

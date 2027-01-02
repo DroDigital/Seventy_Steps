@@ -11,7 +11,7 @@ const grass = (share: number, low = 0.3, high = 0.72, thick = 0.9): Grown => ({ 
 const silver = (share: number, low = 0.3, high = 0.6, thick = 0.8): Grown => ({ form: 'silver', share, tall: [low, high], thick });
 const lotus = (share: number, low = 0.45, high = 0.8, thick = 0.8): Grown => ({ form: 'lotus', share, tall: [low, high], thick });
 const catkins = (share: number, low = 0.9, high = 1.7, thick = 0.8): Grown => ({ form: 'catkins', share, tall: [low, high], thick });
-const tassel = (share: number, low = 0.8, high = 1.5, thick = 0.85): Grown => ({ form: 'tassel', share, tall: [low, high], thick });
+const tassel = (share: number, low = 0.55, high = 1.6, thick = 0.75): Grown => ({ form: 'tassel', share, tall: [low, high], thick });
 const felts = (share: number, low = 0.3, high = 0.6, thick = 0.75): Grown => ({ form: 'felts', share, tall: [low, high], thick });
 const spikes = (share: number, low = 0.25, high = 0.8, thick = 0.7): Grown => ({ form: 'spikes', share, tall: [low, high], thick });
 const snow = (share: number): Grown => ({ form: '', share });
@@ -68,9 +68,9 @@ export const CLOUD_SUMMIT: Planting = {
     hearts: [{ form: 'lotus', share: 1, tall: [0.7, 1], many: [3, 5], spread: 0.6 }],
   },
   masses: [
-    { form: 'needles', per: 0, size: [0.72, 1.15], apart: 30, road: { every: 62, off: [10, 24] } },
+    { form: 'needles', per: 0, size: [0.66, 1.1], apart: 26, road: { every: 44, off: [8, 22] } },
     { form: 'cairns', per: 60, size: [0.9, 1.6], apart: 15, road: { every: 34, off: [3.2, 5.5] } },
-    { form: 'ship', per: 34, size: [0.95, 1.4], apart: 30, road: { every: 230, off: [13, 20] }, likes: { slope: [0.3, 0.12] } },
+    { form: 'ship', per: 34, size: [0.95, 1.4], apart: 30, road: { every: 170, off: [10, 19] }, likes: { slope: [0.3, 0.12] } },
     { form: 'ridge', per: 90, size: [0.85, 1.5], apart: 32 },
     { form: 'needles', per: 90, size: [0.8, 1.4], apart: 24 },
     { form: 'ices', per: 120, size: [0.7, 1.35], apart: 14 },

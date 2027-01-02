@@ -26,15 +26,20 @@ export interface MassGround {
 const WHOLE = 0.6;
 /** Times each place along a road is tried for. */
 const TRIES = 7;
+/** From any point of a road so many masses that stand over a man are to be seen near by: of such a height, so near (metres); asked for so often along it, and tried for so many times. */
+const SEEN = { many: 2, high: 4, within: 37, every: 9, tries: 26 } as const;
 
 export function layMasses(masses: readonly Mass[], g: MassGround): void {
   const { rng: r, rect } = g;
   const had: { x: number; z: number; apart: number }[] = [];
-  const stand = (m: Mass, x: number, z: number): boolean => {
+  const great: XZ[] = [];
+  const stand = (m: Mass, x: number, z: number, least = 0): boolean => {
     if (had.some((o) => Math.hypot(o.x - x, o.z - z) < Math.max(o.apart, m.apart))) return false;
     const yaw = m.turn ? m.turn.at + (r() - 0.5) * m.turn.wander : r() * Math.PI * 2;
     const size = m.size[0] + (m.size[1] - m.size[0]) * r();
     const pieces = MASS_FORMS[m.form]!(r, size);
+    const high = pieces.some((q) => q.of === undefined && q.size[2] >= SEEN.high);
+    if (least && !high) return false;
     const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
     const at = (q: MassPiece): XZ => ({ x: x + q.x * c + q.z * s, z: z - q.x * s + q.z * c });
     const own = pieces.map(() => Math.floor(r() * 1e6));
@@ -57,6 +62,7 @@ export function layMasses(masses: readonly Mass[], g: MassGround): void {
       });
     });
     had.push({ x, z, apart: m.apart });
+    if (high) great.push({ x, z });
     return true;
   };
   for (const m of masses) {
@@ -77,6 +83,21 @@ export function layMasses(masses: readonly Mass[], g: MassGround): void {
           side = -side;
         }
         left -= long;
+      }
+    }
+  }
+  const byRoad = masses.filter((m) => m.road);
+  for (const road of byRoad.length ? g.roads : []) {
+    for (let k = 1; k < (road.street ? 0 : road.pts.length); k++) {
+      const [a, b] = [road.pts[k - 1]!, road.pts[k]!];
+      const long = Math.hypot(b.x - a.x, b.z - a.z);
+      for (let on = SEEN.every / 2; on < long; on += SEEN.every) {
+        const [x, z] = [a.x + ((b.x - a.x) * on) / long, a.z + ((b.z - a.z) * on) / long];
+        for (let n = 0; n < SEEN.tries && great.filter((q) => Math.hypot(q.x - x, q.z - z) < SEEN.within).length < SEEN.many; n++) {
+          const m = byRoad[n % byRoad.length]!;
+          const [turn, out] = [r() * Math.PI * 2, road.width / 2 + m.road!.off[0] + (SEEN.within - 4 - road.width / 2 - m.road!.off[0]) * (n / SEEN.tries)];
+          stand({ ...m, size: [m.size[0] * (1 - (0.3 * n) / SEEN.tries), m.size[0] * 1.1], apart: m.apart * 0.62 }, x + Math.sin(turn) * out, z + Math.cos(turn) * out, SEEN.high);
+        }
       }
     }
   }
