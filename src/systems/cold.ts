@@ -17,7 +17,7 @@ import { inWater } from './wet';
 
 /** Under so much of a lamp's or a fire's light (0..1, `Game.lit`) it begins to be warm, and is as warm as it gets: within a step or two of it. */
 const HEARTH = [0.35, 0.8] as const;
-const BESIDE = 1.5; // metres from the edge of burning oil within which it is felt
+const BESIDE = 3.2; // metres from the edge of burning oil within which it is felt: one warms oneself beside a fire and not in it, where his own would take him
 
 /** What the place where `id` stands fills of their gauge of cold a second: 0 where it is not cold. */
 export function coldOn(g: Game, id: Entity): number {

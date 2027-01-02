@@ -1,11 +1,13 @@
 /** What a place has to say in the afflictions (docs/AFFLICTIONS.md §2 "One logic"): the rain and the water for a fire, the snow, a cold room and a hearth for the frost, a lamp for the mind, and the traps. */
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
+import { PLAYER_MOVES } from '../src/data/moves';
 import { COLD, GAS, TRAP_AFFLICTIONS } from '../src/data/placeAfflictions';
 import { fullOf, holds, load } from '../src/systems/afflictions';
 import { coldOn, warmthAt } from '../src/systems/cold';
 import type { Game } from '../src/systems/components';
 import { spawnCreature } from '../src/systems/creatures';
+import { spawnPool } from '../src/systems/hazards';
 import { createWorldGame } from '../src/systems/game';
 import { inRain } from '../src/systems/wet';
 import type { WeatherKind } from '../src/systems/weather';
@@ -113,6 +115,25 @@ describe('the cold of a place', () => {
     expect(gauge(g, me, 'frost')).toBeLessThan(40);
     run(g, 60);
     expect(gauge(g, me, 'frost')).toBe(0);
+  });
+
+  it('burning oil on the ground thaws one who stands beside it, out of its reach, and the sooner the nearer', () => {
+    const g = createWorldGame();
+    const p = open(g, 'mountains', 'snow');
+    const me = at(g, p.x, p.z);
+    const pool = PLAYER_MOVES.throw.volley.pool;
+    const left = [Infinity, 2.2, 0.8].map((off) => {
+      for (const e of [...g.ecs.c.hazard.keys()]) g.ecs.despawn(e);
+      g.ecs.c.ail.delete(me);
+      load(g, me, me, { kind: 'frost', load: 1000 });
+      const at0 = g.ecs.c.transform.get(me)!.pos;
+      if (off < 9) spawnPool(g, me, 'player', { x: at0.x + pool.radius + off, z: at0.z }, { ...pool, life: 600 });
+      run(g, 90);
+      expect(holds(g, me, 'burn'), `${off} m from its edge`).toBe(false);
+      return g.ecs.c.ail.get(me)!.held.frost?.left ?? 0;
+    });
+    expect(left[1]).toBeLessThan(left[0]! - 60);
+    expect(left[2]).toBeLessThan(left[1]! - 60);
   });
 
   it('is nowhere else, but in the room Dr. Muñoz keeps so, and only while he lives', () => {

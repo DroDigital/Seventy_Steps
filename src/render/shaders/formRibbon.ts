@@ -72,7 +72,7 @@ float formVeil(vec2 uv, float lanternLuma) {
   float troubled = smoothstep(${glf(FORM_FX.veil.reveal[0])}, ${glf(FORM_FX.veil.reveal[1])}, lanternLuma);
   keep *= 1.0 - ${glf(FORM_FX.veil.lantern)} * troubled * (1.0 - ${glf(FORM_FX.veil.flicker)} * (0.5 + 0.5 * sin(uTime * 13.0 + vForm.y * 20.0 + vForm.z * 40.0)));
   keep = clamp(keep, 0.0, 1.0);
-#ifdef VEIL_SIEVED // (a page's portrait, which is drawn many times finer and has no ground behind it: render/beastStage.ts)
+#ifdef VEIL_SIEVED // (a picture on a page, which is drawn many times finer and has no ground behind it: render/beastStage.ts)
   vec2 cell = mod(gl_FragCoord.xy + floor(vForm.z * 16.0) * vec2(1.0, 3.0), 4.0);
   const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
   if (keep < (m[int(cell.x) + int(cell.y) * 4] + 0.5) / 16.0) discard;
