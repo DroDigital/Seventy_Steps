@@ -53,6 +53,8 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `te
    what lies before him on the ground (a rope, a tail, a hem, which keep his feet a metre from the rest) comes down to it, as it does to a small body. And he turns, locked on or not, to the
    middle of the horror as long as something of it lies before him on the way there within his blade's reach, else to the part that is nearest, which he keeps to till another is well nearer
    (`strikeAt`, stance.ts). Which one he keeps to is his own: a second player's aim does not turn it, nor does a look at what there is to strike. Of a colossus it is always the part that is nearest, as it was.
+10. **Nor is a hollow of it a safe place.** What goes out from a horror over the ground, its rings and its beats, sets out from him where he stands within its rim, and not beyond him (`rimOf`,
+   strikes.ts): among Azathoth's tentacles he stood forty seconds and was struck once, where six blows found him before they were solid.
 
 Held are the investigator, a companion at his side (local co-op), and one who rides (`mountGround.ts` asks `partsPush` for the mount's footprint). Not in a cutscene, a fall, the walk
 through a fog gate or a portal, nor at a helm. Solid is every body with a boss's script: partners and those who join a fight (Hydra beside Dagon, Brown Jenkin beside Keziah), whatever they

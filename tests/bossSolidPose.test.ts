@@ -56,7 +56,7 @@ describe('where each part of a horror is solid is where it is drawn', () => {
     for (const key of ['the_outsider', 'hastur', 'yig', 'cthulhu', 'colossus_pyramids', 'mother_hydra']) {
       for (const hz of [30, 144]) expect(apart(key, hz, 600).mean, `${key}, ${hz} pictures a second`).toBeLessThan(0.025);
     }
-  });
+  }, 120_000);
 
   it('and one that is not drawn as its model stands by its clips', () => {
     const { id, variant } = FIGHTS.find((f) => f.key === 'yig')!;

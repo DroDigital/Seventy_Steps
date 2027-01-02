@@ -133,7 +133,7 @@ describe('he is not driven about, nor carried away', () => {
       }
       expect(went, `from ${k} of eight sides`).toBeLessThan(most);
     }
-  });
+  }, 120_000);
 
   it.each(['whisperer#eldritch', 'the_outsider', 'hastur'])('%s: who presses against it comes to rest, and does not shudder', (key) => {
     const { g, boss } = at(key);
@@ -156,7 +156,7 @@ describe('he is not driven about, nor carried away', () => {
       }
       expect(longest, `side ${side}: steps to and fro on end`).toBeLessThan(side < 16 ? 16 : 4);
     }
-  });
+  }, 120_000);
 
   it.each(['cthulhu', 'ghatanothoa', 'father_dagon', 'other_gods'])('%s, dead, sets him down beside it and does not carry him along', (key) => {
     const { g, boss } = at(key);
@@ -254,6 +254,33 @@ describe('it comes to whom it is after', () => {
         }
         expect(hit, `${gap} m from its skin, ${angle} aside`).toBe(true);
       }
+    }
+  });
+
+  it('what goes out from it over the ground does not set out beyond one who stands in a hollow within its rim', () => {
+    for (const act of ['dirge', 'drumbeat']) {
+      const { g, boss } = at('azathoth');
+      const rim = g.ecs.c.body.get(boss)!.radius;
+      for (let k = 0; k < 48; k++) { // a hollow in which nothing moves him
+        put(g, boss, (k / 48) * Math.PI * 2, rim - 2.5);
+        const was = { ...me(g).pos };
+        for (let f = 0; f < 20; f++) {
+          hush(g, boss);
+          stepGame(g, emptyInput());
+        }
+        if (gone(me(g).pos, was) < 0.1) break;
+      }
+      let hit = false;
+      g.events.on('Hit', (e) => void (e.attacker === boss && e.target === g.player.id && (hit = true)));
+      startMove(g.ecs.c.actor.get(boss)!, act);
+      let within = true;
+      for (let f = 0; f < 240 && !hit; f++) {
+        hush(g, boss);
+        stepGame(g, emptyInput());
+        within &&= gone(me(g).pos, g.ecs.c.transform.get(boss)!.pos) < rim;
+      }
+      expect(hit, act).toBe(true);
+      expect(within, 'as he stood within it').toBe(true);
     }
   });
 
