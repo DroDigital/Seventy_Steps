@@ -148,7 +148,7 @@ export const MOTION: Motion = {
         { bones: /^sh[0-3]$/, turn: [0, 0, 0], size: [0.5, 0.4, 0.5], from: 0.1, hold: 0.3 },
       ] },
       { from: 0, to: 34, does: [{ bones: /^k\d\d[0-2]$/, turn: [8, 0, 3], beats: 1.5, late: 0.05, side: 'own' }] },
-      { from: 9, to: 62, does: BOWS(30, { hold: 0.25 }) },
+      { from: 8, to: 34, does: BOWS(24, { hold: 0.25 }) },
     ],
     umr_yield: [{ from: 0, to: 36, does: BOWS(40, { hold: 0.35 }) }], // he bows, and is gone
     death: [{ from: 0, to: 34, does: BOWS(36, { hold: 0.3 }) }], // "The veil is yours to lift": it is held out to be taken

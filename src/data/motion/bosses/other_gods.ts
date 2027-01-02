@@ -151,7 +151,7 @@ export const MOTION: Motion = {
         { bones: FEELERS, turn: [-22, 0, 0], side: 'own', to: 0.6, hold: 0.4, late: 0.04 },
       ] },
       { at: /^leg[LR]$/, over: 1.1, does: [ // the weight comes down where it was not to: the trunk falls over on that side, and the arms of the other go up for its balance
-        { bones: /^hips$/, turn: [5, 0, -13], move: [0.05, -0.11, 0.01], to: 0.7, hold: 0.35 }, // (that knee is gone from under it, and the whole sack sits down over it)
+        { bones: /^hips$/, turn: [5, 0, -12], move: [0.045, -0.1, 0.01], from: 0.02, to: 0.72, hold: 0.33 }, // (that knee is gone from under it, and the whole sack sits down over it)
         ...trunk([10, 0, -34], { from: 0.03, hold: 0.3 }),
         { bones: /^t[12]$/, turn: [3, 0, -6], hold: 0.3 },
         ...arm('R|L|RR|LL', [0, 0, -74], [0, 0, 34], { side: 'far', from: 0.08, hold: 0.3 }),

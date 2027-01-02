@@ -137,7 +137,7 @@ export const MOTION: Motion = {
     give: 1.1, back: 0.8, damp: 0.55, pain: 0, guard: 0, looks: 0, clip: 0.5, draws: 0, knock: { far: 0.006, hz: 1.7, damp: 0.2, tilt: 5.4 }, // (the great chair is rocked the way the blow went, up on the two feet on the far side of it, and knocks itself still)
     own: [
       { at: /^chair$/, over: 1.35, does: [ // who sits in it is thrown about in it like a parcel: back into the one wing as it goes up, out over his own knees as it comes down
-        { bones: /^root$/, turn: [-5, 0, 0], along: true, side: 'own', to: 0.4, hold: 0.1 },
+        { bones: /^root$/, turn: [-5, 0, 0], along: true, side: 'own', to: 0.22, hold: 0.1 },
         { bones: /^(belly|chest)$/, turn: [-7, 0, 0], along: true, side: 'own', to: 0.34, hold: 0.1, late: 0.02 },
         { bones: /^(belly|chest)$/, turn: [8, 0, 0], along: true, side: 'own', from: 0.28, to: 0.9, hold: 0.15, late: 0.02 },
         { bones: FACE, turn: [9, 0, -2], along: true, from: 0.04, to: 0.36, hold: 0.05, late: 0.03 },
