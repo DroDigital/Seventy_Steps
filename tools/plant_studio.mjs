@@ -5,7 +5,7 @@
  *
  *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--unplanted] [--timed] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
- *        (a place may end in `/stands=<id>+<id>`: what was sculpted, data/stands.ts, set before him side by side, and each again farther off)
+ *        (a place may end in `/stands=<id>+<id>`: what was sculpted, data/stands.ts, set before him side by side, and each again farther off; `--walk <m/s>`: he walks on from picture to picture, and the lens with him)
  *   node tools/plant_studio.mjs <out.png> --life [--from 12] [--away 5] [--round 0] [--fright -1] [--frames 1 --gap 300] ... <region>:<critter>:<n> ...
  *   node tools/plant_studio.mjs <out.png> --wonder [--away 5] [--over 1.2] [--look 0] [--round 0] [--run 3] [--frames 1 --gap 300] ... <name>@<x>,<z>[:<n>] ...
  *        [--does <clip> | comes | goes | peers | kneels | drinks | rises] [--along 8]   (one that keeps a round or comes to drink: what it is at as the first is taken, and how far from the water)
@@ -26,7 +26,7 @@ import { dirname } from 'node:path';
 
 const args = process.argv.slice(2);
 const out = args[0];
-const FLAGS = ['--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--from', '--fright', '--away', '--fov', '--round', '--near', '--run', '--over', '--look', '--who', '--comes', '--yaw', '--does', '--along'];
+const FLAGS = ['--walk', '--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--from', '--fright', '--away', '--fov', '--round', '--near', '--run', '--over', '--look', '--who', '--comes', '--yaw', '--does', '--along'];
 const all = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 let own = {}; // what the subject being taken says for itself (`/away=3,middle`, or `@away=3,middle`)
 const flag = (name, fallback) => own[name.slice(2)] ?? all(name, fallback);
@@ -60,7 +60,7 @@ if (args.includes('--alone')) {
 } else for (const asked of wants) {
   const [want, more] = asked.split(/[/@](?=[a-z])/);
   own = Object.fromEntries((more ?? '').split(',').filter(Boolean).map((k) => (k.includes('=') ? k.split('=') : [k, 1])));
-  const common = { phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1), bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', args.includes('--life') || args.includes('--wonder') ? 300 : 200), near: num('--near', 2), timed: has('--timed') };
+  const common = { phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1), bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', args.includes('--life') || args.includes('--wonder') ? 300 : 200), near: num('--near', 2), timed: has('--timed'), walk: num('--walk', 0) };
   const thing = (args.includes('--wonder') || args.includes('--life')) && want.includes('@');
   const beast = args.includes('--life') && !thing;
   const [name, rest] = !beast && want.includes('=') ? [want.slice(0, want.indexOf('=')), want.slice(want.indexOf('=') + 1)] : ['', want];

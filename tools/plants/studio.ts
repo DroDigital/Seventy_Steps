@@ -52,6 +52,7 @@ import { chunkOf, realmAt, regionRect } from '../../src/world/worldMap';
 import { SCAN_KINDS } from '../../src/data/groundScans';
 import { standDef, type StandId } from '../../src/data/stands';
 import { loadSculpts } from '../../src/render/wonders/sculpts';
+import { moveWays } from '../../src/render/planting/ways';
 import { readScan } from '../../src/render/groundScans';
 
 await Promise.all((['flora', 'people', 'models'] as const).map((a) => asset(a).catch((e: unknown) => console.warn(String(e)))));
@@ -104,6 +105,8 @@ export interface PlantShot {
   timed?: boolean;
   /** What was sculpted (data/stands.ts), set before him side by side, and each again farther off. */
   stands?: readonly StandId[];
+  /** He walks on the way he looks, so many metres a second from picture to picture, and the lens stays behind him (0: he stands). */
+  walk?: number;
 }
 
 const D = Math.PI / 180;
@@ -150,8 +153,8 @@ const picture = (): { png: string; mean: number } => {
 async function shoot(s: PlantShot, each?: (frame: number, v: Seen) => void): Promise<{ shots: { png: string; mean: number }[]; info: unknown }> {
   pipeline.resize(true, s.scale);
   [WORLD.load, WORLD.keep] = [s.near, s.near + 1];
-  const [x, z, turn] = s.at;
-  const yaw = turn * D;
+  let [x, z] = s.at;
+  const yaw = s.at[2] * D;
   const region = realmAt(x, z)?.id ?? 'dreamlands';
   while (!sheetCome(region) && FAMILIES[region]) await new Promise((r) => setTimeout(r, 100));
   do {
@@ -187,9 +190,22 @@ async function shoot(s: PlantShot, each?: (frame: number, v: Seen) => void): Pro
   })));
   await near.finish(camera.position, camera, performance.now() / 1000);
   const shots: { png: string; mean: number }[] = [];
-  const lens = s.back < 12 ? [x, z, camera.position.x, camera.position.z] as const : [x, z, x, z] as const;
   for (let f = 0; f < s.frames; f++) {
     if (f) clock += s.gap / 1000;
+    if (f && s.walk) {
+      const by = (s.walk * s.gap) / 1000;
+      const [nx, nz] = [x + Math.sin(yaw) * by, z + Math.cos(yaw) * by];
+      const rise = ground(nx, nz) - v.foot.y;
+      camera.position.add(new THREE.Vector3(nx - x, rise, nz - z));
+      camera.updateMatrixWorld();
+      [x, z] = [nx, nz];
+      v.foot.set(x, v.foot.y + rise, z);
+      man.position.copy(v.foot);
+      man.updateMatrixWorld(true);
+      plantUniforms.uPlantFocus.value.set(x, z, 1);
+    }
+    for (let left = f ? s.gap / 1000 : 0; left > 1e-6; left -= 1 / 60) moveWays(Math.min(left, 1 / 60), x, z);
+    const lens = s.back < 12 ? [x, z, camera.position.x, camera.position.z] as const : [x, z, x, z] as const;
     each?.(f, v);
     plantUniforms.uPlantLens.value[0]!.set(...lens);
     const t = s.fight < 0 ? -1 : s.fight + (f * s.gap) / 1000;
