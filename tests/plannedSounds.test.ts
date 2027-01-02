@@ -11,8 +11,10 @@ import { SHUT_INS } from '../src/data/shutIns';
 import { takeTrims } from '../src/data/takeTrim';
 import { CRASHES, createCompanySound, type Crash } from '../src/render/company/companySound';
 import type { GameAudio } from '../src/render/audio/gameAudio';
+import { placeSound } from '../src/render/audio/cues';
 import { createSampler, setFiles } from '../src/render/audio/sampler';
 import type { AudioEngine } from '../src/render/audio/engine';
+import { AGAINST } from '../src/systems/againstSong';
 
 const MATERIALS = [...new Set(Object.values(DOOR_LOOKS).map((l) => materialOf(l!)))];
 
@@ -55,7 +57,12 @@ describe('the recordings the game is ready for (data/plannedSounds.ts; round 40)
 
   it('whatever keeps him company asks for each of its recordings, and for no other: whose door it is says in which tongue is prayed, and how long they are about him how long they purr (2027-01-02)', () => {
     const asked = new Set<string>();
-    const audio = { recipe: (key: string) => !!asked.add(key), sampleAt: () => true, cry: () => undefined } as unknown as GameAudio;
+    const far: number[] = []; // how loud each voice behind a door still is at the farthest door it may come from
+    const recipe = (key: string, _: unknown, o: { range: number }): boolean => {
+      if (/prayer|hymn/.test(key)) far.push(placeSound({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: AGAINST.door, y: 0, z: 0 }, o.range).gain);
+      return !!asked.add(key);
+    };
+    const audio = { recipe, sampleAt: () => true, cry: () => undefined } as unknown as GameAudio;
     const s = createCompanySound(audio);
     const at = { x: 0, y: 0, z: 0 };
     s.cat('purr', at, 0.5);
@@ -67,6 +74,8 @@ describe('the recordings the game is ready for (data/plannedSounds.ts; round 40)
     s.stirs([], at);
     for (const who of ['mazurewicz', 'herrero', 'ammi', null]) for (const what of ['prayer', 'hymn'] as const) s.behindDoor(what, at, who);
     expect([...asked].sort()).toEqual(PLANNED.flatMap((p) => p.for.filter((k) => k.startsWith('company:'))).sort());
+    expect(far).toHaveLength(8);
+    for (const k of far) expect(k).toBeGreaterThan(0.3); // (within some 10 dB of a voice close by: the words under it say that it is loud)
     for (const who of ['mazurewicz', 'herrero']) expect(SHUT_INS.some((w) => w.id === who), who).toBe(true); // (they are still behind a door)
   });
 

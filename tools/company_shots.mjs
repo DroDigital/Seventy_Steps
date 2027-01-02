@@ -7,7 +7,7 @@
  *        [--gain 1] [--crop 1] [--info] [--url http://127.0.0.1:5173] [--quick] <kind>:<x>:<z>[:<yaw>] ...
  *
  * `kind`: one of data/companyStirs.ts's, `sign` for the moment at the Elder Sign, `midst` for the cats about him there (`midstagain`: as it is the second time), `street` for the street of
- * candles (with `--walk 1`), `stoodby` for the small sign of whoever is nearest, `parcel` for what is put by for him at the sign near by, or `none`. `x`, `z`: the world's metres, `yaw` degrees. It writes `<kind>-<n>.png` and the row as `<kind>.png`.
+ * candles (with `--walk 1`), `sky` for the small black one beside him as the night of the song comes (where the whole sky is open: -107.7:256), `sung` for the couplet it puts an end to (step 2), `stoodby` for the small sign of whoever is nearest, `parcel` for what is put by for him at the sign near by, or `none`. `x`, `z`: the world's metres, `yaw` degrees. It writes `<kind>-<n>.png` and the row as `<kind>.png`.
  *   --step    how many names stand by him (2 to 5)       --walk    the share of the time he walks on, and stands the rest (0: he stands)
  *   --view    the game's own lens; `near`, `side`: close to whoever came; `top`: from above        --foe   one of that kind before him, which has not seen him
  *   --info    the draws and triangles of a frame with them and without, and what it is doing at each picture
@@ -144,10 +144,18 @@ try {
       }
       const c = await import('/src/systems/company.ts');
       if (kind === 'sign') return JSON.stringify(c.comes(g, 'walk', { sign: true }, 'cats'));
-      return JSON.stringify(c.comesIf(g, kind));
+      return JSON.stringify(c.comesIf(g, kind === 'sky' || kind === 'sung' ? 'walk' : kind));
     }, { kind, view, foe: flag('--foe', '') });
     console.log(`${kind}: ${began}`);
     await pass(from);
+    if (kind === 'sky' || kind === 'sung') { // (it is beside him by now)
+      console.log(`  ${await page.evaluate(async (sky) => {
+        const g = window.game;
+        if (sky) return `the night of the song comes: ${(await import('/src/systems/claim.ts')).claimNow(g)}`;
+        g.overworld.told.add('claim');
+        return `a couplet begins: ${(await import('/src/systems/claimSung.ts')).singNow(g, 1)}`;
+      }, kind === 'sky')}`);
+    }
     for (let i = 0; i < frames; i++) {
       if (i) await pass(every);
       await page.evaluate(() => { window.__lens = !!window.__view; });

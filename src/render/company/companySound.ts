@@ -102,7 +102,7 @@ export function createCompanySound(audio: GameAudio): CompanySound {
     },
     crash: (what, at) => void audio.recipe(`company:${what}`, CRASHES[what], { at, gain: 1, range: 60, vary: 0.3 }),
     dog: (at, n) => void audio.recipe('company:dog', DOG[n % DOG.length]!, { at, gain: 0.8, range: 46, vary: 0.5 }),
-    behindDoor: (what, at, who) => void audio.recipe(what === 'prayer' && who && IN_THEIR_OWN.has(who) ? `company:prayer:${who}` : `company:${what}`, what === 'prayer' ? PRAYER : HYMN, { at, gain: 0.95, range: 95, vary: 0.05 }),
+    behindDoor: (what, at, who) => void audio.recipe(what === 'prayer' && who && IN_THEIR_OWN.has(who) ? `company:prayer:${who}` : `company:${what}`, what === 'prayer' ? PRAYER : HYMN, { at, gain: 0.95, range: 170, vary: 0.05 }), // (the door may be 70 m off, AGAINST.door, and it is to be heard there over the night: 9 dB down, where a range of 95 would leave it 22 down)
     stirs: (_what, at) => void audio.recipe('company:stirs', [...ring(0, 1870, 0.5, 0.05), ...ring(0.19, 1790, 0.42, 0.035), ...ring(0.52, 1850, 0.5, 0.02)], { at, gain: 0.8, range: 7, vary: 0.4 }),
   };
 }
