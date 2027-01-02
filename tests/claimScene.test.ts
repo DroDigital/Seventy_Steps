@@ -2,7 +2,7 @@ import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { emptyInput } from '../src/core/input';
 import type { ClaimNow } from '../src/data/claimCourse';
-import { CLAIM_BLEND, CLAIM_GRASS } from '../src/data/claimLens';
+import { CLAIM_BLEND, CLAIM_GRASS, CLAIM_ROUND } from '../src/data/claimLens';
 import { claimLeftAt, claimRestAt } from '../src/data/claimNights';
 import { CLAIM } from '../src/data/claimScene';
 import type { ClaimPiece } from '../src/data/claimSound';
@@ -11,6 +11,7 @@ import { CLAIM_AWAY } from '../src/data/claimWhen';
 import { CLAIM as SEEN, LOOKED_AWAY } from '../src/data/outsideKeys';
 import { RENDER, SIM } from '../src/data/tuning';
 import { createCinema } from '../src/render/cinema';
+import { leansFor, type Eye } from '../src/render/claimEye';
 import { ringOf } from '../src/render/claimRing';
 import { createClaimScene, type ClaimParts } from '../src/render/claimScene';
 import { placeCamera } from '../src/render/followCamera';
@@ -141,6 +142,16 @@ describe('the scene of the thing in the night sky, for whoever stays', () => {
     expect(all.filter((s) => s.dark && s.moved > 1).length).toBe(1); // (from the sky to the grass at his feet, in the dark)
   });
 
+  it('leans round him no quicker from before his face than from his side', () => {
+    const him = { x: 4, y: 0, z: -3 };
+    const eye = (bearing: number): Eye => ({ pos: { x: him.x + 6 * Math.sin(bearing), y: 2, z: him.z + 6 * Math.cos(bearing) }, yaw: bearing + Math.PI, pitch: 0, roll: 0, fov: 66 });
+    for (let round = 10; round <= 180; round += 10) {
+      const seconds = leansFor(eye(1), eye(1 + (round * Math.PI) / 180), him);
+      expect((round * 1.875) / seconds, `degrees a second at its quickest, ${round} round`).toBeLessThan(44); // (1.875: how much quicker its glide is in the middle than on the whole)
+      expect(seconds).toBeLessThanOrEqual(CLAIM_BLEND[0] + CLAIM_ROUND.more + 1e-9);
+    }
+  });
+
   it('is nowhere under the ground, and has him in the picture, small and low, with the point over him', () => {
     const { g } = whole;
     const him = g.ecs.c.transform.get(g.player.id)!.pos;
@@ -149,7 +160,7 @@ describe('the scene of the thing in the night sky, for whoever stays', () => {
     const flat = Math.cos(CLAIM.elevation);
     for (const s of during(whole)) {
       expect(s.pos.y - g.world.ground(s.pos.x, s.pos.z)).toBeGreaterThan(0.2);
-      if (s.t < CLAIM_BLEND[0] || s.t > CLAIM_GRASS.at - 1) continue;
+      if (s.t < CLAIM_BLEND[0] + CLAIM_ROUND.more || s.t > CLAIM_GRASS.at - 1) continue;
       camera.position.copy(s.pos);
       camera.quaternion.copy(s.turn);
       camera.fov = s.fov;

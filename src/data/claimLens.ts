@@ -41,6 +41,8 @@ export const CLAIM_GRASS = { at: 71.4, dark: 0.9, back: 1.9, side: -0.75, up: 0.
 
 /** How long it takes to lean in, and to go back to the follow camera at the end. */
 export const CLAIM_BLEND: readonly [number, number] = [5.6, 2.9];
+/** ...and the seconds more that it takes where it has to come all the way round him, from so many radians on: it turns at 42 degrees a second at the quickest, or it would swing. */
+export const CLAIM_ROUND = { from: 2, more: 2.4 } as const;
 
 /** The breath of whoever holds it: a hand's breadth at the most, none of it while they have stopped, and none with motion reduced. */
 const breath = (t: number): number => 1 - Math.max(0, Math.min(1, (t - STOPS + 0.1) * 6)) * Math.max(0, Math.min(1, (60.4 - t) * 1.2));

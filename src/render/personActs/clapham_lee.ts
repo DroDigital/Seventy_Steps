@@ -153,6 +153,7 @@ export function claphamLee(f: Figure): PersonAct {
   const struck: Struck[] = [];
   const looks = new Follower(0.95, 0.82);
   const [twistWay, rollWay, leanWay] = [new Follower(0.55, 0.95), new Follower(0.6, 0.9), new Follower(0.6, 0.95)];
+  const reachWay = new Follower(0.8, 0.9);
   const [caseX, caseY, caseZ] = [new Follower(1.15, 0.95), new Follower(1.05, 0.95), new Follower(1.15, 0.95)];
   let faced = 0; // the way his feet are to point, radians to the left of his own front
   let sat = -1; // 0 to 1: how far he has sat down
@@ -165,6 +166,7 @@ export function claphamLee(f: Figure): PersonAct {
   const fire = { at: new THREE.Vector3(), power: 0, hue: 'sickly' as const }; // in the furnace, once his head is in it
   let stroke = 0; // seconds of writing
   let settled = true;
+  let reaches = 0; // -1 to 1: how far his right (-1) or his left hand (1) is out along the case, and the shoulder after it
   const loud = new Follower(3.4, 0.6); // how loud the case is, as it is seen
 
   const sounds = (what: Struck['what'], at: THREE.Vector3, force: number): void => {
@@ -227,7 +229,7 @@ export function claphamLee(f: Figure): PersonAct {
     const lifted = Math.max(fore.change * 0.7, fore.low, talk * (withCase && !sits ? 1 : 0), foe !== null ? 0.6 : 0);
     const going = Math.sin(Math.PI * sat); // on his way down, or up
     f.body.position.set(
-      legs.x + 0.06 * legs.over * (1 - seat) + 0.02 * heavy + 0.45 * lh[0] * (1 - seat) + 0.006 * w(74, 0.5) * (0.35 + seat),
+      legs.x + 0.06 * legs.over * (1 - seat) + 0.02 * heavy + 0.45 * lh[0] * (1 - seat) + 0.008 * w(74, 0.7) * (0.45 + 0.9 * seat),
       mix(0.895 - 0.018 * Math.abs(legs.swing) + 0.3 * lh[1], SEAT, down) + 0.001 * breath,
       mix(legs.z - 0.012 * lifted, BOX_AT + 0.025, down) + 0.4 * lh[2] * (1 - seat),
     );
@@ -238,7 +240,7 @@ export function claphamLee(f: Figure): PersonAct {
     f.torso.rotation.set(
       0.45 * lc[0] + lean + 0.34 * going - 0.016 * breath * (sleeps ? 2 : 1) - (sits ? 0 : 0.02),
       shoulders + 0.4 * lc[1],
-      roll + 0.5 * lc[2] + 0.008 * w(3, 0.3),
+      roll + reachWay.step(reaches, dt) * -0.07 + 0.5 * lc[2] + 0.008 * w(3, 0.3),
       'YXZ',
     );
     tread.stand(f, m.ground);
@@ -277,7 +279,7 @@ export function claphamLee(f: Figure): PersonAct {
       const slant = clamp((wanted.y - 0.8) / 0.4);
       const onL = at * hold(change, 1.0, 4.9, 0.55, 0.6);
       const offR = at * hold(change, 1.55, 4.35, 0.5, 0.6);
-      const grip: Partial<Hand> = { at: wanted.clone().addScaledVector(along, 0.03 * onL), fingers: dir(0.05, -1, 0.15 + 0.75 * slant), thumb: along.clone().add(V(0, 0.1, 0)), elbow: dir(-0.55, -0.75, -0.6) };
+      const grip: Partial<Hand> = { at: wanted.clone().addScaledVector(along, 0.03 * onL), fingers: dir(0.05, -1, 0.15 + 0.75 * slant), thumb: along.clone().add(V(0, 0.1, 0)), elbow: dir(-0.8, -0.6, -0.45) };
       goes(R, 1 - offR, grip);
       R.thumb = along.clone().lerp(dir(-0.3, 0.75, 0.6), offR);
       goes(L, onL, { at: wanted.clone().addScaledVector(along, -0.03), fingers: dir(-0.05, -1, 0.15 + 0.75 * slant), thumb: along.clone().negate(), elbow: dir(0.55, -0.75, -0.6) });
@@ -304,7 +306,7 @@ export function claphamLee(f: Figure): PersonAct {
       // His cuff: taken between finger and thumb, drawn down, drawn down again, and let be.
       const tug = at * (hold(cuff, 1.5, 2.1, 0.22, 0.2) + hold(cuff, 2.3, 2.95, 0.25, 0.3));
       const atCuff = at * hold(cuff, 0.45, 3.7, 0.75, 0.75);
-      goes(L, atCuff, { at: R.at.clone().add(dir(0.05 + 0.05 * detour(atCuff), 0.1 - 0.03 * tug, 0.045 + 0.13 * detour(atCuff))), fingers: dir(-0.9, -0.2 - 0.2 * tug, 0.15), thumb: dir(0.1, 0.35, 0.95), elbow: dir(0.55, -0.55, 0.3) });
+      goes(L, atCuff, { at: R.at.clone().add(dir(0.05 + 0.05 * detour(atCuff), 0.1 - 0.03 * tug, 0.05 + 0.21 * detour(atCuff))), fingers: dir(-0.9, -0.2 - 0.2 * tug, 0.15), thumb: dir(0.1, 0.35, 0.95), elbow: dir(0.55, -0.55, 0.3) });
       curlL = mix(curlL, mix(-1.1, -0.2, clamp(3 * tug)), atCuff);
 
       // Spoken with: what a face would say, the free hand says.
@@ -354,7 +356,7 @@ export function claphamLee(f: Figure): PersonAct {
 
     if (ON_KNEES.includes(n)) {
       // The case on his knees; before that, for as long as he takes to sit down, upon his hands.
-      const foot = V(0, mix(1.055, lap + 0.012, ramp(sat, 0.35, 0.95)), mix(0.45 + f.body.position.z, f.body.position.z + (n === LETTER ? 0.4 : 0.36), ramp(sat, 0.2, 0.95)));
+      const foot = V(0, mix(1.055, lap + 0.012, ramp(sat, 0.35, 0.95)), mix(0.45 + f.body.position.z, f.body.position.z + (n === LETTER ? 0.425 : 0.365), ramp(sat, 0.2, 0.95)));
       const handle = foot.clone().add(V(0.0, CASE.foot * k, 0)).applyAxisAngle(V(0, 1, 0), faced * (1 - seat));
       const yaw = legs.yaw + 0.05 * w(51, 0.16);
       held.hang(handle, yaw, dt, 0);
@@ -370,6 +372,7 @@ export function claphamLee(f: Figure): PersonAct {
       const now = finds.r;
       const at2 = finds.at;
       const gone = at2 * hold(u, now.at, now.until, 0.8, 0.9);
+      reaches = n === KNEES ? (now.what === 'dent' ? 1 : -1) * at2 * hold(u, now.at - 0.25, now.until - 0.2, 0.8, 0.9) : 0;
       const s = (seed: number, size: number): number => size * w(seed, 1.1);
       goes(L, on, { at: lid(0.125, 0.026, -0.035), fingers: dir(-0.35, -0.12, 0.95), thumb: dir(-0.9, 0.1, -0.35), elbow: dir(0.75, -0.6, -0.35) });
       goes(R, on, { at: lid(-0.125, 0.028, -0.015), fingers: dir(0.4, -0.12, 0.92), thumb: dir(0.9, 0.1, -0.4), elbow: dir(-0.75, -0.6, -0.35) });

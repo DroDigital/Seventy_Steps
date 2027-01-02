@@ -80,6 +80,13 @@ describe('the small black one walks with him', () => {
     expect(stacked.length / rows.length).toBeLessThan(0.05);
   });
 
+  it('sits about him where he stands, no two in one place', () => {
+    const rows = walk('arkham', 5, -74.9, 246.4, Math.PI / 3, 0, 30).slice(150);
+    expect(Math.max(...rows.map((r) => r.length))).toBeGreaterThan(1);
+    const stacked = rows.filter((r) => r.some((a, i) => r.some((b, k) => k > i && Math.hypot(a.x - b.x, a.z - b.z) < 0.3)));
+    expect(stacked.length / rows.length).toBeLessThan(0.05);
+  });
+
   it('has its feet on the ground, or on a wall', () => {
     for (const r of walk('dunwich', 4, -196.9, 542.5, (-133 * Math.PI) / 180, 2.5, 12).flat()) if (!r.on) expect(Math.abs(r.y - r.floor), `${r.s} s`).toBeLessThan(0.3);
   });

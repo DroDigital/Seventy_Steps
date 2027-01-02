@@ -5,7 +5,7 @@
  */
 
 import { clamp, wrapAngle, type V3 } from '../core/geom';
-import { CLAIM_BLEND, CLAIM_GRASS, claimLensAt, type ClaimLens } from '../data/claimLens';
+import { CLAIM_BLEND, CLAIM_GRASS, CLAIM_ROUND, claimLensAt, type ClaimLens } from '../data/claimLens';
 import { CLAIM } from '../data/claimScene';
 import { claimEye, type ClaimPlace } from '../world/claimPlace';
 import { raycast, type CollisionWorld } from '../world/colliders';
@@ -103,8 +103,15 @@ export function tornAway({ w, place }: Pick<ClaimStand, 'w' | 'place'>, from: Ey
 /** While the key is held: the look sinks a little, and comes up again if it is let go. */
 export const sinking = (e: Eye, held: number): Eye => (held > 0 ? { ...e, pitch: e.pitch - SINKS * smooth(held) } : e);
 
+/** How many seconds the lens takes to lean round him from `from` to `to`: the farther round, the longer. */
+export function leansFor(from: Eye, to: Eye, him: V3): number {
+  const side = (e: Eye): number => Math.atan2(e.pos.x - him.x, e.pos.z - him.z);
+  const round = Math.abs(wrapAngle(side(to) - side(from)));
+  return CLAIM_BLEND[0] + CLAIM_ROUND.more * clamp((round - CLAIM_ROUND.from) / (Math.PI - CLAIM_ROUND.from), 0, 1);
+}
+
 /** The share of the lean that is done. */
-export const leanOf = (t: number, still: boolean): number => (still ? (t < 0.6 ? 0 : 1) : glide(t / CLAIM_BLEND[0]));
+export const leanOf = (t: number, still: boolean, seconds: number): number => (still ? (t < 0.6 ? 0 : 1) : glide(t / seconds));
 
 /** Draws the lens in before whatever stands between it and his head, at once, and lets it out again slowly; and keeps it over the ground. One to a scene. */
 export function createKeeper(): (w: CollisionWorld, him: V3, e: Eye, dt: number) => Eye {

@@ -24,7 +24,7 @@ import type { CinemaUi } from '../ui/cinemaUi';
 import type { ClaimVoice } from './audio/claimVoice';
 import type { Cinema } from './cinema';
 import type { Frame } from './cinemaPlan';
-import { atHisFeet, composed, createKeeper, frameOfEye, leaned, leanOf, sinking, tornAway, type ClaimStand, type Eye } from './claimEye';
+import { atHisFeet, composed, createKeeper, frameOfEye, leaned, leanOf, leansFor, sinking, tornAway, type ClaimStand, type Eye } from './claimEye';
 import type { ClaimNight } from './claimNight';
 import type { ClaimSky } from './claimSky';
 import type { LightSpot, WorldLights } from './worldLights';
@@ -96,7 +96,8 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
   const colour: [number, number, number] = [0, 0, 0];
   let plays = false;
   let stand: ClaimStand | null = null; // where he stood as it began
-  let from: Eye | null = null; // and the lens
+  let from: Eye | null = null; // and the lens...
+  let leans = 0; // ...and how many seconds it takes to lean round him
   let seen: Eye | null = null; // as it was last
   let torn: { eye: Eye; left: number } | null = null; // he has looked away: the lens then, and the scene's second
   let low = false; // the lens is at his feet
@@ -111,13 +112,16 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
     const [dt, still] = [clamp(t - at, 0, 0.1), o.calm()];
     at = t;
     stand ??= { w: g.world, him: { ...pos }, place: now?.place ?? NEAR };
-    from ??= eyeOf(camera);
+    if (!from) {
+      from = eyeOf(camera);
+      leans = leansFor(from, composed(stand, t, still), stand.him);
+    }
     const since = t - LEFT;
     const grass = torn ? still && since >= DARKENS + 0.04 : t >= CLAIM_GRASS.at;
     if (grass && !low) [low, keep] = [true, createKeeper()]; // (it has not come from anywhere)
     const eye = grass ? atHisFeet(stand, pos)
       : torn ? (still ? torn.eye : tornAway(stand, torn.eye, pos, since))
-        : sinking(leaned(from, composed(stand, t, still), stand.him, leanOf(t, still)), now?.turning ?? 0);
+        : sinking(leaned(from, composed(stand, t, still), stand.him, leanOf(t, still, leans)), now?.turning ?? 0);
     return frameOfEye((seen = keep(g.world, pos, eye, dt)));
   };
 

@@ -263,7 +263,8 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     }
     // he stands: it keeps him company, in its own way
     w.eyes = Math.sin(t * 0.37 + w.body.seed * 9) > -0.35 ? his() : null;
-    if (far > 3.2 || far < 0.8 || (w.settled && Math.abs(side) < 0.6)) {
+    const close = mates.slice(0, mates.indexOf(m)).some((o) => Math.hypot(o.w.x - w.x, o.w.z - w.z) < 0.5); // (two in one place: the later one looks for another)
+    if (far > 3.2 || far < 0.8 || close || (w.settled && Math.abs(side) < 0.6)) {
       const a = far > 0.3 ? Math.atan2(w.x - me.x, w.z - me.z) : way;
       const o = wrapAngle(a - way);
       const to = way + (o < 0 ? -1 : 1) * Math.max(0.95, Math.min(1.5, Math.abs(o))); // (beside him, where the lantern lights the ground it is black against: not behind the lens, nor with himself before it)

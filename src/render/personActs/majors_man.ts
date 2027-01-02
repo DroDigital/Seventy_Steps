@@ -76,7 +76,7 @@ export function majorsMan(f: Figure): PersonAct {
     const other = sways.step(does('weight') * (n % 2 ? 1 : -1), dt);
     f.body.position.set(legs.x + 0.115 * legs.over + 0.055 * other + 0.7 * lh[0], 0.875 - 0.02 * Math.abs(legs.swing) - 0.006 * Math.abs(other) + 0.3 * lh[1], along.step(legs.z, dt) + 0.6 * lh[2] + 0.006 * w(25, 0.4));
     f.body.rotation.set(0.02 + 0.5 * ll[0], legs.yaw, 0.03 * legs.over - 0.035 * other + 0.6 * ll[2], 'YXZ');
-    const hands = does('hands', 1.6, 1.7);
+    const hands = r.does === 'hands' ? at * hold(t, r.at + 0.3, r.until + 0.15, 1.7, 1.5) : 0;
     const listens = does('listens');
     f.torso.rotation.set(0.15 + 0.05 * hands + 0.6 * lc[0] - 0.022 * b, twist.step((met ? clamp(bearing, -0.25, 0.25) * hold(seen, 1.2, 9, 1.5, 3) : 0) + 0.06 * w(4, 0.15), dt), 0.05 * other + 0.6 * lc[2], 'YXZ');
     tread.stand(f, m.ground);
