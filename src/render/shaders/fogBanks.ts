@@ -61,7 +61,7 @@ float formations(vec3 p, float t, vec2 push, float clear, out float light) {
     float band = smoothstep(0.0, uDeck.z * 0.3, h) * (1.0 - smoothstep(uDeck.z * 0.55, uDeck.z, h));
     if (band > 0.0) {
       float cover = fogNoise(vec3(sw * 1.6 + 23.0, time * 2.0 + 7.0));
-      float k = uDeck.x * band * smoothstep(uDeck.w - 0.05, uDeck.w + 0.1, cover);
+      float k = uDeck.x * band * smoothstep(uDeck.w - 0.05, uDeck.w + 0.1, cover) * mix(1.0, ${f(WATER_MIST.deck)}, waterShare(p.xz));
       d += k;
       lit += k * mix(0.4, 0.85, clamp(h / uDeck.z, 0.0, 1.0)); // (its underside dark: it is lit from above, and the night has little to give it)
     }
