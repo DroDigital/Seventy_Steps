@@ -11,16 +11,21 @@ Begun 2026-12-31. Branch `wip/engine`.
 - Outlines, offsets and cuts of polygons by `clipper2-ts` (BSL-1.0): galleries, decks cut to the walls and floors with holes need a true offset and a true difference.
 - Beyond the contract, because the places being written need them: holes in decks, masses and partitions in a chamber, basins and pools as pits, ways of kind `hatch` (through a floor), a ring's gaps said as places.
 - A wall is its chamber's own, half a metre behind its face; two chambers keep a metre. A way is a straight passage between the two outlines, its sides parallel, its ends cut by the two walls.
+- Most of what the first 25 plans left out is mended by the engine, not sent back to whoever drew them: `world/chambers/mason.ts`. Of 642 faults in the 21 plans that were whole, 38 are left, and those are the plans' own.
 
 ## Steps
-- [ ] types, skins
-- [ ] outline
-- [ ] lay, surfaces
-- [ ] solids
-- [ ] nav
-- [ ] validate
-- [ ] rooms derived, front door
-- [ ] proving ground
-- [ ] dungeon_map
-- [ ] tests, fuzz
-- [ ] CHAMBERS.md told of what changed
+- [x] types, skins
+- [x] outline
+- [x] lay, surfaces
+- [x] solids
+- [x] nav
+- [x] validate
+- [x] rooms derived, front door
+- [x] proving ground (not in it: a `follow` roof, a hatch with a `shape`, a `seen` floor; the real plans have all three)
+- [x] dungeon_map
+- [x] tests, fuzz
+- [x] CHAMBERS.md told of what changed
+
+## Left for the next hands
+- The running world: nothing in `src/systems` or `src/render` asks a layout of chambers yet, and `data/plans/index.ts` names no plan.
+- Tests of their own for each fault of the validator, for the mason and for `gathered` (the derived rooms): they are only met on the way, by the proving ground, the real plans and the random ones.

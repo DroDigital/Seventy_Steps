@@ -145,7 +145,7 @@ The test player, walked twice through every camp and guarded place of the waking
   - the drop's ledge;
   - the shortcut's seal.
 
-To see a dungeon's plan, print it with `node tools/dungeon_map.mjs [--cells] [id ...]`.
+To see a dungeon's plan, print it with `node tools/dungeon_map.mjs [--cells] [id ...]`; one of chambers ([CHAMBERS.md](CHAMBERS.md)) is drawn to scale, storey by storey, with `--out <dir>`.
 
 Each room shows three lines:
 
