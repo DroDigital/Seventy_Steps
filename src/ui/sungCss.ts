@@ -7,7 +7,7 @@ import { FELL_SERIF } from './hudKit';
 
 export const sungCss = (): string => `
 [data-menu] .sung .couplet{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:1.5em;margin-bottom:var(--rule)}
-[data-menu] .sung .lines{flex:0 1 auto;max-width:100%}
+[data-menu] .sung .lines{flex:0 0 15em;max-width:100%}
 [data-menu] .sung .couplet:last-child{margin-bottom:0}
 [data-menu] .sung .skymap{width:12.6em;height:calc(var(--rule)*4);margin:0 auto var(--rule);color:#3a3843}
 [data-menu] .sung .skymap svg{display:block;width:100%;height:100%;overflow:visible}
@@ -22,6 +22,8 @@ export const sungCss = (): string => `
 [data-menu] .diary h2{margin:0;font-size:.94em;line-height:calc(var(--rule)/.94);color:#4a2f27}
 [data-menu] .diary .wire{position:relative;margin:.1em 0 0 -.5em;padding:.6em 1em .7em;font-family:${FELL_SERIF};font-size:.86em;line-height:1.42;color:#1f1913;background:linear-gradient(97deg,#d9cfae,#cdc19d 60%,#c2b58f);box-shadow:0 .1em .28em #22170c80;transform:rotate(-.5deg)}
 [data-menu] .diary .wire h2{margin:0 0 .3em;padding-bottom:.3em;border-bottom:1px solid #3a2d1f73;font:inherit;font-size:.92em;letter-spacing:.03em;color:#3d2f20}
+[data-menu] .comes{padding-left:4px}
+[data-menu] .stats+.come{margin-top:22px}
 [data-menu] .come+.come{margin-top:22px}
 [data-menu] .come h3{margin:0;font-size:19px;line-height:1.35}
 [data-menu] .come .said{margin:2px 0 10px;font-style:italic;font-size:15.5px;line-height:1.45;opacity:.86}

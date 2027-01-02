@@ -5,18 +5,21 @@
  *
  *   node tools/claim_shots.mjs <out dir> [--t 8,14,...] [--views steeple,yard,bank,shore,road,pool,quad] [--strip from,to,n] [--big 1] [--cols n] [--still]
  *        [--rest stage[:phase]] [--again seal|step] [--with '{"near":0.3}'] [--info] [--url http://127.0.0.1:5173] [--quick]
+ *   node tools/claim_shots.mjs <out dir> --play 0.5,3,6,...,74.5 [--hush 2,7] [--away 30] [--close front,face,hand,side,boots [--closeat 20,50]] [--views bank]
  *
  * It writes `<view>-<second>.png`, and those of a view on `<view>.png` with the seconds under them, as soon as the view is done: a run that dies has lost one view.
  *   --strip   a row of n pictures of one view's motion (`strip-<view>.png`), and what is counted over it (tools/claim/sheet.ts): take ten a second and more for the changes of brightness (8,10,20)
  *   --rest    what stays of it in later nights, at a stage of 1 to 4 (and an hour of the night, 0.7 to 0.97); with --again, as it comes near for a seal or for a step: --t are the seconds of that
  *   --with    anything of how it stands (data/claimCourse.ts `ClaimNow`) laid over that
+ *   --play    the scene as the game plays it, held at these seconds of it: its own lens, his body, its words (`play-<view>.png`); --hush: seconds of the silence before it; --away: he looks away
+ *             from it at that second; --close: each (or those at --closeat) once more from near him
  *   --info    the draws and triangles of the frame, and how long this machine takes to draw it, with it and without
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ready, served, stand, VIEWS } from './claim/places.mjs';
+import { play, ready, served, stand, VIEWS } from './claim/places.mjs';
 import { blind, drawn, openGame, pageOptions, settle } from './shot_page.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +31,8 @@ const views = flag('--views', flag('--view', Object.keys(VIEWS).join())).split('
 const rest = flag('--rest', '');
 const again = flag('--again', '');
 const strip = flag('--strip', '').split(',').filter(Boolean).map(Number);
-const times = flag('--t', strip.length ? '' : again ? '5' : rest ? '0' : '10,24,38,48,54,58,62,69').split(',').filter(Boolean).map(Number);
+const played = flag('--play', '').split(',').filter(Boolean).map(Number);
+const times = flag('--t', strip.length || played.length ? '' : again ? '5' : rest ? '0' : '10,24,38,48,54,58,62,69').split(',').filter(Boolean).map(Number);
 const laid = JSON.parse(flag('--with', '{}'));
 const big = Number(flag('--big', '1'));
 mkdirSync(out, { recursive: true });
@@ -90,6 +94,26 @@ try {
     if (args.includes('--info')) await info(page, view);
     for (const t of times) await shoot(page, force(t), `${view} ${t} s`);
     await keep(page, view);
+    if (played.length) {
+      const all = [];
+      const list = (name) => flag(name, '').split(',').filter(Boolean);
+      await play(page, { seconds: played, hushed: list('--hush').map(Number), away: Number(flag('--away', '-1')), near: list('--close'), ...(args.includes('--closeat') && { nearAt: list('--closeat').map(Number) }) }, async (label) => {
+        const picture = await page.screenshot(); // (with the words over it)
+        writeFileSync(`${out}/play-${view}-${label.replace(/ /g, '_')}.png`, picture);
+        all.push({ label: `${view} ${label}`, url: `data:image/png;base64,${picture.toString('base64')}` });
+      });
+      save(`play-${view}.png`, await page.evaluate(async ({ all, cols }) => {
+        const { sheet } = await import('/tools/claim/sheet.ts');
+        const shots = [];
+        for (const { label, url } of all) {
+          const image = await createImageBitmap(await (await fetch(url)).blob());
+          const c = new OffscreenCanvas(640, 360).getContext('2d');
+          c.drawImage(image, 0, 0, 640, 360);
+          shots.push({ label, picture: c.getImageData(0, 0, 640, 360) });
+        }
+        return sheet(shots, cols);
+      }, { all, cols: Number(flag('--cols', '4')) }));
+    }
     if (strip.length === 3) {
       const [from, to, n] = strip;
       for (let i = 0; i < n; i++) {

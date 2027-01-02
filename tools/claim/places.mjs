@@ -1,10 +1,12 @@
 /**
  * The places from which the thing in the night sky is looked at (tools/claim_shots.mjs), and how a page of the running game is stood in one of them. The hour is the last of the
- * deep night, when its scene is played, held there; no weather, a sound mind, and no foe within sight, as it is when the scene comes.
+ * deep night, when its scene is played, held there; no weather, a sound mind, and no foe within sight, as it is when the scene comes. (`play`: the scene itself is set off there, and plays.)
  *
  * `him`: where the investigator stands, looking at it. The lens is then the scene's own: low behind his right shoulder and some way off, so that he is small at the lower left and the point
  * of it stands right of the middle, in the upper third. `eye`: the lens itself stands there, `up` metres over the ground or the water, and looks `pitch` degrees up.
  */
+
+import { blind, drawn } from '../shot_page.mjs';
 
 export const VIEWS = {
   steeple: { him: [-74.9, 246.4] }, // a steeple of Arkham's under it: he stands in its shadow
@@ -26,7 +28,7 @@ export async function ready(page) {
     const { CLOCK, SIM } = await import('/src/data/tuning.ts');
     setInterval(() => { // the night held where the scene is played (its phase 0.72), and the weather calm
       const g = window.game;
-      if (!g.overworld) return;
+      if (!g.overworld || window.__plays) return;
       const need = (0.72 - CLOCK.start) * CLOCK.night - g.frame / SIM.hz;
       g.overworld.hurried = ((need % CLOCK.night) + CLOCK.night) % CLOCK.night;
       if (g.overworld.weather) g.overworld.weather.amount = 0;
@@ -74,6 +76,62 @@ export async function stand(page, name) {
     const p = ((view.pitch ?? lens.pitch) * Math.PI) / 180;
     window.__cam = { pos: [x, y, z], at: [x + dx * Math.cos(p) * 10, y + Math.sin(p) * 10, z + dz * Math.cos(p) * 10], fov: lens.fov };
   }, { view, lens: LENS });
+}
+
+/** A lens about him, for `--near`: degrees round from before his face, metres off, metres up, where it looks (metres up him), and its width. */
+const NEAR = { front: [24, 2.5, 1.5, 1.2, 40], face: [18, 1.25, 1.35, 1.62, 34], hand: [-38, 1.3, 1.5, 1.2, 36], side: [96, 2.9, 1.1, 1.0, 40], boots: [150, 2.2, 0.7, 0.35, 40] };
+
+/**
+ * Plays the scene where the page stands (`stand` and `settle` first) and holds it at each of `seconds`: `take(label)` then photographs it. What is drawn is the game's own: its lens, his body, the
+ * words over it. `away`: the second from which the key to look away is held; `hushed`: seconds of the silence before it to look at; `near`: what it is also taken from about him, at the seconds `nearAt`.
+ */
+export async function play(page, { seconds, hushed = [], away = -1, near = [], nearAt = seconds }, take) {
+  await page.evaluate(async () => {
+    const { claimNow } = await import('/src/systems/claim.ts');
+    window.__cam = null;
+    window.__plays = true;
+    for (const d of document.querySelectorAll('body > div')) if (d.style.zIndex === '5') d.style.visibility = '';
+    const g = window.game;
+    g.overworld.hurried = (g.overworld.hurried ?? 0) - 300; // (earlier in the night: it has to run on)
+    if (!claimNow(g)) throw new Error('it does not come here');
+    window.__key = (down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code: 'KeyE' }));
+  });
+  const until = (stage, second, key) => page.evaluate(({ stage, second, key }) => new Promise((done) => {
+    const began = performance.now();
+    const look = () => {
+      const [now, scene] = [window.game.overworld.claiming, window.cinema.sceneId === 'claim' ? window.cinema.time : -1];
+      if (key >= 0 && scene >= key) window.__key(now && now.away < 0);
+      const gone = now && now.away >= 0 ? now.away + Math.max(0, scene - 71.05) : scene; // (looked away: the seconds go on from there)
+      const at = stage === 'hush' ? (now?.stage === 'hush' ? now.t : 99) : now?.stage === 'hush' ? -1 : scene < 0 && window.__played ? 99 : gone;
+      if (scene >= 0) window.__played = true;
+      if (at >= second || performance.now() - began > 200000) {
+        window.fxlab.hold(true);
+        for (const a of document.getAnimations()) a.playState === 'running' && ((window.__held ??= []).push(a), a.pause());
+        return done(`${stage === 'hush' ? 'hush ' : ''}${Math.min(at, 98).toFixed(1)}`);
+      }
+      requestAnimationFrame(look);
+    };
+    window.fxlab.hold(false);
+    for (const a of (window.__held ?? []).splice(0)) a.play();
+    look();
+  }), { stage, second, key });
+  for (const [stage, second] of [...hushed.map((t) => ['hush', t]), ...seconds.map((t) => ['scene', t])]) {
+    await blind(page, true);
+    const at = await until(stage, second, away);
+    await blind(page, false);
+    await drawn(page, 2);
+    await take(at);
+    for (const name of stage === 'scene' && nearAt.includes(second) ? near : []) {
+      await page.evaluate(([round, off, up, looks, fov]) => {
+        const { pos, yaw } = window.game.ecs.c.transform.get(window.game.player.id);
+        const a = yaw + (round * Math.PI) / 180;
+        window.__cam = { pos: [pos.x + Math.sin(a) * off, pos.y + up, pos.z + Math.cos(a) * off], at: [pos.x, pos.y + looks, pos.z], fov };
+      }, NEAR[name]);
+      await drawn(page, 2);
+      await take(`${at} ${name}`);
+      await page.evaluate(() => { window.__cam = null; });
+    }
+  }
 }
 
 /** Opens the game on `url`, or on a server of its own over the files as they are now, which others' edits do not disturb. */

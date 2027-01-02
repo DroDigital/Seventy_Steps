@@ -48,7 +48,7 @@ export const stoodCss = (): string => `
 [data-menu] .stood .struck .thing{opacity:.6}
 [data-menu] .stood .struck :is(.name,p){color:#37333d;-webkit-text-stroke:0}
 [data-menu] .stood .stoodfoot{position:relative;margin:0 0 .1em}
-[data-menu] .stood .slip{position:relative;display:table;box-sizing:border-box;max-width:100%;margin:.1em 0 calc(var(--rule)*.5) -.5em;padding:.34em 2.1em .36em .95em;font:italic 1.02em/1.25 ${FELL_SERIF};letter-spacing:.01em;color:#1f1913;background:linear-gradient(97deg,#d6cba9,#cabd98 60%,#bfb18b);box-shadow:0 .1em .28em #22170c80;transform:rotate(-.9deg);clip-path:polygon(-2% -20%,102% -20%,102% 140%,-2% 140%)}
+[data-menu] .stood .slip{position:relative;display:table;box-sizing:border-box;max-width:100%;margin:.1em 0 calc(var(--rule)*.5) -.5em;padding:.34em 2.1em .36em .95em;font:italic 1.02em/1.25 ${FELL_SERIF};letter-spacing:.01em;color:#1f1913;background:linear-gradient(97deg,#d6cba9,#cabd98 60%,#bfb18b);box-shadow:0 .1em .28em #22170c80;transform:rotate(-.9deg);}
 [data-menu] .stood .slip::before{content:'';position:absolute;right:.35em;top:-.18em;width:1.5em;height:1.5em;background:${PIN} no-repeat center/contain}
 [data-menu] .stood .slip::after{content:'';position:absolute;left:calc(-1*var(--margin) + .35em);top:-.1em;width:1.9em;height:1.9em;background:${BUTTON} no-repeat center/contain;transform:rotate(12deg)}
 [data-menu] .stood.small .slip::after{left:calc(-1*var(--margin) + .2em);width:1.6em;height:1.6em}

@@ -43,7 +43,7 @@ import { keyLayout } from '../core/bindings';
 import { bodyInspect, createInspector, gunInspect, mindInspect, tagInspect, weaponInspect, type InspectSpec } from './signInspector';
 import { loreSection } from './signLore';
 import { moveSection, movePage } from './signMove';
-import { roadRow } from './signRoadPage';
+import { roadNow, roadRow } from './signRoadPage';
 import { relicSpec, relicsTab, slotPage } from './signRelics';
 import { mountSpec, mountsTab, refreshMountEntitlement } from './mounts';
 import { grouped, story, t } from '../core/i18n';
@@ -260,7 +260,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     // While the tab itself is the chosen line, the leaf is of what the tab is about: the investigator as they are, the weapon in hand, the first relic worn, this place.
     const worn = slotsOf(g).find((id) => id !== null);
     const place: InspectSpec = { kicker: here ? regionName(here.region) : '', title: here ? story(here.name) : t('sign.elderSign'), art: here ? { kind: 'plate', src: plateOf(here.id) } : { kind: 'sign', sign: 'elder' } };
-    const fallback: InspectSpec = tab === 0 ? { ...bodyInspect(g, 'vigour', g.player.levels.vigour, true), kicker: t('sign.body'), title: t('menu.level', { n: levelsBought(g) + 1 }), subtitle: undefined, note: undefined }
+    const fallback: InspectSpec = tab === 0 ? { ...bodyInspect(g, 'vigour', g.player.levels.vigour, true), kicker: t('sign.body'), title: t('menu.level', { n: levelsBought(g) + 1 }), subtitle: undefined, note: undefined, body: roadNow(g) }
       : tab === 1 ? weaponInspect(g, g.player.weapon, g.player.reinforced[g.player.weapon], false)
         : tab === 2 && worn ? relicSpec(t('relic.worn', { n: slotsOf(g).filter(Boolean).length, of: slotsOf(g).length }), worn)
           : tab === 4 ? mountSpec(g.player.mount.selected) : place;
