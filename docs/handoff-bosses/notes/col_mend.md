@@ -21,3 +21,4 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - item 2 verified: rhan, yig, cthulhu identical at 30/60/144 with wounds; second leak: SOLID.sees 8>45, outsider START=40/70 identical. Test to write.
 - shudder cured (hold(): SOLID.gains .02): jitlive2 whisperer 123>4 frames, outsider 34>6, hastur 47>8.
 - sweep: solid.ts goesBy() (part faster than SOLID.sweeps .12 m/f at him puts him aside out of its path, not before it); solidPose keepParts/partsBefore. Baseline copy = col/mend/built (HEAD). soak2 FR=3600: built cthulhu burst 4.33 jerks 154 deep 323 deep6 132 most 2.73. mend/so*.jsonl
+- cap SOLID.most .22 added in push(); so3.jsonl cap+goesBy: cth burst 4.33>3.2 deep6 132>195, colossus 2.51>2.33 91>38, dagon 3.56>2.71 13>34. Testing cap alone (so4: sweeps 9)

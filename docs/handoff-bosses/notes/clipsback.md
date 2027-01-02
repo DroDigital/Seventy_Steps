@@ -40,3 +40,5 @@
 - Martin's horror "slid 84%" (judged 73%) is the low swing of its pads counted by steps.mjs, not a planted foot: a foot that is down moves 0-4 mm a tick in both trees (e3/trace.mjs). Noticed, not mine, same in both: at the onset of the turn its other pad is brought round 2 m in 5 ticks.
 - dodge feet: life 0-5% of height both trees, clips 23-111%.
 - stagger onset table: log/onset_*.txt (ticks 2,4,6,9).
+- FINAL HALVES: 2905/2916 passed; 10 are 30 s timeouts (re-run alone); 1 REAL REGRESSION OF MINE: bossSolid the_hound 'stood clear' moved .064 > .03 (base ss_e3_was passes 226/226). Finding why.
+- drawnPose.ts: solid parts AND what a blade finds come from the DRAWN body when drawn and near. So 'picture only' is not quite so, and the docs line on SLIP.rides ('where a blade did not find him') must be checked/corrected.

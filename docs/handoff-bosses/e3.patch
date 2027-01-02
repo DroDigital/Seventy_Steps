@@ -564,7 +564,7 @@ index ce3b7feb2..6245a5e24 100644
      idle: hangs(262, 440, 1),
      'idle@1': hangs(246, 460, 1.1),
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 97c32ae04..2f01e8c2f 100644
+index 97c32ae04..06fd4ea41 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -60,6 +60,7 @@ export const FEET = {
@@ -660,7 +660,7 @@ index 97c32ae04..2f01e8c2f 100644
    aimed: 0.3, // ...and has so much of that left
    thrown: [12 * DEG, 34 * DEG] as const, // so far over its quarry a blow has it look before that is a head thrown back (`MotionGaze.throws`), and from there on it is one wholly
 +  lost: [14 * DEG, 40 * DEG] as const, // who is so far off where it looks has gone round it, from the one little by little to the other wholly...
-+  finds: 2.2, // ...and is looked for so many times as quickly as it looks about
++  finds: 1, // ...and is looked for so many times as quickly as it looks about
 +  reels: [0.68, 1] as const, // of its clip: as it reels it looks at nobody till the one, and has found him again by the other
    gathers: 14400 * DEG, // how quickly a head can be set turning or stopped for its look, a second each second (four degrees a frame each frame)
    plumb: 0.85, // of a bowed head's turn, how much what hangs from it by its own weight does not follow (`MotionGaze.plumb`)
