@@ -21,6 +21,7 @@ import { SKIN_CAST_FRAG, SKIN_CAST_VERT } from '../shaders/skinCast';
 import { UV_PER_TEXTURE } from '../textures';
 import { furGeometry, type FurState } from './colossusFur';
 import { layNightRead } from '../nightRead';
+import { ailsIn, createBodyAils } from '../ails/bodyAils';
 import { createWorldMaterial } from '../worldMaterial';
 import { VEIL_SOLID } from '../shaders/formRibbon';
 import { drawnHalf, halfSeen, veilsLast } from '../halfSeen';
@@ -352,6 +353,8 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     geo.boundingSphere!.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     geo.boundingSphere!.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2;
   };
+  const ails = form ? null : createBodyAils(scene, { defines: morphed, uniforms: { uBones: material.uniforms.uBones, uSkinDual: material.uniforms.uSkinDual, uJoint: material.uniforms.uJoint, ...extra } }); // what wraps a body in the hold of an affliction (a form has no skin for it to cling to)
+  const worn: THREE.BufferGeometry[] = []; // what each row in use is drawn with
   let used = 0;
   let triangles = 0;
   return {
@@ -385,6 +388,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
         put() {
           if (used >= capacity || geo.instanceCount >= row.count || !carved.has(its)) return -1;
           row.setX(geo.instanceCount++, used);
+          worn[used] = geo;
           triangles += flesh.index.length / 3;
           return used++;
         },
@@ -396,14 +400,17 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
           scene.remove(mesh);
           if (its.echo) scene.remove(its.echo.mesh);
           leave();
+          ails?.drop(geo);
           geo.dispose();
         },
       };
     },
     put(lod) {
       if (used >= capacity) return -1;
-      const l = roomAt(levels[Math.min(lod, levels.length - 1)]);
+      const at = levels[Math.min(lod, levels.length - 1)];
+      const l = roomAt(at);
       l.row.setX(l.geo.instanceCount++, used);
+      worn[used] = at.geo;
       triangles += l.tris;
       if (veil) {
         const worn = roomAt(veil);
@@ -432,6 +439,11 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
         bones.needsUpdate = true;
       }
       if (used > 0 && globes) wantMoments();
+      if (ails) {
+        ails.begin();
+        for (let r = 0, o = 0; r < used; r++, o += stride) ails.lay(worn[r]!, r, rows[o + 8]!, ailsIn(rows, o), rows[o + 10]! / 6.2832);
+        ails.finish();
+      }
       material.uniforms.uSkinDual.value = cast.uniforms.uSkinDual.value = MODELS.dual;
       layNightRead(model.id, material.uniforms.uNightSky.value, material.uniforms.uNightMoon.value); // a body beyond any lantern
       if (veil) (veil.mesh.material as THREE.ShaderMaterial).uniforms.uSkinDual.value = MODELS.dual;

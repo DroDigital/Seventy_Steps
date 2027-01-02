@@ -10,7 +10,7 @@ import { FIRE_DEPTH, FIRE_LIGHT, FIRE_SHADE, FIRE_VERT } from '../shaders/ailLay
 import { worldUniforms } from '../worldMaterial';
 import { createLayers, type AilSkin, type Layers } from './layers';
 
-const LAYERS = 10;
+const LAYERS = 16;
 
 /** Fire on the bodies of `skin`. */
 export function createFireMantle(parent: THREE.Object3D, skin: AilSkin): Layers {

@@ -56,6 +56,20 @@ export const AIL_EASE: Readonly<Record<AfflictionId, { comes: number; goes: numb
   delirium: { comes: 9, goes: 1.8 },
 };
 
+/** What a body does by what has hold of it, for all that is drawn from it (render/ailShown.ts). */
+export const AIL_BODY = {
+  trails: { per: 0.16, most: 1.1, ease: 9, jump: 30 }, // how far what burns or hangs on it is left behind: of its own length for each metre a second, at the most, how quickly it follows a change, and the metres a second past which it was set down elsewhere
+  leap: { most: 0.55, comes: 0.16, goes: 0.5 }, // how much taller its fire stands as it catches, and for how long
+  heart: { slow: 1, fast: 2.2, dies: 5 }, // beats a second with no blood lost to see, and with the wound at its worst; and how quickly a beat dies away
+  twitch: { every: [0.7, 2.6], lasts: 0.13 }, // seconds between two, and how long one is
+} as const;
+
+/** What wraps a body (render/ails/): under how much of an affliction none of it is drawn; and how far the fire of a body stands off it: metres for a metre of its height, to that power (a great body's is taller, but not by as much), and at the most. */
+export const AIL_LAYERS = {
+  least: 0.02,
+  fire: { per: 0.38, grows: 0.8, most: 7 },
+} as const;
+
 /** What rises, falls and burns about a body in the hold of one. Rates are a second, for a body of a man's height. */
 export const AIL_FX = {
   far: 55, // metres past which none of it is drawn

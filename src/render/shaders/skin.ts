@@ -28,7 +28,7 @@
  *     texture of their offsets (`uMorphs`, under `SKIN_MORPHS_MORE`, the vertex's place in it `aMorphAt`)
  *   texels 36, 37: the light a body carries in a thing of its own: its colour at its brightness and how far its nimbus is up; where it is from the
  *     body's place, and how big (`SKIN_GLEAM`: shaders/gleam.ts, 2026-12-24)
- *   texels 38, 39: how far each of the five afflictions has it (`SKIN_AIL`: shaders/ailed.ts, 2026-12-29)
+ *   texels 38..41: how far each of the five afflictions has it, and what its body does by them (`SKIN_AIL`: shaders/skinRow.ts, 2026-12-29)
  * A bone whose clip swells it (a track of kind `scale`: tools/creatures/scales.py; under `SKIN_SCALES`) has two texels more: its swell
  * along the rest axes, and where that swell leaves its joint ((1 - swell) x its joint), so the point it carries is swollen about its
  * joint before it is turned (2026-12-12; a bone was a turn and a place, its size the body's).

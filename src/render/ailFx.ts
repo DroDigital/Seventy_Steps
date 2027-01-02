@@ -317,9 +317,10 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
           const { flames, tall: [lo, hi], most, before, surge, light, halo } = AIL_FX.burn;
           const leap = 1 + surge[0] * Math.exp(-Math.max(0, time - (caught.get(id) ?? -9)) / surge[1]);
           let [x, y, z, n] = [0, 0, 0, 0];
-          const skin = drawn.has(id) || points.height(id) === undefined ? null : blaze(id, h, s.burn, leap, time);
-          if (skin) [x, y, z, n] = [skin.x, skin.y, skin.z, 1];
-          const roots = skin === null ? standsOn.get(id) ?? standsOn.set(id, rootsOf(id, flames)).get(id)! : [];
+          const wrapped = drawn.has(id) || points.height(id) !== undefined; // (its own skin burns: render/ails/)
+          const mid = wrapped ? middle(id) : undefined;
+          if (mid) [x, y, z, n] = [mid.x, mid.y, mid.z, 1];
+          const roots = !wrapped ? standsOn.get(id) ?? standsOn.set(id, rootsOf(id, flames)).get(id)! : [];
           for (let i = 0; i < roots.length; i++) {
             const own = share(id * 0.377 + i * 0.618034);
             const p = some(id, roots[i]!);

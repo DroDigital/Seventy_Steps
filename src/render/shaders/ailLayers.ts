@@ -10,7 +10,7 @@ import { NOISE_GLSL } from './common';
 import { HOLLOW_PLACE, LOOSE_COAT_PLACE, LOOSE_COAT_VERT } from './looseCoat';
 import { SKIN_BLEND, SKIN_PARTS } from './skin';
 
-/** `ailPlace`: where this vertex is in the world and which way it faces, where the body stands, and how much of it is there (0 for a part cut away, a body gone). */
+/** `ailPlace`: where this vertex is in the world and which way it faces, where the body stands and how tall it is, and how much of it is there (0 for a part cut away, a body gone). */
 export const AIL_PLACE = /* glsl */ `
 uniform highp sampler2D uBones;
 uniform vec4 uJoint[${SKIN_PARTS.most}];
@@ -20,21 +20,21 @@ attribute vec4 aSkinWeight;
 #ifdef AIL_FIGURE
 ${SKIN_BLEND}
 ${LOOSE_COAT_VERT}
-float ailPlace(int row, out vec3 wp, out vec3 wn, out vec3 foot) {
+float ailPlace(int row, out vec3 wp, out vec3 wn, out vec4 foot) {
   vec3 at, n;
 ${LOOSE_COAT_PLACE}
   skinBlend(loose, normal + cross(looseLeans, normal), 0, aSkinIndex, aSkinWeight, 1.0, at, n);
 ${HOLLOW_PLACE('at')}
   wp = (modelMatrix * vec4(at, 1.0)).xyz;
   wn = normalize(mat3(modelMatrix) * n);
-  foot = modelMatrix[3].xyz;
+  foot = vec4(modelMatrix[3].xyz, 1.8);
   return 1.0;
 }
 #else
 uniform float uSkinDual;
 attribute float aPart;
 ${SKIN_BLEND}
-float ailPlace(int row, out vec3 wp, out vec3 wn, out vec3 foot) {
+float ailPlace(int row, out vec3 wp, out vec3 wn, out vec4 foot) {
   vec4 state = texelFetch(uBones, ivec2(0, row), 0);
   vec4 own = texelFetch(uBones, ivec2(2, row), 0);
   vec4 place = texelFetch(uBones, ivec2(3, row), 0);
@@ -43,7 +43,7 @@ float ailPlace(int row, out vec3 wp, out vec3 wn, out vec3 foot) {
   float there = (1.0 - skinGhost(row, aPart, state.y)) * (1.0 - clamp(state.z * 2.5, 0.0, 1.0));
   if (skinCut(row, aPart, stump)) { wp = stump; there = 0.0; }
   wp += place.xyz;
-  foot = vec3(place.x, own.y, place.z);
+  foot = vec4(place.x, own.y, place.z, own.x);
   return there;
 }
 #endif
@@ -74,26 +74,37 @@ uniform float uFogNear;
 uniform float uFogFar;
 uniform float uWind;
 uniform vec2 uWindDir;
+uniform float uClipY;
+uniform vec4 uGone;
 ${AIL_PLACE}
-varying vec3 vAt; // from where the body stands
+varying vec3 vAt; // from where the body stands: aside as one looks at it, up, and toward the eye
 varying vec4 vFire; // how far out, how much of it, a metre of it in the noise's own measure, its seed
-varying float vFront;
+varying vec2 vFront; // how far before the body it is, as one sees it, where the body stands behind it; and how this layer faces the eye
 varying float vFog;
+varying float vKept; // below zero: past what is drawn (the mirrored scene under the sea's surface, whoever has gone into a gate)
 void main() {
-  vec3 wp, wn, foot;
+  vec3 wp, wn;
+  vec4 foot;
   float there = ailPlace(int(aLayer.x + 0.5), wp, wn, foot);
   float k = aLayer.y, size = aLayer.w * (1.0 + aLag.z);
-  float clings = smoothstep(-0.9, 0.15, wn.y);
-  float rises = size * k * clings * (0.35 + 0.65 * smoothstep(-0.3, 0.8, wn.y));
-  vec3 off = wn * size * (0.03 + 0.16 * k * (1.0 - 0.6 * max(wn.y, 0.0)));
+  float high = clamp((wp.y - foot.y) / foot.w, 0.0, 1.0);
+  float toward = dot(normalize(cameraPosition - wp), wn);
+  // It burns tallest from what faces up, from the upper parts, and behind the body: one sees it dark within its fire.
+  float rises = size * k * (0.42 + 0.9 * high) * (0.22 + 0.78 * smoothstep(-0.75, 0.55, wn.y)) * (1.0 + 0.45 * max(-toward, 0.0));
+  vec3 off = wn * size * (0.035 + 0.09 * k);
   off.y += rises;
+  off.xz -= (wp.xz - foot.xz) * 0.42 * k * k * high; // what burns on both shoulders is one fire over the head
   off.xz += (aLag.xy + uWindDir * clamp((uWind - 0.75) * 0.16, 0.0, 0.4)) * size * k * k;
   float t = uTime * 2.3 + aLag.w * 40.0;
-  off.xz += size * 0.10 * k * k * vec2(sin(t + wp.y * 3.1), cos(t * 1.13 + wp.y * 2.7));
+  off.xz += size * 0.11 * k * vec2(sin(t * 1.7 + wp.y * 5.1), cos(t * 1.9 + wp.y * 4.7));
   wp += off;
-  vAt = wp - foot;
-  vFire = vec4(k, aLayer.z * there, 1.0 / max(size, 0.05), aLag.w);
-  vFront = abs(dot(normalize(cameraPosition - wp), wn));
+  vAt = wp - foot.xyz;
+  vKept = min(wp.y - uClipY, uGone.w - dot(wp, uGone.xyz));
+  vFire = vec4(k, aLayer.z * there, 1.0 / max(aLayer.w, 0.05), aLag.w);
+  vec2 eye = normalize(cameraPosition.xz - foot.xz + 1e-4);
+  float near = dot(vAt.xz, eye);
+  vFront = vec2(smoothstep(-0.05, 0.5, near * vFire.z) * (1.0 - smoothstep(0.75, 1.05, vAt.y / foot.w)), toward);
+  vAt.xz = vec2(dot(vAt.xz, vec2(-eye.y, eye.x)), near * 0.25); // (its tongues are as deep as they are seen through: what lies behind another burns as that does, and no gap is seen between two layers)
   vec4 vp = viewMatrix * vec4(wp, 1.0);
   vFog = clamp((length(vp.xyz) - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
   gl_Position = there * aLayer.z > 0.004 ? projectionMatrix * vp : vec4(0.0, 0.0, 2.0, 1.0);
@@ -105,19 +116,21 @@ ${AIL_NOISE}
 uniform float uTime;
 varying vec3 vAt;
 varying vec4 vFire;
-varying float vFront;
+varying vec2 vFront; // how far before the body it is, as one sees it, where the body stands behind it; and how this layer faces the eye
 varying float vFog;
+varying float vKept;
 float fireHeat() {
+  if (vKept < 0.0) return 0.0;
   float k = vFire.x, much = vFire.y;
   vec3 p = vAt * vFire.z + vFire.w * 17.0;
-  float t = uTime * 1.55;
-  vec3 warp = vec3(ailNoise(p * 2.1 - vec3(0.0, t * 1.2, 0.0)), 0.0, ailNoise(p.zyx * 2.1 - vec3(5.0, t * 1.2, 3.0))) - 0.5;
-  p += warp * vec3(0.55, 0.0, 0.55) * (0.3 + k);
-  float body = ailNoise(vec3(p.x * 2.6, p.y * 1.15 - t * 1.25, p.z * 2.6)); // the tongues...
-  float licks = ailNoise(vec3(p.x * 6.1, p.y * 2.7 - t * 2.6, p.z * 6.1) + 9.0); // ...and what runs up them
-  float heat = body * 0.72 + licks * 0.40;
-  heat = heat * 1.55 - 0.52 - 0.95 * k - 0.34 * vFront * (1.0 - k); 
-  heat += (much - 1.0) * 0.55;
+  float t = uTime * 1.5;
+  vec2 warp = vec2(ailNoise(vec3(p.x * 1.9, p.y * 1.5 - t * 1.6, p.z * 1.9)), ailNoise(vec3(p.z * 1.9 + 7.0, p.y * 1.5 - t * 1.6, p.x * 1.9 + 3.0))) - 0.5;
+  p.xz += warp * (0.22 + 0.5 * k);
+  float body = ailNoise(vec3(p.x * 2.7, p.y * 0.72 - t * 1.25, p.z * 2.7)); // the tongues...
+  float licks = ailNoise(vec3(p.x * 7.0, p.y * 1.7 - t * 3.1, p.z * 7.0) + 9.0); // ...and what runs up them
+  float heat = (body * 0.64 + licks * 0.36) * 2.5 - 0.92 - 0.62 * k - 0.42 * vFront.x;
+  heat -= 0.10 * smoothstep(0.55, 0.0, abs(vFront.y)); // (where a layer turns away it gives out before the next one does: none of their edges is seen)
+  heat += (much - 1.0) * 0.75;
   return clamp(heat, 0.0, 0.98) * (1.0 - 0.9 * vFog);
 }
 ${FLAME_HIDES_GLSL}
@@ -139,7 +152,7 @@ ${FLAME_RAMP_GLSL}
 void main() {
   float heat = fireHeat();
   if (!itsOwn(heat)) discard;
-  float seen = clamp(0.16 + heat * 1.15, 0.0, 0.98);
+  float seen = clamp(0.15 + heat * 0.98, 0.0, 0.98);
   gl_FragColor = vec4(flameRamp(0, seen) * flameShine(seen), 0.0);
 }
 `;
