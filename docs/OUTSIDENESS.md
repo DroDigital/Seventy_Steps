@@ -440,32 +440,49 @@ The model is a creature's of limbs only, driven from his joints each frame (`ren
 |---|---|---|---|---|
 | I | **An Intuitive Knack** `[dwh]` | what lies hidden within 12 m gives one low note, once | **Rest**: "where Nyarlathotep went, rest vanished" `[n]` | a sign mends the mind to 90 of 100, **until he tells anybody the truth**. *I told him. I slept.* |
 | II | **Sights Which Others Saw Not** `[n]` | hidden places show in the dark, and so does whatever lies in wait | **The Dogs** `[b]` | what hunts hears him a quarter farther; dogs bark; the horse shies once at mounting |
-| III | **Strange Confidence** `[dwh]` | the first blow of any fight does not stagger him; the limb strikes by itself | **The Lamp**: "banished by strong light" `[hd]` | lamplight mends the mind half as fast |
-| IV | **Life and Age Preserved** `[dwh]` | wounds close by themselves to half, out of a fight; the limbs are his (§7.3) | **His Folk and Friends** "are now an alien throng" `[p289]` | prices a fifth higher, shorter words; now and then a man in tweed stands where a name stood; above half his health a dose does half: it was made for a body of our sort |
-| V | **A Sense That Is Not Sight** `[hd]` | he sees what is near without a lamp; his blows weigh an eighth more; Walpurgis-Rhythm | **The Day** `[hd]` | he takes a tenth more, a quarter more from fire; silver burns the hand that loads it |
+| III | **Strange Confidence** `[dwh]` | the first blow of any fight does not stagger him | **The Lamp**: "banished by strong light" `[hd]` | lamplight mends the mind half as fast |
+| IV | **Life and Age Preserved** `[dwh]` | wounds close by themselves to half, out of a fight | **His Folk and Friends** "are now an alien throng" `[p289]` | prices a fifth higher, shorter words; now and then a man in tweed stands where a name stood; above half his health a dose does half: it was made for a body of our sort |
+| V | **A Sense That Is Not Sight** `[hd]` | he sees what is near without a lamp; his blows weigh an eighth more | **The Day** `[hd]` | he takes a tenth more, a quarter more from fire; silver burns the hand that loads it |
 
 "wild beasts followed him and licked his hands" `[p289]`: from IV on creatures that are beasts do not begin a fight. *That fox came right up to you. They do that for him.*
 
 Everything here is measured by a fourth test player before it is fixed (§12).
 
-### 7.3 The blows
+### 7.3 What they do of themselves
 
-**H**, and on a pad **guard held and the left stick pressed**, under its own name in the controls, *The other hand*. Held 0.6 s it is the greater one. The heavy blow out of a guard stays what it is.
+The author, 2 January 2027: "Please note that the limb strikes from the investigator's tentacles should remain relatively weak, ensuring they do not grant substantial bonuses or incentivize suboptimal player decisions. These attacks should be non-controllable and infrequent (functioning more as an occasional easter egg, occurring every few minutes), increasing in frequency as sanity declines and the path becomes more corrupted, while ceasing entirely on a favorable path. The bonuses associated with path corruption must never be overpowered or exceed the resulting deficiencies. Creative decisions should ensure both paths are equally engaging (referencing the Fable 1-3 video games, which utilize a comparable mechanic). Ultimately, both paths should present balanced advantages and disadvantages, maintaining parity between the two options."
 
-| | Name | When | What it is |
+So there is no button, no blow to be learnt, and nothing to be built upon. "Unable to control his own motions" `[dwh]`: now and then one of them does something, and he looks round at it. Numbers: `data/limbStirs.ts`; the rule: `systems/limbs.ts`; how it looks: `render/limbStirs.ts`; how it sounds: `render/audio/limbAudio.ts`.
+
+**When.** From the Oath on, and only while that step holds. Minutes from one to the next, in the mean:
+
+| | With a whole mind | With none left |
+|---|---|---|
+| III | 7 | 3 |
+| IV | 5 | 2.2 |
+| V | 3.5 | 1.5 |
+
+Spread so far about the mean that nobody can count on it, and never two within a minute. Only time in play counts: no menu, no talk, no rest, no scene, not the saddle. What falls due waits for a moment that suits. The clock is in the save and is the same for both who play. Once a good deed has let the Oath go it is over at once, and for good while he stays below it.
+
+**What.** It goes by what is about him, and is never the same twice running. In a fight there is only the first.
+
+| What | From | Needs | What comes of it |
 |---|---|---|---|
-| III | *(it is not asked)* "unable to control his own motions" `[dwh]` | after a heavy blow that landed, once in ten seconds at most | it goes out past his hand and strikes what he struck, 0.4 of that blow, and is back before he is. It never holds him up |
-| IV | **A Hand That Is Not a Hand** `[n]` | a foe within 4 m, or none | the long limb past his own hand, across and back, 3.6 m. *It goes out before yours does.* 1.1 of a heavy blow against a lesser foe; 0.55 against a horror, with 1.6 times its weight on the poise |
-| IV | **Beckoning** `[n]` | a lesser foe locked, 4 to 12 m off | "that beckoning piping" `[p289]`: it comes, looking as if it had been called, and arrives off its balance. *They come. They seem to want to.* |
-| IV | **Red Mouths** `[dh]` | always | a twelfth of what a limb takes comes back, never above half his health. *It is not you that is thirsty.* |
-| IV, with the third limb | **Shadows Came Out** `[n]` | a great foe or a horror locked, 4 to 12 m off | "shadows more grotesque than I can tell came out and squatted on the heads" `[n]`: out of the dark, onto its head, and a great foe is held down for a second. *Nobody saw them come. They were yours already.* |
-| V | **Walpurgis-Rhythm** `[dwh]` | held | all of them, in their arrangement, to the beat, all round him. *You have been keeping time since the first night.* 45 of breath, 8 of the mind, 45 s before it can be done again |
-| V | **Involuntary Formations** `[n]` | by itself | a band of lesser foes that has not seen him yet falls into a line and walks slowly southeast. *They know where they are going. So do you.* |
+| It **strikes**, once | III | a foe within 3 m on his left or behind him, in a fight | 22 hundredths of a light blow of what he has in his hand; three times in ten it finds nothing. Never a critical strike, nothing off a stance, no horror's answer to greed, nothing given back, and no move of his or of theirs is stopped |
+| It **covers the lantern** | III | the lantern lit | for a second there is no light, but for what comes red through the flesh. It lifts off again |
+| It **pushes over** a jar or a bottle | III | one on his left as he stands | it waits before it a moment, as a cat does. What is in the jar is on the floor, and the noise is heard at 12 m |
+| It **raps** three times on a wall | III | a wall on his left | and listens. Heard at 12 m |
+| It **takes up** what lies there | III | something a foe has left, a step off | it is his a moment before his hand was |
+| It **points** at something behind him | IV | a foe that has not seen him, 5 to 17 m off and in plain view | he may look round |
+| It **feels** along a wall, a pane, a door | III | a wall on his left | nothing |
+| It rises, all its length, **toward the place between Hydra and Argo Navis** | III | open sky | nothing. It sinks again |
+| It **closes the eyes** of somebody slain | III | somebody of a man's size who has fallen beside him | nothing |
+| It **hides** up his sleeve, and his coat is done up | III | people near | nothing |
+| **Two of them, with each other** | V | nothing | nothing |
 
-Three rules make a way of fighting of it. **The limb opens, the weapon kills**: a limb never makes a critical strike, but what it has drawn or broken stands open for 0.9 s, and the weapon's next blow finds its mark for certain. **The mind is its powder**: 2 a throw; when there is too little the limb still comes, and takes the difference from his health. **Silver is against it.** Limbs count for a horror's answers to greed like any
-blow, and those that have such limbs themselves are not drawn, held or drunk from: *It knows its own.*
+Half of it is of no use, a third a small nuisance, the rest a small help; taken together they give nothing, and `tests/limbs.test.ts` holds that.
 
-His whole body carries it: the shoulder dips and is pulled along, the hip throws it, the head turns away. A limb's blow has its own sound, no ribbon of light, and matter, not glow. In the saddle it is refused.
+**How.** For a tenth of a second nothing of it moves. Then it goes its own way, never quite the same one twice, is there on the frame on which the thing is done, and comes home slower than it went. His left shoulder is drawn a little after it; a third of a second later his head turns to it. That is laid over whatever he is doing: he is never held up, never locked, and his blows, his rolls and his steps are what they were to the frame. No word stands on the screen for it and none in the journal. Its blow is a wet slap, without a ribbon of light.
 
 ## 8. The other road: those he stood by
 

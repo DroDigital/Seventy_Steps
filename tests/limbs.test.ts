@@ -10,7 +10,7 @@ import { startMove } from '../src/systems/actions';
 import { createGame, stepGame } from '../src/systems/game';
 import type { GameEvents } from '../src/systems/gameEvents';
 import { lanternLit } from '../src/systems/lanternLight';
-import { meanOf, stir, stirHeard, stirIf, stirNow, stirringFrom } from '../src/systems/limbs';
+import { limbSystem, meanOf, stir, stirHeard, stirIf, stirNow, stirringFrom } from '../src/systems/limbs';
 import { setStage } from '../src/systems/outsideLever';
 import { createOverworld } from '../src/systems/overworld';
 import { setSanity } from '../src/systems/sanity';
@@ -18,7 +18,7 @@ import { setSanity } from '../src/systems/sanity';
 const HZ = 60;
 
 /** Him at a stage of the way with a foe that does nothing, `left` degrees to his left and so many metres off; no foe with `away` 0. */
-function scene(at: Stage, { away = 0, left = 90, id = 'deep_one', hp = 4000, seed = 5, hunts = true } = {}) {
+function scene(at: Stage, { away = 0, left = 90, id = 'deep_one', hp = 4000, seed = 5 } = {}) {
   const g = createGame({ bare: true, creature: id, luck: false, seed } as Parameters<typeof createGame>[0]);
   const c = g.ecs.c;
   const me = g.player.id;
@@ -36,7 +36,7 @@ function scene(at: Stage, { away = 0, left = 90, id = 'deep_one', hp = 4000, see
   else {
     const a = (left * Math.PI) / 180;
     put(foe, Math.sin(a) * away, Math.cos(a) * away, a + Math.PI);
-    Object.assign(c.brain.get(foe)!, { cooldown: 1e9, speed: 0, ...(hunts && { state: 'engage', target: me }) });
+    Object.assign(c.brain.get(foe)!, { cooldown: 1e9, speed: 0, state: 'engage', target: me });
     c.health.get(foe)!.hp = c.health.get(foe)!.max = hp;
   }
   const hits: GameEvents['Hit'][] = [];
@@ -56,12 +56,13 @@ function scene(at: Stage, { away = 0, left = 90, id = 'deep_one', hp = 4000, see
 
 /** Seconds of play at which one begins, over so many minutes of standing under the sky. */
 function begins(at: Stage, minutes: number, sane = 100, seed = 5): { when: number; kind: StirKind }[] {
-  const { g, step } = scene(at, { seed });
+  const { g } = scene(at, { seed });
   const out: { when: number; kind: StirKind }[] = [];
   let was: unknown = null;
   for (let i = 0; i < minutes * 60 * HZ; i++) {
     if (i % 600 === 0) setSanity(g, sane);
-    step();
+    g.frame++;
+    limbSystem(g); // (the rule alone: nothing else of the game has a say in it)
     const now = stirNow(g);
     if (now && now !== was) out.push({ when: i / HZ, kind: now.kind });
     was = now;
@@ -223,8 +224,14 @@ describe('the harmless rest', () => {
   });
 
   it('points at what has not seen him, and not at what has', () => {
-    expect(stirIf(scene(4, { away: 9, left: 170, hunts: false }).g, 'warn')).not.toBeNull();
-    expect(stirIf(scene(4, { away: 9, left: 10, hunts: false }).g, 'warn')).toBeNull();
+    const points = (left: number, state: 'idle' | 'engage'): boolean => {
+      const { g, foe } = scene(4, { away: 9, left });
+      g.ecs.c.brain.get(foe)!.state = state;
+      return stirIf(g, 'warn') !== null;
+    };
+    expect(points(170, 'idle')).toBe(true);
+    expect(points(170, 'engage')).toBe(false);
+    expect(points(10, 'idle'), 'what is before him he sees himself').toBe(false);
   });
 
   it('lets go when he walks off or does something else', () => {
