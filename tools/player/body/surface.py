@@ -20,14 +20,14 @@ from bindpose import ramp
 
 KIND = {k: i for i, k in enumerate(['coat', 'lining', 'belt', 'brass', 'scarf', 'felt', 'band', 'skin', 'hair', 'wool', 'boot', 'sole', 'lace', 'glove', 'neck', 'dark', 'tan', 'case', 'iron'])}
 # each cloth's colour (display sRGB), how much of the source's drawing it keeps, its sheen, the depth its grain is pressed to (metres). Of the colours only what he has no likeness of is
-# still seen (dressed.py: the glove, the lining, tan, case, brass, iron, and the wool of the trousers' seat), and those are the generator's own leathers' as they are on his picture
+# still seen (dressed.py: the glove, the lining, tan, case, brass, iron, and the wool of the trousers' seat); his belt and his buttons are mended to the same tan and brass (tools/people/mend.py)
 MATTER = {
-    'coat': ((0.272, 0.275, 0.266), 0.80, 0.35, 0.00042), 'lining': ((0.262, 0.074, 0.062), 0.0, 0.34, 0.0), 'belt': ((0.255, 0.162, 0.100), 0.7, 0.55, 0.0003),
-    'brass': ((0.455, 0.355, 0.200), 0.8, 1.0, 0.0), 'scarf': ((0.318, 0.126, 0.084), 0.6, 0.05, 0.0007),
+    'coat': ((0.272, 0.275, 0.266), 0.80, 0.35, 0.00042), 'lining': ((0.300, 0.088, 0.078), 0.0, 0.34, 0.0), 'belt': ((0.255, 0.162, 0.100), 0.7, 0.55, 0.0003),
+    'brass': ((0.640, 0.468, 0.205), 0.8, 1.0, 0.0), 'scarf': ((0.318, 0.126, 0.084), 0.6, 0.05, 0.0007),
     'felt': ((0.196, 0.164, 0.138), 0.7, 0.16, 0.0002), 'band': ((0.092, 0.066, 0.060), 0.7, 0.40, 0.0002), 'skin': ((0.560, 0.395, 0.315), 1.0, 0.30, 0.0),
     'hair': ((0.150, 0.110, 0.085), 0.9, 0.25, 0.0005), 'wool': ((0.112, 0.101, 0.080), 0.85, 0.08, 0.0005), 'boot': ((0.226, 0.148, 0.098), 0.8, 0.60, 0.0003),
-    'sole': ((0.120, 0.098, 0.082), 0.6, 0.25, 0.0), 'lace': ((0.430, 0.352, 0.245), 0.6, 0.12, 0.0), 'glove': ((0.290, 0.176, 0.124), 0.0, 0.46, 0.0), 'neck': ((0.300, 0.200, 0.158), 0.0, 0.12, 0.0), 'dark': ((0.070, 0.062, 0.058), 0.0, 0.05, 0.0),
-    'tan': ((0.310, 0.182, 0.108), 0.0, 0.50, 0.0), 'case': ((0.196, 0.112, 0.080), 0.0, 0.55, 0.0), 'iron': ((0.104, 0.106, 0.112), 0.0, 0.62, 0.0),
+    'sole': ((0.120, 0.098, 0.082), 0.6, 0.25, 0.0), 'lace': ((0.430, 0.352, 0.245), 0.6, 0.12, 0.0), 'glove': ((0.330, 0.200, 0.122), 0.0, 0.46, 0.0), 'neck': ((0.300, 0.200, 0.158), 0.0, 0.12, 0.0), 'dark': ((0.070, 0.062, 0.058), 0.0, 0.05, 0.0),
+    'tan': ((0.392, 0.226, 0.126), 0.0, 0.50, 0.0), 'case': ((0.262, 0.122, 0.080), 0.0, 0.55, 0.0), 'iron': ((0.112, 0.112, 0.114), 0.0, 0.62, 0.0),
 }
 GEAR = {'strap': 'tan', 'satchel': 'tan', 'holster': 'case', 'brass': 'brass', 'iron': 'iron'}  # what each of the gear's pieces is made of
 _LATTICE = np.random.default_rng(70).random((64, 64, 64))

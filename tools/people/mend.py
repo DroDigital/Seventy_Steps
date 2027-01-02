@@ -62,43 +62,112 @@ class Page:
         return (gaussian_filter(v, sigma) / w) if v.ndim == 2 else np.stack([gaussian_filter(v[..., c], sigma) / w for c in range(v.shape[-1])], -1)
 
 
-# The investigator's leathers, as their tint against their light (Oklab's a and b over its L): his belt has nearly the brown of the strap and the satchel he carries
-# (tools/player/body/surface.py), his boots the quieter one that is on their own fronts, a little stronger.
-TAN = np.array([0.096, 0.102])
+# The investigator's leathers, as their tint against their light (Oklab's a and b over its L): his belt is of one hide with the strap and the satchel he carries
+# (tools/player/body/surface.py `tan`), his boots the quieter one that is on their own fronts, a little stronger.
+TAN = np.array([0.110, 0.136])
 BOOT = np.array([0.056, 0.080])
 # His belt, all round him from the middle of his back (-pi) over his right side to it again: the height of its upper and its lower edge there, by his own height.
 BELT = np.array([[-3.142, 0.6325, 0.6093], [-2.44, 0.6350, 0.6112], [-1.75, 0.6361, 0.6121], [-1.05, 0.6343, 0.6110], [-0.38, 0.6313, 0.6082],
                  [0.40, 0.6290, 0.6069], [1.15, 0.6293, 0.6070], [1.95, 0.6300, 0.6075], [2.60, 0.6318, 0.6085], [3.142, 0.6325, 0.6093]])
-METAL = [(0.70, 1.02), (1.13, 1.38), (1.50, 1.85)]  # (from where to where its buckles and its keeper go)
-STUD = np.array([0.173, 0.6172])
+BELT_AT = 0.0236  # (how far forward of his middle the belt's middle is)
+# What of his is brass. The buckle and the keeper on the belt: from where to where round him, and the height of their lower and their upper edge. The flap beside them is a
+# pouch's, of its own dark leather. And his buttons, the stud of the belt among them: x and height of each, and how far it reaches either way.
+PLATES = np.array([[0.785, 1.016, 0.5890, 0.6310], [1.230, 1.403, 0.6030, 0.6297]])
+FLAP = np.array([1.575, 1.863, 0.5881, 0.6323])
+BUTTONS = np.array([[-0.0520, 0.7511, 0.0076, 0.0082], [0.0705, 0.7922, 0.0070, 0.0060], [-0.0246, 0.6714, 0.0085, 0.0089], [0.0466, 0.6729, 0.0084, 0.0092], [0.0114, 0.6169, 0.0049, 0.0055],
+                    [-0.0229, 0.6025, 0.0077, 0.0067], [0.0476, 0.6017, 0.0050, 0.0048], [-0.0228, 0.5697, 0.0083, 0.0086], [0.0431, 0.5693, 0.0071, 0.0075]])
+BRASS, GLEAM = np.array([0.042, 0.161]), (0.36, 0.80)  # (its tint, and how light it is where it shines least and where it shines most)
+# His scarf's red, as deep as it has always been in the game.
+SCARF = np.array([0.250, 0.165])
 
-
-# The grey of his coat and his trousers on the side the generator lit as it is, and the felt of his hat, a quiet brown as it has always been in the game: as above.
-WOOL = np.array([-0.002, 0.032])
+# The grey of his coat and his trousers, and the felt of his hat, a quiet brown, as both have always been in the game: as above. And how much of the pale and of the dark blots
+# a hand's breadth of his coat has is taken back toward what is about them.
+WOOL = np.array([-0.003, 0.020])
 FELT = np.array([0.024, 0.056])
+BLOTS = 0.50, 0.30
 
 
 def dressed(p):
-    """The investigator: one light over all his cloth, and his leathers."""
+    """The investigator: one light over all his cloth, his leathers, his brass, and the red of his scarf."""
     cloth(p)
     leathers(p)
+    brass(p)
+    scarf(p)
 
 
 def cloth(p):
-    """The investigator's hat, coat and trousers, each of one colour all round. The generator lit his left side blue: half his hat, a shoulder, a pocket and a flank of the
-    skirt had come navy, and the rest grey. Only the tint is changed: how light and how dark each thread is stays."""
+    """The investigator's hat, coat and trousers, each of one colour all round. The generator lit his left side blue and his right side yellow: half his hat, a shoulder, a
+    pocket and a flank of the skirt had come navy, and the rest the green of an olive. And it blotted his coat with pale and dark as no cloth is: that is calmed, the
+    weave, the seams and the folds left as they are."""
     of = p.body | p.on
     ok, y = lab(p.rgb[of]), p.at[of][:, 1]
     L = np.maximum(ok[:, :1], 0.05)
     tint = ok[:, 1:] / L
     grey = ramp(0.030, 0.014, tint[:, 0])  # (skin, hair, scarf, leather and glove are redder than any of it)
-    blue = ramp(WOOL[1], WOOL[1] - 0.014, tint[:, 1])  # (and brass is yellower)
+    yellow = ramp(0.085, 0.060, tint[:, 1])  # (and brass is yellower)
     belt = ramp(0.598, 0.602, y) * ramp(0.645, 0.641, y)  # (its steel may be as cold as it is)
     felt = ramp(0.902, 0.908, y) * ramp(0.075, 0.055, tint[:, 1])
     want = np.where((felt > 0)[:, None], FELT, WOOL) * L
-    share = grey * np.where(felt > 0, felt, blue * (1 - belt))
+    share = grey * np.where(felt > 0, felt, yellow * (1 - belt))
     ok[:, 1:] += (want - ok[:, 1:]) * share[:, None]
+    # the blots: what is broader than the weave and narrower than a side of him, and only among cloth
+    wool = np.zeros(p.on.shape, np.float32)
+    wool[of] = grey * yellow * (1 - belt) * ramp(0.905, 0.895, y)
+    light = np.zeros(p.on.shape, np.float32)
+    light[of] = np.log(L[:, 0])
+    least = np.maximum(wool, 1e-3)
+    about = lambda wide: p.even(light * least, wide) / np.maximum(p.even(least, wide), 1e-4)
+    blot = about(11) - about(60)
+    ok[:, 0] *= np.exp(-(np.where(blot > 0, *BLOTS) * blot * wool)[of])
     p.rgb[of] = shown(ok)
+
+
+def on_button(at, button):
+    """How far each of these places is on a button: 1 on it, 0 off it."""
+    x, y, wide, high = button
+    return ramp(1.06, 0.94, np.hypot((at[:, 0] - x) / wide, (at[:, 1] - y) / high))
+
+
+def on_plate(at, plate):
+    """The same for a plate on his belt, whose corners are round."""
+    x, z = at[:, 0], at[:, 2] - BELT_AT
+    a, b, low, high = plate
+    round_ = 0.0030  # (the corners)
+    off = np.column_stack([np.abs(np.arctan2(x, z) - (a + b) / 2) - (b - a) / 2, np.zeros(len(at))]) * np.hypot(x, z)[:, None]
+    off[:, 1] = np.abs(at[:, 1] - (low + high) / 2) - (high - low) / 2
+    out = np.linalg.norm(np.maximum(off + round_, 0), axis=1) + np.minimum((off + round_).max(1), 0) - round_
+    return ramp(0.0004, -0.0004, out)
+
+
+def brass(p):
+    """The investigator's buttons, the stud, the buckle and the keeper of his belt, of one brass. The generator made two of them gold, the others bone and pewter and the buckle
+    chrome. How light and dark they are stays, but that the dull ones are brought up to the bright."""
+    of = p.on & (p.at[..., 1] > 0.55) & (p.at[..., 1] < 0.81) & (p.at[..., 2] > 0.02)
+    at, ahead = p.at[of], p.way[of][:, 2] > -0.3
+    ok = lab(p.rgb[of])
+    for share in (*(on_button(at, button) * ahead for button in BUTTONS), *(on_plate(at, plate) for plate in PLATES)):
+        mine = share > 0
+        if not mine.any():
+            continue
+        front = at[mine, 2] > np.percentile(at[mine, 2], 90) - 0.02  # (not what lies behind it)
+        L, some = ok[mine, 0], (share[mine] > 0.9) & front
+        low, high = np.percentile(L[some], [12, 96])
+        L = np.clip(GLEAM[0] + (L - low) * (GLEAM[1] - GLEAM[0]) / max(high - low, 0.16), 0.6 * L, 0.92)
+        want = np.column_stack([L, np.minimum(L, 0.62 + 0.3 * (L - 0.62))[:, None] * BRASS])  # (where it gleams it is pale)
+        ok[mine] += (want - ok[mine]) * (share[mine] * front)[:, None]
+    p.rgb[of] = shown(ok)
+
+
+def scarf(p):
+    """The investigator's scarf, which the generator's light had bleached to the pink of a brick: red again, its folds and its weave as they are."""
+    of = p.on & (p.at[..., 1] > 0.69) & (p.at[..., 1] < 0.90) & (np.abs(p.at[..., 0]) < 0.075) & (p.at[..., 2] > -0.06)
+    ok, at = lab(p.rgb[of]), p.at[of]
+    L = np.maximum(ok[:, 0], 0.05)
+    red = ramp(0.105, 0.135, ok[:, 1] / L)
+    face = ramp(0.853, 0.861, at[:, 1]) * ramp(-0.015, 0.0, at[:, 2])  # (his chin is over it)
+    lighter = 1 - 0.14 * ramp(0.42, 0.62, L)
+    want = np.column_stack([L * lighter, (L * lighter)[:, None] * SCARF])
+    p.rgb[of] = shown(ok + (want - ok) * (red * (1 - face))[:, None])
 
 
 def leathers(p):
@@ -111,14 +180,14 @@ def leathers(p):
     # the belt: what is outermost at its height, between its edges
     of = p.on & (y > 0.600) & (y < 0.642) & (np.abs(p.at[..., 0]) < 0.16)
     at = p.at[of]
-    x, z = at[:, 0], at[:, 2] - np.median(at[:, 2])
+    x, z = at[:, 0], at[:, 2] - BELT_AT
     round_ = np.arctan2(x, z)
     out = (p.way[of][:, 0] * np.sin(round_) + p.way[of][:, 2] * np.cos(round_)) > -0.3
     upper, lower = (np.interp(round_, BELT[:, 0], BELT[:, k]) for k in (1, 2))
     share = ramp(0.0, 0.0012, upper - at[:, 1]) * ramp(0.0, 0.0012, at[:, 1] - lower) * out
-    for a, b in METAL:
-        share *= 1 - ramp(a - 0.02, a, round_) * ramp(b + 0.02, b, round_)
-    share *= ramp(0.0052, 0.0066, np.hypot((round_ - STUD[0]) * 0.11, at[:, 1] - STUD[1]))
+    for plate in (*PLATES, FLAP):
+        share *= 1 - on_plate(at, plate)
+    share *= 1 - on_button(at, BUTTONS[4])
     tinted(p, of, share, TAN, 1.28)
 
 
