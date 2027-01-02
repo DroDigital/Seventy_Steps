@@ -50,10 +50,10 @@ export const AIL_SWELL = 1.9;
 /** How quickly what is seen of each goes after what there is of it: the share of the way a second, coming and going. Nothing of it is ever seen to jump, neither at a blow nor at a dose of Reagent. */
 export const AIL_EASE: Readonly<Record<AfflictionId, { comes: number; goes: number }>> = {
   bleed: { comes: 12, goes: 0.9 }, // (a burst: the blood stays on a body a while)
-  poison: { comes: 5, goes: 2 },
-  burn: { comes: 7, goes: 2.6 },
-  frost: { comes: 5, goes: 2 },
-  delirium: { comes: 9, goes: 2.4 },
+  poison: { comes: 5, goes: 1.6 },
+  burn: { comes: 7, goes: 2 },
+  frost: { comes: 5, goes: 1.6 },
+  delirium: { comes: 9, goes: 1.8 },
 };
 
 /** What rises, falls and burns about a body in the hold of one. Rates are a second, for a body of a man's height. */

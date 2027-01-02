@@ -120,7 +120,7 @@ const AILS = `
 @property --runs{syntax:'<number>';inherits:true;initial-value:0}
 [data-hud] .gauges{display:flex;flex-direction:column;align-items:flex-start}
 [data-hud] .gauge{position:relative;display:flex;align-items:center;gap:0;height:30px;margin-top:5px;opacity:var(--seen,1);transition:opacity .4s ease,height .3s ease,margin .3s ease}
-[data-hud] .gauge[data-goes='1']{opacity:0;height:0;margin-top:0;transition-delay:var(--dry,0ms)}
+[data-hud] .gauge[data-goes='1']{opacity:0;height:0;margin-top:0;transition:opacity .24s ease var(--dry,0ms),height .28s ease calc(var(--dry,0ms) + .22s),margin .28s ease calc(var(--dry,0ms) + .22s)}
 [data-hud] .gauge .medal{transition:box-shadow .3s;position:relative;z-index:1;flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 36%,#1e1a24,#07060b 78%);box-shadow:0 0 0 1px rgba(10,7,10,.9),0 0 0 2.2px rgba(150,122,72,.95),0 0 0 3.2px rgba(8,6,8,.85),0 2px 6px rgba(0,0,0,.8)}
 [data-hud] .gauge .sign{transition:color .3s;font-size:20px;line-height:30px;text-align:center;color:var(--dull);text-shadow:0 0 2px #000}
 [data-hud] .gauge .run{position:relative;height:9px;margin-left:-2px;border-radius:0 2px 2px 0;${TRACK}}

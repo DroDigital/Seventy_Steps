@@ -44,7 +44,7 @@ const NAMED: Keyframe[] = [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opaci
 const NAME_MS = 2600; // how long its name stands by it as it takes hold
 const LONG = 190; // pixels: an ordinary gauge, its whole length
 const DRAINS = 750; // milliseconds one that is emptied at a stroke takes to run dry (ui/hudCss.ts has the same)...
-const FADES = 400; // ...and to fade
+const FADES = 520; // ...and to fade, and those under it to close up
 const FAINT = { from: 0.35, by: 0.3 } as const; // how much of it is to be seen with next to nothing in it, and how full it must be to be seen whole
 
 export interface AilRow {
@@ -60,6 +60,7 @@ interface Slot {
   readonly root: HTMLElement;
   set(s: Omit<AilState, 'kind'>): void;
   takes?(): void;
+  leaves?(): void;
 }
 
 /**
@@ -94,6 +95,7 @@ export function passing(slot: Slot): (s: Omit<AilState, 'kind'> | undefined, kno
       write(slot.root, '--dry', dry ? '0ms' : `${DRAINS}ms`);
       slot.set({ fill: 0, left: 0, holds: last.holds });
       flag(slot.root, 'goes', true);
+      slot.leaves?.();
     }
     return now < until ? true : gone();
   };
@@ -142,6 +144,7 @@ export interface Gauge {
   /** `fill` and `left` of 0..1, `holds` times an ordinary gauge. */
   set(s: Omit<AilState, 'kind'>): void;
   takes(): void;
+  leaves(): void;
 }
 
 export function createGauge(parent: HTMLElement, { sign, colour, name, named = false }: { sign: SignName; colour: string; name: Key; named?: boolean }): Gauge {
@@ -157,6 +160,7 @@ export function createGauge(parent: HTMLElement, { sign, colour, name, named = f
   const words = classed('what', root);
   flag(words, 'always', named);
   let [filled, lasts] = [0, 0]; // what was last shown
+  let said: Animation | undefined; // its name, as it is shown beside it
   return {
     root,
     set({ fill: full, left, holds }) {
@@ -177,7 +181,13 @@ export function createGauge(parent: HTMLElement, { sign, colour, name, named = f
     takes() {
       pop(medal);
       run.animate?.(FLASH, { duration: 520, easing: 'ease-out' });
-      if (!named) words.animate?.(NAMED, { duration: NAME_MS, easing: 'linear' });
+      if (!named) said = words.animate?.(NAMED, { duration: NAME_MS, easing: 'linear' });
+    },
+    leaves() { // (the name goes first: what runs out of the gauge has hold of nobody any more)
+      if (said?.playState !== 'running') return;
+      const was = getComputedStyle(words).opacity;
+      said.cancel();
+      words.animate([{ opacity: was }, { opacity: 0 }], { duration: 250, easing: 'ease-out' });
     },
   };
 }
