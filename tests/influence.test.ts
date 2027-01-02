@@ -311,6 +311,22 @@ describe('the three nights on which he walks in his sleep', () => {
     expect(woke).toEqual([2]); // (once)
   });
 
+  it('he does nothing while it is dark, and goes as soon as there is anything to be seen', () => {
+    setStage(g, 2);
+    const s = sign('arkham_streets');
+    put(s.rest);
+    rest(g, s.id);
+    g.player.kneeling = null;
+    influenceSystem(g);
+    const at = { ...me().pos };
+    for (const id of [...g.ecs.c.brain.keys()]) if (id !== g.player.id) g.ecs.despawn(id);
+    const walks = { ...emptyInput(), moveY: 1 };
+    for (let i = 0; i < WALKS.dark * 60 - 2; i++) stepGame(g, walks);
+    expect(distXZ(me().pos, at)).toBeLessThan(0.2);
+    for (let i = 0; i < 60; i++) stepGame(g, walks);
+    expect(distXZ(me().pos, at)).toBeGreaterThan(0.5);
+  });
+
   it('is never after a death, nor when he travels from the sign', () => {
     setStage(g, 2);
     const s = sign('arkham_streets');
