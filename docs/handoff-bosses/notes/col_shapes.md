@@ -33,3 +33,4 @@
 - tidied model in hurt_bake/fit_try/hurtShapes test: dagon bare 0, air .16, sunk 0. Baking all (bake2.sh f, g -> bf.log, bg.log). After: measure s1.jsonl anew (rm first), fill SHORT/HELD, docs, tests, bands, pictures, cost, commits.
 - zkauba_eldritch lost its clock (poses before its unmasking are empty): `held` skips put-away poses; rebake it (and any with 700% rounds) after f and g.
 - all baked but cthulhu (bf) and azathoth (bg), zann+haunter being rebaked (bh). Table: python3 shapes/table.py [--md]. Worst left: shub stagger .44, shunned .45 (mould on the floor), shoggoth .37, martins .21, bokrug idle sunk 8.6%. Nothing committed yet.
+- 07:3x azathoth baked (429 caps), cthulhu rebaking (bi.log); bands before running: bands.sh tree0 b0 (b0_<id>.txt); then bands.sh /home/user/ss_col b1. dev server of tree0 on 5391 (pid in shapes/v0.pid): stop at the end.
