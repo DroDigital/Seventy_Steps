@@ -697,6 +697,25 @@ describe('the breath', () => {
     HEART.need = 0;
   });
 
+  it('but not in the last of the silence before the thing in the night sky: his next breath is its scene\'s, and he holds it (2027-01-02, data/claimSound.ts)', () => {
+    const r = rig('mountains', 'snow');
+    const now = { stage: 'hush' as const, t: 0, lasts: 12, from: 0, runs: 0, stops: -1, place: null, turning: 0, away: -1, late: false };
+    r.g.overworld!.claiming = now;
+    const at: number[] = [];
+    for (let i = 0; i < 120; i++) {
+      const was = keys(r, 'body:exhale');
+      r.tick(0.1, 0);
+      now.t += 0.1;
+      if (now.t > now.lasts - 1.3) now.stops = now.lasts - 1.3;
+      if (keys(r, 'body:exhale') > was) at.push(now.t);
+    }
+    expect(at.length).toBeGreaterThan(0);
+    expect(Math.max(...at)).toBeLessThan(now.lasts - 2);
+    r.g.overworld!.claiming = undefined;
+    r.tick(12, 0);
+    expect(keys(r, 'body:exhale')).toBeGreaterThan(at.length);
+  });
+
   it('in the cold of the Mountains at night there is a slow exhale; in the Beyond, or in daylight, none', () => {
     const night = rig('mountains', 'snow');
     night.setTime(216); // the middle of the night's first hours: dark

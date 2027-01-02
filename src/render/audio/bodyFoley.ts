@@ -70,11 +70,17 @@ export function createBodyFoley(g: Game, recipe: Recipe, sampler: Pick<Sampler, 
     if (followed(g.mind.band, stress) && !fighting(g) && rand() < p) phantom(f.ground, between(BODY.phantom.delay, rand()), lifted);
   }
 
-  /** The breath: what the body does of itself, never in a scene, a rest or a talk. */
+  /** In the last of the silence before the thing in the night sky (systems/claim.ts). */
+  const holds = (): boolean => {
+    const now = g.overworld?.claiming;
+    return now?.stage === 'hush' && (now.stops >= 0 || (now.t > now.lasts - BODY.holds && now.t < now.lasts));
+  };
+
+  /** The breath: what the body does of itself, never in a scene, a rest or a talk, nor just before he holds it. */
   function breathe(seconds: number, dt: number): void {
     const me = g.ecs.c.transform.get(g.player.id)?.pos;
     const stamina = g.ecs.c.stamina.get(g.player.id);
-    if (!me || g.cutscene || g.player.kneeling || g.player.listening !== null || g.player.mount.active || g.ecs.c.dead.has(g.player.id)) return;
+    if (!me || g.cutscene || holds() || g.player.kneeling || g.player.listening !== null || g.player.mount.active || g.ecs.c.dead.has(g.player.id)) return;
     const share = stamina ? stamina.value / Math.max(1, stamina.max) : 1;
     if (share < BODY.panting.from && !gasped) {
       soft('body:gasp', BREATH.gasp, FOOT_GAIN.breath);

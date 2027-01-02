@@ -119,5 +119,6 @@ export const BODY = {
   nearDeath: 0.3, // HEART.need from which the breath turns ragged
   coldFrom: 0.45, // the cold an exhale is heard in
   coldEvery: [3.8, 6.2] as const,
+  holds: 2.6, // seconds before the thing in the night sky is seen from which he breathes no more of himself: his next breath is its scene's (data/claimSound.ts `BREATHES`), and he holds it
   phantom: { fractured: 0.12, unmoored: 0.28, delay: [0.45, 0.85] as const, stopAfter: 4, stopChance: 0.25, stopDelay: 0.8, pan: 0.75, pitch: 0.88, lowpass: 900 },
 } as const;

@@ -5,6 +5,9 @@
  * way off, every so often, a call rolls across the dream, louder the nearer, so the horror is known before it
  * is seen. Nothing of it when the fight is engaged (its score takes over), when the boss is slain, or in
  * the arena test. Read-only on the simulation.
+ *
+ * 2027-01-02: and none of them calls while the crickets draw in about him, nor in the silence after it, nor for a good while when it is over (docs/OUTSIDENESS.md 4.3): whatever vast thing was heard
+ * then would be taken for the one he has seen, which had no voice but its singing.
  */
 
 import type { Entity } from '../../core/ecs';
@@ -13,6 +16,7 @@ import { ZONES } from '../../data/tuning';
 import { engagedFights } from '../../systems/bossFight';
 import type { Game } from '../../systems/components';
 import { parted } from '../../systems/endings';
+import { CLAIM_QUIET } from '../claimQuiet';
 import { DREAD_AIR } from '../shock';
 import type { AudioEngine } from './engine';
 
@@ -30,6 +34,9 @@ export const callReach = (height: number): number => 140 + height * 7;
 
 /** Seconds to its next call at `distance` metres of its `reach`: sooner the nearer. */
 export const callEvery = (distance: number, reach: number): number => 30 + 60 * Math.min(1, distance / reach);
+
+/** Seconds after the last of the silence about the thing in the night sky in which none of them is heard: the smaller things of the night have called long before. */
+export const AFTER_SILENCE = 45;
 
 /** What calls across the dream, by the horror's height: a low bellow for one of a house's size, the whale-song of the deep for the vast. */
 export const callOf = (height: number): { set: SampleSetId; pitch: number } => (height >= 25 ? { set: 'whale', pitch: 0.65 } : height >= ZONES.height ? { set: 'bellow', pitch: 0.7 } : { set: 'roar', pitch: 0.7 });
@@ -53,7 +60,7 @@ export function createDread(e: AudioEngine, g: Game, far: (set: SampleSetId, gai
         if (b.height >= 8) hush = Math.max(hush, hushOf(Math.hypot(f.arena.x - me.x, f.arena.z - me.z) - f.arena.radius, hushReach(b.height)));
         const reach = callReach(b.height);
         if (b.height < ZONES.height || d > reach) continue;
-        const due = next.get(id) ?? seconds + callEvery(d, reach) * Math.random();
+        const due = Math.max(next.get(id) ?? seconds + callEvery(d, reach) * Math.random(), CLAIM_QUIET.calls < 1 ? seconds + AFTER_SILENCE : 0);
         if (seconds < due) {
           next.set(id, due);
           continue;
