@@ -237,10 +237,11 @@ export function claphamLee(f: Figure): PersonAct {
     const shoulders = twistWay.step(clamp(wrapAngle(look - legs.yaw) * 0.16, -0.14, 0.22) + heeds * clamp(own, -0.4, 0.4) * ramp(seen, 0.7, 1.6) + (sits ? 0.03 * w(6, 0.2) : 0), dt);
     const roll = rollWay.step(heavy * (0.075 - 0.03 * lifted) + 0.05 * hold(cuff, 0.3, 3.8, 0.6) * at, dt);
     const lean = leanWay.step(-0.035 * lifted + 0.05 * hold(cuff, 0.5, 3.6, 0.6) * at + (sleeps ? 0.2 : n === LETTER ? 0.1 : n === KNEES ? 0.07 : EMPTY.includes(n) ? 0.06 : 0), dt);
+    const goesAlong = reachWay.step(reaches, dt);
     f.torso.rotation.set(
       0.45 * lc[0] + lean + 0.34 * going - 0.016 * breath * (sleeps ? 2 : 1) - (sits ? 0 : 0.02),
-      shoulders + 0.4 * lc[1],
-      roll + reachWay.step(reaches, dt) * -0.07 + 0.5 * lc[2] + 0.008 * w(3, 0.3),
+      shoulders - 0.06 * goesAlong + 0.4 * lc[1],
+      roll - 0.1 * goesAlong + 0.5 * lc[2] + 0.008 * w(3, 0.3),
       'YXZ',
     );
     tread.stand(f, m.ground);
@@ -270,7 +271,7 @@ export function claphamLee(f: Figure): PersonAct {
       const p = V(-0.415, 0.8, 0.09);
       p.lerp(V(0.03, 0.97, 0.37), fore.change);
       p.lerp(V(0.0, 1.37, 0.35), fore.low);
-      p.lerp(V(-0.37, 0.89, 0.24), fore.cuff);
+      p.lerp(V(-0.395, 0.89, 0.27), fore.cuff);
       if (foe !== null) p.lerp(V(-0.1, 1.08, 0.38), 0.8);
       p.lerp(V(-0.14 + 0.4 * Math.sin(aside), 1.03 + nods - 0.02 * ramp(line, 2, 7), 0.3 + 0.17 * Math.cos(aside)), ease(talk) * (1 - 0.15 * hold(line, 4, 12, 1.5)));
       const wanted = from(caseX.step(p.x, dt), caseY.step(p.y, dt) + b, caseZ.step(p.z, dt));
@@ -306,7 +307,7 @@ export function claphamLee(f: Figure): PersonAct {
       // His cuff: taken between finger and thumb, drawn down, drawn down again, and let be.
       const tug = at * (hold(cuff, 1.5, 2.1, 0.22, 0.2) + hold(cuff, 2.3, 2.95, 0.25, 0.3));
       const atCuff = at * hold(cuff, 0.45, 3.7, 0.75, 0.75);
-      goes(L, atCuff, { at: R.at.clone().add(dir(0.05 + 0.05 * detour(atCuff), 0.1 - 0.03 * tug, 0.05 + 0.21 * detour(atCuff))), fingers: dir(-0.9, -0.2 - 0.2 * tug, 0.15), thumb: dir(0.1, 0.35, 0.95), elbow: dir(0.55, -0.55, 0.3) });
+      goes(L, atCuff, { at: R.at.clone().add(dir(0.05 + 0.05 * detour(atCuff), 0.1 - 0.03 * tug, 0.05 + 0.33 * detour(atCuff))), fingers: dir(-0.9, -0.2 - 0.2 * tug, 0.15), thumb: dir(0.1, 0.35, 0.95), elbow: dir(0.6, -0.85, 0.12) });
       curlL = mix(curlL, mix(-1.1, -0.2, clamp(3 * tug)), atCuff);
 
       // Spoken with: what a face would say, the free hand says.
@@ -371,7 +372,7 @@ export function claphamLee(f: Figure): PersonAct {
       const u = finds.t;
       const now = finds.r;
       const at2 = finds.at;
-      const gone = at2 * hold(u, now.at, now.until, 0.8, 0.9);
+      const gone = at2 * hold(u, now.at, now.until, 1, 1.1);
       reaches = n === KNEES ? (now.what === 'dent' ? 1 : -1) * at2 * hold(u, now.at - 0.25, now.until - 0.2, 0.8, 0.9) : 0;
       const s = (seed: number, size: number): number => size * w(seed, 1.1);
       const shifts = at2 * hold(u, now.at + 0.55, now.until + 0.5, 1.1, 1.2); // the other hand, which lets it, comes along a little behind

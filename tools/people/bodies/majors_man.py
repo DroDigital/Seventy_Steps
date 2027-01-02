@@ -41,7 +41,7 @@ def laid(kit, rig, takes):
         coat = ~arm & (h < 1.0) & ((h > 0.43) | ((h > 0.345) & (round_ > 0.84)))
         # where the one goes over into the other, in the dark of the coat, both are drawn in from its wall: a point that hangs half on a knee is never of what one sees
         far = np.hypot(u / 0.292, (v - 0.022) / 0.222)
-        dark = (~arm & (round_ < 0.87)) * (kit.ramp(0.3, 0.345, h) * kit.ramp(0.56, 0.47, h))
+        dark = (~arm & (round_ < 0.87)) * (kit.ramp(0.3, 0.345, h) * kit.ramp(0.7, 0.6, h))
         near = 1 - dark * (1 - np.minimum(1, 0.69 / np.maximum(far, 1e-6)))
         out[:, 0] *= near
         out[:, 2] = 0.022 + (out[:, 2] - 0.022) * near
