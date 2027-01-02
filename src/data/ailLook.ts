@@ -59,7 +59,7 @@ export const AIL_FX = {
   burn: { flames: 9, tall: [0.22, 0.46], most: 2.4, before: [0.3, 0.75], surge: [0.9, 0.3], sparks: 9, smoke: 5, light: 0.55, halo: 0.8,
     // On a creature that is a model it burns on the skin itself: how many places of a man's height and at the most, metres tall (`most` times that on a great body), seconds each lasts before the fire is
     // elsewhere, within how many they catch, and between which shares of its height.
-    skin: { each: [9, 26], tall: [0.26, 0.48], most: 2.6, lasts: [0.7, 1.5], within: 0.35, low: 0.12, high: 0.96 } }, // `tall`: a flame against the body's height; `most`: metres; `before`: how far before it every other one stands, metres for a man's height, and how tall, of its own; `surge`: how much taller they all go up as it catches, and for how many seconds
+    skin: { each: [12, 30], tall: [0.28, 0.52], most: 2.6, lasts: [0.7, 1.5], within: 0.35, low: 0.12, high: 0.96 } }, // `tall`: a flame against the body's height; `most`: metres; `before`: how far before it every other one stands, metres for a man's height, and how tall, of its own; `surge`: how much taller they all go up as it catches, and for how many seconds
   frost: { mist: 6, flakes: 4, breath: 2.3 }, // `breath`: seconds between two
   delirium: { motes: 7, eyes: 3 },
   bite: { weak: 9, turned: 5 },
