@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { BREATH, FAR_READ, MODEL_RIM, PICTURE_LIGHT, PRISM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
+import { BREATH, FAR_READ, MODEL_RIM, PICTURE_GLEAM, PICTURE_LIGHT, PRISM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf, type BloodKind } from '../../data/gore';
 import type { Matter } from '../../data/impact';
@@ -156,7 +156,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     if (sheet && !ribbons) {
       m.defines = { ...m.defines, SKIN_SHEET: '' };
       m.uniforms.uGrain = { value: new THREE.Vector2(...sheet.grain) };
-      m.uniforms.uSpriteVivid = { value: new THREE.Vector2(...PICTURE_LIGHT.vivid) };
+      m.uniforms.uSpriteVivid = { value: new THREE.Vector2(PICTURE_LIGHT.vivid[0], PICTURE_GLEAM[model.id] ?? PICTURE_LIGHT.vivid[1]) };
     }
     m.uniforms.uBones.value = bones;
     m.uniforms.uModelRim.value = skin === 'eldritch' ? MODEL_RIM[model.id] ?? 1 : 0;

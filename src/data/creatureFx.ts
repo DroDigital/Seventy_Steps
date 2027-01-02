@@ -117,6 +117,26 @@ export const PICTURE_TONE_SHARE = 0.2;
  * they are): not at all, for a faint tint the generator put into a grey fur came out cobalt.
  */
 export const PICTURE_LIGHT = { vivid: [1.1, 0.24] as readonly [colour: number, light: number], shoulder: 0.66, lift: 1 };
+
+/**
+ * By model: how much more light its high lights take, where `PICTURE_LIGHT` leaves them duller than they were (2027-01-02). These are the palest bodies:
+ * their pictures are near white already, so nothing is left to lift in them, and by lantern the shoulder kept their brightest places one step of the
+ * game's palette under the old page's (a face "bleached to a marble-like whiteness" came out a pale grey).
+ */
+export const PICTURE_GLEAM: Readonly<Record<string, number>> = {
+  charles_le_sorcier: 0.5,
+  ...(__DEMO__ ? {} : { // (none of these in the demo)
+    pickman: 0.5,
+    innsmouth_hybrid: 0.5,
+    moon_beast: 0.45,
+    nug: 0.45,
+    gyaa_yothn: 0.5,
+    ghast: 0.45,
+    bokrug: 0.45,
+    shub_niggurath: 0.4,
+    flying_polyp_boss: 0.45,
+  }),
+};
 export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : {
   dunwich_horror: 0.1, // (none in the demo, which has no Horror; 0.3 until 2026-12-24: so near a pure grey, the lift a dull body is given made its faint rings and its half face vivid)
   albino_penguin: 0.22, // bone-white albino plumage: stays pale grey-white under the moon instead of turning bright blue (2026-12-16, Phase 13a)
