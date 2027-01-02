@@ -2,13 +2,23 @@
 import { describe, expect, it } from 'vitest';
 import { PUDDLE } from '../src/data/rainTuning';
 import { MATERIAL } from '../src/data/fxTuning';
+import { REGION_LAYOUTS } from '../src/data/regionFeatures';
+import { REGIONS, type RegionDef } from '../src/data/regions';
+import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
+import { CLIFF_HOLDS, HOLDS, type Holds } from '../src/data/underfoot';
 import { groundCover } from '../src/render/groundCover';
+import { CLIFF_FACE, laidFace, landFaceOf, pairOf, patchFaceOf, roadFaceOf, strandFace } from '../src/render/groundFaces';
 import { WORLD_FRAG } from '../src/render/shaders/world';
+import type { TextureKind } from '../src/render/textures';
 import { createWorldGame } from '../src/systems/game';
 import { chunkContent } from '../src/world/chunks';
-import { groundAt, type GroundKind } from '../src/world/groundKind';
-import { basinAt, holdOf, puddleLevel, puddleUnder, uprightAt } from '../src/world/puddles';
+import { coastOf } from '../src/world/coast';
+import { drawnAt, groundAt, type GroundKind } from '../src/world/groundKind';
+import { worldLayout } from '../src/world/placements';
+import { basinAt, holdAt, holdOf, puddleLevel, puddleUnder, soakedAt, uprightAt } from '../src/world/puddles';
 import { cellHash } from '../src/world/shaderNoise';
+import { inDungeon } from '../src/world/terrain';
+import { chunkOf, realmAt, regionRect } from '../src/world/worldMap';
 
 /** The share of a field of places that lies under one sheet of water, and under any. */
 function shares(wet: number, hold: number, up = 1): { sheet: number; any: number } {
@@ -64,7 +74,7 @@ describe('where the rain stands', () => {
     expect(found.length).toBeGreaterThan(5);
     for (const { x, z } of found) {
       const y = g.world.ground(x, z);
-      expect(holdOf(groundAt(g, x, y, z))).toBeGreaterThan(0);
+      expect(holdAt(g, x, y, z)).toBeGreaterThan(0);
       expect(uprightAt((a, b) => g.world.ground(a, b), x, z)).toBeGreaterThanOrEqual(PUDDLE.steep[0]);
       expect(basinAt(x, z)).toBeGreaterThan(PUDDLE.from - PUDDLE.wet);
       if (!Object.keys(MATERIAL.soak).length) expect(puddleUnder(g, x, y, z, 0)).toBe(0);
@@ -79,6 +89,87 @@ describe('where the rain stands', () => {
     expect(new Set(all).size).toBeGreaterThan(3990);
     expect(cellHash(-4, 9, 2)).toBe(cellHash(-4, 9, 2));
     expect(cellHash(-4, 9, 2)).not.toBe(cellHash(-4, 9, 3));
+  });
+});
+
+/** How much of it the shader is told a ground holds (`uReliefSlot`, its last). */
+const poolOf = (face: TextureKind): number => (SURFACE_RELIEF.kinds as Record<string, { pool?: number }>)[face]?.pool ?? 0;
+/** What each of a realm's grounds is drawn with. */
+function facesOf(r: Pick<RegionDef, 'id' | 'biome'>): Partial<Record<keyof Holds, TextureKind>> {
+  const [first, second] = pairOf(patchFaceOf(r));
+  const road = REGION_LAYOUTS[r.id]?.road;
+  return { land: landFaceOf(r), ...(first && { first }), ...(second && { second }), ...(road && { road: roadFaceOf(r.id, road) }), strand: strandFace(r.id, coastOf(r.id).beach) };
+}
+
+describe('the puddle that is stepped in', () => { // (2027-01-02: it was asked of a ground's name; the boot splashed on dry setts, and was not heard in the pools of Innsmouth's shells)
+  const g = createWorldGame();
+
+  it('is the one that is drawn: each of a realm\'s grounds holds what the ground that is drawn there holds', () => {
+    for (const r of REGIONS) {
+      expect(HOLDS[r.id], r.id).toBeDefined();
+      const row = HOLDS[r.id]!;
+      const faces = facesOf(r);
+      for (const face of ['land', 'first', 'second', 'strand'] as const) expect(row[face], `${r.id}: ${face}, drawn with ${faces[face]}`).toBe(faces[face] && poolOf(faces[face]!));
+      if (faces.road) expect(row.road ?? holdOf(REGION_LAYOUTS[r.id]!.road === 'snow' ? 'snow' : 'road'), `${r.id}: its roads, drawn with ${faces.road}`).toBe(poolOf(faces.road));
+      else expect(row.road, r.id).toBeUndefined();
+    }
+    expect(CLIFF_HOLDS).toBe(poolOf(CLIFF_FACE));
+  });
+
+  it('and so does the edge of the demo\'s land', () => { // (which the whole game has not: data/regions.ts EDGE. Its ground is its own and the same in both)
+    for (const id of Object.keys(HOLDS).filter((k) => !REGIONS.some((r) => r.id === k))) {
+      const r = { id, biome: { texture: 'grass' } } as RegionDef;
+      const [first, second] = pairOf(patchFaceOf(r));
+      const row = HOLDS[id]!;
+      expect([row.land, row.first, row.second, row.strand], id).toEqual([landFaceOf(r), first, second, strandFace(id, 'mud')].map((k) => k && poolOf(k)));
+      expect(row.road ?? holdOf('road'), id).toBe(poolOf(roadFaceOf(id, 'cobble')));
+    }
+  });
+
+  it.each(REGIONS.map((r) => r.id).filter((id) => id !== 'slumber_stairs'))('%s: and every place of the land answers by it, whatever a foot calls the ground', (id) => {
+    const r = REGIONS.find((q) => q.id === id)!;
+    const faces = facesOf(r);
+    const rect = regionRect(r);
+    const met = new Map<string, number>();
+    const ask = (x: number, z: number): void => {
+      const y = g.world.ground(x, z);
+      const { kind, of, laid } = drawnAt(g, x, y, z);
+      if (kind === 'water') return expect(holdAt(g, x, y, z)).toBe(0);
+      if (laid) return expect(holdAt(g, x, y, z), `${laid} at ${x}, ${z}`).toBe(poolOf(laidFace(laid as TextureKind)));
+      if (!of) return;
+      const f = facesOf(REGIONS.find((q) => q.id === of.realm)!);
+      if (of.realm === id) met.set(of.face, (met.get(of.face) ?? 0) + 1);
+      expect(holdAt(g, x, y, z), `${of.realm} ${of.face} at ${x}, ${z}`).toBe(poolOf(of.face === 'cliff' ? CLIFF_FACE : f[of.face]!));
+    };
+    for (let x = rect.x0 - 60; x < rect.x1 + 60; x += 13.7) for (let z = rect.z0 - 60; z < rect.z1 + 60; z += 13.7) ask(x, z);
+    for (let cx = chunkOf(rect.x0); cx < chunkOf(rect.x1); cx++) for (let cz = chunkOf(rect.z0); cz < chunkOf(rect.z1); cz++) for (const s of chunkContent(cx, cz).roads) ask((s.a.x + s.b.x) / 2, (s.a.z + s.b.z) / 2);
+    for (const face of Object.keys(faces)) expect(met.get(face) ?? 0, `${face} is met`).toBeGreaterThan(0);
+  });
+
+  it('a court\'s floor holds as the land where a road crosses it, for there it is drawn as no more than a colour of it', () => {
+    let crossed = 0;
+    for (const a of worldLayout().arenas) {
+      if (!a.ground || !chunkContent(chunkOf(a.x), chunkOf(a.z)).roads.length) continue;
+      for (let k = 0; k < 24; k++) {
+        const [x, z] = [a.x + Math.cos(k) * 0.3 * k, a.z + Math.sin(k) * 0.3 * k];
+        const y = g.world.ground(x, z);
+        const { kind, of, laid } = drawnAt(g, x, y, z);
+        if (kind === 'water' || !chunkContent(chunkOf(x), chunkOf(z)).roads.length || inDungeon(x, z)) continue;
+        expect(laid, a.bosses[0]).not.toBe(a.ground.texture);
+        if (of && of.face !== 'road') crossed++;
+      }
+    }
+    expect(crossed).toBeGreaterThan(20);
+  });
+
+  it('stands with no rain where the land is never dry, and in no room under it', () => {
+    const rect = regionRect(REGIONS.find((r) => r.id === 'rlyeh')!);
+    let deep = 0;
+    for (let x = rect.x0 + 20; x < rect.x1; x += 7.3) for (let z = rect.z0 + 20; z < rect.z1; z += 7.3) if (puddleUnder(g, x, g.world.ground(x, z), z, 0) > 0.9) deep++;
+    expect(deep).toBeGreaterThan(10);
+    const rooms = worldLayout().dungeons.flatMap(({ layout }) => layout.rooms).filter((r) => realmAt(r.x, r.z)?.id === 'rlyeh');
+    expect(rooms.length).toBeGreaterThan(0);
+    for (const r of rooms) expect(soakedAt(r.x, r.z, 0)).toBe(0);
   });
 });
 
