@@ -1,10 +1,11 @@
 /**
- * The silence about the thing in the night sky, as it is heard and seen (data/claimHush.ts has its course; docs/OUTSIDENESS.md 4.3): how much there is now of the insects, of the wind, of his
- * lamp's hiss and of everything else, for whoever plays them (audio/ambience.ts, leafBed.ts, lanternVoice.ts, atm/voices.ts, gameAudio.ts) or shows them (weather.ts: the grass and the leaves
- * stand still). Told once a frame, before all of these. Render only.
+ * The silence about the thing in the night sky, as it is heard and seen (data/claimHush.ts has its course; docs/OUTSIDENESS.md 4.3, 4.6): how much there is now of the insects, of the wind, of
+ * his lamp's hiss and of everything else, for whoever plays them (audio/ambience.ts, leafBed.ts, lanternVoice.ts, atm/voices.ts, gameAudio.ts) or shows them (weather.ts: the grass and the
+ * leaves stand still). The whole of it on its own night, and a part of it whenever it sings in a later one. Told once a frame, before all of these. Render only.
  */
 
-import { QUIET_BREAKS, QUIET_OVER, quietAt, secondsOf, type Quiet } from '../data/claimHush';
+import { QUIET_BREAKS, QUIET_OVER, QUIET_PARTS, quietAt, secondsOf, type Quiet } from '../data/claimHush';
+import { lastWordOf } from '../systems/claimSung';
 import type { Game } from '../systems/components';
 
 /** 1, each of them, on every other night. */
@@ -17,10 +18,13 @@ export interface ClaimQuiet {
 
 export function createClaimQuiet(g: Game): ClaimQuiet {
   const kept: Quiet = { ...CLAIM_QUIET }; // what there was of each when it was last there: it does not go again before it comes
-  let was = -Infinity; // the world's seconds then...
-  let at = QUIET_OVER; // ...and the scene's
-  const keep = (time: number, scene: number): void => {
-    [was, at] = [time, scene];
+  const before: Quiet = { ...CLAIM_QUIET }; // and when a song began: there is no more of it then
+  let sung: object | null = null; // the song this is the silence of
+  let was = -Infinity; // the world's seconds when something was last there...
+  let back: keyof typeof QUIET_OVER = 'scene'; // ...how the night comes back from it...
+  let at: number = QUIET_OVER.scene; // ...and how far it was in that
+  const keep = (time: number, how: keyof typeof QUIET_OVER, seconds: number): void => {
+    [was, back, at] = [time, how, seconds];
     Object.assign(kept, CLAIM_QUIET);
   };
   return {
@@ -29,13 +33,23 @@ export function createClaimQuiet(g: Game): ClaimQuiet {
       if (now) {
         const scene = secondsOf(now.t, now.away);
         quietAt(now.stage, now.stage === 'hush' ? now.t : scene, CLAIM_QUIET);
-        return keep(time, now.stage === 'hush' ? QUIET_BREAKS : scene);
+        return keep(time, 'scene', now.stage === 'hush' ? QUIET_BREAKS : scene);
       }
-      if (at >= QUIET_OVER) return;
-      const scene = time >= was ? at + time - was : QUIET_OVER; // (another game has been loaded: as on every other night)
-      quietAt('scene', scene, CLAIM_QUIET);
-      if (scene >= QUIET_OVER) return keep(time, scene);
-      for (const k of Object.keys(kept) as (keyof Quiet)[]) CLAIM_QUIET[k] = Math.max(CLAIM_QUIET[k], kept[k]);
+      const song = g.overworld?.singing;
+      if (song && song.drowned === null) {
+        if (song !== sung) {
+          sung = song;
+          Object.assign(before, CLAIM_QUIET);
+        }
+        quietAt('song', song.t, CLAIM_QUIET);
+        for (const k of QUIET_PARTS) CLAIM_QUIET[k] = Math.min(CLAIM_QUIET[k], before[k]);
+        return keep(time, song.t >= lastWordOf(song.what) ? 'sung' : 'cut', 0);
+      }
+      if (at >= QUIET_OVER[back]) return;
+      const seconds = time >= was ? at + time - was : QUIET_OVER[back]; // (another game has been loaded: as on every other night)
+      quietAt(back, seconds, CLAIM_QUIET);
+      if (seconds >= QUIET_OVER[back]) return keep(time, back, seconds);
+      for (const k of QUIET_PARTS) CLAIM_QUIET[k] = Math.max(CLAIM_QUIET[k], kept[k]);
     },
   };
 }

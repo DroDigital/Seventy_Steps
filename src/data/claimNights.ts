@@ -24,14 +24,17 @@ export const CLAIM_REST = {
   wide: 28, // degrees to each side, when it has come near
 } as const;
 
+/** Seconds from the moment the crickets stop to the one in which its recording begins: so long it takes to look up. */
+export const SUNG_AFTER = 2;
 /** What it sings when it comes near: when its first line begins (seconds), how long a beat is, and how long all of it takes (the recordings: data/claimSound.ts `CLAIM_PIECES`). */
 export const CLAIM_AGAIN = {
-  seal: { sings: 0.5, beat: 0.4, lines: [TUNE.first, TUNE.second], seconds: 13.7 }, // a couplet
-  step: { sings: 0.5, beat: 0.5, lines: [TUNE.first], seconds: 10.1 }, // the first line alone
+  seal: { sings: SUNG_AFTER + 0.5, beat: 0.4, lines: [TUNE.first, TUNE.second], seconds: SUNG_AFTER + 13.7 }, // a couplet
+  step: { sings: SUNG_AFTER + 0.5, beat: 0.5, lines: [TUNE.first], seconds: SUNG_AFTER + 10.1 }, // the first line alone
 } as const;
 export type ClaimAgain = keyof typeof CLAIM_AGAIN;
 
-const NOTES_OF = Object.fromEntries(
+/** Every note of it: when, how long, how high. */
+export const NOTES_OF = Object.fromEntries(
   Object.entries(CLAIM_AGAIN).map(([name, { sings, beat, lines }]) => {
     let at: number = sings;
     return [name, lines.flatMap((tune) => tune.map((overtone, i) => {

@@ -46,6 +46,7 @@ export interface LentLook {
   texel?: (tall: number) => number; // a texel of the art it is drawn in, metres (a 320th of its height)
   fog?: { value: number }; // its own share of the world's fog
   night?: readonly [sky: number, moon: number]; // how many times over it takes the night's sky and its moon, being beyond any lantern (render/nightRead.ts)
+  coarse?: number; // how many times farther off it is taken to be for how finely it is drawn (1): of a hundred of them, each is small in the picture long before it is far
   shade?: number; // the share of the place's own light it takes, where it is up in the dark of a vault: what is left is lit by lamps and the lantern, as the stones about it are
 }
 
@@ -97,7 +98,7 @@ export function createLentKind(scene: THREE.Scene, model: CreatureModel, capacit
       }
     },
     put(body, at, seen, dt, t) {
-      const far = Math.hypot(at.x - from.x, at.y - from.y, at.z - from.z) / Math.max(0.25, MODELS.detail) / at.scale;
+      const far = Math.hypot(at.x - from.x, at.y - from.y, at.z - from.z) / Math.max(0.25, MODELS.detail) / at.scale * (look.coarse ?? 1);
       const row = batch.put(far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2);
       if (row < 0) return;
       const o = row * batch.stride;

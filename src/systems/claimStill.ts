@@ -19,8 +19,8 @@ const gone = new WeakMap<Game, number>(); // the frame from which on all is as i
 /** It has gone: nothing is said for a little longer. */
 export const goesStill = (g: Game): void => void gone.set(g, g.frame + AFTER * SIM.hz);
 
-/** Whether nothing is to be said, found or overheard now, because the thing in the night sky comes, is there, or has only just gone. */
-export const speechless = (g: Game): boolean => !!g.overworld?.claiming || g.frame < (gone.get(g) ?? 0);
+/** Whether nothing is to be said, found or overheard now, because the thing in the night sky comes, is there, or has only just gone; or because it sings (claimSung.ts), and nobody makes a noise against it. */
+export const speechless = (g: Game): boolean => !!g.overworld?.claiming || g.overworld?.singing?.drowned === null || g.frame < (gone.get(g) ?? 0);
 
 /** The yaw a body has now of itself, or null while nothing is coming. */
 export function gazeOf(g: Game, id: Entity, yaw: number): number | null {

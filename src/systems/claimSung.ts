@@ -13,6 +13,7 @@ import { SIM } from '../data/tuning';
 import { inDungeon } from '../world/terrain';
 import { coveredAt } from '../world/openings';
 import { NIGHT_LANDS } from './claimLands';
+import { speechless } from './claimStill';
 import type { Game } from './components';
 import { claimed, outsideStage } from './outsideness';
 import { sealsBroken } from './sealCount';
@@ -45,6 +46,9 @@ const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0,
 
 /** When the second line of a couplet begins, and when its last word is out (seconds). Whoever makes a noise makes it between the two. */
 export const SECOND_LINE: readonly [number, number] = [CLAIM_AGAIN.seal.sings + 12 * CLAIM_AGAIN.seal.beat, CLAIM_AGAIN.seal.sings + 24 * CLAIM_AGAIN.seal.beat];
+
+/** ...and of either: once that is out it has been heard, whatever comes then. */
+export const lastWordOf = (what: ClaimAgain): number => (what === 'seal' ? SECOND_LINE[1] : CLAIM_AGAIN.step.sings + 12 * CLAIM_AGAIN.step.beat);
 
 /** What is to be sung next, or null: a step's line first, then the couplets in their order. */
 export function nextSong(g: Game): { what: ClaimAgain; n: number } | null {
@@ -84,8 +88,7 @@ export function songSystem(g: Game): void {
   const now = ow.singing;
   if (now) {
     now.t += 1 / SIM.hz;
-    const over = now.what === 'step' ? CLAIM_AGAIN.step.sings + 12 * CLAIM_AGAIN.step.beat : SECOND_LINE[1];
-    if (now.drowned === null && now.t < over && !openSky(g)) {
+    if (now.drowned === null && now.t < lastWordOf(now.what) && !openSky(g)) {
       g.events.emit('SungCut', { by: null });
       return end(g, now, null, false);
     }
@@ -93,7 +96,7 @@ export function songSystem(g: Game): void {
     return;
   }
   const w = watchOf(g);
-  w.since += 1 / SIM.hz;
+  w.since = speechless(g) ? 0 : w.since + 1 / SIM.hz; // (after the night itself nothing is said, and nothing sung, for as long as between two songs)
   if (g.frame % SUNG_WHEN.looks !== 0) return;
   w.calm = openSky(g) ? w.calm + SUNG_WHEN.looks / SIM.hz : 0;
   if (w.calm < SUNG_WHEN.calm || w.since < SUNG_WHEN.apart) return;
@@ -112,7 +115,7 @@ function sing(g: Game, next: { what: ClaimAgain; n: number }): void {
  */
 export function hushSong(g: Game, by: string): boolean {
   const now = g.overworld?.singing;
-  if (!now || now.drowned !== null || now.t >= (now.what === 'seal' ? SECOND_LINE[1] : CLAIM_AGAIN.step.seconds)) return false;
+  if (!now || now.drowned !== null || now.t >= lastWordOf(now.what)) return false;
   now.drowned = by;
   g.events.emit('SungCut', { by });
   return true;

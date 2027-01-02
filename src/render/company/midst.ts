@@ -34,6 +34,7 @@ import { Walker } from './walker';
 const RINGS: readonly (readonly [r: number, n: number])[] = [[1.25, 7], [1.95, 12], [2.7, 17], [3.5, 21], [4.4, 26]];
 const MOST = 96;
 const COATS = Object.keys(CAT_COATS) as CatCoat[];
+const COARSE = 6; // whole within two metres of the lens, at a tenth of its faces past five: eighty-seven of them, each drawn whole into the picture and every shadow, were fourteen million triangles
 const BREAST = 0.36; // metres over the ground the small one sits at
 const GONE = [17, 25] as const; // metres from him over which the night takes one that is walking off
 
@@ -81,7 +82,7 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
       const small = coat === 'small';
       const fur = small ? bandless(coated(cat, KITTEN_COAT, 'company'), KITTEN_COAT.colour) : coated(cat, CAT_COATS[coat], coat);
       const model = grownBody(fur, lifeModel('cat_company')!, KITTEN[4], `midst:${coat}`);
-      k = { lent: createLentKind(scene, model, small ? 1 : Math.ceil(MOST / COATS.length) + 2, { tone: { key: `company:${small ? 'black4' : coat}`, share: LIFE_MODELS.cat!.tone, vivid: LIFE_VIVID } }), neck: neckOf(model) };
+      k = { lent: createLentKind(scene, model, small ? 1 : Math.ceil(MOST / COATS.length) + 2, { tone: { key: `company:${small ? 'black4' : coat}`, share: LIFE_MODELS.cat!.tone, vivid: LIFE_VIVID }, coarse: small ? 1 : COARSE }), neck: neckOf(model) };
       kinds.set(coat, k);
     }
     return k;
@@ -250,7 +251,7 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
       if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1) continue;
       const open = clamp((t - c.opens) / 0.16) * (Math.sin(t * 1.3 + c.w.body.seed * 50) > 0.985 ? 0.1 : 1);
       const scale = 300 / far; // pixels to a metre, near enough, of the coarse picture
-      eyes.push({ x: at.x / 2 + 0.5, y: 0.5 - at.y / 2, apart: 0.07 * scale * c.w.build.size * Math.max(0.35, turned), size: Math.min(3, 0.014 * scale), bright: open * clamp(turned * 1.6 + 0.1) * Math.min(1, black * 1.5) * (c.ring < 0 ? 1 : 0.82) });
+      eyes.push({ x: at.x / 2 + 0.5, y: 0.5 - at.y / 2, apart: 0.07 * scale * c.w.build.size * Math.max(0.35, turned), size: Math.min(4, 0.022 * scale) * (c.ring < 0 ? 1.5 : 1), bright: open * clamp(turned * 1.9 + 0.3) * Math.min(1, black * 1.5) * (c.ring < 0 ? 1 : 0.82) });
     }
     dark.show(black, eyes);
   };

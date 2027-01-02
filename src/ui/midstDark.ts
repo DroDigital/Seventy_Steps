@@ -9,6 +9,7 @@ import { PICTURE_LAYER } from './uiScale';
 export interface Eyes { x: number; y: number; apart: number; size: number; bright: number }
 
 const [W, H] = [640, 360];
+const HALO = [[4.2, 0.05], [2.7, 0.09], [1.6, 0.2]] as const; // how far about an eye its light is seen, of the eye's own size, and how much of it
 
 export interface MidstDark {
   /** `black`: how much of the picture is dark, 0..1. */
@@ -39,11 +40,16 @@ export function createMidstDark(): MidstDark {
         if (bright <= 0.02) continue;
         const r = Math.max(1, Math.round(size));
         for (const s of [-1, 1]) {
-          const [px, py] = [Math.round(ex * W + (s * Math.max(2, apart)) / 2), Math.round(ey * H)];
-          x.fillStyle = `rgba(150,214,92,${(0.2 * bright).toFixed(3)})`;
-          x.fillRect(px - r, py - r, r * 3, r * 3);
-          x.fillStyle = `rgba(190,246,122,${bright.toFixed(3)})`;
+          const [px, py] = [Math.round(ex * W + (s * Math.max(r + 1, apart)) / 2), Math.round(ey * H)];
+          for (const [w, a] of HALO) { // (in steps, as the picture's own lights fall off)
+            x.fillStyle = `rgba(120,190,70,${(a * bright).toFixed(3)})`;
+            x.beginPath();
+            x.arc(px + r / 2, py + r / 2, r * w, 0, Math.PI * 2);
+            x.fill();
+          }
+          x.fillStyle = `rgba(206,250,132,${bright.toFixed(3)})`;
           x.fillRect(px, py, r, r);
+          if (r > 2) x.clearRect(px + Math.floor(r / 2), py, 1, r); // (near, there is a slit in it)
         }
       }
     },
