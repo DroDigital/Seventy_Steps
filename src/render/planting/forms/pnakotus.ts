@@ -15,17 +15,20 @@ import { bearing, plus, rolled, unit, v, type Make, type Sprout } from '../sprou
 import { turned, type Ring } from '../turned';
 import { between, UP } from './handy';
 
-const [DARK, NEEDLE, STRAW] = [hex('#33291b'), hex('#978a63'), hex('#e6daaf')];
+const [DARK, NEEDLE, STRAW] = [hex('#2f2618'), hex('#85784f'), hex('#d2c391')];
 const [EARTH, HAY, FLAX] = [hex('#4f3a22'), hex('#a88c55'), hex('#dfca92')];
 const [SHADE, SILVER, FROST] = [hex('#3c3d36'), hex('#8f9486'), hex('#d3d7c8')];
 const [BONE, CREAM] = [hex('#d8c9ac'), hex('#f6eedb')];
 const [CHAR, SOOT, ASH] = [hex('#16110f'), hex('#33281f'), hex('#7d6e5e')];
-const [CLAY, STONE, PALE] = [hex('#553a29'), hex('#96785a'), hex('#d2b68e')];
+const [CLAY, STONE, PALE] = [hex('#57381f'), hex('#a58157'), hex('#dfbb84')];
 const [VARNISH, RUST] = [hex('#40251c'), hex('#8e4b2b')];
 const [BLOOD, RED] = [hex('#76150f'), hex('#c43320')];
 const [PITH, WAN, WHITE] = [hex('#6f6650'), hex('#beb594'), hex('#f2ecd8')];
 
 const TURN = Math.PI * 2;
+
+/** The grass-tree's: greyer and greener than what grows at its foot. */
+const [REED, REEDTIP] = [hex('#6f6e50'), hex('#b9b28a')];
 
 const SIZES = {
   needles: [256, 256], mat: [256, 256], hummock: [256, 128], hummocks: [512, 128], straw: [256, 256], saltspray: [256, 256], saltbush: [256, 256], paper: [256, 256], papers: [256, 256], head: [128, 128],
@@ -205,14 +208,14 @@ function paint(b: Brush): void {
   const rush = b.pen('rush');
   for (let k = 0; k < 13; k++) {
     const s = ((k * 5) % 13) / 12 * 2 - 1;
-    rush.stroke(bow([32 + s * 8, -3], [32 + s * 25, 256 * between(r, 0.8, 0.99)], -s * 0.03, 6), tapered(2.5, 0.8), spine(DARK, hex('#8c8560'), STRAW, 0.66 + 0.4 * (k / 13)));
+    rush.stroke(bow([32 + s * 8, -3], [32 + s * 25, 256 * between(r, 0.8, 0.99)], -s * 0.03, 6), tapered(2.5, 0.8), spine(DARK, REED, REEDTIP, 0.66 + 0.42 * (k / 13)));
   }
   const burst = b.pen('burst'); // the crown from the side, out of its middle every way
   for (let k = 0; k < 230; k++) {
     const way = (r() * 2 - 1) * 2.5;
     const long = between(r, 84, 124);
     const at: Point = [128, 122];
-    burst.stroke(bow(at, [at[0] + Math.sin(way) * long, at[1] + Math.cos(way) * long - 10 * Math.abs(way)], way * 0.045, 6), tapered(1.9, 0.9), spine(DARK, Math.abs(way) > 1.9 ? HAY : hex('#8c8560'), STRAW, 0.5 + 0.56 * (k / 230)));
+    burst.stroke(bow(at, [at[0] + Math.sin(way) * long, at[1] + Math.cos(way) * long - 10 * Math.abs(way)], way * 0.045, 6), tapered(1.9, 0.9), spine(DARK, Math.abs(way) > 1.9 ? HAY : REED, REEDTIP, 0.5 + 0.58 * (k / 230)));
   }
   b.pen('spear').stroke([[32, -4], [32, 250]], (t) => (t < 0.45 ? 9 + 8 * ramp(0.34, 0.45, t) : 17 * (1 - 0.85 * ramp(0.86, 1, t))), (t, s) => {
     const seed = t > 0.42 ? 0.7 + 0.5 * Math.abs(Math.sin(t * 190 + s * 5)) : 1;
@@ -223,7 +226,7 @@ function paint(b: Brush): void {
   for (let k = 0; k < 130; k++) {
     const way = (r() * 2 - 1) * 2.6;
     const long = between(r, 44, 62);
-    far.stroke(bow([63, 84], [63 + Math.sin(way) * long, 84 + Math.cos(way) * long - 6 * Math.abs(way)], way * 0.05, 5), tapered(1.5, 0.8), spine(DARK, Math.abs(way) > 1.9 ? HAY : hex('#8c8560'), STRAW, 0.56 + 0.5 * (k / 130)));
+    far.stroke(bow([63, 84], [63 + Math.sin(way) * long, 84 + Math.cos(way) * long - 6 * Math.abs(way)], way * 0.05, 5), tapered(1.5, 0.8), spine(DARK, Math.abs(way) > 1.9 ? HAY : REED, REEDTIP, 0.56 + 0.52 * (k / 130)));
   }
   far.stroke([[64, 96], [67, 250]], (t) => (t < 0.4 ? 1.6 : 4.2 * (1 - 0.7 * ramp(0.85, 1, t))), (t, s) => lit(t < 0.4 ? HAY : mixed(SOOT, hex('#8a6c4a'), 0.5), 1.05 - 0.2 * s));
   tressOn(b.pen('tress'), r, 46, 1);
@@ -415,11 +418,11 @@ const grasstree: Form = {
       for (const turn of [0.4, 1.9]) b.card(v(0, -0.03, 0), turn, 1, 0.03, 0.36, 'grasstrees', 1, { ...STIFF, light: [0.72, 1.04] });
       return;
     }
-    const post = between(r, 0.26, 0.42);
+    const post = between(r, 0.34, 0.52);
     const lean = plus(v(0, 0, 0), bearing(r() * 6), between(r, 0.02, 0.09));
     const top = plus(v(0, post, 0), lean);
     b.tube([v(0, -0.04, 0), plus(v(0, post * 0.5, 0), lean, 0.3), top], tapered(0.072, 0.06), level ? 4 : 7, 'char', { ...STILL, light: [0.7, 1.05], v: [0, post * 2] });
-    const crown = between(r, 0.3, 0.38);
+    const crown = between(r, 0.25, 0.32);
     for (let k = 0; k < (level ? 4 : 9); k++) {
       const yaw = k * 2.4;
       b.strip([plus(top, UP, 0.02), plus(plus(top, bearing(yaw), 0.1), UP, -0.02), plus(plus(top, bearing(yaw), 0.15), UP, -post * between(r, 0.5, 0.86))], () => (level ? 0.11 : 0.07), bearing(yaw + 1.57), 'skirt', { flex: 0.2, light: [0.62, 0.92] });
