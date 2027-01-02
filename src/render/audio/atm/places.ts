@@ -6,6 +6,7 @@
  * (render/audio/hallAnswer.ts), and a horror's place answering as the fight closes, and as the horror falls. Read-only on the simulation.
  */
 
+import { CLAIM_QUIET } from '../../claimQuiet';
 import { birdStill } from '../../company/birds';
 import type { V3 } from '../../../core/geom';
 import { FURNISHING, ITEM_STIRS, type Stir } from '../../../data/placeFurnishing';

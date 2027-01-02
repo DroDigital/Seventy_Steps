@@ -93,10 +93,10 @@ const MAKES: Readonly<Partial<Record<Moment, () => void>>> = {
     for (const t of worldLayout().tomes) g.overworld!.read.add(t.name);
     pretend(g, 'page_closed', 2);
   },
-  note_written: () => g.events.emit('QuestChanged', { id: 'blackwood_road', stage: 0, done: false }),
+  note_written: () => g.events.emit('QuestChanged', { id: 'blackwood_road', title: '', stage: 0, done: false }),
   question_left: () => {
     pretend(g, 'question_left', 3);
-    g.events.emit('Talked', { npc: 'peaslee' });
+    g.events.emit('Talked', { npc: 'peaslee', name: '', title: '', lines: [] });
     watch(0.5);
   },
   stood_by_three: () => pretend(g, 'stood_by_three', MOMENT.stood.from + 10),
@@ -155,7 +155,7 @@ const MAKES: Readonly<Partial<Record<Moment, () => void>>> = {
     before('herrero', 9);
   },
   after_asked: () => {
-    g.events.emit('QuestChanged', { id: 'cold_room', stage: 0, done: false });
+    g.events.emit('QuestChanged', { id: 'cold_room', title: '', stage: 0, done: false });
     before('herrero', 30);
   },
 };

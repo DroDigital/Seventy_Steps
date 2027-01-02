@@ -536,6 +536,7 @@ describe('a step that is asked for', () => {
     take(g, 'peaslee', 'not_yet');
     expect(outsideStage(g)).toBe(2);
     expect(openQuestion(g, 'peaslee')!.id).toBe('small_talk');
+    g.events.emit('Travelled', { via: 'sign', to: 'hub_quad', name: '' }); // (another night: no step is asked for twice at one meeting)
     askAgain(g, 'peaslee');
     expect(openQuestion(g, 'peaslee')!.id).toBe('oath');
     take(g, 'peaslee', 'sign');

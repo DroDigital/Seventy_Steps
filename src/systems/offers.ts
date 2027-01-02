@@ -116,7 +116,7 @@ export function offered(g: Game): Offer[] {
     ...landsFallen(g).filter((land) => courtesyOpen(g, land)).map((land) => deed('courtesy', courtesyDeed(land))),
     ...(HIS_WORK.errands ? HIS_ERRANDS : []).map((id) => deed('errand', id)),
     ...doors.map((s) => deed('errand', chalkDeed(s.id), s.id)),
-    ...stones.map((id) => deed('stone', id)),
+    ...(HIS_WORK.stones ? stones : []).map((id) => deed('stone', id)),
     ...answers(g),
     ...layings(g),
   ];
