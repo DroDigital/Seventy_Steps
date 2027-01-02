@@ -61,10 +61,10 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float ash = smoothstep(front - 0.10, front + 0.08, patchy);
     float beat = ailNoise(vec3(q.x * 2.2, q.y * 2.2 - uTime * 1.9, q.z * 2.2 + uTime * 0.6));
     float coal = smoothstep(front - 0.02, front + 0.05, patchy) * (1.0 - smoothstep(front + 0.06, front + 0.24, patchy));
-    float hot = coal * smoothstep(0.46, 0.80, fine * 0.72 + beat * 0.42);
+    float hot = coal * smoothstep(0.60, 0.90, fine * 0.70 + beat * 0.46);
     col = mix(col, col * vec3(0.70, 0.50, 0.38), a.z * 0.85);
     col *= 1.0 - 0.82 * ash * a.z;
-    col += vec3(0.30, 0.050, 0.008) * coal * (0.35 + 0.9 * beat) * a.z;
+    col += vec3(0.24, 0.038, 0.006) * coal * (0.25 + 0.9 * beat) * a.z;
     col += mix(vec3(0.62, 0.13, 0.015), vec3(1.0, 0.52, 0.15), hot * hot) * hot * a.z;
     col += vec3(0.85, 0.26, 0.05) * ash * step(0.93, ailCell(floor(q * 17.0) + floor(uTime * 2.0 + beat * 4.0))) * beat * a.z * 0.9; // (sparks in the char)
     col += vec3(0.62, 0.20, 0.04) * pow(edge, 2.5) * a.z * (0.55 + 0.45 * beat); // (the light of what burns about it)

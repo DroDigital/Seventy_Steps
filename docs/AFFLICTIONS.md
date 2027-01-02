@@ -77,7 +77,7 @@ nothing, so skill is the first answer to all five. Each has its own gauge, so th
   bleeds the gauge fills anew, bright, over the dark of what is left of the wound. What only a horror lays on him (its gaze, stone) has the same gauge. Beside an enemy's line of life, a horror's name and a
   companion's instruments: the sign alone, filling from its foot, with a line under it. What answers an affliction is said as a notice the first three times.
 - **On the bodies.** Drops that fall and lie, a green sweat, flames, rime and breath, a shiver of the outline (`render/ailShown.ts`, `render/ailFx.ts`, `data/ailLook.ts`). On a creature that is a model the
-  fire stands on the skin itself, in nine to twenty-six places by its size, more of them high than low: each catches, burns for a second or so and dies down, and another has caught elsewhere
+  fire stands on the skin itself, in nine to thirty places by its size, more of them high than low: each catches, burns for a second or so and dies down, and another has caught elsewhere
   (`AIL_FX.burn.skin`, the places of `models/modelPlaces.ts`, as petrol's light has them). What burned chars in patches, and glows in the char as coals do (`shaders/ailed.ts`).
 
 **Your own fire** (2027-01-02, the author: "of course the new searing lantern oil and the throwing oil should inflict burn gauge fill-up to enemies as well, but stepping into your own thrown oil puddle will also does the same

@@ -105,7 +105,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     const near = { x: p.x + Math.cos(a) * out, y: p.y + up, z: p.z + Math.sin(a) * out };
     const patch = points.skin(id, near, { x: p.x + Math.cos(a) * (out + h), y: near.y + h * 0.5, z: p.z + Math.sin(a) * (out + h) });
     if (!patch) return undefined;
-    const tall = rand(B.tall[0], B.tall[1]) * Math.min(B.most, Math.max(0.75, Math.sqrt(h / 1.8)));
+    const tall = rand(B.tall[0], B.tall[1]) * Math.min(B.most, Math.max(0.75, (h / 1.8) ** 0.8));
     return { patch, lick: points.beside(id, patch, tall * 0.45) ?? patch, from, lasts: rand(B.lasts[0], B.lasts[1]), tall, own: Math.random() };
   }
 
