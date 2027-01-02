@@ -212,6 +212,25 @@ describe('the store of the sheets', () => {
     expect(asked, 'each picture once').toHaveLength(faces.length);
   });
 
+  it('has the picture of the one a page is about before those of its list', async () => {
+    const store = new SheetStore(card(), SHEETS.menus);
+    const [list, shown] = [[body('face0'), body('face1'), body('face2')], body('shown')];
+    const live = (): THREE.Texture | null => {
+      store.first = true;
+      const sheet = store.take(shown, 'base');
+      store.first = false;
+      return sheet;
+    };
+    for (const face of list) store.take(face, 'base');
+    expect([live(), asked], 'two of the list’s are being made, and it waits for neither').toEqual([null, ['face0', 'face1', 'shown']]);
+    for (let frame = 0; frame < 100 && !live(); frame++) await pass(0.016);
+    expect(live()?.name).toBe('creatures:shown:base:sheet');
+    store.outline = true; // (only looked at: none is asked for)
+    expect(list.map((face) => store.take(face, 'base'))).toEqual([null, null, null]);
+    await pass(1); // (theirs are finished too: `making` counts those of every store)
+    expect(SHEETS.making).toBe(0);
+  });
+
   it('begins anew when the graphics card has been lost, also in the midst of handing one over', async () => {
     const store = new SheetStore(card(), SHEETS.game);
     store.take(body('whole'), 'base');

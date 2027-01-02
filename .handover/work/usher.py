@@ -19,6 +19,8 @@ try:
                 if on and 'T' in stat: os.kill(pid, signal.SIGCONT); stopped.discard(pid)
                 elif not on and idle and 'T' not in stat:  # (between two tries: never with a lock in its hand)
                     os.kill(pid, signal.SIGSTOP); stopped.add(pid)
+                    kids = subprocess.run(['ps', '--ppid', str(pid), '-o', 'args='], capture_output=True, text=True).stdout
+                    if 'sleep' not in kids: os.kill(pid, signal.SIGCONT); stopped.discard(pid)  # (it had gone on in between: it may have a lock in its hand)
             except ProcessLookupError: pass
         time.sleep(3)
 finally:

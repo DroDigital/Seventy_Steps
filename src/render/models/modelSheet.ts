@@ -57,7 +57,6 @@ interface Kept {
   texels: number;
   worn: number; // when a body in it was last drawn, or it became whole
   fresh: boolean; // whole, and not worn yet
-  first: boolean; // the one on show wears it: it goes before what is only in a list
   copies: Copy[];
   glow: THREE.DataTexture | null;
   stands: 'fetched' | 'handed' | 'whole' | 'none'; // being fetched, being handed over, whole, or not to be had
@@ -126,8 +125,9 @@ export class SheetStore {
   due = Infinity;
   /** While a body is drawn for its outline alone, in which nothing of a picture is seen: none is asked for. */
   outline = false;
-  /** While the one body a page is about is drawn: its sheet is begun however many are being made, and handed over before theirs. */
+  /** While the one body a page is about is drawn: its sheet need not wait for those of a list, and is handed over before them. */
   first = false;
+  private show = ''; // (whose it is)
   private readonly kept = new Map<string, Kept>();
   private readonly settling: (() => void)[] = [];
   private readonly nexts: (() => void)[] = [];
@@ -179,8 +179,9 @@ export class SheetStore {
     const now = performance.now();
     let k = this.kept.get(key);
     const again = k?.stands === 'none' && now >= k.again;
-    if ((!k || again) && (this.first || this.begun < this.room.atOnce)) this.kept.set(key, (k = this.begin(model, skin, k?.tries)));
-    if (k) [k.worn, k.first] = [now, k.first || this.first];
+    if (this.first) this.show = key;
+    if ((!k || again) && this.begun < this.room.atOnce + Number(this.first)) this.kept.set(key, (k = this.begin(model, skin, k?.tries)));
+    if (k) k.worn = now;
     return k;
   }
 
@@ -218,7 +219,7 @@ export class SheetStore {
       glow.needsUpdate = true;
     }
     const kept: Kept = {
-      target: null, name: keyOf(model, skin), size: sheet.size, ground: groundOf(model, skin), texels: sheet.size[0] * sheet.size[1], worn: 0, fresh: false, first: false, copies: [], glow,
+      target: null, name: keyOf(model, skin), size: sheet.size, ground: groundOf(model, skin), texels: sheet.size[0] * sheet.size[1], worn: 0, fresh: false, copies: [], glow,
       stands: 'fetched', tries: tries + 1, again: Infinity,
     };
     SHEETS.making++;
@@ -271,7 +272,7 @@ export class SheetStore {
     const { renderer } = this;
     const [was, face, level] = [renderer.getRenderTarget(), renderer.getActiveCubeFace(), renderer.getActiveMipmapLevel()];
     let left = this.veiled ? Infinity : SHEETS.share;
-    for (const k of [...this.kept.values()].sort((a, b) => Number(b.first) - Number(a.first))) {
+    for (const k of [...this.kept].sort((a, b) => Number(b[0] === this.show) - Number(a[0] === this.show)).map(([, k]) => k)) {
       if (k.stands !== 'handed') continue;
       if (!k.target) this.clear();
       const target = (k.target ??= this.made(k));
