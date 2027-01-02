@@ -5,7 +5,7 @@ import { mistNoise } from './mistNoise';
 import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
 import { LANTERN_TRUE } from '../data/lanternLook';
-import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
+import { FOG_RIM, LANTERN_SHAFT, SHAFT } from '../data/mistLight';
 import { brightnessGamma, FOG, FX, HDR, LIGHT, LIGHTING } from '../data/tuning';
 import type { FxParams } from './fx';
 import { gazeGrain, gazeRound } from './gazeRound';
@@ -47,6 +47,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uFogAir: { value: new THREE.Vector4(0, 1, 0, 0) },
     uMoonDir: { value: new THREE.Vector3(...LIGHT.nightMoonDir).normalize() }, // the sky's moon (sky.ts)
     uFogColor: { value: new THREE.Vector3() },
+    uFogRim: { value: new THREE.Vector3(...FOG_RIM) },
     uFogDrift: { value: new THREE.Vector3() },
     uFlameCavern: { value: new THREE.Vector3() },
     uFogGlow: { value: FOG.glow },

@@ -28,5 +28,7 @@ export function claimLook(land: Look, looks: readonly number[]): Look {
 }
 
 const toward = (a: Vec3, b: Vec3, k: number): Vec3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-/** ...and the colour of its mist. */
+/** ...and the colour of its mist... */
 export const claimMist = (mist: Vec3, looks: readonly number[]): Vec3 => led(mist, looks, (look) => look.mist, toward);
+/** ...and of the light in it on the side of whatever shines through it: the moon's as a rule (`FOG_RIM`), and while it is there, its own. */
+export const claimRim = (rim: Vec3, looks: readonly number[]): Vec3 => led(rim, looks, (look) => look.moonColor, toward);

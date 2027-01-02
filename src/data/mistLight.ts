@@ -5,6 +5,9 @@
  * (volumetricFog.ts, shaders/fog.ts), and (round 116) the lantern's own shafts (shaders/fogLantern.ts). Every number of them is here.
  */
 
+/** What the moon adds to the mist on its own side of the sky: a cold white (the mist's own colour is its land's: data/fogs.ts). */
+export const FOG_RIM: readonly [number, number, number] = [0.72, 0.82, 1];
+
 /** The moon's shafts: the mist's light is dimmed where the moon does not reach it (the shadows of trunks, roofs and stones carry into the air), and a little lifted where it does. */
 export const SHAFT = {
   steps: 16, // taps along each pixel's ray, their start dithered as the mist's is

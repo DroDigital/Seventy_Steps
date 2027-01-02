@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import { getRegion } from '../data/regions';
-import { LIVING } from '../data/mistLight';
+import { FOG_RIM, LIVING } from '../data/mistLight';
 import { strewn } from '../world/planFill';
 import { ARENA_MISTS } from '../data/arenaMists';
 import { dungeonFogOf, FOGS, THRESHOLD, type FogDef } from '../data/fogs';
@@ -19,7 +19,7 @@ import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { BANKS, FORMATION, NO_BANKS, type BankDef } from '../data/fogBanks';
 import { createArrival } from './arrival';
-import { CLAIM_NOW, claimMist } from './claimLook';
+import { CLAIM_NOW, claimMist, claimRim } from './claimLook';
 import { coverLevel, formationAt, type BankField } from './fogBankField';
 import { lookOf } from '../data/looks';
 import { FOG, SKY, SLUMBER } from '../data/tuning';
@@ -172,15 +172,18 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       u.uFogGlow.value = FOG.glow / gain ** SLUMBER.mist.lamps;
       const rise = descentRise(f.descent); // (round 120: the stairs' mist rises and evens out as it thickens, most of it in the first third)
       const [higher, evener] = [SLUMBER.mist.height * rise, 1 - SLUMBER.mist.patchy * rise];
-      u.uFog.value.set(now.density * thick, now.height + higher, ground - 0.3, now.patchy * evener);
+      const claim = CLAIM_NOW.state; // (2027-01-02) the thing in the night sky: the mist lies down before it, and opens overhead...
+      const lies = claim?.lies ?? 0;
+      u.uFog.value.set(now.density * thick * (1 - 0.45 * lies), (now.height + higher) * (1 - 0.4 * lies), ground - 0.3, now.patchy * evener);
       u.uCrypt?.value.set(room.density * close, room.height + higher, room.haze * close, room.patchy * evener);
       u.uCryptFloor?.value.set(f.descent == null ? 1 : 0, Math.max(...room.color)); // (the stairs' mist hangs about the investigator, and lies on no floor; and its colour at full, as the land's below)
       MIST.open = now.density * thick;
       MIST.thickness = f.enclosed ? 0 : MIST.open;
       u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
-      const claim = CLAIM_NOW.state; // (2027-01-02) the thing in the night sky: the mist stands in its light...
+      // ...and what is left of it stands in its light, and is as dark as the land when that has gone
       const color = claim ? claimMist(now.color, claim.looks) : now.color;
-      u.uFogColor.value.set(...color).multiplyScalar(mistTone(depth.open, 0) * veil);
+      u.uFogColor.value.set(...color).multiplyScalar(mistTone(depth.open, 0) * veil * (claim?.mist ?? 1));
+      u.uFogRim?.value.set(...(claim ? claimRim(FOG_RIM, claim.looks) : FOG_RIM)).multiplyScalar(claim?.mist ?? 1);
       if (u.uShaft) u.uShaft.value.w = Math.max(...color); // (the mist's colour at full, whatever the hour takes from it: what `FOG.bright` is a share of)
       const tone = mistTone(depth.room, 1) * veil;
       u.uCryptColor?.value.set(room.color[0] * tone, room.color[1] * tone, room.color[2] * tone, THRESHOLD.tide);
@@ -195,7 +198,6 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       else if (!f.enclosed) ceiling = mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase)); // (a crypt is gone down into, and not the sky)
       [bx, bz, bt] = [bx + now.wind[0] * dt * drive * FORMATION.drift, bz + now.wind[1] * dt * drive * FORMATION.drift, bt + dt * drive * FORMATION.morph];
       const bthick = Math.min(thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 0.5 * wood), wet), f.setting * FORMATION.thickMax);
-      const lies = claim?.lies ?? 0; // ...and lies down before it, and opens overhead
       field.bank = [banks.density * bthick * (1 - 0.8 * lies), banks.top, coverLevel(banks.cover), 1 / banks.span];
       field.deck = [banks.deck * bthick * (1 - 0.85 * lies), ceiling + banks.deckBase, banks.deckDepth, coverLevel(banks.deckCover)];
       field.drift = [bx, bz, bt];

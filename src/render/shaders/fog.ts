@@ -45,6 +45,7 @@ uniform vec3 uCamPos;
 uniform vec4 uFog; // the low mist: density per metre at the ground (0: none), metres it thins over, the ground's height, patchiness
 uniform vec4 uFogAir; // the thin haze: density per metre, metres it thins over; how much brighter the mist is in the moon's quarter (0..1); how far its banks swell and thin as they roll (round 80)
 uniform vec3 uFogColor; // the mist's own tint
+uniform vec3 uFogRim; // and what the light that shines through it adds on its side: the moon's, or that of the thing in the night sky (2027-01-02)
 uniform vec3 uMoonDir; // toward the moon
 uniform vec3 uFogDrift; // how far the wind has carried it (x, z metres), and time
 uniform vec4 uCrypt; // the mist under a roof (the four above are the open air's): density per metre at the floor, metres it thins over, its haze's density per metre, patchiness
@@ -228,7 +229,7 @@ vec3 fogTint(vec3 dir, float moon) {
   float phase = (1.0 - g * g) * inversesqrt(d) / d;
   float scatter = mix(pow(max(0.0, mu), 8.0), (phase - 0.25) * 0.16, moon);
   scatter /= 1.0 + 1.8 * max(0.0, scatter); // (2026-12-31: under a low moon one looks down the peak of it along the whole horizon, and the mist there burned out into flat plates of colour)
-  vec3 rim = mix(uFogColor, vec3(0.72, 0.82, 1.0), 0.38);
+  vec3 rim = mix(uFogColor, uFogRim, 0.38);
   return uFogColor * mix(1.0, 0.68 + 0.76 * side * side, uFogAir.z)
        + rim * (0.78 * uFogAir.z * scatter);
 }

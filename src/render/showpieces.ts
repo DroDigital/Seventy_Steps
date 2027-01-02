@@ -27,7 +27,8 @@ import { lanternModel } from './lanternModel';
 import { newSwing, swingLantern } from './lanternSwing';
 import { driveLantern, newLanternState, settleLantern, type LanternAir, type LanternState } from './lanternView';
 import { merge } from './lootKit';
-import { npcFigure } from './npcFigures';
+import { bodyReady } from './figureModels';
+import { bodyOf, npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
 import { VIAL_BELOW, vialFigure } from './lootVial';
 import { createPlayerCloth } from './playerCloth';
@@ -225,6 +226,20 @@ function paintedIn(mesh: THREE.Mesh | undefined): number | undefined {
 /** How someone met in the dream is framed, by the metres below and above the joint of the head (one is stooped, one sits, one stands tall): from the waist up, or the face alone. */
 const PORTRAITS: Readonly<Record<'bust' | 'face', readonly [below: number, above: number]>> = { bust: [0.56, 0.4], face: [0.08, 0.34] };
 const folk = new Map<string, Exhibit>();
+
+/** Whether somebody can be shown as they are: their body is fetched as one comes near them (figureModels.ts), and whoever opens the journal before that is not to see them, for good, as the boxes that stand in for it (2027-01-02). It is sent for by this. */
+export const personReady = (id: string): boolean => !!shutIn(id) || bodyReady(bodyOf(id));
+
+const LOOKS_AGAIN = 150; // ms between two looks whether a body has come
+/** Calls `then` when they can; `wanted`: whether anybody still waits for it. */
+export function whenPerson(id: string, wanted: () => boolean, then: () => void): void {
+  const look = (): void => {
+    if (!wanted()) return;
+    if (personReady(id)) then();
+    else setTimeout(look, LOOKS_AGAIN);
+  };
+  setTimeout(look, LOOKS_AGAIN);
+}
 
 /** Someone met in the dream, by their id (data/npcs.ts), as they stand when nothing is in their hands; of somebody shut in, who is never seen, their door (doorShown.ts). */
 export function person(id: string, frame: 'bust' | 'face' = 'bust'): Exhibit {

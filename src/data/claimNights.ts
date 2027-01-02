@@ -77,7 +77,7 @@ export function claimRestAt(phase: number, stage: number, first = false, clock =
     lines: 2.4, hides: 0.4, thread: 0.3, veil: 0, tips: 0, few: 0, drift: 0, sung: SILENT, heart: 0, beating: 0,
     far: mix(GOLD, EMBER, turn), out: mix(PALE, CARMINE, turn), zone: 60, rim: GOLD, vein: NONE, glow: NONE, star: PALE,
     point: lit(mix(PALE, EMBER, turn), 0.8), wide: 2.5,
-    behind: ALL, change: 0, air: [NONE, NONE], wider: [NONE, NONE], low: NONE, fails: 3, torn: 1, shafts: 0, still: 0, clears: 0, lies: 0, other: 0, gaze: 0, night: NONE, river: NONE, cloud: [NONE, NONE],
+    behind: ALL, change: 0, air: [NONE, NONE], wider: [NONE, NONE], low: NONE, fails: 3, torn: 1, shafts: 0, still: 0, clears: 0, lies: 0, mist: 1, other: 0, gaze: 0, night: NONE, river: NONE, cloud: [NONE, NONE],
     turns: 0, lights: 1, looks: [0, 0, 0, 0, 0],
   };
 }
@@ -106,7 +106,7 @@ export function claimAgainAt(t: number, rest: ClaimNow, what: ClaimAgain = 'seal
     behind: mix(ALL, [0.62, 0.6, 0.68], k),
     air: [lit([0.24, 0.17, 0.085], k), NONE], wider: [lit([0.06, 0.05, 0.12], k), NONE], fails: rest.fails + (2.6 - rest.fails) * k,
     cloud: [lit([0.5, 0.38, 0.17], k), NONE],
-    lies: 0.6 * k,
+    lies: 0.6 * k, mist: 1 - 0.3 * k,
     looks: [0.6 * k, 0, 0, 0, 0],
   };
 }

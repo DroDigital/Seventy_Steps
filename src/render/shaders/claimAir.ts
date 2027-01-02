@@ -20,6 +20,7 @@ uniform vec4 uClaimTurn; // how far the clouds have gone for it; how far over th
 uniform float uClaimBare; // 1: it is its lines alone, and nothing else in the sky answers it (most of every later night)
 uniform vec3 uClaimAt; // where the point is in this picture (0..1 both ways), and how much of its light comes in shafts
 
+const vec2 claimWoven = vec2(0.0, 0.0); // which piece of the smoke lies about the point: chosen by eye, so that nothing round and dark stands in its light
 // Its smoke is woven of the lattice that the mist and the clouds are woven of (render/mistNoise.ts), whose threads lie the same on every machine: what is composed here
 // is composed for everybody. (The sky's own \`fbm\` rests on a sine, and no two makers of graphics cards have the same.)
 float claimFbm(vec2 p) {
@@ -91,7 +92,7 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   }
   vec3 at = uClaimTo * d;
   float a = acos(clamp(at.z, -1.0, 1.0));
-  vec2 q = at.xy / (1.15 + at.z);
+  vec2 q = at.xy / (1.15 + at.z) + claimWoven;
   vec2 by = vec2(claimFbm(q * 2.3 + uClaimHow.z), claimFbm(q * 2.3 + vec2(5.2, 1.3) - uClaimHow.z * 0.7));
   float smoke = claimFbm(q * 3.4 + by * 2.2 + vec2(1.7, 9.2) + uClaimHow.z * 0.5);
   float fine = claimFbm(q * 9.0 + by * 3.0 - uClaimHow.z * 0.8);

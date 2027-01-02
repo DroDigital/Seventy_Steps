@@ -19,7 +19,7 @@ import { WEAPONS, type WeaponId } from '../data/weapons';
 import { modelled } from '../render/beastStage';
 import { canShow, paint } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
-import { isShown, lanternAlone, person, pieceReady, showpiece, standing, whenPiece, type Burns, type ShowId, type Who } from '../render/showpieces';
+import { isShown, lanternAlone, person, personReady, pieceReady, showpiece, standing, whenPerson, whenPiece, type Burns, type ShowId, type Who } from '../render/showpieces';
 import { beastIcon, paintBeast } from './beastView';
 import { handTurn } from './handTurn';
 import { keepsakeGlyph } from './keepsakeGlyphs';
@@ -167,10 +167,10 @@ function drawnSign(host: HTMLElement, a: InTheRound): HTMLElement {
 
 const GIVES_WAY = 260; // ms a sign takes to give way to the thing itself, once that is made
 
-/** A thing that is still in the making: its sign stands there, and it comes up in the sign's place if the leaf still shows it. */
-function inTheMaking(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' }>): HTMLElement {
+/** A thing that is still in the making, or somebody whose body is still on its way: a sign stands there, and they come up in the sign's place if the leaf still shows them. */
+function inTheMaking(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' | 'person' }>): HTMLElement {
   const stand = drawnSign(host, a);
-  whenPiece(a.id, () => {
+  const comes = (): void => {
     const at = shown.get(host);
     if (at?.now !== stand || !stand.isConnected) return;
     at.now = round(host, a, () => {
@@ -180,7 +180,9 @@ function inTheMaking(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' }>): 
       setTimeout(() => stand.remove(), ms + 10);
     });
     stand.after(at.now); // (under whatever is drawn over a leaf's picture, as the sign was)
-  });
+  };
+  if (a.kind === 'item') whenPiece(a.id, comes);
+  else whenPerson(a.id, () => shown.get(host)?.now === stand, comes);
   return stand;
 }
 
@@ -209,7 +211,7 @@ function build(host: HTMLElement, a: LeafArt): HTMLElement {
     }
     default: {
       if (!canShow()) return drawnSign(host, a);
-      return a.kind === 'item' && !pieceReady(a.id) ? inTheMaking(host, a) : round(host, a);
+      return (a.kind === 'item' && !pieceReady(a.id)) || (a.kind === 'person' && !personReady(a.id)) ? inTheMaking(host, a) : round(host, a);
     }
   }
 }
@@ -304,9 +306,21 @@ export function personIcon(id: string, size = 42): HTMLElement {
   const art = personArt(id);
   if (art.kind === 'beast') return beastIcon(art.key, size);
   if (!canShow()) return mark(signOfPerson(id));
-  const face = stillOf(`person|${id}`, () => person(id, 'face'), size, size);
-  face.classList.add('face');
-  return face;
+  const still = (): HTMLElement => {
+    const face = stillOf(`person|${id}`, () => person(id, 'face'), size, size);
+    face.classList.add('face');
+    return face;
+  };
+  if (personReady(id)) return still();
+  const stand = mark(signOfPerson(id)); // (their body is on its way)
+  const asked = performance.now();
+  whenPerson(id, () => stand.isConnected || performance.now() - asked < 2000, () => {
+    if (!stand.isConnected) return;
+    const face = still();
+    stand.replaceWith(face);
+    if (!reducedMotion()) face.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: GIVES_WAY, easing: 'ease-out' });
+  });
+  return stand;
 }
 
 /** One of the interface's own signs, to stand before a line's name. */
