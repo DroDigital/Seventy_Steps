@@ -2,7 +2,8 @@
  * How much of what does not belong here is in the investigator (2026-12-28; docs/OUTSIDENESS.md 3): the weights of the deeds done
  * (data/deeds.ts) and of the steps taken, less those turned, and less what was well done since (2026-12-29; data/good.ts). It is reckoned in the
  * order in which it was done: something good takes the weight out of the last lines written before it, from the newest up, until it is used up or
- * they are; so the page never holds less than nothing, and nobody is good on account. The stage is the step taken; the sum fills the page, holds
+ * they are; so the page never holds less than nothing, and nobody is good on account. And it never holds more than it has room for (2027-01-02):
+ * the oldest lines fade, so that the way back is as long as the way there, and no longer. The stage is the step taken; the sum fills the page, holds
  * the step that was asked on it (`letGo`), and past the last step opens the herald's ending. The names read at the foot of the throne weigh nothing: they are the last thing one has (9.4). A hand with
  * none of the three steps on it is a free one, and it is also what the two other roads want (roads.ts). Everything is kept in what has been told (data/outsideKeys.ts), so a save holds it as it is, and is written here and
  * nowhere else. Of somebody lost out of the investigator's care, or given up, there is one deed and never both (docs/IN_YOUR_CARE.md 3.1), and
@@ -29,7 +30,8 @@ export interface Line {
   weight: number; // what it weighed when it was written: nothing, for a door past those that count
   left: number; // and what is left of it: less than that, and the ink has gone pale
   struck: boolean; // put right; or, of a step, undone
-  by?: readonly string[]; // the good things that took something out of it, by the keys they are kept by
+  by?: readonly string[]; // the good things that took something out of it, and what was put right, by the keys they are kept by
+  old?: true; // some of it went by itself: it was among the oldest when the page was full
 }
 
 interface Measure {
@@ -46,24 +48,43 @@ const measured = new WeakMap<ReadonlySet<string>, Measure>();
 const STEPS: readonly Step[] = __DEMO__ ? [1] : [1, 2, 3];
 
 /**
- * The page, line by line. Where the tall man's fair copy counts (`HIS_COPY`: systems/fairCopy.ts), nothing that was put right or well done before
- * it was said has been written into it; what comes after is reckoned like anything else.
+ * The page, line by line, in the order in which it was done. It holds so much and no more (`OUTSIDE.page`): what a new line brings above that, the
+ * oldest lines give up, for the ink on them is old. So the newest always weigh what they say, and from the fullest page every good thing is felt at
+ * once. What is put right takes off what it weighed wherever that stands by now: what is left in its own line, and the rest as a good thing does.
+ * Where the tall man's fair copy counts (`HIS_COPY`: systems/fairCopy.ts), nothing that was put right or well done before it was said has been
+ * written into it; what comes after is reckoned like anything else.
  */
 function readPage(told: ReadonlySet<string>): Line[] {
   const lines: Line[] = [];
   const keys = [...told];
   const copied = keys.indexOf(HIS_COPY); // (-1: the page is his own)
-  const since = new Map(keys.map((k, i) => [k, i]));
-  const right = (id: string): boolean => (since.get(turnedKey(id)) ?? -1) > copied;
   let doors = 0; // wiped clean, and not drawn again
+  const write = (id: string): void => {
+    const weight = isChalk(id) && ++doors > OUTSIDE.chalks ? 0 : DEEDS[id]!.weight;
+    lines.push({ deed: id, weight, left: weight, struck: false });
+    let over = lines.reduce((all, l) => all + l.left, 0) - OUTSIDE.page; // (a step has nothing `left` here: what it weighs is its own, and is seen to below)
+    for (const line of lines) {
+      const off = Math.min(Math.max(0, over), line.left);
+      if (!off) continue;
+      line.old = true;
+      line.left -= off;
+      over -= off;
+    }
+  };
+  /** Takes so much out of the last lines, from the newest up. (What he signed is not made paler by anything: it holds, or it lets go.) */
+  const pale = (much: number, key: string): void => {
+    for (let k = lines.length - 1; much > 0 && k >= 0; k--) {
+      const line = lines[k]!;
+      const off = line.deed ? Math.min(much, line.left) : 0;
+      if (off) line.by = [...(line.by ?? []), key];
+      line.left -= off;
+      much -= off;
+    }
+  };
   keys.forEach((key, i) => {
     if (key.startsWith(DEED)) {
       const id = key.slice(DEED.length);
-      const d = Object.hasOwn(DEEDS, id) ? DEEDS[id] : undefined;
-      if (!d) return;
-      const struck = right(id);
-      const weight = isChalk(id) && !struck && ++doors > OUTSIDE.chalks ? 0 : d.weight;
-      lines.push({ deed: id, weight, left: struck ? 0 : weight, struck });
+      if (Object.hasOwn(DEEDS, id)) write(id);
       return;
     }
     const step = STEPS.find((n) => key === stepTaken(n) || key === stepStruck(n));
@@ -72,18 +93,19 @@ function readPage(told: ReadonlySet<string>): Line[] {
       lines.push({ step, weight, left: 0, struck: key === stepStruck(step) }); // (what it weighs while it stands is seen to below: they stand in their order)
       return;
     }
-    let good = i > copied ? goodOf(key) : 0;
-    for (let k = lines.length - 1; good > 0 && k >= 0; k--) {
-      const line = lines[k]!;
-      const off = line.deed ? Math.min(good, line.left) : 0; // (what he signed is not made paler by anything: it holds, or it lets go)
-      if (off) line.by = [...(line.by ?? []), key];
-      line.left -= off;
-      good -= off;
-    }
+    if (i <= copied) return;
+    const line = key.startsWith(TURNED) && lines.find((l) => l.deed === key.slice(TURNED.length));
+    if (!line) return pale(goodOf(key), key);
+    const elsewhere = line.weight - line.left;
+    line.left = 0;
+    line.struck = true;
+    if (isChalk(line.deed!)) doors--;
+    pale(elsewhere, key);
   });
   return lines;
 }
 const DEED = deedKey('');
+const TURNED = turnedKey('');
 
 /** Reads the deeds and the steps again: only when what has been told has grown, or after a step was undone. Before the thing in the sky has been seen it is stage 0, whatever was said to anybody. */
 function measure(g: Told): Measure {
@@ -165,13 +187,13 @@ export const isTurned = (g: Told, id: string): boolean => !!g.overworld?.told.ha
 /** Whom the investigator stood by, in the order it was done. */
 export const stoodBy = (g: Told): string[] => [...(g.overworld?.told ?? [])].filter((k) => k.startsWith(stoodKey(''))).map((k) => k.slice(stoodKey('').length));
 
-/** Writes one into the book. The weight it is told of with is what it has added: nothing, for a door past those that count. */
+/** Writes one into the book. The weight it is told of with is its own (on a full page an older line gives up as much): nothing, for a door past those that count. */
 function write(g: Game, id: string): void {
   const before = measure(g);
   g.overworld!.told.add(deedKey(id));
   remeasure(g);
   const now = measure(g);
-  g.events.emit('Deed', { id, weight: now.sum - before.sum, stage: now.stage, before: before.stage });
+  g.events.emit('Deed', { id, weight: now.lines.find((l) => l.deed === id)?.weight ?? 0, stage: now.stage, before: before.stage });
 }
 
 /** The key by which somebody is gone once this deed is done, if it is such a one; null where it cannot be: whoever was brought through, or is gone the other way already, is neither lost nor given up. */
@@ -207,7 +229,7 @@ export function deed(g: Game, id: string): boolean {
 /** Whether a deed can be turned now: at any stage, but not once an ending has been told, and never what was not done. */
 export const canTurn = (g: Game, id: string): boolean => !!g.overworld && !g.overworld.ending && id !== NAMES && isDone(g, id) && !isTurned(g, id); // (the names are had back with the throne, and not put right)
 
-/** Turns one: it stays in the book, struck through, and weighs nothing. */
+/** Turns one: it stays in the book, struck through, and what it weighed is off the page, wherever that stands by now (`readPage`). */
 export function turn(g: Game, id: string): boolean {
   if (!canTurn(g, id)) return false;
   const before = outsideStage(g);

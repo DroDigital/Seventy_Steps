@@ -177,7 +177,7 @@ export const COREY: PlacePerson = {
         replies: [
           {
             id: 'is_coming',
-            good: GOOD.wrong,
+            good: GOOD.silence,
             told: HIS_WORD,
             say: 'He says that he is coming.',
             then: [
@@ -188,7 +188,7 @@ export const COREY: PlacePerson = {
           },
           {
             id: 'thirty_years',
-            good: GOOD.wrong,
+            good: GOOD.silence,
             say: 'He is a grown man. You have been dead for thirty years.',
             then: [
               '[pause] Thirty. [long pause] An\' him not et.',
@@ -198,7 +198,7 @@ export const COREY: PlacePerson = {
           },
           {
             id: 'had_supper',
-            good: GOOD.wrong,
+            good: GOOD.silence,
             say: 'He is in. He has had his supper.',
             then: [
               "[indignant] Durn it, nobody ever tells me NOTHIN'! Here's me a-hollerin' till I'm hoarse, an' him in bed. [pause] [softly] Et it all, did he?",

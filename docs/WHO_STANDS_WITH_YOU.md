@@ -8,7 +8,7 @@ Asked on 2026-12-29. The author's words, whole:
 
 > "All ally quests, item drops, and rewards must maintain a high degree of lore accuracy as well"
 
-And the same hour: "making good decisions should also lower the state of corruption accordingly." The third word stands over everything on this page.
+And the same hour: "making good decisions should also lower the state of corruption accordingly." The third word stands over everything on this page. And since 2 January 2027 a fourth: "both paths should present balanced advantages and disadvantages, maintaining parity between the two options." A friend is worth what his death would have paid (2.3, 5.2).
 
 Words in “curly quotes” with a tag are the tale's own: [bws] *Beyond the Wall of Sleep*, [shh] *The Strange High House in the Mist*, [dq] *The Dream-Quest of Unknown Kadath*, [cu] *The Cats of Ulthar*, [pm] *Pickman's Model*, [sot] *The Shadow out of Time*, [hwr] *Herbert West: Reanimator*, [soi] *The Shadow over Innsmouth*, [wid] *The Whisperer in Darkness*, [mm] *At the Mountains of Madness*, [hn] *History of the Necronomicon*. *Italics* are the game's words or proposed ones. What is ours and not the tale's is said to be ours. What each thing one takes *does* is settled in [WHAT_IT_PAYS.md](WHAT_IT_PAYS.md); here stands only what it is and where the tale has it from.
 
@@ -108,6 +108,18 @@ He stays where he lives. He does not walk behind one, for none of the seven woul
 | the Beyond and the last lands | the Brother, the priests; and Nodens against one enemy only |
 
 The way down to the priests and to Ulthar is open as soon as Keziah has fallen, and whoever goes down early has four friends by Providence. That is worth knowing, and Randolph Carter says it at his sign.
+
+**And he leaves something with one**, as his death would have. Each is worth what the thing is worth that is taken from him dead, and is another thing. What touches a fight is worn, by the same rule as relics are; the rest is kept. Each has its price in it.
+
+| from | what he leaves | what it does, and what that costs |
+|---|---|---|
+| **the Brother** | **The Receiver**, worn. “I would fit the transmitter to his forehead and the receiver to my own” [bws] | whatever is about to strike from where one is not looking is felt on that side, a moment before. *And one feels them go: each that dies within five metres takes a little of the mind.* |
+| **the tritons** | **A Resonant Shell**, worn. “the grotesque resonant shells of unknown lurkers in black sea-caves” [shh] | in water one goes as on land, and whatever comes up out of it misses with its first blow. *On land it hums: what hunts by ear hears one a quarter farther.* |
+| **Nodens** | **Nobody Falls**, kept. “All they ever did was clutch and fly and tickle; that was the way of night-gaunts” [dq]; and they are his | once between two rests a fall that would be the end is caught from behind, and one is set down. *They do tickle: for four seconds one can neither strike nor drink.* |
+| **the cats** | **Some Passwords**, kept. “He gave the seeker some passwords of great value among the cats of dreamland” [dq] | what comes of itself comes half as often again, and in lands too where it did not. *They expect a saucer: every rest costs a few Echoes, for cream.* |
+| **Pickman** | **A Word in Glibber**, kept. He “had taught him how to glibber a password they understood” [dq] | ghouls and night-gaunts do not begin a fight. *One cannot say it without being heard: dogs bark at whoever has it.* |
+| **the priests** | **A Pinch of the Ash**, worn, with their “farewell blessing” [dq] | the first time in a fight that the mind would go under a tenth it stays there, for ten seconds. *The lantern bows toward it: its light reaches a fifth less far.* |
+| **the Archivist** | **A Page**, worn. “the words of the English language in my own handwriting” [sot] | at every change of a horror one sees oneself, faintly, for two seconds, standing where its next blow will not fall. *Each time it costs five of the mind to have read it.* |
 
 **He falls, and is helped.** When a horror has struck him down he goes to his knees and stays there. A hand held out to him for a second and a half has him up again at half his strength, once in a fight. If one has no hand free, that is no disgrace: he drags himself out of the ring, or goes out like a candle and is lit again at home, and cannot be thought of until one has next rested. **Nobody is ever lost in a horror's fight.** The author's word is that losing an ally counts against one, and it does (§2.5), but not there: whoever had to fear it would never call anybody, and the best thing on this page would be a thing nobody used.
 
@@ -548,7 +560,7 @@ The three stands and the last questions all lie *before* the friendship. Once so
 
 ### 5.2 The Echoes
 
-They are reckoned from what the horrors of the land pay, and every horror pays at least what the next level costs whoever meets it there. **A slain one pays half as much again as a horror of his land. A friend is worth half of one. Whoever is left on his knees, or let go, pays nothing:** nothing has been taken.
+They are reckoned from what the horrors of the land pay, and every horror pays at least what the next level costs whoever meets it there. **A slain one pays half as much again as a horror of his land, at once. A friend pays half of one at once, and as much as is wanting by and by:** after each of the next four horrors something has been left at the sign, from him, a quarter of a horror's worth each time (pearls in a wet cloth; a fish, and a coin under it; a drawing, rolled up, with the price one could get for it on the back). Whoever wins his last friend late finds all of it together before the Court. **Whoever is left on his knees, or let go, pays nothing:** nothing has been taken.
 
 | | befriended, about | slain, about |
 |---|---|---|

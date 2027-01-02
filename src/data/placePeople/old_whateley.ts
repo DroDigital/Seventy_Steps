@@ -178,7 +178,7 @@ export const OLD_WHATELEY: PlacePerson = {
           },
           {
             id: 'no_card',
-            good: GOOD.silence,
+            good: GOOD.wrong,
             say: 'They would not lend it to him. He had no library card.',
             then: [
               "[wheezing] No CARD? [pause] [laughing] Sech a FATHER as that boy's got, an' they ast him fer his card!",

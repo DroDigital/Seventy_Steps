@@ -10,11 +10,11 @@
 
 import { chalkDeed, courtesyDeed, DEEDS, HIS_ERRANDS, isChalk, stoneDeed } from '../data/deeds';
 import { OUTSIDE } from '../data/outside';
-import { declinedKey, deedKey, HIS_COPY, turnedKey } from '../data/outsideKeys';
+import { declinedKey, deedKey, HIS_COPY } from '../data/outsideKeys';
 import { SHUT_INS } from '../data/shutIns';
 import type { Game } from './components';
 import { ended } from './endings';
-import { byHisCopy, claimed, outsideness, remeasure, signed, toldNow } from './outsideness';
+import { byHisCopy, claimed, outsideness, pageLines, remeasure, signed, toldNow } from './outsideness';
 import { offered } from './offers';
 import { isDone as questDone } from './quests';
 
@@ -33,18 +33,11 @@ export function stillToBeHad(g: Game): number {
   const all = Object.keys(DEEDS);
   const courtesies = Object.entries(DEEDS).flatMap(([id, d]) => (d.realm && id === courtesyDeed(d.realm) && !told.has(declinedKey(d.realm)) ? [id] : []));
   const doors = all.filter(isChalk);
-  const count = doors.filter((id) => told.has(deedKey(id)) && (byHisCopyStands(g, id) || !told.has(turnedKey(id)))).length;
+  const count = pageLines(g).filter((l) => l.deed && isChalk(l.deed) && l.weight && !l.struck).length;
   const left = Math.min(Math.max(0, OUTSIDE.chalks - count), SHUT_INS.filter((s) => questDone(g, s.quest) && undone(chalkDeed(s.id))).length) * (DEEDS[doors[0]!]?.weight ?? 0);
   const now = offered(g).flatMap((o) => (o.kind === 'answer' || o.kind === 'lay' ? [o.id] : []));
   const steps = ([1, 2, 3] as const).reduce((sum, n) => sum + (signed(g, n) ? 0 : OUTSIDE.weighs[n - 1]!), 0);
   return weight([...courtesies, ...HIS_ERRANDS, ...all.filter((id) => id.startsWith(stoneDeed(''))), ...now.filter((id) => !isChalk(id))]) + left + steps;
-}
-
-/** Whether a deed that was put right stands in his copy all the same, because it was put right before the copy was gone by. */
-function byHisCopyStands(g: Game, id: string): boolean {
-  const keys = [...g.overworld!.told];
-  const copied = keys.indexOf(HIS_COPY);
-  return copied >= 0 && keys.indexOf(turnedKey(id)) < copied;
 }
 
 const EVERY = 60; // steps after which it is asked again, for what goes by the meeting with somebody

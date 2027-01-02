@@ -169,7 +169,7 @@ export const DANFORTH: PlacePerson = {
           },
           {
             id: 'cap',
-            good: GOOD.wrong,
+            good: GOOD.silence,
             say: 'Give me the cap.',
             then: [
               seen('It takes him a moment to open his fingers. I go round behind him with my eyes on my own boots, feel for the end of the glass, and push the cap on.'),

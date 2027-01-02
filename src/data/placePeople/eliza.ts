@@ -197,7 +197,7 @@ export const ELIZA: PlacePerson = {
         replies: [
           {
             id: 'his',
-            good: GOOD.wrong,
+            good: GOOD.silence,
             say: 'His name. And what he was.',
             then: [
               '[considering] Joseph Curwen, Merchant. [pause] He was always civil to his wife.',

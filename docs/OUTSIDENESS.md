@@ -10,7 +10,7 @@ And later the same day, while it was being built: "Side note: The other endings 
 
 The design was written the same day, then tried by three critics (the tales, six kinds of player, the code) and mended by what they found. Words in quotation marks with a tag are the tale's own, checked letter by letter: `[dwh]` *The Dreams in the Witch
 House*, `[dq]` *The Dream-Quest of Unknown Kadath*, `[dh]` *The Dunwich Horror*, `[n]` *Nyarlathotep*, `[wid]` *The Whisperer in Darkness*, `[hd]` *The Haunter of the Dark*, `[soi]` *The Shadow over Innsmouth*, `[b]` *The Book*, `[az]` *Azathoth*,
-`[cdw]` *Charles Dexter Ward*, `[td]` *The Thing on the Doorstep*, `[tgsk]` *Through the Gates of the Silver Key*, `[p122]` *Astrophobos*, `[p289]` *Fungi from Yuggoth*. *Italics* are the game's words or proposed ones.
+`[cdw]` *Charles Dexter Ward*, `[td]` *The Thing on the Doorstep*, `[tgsk]` *Through the Gates of the Silver Key*, `[p122]` *Astrophobos*, `[p289]` *Fungi from Yuggoth*, `[cu]` *The Cats of Ulthar*, `[cc]` *The Call of Cthulhu*. *Italics* are the game's words or proposed ones.
 
 ## 1. In one page
 
@@ -24,7 +24,7 @@ What he is given stands in a book, line by line, in the investigator's own hand.
 cuff, then under the coat. With each step something is given and something is taken. And at the Court of Azathoth only one who has gone the whole way may kneel. The tale has all three in one breath, the throne first, and what it takes to go there after it: "go with them all to the throne of Azathoth" `[dwh]`, "He must sign in
 his own blood the book of Azathoth and take a new secret name now that his independent delvings had gone so far" `[dwh]`. Here they are asked one at a time, and the throne last.
 
-The other road is as long and has its own reward: the people one stood by. They give things with a use, and they are there at the end.
+The other road is as long, and as much happens on it: the people one stood by. It has five steps of its own (§8), each with a gift and a price of the same size as his; what people gave hangs on the investigator's strap, windows are lit before him, a small black kitten grows up beside him; and they are there at the end.
 
 So there are three ways out of the dream, the three endings the game has always had, and each is earned on the way (§9): **one is made of those one stood by, one of those one listened to, and one of those one gave away.**
 
@@ -39,7 +39,8 @@ So there are three ways out of the dream, the three endings the game has always 
 6. **Both answers are kind to somebody.** The one that refuses him costs something at once; the one that serves him helps at once.
 7. **Nothing of the main road, no quest and no counter is lost.** Nobody leaves his post for longer than to the next rest. Every ending has to be earned, and none is ever out of reach (§9.5).
 8. **Never too often** (§6.4), with a setting for each kind.
-9. **Never:** harm to a child in any form, cruelty to a beast as a scene, race, self-harm (no blade, no blood drawn at a button), waiting at an hour, a riddle one can fail. The two children among the eleven sleepers (`data/intro.ts`) are in no list, no line and no deed. Nobody behind a lit door is ever seen, in no ending either.
+9. **Neither road is the better one** (the author, 2 January 2027: "The bonuses associated with path corruption must never be overpowered or exceed the resulting deficiencies. [...] both paths should present balanced advantages and disadvantages, maintaining parity between the two options."). Every gift has its price, and the price weighs as much or a little more; what the one road has, the other has something of the same rank and another kind for; and both are as rich in things to see, to meet and to hold. How that is measured stands in §8.8.
+10. **Never:** harm to a child in any form, cruelty to a beast as a scene, race, self-harm (no blade, no blood drawn at a button), waiting at an hour, a riddle one can fail. The two children among the eleven sleepers (`data/intro.ts`) are in no list, no line and no deed. Nobody behind a lit door is ever seen, in no ending either.
 
 ## 3. The measure: Outsideness
 
@@ -489,26 +490,137 @@ Half of it is of no use, a third a small nuisance, the rest a small help; taken 
 
 ## 8. The other road: those he stood by
 
-Every refusal and every truth told leaves `stood:<who>`, and costs something then (a dose, Echoes, a harder fight). It comes back in things that can be used:
+The author, 2 January 2027: "Creative decisions should ensure both paths are equally engaging (referencing the Fable 1-3 video games, which utilize a comparable mechanic). Ultimately, both paths should present balanced advantages and disadvantages, maintaining parity between the two options." So this road is not merely the want of the other. It has five steps of its own, a gift and a price at each, something that comes of itself every few minutes, and it shows on him and in every street.
+
+*What Fable teaches.* One sees at a glance which way somebody has gone (a halo and butterflies, or horns and flies), and people cheer him or run. Its first game gave the worst deed in it the best sword, and nothing to whoever threw that sword away; the edition after it put a sword of light of the same strength into the world for him. Its third was blamed for an evil that paid nobody. Hence three rules: **counterparts of one rank and of another kind; seen at a glance; neither of them the stronger.**
+
+### 8.1 What it counts
+
+Nobody asks him to sign anything, and nobody in a good coat is standing there. It is counted in people. Every answer and every deed that leaves `stood:<who>` is one name on the journal's page **Those I stood by**, and each name stands there once. A step comes at the next rest.
+
+| | Names | Lands whose horror has fallen |
+|---|---|---|
+| I | he has told one person the truth about the sky | |
+| II | 3 | |
+| III | 5 | 1 |
+| IV | 8 | 2 |
+| V | 11 | 4 |
+
+These are fitted so that whoever finds as much as another comes to each step in the same land as the other comes to his. Reckoned over lives made up at random: somebody who finds six things in ten, and is mistaken in one answer of ten, has nine names in Arkham and eleven in Providence; the one who does the same the other way is asked for the Oath in Arkham, for the Name in Dunwich, for the Throne in Providence.
+
+**Nobody has both.** With the limbs in his shadow he goes no farther on this road than III; with the Oath, I; from the Secret Name on there is none. It is not lost: as his hand comes free again the step is there again, for the names are. Most will walk a little on both.
+
+Nobody is told that there are two roads. The page has the names from the first on, and at its foot the step in the tale's words, as the book has his; what it gives and what it takes stands at the Elder Sign in the same form as the other's. What the seven voices on it are for is said by Kuranes (§9.2).
+
+### 8.2 What is given and what is taken
+
+| | Given | | Taken | | Beside it on the other road (§7.2) |
+|---|---|---|---|---|---|
+| I | **Simply and Gravely**: "Simply and gravely Willett told him all he had found" `[cdw]` | a sign mends the mind to 100 of 100 again. *I told him. I slept.* | **What One No Longer Hears** | the low note is gone: what is hidden has to be looked for | the note, and 90 of 100 |
+| II | **Not Unmarked**: "He had not been unmarked in Ulthar when he passed through" `[dq]` | something goes with him now and then (§8.4, 8.5), and a cat is "close to strange things which men cannot see" `[cu]`: it knows what lies in wait, and what is hidden | **The One with the Light** | where it is dark, what hunts by eye sees him a quarter farther off, as long as his lantern is lit | sights in the dark, and what hunts hears him a quarter farther |
+| III | **A Guard of Light**: "a guard of light to save the city from the nightmare that stalks in darkness" `[hd]` | lamplight mends the mind half as fast again; and a lesser foe that comes at him out of the dark stops for half a second at the edge of his light, once | **All Its Contents**: "The most merciful thing in the world, I think, is the inability of the human mind to correlate all its contents" `[cc]` | too many people have told him too much: what horrifies takes a tenth more of the mind | the first blow does not stagger him, and lamplight mends half as fast |
+| IV | **Well Known and Often Spoken Of**: "his ancient friendship with the species was well known and often spoken of in the places where cats congregate" `[dq]` | prices a fifth lower; and once in every land something has been put by for him at a sign: a dose over the count, six rounds or a flask of oil, in brown paper, with a card. *For the gentleman with the lantern.* | **The Cult Still Lives**: "I know too much, and the cult still lives" `[cc]` | others have heard of him too: once in a land at the most, and not again for a long while, three or four of that land's lesser people wait for him at a road by night | wounds close to half, beasts do not begin; prices a fifth higher, a dose does half above half his health |
+| V | **In Their Midst**: "the cats all leaped gracefully with their friend packed securely in their midst" `[dq]` | struck down out of doors, once between two rests, he is not left lying: he comes to himself at the last sign, with his Echoes. And when his last dose is gone there is one in his coat. *I did not put it there.* | **Not Only His Own** | one of his doses stands on somebody else's shelf; and nothing is taken from behind any more: he clears his throat first. *I found that I had said good evening.* | he sees without a lamp, his blows weigh an eighth more; he takes a tenth more, a quarter more from fire, and silver burns him |
+
+How they are kept fair:
+
+- **The one with the light** can put it out, as the one who is heard can tread softly. It touches no horror in its hall.
+- **They stop at the edge of his light** and are seen to: a hand before the eyes, the head aside, a foot drawn back. Then they come as they would have come, with their own wind-up. Never a great foe, never a horror, never what flies, and each only the first time in a fight.
+- **Those who wait** can be seen from thirty metres by whoever looks: a dark lantern opened a finger's breadth, a cough, a dog somewhere. They stand before him and never come up behind; whoever goes round them has gone round them. They have on them what such people have, and no more.
+- **Brought home** is never for a horror's hall, for a fall he walked into from a height twice running, or for anybody who has somebody in his care at that moment (§ [IN_YOUR_CARE.md](IN_YOUR_CARE.md): they are both left where they are, as it says there).
+- **The dose on the shelf and the one in his coat** come to the same number. It is only that he cannot have the last one before he needs it.
+- **The throat** costs the blow from behind its extra weight, and nothing else: it still falls first.
+
+### 8.3 How each of them comes
+
+The other one signs, and is seen to sign. Here it is noticed, in the running world, in a few seconds, with his hands free.
+
+| | The first time |
+|---|---|
+| I | he sits down at the sign, and this once his head goes down on his arm before it grows dark |
+| II | when he gets up, a small black kitten is sitting on the other side of the sign, looking at him. It gets down and goes before him, its tail straight up, as far as the gate or the wall; there it looks round, once |
+| III | the next street he comes into by night: in the first window a candle is set on the sill, then in the next, then in the one after that, before him, as far as the corner. Nobody is seen. Nothing is said |
+| IV | something in brown paper is leaning against the sign when he gets up |
+| V | the first time he falls out of doors: dark; then two green eyes, then ten, then a hundred; then he lies at the sign, and "circle on circle they reached, and two or three leaders out of the ranks were licking his face and purring to him consolingly" `[dq]`; and as he sits up they go home, one after another, over the wall. (Whoever does not fall finds them so at the next rest but one.) |
+
+### 8.4 A small black kitten
+
+The one in the good coat comes back in every land. So does this one.
+
+"He loved nothing on earth more than small black kittens" `[dq]`. In the tale there is one that climbs the stairs of the inn at Ulthar and jumps into Carter's lap, and is given "a saucer of rich cream"; and when the army of the cats stands on the moon one of its officers turns out to be "none other than the very little kitten at the inn". "He was a strapping and promising cat now, and purred as he shook hands with his friend" `[dq]`. That is the whole of it, and the game does it in the open: **it is always the same one, and it has grown.** At II it is as long as his hand and falls over its own feet; at III it has legs; at IV it is a cat; at V others walk behind it. It has no name, nobody explains it, and the journal says each time only what one sees. *It is the same one. It has grown.*
+
+It is never hurt, never in danger, never to be looked after, and cannot be struck. Steel goes past it, foes do not see it. If his hand is no longer his own it does not come any more; once, from a roof, it looks. (*Cats go where they like.*) When he has made that good it is on the wall again, as if nothing had been.
+
+### 8.5 What comes to him of itself
+
+The same clock as the limbs' (§7.3; `data/limbStirs.ts` and the rule beside it), turned round: the more people and the sounder his mind, the oftener; never on the other road; never two within a minute; play alone counts; it waits for a moment that suits; the saves keep it. Minutes from one to the next, in the mean:
+
+| | With a whole mind | With none left |
+|---|---|---|
+| II | 7 | 11 |
+| III | 5 | 8 |
+| IV | 4 | 6.5 |
+| V | 3.5 | 5.5 |
+
+| What | From | Needs | What comes of it |
+|---|---|---|---|
+| It **walks along** with him for a while, on the wall where there is one | II | a place where one can walk | nothing |
+| It **stops**, with its back up, and looks at something | II | a foe that has not seen him, 5 to 17 m off | he may look too |
+| It **sits down** before something and washes | II | a thing hidden within 14 m | he may look there |
+| It **jumps**, once | III | a foe within 3 m on his left or behind him, in a fight | exactly what a limb's blow is: 22 hundredths of a light blow, three times in ten it finds nothing, never critical, nothing off a stance, nothing stopped. It is over the wall again before anybody has turned round |
+| It has **brought him something**, and lays it before his feet | III | he is standing | a rat. *It expects me to be pleased.* Once in his life a button of his own coat, and that is sewn on at the next rest |
+| It **lies down in the doorway** he wants to go through | II | a narrow way, no foe near | it lets him step over it |
+| **Moths** come to the lantern, more and more | III | the lantern lit, open air | the light flickers a little |
+| **A lamp is lifted** in a window as he goes by, and set down again | III | a house with somebody in it | nothing |
+| **A dog** runs along the fence and is beside itself with joy | IV | a farm or a house with a yard | the noise is heard at 12 m |
+| **What he carries stirs**: the bell rings by itself, the whistle has a low note in the wind, the watch opens | II | one of these (§8.6), nothing else that would come here | nothing. *I suppose that somebody was thinking of me.* |
+
+Half of it is of no use, a third a small help, the rest a small nuisance; taken together it gives nothing, and a test holds it against the limbs' list, weight by weight.
+
+**Not everywhere.** At Innsmouth there are none: "I wondered at the complete absense of cats and dogs from Innsmouth" `[soi]`. *Something is missing here. It was some time before I knew what.* In Dunwich and Vermont the whippoorwills do its warning: they stop, all at once. Under the Mountains it is a penguin, which is going the same way and takes no notice of him. In the desert, under the earth, on R'lyeh, on Yuggoth and beyond the Gate nothing alive would come, and there it is what he carries. In the Dreamlands there are more of them than anywhere.
+
+### 8.6 What hangs on his strap
+
+What people give him he does not put in a list. It hangs on the strap of his satchel, where one sees it from behind for as long as the game lasts, in the order in which he got it, each on its own bit of string, swinging as he walks. It makes no sound of its own at that: a clatter that went with every step was taken out of this game once (docs/ATMOSPHERE.md, round 83), so the bell's clapper is tied with a thread and the tin is wrapped. When one of them is heard it is because it has something to say.
 
 | From | What | What it does |
 |---|---|---|
-| whoever is told first | **rest** | the sign mends the mind to 100 again |
-| Dr. Morgan | **the salve** | the next thing that would take of the mind takes half; one a rest |
+| Dr. Morgan | **the salve**, in its tin | the next thing that would take of the mind takes half; one a rest |
 | Señora Herrero | **her son's bell** | rings once by itself when somebody stands behind him |
-| Gilman | **the chalk** | the farmer's sign on the ground: for 20 s no lesser foe steps over it; one a rest |
+| Gilman | **the chalk**, in a twist of paper | the farmer's sign on the ground: for 20 s no lesser foe steps over it; one a rest |
 | Elwood | **the watch** | Gilman sleeps; and the investigator does not walk in his sleep either |
 | Father Merluzzo | **the stub of the great candle** | lit at a sign: what hates light flinches from him until the next rest |
 | Zadok | **the whistle** | what comes up out of the water goes to the sound, not to him |
 
-And in their talk: they ask after him, and tell what they tell nobody else. The lit doors are the city's opinion of him: the chalk is fresh when he comes back clean and drawn twice over when he does not, and at V the lamp is taken in as he turns into the street. No face, no word.
+To these come what the people in his care give ([IN_YOUR_CARE.md](IN_YOUR_CARE.md)) and what the seven friends leave with him ([WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md)). What takes part in a fight takes a place, by the same rule as the other road's things ([WHAT_IT_PAYS.md](WHAT_IT_PAYS.md) 2.3): worn, or the one in the hand.
+
+And from IV on he has a muffler on. It was lying on the sign, badly knitted, with a card: *It gets cold in Dunwich.* (Or wherever it is that he goes next.) Nobody has signed it. Its two ends hang down his back, and the wind has them.
+
+So whoever looks at him from behind, which is what one does in this game for eighty hours, sees on the one road what has grown out of him, and on the other what has been hung on him.
+
+On the other road these things go into the satchel one by one, from the last up, and come out again as the steps let go. Nobody takes them back from him.
+
+### 8.7 In the streets, and at the end
+
+**The lit doors are the town's opinion of him.** The chalk is fresh when he comes back clean, and drawn twice over when he does not. From III a candle stands on the sill as he passes, from IV the step before the sign has been swept; at V, on the other road, the lamp is taken in as he turns into the street. No face, no word.
+
+**People** look up from what they are doing, from IV on, before he has spoken: a hand, a hat, a chair pushed out with a foot. They ask after him, and tell what they tell nobody else. On the other road they have nothing in their hands when he comes, and stand so that the counter is between them.
+
+**Once in every land, when it is quite bad, somebody comes whom one never asked**: a bucket out of a window, every telephone in a street, a dog. It is told in [WHAT_IT_PAYS.md](WHAT_IT_PAYS.md) 6.2. **The seven allies**, won, come when they are called before a horror ([WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md) 2.3).
 
 **On the night before the Court** whoever he stood by has come to the last sign, six at most, or has sent something; those behind lit doors always send. One by one, a line and a thing. The more there are, the lighter the place. In the last hall one of those things is spent for him, unasked. They are the voices of §9.2: it is not for company that they have come.
 They stand behind the sign and at the edge of its light, never within twelve metres of the key, the tall man or the clock, where the endings are filmed; and when an ending begins they are not there. No scene shows anybody it did not show before.
 
-**And once in every land, when it is quite bad, somebody comes whom one never asked**: a bucket out of a window, every telephone in a street, a dog. It is told in [WHAT_IT_PAYS.md](WHAT_IT_PAYS.md) 6.2, and is the other side's answer to all that can be had by doing wrong. **The seven allies**, won, come when they are called before a horror ([WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md) 2.3).
+### 8.8 How they are held equal
 
-Nobody is told that there are two roads. Most will walk a little on both. The journal's page **Those I stood by** has their names from the first on; what it is for is said by Kuranes.
+Nobody's man is the measure: the same investigator with the same levels, weapon and doses, on neither road.
+
+1. **In a horror's hall** (`tools/bands.mjs`, three test players, three horrors of different lands, sixty fights each): the one with the limbs at III, IV and V lies between nobody's man and a little below; the one in their midst likewise. The two roads are within 5 in 100 of each other in the mean, and at no single horror farther apart than 10.
+2. **Between two signs** (a road, a street and a cave, each walked a hundred times with what stands there): doses used, falls, and Echoes left at the end; the same two bounds.
+3. **In the purse**: what each has had by the Court, in Echoes, wares and things, by lives made up at random (`tests/goodLives.ts`): within a tenth.
+4. **In what there is to see**: so many scenes, so many things that stir, so many things to hold on the one side as on the other, land by land. This is a list, and it is counted ([WHAT_IT_PAYS.md](WHAT_IT_PAYS.md) 6.3).
+
+Where one of them comes out ahead, **its gift is made smaller or its price greater**, and the other's is never raised to meet it. Where a number has to be changed it is changed in `src/data/outside.ts` and `src/data/standing.ts` and nowhere else.
 
 ## 9. The endings
 

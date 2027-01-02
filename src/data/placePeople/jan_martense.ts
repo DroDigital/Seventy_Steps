@@ -159,7 +159,7 @@ export const JAN_MARTENSE: PlacePerson = {
         replies: [
           {
             id: 'by_his_brothers',
-            good: GOOD.wrong,
+            good: GOOD.silence,
             say: 'Jan Martense. Killed by his brothers.',
             then: [
               '[reading it slowly] That is so.',

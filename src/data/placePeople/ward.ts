@@ -219,7 +219,7 @@ export const WARD: PlacePerson = {
           },
           {
             id: 'stay',
-            good: GOOD.silence,
+            good: GOOD.wrong,
             say: 'Stay here. I will come by and tell you what is lit.',
             then: [
               "[surprised] Would you really? [warmly] Then I'd like to. There's a Tillinghast by the wall I haven't read properly.",

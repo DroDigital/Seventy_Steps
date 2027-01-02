@@ -203,7 +203,7 @@ export const TLA_YUB: PlacePerson = {
           },
           {
             id: 'end',
-            good: GOOD.wrong,
+            good: GOOD.silence,
             say: 'Give it to me. Your watch is over.',
             then: [
               seen('I have to open the fingers one after the other. In my hand the flame turns yellow, like anybody\'s, and then it goes out.'),
@@ -213,7 +213,7 @@ export const TLA_YUB: PlacePerson = {
           },
           {
             id: 'hers',
-            good: GOOD.wrong,
+            good: GOOD.silence,
             say: 'Keep it. But let it be your gate, and not theirs.',
             then: [
               seen('The arm comes in again. For a while the flame does not move at all.'),

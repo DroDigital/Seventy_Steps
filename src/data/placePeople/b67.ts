@@ -175,7 +175,7 @@ export const B67: PlacePerson = {
           },
           {
             id: 'on_foot',
-            good: GOOD.silence,
+            good: GOOD.wrong,
             say: 'No, thank you. I came on foot, and I will go home on foot.',
             then: [
               '[evenly] Of course. [long pause] On foot.',

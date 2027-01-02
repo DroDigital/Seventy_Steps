@@ -208,7 +208,7 @@ export const KHEPHNES: PlacePerson = {
           },
           {
             id: 'file',
-            good: GOOD.silence,
+            good: GOOD.wrong,
             say: 'File it under his name.',
             then: [
               seen('He writes a new label, and lets the ink dry. Then he puts the case up on the shelf behind me, over my head, without getting up. His arm is long enough.'),

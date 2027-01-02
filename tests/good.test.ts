@@ -75,27 +75,25 @@ describe('what is well done', () => {
     expect(without).toEqual([]);
   });
 
-  it('takes off a little less than the wrong beside it adds', () => {
-    expect(GOOD).toEqual({ silence: 2, wrong: 3, betrayal: 5, kept: 5, declined: 2 });
+  it('takes off exactly what the wrong beside it adds (2027-01-02, for the parity of both ways: until then 2 / 3 / 5, a little less)', () => {
+    expect(GOOD).toEqual({ silence: 3, wrong: 5, betrayal: 8, kept: 5, declined: 3 });
     expect([WEIGHT.silence, WEIGHT.wrong, WEIGHT.betrayal]).toEqual([3, 5, 8]);
     for (const { c, w } of goods) {
       const g = begun();
       setStage(g, 5);
       const was = outsideness(g);
       w.do(g);
-      expect([2, 3, 5], `${c.id}.${w.id}`).toContain(was - outsideness(g));
+      expect([3, 5, 8], `${c.id}.${w.id}`).toContain(was - outsideness(g));
     }
   });
 
-  it('beside one deed of a weight, is worth what the rule says of that weight', () => {
-    const worth: Record<number, number> = { 3: GOOD.silence, 5: GOOD.wrong, 8: GOOD.betrayal };
+  it('beside a deed is worth what that deed weighs, each good answer of them; and the smallest where nobody offered a wrong one', () => {
     for (const c of CHOICES.filter((x) => !x.id.startsWith('care:'))) {
       const weights = c.ways.flatMap((w) => {
         const g = begun();
         w.do(g);
         return w.side === 'his' && outsideness(g) ? [outsideness(g)] : [];
       });
-      if (!weights.length) continue; // (no wrong side: what the true or kind answer is worth stands beside it in the data)
       const off = c.ways.filter((x) => x.side === 'good').map((w) => {
         const g = begun();
         setStage(g, 5);
@@ -103,8 +101,8 @@ describe('what is well done', () => {
         w.do(g);
         return was - outsideness(g);
       });
-      // (where there are two good answers the better one is worth it, and the other may be worth less: it does less for them)
-      expect(weights.map((x) => worth[x]), c.id).toContain(Math.max(...off));
+      // (until 2027-01-02 the lesser of two good answers was worth less than the better: it would have been the longer way back)
+      for (const x of off) expect(weights.length ? weights : [GOOD.silence], c.id).toContain(x);
     }
   });
 
@@ -192,37 +190,86 @@ describe('what is well done', () => {
     expect(spent).toEqual([]);
   });
 
-  it('a deed that is put right weighs nothing from the start: what had paled it pales the line before', () => {
+  it('a page holds sixty and no more: the oldest lines fade by themselves, and the newest weigh what they say', () => {
+    const g = begun();
+    const ids = Object.keys(DEEDS).filter((id) => id !== NAMES && !isChalk(id));
+    for (const id of ids) {
+      const was = outsideness(g);
+      if (!deed(g, id)) continue;
+      expect(pageLines(g).at(-1), id).toMatchObject({ deed: id, left: DEEDS[id]!.weight });
+      expect(outsideness(g), id).toBe(Math.min(OUTSIDE.page, was + DEEDS[id]!.weight));
+    }
+    const lines = pageLines(g);
+    const first = lines.findIndex((l) => l.left === l.weight);
+    expect(first).toBeGreaterThan(10);
+    expect(lines.slice(0, first).filter((l) => !l.old), 'what is pale is old').toEqual([]);
+    expect(lines.slice(0, first - 1).every((l) => !l.left), 'and one line at most is half of it').toBe(true);
+    expect(lines.every((l) => !l.by), 'nobody paled it').toBe(true);
+    const page = bookPage(g)!.lines;
+    expect(page.flatMap((l, i) => (l.note ? [[i, l.note]] : [])), 'it is said once, at the last of them').toEqual([[lines.findLastIndex((l) => l.old), t('book.old')]]);
+    expect(OUTSIDE.page + OUTSIDE.weighs.reduce((a, b) => a + b, 0), 'and the herald is in reach of a full one').toBeGreaterThan(OUTSIDE.herald);
+    keepGood(g, keptKey('zadok'));
+    expect(outsideness(g), 'from the fullest page one good thing is felt at once').toBe(OUTSIDE.page - GOOD.kept);
+  });
+
+  it('a deed that is put right takes off what it weighed, wherever that stands by now: out of its own line first, and then out of the last ones', () => {
     const g = begun();
     deed(g, 'cold_doctor');
     deed(g, 'left_gilman');
     keepGood(g, keptKey('zadok'));
-    expect(outsideness(g)).toBe(DEEDS.cold_doctor!.weight);
+    const [doctor, gilman] = [DEEDS.cold_doctor!.weight, DEEDS.left_gilman!.weight];
+    expect(outsideness(g)).toBe(doctor + gilman - GOOD.kept);
     turn(g, 'left_gilman');
-    expect(outsideness(g)).toBe(DEEDS.cold_doctor!.weight - GOOD.kept);
+    expect(outsideness(g), 'what had paled it is not lost').toBe(Math.max(0, doctor - GOOD.kept));
+    const full = begun(); // ...and one so old that nothing is left of it takes as much off the page as a new one
+    const ids = Object.keys(DEEDS).filter((id) => id !== NAMES && !isChalk(id)).filter((id) => deed(full, id));
+    const [old] = ids;
+    expect(pageLines(full)[0]).toMatchObject({ deed: old, left: 0 });
+    turn(full, old!);
+    expect(outsideness(full)).toBe(OUTSIDE.page - DEEDS[old!]!.weight);
+    expect(pageLines(full)[0]).toMatchObject({ struck: true });
+    expect(bookPage(full)!.lines.at(-1)!.note, 'and the line it went out of says so').toContain(t('book.since.righted'));
+  });
+
+  it('a door past the third weighs nothing, and has its place once one of the three has been drawn again', () => {
+    const g = begun();
+    const doors = Object.keys(DEEDS).filter(isChalk);
+    for (const id of doors.slice(0, 4)) deed(g, id);
+    const one = DEEDS[doors[0]!]!.weight;
+    expect(outsideness(g)).toBe(3 * one);
+    turn(g, doors[0]!);
+    expect(outsideness(g)).toBe(2 * one);
+    deed(g, doors[4]!);
+    expect(outsideness(g)).toBe(3 * one);
   });
 });
 
 // ---- the same rule, written once more, from the document alone ------------------------------------------------------------------------------
 function reckon(told: readonly string[]): { sum: number; steps: number } {
   const copy = told.indexOf(HIS_COPY);
-  const stack: number[] = [];
-  let doors = 0;
+  let page: { id: string; weighs: number; left: number }[] = [];
+  const doors = new Set<string>();
+  const held = (): number => page.reduce((n, l) => n + l.left, 0);
   told.forEach((k, i) => {
+    let off = i > copy ? goodOf(k) : 0;
     if (k.startsWith('deed:')) {
-      const d = DEEDS[k.slice(5)]!;
-      if (told.indexOf(turnedKey(k.slice(5))) > copy) return;
-      stack.push(isChalk(k.slice(5)) && ++doors > 3 ? 0 : d.weight);
+      const id = k.slice(5);
+      const weighs = isChalk(id) && doors.size >= 3 ? 0 : DEEDS[id]!.weight;
+      if (isChalk(id)) doors.add(id);
+      page.push({ id, weighs, left: weighs });
+      // (2027-01-02: a page holds sixty, and the oldest give up what is too much)
+      for (const l of page) while (held() > 60 && l.left > 0) l.left--;
+    } else if (k.startsWith('turned:') && i > copy) {
+      const line = page.find((l) => l.id === k.slice(7))!;
+      off = line.weighs - line.left; // (...so what is put right takes off what it weighed, and not only what is left in its own line)
+      doors.delete(line.id);
+      page = page.map((l) => (l === line ? { ...l, left: 0 } : l));
     }
-    for (let off = i > copy ? goodOf(k) : 0; off > 0 && stack.length;) {
-      const last = stack.pop()!;
-      if (last > off) stack.push(last - off);
-      off -= last;
-    }
+    for (const l of [...page].reverse()) while (off > 0 && l.left > 0) [l.left, off] = [l.left - 1, off - 1];
   });
   let steps = 0;
   while (steps < 3 && told.includes(stepTaken(steps + 1))) steps++;
-  return { sum: stack.reduce((a, b) => a + b, 0) + [6, 10, 15].slice(0, steps).reduce((a, b) => a + b, 0), steps };
+  return { sum: held() + [6, 10, 15].slice(0, steps).reduce((a, b) => a + b, 0), steps };
 }
 
 /** Goes on his road from where a life stands, doing nothing but what there is to do for him, and going by his copy when he says that he has one. */

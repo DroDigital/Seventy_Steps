@@ -9,7 +9,7 @@ import { localeId, story, t } from '../core/i18n';
 import { DEEDS } from '../data/deeds';
 import { goodThing } from '../data/good';
 import { OUTSIDE, WEIGHT } from '../data/outside';
-import { slippedKey } from '../data/outsideKeys';
+import { slippedKey, turnedKey } from '../data/outsideKeys';
 import { getRegion } from '../data/regions';
 import { speakerDef } from '../data/speakers';
 import { changed, lastPaled, letGoNow } from './book';
@@ -80,7 +80,7 @@ const ARTICLE = /^(The|Der|Die|Das|Le|La|Les|L['’]|El|Los|Las)(?=[ \p{Lu}])/u;
 const namesOf = (names: readonly string[]): string =>
   new Intl.ListFormat(localeId(), { type: 'conjunction' }).format(names.map((n, i) => (i ? n.replace(ARTICLE, (a) => a.toLowerCase()) : n)));
 
-/** Since when a line has been pale: who had an answer of him, who came through, what else was well done; and that this is what it did. */
+/** Since when a line has been pale: who had an answer of him, who came through, what else was well done or put right; and that this is what it did. */
 function sinceWhen(line: Line): string | undefined {
   const was = (line.struck ? [] : (line.by ?? [])).map((key) => goodThing(key));
   const said: string[] = [];
@@ -91,6 +91,7 @@ function sinceWhen(line: Line): string | undefined {
     else if (names.length) said.push(t('book.since.some'));
   }
   for (const kind of ['declined', 'laid'] as const) if (was.some((w) => w?.kind === kind)) said.push(t(`book.since.${kind}`));
+  if (!line.struck && line.by?.some((key) => key.startsWith(turnedKey('')))) said.push(t('book.since.righted'));
   return said.length ? [...said, t('book.since.pale').replaceAll(' ', '\u00a0')].join(' ') : undefined;
 }
 
@@ -101,15 +102,16 @@ export function bookPage(g: Game): BookPage | null {
   const lines = pageLines(g);
   if (!g.overworld || !lines.length) return null;
   const { told } = g.overworld;
-  const old = changed(g);
+  const before = changed(g);
+  const oldest = lines.filter((l) => l.old && !l.struck).at(-1); // (said once, at the last of them: that is as far as it goes)
   return {
     title: bookTitle(g),
     ...(byHis(g) && { head: t('book.copy') }),
     lines: lines.map((l): PageLine => {
-      const before = old?.find((o) => (l.step ? o.step === l.step : o.deed === l.deed));
-      const was = before && (inkOf(before) !== inkOf(l) || before.struck !== l.struck) ? { ink: inkOf(before), struck: before.struck } : undefined;
+      const then = before?.find((o) => (l.step ? o.step === l.step : o.deed === l.deed));
+      const was = then && (inkOf(then) > inkOf(l) || then.struck !== l.struck) ? { ink: inkOf(then), struck: then.struck } : undefined;
       const slipped = l.step && l.struck && told.has(slippedKey(l.step));
-      const note = slipped ? t('book.slipped') : sinceWhen(l);
+      const note = slipped ? t('book.slipped') : [sinceWhen(l), l === oldest && t('book.old')].filter(Boolean).join(' ');
       return {
         ...(l.step ? { text: t(`book.step${l.step}`), step: true } : { text: story(lineOf(g, l.deed!)), place: placeName(DEEDS[l.deed!]?.realm) }),
         ink: inkOf(l), struck: l.struck, ...(slipped && { slipped }), ...(note && { note }), ...(was && { was }),

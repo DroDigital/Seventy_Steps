@@ -13,6 +13,7 @@ export const OUTSIDE = {
   asks: [12, 30, 55], // the weight from which each of the three steps is asked: the Oath, the Secret Name, the Throne
   weighs: [6, 10, 15], // what each of them weighs itself
   lands: [1, 2, 4], // and in how many lands a horror must have fallen by then
+  page: 60, // so much a page holds of deeds, the steps not counted: what comes on top of it the oldest lines give up, whose ink has gone pale by itself (2027-01-02)
   chalks: 3, // so many signs wiped from doors count, and no more (data/deeds.ts `chalk_<who>`)
   herald: 70, // the threshold of the herald's ending: the last step taken, and this much in all
 } as const;
@@ -22,14 +23,16 @@ export const WEIGHT = { silence: 3, courtesy: 3, wrong: 5, chalk: 5, stone: 6, b
 
 /**
  * What a good decision takes off again (the author, 2026-12-29: "making good decisions should also lower the state of corruption accordingly"): the
- * one beside each of the weights above, by what it would have weighed to do the other thing; and what is reckoned with no answer to mark it by.
+ * one beside each of the weights above takes off exactly what it would have weighed to do the other thing (2027-01-02, for the author's other word:
+ * "both paths should present balanced advantages and disadvantages, maintaining parity between the two options"; until then it was a little less).
+ * Where nothing evil could have been said it is the smallest.
  */
 export const GOOD = {
-  silence: 2, // beside a silence or a courtesy; and what ends somebody's waiting where nothing evil could have been said
-  wrong: 3,
-  betrayal: 5,
-  kept: 5, // somebody brought through who was in his care, whoever it was (docs/IN_YOUR_CARE.md)
-  declined: 2, // the tall man's courtesy turned down
+  silence: WEIGHT.silence, // and what ends somebody's waiting where nothing evil could have been said
+  wrong: WEIGHT.wrong,
+  betrayal: WEIGHT.betrayal,
+  kept: WEIGHT.wrong, // somebody brought through who was in his care, whoever it was (docs/IN_YOUR_CARE.md)
+  declined: WEIGHT.courtesy, // the tall man's courtesy turned down
 } as const;
 
 /** The ways back that are done with one's own hands and feet (docs/OUTSIDENESS.md 3.3). */

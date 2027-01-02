@@ -232,7 +232,7 @@ export const BARNABAS: PlacePerson = {
           },
           {
             id: 'come',
-            good: GOOD.wrong,
+            good: GOOD.silence,
             say: 'Ask her to come and see you.',
             then: ['[startled] Like THIS? [pause] Then I shall want a fresh flower.', "[hurriedly] If she asks, I was dressed. And it's gout."],
           },

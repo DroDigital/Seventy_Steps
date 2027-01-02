@@ -8,6 +8,10 @@ Asked on 2026-12-29. The author's words, whole:
 
 And the same hour: "making good decisions should also lower the state of corruption accordingly."
 
+And on 2 January 2027, which **bounds all that stands above**: "The bonuses associated with path corruption must never be overpowered or exceed the resulting deficiencies. Creative decisions should ensure both paths are equally engaging (referencing the Fable 1-3 video games, which utilize a comparable mechanic). Ultimately, both paths should present balanced advantages and disadvantages, maintaining parity between the two options."
+
+So what wrong pays is *different*, and never more. Whatever on this page turns out to be worth more than its price, or more than what the other answer leads to, is made smaller (§7.2).
+
 This is the second of two pages. The first, [WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md), tells of the seven who can be friends or enemies, and of the four others with whom it can come to blows. This one tells what every wrong in the whole game pays, what every right one has instead, and what the new things are.
 
 Words in “curly quotes” with a tag are the tale's own: [ca] *Cool Air*, [dwh] *The Dreams in the Witch House*, [h] *The Hound*, [hd] *The Haunter of the Dark*, [cdw] *The Case of Charles Dexter Ward*, [soi] *The Shadow over Innsmouth*, [td] *The Thing on the Doorstep*, [dh] *The Dunwich Horror*, [wid] *The Whisperer in Darkness*, [mm] *At the Mountains of Madness*, [sot] *The Shadow out of Time*, [mo] *The Mound*, [cc] *The Call of Cthulhu*, [c] *Celephaïs*, [dq] *The Dream-Quest of Unknown Kadath*, [shh] *The Strange High House in the Mist*, [bws] *Beyond the Wall of Sleep*, [hwr] *Herbert West: Reanimator*, [pm] *Pickman's Model*, [hn] *History of the Necronomicon*, [n] *Nyarlathotep*, [fb] *From Beyond*. *Italics* are the game's words or proposed ones. What is ours and not the tale's is said to be ours.
@@ -18,7 +22,7 @@ If whoever keeps Gilman's leaf only loses what Elwood would have given him for i
 
 **The coin of evil is a thing.** One has it at once. It is in one's own hand, it works whenever one likes, one owes nobody a word for it, and it does something nothing else in the world can do: it opens a corner of the wall before a horror's door, it makes a whole pavement kneel, it puts somebody else in one's own place at the moment one dies. It has a price too, a small one or a dreadful one, and the price is always paid by one's own body or one's own mind, and is always known beforehand.
 
-**The coin of good is somebody.** One never has it. It comes, late and unasked, and once: a voice at the edge of a fight, a lamp in a window where no lamp was, a stair under one's foot. One cannot equip it, repeat it or rely on it, and it is not for sale.
+**The coin of good is somebody.** It comes, late and unasked: a voice at the edge of a fight, a lamp in a window where no lamp was, a stair under one's foot, a cat on the wall that has been walking along for a while. One cannot buy it or call it up at will, and the more people there are in it the oftener it comes ([OUTSIDENESS.md](OUTSIDENESS.md) 8: five steps, each with a gift and a price of the same size as the other road's). What people give one to keep hangs on one's strap, and some of it has a use as good as any stolen thing.
 
 So the two can envy each other. The one who did no wrong walks past a door that will not open to him, and knows that there is somebody somewhere who would have stepped through the corner of the wall. The other stands in a very dark place with eleven wonderful things in his pockets, and calls, and nobody comes.
 
@@ -46,18 +50,21 @@ And the last rule, which makes all the others bearable: **one may always give it
 
 ### 2.2 How great for how much
 
-| the wrong | what it pays |
-|---|---|
-| **a silence**, a small untruth, a courtesy | something at once, and used up |
-| **a wrong** | something with one use, that stays |
-| **a stone** (the five white ones) | a fight made easier, and a level after it |
-| **a betrayal** | something one could not have imagined, and then cannot imagine doing without |
+| the wrong | what it pays | what the answer beside it pays |
+|---|---|---|
+| **a silence**, a small untruth, a courtesy | something at once, and used up | a name on the page, and something they tell nobody else; of the courtesy, a tenth off the horror |
+| **a wrong** | something with one use, that stays | a thing for the strap, or what was held back for him; and somebody in that land who will come |
+| **a stone** (the five white ones) | a fight made easier, and a level after it | the land's lesser people stay as few as they were, and something is put by for him there twice |
+| **a betrayal** | something one could not have imagined, and then cannot imagine doing without | somebody for the rest of the game |
+
+Both columns are worth the same to somebody who counts, over the whole game. The left one is had today.
 
 ### 2.3 Three ways of having a thing
 
 A great many good things in one bag make a man who can do everything, and that is dull and breaks every fight in the game. So: **whatever touches a fight takes a place.**
 
 - **Worn.** Fifteen of them. They go where the relics go, two places, three with the silver chain. They hang on the same page as the relics, chosen at an Elder Sign, and the page names them as it names the others: what it gives in green, what it takes in red.
+- *(The same three ways, the same places and the same measure hold for what people give: [OUTSIDENESS.md](OUTSIDENESS.md) 8.6, [WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md) 2.3. The bell and somebody's jade want the same place.)*
 - **In the hand.** Fourteen of them. **One at a time**, chosen at an Elder Sign; the others stay in the bag. All are used with the same movement: guard raised, and the key for one's medicine. The movement takes its time and can be struck out of one's hand, like drinking. **And at the sign one either takes something in the hand or thinks of somebody.** Whoever has made a friend and stolen a harness has both, and may bring one.
 - **Kept.** Seven. They want no place, since they do nothing in a fight. They change how one goes about.
 
@@ -310,13 +317,17 @@ The Echoes stand in the first page (5.2). Nobody pays them out; they run out of 
 
 ## 6. What good has that evil has not
 
-This chapter is as important as the third. If only evil gave anything, the page would be a trap, and the good man its fool.
+This chapter is as important as the third. If only evil gave anything, the page would be a trap, and the good man its fool. Since 2 January 2027 it is the author's rule that the two weigh the same; what was missing on this side until then was not worth but *presence*: it came seldom, it could not be held in the hand, and one did not see it on him. That is mended in [OUTSIDENESS.md](OUTSIDENESS.md) 8.
 
 ### 6.1 What stands on that side
 
 | | |
 |---|---|
+| **Five steps** | Simply and Gravely, Not Unmarked, A Guard of Light, Well Known and Often Spoken Of, In Their Midst: each with a gift and a price ([OUTSIDENESS.md](OUTSIDENESS.md) 8.2) |
+| **A small black kitten** | and what else comes to him of itself every few minutes, as the limbs stir on the other side; it grows up in the course of the game (8.4, 8.5) |
 | **Sleep** | Whoever has told one person the truth about the sky wakes with a whole mind at every sign |
+| **Something put by** | once in every land, in brown paper, with a card |
+| **What hangs on his strap**, and a muffler | seen from behind for the whole of the game |
 | **Seven friends** | A horror stands blind for four seconds; a blow already falling does not arrive; a mountain lies on its back ([the first page](WHO_STANDS_WITH_YOU.md), 2.3) |
 | **Six small things that people gave one** | A salve, a bell that rings by itself when somebody stands behind one, a piece of Gilman's chalk, a watch, a candle's stub, Zadok's whistle |
 | **What those in one's care give** | Echoes, a dose for good, a hidden way, the whole of Yuggoth in the map, a tune |
@@ -356,6 +367,23 @@ And one great thing, in every land:
 
 ### 6.3 Laid side by side
 
+Counted by kinds, over the whole game:
+
+| | the one who did wrong | the one who did not |
+|---|---|---|
+| steps, each with a gift and a price | I to V | I to V |
+| scenes of its own | his thirteen visits, the Oath, the Name, the Throne | the candles in the windows, the parcel, *In Their Midst*, seven who are brought through, the night before the Court |
+| what comes of itself, every few minutes | the limbs | the cat, the moths, the lamps, what he carries |
+| what is seen on him | the shadow, the cuff, the coat, six limbs | the strap, the button, the muffler, who walks behind him |
+| to wear | 15 | 7 (three of the strap, four from friends) |
+| for the hand | 14 | 9 (three of the strap, six friends to think of) |
+| kept | 7 | 9 (six from those in his care, three from friends) |
+| what comes unasked, once in a land | nobody | 13 who come, 13 parcels |
+| Echoes paid out | by the tall man, the traders at the wharf, eleven dead | by those who were waiting: what was held back, seven brought through, what friends send |
+| fights of its own | eleven, and hard | those who wait on the road by night, once in a land |
+
+And by land, what one thinks of first:
+
 | | the one | the other |
 |---|---|---|
 | the university | eight seconds after death · light in one's own eyes · the cleverest man of his age, in a box | a star · a bucket of water |
@@ -389,8 +417,9 @@ What a relic is worth has been measured, with a player who is still learning, ag
 2. **A pair in which there are new things is never better than the best old pair**: 0.57. That holds also with the Hook, the Heartwood and the Salt, and no two sources of the same mercy count together: saved from death once, not to be interrupted from one thing at a time.
 3. **What one has in the hand is worth half a relic at most** in a horror's hall. Its great hour is outside, among many.
 4. **It is worth no more than a friend is**, who stands where it could have been.
+5. **Neither road is ahead** (the author, 2 January 2027). Somebody with the best the one road has, and somebody with the best the other has, at the same levels, are within 5 in 100 of each other over the horrors, and neither is above nobody's man by more than a good pair of relics is. Measured with each land's things as they come, not only at the end ([OUTSIDENESS.md](OUTSIDENESS.md) 8.8).
 
-To be measured first: What the Doctor Taught, the Art of Tsath, the Splinter, All Transitions, the Camera, the Guard, the Conch. Hardly any other touches a horror. Those that work on eyes, ears and minds (the Jade, the Quiet, the String, the Plug, the Idol, the Crowns) need a bench of their own: a street with five of them in it, walked a hundred times. If one is too strong, **its price is raised or its hour made rarer, and never its deed made smaller**. Eight seconds may become six. They may not become a tenth more health.
+To be measured first: What the Doctor Taught, the Art of Tsath, the Splinter, All Transitions, the Camera, the Guard, the Conch. Hardly any other touches a horror. Those that work on eyes, ears and minds (the Jade, the Quiet, the String, the Plug, the Idol, the Crowns) need a bench of their own: a street with five of them in it, walked a hundred times. If one is too strong, **its price is raised or its hour made rarer** before its deed is made smaller; and the other side's is never raised to meet it. Eight seconds may become six. They may not become a tenth more health.
 
 ### 7.3 The tall man's part, and the book
 
@@ -451,6 +480,8 @@ The deeds still being written (Edmund Carter, S'ngac, Benijah Corey, Edwin Lilli
 - Taking back its deed ends each thing, in the same step of the simulation, and pays what was withheld at most once.
 - Whoever has done no wrong finds none of the names anywhere: not in a list, a count, a hint, an achievement, the demo's credits.
 - Whoever was lost in care leaves nothing, and pays nothing; and his turning is there.
+- In every land there is as much on the one side as on the other, by the list of §6.3, one more or less.
+- Of lives made up at random (`tests/goodLives.ts`) the wicked and the kind end within a tenth of each other in Echoes, things counted at what a trader would ask.
 - Every ending, stair, ware and quest can be reached with every thing worn, in the hand and laid down.
 - What the hand, the knock or the chant take or throw pays no Echoes, so that nothing here is a treadmill.
 
@@ -470,7 +501,7 @@ The deeds still being written (Edmund Carter, S'ngac, Benijah Corey, Edwin Lilli
 ## 8. What is left out, and why
 
 - *Things that are only stronger.* There is no room for them, and nobody has ever told anybody of them at supper.
-- *A good twin for each evil thing.* Then it would be two shops with different signs over the door.
+- *A good twin for each evil thing.* Two shops with different signs over the door are still one shop. What the other road has is of the same rank and of another kind, and it is counted and weighed against this one (§6.3, §7.2), not copied from it.
 - *That each thing slowly corrupts its owner.* The deed has been weighed. To weigh the thing as well would be to punish him daily for something he has done once, and nobody would use what he has paid for.
 - *A curse nobody told one about.* The devil of these tales is honest. It is the one thing that is really dreadful about him.
 - *A fourth place to wear something, for the wicked.* It would be the best of all, and therefore the end of all choosing.

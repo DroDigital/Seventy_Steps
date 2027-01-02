@@ -27,7 +27,7 @@ export const ARM_VOICE = {
   cane: { strike: 'hitCane', level: 1, opens: 0, crushes: 1, body: 0.55, guard: 'wood', wall: 'wallWood', timber: 'wallWood', swing: 'swingCane', lead: 9 },
   razor: { strike: 'hitRazor', level: 0.72, opens: 0.9, crushes: 0, body: 0.42, guard: 'steel', wall: 'wallSteel', timber: 'wallTimber', swing: 'swingRazor', lead: 5 },
   revolver: { strike: 'hitBullet', level: 1, opens: 0, crushes: 0.75, body: 0.6, guard: 'steel', wall: 'shotStone', timber: 'shotWood', swing: 'swingCane', lead: 9 },
-  limb: { strike: 'slimeCrush', level: 0.5, opens: 0, crushes: 0.5, body: 0.35, guard: 'wood', wall: 'wetCrush', timber: 'wetCrush', swing: 'swingCane', lead: 9 }, // (what is in his sleeve: a wet slap. Its way through the air: render/audio/limbAudio.ts)
+  limb: { strike: 'slimeCrush', level: 0.6, opens: 0, crushes: 0.5, body: 0.35, guard: 'wood', wall: 'wetCrush', timber: 'wetCrush', swing: 'swingCane', lead: 9 }, // (what is in his sleeve: a wet slap. Its way through the air: render/audio/limbAudio.ts)
   other: { strike: 'smack', level: 0.85, opens: 0, crushes: 0.8, body: 0.8, guard: 'wood', wall: 'wallWood', timber: 'wallWood', swing: 'swingCane', lead: 9 },
   ...(__DEMO__ ? {} : { // (the demo has none of these arms)
     axe: { strike: 'hitAxe', level: 1, opens: 0.75, crushes: 0.6, body: 0.85, guard: 'wood', wall: 'wallSteel', timber: 'wallTimber', swing: 'swingAxe', lead: 13 },

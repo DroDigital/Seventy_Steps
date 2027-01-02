@@ -179,7 +179,7 @@ export const SNGAC: PlacePerson = {
           },
           {
             id: 'as_you_are',
-            good: GOOD.silence,
+            good: GOOD.betrayal,
             say: 'Come as you are, and never mind the bottle.',
             then: [
               seen('It comes along beside me as far as the last of the lamps. There it grows thinner, first on one side and then on the other, and stops, and goes back.'),
