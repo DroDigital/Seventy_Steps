@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { emptyInput, type InputFrame } from '../src/core/input';
+import { ON_HIM } from '../src/data/afflictions';
 import { ATTACKS } from '../src/data/attacks';
 import { GRIP_PATHS } from '../src/data/gripPaths';
 import { closesOn, GRIPS, HOLD, limbOfHand, type GripRank } from '../src/data/grips';
@@ -15,8 +16,10 @@ import { parseModel, type CreatureModel } from '../src/render/models/modelFormat
 import { clipFrame } from '../src/render/models/modelPlayer';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
 import { startMove } from '../src/systems/actions';
+import { fullOf } from '../src/systems/afflictions';
 import { teleport } from '../src/systems/checkpoints';
 import { strike } from '../src/systems/combat';
+import type { Game } from '../src/systems/components';
 import { joinCompanion } from '../src/systems/coop';
 import { attacksOf, resolveCreature, spawnCreature, toCombatant } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
@@ -215,6 +218,35 @@ describe('the hold', () => {
     expect(woke).toBe(true);
     expect(s.g.player.held).toBeNull();
     expect(s.g.ecs.c.actor.get(s.me)!.move).toBeNull();
+  });
+
+  it('does not take hold of whom its first touch has killed by what it carried', () => { // (2027-01-02: the wound it opened was the death of him, and he was seized all the same, tore free and walked on with no health)
+    const wounding = Object.keys(GRIPS).filter((grab) => {
+      const maker = MAKERS.get(grab)!;
+      const carries = toCombatant(maker.variant ? resolveCreature(maker.id, maker.variant)! : ENTITIES.find((e) => e.id === maker.id)!).moves[grab]?.hit?.carries;
+      return !GRIPS[grab].chained && !!carries && ON_HIM[carries.kind].atOnce > 0;
+    });
+    expect(wounding).toContain(LESSER);
+    for (const grab of wounding) {
+      let [died, woke, last, hold] = [0, false, '', false];
+      let game: Game | undefined;
+      expect(() => caught(grab, (g) => {
+        game = g;
+        const { health, ail, actor } = g.ecs.c;
+        const me = g.player.id;
+        health.get(me)!.hp = health.get(me)!.max * 0.02; // (more than the blow takes, and less than the wound or the cold does)
+        ail.set(me, { load: Object.fromEntries((['bleed', 'frost'] as const).map((kind) => [kind, fullOf(g, me, kind) - 1])), touched: { bleed: g.frame + 200, frost: g.frame + 200 }, soaked: {}, held: {}, times: {} });
+        g.events.on('HeldFast', () => void (hold = true));
+        g.events.on('Respawned', () => void (woke = true));
+        g.events.on('Died', (e) => {
+          if (e.entity !== me) return;
+          died++;
+          last = actor.get(me)!.move ?? '';
+        });
+      }), grab).toThrow('does not take hold');
+      for (let i = 0; i < 900 && !woke; i++) stepGame(game!, emptyInput());
+      expect({ died, last, hold, woke }, grab).toEqual({ died: 1, last: 'death', hold: false, woke: true });
+    }
   });
 
   it('takes him off his mount', () => {

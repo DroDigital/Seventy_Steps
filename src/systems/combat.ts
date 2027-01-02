@@ -236,6 +236,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
   else if (felt.enemyScale !== 0 && LANDS.has(outcome) && !g.ecs.c.phantom.has(attacker)) {
     for (const what of [blow.carries, blow.wound]) if (what) load(g, target, blow.credit ?? attacker, what, 1, blow.lingering); // (each to its own gauge: several may fill, and hold, at once)
+    if (h.hp <= 0) return 'kill'; // what it carried was the death of them (2027-01-02: whoever struck was told of a mere hit, and a grab took hold of the dead)
   }
   return outcome;
 }
