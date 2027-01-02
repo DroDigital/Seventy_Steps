@@ -1099,7 +1099,7 @@ place; `eyeballs([(middle, radius), …], lit)` for eyes) and `EYES` (where the 
 lit lies in a small map of its own (`glows`), one byte to four texels each way; a bright mark is a patch. The mesh is cut finer about the eyes, and the module's `eye*` anchors are set on the front of the real ones: the game draws
 their glint from afar there.
 
-**Second skins** at the same grain: `wear_skins.py` carries what the old second page changed over to the originals' colours (`SHOWN` the skin its pictures are of, `REPAINTED` the others, `WHOLLY` a function of both colours): the four eldritch skins, Bokrug's idol and Bokrug awake, Hypnos's hair gone white. Each is a picture of its own, `<piece>_<skin>.jpg`.
+**Second skins** at the same grain: `wear_skins.py` carries what the old second page changed over to the originals' colours (`SHOWN` the skin its pictures are of, `REPAINTED` the others, `WHOLLY` a function of both colours): the four eldritch skins, Bokrug's idol and Bokrug awake, Hypnos's hair gone white. Each is a picture of its own, `<piece>_<skin>.jpg`. What is to lie in the picture's own grain is laid on it there (`OVER`): the eldritch ghoul's void green seeps from the cracks that are in its hide.
 
 **Laid anew.** Two things keep their own uncut triangles and get one full-colour picture, `<id>_laid.jpg`, each of whose texels is the original's own colour at that place, two to a pixel of the game or as fine as the original has it. The pieces laid many times on one body
 (`ANEW`: Shub-Niggurath's ropes, a yithian's limbs): cut along the islands of the original, a limb laid twelve times would cost twelve times the cuts. And of every other piece the triangles that still show what is not due there when all is cut (`STUBBORN`): before that was done a cat's flank had
@@ -2080,6 +2080,14 @@ At the author's word (2026-12-24) the ghoul's page is Tripo's own texture (`ghou
 olive, ochre and grey-green and pocked dark, the paler dog face, the yellowed teeth, the bony claws. The light painted into it is evened and its
 highlights are held, for by the moon its raised parts read white-grey; no hue of it is changed. Each eye's red is laid again small at its anchor, so
 that it is never lost when the page's colours are gathered, and the eldritch form's third eye and cracks of light are painted as they were.
+
+### The picture itself, unbaked (2026-12-28, 2027-01-02)
+
+Since 2026-12-28 the ghoul wears the generator's own picture as it came, 607 texels to the metre where the page had 57, its "glaring red eyes" with it
+(nothing of it is mended, evened or held). The eldritch form wears the same picture, a little colder, with the third eye painted in its brow. Its cracks of
+light had been straight green strips laid across the hump without regard to what was under them: they come out of the hide's own cracks and hollows
+now, wherever the picture has a narrow place darker than what lies to both sides of it, in patches of the hump and the shoulders and about the third eye,
+brighter the deeper, with a little of the light on their edges (`creatures/ghoul_wear.py`, `OVER`).
 
 ## The message that began it, outside the Brief (2026-11-29)
 

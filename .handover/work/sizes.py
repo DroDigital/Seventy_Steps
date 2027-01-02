@@ -21,3 +21,10 @@ size=sum(os.path.getsize(p) for w in worn for p in (f'{R}/public/creatures/textu
 print('pictures worn: %d files %.1f MB, not found %s'%(len(worn),size/1e6,miss[:4])); lie=os.listdir(R+'/public/creatures/textures'); print('lying there: %d files %.1f MB'%(len(lie),sum(os.path.getsize(R+'/public/creatures/textures/'+x) for x in lie)/1e6))
 side.sort(); print('a sheet on the card: median %.1f MB, most %.1f, all %.0f'%(side[len(side)//2],side[-1],sum(side)))
 print('people now: %.1f MB'%(sum(os.path.getsize(os.path.join(a,x)) for a,_,c in os.walk(R+'/public/people') for x in c)/1e6))
+import statistics as st
+a=[];b=[]
+for f in sorted(glob.glob('/home/user/before_copy/public/creatures/models/*.s7m')):
+    m,_=s7m.unpack(open(f,'rb').read()); w,_=s7m.unpack(open(R+'/public/creatures/models/'+os.path.basename(f),'rb').read())
+    if 'sheet' in w: a.append([l['tris'] for l in m['lods']]); b.append([l['tris'] for l in w['lods']])
+for k,far in enumerate(('near','past 14 m','past 30 m')):
+    x=[i[k] for i in a if len(i)>k]; y=[i[k] for i in b if len(i)>k]; print('triangles',far,'median',st.median(x),'->',st.median(y),'most',max(x),'->',max(y))
