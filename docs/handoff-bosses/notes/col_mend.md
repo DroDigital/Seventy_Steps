@@ -41,3 +41,4 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - bands (12 fights standing, built>now) in col/mend/bands_built.log / bands_now.log: whisperer learner 75>42, martins 75>58, dagon masher 42>8, rhan learner 75>100, hastur learner 50>75, cthulhu learner 8>8 (edge of its band .08); rest same. Next: adept + cthulhu 24, v10, hc, blowHints audit, strike, pocket.
 - comesDown also after the hit (whisperer stays on him). blowHints audit: 1 fail 'creatures own 5' to mend
 - blowHints mended (marked rule: cos > -.7), 13 pass. committed. final re-runs: he.log, bands_final.log
+- new: strikes.ts rimOf(): waves/marks of a solid body set out from him if he stands within its rim (Azathoth safe hollow: 1 hit > 9). bands azathoth running: bands_aza.log / built; then bh3.log

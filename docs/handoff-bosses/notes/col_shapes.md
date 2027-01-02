@@ -37,3 +37,6 @@
 - 08:xx own capsules are now drawn in by the flat plan of EVERY pose (was 11 poses): bokrug idle sunk 8.6>.2. Final bakes: batches j (azathoth shub cthulhu yog ghatanothoa hastur) and k (rest): bj.log bk.log. Then measure all into s1.jsonl (rm first).
 - bands before done (b0_*.txt), after running (bands.sh /home/user/ss_col b1). azathoth air 3.09>.61 final.
 - data size: 11.4>15.3 MB raw, 6.0>8.0 MB gz; bands great_ones learner 67>33% (12 fights), haunter 67>42, lilith 92>100; pictures timed out under load 29: redo when bakes end (v1 server port 5392, pid in shapes/v1.pid)
+## Draft texts
+DECISIONS (2027-01-02): "Every part of the boss should have collision, so the investigator can't clip through": its parts are fitted to its skin. Causes: capsules by hand, never held against the skin; a bone's swell not in the radius. Mend: body_fit.mjs in the bake, for every body with a boss's script. Line of loose cloth. Measured: table. Fights: learner a little harder (numbers). Fell short: ...
+CHANGELOG: "You can no longer walk into a Great One's gown, through Lilith's or the Haunter's wings, into the boss shoggoth's side or over Cthulhu's toes; and nothing holds you off in empty air before Azathoth, Father Dagon, the horror of Martin's Beach, Shub-Niggurath, Tsathoggua or Nug. A blade finds them where they are drawn, too."
