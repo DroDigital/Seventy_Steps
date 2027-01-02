@@ -98,13 +98,13 @@ function mussel(p: Pen, r: Rng, at: Point, turn: number, long: number, k: number
 function gorgon(p: Pen, r: Rng, from: Point, way: number, long: number, half: number, left: number, open: number, edge: number): void {
   const to: Point = [from[0] + Math.sin(way) * long, from[1] + Math.cos(way) * long];
   const old = half > 2.3;
-  const [deep, pale] = [hex('#2c1813'), hex('#7a523a')];
+  const [deep, pale] = [hex('#21130f'), hex('#523628')];
   const line = bow(from, to, between(r, -0.16, 0.16), 6);
   const furred = ramp(3.4, 1.2, half);
   p.stroke(line, tapered(half, half * 0.84), (t, s) => lit(mixed(deep, pale, furred * (0.5 + 0.5 * Math.abs(Math.sin(t * 21)))), 1.12 - 0.34 * s));
   if (!old) for (let q = 0; q < 2; q++) {
     const at = line[1 + Math.floor(r() * (line.length - 1))]!;
-    p.disc([at[0] + (r() - 0.5) * 4.4, at[1] + (r() - 0.5) * 4.4], between(r, 0.9, 1.7), () => lit(mixed(HORN, BONE, r()), 0.94));
+    p.disc([at[0] + (r() - 0.5) * 4.4, at[1] + (r() - 0.5) * 4.4], between(r, 0.9, 1.7), () => lit(mixed(mixed(MURK, DULL, 0.25), HORN, r() * 0.8), 0.9));
   }
   if (left <= 0 || Math.hypot((to[0] - p.w / 2) / (p.w * 0.47), (to[1] - p.h * 0.5) / (p.h * 0.48)) > edge + 0.1 * Math.sin(Math.atan2(to[0] - p.w / 2, to[1] - p.h / 2) * 5)) return;
   for (const s of r() < 0.24 ? [-1, 0.1, 1] : [-1, 1]) gorgon(p, r, to, way * 0.94 + s * open * between(r, 0.7, 1.3), long * between(r, 0.78, 0.96), Math.max(1.7, half * between(r, 0.68, 0.78)), left - (r() < 0.16 ? 2 : 1), open * 0.97, edge);
@@ -183,7 +183,7 @@ function paint(b: Brush): void {
     const [t, s] = [Math.floor(k / 2) / 22, k % 2 ? 1 : -1];
     const y = 118 + t * 344;
     const long = 62 * quill(t) * between(r, 0.84, 1.08);
-    const paintOf = (d: number) => (q: number, e: number): RGB => lit(mixed(mixed(BLOOD, DULL, 0.15 + 0.55 * q), mixed(MURK, HORN, ramp(0.2, 0.9, q)), ramp(0.1, 0.75, q) * (0.6 + 0.36 * ramp(-0.4, 0.8, e * s))), d * (0.84 + 0.2 * Math.abs(Math.sin(e * 6 + q * 3))));
+    const paintOf = (d: number) => (q: number, e: number): RGB => lit(mixed(mixed(BLOOD, DULL, 0.15 + 0.55 * q), mixed(MURK, HORN, 0.7 * ramp(0.2, 0.9, q)), ramp(0.1, 0.75, q) * (0.6 + 0.36 * ramp(-0.4, 0.8, e * s))), d * (0.84 + 0.2 * Math.abs(Math.sin(e * 6 + q * 3))));
     pen.petal([64 + 1.4, y - 4], s * 1.02, long, 18, () => lit(mixed(BLOOD, DULL, 0.3), 0.66), s * 0.2, 0.6, 0.4);
     pen.petal([64, y], s * between(r, 0.9, 1.02), long, 16, paintOf(s > 0 ? 0.88 : 1), s * 0.2, 0.6, 0.4);
   }

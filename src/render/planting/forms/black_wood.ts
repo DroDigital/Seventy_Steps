@@ -396,8 +396,8 @@ const sinews: Form = {
   variants: [6, 3, 2], bows: true, uneven: 0.12,
   make(b, level, r) {
     const long = by(level, 9.5, 10, 10.5);
-    for (let k = 0; k < by(level, 5, 3, 2); k++) {
-      const [side, own, yaw, shift] = [((k * 2) % 5 - 2) * between(r, 0.5, 1), r() * 9, (r() - 0.5) * 0.3, (r() - 0.5) * 4];
+    for (let k = 0; k < by(level, 4, 3, 2); k++) {
+      const [side, own, yaw, shift] = [((k * 3) % 4 - 1.5) * between(r, 0.5, 1), r() * 9, (r() - 0.5) * 0.3, (r() - 0.5) * 4];
       const steps = by(level, 10, 6, 4);
       const thick = (k === 0 ? between(r, 0.32, 0.46) : k < 3 ? between(r, 0.16, 0.26) : between(r, 0.07, 0.12)) * by(level, 1, 1.2, 1.7); // (one root, and what winds about it)
       const [sway, turns] = [between(r, 0.7, 1.5), between(r, 2.4, 4)];
