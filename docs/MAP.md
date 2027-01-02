@@ -411,6 +411,10 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-25, eased after it was played, and how thick the enemies stand (docs/REBALANCE.md; docs/LEVEL_DESIGN.md, "How thick the enemies stand"): `data/crowdTuning.ts` (`CROWD`: how many may stand
   together, by weight, on the land, at its places and in a dungeon's rooms; `crowdWeight`, `crowdMost`, and since 2026-12-27 `guardMost`, a place's guard, less than its land's), `world/crowds.ts` (`thinLand`: the land's posts that would crowd it past that are left out of the plan).
   Held by `tests/crowds.test.ts` (every room, place and post) and `tests/hurtHover.test.ts` (what flies can be felled from the ground); the bosses' bands are a curve now, the first hours the gentlest (`WHOLE`, `tests/bands.ts`).
+- 2026-12-29, the open ground between the places (docs/LEVEL_DESIGN.md, "The open ground"): `data/openGround.ts` (`OPEN_GROUND`: how far apart one stands from the next, realm by realm; `POSTING`: what they keep clear of; `STRAYS`: what one is
+  about at its post, `does`, and how far it strays), `data/habitats.ts` (`HABITATS`: the ground each creature keeps to and what it does there, from its tale), `world/habitat.ts` (`habitatOf`: what ground a spot is, read off the map; `roadBy`),
+  `world/openGround.ts` (`peopleOpenGround`: parts the groups with no place to hold, then fills the ground one creature at a time; ids `p:<region>:w<n>`, `isSpread`). Held by `tests/openGround.test.ts`; measured by `tests/landMeasure.ts`, drawn
+  by `tests/landMap.ts` and walked by `tests/landRuns.ts`, all three run by `tools/land.mjs` (docs/TOOLS.md).
 - 2026-12-19, the rebalance planned (`docs/REBALANCE.md`: the soulslikes' balancing researched, the phase after the model programme,
   its personas and bands); `tests/botHelpers.ts` `lamps` (the boss bot walks to a lamp in a fight hurt only by lamplight).
 - 2026-12-24, the weight of the great bodies and how they are heard (`docs/BOSS_WEIGHT.md`): `src/data/heft.ts` (the rules' numbers,

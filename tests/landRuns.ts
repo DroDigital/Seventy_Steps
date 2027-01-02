@@ -44,13 +44,14 @@ function walkOnce(region: RegionDef, w: Walk, seed: number, keep: (s: SpawnPoint
   goTo(g, w.pts[0]!.x, w.pts[0]!.z);
   const body = c.health.get(g.player.id)!;
   const out: Walked = { bars: 0, most: 0, fights: 0, died: false, metres: w.length, seconds: 0 };
-  g.events.on('Hit', (e) => void (e.target === g.player.id && e.damage > 0 && (out.bars += e.damage / body.max)));
   g.events.on('Died', (e) => void (e.entity === g.player.id && (out.died = true)));
   const met = new Set<Entity>();
   const legs: XZ[] = w.pts.filter((_, i) => i === w.pts.length - 1 || i === 0 || w.kind === 'road' || i % (LEG / 2) === 0);
-  let [to, since, frame] = [1, 0, 0];
+  let [to, since, frame, had] = [1, 0, 0, body.hp];
   for (; frame < LIMIT && to < legs.length && !out.died && body.hp > 0; frame++) {
     g.mind.sanity = 100;
+    out.bars += Math.max(0, had - body.hp) / body.max; // (all he loses, a hold's and a wound's too, not only what a blow says it took)
+    had = body.hp;
     const me = c.transform.get(g.player.id)!.pos;
     const on = [...c.brain].filter(([e, b]) => b.state === 'engage' && b.target === g.player.id && !c.dead.has(e) && c.dread.has(e) && Math.hypot(c.transform.get(e)!.pos.x - me.x, c.transform.get(e)!.pos.z - me.z) < NEAR).map(([e]) => e);
     for (const e of on) met.add(e);
@@ -67,17 +68,18 @@ function walkOnce(region: RegionDef, w: Walk, seed: number, keep: (s: SpawnPoint
     stepGame(g, { ...emptyInput(), moveY: 1 });
     since++;
   }
+  out.bars += Math.max(0, had - body.hp) / body.max;
   out.died ||= body.hp <= 0;
   out.fights = met.size;
   out.seconds = frame / 60;
   return out;
 }
 
-/** A realm's walks, as a line to print. */
-export function walkRegion(region: RegionDef, keep: (s: SpawnPoint) => boolean): string {
+/** A realm's walks, each of them `times` times, as a line to print. */
+export function walkRegion(region: RegionDef, keep: (s: SpawnPoint) => boolean, times = 2): string {
   const ways = countryWalks(region);
   const walks = [...roadWalks(region).filter((w) => w.length >= 80), ...ways.filter((_, i) => i % Math.max(1, Math.ceil(ways.length / SAMPLE)) === 0)];
-  const all = walks.flatMap((w, i) => [1, 2].map((k) => walkOnce(region, w, i * 2 + k, keep)));
+  const all = walks.flatMap((w, i) => Array.from({ length: times }, (_, k) => walkOnce(region, w, i * 2 + k + 1, keep)));
   const sum = (f: (w: Walked) => number): number => all.reduce((n, w) => n + f(w), 0);
   const bars = all.map((w) => w.bars).sort((a, b) => a - b);
   return `${region.id.padEnd(13)} walks ${String(all.length).padStart(3)}  metres ${(sum((w) => w.metres) / all.length).toFixed(0).padStart(4)}  hunted by ${(sum((w) => w.fights) / all.length).toFixed(1)}  ` +
