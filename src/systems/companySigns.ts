@@ -29,6 +29,7 @@ export const SIGNS = {
 export const STREET = {
   step: 3,
   houses: 4, // there must be so many that turn their fronts to him...
+  few: 2, // ...and so many in the country of the hills, where a village has no more of them in one place
   within: 42, // ...metres about him, for it to be a street
   walks: 48, // metres he has gone along it when it has been
   key: 'company:candles',
@@ -102,7 +103,7 @@ function street(g: Game, st: State, pos: V3): void {
     if (g.frame % 45 !== 0 || standingAt(g) < STREET.step || told.has(STREET.key) || !inPlay(g) || fighting(g, pos)) return;
     const m = g.ecs.c.mover.get(hostId(g));
     const keeps = keepsHere(pos);
-    if (Math.hypot(m?.vx ?? 0, m?.vz ?? 0) < 1 || (keeps !== 'cats' && keeps !== 'whippoorwills') || housesNear(pos, STREET.within).filter((p) => before(p, pos)).length < STREET.houses) return;
+    if (Math.hypot(m?.vx ?? 0, m?.vz ?? 0) < 1 || (keeps !== 'cats' && keeps !== 'whippoorwills') || housesNear(pos, STREET.within).filter((p) => before(p, pos)).length < (keeps === 'cats' ? STREET.houses : STREET.few)) return;
     st.street = { gone: 0, last: { ...pos }, t: 0 };
     return;
   }
