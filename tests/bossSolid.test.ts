@@ -117,11 +117,13 @@ describe('every part of every horror is solid to the investigator', () => {
         hush(g, boss);
         const thrown = c.shove.has(g.player.id);
         const pulled = !!moveDef(c.actor.get(boss)!)?.pull;
+        const held = (): boolean => !!g.player.held || !!moveDef(c.actor.get(g.player.id)!)?.motion; // (or flung out of them: he does nothing of his own here)
+        const wasHeld = held();
         const was = { ...me(g).pos };
         const throwsItself = !!moveDef(c.actor.get(boss)!)?.motion;
         stepGame(g, emptyInput());
         const went = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
-        if (thrown || pulled || c.shove.has(g.player.id) || went >= 3) return;
+        if (thrown || pulled || wasHeld || held() || c.shove.has(g.player.id) || went >= 3) return; // (nor is it its parts that bring him where its hands want him, and set him down: systems/grapple.ts)
         if (throwsItself || moveDef(c.actor.get(boss)!)?.motion) charged = Math.max(charged, went);
         else most = Math.max(most, went);
       });
