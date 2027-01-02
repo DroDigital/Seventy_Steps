@@ -50,6 +50,8 @@ uniform vec3 uFoam; // the colour of its foam
 uniform float uGlow; // how much light it gives of itself
 uniform vec2 uDrift; // how fast that light goes along in it: one way and one pace for all of the sheet, though its current is slack at the bank (a pace of each point's own, by the time, sheared it into lines)
 uniform float uOpen; // 1 under the sky, 0 under a roof: the moon and the rain reach it or do not
+uniform float uMurk; // how quickly it hides its bed, by the metre
+uniform float uWhole; // 1: what it hides the most of it hides altogether (see SheetLook.keeps)
 uniform float uCover; // the most it hides of what lies under it (a flood is seen through, or it would hide the marks on the ground)
 varying vec3 vWorld;
 varying vec3 vTint;
@@ -121,7 +123,8 @@ void main() {
   float fres;
   shadeWater(vWorld, v, n, vec3(0.0, 1.0, 0.0), s2, uOpen, body, 0.035 + vTint * 0.35, foam, uFoam, cold, warm, fres);
 
-  float shows = max(1.0 - exp(-depth * ${f(SHEET.murk)}), max(fres, foam * 0.9)) * smoothstep(0.0, 0.05, depth);
+  float shows = max(1.0 - exp(-depth * uMurk), max(fres, foam * 0.9)) * smoothstep(0.0, 0.05, depth);
+  shows += uWhole * smoothstep(0.78, 0.89, shows) * (1.0 - shows);
   shows = min(shows, uCover); // (never more, at any angle, foam or no: tests/floodWater.test.ts)
   gl_FragColor = vec4(mix(keepWhole(cold, warm, 0.0), uFogColor, vFog * uFogAmount), shows);
 }

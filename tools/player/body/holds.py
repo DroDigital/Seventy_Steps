@@ -307,6 +307,7 @@ def left():
     out['syringe'] = darted('syringe', 0.0165)
     out['flask'] = off('flask', 0.044)
     out['powder'] = off('powder', 0.030)
+    out['oilcloth'] = off('oilcloth', 0.021)
     for item, thick in (('haft', 0.0155), ('sheath', 0.0172)):  # what he takes hold of with both hands, or beats aside with: as slanted in this one as in the other
         out.update({k: mirrored(v) for k, v in slanted(item, np.asarray(grip.OFF[item]['at'], float) * [-1, 1, 1], thick).items()})
     out['match'] = mirrored(r['pinch'])
