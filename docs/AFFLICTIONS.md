@@ -60,10 +60,10 @@ nothing, so skill is the first answer to all five. Each has its own gauge, so th
 
 | | On the investigator | What ends it | On an enemy |
 |---|---|---|---|
-| **Bleeding** | 10% of his health at once, then 0.6% a second for 6 s, twice that while he runs or rolls: a torn wound does not close on a man who runs. Cut again meanwhile, it can burst again | **Reagent**; walking or standing halves it | a burst: 12% of its health (a greater one 9%, a boss 3%), and it flinches (not a boss) |
+| **Bleeding** | 10% of his health at once, then 0.6% a second for 6 s, twice that while he runs or rolls: a torn wound does not close on a man who runs. Cut again meanwhile, it can burst again | **Reagent**; standing still closes it half as fast again | a burst: 12% of its health (a greater one 9%, a boss 3%), and it flinches (not a boss) |
 | **Poison** | 0.8% a second for 22 s | **Reagent** | 20% of its health over 12 s (greater 15%, a boss 4%) |
-| **Burning** | 2.6% a second for 5 s | **Reagent**; a roll halves what is left, a second puts it out; so does water, and the rain shortens it | 14% over 5 s (greater 10%, a boss 3%), and it flinches as it catches |
-| **Freezing** | 4% at once; for 10 s his breath comes back at 60% and he goes at 88% of his pace | **Reagent**; any flame: burning, his own fire on the ground, or a fire he stands by | 5% at once (a boss 1.5%); for 9 s it goes at 70% of its pace and takes 15% more from every blow (a boss: 8% more, and its pace is its own) |
+| **Burning** | 2.6% a second for 5 s | **Reagent**; three rolls, each of which takes three tenths of it; water at once, the rain soon | 14% over 5 s (greater 10%, a boss 3%), and it flinches as it catches |
+| **Freezing** | 4% at once; for 10 s his breath comes back at 60% and he goes at 88% of his pace | **Reagent**; any flame: burning, burning oil on the ground, a fire or a lamp he stands by, in two seconds or so | 5% at once (a boss 1.5%); for 9 s it goes at 70% of its pace and takes 15% more from every blow (a boss: 8% more, and its pace is its own) |
 | **Delirium** | 12 sanity at once, 1.1 a second for 8 s, and the world swims | Laudanum | it reels, open to a critical blow, for as long as a parry leaves it open (a boss: a third of its stance is gone) |
 
 - **One dose, one draught** (2027-01-02, the author: "all status effects, with the exception of the sanity effect, may be resolved through reagent consumption; the sanity status may be restored by
@@ -72,10 +72,11 @@ nothing, so skill is the first answer to all five. Each has its own gauge, so th
   much where it had a poison to burn out.
 - Burning and freezing put each other out, on either side. No other two shut each other out.
 - Bleeding, poison and fire can kill, on either side: whoever dealt it has the kill (and the player the Echoes).
-- **The gauge on the screen** (`src/ui/ailSigns.ts`). In the middle column over the notices, a row for each that has touched him: its sign on dark glass and a brass-rimmed gauge beside it, filling
+- **The gauge on the screen** (`src/ui/ailSigns.ts`). In the middle column over the notices, a row for each that has touched him, faint while there is next to nothing in it: its sign on dark glass and a brass-rimmed gauge beside it, filling
   blow by blow, running off between them. Full, it flashes, its name stands beside it for two seconds and a half, its sign is lit and the gauge burns down as the affliction runs its course. While he
   bleeds the gauge fills anew, bright, over the dark of what is left of the wound. What only a horror lays on him (its gaze, stone) has the same gauge. Beside an enemy's line of life, a horror's name and a
-  companion's instruments: the sign alone, filling from its foot, with a line under it. What answers an affliction is said as a notice the first three times.
+  companion's instruments: the sign alone, filling from its foot, with a line under it. What ends one (a dose, a flame, the rain) runs it empty before the eyes,
+  and then it fades and the gauges under it close up. What answers an affliction is said as a notice the first three times; that the cold creeps in, and that nothing catches in the rain, twice.
 - **On the bodies.** Drops that fall and lie, a green sweat, flames, rime and breath, a shiver of the outline (`render/ailShown.ts`, `render/ailFx.ts`, `data/ailLook.ts`). On a creature that is a model the
   fire stands on the skin itself, in nine to thirty places by its size, more of them high than low: each catches, burns for a second or so and dies down, and another has caught elsewhere
   (`AIL_FX.burn.skin`, the places of `models/modelPlaces.ts`, as petrol's light has them). What burned chars in patches, and glows in the char as coals do (`shaders/ailed.ts`).

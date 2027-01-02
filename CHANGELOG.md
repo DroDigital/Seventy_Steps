@@ -8,9 +8,13 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **Blows that stay with you.** Claws, teeth and blades make you bleed. Spores, venom and tomb-dust poison you, fire catches, the cold slows you, and some songs and stares bring delirium. Each fills a
   gauge beside its sign in the middle of the screen; full, it takes hold, and if you keep clear of more it drains away. Several can have you at once, but fire and frost put each other out. You see it on
   yourself: blood that runs, falls and lies where you walked, flames, rime on your coat, a green sweat.
-- **Each has an answer.** A dose of Reagent ends bleeding, poison, fire and frost at once, whatever has hold of you, and heals as much as ever; Laudanum ends delirium. What costs no dose: walk, do not run,
-  while you bleed; roll a fire out, or step into water; stand by a flame when you are freezing. Reagent turns back Ghatanothoa's stone, too.
+- **Each has an answer.** A dose of Reagent ends bleeding, poison, fire and frost at once, whatever has hold of you, and heals as much as ever; Laudanum ends delirium. What costs no dose: stand still, do not run,
+  while you bleed; roll a fire out, each roll beats some of it down, or step into water; stand by a fire or a lamp when you are freezing. Reagent turns back Ghatanothoa's stone, too.
   What you have withstood often, by your levels, takes longer to take you.
+- **You see how far it has come.** What ails you, or them, shows on the body as its gauge fills: next to nothing at first, a flame on a shoulder, a little rime, and the whole of it as it takes hold. Then it fades with what is left of it, and
+  so does what it does to you. After a dose it goes from you in a breath or two, and the gauge runs empty before your eyes.
+- **The place has its say.** In the rain nothing catches fire: oil burns where it lies and sears what stands in it, but sets nobody alight. The snow of the mountains creeps into you as you walk, faster in a blizzard; run, carry petrol in the
+  lantern, or find a fire. Doctor Muñoz keeps his room as cold as he needs it. Lamplight steadies the mind. And iron spikes, blades, poisoned darts and gas do in a stroke or two what a creature takes half a fight for.
 - **The same happens to them.** A sharp weapon opens wounds of its own accord: the straight razor most often, then the cutlass, the axe, the sword-cane and the espada. A heavy blow does it more often, a
   critical one and a blow in the back always. A small sign beside an enemy's health fills as you go, and each time it has worked, that enemy is harder to take again.
 - **Fire is fire, yours too.** A foe that stays in the light of petrol takes fire in the end, and so does one that stands where your flask of lamp oil burst. So do you: the puddle you threw no longer knows its master. To run
@@ -22,6 +26,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **Everything has its strengths and weaknesses,** out of the tales: fire for what is wrapped in linen, silver for the dead, something heavy for a crust that cracks. Some have none. The Bestiary shows them once you know a creature.
 - **A grab takes hold of you.** Whatever can seize you now does: it draws you in, holds you by the throat, lifts you, winds about you, swallows you, or pins you to the ground, its palms flat on you and its fingers closed, and yours at
   them. Hammer any button of the fight to wrench free, or hold the dodge button down. Torn loose, a lesser enemy reels and is open; held to the end, you are thrown.
+  It is rare: no two of a pack seize you one after the other, and whoever has had you waits a good while before it tries again.
 - **Enemies hit as hard as they ought to.** A moon-beast, a ghast or the thing in the cave takes a good part of your health with one blow; a light blow in the last moment of their swing no longer stops it. One alone is
   worth your attention. The first hours rose the least, and three together cost less than three times one.
 - **The land is no longer empty between its places.** You meet somebody every minute's walk or sooner, mostly one alone, about its own business: feeding, keeping watch, crossing your way. You see it from far off and may go

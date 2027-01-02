@@ -6,6 +6,8 @@
  *   node tools/ail_shots.mjs <out dir> foe <creature>[,<creature>...] [--kinds bleed,poison,burn,frost,delirium] [--at 0.1,0.5,1.5,3]   each kind on it, a row a kind:
  *                                                                   loading at three quarters, then so many seconds after it took hold
  *   node tools/ail_shots.mjs <out dir> him [--kinds ...] [--at ...]  the same on the investigator
+ *   ... --fill 0.1,0.25,0.5,0.75,1   (foe, him) instead: the gauge standing so full, each from nothing, and at 1 as it takes hold
+ *   ... --gone 0,0.15,0.3,0.6,1,1.6  (foe, him) instead: in its full strength, and so many seconds after a dose has ended it
  *   node tools/ail_shots.mjs <out dir> blade [--weapons cane,axe,razor,cutlass,rapier] [--oils leech,...]   each oil on each weapon in his hand, close by
  *   node tools/ail_shots.mjs <out dir> coat [--weapons cane] [--oils leech] [--frames 12,20,28,36,44,50,60]   the cloth run along it
  *   node tools/ail_shots.mjs <out dir> swing [--weapons cane] [--oils ...] [--move light1] [--frames ...]      a blow with each oil
@@ -109,6 +111,7 @@ async function stage(page, creature) {
 async function onBody(page, name, his) {
   const [rows, labels] = [[], []];
   const times = list('--at', '0.1,0.5,1.5,3').map(Number);
+  const [fill, gone] = ['--fill', '--gone'].map((n) => (args.includes(n) ? list(n).map(Number) : null));
   for (const kind of kinds) {
     const [row, label] = [[], []];
     const shoot = async (what) => { row.push(await page.evaluate((z) => window.__take(z), zoom)); label.push(what); };
@@ -126,9 +129,44 @@ async function onBody(page, name, his) {
       if (other) { other.pos.x = other.prev.x = t.pos.x + 30; other.pos.z = other.prev.z = t.pos.z - 26; }
       const h = Math.max(b.height, b.radius * 1.7);
       window.__stand(t.pos.x, t.pos.y, t.pos.z, t.yaw + turn, (h * 1.75 + b.radius) * far, h * 0.72, h * 0.5, 42);
-      window.__ail.load(g, id, his ? window.__its ?? id : g.player.id, { kind, load: 74 });
-      await window.__on(0.6);
     }, { kind, his, far, turn });
+    if (fill || gone) {
+      let on = 0;
+      for (const n of fill ?? gone) {
+        await page.evaluate(async ({ kind, n, by, fills, first }) => {
+          const g = window.game, id = window.__body;
+          const a = window.__ail;
+          const hold = async (seconds) => { // the gauge stands where it is, as it would under blow upon blow
+            for (let left = Math.round(seconds * 20); left > 0; left--) {
+              const at = g.ecs.c.ail.get(id);
+              if (fills && n < 1) at.load[kind] = a.fullOf(g, id, kind) * n;
+              if (at?.held[kind] && fills) at.held[kind].left = at.held[kind].total;
+              await window.__on(0.05);
+            }
+          };
+          if (fills) {
+            g.ecs.c.ail.delete(id);
+            if (n >= 1) a.load(g, id, g.player.id, { kind, load: 1000 });
+            else a.load(g, id, g.player.id, { kind, load: 0.5 });
+            await hold(1.4);
+          } else if (first) {
+            a.load(g, id, g.player.id, { kind, load: 1000 });
+            await window.__on(0.7);
+            a.cure(g, id, kind);
+          } else await window.__on(by);
+        }, { kind, n, by: n - on, fills: !!fill, first: n === (fill ?? gone)[0] });
+        on = n;
+        await shoot(fill ? `${name}, ${kind}: gauge ${Math.round(n * 100)}%` : `${name}, ${kind}: ${n} s after the dose`);
+      }
+      rows.push(row);
+      labels.push(label);
+      continue;
+    }
+    await page.evaluate(async ({ kind, his }) => {
+      const g = window.game;
+      window.__ail.load(g, window.__body, his ? window.__its ?? window.__body : g.player.id, { kind, load: 74 });
+      await window.__on(0.6);
+    }, { kind, his });
     await shoot(`${name}, ${kind}: three quarters loaded`);
     let on = 0;
     for (const at of times) {
