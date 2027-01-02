@@ -67,7 +67,7 @@ export const HOLD = {
   spent: 45, // frames after he has torn free before the grabber may strike again
   watched: 0.85, // the share of how high he is lifted that the camera goes up with him
   view: { // the lens while he is held (2027-01-02): where it hung, his own back hid one of his height that had him by the throat, and one far taller was all about the lens
-    beside: [0.85, 2.1], // radians to one side of the line from him to what has him, for one no taller than the first of `tall`: its hands are seen on him, and neither his back nor its wings hide them
+    beside: [0.85, 1.4], // radians to one side of the line from him to what has him, for one no taller than the first of `tall`: its hands are seen on him, and neither his back nor its wings hide them
     tall: [2.5, 6.5], // metres: over the first the lens comes round behind him again, where such a one is seen over him, and one as tall as the second or more has all of this:
     back: 2, // metres farther off: he is still to be seen in its hands (at 4.2 he was a speck in them)
     aside: 0.95, // radians to either side of the line from him to what has him: it swings in to there from behind that one and from beside it, and within it is the hand's to turn

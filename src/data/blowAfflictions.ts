@@ -161,7 +161,7 @@ const FREEZES: Loads = {
 
 const MADDENS: Loads = {
   ghoul_glibber: 34, corpse_scream: 38, cultist_chant: 36, cultist_howl: 30, trog_gibber: 26, deep_bay: 34, hybrid_jabber: 26,
-  order_chant: 38, festival_shriek: 42, martense_stare: 40, gnoph_howl: 32, wraith_pipes: 45, wraith_beckon: 30, nameless_hiss: 28, mummy_groan: 32,
+  order_chant: 38, festival_shriek: 20, martense_stare: 40, gnoph_howl: 32, wraith_pipes: 45, wraith_beckon: 30, nameless_hiss: 28, mummy_groan: 32,
   valusia_fix: 34, tsathian_thought: 48, tsathian_command: 45, gyaa_alarm: 26, cave_voice: 34, ghast_cough: 30, zoog_flutter: 18, zoog_eyes: 20,
   gaunt_tickle: 34, gaunt_clutch: 30, gaunt_knead: 45, gaunt_blank: 45, // they tickle, and it is worse than any wound
   moonbeast_flute: 50, moonbeast_feelers: 24, saturn_yowl: 20, saturn_stare: 28, wamp_croak: 20, ib_mist: 40, eryx_mirth: 34, young_bleat: 36,

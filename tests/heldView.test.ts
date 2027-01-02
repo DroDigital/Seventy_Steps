@@ -70,7 +70,7 @@ describe('the camera while he is held', () => {
     s.g.camera.yaw = s.g.camera.prevYaw = wrapAngle(toward(s) + 2.9);
     for (let i = 0; i < 45; i++) stepGame(s.g, emptyInput());
     expect(Math.abs(wrapAngle(s.g.camera.yaw - toward(s)))).toBeLessThan(HOLD.view.beside[1] + 0.1);
-    const yaw = (s.g.camera.yaw = s.g.camera.prevYaw = wrapAngle(toward(s) + 1.5));
+    const yaw = (s.g.camera.yaw = s.g.camera.prevYaw = wrapAngle(toward(s) + 1.1));
     for (let i = 0; i < 20; i++) stepGame(s.g, emptyInput());
     expect(wrapAngle(s.g.camera.yaw - yaw)).toBeCloseTo(0, 1);
   });
