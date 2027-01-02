@@ -8,6 +8,7 @@
 import type { V3 } from '../../core/geom';
 import { closesOn, GRIPS, limbOfHand } from '../../data/grips';
 import { HOLD_GIRTH, type HoldPoint } from '../../data/holdStyles';
+import { HOLD_COILS } from '../../data/holdTuning';
 import type { Meeting } from '../heldMeeting';
 import { along, back, bend, below, part, round, times, toward, turn, turned, type Quat } from './boneTurn';
 import { closeFingers, layPalm, palmOf, type Palm } from './gripHand';
@@ -247,9 +248,11 @@ export function layGrip(model: CreatureModel, state: GripState, move: string | n
     pointOn(mats, 0, hand.limb.point.bone, hand.limb.point.at, end);
     hand.t += dt;
     if (point) {
-      place(hand, point, on!, dt);
       const out = met!.out?.[point];
       hand.out = out ? { x: out.x, y: out.y, z: out.z } : null;
+      place(hand, point, on!, dt);
+      const stands = out ? HOLD_COILS[move!]?.find((c) => point.endsWith(c.from))?.root ?? 0 : 0; // (a strand that goes on round him lies on his coat, not with its middle in it: render/heldCoil.ts)
+      if (stands) Object.assign(hand.by, { x: hand.by.x + out!.x * stands, y: hand.by.y + out!.y * stands, z: hand.by.z + out!.z * stands });
       hand.girth = HOLD_GIRTH[point];
     }
     close(model, s, hand, scale, hand.k * hand.k * (3 - 2 * hand.k), dt);

@@ -52,7 +52,7 @@ function raised(f: Figure, lift: number): void {
 export function tieHold(f: Figure, id: Entity, held: HeldPose | null, move: string | null, dt: number): void {
   const t = ties.get(f);
   if (!held) {
-    windAbout(f, null, null, null, dt);
+    windAbout(f, null, null, null, null, dt);
     if (t) {
       part(id);
       ties.delete(f);
@@ -66,7 +66,7 @@ export function tieHold(f: Figure, id: Entity, held: HeldPose | null, move: stri
   const m = meeting(id);
   m.on = tie.places = holdPoints(f, tie.places);
   m.out = tie.ways = holdWays(f, tie.ways);
-  windAbout(f, move, held, tie.places, dt);
+  windAbout(f, move, held, tie.places, tie.ways, dt);
   if (!tie.on || !m.wrists[tie.on]) tie.on = nearest(f, m.wrists);
   const at = tie.on && m.wrists[tie.on];
   reachFor(f, at ? wrist.set(at.x, at.y, at.z) : null, 1, dt);
