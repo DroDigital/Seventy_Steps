@@ -31,8 +31,9 @@ export const JOLT = {
   bends: [40, 16] as const, // degrees any one joint is turned for that, at the most: a light one, and a trunk a man's size (a taller one less, by its size)
   lever: 0.1, // of the height: ...where the blow has that much of a lever on it, and the less the less it has
   shoves: { hz: 2.1, damp: 0.72, along: 0.75, lifts: 0.3, most: { trunk: 0.07, limb: 0.045, joint: 0.025 } }, // where its joints do not give so far the flesh itself is knocked in: how that is back; how much of it what hangs from there goes along with, in a man (a taller one less, by its size); how far a lobe of a mass's foot comes off the floor as it starts in from the blade, of its way; and of the height, the most of it: in a trunk, in a limb (of a leg that bears it only what does not stand on the ground), and in an arm or a neck, that have a joint there
-  sags: 0.5, // a struck leg gives: how far the hips go down at once, and...
-  aside: 0.35, // ...along the blow's way, of that
+  sags: 0.36, // a struck leg gives: how far the hips go down after it, and...
+  aside: 0.35, // ...along the blow's way, of that...
+  falls: 2, // ...and how much longer they take to it than the leg: that is knocked from under them, they only drop
 } as const;
 
 /** What a blow does to the joints between where it landed and the hips (render/models/life/throw.ts). */

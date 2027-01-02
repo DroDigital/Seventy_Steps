@@ -13,7 +13,7 @@ const JAW = /^jaw$/;
 
 export const MOTION: Motion = {
   ...MAN,
-  skin: [{ of: /^thigh/, not: /^f\d/ }], // (its maker hung its thighs in part on its fingers)
+  skin: [{ of: /^thigh/, not: /^f\d/ }, { of: /^thigh/, not: /^tail/, claims: true }], // (its maker hung its thighs in part on its fingers, and on the tails of its coat: as its leg gave, its trousers flew out with those)
   steps: { turn: { hips: 0.5, chest: 0.14, feet: 0.56 }, stride: [0.72, 1.3], lift: 0.05, quick: 1.15 },
   carriage: { hips: 7, chest: 5, list: 8, sway: 0.027, bob: 0.017, arms: 16, elbow: 5 },
   breath: { every: 4.6, chest: 4.8, shoulders: 5, belly: 1.2, winded: 0.9 },

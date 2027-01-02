@@ -250,7 +250,7 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
   }
   if (feet && (knock.drop ?? 0) < 0) feet.flung(tossed(h, -knock.drop! * model.height * Math.min(1.5, hard * loose * DRIVEN[of]), (FLUNG * root) / (2 * Math.PI * knock.hz))); // (it is taken off the ground)
   else if (w.whole && feet && free) rig.legs.forEach((leg, i) => feet.snatch(i, (LAMED.over + 0.05 * i) * root, LAMED.lift * leg.length));
-  if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root, goes, stays);
+  if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root, model.height, goes, stays);
   const way = Math.hypot(w.way[0], w.way[2]) > 0.1 ? Math.atan2(-w.way[0], -w.way[2]) : 0; // how far round it whence it came is from straight ahead, to its left
   const { middle } = massesOf(model);
   const [mx, mz] = [w.at[0] - middle[0], w.at[2] - middle[2]];
@@ -293,7 +293,7 @@ function caught(rig: Rig, stand: Stand, w: Wound, hard: number, feet: Feet, to: 
 }
 
 /** A leg is struck: its knee is knocked aside, and its foot snatched up. */
-function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: number, felt: number, feet: Feet | null, free: boolean, root: number, goes: number, stays: number): void {
+function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: number, felt: number, feet: Feet | null, free: boolean, root: number, height: number, goes: number, stays: number): void {
   const leg = rig.legs[limb];
   if (leg.bones.length < 3) return;
   const { p } = stand;
@@ -303,8 +303,8 @@ function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: nu
   const aside = (dy * ez - dz * ey) * w.way[0] + (dz * ex - dx * ez) * w.way[1] + (dx * ey - dy * ex) * w.way[2]; // the way the knee goes as the leg turns about its own line
   const far = Math.min(1.5, hard) * LAMED.knee * DEG;
   jolt(h.bends, limb, Math.sign(aside || 1) * far, 0, 0, JOLT.over, stays);
-  const sinks = goes / root; // (the hips of a giant do not jump)
-  jolt(h.sunk, 0, w.way[0] * sinks * JOLT.aside, -sinks * JOLT.sags, w.way[2] * sinks * JOLT.aside, JOLT.over * Math.sqrt(root), stays);
+  const sinks = Math.min(goes, JOLT.seen * height) / root; // (the hips of a giant do not jump)
+  jolt(h.sunk, 0, w.way[0] * sinks * JOLT.aside, -sinks * JOLT.sags, w.way[2] * sinks * JOLT.aside, JOLT.over * JOLT.falls * Math.sqrt(root), stays);
   if (!feet || !free) return;
   const low = w.at[1] < p[k + 1];
   if (low) feet.snatch(limb, LAMED.over * root, Math.max(LAMED.lift * leg.length * Math.min(1.4, felt), LAMED.knocked * goes), LAMED.starts, w.way[0] * goes, w.way[2] * goes); // (knocked from under it, and that whether it feels it or not)
