@@ -40,6 +40,7 @@ import { demoSystem } from './demo';
 import { fightActionSystem } from './fightActions';
 import { hallucinationSystem, registerHallucinations } from './hallucinations';
 import { hazardSystem } from './hazards';
+import { heldView } from './heldView';
 import { registerHiddenLayer, spawnPiece } from './hiddenLayer';
 import { explorationSystem } from './exploration';
 import { markerSystem } from './marker';
@@ -257,13 +258,14 @@ function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
   g.camera.mountLift += ((helm ? ALERT.view.lift : g.player.mount.active ? 1.05 : (g.player.held?.pose.lift ?? 0) * HOLD.watched) - g.camera.mountLift) * Math.min(1, dt * (helm ? 2.5 : 6));
   const tune = CAMERA_MODES[g.camera.mode];
   const pivot = { x: tr.pos.x, y: followY(g.player.falling, tr.pos.y) + tune.pivotHeight + g.camera.mountLift, z: tr.pos.z };
-  const spread = shareCamera(g, dt); // local co-op: drawn toward a companion (coop.ts)
+  const { longer, swing } = heldView(g, dt); // something as tall as a house has him
+  const spread = shareCamera(g, dt) + longer; // local co-op: drawn toward a companion (coop.ts)
   [pivot.x, pivot.z] = [pivot.x + g.camera.share!.x, pivot.z + g.camera.share!.z];
   const focus = g.lock.target !== null ? aimPoint(g, g.lock.target) : g.player.listening !== null && !g.player.glance ? talkFocus(g, pivot, g.player.listening) : null;
   g.camera.still = lookX !== 0 || lookY !== 0 ? 0 : (g.camera.still ?? 0) + 1;
   if (helm && !focus && g.camera.still > ALERT.view.still) g.camera.recenter = 2;
   const frame = g.lock.target !== null && !g.player.mount.active && !helm ? frameOf(g, g.lock.target) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
-  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, behind: tr.yaw + (helm ? ALERT.view.aside : 0), distance: (helm ? ALERT.view.boom : g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
+  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, swing, behind: tr.yaw + (helm ? ALERT.view.aside : 0), distance: (helm ? ALERT.view.boom : g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
 }
 
 /**

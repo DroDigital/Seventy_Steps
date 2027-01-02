@@ -39,6 +39,7 @@ export interface CameraRig {
   prevShare?: { x: number; z: number };
   spread?: number; // ...and how much longer the boom runs to keep both in the picture
   prevSpread?: number;
+  drawn?: number; // metres the boom is longer for what has him in its hands (heldView.ts)
   still?: number; // frames since the hand last turned it (at the Alert's wheel it then swings round astern of her)
 }
 
@@ -57,6 +58,7 @@ export interface CameraInput {
   behind: number; // the player's yaw, for recentring
   distance?: number; // a vehicle needs a longer boom; collision still shortens it
   probe?: number; // over an edge: the height the boom's walls are read at (hangPoint)
+  swing?: { toward: number; most: number; rate: number } | null; // it is kept within `most` radians of looking along `toward` (what has him in its hands: heldView.ts), and swings there at `rate` a second
   sea?: boolean; // the fall is into the sea: the camera follows the body down and looks down at it, not straight down (round 55)
 }
 
@@ -77,7 +79,7 @@ export function setCameraMode(rig: CameraRig, mode: CameraMode): void {
 /** The boom as it hangs at rest: the mode's length, no framing, no driver's lift (a rise from a fall, a candle or a journey). */
 export function resetBoom(rig: CameraRig): void {
   const { distance, fov } = CAMERA_MODES[rig.mode];
-  Object.assign(rig, { mountLift: 0, prevMountLift: 0, dist: distance, prevDist: distance, reach: distance, lead: 0, prevLead: 0, rise: 0, prevRise: 0, fov, prevFov: fov });
+  Object.assign(rig, { mountLift: 0, prevMountLift: 0, dist: distance, prevDist: distance, reach: distance, lead: 0, prevLead: 0, rise: 0, prevRise: 0, fov, prevFov: fov, drawn: 0 });
 }
 
 /** The camera turned to `yaw`, at its mode's resting pitch. */
@@ -246,6 +248,11 @@ export function stepCamera(rig: CameraRig, inp: CameraInput, w: CollisionWorld, 
   } else {
     rig.yaw = wrapAngle(rig.yaw - inp.lookX);
     rig.pitch = clamp(rig.pitch + inp.lookY, tune.pitchMin, tune.pitchMax);
+  }
+  if (inp.swing && !inp.focus) {
+    const off = wrapAngle(rig.yaw - inp.swing.toward);
+    const past = Math.max(0, Math.abs(off) - inp.swing.most) * Math.sign(off);
+    rig.yaw = wrapAngle(rig.yaw - past * Math.min(1, inp.swing.rate * dt));
   }
   const free = anchorClearance(w, inp.pivot, rig.yaw, rig.lead, rig.rise);
   rig.lead *= free;

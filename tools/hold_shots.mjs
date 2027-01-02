@@ -4,7 +4,7 @@
  *
  *   node tools/hold_shots.mjs <out dir> <grab>[,<grab>...]|lesser|greater|horror|all
  *     --views left,right,full   from his left, from his right (both near him), or the whole of what has him; also front (over its shoulder, at his face), back, and
- *                               game: what the player sees, through the game's own camera
+ *                               what the player sees, through the game's own camera: lock (locked on to it), ahead (turned to it), beside, behind (its back to the lens as it takes him)
  *     --frames 0,8,30,60,100    frames since he was caught
  *     --after 4,16,40           frames since it let him go: at the hold's own end, or where he tore free (`--torn 70`: he wrenches at it from there on)
  *     --wrench                  he fights it all the while (the grip does not break)
@@ -58,6 +58,7 @@ const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
       return `${name} ${Math.hypot(at.x - on[point].x, at.y - on[point].y, at.z - on[point].z).toFixed(2)}`;
     }).join('  ');
   };
+  const CAMERA = ['lock', 'ahead', 'beside', 'behind'];
   window.settings.shake = 0;
   const id = [...c.model].find(([, m]) => m.startsWith(`creature:${maker.id}`))?.[0];
   window.__its = id;
@@ -101,7 +102,7 @@ const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
     const round = Math.atan2(it.pos.x - me.pos.x, it.pos.z - me.pos.z) + { left: 1.35, right: -1.35, front: 0.55, back: 2.6, full: 1.15 }[view];
     const d = (view === 'full' ? Math.max(3.6, b.height * 1.5 + b.radius * 1.5) : 2.7) * look.far;
     const aim = view === 'full' ? Math.max(1, b.height * 0.5) : 1.05 + up;
-    window.__eye = view === 'game' ? null : { pos: [on.x + Math.sin(round) * d, me.pos.y + aim + d * 0.13, on.z + Math.cos(round) * d], at: [on.x, me.pos.y + aim, on.z], fov: 42 };
+    window.__eye = CAMERA.includes(view) ? null : { pos: [on.x + Math.sin(round) * d, me.pos.y + aim + d * 0.13, on.z + Math.cos(round) * d], at: [on.x, me.pos.y + aim, on.z], fov: 42 };
     await window.__see(1);
     const src = window.pipeline.shot();
     const cv = Object.assign(document.createElement('canvas'), { width: Math.round(400 * look.zoom), height: Math.round(225 * look.zoom) });
@@ -111,7 +112,7 @@ const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
 }, { maker, look });
 
 /** The grab made and followed: a column for each moment, a picture for each view. */
-const follow = (page, grab, views, shots) => page.evaluate(async ({ grab, views, shots }) => {
+const follow = (page, grab, views, shots, look = null) => page.evaluate(async ({ grab, views, shots, look }) => {
   const g = window.game, c = g.ecs.c, H = window.__h, me = g.player.id, by = window.__its;
   const [a, aa, tr, bt] = [c.actor.get(me), c.actor.get(by), c.transform.get(me), c.transform.get(by)];
   if (!aa.moves[grab]) return { error: `no ${grab} in it` };
@@ -127,6 +128,10 @@ const follow = (page, grab, views, shots) => page.evaluate(async ({ grab, views,
     tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
     tr.prev = { ...tr.pos };
     tr.yaw = tr.prevYaw = bt.yaw + Math.PI;
+    if (!look) return;
+    window.__eye = null;
+    g.lock.target = look === 'lock' ? by : null;
+    g.camera.yaw = tr.yaw + { lock: 0, ahead: 0, beside: 1.5, behind: 2.9 }[look];
   };
   put();
   await window.__on(20, put);
@@ -162,7 +167,7 @@ const follow = (page, grab, views, shots) => page.evaluate(async ({ grab, views,
     }
   }
   return { cols };
-}, { grab, views, shots });
+}, { grab, views, shots, look });
 
 const sheet = async (page, name, cols) => {
   const url = await page.evaluate(async (cols) => {
@@ -184,6 +189,7 @@ const sheet = async (page, name, cols) => {
   console.log(`${out}/${name}.png`);
 };
 
+const CAMERA = ['lock', 'ahead', 'beside', 'behind'];
 let { page, close } = await openFx(base, 'ghoul', { variant: '' });
 for (const m of await makers(page)) {
   if (!m.id) {
@@ -192,7 +198,13 @@ for (const m of await makers(page)) {
   }
   ({ page, close } = await openFx(base, m.id, { variant: m.variant }));
   await stage(page, m);
-  const got = await follow(page, m.grab, views, shots);
+  const [near, own] = [views.filter((v) => !CAMERA.includes(v)), views.filter((v) => CAMERA.includes(v))];
+  const got = near.length ? await follow(page, m.grab, near, shots) : { cols: null };
+  for (const v of got.error ? [] : own) { // (the camera goes its own way all through it: a hold for each)
+    const more = await follow(page, m.grab, [v], shots, v);
+    if (got.cols) more.cols.forEach((c, i) => got.cols[i]?.pictures.push(...c.pictures));
+    else Object.assign(got, more);
+  }
   if (got.error) console.log(got.error);
   else await sheet(page, `${m.grab}${flag('--tag', '')}`, got.cols);
   if (gaps) for (const c of got.cols ?? []) if (c.gaps) console.log(`${c.what}: ${c.gaps}`);

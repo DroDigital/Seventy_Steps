@@ -66,6 +66,13 @@ export const HOLD = {
   hitstop: 3, // frames both stand still at each of the later hurts
   spent: 45, // frames after he has torn free before the grabber may strike again
   watched: 0.85, // the share of how high he is lifted that the camera goes up with him
+  view: { // the lens while one far taller than he is has him: where it hung, it was inside that one's body, and nothing was seen of either (2027-01-02)
+    tall: [2.5, 6.5], // metres: one no taller than the first has the lens stay where it was, and one as tall as the second or more has all of this:
+    back: 4.2, // metres farther off
+    aside: 0.95, // radians to either side of the line from him to what has him: it swings in to there from behind that one and from beside it, and within it is the hand's to turn
+    swings: 5, // 1/s
+    eases: 4.5, // 1/s: how fast it draws back, and comes in again when he is out of its hands
+  },
   waits: 26, // frames after somebody else has let go of him before another foe begins a blow
   /** How each hold lies on him: metres up him, and how far the middle of him is past the hands. */
   at: {
