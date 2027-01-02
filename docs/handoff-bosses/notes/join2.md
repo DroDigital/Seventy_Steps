@@ -9,3 +9,5 @@
 - OLD FAULT, bigger now: terrible_old_man cane:front, tick 21: the whole body jumps up 10 % of height in one picture (legs.ts raise?). join2/trace.mjs shows it.
 - Cane fault mended at its cause in legs.ts (rooms of a stick counted the part in the floor). Sweep over all bodies: join2/sweep.mjs -> sw0.txt, sw1.txt (each part: wound / stagger / thenblow / thenstagger / evade12,16,20).
 - Jenkin foreR:front ticks 32-38: foreL flickers 2 cm, old (base too).
+- Mended since: withdraw.ts (a bud grown by dividing by its scale: shoggoth podR1 struck in evade/12 flew 10 heights; grows now by its whole length), guard.ts tipsOver (Medusa elbow flips as hand goes home; HANDS.tips), feet.ts `steps` (High Priest eldritch: hand with flute held 24 ticks and dropped).
+- Full sweeps after that: join2/swA.txt (e2), swB.txt (base)

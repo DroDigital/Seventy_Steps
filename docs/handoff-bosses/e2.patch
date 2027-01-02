@@ -621,7 +621,7 @@ index 0a0741fb3..64a50a1b5 100644
      const held = 1 / (1 + far ** 4) ** 0.25;
      [at[i * 2], at[i * 2 + 1]] = [place[i * 2] + x * held, place[i * 2 + 1] + z * held];
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index cf4682a6e..0de8a5104 100644
+index cf4682a6e..844d5d756 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -23,6 +23,7 @@ import { feltAt, lowestOf, lowestPoint, tipOver, treadsOf, type Tread } from './
@@ -763,7 +763,15 @@ index cf4682a6e..0de8a5104 100644
          if (leg.hand) { // (it lies on the ground, neither in it nor a little over it, however its arm has it; and comes down on it, and leaves it, without a start)
            const does = foot.step ? 2 : foot.down ? 1 : 0;
            if (does) lift += floor - sy;
-@@ -473,11 +485,12 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -467,17 +479,19 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+         const low = leg.hand || footing.whole ? 1 - smooth((stand.p[leg.bones[0] * 3 + 1] / long - LEANS.high[0]) / (LEANS.high[1] - LEANS.high[0])) : 0;
+         const sinks = leg.hand ? low : Math.max(low, smooth((floor - sy - from) / (whole - from)));
+         const under = sunk ? 1 : loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
+-        const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
++        const steps = !!foot.step && (foot.down || !foot.step.starts); // (one that was struck where its clip has it up is held no more than it was: the High Priest's, with the flute in it, was kept there till its step was over, and dropped in one picture)
++        const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || steps ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
+         deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff goes up through its hands: leant.ts)
+         held[i] = begun || thrown > 0 || foot.bears > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
          comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
        }
        thrown -= dt;
@@ -2364,6 +2372,38 @@ index 95acd6331..e3f485b19 100644
    out.rate = Math.min(WHEEL.hurries * rate, Math.max(rate, Math.abs(yaw) / room));
    out.round = (yaw * Math.sign(clip.stride || 1)) / out.rate;
  }
+diff --git a/src/render/models/life/withdraw.ts b/src/render/models/life/withdraw.ts
+index e8dba00c4..e939b86db 100644
+--- a/src/render/models/life/withdraw.ts
++++ b/src/render/models/life/withdraw.ts
+@@ -143,10 +143,10 @@ export function layShrunk(d: Withdrawn, model: CreatureModel, pose: Pose, stands
+       if (Math.abs(d.short[j] * amount) < 1e-3) continue;
+       const small = Math.max(1e-3, (pose.scl[o] + pose.scl[o + 1] + pose.scl[o + 2]) / 3);
+       let nearer = 0; // what hangs from it, of how far that is off
++      let grows = 0; // and how much further off than that, of how far it is when it is whole
+       if (small < starts) {
+-        const by = 1 + ((starts - small) * d.short[j] * amount) / small;
+-        for (let c = 0; c < 3; c++) pose.scl[o + c] *= by;
+-        nearer = 1 - by;
++        grows = (starts - small) * d.short[j] * amount;
++        for (let c = 0; c < 3; c++) pose.scl[o + c] *= 1 + grows / small;
+       } else {
+         nearer = shortOf(d, j) * amount;
+         const [a, b] = i + 1 < joints.length ? [model.bones[j].at, model.bones[joints[i + 1]].at] : [model.bones[Math.max(0, model.bones[j].parent)].at, model.bones[j].at];
+@@ -159,7 +159,12 @@ export function layShrunk(d: Withdrawn, model: CreatureModel, pose: Pose, stands
+       }
+       for (let n = j + 1; n < model.bones.length; n++) {
+         if (model.bones[n].parent !== j) continue;
+-        for (let c = 0; c < 3; c++) pose.pos[n * 3 + c] -= nearer * (model.bones[n].at[c] - model.bones[j].at[c] + pose.pos[n * 3 + c]);
++        for (let c = 0; c < 3; c++) {
++          const whole = model.bones[n].at[c] - model.bones[j].at[c];
++          // (by what it is when whole, and not by so many times what it is now: in a step aside the next joint was further off than a bud that is next
++          // to nothing has it, and a shoggoth's limb was thrown ten times its height away)
++          pose.pos[n * 3 + c] += grows * whole - nearer * (whole + pose.pos[n * 3 + c]);
++        }
+       }
+     }
+   }
 diff --git a/src/render/models/modelPlayer.ts b/src/render/models/modelPlayer.ts
 index 58bfd70db..501af2352 100644
 --- a/src/render/models/modelPlayer.ts
