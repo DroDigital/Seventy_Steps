@@ -30,3 +30,4 @@
 - dev.log: every load warns "creature model: a pose that is not a number" time 0 carried seed .854 (modelViews.ts:359) - noticed, not traced
 - greatones_gown.png: HE IS WHOLLY HIDDEN in her gown, only cane out. fightT (excluding rolls): shoggoth mass 23 of 240 samples with the drawn mass <15cm of his middle and NO capsule there.
 - fightIn: the_unnamable 13.3% (horns, no capsule there, .5 s on end, unnamable_engulf), haunter mass 5.8% (caps?), mother_hydra 12.1% (roots, skirt), zann pages paper.
+- running: press3 s4.json (azathoth_air). then: stop dev server pid(5233), report.
