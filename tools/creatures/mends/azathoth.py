@@ -44,24 +44,27 @@ def _rope(p):
 def _dome(p):
     """“blasphemes and bubbles at the centre of all infinity” (The Dream-Quest of Unknown Kadath): of his bubbles one side came the tan of a drum-skin with a
     fire inside, the other its shadow, and the whole a dull grey ball. It is his own black, drawn tight, its pits and stains as they were and each with a wet
-    edge; where it is thinnest the tar shows brown; and the light on it is what black glass has: one great gleam up there, with an edge, for each of the four looks
-    out of him and up, a streak under it, and low down the pale of the horizon. (Until 2027-01-02 it was a third lighter and had the one gleam alone:
-    in the game, by the moon, it was the dullest thing on him, where his old domes had been black and white.)"""
+    edge; the light lies broad on the half of it that looks up and out of him, as on black glass, with one harder gleam in it and a streak under that; where the
+    light runs out the tar shows brown, and low down stands the pale of the horizon. (Until 2027-01-02 it was a third lighter with one gleam alone, then black
+    with a spot and a streak: in the game both were the dullest thing on him from ahead, where his old domes had been half white.)"""
     _cold(p, TAR)
     p.dye(SLATE, 0.85, ramp(0.006, 0.016, p.strength) * (1.0 - p.hue(50, 60)))
     p.evened(0.26, 0.92, 1.0, 0.16)
     way = p.at[0] - np.array([0.0, 0.42, 0.0], np.float32)
     way = way / np.maximum(np.linalg.norm(way, axis=-1, keepdims=True), 1e-6)
     off, beside = _from(way, *GLEAM), _from(way, *SECOND)
-    about = np.exp(-(off / 0.80) ** 2)
-    far = ramp(0.70, 1.02, off) * ramp(1.42, 1.14, off) * ramp(-0.75, 0.15, -way[..., 1])
-    off = off - 0.9 * np.clip(p.L - 0.26, -0.10, 0.10)  # (its edge runs as the skin does)
-    core = ramp(0.44, 0.33, off) * (0.86 + 0.14 * ramp(0.30, 0.0, off))
-    small = 0.60 * ramp(0.060, 0.025, np.abs(off - 0.62)) * ramp(0.46, 0.26, beside)
-    wet = 2.2 * np.maximum(p.L - 0.275, 0.0)  # (what stands up out of the skin catches it)
-    p.L = p.L * (0.50 + 2.35 * np.maximum(core, small) + 0.80 * about * (1.0 - core) + 0.62 * far) + wet * (0.5 + about)
-    light = np.maximum(np.maximum(core, small), 0.55 * np.maximum(about, far))
-    p.ab = p.ab * (1.0 - 0.80 * light)[..., None]  # (light on a wet thing is no colour of its own)
+    own = np.clip(p.L - 0.26, -0.12, 0.14)  # (how its own skin stands out of the whole)
+    sheen = ramp(0.14, 0.60, np.cos(off) + 1.1 * own)  # the light lies over the half of it that looks up and out, and its edge runs as the skin does
+    off = off - 0.9 * own
+    core = ramp(0.40, 0.30, off)
+    small = ramp(0.060, 0.025, np.abs(off - 0.62)) * ramp(0.46, 0.26, beside)
+    far = ramp(1.62, 1.78, off) * ramp(2.15, 1.90, off)
+    wet = np.maximum(own - 0.015, 0.0)  # (what stands up out of the skin catches it)
+    lit = 0.66 + 1.65 * sheen + 0.75 * np.maximum(core, 0.6 * small) + 0.40 * far
+    p.L = np.minimum(p.L, 0.26 + 0.55 * own) * lit + wet * (1.0 + 1.6 * sheen)
+    p.L = p.L * (1.0 - 0.9 * sheen * np.clip(-own * 6.0, 0.0, 0.6))  # (and its pits stay black in it)
+    p.ab = p.ab * (1.0 - 0.80 * np.maximum(sheen, 0.5 * far))[..., None]  # (light on a wet thing is no colour of its own)
+    p.dye(TAR, 0.85, ramp(0.75, 0.25, sheen) * (1.0 - 0.6 * far))  # (where it runs out the tar shows)
 
 
 def _from(way, yaw, high):

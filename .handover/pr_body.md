@@ -3,7 +3,7 @@
 Every enemy, horror and ally made with Tripo now wears **the picture Tripo made for it**, at its full 2048 × 2048, on that picture's own layout. Before, each wore a small palette page baked from it (256 to 1,024 texels a side). The game's retro filter does the rest, as the author asked. The investigator, the co-op companion and the townspeople wear theirs too.
 
 - **Creatures**: 60–100 texels to the metre before, 350–1,100 on most bodies now. Shape, bones, clips and hurt shapes are the ones that shipped, but for three bodies built anew from their own Tripo parts: the Elder Thing (the better parts of its *two* generations), the Gnoph-keh and the thing in Curwen's pit.
-- **People**: 711 texels to the metre for the investigator (363 before), 750–1,000 for the townspeople (150–200 before).
+- **People**: 709 texels to the metre for the investigator (363 before), 750–1,000 for the townspeople (150–200 before).
 - **Against the tales**: where an original contradicted the lore (a blue Cthulhu, a two-eyed horror of Martin's Beach), the picture itself is touched, as little as will do, each time by a small script that quotes the words it follows (`tools/creatures/mends/`).
 
 ## Said openly
