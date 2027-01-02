@@ -125,6 +125,7 @@ float laidAt(vec3 p) {
 }
 #endif
 #ifdef SWAY
+uniform vec4 uRingLaid; // 2027-01-02: where the investigator once stood under the thing in the night sky: x, his feet's y, z, and how far about it all that grows lies outward (render/claimRing.ts; 0: nowhere near)
 attribute float aSway; // metres this vertex is blown at the height of a gust: nothing at a trunk's foot, most at the tip of a bough or a blade (round 34)
 uniform float uWind;
 ${WIND_GLSL}
@@ -150,18 +151,26 @@ vec3 swayed(vec3 at, vec3 from, float sway, vec4 wind, vec3 facing, out float gu
     }
     wp.xz += away * min(blade * 0.8, 0.55);
     float laid = 0.0;
+    vec2 ringOut = wp.xz - uRingLaid.xz;
+    float ringFar = length(ringOut);
+    if (ringFar < uRingLaid.w + 0.3) { // the ring: each stem lies straight away from its middle, to an edge that is no neater than grass can be
+      float ragged = fract(sin(dot(from.xz, vec2(39.3468, 11.1352))) * 43758.5453) - 0.5;
+      laid = (1.0 - smoothstep(uRingLaid.w - 0.16, uRingLaid.w, ringFar + ragged * 0.34)) * smoothstep(0.0, 0.5, uRingLaid.w) * (1.0 - smoothstep(1.1, 1.9, abs(wp.y - uRingLaid.y)));
+      wp.xz += ringOut / max(ringFar, 0.05) * min(blade, 0.9) * 0.92 * laid;
+    }
     vec2 tc = wp.xz * uTrampleBox.z;
     vec2 off = abs(floor(tc) - uTrampleBox.xy);
     float edge = max(off.x, off.y);
     if (edge < uTrampleBox.w) {
       vec2 tu = tc / 64.0;
       float f = textureLod(uTrample, tu, 0.0).r * (1.0 - smoothstep(uTrampleBox.w - 5.0, uTrampleBox.w - 1.0, edge)) * (1.0 - smoothstep(1.4, 2.4, wp.y - uBodies[0].y)); // (not a tree's crown or a banner overhead: only what grows near the ground the investigator stands on)
+      f *= 1.0 - laid; // (what lies in the ring already is not laid twice)
       if (f > 0.02) {
         vec2 grad = vec2(textureLod(uTrample, tu + vec2(1.0 / 64.0, 0.0), 0.0).r - textureLod(uTrample, tu - vec2(1.0 / 64.0, 0.0), 0.0).r, textureLod(uTrample, tu + vec2(0.0, 1.0 / 64.0), 0.0).r - textureLod(uTrample, tu - vec2(0.0, 1.0 / 64.0), 0.0).r);
         float a = fract(sin(dot(from.xz, vec2(12.9898, 78.233))) * 43758.5453) * 6.2832;
         vec2 dir = normalize(-grad * 5.0 + 0.45 * vec2(cos(a), sin(a)) + 1e-4); // away from the lane's middle, and where it has none, every which way
         wp.xz += dir * min(blade, 0.9) * 0.85 * f;
-        laid = f;
+        laid = max(laid, f);
       }
     }
     wp.y -= blade * min(0.5 * bent + 0.7 * laid, 0.85);

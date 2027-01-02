@@ -13,7 +13,7 @@ import { claimNow, type ClaimNow } from '../data/claimCourse';
 import { CLAIM_GRASS } from '../data/claimLens';
 import { claimLeftAt } from '../data/claimNights';
 import { CLAIM, course, type Key } from '../data/claimScene';
-import { STOPS } from '../data/claimSong';
+import { BREATH, STOPS } from '../data/claimSong';
 import { CLAIM_AWAY } from '../data/claimWhen';
 import { CLAIM_SCENE } from '../data/cutscenesClaim';
 import { resetAim } from '../systems/camera';
@@ -46,9 +46,15 @@ const ASKS: readonly Key[] = [[CLAIM_AWAY.from, 0], [CLAIM_AWAY.from + 1, 1], [2
  */
 const ON_HIM = { at: [[61.3, 0], [64, 1], [68.4, 1], [70.6, 0]] as readonly Key[], over: 0.66, before: 0.62, crown: 1.7, reach: 2.1, power: 1.7, spared: 0.4 } as const;
 
+/** The ring comes with the breath, from his feet outward, in the dark (claimRing.ts); behind the back of whoever looks away it is there by the time he looks down. */
+const RING: readonly Key[] = [[BREATH, 0], [BREATH + 1.5, 1]];
+const RING_TORN = 0.35;
+
 export interface ClaimScene {
   /** It is being seen now: the sky, and what the land takes of it, are the scene's. */
   readonly plays: boolean;
+  /** Where it has begun to lay what grows about him, and how much of the ring is there. */
+  readonly ring: { x: number; z: number; share: number } | null;
   /** Each drawn frame, over the scene's lens and before the land's look is asked for. */
   update(time: number): void;
   /** Each frame, also one in which nothing is drawn because a menu lies over it. */
@@ -155,6 +161,12 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
   return {
     get plays() {
       return plays;
+    },
+    get ring() {
+      const share = !plays ? 0 : torn ? clamp((at - LEFT) / RING_TORN, 0, 1) : course(RING, at);
+      if (share <= 0) return null;
+      const { x, z } = g.ecs.c.transform.get(hostId(g))!.pos;
+      return { x, z, share };
     },
     update(time) {
       const now = g.overworld?.claiming;

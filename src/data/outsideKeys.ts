@@ -11,7 +11,8 @@ export const CLAIM = 'claim';
 /** ...and it was looked away from. */
 export const LOOKED_AWAY = 'claim.away';
 /** ...and here he stood: the grass lies outward from it in a ring (render/claimRing.ts). To a tenth of a metre. */
-export const ringKey = (x: number, z: number): string => `claim.at:${x.toFixed(1)},${z.toFixed(1)}`;
+export const RING_KEY = 'claim.at:';
+export const ringKey = (x: number, z: number): string => `${RING_KEY}${x.toFixed(1)},${z.toFixed(1)}`;
 /** Somebody has been told the truth of that night: from then on a sign mends the mind whole again (docs/OUTSIDENESS.md 7.2, 8). Nobody else asks. */
 export const CONFIDED = 'claim.told';
 

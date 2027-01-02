@@ -157,6 +157,7 @@ export const worldUniforms = {
   uBlasts: { value: Array.from({ length: BLAST.slots }, () => new THREE.Vector4(0, 0, -1e4, 0)) }, // round 116: the blasts' waves, x, z, when, how strong (render/blastWaves.ts, shaders/blast.ts)
   uTrample: { value: trample.texture }, // the field of laid-down stems (render/trample.ts)...
   uTrampleBox: { value: new THREE.Vector4(0, 0, 1, 0) }, // ...the cell at its centre, 1 / the cell's metres, the half-width in cells (0: none)
+  uRingLaid: { value: new THREE.Vector4() }, // 2027-01-02, where he once stood under the thing in the night sky: x, the feet's y, z, and how far about it all that grows lies outward (render/claimRing.ts)
   uEmber: { value: new THREE.Vector3() }, // the fire baked into the stones about it, as it burns now (shaders/emberLight.ts, render/yaddithGho/embers.ts)
   uPit: { value: new THREE.Vector4() }, // and where it is, for the bodies about it
   uPitLight: { value: new THREE.Vector2(1, 0) },

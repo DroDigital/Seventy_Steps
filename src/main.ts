@@ -182,6 +182,7 @@ import { createCareHud } from './ui/careHud';
 import { createCareSea } from './render/careSea';
 import { createClaimNight } from './render/claimNight';
 import { createClaimQuiet } from './render/claimQuiet';
+import { createClaimRing } from './render/claimRing';
 import { createClaimScene } from './render/claimScene';
 import { createCareViews } from './render/careViews';
 import { createCoopHud } from './ui/coopHud';
@@ -377,7 +378,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
   const claimQuiet = createClaimQuiet(game); // 2027-01-02, the thing in the night sky (docs/OUTSIDENESS.md 4): the crickets stop...
   const claimNight = createClaimNight(game, sky.claim); // ...what stays of it in every later night...
-  const claimScene = createClaimScene(game, { cinema, ui: cinemaUi, sky: sky.claim, night: claimNight, voice: audio.claim, lights, warm: () => void sky.claim.warm(pipeline, camera), calm: () => settings.reducedMotion > 0.5 }); // ...and the scene itself
+  const claimScene = createClaimScene(game, { cinema, ui: cinemaUi, sky: sky.claim, night: claimNight, voice: audio.claim, lights, warm: () => void sky.claim.warm(pipeline, camera), calm: () => settings.reducedMotion > 0.5 }); // ...the scene itself...
+  const claimRing = createClaimRing(scene, game); // ...and the ring that is left where he stood
   const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
   pipeline.nearField(nearField);
   pipeline.rain.roofs(() => worldLayout().dungeons); // 2026-12-31: they keep the rain off (render/rainShelter.ts)
@@ -566,6 +568,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         claimQuiet.update(time);
         claimScene.update(time); // (before the land's look, which takes its own from what is in the sky)
         claimNight.update(time, enclosed, claimScene.plays, calm);
+        claimRing.update(camera.position, claimScene.ring);
         look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0, hall, court);
         sky.update(camera, time, game.overworld?.region ?? null, enclosed, outward);
         const playerAt = game.ecs.c.transform.get(game.player.id)!.pos;

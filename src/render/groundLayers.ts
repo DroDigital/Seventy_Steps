@@ -6,6 +6,7 @@
  * plain one. Render only.
  */
 export const LAYERS = {
+  ring: 0.4, // what was driven outward from under the thing in the night sky (render/claimRing.ts)
   pool: 0.5, // what a blow spilt (render/spatPools.ts)...
   poolDepth: 0.6, // ...and its depth, once every pool is there
   shadow: 0.65, // the soft round under a body (render/shadows.ts)
