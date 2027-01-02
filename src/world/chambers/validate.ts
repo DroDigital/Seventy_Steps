@@ -20,7 +20,7 @@ import { headOver } from './mason';
 import { BY, navOf, nodeAt, reached, type Nav } from './nav';
 import { placed as puts, placesOf } from './puts';
 import { solidsOf } from './solids';
-import { floorsIn, highest, inThroat, roofAt, standsIn } from './surfaces';
+import { floorsIn, highest, inThroat, liftStops, roofAt, standsIn } from './surfaces';
 import type { ChamberLayout, Mouth, Surface, WayLayout } from './types';
 import { halfAt } from './ways';
 
@@ -127,15 +127,12 @@ function apart(f: Faults, a: ChamberLayout, b: ChamberLayout): void {
 
 // The ways.
 
-/** A lift of a chamber that stops at a height before a place of its wall. */
-const liftAt = (c: ChamberLayout, x: number, z: number, y: number): boolean => c.lifts.some((l) => l.reach.some((r) => insideRegion(r, x, z)) && l.stops.some((s) => Math.abs(s - y) <= STEP));
-
 /** What is wrong with a way's sill as one comes to it from within one of its chambers. */
 function sillAt(f: Faults, who: string, w: WayLayout, mouth: Mouth, c: ChamberLayout, drops: boolean): void {
   const at = (by: number, side: number): XZ => ({ x: mouth.x - mouth.out.x * by - mouth.out.z * side, z: mouth.z - mouth.out.z * by + mouth.out.x * side });
   const spots = [0, -0.25, 0.25].map((s) => at(0.3, s * w.wide));
   const tried = spots.map((p) => {
-    if (liftAt(c, p.x, p.z, w.sill)) return 0;
+    if (liftStops(c, p.x, p.z, w.sill)) return 0;
     const floor = highest(floorsIn(c, p.x, p.z), w.sill);
     return Number.isNaN(floor) ? NaN : w.sill - floor;
   });
@@ -223,7 +220,7 @@ function joins(c: ChamberLayout, all: readonly WayLayout[], x: number, z: number
     if (w.walked && inThroat(w, x, z) && !inside(c.outline, x, z)) return Math.abs(w.sill - y);
   }
   if (!inside(c.outline, x, z)) return null;
-  if (liftAt(c, x, z, y)) return 0;
+  if (liftStops(c, x, z, y)) return 0;
   let best: number | null = null;
   for (const q of floorsIn(c, x, z)) if (best === null || Math.abs(q - y) < best) best = Math.abs(q - y);
   return best;

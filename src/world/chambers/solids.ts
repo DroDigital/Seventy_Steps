@@ -27,7 +27,7 @@ import { colliderBounds } from '../colliders';
 import type { DungeonLayout } from '../dungeonKit';
 import { frameIn, inset, inside, linesOf, toFrame, toWorld, without, type Frame, type Poly, type Region } from './outline';
 import { slopeOf } from './roofs';
-import { floorAt, floorsIn, highest, inThroat, roofAt } from './surfaces';
+import { floorAt, floorsIn, highest, inThroat, liftStops, roofAt } from './surfaces';
 import type { ChamberLayout, Chambers, DeckEdge, Surface, WayLayout } from './types';
 import { halfAt, riseOf } from './ways';
 import { standsOut } from './features';
@@ -288,8 +288,9 @@ function walls(m: Making): void {
     const w = q.ways[f.way!]!;
     const mid = { x: (f.a.x + f.b.x) / 2, z: (f.a.z + f.b.z) / 2 };
     const [ox, oz] = [f.b.z - f.a.z, f.a.x - f.b.x].map((v) => v / (Math.hypot(f.b.x - f.a.x, f.b.z - f.a.z) || 1)) as [number, number];
-    const before = highest(floorsIn(c, mid.x - ox * 0.15, mid.z - oz * 0.15), w.sill);
-    const stepped = w.walked && !Number.isNaN(before) && Math.abs(w.sill - before) <= CHAMBER.step + 1e-6;
+    const [x, z] = [mid.x - ox * 0.15, mid.z - oz * 0.15];
+    const before = highest(floorsIn(c, x, z), w.sill);
+    const stepped = w.walked && (liftStops(c, x, z, w.sill) || (!Number.isNaN(before) && Math.abs(w.sill - before) <= CHAMBER.step + 1e-6)); // (before a lift's stop its gate holds whoever comes while the car is away)
     const top = stepped ? f.y1 - CHAMBER.step - 0.01 : f.y1 - HAIR;
     if (top > f.y0) for (const k of behind({ ...f, y1: top }, THICK, others, ends)) m.parts.push({ what: 'sill', room: c.index, ...way, collider: k });
     if (stepped) for (const k of behind({ ...f, y0: Math.max(f.y0, top), y1: f.y1 - 0.005 }, THICK, others, ends, { under: true })) m.parts.push({ what: 'sill', room: c.index, ...way, collider: k });

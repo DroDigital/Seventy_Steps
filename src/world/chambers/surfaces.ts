@@ -106,6 +106,10 @@ const collect = (): readonly number[] => {
   return found;
 };
 
+/** Whether a lift's car stands at a height over a place, or within a hand's breadth of it, when it is at one of its stops: there is a floor there whenever its gate is open. */
+export const liftStops = (c: ChamberLayout, x: number, z: number, y: number): boolean =>
+  c.lifts.some((l) => l.reach.some((r) => insideRegion(r, x, z)) && l.stops.some((s) => Math.abs(s - y) <= CHAMBER.step));
+
 /** Every height feet can stand at in one chamber (its ways' passages are not in it). Used again at the next call. */
 export function floorsIn(c: ChamberLayout, x: number, z: number): readonly number[] {
   count = 0;

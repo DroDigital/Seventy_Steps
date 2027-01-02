@@ -85,7 +85,7 @@ describe('the proving ground', () => {
     const come = new Set<string>();
     for (const g of goals()) {
       if (!to[g.n] || !back[g.n]) {
-        if (!/^rift\/-1|^tower\/-1/.test(g.what)) wrong.push(`${g.what}: ${say(navPoint(p.nav, g.n))} ${to[g.n] ? 'cannot be left' : 'cannot be come to'}`);
+        wrong.push(`${g.what}: ${say(navPoint(p.nav, g.n))} ${to[g.n] ? 'cannot be left' : 'cannot be come to'}`);
         continue;
       }
       const out = go(start, g.n);

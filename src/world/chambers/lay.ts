@@ -19,10 +19,10 @@ import type { LinkLayout } from '../dungeonLinks';
 import { OPPOSITE, type Rect } from '../worldMap';
 import { columnsOf, featuresOf, massesOf } from './features';
 import { boxAbout, edgesOf, ladderOf, liftOf, rimOf, surfaceOf } from './decks';
-import { boxesMeet, boxOf, frameAt, frameIn, inset, insideRegion, linesOf, nearestOn, outlineOf, within, without, wound, type Poly, type Region } from './outline';
+import { boxesMeet, boxOf, frameAt, frameIn, inset, linesOf, nearestOn, outlineOf, within, without, wound, type Poly, type Region } from './outline';
 import { biteInto, headFor, landings, lunetteOf, standsBy, withLunettes } from './mason';
 import { crownOf, roofOver } from './roofs';
-import { floorsIn, highest } from './surfaces';
+import { floorsIn, highest, liftStops } from './surfaces';
 import type { ChamberCells, ChamberLayout, Chambers, Mouth, PitLayout, Surface, WayLayout } from './types';
 import { validate } from './validate';
 import { passage, sharedWall } from './ways';
@@ -101,10 +101,6 @@ function fallInto(w: WayLayout): number {
   const y = highest(floors, w.sill);
   return w.sill - y > CHAMBER.step ? w.sill - y : 0;
 }
-
-/** Whether a lift's car stands at a height over a place, or within a hand's breadth of it, when it is at one of its stops. */
-export const liftStops = (c: ChamberLayout, x: number, z: number, y: number): boolean =>
-  c.lifts.some((l) => l.reach.some((r) => insideRegion(r, x, z)) && l.stops.some((s) => Math.abs(s - y) <= CHAMBER.step));
 
 /** Metres from a hatch down to the highest floor under it. */
 function fallUnder(w: WayLayout): number {
