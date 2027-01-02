@@ -57,7 +57,7 @@ much again in beds, each bed of its own length, in ranks as an organ's pipes sta
 they were cut, all stubs, with an organ stalk left in the middle. Horn flowers with dried blood in their throats, every one turned to where the breath comes from (`combed`); gourds holed as an ocarina is; bladders;
 rushes; what was cut and let lie, for a mat. The stone grew so too (`companies`; the forms in `render/ownStones.ts`): cliffs of pipes six to seventeen metres high in two ranks with a slit and a lip to each, rows of five to
 nine like a shepherd's, each longer than the one before, fallen ones one can look into, and for landmarks bundles of pipes as high as a tower. Ridges for them to stand along (`relief`: 13 m where it was 7).
-Motion `breathed`: a slow wave comes over the beds, and each stem swells from its foot up as it goes through. Palette: bone, straw, black-brown, dried blood; what swells on the ground is grey, so that nothing is yellow.
+Motion `breathed`: a slow wave comes over the beds, and each stem swells from its foot up, and pales, as it goes through. Palette: bone, straw, black-brown, dried blood; what swells on the ground is grey, so that nothing is yellow.
 
 
 **The Gate of Spheres: what is counted.** Everything is globes, and there is no up in it: strings of globes, each a little larger than the one before, that rise out of the black water and bend over; heaps of globes like
