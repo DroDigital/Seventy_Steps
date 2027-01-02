@@ -4661,10 +4661,10 @@ index 9e6a9e133..06186f447 100644
   * `--at`: where it is met: at its standing, with half of what that has (short), with everything bought (cap), on the next journey (ng1) and the seventh (ng7) with what a person has
 diff --git a/tools/creatures/body_fit.mjs b/tools/creatures/body_fit.mjs
 new file mode 100644
-index 000000000..1e39c88fe
+index 000000000..10bd8ce80
 --- /dev/null
 +++ b/tools/creatures/body_fit.mjs
-@@ -0,0 +1,843 @@
+@@ -0,0 +1,851 @@
 +/**
 + * A great adversary's capsules fitted to its drawn skin (docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip
 + * through"). Its maker wrote a capsule for each part it could be struck at, and nobody had ever held them against the skin: a gown, a mantle, a wing hung on the chest had none, a
@@ -4690,7 +4690,9 @@ index 000000000..1e39c88fe
 +const CELLS = 9e6; // as many cells as that is done in, at the most
 +const SLACK = 0.1; // metres of skin that may stand out of every capsule: less than what he is drawn narrower than his round
 +const AIR = 0.1; // metres a capsule drawn in, or filled in, may stand out of the skin...
-+const OUT = 0.3; // ...and that one may before it is drawn in, across the ground from all of it that is at his height: as far off it as he would be stopped
++const OUT = 0.3; // ...and that one may before it is drawn in, across the ground from all of it that is at his height: as far off it as he would be stopped...
++const WELL = 0.9; // ...or so far in as few of its poses as `SELDOM` of them: a blow in which he is stopped two metres short of it is seen, though it is one of twenty
++const SELDOM = 0.1;
 +const HEAD = 2.2; // metres: what is lower than this is at his height
 +const FAR = 0.25; // metres of skin that may stand out of every capsule over his blade's reach, where one that was drawn in had covered it
 +const GAP = 0.18; // metres: half a gap he could not get into
@@ -5049,7 +5051,7 @@ index 000000000..1e39c88fe
 +  const ownLeft = (at, radius) => ownNow(at).flatMap((e, i) => (e ? [[e[0], e[1], radius[i] * e[2]]] : [])).filter(low);
 +  const broad = (f, { mats }) => f.r * swellOf(mats, f.grows);
 +
-+  // 2. What stands out into the air is drawn in, as far as it must be in a third of the poses it comes down to him in.
++  // 2. What stands out into the air is drawn in, as far as it must be in a third of the poses it comes down to him in, and as far as it must be not to stand out well in a tenth of them.
 +  const plans = new Map(); // each pose seen from above: metres across the ground from a place to anything of it at his height
 +  const flat = Math.max(0.1, h);
 +  for (const at of poses) {
@@ -5064,6 +5066,7 @@ index 000000000..1e39c88fe
 +    plans.set(at, planOf(places, flat));
 +  }
 +  const allowed = own.part.map(() => []);
++  const allowedWell = own.part.map(() => []);
 +  for (const at of poses) {
 +    const off = plans.get(at);
 +    ownNow(at).forEach((ends, i) => {
@@ -5085,18 +5088,23 @@ index 000000000..1e39c88fe
 +      };
 +      if (out(r) <= OUT) {
 +        allowed[i].push(own.radius[i]);
++        allowedWell[i].push(own.radius[i]);
 +        return;
 +      }
 +      let k = r;
++      while (k > 0.03 && out(k) > WELL) k *= 0.96;
++      allowedWell[i].push(k / swell);
 +      while (k > 0.03 && out(k) > AIR) k *= 0.96;
 +      allowed[i].push(k / swell);
 +    });
 +  }
 +  const slim = new Map();
 +  allowed.forEach((list, i) => {
-+    if (list.filter((k) => k < own.radius[i] * 0.999).length < Math.max(1, list.length * 0.34)) return;
++    if (!list.length) return;
 +    list.sort((x, y) => x - y);
-+    const r = list[Math.floor(list.length * 0.34)];
++    allowedWell[i].sort((x, y) => x - y);
++    const r = Math.min(list[Math.floor(list.length * 0.34)], allowedWell[i][Math.floor(list.length * SELDOM)]);
++    if (r >= own.radius[i] * 0.999) return;
 +    slim.set(i, r < LEAST && !own.hides.some(({ into }) => into === i) ? 0 : mm(Math.max(r, LEAST)));
 +  });
 +  const radius = own.radius.map((r, i) => slim.get(i) ?? r);
