@@ -44,7 +44,7 @@ def _rope(p):
 def _dome(p):
     """“blasphemes and bubbles at the centre of all infinity” (The Dream-Quest of Unknown Kadath): of his bubbles one side came the tan of a drum-skin with a
     fire inside, the other its shadow, and the whole a dull grey ball. It is his own black, drawn tight, its pits and stains as they were and each with a wet
-    edge; the light lies broad on the half of it that looks up and out of him, as on black glass, with one harder gleam in it and a streak under that; where the
+    edge; the light lies broad on the third of it that looks up and out of him, as on black glass, with one harder gleam in it and a streak under that; where the
     light runs out the tar shows brown, and low down stands the pale of the horizon. (Until 2027-01-02 it was a third lighter with one gleam alone, then black
     with a spot and a streak: in the game both were the dullest thing on him from ahead, where his old domes had been half white.)"""
     _cold(p, TAR)
@@ -54,13 +54,13 @@ def _dome(p):
     way = way / np.maximum(np.linalg.norm(way, axis=-1, keepdims=True), 1e-6)
     off, beside = _from(way, *GLEAM), _from(way, *SECOND)
     own = np.clip(p.L - 0.26, -0.12, 0.14)  # (how its own skin stands out of the whole)
-    sheen = ramp(0.14, 0.60, np.cos(off) + 1.1 * own)  # the light lies over the half of it that looks up and out, and its edge runs as the skin does
+    sheen = ramp(0.26, 0.92, np.cos(off) + 1.1 * own) ** 1.3  # the light lies over the third of it that looks up and out and runs out to black as the skin does
     off = off - 0.9 * own
     core = ramp(0.40, 0.30, off)
     small = ramp(0.060, 0.025, np.abs(off - 0.62)) * ramp(0.46, 0.26, beside)
     far = ramp(1.62, 1.78, off) * ramp(2.15, 1.90, off)
     wet = np.maximum(own - 0.015, 0.0)  # (what stands up out of the skin catches it)
-    lit = 0.66 + 1.65 * sheen + 0.75 * np.maximum(core, 0.6 * small) + 0.40 * far
+    lit = 0.56 + 1.75 * sheen + 0.75 * np.maximum(core, 0.6 * small) + 0.24 * far
     p.L = np.minimum(p.L, 0.26 + 0.55 * own) * lit + wet * (1.0 + 1.6 * sheen)
     p.L = p.L * (1.0 - 0.9 * sheen * np.clip(-own * 6.0, 0.0, 0.6))  # (and its pits stay black in it)
     p.ab = p.ab * (1.0 - 0.80 * np.maximum(sheen, 0.5 * far))[..., None]  # (light on a wet thing is no colour of its own)

@@ -400,16 +400,19 @@ HAIR = np.array([0.036, 0.064])
 # His skin, told the same way, as it is where his cheeks are neither red nor in the shade of his hat; and the light from which the glare on his temples is held back, and by how much.
 CHEEK = np.array([0.074, 0.083])
 GLARE = 0.65, 0.60
+# And his waistcoat.
+MAUVE = np.array([0.018, 0.000])
 
 
 def combed(p):
-    """Carter's hair, which the generator drew plum: near-black brown. Only its tint is changed: every lock and light on it stays. And his temples (below)."""
+    """Carter's hair, which the generator drew plum: near-black brown. Only its tint is changed: every lock and light on it stays. And his temples and his waistcoat (below)."""
     y = p.at[..., 1]
     of = p.on & (y > 0.86) & (y < 0.94) & (np.abs(p.at[..., 0]) < 0.07)
     ok = lab(p.rgb[of])
     hue = np.degrees(np.arctan2(ok[:, 2], ok[:, 1]))  # (0 rose, -45 violet; his skin and its shadows are from 40 on)
     tinted(p, of, ramp(38, 24, hue) * ramp(-110, -80, hue) * ramp(0.46, 0.40, ok[:, 0]), HAIR, 1.0)
     temples(p)
+    waistcoat(p)
 
 
 def temples(p):
@@ -432,6 +435,17 @@ def temples(p):
     want = L[of] - less
     hues = tint[of] + (CHEEK - hue[of]) * (0.9 * pale)[:, None]
     p.rgb[of] = np.where((pale > 0.004)[:, None], shown(np.column_stack([want, hues * want[:, None]])), p.rgb[of])
+
+
+def waistcoat(p):
+    """Carter's waistcoat, drawn in a dull mauve. By a lantern the few colours the game is drawn in made a bright violet of it, the strongest colour on him: it is the
+    warm grey it was nearest to, its tint alone, and a little of the mauve stays."""
+    y = p.at[..., 1]
+    of = p.on & (y > 0.45) & (y < 0.86) & (np.abs(p.at[..., 0]) < 0.11) & (p.at[..., 2] > -0.01)
+    ok = lab(p.rgb[of])
+    hue = np.degrees(np.arctan2(ok[:, 2], ok[:, 1]))
+    drawn_ = ramp(20, 5, hue) * ramp(-110, -90, hue) * ramp(0.010, 0.020, np.hypot(ok[:, 1], ok[:, 2]))
+    tinted(p, of, drawn_, MAUVE, 0.85)
 
 
 def closed(p):

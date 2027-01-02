@@ -32,7 +32,8 @@ def _man(p):
     q = p.at[0]
     hue = np.degrees(np.arctan2(p.ab[..., 1], p.ab[..., 0]))
     head = ramp(0.815, 0.835, q[..., 1]) * ramp(0.13, 0.12, np.abs(q[..., 0]))
-    below = np.maximum(ramp(0.730, 0.745, q[..., 1]) * ramp(0.09, 0.08, np.abs(q[..., 0])), ramp(0.130, 0.145, np.abs(q[..., 0])) * ramp(0.34, 0.37, q[..., 1]))
+    hands = np.maximum(ramp(0.66, 0.68, q[..., 1]) * ramp(0.02, 0.05, q[..., 2]), ramp(0.34, 0.36, q[..., 1]) * ramp(-0.215, -0.230, q[..., 0]) * ramp(-0.10, -0.07, q[..., 2]))
+    below = np.maximum(ramp(0.730, 0.745, q[..., 1]) * ramp(0.09, 0.08, np.abs(q[..., 0])), ramp(0.130, 0.145, np.abs(q[..., 0])) * hands)
     flesh = ramp(0.40, 0.50, p.L) * ramp(0.018, 0.030, p.strength) * ramp(95, 85, hue) * ramp(-20, 0, hue)  # (his jaw and his hands, and not the coat about them)
     skin = np.maximum(head * ramp(0.30, 0.45, p.L) * ramp(110, 95, hue) * ramp(-40, -10, hue), below * flesh)
     sore = ramp(0.060, 0.090, p.strength) * ramp(40, 25, hue)
