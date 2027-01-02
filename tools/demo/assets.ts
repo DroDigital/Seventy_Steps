@@ -7,7 +7,7 @@
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
  *   - every recorded sound (public/audio) but the motor car's and those of the arms it has not (FULL_SOUNDS), and the burning of an oil it has not: the sample sets name them whole, and none of them is the story's; of the
  *     effects that were once made in code (public/audio/made) only those of what it has (`hasEffect`); of the
- *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives', and of the places' (public/audio/places) only its own;
+ *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives', and of the places' (public/audio/places) only its own; of what is sung in the night sky (public/audio/claim) the night itself, and of the songs after it the first;
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
@@ -73,6 +73,8 @@ const plates = (pub: string): string[] => [...KEEP.signs.map((id) => `plates/${i
 
 /** The sounds of what the demo has not (the motor car: tools/mount_sounds.py; the axe, the cutlass and the rapier: src/data/impactSamples.ts), which nothing in it asks for. */
 const FULL_SOUNDS = /^(car_|ride_engine|hit_(?:axe|cutlass|rapier)\d)/;
+/** Of what is sung in the night sky (public/audio/claim) that which is heard past the demo's end: the songs of the later seals and steps, and the flutes of the Court. */
+const SUNG_LATER = /^(couplet[2-4]|step[2-4]|flute\w*)\.mp3$/;
 
 /** Whether a sound is of no oil for the lantern that the demo has not (src/data/lanternSounds.ts: `amb/lantern_<id>`). */
 const oilKept = oilsOrOther();
@@ -130,6 +132,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...listed(join(pub, 'audio', 'made'), /^[a-z]+$/).flatMap((group) => listed(join(pub, 'audio', 'made', group), /\.mp3$/).filter((f) => hasEffect(`${group}/${f.replace(/\d+\.mp3$/, '')}`)).map((f) => `audio/made/${group}/${f}`)),
     ...listed(join(pub, 'audio', 'foes'), /^[a-z_]+$/).filter(hasVoice).flatMap((who) => listed(join(pub, 'audio', 'foes', who), /\.mp3$/).map((f) => `audio/foes/${who}/${f}`)),
     ...listed(join(pub, 'audio', 'places'), /^[a-z_]+$/).filter(hasPlaceSound).flatMap((who) => listed(join(pub, 'audio', 'places', who), /\.mp3$/).map((f) => `audio/places/${who}/${f}`)),
+    ...listed(join(pub, 'audio', 'claim'), /\.mp3$/).filter((f) => !SUNG_LATER.test(f)).map((f) => `audio/claim/${f}`),
     ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f) && oilKept(f.slice(0, -4))).map((f) => `audio/amb/${f}`),
     ...voiceIndex.map((clip) => `voice/${clip}.mp3`),
     'voice/index.json',

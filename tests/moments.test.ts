@@ -10,12 +10,15 @@ import { MOMENT } from '../src/data/influenceTuning';
 import { deedKey, RING_KEY, turnedKey } from '../src/data/outsideKeys';
 import { MOMENTS, WHISPERS, type Moment } from '../src/data/whispers';
 import type { Game } from '../src/systems/components';
+import { openQuestion } from '../src/systems/answers';
+import { errandName } from '../src/data/errands';
 import { createWorldGame } from '../src/systems/game';
 import { fromSign, LINES_WAIT, momentStands, pretend, WAITS, watchMoments } from '../src/systems/moments';
 import { setStage } from '../src/systems/outsideLever';
 import { influenceOf } from '../src/systems/influenceState';
 import { openNotebook } from '../src/systems/wrongThings';
 import { wouldSay } from '../src/systems/voice';
+import { hasLineOfSight } from '../src/world/colliders';
 import { worldLayout } from '../src/world/placements';
 import { poiSite } from '../src/world/poiSites';
 import { realmAt } from '../src/world/worldMap';
@@ -162,7 +165,7 @@ const MAKES: Readonly<Partial<Record<Moment, () => void>>> = {
 
 /** What is asked of it, where it asks. */
 const OF: Readonly<Partial<Record<Moment, string>>> = { at_place: 'arkham_blasted_well', in_land: 'innsmouth', in_house: 'witch_house', horror_fell: 'keziah_mason', person_ahead: 'peaslee', door_ahead: 'herrero', dark_door: 'herrero' };
-/** Those a test of this kind cannot bring about by hand: each has its own below, or came to pass in the journeys that were walked (the report of 2 January 2027). */
+/** Those that take more than a line to bring about: each has its own below, or came to pass in the journeys that were walked (the report of 2 January 2027). */
 const BY_WALKING: readonly Moment[] = ['sky_open', 'turned_southeast', 'under_the_pole', 'carrying', 'question_ahead', 'after_talk', 'he_waits'];
 
 beforeEach(() => {
@@ -196,6 +199,54 @@ describe('the moments of the voice (docs/THE_VOICE.md)', () => {
     for (const id of Object.keys(LINES_WAIT)) expect(WHISPERS.some((w) => w.id === id), id).toBe(true);
     for (const make of Object.values(MAKES).slice(0, 8)) make();
     expect(wouldSay(g).filter((w) => w.id in LINES_WAIT || w.when in WAITS)).toEqual([]);
+  });
+
+  it('under the pole: on a road, by night, clear, half an hour unrested and a quarter of a minute northward', () => {
+    const near = sign('arkham_streets');
+    let road: XZ | null = null;
+    for (let i = 0; i < 4000 && !road; i++) { // (the nearest ground to the sign that is a road)
+      const [a, r] = [i * 2.399, 6 + i * 0.04];
+      const at = { x: near.x + Math.sin(a) * r, z: near.z + Math.cos(a) * r };
+      put(at);
+      goes(0);
+      influenceOf(g).rested = g.overworld!.tally.frames - (MOMENT.poleUnrested + 1) * 60;
+      Object.assign(g.overworld!.weather, { kind: 'clear', want: 'clear' });
+      if (i === 0) watch(MOMENT.north.seconds + 1);
+      if (momentStands(g, 'under_the_pole')) road = at;
+    }
+    expect(road).not.toBeNull();
+    g.overworld!.weather.kind = 'rain';
+    expect(momentStands(g, 'under_the_pole')).toBe(false);
+  });
+
+  it('carrying: the thing has been in the bag for five minutes, and whoever wants it has not had it', () => {
+    g.overworld!.quests.set('black_book', 1);
+    g.overworld!.read.add(errandName('signed_leaf'));
+    expect(momentStands(g, 'carrying', 'signed_leaf')).toBe(false);
+    watch(MOMENT.carries + 1);
+    expect(momentStands(g, 'carrying', 'signed_leaf')).toBe(true);
+    g.overworld!.read.delete(errandName('signed_leaf'));
+    expect(momentStands(g, 'carrying', 'signed_leaf')).toBe(false);
+  });
+
+  it('he waits: he stands before the investigator with a question that has no answer yet', () => {
+    const e = g.ecs.spawn();
+    const from = me().pos;
+    g.ecs.c.npc.set(e, 'tall_man');
+    stands();
+    const clear = [...Array(16).keys()].map((i) => (i * Math.PI) / 8).find((yaw) => { // (a way with nothing between)
+      const [x, z] = [from.x + Math.sin(yaw) * 24, from.z + Math.cos(yaw) * 24];
+      return hasLineOfSight(g.world, { x: from.x, y: from.y + 1.5, z: from.z }, { x, y: g.world.ground(x, z) + 1.5, z });
+    })!;
+    const at = { x: from.x + Math.sin(clear) * 24, y: 0, z: from.z + Math.cos(clear) * 24 };
+    at.y = g.world.ground(at.x, at.z);
+    g.ecs.c.transform.set(e, { ...me(), pos: at, prev: { ...at } });
+    me().yaw = clear;
+    g.overworld!.met.add('tall_man');
+    expect(openQuestion(g, 'tall_man')).not.toBeNull();
+    expect(momentStands(g, 'he_waits')).toBe(true);
+    me().yaw = clear + Math.PI;
+    expect(momentStands(g, 'he_waits')).toBe(false);
   });
 
   it('knows a door whose sign was wiped from one whose sign was drawn again', () => {

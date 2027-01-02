@@ -296,6 +296,8 @@ export function glovesOf(f: Figure, bone: (name: string) => THREE.Object3D, bind
         const k = f.skin.hands[s].curl;
         const [of, much] = k > -0.5 ? ['fist', (k + 0.5) / 0.8] : ['open', (-0.5 - k) / 1.3];
         lay(hands[s], hold(s, 'rest'), hold(s, of), (i) => much * (1 - (i === 4 ? 0.1 : 0.04 * (3 - i))));
+        const { point } = f.skin.hands[s];
+        if (point > 0) hands[s].forEach((j, i) => j.quaternion.slerp(hold(s, FINGER[i] === 0 ? 'open' : 'fist')[i], point * (FINGER[i] === 0 ? 1 : 0.72)));
         sleeve(sleeves[s], wristTwist(sleeves[s].hand.quaternion));
         hands[s][0].updateMatrixWorld(true);
       }

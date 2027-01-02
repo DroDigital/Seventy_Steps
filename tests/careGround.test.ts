@@ -28,6 +28,8 @@ import { careAsked, careOpen, careOver, isAway, isGone, isGiven, isKept, isLost 
 import { careFate, closeCare, haltReached, letsPass, openCare, secondShadow, truceIn } from '../src/systems/careLedger';
 import type { Game } from '../src/systems/components';
 import { nearer } from '../src/systems/guidance';
+import { momentStands } from '../src/systems/moments';
+import { couldAnswer } from '../src/systems/wrongThings';
 import { createWorldGame } from '../src/systems/game';
 import { goalPlace, trackedLead } from '../src/systems/lead';
 import { handsNow } from '../src/systems/laying';
@@ -175,6 +177,9 @@ describe('whoever is lost, or given up', () => {
     is('something to ask', openAsks(g, who).rows.some((r) => r.kind === 'ask'));
     is('a remark', remarkNow(g, who));
     is('guidance', nearer(g)?.id === who);
+    g.overworld!.met.add(who);
+    is('an answer that is not his', couldAnswer(g, who));
+    is('a line of the voice', (['person_ahead', 'question_ahead', 'door_ahead', 'dark_door'] as const).some((m) => momentStands(g, m, who)));
     for (const s of SPEAKERS) {
       const sent = new Set(leadsOf(s.id).filter((p) => p.id === who).flatMap((p) => p.leads.flatMap((l) => l.asks.map((q) => q.id))));
       const rows = openAsks(g, s.id).rows.filter((r) => sent.has(r.id));

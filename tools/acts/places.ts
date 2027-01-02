@@ -18,6 +18,7 @@ import { poiSite } from '../../src/world/poiSites';
 import type { Prop } from '../../src/world/props';
 import { regionPlan } from '../../src/world/regionPlan';
 import { createWorldCollision } from '../../src/world/worldCollision';
+import { hillSpot } from '../../src/world/tallManAt';
 
 /** The ground's height on a square grid about a point: `n` by `n`, `step` metres apart, rows along z. */
 export interface Patch {
@@ -96,5 +97,10 @@ for (const n of NPCS) {
   if (!at) continue;
   out.signs[n.id] = at;
   out.stands[`${n.id}:0`] = standAt(at, []);
+}
+const hill = hillSpot(world); // the tall man, by the stone on Meadow Hill (systems/tallMan.ts sets him down)
+if (hill) {
+  out.signs.tall_man = hill;
+  out.stands['tall_man:0'] = standAt(hill, []);
 }
 writeFileSync(process.argv[2]!, JSON.stringify(out));

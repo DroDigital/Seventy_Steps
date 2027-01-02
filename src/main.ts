@@ -272,7 +272,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     world?.ensureNear(p.x, p.z);
     reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
-    return skyline.ready(realmAt(p.x, p.z)?.id ?? '', 4).then(nextFrame).then(() => pipeline.warm(scene, camera)).then(nextFrame); // (the far land stands there when the veil lifts, and the card has it)
+    return skyline.ready(realmAt(p.x, p.z)?.id ?? '', 4).then(nextFrame).then(() => pipeline.warm(scene, camera)).then(() => claimNight.ready(pipeline, camera)).then(nextFrame); // (the far land stands there when the veil lifts, and the card has it)
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
   const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.hidden, veil.darken) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made

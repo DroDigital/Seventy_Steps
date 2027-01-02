@@ -101,6 +101,9 @@ function pick<T extends { id: string; from: number }>(g: Game, all: readonly T[]
 }
 const here = (g: Game, who: string): boolean => !isGone(g, who) && !isAway(g, who);
 
+/** Whether an answer that is not his could stand among those to this person. */
+export const couldAnswer = (g: Game, who: string): boolean => here(g, who) && WRONG_REPLIES.some((w) => w.who === who && (!w.cond || stands(g, w.cond, who)));
+
 /** What of one kind could be wrong next. */
 function candidate(g: Game, kind: WrongChannel): Partial<WrongNow> & { id: string } | null {
   const cond = (w: { cond?: Parameters<typeof stands>[1] }, who?: string): boolean => !w.cond || stands(g, w.cond, who);

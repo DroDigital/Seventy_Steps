@@ -20,7 +20,7 @@ import { loadThings } from '../../src/render/personThings';
 import { loadFigureModels } from '../../src/render/figureModels';
 import type { Figure } from '../../src/render/figures';
 import { bodyOf } from '../../src/render/npcFigures';
-import type { Moment, PersonAct } from '../../src/render/personActs';
+import { hasOwnAct, type Moment, type PersonAct } from '../../src/render/personActs';
 import { worldUniforms } from '../../src/render/worldMaterial';
 import { boomDir, createCameraRig, stepCamera } from '../../src/systems/camera';
 import type { Game } from '../../src/systems/components';
@@ -123,7 +123,7 @@ export async function setStage(kept: Places, o: StageOptions): Promise<Stage> {
   places = kept;
   asked = { id: o.id, n: o.standing };
   const who = waiting(o.id);
-  if (!who && !ACTS[o.id]) throw new Error(`nobody is called ${o.id}`);
+  if (!who && !ACTS[o.id] && !hasOwnAct(o.id)) throw new Error(`nobody is called ${o.id}`);
   if (who && who.body.kind !== 'person') throw new Error(`${o.id} has no body of a person's (${who.body.kind}): not for this table`);
   if (who && kept.at[o.id] !== JSON.stringify(who.at)) throw new Error('STALE');
   const stand: Stand | undefined = kept.stands[`${o.id}:${o.standing}`];
@@ -189,7 +189,7 @@ export async function setStage(kept: Places, o: StageOptions): Promise<Stage> {
     c.body.set(e, { radius: 0.35, height: 1.8, aimHeight: 1.5, fixed: true });
     c.model.set(e, `npc:${o.id}`);
     c.npc.set(e, o.id);
-    sign = { e, kind: ACTS[o.id]!.kind };
+    sign = ACTS[o.id] ? { e, kind: ACTS[o.id]!.kind } : null;
   }
 
   const bodies = new Set([...c.model.values()].filter((m) => m.startsWith('npc:')).map((m) => bodyOf(m.slice(4))));

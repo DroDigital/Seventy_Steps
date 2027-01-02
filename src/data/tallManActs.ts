@@ -41,7 +41,7 @@ if (!__DEMO__) {
   signs(THE_THRONE, 'offers');
 }
 for (const q of TALL_MAN.questions) if (q.id === 'time') does('chain', q.asks[0]);
-for (const i of TALL_MAN.inquiries) if (i.id === 'silver_key') does('chain', ...i.lines);
+for (const i of TALL_MAN.inquiries) if (i.id === 'silver_key') does('chain', ...i.then);
 
 /** What he does with this line; nothing, with most of them. */
 export const hisActOf = (line: string): HisAct | null => acts.get(line) ?? null;

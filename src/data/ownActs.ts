@@ -17,4 +17,5 @@ export const OWN_ACTS: Readonly<Record<string, readonly ComesRound[]>> = {
   iwanicki: [TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF],
   lavinia: [TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF],
   surveyor: [TURNS_ITSELF],
+  tall_man: [TURNS_ITSELF],
 };

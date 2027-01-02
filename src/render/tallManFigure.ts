@@ -8,12 +8,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bodyModel, pageTexture } from './figureModels';
 import type { CreatureModel, ModelBone } from './models/modelFormat';
+import type { HandPose } from './figureGrip';
 import { part, skeleton, type Figure } from './figures';
 import { laidOn } from './coatTopRig';
 import { tint } from './meshKit';
 import type { Rgb } from './palette';
 import { playerSkin } from './playerBody';
 import { BODY_JOINTS, hangPlayer, jointOf } from './playerFrame';
+import { squareHands } from './personActs/limbs';
 import { sleevesOf } from './sleeveRig';
 import { HIS_CUT, hisFront, tallManAhead, tallManModel } from './tallManBody';
 
@@ -96,6 +98,9 @@ export function tallManFigure(): Figure | undefined {
   part(f, key, keyForm(), 'cloth');
   chest.add(key);
   things.set(f, { key, chain });
+  const glove = (): HandPose => ({ rest: new THREE.Vector3(), contact: new THREE.Vector3(), turn: new THREE.Quaternion(), curl: -0.5, point: 0 });
+  f.skin!.hands = { R: glove(), L: glove() }; // (his act says how far each is open: playerHands.ts)
+  squareHands(f);
   f.character = 'creature'; // (...and he is lit, posed and seen as people are)
   for (const m of f.materials) m.uniforms.uCharacter.value = 1;
   f.root.scale.setScalar(HIS_CUT.tall);

@@ -365,4 +365,4 @@ describe('what is kept of it', () => {
 });
 
 /** The places that draw what may be wrong, and the systems that run it. */
-const ASKS = ['src/systems/influence.ts', 'src/ui/dialogue.ts', 'src/ui/hisPages.ts', 'src/ui/journal.ts', 'src/ui/mapMarks.ts', 'src/ui/mapScreen.ts'];
+const ASKS = ['src/render/wrongWindow.ts', 'src/systems/influence.ts', 'src/ui/dialogue.ts', 'src/ui/hisPages.ts', 'src/ui/journal.ts', 'src/ui/mapMarks.ts', 'src/ui/mapScreen.ts'];

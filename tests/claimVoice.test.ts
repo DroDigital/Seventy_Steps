@@ -8,6 +8,7 @@ import { CLAIM_SWELL } from '../src/data/claimSwell';
 import { createClaimVoice } from '../src/render/audio/claimVoice';
 import type { AudioEngine } from '../src/render/audio/engine';
 import type { Sampler } from '../src/render/audio/sampler';
+import { demoShip } from '../tools/demo/assets';
 
 const DIR = 'public/audio';
 const FILES = [...CLAIM_PARTS, ...Object.values(CLAIM_PIECES)].map((p) => p.file);
@@ -93,6 +94,13 @@ describe('the recordings', () => {
       expect(credits, `${file} is not credited`).toMatch(new RegExp(`^\\| \`${file}\\.mp3\` \\| [^|]{10,} \\| [^|]{20,} \\| \\d{4}-\\d{2}-\\d{2} \\|`, 'm'));
     }
     expect(readdirSync(`${DIR}/claim`).map((f) => `claim/${f.replace(/\.mp3$/, '')}`).sort()).toEqual([...new Set(FILES)].sort());
+  });
+
+  it('are with the demo as far as it goes: the whole night, its later hours and the first song after it, and nothing of the Court (2027-01-02)', () => {
+    const ships = new Set(demoShip('.', new Set()).files.filter((f) => f.startsWith('audio/claim/')).map((f) => f.slice('audio/'.length, -'.mp3'.length)));
+    const { near, cricket, letsGo, answer, couplet1, step1 } = CLAIM_PIECES;
+    const wanted = [...CLAIM_PARTS, near, cricket, letsGo, answer, couplet1, step1].map((p) => p.file);
+    expect([...ships].sort()).toEqual([...new Set(wanted)].sort());
   });
 
   it('hold every note of the scene whole, and each part runs on past the beginning of the next', () => {

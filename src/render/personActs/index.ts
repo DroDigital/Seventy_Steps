@@ -20,6 +20,7 @@ import { ed } from './ed';
 import { iwanicki } from './iwanicki';
 import { lavinia } from './lavinia';
 import { surveyor } from './surveyor';
+import { tallMan } from './tallMan';
 
 export interface Moment {
   time: number; // render seconds, each person's own
@@ -65,7 +66,7 @@ export interface PersonAct {
 
 export type MakeAct = (f: Figure) => PersonAct;
 
-export const OWN: Readonly<Record<string, MakeAct>> = { alice, ed, iwanicki, lavinia, surveyor };
+export const OWN: Readonly<Record<string, MakeAct>> = { alice, ed, iwanicki, lavinia, surveyor, tall_man: tallMan };
 
 /** The act of one person alone, for their figure as it is built; none for everybody else. */
 export const personAct = (id: string, f: Figure): PersonAct | undefined => OWN[id]?.(f);

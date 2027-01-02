@@ -434,5 +434,23 @@
         }
       ]
     }
+  },
+  "things": {
+    "trowel": {
+      "selected": "trowel_b",
+      "sha256": "167a66de1d80c895b4f9cab36efddc4bd4845ce57a0e5a4ad2f4305cb90f977f",
+      "gen": "01a2bf62-d459-71ea-9b05-e1ef30dc5928",
+      "model": "01a2bf63-783a-7494-aa58-bf812fc90228",
+      "exportTask": "01a2bf64-290e-77c7-a8f0-1ed3b2da5584",
+      "exportId": "01a2bf64-291e-724a-8b27-f11219e44824"
+    },
+    "mortar_bucket": {
+      "selected": "mortar_bucket_b",
+      "sha256": "856817234c3a49d30a14ab87647802974533e706e86f774069fded961d4023b9",
+      "gen": "01a2bf64-3ba5-7260-8e1a-c74b0603232e",
+      "model": "01a2bf65-9c05-79b0-aaf2-0ac3d0cc844a",
+      "exportTask": "01a2bf66-0502-7e3e-bc80-286c54600627",
+      "exportId": "01a2bf66-0513-78d8-9ae1-e6732e77708a"
+    }
   }
 }
