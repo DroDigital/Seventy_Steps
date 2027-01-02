@@ -13,3 +13,4 @@
 --- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
 - gug THIRD dressing in place 09:55 (rock good). Left: photographs only (p.sh: wilbur,gug,colossus; p2.sh: shoggoth; p4.sh: gug's throw into D/throw)
 - 10:05 all photos now one job: all.sh -> all.log (then compose() from packs for gug, shoggoth, wilbur_whateley)
+- 10:38 all photographed & judged; only the final answer left

@@ -11,3 +11,4 @@
 --- leader, 09:53: I mend the Yekubian's hide and arms to one pale grey myself now (mends/yekubian.py): leave that file and its dressing to me; go on with your other looks.
 - yekubian round 2 photographed (yt2.png): disc and throat good; comb's foot went neon on the lower back: COMB duller, lip a little darker; round 3 dressing.
 - yekubian round 3 in place (also takes the blue out of the hide: median 126,127,139 -> 128,127,130). Photo pending in shoot_4.log
+- yekubian round 3 photographed & judged: good (yt3.png, packs/yekubian_game.png). DONE.
