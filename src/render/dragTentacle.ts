@@ -12,14 +12,14 @@ import type { Game } from '../systems/components';
 import type { Particles } from './particles';
 import { SEA } from './sea';
 import { seaHeight } from './seaWaves';
-import { createTubeGeometry } from './tentacleMesh';
-import { radius } from './tentacleShape';
 import { casting } from './moonShadow';
-import { createWorldMaterial } from './worldMaterial';
+import { createArmBody } from './sights/armBody';
+import { armThick, FRAME } from './sights/armLine';
 
-const STEPS = 22;
-const SIDES = 7;
-const THICK = 0.62; // metres at the root
+const STEPS = 34;
+const THICK = 0.58; // metres at the root
+const HOLDS = Math.round(0.93 * STEPS); // the ring whose cups are to lie to the body
+const TURNS = 5; // radians a second it turns over on itself, at the most
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const smooth = (x: number): number => {
   const t = clamp(x, 0, 1);
@@ -32,14 +32,14 @@ export interface DragTentacle {
 }
 
 export function createDragTentacle(scene: THREE.Scene, g: Game, particles: Particles): DragTentacle {
-  const material = createWorldMaterial({ texture: 'flesh', uvScale: [1.5, 3], vertexColors: true, vary: 0.4, seed: 4 });
-  const mesh = casting(new THREE.Mesh(createTubeGeometry(STEPS, SIDES), material));
-  mesh.frustumCulled = false;
+  const arm = createArmBody(STEPS, undefined, 9); // (the same flesh as what stands up out of the sea far off: render/sights/arms.ts)
+  const mesh = casting(arm.mesh);
   mesh.visible = false;
   scene.add(mesh);
-  const pos = mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
-  const col = mesh.geometry.getAttribute('color') as THREE.BufferAttribute;
+  const frames = new Float32Array((STEPS + 1) * FRAME);
+  const origin = new THREE.Vector3();
   let wake = 0; // the time of the last puff of foam
+  let [twist, turnedAt] = [0, 0]; // how far round it has turned on itself, and when it was last seen to
   let seed = 7;
   const rand = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -52,7 +52,7 @@ export function createDragTentacle(scene: THREE.Scene, g: Game, particles: Parti
       u * u * u * p0.z + 3 * u * u * s * p1.z + 3 * u * s * s * p2.z + s * s * s * p3.z,
     );
   };
-  const [p0, p1, p2, p3, pt, helix, side] = [0, 0, 0, 0, 0, 0, 0].map(() => new THREE.Vector3());
+  const [p0, p1, p2, p3, pt, helix, side, run, within] = [0, 0, 0, 0, 0, 0, 0, 0, 0].map(() => new THREE.Vector3());
 
   return {
     update(time, alpha) {
@@ -92,24 +92,54 @@ export function createDragTentacle(scene: THREE.Scene, g: Game, particles: Parti
         const sway = (1 - coil) * (1 - 0.6 * tight) * 0.22 * Math.sin(s * 9 - time * 4 + 1.3) * s * (1 - s) * 4;
         side.set(-Math.sin(around), 0, Math.cos(around)).multiplyScalar(sway);
         const wrap = smooth((s - 0.72) / 0.28) * coil; // the last of it winds round the body
-        const a = around + Math.PI + (s - 0.72) * Math.PI * 2 * 1.9 + time * 0.5 * (1 - tight);
-        const wr = (0.38 - 0.1 * tight) * wrap;
+        const a = around + Math.PI + (s - 0.72) * Math.PI * 2 * 1.9 * coil + 0.5 * Math.sin(time * 0.9) * coil * (1 - tight); // (it is laid to the side it comes from, and goes round from there, further and further)
+        const wr = 0.38 - 0.1 * tight;
         const x = lerp(helix.x + side.x, body.x + Math.cos(a) * wr, wrap);
         const y = lerp(helix.y, body.y + (s - 0.86) * 2.4 * 0.5 + 0.1 * Math.sin(a * 2), wrap);
         const z = lerp(helix.z + side.z, body.z + Math.sin(a) * wr, wrap);
-        const rad = Math.max(0.05, radius(s, THICK) * (0.5 + 0.5 * smooth(rise * 2)) * (1 - 0.25 * tight * s));
-        for (let j = 0; j < SIDES; j++) {
-          const b = (j / SIDES) * Math.PI * 2;
-          pos.setXYZ(i * SIDES + j, x + Math.cos(b) * rad, y, z + Math.sin(b) * rad);
-          const band = 0.5 + 0.5 * Math.sin(s * 40 + 1.7);
-          const wet = 0.7 + 0.3 * s;
-          col.setXYZ(i * SIDES + j, (0.2 + 0.12 * band) * wet, (0.34 + 0.16 * band) * wet, (0.3 + 0.12 * band) * wet);
+        frames.set([x, y, -z], i * FRAME); // (armBody.ts leans toward +x: turned to stand as it is, its z is the other way)
+      }
+      for (let pass = 0; pass < 3; pass++) { // (flesh has no corners: where the arch goes over into the coil it is drawn round)
+        for (let c = 0; c < 3; c++) {
+          let before = frames[c]!;
+          for (let i = 1; i < STEPS; i++) {
+            const o = i * FRAME + c;
+            const here = frames[o]!;
+            frames[o] = 0.25 * before + 0.5 * here + 0.25 * frames[o + FRAME]!;
+            before = here;
+          }
         }
       }
-      pos.needsUpdate = true;
-      col.needsUpdate = true;
-      mesh.geometry.computeVertexNormals();
-      mesh.geometry.computeBoundingSphere();
+      // The way it runs, and its flat: in to the hollow of the arch at its root, and carried along it from ring to ring, so that no ring of it is wrung against the next...
+      within.set(body.x - rx, -1.5, -(body.z - rz));
+      let off = 0;
+      for (let i = 0; i <= STEPS; i++) {
+        const [a, b] = [Math.max(0, i - 1) * FRAME, Math.min(STEPS, i + 1) * FRAME];
+        const o = i * FRAME;
+        run.set(frames[b]! - frames[a]!, frames[b + 1]! - frames[a + 1]!, frames[b + 2]! - frames[a + 2]!).normalize();
+        within.addScaledVector(run, -within.dot(run)).normalize();
+        frames.set([run.x, run.y, run.z, within.x, within.y, within.z], o + 3);
+        if (i !== HOLDS) continue; // ...and how far it is there from facing what it holds
+        helix.set(body.x - frames[o]!, 0, -body.z - frames[o + 2]!);
+        off = Math.atan2(helix.dot(side.crossVectors(run, within)), helix.dot(within));
+      }
+      const passed = Math.min(0.1, Math.max(0, time - turnedAt));
+      turnedAt = time;
+      if (coil <= 0) twist = off;
+      else { // (the near way round, and no faster than flesh turns)
+        const more = Math.atan2(Math.sin(off - twist), Math.cos(off - twist));
+        twist += clamp(more, -TURNS * passed, TURNS * passed);
+      }
+      for (let i = 0; i <= STEPS && coil > 0; i++) { // it turns over on itself along its whole length, until its cups lie to the body
+        const o = i * FRAME + 3;
+        const t = twist * coil * smooth((i / STEPS - 0.12) / 0.8);
+        run.fromArray(frames, o);
+        within.fromArray(frames, o + 3);
+        side.crossVectors(run, within);
+        within.multiplyScalar(Math.cos(t)).addScaledVector(side, Math.sin(t)).toArray(frames, o + 3);
+      }
+      const stout = 0.5 + 0.5 * smooth(rise * 2);
+      arm.pose(frames, (i) => armThick(1 - i / STEPS, 1, THICK) * stout * (1 - (0.25 * tight * i) / STEPS), origin, Math.PI / 2);
       // The spray where it breaks the water as it rises, and the wake where it draws the body.
       if (time - wake > (tight > 0 ? 0.05 : 0.14)) {
         wake = time;
