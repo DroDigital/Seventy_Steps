@@ -42,7 +42,7 @@ void main() {
   vec2 uv = (floor(gl_FragCoord.xy) + 0.5) / uRes;
   vec2 ca = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
   vec2 at = uv - uAside.xy - vec2(ca.y * uAside.z, 0.0);
-  float k = uAside.w * (0.3 + 0.7 * smoothstep(0.1, 0.4, length(ca))) * (1.0 - uDark);
+  float k = uAside.w * (0.2 + 0.8 * smoothstep(0.12, 0.5, length(ca))) * (1.0 - uDark);
   k *= smoothstep(0.0, 0.13, min(at.x, 1.0 - at.x)); // (past its own edge a plate has nothing)
   vec4 then = kept(at);
   k *= 1.0 - smoothstep(0.012, 0.06, nearness(uv) - then.a); // what stands nearer hides it: it is in the place, and not on the glass
