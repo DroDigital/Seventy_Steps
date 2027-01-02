@@ -8,3 +8,4 @@
 - wounds committed (bossBlood.test.ts)
 - queues q1.sh (fps herd strike jit soak), q2.sh (coop corner2 pocket stoop dead) running -> join/*.log/jsonl
 - bands all learner,masher standing 12 fights -> join/bd1.log
+- FOUND: bossSkin audit would fail: azathoth stagger air .915 > .65 (mouth_4/5/6 own capsules, r 3, swell in a stagger; slim rule needs a third of poses). cause tools/creatures/body_fit.mjs step 2; script join/air.ts; harness shapes/fit_try.mjs
