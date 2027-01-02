@@ -54,7 +54,7 @@ export const FOGS: Readonly<Record<string, FogDef>> = {
   cloud_summit: fog(0.06, 1.2, 'cloud_summit', 0.35, { haze: 0.002, moon: 1, wind: [0.9, 0.2] }), // the cloud-sea's edge, curling at the ankle
   black_wood: fog(0.05, 2, 'black_wood', 0.7, { haze: 0.004, moon: 0, wind: [0.1, -0.1] }), // a breath, red in the dark
   pale_lattice: fog(0.035, 2.5, 'pale_lattice', 0.2, { haze: 0.003, moon: 0.5, wind: [0, 0] }), // a still pale air: time does not stir it
-  piping_dark: fog(0.05, 2, 'piping_dark', 0.8, { haze: 0.004, moon: 0, wind: [0.5, 0.4] }), // swirling to a tune
+  piping_dark: fog(0.05, 2.8, 'piping_dark', 0.8, { haze: 0.0075, moon: 0, wind: [0.5, 0.4] }), // swirling to a tune; and thick enough that one thing stands before another in it (2027-01-02: what pipes there was black on black)
   spheres: fog(0.04, 1.6, 'spheres', 0.5, { haze: 0.003, moon: 0.3, wind: [0.3, -0.3] }), // the oil-bright haze between the globes
   court_centre: fog(0.045, 1.4, 'court_centre', 0.6, { haze: 0.004, moon: 0, wind: [0.6, 0.6] }), // hot ash and embers' smoke
   slumber_stairs: fog(0.05, 2.5, 'slumber_stairs', 0.5, { haze: 0.004, moon: 0, wind: [0.04, 0.12] }, ENCLOSED), // round 123: the dark the stairs hang in, a slow breath rising up the shaft

@@ -47,7 +47,7 @@ const REALMS: Readonly<Record<string, RealmDress>> = {
   pale_lattice: { lights: ['sc_dream_lamp', { glow: 'purple' }], bank: ['sc_bank', { v: 0 }], fallen: RUBBLE, mist: [0.66, 0.6, 0.72] },
   piping_dark: { lights: ['sc_dream_lamp', { glow: 'green' }], bank: ['sc_bank', { v: 2 }], fallen: RUBBLE, mist: [0.42, 0.46, 0.26] },
   spheres: { lights: fire('sickly'), bank: ['sc_bank', { v: 2 }], fallen: RUBBLE, mist: [0.3, 0.5, 0.52] },
-  court_centre: { lights: fire('violet'), bank: ['sc_bank', { v: 2 }], fallen: RUBBLE, mist: [0.52, 0.28, 0.38] },
+  court_centre: { lights: fire('violet'), bank: ['sc_bank', { v: 2 }], fallen: RUBBLE, mist: [0.46, 0.32, 0.28] },
 };
 const FALLBACK: RealmDress = { lights: POST, fallen: STONES, mist: [0.46, 0.48, 0.56] };
 

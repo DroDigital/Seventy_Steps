@@ -185,10 +185,11 @@ export const LOOKS: Record<string, Look> = {
     grade: ['#031316', '#04414a', '#4cacbd', '#dcf4fb'], native: 0.58, accents: ['#80e0e8', '#e8a8d0'], mist: '#2a5a68',
     sky: ['#7fa8c8', '#08101e'], ambient: ['#70a8c0', 0.5], moon: ['#d8f0ff', 0.9], far: '#10222c', glow: 1, lens: 0.8,
   }),
-  // The Court at the Centre: black, and a white heat in the middle of it that is not light; red where it burns the edge of things.
+  // The Court at the Centre: black, and a white heat in the middle of it that is not light; what stands about it is burnt: soot, embers gone dull and ash. (It had been a raspberry pink, beside the colour kept for an anomaly; and it
+  // stays far from the Black Wood, which is raw where this is charred.) The ring of the hole is the one strong colour.
   court_centre: look({
-    grade: ['#14020a', '#310515', '#bd2b66', '#f4dee2'], native: 0.5, accents: ['#ff4a58', '#f0e0d0'], mist: '#6a3038',
-    sky: ['#c8b0a0', '#040204'], ambient: ['#a88c88', 0.45], moon: ['#fff0e8', 1.0], far: '#100808', glow: 1.3, lens: 1.0,
+    grade: ['#100706', '#2c110c', '#b0604e', '#f6e6da'], native: 0.6, accents: ['#f05a3c', '#f0e0d0'], mist: '#4e2e28',
+    sky: ['#c8b0a0', '#040204'], ambient: ['#a88c88', 0.55], moon: ['#fff0e8', 1.0], far: '#100808', glow: 1.3, lens: 1.0,
   }),
   // The Stairs of Slumber (round 123, asked: "still too overcast and not eerie and dark enough"): hung in a dark with no moon and no star, a mist
   // the colour of a bruise that swallows the light rather than giving it back, and the only warmth in the picture the fires of the stair.

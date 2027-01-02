@@ -8,10 +8,8 @@ import { SOFT_SHADOW_GLSL } from './softShadow';
 
 const f = (n: number): string => n.toFixed(4);
 
-export const SHADOW_GLSL = /* glsl */ `
-${MOON_MAPS}
-${SOFT_SHADOW_GLSL}
-
+/** How much of the moon a point has, by nine looks at either map: for what is small or moves, and has no need of the soft edges the ground's shadows have (`moonReaches`). */
+export const MOON_TAPS_GLSL = /* glsl */ `
 // Nine bilinear comparison taps reconstruct a separable tent. Smooth sub-texel motion
 // and a heavier centre keep a contact edge attached to its caster on both cascades.
 float filteredMoon(highp sampler2DShadow map, vec3 c, vec4 setup, float slope) {
@@ -26,6 +24,31 @@ float filteredMoon(highp sampler2DShadow map, vec3 c, vec4 setup, float slope) {
   return lit / 16.0;
 }
 
+// How much of the moon herself is out (0: hidden by cloud, and none of what comes straight from her is there: a glint, a path on the water: render/moonOut.ts). It rides on the far map's switch, for the land's program has room for no more.
+${MOON_DISC_GLSL}
+float moonLitFar(vec3 wp, vec3 n, float ndl) {
+  if (uShadowFar.x <= 0.0) return 1.0;
+  float slope = 1.0 + 2.0 * (1.0 - ndl);
+  vec3 c = (uShadowFarMat * vec4(wp + n * uShadowFar.w * slope, 1.0)).xyz;
+  float weight = cascadeWeight(c, 0.7);
+  if (weight <= 0.0) return 1.0;
+  return mix(1.0, filteredMoon(uShadowFarMap, c, uShadowFar, slope), weight);
+}
+
+float moonReaches(vec3 wp, vec3 n, float ndl) {
+  if (uShadow.x <= 0.0) return 1.0;
+  float slope = 1.0 + 2.0 * (1.0 - ndl);
+  vec3 c = (uShadowMat * vec4(wp + n * uShadow.w * slope, 1.0)).xyz;
+  float weight = cascadeWeight(c, 0.5), beyond = weight < 1.0 ? moonLitFar(wp, n, ndl) : 1.0;
+  return weight <= 0.0 ? beyond : mix(beyond, filteredMoon(uShadowMap, c, uShadow, slope), weight);
+}
+`;
+
+export const SHADOW_GLSL = /* glsl */ `
+${MOON_MAPS}
+${SOFT_SHADOW_GLSL}
+
+${MOON_TAPS_GLSL}
 // The near map's shadow with the edge the moon gives it (2026-12-31): as wide as what throws it stands far off, so a trunk's shadow is sharp at its
 // foot and its crown's soft where it falls across the road. The map only answers whether a point is hidden, not by what; so it is asked again from points farther and
 // farther up the way to the moon: what still hides a point eleven metres up stands farther off than that. Every look is held against the
@@ -60,17 +83,6 @@ float softMoon(highp sampler2DShadow map, mat4 to, vec3 c, vec3 n, vec4 setup, f
     if (i == 4 && all < 0.05 && lit > 4.95) return 1.0; // (nothing found that hides it, and nothing close by at five places round about: most of the open land)
   }
   return lit / 12.0;
-}
-
-// How much of the moon herself is out (0: hidden by cloud, and none of what comes straight from her is there: a glint, a path on the water: render/moonOut.ts). It rides on the far map's switch, for the land's program has room for no more.
-${MOON_DISC_GLSL}
-float moonLitFar(vec3 wp, vec3 n, float ndl) {
-  if (uShadowFar.x <= 0.0) return 1.0;
-  float slope = 1.0 + 2.0 * (1.0 - ndl);
-  vec3 c = (uShadowFarMat * vec4(wp + n * uShadowFar.w * slope, 1.0)).xyz;
-  float weight = cascadeWeight(c, 0.7);
-  if (weight <= 0.0) return 1.0;
-  return mix(1.0, filteredMoon(uShadowFarMap, c, uShadowFar, slope), weight);
 }
 
 float moonLit(vec3 wp, vec3 n, float ndl) {
