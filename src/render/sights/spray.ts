@@ -5,10 +5,9 @@
 
 import * as THREE from 'three';
 import { FAR_ORDER } from '../far/curtain';
-import { COVERS_SKY } from '../far/farLights';
+import { OVER_SKY } from '../far/farLights';
 import { farShared } from '../far/farShared';
 import { FAR_PLACE_GLSL } from '../shaders/farPlace';
-import { OVER_SKY_GLSL } from '../shaders/overSky';
 import { FAR_AIR_GLSL, FAR_AIR_UNIFORMS, FAR_NOISE_GLSL } from '../shaders/skylineFar';
 
 const VERT = /* glsl */ `
@@ -34,7 +33,6 @@ ${FAR_AIR_UNIFORMS}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 ${FAR_NOISE_GLSL}
 ${FAR_AIR_GLSL}
-${OVER_SKY_GLSL}
 void main() {
   float n = vn2(vUnit * vec2(5.0, 4.0) + vec2(vLook.y * 37.0, -uWink * 1.3)) * 0.6 + vn2(vUnit * vec2(12.0, 9.0) + vec2(vLook.y * 11.0, -uWink * 2.1)) * 0.4;
   // plumes: narrower as they go up, each with its own height, torn at their tops
@@ -47,7 +45,7 @@ void main() {
   vec3 air = airAt(v);
   vec3 col = air * 1.6 + mix(uHorizon, uZenith, 0.4) * 1.6 + uLightColor * uMoonRound * 0.3;
   a *= 1.0 - 0.6 * airShare(length(vView.xz), 4.0);
-  gl_FragColor = overSky(vec4(col * a, a));
+  gl_FragColor = vec4(col * a, a);
 }`;
 
 export interface FarSpray {
@@ -67,7 +65,7 @@ export function createFarSpray(most: number): FarSpray {
   geo.setAttribute('aAt', at);
   geo.setAttribute('aLook', look);
   geo.instanceCount = 0;
-  const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { ...farShared }, vertexShader: VERT, fragmentShader: FRAG, ...COVERS_SKY, depthTest: true, depthWrite: false, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { ...farShared }, vertexShader: VERT, fragmentShader: FRAG, ...OVER_SKY, depthTest: true, depthWrite: false, side: THREE.DoubleSide }));
   mesh.renderOrder = FAR_ORDER.light - 1;
   mesh.frustumCulled = false;
   mesh.visible = false;

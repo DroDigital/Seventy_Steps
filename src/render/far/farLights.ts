@@ -12,10 +12,8 @@ import { FAR_ORDER } from './curtain';
 const QUAD = new THREE.PlaneGeometry(1, 1);
 const SPOT = 98; // metres off at which a lamp's quad is as large as BEAM.box says: it is as large on the sky however far it stands
 
-/** The blend of everything over the sky that is not a whole face: premultiplied, the sky's own alpha kept (a light, a film one sees through). */
+/** The blend of everything over the sky that is not a whole face: premultiplied, the sky's own alpha kept. */
 export const OVER_SKY = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } as const;
-/** ...and of what hides it (2026-12-29): its own alpha where that is more, for what hangs in the sky may be marked there as no realm's, and the land before it is not. Its shader ends in `overSky` (shaders/overSky.ts). */
-export const COVERS_SKY = { ...OVER_SKY, blendEquationAlpha: THREE.MaxEquation, blendSrcAlpha: THREE.OneFactor } as const;
 
 export interface FarLight {
   readonly mesh: THREE.Mesh;

@@ -60,6 +60,8 @@ export const hex = (s: string): Vec3 => {
 const scale = (c: Vec3, k: number): Vec3 => [c[0] * k, c[1] * k, c[2] * k];
 const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
+const blend = (a: number, b: number, t: number): number => a + (b - a) * t;
+
 export function look(d: LookDef): Look {
   const [horizon, zenith] = [hex(d.sky[0]), hex(d.sky[1])];
   const moon = hex(d.moon[0]);
@@ -82,6 +84,30 @@ export function look(d: LookDef): Look {
     lens: d.lens ?? 0,
     leaf: d.leaf ? scale(hex(d.leaf[0]), d.leaf[1]) : [0, 0, 0],
     tones: (d.tones ?? []).map(hex),
+  };
+}
+
+/** `from` turned toward `to` by share `k`. */
+export function easeLook(from: Look, to: Look, k: number): Look {
+  return {
+    grade: [mix(from.grade[0], to.grade[0], k), mix(from.grade[1], to.grade[1], k), mix(from.grade[2], to.grade[2], k), mix(from.grade[3], to.grade[3], k)],
+    native: blend(from.native, to.native, k),
+    accents: [mix(from.accents[0], to.accents[0], k), mix(from.accents[1], to.accents[1], k)],
+    mist: mix(from.mist, to.mist, k),
+    horizon: mix(from.horizon, to.horizon, k),
+    zenith: mix(from.zenith, to.zenith, k),
+    ambient: mix(from.ambient, to.ambient, k),
+    moon: mix(from.moon, to.moon, k),
+    moonColor: mix(from.moonColor, to.moonColor, k),
+    haze: mix(from.haze, to.haze, k),
+    far: mix(from.far, to.far, k),
+    glow: blend(from.glow, to.glow, k),
+    lamp: mix(from.lamp, to.lamp, k),
+    pane: mix(from.pane, to.pane, k),
+    fill: blend(from.fill, to.fill, k),
+    lens: blend(from.lens, to.lens, k),
+    leaf: mix(from.leaf, to.leaf, k),
+    tones: to.tones, // (there from the first step into the realm: a colour the palette has besides, never one it lacks)
   };
 }
 

@@ -28,7 +28,6 @@ import { createMoonShadow, type MoonShadow } from './moonShadow';
 import { createSkyMap } from './skyMap';
 import { createPassage, type Passage } from './passage';
 import { createPostPass, type PostPass } from './postPass';
-import { marchClaim } from './claimSky';
 import { createPresent } from './present';
 import { castSilhouettes } from './silhouetteCasters';
 import { halosIn } from './halos';
@@ -146,7 +145,6 @@ export function createPipeline(parent: HTMLElement): Pipeline {
 
   const render = (scene: THREE.Scene, camera: THREE.Camera, shadowAt: { x: number; y: number; z: number } | null = null, moon: number | null = 1): void => {
     renderer.info.reset();
-    marchClaim(renderer, target.texture); // the thing in the night sky, before the water and the sky read it (render/claimSky.ts)
     // Every pass sees the same pose. Three would otherwise rebuild the entire hierarchy
     // for every shadow layer, reflection and the main camera. Each camera still updates.
     const auto = scene.matrixWorldAutoUpdate;

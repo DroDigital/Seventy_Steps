@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLOWS, type FarCloud } from '../../data/skylines';
 import { FAR_VEIL_FRAG, FAR_VEIL_VERT } from '../shaders/farVeil';
 import { FAR_ORDER } from './curtain';
-import { COVERS_SKY } from './farLights';
+import { OVER_SKY } from './farLights';
 import { farShared } from './farShared';
 
 const CARD = new THREE.PlaneGeometry(1, 1, 24, 2); // (bent by the easing of what stands high: shaders/farPlace.ts)
@@ -19,7 +19,7 @@ export function farVeil(c: FarCloud, at: readonly [number, number, number], midd
   const yaw = Math.atan2(middle[0] - at[0], middle[1] - at[2]);
   const material = new THREE.ShaderMaterial({
     uniforms: { ...farShared, uSize: { value: new THREE.Vector2(c.width, c.height) }, uThick: { value: c.thick }, uSeed: { value: c.seed }, uHeap: { value: new THREE.Vector4(...(c.heaped ? GLOWS[c.heaped] : ([0, 0, 0] as const)), c.heaped ? 1 : 0) }, uAlpha: alpha, uFoot: { value: foot }, uWind: { value: (wind[0] * Math.cos(yaw) - wind[1] * Math.sin(yaw)) * 2.5 + 1.2 } },
-    vertexShader: FAR_VEIL_VERT, fragmentShader: FAR_VEIL_FRAG, ...COVERS_SKY, depthTest: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: FAR_VEIL_VERT, fragmentShader: FAR_VEIL_FRAG, ...OVER_SKY, depthTest: true, depthWrite: false, side: THREE.DoubleSide,
   });
   const mesh = new THREE.Mesh(CARD, material);
   mesh.position.set(at[0], at[1] + c.height / 2, at[2]);

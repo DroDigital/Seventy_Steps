@@ -10,9 +10,10 @@
 import * as THREE from 'three';
 import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
-import { LOOKS, lookOf, type Look } from '../data/looks';
+import { easeLook, LOOKS, lookOf, type Look } from '../data/looks';
 import { DUNGEON_LIGHT, NIGHT_DARK, SKY, type Vec3 } from '../data/tuning';
 import { createArrival } from './arrival';
+import { CLAIM_NOW, claimLook } from './claimLook';
 import type { Court } from './courtMist';
 import type { FxParams, FxState } from './fx';
 import { layPalette, type PostPass } from './postPass';
@@ -41,31 +42,6 @@ export interface RealmLook {
 export const night = { ambient: new THREE.Vector3(), moon: new THREE.Vector3(), open: 0, fill: 1, thrown: 1 };
 
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
-const lerp3 = (a: Vec3, b: Vec3, k: number): Vec3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
-
-/** `from` turned toward `to` by share `k`. */
-export function easeLook(from: Look, to: Look, k: number): Look {
-  return {
-    grade: [lerp3(from.grade[0], to.grade[0], k), lerp3(from.grade[1], to.grade[1], k), lerp3(from.grade[2], to.grade[2], k), lerp3(from.grade[3], to.grade[3], k)],
-    native: lerp(from.native, to.native, k),
-    accents: [lerp3(from.accents[0], to.accents[0], k), lerp3(from.accents[1], to.accents[1], k)],
-    mist: lerp3(from.mist, to.mist, k),
-    horizon: lerp3(from.horizon, to.horizon, k),
-    zenith: lerp3(from.zenith, to.zenith, k),
-    ambient: lerp3(from.ambient, to.ambient, k),
-    moon: lerp3(from.moon, to.moon, k),
-    moonColor: lerp3(from.moonColor, to.moonColor, k),
-    haze: lerp3(from.haze, to.haze, k),
-    far: lerp3(from.far, to.far, k),
-    glow: lerp(from.glow, to.glow, k),
-    lamp: lerp3(from.lamp, to.lamp, k),
-    pane: lerp3(from.pane, to.pane, k),
-    fill: lerp(from.fill, to.fill, k),
-    lens: lerp(from.lens, to.lens, k),
-    leaf: lerp3(from.leaf, to.leaf, k),
-    tones: to.tones, // (there from the first step into the realm: a colour the palette has besides, never one it lacks)
-  };
-}
 
 /** The realm's look in a roofed room: the same grade, darker, the land's distance the dark of its shade. */
 export function indoors(look: Look): Look {
@@ -113,6 +89,7 @@ function apart(a: Look, b: Look): number {
 
 export function createRealmLook(post: PostPass): RealmLook {
   let eased = lookOf(null); // the realm's look, eased from realm to realm
+  let shown = eased; // and what the thing in the night sky makes of it while it is there (render/claimLook.ts)
   let now = eased; // and as the night leaves it
   let dark = 0; // the night's darkness as laid, eased (a door's threshold is not a step in the light)
   let bare = 1; // how far the sky is open overhead, eased with it
@@ -125,25 +102,26 @@ export function createRealmLook(post: PostPass): RealmLook {
   const coat = createCoatLayer(); // round 80: the realm's matter on its stones (data/coats.ts), eased with the rest
   const u = post.uniforms;
   const publish = (): void => {
-    now = darkened(eased, dark);
-    const tints = gradeTints(eased);
+    shown = CLAIM_NOW.state ? claimLook(eased, CLAIM_NOW.state.looks) : eased;
+    now = darkened(shown, dark);
+    const tints = gradeTints(shown);
     for (const [v, t] of [[u.uInk, tints[0]], [u.uShade, tints[1]], [u.uMid, tints[2]], [u.uHigh, tints[3]]] as const) v.value.set(t[0], t[1], t[2]);
     tints.forEach((t, i) => worldUniforms.uSpriteTints.value[i].set(t[0], t[1], t[2])); // and the creatures drawn on take it too (round 83)
-    if (!built || apart(eased, built) > 0.003) {
-      layPalette(u.tPalette.value, buildRealmPalette(eased));
-      u.uTones.value = eased.tones.length;
-      built = eased;
+    if (!built || apart(shown, built) > 0.003) {
+      layPalette(u.tPalette.value, buildRealmPalette(shown));
+      u.uTones.value = shown.tones.length;
+      built = shown;
     }
     worldUniforms.uFogColor.value.set(...now.haze);
     night.ambient.set(...now.ambient);
     night.moon.set(...now.moon);
     night.open = dark * bare;
-    night.fill = eased.fill;
-    LAMP_TINT.lamp = [...eased.lamp]; // 2026-12-12: the realm's lamplight (render/lampTint.ts)
-    LAMP_TINT.window = [...eased.pane];
-    const moon = Math.max(...eased.moon, 1e-3);
-    LAMP_TINT.moon = [eased.moon[0] / moon, eased.moon[1] / moon, eased.moon[2] / moon]; // its colour alone: how bright it falls on a scene is the light's own
-    worldUniforms.uLeafGlow.value.set(...eased.leaf); // and the light its leaves give of themselves
+    night.fill = shown.fill;
+    LAMP_TINT.lamp = [...shown.lamp]; // 2026-12-12: the realm's lamplight (render/lampTint.ts)
+    LAMP_TINT.window = [...shown.pane];
+    const moon = Math.max(...shown.moon, 1e-3);
+    LAMP_TINT.moon = [shown.moon[0] / moon, shown.moon[1] / moon, shown.moon[2] / moon]; // its colour alone: how bright it falls on a scene is the light's own
+    worldUniforms.uLeafGlow.value.set(...shown.leaf); // and the light its leaves give of themselves
   };
   publish();
   return {
@@ -177,8 +155,8 @@ export function createRealmLook(post: PostPass): RealmLook {
       coat.update(at[0], at[1], 1e9);
     },
     apply(fx, state) {
-      if (state) applyRealmLens(fx, at[1] ? 0 : eased.lens, state); // 2026-12-12: the Outer Dark's own wrongness of lens, not under a roof (render/realmLens.ts)
-      const share = 1 - eased.native; // the grade's own share, at a lucid mind
+      if (state) applyRealmLens(fx, at[1] ? 0 : shown.lens, state); // 2026-12-12: the Outer Dark's own wrongness of lens, not under a roof (render/realmLens.ts)
+      const share = 1 - shown.native; // the grade's own share, at a lucid mind
       fx.desaturate = share + (1 - share) * fx.desaturate; // FX.desaturate: the further share a failing mind takes
     },
   };

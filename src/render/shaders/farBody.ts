@@ -10,7 +10,6 @@ import { FAR, MATTER } from '../../data/farLooks';
 import { PANE_GLSL } from '../paneLife';
 import { FAR_PLACE_GLSL } from './farPlace';
 import { GLOBE_RAMP } from './globes';
-import { OVER_SKY_GLSL } from './overSky';
 import { FAR_AIR_GLSL, FAR_AIR_UNIFORMS, FAR_NOISE_GLSL } from './skylineFar';
 
 const F = (n: number, d = 3): string => n.toFixed(d);
@@ -129,7 +128,6 @@ ${FAR_NOISE_GLSL}
 ${GLOBE_RAMP}
 #endif
 ${FAR_AIR_GLSL}
-${OVER_SKY_GLSL}
 // the moon's map, five looks about a texel wide
 float moonlit() {
   if (uFarShadow.x < 0.004 || any(lessThan(vShade, vec3(0.0))) || any(greaterThan(vShade, vec3(1.0)))) return 1.0;
@@ -328,5 +326,5 @@ void main() {
   if (a < 0.004) discard;
   // what a part-faded body lets through is the air before the sky, never the stars, the moon or the cloud on it (premultiplied: the sky behind keeps 1 - whole)
   float whole = max(a, smoothstep(0.0, ${F(FAR.starCover)}, a));
-  gl_FragColor = overSky(vec4(body * a + air * (whole - a), whole));
+  gl_FragColor = vec4(body * a + air * (whole - a), whole);
 }`;

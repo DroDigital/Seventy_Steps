@@ -11,7 +11,7 @@ import { GLOWS, type FarBody } from '../../data/skylines';
 import { FAR_BODY_FRAG, FAR_BODY_VERT, FAR_CAST_FRAG, FAR_CAST_VERT, FAR_JOINTS } from '../shaders/farBody';
 import { worldUniforms } from '../worldMaterial';
 import { FAR_ORDER } from './curtain';
-import { COVERS_SKY, OVER_SKY } from './farLights';
+import { OVER_SKY } from './farLights';
 import { drawFaces, type FarShape } from './farLibrary';
 import { restPose } from './farPose';
 import { farShared } from './farShared';
@@ -60,7 +60,7 @@ export function farBodyMesh(region: string, foot: number, mist: { value: THREE.V
   };
   const defines: Record<string, string> = pose ? { JOINTED: '' } : {};
   const painted: Record<string, string> = shape.page ? { PAINTED: '' } : {};
-  const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ uniforms: u, defines: { ...defines, ...painted, ...(def.film ? { FILM: '' } : {}) }, vertexShader: FAR_BODY_VERT, fragmentShader: FAR_BODY_FRAG, ...(def.film ? OVER_SKY : COVERS_SKY), depthTest: true,
+  const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ uniforms: u, defines: { ...defines, ...painted, ...(def.film ? { FILM: '' } : {}) }, vertexShader: FAR_BODY_VERT, fragmentShader: FAR_BODY_FRAG, ...OVER_SKY, depthTest: true,
     ...(def.film ? { depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true } : { depthWrite: true }), // (a globe is seen through, its far side and the globes behind it)
   }));
   mesh.name = def.id;

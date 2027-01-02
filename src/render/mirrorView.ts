@@ -7,11 +7,9 @@
 
 import * as THREE from 'three';
 import { RENDER } from '../data/tuning';
-import { CLAIM_MIRRORED } from './claimSky';
 import { inView, mirrorCamera, pickMirror, type MirrorSpot } from './mirrorMath';
 import { mirrorPicture } from './reflection';
 import { worldUniforms } from './worldMaterial';
-import { GLASS } from './playerGrowth';
 
 const WIDTH = 256; // until the pipeline sizes it to the picture (`setSize`)
 const SHARE = 0.4; // of the picture's width: 256 at the default 640 × 360, less at a lower resolution setting and more at a higher one
@@ -32,7 +30,6 @@ export interface MirrorView {
 export function createMirrorView(): MirrorView {
   const target = mirrorPicture(WIDTH, Math.round((WIDTH * RENDER.height) / RENDER.width));
   const virtual = new THREE.PerspectiveCamera();
-  virtual.layers.enable(GLASS); // (what he has not yet is seen in it: playerGrowth.ts)
   const [eye, forward] = [new THREE.Vector3(), new THREE.Vector3()];
   const u = worldUniforms;
   u.uMirrorMap.value = target.texture;
@@ -85,10 +82,8 @@ export function createMirrorView(): MirrorView {
       u.uMirrorPlane.value.set(spot.nx, spot.ny, spot.nz, -(spot.nx * spot.x + spot.ny * spot.y + spot.nz * spot.z));
       const [was, shown] = [renderer.getRenderTarget(), meshes.map((m) => m.visible)];
       meshes.forEach((m) => (m.visible = false)); // (the glass drawn into itself would be a loop)
-      CLAIM_MIRRORED.value = 1; // (as in the water: render/reflection.ts)
       renderer.setRenderTarget(target);
       renderer.render(scene, virtual);
-      CLAIM_MIRRORED.value = 0;
       renderer.setRenderTarget(was);
       meshes.forEach((m, i) => (m.visible = shown[i]!));
       u.uMirrorOn.value = 1;

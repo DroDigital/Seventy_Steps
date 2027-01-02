@@ -7,7 +7,6 @@
 
 import { BEAM } from '../../data/horizonLife';
 import { FAR_PLACE_GLSL } from './farPlace';
-import { OVER_SKY_GLSL } from './overSky';
 import { FAR_AIR_GLSL, FAR_AIR_UNIFORMS, FAR_NOISE_GLSL } from './skylineFar';
 
 export const FAR_VEIL_VERT = /* glsl */ `
@@ -37,7 +36,6 @@ ${FAR_AIR_UNIFORMS}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 ${FAR_NOISE_GLSL}
 ${FAR_AIR_GLSL}
-${OVER_SKY_GLSL}
 float billow(vec2 p) { // wisps drawn out along the wind, turning over slowly
   vec2 q = vec2(p.x - uWink * uWind, p.y);
   float t = uWink * 0.02 + uSeed * 7.0;
@@ -91,7 +89,7 @@ void heaped() {
   col += vec3(0.8, 0.85, 1.0) * uFlash * 0.7;
   col = mix(col, airAt(v), airShare(length(vView.xz), vOver) * 0.55);
   a *= uAlpha;
-  gl_FragColor = overSky(vec4(col * a, a));
+  gl_FragColor = vec4(col * a, a);
 }
 void main() {
   if (uHeap.w > 0.5) { heaped(); return; }
@@ -112,7 +110,7 @@ void main() {
   float k = airShare(length(vView.xz), vOver) * 0.8;
   col = mix(col, airAt(v), k);
   a *= uAlpha;
-  gl_FragColor = overSky(vec4(col * a, a));
+  gl_FragColor = vec4(col * a, a);
 }`;
 
 /** A quad turned to the eye about a place on a body: a town's glow (`uKind` 0) or a lamp (1). */

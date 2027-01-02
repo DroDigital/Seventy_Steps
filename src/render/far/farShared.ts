@@ -7,7 +7,6 @@
 import * as THREE from 'three';
 import { FAR } from '../../data/farLooks';
 import { LIGHT } from '../../data/tuning';
-import { CLAIM_OPEN } from '../claimSky';
 import { night } from '../realmLook';
 import { blankMoonMap, worldUniforms } from '../worldMaterial';
 
@@ -26,7 +25,6 @@ export const farShared = {
   uFarShadowMap: { value: blankMoonMap } as THREE.IUniform<THREE.DepthTexture>, uFarShadow: { value: new THREE.Vector2(0, 1 / FAR.shadow.size) }, uFarShadowMat: { value: new THREE.Matrix4() },
   uClipY: worldUniforms.uClipY, // what lies under a mirror's water is not in it (reflection.ts)
   uWink: { value: 0 }, // the game's seconds
-  uClaimed: CLAIM_OPEN, // whether the thing in the night sky is there: what hides it says so (shaders/overSky.ts)
 };
 
 /** Whether the sea runs out to the horizon here (render/sea.ts draws it; render/skyline.ts says so). */

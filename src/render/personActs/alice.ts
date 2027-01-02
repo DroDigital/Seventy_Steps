@@ -209,7 +209,7 @@ export function alice(f: Figure): PersonAct {
 
     // What else there is in a round.
     const toRing = (u: number): number => (m.n === GONE ? 0.6 * at * hold(u, r.ring, r.ring + 2, 0.9, 0.9) : at * hold(u, r.ring, r.lets, 0.8, 0.9));
-    const [ringing, offered] = [toRing(t), toRing(t - 0.24)]; // (the left hand comes up to it a little after) the thumb goes to it; with the glove gone it does not get there
+    const [ringing, offered] = [toRing(t), toRing(t - 0.24)]; // the thumb goes to it, and the left hand comes up a little after; with the glove gone it does not get there
     const turning = at * hold(t, r.ring + 0.75, r.stops, 0.25, 0.12) * (m.n === GONE ? 0 : 1);
     const stopped = at * hold(t, r.stops, r.lets, 0.15, 0.8) * (m.n === GONE ? 0 : 1);
     const kind = over && r.kind === 'chair' ? 'shift' : r.kind;
@@ -344,6 +344,7 @@ export function alice(f: Figure): PersonAct {
     // October, and she has sat here since before the lamps were lit: her right hand goes up and draws the collar together at her throat.
     const cold = along * (1 - Math.max(atClasp, holds * (1 - place), ease(clamp(ringing * 2)), thumbs, smooths, clamp(situp * 2)));
     if (cold > 0) goes(R, ease(clamp(cold)), { at: inFigure(f, f.torso, V(-0.015 + 0.012 * Math.sin(into * 2.1), f.armR.position.y + 0.005, 0.195)), fingers: dir(0.75, 0.6, -0.05), palm: dir(0.2, -0.25, -0.95), elbow: dir(-0.7, -0.75, 0.15) });
+    (globalThis as any).DBG = { t, n, at, ringing, offered, along, cold, waits, alone, into, turn, where, free, goal, carried, place, holds, onKneesR, atClasp, squares, situp, kind, seen, x: R.at.x, y: R.at.y, z: R.at.z };
     theGlove(m, gives, takes, L, R, onBag, dir);
     open(f, 'L', -1.6 + 1.75 * holds + 0.4 * ringing * (1 - stopped));
     open(f, 'R', -1.6 + 1.1 * ringing * (1 - stopped) + 1.1 * atClasp);

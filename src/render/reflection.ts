@@ -12,10 +12,8 @@
 import * as THREE from 'three';
 import { RENDER, WORLD } from '../data/tuning';
 import { SHEET } from '../data/waterTuning';
-import { CLAIM_MIRRORED } from './claimSky';
 import { nearestMirror, sheetMeshes, type WaterSheet } from './waterSheets';
 import { worldUniforms } from './worldMaterial';
-import { GLASS } from './playerGrowth';
 
 export interface Reflection {
   /** Whether there is sea about to be seen: with no water nearer, the picture is drawn only then. */
@@ -44,7 +42,6 @@ export const mirrorPicture = (width: number, height: number): THREE.WebGLRenderT
 export function createReflection(): Reflection {
   const target = mirrorPicture(Math.round(RENDER.width / 2), Math.round(RENDER.height / 2));
   const mirror = new THREE.PerspectiveCamera();
-  mirror.layers.enable(GLASS); // (what he has not yet is seen in it: playerGrowth.ts)
   const dir = new THREE.Vector3();
   const u = worldUniforms;
   u.uReflect.value = target.texture;
@@ -78,10 +75,8 @@ export function createReflection(): Reflection {
       for (const o of waters) o.visible = false;
       const was = renderer.getRenderTarget();
       u.uClipY.value = level - 0.02;
-      CLAIM_MIRRORED.value = 1; // (what hangs in the sky is dithered and marked in the eye's own picture alone)
       renderer.setRenderTarget(target);
       renderer.render(scene, mirror);
-      CLAIM_MIRRORED.value = 0;
       u.uClipY.value = -1e9;
       renderer.setRenderTarget(was);
       for (const o of waters) o.visible = true;
