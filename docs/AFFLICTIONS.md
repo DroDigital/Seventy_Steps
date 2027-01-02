@@ -76,7 +76,21 @@ nothing, so skill is the first answer to all five. Each has its own gauge, so th
   blow by blow, running off between them. Full, it flashes, its name stands beside it for two seconds and a half, its sign is lit and the gauge burns down as the affliction runs its course. While he
   bleeds the gauge fills anew, bright, over the dark of what is left of the wound. What only a horror lays on him (its gaze, stone) has the same gauge. Beside an enemy's line of life, a horror's name and a
   companion's instruments: the sign alone, filling from its foot, with a line under it. What answers an affliction is said as a notice the first three times.
-- **On the bodies.** Drops that fall and lie, a green sweat, flames, rime and breath, a shiver of the outline (`render/ailShown.ts`, `render/ailFx.ts`, `data/ailLook.ts`).
+- **On the bodies.** Drops that fall and lie, a green sweat, flames, rime and breath, a shiver of the outline (`render/ailShown.ts`, `render/ailFx.ts`, `data/ailLook.ts`). On a creature that is a model the
+  fire stands on the skin itself, in nine to twenty-six places by its size, more of them high than low: each catches, burns for a second or so and dies down, and another has caught elsewhere
+  (`AIL_FX.burn.skin`, the places of `models/modelPlaces.ts`, as petrol's light has them). What burned chars in patches, and glows in the char as coals do (`shaders/ailed.ts`).
+
+**Your own fire** (2027-01-02, the author: "of course the new searing lantern oil and the throwing oil should inflict burn gauge fill-up to enemies as well, but stepping into your own thrown oil puddle will also does the same
+now to the investigator too").
+
+| | Fills the gauge of fire by | So |
+|---|---|---|
+| Petrol in the lantern (`LANTERN_OILS.petrol.sear`) | 6 every half second, a horror's half as often | an ordinary enemy takes fire after eight or nine seconds in the light, one frail to fire sooner; a horror about once in a flask's forty seconds |
+| A thrown flask, where it bursts (`data/moves.ts`) | 34 | |
+| The puddle it leaves | 11 a tick, the green one's 12 and the violet one's 14; the violet one's second burst 34 | an enemy that stands in it burns within a few seconds |
+| **The same puddle, to him and to a companion** (`systems/hazards.ts`) | the same | he loses no health to the fire under his feet until his gauge is full; then he burns as by any other. To cross it is nothing, to fight in it is not. A roll carries him through, and a dose of Reagent keeps it from him while it works |
+
+Until that day the fire he threw spared him (playtest round 12).
 
 **The edge of a weapon opens wounds** (`src/systems/edgeWounds.ts`, `wound` in `src/data/weapons.ts`), on whatever bleeds, oil or no oil:
 
@@ -93,6 +107,62 @@ A critical strike, and a blow into a back turned to it, always open one. Chance 
 **Which blow carries which** stands in one table, `src/data/blowAfflictions.ts`, each from what the blow is: teeth, talons, nippers and blades bleed; venom, spores, ichor and
 tomb-dust poison; torches, lanterns, lightning and lava burn; ice, rime, the deep sea and the polyps' wind freeze; songs, stares, flutes and thoughts bring delirium. Fists, hooves,
 paws and falling bodies carry nothing: they only hurt. A pool or a cloud loads a little at every tick, so to walk through is nothing and to stand in it is not.
+
+**The horrors** (2027-01-02, the author: "make sure all bosses can inflict status effects (by fitting attacks) as well as be affected by them, with lore accurate resistances and weaknesses to some, all, or none"). Every one of
+them has three blows or more that carry something, by what the blow is in its tale, and none is beyond all five itself; `tests/afflictions.test.ts` holds both. What only crushes, flings or falls stays plain hurt. The number behind an
+effect is how many of its blows carry it, of all it has.
+
+| | Its blows bring | of | Frail | Hardy | Immune |
+|---|---|---|---|---|---|
+| Elder Shoggoth | bleeding 2, poison 1, delirium 1 | 10 | fire | cold, poison | bleeding |
+| Polyp Swarm | cold 4 | 7 | fire | cold | bleeding, poison |
+| The Colour Out of Space | fire 7 | 9 | — | cold | bleeding, poison, fire, delirium |
+| Wilbur Whateley | bleeding 3, delirium 2, fire 1 | 9 | bleeding | delirium | — |
+| The Dunwich Horror | delirium 1, poison 1, bleeding 1 | 9 | — | bleeding, poison, cold | delirium |
+| Keziah Mason | bleeding 3, delirium 2 | 9 | bleeding | delirium | — |
+| Brown Jenkin | bleeding 6 | 7 | poison, fire | delirium | — |
+| The Black Man | delirium 3 | 7 | — | bleeding, poison | fire, delirium |
+| Joseph Curwen | fire 3, delirium 2, poison 1 | 13 | fire | delirium, cold | poison |
+| Simon Orne | bleeding 4, fire 3, poison 1 | 10 | bleeding | poison, delirium | — |
+| Edward Hutchinson | fire 3, bleeding 1 | 9 | fire | cold, delirium, poison | — |
+| Ephraim Waite | delirium 2, bleeding 2, fire 1 | 10 | fire | delirium | poison |
+| The Haunter of the Dark | fire 2, poison 1, delirium 1 | 7 | fire | cold, poison | delirium |
+| The Whisperer in Akeley's Chair | delirium 3, poison 1 | 7 | fire | delirium | cold |
+| The Hound | bleeding 7, delirium 1 | 10 | — | poison, cold | delirium |
+| The Unnamable | bleeding 2, delirium 1, cold 1 | 7 | fire | bleeding, poison | — |
+| The Shunned House Entity | poison 3, fire 1 | 7 | fire | poison, cold | bleeding |
+| Lilith | bleeding 4, delirium 2, cold 1 | 11 | bleeding | delirium, fire | poison |
+| The Thing Beyond Erich Zann's Window | delirium 5, cold 1 | 9 | — | cold, fire | bleeding, poison, delirium |
+| High Priest Not to Be Described | delirium 3 | 8 | — | cold, delirium | — |
+| The Colossus Beneath the Pyramids | bleeding 3, poison 1 | 10 | — | fire, poison, bleeding | — |
+| The Horror at Martin's Beach | cold 3, delirium 2 | 7 | fire | cold, poison | — |
+| Dr. Muñoz | cold 3, poison 1 | 5 | fire | bleeding | cold, poison |
+| Charles le Sorcier | poison 4, delirium 1 | 5 | fire | — | poison |
+| The Gorgon of Medusa's Coil | poison 4, delirium 1 | 8 | bleeding | delirium, fire | poison |
+| Hypnos | delirium 4 | 11 | — | cold, bleeding | delirium |
+| The Outsider | bleeding 3, delirium 1 | 8 | fire | bleeding, poison | cold |
+| The Terrible Old Man | bleeding 3, delirium 1 | 8 | cold | poison, delirium | — |
+| Zkauba the Wizard | fire 2, bleeding 1 | 6 | cold | delirium | — |
+| Cthulhu | bleeding 3, cold 2, delirium 1 | 11 | — | bleeding, poison, cold | delirium |
+| Father Dagon | cold 3, delirium 1 | 7 | fire | cold, poison | — |
+| Mother Hydra | bleeding 2, poison 1, cold 1 | 10 | fire | cold, poison | — |
+| Hastur | delirium 3, cold 1, fire 1 | 10 | — | fire, bleeding | delirium, cold |
+| Tsathoggua | poison 3, delirium 1 | 11 | fire | poison, cold | — |
+| Ghatanothoa | delirium 2, fire 2 | 8 | — | poison, bleeding | fire, delirium |
+| Rhan-Tegoth | bleeding 6, delirium 1 | 9 | fire | poison, bleeding | cold |
+| Yig | poison 5 | 9 | cold | — | poison |
+| Bokrug | cold 3, bleeding 1 | 7 | fire | cold | — |
+| Nug | poison 2, bleeding 1, delirium 1 | 9 | fire | poison | delirium |
+| Yeb | fire 3, poison 1 | 8 | — | fire, poison | delirium |
+| The Great Ones | delirium 2, fire 1, cold 1 | 7 | — | cold, fire | poison |
+| Azathoth | delirium 4, fire 2 | 15 | — | bleeding, poison, cold | fire, delirium |
+| The Daemon Pipers | delirium 7 | 9 | — | cold, poison | delirium |
+| The Other Gods | cold 2, delirium 1 | 9 | — | bleeding, poison | cold, delirium |
+| Yog-Sothoth | fire 4, delirium 3 | 13 | — | fire, cold | bleeding, poison, delirium |
+| 'Umr at-Tawil | cold 2, delirium 1 | 8 | — | fire, poison | cold, delirium |
+| The Ancient Ones | delirium 3 | 6 | — | poison, cold | delirium |
+| Shub-Niggurath | poison 2, bleeding 1, delirium 1 | 12 | fire | poison, bleeding | delirium |
+| Nyarlathotep | fire 3, delirium 3 | 12 | — | bleeding, poison, cold, fire | delirium |
 
 ## 3. Strengths and weaknesses
 

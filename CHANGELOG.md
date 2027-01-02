@@ -13,6 +13,10 @@ player would notice, newest first. Versions before 1.0 were never released.
   What you have withstood often, by your levels, takes longer to take you.
 - **The same happens to them.** A sharp weapon opens wounds of its own accord: the straight razor most often, then the cutlass, the axe, the sword-cane and the espada. A heavy blow does it more often, a
   critical one and a blow in the back always. A small sign beside an enemy's health fills as you go, and each time it has worked, that enemy is harder to take again.
+- **Fire is fire, yours too.** A foe that stays in the light of petrol takes fire in the end, and so does one that stands where your flask of lamp oil burst. So do you: the puddle you threw no longer knows its master. To run
+  through it is nothing; do not fight in it.
+- **Every horror leaves its mark.** Each of the great ones has blows that make you bleed, burn, freeze, sicken or lose your mind, by what its tale says of it; and each can be made to, by one thing or another. Few of them by all: the
+  Colour does not bleed, Doctor Muñoz does not mind the cold, and nothing you carry will madden what has no mind.
 - **Five oils for your weapon.** Leech Oil, Oil of Aconite, Phosphorus Oil, Rime Oil and Moon-Tree Oil, rubbed along the blade with a cloth (H for the next, N to lay it on; on a pad, hold down or left on the cross).
   For a minute the blade wears it: it glistens, glows or freezes, drips from the point, and leaves it in whatever you strike. Enemies carry them, and some traders sell them.
 - **Everything has its strengths and weaknesses,** out of the tales: fire for what is wrapped in linen, silver for the dead, something heavy for a crust that cracks. Some have none. The Bestiary shows them once you know a creature.
