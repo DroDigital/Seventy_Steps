@@ -28,9 +28,21 @@ void filmLook() {
         best = q;
       }
     }
-  if (off > 0.3 * z) return; // (glass before all of it)
+  if (off > 0.3 * z && texelFetch(uFilmOpen, best, 0).g > z) return; // (glass before all of it)
   filmLit = texelFetch(uFilmLit, best, 0);
   filmOpen = texelFetch(uFilmOpen, best, 0).r;
+}
+// Whether what is seen here ends here, and there is nothing behind it for a hand's breadth and more (2027-01-02). The far side of a ridge shows over it by a hair there, and is the ridge's own edge:
+// taken for the inside of the cloth it was a broken dark line about a moonlit shoulder.
+bool filmRim() {
+  if (uDepthOnly < -0.5) return false;
+  float z = 1.0 / gl_FragCoord.w;
+  ivec2 at = ivec2(gl_FragCoord.xy), most = textureSize(uFilmOpen, 0) - 1;
+  for (int i = 0; i < 8; i++) {
+    ivec2 q = clamp(at + ivec2(i < 3 ? i - 1 : i < 6 ? i - 4 : (i - 6) * 2 - 1, i < 3 ? -1 : i < 6 ? 1 : 0), ivec2(0), most);
+    if (texelFetch(uFilmOpen, q, 0).g > 1.05 * z + 0.2) return true;
+  }
+  return false;
 }
 #endif
 `;

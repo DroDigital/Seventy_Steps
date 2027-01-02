@@ -1,6 +1,6 @@
 /**
- * What is found of a film's picture before it is lit (2026-12-26; shaders/filmLook.ts): from its depth alone, which way each pixel faces, how open it is to the room, and what of the three lamps'
- * light and of the sun's reaches it. The world's shader then lights the scene by them. Render only.
+ * What is found of a film's picture before it is lit (2026-12-26; shaders/filmLook.ts): from its depth which way each pixel faces (and where no depth can tell, as the surface itself says), how open
+ * it is to the room, and what of the three lamps' light and of the sun's reaches it. The world's shader then lights the scene by them. Render only.
  */
 
 import * as THREE from 'three';
@@ -48,7 +48,7 @@ export function createFilmShades(ground: FilmGround): FilmShades {
   const [facing, open, open2] = [0, 1, 2].map(() => sheetOf({ sharp: true }));
   const [lit, lit2] = [0, 1].map(() => sheetOf({ type: THREE.UnsignedByteType, sharp: true }));
   const tFacing = value(facing.texture);
-  const face = createPass(FACING_FRAG, { ...view });
+  const face = createPass(FACING_FRAG, { ...view, uView: eye.uView, tWay: value<THREE.Texture | null>(null) });
   const around = createPass(OPEN_FRAG, { ...view, ...eye, tFacing, uRoom: value(new THREE.Vector3(...FILM_LIGHTING.shade.room)), tGround: value(ground.shade), uGroundFrom: value(ground.from), uGround: value(new THREE.Vector3(0, FILM_GROUND.tall, FILM_GROUND.strength)) });
   const lights = createPass(LIT_FRAG, {
     ...view, ...eye, ...mapsRead, tFacing, uHood: mapHoods, uLampSet: value(new THREE.Vector2(lamps.bias, lamps.offset)), uLightDir: w.uLightDir,
@@ -65,7 +65,7 @@ export function createFilmShades(ground: FilmGround): FilmShades {
     eye,
     facing: facing.texture,
     passes,
-    find({ depth, width, height }, camera, renderer) {
+    find({ scene, depth, width, height }, camera, renderer) {
       for (const t of [facing, open, open2, lit, lit2]) sized(t, width, height);
       view.tDepth.value = depth;
       view.uRes.value.set(width, height);
@@ -76,6 +76,7 @@ export function createFilmShades(ground: FilmGround): FilmShades {
       eye.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
       around.uniforms.uGround.value.x = ground.floor.x;
       w.uLampSlot.value.forEach((map, slot) => map >= 0 && mapHoods.value[map].copy(lampHoods[slot]));
+      face.uniforms.tWay.value = scene;
       face.draw(renderer, facing);
       around.draw(renderer, open);
       settle(renderer, open, open2);

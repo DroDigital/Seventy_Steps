@@ -23,7 +23,7 @@ export interface Drawn {
 /** What makes the picture that is shown of it. */
 export interface Finish {
   readonly target: THREE.WebGLRenderTarget;
-  /** Told the scene's depth alone, before it is lit (shaders/filmLook.ts). */
+  /** Told the scene's depth, and for a picture which way everything faces, before it is lit (shaders/filmLook.ts). */
   before(from: Drawn, camera: THREE.Camera, renderer: THREE.WebGLRenderer): void;
   /** Made from the scene as it was lit. */
   finish(from: Drawn, camera: THREE.Camera, renderer: THREE.WebGLRenderer): void;

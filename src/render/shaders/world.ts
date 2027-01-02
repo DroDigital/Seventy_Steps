@@ -683,7 +683,7 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) 
 #endif
 #ifdef FILM
   if (uDepthOnly > 0.5) {
-    gl_FragColor = vec4(0.0);
+    gl_FragColor = 8.0 * vec4(normalize(vNormal), -1.0); // (which way it faces, for where no depth can tell: shaders/filmShade.ts, FACING_FRAG; what else is drawn has an alpha from nought up)
     return;
   }
   filmLook();
@@ -718,10 +718,18 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) 
   vec3 toLamp = uLanternPos - vWorld;
   float ld = length(toLamp);
   vec3 n = normalize(vNormal);
+#ifdef FILM
+  bool within = !gl_FrontFacing; // (it is seen from its inner side)
+#endif
 #ifdef FIGURE_CLOTH
   { // 2026-12-27: cloth that was laid in folds is seen from both its sides, and a face that lies across a sharp one looks away from whoever sees it: neither is black
     vec3 seen = normalize(cameraPosition - vWorld);
+#ifdef FILM
+    if (within && dot(n, seen) > -0.35 && filmRim()) within = false;
+    if (within) n = -n;
+#else
     if (!gl_FrontFacing) n = -n;
+#endif
     n = normalize(n + seen * max(0.0, 0.06 - dot(n, seen)));
   }
 #endif
@@ -771,7 +779,7 @@ ${FILM_EYES_FORM}  gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
   }
   float moonVis = dot(n, uLightDir) > 0.0 || vMoon.r + vMoon.g + vMoon.b > 0.003 ? 1.0 - uShadow.x * (1.0 - moonLit(vWorld, n, max(dot(n, uLightDir), 0.0))) : 0.0; // shared by diffuse light and gloss (2026-12-31: what faces away from a low moon hides it from itself, and its maps are not asked)
 #if defined(FILM) && defined(FIGURE_WOOL)
-  if (!gl_FrontFacing) moonVis *= 0.12; // 2027-01-02: one looks into a fold there, and what closes over it is nearer to it than a shadow is drawn: the moon stood in the crease of a sleeve as white as on a wall
+  if (within) moonVis *= 0.12; // 2027-01-02: one looks into a fold there, and what closes over it is nearer to it than a shadow is drawn: the moon stood in the crease of a sleeve as white as on a wall
 #endif
   lampShades(vWorld, n); // and the lamps' (shaders/common.ts)
 #ifdef FOLIAGE

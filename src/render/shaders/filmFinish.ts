@@ -18,15 +18,11 @@ uniform sampler2D tMirror;
 uniform sampler2D tAir;
 uniform vec2 uAirRes;
 uniform vec2 uKeep; // how much of the light thrown on it it gives back, and how pale the darkest thing is taken to be
-void main() {
-  vec2 uv = gl_FragCoord.xy / uRes;
-  vec4 s = texture(tScene, uv);
-  vec3 c = lightOf(max(s.rgb, 0.0));
-  float z = metres(uv);
-  // from the four places about this one that stand about as far
+// The air before what stands z metres off at this pixel, and the light thrown on it: from the four places about it that stand about as far.
+void about(vec2 uv, float z, out vec4 air, out vec3 thrown) {
   vec2 at = uv * uAirRes - 0.5, f = fract(at), px = 1.0 / uAirRes, lo = (floor(at) + 0.5) * px;
-  vec4 air = vec4(0.0);
-  vec3 thrown = vec3(0.0);
+  air = vec4(0.0);
+  thrown = vec3(0.0);
   float count = 1e-4;
   for (int i = 0; i < 4; i++) {
     vec2 o = vec2(float(i & 1), float(i >> 1));
@@ -36,12 +32,46 @@ void main() {
     thrown += texture(tRoom, q).rgb * w;
     count += w;
   }
+  air /= count;
+  thrown /= count;
+}
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec4 s = texture(tScene, uv);
+  vec3 c = lightOf(max(s.rgb, 0.0));
+  float z = metres(uv);
+  // A pixel along an edge shows some of what is near and some of what is beyond it, and has the depth of the one or the other. The air before it is both of theirs, in the shares it shows
+  // them (2027-01-02: whatever stood before a bright window had a dark line about it, where the light of the air beyond was missing).
+  float near = 1e6, far = 0.0;
+  vec2 toNear = vec2(0.0), toFar = vec2(0.0);
+  for (int i = 0; i < 8; i++) {
+    vec2 o = vec2(ivec2(i < 3 ? i - 1 : i < 6 ? i - 4 : (i - 6) * 2 - 1, i < 3 ? -1 : i < 6 ? 1 : 0)) / uRes;
+    float m = metres(uv + o);
+    if (m < near) near = m, toNear = o;
+    if (m > far) far = m, toFar = o;
+  }
+  vec4 air;
+  vec3 thrown;
+  if (far > 1.15 * min(near, z) + 0.1) {
+    float beyond = 0.5; // (of a hair, which is thinner than a pixel, no more can be told)
+    if (near < 0.87 * far) {
+      if (abs(metres(uv + 2.0 * toNear) - near) < 0.1 * near) toNear *= 2.0; // (the next pixel may be a mean itself)
+      if (abs(metres(uv + 2.0 * toFar) - far) < 0.1 * far) toFar *= 2.0;
+      vec3 here = texture(tScene, uv + toNear).rgb, there = texture(tScene, uv + toFar).rgb - here;
+      beyond = clamp((dot(s.rgb - here, there) + 0.0005) / (dot(there, there) + 0.001), 0.0, 1.0);
+    } else near = z;
+    vec4 farAir;
+    vec3 farThrown;
+    about(uv, near, air, thrown);
+    about(uv, far, farAir, farThrown);
+    air = mix(air, farAir, beyond);
+    thrown = mix(thrown, farThrown, beyond);
+  } else about(uv, z, air, thrown);
   float flame = smoothstep(1.02, 1.3, s.a), body = smoothstep(0.93, 0.88, s.a) * (1.0 - flame);
   vec3 pale = c / (max(max(c.r, c.g), c.b) + uKeep.y); // (what a thing is made of, from how it looks: near enough for light that has been thrown once already)
-  c += pale * thrown / count * uKeep.x * (1.0 - flame) * mix(1.0, 0.6, body);
+  c += pale * thrown * uKeep.x * (1.0 - flame) * mix(1.0, 0.6, body);
   vec4 mirror = texture(tMirror, uv);
   c = mix(c, mirror.rgb / max(mirror.a, 1e-4), min(mirror.a, 1.0));
-  air /= count;
   gl_FragColor = vec4(c * air.a + air.rgb, 1.0);
 }
 `;

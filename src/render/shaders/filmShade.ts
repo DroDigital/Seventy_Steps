@@ -9,18 +9,45 @@
 
 import { LIGHT_GLSL, VIEW_GLSL } from './filmView';
 
-/** Which way each place faces, from the depth about it, in the lens's frame. */
+/**
+ * Which way each place faces, from the depth about it, in the lens's frame. To either side of a pixel there may be something else; the side is taken whose next two pixels foretell the depth of this one
+ * (one over the depth goes evenly across whatever is flat). No depth can tell it along an edge: what is round goes away from the lens there, and one pixel of a shoulder is as deep as a hand is broad.
+ * It was taken for a face turned to the lens and had the shoulder's own shade: a broken dark line about everything that is lit from behind (2027-01-02). So where neither side foretells it, or what is
+ * drawn there says quite otherwise, it is taken at its word (`tWay`).
+ */
 export const FACING_FRAG = /* glsl */ `
 ${VIEW_GLSL}
+uniform sampler2D tWay; // which way what is drawn there says that it faces, in the world, eight times over, and -8 in its alpha (shaders/world.ts); an alpha from nought up: nothing that says so
+uniform mat4 uView;
+vec2 px, uv;
+float own; // one over the depth here
+// The step to the pixel beside this one, toward whichever side is of the same face; in w how many metres off the foretold this is.
+vec4 stepAlong(vec3 p, vec2 way) {
+  vec3 a = viewAt(uv + way), b = viewAt(uv - way);
+  float offA = abs(2.0 / a.z - 1.0 / viewAt(uv + 2.0 * way).z - own), offB = abs(2.0 / b.z - 1.0 / viewAt(uv - 2.0 * way).z - own);
+  return offA < offB ? vec4(a - p, offA * p.z * p.z) : vec4(p - b, offB * p.z * p.z);
+}
 void main() {
-  vec2 px = 1.0 / uRes;
-  vec2 uv = gl_FragCoord.xy * px;
-  vec3 p = viewAt(uv);
-  vec3 r = viewAt(uv + vec2(px.x, 0.0)) - p, l = p - viewAt(uv - vec2(px.x, 0.0));
-  vec3 u = viewAt(uv + vec2(0.0, px.y)) - p, d = p - viewAt(uv - vec2(0.0, px.y));
-  vec3 n = cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(d.z) ? u : d);
-  n = dot(n, n) > 1e-18 ? normalize(n) : normalize(-p);
-  gl_FragColor = vec4(dot(n, p) > 0.0 ? -n : n, -p.z);
+  px = 1.0 / uRes;
+  uv = gl_FragCoord.xy * px;
+  vec3 p = viewAt(uv), v = normalize(-p);
+  own = 1.0 / p.z;
+  vec4 across = stepAlong(p, vec2(px.x, 0.0)), up = stepAlong(p, vec2(0.0, px.y));
+  vec3 n = cross(across.xyz, up.xyz);
+  n = dot(n, n) > 1e-18 ? normalize(n) : v;
+  if (dot(n, v) < 0.0) n = -n;
+  vec4 told = texelFetch(tWay, ivec2(gl_FragCoord.xy), 0);
+  if (told.a < -1.5) {
+    vec3 way = mat3(uView) * told.xyz / -told.a;
+    float sure = length(way); // (an edge's mean of two that face differently is neither)
+    way /= max(sure, 1e-4);
+    bool lost = max(across.w, up.w) > 0.012 + 0.004 * -p.z;
+    if (sure > 0.85 && (lost || dot(way, n) < 0.6)) {
+      if (dot(way, v) < -0.35) way = -way; // (the inner side of a cloth)
+      n = normalize(way + v * max(0.0, 0.03 - dot(way, v)));
+    }
+  }
+  gl_FragColor = vec4(n, -p.z);
 }
 `;
 
