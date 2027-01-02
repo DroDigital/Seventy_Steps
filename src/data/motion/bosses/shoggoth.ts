@@ -96,7 +96,7 @@ export const MOTION: Motion = {
     shy: [{ bones: /^pod[LR]\d_\d$/, deg: 17, reach: 0.5 }, { bones: /^eye\d+$/, deg: 35, after: 'foe', reach: 0.8 }],
     own: [
       { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.5, does: [ // the side of it that was cut is heaved up over the place, and that lap of its foot drawn in
-        { bones: /^(core|belly|crown)$/, turn: [0, 0, 0], size: [0.14, -0.2, 0.14], side: 'own', to: 0.6, hold: 0.25 }, // (it goes down under that, and out)
+        { bones: /^(core|belly|crown)$/, turn: [0, 0, 0], size: [0.07, -0.11, 0.07], side: 'own', to: 0.6, hold: 0.25 }, // (it goes down under that, and out)
         { bones: /^flank[LR]$/, turn: [0, 12, 9], hold: 0.2 },
         { bones: /^flank[LR]$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
         { bones: /^skirt[LR]$/, turn: [0, 22, 0], hold: 0.25, from: 0.04 },
