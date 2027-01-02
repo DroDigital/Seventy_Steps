@@ -37,6 +37,7 @@ export interface RoomDef {
   wide?: boolean; // hall only: a great hall of 3 × 3 cells
   rise?: number; // stair only: metres climbed toward the far side (negative descends)
   abyss?: boolean; // stair only: a monumental flight over the void, parapets for walls (round 104: the Stairs of Slumber's; world/abyssStair.ts)
+  gulf?: boolean; // it hangs in the gulf of sleep (2027-01-02; docs/SLUMBER.md): its own walls and roof hold whoever is in it and are not drawn, for there is nothing there; and it lies open to the rooms of its kind beside it
   steps?: number; // stair only: how many steps it is cut into (round 104: the Stairs of Slumber count theirs); else one for every 25 cm of rise
   hidden?: Veil;
   boss?: readonly string[]; // a boss arena
