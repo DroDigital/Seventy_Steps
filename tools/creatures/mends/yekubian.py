@@ -66,7 +66,8 @@ def _face(p):
     """“a disc-like, apparently eyeless, cilia-fringed head bearing a purple central orifice”: the orifice came an even violet to its very floor, and in the game
     lay on the disc like the iris of an eye. It is a throat now: wet dark purple at the lip, black down in it. And the disc came as pale as porcelain, and
     burnt white by a lantern: flesh, pinker and duller than the hide, its rim a dull purple; its folds are a little deeper and its wet gleams are as they came.
-    And the foot of the “curious purple comb” is the comb's purple, not ink blue.
+    And the foot of the “curious purple comb” is the comb's purple, not ink blue;
+    with it goes the blue there was in the hide, which is “pale-grey” (its light is not touched).
     The hide itself was lavender: it is “pale-grey”, a little pink where it creases, every fold and wet gleam of it as they came."""
     q, n = p.at
     ahead = np.array(AHEAD, np.float32) / np.linalg.norm(AHEAD)

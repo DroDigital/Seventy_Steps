@@ -19,3 +19,4 @@
 - bokrug: words set right (docstring, painter's docstring, scripted paragraph), picture as it was.
 - ym_bhi: w_ym.png, in the game g_ym.png.
 Left: photographs (shoot2.log), then held7.txt, then the final call.
+- dhole in the game (g_dhole_s.png): by moon no brighter than the old and with more form: stays as light as it came. Settled.

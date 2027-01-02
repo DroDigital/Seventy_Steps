@@ -1,6 +1,3 @@
-daemon_pipers
-terrible_old_man
-curwen_pit_thing
 innsmouth_hybrid
 shantak
 dr_munoz
