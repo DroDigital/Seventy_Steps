@@ -124,17 +124,17 @@ export const PICTURE_LIGHT = { vivid: [1.1, 0.24] as readonly [colour: number, l
  * game's palette under the old page's (Charles Le Sorcier, whose face and hands are "of such a deathly, marble-like whiteness", came out a pale grey).
  */
 export const PICTURE_GLEAM: Readonly<Record<string, number>> = {
-  charles_le_sorcier: 0.5,
+  charles_le_sorcier: 0.8,
   ...(__DEMO__ ? {} : { // (none of these in the demo)
-    pickman: 0.5,
-    innsmouth_hybrid: 0.5,
+    pickman: 0.65,
+    innsmouth_hybrid: 0.65,
     moon_beast: 0.45,
-    nug: 0.45,
-    gyaa_yothn: 0.5,
+    nug: 0.5,
+    gyaa_yothn: 0.75,
     ghast: 0.45,
-    lilith: 0.45,
+    lilith: 0.5,
     bokrug: 0.45,
-    shub_niggurath: 0.4,
+    shub_niggurath: 0.45,
     flying_polyp_boss: 0.45,
   }),
 };
