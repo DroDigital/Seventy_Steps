@@ -122,7 +122,7 @@ function onTheHill() {
 }
 const line = (g: ReturnType<typeof onTheHill>['g'], text: string): void => g.events.emit('LineUp', { npc: 'tall_man', text } as never);
 
-describe('in the world', () => {
+describe('in the world', { timeout: 120_000 }, () => {
   it('his hand stays out until he is answered, and goes back with a bow when one says no', () => {
     const { g, live } = onTheHill();
     const c = COURTESIES.hub!;

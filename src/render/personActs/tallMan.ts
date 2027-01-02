@@ -25,14 +25,14 @@ const WALKS = 0.18; // metres a second from which he is walking
 
 /* How he holds himself. From his waist: x to his left, y up, z ahead. */
 
-const foot = (x: number, z: number, out: number, y = 0.09): FootKey => ({ at: [x, y, z], knee: [Math.sign(out) * 0.1, 0.1, 1], turn: [0, out, 0] });
+const foot = (x: number, z: number, out: number, y = 0.079): FootKey => ({ at: [x, y, z], knee: [Math.sign(out) * 0.1, 0.1, 1], turn: [0, out, 0] });
 const FEET = { footR: foot(-0.105, 0.012, -9), footL: foot(0.105, -0.012, 9) };
 /** One glove over the other, before him and low. */
-const UNDER: HandKey = { at: [0.0, 0.055, 0.262], fingers: [0.8, -0.58, 0.02], palm: [0.12, 0.1, -1], elbow: [-1, -0.55, -0.35], curl: -0.85 };
-const OVER: HandKey = { at: [0.012, 0.062, 0.302], fingers: [-0.8, -0.58, 0.02], palm: [-0.12, 0.1, -1], elbow: [1, -0.55, -0.35], curl: -0.75 };
+const UNDER: HandKey = { at: [0.0, 0.02, 0.305], fingers: [0.8, -0.58, 0.02], palm: [0.12, 0.1, -1], elbow: [-1, -0.3, -0.2], curl: -0.85 };
+const OVER: HandKey = { at: [0.012, 0.027, 0.345], fingers: [-0.8, -0.58, 0.02], palm: [-0.12, 0.1, -1], elbow: [1, -0.3, -0.2], curl: -0.75 };
 const OFFERED: HandKey = { at: [-0.1, 0.2, 0.47], fingers: [0.14, 0.03, 1], palm: [0.1, 1, -0.06], elbow: [-0.45, -1, -0.2], curl: -1.25 };
 const AWAY: HandKey = { at: [-0.19, 0.17, 0.36], fingers: [0.35, -0.15, 0.9], palm: [0.75, 0.5, -0.35], elbow: [-0.7, -1, -0.3], curl: -0.8 }; // (on its way there, or back)
-const ALONE: HandKey = { ...OVER, at: [0.03, 0.07, 0.272], palm: [-0.1, 0.05, -1] }; // the left, when the other has left it
+const ALONE: HandKey = { ...OVER, at: [0.03, 0.03, 0.315], palm: [-0.1, 0.05, -1] }; // the left, when the other has left it
 const BACK_R: HandKey = { at: [0.02, -0.01, -0.2], fingers: [0.75, -0.65, -0.05], palm: [0, 0.1, -1], elbow: [-1, 0, -0.3], curl: -0.7 };
 const BACK_L: HandKey = { at: [-0.01, 0.0, -0.165], fingers: [-0.75, -0.65, -0.05], palm: [0, 0.1, -1], elbow: [1, 0, -0.3], curl: -0.7 };
 const SIDE = (s: 1 | -1): HandKey => ({ at: [s * 0.3, -0.03, 0.03], fingers: [-s * 0.04, -1, 0.12], palm: [-s, 0, 0.1], elbow: [s * 0.6, 0.1, -1], curl: -0.6 });
@@ -44,7 +44,7 @@ const stands = new Score([STAND]);
 const offers = new Score([
   STAND,
   { t: 0.3, head: [4, 0, 0], L: OVER, R: UNDER },
-  { t: 0.55, R: { ...UNDER, at: [-0.06, 0.06, 0.255] } },
+  { t: 0.55, R: { ...UNDER, at: [-0.07, 0.03, 0.3] } },
   { t: 1.0, R: AWAY, L: ALONE, torso: [0, 0, 0] },
   { ...STAND, t: 1.85, hips: [-0.012, 0.912, 0.022], body: [2, 0, 0], torso: [3, 3, 0], head: [-1, 0, 0], R: OFFERED, L: ALONE },
 ]);
@@ -52,7 +52,7 @@ const offers = new Score([
 const bow = (deep: number, out: boolean): Score => new Score([
   out ? { ...STAND, hips: [-0.012, 0.912, 0.022], body: [2, 0, 0], torso: [3, 3, 0], R: OFFERED, L: ALONE } : STAND,
   { t: 0.15, head: [2, 0, 0], hips: [0, 0.913, 0.005] },
-  ...(out ? [{ t: 0.5, R: AWAY, L: ALONE }, { t: 1.15, R: { ...UNDER, at: [-0.07, 0.07, 0.262] } }] as Key[] : []),
+  ...(out ? [{ t: 0.5, R: AWAY, L: ALONE }, { t: 1.15, R: { ...UNDER, at: [-0.08, 0.035, 0.305] } }] as Key[] : []),
   { t: 0.62, head: [5 + 7 * deep, 0, 0] },
   { t: 0.85, hips: [0, 0.91, -0.012 * deep], body: [2.4 * deep, 0, 0], torso: [1 + 7 * deep, 0, 0] },
   { t: 1.2, head: [5 + 8 * deep, 0, 0], body: [2.4 * deep, 0, 0], torso: [1 + 7.4 * deep, 0, 0] },
@@ -60,12 +60,12 @@ const bow = (deep: number, out: boolean): Score => new Score([
   { ...STAND, t: 2.5 },
 ]);
 /** The key lies on his fingers, held off from the coat; he looks for what ought to be beside it. */
-const ON_CHAIN: HandKey = { at: [0.014, 0.293, 0.262], fingers: [0.93, 0.22, -0.05], palm: [-0.1, 0.72, -0.68], elbow: [-1, -0.6, -0.2], curl: -0.95 };
+const ON_CHAIN: HandKey = { at: [0.014, 0.293, 0.285], fingers: [0.93, 0.22, -0.05], palm: [-0.1, 0.72, -0.68], elbow: [-1, -0.6, -0.2], curl: -0.95 };
 const chain = new Score([
   STAND,
   { t: 0.3, head: [10, 2, 0], R: UNDER, L: OVER },
   { t: 0.8, R: { at: [-0.12, 0.2, 0.31], fingers: [0.85, 0.3, 0.2], palm: [0.1, 0.4, -0.9], elbow: [-1, -0.7, -0.3], curl: -0.85 }, L: ALONE },
-  { t: 1.35, R: { ...ON_CHAIN, at: [0.004, 0.27, 0.262] }, head: [24, 3, 0], torso: [2, 0, 0] },
+  { t: 1.35, R: { ...ON_CHAIN, at: [0.004, 0.27, 0.29] }, head: [24, 3, 0], torso: [2, 0, 0] },
   { t: 1.7, R: ON_CHAIN },
   { t: 2.9, head: [25, 4, 3], R: ON_CHAIN },
   { t: 3.5, head: [1, 0, 5], R: ON_CHAIN, torso: [0, 0, 0] }, // he is mildly sorry
@@ -95,7 +95,7 @@ const WIPE = (x: number): HandKey => ({ at: [x, 0.325 - 0.35 * (x - 0.06), 0.335
 const sleeve = new Score([
   STAND,
   { t: 0.5, head: [9, 6, 0], L: OVER, R: UNDER },
-  { t: 1.3, L: SLEEVE, head: [20, 9, 0], R: { ...UNDER, at: [-0.02, 0.06, 0.262] } },
+  { t: 1.3, L: SLEEVE, head: [20, 9, 0], R: { ...UNDER, at: [-0.02, 0.025, 0.305] } },
   { t: 2.3, head: [22, 10, -2], R: { at: [-0.08, 0.3, 0.33], fingers: [0.8, 0.2, 0.4], palm: [0.15, -0.6, -0.7], elbow: [-1, -0.6, -0.1], curl: -0.8 } },
   { t: 2.7, R: WIPE(0.07), L: SLEEVE },
   { t: 3.5, R: WIPE(0.19), L: SLEEVE, head: [22, 13, -2] },
