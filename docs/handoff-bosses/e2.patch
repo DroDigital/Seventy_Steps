@@ -1648,7 +1648,7 @@ index 81edc86db..375f6201b 100644
      priest_void: [{ from: 28, to: 80, does: [
        { bones: BULK, turn: [5, 0, 0], beats: 3, late: 0.06 },
 diff --git a/src/data/motion/bosses/martins_beach_horror.ts b/src/data/motion/bosses/martins_beach_horror.ts
-index 4ec71a7a2..feda8082d 100644
+index 4ec71a7a2..6473ad391 100644
 --- a/src/data/motion/bosses/martins_beach_horror.ts
 +++ b/src/data/motion/bosses/martins_beach_horror.ts
 @@ -8,6 +8,7 @@
@@ -1659,33 +1659,27 @@ index 4ec71a7a2..feda8082d 100644
  import { allAtOnce } from '../strokes';
  
  const HEAD = /^head$/;
-@@ -26,13 +27,16 @@ const bowed = (turn: MotionStroke['turn'], more: Partial<MotionStroke> = {}): re
+@@ -26,10 +27,13 @@ const bowed = (turn: MotionStroke['turn'], more: Partial<MotionStroke> = {}): re
  /** What a blow does to it is done in eight pictures: five metres of it, and none of that braced. What it does about it then takes its time. */
  const struck = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.065, 0.32);
  
 +/** And what is let go again at once: it starts back from there in a quarter of a second, and is longest about the last of it. */
-+const jarred = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.065, 0.78);
++const jarred = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.11, 0.74);
 +
  /** The hawser hangs from its mouth to the sand and goes on over that, not under it. */
  const LAID: readonly MotionStroke[] = [
    { bones: /^rope2$/, turn: [-22, 0, 0], hold: 1 },
 -  { bones: /^rope3$/, turn: [-14, 0, 0], hold: 1 },
--  { bones: /^rope4$/, turn: [10, 0, 0], hold: 1 },
--  { bones: /^rope5$/, turn: [10, 0, 0], hold: 1 },
--  { bones: /^rope6$/, turn: [8, 0, 0], hold: 1 },
-+  { bones: /^rope3$/, turn: [-14, 24, 0], hold: 1 }, // (and it lies there as it fell, in a bend to the one side and then the other: not like a pipe)
-+  { bones: /^rope4$/, turn: [10, 30, 0], hold: 1 },
-+  { bones: /^rope5$/, turn: [10, -46, 0], hold: 1 },
-+  { bones: /^rope6$/, turn: [8, -38, 0], hold: 1 },
- ];
- 
- const HAUL: readonly MotionStroke[] = [
++  { bones: /^rope3$/, turn: [-14, 0, 0], hold: 1 }, // (and it lies there as it fell, in a bend to the one side and then the other: not like a pipe)
+   { bones: /^rope4$/, turn: [10, 0, 0], hold: 1 },
+   { bones: /^rope5$/, turn: [10, 0, 0], hold: 1 },
+   { bones: /^rope6$/, turn: [8, 0, 0], hold: 1 },
 @@ -54,7 +58,7 @@ export const MOTION: Motion = {
    steps: { turn: { hips: 0.3, chest: 0.1, feet: 0.45 }, stride: [0.75, 1.25], lift: 0.06 },
    carriage: { hips: 3, chest: 5, list: 5, sway: 0.022, bob: 0.016, arms: 0, elbow: 0 },
    breath: { every: 3.4, chest: 2.8, shoulders: 0, belly: 0.8, winded: 1 },
 -  shift: { every: [2.4, 5], over: 1.6, far: 0.03, list: 4.5, turn: 2.6 },
-+  shift: { every: [2, 4.2], over: 1.5, far: 0.042, list: 6, turn: 4 },
++  shift: { every: [2, 4.2], over: 1.5, far: 0.036, list: 5.2, turn: 3.4 },
    gaze: { chest: 0.12, yaw: 48, up: 22, down: 42, hz: 1, plumb: /^rope/ },
    waves: [
      { bones: REAR, deg: 2.6, every: 4.2, late: 0.15, deeper: 1.1, axes: [1, 0.15] },
@@ -1839,11 +1833,11 @@ index 4ec71a7a2..feda8082d 100644
 -      { from: 2, to: 34, does: [...bowed([-9, 0, 0], { hold: 0.3 }), { bones: ALL, turn: [-2, 0, 0], move: [0, 0.015, -0.035], hold: 0.3 }] },
 -      { from: 48, to: 88, does: [...bowed([4, 13, 7], { beats: 2 }), { bones: FORE, turn: [0, 4, 0], beats: 2 }, { bones: JAW, turn: [-16, 0, 0], hold: 0.5 }] },
 +      { from: 4, to: 37, does: allGathered([
-+        { bones: ALL, turn: [-6, 0, 0], move: [0, 0.035, -0.1] }, { bones: FORE, turn: [-6, 0, 0] }, ...bowed([-15, 0, 0]),
++        { bones: ALL, turn: [-6, 0, 0], move: [0, 0.035, -0.075] }, { bones: FORE, turn: [-7, 0, 0] }, ...bowed([-15, 0, 0]),
 +        { bones: GILLS, turn: [0, 30, 0], side: 'pair' },
 +      ], 0.5, 0.2) },
 +      { from: 37, to: 62, loose: true, does: allAtOnce([{ bones: JAW, turn: [-26, 0, 0] }], 0.2, 0.4) },
-+      { from: 41, to: 76, does: allAtOnce([{ bones: ALL, turn: [6, 0, 0], move: [0, -0.045, 0.06] }, ...bowed([10, 0, 0])], 0.15, 0.5) },
++      { from: 41, to: 76, does: allAtOnce([{ bones: ALL, turn: [5, 0, 0], move: [0, -0.04, 0.03] }, ...bowed([10, 0, 0])], 0.15, 0.5) },
 +      { from: 52, to: 88, does: [...bowed([4, 15, 9], { beats: 2 }), { bones: FORE, turn: [0, 5, 0], beats: 2 }, { bones: JAW, turn: [-16, 0, 0], hold: 0.5 }] },
      ],
      // Gone under but for its back: that rolls and heaves in the flood.
@@ -2593,7 +2587,7 @@ index e8be57627..88dac402d 100644
      { every: [2.5, 5.5], over: 1.9, does: [{ bones: /^prob[0-4]$/, turn: [-8, 0, 0], hold: 0.4, late: 0.04 }, { bones: /^prob[1-4]$/, turn: [0, 9, 0], beats: 2, from: 0.2 }] },
      { every: [3, 7], over: 1, does: [{ bones: /^gill\d[LR]$/, turn: [0, 21, 0], side: 'pair', beats: 1.5 }] },
 diff --git a/src/data/motion/bosses/shoggoth.ts b/src/data/motion/bosses/shoggoth.ts
-index 272dadb06..9f0ee1562 100644
+index 272dadb06..79e912190 100644
 --- a/src/data/motion/bosses/shoggoth.ts
 +++ b/src/data/motion/bosses/shoggoth.ts
 @@ -7,6 +7,7 @@
@@ -2604,7 +2598,7 @@ index 272dadb06..9f0ee1562 100644
  
  /** Its clip tips it up as one block, `tips` degrees back, and holds it so: the foot of it is laid level again, its skirts run down to the floor (`hangs` degrees), and it is let down so far. */
  const planted = (from: number, to: number, tips: number, hangs: number, hold: number, down = 0): MotionAdd => ({
-@@ -30,19 +31,45 @@ const heaved = (x: number, y: number, z: number, more: Partial<MotionStroke> = {
+@@ -30,8 +31,28 @@ const heaved = (x: number, y: number, z: number, more: Partial<MotionStroke> = {
    ];
  };
  
@@ -2635,11 +2629,7 @@ index 272dadb06..9f0ee1562 100644
  
  export const MOTION: Motion = {
    ...MASS,
-   rig: { hips: 'core', trunk: ['crown'], limbs: /^pod[LR]\d_\d$/, rides: /^eye\d+$/ },
-   surges: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/,
--  sole: { of: /^(root|core|belly|flank[LR]|skirt[FBLR])$/, lobes: 8, high: 0.32 },
-+  sole: { of: /^(root|core|belly|flank[LR]|skirt[FBLR])$/, lobes: 8, high: 0.32, lift: 0.6 },
-   waves: [
+@@ -42,7 +63,13 @@ export const MOTION: Motion = {
      { bones: /^(core|crown)$/, deg: 1.8, every: 6, late: 0.24 },
      { bones: /^pod[LR]\d_\d$/, deg: 4.5, every: 4, late: 0.17, deeper: 1.12 },
    ],
@@ -2647,8 +2637,8 @@ index 272dadb06..9f0ee1562 100644
 +  swells: [
 +    { bones: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/, much: 0.085, every: 4, late: 0.2 },
 +    // And bulges set out from its foot one after another, go up round it and sink in at the top, each in a time of its own: its outline is never the same twice.
-+    { bones: /^(skirt[FL]|flankL|crown)$/, much: 0.19, every: 5.3, late: 0.2 },
-+    { bones: /^(skirt[BR]|flankR|core)$/, much: 0.17, every: 6.7, late: 0.25 },
++    { bones: /^(skirt[FL]|flankL|crown)$/, much: 0.15, every: 5.3, late: 0.2 },
++    { bones: /^(skirt[BR]|flankR|core)$/, much: 0.13, every: 6.7, late: 0.25 },
 +    { bones: /^belly$/, much: 0.12, every: 8.3, late: 0 },
 +  ],
    lean: { start: -0.6, pace: -7, most: 9 }, // (it is not carried by its feet but by its foot: that goes first, and the top of it is dragged after, and rides on over it as it stops)
@@ -2694,8 +2684,8 @@ index 272dadb06..9f0ee1562 100644
 -        { bones: /^flank[LR]$/, turn: [0, 12, 9], hold: 0.2 },
 -        { bones: /^flank[LR]$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
 +      { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.45, does: [ // the whole front of it is stove in, and the ring of that runs out through all of it to its foot; then it comes up in boils where it was cut
-+        ...jarred([{ bones: /^core$/, turn: [-11, 0, 0], along: true, to: 0.34 }, { bones: /^belly$/, turn: [11, 0, 0], along: true, to: 0.34 }, { bones: /^crown$/, turn: [-14, 0, 0], along: true, to: 0.4 }, { bones: /^(core|crown)$/, turn: [0, 0, 0], size: [0.16, -0.2, 0.16], side: 'own', to: 0.36 }], 0.7),
-+        ...rings(0.4, { side: 'own' }), ...heaved(9, 0, 0, { along: true, from: 0.3, to: 0.8, hold: 0.1 }),
++        ...jarred([{ bones: /^core$/, turn: [-11, 0, 0], along: true, to: 0.34 }, { bones: /^belly$/, turn: [6, 0, 0], along: true, to: 0.34 }, { bones: /^crown$/, turn: [-11, 0, 0], along: true, to: 0.4 }, { bones: /^(core|crown)$/, turn: [0, 0, 0], size: [0.1, -0.08, 0.1], side: 'own', to: 0.36 }], 0.7),
++        ...rings(0.34, { side: 'own' }), ...heaved(9, 0, 0, { along: true, from: 0.3, to: 0.8, hold: 0.1 }),
          { bones: /^skirt[LR]$/, turn: [0, 22, 0], hold: 0.25, from: 0.04 },
 -        shaped({ pustules: 0.85 }, { from: 0.1, to: 0.9, hold: 0.2 }), // (and it boils up)
 +        shaped({ pustules: 0.85 }, { from: 0.2, to: 0.95, hold: 0.25 }), // (and it boils up)
@@ -2763,7 +2753,7 @@ index 272dadb06..9f0ee1562 100644
      { every: [3.5, 7], over: 3.2, does: [{ bones: /^crown$/, turn: [-10, 20, 17], size: [-0.1, 0.24, -0.1], hold: 0.2 }, { bones: /^core$/, turn: [-3, 0, 6], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -6], from: 0.05 }] },
      { every: [5, 10], over: 3, does: [{ bones: /^crown$/, turn: [7, 0, -6], size: [0.16, -0.26, 0.16], hold: 0.3 }, { bones: /^(belly|skirt[FB])$/, turn: [0, 0, 0], size: [0.1, -0.06, 0.1], from: 0.12, hold: 0.25 }] }, // (it sags, and is drawn up again)
 diff --git a/src/data/motion/bosses/shoggoth_boss.ts b/src/data/motion/bosses/shoggoth_boss.ts
-index 10c17ce64..1a621c55d 100644
+index 10c17ce64..cbf6bdddf 100644
 --- a/src/data/motion/bosses/shoggoth_boss.ts
 +++ b/src/data/motion/bosses/shoggoth_boss.ts
 @@ -7,7 +7,8 @@
@@ -2830,7 +2820,7 @@ index 10c17ce64..1a621c55d 100644
    rig: { hips: 'core', trunk: ['chest'], head: 'crown', limbs: /^pod[LR]\d_\d$/, rides: /^eye\d+$/ }, // (what it leans, sinks and is thrown by is the hill of it: the foot under that stays on the floor)
    surges: /^(belly|core|chest|crown|crest[LR]|flank(L|R|FL|FR)|skirt[FBLR])$/,
 -  sole: { of: /^(root|belly|core|flank(L|R|FL|FR)|skirt[FBLR])$/, lobes: 8, high: 0.3 },
-+  sole: { of: /^(root|belly|core|flank(L|R|FL|FR)|skirt[FBLR])$/, lobes: 8, high: 0.3, lift: 0.45 }, // (it is poured over the floor: a lobe of it that is put up like a hem shows that there is nothing under it)
++  sole: { of: /^(root|belly|core|flank(L|R|FL|FR)|skirt[FBLR])$/, lobes: 8, high: 0.3, lift: 0.75 }, // (it is poured over the floor: a lobe of it that is put up like a hem shows that there is nothing under it)
    waves: [
      { bones: /^(core|chest|crown)$/, deg: 1.9, every: 5.6, late: 0.2 },
      { bones: /^crest[LR]$/, deg: 2.8, every: 4.8, late: 0 },
@@ -6426,7 +6416,7 @@ index 000000000..f7a054a5a
 +});
 diff --git a/tests/skinStem.test.ts b/tests/skinStem.test.ts
 new file mode 100644
-index 000000000..3c048d0e0
+index 000000000..2ee28a20b
 --- /dev/null
 +++ b/tests/skinStem.test.ts
 @@ -0,0 +1,84 @@
@@ -6505,7 +6495,7 @@ index 000000000..3c048d0e0
 +  });
 +
 +  it('bears up on a joint what is drawn out below it', () => {
-+    const pose = createPose(polyp);
++    const pose = createPose(polyp.bones.length);
 +    pose.scl.fill(1);
 +    pose.scl[bone('core') * 3 + 1] = 1.5;
 +    stackStem(polyp, spec, pose);
