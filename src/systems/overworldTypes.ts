@@ -3,7 +3,7 @@
 import type { Entity } from '../core/ecs';
 import type { BreakState } from './breakables';
 import type { Explored } from './exploration';
-import type { Stirring } from './limbs';
+import type { Stirring } from './stirClock';
 import type { Tally } from './tally';
 import type { Weather } from './weather';
 

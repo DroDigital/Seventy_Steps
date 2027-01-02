@@ -17,6 +17,7 @@ import { hasLineOfSight } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
 import { isAbsent, type Game } from './components';
 import { keepScale } from './keepsakes';
+import { companyHeard } from './company';
 import { stirHeard } from './limbs';
 import { seenShare } from './lanternLight';
 import { targetsOf } from './targets';
@@ -63,6 +64,7 @@ export function noiseOf(g: Game): number {
   if (def?.hit && inWindow(def.hit.window, a.frame)) r = Math.max(r, AI.noise.blow);
   if (def?.shot && a.frame >= def.shot.frame && a.frame < def.shot.frame + 3) r = Math.max(r, AI.noise.shot);
   r = Math.max(r, stirHeard(g)); // (what is in his sleeve has pushed something over, or knocked: limbs.ts)
+  r = Math.max(r, companyHeard(g)); // (a dog is beside itself with joy at him: company.ts)
   return r * quietOf(g); // lost in rain and in a gale (round 26)
 }
 

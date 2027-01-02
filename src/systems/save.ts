@@ -36,7 +36,7 @@ import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
 import { pocketHolds } from './gun';
 import { oilCarry } from './keepsakes';
-import { stirringFrom, type Stirring } from './limbs';
+import { stirringFrom, type Stirring } from './stirClock';
 import { lanternFrom, lanternKept, type KeptLantern } from './lanternOil';
 import { canTrack } from './quests';
 import { settleRelics } from './relics';

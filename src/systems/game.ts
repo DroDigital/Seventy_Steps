@@ -30,6 +30,7 @@ import { checkpointSystem, furnishWorld, signPlace } from './checkpoints';
 import { NIGHT } from './clock';
 import { meleeSystem } from './combat';
 import { limbSystem, registerLimbs } from './limbs';
+import { companySystem, registerCompany } from './company';
 import { createStores, type Game, type GameEvents } from './components';
 import { dreadOf, resolveCreature, spawnCreature } from './creatures';
 import { deathSystem, registerDeath } from './death';
@@ -98,6 +99,7 @@ import { hookSystem } from './hook';
 import { registerRoads } from './roads';
 import { registerBook } from './book';
 import { registerStanding } from './standing';
+import { registerStoodPage } from './stoodPage';
 import { registerSurvey } from './survey';
 import { wanderSystem } from './wanderers';
 import { easeSeaChop } from './seaChop';
@@ -211,6 +213,8 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerCareLedger(g); // the truce that a rest ends (2026-12-29: docs/IN_YOUR_CARE.md)
   registerBook(g); // what the page does by itself: a step it does not hold any more lets go at a rest (2026-12-29)
   registerStanding(g); // ...and a step of the other road, that is counted in whom he stood by, is taken on at one (2027-01-02)
+  registerStoodPage(g); // that there is a page of those he stood by, and the first morning of each of its steps
+  registerCompany(g); // ...and at the second of them a small black kitten sits on the other side of the sign (8.3)
   registerRoads(g); // what is wanting for each way out of the dream (2026-12-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
   furnishWorld(g);
@@ -330,6 +334,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   demoSystem(g); // the demo's realms kept (round 56)
   meleeSystem(g);
   limbSystem(g); // 2027-01-02: what the limbs on the investigator do of themselves, every few minutes (docs/OUTSIDENESS.md 7.3)
+  companySystem(g); // ...and on the other road, and by the same clock, what comes to him of itself (docs/OUTSIDENESS.md 8.5)
   shotSystem(g);
   specialSystem(g);
   strikeSystem(g);

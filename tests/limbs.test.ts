@@ -10,10 +10,11 @@ import { startMove } from '../src/systems/actions';
 import { createGame, stepGame } from '../src/systems/game';
 import type { GameEvents } from '../src/systems/gameEvents';
 import { lanternLit } from '../src/systems/lanternLight';
-import { limbSystem, meanOf, stir, stirHeard, stirIf, stirNow, stirringFrom } from '../src/systems/limbs';
+import { limbSystem, meanOf, stir, stirHeard, stirIf, stirNow } from '../src/systems/limbs';
 import { setStage } from '../src/systems/outsideLever';
 import { createOverworld } from '../src/systems/overworld';
 import { setSanity } from '../src/systems/sanity';
+import { stirringFrom } from '../src/systems/stirClock';
 
 const HZ = 60;
 

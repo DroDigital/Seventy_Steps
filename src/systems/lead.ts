@@ -34,6 +34,7 @@ import { careLead } from './care';
 import { spotAt as careSpot } from './careWalk';
 import type { Game } from './components';
 import { stands } from './conditions';
+import { untoldLead } from './confide';
 import { demoAllows } from './demo';
 import { huntPlace } from './hunts';
 import { calledNow, noted } from './known';
@@ -297,5 +298,5 @@ function followedLead(g: Game): Lead | null {
   return roadLead(g, id);
 }
 
-/** Where the minimap and the map lead: the side quest followed, else the road, else the main line. */
-export const currentLead = (g: Game): Lead | null => trackedLead(g) ?? followedLead(g) ?? mainLead(g);
+/** Where the minimap and the map lead: the side quest followed, else the one thing he has told nobody, if that is (confide.ts), else the road, else the main line. */
+export const currentLead = (g: Game): Lead | null => trackedLead(g) ?? untoldLead(g) ?? followedLead(g) ?? mainLead(g);

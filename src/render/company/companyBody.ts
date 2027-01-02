@@ -23,7 +23,7 @@ function shareOf(name: string, b: KittenBuild): Share {
     return { skin: [thick, (thick + b.tail[0]) / 2, b.tail[0]], hold: even(b.tail[0]) };
   }
   if (/^ear/.test(name)) return { skin: even(b.head * b.ears), hold: even(b.head * b.ears) };
-  if (/^(head|jaw|whisk)/.test(name)) return { skin: even(b.head), hold: even(b.head) };
+  if (/^(head|jaw|whisk)/.test(name)) return { skin: [b.head, b.head, b.head * b.snout], hold: [b.head, b.head, b.head * b.snout] };
   if (name === 'neck') return { skin: [(b.girth[0] + b.head) / 2, (b.girth[1] + b.head) / 2, b.neck], hold: even(b.neck) };
   if (/^(paw|toe|foot|htoe)/.test(name)) return { skin: [b.paws, b.legs, b.paws], hold: [b.paws, b.legs, b.legs] }; // (no deeper than the leg is shortened: it stands on the ground)
   if (/^(arm|fore|thigh|shin|meta)/.test(name)) return { skin: [(b.girth[0] + b.paws) / 2, b.legs, (b.legs + b.girth[1]) / 2], hold: even(b.legs) };

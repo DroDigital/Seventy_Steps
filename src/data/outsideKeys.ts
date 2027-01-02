@@ -13,7 +13,7 @@ export const LOOKED_AWAY = 'claim.away';
 /** Somebody has been told the truth of that night: from then on a sign mends the mind whole again (docs/OUTSIDENESS.md 7.2, 8). Nobody else asks. */
 export const CONFIDED = 'claim.told';
 
-/** The night after that one: at the first rest since he has tried to wake, and written of it (data/claimPage.ts; docs/OUTSIDENESS.md 4.6). */
+/** The first rest after that night is behind him: he has tried to wake, and has written of it (data/claimPage.ts; docs/OUTSIDENESS.md 4.6). */
 export const CLAIM_PAGE = 'claim.page';
 /** Two lines of what is sung there were heard, and understood: the couplets by their number, 1 to 5 (data/claimSong.ts `RHYME`); and in which land, for whoever reads afterwards where that was. */
 export const sungKey = (n: number | ''): string => `sung:${n}`;

@@ -4,29 +4,27 @@
  * twice within a minute, and at no time anybody could name beforehand. What it does goes by what is about him, never the same twice
  * running; if nothing about him suits, it waits until something does. Nobody asks for it, and it asks nothing of him: no move of his is begun, held up
  * or broken off by it. In a fight it is one weak blow at what has come up on his left or behind him. Once he is below the Oath again it is over at once.
- * The clock is kept in the save. Whoever has none of them draws nothing from the game's chance, and fights to the last draw as before. Pure: no Three.js.
+ * The clock is the one both roads have (stirClock.ts), kept in the save. Whoever has none of them draws nothing from the game's chance, and fights to the last draw as before. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ, wrapAngle, yawOf, type V3 } from '../core/geom';
-import type { HitDef } from '../data/moves';
+import { distXZ, type V3 } from '../core/geom';
 import { COVERS, RAPS, STIR_DEFS, STIR_KINDS, STIRS, type StirKind } from '../data/limbStirs';
 import { LOOT } from '../data/foeLoot';
 import { SIM } from '../data/tuning';
-import { WEAPONS } from '../data/weapons';
 import { breakablesNear, breakDef, breakableOf } from '../world/breakables';
 import { hasLineOfSight, raycast } from '../world/colliders';
 import { coveredAt } from '../world/openings';
-import { edge } from './arms';
 import { isBroken, strikeThing } from './breakables';
-import { strike } from './combat';
 import { isAbsent, type Game } from './components';
 import { lanternLit, lanternOf } from './lanternLight';
 import { outsideStage } from './outsideness';
 import { hostId } from './seats';
 import { strikeAt } from './stance';
+import { blindSide, fighting, freshClock, inPlay, leftOf, nearestOf, runClock, stopClock, type Stirring } from './stirClock';
 import { targetsOf } from './targets';
 import { walled } from './walled';
+import { weakBlow } from './weakBlow';
 
 /** One of them at something. */
 export interface Stir {
@@ -42,9 +40,6 @@ export interface Stir {
   hit: boolean; // it has found what it struck at
   over: number; // frames since it let go before its time, -1 while it has not
 }
-
-/** The clock, as the save has it: seconds since the last, and how far on the next is, of how far it is to come. */
-export interface Stirring { since: number; gone: number; due: number; last: StirKind | null }
 
 interface Slain { id: Entity; at: V3; frame: number; tall: number }
 interface State { now: Stir | null; slain: Slain[]; waits: number }
@@ -74,34 +69,7 @@ export function meanOf(stage: 3 | 4 | 5, sanity: number): number {
   return lost + (sound - lost) * Math.min(1, Math.max(0, sanity / 100));
 }
 
-const fresh = (g: Game): Stirring => ({ since: 0, gone: 0, due: g.rng() * 2, last: null });
-
-/** The clock out of a save; undefined where there was none, or it does not read (it begins anew). */
-export function stirringFrom(kept: unknown): Stirring | undefined {
-  const k = kept as Partial<Stirring> | null | undefined;
-  if (!k || ![k.since, k.gone, k.due].every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0)) return undefined;
-  return { since: k.since!, gone: Math.min(2, k.gone!), due: Math.min(2, k.due!), last: STIR_KINDS.includes(k.last!) ? k.last! : null };
-}
-
-/** Time that counts: he is in play, on his own feet and his own master. */
-function inPlay(g: Game): boolean {
-  const p = g.player;
-  const a = g.ecs.c.actor.get(hostId(g));
-  return !g.cutscene && p.listening === null && !p.kneeling && !p.falling && !p.knock && !p.helm && !p.mount.active && !p.fogPass && !p.gatePass && !!a && a.move !== 'death' && (g.ecs.c.health.get(hostId(g))?.hp ?? 0) > 0;
-}
-
-/** Whether anything hunts him near by. */
-function fighting(g: Game, me: V3): boolean {
-  const c = g.ecs.c;
-  for (const [e, f] of c.fight) if (f.engaged && (c.health.get(e)?.hp ?? 0) > 0) return true;
-  for (const [e, br] of c.brain) if (br.state === 'engage' && br.def.archetype !== 'ally' && distXZ(c.transform.get(e)!.pos, me) < STIRS.fight && (c.health.get(e)?.hp ?? 0) > 0) return true;
-  return false;
-}
-
-/** Degrees to the left of where he faces at which `at` lies, -180 to 180. */
-const leftOf = (me: V3, yaw: number, at: { x: number; z: number }): number => (wrapAngle(yawOf(at.x - me.x, at.z - me.z) - yaw) * 180) / Math.PI;
-/** Its own side: his left, and behind him. */
-const itsSide = (deg: number): boolean => deg >= STIRS.strike.from || deg <= -140;
+const fresh = (g: Game): Stirring<StirKind> => freshClock(g.rng());
 
 type Found = Partial<Pick<Stir, 'spot' | 'way' | 'target' | 'thing'>>;
 
@@ -109,19 +77,14 @@ type Found = Partial<Pick<Stir, 'spot' | 'way' | 'target' | 'thing'>>;
 function finds(g: Game, kind: StirKind, me: V3, yaw: number): Found | null {
   const c = g.ecs.c;
   const id = hostId(g);
-  const nearest = (list: Iterable<readonly [Entity, number]>): Entity | null => {
-    let [best, far]: [Entity | null, number] = [null, Infinity];
-    for (const [e, d] of list) if (d < far) [best, far] = [e, d];
-    return best;
-  };
   switch (kind) {
     case 'strike': {
       const near: [Entity, number][] = [];
       for (const e of targetsOf(g, id)) {
         const at = strikeAt(g, e, me);
-        if (at && at.gap <= STIRS.strike.near && c.combatant.get(e)?.faction === 'enemy' && itsSide(leftOf(me, yaw, at)) && !walled(g, id, e, me.y + 1)) near.push([e, at.gap]);
+        if (at && at.gap <= STIRS.strike.near && c.combatant.get(e)?.faction === 'enemy' && blindSide(leftOf(me, yaw, at)) && !walled(g, id, e, me.y + 1)) near.push([e, at.gap]);
       }
-      const target = nearest(near);
+      const target = nearestOf(near);
       return target === null ? null : { target };
     }
     case 'snuff':
@@ -155,7 +118,7 @@ function finds(g: Game, kind: StirKind, me: V3, yaw: number): Found | null {
         if (l.place || g.frame < l.land + LOOT.settle || d < from || d > to || Math.abs(p.y - me.y) > 1) continue;
         near.push([e, d]);
       }
-      const target = nearest(near);
+      const target = nearestOf(near);
       return target === null ? null : { target, spot: { ...c.transform.get(target)!.pos } };
     }
     case 'warn': {
@@ -167,7 +130,7 @@ function finds(g: Game, kind: StirKind, me: V3, yaw: number): Found | null {
         if (d < STIRS.unseen[0] || d > STIRS.unseen[1] || Math.abs(leftOf(me, yaw, p)) < 75) continue; // (what is before him he sees himself)
         if (hasLineOfSight(g.world, { x: me.x, y: me.y + 1.4, z: me.z }, { x: p.x, y: p.y + 1, z: p.z })) near.push([e, d]);
       }
-      const target = nearest(near);
+      const target = nearestOf(near);
       return target === null ? null : { target };
     }
     case 'point':
@@ -221,23 +184,9 @@ export function stirIf(g: Game, kind: StirKind): Stir | null {
   return found && stir(g, kind, found);
 }
 
-/** The blow: a fifth of a light one, and it is no more than that to anybody. */
-function slap(g: Game, x: Stir): void {
-  const id = hostId(g);
-  const c = g.ecs.c;
-  if (x.errs || x.target === null || !c.transform.has(x.target) || (c.health.get(x.target)?.hp ?? 0) <= 0) return;
-  const { pos } = c.transform.get(id)!;
-  const at = strikeAt(g, x.target, pos);
-  if (!at || at.gap > STIRS.strike.reach || walled(g, id, x.target, pos.y + 1)) return;
-  const light = (WEAPONS[g.player.weapon].moves.light1 as { hit: HitDef }).hit;
-  const sharp = edge(g, id);
-  const outcome = strike(g, id, x.target, { damage: light.damage * sharp * STIRS.strike.share, edge: sharp, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, limb: true }, pos);
-  x.hit = outcome !== 'dodged' && outcome !== 'blocked';
-}
-
 /** What a kind does, on the frame it does it. */
 function does(g: Game, x: Stir): void {
-  if (x.kind === 'strike') slap(g, x);
+  if (x.kind === 'strike') x.hit = !x.errs && weakBlow(g, x.target);
   if (x.kind === 'topple') {
     const b = x.thing === null ? undefined : breakableOf(x.thing);
     const me = g.ecs.c.transform.get(hostId(g))!.pos;
@@ -274,7 +223,7 @@ export function limbSystem(g: Game): void {
   const lamp = lanternOf(g);
   if (stage < 3 || !ow) {
     if (s?.now) s.now = null;
-    if (ow?.stirring) delete ow.stirring; // (and the next time it begins anew)
+    stopClock(g);
     if (lamp.covered) lamp.covered = false;
     return;
   }
@@ -284,12 +233,8 @@ export function limbSystem(g: Game): void {
   if (covers || lamp.covered) lamp.covered = covers;
   const clock = (ow.stirring ??= fresh(g));
   if (st.now || !inPlay(g)) return;
-  clock.since += 1 / SIM.hz;
-  if (clock.since < STIRS.least) return;
-  const rest = meanOf(stage as 3 | 4 | 5, g.mind.sanity) * 60 - STIRS.least; // (the mean less the minute that is always kept; `due` is 1 in the mean)
-  clock.gone += 1 / (SIM.hz * rest);
-  if (clock.gone < clock.due || ++st.waits % STIRS.look) return;
-  const found = choose(g, stage, clock.last);
+  if (!runClock(clock, meanOf(stage as 3 | 4 | 5, g.mind.sanity)) || ++st.waits % STIRS.look) return;
+  const found = choose(g, stage, clock.last as StirKind | null);
   if (!found) return;
   stir(g, ...found);
   ow.stirring = { ...fresh(g), last: found[0] };
