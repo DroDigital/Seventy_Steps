@@ -20,7 +20,7 @@ import { neckOf, type Neck } from '../models/lifeGaze';
 import { lifeModel, loadLifeModels } from '../models/lifeLoad';
 import { createLifeShine } from '../models/lifeShine';
 import { bandless, grownBody } from './companyBody';
-import { footAt, hidden, ledgesNear, Sight, type Ledge } from './footing';
+import { bareAt, footAt, hidden, ledgesNear, Sight, type Ledge } from './footing';
 import { Walker } from './walker';
 
 interface Kind { lent: LentKind; neck: Neck; build: KittenBuild }
@@ -229,7 +229,10 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       const o = wrapAngle(a - way);
       const to = way + (o < 0 ? -1 : 1) * Math.max(0.55, Math.min(1.15, Math.abs(o))); // (where he may see it: not behind the lens, nor with himself before it)
       m.next = 4;
-      return w.go(me.x + Math.sin(to) * 1.75, me.z + Math.cos(to) * 1.75, far > 6 ? run * 0.6 : pace * 1.25, 0.2);
+      const places = [0, 0.3, -0.3, 0.55].flatMap((more) => [1.75, 2.2, 1.4, 2.7].map((d) => ({ x: me.x + Math.sin(to + more * Math.sign(o || 1)) * d, z: me.z + Math.cos(to + more * Math.sign(o || 1)) * d }))).filter((p) => footAt(g, p.x, p.z) !== null);
+      const at = places.find((p) => bareAt(p.x, p.z)) ?? places[0]; // (where no grass stands over its head, if there is such a place)
+      if (at) w.go(at.x, at.z, far > 6 ? run * 0.6 : pace * 1.25, 0.2);
+      return;
     }
     const notion = (w.body.seed * 13 + m.since * 0.37) % 1;
     m.next = 5 + 6 * notion;

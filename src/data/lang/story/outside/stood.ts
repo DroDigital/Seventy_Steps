@@ -116,7 +116,7 @@ export const STOOD_LINES: ThreeTongues = {
     "She said that I had rung off too quickly. Now one of the lights on her board is me.": "Me dijo que había colgado demasiado pronto. Ahora una de las luces de su tablero soy yo.",
     "I told her that the hand was mine, and the letter was not. She had noticed that it never asked how she was.": "Le dije que la letra era mía, y la carta no. Había notado que en ella nadie le preguntaba cómo estaba.",
     "I drew the sign on her door again. She had been keeping her voice down, and did not know who for.": "Volví a trazar el signo en su puerta. Llevaba tiempo hablando en voz baja, y no sabía por quién.",
-    "We said a prayer, and said it loud. I did not know the words. The neighbours beat on the wall.": "Rezamos, y rezamos en voz alta. Yo no sabía la letra. Los vecinos dieron golpes en la pared.",
+    "We said a prayer, and said it loud. I did not know the words. The neighbours beat on the wall.": "Rezamos, y rezamos en voz alta. Yo no sabía las palabras. Los vecinos dieron golpes en la pared.",
     "I told him that it was no song. We prayed until somebody beat on the wall.": "Le dije que no era ninguna canción. Rezamos hasta que alguien dio golpes en la pared.",
     "I told him the colour of my sleeve, and my glove, and the mud on it. He said each of them over after me.": "Le dije el color de mi manga, y de mi guante, y del barro que tenía. Él los fue repitiendo uno por uno.",
     "I told him that I had looked up. He asked me what colour my glove was, and it was the same as the last time.": "Le dije que había mirado hacia arriba. Me preguntó de qué color era mi guante, y era el mismo que la última vez.",

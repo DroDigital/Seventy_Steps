@@ -134,13 +134,13 @@ function fidgetWay(x: Stir, k: number): Place[] {
   const [left, far, high] = [116, 0.72, 1.56];
   const way: Place[] = k ? [[0, 120, 0.5, 1.3, 0], [STILL, 120, 0.5, 1.3, 0]] : begins(104, 0.8);
   let turn = k ? Math.PI : 0;
-  for (let t = 24; t < long - 36; t += 11) {
+  for (let t = 24; t < long - 54; t += 11) {
     const stops = hash2(x.seed, Math.floor(t / 33), 41) < 0.33;
     turn += stops ? (k ? 0.5 : 0.05) : 0.95 + 0.3 * own(x.seed, t);
     const r = stops && k ? 0.08 : 0.15;
     way.push([t, left + (r / far) * 57 * Math.cos(turn), far + 0.05 * Math.sin(turn * 0.6), high + r * Math.sin(turn), 1]);
   }
-  return [...way, [long - 14, k ? 118 : 104, 0.6, k ? 1.25 : 0.95, 0.4], k ? [long, 120, 0.5, 1.3, 0] : [long, ...HANG, 0]];
+  return [...way, [long - 30, k ? 118 : 100, 0.66, k ? 1.35 : 0.95, 0.7], [long - 12, k ? 119 : 84, 0.54, k ? 1.3 : 0.66, 0.3], k ? [long, 120, 0.5, 1.3, 0] : [long, ...HANG, 0]];
 }
 
 /** Where a way is at the frame `at`: [left, out, high, hold], past each place at speed. */
