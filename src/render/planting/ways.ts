@@ -18,12 +18,13 @@ interface Worn { readonly region: string; readonly uWay: THREE.Vector4; readonly
 const worn: Worn[] = [];
 const who = new THREE.Vector4(1e6, 0, 1e6, 0);
 
-/** What a realm's plants wear of it: one to a material, for each of its drawings may be told another hour. */
-export function wayUniforms(region: string): Record<'uWay' | 'uWayAt' | 'uWayWho', THREE.IUniform<THREE.Vector4>> {
+/** What a realm's plants wear of it: one to a material, for each of its drawings may be told another hour. Where its hour stands still no wind blows from anywhere, and it is bent to where its gust went (`combed`). */
+export function wayUniforms(region: string): Record<string, THREE.IUniform> {
   const way = wayOf(region);
   const w: Worn = { region, uWay: new THREE.Vector4(way ? PLANT_WAYS[way] : 0, way ? WAY.wind[way] : 1, 0, 1), uWayAt: new THREE.Vector4() };
   if (way) worn.push(w);
-  return { uWay: { value: w.uWay }, uWayAt: { value: w.uWayAt }, uWayWho: { value: who } };
+  const to = PLANTINGS[region]?.combed?.to ?? 0;
+  return { uWay: { value: w.uWay }, uWayAt: { value: w.uWayAt }, uWayWho: { value: who }, ...(way === 'stilled' ? { uWindDir: { value: new THREE.Vector2(Math.sin(to), Math.cos(to)) } } : {}) };
 }
 
 /** A moment of it, with the investigator at (x, z). */

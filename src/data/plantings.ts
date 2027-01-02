@@ -9,6 +9,7 @@ import type { PlantWay } from './plantWays';
 import type { StandId } from './stands';
 import { ARKHAM } from './plantings/arkham';
 import { BLACK_WOOD } from './plantings/black_wood';
+import { CLOUD_SUMMIT } from './plantings/cloud_summit';
 import { DREAMLANDS } from './plantings/dreamlands';
 import { DUNWICH } from './plantings/dunwich';
 import { HUB } from './plantings/hub';
@@ -17,6 +18,7 @@ import { KN_YAN } from './plantings/kn_yan';
 import { PROVIDENCE } from './plantings/providence';
 import { RLYEH } from './plantings/rlyeh';
 import { MOUNTAINS } from './plantings/mountains';
+import { PALE_LATTICE } from './plantings/pale_lattice';
 import { PNAKOTUS } from './plantings/pnakotus';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
@@ -266,7 +268,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS, cloud_summit: CLOUD_SUMMIT, pale_lattice: PALE_LATTICE }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */
