@@ -54,7 +54,7 @@ export function createBlowAudio(g: Game, ear: ImpactEar): BlowAudio {
   /** The part a blow found, and where it is heard: its own path's middle, no further out than the body's side. */
   const found = (e: GameEvents['Hit']): { part: Part; at: V3 | null } => {
     const mid = centre(e.target);
-    const points = reader.read(e.attacker, e.target, e.outcome, e.damage)?.points;
+    const points = reader.read(e.attacker, e.target, e.outcome, e.damage, e.limb)?.points;
     const tr = c.transform.get(e.target);
     const body = c.body.get(e.target);
     if (!mid || !points || !tr || !body) return { part: 'trunk', at: mid };
@@ -115,7 +115,7 @@ export function createBlowAudio(g: Game, ear: ImpactEar): BlowAudio {
         ear.lay(guardLayers(e.outcome, ARM_VOICE[holder.weapon as Striker].guard, Math.min(1, 0.35 + 0.45 * size + (heavy ? 0.25 : 0)), size), centre(e.target));
         return true;
       }
-      const striker = strikerOf(g, e.attacker);
+      const striker = e.limb ? 'limb' : strikerOf(g, e.attacker);
       const { part, at } = found(e);
       if (!at || !ear.ready(ARM_VOICE[striker].strike)) return false;
       const from = c.transform.get(e.attacker)?.pos;

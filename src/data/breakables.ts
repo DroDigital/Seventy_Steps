@@ -74,7 +74,7 @@ export const BREAKS = {
   /** The share of all that breaks that holds something. */
   loot: 0.5,
   /** Light blows' worth of harm from a blow of his: a light one, a heavy one. */
-  hurt: { cane: [1, 3], axe: [1.5, 4], razor: [1, 3], cutlass: [1.2, 3], rapier: [1, 3], revolver: [1, 1] } satisfies Record<WeaponPush, readonly [number, number]>,
+  hurt: { cane: [1, 3], axe: [1.5, 4], razor: [1, 3], cutlass: [1.2, 3], rapier: [1, 3], revolver: [1, 1], limb: [2, 4] } satisfies Record<WeaponPush, readonly [number, number]>,
   foe: 3, // ...from a foe's heavy blow: its light ones pass it by
   heavy: { poise: 30, hitstop: 4 }, // a foe's blow is a heavy one from either: the weight from which the picture and the ear take it for one, or its own set's heaviest, however weak its owner (data/attacks.ts: a power of 1.4 and more)
   tall: 0.9, // metres a foe stands at the least to have the weight for it: Brown Jenkin and the cats of Ulthar strike hard and break nothing

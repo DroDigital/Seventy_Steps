@@ -52,7 +52,7 @@ export function createFormViews(g: Game, halo: Halo, fx?: Particles): FormViews 
   g.events.on('Hit', (e) => {
     const b = bodies.get(e.target); // (only a form drawn is known here)
     if (!b || e.outcome === 'dodged' || e.lingering) return;
-    const blow = reader.read(e.attacker, e.target, e.outcome, e.damage);
+    const blow = reader.read(e.attacker, e.target, e.outcome, e.damage, e.limb);
     if (blow) b.blows.push({ points: blow.points, dx: blow.dx, dy: blow.dy, dz: blow.dz, width: PARTED[blow.kind] });
   });
 

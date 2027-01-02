@@ -74,8 +74,8 @@ export function createGore(g: Game, blood: Blood): Gore {
     const w = c.transform.has(e.attacker) ? woundPoint(g, e.target, e.attacker, 0.25) : undefined;
     const a = c.actor.get(e.attacker);
     const def = a && moveDef(a);
-    const cuts = e.attacker === g.player.id && !!def?.hit && !def.hit.thrust && !def.shot; // a blade's cut, the investigator's
-    kills.set(e.target, { blow: w ? { x: w.dx, z: w.dz } : { x: 0, z: 1 }, y: w?.at.y ?? 0, heavy: !!a?.move?.startsWith('heavy') || (def?.hit?.poise ?? 0) >= 30, cuts });
+    const cuts = !!e.limb || e.attacker === g.player.id && !!def?.hit && !def.hit.thrust && !def.shot; // a blade's cut, the investigator's
+    kills.set(e.target, { blow: w ? { x: w.dx, z: w.dz } : { x: 0, z: 1 }, y: w?.at.y ?? 0, heavy: !!e.limb || !!a?.move?.startsWith('heavy') || (def?.hit?.poise ?? 0) >= 30, cuts });
   });
 
   function begin(id: Entity, body: DrawnBody, time: number): Dying {

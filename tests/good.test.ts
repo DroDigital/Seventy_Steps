@@ -8,15 +8,18 @@
 
 import { describe, expect, it } from 'vitest';
 import { setLocale, t } from '../src/core/i18n';
+import { ASKS } from '../src/data/asks';
 import { CARE_IDS } from '../src/data/careFolk/types';
 import { chalkDeed, courtesyDeed, DEEDS, isChalk, NAMES } from '../src/data/deeds';
 import { goodOf } from '../src/data/good';
 import { LANGS } from '../src/data/lang';
 import { BY_HAND, GOOD, OUTSIDE, WEIGHT } from '../src/data/outside';
-import { byHandKey, declinedKey, deedKey, HIS_COPY, keptKey, NAME_HURTS, NORTH, PALED, slippedKey, stepStruck, stepTaken, turnedKey } from '../src/data/outsideKeys';
+import { byHandKey, declinedKey, deedKey, HIS_COPY, keptKey, NAME_HURTS, NORTH, PALED, replyKey, slippedKey, stepStruck, stepTaken, turnedKey } from '../src/data/outsideKeys';
+import { PLACE_PEOPLE } from '../src/data/placePeople';
 import { SIM } from '../src/data/tuning';
+import { pageSeen } from '../src/systems/book';
 import { burnLeaf, canSayName, northLine, northSystem, sayName } from '../src/systems/byHand';
-import { bookFoot, bookPage, signBook } from '../src/systems/bookWords';
+import { bookFoot, bookPage, palingLine, signBook } from '../src/systems/bookWords';
 import type { Game } from '../src/systems/components';
 import { endGame } from '../src/systems/endings';
 import { byHis, copyDue, goBy, stillToBeHad } from '../src/systems/fairCopy';
@@ -28,6 +31,8 @@ import { setStage } from '../src/systems/outsideLever';
 import { voices } from '../src/systems/roads';
 import { parseSave, snapshot } from '../src/systems/save';
 import { stepDue } from '../src/systems/steps';
+import { inkOfWords } from '../src/ui/bookPage';
+import { CSS } from '../src/ui/menuCss';
 import { worldLayout } from '../src/world/placements';
 import { byLand, CHOICES, liveOn, newLife, type Leg, type Manner } from './goodLives';
 import { record } from './worldHelpers';
@@ -111,7 +116,7 @@ describe('what is well done', () => {
     expect(keepGood(g, keptKey('zadok')), 'the same again').toBe(0);
     expect(keepGood(g, keptKey('surveyor'))).toBe(3);
     expect(outsideness(g)).toBe(0);
-    expect(told).toEqual([{ by: 3, stage: 1, before: 1 }]);
+    expect(told).toEqual([{ key: keptKey('surveyor'), by: 3, stage: 1, before: 1 }]);
     deed(g, 'cold_doctor');
     expect(outsideness(g)).toBe(DEEDS.cold_doctor!.weight);
   });
@@ -122,7 +127,7 @@ describe('what is well done', () => {
     for (const [id, d] of Object.entries(DEEDS)) if (d.realm && id === courtesyDeed(d.realm)) expect(goodOf(declinedKey(d.realm)), id).toBe(GOOD.declined);
   });
 
-  it('pales the last lines first, and never what he signed; the first time it is told of, and once', () => {
+  it('pales the last lines first, and never what he signed; and he is told of it each time', () => {
     const g = far();
     for (const id of ['a_rat', 'left_gilman', 'cold_doctor']) deed(g, id);
     takeStep(g, 1);
@@ -131,12 +136,53 @@ describe('what is well done', () => {
     expect(pageLines(g).map((l) => [l.deed ?? l.step, l.left])).toEqual([['a_rat', 3], ['left_gilman', 5], ['cold_doctor', DEEDS.cold_doctor!.weight - 5], [1, OUTSIDE.weighs[0]]]);
     keepGood(g, keptKey('surveyor'));
     expect(pageLines(g).reduce((n, l) => n + l.left, 0)).toBe(outsideness(g));
-    expect(said.filter((n) => n.text === t('talk.paled'))).toHaveLength(1);
+    expect(said.filter((n) => n.text === t('talk.paled'))).toHaveLength(2);
     expect(g.overworld!.told.has(PALED)).toBe(true);
     const page = bookPage(g)!;
     expect(page.lines.map((l) => l.struck)).toEqual([false, false, false, false]);
     expect(page.lines[2]!.ink).toBeLessThan(1);
     expect(page.lines[3]).toMatchObject({ step: true, ink: 1 });
+  });
+
+  it('says beside a pale line since when it is pale, and by whom; and shows what has changed since the page was last held open, once', () => {
+    const g = far();
+    for (const id of ['left_gilman', 'candle_kept']) deed(g, id);
+    expect(bookPage(g)!.lines.some((l) => l.was), 'what is written is there, and nothing has changed').toBe(false);
+    keepGood(g, replyKey('herrero', 'bottle', 'pour_away'), true);
+    expect(palingLine(g), 'the line itself is seen going, in the talk').toMatchObject({ ink: 0.4, was: { ink: 1 } });
+    keepGood(g, replyKey('gilman', 'pale', 'told'), true);
+    keepGood(g, keptKey('zadok'));
+    const [first, last] = bookPage(g)!.lines;
+    expect(last).toMatchObject({ ink: 0, was: { ink: 1, struck: false } });
+    expect(last!.note).toBe('Señora Herrero and Walter Gilman had my answers. This\u00a0went\u00a0pale.');
+    expect(first!.note).toBe('Zadok Allen came through. This\u00a0went\u00a0pale.');
+    pageSeen(g);
+    expect(bookPage(g)!.lines.some((l) => l.was)).toBe(false);
+    turn(g, 'left_gilman');
+    expect(bookPage(g)!.lines[0]).toMatchObject({ struck: true, was: { struck: false } });
+  });
+
+  it('the ink goes from the end of a line, and some of it is seen to have gone however little it was', () => {
+    const words = 'I said that it was quiet now'.split(' ');
+    expect(inkOfWords(words, 1).every((x) => x === 1)).toBe(true);
+    expect(inkOfWords(words, 0).every((x) => x === 0)).toBe(true);
+    for (const left of [0.95, 0.75, 0.4, 0.1]) {
+      const ink = inkOfWords(words, left);
+      expect(ink.at(-1)).toBeLessThan(0.5);
+      for (const [i, x] of ink.entries()) if (i) expect(x, `${left}: word ${i}`).toBeLessThanOrEqual(ink[i - 1]!);
+    }
+  });
+
+  it('a colour of the page is never kept in a property the menus have registered as a number (2027-01-02: so no line had ever been seen to go pale)', () => {
+    const numbers = [...CSS.matchAll(/@property (--[\w-]+)\{syntax:'<number>'/g)].map((m) => m[1]!);
+    expect(numbers.length).toBeGreaterThan(0);
+    for (const name of numbers) expect(CSS, name).not.toMatch(new RegExp(`color:var\\(${name}[,)]`));
+  });
+
+  it('a question put back never uses up what was asked: it can still be answered well', () => {
+    const people = [...Object.entries(ASKS), ...PLACE_PEOPLE.map((p) => [p.id, p.asks] as const)];
+    const spent = people.flatMap(([who, a]) => a.questions.filter((q) => q.replies.some((r) => r.deed)).flatMap((q) => q.replies.filter((r) => /\?$/.test(r.say) && !r.asking && !r.deed && !r.good).map((r) => `${who}.${q.id}.${r.id}`)));
+    expect(spent).toEqual([]);
   });
 
   it('a deed that is put right weighs nothing from the start: what had paled it pales the line before', () => {

@@ -80,7 +80,7 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
   const reader = createBlowReader(g);
   g.events.on('Hit', (e) => {
     if (e.lingering || !has(e.target) || !WOUNDS.has(e.outcome) || e.damage <= 0) return;
-    const blow = reader.read(e.attacker, e.target, e.outcome, e.damage);
+    const blow = reader.read(e.attacker, e.target, e.outcome, e.damage, e.limb);
     if (blow) bodies.get(e.target)?.blows.push(blow);
   });
   g.events.on('BoltLanded', (e) => { // fire that lands on a body chars it where it landed (its Hit, just before, is taken back for the mark)

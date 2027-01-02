@@ -12,7 +12,9 @@ import { moveDef } from '../../systems/actions';
 import { hitCentre } from '../../systems/combat';
 import type { Entity } from '../../core/ecs';
 import { isPilot, pilotOf } from '../../systems/seats';
+import type { LimbKind } from '../../data/limbBlows';
 import { foePush, PUSH, type WeaponPush } from '../../data/impact';
+import { limbLine } from '../limbLine';
 import { drawnBlade, type Edge } from '../drawnBlade';
 
 /** The outcomes of a blow that opens a body: those that land, a shot that breaks a wind-up, and what goes through a guard it breaks. */
@@ -50,15 +52,28 @@ export function pushOf(g: Game, id: Entity): WeaponPush | undefined {
 }
 
 /** Watches shots (their Hit follows them in the same tick: one whose Hit is not read, a dodge, is no part of a later blow) and says what each landed blow was. */
-export function createBlowReader(g: Game): { read(attacker: Entity, target: Entity, outcome: string, damage: number): Blow | null } {
+export function createBlowReader(g: Game): { read(attacker: Entity, target: Entity, outcome: string, damage: number, limb?: LimbKind): Blow | null } {
   const shots = new Map<Entity, { from: V; to: V; frame: number }>();
   g.events.on('Shot', (e) => { if (e.target !== null) shots.set(e.target, { from: e.from, to: e.to, frame: g.frame }); });
-  return { read: (attacker, target, outcome, damage) => {
+  return { read: (attacker, target, outcome, damage, limb) => {
+    if (limb) return limbs(attacker, target, outcome, damage, limb);
     const blow = read(attacker, target, outcome, damage);
     if (!blow) return null;
     const arm = blow.kind === 'shot' ? 'revolver' : pushOf(g, attacker);
     return { ...blow, arm, push: arm ? PUSH[arm][blow.heavy ? 1 : 0] : foePush(g.ecs.c.body.get(attacker)?.radius ?? 0.4, blow.heavy) };
   } };
+  /** A limb's: it bruises and does not cut, but what it ends it may tear a piece from. */
+  function limbs(attacker: Entity, target: Entity, outcome: string, damage: number, limb: LimbKind): Blow | null {
+    const line = limbLine(g, attacker, target, limb);
+    const [at, tt] = [g.ecs.c.transform.get(attacker), g.ecs.c.transform.get(target)];
+    if (!line || !at || !tt) return null;
+    const [ax, , az] = unit(at.pos.x - tt.pos.x, 0, at.pos.z - tt.pos.z);
+    const heavy = limb !== 'own';
+    return {
+      kind: 'crush', points: line.points, dx: line.way.x, dy: line.way.y, dz: line.way.z, ax, az, heavy, cuts: true, kill: outcome === 'kill', weight: Math.min(1, damage / 60),
+      arm: 'limb', push: PUSH.limb[heavy ? 1 : 0], edge: { from: line.from, to: line.to, way: line.way },
+    };
+  }
   function read(attacker: Entity, target: Entity, outcome: string, damage: number): Blow | null {
     const c = g.ecs.c;
     const [at, tt, body] = [c.transform.get(attacker), c.transform.get(target), c.body.get(target)];

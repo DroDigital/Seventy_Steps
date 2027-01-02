@@ -6,7 +6,7 @@
 
 import { assetOwner } from './modelAssets';
 
-export type WeaponPush = 'cane' | 'axe' | 'razor' | 'cutlass' | 'rapier' | 'revolver';
+export type WeaponPush = 'cane' | 'axe' | 'razor' | 'cutlass' | 'rapier' | 'revolver' | 'limb';
 
 /** Newton-seconds a landed blow gives: a light one, a heavy one. (A felling axe's two kilos at some 15 m/s with the arms behind it; a .38's ten grams at 260 m/s.) */
 export const PUSH: Readonly<Record<WeaponPush, readonly [light: number, heavy: number]>> = {
@@ -16,6 +16,7 @@ export const PUSH: Readonly<Record<WeaponPush, readonly [light: number, heavy: n
   cutlass: [15, 26],
   rapier: [7, 14],
   revolver: [4, 4],
+  limb: [34, 54], // what has come out of his sleeve (docs/OUTSIDENESS.md 7.3): as thick as a wrist and three metres of it, and no weapon of his: nothing he can lift strikes so heavily
 };
 
 /** What a foe's own blow gives, by the metres it is broad (its capsule's radius): what lands on the investigator, and what breaks a cask. */
@@ -49,6 +50,7 @@ export const SEVERS: Readonly<Record<WeaponPush, readonly [light: number, heavy:
   cane: [0.055, 0.09],
   razor: [0.02, 0.03],
   revolver: [0, 0],
+  limb: [0.12, 0.2], // (it cuts nothing: it takes hold and wrenches, and what comes off comes off torn)
 };
 /** How much harder than flesh each matter is to go through: a limb of it counts for so many times its breadth. */
 export const TOUGH: Readonly<Record<Matter, number>> = { flesh: 1, hide: 1.15, wet: 0.95, bone: 1.2, chitin: 1.1, dry: 0.75, slime: 0.5 };

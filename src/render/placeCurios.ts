@@ -12,8 +12,13 @@ import type { ErrandForm } from './errandCurios';
 import { cyl, gem, jitter, rivet } from './lootKit';
 import { box, tint } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
+import { tentCloth } from './placeThings/bundle';
 import { khephnesCase } from './placeThings/case';
+import { slavesCord } from './placeThings/cord';
+import { threeFeathers } from './placeThings/feathers';
 import { capitals, edged, flat, LETTERS, wideOf, written, type Lay, type Line, type XY } from './placeThings/lettering';
+import { pinnedPaper } from './placeThings/paper';
+import { barzaisSandal } from './placeThings/sandal';
 
 /** A sheet `w` by `h` as paper lies, bent by `bend`; its left edge torn by `torn` metres. */
 function leafOf(w: number, h: number, c: Rgb, bend: (x: number, y: number) => number, torn = 0): THREE.BufferGeometry {
@@ -433,5 +438,11 @@ export const PLACE_FORMS: Readonly<Record<string, (fine: boolean) => ErrandForm>
       pose: { way: 'stand', spin: 'sway', from: 0.2, pitch: 0.86, fill: 1.0 }, size: 1.7, on: 'stone',
     };
   },
+  // (2027-01-02) And six of which each has a file of its own in placeThings/.
   khephnes_case: khephnesCase,
+  three_feathers: threeFeathers,
+  slaves_cord: slavesCord,
+  pinned_paper: pinnedPaper,
+  barzais_sandal: barzaisSandal,
+  tent_cloth: tentCloth,
 };
