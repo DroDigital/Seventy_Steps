@@ -310,8 +310,8 @@ function groupAt(plan: Plan, of: Group, place: Place | null, x: number, z: numbe
     const [px, pz] = [x + Math.sin(turn) * out, z + Math.cos(turn) * out];
     sampleSheet(plan.sheet, px, pz, s);
     const own = between(of.tall!, n === 0 ? 0.55 + 0.45 * h : 0.35 * h) * (n === 0 ? 1 : 0.86);
-    const tall = place || n > 0 || s.room < of.tall![0] * 0.45 ? own : Math.min(own, s.room); // (a glade's heart is as high as there is room for: without one the glade is a hole)
-    const fits = s.room >= tall * 0.9 && s.slope < 0.7 && clear(plan.sheet, px, pz, Math.min(0.9, tall * 0.24));
+    const tall = place || n > 0 || s.wood < of.tall![0] * 0.45 ? own : Math.min(own, s.wood); // (a glade's heart is as high as there is room for: without one the glade is a hole)
+    const fits = s.wood >= tall * 0.9 && s.slope < 0.7 && clear(plan.sheet, px, pz, Math.min(0.9, tall * 0.24));
     if (!fits && n === 0) return;
     if (fits && px >= r.x0 && px < r.x1 && pz >= r.z0 && pz < r.z1) put(of.form, px, pz, tall, h, n === 0 ? b : turn / (Math.PI * 2), n === 0 || place?.toward ? leanOf(plan.sheet.planting, place, px, pz) : turn, see);
   }

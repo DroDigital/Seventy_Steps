@@ -281,7 +281,7 @@ export function grazedIn(cx: number, cz: number): Opening[] {
     if (low && Math.abs(n.y - surface(n.x, n.z)) < 0.3) out.push({ x: n.x, z: n.z, ...low });
   }
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const h of herdsIn(cx + i, cz + j)) {
-    if (h.rule.bitten !== undefined) out.push({ x: h.x, z: h.z, r: h.rule.spread, tall: h.rule.bitten, past: 0.16 });
+    if (h.rule.bitten !== undefined) out.push({ x: h.x, z: h.z, r: h.rule.spread, tall: h.rule.bitten, past: 0.16, wood: 0.5 });
   }
   return out;
 }
