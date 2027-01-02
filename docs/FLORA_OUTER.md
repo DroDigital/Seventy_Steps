@@ -69,3 +69,25 @@ court). Palette: soot, char, ash white, dull red at the edges only. Forms: wing-
 
 **How to judge.** `node tools/plant_studio.mjs <out> ... "<x>,<z>,<yaw>"` for the land, `--alone <region> <form>` for a form, `/stands=<id>` to see a sculpt there, `--frames 6 --gap 500` for the way (in the stilled land
 one must look away: two views in one run, then the first again), and the running game (`tools/plant_shots.mjs`) at the play camera for the last word.
+
+## They are empty, and not for want of plants alone
+
+The author, 2027-01-02, of the six places with one sculpt set in each: "why do all the regions look so empty ?" Measured that day, over each whole tile: what stands on the land (stones, ruins, pillars, trees), to a hectare:
+
+| The Beyond | Cloud Summit | Pale Lattice | Piping Dark | Gate of Spheres | Court | the realms with grounds of their own (least, most) |
+|---|---|---|---|---|---|---|
+| 62 | 49 | 46 | 68 | 56 | 46 | 74 (the Mountains), 159 (Vermont); the Black Wood 121 |
+
+Half of what the others have, one thing every fourteen metres, strewn evenly and mostly low, on land that hardly rises (`data/relief.ts`: 3 to 7 m in all but the Cloud Summit). So each is filled in every category, and each by its
+own idea; whoever plants a place does this with it:
+
+- **Masses first.** The eye needs three depths: something large and near at one side, a middle ground of forms that overlap, something great behind. From any point of the road at least two masses over four metres stand within
+  forty metres, and the land between is broken: ridges, steps, pools, a ravine's lip, drifts. `data/relief.ts` and `data/regions.ts` (`biome`'s density and its table), `data/regionFeatures.ts` (circles, ruins, outcrops, landmarks).
+- **Gathered, not strewn.** More of the same pillar every ten metres is a car park. Ruins in groups that were one thing once; files, rings, heaps, a fallen avenue; then bare ground that is meant.
+- **The place's own things**, from its tale and its secrets, not the common stones again: the Beyond's pedestals of the Ancient Shapes and arches that lead nowhere; the Summit's cairns, broken cloud-ships' ribs, the giants' steps; the
+  Lattice's prisms in ranks, stones stopped as they fell, hung in the air; the Piping Dark's organ cliffs, hollow stones, flute-bones in drifts; the Spheres' globes by size in arcs, half sunk, and pools; the Court's stepped
+  rings broken by the beat, drums, pillars leaning to the middle.
+- **Growth** then, as told above, over, between and about all that.
+- **Plus what lives there**: the small lives and the air's own motes, where the place has any.
+- Fair still: roads, gates, signs, camps and arenas clear; foes seen; the great thing in the sky seen from the road. What each costs is measured.
+- Count again at the end (props to a hectare, and the same views as before): at least what the other realms have.
