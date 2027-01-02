@@ -1092,6 +1092,7 @@ islands smaller than a pixel (a hundredth or two of a man in a coat, a fifth of 
 | second skins | `wear_skins.py` | see below |
 | what is laid anew | `wear_anew.py`, `ANEW` in `wear_bodies.py`, `STUBBORN` in `wear_fit.py` | see below |
 | the file | `wear_file.py` | the container with its `sheet`; the page that stands in till the pictures are there (256 px) |
+| the shadow | `wear_cast.py` | each level's `cast`: the triangles it had before it was cut, by the points it has now. A shadow has no picture, and a body is drawn into every map a light makes: cut, all bodies together had five times the points in each map (5.1 million against 1.0, all levels) and twice the triangles, in the very same surface |
 
 **Lit marks.** The old painters laid eyes and lights where the baked page needed them, and on the generator's own picture they stood beside the real ones. A creature's `_wear.py` says, for each skin:
 `DROPPED` (balls within which no mark of the painter is laid, or `...` for the whole body), `LIT` (how far the generator's own colours are lit of themselves, a function of the colour and the

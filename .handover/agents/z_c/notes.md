@@ -22,3 +22,4 @@ Left: photographs (shoot2.log), then held7.txt, then the final call.
 - dhole in the game (g_dhole_s.png): by moon no brighter than the old and with more form: stays as light as it came. Settled.
 - lizard (g_liz.png), Leng (g_leng.png, h_man_of_leng.png), degenerate (g_mart.png, h_martense_degenerate.png) seen in the game, settled. The degenerate's brown eye: brown by moon, by lantern the eye's own light (src/data/eyeLights.ts) turns it orange: the leader's.
 - Waiting: simon_orne, nug, bokrug::1, olds of nug/bokrug/ym_bhi.
+- simon_orne seen (h_orne.png), settled.
