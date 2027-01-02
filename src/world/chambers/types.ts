@@ -4,7 +4,7 @@
  */
 
 import type { XZ } from '../../core/geom';
-import type { ChamberDef, ColumnRow, Deck, Edge, HeadForm, LadderLook, Mass, Pit, RailId, WallFeature, WayDef, WayKind } from '../../data/chambers';
+import type { ChamberDef, ColumnRow, Deck, HeadForm, LadderLook, Mass, Pit, RailId, WallFeature, WayDef, WayKind } from '../../data/chambers';
 import type { Skin } from '../../data/skins';
 import type { RoomLayout } from '../dungeonKit';
 import type { Rect } from '../worldMap';
@@ -203,6 +203,3 @@ export interface ChamberCells {
   rooms: readonly (readonly number[])[];
   ways: readonly (readonly number[])[];
 }
-
-/** An edge's rail as the author wrote it, for one side of an outline. */
-export type EdgeOf = (side: number) => Edge;

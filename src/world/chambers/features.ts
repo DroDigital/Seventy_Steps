@@ -6,7 +6,7 @@
  * niches and blind arches in the bays' middles. Whatever would stand in a way's opening, or in a hand's breadth beside it, is left out. Pure.
  */
 
-import { CHAMBER, type OnWall, type Side, type WallFeature } from '../../data/chambers';
+import type { OnWall, Side, WallFeature } from '../../data/chambers';
 import { frameIn, nearestOn, outlineOf, toWorld, wayOut, wound } from './outline';
 import { roofAt } from './surfaces';
 import type { ChamberLayout, ColumnLayout, FeatureLayout, MassLayout, WayLayout } from './types';
@@ -201,5 +201,3 @@ export function massesOf(c: ChamberLayout): MassLayout[] {
 
 /** Whether a wall's relief is met by a body: it stands out of the wall by a hand's breadth. */
 export const standsOut = (f: FeatureLayout): boolean => f.deep >= 0.12;
-
-export const LEAST_WAY = CHAMBER.way;

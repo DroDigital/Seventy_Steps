@@ -19,7 +19,7 @@ import type { LinkLayout } from '../dungeonLinks';
 import { OPPOSITE, type Rect } from '../worldMap';
 import { columnsOf, featuresOf, massesOf } from './features';
 import { boxAbout, edgesOf, ladderOf, liftOf, rimOf, surfaceOf } from './decks';
-import { boxesMeet, boxOf, frameAt, frameIn, inset, linesOf, nearestOn, outlineOf, within, without, wound, type Poly, type Region } from './outline';
+import { boxOf, frameAt, frameIn, inset, linesOf, nearestOn, outlineOf, within, without, wound, type Region } from './outline';
 import { biteInto, headFor, landings, lunetteOf, standsBy, withLunettes } from './mason';
 import { crownOf, roofOver } from './roofs';
 import { floorsIn, highest, liftStops } from './surfaces';
@@ -261,8 +261,3 @@ export function layChambers(def: DungeonDef, door: XZ, base: number): DungeonLay
     },
   };
 }
-
-/** Whether two chambers' plans come near enough for their heights to matter. */
-export const overlap = (a: ChamberLayout, b: ChamberLayout, by: number): boolean => boxesMeet(a.box, b.box, by);
-
-export const outlineIn = (c: ChamberLayout): Poly => c.outline;
