@@ -13,6 +13,8 @@ export interface StandDef {
   readonly high: number;
   /** As what the world holds it (its tread, its sound, what a blow strikes) and how much room it fills, in shares of its height: half its breadth, half its depth (none: it is round), how high. None: it yields. */
   readonly solid?: { readonly kind: PropKind; readonly w: number; readonly d?: number; readonly h: number };
+  /** Metres of it that are under the ground. */
+  readonly sunk?: number;
   /** Metres its top leans in a gust, for each metre it stands. */
   readonly sway?: number;
   /** How much of the realm's coat lies on it (data/coats.ts): what was sculpted with its own snow on it takes none. */
@@ -53,7 +55,7 @@ export const STANDS = {
   /** The Cloud Summit: what falls as Barzai fell, "into the sky". */
   sky_lobelia: { realm: 'cloud_summit', high: 2.7, sway: 0.012, solid: { kind: 'stump', w: 0.1, h: 0.95 }, coat: 0, reach: 60 },
   /** The Pale Lattice: a foot of cork grown in six-sided plates, a flower of it in all its hours at once. */
-  prism_foot: { realm: 'pale_lattice', high: 1.1, solid: { kind: 'rock', w: 0.44, h: 0.66 }, coat: 0 },
+  prism_foot: { realm: 'pale_lattice', high: 1.1, sunk: 0.14, solid: { kind: 'rock', w: 0.44, h: 0.66 }, coat: 0 },
   /** The Piping Dark: reeds that grew into flutes of themselves. */
   pipe_reeds: { realm: 'piping_dark', high: 2.1, solid: { kind: 'stump', w: 0.22, h: 0.94 }, coat: 0, reach: 60 },
   /** The Court at the Centre: "shapeless bat-things flopped and fluttered in idiot vortices that ray-streams fanned". */

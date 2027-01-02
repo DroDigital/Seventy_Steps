@@ -51,7 +51,7 @@ describe('the sculpts of the wonders', () => {
 describe('what was sculpted for the plantings', () => {
   it.each(STAND_IDS)('%s stands on its foot, as high as it is said to be', (id) => {
     const { model } = read(id);
-    const { high, sway } = standDef(id);
+    const { high, sway, sunk } = standDef(id);
     expect(model.height).toBeCloseTo(high, 2);
     const near = model.lods[0]!;
     let [low, gives] = [Infinity, 0];
@@ -59,7 +59,7 @@ describe('what was sculpted for the plantings', () => {
       low = Math.min(low, near.pos[i * 3 + 1]!);
       gives = Math.max(gives, near.bones[i * 4]!);
     }
-    expect(Math.abs(low)).toBeLessThan(0.015);
+    expect(Math.abs(low + (sunk ?? 0))).toBeLessThan(0.015);
     expect(gives > 0).toBe(!!sway); // (what the wind leans has been told where)
   });
 
@@ -84,7 +84,7 @@ describe('what was sculpted for the plantings', () => {
       if (c.kind === 'cylinder') expect(c.radius / 0.9, id).toBeLessThan(Math.max(across, along));
       else if (c.kind === 'obox') expect([c.hx / 0.9 <= across * 1.05, c.hz / 0.9 <= along * 1.05], `${id} ${across} ${along}`).toEqual([true, true]);
     }
-    expect(Object.keys(STANDS)).toHaveLength(12);
+    expect(Object.keys(STANDS)).toHaveLength(19);
   });
 });
 
