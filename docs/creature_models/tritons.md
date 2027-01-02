@@ -83,7 +83,7 @@ upright in the water). Bernini’s fountain triton has two tails; that is the al
 ## Page and paint
 
 Standard budget: 5,000 / 2,500 / 1,150 triangles, one 256 px page. The join at the hip is on the page, scales thinning
-upward over a hand’s breadth, not a belt (since 2026-12-28 they end in a line: the last section). The conch is the
+upward over a hand’s breadth, not a belt (in the generator’s own picture they ended in a line, which is mended: the last section). The conch is the
 brightest thing on him, cream with a rose lip, and takes its share of the page. Two Tripo parts: the fluke and the
 conch.
 

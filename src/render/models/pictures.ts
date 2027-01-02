@@ -45,7 +45,8 @@ export async function pictureAt(path: string, size: readonly [number, number]): 
     waiting.set(id, { url, done, failed });
     worker!.postMessage({ id, url } satisfies Asked);
   }) : openPicture(path));
-  if (image.width === size[0] && image.height === size[1]) return image;
-  image.close();
-  throw new Error(`${path} is ${image.width} x ${image.height}, not ${size.join(' x ')}`);
+  const { width, height } = image;
+  if (width === size[0] && height === size[1]) return image;
+  image.close(); // (from then on it says 0 x 0)
+  throw new Error(`${path} is ${width} x ${height}, not ${size.join(' x ')}`);
 }

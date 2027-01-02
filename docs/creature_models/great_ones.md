@@ -318,9 +318,9 @@ Heard: the wind of their cloud, their howl, and stone feet that come down as one
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`great_ones_1792` (1792 px), `great_ones_head_768` (768 px),
 `great_ones_legs_1536` (1536 px), `great_ones_mantle_1920` (1920 px), `great_ones_sash_1216` (1216 px), `great_ones_crown_384` (384 px), `great_ones_halo_320`
-(320 px)), on one sheet of 4096 × 4048: 351 texels to the metre where the baked page had 142. The few triangles that no cut could put right, 15 % of its
-surface, wear a picture sampled anew from the originals' own colours (`great_ones_laid.jpg`). Cut along the pictures' islands, its three levels have 26,625 /
-14,009 / 6,183 triangles (they had 13,510 / 6,799 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 3,079 kB (was 2,767). Put right
+(320 px)), on one sheet of 3840 × 4024: 351 texels to the metre where the baked page had 142. The few triangles that no cut could put right, 14 % of its
+surface, wear a picture sampled anew from the originals' own colours (`great_ones_laid.jpg`). Cut along the pictures' islands, its three levels have 26,685 /
+14,055 / 6,316 triangles (they had 13,510 / 6,799 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 3,091 kB (was 2,767). Put right
 on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/great_ones.py`): Her gown is "pale grey-white, going to a
 dusk violet at its hem", as the vapours are they dance in (docs/creature_models/great_ones.md): it came brown there with dust. Its border, "a faint dull
 gold", was gold before and grey behind: it is gold all round. Her arms and her breast are of the face's stone. And it was painted lit from her left and ahead:

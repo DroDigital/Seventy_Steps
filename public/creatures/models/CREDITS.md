@@ -506,7 +506,7 @@ model stands in the model's own file and in its sheet (docs/creature_models). Th
 the bodies above. "Repainted", where an entry says it, is what was done to the page it wore before. Not the generator's to the
 byte are:
 
-- **mended, on the generator's own picture** (161 of 220), only where it went against the tale or where the pieces of one body
+- **mended, on the generator's own picture** (165 of 224), only where it went against the tale or where the pieces of one body
   did not agree, by a script that turns a hue, balances a light or lays the picture's own matter over a place, never by a brush
   (`tools/creatures/mends/`, each with the words it answers to): `ancient_ones`, `ancient_ones_a2`, `ancient_ones_fold`,
   `ancient_ones_mitre2`, `ancient_ones_sceptre`, `azathoth_dome`, `azathoth_mass`, `azathoth_mouth`, `azathoth_rope`,
@@ -521,9 +521,10 @@ byte are:
   `high_priest_eldritch`, `innsmouth_hybrid`, `joseph_curwen`, `kaman`, `keziah_mason`, `kn_yan_dweller`, `lilith`,
   `lilith_horn`, `lilith_wing`, `man_of_leng`, `martense_degenerate`, `martins_beach_horror`, `medusa_gorgon`, `mi_go`,
   `moon_beast`, `mother_hydra_neck`, `mother_hydra_tendril`, `mother_hydra_torso`, `nasht`, `night_gaunt`, `nodens`,
-  `nodens_lock`, `nug`, `nyarlathotep_arm`, `nyarlathotep_crown`, `nyarlathotep_robe2`, `other_gods`, `other_gods_arm`,
-  `other_gods_paw`, `pickman`, `pshent2`, `rhan_claw`, `rhan_head`, `rhan_hide`, `rhan_limb`, `rhan_lock`, `rhan_tegoth`,
-  `serpent_man`, `serpent_man_eldritch`, `shantak`, `shoggoth`, `shoggoth_boss`, `shoggoth_boss_tentacle`, `shub_niggurath`,
+  `nodens_lock`, `nug`, `nyarlathotep_arm`, `nyarlathotep_arm_brown`, `nyarlathotep_arm_dark`, `nyarlathotep_arm_old`,
+  `nyarlathotep_arm_young`, `nyarlathotep_crown`, `nyarlathotep_robe2`, `other_gods`, `other_gods_arm`, `other_gods_paw`,
+  `pickman`, `pshent2`, `rhan_claw`, `rhan_head`, `rhan_hide`, `rhan_limb`, `rhan_lock`, `rhan_tegoth`, `serpent_man`,
+  `serpent_man_eldritch`, `shantak`, `shoggoth`, `shoggoth_boss`, `shoggoth_boss_tentacle`, `shub_niggurath`,
   `shub_niggurath_horn`, `shub_niggurath_leg`, `shub_niggurath_mouth`, `shub_niggurath_rope`, `simon_orne`, `star_spawn`,
   `star_spawn_arm`, `terrible_old_man`, `the_hound`, `the_outsider`, `thousand_young`, `tritons`, `tsathoggua_ear`,
   `umr_body_a4`, `umr_fold_p1`, `umr_sphere_p1`, `venusian_man_lizard`, `wamp`, `wamp_leg`, `whisperer`, `wilbur_whateley`,

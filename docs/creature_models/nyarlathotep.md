@@ -271,10 +271,7 @@ generator's own picture, at its full size and no further than this (`tools/creat
 dry light grey, and in the game stood as white as the Pharaoh's own. Soaked, a cloth's folds are black and its ridges glint: the two are drawn apart about a
 darker middle, the highest lights left where they were; and it is the darkest where it drags. “crowned with a golden pshent that glowed with inherent light”
 (The Dream-Quest of Unknown Kadath). It was made as the painted reliefs have it, the crown of the north red, faded to rose behind, and that of the south
-white: all of it is gold, as the band already was. White is lighter than gold can be. Swart to the finger ends: his face is a warm brown, and the arm had come
-redder, with a cold rose sheen down it that by the moon was a white man's skin. It has the face's brown, and its sheen the same brown in the light. The last
-form's hands are “dark, all of the one brown skin” (its sheet), so each is darker than the Pharaoh's own (by the lantern his would be rose on a thing so
-near), and no two that are side by side of one shade: brown, darker, lighter, and an old man's, dull and spotted.
+white: all of it is gold, as the band already was. White is lighter than gold can be.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

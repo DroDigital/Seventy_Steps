@@ -76,7 +76,7 @@ ANEW = {
     'mother_hydra': ('mother_hydra_tendril',),
     'nodens': ('nodens_lock',),
     'nug': ('nug_eyestalk', 'nug_tentacle'),
-    'nyarlathotep_eldritch': ('nyarlathotep_arm',),
+    'nyarlathotep_eldritch': ('nyarlathotep_arm_brown', 'nyarlathotep_arm_dark', 'nyarlathotep_arm_old', 'nyarlathotep_arm_young'),  # (the ten hands' four shades)
     'other_gods': ('other_gods_arm', 'other_gods_paw'),
     'rhan_tegoth': ('rhan_claw', 'rhan_limb', 'rhan_lock', 'rhan_tuft'),
     'shoggoth_boss': ('shoggoth_boss_tentacle',),

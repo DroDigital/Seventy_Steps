@@ -26,5 +26,4 @@ def laid(mod, sk):
     for shell, source in zip(shells, sources):
         if source.sheet == ARM:
             source.sheet = _shade(shell)
-    wear_bodies.ANEW[mod.ID] = tuple(sorted({s.sheet for s in sources if s.sheet.startswith(ARM)}))  # (every shade of it is laid out anew, as the arm is)
     return wear_bodies.Body(sources, mod.HEIGHT, apart=True)
