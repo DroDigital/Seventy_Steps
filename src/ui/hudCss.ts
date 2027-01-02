@@ -350,6 +350,7 @@ const STILL = still(`
 & .slot,& .slot[data-on]{transition:opacity .24s}
 & .card,& .card[data-on]{transform:none;transition:opacity .45s}
 & .track .rule{transition:none}
+& .gauge[data-goes='1']{transition:opacity .24s ease var(--dry,0ms),height 0s calc(var(--dry,0ms) + .24s),margin 0s calc(var(--dry,0ms) + .24s)}
 & .asks svg{animation:none}`);
 
 /** Puts the sheet on the page, once. */

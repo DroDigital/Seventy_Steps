@@ -57,7 +57,7 @@ export const FR_WARES: StoryTable = {
   },
   rime: {
     "Rime Oil": "Huile de givre",
-    "The brine of a cooling engine, thickened, out of a house in New York whose lodger has no more need of it. A blade wet with it ({coat}) chills to the bone: what freezes is slow, and takes every blow the worse. {nextCoat} chooses among the oils.": "La saumure d'une machine frigorifique, épaissie, venue d'une maison de New York dont le locataire n'a plus besoin. Une lame qui en est mouillée ({coat}) glace jusqu'à l'os : ce qui gèle est lent, et souffre davantage de chaque coup. {nextCoat} choisit parmi les huiles.",
+    "The brine of a cooling engine, thickened, out of a house in New York whose lodger has no more need of it. A blade wet with it ({coat}) chills to the bone: what freezes is slow, and takes every blow the worse. {nextCoat} chooses among the oils.": "La saumure d'une machine frigorifique, épaissie, venue d'une maison de New York dont le locataire n'en a plus besoin. Une lame qui en est mouillée ({coat}) glace jusqu'à l'os : ce qui gèle est lent, et souffre davantage de chaque coup. {nextCoat} choisit parmi les huiles.",
   },
   moontree: {
     "Moon-Tree Oil": "Huile d'arbre-lune",

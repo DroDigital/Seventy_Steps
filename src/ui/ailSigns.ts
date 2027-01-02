@@ -180,7 +180,7 @@ export function createGauge(parent: HTMLElement, { sign, colour, name, named = f
     },
     takes() {
       pop(medal);
-      run.animate?.(FLASH, { duration: 520, easing: 'ease-out' });
+      if (!reducedMotion()) run.animate?.(FLASH, { duration: 520, easing: 'ease-out' });
       if (!named) said = words.animate?.(NAMED, { duration: NAME_MS, easing: 'linear' });
     },
     leaves() { // (the name goes first: what runs out of the gauge has hold of nobody any more)

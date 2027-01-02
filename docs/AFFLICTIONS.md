@@ -205,7 +205,7 @@ One sheet for everything that lives, `src/data/affinities.ts`, with the words of
 
 Five, one for each affliction, rubbed along the blade with a cloth. For a minute every blow of the weapon fills its affliction's gauge by nine tenths of the frames the blow takes before the next
 may follow (`COATING.load`): about 20 for the sword-cane's light blow and twice that for its heavy one, less a blow and more often for a razor, more and seldom for an axe, so that all load alike in
-the same time. A critical strike carries it half as deep again. An ordinary enemy is taken on the fourth light blow or so, and each time it has been, its gauge is longer (section 2). What the
+the same time. A critical strike carries it half as deep again. An ordinary enemy is taken at about the fifth light blow of the cane or the cutlass (the axe's fourth, the razor's eighth), sooner if it is frail to it, and each time it has been, its gauge is longer (section 2). What the
 bare edge opens by itself comes on top, and goes into the same gauge as Leech Oil does.
 
 | | What it is | From |
@@ -217,7 +217,7 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
 | **Moon-Tree Oil** | pressed from the haunted tree whose sap the zoogs ferment | *The Dream-Quest of Unknown Kadath* |
 
 - They are chosen as the lantern's are, with one key for the next one carried and another to lay it on: `H` for the next, `N` to apply; on a pad, holding down on the cross for the next and holding
-  left to apply, beside the lantern's up and right (`PAD_HELD` in `core/bindings.ts`).
+  left to apply, beside the lantern's up and right (`PAD_HELD` in `core/input.ts`).
 - Nothing of it stands on the HUD (the author's word on the lantern's: "it clutters the clean look"). What is chosen, and why a press did nothing, is said once as a notice (`src/ui/coatWords.ts`);
   what is on the blade, and how much is left of it, is seen on the blade.
 - Applying takes a second and a sixth, walking slowly; a blow that lands before the cloth has run the blade keeps the oil. A second oil wipes the first off. Changing weapons leaves the oil
@@ -232,16 +232,17 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
 **In play** (`src/data/grips.ts`, `src/systems/grapple.ts`). A grab that lands no longer strikes and lets go. It takes him:
 
 1. **Caught.** Over eight frames he is drawn to where the grabber holds him (its own place for each blow) and turned as it holds him. The first hurt lands at once.
-2. **Held.** The rest of the blow's damage comes in two or three hurts as it worries, throttles, crushes or feeds, each seen coming in its body. Every press of light, heavy, roll, guard or
+2. **Held.** The rest of the blow's damage comes in two more hurts as it worries, throttles, crushes or feeds, each seen coming in its body. Every press of light, heavy, roll, guard or
    parry is a wrench at the grip; holding roll wrenches by itself, more slowly, for whoever cannot hammer buttons. A lesser enemy's grip breaks after eight, a greater one's eleven, a
    boss's twelve. The buttons, and how far the grip is worked loose, stand in the middle column while it lasts (`src/ui/holdSign.ts`). Nobody else's blow lands on him while he is held.
 3. **Out.** Torn free, he drives off it and it reels back from him, open to a blow (a boss only recovers). Let go at the end, he is flung, dropped or spat out as the blow has it, clear of the body that held him
    (from under one that had him pinned he is flung free first), and rises from the ground facing it. From either, nothing touches him until he stands and may act.
 - In all, a grab held to its end costs a quarter more than it did, and one torn free at once costs little more than half. A boss's costs two fifths more held to its end, and most of that in
   its first second and a half: while it has him it strikes nobody, so a gentle grip was a rest for whoever never dodges, and he won one fight in six by it (2027-01-02). It bites harder now and is
-  sooner over; whoever wrenches free at once pays as much as the blow cost before there were holds.
+  sooner over; whoever wrenches free at once pays about three fifths of what the blow cost before there were holds, and whoever is still held after a second and a half, a little more than all of it.
+- A hold ends by itself, with nobody hurt by it, when the two are carried apart: by a journey from stone to stone, a gate, or a companion set down beside the host (`HOLD.parts`). Whoever has his hands full strikes and takes nobody else.
 - **A grab is rare, and never comes one upon another** (2027-01-02, the author: "Make sure the grabs don't happen frequently, because it will be frustrating especially in larger groups when every enemy does their grab once after
-  another..."; `src/systems/grabTurns.ts`, `GRASP`). Whoever has tried one waits 24 to 38 seconds before the next (a horror 18 to 28), and after one that held, 50 to 75 (34 to 50). All who fight him share one clock, and it runs
+  another..."; `src/systems/grabTurns.ts`, `GRASP`). Once anyone has tried one, nobody tries another for 24 to 38 seconds (after a horror's, 18 to 28); after one that held, for 50 to 75 (34 to 50). The clock is his, and a grab is never the first blow of a fight. It runs
   the longer the more they are: by a third for each beyond the first, to 2.2 times at the most. Whose turn it is not chooses another of its blows, and nobody stands waiting. In two minutes of fight without end, against a player
   who is learning:
 

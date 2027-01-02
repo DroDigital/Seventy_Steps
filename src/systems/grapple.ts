@@ -86,7 +86,10 @@ export function letGo(g: Game, p: Pilot, how: HoldOut): void {
   const [aa, ta] = [actor.get(h.by), actor.get(p.id)!];
   p.held = null;
   hadHold(g, p, h.by);
-  if (aa) aa.worry = undefined; // (its blow runs on to its end from where it is)
+  if (aa) {
+    aa.worry = undefined; // (its blow runs on to its end from where it is, and lands on nobody else by the way)
+    for (const other of g.coop ? [g.coop.host, g.coop.seat] : []) aa.hits.add(other.id);
+  }
   if (ta.move !== 'held') return; // struck dead in it, or already set down elsewhere
   const lifted = h.pose.lift > 0.25;
   const lay = h.pose.style === 'pinned';
@@ -209,12 +212,12 @@ function step(g: Game, p: Pilot): void {
     return letGo(g, p, 'freed');
   }
   if (!aa || isAbsent(g, h.by) || aa.move !== h.move || (health.get(h.by)?.hp ?? 0) <= 0) return letGo(g, p, 'freed');
+  const between = (): number => distXZ(g.ecs.c.transform.get(h.by)!.pos, g.ecs.c.transform.get(p.id)!.pos);
+  if (between() - h.gap > HOLD.parts) return letGo(g, p, 'freed'); // (a journey, a gate, or the companion set down beside the host: nothing reaches so far)
   if (ta.frozen || aa.frozen) {
     if (aa.worry) aa.worry.was = aa.worry.now;
     return;
   }
-  const between = (): number => distXZ(g.ecs.c.transform.get(h.by)!.pos, g.ecs.c.transform.get(p.id)!.pos);
-  if (between() - h.gap > HOLD.parts) return letGo(g, p, 'freed'); // (a journey, a gate, or the companion set down beside the host: nothing reaches so far)
   const { wrenches, hurts, over } = HOLD.rank[h.rank];
   h.pose.t++;
   h.pose.hurt++;

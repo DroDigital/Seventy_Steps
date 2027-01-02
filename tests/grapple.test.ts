@@ -231,12 +231,15 @@ describe('the hold', () => {
       const { transform } = s.g.ecs.c;
       const mate = s.g.coop!.seat;
       const hurts: string[] = [];
-      s.g.events.on('Hit', (e) => void (e.target === mate.id && e.attacker === s.by && hurts.push(e.outcome)));
-      for (let t = 0; t < 400 && s.g.player.held; t++) {
+      s.g.events.on('Hit', (e) => void (e.target === mate.id && e.attacker === s.by && hurts.push(`${e.outcome} at step ${now}`)));
+      let now = 0;
+      const over = (): boolean => s.g.ecs.c.actor.get(s.by)!.move !== grab;
+      for (let t = 0; t < 400 && (s.g.player.held || !over()); t++) {
         const at = transform.get(s.me)!.pos;
         const tr = transform.get(mate.id)!;
         tr.pos = { x: at.x + 0.7, y: at.y, z: at.z };
         tr.prev = { ...tr.pos };
+        now = t;
         stepGame(s.g, emptyInput());
         expect(mate.held && mate.held.by === s.by && !!s.g.player.held, `${grab}, step ${t}`).toBeFalsy();
       }
@@ -248,11 +251,11 @@ describe('the hold', () => {
     const s = caught(LESSER);
     const { transform } = s.g.ecs.c;
     const from = { ...transform.get(s.by)!.pos };
-    teleport(s.g, { x: from.x + 300, z: from.z, yaw: 0 });
+    teleport(s.g, { x: from.x + 12, z: from.z, yaw: 0 });
     stepGame(s.g, emptyInput());
     expect(s.g.player.held).toBeNull();
     for (let i = 0; i < 90; i++) stepGame(s.g, emptyInput());
-    expect(transform.get(s.me)!.pos.x - from.x).toBeGreaterThan(295);
+    expect(transform.get(s.me)!.pos.x - from.x).toBeGreaterThan(11);
     expect(s.g.ecs.c.actor.get(s.me)!.move).toBeNull();
   });
 

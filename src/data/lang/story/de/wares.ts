@@ -61,7 +61,7 @@ export const DE_WARES: StoryTable = {
   },
   moontree: {
     "Moon-Tree Oil": "Mondbaumöl",
-    "Pressed from the haunted tree whose sap the zoogs ferment. A blade wet with it ({coat}) turns the mind of what it strikes, which stands reeling, open to you. {nextCoat} chooses among the oils.": "Gepresst aus dem Spukbaum, dessen Saft die Zoogs vergären. Eine Klinge, die davon nass ist ({coat}), verdreht dem, was sie trifft, den Verstand; es steht taumelnd da, offen für Euch. {nextCoat} wählt unter den Ölen.",
+    "Pressed from the haunted tree whose sap the zoogs ferment. A blade wet with it ({coat}) turns the mind of what it strikes, which stands reeling, open to you. {nextCoat} chooses among the oils.": "Gepresst aus dem Spukbaum, dessen Saft die Zoogs vergären. Eine Klinge, die davon nass ist ({coat}), verdreht dem, was sie trifft, den Verstand; es steht taumelnd da, offen für euch. {nextCoat} wählt unter den Ölen.",
   },
   rounds: {
     "Box of cartridges": "Schachtel Patronen",

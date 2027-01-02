@@ -227,7 +227,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
       const said = !!opts.said?.(); // (the line of the dark stands over the prompt, where a notice would: nothing lies on anything)
       whispers.update(now, !open && !said && !g.player.held);
       notices.update(now, unseen || said, !dying && !cardsHeld() && !said);
-      const held = !open && !screenHeld && !dying && hold.update();
+      const held = hold.update(!open && !screenHeld && !dying);
       promptLine.show(open || held ? null : prompts.pick(now, true));
       bosses.update(now, !open && !screenHeld);
 

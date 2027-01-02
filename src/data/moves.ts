@@ -188,7 +188,7 @@ export interface MoveDef {
   sanity?: SanityDef;
   item?: number; // the frame a consumable takes effect
   raps?: readonly number[]; // the frames knuckles meet a door on (`knock`)
-  use?: 'laudanum' | 'reagent' | 'rounds' | 'coat' | 'lantern' | 'hood'; // which consumable (default Laudanum); rounds: the revolver's cylinder is loaded; coat (2026-12-29): a weapon oil laid along the blade (weaponOils.ts); lantern, hood: an oil goes into the lantern, or its hood over the flame (lantern.ts)
+  use?: 'laudanum' | 'reagent' | 'rounds' | 'coat' | 'lantern' | 'hood'; // which consumable (default Laudanum); rounds: the revolver's cylinder is loaded; coat (2026-12-29): a weapon oil laid along the blade (bladeOils.ts); lantern, hood: an oil goes into the lantern, or its hood over the flame (lantern.ts)
   anim?: SwingAnim; // how the weapon arm moves (poses.ts); by default it follows the hit arc
   hold?: boolean; // stays on its last frame until the game ends it (death)
   marks?: MarksDef;

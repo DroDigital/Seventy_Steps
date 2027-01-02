@@ -31,7 +31,7 @@ and whatever died of a trap or a fall, by the rule that already decides Echoes (
 | Laudanum | one more draught |
 | Flask of lamp oil | one more to throw |
 | Muriate of copper, verdigris, permanganate of potash | one paper of the salt for the oil |
-| Leech oil, aconite oil, phosphorus oil, refrigerant brine, moon-tree oil | one bottle of a weapon oil (2026-12-29, docs/AFFLICTIONS.md §4), 5 of each at most |
+| Leech Oil, Oil of Aconite, Phosphorus Oil, Rime Oil, Moon-Tree Oil | one bottle of a weapon oil (2026-12-29, docs/AFFLICTIONS.md §4), 5 of each at most |
 | Oil for the lantern: olibanum, petrol, sanctuary, Kingsport's river, Ibn Ghazi's, Dothur's (2026-12-28) | one flask, by whose tale it is: docs/LANTERN.md |
 | Loose cartridges | 2 to 3 from a lesser foe, 3 to 5 from a greater |
 | Strange gold | Echoes, about what the foe itself paid again; half that when it comes only because the pockets were full |

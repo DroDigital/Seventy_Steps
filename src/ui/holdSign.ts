@@ -18,7 +18,7 @@ const BEAT = 230; // milliseconds from one key's push to the next one's
 
 export interface HoldSign {
   /** True while it is up. */
-  update(): boolean;
+  update(seen: boolean): boolean;
 }
 
 export function createHoldSign(g: Game, column: CentreColumn): HoldSign {
@@ -44,10 +44,10 @@ export function createHoldSign(g: Game, column: CentreColumn): HoldSign {
     root.animate?.([{ transform: 'none' }, { transform: `translateX(${4 * by}px) rotate(${0.6 * by}deg)`, offset: 0.3 }, { transform: 'none' }], { duration: 130, easing: 'ease-out' });
   });
   return {
-    update() {
+    update(seen) {
       const hold = g.player.held;
-      slot.show(!!hold);
-      if (!hold) {
+      slot.show(seen && !!hold);
+      if (!seen || !hold) {
         shown = 0;
         return false;
       }
