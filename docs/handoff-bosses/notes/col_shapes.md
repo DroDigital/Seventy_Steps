@@ -55,3 +55,4 @@ CHANGELOG: "You can no longer walk into a Great One's gown, through Lilith's or 
 - audit green (54), committed with docs. Open: ts1/ts2 logs, bands w0/w1 + cost text in docs, pictures looked at
 - bossSolid red: tsathoggua 'eases him out' .044>.041: body giving room against a wall counted as coming at him; mended in solid.ts giveRoom (near parts shifted with it)
 - correction: the jolt was the TEST's: mind deleted, mover still walked at 1.8 m/s; test now zeroes it; solid.ts untouched. green (ts3.log), committed
+- bossPlace test adapted (reads capsulesOf), committed; ts4 others green but squeeze star-spawn timeout 30 s under load: rerun ts6
