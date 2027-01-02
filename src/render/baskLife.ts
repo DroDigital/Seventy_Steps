@@ -1,5 +1,5 @@
 /**
- * How a lizard lives on its stone (2027-01-02; render/warmStones.ts, docs/FAUNA_REALMS.md): it lies to the warmth, and now and then does its push-ups at the others, or cocks its head. At whoever comes it
+ * How a lizard lives on its stone (2027-01-01; render/warmStones.ts, docs/FAUNA_REALMS.md): it lies to the warmth, and now and then does its push-ups at the others, or cocks its head. At whoever comes it
  * lifts itself on its hands and looks; nearer, and it is over the edge and in a crack before one has well seen it. When it has been quiet its head comes up again where it went. Presentation only. Pure:
  * no Three.js.
  */

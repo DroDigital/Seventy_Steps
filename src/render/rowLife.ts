@@ -1,5 +1,5 @@
 /**
- * How the gardens' grazers live (2027-01-02; data/herds.ts, world/bedRows.ts, docs/FAUNA_REALMS.md): a row of them lies along the edge of a bed and combs it, and now and then they draw on by a hand's breadth,
+ * How the gardens' grazers live (2027-01-01; data/herds.ts, world/bedRows.ts, docs/FAUNA_REALMS.md): a row of them lies along the edge of a bed and combs it, and now and then they draw on by a hand's breadth,
  * from the one end of the row to the other, all the one way for a while and then back again, and never turn. They have no eyes: what they feel is light. Whichever it falls on first shuts, and then the next
  * to it, and so along the row; and when it has been dark for a while they open again, last of all the one it fell on. Presentation only. Pure: no Three.js.
  */

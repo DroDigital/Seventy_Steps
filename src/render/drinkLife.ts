@@ -1,5 +1,5 @@
 /**
- * How one lives that comes out of a wood to drink (2027-01-02; data/drinkers.ts, world/drinkPlaces.ts, docs/FAUNA_REALMS.md): the buopoth of the Dreamlands. It comes down its
+ * How one lives that comes out of a wood to drink (2027-01-01; data/drinkers.ts, world/drinkPlaces.ts, docs/FAUNA_REALMS.md): the buopoth of the Dreamlands. It comes down its
  * own way, slowly, and stands a while at the last of the trees; it looks about over the water for a long time; it goes down on its knees, the one and then the other, and
  * drinks; it gets up and shakes the water off. Then it goes home. Her young one comes behind her, does all she does a little after her, and is beside her at the
  * water. Whoever comes near has been seen: it stands and looks, as if it were a boulder, and when that does not help it goes back the way it came in haste, all its

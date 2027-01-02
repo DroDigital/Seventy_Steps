@@ -1,5 +1,5 @@
 /**
- * A shoal driven up off Innsmouth (2027-01-02; data/waterLives.ts SHOAL; The Shadow over Innsmouth: "the fish are always thick off Innsmouth Harbour"). The sea boils in one place, no wind on it,
+ * A shoal driven up off Innsmouth (2027-01-01; data/waterLives.ts SHOAL; The Shadow over Innsmouth: "the fish are always thick off Innsmouth Harbour"). The sea boils in one place, no wind on it,
  * and it goes along; out of it they come clear, turning over, silver where the moon is, and go in again with a splash. What drives them is not seen. Render only.
  */
 
@@ -17,6 +17,7 @@ import { sampleClip } from '../models/modelPose';
 import { SEA } from '../sea';
 import type { SplashFx } from '../splashFx';
 import { worldUniforms } from '../worldMaterial';
+import { FLECK, type Flecks } from './flecks';
 import type { Wonder } from './wonder';
 
 interface Leap { at: number; from: V3; vx: number; vz: number; up: number; turns: number; size: number; takes: number; body: LentBody; out: boolean }
@@ -33,7 +34,7 @@ const wet = (x: number, z: number): boolean => {
   return !bed || (!bed.face && bed.y < WORLD.seaLevel - S.deep);
 };
 
-export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | 'seethe'>, audio: Pick<GameAudio, 'beast'>): Wonder {
+export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | 'seethe'>, flecks: Pick<Flecks, 'put'>, audio: Pick<GameAudio, 'beast'>): Wonder {
   /** Their body, once it is read: made with the world, so that nothing is built as they are first seen. */
   const made = (): LentKind | undefined => {
     const model = lifeModel('fish');
@@ -83,10 +84,14 @@ export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | '
       l.from.y = level(l.from.x, l.from.z);
       water.plop(l.from, 0.16 * l.size);
     }
+    const [x, y, z] = [l.from.x + l.vx * s, l.from.y + l.up * s - 0.5 * GRAVITY * s * s, l.from.z + l.vz * s];
+    const over = l.turns * TAU * through * (0.4 + 0.6 * through);
+    const flash = Math.max(0, Math.cos(over * 2 + l.at * 7)) ** 6; // (either side of it as it comes round)
+    if (flash > 0.05 && y > l.from.y + 0.08) flecks.put(FLECK.pip, x, y, z, S.glint.half * l.size, S.glint.rgb, S.glint.strong * flash, l.at % 1);
     const clip = k.model.clips.get('leap')!;
     sampleClip(clip, Math.min(clip.frames, through * clip.frames), k.pose);
-    leanPose(k.pose, Math.atan2(l.up - GRAVITY * s, Math.hypot(l.vx, l.vz)) * 0.92, l.turns * TAU * through * (0.4 + 0.6 * through));
-    k.put(l.body, { x: l.from.x + l.vx * s, y: l.from.y + l.up * s - 0.5 * GRAVITY * s * s, z: l.from.z + l.vz * s, yaw: Math.atan2(l.vx, l.vz), scale: l.size }, 1, dt, time);
+    leanPose(k.pose, Math.atan2(l.up - GRAVITY * s, Math.hypot(l.vx, l.vz)) * 0.92, over);
+    k.put(l.body, { x, y, z, yaw: Math.atan2(l.vx, l.vz), scale: l.size }, 1, dt, time);
   };
 
   return {

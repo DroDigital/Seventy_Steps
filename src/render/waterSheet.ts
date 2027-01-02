@@ -19,6 +19,9 @@ export interface SheetLook {
   open?: boolean; // under the sky (true): the moon and the rain reach it
   cover?: number; // the most it hides of what lies under it (1)
   murk?: number; // how quickly it hides its bed, by the metre (SHEET.murk)
+  /** Black water that bodies go into (data/marsh.ts). A body's mark in the picture's alpha (0.75), laid under a sheet that hides most of it, came out as a wet floor's (0.9 to 1), and the post pass mirrored the
+   * sky in it: a seal under the ice was a pale shape, and so were his own shins in a marsh. Here the mark is kept until the water hides it whole. */
+  keeps?: boolean;
 }
 
 export function createSheetMaterial(o: SheetLook = {}): THREE.ShaderMaterial {
@@ -37,6 +40,7 @@ export function createSheetMaterial(o: SheetLook = {}): THREE.ShaderMaterial {
       uOpen: { value: o.open === false ? 0 : 1 },
       uMurk: { value: o.murk ?? SHEET.murk },
       uCover: { value: cover },
+      uWhole: { value: o.keeps ? 1 : 0 },
     },
     vertexShader: SHEET_VERT,
     fragmentShader: SHEET_FRAG,
@@ -50,6 +54,7 @@ export function createSheetMaterial(o: SheetLook = {}): THREE.ShaderMaterial {
     blendDst: THREE.OneMinusSrcAlphaFactor,
     blendSrcAlpha: THREE.OneFactor,
     blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    blendEquationAlpha: o.keeps ? THREE.MaxEquation : THREE.AddEquation,
   });
 }
 

@@ -1,5 +1,5 @@
 /**
- * 2027-01-02: the lizards of Pnakotus (render/warmStones.ts, render/baskLife.ts; docs/FAUNA_REALMS.md): they lie on the stones as they are drawn, on the faces that look to the light, in rows and all the one way;
+ * 2027-01-01: the lizards of Pnakotus (render/warmStones.ts, render/baskLife.ts; docs/FAUNA_REALMS.md): they lie on the stones as they are drawn, on the faces that look to the light, in rows and all the one way;
  * whoever comes is looked at, and nearer they are over the edge and gone in the blink of an eye; and they come up again where they went when it has been quiet.
  */
 

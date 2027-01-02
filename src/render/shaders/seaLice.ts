@@ -1,5 +1,5 @@
 /**
- * A sea-louse (2027-01-02; render/wonders/seaLice.ts): a pale thing of seven plates on many short legs, and the lantern standing in its wet back as in a bead. Its legs go as it goes.
+ * A sea-louse (2027-01-01; render/wonders/seaLice.ts): a pale thing of seven plates on many short legs, and the lantern standing in its wet back as in a bead. Its legs go as it goes.
  * Down a crack it is gone into the slab. Render only.
  */
 

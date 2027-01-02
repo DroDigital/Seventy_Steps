@@ -1,5 +1,5 @@
 /**
- * A lit line under the water (2027-01-02; render/wonders/lakeFish.ts): at its head the one that draws it, a long small shape with its light along its side; behind it what the water keeps of it, that
+ * A lit line under the water (2027-01-01; render/wonders/lakeFish.ts): at its head the one that draws it, a long small shape with its light along its side; behind it what the water keeps of it, that
  * frays and goes out. The small waves over it bend it and break it. Render only.
  */
 
@@ -44,7 +44,7 @@ void main() {
   float row = fish * (0.45 + 0.75 * smoothstep(0.3, 0.0, abs(abs(side) - half_ * 0.55))); // (its lights are along its sides)
   float gone = clamp((back - uLong.x * 0.7) / (uLong.y - uLong.x * 0.7), 0.0, 1.0);
   float line = exp(-side * side * (5.0 - 3.2 * gone)) * (1.0 - gone) * (1.0 - gone) * step(uLong.x * 0.5, back) * (0.35 + 0.65 * broken);
-  float a = (row + 0.55 * line + 0.10 * exp(-side * side * 2.0) * (1.0 - gone)) * vLine.w * smoothstep(1.0, 0.72, abs(vLine.y)) * (1.0 - 0.7 * vFog);
+  float a = (row + 0.72 * line + 0.13 * exp(-side * side * 2.0) * (1.0 - gone)) * vLine.w * smoothstep(1.0, 0.72, abs(vLine.y)) * (1.0 - 0.7 * vFog);
   if (a < 0.01) discard;
   gl_FragColor = vec4(keepWhole(vec3(0.0), vTint * a, 0.0), 1.0);
 }

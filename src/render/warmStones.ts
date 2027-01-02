@@ -1,5 +1,5 @@
 /**
- * Where the lizards of the desert lie (2027-01-02; docs/FAUNA_REALMS.md): on the faces of a fallen block that look to the light, as it is drawn (render/perches.ts), one beside another and all the one
+ * Where the lizards of the desert lie (2027-01-01; docs/FAUNA_REALMS.md): on the faces of a fallen block that look to the light, as it is drawn (render/perches.ts), one beside another and all the one
  * way, broadside to the warmth; and the ways each has from there, over the stone's top and down behind its edge, where it is in a crack in the blink of an eye.
  */
 
@@ -76,18 +76,19 @@ export function warmPlace(n: Nest, region: string | undefined, taken: readonly N
   const p = n.on!;
   const d = drawnOf(p, region);
   const ground = surface(p.x, p.z);
+  const room = BASK.apart[0] * (1.05 + BASK.looser * ((n.seed % 89) / 89)); // (they lie as they came, and not ruled off)
   let [best, most]: [Face | null, number] = [null, -Infinity];
   for (const f of facesOf(p, d)) {
     const beside = taken.reduce((m, o) => Math.min(m, besideOne(o, f, taken[0]!.yaw!)), Infinity);
     if (beside < BASK.apart[0]) continue;
     const long = Math.hypot(f.dx, 1, f.dz);
     const warm = (light.y - f.dx * light.x - f.dz * light.z) / long;
-    const worth = warm * 2 + (taken.length ? -Math.abs(beside - BASK.apart[0] * 1.15) * 1.6 : 0) + (f.y - ground) * 0.12;
+    const worth = warm * 2 + (taken.length ? -Math.abs(beside - room) * 1.6 : 0) + (f.y - ground) * 0.12;
     if (worth > most) [best, most] = [f, worth];
   }
   if (!best || (taken.length && taken.every((o) => Math.hypot(o.x - best!.x, o.z - best!.z) > BASK.apart[1]))) return null;
   const broad = Math.atan2(light.x, light.z) + Math.PI / 2;
-  const yaw = (taken[0]?.yaw ?? broad + (p.seed & 1 ? Math.PI : 0)) + (((n.seed % 101) / 101) - 0.5) * BASK.askew * (taken.length ? 1 : 0.3);
+  const yaw = (taken[0]?.yaw ?? broad + (p.seed & 1 ? Math.PI : 0)) + (((n.seed % 101) / 101) - 0.5) * BASK.askew * (taken.length ? 1 : 0.3) + (taken.length && n.seed % 7 === 0 ? Math.PI : 0); // (one in some the other way about)
   const ways = Array.from({ length: BASK.ways }, (_, k) => wayFrom(d, best!, (k / BASK.ways) * Math.PI * 2)).filter((w) => w.length > 0);
   return ways.length ? { ...n, x: best.x, y: best.y, z: best.z, yaw, rises: { x: best.dx, z: best.dz }, ways } : null;
 }

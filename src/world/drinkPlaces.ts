@@ -1,5 +1,5 @@
 /**
- * Where the beasts drink that come out of a wood to it (2027-01-02; data/drinkers.ts, docs/FAUNA_REALMS.md): for a pool of the land's own (world/marsh.ts) a piece of its shore
+ * Where the beasts drink that come out of a wood to it (2027-01-01; data/drinkers.ts, docs/FAUNA_REALMS.md): for a pool of the land's own (world/marsh.ts) a piece of its shore
  * where a great beast can go down on its knees and have its lip at the water, a place among the trees near by where it is at home, and a way between them that it can go
  * without passing through anything. The same every time. What grows on the way is trodden down (`troddenJob`). Pure: no Three.js.
  */

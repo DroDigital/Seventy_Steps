@@ -1,5 +1,5 @@
 /**
- * How the sea-lice live (2027-01-02; data/seaLice.ts). In the dark they sit in heaps about the slabs and go a hand's breadth now and then. Where the light comes they run from it like
+ * How the sea-lice live (2027-01-01; data/seaLice.ts). In the dark they sit in heaps about the slabs and go a hand's breadth now and then. Where the light comes they run from it like
  * spilled beads, in starts, every one its own way, and are down the cracks or sit where the dark begins; when it has gone they come up again one by one. Pure: no Three.js.
  */
 

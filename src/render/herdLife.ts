@@ -97,7 +97,7 @@ export function scare(c: Company, from: XZ, time: number): boolean {
     l.t = -(l === first ? 0.06 : 0.12 + Math.hypot(l.x - first.x, l.z - first.z) * (l.def.spreads ?? H.spreads) + l.rng() * 0.28);
     l.t -= l.def.slow ?? 0;
     l.to = l.def.goes === 'dives' ? c.herd.water : null;
-    [l.act, l.down, l.start, l.goes] = [undefined, undefined, 0, false];
+    [l.act, l.down, l.start, l.goes] = [l.def.dares ? l.act : undefined, undefined, 0, false]; // (one that stands up to them stands so till it goes)
     if (l.def.goes === 'flies') {
       const turn = best + (l.rng() - 0.5) * 0.7;
       [l.vx, l.vz, l.vy] = [Math.sin(turn) * l.def.speed, Math.cos(turn) * l.def.speed, l.def.climb ? l.def.climb[0] * (0.8 + 0.4 * l.rng()) : 1.5 + l.rng() * 1.2];
@@ -208,6 +208,7 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
   }
   if (l.mode === 'flee') {
     if (l.t < 0 && def.goes === 'digs') return false;
+    if (l.act === 'alert') l.act = undefined;
     if (l.t < 0) return steer(l, l.to ? Math.atan2(l.to.x - l.x, l.to.z - l.z) : c.way, def.slow ? (def.turns ?? 9) : 9, dt), false;
     if (def.leap && l.to) {
       if (!leaps(l, c, dt, def.leap)) return false;

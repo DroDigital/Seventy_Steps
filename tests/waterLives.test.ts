@@ -1,5 +1,5 @@
 /**
- * 2027-01-02: what lives by the waters and in them (docs/FAUNA_REALMS.md): the pools the land holds of itself (world/marsh.ts), the one beat the bull-frogs pipe and the fireflies flash to
+ * 2027-01-01: what lives by the waters and in them (docs/FAUNA_REALMS.md): the pools the land holds of itself (world/marsh.ts), the one beat the bull-frogs pipe and the fireflies flash to
  * (render/chorus.ts), the sea-lice that run from the light (render/wonders/liceLife.ts), the lit fish of the lakes, and the ring of dolphins that has no end.
  */
 

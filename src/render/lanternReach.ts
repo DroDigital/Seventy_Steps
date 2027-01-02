@@ -1,5 +1,5 @@
 /**
- * How far off the investigator's light is felt by what shuns it (2027-01-02): the lice of R'lyeh's slabs (wonders/seaLice.ts), the grazers of Yuggoth's gardens (rowLife.ts).
+ * How far off the investigator's light is felt by what shuns it (2027-01-01): the lice of R'lyeh's slabs (wonders/seaLice.ts), the grazers of Yuggoth's gardens (rowLife.ts).
  */
 
 import type * as THREE from 'three';

@@ -1,5 +1,5 @@
 /**
- * The sea-lice on the slabs of R'lyeh (2027-01-02; render/wonders/seaLice.ts, docs/FAUNA_REALMS.md; that there are any is invented, as what comes up with a sea floor): many, small, pale,
+ * The sea-lice on the slabs of R'lyeh (2027-01-01; render/wonders/seaLice.ts, docs/FAUNA_REALMS.md; that there are any is invented, as what comes up with a sea floor): many, small, pale,
  * and none of them where a light falls. Metres, seconds. Data only.
  */
 
