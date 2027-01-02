@@ -48,6 +48,8 @@ three limbs on chains of their own (the long one boneless at its end, its last j
 
 - `pit_reach` (kept): it leaps up in its well and the long limb seizes; the teeth after.
 - `pit_thrash` (kept): its unfinished limbs flailed round the well's mouth.
+- `pit_leap` (2027-01-02, when its reach, which is a grab, became rare and left it with one blow): it sinks into its well with its limbs drawn in under it, leaps with all of them thrown up after it, hangs an instant tipping
+  over, and falls across the brick with its whole weight; thrown up a little by it, it slithers down to one side and is dragged in. "Leaping clumsily and frantically up and down"; "slippery thumping".
 - No cry blow: its whining is its idle, its yelps its arrival.
 
 ## Invented, fitting (the author's rule of 2026-12-07)
@@ -137,6 +139,7 @@ blow is open (check.py). No number and no line changed; each blow's `by` (and th
 |---|---|---|---|---|---|
 | `pit_reach` | 82 | 36 to 42 | reach 1.8 m, radius 0.5 m, height 1.0 m, arc 30..-30 | `tipLong` (the long limb's end); `foreLong`, `mouth`, `chin` | 23 cm inside |
 | `pit_thrash` | 70 | 28 to 40 | reach 2.4 m, radius 0.7 m, height 0.84 m, arc 100..-100 | `tipHand`, `palmHand` (28 to 31), `tipLong`, `foreLong` (32 to 40); `stumpEnd` | 1 cm outside (15 allowed) |
+| `pit_leap` | 97 | 46 to 51 | all round, 2.9 m | `mouth`, `chin`, `foreLong`, `palmHand`, `tipHand`, `tipLong` | (held by `check.py`) |
 
 The reach: it crouches down into its well with the long limb drawn up and back over its shoulder, leaps (0.46 m), and the limb is
 flung out over the rim and lashed across before it from its right to its left, the trunk wrung round after it; the teeth snap after it

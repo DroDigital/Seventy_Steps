@@ -11,6 +11,7 @@
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { shownFrame } from '../systems/heldBlows';
+import { createAirDrawnIn } from './airDrawnIn';
 import { LANDS } from './audio/impact';
 import { isQuiet } from './attackLook';
 import { createBlowKit } from './blowKit';
@@ -50,6 +51,7 @@ export function createFoeFx(g: Game, fx: Particles, ground: GroundFx, body: Body
   const blows = createFoeBody(ctx, body);
   const casts = createCasts(ctx, { mouth: o.mouth, eyes: o.eyes, source: (id) => body.points.source(id, c.actor.get(id)?.move ?? '') });
   const enemy = (id: number): boolean => id !== g.player.id && c.combatant.get(id)?.faction === 'enemy';
+  const airIn = createAirDrawnIn(g, fx);
   const tracks = new Map<number, Track>();
 
   g.events.on('Hit', (e) => {
@@ -79,6 +81,7 @@ export function createFoeFx(g: Game, fx: Particles, ground: GroundFx, body: Body
         st.frame = a.frame;
         tracks.set(id, st);
         casts.winding(id, a, def, st);
+        if (enemy(id)) airIn(id, a.move!, def, a.frame);
         if (def.hit && enemy(id)) blows.show(id, a.move!, def, Math.min(def.frames, shownFrame(a, alpha)), time);
       }
       casts.fronts(alpha);

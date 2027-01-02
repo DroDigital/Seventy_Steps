@@ -5,6 +5,7 @@
  * recovering it loses the old one. Kills pay the foe's bounty.
  */
 
+import { clearAilments } from './afflictions';
 import { candleFor } from './candles';
 import { signPlace } from './checkpoints';
 import { echoesKept } from './keepsakes';
@@ -19,7 +20,7 @@ import { createBuffer } from './inputBuffer';
 import { setLock } from './lockOn';
 import { spawnDrop } from './spawn';
 import { dismissMount } from './mounts';
-import { isCompanion } from './seats';
+import { isCompanion, pilotOf } from './seats';
 
 function echoes(g: Game, change: GameEvents['Echoes']['change'], amount: number, on?: 'foe'): void {
   g.events.emit('Echoes', { change, amount, total: g.player.echoes, ...(on && { on }) });
@@ -70,8 +71,11 @@ export function restore(g: Game, id: Entity, at: Place): void {
   const st = stamina.get(id);
   if (st) [st.value, st.delay] = [st.max, 0];
   const a = actor.get(id);
-  if (a) Object.assign(a, { move: null, frame: 0, hitstop: 0, frozen: false, last: null, idle: 0, guard: false });
+  if (a) Object.assign(a, { move: null, frame: 0, hitstop: 0, frozen: false, last: null, idle: 0, guard: false, worry: undefined, risen: undefined });
+  const pilot = pilotOf(g, id);
+  if (pilot) pilot.held = null; // out of whatever had hold of them (grapple.ts)
   a?.hits.clear();
+  clearAilments(g, id);
   const m = mover.get(id);
   if (m) Object.assign(m, { vx: 0, vz: 0, face: at.yaw });
   dead.delete(id);
