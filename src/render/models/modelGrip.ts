@@ -29,6 +29,7 @@ const CLOSE = {
   turned: 1.5, // ...less of it past so many radians, and none of half a turn, which would be taken back the one way in one picture and the other in the next
   near: 0.004, // metres that are near enough
   keeps: 0.2, // seconds in which a limb would forget how it was bent in the picture before: it goes on from there, or an arm folded small would have its elbow on the one side now and on the other then
+  arc: 2.1, // radians: half of the most that a strand is curved
   shank: 0.11, // metres above its wrist that he has hold of what holds him
 };
 
@@ -47,6 +48,7 @@ interface Hand {
   out: V3 | null; // the way out of what it lies on, and how thick that is
   girth: number;
   eased: Eased | null; // how its wrist is eased
+  arcs: number; // 1 or -1: it is a strand, and hangs or rears in one curve; 0: it bends as an arm does
   bent: Quat[] | null; // what each bone of the limb was turned by, past its clip, to bring the hand there
   t: number; // seconds it has had hold
   point: HoldPoint | null; // where on him it lies
@@ -109,6 +111,31 @@ function reach(model: CreatureModel, s: PoseScratch, limb: Limb, end: V3, to: V3
   }
 }
 
+/** A strand laid `k` of the way into one even curve from its root to `to`, hanging (`way` 1) or reared (-1), as deep as it is longer than that is far; what is left to `to` its bones then reach. */
+function arc(model: CreatureModel, s: PoseScratch, { bones, long }: Limb, end: V3, to: V3, way: number, scale: number, k: number): void {
+  const { wp } = s;
+  const joint = (i: number): V3 => (i < 0 ? end : { x: wp[bones[i] * 3], y: wp[bones[i] * 3 + 1], z: wp[bones[i] * 3 + 2] });
+  const root = joint(bones.length - 1);
+  const far = Math.hypot(to.x - root.x, to.y - root.y, to.z - root.z) || 1;
+  const [cx, cy, cz] = [(to.x - root.x) / far, (to.y - root.y) / far, (to.z - root.z) / far];
+  const level = Math.hypot(cx, cz);
+  if (level < 0.2) return; // (straight up or down: it hangs as it is)
+  const [dx, dy, dz] = [(way * cx * cy) / level, -way * level, (way * cz * cy) / level]; // (square to the way there, down or up)
+  const slack = Math.min(1, far / (long * scale));
+  const half = Math.min(CLOSE.arc, Math.sqrt(6 * (1 - slack)) * (1 + 0.15 * (1 - slack))); // (half of the angle it turns through: its sine over itself is how much of its length it spans)
+  let gone = 0;
+  for (let i = bones.length - 1; i >= 0; i--) {
+    const [a, b] = [joint(i), joint(i - 1)];
+    const size = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+    const lean = half * (1 - (2 * gone + size) / (long * scale));
+    gone += size;
+    const [along, aside] = [Math.cos(lean), Math.sin(lean)];
+    if (toward(b.x - a.x, b.y - a.y, b.z - a.z, cx * along + dx * aside, cy * along + dy * aside, cz * along + dz * aside, k) < 1e-5) continue;
+    bend(model, s, bones[i]);
+    turned(end, a.x, a.y, a.z);
+  }
+}
+
 const [from, over]: V3[] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
 
 /** The trunk bent, the lower bones first, until the arms that spring from it are long enough for where they are to go, `k` of the way; true where it was. */
@@ -145,7 +172,8 @@ function close(model: CreatureModel, s: PoseScratch, grip: Hand, scale: number, 
   along([-wq[q], -wq[q + 1], -wq[q + 2], wq[q + 3]], 0, [end.x - wp[on * 3], end.y - wp[on * 3 + 1], end.z - wp[on * 3 + 2]], arm); // where the end is on its own bone
   const local = [arm.x, arm.y, arm.z] as const;
   const clip = limb.bones.map((b): Quat => [wq[b * 4], wq[b * 4 + 1], wq[b * 4 + 2], wq[b * 4 + 3]]);
-  goOn(model, s, grip, clip, k * Math.exp(-dt / CLOSE.keeps));
+  if (grip.arcs) arc(model, s, limb, end, goal, grip.arcs, scale, k);
+  else goOn(model, s, grip, clip, k * Math.exp(-dt / CLOSE.keeps));
   reach(model, s, limb, end, goal, CLOSE.passes);
   grip.bent = limb.bones.map((b, i) => times(wq, b * 4, back(clip[i], 0), 0));
   if (limb.hand < 0) return;
@@ -231,7 +259,7 @@ export function layGrip(model: CreatureModel, state: GripState, move: string | n
       const limb = point && limbOf(model, name, limbOfHand(grip, i));
       if (!limb) return;
       closing.set(name, point);
-      if (!state.has(name)) state.set(name, { limb, k: 0, by: { x: 0, y: 0, z: 0 }, out: null, girth: 1, eased: null, bent: null, t: 0, point: null, shift: { x: 0, y: 0, z: 0 }, left: 0 });
+      if (!state.has(name)) state.set(name, { limb, k: 0, by: { x: 0, y: 0, z: 0 }, out: null, girth: 1, eased: null, arcs: grip.arcs ?? 0, bent: null, t: 0, point: null, shift: { x: 0, y: 0, z: 0 }, left: 0 });
     });
   }
   if (!state.size && !state.stoop && !state.cling) return;

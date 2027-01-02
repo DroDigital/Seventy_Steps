@@ -21,6 +21,7 @@ export interface Grip {
   chained?: boolean; // the blow a chain runs on to while it has him (its hands are followed from its first frame)
   on?: readonly (HoldPoint | null)[]; // where on him each of the hands closes, where it is not its style's (GRIP_ON); none: what has him has no limb to close (a mouth, a mass)
   limb?: GripLimb | readonly GripLimb[]; // the bones that bend to bring a hand there, counted up from the hand's own (a hand on a forearm on an arm on a collar bone: [1, 4)); of each hand, where they are not alike
+  arcs?: 1 | -1; // what has him is a strand and no arm: it goes to him in one even curve, hanging (1, a rope) or reared (-1, living hair), and has no elbow
   stoops?: readonly string[]; // the bones of its trunk, from the lowest, that bend over him where its arms alone fall short of him
   bows?: number; // radians he is dragged over toward it, where it is smaller than he is
   clings?: boolean; // it has no footing but its grip: its whole body goes where its hands have him
@@ -141,14 +142,14 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
   blackman_choke: { style: 'throat', hands: PALMS, worry: [46, 66], end: 'dropped', off: [0, -0.16] },
   blackman_seize: { style: 'throat', hands: PALMS, worry: [46, 66], end: 'dropped', off: [0, -0.16] },
   haunter_talon: { style: 'clasp', hands: ['fore', 'mouth'], worry: [46, 58], end: 'flung', on: [] },
-  gorgon_coil: { style: 'wrapped', hands: ['knotL', 'knotR'], worry: [47, 61], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [0, 7] },
+  gorgon_coil: { style: 'wrapped', hands: ['knotL', 'knotR'], worry: [47, 61], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [0, 7], arcs: -1 },
   lilith_embrace: { style: 'clasp', hands: CLAWS, worry: [45, 64], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [2, 5] },
   shunned_elbow: { style: 'engulfed', hands: ['lapMid', 'knee'], worry: [50, 61], end: 'flung', on: [] },
   pit_reach: { style: 'wrapped', hands: ['tipLong'], worry: [42, 49], end: 'flung', on: ['waistL'], limb: [0, 5], off: [0, -0.19] },
   wilbur_hands: { style: 'borne', hands: CLAWS, worry: [49, 61], end: 'flung', limb: [2, 5] },
   dunwich_suck: { style: 'wrapped', hands: ['mawL0', 'mawR0'], worry: [50, 56], end: 'flung', limb: [1, 6] },
   whisperer_seize: { style: 'borne', hands: CLAWS, worry: [49, 63], end: 'dropped', limb: [1, 3] },
-  martin_rope: { style: 'wrapped', hands: ['rope_end'], worry: [42, 50], end: 'flung', on: ['waistL'], limb: [0, 6], off: [0, -0.13], height: 1.25 },
+  martin_rope: { style: 'wrapped', hands: ['rope_end'], worry: [42, 50], end: 'flung', on: ['waistL'], limb: [0, 6], off: [0, -0.13], height: 1.25, arcs: 1 },
   hydra_clasp: { style: 'borne', hands: CLAWS, worry: [114, 148], end: 'flung', limb: [1, 5] },
   colossus_grasp: { style: 'pinned', hands: ['palmL'], worry: [88, 112], end: 'dropped', on: [] },
   shoggoth_engulf: { style: 'wrapped', hands: ['front', 'gullet'], worry: [48, 64], end: 'flung', on: [] },
