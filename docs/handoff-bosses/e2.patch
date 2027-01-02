@@ -277,7 +277,7 @@ index 204fccc49..a27ba8279 100644
        ...MOUTHS.map((_, k) => bitten(k)),
      ],
 diff --git a/src/data/motion/bosses/bokrug.ts b/src/data/motion/bosses/bokrug.ts
-index 4cbe0e8a3..cc471efbe 100644
+index 4cbe0e8a3..3fdbff3ad 100644
 --- a/src/data/motion/bosses/bokrug.ts
 +++ b/src/data/motion/bosses/bokrug.ts
 @@ -6,7 +6,9 @@
@@ -351,7 +351,7 @@ index 4cbe0e8a3..cc471efbe 100644
    belly: { of: /^(hips|spine|chest)$/, clear: 0.02 }, // he waits on it, and heaves it off the ground to go, as a crocodile does
    bends: [{ bones: /^tail[6-8]$/, most: 20 }], // (it is as thick as a man to its very end, and no whip)
    rig: { hips: 'hips', trunk: ['spine', 'chest'], neck: ['neck', 'nape'], head: 'head', legs: [...legs('hand*', 'arm*', 'paw*'), ...legs('foot*', 'thigh*', 'foot*')] },
-+  steps: { ...BEAST.steps!, stands: { bokrug_flood: [{ feet: /^foot[LR]$/, from: 0, to: 148 }], bokrug_doom_burst: [{ feet: /^foot[LR]$/, from: 0, to: 92 }] } }, // (what of it is reared up is borne by its hams)
++  steps: { ...BEAST.steps!, stands: { bokrug_flood: [{ feet: /^foot[LR]$/, from: 0, to: 148 }], bokrug_doom_burst: [{ feet: /^foot[LR]$/, from: 7, to: 92 }] } }, // (what of it is reared up is borne by its hams)
    carriage: { hips: 8, chest: 6, list: 4, sway: 0.018, bob: 0.012, arms: 0, elbow: 0, arch: 6 },
    breath: { every: 3.4, chest: 2.6, shoulders: 0, belly: 2.2, winded: 1.2 },
    shift: { every: [2.5, 6], over: 1.6, far: 0.03, list: 3.2, turn: 2.6 },
@@ -1215,7 +1215,7 @@ index e8be57627..88dac402d 100644
      { every: [2.5, 5.5], over: 1.9, does: [{ bones: /^prob[0-4]$/, turn: [-8, 0, 0], hold: 0.4, late: 0.04 }, { bones: /^prob[1-4]$/, turn: [0, 9, 0], beats: 2, from: 0.2 }] },
      { every: [3, 7], over: 1, does: [{ bones: /^gill\d[LR]$/, turn: [0, 21, 0], side: 'pair', beats: 1.5 }] },
 diff --git a/src/data/motion/bosses/shub_niggurath.ts b/src/data/motion/bosses/shub_niggurath.ts
-index 5418969fa..a604f7688 100644
+index 5418969fa..0b7313927 100644
 --- a/src/data/motion/bosses/shub_niggurath.ts
 +++ b/src/data/motion/bosses/shub_niggurath.ts
 @@ -8,6 +8,7 @@
@@ -1263,7 +1263,7 @@ index 5418969fa..a604f7688 100644
 +
 +/** Her front mouth is before whoever stands there, and its clips have it agape from end to end: it is shut, and opens when it has something to say. */
 +const SHUT: readonly MotionStroke[] = [
-+  { bones: /^jaw1$/, turn: bowed(MOUTHS[1], -24), side: 'own' },
++  { bones: /^jaw1$/, turn: bowed(MOUTHS[1], -46), side: 'own' },
 +  { bones: /^lip1$/, turn: bowed(MOUTHS[1], 9), side: 'own' },
 +];
 +
@@ -1278,19 +1278,21 @@ index 5418969fa..a604f7688 100644
    lean: { start: 0.5, pace: 4, most: 8 }, // (the top leans first, and the legs are found under it)
    waves: [
      { bones: /^(low|mid|top)$/, deg: 1.3, every: 3.4, late: 0.18 },
-@@ -124,7 +162,10 @@ export const MOTION: Motion = {
+@@ -124,7 +162,12 @@ export const MOTION: Motion = {
      { bones: /^(mid|top)$/, turn: [0, 0, 6], side: 'struck', to: 0.6 }, { bones: /^(mid|top)$/, turn: [0, 0, -5], side: 'struck', from: 0.5 },
      ...splays(9, { from: 0.3, to: 0.95, hold: 0.25 }), ...boils(0.16, { from: 0.35, to: 1 })], // (all that hangs on her goes on as she stops)
    adds: {
 -    walk: [{ from: 0, to: 138, round: true, does: [ // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
 +    idle: [{ from: 0, to: 540, round: true, does: SHUT }],
++    turn: [{ from: 0, to: 138, round: true, does: SHUT }],
++    run: [{ from: 0, to: 78, round: true, does: SHUT }],
 +    walk: [{ from: 0, to: 138, round: true, does: [
 +      ...SHUT,
 +      { bones: /^rope[01]_[0-3]$/, turn: bowed(7, 5), side: 'own' }, // (they go before her over the ground, and not past the eyes of who is there) // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
        { bones: /^top$/, turn: [0, 0, 3.5], side: 'own', beats: 1 },
        { bones: /^mid$/, turn: [0, 2, 2.5], side: 'own', beats: 1, from: 0.1, to: 1.1 },
        { bones: /^horn[LR]\d$/, turn: [0, 0, 1.6], side: 'own', beats: 1, from: 0.25, to: 1.25 },
-@@ -144,12 +185,12 @@ export const MOTION: Motion = {
+@@ -144,12 +187,12 @@ export const MOTION: Motion = {
        { from: 2, to: 50, does: [...turnsOver(0.7), { bones: /^low$/, turn: [0, 0, 6], move: [0, -0.02, 0], side: 'own', beats: 1.5 }, ...rears(-0.06, 9, { from: 0.1, hold: 0.45 }), ...reaches(6, { from: 0.3, hold: 0.3 }), ...gapes(1, 24, { from: 0.25 }), ...gapes(7, 24, { from: 0.35 })] }, // she bears down on what she gives
        { from: 64, to: 91, does: [...rears(0.04, -8, { hold: 0.25 }), ...leans(0, 0, 4, { hold: 0.1 }), { bones: /^(belly|womb)$/, turn: [0, 0, 10], side: 'own', beats: 1.5 }] },
      ],
@@ -1307,7 +1309,7 @@ index 5418969fa..a604f7688 100644
        { from: 56, to: 92, does: [{ bones: /^(lobe\d+|mid|top)$/, turn: [0, 0, 0], size: [-0.08, -0.04, -0.08], side: 'own', hold: 0.2 }, ...rears(-0.055, -12, { hold: 0.25 }), ...leans(0, 4, -6, { hold: 0.2 })] },
      ],
      shub_roots: [
-@@ -157,16 +198,16 @@ export const MOTION: Motion = {
+@@ -157,16 +200,16 @@ export const MOTION: Motion = {
        { from: 78, to: 112, does: [...boils(0.14), ...leans(-4, 0, -5, { from: 0.1, hold: 0.1 }), ...splays(-9, { beats: 1 })] },
      ],
      shub_hoof: [
@@ -1329,7 +1331,7 @@ index 5418969fa..a604f7688 100644
        { from: 78, to: 114, does: [...rears(0.045, 12, { hold: 0.25 }), ...leans(0, 0, 6, { hold: 0.1 }), ...splays(9, { beats: 1.5 }), ...bleats(2, 22, {}, 4)] }, // rid of them she stands up
      ],
      shub_womb: [
-@@ -174,7 +215,7 @@ export const MOTION: Motion = {
+@@ -174,7 +217,7 @@ export const MOTION: Motion = {
        { from: 26, to: 88, loose: true, does: [...rears(0.05, 13, { hold: 0.6 }), ...reaches(9, { hold: 0.55 }), { bones: /^rope[0-3]_[1-9]$/, turn: [0, 4, 0], side: 'own', beats: 3 }] }, // and she stands open over it, her ropes up and beckoning, as long as the wood is drawn in
      ], // (what hangs from her is drawn in under her before anything else is)
      shub_womb_burst: [
@@ -1338,7 +1340,7 @@ index 5418969fa..a604f7688 100644
        { from: 44, to: 88, does: [...boils(0.18), ...rears(0.06, 13, { to: 0.7, hold: 0.25 }), ...reaches(9, { to: 0.75, hold: 0.25 }), ...leans(0, 0, 6, { from: 0.3, hold: 0.1 }), { bones: /^(belly|womb)$/, turn: [8, 0, 10], side: 'own', beats: 1.5 }] },
      ],
      stagger: [{ from: 0, to: 34, does: [...leans(-6, 0, 9, { hold: 0.25 }), streams(0, 0, -4, { hold: 0.2 }), ...[1, 2, 7].flatMap((k) => gapes(k, 24, { from: 0.05, to: 0.8 })), ...splays(12)] }],
-@@ -200,12 +241,17 @@ export const MOTION: Motion = {
+@@ -200,12 +243,17 @@ export const MOTION: Motion = {
      ],
      death: [
        { from: 0, to: 58, does: [...bleats(1, 30, { to: 0.7 }, 5), ...bleats(7, 28, { from: 0.1, to: 0.85 }, 5), ...bleats(2, 28, { from: 0.25 }, 5), ...leans(0, 8, 11, { beats: 1 })] },
@@ -1349,9 +1351,9 @@ index 5418969fa..a604f7688 100644
 -        { bones: /^hornR\d$/, turn: [5, 0, 5], side: 'own', hold: 0.8, from: 0.03, late: 0.01 },
 +      { from: 22, to: 560, does: [ // her legs go from under her one after another, each outward, as a table's do; what they bore keeps its bulk and comes down between them, and is a heap
 +        ...[7, 2, 5, 1, 4, 8, 3, 6].flatMap((k, i) => buckles(k, 30, { from: 0.011 * i, hold: 0.88 })),
-+        { bones: /^low$/, turn: [3, 0, 7], move: [0, 0.07, 0], side: 'own', from: 0.02, hold: 0.85 }, // (her clip has the heart of her go down through the ground and the heads into one another: so far it is borne up again)
-+        { bones: /^mid$/, turn: [2, 0, 8], side: 'own', from: 0.03, hold: 0.85 },
-+        { bones: /^top$/, turn: [8, 0, 20], side: 'own', from: 0.04, hold: 0.85 }, // the crown of it rolls down off it to the one side
++        { bones: /^low$/, turn: [2, 0, 2], move: [0, 0.03, 0], side: 'own', from: 0.02, hold: 0.85 }, // (her clip has the heart of her go down through the ground and the heads into one another: so far it is borne up again)
++        { bones: /^mid$/, turn: [2, 0, 3], side: 'own', from: 0.03, hold: 0.85 },
++        { bones: /^top$/, turn: [7, 0, 24], side: 'own', from: 0.04, hold: 0.85 }, // the crown of it rolls down off it to the one side
 +        { bones: /^lobe([1-9]|1[01])$/, turn: [0, 0, 0], size: [0.13, -0.08, 0.13], side: 'own', from: 0.04, hold: 0.85 }, // (flesh that nothing holds up runs out wide, and is no less)
 +        ...[1, 7, 2, 6, 3, 5, 4].flatMap((k, i) => [jerks(k, -24, { from: 0.02 + 0.009 * i, hold: 0.86 }), ...gapes(k, 20, { from: 0.03 + 0.009 * i, hold: 0.86 })]), // the heads roll down the sides of it after one another, and their jaws hang
 +        { bones: /^hornL\d$/, turn: [3, 0, 7], side: 'own', hold: 0.86, late: 0.003, from: 0.04 },
@@ -1361,7 +1363,7 @@ index 5418969fa..a604f7688 100644
      ],
    },
    casts: {
-@@ -236,48 +282,60 @@ export const MOTION: Motion = {
+@@ -236,48 +284,60 @@ export const MOTION: Motion = {
      shy: [{ bones: /^hang\d+[abc]$/, deg: 8, reach: 0.2 }],
      light: [{ at: /^(horns|vapour|ropes|roots)$/, share: 0.25 }],
      own: [
@@ -1396,7 +1398,7 @@ index 5418969fa..a604f7688 100644
 +        { bones: /^mid$/, turn: [-5, 6, 0], along: true, hold: 0.3, from: 0.05 }, ...boils(0.14, { from: 0.2 }),
 +      ] },
 +      { at: /^mouths$/, over: 1, does: [ // it is the head that was struck: it is jerked up and back and screams, and shaken; those beside it start from it, and take the cry up one after another round her
-+        ...jarred([jerks(1, 30, { to: 0.5 }), ...gapes(1, 36, { to: 0.8 })], 0.75), ...bleats(1, 20, { from: 0.1, to: 0.8, hold: 0.5 }, 7),
++        ...jarred([jerks(1, 30, { to: 0.5 }), ...gapes(1, 54, { to: 0.8 })], 0.75), ...bleats(1, 20, { from: 0.1, to: 0.8, hold: 0.5 }, 7),
 +        { bones: /^lobe7$/, turn: [0, 15, 6], side: 'own', beats: 4, from: 0.08, to: 0.75 },
 +        ...thrown(-6, 9, 0, { along: true, from: 0.03, to: 0.7, hold: 0.25 }),
 +        ...[7, 2, 3, 6, 4, 5].flatMap((k, i) => [jerks(k, 16, { from: 0.06 + 0.07 * i, to: 0.5 + 0.08 * i, hold: 0.15 }), ...bleats(k, 28, { from: 0.08 + 0.07 * i, to: 0.62 + 0.06 * i }, 4)]),
@@ -1458,14 +1460,20 @@ index 5418969fa..a604f7688 100644
      ],
    },
    later: [{ from: 1, swells: [ // the cloud has come down: she breathes deeper, and quicker, and it is all about you
-@@ -289,8 +347,8 @@ export const MOTION: Motion = {
+@@ -285,12 +345,12 @@ export const MOTION: Motion = {
+     { bones: /^lobe\d+$/, much: 0.1, every: 2.1, late: 0.3 },
+   ] }],
+   habits: [
+-    { every: [0.6, 1.8], over: 1, until: 1, does: [...bleats(1, 26, { to: 0.6 }), ...bleats(2, 24, { from: 0.35 })] }, // one bleats, quite ordinary, and another answers it, further round
++    { every: [0.6, 1.8], over: 1, until: 1, does: [...bleats(1, 48, { to: 0.6 }), ...bleats(2, 24, { from: 0.35 })] }, // one bleats, quite ordinary, and another answers it, further round
      { every: [1.2, 2.6], over: 1, until: 1, does: [...bleats(7, 26, { to: 0.6 }), ...bleats(4, 24, { from: 0.25, to: 0.8 }), ...bleats(6, 22, { from: 0.45 })] },
-     { every: [0.8, 2], over: 1.4, from: 1, does: [...gapes(1, 26, { to: 0.7, hold: 0.6 }), ...gapes(7, 26, { from: 0.15, to: 0.85, hold: 0.6 }), ...gapes(2, 26, { from: 0.3, hold: 0.6 }), ...gapes(5, 26, { from: 0.2, hold: 0.6 })] }, // (when the cloud has come down they have stopped: they only open, one after another, and nothing is heard)
+-    { every: [0.8, 2], over: 1.4, from: 1, does: [...gapes(1, 26, { to: 0.7, hold: 0.6 }), ...gapes(7, 26, { from: 0.15, to: 0.85, hold: 0.6 }), ...gapes(2, 26, { from: 0.3, hold: 0.6 }), ...gapes(5, 26, { from: 0.2, hold: 0.6 })] }, // (when the cloud has come down they have stopped: they only open, one after another, and nothing is heard)
++    { every: [0.8, 2], over: 1.4, from: 1, does: [...gapes(1, 46, { to: 0.7, hold: 0.6 }), ...gapes(7, 26, { from: 0.15, to: 0.85, hold: 0.6 }), ...gapes(2, 26, { from: 0.3, hold: 0.6 }), ...gapes(5, 26, { from: 0.2, hold: 0.6 })] }, // (when the cloud has come down they have stopped: they only open, one after another, and nothing is heard)
      { every: [0.8, 2], over: 1.5, from: 1, does: [...turnsOver(1.1, { beats: 2 }), ...churns(0.14, 2)] }, // and the young in her are never quiet now
 -    { every: [1, 2.4], over: 1.6, does: [1, 5, 3].flatMap((k) => [ // and one chews, as any goat will
 -      { bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], -28), side: 'own' as const, hold: 0.75 },
 +    { every: [0.5, 1.6], over: 1.6, does: [1, 5, 3].flatMap((k) => [ // and one chews, as any goat will, and that before you most of all
-+      ...(k === 1 ? [] : [{ bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], -28), side: 'own' as const, hold: 0.75 }]),
++      { bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], k === 1 ? 15 : -28), side: 'own' as const, hold: 0.75 }, // (that one is shut as it is)
        { bones: new RegExp(`^(jaw|chin)${k}$`), turn: [0, 9, 0] as const, side: 'own' as const, beats: 6 },
        { bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], 6), side: 'own' as const, beats: 6, from: 0.04 },
      ]) },
@@ -1960,6 +1968,114 @@ index 6af004ccc..93b491e15 100644
          { bones: ABDOMEN, turn: [-4, 0, 9], hold: 0.25, late: 0.05 },
        ] },
      ],
+diff --git a/src/data/motion/bosses/zann_window_thing.ts b/src/data/motion/bosses/zann_window_thing.ts
+index da6500d56..787fc2283 100644
+--- a/src/data/motion/bosses/zann_window_thing.ts
++++ b/src/data/motion/bosses/zann_window_thing.ts
+@@ -4,9 +4,10 @@
+  * dead man's head) goes on after it in its own time. How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
+  */
+ 
++import { gathered } from '../gathers';
+ import { HEAD } from '../motionRigs';
+ import type { Motion, MotionStroke } from '../motionTypes';
+-import { allAtOnce } from '../strokes';
++import { allAtOnce, atOnce } from '../strokes';
+ 
+ const [CURTAINS, CASEMENTS, SHUTTER, FRAME] = [/^cur[LR][ab][1-7]$/, /^case[LR]$/, /^shut$/, /^frame$/];
+ 
+@@ -42,6 +43,9 @@ const tremolo = (beats: number, from: number, to: number): MotionStroke[] => [
+ /** The window itself, all of it: it has feet to rock on, and leans, and comes down. */
+ const leans = (turn: MotionStroke['turn'], more: Partial<MotionStroke> = {}): MotionStroke => ({ bones: FRAME, turn, side: 'own', ...more });
+ 
++/** What is behind it draws its breath: both curtains are sucked in over the sill, the hems last. Less than nought: they stand out into the room. */
++const drawnIn = (deg: number, more: Partial<MotionStroke> = {}): MotionStroke => ({ bones: CURTAINS, turn: [deg, 0, 0], side: 'own', late: 0.02, ...more });
++
+ /** There is no one in him to stiffen against a blow: he is thrown by it at once, and hangs there, and his arms take him back to his playing. */
+ const thrown = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.045, 0.32);
+ 
+@@ -93,23 +97,32 @@ export const MOTION: Motion = {
+     // Each thing that is done to you from it has its own beginning. The gale: the window is drawn back off its front feet by what it breathes in, and dropped as that is let go.
+     zann_gale: [{ from: 1, to: 27, does: [leans([-8, 0, 0], { hold: 0.35 }), ...rattle(6, 4, 0.3, 1)] }, { from: 37, to: 68, does: [leans([4.5, 0, 0], { to: 0.6, hold: 0.1 }), leans([-2.5, 0, 1.5], { from: 0.45, hold: 0.1 })] }, { from: 38, to: 69, does: [...flap(1.6, 1.5, 0, 1), ...rattle(9, 2, 0, 1)] }],
+     zann_blackout: [
+-      { from: 3, to: 46, does: [...rattle(6, 3, 0, 1), leans([8, 0, 0], { hold: 0.3 }), leans([0, 0, 1], { beats: 7, from: 0.3 })] }, // the dark: it bows over you, slowly, from its full height, and trembles there
+-      { from: 44, to: 79, does: [ // called, and all the light goes: a clap runs through it from the roof to the sill
+-        { bones: FRAME, turn: [-3.2, 0, 1.6], beats: 2, hold: 0.5, side: 'own' },
+-        ...flap(-6, 2, 0, 1),
++      { from: 3, to: 49, does: [ // the dark: it bows over you, slowly, from its full height, and its curtains are drawn together over what is in it, as lids are
++        gathered({ ...leans([8, 0, 0]), to: 0.97 }, 0.8, 0.08),
++        leans([0, 0, 1], { beats: 7, from: 0.3 }),
++        ...[/^cur[LR]a[1-4]$/, /^cur[LR]b[1-4]$/].map((bones, k) => gathered({ bones, turn: [0, 0, -7 - 7 * k], side: 'pair', from: 0.1, to: 0.97, hold: 0.06 }, 0.8, 0.07)),
++        ...rattle(6, 3, 0, 0.9),
++      ] },
++      { from: 46, to: 79, does: [ // called, and all the light goes: they are flung wide, and a clap runs through it from the roof to the sill
++        atOnce({ bones: /^cur[LR][ab][1-4]$/, turn: [-4, 0, 7], side: 'pair', to: 0.6, hold: 0.2 }, 0.08, 0.4),
++        { bones: FRAME, turn: [-5, 0, 1.6], beats: 2, hold: 0.5, side: 'own' },
++        ...flap(-5, 2, 0.3, 1),
+         ...rattle(18, 2.5, 0, 1),
+       ] },
+     ],
+     zann_chord: [{ from: 0, to: 17, does: [leans([0, 0, 7], { hold: 0.3 }), { bones: /^(spine|chest)$/, turn: [-6, 0, 0], side: 'own', hold: 0.4 }] }, { from: 18, to: 50, does: [leans([0, 0, -3], { beats: 2 })] }, { from: 19, to: 61, does: [bang(0, 0.5), ...flap(1.6, 2, 0.1, 1), { bones: CASEMENTS, turn: [0, 12, 0], side: 'pair', from: 0.1, beats: 2.5 }] }],
+     zann_notes: [
+-      { from: 2, to: 39, does: [...sway(0, 9, 2, 0, 1), ...rattle(5, 3, 0.2, 1), leans([0, 0, 4.5], { beats: 2 })] }, // the notes: it keeps time, from the one foot to the other, and he with it
++      { from: 2, to: 41, does: [...sway(0, 9, 2, 0, 1), leans([0, 0, 7.5], { beats: 2, hold: 0.6 }), { bones: CASEMENTS, turn: [0, 11, 0], side: 'pair', from: 0.2, beats: 3 }] }, // the notes: it keeps time, from the one foot to the other, and he with it...
++      { from: 20, to: 41, does: [bang(0, 0.33, 75), bang(0.33, 0.66, 75), bang(0.66, 1, 75)] }, // (...and the shutter beats it out: one, two, and on the third they are gone)
+       { from: 39, to: 87, does: [bang(0, 0.5), ...flap(1.6, 2, 0.1, 0.9), ...sway(6, 5, 1.5, 0.1, 1)] },
+     ],
+-    zann_shriek: [{ from: 0, to: 15, does: [{ bones: /^(spine|chest)$/, turn: [9, 0, 0], side: 'own', hold: 0.4 }, { bones: /^(neck|head)$/, turn: [-4, 0, 0], side: 'own', hold: 0.4 }] }, { from: 48, to: 76, does: [{ bones: /^(spine|chest|neck|head)$/, turn: [8, 0, 3], side: 'own', hold: 0.3, late: 0.04 }] }, { from: 13, to: 58, does: [ // one note, and no end to it: he shakes with it, and the window with him
++    zann_shriek: [{ from: 0, to: 16, does: [gathered(leans([-9, 0, 0]), 0.6, 0.12), drawnIn(5, { hold: 0.4 }), { bones: /^(spine|chest)$/, turn: [9, 0, 0], side: 'own', hold: 0.4 }, { bones: /^(neck|head)$/, turn: [-4, 0, 0], side: 'own', hold: 0.4 }] }, { from: 48, to: 76, does: [{ bones: /^(spine|chest|neck|head)$/, turn: [8, 0, 3], side: 'own', hold: 0.3, late: 0.04 }] }, { from: 13, to: 58, does: [ // one note, and no end to it: he shakes with it, and the window with him
+       ...tremolo(6, 0, 1),
+       { bones: /^(spine|chest)$/, turn: [2, 0, 1.4], beats: 5.5, side: 'own', hold: 0.6 },
+       { bones: /^(neck|head)$/, turn: [3, 4, 4], beats: 4.5, side: 'own', from: 0.05, hold: 0.6 },
+       leans([1, 0, 1.8], { beats: 6, hold: 0.5 }),
++      atOnce({ ...leans([9, 0, 0]), to: 0.9, hold: 0.55 }, 0.07, 0.3), // (and is thrust out at you as far as it will lean, as long as that lasts)
++      atOnce({ bones: /^cur[LR][ab][1-3]$/, turn: [-13, 0, 5], side: 'pair', to: 0.92, hold: 0.55 }, 0.07, 0.3), // (the curtains blown out on both sides of it)
+       ...flap(3, 4.5, 0, 1),
+       ...rattle(12, 5, 0.05, 1),
+     ] }],
+@@ -117,6 +130,7 @@ export const MOTION: Motion = {
+       { from: 8, to: 46, does: [...sway(0, 9, 1, 0, 1), ...rattle(4, 3, 0.1, 1), leans([0, 0, -4], { beats: 1 })] },
+       { from: 45, to: 87, does: [bang(0, 0.5), ...flap(1.6, 2, 0.1, 1), ...sway(3, -4, 1, 0.15, 1)] },
+     ],
++    run: [{ from: 0, to: 52, does: [drawnIn(5, { hold: 0.85 })] }], // (as it is aside all at once, what is in it holds its breath)
+     zann_frenzy: [{ from: 108, to: 156, does: [...flap(2.2, 2, 0, 1), ...sway(8, 7, 1.5, 0, 1), leans([-3, 0, 2.5], { beats: 1.5 })] }],
+     zann_bow: [
+       { from: 1, to: 30, does: [leans([0, 9, 0], { hold: 0.2 }), { bones: /^(spine|chest)$/, turn: [0, -9, 3], side: 'own', hold: 0.3 }] }, // the bow: it is drawn back for it, the one side of it
+@@ -132,7 +146,9 @@ export const MOTION: Motion = {
+       { at: /^frame$/, over: 1.2, does: [ // the wood itself: it jars from top to bottom, and everything on a hinge claps
+         leans([-2, 2.6, 1.6], { along: true, beats: 5, hold: 0 }),
+         ...rattle(26, 3, 0, 1),
+-        ...flap(4, 2, 0.05, 1),
++        drawnIn(9, { from: 0.02, to: 0.5, hold: 0.3 }), // (and what is in it catches its breath, and lets that go)
++        drawnIn(-7, { from: 0.42, to: 0.86, hold: 0.15 }),
++        ...flap(3, 2, 0.05, 1),
+         { bones: /^(neck|head)$/, turn: [9, 0, 6], beats: 1.5, from: 0.05 },
+       ] },
+       { at: /^casement[LR]$/, over: 1.4, does: [ // it is flung round on its hinges (rig.hinges), and hauls the window after it by that post; the rest of the ironwork rattles to it
+@@ -141,6 +157,7 @@ export const MOTION: Motion = {
+         { bones: SHUTTER, turn: [0, 12, 0], side: 'own', from: 0.15, beats: 2, hold: 0.1 },
+       ] },
+       { at: /^shutter$/, over: 1.6, does: [
++        atOnce({ ...leans([0, -11, -3]), to: 0.6, hold: 0.2 }, 0.05, 0.35), // (it is hauled round by that post)
+         bang(0.04, 0.42, 80),
+         { bones: /^caseR$/, turn: [0, -22, 0], side: 'own', from: 0.1, beats: 2, hold: 0.1 },
+         leans([0, 0, -2.4], { beats: 2, from: 0.14, to: 0.8 }), // (each time it bangs the whole thing feels it)
+@@ -169,8 +186,13 @@ export const MOTION: Motion = {
+         ...thrown({ bones: /^(neck|head)$/, turn: [-9, -17, 32], hold: 0.55 }, { bones: /^(spine|chest)$/, turn: [-4, 0, 5], to: 0.5, hold: 0.35 }),
+         { bones: /^(neck|head)$/, turn: [5, 0, 4], beats: 4, from: 0.3, to: 0.95 },
+       ] },
+-      { at: /^(chair|legs)$/, over: 1.3, does: [ // the chair is kicked from under him on that side: he goes over with it, hung on his own viol, and is rocked up again
+-        ...thrown({ bones: /^seat$/, turn: [-3, 7, -15], to: 0.6, hold: 0.4 }, { bones: /^(spine|chest)$/, turn: [0, 0, 11], from: 0.03, to: 0.66, hold: 0.4 }),
++      { at: /^legs$/, over: 1.3, does: [ // his knees are knocked apart, and what they held slides down between them: he is pulled down after that by the neck of it
++        ...thrown({ bones: /^thigh[LR]$/, turn: [-9, 27, 0], to: 0.74, hold: 0.45 }, { bones: /^shin[LR]$/, turn: [-16, 0, 0], to: 0.66, hold: 0.4 }, { bones: /^viol$/, turn: [15, -6, -11], to: 0.84, hold: 0.5 }),
++        { bones: /^(spine|chest)$/, turn: [10, -4, -4], from: 0.06, to: 0.9, hold: 0.45 },
++        { bones: /^(neck|head)$/, turn: [7, -9, -7], from: 0.1, to: 0.95, hold: 0.4 },
++      ] },
++      { at: /^chair$/, over: 1.3, does: [ // the chair is kicked from under him on that side: he goes over with it, hung on his own viol, and is rocked up again
++        ...thrown({ bones: /^seat$/, turn: [-3, 9, -19], to: 0.66, hold: 0.45 }, { bones: /^(spine|chest)$/, turn: [0, 0, 13], from: 0.03, to: 0.7, hold: 0.4 }),
+         { bones: /^seat$/, turn: [0, 0, 5], beats: 1.5, from: 0.52 },
+         { bones: /^(neck|head)$/, turn: [8, 0, -12], from: 0.05, to: 0.8, hold: 0.35 },
+       ] },
 diff --git a/src/data/motion/gathers.ts b/src/data/motion/gathers.ts
 new file mode 100644
 index 000000000..5ca6d9940
@@ -2005,10 +2121,18 @@ index 000000000..5ca6d9940
 +/** All of `does` so. */
 +export const allGathered = (does: readonly MotionStroke[], rises = 0.35, goes = 0.08): readonly MotionStroke[] => does.flatMap((stroke) => gathered(stroke, rises, goes));
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index cbf936faf..b835cdf62 100644
+index cbf936faf..1a8d669c8 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
-@@ -100,6 +100,7 @@ export const BELLY = {
+@@ -32,6 +32,7 @@ export const FEET = {
+   most: 0.52, // of the leg: how far a foot that bears weight is left behind before it is taken up, whatever else goes on
+   sweeps: 2.2, // and how many times that one in the air may have to go to where it is to be
+   apart: 0.55, // of their own distance, how near the two feet of a pair may come to one track as it goes sidelong
++  hitch: 0.1, // of the leg: one that is to bear it as it rears (`MotionSteps.stands`) is first brought up under it, if it is further than this from where its clip has it
+   low: 0.014, // of the leg: nearer than this to where it stands, a foot is on the ground
+   sunk: 0.005, // of its height: how deep in the ground a sole may stand whose maker has it there...
+   hovers: 0.03, // ...and from how high over it one is let down that was left hanging there as it stands
+@@ -100,6 +101,7 @@ export const BELLY = {
    waits: 0.25, // seconds it has to have lain still before it is let down...
    down: 0.5, // ...and those it takes
    eases: 0.5, // of how far it is to be clear, how much before that it begins to be held up
@@ -2390,7 +2514,7 @@ index bba395c2a..36fe01802 100644
  export const near = (over: number, dt: number): number => 1 - Math.exp(-dt / Math.max(1e-4, over));
  
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index 844d5d756..319a7e914 100644
+index 844d5d756..73a818111 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -5,6 +5,7 @@
@@ -2430,17 +2554,27 @@ index 844d5d756..319a7e914 100644
    const course = courses.now;
    let begun = true;
    let skims = false; // it is about a step aside from a blow
-@@ -301,6 +308,9 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -301,6 +308,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
              else if (footing.clip && swept(footing.clip.work, n, footing.clip.frame, i, left, ahead)) foot.down = false; // (nor is one that wades held where it turns about)
            } else if (foot.down && footing.clip && carries(footing.clip.work, n, footing.clip.frame, i, FEET.carried * long, left, ahead)) foot.down = false;
          }
 +        const bearsIt = !loop && !skim && !loose[i] && bearsAll(i, footing.clip);
++        const hitches = bearsIt && foot.stays < 0.5; // (it begins to)
 +        if (bearsIt) foot.down = true;
 +        foot.stays = bearsIt ? 1 : begun ? 0 : foot.stays * Math.exp(-dt / (FEET.loosen * root)); // (and let go of by and by)
          let [ex, ez, turn] = [foot.ex * cos - foot.ez * sin, foot.ex * sin + foot.ez * cos, foot.turn];
          if (leg.hand && loop && was && !foot.down && !begun) { // (a loop that takes a hand up with too little of its swing left for the way it has to go leaves it to a step of its own)
            const needs = (Math.hypot(ex, ez) * root) / (LEANS.hurries * long);
-@@ -396,6 +406,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -366,7 +377,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+           const rests = foot.down && !foot.step;
+           const [ox, oz, turns] = rests && loop && wheels ? [tx - line.mid[0], tz - line.mid[1], course.turn] : rests && skim ? [-skim.lag[0], -skim.lag[1], 0] : [0, 0, 0]; // (a foot the body comes round over is as far off as it is from the middle of its stance, wherever its course has it by now; and one that is pushed off from as it is from the body as that is drawn)
+           const far = Math.hypot(foot.ex + ox, foot.ez + oz);
+-          if (rests && (far > most || Math.abs(foot.turn + turns) > FEET.twist)) { // at the end of its reach it is never dragged after the body: it is taken up, whatever the others do
++          if (rests && (far > most || Math.abs(foot.turn + turns) > FEET.twist || (hitches && far > FEET.hitch * long))) { // at the end of its reach it is never dragged after the body: it is taken up, whatever the others do
+             foot.step = { at: 0, over: FEET.quick * (spec?.quick ?? 1) * root, on: null, was: 0, high: (spec?.lift ?? FEET.lift) * long };
+           }
+           const furthest = most * FEET.sweeps;
+@@ -396,6 +407,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
            foot.puts += (puts - foot.puts) * near(SLIP.plants[puts ? 0 : 1] * root, dt);
            lift += Math.min(0, floor - sy) * foot.puts;
          }
@@ -2958,10 +3092,10 @@ index def9ddb61..deaa3ead7 100644
          const o = j * 3 + c;
 diff --git a/tests/bossBears.test.ts b/tests/bossBears.test.ts
 new file mode 100644
-index 000000000..9c9a9f744
+index 000000000..0b0df37a2
 --- /dev/null
 +++ b/tests/bossBears.test.ts
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,39 @@
 +/**
 + * What rears up is borne by its hind legs (docs/BOSS_MOTION.md; 2027-01-02). The clips of the Dunwich Horror hoist all twenty of its feet off
 + * the ground and hold them there for most of a second, and Bokrug's life took his hams up with him: both hung in the air. The feet that
@@ -2969,12 +3103,12 @@ index 000000000..9c9a9f744
 + */
 +
 +import { describe, expect, it } from 'vitest';
++import { motionOf } from '../src/data/motion/bossMotion';
 +import { ADVERSARIES, living } from './lifeRig';
-+import { motionOf } from '../src/data/motion';
 +
 +const BEFORE = 30; // ticks it stands first
 +const SETTLES = 8; // frames in which a foot that is to bear it may still be coming down
-+const OFF = 0.016; // of its height: how far over where it stood a foot that bears may be (a print of its own skin, and no more)
++const OFF = 0.03; // of its height: how far over where it stood the ankle of a foot that bears may be: it may be up on its toes there, and no more (without that they hung 0.1 to 0.14 over the ground)
 +const MOST = 0.25; // the share of those frames in which a foot may be up, taking a step
 +
 +const FOUND = ADVERSARIES.flatMap((id) => Object.entries(motionOf(id)?.steps?.stands ?? {}).map(([clip, stands]) => ({ id, clip, stands })));
@@ -2986,6 +3120,7 @@ index 000000000..9c9a9f744
 +    const l = living(id);
 +    const { frames } = l.model.clips.get(clip)!;
 +    const rest = l.play(BEFORE)[BEFORE - 1];
++    const ankle = l.rig.legs.map((leg) => leg.bones[leg.bones.length - 1] * 3 + 1);
 +    const ticks = l.play(frames, (k) => ({ kind: 'attack', move: clip, frame: k, frames }));
 +    l.rig.legs.forEach((leg, i) => {
 +      let [bears, up] = [0, 0];
@@ -2993,7 +3128,7 @@ index 000000000..9c9a9f744
 +        if (!feet.test(leg.foot)) continue;
 +        for (let f = from + SETTLES; f < Math.min(to, frames) - 1; f++) {
 +          bears++;
-+          if (ticks[f].feet[i][1] - rest.feet[i][1] > OFF * l.model.height) up++;
++          if (ticks[f].p[ankle[i]] - rest.p[ankle[i]] > OFF * l.model.height) up++;
 +        }
 +      }
 +      if (bears) expect(up / bears, `${leg.foot}: the share of that time it is up`).toBeLessThan(MOST);
