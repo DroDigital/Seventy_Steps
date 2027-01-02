@@ -37,9 +37,11 @@ export interface RoomDef {
   wide?: boolean; // hall only: a great hall of 3 × 3 cells
   rise?: number; // stair only: metres climbed toward the far side (negative descends)
   abyss?: boolean; // stair only: a monumental flight over the void, parapets for walls (round 104: the Stairs of Slumber's; world/abyssStair.ts)
+  gulf?: boolean; // it hangs in the gulf of sleep (2027-01-02; docs/SLUMBER.md): its own walls and roof hold whoever is in it and are not drawn, for there is nothing there; and it lies open to the rooms of its kind beside it
   steps?: number; // stair only: how many steps it is cut into (round 104: the Stairs of Slumber count theirs); else one for every 25 cm of rise
   hidden?: Veil;
   boss?: readonly string[]; // a boss arena
+  vault?: string; // the raised roof over it, where it is nobody's hall (data/hallVaults.ts)
   bossAt?: readonly [u: number, v: number]; // (2026-12-14) where its boss sits, across and along the room from its middle, turned to the middle; the fight's ring moved to take it in (world/roomFurnish.ts `bossRing`); else the room's middle
   variant?: 'boss';
   spawns?: readonly string[];
