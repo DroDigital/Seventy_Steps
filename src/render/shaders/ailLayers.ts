@@ -133,7 +133,7 @@ float fireHeat() {
   float mass = ailNoise(vec3(p.x * 2.0, p.y * 0.46 - t * 0.9, p.z * 2.0) + 21.0); // where there is more of it, and less
   float heat = (tongues * sqrt(tongues) * 0.41 + licks * 0.28 + mass * 0.31) * 2.0 - 0.64 - 0.72 * k - 0.46 * vFront.x; // (from skin that is all alight to tips that are few)
   heat -= 0.10 * smoothstep(0.55, 0.0, abs(vFront.y)); // (where a layer turns away it gives out before the next one does: none of their edges is seen)
-  heat += (much - 1.0) * 0.75;
+  heat -= (1.0 - much) * (0.75 + 0.26 * (1.0 - much)); // (a quarter of a gauge: one lick of it here or there)
   #ifdef AIL_FIGURE
     heat -= 0.15 * vFront.x; // (one plays him: what he does has to be seen through it)
   #endif
@@ -158,7 +158,7 @@ ${FLAME_RAMP_GLSL}
 void main() {
   float heat = fireHeat();
   if (!itsOwn(heat)) discard;
-  float seen = clamp(0.15 + heat * 0.88 * mix(1.0, 1.0 / max(0.98 - 0.75 * (1.0 - vFire.y), 0.28), 0.7), 0.0, 0.95); // (what there is of a small fire is as hot as of a great one)
+  float seen = clamp(0.15 + heat * 0.88 * mix(1.0, 1.0 / max(0.98 - (1.0 - vFire.y) * (1.01 - 0.26 * vFire.y), 0.24), 0.7), 0.0, 0.95); // (what there is of a small fire is as hot as of a great one)
   gl_FragColor = vec4(flameRamp(0, seen) * flameShine(seen), 0.0);
 }
 `;
