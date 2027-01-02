@@ -38,7 +38,13 @@ def laid(kit, rig, takes):
         # the coat, and what closes it below between itself and the legs
         u, h, v = out.T
         round_ = np.hypot(u / 0.29, (v - 0.01) / 0.21)
-        coat = ~arm & (h < 1.0) & ((h > 0.43) | ((h > 0.35) & (round_ > 0.79)))
+        coat = ~arm & (h < 1.0) & ((h > 0.43) | ((h > 0.345) & (round_ > 0.84)))
+        # where the one goes over into the other, in the dark of the coat, both are drawn in from its wall: a point that hangs half on a knee is never of what one sees
+        far = np.hypot(u / 0.292, (v - 0.022) / 0.222)
+        dark = (~arm & (round_ < 0.87)) * (kit.ramp(0.3, 0.345, h) * kit.ramp(0.56, 0.47, h))
+        near = 1 - dark * (1 - np.minimum(1, 0.69 / np.maximum(far, 1e-6)))
+        out[:, 0] *= near
+        out[:, 2] = 0.022 + (out[:, 2] - 0.022) * near
         shares.w[coat] = 0
         before = shares.w.copy()
         kit.cloth_shares(shares, rig, out, coat * 1.0)

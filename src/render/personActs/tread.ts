@@ -26,6 +26,7 @@ export interface Carried {
   z: number;
   yaw: number; // the way the feet point, both together
   over: number; // -1 to 1: how far the weight has to be over the right (-1) or the left foot (1) for a step that is begun or about to be
+  bears: number; // the z of the foot that carries him while the other is off the ground or about to be; the middle, with both down
   swing: number; // 0 with both down; at the height of a step 1 for the right foot, -1 for the left
 }
 
@@ -101,7 +102,7 @@ export class Tread {
     const [ry, ly] = [r[2] - stance.R[2], l[2] - stance.L[2]];
     const up = (side: Side): number => (feet[side].t < 1 ? Math.sin(Math.PI * feet[side].t) ** 2 : 0);
     const base = (stance.R[2] + stance.L[2]) / 2;
-    return { x: (r[0] + l[0]) / 2, z: (r[1] + l[1]) / 2, yaw: base + ry + wrapAngle(ly - ry) / 2, over: this.over, swing: up('R') - up('L') };
+    return { x: (r[0] + l[0]) / 2, z: (r[1] + l[1]) / 2, yaw: base + ry + wrapAngle(ly - ry) / 2, over: this.over, bears: bears ? (bears === 'R' ? r : l)[1] : (r[1] + l[1]) / 2, swing: up('R') - up('L') };
   }
 
   /** Brings both legs to the feet, once the hips are where they belong; and the hips down, where a leg would be too short. `heels`: how far each heel has come off the ground, metres. */
