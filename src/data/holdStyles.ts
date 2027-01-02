@@ -29,4 +29,5 @@ export interface HeldPose {
   wrench: number; // 0 to 1: how hard he is fighting the grip at this moment
   hurt: number; // frames since it last hurt him
   lift: number; // metres his whole body is off the ground
+  bow?: number; // radians he is dragged over toward what has him
 }

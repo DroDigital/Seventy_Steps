@@ -53,7 +53,7 @@ export function seize(g: Game, by: Entity, target: Entity): void {
   Object.assign(mover.get(target)!, { vx: 0, vz: 0, face: null });
   Object.assign(p, { buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, listening: null, kneeling: null, knock: null, escape: 0 });
   p.held = {
-    pose: { style: GRIPS[move].style, t: 0, wrench: 0, hurt: 0, lift: 0 },
+    pose: { style: GRIPS[move].style, t: 0, wrench: 0, hurt: 0, lift: 0, bow: GRIPS[move].bows },
     by, move, rank: rankOf(g, by), made: 0, pressed: -Infinity, kept: 0, hurts: 1, worry: 0, from: { ...transform.get(target)!.pos },
   };
   g.events.emit('HeldFast', { entity: target, by, style: GRIPS[move].style });

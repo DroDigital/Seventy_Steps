@@ -16,6 +16,7 @@ export const HELD = {
   stale: 0.3, // seconds without him drawn, between the grip and what follows it, after which nothing is left of it
   caught: 9, // frames for which his boots are brought where he struggles, as at the start of any move (poseBlend.ts), before they are kept where they stand
   change: 10, // frames from one grip into another
+  bows: 16, // frames over which he is dragged over toward what is smaller than he is
   felled: { frames: 13, back: 0.1, late: 1.1 }, // thrown down to be pinned: how long, how far back off his heels he goes on the way, and how quick the ground's jolt is
   /** His free hand: how far it is open (more than 0) or closed (less) on what holds him, how much and how fast it works at it, and how far a hurt springs it. */
   hand: {

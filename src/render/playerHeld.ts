@@ -139,6 +139,13 @@ function leant(b: BodyPose, k: (typeof PARTS)[number], ahead: number, right: num
   b[k].multiply(q.setFromAxisAngle(X, ahead)).multiply(q.setFromAxisAngle(Z, right));
 }
 
+/** Dragged over by what is smaller than he is: at the hips for the most part, his back giving after them, and his head kept up against it. */
+function bowed(b: BodyPose, by: number): void {
+  leant(b, 'torso', 0.7 * by, 0);
+  leant(b, 'chest', 0.3 * by, 0);
+  leant(b, 'head', -0.6 * by, 0);
+}
+
 /** What it does to him where it has him: his ribs jump, his head is snapped after them, his arms and his legs come last. */
 function jolt(b: BodyPose, since: number, hanging: number): void {
   const H = HELD.hurt;
@@ -215,6 +222,7 @@ export function struggle(f: Figure, h: HeldPose, time: number, stood: (out: Body
     if (k >= 1) s.before = null;
   }
   const free = hung(out, s.style, s.phase, s.lift);
+  if (h.bow) bowed(out, h.bow * smoothstep(s.t, 0, HELD.bows));
   jolt(out, h.hurt, free);
   if (s.style === 'pinned' && s.t < HELD.felled.frames + HELD.hurt.frames) {
     stood(WAS);
