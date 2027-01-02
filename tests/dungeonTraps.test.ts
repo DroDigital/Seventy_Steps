@@ -4,10 +4,12 @@
  * crossed on foot, and every mechanism warning before it strikes, striking, sparing the sheltered and never taking a body twice in a breath.
  */
 import { describe, expect, it } from 'vitest';
+import { GAS } from '../src/data/placeAfflictions';
 import { DUNGEON_TRAPS, type TrapKind } from '../src/data/dungeonTraps';
 import { DEEP_ONE } from '../src/data/placeholders';
 import { TRAP } from '../src/data/tuning';
 import type { Game } from '../src/systems/components';
+import { joinCompanion } from '../src/systems/coop';
 import { createWorldGame } from '../src/systems/game';
 import { bladeAt, boulderAt, trapRun } from '../src/systems/dungeonTraps';
 import { spawnCombatant } from '../src/systems/spawn';
@@ -127,6 +129,20 @@ describe('the traps at work', () => {
     run(g, TRAP.darts.warn + 60);
     expect(sprung.filter((s) => s.kind === 'darts').length).toBe(TRAP.darts.volley);
     expect(hp(g)).toBeLessThan(before);
+  });
+
+  it('leaves on him what it throws: poison from a dart, blood from a harpoon, the cold of the undertow, and the music in his head', () => {
+    for (const [d, kind, what] of [['curwen_catacombs', 'darts', 'poison'], ['red_hook_vaults', 'darts', 'bleed'], ['yhanthlei', 'tide', 'frost'], ['rue_dauseil', 'tide', 'delirium']] as const) {
+      const { p } = pieces().find((x) => x.d === d && x.p.kind === kind)!;
+      const g = standAt(kind === 'tide' ? p.rows![0]![0]! : p.at);
+      let loaded: string[] = [];
+      for (let i = 0; i < 900 && !loaded.length; i++) {
+        run(g, 1);
+        const a = g.ecs.c.ail.get(g.player.id);
+        loaded = [...Object.entries(a?.load ?? {}).filter(([, n]) => n! > 20).map(([k]) => k), ...Object.keys(a?.held ?? {})];
+      }
+      expect([...new Set(loaded)], d).toEqual([what]);
+    }
   });
 
   it('a boulder rolls the room’s length once its plate is pressed, striking the one who stays in its lane', () => {
@@ -350,6 +366,24 @@ describe('trap collision and foes', () => {
     const before = g.ecs.c.health.get(foe)!.hp;
     run(g, 5);
     expect(g.ecs.c.health.get(foe)!.hp).toBeLessThan(before);
+  });
+
+  it('a companion who stands in the gas breathes it as the investigator does', () => {
+    const { d, p } = first('gas');
+    const g = standAt(watchSpot(d, p));
+    joinCompanion(g);
+    const mate = g.coop!.seat.id;
+    const l = trapRun(g)!.live.find((x) => x.p === p)!;
+    Object.assign(l, { state: 'warn', left: 1, t: 0 });
+    for (let i = 0; i < 20; i++) {
+      const tr = g.ecs.c.transform.get(mate)!;
+      tr.pos = { ...p.at };
+      tr.prev = { ...p.at };
+      run(g, 1);
+    }
+    const kind = GAS[p.of === 'sanity' ? 'sanity' : 'stamina']!.kind;
+    expect(g.ecs.c.ail.get(mate)?.load[kind] ?? 0).toBeGreaterThan(5);
+    expect(g.ecs.c.ail.get(g.player.id)?.load[kind] ?? 0).toBe(0);
   });
 
   it('a concealed lurking foe does not press plates before it springs, and leaving a dungeon cleans up trap colliders', () => {

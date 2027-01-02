@@ -15,7 +15,7 @@ import { REGION_LAYOUTS, type RoadTexture } from '../data/regionFeatures';
 import type { RegionDef } from '../data/regions';
 import { coastOf } from '../world/coast';
 import { chunkContent } from '../world/chunks';
-import { roadShare } from '../world/regionPlan';
+import { roadShare, roadWay } from '../world/regionPlan';
 import { GROUND_CONTACT, MATERIAL } from '../data/fxTuning';
 import { WORLD } from '../data/tuning';
 import { bedShare, groundMark, type ArenaGround } from '../world/arenaGround';
@@ -31,7 +31,7 @@ import { CLIFF_BANK, CLIFF_LIP, cliffJob } from './cliffMesh';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { LAND_CASTER } from './landCaster';
 import { localStone } from './localStone';
-import { landFaceOf, laidFace, patchFaceOf, roadFaceOf, strandFace, type PatchKind } from './groundFaces';
+import { CLIFF_FACE, landFaceOf, laidFace, patchFaceOf, roadFaceOf, strandFace, type PatchKind } from './groundFaces';
 import type { TextureKind } from './textures';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -49,12 +49,15 @@ const ORGANIC = new Set<TextureKind>(['rot', 'grass', 'mud', 'sand', 'snow', 'fl
  * style cross-fade with this one's, and a patch of a different ground fades out.
  */
 const NO_WEAR = [0, 0, 0, 0] as const;
+/** Whether a realm's roads are of earth, and worn by carts (shaders/cartRoad.ts). */
+const carted = (realm: string): boolean => MATERIAL.cart.realms.includes(realm);
 export interface Beside { texture: TextureKind; road: RoadTexture | TextureKind; patch?: PatchKind }
 
 export function groundMaterial(texture: TextureKind, road: RoadTexture | TextureKind = 'cobble', patch?: PatchKind, beside?: Beside, realm: string | null = null): THREE.ShaderMaterial {
   const roadBeside = beside && beside.road !== road ? beside.road : undefined; // a road meets another road's style at a border: the two cross-fade, as the ground does
   const fade = !!beside && beside.patch !== patch; // and a patch of another ground than the one beside fades out toward the border, so its edge is not cut there
-  const wear = realm === null ? NO_WEAR : (MATERIAL.roads[realm] ?? MATERIAL.road); // 2026-12-12: the realm's roads worn as it wears them (shaders/material.ts); none on an arena's floor, which lies in the road's slot
+  const worn = realm === null ? NO_WEAR : (MATERIAL.roads[realm] ?? MATERIAL.road); // 2026-12-12: the realm's roads worn as it wears them (shaders/material.ts); none on an arena's floor, which lies in the road's slot
+  const wear = realm !== null && carted(realm) ? ([worn[0], worn[1], worn[2], 1 + worn[3]] as const) : worn; // (shaders/cartRoad.ts: over 1, its vertices tell how far the road's middle is)
   const key = `${texture}|${road}|${patch ?? ''}|${beside?.texture ?? ''}|${roadBeside ?? ''}|${fade ? 'fade' : ''}|${wear.join(',')}`;
   let m = materials.get(key);
   if (!m) materials.set(key, (m = createWorldMaterial({ texture, texture2: road, texture3: patch, texture4: beside?.texture, texture5: roadBeside, patchFade: fade, vertexColors: true, vary: 0.9, bomb: ORGANIC.has(texture), shore: true, snow: true, roadWear: wear })));
@@ -93,6 +96,8 @@ export function landFace(): THREE.BufferGeometry {
 
 const roadOf = (r: RegionDef): TextureKind => roadFaceOf(r.id, (REGION_LAYOUTS[r.id] ?? REGION_LAYOUTS.hub).road);
 const NEITHER = [0, 0] as const;
+const WHITE: Rgb = [1, 1, 1];
+
 interface Marked { k: number; tint: Rgb } // the ground of an arena, over the land's
 const bilinear = (c: readonly Rgb[], e: number, s: number): Rgb => mixRgb(mixRgb(c[0]!, c[1]!, e), mixRgb(c[2]!, c[3]!, e), s);
 
@@ -127,14 +132,16 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   const uv = new Float32Array(count * 2);
   const col = new Float32Array(count * 3);
   const splat = new Float32Array(count);
-  const edge = new Float32Array(count);
   const roads = chunkContent(cx, cz).roads;
+  const way = !past && roads.length && carted(region.id) ? new Float32Array(count) : null; // (2027-01-01: of a road that carts have worn: how far its middle is)
+  const edge = new Float32Array(count);
   const beside = besideOf(cx, cz);
   const [first, second] = [(beside.x ?? beside.z)?.region ?? region, (beside.x && beside.z)?.region ?? region];
   const across = beside.corner ?? first; // over the corner, where there is one
   const four = [region, first, second, across] as const;
   const [tints, sands] = [four.map((r) => r.biome.tint), four.map((r) => coastOf(r.id).sand)];
   const ownTint = region.biome.tint;
+  const earths = way ? four.map((r) => MATERIAL.cart.tones[r.id] ?? WHITE) : null; // (2027-01-02: a cart road's earth is its own realm's, whatever picture of earth it wears)
   const whites = four.some((r) => r.biome.texture === 'snow') ? four.map((r) => Number(r.biome.texture === 'snow')) : null; // which of the four lie under snow (2026-12-23)
   const over = past ? null : new Float32Array(beside.corner ? count : 0); // at a corner, the share of the realm across the line of z
   let blended = false;
@@ -202,6 +209,11 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
       for (const b of beds) rgb = mixRgb(rgb, scaleRgb(b.tint, GAIN), bedShare(b, x, z));
       col.set(rgb, v * 3);
       splat[v] = past ? sand : floor ? Math.max(roadShare(roads, x, z), share) : roadShare(roads, x, z);
+      if (way) {
+        way[v] = roadWay(roads, x, z, MATERIAL.cart.half, MATERIAL.cart.reach);
+        const [here, tone] = [Math.min(1, way[v]! * 1.6), bilinear(earths!, ...shares)];
+        col.set([rgb[0] * (1 + (tone[0] - 1) * here), rgb[1] * (1 + (tone[1] - 1) * here), rgb[2] * (1 + (tone[2] - 1) * here)], v * 3);
+      }
       if (over?.length) over[v] = shares[1];
     }
     if (j % ROWS_PER_STEP === ROWS_PER_STEP - 1) yield;
@@ -281,16 +293,16 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
         x0, z0, cells: cliffs, rock, normal: corner, beds: coastOf(region.id).beds,
         ground: (x, z, sand) => ground(x, z, sand, beside.x || beside.z ? sharesAt(beside, x, z) : NEITHER, null),
         stone: (x, z) => (beside.x || beside.z ? bilinear(stone, ...sharesAt(beside, x, z)) : stone[0]!),
-        material: () => laidMaterial({ texture: 'scarp', over: texture, beside: { texture: sandOf(region), over: texture }, patches: 0, vary: 0.6 }),
+        material: () => laidMaterial({ texture: CLIFF_FACE, over: texture, beside: { texture: sandOf(region), over: texture }, patches: 0, vary: 0.6 }),
       }, done);
     }
     return;
   }
   const besideAs = (r: RegionDef): Beside => ({ texture: face(r), road: roadOf(r), patch: patchOf(r) });
   const lay = floor ? (localStone(region.id, arenas[0]!.x, arenas[0]!.z).floor ?? laidFace(floor as TextureKind)) : roadOf(region);
-  part(parts[0]!, splat, edge, () => groundMaterial(texture, lay, patch, blended ? besideAs(first) : undefined, floor ? null : region.id));
+  part(parts[0]!, way ?? splat, edge, () => groundMaterial(texture, lay, patch, blended ? besideAs(first) : undefined, floor ? null : region.id));
   for (const f of works) part(f.index, f.splat, edge, () => groundMaterial(texture, laidFace(f.a.spec.texture as TextureKind), patch, blended ? besideAs(first) : undefined, null));
   if (!over?.length) return;
-  part(parts[1]!, splat, over, () => groundMaterial(texture, lay, patch, besideAs(second), floor ? null : region.id));
+  part(parts[1]!, way ?? splat, over, () => groundMaterial(texture, lay, patch, besideAs(second), floor ? null : region.id));
   part(parts[2]!, over, edge, () => laidMaterial({ texture, patch, over: face(second), beside: { texture: face(first), over: face(across), patch: patchOf(first) }, patches: patchOf(second) === patch ? 0 : 1 }));
 }

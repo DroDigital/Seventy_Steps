@@ -24,6 +24,7 @@ import { capsuleEnds, eyeAt, FILL, frameOf, outermost, skinNow, skinOf, skinWher
 import { anyBy, bodyIn, GAUGE, meanOf, shineOf, sidesOf, thereOf, type Plate } from './beastGauge';
 import type { Look } from './creatureLook';
 import { createHalos } from './halos';
+import { sieved } from './halfSeen';
 import { formOf, isForm } from './models/formRibbons';
 import { adriftOf } from './models/modelAdrift';
 import type { CreatureModel } from './models/modelFormat';
@@ -32,7 +33,6 @@ import { MODELS } from './models/modelSwitch';
 import { createModelViews, type ModelViews } from './models/modelViews';
 import { TONE_GLSL } from './shaders/tone';
 import { showRenderer } from './showRenderer';
-import { softenVeils, VEIL_THERE } from './softVeils';
 import { worldUniforms } from './worldMaterial';
 
 const STAGE = {
@@ -362,7 +362,7 @@ async function make(b: Body): Promise<boolean> {
   const made = scene.children.filter((o) => !before.has(o)) as THREE.Mesh[];
   for (const o of made) {
     plainly(o.material as THREE.ShaderMaterial);
-    b.fine = softenVeils(o.geometry) || b.fine;
+    b.fine ||= o.geometry.hasAttribute('aForm'); // (its veils)
   }
   const r = showRenderer()!;
   const programs = made.map((o) => r.compileAsync(o, camera, scene));
@@ -401,7 +401,12 @@ function plainly(material: THREE.ShaderMaterial): void {
   if (u.uFarMarks) u.uFarMarks.value = 0;
   if (u.uFarGlow) u.uFarGlow.value = new THREE.Vector3();
   if (u.uEldritch) u.uEldritch.value = 0;
-  material.fragmentShader = material.fragmentShader.replace(STEPS, '$1 + hash12(gl_FragCoord.xy)) / 16.0').replace(VEIL_THERE.from, VEIL_THERE.to);
+  material.fragmentShader = material.fragmentShader.replace(STEPS, '$1 + hash12(gl_FragCoord.xy)) / 16.0');
+  if ('CREATURE_FORM' in material.defines) { // (a veil is laid over the land in the dream; here there is none behind it)
+    material.defines = { ...material.defines, VEIL_SIEVED: '' };
+    Object.assign(material, { transparent: false, blending: THREE.NoBlending });
+  }
+  if ('HALF_SEEN' in material.defines) sieved(material);
 }
 
 /** Has the models' own hand draw a body `dt` seconds on: idling, or held at the first moment of that. */
@@ -436,7 +441,7 @@ function first(): ModelViews {
   const on = MODELS.on;
   MODELS.on = false;
   try {
-    return createModelViews(scene, world, (x, y, z, radius, rgb, gain) => void (radius < STAGE.heart ? halos.put(x, y, z, STAGE.eyes[0] * tall + radius, rgb, STAGE.eyes[1]) : halos.put(x, y, z, radius, rgb, gain)));
+    return createModelViews(scene, world, (x, y, z, radius, rgb, gain) => void (radius < STAGE.heart ? halos.put(x, y, z, STAGE.eyes[0] * tall + radius, rgb, STAGE.eyes[1] * Math.min(1, gain)) : halos.put(x, y, z, radius, rgb, gain)));
   } finally {
     MODELS.on = on;
   }

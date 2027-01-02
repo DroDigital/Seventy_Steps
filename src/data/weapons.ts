@@ -6,6 +6,7 @@
  */
 
 import { PLAYER_MOVES, type MoveDef, type MoveSet, type SwingAnim } from './moves';
+import type { DamageType } from './schema';
 
 /** Its critical strikes (2026-12-27, asked; systems/keen.ts): how many blows in one find their mark, and what one that does weighs, times itself. */
 export interface Keen {
@@ -13,10 +14,21 @@ export interface Keen {
   weight: number;
 }
 
+/** The wounds its edge opens (2027-01-02, asked; systems/edgeWounds.ts): how many of its light blows in one do, and how much of the gauge of bleeding one of those fills (data/afflictions.ts). */
+export interface Wounding {
+  chance: number;
+  load: number;
+}
+
+/** ...and what a heavy blow makes of both. */
+export const WOUND = { heavy: { chance: 1.5, load: 1.35 } } as const;
+
 export interface WeaponDef {
   name: string;
   note: string; // how it handles, in a line
   keen: Keen;
+  wound: Wounding;
+  kinds: readonly DamageType[]; // what sort of blow its swings are (data/affinities.ts): where there are two, the one that serves it better counts. A point put straight in is a thrust, whatever the arm (THRUSTS)
   moves: MoveSet; // its light1… and heavy1… chains
 }
 
@@ -93,12 +105,16 @@ export const WEAPONS = {
     name: 'Sword-cane',
     note: 'A blade in a walking stick. Quick enough, and it reaches.',
     keen: { chance: 0.08, weight: 1.6 },
+    wound: { chance: 0.25, load: 34 }, // a slim blade, made to be hidden and not to hew
+    kinds: ['slash'],
     moves: pick(['light1', 'light2', 'light3', 'heavy1', 'heavy2']),
   },
   axe: {
     name: "Woodsman's Axe",
     note: 'From the Whateley woodpile. Slow to lift; what it bites, it staggers.',
     keen: { chance: 0.06, weight: 2 }, // seldom, and terribly
+    wound: { chance: 0.3, load: 46 }, // it crushes as often as it opens; what it opens is wide
+    kinds: ['slash', 'blunt'], // an edge with three pounds of iron behind it
     moves: {
       light1: chop([60, -80], 'light2', 'overhead', 34, 19),
       light2: chop([-70, 70], 'light1', 'backhand', 38, 19),
@@ -110,6 +126,8 @@ export const WEAPONS = {
     name: 'Straight Razor',
     note: "A barber's razor from the Witch House. Four cuts before a cane finishes two; mind the short reach.",
     keen: { chance: 0.15, weight: 1.6 }, // many small cuts, and one in seven finds a vein
+    wound: { chance: 0.45, load: 30 }, // nothing is keener: shallow, and everywhere
+    kinds: ['slash'],
     moves: {
       light1: cut([60, -60], 'light2', 'slash', 15),
       light2: cut([-60, 60], 'light3', 'backhand', 15),
@@ -153,6 +171,8 @@ export const WEAPONS = {
     name: "Obed Marsh's Cutlass",
     note: 'Off the Sumatra Queen, rusted at the basket. Wide cuts that find more than one foe.',
     keen: { chance: 0.08, weight: 1.6 },
+    wound: { chance: 0.35, load: 36 }, // a curved edge draws as it cuts
+    kinds: ['slash'],
     moves: {
       light1: hew([80, -80], 'light2', 'slash', 25, 13),
       light2: hew([-80, 80], 'light3', 'backhand', 25, 13),
@@ -165,6 +185,8 @@ export const WEAPONS = {
     name: "Zamacona's Espada",
     note: 'A Spanish sword of 1541, from the depths of K\'n-yan. It reaches past a foe\'s guard; mind its narrow line.',
     keen: { chance: 0.12, weight: 1.8 }, // a point, put where it is meant to go
+    wound: { chance: 0.2, load: 34 }, // a narrow hole, that closes on itself
+    kinds: ['thrust'],
     moves: {
       light1: pierce('light2', 'thrust', 22, 11),
       light2: pierce('light1', 'thrust', 24, 11),
@@ -183,6 +205,12 @@ export const WEAPONS = {
 export type WeaponId = keyof typeof WEAPONS;
 export const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
 export const isWeapon = (id: string): id is WeaponId => Object.hasOwn(WEAPONS, id);
+
+/** The swings that put a point straight in: the cane's lunge, the razor's thrust and lunge, the espada's every blow. */
+const THRUSTS: ReadonlySet<string> = new Set<SwingAnim>(['thrust', 'lunge']);
+
+/** What sort of blow `move` is, struck with `id` in hand. */
+export const kindsOf = (id: WeaponId, move: MoveDef | undefined): readonly DamageType[] => (move?.anim && THRUSTS.has(move.anim) ? ['thrust'] : WEAPONS[id].kinds);
 
 /** The investigator's moves with `id` in hand: the sword-cane's chains give way to the weapon's. */
 export function armedMoves(id: WeaponId): MoveSet {
