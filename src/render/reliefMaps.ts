@@ -13,7 +13,8 @@
 import { drain } from '../core/slicer';
 import { SURFACE_RELIEF, type ReliefTune } from '../data/surfaceRelief';
 import { formSteps } from './reliefForm';
-import { TEXTURE_SIZE, type TextureKind } from './textures';
+import { isScan } from '../data/groundScans';
+import { RELIEF_SIZE, TEXTURE_SIZE, type TextureKind } from './textures';
 
 export interface ReliefSet {
   data: Uint8Array; // RGBA8, size x size, row-major
@@ -135,8 +136,11 @@ function halved(colour: Uint8Array, size: number): Uint8Array {
   return from;
 }
 
+/** Texels a side of the set that is made of `kind`. */
+const sizeOf = (kind: TextureKind): number => (isScan(kind) ? RELIEF_SIZE : TEXTURE_SIZE);
+
 /** The set of `kind` with `seed`, a row at a time, or null where the kind takes no relief. `colour` is its texture's RGBA8, if at hand. */
-export function* reliefSteps(kind: TextureKind, seed: number, colour?: Uint8Array, size = TEXTURE_SIZE): Generator<void, Omit<ReliefSet, 'ms'> | null> {
+export function* reliefSteps(kind: TextureKind, seed: number, colour?: Uint8Array, size = sizeOf(kind)): Generator<void, Omit<ReliefSet, 'ms'> | null> {
   const tune = SURFACE_RELIEF.kinds[kind];
   if (!tune) return null;
   const h = yield* formSteps(kind, seed, size, tune.invert);
@@ -145,7 +149,7 @@ export function* reliefSteps(kind: TextureKind, seed: number, colour?: Uint8Arra
 }
 
 /** The set of `kind` with `seed` made at once, or null where the kind takes no relief. */
-export function reliefSet(kind: TextureKind, seed: number, colour?: Uint8Array, size = TEXTURE_SIZE): ReliefSet | null {
+export function reliefSet(kind: TextureKind, seed: number, colour?: Uint8Array, size = sizeOf(kind)): ReliefSet | null {
   const start = performance.now();
   const set = drain(reliefSteps(kind, seed, colour, size));
   return set && { ...set, ms: performance.now() - start };
