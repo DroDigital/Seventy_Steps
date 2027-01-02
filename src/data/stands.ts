@@ -37,7 +37,7 @@ export interface StandDef {
 
 export const STANDS = {
   /** Arkham: the skunk-cabbages by the Gardner place, of a size and a colour that had no right to be. */
-  skunk_cabbage: { realm: 'arkham', high: 1.1, sway: 0.02 },
+  skunk_cabbage: { realm: 'arkham', high: 1.1, sway: 0.02, tone: [0.62, 0.66, 0.8] },
   /** Vermont: a great trunk long down, its heart red rot, its back a garden. */
   nurse_log: { realm: 'vermont', high: 1.25, tone: [0.62, 0.68, 0.72], solid: { kind: 'log', w: 0.95, d: 0.3, h: 0.8 }, coat: 0.5 },
   /** R'lyeh: what grew on its stones in the deep, and dries on them now. */
@@ -51,7 +51,7 @@ export const STANDS = {
   /** Yuggoth: what stands in its gardens beside the great fungi. */
   fungus_rods: { realm: 'yuggoth', high: 1.7, sheen: 'fungus', sway: 0.008, deep: 0.2, tone: [0.8, 0.72, 0.9] },
   /** The Dreamlands: ferns that have not unrolled since the world was young. */
-  croziers: { realm: 'dreamlands', high: 2.1, sway: 0.035 },
+  croziers: { realm: 'dreamlands', high: 2.1, sway: 0.035, tone: [0.56, 0.68, 0.84] },
   /** Innsmouth: a drowned cedar, hung with wrack, barnacled to where the tide comes. */
   wrack_cedar: { realm: 'innsmouth', high: 2.4, coat: 0, tone: [0.5, 0.56, 0.58], solid: { kind: 'stump', w: 0.2, h: 0.95 } },
   /** R'lyeh: sea-lilies that stand in the air as they stood in the water. */
