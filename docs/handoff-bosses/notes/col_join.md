@@ -28,3 +28,4 @@
 - azathoth r0/.6: idle .071 walk .229 blows .552 stagger .797 (still > .65). stagger rows: rim/mouth 1-1.5 m out, even FITTED caps -> in-game pose differs from clip poses (blend from idle up to 30 frames, or life springs). checking; idea: add half-blended poses to the fitter.
 - baking rest in order (bake_rest.log). --try numbers are FACTORS (1.15).
 - bands: factor 1.15 health good for medusa (11/83/100 at 36) and keziah (6/81/100)
+- azathoth stagger cause: NOT life; rim rows equal the clip pose. stagger = 3 of 133 poses, so drowned in every quantile (SELDOM .1, ASTRAY .03). Trying per-act rule (own capsules: stands > WELL in over half of any one act's poses -> drawn in for those). STAGE list act.log
