@@ -33,7 +33,7 @@
  * joint before it is turned (2026-12-12; a bone was a turn and a place, its size the body's).
  */
 
-import { MIND_SLIP, MORPH_SHADE, PICTURE_LIGHT, SOFT_QUIVER } from '../../data/creatureFx';
+import { MIND_SLIP, MORPH_SHADE, SOFT_QUIVER } from '../../data/creatureFx';
 import { WAVER_GLSL } from './bodyMatter';
 import { DEATH_MODEL_FRAG, DEATH_MODEL_VERT } from './deathModel';
 import { GLOBE_FRAG_HEAD, GLOBE_VERT, GLOBE_VERT_HEAD } from './globes';
@@ -300,6 +300,9 @@ ${WHIRL_VERT}
 
 /** Declarations for the fragment stage: the state, and what replaces the material's uniforms for a body drawn many at once. */
 export const SKIN_FRAG_HEAD = /* glsl */ `
+#ifdef SKIN_SHEET
+uniform vec2 uPictureShoulder; // from how bright on, and up to what, the light on its pictures comes on ever more softly (data/creatureFx.ts PICTURE_LIGHT, PALEST_SHOULDER)
+#endif
 varying vec4 vBody; // how lit of itself, how far dithered away, how far gone, how far it slips
 varying vec4 vTone;
 varying vec3 vRest;
@@ -395,7 +398,7 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
     col = spriteGraded(col, spriteToneBack(vTone, 1.0 - shown * uSpriteRevealMost)); // its realm's colours; its own in the lantern's light (shaders/spriteGrade.ts)
 #ifdef SKIN_SHEET
     float top = max(max(col.r, col.g), col.b); // a strong light on a bright picture (PICTURE_LIGHT)
-    if (top > ${glf(PICTURE_LIGHT.shoulder)}) col *= (${glf(PICTURE_LIGHT.shoulder)} + ${glf(1 - PICTURE_LIGHT.shoulder)} * (1.0 - exp((${glf(PICTURE_LIGHT.shoulder)} - top) / ${glf(1 - PICTURE_LIGHT.shoulder)}))) / top;
+    if (top > uPictureShoulder.x) col *= (uPictureShoulder.y - (uPictureShoulder.y - uPictureShoulder.x) * exp((uPictureShoulder.x - top) / (uPictureShoulder.y - uPictureShoulder.x))) / top;
 #endif
 #ifdef SKIN_PRISM
     if (vPrism > 0.5) col = prismed(col, tex4.rgb, n, toEye);

@@ -120,24 +120,27 @@ export const PICTURE_LIGHT = { vivid: [1.1, 0.24] as readonly [colour: number, l
 
 /**
  * By model: how much more light its high lights take, where `PICTURE_LIGHT` leaves them duller than they were (2027-01-02). These are the palest bodies:
- * their pictures are near white already, so nothing is left to lift in them, and by lantern the shoulder kept their brightest places one step of the
- * game's palette under the old page's (Charles Le Sorcier, whose face and hands are "of such a deathly, marble-like whiteness", came out a pale grey).
+ * their pictures are near white already, so nothing is left to lift in them, and by lantern their brightest places came out one step of the game's palette
+ * under the old page's (Charles Le Sorcier, whose face and hands are "of such a deathly, marble-like whiteness", was a pale grey). Theirs is the later and
+ * higher shoulder `PALEST_SHOULDER` (from where, and up to what, of white), for the screen has one of its own behind it (`HDR`, data/fxTuning.ts): the
+ * usual one and that together let nothing past five sixths of white, and keep these from burning out just as well without it.
  */
 export const PICTURE_GLEAM: Readonly<Record<string, number>> = {
   charles_le_sorcier: 0.8,
   ...(__DEMO__ ? {} : { // (none of these in the demo)
-    pickman: 0.65,
-    innsmouth_hybrid: 0.65,
+    pickman: 0.7,
+    innsmouth_hybrid: 0.6,
     moon_beast: 0.45,
-    nug: 0.5,
-    gyaa_yothn: 0.75,
+    nug: 0.45,
+    gyaa_yothn: 0.8,
     ghast: 0.45,
-    lilith: 0.5,
-    bokrug: 0.45,
-    shub_niggurath: 0.45,
-    flying_polyp_boss: 0.45,
+    lilith: 0.6,
+    bokrug: 0.4,
+    shub_niggurath: 0.4,
+    flying_polyp_boss: 0.4,
   }),
 };
+export const PALEST_SHOULDER: readonly [from: number, most: number] = [0.8, 1.3];
 
 export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : {
   dunwich_horror: 0.1, // (none in the demo, which has no Horror; 0.3 until 2026-12-24: so near a pure grey, the lift a dull body is given made its faint rings and its half face vivid)

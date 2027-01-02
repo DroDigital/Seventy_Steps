@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PICTURE_GLEAM, PICTURE_LIGHT } from '../src/data/creatureFx';
+import { PALEST_SHOULDER, PICTURE_GLEAM, PICTURE_LIGHT } from '../src/data/creatureFx';
 import { createModelBatch } from '../src/render/models/modelBatch';
 import { parseModel, type CreatureModel, type ModelLod, type ModelSheet } from '../src/render/models/modelFormat';
 import { morphOffsets } from '../src/render/models/modelMorphs';
@@ -313,13 +313,15 @@ describe('a body and its sheet', () => {
   });
 
   it('opens the high lights of the palest further than the others', () => {
-    const opened = (id: string): number =>
-      (createModelBatch(new THREE.Scene(), read(`public/creatures/models/${id}.s7m`), 'base', 1, 'bilinear').material.uniforms.uSpriteVivid.value as THREE.Vector2).y;
+    const lit = (id: string, uniform: string): number[] =>
+      (createModelBatch(new THREE.Scene(), read(`public/creatures/models/${id}.s7m`), 'base', 1, 'bilinear').material.uniforms[uniform].value as THREE.Vector2).toArray();
     for (const [id, light] of Object.entries(PICTURE_GLEAM)) {
       expect(light, id).toBeGreaterThan(PICTURE_LIGHT.vivid[1]);
-      expect(opened(id), id).toBe(light);
+      expect(lit(id, 'uSpriteVivid'), id).toEqual([PICTURE_LIGHT.vivid[0], light]);
+      expect(lit(id, 'uPictureShoulder'), id).toEqual([...PALEST_SHOULDER]);
     }
-    expect(opened('deep_one')).toBe(PICTURE_LIGHT.vivid[1]);
+    expect(lit('deep_one', 'uSpriteVivid')).toEqual([...PICTURE_LIGHT.vivid]);
+    expect(lit('deep_one', 'uPictureShoulder')).toEqual([PICTURE_LIGHT.shoulder, 1]);
   });
 });
 
