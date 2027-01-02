@@ -4,11 +4,11 @@
  * relief; and the set made over many frames is the very set made at once.
  */
 import { afterAll, describe, expect, it } from 'vitest';
-import { holdRelief, reliefFinish, reliefHeld, reliefIsOn, reliefSlot, reliefStats, reliefTick, reliefUniforms, setRelief } from '../src/render/reliefAtlas';
+import { holdRelief, layerOf as laidIn, reliefFinish, reliefHeld, reliefIsOn, reliefSlot, reliefStats, reliefTick, reliefUniforms, setRelief } from '../src/render/reliefAtlas';
 import { reliefSet } from '../src/render/reliefMaps';
-import { generateTexture, TEXTURE_SIZE } from '../src/render/textures';
+import { generateTexture, RELIEF_SIZE } from '../src/render/textures';
 
-const LAYER = TEXTURE_SIZE * TEXTURE_SIZE * 4;
+const LAYER = RELIEF_SIZE * RELIEF_SIZE * 4; // (2027-01-01: a photographed ground's form has twice the texels of a painted one's, which is laid in its layer twice as large)
 const layerOf = (i: number): Uint8Array => (reliefUniforms.uReliefMaps.value.image.data as Uint8Array).slice(i * LAYER, (i + 1) * LAYER);
 
 describe('surface relief made off the frame (2026-12-20)', () => {
@@ -36,7 +36,7 @@ describe('surface relief made off the frame (2026-12-20)', () => {
     expect(ticks.length).toBeGreaterThan(8); // spread over frames: the set is some tens of milliseconds of work
     const median = [...ticks].sort((a, b) => a - b)[Math.floor(ticks.length / 2)];
     expect(median).toBeLessThan(budget + 2); // a frame's share is its budget and one row's step (the median: a loaded runner's pauses aside)
-    expect(layerOf(slot[0])).toEqual(reliefSet('cobble', 31, colour)!.data);
+    expect(layerOf(slot[0])).toEqual(laidIn(reliefSet('cobble', 31, colour)!.data));
   });
 
   it('keeps a hold until it is let go, so the setting does not take back the debug panel or ?relief (2026-12-21)', () => {
@@ -58,6 +58,6 @@ describe('surface relief made off the frame (2026-12-20)', () => {
     setRelief(true);
     expect(reliefStats.pending).toBe(1);
     expect(reliefFinish()).toBe(1);
-    expect(layerOf(slot[0])).toEqual(reliefSet('dirt', 9, generateTexture('dirt', 9))!.data);
+    expect(layerOf(slot[0])).toEqual(laidIn(reliefSet('dirt', 9, generateTexture('dirt', 9))!.data));
   });
 });

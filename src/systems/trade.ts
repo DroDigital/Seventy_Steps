@@ -5,6 +5,7 @@
  * overworld and saved. Pure: no Three.js.
  */
 
+import { BLADE_OIL_CARRY, isBladeOil } from '../data/bladeOils';
 import { isLanternOil, LANTERN_OIL_CARRY } from '../data/lanternOils';
 import { isSalt, SALT_CARRY } from '../data/salts';
 import { GUN, REAGENT } from '../data/tuning';
@@ -31,6 +32,7 @@ export function hasRoom(g: Game, id: WareId): boolean {
   if (id === 'rounds' || id === 'silver') return roundsRoom(g, id === 'silver') > 0;
   if (id === 'vial') return g.player.reagentMax < REAGENT.maxDoses;
   if (isSalt(id)) return g.player.salts[id] < SALT_CARRY;
+  if (isBladeOil(id)) return g.player.bladeOils[id] < BLADE_OIL_CARRY;
   if (isLanternOil(id)) return g.player.lantern.flasks[id] < LANTERN_OIL_CARRY;
   return true;
 }
@@ -42,6 +44,7 @@ export function carried(g: Game, id: WareId): { have: number; most: number; unit
   if (id === 'silver') return { have: silverHeld(g.player), most: roundsMost(g, true), unit: 'silver rounds' };
   if (id === 'vial') return { have: g.player.reagentMax, most: REAGENT.maxDoses, unit: 'doses' };
   if (isSalt(id)) return { have: g.player.salts[id], most: SALT_CARRY, unit: 'papers' };
+  if (isBladeOil(id)) return { have: g.player.bladeOils[id], most: BLADE_OIL_CARRY, unit: 'bottles' };
   if (isLanternOil(id)) return { have: g.player.lantern.flasks[id], most: LANTERN_OIL_CARRY, unit: 'flasks' };
   return undefined;
 }
@@ -69,6 +72,7 @@ export function buy(g: Game, id: WareId): boolean {
   else if (id === 'silver') g.player.silver += n;
   else if (id === 'vial') addVial(g);
   else if (isSalt(id)) g.player.salts[id]++;
+  else if (isBladeOil(id)) g.player.bladeOils[id]++;
   else if (isLanternOil(id)) takeLanternOil(g, id, LANTERN_OIL_CARRY);
   else giveStones(g, 1);
   g.events.emit('Echoes', { change: 'spent', amount: price, total: g.player.echoes, on: 'ware' }); // (told with the ware in the pocket: what explains a first flask or salt looks for it there, ui/hints.ts)
