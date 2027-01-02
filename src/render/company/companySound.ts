@@ -1,8 +1,8 @@
 /**
  * What is heard of those he stood by as he goes about (2027-01-02; docs/OUTSIDENESS.md 8.3, 8.5): the small one's own voice, a thing it has knocked over, a dog beside itself behind a
  * fence, what he carries of somebody's that rings of itself, and, against the song in the sky, a prayer behind a lit door or one hymn and not all of it. The cats' recordings are those the
- * lanes of Ulthar have; the rest is made here until somebody records it (each goes by a key of its own, `company:...`, which data/plannedSounds.ts puts a recording before). Nobody says a
- * word that could be made out: what a voice behind a door says is a voice behind a door. Render only.
+ * lanes of Ulthar have; the rest goes by a key of its own, `company:...`, which data/plannedSounds.ts puts a recording before (tools/company_sounds.py), and what is made here is heard only
+ * until that has loaded. Hardly a word of what is prayed or sung can be made out: what a voice behind a door says is a voice behind a door. Render only.
  */
 
 import type { V3 } from '../../core/geom';
@@ -67,6 +67,9 @@ const HYMN: Sound = (() => {
   return out;
 })();
 
+/** Joe Mazurewicz ("the prayers against the Crawling Chaos now turning to an inexplicably triumphant shriek"), and the landlady ("Mrs. Herrero crossed herself when she looked at him"). */
+const IN_THEIR_OWN: ReadonlySet<string> = new Set(['mazurewicz', 'herrero']);
+
 export interface CompanySound {
   /** Fetches the cats' voices, for when one is wanted a moment from now. */
   ready(at: V3): void;
@@ -75,7 +78,8 @@ export interface CompanySound {
   purrs(seconds: number): void;
   crash(what: Crash, at: V3): void;
   dog(at: V3, n: number): void;
-  behindDoor(what: 'prayer' | 'hymn', at: V3): void;
+  /** `who`: whose door it is (data/shutIns.ts). Two of them have prayers of their own, in their own voice and their own tongue. */
+  behindDoor(what: 'prayer' | 'hymn', at: V3, who: string | null): void;
   stirs(what: readonly string[], at: V3): void;
 }
 
@@ -86,7 +90,7 @@ export function createCompanySound(audio: GameAudio): CompanySound {
       const small = Math.min(1.9, 1.06 / Math.sqrt(Math.max(0.2, size))); // (the smaller the throat the higher)
       if (what === 'mew') {
         if (!audio.sampleAt('cat.call' as never, at, { gain: 0.9 * gain, pitch: small, range: 26 })) audio.cry('meow', at, 0.8 * gain, 'cat');
-      } else if (what === 'purr') audio.recipe('company:purr', PURR, { at, gain: 0.5 * gain, range: 9, pitch: 1 / small ** 0.3, vary: 0.3 });
+      } else if (what === 'purr') audio.recipe('company:purr', PURR, { at, gain: 0.8 * gain, range: 9, pitch: 1 / small ** 0.3, vary: 0.3 });
       else audio.recipe('company:spit', SPIT, { at, gain: 0.55 * gain, range: 24, pitch: small ** 0.5, vary: 0.4 });
     },
     purrs(seconds) {
@@ -94,11 +98,11 @@ export function createCompanySound(audio: GameAudio): CompanySound {
         tone('sawtooth', hz, seconds, 0.17, { at: i * 0.35, to: hz * 1.02, attack: seconds * 0.4, vibrato: [0.31 + i * 0.07, 40], filter: { type: 'lowpass', hz: 120 + 26 * i, to: 210 + 26 * i, q: 1 } }),
         tone('sine', hz * 2, seconds, 0.1, { at: i * 0.2, attack: seconds * 0.45, vibrato: [0.27 + i * 0.05, 30] }),
       ]);
-      audio.recipe('company:purrs', [...many, noise('lowpass', 210, seconds, 0.05, { to: 320, attack: seconds * 0.5 })], { gain: 0.8, vary: 0 });
+      audio.recipe(seconds > 9 ? 'company:purrs:long' : 'company:purrs', [...many, noise('lowpass', 210, seconds, 0.05, { to: 320, attack: seconds * 0.5 })], { gain: 0.8, vary: 0 });
     },
     crash: (what, at) => void audio.recipe(`company:${what}`, CRASHES[what], { at, gain: 1, range: 60, vary: 0.3 }),
     dog: (at, n) => void audio.recipe('company:dog', DOG[n % DOG.length]!, { at, gain: 0.8, range: 46, vary: 0.5 }),
-    behindDoor: (what, at) => void audio.recipe(`company:${what}`, what === 'prayer' ? PRAYER : HYMN, { at, gain: 0.95, range: 95, vary: 0.05 }),
+    behindDoor: (what, at, who) => void audio.recipe(what === 'prayer' && who && IN_THEIR_OWN.has(who) ? `company:prayer:${who}` : `company:${what}`, what === 'prayer' ? PRAYER : HYMN, { at, gain: 0.95, range: 95, vary: 0.05 }),
     stirs: (_what, at) => void audio.recipe('company:stirs', [...ring(0, 1870, 0.5, 0.05), ...ring(0.19, 1790, 0.42, 0.035), ...ring(0.52, 1850, 0.5, 0.02)], { at, gain: 0.8, range: 7, vary: 0.4 }),
   };
 }

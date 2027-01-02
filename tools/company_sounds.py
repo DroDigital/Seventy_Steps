@@ -13,6 +13,7 @@ stands beside it in public/audio/CREDITS.md) into the one-shots public/audio/sfx
 The voice that sings did not know the tune it was asked for. It is set to it note by note (`hymn`: "Abide with Me", to Monk's of 1861) and is left as old and as unsteady as it was.
 MP3 at 44.1 kHz. Run `python3 tools/audio_levels.py` after it.
 """
+
 import os
 import subprocess
 import sys
@@ -72,7 +73,7 @@ def eased(y: np.ndarray, up: float, down: float) -> np.ndarray:
 
 
 def part(x: np.ndarray, a: float, b: float, lead: float = LEAD) -> np.ndarray:
-    return x[max(0, int((a - lead) * RATE)): int(b * RATE)]
+    return x[max(0, int((a - lead) * RATE)) : int(b * RATE)]
 
 
 def fall(raw, parts) -> np.ndarray:
@@ -80,7 +81,7 @@ def fall(raw, parts) -> np.ndarray:
     for name, a, b, k, at in parts:
         y = eased(part(band(raw(name), 70, 11000), a, b), 0.002, 0.28)
         i = int(at * RATE)
-        out[i: i + len(y)] += y / np.abs(y).max() * k
+        out[i : i + len(y)] += y / np.abs(y).max() * k
     return eased(out, 0.002, 0.2)
 
 
@@ -100,7 +101,7 @@ def crowd(raw, seconds: float, many: int, seed: int) -> np.ndarray:
             piece = eased(t, 0.3, 0.5)
             a, b = max(at, 0), min(at + len(piece), n)
             if b > a:
-                y[a:b] += piece[a - at: b - at]
+                y[a:b] += piece[a - at : b - at]
             at += len(piece) - int(0.55 * RATE)
         env = np.clip((np.arange(n) - begins) / (0.9 * RATE), 0, 1) * np.clip((ends - np.arange(n)) / (1.1 * RATE), 0, 1)
         far = r.uniform(0.35, 1)
@@ -144,15 +145,40 @@ def behind(y: np.ndarray, size: float = 0.42, wet: float = 0.5, seed: int = 1) -
 
 # Somebody at their prayers, by heart and louder than anybody needs: (take, from s, to s), one after another. It goes round, as a rosary does, so the second begins where the first has not ended.
 PRAYERS = {
-    'company_prayer_pl': [[('pl_c', 0.0, 7.95), ('pl_c', 8.40, 12.10)], [('pl_c', 8.40, 15.0), ('pl_c', 0.0, 5.10)]],  # the Hail Mary in Polish: whom the witch-house keeps awake has prayed it all night
+    'company_prayer_pl': [
+        [('pl_c', 0.0, 7.95), ('pl_c', 8.40, 12.10)],
+        [('pl_c', 8.40, 15.0), ('pl_c', 0.0, 5.10)],
+    ],  # the Hail Mary in Polish: whom the witch-house keeps awake has prayed it all night
     'company_prayer_es': [[('es_c', 0.0, 8.97), ('es_c', 9.31, 11.08)], [('es_c', 9.31, 15.66), ('es_c', 0.0, 3.98)]],  # and in Spanish
     'company_prayer': [[('psalm_a', 0.0, 11.9)], [('psalm_c', 3.74, 13.2), ('psalm_c', 0.0, 3.4)]],  # "Thou shalt not be afraid for the terror by night": two men
 }
 
 # The hymn. Each syllable of what was sung: its seconds in the take; and the note the tune has for it, semitones over the one it stands on, and its beats.
 LINES = (
-    [(0.62, 1.28, 4, 2), (1.32, 3.21, 4, 1), (3.22, 3.88, 2, 1), (3.92, 5.42, 0, 2), (5.80, 6.53, 7, 2), (6.54, 7.22, 9, 1), (7.25, 7.55, 7, 1), (7.55, 8.48, 7, 1), (8.48, 9.05, 5, 1), (9.05, 10.42, 4, 3.4)],  # A-bide with me; fast falls the e-ven-tide;
-    [(11.05, 11.67, 4, 2), (11.68, 13.64, 5, 1), (13.65, 14.30, 7, 1), (14.31, 15.74, 9, 2), (16.20, 16.88, 7, 2), (16.90, 17.53, 5, 1), (17.53, 18.16, 2, 1), (18.20, 18.90, 4, 1), (18.90, 19.46, 6, 1), (19.47, 21.60, 7, 3.6)],  # the dark-ness deep-ens; Lord, with me a-bide
+    [
+        (0.62, 1.28, 4, 2),
+        (1.32, 3.21, 4, 1),
+        (3.22, 3.88, 2, 1),
+        (3.92, 5.42, 0, 2),
+        (5.80, 6.53, 7, 2),
+        (6.54, 7.22, 9, 1),
+        (7.25, 7.55, 7, 1),
+        (7.55, 8.48, 7, 1),
+        (8.48, 9.05, 5, 1),
+        (9.05, 10.42, 4, 3.4),
+    ],  # A-bide with me; fast falls the e-ven-tide;
+    [
+        (11.05, 11.67, 4, 2),
+        (11.68, 13.64, 5, 1),
+        (13.65, 14.30, 7, 1),
+        (14.31, 15.74, 9, 2),
+        (16.20, 16.88, 7, 2),
+        (16.90, 17.53, 5, 1),
+        (17.53, 18.16, 2, 1),
+        (18.20, 18.90, 4, 1),
+        (18.90, 19.46, 6, 1),
+        (19.47, 21.60, 7, 3.6),
+    ],  # the dark-ness deep-ens; Lord, with me a-bide
 )
 STANDS = 277.2  # Hz, the note it stands on: a fifth and a half under the highest she reached
 BEAT = 0.5  # s: she takes it faster than it is meant to be taken
@@ -242,9 +268,9 @@ def main() -> None:
     for name, takes in PRAYERS.items():
         for k, parts in enumerate(takes if wanted(name) else ()):
             y = np.concatenate([eased(part(band(raw(take), 60, 15000), a, b, 0.02), 0.01, 0.06) for take, a, b in parts])
-            done(f'{name}{k + 1}', levelled(eased(behind(held(y), seed=k + 1), 0.005, 0.5), VOICE))
+            done(f'{name}{k + 1}', levelled(eased(held(behind(held(y), seed=k + 1), 0.4), 0.005, 0.5), VOICE))
     for k, lines in enumerate(HYMNS if wanted('company_hymn') else ()):
-        done(f'company_hymn{k + 1}', levelled(eased(behind(held(hymn(raw('hymn_a'), lines, 3 + k)), seed=9 + k), 0.005, 0.7), VOICE))
+        done(f'company_hymn{k + 1}', levelled(eased(held(behind(held(hymn(raw('hymn_a'), lines, 3 + k)), seed=9 + k), 0.6), 0.005, 0.7), VOICE))
 
 
 if __name__ == '__main__':

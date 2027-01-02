@@ -56,7 +56,7 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
   g.events.on('SungCut', ({ by }) => {
     const noise = noiseNow(g);
     if (by === 'kitten') falls = true;
-    else if ((by === 'prayer' || by === 'hymn') && noise?.spot) sound.behindDoor(by, noise.spot);
+    else if ((by === 'prayer' || by === 'hymn') && noise?.spot) sound.behindDoor(by, noise.spot, noise.who);
   });
 
   let roads = 0;
