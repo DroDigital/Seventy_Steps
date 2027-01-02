@@ -249,7 +249,7 @@ export const LILLIBRIDGE: PlacePerson = {
   },
 
   mutters: [
-    "[writing] 'Crowds.' No. [pause] 'A crowd.' No. [pause] 'Somebody.'",
+    "[writing] 'Crowds.' No. 'A crowd.' No. [pause] 'Somebody', and leave it at that.",
     "[under his breath] 'Indescribable.' Well, that's no use to anybody.",
     '[to himself] "Gibbering." [pause] Is that two b\'s? I could go back and look.',
     "[calling] You there! Have you got a minute? It's for the paper.",

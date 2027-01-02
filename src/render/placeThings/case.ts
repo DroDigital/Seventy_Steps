@@ -17,7 +17,7 @@ import { account } from './hieratic';
 import type { Lay } from './lettering';
 import { skin } from './skin';
 
-const GREY: Rgb = [0.52, 0.575, 0.635];
+const GREY: Rgb = [0.41, 0.49, 0.585];
 const BLACK: Rgb = [0.035, 0.03, 0.035];
 const RED: Rgb = [0.8, 0.12, 0.07];
 const [W, H, D] = [0.226, 0.302, 0.021]; // a ledger's, metres

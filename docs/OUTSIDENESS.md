@@ -264,14 +264,14 @@ Written out of the data by `tests/goodTable.ts`, and held to it by a test: when 
 | Etienne-Laurent de Marigny | *Tired. He talks as if there were somebody with him.* | 2 | – |
 | Old Zebulon Whateley | *And what then? Sing it shut. I am listening.* | 5 | *Tell them to come in, then, and welcome.* |
 | Old Zebulon Whateley | *Do not sing at all. That is your telephone. Go and answer it.* | 5 | *Tell them to come in, then, and welcome.* |
-| Edmund Carter | *A word of warning. Tell him not to turn it.* | 3 | *Do not lock it. He will only have to break it.* |
-| S'ngac | *To keep in whatever is in it. Stay out here.* | 5 | *It is nothing. Get in, and I will show you a planet.* |
-| S'ngac | *Come as you are, and never mind the bottle.* | 2 | *It is nothing. Get in, and I will show you a planet.* |
-| Benijah Corey | *He says that he is coming.* | 3 | – |
-| Benijah Corey | *He is a grown man. You have been dead for thirty years.* | 3 | – |
-| Benijah Corey | *He is in. He has had his supper.* | 3 | – |
-| Edwin M. Lillibridge | *Take it home. Somebody ought to print it.* | 3 | *Let him read it. He will only correct the spelling.* |
-| Edwin M. Lillibridge | *Stay for the end. I should like a witness.* | 3 | *Let him read it. He will only correct the spelling.* |
+| Edmund Carter | *A word of warning. Tell him not to turn it.* | 5 | *Do not lock it. He will only have to break it.* |
+| S'ngac | *To keep in whatever is in it. Stay out here.* | 8 | *It is nothing. Get in, and I will show you a planet.* |
+| S'ngac | *Come as you are, and never mind the bottle.* | 3 | *It is nothing. Get in, and I will show you a planet.* |
+| Benijah Corey | *He says that he is coming.* | 5 | – |
+| Benijah Corey | *He is a grown man. You have been dead for thirty years.* | 5 | – |
+| Benijah Corey | *He is in. He has had his supper.* | 5 | – |
+| Edwin M. Lillibridge | *Take it home. Somebody ought to print it.* | 5 | *Let him read it. He will only correct the spelling.* |
+| Edwin M. Lillibridge | *Stay for the end. I should like a witness.* | 5 | *Let him read it. He will only correct the spelling.* |
 | Both Hands Free | `black_case` set down at `knees` | 5 | `step` |
 | Three and Two | `last_letter` set down at `dan` | 5 | `waite` |
 | Three and Two | `last_letter` set down at `derby` | 5 | `waite` |
