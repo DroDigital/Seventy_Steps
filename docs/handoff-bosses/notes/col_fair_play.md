@@ -5,3 +5,7 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - placelib.ts: enter(fog) = real world fights via createWorldGame+passFog (51 fogs; works headless). wall.ts = cornered in the real places. sum.py <tag> compares trees.
 - mounts: moot in boss fights (mountGroundAllowed refuses while engagedFights; BossEngaged dismounts).
 - open-field escapes (esc) first 5 bosses: no traps.
+- esc (ss_e1, 47/54): nobody held > 360 frames; outliers are knock-downs and rolling head-on into a colossus's foot (cthulhu f1857: 90 frames rolling on the spot, thick part). Was no trap: turn aside and he is out.
+- rip.ts = riposte after a stance break (queued), pocket.ts = pockets (queued), jit.ts = shaking when pressed into the skin
+- esc done on both trees (sum.py esc). dodge.ts (every blow rolled from 8 ways x 3 moments; d1/d0.jsonl: yig, outsider same as before) queued; jit.ts queued. queue.sh runs: pocket, rip, wall, dodge, jit -> *.done
+- FOUND jit: pressed into a wedge of its parts he shivers: ~2 cm every frame, to and fro, for as long as he presses (hastur 1-3 of 16 sides, yig, azathoth): j0.jsonl
