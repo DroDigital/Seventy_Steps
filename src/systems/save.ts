@@ -37,6 +37,7 @@ import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
 import { pocketHolds } from './gun';
 import { oilCarry } from './keepsakes';
 import { stirringFrom, type Stirring } from './stirClock';
+import { influenceFrom, keptInfluence, type KeptInfluence } from './influenceState';
 import { lanternFrom, lanternKept, type KeptLantern } from './lanternOil';
 import { canTrack } from './quests';
 import { settleRelics } from './relics';
@@ -98,6 +99,7 @@ export interface SaveData {
   hunted?: Record<string, number>; // how many have fallen of those a quest's open hunt asks (2026-12-27)
   tracked?: string; // the side quest followed on the minimap and the map
   stirring?: Stirring; // when what is in his sleeve stirs again (limbs.ts; 2027-01-02)
+  influence?: KeptInfluence; // what the thing in the sky has left in his mind (influenceState.ts; 2027-01-02)
   marker?: { x: number; z: number }; // the place marked on the map (round 60; an older save's one, read as the first of `markers`)
   markers?: { x: number; z: number }[]; // the places marked on the map (round 68)
   met?: string[]; // the people talked with
@@ -173,6 +175,7 @@ export function snapshot(g: Game): SaveData {
     ...(ow.hunted.size && { hunted: Object.fromEntries(ow.hunted) }),
     ...(ow.tracked && { tracked: ow.tracked }),
     ...(ow.stirring && { stirring: { ...ow.stirring } }),
+    ...(ow.influence && { influence: keptInfluence(ow.influence) }),
     ...(ow.markers.length && { markers: ow.markers.map((m) => ({ x: Math.round(m.x * 10) / 10, z: Math.round(m.z * 10) / 10 })) }),
     met: [...ow.met],
     places: [...ow.places],
@@ -307,6 +310,7 @@ export function applySave(g: Game, s: SaveData): void {
   ow.told = new Set(s.told ?? []);
   settleRelics(ow.told); // a save from before the slots: the first two relics found stay worn
   for (const k of Object.keys(ow.tally) as (keyof Tally)[]) ow.tally[k] = Math.max(0, Math.round(s.tally?.[k] ?? 0));
+  ow.influence = influenceFrom(s.influence, ow.tally.frames); // (after the run's clock, which it counts by)
   ow.sold = new Map(Object.entries(s.sold ?? {}).filter(([id]) => Object.hasOwn(WARES, id)).map(([id, n]) => [id, clampInt(n, 0, 99)]));
   ow.wounds = new Map(Object.entries(s.wounds ?? {}).map(([id, f]) => [id, Math.min(1, Math.max(0.01, f))]));
   for (const [id, t] of c.tome) if (ow.read.has(t.name)) g.ecs.despawn(id);

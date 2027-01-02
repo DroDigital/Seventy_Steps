@@ -176,6 +176,9 @@ export interface GameEvents {
   SungCut: { by: string | null }; // ...and the voices go under: somebody makes a noise (`by`: who), or he has gone in or been set upon
   SungThrough: { what: 'seal' | 'step'; n: number; by: string | null }; // ...and it is over, and kept; `by`: whose noise was over the second line of it
   Whispered: { id: string; text: string; where: 'low' | 'margin' }; // a line of the voice (influence.ts)
+  RatherNot: { who: string }; // somebody's question was left by the row that says he would rather not say (ui/dialogue.ts; 2027-01-02)
+  CatLeft: { at: V3 }; // a cat has got down and gone because he came near (render/fauna.ts; 2027-01-02)
+  Woke: { stage: Stage }; // he has walked in his sleep, and comes to himself somewhere else (sleepwalk.ts; 2027-01-02)
   SeenThrough: { id: string }; // something that was a little wrong, looked at again
   TallMan: { here: boolean; at?: V3; why?: string }; // the tall man stands somewhere, or is gone (tallMan.ts)
   Courtesy: { realm: string; taken: boolean }; // what he offers when a land's first horror has fallen

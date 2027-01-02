@@ -51,6 +51,9 @@ export function pointIsUp(g: Game): boolean {
   return !inDungeon(pos.x, pos.z) && !coveredAt(pos.x, pos.y + 1, pos.z) && (claimRestAt(phaseOf(g.frame / SIM.hz), outsideStage(g))?.shown ?? 0) > 0.6;
 }
 
+/** Whether he has looked up at it this night, and it has answered. */
+export const lookedUp = (g: Game): boolean => watches.get(g)?.answered === Math.floor(nightOf(g.frame / SIM.hz));
+
 /** How long he stands before he turns to it, or 0: he does not. */
 export const idleFor = (g: Game): number => AFTER.idle.nearer[outsideStage(g)]! * AFTER.idle.among[standingAt(g)]!;
 
