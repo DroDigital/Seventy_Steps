@@ -323,6 +323,18 @@ function weigh(of: readonly Group[], t: number): Group {
 /** The farthest a group's members stand from its middle. */
 const WIDE = 3.4;
 
+/** How thick the tall ones stand where they are gathered: none between two stands, and in the middle of one so many more that there are as many of them in all. */
+function standsAt(x: number, z: number, apart: number): number {
+  const t = Math.min(1, Math.max(0, (valueNoise(x / apart, z / apart, 7907) - 0.42) / 0.24));
+  return 2.3 * t * t * (3 - 2 * t);
+}
+
+/** And of which kind: the most of a stand is of one. */
+function kindAt(x: number, z: number, apart: number, own: number): number {
+  const wide = apart * 1.3;
+  return own < 0.68 ? hash2(Math.floor(x / wide), Math.floor(z / wide), 47) : (own - 0.68) / 0.32;
+}
+
 function tallIn(plan: Plan, r: Rect, see: (g: Growth) => void): void {
   const { sheet } = plan;
   const { places, glades } = sheet.planting;
@@ -335,8 +347,10 @@ function tallIn(plan: Plan, r: Rect, see: (g: Growth) => void): void {
     if (gladeAt(plan, x, z).glade) continue;
     const place = places[plan.place[nearest(sheet, x, z)]!]!;
     const t = place.tall;
-    if (!t || c >= t.share) continue;
-    groupAt(plan, weigh(t.of, c / t.share), place, x, z, hash2(i, j, 41), hash2(i, j, 43), r, see);
+    if (!t) continue;
+    const share = t.share * (t.gathered ? standsAt(x, z, t.gathered) : 1);
+    if (c >= share) continue;
+    groupAt(plan, weigh(t.of, t.gathered ? kindAt(x, z, t.gathered, c / share) : c / share), place, x, z, hash2(i, j, 41), hash2(i, j, 43), r, see);
   }
   for (const q of sheet.glades) if (q.x > r.x0 - WIDE && q.x < r.x1 + WIDE && q.z > r.z0 - WIDE && q.z < r.z1 + WIDE) groupAt(plan, weigh(glades!.hearts, q.seed), null, q.x, q.z, (q.seed * 7.3) % 1, (q.seed * 3.9) % 1, r, see);
 }

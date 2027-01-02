@@ -75,8 +75,11 @@ export interface Place {
    * that one kind lies against another.
    */
   readonly beds?: readonly { readonly floor: readonly Grown[]; readonly stand?: readonly Grown[] }[];
-  /** What stands over it all, here and there, by threes and fives: the share of the ground's cells (`PLANTED.group` metres) that has a group at all, and which. */
-  readonly tall?: { readonly share: number; readonly of: readonly Group[] };
+  /**
+   * What stands over it all, here and there, by threes and fives: the share of the ground's cells (`PLANTED.group` metres) that has a group at all, and which. `gathered`: not strewn evenly but in stands so many
+   * metres from one to the next, each for the most part of one kind, with open ground between them: what gives a wide land its middle and its back.
+   */
+  readonly tall?: { readonly share: number; readonly of: readonly Group[]; readonly gathered?: number };
   /** What of it bows to the wind bows to the realm's `heart` instead. */
   readonly toward?: boolean;
 }
