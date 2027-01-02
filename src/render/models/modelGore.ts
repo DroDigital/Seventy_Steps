@@ -20,12 +20,13 @@ import { fleshOf } from './flesh';
 import { createGoreBody, layGore, nextWound, type GoreBody } from './goreBody';
 import { severing } from './limbCut';
 import { BLOW_CODE, createBlowReader, WOUNDS, type Blow } from './modelBlows';
-import { CLOSES, CLOSING, gleamOf, onCloth } from './modelGleam';
+import { CLOSES, CLOSING, onCloth } from './modelGleam';
 import { cutThrough, insideOf, lengthsOf, mayCut, wayOut, type Cut } from './modelCut';
 import type { FallenBlows } from './modelFallen';
+import { chars, facing, litPart, meets } from './modelMeets';
 import type { CreatureModel } from './modelFormat';
 import { bleed as bleeds, type Leak } from './modelBleed';
-import { partJoints, partNear, restOf, restWay, wayNow, type PartHit } from './modelParts';
+import { partJoints, restOf, restWay, wayNow, type PartHit } from './modelParts';
 import { createModelPieces, type OwnerOf, type PutPiece } from './modelPieces';
 import { copyPose, createPose, pointOn, type Pose } from './modelPose';
 import { remnantOf, type Carve } from './modelSever';
@@ -43,11 +44,15 @@ export const MODEL_GORE = {
   gape: 1.45, // a killing cut that could not go through a limb opens it so much wider
 };
 
+type Point = readonly [x: number, y: number, z: number];
+
 export interface GoreContext {
   id: Entity; model: CreatureModel; skin: string; key: string; mats: Float32Array; scale: number; rows: Float32Array; o: number; time: number; dissolve: number;
   spent?: boolean; // it has long been dead
   lies?: boolean; // it lies there slain: any blade may cut it further
   carve?: Carve; // has what is left of it drawn; none: it is not
+  /** Told of every blow that met it, whether or not it leaves a mark: the part of it that was nearest, the place on that one's skin, and the way that faces, in the world. */
+  met?: (blow: Blow, hit: PartHit, at: Point, out: Point) => void;
   falls?: FallenBlows;
   jolt?: (blow: Blow, bone: number, x: number, y: number, z: number) => void;
 }
@@ -85,11 +90,7 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
   });
   g.events.on('BoltLanded', (e) => { // fire that lands on a body chars it where it landed (its Hit, just before, is taken back for the mark)
     if (e.on !== 'body' || !e.fire) return;
-    for (const [id, b] of bodies) {
-      const t = g.ecs.c.transform.get(id);
-      const last = b.blows[b.blows.length - 1];
-      if (t && last && Math.hypot(t.pos.x - e.at.x, t.pos.z - e.at.z) < 1.6) [last.kind, last.points] = ['burn', [e.at.x, e.at.y, e.at.z]];
-    }
+    for (const [id, b] of bodies) chars(g, id, b.blows[b.blows.length - 1], e.at);
   });
   const letGo = (b: GoreBody): void => {
     if (!b.kept) b.left?.drop();
@@ -186,23 +187,10 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
     }
   };
 
-  /** Where a blow meets what there is of the body: the nearest of its shapes to the blow's path; `lit`: the part a light is in, which is metal. */
-  const met = (b: GoreBody, c: GoreContext, blow: Blow, lit: number): Hit | null => {
-    let hit: Hit | null = null;
-    for (let i = 0; i < blow.points.length; i += 3) {
-      const near = partNear(c.model, c.mats, c.scale, blow.points[i], blow.points[i + 1], blow.points[i + 2], (p) => p !== lit && c.model.parts[p].name !== 'rags', b.left?.shapes);
-      if (near && (!hit || near.gap < hit.gap)) hit = near;
-    }
-    return hit;
-  };
-
   /** What a blow leaves on it where it landed, what it throws out of it and what it takes off. `closes`: it is cloth with a light behind it, and does not bleed. */
   const marked = (b: GoreBody, c: GoreContext, blow: Blow, hit: Hit, closes: boolean): void => {
-    const along = blow.ax * hit.ux + blow.az * hit.uz;
-    let [sx, sy, sz] = [blow.ax - hit.ux * along, -hit.uy * along, blow.az - hit.uz * along]; // the way it came, across the part
-    const across = Math.hypot(sx, sy, sz);
-    [sx, sy, sz] = across > 0.2 ? [sx / across, sy / across, sz / across] : [blow.ax, 0, blow.az];
-    const skin = { x: hit.nx + sx * hit.r, y: hit.ny + sy * hit.r, z: hit.nz + sz * hit.r };
+    const { at: [x, y, z], out: [sx, sy, sz] } = facing(blow, hit);
+    const skin = { x, y, z };
     if (blow.kill) b.bleeding.stopped = c.time;
     const taken = closes ? null : takes(b, c, blow, hit);
     if (!closes && blow.kind !== 'burn') burst(b, c, blow, blow.kind, skin, { x: sx, y: sy, z: sz }, taken?.off ? BURSTS.through : 1);
@@ -269,15 +257,19 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
         b.pooled = true;
         blood?.pool(c.rows[c.o + 12], c.rows[c.o + 14], b.spilt, Math.min(GORE_FX.poolSize[1], GORE_FX.poolSize[0] * (0.6 + 0.4 * c.scale * c.model.height)), c.time);
       }
-      const lit = gleamOf(c.model)?.part ?? -1; // it does not bleed: "The cloth is cut and there is light behind it, and the cut closes"; the metal the light is in is not cut
+      const lit = litPart(c.model); // it does not bleed: "The cloth is cut and there is light behind it, and the cut closes"; the metal the light is in is not cut
       const closes = lit >= 0;
       if (closes) close(b, c.time);
       const shown = GORE_SETTING.on && (goreOf(c.key)[0] !== 'none' || closes);
       for (const blow of b.blows.splice(0)) {
-        if (!shown && !c.jolt && !c.falls) continue;
-        const hit = met(b, c, blow, lit);
+        if (!shown && !c.met && !c.jolt && !c.falls) continue;
+        const hit = meets(c.model, c.mats, c.scale, blow, b.left?.shapes);
         if (!hit) continue;
         const part = partJoints(c.model)[hit.part].name;
+        if (c.met) {
+          const { at, out } = facing(blow, hit);
+          c.met(blow, hit, at, out);
+        }
         c.jolt?.(blow, hit.bone, hit.x, hit.y, hit.z); // it answers the blow with the whole of itself (modelStruck.ts), and the slain are thrown by it (modelFallen.ts: after it is cut, so that each half has its own share), whatever of its blood is shown
         if (shown) marked(b, c, blow, hit, closes);
         c.falls?.struck(blow, hit.bone, part, hit.x, hit.y, hit.z);

@@ -1,0 +1,49 @@
+# rhan_tegoth: 3.00 m tall, goes at 3 m/s; as far off as he fights it, a metre is about 76 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+Globular body on six crab-clawed limbs, a proboscis, fur of feelers with fish eyes; never still. Film it again struck (body 95 %). Its clips are lively: take care not to overdo.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H3.0: root [low [hL0>..6..>pawhL [jawAhL jawBhL] hR0>..6..>pawhR [jawAhR jawBhR] furB] breast [head [prob0>..5..>prob4 eye0 x3 gill0L gill0R lock0a>lock0b>lock0c~>lock0d~ x8 furH] gill1L x2 gill1R x2 fL0>..6..>pawfL [jawAfL jawBfL] fR0>..6..>pawfR [jawAfR jawBfR] furT] mL0>..6..>pawmL [jawAmL jawBmL] mR0>..6..>pawmR [jawAmR jawBmR] furM hide0 x5]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  body[root low breast +4] 0.1..2.8 | fur[furT furM furB +1] 1000000000.0..-1000000000.0 | head[head eye0 eye1 +3] 1.6..2.7 | proboscis[prob0 prob1 prob2 +2] 1.8..2.3 | locks[lock0a lock0b lock0c +29] 1.4..2.9 | limbL[fL0 fL1 fL2 +2] 0.4..2.1 | limbR[fR0 fR1 fR2 +2] 0.4..2.1 | limbL2[mL0 mL1 mL2 +2] 0.4..1.9 | limbR2[mR0 mR1 mR2 +2] 0.4..1.9 | limbL3[hL0 hL1 hL2 +2] 0.4..1.8 | limbR3[hR0 hR1 hR2 +2] 0.4..1.8 | forepawL[pawfL] 0.1..0.7 | forepawR[pawfR] 0.1..0.7 | foreclawL[jawAfL jawBfL] -0.1..0.4 | foreclawR[jawAfR jawBfR] -0.1..0.4 | clawL2[pawmL jawAmL jawBmL] -0.1..0.7 | clawR2[pawmR jawAmR jawBmR] -0.1..0.7 | clawL3[pawhL jawAhL jawBhL] -0.1..0.7 | clawR3[pawhR jawAhR jawBhR] -0.1..0.7 | meal[hide0 hide1 hide2 +2] 1.0..1.6
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  rhan_suckers                 91f strikes 35-48
+  rhan_proboscis               90f strikes 41-46
+  rhan_claws                   86f strikes 32-48
+  rhan_feast                   53f strikes 33-43
+  rhan_throne                 139f strikes 53-93
+  rhan_hum                     86f cast: cry, goes off 28-48
+  rhan_stomp                   99f cast: stamp, goes off 53
+  rhan_feast_2                 43f strikes 22-32
+  rhan_feast_3                 91f strikes 37-42
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            360f loop still -   []
+  idle@1          264f loop still -   []
+  hurt_front       28f      still -   []
+  hurt_back        28f      still -   []
+  hurt_left        28f      still -   []
+  hurt_right       28f      still -   []
+  hurt_front@1     28f      still -   [land1_furB:6]
+  hurt_back@1      28f      still -   []
+  hurt_left@1      28f      still -   []
+  hurt_right@1     28f      still -   []
+  stagger          34f      still -   [land3_low:10]
+  stagger@1        34f      still -   [land3_low:10]
+  death            80f      still -   [land6_low:41]
+  arrive          384f      still -   []
+  phase           186f      still -   [cry:104 swap:158]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - turning: hR4 jerks at frame 37
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - its belly and furs that drag as it goes are being mended in code
+  - its paws have crab-like pincers, that are no part of its sole
+  - its middle pair of limbs hangs in the air holding the hide in the first phase and stands on the ground from the second on (`idle@1`, `walk@1` …): there their claws are held as its other feet are now (`rig.hands`: leave it)

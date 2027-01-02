@@ -1,0 +1,17 @@
+# join2: work/e3 (turn, sidestep, stagger) into work/e2 (onset of a wound), tree /home/user/ss_e2
+- merge begun (git merge --no-commit work/e3). Only textual clash docs/MAP.md: both new tests named, settled.
+- To film/probe, not covered by either: a wound that staggers (jolt + reel on the same tick); a wound as it lands from a dodge (frames 12-26: Step.starts under a skim); wound while turning.
+- merged and committed (3ce657a3e). Strip tool: new word `:staggers`, `in=evade/14` works. Probe: scratchpad/join2/probe.mjs <tree> <ids|all> snap|evade|then.
+- OLD FAULT (in base and both parents): a hand on a wound was off it in ONE picture as a blow of its own began (46 % of the height, Outsider head), and back in one as a reel ended (18 %). Mended: `minding` in modelLife.ts, ANSWER.minds.
+- NEW in the join: a foot struck as it lands from a step aside jumps (Step.starts under skim): mending in feet.ts.
+- Brown Jenkin evade/24 +33 pawL 70 %: old, in base too: look.
+- Mended & committed: minding, skims. Film words `:then=<move>/<ticks>` added to rows.mjs (uncommitted). Films in film/round2/join (a1,b_*,c_*,d_*): look fine but for
+- OLD FAULT, bigger now: terrible_old_man cane:front, tick 21: the whole body jumps up 10 % of height in one picture (legs.ts raise?). join2/trace.mjs shows it.
+- Cane fault mended at its cause in legs.ts (rooms of a stick counted the part in the floor). Sweep over all bodies: join2/sweep.mjs -> sw0.txt, sw1.txt (each part: wound / stagger / thenblow / thenstagger / evade12,16,20).
+- Jenkin foreR:front ticks 32-38: foreL flickers 2 cm, old (base too).
+- Mended since: withdraw.ts (a bud grown by dividing by its scale: shoggoth podR1 struck in evade/12 flew 10 heights; grows now by its whole length), guard.ts tipsOver (Medusa elbow flips as hand goes home; HANDS.tips), feet.ts `steps` (High Priest eldritch: hand with flute held 24 ticks and dropped).
+- Full sweeps after that: join2/swA.txt (e2), swB.txt (base)
+- withdraw.ts `buds`: bud or limb settled once, as it is struck (shoggoth_boss podR5 11% jump at 0.75 of its size). tests/bossJoins.test.ts (169; 27 red on the base). Docs done, f_mends.png looked at, good. Committed.
+- Left: brown_jenkin foreL flicker ticks 32-38 after foreR (old, ~3 px); Hound in bossSolid.
+- Final halves: join2/t1b.log, t2b.log (no source edits while they run)
+- Halves: 1271/1271 and 1928/1929; red: bossSolid the_hound (head leads the turn, comes 3 cm into him at probe 7; test's own clause allows 0.03; for the owner of solid). All committed at 0eb40750e.

@@ -1,0 +1,55 @@
+# cthulhu: 40.00 m tall, goes at 2 m/s; as far off as he fights it, a metre is about 10 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A mountain walked or stumbled: 30 m and more; lumbers; wings, a beard of feelers, flabby paws. His feelers follow his head. Blows land on his toes 55, paw digits 17, feelers 14 %: what does a mountain do when a toe is cut? (the toe lifts, the foot is drawn or set down again and the ground feels it; the head bows to look, slowly). Breathing good.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H40.0: root>hips [spine1 [spine2 [chest [neck [head [mantle1 eyeL1 x3 lidL1 x3 eyeR1 x3 lidR1 x3 feelerL0_0>..10..>feelerL0_9 x6 feelerR0_0>..10..>feelerR0_9 x6 petal0a>petal0b x6] mantle2] clavL>armL [foreL [handL [dig0L>tip0L x5] weedLfore0 x2] weedLarm0 weedLbrow0] clavR>armR [foreR [handR [dig0R>tip0R x5] weedRfore0 x2] weedRarm0 weedRbrow0] wingLA>wingLB>wingLH [wingLK wingL1a>wingL1b>wingL1c x4] weedLcape0 wingRA>wingRB>wingRH [wingRK wingR1a>wingR1b>wingR1c x4] weedRcape0] flankL flankR] belly weedLback0 weedRback0] thighL>shinL>footL [toe0L x4] thighR>shinR>footR [toe0R x4] sag rump]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  stalk[root hips spine1 +3] 8.7..25.4 | breast[spine2 chest flankL +1] 15.1..31.3 | head[neck head mantle1 +7] 20.0..34.1 | eyes[eyeL1 eyeL2 eyeL3 +3] 23.1..24.7 | armL[clavL armL] 15.5..28.6 | foreL[foreL] 9.2..20.1 | pawL[handL dig0L tip0L +8] 2.1..13.3 | thighL[thighL] 7.8..16.7 | shinL[shinL] 2.6..12.8 | footL[footL toe0L toe1L +2] -1.5..7.8 | wingL[wingLA wingLB wingLH +13] 16.3..35.1 | weedL[weedLcape0 weedLback0 weedLarm0 +3] 7.9..27.0 | armR[clavR armR] 15.5..28.5 | foreR[foreR] 9.2..20.1 | pawR[handR dig0R tip0R +8] 2.1..13.3 | thighR[thighR] 7.8..16.6 | shinR[shinR] 2.6..12.8 | footR[footR toe0R toe1R +2] -1.5..7.8 | wingR[wingRA wingRB wingRH +13] 16.3..35.1 | weedR[weedRcape0 weedRback0 weedRarm0 +3] 7.9..27.0 | feelers[feelerL0_0 feelerL0_1 feelerL0_2 +117] 5.2..24.1 | flaps[petal0a petal0b petal1a +9] 23.1..30.0
+
+
+BLOWS (frames of 60 a second)
+  stagger                      67f neither (not used in the fight)
+  death                        95f neither (not used in the fight)
+  cthulhu_feelers             242f strikes 141-164
+  cthulhu_claw                152f strikes 135-140
+  cthulhu_seize               254f strikes 143-158
+  cthulhu_call                123f cast: cry, goes off 57-85
+  cthulhu_surge               198f cast: stamp, goes off 105
+  cthulhu_fall                330f strikes 200-206
+  cthulhu_wings               214f strikes 114-125
+  cthulhu_rise                196f cast: call, goes off 102
+  cthulhu_drown               118f cast: draw, goes off 44-117
+  cthulhu_claw_2              159f strikes 21-57
+  cthulhu_drown_burst         167f strikes 94-100
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            480f loop still 62-148, 298-362, 364-386   []
+  speak            90f loop still -   []
+  idle@1          480f loop still 66-154, 298-392, 404-420   []
+  speak@1          90f loop still -   []
+  idle@2          480f loop still 68-96, 292-328   []
+  speak@2          90f loop still -   []
+  hurt_front       30f      still -   []
+  hurt_back        30f      still -   []
+  hurt_left        30f      still -   []
+  hurt_right       30f      still -   []
+  stagger          67f      still -   [land2_toe0R:50]
+  stagger@1        67f      still -   [land2_toe0R:50]
+  stagger@2        67f      still -   []
+  arrive          480f      still -   [rises:0 whole:24]
+  phase           228f      still -   [whole:40 swap:150]
+  phase@2         198f      still -   [whole:40 swap:126 land2_shinR:52 land1_shinL:65 land1_footL:75 land4_thighL:115 land3_hips:125]
+  burst           150f      still -   [land5_thighL:4]
+  death            95f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - judged with only one round so far
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - another session is making his fight anew (first on an island, then at sea, far larger): his blows may change. So see first to how he stands, goes, turns and takes a wound, then to his blows
+  - no hand of his goes to a wound (`guard: 0`): his arms are twenty metres long, and it looked like a man slapping a fly
+  - a hand of his that comes down on the ground is a foot as long as it bears (his walk is on his knuckles and feet)
+  - drown_burst sinks him 14.5 m into the sea on purpose

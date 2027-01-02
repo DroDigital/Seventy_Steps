@@ -5,9 +5,14 @@
  * nothing is allocated a frame. Quaternions are x, y, z, w; a bone rests with the world's own axes at its `at`.
  */
 
+import { motionOf } from '../../data/motion/bossMotion';
+import type { Motion, MotionManner, MotionStroke, MotionTrail } from '../../data/motion/motionTypes';
 import type { CreatureModel, ModelClip } from './modelFormat';
+import { bentLess } from './modelBend';
 import { writeBone } from './modelBones';
 import { SKIN_BONE, SKIN_HEADER } from '../shaders/skin';
+import { aroundUp, dragged, draggedOf, drawnRound, type Dragged } from './dragged';
+import { laid, lyingOf, type Lying, type Turn } from './lying';
 import { createDrapes, drapeBones, type DrapeState } from './modelDrape';
 import { MORPHS_MOST, morphNames } from './modelMorphs';
 
@@ -16,6 +21,7 @@ export interface Pose {
   pos: Float32Array; // three to a bone: metres added to its rest
   scl: Float32Array; // three to a bone: its own swell about its joint along the rest axes (1: none; tools/creatures/scales.py)
   morph: Float32Array; // a soft body's morph weights (render/models/modelMorphs.ts), MORPHS_MOST
+  strikes?: boolean; // it is in the midst of a blow (its life says so): a tail that lashes in it is not held by the ground (dragged.ts)
 }
 
 export const createPose = (bones: number): Pose => {
@@ -142,26 +148,45 @@ export interface Placement { x: number; y: number; z: number; yaw: number; scale
 export interface PoseScratch { wq: Float32Array; wp: Float32Array; ws: Float32Array }
 export const createScratch = (bones: number): PoseScratch => ({ wq: new Float32Array(bones * 4), wp: new Float32Array(bones * 3), ws: new Float32Array(bones * 3).fill(1) });
 
-/** Whether any clip of `model` swells a bone (a track of kind `scale`): its rows then carry SKIN_BONE.swollen texels a bone. */
+/** Whether what the life lays over a clip changes any bone's own size (data/motion). */
+const pinches = (does: readonly MotionStroke[]): boolean => does.some((s) => !!s.size);
+const resizes = ({ swells: lobes, hurt }: MotionManner): boolean => !!lobes?.length || !!hurt?.dent || !!hurt?.shrinks?.length || !!hurt?.own?.some(({ does }) => pinches(does));
+
+/** Whether a bone of `model` is ever swollen, by a clip (a track of kind `scale`) or by the life laid over them (data/motion): its rows then carry SKIN_BONE.swollen texels a bone. */
 const swollen = new WeakMap<CreatureModel, boolean>();
 export function swells(model: CreatureModel): boolean {
   let v = swollen.get(model);
-  if (v === undefined) swollen.set(model, (v = [...model.clips.values()].some((c) => c.tracks.some((t) => t.kind === 'scale'))));
+  if (v === undefined) {
+    const life = motionOf(model.id);
+    const grows = !!life && ([life, ...(life.later ?? [])].some(resizes) || [...(life.habits ?? []), ...Object.values(life.adds ?? {}).flat()].some(({ does }) => pinches(does)));
+    v = grows || [...model.clips.values()].some((c) => c.tracks.some((t) => t.kind === 'scale'));
+    swollen.set(model, v);
+  }
   return v;
 }
 /** The numbers in a row of its: its state, then its bones. */
 export const rowLength = (model: CreatureModel): number => (SKIN_HEADER + model.bones.length * (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain)) * 4;
 
-/** What a chain's bone carries between frames: where its tip is and how fast it goes (world); and its garments' cloth (modelDrape.ts). */
-export interface ChainState { tip: Float32Array; vel: Float32Array; live: boolean; phase: number; drape: DrapeState }
-export const createChains = (model: CreatureModel, phase: number): ChainState => {
+/** Whether `model` is a body of globes: a bone's first swell alone is its size, the others its light and what it shows (shaders/globes.ts). */
+export const isGlobes = (model: CreatureModel): boolean => model.meta.globes !== undefined;
+
+/** What a chain's bone carries between frames: where its tip is and how fast it goes (world), and how far its clip carries it instead (0 to 1); by bone, how far it may stand bent against the one before it, radians (0: as far as any); its garments' cloth (modelDrape.ts); what of the body lies on the ground (lying.ts), and what of it the ground holds (dragged.ts). */
+export interface ChainState { tip: Float32Array; vel: Float32Array; own: Float32Array; most: Float32Array; live: boolean; phase: number; drape: DrapeState; lying: Lying | null; drags: Dragged | null }
+export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: MotionTrail, bends: Motion['bends'] = motionOf(model.id)?.bends): ChainState => {
   const n = model.chains.reduce((s, c) => s + c.bones.length, 0);
-  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), live: false, phase, drape: createDrapes(model) };
+  const hems = trails?.cloth ? trails.bones : undefined;
+  const drags = hems || !trails ? lies && { bones: lies } : trails;
+  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), most: Float32Array.from(model.bones, (b) => ((bends?.find((t) => t.bones.test(b.name))?.most ?? 0) * Math.PI) / 180), live: false, phase, drape: createDrapes(model, hems), lying: lies ? lyingOf(model, lies) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
 };
 
 const GRAVITY = 9.8;
-const CHAIN_LENGTH = 0.16; // metres from a chain bone's joint to the point that swings
-const DOWN_LOOSE = 0.78; // each bone down a chain springs back at this share of the stiffness of the one above it
+export const CHAIN_LENGTH = 0.16; // metres from a chain bone's joint to the point that swings, of a body no taller than CHAIN_TALL...
+const CHAIN_TALL = 2; // ...and the further the taller one is, by this power of it (2026-12-28: at a man's length a giant's joint went further than that in a frame, and Father Dagon's tail, Bokrug's
+const CHAIN_LONGER = 0.75; // beards and the Black Goat's ropes flicked round through their own joints; the same pull bends them less now, and what they weigh bends them as much as it did)
+const CHAIN_TAKEN = 0.06; // seconds over which a chain its clip begins to carry is taken up from its swinging, and let back into it after (at once, the Dunwich horror's trunks jumped a metre as it was struck)
+const CHAIN_BENDS = -0.17; // the cosine of how far a chain is bent at one joint at the most, from where the clip has it: 100 degrees. No tail folds back into itself
+const CHAIN_SPENT = 0.9; // of its speed, what a frame leaves one that drags on the ground, or is bent as far as it goes
+export const DOWN_LOOSE = 0.78; // each bone down a chain springs back at this share of the stiffness of the one above it
 const DOWN_PHASE = 0.11; // and sways this share of a beat after it
 
 /** A globe's swell, the same every way. */
@@ -177,7 +202,9 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
   const [hy, s0] = [place.yaw / 2, place.scale];
   const [yx, yy, yz, yw] = [0, Math.sin(hy), 0, Math.cos(hy)];
   const bones = model.bones;
-  const globes = model.meta.globes !== undefined; // (a globe's first swell alone is its size, the others its light and what it shows: shaders/globes.ts)
+  const globes = isGlobes(model);
+  const lying = chains?.lying;
+  const drags = chains?.drags;
   let chainAt = 0;
   for (let i = 0; i < bones.length; i++) {
     const b = bones[i];
@@ -192,18 +219,38 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
     wp[t] = (p < 0 ? place.x : wp[p * 3]) + jx;
     wp[t + 1] = (p < 0 ? place.y : wp[p * 3 + 1]) + jy;
     wp[t + 2] = (p < 0 ? place.z : wp[p * 3 + 2]) + jz;
+    if (lying?.on[i] && !lying.first[i]) [px, py, pz, pw] = lying.free.subarray(p * 4, p * 4 + 4);
     const [lx, ly, lz, lw] = [pose.rot[r], pose.rot[r + 1], pose.rot[r + 2], pose.rot[r + 3]];
     let qx = pw * lx + px * lw + py * lz - pz * ly;
     let qy = pw * ly - px * lz + py * lw + pz * lx;
     let qz = pw * lz + px * ly - py * lx + pz * lw;
     let qw = pw * lw - px * lx - py * ly - pz * lz;
+    const [cqx, cqy, cqz, cqw] = [qx, qy, qz, qw];
     if (chains && isChain(model, i)) {
-      const own = pose.pos[t] !== 0 || pose.pos[t + 1] !== 0 || pose.pos[t + 2] !== 0; // carried by its clip (a charm let go): the clip's
+      const own = pose.pos[t] !== 0 || pose.pos[t + 1] !== 0 || pose.pos[t + 2] !== 0; // carried by its clip (a charm let go, a rope drawn out): the clip's
       const put = hiddenBy(model)[i]; // (2026-12-13) a part its morph has put away (the meta's `hides`) swings not at all: its points, drawn
       // to one inside the body, ride every bone of its chain, and a swing far down it carried them out through what hides them
-      [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0, own || (put > 0 && pose.morph[put - 1] >= 0.5));
+      [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0, own, put > 0 && pose.morph[put - 1] >= 0.5);
       chainAt++;
+      const most = p < 0 ? 0 : chains.most[i];
+      if (most) [qx, qy, qz, qw] = bentLess([qx, qy, qz, qw], [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], most); // (it swings on as it would: only what is seen of it comes to an end)
     }
+    if (lying?.on[i]) {
+      [qx, qy, qz, qw] = laid(lying, i, [qx, qy, qz, qw], p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], wp[t + 1] - place.y, s0, chains!.live ? dt : -1, isChain(model, i));
+    }
+    let round = 0;
+    if (drags?.on[i]) {
+      const swings = isChain(model, i);
+      const on: Turn = p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]];
+      const now: Turn = [qx, qy, qz, qw];
+      const sunk = lying?.on[i] ? lying.sunk[i] : 0; // (under the ground with its body, it lies nowhere)
+      round = (1 - sunk) * dragged(drags, i, swings ? [cqx, cqy, cqz, cqw] : now, now, on, wp[t], wp[t + 1], wp[t + 2], place.y, place.yaw, s0, chains!.live && sunk < 1 ? dt : -1, !!pose.strikes);
+      if (round) [qx, qy, qz, qw] = lying?.on[i] && !swings ? drawnRound(drags, i, on, now, round) : aroundUp(round, qx, qy, qz, qw); // (what is not laid on the ground after it is turned round alone: all it bears stays as high as it was)
+      if (round && lying?.on[i]) lying.free.set(aroundUp(round, lying.free[r], lying.free[r + 1], lying.free[r + 2], lying.free[r + 3]), r);
+    }
+    const kept = lying?.on[i] ? lying.kept[i] : 0;
+    const held = !!drags && drags.held[i] > 0.5;
+    if (chains && isChain(model, i) && (kept || Math.abs(round) > 1e-3)) rest(model, i, chainAt - 1, chains, qx, qy, qz, qw, wp, s0, kept > 1 || held, kept > 0 || held); // (what the ground has let go of falls and swings as it did)
     wq[r] = qx; wq[r + 1] = qy; wq[r + 2] = qz; wq[r + 3] = qw;
     s.ws[t] = pose.scl[t]; s.ws[t + 1] = pose.scl[t + 1]; s.ws[t + 2] = pose.scl[t + 2];
     if (globes) EVEN.fill(s.ws[t]);
@@ -211,6 +258,42 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
   }
   if (chains && model.drapes.length) drapeBones(model, s, out, at, place, chains.drape, dt, time, chains.phase);
   if (chains) chains.live = true;
+}
+
+/** The bones of a body `w` of the way from how it stood at one moment to how it stands at the next, moved by (dx, dy, dz): as `boneMatrices` leaves them, into `s` and `out`. */
+export function bonesBetween(model: CreatureModel, a: { bones: PoseScratch; mats: Float32Array }, b: { bones: PoseScratch; mats: Float32Array }, w: number, dx: number, dy: number, dz: number, s: PoseScratch, out: Float32Array): void {
+  const n = model.bones.length;
+  const by = [dx, dy, dz];
+  for (let i = 0; i < n * 4; i += 4) {
+    const [p, q] = [a.bones.wq, b.bones.wq];
+    const sign = p[i] * q[i] + p[i + 1] * q[i + 1] + p[i + 2] * q[i + 2] + p[i + 3] * q[i + 3] < 0 ? -1 : 1;
+    let long = 0;
+    for (let k = i; k < i + 4; k++) {
+      s.wq[k] = p[k] + (sign * q[k] - p[k]) * w;
+      long += s.wq[k] * s.wq[k];
+    }
+    long = Math.sqrt(long) || 1;
+    for (let k = i; k < i + 4; k++) s.wq[k] /= long;
+  }
+  for (let i = 0; i < n * 3; i++) {
+    s.wp[i] = a.bones.wp[i] + (b.bones.wp[i] - a.bones.wp[i]) * w + by[i % 3];
+    s.ws[i] = a.bones.ws[i] + (b.bones.ws[i] - a.bones.ws[i]) * w;
+  }
+  for (let i = 0; i < n * 12; i++) out[i] = a.mats[i] + (b.mats[i] - a.mats[i]) * w + (i % 4 === 3 ? by[((i % 12) - 3) / 4] : 0);
+}
+
+/** A chain's bone that lies on the ground (`lies`), or is bent no further, turned as `q` in the world: its tip is there, and what drove it on is spent. */
+function rest(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, wp: Float32Array, scale: number, lies: boolean, spent: boolean): void {
+  const child = chainsOf(model).child[bone];
+  const [from, to] = [model.bones[bone].at, child >= 0 ? model.bones[child].at : null];
+  const [dx, dy, dz] = to ? [to[0] - from[0], to[1] - from[1], to[2] - from[2]] : restDir(model, bone);
+  const [cx, cy, cz] = [qy * dz - qz * dy, qz * dx - qx * dz, qx * dy - qy * dx];
+  const len = (CHAIN_LENGTH * scale * chainsOf(model).longer) / (Math.hypot(dx, dy, dz) || 1);
+  st.tip[k * 3] = wp[bone * 3] + (dx + 2 * (qw * cx + qy * cz - qz * cy)) * len;
+  st.tip[k * 3 + 1] = wp[bone * 3 + 1] + (dy + 2 * (qw * cy + qz * cx - qx * cz)) * len;
+  st.tip[k * 3 + 2] = wp[bone * 3 + 2] + (dz + 2 * (qw * cz + qx * cy - qy * cx)) * len;
+  if (spent) for (const c of [0, 1, 2]) st.vel[k * 3 + c] *= CHAIN_SPENT;
+  if (lies) st.vel[k * 3 + 1] = Math.max(0, st.vel[k * 3 + 1]);
 }
 
 /** By bone, the morph that puts its part away (the meta's `hides`: Wilbur Whateley's `stowed` feelers), its index and one; 0: none. */
@@ -230,13 +313,13 @@ export function hiddenBy(model: CreatureModel): Uint8Array {
 }
 
 /** Each bone's chain (or -1), how far down it it hangs (0 for the first), and its child (or -1). */
-interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array }
+export interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array; longer: number }
 const chainSets = new WeakMap<CreatureModel, ChainSet>();
-function chainsOf(model: CreatureModel): ChainSet {
+export function chainsOf(model: CreatureModel): ChainSet {
   let set = chainSets.get(model);
   if (!set) {
     const n = model.bones.length;
-    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1) };
+    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1), longer: Math.max(1, model.height / CHAIN_TALL) ** CHAIN_LONGER };
     model.chains.forEach((c, k) => c.bones.forEach((b, d) => { s.bone[b] = 1; s.spec[b] = k; s.depth[b] = d; }));
     for (let i = n - 1; i >= 0; i--) if (model.bones[i].parent >= 0) s.child[model.bones[i].parent] = i;
     chainSets.set(model, (set = s));
@@ -246,8 +329,8 @@ function chainsOf(model: CreatureModel): ChainSet {
 const isChain = (model: CreatureModel, bone: number): boolean => chainsOf(model).bone[bone] === 1;
 
 const swung: [number, number, number, number] = [0, 0, 0, 1];
-/** A chain bone's world rotation: the clip's, turned so the bone points at its swinging tip; `held` (the clip carries it by an offset of its own, a thing let go): the clip's, its tip kept there. */
-function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, hx: number, hy: number, hz: number, dt: number, time: number, scale: number, held = false): [number, number, number, number] {
+/** A chain bone's world rotation: the clip's, turned so the bone points at its swinging tip; `own` (the clip carries it by an offset of its own, a thing let go): the clip's, come to little by little; `held` (put away): the clip's, its tip kept there. */
+function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, hx: number, hy: number, hz: number, dt: number, time: number, scale: number, own = false, held = false): [number, number, number, number] {
   const set = chainsOf(model);
   const [spec, depth, child] = [model.chains[set.spec[bone]], set.depth[bone], set.child[bone]];
   const b = model.bones[bone];
@@ -268,10 +351,12 @@ function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx
   tx += nx0 * nod + sx * lean;
   ty += ny0 * nod;
   tz += nz0 * nod + sz * lean;
-  const len = CHAIN_LENGTH * scale;
+  const len = CHAIN_LENGTH * scale * set.longer;
   const o = k * 3;
+  if (!st.live) st.own[k] = own ? 1 : 0;
+  else if (dt > 0) st.own[k] += ((own ? 1 : 0) - st.own[k]) * (1 - Math.exp(-dt / CHAIN_TAKEN));
   const [gx, gy, gz] = [hx + tx * len, hy + ty * len, hz + tz * len];
-  if (held || !st.live || dt <= 0 || dt > 0.2 || Math.hypot(st.tip[o] - gx, st.tip[o + 1] - gy, st.tip[o + 2] - gz) > 1.5 * scale) {
+  if (held || !st.live || dt <= 0 || dt > 0.2 || Math.hypot(st.tip[o] - gx, st.tip[o + 1] - gy, st.tip[o + 2] - gz) > 1.5 * scale * set.longer) {
     st.tip[o] = gx; st.tip[o + 1] = gy; st.tip[o + 2] = gz;
     st.vel[o] = st.vel[o + 1] = st.vel[o + 2] = 0;
   } else {
@@ -281,7 +366,7 @@ function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx
     const [stiff, damp] = [spec.stiff * DOWN_LOOSE ** depth, spec.damp * DOWN_LOOSE ** (depth / 2)];
     for (let n = 0; n < steps; n++) {
       st.vel[o] += (stiff * (gx - st.tip[o]) - damp * st.vel[o]) * h;
-      st.vel[o + 1] += (stiff * (gy - st.tip[o + 1]) - damp * st.vel[o + 1] - GRAVITY * spec.weight * 0.2) * h;
+      st.vel[o + 1] += (stiff * (gy - st.tip[o + 1]) - damp * st.vel[o + 1] - GRAVITY * spec.weight * 0.2 * set.longer) * h;
       st.vel[o + 2] += (stiff * (gz - st.tip[o + 2]) - damp * st.vel[o + 2]) * h;
       st.tip[o] += st.vel[o] * h; st.tip[o + 1] += st.vel[o + 1] * h; st.tip[o + 2] += st.vel[o + 2] * h;
     }
@@ -296,8 +381,23 @@ function swing(model: CreatureModel, bone: number, k: number, st: ChainState, qx
   [nx, ny, nz] = [nx * nn, ny * nn, nz * nn];
   const tn = 1 / (Math.hypot(tx, ty, tz) || 1);
   [tx, ty, tz] = [tx * tn, ty * tn, tz * tn];
-  const dot = tx * nx + ty * ny + tz * nz;
-  if (dot > 0.99999 || dot < -0.99) return (swung[0] = qx, swung[1] = qy, swung[2] = qz, swung[3] = qw, swung);
+  const carried = st.own[k];
+  if (carried > 0.995 && own) return (swung[0] = qx, swung[1] = qy, swung[2] = qz, swung[3] = qw, swung);
+  if (carried > 0.005) {
+    [nx, ny, nz] = [nx + (tx - nx) * carried, ny + (ty - ny) * carried, nz + (tz - nz) * carried];
+    const n = 1 / (Math.hypot(nx, ny, nz) || 1);
+    [nx, ny, nz] = [nx * n, ny * n, nz * n];
+  }
+  let dot = tx * nx + ty * ny + tz * nz;
+  if (dot > 0.99999 || dot < -0.99999) return (swung[0] = qx, swung[1] = qy, swung[2] = qz, swung[3] = qw, swung);
+  if (dot < CHAIN_BENDS && !held) { // bent as far as it goes: it stays on that side, and what drove it further is spent
+    const side = 1 / Math.hypot(nx - tx * dot, ny - ty * dot, nz - tz * dot);
+    const across = Math.sqrt(1 - CHAIN_BENDS * CHAIN_BENDS) * side;
+    [nx, ny, nz] = [tx * CHAIN_BENDS + (nx - tx * dot) * across, ty * CHAIN_BENDS + (ny - ty * dot) * across, tz * CHAIN_BENDS + (nz - tz * dot) * across];
+    dot = CHAIN_BENDS;
+    st.tip[o] = hx + nx * len; st.tip[o + 1] = hy + ny * len; st.tip[o + 2] = hz + nz * len;
+    st.vel[o] *= 0.5; st.vel[o + 1] *= 0.5; st.vel[o + 2] *= 0.5;
+  }
   let [rx, ry, rz, rw] = [ty * nz - tz * ny, tz * nx - tx * nz, tx * ny - ty * nx, 1 + dot];
   const rn = 1 / Math.hypot(rx, ry, rz, rw);
   [rx, ry, rz, rw] = [rx * rn, ry * rn, rz * rn, rw * rn];
@@ -337,7 +437,7 @@ function restDir(model: CreatureModel, bone: number): [number, number, number] {
 export function skinTexels(model: CreatureModel, s: PoseScratch, place: Placement, out: Float32Array, at: number): void {
   const { wq, wp, ws } = s;
   const step = (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain) * 4;
-  const globes = model.meta.globes !== undefined; // (a globe's first swell alone is its size: shaders/globes.ts)
+  const globes = isGlobes(model);
   model.bones.forEach((b, i) => {
     const [qx, qy, qz, qw] = [wq[i * 4], wq[i * 4 + 1], wq[i * 4 + 2], wq[i * 4 + 3]];
     const [ax, ay, az] = [b.at[0] * place.scale, b.at[1] * place.scale, b.at[2] * place.scale];

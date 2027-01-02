@@ -1,0 +1,38 @@
+# dunwich_horror: 9.00 m tall, goes at 3 m/s; as far off as he fights it, a metre is about 38 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A vast bulk on two dozen legs, never all stepping at once; trunks, ropes, half a face on top. Weak when struck: hips hardly show (3.4 px, before 2.4): the bulk should give as a heavy bag of flesh does, the ropes and trunks near the wound fly, the legs under the blow buckle a little. Dent push .015 is small: try up to .03.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H9.0: root>hips [belly [waist [chest [crown face [brow jaw] rope2_1~>rope2_2~>rope2_3~ x5] trunkL0_1>..7..>mawL0~ x3 trunkR1_1>..7..>mawR1~ x3 rope7_1~>rope7_2~>rope7_3~] trunkL1_1>..7..>mawL1~ x3 trunkR0_1>..7..>mawR0~ x3 rope0_1~>rope0_2~>rope0_3~ x4] thigh0>shin0>foot0>sole0 x20 rope4_1~>rope4_2~>rope4_3~ x2]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  body[belly root hips +3] -0.0..9.9 | face[face brow jaw] 5.1..8.8 | legL0[thigh0 shin0 foot0 +1] -0.7..3.6 | legL1[thigh1 shin1 foot1 +1] -0.5..3.4 | legL2[thigh2 shin2 foot2 +1] -0.7..3.9 | legL5[thigh3 shin3 foot3 +1] -0.6..3.4 | legL8[thigh4 shin4 foot4 +1] -0.7..3.7 | legL9[thigh5 shin5 foot5 +1] -0.5..3.4 | legL10[thigh6 shin6 foot6 +1] -0.7..3.8 | legR8[thigh7 shin7 foot7 +1] -0.6..3.4 | legR7[thigh8 shin8 foot8 +1] -0.7..3.7 | legR4[thigh9 shin9 foot9 +1] -0.6..3.5 | legR1[thigh10 shin10 foot10 +1] -0.7..3.9 | legR0[thigh11 shin11 foot11 +1] -0.5..3.3 | legL3[thigh12 shin12 foot12 +1] -0.4..2.7 | legL4[thigh13 shin13 foot13 +1] -0.5..2.8 | legL6[thigh14 shin14 foot14 +1] -0.4..2.7 | legL7[thigh15 shin15 foot15 +1] -0.4..2.8 | legR6[thigh16 shin16 foot16 +1] -0.4..2.7 | legR5[thigh17 shin17 foot17 +1] -0.5..2.8 | legR3[thigh18 shin18 foot18 +1] -0.4..2.7 | legR2[thigh19 shin19 foot19 +1] -0.4..2.8 | trunkL0[trunkL0_1 trunkL0_2 trunkL0_3 +4] 4.6..6.3 | trunkL1[trunkL1_1 trunkL1_2 trunkL1_3 +4] 3.9..5.6 | trunkL2[trunkL2_1 trunkL2_2 trunkL2_3 +4] 5.6..8.6 | trunkL3[trunkL3_1 trunkL3_2 trunkL3_3 +4] 3.4..4.8 | trunkL4[trunkL4_1 trunkL4_2 trunkL4_3 +4] 5.5..7.1 | trunkL5[trunkL5_1 trunkL5_2 trunkL5_3 +4] 4.0..6.4 | trunkR0[trunkR0_1 trunkR0_2 trunkR0_3 +4] 3.9..6.2 | trunkR1[trunkR1_1 trunkR1_2 trunkR1_3 +4] 5.5..7.9 | trunkR2[trunkR2_1 trunkR2_2 trunkR2_3 +4] 3.4..5.4 | trunkR3[trunkR3_1 trunkR3_2 trunkR3_3 +4] 6.0..8.7 | trunkR4[trunkR4_1 trunkR4_2 trunkR4_3 +4] 3.6..4.9 | trunkR5[trunkR5_1 trunkR5_2 trunkR5_3 +4] 5.4..7.8 | ropes[rope0_1 rope0_2 rope0_3 +33] 2.4..8.4
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  dunwich_ropes               102f strikes 48-60
+  dunwich_tread                67f strikes 48-53
+  dunwich_crash               153f strikes 63-102
+  dunwich_furrow               97f cast: stamp, goes off 48
+  dunwich_cry                  80f cast: cry, goes off 26-40
+  dunwich_rush                 97f strikes 48-57
+  dunwich_foetor               94f cast: call, goes off 40
+  dunwich_suck                100f strikes 48-54
+  dunwich_tread_2              78f strikes 31-36
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            480f loop still -   []
+  hurt_front       30f      still -   []
+  hurt_back        30f      still -   []
+  hurt_left        30f      still -   []
+  hurt_right       30f      still -   []
+  stagger          34f      still -   [land4_hips:18]
+  death            80f      still -   [land1_hips:54]
+  speak            60f loop still -   []
+  phase           120f      still -   [cry:28]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - struck, it hardly shows it: hips 4.9 px of its own great size; unclear which part was struck

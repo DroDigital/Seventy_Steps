@@ -1,0 +1,50 @@
+# mother_hydra: 10.50 m tall, goes at 2.6 m/s; as far off as he fights it, a metre is about 33 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A sea-woman on eight roots, a skirt of red leaves over them, extra maws on stalks; a run that is a hop, later on all four. In her hop (hydra_hop, about 90-100 and 150) her skirt is flung up over her breast like a flower: find out why (chains or clip) and mend by data if you can (`soft`, `waves`), else report. Speech frozen. Blows land on the stalks 95 %. head~maw0 alike (.46).
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H10.5: root>hips [spine>chest [neck>head [jaw crest~ gillL~ gillR~] mane~ clavL>armL>foreL>handL [f1L>c1L x3 thL] clavR>armR>foreR>handR [f1R>c1R x3 thR] mw0_1~>..8..>mw0_8~ x4] flap0~ x8 under st0_1>..9..>tl0_4 x8]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  hips[root hips] 2.4..6.2 | skirt[flap0 flap1 flap2 +5] 2.8..5.5 | chest[spine chest clavL +1] 4.5..8.7 | head[neck head gillL +1] 7.3..9.4 | jaw[jaw] 7.7..8.6 | crest[crest mane] 6.6..10.8 | armL[armL] 5.7..8.0 | armR[armR] 5.7..8.0 | foreL[foreL] 4.7..6.4 | foreR[foreR] 4.7..6.4 | handL[handL f3L f2L +5] 2.6..5.4 | handR[handR f3R f2R +5] 2.6..5.4 | roots[st0_1 st0_2 st0_3 +22] 1.6..3.6 | maw0[mw0_1 mw0_2 mw0_3 +5] 7.1..10.3 | maw1[mw1_1 mw1_2 mw1_3 +5] 7.1..10.3 | maw2[mw2_1 mw2_2 mw2_3 +5] 6.3..9.3 | maw3[mw3_1 mw3_2 mw3_3 +5] 6.3..9.3 | stalks[st0_4 st0_5 st1_4 +13] -0.1..2.3 | tails[tl0_1 tl0_2 tl0_3 +29] -0.1..0.5
+
+
+BLOWS (frames of 60 a second)
+  stagger                      53f neither (not used in the fight)
+  death                       105f neither (not used in the fight)
+  hydra_clasp                 172f strikes 100-110
+  hydra_hop                   229f strikes 135-143
+  hydra_paws                  143f strikes 90-132
+  hydra_spawn                 135f cast: call, goes off 71
+  hydra_spit                  123f cast: throw, goes off 79
+  hydra_depths                147f cast: draw, goes off 58-145
+  hydra_eels                   84f strikes 70-76
+  hydra_paws_2                168f strikes 67-112
+  hydra_depths_burst          128f strikes 71-77
+  hydra_eels_2                 87f strikes 41-47
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            240f loop still -   []
+  hurt_front       28f      still -   []
+  hurt_back        28f      still -   []
+  hurt_left        26f      still -   []
+  hurt_right       26f      still -   []
+  idle@1          240f loop still -   []
+  hurt_front@1     28f      still -   []
+  hurt_back@1      28f      still -   []
+  hurt_left@1      26f      still -   []
+  hurt_right@1     26f      still -   []
+  stagger          53f      still -   []
+  stagger@1        53f      still -   []
+  death           105f      still -   [land2_under:99]
+  arrive          150f      still -   []
+  phase           150f      still -   [cry:98 swap:62]
+  speak            48f loop still 0-48   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - hydra_hop: her skirt of fins billows as she drops, in the clip too: is it good?
+  - head and maw answer much alike
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - she stands on eight tendrils, each set down for itself; their ends may drag a little

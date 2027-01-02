@@ -1,0 +1,37 @@
+# whisperer: 1.40 m tall, goes at 1.5 m/s; as far off as he fights it, a metre is about 105 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A gown, a mask and hands in a chair (nobody in it): sits wholly still on purpose and only the head tilts and the hands lift; no breath. Its casts buzz, needle, cylinders are near nothing on purpose: `casts` must not move it more than a hint: decide and say so in its file (null, or its own small poses: the mask tips, a hand lifts). Struck: chair and body give a little; chair~body look alike (.33).
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.4: root [chairBack chairWingL chairArmL chairWingR chairArmR hips [belly>chest [neck>head>face>mask upperArmL>foreArmL>handL [indexL fingersL thumbL shedL] scarfL0~>scarfL1~ upperArmR>foreArmR>handR [indexR fingersR thumbR shedR] scarfR0~>scarfR1~] thighL>shinL>footL thighR>shinR>footR gown00~>gown01~ x4] table [lens discTop]]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  chair[root chairBack chairWingL +3] 0.2..1.3 | body[hips belly chest +21] 0.0..1.1 | head[head] 1.0..1.4 | face[face] 1000000000.0..-1000000000.0 | handL[handL indexL fingersL +1] 0.5..0.7 | handR[handR indexR fingersR +1] 0.5..0.7 | feet[footL footR] -0.0..0.2 | table[table lens discTop] 1000000000.0..-1000000000.0 | shed[mask shedL shedR] 1000000000.0..-1000000000.0
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  whisperer_buzz               94f cast: stare, goes off 26-54
+  whisperer_needle             91f cast: throw, goes off 46
+  whisperer_scan              140f cast: ray, goes off 44-98
+  whisperer_cylinders          97f cast: throw, goes off 50
+  whisperer_odour              94f cast: call, goes off 40
+  summon                       81f cast: call, goes off 40-41
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            480f loop still 0-480   []
+  hurt_front       30f      still 10-30   []
+  hurt_back        30f      still 10-30   []
+  hurt_left        30f      still 8-30   []
+  hurt_right       30f      still 8-30   []
+  stagger          34f      still 4-20   []
+  death            80f      still 44-80   []
+  arrive          150f      still 0-150   [cry:54]
+  phase           200f      still 126-200   []
+  stagger@1         4f      still -   []
+  speak            72f loop still 0-72   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - struck on the chair's back nothing is seen (1.5 px); chair and body answer much alike; the stillness is on purpose

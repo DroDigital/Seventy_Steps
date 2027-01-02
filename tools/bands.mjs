@@ -5,7 +5,7 @@
  * Fights every horror (or those named by their ids) with the three players of the rebalance (docs/REBALANCE.md; tests/personas.ts) and
  * prints what the fights come to: the share won, how long, what of a person's health and Reagent they cost. `--foes`: the ordinary enemies
  * instead, alone and three together, in the first realm each is met in and the hardest (tests/foeRuns.ts); a name is the start of one's key.
- * `--try`: a file of { id: { health, damage } }, so many times each horror's own: how its numbers are found before they are written.
+ * `--try`: a file of { id: { health, damage } }, so many times each horror's own (either may be left out): how its numbers are found before they are written.
  * `--blows`: what each blow took of the player's health, too.
  * Dagon is fought with Hydra beside him, and Keziah with Brown Jenkin once he joins her: neither of those two has a row of its own.
  * `--at`: where it is met: at its standing, with half of what that has (short), with everything bought (cap), on the next journey (ng1) and the seventh (ng7) with what a person has

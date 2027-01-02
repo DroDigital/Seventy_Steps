@@ -13,6 +13,7 @@ import { deathOf } from '../src/data/bossDeaths';
 import { CREEPS, goreOf, isWet } from '../src/data/gore';
 import { matterOf } from '../src/data/impact';
 import { SKIN_BONE, SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../src/render/shaders/skin';
+import { shapesOf } from '../src/render/models/bodyCapsules';
 import { fleshOf } from '../src/render/models/flesh';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { MODEL_GORE, createModelGore } from '../src/render/models/modelGore';
@@ -74,7 +75,7 @@ describe('a model as a body that is struck and cut', () => {
       sampleClip(m.clips.get('death')!, 30, pose);
       boneMatrices(m, pose, { x: 12, y: 3, z: -40, yaw: 1.1, scale: 1.2 }, createScratch(n), mats, 0);
       m.parts.forEach((p, i) => {
-        for (const c of p.capsules) {
+        for (const c of shapesOf(m)[i]) { // (a great adversary's as they were fitted to its skin: some of its maker's stood in the air, and are gone)
           if (sizeOf(mats, 0, c[0]) < 1e-3) continue; // (gone out by then: one of Yog-Sothoth's globes, of which nothing is left to be found)
           const mid: [number, number, number] = [(c[1] + c[4]) / 2, (c[2] + c[5]) / 2, (c[3] + c[6]) / 2];
           pointOn(mats, 0, c[0], mid, at);

@@ -10,6 +10,7 @@ import { ENTITIES } from '../../data/registry';
 import type { EntityDef } from '../../data/schema';
 import { parseModel, type CreatureModel } from './modelFormat';
 import { showsModel } from './modelSwitch';
+import { tidied } from './skinStray';
 
 const loaded = new Map<string, CreatureModel>();
 export const MODEL_LOAD = { ms: 0, bytes: 0 }; // what the last load took, for the proof (docs/CREATURE_MODELS.md §13)
@@ -29,7 +30,7 @@ export async function loadCreatureModels(assets: readonly string[] = modelAssets
       if (!response.ok) throw new Error(`${response.status}`);
       const bytes = await response.arrayBuffer();
       await still();
-      const model = parseModel(bytes);
+      const model = tidied(parseModel(bytes));
       loaded.set(asset, model);
       MODEL_LOAD.bytes += model.bytes;
     } catch (error) {

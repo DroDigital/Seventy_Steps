@@ -1,0 +1,48 @@
+# nyarlathotep: 2.34 m tall, goes at 3.4 m/s; as far off as he fights it, a metre is about 86 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+Tall, slender, robed like a pharaoh, swarthy; 'His stillness is quite complete, and no breath moves the robe'; 'He walks as at the head of a procession, and his hands are a lecturer's'. No breath on purpose. phase 124-210 frozen. nyar_unmask and nyar_vanish snap (hidden in a change of phase). His hand struck: look at it. Blows on the skirt 52, arms 22, hands 20 %.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H2.34: root>hips [spine>chest [neck>head [jaw mask>pshent nape] clavL>armL [foreL>handL [thL f1L x2 th1L>th2L>th3L in1L>in2L>in3L mi1L>mi2L>mi3L ri1L>ri2L>ri3L pi1L>pi2L>pi3L] slvaL>slvaL2~ slvbL>slvbL2~] clavR>armR [foreR>handR [thR f1R x2 th1R>th2R>th3R in1R>in2R>in3R mi1R>mi2R>mi3R ri1R>ri2R>ri3R pi1R>pi2R>pi3R instrument>works] slvaR>slvaR2~ slvbR>slvbR2~]] thighL>shinL>footL>toeL thighR>shinR>footR>toeR tailF= [tailF2= [curtL2 curtR2] curtL curtR] tailFL=>tailFL2= tailL=>tailL2= tailBL=>tailBL2= tailB=>tailB2= tailBR=>tailBR2= tailR=>tailR2= tailFR=>tailFR2= screen]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  robe[root hips spine +3] 1.0..1.9 | skirt[tailF tailF2 tailFL +13] -0.2..1.3 | curtain[curtL curtL2 curtR +1] 1000000000.0..-1000000000.0 | sleeves[armL armR slvaL +7] 1.4..1.8 | head[neck head jaw +2] 1.7..2.1 | crown[pshent] 1.9..2.7 | instrument[instrument works] 1.1..1.3 | screen[screen] 0.4..1.4 | armL[foreL] 1.2..1.5 | armR[foreR] 1.2..1.5 | handL[handL thL f1L +16] 1.1..1.3 | handR[handR thR f1R +16] 1.1..1.3 | legs[thighL shinL footL +5] -0.0..1.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  nyar_instruments             77f cast: throw, goes off 38
+  nyar_vanish                  47f cast: pass, goes off 26-27
+  summon                       74f cast: call, goes off 40-41
+  nyar_glare                   81f cast: throw, goes off 40
+  nyar_sparks                  87f cast: call, goes off 40
+  nyar_pharaoh                 79f cast: call, goes off 34
+  nyar_fan                     55f cast: throw, goes off 44
+  nyar_eye                     93f cast: stare, goes off 26-60
+  nyar_screen                 127f cast: ray, goes off 48-92
+  nyar_dream                   95f cast: call, goes off 46
+  nyar_fan_2                   59f cast: throw, goes off 18
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  speak           168f loop still -   []
+  idle            420f loop still 0-420   []
+  hurt_front       30f      still -   []
+  hurt_back        30f      still -   []
+  hurt_left        30f      still -   []
+  hurt_right       30f      still -   []
+  stagger          34f      still -   []
+  idle@1          420f loop still 0-420   []
+  hurt_front@1     30f      still -   []
+  hurt_back@1      30f      still -   []
+  hurt_left@1      30f      still -   []
+  hurt_right@1     30f      still -   []
+  stagger@1        34f      still -   []
+  arrive          480f      still -   [whole:10]
+  phase@1         262f      still -   [whole:10 swap:236]
+  phase           210f      still 124-210   []
+  death            80f      still -   []
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - his robe is cloth now; he has no breath on purpose

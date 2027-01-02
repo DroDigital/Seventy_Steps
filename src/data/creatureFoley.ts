@@ -123,6 +123,10 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     beat: far('wingThump'),
     flap: { set: 'wingThump', gain: 0.7, range: 28, gap: 0.1, under: true }, // (2026-12-25: each beat of them after that, as they are seen to beat; tools/creatures/wingbeats.py)
     buzz: far('buzzCry'),
+    chair: { ...near('zannChair', 0.55), pitch: 1.04, gap: 0.2 }, // (2026-12-28: his great chair's fore feet, come down on the boards when a blow has had it back on its hind ones: render/models/life/place.ts)
+  },
+  curwen_pit_thing: { // (2026-12-28: its hands slapped down on the brick one after the other as it hauls itself round in its well: render/models/life/grips.ts tells these, no clip)
+    hand: { ...under('splat', 0.35, 0.1), pitch: 1.35 },
   },
   flying_polyp: { // (rework 4, the Polyp Swarm's `phase` alone, flying_polyp_boss.s7m: it draws the air in, two throats tear open in black blood, their lids peel back, and the new throats take up the whistle; the standard Flying Polyp marks none)
     gust: far('gust', 0.9),
@@ -397,6 +401,8 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     snap: far('zannSnap'),
     out: far('zannDraw'),
     shut: far('zannShutter', 1.1),
+    knock: { ...far('zannChair', 0.75), pitch: 0.82, gap: 0.08 }, // (2026-12-28: a lower corner of it set down on the boards as it is walked round, and, lighter, as it comes to rest from a blow: render/models/life/place.ts tells these, no clip)
+    rap: { ...near('zannChair', 0.5), pitch: 0.95, gap: 0.22 },
   },
   umr_at_tawil: { // (Phase 19c: a deep beat out of the metal, the cold hum of the light in it, the whole cloth taken through the air, what the sphere does as it wakes and as it stops, and the chanting that "followed no rhythm of earth" while the ritual lasts; he has no step and no voice)
     pulse: near('umrPulse'),

@@ -1,0 +1,19 @@
+# nyarlathotep_eldritch: started, file = first sketch. Filming round 0.
+- Round 0 (r0_*.png): wait = a slow lean, all hands in it together; every wound the same slight stoop (you cannot tell which was struck); blows: clips strong, recoveries plain; the body is only ever seen in the LAST phase (nyar_unmask, from frame ~88 on). Not speaking, no arrive.
+- was.ts = the first sketch; pose.mjs <clip> <frame> prints where the arms' bones lie.
+- Arms: 0 L hangs wide, 1 R held out palm up, 2 L before the breast (has the face at unmask/death), 3 R low ahead, 4 L/5 R front ground, 8 L/9 R side ground, 6 L/7 R out of the hollow. Rig has its leg sides the wrong way round (odd = left); even is left: mending it.
+- The face (bone mask) is size 0 in idle and strokes only multiply sizes: it cannot be held up as a habit (engine wish).
+- Plan: same god as the Pharaoh, his courtesies done by hands that are not hands: pray-go-on (1), a crown that is not there set straight (6), hand to a chin that is not there (2), fingers drummed on the floor (4). Wounds: robe = nobody in it, four hands turned out empty as a conjurer's; each arm its own trick. Trying rig.arms for 0-3 so that guard brings real palms.
+- v1 written (arms 0-3 as rig.arms; habits PRAY, CROWN read well in h_all.png). Finger drumming on the floor is not to be seen: thrown away. Rubbing hands rejected unfilmed: looks like the start of nyar_fist. Instead a hand turned over and looked at (RING, arm 0). try.mjs <k> films one habit at once.
+- Wounds v1 (w1.png): each part its own courtesy, reads strongly. Too slow (peak at frame 30): over x .78. Robe: open arms looked like the howl, made a shrug (elbows in, forearms up).
+- w2.png, w3.png: wounds of all arms very good. Mended: shrug higher; creeps = bends sideways to look under its hem; hands on the floor (4589) get their own (looked at, another hand wags). Next: adds over blows/unmask/stagger/death, walk/run groping hands, casts.
+- !! rig.arms for 0-3 makes the body vanish (NaN) in the casts (howl, maw, stars): finding out why, else back to limbs
+- a posture holds two arms only: four in rig.arms = NaN. Back to limbs. SIDES of legs mended stay.
+- Going aside the whole body hops up once a stride (frames 98, 154; was there in the first version too; not lean/carriage/stride/adds). Trying steps.turn/any/lift. nyar_howl after the cry: adds seem not to show: cause not found yet.
+- steps.any: true: hop aside mostly gone (hips 17.1 -> 10.7 %), faces you as it circles, hands slide less. Kept. Looking if the rest of the hop can go too.
+- steps: turn hips 0, chest 0, feet .4 (no any): no hop as it goes; one is left as it sets off aside (engine).
+- Howl, arm1, habits' times mended. Next: wounds in the midst of blows, tests, final films.
+- bossTrails (spin): right leg sides put it at .958 of .95; cured by more weight shift (far .03 list 3 turn 3): .935. Kept also since the wait was stiff.
+- Tests all pass, tsc clean. Third round looked at (st.png). Making the final films.
+- Thrown away: hood held on you through the wind-up of nyar_chaos (hid the tell till frame 26). React:stagger and death good.
+- Report written. Done.

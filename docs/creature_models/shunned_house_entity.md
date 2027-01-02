@@ -210,8 +210,8 @@ allowed, every other clip 0.0; no veil through another, every clip, swung (`form
   1.30 and the mesh (the head's top, 2.95 m) is held to it. The veils (not held by that test) rise to 3.6 m, the mist to 4.07 m: over
   what its frames paint. The cellar's ceiling is 6 m. If the author wants the whole of it within its frames, the licks come down.
 - The phase's light falling dim yellow (§20) is the arena's (`darkness`), not keyed in the model.
-- The nitre and the fungi turn with the body's facing (they are its parts); it turns slowly (`turnRate` 2), and the figure is round
-  enough, but they are not fixed to the floor.
+- The nitre and the fungi turned with the body's facing (they are its parts). Mended 2026-12-28: they lie as they lay when it was set
+  down, and the elbow stays where it broke the earth (`place` in its motion, docs/BOSS_MOTION.md, 15).
 - Its gore stays `pale` (data/gore.ts): a blow marks the head, the elbow and the nitre as a body's; the veils part where the wound
   is (the form's shader reads the body's wounds as gaps).
 - The eyes' light (2027-01-01, docs/EYES.md): each eye that has formed burns in the yellow of the thing's own corpse-light. (Until then none: their paint alone lit them.)

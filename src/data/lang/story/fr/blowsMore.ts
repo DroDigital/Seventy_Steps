@@ -237,7 +237,7 @@ export const FR_BLOWSMORE: StoryTable = {
   },
   shub_niggurath: {
     "Her ropes sweep from one side, far round. Guard, or step back from them.": "Ses cordes balaient d'un côté, loin autour. Parez, ou reculez devant elles.",
-    "She tramples forward. Guard, or roll aside at the last.": "Elle piétine en avant. Parez, ou roulez de côté au dernier moment.",
+    "She tramples forward. Guard, or roll in under her at the last.": "Elle piétine en avant. Parez, ou roulez sous elle au dernier moment.",
     "The ground births black spawn under you. Leave it.": "Le sol enfante sous vous de noirs rejetons. Quittez-le.",
     "Roots burst about you, one under your feet. Roll off the marks as they burst.": "Des racines éclatent autour de vous, l'une sous vos pieds. Roulez hors des marques quand elles éclatent.",
     "Her musk rises in three banks. Walk out of them.": "Son musc monte en trois bancs. Sortez-en.",

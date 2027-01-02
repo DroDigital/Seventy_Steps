@@ -1,0 +1,48 @@
+# colossus_pyramids: 14.00 m tall, goes at 2.4 m/s; as far off as he fights it, a metre is about 26 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+The five-headed hippo-pawed colossus under the pyramids; heavy seismic gait on four paws, slow. Its breath should be larger (chest 2 now): a huge ribcage you can see fill. colossus_sands' cast is modest. Blows land on paws 39, fores 37, feet 20 %: what does it do when a paw is cut? (lift it, shake it, set it down hard).
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H14.0: root>pelvis [spine>chest [neck>head [jaw lipL0>lipL0tip x3 lipR0>lipR0tip x3] clavL>armL>foreL>pawL [pawL_h0 [pawL_j0 pawL_t0a pawL_t0b] x5] clavR>armR>foreR>pawR [pawR_h0 [pawR_j0 pawR_t0a pawR_t0b] x5]] tail0>tail1>tail2>tail3 thighL>shinL>footL thighR>shinR>footR]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  mass[root pelvis spine +2] 3.1..11.3 | head[head jaw] 7.3..14.4 | tail[tail0 tail1 tail2 +1] 3.4..5.7 | armL[clavL armL foreL] 0.1..9.4 | armR[clavR armR foreR] 0.1..9.4 | pawL[pawL pawL_h0 pawL_j0 +8] 0.1..2.1 | pawR[pawR pawR_h0 pawR_j0 +8] 0.1..2.3 | feelers[pawL_t0a pawL_t0b pawL_t1a +29] 1000000000.0..-1000000000.0 | thighL[thighL] 1.0..6.2 | thighR[thighR] 1.0..6.2 | shinL[shinL] 0.1..3.4 | shinR[shinR] 0.1..3.4 | footL[footL] -0.9..2.0 | footR[footR] -0.9..2.1
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  colossus_paw                112f strikes 60-65
+  colossus_grasp              130f strikes 60-84
+  colossus_lumber             159f strikes 62-100
+  colossus_sands              109f cast: stamp, goes off 60
+  colossus_hammer             139f strikes 84-89
+  colossus_jaws               114f strikes 60-65
+  colossus_heave              110f strikes 60-66
+  colossus_dunes              112f cast: call, goes off 60
+  colossus_columns            118f cast: call, goes off 60
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  phase            96f      still -   [cry:42 swap:43 land1_pawL:68]
+  idle            160f loop still -   []
+  hurt_front       28f      still -   []
+  hurt_back        28f      still -   []
+  hurt_left        28f      still -   []
+  hurt_right       28f      still -   []
+  stagger          34f      still -   []
+  arrive          456f      still -   [rises:0 whole:24 land1_pawR:352]
+  idle@1          160f loop still -   []
+  hurt_front@1     28f      still -   []
+  hurt_back@1      28f      still -   []
+  hurt_left@1      28f      still -   []
+  hurt_right@1     28f      still -   []
+  stagger@1        34f      still -   []
+  death            80f      still -   [land5_pawL:52]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - its breath is too small to be seen as it stands
+  - colossus_jaws and colossus_lumber: the hind right shin jerks at frames 70 and 106
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - its feelers on the palms lie on the ground and its great soles stand; its breath draws the model's own shape in a wound (`morph`)

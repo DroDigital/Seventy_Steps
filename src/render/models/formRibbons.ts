@@ -83,3 +83,46 @@ export const isForm = (model: CreatureModel): boolean => model.plan === 'form' &
 export const hasVeils = (model: CreatureModel): boolean => model.plan !== 'form' && !!model.meta.form;
 /** The page a body's veils are painted on. */
 export const veilPage = (model: CreatureModel): number => (model.meta.form as { page?: number }).page ?? 0;
+
+const THERE = 0.35; // how much of a veil must be there for it to be something he could walk into: its hem goes to nothing
+
+/** The skin of a body that can be met, as its mesh has it: what its bones, its weights and its parts are, and its faces. */
+export type MetSkin = Pick<ModelLod, 'verts' | 'tris' | 'pos' | 'bones' | 'weights' | 'part'> & { index: Uint16Array | Uint32Array };
+
+/**
+ * The skin of a great adversary that could be met (docs/BOSS_SOLID.md; the bake's fitter and the audit ask it, never the game): its mesh, and after it the veils of each part that its maker
+ * gave capsules and that has no other skin. So the Shunned House's vapour, which is drawn as licks about an axis, is a body, as it is to a blade (2027-01-02: held against the
+ * mesh alone it was thought to be air). Veils hung on a mesh, or of a part with no capsule, have no substance: wind, rays, the strings of a viol.
+ */
+export function metSkin(model: CreatureModel): MetSkin {
+  const mesh = model.lods[0];
+  if (!hasVeils(model)) return mesh;
+  const skinned = new Set(mesh.part);
+  const { lod, form } = formOf(model);
+  const faces: number[] = [];
+  for (let t = 0; t < lod.tris * 3; t += 3) {
+    const three = [lod.index[t], lod.index[t + 1], lod.index[t + 2]];
+    const part = lod.part[three[0]];
+    if (skinned.has(part) || !model.parts[part].capsules.length) continue;
+    if (three.reduce((sum, v) => sum + form[v * 3], 0) / 3 >= THERE) faces.push(...three);
+  }
+  if (!faces.length) return mesh;
+  const both = <T extends Float32Array | Uint8Array>(out: T, a: T, b: T): T => {
+    out.set(a);
+    out.set(b, a.length);
+    return out;
+  };
+  const verts = mesh.verts + lod.verts;
+  const index = new Uint32Array(mesh.tris * 3 + faces.length);
+  index.set(mesh.index);
+  index.set(faces.map((v) => v + mesh.verts), mesh.tris * 3);
+  return {
+    verts,
+    tris: index.length / 3,
+    pos: both(new Float32Array(verts * 3), mesh.pos, lod.pos),
+    bones: both(new Uint8Array(verts * 4), mesh.bones, lod.bones),
+    weights: both(new Uint8Array(verts * 4), mesh.weights, lod.weights),
+    part: both(new Uint8Array(verts), mesh.part, lod.part),
+    index,
+  };
+}

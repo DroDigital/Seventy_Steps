@@ -25,7 +25,7 @@ import { spentShare } from '../src/systems/measure';
 import { bossRung } from '../src/systems/ngPlus';
 import { callsForLaudanum } from '../src/ui/mindHud';
 import { bossGame } from './bossHelpers';
-import { clearFor } from './botHelpers';
+import { clearFor, edgeOf } from './botHelpers';
 import { aroundBoss, foulAhead, groundEscape, lampCover } from './botMechanics';
 import { quietFor, showers, threats, type Threat } from './threats';
 
@@ -65,10 +65,10 @@ export interface Kit {
 
 export type Waiver = 'petrify' | 'roots' | 'void';
 
-/** A horror as it would be with so many times its health and its damage (tools/bands.mjs `--try`): how its numbers are found. */
+/** A horror as it would be with so many times its health and its damage (tools/bands.mjs `--try`): how its numbers are found. What is not said of it stays its own (health alone made it harmless, 2027-01-02). */
 export interface Tried {
-  health: number;
-  damage: number;
+  health?: number;
+  damage?: number;
   mate?: Tried; // ...and its mate's (`MATES`)
 }
 
@@ -222,7 +222,7 @@ function play(g: Game, foes: readonly Entity[], p: Persona, m: Mind, frame: numb
   focusOn(g, boss, m);
   const at = (c.transform.get(m.focus) ?? c.transform.get(boss)!).pos;
   const part = c.body.has(m.focus) ? strikeAt(g, m.focus, me) : null;
-  const reach = (part?.gap ?? distXZ(at, me) - (c.body.get(m.focus)?.radius ?? 0.5)) + 0.5;
+  const reach = (part?.gap ?? distXZ(at, me) - (c.body.get(m.focus)?.radius ?? 0.5)) + edgeOf(g, m.focus);
   const aim = part && reach > REACH.close && distXZ(at, me) < UNDER ? part : at;
   const yaw = Math.atan2(aim.x - me.x, aim.z - me.z);
   g.camera.yaw = g.camera.prevYaw = yaw;
@@ -382,7 +382,7 @@ function trying<T>(id: string, tried: Tried | undefined, fn: () => T): T {
   if (!tried || !def) return fn();
   const of = [def, def.bossVariant].filter((x): x is { stats: Numbers } => !!x?.stats);
   const own = of.map((x) => x.stats);
-  for (const x of of) x.stats = { ...x.stats, hp: Math.round(x.stats.hp * tried.health), damage: x.stats.damage * tried.damage };
+  for (const x of of) x.stats = { ...x.stats, hp: Math.round(x.stats.hp * (tried.health ?? 1)), damage: x.stats.damage * (tried.damage ?? 1) };
   try {
     return fn();
   } finally {

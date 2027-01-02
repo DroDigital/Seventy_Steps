@@ -1,0 +1,42 @@
+# yig: 4.50 m tall, goes at 4 m/s; as far off as he fights it, a metre is about 61 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A serpent king: coil below, man's trunk, wings, a snake's head held level over the coil; tail with a rattle. When struck: arm, head, wing clear; trunk (77 % of the blows) and coil hardly show: more rearing back, a hiss, the coil tightening. Arrival 222-276, phase 26-86 frozen.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H4.5: root [hips>spine>chest [neck>..6..>tongue2 scapL>armL>foreL>handL wingL>wingtipL scapR>armR>foreR>handR wingR>wingtipR] coil1>..15..>rattle]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  coil[root coil1 coil2 +9] 0.0..0.8 | trunk[hips spine chest] 0.1..3.6 | neck[neck nape] 2.7..4.0 | head[head tongue1 tongue2] 3.6..4.2 | jaw[jaw] 3.3..3.8 | armL[scapL armL foreL +1] 0.6..3.3 | armR[scapR armR foreR +1] 0.6..3.3 | wingL[wingL wingtipL] 3.3..5.0 | wingR[wingR wingtipR] 3.3..5.0 | tail[tail1 tail2 tail3] 0.1..1.2 | rattle[rattle] 1.0..1.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  yig_fangs                    77f strikes 34-39
+  yig_strike                   90f strikes 41-49
+  yig_venom                    77f cast: throw, goes off 38
+  yig_coils                    71f strikes 34-40
+  summon                       79f cast: call, goes off 40-41
+  yig_slither                 145f strikes 56-90
+  yig_rattle                   93f cast: call, goes off 42
+  yig_coils_2                  55f strikes 19-25
+  yig_coils_3                 116f strikes 55-65
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            240f loop still 0-104, 126-164, 186-240   []
+  hurt_front       26f      still -   []
+  hurt_back        26f      still -   []
+  hurt_left        26f      still -   []
+  hurt_right       26f      still -   []
+  phase           120f      still 26-86   [cry:22]
+  arrive          456f      still 222-276   [cry:80 rises:0 whole:12]
+  stagger          34f      still -   []
+  death            80f      still -   [cry:24 land4_coil7:51]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - struck on trunk or coil it hardly shows it
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - his body goes his own line now, in waves, and is laid in his coil as he stops (`serpent`); his trunk is where it was
+  - in the blows in which he throws himself at one his body is drawn out behind him

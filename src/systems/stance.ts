@@ -11,9 +11,11 @@
 
 import type { Entity } from '../core/ecs';
 import { STANCE, ZONES } from '../data/bossTuning';
+import { SOLID } from '../data/solidTuning';
+import { COMBAT } from '../data/tuning';
 import type { HurtShape } from '../data/hurt/shape';
-import type { Game } from './components';
-import { nearestPart, partsNow, shapeOf } from './hurtParts';
+import type { Body, Game } from './components';
+import { partsNow, shapeOf } from './hurtParts';
 
 /** The parts a body stands on (legs, feet, grounded forepaws, and the arched tendrils Mother Hydra stands on, 2026-12-20): what keeps another out from under a colossus. */
 const LEG = /^(shin|foot|paw|stalk)/;
@@ -93,14 +95,82 @@ const away = (x: number, z: number): [number, number] => {
   return d > 1e-6 ? [x / d, z / d] : [1, 0];
 };
 
+const MIDDLE = -1;
+/** What of a horror each who fights it turned to last: its middle, or a part. */
+const turned = new WeakMap<Body, Map<Entity, number>>();
+
 /**
- * Where one standing at `from` turns to strike a body, and how far its skin is: a colossus with a model at the nearest of its parts
- * to a blade swung at his waist (STANCE.blade), and how far that blade's line is from its skin (a lock or a blade's assist that turned him to its middle, standing among its
- * legs, faced him at nothing); any other body at its place, its skin its radius off.
+ * Where one standing at `from` turns to strike a body, and how far its skin is there. A colossus with a model: the part of it that is nearest to his blade, from his knee to his waist
+ * (a lock or a blade's assist that turned him to its middle, standing among its legs, faced him at nothing). Any other horror with one (2026-12-31: every part of it holds him off now,
+ * solid.ts): its middle, as long as something of it lies before him on the way there that his blade comes to; else the nearest part too, a tail, a wing, an arm laid on the ground, and
+ * the further round it is the nearer it has to be. What he has turned to he keeps to till another is well nearer, or he would look from one of its ropes to the next as they swing. Any
+ * other body: its place, its skin its radius off. `who` turns: each of two who play together keeps to what he himself has turned to (one's aim jumped with the other's, 2027-01-02).
+ * `asks`: he has turned to nothing yet, as one who has still to choose between several of them.
  */
-export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: number }): { x: number; z: number; gap: number } | null {
+export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: number }, who: Entity = g.player.id, asks = false): { x: number; z: number; gap: number } | null {
   const at = g.ecs.c.transform.get(e)?.pos;
   if (!at) return null;
-  const part = hasStance(g, e) ? nearestPart(g, e, { x: from.x, y: from.y + STANCE.blade, z: from.z }) : null;
-  return part ? { x: part.x, z: part.z, gap: part.gap } : { x: at.x, z: at.z, gap: Math.hypot(at.x - from.x, at.z - from.z) - (g.ecs.c.body.get(e)?.radius ?? 0) };
+  const b = g.ecs.c.body.get(e);
+  const [mx, mz] = [at.x - from.x, at.z - from.z];
+  const far = Math.hypot(mx, mz);
+  const gap = far - (b?.radius ?? 0);
+  const stands = hasStance(g, e);
+  const p = b && (b.solid || stands) ? partsNow(g, e) : null;
+  if (!b || !p) return { x: at.x, z: at.z, gap };
+  const last = turned.get(b)?.get(who) ?? MIDDLE;
+  const among = stands || far < b.radius / 2; // (the middle of one he stands under is over his head, and which way it lies turns with every step: then only what is nearest counts)
+  let before = Infinity;
+  const beside = { x: at.x, z: at.z, gap: Infinity };
+  let [least, part] = [Infinity, MIDDLE];
+  for (let i = 0; i < p.n; i++) {
+    for (const y of AIMED) {
+      const near = towards(p.caps, i * 7, from.x, from.y + y, from.z, among ? least + SOLID.keepsTo : Math.max(least + SOLID.keepsTo, before));
+      if (near === Infinity) continue; // (further than what he has: a body of sixty parts is looked at three times a frame)
+      const off = among ? 0 : aside(AT.x - from.x, AT.z - from.z, mx, mz);
+      if (!among && off < SOLID.before && near < before) before = near;
+      const cost = near + off * SOLID.beside - (i === last ? SOLID.keepsTo : 0);
+      if (cost < least) [least, part, beside.x, beside.z, beside.gap] = [cost, i, AT.x, AT.z, near];
+    }
+  }
+  const comes = (to: number, was: boolean): boolean => to < SOLID.reaches + (was ? SOLID.keepsTo : 0);
+  if (among || (!comes(before, last === MIDDLE) && comes(beside.gap, last !== MIDDLE))) {
+    if (!asks) turnsTo(b, who, part);
+    return beside;
+  }
+  if (!asks) turnsTo(b, who, MIDDLE);
+  return { x: at.x, z: at.z, gap: Math.min(before, Math.max(gap, beside.gap)) };
 }
+
+/**
+ * Where one who holds up his guard turns to it: its middle, for that is where a blow of its body comes from; where he stands under it, as he turns to strike. (2027-01-02: he turned
+ * to the nearest part as he does to strike it, and as Father Dagon's hand swept out past him he looked after it, his back to Dagon, and the blow came in behind his guard.)
+ */
+export function guardTo(g: Game, e: Entity, from: { x: number; y: number; z: number }): { x: number; z: number } | null {
+  const at = g.ecs.c.transform.get(e)?.pos;
+  if (!at) return null;
+  return Math.hypot(at.x - from.x, at.z - from.z) < (g.ecs.c.body.get(e)?.radius ?? 0) / 2 ? strikeAt(g, e, from) : at;
+}
+
+/** He has turned to `part` of it, and keeps to that. */
+function turnsTo(b: Body, who: Entity, part: number): void {
+  const of = turned.get(b);
+  if (of) of.set(who, part);
+  else turned.set(b, new Map([[who, part]]));
+}
+
+const AIMED = [COMBAT.knee, STANCE.blade] as const;
+const AT = { x: 0, z: 0 }; // the point of its line that the part last asked is nearest at
+/** How far (x, y, z) is from the skin of the capsule at `o`; Infinity where that is further than `most`. */
+function towards(c: Float32Array, o: number, x: number, y: number, z: number, most: number): number {
+  const [dx, dy, dz] = [c[o + 3] - c[o], c[o + 4] - c[o + 1], c[o + 5] - c[o + 2]];
+  const span = dx * dx + dy * dy + dz * dz;
+  const t = span > 1e-9 ? Math.min(1, Math.max(0, ((x - c[o]) * dx + (y - c[o + 1]) * dy + (z - c[o + 2]) * dz) / span)) : 0;
+  const [nx, ny, nz] = [c[o] + dx * t, c[o + 1] + dy * t, c[o + 2] + dz * t];
+  const past = most + c[o + 6] + 1e-6;
+  if ((x - nx) * (x - nx) + (y - ny) * (y - ny) + (z - nz) * (z - nz) > past * past) return Infinity;
+  AT.x = nx;
+  AT.z = nz;
+  return Math.max(0, Math.hypot(x - nx, y - ny, z - nz) - c[o + 6]);
+}
+/** The angle between two ways across the ground, radians. */
+const aside = (ax: number, az: number, bx: number, bz: number): number => Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));

@@ -1,0 +1,30 @@
+# rest (the rest of the engine's list), begun 2027-01-01 19:05
+- merged claude/adoring-newton-mm0rmd into work/e1 (3ed2f8ac0). Scratch: scratchpad/rest/. Measure of the bodies not yet measured running: rest/b2.jsonl (base) against rest/n2.jsonl (work/e1 as taken over).
+- scripts: rest/ab.sh <name> <strips args> (rest/was = work/e1 as taken over, film -> film/rest/), rest/hab.mjs, loopend.mjs, blows.mjs
+- DONE habits (shared a bone up to 86 % of the time, other_gods; now 0, the longest due first; none begun while it speaks); loops eased (black_man arrive end 4.6 -> 3.5 deg/f2); casts.blows falls back to the base name (ancient_ones had its own @1; really hit: dr_munoz ammonia@1, ephraim stare+storm@1, nyarlathotep pharaoh@1, shub birth/summon/musk@1; films casts2, casts3). TEST TO WRITE for the three.
+- DONE hips in adds of whole acts: footing.whole, feet kept where the clip has them (charles arrive .31>.00 m over its own, keziah .16>.06, nyar phase@1 .35>.17, medusa .17>.11); rest/whole.mjs; film whole1. TEST TO WRITE.
+- DONE bends over a change of clip: BLEND.hangs (great_ones@1 dance mantle 122 deg in 10 frames > 21.7>10.6 deg/frame; film bends.png). Gaze: new field gaze.throws (how much of a head thrown back in a blow is kept), to set on hastur, hydra, lilith, great_ones, wilbur, zkauba_eldritch, hound, orne where film says (rest/gaze.mjs)
+- DONE gaze: gaze.throws on bokrug cthulhu great_ones lilith mother_hydra the_hound wilbur zkauba_eldritch (film gz1-3); bends.falls 2.6 on great_ones, high_priest only (wilbur's feelers tangled with it).
+- DONE flips: (a) feet.ts: a step cut by a clip lost its height and its heel's tip in one tick (other_gods thighR 68/62/58 > 12/13/10), now foot.off/sinks/falls/tip fade over FEET.air; (b) legs.ts picks: toes right under the ankle gave the most turn (munoz -.014 dip footL 40 > 11), ROLL.picks.toes .1; (c) old man toeL@24 turn:own 29 is the foot's own swing round as he whips about (290 deg/s), film oldturn.png: struck off. film ogfoot.png
+- DONE guarding hand past the arm: the palm lay right but flat, fingers stuck out past a thin arm; guard.ts closes() + HANDS.grips/shuts/closes. film grip.png. All bodies with fingers.
+- DONE cane after cutlasses: it was set down as its tip came near the floor still going 10 m/s on its way home (feet.ts: rakes check for any foot after a blow). film cane.png
+- measuring all bodies at this commit: rest/n3.jsonl, log n3.log; compare with m_now (first half) and n2 (second)
+- DONE slabs of the shoggoth's foot (creep.ts `late`, CREEP.hurries 2): lobe behind stood till 1.34 r (boss ahead), 1.14 aside, 1.04 small one aside -> .89/.88/.85. film slabs.png. dodge: holdTo (POURS.draws .5) of an earlier commit already limits it; seen in dodge.png; struck off.
+- ropes: today's numbers turn:own 27 leg_4d@2, -90 15, 90 27: see ropes.png
+- DONE pit thing's arms in death (grips.ts dead/gives, GRIPS.falls/dies) film b1.png
+- ropes of shub at turn struck off: 27/15/27 now, ropes.png; fingers under floor zkauba stagger, munoz death, zkauba phase mitten: gone from the numbers
+- yig slither upright: the clip's own in its strike frames: not ours
+- cthulhu@2 shinL turning armR 146@99: elbow under body, film a2: not seen
+- Great Ones' knee: a speck of 2 px where the leg fills 300 px; a wider margin (.03) took it away but made the High Priest's hem lumpy (drape.png): not worth it, struck off (b2.png)
+- DONE colossus' forepaws crossing in turn:own (wheel.ts roomOf, WHEEL.hurries 1.6): 94 deg of the 64 between its paws; also brown_jenkin, dunwich_horror, the_hound; no others. film turns.png. jenkin foreL 144@54 there: looking
+- Outsider's elbow: a man holding his ribs, elbow out behind, film out.png: no fault, struck off. Jenkin forearm as he runs: 10 ticks a stride, nothing seen in jen.png: struck off
+- DONE film tool: voice eased (play.mjs, BOSS_PRESENCE), bends by body state and not by model (ChainState.most, createChains 5th arg), wounds :after=<ticks>. film tool.png
+- FILM tool commit done. Struck off by film: hydra trailing arm/ghatanothoa trunk/nug roll/zkauba knee/rhan throne/martin rope/priest silk (d1,d2.png), colossus dunes & tsathoggua right hand (e1.png), death slides all smaller than clips.
+- NEXT: tests file tests/lifeRest.test.ts; measure compare n3; BOSS_MOTION; repair.md marks; final tests
+- DONE tests/bossTogether.test.ts (70, all fail on the engine as taken over). n3.jsonl vs m_now/b2: looking at dodge feet (charles footR@38 19>41), bokrug phase feet 12>36
+- MENDED my own fault: foot.tip accumulated over skim's heel (dodge footR 50/41, colossus jaws 68, turn 41): foot.heel. n3 killed; to be measured anew (n4)
+- DONE pit thing's elbows at letting go (stand 50>11, turn 45>17; grips.ts straighten; test in bossTogether), film pit2.png. n4 measure runs (pid 2862)
+- DONE far signs (wilbur shin, keziah thigh, zkauba leg; far1-3.png, far2b.png), BOSS_MOTION.md. NEXT: marks in repair.md; full tests; films of ten; n4 compare (slow at colour since 20:05)
+- DONE rhan gill strip over the cheek (own for forelimbs, head 24>11, film v.png > rh1.png). Seen and struck off: ghatanothoa blink (a wince, v.png), beach wounds 22-40 px, hastur@2 dodge/death snap 12/11, stir2/shinR/jawBfR (u.png). full tests running: rest/t1.a/b.txt
+- full tests t1: 6 fail of 2502: bokrug belly x2 (belly.room mends), jenkin feet (no roomOf for who bounds), martins footR.0 struck as it goes (.026 > .022; since the first commit, chance of phase; strain .006 passes), shoggoth core eye .054>.05, ghatanothoa strewn skirtR6_4 .039>.03: bisecting
+- marks written in repair.md (20:38). t2 full run started 20:36 at the commit after d9e0e1573

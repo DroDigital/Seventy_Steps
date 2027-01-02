@@ -1,0 +1,40 @@
+# zkauba: 1.83 m tall, goes at 3.4 m/s; as far off as he fights it, a metre is about 95 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A Yaddith wizard walking in a man's clothes and a waxen mask, 'as something told how men walk'; bulging mittens; still on purpose as it stands (model still). Arrival 24-44, 90-128, 156-200, 384-420, phase 148-190 frozen. His hips' turn in the walk fell when the life came (15>1 deg): re-measure `ahead`. Own dodge clip slides. coat~armR alike (.47). Spine weak (2.6 px).
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.83: root [hips [spine>chest [neck>head [mask hat] clavL>armL>foreL>handL [mittL thmL wristL [thL>thL2 f1L>f1L2 x2]] ribL mufL>mufL2~ clavR>armR>foreR>handR [mittR thmR wristR [thR>thR2 f1R>f1R2 x2] key] ribR mufR>mufR2~] thighL>..5..>toeL thighR>..5..>toeR tailF>tailF2~ tailFL>tailFL2~ tailL>tailL2~ tailBL>tailBL2~ tailB>tailB2~ tailBR>tailBR2~ tailR>tailR2~ tailFR>tailFR2~] clock>door [hand0 x4]]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  coat[root hips spine +21] 0.2..1.6 | head[head] 1.4..1.8 | mask[mask] 1.4..1.8 | hat[hat] 1.5..2.0 | muffler[neck mufL mufL2 +2] 0.9..1.6 | sleeveL[armL foreL] 0.7..1.4 | sleeveR[armR foreR] 0.7..1.4 | mittenL[handL mittL thmL] 0.5..0.8 | mittenR[handR mittR thmR] 0.5..0.8 | clawL[wristL thL thL2 +4] 0.6..0.9 | clawR[wristR thR thR2 +4] 0.6..0.9 | legL[thighL shinL metaL +2] -0.0..1.0 | legR[thighR shinR metaR +2] -0.1..1.0 | key[key] 0.5..0.7 | clock[clock door hand0 +3] 1000000000.0..-1000000000.0
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  zkauba_spell                 75f cast: throw, goes off 36
+  zkauba_rays                  57f cast: throw, goes off 46
+  zkauba_clock                 53f cast: pass, goes off 32-33
+  zkauba_prism                 89f cast: throw, goes off 42
+  zkauba_rays_2                69f cast: throw, goes off 28
+  zkauba_hands                 80f strikes 29-47
+  evade                        26f neither (not used in the fight)
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            300f loop still 26-62, 64-116, 118-140, 196-238, 248-268   []
+  hurt_front       28f      still -   []
+  hurt_back        28f      still -   []
+  hurt_left        28f      still -   []
+  hurt_right       28f      still -   []
+  stagger          34f      still -   []
+  death            80f      still -   [gone:34 shut:72]
+  arrive          480f      still 24-44, 90-128, 156-200, 384-420   []
+  phase           190f      still 148-190   []
+  stagger@1        34f      still 0-34   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - coat and right arm answer much alike; does he turn his hips as he goes?
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - zkauba_clock, zkauba_hands: the clock he brings stands where it was set down now, he comes round in its door after who he fights (film blow:zkauba_clock+:round and :round:right), throws back its leaf, and his arms and trunk are kept clear of it (`sets`: leave it)

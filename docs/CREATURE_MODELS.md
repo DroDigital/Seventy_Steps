@@ -305,6 +305,9 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   book in his nipper, a pen, and the machine with its round mirror. They are cut from Tripo pieces made for other creatures,
   for the account’s credits had run out. His seven blows are in `src/data/allyMoves.ts`, and what his mirror throws has a shape
   of its own. Seen by moon and by lantern in the running game.
+- **How the great adversaries move is said in [docs/BOSS_MOTION.md](BOSS_MOTION.md)** (2026-12-28): a life of each one's own laid over its clips as they
+  play (its feet, its weight, its breath and its look, and how it takes a wound in each part of it), so a clip need not hold any of that. A new
+  adversary's body needs an entry there; an ordinary creature has none.
 - **The weight pass is done** (2026-12-24, [docs/BOSS_WEIGHT.md](BOSS_WEIGHT.md)): the 28 bodies of 3 m or more with a mass in them
   gather, fall, travel, stop and turn by their size; each place their weight comes down is found, felt, heard and seen; and each sounds
   its own movements. Every such body made later is held to it (`tests/bossWeight.test.ts`), and its sheet says how it is heard.

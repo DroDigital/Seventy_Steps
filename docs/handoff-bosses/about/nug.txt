@@ -1,0 +1,40 @@
+# nug: 5.81 m tall, goes at 2.4 m/s; as far off as he fights it, a metre is about 51 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+One of the twins: a rumpled, hooded beaked mass on great fists, forefeet bury their weight; feelers, eyestalks. Struck: rump (47 % of blows) weak. Death 62-80 frozen. Film it again struck.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H5.81: root>hips [spine [chest [head [beak0>beak1>beak2 feel00>..6..>feel05~ x6 eyeL0>eyeL1>eyeL2~>eyeL3~ eyeR0>eyeR1>eyeR2~>eyeR3~] clavL>armL>foreL>handL clavR>armR>foreR>handR knot0 x2] lipL lipR throat foldL foldR knot2 x2 belL0>..5..>belL4~ belR0>..5..>belR4~] thighL>shinL>footL thighR>shinR>footR rumpL0>..5..>rumpL4~ rumpR0>..5..>rumpR4~]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  mass[root spine] 1.5..5.5 | rump[hips] 0.3..4.7 | chest[chest] 2.5..6.4 | crown[head] 3.7..6.9 | maw[lipL lipR] 1.9..4.1 | throat[throat] 1.8..4.2 | beak[beak0 beak1 beak2] 0.5..4.8 | foldL[foldL] 2.9..3.5 | foldR[foldR] 2.8..3.5 | back[knot0 knot1 knot2 +1] 2.3..4.8 | shoulderL[clavL armL] 2.1..5.0 | shoulderR[clavR armR] 1.7..4.9 | fistL[foreL handL] -0.4..3.0 | fistR[foreR handR] -0.4..2.6 | haunchL[thighL shinL footL] -0.3..2.8 | haunchR[thighR shinR footR] -0.3..2.8 | feelers[feel00 feel01 feel02 +33] 4.4..7.0 | eyestalks[eyeL0 eyeL1 eyeL2 +5] 5.3..6.7 | tentacles[belL0 belL1 belL2 +17] 0.3..2.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  nug_maw                      91f strikes 45-50
+  nug_pound                    73f strikes 45-50
+  nug_drone                    98f cast: cry, goes off 30-60
+  nug_rumble                   85f cast: stamp, goes off 39
+  nug_roll                    151f strikes 62-96
+  nug_burst                    86f strikes 39-45
+  nug_boils                    88f cast: call, goes off 39
+  nug_pound_2                  84f strikes 35-40
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            300f loop still -   []
+  hurt_front       34f      still -   []
+  hurt_back        34f      still -   []
+  hurt_left        34f      still -   []
+  hurt_right       34f      still -   []
+  phase           130f      still -   []
+  arrive          460f      still -   [cry:211 rises:0 whole:16 land4_hips:69]
+  stagger          34f      still -   [handL:18 handR:21 land5_handL:20]
+  death            80f      still 62-80   [land3_hips:26 land2_belL1:39]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - struck on the hips it shows little
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - its hovering feet are let down onto the ground; between its raised foreleg and its flank the hide folds

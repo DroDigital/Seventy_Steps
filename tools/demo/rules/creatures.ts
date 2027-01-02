@@ -43,6 +43,7 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/creatureFoley.ts', 'CLIP_SOUNDS'), // (2026-12-19: a creature's own marked sounds, a boss's change of phase)
   byEntity('src/data/heft.ts', 'HEFT'), // (2026-12-24, the weight pass: what each great body's mass asks of its blows, its falls, and what it sounds like coming down)
   byEntity('src/data/heft.ts', 'REEL'),
+  byEntity('src/data/motion/bossMotion.ts', 'MOTIONS'), // (2026-12-28, the life laid over their clips: how each stands, goes, looks and takes a wound, by its model: one file each)
   byEntity('src/data/horrorFx.ts', 'HORROR_FX'), // (2026-12-25, the effects rework: what each horror's blows are made of, and what their changes of phase do to the water and the air)
   byEntity('src/data/bossPhaseFx.ts', 'PHASE_FX'),
   byEntity('src/data/bossArrivalFx.ts', 'COMING_FX'), // (the other moments, 2026-12-25: how each comes, how each comes down, and those that are called up other than out of the ground)

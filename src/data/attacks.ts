@@ -35,6 +35,7 @@ export interface AttackDef {
   lunge?: number; // metres travelled while striking
   passes?: boolean; // (2027-01-02) its body goes through other bodies as it lunges, and is not stopped or turned aside by them (MoveDef's `passes`): a thing "semi-fluid"
   travel?: Travel; // (2026-12-24) how a great body is carried through its lunge, getting up its speed and losing it (data/heft.ts)
+  faces?: number; // (2026-12-29) frames for which it comes round to its target, where that is less than its wind-up: what it goes into stands where it was set down (Zkauba's clock), and it goes in as that stands
   ahead?: boolean; // 2026-12-05: a teleport lands ahead of its target, where it is going (the Black Man, "waiting" there)
   leap?: number; // 2026-12-04: metres it leaps back once the blow is struck (Charles le Sorcier, who "leapt backward into the black wood")
   shot?: number; // metres: hitscan range (the beam)
@@ -226,7 +227,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
   const motion = a.lunge
     ? { window: [Math.max(0, a.windup - lead), Math.min(frames, a.windup + a.active + trail)] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const, ...(rise !== undefined && { ease: [rise, brake ?? 0] as const }) }
     : undefined;
-  const move: MoveDef = { frames, track: { window: [0, Math.max(1, a.windup - Math.max(4, a.lunge ? lead - 2 : 0))], rate: 3 * turnShare(height) }, motion }; // (once it is under way it holds its line, and a great body comes round slowly)
+  const move: MoveDef = { frames, track: { window: [0, Math.max(1, Math.min(a.faces ?? Infinity, a.windup - Math.max(4, a.lunge ? lead - 2 : 0)))], rate: 3 * turnShare(height) }, motion }; // (once it is under way it holds its line, and a great body comes round slowly)
   if (a.passes && motion) move.passes = motion.window;
   if (a.leap) move.motion = { window: [a.windup + a.active, a.windup + a.active + LEAP_FRAMES], distance: a.leap * Math.sqrt(k), dir: 'back' }; // (its blow struck, it leaps back: the blow has no lunge)
   if (a.aloft) move.aloft = [a.aloft[0], Math.min(a.aloft[1], a.windup)]; // (never past its wind-up: it strikes on the ground)

@@ -1,0 +1,42 @@
+# martins_beach_horror: 5.14 m tall, goes at 2 m/s; as far off as he fights it, a metre is about 56 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A sea thing reared on two forelegs, dragging a rope from its jaws (a rope in its own mouth), one eye; a slow haul (2 m/s). Standing, from the front, it hardly moves: more breath, gills, head. In its dodge the rope swings down through the ground at 53-66. martin_sweep slides 5.8 m, spray 5.4 m (its clips). Struck: modest. Blows land on the jaw 63 %, spine6 19 %.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H5.140625: root [spine1 [head [jaw rope1>..6..>rope6] gillL forelegL>shinL>footL gillR forelegR>shinR>footR] spine2>..5..>spine6]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  head[head] 1.2..3.7 | jaw[jaw] 0.2..2.7 | fore[spine1] 1.4..4.1 | trunk[root spine2 spine3 +3] 0.6..6.3 | gillL[gillL] 1.9..2.8 | gillR[gillR] 1.8..2.9 | forelegL[forelegL shinL] 0.6..2.4 | forelegR[forelegR shinR] 0.6..2.4 | footL[footL] -0.4..1.4 | footR[footR] -0.4..1.4 | rope[rope1 rope2 rope3 +3] 0.0..1.7
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        87f neither (not used in the fight)
+  martin_eye                  112f cast: stare, goes off 36-72
+  martin_rope                  89f strikes 37-43
+  martin_sweep                114f strikes 51-72
+  martin_undertow              94f cast: draw, goes off 30-93
+  martin_spray                103f strikes 45-63
+  martin_breaker              119f cast: stamp, goes off 65
+  martin_undertow_burst        96f strikes 39-45
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            480f loop still 0-120, 242-274, 376-414   []
+  hurt_front       30f      still -   []
+  hurt_back        30f      still -   []
+  hurt_left        30f      still -   []
+  hurt_right       30f      still -   []
+  stagger          34f      still -   []
+  death            87f      still -   [land1_spine6:11]
+  arrive          150f      still 14-60, 102-118   [cry:96]
+  phase           120f      still -   [cry:24]
+  speak            72f loop still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - its breath is too small to be seen as it stands
+  - its foot slides far in martin_sweep and martin_spray (over 5 m): is it seen as sliding?
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - its feet are mended (they stand, in its blows too); its rear comes up out of the sea and may draw through the water
+  - sweep and spray: look whether the fore-body rolls over the feet that bear

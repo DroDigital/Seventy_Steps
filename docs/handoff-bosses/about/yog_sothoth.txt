@@ -1,0 +1,53 @@
+# yog_sothoth: 20.00 m tall, goes at 1 m/s; as far off as he fights it, a metre is about 19 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A congeries of iridescent globes 20 m tall, slowly floating; each globe is a ball of one size (it cannot be flattened), no hips: `move` and lean do nothing. Blows land on globe_6 (50 %), the small one before him near the ground. Its dent was mended today (the struck globe shrinks and rings, the others answer in a ring).
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H20.0: root [globe_0 x7 middle small_a0 x30 small_b0 x30 echo_0 x7 ring]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  globe_0[globe_0] 12.6..16.2 | globe_1[globe_1] 7.5..14.3 | globe_2[globe_2] 7.7..14.1 | globe_3[globe_3] 3.7..12.1 | globe_4[globe_4] 1.0..8.0 | globe_5[globe_5] 1.0..8.1 | globe_6[globe_6] 0.1..4.2 | middle[middle root] 6.7..7.7 | small_a0[small_a0 small_a1 small_a2 +5] 9.3..17.4 | small_b0[small_b0 small_b1 small_b2 +5] 9.8..16.8 | small_a1[small_a8 small_a9 small_a10 +5] 7.7..15.0 | small_b1[small_b8 small_b9 small_b10 +5] 7.3..13.0 | small_a2[small_a16 small_a17 small_a18 +5] 0.4..7.6 | small_b2[small_b16 small_b17 small_b18 +5] 1.8..9.1 | small_a3[small_a24 small_a25 small_a26 +3] 0.2..4.1 | small_b3[small_b24 small_b25 small_b26 +3] 0.2..5.3 | echo[echo_0 echo_1 echo_2 +4] 1000000000.0..-1000000000.0 | ring[ring] 1000000000.0..-1000000000.0
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  guardBreak                   70f neither (not used in the fight)
+  parried                      64f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  yog_ray                      85f cast: throw, goes off 44
+  yog_gate                     45f cast: pass, goes off 24-25
+  yog_spheres                  80f strikes 38-44
+  yog_quarters                 97f cast: call, goes off 46
+  yog_storm                    87f cast: call, goes off 40
+  yog_keeper                  122f strikes 72-78
+  yog_volley                   87f cast: throw, goes off 46
+  yog_iris_sweep              129f cast: ray, goes off 50-94
+  yog_globes                  156f cast: storm, goes off 38-108
+  yog_starfall                 95f cast: call, goes off 44
+  yog_maw                      87f cast: draw, goes off 26-86
+  yog_iris                     79f strikes 37-43
+  yog_maw_burst                74f strikes 24-30
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            480f loop still -   []
+  idle@1          480f loop still -   []
+  idle@2          480f loop still -   []
+  hurt_front       34f      still -   []
+  hurt_back        34f      still -   []
+  hurt_left        34f      still -   []
+  hurt_right       34f      still -   []
+  stagger          34f      still -   []
+  guardBreak       70f      still -   []
+  parried          64f      still -   []
+  speak           120f loop still -   []
+  arrive          372f      still -   [rises:0]
+  phase           180f      still -   [whole:10 swap:164]
+  phase@2         132f      still -   [whole:10 swap:80]
+  death            80f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - has no hips (no `move`): its casts carry nothing of the body yet; its struck globe is pressed small, that is in place
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - it hangs clear of the ground, always; it darts aside from a blow

@@ -1,0 +1,41 @@
+# other_gods: 5.40 m tall, goes at 2.6 m/s; as far off as he fights it, a metre is about 54 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+The blind, voiceless, mindless dancers round Azathoth: a barrel body on two legs, four paws, a snout; 'dance slowly, awkwardly, and absurdly'; no breath or gaze. Phase 44-96 frozen. body~snout .40, body~armR .42, snout~armR .43 alike.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H5.4: root>hips [t1 [t2 [t3>t4 [t5 [snout>tip feel0_0>feel0_1>feel0_2 x8] feel5_0>feel5_1>feel5_2 x4] flankL flankR back armR_0>..8..>padR armL_0>..8..>padL] belly armRR_0>..8..>padRR armLL_0>..8..>padLL] rump thighL>shinL>footL>toesL thighR>shinR>footR>toesR]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  body[root hips rump +2] 0.3..4.5 | chest[t2 flankL flankR +1] 1.7..5.0 | trunk[t3 t4 t5] 2.7..5.5 | snout[snout tip] 3.3..5.2 | legL[thighL shinL] -0.2..2.3 | legR[thighR shinR] -0.2..2.2 | footL[footL toesL] -0.6..1.2 | footR[footR toesR] -0.5..1.1 | armR[armR_0 armR_1 armR_2 +3] 1.4..3.7 | armL[armL_0 armL_1 armL_2 +3] 1.8..3.8 | armRR[armRR_0 armRR_1 armRR_2 +3] 1.2..2.9 | armLL[armLL_0 armLL_1 armLL_2 +3] 1.1..3.0 | pawR[pawR padR] 1.0..1.8 | pawL[pawL padL] 1.4..2.2 | pawRR[pawRR padRR] 0.9..1.5 | pawLL[pawLL padLL] 0.7..1.4 | crown[feel0_0 feel0_1 feel0_2 +33] 1000000000.0..-1000000000.0
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                       138f neither (not used in the fight)
+  othergods_smite              64f strikes 45-50
+  othergods_scream            106f cast: cry, goes off 32-72
+  othergods_eclipse            99f strikes 57-63
+  othergods_tremor             62f cast: stamp, goes off 51
+  othergods_fall              214f strikes 79-149
+  othergods_spokes             90f cast: call, goes off 45
+  othergods_smite_2            82f strikes 37-42
+  othergods_tremor_2           85f cast: stamp, goes off 41
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            372f loop still -   [soleL:126/162/312 soleR:80/250/362]
+  stagger          34f      still -   [soleL:15/31 land3_footL:18 land1_footL:28]
+  hurt_front       46f      still -   [soleR:17/40 land2_footR:20]
+  hurt_back        46f      still -   [soleL:17/40 land2_footL:20]
+  hurt_left        46f      still -   [soleR:17/40 land2_footR:20]
+  hurt_right       46f      still -   [soleL:17/40 land2_footL:20]
+  arrive          440f      still -   [soleL:64/260/430 soleR:30/198/408 land2_footL:67 land5_hips:206 land1_footL:264 land1_footR:412]
+  phase           156f      still 44-96   [whole:18 soleR:112/146 land6_hips:119]
+  death           138f      still -   [soleR:24 land2_snout:50 land2_t3:71 land2_t1:90 land4_hips:106]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - body, snout and arm answer much alike
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - their hands that come down in a blow bear, and stay as they came down
+  - their feelers lie on the ground

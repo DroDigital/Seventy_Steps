@@ -1,0 +1,50 @@
+# hypnos: 2.07 m tall, goes at 3.4 m/s; as far off as he fights it, a metre is about 90 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+Lord of sleep: young-looking, bearded, marble pale; ASLEEP in phase 0 (no gaze), wakes in 1. Arrival 198-226, 252-278, death 44-62 frozen. Legs look alike when struck (.37). Has his own dodge clip: look at it. Blows on arms 63, chest 11 %.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H2.07: root>hips [spine>chest [neck>head [jaw>beard~>beard2~ lockA~ [lockA2~ poppy1~ x2] lockB~ [lockB2~ poppy0~ x2] lockC~ [lockC2~ poppy5~] lockD~ [lockD2~ poppy4~] lockE~ [lockE2~ poppy7~] lockF~ [lockF2~ poppy6~] lockG~>lockG2~ lockH~>lockH2~ lockI~>lockI2~ lockJ~>lockJ2~] clavL>armL>foreL>handL [thL f1L x2 th1L>th2L>th3L in1L>in2L>in3L mi1L>mi2L>mi3L ri1L>ri2L>ri3L pi1L>pi2L>pi3L] clavR>armR>foreR>handR [thR f1R x2 th1R>th2R>th3R in1R>in2R>in3R mi1R>mi2R>mi3R ri1R>ri2R>ri3R pi1R>pi2R>pi3R] collar] thighL>shinL>footL>toeL thighR>shinR>footR>toeR tailF=>tailF2= tailFL=>tailFL2= tailL=>tailL2= tailBL=>tailBL2= tailB=>tailB2= tailBR=>tailBR2= tailR=>tailR2= tailFR=>tailFR2=]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  head[neck head jaw +22] 1.5..2.2 | crown[poppy0 poppy1 poppy2 +5] 2.0..2.1 | body[hips spine chest +3] 0.9..1.7 | coat[tailF tailF2 tailFL +13] 1000000000.0..-1000000000.0 | armL[armL] 1.1..1.6 | armR[armR] 1.1..1.6 | foreL[foreL] 0.9..1.3 | foreR[foreR] 0.9..1.3 | handL[handL thL f1L +16] 0.8..1.0 | handR[handR thR f1R +16] 0.8..1.0 | thighL[thighL] 0.4..1.1 | thighR[thighR] 0.4..1.1 | shinL[shinL] 0.0..0.6 | shinR[shinR] 0.0..0.6 | footL[footL toeL] -0.0..0.2 | footR[footR toeR] -0.0..0.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  hypnos_eyes                  90f cast: stare, goes off 28-50
+  hypnos_drift                 47f cast: pass, goes off 26-27
+  hypnos_slumber              102f cast: call, goes off 46
+  hypnos_crown                102f cast: call, goes off 44
+  hypnos_hours                104f cast: call, goes off 46
+  hypnos_ray                   57f cast: throw, goes off 44
+  hypnos_circle               144f cast: ray, goes off 46-102
+  hypnos_abyss                 77f cast: draw, goes off 22-76
+  hypnos_poppy                 77f strikes 30-36
+  hypnos_ray_2                 79f cast: throw, goes off 32
+  hypnos_abyss_burst           71f strikes 14-20
+  evade                        26f neither (not used in the fight)
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            420f loop still -   []
+  speak            96f loop still -   []
+  hurt_front       34f      still -   []
+  hurt_back        34f      still -   []
+  hurt_left        34f      still -   []
+  hurt_right       34f      still -   []
+  stagger          34f      still -   []
+  death            80f      still 44-62   []
+  arrive          320f      still 198-226, 252-278   []
+  phase           150f      still -   [swap:100]
+  idle@1          330f loop still -   []
+  hurt_front@1     24f      still -   []
+  hurt_back@1      24f      still -   []
+  hurt_left@1      24f      still -   []
+  hurt_right@1     24f      still -   []
+  stagger@1        34f      still -   []
+  death@1          80f      still 44-62   []
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - his own dodge clip has its feet off the ground now: look at it
+  - his two legs answer much alike

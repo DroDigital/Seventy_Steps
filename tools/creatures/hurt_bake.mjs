@@ -13,6 +13,8 @@
  * hides it, as a ball drawn into the middle of the part named to hold it, so nothing strikes where nothing is drawn; and so is what stands
  * past the sill of an opening its body carries (the meta's `beyond`: render/models/modelBeyond.ts), where no blade comes. A clip for a later
  * phase of a fight (`idle@1`, src/data/modelStages.ts) is baked as its own name, and read as its phase's by the simulation.
+ * A great adversary's capsules are first held against its skin (body_fit.mjs; 2027-01-02, docs/BOSS_SOLID.md): one that stands out into the air where the investigator could meet it is
+ * drawn in, and skin that has none is filled. What came of it is written down with the shape (`body`), and the game poses it so too.
  *
  *   node tools/creatures/hurt_bake.mjs <id> [more ids]     one model, or several
  *   node tools/creatures/hurt_bake.mjs --all               every .s7m
@@ -23,6 +25,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fitBody } from './body_fit.mjs';
+import { trailPoses } from './trail_poses.mjs';
 
 const Q0 = 0.005; // metres a step for a body up to two metres; as much more as a taller one is taller (its bound is too)
 const SUB = 2; // poses read a frame: a fast limb turns far enough in one frame to leave the straight line between two whole ones
@@ -49,73 +53,59 @@ if (args.includes('--check')) {
 const server = await createServer({ root, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom', define: { __DEMO__: 'false' } });
 try {
   const { parseModel } = await server.ssrLoadModule('/src/render/models/modelFormat.ts');
-  const { boneMatrices, createPose, createScratch, pointOn, sampleClip } = await server.ssrLoadModule('/src/render/models/modelPose.ts');
+  const { tidied } = await server.ssrLoadModule('/src/render/models/skinStray.ts');
+  const posing = await server.ssrLoadModule('/src/render/models/modelPose.ts');
+  const { boneMatrices, createPose, createScratch, sampleClip } = posing;
   const { MODEL_PLAY } = await server.ssrLoadModule('/src/render/models/modelPlayer.ts');
-  const { HURT_BAKE, farBones } = await server.ssrLoadModule('/src/data/hurt/shape.ts');
+  const { HURT_BAKE } = await server.ssrLoadModule('/src/data/hurt/shape.ts');
   const { PLAYER } = await server.ssrLoadModule('/src/data/tuning.ts');
-  const { CAPSULE_PLANS, CAPSULE_MODELS, PICTURE_CLIPS, MEAN_CLIPS } = await server.ssrLoadModule('/src/data/hurt/policy.ts');
+  const { CAPSULE_PLANS, CAPSULE_MODELS, PICTURE_CLIPS, MEAN_CLIPS, LOOSE } = await server.ssrLoadModule('/src/data/hurt/policy.ts');
   const { packValues, unpackValues } = await server.ssrLoadModule('/src/data/hurt/pack.ts');
   const { clipBase, clipStage } = await server.ssrLoadModule('/src/data/modelStages.ts');
-  const { beyondOf, pastSill } = await server.ssrLoadModule('/src/render/models/modelBeyond.ts');
-  const { morphNames } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
+  const { bodyCapsules, layCapsules, swellOf } = await server.ssrLoadModule('/src/render/models/bodyCapsules.ts');
+  const { morphOffsets } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
+  const { metSkin } = await server.ssrLoadModule('/src/render/models/formRibbons.ts');
+  const { ownLimb } = await server.ssrLoadModule('/src/data/solidTuning.ts');
+  const { livingChains, livingPlayer } = await server.ssrLoadModule('/src/render/models/modelLiving.ts');
+  const great = await greatOnes(server);
   const { ZONES } = await server.ssrLoadModule('/src/data/bossTuning.ts');
   mkdirSync(outDir, { recursive: true });
   for (const id of ids) {
     const bytes = readFileSync(join(models, `${id}.s7m`));
-    const model = parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    const model = tidied(parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))); // (its skin as the game has it once it is loaded)
     const keep = CAPSULE_MODELS[id] ?? CAPSULE_PLANS[model.plan];
     const run = model.meta.run ?? MODEL_PLAY.run; // as the picture goes from its walk to its run (modelPlayer.ts)
     const head = { id, v: HURT_BAKE, hash: hashOf(bytes), height: model.height, q: Q0 * Math.max(1, model.height / 2), sub: SUB, gait: [MODEL_PLAY.walk[0], (run[0] + run[1]) / 2], tol: Math.round(TOL * Math.max(1, model.height / 2) * 1000) / 1000 };
-    if (keep) {
+    const { hidden = [], shows = {} } = model.meta.unseen ?? {};
+    const seldom = (part) => hidden.includes(part) && !shows.idle?.some(([name]) => name === part); // there only now and then, as a blow shows it
+    const met = great.has(id) && !!model.meta.unseen; // (2027-01-02: struck as its capsule, for it is never seen whole, but met where it is drawn: systems/solidPose.ts)
+    if (keep && !met) {
       write(id, { ...head, keep, reach: 0, inside: 0, parts: [], caps: [], borrows: {}, clips: {}, size: 0, data: '' });
       console.log(`${id}: keeps its capsule (${model.plan})`);
       continue;
     }
     const Q = head.q;
-    const caps = model.parts.flatMap((p, i) => p.capsules.map((c) => ({ part: i, c })));
-    // the bone that poses each capsule's far end: its own, or a child whose joint it ends on in the rest pose, so a limb drawn out by
-    // its bones' moves (the Dunwich Horror's trunks and legs) is struck along all its length, not at capsules with gaps between them
-    const farOf = farBones(model.bones, caps.map(({ c }) => c), model.height); // (data/hurt/shape.ts)
-    // a part a morph puts away: [morph's index, the capsules it hides, the part they are drawn into] (the meta's `hides`)
-    const hides = Object.entries(model.meta.hides ?? {}).map(([morph, { parts, into }]) => [morphNames(model).indexOf(morph), caps.flatMap(({ part }, i) => (parts.includes(model.parts[part].name) ? [i] : [])), caps.findIndex(({ part }) => model.parts[part].name === into)]);
-    for (const [m, , into] of hides) if (m < 0 || into < 0) throw new Error(`${id}: its meta's hides name a morph or a part it has not`);
-    const opening = beyondOf(model);
-    const holds = opening ? caps.findIndex(({ part }) => part === opening.into) : -1;
-    if (opening && holds < 0) throw new Error(`${id}: the part its opening's far side is drawn into has no capsule`);
+    const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clipBase(clip.name)));
+    const own = bodyCapsules(model, { slim: {}, fit: [], limbs: [] });
+    const lived = great.has(id) ? trailPoses({ model, own, player: () => livingPlayer(model, model.height, 0.3), chains: () => livingChains(model, 0.3), api: { ...posing, layCapsules } }) : [];
+    const body = great.has(id) ? fitBody({
+      model, own, clips: used, lived, skip: (part) => (LOOSE[id]?.parts.includes(part) ?? false) || seldom(part), limb: ownLimb, api: { ...posing, morphOffsets, layCapsules, swellOf, metSkin }, log: console.log,
+    }) : undefined;
+    const caps = bodyCapsules(model, body);
+    const many = caps.part.length;
     const [pose, scratch, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
-    const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
     const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
-    /** Every capsule's two ends at a frame of a clip: six numbers each. */
+    const laid = new Float32Array(many * 7);
+    /** Every capsule's two ends and its radius at a frame of a clip: seven numbers each. */
     const endsAt = (clip, frame) => {
       sampleClip(clip, frame, pose);
       boneMatrices(model, pose, place, scratch, mats, 0);
-      const ends = caps.flatMap(({ c }, i) => {
-        pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
-        pointOn(mats, 0, farOf[i], [c[4], c[5], c[6]], B);
-        return [A.x, A.y, A.z, B.x, B.y, B.z];
-      });
-      for (const [m, hidden, into] of hides) {
-        if (pose.morph[m] < 0.5) continue;
-        const mid = [0, 1, 2].map((k) => (ends[into * 6 + k] + ends[into * 6 + 3 + k]) / 2);
-        for (const i of hidden) for (let k = 0; k < 6; k++) ends[i * 6 + k] = mid[k % 3]; // (put away: a ball in the middle of what holds it)
-      }
-      if (opening) { // past the sill: a ball in the middle of what holds it
-        pointOn(mats, 0, opening.frame, [0, 0, 0], A);
-        pointOn(mats, 0, opening.frame, [0, 0, 1], B);
-        const along = [B.x - A.x, B.y - A.y, B.z - A.z];
-        const depth = (o) => (ends[o] - A.x) * along[0] + (ends[o + 1] - A.y) * along[1] + (ends[o + 2] - A.z) * along[2]; // its z in the frame's rest place
-        const mid = [0, 1, 2].map((k) => (ends[holds * 6 + k] + ends[holds * 6 + 3 + k]) / 2);
-        caps.forEach(({ part }, i) => {
-          if (![0, 3].every((e) => pastSill(opening, opening.parts[part], depth(i * 6 + e)))) return;
-          for (let k = 0; k < 6; k++) ends[i * 6 + k] = mid[k % 3];
-        });
-      }
-      return ends;
+      layCapsules(caps, model, pose, mats, 1, laid, [{ clip: clip.name, frame }]);
+      return Array.from(laid);
     };
     const tol = TOL * Math.max(1, model.height / 2);
-    const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clipBase(clip.name)));
     const meanOf = (clip) => MEAN_CLIPS.includes(clipBase(clip.name));
-    const live = caps.map((_, i) => i);
+    const live = caps.part.map((_, i) => i);
     /** Whether every pose between frames `i` and `t` of the capsule at `o` lies within `tol` of the straight line from `a` to `b` (nothing
      * is made in it: a body of 200 bones and 9,000 frames is asked this a thousand million times). */
     const straight = (frames, o, i, t, a, b) => {
@@ -127,6 +117,7 @@ try {
           const dz = (a[end + 2] + (b[end + 2] - a[end + 2]) * k) * Q - x[o + end + 2];
           if (Math.hypot(dx, dy, dz) > tol) return false;
         }
+        if (a.length > 6 && Math.abs((a[6] + (b[6] - a[6]) * k) * Q - x[o + 6]) > tol / 2) return false;
       }
       return true;
     };
@@ -144,32 +135,33 @@ try {
       const between = []; // the poses halfway between two read, each made once for every capsule
       clips[clip.name] = mean ? [0, -1, -1, out.length] : [clip.frames, clip.markers.hit0?.[0] ?? -1, clip.markers.hit1?.[0] ?? -1, out.length];
       for (const ci of live) {
-        const c = caps[ci].c;
-        const true6 = (f) => frames[f].slice(ci * 6, ci * 6 + 6);
+        const grows = frames.some((f) => Math.abs(f[ci * 7 + 6] - caps.radius[ci]) > Math.min(tol / 2, caps.radius[ci] * 0.1)); // (its bone swells or shrinks in this clip: its radius is kept with each key)
+        const wide = grows ? 7 : 6;
+        const at = (f) => frames[f].slice(ci * 7, ci * 7 + wide);
         const round = (v) => v.map((x) => Math.round(x / Q));
-        let kept; // [frame, six rounded numbers]
-        if (mean) kept = [[0, round([0, 1, 2, 3, 4, 5].map((k) => frames.map((f) => f[ci * 6 + k]).sort((x, y) => x - y)[n >> 1]))]]; // where it mostly is: the middle value of each number over the loop, so a gesture made now and then does not pull it
+        let kept; // [frame, its rounded numbers]
+        if (mean) kept = [[0, round(at(0).map((_, k) => frames.map((f) => f[ci * 7 + k]).sort((x, y) => x - y)[n >> 1]))]]; // where it mostly is: the middle value of each number over the loop, so a gesture made now and then does not pull it
         else {
-          kept = [[0, round(true6(0))]];
+          kept = [[0, round(at(0))]];
           let i = 0;
           while (i < n - 1) {
             let j = i + 1;
             for (let t = i + 2; t < n; t++) { // the furthest frame a straight line from the last key still holds to
-              if (!straight(frames, ci * 6, i, t, kept[kept.length - 1][1], round(true6(t)))) break;
+              if (!straight(frames, ci * 7, i, t, kept[kept.length - 1][1], round(at(t)))) break;
               j = t;
             }
-            kept.push([j, round(true6(j))]);
+            kept.push([j, round(at(j))]);
             i = j;
           }
           for (let k = 1; k < kept.length; k++) for (let h = kept[k - 1][0]; h < kept[k][0]; h++) { // halfway between two poses read
-            const [x, u] = [(between[h] ??= endsAt(clip, (h + 0.5) / sub)).slice(ci * 6, ci * 6 + 6), (h + 0.5 - kept[k - 1][0]) / (kept[k][0] - kept[k - 1][0])];
+            const [x, u] = [(between[h] ??= endsAt(clip, (h + 0.5) / sub)).slice(ci * 7, ci * 7 + 6), (h + 0.5 - kept[k - 1][0]) / (kept[k][0] - kept[k - 1][0])];
             const e = [0, 1, 2, 3, 4, 5].map((m) => (kept[k - 1][1][m] + (kept[k][1][m] - kept[k - 1][1][m]) * u) * Q - x[m]);
             off = Math.max(off, Math.hypot(e[0], e[1], e[2]), Math.hypot(e[3], e[4], e[5]));
           }
         }
-        for (const f of frames) for (const o of [0, 3]) reach = Math.max(reach, Math.hypot(f[ci * 6 + o], f[ci * 6 + o + 1], f[ci * 6 + o + 2]) + c[7]);
+        for (const f of frames) for (const o of [0, 3]) reach = Math.max(reach, Math.hypot(f[ci * 7 + o], f[ci * 7 + o + 1], f[ci * 7 + o + 2]) + f[ci * 7 + 6]);
         if (kept.some(([, v]) => v.some((x) => Math.abs(x) > 32767))) throw new Error(`${id} ${clip.name}: a capsule stands past what sixteen bits hold`);
-        out.push(kept.length, ...kept.map(([f]) => f), ...kept.flatMap(([, v]) => v));
+        out.push(grows ? -kept.length : kept.length, ...kept.map(([f]) => f), ...kept.flatMap(([, v]) => v));
         keys += kept.length;
         if (!mean) worst = Math.max(worst, kept.length);
       }
@@ -181,17 +173,18 @@ try {
     const { posed, out, clips, reach, keys, worst } = fitted;
     // how far its own capsule keeps a blade from it: standing, from each of sixteen places round it where the investigator may stand
     // against it, across the ground to its nearest part that comes within two metres of the ground; the worst of them
-    const stand = posed.get('idle').reduce((s, f) => s.map((x, k) => x + f[k] / posed.get('idle').length), new Array(caps.length * 6).fill(0));
+    const stand = posed.get('idle').reduce((s, f) => s.map((x, k) => x + f[k] / posed.get('idle').length), new Array(many * 7).fill(0));
     let inside = 0;
     for (let d = 0; d < 16; d++) {
       const [px, pz] = [Math.sin((d / 16) * Math.PI * 2) * (model.radius + PLAYER.radius), Math.cos((d / 16) * Math.PI * 2) * (model.radius + PLAYER.radius)];
       let near = Infinity;
-      caps.forEach(({ c }, i) => {
+      for (let i = 0; i < many; i++) {
+        const r = stand[i * 7 + 6];
         for (let t = 0; t <= 1; t += 0.05) {
-          const [x, y, z] = [0, 1, 2].map((k) => stand[i * 6 + k] + (stand[i * 6 + 3 + k] - stand[i * 6 + k]) * t);
-          if (y - c[7] <= 2) near = Math.min(near, Math.hypot(x - px, z - pz) - c[7]);
+          const [x, y, z] = [0, 1, 2].map((k) => stand[i * 7 + k] + (stand[i * 7 + 3 + k] - stand[i * 7 + k]) * t);
+          if (y - r <= 2) near = Math.min(near, Math.hypot(x - px, z - pz) - r);
         }
-      });
+      }
       inside = Math.max(inside, near);
     }
     const data = packValues(out);
@@ -199,13 +192,14 @@ try {
     const swap = acts[0]?.markers.swap[0]; // (2026-12-22: it may be a later phase's own act, `phase@2`: the High Priest's lamp lit)
     if (unpackValues(data, out.length).some((v, i) => v !== out[i])) throw new Error(`${id}: its numbers do not read back as they were written`);
     write(id, {
-      ...head, reach: Math.ceil(reach * 100) / 100, inside: Math.round(inside * 100) / 100, parts: model.parts.map((p) => p.name), caps: live.map((i) => [caps[i].part, Math.round(caps[i].c[7] * 1000) / 1000]),
+      ...head, ...(keep ? { keep } : {}), reach: Math.ceil(reach * 100) / 100, inside: Math.round(inside * 100) / 100, parts: caps.names, caps: live.map((i) => [caps.named[i], Math.round(caps.radius[i] * 1000) / 1000]),
       borrows: model.borrows, clips, size: out.length, data,
+      ...(body ? { body } : {}),
       ...(swap === undefined ? {} : { swap }), // (2026-12-13) where its `phase` act lays the later phase's clips on: struck in the phase before till then
       ...(acts.length > 1 ? { swaps: Object.fromEntries(acts.map((c) => [Math.max(1, clipStage(c.name)), c.markers.swap[0]])) } : {}), // (2026-12-23) more than one act: each by the phase it opens
     });
     const colossus = model.height >= ZONES.height ? ' (a colossus: struck at its parts, and stood among its legs, systems/stance.ts)' : '';
-    console.log(`${id}: ${caps.length} capsules (${farOf.filter((j, i) => j !== caps[i].c[0]).length} ending on a joint), ${Object.keys(clips).length} clips, ${keys} keys (${worst} at most), ${data.length} bytes, its nearest part ${inside.toFixed(2)} m from where its capsule lets one stand${colossus}`);
+    console.log(`${id}: ${many} capsules (${caps.far.filter((e, i) => e[0][0][0] !== caps.near[i][0][0][0]).length} ending on a joint), ${Object.keys(clips).length} clips, ${keys} keys (${worst} at most), ${data.length} bytes, its nearest part ${inside.toFixed(2)} m from where its capsule lets one stand${colossus}`);
   }
   const have = readdirSync(outDir).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3)).filter((id) => all.includes(id)).sort();
   const name = (id) => id.replace(/[^a-zA-Z0-9]/g, '_');
@@ -219,6 +213,18 @@ try {
   ].join('\n'));
 } finally {
   await server.close();
+}
+
+/** The models of the great adversaries (every body with a boss's script, in each of its forms and phases): those whose every part holds the investigator off (src/systems/creatures.ts `Body.solid`). */
+async function greatOnes(server) {
+  const { ENTITIES } = await server.ssrLoadModule('/src/data/registry.ts');
+  const { resolveCreature } = await server.ssrLoadModule('/src/systems/creatures.ts');
+  const ids = new Set();
+  for (const { id, tier } of ENTITIES) if (tier !== 'ally') for (const form of [undefined, 'eldritch', 'boss']) {
+    const def = resolveCreature(id, form);
+    if (def?.bossScript) for (const asset of [def.model?.asset, ...def.bossScript.phases.map((p) => p.asset)]) if (asset) ids.add(asset);
+  }
+  return ids;
 }
 
 function write(id, shape) {

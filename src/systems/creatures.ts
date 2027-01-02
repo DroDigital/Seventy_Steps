@@ -28,6 +28,7 @@ import { phaseBrain } from './fightPhase';
 import { newFight } from './fightTypes';
 import { addLayer } from './hiddenLayer';
 import { atOrBelow } from './sanity';
+import { setDown } from './placed';
 import { spawnCombatant } from './spawn';
 import { foeBounty, foeHealth } from './cycles';
 import { bossRung, homeProfile } from './ngPlus';
@@ -157,6 +158,8 @@ export function spawnCreature(g: Game, id: string, at: Place, variant?: Variant,
   const br = g.ecs.c.brain.get(e);
   if (br && def.fliesIn && !def.fliesIn.includes(realmAt(at.x, at.z)?.id ?? '')) br.hover = 0; // (2026-12-04) out of the air it flies in, it goes on the ground
   if (def.model?.posted) g.ecs.c.body.get(e)!.post = at.yaw; // (2026-12-14) held at its post: drawn and struck at the yaw it was set down at (hurtParts.ts, render/models/modelTrack.ts)
+  if (foe && def.bossScript) g.ecs.c.body.get(e)!.solid = true; // (2026-12-31: a horror's every part, a summoned one's and its likeness's too)
+  setDown(g.ecs.c.body.get(e)!, def, at.yaw); // (2026-12-28) and one that cannot walk stays where it was set
   if (foe) g.ecs.c.journey.set(e, home);
   g.ecs.c.dread.set(e, dreadOf(def, land));
   if (swaps) g.ecs.c.swap.set(e, { id, eldritch: v === 'eldritch' });
@@ -199,6 +202,7 @@ export function morph(g: Game, e: Entity, id: string, variant: Variant | undefin
   Object.assign(c.combatant.get(e)!, { name: cd.name, bounty });
   Object.assign(c.body.get(e)!, { radius: cd.radius, height: cd.height, reach: cd.reach, aimHeight: cd.aimHeight, assembly: cd.assembly, hurt: def.model && assetAt(def, c.fight.get(e)?.phase), squeeze: def.squeeze }); // (in the phase its fight is in: a phase may name a body of its own)
   repost(g, e, !!def.model?.posted);
+  setDown(c.body.get(e)!, def, c.body.get(e)!.post ?? c.transform.get(e)!.yaw); // (one that leaves its chair is free again)
   const h = c.health.get(e)!;
   const land = c.dread.get(e)?.land ?? landOf(def, c.transform.get(e)!.pos);
   const hp = def.tier === 'ally' ? cd.hp

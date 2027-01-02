@@ -1,0 +1,36 @@
+# col_truth_code (hostile tester)
+- 2027-01-02 00:05 started on c478ce959. Read docs/BOSS_SOLID.md, ss_col.md. Reading solid.ts next.
+- read solid.ts, solidPose.ts, drawnPose.ts, livingBodies.ts, modelViews diff, tests bossSolid/bossSolidPose/solidMeasure. SUSPICIONS to prove (in order):
+  A. builders' measure compares against CAPSULES as drawn, never the skinned MESH: measure mesh at his height vs capsules (holes / fat).
+  B. determinism: render->sim feedback: gore.settle -> wound()/knockLoose() on live.player/chains (modelViews) at picture time; shown() takes body on by picture when far / cutscene; voice; modelOf async load; living.forget(seen) (seen = all entities with model: ok)
+  C. hitstop: livingBodies.step clock = seaTime+TICK while g.frame; main.ts labs 
+- built col/truth_code/mesh.ts (skinned MESH vs capsules, per boss idle/walk/blows/stagger; show with show.py mesh.a.jsonl [key]); running all in two halves 00:10
+- PROVEN (fps.ts via run2.mjs): same inputs+seed, real createModelViews: fight differs with picture rate once a blow has landed (the_outsider frame 181; 30/s: he is up to .56 m elsewhere). Cause: gore.settle->met->wound()/knockLoose() on live.player at picture time. Without wounds 30==60 identical. `node truth_code/run2.mjs /home/user/ss_e1 truth_code/fps.ts 900 all the_outsider`
+- mesh.ts first half (mesh.jsonl; python3 show.py mesh.jsonl [key]): man-shaped bosses exact (fat<.07, holes 0). BAD: lilith (24% of skin at his height has no shape), haunter stagger 28%, whisperer 7.5%, shoggoth#boss 5% + fat .36 median, martins_beach fat90 2.2 + in .5 25% idle, zann window in, flying_polyp, high_priest in
+- details: lilith mesh part 'chest' sticks .6-1 m outside any shape (idle/walk/all: what is it? wings/hair/veil: photograph); haunter wings 2+ m in haunter_talon f41-53 and stagger f17; whisperer 'table' .44; shoggoth#boss 'mass'; high_priest robe .65 in priest_silk; colossus feelers 1-1.9. 'fat' along a ray exaggerates: rerun with local gap (mesh2.ts)
+- PROVEN: LILITH'S WINGS HAVE NO SHAPE (mesh part 'chest', bones wingL/R, wingfore, wingtip: ~7000 of 13209 verts, up to 1.2 m outside; no capsule): he stands in them. Haunter wingL/wingR parts have 0 capsules too (to 3 m); whisperer 'table' 0; colossus 'feelers' 0. `node run.mjs /home/user/ss_e1 truth_code/bonesOut.ts lilith ...`. TODO picture of lilith; list all 0-capsule parts
+- fps.ts 1800 frames: rhan_tegoth at 144/s: 11.5 m elsewhere, ends with boss 6244 v 6348, he 107 v 132 hp; yig 30/s .72 m. (fps2.log)
+- 0-capsule mesh parts of bosses: azathoth whirl, colossus feelers, flying_polyp curl0-11 veils creep, haunter wingL/R, great_ones hair mantle hem, yog echo ring, zkauba clock, whisperer table, zann pages..; (robes/coats are over covered limbs). Next: picture of lilith with press.mjs, own dev server port 5233
+- dev server mine port 5233 pid in truth_code/dev.pid (STOP at end). pics -> truth_code/pics (press2.mjs + s1.json)
+- mesh second half: CTHULHU feet: 14% of the skin at his height no shape, up to .84-1.2 m past his axis, idle/walk/blows; GREAT_ONES hem+mantle 47% of skin (0 capsules), 1-2 m; zkauba clock .9; ghatan_crush body .91; mother_hydra skirt/roots .6; tsathoggua fat median .38; nug fat .2-.7; yog echo/globes. mesh2.ts (local gap) to rerun on the fat ones.
+- death (death.ts): isSolid lets go at t=.525 of the death (the SPRITE's `dissolved`), the model as drawn has gone 5% then, half at .75: .3-.5 s of walking through a whole body; doc says "until half of them has gone" = not true. Also death move's lift/away (dagon -.23 heights, yig .25 breadths, nyarlathotep .22) is in no shape. minor.
+- PICTURE proves lilith: truth_code/pics/lilith_side.png (right panel: her wing through his shoulder and head, he .72 m from her middle). 
+- mesh2.jsonl = local thin-air gap measure. azathoth rim fat ~1.8 m all round by ray. 
+- fps2: cthulhu 30/s ends boss 6589 v 6644, he 35 v 80 hp; dagon 26 m elsewhere. Next: same without wounds but started far (START=40), pics s2.json running (greatones, martins, cthulhu toes, azathoth, shoggoth, whisperer, tsath)
+- mesh2: AZATHOTH stops him in thin air on ~85% of rays, median 1.6 m (max 3.9) off the nearest drawn skin at his height (rim capsules too fat?) - picture pending (azathoth_rim). martins_beach 1/3 of rays ~1.5 m (trunk), cthulhu .9, dagon walk/blows ~1, shub cloud 1.2-1.7 (form: may be drawn as ribbons). tsathoggua .3-.5 (fur?)
+- fps3 (no wounds, START=40): picture rate also leaks in through a body the picture played while far: the_outsider first differs f345, .05 m. tiny.
+- probe.ts <key> <angle..>: azathoth from 2.4 rad: stopped 3.16 m from nearest skin at any height (2.8 m thin air, rim r 4.79); from .8: 1.5 m; martins_beach from behind (3.14): nearest skin 2.0 m (1.6 thin air, trunk r 2.82 sunk y -.6)
+- spike.ts: no press() spikes (24 pockets x 6 bosses; 99.9% <46 ms only JIT warm-up): held.
+- pics/greatones_back.png taken but she struck him; needs a better shot of her gown (hem) through him.
+- probe2.ts (no brain): GREAT ONES: he walks in through her gown to the shin inside it: hem .03 m from his axis at knee height, mantle .05-.2, from every side. cthulhu from 1.57: toe of footL .12 m from his axis at .3 m height. lilith from behind: wing skin .07-.3 m from his axis.
+- fightIn.ts <every> <keys> (bot fight 40 s; drawn skin within 15cm of his own middle line .3-1.6 m): GREAT ONES 62.8% of the fight (hem), 2.4 s on end; lilith 3.3% (wing .00), whisperer 3.8% (table, .6 s), cthulhu 1.3%. rest: fightIn.log
+- coop.ts: strikeAt's hysteresis `turned` is keyed by the boss body only (stance.ts:119,136): aim jumps >.3 m in 60 s: hydra 9 alone -> 50 with a 2nd player asked in the same steps, yig 14->98, shoggoth#boss 17->117. (verify companion does call strikeAt)
+- pics/greatones_gown.png: picture of him in the gown (taken with press3.mjs s3.json, brain off). docs BOSS_SOLID.md line 5 names "wings", "hems" as solid; line 74 says same fight at 30/60/144.
+- fightIn.log: shoggoth#boss 12.1% (.8 s), zann pages 13.8 (paper), ghatanothoa 8.3% (roots; check roll), nug 6.7, hound 4-6 (bite = by design), rest ~0.
+- dev.log: every load warns "creature model: a pose that is not a number" time 0 carried seed .854 (modelViews.ts:359) - noticed, not traced
+- greatones_gown.png: HE IS WHOLLY HIDDEN in her gown, only cane out. fightT (excluding rolls): shoggoth mass 23 of 240 samples with the drawn mass <15cm of his middle and NO capsule there.
+- fightIn: the_unnamable 13.3% (horns, no capsule there, .5 s on end, unnamable_engulf), haunter mass 5.8% (caps?), mother_hydra 12.1% (roots, skirt), zann pages paper.
+- running: press3 s4.json (azathoth_air). then: stop dev server pid(5233), report.
+- probe3.ts (exact faces): azathoth from 2.4 rad: nearest drawn face 3.15 m from his axis at any height (2.75 m thin air); .8: 2.3+; -.8: 2.1+ above .3 m; 3.14: 1.4. martins_beach behind 1.82 (1.4 air).
+- OPEN: pics/azathoth_air.png: in the running game (press3, from 2.4, start 23, 150 steps) he ended 10.8 m from the middle, in node he is stopped at 19.57. Find out why (walked through the rim?).
+- azathoth open point settled: the ?arena pen put him inside the thing at step 1, not a walk-through. Server stopped. REPORTING.

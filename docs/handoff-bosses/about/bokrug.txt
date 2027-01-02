@@ -1,0 +1,46 @@
+# bokrug: 4.95 m tall, goes at 3 m/s; as far off as he fights it, a metre is about 57 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+The water-lizard idol: belly low, half asleep until he wakes (`@1`), beard of weed. Its breath should be larger (the flanks, throat). Standing from the front it hardly moves. Film it again struck: head and nape 32, arms 25, chest 14 %. Tail strays in hit windows. Death 72-88 frozen.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H4.95: root>hips [spine [chest [neck [nape [head [jaw [beard1_1~>beard1_2~>beard1_3~ x7] lock_1~>lock_2~] fin1] fin2] scapL>..5..>toesL scapR>..5..>toesR fin3 x2 shoulderweedL_1~>shoulderweedL_2~ shoulderweedR_1~>shoulderweedR_2~] fin5 x2 flankweedL_1~>flankweedL_2~ flankweedR1_1~>flankweedR1_2~] tail1 [tail2 [tail3>..6..>tail8~ tailweedR_1~>tailweedR_2~] tailweedL_1~>tailweedL_2~] thighL>shinL>footL thighR>shinR>footR fin7 x4 flankweedR2_1~>flankweedR2_2~]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  belly[root hips spine +2] 0.6..3.3 | head[nape head] 1.2..3.5 | jaws[jaw] 0.9..2.8 | forelegL[scapL armL foreL] -0.0..2.5 | forelegR[scapR armR foreR] -0.0..2.5 | forefootL[pawL toesL] -0.4..0.9 | forefootR[pawR toesR] -0.4..0.9 | hindL[thighL shinL footL] -0.3..2.2 | hindR[thighR shinR footR] -0.3..2.2 | tail[tail1 tail2 tail3 +5] 1.2..2.3 | fin[fin1 fin2 fin3 +7] 1.9..5.5 | weed[beard1_1 beard1_2 beard1_3 +34] 1000000000.0..-1000000000.0
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        88f neither (not used in the fight)
+  bokrug_jaws                 109f strikes 61-66
+  bokrug_lunge                149f strikes 86-121
+  bokrug_mire                  84f cast: call, goes off 45
+  bokrug_flood                148f cast: stamp, goes off 97
+  bokrug_doom                  91f cast: draw, goes off 32-90
+  bokrug_thrash               163f strikes 41-81
+  bokrug_doom_burst            93f strikes 28-34
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            300f loop still 32-72, 108-128, 186-216, 246-274   []
+  hurt_front       34f      still -   []
+  hurt_back        34f      still -   [land1_tail5:17]
+  hurt_left        34f      still -   []
+  hurt_right       34f      still -   []
+  stagger          34f      still -   [handR:11/30 land4_jaw:5 land1_toesR:30]
+  idle@1          260f loop still 168-208   []
+  hurt_front@1     34f      still -   []
+  hurt_back@1      34f      still -   []
+  hurt_left@1      34f      still -   []
+  hurt_right@1     34f      still -   []
+  stagger@1        34f      still -   [handR:11/30 land5_foreL:4 land1_toesR:31]
+  arrive          400f      still 22-98   [handL:206/316 handR:218/330 rises:0 whole:12 land1_pawR:328]
+  phase           164f      still -   [swap:122 handR:82 handL:96 land3_pawR:81 land2_toesL:96 land1_footR:110]
+  death            88f      still 72-88   [land:43 land3_jaw:47 land1_jaw:58]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - its breath is too small to be seen as it stands
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - its belly, that lies on the ground as it waits, is to be lifted clear as it goes and turns: that is being made in code
+  - its tail lies on the ground and is held by it

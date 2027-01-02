@@ -237,7 +237,7 @@ export const DE_BLOWSMORE: StoryTable = {
   },
   shub_niggurath: {
     "Her ropes sweep from one side, far round. Guard, or step back from them.": "Ihre Stränge fegen von einer Seite, weit herum. Blockt, oder tretet vor ihnen zurück.",
-    "She tramples forward. Guard, or roll aside at the last.": "Sie trampelt voran. Blockt, oder rollt im letzten Augenblick zur Seite.",
+    "She tramples forward. Guard, or roll in under her at the last.": "Sie trampelt voran. Blockt, oder rollt im letzten Augenblick unter ihr hindurch.",
     "The ground births black spawn under you. Leave it.": "Der Boden gebiert schwarze Brut unter euch. Verlasst ihn.",
     "Roots burst about you, one under your feet. Roll off the marks as they burst.": "Wurzeln bersten um euch hervor, eine unter euren Füßen. Rollt von den Markierungen, wenn sie bersten.",
     "Her musk rises in three banks. Walk out of them.": "Ihr Moschus steigt in drei Bänken auf. Geht aus ihnen hinaus.",

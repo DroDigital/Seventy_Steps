@@ -1,0 +1,22 @@
+start Sat Jan  2 10:00:45 UTC 2027
+- film helper: node tools/motion_strips.mjs; films film/round2/end. dunwich, rhan looked at: good
+- shub dodge/turn: fine now. GHATANOTHOA turn:own: laid arms kink into zigzags (gha2.png top view) -> looking in the engine (lies/laid)
+- cause found: each joint of a laid arm led/pulled by itself -> kinks. Mend: a stiffness pass in strewn.ts (joints off ground share their neighbours' displacement from the clip). measured by end/kink.mjs: turn 200->76, ahead 115->50 = clip. copies end/strewn.was/.e3
+- COMMITTED ghatanothoa(+engine stiff, test), tsathoggua, dunwich, rhan. scripts end/ci.sh, end/show.sh. next: bokrug nug shub films
+- all 7 open bodies committed. now: whole motion tests in two halves end/ta.log end/tb.log; then contact sheets of the 38
+- my script by mistake wrote /tmp_a.png and /tmp_b.png at the root of the disk; removal was refused by the safety check: NOT removed, tell in the report
+- looked at: dagon yig outsider oldman: good
+- looked at: nyar (dodge: lead leg still lifts the skirt, kept: a step of 3.2 m), nyar_e, priest_e, umr: good
+- looked at: pit, other gods, shoggoths: good
+- looked at: polyps, haunter: good
+- looked at: zann (--fit), hastur, black man: good
+- looked at: azathoth, ancient, martins, hydra: good
+- looked at: pipers, munoz, orne, keziah: good
+- all 38 looked at as contact sheets s1..s16: nothing plainly wrong. bossJoins red: other_gods struck mid-dodge. (fixing)
+- mended 4 reds from ta.log (nyar stand, whisperer chair, umr stagger, other_gods legL) and committed; rest: wait ta/tb, docs BOSS_MOTION table + strewn + MAP, tsc, check:shell, report
+- red bossSolid the_hound: simulation, no change of ours in src/systems; passes in ss_e1 head. docs table committed 6e8748889; tsc+shell clean. left: tb.log, MAP bossJoins, cost ghatanothoa, report
+- ghat cost: not measurable (~2.0 ms either way in test rig)
+- hastur ground mended+committed. red: bossOnset flying_polyp (pause .47>.55), zann (two pictures on 1.8>4): mending
+- polyps redone for tests/bossMade (drives the way it went / down over cut limb): pass; filming. next: shoggoth core 'stays in skin' (bossMade)
+- shoggoth committed. ta/tb all reds mended; running tc.log: all 94 files for the 9 touched bodies; then report
+- polyp pod0 softened, committed; td.log: polyp over all files; then report

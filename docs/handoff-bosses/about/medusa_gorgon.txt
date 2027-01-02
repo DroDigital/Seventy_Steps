@@ -1,0 +1,39 @@
+# medusa_gorgon: 1.89 m tall, goes at 4 m/s; as far off as he fights it, a metre is about 94 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+Marceline: a beautiful, languid woman whose hair is alive and serves her; very still but alive, the hair never. Settling after a blow the hair shows angular, hexagon-like loops (before as well): look at it. Arrival 18-64, 66-92, 296-314, death 46-80 frozen. Blows land on braids and tresses 65 %, arms 19 %: a struck braid recoils or strikes at the foe.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.89: root>hips [spine>chest [neck>head [jaw braidL1~>..8..>braidL8~ braidR1~>..8..>braidR8~ tress01~>..8..>tress08~ x8] clavL>armL>foreL>handL [thL f1L x2] clavR>armR>foreR>handR [thR f1R x2]] thighL>shinL>footL>toeL thighR>shinR>footR>toeR tailF=>tailF2= tailFL=>tailFL2= tailL=>tailL2= tailBL=>tailBL2= tailB=>tailB2= tailBR=>tailBR2= tailR=>tailR2= tailFR=>tailFR2=]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  hips[hips] 0.9..1.2 | chest[spine chest clavL +1] 0.9..1.6 | head[neck head] 1.5..1.9 | jaw[jaw] 1.5..1.6 | armL[armL] 1.2..1.5 | armR[armR] 1.2..1.5 | foreL[foreL] 1.1..1.3 | foreR[foreR] 1.1..1.3 | handL[handL thL f1L +1] 1.0..1.2 | handR[handR thR f1R +1] 1.0..1.2 | thighL[thighL] 0.5..1.0 | thighR[thighR] 0.5..1.0 | shinL[shinL] 0.1..0.6 | shinR[shinR] 0.1..0.6 | footL[footL toeL] -0.0..0.2 | footR[footR toeR] -0.0..0.2 | robe[tailF tailF2 tailFL +13] 1000000000.0..-1000000000.0 | braidL[braidL1 braidL2 braidL3 +5] 0.2..1.7 | braidR[braidR1 braidR2 braidR3 +5] 0.2..1.7 | tresses[tress01 tress02 tress03 +61] 0.3..1.7
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  gorgon_coil                  91f strikes 35-41
+  gorgon_glance                82f cast: stare, goes off 22-38
+  gorgon_strike                83f strikes 39-49
+  gorgon_dance                 45f strikes 33-39
+  gorgon_tresses               93f strikes 34-46
+  gorgon_portrait             131f cast: ray, goes off 40-84
+  gorgon_strike_2              79f strikes 23-31
+  gorgon_dance_2               82f strikes 26-31
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            360f loop still 110-168   []
+  hurt_front       24f      still -   []
+  hurt_back        24f      still -   []
+  hurt_left        24f      still -   []
+  hurt_right       24f      still -   []
+  stagger          34f      still -   []
+  death            80f      still 46-80   [cry:7]
+  arrive          384f      still 18-64, 66-92, 296-314   [cry:134 whole:14]
+  phase           120f      still -   [cry:24]
+  speak            60f loop still -   []
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - struck on a braid (braidR8) hardly anything shows (1.2 to 2.8 px)
+  - her boots hang on their own feet only

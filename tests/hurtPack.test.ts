@@ -10,7 +10,8 @@ import { packValues, unpackValues } from '../src/data/hurt/pack';
 describe('a hurt shape\'s numbers, packed', () => {
   it('read back as they were written, whatever their size or sign', () => {
     const values = [2, 0, 7, -32768, 32767, 0, 1, -1, 5, 300, -300, 12, 0, 0, 0, 1, 3, 4, 5, 6, 7, 8, 9];
-    const blocks = [...values, 1, 40, 1, 2, 3, 4, 5, 6];
+    const swells = [-2, 0, 9, 10, -20, 30, 40, 50, -60, 70, 11, -21, 31, 41, 51, -61, 200]; // (its radius a seventh number of each key)
+    const blocks = [...values, ...swells, 1, 40, 1, 2, 3, 4, 5, 6];
     expect(Array.from(unpackValues(packValues(blocks), blocks.length))).toEqual(blocks);
   });
 

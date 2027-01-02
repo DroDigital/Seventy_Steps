@@ -62,6 +62,20 @@ export function layMark(g: Game, owner: Entity, at: XZ, m: MarkSpec, first = tru
 /** The patterns laid about the attacker, whoever stands where (a line of flame, and a blind horror's rings, spiral and boils): none is heaped against the wall. */
 const ABOUT_THE_ATTACKER: readonly (MarkPattern | undefined)[] = ['spokes', 'beats', 'spiral', 'scatter', 'rows', 'wedges', 'rim'];
 
+/**
+ * How far out `id` is broad for what goes out from it over the ground: to its rim, or only to whoever it is after where he stands within that, in a hollow between its limbs (solid.ts). Its
+ * rings and its beats set out beyond him, and among Azathoth's tentacles nothing of them reached him (2027-01-02). Beneath a colossus it is another matter (stance.ts).
+ */
+function rimOf(g: Game, id: Entity): number {
+  const c = g.ecs.c;
+  const b = c.body.get(id);
+  const rim = b?.radius ?? 0.5;
+  const to = targetOf(g, id);
+  if (!b?.solid || to === id || hasStance(g, id)) return rim;
+  const [at, from] = [c.transform.get(to)?.pos, c.transform.get(id)!.pos];
+  return at ? Math.min(rim, Math.max(0.5, distXZ(at, from) - (c.body.get(to)?.radius ?? 0.4))) : rim;
+}
+
 /** Marks the ground: the first spot under the target, the rest laid by the call's pattern (planSpots), each bursting in turn. */
 function mark(g: Game, id: Entity, m: MarksDef): void {
   const c = g.ecs.c;
@@ -73,7 +87,7 @@ function mark(g: Game, id: Entity, m: MarksDef): void {
   const wall = arena && ABOUT_THE_ATTACKER.includes(m.pattern) ? arena : undefined; // it stops at the wall; it does not heap against it
   const reach = wall ? Math.max(0, wall.radius - Math.hypot(tr.pos.x - wall.x, tr.pos.z - wall.z) - m.radius - 0.5) : undefined;
   let first = true;
-  const body = c.body.get(id)?.radius ?? 0.5;
+  const body = rimOf(g, id);
   const court = arena ?? { x: tr.pos.x, z: tr.pos.z, radius: m.ring[1] + body }; // round 107: the court a court pattern is laid over
   const spots = courtSpots(m, centre, tr.pos, body, g.rng, court, m.pattern === 'pillars' ? postsIn(g.world, court) : [])
     ?? planSpots(m.pattern === 'pillars' ? { ...m, pattern: 'rain', count: m.count * 3 } : m, centre, tr.pos, body, g.rng, reach); // no pillar stands: the stone falls about the target
@@ -119,7 +133,7 @@ function quake(g: Game, id: Entity, w: WaveDef): void {
   const from = c.transform.get(id)!.pos;
   const { e, pos } = spawnAt(g, from);
   const rim = c.body.get(id)?.radius ?? 0.5;
-  const r = hasStance(g, id) ? Math.min(rim, w.width) : rim; // (one may stand beneath a colossus that keeps others off its legs only: its wave runs from its middle, not its rim)
+  const r = hasStance(g, id) ? Math.min(rim, w.width) : rimOf(g, id); // (one may stand beneath a colossus that keeps others off its legs only: its wave runs from its middle, not its rim)
   let lane: Wave['lane'];
   if (w.lane) { // the tidal surge: a wall toward the target, along the line from the horror to it
     const to = c.transform.get(targetOf(g, id))?.pos;
@@ -127,7 +141,7 @@ function quake(g: Game, id: Entity, w: WaveDef): void {
     lane = { dx: Math.sin(yaw), dz: Math.cos(yaw), half: w.lane.half, push: w.lane.push, ...(w.lane.look && { look: w.lane.look }) };
   }
   const faction = c.combatant.get(id)?.faction ?? 'enemy';
-  c.wave.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, r, speed: w.speed / SIM.hz, width: w.width, reach: w.reach + r, damage: w.damage, poise: w.poise, struck: [], ...(lane && { lane }), ...(w.carries && { carries: w.carries }), move: c.actor.get(id)?.move ?? undefined });
+  c.wave.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, r, speed: w.speed / SIM.hz, width: w.width, reach: w.reach + (hasStance(g, id) ? r : rim), damage: w.damage, poise: w.poise, struck: [], ...(lane && { lane }), ...(w.carries && { carries: w.carries }), move: c.actor.get(id)?.move ?? undefined });
   g.events.emit('Quaked', { at: { ...pos }, by: id, ...(lane && { lane: lane.look ?? 'water' }) });
 }
 

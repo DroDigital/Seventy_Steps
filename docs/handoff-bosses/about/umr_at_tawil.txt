@@ -1,0 +1,54 @@
+# umr_at_tawil: 3.60 m tall, goes at 3 m/s; as far off as he fights it, a metre is about 69 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+The Guide: a grey-veiled shape on a hexagonal pedestal, a sphere of light in its folds; still but for the veils in the first phases; from phase 3 (index 2) very still. Breath of the veils should be larger. umr_veil, umr sphere casts weak. Blows on the shroud 60, folds 30 %.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H3.6: root [sp0>sp1>sp2 [sp3 [sp4 [sp5 [sp6>sp7 [sh5 aura [ray00a>ray00b x14]] sh0 x3 foldL0>..8..>foldL7 foldR0>..8..>foldR7] sh2] sh3] k000>..5..>k004~ x12] sphere>light]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  shroud[root sp0 sp1 +72] 0.3..3.2 | folds[foldL0 foldL1 foldL2 +13] 1.5..2.4 | sphere[sphere light] 1.5..2.0 | nimbus[aura ray00a ray00b +26] 1000000000.0..-1000000000.0
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        84f neither (not used in the fight)
+  umr_veil                     95f cast: stare, goes off 44-62
+  umr_step                     54f cast: pass, goes off 28-29
+  umr_light                    93f cast: throw, goes off 52
+  umr_arch                    125f cast: ray, goes off 46-90
+  summon                       74f cast: call, goes off 40-41
+  umr_seals                    79f cast: call, goes off 34
+  umr_yield                    82f cast: pass, goes off 36-37
+  umr_sphere                   89f strikes 43-49
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  speak           150f loop still -   []
+  idle            480f loop still 0-480   []
+  hurt_front       28f      still -   []
+  hurt_back        28f      still -   []
+  hurt_left        28f      still -   []
+  hurt_right       28f      still -   []
+  stagger          34f      still -   []
+  idle@1          480f loop still 0-96, 102-130, 134-272, 340-458   []
+  hurt_front@1     28f      still -   []
+  hurt_back@1      28f      still -   []
+  hurt_left@1      28f      still -   []
+  hurt_right@1     28f      still -   []
+  stagger@1        34f      still -   []
+  idle@2          480f loop still 0-480   []
+  hurt_front@2     28f      still -   []
+  hurt_back@2      28f      still -   []
+  hurt_left@2      28f      still -   []
+  hurt_right@2     28f      still -   []
+  stagger@2        34f      still -   []
+  arrive          430f      still 366-430   [whole:10]
+  phase           216f      still -   [whole:10 swap:190]
+  phase@2         190f      still 44-84, 160-190   [whole:10 swap:164]
+  death            84f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - its breath is too small to be seen as it stands
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - his robes are cloth now, and hang between his legs' sides

@@ -1,0 +1,45 @@
+# col_mend (rules+code, ss_e1 work/e1) started 2027-01-02 04:52
+scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr.ts <boss> <move> <gap> <n> <every> <way> <ang>: trace; gaze.ts = stoneGaze's case; herd.ts)
+- blowHints is an AUDIT test: npx vitest run --mode audit tests/blowHints.test.ts
+- stoneGaze cause: he stands behind Ghatanothoa; the god at rest turns to him, its root before it pushes him round and round (20 m in 8 s, never faces him), behind a monolith. A REAL fault: `stopped` herds at .07 m/frame for ever when he is not before it.
+- blowHints: places.ts: 26 blows set him inside parts at their nearest distance (ghat .38, shub .76, azathoth dirge_2 .25 ...); also carried 4.6-5.7 m in 40 frames by ghatan_stare/lava as its roots sweep as it turns in the wind-up (.15-.24 m/frame).
+- DONE (uncommitted->commit 1): solid.ts `stopped`: also in blows with no `hit` (gaze, marks); herds only SOLID.herdsFor 1.2 m then herdsOn .005/frame. herd.ts (54 bosses, 8 sides, 8 s): ghat mean 16 m (max 33.7) > 2.8 (4.5). hintLab: open ground (pillars shoved colossi 4 m in the trials) and he is set at the skin (partsPush).
+- mend/before = copy of ss_check with the new hintLab (run.mjs root)
+- hintLab now: open ground for bodies > 4 m radius (no colliders, contain 200, prop bodies gone), he is set at the skin, `leaves` does not go where a part lies. Left failing at that point: ghatan_lava 2.45 (shut in the V of its front roots).
+- solid.ts press() REWRITTEN (item 4 too): rolls count; to-and-fro within SOLID.paces counts (paced); on marked/burning ground thin limbs let him by after waitsMarked 8 frames; inward allowed when not in the open; fight's floor edge (floors/floorGap) counts as wall; stage 3 = wayOut through the thinnest of anything, any direction. TRUNK is now kind bit 4.
+- blowHints 13/13 pass (waitsMarked 4). shub_stampede's hint 'roll aside' was untrue on open ground before the rule too (body too broad): now "roll in under her at the last" (4 languages).
+- mend/c2.a.jsonl = corner2 after: tsathoggua roll 148>113, dunwich roll 257 still (trace), ghat?
+- martins_beach mended: solid.ts fightDistance fades with the gap from the skin (SOLID.leans 1.5), tactics.ts draws back by the true middle distance. strike.ts/stcmp.py (40 s standing, st0 before, st2 after): hits 1659 v 1640; fewer: ephraim_waite 15>8, whisperer#eldritch 9>1, azathoth 6>1, shub 9>5.
+- v1.txt: stoneGaze, foesStrike, bossSolidPose, colossusStance all pass (276) after item 1's mends.
+- item 3 written: stance.ts strikeAt(…, who, asks) keeps turned per body+player; solid.ts isAfter(): stopped only for whom it is after. To verify: truth_code/coop.ts, fair_play/coop.ts; tests to add.
+- bossSolid "no way into it" had failed for 3 (hastur, ghat) since inward was allowed in a nook: now press() refuses inward unless a wall/floor edge shuts him in (`walledIn`, SOLID.asks 12). 54 pass.
+- coop cure measured (mend/coop1.jsonl): rhan blows on host 15>0>12, yig 13>0>12, hound 12>0>13, dunwich 13>9>13, went .1>20 m.
+- item 4: pacesFor 60; corner2: ghat w300 r28 s209 > w212 r28 s148 (bot walks along the edge, not held; before 50/25/76 clip-through); dunwich roll 257 = the bot keeps pressing a wall with 6 free ways open: no fault. rhan sprint 300/225: tracing ROW=2
+- press(): toward his press by any kind first, then any direction (solid.ts loop `any`); corner ghat same. pocket.ts hastur roll 420>36 median; cthulhu frozen pockets to re-measure (mend/pk2.jsonl, pkcmp.py).
+- item 2 plan: livingBodies.ts reads Hit itself (createBlowReader), resolves in goOn() before the pose against b.now.mats: player.wound + knockLoose; modelViews gives `met` only when !live. Extract met/facing of modelGore.ts to a shared file.
+- item 2 WRITTEN (livingBodies.ts, modelMeets.ts new, modelGore/modelViews): to verify with truth_code/run2.mjs fps.ts 900 all rhan_tegoth cthulhu dagon yig
+- item 2 verified: rhan, yig, cthulhu identical at 30/60/144 with wounds; second leak: SOLID.sees 8>45, outsider START=40/70 identical. Test to write.
+- shudder cured (hold(): SOLID.gains .02): jitlive2 whisperer 123>4 frames, outsider 34>6, hastur 47>8.
+- sweep: solid.ts goesBy() (part faster than SOLID.sweeps .12 m/f at him puts him aside out of its path, not before it); solidPose keepParts/partsBefore. Baseline copy = col/mend/built (HEAD). soak2 FR=3600: built cthulhu burst 4.33 jerks 154 deep 323 deep6 132 most 2.73. mend/so*.jsonl
+- cap SOLID.most .22 added in push(); so3.jsonl cap+goesBy: cth burst 4.33>3.2 deep6 132>195, colossus 2.51>2.33 91>38, dagon 3.56>2.71 13>34. Testing cap alone (so4: sweeps 9)
+- goesBy tried and taken out (cap alone better). FINAL: SOLID.most .22 (not in a charge): soak2 FR3600 built>now: cthulhu burst 4.33>3.08 fastest .44>.26 jerks 154>109 deep6 132>126 | colossus 2.51>2.64 .43>.29 66>35 91>18 | dagon 3.56>2.8 .40>.26 65>42 13>11 | ghat 3.68>2.31 .39>.30 133>98 129>103 (so0 v so4). .16 worse (deep).
+- stoops cured (solid.ts comesDown()): haunter & whisperer#eldritch all x (st3.jsonl). stall2.jsonl = all moving blows after (compare stall.ss_e1/ss_check).
+- item 6: isSolid by modelGone(own death, body.by); dead push at give .1 only (dead2.jsonl: fastest .37>.1). stall2 44/57 rows fine so far. NEXT: actsOf union, NaN warning, bands --try, then tests file tests/bossSolidFair.test.ts
+- actsOf = all phases; PUSHED tightened to SOLID.most; personas Tried fields optional (bands --try). bossSolid whole: 225 pass, 1 fail the_hound "a blow struck at its skin finds it" side 4 (v3.txt) -> look.
+- the_hound test: slid on by left-over mover velocity + herding rule; test now stands it still (v4.txt).
+- NaN warning: it is whichever body is there at clock 0 (yig with ?spawn=yig), not in node with 121 models (mend/nan.ts). dev server of mine port 5197 pid in col/mend/dev.pid (STOP at end). modelViews warn now names model.id
+- NaN cause: livingBodies share() Inf/Inf on a first picture (was.time -Infinity); mended in goOn (first => was.time = now.time); page2.txt to confirm
+- COMMITTED 3 steps (wounds in step; rules; bands --try). Next: tests/bossSolidFair.test.ts + tests for wounds rate
+- tests written: tests/bossSolidFair.test.ts (24), tests/fightRates.test.ts (3), bands.test.ts +1. All pass; on `built` 16 of 26 fail (f0.txt). Strengthening: herding (no hush), shudder (jit metric), aim jog, ring of thick posts. Built tree can run vitest (vitest.config.ts there).
+- shudder in LIVING hastur was worse after herding rule: added h.settles/putX (regains .5, settles 20); shud.ts HELD=0/1. vite server stopped.
+- committed tests. NEXT: re-measure (all.sh -> v9 vs v8), test halves, bands of changed, docs BOSS_SOLID/MAP, report
+- docs committed; v9 measure running (all.sh pids m.ts), then tests halves, bands
+- comesDown now only for bodies that hover/are aloft (the_outsider's lunge had changed: bands.test seed 5 won by masher); hb.log = test half b, had 3 fails (mountModels timeout?, mountStep 'grey', outsider)
+- v9 measured (sum.py b6 v8 v9; 133 later blows now in it). col/mend/b0.jsonl = built src with the new measure, to split 'later blows' from 'my rules'. ha.log = half a of tests
+- ha.log: 1803 passed. v9 showed 'press' up: causes found & mended: (a) marked ground let thin limbs by for one who presses IN -> only when away; (b) settles + push flipping between two hands (.14 m to and fro for 30 frames, black_man choke) -> h.torn: seek nearest free place. n2/n3.jsonl = re-measure
+- settles only for small puts (SOLID.stirs .04); torn not for giants. soak2 (so0 built > so6 now): cthulhu 12f 4.33>2.65, fast .44>.26, jerks 154>130, deep>.6 132>104; colossus 2.51>2.69 .43>.27 66>35 91>43; dagon 3.56>2.78 .40>.27 65>70 13>14; ghat 3.68>2.72 .39>.31 133>114 129>79. Committed. NOW: v10 = whole measure of the final code; hc.log (575 pass) was one commit before. Then: hc again, blowHints audit, bands, strike/coop/pocket re-check, report.
+- bands (12 fights standing, built>now) in col/mend/bands_built.log / bands_now.log: whisperer learner 75>42, martins 75>58, dagon masher 42>8, rhan learner 75>100, hastur learner 50>75, cthulhu learner 8>8 (edge of its band .08); rest same. Next: adept + cthulhu 24, v10, hc, blowHints audit, strike, pocket.
+- comesDown also after the hit (whisperer stays on him). blowHints audit: 1 fail 'creatures own 5' to mend
+- blowHints mended (marked rule: cos > -.7), 13 pass. committed. final re-runs: he.log, bands_final.log
+- new: strikes.ts rimOf(): waves/marks of a solid body set out from him if he stands within its rim (Azathoth safe hollow: 1 hit > 9). bands azathoth running: bands_aza.log / built; then bh3.log
+- committed rimOf + test + doc rule 10; final runs: bh3.log (audit), hg.log (strike tests + solid tests)

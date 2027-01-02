@@ -11,11 +11,14 @@ import { emptyInput } from '../src/core/input';
 import { ATTACKS, attackRange, compileAttack } from '../src/data/attacks';
 import { getEntity, type Variant } from '../src/data/registry';
 import type { AttackId } from '../src/data/schema';
+import { PLAYER } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import type { Game } from '../src/systems/components';
 import { creatureModel, reachOf } from '../src/systems/creatures';
 import { createGame, stepGame } from '../src/systems/game';
 import { applyLevels } from '../src/systems/levels';
+import { partsPush } from '../src/systems/solid';
+import { containRadius, type Collider } from '../src/world/colliders';
 import { clearFor } from './botHelpers';
 import { threats, type Threat } from './threats';
 
@@ -112,7 +115,7 @@ function foul(g: Game): { x: number; z: number; r: number }[] {
 /** Leaves the ground that is marked, or burns, for the nearest that is clean, and stands there until that is marked too. */
 const leaves = (how?: 'run' | 'roll'): Doer => () => {
   let rolled = -Infinity;
-  return ({ g, f }) => {
+  return ({ g, boss, f }) => {
     const bad = foul(g);
     const me = g.ecs.c.transform.get(g.player.id)!.pos;
     const clean = (x: number, z: number): boolean => bad.every((b) => Math.hypot(x - b.x, z - b.z) > b.r);
@@ -121,7 +124,7 @@ const leaves = (how?: 'run' | 'roll'): Doer => () => {
       for (let k = 0; k < 16; k++) {
         const a = (k / 16) * Math.PI * 2;
         const [x, z] = [Math.sin(a), Math.cos(a)];
-        if (!clean(me.x + x * d, me.z + z * d)) continue;
+        if (!clean(me.x + x * d, me.z + z * d) || partsPush(g, boss, me.x + x * d, me.y, me.z + z * d, PLAYER.radius, PLAYER.height)) continue; // (nor is it clean where the horror itself stands or lies)
         const yaw = g.camera.yaw;
         const go = [-x * Math.cos(yaw) + z * Math.sin(yaw), x * Math.sin(yaw) + z * Math.cos(yaw)] as const;
         if (how !== 'roll') return { go, with: how };
@@ -222,7 +225,20 @@ const FARTHEST = 16; // metres: nobody fights from further
 const PILLAR = 1.5; // metres before them that the pillar stands
 
 const bodyOf = (g: Game, b: Pick<Blow, 'who' | 'variant'>): Entity | undefined => [...g.ecs.c.model].find(([, m]) => m === creatureModel(b.who, b.variant))?.[0];
+const BROAD = 4; // metres: the radius of a body that cannot stand between the arena's pillars
 const arenaOf = (b: Pick<Blow, 'who' | 'variant'>): Game => createGame({ creature: b.who, variant: b.variant });
+
+/**
+ * Open ground for a colossus (2027-01-02): the arena's pillars, its rim and the stones its own fight raises stood within its breadth, and shoved it four metres aside as its
+ * blow began, over him or off him, and its own roots held Shub-Niggurath fast as she charged. None is so cramped in its own place. `but`: what the trial has set up itself.
+ */
+function makeRoom(g: Game, boss: Entity, but: Collider | undefined): void {
+  if ((g.ecs.c.body.get(boss)?.radius ?? 0) <= BROAD) return;
+  const all = g.world.colliders;
+  if (all.length > (but ? 1 : 0)) all.splice(0, Infinity, ...(but ? [but] : []));
+  g.world.contain = containRadius(200);
+  for (const [e] of g.ecs.c.prop) if (g.ecs.c.body.has(e)) g.ecs.c.body.delete(e);
+}
 
 /** Finds a blow on the creature that owns it, in the body that strikes it; undefined where none does. */
 export function blowOf(id: string, who: string): Blow | undefined {
@@ -287,7 +303,9 @@ export function trial(b: Blow, gap: number, who: DoerId): Took | undefined {
     Object.assign(c.brain.get(e) ?? {}, { cooldown: 1e6, speed: 0 });
     c.transform.get(e)!.pos.x += 300;
   }
+  let pillar: Collider | undefined;
   const still = (): void => {
+    makeRoom(g, boss, pillar);
     Object.assign(c.brain.get(boss) ?? {}, { state: 'engage', target: me, cooldown: 1e6, speed: 0 });
     for (const [e] of c.phantom) if (c.transform.get(e)!.pos.x < at.x + 200) c.transform.get(e)!.pos.x += 300; // (a decoy that joins the fight meanwhile, and strikes at the mind: it is not the blow's)
   };
@@ -299,6 +317,8 @@ export function trial(b: Blow, gap: number, who: DoerId): Took | undefined {
   still();
   put(boss, at.x, at.z, 0);
   put(me, at.x, at.z + radius + gap, Math.PI);
+  const inside = partsPush(g, boss, at.x, c.transform.get(me)!.pos.y, at.z + radius + gap, PLAYER.radius, PLAYER.height); // (a horror's arms lie out past its circle, and he cannot walk into them: he stands at their skin there)
+  if (inside) put(me, at.x + inside.x, at.z + radius + gap + inside.z, Math.PI);
   const health = c.health.get(me)!;
   const stamina = c.stamina.get(me)!;
   health.hp = health.max;
@@ -308,7 +328,7 @@ export function trial(b: Blow, gap: number, who: DoerId): Took | undefined {
   const dread = c.dread.get(boss);
   if (dread) Object.assign(dread, { aura: 0, blow: 0 }); // (what is taken of the mind is then the blow's own, not its being near)
   for (const [, d] of c.dread) g.mind.seen.add(d.id); // (nor the shock of beholding it, which comes late where it hid until it struck)
-  if (who === 'stone') g.world.colliders.push({ kind: 'cylinder', x: at.x, z: at.z + radius + gap - PILLAR, radius: 0.8, y0: -1, y1: 6 });
+  if (who === 'stone') g.world.colliders.push((pillar = { kind: 'cylinder', x: at.x, z: at.z + radius + gap - PILLAR, radius: 0.8, y0: -1, y1: 6 }));
 
   const out: Took = { hp: 0, mind: 0, where: '' };
   startMove(actor, b.id);

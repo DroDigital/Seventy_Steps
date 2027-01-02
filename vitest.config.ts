@@ -54,6 +54,7 @@ export const AUDITS = [
   'tests/blowHints.test.ts', // (2026-12-29: every blow struck at somebody who does as its hint under UNMADE says)
   'tests/breakableStockAll.test.ts', // (2026-12-28: every dungeon's crates and casks, as drawn and as written down)
   'tests/limbCutAll.test.ts', // (2026-12-30: every limb of every creature cut through, and looked into)
+  'tests/bossSkin.test.ts', // (2027-01-02: every horror's drawn skin held against the parts that hold the investigator off)
 ];
 
 // Round 38: several tests build a whole world (npcLife, worldDeath, worldLights, nightWeather, outerGods, wanderers, overheard) and

@@ -1,0 +1,47 @@
+# lilith: 1.89 m tall, goes at 3.8 m/s; as far off as he fights it, a metre is about 94 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+Crouched, winged from her second phase (`@1`), hips rolled, cat-like, quick. Hips struck weak (1.7 px). Blows land on arms 44, hips 15, chest 13 %. No dodge clip (stepped by the layer).
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.89: root>hips [spine>chest [neck>head>jaw clavL>armL>foreL>handL [thL f1L x2] clavR>armR>foreR>handR [thR f1R x2] wingL>wingforeL>wingtipL wingR>wingforeR>wingtipR] thighL>shinL>footL>toeL thighR>shinR>footR>toeR]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  hips[hips] 0.9..1.3 | chest[spine chest clavL +7] 1.0..1.7 | head[neck head] 1.6..2.0 | jaw[jaw] 1.5..1.7 | armL[armL] 1.2..1.5 | armR[armR] 1.1..1.5 | foreL[foreL] 1.0..1.2 | foreR[foreR] 1.0..1.3 | handL[handL thL f1L +1] 0.8..1.1 | handR[handR thR f1R +1] 0.8..1.1 | thighL[thighL] 0.4..1.1 | thighR[thighR] 0.4..1.1 | shinL[shinL] 0.1..0.6 | shinR[shinR] 0.1..0.6 | footL[footL toeL] -0.0..0.2 | footR[footR toeR] -0.0..0.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  lilith_embrace               85f strikes 33-39
+  lilith_curse                 79f cast: throw, goes off 34
+  summon                       81f cast: call, goes off 40-41
+  lilith_talons                43f strikes 31-37
+  lilith_hymn                  95f cast: throw, goes off 48
+  lilith_step                  45f cast: pass, goes off 24-25
+  lilith_rite                 102f cast: call, goes off 44
+  lilith_waters                85f cast: draw, goes off 30-84
+  lilith_talons_2              32f strikes 18-24
+  lilith_tear                  81f strikes 30-35
+  lilith_waters_burst          67f strikes 10-16
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            360f loop still 0-190, 198-360   []
+  hurt_front       24f      still -   []
+  hurt_back        24f      still -   []
+  hurt_left        24f      still -   []
+  hurt_right       24f      still -   []
+  stagger          34f      still -   []
+  arrive          160f      still -   [cry:54]
+  phase           150f      still -   [cry:40 swap:100]
+  speak            54f loop still -   []
+  idle@1          360f loop still 0-266, 268-360   []
+  hurt_front@1     24f      still -   []
+  hurt_back@1      24f      still -   []
+  hurt_left@1      24f      still -   []
+  hurt_right@1     24f      still -   []
+  stagger@1        34f      still -   []
+  death            80f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - struck on the hips nearly nothing is seen (1.7 px)

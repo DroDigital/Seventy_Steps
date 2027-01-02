@@ -1,0 +1,39 @@
+# edward_hutchinson: 1.98 m tall, goes at 3.4 m/s; as far off as he fights it, a metre is about 92 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+Hooded, very old in a young man's bearing; very still but alive (small breath). Speech, phase 26-94, death 10-30 and 46-80, arrival 64-100 frozen. Cast fan was 60 % frozen, now 20. Pairs that look alike when struck: head~armL .39, trunk~armR .45, trunk~legR .47, head~armR .49.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.98: root>hips [spine>chest [neck>head [jaw hood] clavL>armL>foreL [handL [thL f1L x2] sleeveL] clavR>armR>foreR [handR [thR f1R x2] sleeveR]] thighL>shinL>footL>toeL thighR>shinR>footR>toeR tailF=>tailF2= tailFL=>tailFL2= tailL=>tailL2= tailBL=>tailBL2= tailB=>tailB2= tailBR=>tailBR2= tailR=>tailR2= tailFR=>tailFR2=]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  hips[hips] 0.8..1.3 | cloak[tailF tailF2 tailFL +13] -0.0..1.1 | chest[spine chest clavL +1] 0.9..1.8 | head[neck head] 1.5..2.1 | hood[hood] 1.6..2.1 | jaw[jaw] 1.6..1.8 | armL[armL] 1.3..1.6 | armR[armR] 1.3..1.6 | foreL[foreL] 1.4..1.6 | foreR[foreR] 1.4..1.6 | sleeves[sleeveL sleeveR] 0.9..1.5 | handL[handL thL f1L +1] 1.4..1.5 | handR[handR thR f1R +1] 1.4..1.5 | thighL[thighL] 0.5..1.0 | thighR[thighR] 0.5..1.0 | shinL[shinL] 0.1..0.6 | shinR[shinR] 0.1..0.6 | footL[footL toeL] -0.1..0.2 | footR[footR toeR] -0.0..0.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  hutchinson_bolt              47f cast: throw, goes off 34
+  hutchinson_bat               47f cast: pass, goes off 26-27
+  summon                       81f cast: call, goes off 40-41
+  hutchinson_castle            82f cast: call, goes off 30
+  hutchinson_fan               89f cast: throw, goes off 42
+  hutchinson_ray              107f cast: throw, goes off 60
+  hutchinson_arc              130f cast: ray, goes off 44-88
+  hutchinson_bolt_2            59f cast: throw, goes off 14
+  hutchinson_fangs             78f strikes 32-37
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            480f loop still 0-480   []
+  hurt_front       24f      still -   []
+  hurt_back        24f      still -   []
+  hurt_left        24f      still -   []
+  hurt_right       24f      still -   []
+  stagger          34f      still -   []
+  death            80f      still 10-30, 46-80   [cry:10]
+  arrive          132f      still 64-100   [cry:66]
+  phase           120f      still 26-94   [cry:52]
+  speak            56f loop still 0-56   []
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - head and left arm, trunk and right arm or leg answer much alike

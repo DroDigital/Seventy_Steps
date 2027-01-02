@@ -1,0 +1,57 @@
+# hastur: 7.20 m tall, goes at 3 m/s; as far off as he fights it, a metre is about 44 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A tattered yellow mantle and hood with a light where a face would be; glides; cloth never still. NEVER filmed struck; the wound measure was no better than the old flinch: mantle (75 % of blows) must show: cloth dents, the folds run, the hood turns to you. mantle~hood alike (.36). His cords are very stiff.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H7.2: root>chest [hood [peak brow nape cheekL cheekR dark face] sign c000>c001>c002>c003 x12 s000>..8..>s007~ x14 t000>t001>t002~ x10 armL>foreL [cuff0L>cuff1L~ palmL [f0aL>f0bL x5]] armR>foreR [cuff0R>cuff1R~ palmR [f0aR>f0bR x5]] grasp in0L x2 in0R x2 light]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  mantle[chest c000 c001 +34] 0.2..6.4 | hem[c003 c013 c023 +9] -0.5..1.3 | hood[hood peak brow +3] 5.1..7.5 | dark[dark] 1000000000.0..-1000000000.0 | face[face] 1000000000.0..-1000000000.0 | sign[sign] 1000000000.0..-1000000000.0 | tatters[s000 s001 s002 +109] -0.1..5.7 | tiers[t000 t001 t002 +27] 2.5..5.7 | sleeveL[armL foreL cuff0L +1] 1.6..5.7 | sleeveR[armR foreR cuff0R +1] 1.6..5.7 | handL[palmL f0aL f0bL +8] 1.2..2.9 | handR[palmR f0aR f0bR +8] 1.2..2.9 | breast[in0L in0R in1L +2] 1000000000.0..-1000000000.0
+
+
+BLOWS (frames of 60 a second)
+  stagger                      54f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  hastur_name                 105f cast: cry, goes off 32-51
+  hastur_tatters              139f strikes 48-81
+  hastur_sign                 116f cast: stare, goes off 38-64
+  hastur_hali                 151f cast: ray, goes off 46-94
+  hastur_mask                  71f cast: call, goes off 40-41
+  hastur_carcosa              135f cast: call, goes off 71
+  hastur_king                 116f cast: call, goes off 43
+  hastur_star                 125f cast: throw, goes off 56
+  hastur_stride               114f cast: pass, goes off 75-76
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            300f loop still 172-200   []
+  idle@1          280f loop still 110-136   []
+  idle@2          240f loop still -   []
+  speak           144f loop still -   []
+  speak@1         144f loop still -   []
+  speak@2         144f loop still -   []
+  hurt_front       30f      still -   []
+  hurt_back        30f      still -   []
+  hurt_left        30f      still -   []
+  hurt_right       30f      still -   []
+  hurt_front@1     30f      still -   []
+  hurt_back@1      30f      still -   []
+  hurt_left@1      30f      still -   []
+  hurt_right@1     30f      still -   []
+  hurt_front@2     30f      still -   []
+  hurt_back@2      30f      still -   []
+  hurt_left@2      30f      still -   []
+  hurt_right@2     30f      still -   []
+  stagger          54f      still -   []
+  stagger@1        54f      still -   []
+  stagger@2        54f      still -   []
+  arrive          424f      still -   []
+  phase           214f      still -   [swap:164]
+  phase@2         236f      still -   [swap:186]
+  death            80f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - never yet looked at when struck; mantle and hood answer much alike
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - his train of rags is held by the ground and drawn after him (`trails`)

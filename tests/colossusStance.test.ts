@@ -1,19 +1,21 @@
 /**
  * Among a colossus's legs (systems/stance.ts, 2026-12-07): a colossus with a model is struck only at its parts, and keeps the
  * investigator off its shins and feet only, so he may stand between and under them; a foot that comes down on him slides him
- * out no faster than STANCE.give a frame; two colossi still keep their radii apart; one who strikes at it turns to its nearest part; and no blow of the sea pair leaves the ground
+ * out gathering pace, no faster than STANCE.give a frame, or up to twice that from deep within it (2026-12-31: docs/BOSS_SOLID.md); two colossi still keep their radii apart; one who strikes at it turns to its nearest part; and no blow of the sea pair leaves the ground
  * under the body safe.
  */
 import { describe, expect, it } from 'vitest';
 import { STANCE } from '../src/data/bossTuning';
 import { DEEP_MOVES } from '../src/data/bossMovesDeep';
 import { DREAM_MOVES } from '../src/data/bossMovesDream';
+import { SOLID } from '../src/data/solidTuning';
 import { emptyInput } from '../src/core/input';
 import { PLAYER } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import { spawnCreature } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
 import { setLock } from '../src/systems/lockOn';
+import { partsPush } from '../src/systems/solid';
 import { hasStance, stancePush, strikeAt } from '../src/systems/stance';
 import { yawOf, wrapAngle } from '../src/core/geom';
 import { bossGame, engage } from './bossHelpers';
@@ -64,7 +66,7 @@ describe('a colossus with a model lets the investigator in among its legs', () =
     }
   });
 
-  it('slides him out of a foot or forepaw he is put in, no faster than STANCE.give a frame, until no leg holds him', () => {
+  it('slides him out of a foot or forepaw he is put in, gathering to STANCE.give a frame and from deep within it up to twice that, until no leg holds him', () => {
     const feet: Record<(typeof STANCED)[number], [number, number]> = {
       father_dagon: [2.1, -0.3],
       mother_hydra: [2.1, -0.3],
@@ -77,15 +79,18 @@ describe('a colossus with a model lets the investigator in among its legs', () =
       g.ecs.c.brain.delete(boss);
       const me = () => ({ ...g.ecs.c.transform.get(g.player.id)!.pos });
       expect(stancePush(g, boss, me(), PLAYER.radius, PLAYER.height), id).not.toBeNull();
-      let worst = 0;
+      let [worst, pace] = [0, 0];
       for (let f = 0; f < 40; f++) {
         const was = me();
         stepGame(g, emptyInput());
-        worst = Math.max(worst, Math.hypot(me().x - was.x, me().z - was.z));
+        const now = Math.hypot(me().x - was.x, me().z - was.z);
+        expect(now - pace, `${id}, frame ${f}: no jolt`).toBeLessThan(0.05);
+        worst = Math.max(worst, pace = now);
       }
-      expect(worst, id).toBeLessThanOrEqual(STANCE.give + 1e-9);
+      expect(worst, id).toBeLessThanOrEqual(STANCE.give * (1 + SOLID.deeper) + 1e-6);
       expect(worst, id).toBeGreaterThan(0);
-      expect(stancePush(g, boss, me(), PLAYER.radius, PLAYER.height), id).toBeNull();
+      const left = partsPush(g, boss, me().x, me().y, me().z, PLAYER.radius, PLAYER.height); // (what holds him now: `stancePush`, which counts a leg's round end over his head or under his feet, keeps the other creatures out)
+      expect(Math.hypot(left?.x ?? 0, left?.z ?? 0), id).toBeLessThan(0.01);
     }
   });
 

@@ -18,7 +18,7 @@ export const LAST_MOVES = {
     zkauba_spell: own('projectile', { windup: 36, range: [0, 18], bolts: { count: 2, spread: 4, radius: 0.25 }, by: 'key', from: 'key' }, 'Two bolts, almost one. Guard, or roll off their line.'),
     zkauba_rays: own('beam', { windup: 46, recovery: 10, follow: 'zkauba_rays_2', by: 'key', from: 'key' }, 'Two rays of Yaddith, one after the other. Guard both, or roll at each.'),
     zkauba_rays_2: link('beam', { windup: 28, shot: 28, power: 0.8, by: 'key', from: 'key' }),
-    zkauba_clock: own('teleport', { windup: 32, range: [0, 30], follow: 'zkauba_hands', by: 'clock', from: 'clock' }, 'The clock opens beside you, and his claws come round out of it. Roll through them.'),
+    zkauba_clock: own('teleport', { windup: 32, faces: 3, range: [0, 30], follow: 'zkauba_hands', by: 'clock', from: 'clock' }, 'The clock opens beside you, and his claws come round out of it. Roll through them.'),
     zkauba_hands: link('sweep', { windup: 16, active: 18, arc: [84, -72], reach: 1.6, power: 0.8, by: 'clawR', from: 'clawR' }),
     zkauba_prism: own('rebound', { bolts: { count: 4, spread: 72, bounces: 1 }, by: 'clawL', from: 'clawL' }, 'Four bolts fan out and glance once off the walls. Guard, or roll as they come back.'),
     zkauba_fan: own('projectile_fan', { windup: 44, bolts: { count: 6, spread: 70, speed: 12 }, by: 'claws', from: 'key' }, 'Six bolts in a wide fan. Guard them, or roll through as they come.'),
@@ -131,7 +131,7 @@ export const LAST_MOVES = {
     // 14.00/3.51 m, and no farther; the trampling the same 18.5 m at 30.8 m/s, 8.93/5.23 m; the hoof 12.00/4.62 m; the black water 4.92 m; one of her
     // young, and not a house, in each mark, 2.77 m; and what she did only from 19 m out, in a ring where nobody stands so far, from 9.5 m
     shub_ropes: own('tentacle_burst', { windup: 68, active: 42, recovery: 35, range: [0, 1.89], arc: [90, -90], reach: 4.5486, radius: 1.1404, tight: true, by: 'ropes' }, 'Her ropes sweep from one side, far round. Guard, or step back from them.'),
-    shub_stampede: own('charge', { windup: 68, active: 30, recovery: 37, range: [1.3, 3.44], lunge: 6, reach: 2.9013, radius: 1.6992, tight: true, by: 'cloud' }, 'She tramples forward. Guard, or roll aside at the last.'),
+    shub_stampede: own('charge', { windup: 68, active: 30, recovery: 37, range: [1.3, 3.44], lunge: 6, reach: 2.9013, radius: 1.6992, tight: true, by: 'cloud' }, 'She tramples forward. Guard, or roll in under her at the last.'),
     shub_birth: own('pool', { windup: 36, recovery: 33, range: [1, 3.4], pool: { radius: 1.6, life: 270 }, by: 'belly' }, 'The ground births black spawn under you. Leave it.'),
     shub_roots: own('eruption', { windup: 32, marks: { look: 'tentacle', count: 6, ring: [2.5, 4.5], delay: 46 }, by: 'cloud' }, 'Roots burst about you, one under your feet. Roll off the marks as they burst.'),
     shub_musk: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.2, drift: 0.8, life: 300 }, by: 'mouths', from: 'mouth1' }, 'Her musk rises in three banks. Walk out of them.'),

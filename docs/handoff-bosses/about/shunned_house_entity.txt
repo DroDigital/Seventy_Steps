@@ -1,0 +1,36 @@
+# shunned_house_entity: 1.69 m tall, goes at 0 m/s; as far off as he fights it, a metre is about 98 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A vapour with half a face that leans out of the floor over fungi and nitre; its head tilts slowly and mocks; a giant elbow under the floor. A blade opens it and it closes again. The vapour sways after the blade and the head tips over and mocks (good now). In the game the veils also part round the wound (the strips do not draw it).
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.6875: root [reek [v1 [v2 [v3 [v4>head [fume1>fume2>fume3 ogleHead] ogleHi leerHi glareHi] ogleMid leerMid glareMid] ogleLo leerLo glareLo] reek0a>reek0b>reek0c x10 gropeLa>gropeLb>gropeLc gropeRa>gropeRb>gropeRc] lap [creep0a>creep0b>creep0c x6] elbow>elbowA>elbowK>elbowB nitre fungus0 x8]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  vapour[root reek v1 +39] -0.4..3.8 | head[head] 2.7..2.9 | mist[fume1 fume2 fume3] 3.1..4.1 | creep[lap creep0a creep0b +16] -0.0..0.4 | eyes[ogleLo ogleMid ogleHi +1] 1000000000.0..-1000000000.0 | eyes2[leerLo leerMid leerHi] 1000000000.0..-1000000000.0 | eyes3[glareLo glareMid glareHi] 1000000000.0..-1000000000.0 | elbow[elbow elbowA elbowK +1] -0.0..1.6 | nitre[nitre] 1000000000.0..-1000000000.0 | fungi[fungus0 fungus1 fungus2 +5] -0.0..0.3
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  shunned_mould                88f strikes 34-46
+  shunned_nitre                75f cast: call, goes off 34
+  shunned_elbow                86f strikes 34-40
+  shunned_vapour              102f cast: call, goes off 48
+  shunned_fungus               84f cast: call, goes off 32
+  shunned_tremor               83f cast: stamp, goes off 34
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            240f loop still -   []
+  hurt_front       22f      still -   []
+  hurt_back        22f      still -   []
+  hurt_left        22f      still -   []
+  hurt_right       22f      still -   []
+  stagger          34f      still -   []
+  death            80f      still -   []
+  phase            96f      still -   []
+  arrive          210f      still -   []
+  speak            60f loop still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - a blow on the vapour and one on the head look too much alike

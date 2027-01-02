@@ -11,7 +11,6 @@ import { fadeAils, layAils } from '../ailShown';
 import * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import { bodyOf } from '../../data/bodies';
-import { BORROWER, struckAs } from '../../data/borrowedBlows';
 import { deathOf, modelGone } from '../../data/bossDeaths';
 import { assetAt } from '../../data/modelAssets';
 import { getEntity, type Variant } from '../../data/registry';
@@ -19,13 +18,10 @@ import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
 import { comesApart, goreOf } from '../../data/gore';
 import { matterOf } from '../../data/impact';
 import type { EntityDef } from '../../data/schema';
-import { moveDef } from '../../systems/actions';
-import { hoverOf, type Fight, type Game } from '../../systems/components';
+import type { Fight, Game } from '../../systems/components';
 import { actBegins } from '../../systems/fightPhase';
-import { stooped } from '../../systems/hurt';
 import { roomOf } from '../../systems/squeeze';
 import { heldBy } from '../../systems/grapple';
-import { heldAt, shownFrame } from '../../systems/heldBlows';
 import type { EyeNow } from '../creatureGlow';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
@@ -48,13 +44,17 @@ import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel } from './modelLoad';
 import { meeting } from '../heldMeeting';
+import type { LivingBodies } from './livingBodies';
 import { layGrip, type GripState } from './modelGrip';
-import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
-import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
+import { knockLoose } from './modelKnock';
+import { sideFrom } from './modelMeets';
+import { livingChains, livingPlayer, playInput, seedOf, woundOf } from './modelLiving';
+import { OWN_STEP, risesOnItsOwn, type ModelPlayer, type PlayInput } from './modelPlayer';
+import { boneMatrices, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { globesOf, layEchoes } from './modelGlobes';
 import { bodyShown, fillShown, showBody, unseenOf } from './modelShows';
-import { createModelGore } from './modelGore';
+import { createModelGore, type GoreContext } from './modelGore';
 import { createModelFallen } from './modelFallen';
 import { meatOf, pages } from './fleshPage';
 import { lengths } from './modelCut';
@@ -79,7 +79,6 @@ import { swarmOf } from './modelSwarm';
 import { createSwarmBody, drawSwarm, type SwarmBody } from './modelSwarmViews';
 import type { Blood } from '../blood';
 
-const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export { MODEL_LOD };
 const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
 
@@ -138,7 +137,8 @@ const HEAD = new Float32Array(16); // a row's first four texels, as the body bei
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
 
-export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number, now?: EyeNow) => void, blood?: Blood, physics?: PhysicsHost): ModelViews {
+/** `living`: the great adversaries' bodies that are played for the simulation as well (livingBodies.ts): those are drawn as they stand there, and every other is played here. */
+export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number, now?: EyeNow) => void, blood?: Blood, physics?: PhysicsHost, living?: LivingBodies): ModelViews {
   const batches = batchesIn(scene);
   const batchOf = batches.of;
   const scratch = new Map<CreatureModel, PoseScratch>();
@@ -175,24 +175,28 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   g.events.on('Hit', (e) => {
     const body = bodies.get(e.target);
     const [t, a] = [g.ecs.c.transform.get(e.target), g.ecs.c.transform.get(e.attacker)];
-    if (!body || body.swarm || !t || !a || e.outcome === 'dodged' || e.lingering) return; // (a swarm's members flinch where the blow lands among them: modelSwarm.ts)
-    const [dx, dz] = [a.pos.x - t.pos.x, a.pos.z - t.pos.z];
-    const [ahead, right] = [Math.sin(t.yaw) * dx + Math.cos(t.yaw) * dz, -Math.cos(t.yaw) * dx + Math.sin(t.yaw) * dz];
-    const side: HurtSide = Math.abs(ahead) >= Math.abs(right) ? (ahead >= 0 ? 'front' : 'back') : right >= 0 ? 'right' : 'left';
-    body.player.hurt(side, time, body.beside);
+    if (!body || body.swarm || living?.has(e.target) || !t || !a || e.outcome === 'dodged' || e.lingering) return; // (one that is played for the simulation is told there: livingBodies.ts) (a swarm's members flinch where the blow lands among them: modelSwarm.ts)
+    body.player.hurt(sideFrom(t, a), time, body.beside);
   });
   /** When the act of a fight's change of phase begins (systems/fightPhase.ts), in the views' seconds. */
   const actsAt = (f: Fight): number => time + (actBegins(f) - f.frames) / SIM.hz;
+  g.events.on('Teleported', ({ entity }) => { // however near it stands again it took no step there: its feet, its robe and what hangs from it begin anew where it was put (2026-12-29)
+    const body = bodies.get(entity);
+    if (!body || living?.has(entity)) return;
+    body.x = Infinity;
+    body.chains.live = body.chains.drape.live = false;
+  });
   g.events.on('BossPhase', ({ entity, phase }) => { // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8), the phase's own where it has one (`phase@2`)
     const fight = g.ecs.c.fight.get(entity);
     if (phase > 0 && fight) {
-      bodies.get(entity)?.player.act('phase', actsAt(fight), phase);
+      if (!living?.has(entity)) bodies.get(entity)?.player.act('phase', actsAt(fight), phase);
       seated.act(entity, 'phase', actsAt(fight), phase);
     }
   });
   const bidden = new Map<Entity, { act: string; at: number }>(); // what a body was bid before it was first drawn
   g.events.on('BodyAct', ({ entity, act }) => { // what a scene bids it do (data/cutscenes.ts `does`: the Hound's howl)
     const body = bodies.get(entity);
+    if (living?.has(entity)) return;
     if (body) body.player.act(act, time);
     else bidden.set(entity, { act, at: time }); // (2026-12-22: Ghatanothoa comes up out of the floor as his scene opens, and it may open on the frame he is made: the act was lost, and he stood there whole)
   });
@@ -291,7 +295,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     if (!body?.fell || body.model !== model || !s) return;
     const { input, place } = body.fell;
     const rest = Math.max(0, input.frames - input.frame) / SIM.hz;
-    const pose = body.player.update({ ...input, time: input.time + rest, dt: rest, frame: input.frames, travelled: 0, turned: 0 }, hear);
+    const pose = body.player.update({ ...input, time: input.time + rest, dt: rest, frame: input.frames, travelled: 0, moved: undefined, turned: 0 }, hear);
     boneMatrices(model, pose, place, s, mats, 0, body.chains, Math.min(0.1, rest), time);
     skinTexels(model, s, place, row, SKIN_HEADER * 4);
     row.set(pose.morph, SKIN_MORPH.at * 4);
@@ -330,13 +334,16 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (other && views.draw(other)) return sizes.set(d.id, sizes.get(other.id)!), true;
       let body = bodies.get(d.id);
       const spec = swarmOf(model);
+      const pin = pins.get(d.id);
+      const live = pin ? undefined : living?.shown(d, time, hear);
       if (!body || body.model !== model) {
-        bodies.set(d.id, (body = { player: createModelPlayer(model), chains: createChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
-        if (fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', actsAt(fight), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
+        bodies.set(d.id, (body = { player: live?.player ?? livingPlayer(model, bodyOf(d.def).height, seedOf(d.id)), chains: live?.chains ?? livingChains(model, seedOf(d.id)), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
+        if (!live && fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', actsAt(fight), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
         const bid = bidden.get(d.id);
-        if (bid) body.player.act(bid.act, bid.at);
+        if (bid && !live) body.player.act(bid.act, bid.at);
         bidden.delete(d.id);
       }
+      if (live) [body.player, body.chains] = [live.player, live.chains];
       body.seen = true;
       const down = fallen.of(d.id);
       if (down && g.ecs.c.actor.get(d.id)?.move === 'death') { // it is the physics' now, and drawn with the rest that lie there
@@ -350,29 +357,15 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (down) fallen.release(d.id); // it stands again
       const dt = Math.min(0.1, Math.max(0, time - body.at));
       const a = g.ecs.c.actor.get(d.id);
-      const move = a ? moveDef(a) : undefined;
-      const kind: MoveKind = !a || a.move === null || !move ? 'carried' : a.move === 'death' ? 'death' : a.move === 'evade' ? 'evade' : REACTIONS.has(a.move) ? 'reaction' : 'attack';
-      const stepped = Math.hypot(d.x - body.x, d.z - body.z);
-      const input: PlayInput = {
-        time, dt, kind, move: !__DEMO__ && kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
-        frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, worries: !!a?.worry, frames: move?.frames ?? 1, window: move?.hit?.window, held: a && move ? heldAt(a, d.alpha) : undefined,
-        travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
-        turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
-        seed: (d.id * 0.6180339887) % 1,
-        voice: d.voice ?? 0,
-        aloft: hoverOf(g.ecs.c.brain.get(d.id)) > 0, // it flies where it is: a model with a `fly` loop beats its wings (the Mi-Go on Yuggoth)
-        stoop: model.clips.has('stoop') && stooped(g, d.id), // a colossus's head is down (systems/hurt.ts): its model comes down with it
-        look: d.facing === undefined ? 0 : Math.atan2(Math.sin(d.facing - d.yaw), Math.cos(d.facing - d.yaw)),
-        stage: fight?.phase ?? 0, // its fight's phase: a model with clips for a later one plays them (data/modelStages.ts)
-      };
-      let pose = body.player.update(input, hear);
+      const input = playInput(g, d, body, model, time, dt);
+      const { kind } = input;
+      let pose = live ? live.pose : body.player.update(input, hear);
       seated.follow(d.id, d.cid, d.x, d.z, input);
       if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest
-        if (import.meta.env.DEV) console.warn('creature model: a pose that is not a number', JSON.stringify(input), JSON.stringify(body.player.state));
-        body.player = createModelPlayer(model);
+        if (import.meta.env.DEV) console.warn('creature model: a pose that is not a number', model.id, JSON.stringify(input), JSON.stringify(body.player.state));
+        body.player = livingPlayer(model, bodyOf(d.def).height, input.seed);
         pose = body.player.update(input, hear);
       }
-      const pin = pins.get(d.id);
       if (pin && model.clips.has(pin.clip)) { // held at a frame, for a photograph
         if (!pinned.has(model)) pinned.set(model, createPose(model.bones.length));
         sampleClip(model.clips.get(pin.clip)!, pin.frame, (pose = pinned.get(model)!));
@@ -471,19 +464,26 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const rows = batch.rows;
       rows.set(HEAD, o);
       const place = { x: px, y: py, z: pz, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
-      if (d.def.squeeze) pose = (body.press ??= createPress(model, d.def.squeeze)).lay(pose, roomOf(g.ecs.c.body.get(d.id)), kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
+      if (d.def.squeeze && !live) pose = (body.press ??= createPress(model, d.def.squeeze)).lay(pose, roomOf(g.ecs.c.body.get(d.id)), kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
       if (struck && kind !== 'death' && comesApart(key)) {
         lengths.want(model);
         pages.want(meatOf(matterOf(key), goreOf(key)[1]));
       }
       const falls = struck && !spec && d.weird <= 0 && !fight && !recipe.keeps && !deathOf(key) && goreOf(key)[0] !== 'split'; // an ordinary creature with bones in it: it answers a blow with the whole of it, and falls as a body (docs/IMPACT.md)
-      const plan = falls ? plans.get(model) : undefined;
+      const { wound } = body.player; // (one with a life of its own takes a blow by the part it met, a form as well, and answers it itself: life/hurt.ts)
+      const plan = falls && !wound ? plans.get(model) : undefined;
       body.beside = plan ? body.beside ?? besideClip(frameOf(model, plan), model, scale) : undefined; // (a blow is laid through the whole of it: modelStruck.ts)
       if (plan && body.struck?.live) {
         stepStruck(body.struck, dt);
         pose = layStruck(body.struck, frameOf(model, plan), model, pose, !input.aloft);
       }
-      boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
+      const met: GoreContext['met'] = live ? undefined : wound && ((...blow) => { // (what is played for the simulation as well was told of it in the step it was struck in: livingBodies.ts)
+        const told = woundOf(model, place, ...blow);
+        wound(told);
+        knockLoose(model, body.chains, place, told);
+      });
+      if (live) live.lay(px, py, pz, s, mats);
+      else boneMatrices(model, struck && !wound ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       const has = heldBy(g, d.id); // whoever it holds: its hands are on them (modelGrip.ts)
       if (has || body.grip?.size || body.grip?.stoop || body.grip?.cling) layGrip(model, (body.grip ??= new Map()), has?.held!.move ?? null, has ? meeting(has.id) : null, s, mats, scale, dt);
       if (MODELS.volumes) [body.caps, body.mats] = [capsulesNow(model, mats, scale), mats.slice(0, model.bones.length * 12)];
@@ -501,7 +501,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (gleam) layGleam(gleam, mats, rows, o, scale, time, SHINE);
       if (!__DEMO__ && !cut) batch.fur?.(row, lod, body.fur ??= createFurState(model.bones.length), s.wp, dt, scale);
       MODEL_STEPS.own.add(d.id);
-      if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
+      layContacts(model, kind === 'carried' ? heard : heard.filter((_, i) => heardIn[i] === OWN_STEP), mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
       layMarks(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time, clips: heardIn }, blood, resting); // its own sounds and its blood, wherever its clips mark them (modelMarks.ts)
       heard.length = 0;
       body.head = headOf(model, mats, body.head); // where the rain breaks on it (render/bodyWeather.ts)
@@ -511,7 +511,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       layAils(d.id, rows, o); // what ails it (ailShown.ts), before a limb that comes off takes it along
       if (struck) {
         const lying = falls && kind === 'death' && !pin ? fallen.take({ id: d.id, key, model, skin: recipe.skin ?? 'base', place, chains: body.chains, gore: struck, carve, s }, time) : undefined;
-        gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: lying ? 0 : d.look.dissolve ?? 0, carve, falls: lying, jolt: plan && !lying ? (blow, bone, x, y, z) => {
+        gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: lying ? 0 : d.look.dissolve ?? 0, carve, met: lying ? undefined : met, falls: lying, jolt: plan && !lying ? (blow, bone, x, y, z) => {
           const back = conj([0, Math.sin(place.yaw / 2), 0, Math.cos(place.yaw / 2)] as Q);
           const own = (vx: number, vy: number, vz: number): V => rotate(back, [vx, vy, vz]);
           const wp = new Float32Array(s!.wp.length);
@@ -524,7 +524,10 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         if (globes) layEchoes(globes, fight?.phase ?? 0, seen, rows, o);
         if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / bodyShown(unseen, bared)), rows, o, bared);
         if (hasVeils(model)) forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve, gaps: false }); // (veils over a body: their light and mist; its wounds are its own)
-      } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
+      } else {
+        forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
+        if (met) gore.settle(gore.body(d.id, model), { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: 0, met }); // (it leaves no mark on it)
+      }
       fallen.hold(d.id, rows.subarray(o, o + batch.stride));
       const keep = kind === 'death' && struck ? keptParts(model, recipe.keeps) : null; // what its death leaves behind, posed by the death but never gone (modelRemains.ts)
       if (!keep) remains.drop(d.id);

@@ -1,0 +1,23 @@
+# daemon_pipers
+- began: no earlier notes, file = untouched sketch. Read all docs. was.ts is in film/daemon_pipers/.
+- found (r0 films): neck wounds throw the flute to the sky and hold it there for 40 frames while the paws hang in the air (withdraw curls 105 deg: `draws`); flute/paw/neck answers alike; idle hardly differs from the clips; dodge draws the foot out into planks 3 m long; whirl/drone fine in clip. Paws are not IK'd at run time: arms a2,a3,b2 hang from the heap, a1,b1 from neck joint 3, so any stroke on a neck leaves the paws behind unless the arms get strokes of their own.
+- plan: film/daemon_pipers/grip.mjs measures how far each paw leaves its flute and fits arm strokes to neck strokes. draws low, own answers per part, phase 0 two habits apart / phase 1 (later) in step.
+- numbers before: neck_a:front:heavy paws a1/a2/a3 up to 59/135/193 cm off their flute (grip.mjs). fit.mjs fits arm strokes to any neck stroke (holds to 1-10 cm for up to ~20 deg of bend; a3 hard past that; it does that best with bends low in the neck). Strokes on heap1/heap2 carry all paws along; heap3 leaves a3,b2.
+- design: habits phase 0 apart (draws itself up; b leans out; straying paw a3/b2; heap sags to a side; monotone nod answered late), phase 1 in one beat (trunk only, all paws at once). hurt: draws .15; neck_a chokes/hacks over flute, neck_b buckles and sinks, flute_a knocked aside + lost paw gropes, flute_b driven up + blown clear, paw_a snatched & shaken, paw_b clutches harder and hauls all to itself, mass: both necks clap. later@1: both stumble as one. hush: cast null (the tale: both stop, nothing moves).
+- 1st full version written to the data file (helpers arm/piping/breath, fitted arms in fits.json via gestures.mjs+gen.mjs). Round 1 wounds: all 7 distinct, paws mostly hold. To do: answers start late (frame 11+) and last too long; neck_a a2 paw off; then habits, adds, phase 1 `later`.
+- round 2: habits good (front view r2_stand.png), wounds all told apart at game pixels (r2_player.png). lean now negative (dragged behind its foot), good. Mending: mass heavy splays too low, neck_a:back:heavy flute into floor, paw_b elbow bulges like a snake's head. Next: phase 1 `later.hurt`, arrive/phase adds, tests.
+- phase 1: single neck strokes crumple the wound necks; gave it later.hurt (IN_STEP) with heap/flute/all-paws strokes only
+- adds for arrive, phase, stagger, walk, run written and seen (r3_acts.png): better. Next: blows (hush null), dodge, wounds in blows, tests.
+- adds for the blows (phrase, phrase_3, drone, whirl, echo, chord, chord_2) written and seen; wind-ups keep their shape, goes +1..4 %. Next: wounds in blows/ahead, @1 again, tests.
+- 09:03 second helper took over: read all; refilming whole state now (r4_*).
+- phase-1 wounds re-filmed close (r4_p1.png): good, the 'spikes' in small pictures are only the coarse level of detail. Next: phase 0 life, dodge, turn.
+- dodge: foot drawn to a plank by the engine's pour (POURS, 3 m in 14 frames). --was does not show changes of sole (skin is read by the live file). Trying sole.high .36 live.
+- sole.high .2 -> .42: the whole heap is drawn out in the dodge, not a plank under it; .5 stiffens the heap. Checking wounds with it (r4_w.png)
+- wounds close (r4_c.png): good; neck_b's lower paw b2 hooks back 39 cm off its flute, neck_a's a3 32 cm, second leans out too far for neck_a. Fitting arms against the whole wound (wfit.mjs)
+- buckles b1/b2 refitted over the whole wound (paw off 39 -> ~15 cm); second leans out .55 in neck_a's wound; neck_a, paw_b, mass are as good as the fit gets
+- acts filmed (r5_acts.png) good; checking sole .42 against .2 in death (d42/d20.png)
+- added neck swells: a every 3.1, b every 4.3, in phase 1 one breath for all (later.swells); sole.high now .34; judging (r6_*)
+- neck swells kept at .14 (seen, hands stay on). Next: tests, final films, report
+- tests pass, final films made; last: the dent in the heap (struck place only 2.8 px), then report
+- dent .1/.24 kept; refilming final_wounds, rerun tests, write report
+- report written; done

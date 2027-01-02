@@ -9,6 +9,7 @@
  * (playtest round 7). The item action swallows a dose of Laudanum (its sanity returns on the move's `item` frame, sanity.ts).
  */
 
+import type { Entity } from '../core/ecs';
 import { wrapAngle, yawOf, type V3 } from '../core/geom';
 import type { MoveDef, MoveSet, Window } from '../data/moves';
 import { COMBAT } from '../data/tuning';
@@ -52,14 +53,16 @@ export function assistTarget(g: Game, from: V3, yaw: number, shot: boolean): V3 
   const [range, arc] = shot ? [COMBAT.assist.range * 3, COMBAT.assist.arcDeg / 3] : [COMBAT.assist.range, COMBAT.assist.arcDeg];
   let best: V3 | undefined;
   let bestD = Infinity;
+  let to: Entity | undefined;
   for (const t of targetsOf(g, g.player.id)) {
-    const at = strikeAt(g, t, from); // (a colossus with a model: its nearest part, stance.ts)
+    const at = strikeAt(g, t, from, g.player.id, true); // (a colossus with a model: its nearest part, stance.ts)
     if (!at) continue;
     const [p, d] = [{ x: at.x, y: from.y, z: at.z }, at.gap];
     if (d > range || d >= bestD) continue;
     if (Math.abs(wrapAngle(yawOf(p.x - from.x, p.z - from.z) - yaw)) > (arc * Math.PI) / 180) continue;
-    [best, bestD] = [p, d];
+    [best, bestD, to] = [p, d, t];
   }
+  if (to !== undefined) strikeAt(g, to, from); // (and only what he strikes at has he turned to)
   return best;
 }
 

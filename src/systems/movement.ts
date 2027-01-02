@@ -20,8 +20,10 @@ import { portalVeil } from './mountPortal';
 import { footprintClear } from './mountGround';
 import { fallStep, grounded, heldAt } from './drops';
 import { stopAtRock } from './rockWall';
+import { keptBySolid, solidSystem } from './solid';
 import { hasStance, stancePush } from './stance';
 import { feelRoom, giveWay } from './squeeze';
+import { stepPlaced } from './placed';
 import { pilotOf } from './seats';
 
 export function movementSystem(g: Game, dt: number): void {
@@ -78,8 +80,8 @@ export function movementSystem(g: Game, dt: number): void {
     }
     const s = shove.get(id);
     if (s) {
-      tr.pos.x += s.x;
-      tr.pos.z += s.z;
+      if (!b.placed) tr.pos.x += s.x;
+      if (!b.placed) tr.pos.z += s.z;
       if (--s.frames <= 0) shove.delete(id);
     }
     const jumped = Math.hypot(tr.pos.x - wasX, tr.pos.z - wasZ) > 3; // set down elsewhere (a teleport): not a step off a ledge
@@ -94,6 +96,7 @@ export function movementSystem(g: Game, dt: number): void {
     const landing = x === tr.pos.x && z === tr.pos.z ? floor : g.world.ground(tr.pos.x, tr.pos.z);
     tr.pos.y = jumped ? landing : fallStep(g, id, wasY, tr.pos, dt, landing); // ...and falls to the floor below (drops.ts)
     if (b.squeeze) feelRoom(g.world, b, tr.pos, tr.yaw, dt);
+    if (b.placed) stepPlaced(g, id, b, tr, dt);
   }
   const rider = transform.get(g.player.id)!;
   const { x, z } = rider.pos;
@@ -103,6 +106,7 @@ export function movementSystem(g: Game, dt: number): void {
   if (playerBody && (x !== rider.pos.x || z !== rider.pos.z) && !g.player.falling && !g.player.mount.active) {
     resolveCapsule(g.world, rider.pos, playerBody.radius, playerBody.height, !!g.overworld);
   }
+  solidSystem(g); // (2026-12-31) and every part of a horror is solid to him
   if (g.player.mount.active && !(g.player.gatePass && portalVeil(g)) && !footprintClear(g, rider.pos, rider.yaw)) dismissMount(g); // the veil's walk may clip the gate; the far side is checked as any other step
 }
 
@@ -130,7 +134,7 @@ function passesThrough(g: Game, id: number): boolean {
   return !!a && inWindow(moveDef(a)?.passes, a.frame);
 }
 
-/** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move. A colossus with a model keeps the other off its legs only (stance.ts). */
+/** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move, nor one that cannot walk (2026-12-28, placed.ts: a window, a growth in the earth, a man in his chair). A colossus with a model keeps the other off its legs only (stance.ts). */
 function separate(g: Game): void {
   const { transform, body } = g.ecs.c;
   // Keep the original pair order and live positions: resolving one overlap can create another.
@@ -139,7 +143,7 @@ function separate(g: Game): void {
   for (const [id, b] of body) {
     const tr = transform.get(id);
     if (!tr || isAbsent(g, id) || passesThrough(g, id)) continue;
-    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || held.has(id) || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
+    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), solid: !!b.solid, fixed: b.fixed || !!b.placed || held.has(id) || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
   }
   const [me, mate] = [g.player.id, g.player.knock && g.coop ? g.coop.seat.id : undefined];
   for (let i = 0; i < bodies.length; i++) {
@@ -149,6 +153,7 @@ function separate(g: Game): void {
       const bb = bodies[j];
       const { pos: pb, fixed: fixedB } = bb;
       if (fixedA && fixedB) continue;
+      if (ba.solid !== bb.solid && (ba.solid ? keptBySolid(g, bb.id, ba.id) : keptBySolid(g, ba.id, bb.id))) continue; // (2026-12-31: a horror's parts hold the investigator off, not its circle: solid.ts)
       if (mate !== undefined && ((ba.id === me && bb.id === mate) || (ba.id === mate && bb.id === me))) {
         makeRoom(ba.id === me ? pa : pb, transform.get(me)!.yaw, ba.id === me ? pb : pa, ba.radius + bb.radius);
         continue;

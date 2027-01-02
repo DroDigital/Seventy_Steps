@@ -1,0 +1,20 @@
+# terrible_old_man notes
+- Previous helper left no work in the file (diff with 6645db19 empty), only first films a1..a4. Starting: reading tale, filming.
+- (second helper, Jan 1) File untouched still. Base numbers in film/terrible_old_man/base_moves.txt, base_wounds.txt. Tall (@1) wounds move whole body only ~1 px: nearly nothing to see. R hand/forearm wounds: struck place 0.2-0.5 px (arm pinned to cane).
+- film/terrible_old_man/reach.mjs solves left-arm turns (palm target). Solved: cane top, cupped ear, cough, bottle, shade eyes(@1), hand behind back(@1).
+- PLAN. Bent (0): robbers' mistake; left hand trembles in waxing bouts (round add, two near beat counts); habits: both hands onto the cane, goes still, head aside, smile; lifts a bottle that is not there, names it, cups ear for the answer; coughs. Wounds: pitiful folding onto the cane, each part own, then the head comes up at you, still. Tall (1): captain: left hand BEHIND HIS BACK as stance (idle@1/walk@1/turn@1 adds), shades his eyes at the horizon, rocks on a deck; wounds cold but must be >=3 px: head knocked aside stays there, comes back slowly; looks at his hand that no longer shakes; sea legs.
+  arrive: bottle lifted + listened to; then hand on cane, cackle. phase end: hand goes behind back. Casts own poses (summon whispers, not thrown back).
+- Solved (armL/foreL/handL), on idle: cane top [-38,-53,-62][-24,5,26][-7,-6,8] with spine&chest [4,-4,0]; ear [-70,-20,17][-79,-36,17][7,12,5]; cough [-64,-28,-12][7,-38,-44][-8,-33,-6]; bottle [-56,-7,-3][-33,-15,-31][-10,-14,6]; tuck [-34,-26,-19][0,-26,-44][-13,-28,-13]; lumbago [33,8,-1][34,70,-36][-13,32,3]; pluck coat [-27,-9,-13][27,9,1][-8,0,-14]; out [0,12,19][-17,-8,26][8,-5,-7]; knee [-19,-32,-27][-9,-9,20][17,-18,-6]
+- on idle@1: behind back (stance) [21,-9,-18][-33,-43,-28][1,-23,-34]; ON TOP of that stance: shade [-74,-45,86][12,-25,-15][8,-10,43]; look at hand [-78,-8,12][16,39,0][-33,-23,-10]; wipe beard [-49,-49,62][-38,-29,17][4,15,40]; thigh [-40,-33,1][24,36,66][11,2,7]; out [-9,1,33][2,23,70][4,12,4]
+- v1 whole written to the data file. Next: film r1_*, make film/hab.ts tester (habits laid one after another as adds on idle).
+- FOUND: two habits can overlap and both add to the left arm (hand flew above head): all left-hand habits are now ONE long routine a phase (part()).
+- r1 filmed & judged: habits, hand-behind-back stance, arrive, phase good. Loops' adds are OFF in blows (no freeing needed). Mending: walk arm offsets broke the cane habit (removed), walk@1 arm swing to be countered, shade higher [-82,-37,101][21,-25,-4][14,-15,45], stagger arm lower, cutlass_3 hand to back re-solved at its frame 58, shipmates 44-86: he points at you; summon 46-76: bottle to ear; arrive bottle/ear re-solved. Then wounds (r2_w*).
+- r2: gait solved with stilled() (run clip is used going ahead). Blows/acts good. Now wounds r2_w0/w1.
+- w0a/w0b judged: 18 parts distinct; mended: skull-only view (heads too bowed), arm flung to sky at shinL/cane, habits begin later. Next w1 (@1 wounds).
+- wounds v3: all parts distinct in both phases, pixel table printed in v3_wounds.txt; chest back strengthened. Next: player view, death close, phase@1, then tests, finals.
+- FAIRNESS: bottle/cough/hand-look habits resembled the summon & pendulum wind-ups: bottle now low on the palm, cough with hand on breast, @1 hand-look replaced by a look back at his crew (hand-look stays as a wound).
+- finals filmed; look at them, run tests, write report.
+- ENGINE fault found: after cutlass/_2 the cane is set down where it fell (before his belly / arm flung wide, tip off floor): film q3. Same with first sketch. Report it. Now: hand-to-back elbow, recheck shade/speak/arrive front (q1).
+- shade lowered to brow, speak hand counts out (judged good). Last: separate handL from coat/armL; then tests, refilm final_life/blows/wounds, report.
+- e11 done, tests pass; refilming finals then report.
+- hips sag halved (foot snap 18 -> 7), tests pass, report written. Only the handback is left.

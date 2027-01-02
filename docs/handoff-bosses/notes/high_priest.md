@@ -1,0 +1,18 @@
+# high_priest (the robed body only; he never speaks in film; second body is another file)
+- started; file = first sketch (same as 6645db19). film/high_priest/was.ts = before.
+- Round 0 filmed (r0_*.png). Worst: the mask (chain maskF1-4) flies level or right over his head in aside/ahead/dodge/flutes/wounds, a dark hole where his face is; folds in sharp creases. Plan: 'bends' on maskF/maskB. In heavy wounds the robe (hangs from root) stands like a board in front while trunk/cape/sleeves go back: try rig.beside, or a light knock.
+- All wounds alike (mask flying is all one sees). Cape horns out at walk.
+- bends on the mask (7/9) written: cures the whole mask fault; NB --was shares bends (read by model id), so compare mask with r0_* films. 
+- KEY: hips/spine/chest/neck/head have no skin; robe columns hang from root, so hips 'hips' tears body out of its robe. rig.hips='root', trunk [hips,spine,chest], beside robe[ABC]: whole heap goes together (p3b.png). Take it (check bossFeet/Ground). swells/dent on hips|spine|chest do nothing. stir1-3 carry ~5 verts each: old 'something stirs' habit was invisible.
+- Probes: turning robe columns shows nothing; 'size' on swF/swL/swR/swB (x1-3) = a visible thrust from under the robe; maskF1/2 turn x- = mask blown out from within; hemA turn = hem kick; mask[LR] size bad (wing). frames: in stand:12 idle frame 0 falls at film frame 195/495.
+- rig root adopted in the live file.
+- v1 full file written (habits, wounds of its own, casts). next: film wounds+stand, then adds for blows/acts.
+- wounds round 3 good (r4_w). adds for all blows/acts written; filming r5_*.
+- r6: after e4 (heads bow less) blows/acts good; checking the mask over the raised flute in priest_monastery (r6_m). keep.ts = copy
+- monastery: casts.blows nod + HEAD back so the mask lies over the flute. Next: recheck, wounds mid-blow/back, player view of all, then tests.
+- bossHands failed: the flute is carried by BOTH paws (averaged): a paw that leaves it alone makes it float. So: arms only ever both the same way (side own, no y/z), rest by trunk. Reworking sleeve/mask/cape/flute answers, the finger habit (tips only), monastery arms.
+- r9 wounds good; hands test mended; running all tests then final films
+- gaze.down 3 (mask over flute, neck silk lies); maskB bends 20 worse -> 4. casts nod for priest_mask had no effect, removed.
+- final tests + final_* films made; look at them, write report
+- e10: casts.blows dropped (nod did nothing), HEAD -9 in priest_mask cures neck flap, slips .5, stagger puff 4 (floor.mjs measures hem off floor). Final tests+films then report.
+- DONE: report written

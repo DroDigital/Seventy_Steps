@@ -1,0 +1,42 @@
+# flying_polyp_boss: 5.84 m tall, goes at 5 m/s; as far off as he fights it, a metre is about 51 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+The same, larger; blows on the core 79 %. Film it again struck.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H5.84: root [base [core [mid [crown siphon podL0_0>podL0_1>podL0_2>podL0_3 x3 podR0_0>podR0_1>podR0_2>podR0_3 x3 curl0_0>..8..>curl0_7 x8] podL2_0>podL2_1>podL2_2>podL2_3 x4 podR2_0>podR2_1>podR2_2>podR2_3 x4 curl8_0>..8..>curl8_7 x4] pad0 x5 v_hub [gust0a>gust0b x10]] v_vort [vort0a>vort0b x6]]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  mass[root base core +8] 0.3..5.3 | veils[v_hub gust0a gust0b +18] 1000000000.0..-1000000000.0 | creep[v_vort vort0a vort0b +10] 1000000000.0..-1000000000.0 | podL0[podL0_0 podL0_1 podL0_2 +1] 3.7..4.2 | podR0[podR0_0 podR0_1 podR0_2 +1] 3.7..4.2 | podL1[podL1_0 podL1_1 podL1_2 +1] 3.0..3.4 | podR1[podR1_0 podR1_1 podR1_2 +1] 3.0..3.4 | podL2[podL2_0 podL2_1 podL2_2 +1] 2.4..2.8 | podR2[podR2_0 podR2_1 podR2_2 +1] 2.4..2.8 | podL3[podL3_0 podL3_1 podL3_2 +1] 1.8..2.1 | podR3[podR3_0 podR3_1 podR3_2 +1] 1.8..2.1 | podL4[podL4_0 podL4_1 podL4_2 +1] 2.2..2.5 | podR4[podR4_0 podR4_1 podR4_2 +1] 2.2..2.5 | podL5[podL5_0 podL5_1 podL5_2 +1] 3.4..3.8 | podR5[podR5_0 podR5_1 podR5_2 +1] 3.4..3.8 | podL6[podL6_0 podL6_1 podL6_2 +1] 2.0..2.3 | podR6[podR6_0 podR6_1 podR6_2 +1] 2.0..2.3 | curl0[curl0_0 curl0_1 curl0_2 +5] 1000000000.0..-1000000000.0 | curl1[curl1_0 curl1_1 curl1_2 +5] 1000000000.0..-1000000000.0 | curl2[curl2_0 curl2_1 curl2_2 +5] 1000000000.0..-1000000000.0 | curl3[curl3_0 curl3_1 curl3_2 +5] 1000000000.0..-1000000000.0 | curl4[curl4_0 curl4_1 curl4_2 +5] 1000000000.0..-1000000000.0 | curl5[curl5_0 curl5_1 curl5_2 +5] 1000000000.0..-1000000000.0 | curl6[curl6_0 curl6_1 curl6_2 +5] 1000000000.0..-1000000000.0 | curl7[curl7_0 curl7_1 curl7_2 +5] 1000000000.0..-1000000000.0 | curl8[curl8_0 curl8_1 curl8_2 +5] 1000000000.0..-1000000000.0 | curl9[curl9_0 curl9_1 curl9_2 +5] 1000000000.0..-1000000000.0 | curl10[curl10_0 curl10_1 curl10_2 +5] 1000000000.0..-1000000000.0 | curl11[curl11_0 curl11_1 curl11_2 +5] 1000000000.0..-1000000000.0
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  polyp_wind                   87f strikes 39-47
+  polyp_grip                   91f strikes 39-45
+  polyp_lash                   97f strikes 39-55
+  polyp_gale                   75f cast: draw, goes off 20-74
+  polyp_burst                  89f strikes 39-45
+  polyp_whistle               102f cast: call, goes off 44
+  polyp_gale_burst             69f strikes 12-18
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            150f loop still -   []
+  hurt_front       28f      still -   []
+  hurt_back        28f      still -   []
+  hurt_left        28f      still -   []
+  hurt_right       28f      still -   []
+  stagger          34f      still -   []
+  arrive          384f      still -   [whole:8 cry:142]
+  phase            92f      still -   [cry:34 swap:61]
+  idle@1          150f loop still -   []
+  hurt_front@1     28f      still -   []
+  hurt_back@1      28f      still -   []
+  hurt_left@1      28f      still -   []
+  hurt_right@1     28f      still -   []
+  stagger@1        34f      still -   []
+  death            80f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - its arrival has a jerk; film it

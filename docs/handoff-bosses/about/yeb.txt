@@ -1,0 +1,39 @@
+# yeb: 5.46 m tall, goes at 2.4 m/s; as far off as he fights it, a metre is about 54 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+The other twin: a pod on four tentacles, plates, a cleft, lashes; no breath, no gaze. yeb_ichor nearly still. Film it again struck: whips 43, hooks 17, supports 18 % of the blows.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H5.46: root>pod [core [crown [crestL>crestTipL crestR>crestTipR] plateL>hookL plateR>hookR] cleft bulb [supFL0>..7..>supFL6 supFR0>..7..>supFR6 supBL0>..7..>supBL6 supBR0>..7..>supBR6 lashL0>..7..>lashL6 lashR0>..7..>lashR6 trunk0>..5..>trunk4~ whip00>whip01~>whip02~>whip03~ x6]]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  mass[root pod] 1.5..4.7 | core[core] 2.7..5.8 | crown[crown] 4.2..6.0 | cleft[cleft] 2.5..4.9 | bulb[bulb] 0.9..2.8 | plateL[plateL hookL] 1.2..4.8 | plateR[plateR hookR] 1.2..4.8 | crestL[crestL crestTipL] 4.5..5.7 | crestR[crestR crestTipR] 4.5..5.6 | supports[supFL0 supFL1 supFL2 +25] -0.0..2.2 | lashL[lashL0 lashL1 lashL2 +4] 0.3..2.6 | lashR[lashR0 lashR1 lashR2 +4] 0.3..2.6 | trunk[trunk0 trunk1 trunk2 +2] 0.3..1.5 | skirt[whip00 whip01 whip02 +21] 0.5..1.8
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  yeb_tendrils                 90f strikes 38-50
+  yeb_ichor                    73f cast: throw, goes off 34
+  yeb_veil                     62f cast: call, goes off 31-32
+  yeb_flames                  100f cast: call, goes off 45
+  yeb_bog                      74f cast: call, goes off 35
+  yeb_embers                   99f cast: throw, goes off 46
+  yeb_grope                    88f strikes 35-50
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            300f loop still -   []
+  hurt_front       34f      still -   []
+  hurt_back        34f      still -   []
+  hurt_left        34f      still -   []
+  hurt_right       34f      still -   []
+  phase           130f      still -   []
+  arrive          460f      still -   [cry:84 rises:0 whole:16]
+  stagger          34f      still -   [foreL:17 foreR:20]
+  death            80f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - judged with only one round so far
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - its lashes lie on the ground

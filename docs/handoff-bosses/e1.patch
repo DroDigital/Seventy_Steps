@@ -1,0 +1,638 @@
+diff --git a/docs/AFFLICTIONS.md b/docs/AFFLICTIONS.md
+index 9aba26d77..10cb56598 100644
+--- a/docs/AFFLICTIONS.md
++++ b/docs/AFFLICTIONS.md
+@@ -271,6 +271,12 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
+   wrist at its end. So the hand is turned in its place until its fingers point where its forearm does, and the elbow is swung about the line from the shoulder to the hand, each as little as will do. Once it has hold it
+   stays as it lies, and each picture goes on from the last, so that no elbow is on one side now and on the other then. Which way a palm looks is read off the model by its thumb where the model's own point lies on the
+   knuckles: the hybrid had throttled him with the backs of its hands. `tests/gripHands.test.ts` holds all of it over every hold: the hands on him, the palms to him, the wrists within what they do, and no jump.
++- **And they lie on him as it is drawn** (2027-01-02). A great adversary's life (docs/BOSS_MOTION.md) moves its arms on top of the clip its grip was made over, while he is held where the clip alone has its hands: most are a
++  hand's breadth from there and the bending of the limb takes that up, but a tendril of the great polyp hung 0.64 m off him and a claw of Cthulhu's 1.9 m. A hand that holds him with several claws is brought to him whole by its
++  arm now, and then they close (`arm`, `data/grips.ts`); and the polyp, which has no footing but its grip, goes where its tendrils have him (`clings`). `tests/gripHands.test.ts` asks the same of every horror as it is drawn as of its clip.
++- **No part of a horror moves him while it has him, and none keeps him when it lets go** (docs/BOSS_SOLID.md, `held` in `systems/solid.ts`): he is where its hands are. However he leaves them, flung, dropped, torn free, or because it was
++  killed or staggered, he lies within a hand, an arm or a mouth of it at that moment; he is put out of it in two to twelve frames (among the Colossus's toes, which lie on him, by the time he stands up), never faster than 0.3 m a frame, the throw
++  and the push together, and walks off. `tests/bossSolidFair.test.ts` asks it of every horror's grab and every way out.
+ - **What winds about him goes all the way round** (2027-01-02, `render/heldCoil.ts`, `HOLD_COILS` in `data/holdTuning.ts`). The Gorgon's braids and the rope of Martin's Beach lay on his side with their ends and went no
+   further: a strand with eight joints cannot go round a man's ribs. From where it lies on him a coil goes on now, as thick as it at first and thinner as it goes, behind his back and round, closer as he is hurt and wider as he
+   wrenches; it runs round him in a third of a second as it takes him, and back off him, slack, as he comes free. Between its maker and him a strand hangs or rears in one even curve (`arcs`, `data/grips.ts`): it had been bent as an
+diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
+index 6a38665da..df8f3d2e5 100644
+--- a/docs/BOSS_SOLID.md
++++ b/docs/BOSS_SOLID.md
+@@ -48,7 +48,8 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `te
+    find it. If it is a pocket, the way out is looked for through the limbs, the fewest and the thinnest of them, toward where he presses, and those let him by till he is clear: first the
+    thin ones, if there is no such way the others, and if that does not free him whatever stands straight ahead. Nothing else of the body does, and nothing that comes at him after. Who presses in
+    at its middle is let through nothing: that is not a way out, unless a wall or the edge at his back has him shut in with it; and then between its limbs, and never into its trunk while there is any
+-   other way (with a pillar behind him Ghatanothoa let a man walk six metres into its middle, and he stood in it for four seconds: 2027-01-02). And where the ground under him is marked for a blow, or burns, its
++   other way (with a pillar behind him Ghatanothoa let a man walk six metres into its middle, and he stood in it for four seconds: 2027-01-02). An opening that leads him nowhere closes again after `SOLID.lets`
++   frames, though he goes on pressing in at its middle, and is looked for anew from where he is then. And where the ground under him is marked for a blow, or burns, its
+    thin limbs let him by as soon as they slow him (`SOLID.waitsMarked`), unless it is the middle of it he goes for. (Yig's coil,
+    Shub-Niggurath's ropes, Ghatanothoa's arms; between Dagon's arm and his chest.)
+ 9. **What holds him off he can strike.** His blade and his shot find a horror's parts where they are drawn, as he is held off where they are drawn. A blow that would pass over
+@@ -58,6 +59,9 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `te
+ 10. **Nor is a hollow of it a safe place.** What goes out from a horror over the ground, its rings and its beats, sets out from him where he stands within its rim, and not beyond him (`rimOf`,
+    strikes.ts): among Azathoth's tentacles he stood forty seconds and was struck once, where six blows found him before they were solid.
+ 
++11. **Whom it has in its hands it does not push** (`held`; docs/AFFLICTIONS.md §5). He is where its grip has him, and its limbs are about him. When it lets go of him, by whichever way, he lies within a hand or a mouth of it, and is
++   put out of that as out of any part that has come down about him: in two to twelve frames, and never faster than a throw and the push together.
++
+ Held are the investigator, a companion at his side (local co-op), and one who rides (`mountGround.ts` asks `partsPush` for the mount's footprint). Not in a cutscene, a fall, the walk
+ through a fog gate or a portal, nor at a helm. Solid is every body with a boss's script: partners and those who join a fight (Hydra beside Dagon, Brown Jenkin beside Keziah), whatever they
+ are called by; not before they are roused, and, dead, until half of them has gone, as they are drawn (`modelGone`). A horror with no body to meet (the Colour, a light: `data/hurt/policy.ts`) is an upright
+diff --git a/src/data/entities/greatOldOnes.ts b/src/data/entities/greatOldOnes.ts
+index 51a679b59..3a017329b 100644
+--- a/src/data/entities/greatOldOnes.ts
++++ b/src/data/entities/greatOldOnes.ts
+@@ -17,7 +17,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
+       ph(0.66, { cthulhu_feelers: 2, cthulhu_claw: 2, cthulhu_wings: 2, cthulhu_call: 1, cthulhu_surge: 1, cthulhu_rise: 2, cthulhu_fall: 1 }, { summons: ['star_spawn', 'star_spawn'], hooks: ['camera_warp', 'flood'], settles: 230, calls: 176, breaksOff: true }), // (his wings open and he rises; as he leans forward again the two come out from between his feet)
+       ph(0.33, { cthulhu_claw: 1, cthulhu_feelers: 2, cthulhu_seize: 1, cthulhu_wings: 1, cthulhu_call: 2, cthulhu_rise: 1, cthulhu_drown: 1, cthulhu_surge: 1, cthulhu_fall: 1 }, { hooks: ['flood', 'camera_warp'], arena: 'ship', settles: 200, breaksOff: true }), // (he slides into the water to the breast)
+     )),
+-    stats: st(8340, 170, 49, 2, 10, 20), drops: { echoes: 30000 }, insightOnSight: 4, // (2027-01-02, docs/AFFLICTIONS.md: for the gauges his blows fill: damage 52 to 49) (2027-01-02, docs/BOSS_SOLID.md: his body is solid now, so that a blade finds what it stands at: one who never dodges won 42% of the fights where he had won 12%; health 6950 to 8340, and it is 21%) (2026-12-25, the rebalance: health 2800 to 6950, damage 47 to 56; eased after it was played to 6950 and 52) (2026-12-23, his model: health 6050 to 2800. A blade finds him only where his body is, on one swing in three, and his two star-spawn are fought beside him: at 6050 he cost the bot 276 s and 1.7 lives; now 117 s and 0.63) (round 97: health 4650 to 5350, its highest in the tables) (round 25: health 6700 and damage 120; the balance table had it at 188 s and 9.3 lives) (round 60: health 4300 and damage 35, no blow over 16% of a person's health where they meet it; a crushing blow restored, held a second) (2026-11-29 calibration: damage 31 to 42) (2026-11-29, ten doses of Reagent: damage 42 to 47, or it fell under the great fights' floor, 0.38 lives; its fall at its standing's weight is 29%, under the 30% a heaviest blow may take)
++    stats: st(7500, 170, 49, 2, 10, 20), drops: { echoes: 30000 }, insightOnSight: 4, // (2027-01-02, docs/BOSS_SOLID.md: that measure was of the blows he had then. With those he has now one still learning won 8%, and had won 25% before he was solid; health 8340 to 7500) (2027-01-02, docs/AFFLICTIONS.md: for the gauges his blows fill: damage 52 to 49) (2027-01-02, docs/BOSS_SOLID.md: his body is solid now, so that a blade finds what it stands at: one who never dodges won 42% of the fights where he had won 12%; health 6950 to 8340, and it is 21%) (2026-12-25, the rebalance: health 2800 to 6950, damage 47 to 56; eased after it was played to 6950 and 52) (2026-12-23, his model: health 6050 to 2800. A blade finds him only where his body is, on one swing in three, and his two star-spawn are fought beside him: at 6050 he cost the bot 276 s and 1.7 lives; now 117 s and 0.63) (round 97: health 4650 to 5350, its highest in the tables) (round 25: health 6700 and damage 120; the balance table had it at 188 s and 9.3 lives) (round 60: health 4300 and damage 35, no blow over 16% of a person's health where they meet it; a crushing blow restored, held a second) (2026-11-29 calibration: damage 31 to 42) (2026-11-29, ten doses of Reagent: damage 42 to 47, or it fell under the great fights' floor, 0.38 lives; its fall at its standing's weight is 29%, under the 30% a heaviest blow may take)
+   },
+   {
+     id: 'father_dagon', name: 'Father Dagon', source: 'Dagon', regions: ['innsmouth'], canonLooks: true,
+@@ -25,7 +25,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
+     // Both sea gods share the temple: keep the flood and their own attacks, with no darkness
+     // hiding Hydra's ground cues and no extra servants crowding the two-boss fight.
+     ...scripted('boss', phases(ph(1, { dagon_monolith: 2, dagon_arms: 2, dagon_wake: 1, dagon_tide: 1 }, { hooks: ['flood'] }), ph(0.5, { dagon_monolith: 2, dagon_arms: 1, dagon_bellow: 1, dagon_wade: 1, dagon_breach: 1, dagon_tide: 1 }, { hooks: ['flood'] }))),
+-    stats: st(2040, 150, 72, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // (2027-01-02, docs/AFFLICTIONS.md: their grabs rare: damage 66 to 72) (2027-01-02, docs/BOSS_SOLID.md: his body is solid now, so that a blade finds what it stands at: 88% of the swings, not 75%. Health 1700 to 2040, and Hydra's 3000 to 3600: the pair is won by one who never dodges in 25% of the fights, as before in 29%; without it in 75%) (2026-12-25, the rebalance: health 1200 to 1700, damage 32 to 66) (2026-12-20, his new body: health 1500 to 1200. He now steps and shifts his weight, and a blade finds him on 43% of its swings, not 50%; the pair cost the bot 0.88 lives in 152 s over eighteen fights, six out of band; now 0.69 in 118 s, as before the new body: 0.75 in 122 s. docs/DECISIONS.md) balanced with Hydra as one encounter, rather than two full solo god fights (2026-11-29: damage 35, and the pair cost the balance bot 1.6 lives together; with the breathers and the mercy, 0.6) (2026-12-07: health 2550 to 1500; struck only at his body, the bot stands among his legs and the fight ran long enough to unmoor the mind: the pair cost 1.6 to 3.1 lives in 250 to 500 s, now 0.7 to 0.8 in 105 to 150 s)
++    stats: st(2200, 150, 72, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // (2027-01-02, docs/BOSS_SOLID.md: measured again with the weight their blows have now: one who never dodges won 25% on the next journey, and had won 8%; health 2040 to 2200, and it is 4%) (2027-01-02, docs/AFFLICTIONS.md: their grabs rare: damage 66 to 72) (2027-01-02, docs/BOSS_SOLID.md: his body is solid now, so that a blade finds what it stands at: 88% of the swings, not 75%. Health 1700 to 2040, and Hydra's 3000 to 3600: the pair is won by one who never dodges in 25% of the fights, as before in 29%; without it in 75%) (2026-12-25, the rebalance: health 1200 to 1700, damage 32 to 66) (2026-12-20, his new body: health 1500 to 1200. He now steps and shifts his weight, and a blade finds him on 43% of its swings, not 50%; the pair cost the bot 0.88 lives in 152 s over eighteen fights, six out of band; now 0.69 in 118 s, as before the new body: 0.75 in 122 s. docs/DECISIONS.md) balanced with Hydra as one encounter, rather than two full solo god fights (2026-11-29: damage 35, and the pair cost the balance bot 1.6 lives together; with the breathers and the mercy, 0.6) (2026-12-07: health 2550 to 1500; struck only at his body, the bot stands among his legs and the fight ran long enough to unmoor the mind: the pair cost 1.6 to 3.1 lives in 250 to 500 s, now 0.7 to 0.8 in 105 to 150 s)
+   },
+   {
+     id: 'mother_hydra', name: 'Mother Hydra', source: 'The Shadow over Innsmouth', regions: ['innsmouth'], canonLooks: false,
+@@ -62,7 +62,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
+       ph(1, { ghatan_stare: 2, ghatan_tentacles: 2, ghatan_crush: 1, ghatan_tremor: 1, ghatan_lava: 1 }, { hooks: ['petrify_buildup'], arena: 'monoliths' }),
+       ph(0.5, { ghatan_stare: 2, ghatan_tentacles: 1, ghatan_rise: 1, ghatan_crush: 1, ghatan_roar: 1, ghatan_lava: 1, ghatan_vents: 1 }, { hooks: ['petrify_buildup', 'camera_warp'], settles: 170, breaksOff: true }), // (its four front arms are through the floor and its trunk is up before it strikes again, and a blow begun with the trunk coiled is not struck with it reared: docs/PHASE_CHANGES.md 6)
+     )),
+-    stats: st(7850, 170, 79, 1.5, 9, 18), drops: { echoes: 20000 }, insightOnSight: 4, // (2026-12-25, the rebalance: health 5800 to 9800, damage 56 to 95; eased after it was played to 9800 and 79; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 9800 to 7850) (2026-12-22, Phase 17b: health 6050 to 5800, since its reshaped blows and its baked shape had made it a longer and a dearer fight than it was) (round 97: health 3600 to 4850, its highest in the tables) (round 60: damage 90, which cost the balance bot 1.29 lives where a person first meets it) (2026-11-29 calibration: damage 52 to 56)
++    stats: st(6900, 170, 79, 1.5, 9, 18), drops: { echoes: 20000 }, insightOnSight: 4, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: his arms hold a man off his trunk, and 38 swings in a minute find him, where 43 did. One still learning won 17%, and had won 67%; health 7850 to 6900, and it is 54%) (2026-12-25, the rebalance: health 5800 to 9800, damage 56 to 95; eased after it was played to 9800 and 79; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 9800 to 7850) (2026-12-22, Phase 17b: health 6050 to 5800, since its reshaped blows and its baked shape had made it a longer and a dearer fight than it was) (round 97: health 3600 to 4850, its highest in the tables) (round 60: damage 90, which cost the balance bot 1.29 lives where a person first meets it) (2026-11-29 calibration: damage 52 to 56)
+   },
+   {
+     id: 'rhan_tegoth', name: 'Rhan-Tegoth', source: 'The Horror in the Museum', regions: ['yuggoth'], canonLooks: true,
+diff --git a/src/data/entities/named.ts b/src/data/entities/named.ts
+index 990672364..d25479ecd 100644
+--- a/src/data/entities/named.ts
++++ b/src/data/entities/named.ts
+@@ -30,7 +30,7 @@ export const NAMED = tier('named', [
+     id: 'wilbur_whateley', name: 'Wilbur Whateley', source: 'The Dunwich Horror', regions: ['dunwich'], canonLooks: true,
+     sprite: { silhouette: 'giant', palette: 'rust', scale: 3.2, eyes: 2, tentacles: 8, limbs: 2 }, model: { asset: 'wilbur_whateley', approved: true }, // the model: a bent, goatish nine-foot giant in a buttoned rust-brown coat; in his second phase the coat burst and the thing under it, ten red-mouthed feelers and the purple-ringed trunk (docs/creature_models/wilbur_whateley.md)
+     ...scripted('caster', phases(ph(1, { wilbur_words: 2, wilbur_hands: 1, summon: 1, wilbur_sabbat: 1 }, { summons: ['thousand_young'] }), ph(0.4, { wilbur_hands: 2, wilbur_feelers: 2, wilbur_bleat: 1, wilbur_draw: 1 }))),
+-    stats: st(3400, 150, 76, 3.4, 2, 6), drops: { echoes: 1800 }, insightOnSight: 1, // (2026-12-25, the rebalance: health 2400 to 3150, damage 61 to 66; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 3150 to 3400, damage 66 to 76) (round 97: damage 54 to 52, so his vortex takes at most 30% of a person's health where he is met: his new place in the first band, after the Terrible Old Man's health moved him earlier, has him met at a standing where the blow was 30.2%) (2026-11-29 calibration: damage 59 to 61)
++    stats: st(4600, 150, 76, 3.4, 2, 6), drops: { echoes: 1800 }, insightOnSight: 1, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: he drew back from who stood close, and half the swings went by him: 15 found him in a minute, and now 27. One who never dodges won 50% on the next journey where he had won nothing; health 3400 to 4600, and it is 4%) (2026-12-25, the rebalance: health 2400 to 3150, damage 61 to 66; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 3150 to 3400, damage 66 to 76) (round 97: damage 54 to 52, so his vortex takes at most 30% of a person's health where he is met: his new place in the first band, after the Terrible Old Man's health moved him earlier, has him met at a standing where the blow was 30.2%) (2026-11-29 calibration: damage 59 to 61)
+   },
+   {
+     id: 'dunwich_horror', name: 'The Dunwich Horror', source: 'The Dunwich Horror', regions: ['dunwich'], canonLooks: true,
+@@ -76,7 +76,7 @@ export const NAMED = tier('named', [
+     id: 'edward_hutchinson', name: 'Edward Hutchinson', source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: true,
+     sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.2, eyes: 2, gear: ['cowl'] }, model: { asset: 'edward_hutchinson', approved: true }, // the long black hooded cloak to the ground, the gaunt pale face in its shadow, the long pale hands (2026-12-07, docs/creature_models/edward_hutchinson.md)
+     ...scripted('caster', phases(ph(1, { hutchinson_bolt: 2, hutchinson_bat: 1, summon: 1, hutchinson_castle: 1 }, { summons: ['reanimated_corpse'] }), ph(0.4, { hutchinson_fan: 1, hutchinson_ray: 1, hutchinson_bat: 2, hutchinson_arc: 1 }))),
+-    stats: st(4300, 150, 68, 3.4, 1.5, 6), drops: { echoes: 1600 }, insightOnSight: 1, // (2026-12-25, the rebalance: health 1750 to 4300, damage 51 to 68) (2026-11-29 calibration: health 1700 to 1750, damage 50 to 51)
++    stats: st(4725, 150, 68, 3.4, 1.5, 6), drops: { echoes: 1600 }, insightOnSight: 1, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: 34 swings in a minute found him, and now 40. One still learning won 92%, and had won 67%; health 4300 to 4725, and it is 58%) (2026-12-25, the rebalance: health 1750 to 4300, damage 51 to 68) (2026-11-29 calibration: health 1700 to 1750, damage 50 to 51)
+   },
+   {
+     id: 'curwen_pit_thing', name: "Thing in Curwen's Pits", source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: false,
+@@ -88,7 +88,7 @@ export const NAMED = tier('named', [
+     id: 'ephraim_waite', name: 'Ephraim Waite', source: 'The Thing on the Doorstep', regions: ['innsmouth', 'arkham'], canonLooks: true,
+     sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2, eyes: 2, gear: ['coat'] }, model: { asset: 'ephraim_waite', approved: true }, // Asenath's body, his eyes in it: her dress and Edward's long overcoat (docs/creature_models/ephraim_waite.md)
+     ...scripted('mind_thief', phases(ph(1, { ephraim_stare: 1, ephraim_storm: 1, ephraim_hold: 1, ephraim_knock: 2 }, { hooks: ['control_swap'] }), ph(0.5, { ephraim_stare: 1, ephraim_hold: 2, ephraim_storm: 1, ephraim_drawn: 1, ephraim_knock: 1 }, { hooks: ['control_swap', 'camera_warp'] }))),
+-    stats: st(3250, 130, 28, 3.6, 2.5, 9), drops: { echoes: 1800 }, insightOnSight: 1, // (2026-12-25, the rebalance: health 1050 to 2800, damage 30 to 28; eased after it was played to 2950 and 28, the nails lighter by half: data/bossMovesFirst.ts; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 2950 to 3250) (2026-11-29 calibration: health 800 to 1050, damage 31 to 30)
++    stats: st(3575, 130, 28, 3.6, 2.5, 9), drops: { echoes: 1800 }, insightOnSight: 1, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: he does not draw back out of the blade any more. One who never dodges won 33% on the next journey where he had won 8%; health 3250 to 3575, and it is 13%) (2026-12-25, the rebalance: health 1050 to 2800, damage 30 to 28; eased after it was played to 2950 and 28, the nails lighter by half: data/bossMovesFirst.ts; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 2950 to 3250) (2026-11-29 calibration: health 800 to 1050, damage 31 to 30)
+     eldritchVariant: { sprite: { palette: 'mold' }, model: { skin: 'eldritch' } }, // her body as it truly is: "Asenath's rotting carcass"
+   },
+   {
+@@ -134,13 +134,13 @@ export const NAMED = tier('named', [
+     id: 'lilith', name: 'Lilith', source: 'The Horror at Red Hook', regions: ['providence'], canonLooks: true,
+     sprite: { silhouette: 'humanoid', palette: 'bone', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['horns'], body: [0.9, 0.14] }, model: { asset: 'lilith', approved: true, over: 0.2 }, // 0.29, a slender woman (round 56); the model: a gaunt leprous thing drawn without sex, phosphorescent, the feet red (2026-12-08); horned, with a bat's wings that rise 0.2 m over her capsule (2026-12-19, docs/creature_models/lilith.md)
+     ...scripted('caster', phases(ph(1, { lilith_embrace: 1, lilith_curse: 2, summon: 1, lilith_talons: 1 }, { summons: ['cthulhu_cultist'] }), ph(0.5, { lilith_hymn: 2, lilith_embrace: 1, summon: 1, lilith_step: 1, lilith_rite: 1, lilith_waters: 1 }, { summons: ['cthulhu_cultist'] }))),
+-    stats: st(3400, 150, 73, 3.8, 3, 9), drops: { echoes: 2200 }, insightOnSight: 2, // (2026-12-25, the rebalance: health 1900 to 3000, damage 50 to 64; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 3000 to 3400, damage 64 to 73) (2026-11-29 calibration: damage 42 to 50)
++    stats: st(3800, 150, 73, 3.8, 3, 9), drops: { echoes: 2200 }, insightOnSight: 2, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: one still learning won 83% of the fights, and had won 50%; health 3400 to 3800, and it is 54%) (2026-12-25, the rebalance: health 1900 to 3000, damage 50 to 64; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 3000 to 3400, damage 64 to 73) (2026-11-29 calibration: damage 42 to 50)
+   },
+   {
+     id: 'zann_window_thing', name: "The Thing Beyond Erich Zann's Window", source: 'The Music of Erich Zann', regions: ['beyond'], canonLooks: false, voice: 'viol',
+     sprite: { silhouette: 'orb', palette: 'charcoal', scale: 4, eyes: 0, tentacles: 4, glow: 'purple' }, model: { asset: 'zann_window_thing', approved: true }, // the model: the gable window itself, open on the dark, its curtains blown in and the pages going out; from half its strength Erich Zann at the sill, dead, and still playing (docs/creature_models/zann_window_thing.md)
+     ...scripted('stationary_horror', phases(ph(1, { zann_gale: 2, zann_blackout: 1, zann_shriek: 1, zann_notes: 2 }, { hooks: ['darkness'] }), ph(0.5, { zann_gale: 2, zann_shriek: 2, zann_music: 1, zann_frenzy: 1, zann_notes: 1, zann_bow: 1 }, { hooks: ['darkness', 'camera_warp'] }))),
+-    stats: st(5950, 190, 82, 0, 4, 12), drops: { echoes: 2000 }, insightOnSight: 2, // (2026-12-25, the rebalance: health 5000 to 7450, damage 112 to 95; eased after it was played to 7450 and 82; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 7450 to 5950) (round 83: damage 64 to 69: the last band's blows are as they were, and its pauses cost him 0.02 lives under the 0.2 floor) (2026-11-29 calibration: health 4750 to 5500, damage 97 to 112) (2026-12-24: health 5500 to 5000: with no pauses to heal in, and struck where its frame is, it took 102 seconds, not 88)
++    stats: st(6550, 190, 82, 0, 4, 12), drops: { echoes: 2000 }, insightOnSight: 2, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: 33 swings in a minute found it, and now 37. With everything bought one who never dodges won 83%, and had won 42%; health 5950 to 6550, and it is 46%) (2026-12-25, the rebalance: health 5000 to 7450, damage 112 to 95; eased after it was played to 7450 and 82; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 7450 to 5950) (round 83: damage 64 to 69: the last band's blows are as they were, and its pauses cost him 0.02 lives under the 0.2 floor) (2026-11-29 calibration: health 4750 to 5500, damage 97 to 112) (2026-12-24: health 5500 to 5000: with no pauses to heal in, and struck where its frame is, it took 102 seconds, not 88)
+   },
+   {
+     id: 'voice_in_the_tomb', name: 'The Voice in the Tomb', source: __DEMO__ ? 'A Statement from Arkham' : 'The Statement of Randolph Carter', regions: ['arkham'], canonLooks: false, voice: 'whisper',
+@@ -188,7 +188,7 @@ export const NAMED = tier('named', [
+     id: 'charles_le_sorcier', name: 'Charles le Sorcier', source: 'The Alchemist', regions: ['hub'], canonLooks: true,
+     sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2, glow: 'magenta', gear: ['cowl', 'staff'] }, model: { asset: 'charles_le_sorcier', approved: true }, // (the generated sprite's look; the model is the tale's: skull-cap, dark tunic, black hair and beard, white hands, docs/creature_models/charles_le_sorcier.md)
+     ...scripted('caster', phases(ph(1, { charles_vial: 2, charles_splash: 1, charles_poison: 1 }), ph(0.5, { charles_vials: 2, charles_vial: 1, charles_splash: 1, charles_poison: 1, charles_curse: 1 }))), // (2026-12-04: the tale's blows only, docs/CREATURE_REVIEWS.md §3)
+-    stats: st(1800, 130, 27, 3.4, 2, 7), drops: { echoes: 1400 }, insightOnSight: 1, // (2026-12-25, the rebalance: health 950 to 2000, damage 32 to 32; eased after it was played to 1800 and 28; 2027-01-02, for the blades' bleeding, its strengths and the holds: damage 28 to 27) 690 to 699 keeps the ten-second cap fight after the progression rebalance, below Brown Jenkin in meet order (2026-11-29 calibration: health 550 to 800, damage 21 to 17) (2026-12-05, the author: "make him harder"; health 800 to 950, damage 17 to 32, and no pause to heal in: 0.17 lives to 0.44)
++    stats: st(2000, 130, 27, 3.4, 2, 7), drops: { echoes: 1400 }, insightOnSight: 1, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: he is struck by 92% of the swings, not 76%. Health 1800 to 2000, and one who never dodges wins nothing from him on the next journey again, where it was 17%) (2026-12-25, the rebalance: health 950 to 2000, damage 32 to 32; eased after it was played to 1800 and 28; 2027-01-02, for the blades' bleeding, its strengths and the holds: damage 28 to 27) 690 to 699 keeps the ten-second cap fight after the progression rebalance, below Brown Jenkin in meet order (2026-11-29 calibration: health 550 to 800, damage 21 to 17) (2026-12-05, the author: "make him harder"; health 800 to 950, damage 17 to 32, and no pause to heal in: 0.17 lives to 0.44)
+   },
+   {
+     id: 'medusa_gorgon', name: "The Gorgon of Medusa's Coil", source: "Medusa's Coil", regions: ['dunwich'], canonLooks: true,
+@@ -207,7 +207,7 @@ export const NAMED = tier('named', [
+     id: 'the_outsider', name: 'The Outsider', source: 'The Outsider', regions: ['hub'], canonLooks: true,
+     sprite: { silhouette: 'humanoid', palette: 'mold', scale: 2, eyes: 2, gear: ['tatters'] }, model: { asset: 'the_outsider', approved: true }, // its eaten frame in its rotted jacket (docs/creature_models/the_outsider.md)
+     ...scripted('brute', phases(ph(1, { outsider_clutch: 1, outsider_rake: 2, outsider_shriek: 1, outsider_topple: 1, outsider_maul: 1 }), ph(0.4, { outsider_clutch: 2, outsider_rake: 1, outsider_stumble: 1, outsider_shriek: 1, outsider_maul: 1, outsider_topple: 1 }))),
+-    stats: st(2050, 130, 30, 3, 3, 10), drops: { echoes: 1200 }, insightOnSight: 1, // (2026-12-25, the rebalance: health 1150 to 2150, damage 26 to 32; eased after it was played to 1950 and 28; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 1950 to 2050, damage 28 to 30) (2026-11-29 calibration: health 950 to 1150, damage 31 to 26) (2026-12-05, the soulslike's contract: no pause to heal in, 0.38 lives to 0.46)
++    stats: st(2250, 130, 30, 3, 3, 10), drops: { echoes: 1200 }, insightOnSight: 1, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: a blade finds him a little oftener. One who never dodges won 2 of 12 fights with him; health 2050 to 2250, and it is none of 24) (2026-12-25, the rebalance: health 1150 to 2150, damage 26 to 32; eased after it was played to 1950 and 28; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 1950 to 2050, damage 28 to 30) (2026-11-29 calibration: health 950 to 1150, damage 31 to 26) (2026-12-05, the soulslike's contract: no pause to heal in, 0.38 lives to 0.46)
+   },
+   {
+     id: 'terrible_old_man', name: 'The Terrible Old Man', source: 'The Terrible Old Man', regions: ['providence'], canonLooks: true,
+@@ -221,7 +221,7 @@ export const NAMED = tier('named', [
+     model: { asset: 'zkauba', approved: true, still: true, husk: true, keeps: ['coat', 'legL', 'legR', 'sleeveL', 'sleeveR', 'mittenL', 'mittenR', 'hat', 'mask', 'muffler', 'clock'] }, // "a waxen mask and loose costume enabling him to pass among men as a human being of a sort", white mittens, the Silver Key; at the change it falls empty and stays (docs/creature_models/zkauba.md)
+     // (2026-12-23, Phase 19a) disguised is his first phase alone; under half his health the wax comes loose, the seams go, and the wizard of Yaddith stands up out of the clothes (his eldritch variant, shown by that phase and never by a failing mind alone); from the change the fight follows the variant's own script below, so the later phase written here is never fought (it keeps the first body's list whole)
+     ...scripted('caster', phases(ph(1, DISGUISED), ph(0.5, DISGUISED, { hooks: ['arena_reconnect'], eldritch: true }))),
+-    stats: st(6475, 190, 57, 3.4, 2.5, 9), drops: { echoes: 2200 }, insightOnSight: 2, // (2026-12-25, the rebalance: health 4150 to 7700, damage 64 to 63; eased after it was played to 7700 and 57; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 7700 to 6475) (round 97: health 2250 to 2850, its highest in the tables) (2026-11-29 calibration: damage 84 to 64)
++    stats: st(7450, 190, 57, 3.4, 2.5, 9), drops: { echoes: 2200 }, insightOnSight: 2, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: 31 swings in a minute found him, and now 38. One still learning won 92%, and had won 58%; health 6475 to 7450) (2026-12-25, the rebalance: health 4150 to 7700, damage 64 to 63; eased after it was played to 7700 and 57; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 7700 to 6475) (round 97: health 2250 to 2850, its highest in the tables) (2026-11-29 calibration: damage 84 to 64)
+     variantByPhase: true,
+     eldritchVariant: {
+       model: { asset: 'zkauba_eldritch', husk: false, keeps: ['key', 'clock'] }, // "rugose, partly squamous, and curiously articulated in a fashion mainly insect-like": four thin arms, a tapir's snout, the key in his right upper claw; he dies into his clock
+diff --git a/src/data/entities/outerGods.ts b/src/data/entities/outerGods.ts
+index 10b598ef9..491e6ab03 100644
+--- a/src/data/entities/outerGods.ts
++++ b/src/data/entities/outerGods.ts
+@@ -40,7 +40,7 @@ export const OUTER_GODS = tier('outer_god', [
+     model: { asset: 'other_gods', approved: true, over: 0.6 }, // a black eyeless slug that stands on two short legs and dances: four long arms, blunt paws, a crown of feelers (docs/creature_models/other_gods.md, 2026-12-23, Phase 20a)
+     sprite: { silhouette: 'spectre', palette: 'pallid', scale: 6, eyes: 0, tentacles: 4, glow: 'magenta' },
+     ...scripted('brute', phases(ph(1, { othergods_smite: 2, othergods_scream: 1, othergods_eclipse: 1, othergods_tremor: 1 }), ph(0.5, { othergods_smite: 2, othergods_fall: 1, othergods_eclipse: 1, othergods_scream: 1, othergods_tremor: 1, othergods_spokes: 1 }, { hooks: ['darkness'], settles: 156, breaksOff: true }))),
+-    stats: st(6150, 190, 53, 2.6, 7, 16), drops: { echoes: 6000 }, insightOnSight: 4, // (2026-12-25, the rebalance: health 4600 to 7750, damage 60 to 60; eased after it was played to 7500 and 53; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 7500 to 6150) (2026-12-23, Phase 20a: health 3700 to 4600, recalibrated with its reshaped blows) (round 97: health 3250 to 3700, its highest in the tables) (2026-11-29 calibration: health 4600 to 3700; its blows are pinned by their guard costs: its fight shortened instead)
++    stats: st(5850, 190, 53, 2.6, 7, 16), drops: { echoes: 6000 }, insightOnSight: 4, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: one still learning won 17%, and had won 42%; health 6150 to 5850, and it is 42%) (2026-12-25, the rebalance: health 4600 to 7750, damage 60 to 60; eased after it was played to 7500 and 53; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 7500 to 6150) (2026-12-23, Phase 20a: health 3700 to 4600, recalibrated with its reshaped blows) (round 97: health 3250 to 3700, its highest in the tables) (2026-11-29 calibration: health 4600 to 3700; its blows are pinned by their guard costs: its fight shortened instead)
+   },
+   {
+     id: 'yog_sothoth', name: 'Yog-Sothoth', source: 'The Dunwich Horror', regions: ['spheres'], canonLooks: true,
+@@ -54,7 +54,7 @@ export const OUTER_GODS = tier('outer_god', [
+       ph(0.6, { yog_ray: 2, yog_volley: 1, yog_gate: 1, yog_iris_sweep: 1, yog_globes: 1, yog_keeper: 1 }, { summons: ['dhole'], hooks: ['arena_reconnect', 'camera_warp'], settles: 180, breaksOff: true }), // (the gate is opened, and the dhole comes out of it: docs/PHASE_CHANGES.md) (2026-11-29: and a summons among its blows, whose dholes dealt half of what the fight cost the balance bot; the phase's own dhole is called still)
+       ph(0.25, { yog_ray: 3, yog_starfall: 1, yog_gate: 1, yog_iris_sweep: 2, yog_maw: 1, yog_keeper: 1 }, { hooks: ['arena_reconnect', 'camera_warp', 'time_skip'], settles: 132, breaksOff: true }), // (he is not one place any more)
+     ), { mobile: false, range: [0, 40], cooldown: [120, 180] }),
+-    stats: st(6825, 190, 40, 1, 10, 25), drops: { echoes: 40000 }, insightOnSight: 5, // (2027-01-02, docs/BOSS_SOLID.md: what holds a man off is solid now, and his blade finds it: 96% of the swings, not 77%. Health 5250 to 6825: one who never dodges wins 8%, one who is learning 62%, as before (4% and 58%); without it 83% and all) (2026-12-25, the rebalance: health 6100 to 5250, damage 30 to 41; eased after it was played to 5250 and 40) (2026-12-24, Phase 20d: damage 25 to 30, recalibrated with its reshaped blows) (round 97: health 2700 to 6100, its highest in the tables) (round 25: damage was 120; the balance table had it at 7.6 lives) (round 60: health 6100 and damage 62, which cost the balance bot 2.56 lives where a person first meets it; then 4400 and 38, no blow over 15% of a person's health: a crushing blow on any who stand at its edge) (2026-11-29: damage 31, 1.5 lives with the mercy and the quicker draught) (2026-11-29 calibration: damage 26 to 22) (2026-12-21, Phase 16b: 22 to 25: its bholes' own blows are lighter than the shared ones they had, and the fight had sunk under its tier's floor)
++    stats: st(8100, 190, 40, 1, 10, 25), drops: { echoes: 40000 }, insightOnSight: 5, // (2027-01-02, docs/BOSS_SOLID.md: with his motion as it is now, and the blows of these days, one still learning won every fight where he had won 42%. Health 6825 to 8100, and it is half) (2027-01-02, docs/BOSS_SOLID.md: what holds a man off is solid now, and his blade finds it: 96% of the swings, not 77%. Health 5250 to 6825: one who never dodges wins 8%, one who is learning 62%, as before (4% and 58%); without it 83% and all) (2026-12-25, the rebalance: health 6100 to 5250, damage 30 to 41; eased after it was played to 5250 and 40) (2026-12-24, Phase 20d: damage 25 to 30, recalibrated with its reshaped blows) (round 97: health 2700 to 6100, its highest in the tables) (round 25: damage was 120; the balance table had it at 7.6 lives) (round 60: health 6100 and damage 62, which cost the balance bot 2.56 lives where a person first meets it; then 4400 and 38, no blow over 15% of a person's health: a crushing blow on any who stand at its edge) (2026-11-29: damage 31, 1.5 lives with the mercy and the quicker draught) (2026-11-29 calibration: damage 26 to 22) (2026-12-21, Phase 16b: 22 to 25: its bholes' own blows are lighter than the shared ones they had, and the fight had sunk under its tier's floor)
+   },
+   {
+     id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
+@@ -84,7 +84,7 @@ export const OUTER_GODS = tier('outer_god', [
+       ph(1, { shub_ropes: 2, shub_stampede: 1, shub_birth: 1, summon: 1, shub_roots: 1, shub_musk: 1, shub_hoof: 1 }, { summons: ['thousand_young'], arena: 'roots' }),
+       ph(0.5, { shub_ropes: 2, shub_birth: 2, shub_stampede: 1, summon: 1, shub_bleat: 1, shub_young: 1, shub_musk: 1, shub_womb: 1, shub_hoof: 1 }, { summons: ['thousand_young'], hooks: ['darkness'], settles: 156, breaksOff: true }),
+     )),
+-    stats: st(10500, 190, 37, 1.2, 9, 20), drops: { echoes: 30000 }, insightOnSight: 5, // (2026-12-25, the rebalance: health 7650 to 10500, damage 22 to 41; eased after it was played to 10500 and 37) (round 97: health 3600 to 5450, its highest in the tables) (round 83: health 3100 to 3600, which the longer pauses after her blows had left 0.36 lives and 0.33 at the cap; round 73: damage 36 to 41: she is met in the Black Wood, the last ring, so a person at the cap has outgrown her less and the bot lost 0.35 lives of her at it, under the 0.4 floor; round 60: health 5450 and damage 100, which cost the balance bot 4.13 lives where a person first meets it; then 3800 and 34, no blow over 17% of a person's health, and a crushing blow given it) (2026-11-29: damage 31, 1.4 lives with the mercy) (2026-11-29 calibration: damage 26 to 22)
++    stats: st(10200, 190, 37, 1.2, 9, 20), drops: { echoes: 30000 }, insightOnSight: 5, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: her ropes and her hooves hold a man off the rest of her, and 36 swings in a minute find her, where 42 did. One still learning won 25%, and had won 58%; health 10500 to 10200, and it is half) (2026-12-25, the rebalance: health 7650 to 10500, damage 22 to 41; eased after it was played to 10500 and 37) (round 97: health 3600 to 5450, its highest in the tables) (round 83: health 3100 to 3600, which the longer pauses after her blows had left 0.36 lives and 0.33 at the cap; round 73: damage 36 to 41: she is met in the Black Wood, the last ring, so a person at the cap has outgrown her less and the bot lost 0.35 lives of her at it, under the 0.4 floor; round 60: health 5450 and damage 100, which cost the balance bot 4.13 lives where a person first meets it; then 3800 and 34, no blow over 17% of a person's health, and a crushing blow given it) (2026-11-29: damage 31, 1.4 lives with the mercy) (2026-11-29 calibration: damage 26 to 22)
+   },
+   {
+     id: 'nyarlathotep', name: 'Nyarlathotep', source: 'Nyarlathotep', regions: ['court_centre'], canonLooks: true,
+@@ -97,7 +97,7 @@ export const OUTER_GODS = tier('outer_god', [
+       ph(0.3, PICTURES, { hooks: ['darkness', 'camera_warp'], eldritch: true }), // (his other body's from here: it strikes by the script of its own below)
+     ), { range: [3, 10], strafe: 0.4 }),
+     variantByPhase: true, // (2026-12-24: his true form is his fight's last body, and no failing mind alone sees it before)
+-    stats: st(6000, 190, 59, 3.4, 8, 20), drops: { echoes: 35000 }, insightOnSight: 5, // (2026-12-25, the rebalance: health 5150 to 6000, damage 22 to 63; eased after it was played to 6000 and 59) (round 97: health 4300 to 5150, its highest in the tables) (round 60: health 5150 and damage 100, which cost the balance bot 2.01 lives where a person first meets it; then damage 42, no blow over 18% of a person's health: a great mark from afar, a crushing blow in its last form) (2026-11-29: damage 37, 1.4 lives with the mercy) (2026-11-29 calibration: damage 31 to 22)
++    stats: st(7800, 190, 59, 3.4, 8, 20), drops: { echoes: 35000 }, insightOnSight: 5, // (2027-01-02, docs/BOSS_SOLID.md: every part of him is solid: 25 swings in a minute found him, and now 35. One still learning won 92%, and had won 67%; health 6000 to 7800, and it is 58%) (2026-12-25, the rebalance: health 5150 to 6000, damage 22 to 63; eased after it was played to 6000 and 59) (round 97: health 4300 to 5150, its highest in the tables) (round 60: health 5150 and damage 100, which cost the balance bot 2.01 lives where a person first meets it; then damage 42, no blow over 18% of a person's health: a great mark from afar, a crushing blow in its last form) (2026-11-29: damage 37, 1.4 lives with the mercy) (2026-11-29 calibration: damage 31 to 22)
+     // its true form is drawn a lanky figure five metres tall, not a mass: struck at its legs' stance, its body and upper arms (1.2 m either side; the long hands hang out of it), up to its shoulders and neck; the curl over them is out of reach
+     eldritchVariant: {
+       name: 'Nyarlathotep, the Crawling Chaos', sprite: { silhouette: 'blob', palette: 'ichor', scale: 6, tentacles: 10, eyes: 1, body: [0.7, 0.2] },
+diff --git a/src/data/grips.ts b/src/data/grips.ts
+index 027da1eac..420485583 100644
+--- a/src/data/grips.ts
++++ b/src/data/grips.ts
+@@ -21,6 +21,7 @@ export interface Grip {
+   chained?: boolean; // the blow a chain runs on to while it has him (its hands are followed from its first frame)
+   on?: readonly (HoldPoint | null)[]; // where on him each of the hands closes, where it is not its style's (GRIP_ON); none: what has him has no limb to close (a mouth, a mass)
+   limb?: GripLimb | readonly GripLimb[]; // the bones that bend to bring a hand there, counted up from the hand's own (a hand on a forearm on an arm on a collar bone: [1, 4)); of each hand, where they are not alike
++  arm?: GripLimb; // the bones, counted up from a claw's own, that bring a hand to him whole before its claws close on him, each on a place of its own
+   arcs?: 1 | -1; // what has him is a strand and no arm: it goes to him in one even curve, hanging (1, a rope) or reared (-1, living hair), and has no elbow
+   stoops?: readonly string[]; // the bones of its trunk, from the lowest, that bend over him where its arms alone fall short of him
+   bows?: number; // radians he is dragged over toward it, where it is smaller than he is
+@@ -163,8 +164,8 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
+   hydra_clasp: { style: 'borne', hands: CLAWS, worry: [114, 148], end: 'flung', limb: [1, 5] },
+   colossus_grasp: { style: 'pinned', hands: ['palmL'], worry: [88, 112], end: 'dropped', on: [] },
+   shoggoth_engulf: { style: 'wrapped', hands: ['front', 'gullet'], worry: [48, 64], end: 'flung', on: [] },
+-  polyp_grip: { unseen: true, style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [48, 60], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4], off: [0, -0.2] },
++  polyp_grip: { unseen: true, clings: true, style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [48, 60], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4], off: [0, -0.2] },
+   rhan_suckers: { style: 'clasp', hands: ['clawfL', 'clawfR'], worry: [54, 65], end: 'dropped', limb: [1, 6] },
+-  cthulhu_seize: { style: 'borne', hands: ['claw1R', 'claw2R', 'claw3R', 'claw1L', 'claw2L', 'claw3L'], worry: [163, 183], end: 'flung', on: ['shoulderL', 'ribsL', 'thighL', 'shoulderR', 'ribsR', 'thighR'], limb: [0, 2] },
++  cthulhu_seize: { style: 'borne', hands: ['claw1R', 'claw2R', 'claw3R', 'claw1L', 'claw2L', 'claw3L'], worry: [163, 183], end: 'flung', on: ['shoulderL', 'ribsL', 'thighL', 'shoulderR', 'ribsR', 'thighR'], limb: [0, 2], arm: [3, 5] },
+   nyar_grip: { style: 'borne', hands: ['palm0', 'palm1', 'palm2', 'tip0', 'tip1'], worry: [48, 64], end: 'flung', on: ['ribsR', 'ribsL', 'shoulderR', null, null], limb: [1, 3], off: [-0.1, -0.35] },
+ };
+diff --git a/src/render/models/modelGrip.ts b/src/render/models/modelGrip.ts
+index 2a7938301..b88c74cb2 100644
+--- a/src/render/models/modelGrip.ts
++++ b/src/render/models/modelGrip.ts
+@@ -2,11 +2,12 @@
+  * A creature's hands closed on whoever it holds (2026-12-29, docs/AFFLICTIONS.md §5). Its clip brings them to where its victim ought to be, and the simulation puts the victim there
+  * (systems/grapple.ts); what is left, from the breadth of a chest to the depth of a coat, is closed here: the bones of each limb that holds him bend, after the clip and before the
+  * skin is drawn, until the palm, the pincer or the coil lies on him where data/grips.ts says it does. A hand is laid palm to him with its fingers closed (gripHand.ts); a pincer or a paw
+- * keeps the facing its clip gave it. Where its arms alone fall short of him, its trunk bends over him first (`stoops`). It comes on as he is drawn in, goes with him as he struggles, and lets go over as many frames. Pure: no Three.js.
++ * keeps the facing its clip gave it. Where its arms alone fall short of him, its trunk bends over him first (`stoops`); a hand that holds him with several claws is brought to him whole, and
++ * then they close (`arm`). It comes on as he is drawn in, goes with him as he struggles, and lets go over as many frames. Pure: no Three.js.
+  */
+ 
+ import type { V3 } from '../../core/geom';
+-import { closesOn, GRIPS, limbOfHand } from '../../data/grips';
++import { closesOn, GRIPS, limbOfHand, type GripLimb } from '../../data/grips';
+ import { HOLD_GIRTH, type HoldPoint } from '../../data/holdStyles';
+ import { HOLD_COILS } from '../../data/holdTuning';
+ import type { Meeting } from '../heldMeeting';
+@@ -65,6 +66,14 @@ interface Stoop {
+   to: V3; // the middle of the places its hands are to close on
+ }
+ 
++/** An arm whose hand holds him with several claws, each of which closes on a place of its own: it brings the hand there, and the claws have only to close. */
++interface Arm {
++  hand: number;
++  bones: readonly number[]; // those that bend, from the lowest up
++  k: number; // 0..1: how far it goes
++  by: V3; // metres its claws are off him, one with another
++}
++
+ /** What has no footing but its grip, and hangs by it. */
+ interface Cling {
+   k: number; // 0..1: how far it goes where its hands are
+@@ -72,10 +81,17 @@ interface Cling {
+ }
+ 
+ /** The hands of one body that are closed on somebody, or letting go: by the name of the model's point; and its trunk, or the whole of it, where that goes with them. */
+-export type GripState = Map<string, Hand> & { stoop?: Stoop; cling?: Cling };
++export type GripState = Map<string, Hand> & { stoop?: Stoop; cling?: Cling; arms?: Map<number, Arm> };
+ 
+ const apart = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+ 
++/** A bone, what it springs from, and so on up to the root. */
++function upFrom(model: CreatureModel, bone: number): number[] {
++  const up: number[] = [];
++  for (let b = bone; b >= 0; b = model.bones[b].parent) up.push(b);
++  return up;
++}
++
+ const limbs = new WeakMap<CreatureModel, Map<string, Limb | null>>();
+ /** The limb that carries the model's point `name`, of which the bones `[from, to)` up from the point's own bend. */
+ function limbOf(model: CreatureModel, name: string, [from, to]: readonly [number, number]): Limb | null {
+@@ -85,8 +101,7 @@ function limbOf(model: CreatureModel, name: string, [from, to]: readonly [number
+   let limb = known.get(key);
+   if (limb === undefined) {
+     const point = model.anchors.find((a) => a.name === name);
+-    const up: number[] = [];
+-    for (let b = point?.bone ?? -1; b >= 0; b = model.bones[b].parent) up.push(b);
++    const up = upFrom(model, point?.bone ?? -1);
+     const bones = up.slice(from, to);
+     const long = point ? up.slice(0, from + bones.length).reduce((sum, b, i) => sum + apart(model.bones[b].at, i ? model.bones[up[i - 1]].at : point.at), 0) : 0;
+     const palm = point && from > 0 ? palmOf(model, up[from - 1], name) : null;
+@@ -97,7 +112,7 @@ function limbOf(model: CreatureModel, name: string, [from, to]: readonly [number
+ }
+ 
+ /** The limb's bones turned, from the hand up and again, until `end` is at `to` or they can do no more; a `strand`'s the less the nearer they are to its end, which would else be all that turned. */
+-function reach(model: CreatureModel, s: PoseScratch, limb: Limb, end: V3, to: V3, passes: number, strand = false): void {
++function reach(model: CreatureModel, s: PoseScratch, limb: Pick<Limb, 'bones'>, end: V3, to: V3, passes: number, strand = false): void {
+   const { wp } = s;
+   for (let n = 0; n < passes; n++) {
+     if (Math.hypot(to.x - end.x, to.y - end.y, to.z - end.z) < CLOSE.near) return;
+@@ -267,6 +282,7 @@ export function layGrip(model: CreatureModel, state: GripState, move: string | n
+   if (met) met.wrists = {};
+   bow(model, state, closing.size && grip?.stoops ? grip.stoops : null, closing, on ?? null, s, mats, scale, dt);
+   hang(state, grip?.clings ? closing : null, on ?? null, s, mats, dt);
++  bring(model, state, grip?.arm ?? null, closing, on ?? null, s, mats, scale, dt);
+   for (const [name, hand] of state) {
+     const point = closing.get(name);
+     hand.k = Math.min(1, Math.max(0, hand.k + (point ? dt : -dt) / CLOSE.seconds));
+@@ -348,6 +364,47 @@ function hang(state: GripState, closing: ReadonlyMap<string, HoldPoint> | null,
+   for (let i = 3; i < mats.length; i += 4) mats[i] += by[((i - 3) / 4) % 3];
+ }
+ 
++/**
++ * A hand with several claws on him brought there whole by its arm (`arm`: bones counted up from a claw's own), before they close. Each claw has but its own two joints to reach with, and
++ * where the life that is laid over a clip (render/models/life) had Cthulhu's hand a metre and more from where the clip alone has it, one of them closed on the air beside him (2027-01-02).
++ */
++function bring(model: CreatureModel, state: GripState, arm: GripLimb | null, closing: ReadonlyMap<string, HoldPoint>, on: Meeting['on'], s: PoseScratch, mats: Float32Array, scale: number, dt: number): void {
++  const holds = new Map<number, string[]>();
++  if (arm && on) {
++    for (const name of closing.keys()) {
++      const up = upFrom(model, state.get(name)!.limb.point.bone);
++      const hand = up[arm[0] - 1];
++      holds.set(hand, [...(holds.get(hand) ?? []), name]);
++      state.arms ??= new Map();
++      if (!state.arms.has(hand)) state.arms.set(hand, { hand, bones: up.slice(...arm), k: 0, by: { x: 0, y: 0, z: 0 } });
++    }
++  }
++  if (!state.arms) return;
++  for (const a of state.arms.values()) {
++    const claws = holds.get(a.hand);
++    a.k = Math.min(1, Math.max(0, a.k + (claws ? dt : -dt) / CLOSE.seconds));
++    if (a.k <= 0) {
++      state.arms.delete(a.hand);
++      continue;
++    }
++    if (claws) {
++      Object.assign(a.by, { x: 0, y: 0, z: 0 });
++      for (const name of claws) {
++        const { bone, at } = state.get(name)!.limb.point;
++        pointOn(mats, 0, bone, at, end);
++        const to = on![closing.get(name)!];
++        for (const axis of ['x', 'y', 'z'] as const) a.by[axis] += (to[axis] - end[axis]) / claws.length;
++      }
++    }
++    const k = a.k * a.k * (3 - 2 * a.k);
++    const h = a.hand * 3;
++    Object.assign(from, { x: s.wp[h], y: s.wp[h + 1], z: s.wp[h + 2] });
++    Object.assign(over, { x: from.x + a.by.x * k, y: from.y + a.by.y * k, z: from.z + a.by.z * k });
++    reach(model, s, a, from, over, CLOSE.passes);
++    for (const i of below(model, a.bones[a.bones.length - 1])) writeBone(mats, i * 12, s.wq, i * 4, s.wp[i * 3], s.wp[i * 3 + 1], s.wp[i * 3 + 2], model.bones[i].at, scale, s.ws, i * 3);
++  }
++}
++
+ /** A little up the limb from its hand: what he can close his own hand on. */
+ function shankOf(s: PoseScratch, { hand, bones }: Limb): V3 {
+   const { wp } = s;
+diff --git a/src/systems/solid.ts b/src/systems/solid.ts
+index b44fedd35..2bd8df2a9 100644
+--- a/src/systems/solid.ts
++++ b/src/systems/solid.ts
+@@ -792,9 +792,9 @@ function press(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number;
+   const pocket = new Set<number>();
+   if ((inward || h.out === 0) && inOpen(g, tr.pos, BEGUN, cx, cz, wide + radius, radius, height, pocket)) return; // (one who presses in at it in the open is let through nothing)
+   if (inward && !walledIn(g, tr.pos, radius, height)) return; // (nor in a nook of its own limbs, which he walks out of as he came; but with a wall at his back, the way out may lead past it)
++  if (inward && h.out) return; // (a way out is open to him already, and he presses in at its middle: that is no way out, and it does not give way there too; if the other leads nowhere by now it closes in its time, and is looked for anew)
+   h.paced = 0;
+   h.left = SOLID.lets;
+-  if (inward && h.out) return; // (a way out is open to him already, and he presses in at its middle: that is no way out, and it does not give way there too)
+   const begins = h.out + 1;
+   for (const any of [false, true]) { // (toward where he presses, whatever stands there, before the thinnest limb elsewhere, for he does not know of it; that, for one who presses at a wall)
+     for (h.out = begins; h.out <= 3; h.out++) { // by the thinnest that lets him out: between two ropes, and not through a foot; and through its thickest at the last
+diff --git a/tests/bossBlood.test.ts b/tests/bossBlood.test.ts
+index 05c83649b..af4b8070b 100644
+--- a/tests/bossBlood.test.ts
++++ b/tests/bossBlood.test.ts
+@@ -48,6 +48,8 @@ function wounds(key: string): { off: number[]; parts: Set<string> } {
+   for (let k = 0; k < SIDES; k++) {
+     const a = (k / SIDES) * Math.PI * 2;
+     put(g, boss, a, skinAt(g, boss, a) + 0.05);
++    const [me, its] = [c.transform.get(g.player.id)!, c.transform.get(boss)!.pos];
++    me.yaw = me.prevYaw = Math.atan2(its.x - me.pos.x, its.z - me.pos.z); // (he looks at what he strikes: which way he looked before was the chance of the last side's blow, and with it how many of them met it)
+     blow = null;
+     for (let f = 0; f < 60 && !blow; f++) step(f === 1);
+     if (!blow) continue;
+diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
+index 5581c9de4..5018ff5d6 100644
+--- a/tests/bossSolid.test.ts
++++ b/tests/bossSolid.test.ts
+@@ -117,11 +117,13 @@ describe('every part of every horror is solid to the investigator', () => {
+         hush(g, boss);
+         const thrown = c.shove.has(g.player.id);
+         const pulled = !!moveDef(c.actor.get(boss)!)?.pull;
++        const held = (): boolean => !!g.player.held || !!moveDef(c.actor.get(g.player.id)!)?.motion; // (or flung out of them: he does nothing of his own here)
++        const wasHeld = held();
+         const was = { ...me(g).pos };
+         const throwsItself = !!moveDef(c.actor.get(boss)!)?.motion;
+         stepGame(g, emptyInput());
+         const went = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
+-        if (thrown || pulled || c.shove.has(g.player.id) || went >= 3) return;
++        if (thrown || pulled || wasHeld || held() || c.shove.has(g.player.id) || went >= 3) return; // (nor is it its parts that bring him where its hands want him, and set him down: systems/grapple.ts)
+         if (throwsItself || moveDef(c.actor.get(boss)!)?.motion) charged = Math.max(charged, went);
+         else most = Math.max(most, went);
+       });
+diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
+index e06affcaf..6dd72fe90 100644
+--- a/tests/bossSolidFair.test.ts
++++ b/tests/bossSolidFair.test.ts
+@@ -6,6 +6,7 @@
+ import { describe, expect, it } from 'vitest';
+ import type { Entity } from '../src/core/ecs';
+ import { emptyInput } from '../src/core/input';
++import { GRIPS } from '../src/data/grips';
+ import { SOLID } from '../src/data/solidTuning';
+ import { moveDef, startMove } from '../src/systems/actions';
+ import type { Game } from '../src/systems/components';
+@@ -13,13 +14,14 @@ import { joinCompanion } from '../src/systems/coop';
+ import { holdAsDrawn } from '../src/systems/drawnPose';
+ import { stepGame } from '../src/systems/game';
+ import { shapeOf } from '../src/systems/hurtParts';
+-import { fightDistance, isSolid, standOff } from '../src/systems/solid';
++import { fightDistance, isSolid, partsPush, standOff } from '../src/systems/solid';
+ import { solidParts, THIN } from '../src/systems/solidPose';
+ import { guardTo, strikeAt } from '../src/systems/stance';
+ import { asDrawn } from './asDrawn';
+ import { bossGame, calm, engage } from './bossHelpers';
+-import { place } from './helpers';
++import { place, press } from './helpers';
+ import { blowOf, trial } from './hintLab';
++import { caught, MAKERS } from './holdHelpers';
+ import { ahead, FIGHTS, freeze, hush, put, set, skinAt } from './solidMeasure';
+ 
+ const at = (key: string): ReturnType<typeof set> => {
+@@ -321,6 +323,52 @@ describe('it comes to whom it is after', () => {
+   });
+ });
+ 
++describe('a hold (docs/AFFLICTIONS.md §5)', () => {
++  const grabs = [...MAKERS].filter(([grab, { id, variant }]) => !GRIPS[grab].chained && FIGHTS.some((f) => f.id === id && f.variant === variant)).map(([grab]) => grab);
++
++  it('there are such grabs to ask', () => expect(grabs.length).toBeGreaterThan(20));
++
++  it.each(grabs)('%s: no part moves him in its hands, and whichever way he leaves them they let him by, throw him nowhere, and hold him by nothing', (grab) => {
++    for (const how of ['end', 'torn', 'killed', 'staggered'] as const) {
++      const s = caught(grab, asDrawn);
++      const { ecs, player } = s.g;
++      const [him, its] = [me(s.g), ecs.c.transform.get(s.by)!];
++      const from = { ...him.pos };
++      const body = ecs.c.body.get(s.by)!;
++      let most = 0;
++      const deepest = (): number => {
++        const at = partsPush(s.g, s.by, him.pos.x, him.pos.y, him.pos.z, 0.4, 1.8);
++        return at ? Math.hypot(at.x, at.z) : 0;
++      };
++      for (let t = 0; player.held; t++) {
++        if (t === 60 && how === 'killed') ecs.c.health.get(s.by)!.hp = 0;
++        if (t === 60 && how === 'staggered') startMove(ecs.c.actor.get(s.by)!, 'stagger');
++        Object.assign(from, him.pos);
++        stepGame(s.g, how === 'torn' && t > 20 && t % 6 === 0 ? press('light') : emptyInput());
++        expect(t).toBeLessThan(400);
++      }
++      const out = ecs.c.actor.get(s.me)!;
++      let clear = -1;
++      for (let t = 0; out.move !== null && t < 120; t++) {
++        Object.assign(from, him.pos);
++        stepGame(s.g, emptyInput());
++        most = Math.max(most, gone(him.pos, from));
++        if (deepest() > 0.02) clear = -1;
++        else if (clear < 0) clear = t;
++      }
++      const where = `${how}: `;
++      expect(most, `${where}metres he goes in a frame`).toBeLessThan(Math.max(0.24, SOLID.most + 0.12)); // (a throw and a push together)
++      expect(clear, `${where}he stands up clear of it`).toBeGreaterThanOrEqual(0);
++      Object.assign(from, him.pos);
++      const away = [him.pos.x - its.pos.x, him.pos.z - its.pos.z] as const;
++      let walked = 0;
++      for (; walked < 150 && gone(him.pos, from) < 2; walked++) stepGame(s.g, ahead(s.g, ...away));
++      expect(walked, `${where}frames to walk two metres off`).toBeLessThan(100);
++      expect(body.solid).toBe(true);
++    }
++  }, 120_000);
++});
++
+ describe('a guard held up against one of many parts', () => {
+   it("is held up to Father Dagon and not to the hand that sweeps out past him: the flood it drives breaks on it", () => {
+     const wake = blowOf('dagon_wake', 'father_dagon')!;
+diff --git a/tests/gripHands.test.ts b/tests/gripHands.test.ts
+index c257f3f08..83cc12e4c 100644
+--- a/tests/gripHands.test.ts
++++ b/tests/gripHands.test.ts
+@@ -2,21 +2,24 @@
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+ import { emptyInput } from '../src/core/input';
+ import { closesOn, GRIPS } from '../src/data/grips';
++import { ENTITIES } from '../src/data/registry';
+ import { parseModel } from '../src/render/models/modelFormat';
+ import { HAND, palmOf } from '../src/render/models/gripHand';
+ import { easeWrist, type Eased } from '../src/render/models/wristEase';
+ import type { Quat } from '../src/render/models/boneTurn';
++import { resolveCreature } from '../src/systems/creatures';
+ import { stepGame } from '../src/systems/game';
+-import { caught, drawn, handsOn, modelBytes, type Laid } from './holdHelpers';
++import { asDrawn } from './asDrawn';
++import { caught, drawn, handsOn, MAKERS, modelBytes, type Laid } from './holdHelpers';
+ 
+ const SETTLES = 14; // steps after it has caught him, or gone on to another grip, until its hands are where they stay
+ const mean = (x: readonly number[]): number => x.reduce((sum, v) => sum + v, 0) / x.length;
+ const degrees = (a: number): number => (a * 180) / Math.PI;
+ 
+-/** What each hand did from the moment it had settled: of the move, and by its name. */
+-function watch(grab: string): { tall: number; hands: Map<string, { laid: Laid[]; hops: number[]; turns: number[] }> } {
+-  const s = caught(grab);
+-  const d = drawn(s);
++/** What each hand did from the moment it had settled: of the move, and by its name. `lives`: as a great adversary is drawn, with its life laid over its clip. */
++function watch(grab: string, lives = false): { tall: number; hands: Map<string, { laid: Laid[]; hops: number[]; turns: number[] }> } {
++  const s = caught(grab, lives ? asDrawn : undefined);
++  const d = drawn(s, lives);
+   const hands = new Map<string, { laid: Laid[]; hops: number[]; turns: number[] }>();
+   const tall = Math.max(1.8, s.g.ecs.c.body.get(s.by)!.height);
+   let [move, since] = ['', 0];
+@@ -47,22 +50,36 @@ function watch(grab: string): { tall: number; hands: Map<string, { laid: Laid[];
+   return { tall, hands };
+ }
+ 
++/** Of each hand of `grab`: it lies on him, palm to him, its wrist does what a wrist can, and it goes on from picture to picture. */
++function lieWell(grab: string, lives: boolean): void {
++  const { tall, hands } = watch(grab, lives);
++  expect(hands.size).toBeGreaterThan(0);
++  for (const [name, { laid, hops, turns }] of hands) {
++    expect(mean(laid.map((h) => h.gap)), `${name}: metres off him`).toBeLessThan(0.025 * tall);
++    expect(Math.max(...laid.map((h) => h.gap)), `${name}: metres off him at the worst`).toBeLessThan(lives ? Math.min(0.11 * tall, 0.4 + 0.02 * tall) : 0.11 * tall);
++    const faces = laid.flatMap((h) => (h.off === null ? [] : [h.off]));
++    if (faces.length) expect(mean(faces), `${name}: degrees its palm looks past him`).toBeLessThan(22);
++    expect(Math.max(...laid.map((h) => h.bend)), `${name}: degrees its wrist is bent`).toBeLessThan(degrees(HAND.bends) + 0.5);
++    expect(Math.max(...hops), `${name}: metres its elbow goes in a picture`).toBeLessThan(0.14 * tall);
++    expect(Math.max(...turns), `${name}: degrees it turns in a picture`).toBeLessThan(48);
++  }
++}
++
+ describe('its hands over the whole of a hold', () => {
+   const grabs = Object.keys(GRIPS).filter((grab) => !GRIPS[grab].chained && GRIPS[grab].hands.some((_, i) => closesOn(GRIPS[grab], i)));
+   it.each(grabs)('%s: they lie on him, palm to him, within what a wrist does, and none of them jumps', (grab) => {
+-    const { tall, hands } = watch(grab);
+-    expect(hands.size).toBeGreaterThan(0);
+-    for (const [name, { laid, hops, turns }] of hands) {
+-      expect(mean(laid.map((h) => h.gap)), `${name}: metres off him`).toBeLessThan(0.025 * tall);
+-      expect(Math.max(...laid.map((h) => h.gap)), `${name}: metres off him at the worst`).toBeLessThan(0.11 * tall);
+-      const faces = laid.flatMap((h) => (h.off === null ? [] : [h.off]));
+-      if (faces.length) expect(mean(faces), `${name}: degrees its palm looks past him`).toBeLessThan(22);
+-      expect(Math.max(...laid.map((h) => h.bend)), `${name}: degrees its wrist is bent`).toBeLessThan(degrees(HAND.bends) + 0.5);
+-      expect(Math.max(...hops), `${name}: metres its elbow goes in a picture`).toBeLessThan(0.14 * tall);
+-      expect(Math.max(...turns), `${name}: degrees it turns in a picture`).toBeLessThan(48);
+-    }
++    lieWell(grab, false);
+   }, 60_000);
+ 
++  // (the life of docs/BOSS_MOTION.md moves a great adversary's arms on top of the clip its grip was made over: a tendril of the polyp's hung 0.64 m off him, a claw of Cthulhu's 1.9 m, 2027-01-02)
++  const great = grabs.filter((grab) => {
++    const { id, variant } = MAKERS.get(grab)!;
++    return !!(variant ? resolveCreature(id, variant) : ENTITIES.find((e) => e.id === id))?.bossScript;
++  });
++  it.each(great)('%s: and as it is drawn, with its life laid over its clip', (grab) => {
++    lieWell(grab, true);
++  }, 120_000);
++
+   const strands = grabs.filter((grab) => GRIPS[grab].arcs);
+   it.each(strands.flatMap((grab) => [1, 2, 3, 4, 5, 6].map((start) => [grab, start] as const)))('%s: no end of a strand twitches, whichever way the blow shakes him (%i)', (grab, start) => { // (2027-01-02: its last joint did nearly all of the reaching, and its end swung by 49 degrees on one run and by 10 on the next)
+     let seed = 1157 + 77 * start;
+diff --git a/tests/holdHelpers.ts b/tests/holdHelpers.ts
+index e109d0e43..5b876fa3c 100644
+--- a/tests/holdHelpers.ts
++++ b/tests/holdHelpers.ts
+@@ -5,6 +5,7 @@ import * as THREE from 'three';
+ import { emptyInput, type InputFrame } from '../src/core/input';
+ import { closesOn, GRIPS, limbOfHand } from '../src/data/grips';
+ import { ENTITIES } from '../src/data/registry';
++import type { EntityDef } from '../src/data/schema';
+ import { SIM } from '../src/data/tuning';
+ import { createActorViews } from '../src/render/actorViews';
+ import { aloftLift } from '../src/render/aloft';
+@@ -20,7 +21,9 @@ import { attacksOf, resolveCreature } from '../src/systems/creatures';
+ import { stepGame } from '../src/systems/game';
+ import type { HoldOut } from '../src/systems/grapple';
+ import { shownFrame } from '../src/systems/heldBlows';
++import { seaTimeOf } from '../src/systems/waterFall';
+ 
++import { picturesOf } from './asDrawn';
+ import { bossGame } from './bossHelpers';
+ 
+ export const VARIANTS = [undefined, 'eldritch', 'boss'] as const;
+@@ -37,6 +40,7 @@ for (const base of ENTITIES) {
+ export interface Held {
+   g: Game;
+   by: number;
++  def: EntityDef; // what `by` is
+   me: number;
+   hits: number[];
+   out: () => HoldOut | null;
+@@ -51,7 +55,8 @@ export function caught(grab: string, more: (g: Game) => void = () => {}): Held {
+   const h = health.get(me)!;
+   h.hp = h.max = 1e5;
+   Object.assign(brain.get(by)!, { state: 'engage', target: me, cooldown: 1e6, aware: 1 });
+-  const seen = ENTITIES.find((e) => e.id === id)!.hidden?.maxSanity;
++  const base = ENTITIES.find((e) => e.id === id)!;
++  const seen = base.hidden?.maxSanity;
+   if (seen !== undefined) g.mind.sanity = seen - 5;
+   const aa = actor.get(by)!;
+   const [bt, tr] = [transform.get(by)!, transform.get(me)!];
+@@ -66,7 +71,7 @@ export function caught(grab: string, more: (g: Game) => void = () => {}): Held {
+   g.events.on('LetGo', (e) => void (out = e.how));
+   for (let i = 0; i < 260 && !g.player.held; i++) stepGame(g, emptyInput());
+   if (!g.player.held) throw new Error(`${grab} does not take hold of him`);
+-  return { g, by, me, hits, out: () => out };
++  return { g, by, def: (variant && resolveCreature(id, variant)) || base, me, hits, out: () => out };
+ }
+ 
+ /** Steps on until he is out of it: `play` says what the hand does on each frame of the hold. */
+@@ -88,9 +93,12 @@ export function modelBytes(asset: string): ArrayBuffer | undefined {
+   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+ }
+ 
+-/** The two of a hold as they are drawn, a step of the game at a time: he posed and tied to it, its clip laid and its hands brought to him (actorViews.ts, models/modelViews.ts). */
+-export function drawn(s: Held) {
+-  const { g, by, me } = s;
++/**
++ * The two of a hold as they are drawn, a step of the game at a time: he posed and tied to it, its clip laid and its hands brought to him (actorViews.ts, models/modelViews.ts). `lives`:
++ * a great adversary with all that is laid over its clip (render/models/life), as the picture has it, and not its clip alone.
++ */
++export function drawn(s: Held, lives = false) {
++  const { g, by, def, me } = s;
+   const { transform, actor, body, brain } = g.ecs.c;
+   for (const id of g.ecs.c.model.keys()) if (id !== me) g.ecs.c.model.delete(id); // (its body is drawn here)
+   const asset = body.get(by)!.hurt!;
+@@ -104,12 +112,21 @@ export function drawn(s: Held) {
+     views.update(0, (time += 1 / SIM.hz));
+     const a = actor.get(by)!;
+     const [tr, hold] = [transform.get(by)!, g.player.held];
+-    const def = a.moves[a.move ?? ''];
++    const [who, grab] = [hold?.by === by ? meeting(me) : null, hold?.by === by ? hold.move : null];
++    if (lives) {
++      const { post } = body.get(by)!;
++      const at = { x: tr.pos.x, y: tr.pos.y + hoverOf(brain.get(by)) + aloftLift(a, 1), z: tr.pos.z };
++      const living = picturesOf(g).shown({ id: by, def, ...at, yaw: post ?? tr.yaw, facing: post === undefined ? undefined : tr.yaw, alpha: 1 }, seaTimeOf(g) + 1 / SIM.hz, () => {})!;
++      living.lay(at.x, at.y, at.z, scratch, mats);
++      layGrip(model, grips, grab, who, scratch, mats, body.get(by)!.height / model.height, 1 / SIM.hz);
++      return;
++    }
++    const move = a.moves[a.move ?? ''];
+     const clip = model.clips.get(a.move ?? '') ?? model.clips.get('idle')!;
+     const scale = body.get(by)!.height / model.height;
+-    sampleClip(clip, def ? clipFrame(clip, Math.min(def.frames, shownFrame(a, 1)), def.frames, def.hit?.window) : 0, pose);
++    sampleClip(clip, move ? clipFrame(clip, Math.min(move.frames, shownFrame(a, 1)), move.frames, move.hit?.window) : 0, pose);
+     boneMatrices(model, pose, { x: tr.pos.x, y: tr.pos.y + hoverOf(brain.get(by)) + aloftLift(a, 1), z: tr.pos.z, yaw: body.get(by)!.post ?? tr.yaw, scale }, scratch, mats, 0);
+-    layGrip(model, grips, hold?.by === by ? hold.move : null, hold?.by === by ? meeting(me) : null, scratch, mats, scale, 1 / SIM.hz);
++    layGrip(model, grips, grab, who, scratch, mats, scale, 1 / SIM.hz);
+   };
+   draw();
+   const figure = new Map(views.figures()).get(me)!;

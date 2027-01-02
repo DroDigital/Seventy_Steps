@@ -42,6 +42,7 @@ import { escaping, ward } from './escape';
 import { NERVE } from '../data/foeNerve';
 import { firstShare, heldBy, mayHold, seize, shareOf } from './grapple';
 import { awaitsIntroduction } from './npcIntroduction';
+import { strikeAt } from './stance';
 import { walled } from './walled';
 
 /** What a blow carries into resolution; melee hits and revolver shots both fit. */
@@ -186,6 +187,13 @@ export function capsuleGap2(g: Game, target: Entity, a: V3, b: V3, reach = 0): {
   return { gap2: segSegDist2(a, b, bottom, top), radius, edge: radius, damage: 1 };
 }
 
+/** Whether he faces the part of it that is nearest to him: a guard held up against the leg of a colossus he stands under holds, whichever way its middle lies over his head. */
+function facesPart(g: Game, attacker: Entity, target: Entity, { pos, yaw }: { pos: V3; yaw: number }): boolean {
+  if (!isPilot(g, target) || !g.ecs.c.body.get(attacker)) return false;
+  const part = strikeAt(g, attacker, pos, target, true);
+  return !!part && isFrontal(pos, yaw, { x: part.x, y: pos.y, z: part.z });
+}
+
 /**
  * Applies a blow from `attacker` to `target`: resolution, parry recoil, hitstop, events. `from` is
  * where it comes from, for the guard arc (a bolt or a pool; else the attacker, who may be gone).
@@ -208,7 +216,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const aa = actor.get(attacker);
   const ta = actor.get(target)!;
   const tt = transform.get(target)!;
-  const frontal = isFrontal(tt.pos, tt.yaw, from ?? transform.get(attacker)?.pos ?? tt.pos);
+  const frontal = isFrontal(tt.pos, tt.yaw, from ?? transform.get(attacker)?.pos ?? tt.pos) || (!from && facesPart(g, attacker, target, tt));
   const h = health.get(target)!;
   const fight = g.ecs.c.fight.get(target);
   const heavy = !blow.ranged && !!aa?.move?.startsWith('heavy');
@@ -245,7 +253,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
 const LANDS: ReadonlySet<HitOutcome> = new Set<HitOutcome>(['hit', 'stagger', 'riposte', 'interrupted', 'guardBreak']);
 
 const SHOVE_FRAMES = 12;
-const KNEE = 0.25; // metres over the ground the attacker stands on: no blow comes down lower
+const KNEE = COMBAT.knee;
 
 /** Pushes a body `metres` straight away from `from`, over a few frames (movement.ts moves it). */
 export function shove(g: Game, target: Entity, from: V3, metres: number): void {
@@ -270,7 +278,8 @@ export function aimAt(g: Game, target: Entity, feet: number, s: V3): V3 {
 /**
  * How near `t` a blow swung from `from` comes as its middle goes from `s0` to `s1`: the tip's own sweep, and for a long limb, a
  * thrust's whole line or a body struck only where its parts are (hurtParts.ts) the whole blade, from the hand out (a small body
- * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee.
+ * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee; so is one that passes over what of a horror lies before
+ * him on the ground (2027-01-01: its ropes, its tail and its hem hold his feet off it now, solid.ts, and he stood at them and struck the air over them).
  */
 export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1: V3): ReturnType<typeof capsuleGap2> {
   const tip = capsuleGap2(g, t, aimAt(g, t, from.y, s0), aimAt(g, t, from.y, s1), hit.radius);
@@ -278,7 +287,7 @@ export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1: 
   const hand = { x: from.x, y: s1.y, z: from.z };
   const swept = capsuleGap2(g, t, aimAt(g, t, from.y, hand), aimAt(g, t, from.y, s1), hit.radius);
   const best = swept.gap2 < tip.gap2 ? swept : tip;
-  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !liesLow(g, t)) return best;
+  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !(liesLow(g, t) || g.ecs.c.body.get(t)?.solid)) return best;
   const knee = from.y + KNEE;
   return capsuleGap2(g, t, { ...hand, y: knee }, { ...s1, y: knee }, hit.radius);
 }

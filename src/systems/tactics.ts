@@ -29,6 +29,7 @@ import { afarFits, chooseOwn, isAfar, keepsOff } from './foeChoice';
 import { mayReach, reaches, takesHold, withoutGrabs } from './grabTurns';
 import { hasLineOfSight } from '../world/colliders';
 import { isPilot, standingPilots } from './seats';
+import { fightDistance, hasMet } from './solid';
 
 export { chooseAttack } from './attackChoice';
 
@@ -201,7 +202,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   const tr = c.transform.get(id)!;
   const pos = tr.pos;
   const tp = c.transform.get(target)!.pos;
-  const d = distXZ(pos, tp);
+  const d = arena ? fightDistance(g, id, target) : distXZ(pos, tp); // (2026-12-31: a horror's parts are solid: from its skin, where they keep him further off than its circle)
   const h = c.health.get(id)!;
   const fleeing = h.hp < h.max * p.flee;
   if (evade(g, id, br)) return;
@@ -269,9 +270,10 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
     if (br.cooldown > hi && !fleeing && d <= p.range[1]) return void holdInside(arena, pos, m, br.speed); // held back longer than its own wait, it holds its ground: an opening to close in and punish
     const [near, far] = fleeing ? [Math.min(p.range[1], 5), p.range[1] + 1] : [Math.min(p.range[0], 4), p.range[1]];
     const cornered = rimGap(arena, pos) < BOSS.rim + 2;
-    if (d > far || dart) walk(m, pos, tp, br.speed);
-    else if (d < near && !cornered) walk(m, pos, tp, br.speed * 0.6, true);
-    else if (p.strafe > 0 || (d < near && cornered)) {
+    const close = distXZ(pos, tp) < near; // (by its middle: one that what it holds out before it keeps off already need not draw back from him as well, out of reach of its own blows, 2027-01-02)
+    if ((d > far || dart) && !hasMet(g, id)) walk(m, pos, tp, br.speed);
+    else if (close && !cornered) walk(m, pos, tp, br.speed * 0.6, true);
+    else if (p.strafe > 0 || (close && cornered)) {
       if (g.rng() < 0.01) br.strafe = br.strafe === 1 ? -1 : 1;
       circle(m, pos, tp, br.speed * Math.max(p.strafe, 0.5), br.strafe);
     }
