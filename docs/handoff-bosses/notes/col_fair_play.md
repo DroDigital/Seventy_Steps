@@ -50,3 +50,7 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - jbc: with the 2% cure runs >= 12 frames: 22 > 3 bosses (sprint), 15 > 2 (walk), longest 123 > 18.
 - dodge DONE both: 183 blows x 16 ways: mean ways out 15.0 > 15.0; one who stands at its skin is struck by 180 > 179 of 183: haunter_stoop, whisperer_stoop (#eldritch) now miss him (before hit), orne_thrust now hits. Checking stoops by distance.
 - FOUND (stoop.ts; x = struck, angles 0,.6,1.57,3.14 rad x gaps .3,1,2,4,7 m): HAUNTER's stoop xxxxx xxxxx xxxxx > .xxxx ..xxx .xxxx and WHISPERER#eldritch's > x.xxx ..xxx ..xxx: who hugs it is safe from its dive (before struck). Running all bosses' moving blows: stall.ss_e1/ss_check.jsonl
+- stall DONE: 57 moving blows x 20 places: struck 12.37 > 12.0; only the two stoops lose >= 3 in front (haunter, whisperer#eldritch); colossus/yig lose only from behind.
+  stoop TRACED (stooptr.ts TRA=haunter_stoop G=0.3): the lunge starts ~f40, hit window 47-57; it goes by over him at f43 (d 1.40>.04>2.29) before the window opens; before the circle bore him along at d 1.40. 
+- soak DONE: 45 real places x 40 s restless: never in a wall, off the floor, fallen. Fastest step on his feet: colossus .43 m, cthulhu .41 (boss idle), dagon .40, ghat .39 a frame -> compare before (so0.jsonl)
+- rollinc (no drawn model = ?models=off / loading): 1070 rolls 97 shut in, median 5, > 60: 5; ghatanothoa 251 walk, 221 roll, 215 walk, 77.

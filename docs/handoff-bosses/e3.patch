@@ -440,7 +440,7 @@ index ce3b7feb2..6245a5e24 100644
      idle: hangs(262, 440, 1),
      'idle@1': hangs(246, 460, 1.1),
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 97c32ae04..276e72319 100644
+index 97c32ae04..5e9cf7c02 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -60,6 +60,7 @@ export const FEET = {
@@ -464,7 +464,7 @@ index 97c32ae04..276e72319 100644
  } as const;
  
  /**
-@@ -212,33 +217,47 @@ export const SLIP = {
+@@ -212,33 +217,48 @@ export const SLIP = {
    carried: 14,
    far: 3.2, // metres it is carried
    strides: 8, // of its legs: further than this it cannot step, and springs
@@ -485,9 +485,11 @@ index 97c32ae04..276e72319 100644
 +  reach: [-0.3, 0.34] as const, // how far out it is in the air, the way it goes...
    ends: [-0.02, 0.2] as const, // ...and as it comes down
 -  high: [0.16, 0.13] as const, // of the leg: how high the lowest of it is carried over the ground
+-  flat: 4, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown)
 +  high: [0.13, 0.11] as const, // of the leg: how high the lowest of it is carried over the ground
 +  low: 0.35, // ...and how much of that is left for one who throws nothing of himself into it (`Motion.slips`)
-   flat: 4, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown)
++  treads: 0.35, // and how much less, of one that takes the whole of it in a stride
++  flat: [2.2, 4] as const, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown). The one behind is still on its toes as it is drawn after him
    tips: [38, -10] as const, // degrees its heel is up: the foot behind trails its toes, the one before it comes down heel first
    soon: 0.45, // of its swing: how long a foot takes from where it was left to that course
 -  staff: { soon: 0.07, trails: -0.1, high: 0.12, tips: 16 }, // a cane is no foot: it is caught up at once (seconds), and its tip trails after its hand (of the arm and the cane, and degrees)
@@ -527,7 +529,7 @@ index 97c32ae04..276e72319 100644
    },
  } as const;
  
-@@ -249,6 +268,9 @@ export const GAZE = {
+@@ -249,6 +269,9 @@ export const GAZE = {
    aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
    aimed: 0.3, // ...and has so much of that left
    thrown: [12 * DEG, 34 * DEG] as const, // so far over its quarry a blow has it look before that is a head thrown back (`MotionGaze.throws`), and from there on it is one wholly
@@ -883,7 +885,7 @@ index dd6e62af6..9a5601d49 100644
    const hips = rig.trunk.length || rig.hung ? 0.55 : 1;
    add(p.hips, ahead * hips, 0, -left * hips);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 501b14c52..13120fac3 100644
+index 501b14c52..1044515b4 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -30,7 +30,7 @@ import { lateness, sampleCurve } from './curve';
@@ -1055,6 +1057,15 @@ index 501b14c52..13120fac3 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
+@@ -585,7 +618,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       }
+       pose.strikes = !!now.clip && now.strikes;
+       if (serpent) {
+-        serpent.lay(pose, stand, gone, dt, { fresh, goes: !!now.gait, clip: now.clip, strike, soon: now.strikes ? soonOf(moments, now.frame) : Infinity, whole: now.whole, dying: now.dying });
++        serpent.lay(pose, stand, gone, dt, { fresh, slips: now.slip !== null, goes: !!now.gait, clip: now.clip, strike, soon: now.strikes ? soonOf(moments, now.frame) : Infinity, whole: now.whole, dying: now.dying });
+       }
+       if (beside) layBeside(beside, model, pose, clipStand, stand);
+       air?.lay(pose, clipStand, stand, airing);
 @@ -595,7 +628,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        const room = Math.min(onLegs?.(pose, clipStand, stand, alive) ?? Infinity, belly?.room ?? Infinity);
        legs?.lay(pose, clipStand, stand, dt, living, room, hurt.live ? hurt.knees : null, thrown);
@@ -1088,8 +1099,39 @@ index 525f00a50..b13dea9cc 100644
      },
    };
  }
+diff --git a/src/render/models/life/serpent.ts b/src/render/models/life/serpent.ts
+index e9d7113f4..f32e41499 100644
+--- a/src/render/models/life/serpent.ts
++++ b/src/render/models/life/serpent.ts
+@@ -32,6 +32,7 @@ export interface Crawling {
+   clip: ModelClip | null; // a move's clip
+   strike: number; // how near that is to what it strikes at, 0 to 1
+   soon: number; // seconds until it strikes (Infinity: it strikes no more)
++  slips: boolean; // he steps aside from a blow
+   whole: boolean; // an act has all of him
+   dying: boolean;
+ }
+@@ -101,6 +102,7 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
+   let taken = 1; // how much of that has been taken up
+   let [speed, stood] = [0, 1]; // metres a second he goes, evened; seconds since his walk last carried him
+   let hurry = 0;
++  let fled = 0;
+   let whips = 0;
+   let rise = 0;
+ 
+@@ -149,7 +151,9 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
+       hurry += ((move && now.soon < SERPENT.soon ? 1 : 0) - hurry) * near(0.1 * root, dt);
+       const { takes } = SERPENT.whips;
+       whips += ((whipped ? 1 : 0) - whips) * near(whipped ? takes[0] + (takes[1] - takes[0]) * smooth((now.soon - takes[2]) / takes[3]) : takes[1] * root, dt);
+-      [want.hurry, want.whips] = [Math.max(hurry, now.strike), Math.max(whips, whipped ? now.strike : 0)];
++      if (now.slips) fled = 1; // (out of its way he draws himself together at once: one who lies strung out is struck again)
++      else if (does === 'coil') fled = 0;
++      [want.hurry, want.whips] = [Math.max(hurry, now.strike, does === 'winds' ? fled : 0), Math.max(whips, whipped ? now.strike : 0)];
+       const along = dt > 0 ? Math.hypot(went.left, went.ahead) / dt : 0;
+       speed += (along - speed) * near(0.05, dt);
+       if (now.fresh) { // as his clip has it
 diff --git a/src/render/models/life/slip.ts b/src/render/models/life/slip.ts
-index 7f1a0c449..a5662af9a 100644
+index 7f1a0c449..904bd0673 100644
 --- a/src/render/models/life/slip.ts
 +++ b/src/render/models/life/slip.ts
 @@ -1,11 +1,17 @@
@@ -1142,9 +1184,14 @@ index 7f1a0c449..a5662af9a 100644
  };
  
  /** A line through the points of `keys` (a frame, and what it is there), level at each. */
-@@ -57,11 +69,33 @@ function along(keys: readonly (readonly [frame: number, value: number])[], f: nu
- /** How far up a foot is through its flight, 0 to 1: at once off the ground, level over it, and at once down. */
- const flight = (w: number): number => 1 - Math.abs(2 * w - 1) ** SLIP.flat;
+@@ -54,14 +66,36 @@ function along(keys: readonly (readonly [frame: number, value: number])[], f: nu
+   return x + (y - x) * smooth((f - a) / (b - a));
+ }
+ 
+-/** How far up a foot is through its flight, 0 to 1: at once off the ground, level over it, and at once down. */
+-const flight = (w: number): number => 1 - Math.abs(2 * w - 1) ** SLIP.flat;
++/** How far up a foot is through its flight, 0 to 1: at once off the ground, level over it, and at once down; or, the less `flat`, the more slowly. */
++const flight = (w: number, flat: number = SLIP.flat[1]): number => 1 - Math.abs(2 * w - 1) ** flat;
  
 -/** `frame`: how far into it the simulation has it (null: it is about none); `stood`: where each foot stands, metres to the left and ahead. */
 -export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pace: Pace, stood: (i: number) => readonly [number, number], dt: number, root: number): void {
@@ -1188,7 +1235,7 @@ index 7f1a0c449..a5662af9a 100644
 +    const behind = Math.min(0, whole * ridden(Math.min(frame, over), over) - s.gone); // (one that a wall stops is not drawn behind where it is for long)
 +    [lag[0], lag[1]] = [behind * way[0], behind * way[1]];
 +    let last: number = SLIP.gathers;
-+    const picks = SLIP.low + (1 - SLIP.low) * Math.min(1, much); // (one who will not be seen to leap hardly lifts his feet)
++    const picks = (SLIP.low + (1 - SLIP.low) * Math.min(1, much)) * (1 - SLIP.treads * s.steps); // (one who will not be seen to leap hardly lifts his feet, nor does one that only steps)
      rig.legs.forEach((leg, i) => {
        if (!leg.side) { // a cane
 -        const { soon, trails, high, tips } = SLIP.staff;
@@ -1226,7 +1273,7 @@ index 7f1a0c449..a5662af9a 100644
 +      const home = Math.min(SLIP.stretch * leg.length, of(SLIP.ends) * leg.length + whole * (1 - ridden(Math.min(frame, over), over))); // (from under the hip it goes with, to a place on the ground that it comes over)
 +      const off = out + (home - out) * come;
 +      [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0] + lag[0], off * way[1] + lag[1]];
-+      skim.high[i] = of(SLIP.high) * leg.length * flight(w) * picks;
++      skim.high[i] = of(SLIP.high) * leg.length * flight(w, of(SLIP.flat)) * picks;
 +      skim.tip[i] = picks * of(SLIP.tips) * DEG * Math.sin(Math.PI * Math.min(1, w * 1.15));
        [skim.through[i], skim.left[i]] = [w, ((1 - w) * (lands - lifts)) / 60];
      });
