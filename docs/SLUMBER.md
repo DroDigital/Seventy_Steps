@@ -40,6 +40,8 @@ of the walls and roof to reveal a dreamlike cosmos, ultimately leaving only the 
 - **The Cavern of Flame** is a cavern: a raw dome, dripstones, the flame a pillar eleven metres tall out of a stone kerb carved with sleepers, the two priests twelve metres high, seated on either side of the way on; four great censers; fire in the rifts of the floor.
 - **The terrace of the sleepers** (`landing_1`): three who lie on their biers, a king, a lady and a clerk, and a fourth bier, that is made and empty. It is the investigator's, and nothing says so.
 - **The bridge** is slabs of the stair's own stone that have come a hand's breadth apart.
+- **The keystones** look both ways: one face up at whoever comes down, one after them.
+- **The lens** draws back as the walls go (`systems/stairLens.ts`; up to three metres, slowly), so that whoever goes down grows small in the gulf; it comes in at once for a foe, for the priests and under a roof.
 - **The gate** stands between two oaks grown into one another, and the rift stands behind it with the city of the valley far below.
 
 ## One light
@@ -50,6 +52,10 @@ Asked on 2 January: "make sure all new generated assets integrate very well and 
   to the world's own uniforms.
 - In the gulf there is one light from a side, and it is the world's moonlight set anew (`render/gulf/light.ts`): the moon's at the head, the dust's overhead as the walls go, the wheel's from ahead, at last the rift's, warm. Steps, parapets, sculptures, foes and the investigator have it alike.
 - A sculpture's `lift` (`render/gulf/statuesPlan.ts`) brings its own texture to the tone of the stone it stands on; the texture is not painted over.
+- Its hue is drawn part of the way to the stair's stone (`render/gulf/statues.ts` `STONY`): its own lights and darks stay, its brown goes. A head of Hypnos let into a grey-blue vault had looked like flesh.
+- Near by, it wears the world's own grain and relief (`shaders/carved.ts` `grained`, the pictures of `rock` and `bark`, from seven metres on fading and gone at nineteen): a picture spread over a thing of ten metres has nothing in it for an eye at two, and smooth as clay it stood beside steps that one could strike a match on. What is pale of it is left alone: the fungi on the oaks are no bark.
+- The cavern's crag and the world's edge are of the same picture as the walls within (`render/gulf/stoneView.ts`). They had a veined one, and wherever a lamp lit it there was a pale web.
+- The sky beyond the rift keeps its own colours through the grade (`keepWhole`): it is the other side's evening, and the one thing out there that is not in the gulf's light.
 
 ## How it is built
 

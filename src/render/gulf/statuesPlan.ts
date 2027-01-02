@@ -139,7 +139,7 @@ export function statuesPlan(d: DungeonLayout, plan: GulfPlan, galleries: readonl
   galleries.forEach((g, hall) => {
     const top = GALLERY.spring + GALLERY.inner - GALLERY.rib.proud;
     for (const of of g.stones) if (of.kind === 'rib' && Math.abs(of.roll - Math.PI / 2) < 0.02) {
-      for (const side of [1, -1] as const) all.push({ id: 'hypnos_head', x: of.x, y: g.y + g.slope * (of.z - g.z) + top - 0.62, z: of.z, yaw: side > 0 ? Math.PI : 0, size: one(0.088), lift: 0.8, twin: [side, 0.17], moves: { as: 'stone', of, hall } });
+      for (const side of [1, -1] as const) all.push({ id: 'hypnos_head', x: of.x, y: g.y + g.slope * (of.z - g.z) + top - 0.06, z: of.z, yaw: side > 0 ? Math.PI : 0, size: one(0.088), lift: 0.8, twin: [side, of.size[2] / 2 - 0.06], moves: { as: 'stone', of, hall } });
     }
   });
   return all;

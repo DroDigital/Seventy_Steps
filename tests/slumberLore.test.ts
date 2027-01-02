@@ -4,6 +4,7 @@
  * the Gate of Deeper Slumber, which opens on the enchanted wood of groping oaks and phosphorescent fungi.
  */
 
+import { GULF } from '../src/data/gulf';
 import { describe, expect, it } from 'vitest';
 import { lookOf } from '../src/data/dungeonLooks';
 import { KITS } from '../src/data/kits';
@@ -78,8 +79,8 @@ describe('the Stairs of Slumber as the tale has them (round 122)', () => {
     expect(roomSetProps('slumber/threshold', room('threshold'), d.parts).filter((p) => p.set?.id === 'dream_sphinx')).toHaveLength(2);
     expect(lookOf('slumber', 'dreamdeep', 'dream')).toMatchObject({ frieze: 'none' });
     const wood = lookOf('slumber', 'dreamabyss', 'dream');
-    expect(wood.roof).toBe('roots');
-    expect(wood.items).toContain('roots');
     expect(wood.items).toContain('growth');
+    expect(wood.items, 'roots come down a wall, and there is none out there: the wood\'s own stand about the last flights (render/gulf/roots.ts)').not.toContain('roots');
+    expect(GULF.roots.of).toBeGreaterThan(10);
   });
 });

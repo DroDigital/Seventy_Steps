@@ -21,7 +21,7 @@ export function createVoid(group: THREE.Object3D, shared: GulfUniforms, plan: Gu
       uMoonWide: { value: new THREE.Vector2(moon.size / Math.hypot(mx, my, mz), 0) },
       uRift: { value: new THREE.Vector4(plan.gate.x, plan.gate.z - plan.gate.half - rift.beyond, plan.gate.level + 8, 0) },
       uRiftForm: { value: new THREE.Vector4(rift.wide, rift.down, rift.up, plan.gate.level) },
-      uRiftSky: { value: new THREE.Vector3(...rift.sky) }, uRiftLow: { value: new THREE.Vector3(...rift.low) }, uRiftHills: { value: new THREE.Vector3(...rift.hills) },
+      uRiftSky: { value: new THREE.Vector3(...rift.sky) }, uRiftHigh: { value: new THREE.Vector3(...rift.high) }, uRiftLow: { value: new THREE.Vector3(...rift.low) }, uRiftHills: { value: new THREE.Vector3(...rift.hills) },
     },
     vertexShader: VOID_VERT, fragmentShader: VOID_FRAG, side: THREE.BackSide, depthWrite: false,
   });

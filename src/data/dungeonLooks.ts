@@ -103,7 +103,7 @@ export const KIT_LOOKS: Readonly<Partial<Record<KitId, DungeonLook>>> = {
   dream: { pillar: 'lotus', frieze: 'none', roof: 'coffers', items: ['statue', 'stele', 'statue', 'stele'], tint: [1.04, 1, 0.92] },
   dreamflame: { pillar: 'stalagmite', frieze: 'none', roof: 'stalactites', items: ['stele', 'rubble'] },
   dreamdeep: { pillar: 'bearer', frieze: 'none', roof: 'groin', items: ['stele', 'rubble'] },
-  dreamabyss: { pillar: 'menhir', frieze: 'none', roof: 'roots', items: ['roots', 'growth', 'roots', 'growth'], grows: [0.27, 0.4, 0.47] }, // (its fungi only shine "dim")
+  dreamabyss: { pillar: 'menhir', frieze: 'none', roof: 'roots', items: ['growth', 'rubble', 'growth', 'rubble'], grows: [0.27, 0.4, 0.47] }, // (its fungi only shine "dim"; 2027-01-02: no roots down its walls, for it has none now)
 };
 
 const PLAIN: DungeonLook = { pillar: 'round', frieze: 'none', roof: 'ribs' };

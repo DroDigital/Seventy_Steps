@@ -10,7 +10,9 @@ import type { DungeonLayout } from '../../world/dungeonKit';
 import { CARVED_FRAG, CARVED_VERT } from '../shaders/carved';
 import { sculptGeometry, sculptOf, type SculptId } from '../wonders/sculpts';
 import { movedPoint } from '../motion';
-import { worldUniforms } from '../worldMaterial';
+import type { TextureKind } from '../textures';
+import { createTexture, worldUniforms } from '../worldMaterial';
+import { brightOf } from './grain';
 import type { Gallery } from './gallery';
 import type { GulfFrame, GulfUniforms } from './index';
 import type { GulfPlan } from './places';
@@ -20,7 +22,12 @@ const FAR = [6, 17] as const; // times its own height off at which the next draw
 const UNCUT = 1e6;
 /** The stair's stone at one lightness, and how far each of what is cut out of it is drawn to its colour: those that came of a browner stone than what they are let into looked like flesh beside it (2027-01-02). */
 const STONE_OF = [1.0, 0.97, 1.07] as const;
-const STONY: Partial<Record<SculptId, number>> = { hypnos_head: 0.72, stair_titan: 0.4, great_hand: 0.4, dreamer_king: 0.4, dreamer_lady: 0.4, dreamer_clerk: 0.4, lamp_sleeper: 0.25, lamp_bearer: 0.25, temple_front: 0.25 };
+const STONY: Partial<Record<SculptId, number>> = { hypnos_head: 0.72, stair_titan: 0.4, great_hand: 0.4, dreamer_king: 0.4, dreamer_lady: 0.4, dreamer_clerk: 0.4, lamp_sleeper: 0.5, lamp_bearer: 0.35, temple_front: 0.25, gate_oaks: 0.35 };
+
+/** What each is cut of, in the world's own picture of it, the metres of a tile (the steps' are two) and how deep its grain is; nothing: bronze, and a bed. */
+type Cut = readonly [kind: TextureKind, metres: number, deep: number];
+const OF_STONE: Cut = ['rock', 2, 0.02];
+const GRAIN: Partial<Record<SculptId, Cut | null>> = { gate_oaks: ['bark', 2.6, 0.014], sleep_censer: null, adrift_bed: null, adrift_fourposter: null, hypnos_head: ['rock', 1.2, 0.01], dreamer_king: ['rock', 1.2, 0.008], dreamer_lady: ['rock', 1.2, 0.008], dreamer_clerk: ['rock', 1.2, 0.008], lamp_bearer: ['rock', 1.2, 0.008], lamp_sleeper: ['rock', 1.2, 0.008] };
 
 interface Kind {
   id: SculptId;
@@ -81,8 +88,8 @@ export function createStatues(group: THREE.Object3D, shared: GulfUniforms, d: Du
     k.of.push({ s, level: -1 });
   }
 
-  const dressed = (skin: THREE.Texture, stony = 0): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-    uniforms: { ...worldUniforms, ...shared, uSkin: { value: skin }, uStony: { value: new THREE.Vector4(...STONE_OF, stony) }, uFade: { value: 58 }, uFireTone: { value: new THREE.Vector3(1, 0.5, 0.2) } },
+  const dressed = (skin: THREE.Texture, stony = 0, cut: Cut | null = null): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+    uniforms: { ...worldUniforms, ...shared, uSkin: { value: skin }, uGrain: { value: createTexture(cut?.[0] ?? 'rock', 1) }, uGrainOf: { value: new THREE.Vector4(1 / (cut?.[1] ?? 2), 1 / brightOf(cut?.[0] ?? 'rock'), cut ? 0.8 : 0, cut?.[2] ?? 0) }, uStony: { value: new THREE.Vector4(...STONE_OF, stony) }, uFade: { value: 58 }, uFireTone: { value: new THREE.Vector3(1, 0.5, 0.2) } },
     vertexShader: CARVED_VERT, fragmentShader: CARVED_FRAG,
   });
 
@@ -105,7 +112,7 @@ export function createStatues(group: THREE.Object3D, shared: GulfUniforms, d: Du
   function make(k: Kind): THREE.InstancedMesh[] | null {
     const sculpt = k.meshes ? null : sculptOf(k.id);
     if (!sculpt) return k.meshes;
-    const material = dressed(sculpt.skin, STONY[k.id] ?? 0);
+    const material = dressed(sculpt.skin, STONY[k.id] ?? 0, GRAIN[k.id] === undefined ? OF_STONE : GRAIN[k.id]);
     material.name = `carved:${k.id}`;
     k.meshes = sculpt.lods.slice(0, k.id.startsWith('adrift_') ? 2 : 3).map((l) => { // (a bed's posts are thin: the third of them has lost them)
       const geo = sculptGeometry(l);

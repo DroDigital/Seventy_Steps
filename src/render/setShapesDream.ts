@@ -52,7 +52,7 @@ export const bier = (p: Prop): Piece[] => [{ mat: 'stone', geo: step(p, 0.1) }];
 
 /** The bed that is made: a plain block as the newest of the others has, a pillow of stone with the dint of no head in it, and the sheet turned down. */
 export function bier_empty(p: Prop): Piece[] {
-  const c = scaleRgb(stone(p), 1.18), pale = scaleRgb(c, 1.3);
+  const c = scaleRgb([0.5, 0.485, 0.53], 1.18), pale = scaleRgb(c, 1.22); // (the grey of the three beside it)
   const [x, z] = [p.w * 0.95, p.d * 0.88];
   const pillow = tint(new THREE.SphereGeometry(1, 18, 10).scale(0.25, 0.1, z * 0.82).translate(-x + 0.33, p.h + 0.05, 0), pale);
   const sheet = new THREE.BoxGeometry(x * 1.5, 0.05, z * 2 + 0.05, 24, 1, 12);

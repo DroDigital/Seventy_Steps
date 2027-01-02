@@ -5,12 +5,13 @@ import { STONE_FRAG, STONE_VERT } from '../shaders/gulf';
 import { createTexture } from '../worldMaterial';
 import { cragGeometry } from './crag';
 import { edgeGeometry } from './edge';
+import { brightOf } from './grain';
 import type { GulfFrame, GulfUniforms } from './index';
 import type { GulfPlan } from './places';
 
 export function createStoneView(group: THREE.Object3D, shared: GulfUniforms, plan: GulfPlan): { update(f: GulfFrame): void } {
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...shared, uRock: { value: createTexture('crag', 3) }, uFade: { value: 150 } },
+    uniforms: { ...shared, uRock: { value: createTexture('rock', 1) }, uRockBy: { value: 1 / brightOf('rock') }, uFade: { value: 150 } },
     vertexShader: STONE_VERT, fragmentShader: STONE_FRAG,
   });
   const making = [cragGeometry(plan), edgeGeometry(plan)];

@@ -66,6 +66,7 @@ uniform vec2 uWheelTurn; // how far round it has come, and how much of it is see
 uniform vec4 uRift; // where it stands: x, z, the height of its middle, and how far it has opened (0..1)
 uniform vec4 uRiftForm; // how wide it is when whole, how far it goes down and up; and the floor of the gate
 uniform vec3 uRiftSky;
+uniform vec3 uRiftHigh;
 uniform vec3 uRiftLow;
 uniform vec3 uRiftHills;
 varying vec3 vDir;
@@ -164,8 +165,16 @@ vec3 rift(vec3 dir, vec3 c) {
   if (taper <= 0.0) d = max(d, 0.4);
   // what is beyond it is as far off as anything can be: it goes with the way one looks, and not with where one stands
   float h = dir.y + 0.13;
-  vec3 beyond = mix(uRiftLow, uRiftSky, smoothstep(0.0, 0.34, h));
-  beyond += 0.05 * (billows(vec3(dir.xy * vec2(7.0, 22.0), uTime * 0.01)) - 0.5) * step(0.0, h);
+  vec3 beyond = mix(uRiftLow, uRiftSky, smoothstep(0.0, 0.3, h));
+  beyond = mix(beyond, uRiftHigh, smoothstep(0.22, 0.95, h)); // (near the gate one looks up into it, and it was one flat grey)
+  // high cloud, drawn out by the wind there and lit from under by what has just set
+  vec2 lay = dir.xz / (max(dir.y, 0.0) + 0.24) * vec2(0.62, 1.5) + vec2(uTime * 0.0035, 0.0);
+  lay += vec2(0.7, 1.1) * (vec2(billows(vec3(lay * 1.3, 5.0)), billows(vec3(lay * 1.3, 9.0))) - 0.5);
+  float comb = billows(vec3(lay * vec2(2.1, 5.2), 2.0)), bank = billows(vec3(lay * 1.9, 14.0));
+  float veil = smoothstep(0.42, 0.74, 0.58 * bank + 0.5 * comb) * smoothstep(0.02, 0.16, h);
+  vec3 lit = mix(uRiftLow * vec3(1.0, 0.86, 0.72), uRiftSky * 1.12, smoothstep(0.08, 0.8, h));
+  beyond = mix(beyond, lit * (0.74 + 0.5 * comb), veil * 0.66);
+  beyond += starsOf(dir, 40.0, 0.965, 0.13) * 0.9 * smoothstep(0.35, 0.8, h) * (1.0 - veil);
   float a = dir.x / max(-dir.z, 0.05);
   float peak = 0.15 * exp(-pow((a - 0.035) * 9.0, 2.0)) + 0.05 * exp(-pow((a + 0.14) * 10.0, 2.0)) + 0.016 * gNoise(vec3(a * 40.0, 0.0, 3.0));
   float hill = smoothstep(0.002, -0.002, h - peak) * step(0.0, h);
@@ -179,7 +188,7 @@ vec3 rift(vec3 dir, vec3 c) {
   float shine = exp(-max(d, 0.0) * mix(1.1, 0.26, open)) * taper;
   vec3 pale = mix(uRiftLow, uRiftSky, 0.5);
   c += pale * shine * (0.05 + 0.2 * strength) * smoothstep(0.0, 0.03, open);
-  return mix(c, beyond * (0.35 + 0.62 * strength), within * smoothstep(0.0, 0.02, taper) * (0.25 + 0.75 * strength));
+  return mix(c, keepWhole(vec3(0.0), beyond * (0.35 + 0.62 * strength), 0.0), within * smoothstep(0.0, 0.02, taper) * (0.25 + 0.75 * strength)); // (another sky than this one: it keeps its own colours)
 }
 void main() {
   vec3 dir = normalize(vDir);
@@ -372,7 +381,8 @@ void main() {
 `;
 
 export const STONE_FRAG = /* glsl */ `
-uniform sampler2D uRock;
+uniform sampler2D uRock; // the same that the walls are of, within (it was a veined one: where a lamp lit it, a pale web)
+uniform float uRockBy; // one over how bright it is
 uniform float uTime;
 uniform float uShare; // of the descent
 uniform float uFade; // metres by which the emptiness has taken most of it
@@ -398,8 +408,9 @@ void main() {
   }
   vec3 n = normalize(vN), w = pow(abs(n), vec3(4.0));
   w /= w.x + w.y + w.z;
-  vec3 rock = texture2D(uRock, vAt.zy * 0.21).rgb * w.x + texture2D(uRock, vAt.xz * 0.21).rgb * w.y + texture2D(uRock, vAt.xy * 0.21).rgb * w.z;
-  float grain = dot(rock, vec3(0.34)) * 1.9;
+  vec3 rock = texture2D(uRock, vAt.zy * 0.37).rgb * w.x + texture2D(uRock, vAt.xz * 0.37).rgb * w.y + texture2D(uRock, vAt.xy * 0.37).rgb * w.z;
+  vec3 broad = texture2D(uRock, vAt.zy * 0.047 + 0.31).rgb * w.x + texture2D(uRock, vAt.xz * 0.047 + 0.31).rgb * w.y + texture2D(uRock, vAt.xy * 0.047 + 0.31).rgb * w.z; // (and again eight times as broad, so that it is not seen to repeat)
+  float grain = dot(rock, vec3(0.34)) * uRockBy * (0.4 + 0.6 * dot(broad, vec3(0.34)) * uRockBy) * 0.67;
   vec3 skin = vHue * grain;
   vec3 cold = skin * (there * 1.5 * (0.7 + 0.3 * n.y) + uLightColor * max(dot(n, uLightDir), 0.0));
   vec3 lit = skin * vLit.rgb;

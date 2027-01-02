@@ -180,6 +180,7 @@ export function stairPiers(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: 
   const seed = r.index * 37 + 5;
   const holds = SLUMBER.holds[r.def.id] ?? PIER.down;
   if (r.def.kind === 'hall') courses(l, r, foot(0), seed, holds === 'titan' || holds === 'hands');
+  else if (!flight) for (const s of [-1, 1]) rubble(l, s * r.half * 0.55, r.level - 0.9, DUNGEON.deck / 2 - 0.25, r.half * 0.3, 1.5, seed + s); // (the bridge: nothing holds it, and it is no broader than its slabs)
   else {
     const down = typeof holds === 'number' ? holds : 0;
     const before = d.rooms[r.index - 1]; // (each flight brings the pier at its own foot; what is at its head is the one before's, or the rock)

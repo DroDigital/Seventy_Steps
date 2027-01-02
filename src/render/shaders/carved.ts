@@ -16,11 +16,15 @@ varying vec2 vUv;
 varying float vAo;
 varying vec4 vFire;
 varying vec4 vMore;
+varying vec3 vOwn; // the point in metres of its own, and the way it faces there: the stone's grain goes with it when it turns
+varying vec3 vFace;
 ${WONDER_VERT_GLSL}
 void main() {
   vec4 at = instanceMatrix * vec4(position, 1.0);
   vN = mat3(instanceMatrix) * (normal / max(vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz)), 1e-6));
   vUv = uv;
+  vOwn = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+  vFace = normal;
   vAo = aAo;
   vFire = aFire;
   vMore = aMore;
@@ -32,6 +36,8 @@ void main() {
 export const CARVED_FRAG = /* glsl */ `
 uniform sampler2D uSkin;
 uniform vec4 uStony; // the stone it is cut of, and how far its own colours are drawn to that (its light and dark stay)
+uniform sampler2D uGrain; // what it is cut of, in the world's own picture of it (its height in the alpha), for the eye that is near
+uniform vec4 uGrainOf; // one over the metres a tile of it is laid over, one over how bright it is, how much of it is seen, and how deep it is cut, in metres
 uniform float uFade;
 uniform vec3 uFireTone;
 uniform float uTime;
@@ -40,7 +46,23 @@ varying vec2 vUv;
 varying float vAo;
 varying vec4 vFire;
 varying vec4 vMore;
+varying vec3 vOwn;
+varying vec3 vFace;
 ${WONDER_FRAG_GLSL}${VOID}
+// Tripo's picture of a thing of ten metres has nothing in it for an eye at two: there it has the grain of the stone it is cut of, the same that the steps have, and the light catches in it
+vec3 grained(vec3 skin, inout vec3 N, float d) {
+  float near = uGrainOf.z * (1.0 - smoothstep(7.0, 19.0, d)) * (1.0 - 0.85 * smoothstep(0.34, 0.5, dot(skin, vec3(0.3, 0.59, 0.11)))); // (not on what is pale of it: the fungi on the oaks are no bark)
+  vec3 w = pow(abs(normalize(vFace)), vec3(4.0));
+  w /= w.x + w.y + w.z;
+  vec3 p = vOwn * uGrainOf.x;
+  vec4 g = texture2D(uGrain, p.zy) * w.x + texture2D(uGrain, p.xz) * w.y + texture2D(uGrain, p.xy) * w.z;
+  vec3 sx = dFdx(vWorld), sy = dFdy(vWorld), rx = cross(sy, N), ry = cross(N, sx);
+  float det = dot(sx, rx);
+  vec3 slope = sign(det) * (dFdx(g.a) * rx + dFdy(g.a) * ry) * uGrainOf.w;
+  if (near <= 0.0) return skin;
+  N = normalize(mix(N, normalize(abs(det) * N - slope), near * step(1e-9, abs(det))));
+  return skin * mix(1.0, clamp(dot(g.rgb, vec3(0.3, 0.59, 0.11)) * uGrainOf.y, 0.4, 1.7), near);
+}
 void main() {
   if (vWorld.z > vMore.w) discard;
   vec3 to = vWorld - cameraPosition;
@@ -50,6 +72,7 @@ void main() {
   vec3 dir = to / d, N = normalize(vN), there = voidAt(dir);
   vec3 skin = texture2D(uSkin, vUv).rgb * abs(vMore.x);
   float out_ = vMore.x < 0.0 || vMore.z > 0.0 ? 1.0 : 0.0;
+  skin = grained(skin, N, d);
   skin = mix(skin, uStony.rgb * dot(skin, vec3(0.3, 0.59, 0.11)), uStony.a);
   skin *= 0.3 + 0.7 * vAo;
   vec3 own = vec3(0.0);

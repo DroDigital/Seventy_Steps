@@ -26,7 +26,7 @@ export const GALLERY = {
   under: 0.9, // how far its walls go down beside the steps
   course: 0.58, // how high a stone is, and a stone is as long as the stair takes to fall by that: the courses lie level, and the vault goes down in rings
   ring: 15, // stones from one side of the vault to the other
-  rib: { every: 5, proud: 0.3, long: 0.62 }, // a rib of dressed stone each so many rings, standing out from the wall
+  rib: { every: 5, proud: 0.3 }, // a rib of dressed stone each so many rings, standing out from the wall
   /** Metres before one comes to it (or, below nothing, after one has gone by) that a stone goes: of the vault, of the top and the foot of the wall, and of a rib; and by how much that varies from stone to stone. */
   goes: { vault: 9, top: 5, foot: -7, rib: -5, own: 9 },
   takes: [7, 15] as const, // metres of the way over which it goes
