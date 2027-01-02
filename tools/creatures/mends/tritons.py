@@ -107,7 +107,7 @@ def _hip(p):
     took = fish[_nearest(turn[fish], over[fish], turn[man], -over[man] - UNDER)]
     across, up = turn[man] * SCALES[0] / (2.0 * np.pi), over[man] / SCALES[1]
     one, two = np.floor(across + up), np.floor(across - up)  # (the two ways the net of his scales runs)
-    off = 2.0 * np.hypot((across + up - one - 0.5) ** 2, (across - up - two - 0.5) ** 2) ** 0.5  # (0 in the middle of a scale, 1 at its edge, its corners round)
+    off = 2.0 * np.hypot((across + up - one - 0.5) ** 2, (across - up - two - 0.5) ** 2) ** 0.5  # (0 in the middle of a scale, 1 at its edge; round corners)
     member = np.unique((one - two) * 1000.0 + np.mod(one + two, 2 * SCALES[0]), return_inverse=True)[1]
     many, lot = np.bincount(member), np.random.default_rng(7)
     high, flank = np.bincount(member, over[man]) / many, np.bincount(member, np.sin(turn[man]) ** 2) / many

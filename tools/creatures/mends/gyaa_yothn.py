@@ -35,7 +35,7 @@ def _points(x, down, z):
 
 def _gyaa(p):
     """“great floundering white things, with black fur on their backs” (The Mound): the black came on the neck alone. The same pelt, its own, runs on down the
-    spine and over the rump, and ends in the points of its locks. And it goes on “wide pads” (its sheet): where the horn and the cleft of a hoof came on them the
+    spine and over the rump, and ends in the points of its locks. And it goes on “wide pads” (its sheet): where a hoof's horn and cleft came on them the
     white of its legs is grown over, greyed toward the ground."""
     x, y, z = (p.at[0][..., k] * 1.65 for k in range(3))  # (metres on the creature)
     white = ramp(0.45, 0.55, np.maximum(p.L, gaussian_filter(p.L, 12.0)))  # (what is not its own black already, and no speck of that left out)

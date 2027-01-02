@@ -56,7 +56,7 @@ export const EYE_LIGHTS: Readonly<Record<string, EyeLight | null>> = {
   black_man: null, // "no trace of expression on his small, regular features" (The Dreams in the Witch House; 2026-12-05)
   ...(__DEMO__ ? {} : {
     gug: { kind: 'burn', rgb: [1, 0.47, 0.52], size: 0.06, power: 1.15, reach: 58 }, // "two pink eyes shone, and the head of the awakened gug sentry, large as a barrel, wobbled into view" (The Dream-Quest of Unknown Kadath)
-    ghast: { kind: 'burn', rgb: [1, 0.46, 0.14], size: 0.022, reach: 52 }, // "there glowed in the gloom ... two yellowish-red eyes" (the same)
+    ghast: { kind: 'burn', rgb: [1, 0.46, 0.14], size: 0.015, power: 1.1, reach: 52 }, // "there glowed in the gloom ... two yellowish-red eyes" (the same)
     zoog: { kind: 'burn', rgb: [1, 0.72, 0.3], size: 0.014, reach: 52, lidless: true }, // "one sees their weird eyes long before one can discern their small, slippery brown outlines" (the same)
     cat_from_saturn: { kind: 'shine', rgb: [0.72, 0.9, 0.42], size: 0.014, own: 0 }, // (a cat's, and no more: the tale gives them no light)
     cats_of_ulthar: { kind: 'shine', rgb: [0.8, 0.88, 0.4], size: 0.011, own: 0 },

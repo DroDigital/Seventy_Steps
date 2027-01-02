@@ -7,7 +7,7 @@ from __future__ import annotations
 from wear_retouch import ramp
 
 GOLD = (220, 178, 98)  # whitish gold: deeper than it is to be seen, for a lantern takes the yellow out of what is bright
-BRIM = 0.763, 0.0100, 0.010, 0.10  # the tiara sits on the head aslant, the body one high: its edge behind, how much higher it is before, from where to how far on
+BRIM = 0.763, 0.0100, 0.010, 0.10  # the tiara sits on the head aslant, the body one high: its edge behind, how much higher before, from where to how far on
 
 
 def _dagon_priest(p):
