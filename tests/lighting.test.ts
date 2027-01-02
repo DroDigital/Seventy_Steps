@@ -6,6 +6,7 @@ import { LANTERN, LIGHT } from '../src/data/tuning';
 import { buildAssembly } from '../src/render/assemblies';
 import { buildFigure } from '../src/render/figures';
 import { lightNight, placeLantern } from '../src/render/lantern';
+import { WORLD_FRAG } from '../src/render/shaders/world';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { createGame } from '../src/systems/game';
 
@@ -72,10 +73,11 @@ describe("the investigator's lantern", () => {
     expect(f.flame!.getWorldPosition(new THREE.Vector3()).distanceTo(box.getCenter(new THREE.Vector3()).applyMatrix4(flame[0].matrixWorld))).toBeLessThan(1e-6);
     const face = f.head.children.find((o): o is THREE.Mesh => o instanceof THREE.Mesh)!;
     expect(most(colours(face).map(lum))).toBeGreaterThan(0.5); // a pale face...
-    expect(u.uSelfMax.value).toBe(LANTERN.selfMax); // ...lit to at most this in its brightest channel (shaders/world.ts), times its texture...
+    expect(WORLD_FRAG).toContain(`#define uSelfMax ${LANTERN.selfMax.toFixed(3)} `); // ...lit to at most this in its brightest channel (shaders/world.ts), times its texture...
     const brightestFace = LANTERN.selfMax * most(texels(face));
     const dimmestFlame = least(colours(flame[0]).map(lum)) * (0.4 * least(texels(flame[0])) + 0.6); // ...while the flame shines through its own
     expect(brightestFace).toBeLessThan(dimmestFlame * 0.95);
-    expect(u.uLanternSelf.value).toBeLessThan(1); // and the investigator takes less of the lantern than other characters do
+    expect(WORLD_FRAG).toContain(`#define uLanternSelf ${LANTERN.self.toFixed(3)} `);
+    expect(LANTERN.self).toBeLessThan(1); // and the investigator takes less of the lantern than other characters do
   });
 });

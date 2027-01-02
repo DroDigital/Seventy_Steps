@@ -5,7 +5,7 @@ import type { StoryTable } from '..';
 export const ES_WARES: StoryTable = {
   oil: {
     "Flask of lamp oil": "Frasco de aceite de lámpara",
-    "In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands.": "En un frasco de botica, tapado con un trapo. Lanzado ({throw}), estalla y arde donde cae.",
+    "In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands, and it burns whoever stands in it, you as well.": "En un frasco de botica, tapado con un trapo. Lanzado ({throw}), estalla y arde donde cae, y quema a quien se quede en él, también a ti.",
   },
   copper: {
     "Blue crystals": "Cristales azules",
@@ -42,6 +42,26 @@ export const ES_WARES: StoryTable = {
   dothur: {
     "Dark red oil": "Aceite rojo oscuro",
     "In a jar of a glass no one blows any more, sealed with the head of a king whose name has worn away. {oil} chooses what goes in the lantern, {pour} pours it in.": "En una vasija de un vidrio que ya nadie sopla, sellada con la cabeza de un rey cuyo nombre se ha borrado. {oil} elige lo que irá en el farol, {pour} lo vierte.",
+  },
+  leech: {
+    "Leech Oil": "Aceite de sanguijuela",
+    "An oil that leeches were steeped in. Rubbed along a blade ({coat}), it keeps what the blade opens from closing, and in the end it pours. {nextCoat} chooses among the oils.": "Un aceite en el que se maceraron sanguijuelas. Untado en una hoja ({coat}), impide que se cierre lo que la hoja abre, y al final mana. {nextCoat} elige entre los aceites.",
+  },
+  aconite: {
+    "Oil of Aconite": "Aceite de acónito",
+    "Wolfsbane root in oil; a drop of it numbs the tongue. On a blade ({coat}) it is slow and sure, in whatever has blood for it to work in. {nextCoat} chooses among the oils.": "Raíz de matalobos en aceite; una gota adormece la lengua. En una hoja ({coat}) es lento y seguro, en todo lo que tenga sangre donde obrar. {nextCoat} elige entre los aceites.",
+  },
+  phosphorus: {
+    "Phosphorus Oil": "Aceite de fósforo",
+    "It shines in the dark, and takes fire where it is rubbed. A blade wet with it ({coat}) sets what it strikes alight. {nextCoat} chooses among the oils.": "Brilla en la oscuridad y prende allí donde se frota. Una hoja mojada en él ({coat}) prende fuego a lo que golpea. {nextCoat} elige entre los aceites.",
+  },
+  rime: {
+    "Rime Oil": "Aceite de escarcha",
+    "The brine of a cooling engine, thickened, out of a house in New York whose lodger has no more need of it. A blade wet with it ({coat}) chills to the bone: what freezes is slow, and takes every blow the worse. {nextCoat} chooses among the oils.": "La salmuera de una máquina de frío, espesada, de una casa de Nueva York cuyo inquilino ya no la necesita. Una hoja mojada en ella ({coat}) hiela hasta el hueso: lo que se congela es lento, y cada golpe le duele más. {nextCoat} elige entre los aceites.",
+  },
+  moontree: {
+    "Moon-Tree Oil": "Aceite del árbol lunar",
+    "Pressed from the haunted tree whose sap the zoogs ferment. A blade wet with it ({coat}) turns the mind of what it strikes, which stands reeling, open to you. {nextCoat} chooses among the oils.": "Prensado del árbol embrujado cuya savia fermentan los zoogs. Una hoja mojada en él ({coat}) trastorna la mente de lo que golpea, que se tambalea, expuesto ante ti. {nextCoat} elige entre los aceites.",
   },
   rounds: {
     "Box of cartridges": "Caja de cartuchos",
