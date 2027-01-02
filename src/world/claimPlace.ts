@@ -12,9 +12,11 @@ import type { Collider, CollisionWorld } from './colliders';
 import { raycast } from './colliders';
 import { chunkContent } from './chunks';
 import { standingAbout } from './errandSpots';
+import { houseHalf } from './houseAddons';
 import { inlandWater } from './inlandWater';
 import { worldLayout } from './placements';
 import { poiSitesOf } from './poiSites';
+import type { Prop } from './props';
 import { chunkOf, realmAt } from './worldMap';
 
 /** Over which shoulder, and how many metres behind him. `free`: the share of the sky about the point that is open to it. */
@@ -60,13 +62,27 @@ const along = (from: V3, aside: number, up: number, far: number): V3 => {
   return { x: from.x + Math.sin(yaw) * flat, y: from.y + Math.sin(up * DEG) * far, z: from.z + Math.cos(yaw) * flat };
 };
 
-/** The crowns of the trees within sight of a place, and what else is drawn and has no solid. */
+/**
+ * What is drawn over a house's solid, which ends under its ridge (render/houseShape.ts): the roof, as steep as its kind is ever built, and the chimneys at its gables, each reckoned far
+ * broader than it is. A light that hangs a hand's breadth over a chimney comes out of that chimney, and what is in the sky over a town is in nobody's house (seen so on the campus, 2027-01-02).
+ */
+function roofOf(p: Prop): Collider[] {
+  if (p.kind !== 'house' || p.style === 'stone') return []; // (a stone one is flat, and its solid is as high as it is)
+  const [wide, deep] = houseHalf(p);
+  const eaves = p.y + 0.4 + (p.style === 'hovel' ? Math.min(p.h, 3.4) : p.style === 'brick' ? p.h + 1.5 : p.h);
+  const ridge = eaves + deep * (p.style === 'brick' ? 1.15 : p.style === 'hovel' ? 0.6 : 0.95) * 1.23;
+  const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
+  const stack = (along: number): Collider => ({ kind: 'cylinder', x: p.x + along * c - deep * 0.2 * s, z: p.z - along * s - deep * 0.2 * c, radius: 1.6, y0: p.y, y1: ridge + 1.9 });
+  return [{ kind: 'obox', x: p.x, z: p.z, hx: wide, hz: deep * 0.3, yaw: p.yaw, y0: p.y, y1: ridge - 0.3 }, stack(wide * 0.7), stack(-wide * 0.7)];
+}
+
+/** The crowns of the trees within sight of a place, the roofs, and what else is drawn and has no solid. */
 function crownsAbout(him: XZ): readonly Collider[] {
   const mid = { x: him.x + Math.sin(CLAIM.bearing) * CROWNS * 0.5, z: him.z + Math.cos(CLAIM.bearing) * CROWNS * 0.5 };
   const reach = CROWNS * 0.5 + 9;
-  const props = [];
+  const props: Prop[] = [];
   for (let cx = chunkOf(mid.x - reach); cx <= chunkOf(mid.x + reach); cx++) for (let cz = chunkOf(mid.z - reach); cz <= chunkOf(mid.z + reach); cz++) props.push(...chunkContent(cx, cz).props);
-  return standingAbout(props, mid, reach);
+  return [...standingAbout(props, mid, reach), ...props.filter((p) => Math.hypot(p.x - mid.x, p.z - mid.z) < reach + Math.hypot(p.w, p.d)).flatMap(roofOf)];
 }
 
 /** The crowns about him as solids of their own, made when they are first asked for: most places fail on a wall before that. */

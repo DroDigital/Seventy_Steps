@@ -54,6 +54,15 @@ describe('the place for the lens under the thing in the night sky', () => {
     expect(open / spots.length, `of ${spots.length} places on its roads`).toBeGreaterThan(0.25);
   });
 
+  it('it is not chosen where a chimney stands right under the point, as if the thing came out of it', { timeout: 60_000 }, () => {
+    const at = (x: number, z: number): boolean => {
+      goTo(g, x, z);
+      return opens(claimPlace(g.world, { x, z }));
+    };
+    expect(at(258.6, 203.2), 'the lane on the campus: a gable and its chimney, three degrees under it (photographed 2027-01-02)').toBe(false);
+    expect(at(-72.1, 214), 'the street in Arkham, where it hangs free over the roofs').toBe(true);
+  });
+
   it('it comes nowhere near a court, a gate or a place with a light of its own', () => {
     for (const a of worldLayout().arenas.filter((x) => x.house && WAKING_REALMS.includes(x.region))) {
       const { gate, front } = a.house!;
