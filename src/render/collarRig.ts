@@ -8,35 +8,69 @@
 import * as THREE from 'three';
 import type { CreatureModel, ModelLod } from './models/modelFormat';
 
-/** The file's part (tools/player/body/build.py `PIECES`): the coat above the belt. */
-const COAT = 1;
+/** The file's parts (tools/player/body/build.py `PIECES`): his head with his neck, and the coat above the belt. */
+const HEAD = 0, COAT = 1;
 export const COLLAR = {
   seam: [1.53, 1.625], // metres up him as he is bound: it gives nothing below the first of these, and goes with his neck from the second up
   front: [0.015, 0.075], // metres before his neck's middle: all of it gives behind the first, and nothing before the second
+  round: [0.095, 0.12], // metres out from his neck's line: all of it gives within the first, and nothing beyond the second, where his shoulders rise as high and the strap lies on them
   bowed: 0.25, // the share it has of his neck's lean forward
+} as const;
+/** His neck within it: what stands there leans with the collar, and the turn of his head begins above, or the wide of his throat would come round through the cloth as he looks aside. */
+export const NECK = {
+  turns: [1.63, 1.69], // metres up him: below the first his neck does not turn with his head, from the second up all of it does
+  round: [0.08, 0.125], // metres out from its line: his neck and his throat, and the edge of his jaw with his beard, which goes with his head
 } as const;
 export const COLLAR_BONE = 'collar';
 
 interface Carried { bones: Uint16Array; weights: Uint8Array; places: Float32Array }
 
-/** How much of a point of the coat goes with the collar's bone, 0 to 1. */
+const { smoothstep } = THREE.MathUtils;
+/** How much of a point goes with the collar's bone, 0 to 1: of the coat's points, of all they are; of his head's, of what goes with his head. */
 function gives(level: ModelLod, v: number): number {
+  const [x, y, z] = level.pos.subarray(3 * v, 3 * v + 3), out = Math.hypot(x, z);
+  if (level.part[v] === HEAD) return (1 - smoothstep(y, ...NECK.turns)) * (1 - smoothstep(out, ...NECK.round));
   if (level.part[v] !== COAT) return 0;
-  const { smoothstep } = THREE.MathUtils;
-  return smoothstep(level.pos[3 * v + 1], ...COLLAR.seam) * (1 - smoothstep(level.pos[3 * v + 2], ...COLLAR.front));
+  return smoothstep(y, ...COLLAR.seam) * (1 - smoothstep(z, ...COLLAR.front)) * (1 - smoothstep(out, ...COLLAR.round));
+}
+
+/** Hands `share` of what a point has of his head's bone to the bone `index`. */
+function fromHead(to: Carried, at: number, share: number, index: number, head: number): void {
+  let [own, free] = [-1, -1];
+  for (let k = at; k < at + 4; k++) {
+    if (to.bones[k] === head && to.weights[k]) own = k;
+    else if (!to.weights[k]) free = k;
+  }
+  if (own < 0) return;
+  const gone = Math.min(share, to.weights[own]);
+  if (gone === to.weights[own]) to.bones[own] = index;
+  else if (free >= 0) {
+    to.weights[own] -= gone;
+    to.bones[free] = index;
+    to.weights[free] = gone;
+  }
 }
 
 const kept = new WeakMap<CreatureModel, Carried[]>();
-/** The points of each level as `carried` has them, the collar's given their share of the bone `index`. */
-export function collared(model: CreatureModel, carried: readonly Carried[], index: number): Carried[] {
+/** The points of each level as `carried` has them, the collar's and his neck's given their share of the bone `index`. `head`: his head's bone. */
+export function collared(model: CreatureModel, carried: readonly Carried[], index: number, head: number): Carried[] {
   const old = kept.get(model);
   if (old) return old;
   const made = carried.map((w, l) => {
     const level = model.lods[l], to: Carried = { places: w.places, bones: w.bones.slice(), weights: w.weights.slice() };
     for (let v = 0; v < level.verts; v++) {
-      const share = Math.round(255 * gives(level, v));
-      if (!share) continue;
       const at = 4 * v;
+      let of = 255;
+      if (level.part[v] === HEAD) {
+        of = 0;
+        for (let k = at; k < at + 4; k++) if (to.bones[k] === head) of += to.weights[k];
+      }
+      const share = Math.round(of * gives(level, v));
+      if (!share) continue;
+      if (level.part[v] === HEAD) {
+        fromHead(to, at, share, index, head);
+        continue;
+      }
       let least = at; // (a point has four bones at most: the least of them makes room)
       for (let k = at + 1; k < at + 4; k++) if (to.weights[k] < to.weights[least]) least = k;
       to.weights[least] = 0;

@@ -227,7 +227,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   material.uniforms.uGaze = { value: gaze };
   material.addEventListener('dispose', () => page.dispose());
 
-  const carried = collared(model, sleevesOf(model).lods, file.length + sleeveNames().length); // (the collar's bone comes after his sleeves')
+  const carried = collared(model, sleevesOf(model).lods, file.length + sleeveNames().length, place('head')); // (the collar's bone comes after his sleeves')
   const levels = new THREE.LOD();
   const meshes = model.lods.map((level, i) => {
     const mesh = new THREE.Mesh(geometry(level, f.hip, carried[i], looseOf(model, level)), material);
