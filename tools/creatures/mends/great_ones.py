@@ -11,6 +11,7 @@ from scipy import ndimage
 from wear_retouch import lab, ramp
 
 GOLD = (150, 120, 74)  # her girdle's, and the sash's
+DUSK = (112, 101, 121)  # what the cloth goes to at its hem: a violet at nightfall, with more grey in it than it seems to want (the moon adds blue, and a clear one came out lilac)
 THICK = 0.0245  # how high the roll is at the most, where the cloth runs out over it without a crease
 STEP = 3  # degrees
 MIDDLE = -0.0020, 0.0212  # what the gown hangs about (x, z), the body one high
@@ -77,7 +78,7 @@ def _great_one(p):
     was = p.L.copy()
     p.evened(CLOTH[1], 0.75, cloth, wide=0.05, most=1.9).dye(CLOTH[0], 0.6, cloth * ramp(1.05, 1.35, p.L / np.maximum(was, 1e-3)))
     down = ramp(0.50, 0.02, q[..., 1]) * ramp(0.158, 0.146, np.abs(q[..., 0])) * (1.0 - border)
-    p.dye((112, 100, 136), 0.80, down).light(0.90, down)
+    p.dye(DUSK, 0.85, down).light(0.68, down)
     p.evened(0.52, 0.50, border, wide=0.03, most=1.5).dye(GOLD, 0.85, border)
     skin = _bare(p)
     p.evened(PALE, 0.55, skin, wide=0.02, most=1.5).dye(STONE, 0.55, skin)
@@ -92,7 +93,7 @@ def _great_mantle(p):
     bearing = np.degrees(np.arctan2(q[..., 0], q[..., 2])) % 360.0
     p.evened(0.82, 0.8, ramp(229.0, 235.0, bearing) * ramp(258.0, 252.0, bearing) * ramp(0.40, 0.55, q[..., 1]), wide=0.016, most=1.8)
     down = ramp(0.45, 0.04, q[..., 1])
-    p.dye((112, 100, 136), 0.80, down).light(0.85, down)
+    p.dye(DUSK, 0.85, down).light(0.64, down)
 
 
 def _great_sash(p):
