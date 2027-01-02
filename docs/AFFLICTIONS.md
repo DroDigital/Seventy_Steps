@@ -137,7 +137,7 @@ tomb-dust poison; torches, lanterns, lightning and lava burn; ice, rime, the dee
 paws and falling bodies carry nothing: they only hurt. A pool or a cloud loads a little at every tick, so to walk through is nothing and to stand in it is not.
 
 **The horrors** (2027-01-02, the author: "make sure all bosses can inflict status effects (by fitting attacks) as well as be affected by them, with lore accurate resistances and weaknesses to some, all, or none"). Every one of
-them has three blows or more that carry something, by what the blow is in its tale, and none is beyond all five itself; `tests/afflictions.test.ts` holds both. What only crushes, flings or falls stays plain hurt. The number behind an
+them has three blows or more that carry something (the Voice in the Tomb, which has two, by both), by what the blow is in its tale, and none is beyond all five itself; `tests/afflictions.test.ts` holds both. What only crushes, flings or falls stays plain hurt. The number behind an
 effect is how many of its blows carry it, of all it has.
 
 | | Its blows bring | of | Frail | Hardy | Immune |
@@ -151,6 +151,7 @@ effect is how many of its blows carry it, of all it has.
 | Brown Jenkin | bleeding 6 | 7 | poison, fire | delirium | — |
 | The Black Man | delirium 3 | 7 | — | bleeding, poison | fire, delirium |
 | The Thing in Curwen's Pits | bleeding 2, delirium 1 | 3 | fire | poison, bleeding | — |
+| The Voice in the Tomb | poison 1, delirium 1 | 2 | — | poison, delirium | bleeding |
 | Joseph Curwen | fire 3, delirium 2, poison 1 | 13 | fire | delirium, cold | poison |
 | Simon Orne | bleeding 4, fire 3, poison 1 | 10 | bleeding | poison, delirium | — |
 | Edward Hutchinson | fire 3, bleeding 1 | 9 | fire | cold, delirium, poison | — |
