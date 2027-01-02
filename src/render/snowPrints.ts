@@ -29,6 +29,7 @@ import type { Particles } from './particles';
 import { ROLLING } from './rolling';
 import { snowAbout } from './snow';
 import { crustAt, lumps, snowField } from './snowField';
+import { layTrails } from './snowTrail';
 import { leavesNone } from './traceless';
 
 const smooth = (a: number, b: number, x: number): number => {
@@ -313,6 +314,7 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
       const F = SNOW.fill, w = g.overworld.weather;
       const blowing = w.kind === 'gale' ? F.gale : w.kind === 'storm' ? F.storm : w.kind === 'rain' ? F.rain : F.calm;
       if (snowy) {
+        layTrails(me.x, me.z, dt); // (the ways that were trodden before he came)
         motes = Math.min(26, motes + dt * 40);
         const c = g.ecs.c;
         const drawn = new Set<Entity>();
