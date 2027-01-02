@@ -19,12 +19,13 @@ import { isStranger } from '../data/strangers';
 import type { InputFrame } from '../core/input';
 import { distXZ } from '../core/geom';
 import type { Place } from '../data/arena';
-import { SANITY, WORLD } from '../data/tuning';
+import { WORLD } from '../data/tuning';
 import { resetAim, resetBoom } from './camera';
 import { fogToPass, passFog } from './fogGates';
 import { worldLayout, type GatePlace, type SignPlace } from '../world/placements';
 import { yawOfDir } from '../world/worldMap';
 import { engagedFights } from './bossFight';
+import { restMends } from './bothRoads';
 import { isAway } from './careKept';
 import { isAbsent, type Game } from './components';
 import { resetFoes, restore } from './death';
@@ -122,7 +123,7 @@ export function rest(g: Game, id: string): boolean {
   g.player.laudanum = laudanumMax(g);
   g.player.reagent = g.player.reagentMax;
   loadRounds(g); // the cylinder filled from the spare rounds
-  setSanity(g, SANITY.max);
+  setSanity(g, Math.max(g.mind.sanity, restMends(g)));
   ow.sign = id;
   g.player.checkpoint = { ...s.rest };
   resetFoes(g);

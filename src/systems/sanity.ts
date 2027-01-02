@@ -18,6 +18,7 @@ import type { Tier } from '../data/schema';
 import { LAUDANUM, SANITY, SIM, UPGRADES } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
+import { horrifies, lampMends, restMends } from './bothRoads';
 import { BANDS, isAbsent, isSheltered, type Band, type Game, type Mind, type Toll } from './components';
 import { parted } from './endings';
 import { mindTakes } from './lanternLight';
@@ -78,11 +79,11 @@ export function setSanity(g: Pick<Game, 'mind' | 'events'>, value: number): void
 }
 
 /** Takes sanity; each level of the Resolve upgrade lessens every loss. A loss of SANITY.jolt or more at once is announced. Nothing is taken in a cutscene or while the investigator is sheltered (a dialogue, a trade, a sign's rest, or the peace of an arrival: round 88). */
-export function loseSanity(g: Pick<Game, 'mind' | 'events' | 'cutscene' | 'sheltered' | 'player' | 'coop'>, amount: number): void {
+export function loseSanity(g: Pick<Game, 'mind' | 'events' | 'cutscene' | 'sheltered' | 'player' | 'coop' | 'overworld'>, amount: number): void {
   if (amount <= 0 || g.cutscene || isSheltered(g)) return;
   const resist = g.mind.upgrades.resolve * (UPGRADES.resolve.resist ?? 0);
   const before = g.mind.sanity;
-  setSanity(g, before - amount * (1 - resist) * mindTakes(g));
+  setSanity(g, before - amount * (1 - resist) * mindTakes(g) * horrifies(g));
   const lost = before - g.mind.sanity;
   if (lost >= SANITY.jolt) g.events.emit('SanityLost', { amount: lost, sanity: g.mind.sanity });
 }
@@ -176,7 +177,7 @@ export function mendRate(g: Game): number {
   if (g.mind.sanity >= SANITY.max || g.ecs.c.actor.get(g.player.id)?.move === 'death' || g.overworld?.claiming?.stage === 'scene' || fighting(g)) return 0;
   const lit = Math.min(1, Math.max(0, g.lit?.(g.ecs.c.transform.get(g.player.id)!.pos) ?? 0));
   const dark = darkRate(g.mind);
-  return (dark + (Math.max(dark, SANITY.mend.lit) - dark) * lit) * boon(g, 'mend');
+  return (dark + (Math.max(dark, SANITY.mend.lit) - dark) * lit * lampMends(g)) * boon(g, 'mend');
 }
 
 /** Unmoored, the body wears away as well (round 23): a little of full health a second, never to death, and none while a shot of Reagent holds the body, nor while the investigator is sheltered. */
@@ -240,6 +241,6 @@ export function registerSanity(g: Game): void {
   });
   g.events.on('Respawned', () => {
     g.player.laudanum = laudanumMax(g);
-    setSanity(g, SANITY.max);
+    setSanity(g, restMends(g)); // (and no further for whoever carries it alone: 2027-01-02)
   });
 }

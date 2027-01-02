@@ -39,6 +39,7 @@ export interface AttackDef {
   pool?: { radius: number; life: number; tick: number; power: number }; // lingering: frames, frames per tick, damage per tick = power × stats.damage
   push?: number; // metres a blow shoves its victim, guarded or not
   unblockable?: boolean;
+  fire?: boolean; // 2027-01-02: it burns whom it touches, as whatever is drawn as flame does (`marks.look`): to whom fire does more asks for it (systems/bothRoads.ts)
   thrust?: boolean; // 2026-12-04: a point at the end of a blade, the line from the hand to it wounding too (HitDef's `thrust`)
   sanity?: number; // sanity damage = sanity × stats.sanityDamage, over the active frames
   effect?: EffectKind;

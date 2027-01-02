@@ -45,6 +45,13 @@ export const BY_HAND = {
   hurt: 0.9, // of his whole health, once he has said his name at a sign, until a horror falls
 } as const;
 
+/** How the two things in the table below go that have a course in time (`mends`, `steady`), and where a dose begins to do less (`dose`). */
+export const WOUNDS = {
+  rate: 0.008, // of his whole health, a second: what has taken half of it is a minute in closing
+  fight: 8, // seconds nothing has hunted him before the next blow is the first of a fight again
+  half: 0.5, // of his whole health: a dose taken above it was not needed
+} as const;
+
 /** How an answer is taken (docs/OUTSIDENESS.md 5.1 and 6.3): every one is held alike until the Secret Name; from then on the one that is his comes easily, and the others do not. And the light moves to his by itself. */
 export const LEAN = {
   hold: 0.5, // seconds any answer is held

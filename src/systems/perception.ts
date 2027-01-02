@@ -15,6 +15,7 @@ import type { ArchetypeParams } from '../data/schema';
 import { AI } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
+import { heardFarther } from './bothRoads';
 import { isAbsent, type Game } from './components';
 import { keepScale } from './keepsakes';
 import { companyHeard } from './company';
@@ -65,7 +66,7 @@ export function noiseOf(g: Game): number {
   if (def?.shot && a.frame >= def.shot.frame && a.frame < def.shot.frame + 3) r = Math.max(r, AI.noise.shot);
   r = Math.max(r, stirHeard(g)); // (what is in his sleeve has pushed something over, or knocked: limbs.ts)
   r = Math.max(r, companyHeard(g)); // (a dog is beside itself with joy at him: company.ts)
-  return r * quietOf(g); // lost in rain and in a gale (round 26)
+  return r * heardFarther(g) * quietOf(g); // lost in rain and in a gale (round 26)
 }
 
 /** Whether `self` hears a sound from `at` that carries `radius` metres (a wall between halves it). */

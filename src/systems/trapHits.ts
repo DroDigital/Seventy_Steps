@@ -25,6 +25,7 @@ const struck = new WeakMap<Game, Map<Entity, number>>();
 export interface TrapStrikeOptions {
   foesOnly?: boolean;
   lingering?: boolean;
+  fire?: boolean; // it burns
   poise?: number;
 }
 
@@ -99,6 +100,7 @@ export function trapStrike(g: Game, at: V3, inside: (p: V3, radius: number) => b
       damage: dmg, poise: opts?.poise ?? 40, guard: 0, hitstop: opts?.lingering ? 0 : 5,
       parryable: false, interrupts: false, unblockable: true, enemyScale: 1,
       ...(opts?.lingering && { lingering: true }),
+      ...(opts?.fire && { fire: true }),
       ...(foe && { credit: g.player.id }),
     };
     if (strike(g, source, id, blow, at) === 'dodged') continue; // (a roll's i-frames: no grace earned, and a dart flies on through)

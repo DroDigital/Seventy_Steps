@@ -16,8 +16,8 @@ export const DEEP_MOVES = {
     yeb_veil: own('darkness', { windup: 30, follow: 'yeb_grope', range: [1.163, 2.249], by: 'plates' }, 'It puts out the light and gropes for you in the dark. Roll as the light dies.'),
     yeb_grope: link('tentacle_burst', { windup: 18, arc: [90, -90], reach: 1.861, radius: 0.388, power: 0.9, by: 'lashL' }),
     yeb_flames: own('conflagration', { windup: 40, marks: { spokes: 5, count: 10, delay: 32 }, by: 'supports' }, 'Fire runs out of it along five lines. Stand in the dark between them.'),
-    yeb_bog: own('pool', { windup: 28, pool: { radius: 2.4, life: 240, power: 0.35 }, range: [2, 5.429], by: 'lashR' }, 'The ground under you turns to burning bog. Get out of it.'),
-    yeb_embers: own('mortar', { bolts: { count: 6, spread: 100, at: [0, 3.42, 0.79] }, by: 'cleft', from: 'lip' }, 'Six embers thrown high and wide. Walk straight back while they are in the air.'),
+    yeb_bog: own('pool', { fire: true, windup: 28, pool: { radius: 2.4, life: 240, power: 0.35 }, range: [2, 5.429], by: 'lashR' }, 'The ground under you turns to burning bog. Get out of it.'),
+    yeb_embers: own('mortar', { fire: true, bolts: { count: 6, spread: 100, at: [0, 3.42, 0.79] }, by: 'cleft', from: 'lip' }, 'Six embers thrown high and wide. Walk straight back while they are in the air.'),
   },
   yig: {
     yig_fangs: own('bite', { windup: 20, reach: 1.4, lunge: 1, by: 'head' }, 'The Father of Serpents bites quick and far. Guard it, or stand off.'),

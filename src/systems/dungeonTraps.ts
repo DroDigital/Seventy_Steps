@@ -141,7 +141,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
     case 'flames': {
       const stop = raycast(g.world, p.from!, p.to!, (col) => col !== l.collider && !col.fall);
       const end = stop < 1 ? lerpV3(p.from!, p.to!, stop) : p.to!;
-      trapStrike(g, p.from!, (q, body) => nearSegment(q, p.from!, end, TRAP.flames.width / 2 + body * 0.5), TRAP.flames.damage);
+      trapStrike(g, p.from!, (q, body) => nearSegment(q, p.from!, end, TRAP.flames.width / 2 + body * 0.5), TRAP.flames.damage, { fire: true });
       break;
     }
     case 'crusher':

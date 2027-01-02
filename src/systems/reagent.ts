@@ -8,6 +8,7 @@
 import { t } from '../core/i18n';
 import { MEASURE, REAGENT, SIM } from '../data/tuning';
 import { moveDef } from './actions';
+import { doseHelps } from './bothRoads';
 import type { Game } from './components';
 import { doseShare } from './measure';
 
@@ -20,7 +21,7 @@ export function reagentSystem(g: Game): void {
   g.player.reagent--; // spent as it takes: a dose cut short by a blow before its item frame is kept
   const h = g.ecs.c.health.get(id)!;
   const share = doseShare(g);
-  const amount = Math.min(h.max - h.hp, Math.round(h.max * REAGENT.heal * share));
+  const amount = Math.min(h.max - h.hp, Math.round(h.max * REAGENT.heal * share * doseHelps(g, h.hp, h.max)));
   h.hp += amount;
   g.player.mended = Math.round(REAGENT.mend * SIM.hz); // and holds: lingering hurts do no harm for a while (combat.ts)
   g.events.emit('Healed', { entity: id, amount });

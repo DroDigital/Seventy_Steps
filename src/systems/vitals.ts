@@ -2,11 +2,13 @@
 
 import { STANCE } from '../data/bossStance';
 import { COMBAT, SANITY } from '../data/tuning';
+import { roadsInBody } from './bothRoads';
 import type { Game } from './components';
 import { keepScale } from './keepsakes';
 import { breathOf } from './lanternLight';
 import { tickStamina, windedAfter } from './stamina';
 import { breathShare, spentShare } from './measure';
+import { fighting } from './sanity';
 import { asSeat, pilotOf } from './seats';
 
 export function vitalsSystem(g: Game, dt: number): void {
@@ -24,5 +26,6 @@ export function vitalsSystem(g: Game, dt: number): void {
     if (po.broken && g.ecs.c.actor.get(id)?.move !== 'parried') po.broken = false; // the opening has passed untaken
     if (po.grace) po.grace--;
   }
+  roadsInBody(g, () => !fighting(g), dt); // (wounds that close by themselves, and the first blow of the next fight: 2027-01-02)
   for (const h of health.values()) if (h.immortal && ++h.calm >= COMBAT.dummyReset) h.hp = h.max;
 }

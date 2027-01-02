@@ -10,6 +10,7 @@ import { isSalt, SALT_CARRY } from '../data/salts';
 import { GUN, REAGENT } from '../data/tuning';
 import { WARES, type WareId } from '../data/wares';
 import { giveStones } from './arms';
+import { askedOf } from './bothRoads';
 import { leadHeld, roundsMost, roundsRoom, silverHeld } from './gun';
 import type { Game } from './components';
 import { keepScale, oilCarry } from './keepsakes';
@@ -49,10 +50,10 @@ export function carried(g: Game, id: WareId): { have: number; most: number; unit
 /** How many carried units one purchase of `id` adds: of a box of cartridges, as many of its `GUN.box` rounds as there is room for. */
 export const grantOf = (g: Pick<Game, 'player' | 'overworld'>, id: WareId): number => (id === 'rounds' || id === 'silver' ? Math.min(GUN.box, roundsRoom(g, id === 'silver')) : 1);
 
-/** What a merchant asks for a ware: its price, less what a keepsake takes off it (data/keepsakes.ts `prices`); of a box of cartridges, only for the rounds that can be carried. */
+/** What a merchant asks for a ware: its price, less what a keepsake takes off it (data/keepsakes.ts `prices`), and more of some and less of others (bothRoads.ts); of a box of cartridges, only for the rounds that can be carried. */
 export function priceOf(g: Pick<Game, 'player' | 'overworld'>, id: WareId): number {
   const part = id === 'rounds' || id === 'silver' ? (grantOf(g, id) || GUN.box) / GUN.box : 1;
-  return Math.round(WARES[id].price * part * keepScale(g, 'prices'));
+  return Math.round(WARES[id].price * part * keepScale(g, 'prices') * askedOf(g));
 }
 
 export const canBuy = (g: Game, id: WareId): boolean => !!g.overworld && g.player.echoes >= priceOf(g, id) && stockLeft(g, id) !== 0 && hasRoom(g, id);

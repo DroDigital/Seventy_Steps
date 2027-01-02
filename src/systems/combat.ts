@@ -17,6 +17,7 @@ import { BOSS, COMBAT, IMPACT, KEEN, STAMINA } from '../data/tuning';
 import { inWindow, moveDef, startMove } from './actions';
 import { isAbsent, type Actor, type Game, type Health, type HitOutcome, type Poise, type Stamina } from './components';
 import { edge } from './arms';
+import { fromBehind, standsFirm, weighs } from './bothRoads';
 import { countBlow } from './bossAnswers';
 import { recovering, wearStance, type Bearing } from './bossStance';
 import { foeDamage } from './cycles';
@@ -47,6 +48,7 @@ export interface Blow {
   interrupts: boolean; // breaks a foe's wind-up (the revolver)
   unblockable?: boolean; // a grab, or a pool: no guard stops it
   lingering?: boolean; // a pool's or the void's tick: it hurts, but it is no blow on the mind, and it takes no opening
+  fire?: boolean; // it burns (a trap's jet, burning oil): a creature's own blow says so for itself (data/attacks.ts `fire`)
   light?: boolean; // the lantern's light, petrol burning in it (lantern.ts): what it falls on smoulders, and is not drawn as struck (render/searFx.ts)
   critical?: boolean; // a precise heavy attack into an unguarded back earns the riposte bonus
   keen?: boolean; // a critical strike, by chance: its weight is in `damage` and `poise` already (keen.ts)
@@ -194,10 +196,11 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const defender: Defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(fight && { riposte: BOSS.riposte, stance: { heavy, recovery: recovering(ta) } }) };
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
-    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge, blow.ranged) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * (foe ? 1 : baredWeight(g, target)) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
+    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge, blow.ranged) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * (foe ? 1 : baredWeight(g, target)) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1) * weighs(g, attacker, target, blow)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
   if (isPilot(g, target) && foe) {
     felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
     felt.guard *= asSeat(g, target, () => spentShare(g));
+    if (!blow.lingering) felt.poise = standsFirm(g, target, felt.poise);
   }
   if (fight && g.frame - (fight.interruptedAt ?? -Infinity) < BOSS.rearm) felt.interrupts = false; // a horror's wind-up broken is not broken again at once
   const { outcome, damage } = resolveHit(defender, felt, frontal);
@@ -271,7 +274,7 @@ export function meleeSystem(g: Game): void {
       const best = bladeGap(g, t, tr.pos, hit, s0, s1);
       if (best.gap2 > (hit.radius + best.radius) ** 2 || walled(g, id, t, s1.y)) continue; // (a wall stops the blow: it is tried again next frame, from where the swinger then stands)
       a.hits.add(t);
-      const crit = backstab(g, id, t);
+      const crit = backstab(g, id, t) && fromBehind(g, id);
       const sharp = asSeat(g, id, () => edge(g, id));
       const keen = keenBlow(g, id, t); // a critical strike, by the weapon's own chance
       const outcome = strike(g, id, t, { ...hit, damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) });

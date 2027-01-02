@@ -38,7 +38,7 @@ export function hazardSystem(g: Game): void {
     const at = transform.get(id)!.pos;
     for (const t of live(g, hostiles(g, h.faction, false, false))) {
       if (!onGround(g, t, at, h.radius, 1.5)) continue; // (where its parts stand over the pool, for a body that has them: hurtParts.ts)
-      strike(g, h.owner, t, { damage: h.damage * flameWeight(g, h, t), enemyScale: h.enemyScale, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, move: h.move }, at);
+      strike(g, h.owner, t, { damage: h.damage * flameWeight(g, h, t), enemyScale: h.enemyScale, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, move: h.move, ...(h.fire && { fire: true }) }, at);
     }
   }
 }

@@ -24,10 +24,10 @@ export const MIDDLE_MOVES = {
     orne_riposte: own('combo', { windup: 26, arc: [40, -40], follow: 'orne_riposte_2', by: 'sword', from: 'swordTip' }, 'He parries the air, ripostes, and cuts. Guard the riposte; roll the cut.'),
     orne_riposte_2: link('combo_2', { power: 0.5, windup: 12, arc: [0, 0], reach: 1.7, lunge: 1, follow: 'orne_riposte_3', by: 'sword', from: 'swordTip' }), // (2026-12-25, eased after it was played: power 0.8 to 0.5, what catches a dodge weighs less)
     orne_riposte_3: link('combo_3', { windup: 26, arc: [90, -90], reach: 1.4, radius: 0.6, lunge: 0.6, by: 'sword', from: 'swordTip' }),
-    orne_fan: own('projectile_fan', { windup: 44, bolts: { count: 5, spread: 36, speed: 12 }, by: 'handL', from: 'palmL' }, 'A handful of his salts flung in a narrow fan, burning as they fly. Guard, or roll through it.'), // re-staged 2026-12-07 (docs/CREATURE_REVIEWS.md §17): salts, not bolts
+    orne_fan: own('projectile_fan', { fire: true, windup: 44, bolts: { count: 5, spread: 36, speed: 12 }, by: 'handL', from: 'palmL' }, 'A handful of his salts flung in a narrow fan, burning as they fly. Guard, or roll through it.'), // re-staged 2026-12-07 (docs/CREATURE_REVIEWS.md §17): salts, not bolts
     orne_vanish: own('teleport', { windup: 28, follow: 'orne_thrust' }, "He steps out of Salem's past at your side and thrusts. Turn and guard, or step back as he lands."),
-    orne_circle: own('eruption', { windup: 30, marks: { count: 6, ring: [2.8, 3.2], delay: 44, radius: 1.2 }, by: 'sword', from: 'swordTip' }, 'A conjuring circle is drawn about you, and you are in it. Get out before it burns.'),
-    orne_flasks: own('mortar', { bolts: { count: 3, spread: 40 }, pool: { radius: 1.3 }, by: 'handL', from: 'palmL' }, 'Flasks thrown high over any cover. Walk back from where they fall, and keep off the fire after.'),
+    orne_circle: own('eruption', { fire: true, windup: 30, marks: { count: 6, ring: [2.8, 3.2], delay: 44, radius: 1.2 }, by: 'sword', from: 'swordTip' }, 'A conjuring circle is drawn about you, and you are in it. Get out before it burns.'),
+    orne_flasks: own('mortar', { fire: true, bolts: { count: 3, spread: 40 }, pool: { radius: 1.3 }, by: 'handL', from: 'palmL' }, 'Flasks thrown high over any cover. Walk back from where they fall, and keep off the fire after.'),
   },
   lilith: {
     lilith_embrace: own('grab', { windup: 26, reach: 1.6, arc: [60, -60], by: 'hands', from: 'clawR' }, 'Her embrace is wide. Roll back out of it as soon as she opens her arms.'),
