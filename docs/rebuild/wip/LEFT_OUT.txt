@@ -1192,9 +1192,13 @@ public/surfaces/cobble_form.webp
 public/surfaces/dirt.webp
 public/surfaces/dirt_deep.webp
 public/surfaces/dirt_form.webp
+public/surfaces/drystone.webp
+public/surfaces/drystone_deep.webp
 public/surfaces/elm.webp
 public/surfaces/elm_deep.webp
 public/surfaces/elm_form.webp
+public/surfaces/fieldstone.webp
+public/surfaces/fieldstone_deep.webp
 public/surfaces/flagWet.webp
 public/surfaces/flagWet_deep.webp
 public/surfaces/flagWet_form.webp
@@ -1249,6 +1253,9 @@ public/surfaces/rock_form.webp
 public/surfaces/rubble.webp
 public/surfaces/rubble_deep.webp
 public/surfaces/rubble_form.webp
+public/surfaces/setts.webp
+public/surfaces/setts_deep.webp
+public/surfaces/setts_form.webp
 public/surfaces/shingle.webp
 public/surfaces/shingle_deep.webp
 public/surfaces/shingle_form.webp
