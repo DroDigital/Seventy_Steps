@@ -21,6 +21,8 @@ def _charles(p):
     p.dye(MARBLE, 0.80, face * np.maximum(ramp(0.22, 0.36, p.L), 0.4))  # (and its hollows: marble has grey shadows, his came rust red)
     p.L = p.L + 0.45 * np.maximum(0.93 - p.L, 0.0) * np.maximum(flesh, face) * ramp(0.42, 0.68, p.L)  # (as white by moon as it is told: its wrinkles stay)
     p.L = np.where(p.L > 0.30, np.minimum(p.L * (1.0 + 0.15 * np.maximum(flesh, face) * ramp(0.42, 0.62, p.L)), 0.90 + 0.35 * (np.maximum(p.L, 0.78) - 0.78)), p.L)  # (and every wrinkle as deep beside it)
+    hand = ramp(0.315, 0.330, np.abs(q[..., 0])) * ramp(0.655, 0.645, q[..., 1]) * p.hue(48, 60)
+    p.dye(MARBLE, 0.85, hand * (1.0 - flesh))  # (the hollow of each: the shade in it came as brown as tanned leather)
     _eyes(p)
 
 

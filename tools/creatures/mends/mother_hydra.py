@@ -52,6 +52,8 @@ def _neck(p):
     p.dye(BONE, 0.72, p.hue(100, 55)).dye(SEA, 0.82, p.hue(215, 85))
     middle = 1.0 - ramp(0.35, 2.1, p.at[0][..., 0])
     p.light(0.82, 1.0 - ramp(0.0, 1.0, p.at[0][..., 0])).dye(SEA, 0.85, np.minimum(1.6 * middle, 1.0))
+    rooted = ramp(1.7, 0.7, p.at[0][..., 0]) * (1.0 - p.hue(20, 45) * ramp(0.03, 0.06, p.strength))
+    p.evened(0.33, 0.85, rooted, wide=0.07, most=2.0)  # (the shade of its own coils lay there in dark patches, and on each of her four necks they stood between her shoulders)
 
 
 MENDED = {'mother_hydra_torso': _torso, 'mother_hydra_tendril': _tendril, 'mother_hydra_neck': _neck}

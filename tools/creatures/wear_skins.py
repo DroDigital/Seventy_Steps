@@ -6,8 +6,8 @@ at the picture's own grain: the mould that has crept over a coat, black hair gon
 
 What a creature's `<id>_wear.py` may say of it: `SHOWN`, the skin the generator's picture has, if not the first (Bokrug's is the living beast, not the idol);
 `REPAINTED`, the skins that are another matter altogether, whose painter draws the whole of them anew on the picture's light and dark (the idol's stone);
-`WHOLLY`, for a skin, how much of each place takes the painter's colour whole, by the picture's colour there and the painter's (flesh its painter had greyed
-already on the first page, where the generator's is alive: a carcass's is dead all over, not only where the two pages differ);
+`WHOLLY`, for a skin, how much of each place takes the painter's colour whole, by the picture's colour there, the painter's, and which picture it is (flesh its
+painter had greyed already on the first page, where the generator's is alive: a carcass's is dead all over, not only where the two pages differ);
 `OVER`, for a skin, what is laid on its picture besides, at the picture's own grain: a function of the picture (h, w, 3 of 0..1), of which of its texels lie
 on the body (h, w), and of where each of those lies and the way it faces (n, 3), which gives the picture back (light in the cracks that are on it).
 """
@@ -15,6 +15,7 @@ on the body (h, w), and of where each of those lies and the way it faces (n, 3),
 from __future__ import annotations
 
 import os
+from functools import partial
 
 import numpy as np
 from PIL import Image
@@ -147,7 +148,8 @@ def second(mod, sk, lods, worn, places, sheet, piece, skins, says):
                 out, where = inks[skin][..., :3], on
             else:
                 was = np.asarray(wear_sheet.picture(p['texture']), np.float32) / 255
-                got = turned(was, inks[shown], inks[skin], on & used, getattr(says, 'WHOLLY', {}).get(skin))
+                wholly = getattr(says, 'WHOLLY', {}).get(skin)
+                got = turned(was, inks[shown], inks[skin], on & used, wholly and partial(wholly, of=p['texture']))
                 over = getattr(says, 'OVER', {}).get(skin)
                 if got is None and over is None:
                     continue
