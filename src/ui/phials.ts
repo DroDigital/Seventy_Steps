@@ -13,7 +13,8 @@ import { hudScale, hudSharpness } from './uiScale';
 export interface Phials {
   /** A row that is filled with `matter`: what it is told goes to what moves in it. */
   add(root: HTMLElement, matter: PhialMatter): Phial;
-  draw(now: number): void;
+  /** `heart`: the beats of his heart while he bleeds, which his blood in the gauge goes by. */
+  draw(now: number, heart?: number): void;
 }
 
 export interface Phial extends Pick<PhialMotion, 'set' | 'takes' | 'leaves'> {
@@ -57,7 +58,7 @@ export function createPhials(column: HTMLElement): Phials {
       const { set, takes, leaves } = row.motion;
       return { set, takes, leaves, long: (px) => void (row.long = px) };
     },
-    draw(now) {
+    draw(now, heart) {
       const standing = rows.filter((r) => {
         if (r.root.style.display !== 'none') return true;
         r.motion.gone();
@@ -78,7 +79,7 @@ export function createPhials(column: HTMLElement): Phials {
       const [over, scale] = [column.getBoundingClientRect(), hudScale()];
       const frames = standing.map((r): PhialFrame => {
         const at = r.root.getBoundingClientRect();
-        return { matter: r.matter, x: (at.left - over.left) / scale + PHIAL.rim, y: (at.top + at.bottom) / 2 / scale - over.top / scale, long: r.long - PHIAL.ends, ...r.motion.step(dt, still) };
+        return { matter: r.matter, x: (at.left - over.left) / scale + PHIAL.rim, y: (at.top + at.bottom) / 2 / scale - over.top / scale, long: r.long - PHIAL.ends, ...r.motion.step(dt, still, r.matter === 'bleed' ? heart : undefined) };
       });
       const sharp = hudSharpness();
       if (still) { // it is painted when what it says has changed

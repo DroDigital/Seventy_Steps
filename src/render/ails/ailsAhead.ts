@@ -9,6 +9,7 @@ import { allOn } from './bodyAils';
 import { createGroundIce } from './groundIce';
 import { createAilMarks } from './groundMarks';
 import type { AilSkin } from './layers';
+import { createReek } from './reek';
 import { createSquatters } from './squatter';
 
 /** Three points of a body, that lie as all of its do. */
@@ -42,5 +43,6 @@ export function* ailsAbout(): Generator<Ask> {
   createGroundIce(loose, () => 0);
   createAilMarks(loose, () => 0);
   createSquatters(loose);
+  createReek(loose);
   for (const like of loose.children) yield { like: like as THREE.Mesh, into: ['world'] };
 }

@@ -181,7 +181,8 @@ vec3 oilMatter(vec3 n, float deep, vec2 p, float near, out float own) {
   if (oil == OIL_LEECH) { // thin it is blood held to the light, thick all but black; and it is wet till it clots
     vec3 body = mix(OIL_RGB[0] * 1.15, OIL_DEEP[0], smoothstep(0.12, 0.8, deep));
     body = mix(body, vec3(0.145, 0.066, 0.040), dry * 0.85) * (1.0 - 0.5 * crack * dry);
-    return body * (light + 0.04) + shine * vec3(1.0, 0.82, 0.76) * 2.4 * (1.0 - dry);
+    float glance = max(shine.r, max(shine.g, shine.b));
+    return body * (light + 0.04) + vec3(1.0, 0.56, 0.42) * glance * smoothstep(0.04, 0.55, glance) * 1.7 * (1.0 - dry); // (what it gives back is warm, and only where it gleams: the night's blue laid on red made the whole blade pink)
   }
   if (oil == OIL_ACONITE) {
     float crust = clamp(age * 0.9 + dry, 0.0, 1.0);

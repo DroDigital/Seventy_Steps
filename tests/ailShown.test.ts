@@ -1,12 +1,12 @@
 /** What is seen of the afflictions on a body (render/ailShown.ts) and of an oil on a blade (render/bladeCoat.ts): how it comes, stands and goes (docs/AFFLICTIONS.md §2, §4). */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AFFLICTION_IDS } from '../src/data/afflictions';
-import { AIL_EASE, BLADE_SPAN } from '../src/data/ailLook';
+import { AIL_BODY, AIL_EASE, BLADE_SPAN } from '../src/data/ailLook';
 import { COAT_FX, OIL_LOOK } from '../src/data/oilLook';
 import { BLADE_OIL_IDS, COATING } from '../src/data/bladeOils';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { WEAPONS } from '../src/data/weapons';
-import { AIL_FLOATS, ailsKept, ailsOn, ailTarget, clearAils, fadeAils, goneOf, layAils, stepAils } from '../src/render/ailShown';
+import { AIL_FLOATS, ailsKept, ailsOn, ailTarget, clearAils, fadeAils, goneOf, heartOf, layAils, stepAils } from '../src/render/ailShown';
 import { clothAt, oilDry, oilShare } from '../src/render/bladeCoat';
 import { GORE_SETTING } from '../src/render/blood';
 import { SKIN_AIL, SKIN_HEADER } from '../src/render/shaders/skinRow';
@@ -106,6 +106,26 @@ describe('with Gore off', () => {
     } finally {
       GORE_SETTING.on = true;
     }
+  });
+});
+
+describe('his heart', () => {
+  it('is one for his wounds, his picture and his gauge, and counts from the first drop', () => {
+    clearAils();
+    const g = createGame();
+    const me = g.player.id;
+    expect(heartOf(me)).toBeUndefined();
+    load(g, me, me, { kind: 'bleed', load: 1e4 });
+    const beats: number[] = [];
+    for (let i = 1; i <= 120; i++) {
+      stepAils(g, i / 60);
+      const now = heartOf(me);
+      if (now !== undefined) beats.push(now);
+    }
+    expect(beats.length).toBeGreaterThan(100);
+    beats.forEach((b, i) => expect(b, `picture ${i}`).toBeGreaterThanOrEqual(beats[i - 1] ?? 0));
+    expect(beats.at(-1)!).toBeGreaterThan(2); // (it races)
+    expect(ailsOn(me)!.body.beat).toBeCloseTo(Math.exp(-(beats.at(-1)! % 1) * AIL_BODY.heart.dies), 5);
   });
 });
 

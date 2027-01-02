@@ -38,7 +38,7 @@ interface Since {
   x: number; z: number; // where it stood
   caught: number; // seconds since fire took hold of it
   burning: boolean;
-  heart: number; // where in a beat its heart is, 0..1
+  heart: number; // the beats of its heart since it began to bleed
   next: number; // seconds to its next twitch...
   from: number; // ...and how long the one that has it has lasted
   way: number; // and to which side
@@ -96,8 +96,8 @@ function moves(g: Game, id: Entity, s: AilShares, a: Ailment | undefined, dt: nu
   was.caught = burning && !was.burning ? 0 : was.caught + dt;
   was.burning = burning;
   b.leap = leap.most * Math.min(1, was.caught / leap.comes) * Math.exp(-Math.max(0, was.caught - leap.comes) / leap.goes);
-  was.heart = share(was.heart + dt * (heart.slow + (heart.fast - heart.slow) * s.bleed));
-  b.beat = s.bleed > 0 ? Math.exp(-was.heart * heart.dies) : 0;
+  was.heart = s.bleed > 0 ? (was.heart + dt * (heart.slow + (heart.fast - heart.slow) * s.bleed)) % 1000 : 0;
+  b.beat = s.bleed > 0 ? Math.exp(-share(was.heart) * heart.dies) : 0;
   const h = a?.held.poison;
   b.swell = h ? 1 - h.beat / AILING.beat : Math.max(0, b.swell - dt * 2);
   was.from += dt;
@@ -138,6 +138,9 @@ export function stepAils(g: Game, time: number): void {
 
 /** What of each is to be seen on `id` now: undefined for one who is whole. */
 export const ailsOn = (id: Entity): Readonly<AilShares> | undefined => shown.get(id);
+
+/** The beats of the heart of `id` since it began to bleed, if it bleeds: what is seen of it on the body, on the lens and in the gauge is one heart's. */
+export const heartOf = (id: Entity): number | undefined => ((shown.get(id)?.bleed ?? 0) > 0 ? sinces.get(id)?.heart : undefined);
 
 /** How much of `kind` has gone from `id` since this was last asked: what smokes, steams or drips from them by it. */
 export function goneOf(id: Entity, kind: AfflictionId): number {

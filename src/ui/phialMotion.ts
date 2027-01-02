@@ -66,8 +66,8 @@ export function createPhialMotion() {
       to = { fill: 0, left: 0 };
       fresh();
     },
-    /** `dt` seconds later. `still`: nothing moves for its own sake. */
-    step(dt: number, still = false): PhialNow {
+    /** `dt` seconds later. `still`: nothing moves for its own sake. `heart`: the beats of the heart whose blood it is, where there is one to go by. */
+    step(dt: number, still = false, heart?: number): PhialNow {
       const d = Math.min(Math.max(dt, 0), 0.6);
       const [level, held] = [Math.max(now.fill, now.rest), to.left > 0];
       now.took = Math.min(LONG_AGO, still ? LONG_AGO : now.took + d);
@@ -93,7 +93,7 @@ export function createPhialMotion() {
       const has = Math.max(now.fill, now.rest);
       now.was = Math.max(has, goes ? now.was : near(now.was, has, d, M.clings));
       const full = Math.max(now.fill * 0.8, now.rest);
-      if (!still) now.beat = (now.beat + d * (M.beats[0] + (M.beats[1] - M.beats[0]) * full)) % 1000;
+      if (!still) now.beat = heart ?? (now.beat + d * (M.beats[0] + (M.beats[1] - M.beats[0]) * full)) % 1000;
       return { ...now };
     },
   };

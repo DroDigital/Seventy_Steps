@@ -136,7 +136,10 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     col = mix(col, cloth, torn.x * 0.94);
     col = mix(col, blood, torn.y * 0.96);
     col = mix(col, gore * (0.16 + 0.36 * l), smoothstep(0.55, 1.0, torn.z)); // (down in it, dark)
-    col += (ailGlint(b, toEye, 34.0) * (0.95 + 0.6 * ailBeat) + gore * 0.5 * l * torn.w) * max(torn.y, torn.w) * (1.0 - 0.6 * torn.z);
+    vec3 gleam = ailGlint(b, toEye, 34.0);
+    float glance = max(gleam.r, max(gleam.g, gleam.b));
+    gleam = glance * mix(gore / max(max(gore.r, gore.g), max(gore.b, 0.02)), vec3(1.0, 0.90, 0.76), 0.25 + 0.5 * smoothstep(0.35, 1.1, glance)); // (in its own colour until it dazzles: the night's blue on red is magenta)
+    col += (gleam * (0.95 + 0.6 * ailBeat) + gore * 0.5 * l * torn.w) * max(torn.y, torn.w) * (1.0 - 0.6 * torn.z);
   }
   float burnt = max(a.z, ailDead.x);
   if (burnt > 0.004) { // it chars in patches, as paper does, until all of it is a dark shape that has cracked; in the cracks it glows as coals do, never all of them, and along the edge of what is charring

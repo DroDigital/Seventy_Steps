@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
-import { AIL_COLOUR, type AfflictionId } from '../data/afflictions';
+import type { AfflictionId } from '../data/afflictions';
 import { AIL_COLOURS, AIL_FX, AIL_GROUND, AIL_SHADOW } from '../data/ailLook';
 import { BLOOD_SHEETS } from '../data/bloodSheets';
 import { BLOOD } from '../data/gore';
@@ -20,6 +20,7 @@ import { inRain, inWater } from '../systems/wet';
 import { ailsOn, ailing, goneOf } from './ailShown';
 import { createGroundIce } from './ails/groundIce';
 import { createAilMarks, type AilMark } from './ails/groundMarks';
+import { createReek } from './ails/reek';
 import { createSquatters } from './ails/squatter';
 import { GORE_SETTING, type Blood } from './blood';
 import { sheetKind } from './bloodSheets';
@@ -27,7 +28,7 @@ import type { Figure } from './figures';
 import { kindle, standFire } from './looseFires';
 import type { BodyPoints } from './models/bodyPoints';
 import type { Spot } from './models/modelPlaces';
-import { hexToRgb, mixRgb, scaleRgb, type Rgb } from './palette';
+import { mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { pressMelt, snowyAt } from './snowPrints';
 import { woundPoint } from './wound';
@@ -39,10 +40,8 @@ export interface AilFx {
 
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const share = (n: number): number => n - Math.floor(n);
-const COLOUR = Object.fromEntries(Object.entries(AIL_COLOUR).map(([k, v]) => [k, hexToRgb(v)])) as Record<AfflictionId, Rgb>;
 const [WHITE, ICE, SMOKE, STEAM]: Rgb[] = [[1, 1, 1], [0.8, 0.92, 1], [0.16, 0.14, 0.13], [0.8, 0.82, 0.84]];
-const REEK: Rgb = [0.47, 0.44, 0.42]; // the smoke of what has burnt out: pale, as a snuffed candle's is, and seen against the night
-const [BILE, VAPOUR]: Rgb[] = [[...AIL_COLOURS.bile], [0.5, 0.5, 0.26]];
+const [BILE, VAPOUR]: Rgb[] = [[...AIL_COLOURS.bile], [0.42, 0.42, 0.25]]; // (the green of the gauge is a sign's: in the air it shone like fireflies)
 const [WEAK, TURNED]: Rgb[] = [[1, 0.9, 0.66], [0.46, 0.45, 0.44]];
 const JOINTS = ['head', 'torso', 'armR', 'armL', 'elbowR', 'elbowL', 'legR', 'legL', 'kneeR', 'kneeL', 'body', 'chest'] as const; // of a figure
 const BURNS: readonly (typeof JOINTS)[number][] = ['armL', 'chest', 'armR', 'elbowL', 'legR', 'elbowR', 'torso', 'legL', 'kneeR']; // and where he burns, as they are taken
@@ -62,6 +61,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
   const ground = (x: number, z: number): number => (fx.ground ?? g.world.ground)(x, z);
   const ice = createGroundIce(scene, ground);
   const shadows = createSquatters(scene);
+  const reek = createReek(scene);
   const seats = new Map<Entity, Spot>(); // where on the skin of each head it sits
   const marks = createAilMarks(scene, ground);
   const trod = new Map<Entity, Partial<Record<AilMark | 'blood', { x: number; z: number }>>>(); // where each last left some of it
@@ -89,14 +89,15 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
   const laid = new Set<Entity>(); // the dead who have come to rest and marked the ground under them
 
   /** One who died of fire or of the cold: scorched ground or rime under it once it has come to rest, and smoke that stands on what is charred, thinner and thinner. */
-  function diedOf(id: Entity, [charred, frozen]: readonly [number, number], k: number, due: (rate: number) => number): void {
+  function diedOf(id: Entity, [charred, frozen]: readonly [number, number], k: number): void {
     const a = c.actor.get(id);
     if (a?.move !== 'death') return;
     const since = a.frame / SIM.hz;
     const { rests, wide, smoke, smokes, least } = AIL_FX.dead;
-    for (let i = due(smoke * charred * Math.min(1, since / 1.2) * Math.max(0, 1 - since / smokes)); i > 0; i--) { // it goes up from two places of it, a thread from each
-      const p = some(id, share(id * 0.618 + (Math.random() < 0.65 ? 0 : 0.41)));
-      if (p) fx.spawn({ ...p, x: p.x + rand(-0.04, 0.04) * k, z: p.z + rand(-0.04, 0.04) * k, vx: rand(-0.05, 0.05), vy: rand(0.62, 0.8), vz: rand(-0.05, 0.05), life: rand(2.2, 3.2), size: 0.1 * k, grow: 3.4, color: REEK, colorEnd: REEK, alpha: 0.4, shape: 'puff', thick: Math.random() * 0.99, spin: rand(-0.6, 0.6), drag: 0.15 });
+    const much = charred * Math.min(1, Math.max(0, since - smoke[0]) / 1.5) * Math.max(0, 1 - since / smokes);
+    if (much > 0.02 && !inWater(g, id)) for (const [i, high] of [1, 0.66].entries()) { // it goes up from two places of it, a thread from each
+      const p = some(id, share(id * 0.618 + i * 0.41));
+      if (p) reek.add(p, smoke[1] * high * k, much, share(id * 0.377 + i * 0.29));
     }
     if (since < rests || laid.has(id) || Math.max(charred, frozen) < least) return;
     laid.add(id);
@@ -280,8 +281,8 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       const colour = bleeds(entity);
       if (colour) for (let i = 0; i < 4; i++) bead(p, colour, rand(0.04, 0.08) * k, [rand(-1, 1), rand(0.2, 1.4), rand(-1, 1)]);
     } else if (kind === 'poison') {
-      for (let i = 0; i < 3; i++) bead(p, COLOUR.poison, rand(0.035, 0.06) * k, [rand(-0.7, 0.7), rand(0.2, 1), rand(-0.7, 0.7)]);
-      cloud(p, COLOUR.poison, 0.2 * k, 0.35, 0.4);
+      for (let i = 0; i < 3; i++) bead(p, BILE, rand(0.035, 0.06) * k, [rand(-0.7, 0.7), rand(0.2, 1), rand(-0.7, 0.7)]);
+      cloud(p, VAPOUR, 0.2 * k, 0.35, 0.32);
     } else if (kind === 'burn') for (let i = 0; i < 5; i++) spark(p, 1.7 * k);
   });
   g.events.on('AfflictionEnded', ({ entity, kind, how }) => {
@@ -308,7 +309,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       if (!p) return;
       if (kind === 'burn') cloud(p, inWater(g, id) || inRain(g, id) ? STEAM : SMOKE, 0.24 * k, rand(0.5, 1.2), 0.4, 1.3);
       else if (kind === 'frost') bead(p, ICE, rand(0.025, 0.045) * k);
-      else cloud(p, COLOUR.poison, 0.18 * k, rand(0.2, 0.5), 0.22, 1.2);
+      else cloud(p, VAPOUR, 0.18 * k, rand(0.2, 0.5), 0.2, 1.2);
     }
   }
 
@@ -347,6 +348,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       for (let i = later.length - 1; i >= 0; i--) if (later[i]!.when <= time) later.splice(i, 1)[0]!.go();
       const burning = new Set<Entity>();
       shadows.begin();
+      reek.begin();
       for (const id of ailing()) {
         const s = ailsOn(id)!;
         if (!near(id, eye) || !c.transform.has(id)) continue;
@@ -374,7 +376,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
           }
           continue;
         }
-        if (s.dead[0] + s.dead[1] > 0) diedOf(id, s.dead, k, due);
+        if (s.dead[0] + s.dead[1] > 0) diedOf(id, s.dead, k);
         if (s.bleed > 0) {
           const colour = bleeds(id);
           if (colour) for (let i = due(s.bleed * (hurries ? AIL_FX.bleed.hurried : AIL_FX.bleed.drips) * area); i > 0; i--) {
@@ -385,11 +387,11 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         if (s.poison > 0) {
           for (let i = due(s.poison * AIL_FX.poison.beads * area); i > 0; i--) {
             const p = some(id, Math.random());
-            if (p) bead(p, COLOUR.poison, rand(0.025, 0.045) * k);
+            if (p) bead(p, BILE, rand(0.025, 0.045) * k);
           }
           for (let i = due(s.poison * AIL_FX.poison.vapour * area); i > 0; i--) {
             const p = some(id, Math.random());
-            if (p) cloud(p, COLOUR.poison, 0.18 * k, rand(0.1, 0.35), 0.24, 1.4);
+            if (p) cloud(p, VAPOUR, 0.18 * k, rand(0.1, 0.35), 0.2, 1.4);
           }
         }
         if (s.burn > 0) {
@@ -437,10 +439,11 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         if (s.delirium > AIL_SHADOW.from) {
           const q = seat(id);
           const size = Math.min(AIL_SHADOW.most, AIL_SHADOW.per * h ** AIL_SHADOW.grows) * (id === g.player.id ? AIL_SHADOW.his : 1);
-          if (q) shadows.sit({ x: q.x, y: q.y + size * q.over, z: q.z }, size, (s.delirium - AIL_SHADOW.from) / (1 - AIL_SHADOW.from), share(id * 0.618034));
+          if (q) shadows.add({ x: q.x, y: q.y + size * q.over, z: q.z }, size, (s.delirium - AIL_SHADOW.from) / (1 - AIL_SHADOW.from), share(id * 0.618034));
         } else seats.delete(id);
       }
       shadows.finish();
+      reek.finish();
       ice.update(time);
       marks.update(time);
       for (const id of alight) {

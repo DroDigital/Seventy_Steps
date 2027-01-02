@@ -110,7 +110,7 @@ export const AIL_FX = {
     light: 0.55,
     halo: 0.8,
   },
-  dead: { rests: 1.5, wide: 2.2, smoke: 9, smokes: 14, least: 0.25 }, // one who died of fire or of the cold: seconds until the ground under it takes the mark and how wide that is (metres for a man's height); how much smoke stands on it, and for how many seconds
+  dead: { rests: 1.5, wide: 2.2, smoke: [0.9, 2.3], smokes: 20, least: 0.25 }, // one who died of fire or of the cold: seconds until the ground under it takes the mark and how wide that is (metres for a man's height); the threads of smoke that stand on it: after how many seconds, how high, and until when
   frost: { mist: 6, flakes: 4, breath: 2.3 }, // `breath`: seconds between two
   leaves: { burn: 16, frost: 14, poison: 8 }, // what comes off a body in all as one of them goes from it: smoke (steam, where it is water that puts it out), drops of melting rime, a last sick breath
   bite: { weak: 9, turned: 5 },

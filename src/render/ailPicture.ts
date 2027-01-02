@@ -9,7 +9,7 @@ import { AIL_EASE } from '../data/ailLook';
 import { AIL_CLEARS, AIL_HEART, AIL_TAKES } from '../data/ailPicture';
 import { fullOf } from '../systems/afflictions';
 import type { Game } from '../systems/components';
-import { ailTarget, bloodSeen } from './ailShown';
+import { ailTarget, bloodSeen, heartOf } from './ailShown';
 import { HEART } from './feel';
 
 type Each = Record<AfflictionId, number>;
@@ -87,7 +87,7 @@ export function createAilPicture(g: Game): AilPictures {
       now.blood = bloodSeen(now.seen.bleed);
       now.spent = hp ? 1 - Math.min(1, Math.max(0, hp.hp / hp.max)) : 0;
       if (own.bleed <= 0) phase = 0;
-      else phase = (phase + dt * (AIL_HEART.slow + (AIL_HEART.fast - AIL_HEART.slow) * own.bleed)) % 1;
+      else phase = (heartOf(me) ?? phase + dt * (AIL_HEART.slow + (AIL_HEART.fast - AIL_HEART.slow) * own.bleed)) % 1; // (the one that beats in his wounds)
       const strikes = own.bleed <= 0 ? 0 : still ? MEAN : HEART.need > 0 ? HEART.swell : beatAt(phase); // (near death the heart that is heard: two would beat against each other)
       now.beat = strikes * shows;
       if (!still) now.clock += dt;

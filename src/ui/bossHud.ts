@@ -12,6 +12,7 @@ import { engagedFights } from '../systems/bossFight';
 import type { Fight, Game } from '../systems/components';
 import { hooksOf } from '../systems/reality';
 import { SIGNATURES } from '../systems/signatures';
+import { heartOf } from '../render/ailShown';
 import type { Banner } from './banner';
 import { ailStates, createAilGauges, createGauge, passing } from './ailSigns';
 import { createHorrorBar, type HorrorState } from './bossBar';
@@ -147,7 +148,7 @@ export function createBossHud(g: Game, { over, builds, horrors, say, great }: Bo
         grows = show(come > 0 ? { fill: Math.min(1, come), left: 0, holds: 1 } : undefined) || grows;
       }
       builds.show(grows && seen);
-      if (seen || !grows) phials.draw(now); // (with no row left it only puts them by)
+      if (seen || !grows) phials.draw(now, heartOf(g.player.id)); // (with no row left it only puts them by)
 
       const still = reducedMotion();
       setStyle(flash, 'opacity', (Math.max(0, (flashUntil - now) / FLASH_MS) * (still ? 0.3 : 0.85)).toFixed(2));
