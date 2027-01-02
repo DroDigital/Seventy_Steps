@@ -207,13 +207,18 @@ describe('it comes to whom it is after', () => {
   });
 
   it('what one player turns to on it is not turned by another who strikes at it, nor by a look at what there is to strike', () => {
-    const { g, boss } = at('yig');
-    const t = g.ecs.c.transform.get(boss)!.pos;
-    const r = g.ecs.c.body.get(boss)!.radius + 1;
-    const from = (a: number, off = 0) => ({ x: t.x + Math.sin(a) * (r + off), y: t.y, z: t.z + Math.cos(a) * (r + off) });
     const jumps = (others: boolean): number => {
+      const { g, boss } = at('yig');
+      g.ecs.c.brain.delete(boss);
+      for (let f = 0; f < 40; f++) {
+        hush(g, boss);
+        stepGame(g, emptyInput());
+      }
+      const t = g.ecs.c.transform.get(boss)!.pos;
+      const r = g.ecs.c.body.get(boss)!.radius + 1;
+      const from = (a: number, off = 0) => ({ x: t.x + Math.sin(a) * (r + off), y: t.y, z: t.z + Math.cos(a) * (r + off) });
       let [n, last] = [0, strikeAt(g, boss, from(0))!];
-      for (let i = 0; i < 2400; i++) {
+      for (let i = 0; i < 3600; i++) { // once round it, slowly
         const a = i * 0.00175;
         if (others) {
           strikeAt(g, boss, from(a + 2), 999999);
@@ -225,13 +230,9 @@ describe('it comes to whom it is after', () => {
       }
       return n;
     };
-    for (let f = 0; f < 30; f++) {
-      hush(g, boss);
-      stepGame(g, emptyInput());
-    }
     const alone = jumps(false);
-    strikeAt(g, boss, from(0));
-    expect(jumps(true)).toBeLessThanOrEqual(alone + 1);
+    expect(alone).toBeGreaterThan(5);
+    expect(jumps(true)).toBe(alone);
   });
 
   it.each([['haunter_of_the_dark', 'haunter_stoop'], ['whisperer#eldritch', 'whisperer_stoop']])('%s comes down on who stands close before it in its stoop, and does not pass over him', (key, act) => {
