@@ -153,6 +153,7 @@ export const worldUniforms = {
   uCoatCol: { value: new THREE.Vector3(1, 1, 1) }, // the matter that lies on what faces up and into the wind (snow, sand, soot, slime)
   uCoatStain: { value: new THREE.Vector3(1, 1, 1) }, // what a stained surface's colour is multiplied by (brine, slime)
   uCoatA: { value: new THREE.Vector4() }, // how much of what faces up, of what faces the wind and of what lies below the line it covers; and the share of the coat there now (0: none, the shader skips it)
+  uMoss: { value: new THREE.Vector3(0.62, 0.86, 0.52) }, // what grows on the realm's wet stones: their colour so many times (data/coats.ts MOSS)
   uCoatLine: { value: new THREE.Vector4() }, // the stain's line (metres, absolute), how it thins above it, how the line wanders, how pale the salt on it is
   // Round 80, the ground answers the body (render/bodyPush.ts): the bodies that part the grass, the lane laid down behind them, and the boots ringing a puddle
   uBodies: { value: Array.from({ length: BODY_PUSH.slots }, () => new THREE.Vector4(0, -1e4, 0, 0)) }, // x, y (feet), z, radius; a far one with none parts nothing

@@ -1067,8 +1067,8 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
     if (relH >= 0.0) cover = mix(cover, fillShare(min(cover * ${SURFACE_RELIEF.coat.level.toFixed(3)}, ${(1 + SURFACE_RELIEF.blend).toFixed(3)}), relH), reliefK * ${SURFACE_RELIEF.coat.share.toFixed(3)}); // (2026-12-21, the review: it lies in the relief's hollows first, the crests showing through: shaders/relief.ts fillShare)
     tex = mix(tex, uCoatCol * (0.95 + 0.7 * dot(tex, vec3(0.333))), cover); // (the stone's own light and dark still show through a little)
     float above = vWorld.y + (cn - 0.5) * uCoatLine.z - uCoatLine.x; // metres above the stain's line, wandering
-    float stain = uCoatA.z * (1.0 - smoothstep(0.0, uCoatLine.y, above)) * uCoatA.w;
-    float crust = uCoatLine.w * smoothstep(-0.2, 0.05, above) * (1.0 - smoothstep(0.1, 0.6, above)) * step(0.01, uCoatA.z) * uCoatA.w; // salt dried along the line
+    float stain = uCoatA.z * (1.0 - smoothstep(0.0, uCoatLine.y, above)) * uCoatA.w * uCoatOn;
+    float crust = uCoatLine.w * smoothstep(-0.2, 0.05, above) * (1.0 - smoothstep(0.1, 0.6, above)) * step(0.01, uCoatA.z) * uCoatA.w * uCoatOn; // salt dried along the line (2027-01-02: and no more of it on what takes a part of the coat)
     tex = mix(tex * mix(vec3(1.0), uCoatStain, stain), vec3(0.8, 0.82, 0.78), crust * 0.85);
     coated = max(cover, crust);
   }

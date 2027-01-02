@@ -19,7 +19,7 @@ export interface StandDef {
   readonly deep?: number;
   /** Metres its top leans in a gust, for each metre it stands. */
   readonly sway?: number;
-  /** How much of the realm's coat lies on it (data/coats.ts): what was sculpted with its own snow on it takes none. */
+  /** How much of the realm's coat lies on it (data/coats.ts): what was sculpted with its own snow, weed or barnacles on it takes none (Innsmouth's and R'lyeh's coat has the salt of a tide line in it, nearly white). */
   readonly coat?: number;
   /**
    * Its picture's red, green and blue, each so many times: the parts of one land matched in colour (2027-01-02, asked: "make sure all new generated assets integrate very well and never look out of place").
@@ -41,11 +41,11 @@ export const STANDS = {
   /** Vermont: a great trunk long down, its heart red rot, its back a garden. */
   nurse_log: { realm: 'vermont', high: 1.25, solid: { kind: 'log', w: 0.95, d: 0.3, h: 0.8 }, coat: 0.5 },
   /** R'lyeh: what grew on its stones in the deep, and dries on them now. */
-  abyss_garden: { realm: 'rlyeh', high: 1.5, sheen: 'fungus', deep: 0.1, tone: [0.56, 0.68, 0.66], solid: { kind: 'rock', w: 0.4, h: 0.42 } },
+  abyss_garden: { realm: 'rlyeh', high: 1.5, coat: 0, sheen: 'fungus', deep: 0.1, tone: [0.44, 0.54, 0.54], solid: { kind: 'rock', w: 0.4, h: 0.42 } },
   /** Pnakotus: the stumps of its cycads, turned to stone. */
-  cycad_stump: { realm: 'pnakotus', high: 1.5, sheen: 'rock', solid: { kind: 'stump', w: 0.26, h: 0.98 } },
+  cycad_stump: { realm: 'pnakotus', high: 1.5, coat: 0.15, tone: [0.82, 0.86, 1], sheen: 'rock', solid: { kind: 'stump', w: 0.26, h: 0.98 } },
   /** Pnakotus: a calamite's trunk, ribbed and ringed. */
-  calamite: { realm: 'pnakotus', high: 4.6, sheen: 'rock', solid: { kind: 'tree', w: 0.055, h: 1 }, reach: 60 },
+  calamite: { realm: 'pnakotus', high: 4.6, coat: 0.1, tone: [0.74, 0.74, 0.78], sheen: 'rock', solid: { kind: 'tree', w: 0.055, h: 1 }, reach: 60 },
   /** K'n-yan: the pale tree-fungi of its caverns. */
   cave_grove: { realm: 'kn_yan', high: 9, sheen: 'fungus', solid: { kind: 'pillar', w: 0.13, h: 1 }, reach: 46 },
   /** Yuggoth: what stands in its gardens beside the great fungi. */
@@ -53,9 +53,9 @@ export const STANDS = {
   /** The Dreamlands: ferns that have not unrolled since the world was young. */
   croziers: { realm: 'dreamlands', high: 2.1, sway: 0.035 },
   /** Innsmouth: a drowned cedar, hung with wrack, barnacled to where the tide comes. */
-  wrack_cedar: { realm: 'innsmouth', high: 2.4, solid: { kind: 'stump', w: 0.2, h: 0.95 } },
+  wrack_cedar: { realm: 'innsmouth', high: 2.4, coat: 0, tone: [0.9, 0.95, 0.95], solid: { kind: 'stump', w: 0.2, h: 0.95 } },
   /** R'lyeh: sea-lilies that stand in the air as they stood in the water. */
-  sea_lilies: { realm: 'rlyeh', high: 2, sheen: 'bone', sway: 0.03, deep: 0.06, tone: [0.66, 0.76, 0.76] },
+  sea_lilies: { realm: 'rlyeh', high: 2, coat: 0, sheen: 'bone', sway: 0.03, deep: 0.06, tone: [0.66, 0.76, 0.76] },
   /** The Mountains of Madness: a crag with the wind's own ice on it, a hundred years of it. */
   rime_crag: { realm: 'mountains', high: 2.9, sheen: 'onyx', solid: { kind: 'rock', w: 0.28, h: 0.96 }, coat: 0, reach: 60 },
   /** The Black Wood: a root that has stood up out of the ground on its own. */
