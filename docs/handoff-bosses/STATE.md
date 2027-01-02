@@ -1,6 +1,6 @@
-# Where the work stands (2027-01-02), for whoever takes it up
-- On the PR's branch: a30c47c92 = main's newest + the mended motion + the solid parts (CI red, causes known: brief COLLISION.md, section "Found by GitHub's full run").
-- work/e1 (/home/user/ss_e1): + 1f8ba443b, health of Cthulhu 8340, Dagon 2040, Hydra 3600, Yog-Sothoth 6825. To be mended there: what the two testers found (notes/col_truth_code.md, notes/col_fair_play.md; workflow bosses-7-attack-mend, run wf_10dddd08-e2a).
-- work/e2: the onset of a wound (notes/onset.md). work/e3: turn, sidestep, stagger (notes/clipsback.md). Workflow bosses-9-repair-round, run wf_a1da2328-808; brief REPAIR2.md; verdicts/ and tally.txt from the blind judges.
-- Then: join e2+e3, single bodies, merge e1 and e2 into the branch, full CI, films before and after, bands --write, docs, PR text.
-- The patches here (e1, e2, e3, col .patch) hold what is not merged yet.
+# Where the work stands (2027-01-02, second window), for whoever takes it up
+- On the PR's branch: a30c47c92 = main's newest of that day + the mended motion + the solid parts (CI red, causes known: COLLISION.md, section "Found by GitHub's full run").
+- Motion, workflow bosses-9-repair-round, run wf_a1da2328-808 (resume with its script): work/e2 in ss_e2 = the onset of a wound (notes/onset.md); work/e3 in ss_e3 = turn, sidestep, stagger (notes/clipsback.md); then joined in ss_e2, then single bodies. Brief REPAIR2.md, verdicts/, tally.txt.
+- Solid parts, workflow bosses-10-mend-solid, run wf_3b25b453-4ad: work/e1 in ss_e1 = rules, fairness, code (notes/col_mend.md; holds 1f8ba443b, the health of Cthulhu, Dagon, Hydra, Yog-Sothoth); work/col in ss_col = shapes against the drawn skin (notes/col_shapes.md); then joined in ss_e1. Testers: notes/col_truth_code_report.md, notes/col_fair_play.md.
+- Then: merge work/e1 and work/e2 into the branch, merge main, full CI, films before and after, bands --write, docs (DECISIONS, CHANGELOG, MAP, TOOLS), remove docs/handoff-bosses, PR text, word to the Cthulhu session, report.
+- The patches here (e1, e2, e3, col .patch) hold what is not merged yet, against the merge base with the branch. A helper's result, if one finished, is in results.md.

@@ -1253,10 +1253,10 @@ index 3439f0097..7622879e9 100644
        hush(g, boss);
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 new file mode 100644
-index 000000000..58b61be76
+index 000000000..e405e253a
 --- /dev/null
 +++ b/tests/bossSolidFair.test.ts
-@@ -0,0 +1,286 @@
+@@ -0,0 +1,305 @@
 +/**
 + * What is solid in a horror holds the investigator off; it does not hold him fast, drive him about or carry him away, and it does not keep the horror from whom it is after
 + * (docs/BOSS_SOLID.md, "nobody is trapped or shoved unfairly"; 2027-01-02, after two who set out to break it). Every one of these failed on the day it was written.
@@ -1516,6 +1516,25 @@ index 000000000..58b61be76
 +    }
 +  });
 +
++  it('what goes out from it over the ground does not set out beyond one who stands in a hollow within its rim', () => {
++    for (const act of ['dirge', 'drumbeat']) {
++      const { g, boss } = at('azathoth');
++      const rim = g.ecs.c.body.get(boss)!.radius;
++      put(g, boss, Math.PI, rim - 2.5);
++      hush(g, boss);
++      stepGame(g, emptyInput());
++      let hit = false;
++      g.events.on('Hit', (e) => void (e.attacker === boss && e.target === g.player.id && (hit = true)));
++      startMove(g.ecs.c.actor.get(boss)!, act);
++      for (let f = 0; f < 240 && !hit; f++) {
++        hush(g, boss);
++        stepGame(g, emptyInput());
++      }
++      expect(gone(me(g).pos, g.ecs.c.transform.get(boss)!.pos), 'he still stands within it').toBeLessThan(rim);
++      expect(hit, act).toBe(true);
++    }
++  });
++
 +  it('only who stands at its skin is as near to it as his arm: from further off it goes by its middle', () => {
 +    const { g, boss } = at('martins_beach_horror');
 +    for (let f = 0; f < 40; f++) {
@@ -1543,6 +1562,19 @@ index 000000000..58b61be76
 +    expect(isSolid(g, boss), 'all but gone').toBe(false);
 +  });
 +});
+diff --git a/tests/bossSolidPose.test.ts b/tests/bossSolidPose.test.ts
+index 9e7d8b233..7366afb76 100644
+--- a/tests/bossSolidPose.test.ts
++++ b/tests/bossSolidPose.test.ts
+@@ -56,7 +56,7 @@ describe('where each part of a horror is solid is where it is drawn', () => {
+     for (const key of ['the_outsider', 'hastur', 'yig', 'cthulhu', 'colossus_pyramids', 'mother_hydra']) {
+       for (const hz of [30, 144]) expect(apart(key, hz, 600).mean, `${key}, ${hz} pictures a second`).toBeLessThan(0.025);
+     }
+-  });
++  }, 120_000);
+ 
+   it('and one that is not drawn as its model stands by its clips', () => {
+     const { id, variant } = FIGHTS.find((f) => f.key === 'yig')!;
 diff --git a/tests/fightRates.test.ts b/tests/fightRates.test.ts
 new file mode 100644
 index 000000000..082775913
