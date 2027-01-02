@@ -34,3 +34,4 @@
 - FOUND: EVADE.iframes [2,12): it can be struck from frame 12; the drawn body was .64 m behind the simulation there (man; judged .13), .44 at 14; Dagon 1.5 (judged .7). Cutting SLIP.rides over 18->16, most 25->22 (e3/behind.mjs measures). docs/BOSS_MOTION.md written (uncommitted).
 - COMMITTED step 4 (rides 16/22, push .54, no banks for place, docs). bossLeads on the judged engine: 75 of 134 fail (10 turns, 33 staggers, 32 steps aside). h1/h2 restarted on this state.
 - Keziah slips .5 (uncommitted). d6-d8.png good. Measuring feet over all bodies (log/steps_*.txt).
+- Numbers: log/lead_*.txt (head before the facing: table in the answer: man 0 -> 25-50 deg at tick 9; Dagon 2->11 at 18, 6->16 at 24), log/steps_*.txt (feet: slid, % of height per foot over a whole turn: clip 40, judged 10.8, now 10.1). Waiting for h1/h2.

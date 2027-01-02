@@ -64,7 +64,7 @@ index a50503ba9..1e7679362 100644
    {
      id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
-index af32905c8..0db35cedf 100644
+index af32905c8..4cd8bd829 100644
 --- a/src/data/solidTuning.ts
 +++ b/src/data/solidTuning.ts
 @@ -15,6 +15,8 @@ export const SOLID = {
@@ -80,7 +80,7 @@ index af32905c8..0db35cedf 100644
    jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
    seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
    waits: 36, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
-+  waitsMarked: 8, // ...or so few where the ground he stands on is marked for a blow, or burns: then thin limbs let him by at once...
++  waitsMarked: 4, // ...or so few in which any of it slows him where the ground he stands on is marked for a blow, or burns: then thin limbs let him by...
 +  leaves: 1.5, // ...as far as so many metres ahead of where he presses
 +  paces: 1.2, // metres about a place within which he may go to and fro...
 +  pacesFor: 110, // ...for so many frames before it is asked as well
@@ -88,7 +88,7 @@ index af32905c8..0db35cedf 100644
    lets: 40, // frames for which, where there is none, the limbs that the way out leads through let him by (thin ones, or if there is no way through those, others; if that does not free him, whatever stands where he presses), and then till he is clear of them
  
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
-index 12278307f..6d450d1cb 100644
+index 12278307f..104a4a5e3 100644
 --- a/src/systems/solid.ts
 +++ b/src/systems/solid.ts
 @@ -20,10 +20,11 @@ import { SIM, PLAYER } from '../data/tuning';
@@ -105,17 +105,18 @@ index 12278307f..6d450d1cb 100644
  import { hasStance } from './stance';
  
  /** Whether a body's parts are solid to the investigator now: one that fights as a horror does, roused, for as long as it is there. As it falls it is till half of it has gone. */
-@@ -38,6 +39,9 @@ interface Hold {
+@@ -38,6 +39,10 @@ interface Hold {
    pace: number;
    deep: number; // how deep he still stood in a part as the last step ended
    pressed: number;
++  slowed: number; // and for how long something has been in his way at all
 +  paced: number; // and how long he has gone to and fro within SOLID.paces of (aboutX, aboutZ)
 +  aboutX: number;
 +  aboutZ: number;
    out: number; // 0: he is held; 1: thin limbs let him out, where the way leads through them; 2: other limbs do; 3: whatever stands in the way he presses...
    opens: Map<Entity, Uint8Array>; // ...which of each body's those are...
    left: number; // ...for so many frames yet, and till he is clear of it...
-@@ -53,10 +57,12 @@ interface Hold {
+@@ -53,10 +58,12 @@ interface Hold {
  const holds = new WeakMap<Body, Hold>();
  /** The frame a body that walked last walked into one of them (tactics.ts: it has come as near as it can). */
  const met = new WeakMap<Body, number>();
@@ -125,11 +126,11 @@ index 12278307f..6d450d1cb 100644
  const holdOf = (b: Body): Hold => {
    let h = holds.get(b);
 -  if (!h) holds.set(b, (h = { pace: 0, deep: 0, pressed: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
-+  if (!h) holds.set(b, (h = { pace: 0, deep: 0, pressed: 0, paced: 0, aboutX: Infinity, aboutZ: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
++  if (!h) holds.set(b, (h = { pace: 0, deep: 0, pressed: 0, slowed: 0, paced: 0, aboutX: Infinity, aboutZ: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
    return h;
  };
  
-@@ -201,6 +207,13 @@ function clear(y: number, radius: number, height: number): number {
+@@ -201,6 +208,13 @@ function clear(y: number, radius: number, height: number): number {
    return worst(atX, y, atZ, radius, height);
  }
  
@@ -143,7 +144,7 @@ index 12278307f..6d450d1cb 100644
  const WALLED = 0.02; // metres a wall may move one who stands at a place for it to be free
  const trial = { x: 0, y: 0, z: 0 };
  /** Whether one could stand at (x, z): clear of the parts about him (but for those of the kind `but`), and of the walls. */
-@@ -209,6 +222,7 @@ function stands(g: Game, x: number, y: number, z: number, radius: number, height
+@@ -209,6 +223,7 @@ function stands(g: Game, x: number, y: number, z: number, radius: number, height
    trial.x = x;
    trial.y = y;
    trial.z = z;
@@ -151,7 +152,7 @@ index 12278307f..6d450d1cb 100644
    resolveCapsule(g.world, trial, radius, height, !!g.overworld);
    return Math.hypot(trial.x - x, trial.z - z) < WALLED;
  }
-@@ -270,10 +284,12 @@ function inOpen(g: Game, at: { x: number; y: number; z: number }, begun: number,
+@@ -270,10 +285,12 @@ function inOpen(g: Game, at: { x: number; y: number; z: number }, begun: number,
  
  /**
   * The easiest way from where he stands, in a pocket, to the open (round a limb, or over the end of it, before through the thick of it), through the limbs of the kind `but` and nothing else, toward where he presses (goX, goZ):
@@ -167,7 +168,7 @@ index 12278307f..6d450d1cb 100644
    const came = new Map<number, number>([[BEGUN, BEGUN]]); // each place that was come to, and where from
    const next: number[][] = [[BEGUN]]; // the places yet to be gone on from, by how hard each is to come to: a step, and for each ten centimetres it is within a limb as much again
    for (let hard = 0; hard < next.length && came.size < most; hard++) for (const here of next[hard] ?? []) {
-@@ -284,7 +300,7 @@ function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, g
+@@ -284,7 +301,7 @@ function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, g
        while (way[way.length - 1] !== BEGUN) way.push(came.get(way[way.length - 1])!);
        return way;
      }
@@ -176,7 +177,7 @@ index 12278307f..6d450d1cb 100644
      for (const by of STEPS) {
        const there = here + by;
        if (came.has(there)) continue;
-@@ -416,7 +432,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
+@@ -416,7 +433,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
      gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
      if (begun < count && stage === 'stops') {
        if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
@@ -185,16 +186,16 @@ index 12278307f..6d450d1cb 100644
      } else if (begun < count && stage === 'holds') {
        ram = Math.max(ram, flies ? SOLID.ram : body.height > SOLID.towers ? SOLID.strides : 0);
        if (!flies && !ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
-@@ -455,7 +471,7 @@ function hold(g: Game, who: Entity): void {
+@@ -455,7 +472,7 @@ function hold(g: Game, who: Entity): void {
      h.opens.clear();
    }
    if (!count) {
 -    h.pace = h.pressed = h.sought = h.deep = 0;
-+    h.pace = h.pressed = h.paced = h.sought = h.deep = 0;
++    h.pace = h.pressed = h.slowed = h.paced = h.sought = h.deep = 0;
      return;
    }
  
-@@ -536,10 +552,14 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
+@@ -536,10 +553,14 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
    const turn = wrapAngle(t.yaw - t.prevYaw);
    const [ax, az] = [at.x - t.pos.x, at.z - t.pos.z];
    const into = turn * (az * nx - ax * nz); // metres a frame that what touches him goes toward him as it turns
@@ -213,7 +214,7 @@ index 12278307f..6d450d1cb 100644
  }
  
  /**
-@@ -579,6 +599,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
+@@ -579,6 +600,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
      if (--h.sought <= 0) {
        h.sought = SOLID.seek.every;
        gatherAll(g, h, who, tr, from, radius, height, ringAt(SOLID.seek.steps), 'looks');
@@ -221,7 +222,7 @@ index 12278307f..6d450d1cb 100644
        seek(g, h, tr.pos, radius, height);
      }
      if (!h.free) {
-@@ -650,38 +671,86 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
+@@ -650,38 +672,87 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
    resolveCapsule(g.world, p, b.radius, b.height);
  }
  
@@ -261,7 +262,7 @@ index 12278307f..6d450d1cb 100644
 +  const pace = Math.hypot(vx, vz);
 +  const want = rolls ? PLAYER.walkSpeed / SIM.hz : pace / SIM.hz;
 +  if (pace < 1e-4 || want < PLAYER.walkSpeed / SIM.hz / 4) {
-+    h.pressed = h.paced = 0;
++    h.pressed = h.slowed = h.paced = 0;
 +    return;
 +  }
 +  const [goX, goZ] = [vx / pace, vz / pace];
@@ -272,11 +273,12 @@ index 12278307f..6d450d1cb 100644
 -  if ((tr.pos.x - cx) * m.vx + (tr.pos.z - cz) * m.vz <= 0) return; // (he presses in, not out)
 +  if (Math.hypot(tr.pos.x - h.aboutX, tr.pos.z - h.aboutZ) > SOLID.paces) [h.aboutX, h.aboutZ, h.paced] = [tr.pos.x, tr.pos.z, 0];
 +  h.paced++;
-+  if (h.out === 0 && h.pressed >= SOLID.waitsMarked && isMarked(g, tr.pos, radius)) { // (there may be another way out, and no time for it)
++  h.slowed = went < want * 0.9 ? h.slowed + 1 : Math.max(0, h.slowed - 1);
++  if (h.out === 0 && h.slowed >= SOLID.waitsMarked && isMarked(g, tr.pos, radius)) { // (there may be another way out, and no time for it)
 +    gatherAll(g, h, who, tr, from, radius, height, SOLID.leaves, 'looks');
 +    [h.goX, h.goZ] = [goX, goZ];
 +    if (ahead(g, h, tr.pos, THIN, SOLID.leaves, radius, height)) {
-+      [h.out, h.left, h.pressed, h.paced] = [1, SOLID.lets, 0, 0];
++      [h.out, h.left, h.pressed, h.paced, h.slowed] = [1, SOLID.lets, 0, 0, 0];
 +      return;
 +    }
 +  }
@@ -326,7 +328,7 @@ index 12278307f..6d450d1cb 100644
  
  const letBy = (g: Game, h: Hold, k: number): void => {
 diff --git a/src/systems/solidPose.ts b/src/systems/solidPose.ts
-index 9081df8a4..f54d3c0d3 100644
+index 9081df8a4..87f526ad3 100644
 --- a/src/systems/solidPose.ts
 +++ b/src/systems/solidPose.ts
 @@ -18,8 +18,9 @@ import { standsAt, turnApart } from './placed';
@@ -341,6 +343,15 @@ index 9081df8a4..f54d3c0d3 100644
  export const LIMB = 1;
  /** One that is thin enough to be rolled through, too. */
  export const THIN = 2;
+@@ -51,7 +52,7 @@ const kept = new WeakMap<Body, Kept>();
+ function create(body: Body): Kept {
+   const s = shapeOf(body);
+   const n = s ? s.radius.length : 1;
+-  const kind = new Uint8Array(n);
++  const kind = new Uint8Array(n).fill(TRUNK);
+   const tall = s ? body.height / s.height : 1;
+   if (s) for (let i = 0; i < n; i++) kind[i] = isLimb(s.parts[s.part[i]], s.radius[i] * tall) ? LIMB | (s.radius[i] * tall <= SOLID.thin ? THIN : 0) : TRUNK;
+   return {
 diff --git a/tests/hintLab.ts b/tests/hintLab.ts
 index e17b80091..8f435d07b 100644
 --- a/tests/hintLab.ts
