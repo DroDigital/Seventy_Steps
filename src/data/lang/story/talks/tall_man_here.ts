@@ -8,6 +8,7 @@ import type { ThreeTongues } from '../tongues';
 
 export const TALL_MAN_HERE_TALK: ThreeTongues = {
   de: {
+    "The Tall Man": "Der hochgewachsene Mann",
     "I should like to know one thing. Who was it that asked you to come?": "Eines wüsste ich gern. Wer war es, der Sie bat zu kommen?",
     "I have to go on.": "Ich muss weiter.",
     "Dr. Armitage, at the library.": "Dr. Armitage, von der Bibliothek.",
@@ -110,6 +111,7 @@ export const TALL_MAN_HERE_TALK: ThreeTongues = {
     }),
   },
   fr: {
+    "The Tall Man": "L'homme de haute taille",
     "I should like to know one thing. Who was it that asked you to come?": "Il y a une chose que j'aimerais savoir. Qui vous a demandé de venir ?",
     "I have to go on.": "Il faut que je continue.",
     "Dr. Armitage, at the library.": "Le Dr Armitage, de la bibliothèque.",
@@ -212,6 +214,7 @@ export const TALL_MAN_HERE_TALK: ThreeTongues = {
     }),
   },
   es: {
+    "The Tall Man": "El hombre alto",
     "I should like to know one thing. Who was it that asked you to come?": "Me gustaría saber una cosa. ¿Quién le pidió que viniera?",
     "I have to go on.": "Tengo que seguir.",
     "Dr. Armitage, at the library.": "El Dr. Armitage, de la biblioteca.",

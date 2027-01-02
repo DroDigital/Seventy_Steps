@@ -6,6 +6,7 @@ import type { ThreeTongues } from '../tongues';
 
 export const TALL_MAN_CORNER_TALK: ThreeTongues = {
   de: {
+    "The Tall Man": "Der hochgewachsene Mann",
     "I have thought about the name.": "Ich habe über den Namen nachgedacht.",
     "Yes?": "Ja?",
     "How did you get here?": "Wie sind Sie hierhergekommen?",
@@ -25,6 +26,7 @@ export const TALL_MAN_CORNER_TALK: ThreeTongues = {
     "Quite.": "Ganz recht.",
   },
   fr: {
+    "The Tall Man": "L'homme de haute taille",
     "I have thought about the name.": "J'ai réfléchi au nom.",
     "Yes?": "Oui ?",
     "How did you get here?": "Comment êtes-vous arrivé ici ?",
@@ -44,6 +46,7 @@ export const TALL_MAN_CORNER_TALK: ThreeTongues = {
     "Quite.": "Tout à fait.",
   },
   es: {
+    "The Tall Man": "El hombre alto",
     "I have thought about the name.": "He pensado en el nombre.",
     "Yes?": "¿Sí?",
     "How did you get here?": "¿Cómo ha llegado usted aquí?",

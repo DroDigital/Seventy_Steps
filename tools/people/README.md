@@ -53,6 +53,13 @@ npx vitest run tests/placeBodies.test.ts tests/figureModels.test.ts
 - Pictures of the running game are read late: the first one after a load may lack the person. Take a second.
 - A page that a server serves is loaded anew when a file changes: no edit while pictures are being taken.
 
+- Two takes for one body are told apart by which is nearer, so they must stand in each other's place already in `takes()`: a head that still lay in the other's chest gave spikes, and skin on a scarf. Cut along an edge that is not level by angle (`RIM` in `bodies/clapham_lee.py`), and close it shallow (`closed(sunk=0.012)`): a deep hollow comes out of the wrap with ragged walls.
+- A head let into a collar needs its neck slimmed and cut short, or the neck stands where the scarf ought to be seen.
+- `HANDS` is the hollow of the fist beside the thumb, in millimetres from the wrist, with the hand hanging down. Guessed, the fingers bend at the wrong place or not at all. Draw the fist from in front and from outside, with a scale about the wrist, and read it off; a hand of 1.2 times the size has it higher than one thinks (-44, not -66).
+- A new name in `sources.json` needs its files in `public/people` before anything that starts Vite (`export_bind.mjs` too) will run: put a first draft there.
+- A thing that is carried is hung from the hand as it is after `reach`, and not from where the hand was told to go: an arm at the end of its length is two centimetres short.
+- Somebody seated whose hips never move is counted dead, and looks it: a few millimetres of `life.w` in the hips and the lean are enough.
+
 ## The ten things every new body is looked at for
 
 Written on 2 January 2027, after the first three (`ed`, `iwanicki`, `alice`) had been looked at in the running game by somebody who did not believe in them. Each of these was wrong with one of them, or

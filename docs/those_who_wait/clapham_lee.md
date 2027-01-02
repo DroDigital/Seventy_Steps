@@ -77,6 +77,29 @@ Hill is a second thread for whoever asks: the Major does not know whether Hill j
 - That the others of West's dead were told to dismiss when West was done with, and have nowhere to go.
 - That he put the case down once and lost it for a week, that his man will not touch it, and that he bites his nails.
 
+## The body (made 2027-01-02)
+
+**The Major**, `public/people/clapham_lee.s7m`, by `tools/people/bodies/clapham_lee.py`, out of two takes: a headless officer and a wax head. The head of the first is cut off along the upper edge of its silk scarf, and the wax let in there 1.4 centimetres too far forward; the
+cap is of one piece with the wax, as it is on a dummy. The scarf is the shoulders' and hardly the head's: when the face is turned at last, it turns in it. The eyes are painted and never close, and the mouth is a line of paint. 18,261 triangles near by, 6,560, 2,666.
+
+| | |
+|---|---|
+| the body, take f | task `01a2d769-fc44-7320-af36-0d8d36397773`, model `01a2d76a-f6c7-7590-bf09-02ee858655b8`. The casting had chosen take b, which wears a private's blouse with cartridge pouches; the sheet asks for an officer's own tailor |
+| the wax head, take a | task `01a2bf65-f38c-7d0a-b463-6743da2a5cf7`, model `01a2bf67-b565-73af-91b0-5cb2f61e0ac3` |
+| what was written for take f | the frame for fists (`tools/people/README.md`), and: "A tall portly gentleman of fifty, very upright, deep chest, slight paunch, long legs, wearing the immaculate tailored service dress of a senior army officer of 1914. Drab khaki-brown barathea tunic, smooth and well pressed, close fitting, narrow smooth sleeves, closed to the throat with a high stand-and-fall collar, four flat buttoned pockets, long flared skirts to mid thigh. Plain polished brown leather belt with a brass buckle and one narrow leather strap running diagonally across the chest over the right shoulder. Cream silk scarf wound smooth and high round the neck right up to the jaw. Drab khaki cavalry breeches, flared at the thigh, tight at the knee. Tall straight polished dark brown riding boots to just below the knee. Bare pale greyish-white hands. Bald plain smooth mannequin head without hat." |
+| ...and against | "holster, pouches, ammunition, rumpled, baggy, puffy sleeves, bulging sleeves, cargo pockets, epaulettes, lettering, emblem, medals, lapels, open collar, necktie, hat, cap, helmet, hair, gloves, pink hands, short legs, laced boots, trousers, scarf ends hanging" |
+
+No crowns on the cuffs and no stitch at the collar: at 640 by 360 a crown is less than a dot.
+
+**His man**, `public/people/majors_man.s7m`, by `bodies/majors_man.py`, take d of the casting (task `01a2bf5d-832f-771e-8684-9900d4c8cda5`, model `01a2bf5e-6741-7884-af48-3e6f7c2801f5`): 2.15 metres, livid, one cheek hollow, a private's greatcoat that hangs on cloth of its own. The
+collar belongs to the trunk, and the head turns within it. 16,866 triangles, 6,776, 2,794.
+
+**The case**, `public/people/things/black_case.s7m` (`tools/people/thing.py`): its origin is the middle of its grip, so that it hangs from there; the dent is in the mesh. The ammunition box, the sheet and the pencil and the coat are made in code (`src/render/personActs/blackCase.ts`).
+
+**What the body changed in the act** (`src/render/personActs/clapham_lee.ts`, `majors_man.ts`). The box stands behind him from the first, or it would have to come from somewhere. So large a case cannot hang close to a leg, and it swings a moment late. The coat put round him is another than his man's own, who keeps his;
+and his man, who kept away from the case by the chimney, stands behind his shoulder from then on, and where the face has been turned to the lit door likewise. What fingers do on the lid leads the shoulder along. As he speaks it is the case that stirs, by the loudness of the recording (`src/render/caseVoice.ts`);
+`SPEAKING.never` keeps everybody's nods from him.
+
 ## 7. What must not go wrong
 
 - The voice must never seem to come from the face. If it can come from one place only, it is the case.

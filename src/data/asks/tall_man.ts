@@ -45,13 +45,14 @@ const NOTHING_LEFT: Inquiry = ask('work_none', WORK, '[kindly] Not tonight. Sit 
 /** Each of these while `quest` has been taken up, whether it is done or not. */
 const begun = (quest: string, last: number, row: Inquiry): Inquiry[] => [...Array.from({ length: last + 1 }, (_, i) => i), 'done' as const].flatMap((s) => during(quest, s, { ...row, id: `${row.id}_${s}` }));
 
-const ALL_HIS_ERRANDS: readonly Inquiry[] = [
+/** All three, also before they can be had. */
+export const ALL_HIS_ERRANDS: readonly Inquiry[] = [
   ERRAND_CHALK,
   ...begun(CHALK, 0, ERRAND_LETTER),
   ...(__DEMO__ ? begun(REST, 0, NOTHING_LEFT) : [...ERRAND_GLASS.flatMap((row) => begun(REST, 0, row)), ...begun(INSTRUMENT, 1, NOTHING_LEFT)]),
 ];
 const ERRANDS_OF_HIS: readonly Inquiry[] = HIS_WORK.errands ? ALL_HIS_ERRANDS : [NOTHING_LEFT];
-/** What he says of them, which is recorded, also before they can be had. */
+/** What he says of them, which is recorded. */
 export const HIS_ERRANDS_SAID: readonly string[] = ALL_HIS_ERRANDS.flatMap((i) => i.then);
 
 /** Who has signed before. He speaks well of them all. */

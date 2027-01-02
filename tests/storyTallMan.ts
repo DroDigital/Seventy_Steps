@@ -4,7 +4,7 @@
  * here and not with everybody else's, as those of the people at the places are, so that all he says stands together.
  */
 
-import { TALL_MAN } from '../src/data/asks/tall_man';
+import { ALL_HIS_ERRANDS, TALL_MAN } from '../src/data/asks/tall_man';
 import { TALL_MAN_CORNER } from '../src/data/asks/tall_man_corner';
 import { TALL_MAN_COURT } from '../src/data/asks/tall_man_court';
 import { TALL_MAN_HERE } from '../src/data/asks/tall_man_here';
@@ -24,7 +24,7 @@ const said = (ls: readonly string[]): string[] => ls.map((l) => shown(unmarked(l
 
 /** What can be asked of him, by where he stands: one man, and four speakers. In the demo, those of them that it has. */
 export const HIS_ASKS: Readonly<Record<string, Asks>> = Object.fromEntries(
-  Object.entries({ tall_man: TALL_MAN, tall_man_here: TALL_MAN_HERE, tall_man_corner: TALL_MAN_CORNER, tall_man_court: TALL_MAN_COURT }).filter(([id]) => !__DEMO__ || (KEEP.strangers as readonly string[]).includes(id)),
+  Object.entries({ tall_man: { ...TALL_MAN, inquiries: [...TALL_MAN.inquiries, ...ALL_HIS_ERRANDS] }, tall_man_here: TALL_MAN_HERE, tall_man_corner: TALL_MAN_CORNER, tall_man_court: TALL_MAN_COURT }).filter(([id]) => !__DEMO__ || (KEEP.strangers as readonly string[]).includes(id)),
 );
 
 /** What he says of his own accord, and what is seen at the steps (data/tallMan.ts). */

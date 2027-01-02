@@ -9,6 +9,7 @@ import type { ThreeTongues } from '../tongues';
 
 export const TALL_MAN_TALK: ThreeTongues = {
   de: {
+    "The Tall Man": "Der hochgewachsene Mann",
     "I have thought about the page.": "Ich habe über die Seite nachgedacht.",
     "Have you?": "Haben Sie?",
     "Is there something I can do?": "Kann ich etwas tun?",
@@ -127,6 +128,7 @@ export const TALL_MAN_TALK: ThreeTongues = {
     }),
   },
   fr: {
+    "The Tall Man": "L'homme de haute taille",
     "I have thought about the page.": "J'ai réfléchi à la page.",
     "Have you?": "Vraiment ?",
     "Is there something I can do?": "Puis-je faire quelque chose ?",
@@ -245,6 +247,7 @@ export const TALL_MAN_TALK: ThreeTongues = {
     }),
   },
   es: {
+    "The Tall Man": "El hombre alto",
     "I have thought about the page.": "He pensado en la página.",
     "Have you?": "¿De veras?",
     "Is there something I can do?": "¿Puedo hacer algo?",
