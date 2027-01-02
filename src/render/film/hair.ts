@@ -178,7 +178,7 @@ function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number
   const [a, b, n0, off, own] = Array.from({ length: 5 }, () => new THREE.Vector3());
   const all: Spot[] = rim.flatMap(([v, w]) => { // from the face's own edge up to the skull, with no gap between
     const long = a.fromBufferAttribute(pos, v).distanceTo(b.fromBufferAttribute(pos, w));
-    const before = [a, b].every((at) => Math.abs(Math.atan2(at.x - middle.x, at.z - middle.z)) < 1.25);
+    const before = [a, b].every((at) => Math.abs(Math.atan2(at.x - middle.x, at.z - middle.z)) < 1.7); // (on beyond the temples to where the hair is over it: a long straight edge there went in under the skull too soon, where that bends away, and caught the lamp)
     const many = lies || !before ? 1 : Math.ceil(long / PIECE);
     return Array.from({ length: many }, (_, i) => [{ v, w, k: i / many }, { v, w, k: (i + 1) / many }]).flat();
   });

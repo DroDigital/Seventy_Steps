@@ -32,7 +32,7 @@ export interface WornOil {
 export function takesOil(m: THREE.ShaderMaterial, weapon: string): void {
   if (!BLADE_SPAN[weapon]) return;
   m.defines.BLADE_OIL = '';
-  m.uniforms.uOil = { value: new THREE.Vector4() };
+  m.uniforms.uOil = { value: new THREE.Vector4(0, 0, 0, 0) }; // (none of it: a new Vector4 has a w of 1)
   m.uniforms.uOilOn = { value: new THREE.Vector4(1, 0, 0, 0) };
   m.uniforms.uOilSpan = { value: new THREE.Vector2(...BLADE_SPAN[weapon]) };
 }

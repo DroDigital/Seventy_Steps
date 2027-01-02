@@ -383,7 +383,7 @@ export function eyed(f: Figure): Eyes {
   g.setIndex(faces);
   skin.mesh.geometry = g;
   const material = skin.mesh.material as THREE.ShaderMaterial;
-  const looks = new THREE.Vector4();
+  const looks = new THREE.Vector4(0, 0, 0, 0);
   material.uniforms.uLooks = { value: looks };
   material.defines.EYES_MADE = '';
   const changed = (a: Looks, b: Looks): boolean => Math.abs(a.aside - b.aside) + Math.abs(a.up - b.up) > 0.003 || Math.abs(a.shut - b.shut) > 0.003;

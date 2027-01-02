@@ -22,7 +22,7 @@ import { waterOver } from '../systems/wet';
 export function takesStains(m: THREE.ShaderMaterial): void {
   m.defines.FIGURE_STAIN = '';
   m.uniforms.uStain = { value: new THREE.Vector4(0, 0, 0, 0) }; // (a new Vector4 has a w of 1: he was soaked in black wherever nothing lays it, as in a film)
-  m.uniforms.uStainOn = { value: new THREE.Vector4() };
+  m.uniforms.uStainOn = { value: new THREE.Vector4(0, 0, 0, 0) };
 }
 
 /** One thing's: its colour, how much of it (0..1), and when the last came on it. */

@@ -21,7 +21,7 @@ import { letGo, matter } from '../src/render/film/setKit';
 import { loadFigureModels } from '../src/render/figureModels';
 import { HANGS } from '../src/render/lanternBulk';
 import { parseLantern, setLanternModel } from '../src/render/lanternModel';
-import { createTexture } from '../src/render/worldMaterial';
+import { createTexture, worldUniforms } from '../src/render/worldMaterial';
 
 const CAST = [...KEEP.npcs, ...OPENING_CAST];
 
@@ -60,6 +60,17 @@ describe('the people of the films', () => {
       expect(actor(id).f.skin?.fitted, id).toBe(true);
     }
     expect(actor('player').f.skin?.fitted).toBe(true);
+  });
+
+  it('has nothing on anybody that the world lays on them as they live there: no stain, no stone, no rime, no oil on a blade', () => { // (one after another came with an end of 1, which is how three makes a vector of four, and the investigator sat in the films soaked in black, and then frozen)
+    for (const who of ['player', ...CAST]) {
+      for (const m of actor(who).f.materials) {
+        for (const [name, its] of Object.entries(m.uniforms)) {
+          if (its === worldUniforms[name as keyof typeof worldUniforms] || !(its.value instanceof THREE.Vector4)) continue;
+          expect(its.value.toArray(), `${who}: ${name}, which nobody has laid`).not.toEqual([0, 0, 0, 1]);
+        }
+      }
+    }
   });
 
   it('reads no texture of the world’s any smoother for having been in a film', () => {
