@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index de1dddda6..4a08ddf74 100644
+index de1dddda6..dd3f6ce7a 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
 @@ -49,7 +49,8 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
@@ -62,16 +62,22 @@ index de1dddda6..4a08ddf74 100644
     **What hangs loose there is knocked** (`render/models/modelKnock.ts`): hair, cords, a tail's end and the skirts of a coat fly the way the blow drove, and swing back of themselves, as chains and as cloth.
  4. **The body answers for that part** (`UPRIGHT`, `LEVEL`, `SOFT` in `woundTuning.ts`).
  
-@@ -214,7 +228,7 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
- | a leg | the knee is knocked aside and gives, that hip drops, the foot is snatched up and set down again; the arms go out for its balance | that quarter of it drops |
- | a tentacle, a tail, a wing | it bends away from the blow and what lies beyond the wound curls up on itself, joint by joint, and slowly uncurls | the same |
+@@ -211,10 +225,11 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
+ | the flank | bends round it | bends its spine away, head and rump round to the place |
+ | the head | ducks away, shoulders up about the neck, arms up | throws its head up and aside |
+ | an arm | that shoulder is drawn back and it bends over the arm, held to the ribs; the free hand goes to it | (its forelegs are legs) |
+-| a leg | the knee is knocked aside and gives, that hip drops, the foot is snatched up and set down again; the arms go out for its balance | that quarter of it drops |
+-| a tentacle, a tail, a wing | it bends away from the blow and what lies beyond the wound curls up on itself, joint by joint, and slowly uncurls | the same |
++| a leg | the knee is knocked aside and gives, that hip drops, the foot is snatched up and set down again (struck as it comes down from a step aside it comes down where and when that has it, and one that its clip has up in the air stays its clip's); the arms go out for its balance | that quarter of it drops |
++| a tentacle, a tail, a wing | it bends away from the blow and what lies beyond the wound curls up on itself, joint by joint, and slowly uncurls (whether it is a bud that starts out or a limb that is drawn in is settled as it is struck) | the same |
  
 -5. **A free hand goes to the place** and lies on it, palm to the flesh, and **its look goes down to it** (`guard.ts`). A hand that carries something does not let it go.
 +5. **A free hand goes to the place** and lies on it, palm to the flesh, and **its look goes down to it** (`guard.ts`). A hand that carries something does not let it go. It sets out softly (`HANDS.sets`): the jolt is the blow's, the hand is the body's own.
++   - It leaves the place as an arm goes, not in one picture: for a blow of its own within that blow's own gathering (`ANSWER.minds`), quicker for a stagger, and back to it after one. Its elbow comes round with it (`HANDS.tips`).
     - It takes hold where a hand can (`hold.ts`): of what faces the front of its own body, square to the way the part runs, never behind the back or up between an arm and the ribs. Of a body bent double it takes the breast, not the top of the shoulders under the chin.
     - It goes round its shoulder and before the breast, never through the body, and struck again elsewhere it goes over from the one place to the other the same way. The shoulder comes along with a long reach.
     - The forearm rolls so that the palm comes to lie on the flesh (80 degrees each way), the wrist bends no further than a wrist does (66), and the elbow finds its own way (`elbow.ts`): hanging, clear of the ribs and the head, the arm turned in its
-@@ -313,6 +327,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
+@@ -313,6 +328,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
  - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`). `guard`: how far its arms come to the place; under 1 an arm only starts for it, and does something of its own.
  - `bends`: how far a link of what hangs in a chain may stand bent against the one before it; `falls`: how much longer than all else it takes to go over from one clip's hanging to the next one's (a mantle that hangs in one and flies in the other).
  - `gaze.throws`: how much of a head thrown back in a blow or an act is left it.
@@ -79,12 +85,13 @@ index de1dddda6..4a08ddf74 100644
  - `place`: how it stands, if it cannot walk: what of it is part of the floor, what it stands or is walked on, by what it hauls itself round (`placeTypes.ts`).
  - `still` with `why`, if the tale says it is still. `later`: from which phase it is otherwise (its springs, `soft`, too).
  
-@@ -326,10 +341,13 @@ wound (`<part>:<side>:heavy`, and `:ahead`, `:turning`, `:after=<ticks>` for one
+@@ -326,10 +342,14 @@ wound (`<part>:<side>:heavy`, and `:ahead`, `:turning`, `:after=<ticks>` for one
  ## What holds it
  
  - `tests/bossMotion.test.ts`: every name in the data is a bone or a clip of that body; it stands alive or is still on purpose; its feet stand whichever way it goes; in the frames that strike, its trunk and head are where its clip has them.
 +- `tests/bossOnset.test.ts`: wherever it is struck the very place is off in the next picture and far enough to be seen within four, and is there as the fight stops; what was driven off is let go from rest; a giant's trunk does not jump for a cut in the arm; a struck foot is off the ground and down again; and a blow
 +  of its own that it is in the midst of still goes where it was going.
++- `tests/bossJoins.test.ts`: a wound that staggers it, a blow of its own begun with a hand on the wound, a wound in the midst of a step aside: nothing of it is somewhere else in one picture as the one meets the other.
  - `tests/bossWounds.test.ts`: each is answered in a way of its own, each part otherwise, and the struck part goes the most.
  - `tests/bossMade.test.ts`: what is one thing stays one, wood does not bend, a leaf keeps to its hinge, a curtain does not throw the house; a polyp goes the way it was driven and down over the limb that was cut; a mouth gapes, an eye goes out and comes again, and no shape goes further
    than it goes; eyes stay in the skin, jelly clings to the floor, and no tail cracks like a whip at its end.
@@ -117,7 +124,7 @@ index 74f3d3f5a..fe911ca0e 100644
  
  Nothing has to be made anew: its model, its life, its speed and its blows are read as it is played.
 diff --git a/docs/MAP.md b/docs/MAP.md
-index ef1d8c303..f10d88817 100644
+index ef1d8c303..ac1ea1259 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -885,8 +885,8 @@ New work adds its line here, not to CLAUDE.md.
@@ -127,10 +134,23 @@ index ef1d8c303..f10d88817 100644
 -  blows, `wheel` its turning on the spot, `soft` what follows on, `curve`, `blend`, `mend`, `steady` its clips played, with their jolts drawn out, `gesture` the strokes a boss's data lays over them; `hurt` a wound, with `region`, `mass`, `throw`, `flesh`, `withdraw`; `guard` the hands that go to it, with `hold` where they lie and `elbow` how the arm goes; `held` what lies in a hand); how the game tells it what happens `render/models/modelLiving.ts` (`modelViews.ts`,
 -  and `modelGore.ts` `met`: where a blow landed); what hangs loose knocked by it `render/models/modelKnock.ts`. `?life=off` plays the clips alone. `tests/bossMotion.test.ts`, `tests/bossWounds.test.ts`, `tests/bossSmooth.test.ts` (nothing leaps), `tests/bossSizes.test.ts` (no size goes through nothing or swells past itself), `tests/bossHands.test.ts`, `tests/bossGround.test.ts` (what reaches the ground lies on it) (their rig `tests/lifeRig.ts`). A tail, a rope, a lash that lies on the ground: `render/models/lying.ts` (`lies` in the data). Which points of its skin hang on which bone, and which of those stand out furthest, gone over once for a model: `render/models/hangsOn.ts`. A trunk held up off it: `render/models/life/upheld.ts` (`upheld` in the data), `tests/bossUpheld.test.ts`; what is still in it, and looks nowhere: `render/models/life/buried.ts`, `tests/bossBuried.test.ts`; feet and hands under water: `tests/bossWades.test.ts`. Skin let go of bones it has nothing to do with, as a model is loaded: `render/models/skinStray.ts` (`skin` in the data). A body that cannot walk, set in its place (`place` in the data, `data/motion/placeTypes.ts`, its numbers `placeTuning.ts`): `systems/placed.ts` (how it was set down, and where it is struck; `movement.ts` pushes it no more), `systems/wardrobe.ts` (a window walked round on its corners), and drawn by `render/models/life/place.ts` (what lies stays, what stands rocks) and `grips.ts` (hands that hold on round a pit's rim); `tests/bossPlace.test.ts`. The foot of a mass that has no feet (`sole` in the data): its skin parted into lobes as the model is loaded `render/models/skinSole.ts`, those stood in the world and brought on `render/models/life/creep.ts`, what it holds out of itself kept off the floor `render/models/life/offFloor.ts`, what is the same for all of them `data/motion/soleTuning.ts`, held by `tests/bossSole.test.ts`. How it dies and lies where it came down `render/models/life/deathFall.ts` (`DEATH_FALL`), `tests/bossDeathFall.test.ts`; what goes on legs borne up where its trunk would go into the ground `render/models/life/onLegs.ts` (`ON_LEGS`); where a body goes down into the sand `render/models/life/plunge.ts` (`plunges` in the data, `PLUNGES`); a rope that hangs of its own weight `render/models/life/limp.ts` (`limp`, `LIMP`). Filmed without a browser by `tools/motion_strips.mjs` (`tools/motion/`: `game` the game's code bundled for it, `rows` what a row asks, `play` plays it, `skin` and `paint` draw it, `sheet` lays it out, `measure` the numbers), and from the running game by `tools/boss_life_shots.mjs`. A hanging chain on a body taller than two metres, and how far any may bend: `modelPose.ts` `swing`.
 +  blows, `wheel` its turning on the spot, `soft` what follows on, `curve`, `blend`, `mend`, `steady` its clips played, with their jolts drawn out, `gesture` the strokes a boss's data lays over them; `hurt` a wound, with `region`, `mass`, `throw`, `jolt` (what a blow does at once: driven off, held, let go), `shove` (the flesh at the very place, a leg that gives, the foot of a mass that flinches), `flesh`, `withdraw`; `guard` the hands that go to it, with `hold` where they lie and `elbow` how the arm goes; `held` what lies in a hand); how the game tells it what happens `render/models/modelLiving.ts` (`modelViews.ts`,
-+  and `modelGore.ts` `met`: where a blow landed); what hangs loose knocked by it `render/models/modelKnock.ts`. `?life=off` plays the clips alone. `tests/bossMotion.test.ts`, `tests/bossLeads.test.ts` (what goes first in a turn, a stagger and a step aside), `tests/bossWounds.test.ts`, `tests/bossOnset.test.ts` (a wound is seen in the picture after the blow), `tests/bossSmooth.test.ts` (nothing leaps), `tests/bossSizes.test.ts` (no size goes through nothing or swells past itself), `tests/bossHands.test.ts`, `tests/bossGround.test.ts` (what reaches the ground lies on it) (their rig `tests/lifeRig.ts`). A tail, a rope, a lash that lies on the ground: `render/models/lying.ts` (`lies` in the data). Which points of its skin hang on which bone, and which of those stand out furthest, gone over once for a model: `render/models/hangsOn.ts`. A trunk held up off it: `render/models/life/upheld.ts` (`upheld` in the data), `tests/bossUpheld.test.ts`; what is still in it, and looks nowhere: `render/models/life/buried.ts`, `tests/bossBuried.test.ts`; feet and hands under water: `tests/bossWades.test.ts`. Skin let go of bones it has nothing to do with, as a model is loaded: `render/models/skinStray.ts` (`skin` in the data). A body that cannot walk, set in its place (`place` in the data, `data/motion/placeTypes.ts`, its numbers `placeTuning.ts`): `systems/placed.ts` (how it was set down, and where it is struck; `movement.ts` pushes it no more), `systems/wardrobe.ts` (a window walked round on its corners), and drawn by `render/models/life/place.ts` (what lies stays, what stands rocks) and `grips.ts` (hands that hold on round a pit's rim); `tests/bossPlace.test.ts`. The foot of a mass that has no feet (`sole` in the data): its skin parted into lobes as the model is loaded `render/models/skinSole.ts`, those stood in the world and brought on `render/models/life/creep.ts`, what it holds out of itself kept off the floor `render/models/life/offFloor.ts`, what is the same for all of them `data/motion/soleTuning.ts`, held by `tests/bossSole.test.ts`. How it dies and lies where it came down `render/models/life/deathFall.ts` (`DEATH_FALL`), `tests/bossDeathFall.test.ts`; what goes on legs borne up where its trunk would go into the ground `render/models/life/onLegs.ts` (`ON_LEGS`); where a body goes down into the sand `render/models/life/plunge.ts` (`plunges` in the data, `PLUNGES`); a rope that hangs of its own weight `render/models/life/limp.ts` (`limp`, `LIMP`). Filmed without a browser by `tools/motion_strips.mjs` (`tools/motion/`: `game` the game's code bundled for it, `rows` what a row asks, `play` plays it, `skin` and `paint` draw it, `sheet` lays it out, `measure` the numbers), and from the running game by `tools/boss_life_shots.mjs`. A hanging chain on a body taller than two metres, and how far any may bend: `modelPose.ts` `swing`.
++  and `modelGore.ts` `met`: where a blow landed); what hangs loose knocked by it `render/models/modelKnock.ts`. `?life=off` plays the clips alone. `tests/bossMotion.test.ts`, `tests/bossLeads.test.ts` (what goes first in a turn, a stagger and a step aside), `tests/bossWounds.test.ts`, `tests/bossOnset.test.ts` (a wound is seen in the picture after the blow), `tests/bossJoins.test.ts` (nothing leaps where a wound meets a stagger, a blow or a step aside), `tests/bossSmooth.test.ts` (nothing leaps), `tests/bossSizes.test.ts` (no size goes through nothing or swells past itself), `tests/bossHands.test.ts`, `tests/bossGround.test.ts` (what reaches the ground lies on it) (their rig `tests/lifeRig.ts`). A tail, a rope, a lash that lies on the ground: `render/models/lying.ts` (`lies` in the data). Which points of its skin hang on which bone, and which of those stand out furthest, gone over once for a model: `render/models/hangsOn.ts`. A trunk held up off it: `render/models/life/upheld.ts` (`upheld` in the data), `tests/bossUpheld.test.ts`; what is still in it, and looks nowhere: `render/models/life/buried.ts`, `tests/bossBuried.test.ts`; feet and hands under water: `tests/bossWades.test.ts`. Skin let go of bones it has nothing to do with, as a model is loaded: `render/models/skinStray.ts` (`skin` in the data). A body that cannot walk, set in its place (`place` in the data, `data/motion/placeTypes.ts`, its numbers `placeTuning.ts`): `systems/placed.ts` (how it was set down, and where it is struck; `movement.ts` pushes it no more), `systems/wardrobe.ts` (a window walked round on its corners), and drawn by `render/models/life/place.ts` (what lies stays, what stands rocks) and `grips.ts` (hands that hold on round a pit's rim); `tests/bossPlace.test.ts`. The foot of a mass that has no feet (`sole` in the data): its skin parted into lobes as the model is loaded `render/models/skinSole.ts`, those stood in the world and brought on `render/models/life/creep.ts`, what it holds out of itself kept off the floor `render/models/life/offFloor.ts`, what is the same for all of them `data/motion/soleTuning.ts`, held by `tests/bossSole.test.ts`. How it dies and lies where it came down `render/models/life/deathFall.ts` (`DEATH_FALL`), `tests/bossDeathFall.test.ts`; what goes on legs borne up where its trunk would go into the ground `render/models/life/onLegs.ts` (`ON_LEGS`); where a body goes down into the sand `render/models/life/plunge.ts` (`plunges` in the data, `PLUNGES`); a rope that hangs of its own weight `render/models/life/limp.ts` (`limp`, `LIMP`). Filmed without a browser by `tools/motion_strips.mjs` (`tools/motion/`: `game` the game's code bundled for it, `rows` what a row asks, `play` plays it, `skin` and `paint` draw it, `sheet` lays it out, `measure` the numbers), and from the running game by `tools/boss_life_shots.mjs`. A hanging chain on a body taller than two metres, and how far any may bend: `modelPose.ts` `swing`.
  - 2026-12-28, what the great adversaries draw after them over the ground (docs/BOSS_MOTION.md, 17 and 18): `render/models/dragged.ts` (a tail, a rope, a train of rags held by the ground; `trails` and `lies` in the data, `DRAGS` in `data/motion/motionTuning.ts`), the hem that drags in `modelDrape.ts` (`DRAPE.drags`); Yig's body `render/models/life/serpent.ts` (which way each link lies), `serpentRing.ts` (the coil he stands in), `serpentLine.ts` (the track he goes), `serpentWind.ts` (the coil laid again as he stops), `SERPENT` in the tuning; `tests/bossTrails.test.ts`.
  - 2026-12-28, the great adversaries' feet, that never slide (docs/BOSS_MOTION.md, "The feet"): beside `feet`, `legs`, `limb`, `roll`, `course`, `wheel` and `slip` in `render/models/life`: `tread.ts` (what of a sole comes nearest the ground, read off the skin), `bound.ts` (Brown Jenkin's leaps),
    `hands.ts` (a giant's hands that come down on the ground); as a model is loaded `render/models/skinFoot.ts` (a sole hangs on its own foot) and `skinTrain.ts` (the train of a robe on the toes); `FEET`, `ROLL`, `SLIP`, `BOUNDS`, `LEANS` in `data/motion/motionTuning.ts`; `tests/bossFeet.test.ts` (what it has them do: `tests/lifeDeeds.ts`).
+diff --git a/docs/TOOLS.md b/docs/TOOLS.md
+index 3d8636364..e2ec1ce72 100644
+--- a/docs/TOOLS.md
++++ b/docs/TOOLS.md
+@@ -58,7 +58,7 @@ each needs and the doc that explains it.
+ - `python3 -I tools/creatures/tripo_body.py <download> <id> --ahead x|-x|y|-y` (2026-12-07): an unrigged Tripo body (one no
+   biped rig fits, e.g. a fish) turned so its head points ahead; no bones or weights are kept, the module gives the skeleton.
+ - The creatures' models (2026-11-29, docs/CREATURE_MODELS.md; needs `pip install bpy numpy pillow scipy`, Python 3.13; `bpy` a tool only): `python3 -I tools/creatures/fetch.py` (the CC0 sources into `tools/creatures/build/sources`, never committed), `node tools/creatures/export_data.mjs <id>` (its capsule and compiled moves into `build/game.json`), `python3 -I tools/creatures/build.py <id> [--grey] [--redo mesh,paint,clips|all] [--sheet out.png] [--module]` (clay `creatures/<id>.py` -> mesh -> UVs and levels of detail -> the pages `creatures/<id>_paint.py` -> the clips `creatures/<id>_clips.py` and blows `<id>_blows.py` -> `public/creatures/models/<id>.s7m`; `--grey` the block-out), `python3 -I tools/creatures/check.py <id> [--clip walk --frames 0,9,18 --views left,front --out x.png]` (budgets, the page's stretch, each clip's warnings, markers against the game's frames, and since 2026-12-03 nothing through its own body on any frame, `selfhit.py`, which `build.py` also runs and records and `tests/modelSelfHit.test.ts` holds; or a clip's frames drawn, what lies inside another part red), `python3 -I tools/creatures/crossing.py <id> [--only clip,clip]` (2026-12-02: whether a clip carries the body through the clay of its other parts), then `npm run check` (`tests/creatureModels.test.ts`). To compare another way of doing a stage (2026-12-02, "What a full Blender adds"): `build.py <id> --work <id>@<name> --alt mesh=joints|rings|quadriflow|mmg,unwrap=charts|smartNN|slimNN|zeeks,pack=blender,weights=smooth|heat` builds it in a work folder of its own (`mesh_alt.py`, `uv_charts.py`, `weights_alt.py`; a stage not named is done the build's way, `WAYS` in `build.py`: the charts' unwrap and Blender's packer since 2026-12-02), `check.py <id> --work <id>@<name>` gates it, `python3 -I tools/creatures/stage_report.py <id> mesh|weights [--out sheet.png]` and `stage_report.py <id> page <work> ...` measure and draw them; on a machine with a Blender but no pip `bpy`, any of these runs as `Blender -b --factory-startup --python-exit-code 1 --python tools/creatures/in_blender.py -- tools/creatures/<tool>.py <args>` (never enable an add-on in such a run). In the game (Playwright, `npm run dev`): `node tools/creature_shots.mjs <out> <id> blockout|turn|clip <name>|video <name or move>|strike <move>|cut <the investigator's move> [--kill] [--volumes] [--world] [--light lantern] [--variant eldritch] [--filter bilinear] [--scale 2] [--alone]` (beside its sprite, or with `--alone` by itself, the game's own low-resolution frame; `strike` its move at the frames it strikes on, `cut` the investigator striking it, `--volumes` the fight's volumes drawn over it), `node tools/creatures/bench_models.mjs bench|crowd` (frames with sprites and with models), `node tools/creatures/measure_world.mjs` (the world's texel density). The self-hit pass (2026-12-05) measures a creature's clips across the cores and keeps each as it is done, so a build that is stopped takes up where it was: `SELFHIT_JOBS=<n>` says how many workers (1: none, one process), `SELFHIT_GB=<n>` how much memory they may take in all (10; a worker is counted at 0.8 GB), e.g. `SELFHIT_JOBS=2 python3 -I tools/creatures/build.py <id>` for two builds side by side on four cores. Since 2026-12-22 a horror's frame takes it a third of a second or so (`winding.py`), and stopping a build stops its workers. `creature_shots.mjs ... --whole` draws a body never seen whole (the Unnamable) whole, for its sheet's pictures only. `strike <move> --held <n>` (2026-12-25) holds the blow back so many frames more, as a horror's held blow is (`data/heldBlows.ts`); `--frames` are then steps from its start. `strike <move> --marks` puts the lens on the ground a blow marked and keeps the whole frame (frames may run past the move's end). `--phase <k>` (0 the first; 2026-12-22) holds its fight there, for a body whose later phases have clips of their own (`idle@1`, `phase@2`). `--realm <region>` (2026-12-22; `--roof` under one) lays that realm's colours and light on the arena, which is else in the hub's: look at a blow's own light there, for it goes through the realm's 64 colours. `--gap <m>` (model to sprite, 2.6) and `--dists a,b,c` (blockout's distances) fit a colossus: `--gap 16 --dist 30 --h 6 --aim 5`. A creature module's `HOVER` (2026-12-07: metres the game draws it up) lifts `check.py`'s hit spheres into the model's frame. Known (2026-12-08): `creature_shots.mjs` pressing `h` crashes the page on the cloud machine, and a hovering body is shot at ground level. A creature module with `ribbons` (2026-12-08: veils, `tools/creatures/formveil.py`) has them laid on their own page by `build.py`, held by formhit (a crossing stops the build) and checked swung by `check.py`. A creature module's own `WAYS` (2026-12-10, e.g. `{'unwrap': 'smart66'}`) replaces the build's ways for that creature alone, under any `--alt`.
+-- `node tools/motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] [--pair] [--was <file>] [--measure] [--view near,side,front,back,top,player] [--size 150] [--per 12] [--fit <bones>] [--trail handR,head] [--as-made] [--blind <word>]` (2026-12-28; docs/BOSS_MOTION.md; `--blind`, 2026-12-31: shuffled and unnamed, for one who is to judge without knowing which is which): how a great adversary moves and takes a wound, as rows of pictures, in a few seconds and without a browser or a server. A row is `stand`, `ahead`, `aside`, `back`, `start`, `stop`, `turn`, `dodge`, `blow:<move>` (`blows`, `casts`, `hits`), `act:<clip>` (`acts`), `speak`, `react:stagger` (`reactions`), `death`, or a part it is struck on, `chest:front`, `armR:left:heavy` (`round:chest`, `parts`), also in the middle of a blow of its own (`chest:front:in=orne_thrust/20`) or as it comes round (`chest:front:turning`); `turn:own` is as quick as it turns in a fight, and `blow:<move>:round` is the blow while the investigator runs round it to its left, so that it turns after him as it does in the game (`:round:right` the other way); where a blow puts it down somewhere else, the row shows that too; `#40-70` after any of them is no more of it than those frames. `--fit <bones>` fills the picture with the bones whose names begin so (`foot,toe,shin`), `--as-made` leaves its skin as its maker hung it. `--pair` takes each row twice, its clips alone and then with its life; `--was <file or folder>` a row by an older file of its motion (of a folder, the one named after the body); `--measure` says it in numbers (`-` for the picture: the numbers alone). A wound said `:after=<ticks>` lands so many ticks later in its idle, or its walk (2027-01-01: without it each meets the same tick of it).
++- `node tools/motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] [--pair] [--was <file>] [--measure] [--view near,side,front,back,top,player] [--size 150] [--per 12] [--fit <bones>] [--trail handR,head] [--as-made] [--blind <word>]` (2026-12-28; docs/BOSS_MOTION.md; `--blind`, 2026-12-31: shuffled and unnamed, for one who is to judge without knowing which is which): how a great adversary moves and takes a wound, as rows of pictures, in a few seconds and without a browser or a server. A row is `stand`, `ahead`, `aside`, `back`, `start`, `stop`, `turn`, `dodge`, `blow:<move>` (`blows`, `casts`, `hits`), `act:<clip>` (`acts`), `speak`, `react:stagger` (`reactions`), `death`, or a part it is struck on, `chest:front`, `armR:left:heavy` (`round:chest`, `parts`), also in the middle of a blow of its own (`chest:front:in=orne_thrust/20`), of a step aside (`in=evade/14`) or as it comes round (`chest:front:turning`), by a blow that staggers it as well (`:staggers`), or with a blow of its own begun so many ticks after (`:then=orne_thrust/24`); `turn:own` is as quick as it turns in a fight, and `blow:<move>:round` is the blow while the investigator runs round it to its left, so that it turns after him as it does in the game (`:round:right` the other way); where a blow puts it down somewhere else, the row shows that too; `#40-70` after any of them is no more of it than those frames. `--fit <bones>` fills the picture with the bones whose names begin so (`foot,toe,shin`), `--as-made` leaves its skin as its maker hung it. `--pair` takes each row twice, its clips alone and then with its life; `--was <file or folder>` a row by an older file of its motion (of a folder, the one named after the body); `--measure` says it in numbers (`-` for the picture: the numbers alone). A wound said `:after=<ticks>` lands so many ticks later in its idle, or its walk (2027-01-01: without it each meets the same tick of it).
+ - `node tools/boss_life_shots.mjs <out dir> [--rows a,b] [--pair] [--view near] <boss>[@<phase>] ... | all` (2026-12-28; needs the dev server and `PLAYWRIGHT_MODULE`): the same from the running game, in its own light and with its effects: some seconds a picture.
+ - `npm run check`: typecheck + the everyday Vitest set. Must pass before every commit. `npm run audit`: the slow tests (the soak, the bots that fight every creature, the walks of every dungeon and prop, a body walked at every house from eight sides, the horrors' bands, `tests/bands*.test.ts`); left to GitHub, which runs it on every pull request and on `main` (2026-12-23: see the rule on long checks). `npm run check:all`: both (what CI runs, shared out over twelve machines).
+ - `node tools/test_times.mjs <run id> [run id ...]` (2026-12-30; needs `gh`): writes how long each longer test file took in those runs of *Creature integration checks* into
 diff --git a/src/data/entities/greatOldOnes.ts b/src/data/entities/greatOldOnes.ts
 index a6a336ba2..5014f4cc3 100644
 --- a/src/data/entities/greatOldOnes.ts
@@ -2492,6 +2512,145 @@ index 613e49e99..fa08b7e09 100644
  /** How far out the skin of the bones `mine` reaches near the floor (`rim`, of the height: what is lower than that), in every direction round (x, z). */
  function rimOf({ height }: CreatureModel, lod: ModelLod, mine: readonly boolean[], rim: number): { x: number; z: number; lowest: number; far: Float32Array } | null {
    const { pos, bones, weights, verts } = lod;
+diff --git a/tests/bossJoins.test.ts b/tests/bossJoins.test.ts
+new file mode 100644
+index 000000000..47d52c515
+--- /dev/null
++++ b/tests/bossJoins.test.ts
+@@ -0,0 +1,133 @@
++/**
++ * Where one thing a great adversary does meets the next (docs/BOSS_MOTION.md, "A wound"; 2027-01-02, as the onset of a wound and the step
++ * aside came together): a wound that also staggers it, a blow of its own begun with a hand still on the wound, a wound in the midst of a
++ * step aside. Each was smooth by itself, and between two of them a hand, a foot, a limb or all of it was somewhere else in one picture. How
++ * quickly a joint goes may change from one picture to the next by what the two do each by itself, and by a little more.
++ */
++import { describe, expect, it } from 'vitest';
++import type { Variant } from '../src/data/registry';
++import type { PlayInput } from '../src/render/models/modelPlayer';
++import { EVADE } from '../src/systems/bossArena';
++import { attacksOf, resolveCreature, toCombatant } from '../src/systems/creatures';
++import { stepAt } from '../src/systems/travel';
++import { ADVERSARIES, blowOn, living, type Living, type Tick } from './lifeRig';
++
++const BODIES = [...ADVERSARIES, 'curwen_pit_thing'].sort();
++const BEFORE = 30; // ticks it stands first
++const SMALL = 0.5; // metres: what is no higher than that darts
++
++type Each = (k: number) => Partial<PlayInput>;
++interface Play { ticks: number; each?: Each }
++
++const STANDS: Each = () => ({});
++const aside = (k: number): Partial<PlayInput> =>
++  (k < EVADE.frames ? { kind: 'evade', move: 'evade', frame: k, frames: EVADE.frames, moved: { left: stepAt(EVADE.motion!, k), ahead: 0 } } : {});
++const reels = (frames: number): Each => (k) => (k < frames ? { kind: 'reaction', move: 'stagger', frame: k, frames } : {});
++
++/** Its moves as its fight has them, and the first blow of its own that takes some time to come (null: it has none). */
++function foughtAs(id: string): { moves: ReturnType<typeof toCombatant>['moves']; blow: string | null } | null {
++  const [, base, form] = /^(.+?)(?:_(eldritch|boss))?$/.exec(id)!;
++  const def = resolveCreature(base!, form as Variant | undefined);
++  if (!def) return null;
++  const { moves } = toCombatant(def);
++  return { moves, blow: attacksOf(def).find((n) => (moves[n]!.hit?.window[0] ?? 0) > 12) ?? null };
++}
++
++/** It stands, `before` of `each` goes by, it is struck on `part` (or not), and the rest of that goes by: every tick from there on, and the two before it. */
++function met(id: string, part: string | null, { ticks, each = STANDS }: Play, before = 0): { l: Living; out: Tick[] } {
++  const l = living(id);
++  const lead = [...l.play(BEFORE), ...(before ? l.play(before, each) : [])];
++  if (part) l.player.wound!(blowOn(l, lead.at(-1)!, l.model.parts.find((p) => p.name === part)!.capsules[0][0]));
++  return { l, out: [...lead.slice(-2), ...l.play(ticks - before, (k) => each(before + k))] };
++}
++
++/** The most that the way of any of `bones` changes from one tick to the next, `from` ticks after the wound on, of its height. */
++function starts({ l, out }: { l: Living; out: Tick[] }, from: number, bones: readonly number[], until = Infinity): { much: number; where: string } {
++  let worst = { much: 0, where: '' };
++  for (let k = Math.max(2, from + 2); k < Math.min(out.length, until + 2); k++) {
++    for (const b of bones) {
++      const off = [0, 1, 2].map((c) => out[k].p[b * 3 + c] - 2 * out[k - 1].p[b * 3 + c] + out[k - 2].p[b * 3 + c]);
++      const much = Math.hypot(off[0], off[1], off[2]) / l.model.height;
++      if (much > worst.much) worst = { much, where: `${l.model.bones[b].name}, ${k - 2} ticks on` };
++    }
++  }
++  return worst;
++}
++
++/** What of it is flesh: cloth and what hangs loose go by themselves. */
++function fleshOf({ model }: Living): number[] {
++  const hangs = new Set([...model.chains.flatMap((c) => [...c.bones]), ...model.drapes.flatMap((d) => d.columns.flat())]);
++  return model.bones.flatMap((_, i) => (i > 0 && !hangs.has(i) ? [i] : []));
++}
++
++const armsOf = ({ model, rig }: Living): number[] => {
++  const arms = new Set(rig.arms.flatMap((a) => [a.fore, a.hand]));
++  return model.bones.flatMap((_, i) => (arms.has(i) ? [i] : []));
++};
++
++/** One part of each kind that it has: its trunk, a head, an arm, a leg, a limb, a tail. */
++function oneOfEach({ model, regions }: Living): string[] {
++  const found = new Map<string, string>();
++  for (const p of model.parts) if (p.capsules.length && !found.has(regions[p.capsules[0][0]].of)) found.set(regions[p.capsules[0][0]].of, p.name);
++  return [...found.values()];
++}
++
++describe('from one thing into the next', () => {
++  it.each(BODIES)('%s takes its hands from a wound to a blow of its own without a leap', (id) => {
++    const fought = foughtAs(id);
++    const l = living(id);
++    if (!fought?.blow || !l.rig.arms.length) return;
++    const name = fought.blow;
++    const { frames, hit } = fought.moves[name]!;
++    const sets = 24; // (its hand is there by then)
++    const play = { ticks: sets + 30, each: (k: number): Partial<PlayInput> => (k < sets ? {} : { kind: 'attack', move: name, frame: k - sets, frames, window: hit!.window }) };
++    const bones = armsOf(l);
++    const calm = starts(met(id, null, play), sets - 2, bones);
++    for (const part of oneOfEach(l)) {
++      const { much, where } = starts(met(id, part, play), sets - 2, bones);
++      expect(much, `${id}, struck on its ${part}: its ${where}, into ${name}`).toBeLessThan(calm.much + 0.07);
++    }
++  }, 120_000);
++
++  it.each(BODIES)('%s is staggered by the blow that wounds it, and nothing of it leaps', (id) => {
++    const l = living(id);
++    const frames = foughtAs(id)?.moves.stagger?.frames;
++    if (!frames) return;
++    const play = { ticks: frames + 24, each: reels(frames) };
++    const bones = fleshOf(l);
++    const calm = starts(met(id, null, play), 4, bones);
++    for (const part of oneOfEach(l)) {
++      const { much, where } = starts(met(id, part, play), 4, bones); // (the blow itself is over in three)
++      expect(much, `${id}, struck on its ${part}: its ${where}`).toBeLessThan(calm.much + (l.model.height < SMALL ? 0.25 : 0.07));
++    }
++  }, 120_000);
++
++  it.each(BODIES)('%s, struck in the midst of a step aside, comes down from it as it would have', (id) => {
++    const l = living(id);
++    const play = { ticks: EVADE.frames + 30, each: aside };
++    const bones = fleshOf(l);
++    const calm = starts(met(id, null, play, 14), 3, bones);
++    for (const part of oneOfEach(l)) {
++      const { much, where } = starts(met(id, part, play, 14), 3, bones);
++      expect(much, `${id}, struck on its ${part}: its ${where}`).toBeLessThan(calm.much + (l.model.height < SMALL ? 0.25 : 0.09));
++    }
++  }, 120_000);
++
++  it('lets go of no hand, foot, stick or bud in one picture that a wound has sent somewhere', () => {
++    // what each of these did before: the High Priest's flute was held up till a step it did not take was over, the Old Man was hoisted on his own cane as
++    // it came down, Medusa's elbow was before her breast at once as her hand went home, a shoggoth's limb swelled past a size in its clip and was half as
++    // long, and the lesser one's, next to nothing in a step aside, was thrown ten times its height away
++    const cases = [
++      ['high_priest_eldritch', 'lamp', { ticks: 44 }, 0, 0.035],
++      ['terrible_old_man', 'cane', { ticks: 44 }, 0, 0.045],
++      ['medusa_gorgon', 'handR', { ticks: 70, each: aside }, 12, 0.1],
++      ['shoggoth_boss', 'podR5', { ticks: 58, each: aside }, 16, 0.06],
++      ['shoggoth', 'podR1', { ticks: 58, each: aside }, 12, 0.07],
++    ] as const;
++    for (const [id, part, play, before, most] of cases) {
++      const { l, out } = met(id, part, play, before);
++      const { much, where } = starts({ l, out }, 6, fleshOf(l));
++      expect(much, `${id}, struck on its ${part}: its ${where}`).toBeLessThan(most);
++    }
++  }, 60_000);
++});
 diff --git a/tests/bossLeads.test.ts b/tests/bossLeads.test.ts
 new file mode 100644
 index 000000000..d548b5ba3

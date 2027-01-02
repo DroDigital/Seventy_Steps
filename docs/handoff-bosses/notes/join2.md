@@ -11,3 +11,6 @@
 - Jenkin foreR:front ticks 32-38: foreL flickers 2 cm, old (base too).
 - Mended since: withdraw.ts (a bud grown by dividing by its scale: shoggoth podR1 struck in evade/12 flew 10 heights; grows now by its whole length), guard.ts tipsOver (Medusa elbow flips as hand goes home; HANDS.tips), feet.ts `steps` (High Priest eldritch: hand with flute held 24 ticks and dropped).
 - Full sweeps after that: join2/swA.txt (e2), swB.txt (base)
+- withdraw.ts `buds`: bud or limb settled once, as it is struck (shoggoth_boss podR5 11% jump at 0.75 of its size). tests/bossJoins.test.ts (169; 27 red on the base). Docs done, f_mends.png looked at, good. Committed.
+- Left: brown_jenkin foreL flicker ticks 32-38 after foreR (old, ~3 px); Hound in bossSolid.
+- Final halves: join2/t1b.log, t2b.log (no source edits while they run)
