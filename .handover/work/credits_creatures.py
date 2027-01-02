@@ -33,7 +33,7 @@ lines = [HEAD, '',
          "downloaded file's picture, byte for byte, or, where nobody could see all of it, the same made smaller (`<body>_<side>.jpg`). Which picture belongs to which model stands in the model's own file and in its sheet "
          "(docs/creature_models). The tasks they come from are the ones given with the bodies above. \"Repainted\", where an entry says it, is what was done to the page it wore before. Not the generator's to the byte are:"),
     '',
-    wrap(f"**mended, on the generator's own picture** ({len(used)} of {len(plain) + sum(1 for n in used if n not in plain)}), only where it went against the tale or where the pieces of one body did not agree, by a script that turns a hue, balances a light or lays the picture's own matter over a place, "
+    wrap(f"**mended, on the generator's own picture** ({len(used)} of the 219), only where it went against the tale or where the pieces of one body did not agree, by a script that turns a hue, balances a light or lays the picture's own matter over a place, "
          "never by a brush (`tools/creatures/mends/`, each with the words it answers to): " + ', '.join(f'`{n}`' for n in used) + ';', '- ', '  '),
     wrap("**sampled a second time from the originals' own colours**, for pieces that are laid on a body many times over (`<id>_laid.jpg`): " + ', '.join(f'`{n}`' for n in laid) + ';', '- ', '  '),
     wrap("**painted by this repository** for the bodies built in code, in matter cut from the pictures of other creatures here (`<id>_painted.jpg`, `tools/creatures/wear_swatch.py`): " + ', '.join(f'`{n}`' for n in painted) + ';', '- ', '  ')]
