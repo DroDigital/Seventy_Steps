@@ -4,6 +4,7 @@
  */
 
 import { LORE_KITS } from './lore/index';
+import { MASS_KITS } from './massKits';
 import { SCENE_KITS } from './sceneKits';
 
 export interface SetKit {
@@ -30,9 +31,13 @@ const OLD_KITS: Readonly<Record<string, SetKit>> = {
   pipes: { w: 1.5, d: 1.5, h: 6, round: true },
   banner: { w: 1.1, d: 0.3, h: 5.5, round: true, foot: 0.25 }, // (2026-12-12: its collider its pole's; it was the cloth's breadth about the pole, a wall of nothing a metre out)
   meteor: { w: 1.6, d: 1.6, h: 2, round: true },
-  cleft: { w: 1.4, d: 1.4, h: 0.9, round: true }, // round 122: the Cavern of Flame's rift and its flame (render/setShapesDream.ts): its lip a collider, so none walks into the fire
-  priest: { w: 0.95, d: 1.25, h: 4.5 }, // round 122: an effigy of Nasht or Kaman-Thah, seated, bearded, in the pshent
-  vent: { w: 0.9, d: 0.6, h: 0.35 }, // round 123: a fissure in the cavern's floor that fire breaks out of: its lips a collider
+  // The Stairs of Slumber (rounds 122 and 123; 2027-01-02): each holds a body off and burns where it burns (render/setShapesDream.ts), and what is seen of it is sculpted (render/gulf/statuesPlan.ts).
+  cleft: { w: 2.75, d: 2.75, h: 1.3, round: true }, // the Cavern of Flame's rift, its kerb about it with the sleepers that go round it: none walks into the fire
+  priest: { w: 1.95, d: 2.5, h: 12 }, // Nasht or Kaman-Thah, seated, bearded, in the pshent, as high as the cavern lets them sit
+  vent: { w: 1.25, d: 0.5, h: 0.6 }, // a fissure in the cavern's floor that fire breaks out of: its lips a collider
+  dream_sphinx: { w: 0.75, d: 1.65, h: 1.75 }, // one of the two at the head of the stair, asleep with its chin on its paws
+  bier: { w: 1.2, d: 0.45, h: 1 }, // one who has dreamed since there were dreamers, on the bed he was laid on
+  bier_empty: { w: 1.2, d: 0.45, h: 0.72 }, // and a bed that is made, and that nobody has lain down on yet
   bones_laid: { w: 0.95, d: 0.5, h: 0.3, walk: true, room: true }, // 2026-12-22: a dead man's bones as he fell (render/setShapesBones.ts)
   bookcase: { w: 0.65, d: 0.28, h: 2.5 }, // round 79: a reading room's furniture, built (render/setShapesBooks.ts)
   bookcase_low: { w: 0.65, d: 0.26, h: 1.1 },
@@ -44,4 +49,4 @@ const OLD_KITS: Readonly<Record<string, SetKit>> = {
 };
 
 /** Every built piece's size: the older ones above, the lore pass's (2026-12-12; data/lore/kits*.ts) and the secrets' scenes' (2026-12-25; data/sceneKits.ts). */
-export const SET_KITS: Readonly<Record<string, SetKit>> = { ...OLD_KITS, ...LORE_KITS, ...SCENE_KITS };
+export const SET_KITS: Readonly<Record<string, SetKit>> = { ...OLD_KITS, ...LORE_KITS, ...SCENE_KITS, ...(__DEMO__ ? {} : MASS_KITS) };
