@@ -18,6 +18,7 @@ import { heldFrame } from './heldBlows';
 import { ageBuffer, takeBuffered, type ActionId } from './inputBuffer';
 import { gunAction } from './gun';
 import { spentShare } from './measure';
+import { readyOil } from './bladeOils';
 import { lanternMove, takeUpOil } from './lanternOil';
 import { saltFlask } from './salts';
 import { canStart, spend } from './stamina';
@@ -71,6 +72,7 @@ export function startMove(a: Actor, id: string): void {
   a.hits.clear();
   a.guard = false;
   a.held = undefined;
+  a.worry = undefined;
 }
 
 /** One step: hitstop freezes the actor; a finished move frees it, except `hold` moves (death). */
@@ -80,6 +82,7 @@ export function advance(a: Actor): void {
     a.hitstop--;
     return;
   }
+  if (a.worry) return; // it has hold of somebody: grapple.ts says where in its blow it is
   const def = moveDef(a);
   if (def && a.held && a.frame >= a.held.from && a.held.at < a.held.ticks) {
     a.frame = Math.floor(heldFrame(a.held, ++a.held.at)); // drawn out (heldBlows.ts)
@@ -160,6 +163,8 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
     g.player.oil--; // and a flask of oil (round 12)
     saltFlask(g); // with the salt chosen for it (2026-12-23)
   }
+  if (action === 'coat' && readyOil(g) === null) return refuse('bladeOil'); // (the oil is spent only when the cloth has run the blade: bladeOils.ts)
+  if (action === 'coat') g.player.cloth = readyOil(g); // the one chosen now, and no other, whatever is chosen on the way
   if (move === 'pour') takeUpOil(g); // the oil chosen now is the one that is poured (2026-12-29: a choice changed on the way changed the flask in his hand)
   if (st && cost) spend(st, cost * spentShare(g), true);
   startMove(a, move);

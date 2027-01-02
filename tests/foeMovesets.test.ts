@@ -47,7 +47,7 @@ const EXCEPT: Readonly<Record<string, string>> = {
   rat_swarm: 'a swarm: its hundred mouths are one blow, struck again and again ("the lean, filthy, ravenous army which had swept all before it and devoured"); it has no heavy blow, no chain, and nothing it throws or cries',
   moon_bog_wraith: 'it works on the mind from where it is (foesStrike): its flutes pipe and its arms beckon the body toward the bog, and it draws under only one who comes into its arms; no quick blow, no heavy one, no chain, and nothing thrown',
   child_of_yig: 'a swarm: the brood is "one convoluted expanse", a "seething, brown-speckled mass of wriggling rattlesnakes", and its many mouths are one bite, struck again and again; no heavy blow, no chain, nothing it throws or cries (2026-12-18, Phase 15b: the second swarm)',
-  being_from_beyond: 'it works on the mind (foesStrike: unseen by the sane, and by its tale "it was the seeing that made the poor devils scream so"); to a mind sunk far enough to see it, it launches itself and devours, and its filaments quiver; it throws nothing and cries nothing',
+  being_from_beyond: 'it works on the mind (foesStrike: unseen by the sane, and by its tale "it was the seeing that made the poor devils scream so"); to a mind sunk far enough to see it, it launches itself and devours, its mass quivers out round it, and it drifts through him; it throws nothing and cries nothing',
 };
 /** The standard enemies tests/foesStrike.test.ts lists as working on the mind alone (`MIND_ONLY`), the harmless penguin among them. */
 const MIND = ['albino_penguin', 'being_from_beyond', 'moon_bog_wraith'];

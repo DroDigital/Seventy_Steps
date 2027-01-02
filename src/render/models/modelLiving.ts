@@ -77,8 +77,8 @@ export function playInput(g: Game, d: Standing, from: Placed, model: CreatureMod
   const stepped = Math.hypot(d.x - from.x, d.z - from.z);
   const { height } = bodyOf(d.def);
   return {
-    time, dt, kind, move: kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
-    frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, cast: move && kind === 'attack' ? castOf(move) : null, held: a && move ? heldAt(a, d.alpha) : undefined,
+    time, dt, kind, move: !__DEMO__ && kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
+    frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, worries: !!a?.worry, frames: move?.frames ?? 1, window: move?.hit?.window, cast: move && kind === 'attack' ? castOf(move) : null, held: a && move ? heldAt(a, d.alpha) : undefined,
     travelled: stepped < LEAPT ? stepped : 0, // (further in a frame is a move to another place, not a step)
     moved: movedOf(from, d, model, height), quarry: quarryOf(g, d.id, d, model, height), // which way that was, and who it looks at (the life of a great adversary: docs/BOSS_MOTION.md)
     turned: Math.atan2(Math.sin(d.yaw - from.yaw), Math.cos(d.yaw - from.yaw)),

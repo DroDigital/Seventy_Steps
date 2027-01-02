@@ -7,6 +7,7 @@
  * its veils are formViews.ts's. Read-only on the simulation.
  */
 
+import { fadeAils, layAils } from '../ailShown';
 import * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import { bodyOf } from '../../data/bodies';
@@ -20,6 +21,7 @@ import type { EntityDef } from '../../data/schema';
 import type { Fight, Game } from '../../systems/components';
 import { actBegins } from '../../systems/fightPhase';
 import { roomOf } from '../../systems/squeeze';
+import { heldBy } from '../../systems/grapple';
 import type { EyeNow } from '../creatureGlow';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
@@ -27,6 +29,7 @@ import { FAR_READ, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
 import { EYE_LIGHT, eyeLightOf } from '../../data/eyeLights';
 import { SIM } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
+import { SKIN_AIL } from '../shaders/skinRow';
 import { pixelAt } from '../eyeLights';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -40,7 +43,9 @@ import { gleamOf, layGleam, type Shine } from './modelGleam';
 import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel } from './modelLoad';
+import { meeting } from '../heldMeeting';
 import type { LivingBodies } from './livingBodies';
+import { layGrip, type GripState } from './modelGrip';
 import { knockLoose } from './modelKnock';
 import { sideFrom } from './modelMeets';
 import { livingChains, livingPlayer, playInput, seedOf, woundOf } from './modelLiving';
@@ -127,7 +132,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { struck?: Struck; beside?: Beside; fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
+interface Body { struck?: Struck; beside?: Beside; fur?: FurState; grip?: GripState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
@@ -254,6 +259,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     const scale = bodyOf(first).height / was.height;
     whole(first, was, x, y, z, scale, d.realm, d.sky, d.weird, d.id);
     batch.rows.set(HEAD, o);
+    batch.rows.fill(0, o + HEAD.length, o + SKIN_HEADER * 4); // (it bears no wound; a row holds what was last written in it)
+    fadeAils(husk.ails, frame, 0); // (a fire that had the body goes out on what it has left)
+    batch.rows.set(husk.ails, o + SKIN_AIL * 4);
     let s = scratch.get(was);
     if (!s) scratch.set(was, (s = createScratch(was.bones.length)));
     if (mats.length < was.bones.length * 12) mats = new Float32Array(was.bones.length * 12);
@@ -476,6 +484,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       });
       if (live) live.lay(px, py, pz, s, mats);
       else boneMatrices(model, struck && !wound ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
+      const has = heldBy(g, d.id); // whoever it holds: its hands are on them (modelGrip.ts)
+      if (has || body.grip?.size || body.grip?.stoop || body.grip?.cling) layGrip(model, (body.grip ??= new Map()), has?.held!.move ?? null, has ? meeting(has.id) : null, s, mats, scale, dt);
       if (MODELS.volumes) [body.caps, body.mats] = [capsulesNow(model, mats, scale), mats.slice(0, model.bones.length * 12)];
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it (and what is cut from it keeps)
@@ -498,6 +508,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       body.gaze = gazeOf(model, mats, body.gaze); // where a gaze that is bent on the investigator comes from (render/stoneGaze.ts)
       body.eyes = eyesOf(model, mats, body.eyes);
       body.beam = beamOf(model, mats, body.beam);
+      layAils(d.id, rows, o); // what ails it (ailShown.ts), before a limb that comes off takes it along
       if (struck) {
         const lying = falls && kind === 'death' && !pin ? fallen.take({ id: d.id, key, model, skin: recipe.skin ?? 'base', place, chains: body.chains, gore: struck, carve, s }, time) : undefined;
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: lying ? 0 : d.look.dissolve ?? 0, carve, met: lying ? undefined : met, falls: lying, jolt: plan && !lying ? (blow, bone, x, y, z) => {

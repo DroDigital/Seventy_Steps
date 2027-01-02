@@ -39,6 +39,7 @@ export interface CameraRig {
   prevShare?: { x: number; z: number };
   spread?: number; // ...and how much longer the boom runs to keep both in the picture
   prevSpread?: number;
+  drawn?: number; // metres the boom is longer for what has him in its hands (heldView.ts)
   still?: number; // frames since the hand last turned it (at the Alert's wheel it then swings round astern of her)
 }
 
@@ -46,6 +47,14 @@ export interface CameraRig {
 export interface Frame {
   feet: V3;
   height: number;
+}
+
+/** The way the camera is to look: to one side of `toward`, by no less than `least` radians and no more than `most`; it swings there at `rate` a second. Within that it is the hand's to turn. */
+export interface Swing {
+  toward: number;
+  least: number;
+  most: number;
+  rate: number;
 }
 
 export interface CameraInput {
@@ -57,6 +66,8 @@ export interface CameraInput {
   behind: number; // the player's yaw, for recentring
   distance?: number; // a vehicle needs a longer boom; collision still shortens it
   probe?: number; // over an edge: the height the boom's walls are read at (hangPoint)
+  swing?: Swing | null; // what has him in its hands is to be seen past him (heldView.ts)
+  water?: WaterAt; // the lens is kept out of it
   sea?: boolean; // the fall is into the sea: the camera follows the body down and looks down at it, not straight down (round 55)
 }
 
@@ -77,7 +88,7 @@ export function setCameraMode(rig: CameraRig, mode: CameraMode): void {
 /** The boom as it hangs at rest: the mode's length, no framing, no driver's lift (a rise from a fall, a candle or a journey). */
 export function resetBoom(rig: CameraRig): void {
   const { distance, fov } = CAMERA_MODES[rig.mode];
-  Object.assign(rig, { mountLift: 0, prevMountLift: 0, dist: distance, prevDist: distance, reach: distance, lead: 0, prevLead: 0, rise: 0, prevRise: 0, fov, prevFov: fov });
+  Object.assign(rig, { mountLift: 0, prevMountLift: 0, dist: distance, prevDist: distance, reach: distance, lead: 0, prevLead: 0, rise: 0, prevRise: 0, fov, prevFov: fov, drawn: 0 });
 }
 
 /** The camera turned to `yaw`, at its mode's resting pitch. */
@@ -161,11 +172,14 @@ export function hangPoint(w: CollisionWorld, pivot: V3, yaw: number, probe?: num
   return { read, base: { ...read, y: pivot.y } };
 }
 
-/** Lens position for a boom hanging from `base`, kept above the ground. */
-export function lensPosition(w: CollisionWorld, base: V3, yaw: number, pitch: number, dist: number): V3 {
+/** How high the water stands over a place, or null where there is none (wet.ts). */
+export type WaterAt = (x: number, z: number) => number | null;
+
+/** Lens position for a boom hanging from `base`, kept above the ground and out of the water. */
+export function lensPosition(w: CollisionWorld, base: V3, yaw: number, pitch: number, dist: number, water?: WaterAt): V3 {
   const d = boomDir(yaw, pitch);
   const p = { x: base.x + d.x * dist, y: base.y + d.y * dist, z: base.z + d.z * dist };
-  p.y = Math.max(p.y, w.ground(p.x, p.z) + CAMERA.clearance);
+  p.y = Math.max(p.y, w.ground(p.x, p.z) + CAMERA.clearance, (water?.(p.x, p.z) ?? -Infinity) + CAMERA.overWater);
   return p;
 }
 
@@ -176,6 +190,7 @@ export function clearBoom(w: CollisionWorld, read: V3, yaw: number, pitch: numbe
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 const RAD = Math.PI / 180;
+const ABOUT = 0.25; // radians: a lens no farther off the line than this to the left of it goes round to the right like one behind him
 const FIT = 1.15; // the room left about a foe the lens widens to fit
 const FOV_FOLLOW = 6; // 1/s: how fast the lens widens where a wall cuts the boom short, and narrows again
 
@@ -232,7 +247,7 @@ export function stepCamera(rig: CameraRig, inp: CameraInput, w: CollisionWorld, 
   if (inp.focus) {
     const dx = inp.focus.x - inp.pivot.x;
     const dz = inp.focus.z - inp.pivot.z;
-    rig.yaw = wrapAngle(rig.yaw + wrapAngle(yawOf(dx, dz) - rig.yaw) * k);
+    rig.yaw = wrapAngle(rig.yaw + wrapAngle(yawOf(dx, dz) + (inp.swing?.least ?? 0) - rig.yaw) * k);
     const want = fr ? fr.pitch : tune.lockPitch + Math.atan2(inp.pivot.y - inp.focus.y + tune.lockLift, Math.max(1, Math.hypot(dx, dz)));
     rig.pitch += (clamp(want, tune.pitchMin, fr && f ? f.pitchMost : tune.lockPitchMax) - rig.pitch) * k;
     rig.recenter = 0;
@@ -247,13 +262,18 @@ export function stepCamera(rig: CameraRig, inp: CameraInput, w: CollisionWorld, 
     rig.yaw = wrapAngle(rig.yaw - inp.lookX);
     rig.pitch = clamp(rig.pitch + inp.lookY, tune.pitchMin, tune.pitchMax);
   }
+  if (inp.swing && !inp.focus) {
+    const off = wrapAngle(rig.yaw - inp.swing.toward);
+    const side = off < -ABOUT ? -1 : 1; // (from about behind him: to where the lock goes, and it stands on his right)
+    rig.yaw = wrapAngle(rig.yaw + (side * clamp(Math.abs(off), inp.swing.least, inp.swing.most) - off) * Math.min(1, inp.swing.rate * dt));
+  }
   const free = anchorClearance(w, inp.pivot, rig.yaw, rig.lead, rig.rise);
   rig.lead *= free;
   rig.rise *= free;
   const { read, base } = hangPoint(w, anchorPoint(inp.pivot, rig.yaw, rig.lead, rig.rise), rig.yaw, inp.probe, tune.shoulder);
   const allowed = clearBoom(w, read, rig.yaw, rig.pitch, rig.reach);
   rig.dist = allowed < rig.dist ? allowed : Math.min(allowed, rig.dist + tune.easeOut * dt);
-  rig.pos = lensPosition(w, base, rig.yaw, rig.pitch, rig.dist);
+  rig.pos = lensPosition(w, base, rig.yaw, rig.pitch, rig.dist, inp.water);
   // where a wall or a near foe leaves less room than the framing counted on, the lens widens to keep it whole: the foe, and the investigator too
   const ground = { x: inp.pivot.x, y: inp.pivot.y - tune.pivotHeight, z: inp.pivot.z };
   const fit = fr && f && inp.frame ? Math.max(fitFov(rig.pos, base, inp.frame.feet, clamp(inp.frame.height, f.height[0], f.height[1])), fitFov(rig.pos, base, ground, PLAYER.height)) : 0;
