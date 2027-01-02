@@ -1,6 +1,6 @@
 /**
  * The true stars (2026-12-31; docs/SKIES.md): the 1136 brightest of the whole heavens, brightest first, each where it stands, as bright as it is and of its own colour.
- * Written by tools/star_catalogue.mjs; not by hand. From d3-celestial (Olaf Frohn, BSD 3-clause: public/licences or docs/ASSETS.md), out of the Extended Hipparcos Compilation.
+ * Written by tools/star_catalogue.mjs; not by hand. From d3-celestial (Olaf Frohn, BSD 3-clause: public/RENDERER-LICENSES.txt), out of the Extended Hipparcos Compilation.
  * Six bytes a star: right ascension, declination, magnitude, colour index. Data only.
  */
 
