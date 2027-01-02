@@ -50,3 +50,4 @@ CHANGELOG: "You can no longer walk into a Great One's gown, through Lilith's or 
 - veils mended: metSkin() in formRibbons.ts (mesh + veils of parts with capsules and no mesh) used by fitter + skinMeasure; nimbus LOOSE; shunned rebaked (measures s0v/s1v.jsonl: .20 before and after, no exception needed); rebaking ancient_ones, nyarlathotep, then shub
 - hurtShapes all green (t3.log); cthulhu (bm) + yog + whisperer_eldritch + shunned committed. Next: s1v cthulhu/yog, table, docs, audit run, bands b2, pictures, cost
 - doc text filled but %TABLE%; audit SHORT azathoth; before pictures running (pics.sh before <names> -> pic_before/, log pic_before.log), then pics.sh after (restart v1 first); shub rebaking bp.log, measured into s1v (log s1w.log)
+- shub rebaked + committed; pictures rerun with press5.mjs (blank cells mended), chain before/after x2 halves (pic_before.log, pic_after.log); audit running aud.log; then bands2.sh (w0/w1, 30 fights)

@@ -9,3 +9,7 @@ start Sat Jan  2 10:00:45 UTC 2027
 - looked at: nyar (dodge: lead leg still lifts the skirt, kept: a step of 3.2 m), nyar_e, priest_e, umr: good
 - looked at: pit, other gods, shoggoths: good
 - looked at: polyps, haunter: good
+- looked at: zann (--fit), hastur, black man: good
+- looked at: azathoth, ancient, martins, hydra: good
+- looked at: pipers, munoz, orne, keziah: good
+- all 38 looked at as contact sheets s1..s16: nothing plainly wrong. bossJoins red: other_gods struck mid-dodge. (fixing)
