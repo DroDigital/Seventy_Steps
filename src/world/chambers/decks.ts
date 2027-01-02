@@ -243,7 +243,7 @@ export function beyond(c: ChamberLayout, ways: readonly WayLayout[], x: number, 
     if (f < y && f > below) below = f;
   }
   if (level < Infinity) return { is: 'join', drop: Math.max(0, level) };
-  if (solid(x + nx * CRACK, z + nz * CRACK)) return { is: 'wall', drop: 0 };
+  if (solid(x + nx * CRACK, z + nz * CRACK)) return { is: 'wall', drop: y - (below > -Infinity ? below : c.low) }; // (its side is still one: whoever stands at the crack's end must not be pressed in behind it)
   for (const far of [CRACK / 2, CRACK]) if (floorsIn(c, x + nx * far, z + nz * far).some((f) => Math.abs(f - y) <= CHAMBER.step)) return { is: 'join', drop: 0 }; // (two decks drawn a hand apart)
   return { is: 'open', drop: y - (below > -Infinity ? below : c.low) };
 }
@@ -271,7 +271,7 @@ export function edgeAlong(c: ChamberLayout, ways: readonly WayLayout[], a: XZ, b
     const gate = e.is !== 'wall' && ask.gate?.(p.x, p.z);
     const railed = !!rail && !gate && !ladderAt(c, p, y) && (e.is === 'open' || (!!ask.sloped && e.drop > 0.02));
     const is = gate ? 'gate' : railed ? 'rail' : e.is;
-    return { is, ...(railed && { rail: rail! }), drop: is === 'join' ? 0 : e.drop, key: `${is}${railed ? rail : ''}` };
+    return { is, ...(railed && { rail: rail! }), drop: is === 'join' ? 0 : e.drop, key: `${is}${railed ? rail : ''}${is === 'wall' && e.drop > CHAMBER.step ? ' of a crack' : ''}` };
   };
   const n = Math.max(1, Math.ceil(long / EVERY));
   const out: DeckEdge[] = [];

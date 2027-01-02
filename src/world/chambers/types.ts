@@ -33,7 +33,7 @@ export interface DeckEdge {
   b: XZ;
   ya: number;
   yb: number;
-  is: 'wall' | 'join' | 'rail' | 'open' | 'gate'; // it meets a wall; another floor within a step; it has a rail; it falls away; it is a lift's well, shut but where the car stands
+  is: 'wall' | 'join' | 'rail' | 'open' | 'gate'; // it meets a wall (`drop` over nothing: with a crack before it, in which its side is seen); another floor within a step; it has a rail; it falls away; it is a lift's well, shut but where the car stands
   rail?: RailId;
   drop: number; // metres down to what lies beyond it (0 at a wall or a join)
 }

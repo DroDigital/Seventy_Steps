@@ -347,13 +347,15 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
       for (const k of about(px, pz)) if (!(k.kind === 'obox' && k.edge) && meetsBody(k, at) && gapOf(k, px, pz) < NEAR - 0.05) return false;
       return true;
     };
-    if (!room(y, x, z)) return -1;
+    const falling = (px: number, pz: number): boolean => !floorsIn(c, px, pz).some((f) => Math.abs(f - y) <= STEP); // (nothing there at the height one goes out from: a place under the next deck is not fallen to)
+    if (!room(y, x, z) || !falling(x, z)) return -1;
     let floor = -Infinity;
     for (const f of floorsIn(c, x, z)) if (f < y - STEP && f > floor) floor = f;
     if (floor === -Infinity || !room(floor, x, z)) return -1;
     return beside(x, floor, z).find((n) => {
       if (edge && (p.x[n]! - edge.x) * edge.nx + (p.z[n]! - edge.z) * edge.nz < 0.2) return false;
-      return [0.25, 0.5, 0.75].every((t) => room(floor, x + (p.x[n]! - x) * t, z + (p.z[n]! - z) * t));
+      const [dx, dz] = [p.x[n]! - x, p.z[n]! - z];
+      return falling(p.x[n]!, p.z[n]!) && [0.25, 0.5, 0.75].every((t) => room(floor, x + dx * t, z + dz * t) && falling(x + dx * t, z + dz * t));
     }) ?? -1;
   };
   const falls = (from: number, to: number): void => {

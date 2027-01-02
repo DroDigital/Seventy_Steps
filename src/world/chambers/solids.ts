@@ -371,7 +371,7 @@ function hatch(m: { parts: SolidPart[]; shutters: Shutter[] }, w: WayLayout): vo
 function edgeParts(m: Making, edges: readonly DeckEdge[], deck: number, others: readonly Face[], down: (e: DeckEdge) => number): void {
   const { c, parts } = m;
   for (const e of edges) {
-    if (e.is === 'wall' || (e.is === 'join' && e.drop <= CHAMBER.step)) continue;
+    if ((e.is === 'wall' || e.is === 'join') && e.drop <= CHAMBER.step) continue;
     const long = Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z);
     if (long < 1e-3) continue;
     const [dx, dz] = [(e.b.x - e.a.x) / long, (e.b.z - e.a.z) / long];
@@ -412,7 +412,8 @@ function deckParts(m: Making): void {
         const shut = t <= (s.closed ?? 0);
         put('stair', box(x + dx * t, z + dz * t, wide, long / n / 2, dx, dz, shut ? s.solid! : ya - s.thick, (ya + yb) / 2 - HAIR, { under: true }));
       }
-      if (s.closed !== undefined && s.closed > 0 && s.closed < long - 0.05) endFace(m, k.index, { x: x + dx * s.closed, z: z + dz * s.closed }, dx, dz, wide, s.solid!, s.y0 + ((s.y1 - s.y0) * s.closed) / long - s.thick);
+      const end = Math.min(long, s.closed ?? 0); // (closed to its very head, it has its back to the hollow under the landing)
+      if (end > 0) endFace(m, k.index, { x: x + dx * end, z: z + dz * end }, dx, dz, wide, s.solid!, end < long - 0.05 ? s.y0 + ((s.y1 - s.y0) * end) / long - s.thick : s.y1 - CHAMBER.step - HAIR);
       edgeParts(m, k.edges, k.index, [], (e) => {
         const t = ((e.a.x + e.b.x) / 2 - x) * dx + ((e.a.z + e.b.z) / 2 - z) * dz;
         return t <= (s.closed ?? 0) ? s.solid! : Math.min(e.ya, e.yb) - s.thick;
@@ -436,10 +437,11 @@ function deckParts(m: Making): void {
       }
       const d = k.def as { r0: number; core?: 'newel' | 'open' };
       if (p.r0 > 0.01 && d.core !== 'open' && p.r0 < 0.7) put('newel', { kind: 'cylinder', x: p.x, z: p.z, radius: p.r0, y0: s.y0 - 0.02, y1: s.y1 + 1 });
-      if (s.closed !== undefined && s.closed > 0 && s.closed < whole - 0.02) {
-        const o = place(rm, s.closed);
-        const a = p.from + by * s.closed;
-        endFace(m, k.index, o, Math.cos(a) * by, Math.sin(a) * by, hr, s.solid!, s.y0 + ((s.y1 - s.y0) * s.closed) / whole - s.thick);
+      const end = Math.min(whole, s.closed ?? 0);
+      if (end > 0 && (end < whole - 0.02 || whole < 2 * Math.PI - 0.6)) { // (a whole turn of it that is closed has its end over its own foot)
+        const o = place(rm, end);
+        const a = p.from + by * end;
+        endFace(m, k.index, o, Math.cos(a) * by, Math.sin(a) * by, hr, s.solid!, end < whole - 0.02 ? s.y0 + ((s.y1 - s.y0) * end) / whole - s.thick : s.y1 - CHAMBER.step - HAIR);
       }
       const shut = Math.max(0, s.closed ?? 0);
       const full = (y: number): boolean => shut > 0 && (s.y1 - s.y0 < 0.02 ? shut >= whole - 0.02 : y <= s.y0 + ((s.y1 - s.y0) * shut) / whole);
