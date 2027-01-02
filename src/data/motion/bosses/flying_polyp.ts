@@ -143,7 +143,7 @@ export const MOTION: Motion = {
         { bones: /^siphon$/, turn: [18, 0, 12], beats: 3 },
       ] },
       { at: /^pod[LR]0$/, over: 1.35, does: [ // the two held up before it: it is thrown up off them the way the blow went, standing tall, and then comes down over the cut one
-        ...jolted({ bones: /^base$/, turn: [-16, 6, 0], along: true, move: [0, 0.07, -0.04], to: 0.44, hold: 0.3 }, { bones: /^(core|mid)$/, turn: [-7, 0, 0], along: true, to: 0.42, hold: 0.3 }, squashed(-0.14, { to: 0.5, hold: 0.4 })),
+        ...jolted({ bones: /^base$/, turn: [-13, 6, 0], along: true, move: [0, 0.07, -0.04], to: 0.44, hold: 0.3 }, { bones: /^(core|mid)$/, turn: [-5, 0, 0], along: true, to: 0.42, hold: 0.3 }, squashed(-0.14, { to: 0.5, hold: 0.4 })),
         snatched(0),
         { bones: /^base$/, turn: [24, 8, 0], toward: true, move: [0, 0.06, 0.02], from: 0.28, to: 0.98, hold: 0.35 },
         { bones: /^siphon$/, turn: [22, 0, 0], beats: 4, from: 0.1, to: 0.9 },
