@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { BREATH, HUSH, NOTES, STOPS, SUNG } from '../src/data/claimSong';
-import { CLAIM_GOES, CLAIM_JOINS, CLAIM_PARTS, CLAIM_PIECES, FIRST_STAR, LAST_STAR, partAt, swellAt, underAt } from '../src/data/claimSound';
+import { CLAIM_GOES, CLAIM_JOINS, CLAIM_PARTS, CLAIM_PIECES, FIRST_STAR, partAt, swellAt, underAt } from '../src/data/claimSound';
 import { CLAIM_SWELL } from '../src/data/claimSwell';
 import { createClaimVoice } from '../src/render/audio/claimVoice';
 import type { AudioEngine } from '../src/render/audio/engine';

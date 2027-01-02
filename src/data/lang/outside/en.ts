@@ -67,7 +67,7 @@ export const EN_OUTSIDE = {
   'end.nightPage': "His page had room for {n} lines.",
   'end.nightTitle': "THE NIGHT BEFORE",
   'end.nightLine': "This journey goes back to the night before its ending. What came after it is not kept; that it ended so is remembered.",
-  'end.nightButton': "Go back",
+  'end.nightButton': "To that night",
   'end.nightStorage': "That night could not be brought back, because storage is unavailable. Your current journey has not been changed.",
   'title.night': "Slot {slot}: the night before the Court",
   'title.nightLine': "Slot {slot} goes back to the night before the Court. What it holds now is not kept. Your ending records are.",

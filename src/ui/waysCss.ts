@@ -17,7 +17,7 @@ export const waysCss = (): string => `
 [data-menu] .ways .names,[data-menu] .ways .turn{padding-left:1.1em}
 [data-menu] .ways .whole{color:#150f18;-webkit-text-stroke:.028em #150f18}
 [data-menu] .ways small{font-size:.86em;color:#3a2e27}
-[data-menu] .ways .turn small{white-space:nowrap}
+[data-menu] .ways .turn small{display:inline-block}
 [data-menu] .ways button.pen{position:relative;display:inline;width:auto;margin:0;padding:0;font:inherit;letter-spacing:inherit;color:#2a2148;text-shadow:none;text-align:left;text-decoration:underline;text-decoration-thickness:.055em;text-decoration-color:#2a214899;text-underline-offset:.13em;text-decoration-skip-ink:none;transform:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 [data-menu] .ways button.pen::before{display:none}
 [data-menu] .ways button.pen:hover:not(:disabled),[data-menu] .ways button.pen:focus{color:#1a0f3d;transform:none;text-shadow:none;text-decoration-color:#1a0f3d;text-decoration-thickness:.09em;padding:0 .22em;margin:0 -.22em;border-radius:.3em .2em .35em .25em;background:#5c439529;box-shadow:none}

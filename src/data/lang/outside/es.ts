@@ -68,7 +68,7 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'end.nightPage': "En su página quedaba sitio para {n} líneas.",
   'end.nightTitle': "LA NOCHE ANTERIOR",
   'end.nightLine': "Este viaje vuelve a la noche anterior a su final. Lo que vino después no se guarda; que terminó así queda anotado.",
-  'end.nightButton': "Volver",
+  'end.nightButton': "A esa noche",
   'end.nightStorage': "No se ha podido recuperar esa noche porque el almacenamiento no está disponible. Tu viaje actual no ha cambiado.",
   'title.night': "Ranura {slot}: la noche anterior a la Corte",
   'title.nightLine': "La ranura {slot} vuelve a la noche anterior a la Corte. Lo que contiene ahora no se guarda. Los finales que has alcanzado, sí.",

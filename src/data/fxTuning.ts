@@ -439,6 +439,7 @@ export const MIST_WAKES = {
   strength: 0.72, // the share of the mist it clears at its heart, at the most
   turn: 0.9, // how far the mist is turned about its edge: this much of its breadth
   height: 3.2, // the height the mist is parted to
+  lamp: { ahead: 3, breadth: 1.9, clears: 0.66, high: 2.6 }, // 2027-01-02: about somebody who waits by their lantern: metres of it toward the lens, its breadth there, the share of the mist that is gone at its heart, and how high
 } as const;
 
 /**

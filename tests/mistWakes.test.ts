@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { MIST_WAKES } from '../src/data/fxTuning';
 import { SIM } from '../src/data/tuning';
-import { createMistWakes, wakeOf } from '../src/render/mistWakes';
+import { createMistWakes, thinBy, wakeOf } from '../src/render/mistWakes';
 import type { PostPass } from '../src/render/postPass';
 import { FOG_GLSL, WAKE_SLOTS } from '../src/render/shaders/fog';
 import { createGame } from '../src/systems/game';
@@ -33,6 +33,18 @@ describe('a wake', () => {
     expect(wakeOf(0, 0, 1, 0, 2, 0.01, 1)!.info[0]).toBe(MIST_WAKES.radius[0]);
     expect(wakeOf(0, 0, 1, 0, 2, 40, 40)!.info[0]).toBe(MIST_WAKES.radius[1]);
     expect(wakeOf(0, 0, 1, 0, 2, 0.4, 40)!.info[2]).toBe(MIST_WAKES.height);
+  });
+});
+
+describe('the thin place about somebody by their lantern', () => {
+  it('lies from them toward the lens, never as far as the lens, and turns nothing', () => {
+    const wide = thinBy(10, 4, { x: 10, z: 24 });
+    expect(wide.seg.slice(0, 3)).toEqual([10, 4, 10]);
+    expect(wide.seg[3]).toBeCloseTo(4 + MIST_WAKES.lamp.ahead, 5);
+    expect(wide.info[3]).toBe(0);
+    const close = thinBy(0, 0, { x: 2, z: 0 });
+    expect(close.seg[2]).toBeLessThan(2);
+    expect(MIST_WAKES.lamp.clears).toBeLessThan(MIST_WAKES.strength); // (they are still in the mist)
   });
 });
 

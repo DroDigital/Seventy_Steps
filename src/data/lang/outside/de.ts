@@ -68,7 +68,7 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'end.nightPage': "Auf seinem Blatt war noch Platz für {n} Zeilen.",
   'end.nightTitle': "DIE NACHT DAVOR",
   'end.nightLine': "Diese Reise kehrt in die Nacht vor ihrem Ende zurück. Was danach kam, wird nicht aufbewahrt; dass sie so geendet hat, bleibt vermerkt.",
-  'end.nightButton': "Zurückkehren",
+  'end.nightButton': "In jene Nacht",
   'end.nightStorage': "Diese Nacht ließ sich nicht zurückholen, weil kein Speicher verfügbar ist. Eure jetzige Reise ist unverändert.",
   'title.night': "Platz {slot}: die Nacht vor dem Hof",
   'title.nightLine': "Platz\u00A0{slot} kehrt in die Nacht vor dem Hof zurück. Was jetzt darauf ist, wird nicht aufbewahrt. Eure erreichten Enden bleiben gespeichert.",

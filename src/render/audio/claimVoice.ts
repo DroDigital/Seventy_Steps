@@ -52,6 +52,7 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
   let clock = -1; // the scene's seconds when last told...
   let stood = 0; // ...and the audio clock's when they last went on
   let gone = false; // he has looked away
+  let cut = Infinity; // when what sounds is cut off, once that is laid
 
   const sink = (k: number): void => {
     if (k === under) return;
@@ -81,10 +82,11 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
     src.onended = () => level.disconnect();
     src.start(at, into);
     if (last) end(last, rises, at);
+    cut = Infinity;
     now = { part, src, level, scene: part.from + into, began: at };
   };
   const quiet = (seconds: number): void => {
-    if (now && e.ctx) end(now, seconds, e.ctx.currentTime);
+    if (now && e.ctx && e.ctx.currentTime < cut) end(now, seconds, e.ctx.currentTime); // (what was cut off is not touched again)
     now = null;
   };
 
@@ -111,8 +113,8 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
       const off = now?.part === part ? seconds - (now.scene + t - now.began) : 0;
       if (now?.part !== part || Math.abs(off) > (part.to === STOPS ? CLAIM_JOINS.close : CLAIM_JOINS.adrift)) begin(ctx, deep.node, part, seconds);
       if (now && part.to === STOPS && STOPS - seconds < BEFORE) {
-        const stops = t + STOPS - seconds;
-        end(now, CLAIM_GOES.stops, Math.max(t, stops - CLAIM_GOES.stops));
+        cut = t + STOPS - seconds;
+        end(now, CLAIM_GOES.stops, Math.max(t, cut - CLAIM_GOES.stops));
       }
     },
     away() {
