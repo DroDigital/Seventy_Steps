@@ -21,6 +21,19 @@ index 74f3d3f5a..fe911ca0e 100644
  ## After changing a horror
  
  Nothing has to be made anew: its model, its life, its speed and its blows are read as it is played.
+diff --git a/src/data/bossMovesLast.ts b/src/data/bossMovesLast.ts
+index 75b5815b6..0148b954d 100644
+--- a/src/data/bossMovesLast.ts
++++ b/src/data/bossMovesLast.ts
+@@ -131,7 +131,7 @@ export const LAST_MOVES = {
+     // 14.00/3.51 m, and no farther; the trampling the same 18.5 m at 30.8 m/s, 8.93/5.23 m; the hoof 12.00/4.62 m; the black water 4.92 m; one of her
+     // young, and not a house, in each mark, 2.77 m; and what she did only from 19 m out, in a ring where nobody stands so far, from 9.5 m
+     shub_ropes: own('tentacle_burst', { windup: 68, active: 42, recovery: 35, range: [0, 1.89], arc: [90, -90], reach: 4.5486, radius: 1.1404, tight: true, by: 'ropes' }, 'Her ropes sweep from one side, far round. Guard, or step back from them.'),
+-    shub_stampede: own('charge', { windup: 68, active: 30, recovery: 37, range: [1.3, 3.44], lunge: 6, reach: 2.9013, radius: 1.6992, tight: true, by: 'cloud' }, 'She tramples forward. Guard, or roll aside at the last.'),
++    shub_stampede: own('charge', { windup: 68, active: 30, recovery: 37, range: [1.3, 3.44], lunge: 6, reach: 2.9013, radius: 1.6992, tight: true, by: 'cloud' }, 'She tramples forward. Guard, or roll in under her at the last.'),
+     shub_birth: own('pool', { windup: 36, recovery: 33, range: [1, 3.4], pool: { radius: 1.6, life: 270 }, by: 'belly' }, 'The ground births black spawn under you. Leave it.'),
+     shub_roots: own('eruption', { windup: 32, marks: { look: 'tentacle', count: 6, ring: [2.5, 4.5], delay: 46 }, by: 'cloud' }, 'Roots burst about you, one under your feet. Roll off the marks as they burst.'),
+     shub_musk: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.2, drift: 0.8, life: 300 }, by: 'mouths', from: 'mouth1' }, 'Her musk rises in three banks. Walk out of them.'),
 diff --git a/src/data/entities/greatOldOnes.ts b/src/data/entities/greatOldOnes.ts
 index a6a336ba2..5014f4cc3 100644
 --- a/src/data/entities/greatOldOnes.ts
@@ -63,8 +76,47 @@ index a50503ba9..1e7679362 100644
    },
    {
      id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
+diff --git a/src/data/lang/story/de/blowsMore.ts b/src/data/lang/story/de/blowsMore.ts
+index 1882f274a..0f1d8251b 100644
+--- a/src/data/lang/story/de/blowsMore.ts
++++ b/src/data/lang/story/de/blowsMore.ts
+@@ -237,7 +237,7 @@ export const DE_BLOWSMORE: StoryTable = {
+   },
+   shub_niggurath: {
+     "Her ropes sweep from one side, far round. Guard, or step back from them.": "Ihre Stränge fegen von einer Seite, weit herum. Blockt, oder tretet vor ihnen zurück.",
+-    "She tramples forward. Guard, or roll aside at the last.": "Sie trampelt voran. Blockt, oder rollt im letzten Augenblick zur Seite.",
++    "She tramples forward. Guard, or roll in under her at the last.": "Sie trampelt voran. Blockt, oder rollt im letzten Augenblick unter ihr hindurch.",
+     "The ground births black spawn under you. Leave it.": "Der Boden gebiert schwarze Brut unter euch. Verlasst ihn.",
+     "Roots burst about you, one under your feet. Roll off the marks as they burst.": "Wurzeln bersten um euch hervor, eine unter euren Füßen. Rollt von den Markierungen, wenn sie bersten.",
+     "Her musk rises in three banks. Walk out of them.": "Ihr Moschus steigt in drei Bänken auf. Geht aus ihnen hinaus.",
+diff --git a/src/data/lang/story/es/blowsMore.ts b/src/data/lang/story/es/blowsMore.ts
+index acbb149e8..0e603a88c 100644
+--- a/src/data/lang/story/es/blowsMore.ts
++++ b/src/data/lang/story/es/blowsMore.ts
+@@ -237,7 +237,7 @@ export const ES_BLOWSMORE: StoryTable = {
+   },
+   shub_niggurath: {
+     "Her ropes sweep from one side, far round. Guard, or step back from them.": "Sus cuerdas barren desde un lado, muy amplio. Bloquea, o retrocede ante ellas.",
+-    "She tramples forward. Guard, or roll aside at the last.": "Avanza pisoteando. Bloquea, o rueda a un lado en el último momento.",
++    "She tramples forward. Guard, or roll in under her at the last.": "Avanza pisoteando. Bloquea, o rueda por debajo de ella en el último momento.",
+     "The ground births black spawn under you. Leave it.": "El suelo pare crías negras bajo tus pies. Sal de él.",
+     "Roots burst about you, one under your feet. Roll off the marks as they burst.": "Raíces estallan a tu alrededor, una bajo tus pies. Rueda fuera de las marcas cuando estallen.",
+     "Her musk rises in three banks. Walk out of them.": "Su almizcle sube en tres bancos. Sal de ellos.",
+diff --git a/src/data/lang/story/fr/blowsMore.ts b/src/data/lang/story/fr/blowsMore.ts
+index 22d86e8e0..233f6dc45 100644
+--- a/src/data/lang/story/fr/blowsMore.ts
++++ b/src/data/lang/story/fr/blowsMore.ts
+@@ -237,7 +237,7 @@ export const FR_BLOWSMORE: StoryTable = {
+   },
+   shub_niggurath: {
+     "Her ropes sweep from one side, far round. Guard, or step back from them.": "Ses cordes balaient d'un côté, loin autour. Parez, ou reculez devant elles.",
+-    "She tramples forward. Guard, or roll aside at the last.": "Elle piétine en avant. Parez, ou roulez de côté au dernier moment.",
++    "She tramples forward. Guard, or roll in under her at the last.": "Elle piétine en avant. Parez, ou roulez sous elle au dernier moment.",
+     "The ground births black spawn under you. Leave it.": "Le sol enfante sous vous de noirs rejetons. Quittez-le.",
+     "Roots burst about you, one under your feet. Roll off the marks as they burst.": "Des racines éclatent autour de vous, l'une sous vos pieds. Roulez hors des marques quand elles éclatent.",
+     "Her musk rises in three banks. Walk out of them.": "Son musc monte en trois bancs. Sortez-en.",
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
-index af32905c8..4cd8bd829 100644
+index af32905c8..d7d5f9159 100644
 --- a/src/data/solidTuning.ts
 +++ b/src/data/solidTuning.ts
 @@ -15,6 +15,8 @@ export const SOLID = {
@@ -76,7 +128,7 @@ index af32905c8..4cd8bd829 100644
    aside: 0.7, // before a body that walks on at him, how much of the push goes to the side he stands nearer: he comes round it, and is not ground along in front
    skin: 0.004, // metres he may be within a part and count as clear of it
  
-@@ -39,6 +41,10 @@ export const SOLID = {
+@@ -39,12 +41,17 @@ export const SOLID = {
    jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
    seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
    waits: 36, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
@@ -87,8 +139,16 @@ index af32905c8..4cd8bd829 100644
    maze: { cell: 0.3, most: 900, cone: 0.35 }, // ...by walking the free ground about him in steps of this many metres: where he comes to more places than this it is no pocket; and a way out is toward where he presses, within the cone of this cosine
    lets: 40, // frames for which, where there is none, the limbs that the way out leads through let him by (thin ones, or if there is no way through those, others; if that does not free him, whatever stands where he presses), and then till he is clear of them
  
+   sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
+ 
+-  front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)
++  front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)...
++  leans: 1.5, // ...wholly so at its skin, and the less the further off he is, up to so many metres
+   before: 0.35, // radians off the way to its middle within which what of it he is nearest to is before him: he faces its middle then, as he does any other foe...
+   reaches: 1.1, // ...if it is no further off than this many metres, which his blade comes to; else he turns to what is nearest (systems/stance.ts `strikeAt`)...
+   beside: 1, // ...so many metres nearer for each radian that it is further round...
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
-index 12278307f..104a4a5e3 100644
+index 12278307f..d25afd171 100644
 --- a/src/systems/solid.ts
 +++ b/src/systems/solid.ts
 @@ -20,10 +20,11 @@ import { SIM, PLAYER } from '../data/tuning';
@@ -327,6 +387,27 @@ index 12278307f..104a4a5e3 100644
  }
  
  const letBy = (g: Game, h: Hold, k: number): void => {
+@@ -759,7 +830,9 @@ export function standOff(g: Game, id: Entity, at: { x: number; y: number; z: num
+ /**
+  * How far off one who fights it counts as to a body that chooses its blow, or comes on: from its middle, as its blows are measured, but where its parts keep
+  * him further out before it than its circle would (a head held low, a skirt of arms), as much nearer as they do. So a blow made for one who stands against
+- * it is still struck at one who stands against its skin, and it does not walk on at him for ever.
++ * it is still struck at one who stands against its skin, and it does not walk on at him for ever. Only there: further off than `SOLID.leans` metres from its
++ * skin he counts as what he is, for its blows come no further than they did (2027-01-02: the horror of Martin's Beach held its rope out before it, took one who
++ * stood two metres from that for one within its reach, came no nearer, and swept the air for as long as he stood there).
+  */
+ export function fightDistance(g: Game, id: Entity, who: Entity): number {
+   const c = g.ecs.c;
+@@ -768,6 +841,7 @@ export function fightDistance(g: Game, id: Entity, who: Entity): number {
+   const d = Math.hypot(dx, dz);
+   const wide = (b?.radius ?? 0) + PLAYER.radius;
+   if (!b?.solid || d <= wide || !keptBySolid(g, who, id) || Math.abs(wrapAngle(yawOf(dx, dz) - t.yaw)) > SOLID.front) return d;
+-  const over = standOff(g, id, w.pos) - wide;
+-  return over > 0 ? Math.max(wide, d - over) : d;
++  const skin = standOff(g, id, w.pos);
++  const at = Math.min(1, Math.max(0, 1 - (d - skin) / SOLID.leans));
++  return skin > wide ? Math.max(wide, d - (skin - wide) * at) : d;
+ }
 diff --git a/src/systems/solidPose.ts b/src/systems/solidPose.ts
 index 9081df8a4..87f526ad3 100644
 --- a/src/systems/solidPose.ts

@@ -63,12 +63,297 @@ index a50503ba9..1e7679362 100644
    },
    {
      id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
+diff --git a/src/data/hurt/shape.ts b/src/data/hurt/shape.ts
+index 538900e1a..011018693 100644
+--- a/src/data/hurt/shape.ts
++++ b/src/data/hurt/shape.ts
+@@ -13,7 +13,7 @@
+ import { unpackValues } from './pack';
+ 
+ /** The bake's version: raised when what it writes changes, so every shape must be baked again (tests/hurtShapes.test.ts). */
+-export const HURT_BAKE = 2;
++export const HURT_BAKE = 3;
+ 
+ /** Metres from a child bone's joint (in the rest pose, for a body up to two metres; in proportion for a taller one) a capsule's far end may stand to follow that joint. */
+ export const JOINED = 0.01;
+@@ -31,6 +31,23 @@ export function farBones(bones: readonly { parent: number; at: readonly number[]
+   });
+ }
+ 
++/** An end of a capsule that goes as the skin about it goes: where it is at rest, the bones that carry it, each by its share, and how far each morph at its full weight moves it. */
++export type CarriedEnd = readonly [
++  at: readonly [number, number, number],
++  bones: readonly (readonly [bone: number, share: number])[],
++  morphs?: readonly (readonly [morph: number, x: number, y: number, z: number])[],
++];
++
++/**
++ * What the bake made of a great adversary's own capsules (2027-01-02; tools/creatures/body_fit.mjs, docs/BOSS_SOLID.md), so that they are where its skin is as far up as the
++ * investigator can meet it. Its shape's `caps` are its model's, less those that are gone, and then those filled in; render/models/bodyCapsules.ts poses them.
++ */
++export interface HurtBody {
++  slim: Readonly<Record<number, number>>; // those of its model's that stood out into the air, by their place in it: the radius each has instead, 0 for one that is gone
++  fit: readonly (readonly [part: number, named: number, radius: number, near: CarriedEnd, far: CarriedEnd])[]; // those filled in where its skin had none: of which part's skin, and as which part each is struck
++  limbs: readonly string[]; // the names, after the model's own parts', of limbs that its maker cut in one with another part
++}
++
+ export interface HurtData {
+   id: string;
+   v: number; // the bake's own version
+@@ -46,6 +63,7 @@ export interface HurtData {
+   caps: readonly (readonly [part: number, radius: number])[];
+   borrows: Readonly<Record<string, string>>;
+   clips: Readonly<Record<string, readonly [frames: number, hit0: number, hit1: number, at: number]>>; // hit0/hit1: its strike markers, -1 for none
++  body?: HurtBody; // a great adversary's: what was made of its model's capsules
+   size: number; // how many numbers `data` holds
+   data: string;
+   keep?: string; // it keeps the capsule, and why (data/hurt/policy.ts): nothing else is baked
+diff --git a/src/render/models/bodyCapsules.ts b/src/render/models/bodyCapsules.ts
+new file mode 100644
+index 000000000..b82104703
+--- /dev/null
++++ b/src/render/models/bodyCapsules.ts
+@@ -0,0 +1,123 @@
++/**
++ * Where a body's parts are as its bones have them: the capsules a blade finds and the investigator is held off by. They are those its maker gave it, and, for a great adversary, what
++ * the bake of its hurt shape has made of them (data/hurt/shape.ts `HurtBody`, tools/creatures/body_fit.mjs; 2027-01-02): one that stood out into the air is drawn in, and skin that had
++ * none is filled from within. An end of one that was filled in goes as the skin about it goes, by the same bones and the same morphs; so a hem's follow its cloth, and a slime's its
++ * swelling. The bake poses them here too, so what it writes down and what is played are one. No Three.js.
++ */
++
++import { HURT_DATA } from '../../data/hurt';
++import { farBones, type CarriedEnd, type HurtBody } from '../../data/hurt/shape';
++import { beyondOf, pastSill } from './modelBeyond';
++import type { CreatureModel } from './modelFormat';
++import { morphNames } from './modelMorphs';
++import { pointOn, type Pose } from './modelPose';
++
++export interface BodyCapsules {
++  near: readonly CarriedEnd[]; // each capsule's two ends, and how each goes
++  far: readonly CarriedEnd[];
++  radius: readonly number[];
++  part: readonly number[]; // the part of the model each is of...
++  named: readonly number[]; // ...and the part it is struck as, of `names`: the model's parts, and after them the limbs its maker had cut in one with another part (Lilith's wings, with her chest)
++  names: readonly string[];
++  hides: readonly { morph: number; caps: readonly number[]; into: number }[]; // what a morph puts away
++}
++
++const known = new WeakMap<CreatureModel, BodyCapsules>();
++
++/** The capsules of `model` with what the bake made of them, `body`. */
++export function bodyCapsules(model: CreatureModel, body: HurtBody | undefined): BodyCapsules {
++  const own = model.parts.flatMap((p) => p.capsules);
++  const ends = farBones(model.bones, own, model.height);
++  const of = model.parts.flatMap((p, i) => p.capsules.map(() => i));
++  const near: CarriedEnd[] = [];
++  const far: CarriedEnd[] = [];
++  const radius: number[] = [];
++  const part: number[] = [];
++  const named: number[] = [];
++  own.forEach((c, i) => {
++    const r = body?.slim[i] ?? c[7];
++    if (r <= 0) return; // (it stood wholly in the air)
++    near.push([[c[1], c[2], c[3]], [[c[0], 1]]]);
++    far.push([[c[4], c[5], c[6]], [[ends[i], 1]]]);
++    radius.push(r);
++    part.push(of[i]);
++    named.push(of[i]);
++  });
++  for (const [p, name, r, a, b] of body?.fit ?? []) {
++    near.push(a);
++    far.push(b);
++    radius.push(r);
++    part.push(p);
++    named.push(name);
++  }
++  const names = [...model.parts.map((p) => p.name), ...(body?.limbs ?? [])];
++  const hides = Object.entries((model.meta.hides ?? {}) as Record<string, { parts: string[]; into: string }>).map(([morph, { parts, into }]) => ({
++    morph: morphNames(model).indexOf(morph), caps: part.flatMap((p, i) => (parts.includes(names[p]) ? [i] : [])), into: part.findIndex((p) => names[p] === into),
++  }));
++  return { near, far, radius, part, named, names, hides };
++}
++
++/** The same with what was last baked of it. */
++export function capsulesOf(model: CreatureModel): BodyCapsules {
++  let k = known.get(model);
++  if (!k) known.set(model, (k = bodyCapsules(model, HURT_DATA[model.id]?.body)));
++  return k;
++}
++
++const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
++const moved: [number, number, number] = [0, 0, 0];
++
++/** Where an end stands, into `out` from `o` on. */
++function layEnd([at, bones, morphs]: CarriedEnd, pose: Pose, mats: Float32Array, out: Float32Array, o: number): void {
++  [moved[0], moved[1], moved[2]] = at;
++  if (morphs) for (const [morph, x, y, z] of morphs) {
++    const w = pose.morph[morph];
++    moved[0] += x * w;
++    moved[1] += y * w;
++    moved[2] += z * w;
++  }
++  let x = 0;
++  let y = 0;
++  let z = 0;
++  for (const [bone, share] of bones) {
++    pointOn(mats, 0, bone, moved, A);
++    x += A.x * share;
++    y += A.y * share;
++    z += A.z * share;
++  }
++  out[o] = x;
++  out[o + 1] = y;
++  out[o + 2] = z;
++}
++
++/** A ball in the middle of capsule `into`: where what is put away in it is. */
++function away(out: Float32Array, i: number, into: number): void {
++  for (let k = 0; k < 6; k++) out[i * 7 + k] = (out[into * 7 + (k % 3)] + out[into * 7 + 3 + (k % 3)]) / 2;
++}
++
++/** Every capsule of `caps` as the bones have them, seven floats each, into `out`. What is put away in the pose, or stands past an opening's sill, is in the middle of what holds it. */
++export function layCapsules(caps: BodyCapsules, model: CreatureModel, pose: Pose, mats: Float32Array, scale: number, out: Float32Array): Float32Array {
++  const { near, far, radius, part, hides } = caps;
++  for (let i = 0; i < part.length; i++) {
++    layEnd(near[i], pose, mats, out, i * 7);
++    layEnd(far[i], pose, mats, out, i * 7 + 3);
++    out[i * 7 + 6] = radius[i] * scale;
++  }
++  for (const { morph, caps: hidden, into } of hides) if (pose.morph[morph] >= 0.5) for (const i of hidden) away(out, i, into);
++  const opening = beyondOf(model);
++  if (!opening) return out;
++  pointOn(mats, 0, opening.frame, [0, 0, 0], A);
++  pointOn(mats, 0, opening.frame, [0, 0, 1], B);
++  const long = ((B.x - A.x) ** 2 + (B.y - A.y) ** 2 + (B.z - A.z) ** 2) || 1;
++  const deep = (o: number): number => ((out[o] - A.x) * (B.x - A.x) + (out[o + 1] - A.y) * (B.y - A.y) + (out[o + 2] - A.z) * (B.z - A.z)) / long;
++  const into = part.indexOf(opening.into);
++  for (let i = 0; i < part.length; i++) {
++    if (pastSill(opening, opening.parts[part[i]], deep(i * 7)) && pastSill(opening, opening.parts[part[i]], deep(i * 7 + 3))) away(out, i, into);
++  }
++  return out;
++}
++
++/** Every part's capsules of `model` as the bones have them, in the order of its hurt shape, seven floats each, into `out`. */
++export function capsulesDrawn(model: CreatureModel, pose: Pose, mats: Float32Array, scale: number, out: Float32Array = new Float32Array(capsulesOf(model).part.length * 7)): Float32Array {
++  return layCapsules(capsulesOf(model), model, pose, mats, scale, out);
++}
+diff --git a/src/render/models/livingBodies.ts b/src/render/models/livingBodies.ts
+index c4a4c9a25..6082eed11 100644
+--- a/src/render/models/livingBodies.ts
++++ b/src/render/models/livingBodies.ts
+@@ -10,7 +10,6 @@
+ import type { Entity } from '../../core/ecs';
+ import { bodyOf } from '../../data/bodies';
+ import { motionOf } from '../../data/motion/bossMotion';
+-import { farBones } from '../../data/hurt/shape';
+ import { assetAt } from '../../data/modelAssets';
+ import type { Variant } from '../../data/registry';
+ import type { EntityDef } from '../../data/schema';
+@@ -22,74 +21,16 @@ import { actBegins } from '../../systems/fightPhase';
+ import type { DrawnBodies } from '../../systems/drawnPose';
+ import { roomOf } from '../../systems/squeeze';
+ import { seaTimeOf } from '../../systems/waterFall';
+-import { beyondOf, pastSill } from './modelBeyond';
++import { capsulesDrawn, capsulesOf } from './bodyCapsules';
+ import type { CreatureModel } from './modelFormat';
+ import { LEAPT, livingChains, livingPlayer, playInput, seedOf, type Standing } from './modelLiving';
+ import { loadedModel } from './modelLoad';
+-import { morphNames } from './modelMorphs';
+ import type { ModelPlayer } from './modelPlayer';
+-import { bonesBetween, boneMatrices, copyPose, createPose, createScratch, mixPose, pointOn, type ChainState, type Pose, type PoseScratch } from './modelPose';
++import { bonesBetween, boneMatrices, copyPose, createPose, createScratch, mixPose, type ChainState, type Pose, type PoseScratch } from './modelPose';
+ import { createPress, type Press } from './modelSqueeze';
+ import { swarmOf } from './modelSwarm';
+ import { MODELS, showsModel } from './modelSwitch';
+ 
+-type Point = readonly [x: number, y: number, z: number];
+-interface Caps {
+-  near: readonly (readonly [bone: number, at: Point])[]; // each capsule's two ends, and the bone that carries each
+-  far: readonly (readonly [bone: number, at: Point])[];
+-  radius: readonly number[];
+-  part: readonly number[];
+-  hides: readonly { morph: number; caps: readonly number[]; into: number }[];
+-}
+-const known = new WeakMap<CreatureModel, Caps>();
+-
+-/** A model's capsules as the bake of its hurt shape reads them (tools/creatures/hurt_bake.mjs): the bone that poses each one's far end, and what a morph puts away. */
+-function capsOf(model: CreatureModel): Caps {
+-  let k = known.get(model);
+-  if (k) return k;
+-  const all = model.parts.flatMap((p) => p.capsules);
+-  const part = model.parts.flatMap((p, i) => p.capsules.map(() => i));
+-  const names = part.map((i) => model.parts[i].name);
+-  const ends = farBones(model.bones, all, model.height);
+-  const hides = Object.entries((model.meta.hides ?? {}) as Record<string, { parts: string[]; into: string }>).map(([morph, { parts, into }]) => ({
+-    morph: morphNames(model).indexOf(morph), caps: names.flatMap((name, i) => (parts.includes(name) ? [i] : [])), into: names.indexOf(into),
+-  }));
+-  k = { near: all.map((c) => [c[0], [c[1], c[2], c[3]]]), far: all.map((c, i) => [ends[i], [c[4], c[5], c[6]]]), radius: all.map((c) => c[7]), part, hides };
+-  known.set(model, k);
+-  return k;
+-}
+-
+-const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
+-
+-/** A ball in the middle of capsule `into`: where what is put away in it is. */
+-function away(out: Float32Array, i: number, into: number): void {
+-  for (let k = 0; k < 6; k++) out[i * 7 + k] = (out[into * 7 + (k % 3)] + out[into * 7 + 3 + (k % 3)]) / 2;
+-}
+-
+-/** Every part's capsules as the bones have them, in the order and by the rules of its hurt shape, seven floats each, into `out`. What is put away in the pose, or stands past an opening's sill, is in the middle of what holds it. */
+-export function capsulesDrawn(model: CreatureModel, pose: Pose, mats: Float32Array, scale: number, out: Float32Array = new Float32Array(capsOf(model).part.length * 7)): Float32Array {
+-  const { near, far, radius, part, hides } = capsOf(model);
+-  for (let i = 0; i < part.length; i++) {
+-    pointOn(mats, 0, near[i][0], near[i][1], A);
+-    pointOn(mats, 0, far[i][0], far[i][1], B);
+-    const o = i * 7;
+-    [out[o], out[o + 1], out[o + 2], out[o + 3], out[o + 4], out[o + 5]] = [A.x, A.y, A.z, B.x, B.y, B.z];
+-    out[o + 6] = radius[i] * scale;
+-  }
+-  for (const { morph, caps, into } of hides) if (pose.morph[morph] >= 0.5) for (const i of caps) away(out, i, into);
+-  const opening = beyondOf(model);
+-  if (!opening) return out;
+-  pointOn(mats, 0, opening.frame, [0, 0, 0], A);
+-  pointOn(mats, 0, opening.frame, [0, 0, 1], B);
+-  const long = ((B.x - A.x) ** 2 + (B.y - A.y) ** 2 + (B.z - A.z) ** 2) || 1;
+-  const deep = (o: number): number => ((out[o] - A.x) * (B.x - A.x) + (out[o + 1] - A.y) * (B.y - A.y) + (out[o + 2] - A.z) * (B.z - A.z)) / long;
+-  const into = part.indexOf(opening.into);
+-  for (let i = 0; i < part.length; i++) {
+-    if (pastSill(opening, opening.parts[part[i]], deep(i * 7)) && pastSill(opening, opening.parts[part[i]], deep(i * 7 + 3))) away(out, i, into);
+-  }
+-  return out;
+-}
+-
+ /** How a body stands at one moment. */
+ interface Stood { pose: Pose; bones: PoseScratch; mats: Float32Array; x: number; y: number; z: number; time: number }
+ const stood = (bones: number): Stood => ({ pose: createPose(bones), bones: createScratch(bones), mats: new Float32Array(bones * 12), x: 0, y: 0, z: 0, time: -Infinity });
+@@ -184,7 +125,7 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel
+     const marks: Living['marks'] = [];
+     const b: Living = {
+       model, def, player: livingPlayer(model, bodyOf(def).height, seed), chains: livingChains(model, seed), press: def.squeeze && createPress(model, def.squeeze), was: stood(n), now: stood(n), pose: createPose(n),
+-      x: Infinity, z: 0, yaw: 0, frame: -Infinity, caps: new Float32Array(capsOf(model).part.length * 7), voice: had?.voice ?? 0, marks,
++      x: Infinity, z: 0, yaw: 0, frame: -Infinity, caps: new Float32Array(capsulesOf(model).part.length * 7), voice: had?.voice ?? 0, marks,
+       mark: (name, clip, rest) => void marks.push({ name, clip, rest, at: b.now.time }),
+     };
+     if (fight && fight.phase > 0 && fight.phasedAt !== undefined) b.player.act('phase', begun(e), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
+diff --git a/tests/drawnBody.ts b/tests/drawnBody.ts
+index 2ce8fc0e9..fa86e9c1b 100644
+--- a/tests/drawnBody.ts
++++ b/tests/drawnBody.ts
+@@ -7,7 +7,7 @@
+ import type { Entity } from '../src/core/ecs';
+ import { bodyOf } from '../src/data/bodies';
+ import type { Variant } from '../src/data/registry';
+-import { capsulesDrawn } from '../src/render/models/livingBodies';
++import { capsulesDrawn } from '../src/render/models/bodyCapsules';
+ import { createScratch, type PoseScratch } from '../src/render/models/modelPose';
+ import { aloftLift } from '../src/systems/aloft';
+ import { hoverOf, type Game } from '../src/systems/components';
 diff --git a/tools/creatures/body_fit.mjs b/tools/creatures/body_fit.mjs
 new file mode 100644
-index 000000000..07e256cae
+index 000000000..af9e7de02
 --- /dev/null
 +++ b/tools/creatures/body_fit.mjs
-@@ -0,0 +1,622 @@
+@@ -0,0 +1,645 @@
 +/**
 + * A great adversary's capsules fitted to its drawn skin (docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip
 + * through"). Its maker wrote a capsule for each part it could be struck at, and nobody had ever held them against the skin: a gown, a mantle, a wing hung on the chest had none, a
@@ -87,11 +372,14 @@ index 000000000..07e256cae
 +const BLADE = 2.7; // ...and to which his blade comes
 +const LOW = 0.05; // metres: what lies lower he steps over
 +const OVER = 1.6; // metres above his blade up to which the flesh is told from the air
++const CELLS = 9e6; // as many cells as that is done in, at the most
 +const SLACK = 0.1; // metres of skin that may stand out of every capsule: less than what he is drawn narrower than his round
 +const AIR = 0.1; // metres a capsule drawn in, or filled in, may stand out of the skin...
-+const OUT = 0.22; // ...and that one may before it is drawn in
++const OUT = 0.3; // ...and that one may before it is drawn in, across the ground from all of it that is at his height: as far off it as he would be stopped
++const HEAD = 2.2; // metres: what is lower than this is at his height
++const FAR = 0.25; // metres of skin that may stand out of every capsule over his blade's reach, where one that was drawn in had covered it
 +const GAP = 0.18; // metres: half a gap he could not get into
-+const LEAST = 0.05; // metres: the thinnest capsule filled in
++const LEAST = 0.05; // metres: the thinnest capsule filled in, and one that would have to be drawn in to less is gone
 +const ENOUGH = 0.012; // of the skin he could meet: as little of it may lie bare
 +const SPARE = 0.004; // ...and so much more for a capsule the fewer
 +const ROUNDS = 16;
@@ -216,17 +504,20 @@ index 000000000..07e256cae
 +    flesh[c] = air[c] ? 0 : 1;
 +  }
 +  const deep = distances(air, n);
-+  const off = distances(flesh, n);
++  const plan = new Uint8Array(nx * nz); // seen from above: where anything of it is at his height
++  for (let c = 0; c < all; c++) if (flesh[c] && (Math.floor(c / nx) % ny) - 2 < HEAD / h) plan[Math.floor(c / (nx * ny)) * nx + (c % nx)] = 1;
++  const off = distances(plan, [nx, 1, nz]);
 +  return {
 +    h,
 +    cell,
 +    at: (c) => [from[0] + (c % nx) * h, from[1] + (Math.floor(c / nx) % ny) * h, from[2] + Math.floor(c / (nx * ny)) * h],
 +    /** metres in from the skin; nought in the air */
 +    deep: (c) => (c < 0 ? 0 : Math.max(0, Math.sqrt(deep[c]) * h - h / 2)),
-+    /** metres out from it; nought in the flesh */
-+    off: (x, y, z) => {
-+      const c = cell(x, Math.max(y, 0), z);
-+      return c < 0 ? 9 : Math.max(0, Math.sqrt(off[c]) * h - h / 2);
++    /** metres across the ground from there to anything of it at his height */
++    off: (x, z) => {
++      const i = Math.min(nx - 1, Math.max(0, Math.round((x - from[0]) / h)));
++      const k = Math.min(nz - 1, Math.max(0, Math.round((z - from[2]) / h)));
++      return Math.max(0, Math.sqrt(off[k * nx + i]) * h - h / 2);
 +    },
 +    sides: [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => [-1, 0, 1].map((c) => (a * ny + b) * nx + c))).filter(Boolean),
 +  };
@@ -261,15 +552,17 @@ index 000000000..07e256cae
 +const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 +
 +/**
-+ * `model`: the model; `caps`: its own capsules (bone, two ends, a radius); `far`: the bone of each one's far end; `part`: the part of each; `clips`: those the simulation may see it in;
-+ * `skip`: whether what is of this part, or hangs on this bone, is left as it is; `hidden`: whether this part is put away in a pose; `api`: the game's own posing.
++ * `own`: the capsules its maker gave `model`, as the game poses them (render/models/bodyCapsules.ts `bodyCapsules`); `clips`: those the simulation may see it in; `skip`: whether
++ * what is of this part, or hangs on this bone, is left as it is; `limb`: the name of its own by which what hangs on this bone of this part is struck, if it has one; `api`: the game's
++ * own posing. Answers a `HurtBody` (src/data/hurt/shape.ts).
 + */
-+export function fitBody({ model, caps, far, part, clips, skip, api, log = () => {} }) {
-+  const { boneMatrices, createPose, createScratch, sampleClip, morphOffsets, pointOn } = api;
++export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) {
++  const { boneMatrices, createPose, createScratch, sampleClip, morphOffsets, pointOn, layCapsules } = api;
 +  const lod = model.lods[0];
 +  const bones = model.bones.length;
-+  const h = Math.min(0.09, 0.03 * Math.sqrt(Math.max(1, model.height / 2)));
-+  const top = BLADE + OVER;
++  let top = BLADE + OVER;
++  const wide = (Math.max(model.box[3] - model.box[0], model.box[5] - model.box[2]) + 2) * 1.2;
++  const h = Math.max(0.03 * Math.sqrt(Math.max(1, model.height / 2)), Math.cbrt((wide * wide * top) / CELLS)); // (metres a cell)
 +  const began = Date.now();
 +  const P = { x: 0, y: 0, z: 0 };
 +
@@ -281,6 +574,8 @@ index 000000000..07e256cae
 +    heavy[v] = lod.bones[v * 4 + best];
 +    leaves[v] = skip(model.parts[lod.part[v]].name, model.bones[heavy[v]].name) ? 1 : 0;
 +  }
++
++  const mm = (v) => Math.round(v * 1000) / 1000;
 +
 +  // The poses he may meet it in, and its skin in each.
 +  const morphs = morphOffsets(model, 0);
@@ -389,25 +684,31 @@ index 000000000..07e256cae
 +      for (let k = 0; k < 3; k++) posed[i * 3 + k] = vert[a + k] * (1 - u - v) + vert[b + k] * u + vert[c + k] * v;
 +    }
 +  };
-+  const ownEnds = (i, { mats }) => {
-+    const c = caps[i];
-+    pointOn(mats, 0, c[0], [c[1], c[2], c[3]], P);
-+    const a = [P.x, P.y, P.z];
-+    pointOn(mats, 0, far[i], [c[4], c[5], c[6]], P);
-+    return [a, [P.x, P.y, P.z]];
++  const many = own.part.length;
++  const laid = new Float32Array(many * 7);
++  const bareLaid = new Float32Array(many * 7);
++  /** Its own capsules in a pose, each [end, end]; null for one that is put away in it. */
++  const ownNow = ({ mats, morph }) => {
++    layCapsules(own, model, { morph }, mats, 1, laid);
++    layCapsules({ ...own, hides: [] }, model, { morph }, mats, 1, bareLaid);
++    return own.part.map((_, i) => {
++      const o = i * 7;
++      for (let k = o; k < o + 6; k++) if (Math.abs(laid[k] - bareLaid[k]) > 1e-4) return null;
++      return [[laid[o], laid[o + 1], laid[o + 2]], [laid[o + 3], laid[o + 4], laid[o + 5]]];
++    });
 +  };
 +
 +  // 2. What stands out into the air is drawn in: looked at as it stands, as it walks, and in some of its blows.
 +  const blows = poses.filter((p) => !p.loop);
 +  const looked = [...new Set([...poses.filter((p) => p.loop && /^(idle|walk|run)/.test(p.name) && p.frame < 1), ...Array.from({ length: Math.min(8, blows.length) }, (_, i) => blows[Math.floor(((i + 0.5) * blows.length) / 8)] ?? blows[0])])];
-+  const allowed = caps.map(() => []);
++  const allowed = own.part.map(() => []);
 +  for (const at of looked) {
 +    lay(at);
 +    const flesh = at === idle ? still : fleshNow();
-+    caps.forEach((c, i) => {
-+      if (skip(model.parts[part[i]].name, model.bones[c[0]].name)) return;
-+      const r = c[7];
-+      const [a, b] = ownEnds(i, at);
++    ownNow(at).forEach((ends, i) => {
++      if (!ends || skip(model.parts[own.part[i]].name, model.bones[own.near[i][1][0][0]].name)) return;
++      const r = own.radius[i];
++      const [a, b] = ends;
 +      if (Math.min(a[1], b[1]) - r > HIS || Math.max(a[1], b[1]) + r < LOW) return;
 +      const steps = Math.min(10, Math.ceil(apart(a, b) / Math.max(0.15, r * 0.5)));
 +      const out = (k) => {
@@ -416,7 +717,7 @@ index 000000000..07e256cae
 +          const t = steps ? s / steps : 0;
 +          for (const d of DIRS) {
 +            const y = a[1] + (b[1] - a[1]) * t + d[1] * k;
-+            if (y > LOW && y < HIS) most = Math.max(most, flesh.off(a[0] + (b[0] - a[0]) * t + d[0] * k, y, a[2] + (b[2] - a[2]) * t + d[2] * k));
++            if (y > LOW && y < HIS) most = Math.max(most, flesh.off(a[0] + (b[0] - a[0]) * t + d[0] * k, a[2] + (b[2] - a[2]) * t + d[2] * k));
 +          }
 +        }
 +        return most;
@@ -432,11 +733,12 @@ index 000000000..07e256cae
 +  }
 +  const slim = new Map();
 +  allowed.forEach((list, i) => {
-+    if (list.filter((k) => k < caps[i][7]).length < Math.max(1, list.length * 0.34)) return;
++    if (list.filter((k) => k < own.radius[i]).length < Math.max(1, list.length * 0.34)) return;
 +    list.sort((x, y) => x - y);
-+    slim.set(i, Math.round(list[Math.floor(list.length * 0.34)] * 1000) / 1000);
++    const r = list[Math.floor(list.length * 0.34)];
++    slim.set(i, r < LEAST && !own.hides.some(({ into }) => into === i) ? 0 : mm(Math.max(r, LEAST)));
 +  });
-+  const radius = caps.map((c, i) => slim.get(i) ?? c[7]);
++  const radius = own.radius.map((r, i) => slim.get(i) ?? r);
 +
 +  // 3. What lies bare is filled.
 +  const fits = [];
@@ -456,7 +758,6 @@ index 000000000..07e256cae
 +    }
 +    return o;
 +  };
-+  const mm = (v) => Math.round(v * 1000) / 1000;
 +  /** How an end that stands at `at` in the pose laid now goes in all of them: as the skin nearest it, its bones and its morphs each by their share. */
 +  const carried = (at, r, { mats: M, morph }) => {
 +    const away = new Float32Array(lod.verts).fill(Infinity);
@@ -505,7 +806,7 @@ index 000000000..07e256cae
 +    put(at);
 +    const near = [];
 +    const reach = (a, b, r) => Math.min(a[1], b[1]) - r < BLADE + SLACK && near.push([a, b, r]);
-+    caps.forEach((c, i) => reach(...ownEnds(i, at), radius[i]));
++    ownNow(at).forEach((ends, i) => ends && radius[i] > 0 && reach(...ends, radius[i]));
 +    for (const f of fits) reach(place(f.near, at), place(f.far, at), f.r);
 +    const covers = asked(near);
 +    const bare = [];
@@ -648,19 +949,19 @@ index 000000000..07e256cae
 +  let met = 0;
 +  for (const at of poses) {
 +    put(at);
-+    const own = caps.map((c, i) => [...ownEnds(i, at), radius[i]]).filter(([a, b, r]) => Math.min(a[1], b[1]) - r < BLADE + SLACK);
++    const its = ownNow(at).flatMap((ends, i) => (ends && radius[i] > 0 && Math.min(ends[0][1], ends[1][1]) - radius[i] < BLADE + SLACK ? [[...ends, radius[i]]] : []));
 +    const mine = fits.map((f) => [place(f.near, at), place(f.far, at), f.r]);
-+    const [byOwn, byMine] = [asked(own), asked(mine)];
++    const [byOwn, byMine] = [asked(its), asked(mine)];
 +    let last = 0;
 +    for (let i = 0; i < count; i++) {
 +      const y = posed[i * 3 + 1];
 +      if (y < LOW || y > BLADE) continue;
 +      const w = area[i] * amount(y);
 +      met += w;
-+      if (own.length && byOwn(posed, i * 3, last)) continue;
++      if (its.length && byOwn(posed, i * 3, last)) continue;
 +      let k = 0;
-+      while (k < own.length && !byOwn(posed, i * 3, k)) k++;
-+      if (k < own.length) {
++      while (k < its.length && !byOwn(posed, i * 3, k)) k++;
++      if (k < its.length) {
 +        last = k;
 +        continue;
 +      }
@@ -689,5 +990,12 @@ index 000000000..07e256cae
 +  looks = lookAll();
 +  const last = shareOf(looks);
 +  log(`${model.id}: of the skin he can meet ${(first * 100).toFixed(1)}% lay bare, ${(last * 100).toFixed(1)}% does; ${slim.size} drawn in, ${fits.length} filled in of ${filled} (${said.join('; ')}); ${((Date.now() - began) / 1000).toFixed(0)} s`);
-+  return { slim, fit: fits.map(({ near, far: end, r, part: p, bone, pose: of }) => ({ near, far: end, r: mm(r), part: p, bone, pose: of })), bare: [first, last] };
++  const end = (e) => (e.morphs.length ? [e.at, e.bones, e.morphs] : [e.at, e.bones]);
++  const limbs = [];
++  const fit = fits.map((f) => {
++    const name = limb(model.parts[f.part].name, model.bones[f.bone].name);
++    if (name && !limbs.includes(name)) limbs.push(name);
++    return [f.part, name ? model.parts.length + limbs.indexOf(name) : f.part, mm(f.r), end(f.near), end(f.far)];
++  });
++  return { slim: Object.fromEntries(slim), fit, limbs };
 +}

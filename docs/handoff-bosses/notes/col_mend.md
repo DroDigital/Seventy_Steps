@@ -7,3 +7,5 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - mend/before = copy of ss_check with the new hintLab (run.mjs root)
 - hintLab now: open ground for bodies > 4 m radius (no colliders, contain 200, prop bodies gone), he is set at the skin, `leaves` does not go where a part lies. Left failing at that point: ghatan_lava 2.45 (shut in the V of its front roots).
 - solid.ts press() REWRITTEN (item 4 too): rolls count; to-and-fro within SOLID.paces counts (paced); on marked/burning ground thin limbs let him by after waitsMarked 8 frames; inward allowed when not in the open; fight's floor edge (floors/floorGap) counts as wall; stage 3 = wayOut through the thinnest of anything, any direction. TRUNK is now kind bit 4.
+- blowHints 13/13 pass (waitsMarked 4). shub_stampede's hint 'roll aside' was untrue on open ground before the rule too (body too broad): now "roll in under her at the last" (4 languages).
+- mend/c2.a.jsonl = corner2 after: tsathoggua roll 148>113, dunwich roll 257 still (trace), ghat?
