@@ -26,4 +26,7 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - stoops cured (solid.ts comesDown()): haunter & whisperer#eldritch all x (st3.jsonl). stall2.jsonl = all moving blows after (compare stall.ss_e1/ss_check).
 - item 6: isSolid by modelGone(own death, body.by); dead push at give .1 only (dead2.jsonl: fastest .37>.1). stall2 44/57 rows fine so far. NEXT: actsOf union, NaN warning, bands --try, then tests file tests/bossSolidFair.test.ts
 - actsOf = all phases; PUSHED tightened to SOLID.most; personas Tried fields optional (bands --try). bossSolid whole: 225 pass, 1 fail the_hound "a blow struck at its skin finds it" side 4 (v3.txt) -> look.
+- the_hound test: slid on by left-over mover velocity + herding rule; test now stands it still (v4.txt).
 - NaN warning: it is whichever body is there at clock 0 (yig with ?spawn=yig), not in node with 121 models (mend/nan.ts). dev server of mine port 5197 pid in col/mend/dev.pid (STOP at end). modelViews warn now names model.id
+- NaN cause: livingBodies share() Inf/Inf on a first picture (was.time -Infinity); mended in goOn (first => was.time = now.time); page2.txt to confirm
+- COMMITTED 3 steps (wounds in step; rules; bands --try). Next: tests/bossSolidFair.test.ts + tests for wounds rate

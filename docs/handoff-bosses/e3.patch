@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index de1dddda6..1ee0a2fb5 100644
+index de1dddda6..331d91771 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
 @@ -49,7 +49,8 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
@@ -25,7 +25,7 @@ index de1dddda6..1ee0a2fb5 100644
 +   with the whole of it. The last step of a turn is set down where the body is going to stand, and not past that to be put right after, and a giant's small steps take less of its slow time than its strides do: the Colossus stood with a paw in the air for a third of a second. Who has many limbs about him takes
 +   more and smaller steps (`wheels`): Ghatanothoa's ring of arms was drawn in under him. (Till 2027-01-02 the chest was laid behind the facing with the hips, which rubbed out what every turning clip has: 5 to 15 degrees before it.)
 +4. **The step aside** (`slip.ts`): it sinks, the foot behind drives it off, the one in front takes the landing and the body goes on over it into bent knees. The simulation carries it 3.2 metres in fourteen frames, at nearly its full pace from the first; the body is drawn on a way of its own, that gathers
-+   pace and loses it over sixteen (up to twenty-two in a giant). It can be struck again from the twelfth: by then a man is drawn a foot behind where the simulation has him, and nothing two frames after the fourteenth; a giant a tenth of his height (`SLIP.rides`: a longer way looked softer yet, and put him where a blade did not find him). The foot behind stays down till its leg is stretched, and the one in front comes down as soon as its leg reaches there: a man still flies between the two, and one whose legs are as long as the way is strides it and
++   pace and loses it over sixteen (up to twenty-two in a giant). It can be struck again from the twelfth: by then a man is drawn a foot behind where the simulation has him, and nothing two frames after the fourteenth; a giant a tenth of his height (`SLIP.rides`: a longer way looked softer yet, and had him further from where his blows set out and he is held to be). Near you he is struck, and holds you off, where he is drawn (`systems/drawnPose.ts`): so the way a body is drawn is not the picture's alone, and `tests/bossSolid.test.ts` is to be run after a change to it. The foot behind stays down till its leg is stretched, and the one in front comes down as soon as its leg reaches there: a man still flies between the two, and one whose legs are as long as the way is strides it and
 +   is never off the ground with both (Father Dagon, Cthulhu). The arms are weights: left behind as it starts, carried on past it as it stops. Who throws less of himself into it (`slips` under 1) keeps his feet under him and hardly lifts them, so a robe to the floor is not kicked wide but trails; the Terrible Old Man hobbles out of it bent over his cane.
 +   What is a body's own in it is said in strokes (`aside`). Of one that leaps by a clip of its own, what hangs from it swings a third as far: the clip has that already. What is part of a place (a chair, a pit) does not spring. Its feet are told of to the prints, the dust and the sounds. The rat goes in one leap and holds the landing; a mass pours itself over; what hangs in the air lies over into its way and is gone (`dart.ts`).
  5. **The walk carried through the trunk** (`carriage.ts`): pelvis with the leading leg, chest against it, the hip dropped on the side whose foot is in the air, the arms
@@ -564,7 +564,7 @@ index ce3b7feb2..6245a5e24 100644
      idle: hangs(262, 440, 1),
      'idle@1': hangs(246, 460, 1.1),
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 97c32ae04..2f01e8c2f 100644
+index 97c32ae04..fc0a92816 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -60,6 +60,7 @@ export const FEET = {
@@ -595,7 +595,7 @@ index 97c32ae04..2f01e8c2f 100644
 -  lifts: [2.2, 0.4] as const, // when each foot leaves the ground: the one behind drives it off
 -  lands: [18.6, 15.4] as const, // and when it is set down: not before the ground has stopped going by under it (`carried`), or it slides
 +  steps: [1, 2] as const, // ...and so few of them, or fewer, are one stride, that it takes with a foot always on the ground; so many, or more, a leap
-+  rides: { over: 16, size: 0.4, most: 22 } as const, // the frames a man's body takes to go that way, from a stand and to one; the power of its size that a larger one takes longer; and the most (the simulation has it there in `carried`, and it can be struck there from the twelfth on: by then it is to be seen where it is, to a quarter of a metre in a man and a tenth of the height in a giant)
++  rides: { over: 16, size: 0.4, most: 22 } as const, // the frames a man's body takes to go that way, from a stand and to one; the power of its size that a larger one takes longer; and the most (the simulation has it there in `carried`, and lets it be struck from the twelfth on, where it is drawn: by then that is to be near where its own blows set out from, a third of a metre behind in a man and a tenth of the height in a giant)
 +  stopped: 0.05, // seconds in which one that is stopped on its way is drawn where the simulation has it
 +  push: 0.54, // of its leg: how far the body goes before the foot behind it is drawn off the ground: that one drives it
 +  stretch: 0.55, // and how far out it can set down the one in front
