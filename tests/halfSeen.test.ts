@@ -45,6 +45,12 @@ const laid = (asset: string): { scene: THREE.Scene; bodies: THREE.Mesh[] } => {
 };
 const wears = (m: THREE.Object3D): THREE.ShaderMaterial => (m as THREE.Mesh).material as THREE.ShaderMaterial;
 
+/** They are one shape, cut once: a second mesh over the same vertices, and not the veils made soft over again. */
+const oneShape = (meshes: readonly THREE.Mesh[]): void => {
+  for (const name of ['position', 'aForm']) expect(new Set(meshes.map((m) => m.geometry.getAttribute(name))).size, name).toBe(1);
+  expect(new Set(meshes.map((m) => m.geometry.index)).size, 'index').toBe(1);
+};
+
 describe('a body that is only half there', () => {
   it('is every one whose maker, or whose way of hiding, leaves it never whole', () => {
     const made = readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => f.slice(0, -4)).filter((asset) => {
@@ -93,6 +99,7 @@ describe('a body that is only half there', () => {
     expect(verts.size, 'they share their vertices').toBe(1);
     expect(lens).toBeDefined();
     expect(veils, 'and the winds of each with it').toHaveLength(3);
+    oneShape(veils);
     const windsOf = new Map(veils.map((v) => [rowsOf(v).getX(0), v]));
     for (let i = 0; i < 3; i++) {
       const its = windsOf.get(rowsOf(inOrder[i]!).getX(0))!;
@@ -104,6 +111,7 @@ describe('a body that is only half there', () => {
   it('nor does what is nothing but veils: each of several in a mesh of its own, the farthest first', () => {
     const { veils } = rows('moon_bog_wraith', [6, 19, 11]);
     expect(veils).toHaveLength(3);
+    oneShape(veils);
     const inOrder = [...veils].sort((a, b) => a.renderOrder - b.renderOrder);
     expect(inOrder.map((v) => (v.geometry.getAttribute('aRow') as THREE.BufferAttribute).getX(0))).toEqual([1, 2, 0]);
   });

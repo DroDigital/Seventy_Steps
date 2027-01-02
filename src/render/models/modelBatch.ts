@@ -246,9 +246,12 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     return { mesh, stands: drawnHalf(mesh, geo, echo) };
   };
   interface Level { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute; mesh: THREE.Mesh; echo?: Echo; tris: number; stands?: (metres: number) => void; more?: Level[]; again?: (own: Pick<Level, 'geo' | 'row'>) => Level }
-  const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial): Level => laid(geometryOf(ribbons ? { ...plainVerts(lod), ...partVerts(model, lod), aForm: { data: ribbons.form, size: 3 } } : vertsOf(model, i), lod.index, capacity), ribbons, m);
+  const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial): Level => {
+    const made = geometryOf(ribbons ? { ...plainVerts(lod), ...partVerts(model, lod), aForm: { data: ribbons.form, size: 3 } } : vertsOf(model, i), lod.index, capacity);
+    if (ribbons) softenVeils(made.geo, half ? 'wind' : ribbons.layers.matter?.kind); // (bent about the body, and less and less there toward their sides; once: what shares these vertices has them soft already)
+    return laid(made, ribbons, m);
+  };
   const laid = ({ geo, row }: Pick<Level, 'geo' | 'row'>, ribbons: FormLaid | null, m: THREE.ShaderMaterial): Level => {
-    if (ribbons) softenVeils(geo, half ? 'wind' : ribbons.layers.matter?.kind); // (bent about the body, and less and less there toward their sides)
     const mesh = new THREE.Mesh(geo, m);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;
