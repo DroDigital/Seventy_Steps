@@ -214,6 +214,19 @@ describe('the harmless rest', () => {
     expect(lanternLit(g)).toBe(true);
   });
 
+  it('feels along a wall at his left, and takes no lamp-post for one', () => {
+    const { g, me } = scene(4);
+    const { x, y, z } = g.ecs.c.transform.get(me)!.pos;
+    const had = g.world.colliders.length;
+    const stands = (wide: number) => {
+      g.world.colliders.length = had;
+      g.world.colliders.push({ kind: 'box', min: { x: x + 0.9, y: y - 1, z: z - wide }, max: { x: x + 1.1, y: y + 4, z: z + wide } });
+      return stirIf(g, 'feel');
+    };
+    expect(stands(0.1)).toBeNull();
+    expect(stands(3)?.spot?.x).toBeCloseTo(x + 0.9, 1);
+  });
+
   it('is heard where it knocks, as far as a blow of his and no longer than a rap', () => {
     const { g, step } = scene(3);
     stir(g, 'knock', { spot: { x: 1, y: 1.2, z: 0 }, way: { x: -1, z: 0 } });
