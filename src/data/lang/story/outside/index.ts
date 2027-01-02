@@ -9,6 +9,8 @@ import { DEEDS_FAR_LINES } from './deedsFar';
 import { HIS_ECHOES_LINES } from './hisEchoes';
 import { HIS_ERRANDS_LINES } from './hisErrands';
 import { HIS_WORDS_LINES } from './hisWords';
+import { STOOD_LINES } from './stood';
+import { STOOD_FAR_LINES } from './stoodFar';
 import { STONES_FAR_LINES } from './stonesFar';
 import { TURNINGS_FAR_LINES } from './turningsFar';
 import { VOICE_LINES } from './voice';
@@ -22,6 +24,8 @@ export const OUTSIDE_LINES: Readonly<Record<string, ThreeTongues>> = {
   his_errands: HIS_ERRANDS_LINES,
   his_echoes: HIS_ECHOES_LINES,
   stones_far: STONES_FAR_LINES,
+  stood: STOOD_LINES,
+  stood_far: STOOD_FAR_LINES,
   voice: VOICE_LINES,
   wrongs: WRONGS_LINES,
 };

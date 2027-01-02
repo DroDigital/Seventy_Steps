@@ -1,6 +1,6 @@
 """
 What the cats that keep the investigator company do besides (docs/OUTSIDENESS.md 8.4, 8.5; src/render/company/): the cat of the streets sits, lies, washes and walks, and these
-put up their back at what they have seen, fall over their own feet, lay something down before somebody, set a paw on a boot, lick a face, turn on the spot and go off at a gallop.
+put up their back at what they have seen, fall over their own feet, lay something down before somebody, set a paw on a boot, lick a face, turn on the spot, trot and go off at a gallop.
 `python3 -I tools/fauna/cat_company.py [--sheet out.png]` writes public/creatures/life/cat_company.s7m: clips alone, on the bones of cat.s7m (which it reads, and does not touch);
 the game puts the two together (src/render/company/companyBody.ts). The keys are the old general's (cats_of_ulthar_pose.py), on the street cat's own joints (cat_body.py).
 First: `node tools/creatures/export_data.mjs cats_of_ulthar` (his blows' numbers, which his modules read as they are loaded).
@@ -184,19 +184,40 @@ def lick(sk, mod):
     return c.layer(reachable(mod, sk))
 
 
+def _trot_life(u, ch):
+    """In a hurry to be there first: it bounces, twice a stride, its head up and its ears forward, its tail on end and whipping a little behind the bounce."""
+    a = tau * u
+    ch.add('hips', (0.005 * sin(a), 0.004 + 0.011 * np.cos(2 * a + 0.9), 0.0))
+    ch.add('hips_rot', (1.6 * sin(2 * a), 2.6 * sin(a), 2.4 * sin(a + 0.4)))
+    ch.add('loin', (1.2 * sin(2 * a + 0.5), -1.4 * sin(a), 0.0))
+    ch.add('spine', (1.4 * sin(2 * a + 0.8), -1.6 * sin(a), 0.0))
+    ch.add('chest', (0.0, -2.0 * sin(a + 0.3), -2.0 * sin(a + 0.8)))
+    ch.add('neck', (-9.0 - 2.0 * np.cos(2 * a + 0.6), 1.6 * sin(a + 0.6), 0.0))
+    ch.add('head', (7.0 + 1.6 * np.cos(2 * a + 1.0), 1.0 * sin(a + 0.9), 1.4 * sin(a + 1.1)))
+    for k, v in {**ears(back=-7.0 + 3.0 * sin(2 * a + 1.2)), **whiskers(6)}.items():
+        ch.add(k, v)
+    n = np.arange(7) / 6.0
+    ch.add('tailup', -9.0 * n * np.sin(2 * a - 1.4 * n))
+    for i in range(1, 8):
+        ch.add(f'tail{i}', (0.0, 0.0, 3.2 * sin(a - 0.5 * i)))
+
+
+trot = general.gait('trot', 26, 0.66, (0.46, 0.46), {'footL': 0.0, 'handR': 0.04, 'footR': 0.5, 'handL': 0.54}, (0.060, 0.055), _trot_life, fold=(62.0, 48.0), blades=18.0, splay=0.2)
+
+
 def named(c, name):
     c.name = name
     return c
 
 
 def clips(sk, mod):
-    return [arch(sk, mod), arched(sk, mod), trip(sk, mod), give(sk, mod), pat(sk, mod), lick(sk, mod), general.turn(sk, mod), named(general.run(sk, mod), 'gallop')]
+    return [arch(sk, mod), arched(sk, mod), trip(sk, mod), give(sk, mod), pat(sk, mod), lick(sk, mod), general.turn(sk, mod), trot(sk, mod), named(general.run(sk, mod), 'gallop')]
 
 
 SIDE, FRONT, BEHIND = (-1.2, 0.18), (-0.5, 0.2), (2.4, 0.3)
 SHEET = [('arch', 6, SIDE), ('arch', 18, SIDE), ('arched', 0, SIDE), ('arched', 58, SIDE), ('arched', 58, FRONT), ('trip', 8, SIDE), ('trip', 18, SIDE), ('trip', 18, FRONT), ('trip', 36, SIDE), ('trip', 56, FRONT),
          ('give', 0, SIDE), ('give', 26, SIDE), ('give', 54, FRONT), ('give', 74, SIDE), ('lick', 0, SIDE), ('pat', 20, SIDE), ('pat', 38, SIDE), ('pat', 38, FRONT), ('pat', 74, SIDE), ('lick', 15, SIDE),
-         ('turn', 8, FRONT), ('turn', 20, FRONT), ('gallop', 0, SIDE), ('gallop', 5, SIDE), ('gallop', 11, SIDE)]
+         ('turn', 8, FRONT), ('turn', 20, FRONT), ('gallop', 0, SIDE), ('gallop', 5, SIDE), ('gallop', 11, SIDE), ('trot', 0, SIDE), ('trot', 6, SIDE), ('trot', 13, FRONT), ('trot', 19, SIDE)]
 
 
 def main(argv):

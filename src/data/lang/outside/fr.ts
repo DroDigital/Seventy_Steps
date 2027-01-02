@@ -172,7 +172,7 @@ export const FR_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   // the page Those I Stood By: what stands at its foot, and the first morning of each of its steps (docs/OUTSIDENESS.md 8; systems/stoodPage.ts, systems/confide.ts, ui/stoodPage.ts)
   'stood.title': "Ceux que j'ai soutenus",
   'stood.open': "Lire qui j'ai soutenu",
-  'stood.first': "Il y a dans mon carnet une page que je me souviens d'avoir écrite. Le journal : Ceux que j'ai soutenus.",
+  'stood.first': "Il y a dans mon carnet une page que je me souviens d'avoir écrite. Dans le journal : Ceux que j'ai soutenus.",
   'stood.gone': "rayé",
   'stood.step1': "Simplement et gravement",
   'stood.step2': "Non sans être remarqué",
@@ -232,4 +232,10 @@ export const FR_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'val.misleads.never': "Jamais",
   'hint.twice': "De temps à autre, une page, une ligne du journal, une marque sur la carte ou une fenêtre éclairée n’est plus ce qu’elle était. Regardez une seconde fois, ou près d’un Signe des Anciens, et vous la verrez telle qu’elle est ; le laudanum ({item}) y aide aussi. Ce que les gens vous disent, ils l’ont bien dit, et là où le journal vous mène, il ne se trompe jamais.",
   'guide.title.twice': "Regarder deux fois",
+  'company.same': "C’est le même. Il a grandi.",
+  'company.rat': "Il m’a apporté un rat. Il s’attend à ce que cela me fasse plaisir.",
+  'company.button': "Il m’a apporté un bouton. Il vient de mon propre manteau.",
+  'company.strap': "Je suppose que quelqu’un pensait à moi.",
+  'company.missing': "Il manque quelque chose ici. J’ai mis un moment à comprendre quoi.",
+  'company.penguin': "Il allait du même côté. Je ne crois pas qu’il ait fait attention à moi.",
 };

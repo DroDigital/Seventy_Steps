@@ -172,7 +172,7 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   // the page Those I Stood By: what stands at its foot, and the first morning of each of its steps (docs/OUTSIDENESS.md 8; systems/stoodPage.ts, systems/confide.ts, ui/stoodPage.ts)
   'stood.title': "Aquellos a quienes apoyé",
   'stood.open': "Leer a quiénes apoyé",
-  'stood.first': "Hay en mi cuaderno una página que recuerdo haber escrito. El diario: Aquellos a quienes apoyé.",
+  'stood.first': "Hay en mi cuaderno una página que recuerdo haber escrito. En el diario: Aquellos a quienes apoyé.",
   'stood.gone': "tachado",
   'stood.step1': "Con sencillez y gravedad",
   'stood.step2': "No inadvertido",
@@ -232,4 +232,10 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'val.misleads.never': "Nunca",
   'hint.twice': "De vez en cuando una página, una línea del diario, una marca en el mapa o una ventana iluminada no es como era. Mira otra vez, o junto a un Signo Arcano, y la verás tal como es; el láudano ({item}) también sirve. Lo que la gente te dice, lo ha dicho, y adonde te lleva el diario nunca es falso.",
   'guide.title.twice': "Mirar dos veces",
+  'company.same': "Es el mismo. Ha crecido.",
+  'company.rat': "Me ha traído una rata. Espera que me alegre.",
+  'company.button': "Me ha traído un botón. Es de mi propio abrigo.",
+  'company.strap': "Supongo que alguien pensaba en mí.",
+  'company.missing': "Aquí falta algo. Tardé un rato en saber qué.",
+  'company.penguin': "Iba por el mismo camino. No creo que se hubiera fijado en mí.",
 };

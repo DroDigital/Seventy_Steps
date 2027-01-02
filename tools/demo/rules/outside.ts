@@ -36,6 +36,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/careShadows.ts', decl: 'CARE_SHAPES', shape: 'properties', keep: waiting },
   // the deeds that can be done in its two lands, and their lines in the other languages (those of the rest stand together: story/outside/deedsFar.ts)
   { file: 'src/data/deeds.ts', decl: 'DEEDS', shape: 'properties', keep: kept('deeds') },
+  // what is written of each of those he stood by, on the page of them: whoever can be spoken with there (and in the other languages as the deeds: story/outside/stoodFar.ts)
+  { file: 'src/data/stoodWords.ts', decl: 'STOOD_WORDS', shape: 'properties', keep: speaks },
   { file: 'src/data/lang/story/outside/index.ts', decl: 'OUTSIDE_LINES', shape: 'properties', keep: (part) => !part.endsWith('_far') },
 ];
 

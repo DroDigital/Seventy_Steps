@@ -58,6 +58,7 @@ import { placesOf } from '../src/world/namedPlaces';
 import { worldLayout } from '../src/world/placements';
 import type { StoryDomain } from '../src/data/lang/story';
 import { careSources } from './storyCare';
+import { stoodParts } from './storyStood';
 import { HIS_ASKS, hisParts } from './storyTallMan';
 
 /** A domain's lines: the source's id -> the English of each line it shows. */
@@ -216,7 +217,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
     const roads = (): string[] => (__DEMO__ ? [] : [...[...TURNINGS, NINTH].flatMap((x) => [x.line, ...(x.source ? [x.source] : [])]), ...Object.values(CARTER_SAYS).map((l) => shown(l))]);
     const near = new Set<string>(KEEP.deeds);
     const book = (part: (id: string) => boolean): string[] => [...new Set(Object.entries(DEEDS).filter(([id]) => !PLACE_DEEDS[id] && part(id)).flatMap(([, d]) => [d.line, ...Object.values(d.lines ?? {})]))]; // (of a loss there are three, one of which stands)
-    const parts: [string, string[]][] = [['deeds', book((id) => near.has(id))], ['deeds_far', book((id) => !near.has(id))], ['turnings_far', roads()], ...hisParts()];
+    const parts: [string, string[]][] = [['deeds', book((id) => near.has(id))], ['deeds_far', book((id) => !near.has(id))], ['turnings_far', roads()], ...stoodParts(), ...hisParts()];
     return new Map(parts.filter(([, l]) => l.length)); // (the demo has nothing of those whose name ends in `_far`)
   },
 };

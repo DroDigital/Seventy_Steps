@@ -232,4 +232,11 @@ export const EN_OUTSIDE = {
   'val.misleads.never': "Never",
   'hint.twice': "Now and then a page, a line in the Journal, a mark on the map or a lit window is not as it was. Look a second time, or beside an Elder Sign, and you see it as it is; Laudanum ({item}) serves as well. What people say to you they have said, and where the Journal leads you is never false.",
   'guide.title.twice': "Looking twice",
+  // what comes to him of itself on the other road, written down the first time in a life (docs/OUTSIDENESS.md 8.5; systems/company.ts)
+  'company.same': "It is the same one. It has grown.",
+  'company.rat': "It has brought me a rat. It expects me to be pleased.",
+  'company.button': "It has brought me a button. It is off my own coat.",
+  'company.strap': "I suppose that somebody was thinking of me.",
+  'company.missing': "Something is missing here. It was some time before I knew what.",
+  'company.penguin': "It was going the same way. I do not believe that it had noticed me.",
 } as const;

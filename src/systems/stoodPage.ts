@@ -70,8 +70,8 @@ function everybody(g: Game): { who: string; struck: boolean }[] {
 /** Whether the other road holds him back on this one: the names are there for a further step and so are the lands, and he is not let on to it. */
 function heldBack(g: Game): boolean {
   const [names, lands] = [namesStoodBy(g).length, landsFallen(g).length];
-  const by = STANDING.names.findLastIndex((n, i) => names >= n && lands >= STANDING.lands[i]!);
-  return confided(g) && by > mostAt(outsideStage(g));
+  const next = mostAt(outsideStage(g)) + 1;
+  return confided(g) && next < STANDING.names.length && names >= STANDING.names[next]! && lands >= STANDING.lands[next]!;
 }
 
 /** The page as it stands. Null before there is anybody on it. */

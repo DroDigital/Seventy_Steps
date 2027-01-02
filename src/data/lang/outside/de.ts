@@ -172,7 +172,7 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   // the page Those I Stood By: what stands at its foot, and the first morning of each of its steps (docs/OUTSIDENESS.md 8; systems/stoodPage.ts, systems/confide.ts, ui/stoodPage.ts)
   'stood.title': "Zu wem ich gestanden habe",
   'stood.open': "Lesen, zu wem ich gestanden habe",
-  'stood.first': "In meinem Notizbuch steht eine Seite, an die ich mich erinnere. Das Journal: Zu wem ich gestanden habe.",
+  'stood.first': "In meinem Notizbuch steht eine Seite, bei der ich noch weiß, wie ich sie schrieb. Im Tagebuch: Zu wem ich gestanden habe.",
   'stood.gone': "durchgestrichen",
   'stood.step1': "Schlicht und ernst",
   'stood.step2': "Nicht unbemerkt",
@@ -232,4 +232,10 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'val.misleads.never': "Nie",
   'hint.twice': "Hin und wieder ist eine Seite, eine Zeile im Tagebuch, ein Zeichen auf der Karte oder ein erleuchtetes Fenster nicht, wie es war. Seht ein zweites Mal hin oder neben einem Ältesten Zeichen, dann seht ihr es, wie es ist; auch Laudanum ({item}) hilft. Was die Leute euch sagen, haben sie gesagt, und wohin euch das Tagebuch führt, das stimmt immer.",
   'guide.title.twice': "Zweimal hinsehen",
+  'company.same': "Es ist dasselbe. Es ist gewachsen.",
+  'company.rat': "Es hat mir eine Ratte gebracht. Es erwartet, dass ich mich freue.",
+  'company.button': "Es hat mir einen Knopf gebracht. Er ist von meinem eigenen Mantel.",
+  'company.strap': "Ich nehme an, dass jemand an mich gedacht hat.",
+  'company.missing': "Hier fehlt etwas. Es dauerte eine Weile, bis ich wusste, was.",
+  'company.penguin': "Er hatte denselben Weg. Ich glaube nicht, dass er mich bemerkt hat.",
 };
