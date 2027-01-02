@@ -508,6 +508,24 @@ those of the people he meets, every pitch is an overtone of one tone of 36.7 Hz,
 - **In the running game**: `node tools/claim_hear.mjs <out>` writes down the whole mix, from before the crickets draw in to the minute after it; the developer commands `claim soon` and `sing soon` bring it to one's own ears.
 - **Nobody has heard it**: it was made and set by spectrogram, level and recogniser. The opening's narrator speaks at -19 LUFS, so the last line before the silence is some 5 louder than he is.
 
+## Who keeps him company (2027-01-02)
+
+The kitten of the good road and whoever else shows that he is not alone ([OUTSIDENESS.md](OUTSIDENESS.md) 8.3, 8.5) are heard from recordings: thirteen sets, `public/audio/sfx/company_*`, each
+before a recipe of the same name in `src/render/company/companySound.ts` (`company:...`, rows in `data/plannedSounds.ts`). The recipes are heard only until the recordings have loaded, and nothing
+of them is laid beneath. Cut by `tools/company_sounds.py`, which says how each kind is made.
+
+- **What the kitten does**: its purr, the one hiss at what he has not seen, and what it knocks over (a pail, a flowerpot, a pie pan). The pail is two takes laid one over the other: the first
+  round gave the knock and nothing after it, the second the rolling without the knock.
+- **A hundred cats** are the one purr laid over itself at thirty pitches, each coming and going at its own time and standing in its own place. Most of it lies under 250 Hz: it is felt before it is heard.
+- **Behind a lit door**, while the stars sing. Joe Mazurewicz and Mrs. Herrero say the Hail Mary in Polish and in Spanish, each in the voice they have in their talks; whoever else it is has the
+  ninety-first Psalm ("Thou shalt not be afraid for the terror by night"). The hymn is "Abide with Me" (Lyte, 1847; Monk's tune, 1861: both free). The model that sang it did not know the tune and
+  made one up, so each of her twenty syllables was set to its right note and its right length, and her own unsteadiness left in. They know the first lines and go round them again, so each
+  recording begins where the other has not ended.
+- **The door** is a curve over the whole voice (`DOOR`): what lies under 500 Hz comes through, at 1,000 it is 11 dB down, of the consonants only what the cracks let out; then the small room behind
+  it. One can tell who it is and that it is loud, and hardly a word. They are loud on purpose: the song is only put out where the prayer is louder than the stars (`systems/againstSong.ts`).
+
+Nobody has heard them by ear. They were judged by their spectra and their levels, and the hymn note by note.
+
 ## Every made sound recorded (2026-12-31)
 
 Asked: "Substitute all existing audio in code-generated sound effects with high-quality sfx produced via ElevenLabs. Ensure sufficient variety and
