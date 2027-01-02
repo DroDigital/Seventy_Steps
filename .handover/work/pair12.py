@@ -3,8 +3,8 @@ import os, sys
 from PIL import Image
 S = '/tmp/claude-0/s/094454384426/scratchpad'; B = os.environ.get('GAL', 'gal2'); O = os.environ.get('PACKS', 'packs2')
 def cell(side, name, light, view, zoom):
-    try: im = Image.open(f'{S}/{B}/{side}/{name}_{light}_{view}.png').convert('RGB')
-    except FileNotFoundError: im = Image.new('RGB', (640, 360), (60, 0, 0))
+    f = next((x for x in (f'{S}/{b}/{side}/{name}_{light}_{view}.png' for b in ((B, 'gal') if side == 'old' else (B,))) if os.path.exists(x)), None)  # (an old one may be of the first round: the body is the same)
+    im = Image.open(f).convert('RGB') if f else Image.new('RGB', (640, 360), (60, 0, 0))
     w, h = im.size
     return im.crop((w * 38 // 100, h * 25 // 100, w * 64 // 100, h * 75 // 100)).resize((w * 52 // 100, h), 0) if zoom else im.crop((w * 24 // 100, 0, w * 76 // 100, h))
 def sheet(out, name, views, zoom):
