@@ -103,7 +103,7 @@ export const LOOKS: Record<string, Look> = {
   }),
   // Innsmouth: sea fog the colour of a drowned thing, algae-gold light.
   innsmouth: look({
-    grade: ['#041418', '#14505a', '#68a09c', '#e0f4a0'], native: 0.58, accents: ['#6a8c38', '#7a9aa0'], mist: '#5aa4a4',
+    grade: ['#041418', '#14505a', '#68a09c', '#e0f4a0'], native: 0.58, accents: ['#6a8c38', '#7a9aa0'], mist: '#4c8080',
     sky: ['#78a498', '#202c2c'], ambient: ['#78a49c', 0.56], moon: ['#a0e0e0', 0.96], far: '#222c2e', lamp: '#98f0d8', pane: '#d8ecb0',
   }),
   // Providence and Kingsport: moonlit slate and pewter, silver on the water.
@@ -114,7 +114,7 @@ export const LOOKS: Record<string, Look> = {
   // Vermont: pine green and the pale mist of the hills, gold in the leaves.
   vermont: look({
     grade: ['#061208', '#1c4c2a', '#76986a', '#e4ecb8'], native: 0.62, accents: ['#2f6a3f', '#8a6a38'], mist: '#6a9a76',
-    sky: ['#78a28e', '#202a26'], ambient: ['#78a286', 0.52], moon: ['#b8e0c0', 0.94], far: '#202c24',
+    sky: ['#78a28e', '#202a26'], ambient: ['#78a286', 0.52], moon: ['#b8e0c0', 0.94], far: '#202c24', lamp: '#ffdca8', pane: '#ffcc90',
   }),
   // The Mountains of Madness: ice and a hard white light, lavender in the shadow.
   mountains: look({
