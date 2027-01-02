@@ -130,7 +130,7 @@ passed over in Phase 15a for the tail that grew between its legs. Nothing new wa
 - `_pieces`: the cloth's hanging end as a sheet of its own on three bones, and the standing body's forked tongue.
 - `_paint`: Tripo's own texture. The breast's plates are laid on down the tail's belly and the back's small scales over the tail's great ones, so that he
   is one animal from the head to the tail's end. A wide pale patch is let down as a whole, its lights and darks as far apart as they were: the moon and the lantern burnt the cream to a bare white, and
-  its plates were lost. His eyes are lit the amber they are painted (`MODEL_EYES`).
+  its plates were lost. His eyes throw the lantern back in the amber they are painted (`EYE_LIGHTS`).
 - `_lie`: the tail is laid on every frame along the ground from wherever his hips are, on 18 bones: coiled at rest, let out behind him as he goes, its bends
   running back as fast as he goes on, so that each stays where it lies.
 - `_poses`, `_clips`, `_blows`, `_acts`, `_fall`: every clip. The blows are the standing body's moves on their frames, struck from the coil with the arms and

@@ -8,7 +8,8 @@
   "blow": 0.63,
   "cast": 0.6,
   "loop": 0.25,
-  "flap": 0.4
+  "flap": 0.4,
+  "go": 0.5
  },
  "size": {
   "gnoph_keh": 1.5,
@@ -39,7 +40,21 @@
   "crow": -3,
   "gull": -3,
   "whippoorwill": -3,
-  "haunter_of_the_dark": 3
+  "haunter_of_the_dark": 3,
+  "rabbit": -5,
+  "fox": -2,
+  "heron": -3,
+  "bullfrog": -4,
+  "crab": -5,
+  "deer": -2,
+  "pigeon": -4,
+  "magah": -2,
+  "penguin": -3,
+  "fish": -2,
+  "kangaroo": -2,
+  "seal": -2,
+  "buopoth": 3,
+  "grazer": -5
  },
  "sounds": {
   "deep_one.call": {
@@ -9448,6 +9463,536 @@
      "date": "2026-12-25",
      "length": 0.3,
      "loud": -20.5
+    }
+   ]
+  },
+  "rabbit.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "5bgg1PNhC4wb7C6j6KwT",
+     "prompt": "A rabbit thumps its hind foot hard on turf in warning, two dull soft thuds, then a quick rustle of grass as it bolts. Close, clean recording, nothing else, no music",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.34,
+     "loud": -15.8
+    },
+    {
+     "id": "rWLkA2tARvfae76tvSZ4",
+     "prompt": "A rabbit thumps its hind foot hard on turf in warning, two dull soft thuds, then a quick rustle of grass as it bolts. Close, clean recording, nothing else, no music",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.31,
+     "loud": -16.1
+    },
+    {
+     "id": "sH9vee7iuUwJCPmWJJT6",
+     "prompt": "A rabbit thumps its hind foot hard on turf in warning, two dull soft thuds, then a quick rustle of grass as it bolts. Close, clean recording, nothing else, no music",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.37,
+     "loud": -15.2
+    }
+   ]
+  },
+  "fox.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "CjftbuxXTGKTZJScQVDm",
+     "prompt": "A red fox barks across a winter field at night: three short, hoarse, high barks, the last one drawn out. At a little distance, clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 2.07,
+     "loud": -15.0
+    },
+    {
+     "id": "7q4TCLrVZoWOcPWLOd7c",
+     "prompt": "A red fox barks across a winter field at night: three short, hoarse, high barks, the last one drawn out. At a little distance, clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 1.72,
+     "loud": -15.0
+    },
+    {
+     "id": "K8bpqzrb7Dl0o6gKF7ZQ",
+     "prompt": "A red fox barks across a winter field at night: three short, hoarse, high barks, the last one drawn out. At a little distance, clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 1.61,
+     "loud": -15.0
+    },
+    {
+     "id": "GduVFVMTNusEq1MEiNmr",
+     "prompt": "A red fox barks across a winter field at night: three short, hoarse, high barks, the last one drawn out. At a little distance, clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 1.73,
+     "loud": -15.0
+    }
+   ]
+  },
+  "heron.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "tjaJ0blaWm8nwm3hgwCp",
+     "prompt": "A black-crowned night heron gives its flight call over a marsh at night: one single hoarse, barking, low croak, quok. Clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 0.92,
+     "loud": -15.0
+    },
+    {
+     "id": "TWACwKv7flDXUZDQAcTv",
+     "prompt": "A black-crowned night heron gives its flight call over a marsh at night: one single hoarse, barking, low croak, quok. Clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.06,
+     "loud": -15.0
+    },
+    {
+     "id": "ykBurebRYpmuHZhpd0Ei",
+     "prompt": "A black-crowned night heron gives its flight call over a marsh at night: one single hoarse, barking, low croak, quok. Clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 0.7,
+     "loud": -15.0
+    },
+    {
+     "id": "VNhlZtPkCIvyVORuv3qH",
+     "prompt": "A black-crowned night heron gives its flight call over a marsh at night: one single hoarse, barking, low croak, quok. Clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.1,
+     "loud": -15.0
+    }
+   ]
+  },
+  "bullfrog.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "vcvAAC9e57whEDWRdZoO",
+     "prompt": "Green frog and bullfrog in a pond, close microphone: two strident throaty croaks in a row, harsh and twanging, the second a little lower",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 1.07,
+     "loud": -15.0
+    },
+    {
+     "id": "9LlpJGhgeqVzxBbXsVJK",
+     "prompt": "Green frog and bullfrog in a pond, close microphone: two strident throaty croaks in a row, harsh and twanging, the second a little lower",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.91,
+     "loud": -15.0
+    },
+    {
+     "id": "nuzh0LHqL6cbeNOSfr50",
+     "prompt": "Green frog and bullfrog in a pond, close microphone: two strident throaty croaks in a row, harsh and twanging, the second a little lower",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.91,
+     "loud": -15.0
+    },
+    {
+     "id": "chXydhfOPzB0RrJRSUN7",
+     "prompt": "Green frog and bullfrog in a pond, close microphone: two strident throaty croaks in a row, harsh and twanging, the second a little lower",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.91,
+     "loud": -15.0
+    },
+    {
+     "id": "bBdWrKDMymG9lEQfygLV",
+     "prompt": "American bullfrog croak, very close: one loud raspy vibrating \"rrrum\", gravelly and nasal like a plucked slack banjo string in a barrel, half a second long",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 0.7,
+     "loud": -15.0
+    },
+    {
+     "id": "oirBvdVeB5TINJXHQs4m",
+     "prompt": "American bullfrog croak, very close: one loud raspy vibrating \"rrrum\", gravelly and nasal like a plucked slack banjo string in a barrel, half a second long",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.0,
+     "loud": -15.0
+    }
+   ]
+  },
+  "bullfrog.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "Vv9hfydTRr6CoQeDzW6W",
+     "prompt": "A frog leaps off a muddy bank into still pond water: one small round plop, a few drops after it. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.17,
+     "loud": -15.1
+    },
+    {
+     "id": "fu05s1iypIfKHMUqXFWG",
+     "prompt": "A frog leaps off a muddy bank into still pond water: one small round plop, a few drops after it. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.13,
+     "loud": -15.9
+    },
+    {
+     "id": "OCBMadH5nn6n8pnGFOSf",
+     "prompt": "A frog leaps off a muddy bank into still pond water: one small round plop, a few drops after it. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 0.9,
+     "loud": -15.3
+    }
+   ]
+  },
+  "crab.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "UeRBJOCzFfITkhOsXDcE",
+     "prompt": "A crab scuttles away sideways over wet stone into weed: a quick light patter of hard leg tips, one click of a claw. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.03,
+     "loud": -16.4
+    },
+    {
+     "id": "qnVUk0tlvXlV00gwh6Ne",
+     "prompt": "A crab scuttles away sideways over wet stone into weed: a quick light patter of hard leg tips, one click of a claw. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.04,
+     "loud": -16.7
+    }
+   ]
+  },
+  "deer.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "RiY7yT8qJk2uiL2Hrfyg",
+     "prompt": "A white-tailed deer takes alarm: it stamps one fore hoof on soft forest ground, then blows a single sharp, breathy snort through its nose. Close, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.2,
+     "loud": -15.0
+    },
+    {
+     "id": "ffK3znwbQNt3YtvousiA",
+     "prompt": "A white-tailed deer takes alarm: it stamps one fore hoof on soft forest ground, then blows a single sharp, breathy snort through its nose. Close, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.55,
+     "loud": -15.0
+    },
+    {
+     "id": "DphkjlXA1FeMzPhFONLa",
+     "prompt": "A white-tailed deer takes alarm: it stamps one fore hoof on soft forest ground, then blows a single sharp, breathy snort through its nose. Close, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 0.64,
+     "loud": -15.0
+    }
+   ]
+  },
+  "kangaroo.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "FmpqXZT3CJfBv2s1IiIf",
+     "prompt": "A kangaroo takes fright in the desert: one low guttural cough, then three heavy soft thuds on sand as it bounds away. Clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 2.16,
+     "loud": -16.1
+    },
+    {
+     "id": "4NL95m9FELdDatj9b1Nj",
+     "prompt": "A kangaroo takes fright in the desert: one low guttural cough, then three heavy soft thuds on sand as it bounds away. Clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 2.03,
+     "loud": -16.9
+    },
+    {
+     "id": "gePINPkTApQTidqR0PTL",
+     "prompt": "A kangaroo takes fright in the desert: one low guttural cough, then three heavy soft thuds on sand as it bounds away. Clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 1.82,
+     "loud": -17.8
+    }
+   ]
+  },
+  "pigeon.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "PpqxYcGhl9b3ZuvYKAvx",
+     "prompt": "A pigeon roosting under the eaves coos once in its throat, low, soft, bubbling and drowsy. Close, clean recording, nothing else, no music",
+     "seconds": 2,
+     "date": "2027-01-01",
+     "length": 1.82,
+     "loud": -15.0
+    },
+    {
+     "id": "d1SSSqSgC2ksShENWXzz",
+     "prompt": "A pigeon roosting under the eaves coos once in its throat, low, soft, bubbling and drowsy. Close, clean recording, nothing else, no music",
+     "seconds": 2,
+     "date": "2027-01-01",
+     "length": 1.85,
+     "loud": -15.0
+    },
+    {
+     "id": "tR8wyj6qOhsaMLrhq9cG",
+     "prompt": "A pigeon roosting under the eaves coos once in its throat, low, soft, bubbling and drowsy. Close, clean recording, nothing else, no music",
+     "seconds": 2,
+     "date": "2027-01-01",
+     "length": 1.9,
+     "loud": -15.0
+    },
+    {
+     "id": "hIBk2i0i0IeLKbbqKT9Y",
+     "prompt": "A pigeon roosting under the eaves coos once in its throat, low, soft, bubbling and drowsy. Close, clean recording, nothing else, no music",
+     "seconds": 2,
+     "date": "2027-01-01",
+     "length": 1.88,
+     "loud": -15.0
+    }
+   ]
+  },
+  "pigeon.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "mad7WvflYbXDR4zCRJDg",
+     "prompt": "A flock of pigeons bursts up off a roof: wings clap sharply and whistle, a dozen birds, and pass away overhead. Clean recording, nothing else, no music",
+     "seconds": 2.6,
+     "date": "2027-01-01",
+     "length": 1.98,
+     "loud": -16.7
+    },
+    {
+     "id": "LjPo4XoxHZTzQnVJOh6C",
+     "prompt": "A flock of pigeons bursts up off a roof: wings clap sharply and whistle, a dozen birds, and pass away overhead. Clean recording, nothing else, no music",
+     "seconds": 2.6,
+     "date": "2027-01-01",
+     "length": 2.26,
+     "loud": -15.2
+    },
+    {
+     "id": "4ILMqub0hDWsNQyQ2qcf",
+     "prompt": "A flock of pigeons bursts up off a roof: wings clap sharply and whistle, a dozen birds, and pass away overhead. Clean recording, nothing else, no music",
+     "seconds": 2.6,
+     "date": "2027-01-01",
+     "length": 2.22,
+     "loud": -17.6
+    },
+    {
+     "id": "jhZ5nwr94goACdkznmjq",
+     "prompt": "A flock of pigeons bursts up off a roof: wings clap sharply and whistle, a dozen birds, and pass away overhead. Clean recording, nothing else, no music",
+     "seconds": 2.6,
+     "date": "2027-01-01",
+     "length": 2.0,
+     "loud": -15.4
+    }
+   ]
+  },
+  "magah.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "p7weXvspN503x9mY3Qpb",
+     "prompt": "Hermit thrush song slowed down to a third of its speed: a long low flute note, then a rising and falling cascade of soft glassy bending notes, echoing gently in a great wood, dreamlike",
+     "seconds": 3.2,
+     "date": "2027-01-01",
+     "length": 4.0,
+     "loud": -15.0
+    },
+    {
+     "id": "grDcyMNGYmPLUdDusXcZ",
+     "prompt": "Hermit thrush song slowed down to a third of its speed: a long low flute note, then a rising and falling cascade of soft glassy bending notes, echoing gently in a great wood, dreamlike",
+     "seconds": 3.2,
+     "date": "2027-01-01",
+     "length": 4.39,
+     "loud": -15.0
+    },
+    {
+     "id": "a0UkbhUaRbPTTgUNNlup",
+     "prompt": "Hermit thrush song slowed down to a third of its speed: a long low flute note, then a rising and falling cascade of soft glassy bending notes, echoing gently in a great wood, dreamlike",
+     "seconds": 3.2,
+     "date": "2027-01-01",
+     "length": 4.0,
+     "loud": -15.0
+    },
+    {
+     "id": "E8RjuzJLM7hBm67YDTGI",
+     "prompt": "Hermit thrush song slowed down to a third of its speed: a long low flute note, then a rising and falling cascade of soft glassy bending notes, echoing gently in a great wood, dreamlike",
+     "seconds": 3.2,
+     "date": "2027-01-01",
+     "length": 3.89,
+     "loud": -15.0
+    }
+   ],
+   "slow": 0.62,
+   "most": 5.2
+  },
+  "fish.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "9IX13ruxXqtf0oiyOwKZ",
+     "prompt": "A big fish leaps clear of calm harbour water at night and falls back on its side: one heavy slap and splash, drops raining after. Clean recording, nothing else, no music",
+     "seconds": 2,
+     "date": "2027-01-01",
+     "length": 1.66,
+     "loud": -20.8
+    },
+    {
+     "id": "DNB2YR3X6wI9mkRzflWM",
+     "prompt": "A big fish leaps clear of calm harbour water at night and falls back on its side: one heavy slap and splash, drops raining after. Clean recording, nothing else, no music",
+     "seconds": 2,
+     "date": "2027-01-01",
+     "length": 1.72,
+     "loud": -16.8
+    },
+    {
+     "id": "M8qOdkQduHtKDZ22m6L8",
+     "prompt": "A big fish leaps clear of calm harbour water at night and falls back on its side: one heavy slap and splash, drops raining after. Clean recording, nothing else, no music",
+     "seconds": 2,
+     "date": "2027-01-01",
+     "length": 1.64,
+     "loud": -17.8
+    },
+    {
+     "id": "Eol3qF9kgYjIziFHEuk0",
+     "prompt": "A big fish leaps clear of calm harbour water at night and falls back on its side: one heavy slap and splash, drops raining after. Clean recording, nothing else, no music",
+     "seconds": 2,
+     "date": "2027-01-01",
+     "length": 1.56,
+     "loud": -15.8
+    }
+   ]
+  },
+  "seal.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "tKEDuAlCFvx4rAFe3K8r",
+     "prompt": "A fat seal asleep on the ice wakes: a long low groaning yawn and a wet snort through the nostrils. Close, clean recording, nothing else, no music",
+     "seconds": 2.4,
+     "date": "2027-01-01",
+     "length": 1.66,
+     "loud": -15.0
+    },
+    {
+     "id": "sRElnFJa8dVPKQdFmHSw",
+     "prompt": "A fat seal asleep on the ice wakes: a long low groaning yawn and a wet snort through the nostrils. Close, clean recording, nothing else, no music",
+     "seconds": 2.4,
+     "date": "2027-01-01",
+     "length": 1.49,
+     "loud": -15.0
+    },
+    {
+     "id": "gKjg5lzkrY3Domtx3tZ1",
+     "prompt": "A fat seal asleep on the ice wakes: a long low groaning yawn and a wet snort through the nostrils. Close, clean recording, nothing else, no music",
+     "seconds": 2.4,
+     "date": "2027-01-01",
+     "length": 1.78,
+     "loud": -15.0
+    },
+    {
+     "id": "5frF9j0pT686Q6lODKEX",
+     "prompt": "A fat seal asleep on the ice wakes: a long low groaning yawn and a wet snort through the nostrils. Close, clean recording, nothing else, no music",
+     "seconds": 2.4,
+     "date": "2027-01-01",
+     "length": 1.67,
+     "loud": -15.0
+    }
+   ]
+  },
+  "buopoth.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "BE6fHuXFLVcGpdPvYGOM",
+     "prompt": "A huge, gentle, shy beast lets out its breath: a very low soft rumbling sigh from a great chest, warm, a little tremble at its end. Close, clean recording, no growl, no music",
+     "seconds": 2.8,
+     "date": "2027-01-01",
+     "length": 2.44,
+     "loud": -15.0
+    },
+    {
+     "id": "F7yEDdnJ7B0aFwfB1D4L",
+     "prompt": "A huge, gentle, shy beast lets out its breath: a very low soft rumbling sigh from a great chest, warm, a little tremble at its end. Close, clean recording, no growl, no music",
+     "seconds": 2.8,
+     "date": "2027-01-01",
+     "length": 2.46,
+     "loud": -15.0
+    }
+   ]
+  },
+  "grazer.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "NVfxWSRo1f0IBCvvnbBm",
+     "prompt": "A small armoured creature shuts its overlapping horn plates one after another: a quick dry soft run of six clacks, like a wooden fan closed slowly. Close, clean recording, nothing else, no music",
+     "seconds": 1,
+     "date": "2027-01-01",
+     "length": 0.87,
+     "loud": -15.0
+    },
+    {
+     "id": "VhIQyKHza7KFSkLe7o22",
+     "prompt": "A small armoured creature shuts its overlapping horn plates one after another: a quick dry soft run of six clacks, like a wooden fan closed slowly. Close, clean recording, nothing else, no music",
+     "seconds": 1,
+     "date": "2027-01-01",
+     "length": 0.63,
+     "loud": -15.0
+    },
+    {
+     "id": "RdcvwlspW4NYoF5CrW8m",
+     "prompt": "A small armoured creature shuts its overlapping horn plates one after another: a quick dry soft run of six clacks, like a wooden fan closed slowly. Close, clean recording, nothing else, no music",
+     "seconds": 1,
+     "date": "2027-01-01",
+     "length": 0.87,
+     "loud": -15.0
+    }
+   ]
+  },
+  "penguin.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "fqiPgSK2e17aO3heFof8",
+     "prompt": "An Adelie penguin squawks on the ice, one harsh, grating, braying call with its beak to the sky. Cold open air, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.63,
+     "loud": -15.0
+    },
+    {
+     "id": "TLjKdCOOPr7FfgOAp8Nj",
+     "prompt": "An Adelie penguin squawks on the ice, one harsh, grating, braying call with its beak to the sky. Cold open air, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.61,
+     "loud": -15.0
+    },
+    {
+     "id": "bUTLRabspZ2KJHmDLksP",
+     "prompt": "An Adelie penguin squawks on the ice, one harsh, grating, braying call with its beak to the sky. Cold open air, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.76,
+     "loud": -15.0
     }
    ]
   }
