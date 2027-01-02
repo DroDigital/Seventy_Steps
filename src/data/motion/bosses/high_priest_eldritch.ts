@@ -33,6 +33,12 @@ export const MOTION: Motion = {
   waves: [{ bones: /^spine[1-3]$/, deg: 1.4, every: 4.6, late: 0.2 }],
   swells: [{ bones: /^(haunch|belly|flank[LR]|hump|throat)$/, much: 0.045, every: 3.4, late: 0.14 }],
   wields: /^(flute|lamp)$/,
+  bends: [ // (what the tale will not say is what is under that silk: at every pull of its arms it was blown up over the crown like a leaf, and a blank cone stood there. It is heavy, and clings to what it hides)
+    { bones: /^maskF1$/, most: 6, falls: 2.2 },
+    { bones: /^maskF[2-4]$/, most: 11, falls: 2.2 },
+    { bones: /^maskB[1-3]$/, most: 7 },
+    { bones: /^mask[LR]$/, most: 9 },
+  ],
   falls: /^(mask|flute|lamp)$/, // (as it dies: what it held, and what it hid behind)
   hurt: { // a hide with too much in it: the blow goes round it in a wave; the paw that was struck is held up off the floor, and the silk mask is knocked from its place and settles again
     guard: 0, give: 1.2, pain: 1.15, looks: 0.5, slow: 1.1,
@@ -142,7 +148,10 @@ export const MOTION: Motion = {
       shaped({ swell: 0.7 }, { from: 0.1, to: 0.8, hold: 0.3 }),
     ] }],
     // What has fallen settles into the silk, fold after fold.
-    death: [{ from: 50, to: 104, does: [
+    death: [{ from: 40, to: 230, does: [ // (and its head, that its clip had folded in under its own breast till the crown came out through the neck, goes down ahead of it and lies there under the silk)
+      { bones: NECK, turn: [-34, 0, 0], from: 0, to: 1, hold: 0.82 },
+      { bones: ONLY_HEAD, turn: [-26, 0, 6], from: 0.02, to: 1, hold: 0.82 },
+    ] }, { from: 50, to: 104, does: [
       { bones: BULK, turn: [2.5, 0, 2.5], beats: 1.5, late: 0.08 },
       { bones: HUMP, turn: [9, 0, 0], beats: 1.5, from: 0.05 },
     ] }],
