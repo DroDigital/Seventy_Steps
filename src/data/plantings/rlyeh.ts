@@ -14,7 +14,7 @@ const anemones = (share: number, high = 0.3): Grown => ({ form: 'anemones', shar
 const oarweed = (share: number, high = 0.9, thick = 0.62): Grown => ({ form: 'oarweed', share, tall: [0.42, high], thick });
 const lilies = (share: number, low = 0.6, high = 1.4, thick = 0.7): Grown => ({ form: 'lilies', share, tall: [low, high], thick });
 const pens = (share: number, high = 0.85, thick = 0.66): Grown => ({ form: 'pens', share, tall: [0.4, high], thick });
-const worms = (share: number, high = 0.95, thick = 0.6): Grown => ({ form: 'worms', share, tall: [0.4, high], thick });
+const worms = (share: number, high = 1.05, thick = 0.5): Grown => ({ form: 'worms', share, tall: [0.34, high], thick });
 const open = (share: number): Grown => ({ form: '', share });
 
 const FANS: Group = { form: 'fans', share: 1, tall: [1.2, 2.5], many: [2, 3, 3], spread: 1.5 };

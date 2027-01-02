@@ -69,7 +69,7 @@ function drawnOut(r: Rng, from: Point, to: Point, sway: number, n = 16): Point[]
   });
 }
 
-const weed = (r: Rng): Tones => (r() < 0.64 ? OLIVE : r() < 0.86 ? LIVER : DEAD);
+const weed = (r: Rng): Tones => (r() < 0.62 ? OLIVE : r() < 0.93 ? LIVER : DEAD);
 
 /** A barnacle from above: a little hill of plates with a dark door in it. */
 function cone(p: Pen, r: Rng, at: Point, big: number, k: number): void {
@@ -133,17 +133,17 @@ function paint(b: Brush): void {
   const r = createRng(51907);
   b.wither = hex('#3a2e1c');
   const mat = b.pen('mat');
-  for (let n = 0; n < 96; n++) { // a heap of it from above: all drawn one way, the last let fall on top
-    const [far, x] = [n / 96, 22 + 468 * ((n * 0.618) % 1)];
+  for (let n = 0; n < 62; n++) { // a heap of it from above: all drawn one way, the last let fall on top
+    const [far, x] = [n / 62, 22 + 468 * ((n * 0.618) % 1)];
     const y = -130 + 380 * r() ** 1.5;
-    const long = between(r, 360, 560) * (1 - 0.2 * far);
-    strap(mat, r, drawnOut(r, [x, Math.max(10, y)], [x + between(r, -52, 52), Math.min(502, y + long)], between(r, 0.02, 0.055)), between(r, 11, 20), weed(r), 0.5 + 0.52 * far);
+    const long = between(r, 400, 610) * (1 - 0.2 * far);
+    strap(mat, r, drawnOut(r, [x, Math.max(10, y)], [x + between(r, -52, 52), Math.min(502, y + long)], between(r, 0.02, 0.05)), between(r, 15, 31), weed(r), 0.5 + 0.52 * far);
   }
-  for (const [name, n] of [['layA', 19], ['layB', 14]] as const) {
+  for (const [name, n] of [['layA', 12], ['layB', 9]] as const) {
     const p = b.pen(name);
     for (let k = 0; k < n; k++) {
       const s = (((k * 5) % n) / (n - 1)) * 2 - 1;
-      strap(p, r, drawnOut(r, [128 + s * 62, -8], [128 + s * 84 + between(r, -18, 18), between(r, 280, 502) * (1 - 0.12 * Math.abs(s))], 0.05), between(r, 9, 17), weed(r), 0.56 + (0.5 * k) / n);
+      strap(p, r, drawnOut(r, [128 + s * 62, -8], [128 + s * 84 + between(r, -18, 18), between(r, 280, 502) * (1 - 0.12 * Math.abs(s))], 0.05), between(r, 15, 27), weed(r), 0.56 + (0.5 * k) / n);
     }
   }
   const hang = b.pen('hang'); // (from its top, where it is held, down)
@@ -173,7 +173,7 @@ function paint(b: Brush): void {
     const [t, s] = [k / 230, k % 2 ? 1 : -1];
     const y = 6 + t * 480;
     const long = 29 * Math.sin(Math.PI * Math.min(1, 0.26 + t * 0.8)) ** 0.5;
-    arm.petal([32, y], s * between(r, 0.5, 0.62), long * between(r, 1.05, 1.25), 2.5, (q) => lit(mixed(mixed(HORN, BONE, 0.4 + 0.6 * q), CHALK, 0.5 * t), (s > 0 ? 0.88 : 1.04) * between(r, 0.78, 1.1)), s * 0.14);
+    arm.petal([32, y], s * between(r, 0.5, 0.62), long * between(r, 1.05, 1.25), 2.5, (q) => lit(mixed(mixed(HORN, BONE, 0.2 + 0.7 * q), CHALK, 0.24 * t), (s > 0 ? 0.88 : 1.04) * between(r, 0.78, 1.1)), s * 0.14);
   }
   arm.stroke([[32, -2], [32, 500]], tapered(8, 2.6), (t, s) => lit(mixed(HORN, BONE, 0.3 + 0.4 * t), (1.05 - 0.3 * Math.abs(s)) * (0.78 + 0.3 * Math.abs(Math.sin(t * 130)))));
   hand(b.pen('crown'), r, [128, 250], 236, 11, 1.02, 0.44);
@@ -208,9 +208,9 @@ function paint(b: Brush): void {
     else mussel(shell, r, at, r() * TURN, between(r, 21, 36), 0.6 + 0.52 * (k / 300));
   }
   const barn = b.pen('barn');
-  for (let k = 0; k < 240; k++) {
-    const [a, d] = [k * 2.399 + r(), Math.sqrt(r()) * 114];
-    cone(barn, r, [128 + Math.sin(a) * d, 128 + Math.cos(a) * d], between(r, 5, 9) + 11 * r() ** 3, 0.7 + 0.34 * (k / 240));
+  for (let k = 0; k < 150; k++) {
+    const [a, d] = [k * 2.399 + r(), Math.sqrt(r()) * 110];
+    cone(barn, r, [128 + Math.sin(a) * d, 128 + Math.cos(a) * d], between(r, 7, 12) + 15 * r() ** 3, 0.62 + 0.4 * (k / 150));
   }
   const crust = b.pen('crust'); // what the tide's height has set on the stone: mussels below, barnacles over them, its upper edge uneven
   for (let k = 0; k < 330; k++) {
@@ -223,7 +223,7 @@ function paint(b: Brush): void {
   painted(b, 'anem', (x, y) => { // shut: a round of folds drawn in to one mouth
     const [u, t] = [x / 256, y / 256];
     const rib = Math.abs(Math.sin(u * Math.PI * 11 + 0.5 * cloud(x, y, 46, 3)));
-    const c = mixed(mixed(BLOOD, DULL, ramp(0, 0.4, t)), ORANGE, 0.8 * ramp(0.35, 0.9, t) * (0.3 + 0.7 * rib));
+    const c = mixed(mixed(MURK, BLOOD, ramp(0, 0.3, t)), DULL, ramp(0.2, 0.8, t) * (0.25 + 0.75 * rib));
     return [lit(mixed(c, BLOOD, 0.8 * ramp(0.9, 1, t)), (0.56 + 0.5 * rib ** 0.6) * (0.84 + 0.3 * clouds(x, y, 26, 5)) * (1 + 0.24 * ramp(0.62, 0.8, t) * ramp(0.95, 0.85, t))), 1];
   });
   const finger = b.pen('finger');
@@ -400,7 +400,7 @@ const bones: Form = {
 function anemone(b: Sprout, r: Rng, level: 0 | 1 | 2, at: V3, big: number, open: boolean): void {
   const wide = big * between(r, 0.56, 0.68);
   const [turn, sag] = [r() * 6, r() * 9];
-  const rings: readonly Ring[] = level === 0 ? [[wide * 0.86, -0.04], [wide, big * 0.34], [wide * 0.9, big * 0.72], [wide * 0.5, big * 0.96], [wide * 0.1, big * 0.84]] : [[wide * 0.9, -0.04], [wide, big * 0.5], [wide * 0.12, big * 0.97]];
+  const rings: readonly Ring[] = level === 0 ? [[wide * 1.16, -0.04], [wide * 0.84, big * 0.3], [wide * 0.94, big * 0.7], [wide * 0.52, big * 0.96], [wide * 0.08, big * 0.72]] : [[wide * 0.9, -0.04], [wide, big * 0.5], [wide * 0.12, big * 0.97]];
   turned(b, SHEET, at, rings, by(level, 9, 6, 5), { cell: 'anem', flex: 0, wave: (a) => 1 + 0.06 * Math.sin(a * TURN * 2 + sag), axis: unit(plus(UP, bearing(turn), 0.24 * r())), light: (_, t) => 0.56 + 0.5 * t, bough: [0, 0.02], phase: r() });
   if (open && level === 0) for (let k = 0; k < 11; k++) {
     const way = turn + (k / 11) * TURN;
@@ -476,7 +476,7 @@ function arms(b: Sprout, r: Rng, at: V3, axis: V3, n: number, long: number, half
 /** A sea-lily: bead on bead to a neck that bows, and from it a hand of feathered arms, shut; few still held open, as they were in the water. */
 function lily(b: Sprout, r: Rng, level: 0 | 1, foot: V3, tall: number, yaw: number): void {
   const [mood, phase] = [r(), r()];
-  const open = mood > 0.9;
+  const open = mood > 0.95;
   const reach = tall * (open ? 0.12 : between(r, 0.2, 0.34));
   const steps = by(level, 7, 4, 1);
   const line = Array.from({ length: steps + 1 }, (_, k) => {
@@ -538,17 +538,17 @@ const worms: Form = {
       for (const turn of [0.2, 1.7]) b.card(v(0, -0.04, 0), turn, 1, 0.05, 0.95, 'tubes', 1, { flex: 0.1, flutter: 0, light: [0.62, 1.05] });
       return;
     }
-    const n = by(level, 11, 7, 0);
+    const n = by(level, 17, 9, 0);
     for (let k = 0; k < n; k++) {
-      const [turn, tall] = [k * 2.399 + r() * 0.5, k === 0 ? 1 : between(r, 0.36, 0.95) * (1 - 0.25 * (k / n))];
-      const out = 0.07 + 0.3 * Math.sqrt(k / n);
+      const [turn, tall] = [k * 2.399 + r() * 0.5, k === 0 ? 1 : (0.24 + 0.7 * r() ** 1.5) * (1 - 0.2 * (k / n))];
+      const out = 0.05 + 0.34 * Math.sqrt(k / n);
       const foot = plus(v(0, -0.04, 0), bearing(turn), k === 0 ? 0 : out * 0.62);
       const crook = bearing(r() * 6);
-      const line = [0, 0.5, 1].map((t) => plus(plus(plus(foot, UP, tall * t), bearing(turn), out * 0.7 * t), crook, 0.09 * Math.sin(t * Math.PI)));
-      const wide = between(r, 0.03, 0.046) * by(level, 1, 1.25, 1);
-      bent(b, line, (t) => wide * (0.8 + 0.34 * t * t), by(level, 5, 4, 3), 'tube', { light: [0.5, 1.08], flex: 0.12 });
-      const top = line[2]!;
-      if (level === 0 && k % 4 === 1) for (const q of [0, 1.57]) b.strip([plus(top, UP, -0.03), plus(plus(top, UP, 0.07), crook, 0.05), plus(plus(top, UP, 0.02), crook, 0.17)], () => 0.066, unit(plus(bearing(turn + q), UP, 0.1)), 'plume', { flex: 0.2, light: [0.8, 1.08], bough: [0, 0.14], phase: r() });
+      const line = by(level, [0, 0.3, 0.65, 1], [0, 0.5, 1], [0, 1]).map((t) => plus(plus(plus(foot, UP, tall * t), bearing(turn), out * 0.55 * t), crook, tall * 0.15 * Math.sin(t * Math.PI * 1.3)));
+      const wide = between(r, 0.017, 0.03) * by(level, 1, 1.35, 1);
+      bent(b, line, (t) => wide * (0.8 + 0.34 * t * t), by(level, 4, 3, 3), 'tube', { light: [0.34, 1.04], flex: 0.12 });
+      const top = line[line.length - 1]!;
+      if (level === 0 && k % 5 === 1) for (const q of [0, 1.57]) b.strip([plus(top, UP, -0.03), plus(plus(top, UP, 0.07), crook, 0.05), plus(plus(top, UP, 0.02), crook, 0.17)], () => 0.066, unit(plus(bearing(turn + q), UP, 0.1)), 'plume', { flex: 0.2, light: [0.8, 1.08], bough: [0, 0.14], phase: r() });
     }
   },
 };
