@@ -387,7 +387,7 @@ const bones: Form = {
   variants: [6, 3, 2], uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
-      dome(b, r, 'mat', 11, 0.7, { light: [1, 1] }, false);
+      b.face(v(0, 0.5, 0), UP, 11, 'mat', { flex: 0, light: [1, 1] }, r() * 6);
       return;
     }
     const wide = by(level, 3.4, 5, 0);
