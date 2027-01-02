@@ -136,6 +136,7 @@ export function hillOf(d: DungeonLayout): Hill | null {
 }
 
 function makeHill(d: DungeonLayout): Hill | null {
+  if (d.rooms.some((r) => r.def.gulf)) return null; // (2027-01-02: the Stairs of Slumber hang in the gulf of sleep: there is no land there to be heaped over them)
   const rooms = d.rooms.filter((r) => inHill(d, r));
   const open = rooms.map((r) => banked(d, r));
   if (!rooms.length) return null;
