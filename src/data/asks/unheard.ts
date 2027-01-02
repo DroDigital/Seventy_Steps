@@ -5,4 +5,4 @@
  * is handed over. Data only.
  */
 
-export const UNHEARD: readonly string[] = ['derby', 'mamie', 'munroe', 'kuranes', 'carter', 'johansen', 'dyer', 'akeley', 'zamacona', 'nasht', 'umr_at_tawil', 'surveyor', 'pth_thya', 'civil_man', 'fireman', 'merluzzo', 'czanek', 'nephew', 'malone', 'widow', 'manton', 'elwood', 'derussy', 'atal', 'sculptor', 'ilarnek', 'general', 'sub_lieutenant', 'danforth', 'khephnes', 'nurse', 'barzai', 'parker', 'b67', 'de_marigny', 'zebulon', 'edmund', 'corey', 'lillibridge'];
+export const UNHEARD: readonly string[] = ['derby', 'mamie', 'munroe', 'kuranes', 'carter', 'johansen', 'dyer', 'akeley', 'zamacona', 'nasht', 'umr_at_tawil', 'surveyor', 'pth_thya', 'civil_man', 'fireman', 'merluzzo', 'czanek', 'nephew', 'malone', 'widow', 'manton', 'derussy', 'atal', 'sculptor', 'ilarnek', 'general', 'sub_lieutenant', 'danforth', 'khephnes', 'nurse', 'barzai', 'parker', 'b67', 'de_marigny', 'zebulon', 'edmund', 'corey', 'lillibridge'];

@@ -42,7 +42,7 @@ describe('whoever is on neither road', () => {
   const me = g.player.id;
   const foe = [...g.ecs.c.brain.keys()].find((e) => e !== me) ?? 99;
   it('is heard, seen, mended, struck and asked as ever', () => {
-    expect([roads.heardFarther(g, me), roads.seenFarther(g, me), roads.lampMends(g, 1), roads.horrifies(g, 20), roads.askedOf(g), roads.doseHelps(g, 90, 100), roads.weighs(g, me, foe, {} as never), roads.weighs(g, foe, me, { fire: true } as never)]).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
+    expect([roads.heardFarther(g), roads.seenFarther(g, me), roads.lampMends(g, 1), roads.horrifies(g, 20), roads.askedOf(g), roads.doseHelps(g, 90, 100), roads.weighs(g, me, foe, {} as never), roads.weighs(g, foe, me, { fire: true } as never)]).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
     expect([roads.fromBehind(g, me), roads.noteReach(g), caseHolds(g), shies(g), broughtHome(g, { x: 0, y: 0, z: 0 })]).toEqual([true, 0, g.player.reagentMax, false, false]);
     expect(letsHimBe(g, foe, { state: 'idle' } as never, {} as never, {} as never)).toBeNull();
     expect(roads.restMends(g)).toBe(100);
