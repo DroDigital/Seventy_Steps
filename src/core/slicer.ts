@@ -43,6 +43,14 @@ export function createSlicer(now: () => number): Slicer {
   };
 }
 
+/** What a sliced search has found, kept under its key: or, where another that ran beside it was there first, what that one kept (2027-01-02: whoever lives there is known by its being the same object). */
+export function keepFirst<K, V>(found: Map<K, V>, key: K, out: V): V {
+  const had = found.get(key);
+  if (had !== undefined) return had;
+  found.set(key, out);
+  return out;
+}
+
 /** A job run to its end at once, its value returned (what a sliced job gives when it cannot wait: a test, a still, a tool). */
 export function drain<T>(job: Iterator<unknown, T>): T {
   for (;;) {
