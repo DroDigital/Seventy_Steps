@@ -13,6 +13,7 @@ import { SIM } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { actBegins } from '../systems/fightPhase';
 import { shownFrame } from '../systems/heldBlows';
+import { FAR_ORDER } from './far/curtain';
 import type { CreatureModel } from './models/modelFormat';
 import { loadedModel } from './models/modelLoad';
 import { boneMatrices, createPose, createScratch, mixPose, sampleClip, skinTexels, swells } from './models/modelPose';
@@ -80,7 +81,7 @@ interface Ring {
   readonly rim: THREE.ShaderMaterial;
 }
 
-function createRing(scene: THREE.Scene, row: DarkDancers, model: CreatureModel, sky: Record<string, THREE.IUniform>): Ring {
+export function createRing(scene: THREE.Scene, row: DarkDancers, model: CreatureModel, sky: Record<string, THREE.IUniform>): Ring {
   const lod = model.lods[model.lods.length - 1];
   const step = swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain;
   const texels = new Float32Array((SKIN_HEADER + model.bones.length * step) * 4);
@@ -109,7 +110,7 @@ function createRing(scene: THREE.Scene, row: DarkDancers, model: CreatureModel, 
   const group = new THREE.Group();
   const band = new THREE.Mesh(new THREE.CylinderGeometry(RIM.ring, RIM.ring, row.rim.high, RIM.sides, 1, true), rim);
   const mesh = new THREE.Mesh(geo, shapes);
-  for (const [m, order] of [[band, -998], [mesh, -997]] as const) {
+  for (const [m, order] of [[band, FAR_ORDER.curtain - 2], [mesh, FAR_ORDER.curtain - 1]] as const) {
     m.renderOrder = order;
     m.frustumCulled = false;
     group.add(m);
