@@ -18,7 +18,7 @@ import { casts, matter } from './setKit';
 import { sleeveSpot } from './woollen';
 
 const SHIRT = { along: [[0.03, 0.0372], [0.0325, 0.0385], [0.036, 0.041]], cloth: 0.0016, from: 0.01, to: 0.2, crease: 0.0009, flare: 0.03 } as const; // buttoned at the wrist: a finger goes in it, no more; and up there no wider than the arm the coat's sleeve lies on (tools/film_lay.page.js THICK)
-const GLOVED = { along: [[0.0262, 0.0332], [0.02, 0.021]], cloth: 0.0018, from: 0.036, to: 0.13, crease: 0.0011, flare: 0.02 } as const; // his, over the ends of his gloves and as far up the coat's sleeve as anyone sees
+const GLOVED = { along: [[0.0278, 0.0358], [0.02, 0.021]], cloth: 0.0018, from: 0.0145, to: 0.13, crease: 0.0016, flare: 0.02, hem: 0.0058 } as const; // his, over the ends of his gloves and as far up the coat's sleeve as anyone sees (2027-01-02: over them indeed; it began a finger's breadth behind, and bare skin lay between)
 export const HEM = { cloth: 0.0032, from: 0.02, to: 0.12, over: 0.0018, crease: 0.0007, flare: 0 };
 const TAKEN = { by: 0.13, from: 0.114, to: 0.15 }; // the old sleeve is taken in by so much under the hem's upper edge, and not at all higher up: the arm turns it another way than it turns the hem
 const LINEN = { drawn: [0.85, 0.84, 0.81], plain: [0.8, 0.77, 0.7], least: 24 } as const; // the mean of the picture a shirt is drawn with (tools/film/scans.py 'sheeting'); what it is where nobody painted one; and how many texels tell of one

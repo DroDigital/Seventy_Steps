@@ -16,6 +16,7 @@ import { neck } from './necks';
 import { handless, handsOf, type Hand, type Side } from './filmHands';
 import { rotateHue, type Rgb } from '../palette';
 import { shirted } from './cuffs';
+import { hemmed } from './sleeveEnds';
 import { evened, tweed, type Dye } from './redress';
 import { detailed, filmed, grained } from './fine';
 import { fallsAt, type Falling } from './elbowTrack';
@@ -117,6 +118,7 @@ function investigator(f: Figure, look: Look): { hands: Record<Side, Hand>; cloth
   const of = skin.mesh.geometry;
   skin.mesh.geometry = finer(of, piecesWith(f, (name) => /^(coat|skirt)/.test(name), 0.05)(of)); // (a coat's skirts and their lining lie a finger's breadth apart and go with many joints: made finer, one came through the other)
   shirted(hands, look.cuff ?? [0.62, 0.59, 0.52]);
+  hemmed(skin.mesh.material as THREE.ShaderMaterial, nets);
   return { hands, clothes: clothed(f, nets, Infinity, 'coat') };
 }
 

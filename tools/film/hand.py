@@ -317,44 +317,106 @@ def sculpt(p, n, w, own, reach):
     return coarse, fine, np.clip(c, 0, 1), gloss
 
 
+STITCH = 2.7 * MM  # from one stitch of a glove to the next
+
+
 def gloved(p, n, w, own, reach):
-    """And what a glove has: a brown hide a millimetre thick, sewn along the sides of its fingers, three raised seams on its back, creased where the hand bends and rubbed pale where it is used."""
+    """And what a glove has (2027-01-01: it was a brown skin, with the lines of a palm): a dark hide a millimetre thick, cut in pieces and sewn. Its fingers' two sides, the thumb let in at its root and
+    the edge of the hand are each a raised seam with a row of stitches, three ribs run down its back, its end is turned over in a roll; and what there is of folds is a hide's, that gives where a hand
+    bends: wide, soft and few."""
     g = Grain(19)
     share = {b: w[:, i] for i, b in enumerate(BONES)}
     share['hand'] = share['hand'] + share['fore']
-    wob = np.stack([g(p, 0.007), g(p, 0.007), g(p, 0.007)], 1)
+    wob = np.stack([g(p, 0.009), g(p, 0.009), g(p, 0.009)], 1)
     rough = g.cloud(p, 0.014, 4)
     coarse, fine = np.full(len(p), 0.75 * MM), np.zeros(len(p))
-    fold, seam, worn = np.zeros(len(p)), np.zeros(len(p)), np.zeros(len(p))
+    fold, seam, thread, tight = np.zeros(len(p)), np.zeros(len(p)), np.zeros(len(p)), np.zeros(len(p))
     back, palm = smooth(0.15, 0.75, -n[:, 0]), smooth(0.15, 0.7, n[:, 0])
-    body = share['hand'] + share['palm'] + share['thumbBase']
 
-    def crease(d, deep, wide, where):
+    def sewn(far, along, where, high=0.55, wide=0.95):
+        """Two hides' edges sewn together: `far` from the seam and `along` it, metres."""
+        nonlocal coarse, fine, seam, thread
+        coarse += high * MM * bell(far, wide * MM) * where
+        for s in (-1, 1):  # (sunk on either side of it, where the thread draws it down)
+            fine -= 0.2 * MM * bell(far - s * 1.75 * wide * MM, 0.5 * MM) * where
+            seam = np.maximum(seam, 0.75 * bell(far - s * 1.75 * wide * MM, 0.6 * MM) * where)
+        beat = np.sin(along / STITCH * 2 * np.pi)
+        laid = bell(far - 0.25 * MM * beat, 0.42 * MM) * smooth(-0.35, 0.15, beat) * where
+        fine += 0.16 * MM * laid - 0.14 * MM * bell(far, 0.5 * MM) * smooth(-0.45, -0.85, beat) * where
+        thread = np.maximum(thread, laid)
+
+    def give(d, deep, wide, where):
+        """The hide folded across: a valley as wide as a pencil's line is not, and a roll on either side of it."""
         nonlocal coarse, fine, fold
         k = deep * where
-        coarse -= 0.5 * MM * bell(d, 2.4 * wide) * k
-        coarse += 0.3 * MM * (bell(d - 3.4 * wide, 2.2 * wide) + bell(d + 3.4 * wide, 2.2 * wide)) * k  # (the hide gathers either side of it)
-        fine -= 0.3 * MM * bell(d, wide) * k
-        fold = np.maximum(fold, bell(d, 1.2 * wide) * k)
+        coarse += MM * k * (0.5 * bell(d - 2.3 * wide, 1.5 * wide) + 0.5 * bell(d + 2.3 * wide, 1.5 * wide) - 0.45 * bell(d, 1.3 * wide))
+        fine -= 0.12 * MM * bell(d, 0.55 * wide) * k
+        fold = np.maximum(fold, bell(d, 0.8 * wide) * k)
 
-    # three seams on the back, from between the knuckles
+    def crazed(q, metres, stretch, thin, deep, where):
+        """What a hide has where it has been bent ten thousand times: fine creases that wander, meet and break off, each as long as it happens to be."""
+        nonlocal fine, coarse, worn
+        runs = 1 - np.abs(g(q, metres, stretch) + 0.35 * g(q, 0.45 * metres, stretch)) / thin
+        breaks = smooth(-0.5, 0.7, g(q, 1.9 * metres))
+        k = smooth(0.0, 1.0, runs) * breaks * where
+        fine -= deep * MM * k
+        coarse += 0.4 * deep * MM * smooth(-1.6, 0.0, runs) * (1 - smooth(0.0, 0.6, runs)) * breaks * where  # (and it stands up a little on either side of one)
+        worn = np.maximum(worn, k)
+
+    worn = np.zeros(len(p))
+    # it is a loose thing on a hand: it bulges and lies hollow, across a finger more than along one, and a light on it is never one clean streak
+    loose = smooth(HEM - 7 * MM, HEM - 15 * MM, p[:, 1])
+    coarse += (0.2 * g(p, 0.0085, (1, 1.5, 0.8)) + 0.11 * g(p, 0.0042, (1, 1.35, 0.8))) * MM * loose
+    fine += 0.045 * g(p, 0.0021, (1, 1.3, 0.8)) * MM * loose
+    # three ribs down the back, from between the knuckles
     for a, b in zip(FINGERS, FINGERS[1:]):
         at = 0.5 * (own[a + '0'][0] + own[b + '0'][0])
-        far, along = line(p[:, 1:], [(at[1] - 0.004, at[2]), (0.62 * at[1], 0.86 * at[2]), (0.36 * at[1], 0.66 * at[2])])
-        ends = smooth(0, 0.06, along) * smooth(1, 0.94, along) * back
-        coarse += 0.85 * MM * bell(far, 0.95 * MM) * ends
-        fine -= 0.22 * MM * bell(far - 1.5 * MM, 0.4 * MM) * ends
-        fine += 0.1 * MM * bell(far, 0.7 * MM) * np.sin(along * 95) * ends
-        seam = np.maximum(seam, bell(far - 1.4 * MM, 0.55 * MM) * ends)
-        worn = np.maximum(worn, 0.5 * bell(far, 0.6 * MM) * ends)
-    for course, deep in (([(-0.071, 0.040), (-0.066, 0.020), (-0.052, 0.008), (-0.030, 0.002), (-0.006, 0.006)], 1.0), ([(-0.072, 0.034), (-0.069, 0.006), (-0.062, -0.018), (-0.057, -0.042)], 0.8), ([(0.004, 0.030), (0.006, 0.0), (0.004, -0.030)], 0.7)):
-        far, along = line(p[:, 1:] + 1.1 * MM * wob[:, 1:], course)
-        crease(far, deep, 0.75 * MM, palm * smooth(0, 0.12, along) * smooth(1, 0.88, along))
-    # its hem, turned in and sewn round
-    coarse += 0.55 * MM * smooth(HEM - 5 * MM, HEM - 4 * MM, p[:, 1])
-    stitch = bell(p[:, 1] - HEM + 2.4 * MM, 0.35 * MM)
-    fine -= 0.16 * MM * stitch
-    seam = np.maximum(seam, 0.7 * stitch)
+        course = [(at[1] - 0.002, at[2]), (0.62 * at[1], 0.86 * at[2]), (0.3 * at[1], 0.62 * at[2])]
+        far, along = line(p[:, 1:], course)
+        ends = smooth(0, 0.3, along) * smooth(1, 0.62, along) * back  # (each rises out of the hide and is lost in it again)
+        long = sum(np.hypot(x1 - x0, y1 - y0) for (x0, y0), (x1, y1) in zip(course, course[1:]))
+        sewn(far, along * long, ends, 0.95, 1.35)
+    # the thumb, let in at its root; and the edge of the hand, from the little finger to the hem
+    at, frame = own['thumbBase']
+    q, m = (p - at) @ frame, n @ frame
+    d = -q[:, 1] - 0.42 * reach['thumbBase'][0] + 0.45 * q[:, 2] - 0.12 * q[:, 0] + 0.8 * MM * wob[:, 0]
+    sewn(d, np.arctan2(q[:, 2], q[:, 0]) * 0.019, smooth(0.3, 0.55, share['thumbBase'] + share['thumb0']) * (1 - smooth(0.2, 0.6, share['thumb1'])))
+    edge = (n[:, 0] - 0.02) * 0.014
+    sewn(edge, p[:, 1], smooth(-0.5, -0.8, n[:, 2]) * smooth(-0.068, -0.055, p[:, 1]) * smooth(HEM - 7 * MM, HEM - 9 * MM, p[:, 1]) * np.clip(1.4 * (share['hand'] + share['palm']), 0, 1))
+    # where the palm closes, and where the wrist bends
+    for course, deep, wide in (([(-0.066, 0.030), (-0.060, 0.006), (-0.052, -0.022), (-0.046, -0.040)], 0.6, 1.7), ([(0.006, 0.030), (0.010, 0.0), (0.005, -0.030)], 0.75, 1.9), ([(0.015, 0.024), (0.0185, -0.002), (0.016, -0.026)], 0.5, 1.5)):
+        far, along = line(p[:, 1:] + 1.6 * MM * wob[:, 1:], course)
+        give(far, deep, wide * MM, (palm if course[0][0] < 0 else 0.45 + 0.55 * palm) * smooth(0, 0.2, along) * smooth(1, 0.8, along) * (0.45 + 0.55 * smooth(-0.9, 0.5, g(p, 0.011))))
+    flat = palm * np.clip(1.3 * (share['hand'] + share['palm'] + share['thumbBase']), 0, 1) * smooth(HEM - 9 * MM, HEM - 16 * MM, p[:, 1])
+    crazed(p, 0.0105, (1, 1.5, 0.75), 0.13, 0.15, flat * (0.3 + 0.7 * smooth(0.035, 0.012, np.abs(p[:, 1] + 0.052))))
+    crazed(p, 0.0052, (1, 1.2, 0.8), 0.15, 0.085, flat * 0.9)
+    crazed(p, 0.0062, (1, 2.1, 0.6), 0.14, 0.09, back * np.clip(share['hand'] + share['palm'], 0, 1) * 0.55)
+    # its end, turned over in a roll and sewn down
+    coarse += 0.85 * MM * np.sqrt(np.clip(1 - ((p[:, 1] - HEM + 3.1 * MM) / (3.1 * MM)) ** 2, 0, 1))
+    around = np.arctan2(p[:, 2], p[:, 0]) * 0.027
+    down = p[:, 1] - HEM + 7.6 * MM
+    fine -= 0.2 * MM * bell(down - 1.1 * MM, 0.45 * MM)
+    seam = np.maximum(seam, 0.8 * bell(down - 1.2 * MM, 0.55 * MM))
+    beat = np.sin(around / STITCH * 2 * np.pi)
+    laid = bell(down, 0.38 * MM) * smooth(-0.35, 0.15, beat)
+    fine += 0.13 * MM * laid
+    thread = np.maximum(thread, laid)
+
+    lot = np.random.default_rng(41)
+
+    def fans(along, side, half, deep, where, j):
+        """A finger's fold: no ring, but some that set out from either side by turns, lean toward each other and are lost about the middle; none goes the whole way across."""
+        turned, first = side / half, lot.choice([-1, 1])
+        count = 5 if j else 4
+        for k in range(count):
+            s = first * (1 if k % 2 else -1)
+            off = ((k + 0.5) / count - 0.5) * 6.4 * MM + lot.uniform(-0.5, 0.5) * MM
+            lean, bow = -0.24 * off / (3.2 * MM) * s + lot.uniform(-0.13, 0.13), lot.uniform(-0.2, 0.2)
+            mid = 1 - 0.55 * abs(off) / (3.2 * MM)  # (the one where it bends is the deepest and the longest)
+            ends = lot.uniform(-0.35, 0.1) + 0.5 * mid
+            across = smooth(-1.25, -0.85, s * turned) * smooth(ends, ends - 0.7, s * turned) * (0.45 + 0.55 * smooth(-0.8, 0.6, g(p, 0.0055)))
+            way = along - off - lean * (side + s * half) - bow * (turned ** 2) * half + lot.uniform(0.8, 1.3) * MM * g(p, 0.0068)
+            give(way, deep * mid * lot.uniform(0.75, 1.1), lot.uniform(0.85, 1.45) * MM, where * across)
 
     for f in FINGERS + ('thumb',):
         chain = [f'{f}{k}' for k in range(3)] if f != 'thumb' else ['thumb0', 'thumb1']
@@ -363,49 +425,53 @@ def gloved(p, n, w, own, reach):
             at, frame = own[b]
             q, m = (p - at) @ frame, n @ frame
             along, side, half = -q[:, 1], q[:, 2], reach[b][1]
-            mine = np.clip(share[b] * 2, 0, 1)
+            mine = smooth(0.35, 0.65, share[b])
             first = j == 0 and f != 'thumb'
-            # sewn along both its sides, with a stitch every two millimetres and a half
-            edge = m[:, 0] - 0.12
-            line_ = bell(edge, 0.13) * mine * smooth(0.0, 0.012, along if first else along + 0.012)
-            fine -= 0.26 * MM * bell(edge, 0.07) * mine * (line_ > 0.01)
-            coarse += 0.3 * MM * bell(edge, 0.22) * mine
-            fine += 0.11 * MM * bell(edge - 0.16, 0.08) * mine * smooth(-0.2, 0.5, np.sin(along / (2.5 * MM) * 2 * np.pi))
-            seam = np.maximum(seam, 0.9 * line_)
+            # sewn along both its sides
+            sewn((m[:, 0] - 0.1) * 0.9 * half, along + 0.021 * j, mine * smooth(0.45, 0.75, np.abs(m[:, 2])) * (smooth(0.004, 0.014, along) if first else 1.0), 0.5, 0.85)
             nailward, padward = smooth(0.0, 0.65, -m[:, 0]), smooth(0.0, 0.6, m[:, 0])
             if first:
-                coarse += 1.2 * MM * bell(along, 0.011) * bell(side, 0.75 * half) * nailward
-                worn = np.maximum(worn, 0.75 * bell(along, 0.008) * bell(side, 0.6 * half) * nailward)
-                crease(along - 0.0215 + 0.6 * MM * wob[:, 0], 0.8, 0.6 * MM, padward * on)
+                coarse += 1.1 * MM * bell(along, 0.011) * bell(side, 0.75 * half) * nailward
+                tight = np.maximum(tight, 0.8 * bell(along, 0.009) * bell(side, 0.7 * half) * nailward)
+                fans(along - 0.0205, side, half, 0.7, padward * on, j)
             else:
-                worn = np.maximum(worn, 0.6 * bell(along, 0.006) * bell(side, 0.7 * half) * nailward * on)
-                crease(along + 0.5 * MM * wob[:, 1], 1.0, 0.6 * MM, padward * on)
-                crease(along - 0.0042 + 0.7 * MM * wob[:, 2], 0.5, 0.45 * MM, padward * on)
-                for k in (-1, 0, 1):
-                    crease(along - k * 0.0036 - 0.07 * k * side ** 2 / half + 0.6 * MM * wob[:, 0], 0.32, 0.45 * MM, nailward * on * smooth(1.1 * half, 0.5 * half, np.abs(side)))
-        at, frame = own[chain[-1]]
-        q, long = (p - at) @ frame, reach[chain[-1]][0]
-        worn = np.maximum(worn, 0.8 * smooth(0.72 * long, long, -q[:, 1]) * share[chain[-1]])
+                coarse += 0.35 * MM * bell(along, 0.006) * nailward * on
+                tight = np.maximum(tight, 0.65 * bell(along, 0.0065) * bell(side, 0.8 * half) * nailward * on)
+                fans(along, side, half, 0.85, padward * on, j)
+                crazed(q, 0.0068, (0.8, 2.4, 0.5), 0.15, 0.1, nailward * on * bell(along, 0.0075))
+            crazed(q, 0.0056, (0.8, 2.2, 0.55), 0.16, 0.1, padward * mine * (0.45 + 0.55 * bell(along, 0.008)))
 
-    # the grain of the hide: pebbles, and long shallow wrinkles across them
+    # the grain of the hide: pebbles, stretched smooth over a knuckle
     rng = np.random.default_rng(3)
-    for spacing, deep in ((1.05, 0.05), (0.55, 0.026)):
+    for spacing, deep in ((1.3, 0.075), (0.7, 0.04)):
         sites = p[rng.choice(len(p), min(len(p), int(0.055 / (spacing * MM) ** 2)), replace=False)]
-        d, _ = cKDTree(sites).query(p + 0.1 * MM * wob, k=2, workers=-1)
-        fine -= deep * MM * (1 - smooth(0.0, 0.35 * spacing * MM, d[:, 1] - d[:, 0])) * (1 - 0.5 * worn)
-    wrinkle = 1 - np.abs(g(p, 0.0036, (1, 2.4, 1)) + 0.5 * g(p, 0.0018, (1, 2.0, 1)))
-    fine += 0.055 * MM * np.clip(wrinkle, 0, 1) + 0.09 * MM * rough
-    worn = np.clip(worn * (0.75 + 0.5 * rough) + 0.12 * smooth(0.6, 1.9, rough), 0, 1)
-    c = np.broadcast_to(np.array([0.40, 0.245, 0.15]), (len(p), 3)) * (1 + 0.13 * rough + 0.05 * g(p, 0.0021))[:, None]
-    c = c * (1 - 0.62 * np.clip(fold + 0.7 * seam, 0, 1))[:, None]
-    c = c * (1 - 0.55 * worn)[:, None] + np.array([0.60, 0.42, 0.28]) * (0.55 * worn)[:, None]
-    gloss = np.clip(0.44 + 0.05 * rough + 0.13 * worn - 0.25 * fold - 0.2 * seam, 0.1, 0.7)
+        d, _ = cKDTree(sites).query(p + 0.12 * MM * wob, k=2, workers=-1)
+        fine -= deep * MM * (1 - smooth(0.0, 0.4 * spacing * MM, d[:, 1] - d[:, 0])) * (1 - 0.7 * tight)
+    fine += 0.05 * MM * rough
+    # where he takes hold of things it is rubbed: paler, and with a shine; and what rubs off stays in its folds
+    pads = np.zeros(len(p))
+    for f in FINGERS + ('thumb',):
+        last = f'{f}2' if f != 'thumb' else 'thumb1'
+        at, frame = own[last]
+        q, m = (p - at) @ frame, n @ frame
+        pads = np.maximum(pads, smooth(0.0, 0.5, m[:, 0]) * smooth(0.25 * reach[last][0], 0.7 * reach[last][0], -q[:, 1]) * smooth(0.35, 0.65, share[last]))
+    rubbed = np.clip(pads * (0.75 + 0.3 * rough) + 0.4 * flat * smooth(0.2, 1.3, g(p, 0.016)), 0, 1)
+    c = np.broadcast_to(np.array([0.40, 0.245, 0.15]), (len(p), 3)) * (1 + 0.075 * rough + 0.04 * g(p, 0.0021) + 0.1 * tight + 0.13 * rubbed)[:, None]
+    c = c * (1 - 0.5 * np.clip(0.5 * fold + seam + 0.42 * worn, 0, 1))[:, None]
+    c = c * (1 - 0.9 * thread)[:, None] + np.array([0.60, 0.45, 0.30]) * (0.9 * thread)[:, None]
+    gloss = np.clip(0.5 + 0.06 * rough + 0.07 * tight + 0.07 * rubbed - 0.14 * fold - 0.12 * worn - 0.18 * seam - 0.22 * thread, 0.1, 0.68)
     # and out of it the bare wrist
     bare = smooth(HEM - 0.2 * MM, HEM + 0.2 * MM, p[:, 1])
     skin = sculpt(p, n, w, own, reach)
     coarse, fine, gloss = (a * (1 - bare) + b * bare for a, b in ((coarse, skin[0]), (fine, skin[1]), (gloss, skin[3])))
-    c = c * (1 - bare)[:, None] + skin[2] * bare[:, None] * (1 - 0.5 * bell(p[:, 1] - HEM, 2.5 * MM))[:, None]
+    c = c * (1 - bare)[:, None] + skin[2] * bare[:, None] * (1 - 0.6 * bell(p[:, 1] - HEM, 2.5 * MM))[:, None]
     return coarse, fine, np.clip(c, 0, 1), gloss
+
+
+def pressed(coarse, pos, n):
+    """A glove's form where it takes hold of things: there the hide is pressed to the hand, and its seams and rolls are on its page alone (or what was fitted into the bare palm would go into them)."""
+    holds = smooth(0.0, 0.4, n[:, 0]) * smooth(HEM - 8 * MM, HEM - 14 * MM, pos[:, 1])
+    return np.minimum(coarse, (0.8 + 3 * (1 - holds)) * MM)
 
 
 def fill(img, there):
@@ -510,7 +576,7 @@ def make(name, worked, made):
     Image.fromarray(np.dstack([byte(fill(seen, there) * 0.5 + 0.5), byte(page(gloss))]), 'RGBA').save(OUT / f'{name}.form.webp', quality=93, method=3, exact=True)
 
     # the mesh: a point for each of its places on the page
-    pos = pos + n * coarse[:, None]
+    pos = pos + n * (pressed(coarse, pos, n) if name == 'glove' else coarse)[:, None]
     n = normals(pos, face)
     pair, index = np.unique(np.stack([face.ravel(), uv_face.ravel()], 1), axis=0, return_inverse=True)
     v, t = pair.T

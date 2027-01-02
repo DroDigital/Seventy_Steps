@@ -161,8 +161,9 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers): FilmStag
     ground.draw(renderer, root, ...floorSeen(lens, set.floor ?? 0));
     view.around.draw(renderer, root, beforeIt(lens), fresh);
     picture.draw(root, camera, (width, height) => {
-      maps.draw(renderer, root, casters, shines ? toSun : null, focus);
-      for (const pane of set.panes ?? []) pane.draw(renderer, root, camera, width, height, ground);
+      const cast = (): void => maps.draw(renderer, root, casters, shines ? toSun : null, focus);
+      cast();
+      for (const pane of set.panes ?? []) pane.draw(renderer, root, camera, width, height, ground, cast);
       lamps.halos.mesh.visible = true;
     });
   };

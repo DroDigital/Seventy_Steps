@@ -108,47 +108,107 @@ function strip(long: number, speed: number, lay: (ctx: Ctx, x: (metres: number) 
   return t;
 }
 
-/** A farm of that country: a gambrel roof and its chimney, a lean-to, a barn further on, and a light left on under the eaves. */
-function farm(ctx: Ctx, x: number, foot: number, m: number): void {
-  const block = (x0: number, wide: number, wall: number, roof: number, broken: boolean): void => {
-    ctx.fillStyle = 'rgba(17,20,27,1)';
-    ctx.fillRect(x + x0 * m, foot - wall * m, wide * m, wall * m + 2);
-    ctx.fillStyle = 'rgba(31,38,52,1)';
-    const eave = foot - (wall - 0.12) * m;
+/** Salt hay, cut on the levels and heaped on a ring of stakes, over the reach of the tide, until the frost bears a sledge: high-shouldered, a little to one side, combed down by the rain, with a pole out of its top. */
+function stack(ctx: Ctx, rng: Rng, x: number, foot: number, m: number, size: number): void {
+  const [wide, tall, legs, leans] = [1.95 * size * m, 4.5 * size * m, 0.6 * m, (rng() - 0.5) * 0.5 * m];
+  ctx.strokeStyle = 'rgba(7,9,12,1)';
+  ctx.lineWidth = Math.max(1, 0.15 * m);
+  for (let i = -3; i <= 3; i++) {
     ctx.beginPath();
-    ctx.moveTo(x + (x0 - 0.35) * m, eave);
-    if (broken) ctx.lineTo(x + (x0 + 0.25) * m, eave - roof * 0.62 * m);
-    ctx.lineTo(x + (x0 + 1.15) * m, eave - roof * m);
-    ctx.lineTo(x + (x0 + wide - 1.15) * m, eave - roof * m);
-    if (broken) ctx.lineTo(x + (x0 + wide - 0.25) * m, eave - roof * 0.62 * m);
-    ctx.lineTo(x + (x0 + wide + 0.35) * m, eave);
+    ctx.moveTo(x + (i / 3.4) * wide * 0.96, foot + 2);
+    ctx.lineTo(x + (i / 3.4) * wide * 0.9, foot - legs - 2);
+    ctx.stroke();
+  }
+  /** Its outline on one side (-1, 1), `k` of the way from its foot to its top. */
+  const edge = (s: number, k: number): [number, number] => [x + s * wide * (1 + 0.1 * Math.sin(k * 3.1) - 0.02 * Math.sin(k * 17 + s + size * 9)) * (1 - k ** 2.3) ** 0.72 + leans * k * k, foot - legs - k * (tall - legs)];
+  ctx.fillStyle = 'rgba(7,9,12,1)';
+  ctx.beginPath();
+  for (let i = 0; i <= 60; i++) ctx.lineTo(...edge(i < 30 ? -1 : 1, i < 30 ? i / 30 : (60 - i) / 30));
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, 0.05 * m); // (and what stands off it, and hangs over its edge)
+  for (let i = 0; i < 260; i++) {
+    const [s, k] = [rng() < 0.5 ? -1 : 1, rng() ** 1.2];
+    const [px, py] = edge(s, k);
+    const long = (0.14 + 0.24 * rng()) * m;
+    ctx.beginPath();
+    ctx.moveTo(px - s * 0.1 * m, py - long * 0.5);
+    ctx.lineTo(px + s * long * (0.1 + 0.3 * rng()), py + long * 0.8);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 60; i++) {
+    const px = (rng() * 2 - 1) * wide;
+    ctx.beginPath();
+    ctx.moveTo(x + px * 0.97, foot - legs - 3);
+    ctx.lineTo(x + px, foot - legs + (0.1 + 0.34 * rng()) * m);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(x + leans, foot - tall + 2);
+  ctx.lineTo(x + leans * 1.15, foot - tall - 0.6 * m);
+  ctx.stroke();
+  for (let i = 0; i < 90; i++) { // the moon on the ends of it
+    const k = 0.45 + 0.55 * rng();
+    const [px, py] = edge(rng() < 0.72 ? -1 : 1, k);
+    ctx.strokeStyle = `rgba(98,114,146,${0.25 + 0.5 * rng() * k})`;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px + (px < x ? -0.06 : 0.06) * m, py + 0.16 * m);
+    ctx.stroke();
+  }
+}
+
+/** A farm of that country, black before the night: a house with its gambrel end to the line and its one great chimney, a long low ell behind it, a barn, an elm over them, and a light left on. */
+function farm(ctx: Ctx, rng: Rng, x: number, foot: number, m: number): void {
+  const DARK = 'rgba(7,9,13,1)';
+  const shape = (points: readonly (readonly [number, number])[]): void => {
+    ctx.fillStyle = DARK;
+    ctx.beginPath();
+    for (const [i, [dx, dy]] of points.entries()) {
+      if (i) ctx.lineTo(x + dx * m, foot - dy * m);
+      else ctx.moveTo(x + dx * m, foot - dy * m);
+    }
     ctx.fill();
-    ctx.strokeStyle = 'rgba(74,88,116,.7)'; // the moon along its ridge
-    ctx.lineWidth = Math.max(1, 0.07 * m);
+  };
+  const moonlit = (from: readonly [number, number], to: readonly [number, number], k = 1): void => {
+    ctx.strokeStyle = `rgba(104,120,152,${0.8 * k})`;
+    ctx.lineWidth = Math.max(1, 0.075 * m);
     ctx.beginPath();
-    ctx.moveTo(x + (x0 + 1.15) * m, eave - roof * m);
-    ctx.lineTo(x + (x0 + wide - 1.15) * m, eave - roof * m);
+    ctx.moveTo(x + from[0] * m, foot - from[1] * m);
+    ctx.lineTo(x + to[0] * m, foot - to[1] * m);
     ctx.stroke();
   };
-  ctx.fillStyle = 'rgba(17,20,27,1)';
-  ctx.fillRect(x + 3.2 * m, foot - 8.1 * m, 0.95 * m, 3.4 * m);
-  block(0, 8.4, 3.1, 3.7, true);
-  block(8.2, 3.4, 2.2, 1.1, false);
-  block(17, 11, 3.4, 4.4, true);
+  const gambrel = (x0: number, wide: number, wall: number, knee: number, ridge: number): void => {
+    const c = x0 + wide / 2;
+    shape([[x0, 0], [x0, wall], [x0 - 0.3, wall - 0.1], [x0 + wide * 0.17, knee], [c, ridge], [x0 + wide * 0.83, knee], [x0 + wide + 0.3, wall - 0.1], [x0 + wide, wall], [x0 + wide, 0]]);
+    moonlit([x0 - 0.3, wall - 0.1], [x0 + wide * 0.17, knee], 0.7);
+    moonlit([x0 + wide * 0.17, knee], [c, ridge]);
+  };
+  bare(ctx, rng, x + 13.6 * m, foot, 13 * m, 0.5);
+  shape([[7.6, 0], [7.6, 2.5], [8.4, 4.1], [14.6, 4.1], [15.5, 2.5], [15.5, 0]]); // the ell
+  moonlit([8.4, 4.1], [14.6, 4.1]);
+  shape([[10.9, 3.9], [10.9, 5.1], [11.6, 5.1], [11.6, 3.9]]);
+  shape([[3.3, 6], [3.3, 9.1], [3.15, 9.1], [3.15, 9.35], [4.75, 9.35], [4.75, 9.1], [4.6, 9.1], [4.6, 6]]); // the chimney
+  moonlit([3.15, 9.35], [4.75, 9.35]);
+  gambrel(0, 8, 3, 5.7, 7.5);
+  gambrel(20, 9.6, 4, 7.4, 9.6); // the barn
+  shape([[29.5, 0], [29.5, 3.3], [33.2, 2.1], [33.2, 0]]);
+  moonlit([29.5, 3.3], [33.2, 2.1], 0.6);
   const pane = (dx: number, dy: number, w: number, h: number, light: string): void => {
     ctx.fillStyle = light;
     ctx.fillRect(x + dx * m, foot - dy * m, w * m, h * m);
     ctx.fillStyle = 'rgba(24,19,15,1)';
     ctx.fillRect(x + (dx + w / 2 - 0.04) * m, foot - dy * m, 0.08 * m, h * m);
-    ctx.fillRect(x + dx * m, foot - (dy - h / 2 + 0.04) * m, w * m, 0.08 * m);
+    for (const k of [1 / 3, 2 / 3]) ctx.fillRect(x + dx * m, foot - (dy - h * k + 0.03) * m, w * m, 0.06 * m);
   };
-  pane(5.7, 2.35, 0.9, 1.3, 'rgba(255,184,92,1)');
-  pane(9.3, 1.75, 0.6, 0.75, 'rgba(196,112,44,1)');
-  for (const [dx, dy] of [[1.2, 2.35], [3.4, 2.35], [2, 5], [5.8, 5]]) pane(dx, dy, 0.85, 1.2, 'rgba(9,11,16,1)');
+  pane(5.4, 2.4, 0.85, 1.35, 'rgba(255,184,92,1)');
+  pane(9.7, 1.9, 0.6, 0.85, 'rgba(196,112,44,1)');
+  for (let i = 0; i < 9; i++) brush(ctx, rng, x + (-4 + 40 * rng()) * m, foot, (2 + 3 * rng()) * m, (0.6 + 0.7 * rng()) * m);
 }
 
 export interface NightCountry {
   readonly mesh: THREE.Mesh;
+  /** How far out of focus it is, 0 to 1. */
+  soft: number;
   /** Lays it as it is at `time`: where a tunnel's mouth is (far ahead: none), how light its wall, and a lamp beside the line with how bright it is. */
   tick(time: number, gone: number, mouth: number, wall: number, lamp: readonly [x: number, y: number, z: number, power: number]): void;
   dispose(): void;
@@ -163,18 +223,19 @@ export function nightCountry(speed: number, moon: readonly [number, number, numb
       if (open > 0.9 || (open > 0.5 && rng() < 0.6)) continue;
       pine(ctx, rng, x(at), foot, tall * m);
     }
+    for (let i = 0; i < 16; i++) stack(ctx, rng, x(rng() * 420), foot, m, 0.9 + 0.3 * rng());
   });
   const mid = strip(150, speed, (ctx, x, m, foot) => {
     const rng = createRng(1692);
     for (let i = 0; i < 34; i++) {
       const [at, kind, tall] = [rng() * 150, rng(), 5 + 9 * rng()];
-      if (at > 62 && at < 96) continue;
+      if ((at > 56 && at < 116) || (at > 22 && at < 38)) continue; // (the farm, and open water with hay before it)
       if (kind < 0.5) bare(ctx, rng, x(at), foot, tall * m, 0.35);
       else if (kind < 0.85) pine(ctx, rng, x(at), foot, tall * m * 1.1);
       brush(ctx, rng, x(at + 3 * rng()), foot, (3 + 4 * rng()) * m, (0.8 + rng()) * m);
     }
-    farm(ctx, x(66), foot, m);
-    bare(ctx, rng, x(80.5), foot, 12 * m, 0.5);
+    farm(ctx, createRng(1690), x(62), foot, m);
+    for (const [at, size] of [[101, 1], [107.5, 0.82], [30, 1.05], [143, 0.9]]) stack(ctx, rng, x(at), foot, m, size);
   });
   const near = strip(76, speed, (ctx, x, m, foot) => {
     const rng = createRng(1771);
@@ -191,22 +252,26 @@ export function nightCountry(speed: number, moon: readonly [number, number, numb
     tNear: { value: near },
     uTunnel: { value: new THREE.Vector4(wallAt, -1e3, 0.1, 1) },
     uLamp: { value: new THREE.Vector4(-2.7, 2, 0, 0) },
+    uSoft: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({ uniforms, vertexShader: COUNTRY_VERT, fragmentShader: COUNTRY_FRAG, side: THREE.BackSide, depthWrite: false, depthTest: false });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 20), material);
   mesh.frustumCulled = false;
   mesh.renderOrder = -10; // (first of all, and under all of it: a pane before it says how far off it is itself, filmPane.ts)
-  return {
+  const country: NightCountry = {
     mesh,
+    soft: 0,
     tick(time, gone, mouth, wall, lamp) {
       uniforms.uTime.value = time;
       uniforms.uGone.value = gone;
       uniforms.uTunnel.value.set(wallAt, mouth, wall, 1);
       uniforms.uLamp.value.set(...lamp);
+      uniforms.uSoft.value = country.soft;
     },
     dispose() {
       for (const t of [far, mid, near]) t.dispose();
       material.dispose();
     },
   };
+  return country;
 }

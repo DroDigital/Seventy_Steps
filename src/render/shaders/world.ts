@@ -21,6 +21,7 @@ import { PARALLAX_GLSL } from './parallax';
 import { RELIEF_GLSL, RELIEF_VIEW_GLSL, RELIEF_VIEW_SPLIT_GLSL } from './relief';
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { PLAYER_SHADE_FRAG } from './playerShade';
+import { SLEEVE_HEM } from './sleeveHem';
 import { SHADOW_GLSL } from './shadow';
 import { SNOW } from '../../data/snowTuning';
 import { SNOW_APPLY_GLSL, SNOW_FRAG, SNOW_GLINT_GLSL } from './snow';
@@ -463,7 +464,7 @@ uniform vec3 uLightDir;
 ${FILM_LOOK_GLSL}
 ${LANTERN_GLSL}
 ${LANTERN_POOL_GLSL}
-${PLAYER_SHADE_FRAG}
+${PLAYER_SHADE_FRAG}${SLEEVE_HEM}
 ${LAMPS_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${NOISE_GLSL}
@@ -733,6 +734,9 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
 #ifdef FIGURE_GRAIN
   vec3 worn = figureGrain(fn, textureGrad(uMap, uv, gx, gy), sheen, dpx, dpy);
+#ifdef SLEEVE_HEMS
+  worn *= sleeveHem(fn, dpx, dpy);
+#endif
 #endif
 #endif
   gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
@@ -1276,8 +1280,14 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     vec3 spec = uLightColor * glossAt(fn, uLightDir, toEye, sheen.y) * moonVis * moonDisc() * 1.4 + streak;
     vec3 toFlame = (self > 0.5 ? uFlamePos : uLanternPos) - vWorld;
     spec += uLanternColor * falloff * lanternVis * glossAt(fn, normalize(toFlame), toEye, sheen.y) * mix(1.0, PLAYER_GLINT, self);
+#ifdef IN_GLASS
+    spec *= 0.4; // (his straps and his brass: an edge of light, and no row of sparks along it)
+#endif
     col += spec * PLAYER_GLOSS * sheen.x * sheen.x * (1.0 - uEmissive) * mix(vec3(1.0), tex * vTint * 2.4, smoothstep(PLAYER_METAL, sheen.x));
   }
+#ifdef IN_GLASS
+  col += glassEdge; // (shaders/common.ts)
+#endif
 #endif
 #if !defined(CREATURE_MODEL) && !defined(FOLIAGE)
   if (pud > 0.01) { // a puddle: a dark mirror of the sky's haze, with the lamps, the lantern and the moon in it as they lie in any water (docs/WATER.md), all of it turned by what moves on its face
