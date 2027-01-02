@@ -85,6 +85,7 @@ export function roomStyle(d: DungeonLayout, r: RoomLayout): RoomStyle {
   } else if (kind === 'corridor') s = style('none', CORRIDOR[(Math.floor(start * 3) + same) % 3]);
   else s = style('none', 'plain'); // (a well's curb stands bare on the floor: round 55 took away the rings once laid about it)
   if (d.def.id === 'library' && floor === 'parquet') return { ...s, floor: LIBRARY_FLOORS[r.def.id] ?? 'plain' };
+  if (r.def.gulf && kind === 'hall') return { ...s, floor: 'mended' }; // (2027-01-02: nobody laid a red carpet with a gilt border out there: old flags, some relaid, some sunk)
   return ORGANIC.has(floor) && !r.def.boss ? { ...s, floor: 'plain' } : s; // earth keeps its own floor
 }
 

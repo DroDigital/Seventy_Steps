@@ -5,6 +5,7 @@
  */
 
 import { FOE_FX } from '../data/fxTuning';
+import { GRIPS } from '../data/grips';
 import type { V3 } from '../core/geom';
 import type { Entity } from '../core/ecs';
 import type { FoeCtx } from './foeCtx';
@@ -21,7 +22,8 @@ export function createFoeWound(c: FoeCtx): Wound {
     const wp = s && woundPoint(g, target, attacker, 0.25);
     if (!s || !wp) return;
     const lies = s.blow.mark === 'ripple'; // (a ring on the ground: its body lays that where it strikes the ground, not about the feet of who it meets)
-    const want = c.ask(attacker, 'mark', W.marks);
+    const grabs = Object.hasOwn(GRIPS, g.ecs.c.actor.get(attacker)?.move ?? ''); // (what holds him is seen to hold him: no mark over the two of them)
+    const want = grabs ? 0 : c.ask(attacker, 'mark', W.marks);
     const dir = way ?? { x: wp.dx, z: wp.dz };
     const rise = way && { rise: way.y };
     const floor = g.world.ground(wp.at.x, wp.at.z);

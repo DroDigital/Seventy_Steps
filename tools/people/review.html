@@ -36,6 +36,8 @@
     import { showCarriedOil } from '/src/render/investigator.ts';
     import { createPlayerCloth } from '/src/render/playerCloth.ts';
     import { cadence } from '/src/render/stridePhase.ts';
+    import { HOLD_STYLES } from '/src/data/holdStyles.ts';
+    import { playerClip } from '/src/render/playerClips.ts';
     import { pose } from '/src/render/poses.ts';
     import { ACTS } from '/src/data/npcActs.ts';
     import { NPCS, TRADERS, npcDef } from '/src/data/npcs.ts';
@@ -58,7 +60,19 @@
     u.uLightDir.value.set(-0.35, 0.67, 1).normalize();
     u.uLightColor.value.set(0.82, 0.76, 0.64);
     u.uRes.value.set(size, size);
-    let moves = armedMoves('cane');
+    const armed = opts.get('weapon') ?? 'cane';
+    /** All he does with a weapon: his moves, and each way of being held (`held.throat`), as long as its loop is. */
+    const movesOf = w => {
+      const { held, ...all } = armedMoves(w);
+      return { ...all, ...Object.fromEntries(HOLD_STYLES.map(s => ['held.' + s, { ...held, frames: playerClip('held.' + s).frames }])) };
+    };
+    /** What the pose is told of a move: which, and what has hold of him (`&lift=0.6&wrench=1&hurt=3`). */
+    const doing = (name, def, frame) => {
+      const [move, style] = name.startsWith('held.') ? name.split('.') : [name];
+      const held = style && { style, t: frame, lift: Number(opts.get('lift') ?? 0), wrench: Number(opts.get('wrench') ?? 0), hurt: Number(opts.get('hurt') ?? 1000) };
+      return { move: def ? move : null, def, frame, held };
+    };
+    let moves = movesOf(armed);
     const clips = opts.get('clips')?.split(',') ?? ['idle'];
     const times = opts.get('times')?.split(',').map(Number);
     const frames = opts.get('at')?.split(',').map(Number);
@@ -150,6 +164,7 @@
       f.holstered.visible = !f.gun.visible;
       const shown = weapon === 'cane' && f.held?.drawn ? 'cane_drawn' : weapon;
       for (const [id, mesh] of Object.entries(f.arms)) mesh.visible = id === shown;
+      if (f.tucked) f.tucked.visible = !!f.held?.tucked;
       for (const [name, obj] of Object.entries(f.props)) obj.visible = !!f.held?.props.includes(name);
     }
 
@@ -213,7 +228,7 @@
         if (!actors.has(id)) actors.set(id, buildFigure(id === 'investigator' ? 'player' : 'npc:' + id));
         actor = actors.get(id);
         weapon.hidden = id !== 'investigator';
-        moves = armedMoves(weapon.value);
+        moves = movesOf(weapon.value);
         el('stock').hidden = id !== 'investigator';
         el('sim').hidden = id !== 'investigator';
         if (!actor.skin.fitted) throw Error('Missing fit for ' + id);
@@ -268,7 +283,7 @@
             ? Math.min(1, cycle, 8 - cycle)
             : Number(action.value === act?.kind);
           pose(actor, {
-            move: def ? action.value : null, def, frame, weapon: weapon.value, time: t,
+            ...doing(action.value, def, frame), weapon: weapon.value, time: t,
             speed, stride: t*cadence(speed)*2*Math.PI, travelX:x, travelZ:z,
             guard:action.value === 'guard', flinch:0, rollYaw:0,
             kneel: action.value === 'kneel' ? THREE.MathUtils.smoothstep(t % 6, 0, 1) * (1 - THREE.MathUtils.smoothstep(t % 6, 4, 5)) : 0,
@@ -336,10 +351,8 @@
             const act = ACTS[model(id)] && clip === 'idle' ? { kind: ACTS[model(id)].kind, k: Number(opts.get('mix') ?? 1) } : undefined;
             if (clip !== 'bind')
               pose(f, {
-                move: def ? clip : null,
-                def,
-                frame,
-                weapon: 'cane',
+                ...doing(clip, def, frame),
+                weapon: armed,
                 speed: 0,
                 stride: 0,
                 guard: false,
@@ -348,7 +361,7 @@
                 time: times?.[k] ?? 1 + frame / 60,
                 act,
               });
-            if (player) worn(f, clip);
+            if (player) worn(f, clip, armed);
             const dist = Number(opts.get('dist') || 4);
             const span = Number(opts.get('span') || (hand ? 0.29 : 2.24));
             const cam = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 100);
