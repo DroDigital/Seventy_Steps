@@ -35,6 +35,7 @@ const SEED = 905;
 
 /** His standings, by the order of his data (data/placePeople/clapham_lee.ts `at`). */
 const [CARRIED, LETTER, KNEES, COATED, FURNACE, WATCHES, STEP] = [0, 1, 2, 3, 4, 5, 6];
+const HANDS = { round: 17, out: 9, rise: 1.7, sink: 2.8 } as const; // seconds: while another carries the case
 const ON_KNEES: readonly number[] = [LETTER, KNEES];
 const EMPTY: readonly number[] = [COATED, FURNACE];
 const GONE: readonly number[] = [WATCHES, STEP];
@@ -174,6 +175,8 @@ export function claphamLee(f: Figure): PersonAct {
   let found = -1; // the standing he is seen in
   let stroke = 0; // seconds of writing
   let settled = true;
+  let kept = 0; // seconds into what his hands do while another carries it: held out, sunk, and out again
+  const filled = { R: 1, L: 1 }; // how far each is out
   let reaches = 0; // -1 to 1: how far his right (-1) or his left hand (1) is out along the case, and the shoulder after it
   const loud = new Follower(3.4, 0.6); // how loud the case is, as it is seen
 
@@ -196,6 +199,11 @@ export function claphamLee(f: Figure): PersonAct {
     const down = ease(sat);
     const withCase = n !== CARRIED && !EMPTY.includes(n) && !GONE.includes(n);
     has = withCase ? Math.min(1, has + dt / 0.9) : 0;
+    kept = n !== CARRIED || (met && seen < dt * 2) ? 0 : kept + dt; // (whoever comes may be bringing it: they are out at once)
+    for (const [h, after] of [['R', 0], ['L', 0.45]] as const) {
+      const out = n !== CARRIED || Math.max(0, kept - after) % HANDS.round < HANDS.out;
+      filled[h] = clamp(filled[h] + (out ? dt / HANDS.rise : -dt / HANDS.sink));
+    }
     if (met && seen < dt * 2) wrong = hash2(SEED, rounds.n, 60) < 0.5 ? 1 : -1;
     creaks += dt;
     const voice = loud.step(caseLevel(m.time), dt);
@@ -354,15 +362,15 @@ export function claphamLee(f: Figure): PersonAct {
         sounds('leather', hand, 0.4);
       }
     } else if (n === CARRIED || (sat < 1 && ON_KNEES.includes(n))) {
-      // Both his hands held out before him, to be filled.
+      // Both his hands held out before him, to be filled. Nothing comes, and they sink; and a while after, with nobody's bidding, they are out again.
       const waits = 0.5 + 0.5 * w(44, 0.5);
       const rise = ease(clamp(1 - sat * 1.6));
       for (const [h, s] of [[R, -1], [L, 1]] as const) {
         const late = s * 0.012 * w(45 + s, 0.45);
-        goes(h, rise, { at: from(s * 0.165, 1.03 + late + b + 0.01 * waits, 0.45), fingers: dir(-s * 0.12, 0.06, 1), thumb: dir(s, 0.16, 0.05), elbow: dir(s * 0.45, -0.95, -0.15) });
+        goes(h, rise * ease(s < 0 ? filled.R : filled.L), { at: from(s * 0.165, 1.03 + late + b + 0.01 * waits, 0.45), fingers: dir(-s * 0.12, 0.06, 1), thumb: dir(s, 0.16, 0.05), elbow: dir(s * 0.45, -0.95, -0.15) });
       }
       const feels = 0.5 * hold(life.time % 6.7, 2.2, 4, 0.5, 0.8);
-      [curlR, curlL] = [mix(curlR, -2.4 + feels, rise), mix(curlL, -2.4 + 0.7 * hold(life.time % 6.7, 2.45, 4.1, 0.5, 0.8), rise)];
+      [curlR, curlL] = [mix(curlR, -2.4 + feels, rise * ease(filled.R)), mix(curlL, -2.4 + 0.7 * hold(life.time % 6.7, 2.45, 4.1, 0.5, 0.8), rise * ease(filled.L))];
     }
 
     if (ON_KNEES.includes(n)) {

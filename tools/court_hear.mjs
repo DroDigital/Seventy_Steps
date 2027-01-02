@@ -108,6 +108,12 @@ try {
     });
     await until('his fall', () => window.game.overworld.slain.has('boss:azathoth'), 60);
     await mark('he sleeps');
+    await until('the card of what he leaves', () => !!document.querySelector('.found'), 30); // (the world is held while it is read, src/ui/findCard.ts: whoever plays puts it away)
+    await mark('the card');
+    await wait(3);
+    await page.keyboard.press('Escape');
+    await until('the card is put away', () => !document.querySelector('.found'), 10);
+    await mark('the card is put away');
     await until('the last couplet', () => window.game.overworld.told.has('sung:5'), 150);
     await mark('its end');
     await pace();

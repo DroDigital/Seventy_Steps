@@ -1,6 +1,6 @@
 # What is not finished on this branch
 
-For whoever goes on with it. **This page goes out before the work is offered for merging.** Last brought up to date: 2 January 2027, 20:45 UTC.
+For whoever goes on with it. **This page goes out before the work is offered for merging.** Last brought up to date: 2 January 2027, 21:50 UTC.
 
 `claude/tall-man-and-new-characters` is a safety copy of work in progress. A small program commits whatever has changed every few seconds and pushes it every three minutes, so a commit there is a moment and not a
 step: at any one of them a file may be half written. The last state of a file is the one to take. `main` was merged into it on the morning of 2 January 2027.
@@ -27,6 +27,7 @@ What was decided from day to day, with the author's words, is at the end of `DEC
   heard once he sleeps (`src/data/courtPiping.ts`, `src/render/courtPiping.ts`). Set off by the commands `claim` and `sing` (`?debug`). Nobody has heard it by ear yet but by measures; the film of it from the running game is still to be made (`tools/claim_film.mjs`).
 - **The growth of the body** at every stage (`src/render/` `growth*`, `limb*`), and limbs that stir of themselves, seldom and weakly (7.3).
 - **Who keeps him company on the good road** (8.3 to 8.5): the kitten, the signs people give, the street that lights its windows, *In their midst* (`src/render/company/`, `src/systems/{company,midst}.ts`). *In their midst* comes by a rest only, until the gifts call it after a fall (`inTheirMidst(g)`); the parcel waits for them too (`leaveParcel`, `takeParcel`).
+  What is heard of them is recorded (`public/audio/sfx/company_*`, cut by `tools/company_sounds.py`): the purr, the pail, the dog, two prayers in their own languages, a hymn to its own tune. Under the singing sky the kitten keeps still as all does, or gets up and goes, and its clatter a little later is what breaks the song off.
 - **Bodies with their own movements:** Lavinia, the thing on the doorstep, Father Iwanicki, Alice. Their way of being made: `tools/people/README.md`.
 - **Zadok's night** (C, the first of the seven) with the rules all seven share (`src/systems/care*.ts`).
 

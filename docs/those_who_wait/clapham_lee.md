@@ -40,7 +40,7 @@ The case does the looking and the body goes with it. An act of its own, about tw
 
 **When somebody comes:** the case turns to them first, then the shoulders, then, late, the face, and the face is wrong by a hand's breadth.
 **Spoken with:** he holds the case out a little, at the height of the belt, toward whoever speaks. The free hand says what a face would.
-**While the investigator has the case:** he stands with both hands held out in front of him, palms up.
+**While the investigator has the case:** he stands with both hands held out in front of him, palms up. After nine seconds they sink, one after the other; and some seconds later, with nobody's bidding, they are out again. When somebody comes they are out at once.
 **After the end:** he sits, on his man's upturned ammunition box.
 - *On his knees:* the case on his lap, both hands on the lid, the fingers finding the dent, the catch, the stitching. If he knows about Hill, a sheet of paper on the lid, and a pencil.
 - *In the furnace:* the hands lie open. When one stops before him, a hand goes up to the cap and finds it at the second try. Later his man's greatcoat is round his shoulders.
