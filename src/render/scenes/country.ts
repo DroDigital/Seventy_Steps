@@ -4,6 +4,8 @@
  * brought down. (render/scenes/kit.ts; data/sceneKits.ts has their sizes.)
  */
 
+import { growBirdTree } from '../../world/birdTree';
+import { lifeShown } from '../models/lifeLoad';
 import type { Rgb } from '../palette';
 import { boards, BONE, build, bx, chain, cy, disc, IRON, k, lathe, lit, lump, mix, OAK, placed, PLANK, ring, rngOf, RUST, sheet, sp, stem, strand, swayed, toneOf, tube, twoSided, VOID, type G, type ShapeFn, type V3 } from './kit';
 
@@ -49,41 +51,19 @@ const bird = (s: number, c: Rgb): G[] => [
   placed(bx(0.09 * s, 0.018 * s, 0.24 * s, 0, 0, 0, k(c, 0.75)), 0, 0.075 * s, -0.19 * s, 0, 0.16), ...[-1, 1].map((e) => placed(sp(0.075 * s, 0, 0, 0, k(c, 0.82), 0.42, 0.6, 2, 5), e * 0.075 * s, 0.1 * s, -0.06 * s)),
 ];
 
-/** A dead tree, and on every bough of it a row of whippoorwills, all looking the way you come (+z). */
+/** A dead tree (world/birdTree.ts), and on every bough of it a row of whippoorwills, all looking the way you come (+z): these still ones only where the living are not drawn (render/models/lifeLoad.ts). */
 const birdTree: ShapeFn = (p) => {
-  const h = p.h;
-  const rng = rngOf(p);
   const bark = toneOf(p, [0.27, 0.24, 0.21], 0.25);
-  const wood: G[] = [];
+  const { limbs, perches } = growBirdTree(p);
+  const wood = limbs.map((l) => stem(l.from, l.to, l.thick, l.thin, l.sides, k(bark, l.shade)));
   const birds: G[] = [];
   const eyes: G[] = [];
-  const perch = (a: V3, b: V3): void => {
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-    for (let t = 0.12; t < 1; t += 0.2 / len + rng() * 0.12) {
-      const s = 0.85 + rng() * 0.4;
-      const tone = 0.7 + rng() * 0.6;
-      const own: V3 = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + 0.03, a[2] + (b[2] - a[2]) * t];
-      const turn = (rng() - 0.5) * 0.5;
-      birds.push(...bird(s, [0.42 * tone, 0.36 * tone, 0.29 * tone]).map((g) => placed(g, ...own, turn)));
-      if (rng() < 0.7) eyes.push(...[-1, 1].map((e) => placed(sp(0.011, e * 0.032 * s, 0.185 * s, 0.165 * s, [1, 0.45, 0.2], 1, 1, 1, 5), ...own, turn))); // (their eyes shine, as a nightjar's do)
-    }
-  };
-  const grow = (from: V3, dir: number, up: number, len: number, r: number, deep: number): void => {
-    const to: V3 = [from[0] + Math.sin(dir) * Math.cos(up) * len, from[1] + Math.sin(up) * len, from[2] + Math.cos(dir) * Math.cos(up) * len];
-    wood.push(stem(from, to, r, r * 0.62, 7, k(bark, 0.85 + rng() * 0.3)));
-    if (deep < 2) perch(from, to);
-    if (deep > 0) for (const s of [-1, 1]) grow(to, dir + s * (0.4 + rng() * 0.45), up * 0.85 + (rng() - 0.4) * 0.7, len * (0.62 + rng() * 0.16), r * 0.6, deep - 1);
-  };
-  let at: V3 = [0, -0.2, 0];
-  let r = p.w * 0.62;
-  for (let i = 0; i < 4; i++) {
-    const to: V3 = [at[0] + (rng() - 0.5) * 0.35, at[1] + h * 0.12, at[2] + (rng() - 0.5) * 0.35];
-    wood.push(stem(at, to, r, r * 0.88, 10, bark));
-    [at, r] = [to, r * 0.88];
+  for (const { at, turn, size: s, tone, shines } of lifeShown('whippoorwill') ? [] : perches) {
+    const own: V3 = [at[0], at[1] + 0.03, at[2]];
+    birds.push(...bird(s, [0.42 * tone, 0.36 * tone, 0.29 * tone]).map((g) => placed(g, ...own, turn)));
+    if (shines) eyes.push(...[-1, 1].map((e) => placed(sp(0.011, e * 0.032 * s, 0.185 * s, 0.165 * s, [1, 0.45, 0.2], 1, 1, 1, 5), ...own, turn))); // (their eyes shine, as a nightjar's do)
   }
-  for (let i = 0; i < 5; i++) grow(at, i * 1.26 + rng() * 0.5, 0.45 + rng() * 0.65, h * 0.22, r * 0.6, 2);
-  for (let i = 0; i < 6; i++) wood.push(stem([0, 0.3, 0], [Math.sin(i * 1.05) * p.w * 2, -0.1, Math.cos(i * 1.05) * p.w * 2], p.w * 0.32, 0.05, 6, bark));
-  return build({ bark: wood, cloth: birds }, [{ mat: 'glow', geo: build({ glow: eyes })[0]!.geo! }], { low: 0.6, reach: 1.4 });
+  return build(birds.length ? { bark: wood, cloth: birds } : { bark: wood }, eyes.length ? [{ mat: 'glow', geo: build({ glow: eyes })[0]!.geo! }] : [], { low: 0.6, reach: 1.4 });
 };
 
 /** Birds on the ground or a rail, `w` of them to either side, close as beads. */

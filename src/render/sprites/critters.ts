@@ -24,7 +24,7 @@ export interface CritterAtlas {
   data: Uint8Array;
   width: number;
   height: number;
-  coats: Record<Exclude<CritterId, 'firefly'>, CritterFrames[]>;
+  coats: Partial<Record<CritterId, CritterFrames[]>>;
 }
 
 /** A dot leaves the layer beneath it visible. Only g, a cat or rat eye, carries shader glint. */
@@ -179,7 +179,7 @@ interface Coat {
   move: Clip;
 }
 
-const PLANS: Record<Exclude<CritterId, 'firefly'>, readonly Coat[]> = {
+const PLANS: Partial<Record<CritterId, readonly Coat[]>> = {
   crow: [{ palette: CROW, rest: [crowPerch, 2], move: [onWing('crow'), 3] }],
   gull: [{ palette: GULL, rest: [gullPerch, 2], move: [onWing('gull'), 3] }],
   whippoorwill: [{ palette: NIGHTJAR, rest: [nightjarPerch, 2], move: [onWing('whippoorwill'), 3] }],
@@ -199,7 +199,7 @@ export function critterAtlas(): CritterAtlas {
       plan(painter(canvas, palette), f);
       return drawn.push({ canvas }) - 1;
     });
-  for (const [id, plans] of Object.entries(PLANS) as [keyof typeof PLANS, (typeof PLANS)[keyof typeof PLANS]][]) {
+  for (const [id, plans] of Object.entries(PLANS) as [CritterId, readonly Coat[]][]) {
     coats[id] = plans.map(({ rest, move, palette }) => ({ rest: draw(rest, palette), move: draw(move, palette) }));
   }
   const rows = Math.ceil(drawn.length / COLUMNS);
