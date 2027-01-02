@@ -25,6 +25,9 @@ import { footMesh } from './glassGround';
 import { createHalos } from './halos';
 import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
+import { coatKinds, steelsAhead } from './oils/coatView';
+import { createHanging } from './oils/hanging';
+import { createSmokeFall } from './oils/smokeFall';
 import { createParticles } from './particles';
 import type { Ask, Drawn, Into } from './programsAhead';
 import { propMaterial } from './propMeshes';
@@ -192,6 +195,10 @@ export function* kindsAhead(): Generator<Ask> {
   loose.add(createHalos(1, 0, true, LOOT_GLINT.sieved).mesh, ...createCorpseLights(1).meshes); // (over what a foe has left, first seen in a fight: its haze, its flame, and that flame to the mist: foeLootViews.ts)
   yield* asksOf(loose);
   yield* ailsAbout();
+  // The oils on a blade: their film, what grows from it and hangs from it, and the blade seen late (render/oils).
+  const oils = new THREE.Scene();
+  oils.add(coatKinds(), createHanging().mesh, createSmokeFall().mesh);
+  yield* asksOf(oils, MIRRORED);
   // The far land and what goes upon the sea, which come from their files as a realm is neared (the moon's map of them is one like the near one's).
   const far = farKinds();
   for (const like of far.seen) yield { like, into: MIRRORED };
@@ -202,7 +209,11 @@ export function* kindsAhead(): Generator<Ask> {
 export function* peopleAhead(): Generator<Ask> {
   for (const model of ['player', 'npc:peaslee', 'gate:miskatonic']) {
     const figure = buildFigure(model);
-    yield* asksOf(figure.root, MIRRORED);
+    const steels = steelsAhead(figure.arms ?? {});
+    for (const ask of asksOf(figure.root, MIRRORED)) {
+      steels.next(); // (and, one between each and the next, the steel of his weapons, for the oils)
+      yield ask;
+    }
     const skin = model === 'player' && ailSkinOf(figure);
     if (skin) yield* ailsAhead([skin]);
   }
