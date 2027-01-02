@@ -179,10 +179,10 @@ export const MOTION: Motion = {
         { bones: /^(core|mid|crown)$/, turn: [-5, 6, 7], beats: 2.5, late: 0.08, from: 0.1 },
         ...CRIES,
       ] },
-      { at: /^pod[LR][01]$/, over: 1.2, does: [ // the sacs it holds up before it: it is thrown back from them with its mouth wide, standing up tall, and then comes down ahead over the cut one
-        ...jolted({ bones: /^base$/, turn: [-20, 6, 0], move: [0, 0.055, -0.045], to: 0.52, hold: 0.4 }, { bones: /^(core|mid)$/, turn: [-8, 0, 0], to: 0.5, hold: 0.4 }, squashed(-0.1, { to: 0.5, hold: 0.4 })),
+      { at: /^pod[LR][01]$/, over: 1.2, does: [ // the sacs it holds up before it: it is thrown up off them the way the blow went, its mouth wide, standing tall, and then comes down over the cut one
+        ...jolted({ bones: /^base$/, turn: [-16, 6, 0], along: true, move: [0, 0.055, -0.045], to: 0.44, hold: 0.3 }, { bones: /^(core|mid)$/, turn: [-6, 0, 0], along: true, to: 0.42, hold: 0.3 }, squashed(-0.1, { to: 0.5, hold: 0.4 })),
         snatched(0), snatched(1),
-        { bones: /^base$/, turn: [19, 7, 0], toward: true, move: [0, 0.03, 0.02], from: 0.42, to: 1, hold: 0.2 },
+        { bones: /^base$/, turn: [24, 7, 0], toward: true, move: [0, 0.03, 0.02], from: 0.28, to: 1, hold: 0.35 },
         nursed({ from: 0.36, to: 0.9 }),
         ...CRIES,
       ] },
@@ -201,8 +201,9 @@ export const MOTION: Motion = {
         { bones: /^base$/, turn: [4, 0, 6], beats: 2, from: 0.3 },
         ...CRIES,
       ] },
-      { at: /^pod[LR]5$/, over: 1.3, does: [ // those behind its top: it is doubled up away from it, its crown to the ground, and shakes it
-        ...jolted({ bones: /^base$/, turn: [-17, 0, 0], toward: true, move: [0, 0.035, 0.03], to: 0.84, hold: 0.5 }, { bones: /^(core|mid|crown)$/, turn: [-12, 0, 0], toward: true, to: 0.84, hold: 0.5 }),
+      { at: /^pod[LR]5$/, over: 1.3, does: [ // those behind its top: it is jerked up, and doubled up in the middle over that, drawn out long, and shakes it
+        ...jolted({ bones: /^base$/, turn: [-12, 0, 0], along: true, move: [0, 0.035, -0.02], to: 0.4, hold: 0.25 }, squashed(-0.13, { to: 0.84, hold: 0.5 })),
+        { bones: /^(core|mid|crown)$/, turn: [18, 0, 0], toward: true, from: 0.16, to: 0.94, hold: 0.45 },
         snatched(5),
         { bones: /^(core|mid|crown)$/, turn: [0, 7, 0], beats: 3.5, from: 0.2, to: 0.9 },
         feelers(9, { hold: 0.35 }),

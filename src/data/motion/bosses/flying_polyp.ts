@@ -142,25 +142,29 @@ export const MOTION: Motion = {
         { bones: /^(base|core|mid)$/, turn: [-5, 10, 8], beats: 2.5, late: 0.07, from: 0.12 },
         { bones: /^siphon$/, turn: [18, 0, 12], beats: 3 },
       ] },
-      { at: /^pod[LR]0$/, over: 1.35, does: [ // the two held up before it: it is thrown back from them, standing up tall, and then comes down ahead over the cut one
-        ...jolted({ bones: /^base$/, turn: [-20, 6, 0], move: [0, 0.07, -0.04], to: 0.52, hold: 0.4 }, { bones: /^(core|mid)$/, turn: [-9, 0, 0], to: 0.5, hold: 0.4 }, squashed(-0.14, { to: 0.5, hold: 0.4 })),
+      { at: /^pod[LR]0$/, over: 1.35, does: [ // the two held up before it: it is thrown up off them the way the blow went, standing tall, and then comes down over the cut one
+        ...jolted({ bones: /^base$/, turn: [-16, 6, 0], along: true, move: [0, 0.07, -0.04], to: 0.44, hold: 0.3 }, { bones: /^(core|mid)$/, turn: [-7, 0, 0], along: true, to: 0.42, hold: 0.3 }, squashed(-0.14, { to: 0.5, hold: 0.4 })),
         snatched(0),
-        { bones: /^base$/, turn: [19, 8, 0], toward: true, move: [0, 0.06, 0.02], from: 0.42, to: 0.96, hold: 0.2 },
+        { bones: /^base$/, turn: [24, 8, 0], toward: true, move: [0, 0.06, 0.02], from: 0.28, to: 0.98, hold: 0.35 },
         { bones: /^siphon$/, turn: [22, 0, 0], beats: 4, from: 0.1, to: 0.9 },
       ] },
-      { at: /^pod[LR]1$/, over: 1.4, does: [ // one that hangs beside it: it slumps down upon that, all out to the side like a full bag, and is hauled up off it by its own wind
-        ...jolted({ bones: /^base$/, turn: [20, 0, 0], toward: true, move: [0, 0.055, 0], to: 0.86, hold: 0.5 }, { bones: /^(core|mid)$/, turn: [13, 0, 0], toward: true, to: 0.84, hold: 0.5 }, squashed(0.2, { to: 0.8, hold: 0.45 })),
+      { at: /^pod[LR]1$/, over: 1.4, does: [ // one that hangs beside it: it is knocked off its toes, slumps down upon that, all out to the side like a full bag, and is hauled up off it by its own wind
+        ...jolted({ bones: /^base$/, turn: [-15, 0, 0], along: true, move: [0, 0.055, -0.03], to: 0.36, hold: 0.25 }),
+        { bones: /^base$/, turn: [20, 0, 0], toward: true, move: [0, 0.055, 0], from: 0.2, to: 0.96, hold: 0.45 },
+        { bones: /^(core|mid)$/, turn: [13, 0, 0], toward: true, from: 0.24, to: 0.94, hold: 0.45 },
+        squashed(0.2, { from: 0.2, to: 0.9, hold: 0.45 }),
         snatched(1),
         { bones: /^mid$/, turn: [0, 0, 7], beats: 2.5, from: 0.25, to: 0.95 },
       ] },
       { at: /^pod[LR]2$/, over: 1.5, does: [ // one of the hindmost: it is sent round by it like a top, up off its toes, its limbs flung out after
-        ...jolted({ bones: /^base$/, turn: [-6, 66, 0], move: [0, 0.075, 0], to: 0.9, hold: 0.35 }, { bones: /^(core|mid)$/, turn: [0, 15, 0], from: 0.03, to: 0.94, hold: 0.35 }),
+        ...jolted({ bones: /^base$/, turn: [-9, 66, 0], along: true, move: [0, 0.075, 0], to: 0.9, hold: 0.35 }, { bones: /^(core|mid)$/, turn: [0, 15, 0], from: 0.03, to: 0.94, hold: 0.35 }),
         { bones: /^pod[LR]\d_\d$/, turn: [0, 11, 6], side: 'pair', from: 0.03, to: 0.8, hold: 0.25, late: 0.03 },
         snatched(2),
         { bones: /^base$/, turn: [5, 0, 5], beats: 2, from: 0.35 },
       ] },
-      { at: /^pod[LR]3$/, over: 1.4, does: [ // one behind its head: it is doubled up ahead, away from it, and shakes that whole side of it
-        ...jolted({ bones: /^base$/, turn: [-17, 0, 0], toward: true, move: [0, 0.055, 0.03], to: 0.84, hold: 0.5 }, { bones: /^(core|mid)$/, turn: [-17, 0, 0], toward: true, to: 0.84, hold: 0.5 }),
+      { at: /^pod[LR]3$/, over: 1.4, does: [ // one behind its head: it is jerked up, and doubled up in the middle over that, drawn out long, and shakes that whole side of it
+        ...jolted({ bones: /^base$/, turn: [-12, 0, 0], along: true, move: [0, 0.055, -0.02], to: 0.4, hold: 0.25 }, squashed(-0.16, { to: 0.84, hold: 0.5 })),
+        { bones: /^(core|mid)$/, turn: [25, 0, 0], toward: true, from: 0.16, to: 0.94, hold: 0.45 },
         snatched(3),
         { bones: /^(core|mid)$/, turn: [0, 9, 0], beats: 4, from: 0.2, to: 0.9 },
       ] },
