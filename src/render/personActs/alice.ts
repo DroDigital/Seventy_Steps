@@ -76,6 +76,8 @@ export function roundOf(c: number): Round {
   };
 }
 
+/** What she does while nothing is done: seconds from one look away to the next, and in which her back sinks and is drawn up. */
+const WAITS = { every: 6.9, back: 21.7 } as const;
 const GRASP = 0.04; // how far below its palm a closed hand has the handle
 const LIES = 0.275; // how far before her the bag stands on her knees, metres of the figure's
 const CARRY = 2.6; // seconds from the hand's going to the bag until it lies on her knees, or stands on the chair
@@ -229,15 +231,25 @@ export function alice(f: Figure): PersonAct {
     const lt = toAndFro(life.time * 0.7, seatLife.seconds);
     const [lh, ll, lc] = [seatLife.life('hips', lt), seatLife.life('lean', lt), seatLife.life('chest', lt)];
 
+    // 2027-01-02: what is between those, for she sat ten and twenty seconds like a picture of herself. Somebody may have come in at the doorway behind her; the chair beside her is
+    // as empty as it was; her own two hands. And her back, which has been straight since the lights went down, sinks by a finger's breadth in a third of a minute, and is drawn up.
+    const turn = Math.floor(life.time / WAITS.every);
+    const into = life.time - turn * WAITS.every - 1.9 * hash2(SEED, turn, 70);
+    const waits = at * (1 - heeds) * hold(into, 0.3, 2.7 + 1.4 * hash2(SEED, turn, 71), 0.75, 0.95);
+    const where = Math.floor(5 * hash2(SEED, turn, 72)); // (one time in five, and every time between: the rostrum)
+    const [door, chairAgain, lapAgain, along] = [1, 2, 3, 4].map((i) => (where === i ? waits : 0)) as [number, number, number, number];
+    const tired = life.time % WAITS.back;
+    const sunk = (1 - heeds) * ramp(tired, 1.5, WAITS.back - 3) * (1 - ramp(tired, WAITS.back - 2.2, WAITS.back - 0.8));
+
     // The hips on the chair; the back straight over them. It is the whole of her that reaches: over to the chair at her left, down to the clasp.
     const toChair = Math.max(holds * (1 - ease(place)), 0.75 * squares);
     const lean = leanWay.step(Math.max(toChair, 0.7 * empty) * (1 + clamp(short * 9, 0, 1.6)), dt); // (as far as an arm asks for)
-    const tall = tallWay.step(1 + 0.7 * situp + 0.5 * chin - 0.5 * looksIn - 0.25 * stopped + (m.n === GONE ? -0.35 : 0), dt);
+    const tall = tallWay.step(1 + 0.7 * situp + 0.5 * chin - 0.5 * looksIn - 0.25 * stopped + (m.n === GONE ? -0.35 : 0) - 0.95 * sunk - 0.3 * lapAgain, dt);
     f.body.position.set(0.3 * lh[0] + 0.035 * lean + 0.03 * other0, SEAT + 0.085 + 0.018 * situp * Math.sin(Math.PI * clamp((t - r.other) / 1.6)) + 0.0015 * breath, 0.02 + 0.3 * lh[2]);
     f.body.rotation.set(0.02 - 0.03 * tall + 0.4 * ll[0], legs.yaw + 0.05 * lean, -0.13 * lean + 0.05 * other0 + 0.4 * ll[2], 'YXZ');
-    const shoulders = twistWay.step(clamp(wrapAngle(near - legs.yaw), -0.5, 0.5) * heeds * ramp(seen, 0.5, 1.3) * (1 - 0.7 * holds) + 0.42 * round * (n % 2 ? -1 : 1) + 0.2 * beside + 0.3 * lean, dt);
+    const shoulders = twistWay.step(clamp(wrapAngle(near - legs.yaw), -0.5, 0.5) * heeds * ramp(seen, 0.5, 1.3) * (1 - 0.7 * holds) + 0.42 * round * (n % 2 ? -1 : 1) + 0.2 * beside + 0.3 * lean - 0.34 * door + 0.16 * chairAgain + 0.14 * along, dt);
     f.torso.rotation.set(
-      0.1 - 0.06 * tall - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.1 * ringing * (1 - 0.8 * stopped) + 0.1 * lean + 0.13 * smooths + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
+      0.1 - 0.06 * tall + 0.045 * sunk - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.1 * ringing * (1 - 0.8 * stopped) + 0.1 * lean + 0.13 * smooths + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
       shoulders + 0.4 * lc[1],
       -0.2 * lean - 0.04 * other0 + 0.5 * lc[2] + 0.012 * w(3, 0.3),
       'YXZ',
@@ -258,6 +270,10 @@ export function alice(f: Figure): PersonAct {
       inFigure(f, f.body, V(x, 0.105 + y, 0.315 + z)).lerp(V(x, BAG.high + 0.015 + y, z).multiplyScalar(1.12 * k).applyQuaternion(stands.turn).add(stands.at), onKneesR);
     const mouth = V(0, BAG.high * 1.12 * k, 0).applyQuaternion(stands.turn).add(stands.at); // of the bag
     const spun = n % 2 ? -1 : 1;
+    sees(0.9 * door, eyes.clone().add(V(Math.sin(legs.yaw - 1.75), 0.02, Math.cos(1.75)).multiplyScalar(3))); // (by her right: at her left there is the chair)
+    sees(0.85 * chairAgain, V(OTHER.x * k, SEAT + 0.12, 0.05));
+    sees(0.9 * lapAgain, mouth);
+    sees(0.8 * along, m.at(4, 2.6 * (hash2(SEED, turn, 73) < 0.5 ? -1 : 1), 1.1)); // the empty rows
     sees(round, eyes.clone().add(V(Math.sin(legs.yaw + 1.5 * spun), 0.03, Math.cos(1.5)).multiplyScalar(3)));
     sees(beside, V(OTHER.x * k, SEAT + 0.1, 0.1));
     sees(0.9 * hold(carried, 0.15, 1.5, 0.4, 0.5) * (moving ? 1 : 0) * (1 - heeds), V(OTHER.x * k, SEAT + 0.15, 0.05).lerp(mouth, ease(place)));
