@@ -154,8 +154,8 @@ describe('what is well done', () => {
     keepGood(g, keptKey('zadok'));
     const [first, last] = bookPage(g)!.lines;
     expect(last).toMatchObject({ ink: 0, was: { ink: 1, struck: false } });
-    expect(last!.note).toBe('Señora Herrero and Walter Gilman had my answers. This\u00a0went\u00a0pale.');
-    expect(first!.note).toBe('Zadok Allen came through. This\u00a0went\u00a0pale.');
+    expect(last!.note, 'five for five: the whole of it (2027-01-02)').toBe('Señora Herrero had my answer. This\u00a0went\u00a0pale.');
+    expect(first!.note).toBe('Walter Gilman had my answer. Zadok Allen came through. This\u00a0went\u00a0pale.');
     pageSeen(g);
     expect(bookPage(g)!.lines.some((l) => l.was)).toBe(false);
     turn(g, 'left_gilman');

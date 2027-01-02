@@ -39,9 +39,7 @@ import { goTo, run } from './worldHelpers';
  * The regions that have places and nobody waiting at one yet. Whoever writes the first of a region's people takes its name out here. While a
  * name stands in this list the last two cases only say what is still missing; once every region has somebody they hold all of it.
  */
-const WAITING: readonly string[] = [
-  'court_centre',
-];
+const WAITING: readonly string[] = [];
 
 const regionOf = (id: string) => REGIONS.find((r) => r.id === id)!;
 

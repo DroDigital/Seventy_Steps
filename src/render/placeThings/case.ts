@@ -19,7 +19,7 @@ import { skin } from './skin';
 
 const GREY: Rgb = [0.52, 0.575, 0.635];
 const BLACK: Rgb = [0.035, 0.03, 0.035];
-const RED: Rgb = [0.66, 0.1, 0.06];
+const RED: Rgb = [0.8, 0.12, 0.07];
 const [W, H, D] = [0.226, 0.302, 0.021]; // a ledger's, metres
 const LID = 0.034;
 

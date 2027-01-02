@@ -77,6 +77,7 @@ const STATES = {
   book_slipped: async (l) => { await l.book('book_loose', 'open', l.slept); await l.wait(2600); }, // a step that let go in the night
   book_none: async (l) => { await l.book('book_none', 'none'); }, // and the journal before there is anything in it
   book_lines: async (l) => { await l.book('book_pale'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); }, // (it opens at its end)
+  book_full: async (l) => { await l.book('book_full'); const old = [...l.panel().querySelectorAll('.entry')].filter((e) => e.textContent.includes(l.t('book.old'))).at(-1); old?.scrollIntoView({ block: 'center' }); await l.wait(500); }, // a full page: the oldest lines have gone pale by themselves
   book_journal: (l) => l.book('book_pale', 'journal'),
   book_sign: (l) => l.book('book_name', 'sign'),
   book_sign_said: async (l) => { await l.book('book_name', 'sign'); await l.click(l.t('book.sayName').toLowerCase(), 700); },

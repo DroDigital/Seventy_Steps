@@ -44,6 +44,8 @@ const SAVES = {
   book_none: { quests: { ...MAIN }, slain: ['keziah_mason'], met: ['peaslee', 'gilman', 'elwood'], told: [CLAIM, HE_SPOKE] },
   // the second name, which still holds
   book_name: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman', 'cold_doctor'].map(deedKey), stepTaken(1), stepTaken(2), keptKey('zadok')] },
+  // a full page, all three steps, one thing done well since: the oldest lines have gone pale by themselves
+  book_full: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman'].map(deedKey), stepTaken(1), ...['cold_doctor', 'quiet_now', 'candle_kept'].map(deedKey), stepTaken(2), ...['amulet_kept', 'instrument', 'chalk_operator', 'chalk_gilman', 'bottled', 'her_mail', 'proofs_returned', 'chalk_elwood'].map(deedKey), stepTaken(3), keptKey('zadok')] },
   // all three steps, by his copy
   book_copy: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman', 'cold_doctor', 'quiet_now', 'candle_kept', 'amulet_kept', 'instrument'].map(deedKey), ...[1, 2, 3].map(stepTaken), turnedKey('at_rest'), HIS_COPY] },
 };

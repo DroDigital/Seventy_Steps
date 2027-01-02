@@ -153,7 +153,7 @@ export const LILLIBRIDGE: PlacePerson = {
 
   topics: [
     { told: turnedKey(DEED), lines: ["[writing fast] Slower. 'Rows of seats.' Yes. [pause] [contentedly] It's a worse story. I like it a good deal better."] },
-    { just: true, told: deedKey(DEED), lines: ["[reading] He has put in a sunset. [pause] There's no SUN here."] },
+    { just: true, told: deedKey(DEED), lines: ["[reading] He has put in a skylark. [pause] There hasn't been a BIRD."] },
     { told: deedKey(DEED), lines: ["[flatly] It's very well written. I'm told that people are asking for it. [pause] I don't know which people."] },
     { just: true, told: STAYS, lines: ["[writing] 'The visitor seemed to be in good spirits.' [pause] [out of the corner of his mouth] Do try."] },
     { told: STAYS, lines: ["[without looking up] Don't mind me. Go on just as if I weren't here. [pause] [dryly] People do."] },
@@ -251,7 +251,7 @@ export const LILLIBRIDGE: PlacePerson = {
   mutters: [
     "[writing] 'Crowds.' No. [pause] 'A crowd.' No. [pause] 'Somebody.'",
     "[under his breath] 'Indescribable.' Well, that's no use to anybody.",
-    '[to himself] Two l\'s in "gibbering"? [pause] One.',
+    '[to himself] "Gibbering." [pause] Is that two b\'s? I could go back and look.',
     "[calling] You there! Have you got a minute? It's for the paper.",
   ],
 

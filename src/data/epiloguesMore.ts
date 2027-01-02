@@ -309,4 +309,12 @@ export const MORE_FATES: Readonly<Record<string, Fate>> = {
       [replyKey('corey', 'is_he_in', 'had_supper'), 'Benijah Corey has gone in, and sat down. He let the kitchen door bang, and nobody at the table said a word about it.'],
     ],
   },
+  lillibridge: {
+    done: 'A reporter was at the Court to the end, with a notebook. He is said to have got all of it, and to have spelt everybody correctly.',
+    undone: "Edwin Lillibridge is still looking for a witness who can do without the word 'large'.",
+    wronged: 'A very full account of the Court has been going from hand to hand. It is beautifully written, and whoever has read it says that there is really nothing to worry about.',
+    by: [
+      [replyKey('lillibridge', 'the_story', 'home'), 'The Providence Telegram had forty pages from its Mr. Lillibridge, thirty-five years late. Father Merluzzo has cut them out, and keeps them with the candles.'],
+    ],
+  },
 };

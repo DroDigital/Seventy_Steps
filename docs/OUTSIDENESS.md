@@ -270,6 +270,8 @@ Written out of the data by `tests/goodTable.ts`, and held to it by a test: when 
 | Benijah Corey | *He says that he is coming.* | 3 | – |
 | Benijah Corey | *He is a grown man. You have been dead for thirty years.* | 3 | – |
 | Benijah Corey | *He is in. He has had his supper.* | 3 | – |
+| Edwin M. Lillibridge | *Take it home. Somebody ought to print it.* | 3 | *Let him read it. He will only correct the spelling.* |
+| Edwin M. Lillibridge | *Stay for the end. I should like a witness.* | 3 | *Let him read it. He will only correct the spelling.* |
 | Both Hands Free | `black_case` set down at `knees` | 5 | `step` |
 | Three and Two | `last_letter` set down at `dan` | 5 | `waite` |
 | Three and Two | `last_letter` set down at `derby` | 5 | `waite` |
