@@ -9635,7 +9635,7 @@ What was composed at a desk was then played in the game, four times from end to 
 - **The four songs after it** begin with two seconds of silence, and their words come up on the screen as they are sung: a machine that writes down speech understood three of the four couplets, and a player should not have to do better. The stars keep time to it while it sings.
 - **The notebook's page is read aloud**, once, at the first rest after that night, over the game's own sound, because it holds what the night is for: *I make it twelve.*
 - **Whom one can ask whether they heard it**: nine people, each with an answer that could be nobody else's. The one to look for is the night operator's. She has had breathing on two lines since that night: one is the ward at St. Mary's where the eleven sleepers breathe together. *The other's the library. That's just the one.* The investigator lay down on a bench in the library. She does not know whom she is telling.
-- **Measured** in the street in Arkham, in software: 1,190 draws and 7.5 million triangles with it against 1,045 and 5.3 million without; 2.1 seconds a picture against 1.9.
+- **Measured** in the running game, in software: 1,190 draws and 7.5 million triangles with it against 1,045 and 5.3 million without; 2.1 seconds a picture against 1.9.
 - **What fell short.** Nobody has heard it yet: its sound was judged by its spectrogram, by its loudness and by a machine that writes down speech, and the fourth couplet was the one that machine did not understand. The voice that sings alone in the last song is a spoken voice laid on notes. How it runs on a real graphics card is not known.
 
 ### 2027-01-02, five steps on the good road
@@ -9643,7 +9643,7 @@ What was composed at a desk was then played in the game, four times from end to 
 The ground of what the author asked for the same day ("both paths should present balanced advantages and disadvantages, maintaining parity between the two options"; `docs/OUTSIDENESS.md` 8):
 
 - **It is counted in people, not in points.** His road is counted in lines on a page; this one in the names of those one stood by. A name counts once everything between oneself and that person is right, also if it was wrong before: whoever comes back loses nothing but time. The first step is to have told one person the truth about that night, and none of the others stands without it.
-- **Nobody can stand on both.** How far up the one road somebody may go depends on how far up the other they are (at his first three stages no higher than five, five and three); a name that is wronged takes its step with it on the spot, and gives it back as quickly.
+- **Nobody can stand on both.** How far up the one road somebody may go depends on how far up the other they are (all five while he has nothing of one or only the first page; three from the second stage, one at the third, none after it); a name that is wronged takes its step with it on the spot, and gives it back as quickly.
 - **Each step is taken at a rest**, one at a time, as his are, and each has a gift and a price of the same size as the one across from it.
 - **Measured**: forty lives of each kind, played through by rule. Both roads' steps fall in the same lands: the Campus, the Campus, Arkham, Dunwich, Providence.
 
@@ -9665,7 +9665,7 @@ The author's words of 28 December: "the current herald/bad ending should only be
 
 ### 2027-01-02, faces by their own lanterns
 
-Whoever waits at a place has a lantern beside them, and it ate their faces: a lamp a step away burnt cloth and skin to one flat colour. Close lamplight falls more softly on everybody now but the investigator. The mist thins between the one who looks and whoever waits, so that a priest by a wall in the rain can be seen from the road at all; and their lantern's glow is broader from far off, which is what one steers by. And a picture in the journal that was taken before somebody's body had been loaded was kept for good (Alice stood there as a figure made of boxes): until the body is there, her place shows the Elder Sign.
+Whoever waits at a place has a lantern beside them, and it ate their faces: a lamp a step away burnt cloth and skin to one flat colour. Close lamplight falls more softly on everybody now but the investigator. The mist thins between the one who looks and whoever waits, so that a priest by a wall in the rain can be seen from the road at all; and their lantern's glow is broader from far off, which is what one steers by. And a picture in the journal that was taken before somebody's body had been loaded was kept for good (Alice stood there as a figure made of boxes): until the body is there, one of the interface's own signs stands in her place, and she comes up in it as soon as she can.
 
 ### 2027-01-02, forty levels for thirty
 

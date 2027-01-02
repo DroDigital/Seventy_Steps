@@ -144,7 +144,7 @@ From the foot up: the horrors' bars; the prompt; the notice; the build-ups; what
 The game is not on phones yet; it runs in a browser, where one may open it. A phone's screen on its side is a picture 693 px wide, one held upright 390, and at 150% interface a 1280 window leaves 853. There the corners ran into each other.
 - **The HUD has a scale of its own** (`--hud`, `hudScaleFor` in `ui/uiScale.ts`): the interface's, but never so large that its layout has less than `UI.hudAcross` (640) across. So on a phone held upright all of it is there, small, inside the letterboxed picture.
 - **Under `UI.hudNarrow` (940) across** the page bears `data-narrow` and the parts are set closer (`NARROW` in `ui/hudCss.ts`): the first steps' card over the prompt's line; the quest tighter, its second entry left to the journal, and out of sight while a notice or the list of what was picked up is on; the companion's instruments under the investigator's. The two vessels are drawn to a shorter scale
-  there, so that thirty levels of Vigour do not run into the compass (`room` in `ui/bodyVessels.ts`).
+  there, so that forty levels of Vigour do not run into the compass (`room` in `ui/bodyVessels.ts`).
 - **The great words** stand between the vitals and the compass where there is room; in a narrow picture under both. What would lie beneath them makes way, and a notice and the list of what was picked up wait until they have gone. They are never wider than the picture, wide or narrow.
 
 ## Sound

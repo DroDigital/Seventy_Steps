@@ -42,7 +42,7 @@ export const COMPANY = {
   unseen: [5, 17] as const, // metres to what has not seen him: as far as a limb points
   hidden: 14, // metres within which it knows of something hidden
   doorway: [2.4, 7] as const, // metres before him a narrow way is that it lies down in
-  window: [4, 15] as const, // ...and a window with somebody behind it
+  window: [4, 20] as const, // ...and a window with somebody behind it
   yard: 20, // ...and a house with a dog
   bare: 5, // ...and a road or a street, or...
   wall: 9, // ...a wall, without one of which it is not seen, and does not come for a walk

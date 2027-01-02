@@ -188,7 +188,8 @@ function finds(g: Game, kind: CompanyKind, me: V3, yaw: number, keeps: Keeps): F
       for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const p of chunkContent(chunkOf(me.x) + i, chunkOf(me.z) + k).props) {
         if (p.kind !== 'house') continue;
         const d = Math.hypot(p.x - me.x, p.z - me.z) - Math.min(p.w, p.d) / 2;
-        if (d < from || d >= far || Math.abs(leftOf(me, yaw, p)) > 100) continue;
+        if (d < from || d >= far || Math.abs(leftOf(me, yaw, p)) > (kind === 'lamp' ? 42 : 100)) continue;
+        if (kind === 'lamp' && (me.x - p.x) * Math.sin(p.yaw) + (me.z - p.z) * Math.cos(p.yaw) < p.d / 2 + 2) continue; // (a window he can see: the front's, before his eyes)
         [best, far] = [{ x: p.x, y: p.y, z: p.z }, d];
       }
       return best && { spot: best };
