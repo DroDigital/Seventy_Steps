@@ -116,6 +116,48 @@ describe('the gauges on the page', () => {
     expect(column.dataset['drawn'], 'the first wound does not show the plain runs for a frame').toBe('1');
   });
 
+  it('the first to come after a quiet spell begins at its beginning, and the moment it takes hold is seen', () => {
+    const { phials, root, row } = page();
+    const frame = (): PhialFrame => stage.drawn.at(-1)!.frames[0] as PhialFrame;
+    root.style.display = '';
+    row.set({ fill: 0.5, left: 0 });
+    for (let t = 0; t < 1000; t += 16) phials.draw(t);
+    root.style.display = 'none';
+    for (let t = 1000; t < 6000; t += 16) phials.draw(t);
+    root.style.display = '';
+    row.set({ fill: 0, left: 1 });
+    row.takes();
+    phials.draw(6000);
+    expect(frame().seen).toBeLessThan(0.05);
+    expect(frame().took).toBeLessThan(0.05);
+    phials.draw(6040);
+    expect(frame().seen).toBeLessThan(0.5);
+  });
+
+  it('a gauge that stood before the canvas could be drawn on fades into it', () => {
+    stage.ready = false;
+    const { phials, root, row, column } = page();
+    root.style.display = '';
+    row.set({ fill: 0.6, left: 0 });
+    for (let t = 0; t < 1000; t += 16) phials.draw(t);
+    stage.ready = true;
+    phials.draw(1000);
+    expect(column.dataset['drawn']).toBe('1');
+    expect((stage.drawn[0]!.frames[0] as PhialFrame).seen).toBeLessThan(0.05);
+  });
+
+  it('says when they stand high enough to reach what he has to do in a small window', () => {
+    const { phials, root, column } = page();
+    const more = Array.from({ length: PHIAL.many }, () => ({ style: { display: 'none' }, getBoundingClientRect: () => box }) as unknown as HTMLElement);
+    for (const r of more) phials.add(r, 'frost').set({ fill: 0.5, left: 0 });
+    root.style.display = '';
+    phials.draw(0);
+    expect(column.dataset['many']).toBe('0');
+    for (const r of more) r.style.display = '';
+    phials.draw(40);
+    expect(column.dataset['many']).toBe('1');
+  });
+
   it('with Reduced motion it is drawn once for each thing that changes', () => {
     still.on = true;
     const { phials, root, row } = page();

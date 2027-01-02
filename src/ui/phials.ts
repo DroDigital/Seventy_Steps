@@ -44,6 +44,12 @@ export function createPhials(column: HTMLElement): Phials {
     if (stage && stage.canvas.style.display !== seen) stage.canvas.style.display = seen;
   };
 
+  /** In a small window the line of what he has to do gives way to a tall stack of them (ui/hudCss.ts NARROW). */
+  const flagMany = (many: boolean): void => {
+    const want = many ? '1' : '0';
+    if (column.dataset['many'] !== want) column.dataset['many'] = want;
+  };
+
   return {
     add(root, matter) {
       const row: Row = { root, matter, motion: createPhialMotion(), long: PHIAL.long };
@@ -57,7 +63,9 @@ export function createPhials(column: HTMLElement): Phials {
         r.motion.gone();
         return false;
       });
+      flagMany(standing.length > PHIAL.many);
       if (!standing.length || !stage?.ready) {
+        drawn = -Infinity; // (the next to come begins at its beginning, however long ago the last went)
         show(!!stage?.ready, false);
         return;
       }

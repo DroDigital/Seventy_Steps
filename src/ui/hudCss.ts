@@ -121,8 +121,9 @@ const AILS = `
 [data-hud] .gauges{display:flex;flex-direction:column;align-items:flex-start}
 [data-hud] .gauge{position:relative;display:flex;align-items:center;gap:0;height:30px;margin-top:5px;opacity:var(--seen,1);transition:opacity .4s ease,height .3s ease,margin .3s ease}
 [data-hud] .gauge[data-goes='1']{opacity:0;height:0;margin-top:0;transition:opacity .24s ease var(--dry,0ms),height .28s ease calc(var(--dry,0ms) + .22s),margin .28s ease calc(var(--dry,0ms) + .22s)}
-[data-hud] .gauge .medal{transition:box-shadow .3s;position:relative;z-index:1;flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 36%,#1e1a24,#07060b 78%);box-shadow:0 0 0 1px rgba(10,7,10,.9),0 0 0 2.2px rgba(150,122,72,.95),0 0 0 3.2px rgba(8,6,8,.85),0 2px 6px rgba(0,0,0,.8)}
-[data-hud] .gauge .sign{transition:color .3s;font-size:20px;line-height:30px;text-align:center;color:var(--dull);text-shadow:0 0 2px #000}
+[data-hud] .gauge .medal{position:relative;z-index:1;flex:none;width:30px;height:30px}
+[data-hud] .gauge .medal::before{content:'';position:absolute;z-index:-1;inset:0;border-radius:50%;transition:box-shadow .3s;background:radial-gradient(circle at 50% 36%,#1e1a24,#07060b 78%);box-shadow:0 0 0 1px rgba(10,7,10,.9),0 0 0 2.2px rgba(150,122,72,.95),0 0 0 3.2px rgba(8,6,8,.85),0 2px 6px rgba(0,0,0,.8)}
+[data-hud] .gauge .sign{transition:color .3s,opacity .35s;font-size:20px;line-height:30px;text-align:center;color:var(--dull);text-shadow:0 0 2px #000}
 [data-hud] .gauge .run{position:relative;height:9px;margin-left:-2px;border-radius:0 2px 2px 0;${TRACK}}
 [data-hud] .gauge .run>*{position:absolute;left:0;top:0;bottom:0;border-radius:0 1.5px 1.5px 0;transition:width .22s ease-out}
 [data-hud] .gauge[data-goes='1'] .run>*{transition:width ${GAUGE_GOES.drains}ms ease-in-out}
@@ -131,10 +132,9 @@ const AILS = `
 [data-hud] .gauge .rest{background:linear-gradient(180deg,var(--lit),var(--tone));box-shadow:0 0 10px var(--tone)}
 [data-hud] .gauge .rest[style*='width: 0']{box-shadow:none}
 [data-hud] .gauge[data-over='1'] .rest{background:var(--dark);box-shadow:none}
-[data-hud] .gauge[data-lit='1'] .medal{background:radial-gradient(circle at 50% 60%,var(--tone),var(--dark) 76%);box-shadow:0 0 0 1px rgba(10,7,10,.9),0 0 0 2.2px var(--lit),0 0 0 3.2px rgba(8,6,8,.85),0 0 12px 2px var(--tone)}
+[data-hud] .gauge[data-lit='1'] .medal::before{background:radial-gradient(circle at 50% 60%,var(--tone),var(--dark) 76%);box-shadow:0 0 0 1px rgba(10,7,10,.9),0 0 0 2.2px var(--lit),0 0 0 3.2px rgba(8,6,8,.85),0 0 12px 2px var(--tone)}
 [data-hud] .gauge[data-lit='1'] .sign{color:#fff6e4}
-[data-hud] .builds[data-drawn='1'] .medal{background:none;box-shadow:none}
-[data-hud] .builds[data-drawn='1'] .run{visibility:hidden}
+[data-hud] .builds[data-drawn='1'] .medal::before,[data-hud] .builds[data-drawn='1'] .run{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
 [data-hud] .builds[data-drawn='1'] .sign{color:var(--etched);text-shadow:0 0 1.5px #000,0 0 3px rgba(0,0,0,.9),0 1px 2px #000}
 [data-hud] .builds[data-drawn='1'] .gauge[data-lit='1'] .sign{color:#fffaf0}
 [data-hud] .builds[data-drawn='1'] .gauge[data-matter='delirium'] .sign{opacity:0}
@@ -327,6 +327,7 @@ const NARROW = `
 [data-narrow] [data-hud] .track .goal{font-size:14px;line-height:18px}
 [data-narrow] [data-hud] .track .way{margin-top:1px;font-size:13px;line-height:17px}
 [data-narrow] [data-hud]:has(.slot[data-on='1'] :is(.said,.heard)) .track{opacity:0!important;transition:opacity .2s}
+[data-narrow] [data-hud]:has(.builds[data-many='1']) .track{opacity:0!important;transition:opacity .2s}
 [data-narrow] [data-hud] .track .other{display:none!important}
 [data-narrow] [data-hud]:has(.loot[data-on='1']) .track{opacity:0!important;transition:opacity .2s}
 [data-narrow] [data-hud] .loot{gap:0;bottom:78px!important}

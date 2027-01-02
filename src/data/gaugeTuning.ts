@@ -20,6 +20,8 @@ export const PHIAL = {
   ends: 9,
   /** Room about them on the canvas, for what burns up, hangs down and grows out of them. */
   margin: 22,
+  /** More of them than this stand so high that in a small window they reach the line of what he has to do. */
+  many: 2,
   /** It is painted so often in the moment one takes hold, and while it only fills or wears off. */
   fps: { lively: 60, calm: 30 },
   /** Canvas pixels to one of the page's, at most. */
