@@ -24,6 +24,7 @@ from wear_sheet import FULL, WIDEST, original, rows
 FINE = 2.0  # texels to a pixel of the game where the body is seen from the nearest: more is never seen
 EDGE = 4  # texels each island of the picture is filled past its edge
 UNEVEN = 1.4  # times as fine as another: so unlike, two charts that touch on the old page are two islands
+INSIDE = 0.3  # of the grain of all: what the old page gave less is never seen
 AT_ONCE = 150000  # texels asked for together
 
 
@@ -105,6 +106,22 @@ def _uneven(at, of, level, pos):
     return np.unique(np.stack([of, step], 1), axis=0, return_inverse=True)[1].reshape(-1)
 
 
+def _askew(at, pos, grain):
+    """The triangles that have less of a page than they are due, `grain` of its side to the metre, one way or both: drawn out on it, or a small one in a chart of
+    larger. And their own true shape, in metres. (What the page was given next to nothing of lies inside the body, and is no better for more.)"""
+    e, f = pos[:, 1] - pos[:, 0], pos[:, 2] - pos[:, 0]
+    long = np.maximum(np.linalg.norm(e, axis=1), 1e-9)
+    along = (e * f).sum(1) / long
+    tall = np.linalg.norm(np.cross(e, f), axis=1) / long
+    none = np.zeros(len(pos))
+    true = np.stack([np.stack([none, none], 1), np.stack([long, none], 1), np.stack([along, tall], 1)], 1)
+    thin = tall < 1e-6
+    step = np.stack([at[:, 1] - at[:, 0], at[:, 2] - at[:, 0]], 2)
+    back = np.linalg.inv(np.stack([true[:, 1], np.where(thin[:, None], [[0.0, 1.0]], true[:, 2])], 2))
+    most, least = (np.linalg.svd(step @ back, compute_uv=False) / grain[:, None]).T
+    return ~thin & (least < 1.0 / UNEVEN) & (most > INSIDE), true
+
+
 def _spread(pos, at):
     """How large each triangle is on the body and on a page."""
     e, f = at[:, 1] - at[:, 0], at[:, 2] - at[:, 0]
@@ -114,7 +131,7 @@ def _spread(pos, at):
 class Anew:
     """The picture of what of a body is laid anew: `texture` its name among the game's, `size` (w, h) once it is `drawn`; `places` each level's corners on it, in
     texels right and down; `per`: its texels to the metre. Each island keeps the shape it had on the old page, at one grain with the others, and lies on its long
-    side; and they lie close."""
+    side; what of it was askew there lies for itself, in its true shape; and they lie close."""
 
     def __init__(self, name, laid, worn, pixel):
         self.laid, self.worn, self.texture = laid, worn, f'{name}_laid'
@@ -127,7 +144,11 @@ class Anew:
         here, there = _spread(pos, old)
         grain = np.sqrt(np.bincount(self.of, there, count) / np.maximum(np.bincount(self.of, here, count), 1e-18))  # how much of the old page's side a metre of each had
         whole = np.sqrt(there.sum() / here.sum())
-        old = old / np.clip(grain, whole / 4.0, whole * 4.0)[self.of, None, None]  # (in metres now, whatever share of that page it was given)
+        grain = np.clip(grain, whole / 4.0, whole * 4.0)[self.of]
+        askew, true = _askew(old, pos, grain)
+        old = np.where(askew[:, None, None], true, old / grain[:, None, None])  # (in metres now, whatever share of that page it was given)
+        self.of = np.unique(np.where(askew, count + np.arange(len(old)), self.of), return_inverse=True)[1].reshape(-1)
+        count = self.of.max() + 1
         low, high = np.full((count, 2), np.inf), np.full((count, 2), -np.inf)
         np.minimum.at(low, self.of, old.min(1))
         np.maximum.at(high, self.of, old.max(1))
@@ -178,7 +199,7 @@ class Anew:
                     getattr(look, v)[off] = getattr(again, v)
             found[here] = look.source >= 0
             for much, pelt in zip(pelts, laid.pelts):
-                much[here] = pelt.much(look, n, per)
+                much[here] = pelt.much(look, q, n, per)
             for k in np.unique(look.source[look.source >= 0]):
                 mine = look.source == k
                 piece = laid.sources[k].sheet
