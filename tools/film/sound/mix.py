@@ -68,7 +68,8 @@ def mixed(folder, made, name, to):
         raise SystemExit(f"{name}: laid out for {d.length} s, and the scene is {TIMES['secs'][name]} long")
     said = TIMES['said'].get(name)
     if said:
-        d.spoken(desk.read(ROOT / 'public' / 'voice' / f"{said['file']}.mp3"), said['at'])
+        voice, (a, b) = desk.read(ROOT / 'public' / 'voice' / f"{said['file']}.mp3"), (int(s * desk.SR) for s in said.get('hush', (0, 0)))
+        d.spoken(np.concatenate([voice[:, :a], voice[:, b:]], 1), said['at'])
     x = d.done()
     raw = np.clip(x.T, -1, 1).astype(np.float32).tobytes()
     out = Path(to) / f'{name}.mp3'

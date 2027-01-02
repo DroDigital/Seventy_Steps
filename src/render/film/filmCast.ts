@@ -17,6 +17,7 @@ import { handless, handsOf, type Hand, type Side } from './filmHands';
 import { rotateHue, type Rgb } from '../palette';
 import { shirted } from './cuffs';
 import { hemmed } from './sleeveEnds';
+import { toned } from './tones';
 import { evened, tweed, type Dye } from './redress';
 import { detailed, filmed, grained } from './fine';
 import { fallsAt, type Falling } from './elbowTrack';
@@ -109,6 +110,7 @@ function investigator(f: Figure, look: Look): { hands: Record<Side, Hand>; cloth
   const skin = f.skin!;
   bare(f);
   asCut(skin);
+  toned(skin, 'player');
   const nets = (['R', 'L'] as const).map((side) => sleeveNet(f, 'player', side, MOUTH)); // (before anything is taken off them)
   if (look.tint) tintFittedPage(skin, look.tint);
   dropBound(f, (name) => name === 'flask', 0.4); // (the loop at his belt that his oil hangs in: there is none in it)

@@ -161,6 +161,8 @@ each needs and the doc that explains it.
 - `python3 -I tools/film/props.py <folder of downloads> [name ...]` (2026-12-26): the things on the films' sets from Poly Haven's glTF models, as `tools/film/props.json` says, into `public/film/props`.
 - `python3 -I tools/film/motion.py <folder of the CMU database in BVH>` (2026-12-26): how people were recorded to stand, listen and sit, into `public/film/motion.bin`.
 - `python3 tools/film/upscale.py <weights.pth> <out folder> <picture> ... [--to 2] [--keep 0.35]` (2026-12-26; needs `torch` and Real-ESRGAN's published weights): makes a picture finer by a trained network.
+- `python3 -I tools/film/tones.py [--sheet <folder>] [<who> ...]` (2027-01-02; needs `numpy`, `scipy`, `pillow`; some ten seconds a person, two minutes the investigator): the colours the films' people had before their pages were brought down to 192 (his to 256), into
+  `public/film/people/<who>.tones.bin`; when a figure's page is made anew, and before `people.py`, which starts from them.
 - `python3 tools/film/people.py <weights.pth> [--keep 0.2] [--sheet <folder>] [<who> ...]` (2026-12-27; the same, and `scipy`): what the pages of the films' people lack for a near lens, into `public/film/people/<who>.jpg`; when a figure's page is made
   anew. `--sheet`: the fine pages themselves, to be looked at.
 - `python3 tools/film/grain.py` (2026-12-26): the second layer of grain a near lens sees on them, `public/film/*.grain.jpg`.

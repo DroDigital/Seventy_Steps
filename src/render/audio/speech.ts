@@ -18,9 +18,12 @@ const FADE = 0.14; // seconds a cut-off voice takes to go
 const ROOM_TAIL = CHAMBER.decay + CHAMBER.predelay + 0.3; // seconds a room's reverb sounds on after the voice
 const HALL = { delay: 0.11, feedback: 0.4, wet: 0.55, tail: 2.5 }; // a full echo: one repeat a tenth of a second behind, fading; its tail in seconds
 
+/** From one second of a recording to another. */
+export type Hush = readonly [from: number, to: number];
+
 export interface Speech {
-  /** Says a line: its recording, if it has one, cutting off whoever is speaking. */
-  say(speaker: string, text: string): void;
+  /** Says a line: its recording, if it has one, cutting off whoever is speaking; without the seconds `hush` of it, if told any: a silence too long for what is seen meanwhile. */
+  say(speaker: string, text: string, hush?: Hush): void;
   /** Has the recordings of these lines ready for when they are said. */
   ahead(speaker: string, texts: readonly string[]): void;
   /** Stops whoever is speaking, quickly but not with a click. */
@@ -40,6 +43,17 @@ export function mannerOf(speaker: string): { rate: number; echo: number; gain: n
 /** `map` with its oldest entries let go until `keep` remain (a Map keeps the order its entries came in). */
 export function trim<K, V>(map: Map<K, V>, keep: number): void {
   while (map.size > keep) map.delete(map.keys().next().value as K);
+}
+
+/** `buf` without the seconds `from` to `to` of it. */
+function without(ctx: BaseAudioContext, buf: AudioBuffer, [from, to]: Hush): AudioBuffer {
+  const [a, b] = [from, to].map((s) => Math.min(buf.length, Math.round(s * buf.sampleRate)));
+  const less = ctx.createBuffer(buf.numberOfChannels, buf.length - (b - a), buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    less.getChannelData(c).set(buf.getChannelData(c).subarray(0, a));
+    less.getChannelData(c).set(buf.getChannelData(c).subarray(b), a);
+  }
+  return less;
 }
 
 interface Voice {
@@ -165,14 +179,15 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
   }
 
   return {
-    say(speaker, text) {
+    say(speaker, text, hush) {
       const id = clipOf(speaker, text);
       stop();
       const wanted = request;
       void known().then(() => {
         if (request !== wanted || !index?.has(id)) return undefined;
-        return load(id).then((buf) => {
-          if (!buf || request !== wanted) return;
+        return load(id).then((whole) => {
+          if (!whole || request !== wanted) return;
+          const buf = hush && e.ctx ? without(e.ctx, whole, hush) : whole;
           if (holding) ready = { speaker, text, buf };
           else play(speaker, text, buf);
         });

@@ -240,7 +240,7 @@ describe('a shot and its lens (data/film.ts)', () => {
     const shipped = demoShip('.', new Set()).files;
     const made = readdirSync('public/film').flatMap((f) => (f.includes('.') ? [f] : readdirSync(`public/film/${f}`).map((of) => `${f}/${of}`)));
     const endings = FILMS.seal.scenes.concat(FILMS.silver_key.scenes, FILMS.herald.scenes).map((s) => `laid/${s.id}.bin`);
-    const strangers = made.filter((f) => f.startsWith('people/') && !shipped.includes(f.replace('.jpg', '.s7m'))); // (whom only an ending shows)
+    const strangers = made.filter((f) => f.startsWith('people/') && !shipped.includes(f.replace(/\.(jpg|tones\.bin)$/, '.s7m'))); // (whom only an ending shows)
     for (const f of made) if (endings.includes(f) || strangers.includes(f)) expect(shipped, f).not.toContain(`film/${f}`);
       else expect(shipped, f).toContain(`film/${f}`);
     for (const of of ['LICENSE-hand', 'LICENSE-materials', 'LICENSE-motion', 'props/LICENSE-props', 'views/LICENSE-views']) expect(shipped).toContain(`film/${of}.txt`);

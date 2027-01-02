@@ -4,6 +4,8 @@ person's page is 512 texels wide, 1024 the investigator's, and a face on it no m
 differs by from the page as a shader reads it, mid grey where it does not: so it lies on whatever their page has become since (a nightshirt, combed hair: src/render/film/redress.ts), and it
 changes no colour that is broader than a finger, for that would make other people of them. The game lays it on in src/render/shaders/playerShade.ts (`FIGURE_FINE`).
 
+The page it starts from is theirs with the colours it had before it was brought down to so few (2027-01-02: tools/film/tones.py, which is run first): of the other the network drew every border anew.
+
     python3 tools/film/people.py <weights.pth> [--keep 0.2] [--sheet <folder>] [who ...]        (needs torch, numpy, scipy, Pillow; a page takes a minute or two)
 
 `--keep`: the share of the page as it was in the fine one; `--sheet`: also the fine page itself, to be looked at.
@@ -38,6 +40,7 @@ def module(name, path):
 
 s7m = module('s7m', os.path.join(ROOT, 'tools/creatures/s7m.py'))
 upscale = module('upscale', os.path.join(HERE, 'upscale.py'))
+tones = module('tones', os.path.join(HERE, 'tones.py'))
 
 
 def page(who):
@@ -45,8 +48,7 @@ def page(who):
     meta, blob = s7m.unpack(open(os.path.join(ROOT, 'public/people', f'{who}.s7m'), 'rb').read())
     b, p = bytes(blob), meta['pages'][0]
     size = p['size']
-    palette = np.frombuffer(b, np.uint8, p['colours'] * 4, p['palette']).reshape(-1, 4)
-    rgb = palette[np.frombuffer(b, np.uint8, size * size, p['texels']).reshape(size, size)[::-1]][..., :3].astype(np.float32) / 255  # (its first row is the page's top; a shader's is its foot)
+    rgb = tones.read(os.path.join(ROOT, 'public/film/people', f'{who}.tones.bin'))  # (its first row is the page's foot, as a shader has it)
     mask = Image.new('L', (size * 2, size * 2))
     pen = ImageDraw.Draw(mask)
     l = meta['lods'][0]

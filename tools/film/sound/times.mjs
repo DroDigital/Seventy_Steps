@@ -25,7 +25,7 @@ try {
   const scenes = [INTRO_FILM, ...Object.values(endingFilms())].flatMap((film) => film.scenes);
   const out = {
     secs: Object.fromEntries(scenes.map((s) => [s.id, Number(lengthOf(s).toFixed(3))])),
-    said: Object.fromEntries(scenes.filter((s) => s.say).map((s) => [s.id, { file: clipOf(NARRATOR, s.say), at: s.voice ?? 0 }])),
+    said: Object.fromEntries(scenes.filter((s) => s.say).map((s) => [s.id, { file: clipOf(NARRATOR, s.say), at: s.voice ?? 0, hush: s.hush }])),
     pen: speeds(penGoes()),
     chalk: speeds(chalkGoes()),
   };

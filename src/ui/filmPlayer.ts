@@ -348,7 +348,7 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
           }
         if (s.say && at >= (s.voice ?? 0) && !done.has(s.say)) {
           done.add(s.say);
-          voice.say(NARRATOR, s.say); // (he reads the English)
+          voice.say(NARRATOR, s.say, s.hush); // (he reads the English)
         }
         const next = scenes[index + 1];
         if (at >= length - (next?.into?.secs ?? 0)) {

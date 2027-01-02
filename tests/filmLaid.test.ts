@@ -11,6 +11,7 @@ import { FILMS } from '../src/data/films';
 import { takesOf } from '../src/render/film/clothTrack';
 import type { Actor } from '../src/render/film/filmCast';
 import { placesNow } from '../src/render/figureBones';
+import { TONED } from '../src/render/film/tones';
 import { bringAll, goer, pageless } from './filmSets';
 
 const SCENES = Object.values(FILMS).flatMap((f) => f.scenes);
@@ -50,7 +51,9 @@ describe('who is in the films', () => {
         t += dur;
       }
     }
-    expect(readdirSync('public/film/people').sort()).toEqual([...seen].map((who) => `${who === 'player' ? 'investigator' : who}.jpg`).sort());
+    const own = [...seen].map((who) => (who === 'player' ? 'investigator' : who));
+    expect(readdirSync('public/film/people').sort()).toEqual(own.flatMap((who) => [`${who}.jpg`, `${who}.tones.bin`]).sort());
+    expect([...TONED].sort()).toEqual(own.sort());
   });
 });
 

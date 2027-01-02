@@ -97,6 +97,7 @@ export interface FilmScene {
   date?: string; // where and when, over the picture's corner
   say?: string; // the narrator's line as he performs it (data/speech.ts), begun `voice` seconds in
   voice?: number;
+  hush?: readonly [from: number, to: number]; // ...without these seconds of his recording: a silence in it that is too long for what is seen
   text?: string; // the words where nobody reads them
   words: readonly FilmWords[];
   shots: readonly FilmShot[];

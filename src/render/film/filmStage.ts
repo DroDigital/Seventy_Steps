@@ -27,6 +27,7 @@ import { momentOf, type FilmSet } from './filmSet';
 import { cleanSlate } from './filmSlate';
 import { bringMoves } from './moves';
 import { bringProps, type PropName } from './propModel';
+import { bringTones } from './tones';
 import { letGo } from './setKit';
 import { forgetBodies } from './bodies';
 
@@ -46,7 +47,7 @@ export interface Ending {
 export function bringFilm(film: Film, makers: SetMakers): Promise<unknown> {
   const ids = setsOf(film);
   return Promise.all([
-    bringHands(), bringMoves(), bringLaid(film.scenes.map((s) => s.id)), // (whoever stands in a set is built with hands, and it with its things)
+    bringHands(), bringMoves(), bringTones(), bringLaid(film.scenes.map((s) => s.id)), // (whoever stands in a set is built with hands, and it with its things)
     bringProps(ids.flatMap((id) => makers[id]?.things ?? [])),
     ids.some((id) => makers[id]?.lantern) ? loadLanternModel() : null,
     loadCreatureModels(ids.flatMap((id) => makers[id]?.bodies ?? [])),

@@ -23,6 +23,7 @@ import { necked } from './nape';
 import { combed, redress } from './redress';
 import { unshaded } from './sleevePage';
 import { stranded } from './strands';
+import { toned } from './tones';
 import { woollen } from './woollen';
 import { coated, marked, onNet, type OnNet } from './wornCoat';
 import { parted, yoked } from './yoke';
@@ -70,6 +71,7 @@ const pageOf = (f: Figure): THREE.IUniform<THREE.Texture> => (f.skin!.mesh.mater
 function cutOf(f: Figure, who: string, look: Look): { body: Body; hands: Record<Side, Hand> } {
   const skin = f.skin!;
   const net = coatNetOf(who, skin.names);
+  toned(skin, who);
   parted(f, armsOut(f), skin.mesh.geometry);
   if (net) marked(skin.mesh.geometry, net);
   if (look.tint) tintFittedPage(skin, look.tint);
