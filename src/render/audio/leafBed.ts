@@ -11,6 +11,7 @@
  */
 
 import { LEAF_SOUND as L } from '../../data/windTuning';
+import { isStand } from '../../data/stands';
 import { chunkContent } from '../../world/chunks';
 import { chunkOf } from '../../world/worldMap';
 import { gustAt } from '../windField';
@@ -41,7 +42,7 @@ export function standAt(x: number, z: number): Stand {
     for (let j = -1; j <= 1; j++) {
       for (const p of chunkContent(cx + i, cz + j).props) {
         const w = p.kind === 'tree' ? 1 : p.kind === 'pine' ? 0.8 : p.kind === 'bush' ? 0.25 : 0;
-        if (!w) continue;
+        if (!w || isStand(p.form)) continue; // (2027-01-02: no leaf on what was sculpted: Pnakotus's calamites are stone, and rustled)
         const d = Math.hypot(p.x - x, p.z - z);
         if (d >= L.reach) continue;
         const k = w * (1 - d / L.reach) ** 2;

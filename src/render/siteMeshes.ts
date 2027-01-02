@@ -38,10 +38,12 @@ import { pillarFormOf, tinted } from './dungeonLook';
 import { pillarPieces } from './pillarForms';
 import type { PillarForm } from '../data/dungeonLooks';
 import { doorSill, floorTop } from './doorSills';
+import { vaultNamed } from '../data/hallVaults';
 import { hillOf } from '../world/moundHill';
 import { surface } from '../world/terrain';
 import { hillCover } from './hillCover';
 import { hillTiles } from './hillMesh';
+import { hillGrowth } from './planting/hillGrowth';
 import { hillWorks } from './hillWorks';
 import { LANTERN_CASTER } from './casterScene';
 import { casting, shadowMesh } from './moonShadow';
@@ -52,7 +54,7 @@ import { BARE_REACH, motifPieces, NICHE, nicheStops, roomShade, wallMotifOf, typ
 import { piercedBox, type Opening } from './wallOpenings';
 import { nicheThing } from './nicheThings';
 import { nichedByTale, nicheStock, nicheThingOf, type NicheStock } from '../data/nicheThings';
-import { createRng } from '../core/rng';
+import { createRng, hash2 } from '../core/rng';
 import { roomKitId } from '../data/kits';
 import { grateGeometry } from './grateShape';
 import type { ArenaPlace, Dungeon } from '../world/placements';
@@ -352,11 +354,32 @@ export function well(x: number, z: number, radius: number, top: number, c: Rgb, 
 /** The water at the foot of a dungeon's well (2026-12-23; it was the black floor alone): a hand over it, for what light falls down the shaft to tremble on. */
 export const wellWater = (x: number, z: number, radius: number, bottom: number): THREE.BufferGeometry => waterDisc(radius - 0.33, x, bottom + WELL_WATER, z, [0.05, 0.075, 0.08], 2);
 
+/**
+ * The bridge in the gulf (2027-01-02; docs/SLUMBER.md): where a house has planks, the stair has slabs of its own stone, as broad as the way, that have come a hand's breadth apart and stay where they were: one sees the
+ * stars through the joints. All their tops lie at the height one walks on.
+ */
+function adriftSlabs(p: BoxPart, c: Rgb): THREE.BufferGeometry[] {
+  const along = p.max.x - p.min.x > p.max.z - p.min.z;
+  const [from, to, side0, side1] = along ? [p.min.x, p.max.x, p.min.z, p.max.z] : [p.min.z, p.max.z, p.min.x, p.max.x];
+  const n = Math.max(3, Math.round((to - from) / 1.35)), step = (to - from) / n;
+  return Array.from({ length: n }, (_, i) => {
+    const own = (k: number): number => hash2(i, k, 733);
+    const [gap0, gap1] = [i ? 0.03 + 0.05 * own(1) : 0, i < n - 1 ? 0.03 + 0.05 * own(2) : 0];
+    const [a, b] = [from + i * step + gap0, from + (i + 1) * step - gap1];
+    const [s0, s1] = [side0 + 0.16 * own(3), side1 - 0.16 * own(4)];
+    const deep = p.max.y - p.min.y + 0.1 + 0.5 * own(5);
+    const [w, d] = along ? [b - a, s1 - s0] : [s1 - s0, b - a];
+    const [x, z] = along ? [(a + b) / 2, (s0 + s1) / 2] : [(s0 + s1) / 2, (a + b) / 2];
+    return box(w, deep, d, x, p.max.y - deep / 2, z, scaleRgb(c, 0.84 + 0.2 * own(6)), 1);
+  });
+}
+
 function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, room: RoomLayout, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
   if (p.look === 'inlay') return [floorInlay(p, c, kit, at, room, ctx.lay)];
   if (p.shape === 'cyl') {
     if (p.look === 'none') return []; // the foot of the hill over it (world/hillParts.ts)
     if (p.look === 'rim') return [...well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo): Built => ({ kind: 'wall', geo })), { kind: 'pool', geo: wellWater(p.x, p.z, p.radius, p.y0) }];
+    if (vaultNamed(room.def)?.form === 'cave') return []; // (a cavern's grew there: render/vaults/cave.ts)
     return pillarPieces(form, p, c).map((q) => ({ ...q, kind: q.kind === 'wall' ? (kit.wall === 'brick' ? 'wall' : 'block') : q.kind === 'trim' ? 'blockTrim' : q.kind })); // (round 108: each dungeon's, or its boss hall's, own form)
   }
   const [w, h, d] = [p.max.x - p.min.x, p.max.y - p.min.y, p.max.z - p.min.z];
@@ -371,6 +394,7 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
       return [{ kind: 'floor', geo }];
     }
     case 'deck':
+      if (room.def.gulf) return adriftSlabs(p, c).map((geo) => ({ kind: 'floor', geo: worldUv(geo, at) })); // (nothing holds it up, and it is the stair's own stone)
       return [{ kind: 'beam', geo: worldUv(box(w, h, d, x, y, z, WOOD, 1), at) }]; // laid on the stone: relief, drawn nearer than what it rests on
     case 'none':
       return [];
@@ -601,6 +625,7 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
       built.push(mesh);
     }
     yield;
+    built.push(...(yield* hillGrowth(d, region.id))); // 2027-01-01: where its realm is planted
     const cover = yield* hillCover(d, region);
     yield* propJob(d.outside, region, (m, l) => void (built.push(...m), lights.push(...l)), cover); // and what grows and lies on it
   }
