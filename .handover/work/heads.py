@@ -1,12 +1,11 @@
-"""python3 heads.py: contact sheets of every dressed head, ahead and a quarter round, new only, with its name: shots/heads_<n>.png"""
-import glob, os
-from PIL import Image, ImageDraw
-S='/tmp/claude-0/s/094454384426/scratchpad'; H=330
-files=sorted(glob.glob(S+'/packs/*_head.png')); per=15; C=5
-for n in range(0,len(files),per):
-    some=files[n:n+per]; im=Image.new('RGB',(C*(H+H//1),-(-len(some)//C)*H))
-    for i,f in enumerate(some):
-        a=Image.open(f).convert('RGB'); y=a.height; row=560
-        c=a.crop((0,row+4,1120,2*row+4)).resize((2*H,H),Image.LANCZOS)
-        ImageDraw.Draw(c).text((4,3),os.path.basename(f)[:-9],fill=(255,255,0)); im.paste(c,(i%C*2*H,i//C*H))
-    im.save(f'{S}/shots/heads_{n//per}.png'); print(n//per,[os.path.basename(f)[:-9] for f in some])
+import subprocess,glob,os
+from PIL import Image
+S='/tmp/claude-0/s/094454384426/scratchpad/'; P='/home/user/Seventy_Steps/public/people/'
+ids=[os.path.basename(f)[:-4] for f in sorted(glob.glob(P+'*.s7m')) if 'investigator' not in f]
+for k in range(0,len(ids),5):
+    subprocess.run(['python3','-I',S+'work/see.py',S+f'shots/heads{k//5}.png','--views','ql,front,q','--box=-0.11,0.11,0.82,1.0','--h','330']+[P+i+'.s7m' for i in ids[k:k+5]],check=True,stdout=subprocess.DEVNULL)
+ims=[Image.open(S+f'shots/heads{k}.png') for k in range((len(ids)+4)//5)]
+print([i.size for i in ims])
+O=Image.new('RGB',(sum(i.width for i in ims)+20,max(i.height for i in ims))); x=0
+for i in ims: O.paste(i,(x,0)); x+=i.width+10
+O.save(S+'shots/heads.png'); print(O.size,ids)
