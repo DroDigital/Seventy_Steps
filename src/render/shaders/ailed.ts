@@ -36,10 +36,11 @@ vec3 ailWounds(vec3 q, vec3 face, float a) {
     vec3 r = vec3(ailCell(c + 31.0), ailCell(c + 57.0), ailCell(c + 83.0));
     vec3 d = p - c - 0.3 - 0.4 * r;
     float side = dot(d.xz, across), near = 1.0 - smoothstep(0.34, 0.52, abs(dot(d.xz, along)));
+    if (near < 0.05) continue;
     float cut = length(vec2(side * 0.8 + d.y * (r.x - 0.5), d.y * (1.1 + r.y))) + 0.10 * ragged; // (longer one way than the other, as a claw leaves it)
     float wide = (0.13 + 0.10 * r.z) * open * near;
-    torn.x = max(torn.x, smoothstep(wide * 1.5 + 0.005, wide * 0.8, cut));
-    torn.y = max(torn.y, smoothstep(wide * 0.75 + 0.002, wide * 0.42, cut));
+    torn.x = max(torn.x, 1.0 - smoothstep(wide * 0.8, wide * 1.5 + 0.005, cut));
+    torn.y = max(torn.y, 1.0 - smoothstep(wide * 0.42, wide * 0.75 + 0.002, cut));
     float far = (0.55 + 1.15 * r.x) * open * open * sheer; // how far down it has come by now
     float down = -d.y / max(far, 0.01);
     if (down < 0.0 || down > 1.0) continue;
@@ -48,8 +49,8 @@ vec3 ailWounds(vec3 q, vec3 face, float a) {
       if (goes > 1.0) continue;
       float off = side + (first - 0.55) * wide * 0.9 + wander * 0.34 * min(1.0, -d.y * 2.0);
       float thick = (0.040 + 0.020 * r.y) * near * (1.0 - 0.55 * goes) + 0.018 * near * smoothstep(0.86, 0.96, goes); // (a drop hangs at its end)
-      float here = smoothstep(thick, thick * 0.55, abs(off));
-      torn.x = max(torn.x, smoothstep(thick * 2.2, thick, abs(off)) * 0.6 * (1.0 - goes));
+      float here = 1.0 - smoothstep(thick * 0.55, thick, abs(off));
+      torn.x = max(torn.x, (1.0 - smoothstep(thick, thick * 2.2, abs(off))) * 0.6 * (1.0 - goes));
       torn.y = max(torn.y, here);
       float bead = fract(-d.y * 1.3 - uTime * (0.16 + 0.1 * r.z) + r.x);
       torn.z = max(torn.z, here * smoothstep(0.90, 0.95, bead) * (1.0 - smoothstep(0.97, 1.0, bead)));
