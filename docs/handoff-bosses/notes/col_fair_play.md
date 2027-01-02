@@ -41,3 +41,7 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - waits 36>12 tried in tree: live rollin no better (hastur 119, ghat 179). Roll-counts cure: static pockets 420>28-76, live no clear gain (95,83,71).
 - co-op with the companion STRIKING (STRIKE=1 coop.ts, cs.*.jsonl): horror stays on the host 100%, both trees; rhan_tegoth 0 blows in 30 s (before 15), never gets past: two players can freeze it while the host shoots. hound idle 358 f. yig/dunwich/nug/shoggoth go 0.1 m (before 26-40).
 - rip DONE both -> analyse rip.*.jsonl
+- rip DONE: ripostes after a stance break 1678 > 1668 of 1728 (54 bosses x 32 places); only martins_beach_horror loses (32 > 24, behind it). Checking with a bot that goes for the nearest flesh.
+- CO-OP CURE shown: in gatherAll 'stops', stopped() only where brain.target === who: rhan 0>14 blows, yig host 0>11, dunwich .1>19 m.
+- martins_beach riposte TRACED (rip3tr.ts ROW=8,24): not held off: its body folds away from him in `parried` (gap 1.0>3.4) and he starts at its skin 4-6 m from its middle: walking he is too late in 64 frames (8 of 32; yeb 3 of 32). Minor.
+- dead DONE (dead.ss_e1.*): a dying horror: nobody trapped (walk 4 m: median 57, max 145; roll max 71). A stander under the fall is carried: polyp#boss 8.6 m (max .72 a frame), other_gods 6, cthulhu 4.5, wilbur 4.4; lies inside the corpse: shub 2.78 m deep 370 f, cthulhu 1.73, dagon 1.22, ghat .85.
