@@ -91,6 +91,16 @@ export const HOLD = {
   steady: 0.14, // metres he hangs off the ground at the least where he is borne
 } as const;
 
+/**
+ * How seldom anyone reaches to take hold of him (2027-01-02, asked: "make sure the grabs don't happen frequently ... especially in larger groups when every enemy does their grab once after another";
+ * systems/grabTurns.ts): seconds, drawn between the two, in which nobody does, after one that was tried and after one that held him, by an ordinary enemy or a horror.
+ */
+export const GRASP = {
+  tried: { foe: [24, 38], horror: [18, 28] },
+  held: { foe: [50, 75], horror: [34, 50] },
+  crowd: { each: 0.35, most: 2.2 }, // longer by this share for each one more that is at him, up to so many times as long
+} as const;
+
 const PALMS = ['palmL', 'palmR'] as const;
 const CLAWS = ['clawL', 'clawR'] as const;
 

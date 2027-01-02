@@ -35,12 +35,14 @@ export const keepsOff = (def: BrainDef): boolean =>
 export interface OwnTurn {
   last?: string; // the blow it struck last
   only: boolean; // it waits its turn out of reach of its prey: nothing but a blow from afar
+  spared?: boolean; // it may not take hold of its prey now (grabTurns.ts; `def` comes without its grabs)
   shoot: () => boolean; // whether a blow from afar may begin now (asked only if one fits the distance)
 }
 
 /** The blow a standard enemy with blows of its own strikes from `d` metres; null when none may be struck now. */
 export function chooseOwn(def: BrainDef, d: number, rng: Rng, mobile: boolean, turn: OwnTurn): string | null {
-  const reach = def.attacks.filter((a) => fits(a, d, mobile));
+  const fitting = def.attacks.filter((a) => fits(a, d, mobile));
+  const reach = fitting.length || !turn.spared ? fitting : def.attacks.filter((a) => d <= a.range[1]); // (2027-01-02: where its hands had nothing but the grab, it strikes from here what it likes from farther)
   const may = reach.some((a) => isAfar(a.move)) && turn.shoot();
   const fit = reach.filter((a) => (isAfar(a.move) ? may : !turn.only));
   const fresh = fit.filter((a) => a.move !== turn.last);

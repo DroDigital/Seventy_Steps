@@ -19,6 +19,7 @@ import { startMove } from './actions';
 import { statureOf } from './afflictions';
 import { strike, type Blow } from './combat';
 import { hoverOf, isAbsent, type Actor, type Game, type Hold, type Pilot, type Transform } from './components';
+import { hadHold } from './grabTurns';
 import { createBuffer } from './inputBuffer';
 import { dismissMount } from './mounts';
 import { pilotOf } from './seats';
@@ -84,6 +85,7 @@ export function letGo(g: Game, p: Pilot, how: HoldOut): void {
   const { actor, brain, transform } = g.ecs.c;
   const [aa, ta] = [actor.get(h.by), actor.get(p.id)!];
   p.held = null;
+  hadHold(g, p, h.by);
   if (aa) aa.worry = undefined; // (its blow runs on to its end from where it is)
   if (ta.move !== 'held') return; // struck dead in it, or already set down elsewhere
   const lifted = h.pose.lift > 0.25;
