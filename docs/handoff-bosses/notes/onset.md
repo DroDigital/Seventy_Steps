@@ -20,3 +20,4 @@
 - coats: blow on sheet over a leg strikes the leg (legUnder, JOLT.through), committed. Next: real bossOnset test, run suites v3, docs, cost, table, final films.
 - tests/bossOnset.test.ts done (115 pass; 57 of 115 fail on old tree). Full suites running: onset/h1.txt, h2.txt
 - films r1,r1b,r2,r3,r4(player),r5(heavy) in film/round2/onset; docs committed. Waiting for h1/h2 suites; then cost, final table (n13), report.
+- bossTogether (Other Gods' thigh) mended: LAMED.starts .6, bends over sqrt(root); committed. h2 all passed; h1 1 fail mended. Next: cost, n13 table, rerun both halves, report.

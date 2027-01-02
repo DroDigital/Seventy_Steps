@@ -19,3 +19,5 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - item 2 plan: livingBodies.ts reads Hit itself (createBlowReader), resolves in goOn() before the pose against b.now.mats: player.wound + knockLoose; modelViews gives `met` only when !live. Extract met/facing of modelGore.ts to a shared file.
 - item 2 WRITTEN (livingBodies.ts, modelMeets.ts new, modelGore/modelViews): to verify with truth_code/run2.mjs fps.ts 900 all rhan_tegoth cthulhu dagon yig
 - item 2 verified: rhan, yig, cthulhu identical at 30/60/144 with wounds; second leak: SOLID.sees 8>45, outsider START=40/70 identical. Test to write.
+- shudder cured (hold(): SOLID.gains .02): jitlive2 whisperer 123>4 frames, outsider 34>6, hastur 47>8.
+- sweep: solid.ts goesBy() (part faster than SOLID.sweeps .12 m/f at him puts him aside out of its path, not before it); solidPose keepParts/partsBefore. Baseline copy = col/mend/built (HEAD). soak2 FR=3600: built cthulhu burst 4.33 jerks 154 deep 323 deep6 132 most 2.73. mend/so*.jsonl

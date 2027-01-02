@@ -359,7 +359,7 @@ index 08d8d5de9..8204b05da 100644
      const e = Math.exp(-w * dt);
      const off = h.on - want;
 diff --git a/src/render/models/life/hurt.ts b/src/render/models/life/hurt.ts
-index c0392a2b7..1e1821459 100644
+index c0392a2b7..90f234c57 100644
 --- a/src/render/models/life/hurt.ts
 +++ b/src/render/models/life/hurt.ts
 @@ -9,24 +9,26 @@
@@ -526,7 +526,7 @@ index c0392a2b7..1e1821459 100644
 -  if (!feet || !free || felt < 0.05) return;
 -  const low = w.at[1] < p[k + 1];
 -  if (low || w.heavy) feet.snatch(limb, LAMED.over * root, LAMED.lift * leg.length * Math.min(1.4, felt) * (low ? 1 : LAMED.high));
-+  jolt(h.bends, limb, Math.sign(aside || 1) * far, 0, 0, JOLT.over, stays);
++  jolt(h.bends, limb, Math.sign(aside || 1) * far, 0, 0, JOLT.over * Math.sqrt(root), stays); // (a leg that bears a giant is a weight of its own)
 +  const sinks = Math.min(goes, JOLT.seen * model.height) / root; // (the hips of a giant do not jump)
 +  jolt(h.sunk, 0, w.way[0] * sinks * JOLT.aside, -sinks * JOLT.sags, w.way[2] * sinks * JOLT.aside, JOLT.over * JOLT.falls * Math.sqrt(root), stays);
 +  if (!feet || !free) return;
