@@ -74,6 +74,12 @@ Snow snowAt(vec2 p, float span, vec4 wide, vec3 key, float firm) {
       t = textureLod(uSnowMap, vec3((q.yx * vec2(-1.0, 1.0) * 0.17 + q * 0.985 + 1.7) / ${f(D.fine * (F.size / D.tile))}, 2.0), 0.0); // (turned a little from the other, so the two never fall in step)
       r += (t.rg * 255.0 - 128.0) / 127.0 * ${f(D.slope * D.share)} * fine;
       s.stands += (t.a * 255.0 - 128.0) / 127.0 * ${f(D.share)} * fine * smoothed;
+      float crust = fine * (1.0 - smoothstep(${f(D.crust.fades[0])}, ${f(D.crust.fades[1])}, span)); // (2027-01-01: and at one's feet the crust the wind has left on it, which had been smooth as plaster)
+      if (crust > 0.0) {
+        t = textureLod(uSnowMap, vec3((q.yx * vec2(1.0, -1.0) * 0.42 + q * 0.91 + 0.6) / ${f(D.crust.metres * (F.size / D.tile))}, 2.0), 0.0);
+        r += (t.rg * 255.0 - 128.0) / 127.0 * ${f(D.slope * D.crust.share)} * crust;
+        s.stands += (t.a * 255.0 - 128.0) / 127.0 * ${f(D.crust.share)} * crust * smoothed;
+      }
     }
     r *= broad * smoothed;
     s.rise = vec2(r.x * wind.x - r.y * wind.y, r.x * wind.y + r.y * wind.x);
@@ -163,6 +169,7 @@ export const SNOW_APPLY_GLSL = /* glsl */ `
     float shade = clamp(max((1.0 - s.lit) * 0.9, 0.75 * sqrt(hole)) - 0.35 * min(s.stands, 0.0), 0.0, 1.0);
     vec3 look = mix(mix(vec3(1.0), ${v3(L.packed)}, s.firm * (1.0 - 0.7 * s.loose)), ${v3(L.trail.tint)}, snowFirm) * mix(vec3(1.0), ${v3(L.blue)}, shade) * (1.0 + 0.09 * clamp(s.stands, -1.0, 1.0)) * mix(vec3(1.0), ${v3(L.glaze.tint)}, snowIce);
     float blown = snowBlown(vWorld.xz, clamp((uWind - 1.0) * 0.5, 0.0, 1.0)) * (1.0 - hole);
+    look *= 1.0 + ${f(L.grain.tone)} * (hash12(floor(vWorld.xz / ${f(L.grain.cell)})) - 0.5) * (1.0 - smoothstep(${f(L.grain.fades[0])}, ${f(L.grain.fades[1])}, span)); // (its grains)
     tex = mix(tex, mix(tex * look, vec3(${f(0.6)}, ${f(0.65)}, ${f(0.73)}), blown), snow);
     snowSpark = snow * (1.0 - smoothstep(${f(L.glint.fades[0])}, ${f(L.glint.fades[1])}, distance(cameraPosition, vWorld))) * (1.0 - 0.8 * s.firm) * (1.0 - blown);
   }
@@ -176,6 +183,8 @@ export const SNOW_GLINT_GLSL = /* glsl */ `
     float white = max(max(col.r, col.g), max(col.b, 1e-4));
     float held = white > ${f(L.white.from)} ? ${f(L.white.from)} + ${f(L.white.room)} * (1.0 - exp((${f(L.white.from)} - white) / ${f(L.white.room)})) : white;
     col = mix(col, mix(col * held / white, vec3(held), 0.75 * (1.0 - held / white)), snow); // (and paler, not yellower)
+    float warm = clamp((col.r - col.b) / max(col.r, 1e-3), 0.0, 1.0); // (2027-01-01: by a flame too it is snow, and no dune: what goes in comes out again from deep in it, and whiter)
+    col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))) * ${v3(L.byFlame.tint)}, snow * min(warm * ${f(L.byFlame.gain)}, ${f(L.byFlame.most)}));
   }
   if (snowSpark > 0.01) {
     vec3 spark = uLightColor * moonVis * moonDisc() * snowGlint(vWorld.xz, span, uLightDir, toEye) * 2.0;
