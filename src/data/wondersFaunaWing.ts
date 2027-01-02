@@ -6,7 +6,7 @@
 
 /**
  * The pigeons of Providence. "The Haunter of the Dark", of the black church on Federal Hill as Blake saw it from his window: "a vague, singular aura of desolation hovered over the
- * place, so that even the pigeons and swallows shunned its smoky eaves. Around other towers and belfries his glass would reveal great flocks of birds, but they never rested here." So they are
+ * place, so that even the pigeons and swallows shunned its smoky eaves. Around other towers and belfries his glass would reveal great flocks of birds, but here they never rested." So they are
  * about every tower but one; and a flock whose way goes over that one parts round it.
  */
 export const PIGEONS = {
@@ -68,7 +68,8 @@ export const PIGEONS = {
  */
 export const MAGAH = {
   region: 'dreamlands',
-  size: 1.3, // times its model's: a body as long as a forearm, and a tail of more than a metre
+  size: 1.55, // times its model's: a body as long as a forearm and a hand, and a tail of a metre and a half
+  night: [2.5, 2.1] as readonly [number, number], // how many times over it takes the night's sky and its moon: it is to be seen from one grove to the next, and no lantern reaches there
   spread: 0.06,
   tone: 0.12, // the share of its realm's colour it takes: less than another, for it is what it is for
   every: 50, // metres to a side of the squares a grove of them is looked for in, in `share` of which there is one
@@ -100,23 +101,25 @@ export const MAGAH = {
   tail: {
     long: [1.14, 1.0, 1.0, 0.74, 0.74], // metres
     fan: [0, 0.055, -0.055, 0.15, -0.15], // radians each stands out from the way the tail points
-    wide: 0.036, // metres from its shaft to its edge, where it is a feather...
-    eye: 0.062, // ...and at the disc it ends in
+    wide: 0.045, // metres from its shaft to its edge, where it is a feather...
+    eye: 0.076, // ...and at the disc it ends in
     joints: 13,
     weight: 2.3, // m/s² it falls at
     air: 2.1, // how hard the air holds it: a feather goes where the one before it was
     stiff: 15, // how hard its root keeps to the way the tail points
     runs: 0.85, // of its colours, how many go by to each metre it is carried...
-    idle: 0.16, // ...and each second as it sits
+    idle: 0.28, // ...and each second as it sits
     turns: 1.5, // and how many it goes through as it is turned to the eye and away
-    sheen: 0.26, // the light it gives back whatever falls on it, as a beetle's shell does
+    sheen: 0.44, // the light it gives back whatever falls on it, as a beetle's shell does...
+    flash: 0.75, // ...and how much more where a flash of it runs down the feather, once in every so many colours that go by
+    flashes: 3.2,
   },
   /** The seven, display sRGB, in their order. None is the hue of an anomaly. */
   seven: [[0.155, 0.19, 0.56], [0.19, 0.44, 0.8], [0.2, 0.66, 0.73], [0.64, 0.74, 0.27], [0.94, 0.74, 0.24], [0.93, 0.5, 0.18], [0.85, 0.265, 0.205]] as readonly (readonly [number, number, number])[],
 } as const;
 
 /**
- * The mourning-cloaks of the blasted heath. "The Colour Out of Space": "and the great, overgrown mourning-cloak butterflies behaved strangely in connexion with these saxifrages." They sit on the sick growth
+ * The mourning-cloaks of the blasted heath. "The Colour Out of Space": "the way the great, overgrown mourning-cloak butterflies behaved in connexion with these saxifrages." They sit on the sick growth
  * round the well, all with their heads to it, and open and shut their wings together, as if one thing breathed them; whoever comes among them sends all of them up at one stroke.
  */
 export const CLOAKS = {
@@ -157,8 +160,9 @@ export const WHITES = {
   of: [36, 66] as readonly [number, number],
   apart: 0.12,
   heart: 0.06, // how much of a blossom's heart a point must have
-  size: 0.115,
+  size: 0.145,
   spread: 0.22,
+  pale: 0.13, // the share of its own white it gives back in the dark, as chalk does: or it is one more flower among the flowers it sleeps on
   near: 34,
   rises: 9,
   shy: 1.9, // metres from one of them he may come before it goes up...

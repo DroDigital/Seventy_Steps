@@ -34,13 +34,13 @@ EYE = (0.0196, 0.2800, 0.1135)
 EYE_R = 0.0052
 
 EASE = (58.0, 74.0, 81.0)  # how steeply each piece of its neck rises: as it stands at ease,
-DRAWN = (-40.0, 84.0, 142.0)  # drawn into its feathers,
+DRAWN, SHORT = (46.0, 78.0, 84.0), 0.46  # drawn into its feathers, so that no neck is seen,
 TALL = (78.0, 88.0, 92.0)
 PECK = (-58.0, -76.0, -64.0)
 PUFFED = (34.0, 88.0, 112.0)  # and arched, as he bows
 
 BLUE, SLATE, PALE, DARK = (0.470, 0.500, 0.555), (0.275, 0.305, 0.365), (0.615, 0.635, 0.665), (0.135, 0.140, 0.160)
-FEET, HORN, CERE = (0.620, 0.255, 0.235), (0.215, 0.205, 0.215), (0.800, 0.785, 0.760)
+FEET, HORN, CERE = (0.560, 0.265, 0.245), (0.215, 0.205, 0.215), (0.800, 0.785, 0.760)
 
 
 def v(*p):
@@ -201,9 +201,9 @@ def _breath(s, f, n, count, far=1.0):
 
 def _roosts(f, n):
     """A ball of feathers on a ledge: its head drawn in, its feet under its breast, its tail hanging."""
-    s = Pose(DRAWN)
+    s = Pose(DRAWN, SHORT)
     s.add('body', (-6.0, 0, 0)).add('chest', (2.0, 0, 0)).add('at', (0, -0.060, 0.002)).add('breast', (0, 0.010, 0.012)).add('tail1', (-7.0, 0, 0)).add('wings', (1.5, -2.0, 6.0)).add('mantle', (0, 0.020, 0.022))
-    s.add('reach', (0, 0.004, -0.014))
+    s.add('reach', (0, 0.004, -0.008))
     _breath(s, f, n, round(n / 84))
     return s
 
@@ -327,7 +327,7 @@ def spring(f):
     down, push = float(ramp(0, 5, f) * ramp(9, 5.5, f)), float(np.clip((f - 5.0) / 6.0, 0, 1)) ** 1.5
     opens, trails = float(ramp(2, 10, f)), float(ramp(5, 11, f))
     s.add('mantle', (0, -0.020, -0.022), float(ramp(0, 6, f)))
-    s.necks(EASE, float(ramp(0, 6, f))).to('look', (0, -6.0, 0), float(ramp(0, 5, f)))
+    s.necks(EASE, float(ramp(0, 6, f))).to('look', (0, -6.0, 0), float(ramp(0, 5, f))).add('reach', (0, 0.052, 0.046), push)
     s.add('at', (0, 0.040, 0), float(ramp(0, 5, f))).add('at', (0, -0.020, 0), down).add('at', (0, 0.088, 0.050), push).add('body', (12.0, 0, 0), down).add('body', (-8.0, 0, 0), push)
     s.add('wings', (6.0, -18.0, 46.0), opens).add('quills', (4.0, -16.0, 14.0), trails).add('tail1', (-12.0, 0, 0), push)
     return s

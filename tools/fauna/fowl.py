@@ -25,14 +25,18 @@ ALONG = lambda e: np.stack([np.zeros_like(e), np.sin(np.radians(e)), np.cos(np.r
 
 
 class Pose(Stance):
-    """A bird at one moment; `bend`: how steeply each piece of its neck rises, from the breast up."""
+    """
+    A bird at one moment; `bend`: how steeply each piece of its neck rises, from the breast up; `short`: how much of its length it shows (the rest is gone into the
+    feathers of its shoulders, where a hunched bird has all of it: no fold is seen, only a thick throat).
+    """
 
-    def __init__(self, bend):
+    def __init__(self, bend, short=1.0):
         super().__init__()
-        self.bend = np.array(bend, float)
+        self.bend, self.short = np.array(bend, float), short
 
-    def necks(self, bend, share):
+    def necks(self, bend, share, short=1.0):
         self.bend = self.bend * (1 - share) + np.asarray(bend, float) * share
+        self.short = self.short * (1 - share) + short * share
         return self
 
 
@@ -107,14 +111,14 @@ class Fowl:
         return out
 
     def _neck(self, s, trunk, moved, out, off):
-        bend = s.bend.copy()
+        bend, lengths = s.bend.copy(), self.lengths * s.short
         want = -self.still * moved[1:] + s['reach'][1:]
         for _ in range(4):  # (each piece gives a little, and the head is where it should be)
             e = np.radians(bend)
-            now = np.array([(self.lengths * np.sin(e)).sum(), (self.lengths * np.cos(e)).sum()])
+            now = np.array([(lengths * np.sin(e)).sum(), (lengths * np.cos(e)).sum()])
             if _ == 0:
                 goal = now + want
-            J = np.stack([self.lengths * np.cos(e), -self.lengths * np.sin(e)])
+            J = np.stack([lengths * np.cos(e), -lengths * np.sin(e)])
             bend += np.degrees(J.T @ np.linalg.solve(J @ J.T + 2e-4 * np.eye(2), goal - now))
         yaw, pitch, tilt = s['look']
         over = trunk
@@ -125,7 +129,7 @@ class Fowl:
         aside = -self.still * moved[0] + s['reach'][0]  # (and what goes sidelong is taken up by the joints themselves)
         for i, n in enumerate(self.neck[1:] + ('head',)):
             by = euler(self.rests[i] - bend[i], yaw * self.turns[i], 0.0)
-            off[n] = qrot(qinv(by), np.array([aside / len(self.neck), 0.0, 0.0]))
+            off[n] = qrot(qinv(by), np.array([aside / len(self.neck), 0.0, 0.0])) + (s.short - 1.0) * (self.at(n) - self.at(self.neck[i]))
         out['head'] = qmul(qinv(over), qmul(euler(pitch, yaw, tilt), euler(*s['nod'])))
 
     def _leg(self, s, side, m, hips, out, off):

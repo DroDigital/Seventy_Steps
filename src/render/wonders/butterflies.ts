@@ -31,7 +31,7 @@ function swarmOf(scene: THREE.Object3D, kind: Plumage): { begin(): void; put(f: 
   };
   const all = [own('aAt', 4), own('aWay', 4), own('aWing', 4), own('aRide', 2), own('aWind', 4)] as const;
   const [at, way, wing, ride, wind] = all;
-  const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { ...worldUniforms }, vertexShader: BUTTERFLY_VERT, fragmentShader: butterflyFrag(kind), side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uPale: { value: kind === 'white' ? WHITES.pale : 0 } }, vertexShader: BUTTERFLY_VERT, fragmentShader: butterflyFrag(kind), side: THREE.DoubleSide }));
   mesh.frustumCulled = false;
   mesh.visible = false;
   scene.add(mesh);

@@ -26,7 +26,7 @@ void main() {
 
 export const MAGAH_FRAG = /* glsl */ `
 uniform vec3 uSeven[7];
-uniform vec2 uTail; // how many colours it goes through as it is turned, and how much it gives back of itself
+uniform vec4 uTail; // how many colours it goes through as it is turned, how much it gives back of itself, and how much more where a flash runs down it, one to so many colours
 varying vec4 vFeather;
 varying vec3 vSide;
 varying vec3 vAlong;
@@ -61,7 +61,8 @@ void main() {
   skin = mix(skin, skin * 0.45, smoothstep(0.16, 0.05, u) * (1.0 - disc));
   vec3 L = normalize(uLightDir), H = normalize(L + eye), T = normalize(vNearTo);
   float glance = pow(abs(dot(N, H)), 14.0) * 0.8 + pow(1.0 - turned, 3.0) * 0.5;
-  vec3 own = skin * (uTail.y * (0.55 + 0.9 * glance)) + skin * vNear * 0.5 * pow(max(dot(N, normalize(T + eye)), 0.0), 10.0);
+  float flash = pow(0.5 + 0.5 * sin((vFeather.z - v * 1.6) * 6.2832 / uTail.w), 6.0);
+  vec3 own = skin * (uTail.y * (0.55 + 0.9 * glance + uTail.z * flash)) + skin * vNear * 0.5 * pow(max(dot(N, normalize(T + eye)), 0.0), 10.0);
   vec4 c = wonderShade(skin, N, 0.45, own);
   gl_FragColor = vec4(c.rgb, 0.75);
 }

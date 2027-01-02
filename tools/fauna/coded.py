@@ -257,15 +257,16 @@ def _laid(plate: Plate, tris, st, of):
 class Body:
     """A body of clay and plates, as bake.py takes a sculpt: P, T, UV, tex; and the weights of any points of it (`weights`)."""
 
-    def __init__(self, clay: Clay, paint, *, coats=None, plates=(), step=0.005, base=14000, page=1024, charts=None, boost=None, smooth=3, soft=0.018, rounds=6, seed=0):
+    def __init__(self, clay: Clay, paint, *, coats=None, plates=(), step=0.005, base=14000, page=1024, charts=None, boost=None, smooth=3, soft=0.018, softs=None, rounds=6, seed=0):
         """
         `coats`: {a name: another painter}, the other coats its kind go in: each a page of its own, laid out as the first.
         `charts`: {a bone's name: a label}, which bones' clay is laid flat as one piece (none: each bone's own, and both halves of a limb together).
-        `boost`: {bone: times the texels}, as a head's. `soft`: metres over which one bone's hold goes over into the next one's; `rounds`: how far that is
+        `boost`: {bone: times the texels}, as a head's. `soft`: metres over which one bone's hold goes over into the next one's (`softs`: {bone: its own}, as a long neck's, which is to bend as one line and not as beads); `rounds`: how far that is
         then evened along the skin.
         """
         self.clay, self.plates, self.soft, self.rounds = clay, list(plates), soft, rounds
         self.names = list(dict.fromkeys(p.bone for p in clay.prims))
+        self.softs = np.array([(softs or {}).get(n, soft) for n in self.names])
         t0 = time.time()
         f, o = sdf.field_of(clay, step)
         p, quads = sdf.surface_nets(f, o, step)
@@ -341,7 +342,7 @@ class Body:
         w = np.zeros((len(p), len(sk.names)))
         mine, _ = self._held(p)
         near = self._near
-        k = np.exp(-(near - near.min(1, keepdims=True)) / self.soft)
+        k = np.exp(-(near - near.min(1, keepdims=True)) / self.softs)
         k[k < 0.02] = 0
         for i, n in enumerate(self.names):
             w[:, sk.index(n)] += k[:, i]

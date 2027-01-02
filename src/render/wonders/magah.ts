@@ -52,7 +52,7 @@ export function createMagah(scene: THREE.Scene, audio: Pick<GameAudio, 'beast'>)
   const none = new THREE.Vector3();
 
   const made = (): NonNullable<typeof kinds> => {
-    const of = (asset: string): LentKind => createLentKind(scene, lifeModel(asset)!, MOST, { tone: { key: `life:${asset}`, share: M.tone, vivid: LIFE_VIVID }, night: [1.5, 1.4] });
+    const of = (asset: string): LentKind => createLentKind(scene, lifeModel(asset)!, MOST, { tone: { key: `life:${asset}`, share: M.tone, vivid: LIFE_VIVID }, night: M.night });
     const [still, wing] = [of('magah_perch'), of('magah_fly')];
     return { still, wing, bones: [still.model.bones.findIndex((b) => b.name === 'tail1'), wing.model.bones.findIndex((b) => b.name === 'tail')] };
   };

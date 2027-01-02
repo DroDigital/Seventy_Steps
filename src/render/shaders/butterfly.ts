@@ -93,6 +93,7 @@ export const butterflyFrag = (of: Plumage): string => /* glsl */ `
 varying vec4 vPart;
 varying vec3 vN;
 varying vec2 vOwn;
+uniform float uPale; // the share of its own colour it gives back in the dark
 ${WONDER_FRAG_GLSL}
 ${SKIN[of]}
 void main() {
@@ -103,7 +104,7 @@ void main() {
   float through = 0.0;
   vec3 skin = BODY;
   if (vPart.x > 0.5 && vPart.x < 2.5) skin = wingSkin(vPart.x > 1.5, vPart.z, vPart.w, upper, through);
-  vec4 c = wonderShade(skin, N, through, vec3(0.0));
+  vec4 c = wonderShade(skin, N, through, skin * uPale);
   gl_FragColor = vec4(c.rgb, 0.75);
 }
 `;
