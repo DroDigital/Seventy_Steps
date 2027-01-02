@@ -1,6 +1,6 @@
 """seenfine.py <out.png> <s7m> <texdir> [clip:frame ...]: looks round a body at 5 mm a dot (or its height/900): its picture (brightened), and how fine the picture is as SEEN there, over 2 % of its height, against the 70th percentile of what is seen of it (grey as fine, red half, white a quarter)."""
 import sys,os; S='/tmp/claude-0/s/094454384426/scratchpad'
-out,path,tex,*poses=sys.argv[1:]; poses=poses or ['rest:0']; sys.argv=['posesee.py','x','gug','rest:0','--eye','0,0,1','--at','0,0,0']; os.environ['POSETEX']=tex; os.environ['TEX']=tex
+out,path,tex,*poses=(sys.argv[1:]+['']*3)[:max(3,len(sys.argv)-1)]; poses=[p for p in poses if p] or ['rest:0']; tex=tex or os.environ.get('TEX',''); sys.argv=['posesee.py','x','gug','rest:0','--eye','0,0,1','--at','0,0,0']; os.environ['POSETEX']=tex; os.environ['TEX']=tex
 sys.path[:0]=['/home/user/Seventy_Steps/tools/creatures',S+'/work']
 import numpy as np, s7m, wear; from PIL import Image; from scipy.ndimage import gaussian_filter as G; import posesee as V; from view import pages_of
 YAWS=[int(v) for v in os.environ.get('YAWS','0,60,120,180,240,300').split(',')]

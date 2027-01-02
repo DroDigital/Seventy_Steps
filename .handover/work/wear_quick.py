@@ -73,5 +73,19 @@ paint._value_noise, paint.Kit.cells = value_noise, cells
 import wear_ease  # (and the self-hit gate's loop compiled; NOEASE=1: a trial of the pictures alone)
 sys.path.insert(0, '/tmp/claude-0/s/094454384426/scratchpad/work/fast'); os.environ.setdefault('SELFHIT_JOBS', '1'); import fasthit
 if os.environ.get('NOEASE'): wear_ease.ease = lambda name, raw, again=False: (raw, 'not eased')
+# (RELAY=<dir>: where each texel of the laid picture finds its colour is kept, so that relay.py can lay it again from a picture mended otherwise)
+if os.environ.get('RELAY'):
+    import wear_anew
+    _was = wear_anew.Anew._drawn
+    def _drawn(self, laid, worn, some):
+        kept, look = [], laid.look
+        def keep(q, n, of=None):
+            r = look(q, n, of); kept.append((len(q), r.source.copy(), r.uv.astype(np.float32), np.asarray(r.per, np.float32))); return r
+        laid.look = keep
+        try: _was(self, laid, worn, some)
+        finally: del laid.look
+        import pickle
+        pickle.dump(dict(kept=kept, pieces=[s.sheet for s in laid.sources], per=self.per, size=self.size, places=self.places, texture=self.texture), open(f"{os.environ['RELAY']}/{self.texture}.pkl", 'wb'))
+    wear_anew.Anew._drawn = _drawn
 import wear
 wear.main()
