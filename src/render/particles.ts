@@ -3,14 +3,12 @@
  * instanced batch of camera-facing sprites. Round 51: a sprite is no longer only a round disc. It may be
  * a disc, a diamond shard, a streak stretched along its flight, a ring, a four-point spark or a soft wisp;
  * it may spin, hold its brightness before fading, and change colour over its life (an ember cooling from
- * white to red to black, a spore going from green to grey). Each is laid over the picture by how much of it is there
- * (2027-01-02, asked: "eliminate all low-quality artifacts": the thin ones, a stroke, a ring, a spark going out, were
- * sieved by the dither into dots); they are small and brief, and are not sorted; glowing ones are self-lit, the rest
- * take the moon and the lantern, and all fog.
+ * white to red to black, a spore going from green to grey). Transparency is ordered-dithered like the
+ * sprites', so they need no sorting; glowing ones are self-lit, the rest take the moon and the lantern, and
+ * all fog.
  */
 
 import * as THREE from 'three';
-import { OVER } from './blend';
 import { bloodSheetTexture } from './bloodSheets';
 import { BLOOD_SHEETS } from '../data/bloodSheets';
 import { BURSTS } from '../data/gore';
@@ -163,6 +161,11 @@ varying vec3 vShape;
 ${particleMasksGlsl(PARTICLE_SHAPES)}
 #include <packing>
 ${SOFT_GLSL}
+float bayer4(vec2 p) {
+  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+  ivec2 q = ivec2(mod(p, 4.0));
+  return (m[q.x + q.y * 4] + 0.5) / 16.0;
+}
 void main() {
   vec2 q = (vUv - 0.5) * 2.0;
   int sh = int(vShape.x + 0.5);
@@ -177,8 +180,9 @@ void main() {
   }
   if (a < 0.02) discard;
   vec3 col = mix(lit, uFogColor, vFog * uFogAmount);
+  // Keep crisp retro dithering on bright sparks/glyphs while softly blending dark smoke/dust/puffs so they never stamp black polka-dots onto the sky.
   bool misty = sh == SH_DISC || sh == SH_WISP || sh == SH_PUFF || sh == SH_BUBBLE || sh == SH_MARK;
-  float alpha = misty ? clamp(a * 0.88, 0.0, 1.0) : blood ? smoothstep(0.2, 0.6, a) : smoothstep(0.0, 0.85, a); // (blood has an edge, as a liquid has; a stroke is whole along its middle)
+  float alpha = misty ? clamp(a * 0.88, 0.0, 1.0) : (a < bayer4(gl_FragCoord.xy) ? 0.0 : 1.0);
   if (alpha < 0.02) discard;
 #ifdef MARKS_OWN
   if (alpha < 0.5) discard;
@@ -234,7 +238,11 @@ export function createParticles(scene: THREE.Scene, ground?: (x: number, z: numb
     fragmentShader: FRAG,
     transparent: true,
     depthWrite: false,
-    ...OVER,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.SrcAlphaFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
   });
   const batch = new THREE.InstancedMesh(geo, material, CAPACITY);
   batch.name = 'fx:particles'; // (counted by tools/fx_shots.mjs)

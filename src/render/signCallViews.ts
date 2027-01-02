@@ -104,9 +104,15 @@ uniform float uAlpha;
 uniform float uFlow;
 uniform float uTime;
 varying float vY;
+float bayer4(vec2 p) {
+  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+  ivec2 q = ivec2(mod(p, 4.0));
+  return (m[q.x + q.y * 4] + 0.5) / 16.0;
+}
 void main() {
   float run = uFlow == 0.0 ? 1.0 : 0.55 + 0.45 * sin((vY / ${SIZE.toFixed(2)} - uFlow * uTime * 1.6) * 6.2832 * 1.2);
-  gl_FragColor = vec4(uColor * 0.55, uAlpha * run * 0.6);
+  if (uAlpha * run * 0.6 < bayer4(gl_FragCoord.xy)) discard;
+  gl_FragColor = vec4(uColor * 0.55, 1.0);
 }
 `;
 

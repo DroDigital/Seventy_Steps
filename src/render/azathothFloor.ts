@@ -3,8 +3,6 @@ import * as THREE from 'three';
 import type { Game } from '../systems/components';
 import type { ArenaTile } from '../systems/fightTypes';
 import { FLOOR, holeOf } from '../systems/azathothFloor';
-import { LAYERS } from './groundLayers';
-import { laidAs } from './laidSoft';
 
 const MAX = 256;
 
@@ -21,6 +19,11 @@ const FRAG = /* glsl */ `
 uniform float uTime;
 varying vec2 vUv;
 varying vec3 vFloor;
+float bayer(vec2 p) {
+  const float m[16] = float[16](0.0,8.0,2.0,10.0,12.0,4.0,14.0,6.0,3.0,11.0,1.0,9.0,15.0,7.0,13.0,5.0);
+  ivec2 q = ivec2(mod(p, 4.0));
+  return (m[q.x + q.y * 4] + 0.5) / 16.0;
+}
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
   float strain = vFloor.x;
@@ -40,7 +43,8 @@ void main() {
     // An open hole: hole is 1, shrinking toward 0 as it knits shut from its rim inward.
     if (edge >= hole) {
       float seam = 1.0 - smoothstep(0.0, 0.18, edge - hole);
-      gl_FragColor = vec4(vec3(1.0, 0.62, 0.8), seam * 0.85 * shimmer);
+      if (seam * 0.85 * shimmer < bayer(gl_FragCoord.xy)) discard;
+      gl_FragColor = vec4(vec3(1.0, 0.62, 0.8), 1.0);
       return;
     }
     vec3 voidColour = mix(vec3(0.012, 0.008, 0.025), vec3(0.13, 0.045, 0.18), 0.15 + 0.15 * sin(p.x * 12.0 + p.y * 9.0 + uTime));
@@ -49,8 +53,9 @@ void main() {
     return;
   }
   float alpha = max(line * (0.45 + 0.5 * strain), rim * warn * 0.6) * shimmer;
+  if (alpha < bayer(gl_FragCoord.xy)) discard;
   vec3 colour = mix(vec3(0.19, 0.13, 0.24), vec3(1.0, 0.58, 0.77), warn);
-  gl_FragColor = vec4(colour, alpha);
+  gl_FragColor = vec4(colour, 1.0);
 }`;
 
 export function createAzathothFloor(scene: THREE.Scene, g: Game): { update(time: number): void } {
@@ -58,12 +63,11 @@ export function createAzathothFloor(scene: THREE.Scene, g: Game): { update(time:
   geometry.rotateX(-Math.PI / 2);
   const data = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3).setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('aFloor', data);
-  const material = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, ...laidAs(1), transparent: false, depthWrite: false });
+  const material = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, depthWrite: false });
   const mesh = new THREE.InstancedMesh(geometry, material, MAX);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false;
   mesh.count = 0;
-  mesh.renderOrder = LAYERS.burnt;
   scene.add(mesh);
   const heights = new WeakMap<ArenaTile, number>();
   const matrix = new THREE.Matrix4();

@@ -1,6 +1,6 @@
 /**
  * The particles' shapes (render/particles.ts), as GLSL: `float mask(vec2 q, int shape, float thick, float len)`, q in -1..1 across the sprite, `len` its length in its own widths, its coverage 0..1
- * (the batch lays it over the picture by that). `shapeDefines` gives each name of PARTICLE_SHAPES its index as
+ * (the batch dithers it, so a thin or dim shape is a sparser one, never a blur). `shapeDefines` gives each name of PARTICLE_SHAPES its index as
  * `SH_<NAME>`, so no number here can drift from the list. Round 51 drew the first thirteen, round 79 the puff (a free smoke sprite of
  * data/flameAtlas.ts); round 90 (the quiet blows, data/foeBlows.ts) the crescent, lash, cross, dash and arc, drawn here, and the 'mark'
  * that takes one of the masks of data/markAtlas.ts (`uMarks`, one row of N cells; `thick` chooses it); the effects rework the written 'sign'; 2026-12-28 the 'gout' of blood, and its 'sheet' and

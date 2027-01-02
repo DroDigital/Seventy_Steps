@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import type { Game } from '../systems/components';
-import { LAID_ORDER, laidAs } from './laidSoft';
 import { OWN_MARK } from './shaders/common';
 
 const VERT = /* glsl */ `
@@ -12,12 +11,17 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
-// A narrow, irregular wound with fractured edges and an animated depth.
+// A narrow, irregular wound with fractured edges and an animated depth, dithered like the sprites.
 const FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uOpen;
 uniform float uSeed;
 varying vec2 vUv;
+float bayer(vec2 p) {
+  const float m[16] = float[16](0.0,8.0,2.0,10.0,12.0,4.0,14.0,6.0,3.0,11.0,1.0,9.0,15.0,7.0,13.0,5.0);
+  ivec2 q = ivec2(mod(p, 4.0));
+  return (m[q.x + q.y * 4] + 0.5) / 16.0;
+}
 void main() {
   float y = vUv.y;
   float kink = 0.12 * sin(y * 8.0 + uSeed) + 0.05 * sin(y * 19.0 - uTime * 2.0);
@@ -29,8 +33,8 @@ void main() {
   vec3 dark = mix(vec3(0.025, 0.008, 0.06), vec3(0.24, 0.07, 0.33), 0.5 + 0.5 * sin(y * 11.0 + uTime * 2.0 + uSeed));
   vec3 colour = mix(dark, vec3(0.9, 0.52, 1.0), max(rim, shards * 0.75));
   float alpha = uOpen * (0.8 + 0.2 * rim);
-  if (alpha < 0.02) discard;
-  gl_FragColor = vec4(colour, alpha);
+  if (alpha < bayer(gl_FragCoord.xy)) discard;
+  gl_FragColor = vec4(colour, ${(1 + OWN_MARK).toFixed(2)});
 }`;
 
 interface Rift {
@@ -49,10 +53,9 @@ export function createRifts(scene: THREE.Scene, g: Game): { update(time: number,
         if (!at) continue;
         let rift = rifts.get(id);
         if (!rift) {
-          const material = new THREE.ShaderMaterial({ uniforms: { uTime: { value: time }, uOpen: { value: 0 }, uSeed: { value: id * 0.618 } }, vertexShader: VERT, fragmentShader: FRAG, ...laidAs(1 + OWN_MARK), side: THREE.DoubleSide, depthWrite: false });
+          const material = new THREE.ShaderMaterial({ uniforms: { uTime: { value: time }, uOpen: { value: 0 }, uSeed: { value: id * 0.618 } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, depthWrite: false });
           const mesh = new THREE.Mesh(geometry, material);
           mesh.frustumCulled = false;
-          mesh.renderOrder = LAID_ORDER;
           scene.add(mesh);
           rift = { mesh };
           rifts.set(id, rift);

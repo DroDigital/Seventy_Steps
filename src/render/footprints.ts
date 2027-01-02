@@ -47,6 +47,11 @@ varying vec2 vP;
 varying vec4 vPrint;
 varying vec3 vLight;
 varying float vFog;
+float bayer4(vec2 p) {
+  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+  ivec2 q = ivec2(mod(p, 4.0));
+  return (m[q.x + q.y * 4] + 0.5) / 16.0;
+}
 // How far inside an ellipse (centre c, radii r) p is: 1 at its heart, 0 on its rim, negative outside.
 float inside(vec2 p, vec2 c, vec2 r) { return 1.0 - length((p - c) / r); }
 // The boot's sole: a heel and a ball joined by a waist, toe at +z.
@@ -91,8 +96,10 @@ void main() {
   a1 = max(a1, g * 0.55);
   float a = a2 + a1 * (1.0 - a2);
   if (a < 0.03) discard;
+  float strength = vPrint.z * (1.0 - vFog * uFogAmount);
+  if (strength < bayer4(gl_FragCoord.xy)) discard;
   vec3 rgb = (coreCol * a2 + c1 * a1 * (1.0 - a2)) / a;
-  gl_FragColor = vec4(min(rgb * vLight, vec3(1.0)), a * min(1.0, vPrint.z * (1.0 - vFog * uFogAmount)));
+  gl_FragColor = vec4(min(rgb * vLight, vec3(1.0)), a);
 }
 `;
 

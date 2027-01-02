@@ -58,6 +58,11 @@ varying float vKind;
 varying float vShown;
 varying vec3 vLight;
 varying float vFog;
+float bayer4(vec2 p) {
+  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+  ivec2 q = ivec2(mod(p, 4.0));
+  return (m[q.x + q.y * 4] + 0.5) / 16.0;
+}
 float rough(float v) { return fract(sin(floor(v) * 91.7) * 4375.5); }
 // Each look: the pressed ground's film and how much of it, the bank pushed up beside it, and the wet's gleam.
 void lookOf(int l, out vec4 core, out vec4 bank, out float gleam) {
@@ -95,8 +100,9 @@ void main() {
   float g = gleam * inside * smoothstep(0.25, 0.55, x) * step(0.0, vP.x);
   float a = a2 + a1 * (1.0 - a2);
   if (a < 0.03) discard;
+  if (vShown * (1.0 - vFog * uFogAmount) < bayer4(gl_FragCoord.xy)) discard;
   vec3 rgb = (mix(core.rgb, vec3(0.8, 0.84, 0.9), g * 0.4) * a2 + bank.rgb * a1 * (1.0 - a2)) / a;
-  gl_FragColor = vec4(min(rgb * vLight, vec3(1.0)), a * min(1.0, vShown * (1.0 - vFog * uFogAmount)));
+  gl_FragColor = vec4(min(rgb * vLight, vec3(1.0)), a);
 }
 `;
 
