@@ -20,3 +20,5 @@
 - body_fit_two WELL .6 touches ~10 great ones; .9 list in two9.log
 - !! FOUND: soak (fair_play/soak2d.ts, run from fair_play with run2.mjs, FR=3600 ghatanothoa): f2905-3200 he walks from a root into the MIDDLE of Ghatanothoa (5.9 m deep), stays 4 s. rules-only: most .99. Trace solid.ts.
 - cause (ghat): solid.ts `press`: order any=false (toward where he presses) tries out=3 (trunk) before thin limbs elsewhere; pressed INWARD with a pillar behind (walledIn) -> opens the trunk. Map tool fair_play/mapat.ts. Debug worktree join/dbg (HEAD). Plan: inward -> trunk only last.
+- MENDED (uncommitted) solid.ts press: inward -> trunk last, no escalation when a way is open. ghat soak most 6.03 -> .90. Needs: regression test in bossSolidFair, rerun corner/pocket scripts (c2, pk) after.
+- fitter candidate body_fit_r0.mjs WELL .75 touches azathoth, cthulhu, mother_hydra, shub only
