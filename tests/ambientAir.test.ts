@@ -134,6 +134,7 @@ describe('each realm\'s air (round 80)', () => {
     expect(rateOf(l({ dry: true }), { ...calm, rain: 1 })).toBe(0);
     expect(rateOf(l({ fast: true }), { ...calm, shake: 0 })).toBe(0);
     expect(rateOf(l({ fast: true }), calm)).toBe(4);
+    expect(rateOf(l({}), { ...calm, stir: 0 })).toBe(0); // the night holds its breath: no leaf is let go
   });
 
   it('sees the fall go up when the mind has gone far enough, and writes nothing to the game', () => {

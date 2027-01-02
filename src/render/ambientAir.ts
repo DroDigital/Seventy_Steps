@@ -18,6 +18,7 @@ import { madnessOf } from '../systems/sanity';
 import { worldLayout } from '../world/placements';
 import { hallAt } from '../world/terrain';
 import { gustAt, KINDS, toneOf } from './airKinds';
+import { CLAIM_QUIET } from './claimQuiet';
 import { FEEL } from './feel';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
@@ -35,9 +36,12 @@ export interface AmbientAir {
   readonly alive: number;
 }
 
-/** What a layer's rate is worth now: the hour, the mist, the gusts and the rain have their say (the wood is asked of each speck's place). */
-export function rateOf(layer: AirLayer, f: { dark: number; mist: number; gust: number; rain: number; shake: number }): number {
-  let k = layer.rate;
+/**
+ * What a layer's rate is worth now: the hour, the mist, the gusts and the rain have their say (the wood is asked of each speck's place). `stir`: how much of the night's own wind there is;
+ * where it holds its breath (render/claimQuiet.ts) no leaf is let go, and what was in the air comes down.
+ */
+export function rateOf(layer: AirLayer, f: { dark: number; mist: number; gust: number; rain: number; shake: number; stir?: number }): number {
+  let k = layer.rate * (f.stir ?? 1);
   if (layer.by === 'dark') k *= 0.25 + 0.75 * f.dark;
   else if (layer.by === 'mist') k *= Math.min(1.6, f.mist);
   else if (layer.by === 'gust') k *= 0.35 + 1.3 * f.gust;
@@ -73,7 +77,7 @@ export function createAmbientAir(g: Game, particles: Particles): AmbientAir {
     if (HALL_LOOKS[hallAt(me.x, me.z) ?? '']?.air) return; // and so does a hall (the sea's bubbles do not rise in the burning crypt)
     const wind = FOGS[region]?.wind ?? FOGS.hub!.wind;
     const w = ow.weather;
-    const f = { dark: darkOf(phaseOf(time)), mist: MIST.thickness / 0.05, gust: gustAt(worldUniforms.uTime.value, me.x, me.z), rain: w && (w.kind === 'rain' || w.kind === 'storm') ? w.amount : 0, shake: FEEL.shake };
+    const f = { dark: darkOf(phaseOf(time)), mist: MIST.thickness / 0.05, gust: gustAt(worldUniforms.uTime.value, me.x, me.z), rain: w && (w.kind === 'rain' || w.kind === 'storm') ? w.amount : 0, shake: FEEL.shake, stir: CLAIM_QUIET.wind };
     const mad = madnessOf(g.mind.sanity) > AIR_FIELD.madness;
     const e = camera.matrixWorld.elements;
     const fl = Math.hypot(e[8]!, e[10]!) || 1;
