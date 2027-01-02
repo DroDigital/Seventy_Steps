@@ -76,7 +76,7 @@ export const AIL_LAYERS = {
   blood: { per: 0.15, grows: 0.8, most: 3, many: 46, thread: [1.5, 0.028, 0.5, 0.5] },
   bile: { per: 0.15, grows: 0.8, most: 3, many: 26, thread: [2.2, 0.036, 0.28, 0.35] },
   eyes: { per: 0.032, grows: 0.8, most: 0.9, many: 9 },
-  ghosts: { per: 0.1, grows: 0.8, most: 2.2, seen: 0.42 },
+  ghosts: { per: 0.1, grows: 0.8, most: 2.2, seen: 0.62 },
 } as const;
 
 /** The colours of what comes of them, in the picture's own measure; blood is the creature's (data/gore.ts). */
@@ -88,8 +88,19 @@ export const AIL_COLOURS = {
 /** Ice that shoots up about the feet of one who freezes: how many spikes, how tall for a man's measure (metres), how long they stand (seconds), how many there can be at once (the oldest give way). */
 export const AIL_ICE = { spikes: 15, tall: [0.14, 0.5], stands: 5.5, most: 240 } as const;
 
+/** What one leaves on the ground who is frozen, burns or is poisoned: seconds each spreads and lasts; how far apart one who goes leaves them and how wide each is, as it takes hold and after (metres, for a man's measure); how many there can be at once. */
+export const AIL_GROUND = {
+  kinds: {
+    rime: { spreads: 1.6, lasts: 17, first: 2.3, each: 0.95, apart: 0.8 },
+    soot: { spreads: 0.5, lasts: 42, first: 1.7, each: 0.75, apart: 0.7 },
+    bile: { spreads: 0.7, lasts: 34, first: 0.8, each: 0.3, apart: 1.1 },
+  },
+  from: 0.3, // how much of it there must be on a body for it to leave any
+  most: 320,
+} as const;
+
 /** What squats on the head of one out of their mind: from how much of it, its size for a metre of their height (to that power) and at the most; on the investigator's own it is smaller, for he is seen past it. */
-export const AIL_SHADOW = { from: 0.3, per: 0.44, grows: 0.8, most: 4.5, his: 0.8 } as const;
+export const AIL_SHADOW = { from: 0.3, per: 0.5, grows: 0.8, most: 4.5, his: 0.8 } as const;
 
 /** What rises, falls and burns about a body in the hold of one. Rates are a second, for a body of a man's height. */
 export const AIL_FX = {

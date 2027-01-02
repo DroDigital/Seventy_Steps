@@ -168,8 +168,8 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     col = min(col, mix(vec3(9.0), vec3(0.93, 0.95, 0.96), iced)); // (never the white of paper)
   }
   if (mad > 0.004) { // its colours are printed out of their places, and bands of light swim over it, as on marbled paper
-    float k = 2.4 * mad;
-    col = max(vec3(col.r + dFdx(col.r) * k, col.g, col.b - dFdx(col.b) * k), 0.0);
+    float k = 1.3 * mad, r1 = clamp(dFdx(col.r) * k, -0.10, 0.10), b1 = clamp(dFdx(col.b) * k, -0.07, 0.07);
+    col = max(vec3(col.r + r1, col.g, col.b - b1), 0.0);
     vec3 m = q * 1.25 + vec3(0.0, -uTime * 0.16, 0.0);
     float swim = ailNoise(m + 1.4 * vec3(ailNoise(m * 1.3 + uTime * 0.23), ailNoise(m * 1.1 + 5.0), ailNoise(m * 1.2 + 9.0 - uTime * 0.19)));
     float ring = fract(swim * 5.0 - uTime * 0.10);

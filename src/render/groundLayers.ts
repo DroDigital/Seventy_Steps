@@ -9,6 +9,7 @@ export const LAYERS = {
   pool: 0.5, // what a blow spilt (render/spatPools.ts)...
   poolDepth: 0.6, // ...and its depth, once every pool is there
   shadow: 0.65, // the soft round under a body (render/shadows.ts)
+  ailed: 0.68, // rime, soot and bile that an affliction leaves (render/ails/groundMarks.ts)
   burnt: 0.7, // ground a fire burns or has burnt (render/burntGround.ts)...
   burning: 0.75, // ...and what of it is alight, tagged as a flame
   mark: 1, // the marks of coming blows (render/decals.ts)

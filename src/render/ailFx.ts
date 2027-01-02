@@ -11,13 +11,14 @@ import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { AIL_COLOUR, type AfflictionId } from '../data/afflictions';
-import { AIL_COLOURS, AIL_FX, AIL_SHADOW } from '../data/ailLook';
+import { AIL_COLOURS, AIL_FX, AIL_GROUND, AIL_SHADOW } from '../data/ailLook';
 import { BLOOD_SHEETS } from '../data/bloodSheets';
 import { BLOOD } from '../data/gore';
 import type { Game } from '../systems/components';
 import { inRain, inWater } from '../systems/wet';
 import { ailsOn, ailing, goneOf } from './ailShown';
 import { createGroundIce } from './ails/groundIce';
+import { createAilMarks, type AilMark } from './ails/groundMarks';
 import { createSquatters } from './ails/squatter';
 import { GORE_SETTING, type Blood } from './blood';
 import { sheetKind } from './bloodSheets';
@@ -26,6 +27,7 @@ import { kindle, standFire } from './looseFires';
 import type { BodyPoints } from './models/bodyPoints';
 import { hexToRgb, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
+import { pressMelt, snowyAt } from './snowPrints';
 import { woundPoint } from './wound';
 
 export interface AilFx {
@@ -57,6 +59,27 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
   const ground = (x: number, z: number): number => (fx.ground ?? g.world.ground)(x, z);
   const ice = createGroundIce(scene, ground);
   const shadows = createSquatters(scene);
+  const marks = createAilMarks(scene, ground);
+  const trod = new Map<Entity, Partial<Record<AilMark | 'blood', { x: number; z: number }>>>(); // where each last left some of it
+
+  /** What it leaves where it stands, if it has gone far enough since the last: `strong` (0..1) of it on the body. Nothing in the water, in the air, or (of rime) on snow. */
+  function leavesOn(id: Entity, kind: AilMark | 'blood', strong: number, k: number, first = false): void {
+    const p = c.transform.get(id)?.pos;
+    if (!p || strong < AIL_GROUND.from || inWater(g, id) || p.y - ground(p.x, p.z) > 0.4) return;
+    const own = trod.get(id) ?? trod.set(id, {}).get(id)!;
+    const { first: wide, each, apart } = AIL_GROUND.kinds[kind === 'blood' ? 'bile' : kind];
+    const before = own[kind];
+    if (!first && before && Math.hypot(p.x - before.x, p.z - before.z) < apart * k) return;
+    own[kind] = { x: p.x, z: p.z };
+    const size = (first ? wide : each * (0.6 + 0.4 * strong) * rand(0.8, 1.2)) * k;
+    const aside = first ? 0 : 0.2 * k;
+    const [x, z] = [p.x + rand(-aside, aside), p.z + rand(-aside, aside)];
+    if (kind === 'blood') blood.drip({ x, y: p.y + 0.5 * k, z }, { x: 0, y: 0, z: 0 }, blood.kindOf(id), 2 + Math.round(3 * strong), clock);
+    else if (snowyAt(x, z)) {
+      if (kind === 'soot') pressMelt(x, z, size * 0.5, 0.12 * strong);
+      if (kind !== 'rime') marks.lay(kind, x, z, size, clock);
+    } else marks.lay(kind, x, z, size, clock);
+  }
 
   const tall = (id: Entity): number => (drawn.has(id) ? 1.8 : points.height(id) ?? c.body.get(id)?.height ?? 1.8);
 
@@ -140,6 +163,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       const k = Math.sqrt(h / 1.8);
       if (!colour) return void Array.from({ length: 8 }, () => chip(p, TURNED, 2.4 * k));
       const [kind, a] = [blood.kindOf(id), rand(0, Math.PI * 2)];
+      if (!inWater(g, id)) blood.pool(p.x, p.z, kind, 1.1 * k, clock);
       AIL_FX.burst.beats.forEach((strong, i) => after(i * AIL_FX.burst.beat, () => {
         const from = (i ? some(id, share(a * 3.7)) : undefined) ?? middle(id) ?? p;
         const way = { x: Math.cos(a + i * 0.5), z: Math.sin(a + i * 0.5) };
@@ -158,10 +182,16 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       const k = Math.sqrt(h / 1.8);
       for (let i = 0; i < 9; i++) after(0.12 + i * 0.055, () => retch(id, k, i < 5 ? 1 : 0.6));
       for (let i = 0; i < 4; i++) after(0.85 + i * 0.06, () => retch(id, k, 0.5));
+      after(0.55, () => { // (where it comes down)
+        const [q, way] = [head(id), facing(id)];
+        if (!q || inWater(g, id)) return;
+        for (const [out, wide] of [[0.75, 1], [1.15, 0.45]] as const) marks.lay('bile', q.x + way.x * out * k + rand(-0.15, 0.15) * k, q.z + way.z * out * k + rand(-0.15, 0.15) * k, AIL_GROUND.kinds.bile.first * wide * k, clock);
+      });
       for (let i = 0; i < AIL_FX.burst.puffs; i++) cloud({ x: p.x + rand(-0.4, 0.4) * k, y: ground(p.x, p.z) + rand(0.15, 0.6) * k, z: p.z + rand(-0.4, 0.4) * k }, VAPOUR, 0.34 * k, rand(-0.05, 0.1), 0.34, 2);
     },
     burn(id, p, h) { // it goes up in one rush (its own fire leaps: render/ailShown.ts), and takes what is loose with it
       caught.set(id, clock);
+      leavesOn(id, 'soot', 1, Math.sqrt(h / 1.8), true);
       const [k, foot] = [Math.sqrt(h / 1.8), c.transform.get(id)?.pos.y ?? p.y - 1];
       for (let i = 0; i < AIL_FX.burst.sparks; i++) after(rand(0, 0.28), () => {
         const a = rand(0, Math.PI * 2);
@@ -173,6 +203,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     frost(id, p, h) { // ice shoots up about its feet (render/ails/groundIce.ts) and over it, and what does not hold flies off
       const k = Math.sqrt(h / 1.8);
       const foot = c.transform.get(id)?.pos;
+      leavesOn(id, 'rime', 1, k, true);
       if (foot) ice.shoot(foot, c.body.get(id)?.radius ?? 0.4, k, clock);
       for (let i = 0; i < AIL_FX.burst.shards; i++) chip(some(id, Math.random()) ?? p, mixRgb(ICE, WHITE, Math.random() * 0.5), 2.6 * k, i % 3 === 0, 0.075 * k);
       for (let i = 0; i < AIL_FX.burst.puffs; i++) cloud({ x: p.x + rand(-0.3, 0.3) * k, y: ground(p.x, p.z) + rand(0.1, 0.5) * k, z: p.z + rand(-0.3, 0.3) * k }, ICE, 0.34 * k, rand(-0.12, 0.02), 0.3, 1.6);
@@ -286,6 +317,12 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         const m = c.mover.get(id);
         const hurries = !!m && Math.hypot(m.vx, m.vz) > 3.5;
         if (dt > 0) for (const kind of ['burn', 'frost', 'poison'] as const) leaves(id, kind, goneOf(id, kind), k);
+        if (dt > 0) {
+          leavesOn(id, 'rime', s.frost, k);
+          leavesOn(id, 'soot', s.burn, k);
+          leavesOn(id, 'bile', s.poison, k);
+          if (bleeds(id)) leavesOn(id, 'blood', s.bleed, k);
+        }
         if (s.bleed > 0) {
           const colour = bleeds(id);
           if (colour) for (let i = due(s.bleed * (hurries ? AIL_FX.bleed.hurried : AIL_FX.bleed.drips) * area); i > 0; i--) {
@@ -354,6 +391,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       }
       shadows.finish();
       ice.update(time);
+      marks.update(time);
       for (const id of alight) {
         if (burning.has(id)) continue;
         kindle(`ail:${id}`, null);
@@ -362,7 +400,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         alight.delete(id);
       }
       for (const id of burning) alight.add(id);
-      for (const id of breaths.keys()) if (!c.transform.has(id)) breaths.delete(id);
+      for (const own of [breaths, trod]) for (const id of own.keys()) if (!c.transform.has(id)) own.delete(id);
     },
   };
 }
