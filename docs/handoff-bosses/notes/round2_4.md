@@ -9,3 +9,4 @@
 - PIPERS done (pip_1 old pair phase0; pip_3 @1 pair shows death/chord clean in the phase the game has them; pip_4 new). NOTE knotted bundle = film starts death from phase 0 loop. ORNE next
 - ORNE: blows distinct now (orne_3), wounds handR/handL/shinL/armL split; handL being tuned
 - ORNE done (orne_1 old, orne_2 old blows, orne_3/4 new). KEZIAH round 1 being applied
+- KEZIAH done (kez_1/2 old, kez_3 new; death hips pitch -17 lies her flat v.png). HYDRA next

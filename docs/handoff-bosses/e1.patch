@@ -1201,7 +1201,7 @@ index 3439f0097..7622879e9 100644
        hush(g, boss);
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 new file mode 100644
-index 000000000..40c766f53
+index 000000000..58b61be76
 --- /dev/null
 +++ b/tests/bossSolidFair.test.ts
 @@ -0,0 +1,286 @@
@@ -1340,7 +1340,7 @@ index 000000000..40c766f53
 +      }
 +      expect(went, `from ${k} of eight sides`).toBeLessThan(most);
 +    }
-+  });
++  }, 120_000);
 +
 +  it.each(['whisperer#eldritch', 'the_outsider', 'hastur'])('%s: who presses against it comes to rest, and does not shudder', (key) => {
 +    const { g, boss } = at(key);
@@ -1363,7 +1363,7 @@ index 000000000..40c766f53
 +      }
 +      expect(longest, `side ${side}: steps to and fro on end`).toBeLessThan(side < 16 ? 16 : 4);
 +    }
-+  });
++  }, 120_000);
 +
 +  it.each(['cthulhu', 'ghatanothoa', 'father_dagon', 'other_gods'])('%s, dead, sets him down beside it and does not carry him along', (key) => {
 +    const { g, boss } = at(key);

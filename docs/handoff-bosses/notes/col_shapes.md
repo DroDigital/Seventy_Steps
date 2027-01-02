@@ -36,3 +36,4 @@
 - 07:3x azathoth baked (429 caps), cthulhu rebaking (bi.log); bands before running: bands.sh tree0 b0 (b0_<id>.txt); then bands.sh /home/user/ss_col b1. dev server of tree0 on 5391 (pid in shapes/v0.pid): stop at the end.
 - 08:xx own capsules are now drawn in by the flat plan of EVERY pose (was 11 poses): bokrug idle sunk 8.6>.2. Final bakes: batches j (azathoth shub cthulhu yog ghatanothoa hastur) and k (rest): bj.log bk.log. Then measure all into s1.jsonl (rm first).
 - bands before done (b0_*.txt), after running (bands.sh /home/user/ss_col b1). azathoth air 3.09>.61 final.
+- data size: 11.4>15.3 MB raw, 6.0>8.0 MB gz; bands great_ones learner 67>33% (12 fights), haunter 67>42, lilith 92>100; pictures timed out under load 29: redo when bakes end (v1 server port 5392, pid in shapes/v1.pid)
