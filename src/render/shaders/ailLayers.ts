@@ -92,7 +92,7 @@ void main() {
   // It burns tallest from what faces up, from the upper parts, and behind the body: one sees it dark within its fire.
   float rises = size * k * (0.42 + 0.9 * high) * (0.22 + 0.78 * smoothstep(-0.75, 0.55, wn.y)) * (1.0 + 0.45 * max(-toward, 0.0));
   vec3 off = wn * size * (0.035 + 0.09 * k);
-  off.y += rises;
+  off.y += rises * (1.0 + 0.10 * sin(wp.x * 9.0 / max(size, 0.2) + k * 41.0) * sin(wp.z * 9.0 / max(size, 0.2) + k * 67.0 + uTime * 3.0)); // (no two layers end alike, or their edges would lie over one another like ripples)
   off.xz -= (wp.xz - foot.xz) * 0.42 * k * k * high; // what burns on both shoulders is one fire over the head
   off.xz += (aLag.xy + uWindDir * clamp((uWind - 0.75) * 0.16, 0.0, 0.4)) * size * k * k;
   float t = uTime * 2.3 + aLag.w * 40.0;
@@ -131,11 +131,13 @@ float fireHeat() {
   float tongues = 1.0 - (ridge > 0.0 ? 0.48 * ridge : -ridge); // (a ridge closes upon itself round a hill: what it goes round burns too, or the tips would be rings)
   float licks = 1.0 - abs(2.0 * ailNoise(vec3(p.x * 8.6, p.y * 1.7 - t * 2.6, p.z * 8.6) + 9.0) - 1.0);
   float mass = ailNoise(vec3(p.x * 2.0, p.y * 0.46 - t * 0.9, p.z * 2.0) + 21.0); // where there is more of it, and less
-  float heat = (tongues * sqrt(tongues) * 0.41 + licks * 0.28 + mass * 0.31) * 2.0 - 0.64 - 0.72 * k - 0.46 * vFront.x; // (from skin that is all alight to tips that are few)
+  float heat = (tongues * sqrt(tongues) * 0.41 + licks * 0.28 + mass * 0.31) * 2.0 - 0.64 - 0.72 * k; // (from skin that is all alight to tips that are few)
+  float stands = ailNoise(vec3(p.x * 1.7 + 3.0, p.y * 1.15 - t * 0.55, p.z * 1.7 + 31.0)); // before the body it stands in licks, here and there, and not in a curtain
+  heat -= (0.26 + 0.44 * smoothstep(0.64, 0.36, stands)) * vFront.x;
   heat -= 0.10 * smoothstep(0.55, 0.0, abs(vFront.y)); // (where a layer turns away it gives out before the next one does: none of their edges is seen)
   heat -= (1.0 - much) * (0.75 + 0.26 * (1.0 - much)); // (a quarter of a gauge: one lick of it here or there)
   #ifdef AIL_FIGURE
-    heat -= 0.15 * vFront.x; // (one plays him: what he does has to be seen through it)
+    heat -= 0.30 * vFront.x; // (one plays him: what he does has to be seen through it)
   #endif
   return clamp(heat, 0.0, 0.98) * (1.0 - 0.9 * vFog);
 }

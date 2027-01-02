@@ -26,6 +26,7 @@ import { sheetKind } from './bloodSheets';
 import type { Figure } from './figures';
 import { kindle, standFire } from './looseFires';
 import type { BodyPoints } from './models/bodyPoints';
+import type { Spot } from './models/modelPlaces';
 import { hexToRgb, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { pressMelt, snowyAt } from './snowPrints';
@@ -60,6 +61,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
   const ground = (x: number, z: number): number => (fx.ground ?? g.world.ground)(x, z);
   const ice = createGroundIce(scene, ground);
   const shadows = createSquatters(scene);
+  const seats = new Map<Entity, Spot>(); // where on the skin of each head it sits
   const marks = createAilMarks(scene, ground);
   const trod = new Map<Entity, Partial<Record<AilMark | 'blood', { x: number; z: number }>>>(); // where each last left some of it
 
@@ -130,6 +132,17 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     if (h) return h;
     const [p, b] = [c.transform.get(id)?.pos, c.body.get(id)];
     return p && b ? { x: p.x, y: p.y + b.height * 0.9, z: p.z } : undefined;
+  }
+
+  /** Where what squats on its head sits, and how far above it (of its own size): on a place of its skin, so that it sinks with one that has no neck to bow (the shoggoth) and does not hang in the air over it. */
+  function seat(id: Entity): (V3 & { over: number }) | undefined {
+    const q = head(id);
+    if (!q || drawn.has(id)) return q && { ...q, over: 0.12 };
+    const spot = seats.get(id) ?? points.skin(id, q, { x: q.x, y: q.y + 50, z: q.z });
+    const on = spot && points.on(id, spot);
+    if (!on) return { ...q, over: 0.12 };
+    seats.set(id, spot);
+    return { ...on, over: 0.03 };
   }
 
   /** Where the flames stand on it: `n` of its joints, more of its upper ones than its lower, for fire climbs, but never its head alone. Chosen once, so that none leaps from one to another. */
@@ -408,10 +421,10 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
           }
         }
         if (s.delirium > AIL_SHADOW.from) {
-          const q = head(id);
+          const q = seat(id);
           const size = Math.min(AIL_SHADOW.most, AIL_SHADOW.per * h ** AIL_SHADOW.grows) * (id === g.player.id ? AIL_SHADOW.his : 1);
-          if (q) shadows.sit({ x: q.x, y: q.y + size * 0.12, z: q.z }, size, (s.delirium - AIL_SHADOW.from) / (1 - AIL_SHADOW.from), share(id * 0.618034));
-        }
+          if (q) shadows.sit({ x: q.x, y: q.y + size * q.over, z: q.z }, size, (s.delirium - AIL_SHADOW.from) / (1 - AIL_SHADOW.from), share(id * 0.618034));
+        } else seats.delete(id);
       }
       shadows.finish();
       ice.update(time);
@@ -424,7 +437,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         alight.delete(id);
       }
       for (const id of burning) alight.add(id);
-      for (const own of [breaths, trod]) for (const id of own.keys()) if (!c.transform.has(id)) own.delete(id);
+      for (const own of [breaths, trod, seats]) for (const id of own.keys()) if (!c.transform.has(id)) own.delete(id);
       for (const id of laid) if (c.actor.get(id)?.move !== 'death') laid.delete(id);
     },
   };
