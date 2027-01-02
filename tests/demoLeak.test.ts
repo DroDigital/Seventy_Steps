@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, test } from 'vitest';
+import { groundsOf } from '../src/render/groundFaces.ts';
 import { demoShip } from '../tools/demo/assets.ts';
 import { buildDemo } from '../tools/demo/build.ts';
 import { buildLiterals, checkBuild, type Report } from '../tools/demo/leak.ts';
@@ -29,6 +30,13 @@ describe('the demo build holds nothing of the rest of the game', () => {
     const shipped = new Set(demoShip(ROOT, buildLiterals(DEMO)).files);
     const report = checkBuild(DEMO, forbidden(), (f) => allowedFile(f, shipped));
     expect(shown(report)).toEqual([]);
+  }, TIMEOUT);
+
+  test('a photographed ground of another realm would be caught by its file', () => { // (2026-12-31: by its name it could not be: leak/catalog.ts)
+    const shipped = new Set(demoShip(ROOT, buildLiterals(DEMO)).files);
+    const allowed = (region: string): boolean[] => groundsOf(region).map((kind) => allowedFile(`ground/${kind}.webp`, shipped));
+    expect(allowed('arkham')).not.toContain(false);
+    expect(allowed('yuggoth')).toContain(false);
   }, TIMEOUT);
 
   test('every file the demo ships is in its build', () => {

@@ -12,6 +12,7 @@ import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { LOOKS, lookOf, type Look } from '../data/looks';
 import { DUNGEON_LIGHT, NIGHT_DARK, SKY, type Vec3 } from '../data/tuning';
+import { createArrival } from './arrival';
 import type { Court } from './courtMist';
 import type { FxParams, FxState } from './fx';
 import { layPalette, type PostPass } from './postPass';
@@ -19,6 +20,7 @@ import { createCoatLayer } from './coat';
 import { LAMP_TINT } from './lampTint';
 import { applyRealmLens } from './realmLens';
 import { buildRealmPalette, gradeTints } from './realmPalette';
+import type { CourtSky } from './skyForms';
 import { worldUniforms } from './worldMaterial';
 
 export interface RealmLook {
@@ -26,6 +28,8 @@ export interface RealmLook {
   readonly now: Look;
   /** How deep the night is laid now, 0..1, eased (what `update` was given as `dark`): the mist's own light follows it (render/volumetricFog.ts). */
   readonly dark: number;
+  /** The sky of the open horror's court the camera is in, and how far in it is; null where there is none. */
+  readonly courtSky: CourtSky | null;
   /** Every realm's own, to be tuned live (the debug panel: `window.look.looks`). */
   readonly looks: typeof LOOKS;
   /** Lays this frame's: eased toward the realm's (or that of the hall of the boss `hall`, or toward that of an open horror's `court` by how far it is entered), or at once when the camera has leapt (a journey) and `snap` says so. */
@@ -120,6 +124,7 @@ export function createRealmLook(post: PostPass): RealmLook {
   let at: readonly [region: string | null, enclosed: boolean, hall: string | null, court: Court | null] = [null, false, null, null];
   let last = -1;
   const was = new THREE.Vector3(1e9, 0, 0);
+  const arrived = createArrival();
   const coat = createCoatLayer(); // round 80: the realm's matter on its stones (data/coats.ts), eased with the rest
   const u = post.uniforms;
   const publish = (): void => {
@@ -152,8 +157,13 @@ export function createRealmLook(post: PostPass): RealmLook {
     get dark() {
       return dark;
     },
+    get courtSky() {
+      const [, enclosed, hall, court] = at;
+      const there = court && court.share > 0 && !enclosed && !(hall && HALL_LOOKS[hall]) ? COURT_LOOKS[court.boss]?.look : undefined;
+      return there && court ? { share: court.share, horizon: there.horizon, zenith: there.zenith } : null;
+    },
     update(time, region, enclosed, camera, snap = false, deep = 0, hall = null, court = null) {
-      const leapt = !!camera && was.distanceToSquared(camera) > SKY.jump * SKY.jump;
+      const leapt = arrived(time, region, !!camera && was.distanceToSquared(camera) > SKY.jump * SKY.jump);
       if (camera) was.copy(camera);
       const dt = last < 0 || leapt || snap ? 1e9 : Math.min(0.1, Math.max(0, time - last));
       last = time;
