@@ -40,3 +40,29 @@ wounds (before zoom): 1 L curtain 8; 2 gable/lintel 7; 7 L casement 7; 12 R curt
 marks life 7 weight 5.5 acts 7 wounds 5 blows 6.5
 faults: Zann seen outside beside the window wall, acts 1 f35, acts 2 f110,199 (4) | wounds rest alike (4)
 zann zoom: 11 R casement 7 (shutter swings); 3 frame upper part 5; 4,5,6,8,9,10,13 cannot tell 3-4 (one and the same small lean). Zann confirmed standing on the floor behind/beside the wall (acts 1a f35, 2a f110, f199) (4). curtains in 4-13 same frames.
+
+## umr_at_tawil
+life (1 step 2 move 3 wait 4 turn 5 speak): 1 a s4 (b: hem folds out flat along the floor like a board 4-13) | 2 a s2 | 3 a s4 (hand laid on the sphere, head bowed; b stone till 648) | 4 same s3 | 5 b s3 (head tilts, sleeve lifts)
+acts (1 death 2 stagger 3 lifts sphere, crown 4 crown/let go 5 arrival): 1 a s2 | 2 b s4 (thrown back, then folds; a a nod) | 3 b s2 | 4 a s3 (sways 20-80; b stands like a post) | 5 a s3 (cloth billows)
+wounds: 1 L hand 7; 2 R hand/sphere 6; 3 chest 7
+marks life 6.5 weight 6 acts 6 wounds 6.5 blows 6
+faults (zoom um): acts 4 f100-219 both frozen (3) | death 37-45 drop to a flat rag heap, 52-83 still (2) | life/seen: 5 s with no stir (3)
+umr zoom: blows 3 f27-29, 4 f36-37 and acts 5 f42-125 (b worst) skirt shrinks to a thin stem under a cape: cloth in two pieces (4) | blows 4 whole row, acts 4 f100-219: sphere hangs in the air, hands do not notice it (3) | blows 2 f40-46 sphere swung behind the back, hidden at the moment that matters (2) | wounds 1 f25-57 left sleeve hangs as a bundle of sticks, no hand (2)
+
+## yeb
+life (1 turn 2 step 3 walk 4 wait): 1 same s2 | 2 b s4 (reaches, sinks, springs back; a shuffles) | 3 b s4 (limbs lifted high, body heaves) | 4 b s4 (limbs grope, wing cases open 387; a dead still)
+acts (1 stagger 2 arrival 3 shudder/phase 4 death): 1 a s4 (flung open; b a shrug) | 2 b s3 (limbs come out of the ground first and grope) | 3 a s4 (folds in, then flares; b barely) | 4 a s3 (sinks lower, legs give; b stays half standing)
+marks life 7 weight 7 acts 6.5 wounds 7 blows 6.5
+faults: death ends half upright on its stalk (3); arrival 2 both f44 nothing, body through solid floor no break (2); blows 3,5 turned its back f20-50 (2?)
+yeb wounds: 1 chest 8; 2 belly 7; 3 R foreleg 7; 4 L wing 7; 5 R arm 7; 6 hips 7; 7 head 7; 8 L arm 6; 9 L foreleg 6; 10 tail 5; 11 neck 7; 12 L horn 6; 13 R wing 8; 14 R horn 6. alike 2/6, 10/12
+yeb faults: acts 4a f64-79 hunched heap still upright, a front limb stands straight as a stick under it, 4b worse (3); tail/stalk hangs clear of the floor, body held by thin limbs that do not bend under load when struck 1-14 feet nailed (2)
+
+## bokrug (first look, before zoom)
+life (1 wait 2 walk 3 turn 4 step): 1 b s2 tail alive | 2 b s3 (legs lifted, tail swings) | 3 b s3 (head leads, tail follows) | 4 b s3
+acts (1 death 2 roar/phase 3 stagger 4 arrival): 1 a s4 (head rolls over, sail folds; b ends as if waiting) | 2 b s4 (head goes down first, then roars; a stock still to 53) | 3 b s2 (tail whips) | 4 ?
+seen: chin weed hangs in wait, gone under the jaw in the walk (2)
+bokrug final: acts 4 b s3 (rises out of the deep by stages; a only bows its head). wounds: 1 head 7; 2 L shoulder 6; 3 chest 6; 4 jaw 8; 5 neck 6; 6 hips 5; 7 L foreleg 7; 8 R foreleg 6; 9 belly 7; 10 L flank 8; 11 R hind leg 4. alike 3/7, 5/8, 6/11
+marks life 5.5 weight 6.5 acts 7 wounds 6.5 blows 6.5
+faults: blows 1 f46-76, 7 f34-51 hind feet off the floor over the shadow (4) | life 1, seen 1 head, eyes, jaw still 4-12 s, only tail and weed (3) | blows 2 f12-61 one pose held, no wind-up (3) | wounds 6, 11 hardly seen (3) | blows 4 f61-121 lunge without reach (2) | seen 2 chin weed swept away under jaw in the walk (2)
+common: every wound row of a body peaks and ends on the same frames; feet never step under a blow; waits: only the appendages live; reared bodies leave the floor; cloth flies as a board or bunches; slow start of the answer in heavy ones.
+ALL EIGHT DONE - only the structured output remains.

@@ -40,3 +40,27 @@ alike 6~8, 2~11, 12~13, 1~7
 marks life7 weight6 acts7 wounds5 blows5
 faults: wounds: nothing 0-8, first move 16, peak 53-73 = a second late (4); blows hard to read: r7,r9,r11,r2 30-61 little change of outline (3); seen1 all tentacle ends cut square as sawn pipes (3); seen2 130-230 front rim folds up in sharp triangles, dark underside (3); creep 5a/5b whole heap slides as plate (2); death 57-79 stands as small peak, not collapse (1)
 good: acts 4b flower-crown, 12/13 withdrawal
+## yig
+life: 1 turn same2. 2 side step a3 (body leans, tail whips out and trails 13-20; b tail wanders, trunk rigid). 3 slither b4 (trunk and wings sway, arms swing; a glides as statue). 4 wait b3 (wings open 714; a frozen).
+acts: 1 arrival a4 (176 reach, 309 hiss forward, 353 rear; b idles from 220). 2 a4 (lunge 41, twist 81; b hardly). 3 stagger b5 (thrown back 10-26; a nothing). 4 death a3 (arm flung up 28, rears then falls).
+wounds: 1 belly 7;2 chest 7;3 hips/trunk root 8;4 left forearm 7;5 neck 7;6 right hand 6;7 right upper arm 5;8 left shoulder 7;9 left wing 6;10 right wing 6;11 head 7
+alike 6~7, 9~10
+marks life6 weight7 acts8 wounds7 blows7
+faults: coil dead: same ring in every wait and wound frame (3); slither seen2 90-146, life3: trunk meets floor as upright post, no bend into tail (3); wounds held 21-82 no breath, r1 still bent at 104 (3); wait seen1 60-299/4b 60-648 near still (3); death 57-79 stops with wings half up, tips in air, no settling (2); side step 2a 13-12. tail straight stiff log (2)
+good: arrival a, stagger 3b, tail sweeps blows 5/6, blow 8 bite
+## ghatanothoa
+life: 1 wait a2 (trunk swings further 583-714; else alike). 2 turn b3 (skirt and arms wound up behind head 42-68 then unwind 7.-24.; a arms only flick). 3 crawl b2 (arms lift and plant higher 107-192). 4 side step a3 (drops, arms bunch and trail 8-25, slow gathering; b an ordinary step).
+acts: 1 death a3 (trunk climbs by 28, falls slowly; b already up at 6, hangs 14-28). 2 stagger a4 (rears eyes shut 4-10, squashed 20; b only arms flick 10-15). 3 arrival a4 (trunk calls 136-227, sniffs 363-454; b idles from 318). 4 a3 (88 gape, 155 trunk full stretch; b smaller).
+wounds: 1 right eye 5;2 left rear tentacle 5;3 right tentacle 6;4 right front tentacle 6;5 left rear tentacle 6;6 brow/mantle 4;7 front tentacle 5;8 left tentacle 5;9 mantle 4;10 left eye 6;11 left front tentacle 4;12 rear tentacle 4;13 right tentacle 6;14 left eye 5;15 right front tentacle 5;16 middle eye 5;17 left tentacle 6;18 trunk 8;19 crown 4;20 crown 4;21 right rear tentacle 4;22 left tentacle 5;23 left front tentacle 5
+alike: 3~4~13~21, 2~5~8~17~22, 7~15, 6~9~14, 1~10~16, 11~23, 19~20
+marks life7 weight6 acts7 wounds4 blows6
+faults: wounds tiny and late: nothing till 20, peak 43-60, body never shoved (4); tentacle tips fold like flat paper petals w/ hard kinks seen1 162/231, seen2 158-209 (3); blows 2 and 6: body only sinks, trunk idle, no strike seen (3); acts3 136/227 trunk lies straight back like a pipe (2); death body only flattens a little, arms spread as in life 57-79 (2)
+good: blow1 arms close to crown then slap out; blow5 rear and slam; stagger 2a; eyes blink one by one; trunk wound 18
+## flying_polyp
+life: 1 turn a4 (leans in, feet trail 7-42; b spins like a top). 2 wait a4 (bends 191/387/779; b frozen). 3 drift b4 (leans ahead, feet trail; a upright cone). 4 side step a4 (feet left behind 4-13; b slides).
+acts: 1 death b4 (buckles, twists, head folds over 50-79; a only shrinks). 2 stagger b3 (flung up, feet dangling 15-3.; a small dip).
+wounds: 1 mouth/crown 7;2 upper body 6;3 middle 6;4 left flank 6;5 middle 6;6 mouth/crown 6;7 feet 8;8 right flank 5;9 side of crown 6
+alike: 1,2,3,5,6,8 the same lean until 21; 1~6, 3~5
+marks life5 weight6 acts6 wounds6 blows5
+faults: wounds upright at 2, full lean at 5, then still to 21 (3); six of nine rows same lean (3); drift 3b 90-156 one held lean no pulse (3); blow2 (and 1) only slight swell, no strike read (3); whips blows 4/5/7 thin threads that sprout/vanish, body does not throw them (2); wait seen2 60-299 (2)
+## common: wounds answered late (ny 9-14, azathoth 16, ghatanothoa 20) and then held like a statue; waits still near frozen for most of 12 s even in the better way; neighbouring parts give same row; death poses stop dead (no last settling); the better way in nearly all pairs is the one where the lower body/skirt/tail drags behind. ALL DONE -> structured output
