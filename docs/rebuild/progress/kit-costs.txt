@@ -1,0 +1,182 @@
+Triangles and slots of each part at a usual size (measured 2027-01-02; the mouldings over a run of 10 m). For docs/CHAMBERS_KIT.md; goes when that is written.
+
+wall 8x5, one door hole                            120   wall 120
+moulding plinth 0.80x0.14, 10 m                    150   trim 150
+moulding plinthDouble 1.24x0.26, 10 m              950   trim 950
+moulding batter 1.98x0.55, 10 m                    550   trim 550
+moulding base 0.43x0.18, 10 m                     1500   trim 1500
+moulding string 0.20x0.10, 10 m                    400   trim 400
+moulding stringGothic 0.23x0.12, 10 m              750   trim 750
+moulding stringNorman 0.17x0.09, 10 m              150   trim 150
+moulding hood 0.17x0.13, 10 m                      750   trim 750
+moulding hoodNorman 0.15x0.08, 10 m                150   trim 150
+moulding cornice 0.25x0.18, 10 m                   500   trim 500
+moulding corniceRich 0.40x0.34, 10 m              2400   trim 2400
+moulding corniceGreat 1.12x0.88, 10 m             1800   trim 1800
+moulding skirting 0.20x0.02, 10 m                  550   trim 550
+moulding skirtingPlain 0.16x0.03, 10 m             200   trim 200
+moulding dado 0.09x0.05, 10 m                     1200   trim 1200
+moulding picture 0.06x0.03, 10 m                  1000   trim 1000
+moulding impost 0.27x0.13, 10 m                    850   trim 850
+moulding imposta 0.22x0.10, 10 m                   150   trim 150
+moulding astragal 0.05x0.03, 10 m                  400   trim 400
+moulding chamfer 0.06x0.06, 10 m                    50   trim 50
+opening round 1.4x2.6, 1 order, plain             1764   trim 1728, wall 36
+opening round 2x3.4, 3 orders gothic shafts      15008   trim 14972, wall 36
+opening pointed 2x3.6, 3 orders roll impost       9946   trim 9910, wall 36
+opening flat 1x2.1                                1000   trim 994, wall 6
+opening trapezoid 1.4x2.6                         1312   trim 1306, wall 6
+opening corbelled 1.4x2.9                         1280   trim 1232, wall 48
+opening segment 1.3x2.3                           1548   trim 1512, wall 36
+shaft r .09 h 2                                    934   trim 934
+window lancet 1.8x3.6 glazed                      3200   trim 1920, wall 36, glass 1056, lead 188
+window pair 1.8x3.6 glazed                        5240   trim 2828, wall 36, glass 2152, lead 224
+window oculus 1.8x3.6 glazed                      6456   trim 4044, wall 36, glass 2152, lead 224
+window plate 1.8x3.6 glazed                       4602   trim 2190, wall 36, glass 2152, lead 224
+window three 1.8x3.6 glazed                       5432   trim 3020, wall 36, glass 2152, lead 224
+window intersecting 1.8x3.6 glazed                5048   trim 2636, wall 36, glass 2152, lead 224
+window upright 1.8x3.6 glazed                     5832   trim 3420, wall 36, glass 2152, lead 224
+window mullioned 1.8x3.6 glazed                   5488   trim 2730, wall 6, glass 2480, lead 272
+window pair, unglazed                             2864   trim 2828, wall 36
+loop 1.5                                           854   trim 848, wall 6
+loop cross                                         942   trim 848, wall 6, core 88
+sash .9x1.6                                       1288   board 1240, glass 48
+casement .9x1.1                                   1324   timber 220, glass 576, lead 176, iron 352
+plankDoor 1x2.1                                   1082   board 310, iron 772
+panelDoor .9x2                                    1220   board 828, iron 392
+boundDoor 1.6x2.9                                 2612   board 560, iron 2052
+grille 1.2x2.2                                     606   iron 606
+portcullis 2.6x3.4                                2588   timber 1408, iron 1180
+vault ribbed 6x5 moulded close                   24192   web 684, trim 23508
+vault ribbed 6x5 moulded far                      8116   web 684, trim 7432
+vault ribbed 6x5 chamfer far                      3732   web 684, trim 3048
+vault groined 5x5                                  480   web 480
+barrel 5x8                                         252   web 252
+barrel 5x8, 4 ribs                                4682   web 252, trim 4430
+dome r5 24 sides eye                               824   web 384, trim 440
+dome on a star r9                                  890   web 360, trim 530
+corbelled r3.4 h6                                 5620   wall 5598, trim 22
+corbelled smooth r3.4 h6                          5620   wall 5598, trim 22
+slabRoof 5x8                                       312   trim 310, core 2
+squinch 1.6                                        502   trim 480, core 7, wall 15
+corbel moulded                                      64   trim 64
+corbel round                                        30   trim 30
+corbel stepped                                      50   trim 50
+fallenVault 2                                     2200   core 1496, trim 704
+pier round r.5 h5                                 2474   trim 2474
+pier square r.5 h5                                 372   trim 372
+pier stepped r.5 h5                               4468   trim 4468
+pier octagon r.5 h5                               2656   trim 2656
+pier cluster r.5 h5                               3712   trim 3712
+pier fluted r.5 h5                                3842   trim 3842
+pier fivefold r.5 h5                              2276   trim 2276
+pier twisted r.5 h5                               3014   trim 3014
+pier cyclopean r.5 h5                              792   trim 792
+pier brick r.5 h5                                  192   brick 148, trim 44
+pier stems r.5 h5                                 5938   trim 5938
+pier basalt r.5 h5                                1372   trim 1372
+pier onepiece r.5 h5                              1248   trim 1248
+respond 1..6                                      2012   trim 2012
+fallenDrums 5                                      636   trim 636
+arcade 3x5 gothic close                          56192   trim 55868, wall 324
+arcade 3x5 gothic far                            40220   trim 39896, wall 324
+arcade 3x5 chamfer far                           15500   trim 15176, wall 324
+arcade 3x5 chamfer, no piers                      8516   trim 8192, wall 324
+blindArcade 5x1x2.4                               7069   wall 85, trim 6984
+niche 1x2                                          543   trim 490, wall 53
+rail parapet 6 m                                   232   wall 12, trim 220
+rail pierced 6 m                                  1504   trim 1504
+rail balustrade 6 m                               7168   trim 7168
+rail iron 6 m                                     3294   iron 3294
+rail timber 6 m                                   1664   timber 344, board 1320
+rail turned 6 m                                   7608   board 7608
+rail plank 6 m                                     572   timber 220, board 352
+rail rope 6 m                                     2544   timber 176, rope 2368
+rail kerb 6 m                                      164   trim 164
+fallenRail iron                                    220   iron 220
+battlement 6 m flush                               802   wall 80, trim 722
+battlement 6 m on corbels                         1000   wall 284, trim 704, core 12
+flight stone 2x2x3.4 solid                        1538   trim 1488, wall 50
+flight timber 1.2x2.7                             1448   board 1448
+flight iron 1x3                                   5092   iron 5092
+ramp 3x1.5x8 solid                                2486   floor 78, trim 2354, wall 54
+ramp 3x1.5x8 in the air                           2722   floor 78, trim 2564, web 80
+spiral stone 0.2..1.5, 4 m, 540                   4582   trim 4330, web 252
+spiral iron .1..1.1, 4 m, 480                     8206   iron 8206
+spiral ramp 3.2..5, 7 m, 300, dots               47929   floor 140, trim 47647, web 142
+spiral ramp, no band                              7712   floor 140, trim 7430, web 142
+giantStairs 8 w 5                                  200   trim 200
+ladder iron 4 m                                    432   iron 432
+ladder wood 4 m                                    284   timber 284
+ladder rope 4 m                                   1264   timber 280, rope 984
+ladder holds 4 m                                   597   trim 597
+hewn 4 m                                           108   timber 108
+post 2.6                                            88   trim 44, timber 44
+brace                                                8   timber 8
+boards 5x6                                         456   board 456
+ceiling 5x6 joists                                 832   timber 328, board 504
+ceiling 5x6 beams only                             696   timber 192, board 504
+frameWall 5x2.6                                    360   timber 330, plaster 30
+wainscot 5x1                                       882   board 882
+wainscot 5x2.5 three rows                         1486   board 1486
+fallenPlaster 5x2.6                               1812   plaster 1196, board 540, timber 72, core 4
+propSet                                           1192   timber 312, board 880
+mineway 9 m                                       7420   timber 2184, board 5236
+truss king 8 m                                     852   timber 720, iron 132
+truss queen 8 m                                    940   timber 940
+truss hammer 8 m                                  1572   timber 1484, trim 88
+truss collar 8 m                                   388   timber 388
+truss tie 8 m                                      312   timber 312
+timberRoof king 8x10                              5456   timber 3200, iron 264, board 1992
+garret 6x8                                        2748   timber 1464, board 1284
+cover slate 6x4                                   1706   roof 1688, board 18
+cover shingle 6x4                                 4534   roof 4516, board 18
+cover stoneslate 6x4                               630   roof 612, board 18
+cover tile 6x4                                    4882   roof 4864, board 18
+cover clapboard 6x4                                338   board 338
+cover lead 6x4                                      94   lead 76, board 18
+cover slate 6x4 coarse 2                           446   roof 428, board 18
+ridge 8 m                                         1242   roof 1242
+pitched gable 7x9 shingle                        20880   roof 20540, board 340
+pitched gambrel 7x9 shingle                      23176   roof 22588, board 588
+hipped 8x10                                      14799   roof 14459, board 340
+spire r2.4 h9 8                                   7616   roof 6186, board 304, lead 1126
+spire cone r3 h8 20 stoneslate                    4675   roof 4073, board 500, lead 102
+finial 1.6                                         102   lead 102
+dormer                                            2859   board 1360, glass 48, roof 1419, lead 32
+chimney 3 m                                        744   brick 744
+valley                                               4   lead 4
+quoins 6 m                                         360   trim 360
+buttress slope 7 m                                 994   wall 18, trim 976
+buttress gable 7 m                                1167   wall 19, trim 1148
+buttress pinnacle 7 m                             2578   wall 18, trim 2560
+buttress clasp 7 m                                1018   wall 18, trim 1000
+pinnacle .6x3                                     1558   trim 1558
+flyer 4                                           1032   wall 56, trim 976
+turret r3 h12 battlements                         6252   trim 4600, wall 1502, core 132, floor 18
+turret r3 h12 cone                               20515   wall 400, trim 10368, roof 9145, board 500, lead 102
+turret hung r1.1 h3 cone                         11222   wall 84, trim 8916, roof 1896, board 224, lead 102
+cyclopean 12x7 pillow                             1164   wall 1164
+cyclopean 12x7 sheer                               472   wall 472
+cyclopean 12x7 arched                             3280   wall 3280
+wrongPortal 3x5 dots                               552   trim 528, core 24
+wrongPortal 3x5 no band                            596   trim 572, core 24
+band dots 5x.8                                    1597   trim 1597
+band star 5x.8                                     434   trim 434
+band arabesque 5x.8                               4494   trim 4494
+band fret 5x.8                                     778   trim 778
+band scale 5x.8                                   1046   trim 1046
+band curves 5x.8                                  1953   trim 1953
+band plain 5x.8                                     22   trim 22
+flags octagon 10x10                               1272   floor 1270, core 2
+flags hexagon 10x10                                828   floor 826, core 2
+flags square 10x10                                 392   floor 390, core 2
+onepiece 8x12x6                                    978   trim 978
+monolith 6                                          44   trim 44
+brokenWall 9x5                                    2516   wall 1474, core 1042
+heap 5x3                                          3024   core 1792, wall 1232
+fallenVoussoirs                                    396   trim 396
+cave 12x11x5.5 and a passage, cell .5             4250   rock 4250
+cave, cell .35                                    8820   rock 8820
+dripstone 1                                        108   rock 108
+drips, 5 groups                                   4284   rock 4284
