@@ -16,6 +16,8 @@ The twenty-one people behind the lit doors (Señora Herrero to the priest of Ila
 for this game, and their lines were recorded in Voice Design itself (`eleven_ttv_v4`, 28 December 2026): each voice's description
 and seed are in `tools/voices/doors.json`. Zadok Allen's voice was designed again on the same day, for the first had the sound of a telephone in it: `tools/voices/people.json`.
 
+What ten of them can be asked since (`src/data/asks/`: Peaslee, Gilman, the Operator, Curtis, Morgan, the surgeon's assistant, Willett, Nathaniel, Wilmarth and Zadok) was recorded on 2 January 2027 in the same voices.
+
 The people who wait at the places (Major Clapham-Lee and the rest; `src/data/placePeople/`, where their lines stand as they are performed) have a voice each that was
 designed for them for this game in the same way, on the same day and after it: `tools/voices/people.json`.
 

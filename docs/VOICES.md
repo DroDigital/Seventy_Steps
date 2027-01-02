@@ -1,9 +1,9 @@
 # The voices
 
 Every line the people of the realms and the horrors that speak say is spoken by a recording in
-`public/voice`: 1000 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 107 minutes, 106.1 MB. 163 are
+`public/voice`: 1344 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 147 minutes, 142.4 MB. 429 are
 the lines of the fifteen people met at the Elder Signs (`npc:<id>`, written in `data/npcs.ts` and
-`npcsFar.ts`); 237 are those of the twenty-one behind the lit doors (`data/shutIns.ts`, 2026-12-28; below), and three more are said in the
+`npcsFar.ts`, and what they can be asked, `data/asks/`); 315 are those of the twenty-one behind the lit doors (`data/shutIns.ts`, 2026-12-28; below), and three more are said in the
 demo only; 313 are those of the thirteen who wait at the places (`data/placePeople/`, 2026-12-28; below); 216 are the tall man's (`data/tallMan.ts`, `data/asks/tall_man*.ts`, 2026-12-29, and 2027-01-02 the 33 that were written since, twenty-five of which he says inside the investigator's own thoughts, `data/speechNear.ts`; below); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
 this: no horror spoke before): a line as it arrives and a last as it falls; 15 are the narrator's (`narrator:intro`: the opening's five cards, the nine lines
 he speaks over the three endings, round 55, and since 2027-01-02 the page of the notebook that is read at the first rest after the night of the song, `data/claimPage.ts`). The Dunwich Horror (unseen)
@@ -315,6 +315,12 @@ refused one description once (Brown Jenkin's, which said a man trapped in a rat;
 
 ## What was checked, and what was not
 
+**2 January 2027 (what ten of the people everybody meets can be asked since: Willett 42, Peaslee 40, the Operator 50, Nathaniel 35, Zadok 33 of 60, Morgan 32, Curtis 29, Wilmarth 28, the surgeon's assistant 28, Gilman 27): 344 recordings, 39 minutes, 36 MB,** in the voices they had: the
+Operator, the assistant and Zadok by their designs (`eleven_ttv_v4`, the same words, seed and preview), the others by their voice (`eleven_v4`), in forty-five takes of five to thirteen lines, cut apart, and Peaslee's treated line by line as his others are. The price was a whole credit a letter, tags counted, both ways.
+Every line was read back by `small.en`, and where it wrote something else by `medium.en`: what is left is spelling, names and the spoken accents (*round* as "around", "I'd" as "I had"), and one word: the Operator's yawned "Then it can stop ringing." is heard as "could", also in its second try, the only line asked for twice for its words.
+By the speaker network each is like his own earlier lines by 0.71 to 0.86 on the average, where those are like one another by 0.70 to 0.88. The least alike are a second or two long, or whispered: Morgan's "How many?" (0.26), Zadok's "The WHOLE of it?" (0.31); and six of the Operator's that were asked for in one take (the tired ones: "Did I say something to you about the Crowninshield place?",
+"Dunwich? That's a party line.", "In his boots.", "Dunwich is dead.", "He's asleep, though.", "Three long.": 0.44 to 0.57), which may sound like another woman. Each one's middle loudness lies within a decibel of what it was. `[quietly]`, `[softly]` and `[calmly]` were asked for as `[calm]`, `[gently]` as `[kindly]`, `[dreamily]` as `[wistful]`, against the hush; two are a little hushed all the same, one of the assistant's and one of Wilmarth's. The data keep their tags. Nobody has listened to them.
+
 **2 January 2027 (the tall man's 33 later lines: eight answers of his talks, and the twenty-five he says inside the investigator's thoughts, `data/speechNear.ts`): 1.4 minutes,** in three takes and a fourth of two lines. By the same description, seed and preview as the others. `small.en` read
 every line back word for word (it writes *97* for "ninety-seven" and *anymore* in one word). Each begins within 0.07 s and ends within 0.25 s of its last word, for the game makes the silence about them itself. "It is very like a dance." and "They were a very good audience." were asked for again with `[kindly]` in the
 request: marked `[dreamily]` and `[reminiscent]` they had come out on the breath (more of it than in any other line of his), which he must not have. The twenty-five stand within a decibel and a half of one another (-20.8 to -22.1 LUFS), by a gain in the mp3's frames: they come one at a time, near the ear, over a world that has gone quiet,
@@ -424,6 +430,7 @@ failed take from the free plan, a transcription node):
 | the narrator (the opening's five cards, round 46; one take each: flows VUOCILGa3nlTPHEwIwek, eywQHrG4a5BGk6DzK6P9, hHMX21aLEo88On8B9fYh, QoK9xCLHCINjTJUo6reJ, TOqVv3yBFD48pWelyKZz on elevenlabs.io/app/flows/; and the nine lines over the endings, round 55: QlzsuVzjQ8h5w8w5wzKp) | (earlier: https://elevenlabs.io/app/flows/OQnEi4aA8UBUVUPPBTzx) |
 | Nathaniel | https://elevenlabs.io/app/flows/z9vwDPvzyk9HQrKFoDFf |
 | Gilman, Wilmarth, Willett, Dyer and Nathaniel, their lines of 28 December 2026 | https://elevenlabs.io/app/flows/IlXNqdehHwn3dgsMfqUV |
+| Peaslee, Gilman, Morgan, Willett, Curtis, Nathaniel and Wilmarth, their lines of 2 January 2027 | https://elevenlabs.io/app/flows/ with FMQ7quLzMLMDubN2uY0q, UkwtH4GtJxUfFqBu61Hm, ALMv2q9ozcpS70GIG45y, Y1m7NsLhNue3FeR4AcGW, Kb9awZVj74psyfgGd0VG, dSobXKQ2N7mkkZnargiF, N5E5OCURoLqMHNsompbP |
 | Zamacona | https://elevenlabs.io/app/flows/EZHSLpdOLz3biacgvxGi |
 | Johansen | https://elevenlabs.io/app/flows/iCM4caRlch6txnH3ED7P |
 | Akeley | https://elevenlabs.io/app/flows/bJcmDdpjp5QLapux1Vfl |

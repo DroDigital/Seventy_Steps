@@ -9722,3 +9722,5 @@ The author, on the encounter in the night sky: "also make sure the encounter sta
 - **No board on any way is told once its horror has fallen**: what stands on them is said of what waits at the end.
 
 Measured: every note of the new recordings lies within half a semitone of the tune; the piping is heard at the last sign at 0.44 of its level and with nothing left over 1.5 kHz, at the gate at 0.66, in the middle whole. `tests/courtPiping.test.ts` holds all of it. What could not be judged here: whether the flute is pitiful or only ugly, and whether three of them under the theme are too much. That takes an ear.
+
+The programs that made all of the sky's recordings have a place of their own, `tools/claim/voice/` (its README: in what order, and what each take was asked for word for word), so that a word, a note or a level can be changed without paying for the voices again. Tried from there, they give the game's own recordings once more. The takes themselves (15 MB) are not in the repository: the author has them as a zip.
