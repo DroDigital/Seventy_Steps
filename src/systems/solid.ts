@@ -20,8 +20,9 @@ import { SIM, PLAYER } from '../data/tuning';
 import { SOLID } from '../data/solidTuning';
 import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
+import { aloftLift } from './aloft';
 import { floorGap } from './bossArena';
-import { isAbsent, isUnroused, type ArenaCircle, type Body, type Game, type Transform } from './components';
+import { hoverOf, isAbsent, isUnroused, type ArenaCircle, type Body, type Game, type Transform } from './components';
 import { MODEL_PREFIX } from './creatures';
 import { awaitsIntroduction } from './npcIntroduction';
 import { shapeOf } from './hurtParts';
@@ -455,7 +456,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     const begun = count;
     gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
     alive ||= begun < count && ba?.move !== 'death';
-    const coming = stage === 'stops' && flies && !!hit && !dodging && ba!.frame < hit.window[1] && !ba!.hits.has(who) && isAfter(g, id, who);
+    const coming = stage === 'stops' && flies && !!hit && !dodging && ba!.frame < hit.window[1] && !ba!.hits.has(who) && hoverOf(c.brain.get(id)) + aloftLift(ba) > 0 && isAfter(g, id, who);
     if (coming && (begun === count || body.radius <= SOLID.ploughs)) comesDown(t, hit.reach, tr.pos);
     if (begun < count && stage === 'stops') {
       if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
