@@ -7,6 +7,7 @@
 import type { Entity } from '../core/ecs';
 import { distXZ, type V3 } from '../core/geom';
 import type { VolleyDef } from '../data/moves';
+import { AFFINITY } from '../data/affinities';
 import { FLAME_WEAK, SALTS, type SaltId } from '../data/salts';
 import { hasLineOfSight } from '../world/colliders';
 import { strike } from './combat';
@@ -22,7 +23,8 @@ export const saltedVolley = (v: VolleyDef, salt: SaltId | null): VolleyDef => (s
 export function flameWeight(g: Game, fire: { owner: Entity; fire?: boolean; salt?: SaltId }, target: Entity): number {
   if (!fire.fire || !isPilot(g, fire.owner)) return 1;
   const kind = fire.salt ? SALTS[fire.salt].kind : 'fire';
-  return defOf(g, target)?.weak?.includes(kind) ? FLAME_WEAK[kind] : 1;
+  const def = defOf(g, target);
+  return def?.weak?.includes(kind) ? FLAME_WEAK[kind] : def?.resist?.includes(kind) ? AFFINITY.resist : 1;
 }
 
 /** A salted flask breaks at `at`: where its salt goes up all at once, every foe near it that no wall shields takes the blow. */
@@ -36,6 +38,6 @@ export function flareUp(g: Game, b: Bolt, at: V3): void {
     const [p, round] = [transform.get(t)!.pos, body.get(t)!];
     if (distXZ(p, at) > burst.radius + round.radius || at.y < p.y - burst.radius || at.y > p.y + round.height + burst.radius) continue;
     if (!hasLineOfSight(g.world, heart, { x: p.x, y: p.y + Math.min(round.height * 0.6, 1.5), z: p.z })) continue;
-    strike(g, b.owner, t, { damage: burst.damage * flameWeight(g, { owner: b.owner, fire: true, salt: b.salt }, t), poise: burst.poise, guard: burst.damage, hitstop: 3, parryable: false, interrupts: false, thrown: true }, at);
+    strike(g, b.owner, t, { damage: burst.damage * flameWeight(g, { owner: b.owner, fire: true, salt: b.salt }, t), poise: burst.poise, guard: burst.damage, hitstop: 3, parryable: false, interrupts: false, thrown: true, carries: burst.carries }, at);
   }
 }
