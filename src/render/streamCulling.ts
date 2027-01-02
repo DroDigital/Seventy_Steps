@@ -127,6 +127,7 @@ export function streamCulling(scene: THREE.Scene) {
 
   return {
     add(mesh: THREE.Mesh) {
+      if (!mesh.matrixAutoUpdate && !mesh.matrix.equals(IDENTITY)) return; // (what lies by a matrix of its own is drawn whole, and looked at by its own sphere)
       const batch = bounds(mesh);
       if (batch) batches.set(mesh, batch);
     },
