@@ -42,3 +42,9 @@ acts: 1 a4; 2 b3 (feels the new body 114-130); 3 b4 (hand to heart first); 4 b3 
 wounds 1 belly5 2 R arm7 3 belly7 4 L hand7 5 L thigh7 6 L upper arm7 7 R hand?5 8 neck8 9 chest6 10 R thigh8 11 head8 12 L shin7 13 L forearm7 14 hips6 15 L foot7 16 R foot7 17 R shin8; alike 1=3=9, 16=17, 4=13
 marks 7 6 7 7 6
 faults: blows 2 11-76, 5 18-62, 6 11-32 held still (3); seen1 L hand glued(3); blows end 20. stand same
+ephraim zoom: blows5 18-53 truly held; death ends on hands and knees, still 64-79.
+## father_dagon (done) -> next: final structured output
+life: 1 b3; 2 b2; 3 a2; 4 b4 (head leads); 5 b2
+acts: 1 b3; 2 b1; 3 b2; 4 same1
+wounds 1 chest6 2 L thigh6 3 L forearm7 4 R thigh7 5 neck6 6 R upper arm6 7 R shin7 8 L upper arm6 9 hips6 10 R forearm8 11 R foot6 12 L upper arm/forearm6 13 belly7 14 R arm6 15 R hand7 16 L hand6 17 L shin5 18 head6; alike 6=14, 8=12, 2=11
+marks 7 7 7 7 8. faults: death ball 81-99 (3); blows7 48-96 weak hold(3); acts2 16-81 held bow (2)
