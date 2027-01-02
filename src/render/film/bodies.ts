@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import type { WoolName } from '../../data/filmMatter';
-import { piecesWith, tintFittedPage } from '../figureModels';
+import { piecesWith } from '../figureModels';
 import type { Figure } from '../figures';
 import type { Rgb } from '../palette';
 import { armsOut, jointsOut, setIn } from './armsOut';
@@ -14,6 +14,7 @@ import { greyed } from './beard';
 import { coatNetOf, type CoatNet } from './coatNets';
 import { collared } from './collar';
 import { cuffed, linenOf } from './cuffs';
+import { dyed } from './dyed';
 import type { Look } from './filmCast';
 import type { Clothes } from './filmCloth';
 import { handless, handsOf, type Hand, type Side } from './filmHands';
@@ -76,7 +77,7 @@ function cutOf(f: Figure, who: string, look: Look): { body: Body; hands: Record<
   toned(skin, who);
   parted(f, armsOut(f), skin.mesh.geometry);
   if (net) marked(skin.mesh.geometry, net);
-  if (look.tint) tintFittedPage(skin, look.tint);
+  if (look.tint) dyed(skin, look.tint);
   unshaded(skin);
   if (look.worn) redress(skin, look.worn);
   if (who === 'peaslee') combed(skin);

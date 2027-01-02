@@ -9,7 +9,7 @@ The page it starts from is theirs with the colours it had before it was brought 
     python3 tools/film/people.py <weights.pth> [--keep 0.2] [--sheet <folder>] [who ...]        (needs torch, numpy, scipy, Pillow; a page takes a minute or two)
 
 `--keep`: the share of the page as it was in the fine one; `--sheet`: also the fine page itself, to be looked at.
-Peaslee's hair is drawn on what this leaves of his page: after it, tools/film/combed.py.
+Since 2027-01-02 it is for the investigator alone: all others wear the pictures they were made with (tools/film/originals.py, which is run after it and adds to him what is good in his).
 """
 
 import argparse
@@ -25,8 +25,7 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
-SIZES = {'peaslee': 2048, 'willett': 2048, 'gilman': 2048, 'investigator': 2048}  # who the lens comes near; the others are half as fine
-OTHERS = ['carter', 'curtis', 'dyer', 'morgan', 'wilmarth', 'zamacona']
+SIZES = {'investigator': 2048}  # who has it, and how wide
 KEEP = {'investigator': 0.45}  # (he is to stay as he is: his page is only cleaned and made a little sharper)
 BROAD = 5  # texels of their own page: nothing that lies broader than this is changed
 EDGE = 3  # ...and so far past an edge of a piece its colours go on
@@ -46,7 +45,7 @@ tones = module('tones', os.path.join(HERE, 'tones.py'))
 
 def page(who):
     """Their page, 0 to 1, and where on it their skin and clothes lie."""
-    meta, blob = s7m.unpack(open(os.path.join(ROOT, 'public/people', f'{who}.s7m'), 'rb').read())
+    meta, blob = s7m.unpack(open(os.path.join(ROOT, 'public/film/people', f'{who}.s7m'), 'rb').read())
     b, p = bytes(blob), meta['pages'][0]
     size = p['size']
     rgb = tones.read(os.path.join(ROOT, 'public/film/people', f'{who}.tones.bin'))  # (its first row is the page's foot, as a shader has it)
@@ -76,7 +75,7 @@ def main():
     net = upscale.network(a.weights)
     out = os.path.join(ROOT, 'public/film/people')
     os.makedirs(out, exist_ok=True)
-    for who in a.who or [*SIZES, *OTHERS]:
+    for who in a.who or SIZES:
         began = time.time()
         rgb, held = page(who)
         near = ndimage.distance_transform_edt(~held, return_distances=False, return_indices=True)

@@ -46,8 +46,8 @@ The things on the films' sets that were modelled from real ones (`public/film/pr
 people were recorded to (`public/film/motion.bin`): the CMU Graphics Lab Motion Capture Database, free for research and commercial use, its notice in `public/film/LICENSE-motion.txt`.
 
 What is heard in each scene of the films (`public/audio/film/<scene>.mp3`; since 2026-12-26) is mixed by `tools/film/sound` out of recordings from Freesound, all CC0, the game's own sounds and, since 2027-01-01, sounds made with ElevenLabs on the author's own account
-(the ones that are heard are kept in `tools/film/sound/eleven`, which does not ship): `public/audio/film/CREDITS.md` names each, those in a table of their own with the words they were asked for with. The fall of their cloth (`public/film/laid`; since 2026-12-27) is worked out by `tools/film_lay.mjs`, from no source. What makes the skins of its people finer (`public/film/people`; since 2026-12-27) is made from the game's own pages
-by `tools/film/people.py` with Real-ESRGAN (BSD 3-Clause, © 2021 Xintao Wang), of which nothing ships.
+(the ones that are heard are kept in `tools/film/sound/eleven`, which does not ship): `public/audio/film/CREDITS.md` names each, those in a table of their own with the words they were asked for with. The fall of their cloth (`public/film/laid`; since 2026-12-27) is worked out by `tools/film_lay.mjs`, from no source. The films' people wear the pictures Tripo Studio made with
+their bodies, on the author's account (`public/film/people/CREDITS.md`; since 2027-01-02). The investigator's finer page is made from the game's own by `tools/film/people.py` with Real-ESRGAN (BSD 3-Clause, © 2021 Xintao Wang), of which nothing ships.
 
 The hands everyone in the films has (since 2026-12-26: `public/film/hand.*`, bare, and `glove.*`, the investigator's) are made by `tools/film/hand.py` from the "generic hand" of the WebXR Input Profiles
 (`tools/film/hand/generic-hand-right.glb`; MIT, © 2019 Amazon), bent to a natural rest and painted here. Its licence ships beside them, in the demo as well: `public/film/LICENSE-hand.txt`.

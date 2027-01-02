@@ -13,6 +13,7 @@ import { hold, spot, way } from './filmReach';
 /** The bench as his coat meets it, metres: how high its cushion is under him, half as wide as it is, and how far a skirt hangs down its side. (He lies along x, his head at -x.) */
 const PAD = { top: 0.475, half: 0.345, drop: 0.43 };
 const NEARER = 0.085; // metres from its middle toward the lantern: that shoulder is at the edge, and the arm went over it
+const EYES = 0.13; // metres over where his head turns
 /** The lids, seconds after they first stir: up a little, almost to again, and then open. */
 const FLUTTER = [[0, 0.16, 0.42], [0.18, 0.3, -0.3], [0.33, 0.58, 0.88]] as const;
 
@@ -38,7 +39,7 @@ export function wakes(a: Actor, time: number, since: number, looks: number): voi
   const { f } = a;
   const open = FLUTTER.reduce((sum, [from, to, by]) => sum + by * during(since, from, to), 0);
   lids(a, 1 - Math.min(1, open));
-  f.skin?.gaze?.set(0.0046 * during(looks, 0, 0.35), 0.0012 * open); // metres across the eye: to his left
+  a.looks = spot(f.head, 1.4 * during(looks, 0, 0.35), EYES + 0.3 * open, 3).toArray(); // (up at what is over him, and from there as far to his left as eyes go)
   f.head.rotation.y += 0.34 * during(looks, 0.2, 1);
   alive(a, time, 1, { head: 0.3, hands: 0.5, breath: 1 + 0.5 * open });
 }

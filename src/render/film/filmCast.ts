@@ -7,8 +7,10 @@
 import * as THREE from 'three';
 import { buildFigure, type Figure } from '../figures';
 import type { FigureSkin } from '../figureSkin';
-import { bodyModel, dropApart, dropBound, piecesWith, tintFittedPage } from '../figureModels';
+import { bodyModel, dropApart, dropBound, piecesWith } from '../figureModels';
 import { bodied, WOVEN } from './bodies';
+import { dyed } from './dyed';
+import { eyed, type Eyes } from './eyes';
 import { finer } from './finer';
 import { sleeveNet } from './clothCut';
 import { clothed, type Clothes, type Laying } from './filmCloth';
@@ -17,6 +19,7 @@ import { glances } from './glances';
 import { neck } from './necks';
 import { handless, handsOf, type Hand, type Side } from './filmHands';
 import { rotateHue, type Rgb } from '../palette';
+import { asFilmed } from './ownBodies';
 import { shirted } from './cuffs';
 import { hemmed } from './sleeveEnds';
 import { toned } from './tones';
@@ -28,7 +31,7 @@ import { measured } from './girth';
 import type { CoatBed } from '../coatCloth';
 import { coatOf, type Coat } from './filmCoat';
 import type { Moment } from './filmSet';
-import type { V3 } from '../../data/film';
+import type { Lens, V3 } from '../../data/film';
 
 /** A table's top: how high, and from where to where, metres. */
 export interface Table {
@@ -55,7 +58,7 @@ export interface Actor {
   asked?: (side: Side, nth: number, k: number, to: THREE.Vector3, weighs: readonly number[]) => void; // ...and who is told what each of its places weighs, to find it (tools/film_lay.page.js)
   shoulders?: Readonly<Record<Side, THREE.Vector3>>; // where their arms hang from, at rest: under a coat that is cloth they come up and forward with what an arm does (filmReach.ts)
   coat?: Coat; // the investigator's, solved as cloth
-  sees?: (time: number) => void; // turns their eyes, where they have any that turn, to what they look at
+  sees?: (time: number, lens?: Lens) => void; // turns their eyes, where they have any that turn, to what they look at
   clothes?: Clothes; // and what else hangs on them
   collar?: () => void; // has theirs go with their neck a little, where it was sewn for them (collar.ts)
 }
@@ -114,13 +117,13 @@ function bare({ root, arms, lantern, holstered, beltOil }: Figure): void {
 }
 
 /** The investigator as a film has him: his own model, with nothing in his hands, and with the hands and the sleeves a near lens asks for. */
-function investigator(f: Figure, look: Look): { hands: Record<Side, Hand>; clothes: Clothes } {
+function investigator(f: Figure, look: Look): { hands: Record<Side, Hand>; clothes: Clothes; eyes?: Eyes } {
   const skin = f.skin!;
   bare(f);
   asCut(skin);
   toned(skin, 'player');
   const nets = (['R', 'L'] as const).map((side) => sleeveNet(f, 'player', side, MOUTH)); // (before anything is taken off them)
-  if (look.tint) tintFittedPage(skin, look.tint);
+  if (look.tint) dyed(skin, look.tint);
   dropBound(f, (name) => name === 'flask', 0.4); // (the loop at his belt that his oil hangs in: there is none in it)
   dropApart(f, ([x, y]) => x > 0.165 && y > 0.8 && y < 1.2); // (and the hook at his side for the lantern: it came through his sleeve)
   measured('player', f);
@@ -129,13 +132,16 @@ function investigator(f: Figure, look: Look): { hands: Record<Side, Hand>; cloth
   evened(skin);
   const of = skin.mesh.geometry;
   skin.mesh.geometry = finer(of, piecesWith(f, (name) => /^(coat|skirt)/.test(name), 0.05)(of)); // (a coat's skirts and their lining lie a finger's breadth apart and go with many joints: made finer, one came through the other)
+  const eyes = look.own ? undefined : eyed(f);
   shirted(hands, look.cuff ?? [0.62, 0.59, 0.52]);
   hemmed(skin.mesh.material as THREE.ShaderMaterial, nets);
-  return { hands, clothes: clothed(f, nets, Infinity, 'coat') };
+  return { hands, eyes, clothes: clothed(f, nets, Infinity, 'coat') };
 }
 
 /** The investigator ('player') or a person of the world's, by their id (data/npcs.ts), with nothing in their hands. */
-export function actor(who: 'player' | string, look: Look = {}): Actor {
+export const actor = (who: 'player' | string, look: Look = {}): Actor => asFilmed(() => made(who, look));
+
+function made(who: 'player' | string, look: Look): Actor {
   const f = buildFigure(who === 'player' ? 'player' : `npc:${who}`);
   neck(f.head);
   const place = new THREE.Group();
@@ -145,7 +151,7 @@ export function actor(who: 'player' | string, look: Look = {}): Actor {
   if (who !== 'player') for (const hand of [f.handR, f.handL]) for (const held of hand.children) held.visible = false; // (a doctor's bag, a stick)
   if (look.worn) for (const o of f.torso.children) if (o instanceof THREE.Mesh) o.visible = false; // (a satchel's strap goes with the coat they wear in the world)
   nearest(f);
-  const { hands, clothes } = who === 'player' ? investigator(f, look) : bodied(f, who, look);
+  const { hands, clothes, eyes } = who === 'player' ? investigator(f, look) : { ...bodied(f, who, look), eyes: undefined };
   const worn = new Set<unknown>();
   f.root.traverse((o) => o instanceof THREE.Mesh && worn.add(o.material));
   for (const m of f.materials) {
@@ -162,7 +168,7 @@ export function actor(who: 'player' | string, look: Look = {}): Actor {
   place.userData.actor.clothes = clothes;
   const a: Actor = { f, place, hands, shut: 0, clothes, shoulders: clothes?.coat && { R: f.armR.position.clone(), L: f.armL.position.clone() } };
   a.coat = coatOf(a);
-  a.sees = glances(a);
+  a.sees = eyes && glances(a, eyes);
   if (look.near) a.collar = giving(f);
   return a;
 }
@@ -189,7 +195,7 @@ export interface Cast {
   /** Somebody is on; `under`: what they stand in, if not the set itself. */
   on(name: string, make: () => Actor, under?: THREE.Object3D): Actor;
   /** Everybody has been posed: what hangs on them falls as it will. `laid`: how it was laid ahead of time for the moment, on whom of them (clothTrack.ts). */
-  dress(time: number, indoors: boolean, laid?: (name: string) => Laying | null): void;
+  dress(time: number, indoors: boolean, laid?: (name: string) => Laying | null, lens?: Lens): void;
   /** The investigator, with empty hands. */
   me(): Actor;
   /** The tall man in the good coat: the investigator's own figure, a head taller, his coat gone black. */
@@ -220,12 +226,12 @@ export function createCast(root: THREE.Object3D): Cast {
       a.place.visible = true;
       return a;
     },
-    dress(time, indoors, laid) {
+    dress(time, indoors, laid, lens) {
       for (const [name, a] of people) {
         if (!a.place.visible) continue;
         a.coat?.(time, indoors);
         a.clothes?.lay(laid?.(name));
-        a.sees?.(time);
+        a.sees?.(time, lens);
         a.collar?.();
       }
     },

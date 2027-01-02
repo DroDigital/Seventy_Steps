@@ -75,7 +75,7 @@ export function grained(m: THREE.ShaderMaterial, wool?: WoolName): void {
   m.defines.FIGURE_WOOL = '';
 }
 
-/** Lays on somebody's page what it lacks for a near lens (tools/film/people.py; shaders/playerShade.ts `FIGURE_FINE`): on a picture their body does not use otherwise. */
+/** Lays on somebody's page what it lacks for a near lens (tools/film/originals.py; shaders/playerShade.ts `FIGURE_FINE`): on a picture their body does not use otherwise. */
 export function detailed(m: THREE.ShaderMaterial, who: string): void {
   if (!('FIGURE_BIND' in m.defines) || 'FINE_PAGE' in m.defines) return;
   const [map, its] = 'FIGURE_FORM' in m.defines ? ['uMap5', 'uHasMap5'] : ['uMap2', 'uHasMap2'];

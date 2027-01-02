@@ -52,8 +52,11 @@ export function pageless(): void {
 
 /** Everything the films' people are made of. */
 export async function bringAll(): Promise<void> {
-  const [{ loadFigureModels }, { bringHands }, { bringMoves }, { bringNets }] = await Promise.all([import('../src/render/figureModels'), import('../src/render/film/handModel'), import('../src/render/film/moves'), import('../src/render/film/coatNets')]);
-  await Promise.all([loadFigureModels(readdirSync('public/people').filter((f) => f.endsWith('.s7m')).map((f) => f.slice(0, -4))), bringHands(), bringMoves(), bringNets()]);
+  const [{ loadFigureModels }, { bringBodies }, { bringHands }, { bringMoves }, { bringNets }] = await Promise.all([
+    import('../src/render/figureModels'), import('../src/render/film/ownBodies'), import('../src/render/film/handModel'), import('../src/render/film/moves'), import('../src/render/film/coatNets'),
+  ]);
+  const everybody = readdirSync('public/people').filter((f) => f.endsWith('.s7m')).map((f) => f.slice(0, -4));
+  await Promise.all([loadFigureModels(everybody), bringBodies(), bringHands(), bringMoves(), bringNets()]);
 }
 
 const made = new Map<string, FilmSet>();

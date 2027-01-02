@@ -202,7 +202,8 @@ function locks(across: number, up: number): number {
     const at = (j: number): number => 2 * (((Math.sin(j * 127.1 + 311.7) * 43758.5453) % 1 + 1) % 1) - 1;
     return at(i) + (at(i + 1) - at(i)) * smooth(0, 1, n - i);
   };
-  return 0.0013 * one(x * 6 + 3) + 0.0008 * one(x * 15 + 40) + 0.0004 * one(x * 37 + 90);
+  const whorl = smooth(0, 0.34, Math.cos(up)); // (at the crown they all meet, each as thick as the next: where they did not, a crease ran over it, and a lamp from below caught it as a bright thread)
+  return whorl * (0.0013 * one(x * 6 + 3) + 0.0008 * one(x * 15 + 40) + 0.0004 * one(x * 37 + 90));
 }
 
 /** Takes the hat off someone whose hat is one with their body (`who`), and gives them the head that was under it, with hair of the colour `hair`. */
@@ -292,7 +293,7 @@ export function bareheaded(f: Figure, hair: Rgb, who: string): void {
     tone.setXYZ(i, tone.getX(i) * thin, tone.getY(i) * thin * (0.96 + 0.04 * smooth(0, 0.16, row)), tone.getZ(i) * thin * (0.9 + 0.1 * smooth(0, 0.16, row)));
   }
   for (const its of [g, wisps('brow', place, line, over, lie, hair), wisps('nape', place, line, over, lie, hair)]) {
-    its.applyMatrix4(skin.inverseBind[head]);
-    skin.bones[head].add(casts(new THREE.Mesh(its, matter('hair'))));
+    const mesh = new THREE.Mesh(its.applyMatrix4(skin.inverseBind[head]), matter('hair'));
+    skin.bones[head].add(its === g ? casts(mesh) : mesh); // (a strand is finer than a lamp's map of shadows can tell: those at the brow lay on the hair behind them as the teeth of a comb)
   }
 }

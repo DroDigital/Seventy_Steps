@@ -23,7 +23,7 @@ vi.mock('../src/render/film/fine', async (own) => {
 beforeAll(async () => {
   const film = (name: string): ArrayBuffer => Uint8Array.from(readFileSync(`public/film/${name}.bin`)).buffer;
   for (const kind of ['hand', 'glove'] as const) giveHand(kind, readHand(film(kind)));
-  vi.stubGlobal('fetch', async (url: string) => new Response(Uint8Array.from(readFileSync(`public/people/${url.split('/').pop()}`)).buffer));
+  vi.stubGlobal('fetch', async (url: string) => new Response(Uint8Array.from(readFileSync(`public/film/people/${url.split('/').pop()}`)).buffer));
   try {
     await loadFigureModels(['investigator']);
   } finally {

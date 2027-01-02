@@ -38,7 +38,7 @@ export const PLAYER_SHADE_FRAG = /* glsl */ `
 // A painted body as a film's lens comes close to it (2026-12-25): its page has a few dozen colours, and a cheek goes from light to dark by four of them. Each place takes the
 // mean of what lies about it that is within a step or so of its own colour, so that the steps are lost and the eyes, the seams and the edges of things are not.
 #ifdef FIGURE_FINE
-// ...or, where their page has been made finer (2026-12-27; tools/film/people.py), it is that: what it differs by from their page, which may have been painted anew since, is laid on it.
+// ...or, where their page has been made finer (2026-12-27; tools/film/originals.py), it is that: what it differs by from their page, which may have been painted anew since, is laid on it.
 #ifdef FIGURE_FORM
 #define uFine uMap5
 #else

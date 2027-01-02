@@ -252,7 +252,7 @@ const HAIR = { plain: [0.18, 0.3], dark: [0.13, 0.2], grey: 0.6, tint: [1.18, 1,
 
 /**
  * White hair made grey (a painted white crown is one flat white, and under a lamp reads as a cap): whatever on the head is painted without colour goes to iron grey, a warm one, in the locks it was
- * painted with, and a little whiter here than there. Its strands are on his finer page (tools/film/combed.py, which has the same numbers: on this one a texel is as wide as ten of them).
+ * painted with, and a little whiter here than there. Its strands are on his finer page, those of the picture he was made with: on this one a texel is as wide as six of them.
  */
 export function combed(skin: FigureSkin | undefined): void {
   const pos = skin?.mesh.geometry.getAttribute('position');

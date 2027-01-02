@@ -362,14 +362,16 @@ function told(a: Actor, side: Side, h: Hold): void {
   console.warn(`film: ${a.place.userData.actor.who} ${side} is ${mm(off)} mm from what it holds (that is ${mm(far)} from a shoulder with an arm of ${mm(elbow.position.length() + hand.position.length())})`);
 }
 
-/** Half of a wrist's turn goes into the forearm (the investigator's own sleeves see to it themselves: playerHands.ts). */
+const ALONG = new THREE.Vector3(0, 1, 0);
+/** Half of a wrist's turn goes into the forearm (the investigator's own sleeves see to it themselves: playerHands.ts). A turn and its like the other way about are the same to a hand, and not by half
+ *  (2027-01-02: where the one went over into the other a forearm sprang half round in its sleeve, and the sleeve was laid anew from there): the shorter way is taken. */
 function roll(a: Actor, side: Side): void {
   const { skin } = a.f;
   if (!skin || a.f.character === 'player') return;
   const bone = skin.bones[skin.names.indexOf(`forearmRoll${side}`)];
   if (!bone) return;
   const { y, w } = (side === 'R' ? a.f.handR : a.f.handL).quaternion;
-  bone.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(y, w));
+  bone.quaternion.setFromAxisAngle(ALONG, Math.atan2(w < 0 ? -y : y, Math.abs(w)));
 }
 
 /** How far over the ground an ankle is, the heel lifted by `heel`: with a joint at the toes the foot goes up from its ball, and without from the end of the shoe. */

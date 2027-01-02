@@ -41,7 +41,7 @@ function off({ f }: Actor, net: string, was: readonly number[]): number {
 }
 
 describe('who is in the films', () => {
-  it('has a page that was made finer for a near lens (tools/film/people.py)', async () => {
+  it('has a body of the films’ own, and on it the picture it was made with (tools/film/originals.py)', async () => {
     const seen = new Set<string>();
     for (const scene of SCENES) {
       const go = await goer(scene);
@@ -52,7 +52,7 @@ describe('who is in the films', () => {
       }
     }
     const own = [...seen].map((who) => (who === 'player' ? 'investigator' : who));
-    expect(readdirSync('public/film/people').sort()).toEqual(own.flatMap((who) => [`${who}.jpg`, `${who}.tones.bin`]).sort());
+    expect(readdirSync('public/film/people').sort()).toEqual(['CREDITS.md', ...own.flatMap((who) => [`${who}.jpg`, `${who}.s7m`, `${who}.tones.bin`])].sort());
     expect([...TONED].sort()).toEqual(own.sort());
   });
 });

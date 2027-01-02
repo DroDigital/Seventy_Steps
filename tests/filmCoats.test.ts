@@ -35,7 +35,7 @@ vi.mock('../src/render/film/fine', async (own) => {
 beforeAll(async () => {
   giveHand('hand', readHand(film('hand')));
   giveNets(NETS);
-  vi.stubGlobal('fetch', async (url: string) => new Response(Uint8Array.from(readFileSync(`public/people/${url.split('/').pop()}`)).buffer));
+  vi.stubGlobal('fetch', async (url: string) => new Response(Uint8Array.from(readFileSync(`public/film/people/${url.split('/').pop()}`)).buffer));
   try {
     await loadFigureModels(PEOPLE);
   } finally {
@@ -116,7 +116,7 @@ describe('somebody in a coat', () => {
     expect(far[Math.floor(far.length * 0.9)], 'nine in ten').toBeLessThan(0.007);
   });
 
-  it.each(['peaslee', 'willett', 'wilmarth', 'nathaniel'])('is whole at the neck, the shoulders and the wrists: %s', (who) => {
+  it.each(['peaslee', 'willett', 'wilmarth', 'morgan'])('is whole at the neck, the shoulders and the wrists: %s', (who) => {
     const a = actor(who, who === 'willett' ? { bare: [0.7, 0.7, 0.7], worn: tweed } : {});
     const { mesh, names } = a.f.skin!;
     const g = mesh.geometry;

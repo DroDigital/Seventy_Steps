@@ -48,13 +48,13 @@ export function tintFittedPage(skin: FigureSkin | undefined, tint: (color: Rgb) 
 declare const __FIGURE_ASSETS__: readonly string[];
 const bodies = new Map<string, CreatureModel>();
 
-/** Loaded before building the first actor, independently of the adversary switch. */
-export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
+/** Loaded before building the first actor, independently of the adversary switch. (`folder` and `into`: the films have copies of their own, render/film/ownBodies.ts.) */
+export async function loadFigureModels(ids = __FIGURE_ASSETS__, folder = 'people', into = bodies): Promise<void> {
   await Promise.all(
     ids.map(async (id) => {
-      if (bodies.has(id)) return;
+      if (into.has(id)) return;
       try {
-        const response = await fetch(`${import.meta.env.BASE_URL}people/${id}.s7m`);
+        const response = await fetch(`${import.meta.env.BASE_URL}${folder}/${id}.s7m`);
         if (!response.ok) throw Error(String(response.status));
         const bytes = await response.arrayBuffer();
         await still();
@@ -70,7 +70,7 @@ export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
             if (!w[at] || w[at] + w[at + 1] + w[at + 2] + w[at + 3] !== 255) throw Error('Invalid weights');
           }
         }
-        bodies.set(id, model);
+        into.set(id, model);
       } catch (error) {
         console.warn('Using the original figure for ' + id, error);
       }
@@ -78,8 +78,20 @@ export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
   );
 }
 
+let others: ReadonlyMap<string, CreatureModel> | undefined;
+/** Has whoever `make` makes wear one of `theirs`, where there is one of them, and not the body that the world has of them. */
+export function wearing<T>(theirs: ReadonlyMap<string, CreatureModel>, make: () => T): T {
+  const were = others;
+  others = theirs;
+  try {
+    return make();
+  } finally {
+    others = were;
+  }
+}
+
 /** A body as it was loaded, for what is made of a part of it (render/film/filmHands.ts). */
-export const bodyModel = (id: string): CreatureModel | undefined => bodies.get(id);
+export const bodyModel = (id: string): CreatureModel | undefined => others?.get(id) ?? bodies.get(id);
 
 /** A fitted figure's own skin, in each of its levels. */
 export function figureMeshes(f: Figure): THREE.Mesh[] {
@@ -195,7 +207,7 @@ function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
 
 /** Never replace the bind frame. A stale bake falls back to the original costume. */
 export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' | 'own'>): FigureSkin | undefined {
-  const model = bodies.get(id);
+  const model = bodyModel(id);
   if (!model) return;
   if (model.plan === 'player') return playerSkin(f, model, rig, pageTexture(model));
   const base = model.bones.slice(0, rig.bones.length);

@@ -6,7 +6,8 @@ the page, so that it has no seam where the page is cut. The game lays it under e
 
     python3 -I tools/film/tones.py [--sheet <folder>] [who ...]        (needs numpy, scipy, Pillow; a page takes a minute)
 
-Run it before tools/film/people.py, which makes what it leaves finer. `--sheet`: also the page itself, to be looked at.
+It is for the investigator, who keeps his own page in the films: all others wear the pictures they were made with (tools/film/originals.py, which writes the same files and does the rest for him too).
+Run it before tools/film/people.py, which makes what it leaves finer, and that one after both. `--sheet`: also the page itself, to be looked at.
 """
 
 import argparse
@@ -26,7 +27,7 @@ from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 OUT = os.path.join(ROOT, 'public/film/people')
-WHO = ['investigator', 'peaslee', 'willett', 'gilman', 'carter', 'curtis', 'dyer', 'morgan', 'wilmarth', 'zamacona']
+WHO = ['investigator']
 MAGIC = b'TONE'
 
 OVER = [(0.02, 1), (0.014, 2), (0.01, 2)]  # first broadly, over the body: metres, and how often
@@ -36,7 +37,7 @@ MOST = 40  # how many of its palette's nearest colours one is held against
 LOOSE = 1.15  # ...and so far past the middle between two of them it may have been: the page was not brought down by this very rule
 DRAWN = (7.5 / 255, 13.5 / 255)  # where much is drawn close together, a wrinkle, an eye, a lock, it stays as it was: by how much neighbours differ there in the mean (a border alone comes to less)
 
-HEALED = {  # what was painted on somebody and is made anew in the films (the investigator's eyes: src/render/shaders/wetEyes.ts), or was a slip of the brush: places on the body, metres, and how far about each, filled with what lies round it
+HEALED = {  # what was painted on somebody and is made anew in the films (the investigator's eyes: src/render/film/eyes.ts), or was a slip of the brush: places on the body, metres, and how far about each, filled with what lies round it
     'investigator': [((-0.050, 1.7365, 0.16), (0.035, 0.0125, 0.045)), ((0.036, 1.7385, 0.16), (0.034, 0.0135, 0.045)), ((0.051, 1.6725, 0.15), (0.015, 0.013, 0.05))],
 }
 
@@ -63,8 +64,8 @@ s7m = module('s7m', os.path.join(ROOT, 'tools/creatures/s7m.py'))
 
 
 def body(who):
-    """What their file says of itself, and its bytes."""
-    meta, blob = s7m.unpack(open(os.path.join(ROOT, 'public/people', f'{who}.s7m'), 'rb').read())
+    """What the file of their body in the films says of itself, and its bytes."""
+    meta, blob = s7m.unpack(open(os.path.join(OUT, f'{who}.s7m'), 'rb').read())
     return meta, bytes(blob)
 
 

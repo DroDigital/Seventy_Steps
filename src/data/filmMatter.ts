@@ -24,7 +24,7 @@ export type GrainName = keyof typeof GRAIN;
 export const FIGURE_GRAIN = { skin: [0.32, 0.42], cloth: [0.85, 0.8] } as const;
 
 /**
- * What makes the pages of the films' people finer for a near lens (2026-12-27; tools/film/people.py, `public/film/people`: everyone who is in a film has one). `span`: metres to the whole of a
+ * What makes the pages of the films' people finer for a near lens (2026-12-27; since 2027-01-02 the pictures they were made with, tools/film/originals.py, `public/film/people`: everyone who is in a film has one). `span`: metres to the whole of a
  * person's page, near enough; `deep`: how far what is white on the fine page would lie over what is black, metres: a wrinkle and a strand of a beard are seen by how the light falls on them, too.
  */
 export const FINE_PEOPLE = { span: 1.35, deep: 0.0035 } as const;

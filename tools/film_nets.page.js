@@ -6,12 +6,12 @@ import { armsOut } from '/src/render/film/armsOut.ts';
 import { parted } from '/src/render/film/yoke.ts';
 
 /** Whoever wears a coat in a film; the investigator's is his own (src/render/film/filmCoat.ts). */
-export const WHO = ['carter', 'curtis', 'dyer', 'gilman', 'morgan', 'nathaniel', 'peaslee', 'willett', 'wilmarth', 'zamacona'];
+export const WHO = ['carter', 'curtis', 'dyer', 'gilman', 'morgan', 'peaslee', 'willett', 'wilmarth', 'zamacona'];
 
 const SPOTS = [[1 / 3, 1 / 3], [0.6, 0.2], [0.2, 0.6], [0.2, 0.2], [0.45, 0.45], [0.1, 0.45], [0.45, 0.1]]; // of a face: its colour is what is painted there
 
 export async function rested(who) {
-  await loadFigureModels([who]);
+  await loadFigureModels([who], 'film/people');
   const f = buildFigure(`npc:${who}`);
   parted(f, armsOut(f), f.skin.mesh.geometry);
   const { names, inverseBind, mesh } = f.skin;

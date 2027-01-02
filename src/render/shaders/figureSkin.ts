@@ -10,12 +10,13 @@ import { HOLLOW_PLACE, LOOSE_COAT_PLACE, LOOSE_COAT_VERT } from './looseCoat';
 import { PLAYER_SHADE_PLACE, PLAYER_SHADE_VERT } from './playerShade';
 import { CLOTH_VERT } from './cloth';
 import { SKIN_BLEND, SKIN_HEADER, SKIN_PARTS } from './skin';
+import { FILM_EYES_PLACE, FILM_EYES_VERT } from './wetEyes';
 
 export const FIGURE_SKIN_VERT = /* glsl */ `
 #ifdef FIGURE_BIND
 varying vec3 vBind;
 #endif
-#ifdef FIGURE_HUNG
+${FILM_EYES_VERT}#ifdef FIGURE_HUNG
 attribute vec3 aHung; // where each corner was while the arms hung: a sleeve is woven down its own length (render/film/armsOut.ts)
 #endif
 #ifdef FIGURE_CLOTH
@@ -40,7 +41,7 @@ export const FIGURE_SKIN_PLACE = /* glsl */ `
 #elif defined(FIGURE_BIND)
   vBind = position;
 #endif
-  vec3 figureAt, figureNormal;
+${FILM_EYES_PLACE}  vec3 figureAt, figureNormal;
   ${LOOSE_COAT_PLACE}
   skinBlend(loose, normal + cross(looseLeans, normal), 0, aSkinIndex, aSkinWeight, 1.0, figureAt, figureNormal);
   ${HOLLOW_PLACE('figureAt')}

@@ -27,6 +27,7 @@ import { momentOf, type FilmSet } from './filmSet';
 import { cleanSlate } from './filmSlate';
 import { bringMoves } from './moves';
 import { bringProps, type PropName } from './propModel';
+import { bringBodies } from './ownBodies';
 import { bringTones } from './tones';
 import { letGo } from './setKit';
 import { forgetBodies } from './bodies';
@@ -47,7 +48,7 @@ export interface Ending {
 export function bringFilm(film: Film, makers: SetMakers): Promise<unknown> {
   const ids = setsOf(film);
   return Promise.all([
-    bringHands(), bringMoves(), bringTones(), bringLaid(film.scenes.map((s) => s.id)), // (whoever stands in a set is built with hands, and it with its things)
+    bringBodies(), bringHands(), bringMoves(), bringTones(), bringLaid(film.scenes.map((s) => s.id)), // (whoever stands in a set is built with hands, and it with its things)
     bringProps(ids.flatMap((id) => makers[id]?.things ?? [])),
     ids.some((id) => makers[id]?.lantern) ? loadLanternModel() : null,
     loadCreatureModels(ids.flatMap((id) => makers[id]?.bodies ?? [])),
@@ -145,8 +146,8 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers): FilmStag
     const dt = fresh || !alone ? 1 : Math.min(0.1, time - view.at); // (what eases is there at once then)
     [view.scene, view.cut, view.at, view.used] = [scene.id, cut, time, ++frames];
     set.tick(momentOf(scene, t, dt, index));
-    set.cast?.dress(time, !set.windy, laidAt(scene.id, t));
     const lens = lensOf(scene, t, unrest);
+    set.cast?.dress(time, !set.windy, laidAt(scene.id, t), lens);
     camera.position.set(...lens.eye);
     camera.up.set(Math.sin((lens.roll * Math.PI) / 180), Math.cos((lens.roll * Math.PI) / 180), 0);
     camera.lookAt(...lens.at);

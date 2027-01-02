@@ -1,6 +1,7 @@
 /**
- * The colours the films' people had before their pages were brought down to the 192 a shipped body has, the investigator's to 256 (2027-01-02; tools/film/tones.py): near a lens a cheek was a map of flat
- * countries, with a border round each. They are laid on somebody's own copy of their page first of all, before it is dyed, combed or made finer (bodies.ts, filmCast.ts). Render only.
+ * The colours of the pictures the films' people were made with (2027-01-02; tools/film/originals.py, the investigator's from tools/film/tones.py): a shipped body's page is brought down to 192 of them, his to
+ * 256, and near a lens a cheek was a map of flat countries, with a border round each. They are laid on somebody's own copy of their page first of all, before it is dyed or made finer (bodies.ts, filmCast.ts),
+ * and what those pictures have besides, finer than a page's texels, lies over them (fine.ts). Render only.
  */
 
 import type * as THREE from 'three';
