@@ -180,7 +180,7 @@ index 004d7ea87..c962d859b 100644
  }
  
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
-index 12278307f..eb30cbb0b 100644
+index 12278307f..5f106651b 100644
 --- a/src/systems/solid.ts
 +++ b/src/systems/solid.ts
 @@ -20,10 +20,11 @@ import { SIM, PLAYER } from '../data/tuning';
@@ -333,7 +333,7 @@ index 12278307f..eb30cbb0b 100644
        seek(g, h, tr.pos, radius, height);
      }
      if (!h.free) {
-@@ -650,38 +683,98 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
+@@ -650,38 +683,99 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
    resolveCapsule(g.world, p, b.radius, b.height);
  }
  
@@ -411,9 +411,10 @@ index 12278307f..eb30cbb0b 100644
 -    const kind = h.out === 1 ? THIN : LIMB;
 -    const way = wayOut(g, tr.pos, h.goX, h.goZ, cx, cz, wide + radius, radius, height, kind, pocket);
 -    if (way && opened(g, h, tr.pos, way, kind, radius, height)) return;
-+  while (++h.out <= 3) { // by the thinnest that lets him out: between two ropes, and not through a foot; and through its thinnest at the last
-+    const kind = h.out === 1 ? THIN : h.out === 2 ? LIMB : LIMB | TRUNK;
-+    for (const any of [false, true]) {
++  const begins = h.out + 1;
++  for (const any of [false, true]) { // (toward where he presses, whatever stands there, before the thinnest limb elsewhere, for he does not know of it; that, for one who presses at a wall)
++    for (h.out = begins; h.out <= 3; h.out++) { // by the thinnest that lets him out: between two ropes, and not through a foot; and through its thickest at the last
++      const kind = h.out === 1 ? THIN : h.out === 2 ? LIMB : LIMB | TRUNK;
 +      const way = wayOut(g, tr.pos, goX, goZ, cx, cz, wide + radius, radius, height, kind, pocket, any);
 +      if (way && opened(g, h, tr.pos, way, kind, radius, height)) return;
 +    }
@@ -448,7 +449,7 @@ index 12278307f..eb30cbb0b 100644
  }
  
  const letBy = (g: Game, h: Hold, k: number): void => {
-@@ -759,7 +852,9 @@ export function standOff(g: Game, id: Entity, at: { x: number; y: number; z: num
+@@ -759,7 +853,9 @@ export function standOff(g: Game, id: Entity, at: { x: number; y: number; z: num
  /**
   * How far off one who fights it counts as to a body that chooses its blow, or comes on: from its middle, as its blows are measured, but where its parts keep
   * him further out before it than its circle would (a head held low, a skirt of arms), as much nearer as they do. So a blow made for one who stands against
@@ -459,7 +460,7 @@ index 12278307f..eb30cbb0b 100644
   */
  export function fightDistance(g: Game, id: Entity, who: Entity): number {
    const c = g.ecs.c;
-@@ -768,6 +863,7 @@ export function fightDistance(g: Game, id: Entity, who: Entity): number {
+@@ -768,6 +864,7 @@ export function fightDistance(g: Game, id: Entity, who: Entity): number {
    const d = Math.hypot(dx, dz);
    const wide = (b?.radius ?? 0) + PLAYER.radius;
    if (!b?.solid || d <= wide || !keptBySolid(g, who, id) || Math.abs(wrapAngle(yawOf(dx, dz) - t.yaw)) > SOLID.front) return d;
