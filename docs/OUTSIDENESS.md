@@ -263,6 +263,9 @@ Written out of the data by `tests/goodTable.ts`, and held to it by a test: when 
 | Etienne-Laurent de Marigny | *Tired. He talks as if there were somebody with him.* | 2 | – |
 | Old Zebulon Whateley | *And what then? Sing it shut. I am listening.* | 5 | *Tell them to come in, then, and welcome.* |
 | Old Zebulon Whateley | *Do not sing at all. That is your telephone. Go and answer it.* | 5 | *Tell them to come in, then, and welcome.* |
+| Edmund Carter | *A word of warning. Tell him not to turn it.* | 3 | *Do not lock it. He will only have to break it.* |
+| S'ngac | *To keep in whatever is in it. Stay out here.* | 5 | *It is nothing. Get in, and I will show you a planet.* |
+| S'ngac | *Come as you are, and never mind the bottle.* | 2 | *It is nothing. Get in, and I will show you a planet.* |
 | Both Hands Free | `black_case` set down at `knees` | 5 | `step` |
 | Three and Two | `last_letter` set down at `dan` | 5 | `waite` |
 | Three and Two | `last_letter` set down at `derby` | 5 | `waite` |

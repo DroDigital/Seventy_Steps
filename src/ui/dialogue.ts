@@ -336,7 +336,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       const first = !answeredEver(g);
       const got = answer(g, npc, row);
       if (!talk.open) return; // (it ended the dream: the scene has the screen)
-      note = got.eased && firstPaled(g) ? 'talk.paled' : first && answeredEver(g) ? 'talk.written' : null;
+      note = got.eased ? (firstPaled(g) ? 'talk.paled' : null) : first && answeredEver(g) ? 'talk.written' : null; // (what is taken out of a line is not written down)
       paling = got.eased ? palingLine(g) : null;
       if (got.eased) hands.paler?.();
       else if (note) hands.pen?.();

@@ -201,7 +201,7 @@ export const SNGAC: PlacePerson = {
   },
 
   mutters: [
-    seen('"Do not go," say the pipes, one note to each. "You are only the second."'),
+    seen('"Do not go. You are only the second," say the pipes, one note to each word.'),
     seen('Somebody has hung my lantern up beside me, in violet, and upside down.'),
     seen('"Which is the front of it?" one pipe asks another.'),
     seen('The light comes a step nearer. It has no steps. It has seen me do it.'),
