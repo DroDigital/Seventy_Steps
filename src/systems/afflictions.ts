@@ -33,6 +33,7 @@ export interface Holding {
 export interface Ailment {
   load: Partial<Record<AfflictionId, number>>; // 0 to what its gauge holds (fullOf)
   touched: Partial<Record<AfflictionId, number>>; // the frame of the last touch
+  soaked: Partial<Record<AfflictionId, number>>; // ...and of the last from what lies on the ground or hangs in the air
   held: Partial<Record<AfflictionId, Holding>>;
   times: Partial<Record<AfflictionId, number>>; // how often each has held it (a foe hardens)
 }
@@ -81,8 +82,11 @@ export function load(g: Game, id: Entity, by: Entity, what: Carried, weight = 1,
   if (temper === 'immune') return false;
   const { ail } = g.ecs.c;
   let a = ail.get(id);
-  if (!a) ail.set(id, (a = { load: {}, touched: {}, held: {}, times: {} }));
-  if (soaks && g.frame - (a.touched[what.kind] ?? -Infinity) < SOAKED) return false;
+  if (!a) ail.set(id, (a = { load: {}, touched: {}, soaked: {}, held: {}, times: {} }));
+  if (soaks) {
+    if (g.frame - (a.soaked[what.kind] ?? -Infinity) < SOAKED) return false; // (a blow between two of a pool's ticks costs the pool nothing)
+    a.soaked[what.kind] = g.frame;
+  }
   a.touched[what.kind] = g.frame;
   a.load[what.kind] = (a.load[what.kind] ?? 0) + what.load * weight * TEMPER[temper].load;
   if (a.load[what.kind]! < fullOf(g, id, what.kind)) return false;

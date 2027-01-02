@@ -4,8 +4,9 @@ import { AFFINITIES } from '../src/data/affinities';
 import { AFFLICTION_IDS, AILING, GRIT, HARDENS, ON_FOES, ON_HIM, REMEDY, type AfflictionId } from '../src/data/afflictions';
 import { ATTACKS, compileAttack } from '../src/data/attacks';
 import { BLOW_AFFLICTIONS, BLOW_LINES } from '../src/data/blowAfflictions';
-import type { MoveDef } from '../src/data/moves';
+import { PLAYER_MOVES, type MoveDef } from '../src/data/moves';
 import { ENTITIES, getEntity } from '../src/data/registry';
+import { SALT_IDS, type SaltId } from '../src/data/salts';
 import type { AttackId } from '../src/data/schema';
 import { DIFFICULTIES, SIM } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
@@ -13,9 +14,12 @@ import { breathInFrost, brittle, cure, fullOf, holds, load, paceOf } from '../sr
 import { kindWeight, temperOf } from '../src/systems/affinity';
 import { strike } from '../src/systems/combat';
 import type { Game } from '../src/systems/components';
+import { joinCompanion } from '../src/systems/coop';
 import { attacksOf, resolveCreature, spawnCreature, toCombatant } from '../src/systems/creatures';
 import { restore } from '../src/systems/death';
 import { createGame } from '../src/systems/game';
+import { spawnPool } from '../src/systems/hazards';
+import { saltedVolley } from '../src/systems/saltedFire';
 import { emptyInput } from '../src/core/input';
 import { bossGame, calm, engage } from './bossHelpers';
 import { place, press, scriptedGame, steps } from './helpers';
@@ -282,6 +286,78 @@ describe('on the investigator', () => {
     g.ecs.c.hazard.set(fire, { owner: me, faction: 'ally', radius: 1, life: 200, tick: 20, next: 20, damage: 1, fire: true } as never);
     steps(g, 2);
     expect(holds(g, me, 'frost')).toBe(false);
+  });
+
+  /** A flask of theirs broken at (x, z), as the ground takes it. */
+  const spill = (g: Game, me: Entity, x: number, z: number, salt: SaltId | null = null): Entity => {
+    const v = saltedVolley(PLAYER_MOVES.throw.volley!, salt);
+    return spawnPool(g, me, 'player', { x, z }, v.pool!, undefined, salt ?? undefined, 'throw');
+  };
+
+  it('their own burning oil fills their gauge as it does a foe\'s, and takes nothing more: they take fire if they stand in it, and not for crossing it once', () => {
+    for (const salt of [null, ...SALT_IDS]) {
+      const { g, me } = start();
+      const at = g.ecs.c.transform.get(me)!.pos;
+      const pool = spill(g, me, at.x, at.z, salt);
+      const { tick, carries } = g.ecs.c.hazard.get(pool)!;
+      steps(g, 50);
+      expect(g.ecs.c.ail.get(me)?.load.burn, String(salt)).toBeGreaterThan(carries!.load * 0.9);
+      expect(holds(g, me, 'burn'), 'within a breath of it').toBe(false);
+      expect(hp(g, me), 'the flames take no health of theirs by themselves').toBe(maxOf(g, me));
+      if (salt === 'potash') continue; // (it is out before it has lit them)
+      steps(g, Math.ceil((fullOf(g, me, 'burn') / carries!.load) * tick));
+      expect(holds(g, me, 'burn'), String(salt)).toBe(true);
+      expect(g.ecs.c.ail.get(me)!.held.burn!.by).toBe(me);
+      steps(g, 60);
+      expect(hp(g, me)).toBeLessThan(maxOf(g, me));
+    }
+  });
+
+  it('their own fire spares them beside it, in a roll, and while a dose of Reagent works', () => {
+    const { g, me } = start();
+    const at = g.ecs.c.transform.get(me)!.pos;
+    const { radius } = PLAYER_MOVES.throw.volley!.pool!;
+    spill(g, me, at.x + radius + 0.1, at.z);
+    steps(g, 90);
+    expect(g.ecs.c.ail.get(me)?.load.burn).toBeUndefined();
+    spill(g, me, at.x, at.z);
+    g.player.mended = 200;
+    steps(g, 90);
+    expect(g.ecs.c.ail.get(me)?.load.burn).toBeUndefined();
+    g.player.mended = 0;
+    const act = g.ecs.c.actor.get(me)!;
+    for (let i = 0; i < 90; i++) {
+      startMove(act, 'roll');
+      act.frame = act.moves.roll.iframes![0];
+      place(g, me, at.x, at.z, 0);
+      steps(g, 1);
+    }
+    expect(g.ecs.c.ail.get(me)?.load.burn).toBeUndefined();
+  });
+
+  it('a companion\'s gauge fills in it too, whoever threw it', () => {
+    const { g, me } = start();
+    joinCompanion(g);
+    const other = g.coop!.seat.id;
+    const at = { ...g.ecs.c.transform.get(me)!.pos };
+    place(g, other, at.x + 0.4, at.z, 0);
+    spill(g, me, at.x, at.z);
+    steps(g, 45);
+    expect([me, other].map((id) => (g.ecs.c.ail.get(id)?.load.burn ?? 0) > 0)).toEqual([true, true]);
+  });
+
+  it('a pool loses nothing by a blow that falls between two of its ticks', () => {
+    const { g, me, foe } = start();
+    const wet = { kind: 'burn', load: 5 } as const;
+    load(g, me, foe, wet, 1, true);
+    load(g, me, foe, wet);
+    g.frame += 10;
+    load(g, me, foe, wet); // the blow, and five frames on the pool's next
+    g.frame += 5;
+    load(g, me, foe, wet, 1, true);
+    expect(g.ecs.c.ail.get(me)!.load.burn).toBe(20);
+    load(g, me, foe, wet, 1, true); // a second pool over the first
+    expect(g.ecs.c.ail.get(me)!.load.burn).toBe(20);
   });
 
   it('delirium takes the mind, Laudanum ends it and keeps it off', () => {
