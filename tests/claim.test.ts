@@ -58,14 +58,15 @@ function until(g: Game, stage: 'hush' | 'scene' | undefined, most = 60): number 
 }
 
 describe('when the thing in the night sky comes', () => {
-  it('not in the first minutes, nor before he has met anything; then, once it has been quiet about him', () => {
+  // (a minute and a quarter of the game, which takes half a minute where the machine has other work besides: 2027-01-02)
+  it('not in the first minutes, nor before he has met anything; then, once it has been quiet about him', { timeout: 90_000 }, () => {
     const g = outside();
     minutes(g, CLAIM_WHEN.first - 1);
-    run(g, 30 * SIM.hz);
+    run(g, (CLAIM_WHEN.calm + 4) * SIM.hz);
     expect(g.overworld!.claiming).toBeUndefined();
     minutes(g, CLAIM_WHEN.first);
     g.overworld!.tally.kills = 0;
-    run(g, 30 * SIM.hz);
+    run(g, (CLAIM_WHEN.calm + 4) * SIM.hz);
     expect(g.overworld!.claiming).toBeUndefined();
     g.overworld!.tally.kills = 1;
     const coming = record(g, 'Claiming');

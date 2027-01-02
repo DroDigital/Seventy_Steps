@@ -12,6 +12,7 @@ import { PLAYER_HANDS } from '../data/player/playerHands';
 import { PLAYER_HOLD } from '../data/player/playerIndex';
 import { SIM } from '../data/tuning';
 import { fingersOf } from './careHand';
+import { fingersUp } from './lookUp';
 import type { Figure } from './figures';
 import type { FigureSkin } from './figureSkin';
 import { breathe } from './playerActing';
@@ -197,6 +198,14 @@ function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | u
     const on = smoothstep(p.held.arm, 0.05, 0.6);
     for (let i = 0; i < JOINTS; i++) {
       a.copy(hold('L', 'open')[i]).slerp(hold('L', 'fist')[i], fingersOf(p.held, FINGER[i]));
+      joints[i].quaternion.copy(hold('L', 'rest')[i]).slerp(a, on);
+    }
+    return;
+  }
+  if (p?.looks && !p.move && p.looks.lifts > 0) { // at his breast, or held out for the first drop of rain (lookUp.ts)
+    const on = smoothstep(p.looks.lifts, 0.05, 0.7);
+    for (let i = 0; i < JOINTS; i++) {
+      a.copy(hold('L', 'open')[i]).slerp(hold('L', 'fist')[i], fingersUp(p.looks, FINGER[i]));
       joints[i].quaternion.copy(hold('L', 'rest')[i]).slerp(a, on);
     }
     return;

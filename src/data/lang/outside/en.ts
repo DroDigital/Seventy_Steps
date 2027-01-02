@@ -5,6 +5,7 @@ export const EN_OUTSIDE = {
   'hud.track.lay': 'Set down: {name}',
   'hud.track.care': "Stay beside {name}", // somebody in one's care (docs/IN_YOUR_CARE.md)
   'hud.sayAloud': "Say it aloud", // where somebody stood
+  'hud.lookAway': "look away", // the key held down under the thing in the night sky
   'hud.takeUp': "Take up {name}", // ...and what they left there
   'talk.goodNight': 'Good night.',
   'talk.rather': 'I would rather not say.',

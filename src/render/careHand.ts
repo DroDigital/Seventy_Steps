@@ -86,7 +86,7 @@ export function handHeld(b: BodyPose, h: HandOut, weapon: string): void {
 
   if (h.arm <= 0) return;
   copyBody(b, OVER);
-  solve(OVER, reach, h);
+  reachLeft(OVER, reach, h);
   mixArms(b, OVER, clamp(h.arm, 0, 1), 1);
   // It is led from one to the other, and where the shorter way between them changes it does not leap.
   const past = h.time - h.was.time;
@@ -111,8 +111,8 @@ const Z = new THREE.Vector3(0, 0, 1);
 
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** The left arm from his ribs as they are to where the palm lies. */
-function solve(b: BodyPose, to: THREE.Vector3, h: HandOut): void {
+/** The left arm from his ribs as they are to where the palm lies (and for whoever else brings it somewhere: lookUp.ts). */
+export function reachLeft(b: BodyPose, to: THREE.Vector3, h: Readonly<Pick<HandOut, 'palm' | 'fingers'>>): void {
   const root = CLAV.clone().applyQuaternion(b.chest).add(chestOf(b));
   const back = b.chest.clone().invert();
   // the collarbone goes with the arm: on and up, as far as it goes

@@ -208,7 +208,8 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     g.player.buffer.action = null;
     pulled = 1;
     inFog.reset();
-    if (!scene.bare) ui.bars(true);
+    if (scene.bare) ui.open?.();
+    else ui.bars(true);
     if (scene.dark) ui.fade('black', 0);
     for (const b of beatsBetween(scene, -1, 0)) perform(r, b);
   };

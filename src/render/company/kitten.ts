@@ -396,7 +396,8 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     brought = null;
     if (v.sign) { // it sat on the other side of the Elder Sign, as he got up
       const a = ahead(); // (beside the line from the lens through him, or he himself would hide it; the lantern's side first)
-      const at = [0.62, -0.55, 0.85, -0.8, 1.1, -1.1, 0.4, -0.4].flatMap((o) => [2.3, 1.9, 2.8].map((d) => ({ x: me.x + Math.sin(a + o) * d, y: 0, z: me.z + Math.cos(a + o) * d }))).find((p) => footAt(g, p.x, p.z, 0.25) !== null);
+      const places = [0.62, -0.55, 0.85, -0.8, 1.1, -1.1, 0.4, -0.4].flatMap((o) => [2.3, 1.9, 2.8].map((d) => ({ x: me.x + Math.sin(a + o) * d, y: 0, z: me.z + Math.cos(a + o) * d }))).filter((p) => footAt(g, p.x, p.z, 0.25) !== null);
+      const at = places.find((p) => bareAt(p.x, p.z)) ?? places[0];
       if (!at) return void (known = -1);
       w.put({ ...at, y: g.world.ground(at.x, at.z) }, Math.atan2(me.x - at.x, me.z - at.z));
       w.eyes = his();

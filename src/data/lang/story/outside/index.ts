@@ -4,6 +4,7 @@
  */
 
 import type { ThreeTongues } from '../tongues';
+import { CLAIMED_LINES } from './claimed';
 import { DEEDS_LINES } from './deeds';
 import { DEEDS_FAR_LINES } from './deedsFar';
 import { HIS_ECHOES_LINES } from './hisEchoes';
@@ -18,6 +19,7 @@ import { VOICE_LINES } from './voice';
 import { WRONGS_LINES } from './wrongs';
 
 export const OUTSIDE_LINES: Readonly<Record<string, ThreeTongues>> = {
+  claimed: CLAIMED_LINES,
   deeds: DEEDS_LINES,
   deeds_far: DEEDS_FAR_LINES,
   turnings_far: TURNINGS_FAR_LINES,

@@ -28,6 +28,8 @@ export interface Company {
   readonly kitten: KittenView;
   readonly windows: WindowSigns;
   readonly midst: MidstView;
+  /** Who shows a scene (main.ts says it once): without it there is none of them in their midst. */
+  films: MidstView['films'];
   /** What else than the small one there is to look at (tools/company_shots.mjs). */
   at(): { x: number; y: number; z: number } | null;
 }
@@ -93,6 +95,7 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
     kitten,
     windows,
     midst,
+    films: midst.films,
     at: () => windows.at() ?? sameWay?.at() ?? null,
     update(camera, time, seen) {
       eye.setFromMatrixPosition(camera.matrixWorld);

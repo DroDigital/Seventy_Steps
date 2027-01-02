@@ -59,6 +59,7 @@ import { clipOf } from './playerClips';
 import { layDown } from './company/lying';
 import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { cower, layStone } from './figureStone';
+import { createLookUp } from './lookUp';
 import { STONE } from './stoneGaze';
 import { applyHitReact, kickByBlow, newHitReact, stepHitReact, type HitReact } from './hitReact';
 import { answerStruck, legsThrown, newAnswer, type Answer } from './struckAnswer';
@@ -310,6 +311,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
 
   const speaking = createSpeakingNow(g);
   const cast = createCareCast(g); // whoever is in the investigator's care, and whoever has a part in that (docs/IN_YOUR_CARE.md)
+  const lookUp = createLookUp(g); // his face, as it goes up to the point in the night sky (docs/OUTSIDENESS.md 4)
   let sheltered = false;
   let resting = false; // whether he is only being pictured at rest (`atRest`), with the clock run on: no blow is taken then, and no blood falls
   const standing: Standing = { id: 0, dt: 0, time: 0, speed: 0, y: 0, free: 0, me: null, sheltered: false, dozing: false, stock: (ware) => stockLeft(g, ware) };
@@ -437,12 +439,13 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
       goTo(footing, dt, f.root.position.x, f.root.position.z, f.root.rotation.y);
       if (inCutscene || falling || (id === g.player.id && g.player.mount.active)) forget(footing); // (a scene has him as it poses him; in the air and in the saddle he stands on nothing)
     }
+    const looks = id === g.player.id ? lookUp.of(alpha, dt, f.root.rotation.y, speed < 0.05 && !move && !guard && v.kneel === 0 && !falling && !g.player.mount.active) : null;
     const set = id === g.player.id ? STONE.fixed : 0; // a gaze has them wholly: crouched, their hands before their face, and still (figureStone.ts)
     v.stoneAt = set > 0 ? (v.stoneAt ?? time) : null;
     if (v.stoneAt !== null) {
       pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: v.stride, guard: false, flinch: 0, rollYaw: 0, time: v.stoneAt, ground: groundAbout(g, f.root), snow: v.sunk, kneel: set, weapon: pilot?.weapon });
       cower(f, set);
-    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root, id === g.player.id && g.player.gatePass ? (x, z) => groundWalked(g, x, z) : undefined), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, turning: id === g.player.id ? turningOf() ?? undefined : undefined, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined, held: pilot ? cast.hand(id, f, time, dt) : undefined });
+    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : looks ? time - lookUp.late : time, ground: groundAbout(g, f.root, id === g.player.id && g.player.gatePass ? (x, z) => groundWalked(g, x, z) : undefined), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, turning: id === g.player.id ? turningOf() ?? undefined : undefined, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined, held: pilot ? cast.hand(id, f, time, dt) : undefined, looks: looks ?? undefined });
     if (v.own && v.actK > 0) atTheirOwn(id, v, post?.yaw ?? tr.yaw, dt, time);
     const cared = person ? cast.pose(id, v.who!, f, { time: time + id * 1.7, dt, speed, ground: groundAbout(g, f.root) }) : 0; // in his care, or in the scene of it
     if (id === g.player.id) {

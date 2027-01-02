@@ -3,7 +3,8 @@
  * fade to a colour and back, a line said low on the screen, a horror's name with a line beneath it,
  * and the small hint that a key skips it. All of it sits under the menus (z 5, the pause menu's 6
  * above), and none of it takes a click. The scene's timing is cinema.ts's; each call here starts a
- * transition of the browser's own.
+ * transition of the browser's own. A scene without bars has only the words, and in the corner the one
+ * thing that can be done in it, with a line that fills while its key is held (2027-01-02).
  */
 
 import { CAPTION_BAND, captionSize } from './captions';
@@ -29,6 +30,12 @@ const CUT = 280; // ms, and when they are cut short
 export interface CinemaUi {
   /** The bars slide in (or out) over `seconds`. */
   bars(on: boolean, seconds?: number): void;
+  /** A scene begins that has none. */
+  open?(): void;
+  /** The game is paused over the scene (or goes on): its words and its fades wait. */
+  rest?(on: boolean): void;
+  /** What a key held down does in it: the words, how far it has been held, and how plainly all that is to be seen (0: it is not there), each from 0 to 1. Every frame. */
+  leave?(text: string, held: number, shown: number): void;
   /** The screen goes to `tint` (or, for clear, lifts) over `seconds`; a `seconds` of 0 is at once. */
   fade(tint: Tint, seconds: number): void;
   caption(text: string, hold: number): void;
@@ -68,6 +75,9 @@ export function createCinemaUi(): CinemaUi {
   const line = div(`font:italic calc(16px * var(--ui, 1))/1.5 ${PERIOD};letter-spacing:.12em;color:${BONE};opacity:.75;margin-top:calc(8px * var(--ui, 1));text-shadow:${HALO_SMALL};max-width:90vw`, words);
   const hint = div(`position:absolute;right:3vw;top:${BAR / 2 - 1}%;font:calc(11px * var(--ui, 1)) ${PERIOD};letter-spacing:.2em;color:${BONE};opacity:0`, root);
   const prompt = div(`position:absolute;left:0;right:0;top:${BAR + 3}%;text-align:center;font:calc(18px * var(--ui, 1)) ${PERIOD};letter-spacing:.16em;padding-left:.16em;color:#c9a45c;text-shadow:0 0 12px #000,0 0 3px #000;opacity:0`, root);
+  const way = div(`position:absolute;right:3vw;top:${BAR / 2 - 1}%;opacity:0;text-align:right`, root);
+  const wayWords = div(`font:calc(13px * var(--ui, 1)) ${PERIOD};letter-spacing:.2em;margin-right:-.2em;color:${BONE};text-shadow:${HALO_SMALL};white-space:nowrap`, way);
+  const wayDone = div('height:max(1px, calc(1.5px * var(--ui, 1)));margin-top:calc(5px * var(--ui, 1));background:#c9a45c;box-shadow:0 0 3px #000;transform-origin:right;transform:scaleX(0)', way);
   let veilAnim: Animation | undefined;
   let scene = 0; // which scene's bars these are: a scene begun since a clear keeps the layer
 
@@ -101,13 +111,26 @@ export function createCinemaUi(): CinemaUi {
     to(node, [{ transform: now === 'none' ? (on ? `translateY(${out})` : at) : now }, { transform: on ? at : `translateY(${out})` }], seconds * 1000, 'ease-in-out');
   };
 
+  const begins = (): void => {
+    root.style.display = 'block';
+    scene++;
+    cutWords(); // (the last scene's, if they are still up)
+  };
+
   return {
+    open: begins,
+    rest(on) {
+      for (const a of root.getAnimations({ subtree: true })) on ? a.pause() : a.play();
+    },
+    leave(text, held, shown) {
+      const words = shown > 0 ? `${glyph('interact')} · ${text}` : '';
+      if (wayWords.textContent !== words) wayWords.textContent = words;
+      way.style.opacity = String(Math.round(shown * 100) / 100);
+      wayDone.style.transform = `scaleX(${held.toFixed(3)})`;
+    },
     bars(on, seconds = 0.8) {
       root.style.display = 'block';
-      if (on) {
-        scene++;
-        cutWords(); // (the last scene's, if they are still up)
-      }
+      if (on) begins();
       slide(top, 'top', on, seconds);
       slide(bottom, 'bottom', on, seconds);
     },
@@ -150,7 +173,7 @@ export function createCinemaUi(): CinemaUi {
       prompt.style.opacity = text ? '1' : '0';
     },
     clear(seconds = 0.8, cut = false) {
-      prompt.style.opacity = '0';
+      prompt.style.opacity = way.style.opacity = '0';
       if (cut) cutWords();
       else to(shade, [{ opacity: 1 }, { opacity: 0 }], seconds * 1000); // the dark behind a name lifts with the bars: the ground it lies on is fought on now
       hint.style.opacity = '0';
@@ -163,7 +186,7 @@ export function createCinemaUi(): CinemaUi {
     wipe() {
       for (const n of [caption, card, shade, veil, top, bottom]) n.getAnimations().forEach((a) => a.cancel());
       veilAnim = undefined;
-      veil.style.opacity = caption.style.opacity = card.style.opacity = hint.style.opacity = prompt.style.opacity = '0';
+      veil.style.opacity = caption.style.opacity = card.style.opacity = hint.style.opacity = prompt.style.opacity = way.style.opacity = '0';
       top.style.transform = 'translateY(-100%)';
       bottom.style.transform = 'translateY(100%)';
       root.style.display = 'none';

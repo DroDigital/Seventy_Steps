@@ -7,6 +7,7 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'hud.track.lay': 'Deposita: {name}',
   'hud.track.care': "Quédate junto a: {name}", // somebody in one's care (docs/IN_YOUR_CARE.md)
   'hud.sayAloud': "Dilo en voz alta", // where somebody stood
+  'hud.lookAway': "apartar la vista", // the key held down under the thing in the night sky
   'hud.takeUp': "Recoge: {name}", // ...and what they left there
   'talk.goodNight': 'Buenas noches.',
   'talk.rather': 'Prefiero no decirlo.',

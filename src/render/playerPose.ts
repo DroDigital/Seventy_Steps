@@ -10,6 +10,7 @@ import type { Stowed } from '../data/player/playerClips';
 import { SIM } from '../data/tuning';
 import type { HandOut } from './careActs/hand';
 import { handHeld } from './careHand';
+import { layLook, type LooksUp } from './lookUp';
 import type { Figure } from './figures';
 import { blendAt, type Ground } from './gait';
 import { breathe } from './playerActing';
@@ -61,6 +62,7 @@ export interface PlayerInput {
   turning?: { at: number; sure: number }; // the silver key turned before the Guide (turningHand.ts)
   offered?: { out: number; closed: number }; // his free hand held out for what is given him, and closed on it: 0 to 1
   held?: HandOut; // his free hand held out to somebody in his care, or laid on them (careHand.ts)
+  looks?: LooksUp; // his face raised to the point in the night sky, and what the rest of him does with it (lookUp.ts)
 }
 
 /** A clip of his at frame `t`, as a body. */
@@ -196,6 +198,7 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   if (p.offered) offered(p.offered.out, BODY);
   else if (p.turning) turned(p.turning.at, p.turning.sure, BODY);
   if (p.held) handHeld(BODY, p.held, p.weapon);
+  else if (p.looks) layLook(BODY, p.looks, p.time);
   lay(BODY, p, blendAt(p.speed).stride * (1 - knelt));
   setBody(f, BODY);
   const drawn = isDrawn(p) && !p.guard; // (he blocks with the cane whole)

@@ -6,7 +6,8 @@
  *   node tools/company_shots.mjs <out dir> [--step 2] [--from 2] [--every 0.5] [--frames 8] [--cols 4] [--walk 0.6] [--view game|near|side|top] [--hour 0.4] [--foe ghoul] [--dark]
  *        [--gain 1] [--crop 1] [--info] [--url http://127.0.0.1:5173] [--quick] <kind>:<x>:<z>[:<yaw>] ...
  *
- * `kind`: one of data/companyStirs.ts's, `sign` for the moment at the Elder Sign, or `none`. `x`, `z`: the world's metres, `yaw` degrees. It writes `<kind>-<n>.png` and the row as `<kind>.png`.
+ * `kind`: one of data/companyStirs.ts's, `sign` for the moment at the Elder Sign, `midst` for the cats about him there (`midstagain`: as it is the second time), `street` for the street of
+ * candles (with `--walk 1`), or `none`. `x`, `z`: the world's metres, `yaw` degrees. It writes `<kind>-<n>.png` and the row as `<kind>.png`.
  *   --step    how many names stand by him (2 to 5)       --walk    the share of the time he walks on, and stands the rest (0: he stands)
  *   --view    the game's own lens; `near`, `side`: close to whoever came; `top`: from above        --foe   one of that kind before him, which has not seen him
  *   --info    the draws and triangles of a frame with them and without, and what it is doing at each picture
@@ -42,7 +43,7 @@ const pass = (seconds) => page.evaluate(async ({ seconds, walk, dark }) => {
       window.__at = (window.__at ?? 0) + 1 / 60;
       const goes = walk > 0 && window.__at % 10 < 10 * walk;
       if (dark) g.mind.sanity = 100;
-      stepGame(g, { ...emptyInput(), moveY: goes ? 1 : 0 });
+      if (window.cinema.step(1 / 60)) stepGame(g, { ...emptyInput(), moveY: goes ? 1 : 0 }); // (a scene keeps the time of the world under it)
     }
     window.fxlab.pass(0.1);
     await new Promise((r) => requestAnimationFrame(r));
@@ -113,6 +114,17 @@ try {
         if (t) [t.pos.y, t.yaw] = [g.world.ground(t.pos.x, t.pos.z), kind === 'leap' ? a + Math.PI : a + 0.6];
       }
       if (kind === 'none') return 'nobody';
+      if (kind === 'street') {
+        g.overworld.told.delete('company:candles');
+        return 'the street of candles, as he walks';
+      }
+      if (kind.startsWith('midst')) {
+        window.life.company.films(window.cinema);
+        const { inTheirMidst, MIDST } = await import('/src/systems/midst.ts');
+        if (kind === 'midst') for (const k of [MIDST.key, `${MIDST.key}:trace`]) g.overworld.told.delete(k);
+        inTheirMidst(g);
+        return `in their midst, ${kind === 'midst' ? 'the first time' : 'again'}`;
+      }
       const c = await import('/src/systems/company.ts');
       if (kind === 'sign') return JSON.stringify(c.comes(g, 'walk', { sign: true }, 'cats'));
       return JSON.stringify(c.comesIf(g, kind));
@@ -129,12 +141,14 @@ try {
         const c = document.createElement('canvas');
         [c.width, c.height] = [Math.round(src.width / crop), Math.round(src.height / crop)];
         c.getContext('2d').drawImage(src, (src.width - c.width) / 2, (src.height - c.height) * 0.62, c.width, c.height, 0, 0, c.width, c.height);
+        const night = window.life.company.midst?.dark();
+        if (night) c.getContext('2d').drawImage(night, 0, 0, c.width, c.height);
         (window.__row ??= []).push({ label, c });
         const info = window.pipeline.renderer.info.render;
         const g = window.game;
         const p = g.ecs.c.transform.get(g.player.id).pos;
         const k = window.life.company.kitten.now();
-        return { url: c.toDataURL('image/png'), info: `${info.calls} draws ${info.triangles} triangles; him ${p.x.toFixed(1)},${p.z.toFixed(1)}; ${k ? `it ${Math.hypot(k.x - p.x, k.z - p.z).toFixed(1)} m off, ${k.mind} ${k.doing} at height ${(k.y - g.world.ground(k.x, k.z)).toFixed(2)}` : 'none about'}` };
+        return { url: c.toDataURL('image/png'), info: `${info.calls} draws ${info.triangles} triangles; him ${p.x.toFixed(1)},${p.z.toFixed(1)}; ${k ? `it ${Math.hypot(k.x - p.x, k.z - p.z).toFixed(1)} m off, ${k.mind} ${k.doing} at height ${(k.y - g.world.ground(k.x, k.z)).toFixed(2)}` : 'none about'}; ${window.life.company.midst?.cats() ?? 0} cats about him` };
       }, { crop: num('--crop', 1), label: `${(from + i * every).toFixed(1)} s` });
       await blind(page, true);
       await page.evaluate(() => { window.__lens = false; });
