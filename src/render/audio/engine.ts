@@ -44,6 +44,8 @@ export interface AudioEngine {
   setMuffle(amount: number): void;
   /** The ambience and drones give way (round 26: the ground goes quiet before a horror): 0 not at all, 1 to almost nothing. Not the title's theme or the boss scores. */
   setHush(amount: number): void;
+  /** What is left of the places' own sounds in the silence about the thing in the night sky (claimQuiet.ts), 0..1. */
+  setStill(left: number): void;
   /** A blow to the head (2026-12-28): the world's high end shut at once by `amount` (0..1), and open again within a second. The spoken lines are not touched. */
   daze(amount: number): void;
   /** Something louder than all else (a shot): the bed, what a place sounds of, the scores and the music give way by `amount` (0..1) for a moment. The one-shots do not, so no warning is lost under it. */
@@ -178,12 +180,12 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
 const HUSHED = 0.94; // the share of the bed a full hush takes away
 const PLACED_HUSHED = 0.25; // ...and of what the place itself sounds of: the land falls still before a horror, and what is left to hear is its own ground
 
-function setBusLevels(g: Graph, l: Levels, hush = 0): void {
+function setBusLevels(g: Graph, l: Levels, hush = 0, still = 1): void {
   g.deep?.level(l.sfx);
   const at = g.ctx.currentTime;
   for (const [node, v] of [[g.music, l.music], [g.score, l.music], [g.sfx, l.sfx]] as const) node.gain.setTargetAtTime(v, at, 0.05);
   g.bed.gain.setTargetAtTime(l.ambience * (1 - HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
-  g.placed.gain.setTargetAtTime(l.ambience * (1 - PLACED_HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
+  g.placed.gain.setTargetAtTime(l.ambience * (1 - PLACED_HUSHED * hush) * still, at, hush > 0 ? 0.8 : 0.05);
 }
 
 export function createAudioEngine(volume: number, levels: Levels = { music: 1, sfx: 1, ambience: 1 }): AudioEngine {
@@ -192,6 +194,7 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
   let amount = 0;
   let muffled = 0; // how far the world's sound is dulled (setMuffle)
   let hushed = 0; // how far the bed has given way (setHush)
+  let still = 1; // what is left of the places' own sounds (setStill)
   const waiting: ((ctx: AudioContext) => void)[] = [];
   const start = (): void => {
     if (graph) {
@@ -253,13 +256,18 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     },
     setLevels(l) {
       levels = { ...l };
-      if (graph) setBusLevels(graph, levels, hushed);
+      if (graph) setBusLevels(graph, levels, hushed, still);
     },
     setHush(a) {
       const k = Math.min(1, Math.max(0, a));
       if (!graph || Math.abs(k - hushed) < 0.02) return; // asked every frame: told of a change
       hushed = k;
-      setBusLevels(graph, levels, k);
+      setBusLevels(graph, levels, k, still);
+    },
+    setStill(left) {
+      if (!graph || left === still) return; // asked every frame: told of a change
+      still = left;
+      graph.placed.gain.setTargetAtTime(levels.ambience * (1 - PLACED_HUSHED * hushed) * still, graph.ctx.currentTime, 0.2);
     },
     setDistortion(a) {
       if (!graph || Math.abs(a - amount) <= 0.02) return;

@@ -2,18 +2,22 @@
  * The silence about the thing in the night sky, as it is heard and seen (data/claimHush.ts has its course; docs/OUTSIDENESS.md 4.3, 4.6): how much there is now of the insects, of the wind, of
  * his lamp's hiss and of everything else, for whoever plays them (audio/ambience.ts, claimCrickets.ts, leafBed.ts, lanternVoice.ts, creatureVoices.ts, atm/, gameAudio.ts) or shows them
  * (weather.ts: the grass and the leaves stand still; fauna.ts, skyLife.ts: so does whatever lives there). The whole of it on its own night, and a part of it whenever it sings in a later one;
- * and before either, its coming. Told once a frame, before all of these. Render only.
+ * and before either, its coming. Told once a frame, before all of these. 2027-01-02: and what the tall man's nearness leaves of the night's small voices, beside it (`HIS_QUIET`). Render only.
  */
 
 import { ANY_NIGHT, NEAR_LETS, QUIET_BREAKS, QUIET_OVER, QUIET_PARTS, quietAt, secondsOf, type Hushed, type Quiet } from '../data/claimHush';
 import { claimNears } from '../systems/claim';
 import { lastWordOf, songNears } from '../systems/claimSung';
 import type { Game } from '../systems/components';
+import { hisHush } from '../systems/tallMan';
 
 /** As on any other night, whenever there is nothing of it. */
 export const CLAIM_QUIET: Quiet = { ...ANY_NIGHT };
 /** Whether whatever lives about him holds still for it: from the moment the crickets stop until something calls again. */
 export const CLAIM_STILL = { on: false };
+
+/** What is left of the frogs and the crickets where the tall man stands, and whether anything calls there (docs/OUTSIDENESS.md 5.4): they leave off by degrees as one comes near him, and come back. */
+export const HIS_QUIET = { insects: 1, calls: true };
 
 export interface ClaimQuiet {
   /** Each drawn frame; `time` the seconds the world has run. */
@@ -42,6 +46,9 @@ export function createClaimQuiet(g: Game): ClaimQuiet {
   return {
     update(time) {
       const ow = g.overworld;
+      const his = hisHush(g);
+      HIS_QUIET.insects = 1 - his;
+      HIS_QUIET.calls = his < 0.3;
       const now = ow?.claiming;
       const song = ow?.singing?.drowned === null ? ow.singing : null;
       CLAIM_STILL.on = !!now || !!song || (back !== 'lets' && at < QUIET_OVER[back] && CLAIM_QUIET.calls < 1);

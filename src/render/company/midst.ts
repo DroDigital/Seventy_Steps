@@ -283,9 +283,9 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
         known = m.n;
         begin(m);
       }
+      sight.look(camera); // (before the traces ask what is seen: they took themselves up again in their first frame)
       traces.update(time, sight, seen);
       if (!film && !cats.length && !kinds.size) return;
-      sight.look(camera);
       eye.setFromMatrixPosition(camera.matrixWorld);
       if (film) {
         const { t, times } = film;

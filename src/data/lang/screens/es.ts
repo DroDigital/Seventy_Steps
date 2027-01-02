@@ -163,7 +163,6 @@ export const ES_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'map.surveyBegun': 'Reconocimiento iniciado',
   'act.relight': 'reavivar la lámpara',
   'act.key': 'alargar la mano hacia la llave de plata',
-  'act.man': 'atender al hombre alto',
   'act.helm': 'tomar el timón del Alert',
   'act.chant': 'entonar el conjuro',
   'act.powder': 'esparcir el polvo de Ibn Ghazi ({n})',

@@ -14,6 +14,7 @@ import { getEntity } from '../data/registry';
 import { HIM, HIS_NAME } from '../data/strangers';
 import { spokenAs, shown } from '../data/speech';
 import { AT_THE_CORNER, COURTESIES, EVENING, FIRST_WORD, KINDNESSES, SENT_FOR, STRUCK, WHERE_HE_IS, type Courtesy, type Kindness } from '../data/tallMan';
+import { TALL_MAN_ECHOES } from '../data/tallManEchoes';
 import { HIS_KINDNESS, REFUSAL_PAYS } from '../data/tallManTuning';
 import { distXZ } from '../core/geom';
 import { poiSitesOf } from '../world/poiSites';
@@ -23,7 +24,7 @@ import type { Game } from './components';
 import { demoAllows } from './demo';
 import { copyDue } from './fairCopy';
 import { firstMeeting, sameMeeting, wordWith } from './meetings';
-import { claimed } from './outsideness';
+import { claimed, isTurned } from './outsideness';
 import { bountyOf } from './relics';
 import { hostId } from './seats';
 import { stepDue } from './steps';
@@ -220,10 +221,30 @@ function whereHeIs(g: Game): readonly string[] {
   return [WHERE_HE_IS];
 }
 
+const echoWaits = (land: string): string => `echo:${land}`;
+const echoKey = (land: string): string => key(`echo_${land}`);
+
+/** What comes back of what he was told, if it is this one's to say now: once, some evenings later, and not if it was taken back. Who it is depends on who is past muttering by then (`mute`). */
+export function echoOf(g: Game, who: string, mute: (who: string) => boolean): { land: string; line: string } | null {
+  const ow = g.overworld;
+  if (!ow?.told.has(HE_SPOKE)) return null;
+  for (const [land, echo] of Object.entries(TALL_MAN_ECHOES)) {
+    if (!ow.told.has(courtesyKey(land)) || isTurned(g, courtesyDeed(land)) || ow.told.has(echoKey(land)) || ow.said.has(echoWaits(land))) continue;
+    const says = echo.or && mute(echo.who) ? echo.or : echo;
+    if (says.who === who) return { land, line: says.line };
+  }
+  return null;
+}
+/** It has been heard. */
+export const echoHeard = (g: Game, land: string): void => void g.overworld!.told.add(echoKey(land));
+
 /** What comes of an answer to him, beyond what the answer itself does, and what he says after it. */
 export function hisAnswer(g: Game, who: string, question: string, reply: string): readonly string[] {
   if (who !== HERE || !COURTESIES[question]) return [];
-  if (reply === 'told') does(g, question);
+  if (reply === 'told') {
+    does(g, question);
+    g.overworld!.said.add(echoWaits(question)); // (what comes of it is not heard before the next rest: overheard.ts)
+  }
   else if (reply === 'rather_not') heavier(g, question);
   else return [];
   if (COURTESIES[question]!.silent) return [];

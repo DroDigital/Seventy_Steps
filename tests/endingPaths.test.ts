@@ -7,18 +7,19 @@ import { describe, expect, it } from 'vitest';
 import { DUNGEONS } from '../src/data/dungeons';
 import { KEY_DONE, KEY_REACH, KEY_STOPS, courtPlaces } from '../src/data/finale';
 import { deedKey, stepTaken } from '../src/data/outsideKeys';
-import { WANTING } from '../src/data/asks/tall_man_court';
+import { COURT_MAN, WANTING } from '../src/data/asks/tall_man_court';
 import { DEEDS, NAMES } from '../src/data/deeds';
-import { OUTSIDE } from '../src/data/outside';
+import { LEAN, OUTSIDE } from '../src/data/outside';
 import { STILL_HUMAN } from '../src/data/tallMan';
 import { ENDING_IDS } from '../src/data/endings';
 import { NPCS } from '../src/data/npcs';
 import { QUESTS } from '../src/data/quests';
 import { SHUT_INS } from '../src/data/shutIns';
 import { SEALS } from '../src/data/tuning';
-import { answer, openAsks, repliesOf } from '../src/systems/answers';
+import { answer, openAsks, repliesOf, type Row } from '../src/systems/answers';
 import { gatePlace } from '../src/systems/checkpoints';
 import type { Game } from '../src/systems/components';
+import { readAloud } from '../src/systems/courtTalk';
 import { COURT_SIGN, endGame, ended } from '../src/systems/endings';
 import { fightAction } from '../src/systems/fightActions';
 import { createWorldGame } from '../src/systems/game';
@@ -27,9 +28,9 @@ import { wayTo } from '../src/systems/leadWay';
 import { talk, topicOf } from '../src/systems/npcs';
 import { setStage } from '../src/systems/outsideLever';
 import { makeReady } from '../src/systems/roadLever';
-import { namesRead, outsideness, remeasure } from '../src/systems/outsideness';
+import { namesRead, outsideness, remeasure, signed } from '../src/systems/outsideness';
 import { isDone, stageOf, UNSTARTED } from '../src/systems/quests';
-import { courtEndings, needs, openEndings } from '../src/systems/roads';
+import { courtEndings, needs, openEndings, standing } from '../src/systems/roads';
 import { bossAwake, SEAL_REGIONS, sealsBroken } from '../src/systems/sealCount';
 import { briefLine } from '../src/ui/questBrief';
 import { worldLayout } from '../src/world/placements';
@@ -435,10 +436,19 @@ describe('the endings are told where they are chosen', () => {
     }
   });
 
-  it('past the threshold, with nobody left to name, he is attended and the dream ends', () => {
+  const HE = COURT_MAN.id;
+  const row = (g: Game, id: string): Row => openAsks(g, HE).rows.find((r) => r.id === id)!;
+
+  it('past the threshold, with nobody left to name, he asks whether they shall go up: an answer, held, and the dream ends', () => {
     const g = atHim((x) => setStage(x, 5));
     expect(courtEndings(g, COURT_SIGN)).toEqual(['herald']);
-    expect(pressed(g)).toEqual({ label: 'attend the tall man', ended: [{ id: 'herald' }], said: [] });
+    expect(pressed(g)).toEqual({ label: 'speak to the tall man', ended: [], said: [] });
+    expect(openAsks(g, HE).question!.asks).toEqual([expect.stringContaining('There is nobody to tell')]);
+    expect(openAsks(g, HE).rows.map((r) => [r.say, r.hold])).toEqual([['(I go with him.)', LEAN.throne], ['No.', 3], ['I am still thinking.', 0]]);
+    expect(openAsks(g, HE).leans, 'nothing leans, at the last').toBeNull();
+    const endings = record(g, 'Ending');
+    answer(g, HE, row(g, 'attend'));
+    expect(endings).toEqual([{ id: 'herald' }]);
   });
 
   it('whoever has people to name is asked for them first, reads them, and only then can go with him', () => {
@@ -447,11 +457,40 @@ describe('the endings are told where they are chosen', () => {
       setStage(x, 5);
     });
     expect(needs(g, 'herald').map((n) => n.kind)).toEqual(['names']);
-    expect(pressed(g)).toMatchObject({ label: 'speak to the tall man', ended: [], said: [expect.stringContaining('You have a list')] });
-    expect([namesRead(g), fightAction(g)?.label], 'asked for, and not read').toEqual([false, 'read him the names']);
-    expect(pressed(g)).toMatchObject({ ended: [], said: [expect.stringContaining('Shall we go up?')] });
+    expect(pressed(g)).toEqual({ label: 'speak to the tall man', ended: [], said: [] });
+    expect(openAsks(g, HE).question!.asks).toEqual([expect.stringContaining('You have a list')]);
+    expect(openAsks(g, HE).rows.map((r) => [r.id, r.hold, r.shows])).toEqual([['names', LEAN.names, 'names'], ['no', 3, undefined], ['leave', 0, undefined]]);
+    expect([namesRead(g), openEndings(g)], 'asked for, and not read').toEqual([false, []]);
+    expect(new Set(readAloud(g)).size, 'everybody, each once').toBe(standing(g).length);
+    expect(answer(g, HE, row(g, 'names')).lines).toEqual([]);
     expect(namesRead(g)).toBe(true);
-    expect(pressed(g)).toEqual({ label: 'attend the tall man', ended: [{ id: 'herald' }], said: [] });
+    expect(openAsks(g, HE).question!.asks).toEqual([expect.stringContaining('Shall we go up?')]);
+    const endings = record(g, 'Ending');
+    answer(g, HE, row(g, 'attend'));
+    expect(endings).toEqual([{ id: 'herald' }]);
+  });
+
+  it('beside each of them stands the other answer: the hand is opened, the names are had back, and he does not ask again, here or on the hill', () => {
+    for (const read of [false, true]) {
+      const g = atHim((x) => {
+        READY[1](x);
+        setStage(x, 5);
+      });
+      const opened = record(g, 'HandOpened');
+      pressed(g);
+      if (read) answer(g, HE, row(g, 'names'));
+      const { lines } = answer(g, HE, row(g, 'no'));
+      expect(lines).toHaveLength(2);
+      expect(lines[1]).toContain(read ? 'You had better keep it, then.' : 'I shall not ask you again.');
+      expect([opened.length, namesRead(g), ([1, 2, 3] as const).some((n) => signed(g, n)), ended(g)]).toEqual([1, false, false, false]);
+      expect(openAsks(g, HE).rows, 'the talk is over').toEqual([]);
+      expect(pressed(g).said).toEqual([STILL_HUMAN, WANTING.oath]);
+      g.events.emit('Travelled', { via: 'sign', to: 'hub_quad', name: '' });
+      expect(openAsks(g, 'tall_man').question?.id, 'he keeps his word').not.toBe('oath');
+      // but the way is as open as it was, for whoever speaks of it himself; and at the end of it he asks as he did
+      setStage(g, 5);
+      expect(openAsks(g, HE).question?.id).toBe('list');
+    }
   });
 
   it('all three endings have a way to them in the data: the Guide, and the Court for the other two, which the main line ends on', () => {

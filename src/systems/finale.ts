@@ -1,6 +1,6 @@
 /**
- * The Court's two endings, done in the world (round 98): the silver key seals the Gate, and E on the
- * tall man attends him. The sign's rest is untouched (the key's reach stops short of the rise).
+ * The Court's two endings, done in the world (round 98): the silver key seals the Gate, and the
+ * tall man is attended. The sign's rest is untouched (the key's reach stops short of the rise).
  *
  * 2026-12-29 (docs/OUTSIDENESS.md 9.2, 9.5): the key ends nothing by itself any more. While its road wants something, E tries it: it turns as
  * far as it will go, and one line says why it goes no farther. With the road whole, E holds a hand out to it, and what ends the dream is an
@@ -8,23 +8,23 @@
  *
  * 2027-01-02: nor does the tall man. The author: "the current herald/bad ending should only be accessible once the player surpasses a defined corruption
  * threshold". Until nothing is wanting for his end (roads.ts `needs`, the one rule the sign, the journal and the lead go by as well) he only says so,
- * and is looked at; and whoever has people to name reads him the names first. The talk he is to have here (data/asks/tall_man_court.ts) takes the place of `speakToHim`.
+ * and is looked at. Then he is spoken with like anybody: whoever has people to name is asked for them first, and what ends the dream is an answer, held
+ * (data/asks/tall_man_court.ts, courtTalk.ts). The ending itself, from its first frame on, is as it was.
  */
 
 import { t } from '../core/i18n';
 import { yawOf, type V3 } from '../core/geom';
 import { KEY } from '../data/asks/silver_key';
-import { COURT_MAN, TALL_MAN_COURT, WANTING } from '../data/asks/tall_man_court';
+import { COURT_MAN, WANTING } from '../data/asks/tall_man_court';
 import { courtPlaces, KEY_DONE, KEY_REACH, KEY_STOPS, KEY_VIEW, MAN_REACH } from '../data/finale';
-import { KEY_TRIED } from '../data/outsideKeys';
+import { HE_SPOKE, KEY_TRIED } from '../data/outsideKeys';
 import { STILL_HUMAN } from '../data/tallMan';
 import { worldLayout } from '../world/placements';
 import type { Game } from './components';
-import { COURT_SIGN, courtOpen, endGame, ended } from './endings';
+import { COURT_SIGN, courtOpen, ended } from './endings';
 import { signed } from './outsideness';
 import { needs, type Need } from './roads';
 import type { FightAction } from './signatures';
-import { readNames } from './steps';
 
 /** When the key was last tried, by the game's own frames. */
 const tried = new WeakMap<Game, number>();
@@ -84,14 +84,6 @@ function reachForKey(g: Game): void {
   g.events.emit('Talked', { npc: KEY.id, name: KEY.name, title: '', lines: [] });
 }
 
-/** Whom he has asked for the names, this time at the throne: the next E reads them, and not the first. */
-const askedNames = new WeakMap<Game, true>();
-
-/** What he asks at the throne, by the question's id. */
-const asks = (id: string): readonly string[] => TALL_MAN_COURT.questions.find((q) => q.id === id)?.asks ?? [];
-
-const says = (g: Game, lines: readonly string[]): void => g.events.emit('Talked', { npc: COURT_MAN.id, name: COURT_MAN.name, title: '', voice: COURT_MAN.voice, lines: [...lines] });
-
 /** What of it is wanting, as it is seen. */
 function wantingLine(g: Game, need: Need): string {
   if (need.kind !== 'step') return WANTING.sky;
@@ -100,16 +92,15 @@ function wantingLine(g: Game, need: Need): string {
   return signed(g, 3) ? WANTING.page : WANTING.throne;
 }
 
-/** He is spoken to while something is wanting: he says that there is, or asks for the names, or hears them. None of it ends anything. */
-function speakToHim(g: Game, need: Need): void {
+/**
+ * He is spoken to. While something is wanting he says that there is, and is looked at; else what he asks stands at once, as in any talk, with what can be said to it (courtTalk.ts). Nothing but the
+ * answer that goes with him ends anything.
+ */
+function speakToHim(g: Game): void {
+  const wanting = needs(g, 'herald').find((n) => n.kind !== 'names');
   seen.set(g, { reaching: true, from: g.frame, let: false, him: true });
-  if (need.kind !== 'names') return says(g, [STILL_HUMAN, wantingLine(g, need)]);
-  if (!askedNames.has(g)) {
-    askedNames.set(g, true);
-    return says(g, asks('list'));
-  }
-  askedNames.delete(g);
-  if (readNames(g)) says(g, asks('throne'));
+  g.overworld!.told.add(HE_SPOKE); // (he says where he is to be found: from then on he is found there)
+  g.events.emit('Talked', { npc: COURT_MAN.id, name: COURT_MAN.name, title: '', voice: COURT_MAN.voice, lines: wanting ? [STILL_HUMAN, wantingLine(g, wanting)] : [] });
 }
 
 const court = () => worldLayout().signs.find((s) => s.id === COURT_SIGN);
@@ -136,13 +127,11 @@ export function finaleAction(g: Game): FightAction | null {
     };
   }
   if (near(at.man, MAN_REACH)) {
-    const want = needs(g, 'herald')[0];
     return {
-      label: t(!want ? 'act.man' : want.kind === 'names' && askedNames.has(g) ? 'act.names' : 'act.manSpeak'),
+      label: t('act.manSpeak'),
       run() {
         me.yaw = me.prevYaw = yawOf(at.man.x - me.pos.x, at.man.z - me.pos.z);
-        if (want) speakToHim(g, want);
-        else endGame(g, 'herald');
+        speakToHim(g);
       },
     };
   }

@@ -98,7 +98,7 @@ export interface Reply extends Cond {
   held?: number; // it is held for so many seconds, whoever one is by then (else data/outside.ts `LEAN`)
   opens?: 'gate'; // (the Guide's alone) he hears the turnings of the key, and opens the Gate or says what is wanting (systems/guide.ts): his words stand after `then`, and with the Gate open the talk is over
   aside?: true; // (likewise) he stands aside, which is his fall, and the talk is over
-  shows?: 'turnings' | 'voices'; // and what its road was made of is seen and heard for as long as it is held (data/held.ts)
+  shows?: 'turnings' | 'voices' | 'names'; // and what its road was made of is seen and heard for as long as it is held (data/held.ts); `names`: those one stood by, going out
   ends?: EndingId; // the dream ends with it, and it can only be given while nothing is wanting for that end (systems/roads.ts `needs`)
   leads?: EndingId; // this is the way out one means to take: it is followed from now on, and after `then` stands what is still wanting for it (data/roads.ts). It binds nobody
 }

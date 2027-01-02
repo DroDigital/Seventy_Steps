@@ -2,7 +2,8 @@
  * What is heard of the thing in the night sky (docs/SOUND.md, "The voice in the night sky"; docs/OUTSIDENESS.md 4). The notes are data/claimSong.ts's, and the picture is made from the
  * same: here is in which recording each of them lies, when it begins and how loud it is. The scene is in parts that each begin on a beat and run on past the next one's
  * beginning, so that a slow machine is in step again with every part. How the voices and the muttering swell, thirty times a second, is data/claimSwell.ts, measured in the same
- * recordings. Made by nobody's hand but a program's, out of the voices of the people of this game. Data only.
+ * recordings. Made by nobody's hand but a program's, out of the voices of the people of this game. What goes before the first star and comes after the last is his own: he draws breath as it
+ * begins, and holds it, for the whole of it, and lets it go when it is over; and there is one cricket. Data only.
  */
 
 import { BREATH, STOPS, SUNG } from './claimSong';
@@ -23,12 +24,15 @@ const gainOf = (name: string): number => CLAIM_GAINS[name] ?? 1;
 const lengthOf = (name: string): number => CLAIM_LENGTHS[name] ?? 0;
 const part = (name: string, from: number, to: number): ClaimPart => ({ file: `${DIR}/${name}`, from, to, lasts: lengthOf(name), gain: gainOf(name) });
 
+/** When he is first heard to breathe: out, and by and by in, and then no more. */
+export const BREATHES = 0.4;
 /** When the first star is heard, and when the last one has gone out. */
 export const FIRST_STAR = 6.5;
 export const LAST_STAR = 72.1;
 
-/** The scene, in order: the stars and the first note; the first two lines; the next two, nearer; the turning over, which comes in the midst of the fourth; the fifth, to where a hand comes down on it; and, out of nothing, the breath and the hush. */
+/** The scene, in order: his breath, which he holds from the first star on; the stars and the first note; the first two lines; the next two, nearer; the turning over, which comes in the midst of the fourth; the fifth, to where a hand comes down on it; and, out of nothing, the breath and the hush. */
 export const CLAIM_PARTS: readonly ClaimPart[] = [
+  part('breath', BREATHES, FIRST_STAR - 0.04), // (so that the first star has its own beginning)
   part('stars', FIRST_STAR, 18),
   part('far', 18, 34),
   part('nearer', 34, 42),
@@ -70,7 +74,7 @@ export function swellAt(of: ClaimSwell, seconds: number): number {
 }
 
 /** What is sung outside the scene, and what is piped: each a recording of its own. */
-export type ClaimPiece = 'couplet1' | 'couplet2' | 'couplet3' | 'couplet4' | 'step1' | 'step2' | 'step3' | 'step4' | 'answer' | 'fluteOne' | 'fluteThree' | 'fluteLast';
+export type ClaimPiece = 'couplet1' | 'couplet2' | 'couplet3' | 'couplet4' | 'step1' | 'step2' | 'step3' | 'step4' | 'answer' | 'fluteOne' | 'fluteThree' | 'fluteLast' | 'near' | 'cricket' | 'letsGo';
 export interface ClaimRecording {
   readonly file: string;
   readonly lasts: number; // seconds; of a loop, its length
@@ -91,4 +95,7 @@ export const CLAIM_PIECES: Readonly<Record<ClaimPiece, ClaimRecording>> = {
   fluteOne: piece('flute1', true), // at the Court: the first couplet without end...
   fluteThree: piece('flute3', true), // ...by three that do not agree...
   fluteLast: piece('flute_last'), // ...and once, the last couplet, that comes home
+  near: piece('near', true), // the crickets close about him, before it and after (render/audio/claimCrickets.ts)
+  cricket: piece('cricket'), // the one that begins again, and the one that answers it
+  letsGo: piece('lets_go'), // the breath he has held, let go
 };

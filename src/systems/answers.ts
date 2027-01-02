@@ -23,6 +23,7 @@ import { speakerDef } from '../data/speakers';
 import { careAsked, careOpen, careOver, isGone } from './careKept';
 import { beginCare, giveUp } from './care';
 import type { Game } from './components';
+import { atCourt, courtAnswered, courtAsks } from './courtTalk';
 import { ofTheGone, stands } from './conditions';
 import { endGame } from './endings';
 import { ended } from './endings';
@@ -132,7 +133,7 @@ export function openQuestions(g: Game, who: string): readonly Question[] {
   const settledBy = (q: Question): boolean => !q.anew && q.replies.some((r) => told.has(replyKey(who, q.id, r.id)) && (!r.step || signed(g, r.step))); // (a step undone since then can be asked for again)
   const again = reopened.get(g);
   const due = (q: Question): boolean => !stepAsked(q) || (stepAsked(q) === stepDue(g) && !stepJustAnswered(g)); // (never two at one meeting)
-  return asksOf(who)?.questions.filter((q) => (q.id === again || stands(g, q, who)) && due(q) && (q.id === again || !done(q)) && repliesOf(g, who, q).some((r) => !r.asking)) ?? []; // (to ask something back is no answer)
+  return asksOf(who)?.questions.filter((q) => (!atCourt(who) || courtAsks(g, q.id)) && (q.id === again || stands(g, q, who)) && due(q) && (q.id === again || !done(q)) && repliesOf(g, who, q).some((r) => !r.asking)) ?? []; // (to ask something back is no answer)
 }
 
 /** The first of them: one matter at a time. */
@@ -294,9 +295,11 @@ export function answer(g: Game, who: string, row: Row): Answer {
   if (r.turn) turn(g, r.turn);
   if (r.step) {
     takeStep(g, r.step);
-    told.delete(refused(r.step)); // (and undone, it can be asked for once more)
+    told.delete(refused(r.step)); // (and undone, it can be asked for once more: no earlier no of his stands in the way of it)
+    for (const x of question.replies) if (!x.step) told.delete(replyKey(who, question.id, x.id));
   }
   if (stepAsked(question)) stepAnswered(g);
+  if (atCourt(who)) courtAnswered(g, r.id);
   talkBegins(g);
   if (r.book) goBy(g, r.book);
   if (r.stood || r.token) standBy(g, who);

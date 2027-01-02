@@ -4,7 +4,7 @@
  * talk, in a fight, with something hunting the investigator close by, or while they lie dead; and never more than one
  * in HEARD.every frames, whoever it is. 2026-12-28: nor in the first moments after a place's own words; nobody has a name over
  * what they mutter until they have been spoken with, as on the map; and one who waits at a place falls silent once what they waited for is
- * done (their `hush`). A line that would give something away waits its time (`NOT_BEFORE`). Pure: no Three.js.
+ * done (their `hush`). 2027-01-02: what the tall man was told comes back once, in place of what they would have muttered (data/tallManEchoes.ts). A line that would give something away waits its time (`NOT_BEFORE`). Pure: no Three.js.
  */
 
 import { distXZ } from '../core/geom';
@@ -24,6 +24,7 @@ import { speechless } from './claimStill';
 import { isAbsent, type Game } from './components';
 import { stands } from './conditions';
 import { placeSpoke } from './pois';
+import { echoHeard, echoOf } from './tallManSays';
 
 export const heardKey = (npc: string, i: number): string => `heard:${npc}:${i}`;
 
@@ -40,25 +41,32 @@ export function overheardSystem(g: Game): void {
   if (g.player.listening !== null || c.dead.has(g.player.id) || (c.health.get(g.player.id)?.hp ?? 0) <= 0 || engagedFights(g).length || hunted(g)) return;
   if (g.frame - placeSpoke(g) < MUTTER.afterPlace * SIM.hz) return;
   const me = c.transform.get(g.player.id)!.pos;
-  let best: { npc: string; left: number[]; d: number } | undefined;
+  let best: { npc: string; left: number[]; d: number; echo: ReturnType<typeof echoOf> } | undefined;
+  const silent = (who: string): boolean => {
+    const hush = waiting(who)?.hush;
+    return isGone(g, who) || (!!hush && stands(g, hush));
+  };
   for (const [e, npc] of c.npc) {
     const at = c.transform.get(e)?.pos;
-    const lines = OVERHEARD[npc];
-    if (!at || !lines || isAbsent(g, e) || isGone(g, npc)) continue;
+    const echo = echoOf(g, npc, silent);
+    const lines = OVERHEARD[npc] ?? (echo && []);
+    if (!at || !lines || isAbsent(g, e) || silent(npc)) continue;
     const d = distXZ(at, me);
     if (d > HEARD.range || (best && d >= best.d)) continue;
-    const hush = waiting(npc)?.hush;
-    if (hush && stands(g, hush)) continue;
     const early = NOT_BEFORE[npc];
     const left = lines.map((_, i) => i).filter((i) => !ow.said.has(heardKey(npc, i)) && (!early?.[i] || stands(g, early[i])));
-    if (!left.length) continue;
+    if (!left.length && !echo) continue;
     if (!hasLineOfSight(g.world, { x: me.x, y: me.y + HEARD.seen, z: me.z }, { x: at.x, y: at.y + HEARD.seen, z: at.z })) continue;
-    best = { npc, left, d };
+    best = { npc, left, d, echo };
   }
   const name = best && nameOver(g, best.npc);
   if (!best || !name) return;
+  ow.heardAt = g.frame;
+  if (best.echo) {
+    echoHeard(g, best.echo.land);
+    return g.events.emit('Overheard', { name, text: best.echo.line });
+  }
   const i = best.left[Math.floor(hash2(g.frame, best.left.length, 11) * best.left.length)]; // by the frame, not the game's stream: what the people say is not what the world rolls next, and a replay hears the same
   ow.said.add(heardKey(best.npc, i));
-  ow.heardAt = g.frame;
   g.events.emit('Overheard', { name, text: OVERHEARD[best.npc][i] });
 }

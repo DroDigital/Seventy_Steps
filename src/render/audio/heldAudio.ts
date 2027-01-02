@@ -3,17 +3,20 @@
  * the nine turnings at the Guide, one with each of the seven names at the Court. They fall by the share of the hold, by the same rule as the names
  * and the turnings are seen by (data/held.ts), and begin again from the first when a hand lets go and closes again; what has sounded rings out.
  *
- * The seven go up from a low D and come home to it, an octave higher. The nine go down, and do not come home. Read-only on the simulation.
+ * The seven go up from a low D and come home to it, an octave higher. The nine go down, and do not come home. The names
+ * that are read to the tall man go down too, and however few they are they end on the lowest. Read-only on the simulation.
  */
 
-import { HELD_COUNT, strokesBy, type HeldWhat } from '../../data/held';
+import { strokesBy, type HeldWhat } from '../../data/held';
 import { noise, tone, type Sound } from '../../data/sounds';
 import type { Game } from '../../systems/components';
+import { heldCount } from '../../systems/courtTalk';
 
 /** Hertz, a note to a stroke. */
 export const HELD_NOTES: Readonly<Record<HeldWhat, readonly number[]>> = {
   voices: [73.4, 82.4, 87.3, 98, 110, 116.5, 146.8],
   turnings: [146.8, 138.6, 123.5, 110, 103.8, 92.5, 82.4, 77.8, 65.4],
+  names: [146.8, 130.8, 116.5, 110, 98, 87.3, 82.4, 73.4, 58.3], // (they go down the steps the seven came up by, and past the one on which those began)
 };
 
 /** One of them: a low struck string in a great room; more of its own overtones than of its root, so that it is heard on a small speaker too. The last rings the longest. */
@@ -36,11 +39,11 @@ export function createHeldAudio(g: Game, recipe: (key: string, sound: Sound, o: 
       fallen = 0;
       return;
     }
-    const of = HELD_COUNT[what];
+    const of = heldCount(g, what);
     const now = strokesBy(share, of);
     if (now < fallen) fallen = 0; // (begun again)
     if (now === fallen) return;
     fallen = now; // (one note however long the frame was: two at once are a chord nobody wrote)
-    recipe(`held:${what}`, heldNote(HELD_NOTES[what][now - 1]!, now === of), { gain: 0.8, vary: 0 });
+    recipe(`held:${what}`, heldNote(HELD_NOTES[what].at(now - 1 - of)!, now === of), { gain: 0.8, vary: 0 });
   });
 }

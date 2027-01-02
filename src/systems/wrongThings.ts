@@ -33,6 +33,7 @@ import type { Game } from './components';
 import { stands } from './conditions';
 import { demoAllows } from './demo';
 import { came, frames, hush, influenceOf, now, seconds, type WrongNow } from './influenceState';
+import { spent } from './moments';
 import { freeHand, outsideStage } from './outsideness';
 import { hostId } from './seats';
 import { standingAt } from './standing';
@@ -169,6 +170,7 @@ export function wrongPaper(g: Game, paper: string): WrongPage | null {
 
 /** The notebook is opened: the line under its newest note that is not in his hand, for as long as it stays open. */
 export function openNotebook(g: Game): void {
+  spent(g, 'note_written'); // (what was new in it has been looked at: moments.ts)
   if (!g.overworld?.influence) return;
   const i = influenceOf(g);
   const w = readied(g, 'journal');

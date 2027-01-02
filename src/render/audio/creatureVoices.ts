@@ -22,6 +22,7 @@ import { AUDIO, CREATURE_VOICE as V } from '../../data/tuning';
 import { voiceIdOf, VOICES, type Voice, type VoiceId } from '../../data/voices';
 import { moveDef } from '../../systems/actions';
 import { isAbsent, isConcealed, type Game } from '../../systems/components';
+import { CLAIM_QUIET } from '../claimQuiet';
 import { nextCall } from './cues';
 import type { AudioEngine } from './engine';
 import { reached, strikeFrame } from './foley';
@@ -132,6 +133,7 @@ export function createCreatureVoices({ e, g, sampler, place, recorded, recipe, b
       s.engaged = engaged;
       if (!alert && seconds < s.next) continue;
       s.next = nextCall(v.voice, seconds, Math.random);
+      if (!alert && CLAIM_QUIET.calls < 1) continue; // (nothing calls in the silence about the thing in the night sky)
       if (call(id, v, { alert })) s.last = seconds;
     }
     for (const id of callers.keys()) if (!c.dread.has(id)) callers.delete(id);
@@ -239,7 +241,7 @@ export function createCreatureVoices({ e, g, sampler, place, recorded, recipe, b
       const { gain, pan, lowpass } = place(n.at, n.range);
       const roused = hunting(n.id);
       const now = e.ctx.currentTime;
-      h.level.gain.setTargetAtTime(creatureSet(n.loop).gain * gain * (roused ? V.loop.roused.gain : 1), now, V.loop.follow);
+      h.level.gain.setTargetAtTime(creatureSet(n.loop).gain * gain * CLAIM_QUIET.far * (roused ? V.loop.roused.gain : 1), now, V.loop.follow);
       h.src.playbackRate.setTargetAtTime(throat(n.id) * (roused ? V.loop.roused.rate : 1), now, V.loop.follow * 4);
       h.dull.frequency.setTargetAtTime(Math.min(18000, lowpass), now, V.loop.follow);
       h.pan.pan.setTargetAtTime(pan, now, V.loop.follow);

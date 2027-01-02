@@ -4,7 +4,7 @@
  * refused everything, by asking at each turn for nothing but what that list says.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ASKS } from '../src/data/asks';
 import type { Asks, Reply } from '../src/data/asks/types';
 import { courtesyDeed, DEEDS, isChalk, NAMES } from '../src/data/deeds';
@@ -13,6 +13,7 @@ import { courtesyKey, declinedKey, laidKey, replyKey, stepTaken } from '../src/d
 import { PLACE_PEOPLE } from '../src/data/placePeople';
 import type { PlacePerson } from '../src/data/placePeople/types';
 import { QUESTS, type QuestDef } from '../src/data/quests';
+import { HIS_WORK } from '../src/data/questsTallMan';
 import { SHUT_INS } from '../src/data/shutIns';
 import { answer, openAsks } from '../src/systems/answers';
 import type { Game } from '../src/systems/components';
@@ -57,6 +58,12 @@ afterEach(() => {
   for (const id of added.splice(0)) delete (QUESTS as Record<string, QuestDef>)[id];
   people.length = count;
 });
+
+// (2027-01-02: what he has to give, his errands and the white stones, is asked for only once it can be done in play. These are the rules of his whole road, with all of it there;
+// what holds until then is at the foot of this file and in tallMan.test.ts.)
+const was = { ...HIS_WORK };
+beforeAll(() => void Object.assign(HIS_WORK, { errands: true, stones: true }));
+afterAll(() => void Object.assign(HIS_WORK, was));
 
 describe('when a step is due', () => {
   it('counts the lands in which a horror has fallen, the university among them, each once', () => {
@@ -444,5 +451,18 @@ describe("the herald's ending can be reached", () => {
     expect(walk(g, () => false)).toEqual([]);
     expect([heraldOpen(g), outsideness(g), claimed(g)]).toEqual([false, 0, true]);
     expect(Object.keys(DEEDS).some((id) => isDone(g, id))).toBe(false);
+  });
+});
+
+describe('what cannot be done yet', () => {
+  it('is not said to be there: no errand, no door and no stone, until whoever builds them says so', () => {
+    const g = begun();
+    fell(g, 'black_man', 'dr_munoz');
+    for (const errands of [false, true]) {
+      for (const stones of [false, true]) {
+        Object.assign(HIS_WORK, { errands, stones });
+        expect([kinds(g, 'errand').length > 0, kinds(g, 'stone').length > 0]).toEqual([errands, stones]);
+      }
+    }
   });
 });

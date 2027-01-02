@@ -54,7 +54,6 @@ export const FR_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'sign.courtBefore': "Rien n’est prêt pour la suite. Cela peut attendre.",
   'act.keyTry': "essayer la clé",
   'act.manSpeak': "parler à l’homme de haute taille",
-  'act.names': "lui lire les noms",
   'court.words': "Il y a des mots pour cela, et je ne les ai pas.",
   'court.voices': "Je connais les mots. Il n’y a encore personne qui m’entendrait.",
   'court.hand': "Elle ne tournera pas dans cette main.",

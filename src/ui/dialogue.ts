@@ -216,7 +216,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     runs(k, share) {
       const what = rows[k]?.shows;
       if (!what) return;
-      if (what === 'voices') held.run(share, panelOf(talk));
+      if (what !== 'turnings') held.run(what, share, panelOf(talk));
       g.events.emit('Holding', { what, share });
     },
     tremble(share) { // straight to the pad: the game's own rumble is held off for as long as a talk is open (main.ts)

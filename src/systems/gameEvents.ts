@@ -135,7 +135,7 @@ export interface GameEvents {
   Overheard: { name: string; text: string }; // someone near says a line to themselves (overheard.ts; round 34)
   Ending: { id: string }; // one of the three endings (endings.ts)
   KeyTried: { at: V3 }; // the silver key at the Court was tried, and turned a little way and no farther (finale.ts)
-  Holding: { what: 'turnings' | 'voices'; share: number | null }; // a hand holds the answer a road ends with, by how much of it (0 to 1), once a frame; null: let go, or taken (ui/dialogue.ts)
+  Holding: { what: 'turnings' | 'voices' | 'names'; share: number | null }; // a hand holds the answer a road ends with, by how much of it (0 to 1), once a frame; null: let go, or taken (ui/dialogue.ts)
   DemoEnded: Record<string, never>; // the demo's last horror has fallen: its end is said, once a save (systems/demo.ts; round 56)
   Healed: { entity: Entity; amount: number }; // a shot of West's Reagent
   Erupted: { at: V3; radius: number; by: Entity; look?: MarkLook }; // a marked spot bursts

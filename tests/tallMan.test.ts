@@ -23,6 +23,9 @@ import { heraldOpen } from '../src/systems/outsideness';
 import { unseen } from '../src/systems/placeFolk';
 import { landsFallen, stepDue } from '../src/systems/steps';
 import { setStage } from '../src/systems/outsideLever';
+import { HEARD } from '../src/data/tuning';
+import { speakerDef } from '../src/data/speakers';
+import { TALL_MAN_ECHOES } from '../src/data/tallManEchoes';
 import { parseSave, snapshot } from '../src/systems/save';
 import { tallMan } from '../src/systems/tallMan';
 import { hisParting } from '../src/systems/tallManSays';
@@ -356,7 +359,7 @@ describe('on the hill', () => {
     says(g, 'tall_man', 'sign');
     expect(signed(g, 1)).toBe(true);
     expect(g.overworld!.told.has(refused(1))).toBe(false);
-    undoStep(g, 1);
+    undoStep(g);
     parted(g);
     talk(g, 'tall_man');
     if (stepDue(g) === 1) expect(hears(g, 'tall_man', 'oath')).toBe('oath'); // undone, it can be asked for once more
@@ -396,6 +399,34 @@ describe('at the corner', () => {
       expect(comes(g, 300)).not.toBeNull();
       expect(AT_THE_CORNER).toHaveLength(3);
     }
+  });
+});
+
+describe('what comes back of what he was told', () => {
+  const told = (rested: boolean): { g: Game; heard: string[] } => {
+    const g = begun();
+    g.overworld!.met.add('peaslee');
+    fall(g, 'dr_munoz');
+    comes(g);
+    speak(g);
+    says(g, 'tall_man_here', 'told');
+    looksAway(g);
+    if (rested) g.events.emit('Rested', { sign: 'x', name: 'x' });
+    const heard = record(g, 'Overheard');
+    const him = [...g.ecs.c.npc].find(([, id]) => id === 'peaslee')![0];
+    const p = g.ecs.c.transform.get(him)!.pos;
+    goTo(g, p.x + 2, p.z, 0);
+    g.overworld!.heardAt = -Infinity;
+    steps(g, HEARD.look * 4);
+    return { g, heard: heard.map((h) => h.text) };
+  };
+  it('is heard once, and not before the next rest', () => {
+    const line = TALL_MAN_ECHOES.hub!.line;
+    expect(told(false).heard).not.toContain(line);
+    expect(told(true).heard.filter((l) => l === line)).toHaveLength(1);
+  });
+  it('has somebody to say it in every land, and a second where the first may be past muttering', () => {
+    for (const [land, e] of Object.entries(TALL_MAN_ECHOES)) for (const x of [e, e.or]) if (x) expect(speakerDef(x.who), `${land}: ${x.who}`).toBeDefined();
   });
 });
 

@@ -541,6 +541,8 @@ describe('a step that is asked for', () => {
     take(g, 'peaslee', 'sign');
     undoStep(g);
     expect(stepDue(g)).toBe(1);
+    expect(openQuestion(g, 'peaslee')!.id, 'never twice at one meeting (2027-01-02)').toBe('small_talk');
+    g.events.emit('Travelled', { via: 'sign', to: 'hub_quad', name: '' }); // (it is undone somewhere else: he comes back)
     expect(openQuestion(g, 'peaslee')!.id, 'the yes that was taken back does not close it').toBe('oath');
   });
 

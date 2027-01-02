@@ -3,7 +3,8 @@
  * that it is the same after a save, that of it nothing goes into the next journey but the old book, and that it is on the disk at once.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, onTestFinished } from 'vitest';
+import { HIS_WORK } from '../src/data/questsTallMan';
 import { CARE_IDS } from '../src/data/careFolk/types';
 import { DEEDS, isChalk, lostDeed, NAMES } from '../src/data/deeds';
 import { OUTSIDE, WEIGHT } from '../src/data/outside';
@@ -384,6 +385,9 @@ describe("the developer's levers", () => {
   });
 
   it('answers in the console', () => {
+    const was = { ...HIS_WORK };
+    Object.assign(HIS_WORK, { errands: true, stones: true }); // (as if all that he has to give could be done already: 2027-01-02)
+    onTestFinished(() => void Object.assign(HIS_WORK, was));
     const g = createWorldGame();
     const c = lever(g);
     expect(c.execute('claim')).toContain('Stage 1 (claim)');

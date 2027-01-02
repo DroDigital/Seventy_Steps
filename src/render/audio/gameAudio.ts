@@ -51,6 +51,7 @@ import type { Drones } from './drones';
 import { effectsOf } from './effects';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
+import { createClaimCrickets } from './claimCrickets';
 import { createClaimVoice, type ClaimVoice } from './claimVoice';
 import { createGrowthFoley } from './growthFoley';
 import { createLimbAudio } from './limbAudio';
@@ -160,6 +161,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
   const gun = createGunAudio({ g, ear: impactEar, duck: (amount) => e.duck(amount) });
   const marked = createCreatureFoley((id, at, range, o) => recorded(id, at, range, o), busy, falls.carried); // 2026-12-19: a body's own sounds on its clips' frames (a boss's change of phase)
   const leafBed = createLeafBed(e, sampler, right, (at, gain) => void recorded('treeCreak', at, LEAF_SOUND.creak.range, { gain })); // round 125 (recorded in round 126): the trees about the investigator, and a trunk's groan in a gust
+  const crickets = createClaimCrickets(e, sampler); // 2027-01-02: those that draw in about him before the thing in the night sky comes
   const varier = createVarier(); // round 40: a recipe is drawn a little anew each time it plays, and never at the last play's pitch
   /** A recipe where `at` is: placed, dulled by the distance, varied. */
   const recipe: GameAudio['recipe'] = (key, sound, o = {}) => {
@@ -362,6 +364,8 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
       ambience.set(roofed || (AMBIENCE[soundscapeAt(region, at) ?? ''] ?? null), leap);
       weatherBed.set(bedKind(g.overworld?.region, g.overworld?.weather.kind ?? 'clear'), g.overworld?.weather.amount ?? 0, !!roofed); // round 26 (round 80: on snow and sand a storm is the wind alone, not the wash of rain)
       if (at) leafBed.set(at.x, at.z, worldUniforms.uTime.value, worldUniforms.uWind.value, rainOf(g.overworld?.weather), !!roofed || !g.overworld, CLAIM_QUIET.wind);
+      crickets.update();
+      e.setStill(CLAIM_QUIET.far);
       ambience.update(seconds);
       music.update({ ...scene, scene: cinematic });
       realm.update(seconds, { track: trackHere(at), fight: scene.fights.length > 0, hush: Math.max(e.hushed, musicUnder(journey)), share: Math.min(CLAIM_QUIET.score, 1 - claim.under), paused });

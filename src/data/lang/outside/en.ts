@@ -53,7 +53,6 @@ export const EN_OUTSIDE = {
   'sign.courtBefore': "Nothing is ready for afterwards. It will keep.",
   'act.keyTry': "try the key",
   'act.manSpeak': "speak to the tall man",
-  'act.names': "read him the names",
   'court.words': "There are words for this, and I do not have them.",
   'court.voices': "I know the words. There is nobody yet who would hear me.",
   'court.hand': "It will not turn in this hand.",

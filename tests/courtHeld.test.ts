@@ -5,9 +5,14 @@ import { FORMULA, KEY_TRIAL, keyTurn } from '../src/data/finale';
 import { HELD_COUNT, strokeAt, strokesBy } from '../src/data/held';
 import { ROADS } from '../src/data/roads';
 import { asksOf } from '../src/data/asks';
+import { stoodKey } from '../src/data/outsideKeys';
 import { placePerson } from '../src/data/placePeople';
-import { createHeldAudio, HELD_NOTES } from '../src/render/audio/heldAudio';
+import { createHeldAudio, heldNote, HELD_NOTES } from '../src/render/audio/heldAudio';
+import type { Sound } from '../src/data/sounds';
+import { readAloud } from '../src/systems/courtTalk';
 import { createWorldGame } from '../src/systems/game';
+import { remeasure } from '../src/systems/outsideness';
+import { standing } from '../src/systems/roads';
 import { makeReady } from '../src/systems/roadLever';
 import { heldNames, plainness } from '../src/ui/heldWords';
 
@@ -71,7 +76,25 @@ describe('what the road was made of', () => {
     heard.length = 0;
     hold('turnings', 1);
     expect(heard).toHaveLength(9);
-    for (const what of ['voices', 'turnings'] as const) expect(HELD_NOTES[what]).toHaveLength(HELD_COUNT[what]);
+    for (const what of ['voices', 'turnings', 'names'] as const) expect(HELD_NOTES[what]).toHaveLength(HELD_COUNT[what]);
+  });
+});
+
+describe('the names that are read to the tall man', () => { // (2027-01-02; docs/OUTSIDENESS.md 9.4)
+  it('are everybody one stood by; as many low notes as names, nine at the most, and the last is always the lowest', () => {
+    for (const many of [false, true]) {
+      const g = createWorldGame();
+      if (many) makeReady(g, 'seal');
+      else g.overworld!.told.add(stoodKey('elwood'));
+      remeasure(g);
+      const n = readAloud(g).length;
+      expect(n).toBe(many ? standing(g).length : 1);
+      const heard: Sound[] = [];
+      createHeldAudio(g, (_, sound) => (heard.push(sound), true));
+      for (let i = 0; i <= 180; i++) g.events.emit('Holding', { what: 'names', share: i / 180 });
+      expect(heard).toHaveLength(Math.min(9, n));
+      expect(heard.at(-1)).toEqual(heldNote(Math.min(...HELD_NOTES.names), true));
+    }
   });
 });
 

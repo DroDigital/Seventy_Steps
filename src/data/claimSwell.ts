@@ -180,6 +180,10 @@ export const CLAIM_LENGTHS: Readonly<Record<string, number>> = {
   flute1: 29.76,
   flute3: 29.76,
   flute_last: 21.8,
+  breath: 6.1,
+  lets_go: 5,
+  cricket: 9.2,
+  near: 26,
 };
 
 export const CLAIM_GAINS: Readonly<Record<string, number>> = {
@@ -201,4 +205,8 @@ export const CLAIM_GAINS: Readonly<Record<string, number>> = {
   flute1: 0.1268,
   flute3: 0.2029,
   flute_last: 0.1254,
+  breath: 0.069,
+  lets_go: 0.1064,
+  cricket: 0.1125,
+  near: 0.2419,
 };

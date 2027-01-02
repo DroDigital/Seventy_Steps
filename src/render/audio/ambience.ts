@@ -28,7 +28,7 @@ import { AUDIO } from '../../data/tuning';
 import { shapeBed, spotPlace, type BedWorld } from './bedShape';
 import { effectsOf } from './effects';
 import type { AudioEngine } from './engine';
-import { CLAIM_QUIET } from '../claimQuiet';
+import { CLAIM_QUIET, HIS_QUIET } from '../claimQuiet';
 import { PLACED } from './exposure';
 import type { Sampler } from './sampler';
 import { playSound } from './synth';
@@ -68,6 +68,8 @@ interface Playing {
 /** Which part of a night's sound a bed is, for the silence about the thing in the night sky (data/claimHush.ts): whatever is not named is far off. */
 const PART: Readonly<Record<string, 'insects' | 'wind'>> = { crickets: 'insects', frogs: 'insects', wind: 'wind', wind_cold: 'wind', wind_ghost: 'wind', leaves: 'wind' };
 const partOf = (file: string): 'insects' | 'wind' | 'far' => PART[file] ?? 'far';
+/** What is left of it now: in the silence about the thing in the night sky, and where the tall man stands. */
+const leftOf = (part: 'insects' | 'wind' | 'far'): number => CLAIM_QUIET[part] * (part === 'insects' ? HIS_QUIET.insects : 1);
 /** How quickly each is heard to follow it: the insects stop as if at a word. */
 const PART_TAU = { insects: 0.02, wind: 0.25, far: 0.25 } as const;
 
@@ -117,7 +119,7 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
     const t = ctx.currentTime;
     for (const r of playing.readers) {
       const part = partOf(r.file);
-      const left = CLAIM_QUIET[part];
+      const left = leftOf(part);
       if (left === r.left) continue;
       r.there.gain.setTargetAtTime((r.left = left), t, PART_TAU[part]);
     }
@@ -185,7 +187,7 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
           chain = chain.connect(soft);
         }
         const there = ctx.createGain();
-        const left = CLAIM_QUIET[partOf(name)];
+        const left = leftOf(partOf(name));
         there.gain.value = left;
         chain.connect(hour).connect(there).connect(pan).connect(level);
         src.start(now, side < 0 ? from : (from + to) / 2);
@@ -278,7 +280,7 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
       shape(seconds);
       for (const s of spots) {
         if (seconds < s.next || !playing) continue;
-        if (CLAIM_QUIET.calls < 1) { // (nothing calls in that silence, nor for some while after it)
+        if (CLAIM_QUIET.calls < 1 || !HIS_QUIET.calls) { // (nothing calls in that silence, nor for some while after it; nor where he stands)
           s.next = seconds + 6 + s.spot.every[0] * Math.random();
           continue;
         }
