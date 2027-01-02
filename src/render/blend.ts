@@ -13,6 +13,13 @@ export const OVER = {
   blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
 } as const;
 
+/** As `OVER`, for a body that is partly there (a wraith's gown, the Colour: shaders/formRibbon.ts): where enough of it is there, the pixel takes a person's mark (0.75), and the realm leaves its colours alone as it does a body's. */
+export const VEILED = {
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+  blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  blendSrcAlpha: THREE.ConstantAlphaFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, blendAlpha: 0.75,
+} as const;
+
 export const ADDED = {
   blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
   blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor,

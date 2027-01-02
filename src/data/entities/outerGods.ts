@@ -40,7 +40,7 @@ export const OUTER_GODS = tier('outer_god', [
     model: { asset: 'other_gods', approved: true, over: 0.6 }, // a black eyeless slug that stands on two short legs and dances: four long arms, blunt paws, a crown of feelers (docs/creature_models/other_gods.md, 2026-12-23, Phase 20a)
     sprite: { silhouette: 'spectre', palette: 'pallid', scale: 6, eyes: 0, tentacles: 4, glow: 'magenta' },
     ...scripted('brute', phases(ph(1, { othergods_smite: 2, othergods_scream: 1, othergods_eclipse: 1, othergods_tremor: 1 }), ph(0.5, { othergods_smite: 2, othergods_fall: 1, othergods_eclipse: 1, othergods_scream: 1, othergods_tremor: 1, othergods_spokes: 1 }, { hooks: ['darkness'], settles: 156, breaksOff: true }))),
-    stats: st(7500, 190, 53, 2.6, 7, 16), drops: { echoes: 6000 }, insightOnSight: 4, // (2026-12-25, the rebalance: health 4600 to 7750, damage 60 to 60; eased after it was played to 7500 and 53) (2026-12-23, Phase 20a: health 3700 to 4600, recalibrated with its reshaped blows) (round 97: health 3250 to 3700, its highest in the tables) (2026-11-29 calibration: health 4600 to 3700; its blows are pinned by their guard costs: its fight shortened instead)
+    stats: st(6375, 190, 53, 2.6, 7, 16), drops: { echoes: 6000 }, insightOnSight: 4, // (2026-12-25, the rebalance: health 4600 to 7750, damage 60 to 60; eased after it was played to 7500 and 53) (2026-12-23, Phase 20a: health 3700 to 4600, recalibrated with its reshaped blows) (round 97: health 3250 to 3700, its highest in the tables) (2026-11-29 calibration: health 4600 to 3700; its blows are pinned by their guard costs: its fight shortened instead)
   },
   {
     id: 'yog_sothoth', name: 'Yog-Sothoth', source: 'The Dunwich Horror', regions: ['spheres'], canonLooks: true,

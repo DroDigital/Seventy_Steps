@@ -56,7 +56,7 @@ export const HOLD = {
   rank: {
     lesser: { wrenches: 8, hurts: [[0, 0.55], [74, 0.35], [112, 0.35]], over: 130 },
     greater: { wrenches: 11, hurts: [[0, 0.5], [88, 0.4], [138, 0.35]], over: 156 },
-    horror: { wrenches: 13, hurts: [[0, 0.5], [98, 0.4], [160, 0.35]], over: 178 },
+    horror: { wrenches: 12, hurts: [[0, 0.62], [90, 0.5], [168, 0.3]], over: 182 },
   } satisfies Record<GripRank, { wrenches: number; hurts: readonly (readonly [frame: number, share: number])[]; over: number }>,
   apart: 4, // frames between two presses that both count
   kept: 14, // frames of the dodge button kept down that come to one wrench
@@ -110,7 +110,7 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
   shog_engulf: { style: 'wrapped', hands: ['gullet'], worry: [39, 56], end: 'flung', off: [0, 0.35], on: [] },
   spawn_seize: { style: 'wrapped', hands: ['armR_tip', 'armL_far'], worry: [52, 63], end: 'flung', on: ['waistL', 'thighR'], limb: [1, 8] },
   yith_clamp: { style: 'borne', hands: CLAWS, worry: [43, 55], end: 'dropped', limb: [1, 6] },
-  polyp_snare: { style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [44, 57], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', 'waistL', 'waistR'], limb: [0, 4] },
+  polyp_snare: { style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [44, 57], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4] },
   nkai_fold: { style: 'engulfed', hands: ['curlL'], worry: [46, 57], end: 'flung', on: [] },
   gug_seize: { style: 'borne', hands: ['palmRA', 'palmRB'], worry: [44, 53], end: 'flung', on: ['back', 'breastL'], off: [0, 0.15], limb: [[1, 4], [1, 2]] },
   gug_jaws: { chained: true, style: 'borne', hands: ['palmRA', 'palmRB'], worry: [47, 58], end: 'flung', on: ['back', 'ribsL'], off: [0, 0.15], limb: [[1, 4], [1, 2]] },
@@ -119,7 +119,7 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
   munoz_clasp: { style: 'shoulder', hands: ['palmL'], worry: [45, 62], end: 'dropped' },
   charles_poison: { style: 'throat', hands: PALMS, worry: [45, 66], end: 'dropped' },
   outsider_clutch: { style: 'clasp', hands: CLAWS, worry: [45, 60], end: 'dropped', limb: [2, 5] },
-  jenkin_hands: { style: 'clung', hands: ['handL', 'handR'], worry: [35, 46], end: 'dropped', on: ['breastR', 'breastL'], off: [0.06, 0.08], height: 1.25 },
+  jenkin_hands: { style: 'clung', hands: ['handL', 'handR'], worry: [35, 46], end: 'dropped', on: ['breastR', 'breastL'], off: [0.06, 0], height: 1.25 },
   ephraim_hold: { style: 'shoulder', hands: ['palmR'], worry: [44, 62], end: 'dropped' },
   keziah_throttle: { style: 'throat', hands: PALMS, worry: [45, 66], end: 'dropped', stoops: ['spine', 'chest'], off: [0, -0.03] },
   keziah_yank: { style: 'shoulder', hands: ['palmL'], worry: [42, 56], end: 'flung' },
@@ -138,7 +138,7 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
   hydra_clasp: { style: 'borne', hands: CLAWS, worry: [114, 148], end: 'flung', limb: [1, 5] },
   colossus_grasp: { style: 'pinned', hands: ['palmL'], worry: [88, 112], end: 'dropped', on: [] },
   shoggoth_engulf: { style: 'wrapped', hands: ['front', 'gullet'], worry: [48, 64], end: 'flung', on: [] },
-  polyp_grip: { style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [48, 60], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', 'waistL', 'waistR'], limb: [0, 4] },
+  polyp_grip: { style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [48, 60], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4] },
   rhan_suckers: { style: 'clasp', hands: ['clawfL', 'clawfR'], worry: [54, 65], end: 'dropped', limb: [1, 6] },
   cthulhu_seize: { style: 'borne', hands: ['claw1R', 'claw2R', 'claw3R', 'claw1L', 'claw2L', 'claw3L'], worry: [163, 183], end: 'flung', on: ['shoulderL', 'ribsL', 'thighL', 'shoulderR', 'ribsR', 'thighR'], limb: [0, 2] },
   nyar_grip: { style: 'borne', hands: ['palm0', 'palm1', 'palm2', 'tip0', 'tip1'], worry: [48, 64], end: 'flung', on: ['ribsR', 'ribsL', 'shoulderR', null, null], limb: [1, 3], off: [-0.1, -0.35] },

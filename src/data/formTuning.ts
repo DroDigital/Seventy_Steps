@@ -5,8 +5,10 @@
  */
 
 export const FORM_FX = {
-  /** The ribbons: a veil dithered as the game dithers what is partly there, frayed toward its tips by the texel. */
+  /** The ribbons: a veil laid over what is behind it (2027-01-02: it was sieved by the dither, a mesh of dots), frayed toward its tips by the texel. */
   veil: {
+    thins: 1.25, // how much sooner than its veil it thins: several of them lie one over another, and what is made of light or mist is to be seen through at its edges
+    deep: 0.62, // from how much of it on it stands in the mist as a body does: under that the mist behind it is seen through it (any less, and a night sky was black behind its edges)
     fray: 0.45, // how ragged a strip's last third is: a texel's chance of being gone, at its tip
     lantern: 0, // how far the lantern's light thins it, at its brightest (2026-12-04: none; it was 0.55, but nothing in its tale is troubled by light)
     flicker: 0, // and how much of that thinning flickers

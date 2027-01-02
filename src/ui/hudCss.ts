@@ -134,8 +134,8 @@ const AILS = `
 [data-hud] .marks{position:absolute;display:flex;gap:3px}
 [data-hud] .ail{position:relative;width:calc(var(--size) + 2px);height:calc(var(--size) + 4px);filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1.5px #000)}
 [data-hud] .ail .sign{font-size:var(--size);line-height:var(--size);letter-spacing:0}
-[data-hud] .ail .runs{position:absolute;left:1px;right:1px;bottom:0;height:2px;background:linear-gradient(90deg,var(--tone) calc(var(--runs)*100%),rgba(0,0,0,.62) 0)}
-[data-hud] .ail .sign{text-align:center;text-shadow:none;color:transparent;background:linear-gradient(0deg,var(--tone) var(--full),var(--dull) 0);-webkit-background-clip:text;background-clip:text}
+[data-hud] .ail .runs{position:absolute;left:1px;right:1px;bottom:0;height:calc(var(--size)*.14);min-height:2px;border-radius:1px;background:linear-gradient(90deg,var(--bright) calc(var(--runs)*100%),rgba(0,0,0,.68) 0)}
+[data-hud] .ail .sign{text-align:center;text-shadow:none;color:transparent;background:linear-gradient(0deg,var(--bright) var(--full),var(--dull) 0);-webkit-background-clip:text;background-clip:text}
 [data-hud] .ail[data-lit='1'] .sign{background:var(--lit);-webkit-background-clip:text;background-clip:text}
 [data-hud] .plate .marks{right:100%;bottom:-1px;margin-right:7px}
 [data-hud] .horror .marks{left:2px;bottom:5px;gap:5px}

@@ -103,8 +103,10 @@ One sheet for everything that lives, `src/data/affinities.ts`, with the words of
 
 ## 4. Weapon oils
 
-Five, one for each affliction, rubbed along the blade with a cloth. For 60 s every blow of the weapon loads its affliction: 20 for a light blow, 34 for a thrust or third blow, 46 for a
-heavy one, times what the weapon's pace asks (so that a razor and an axe load alike in the same time). An ordinary enemy is taken on the third light blow or so.
+Five, one for each affliction, rubbed along the blade with a cloth. For a minute every blow of the weapon fills its affliction's gauge by nine tenths of the frames the blow takes before the next
+may follow (`COATING.load`): about 20 for the sword-cane's light blow and twice that for its heavy one, less a blow and more often for a razor, more and seldom for an axe, so that all load alike in
+the same time. A critical strike carries it half as deep again. An ordinary enemy is taken on the fourth light blow or so, and each time it has been, its gauge is longer (section 2). What the
+bare edge opens by itself comes on top, and goes into the same gauge as Leech Oil does.
 
 | | What it is | From |
 |---|---|---|
@@ -114,12 +116,16 @@ heavy one, times what the weapon's pace asks (so that a razor and an axe load al
 | **Rime Oil** | the brine of Dr. Muñoz's cooling engine, thickened: the cloth freezes to the bottle | *Cool Air* |
 | **Moon-Tree Oil** | pressed from the haunted tree whose sap the zoogs ferment | *The Dream-Quest of Unknown Kadath* |
 
-- They are chosen as the salts are, with a key that goes to the next one carried, and laid on with another: `H` for the next, `N` to apply; on a pad, holding down on the cross and holding
-  left on the cross (`core/tapHold.ts`, the way the lantern's oils do it on their branch, which has `X`, `Z`, and up and right).
+- They are chosen as the lantern's are, with one key for the next one carried and another to lay it on: `H` for the next, `N` to apply; on a pad, holding down on the cross for the next and holding
+  left to apply, beside the lantern's up and right (`PAD_HELD` in `core/bindings.ts`).
+- Nothing of it stands on the HUD (the author's word on the lantern's: "it clutters the clean look"). What is chosen, and why a press did nothing, is said once as a notice (`src/ui/coatWords.ts`);
+  what is on the blade, and how much is left of it, is seen on the blade.
 - Applying takes a second and a sixth, walking slowly; a blow that lands before the cloth has run the blade keeps the oil. A second oil wipes the first off. Changing weapons leaves the oil
   on the blade it was laid on.
 - Five of each are carried. They lie in the enemies' purses by what the creature is (section 7), and Dr. Morgan, Curtis Whateley and the others sell them.
-- On the blade: a wet sheen in the oil's colour that thins as it wears off, and drips; phosphorus smokes and glows, rime whitens it.
+- On the blade (`render/bladeCoat.ts`, `render/shaders/ailed.ts`): a wet film in the oil's colour that follows the cloth along the steel, thins into streaks over its minute and flickers in its last ten
+  seconds; it drips from the point. Phosphorus smokes and glows and burns along a blow, rime stands on the steel in needles and lets cold fall, moon-tree sap has motes about it. A blow that lands
+  throws some of it off, and the track of a swing takes its colour.
 
 ## 5. Holds: a grab that takes hold
 
@@ -127,8 +133,8 @@ heavy one, times what the weapon's pace asks (so that a razor and an axe load al
 
 1. **Caught.** Over eight frames he is drawn to where the grabber holds him (its own place for each blow) and turned as it holds him. The first hurt lands at once.
 2. **Held.** The rest of the blow's damage comes in two or three hurts as it worries, throttles, crushes or feeds, each seen coming in its body. Every press of light, heavy, roll, guard or
-   parry is a wrench at the grip; holding roll wrenches by itself, more slowly, for whoever cannot hammer buttons. A lesser enemy's grip breaks after about eight, a greater one's eleven, a
-   boss's thirteen. Nobody else's blow lands on him while he is held.
+   parry is a wrench at the grip; holding roll wrenches by itself, more slowly, for whoever cannot hammer buttons. A lesser enemy's grip breaks after eight, a greater one's eleven, a
+   boss's thirteen. The buttons, and how far the grip is worked loose, stand in the middle column while it lasts (`src/ui/holdSign.ts`). Nobody else's blow lands on him while he is held.
 3. **Out.** Torn free, he drives off it and it reels back from him, open to a blow (a boss only recovers). Let go at the end, he is flung, dropped or spat out as the blow has it, and rises
    from the ground. From either, nothing touches him until he stands and may act.
 - In all, a grab held to its end costs a quarter more than it did, and one torn free at once costs little more than half.
@@ -138,28 +144,27 @@ heavy one, times what the weapon's pace asks (so that a razor and an axe load al
 - **He** has a way of being held for each kind of grip, made as his other movements are (`tools/player/clips/held.py`): `throat`, `clasp`, `borne`, `wrapped`, `engulfed`, `pinned`,
   `clung`, `shoulder`; and ways out of it: `tear`, `kickoff`, `flung`, `dropped`.
 - **The creature** keeps its own grab, already made: the part after its hands close, in which it worries what it holds, is held in play, back and forth on an ease and never twice at the same
-  pace, and its hurts are its body's own jerks. Over it a layer (`render/models/modelGrip.ts`) brings the hands, nippers, tendrils or jaws that struck (found by `modelStrikers.ts`) onto the
-  places on his body they hold, by bending the limb's own joints, so that a palm lies on a shoulder and not beside it.
+  pace, and its hurts are its body's own jerks. Over it a layer (`render/models/modelGrip.ts`) brings the hands, nippers, tendrils or jaws that `data/grips.ts` names onto the places on his body they
+  hold, by bending the limb's own joints, and where the arms alone fall short, by bending the trunk over him. A hand is laid palm to him with its fingers closed round what it holds
+  (`render/models/gripHand.ts`), within what a wrist can do; a pincer or a paw keeps the facing its clip gave it. No track of a blow is drawn while it has him.
+- Where its hands are, frame by frame, is read off the models (`tools/grip_paths.mjs`, `data/gripPaths.ts`), so that he is held where they are and goes with them.
 - His own hands go to what holds him: to the wrists at his throat, against the breast that crushes him.
 
 | Kind | Which |
 |---|---|
-| `throat` | Keziah's throttle, the Black Man's, Charles's poison, the Martense's kin at Ulthar, the hybrid's |
-| `clasp` | the corpse, the Deep One, the mummy, Lilith, Hydra, the Outsider, the star-spawn, Rhan-Tegoth, the Yekubian, the bog-wraith, the Haunter |
-| `borne` (off the ground) | the Mi-Go, the night-gaunt, the Whisperer, Cthulhu, the Colossus, the Gug, the Yithian, Nyarlathotep, Wilbur |
-| `wrapped` | the shoggoths' pods, the polyps, the gorgon's hair, the rope of Martin's Beach, the pit, the Dunwich Horror |
+| `throat` | Keziah's throttle, the Black Man's two, Charles le Sorcier's poison, the hybrid's |
+| `clasp` | the corpse, the Deep One, the mummy, Lilith, the Outsider, Rhan-Tegoth, the Yekubian, the bog-wraith, the Haunter, the beast in the cave |
+| `borne` (off the ground) | the Mi-Go, the night-gaunt, the Whisperer, Cthulhu, the Gug's two, the Yithian, Nyarlathotep, Wilbur, Mother Hydra |
+| `wrapped` | the shoggoths' two, the polyps' two, the star-spawn, the gorgon's hair, the rope of Martin's Beach, the pit, the Dunwich Horror |
 | `engulfed` | the being from beyond, the unnamable, the spawn of Tsathoggua, the shunned house |
-| `pinned` (on his back) | the troglodyte, the beast in the cave |
+| `pinned` (on his back) | the troglodyte, the Colossus |
 | `clung` (it climbs him) | Brown Jenkin |
 | `shoulder` | the ym-bhi, Dr. Muñoz, Ephraim Waite, Keziah's fling |
 
 ## 6. The enemies' damage
 
-- **What it should cost.** A lesser enemy met alone: the masher a fifth to a half of a bar, the learner a tenth to a third, the adept up to a fifth. Three together are what they were at their
-  mildest and never worse than one can come through: most of what a crowd costs is its number, so the blows' rise is met by what they now pause between them.
-- **By the tale.** What the tales call deadly rises most (ghasts, moon-beasts, the man-lizards of Eryx, serpent folk, Martenses, the beast in the cave: +50 to +90%); what they call wretched
-  rises least (the worshippers, the troglodytes, the reanimated in the university: +10 to +30%). Vermin stay vermin, but a bite now carries something.
-- The bands are written into REBALANCE.md and held by `tests/bandsFoes`.
+REBALANCE.md, "The land's rebalance", has it whole: each creature's damage by its tale, the last frames of a wind-up that a light blow no longer breaks (`data/foeNerve.ts`), and the pause that a pack
+keeps between its blows, so that one alone is something to watch and three cost less than three times one. Its bands are held by `tests/bandsFoes.test.ts`.
 
 ## 7. The purses
 

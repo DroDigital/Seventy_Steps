@@ -70,7 +70,7 @@ export function createHorrorBar(parent: HTMLElement): HorrorBar {
   const head = part('head');
   const name = part('name', head);
   const sum = part('sum', head);
-  const ails = createAilMarks(head, 18);
+  const ails = createAilMarks(head, 24);
   const vein = part('vein');
   const [ghost, fill, run] = ['ghost', 'fill', 'run'].map((c) => part(c, vein, 'i'));
   const stance = part('stance');

@@ -6,9 +6,9 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { AFFLICTION_IDS, AILING, type AfflictionId } from '../data/afflictions';
+import { AFFLICTION_IDS, type AfflictionId } from '../data/afflictions';
 import { AIL_EASE } from '../data/ailLook';
-import type { Ailment } from '../systems/afflictions';
+import { fullOf, type Ailment } from '../systems/afflictions';
 import type { Game } from '../systems/components';
 import { SKIN_AIL } from './shaders/skinRow';
 
@@ -17,11 +17,11 @@ export type AilShares = Record<AfflictionId, number>;
 const shown = new Map<Entity, AilShares>();
 let last = NaN;
 
-/** What is to be seen of `kind` on one who carries `a`: 1 while it holds (going in its last half second), and a hint of it while it loads. */
-export function ailTarget(a: Ailment | undefined, kind: AfflictionId): number {
+/** What is to be seen of `kind` on one who carries `a`: 1 while it holds (going in its last half second), and a hint of it while its gauge, which holds `full`, fills. */
+export function ailTarget(a: Ailment | undefined, kind: AfflictionId, full: number): number {
   const held = a?.held[kind];
   if (held && held.left > 0) return Math.min(1, 0.4 + held.left / 50);
-  return AIL_EASE[kind].hint * Math.min(1, (a?.load[kind] ?? 0) / AILING.full);
+  return AIL_EASE[kind].hint * Math.min(1, (a?.load[kind] ?? 0) / full);
 }
 
 /** Brings them all up to `time` (render seconds): once a picture, before anything is drawn. */
@@ -34,7 +34,7 @@ export function stepAils(g: Game, time: number): void {
     const a = ail.get(id);
     let most = 0;
     for (const kind of AFFLICTION_IDS) {
-      const to = ailTarget(a, kind);
+      const to = ailTarget(a, kind, a ? fullOf(g, id, kind) : 1);
       const by = (to > s[kind] ? AIL_EASE[kind].comes : AIL_EASE[kind].goes) * dt;
       s[kind] += Math.max(-by, Math.min(by, to - s[kind]));
       most = Math.max(most, s[kind]);

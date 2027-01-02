@@ -156,9 +156,9 @@ export function createAilMarks(parent: HTMLElement, size: number): AilRow {
   return rowOf(row, (kind) => {
     const colour = AIL_COLOUR[kind];
     const root = classed('ail', row);
-    root.style.setProperty('--tone', colour);
-    root.style.setProperty('--dull', blend(colour, '#57524a', 0.78));
-    root.style.setProperty('--lit', blend(colour, '#ffffff', 0.25));
+    root.style.setProperty('--bright', blend(colour, '#ffffff', 0.14)); // (on the picture itself, with no dark glass under it, its own colour is too deep to read)
+    root.style.setProperty('--dull', blend(colour, '#8a8274', 0.72));
+    root.style.setProperty('--lit', blend(colour, '#ffffff', 0.42));
     classed('sign', root, SIGNS[kind]);
     classed('runs', root);
     return {

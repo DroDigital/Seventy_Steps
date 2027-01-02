@@ -43,7 +43,7 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
     const life = part('life');
     const [ghost, fill] = [part('ghost', life, 'i'), part('fill', life, 'i')];
     const worn = part('', part('worn'), 'i');
-    return { root, name, ghost, fill, worn, sum: part('sum'), ails: createAilMarks(root, 15) };
+    return { root, name, ghost, fill, worn, sum: part('sum'), ails: createAilMarks(root, 17) };
   });
   const tally = createTally(g);
 

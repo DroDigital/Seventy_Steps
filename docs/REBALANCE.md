@@ -304,8 +304,10 @@ at one place (2026-12-25, 2026-12-27).
 - **Each creature's damage is set by its tale** (`src/data/entities/lesser.ts`, `greater.ts`; the number each had stands beside it). What tears a grown man apart in
   its story takes a sixth to a third of a bar with its heaviest blow at the standing (ghast, gnoph-keh, moon-beast, the thing in the cave, wamp); what is as strong
   as a man, a tenth to a fifth (Deep One, ghoul, cultist); vermin a twentieth, each. Nothing ordinary takes more than 36% with one blow.
-- **The first hours rose least**: the reanimated, the troglodytes and the rats of the university by a third to a half, to 5% to 18% a blow; the deep realms' own by
-  two thirds and more.
+- **The first hours rose least**: the reanimated and the troglodytes by a third to a half, to 8% to 18% a blow, and the university's rats not at all (a dozen of their bites must
+  not fell a newcomer: `tests/standardFoes.test.ts`); the deep realms' own by two thirds and more.
+- **A blow's weight rises with its harm.** What a blow does to his stance, and to a crate, is reckoned from its damage (`src/data/attacks.ts`): a lesser creature's claw that now hurts as a grown
+  man's fist should also shakes him as one would. What a creature's blow must reach to break a crate went up with it (`BREAKS.heavy.lesser`, 30 to 42), so that what broke nothing before breaks nothing now.
 - **Nerve** (`src/data/foeNerve.ts`): the last frames of a wind-up are the creature's own. A light blow there hurts it and wears its poise as ever, but does not take
   the swing out of it; it reels at the next. A heavy blow, a critical one, a shot, a flask and a parry stop it as they did. How many frames is its tale's to say:
   the dead feel nothing (16 to 20), a beast in its rage little (14 to 20), a worshipper is a man (8).

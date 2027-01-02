@@ -1090,7 +1090,8 @@ ${FIGURE_STONE_LIT}
 #endif
   vec3 col = eldritch(tex * lit);
 #ifdef CREATURE_FORM
-  formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
+  float veiled = formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
+  if (veiled < uVeilFrom) discard;
 #endif
 #ifdef SKIN_GLOBE
 ${GLOBE_FRAG}
@@ -1214,6 +1215,9 @@ ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
     alpha += ${LEAF_MARK.toFixed(2)};
 #endif
   }
+#if defined(CREATURE_FORM) && !defined(VEIL_SIEVED)
+  alpha = pow(veiled, VEIL_THINS); // (laid over what is behind it: render/blend.ts VEILED)
+#endif
 #ifdef SKIN_BEYOND
   gl_FragColor = vec4(mix(col, uFogColor, beyondFog * uFogAmount), alpha);
 #else

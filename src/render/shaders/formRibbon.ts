@@ -4,13 +4,16 @@
  * has just passed (the row's wound texels, written by render/models/formViews.ts: where in the rest pose, how wide the gap is now,
  * which way the blade went), the rest point is pushed off the blade's line, so the veils part and close again. After it, its
  * normal is turned to the eye (a veil has two faces) and it shimmers along that normal, more toward its tip and in the lantern's
- * light: the form's distortion, with no pass of the screen's own. In the fragment stage a ribbon is there by its veil, dithered by
- * the screen's 4 x 4 pattern as the game dithers what is partly there (offset by its own seed, so two layers do not hide behind
- * one pattern), ragged toward its tip by the texel, and thinned, flickering, where the lantern falls on it.
+ * light: the form's distortion, with no pass of the screen's own. In the fragment stage a ribbon is there by its veil, laid over what
+ * is behind it (render/blend.ts VEILED; 2027-01-02: the 4 x 4 dither made a mesh of bright dots of it), ragged toward
+ * its tip by the texel, and thinned, flickering, where the lantern falls on it.
  */
 
 import { FORM_FX } from '../../data/formTuning';
 import { SKIN_WOUNDS } from './skin';
+
+/** How much of a strip there is that is no veil (a slab of a tomb): it is as much there from every side. */
+export const VEIL_SOLID = 0.98;
 
 const glf = (n: number): string => n.toFixed(4);
 
@@ -46,20 +49,28 @@ void formShimmer(inout vec3 wp, inout vec3 wn) {
 
 export const FORM_FRAG = /* glsl */ `
 varying vec3 vForm;
+#define VEIL_THINS ${glf(FORM_FX.veil.thins)}
+uniform float uVeilFrom; // how much of it there has to be: a little for its colour, more for its depth (render/models/modelBatch.ts draws the one and then the other)
 float formHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
   return fract((q.x + q.y) * q.z);
 }
-/** Whether this point of a ribbon is there: its veil, frayed toward its tip, thinned in the lantern's light, against the dither. */
-void formVeil(vec2 uv, float lanternLuma) {
-  float keep = vForm.x;
+/** How much of this point of a ribbon is there: its veil, little where it is seen edge on (so that a fold of it has no outline), frayed toward its tip, thinned in the lantern's light. */
+float formVeil(vec2 uv, float lanternLuma) {
+  float keep = vForm.x * (vForm.x < ${glf(VEIL_SOLID)} ? 0.25 + 0.75 * smoothstep(0.05, 0.6, abs(dot(normalize(vNormal), normalize(cameraPosition - vWorld)))) : 1.0);
   float fray = smoothstep(0.62, 1.0, vForm.y) * ${glf(FORM_FX.veil.fray)};
   keep -= fray * formHash(floor(uv * vec2(textureSize(uMap, 0))) * 0.73 + vForm.z * 17.0);
   float troubled = smoothstep(${glf(FORM_FX.veil.reveal[0])}, ${glf(FORM_FX.veil.reveal[1])}, lanternLuma);
   keep *= 1.0 - ${glf(FORM_FX.veil.lantern)} * troubled * (1.0 - ${glf(FORM_FX.veil.flicker)} * (0.5 + 0.5 * sin(uTime * 13.0 + vForm.y * 20.0 + vForm.z * 40.0)));
+  keep = clamp(keep, 0.0, 1.0);
+#ifdef VEIL_SIEVED // (a page's portrait, which is drawn many times finer and has no ground behind it: render/beastStage.ts)
   vec2 cell = mod(gl_FragCoord.xy + floor(vForm.z * 16.0) * vec2(1.0, 3.0), 4.0);
   const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
   if (keep < (m[int(cell.x) + int(cell.y) * 4] + 0.5) / 16.0) discard;
+  return 1.0;
+#else
+  return keep;
+#endif
 }
 `;
