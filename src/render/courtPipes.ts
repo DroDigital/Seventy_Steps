@@ -12,4 +12,5 @@ export interface Piper {
   readonly much: number; // how far it bends with them, 0 to 1
 }
 
-export const COURT_PIPES: { pipers: readonly Piper[]; music: number } = { pipers: [], music: 0 };
+/** `who`: whoever pipes now. (Not by the word for them: that is a horror's name, and this is with the demo.) */
+export const COURT_PIPES: { who: readonly Piper[]; music: number } = { who: [], music: 0 };

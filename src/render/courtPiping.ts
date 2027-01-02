@@ -145,7 +145,7 @@ export function createCourtPiping(g: Game, voice: Pick<ClaimVoice, 'ready' | 'si
         stop(PIPING.lets);
         [came, plays] = [-1, null];
       }
-      COURT_PIPES.pipers = at ? pipers(now) : [];
+      COURT_PIPES.who = at ? pipers(now) : [];
       const gives = at && (wantsLast(g) || g.overworld!.singing?.what === 'court') ? 1 : plays && plays.round !== null ? PIPING.music : 0;
       const [down, back] = PIPING.gives;
       COURT_PIPES.music += Math.max(-dt / back, Math.min(dt / down, gives - COURT_PIPES.music));

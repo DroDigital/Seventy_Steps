@@ -101,7 +101,7 @@ function wakes(g: Game, more: Partial<Fight> = {}): { fight: Fight; over(sleeps:
 }
 const asleep = (g: Game): void => void g.overworld!.slain.add('boss:azathoth');
 
-beforeEach(() => Object.assign(COURT_PIPES, { pipers: [], music: 0 }));
+beforeEach(() => Object.assign(COURT_PIPES, { who: [], music: 0 }));
 
 describe('the flutes of the Court', () => {
   it('stand there, four of them, the tallest has the tune, with a light by its head, and no other land has any', () => {
@@ -230,7 +230,7 @@ describe('on the way to him', () => {
     run(60);
     expect(heard[0]!.gone!.in).toBe(PIPING.lets);
     expect(heard).toHaveLength(1);
-    expect([COURT_PIPES.pipers, COURT_PIPES.music]).toEqual([[], 0]);
+    expect([COURT_PIPES.who, COURT_PIPES.music]).toEqual([[], 0]);
     g.overworld!.region = COURT_LAND;
     expect(next(20)).toBeCloseTo(PIPING.comes, 1);
     expect(heard[1]!.piece).toBe('fluteA');
@@ -267,7 +267,7 @@ describe('in his fight', () => {
     run(200);
     expect(heard).toHaveLength(2);
     expect(COURT_PIPES.music, 'his own music is in the same key').toBe(0);
-    expect(COURT_PIPES.pipers.map((p) => p.n).sort()).toEqual([0, 1, 3]);
+    expect(COURT_PIPES.who.map((p) => p.n).sort()).toEqual([0, 1, 3]);
   });
 
   it('come forward with each change of his, and do not play while he has stopped the dance', () => {
@@ -284,7 +284,7 @@ describe('in his fight', () => {
     Object.assign(fight, { phase: COURT_STOPS.phase });
     act((COURT_STOPS.from + COURT_STOPS.to) / 2);
     expect(heard[1]!.gain).toBe(0);
-    expect(COURT_PIPES.pipers, 'and nobody is seen to').toEqual([]);
+    expect(COURT_PIPES.who, 'and nobody is seen to').toEqual([]);
     act(COURT_STOPS.to + 1);
     run(2);
     expect(heard[1]!.gain).toBeCloseTo(FLUTES.out, 5);
@@ -300,7 +300,7 @@ describe('in his fight', () => {
     won.over(true);
     won.run(0.1);
     expect(won.heard[1]!.gone).toMatchObject({ in: FLUTES.falls, to: FLUTES.to });
-    expect(COURT_PIPES.pipers).toEqual([]);
+    expect(COURT_PIPES.who).toEqual([]);
     const lost = inTheFight();
     lost.run(5);
     lost.over(false);
@@ -322,7 +322,7 @@ describe('when he sleeps', () => {
     expect(COURT_PIPES.music, "the land's music waits for it").toBe(1);
     run(2);
     expect(began).toMatchObject([{ what: 'court', n: 5, lines: ['Only when my round is o’er', 'Shall the past disturb thy door.'] }]);
-    expect(COURT_PIPES.pipers).toMatchObject([{ n: PIPING.piper, notes: NOTES_OF.court }]);
+    expect(COURT_PIPES.who).toMatchObject([{ n: PIPING.piper, notes: NOTES_OF.court }]);
     run(CLAIM_AGAIN.court.seconds);
     expect(through).toMatchObject([{ what: 'court', n: 5, by: null }]);
     expect(g.overworld!.told.has(sungKey(5))).toBe(true);
@@ -330,7 +330,7 @@ describe('when he sleeps', () => {
     run(300);
     expect(began).toHaveLength(1);
     expect(heard, 'and none of the rounds either').toEqual([]);
-    expect([COURT_PIPES.pipers, COURT_PIPES.music]).toEqual([[], 0]);
+    expect([COURT_PIPES.who, COURT_PIPES.music]).toEqual([[], 0]);
   });
 
   it('comes as well to whoever had him sleep long ago, and is heard in no other land', () => {

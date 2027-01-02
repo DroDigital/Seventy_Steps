@@ -78,13 +78,13 @@ export function crateForm(): THREE.BufferGeometry {
 }
 
 /** A sheet of letter paper, some lines of it written; and the pencil, its point at 0, along +y. */
-export const PAPER = { half: 0.095, deep: 0.066 } as const;
+export const PAPER = { half: 0.135, deep: 0.092 } as const; // (a large sheet, or nobody sees past the handle what he is at)
 export function paperForm(): THREE.BufferGeometry {
-  const sheet = tint(new THREE.PlaneGeometry(PAPER.half * 2, PAPER.deep * 2, 6, 4).rotateX(-Math.PI / 2), [0.74, 0.7, 0.58]);
+  const sheet = tint(new THREE.PlaneGeometry(PAPER.half * 2, PAPER.deep * 2, 6, 4).rotateX(-Math.PI / 2), [0.88, 0.84, 0.71]);
   const p = sheet.getAttribute('position');
   for (let i = 0; i < p.count; i++) p.setY(i, 0.006 * Math.abs(p.getX(i) / PAPER.half) ** 3); // (it has been folded, and does not lie quite flat)
   const ink: Rgb = [0.24, 0.23, 0.24];
-  const lines = [0, 1, 2].map((i) => box([0.07, 0.15, 0.12][i]!, 0.0012, 0.004, [-0.045, -0.005, -0.02][i]!, 0.0025, -0.042 + i * 0.022, ink));
+  const lines = [0, 1, 2].map((i) => box([0.1, 0.21, 0.17][i]!, 0.0012, 0.005, [-0.06, -0.008, -0.028][i]!, 0.0025, -0.062 + i * 0.022, ink));
   return joined([sheet, ...lines]);
 }
 /** A candle's end, stuck on the lid in its own tallow: where (to his left, and before him), how high its wick, its flame, and what it gives of a torch's light. */
