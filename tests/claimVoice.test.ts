@@ -221,7 +221,7 @@ describe('the scene is heard by its own clock', () => {
     expect(played()).toHaveLength(before);
     expect(voice.under).toBe(0);
     run(0, 8);
-    expect(played()).toHaveLength(before + 1);
+    expect(played()).toHaveLength(before + 2); // (his breath, and the stars)
   });
 });
 

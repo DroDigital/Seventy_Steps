@@ -25,6 +25,10 @@ export function takesStains(m: THREE.ShaderMaterial): void {
   m.uniforms.uStainOn = { value: new THREE.Vector4() };
 }
 
+/** How muddy somebody's boots are, 0..1 (he has walked in his sleep: wakingView.ts). Water, rain and a rest take it off as they take the rest. */
+const mud = new WeakMap<Figure, number>();
+export const muddy = (f: Figure, much: number): void => void mud.set(f, much);
+
 /** One thing's: its colour, how much of it (0..1), and when the last came on it. */
 export interface Stain {
   color: [number, number, number];
@@ -87,15 +91,18 @@ export function createStains(g: Game, blood: Pick<Blood, 'kindOf' | 'colourOf'>,
     stain(blade, color, (heavy ? weapon.heavy : weapon.light) + (kill ? weapon.kill : 0), time);
     stain(mine.clothes, color, ((heavy ? clothes.heavy : clothes.light) + (kill ? clothes.kill : 0)) * Math.max(0, 1 - far / clothes.reach), time);
   });
-  g.events.on('Rested', () => worn.clear());
+  g.events.on('Rested', () => {
+    worn.clear();
+    for (const [, f] of figures()) mud.delete(f);
+  });
   g.events.on('Respawned', ({ entity }) => void worn.delete(entity));
   g.events.on('Companion', ({ entity, change }) => void (change === 'returned' && worn.delete(entity))); // (who bled out comes back whole: systems/coopLife.ts)
 
-  const lay = (m: THREE.Material | THREE.Material[], s: Stain | undefined, low: number, along: number, time: number): void => {
+  const lay = (m: THREE.Material | THREE.Material[], s: Stain | undefined, low: number, along: number, time: number, boots = 0): void => {
     const u = (m as THREE.ShaderMaterial).uniforms;
     if (!u?.uStain) return;
     (u.uStain.value as THREE.Vector4).set(s?.color[0] ?? 0, s?.color[1] ?? 0, s?.color[2] ?? 0, s && GORE_SETTING.on ? s.amount : 0);
-    (u.uStainOn.value as THREE.Vector4).set(low, along, s ? Math.min(1, Math.max(0, time - s.at) / STAINS.dries) : 0, 0);
+    (u.uStainOn.value as THREE.Vector4).set(low, along, s ? Math.min(1, Math.max(0, time - s.at) / STAINS.dries) : 0, boots);
   };
   const span = (geo: THREE.BufferGeometry): readonly [number, number] => {
     let s = spans.get(geo);
@@ -105,6 +112,16 @@ export function createStains(g: Game, blood: Pick<Blood, 'kindOf' | 'colourOf'>,
       spans.set(geo, (s = [min.y, (max.y - min.y) * STAINS.along]));
     }
     return s;
+  };
+
+  const bootsOf = (g: Game, f: Figure, dt: number, falls: number): number => {
+    const much = mud.get(f) ?? 0;
+    if (much <= 0) return 0;
+    const { x, y, z } = f.root.position;
+    const over = waterOver(g, x, z);
+    const left = much - dt * ((over !== null && over - y > 0.1 ? 1 / STAINS.wade : 0) + (inDungeon(x, z) ? 0 : falls / STAINS.rain));
+    mud.set(f, left);
+    return Math.max(0, left);
   };
 
   return {
@@ -129,7 +146,7 @@ export function createStains(g: Game, blood: Pick<Blood, 'kindOf' | 'colourOf'>,
           const s = mine?.weapons.get(name.replace('_drawn', ''));
           o.traverse((m) => m instanceof THREE.Mesh && lay(m.material as THREE.Material, s, ...span(m.geometry as THREE.BufferGeometry), time));
         }
-        if (f.skin) lay(f.skin.mesh.material as THREE.Material, mine?.clothes, 0, 0, time);
+        if (f.skin) lay(f.skin.mesh.material as THREE.Material, mine?.clothes, 0, 0, time, bootsOf(g, f, dt, falls));
       }
     },
   };

@@ -129,9 +129,10 @@ export function armTo(f: Figure, side: Side, h: HandAt, dt?: number): void {
   const [arm, elbow, wrist] = side === 'R' ? [f.armR, f.elbowR, f.handR] : [f.armL, f.elbowL, f.handL];
   const [upper, fore] = [-elbow.position.y, -wrist.position.y];
   const out = side === 'R' ? -1 : 1;
-  const chest = turnOf(f, f.torso);
+  const bears = arm.parent ?? f.torso; // what the arm hangs on: everybody's trunk, or the collarbone of whoever has one (the tall man)
+  const chest = turnOf(f, bears);
   const toChest = chest.clone().invert();
-  const goal = into(f, f.torso, h.at.clone()).sub(arm.position); // from the shoulder
+  const goal = into(f, bears, h.at.clone()).sub(arm.position); // from the shoulder
   const pole = (h.elbow ?? V(out * 0.5, -1, -0.45)).clone().applyQuaternion(toChest);
   const last = dt === undefined ? undefined : arms.get(wrist);
   const step = (pace: number): number => pace * dt!; // radians, since it was last set

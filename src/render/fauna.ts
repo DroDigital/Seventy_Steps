@@ -193,7 +193,10 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       if (dt > 0) for (const list of lives.values()) for (const l of list) {
         if (l.waiting) continue;
         if (CLAIM_STILL.on) hold(l, dt, time, THERE, still);
-        else if (live(l, dt, time, me, pace)) heard(l);
+        else if (live(l, dt, time, me, pace)) {
+          heard(l);
+          if (l.nest.critter === 'cat' && l.seen > 0.5 && !hidden) g.events.emit('CatLeft', { at: { x: l.x, y: l.y, z: l.z } }); // (it gets down and goes because he has come near: systems/moments.ts)
+        }
       }
       if (dt > 0 && p && !hidden) for (const list of lives.values()) for (const l of list) if (idles(l) && Math.random() < dt / l.def.idle!) heard(l);
       const flying = lives.get(NaN)!;

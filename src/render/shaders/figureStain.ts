@@ -30,7 +30,7 @@ export const FIGURE_STAIN_HEAD = /* glsl */ `
 ${FIGURE_STAIN_VARY}
 #ifdef FIGURE_STAIN
 uniform vec4 uStain; // its colour, and how much of it there is (0..1)
-uniform vec4 uStainOn; // the height of the thing's point and how much of it above that it covers (0: his clothes), how dry it is
+uniform vec4 uStainOn; // the height of the thing's point and how much of it above that it covers (0: his clothes), how dry it is, and how muddy his boots are (0..1)
 #endif
 `;
 
@@ -60,6 +60,22 @@ export const FIGURE_STAIN_FRAG = /* glsl */ `
     tex = mix(tex, mix(wet, tex * wet * 3.0, uStainOn.y > 0.0 ? 0.15 : 0.4), there * 0.92);
 #ifdef FIGURE_LIT
     sheen.x = mix(sheen.x, mix(0.5, 0.06, uStainOn.z), there * 0.85); // it shines while it is wet, and takes the metal's own shine as it dries
+#endif
+  }
+  if (uStainOn.w > 0.004) { // mud, as he has walked through it in his sleep: thick about the soles, thrown up the shafts, dried pale where it is thin
+    vec3 mp = STAIN_AT;
+    vec2 at = vec2(mp.x + mp.z * 0.8, mp.y);
+    float lump = vnoise(at * 26.0) * 0.6 + vnoise(at * 71.0 + 4.0) * 0.4;
+    float thick = uStainOn.w * smoothstep(0.03, 0.1, 0.17 + 0.15 * (lump - 0.5) - mp.y);
+    vec2 cell = floor(at * 58.0);
+    vec2 off = fract(at * 58.0) - 0.5 - 0.4 * (vec2(hash12(cell + 1.7), hash12(cell + 6.1)) - 0.5);
+    float thrown = step(length(off), 0.16 + 0.26 * hash12(cell + 2.9)) * step(0.8 + mp.y * 0.34, hash12(cell)) * step(mp.y, 0.56) * uStainOn.w;
+    float mud = max(thick, thrown * 0.9);
+    vec3 wetMud = vec3(0.17, 0.125, 0.08) * (0.7 + 0.6 * lump);
+    vec3 dryMud = vec3(0.36, 0.285, 0.2) * (0.8 + 0.4 * lump);
+    tex = mix(tex, mix(wetMud, dryMud, smoothstep(0.06, 0.2, mp.y + 0.1 * (lump - 0.5))), mud * 0.96);
+#ifdef FIGURE_LIT
+    sheen.x = mix(sheen.x, 0.3 * (1.0 - smoothstep(0.02, 0.12, mp.y)), mud);
 #endif
   }
 #endif

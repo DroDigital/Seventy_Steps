@@ -99,7 +99,7 @@ const along = (rows: readonly (readonly [number, number])[], y: number): number 
 };
 
 /** Inside the collar that is turned up, one that is closed: its foot, and its upper edge before him and behind. */
-const THROAT = { foot: 1.53, before: 1.607, behind: 1.648, about: 0.012, lid: 0.034 } as const;
+const THROAT = { foot: 1.53, before: 1.608, behind: 1.65, middle: 0.02, wide: 0.076, deep: 0.09 } as const;
 
 interface Sheet {
   at: Float32Array;
@@ -209,29 +209,8 @@ function buttons(chest: (x: number, y: number) => number, sides: number): Sheet 
 }
 
 /** The closed collar about his neck: a wall that leans out a little, a turned edge, and what of its inside one sees from above, in the dark. */
-function throat(level: ModelLod, sides: number, rows: number): Sheet {
-  // how far his neck goes, by the way from its middle
-  const middle = { x: 0, z: 0, n: 0 };
-  const neck = (v: number): boolean => level.part[v] === PART.head && level.pos[3 * v + 1] > 1.5 && level.pos[3 * v + 1] < 1.575 && Math.hypot(level.pos[3 * v], level.pos[3 * v + 2] - 0.02) < 0.11;
-  for (let v = 0; v < level.verts; v++) if (neck(v)) (middle.x += level.pos[3 * v]), (middle.z += level.pos[3 * v + 2]), middle.n++;
-  const [cx, cz] = [middle.x / middle.n, middle.z / middle.n];
-  const reach = new Float32Array(24);
-  const wayTo = (x: number, z: number): number => ((Math.atan2(x - cx, z - cz) / (2 * Math.PI) + 1) % 1) * 24;
-  for (let v = 0; v < level.verts; v++) if (neck(v)) {
-    const i = Math.floor(wayTo(level.pos[3 * v], level.pos[3 * v + 2]));
-    reach[i] = Math.max(reach[i], Math.hypot(level.pos[3 * v] - cx, level.pos[3 * v + 2] - cz));
-  }
-  const mean = reach.reduce((a, b) => a + b) / 24;
-  const wide = (t: number): number => { // (drawn smooth: it is a stiff collar, and not a skin)
-    let [sum, all] = [0, 0];
-    for (let i = 0; i < 24; i++) {
-      const d = Math.abs(((((t / (2 * Math.PI)) * 24 - i - 0.5) % 24) + 36) % 24 - 12);
-      const w = Math.exp(-((d / 3) ** 2));
-      sum += w * (reach[i] || mean);
-      all += w;
-    }
-    return sum / all;
-  };
+function throat(sides: number, rows: number): Sheet {
+  const { middle, wide, deep } = THROAT;
   const rings = rows + 3;
   const s: Sheet = { at: new Float32Array(3 * (sides + 1) * rings), normal: new Float32Array(3 * (sides + 1) * rings), uv: new Float32Array(2 * (sides + 1) * rings), ao: new Float32Array((sides + 1) * rings), index: [] };
   for (let k = 0, v = 0; k < rings; k++)
@@ -240,11 +219,9 @@ function throat(level: ModelLod, sides: number, rows: number): Sheet {
       const before = 0.5 + 0.5 * Math.cos(t);
       const top = lerp(THROAT.behind, THROAT.before, smoothstep(before, 0.25, 1));
       const wall = Math.min(1, k / rows);
-      const r0 = wide(t) + THROAT.about + 0.004 * (1 - before);
-      const lap = 0.0035 * (1 - smoothstep(Math.abs(t - 0.2), 0, 0.04)) * 0; // (kept for a hook)
-      const r = k <= rows ? r0 + 0.006 * wall * wall + lap : k === rows + 1 ? r0 + 0.001 : r0 - 0.012;
+      const r = k <= rows ? 1 + 0.05 * wall * wall : k === rows + 1 ? 1.01 : 0.86;
       const y = k <= rows ? lerp(THROAT.foot, top, wall) : k === rows + 1 ? top + 0.0015 : top - 0.016;
-      s.at.set([cx + Math.sin(t) * r, y, cz + Math.cos(t) * r], 3 * v);
+      s.at.set([Math.sin(t) * r * wide, y, middle + Math.cos(t) * r * deep], 3 * v);
       const n = k <= rows ? new THREE.Vector3(Math.sin(t), -0.12 + (k === rows ? 0.7 : 0), Math.cos(t)) : k === rows + 1 ? new THREE.Vector3(Math.sin(t) * 0.1, 1, Math.cos(t) * 0.1) : new THREE.Vector3(-Math.sin(t), 0.5, -Math.cos(t));
       n.normalize().toArray(s.normal, 3 * v);
       s.uv.set([i / sides, Math.min(1, wall * 0.94 + (k > rows ? 0.03 * (k - rows) : 0))], 2 * v);
@@ -326,7 +303,11 @@ export function tallManModel(of: CreatureModel): CreatureModel {
   const hat = bones.findIndex((b) => b.name === 'hat');
   const scarfs = bones.map((b) => b.name.startsWith('scarf'));
   const size = of.pages[0].size, rgba = of.pages[0].rgba;
-  const felt = (level: ModelLod, v: number): boolean => [0, 1, 2, 3].some((k) => level.bones[4 * v + k] === hat && level.weights[4 * v + k] > 127);
+  const felt = (level: ModelLod, v: number): boolean => { // (some of the brim's underside goes with the head)
+    if ([0, 1, 2, 3].some((k) => level.bones[4 * v + k] === hat && level.weights[4 * v + k] > 127)) return true;
+    const y = level.pos[3 * v + 1];
+    return y > 1.79 || (y > 1.74 && Math.hypot(level.pos[3 * v] - HAT.x, level.pos[3 * v + 2] - HAT.z) > 0.116);
+  };
   const texel = (level: ModelLod, v: number): number => 4 * (Math.min(size - 1, Math.floor((level.uv[2 * v + 1] / 65535) * size)) * size + Math.min(size - 1, Math.floor((level.uv[2 * v] / 65535) * size)));
   /** Whether a face of the coat is the scarf: by what is sewn to it, or by its colour above the belt. */
   const scarfOf = (level: ModelLod) => (i: number): boolean => {
@@ -350,7 +331,7 @@ export function tallManModel(of: CreatureModel): CreatureModel {
     const fine = [[34, 30, 12, 34, 5], [18, 16, 8, 20, 3], [9, 8, 6, 12, 2]][l];
     const sheets = [
       { s: front(chest, fine[0], fine[1]), on: CLOTH.front },
-      { s: throat(of.lods[0], fine[3], fine[4]), on: CLOTH.throat },
+      { s: throat(fine[3], fine[4]), on: CLOTH.throat },
       { s: buttons(chest, fine[2]), on: null },
     ];
     const under = (i: number): boolean => { // the lapels, and all that the front lies over by a finger's breadth and more
@@ -464,9 +445,9 @@ function dressed(of: CreatureModel, chest: (x: number, y: number) => number, hat
     for (let k = 0; k < 3; k++) rgba[4 * i + k] = Math.min(255, Math.round(c[k]));
   }
   // the new cloth: the nap of the coat's own, from the broad of its skirt, and a seam a finger's breadth inside each edge
-  const nap = { x: 395, y: 92, w: 150, h: 130 };
+  const nap = { x: 395, y: 146, w: 150, h: 104 };
   const wool = (x: number, y: number, k: number, out: number): void => {
-    const s = 4 * ((nap.y + (y % nap.h)) * size + nap.x + (x % nap.w));
+    const s = 4 * ((nap.y + (Math.floor(y / nap.h) % 2 ? nap.h - 1 - (y % nap.h) : y % nap.h)) * size + nap.x + (x % nap.w));
     for (let c = 0; c < 3; c++) rgba[out + c] = Math.min(255, Math.round(rgba[s + c] * k));
     rgba[out + 3] = rgba[s + 3];
   };

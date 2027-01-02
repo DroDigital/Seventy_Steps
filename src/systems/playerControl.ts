@@ -19,6 +19,7 @@ import { mayRun } from './stamina';
 import { nextLanternOil } from './lanternOil';
 import { nextSalt } from './salts';
 import { controlMount, dismissMount, toggleMount } from './mounts';
+import { inTheDark } from './foundAwake';
 import { strikeAt } from './stance';
 import { RUN } from './runSetting';
 import { shutInSpot } from '../world/shutInAt';
@@ -31,7 +32,7 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   const { actor, mover, stamina, transform } = g.ecs.c;
   const a = actor.get(p.id)!;
   const m = mover.get(p.id)!;
-  if (g.cutscene || a.move === 'death' || p.falling) {
+  if (g.cutscene || a.move === 'death' || p.falling || inTheDark(g)) {
     Object.assign(m, { vx: 0, vz: 0, face: null });
     p.sprinting = false;
     p.runLatched = false;

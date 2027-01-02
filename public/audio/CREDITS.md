@@ -1367,7 +1367,8 @@ Computed by a tool of this repository from nothing but numbers: no recording is 
 Made of the voices of the people of this game (docs/SOUND.md, "The voice in the night sky"): of speech by Eleven v4 in eight of its voices, of three songs by one voice alone by Eleven Music
 v2.5, of the five cards of the opening (`public/voice`), of the game's own heartbeat (`made/him`) and of four held notes of a flute by Eleven text to sound v3; taken apart, laid on the tune
 (`src/data/claimSong.ts`) and put together again by a program. The words are H. P. Lovecraft's (*Polaris*, 1920), in the public domain. 44.1 kHz, 128 to
-192 kbps; in stereo where there are many.
+192 kbps; in stereo where there are many. The last four are not its own but the night's and his: his breath is noise, put into the narrator's mouth by the program (the shape of it measured in six of that
+voice's own breaths), and the crickets are the game's night recording, `amb/crickets.mp3` (craigsmith, CC0), and single chirps cut out of it.
 
 | File | Made with | What it is | Date |
 | --- | --- | --- | --- |
@@ -1389,3 +1390,7 @@ v2.5, of the five cards of the opening (`public/voice`), of the game's own heart
 | `claim/flute1.mp3` | ElevenLabs on the author's own account, put together by a program | A cracked flute of bone at the Court, one: a loop of the tune's first couplet | 2027-01-02 |
 | `claim/flute3.mp3` | ElevenLabs on the author's own account, put together by a program | The same by three that do not agree: a loop | 2027-01-02 |
 | `claim/flute_last.mp3` | ElevenLabs on the author's own account, put together by a program | The same flute's last couplet, that comes home | 2027-01-02 |
+| `claim/breath.mp3` | Made by a program, in the mouth of the narrator's voice (ElevenLabs, the author's own account) | His own breath before the first star is heard, seconds 0.4 to 6.4 of the scene: out, and by and by in, and then held | 2027-01-02 |
+| `claim/lets_go.mp3` | Made by a program, in the mouth of the narrator's voice (ElevenLabs, the author's own account) | The breath he has held, let go when it is over | 2027-01-02 |
+| `claim/cricket.mp3` | Single chirps out of `amb/crickets.mp3` (craigsmith, CC0), set one after another by a program | The first cricket that begins again afterwards, and the one that answers it | 2027-01-02 |
+| `claim/near.mp3` | `amb/crickets.mp3` (craigsmith, CC0) and single chirps out of it, laid together by a program | The crickets close about him, before it comes and after it has gone: a loop | 2027-01-02 |

@@ -11,7 +11,7 @@ import { MODEL_LOD } from './models/modelSwitch';
 import type { Rgb } from './palette';
 import { playerSkin } from './playerBody';
 
-function pageTexture(model: CreatureModel): THREE.DataTexture {
+export function pageTexture(model: CreatureModel): THREE.DataTexture {
   const p = model.pages[0];
   const tex = new THREE.DataTexture(p.rgba, p.size, p.size, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.name = `creature:${model.id}:${p.name}`;
@@ -60,6 +60,8 @@ export function bodyReady(id: string): boolean {
   return false;
 }
 const done = new Set<string>(); // come, or given up
+/** Somebody's body as it was read, for whoever is cut from it (tallManBody.ts). */
+export const bodyModel = (id: string): CreatureModel | undefined => bodies.get(id);
 
 /** Those bodies that somebody may ask to see from anywhere (the journal's pictures of whoever has been met), fetched one after another while the game runs. */
 async function fetchAtLeisure(ids: readonly string[]): Promise<void> {

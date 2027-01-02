@@ -24,6 +24,7 @@ import { dungeonRoomAt, inDungeon, standable } from '../world/terrain';
 import { isAway, isGone } from './careKept';
 import { hunted, signPlace, teleport } from './checkpoints';
 import type { Game } from './components';
+import { darkFor } from './foundAwake';
 import { demoAllows } from './demo';
 import { ended } from './endings';
 import { came, frames, influenceOf, now } from './influenceState';
@@ -145,6 +146,7 @@ export function sleepwalkSystem(g: Game): void {
   if (!i.slept.includes(walk.stage)) i.slept.push(walk.stage);
   i.quiet = Math.max(i.quiet, now(g) + frames(WALKS.after));
   came(g);
+  darkFor(g, WALKS.dark * SIM.hz);
   g.events.emit('Woke', { stage: walk.stage });
 }
 

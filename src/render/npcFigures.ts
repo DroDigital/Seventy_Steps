@@ -25,6 +25,7 @@ import { bag, beltFlask, mouthPipe, staff, walkingStick } from './npcBaggage';
 import { disc, stud } from './propCraft';
 import { addProps } from './npcProps';
 import { foldingChair } from './personActs/waitingRoom';
+import { tallManFigure } from './tallManFigure';
 import { box, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, type Rgb } from './palette';
 
@@ -129,6 +130,8 @@ export function bodyOf(id: string, n = 0): string {
 
 /** The person `id` as a figure, in the `n`th of the places they stand at (a plain grey stranger if the id is unknown). */
 export function npcFigure(id: string, n = 0): Figure {
+  const him = id === 'tall_man' ? tallManFigure() : undefined; // (he wears the investigator's own coat)
+  if (him) return him;
   const waits = waiting(id);
   const look: NpcLook = (waits?.body.kind === 'person' ? waits.body.look : npcDef(id)?.look ?? careOther(id)?.look) ?? { coat: 'grey', hat: 'none', hair: 'dark' };
   const asset = bodyOf(id, n);
