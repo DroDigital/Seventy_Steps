@@ -19,7 +19,7 @@ import { butterflyForm, CUTS } from './butterflyForm';
 import { between, cloaks, flier, whites, type Company, type Flier } from './butterflyLife';
 import type { Wonder, WonderFrame } from './wonder';
 
-const MOST = 420;
+const MOST = 1500;
 
 /** What both of them are drawn with: one mesh, as many of it as there are. */
 function swarmOf(scene: THREE.Object3D, kind: Plumage): { begin(): void; put(f: Flier, seen: number): void; end(): void } {
@@ -31,7 +31,7 @@ function swarmOf(scene: THREE.Object3D, kind: Plumage): { begin(): void; put(f: 
   };
   const all = [own('aAt', 4), own('aWay', 4), own('aWing', 4), own('aRide', 2), own('aWind', 4)] as const;
   const [at, way, wing, ride, wind] = all;
-  const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uPale: { value: kind === 'white' ? WHITES.pale : 0 } }, vertexShader: BUTTERFLY_VERT, fragmentShader: butterflyFrag(kind), side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uPale: { value: (kind === 'white' ? WHITES : CLOAKS).pale } }, vertexShader: BUTTERFLY_VERT, fragmentShader: butterflyFrag(kind), side: THREE.DoubleSide }));
   mesh.frustumCulled = false;
   mesh.visible = false;
   scene.add(mesh);
@@ -91,7 +91,7 @@ function createButterflies(scene: THREE.Object3D, name: string, plumage: Plumage
     const spot = regionAt(x, z)?.id === way.region && !inDungeon(x, z) ? k.place(x, z) : null;
     if (!spot) return null;
     const of = Math.round(between(rng, way.of));
-    const all = seatsAbout(x, z, way.about, of * 2, way.apart, k.like, rng);
+    const all = seatsAbout(x, z, way.about, Math.ceil(of * 1.6), way.apart, k.like, rng);
     if (!all) return undefined;
     const roads = chunkContent(chunkOf(x), chunkOf(z)).roads;
     const seats = all.filter((s) => roadShare(roads, s.x, s.z) < 0.3);
@@ -147,7 +147,7 @@ function createButterflies(scene: THREE.Object3D, name: string, plumage: Plumage
         k.live(c, f, going, rng);
         for (const b of c.fliers) {
           const away = Math.hypot(b.x - f.eye.x, b.y - f.eye.y, b.z - f.eye.z);
-          swarm.put(b, b.seen * Math.min(1, Math.max(0, (way.near - away) / way.rises)) * Math.min(1, Math.max(0, (away - 0.35) / 0.5)));
+          swarm.put(b, b.seen * Math.min(1, Math.max(0, (way.near - away) / way.rises)) * Math.min(1, Math.max(0, (away - 0.5) / 0.8)));
         }
       }
       swarm.end();

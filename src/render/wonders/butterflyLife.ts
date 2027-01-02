@@ -220,7 +220,7 @@ export function whites(c: Company, dt: number, time: number, me: V3, way: number
         }
       }
       const stir = (time / (W.stirs[0] + (W.stirs[1] - W.stirs[0]) * f.seed) + f.seed * 7) % 1; // (it half opens in its sleep, and shuts again)
-      folds(f, 0.55 * ease(stir * 14) * (1 - ease((stir - 0.1) * 9)) * (1 - wet), dt, 7);
+      folds(f, (W.slack * f.seed ** 3 + 0.5 * ease(stir * 14) * (1 - ease((stir - 0.1) * 9))) * (1 - wet), dt, 7);
       f.pitch += (0.25 + 0.35 * f.seed - f.pitch) * Math.min(1, dt * 4);
       f.bank += ((f.seed * 7 % 1 - 0.5) * 0.7 - f.bank) * Math.min(1, dt * 4);
       if (f.wait <= 0 && wet < 0.3) {
