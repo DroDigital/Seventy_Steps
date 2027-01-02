@@ -1,8 +1,8 @@
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
-index 4c5098bab..5a74edd64 100644
+index b44fedd35..2bd8df2a9 100644
 --- a/src/systems/solid.ts
 +++ b/src/systems/solid.ts
-@@ -790,9 +790,9 @@ function press(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number;
+@@ -792,9 +792,9 @@ function press(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number;
    const pocket = new Set<number>();
    if ((inward || h.out === 0) && inOpen(g, tr.pos, BEGUN, cx, cz, wide + radius, radius, height, pocket)) return; // (one who presses in at it in the open is let through nothing)
    if (inward && !walledIn(g, tr.pos, radius, height)) return; // (nor in a nook of its own limbs, which he walks out of as he came; but with a wall at his back, the way out may lead past it)

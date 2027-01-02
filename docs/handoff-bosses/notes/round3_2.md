@@ -7,3 +7,5 @@ start 18:45 at 542db7a20; was files scratchpad/was_r3b/<id>.ts; films film/round
 ## Bokrug (looked at only)
 - flood: hind feet ARE on the floor (6.8% vs clip 7.3); doom_burst: the life itself lifts the hind ankles 6.8 -> 10-11.6% at frames 25-115: real.
 - jaws: one pose for 109 frames (bo_1s).
+- Dunwich: leg wounds split in six (foremost/beside/side/behind/under before/under behind), ropes wound, drawnUp() for ropes+rush, shift, heave, looks about. test onset: trunk <3.5% of height in first 4 pictures for legs: no atOnce on hips there. Tests running: r3b/o_dunwich.txt (t.sh <body>).
+- Bokrug: belly.ts (only bokrug + rhan use it): what its clip has lying IN the ground is not heaved out (arrival was lifted 20% H out of the mud: now comes up by stages), nor what dies (death is flat now). stands for flood + doom_burst; tail pressed down; CROUCHES; jaws gather/strike; belly = bow; fin = wet dog; push-ups, blink. Death sheet pictures after ~76 are the film going back to standing, not the death.
