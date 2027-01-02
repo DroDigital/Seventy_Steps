@@ -10,7 +10,7 @@ import { MEDUSA_FRAG, MEDUSA_PART as PART, MEDUSA_VERT } from '../shaders/medusa
 import { drawnSoftly } from '../softParticles';
 import { worldUniforms } from '../worldMaterial';
 import type { GlowLights } from './glowLights';
-import { companyAt, drift, drawnIn, type Company, type Medusa, type Seen, squaresAbout, startMedusae } from './medusaLife';
+import { companyAt, drift, drawnIn, type Company, type Medusa, type Seen, squaresAbout, startMedusae, type Told } from './medusaLife';
 
 const CAPACITY = 128;
 const BELL = { round: 48, down: 14 } as const; // (three to a scallop of the hem)
@@ -58,7 +58,7 @@ export interface Medusae {
   readonly companies: () => readonly Company[];
 }
 
-export function createMedusae(scene: THREE.Object3D, lights: GlowLights, ring: (m: Medusa) => void): Medusae {
+export function createMedusae(scene: THREE.Object3D, lights: GlowLights, told: Told): Medusae {
   const geo = medusaGeometry();
   const attr = (name: string, n: number): THREE.InstancedBufferAttribute => {
     const a = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * n), n).setUsage(THREE.DynamicDrawUsage);
@@ -114,7 +114,7 @@ export function createMedusae(scene: THREE.Object3D, lights: GlowLights, ring: (
       let n = 0;
       const shown: { m: Medusa; c: Company; d: number }[] = [];
       for (const c of live()) {
-        drift(c, dt, time, seen, ring);
+        drift(c, dt, time, seen, told);
         for (const m of c.members) {
           const d = Math.hypot(m.x - eye.x, m.y - eye.y, m.z - eye.z);
           if (d < c.near) shown.push({ m, c, d });

@@ -44,7 +44,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const take = (v: THREE.Vector3, k: number, added: number): void => void v.addScalar(-added).multiplyScalar(k).addScalar(added);
 
 /** A colour that carries a fourth number (its height, its bearing), dimmed. */
-const dimmed = (c: THREE.Vector4 | undefined, k: number): void => void c?.set(c.x * k, c.y * k, c.z * k, c.w);
+export const dimmed = (c: THREE.Vector4 | undefined, k: number): void => void c?.set(c.x * k, c.y * k, c.z * k, c.w);
 
 export interface Overcast {
   /** Each drawn frame, after the lightning has added its flash: `enclosed`, under a roof; `eye`, where the lens is, for the clouds before the moon are those seen from there. */

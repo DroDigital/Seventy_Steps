@@ -37,7 +37,7 @@ export function abyssSides(r: RoomLayout, n: number, lo: number, box: LocalBox):
   const [a, b] = [abyssHalf(), h - DUNGEON.wall / 2]; // from the stair's edge to the wall's face
   for (const s of [-1, 1]) {
     const [u0, u1] = s < 0 ? [-b, -a] : [a, b];
-    box(u0, u1, -h, h, lo - ABYSS.chasm, lo - ABYSS.foot, 'chasm', false);
+    if (!r.def.gulf) box(u0, u1, -h, h, lo - ABYSS.chasm, lo - ABYSS.foot, 'chasm', false); // (2027-01-02: in the gulf there is no pit: nothing is under it)
     for (let g = 0; g < n; g += ABYSS.run) {
       const e = Math.min(n, g + ABYSS.run);
       const [v0, v1] = [-h + (2 * h * g) / n, -h + (2 * h * e) / n];
@@ -49,9 +49,26 @@ export function abyssSides(r: RoomLayout, n: number, lo: number, box: LocalBox):
   }
 }
 
-/** The opening of the cross wall between rooms `a` and `b`: an arch over the whole stair where both are flights over the void, else none (the kit's doorway). */
+/** Whether nothing stands between rooms `a` and `b`, or between `a` and what is outside: both hang in the gulf, or there is nothing beside the one that does (2027-01-02; docs/SLUMBER.md). What bounds them there holds a body, and is not drawn. */
+export const inGulf = (a: RoomLayout, b?: RoomLayout | null): boolean => !!a.def.gulf && (!b || !!b.def.gulf);
+
+/** The opening of the cross wall between rooms `a` and `b`: the whole breadth of the stair where both are flights over the void, or both hang in the gulf, else none (the kit's doorway). */
 export function abyssOpening(a: RoomLayout, b: RoomLayout | null | undefined): { width: number; lintel: number } | null {
-  return isAbyss(a) && isAbyss(b) ? { width: abyssHalf() * 2, lintel: ABYSS.arch } : null;
+  return (isAbyss(a) && isAbyss(b)) || (b && inGulf(a, b)) ? { width: abyssHalf() * 2, lintel: ABYSS.arch } : null;
+}
+
+/** The parapet about a terrace of the gulf: a low wall along each side of it, clear of its ways on, within the unseen wall that was there before it. */
+export function gulfRails(r: RoomLayout, open: ReadonlySet<'far' | 'entry' | 'u+' | 'u-'>, box: LocalBox): void {
+  const [h, y] = [r.half, r.level + ABYSS.railHeight];
+  const [out, mid] = [h - DUNGEON.wall / 2, abyssHalf() - ABYSS.rail];
+  for (const side of ['far', 'entry', 'u+', 'u-'] as const) {
+    const s = side === 'far' || side === 'u+' ? 1 : -1;
+    for (const [a, b] of open.has(side) ? [[-h, -mid], [mid, h]] as const : [[-h, h]] as const) {
+      const [p, q] = [Math.min(s * out, s * h), Math.max(s * out, s * h)];
+      if (side === 'far' || side === 'entry') box(a, b, p, q, r.level - 0.3, y, 'rail', false);
+      else box(p, q, Math.max(a, -out), Math.min(b, out), r.level - 0.3, y, 'rail', false);
+    }
+  }
 }
 
 /** How far below its floor a wall about a room reaches: down the void's depth beside a flight over it. */
