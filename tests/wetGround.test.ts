@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { REGIONS } from '../src/data/regions';
 import { WEATHER } from '../src/data/tuning';
 import { WORLD_FRAG } from '../src/render/shaders/world';
 import { createWeatherFx } from '../src/render/weather';
@@ -13,6 +14,8 @@ import type { Particles } from '../src/render/particles';
 import { rainState } from '../src/render/rainState';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { createWorldGame } from '../src/systems/game';
+import { puddleUnder } from '../src/world/puddles';
+import { regionRect } from '../src/world/worldMap';
 
 function sky() {
   const g = createWorldGame();
@@ -41,7 +44,7 @@ function sky() {
   };
   /** The drops thrown by a stride (the rain's own splashes on the ground about the lens, round 52, are another size and shape). */
   const strides = (): number => drops.filter((p) => (p as { size: number }).size === 0.07).length;
-  return { run, step, weather, walk, drops: { get length(): number { return strides(); } }, g };
+  return { run, step, weather, walk, drops: { get length(): number { return strides(); } }, all: drops as readonly { size: number; alpha: number }[], g };
 }
 
 describe('wet ground', () => {
@@ -106,6 +109,28 @@ describe('wet ground', () => {
     expect(drops.length).toBe(walked);
     walk(5, 3, true); // under a roof
     expect(drops.length).toBe(walked);
+  });
+
+  it('splashes where no rain has fallen, in what stands in R\'lyeh, and is seen to', () => { // (2027-01-02: the drops were thrown, as faint as the rain was: not there)
+    const { run, walk, all, g } = sky();
+    const rect = regionRect(REGIONS.find((r) => r.id === 'rlyeh')!);
+    const deep = (x: number, z: number): number => puddleUnder(g, x, g.world.ground(x, z), z, 0);
+    const place = (ok: (d: number) => boolean): { x: number; z: number } => {
+      for (let x = rect.x0 + 40; x < rect.x1 - 40; x += 2.3) for (let z = rect.z0 + 40; z < rect.z1 - 40; z += 2.3) if (g.world.ground(x, z) > 2 && [0, 0.25, 0.5, 0.75, 1].every((k) => ok(deep(x + k, z)))) return { x, z };
+      throw new Error('no such place');
+    };
+    const paced = ({ x, z }: { x: number; z: number }): readonly { size: number; alpha: number }[] => {
+      g.ecs.c.transform.get(g.player.id)!.pos = { x, y: g.world.ground(x, z), z };
+      run(1 / 60);
+      const from = all.length;
+      for (let k = 0; k < 8; k++) walk(k % 2 ? -1 : 1, 0.6);
+      return all.slice(from).filter((p) => p.size === 0.07);
+    };
+    const thrown = paced(place((d) => d > 0.95));
+    expect(wetness.value).toBe(0);
+    expect(thrown.length).toBeGreaterThan(30);
+    for (const p of thrown) expect(p.alpha).toBeGreaterThan(0.6);
+    expect(paced(place((d) => d === 0))).toEqual([]);
   });
 
   it('the rain falls and lands about the lens: more in a thunderstorm than in rain, none in clear skies, a gale or under a roof (round 52; 2026-12-31: what leaps up is the rain\'s own picture\'s, tests/rain.test.ts, and it raises no puffs, which lay on dark ground as chequered squares)', () => {
