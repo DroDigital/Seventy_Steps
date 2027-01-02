@@ -592,3 +592,46 @@ what stands out of the sand. The realm's grade draws all of it toward rust: what
 the oaks*: what they let fall. *The blocks*: slabs, drums, blown wire and the one red flower. *The road*: "broad paths", a white kerb on both sides, trunks by pairs. *The gardens*: rings about one growth, four ways in, a kerb of drums between two belts of flowers.
 
 **How it moves.** There is one wind, and the straw lies before it. Needles shiver and do not bend; the oaks' tresses swing, late; paper nods; a ball of wire rocks where it lies. Stone stands.
+
+### The Mountains' planting plan
+
+What it was: blue snow, and nothing on it.
+
+**The words** (*At the Mountains of Madness*). Of what lives there: "lichens, marine fauna, arachnida, and penguins of the northern edge are the only survivals". Of what did: "unknown jungles of Mesozoic tree-ferns and fungi, and forests of Tertiary cycads, fan-palms, and
+primitive angiosperms". Of the heights: "regular sections of cubes clinging to highest peaks"; "the mountainside tangle of regular cubes, ramparts, and cave-mouths"; "the great pressure-ridges in the ice"; "vast silent pinnacles whose ranks shot up like a wall". Of the makers: "The ceaseless
+five-pointedness"; "they covered their vertically inhumed dead with five-pointed inscribed mounds".
+
+**The idea: nothing grows here, and it has grown all the same.** Wind, frost and time have made, out of ice and stone, everything a garden has: a meadow of hoar, flowers, feathered leaves, a wood of hoods, palms. None of it is alive. And one wind has made it, so that a man who has lost his way
+on the plateau can read it off anything he comes to: every ridge of snow points down the wind, all rime grows up it. Only the graves point nowhere.
+
+**The white stays wide.** That snow is snow everywhere there is the author's own word, and the emptiness is the tale's. So what is dense here is dense in snow's own colours: ranks of sastrugi and hoar to the edge of sight, which are seen by their shade. Black stone is never a patch on the
+ground. It is upright: a fang, a cube, a trunk, against the white or the sky. Masses stand at the edges of the white: in the hollows, along the steeps, on the heads, at the foot of what stands, along the road.
+
+**One shape language, three strokes.** *The blade*, which the wind cuts: a sastruga, a crystal of hoar, a hood, a fang. *The feather*, which grows into it: rime. *The five*: a flower of frost has five rays and not the six it should have, and so has a grave.
+
+**The palette.** Snow in four tones (`#2c4066`, `#6d84ae`, `#c2d0e6`, `#f3f7fd`); ice, black where it is new (`#0f1d30`) and blue from within where it is old (`#2d5672`, `#9cc4d4`); the rock (`#121318`, `#2e313b`); and for an accent the one thing that lives, lichen, grey and ochre
+(`#98a096`, `#d69a45`), close at the foot of stones.
+
+**The family.**
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Sastrugi* | a ridge with its nose up the wind, undercut, and a long tail | 0.12–0.4 | in ranks over the white; the road's banks |
+| *Hoar* | flat crystals, standing as grass does | 0.07–0.3 | in the lee of the ridges; the hollows; the foot of stones |
+| *Frost flowers* | five feathers out of one point | 0.06–0.12 | on black ice; the rings about a grave |
+| *Glaze* | new ice, black, and in it how it broke | flat | the hollows; the brims of the water |
+| *Rime* | feathers, fanned up the wind, on a stone | 0.28–1 | the foot of rocks and walls; the road; few in the hollows |
+| *Slabs* | plates of old ice pushed up against each other | 0.2–0.85 | the brims of the water, as pressure-ridges |
+| *Hoods* | old snow cut by the sun into blades, a crowd of them, bowed one way | 0.4–1.15 | the heads, in hosts; the rim about a grave |
+| *Cubes* | black stone, square, none askew to another, with snow on them | 0.24–1.05 | the steeps |
+| *Fangs* | splinters of black rock on end, white down their windward side | 0.9–2.5 | the steeps and the heads, by threes and fives; few on the white |
+| *Stone palms* | a fan-palm's trunk, scarred, some of its pleated leaves still on it, all stone | 1.7–3.6 | the hollows, by ones and threes |
+| *Splinters, lichen* | what the frost broke off; rosettes, grey and ochre | flat | the foot of what stands |
+| *Star mounds* | a grave, five-pointed, "punched over with groups of dots" | 0.5–0.72, four metres about | the middle of a grave's round |
+| *The rime crag* (sculpted) | a crag with a hundred years of the wind's ice on it, and all of them toward the wind | 1.3–3.8 | by ones to threes; by pairs along the road |
+| *Rime coat, lichen coat* | feathers over feathers; rosettes | climb to 4 | pillars, ruins, walls, rocks, monoliths |
+
+**The graves** (`glades`, one in every 88 m or so). Trodden snow with a star in the middle of it; about it a ring of frost flowers, a ring of hoar and rime, a ring of flowers again, and hoods on the rim, bowed. Five ways in. Lake's men found six such. There are more.
+
+**How it moves.** Nothing does. Everything else in the land is a plant that gives; here the picture is still, and what moves is the snow that is blown over it.
+

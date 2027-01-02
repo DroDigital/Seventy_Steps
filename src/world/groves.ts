@@ -172,9 +172,10 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
       if (fit(x, z, 0.35, g.apart * 1.3) && so(x, z)) tree(draw(g, rng()), x, z, 0.35 + 0.65 * rng());
     }
   }
+  const yawOf = (s: Solid, own: number): number => (s.turn ? s.turn.at + (own - 0.5) * s.turn.wander : own * Math.PI * 2);
   const strew = (s: Solid): void => {
     const def = standDef(s.form).solid!;
-    const set = (px: number, pz: number, tall: number): void => put({ ...makeProp(def.kind, px, pz, rng, rng() * Math.PI * 2, [def.w * tall, (def.d ?? 0) * tall, def.h * tall]), form: s.form });
+    const set = (px: number, pz: number, tall: number): void => put({ ...makeProp(def.kind, px, pz, rng, yawOf(s, rng()), [def.w * tall, (def.d ?? 0) * tall, def.h * tall]), form: s.form });
     if (s.avenue) alongRoads(s.avenue, def.w * s.tall[1], (px, pz) => void (rng() < s.avenue!.left && set(px, pz, range(s.tall, rng()))));
     let left = Math.round(s.per * km2);
     for (let tries = left * 24; tries > 0 && left > 0; tries--) {

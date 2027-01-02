@@ -11,6 +11,7 @@ import { DREAMLANDS } from './plantings/dreamlands';
 import { HUB } from './plantings/hub';
 import { INNSMOUTH } from './plantings/innsmouth';
 import { KN_YAN } from './plantings/kn_yan';
+import { MOUNTAINS } from './plantings/mountains';
 import { PNAKOTUS } from './plantings/pnakotus';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
@@ -135,6 +136,8 @@ export interface Solid {
   readonly rows?: number;
   /** And they stand by pairs along every road of the land (`Groves.avenue`); this share of them is there still. */
   readonly avenue?: { readonly off: number; readonly every: number; readonly left: number };
+  /** The bearing its front is turned to, and how far from that it may stand (radians): what a wind has made looks one way. Without it each its own. */
+  readonly turn?: { readonly at: number; readonly wander: number };
 }
 
 /**
@@ -232,7 +235,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, pnakotus: PNAKOTUS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, pnakotus: PNAKOTUS, mountains: MOUNTAINS }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */

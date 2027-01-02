@@ -147,7 +147,7 @@ function paint(b: Brush): void {
     const way = between(r, 0.2, 0.95) * (r() < 0.75 ? 1 : -1);
     const long = between(r, 52, 112);
     const half = between(r, 15, 26);
-    rafted.stroke([[x, -14], [x + Math.sin(way) * long, Math.cos(way) * long]], (t) => half * Math.min(1, (1 - t) * 9), (t, s) => lit(mixed(mixed(SEA, GLASS, 0.3 + 0.6 * t), WHITE, s > 0.7 || t > 0.9 ? 0.9 : 0.2 + 0.2 * Math.abs(s)), k0 * (s < -0.8 ? 0.62 : 1)));
+    rafted.stroke(bow([x, -14], [x + Math.sin(way) * long, Math.cos(way) * long], 0, 12), (t) => half * Math.min(1, (1 - t) * 9), (t, s) => lit(mixed(mixed(SEA, GLASS, 0.3 + 0.6 * t), WHITE, s > 0.7 || t > 0.9 ? 0.9 : 0.2 + 0.2 * Math.abs(s)), k0 * (s < -0.8 ? 0.62 : 1)));
   }
   painted(b, 'hood', (x, y) => [lit(mixed(mixed(mixed(SHADE, SNOW, 0.5 + 0.6 * clouds(x * 1.6, y * 0.2, 16, 51)), strataAt(x, y * 0.5, 51), 0.3), mixed(SEA, GLASS, 0.7), 0.5 * ramp(0.75, 0.05, y / 256)), 0.7 + 0.4 * ramp(0, 0.8, y / 256)), 1]);
   const hoods = b.pen('hoods');
@@ -178,11 +178,11 @@ function paint(b: Brush): void {
   painted(b, 'lichens', (x, y) => { // rosettes that have met: grey, and here and there one of ochre, pale at the rim where it is young
     const c = cells(x + 428 + 7 * cloud(x + 200, y + 200, 9, 3), y + 428 + 7 * cloud(x + 200, y + 200, 9, 5), 40, 81, 0.95);
     const size = 0.34 + 0.3 * ((c.own * 5.1) % 1);
-    const lobed = size * (0.86 + 0.2 * Math.abs(Math.sin(c.way * 6 + c.own * 9)) + 0.1 * cloud(x + 200, y + 200, 4, 87));
+    const lobed = size * (0.92 + 0.08 * Math.abs(Math.sin(c.way * 9 + c.own * 9)) + 0.1 * cloud(x + 200, y + 200, 4, 87));
     const d = c.near / lobed;
     if (d > 1 || Math.hypot(x, y) > 124 || d < 0.16 * ((c.own * 11) % 1)) return null;
     const [dark, pale] = c.own < 0.34 ? [OCHRE, GOLD] : c.own < 0.5 ? [NIGHT, GREY] : [mixed(BASALT, ASHEN, 0.5), mixed(ASHEN, SNOW, 0.4)];
-    return [lit(mixed(dark, pale, ramp(0.25, 0.95, d)), (0.84 + 0.3 * cloud(x + 200, y + 200, 3.4, 89)) * (1 - 0.3 * ramp(0.16, 0.04, Math.abs((d * 3.4) % 1 - 0.5)) * ramp(0.3, 0.6, d))), 1];
+    return [lit(mixed(dark, pale, 0.3 + 0.7 * ramp(0.4, 1, d)), (0.84 + 0.3 * cloud(x + 200, y + 200, 3.4, 89)) * (1 - 0.3 * ramp(0.16, 0.04, Math.abs((d * 3.4) % 1 - 0.5)) * ramp(0.3, 0.6, d))), 1];
   }, [128, 128], 126);
   painted(b, 'film', (x, y) => {
     const c = cells(x + 300 + 6 * cloud(x, y, 8, 3), y + 300 + 6 * cloud(x, y, 8, 5), 34, 91, 0.95);
@@ -203,13 +203,13 @@ function paint(b: Brush): void {
     const s = (((k * 7) % 23) / 22) * 2 - 1;
     const way = s * 1.16;
     const long = 236 * (1 - 0.16 * s * s) * (r() < 0.3 ? between(r, 0.5, 0.74) : between(r, 0.86, 1));
-    fan.stroke([[128, 6], [128 + Math.sin(way) * long, 6 + Math.cos(way) * long * 0.98]], (t) => (1.6 + 12.5 * t) * Math.min(1, (1 - t) * 11), (t, e) => lit(mixed(mixed(WOOD, GRAIN, 0.3 + 0.7 * t), t > 0.82 ? SNOW : WORN, t > 0.82 ? 0.7 * ramp(0.82, 1, t) : 0.5 * t), (e > 0 ? 1.14 : 0.62) * (0.92 + 0.12 * cloud(t * 40, k, 3, 5))));
+    fan.stroke(bow([128, 6], [128 + Math.sin(way) * long, 6 + Math.cos(way) * long * 0.98], 0, 14), (t) => (1.6 + 12.5 * t) * Math.min(1, (1 - t) * 11), (t, e) => lit(mixed(mixed(WOOD, GRAIN, 0.3 + 0.7 * t), t > 0.82 ? SNOW : WORN, t > 0.82 ? 0.7 * ramp(0.82, 1, t) : 0.5 * t), (e > 0 ? 1.14 : 0.62) * (0.92 + 0.12 * cloud(t * 40, k, 3, 5))));
   }
   const palms = b.pen('palms');
   palms.stroke(bow([122, -4], [134, 150], 0.05, 6), tapered(13, 9), (t, s) => lit(s < -0.4 ? mixed(SHADE, WHITE, 0.6) : mixed(WOOD, WORN, 0.3 + 0.3 * Math.abs(Math.sin(t * 40))), 1.04 - 0.2 * s));
   for (const [way, long] of [[-1.9, 92], [1.8, 96], [-1.05, 112], [1.0, 108], [0.05, 104]] as const) for (let k = 0; k <= 9; k++) {
     const turn = way + ((k / 9) * 2 - 1) * 0.5;
-    palms.stroke([[134, 148], [134 + Math.sin(turn) * long * between(r, 0.74, 1), 148 + Math.cos(turn) * long * between(r, 0.74, 1)]], (t) => (1 + 6 * t) * Math.min(1, (1 - t) * 7), (t, e) => lit(mixed(mixed(WOOD, WORN, 0.2 + 0.4 * t), SNOW, 0.7 * ramp(0.8, 1, t)), e > 0 ? 1.12 : 0.64));
+    palms.stroke(bow([134, 148], [134 + Math.sin(turn) * long * between(r, 0.74, 1), 148 + Math.cos(turn) * long * between(r, 0.74, 1)], 0, 9), (t) => (1 + 6 * t) * Math.min(1, (1 - t) * 7), (t, e) => lit(mixed(mixed(WOOD, WORN, 0.2 + 0.4 * t), SNOW, 0.7 * ramp(0.8, 1, t)), e > 0 ? 1.12 : 0.64));
   }
   painted(b, 'dots', (x, y) => { // a mound of trodden snow, "punched over with groups of dots"
     const c = cells(x + 300, y + 300, 52, 95, 0.7);
