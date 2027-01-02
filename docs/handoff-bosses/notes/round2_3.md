@@ -8,3 +8,4 @@ start: base 0eb40750e, was files in film/round2_3/was
 - PLAN: helper `atOnce(stroke, rises)` in new src/data/motion/strokes.ts (chain of strokes whose sum rises in `rises` of the gesture and then holds: far() in gesture.ts rises only in 0.42*(1-hold)); use in wounds of black_man, beast, hastur, azathoth, polyps. Bigger + different per part. Blows: casts.blows / adds wind-ups before the strike.
   azathoth mouths: five sleeper's answers. ancients: idle@1 mitre over to one side; pillar/pedestals bigger casts. beast: martin_eye own cast, walk heaves, death rolls over. zann: one tell per blow.
 - strokes.ts written (atOnce, allAtOnce). black_man edited: wounds + casts + hand gestures, film bm2.png GOOD. Left: his death. f.sh <out> <body> rows = was/now film.
+- black_man committed 97df3712f. beast edited (struck(), HAUL, martin_eye, death): film be2; checking close be3

@@ -4,3 +4,5 @@
 - UMR done (stagger blown back then bows; arrive cloth whole: k size 1.3). OLD MAN round 1 applied: slips .2, handR apart from foreR, casts much 1.5, adds fog/summon/pendulums/cutlass_2; films oldman_1/2 old, oldman_3 new
 - OLD MAN done. OTHER GODS round 1 applied; films og_1/2 old, og_3 new
 - OG done. NYARLATHOTEP round 1 applied (slips .12, aside, laughs, parcel alive in phase, pharaoh crossed arms, summon higher, idle bigger); films nyar_1/2 old nyar_3 new
+- NYAR done. MUNOZ round 1 applied (run arm free, shift/habits oftener, death over the shoulder); note: brow hand in leg wounds is the IDLE clip's pince-nez gesture meeting the film's tick; film with :after=100
+- MUNOZ done (munoz_1 old/pair, munoz_2 new). next pipers, orne

@@ -3,3 +3,4 @@ Old files: scratchpad/was1/. Films: film/round2/solo1/.
 - father_dagon DONE (film dagon_e.png, dagon_b.png dodge, dagon_w.png wounds): death rolls onto flank (hips z78 move -.125), aside added, bellow rears then bows, tailEnd own answer, speak jaw.
 - dunwich_horror: legs answered in 4 ways by place (film dun_b), tread/cry/foetor trunks (dun_c), stagger arms thrown up first (dun_a before). 
 - rhan_tegoth: limbs answers split (rhan_w), blows gather reared (rhan_b); husk coming back in phase = film artefact (fed from phase 1 loops have none)
+- ghatanothoa: tremor arms lifted side by side, stare trunk aside, arms wounds per arm (gha_b, gha_c); turn stays (held arms, author: no slide)
