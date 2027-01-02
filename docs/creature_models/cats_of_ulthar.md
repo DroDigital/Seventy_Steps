@@ -40,8 +40,8 @@ injury.*
 - **The cat from Saturn** (§55), which fights him next door in `cats_lane`: lean, long-legged, violet-black, 0.66 m
   high. He is thickset, brown and grey, lower and wider, with a collar. None of its rig’s clips, and none of its blows:
   it pins, rakes three times and kicks; he takes the throat.
-- **The small-life cat** of the Dreamlands’ streets (`data/fauna.ts`): a rigid-part cat. He moves on a skeleton, is
-  thicker set and wears a collar. The clan that answers him may be drawn with those same small cats, which costs nothing
+- **The small-life cat** of the Dreamlands’ streets (`data/lifeModels.ts`; since 2026-12-31 a sculpt on his own rig, [FAUNA_MODELS.md](../FAUNA_MODELS.md)):
+  slender, long-legged and half his size. He is thicker set, grizzled and scarred. The clan that answers him may be drawn with those same small cats, which costs nothing
   and is right: they are the town’s.
 
 ## Proposed §10 attacks
@@ -108,7 +108,7 @@ collar plain, the tail whole.
 
 Negative prompt: `head turned, head turned sideways, looking at camera, twisted neck, bent spine, curved body, three-quarter pose, sitting, lying, walking pose, tail hanging down, curled tail, broken tail, separate pieces, floating pieces, bell, tag, jewel, buckle, paw print, armour, clothes, hat, lion, tiger, lynx, ear tufts, long fur, shaggy, fluffy, kitten, thin, long legs, glowing eyes, wings, extra legs, two cats, cartoon, cute, toy, plush, stone base, pedestal`
 
-**Not used: `s21b-cat-a1-20261224`**, task `01a2a8a3-3fd2-7b8a-a174-bf9865c72dc7`, model
+**Not used for him: `s21b-cat-a1-20261224`** (since 2026-12-31 the cat of the streets and of his clan: [FAUNA_MODELS.md](../FAUNA_MODELS.md)), task `01a2a8a3-3fd2-7b8a-a174-bf9865c72dc7`, model
 `01a2a8a5-5f11-7914-ae93-6543270a6bdc`: the tail broken off, the legs long, a paw print on the collar and no silver.
 
 > The old general of the cats of Ulthar from H. P. Lovecraft's "The Dream-Quest of Unknown Kadath", full body,
@@ -141,8 +141,8 @@ repository’s (`tools/creatures/creatures/cats_of_ulthar*.py`).
   broke them into blue-white dashes).
 - **How it moves.** At rest he sits with his tail round his feet, looks past you, flicks an ear behind him, washes a paw and
   then his cheek. He walks slowly, tail up, its tip bent. Before every blow the ears go flat and the tail stands on end.
-- **The clan** are the town’s own cats: the small cats the streets are drawn with (`src/render/clanCats.ts`), in the six coats
-  the tale names. They come out of the dark round the mark, leap to it one after another and are gone.
+- **The clan** are the town’s own cats: the small cats the streets are drawn with (`src/render/clanCats.ts`; since 2026-12-31 in their 3D bodies,
+  `src/render/models/clanBodies.ts`), in the coats the tale names. They come out of the dark round the mark, leap to it one after another and are gone.
 
 What is not as the paper had it: the picks of the spring (1.6–5.3) and the leap (3–8.1) end where the blow does; the two
 cuffs’ arcs are turned about, for by the game’s bearings a negative one is his own left, and the left paw comes from
