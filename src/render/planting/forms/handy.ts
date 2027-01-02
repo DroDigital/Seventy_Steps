@@ -6,6 +6,7 @@
 import type { V3 } from '../../../core/geom';
 import type { Rng } from '../../../core/rng';
 import { bow, lit, mixed, type Paint, type Pen, type Point, type RGB } from '../brush';
+import type { Form } from '../family';
 import { bearing, plus, unit, v, type Make, type Sprout } from '../sprout';
 
 export const UP = v(0, 1, 0);
@@ -131,3 +132,25 @@ export function round(b: Sprout, r: Rng, q: Round, o: Make = {}): void {
     b.strip(line, () => q.whips!.half, bearing(yaw + between(r, 0.6, 2.4)), q.whips.cell, { light: [0.8, 1.14], flex: 0.9, bough: [0, 0.16], phase: (phase + r() * 0.3) % 1, flutter: 0.1, ...o });
   }
 }
+
+/** A swathe of grass that went over: it goes up, bows, and lies down toward `yaw`. */
+function over(b: Sprout, foot: V3, yaw: number, half: number, high: number, reach: number, cell: string, steps: number, o: Make): void {
+  const line = Array.from({ length: steps + 1 }, (_, k): V3 => {
+    const t = k / steps;
+    return plus(plus(foot, UP, high * (t < 0.42 ? Math.sin((t / 0.42) * 1.57) : 1 - 0.86 * ((t - 0.42) / 0.58) ** 1.6)), bearing(yaw), reach * t ** 1.4);
+  });
+  b.strip(line, (t) => half * (0.8 + 0.34 * t), bearing(yaw + 1.57), cell, { light: [0.66, 1.03], flex: 0.5, normal: unit(plus(UP, bearing(yaw), 0.3)), ...o });
+}
+/** Long grass that has lain down: swathes of it across each other, no two as long, and a few blades that still stand. */
+export const fallen = (cell: string, half: readonly [number, number, number], reach: number): Form => ({
+  variants: [4, 3, 2], bows: true, uneven: 0.14,
+  make(b, level, r) {
+    const n = [3, 2, 2][level]!;
+    const o: Make = level === 0 ? { bough: [0, 0.05], flutter: 0.06 } : {};
+    for (let k = 0; k < n; k++) {
+      const foot = v((k - (n - 1) / 2) * half[level]! * 0.9 + (r() - 0.5) * 0.4, -0.12, between(r, -1, 0));
+      over(b, foot, (k - (n - 1) / 2) * 0.4 + (r() - 0.5) * 1.5, half[level]! * between(r, 0.75, 1.25), between(r, 0.5, 1), reach * between(r, 0.7, 1.5), cell, [4, 3, 2][level]!, { ...o, phase: r() });
+    }
+    if (level < 2) b.card(v((r() - 0.5) * 0.9, -0.08, (r() - 0.5) * 0.9), (r() - 0.5) * 1.4, between(r, 1.05, 1.4), between(r, 0.3, 0.8), half[level]! * 0.62, cell, level === 0 ? 2 : 1, { light: [0.5, 1.08], ...o, phase: r() }, (r() - 0.5) * 1.6);
+  },
+});

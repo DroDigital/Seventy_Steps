@@ -9,7 +9,7 @@ import type { Group, Grown, Planting } from '../plantings';
 const fall = (share: number, low = 0.34, high = 0.58): Grown => ({ form: 'fallgrass', share, tall: [low, high] });
 const wire = (share: number, high = 0.2): Grown => ({ form: 'wire', share, tall: [0.1, high] });
 const litter = (share: number): Grown => ({ form: 'litter', share, tall: [0.07, 0.14] });
-const barrow = (share: number, low = 0.6, high = 1.3, thick = 0.4): Grown => ({ form: 'barrow', share, tall: [low, high], thick });
+const barrow = (share: number, low = 0.7, high = 1.6, thick = 0.15): Grown => ({ form: 'barrow', share, tall: [low, high], thick });
 const bracken = (share: number, high = 1.1): Grown => ({ form: 'bracken', share, tall: [0.6, high], thick: 0.62 });
 const teasel = (share: number, high = 1.6): Grown => ({ form: 'teasel', share, tall: [1, high], thick: 0.5 });
 const dock = (share: number, high = 1.1): Grown => ({ form: 'dock', share, tall: [0.66, high], thick: 0.75 });
@@ -26,6 +26,7 @@ const HEAP: Group = { form: 'barrow', share: 1, tall: [1.3, 1.9], many: [1, 2, 3
 
 export const DUNWICH: Planting = {
   region: 'dunwich',
+  heart: { dungeon: 'sentinel_hill', uneven: 16 },
   bands: { floor: 28, drift: 40, rise: 0.2 },
   places: [
     {
@@ -33,24 +34,30 @@ export const DUNWICH: Planting = {
       floor: [fall(0.76, 0.2, 0.46), litter(0.24)],
       by: { of: 'road', from: 0.5, to: 6.8 },
       runs: [
-        [open(0.2), barrow(0.8, 0.6, 1.5, 0.62)],
-        [open(0.24), dock(0.14, 0.8), teasel(0.24, 1.3), barrow(0.38, 0.8, 1.5, 0.56)],
+        [open(0.2), barrow(0.8, 0.6, 1.5, 0.4)],
+        [open(0.24), dock(0.14, 0.8), teasel(0.24, 1.3), barrow(0.38, 0.8, 1.5, 0.36)],
         [open(0.2), bracken(0.34, 0.95), { form: 'sumac', share: 0.46, tall: [1.4, 2.2], thick: 0.34 }],
         [open(0.28), thorn(0.12, 0.7), dock(0.24), spires(0.36, 1.9, 0.3)],
       ],
       tall: { share: 0.2, of: [{ ...MULLEINS, share: 0.6 }, { ...SUMACS, share: 0.4 }] },
     },
+    { // "the vegetation never came right again. To this day there is something queer and unholy about the growths on and around that fearsome hill." It wilted toward it
+      id: 'wilt', weight: 4, likes: { off: [-2, -1, 78, 96] }, toward: true,
+      floor: [{ form: 'wiltgrass', share: 0.62, tall: [0.3, 0.5] }, wire(0.18), { form: 'wiltgrass', share: 0.2, tall: [0.22, 0.36] }],
+      drifts: [open(0.16), { form: 'wiltbarrow', share: 0.3, tall: [0.7, 1.5], thick: 0.16 }, open(0.1), { form: 'thornapple', share: 0.16, tall: [0.7, 1.3], thick: 0.34 }, open(0.1), spires(0.18, 2.3, 0.12)],
+      tall: { share: 0.3, of: [{ ...HOGWEED, share: 0.6 }, { form: 'thornapple', share: 0.4, tall: [1, 1.6], many: [3, 5], spread: 0.9 }] },
+    },
     {
       id: 'field', weight: 0.5, likes: {},
       floor: [fall(0.6), fall(0.4, 0.28, 0.44)],
       drifts: [open(0.1), spires(0.15), teasel(0.13), open(0.08), barrow(0.17), open(0.1), dock(0.14), open(0.05), thorn(0.04), barrow(0.04)],
-      tall: { share: 0.42, of: [{ ...HOGWEED, share: 0.34 }, { ...MULLEINS, share: 0.26 }, { ...SHOCKS, share: 0.16 }, { ...HEAP, share: 0.24 }] },
+      tall: { share: 0.72, of: [{ ...HOGWEED, share: 0.46 }, { ...MULLEINS, share: 0.34 }, { ...SHOCKS, share: 0.1 }, { ...HEAP, share: 0.1 }] },
     },
     {
       id: 'flank', weight: 0.95, likes: { slope: [0.14, 0.3] },
       floor: [fall(0.54), litter(0.14), fall(0.32, 0.3, 0.46)],
       drifts: [open(0.08), bracken(0.32), open(0.06), barrow(0.24), open(0.04), spires(0.14, 1.8), bracken(0.12)],
-      tall: { share: 0.24, of: [{ ...SUMACS, share: 0.6 }, { ...HEAP, share: 0.4 }] },
+      tall: { share: 0.5, of: [{ ...SUMACS, share: 0.5 }, { ...HOGWEED, share: 0.3 }, { ...HEAP, share: 0.2 }] },
     },
     {
       id: 'crown', weight: 1.3, likes: { hollow: [-0.3, -0.75], shade: [0.2, 0.08] },
@@ -58,7 +65,7 @@ export const DUNWICH: Planting = {
       tall: { share: 0.16, of: [{ ...MULLEINS, share: 0.7, many: [1, 1, 3] }, { form: 'thornapple', share: 0.3, tall: [0.7, 1], many: [3, 5], spread: 0.7 }] },
     },
     { // "a bleak, blasted hillside where no tree, shrub, or grass-blade will grow"
-      id: 'hopyard', weight: 2.4, likes: { high: [14.5, 17], shade: [0.3, 0.12] },
+      id: 'hopyard', weight: 7, likes: { high: [14.5, 17], shade: [0.3, 0.12] },
       floor: [open(0.3), wire(0.2, 0.16), open(0.34), wire(0.16, 0.16)],
     },
     {
@@ -84,7 +91,7 @@ export const DUNWICH: Planting = {
       floor: [fall(0.6, 0.28, 0.46), litter(0.4)],
       by: { of: 'wall', from: 1, to: 0.2 },
       runs: [
-        [barrow(0.72, 0.7, 1.35, 0.62), open(0.28)],
+        [barrow(0.72, 0.7, 1.4, 0.36), open(0.28)],
         [thorn(0.44), open(0.1), dock(0.3), open(0.16)],
         [barrow(0.4, 0.6, 1.1), teasel(0.3, 1.4), open(0.3)],
       ],
@@ -94,7 +101,7 @@ export const DUNWICH: Planting = {
   glades: { // where something lay down: the grass pressed in a ring, and the brambles burst outward from it
     every: 62, share: 0.55, tries: 3, radius: [3.6, 5.6], slope: 0.24,
     floor: [fall(0.6, 0.16, 0.26), open(0.4)],
-    rim: [barrow(0.5, 0.8, 1.4, 0.7), { form: 'sumac', share: 0.14, tall: [1.6, 2.4], thick: 0.3 }, bracken(0.16), teasel(0.2)],
+    rim: [barrow(0.5, 0.8, 1.5, 0.4), { form: 'sumac', share: 0.14, tall: [1.6, 2.4], thick: 0.3 }, bracken(0.16), teasel(0.2)],
     deep: 2.4,
     hearts: [{ form: 'laid', share: 1, tall: [0.42, 0.52], many: [1], spread: 0 }],
   },

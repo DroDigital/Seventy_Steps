@@ -9,8 +9,8 @@ import { createRng, type Rng } from '../../../core/rng';
 import { bow, hex, layOut, lit, mixed, tapered, type Brush, type Paint, type Pen, type Point } from '../brush';
 import { draped } from '../drape';
 import type { Family, Form } from '../family';
-import { bearing, plus, stemLine, unit, v, type Make, type Sprout } from '../sprout';
-import { along, between, crossed, filled, laid, leafOf, round, UP, type Outline, type Tones } from './handy';
+import { bearing, plus, stemLine, unit, v, type Make } from '../sprout';
+import { along, between, crossed, fallen, filled, laid, leafOf, round, UP, type Outline, type Tones } from './handy';
 
 const OCHRE: Tones = [hex('#46371f'), hex('#927243'), hex('#cbae78')];
 const STRAW: Tones = [hex('#64522f'), hex('#ae9160'), hex('#decb9e')];
@@ -86,13 +86,13 @@ function teaselHead(p: Pen, r: Rng, at: Point, way: number, size: number, k = 1)
   };
   bracts(false);
   const egg = bow(up(size * 0.04, 0), up(size * 1.16, 0), 0, 9);
-  p.stroke(egg, (t) => size * 0.34 * Math.sin(Math.PI * (0.1 + 0.86 * t)) ** 0.62, (t, s) => lit(mixed(hex('#5c452b'), STRAW[2], 0.24 + 0.4 * Math.abs(Math.sin(t * 24 + s * 5)) - 0.3 * Math.max(0, s)), k));
+  p.stroke(egg, (t) => size * 0.34 * Math.sin(Math.PI * (0.1 + 0.86 * t)) ** 0.62, (t, s) => lit(mixed(hex('#4a3522'), OCHRE[2], 0.1 + 0.34 * Math.abs(Math.sin(t * 24 + s * 5)) + (s < -0.55 ? 0.4 : 0) - 0.2 * Math.max(0, s)), k));
   for (let q = 0; q < Math.round(size * 1.3); q++) {
     const t = between(r, 0.06, 1);
     const s = r() < 0.5 ? -1 : 1;
     const w = size * 0.34 * Math.sin(Math.PI * (0.1 + 0.86 * t)) ** 0.62;
     const a = up(size * 1.16 * t, s * w * between(r, 0.2, 0.96));
-    p.stroke([a, [a[0] + Math.sin(way + s * 1.1) * size * 0.16, a[1] + Math.cos(way + s * 1.1) * size * 0.16]], () => 0.65, () => lit(STRAW[2], k * between(r, 0.66, 0.96)));
+    p.stroke([a, [a[0] + Math.sin(way + s * 1.1) * size * 0.16, a[1] + Math.cos(way + s * 1.1) * size * 0.16]], () => 0.65, () => lit(s < 0 ? STRAW[2] : OCHRE[1], k * between(r, 0.66, 0.96)));
   }
   bracts(true);
 }
@@ -191,6 +191,7 @@ function hopCone(p: Pen, r: Rng, at: Point, size: number, k = 1): void {
 
 const SIZES = {
   fall: [256, 256], wire: [256, 128], litter: [256, 256], blacksedge: [256, 128], laid: [256, 256],
+  wilted: [256, 256], briarwilt: [256, 256], wiltleaf: [128, 128],
   briar: [256, 256], briarleaf: [128, 128], cane: [64, 512], brierside: [256, 128],
   bracken: [128, 256], brackenside: [256, 128], dock: [128, 256], docks: [256, 256],
   teaselhead: [64, 128], teasel: [128, 256], mullein: [64, 256], mulleins: [128, 256], felt: [64, 128],
@@ -207,8 +208,8 @@ function paint(b: Brush): void {
     for (let k = 0; k < many; k++) {
       const side = (r() + r() + r()) / 1.5 - 1; // (thinner toward its edges, so that none of it ends as a board does)
       const x = (0.5 + 0.48 * (k % 3 ? side : 2 * r() - 1)) * p.w;
-      const high = p.h * between(r, low, 1) * (1 - 0.3 * side * side);
-      const line = bow([x, -3], [x + (r() - 0.5) * 60, high], (r() - 0.5) * 0.34, 12);
+      const high = p.h * (low + (1 - low) * r() ** 1.5) * (1 - 0.3 * side * side);
+      const line = bow([x, -3], [x + (r() - 0.5) * 84, high], (r() - 0.5) * 0.4, 12);
       p.stroke(line, (t) => wide * (1 - t) ** 0.55 + 0.35, tone(r, 0.56 + 0.5 * (k / many)));
     }
     for (let k = 0; k < tails; k++) {
@@ -219,6 +220,7 @@ function paint(b: Brush): void {
     }
   };
   grass(b.pen('fall'), 150, 2.7, (q, k) => (q() < 0.74 ? ochre : q() < 0.6 ? straw : rust)(k, 0.02, 0.94), 0.34, 15);
+  grass(b.pen('wilted'), 150, 2.7, (q, k) => (q() < 0.8 ? wilt : sedge)(k * 1.04, 0.02, 0.96), 0.34, 9);
   grass(b.pen('laid'), 130, 2.8, (q, k) => (q() < 0.5 ? straw : ochre)(k * 1.04, 0.14, 0.96), 0.7, 5);
   {
     const p = b.pen('wire');
@@ -258,11 +260,13 @@ function paint(b: Brush): void {
     }
   }
   { // the bramble's own dark and the leaves over it; one cane; one leaf; and a heap of it from beside
-    const p = b.pen('briar');
-    filled(p, (t, s) => lit(hex('#1f1414'), 0.9 + 0.3 * Math.sin(t * 23 + s * 6)));
-    for (let k = 0; k < 24; k++) p.stroke(bow([between(r, -20, 276), -10], [between(r, -20, 276), 270], (r() - 0.5) * 1.1, 12), () => between(r, 1.1, 2), (_, s) => lit(CANE, (s > 0 ? 0.7 : 1.2) * between(r, 0.8, 1.05)));
-    for (let k = 0; k < 290; k++) three(p, r, [between(r, -6, 262), between(r, -8, 250)], (r() - 0.5) * 3.4, between(r, 11, 20), turned(r, between(r, 0.46, 0.76) + 0.46 * (k / 290)));
-    three(b.pen('briarleaf'), r, [64, 4], 0, 82, wine(1.04, 0.1, 0.98));
+    for (const [whole, one, leaves] of [['briar', 'briarleaf', turned], ['briarwilt', 'wiltleaf', (q: Rng, k: number): Paint => (q() < 0.78 ? wilt : rank)(k, 0.05, 1)]] as const) {
+      const p = b.pen(whole);
+      filled(p, (t, s) => lit(hex('#1f1616'), 0.9 + 0.3 * Math.sin(t * 23 + s * 6)));
+      for (let k = 0; k < 24; k++) p.stroke(bow([between(r, -20, 276), -10], [between(r, -20, 276), 270], (r() - 0.5) * 1.1, 12), () => between(r, 1.1, 2), (_, s) => lit(CANE, (s > 0 ? 0.7 : 1.2) * between(r, 0.8, 1.05)));
+      for (let k = 0; k < 290; k++) three(p, r, [between(r, -6, 262), between(r, -8, 250)], (r() - 0.5) * 3.4, between(r, 11, 20), leaves(r, between(r, 0.46, 0.76) + 0.46 * (k / 290)));
+      three(b.pen(one), r, [64, 4], 0, 82, (whole === 'briar' ? wine : wilt)(1.04, 0.1, 0.98));
+    }
     const c = b.pen('cane');
     const line: Point[] = Array.from({ length: 73 }, (_, k) => [32 + Math.sin(k * 0.21) * 3.5, -2 + (k / 72) * 512]);
     for (let k = 0; k < 15; k++) {
@@ -465,27 +469,6 @@ function paint(b: Brush): void {
   b.mottle();
 }
 
-/** Something long that has gone over: it stands up, goes across, and lies down again (toward +z, which all its drift does). */
-function over(b: Sprout, foot: V3, yaw: number, half: number, high: number, reach: number, cell: string, steps: number, o: Make = {}): void {
-  const line = Array.from({ length: steps + 1 }, (_, k): V3 => {
-    const t = k / steps;
-    return plus(plus(foot, UP, high * (t < 0.42 ? Math.sin((t / 0.42) * 1.57) : 1 - 0.66 * ((t - 0.42) / 0.58) ** 1.7)), bearing(yaw), reach * t ** 1.5);
-  });
-  b.strip(line, (t) => half * (0.8 + 0.34 * t), bearing(yaw + 1.57), cell, { light: [0.5, 1.05], flex: 0.5, normal: unit(plus(UP, bearing(yaw), 0.3)), ...o });
-}
-
-const fallen = (cell: string, half: readonly [number, number, number], reach: number): Form => ({
-  variants: [4, 3, 2], bows: true, uneven: 0.12,
-  make(b, level, r) {
-    const n = [4, 2, 2][level]!;
-    for (let k = 0; k < n; k++) { // (each a little across the next, or they lie as tiles do)
-      const phase = r();
-      const foot = v((k - (n - 1) / 2) * half[level]! * 0.8 + (r() - 0.5) * 0.3, -0.12, between(r, -0.9, -0.1));
-      over(b, foot, (k - (n - 1) / 2) * 0.3 + (r() - 0.5) * 1.1, half[level]! * between(r, 0.8, 1.2), between(r, 0.7, 1.12), reach * between(r, 0.7, 1.25), cell, [4, 3, 2][level]!, level === 0 ? { bough: [0, 0.05], phase, flutter: 0.06 } : {});
-    }
-  },
-});
-
 const wire: Form = {
   variants: [4, 3, 2], bows: true, uneven: 0.08,
   make(b, level, r) {
@@ -504,11 +487,11 @@ const litter: Form = {
 
 const LOW: Outline = (t) => [0.86 * (1 - t ** 2.5) ** 0.55 * (t < 0.1 ? 0.92 + 0.8 * t : 1), 0.84 * t ** 0.86 - 0.05];
 /** Bramble over something: a low heap of its leaves, and its canes out of that and into the ground again. */
-const barrow: Form = {
+const heap = (cell: string, leaf: string, loops: readonly [number, number, number]): Form => ({
   variants: [4, 3, 2], casts: true, uneven: 0.1,
   make(b, level, r) {
-    round(b, r, { line: LOW, staves: [8, 6, 5][level]!, steps: [4, 3, 2][level]!, cell: 'briar', sprays: level === 2 ? undefined : { cell: 'briarleaf', many: level === 0 ? 60 : 16, size: level === 0 ? 0.11 : 0.2 } });
-    for (let k = 0; k < [10, 5, 2][level]!; k++) {
+    round(b, r, { line: LOW, staves: [8, 6, 5][level]!, steps: [4, 3, 2][level]!, cell, sprays: level === 2 ? undefined : { cell: leaf, many: level === 0 ? 60 : 16, size: level === 0 ? 0.11 : 0.2 } });
+    for (let k = 0; k < loops[level]!; k++) {
       const yaw = k * 2.399 + r() * 0.8;
       const [far, high] = [between(r, 1, 1.5), between(r, 0.98, 1.2)];
       const side = bearing(yaw + 1.57);
@@ -521,7 +504,7 @@ const barrow: Form = {
       b.strip(line, () => [0.075, 0.1, 0.2][level]!, side, 'cane', { light: [0.78, 0.92], bough: [0, 0.07], phase: r(), flutter: 0.05, v: [0, 0.7] });
     }
   },
-};
+});
 
 const bracken: Form = {
   variants: [4, 3, 2], casts: true, uneven: 0.12,
@@ -727,7 +710,7 @@ const pressed: Form = {
         const arc = (6.283 / n) * 1.3;
         const lie = between(r, 0.2, 0.5);
         const line = Array.from({ length: steps + 1 }, (_, i) => plus(v(0, lie * Math.sin(Math.PI * (0.08 + 0.86 * (i / steps))) + 0.06 * (k % 2), 0), bearing(from + arc * (i / steps)), ring * (1 + 0.05 * (i / steps))));
-        b.strip(line, () => 1.06, (t) => unit(plus(bearing(from + arc * t), UP, 0.16)), 'laid', { flex: 0, light: [0.7, 1.04], normal: UP });
+        b.strip(line, () => 1.06, (t) => unit(plus(bearing(from + arc * t), UP, 0.16)), 'laid', { flex: 0, light: [0.6, 0.86], normal: UP });
       }
     }
     if (level < 2) for (let k = 0; k < (level === 0 ? 8 : 4); k++) {
@@ -762,6 +745,7 @@ export const DUNWICH_FORMS: Family = {
   tones: [[0.96, 0.94, 0.9], [1.08, 1.02, 0.96]],
   forms: {
     fallgrass: fallen('fall', [0.36, 0.72, 1.9], 1.5), wire, litter, blacksedge: fallen('blacksedge', [0.5, 1, 2.6], 1),
-    barrow, bracken, dock, teasel, mullein, hogweed, sumac, thornapple, reedmace, cornshock, laid: pressed, hops, hopstring,
+    wiltgrass: fallen('wilted', [0.36, 0.72, 1.9], 1.5), barrow: heap('briar', 'briarleaf', [10, 5, 2]), wiltbarrow: heap('briarwilt', 'wiltleaf', [5, 3, 1]),
+    bracken, dock, teasel, mullein, hogweed, sumac, thornapple, reedmace, cornshock, laid: pressed, hops, hopstring,
   },
 };

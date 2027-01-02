@@ -558,6 +558,7 @@ mullein's felted leaves. On the hill and about it a yellow-grey that is nothing 
 | --- | --- | --- | --- |
 | *Fallgrass* | foxtail grass fallen over its own weight, in heaps that all lie one way | 0.34–0.6 | the fields, the verges |
 | *Wire* | short hard grass, yellow-grey, combed | 0.1–0.2 | the crowns of the hills, among the stones |
+| *Wiltgrass*, *wiltbarrow* | the same grass and the same bramble, gone a sickly yellow-grey, all of it bent toward the hill | 0.3–0.5, 0.7–1.5 | on Sentinel Hill and eighty metres about it, and nowhere else |
 | *Litter* | oak leaves and broken bracken | 0.07–0.14 | the woods |
 | *Blacksedge* | sedge gone black, laid by water | 0.24–0.42 | the marshes |
 | *Barrow* | a mound of bramble, its leaves wine and rust, its canes out of it and into the ground again | 0.7–1.7 | walls, verges, fields, in chains |
@@ -574,7 +575,7 @@ mullein's felted leaves. On the hill and about it a yellow-grey that is nothing 
 | *Hops* | bines with pale papery cones | to the eaves; hang 0.6–1.6 | houses, ruins, walls, trees |
 
 **The places.** *Verge*: brier on both sides, or teasel before sumac, or the grass hanging into the ruts with mulleins in it, rising fast, so that the road is a trench. *Field*: fallgrass, and through it along the slope chains of barrows, drifts of teasel and of dock; hogweed by threes; now and then the
-shocks of a field nobody went back to. *Flank*: bracken and barrows in belts. *Crown*: where a hill rounds off all that stops, and there is only wire, combed, and one mullein against the sky. *The Hop Yard* (over sixteen metres, and the crown of Sentinel Hill): bare ground and a little yellow-grey wire. *Wood*: litter, bracken to the chest,
+shocks of a field nobody went back to. *Flank*: bracken and barrows in belts. *Crown*: where a hill rounds off all that stops, and there is only wire, combed, and one mullein against the sky. *The Hop Yard* (over sixteen metres, and the crown of Sentinel Hill): bare ground and a little yellow-grey wire. *Sentinel Hill* (the realm's `heart`): on it and for eighty metres round it everything is the yellow-grey it wilted to, and lies toward the hill. *Wood*: litter, bracken to the chest,
 barrows; *its edge* is sumac. *Marsh*, in all low ground: black sedge, reed-mace, hogweed. *Walls*: barrows over them, thornapple in the yards. *The glade* is a place where something lay down: the grass pressed in a ring, snapped stalks, and the brambles burst outward from it.
 
 **How it moves.** The dead spires only tremble, all at once; the bracken and the fallen grass heave slowly, as if at a breath from under.
