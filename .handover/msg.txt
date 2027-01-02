@@ -1,12 +1,10 @@
-The investigator in one grey coat and one brown hat, and a sixth round of mends
+The Elder Thing pipes, limbs part quicker, credits name every picture
 
-- The investigator's picture: his cloth and leathers brought to one look (navy from the left, grey elsewhere; the hat half blue), dressed anew at twice the grain.
-- The dressing tool holds a small triangle that crosses a feature place by place, where it had laid it in one flat colour.
-- Mends: the Elder Shoggoth's toothed mouths and its arms' green, the Great One's face and neck, the gug's arm, Zkauba's clock, the Yekubian's throat,
-  Keziah's knife and bowl, the eldritch Deep One's belly, and a first round for what the sheets said and the pictures did not.
-- Each creature's sheet says what it wears now. The painters' descriptions no longer tell of the baked page as worn.
+- Its cry was within three degrees of the Gnoph-keh's howl: three long notes that die away now, with the wings beating once to each.
+- A cut walks the triangles about the limb alone: 8 ms on the Elder Thing where it took 30, every cut the same to the last digit.
+- The credits name the three pictures that are a copy in another colour.
+- The Great One's gown is lit alike all round, the men of Leng's faces are as grey as their arms, the Yekubian is one pale grey.
 
-The creatures' own models and pictures follow when the last of them are dressed.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX
