@@ -143,6 +143,8 @@ export interface Climbs {
     readonly tall: readonly [number, number];
     /** On a house: the share of its faces that are hung with it from corner to corner, clear of their windows, and the front's two corners. Without it there is one mass, on one side. */
     readonly rich?: number;
+    /** On a stone or a pillar: not one mass up one side of it, but round the whole of it, as what the water or the damp has set there. */
+    readonly about?: true;
   }[];
   /** From a tree's boughs: how many strings at the most, how long. */
   readonly down: readonly { readonly form: string; readonly share: number; readonly many: number; readonly long: readonly [number, number] }[];

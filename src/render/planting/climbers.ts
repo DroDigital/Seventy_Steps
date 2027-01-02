@@ -115,6 +115,41 @@ function waysUp(shape: Float32Array, p: Prop, tall: number, many: number, r: Rng
   return out;
 }
 
+/** Metres from one to the next of those that go round the whole of a thing. */
+const ABOUT = 0.8;
+
+/** Those that go round the whole of a pillar or a stone; and of what is flat, over both its faces and its two ends. */
+function waysAbout(shape: Float32Array, p: Prop, tall: number, r: Rng): Way[] {
+  const broad = Math.max(p.w, p.d, 0.2);
+  const from: { at: V3; to: V3; reach: number }[] = [];
+  if (p.kind === 'pillar' || p.kind === 'rock') {
+    const [turn, many, reach] = [r() * Math.PI * 2, Math.max(4, Math.round((broad * Math.PI * 2) / ABOUT)), broad * 3 + 1];
+    for (let k = 0; k < many; k++) {
+      const a = turn + ((k + (r() - 0.5) * 0.3) / many) * Math.PI * 2;
+      from.push({ at: { x: Math.sin(a) * reach, y: 0, z: Math.cos(a) * reach }, to: { x: -Math.sin(a), y: 0, z: -Math.cos(a) }, reach });
+    }
+  } else {
+    const many = Math.max(1, Math.round((broad * 1.8) / ABOUT));
+    for (const face of [-1, 1]) {
+      for (let k = 0; k < many; k++) from.push({ at: { x: (((k + 0.5 + (r() - 0.5) * 0.3) / many) * 2 - 1) * broad * 0.9, y: 0, z: face * 3 }, to: { x: 0, y: 0, z: -face }, reach: 3.2 });
+      from.push({ at: { x: face * (broad + 2), y: 0, z: 0 }, to: { x: -face, y: 0, z: 0 }, reach: broad + 2 });
+    }
+  }
+  const out: Way[] = [];
+  for (const { at, to, reach } of from) {
+    const high = tall * (0.45 + 0.55 * r());
+    const [line, ways]: [V3[], V3[]] = [[], []];
+    for (let y = 0.05; y <= high + STEP * 0.5; y += STEP) {
+      const hit = meets(shape, { ...at, y }, to, reach);
+      if (!hit) break;
+      line.push(hit.at);
+      ways.push(hit.out);
+    }
+    if (line.length > 1) out.push({ line, out: ways });
+  }
+  return out;
+}
+
 /** Those that climb a house: its two sides and its back, from a corner on, never its front. */
 function waysOfHouse(p: Prop, tall: number, r: Rng): Way[] {
   const [hw, hd] = houseHalf(p);
@@ -227,7 +262,7 @@ export function* climbersJob(cx: number, cz: number, done: (meshes: THREE.Mesh[]
       const tall = Math.min(p.h * 0.94, up.tall[0] + (up.tall[1] - up.tall[0]) * r());
       const form = family.forms[up.form];
       if (!form?.drape) throw new Error(`${region}: ${up.form} cannot climb`);
-      const ways = p.kind === 'house' ? (up.rich ? waysOverHouse(p, tall, up.rich, r) : waysOfHouse(p, tall, r)) : waysUp(shapeOf(p, region), p, tall, p.kind === 'tree' ? 2 + Math.floor(r() * 2) : Math.min(7, 2 + Math.round(Math.max(p.w, p.d) * 2.2)), r);
+      const ways = p.kind === 'house' ? (up.rich ? waysOverHouse(p, tall, up.rich, r) : waysOfHouse(p, tall, r)) : up.about ? waysAbout(shapeOf(p, region), p, tall, r) : waysUp(shapeOf(p, region), p, tall, p.kind === 'tree' ? 2 + Math.floor(r() * 2) : Math.min(7, 2 + Math.round(Math.max(p.w, p.d) * 2.2)), r);
       for (const w of ways) {
         const q = plotAt(p.x, p.z);
         q.plot.drape(form, w.line.map(world), w.out.map(turned), r);
