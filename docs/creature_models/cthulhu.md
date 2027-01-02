@@ -21,7 +21,7 @@ body was made”).
 | The tale says | The model does |
 |---|---|
 | “an octopus-like head whose face was a mass of feelers”, on the idol “bent forward” | A long bald mantle swept back into the hump of his shoulders. No neck: the head hangs before him, lower than his back, and twelve feelers of 13 to 20 m fall from it nearly to his ankles, their ends curled. |
-| “shining eyes” in a swamp legend; no number | Six small eyes, three on each side, sunk under one heavy brow. Lovecraft’s own drawing of the idol has three on the side he drew (decision 5). Amber with a black bar, not lit. |
+| “shining eyes” in a swamp legend; no number | Six small eyes, three on each side, sunk under one heavy brow. Lovecraft’s own drawing of the idol has three on the side he drew (decision 5). Amber with a black bar; lit since 2027-01-01 (docs/EYES.md), as the legend has them, each as far as its lids are open. |
 | “scaly, rubbery-looking”, “somewhat bloated corpulence”; in the flesh “gelatinous”, “sticky”, a “jelly” | A stooping mountain, broad and heavy but not a fat man: drowned hide in slack folds over a barrel of ribs, which shivers after every step and settles late. |
 | Dead and dreaming in a drowned city since before men | He is overgrown: barnacles in crusts on his shoulders and forearms, moss between them, and weed hanging from his arms, his flanks and his back in long torn curtains that swing behind his moves. |
 | “prodigious claws on hind and fore feet”; “flabby claws” | Five long digits on each hand and the claws of four toes on each foot, dark at the root and worn pale at the point. The paw is 9 m across when it is spread. |
