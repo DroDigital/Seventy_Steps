@@ -11,7 +11,7 @@ import type { Family, Form } from '../family';
 import { cloud, clouds, painted, ramp } from '../grain';
 import { bearing, cross, plus, unit, v, type Make, type Sprout } from '../sprout';
 import { skinned, turned, type Ring } from '../turned';
-import { between, by, dome, UP, type Tones } from './handful';
+import { between, by, dome, shunned, UP, type Tones } from './handful';
 
 const PITCH = hex('#14130c');
 const OLIVE: Tones = [hex('#211f14'), hex('#454227'), hex('#77703f')];
@@ -98,13 +98,13 @@ function mussel(p: Pen, r: Rng, at: Point, turn: number, long: number, k: number
 function gorgon(p: Pen, r: Rng, from: Point, way: number, long: number, half: number, left: number, open: number, edge: number): void {
   const to: Point = [from[0] + Math.sin(way) * long, from[1] + Math.cos(way) * long];
   const old = half > 2.3;
-  const [deep, pale] = [hex('#2c1813'), hex('#7a523a')];
+  const [deep, pale] = [hex('#21130f'), hex('#523628')];
   const line = bow(from, to, between(r, -0.16, 0.16), 6);
   const furred = ramp(3.4, 1.2, half);
   p.stroke(line, tapered(half, half * 0.84), (t, s) => lit(mixed(deep, pale, furred * (0.5 + 0.5 * Math.abs(Math.sin(t * 21)))), 1.12 - 0.34 * s));
   if (!old) for (let q = 0; q < 2; q++) {
     const at = line[1 + Math.floor(r() * (line.length - 1))]!;
-    p.disc([at[0] + (r() - 0.5) * 4.4, at[1] + (r() - 0.5) * 4.4], between(r, 0.9, 1.7), () => lit(mixed(HORN, BONE, r()), 0.94));
+    p.disc([at[0] + (r() - 0.5) * 4.4, at[1] + (r() - 0.5) * 4.4], between(r, 0.9, 1.7), () => lit(mixed(mixed(MURK, DULL, 0.25), HORN, r() * 0.8), 0.9));
   }
   if (left <= 0 || Math.hypot((to[0] - p.w / 2) / (p.w * 0.47), (to[1] - p.h * 0.5) / (p.h * 0.48)) > edge + 0.1 * Math.sin(Math.atan2(to[0] - p.w / 2, to[1] - p.h / 2) * 5)) return;
   for (const s of r() < 0.24 ? [-1, 0.1, 1] : [-1, 1]) gorgon(p, r, to, way * 0.94 + s * open * between(r, 0.7, 1.3), long * between(r, 0.78, 0.96), Math.max(1.7, half * between(r, 0.68, 0.78)), left - (r() < 0.16 ? 2 : 1), open * 0.97, edge);
@@ -182,8 +182,8 @@ function paint(b: Brush): void {
   for (let k = 0; k < 46; k++) {
     const [t, s] = [Math.floor(k / 2) / 22, k % 2 ? 1 : -1];
     const y = 118 + t * 344;
-    const long = 64 * Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.84)) ** 0.7 * between(r, 0.92, 1.05);
-    const paintOf = (d: number) => (q: number, e: number): RGB => lit(mixed(mixed(BLOOD, DULL, 0.25 + 0.8 * q), mixed(HORN, BONE, ramp(0.3, 0.9, q)), ramp(0.1, 0.75, q) * (0.6 + 0.36 * ramp(-0.4, 0.8, e * s))), d * (0.84 + 0.2 * Math.abs(Math.sin(e * 6 + q * 3))));
+    const long = 62 * quill(t) * between(r, 0.84, 1.08);
+    const paintOf = (d: number) => (q: number, e: number): RGB => lit(mixed(mixed(BLOOD, DULL, 0.15 + 0.55 * q), mixed(MURK, HORN, 0.7 * ramp(0.2, 0.9, q)), ramp(0.1, 0.75, q) * (0.6 + 0.36 * ramp(-0.4, 0.8, e * s))), d * (0.84 + 0.2 * Math.abs(Math.sin(e * 6 + q * 3))));
     pen.petal([64 + 1.4, y - 4], s * 1.02, long, 18, () => lit(mixed(BLOOD, DULL, 0.3), 0.66), s * 0.2, 0.6, 0.4);
     pen.petal([64, y], s * between(r, 0.9, 1.02), long, 16, paintOf(s > 0 ? 0.88 : 1), s * 0.2, 0.6, 0.4);
   }
@@ -225,7 +225,7 @@ function paint(b: Brush): void {
     const fold = Math.abs(Math.sin(u * Math.PI * 23 + 1.6 * cloud(x, y, 30, 3)));
     const drawn = ramp(0.66, 0.9, t);
     const wet = ramp(0.5, 0.86, cloud(x, y * 0.7, 30, 8)) * ramp(0.3, 0.5, t) * ramp(0.86, 0.66, t);
-    const c = mixed(mixed(MURK, mixed(BLOOD, MURK, 0.25), ramp(0.05, 0.3, t)), mixed(BLOOD, DULL, 0.5), ramp(0.3, 0.75, t) * (0.4 + 0.6 * clouds(x, y, 46, 5)));
+    const c = mixed(mixed(MURK, mixed(BLOOD, MURK, 0.25), ramp(0.05, 0.3, t)), mixed(BLOOD, DULL, 0.24), ramp(0.3, 0.75, t) * (0.3 + 0.6 * clouds(x, y, 46, 5)));
     return [lit(mixed(mixed(c, BLOOD, 0.8 * ramp(0.9, 1, t)), WET, 0.6 * wet), (0.9 - 0.34 * drawn * (1 - fold)) * (0.84 + 0.3 * clouds(x, y, 18, 5)) * (1 + 0.3 * wet)), 1];
   });
   const finger = b.pen('finger');
@@ -271,6 +271,9 @@ function strewn(b: Brush, r: Rng): void {
   for (let k = 0; k < 13; k++) mussel(p, r, [between(r, 24, 232), between(r, 24, 232)], r() * TURN, between(r, 15, 25), 0.95);
 }
 
+/** How broad a quill is along its feathered part: widest low down, and drawn out to its tip. */
+const quill = (t: number): number => Math.sin(Math.PI * (0.2 + 0.8 * Math.min(1, Math.max(0, t))) ** 0.72) ** 0.9;
+
 /** What is seen from afar: a rank of each from the side. */
 function far(b: Brush, r: Rng): void {
   const lilies = b.pen('lilies');
@@ -284,11 +287,11 @@ function far(b: Brush, r: Rng): void {
   const ranks = b.pen('ranks');
   for (let k = 0; k < 19; k++) {
     const [x, high, m] = [26 + ((k * 8) % 19) * 25.5 + between(r, -7, 7), between(r, 130, 246) * (k < 9 ? 1 : 0.78), 0.62 + 0.42 * (k / 19)];
-    const line = bow([x, -2], [x + between(r, 8, 30), high], -0.07, 12);
-    ranks.stroke(line, (t) => (t < 0.24 ? 2.8 : 3 + 13 * Math.sin(Math.PI * Math.min(1, (t - 0.24) * 1.2 + 0.06)) ** 0.8), (t, s) => {
+    const line = bow([x, -2], [x + between(r, 14, 62), high * between(r, 0.8, 1)], -0.14, 12);
+    ranks.stroke(line, (t) => (t < 0.22 ? 2.8 : 2 + 12.5 * quill((t - 0.22) / 0.78)), (t, s) => {
       if (t < 0.24 || Math.abs(s) < 0.1) return lit(mixed(HORN, BONE, 0.5), m);
       const leaf = Math.abs(Math.sin(t * 34 - Math.abs(s) * 2.4));
-      return lit(mixed(mixed(BLOOD, DULL, 0.4 + 0.5 * leaf), mixed(HORN, BONE, 0.7 * leaf), ramp(0.2, 0.9, Math.abs(s))), m * (s > 0 ? 0.86 : 1.08) * (0.78 + 0.28 * leaf));
+      return lit(mixed(mixed(BLOOD, DULL, 0.2 + 0.5 * leaf), mixed(MURK, HORN, 0.9 * leaf), ramp(0.2, 0.9, Math.abs(s))), m * (s > 0 ? 0.86 : 1.08) * (0.78 + 0.28 * leaf));
     });
   }
   const heaps = b.pen('heaps');
@@ -317,6 +320,7 @@ const AIR: Make = { flex: 0.5, flutter: 0.02 };
 /** A round thing along a bent line: `half` units through at each part of it. */
 function bent(b: Sprout, line: readonly V3[], half: (t: number) => number, sides: number, cell: string, o: { light?: readonly [number, number]; flex?: number; tint?: RGB; bough?: readonly [number, number]; phase?: number } = {}): void {
   const last = line.length - 1;
+  const shun = shunned(line);
   const at = (t: number): V3 => {
     const k = Math.min(last - 1, Math.floor(t * last));
     return plus(line[k]!, plus(line[k + 1]!, line[k]!, -1), t * last - k);
@@ -324,7 +328,7 @@ function bent(b: Sprout, line: readonly V3[], half: (t: number) => number, sides
   const [from, to] = o.light ?? [0.7, 1.05];
   skinned(b, SHEET, sides, last, (u, t) => {
     const ahead = unit(plus(at(Math.min(1, t + 0.5 / last)), at(Math.max(0, t - 0.5 / last)), -1));
-    const side = unit(cross(ahead, { x: 0.14, y: 0.1, z: 1 }));
+    const side = unit(cross(ahead, shun));
     const a = u * TURN;
     return plus(plus(at(t), side, Math.sin(a) * half(t)), cross(ahead, side), Math.cos(a) * half(t));
   }, { cell, flex: o.flex ?? 0.5, up: 0.3, light: (_, t) => from + (to - from) * t, ...(o.tint ? { tint: o.tint } : {}), ...(o.bough ? { bough: o.bough } : {}), phase: o.phase ?? 0 });
@@ -418,7 +422,7 @@ const anemones: Form = {
     const n = by(level, 3, 3, 3);
     for (let k = 0; k < n; k++) {
       const at = k === 0 ? v(0, 0, 0) : plus(v(0, 0, 0), bearing(k * 2.3 + r()), by(level, 1, 1.4, 4) * between(r, 0.8, 1.15));
-      anemone(b, r, level, at, (k === 0 ? 1 : between(r, 0.5, 0.86)) * by(level, 1, 1.3, 1), k === 0 && r() < 0.34);
+      anemone(b, r, level, at, (k === 0 ? 1 : between(r, 0.34, 0.74)) * by(level, 1, 1.3, 1), k === 0 && r() < 0.22);
     }
     if (level < 2) b.face(v(0, 0.12, 0), UP, by(level, 2.1, 3, 1), 'shell', { flex: 0, light: [0.8, 0.8] }, r() * 6);
   },
@@ -435,14 +439,15 @@ const oarweed: Form = {
     const n = by(level, 3, 2, 0);
     for (let k = 0; k < n; k++) {
       const yaw = (k - 1) * 0.66 + (r() - 0.5) * 0.5;
-      const [high, lean, phase] = [(k === 0 ? 0.94 : between(r, 0.5, 0.86)), between(r, 0.3, 0.62), r()];
+      const [high, lean, phase] = [(k === 0 ? 0.94 : between(r, 0.4, 0.8)), between(r, 0.5, 1.05), r()];
       const foot = plus(v(0, -0.04, 0), bearing(k * 2.4), k === 0 ? 0 : 0.24);
       const stalk = [0, 0.4, 0.75, 1].map((t) => plus(plus(foot, UP, high * Math.sin(t * 1.5)), bearing(yaw), lean * t ** 1.8));
       b.tube(level === 0 ? stalk : [stalk[0]!, stalk[3]!], tapered(0.034, 0.022), 3, 'stipe', { ...AIR, light: [0.5, 1], phase });
-      const top = stalk[3]!;
+      const tip = stalk[3]!;
       for (let q = 0; q < by(level, 7, 3, 0); q++) {
-        const way = yaw + (((q * 5) % 7) / 6 - 0.5) * 2.7 + (r() - 0.5) * 0.3;
-        const [out, drag] = [between(r, 0.14, 0.34), between(r, 0.1, 0.5)];
+        const way = yaw + (((q * 5) % 7) / 6 - 0.5) * 2.1 + (r() - 0.5) * 0.5;
+        const [out, drag] = [between(r, 0.1, 0.42), between(r, 0.2, 0.9)];
+        const top = q < 2 ? tip : plus(tip, plus(stalk[2]!, tip, -1), r() * 0.8); // (they leave it one after another, and not all from its end: or it is a lampshade)
         const down = plus(top, bearing(way), out);
         const line = level === 0
           ? [top, plus(plus(top, bearing(way), out * 0.5), UP, 0.05), plus(down, UP, -high * 0.3), v(down.x, 0.1, down.z), plus(v(down.x, 0.03, down.z), bearing(yaw + (r() - 0.5)), drag)]
@@ -521,9 +526,9 @@ const pens: Form = {
     }
     for (let k = 0; k < by(level, 4, 2, 0); k++) {
       const yaw = (r() - 0.5) * 0.7;
-      const [tall, over, phase] = [k === 0 ? 1 : between(r, 0.55, 0.9), between(r, 0.06, 0.26), r()];
+      const [tall, over, phase] = [k === 0 ? 1 : between(r, 0.42, 0.9), between(r, 0.14, 0.6), r()];
       const foot = plus(v(0, -0.04, 0), bearing(k * 2.4 + r()), k === 0 ? 0 : between(r, 0.24, 0.42));
-      const line = by(level, [0, 0.3, 0.55, 0.8, 1], [0, 0.5, 1], [0, 1]).map((t) => plus(plus(foot, UP, tall * (t * 1.06 - 0.09 * t ** 4)), bearing(yaw), tall * over * t ** 2.3));
+      const line = by(level, [0, 0.3, 0.55, 0.8, 1], [0, 0.5, 1], [0, 1]).map((t) => plus(plus(foot, UP, tall * (t * 1.06 - (0.06 + 0.3 * over * over + 0.1 * over) * t ** 4)), bearing(yaw), tall * over * t ** 2.1));
       const wide = tall * by(level, 0.19, 0.21, 0);
       const o: Make = { ...AIR, light: [0.6, 1.08], bough: [0, 0.07], phase, normal: unit(plus(UP, bearing(yaw + Math.PI), 0.8)) };
       if (level === 0) b.vee(line, () => wide * 1.06, bearing(yaw + 1.57), 'pen', 0.3, o);
@@ -622,6 +627,48 @@ const hoops: Form = {
   },
 };
 
+/**
+ * The great kelp: cords as thick as an arm, gone up as masts when there was water to hold them, and over now in one long bow from a holdfast like a claw; and all along them hang their blades, close as a
+ * curtain, to the ground or not quite. High as a house's door and higher: it is what stands over a man here, where there never were trees.
+ */
+const palls: Form = {
+  variants: [5, 3, 2], bows: true, casts: true, uneven: 0.12,
+  make(b, level, r) {
+    const n = by(level, 3, 3, 2);
+    for (let k = 0; k < n; k++) {
+      const yaw = k === 0 ? (r() - 0.5) * 0.4 : (k === 1 ? 1 : -1) * between(r, 0.5, 1.25);
+      const [high, reach, phase] = [k === 0 ? 0.98 : between(r, 0.56, 0.84), between(r, 0.72, 1.12) * (k === 0 ? 1 : 0.84), r()];
+      const [end, crook, own] = [between(r, 0.24, 0.5) * high, between(r, -0.13, 0.13), r() * 6];
+      const foot = plus(v(0, -0.04, 0), bearing(k * 2.1 + 1), k === 0 ? 0 : 0.045);
+      const steps = by(level, 9, 6, 4);
+      const line = Array.from({ length: steps + 1 }, (_, q) => {
+        const t = q / steps;
+        const y = t < 0.5 ? high * Math.sin((t / 0.5) * 1.571) ** 0.9 : high - (high - end) * (1 - Math.cos(((t - 0.5) / 0.5) * 1.571));
+        return plus(plus(plus(foot, UP, y), bearing(yaw), reach * (0.16 * t + 0.84 * t ** 1.7)), bearing(yaw + 1.571), crook * Math.sin(t * 4 + own) * Math.min(1, t * 3));
+      });
+      const thin = by(level, 0.017, 0.022, 0.028);
+      bent(b, line, (t) => thin * (1.35 - 0.8 * t), by(level, 5, 3, 3), 'stipe', { light: [0.62, 1.16], flex: 0.3, phase });
+      for (let q = 1; q < steps; q++) { // its blades: a curtain from one joint to the next, each hung a little aslant of the last, so that none is a flat sheet
+        const [from, to] = [line[q]!, line[q + 1]!];
+        const top = plus(plus(from, plus(to, from, -1), 0.5), UP, 0.012);
+        const long = Math.min(top.y - 0.03, between(r, 0.26, 0.66) * (q === 1 ? 0.6 : 1));
+        const along = { x: to.x - from.x, y: (to.y - from.y) * 0.7, z: to.z - from.z };
+        const aslant = unit(plus(along, bearing(yaw + 1.571), (q % 2 ? 1 : -1) * between(r, 0.3, 0.9) * Math.hypot(along.x, along.z) + 0.02));
+        const half = Math.max(0.1, 0.62 * Math.hypot(along.x, along.y, along.z)) * by(level, 1, 1.06, 1.1);
+        const [drift, face] = [plus(bearing(yaw), bearing(yaw + 1.571), (r() - 0.5) * 1.2), bearing(yaw + 1.571 + (q % 2 ? 0.5 : -0.5))];
+        const falls = by(level, [1, 0.62, 0.2, 0], [1, 0.3, 0], [1, 0]);
+        b.strip(falls.map((t) => plus(plus(top, UP, -long * t), drift, 0.05 * t * (1 - 0.4 * t))), (t) => half * (0.8 + 0.2 * t), aslant, 'hang', { v: [0.02, 1], u: r() < 0.5 ? [0, 1] : [1, 0], light: [0.66, 1.06], flex: 0.3, bough: [0.1, 0], flutter: 0.02, phase, normal: unit(plus(face, UP, 0.7)) });
+        if (level === 0 && q % 2 === 0) turned(b, SHEET, plus(from, UP, -0.035), [[0.006, 0], [0.024, 0.02], [0.022, 0.046], [0.006, 0.066]], 5, { cell: 'stipe', map: (u, t) => [u, 0.5 + 0.3 * t], flex: 0.3, phase, light: () => 1.3 });
+      }
+    }
+    if (level === 0) for (let k = 0; k < 6; k++) { // the claw it held the stone with
+      const way = k * 1.05 + r() * 0.5;
+      const out = between(r, 0.1, 0.2);
+      b.tube([plus(v(0, 0.09, 0), bearing(way), 0.01), plus(v(0, 0.05, 0), bearing(way), out * 0.55), plus(v(0, -0.03, 0), bearing(way + 0.2), out)], tapered(0.02, 0.009), 3, 'stipe', { flex: 0, light: [0.9, 0.6] });
+    }
+  },
+};
+
 /** On every stone to one height what the water set there, and over it, from wherever it could hold, weed that hangs and drips. */
 const tidehang: Form = {
   variants: [1, 1, 1], casts: true,
@@ -653,6 +700,6 @@ export const RLYEH_FORMS: Family = {
   sheet: SHEET,
   paint,
   tones: [[0.9, 0.95, 0.96], [1.08, 1.02, 0.94]],
-  forms: { kelp, mussels, barnacles, bones, anemones, oarweed, lilies, pens, worms, fans, vases, hoops, tidehang },
+  forms: { kelp, mussels, barnacles, bones, anemones, oarweed, lilies, pens, worms, fans, vases, hoops, palls, tidehang },
 };
 

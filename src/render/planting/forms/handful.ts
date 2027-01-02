@@ -31,6 +31,16 @@ export const leaf = (of: Tones, k = 1, from = 0, to = 1, veins = 7.3): Paint => 
 /** The same without rib or vein: a blade, a stem, a needle. */
 export const plain = (of: Tones, k = 1, from = 0, to = 1): Paint => (t, s) => lit(along(of, from + (to - from) * t), k * (s > 0 ? 1.04 : 0.88));
 
+/** The axis a bent line never runs along, for a round thing along it to be turned about: with one it does run along, its sides twist through each other there, and it is a flat stick. */
+export function shunned(line: readonly V3[]): V3 {
+  const axes = [v(1, 0.14, 0.1), v(0.1, 1, 0.14), v(0.14, 0.1, 1)];
+  const most = axes.map((a) => Math.max(...line.slice(1).map((p, k) => {
+    const d = unit(plus(p, line[k]!, -1));
+    return Math.abs(d.x * a.x + d.y * a.y + d.z * a.z);
+  })));
+  return axes[most.indexOf(Math.min(...most))]!;
+}
+
 /** Cards that stand in one foot, each turned its own way and bowed toward its drift's. */
 export function stand(b: Sprout, r: Rng, cells: readonly string[], n: number, half: number, high: number, reach: number, steps: number, o: Make = {}, wide = 0.25): void {
   const from = r() * Math.PI;

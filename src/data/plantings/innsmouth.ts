@@ -17,10 +17,10 @@ const reed = (share: number, high = 2.4, thick = 0.62): Grown => ({ form: 'reed'
 const marram = (share: number, high = 1.05): Grown => ({ form: 'marram', share, tall: [0.42, high], thick: 0.86 });
 const open = (share: number): Grown => ({ form: '', share });
 
-const BAYBERRIES: Group = { form: 'bayberry', share: 1, tall: [0.9, 1.6], many: [3, 5], spread: 1.35 };
-const PLUMS: Group = { form: 'beachplum', share: 1, tall: [1.1, 2], many: [3, 5, 1], spread: 1.5 };
-const DROWNED: Group = { form: 'drowned', share: 1, tall: [2.1, 3.7], many: [1, 3], spread: 2.2 };
-const REEDS: Group = { form: 'reed', share: 1, tall: [1.7, 2.7], many: [5, 7, 9], spread: 1.1 };
+const BAYBERRIES: Group = { form: 'bayberry', share: 1, tall: [1, 2.1], many: [3, 5, 7], spread: 1.45 };
+const PLUMS: Group = { form: 'beachplum', share: 1, tall: [1.3, 2.7], many: [3, 5, 1], spread: 1.7 };
+const DROWNED: Group = { form: 'drowned', share: 1, tall: [2.3, 4.6], many: [1, 3, 2], spread: 2.3 };
+const REEDS: Group = { form: 'reed', share: 1, tall: [2, 3.4], many: [7, 9, 11], spread: 1.25 };
 const DOCKS: Group = { form: 'dock', share: 1, tall: [0.75, 1.2], many: [3, 5], spread: 0.6 };
 const HEAPS: Group = { form: 'bindheap', share: 1, tall: [0.4, 0.8], many: [1, 3], spread: 1.3 };
 
@@ -32,8 +32,8 @@ export const INNSMOUTH: Planting = {
     { // the level marsh: blond hay in its whorls, with dark swards of rush in it and red pans
       id: 'marsh', weight: 0.5, likes: {},
       floor: [hay(0.5), rush(0.2), hay(0.12, 0.12, 0.2), glass(0.18)],
-      drifts: [open(0.3), statice(0.2, 0.42), open(0.3), cord(0.1, 0.85), open(0.1)],
-      tall: { share: 0.2, of: [{ ...REEDS, share: 0.44 }, { ...DROWNED, share: 0.42 }, { ...DOCKS, share: 0.14 }] },
+      drifts: [open(0.26), statice(0.2, 0.42), open(0.24), cord(0.1, 0.9), reed(0.12, 3, 0.66), open(0.08)],
+      tall: { share: 0.3, gathered: 48, of: [{ ...REEDS, share: 0.5 }, { ...DROWNED, share: 0.38 }, { ...DOCKS, share: 0.12 }] },
     },
     { // "islets of higher and dryer scrub-grown land"
       id: 'islet', weight: 1.05, likes: { hollow: [0.1, -0.2] },
@@ -86,10 +86,10 @@ export const INNSMOUTH: Planting = {
       runs: [
         [open(0.3), statice(0.3), cord(0.4, 0.95)],
         [open(0.36), marram(0.64, 0.9)],
-        [open(0.5), reed(0.5, 2)],
+        [open(0.34), reed(0.66, 2.6, 0.8)],
         [open(0.2), { form: 'bindheap', share: 0.4, tall: [0.3, 0.55], thick: 0.5 }, { form: 'dock', share: 0.4, tall: [0.6, 1], thick: 0.5 }],
       ],
-      tall: { share: 0.2, of: [{ ...BAYBERRIES, share: 0.4 }, { ...HEAPS, share: 0.34 }, { ...DOCKS, share: 0.26 }] },
+      tall: { share: 0.3, gathered: 30, of: [{ ...BAYBERRIES, share: 0.56 }, { ...HEAPS, share: 0.26 }, { ...DOCKS, share: 0.18 }] },
     },
   ],
   glades: { // a pan that the salt has killed, and the one tree it killed there
@@ -99,14 +99,14 @@ export const INNSMOUTH: Planting = {
     deep: 2.8,
     hearts: [{ ...DROWNED, share: 0.7 }, { ...PLUMS, share: 0.3, many: [1] }],
   },
-  groves: {
-    groves: 55, lone: 150, radius: [8, 15], apart: 5.2,
-    kinds: [
-      { kind: 'pine', form: 'snag', weight: 0.4, tall: [4, 7.5] },
-      { kind: 'tree', form: 'dead', weight: 0.3, tall: [4, 7] },
-      { kind: 'pine', form: 'windswept', weight: 0.3, tall: [4.5, 7.5] },
-    ],
-  },
+  groves: [
+    { groves: 0, lone: 0, radius: [1, 1], apart: 5, avenue: { off: 4.4, every: 12 }, kinds: [{ kind: 'tree', form: 'dead', weight: 1, tall: [5, 8.5], stout: 1.1 }] }, // set along the causeways once, to hold them, and dead there
+    { // the cedars that stood here before the salt came in: dead on their feet, close as they grew
+      groves: 170, lone: 190, radius: [9, 19], apart: 3.3,
+      kinds: [{ kind: 'pine', form: 'snag', weight: 0.8, tall: [4.5, 10], stout: 0.8 }, { kind: 'tree', form: 'dead', weight: 0.2, tall: [4, 7.5] }],
+    },
+    { groves: 60, lone: 70, radius: [7, 13], apart: 3.8, kinds: [{ kind: 'pine', form: 'windswept', weight: 1, tall: [4.5, 8.5] }] }, // and what the wind has bent and not killed
+  ],
   solids: [{ form: 'wrack_cedar', per: 90, tall: [1.7, 2.9], likes: { slope: [-1, 0, 0.3, 0.5] } }],
   climbs: {
     up: [

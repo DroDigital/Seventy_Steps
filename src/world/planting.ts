@@ -239,7 +239,8 @@ function floorIn(plan: Plan, r: Rect, step: number, see: (g: Growth) => void): v
     const v = (plan.floor[k] || plan.floor[nearest(sheet, x, z)]!) + (seed - 0.5) * 0.07;
     const list = place ? (place.beds ? bedAt(place, v).floor : place.floor) : (q.ring?.floor ?? glades!.floor);
     const t = q.ring ? wander(Math.atan2(x - q.glade!.x, z - q.glade!.z) * RING_TURNS + q.glade!.seed * 9 + (seed - 0.5) * 0.07) : wander(v);
-    const grown = list[pick(list, t)]!;
+    const n = pick(list, t);
+    const grown = seed * 7.7 - Math.floor(seed * 7.7) > (list[n]!.few ?? 1) ? list[(n + 1) % list.length]! : list[n]!;
     if (!grown.form || !clear(sheet, x, z, 0.02)) continue;
     const tall = between(grown.tall!, mound(at.u) * 0.7 + 0.3 * b) * (0.88 + 0.24 * a);
     put(grown.form, x, z, Math.min(tall, s.room), seed, a * 7.3 + b, leanOf(sheet.planting, place, x, z), see);
@@ -324,6 +325,18 @@ function weigh(of: readonly Group[], t: number): Group {
 /** The farthest a group's members stand from its middle. */
 const WIDE = 3.4;
 
+/** How thick the tall ones stand where they are gathered: none between two stands, and in the middle of one so many more that there are as many of them in all. */
+function standsAt(x: number, z: number, apart: number): number {
+  const t = Math.min(1, Math.max(0, (valueNoise(x / apart, z / apart, 7907) - 0.42) / 0.24));
+  return 2.3 * t * t * (3 - 2 * t);
+}
+
+/** And of which kind: the most of a stand is of one. */
+function kindAt(x: number, z: number, apart: number, own: number): number {
+  const wide = apart * 1.3;
+  return own < 0.68 ? hash2(Math.floor(x / wide), Math.floor(z / wide), 47) : (own - 0.68) / 0.32;
+}
+
 function tallIn(plan: Plan, r: Rect, see: (g: Growth) => void): void {
   const { sheet } = plan;
   const { places, glades } = sheet.planting;
@@ -337,11 +350,9 @@ function tallIn(plan: Plan, r: Rect, see: (g: Growth) => void): void {
     const place = places[plan.place[nearest(sheet, x, z)]!]!;
     const t = place.tall;
     if (!t) continue;
-    const near = t.gathers ? smooth((valueNoise(x / t.gathers, z / t.gathers, 127) - 0.34) / 0.3) : 0.5; // (1 in the midst of a company, 0 between two)
-    const share = t.share * 2 * near;
+    const share = t.share * (t.gathered ? standsAt(x, z, t.gathered) : 1);
     if (c >= share) continue;
-    const kind = t.gathers ? wander(valueNoise(x / (t.gathers * 1.4), z / (t.gathers * 1.4), 131) * 3 + (hash2(i, j, 47) - 0.5) * 0.3) : c / share;
-    groupAt(plan, weigh(t.of, kind), place, x, z, hash2(i, j, 41), hash2(i, j, 43), r, see);
+    groupAt(plan, weigh(t.of, t.gathered ? kindAt(x, z, t.gathered, c / share) : c / share), place, x, z, hash2(i, j, 41), hash2(i, j, 43), r, see);
   }
   for (const q of sheet.glades) if (q.x > r.x0 - WIDE && q.x < r.x1 + WIDE && q.z > r.z0 - WIDE && q.z < r.z1 + WIDE) groupAt(plan, weigh(glades!.hearts, q.seed), null, q.x, q.z, (q.seed * 7.3) % 1, (q.seed * 3.9) % 1, r, see);
 }

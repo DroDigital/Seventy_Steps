@@ -42,6 +42,8 @@ export interface Grown {
   readonly tall?: readonly [low: number, high: number];
   /** How thick it stands there, of all the places it could (1). */
   readonly thick?: number;
+  /** In a floor, for what ought not to cover the whole of its band: the share of its places that are its own. The rest have what is written after it, so that it lies or stands among that. */
+  readonly few?: number;
 }
 
 /** A few tall ones together: a leader and the rest about it, lower. */
@@ -75,9 +77,11 @@ export interface Place {
    * that one kind lies against another.
    */
   readonly beds?: readonly { readonly floor: readonly Grown[]; readonly stand?: readonly Grown[] }[];
-  /** What stands over it all, here and there, by threes and fives: the share of the ground's cells (`PLANTED.group` metres) that has a group at all, and which. */
-  /** `gathers`: they keep company, one kind for the most part of it, over so many metres, with open land to the next company (`share` holds for all the land); without it they stand strewn. */
-  readonly tall?: { readonly share: number; readonly of: readonly Group[]; readonly gathers?: number };
+  /**
+   * What stands over it all, here and there, by threes and fives: the share of the ground's cells (`PLANTED.group` metres) that has a group at all, and which. `gathered`: not strewn evenly but in stands so many
+   * metres from one to the next, each for the most part of one kind, with open ground between them: what gives a wide land its middle and its back.
+   */
+  readonly tall?: { readonly share: number; readonly of: readonly Group[]; readonly gathered?: number };
   /** What of it bows to the wind bows to the realm's `heart` instead. */
   readonly toward?: boolean;
 }

@@ -147,9 +147,10 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
      ground, so a place that likes or shuns them is what draws them) and `off` (metres from the realm's `heart`: the court of the open boss its whole land is laid round, where it is laid round one); the one that
      likes a point best, times its `weight`, has it. The commonest has the least weight and likes anything.
    - In a place: `floor` (ankle to shin; it **closes** the ground: shares of it that are `form: ''` are ground left open, where a desert or a heath wants it), `drifts` (knee to chest) or, along an edge, `runs`
-     (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m;
-     with `gathers` they keep company, one kind together over so many metres and open land to the next, where without it they stand strewn). Floor and drifts lie beside each other **in the order they are written**, in long bands
-     along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken.
+     (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m; `gathered`: in stands so many metres from one to the next, each mostly of one kind, with open ground between them, and not strewn evenly:
+     a wide land has its middle and its back from them). Floor and drifts lie beside each other **in the order they are written**, in long bands
+     along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken: of drifts only, for a floor closes. What ought not to cover the whole of its band of floor is `few`: that
+     share of the band's places is its own, and the rest have what is written after it (roots over leaves, anemones among mussels).
      Or `beds`: each bed along the slope has a planting of its own, and they come round in turn. That is a *kept* garden, where one bed is one thing (Yuggoth); what grows wild wants `floor` and `drifts`.
    - `traces`: the ground plan of a town that lies under the land, square blocks and their streets, all turned one way and the most of it lost (`world/traces.ts`). A place can like or shun it by the measure
      `trace` (metres from the nearest buried wall): that is how a field tells what is under it, by what stands thick there and what does not (Pnakotus).
@@ -189,6 +190,8 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
 - *Three depths.* Count what stands over a man's head: under ten to a hectare the middle of the picture is bare, however close the ground is. Forty and more, in companies, is a middle distance; trees in groves are the back of it.
 - *Names.* No form of a family may bear a sculpt's name (`data/stands.ts`): the sculpt stands in its place, and only as thick as the farthest drawing (the Dreamlands' ferns were missing so for a day). A form's name is the realm's own; the demo carries none of it (`__DEMO__` in both lists; tests/demoLeak.test.ts).
 - *What was strewn* (`data/foliage.ts`) is not laid in a planted realm but for what lies there (pebbles, litter): whatever of it was good must be one of the family.
+- *A round thing that lies along its own axis.* A root or a stalk is made round about a fixed axis; where it runs along that axis its sides twist through each other and it is a flat stick (the Black Wood's sinews were a heap of cut
+  laths for it). `shunned(line)` in `forms/handful.ts` gives the axis a line never runs along.
 - *A dark thing is a hole at night.* A plant without a pale tip is not seen at all past ten metres.
 - *From above.* The lens looks down on all that is lower than a man. A round whose staves run together at its crown draws the leaves on it out into straps (`Make.even`, which `round` sets, keeps them as they were drawn), and a hedge of
   clipped plants as broad as they are high is a row of balls: half as broad again, and they are one hedge.
@@ -405,7 +408,7 @@ birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a bl
 | *Tussock* | a fountain of narrow leaves over its own dead | 0.5–1.05 | the springs |
 | *Sleeve*, *creeper*, *old-man's-beard* | moss up a trunk or a stone with tiers of brackets out of it; the five-fingered vine, dark red; grey-green hair | climbs to 4.8, hangs to 1 | trunks, stones, walls; houses and ruins; boughs |
 
-**The places.** *Pasture*: grass, the fern in long seas, junipers by threes and fives, now and then the birches. *The steep* (a rise of one in three or more): meadow-grass and brier in belts along the slope. *The
+**The places.** *Pasture*: grass, the fern in long seas, and in stands some forty metres apart (`gathered`) junipers, birches, young hemlocks or beeches. *The steep* (a rise of one in three or more): meadow-grass and brier in belts along the slope. *The
 precipice* (steeper than one in two, in the wood or out of it: "crowded green precipices"): moss mounds, long grass and fern hung over each other, nothing bare. *The hem*, where the boughs end: asters, goldenrod and gold fern in one narrow line between the pale and the dark, a copper beech behind. *The wood*: moss, leaves, berries and club-moss below; wood fern and hobblebush;
 hemlock and beech standing in tiers under the great trees. *The spring* (wherever the land lies half a metre or more under what is about it: the measure `hollow`): wet moss, tussocks and royal fern down the
 line a brook takes. *The verge*: leaf-fall at the ruts, level fern or aster behind, hobblebush and young trees four to six metres off, so that the road runs between shelves. *The glade*: the tale's "curious
@@ -443,18 +446,20 @@ and no green that could be called one. From a height: a blond land with dark swa
 | *Wrack* | bladdered weed and eel-grass, heaped | 0.1–0.18 | in lines, at the height of two tides |
 | *Sea-lavender* | dried as it stood: a flat cloud of bone | 0.28–0.48 | the marsh, thin; pans' rims |
 | *Cord-grass* | coarse, broad, its ears pale | 0.6–1.1 | the creeks' banks |
-| *Reed* | a stand of stems, long leaves hanging, every one and every plume thrown to one side | 1.3–2.6 | along the creeks, with gaps; by fives |
+| *Reed* | a stand of stems, long leaves hanging, every one and every plume thrown to one side | 1.3–3.4 | along the creeks, with gaps; in the marsh in walls and by sevens to elevens |
 | *Marram*, *wormwood* | blades thrown over from the sea; felted grey leaves that creep, only the youngest standing | 0.5–0.95, 0.18–0.36 | islets, the blown sand |
-| *Bayberry*, *beach plum* | shrubs shorn by the wind, lowest to the sea: wax-grey berries; crooked black wood with blue fruit | 0.9–2 | the islets and dunes, by threes |
+| *Bayberry*, *beach plum* | shrubs shorn by the wind, lowest to the sea: wax-grey berries; crooked black wood with blue fruit | 1–2.7 | the islets and dunes, by threes |
 | *Dock* | rods of rust over dark red leaves | 0.6–1.2 | doorsteps, yards, roads |
 | *Bindweed* | heaps of yellowed heart-leaves with a last white trumpet; and up walls | 0.3–0.8, climbs to 4 | gardens, roads, houses |
-| *Drowned cedar* | a young tree the salt came in to: bone, hung with weed | 2.1–3.7 | pans' middles, alone in the marsh |
+| *Drowned cedar* | a young tree the salt came in to: bone, hung with weed | 2.3–4.6 | pans' middles, alone in the marsh |
 | *Rockweed*, *rags* | weed hanging from where the tide reaches; what a storm has hung in the boughs | to 1.8 | stones, ruins, piles; dead trees |
 
 **The places.** *Marsh*; *islet* (where the land lies over what is about it: shrubs, marram) and *pan* (where it lies under: glasswort and bare mud), both by the measure `hollow`; *dune*, the high ground; two *tide
 lines*, each a band a few centimetres of height deep, so they wind round every islet as a tide does; the *creeks*, by the measure `creek`: lines that wind and part, their bed left bare to the wet mud, cord-grass
 and reed along them in stretches with open ones between, so the water's way is seen; the *wall's* foot and the *verge*, which are the town's. *Glade*: a pan killed by the salt, and in it the one tree it killed.
-*Groves*: dead and wind-bent trees, few. *The sculpted stand*, `wrack_cedar`: a cedar's stump with the weed of a hundred tides on its roots.
+*The dead woods* (`groves`): cedars the salt came in to, dead on their feet and close as they grew,
+and the pines the wind has bent and not killed; reed in walls higher than a man along the creeks and, by bands and stands, out in the marsh; dead trees in pairs along the causeways, set there once to hold them: so the
+flat land has dark shapes at the edge of sight and lines that lead to them (of a hundred views forty-five have all three depths and five none; it was twenty-eight and eleven). *The sculpted stand*, `wrack_cedar`: a cedar's stump with the weed of a hundred tides on its roots.
 
 **How it moves.** The wind is always off the sea (`combed`: all that bows is bowed down it, from the town to the last dune), and everything that stands is thrown the one way and comes back late: the reeds nod from the plume down, the marram ripples, the sward under it only breathes, and the
 rags in the dead trees swing longest. The pans and the wrack do not move at all.
@@ -654,23 +659,26 @@ lilies, sponges, barnacles, fish. Blue-black: mussels. A dull orange, few: anemo
 | *Mussels* | beds of blue-black valves, a few on end | 0.06–0.1 | the black edge between stone and weed; the kerb |
 | *Barnacles* | pale crusts of little doors | 0.05–0.09 | the bare stone |
 | *Bones* | fish, stars and valves on the weed | 0.07–0.11 | a line along the weed's rim: where the last of the water stood |
-| *Anemones* | drops of wet flesh drawn in to one mouth, a few still held open | 0.11–0.26 (0.34 at a stone's foot) | hollows, angles, the glades |
-| *Oarweed* | stalks half up, a hand of straps hung over from each | 0.4–1.0 | in the weed's heaps, at the foot of stones |
+| *Anemones* | drops of wet flesh, liver-dark, drawn in to one mouth, by threes among mussels (a field of them was a field of fruit) | 0.1–0.26 (0.34 at a stone's foot) | hollows, angles, the glades |
+| *Oarweed* | stalks half fallen, the straps leaving them one after another and dragged out on the ground (all from one end, it was a lampshade) | 0.4–1.0 | in the weed's heaps, at the foot of stones |
 | *Sea-lilies* | beaded stalks bowed at the neck, a hand of feathered arms hung shut; one in twenty held up open like a cup (more, and it is a field of daisies) | 0.6–1.6 | drifts along the weed's rim, the hollows, about every glade |
-| *Sea-pens* | fleshy quills, set across the stream | 0.4–1.0 | ranks on the bare slabs, behind the road's kerb |
+| *Sea-pens* | fleshy quills drawn out to a tip, each bowed as far as its own weight takes it | 0.34–1.0 | ranks on the bare slabs, behind the road's kerb |
 | *Tubes* | thickets of ringed pipes, crooked; the plume out of a few | 0.4–1.05 | angles, hollows |
-| *Sea-fans* | a black net, high as a man and higher, square across the stream | 1.2–2.5 | the heads, against the sky |
+| *Sea-fans* | a black net, high as a man and higher, square across the stream; the *great* ones high as a house's upper floor | 1.2–2.5; 2.9–4.6 | the heads, against the sky; the great ones in stands over all the land |
+| *Great kelp* (`palls`) | cords thick as an arm, gone up as masts when there was water to hold them, over now in one long bow, a curtain of blades hung all along them | 3.0–5.6 | in stands on slabs, slopes and in hollows, by ones to threes: what stands over a man's head where there never was a tree |
 | *Hoops* | bladder-weed: masts gone over in arches, the float at the end of each with its hair about it | 1.4–3.0 | slopes, slabs, by ones and threes |
 | *Vases* | glass-sponges: baskets of bone lace | 0.8–2.1 | hollows, a glade's heart |
-| *Sea-lilies* (sculpt), *abyss garden* (sculpt, solid) | | 1.6–2.5, 0.9–1.9 | a glade's heart; among the stones |
+| *Sea-lilies* (sculpt), *abyss garden* (sculpt, solid) | | 1.6–2.5, 1.0–2.9 | a glade's heart; among the stones |
 | *Tidehang* | round every stone, on all its sides (`about`), the crust the water set there, and over it weed that hangs | climbs to 5.5 | monoliths, pillars, ruins, walls; seven rocks in ten |
 
 **The places.** *Slabs* (the level): in bands forty metres and more from one to the next (at thirty, seen from above, it was confetti), which run through each other like this: bare stone; the pale crust with the pens in ranks on it; bare stone; the black edge of mussels; the line of bones; the lilies standing out of the
 weed's rim; the weed in heaps with the oarweed on it. So there is always stone to be seen, and a pale thing against a dark. *Slope*: the weed wholly, combed down it, hoops over it, and nothing pale. *Heads*: fans and pens against the sky.
 *Hollows*: what kept the sea longest: anemones, lilies thickest, tubes, vases. *Foot*: every angle of the masonry is choked: oarweed, tubes or anemones, for some tens of metres each. *Runnels*: where some of it still runs, two metres of
 washed stone wind through it all. *Verge*: shells at the stones, pens and lilies in ranks behind. *Glades*: a round of bare slab with its anemones shut, lilies bowed about it, one thing in the midst. No trees: there never were any.
+In their stead, over all of it, *the stands*: the great kelp and the great fans, gathered (`gathered`, 36 m from one to the next) with open slab between them, so that
+from most places something hangs near, something stands against the mist behind it, and the masonry behind that (counted from 800 places eight ways about: of a hundred views forty-three have all three depths and thirteen none; it was thirty-two and twenty-two).
 
-**How it moves.** Hardly. Heavy and wet: straps stir at their ends, hung weed swings slowly, lilies nod on a phase of their own, and the arms of each open and close a little. Nothing flutters.
+**How it moves.** Hardly. Heavy and wet: straps stir at their ends, hung weed swings slowly, lilies nod on a phase of their own, and the arms of each open and close a little; the curtains of the great kelp swing from their cords. Nothing flutters.
 
 ### The Black Wood's planting plan
 
@@ -694,11 +702,11 @@ rust for the leaves. The grade makes all of it red: so the forms are kept apart 
 | --- | --- | --- | --- |
 | *Pelt* | locks of coarse hair, combed, a few standing | 0.1–0.27 | the open wood, the heads, the lairs |
 | *Fallen* | leaves that did not rot, rolled in | 0.08–0.34 | under the trees; deepest in the hollows |
-| *Sinews* | roots twisted of cords, drawn out thin at both ends, run over each other toward her | 0.13–0.32 | every slope; about her grove; between pelt and leaves |
+| *Sinews* | one thick root twisted of cords and four that wind over and about it, drawn out thin at both ends, toward her | 0.13–0.32 | every slope; about her grove; between pelt and leaves |
 | *Clutch* | skins swollen shut, by dozens | 0.1–0.27 | the seam between pelt and leaves |
 | *Bracken* | black fern, its leaflets claws, some fronds still rolled | 0.5–1.2 | in the leaves, in great beds |
-| *Ribs*, *cage* | pairs of roots bowed out and closed overhead along a spine, some broken | 0.5–1.3; 1.5–3.0 | slopes, the lairs' rims; a lair's heart, and about her grove |
-| *Horns* | pairs, a goat's: thick at the root, ringed, swept back to a point; few (a field of them was a field of grubs) | 0.42–1.2; 1.1–2.3 | in the pelt; on the heads, against the sky |
+| *Ribs*, *cage* | pairs of roots bowed out and closed overhead along a spine, some broken | 0.5–1.3; 1.5–3.0; in the lairs 3.0–4.9 | slopes, the lairs' rims; a lair's heart, where one can walk into it, and about her grove |
+| *Horns* | pairs, a goat's: thick at the root, ringed, swept back to a point; few (a field of them was a field of grubs) | 0.42–1.2; 1.3–3.6 | in the pelt; on the heads, against the sky |
 | *Briers* | canes that arch over and root again, thorns like claws | 0.6–1.5 | slopes, walls, the way in |
 | *Bearers* | a bent stalk, one lobed and veined bag with hair down over it, its teats | 0.5–1.15 | hollows, shade, about her grove |
 | *Lids* | eyes on stalks, shut, with their lashes; in one of six the edge of what is under it | 0.3–0.8 | shade, hollows, along the way |

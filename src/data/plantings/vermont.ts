@@ -36,7 +36,7 @@ export const VERMONT: Planting = {
       id: 'pasture', weight: 0.5, likes: {},
       floor: [grass(0.34), copper(0.2), grass(0.2, 0.3, 0.5), moss(0.12), copper(0.08), berries(0.06)],
       drifts: [open(0.16), hayfern(0.34), open(0.1), hayfern(0.2, 0.36, 0.56), { form: 'goldenrod', share: 0.1, tall: [0.6, 0.95] }, open(0.1)],
-      tall: { share: 0.36, of: [{ ...JUNIPERS, share: 0.56 }, { ...BIRCHES, share: 0.34 }, { ...HEMLOCKS, share: 0.1 }] },
+      tall: { share: 0.44, gathered: 40, of: [{ ...JUNIPERS, share: 0.4 }, { ...BIRCHES, share: 0.34 }, { ...HEMLOCKS, share: 0.14 }, { ...BEECHES, share: 0.12 }] },
     },
     { // "precipices of fragrant brier and meadow-grass"
       id: 'steep', weight: 0.95, likes: { slope: [0.3, 0.5] },

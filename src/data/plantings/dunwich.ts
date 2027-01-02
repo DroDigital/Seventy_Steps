@@ -45,19 +45,19 @@ export const DUNWICH: Planting = {
       id: 'wilt', weight: 4, likes: { off: [-2, -1, 78, 96] }, toward: true,
       floor: [{ form: 'wiltgrass', share: 0.62, tall: [0.3, 0.5] }, wire(0.18), { form: 'wiltgrass', share: 0.2, tall: [0.22, 0.36] }],
       drifts: [open(0.16), { form: 'wiltbarrow', share: 0.3, tall: [0.7, 1.5], thick: 0.16 }, open(0.1), { form: 'thornapple', share: 0.16, tall: [0.7, 1.3], thick: 0.34 }, open(0.1), spires(0.18, 2.3, 0.12)],
-      tall: { share: 0.3, gathers: 22, of: [{ ...HOGWEED, share: 0.6 }, { form: 'thornapple', share: 0.4, tall: [1, 1.6], many: [3, 5], spread: 0.9 }] },
+      tall: { share: 0.3, gathered: 22, of: [{ ...HOGWEED, share: 0.6 }, { form: 'thornapple', share: 0.4, tall: [1, 1.6], many: [3, 5], spread: 0.9 }] },
     },
     {
       id: 'field', weight: 0.5, likes: {},
       floor: [fall(0.6), fall(0.4, 0.28, 0.44)],
       drifts: [open(0.1), spires(0.15), teasel(0.13), open(0.08), barrow(0.17), open(0.1), dock(0.14), open(0.05), thorn(0.04), barrow(0.04)],
-      tall: { share: 0.72, gathers: 26, of: [{ ...HOGWEED, share: 0.46 }, { ...MULLEINS, share: 0.34 }, { ...SHOCKS, share: 0.1 }, { ...HEAP, share: 0.1 }] },
+      tall: { share: 0.72, gathered: 26, of: [{ ...HOGWEED, share: 0.46 }, { ...MULLEINS, share: 0.34 }, { ...SHOCKS, share: 0.1 }, { ...HEAP, share: 0.1 }] },
     },
     {
       id: 'flank', weight: 0.95, likes: { slope: [0.14, 0.3] },
       floor: [fall(0.54), litter(0.14), fall(0.32, 0.3, 0.46)],
       drifts: [open(0.08), bracken(0.32), open(0.06), barrow(0.24), open(0.04), spires(0.14, 1.8), bracken(0.12)],
-      tall: { share: 0.5, gathers: 24, of: [{ ...SUMACS, share: 0.5 }, { ...HOGWEED, share: 0.3 }, { ...HEAP, share: 0.2 }] },
+      tall: { share: 0.5, gathered: 24, of: [{ ...SUMACS, share: 0.5 }, { ...HOGWEED, share: 0.3 }, { ...HEAP, share: 0.2 }] },
     },
     {
       id: 'crown', weight: 1.3, likes: { hollow: [-0.3, -0.75], shade: [0.2, 0.08] },
@@ -78,7 +78,7 @@ export const DUNWICH: Planting = {
       id: 'edge', weight: 1.05, likes: { shade: [0.03, 0.1, 0.24, 0.38] },
       floor: [litter(0.4), fall(0.6)],
       drifts: [open(0.12), bracken(0.26), open(0.08), barrow(0.2), open(0.1), { form: 'sumac', share: 0.24, tall: [1.5, 2.6], thick: 0.26 }],
-      tall: { share: 0.3, gathers: 22, of: [SUMACS] },
+      tall: { share: 0.3, gathered: 22, of: [SUMACS] },
     },
     { // "stretches of marshland that one instinctively dislikes"
       id: 'marsh', weight: 1.35, likes: { high: [7, 6.1], slope: [0.3, 0.16] },
