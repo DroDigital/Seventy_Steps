@@ -1236,7 +1236,7 @@ index 76c5bf5e4..079195b68 100644
        { from: 2, to: 40, does: second.leansOut({ hold: 0.2 }, 0.6) }, // (once more on its own, and then it has the beat)
        { from: 104, to: 143, does: heaved(14, 0, 0, { hold: 0.15 }) }, // the first note that is one note: all of the heap goes down with it
 diff --git a/src/data/motion/bosses/dr_munoz.ts b/src/data/motion/bosses/dr_munoz.ts
-index 480b4e81a..1917d0d86 100644
+index 480b4e81a..da6a7ca06 100644
 --- a/src/data/motion/bosses/dr_munoz.ts
 +++ b/src/data/motion/bosses/dr_munoz.ts
 @@ -45,9 +45,9 @@ export const MOTION: Motion = {
@@ -1279,9 +1279,9 @@ index 480b4e81a..1917d0d86 100644
          ],
        },
 +      { // the arm he would have held himself up by is not there: he goes down over that shoulder, his head after it, and his hips last
-+        from: 31, to: 62,
++        from: 31, to: 74,
 +        does: [
-+          { bones: TRUNK, turn: [6, 5, 9], side: 'own', hold: 0.25 },
++          { bones: TRUNK, turn: [0, 0, 8], side: 'own', hold: 0.25 },
 +          { bones: ARML, turn: [18, 0, 20], side: 'own', to: 0.8, hold: 0.3 },
 +          { bones: HEAD, turn: [13, 0, 11], side: 'own', from: 0.08, hold: 0.3 },
 +          { bones: HIPS, turn: [-9, 0, 5], side: 'own', from: 0, to: 0.9, hold: 0.3 },
@@ -3249,7 +3249,7 @@ index 44985808f..036885bcc 100644
          ...trunk([8, -40, -10], { from: 0.1, hold: 0.3 }),
        ] },
 diff --git a/src/data/motion/bosses/rhan_tegoth.ts b/src/data/motion/bosses/rhan_tegoth.ts
-index 6e7f2a897..022f7ee5e 100644
+index 6e7f2a897..28edc0c27 100644
 --- a/src/data/motion/bosses/rhan_tegoth.ts
 +++ b/src/data/motion/bosses/rhan_tegoth.ts
 @@ -48,16 +48,22 @@ export const MOTION: Motion = {
@@ -3263,9 +3263,9 @@ index 6e7f2a897..022f7ee5e 100644
 -    rhan_proboscis: [ // (it is drawn in with the head laid over, as a heron's; and what it has had is swallowed, a lump at a time)
 -      { from: 3, to: 36, does: [{ bones: /^head$/, turn: [-9, 12, 17], hold: 0.45, side: 'own' }, { bones: /^root$/, turn: [-4, 0, -4], move: [0, 0.008, -0.02], hold: 0.45, side: 'own' }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.07, 0.07, 0.07], hold: 0.45 }, { bones: /^gill\d[LR]$/, turn: [0, 24, 0], side: 'pair', hold: 0.45 }] },
 +    rhan_proboscis: [ // (the globe of it is hauled back on its ropes and up, the head thrown back and the snout on end over it, as an elephant's; and what it has had is swallowed, a lump at a time)
-+      { from: 3, to: 36, does: [{ bones: /^head$/, turn: [-24, 9, 12], hold: 0.45, side: 'own' }, { bones: /^prob[0-4]$/, turn: [-16, 0, 0], from: 0.06, hold: 0.42, late: 0.02, side: 'own' }, { bones: /^breast$/, turn: [-6, 0, 0], hold: 0.45, side: 'own' }, { bones: /^root$/, turn: [-9, 0, -5], move: [0, 0, -0.06], hold: 0.45, side: 'own' }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.07, 0.07, 0.07], hold: 0.45 }, { bones: /^gill\d[LR]$/, turn: [0, 24, 0], side: 'pair', hold: 0.45 }] },
++      { from: 3, to: 36, does: [{ bones: /^head$/, turn: [-24, 9, 12], hold: 0.45, side: 'own' }, { bones: /^prob[0-4]$/, turn: [-16, 0, 0], from: 0.06, hold: 0.42, late: 0.02, side: 'own' }, { bones: /^breast$/, turn: [-6, 0, 0], hold: 0.45, side: 'own' }, { bones: /^root$/, turn: [-9, 0, -5], move: [0, 0.035, -0.06], hold: 0.45, side: 'own' }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.07, 0.07, 0.07], hold: 0.45 }, { bones: /^gill\d[LR]$/, turn: [0, 24, 0], side: 'pair', hold: 0.45 }] },
        { from: 55, to: 90, does: [...swallows(3), { bones: /^head$/, turn: [-7, 0, 5], beats: 1.5, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 11, 0], side: 'pair', beats: 3 }] },
-+      { from: 26, to: 86, loose: true, does: [{ bones: /^hide\d$/, turn: [-34, 0, 0], side: 'own', hold: 0.6 }, { bones: /^m[LR][0-2]$/, turn: [-5, 0, 0], side: 'pair', hold: 0.6 }] }, // (and what it has in its middle claws is held up to it)
++      { from: 26, to: 86, loose: true, does: [{ bones: /^hide\d$/, turn: [-34, 0, 0], side: 'own', hold: 0.6 }] }, // (and what it has in its middle claws is held up to it)
 +    ],
 +    rhan_suckers: [ // (what it has it holds against all its little mouths, and the globe of it is worked down and forward over that, this way and that way)
 +      { from: 50, to: 89, does: [{ bones: /^root$/, turn: [5, 0, 0], move: [0, -0.02, 0.05], hold: 0.35, side: 'own' }, { bones: /^root$/, turn: [0, 7, 6], move: [0.02, 0, 0], beats: 1.5, from: 0.1, side: 'own' }, { bones: /^head$/, turn: [9, 0, -8], beats: 1.5, from: 0.15, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 15, 0], side: 'pair', beats: 3 }] },
@@ -3404,7 +3404,7 @@ index 46f010037..cc2dc5bb9 100644
      { every: [1.8, 4.5], over: 1.1, does: [{ bones: /^eye(0|2|5|7|9|11)$/, turn: [10, 40, 0], hold: 0.55 }, { bones: /^eye(1|3|4|6|8|10)$/, turn: [-14, -34, 0], hold: 0.5, from: 0.1 }] },
      { every: [4, 9], over: 3.6, does: [shaped({ pustules: 0.35 }, { hold: 0.2 })] }, // (it comes up in boils, and they sink in again: no more than as it runs, for full they are a blow of its)
 diff --git a/src/data/motion/bosses/shoggoth_boss.ts b/src/data/motion/bosses/shoggoth_boss.ts
-index 787f8b30d..6f8c32ac7 100644
+index 787f8b30d..10c17ce64 100644
 --- a/src/data/motion/bosses/shoggoth_boss.ts
 +++ b/src/data/motion/bosses/shoggoth_boss.ts
 @@ -19,13 +19,16 @@ const heaved = (x: number, y: number, z: number, more: Partial<MotionStroke> = {
@@ -3450,7 +3450,7 @@ index 787f8b30d..6f8c32ac7 100644
        { from: 256, to: 324, does: [...heaved(0, 12, 16, { side: 'own', beats: 2 }), { bones: /^flank[LR]$/, turn: [0, 12, 14], side: 'pair', beats: 4 }] }, // (its cry, as in the fight)
      ],
      death: [
-+      { from: 0, to: 26, does: [shaped({ maw: 0.9, mouths: 0.8 }, { hold: 0.35 }), ...heaved(-9, 0, 0, { side: 'own', hold: 0.2 }), { bones: /^eye\d+$/, turn: [0, 0, 0], size: [0.35, 0.35, 0.35], side: 'own', hold: 0.3 }] }, // (every mouth it has is open, and every eye, as the blow goes home)
++      { from: 0, to: 26, does: [shaped({ maw: 0.6, mouths: 0.8 }, { hold: 0.35 }), { bones: /^mawThroat$/, turn: [0, 0, 0], size: [-0.6, -0.6, -0.6], side: 'own', hold: 0.5 }, ...heaved(-9, 0, 0, { side: 'own', hold: 0.2 }), { bones: /^eye\d+$/, turn: [0, 0, 0], size: [0.35, 0.35, 0.35], side: 'own', hold: 0.3 }] }, // (every mouth it has is open, and every eye, as the blow goes home)
        { from: 2, to: 40, does: heaved(0, 12, 16, { side: 'own', beats: 1 }) },
        { from: 50, to: 79, does: [{ bones: /^flank(L|R|FL|FR)$/, turn: [0, 0, 7], side: 'pair', beats: 2 }] }, // (what is left of it quakes, and lies)
      ],
