@@ -12,3 +12,6 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - martins_beach mended: solid.ts fightDistance fades with the gap from the skin (SOLID.leans 1.5), tactics.ts draws back by the true middle distance. strike.ts/stcmp.py (40 s standing, st0 before, st2 after): hits 1659 v 1640; fewer: ephraim_waite 15>8, whisperer#eldritch 9>1, azathoth 6>1, shub 9>5.
 - v1.txt: stoneGaze, foesStrike, bossSolidPose, colossusStance all pass (276) after item 1's mends.
 - item 3 written: stance.ts strikeAt(…, who, asks) keeps turned per body+player; solid.ts isAfter(): stopped only for whom it is after. To verify: truth_code/coop.ts, fair_play/coop.ts; tests to add.
+- bossSolid "no way into it" had failed for 3 (hastur, ghat) since inward was allowed in a nook: now press() refuses inward unless a wall/floor edge shuts him in (`walledIn`, SOLID.asks 12). 54 pass.
+- coop cure measured (mend/coop1.jsonl): rhan blows on host 15>0>12, yig 13>0>12, hound 12>0>13, dunwich 13>9>13, went .1>20 m.
+- item 4: pacesFor 60; corner2: ghat w300 r28 s209 > w212 r28 s148 (bot walks along the edge, not held; before 50/25/76 clip-through); dunwich roll 257 = the bot keeps pressing a wall with 6 free ways open: no fault. rhan sprint 300/225: tracing ROW=2

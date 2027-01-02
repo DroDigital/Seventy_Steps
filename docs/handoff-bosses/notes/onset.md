@@ -18,3 +18,4 @@
 - v2 run: 621 passed. Committed hips later/outsider coat. Bone probe of 789 parts: weak at f4: zann curtains/casement, hpe lamp/robe/pawR, other_gods footL, terrible handR, shub ropes/horns/roots, hutchinson cloak/foreR. Looking at each.
 - n12.json = full run after feet+staff+paw mends (committed). lamp of hpe is hidden (scale 0) in idle: not a fault. Looking at h1 film of weakest parts.
 - coats: blow on sheet over a leg strikes the leg (legUnder, JOLT.through), committed. Next: real bossOnset test, run suites v3, docs, cost, table, final films.
+- tests/bossOnset.test.ts done (115 pass; 57 of 115 fail on old tree). Full suites running: onset/h1.txt, h2.txt

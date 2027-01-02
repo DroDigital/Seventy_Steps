@@ -116,7 +116,7 @@ index 22d86e8e0..233f6dc45 100644
      "Roots burst about you, one under your feet. Roll off the marks as they burst.": "Des racines éclatent autour de vous, l'une sous vos pieds. Roulez hors des marques quand elles éclatent.",
      "Her musk rises in three banks. Walk out of them.": "Son musc monte en trois bancs. Sortez-en.",
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
-index af32905c8..b2603aead 100644
+index af32905c8..cb3133931 100644
 --- a/src/data/solidTuning.ts
 +++ b/src/data/solidTuning.ts
 @@ -15,6 +15,8 @@ export const SOLID = {
@@ -135,7 +135,7 @@ index af32905c8..b2603aead 100644
 +  waitsMarked: 4, // ...or so few in which any of it slows him where the ground he stands on is marked for a blow, or burns: then thin limbs let him by...
 +  leaves: 1.5, // ...as far as so many metres ahead of where he presses
 +  paces: 1.2, // metres about a place within which he may go to and fro...
-+  pacesFor: 110, // ...for so many frames before it is asked as well...
++  pacesFor: 60, // ...for so many frames before it is asked as well...
 +  asks: 12, // ...and, where the answer was no, so many before it is asked again
    maze: { cell: 0.3, most: 900, cone: 0.35 }, // ...by walking the free ground about him in steps of this many metres: where he comes to more places than this it is no pocket; and a way out is toward where he presses, within the cone of this cosine
    lets: 40, // frames for which, where there is none, the limbs that the way out leads through let him by (thin ones, or if there is no way through those, others; if that does not free him, whatever stands where he presses), and then till he is clear of them
