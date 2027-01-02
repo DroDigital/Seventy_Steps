@@ -75,7 +75,7 @@ vec3 wayMove(vec3 at, vec3 root, float sway, vec4 w, vec3 n) {
     off = n * w.z * ${f(breathed.swell)} * b;
     off.y += sway * ${f(breathed.tall)} * b;
   } else if (${is('counted')}) {
-    off.xz = sway * vec2(sin(uTime * ${f(counted.pace[0])} + own + up * ${f(counted.k[0])}), cos(uTime * ${f(counted.pace[1])} + own * 1.3 + up * ${f(counted.k[1])}));
+    off.xz = sway * vec2(sin(uTime * ${f(counted.pace[0])} + own + w.w * ${f(counted.k[0])}), cos(uTime * ${f(counted.pace[1])} + own * 1.3 + w.w * ${f(counted.k[1])})); // (by its place in the string and not by its height: a globe goes as one, and stays round)
     off.y = w.y * ${f(counted.bob)} * sin(uTime * 0.8 + w.w * 6.2832 + own);
   } else if (${is('danced')}) {
     vec2 from = root.xz - uWayAt.xy;

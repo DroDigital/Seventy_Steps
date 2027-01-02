@@ -193,7 +193,7 @@ function globe(b: Sprout, p: V3, r: number, rng: Rng, o: Look): void {
   const turn = rng();
   turned(b, SHEET, p, side(r, o.fine < 5 ? 2 : o.fine < 7 ? 3 : o.fine < 10 ? 5 : 6, o.sunk), o.fine, {
     cell: o.cell ?? 'skin', map: o.cell === 'lens' ? (u, t) => [0.5 + (Math.abs(((u * 2 + 0.5) % 2) - 1) - 0.5) * 0.98 * (1 - Math.abs(t * 2 - 1) ** 2) ** 0.5, 0.5 + (t - 0.5) * 0.98] : (u, t) => [(u + turn) % 1 || (u > 0 ? 1 : 0), t * 0.98],
-    light: (_, t) => (o.light ?? 1) * (0.66 + 0.5 * t), up: 0.2, flex: o.flex ?? 1, bough: [o.bob ?? 0, o.bob ?? 0], phase: Math.min(0.996, o.at ?? 0), heart: o.heart ?? 0,
+    light: (_, t) => (o.light ?? 1) * (0.66 + 0.5 * t), up: 0.2, flex: o.flex ?? 1, whole: p.y, bough: [o.bob ?? 0, o.bob ?? 0], phase: Math.min(0.996, o.at ?? 0), heart: o.heart ?? 0,
   });
 }
 /** And one from far off: a picture of it, upright. */

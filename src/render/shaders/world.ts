@@ -1213,7 +1213,7 @@ ${GLOBE_ORB}
   }
 #endif
 #ifdef PLANTED
-  col += tex * vTint * heartLight(vWorld);
+  col += heartOn(tex * vTint) * heartLight(vWorld);
 #elif defined(FOLIAGE)
   col += tex * vTint * uLeafGlow * (0.7 + 0.3 * sin(uTime * 0.6 + vWorld.x * 0.21 + vWorld.z * 0.17 + vWorld.y * 0.4)); // 2026-12-12: a realm's leaves lit of themselves, breathing slowly
 #endif

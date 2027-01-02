@@ -105,9 +105,9 @@ export const BEYOND: Planting = {
   ],
   glades: { // a ring of them about one: nobody has ever heard what it says
     every: 46, share: 0.55, tries: 3, radius: [4.2, 6.4], slope: 0.16, deep: 2,
-    floor: [nerves(0.5, 0.8), open(0.5)],
+    floor: [nerves(0.4, 0.6), open(0.6)],
     rings: [
-      { wide: 0.34, floor: [nerves(0.6, 0.9), open(0.4)] },
+      { wide: 0.34, floor: [nerves(0.5, 0.7), open(0.5)] },
       { wide: 0.4, floor: [open(0.55), scales(0.45)] },
       { wide: 0.26, floor: [lap(0.6), lobes(0.4)], stand: [g('child', 0.8, 1.15)(0.4, 0.42), open(0.14), cups(0.3, 0.7), open(0.16)] },
     ],

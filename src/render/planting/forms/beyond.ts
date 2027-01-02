@@ -113,7 +113,7 @@ function paint(b: Brush): void {
   const nerve = b.pen('nerve'); // threads, from foot to foot: each parts, and they grow together where they meet
   const thread = (x: number, y: number, a: number, long: number, half: number, deep: number): void => {
     const to = [x + Math.sin(a) * long, y + Math.cos(a) * long] as const;
-    nerve.stroke(bow([x, y], to, between(r, -0.2, 0.2)), tapered(half, half * 0.72), (_, s) => lit(mixed(mixed(SLATE, LEAD, 0.6), BONE, 0.35 + 0.4 * (1 - Math.abs(s))), (s > 0 ? 1.02 : 0.72)));
+    nerve.stroke(bow([x, y], to, between(r, -0.2, 0.2)), tapered(half, half * 0.72), (_, s) => lit(mixed(mixed(SLATE, LEAD, 0.6), BONE, 0.14 + 0.34 * (1 - Math.abs(s))), (s > 0 ? 0.84 : 0.58)));
     if (deep > 0) for (const s of [-1, 1]) thread(to[0], to[1], a + s * between(r, 0.35, 0.8), long * between(r, 0.62, 0.85), half * 0.72, deep - 1);
     else nerve.disc(to, half * 1.9, (out) => lit(mixed(BONE, LEAD, out), 1));
   };
