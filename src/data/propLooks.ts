@@ -10,7 +10,7 @@ type Rgb = readonly [number, number, number];
 /** Forms and their weights: a prop's seed picks one. */
 export type Weights<F extends string> = Partial<Record<F, number>>;
 
-export type TreeForm = 'dead' | 'oak' | 'maple' | 'elm' | 'birch' | 'willow' | 'swamp' | 'blasted' | 'fungal' | 'sinew' | 'apple' | 'greatoak' | 'candelabra'; // (2026-12-12: the orchards' apple, the enchanted wood's great oak; 2027-01-01: K'n-yan's evergreen)
+export type TreeForm = 'dead' | 'oak' | 'maple' | 'elm' | 'birch' | 'willow' | 'swamp' | 'blasted' | 'fungal' | 'sinew' | 'apple' | 'greatoak' | 'candelabra' | 'desertoak'; // (2026-12-12: the orchards' apple, the enchanted wood's great oak; 2027-01-01: K'n-yan's evergreen; 2027-01-02: the desert's oak)
 export type PineForm = 'fir' | 'spruce' | 'windswept' | 'snag' | 'hemlock' | 'cypress';
 export type RockForm = 'boulder' | 'split' | 'cluster' | 'strata' | 'shard' | 'columns' | 'crystal' | 'porous' | 'hoodoo' | 'stalagmite' | 'orb';
 export type BushForm = 'round' | 'juniper' | 'thorn' | 'bracken' | 'fungus' | 'crystal' | 'tube' | 'scrub' | 'tendril';
