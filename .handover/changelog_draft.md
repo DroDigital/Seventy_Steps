@@ -7,3 +7,4 @@
 - **No more white specks and torn shadows.** A white triangle stood in Rhan-Tegoth's third eye and white specks on Tsathoggua's flanks; the shadows of Cthulhu, Yig and the Elder Thing tore as they moved. All of it is gone.
 - **The eldritch ghoul glows from within.** Its green light seeps out of the cracks of its hide, where it had lain on it in straight strips.
 - **The menu answers at once on slow machines.** On some Macs the title could stand for minutes without taking a key while the world was made ready behind it.
+- **The tall man of the endings wears a clean coat.** He stood there spattered with black drops, as if he had been struck; they were a fault, and are gone.
