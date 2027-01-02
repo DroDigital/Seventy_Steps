@@ -2,8 +2,11 @@
 
 import { describe, expect, it } from 'vitest';
 import { AFFLICTION_IDS, ON_HIM } from '../src/data/afflictions';
-import { AIL_BEATS, AIL_ENDS, AIL_MIX, AIL_TAKES, BITES, HOLD_CLOSES, HOLD_ENDS, WRENCH } from '../src/data/ailSounds';
+import { AIL_BEATS, AIL_ENDS, AIL_MIX, AIL_TAKES, BITES, GRIPS, HOLD_CLOSES, HOLD_ENDS, WRENCH } from '../src/data/ailSounds';
+import { EFFECT_SETS } from '../src/data/effectSets';
+import { recordedAs } from '../src/data/effectTag';
 import { HOLD_STYLES } from '../src/data/holdStyles';
+import '../src/data/recordedAs';
 import { SAMPLE_SETS } from '../src/data/samples';
 import type { Layer, Sound } from '../src/data/sounds';
 import { render } from './soundRender';
@@ -32,7 +35,13 @@ describe('the afflictions heard', () => {
   });
 
   it('a hold closes with recordings that are there, for every kind, is wrenched at, and is come out of', () => {
-    for (const style of HOLD_STYLES) for (const [set] of HOLD_CLOSES[style]) expect(SAMPLE_SETS[set], `${style}: ${set}`).toBeDefined();
+    expect(SAMPLE_SETS.coatStrain).toBeDefined();
+    for (const style of HOLD_STYLES) {
+      const { grip, gain } = HOLD_CLOSES[style];
+      const recording = recordedAs(GRIPS[grip]);
+      expect(recording && EFFECT_SETS[recording.id], `${style}: ${grip}`).toBeDefined();
+      level(`${style} closes`, GRIPS[grip], gain, [-34, -19]);
+    }
     level('a wrench', WRENCH, AIL_MIX.wrench, [-36, -22]);
     for (const [how, s] of Object.entries(HOLD_ENDS)) level(how, s, AIL_MIX.out, [-38, -22]);
   });
