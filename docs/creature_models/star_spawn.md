@@ -300,10 +300,10 @@ Heard: the suck of a soft body peeling off the ground, its sigh, a limb heard co
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`star_spawn`, `star_spawn_arm_768` (768 px); 2048 px a side where
-nothing else is said), on one sheet of 2816 × 3936: 263 texels to the metre where the baked page had 30. The pieces laid on it many times, and the triangles
+nothing else is said), on one sheet of 2816 × 4008: 263 texels to the metre where the baked page had 30. The pieces laid on it many times, and the triangles
 that no cut could put right, 53 % of its surface, wear a picture sampled anew from the originals' own colours (`star_spawn_laid.jpg`). Cut along the pictures'
-islands, its three levels have 9,896 / 4,394 / 2,174 triangles (they had 6,280 / 2,800 / 1,400); shape, bones, clips and hurt shapes are as they were. The
-file is 1,886 kB (was 1,080). What no generator made of it, 10 % of its surface, is painted by its painter, at the new grain and in the colours of what it
+islands, its three levels have 10,010 / 4,394 / 2,174 triangles (they had 6,280 / 2,800 / 1,400); shape, bones, clips and hurt shapes are as they were. The
+file is 1,891 kB (was 1,080). What no generator made of it, 10 % of its surface, is painted by its painter, at the new grain and in the colours of what it
 joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/star_spawn.py`): “the green, sticky spawn
 of the stars” (The Call of Cthulhu), of whose kin it is: every fold as wet as it came, the stripe down its crown cream. The hide beside the stripe and the
 mantle behind came nearly white, and by any light were a stone's: they are held back a little, their gleams are not. The same green to its roots: its back

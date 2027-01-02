@@ -288,12 +288,14 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
-It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`charles_le_sorcier`, 2048 px a side), on one sheet of 2048 × 2080:
-849 texels to the metre where the baked page had 303. The few triangles that no cut could put right, 0.4 % of its surface, wear a picture sampled anew from
-the original's own colours (`charles_le_sorcier_laid.jpg`). Cut along the picture's islands, its three levels have 22,690 / 9,566 / 4,478 triangles (they had
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`charles_le_sorcier`, 2048 px a side), on one sheet of 2048 × 2096:
+848 texels to the metre where the baked page had 303. The few triangles that no cut could put right, 0.5 % of its surface, wear a picture sampled anew from
+the original's own colours (`charles_le_sorcier_laid.jpg`). Cut along the picture's islands, its three levels have 22,684 / 9,558 / 4,478 triangles (they had
 14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,997 kB (was 2,251). Put right on the generator's own picture, at
 its full size and no further than this (`tools/creatures/mends/charles_le_sorcier.py`): “his hands, long, claw-like, and gnarled, were of such a deathly,
-marble-like whiteness as I have never elsewhere seen in man” (The Alchemist): the hollows of them came as brown as tanned leather.
+marble-like whiteness as I have never elsewhere seen in man” (The Alchemist): the hollows of them came as brown as tanned leather. “long mediaeval tunic of
+dark colour”, “the voluminous folds of his peculiar garment”: it came so dark that behind him no fold was left of it by night. It is as dark a stuff still,
+and its folds are seen.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

@@ -171,9 +171,9 @@ three levels have 37,674 / 19,011 / 8,752 triangles (they had 19,000 / 8,999 / 3
 kB (was 2,386). Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/yeb.py`): “Keep the opening
 visible between the two casting limbs”, "preserving a thin warm edge where each plate opens onto the red interior": in the dark the generator's cleft was one
 black line more on a black thing. Its wet flesh goes from the red of old blood to that of an ember, twice as light, with every vein, tooth and gleam it has;
-and the inner edge of either plate has caught the glow. It came as a piece of its own, olive and gold under its plates, on a body that is blue-black all over:
-that underside is turned to the pod's own colour, its light and its gleams left as they are. Its hooks are "horn", so that "the tip of each working limb" is
-"readable against the floor".
+and the inner edge of either plate has caught the glow. It came as a piece of its own, a brown black with olive and gold under its plates, on a body that is
+blue-black all over: it is turned to the pod's own colour, and let up by a fifth, for a limb that strikes is to be seen; its gleams are left as they are. Its
+hooks are "horn", so that "the tip of each working limb" is "readable against the floor".
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

@@ -28,6 +28,7 @@ function waiting() {
       if (readdirSync(`/proc/${pid}/task/${pid}`).includes('children') && readFileSync(`/proc/${pid}/task/${pid}/children`, 'utf8').trim().split(' ').some((c) => c && readFileSync(`/proc/${c}/cmdline`, 'utf8').startsWith('timeout'))) continue; // (at work)
       if (existsSync(`${JOBS}/${pid}.taken`)) continue;
       const env = Object.fromEntries(readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0').map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+      if (env.FAR || process.env.FAR) continue; // (from farther off: its own browser's)
       const [out, port, lights, where, views, ...ids] = a.slice(k + 1);
       all.push({ pid, out, port, lights, where, views, ids, models: env.MODELS, scale: Number(env.SCALE ?? '1.6') });
     } catch { /* (gone meanwhile) */ }

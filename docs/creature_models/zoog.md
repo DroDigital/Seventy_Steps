@@ -116,14 +116,13 @@ back leans to violet, and the throat is paler and less orange. Painted still: th
 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
-It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`zoog`, 2048 px a side), on one sheet of 2048 × 2128: 2153 texels to
-the metre where the baked page had 265. The few triangles that no cut could put right, 3 % of its surface, wear a picture sampled anew from the original's own
-colours (`zoog_laid.jpg`). Cut along the picture's islands, its three levels have 10,274 / 3,066 / 1,356 triangles (they had 5,000 / 2,500 / 1,150); shape,
-bones, clips and hurt shapes are as they were. The file is 748 kB (was 397). What no generator made of it, 2 % of its surface, is painted by its painter, at
-the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
-(`tools/creatures/mends/zoog.py`): “one sees their weird eyes long before one can discern their small, slippery brown outlines” (The Dream-Quest of Unknown
-Kadath). Its back, its flanks and its crown came a mauve grey with a white light over the brow, and were found before the eyes: they are brown, that light is
-a lesser one, and the amber of the eyes is a clear one. Its wet limbs, its throat and all its warts are as they came.
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`zoog`, 2048 px a side), on one sheet of 2048 × 2176: 2155 texels to
+the metre where the baked page had 265. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the original's own
+colours (`zoog_laid.jpg`). Cut along the picture's islands, its three levels have 10,432 / 3,054 / 1,354 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 746 kB (was 397). Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/zoog.py`): “one sees their weird eyes long before one can discern their small, slippery brown outlines” (The Dream-Quest of
+Unknown Kadath). Its back, its flanks and its crown came a mauve grey with a white light over the brow, and were found before the eyes: they are brown, that
+light is a lesser one, and the amber of the eyes is a clear one. Its wet limbs, its throat and all its warts are as they came.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

@@ -30,13 +30,14 @@ def _charles(p):
 
 
 def _robe(p, bare):
-    """The cloth of him, not his hair, his beard or his cap, which are black: a third lighter, and the more so along its folds."""
+    """The cloth of him, not his hair, his beard or his cap, which are black: a third lighter where it is darkest, its back above all, whose folds were lost in
+    the night, and hardly on his sleeves, where the generator had lit it."""
     q = p.at[0]
     x, y, z = np.abs(q[..., 0]), q[..., 1], q[..., 2]
     beard = ramp(0.085, 0.070, x) * ramp(0.44, 0.47, y) * ramp(0.02, 0.04, z) * ramp(0.016, 0.009, p.strength)
     hair = ramp(0.80, 0.82, y) * ramp(0.010, 0.006, p.strength)
     cloth = bare * ramp(0.865, 0.850, y) * (1.0 - np.maximum(beard, hair)) * ramp(0.50, 0.40, p.L)
-    p.light(1.24 + 0.26 * ramp(0.17, 0.27, p.L), cloth)
+    p.light(1.38 - 0.34 * ramp(0.23, 0.32, p.L), cloth)
 
 
 def _eyes(p):
