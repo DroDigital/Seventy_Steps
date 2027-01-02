@@ -5277,6 +5277,18 @@ index 5a7cc1e97..89b2b0b58 100644
    least: 0.1, // seconds the quickest of them takes
    high: 1.5, // how much higher they go than in its creeping: nothing of it is to skim the floor
  } as const;
+diff --git a/src/data/motion/strewnTuning.ts b/src/data/motion/strewnTuning.ts
+index 3e6593725..d1eccaad2 100644
+--- a/src/data/motion/strewnTuning.ts
++++ b/src/data/motion/strewnTuning.ts
+@@ -25,6 +25,7 @@ export const STREWN = {
+   skids: 0.55, // how much of the way it still went as it came down it has left a frame later
+   clears: 0.32, // how high it is carried over the ground, of what it still has to go along it...
+   skims: 0.12, // ...or of what it goes in so many seconds at the pace it has, if that is more: what goes quickly does not sweep the ground
++  stiff: { much: 0.5, passes: 4, from: 0.06, takes: 0.15 } as const, // flesh is stiff: how much of the way to what its neighbours are off their clip's place by a joint off the ground is brought, how many times over; from how quick a going on (heights a second) it is all of that, and in how long
+   wrings: 0.2, // seconds in which it is turned about its own length as its clip has it
+   settles: 0.05, // and in which one that came down is quite down
+   sways: 720 * DEG, // how fast a link whose clip has it under the ground may be turned round over that, a second
 diff --git a/src/data/motion/strokes.ts b/src/data/motion/strokes.ts
 new file mode 100644
 index 000000000..84abc14c4
@@ -6991,38 +7003,25 @@ index 7f1a0c449..9dd5fd576 100644
    });
  }
 diff --git a/src/render/models/life/strewn.ts b/src/render/models/life/strewn.ts
-index 712cdd08c..9370128dc 100644
+index 712cdd08c..3fe098a1a 100644
 --- a/src/render/models/life/strewn.ts
 +++ b/src/render/models/life/strewn.ts
-@@ -276,6 +276,11 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+@@ -371,6 +371,15 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+             X[o + 2] -= side * arm.way[0];
+           } else X[o + 1] += one.step.up * Math.sin(Math.PI * u) * smooth(3 * s) * (0.35 + 0.65 * s);
          }
-         asked(one, pose, clip, live ? (STREWN.sways * Math.max(dt, 1e-3)) / root : Infinity);
-         const whole = reach[n];
-+        const togetherOf = (a: Arm, m: number): [number, number] => {
-+          let [w, st, c] = [0, 0, 0];
-+          for (let j = 1; j <= m; j++) { if (!clock) break; comesDown(clock, a.from + j, beat, back, comes); if (!Number.isFinite(comes[0])) continue; w += comes[0]; st += Number.isFinite(comes[1]) ? comes[1] : 0; c++; }
-+          return c ? [(w / c) * measure, loop && !act ? (st / c) * measure : STREWN.stands * root] : [Infinity, STREWN.stands * root];
-+        };
-         // where all of it was, now that the body has gone on and come round
-         if (live) for (let j = 0; j <= n; j++) {
-           const o = j * 3;
-@@ -326,6 +331,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
-         while (last > 0 && !down[last]) last--;
-         // where all of it is to be: what lies, where it lies; between two that lie, and out from the last, as its clip has it off those; and one that nothing holds, where it will be laid
-         const [hx, hy, hz] = [X[0] - T[0], X[1] - T[1], X[2] - T[2]];
-+        const [whenAll, staysAll] = togetherOf(arm, n);
-         for (let j = 1; j <= n; j++) {
-           const o = j * 3;
-           lands[j] = Infinity;
-@@ -343,7 +349,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
-             if (Number.isFinite(comes[1]) && loop && !act) stays = comes[1] * measure;
-           }
-           if (!count) {
--            leads(one, j, left, ahead, spin, lands[j], stays);
-+            leads(one, j, left, ahead, spin, one.step ? lands[j] : whenAll, one.step ? stays : staysAll);
-             const w = smooth(reach[j] / (STREWN.middle * whole));
-             const low = (1 - smooth(Math.max(0, high[j]) / (STREWN.high * whole))) * calm * w; // (what its clip has high up is not on its way to the ground yet)
-             X[o] = T[o] + hx * (1 - w) + V[0] * low;
++        // (flesh is stiff)
++        for (let pass = 0; pass < 8; pass++) for (let j = 1; j <= n; j++) {
++          if (down[j]) continue;
++          const o = j * 3;
++          for (let c = 0; c < 3; c += 2) {
++            const off = j < n ? 0.5 * (X[o - 3 + c] - T[o - 3 + c] + X[o + 3 + c] - T[o + 3 + c]) : X[o - 3 + c] - T[o - 3 + c];
++            X[o + c] += (T[o + c] + off - X[o + c]) * 0.5 * calm;
++          }
++        }
+         // all of that to its own length, what is too long by for the way to it thrown up in an arch
+         for (let a = 0, b = 1; b <= last; b++) if (down[b]) {
+           arch(arm, X, a, b, apart(T, a, T, b));
 diff --git a/src/render/models/life/throw.ts b/src/render/models/life/throw.ts
 index 74335ab9f..a1f4df423 100644
 --- a/src/render/models/life/throw.ts
@@ -7793,6 +7792,32 @@ index 000000000..99ec4be7d
 +      expect(most / l.model.height, `${id}: a knee, four pictures on`).toBeGreaterThan(0.01);
 +    }
 +  });
++});
+diff --git a/tests/zzTip.test.ts b/tests/zzTip.test.ts
+new file mode 100644
+index 000000000..e5b7011d5
+--- /dev/null
++++ b/tests/zzTip.test.ts
+@@ -0,0 +1,20 @@
++import { it } from 'vitest';
++import { writeFileSync } from 'node:fs';
++import { living, sharpest } from '/home/user/ss_e2/tests/lifeRig';
++import { deeds } from '/home/user/ss_e2/tests/lifeDeeds';
++import { armsOf } from '/home/user/ss_e2/src/render/models/life/strewnArm';
++it('x', () => {
++  const l = living('ghatanothoa');
++  const arms = armsOf(l.model, l.motion.strewn!);
++  const links = arms.flatMap((a) => a.bones);
++  const out: string[] = [];
++  for (const [name, ticks] of deeds(l, 'ghatanothoa')) {
++    const { much, bone, at } = sharpest(l, ticks, links);
++    if (much < 50) continue;
++    out.push(`${name} ${bone}@${at} ${much.toFixed(0)}`);
++    if (out.length > 1) continue;
++    const arm = arms.find((a) => a.bones.some((b) => l.model.bones[b]!.name === bone))!;
++    for (let k = Math.max(0, at - 4); k < at + 3; k++) out.push(`  ${k} ` + arm.bones.map((b) => [0, 1, 2].map((c) => (100 * ticks[k]!.p[b * 3 + c]! / l.model.height).toFixed(1)).join(',')).join(' ') );
++  }
++  writeFileSync('/tmp/claude-0/s/943920240105/scratchpad/end/tip.txt', out.join('\n'));
 +});
 diff --git a/tools/motion/play.mjs b/tools/motion/play.mjs
 index 201a9a325..07547dfca 100644
