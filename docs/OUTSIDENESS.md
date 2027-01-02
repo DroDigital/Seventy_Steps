@@ -813,7 +813,7 @@ other players; Chinese and Russian.
 | `systems/answers.ts` | `openAsks`, `answer` |
 | `systems/steps.ts` | which step is due, and taking it: key, event and save first, the scene after |
 | `data/claimSong.ts`, `data/claimSound.ts`, `render/audio/claimVoice.ts` | the words, the tune and its times, by which both the picture and the sound are made; the parts of the recording and how loud each is; what plays them by the scene's clock |
-| `systems/claim.ts`, `data/claimScene.ts`, `render/claimBody.ts`, `render/claimSky.ts` | the sky: when; the scene second by second; the thing itself, some two thousand lines posed each frame; and how it is laid between the stars and the clouds, for the dome, the water and the hall's mirrors alike |
+| `systems/claim.ts`, `data/claimScene.ts`, `data/claimCourse.ts`, `data/claimNights.ts`, `render/claimBody.ts`, `render/claimSky.ts`, `render/claimLook.ts` | the sky: when; its beats; the scene second by second; what stays of it in later nights; the thing itself, some two thousand lines posed each frame; how it is laid between the stars and the clouds, for the dome, the water and the hall's mirrors alike; and how the land, its mist and its shadows answer it |
 | `systems/tallMan.ts` | he comes, stands, speaks, goes; Meadow Hill, the corner, the Court |
 | `systems/influence.ts`, `data/whispers.ts`, `data/wrongs.ts` | the voice; what is a little wrong; `asSeen` |
 | `systems/bargains.ts`, `data/bargains.ts` | the white stones |

@@ -19,7 +19,7 @@ import type { Game } from '../src/systems/components';
 import { endGame } from '../src/systems/endings';
 import { createWorldGame } from '../src/systems/game';
 import { foundIn, landOpen, offered, type Offer } from '../src/systems/offers';
-import { claim, claimed, deed, freeHand, heraldOpen, isDone, namesRead, openHand, outsideness, outsideStage, standBy, takeStep, turn, undoStep } from '../src/systems/outsideness';
+import { claim, claimed, deed, freeHand, heraldOpen, isDone, namesRead, openHand, outsideness, outsideStage, pageLines, standBy, takeStep, turn, undoStep } from '../src/systems/outsideness';
 import { setStage } from '../src/systems/outsideLever';
 import { standing, voices } from '../src/systems/roads';
 import { parseSave, snapshot } from '../src/systems/save';
@@ -334,14 +334,16 @@ describe('what can be done now', () => {
     expect(kinds(g, 'step')).toEqual([]);
   });
 
-  it('weighs what it offers as the book will: the sum of it is what is gained by doing it', () => {
+  it('weighs what it offers as the book will: what it says is what the new line weighs, and the page is heavier by that until it is full', () => { // (2027-01-02: a page holds sixty, and then the oldest lines give up what the newest brings)
+    const steps = (g: Game): number => pageLines(g).reduce((all, l) => all + (l.step && !l.struck ? l.weight : 0), 0);
     const g = begun();
     fell(g, ...HORRORS.map((s) => s.id.slice(5)).filter((id) => id !== 'azathoth'));
     for (const o of offered(g)) {
       const had = outsideness(g);
       if (o.kind === 'step') expect(takeStep(g, o.n!)).toBe(true);
       else expect(deed(g, o.id), o.id).toBe(true);
-      expect(outsideness(g) - had, o.id).toBe(o.weight);
+      expect(pageLines(g).at(-1), o.id).toMatchObject({ weight: o.weight, left: o.weight });
+      expect(outsideness(g), o.id).toBe(Math.min(had + o.weight, OUTSIDE.page + steps(g)));
     }
   });
 });
@@ -371,9 +373,8 @@ function walk(g: Game, wants: (o: Offer) => boolean = () => true, horrors = HORR
   while (!heraldOpen(g)) {
     const next = offered(g).find(wants);
     if (next) {
-      const had = outsideness(g);
       take(g, next);
-      expect(outsideness(g), `${next.id} counts`).toBeGreaterThan(had);
+      expect(pageLines(g).at(-1)!.left, `${next.id} counts`).toBeGreaterThan(0); // (on a full page an older line gives up as much: 2027-01-02)
       took.push(next.id);
     } else if (still.length) fell(g, still.shift()!);
     else break;

@@ -1371,7 +1371,7 @@ v2.5, of the five cards of the opening (`public/voice`), of the game's own heart
 
 | File | Made with | What it is | Date |
 | --- | --- | --- | --- |
-| `claim/stars.mp3` | ElevenLabs on the author's own account, put together by a program | The scene in the night sky, seconds 6.5 to 19.5: the stars, seventy single voices, and the first note | 2027-01-02 |
+| `claim/stars.mp3` | ElevenLabs on the author's own account, put together by a program | The scene in the night sky, seconds 6.5 to 19.5: the stars, eighty single voices, and the first note | 2027-01-02 |
 | `claim/far.mp3` | ElevenLabs on the author's own account, put together by a program | The scene, 18 to 35.5: the first two lines of the rhyme from *Polaris*, far off | 2027-01-02 |
 | `claim/nearer.mp3` | ElevenLabs on the author's own account, put together by a program | The scene, 34 to 43.5: the third line, and the fourth begins | 2027-01-02 |
 | `claim/stirs.mp3` | ElevenLabs on the author's own account, put together by a program | The scene, 42 to 50.35: it turns over, and mutters: the five cards of the opening, four times slower | 2027-01-02 |

@@ -465,7 +465,7 @@ those of the people he meets, every pitch is an overtone of one tone of 36.7 Hz,
 
 | Seconds | What is heard | Loudness (LUFS, over three seconds) |
 | --- | --- | --- |
-| 6.5 to 14 | about seventy single voices, one to a star, overtones 24 to 64, from far left to far right | -50 to -40 |
+| 6.5 to 14 | eighty single voices, one to a star, overtones 24 to 64, from far left to far right | -50 to -40 |
 | 14 | the first note: overtones 3, 4 and 6, hummed | -40 to -36 |
 | 18 to 33.9 | lines 1 and 2: 106 voices, an octave up first, then the written one too | -34 to -26 |
 | 34 to 48.6 | lines 3 and 4: 144 voices, the octave below as well; every note leaves something standing | -26 to -18 |
