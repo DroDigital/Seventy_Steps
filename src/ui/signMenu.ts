@@ -43,6 +43,7 @@ import { keyLayout } from '../core/bindings';
 import { bodyInspect, createInspector, gunInspect, mindInspect, tagInspect, weaponInspect, type InspectSpec } from './signInspector';
 import { loreSection } from './signLore';
 import { moveSection, movePage } from './signMove';
+import { roadRow } from './signRoadPage';
 import { relicSpec, relicsTab, slotPage } from './signRelics';
 import { mountSpec, mountsTab, refreshMountEntitlement } from './mounts';
 import { grouped, story, t } from '../core/i18n';
@@ -250,6 +251,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     if (tab === 0) {
       ownName(list);
       grow(list);
+      roadRow(list, g, (page) => screen.show(page), () => screen.show(main)); // what has come of it, on whichever road (docs/OUTSIDENESS.md 7.2, 8.2)
     }
     else if (tab === 1) arms(list);
     else if (tab === 2) relicsTab(list, g, (slot, on) => screen.show(slotPage(g, slot, () => (screen.pulse(), screen.show(main)), on)));

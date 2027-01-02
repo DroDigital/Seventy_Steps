@@ -9,9 +9,8 @@ import { claimHand, claimNow, claimSeen } from '../src/systems/claim';
 import { phaseOf } from '../src/systems/clock';
 import { isSheltered, type Game } from '../src/systems/components';
 import { createWorldGame, stepGame } from '../src/systems/game';
-import { toSave } from '../src/systems/save';
-import { spawnCreature } from '../src/systems/spawn';
-import { allSigns } from '../src/world/placements';
+import { spawnCreature } from '../src/systems/creatures';
+import { snapshot } from '../src/systems/save';
 import { claimPlace, opens } from '../src/world/claimPlace';
 import { worldLayout } from '../src/world/placements';
 import { goTo, record, run } from './worldHelpers';
@@ -93,7 +92,7 @@ describe('when the thing in the night sky comes', () => {
   it('nothing reaches him in it; what hunts about him stands, and turns to the southeast', () => {
     const g = outside();
     const { pos } = me(g);
-    const foe = spawnCreature(g.ecs, 'ghoul', { x: pos.x + 9, z: pos.z }, 0);
+    const foe = spawnCreature(g, 'ghoul', { x: pos.x + 9, z: pos.z, yaw: 0 })!;
     claimNow(g);
     const from = { ...g.ecs.c.transform.get(foe)!.pos };
     until(g, 'scene');
@@ -163,7 +162,7 @@ describe('when the thing in the night sky comes', () => {
     const g = outside();
     claimNow(g);
     run(g, 60);
-    expect(JSON.stringify(toSave(g))).not.toMatch(/claiming|"claim/);
+    expect(JSON.stringify(snapshot(g))).not.toMatch(/claiming|"claim/);
   });
 });
 
@@ -219,4 +218,3 @@ describe('what it leaves', () => {
     expect(g.overworld!.told.has(SEEN)).toBe(true);
   });
 });
-void allSigns;

@@ -10,6 +10,8 @@ import { REGIONS } from '../src/data/regions';
 import { STANDING, type Standing } from '../src/data/standing';
 import { WEAPON_IDS, WEAPONS } from '../src/data/weapons';
 import { comes, comesIf, companyHeard, companyMean, companySystem, grownTo, hangsOnHim, visitNow } from '../src/systems/company';
+import { againstSong, registerAgainst } from '../src/systems/againstSong';
+import { SECOND_LINE } from '../src/systems/claimSung';
 import { createGame, stepGame } from '../src/systems/game';
 import type { GameEvents } from '../src/systems/gameEvents';
 import { setStage } from '../src/systems/outsideLever';
@@ -251,5 +253,41 @@ describe('the rest of it', () => {
     } finally {
       hangsOnHim(() => []);
     }
+  });
+});
+
+describe('the noises against the song in the sky', () => {
+  /** A couplet begun for him, as claimSung.ts begins one, and how it ends. */
+  const sung = (at: Standing, what: 'seal' | 'step' = 'seal') => {
+    const s = scene(at);
+    registerAgainst(s.g); // (a world's own: game.ts)
+    const cut: (string | null)[] = [];
+    s.g.events.on('SungCut', ({ by }) => void cut.push(by));
+    s.g.overworld!.singing = { what, n: 1, t: 0, drowned: null };
+    s.g.events.emit('Sung', { what, n: 1, lines: [], seconds: 14 });
+    let when: number | null = null;
+    for (let i = 0; i < 15 * HZ && s.g.overworld!.singing; i++) {
+      const { singing } = s.g.overworld!;
+      singing!.t += 1 / HZ;
+      againstSong(s.g);
+      if (cut.length && when === null) when = singing!.t;
+    }
+    return { ...s, cut, when };
+  };
+
+  it('comes through the second line, by somebody who is nearer with each step', () => {
+    for (const [step, by] of [[2, ['kitten']], [3, ['prayer', 'kitten']], [4, ['hymn', 'kitten']], [5, ['hymn', 'kitten']]] as const) {
+      const { cut, when } = sung(step);
+      expect(cut, `step ${step}`).toHaveLength(1);
+      expect(by as readonly (string | null)[]).toContain(cut[0]);
+      expect(when!).toBeGreaterThan(SECOND_LINE[0]);
+      expect(when!).toBeLessThan(SECOND_LINE[1]);
+    }
+  });
+
+  it('is made by nobody for who is on no road, nor against a step of the other', () => {
+    expect(sung(0).cut).toEqual([]);
+    expect(sung(1).cut).toEqual([]);
+    expect(sung(4, 'step').cut).toEqual([]);
   });
 });
