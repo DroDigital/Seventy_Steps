@@ -86,7 +86,7 @@ export function khephnesCase(): ErrandForm {
   ];
   const hinge = [-1, 0, 1].map((s) => cyl(0.0026, 0.0026, 0.0052, scaleRgb(GREY, s ? 0.95 : 0.75), 12).rotateZ(Math.PI / 2).translate(s * 0.0056, top - 0.0175, -front - 0.003));
   const back = [-1, 1].map((s) => cyl(0.0024, 0.0024, 0.052, scaleRgb(GREY, 0.9), 12).rotateZ(Math.PI / 2).translate(s * 0.07, H / 2 - LID + 0.001, -front - 0.0014));
-  const wrote = account(W / 2 - 0.0195, 0.0445, 0.0228, BLACK, RED, (x, y) => on(x, y).add(V(0, 0, 0.0006)));
+  const wrote = account(W / 2 - 0.0195, 0.0462, 0.0188, BLACK, RED, (x, y) => on(x, y).add(V(0, 0, 0.0006)));
   return {
     parts: [{ ...p('metal', [body, cap, gap, face]), grain: 0 }, p('metal', [...design, ...heart, ...frame]), p('metal', [strap, hook, ...knob, ...hinge, ...back]), p('cloth', wrote.geo)],
     pose: { way: 'stand', spin: 'sway', from: 0.24, pitch: 0.07, fill: 0.95 }, size: 1.3, on: 'stone', lies: [-1.3, 0, 0.14], lift: 0.026,
