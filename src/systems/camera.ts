@@ -39,6 +39,8 @@ export interface CameraRig {
   prevShare?: { x: number; z: number };
   spread?: number; // ...and how much longer the boom runs to keep both in the picture
   prevSpread?: number;
+  drawn?: number; // metres the boom is longer on the open flights of the Stairs of Slumber (stairLens.ts)
+  prevDrawn?: number;
   still?: number; // frames since the hand last turned it (at the Alert's wheel it then swings round astern of her)
 }
 
