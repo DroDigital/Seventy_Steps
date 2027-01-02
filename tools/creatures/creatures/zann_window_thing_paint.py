@@ -22,7 +22,7 @@ from zkauba_paint import _soft, read
 
 WOOD, WORM, PALE, RUST = _hex(0x67645e), _hex(0x211f1c), _hex(0x8a857a), _hex(0x5a3a28)
 GLASS, SHARD = _hex(0x0c0e11), _hex(0x3a4147)
-CLOTH, FOLD, HEM = _hex(0x625b72), _hex(0x2c2836), _hex(0x847b91)
+CLOTH, FOLD, HEM = _hex(0x665f65), _hex(0x2e2a2f), _hex(0x8b818a)  # (a bluer violet comes out of the game's palette as neon)
 PAPER, FOXED, INK = _hex(0xa89c7c), _hex(0x7a6a4a), _hex(0x1d1a18)
 BOARD = _hex(0x4d463c)
 COAT, RUSTY, SHIRT, TROUSER, SHOE = _hex(0x2f2a28), _hex(0x55402f), _hex(0x7d7766), _hex(0x2b2927), _hex(0x181412)

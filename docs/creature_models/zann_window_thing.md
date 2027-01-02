@@ -93,8 +93,8 @@ if you look for them.
 ## Page and paint
 
 Every piece wears the picture it was generated with (the last section). The wood grey and wormed, its paint gone; the glass almost
-black; the curtains the sprite’s violet-grey, moth-eaten, torn at the foot; his coat a rusty black gone green and threadbare, his
-head and hands an old man’s flesh, palest on the bald crown and red about the eyes, which are blue and glassy. The viol’s red is the
+black; the curtains a faded violet-grey, moth-eaten, torn at the foot; his coat a rusty black gone green and threadbare, his
+head and hands a dead man’s tallow, red only about the eyes, which are blue and glassy, and down the folds of his face. The viol’s red is the
 warmest thing in the picture. The strings’ violet is the sprite’s, and lit only while something sounds.
 
 ## Reference synthesis (2026-12-23)

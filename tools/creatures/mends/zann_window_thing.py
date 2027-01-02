@@ -28,7 +28,7 @@ def _curtain(p):
 
 def _man(p):
     """“the ice-cold, stiffened, unbreathing face whose glassy eyes bulged uselessly into the void”: the generator gave a dead man a living one's pink face and
-    hands. His skin is tallow, and only about his eyes, in his ears and down the folds does some of the red stay."""
+    hands, the palm as red as if he had bled. His skin is tallow, and only about his eyes, in his ears and down the folds of his face does some of the red stay."""
     q = p.at[0]
     hue = np.degrees(np.arctan2(p.ab[..., 1], p.ab[..., 0]))
     head = ramp(0.815, 0.835, q[..., 1]) * ramp(0.13, 0.12, np.abs(q[..., 0]))
@@ -36,7 +36,7 @@ def _man(p):
     below = np.maximum(ramp(0.730, 0.745, q[..., 1]) * ramp(0.09, 0.08, np.abs(q[..., 0])), ramp(0.130, 0.145, np.abs(q[..., 0])) * hands)
     flesh = ramp(0.40, 0.50, p.L) * ramp(0.018, 0.030, p.strength) * ramp(95, 85, hue) * ramp(-20, 0, hue)  # (his jaw and his hands, and not the coat about them)
     skin = np.maximum(head * ramp(0.30, 0.45, p.L) * ramp(110, 95, hue) * ramp(-40, -10, hue), below * flesh)
-    sore = ramp(0.060, 0.090, p.strength) * ramp(40, 25, hue)
+    sore = ramp(0.060, 0.090, p.strength) * ramp(40, 25, hue) * head
     p.dye(TALLOW, 0.80 - 0.35 * sore, skin).light(1.06, skin, about=0.72)
 
 
