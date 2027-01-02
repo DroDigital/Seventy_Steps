@@ -12,8 +12,8 @@ import type { Fight, Game } from './components';
 import { morph } from './creatures';
 import { atOrBelow } from './sanity';
 
-/** A change of body for good ends the doubles of the body it was (realityTricks.ts `decoys`): each is gone on the next step. */
-function dismissDoubles(g: Game, f: Fight): void {
+/** The doubles of a horror go (realityTricks.ts `decoys`), each on the next step: at a change of body for good, for they are of the body it was, and when the true one has hold of the investigator. */
+export function dismissDoubles(g: Game, f: Fight): void {
   for (const id of f.minions) {
     const double = g.ecs.c.phantom.get(id);
     if (double?.decoy) double.life = 1;

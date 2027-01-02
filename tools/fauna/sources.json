@@ -1,0 +1,65 @@
+{
+  "made_with": "Tripo Studio (tripo3d.ai) on the author's account; exported as GLB",
+  "life": {
+    "cat": {
+      "task_id": "01a2a8a3-3fd2-7b8a-a174-bf9865c72dc7",
+      "model_id": "01a2a8a5-5f11-7914-ae93-6543270a6bdc",
+      "made": "2026-12-24, as the first take of the old general of Ulthar (docs/creature_models/cats_of_ulthar.md); exported 2026-12-31",
+      "sha256": "2e1e105406066b8259bc6d1e139c6a4a2526c8fdc20542dd547dac69254f5cf1"
+    },
+    "crow_fly": {
+      "task_id": "01a2ce2f-df86-77a5-a311-322c1447c0be",
+      "model_id": "01a2ce30-c5f5-729b-acb6-b6ad134785b2",
+      "made": "2026-12-31, for this (its prompt: docs/FAUNA_MODELS.md)",
+      "sha256": "036e2b6bf855c0b3d60a120381b67dbf356427760190c510bec01a2fd20f376e"
+    },
+    "crow_perch": {
+      "task_id": "01a2ce30-1515-7402-8f9d-97aba73a1a6b",
+      "model_id": "01a2ce31-46ff-7f25-bb77-1575da4edb45",
+      "made": "2026-12-31, for this (its prompt: docs/FAUNA_MODELS.md)",
+      "sha256": "eed53356ea30bee58302c59c61d61c701f1fe80ab7c7dd4dd12777f43258a055"
+    },
+    "bat": {
+      "task_id": "01a2ce30-4058-73bc-8b09-4aa487b4ff33",
+      "model_id": "01a2ce31-0180-7a95-868b-d589c5dd162f",
+      "made": "2026-12-31, for this (its prompt: docs/FAUNA_MODELS.md)",
+      "sha256": "1f0d7829f1168b69c9ce0a11222a8dfc4fa94ec530f80457e6f527ed31018d63"
+    },
+    "gull_fly": {
+      "task_id": "01a2ce30-73aa-72ca-b321-aa4da7f726e2",
+      "model_id": "01a2ce31-3836-78f4-90b0-4cc2c21dfc28",
+      "made": "2026-12-31, for this (its prompt: docs/FAUNA_MODELS.md)",
+      "sha256": "ab4682eb8bc66c76b8d63624a0c0058c64e70881437482ecde7f231f8f1c5160"
+    },
+    "gull_perch": {
+      "task_id": "01a2ce30-acc3-7d56-9040-2808428efc28",
+      "model_id": "01a2ce31-b819-765a-9736-74cee1055539",
+      "made": "2026-12-31, for this (its prompt: docs/FAUNA_MODELS.md)",
+      "sha256": "051b12638f800f094ba3c540727a6a7751dbea538ab022ddeb66e4738dbc4836"
+    },
+    "whippoorwill_fly": {
+      "task_id": "01a2ce30-afe9-7d1b-8d39-0aa0addc96cc",
+      "model_id": "01a2ce31-766e-75cd-b000-00a59427b1f4",
+      "made": "2026-12-31, for this (its prompt: docs/FAUNA_MODELS.md)",
+      "sha256": "a5f3c386f2748a086a384b0dceb82c67ecc3f2b3bd7b49d9a5f0d8559cfce789"
+    },
+    "whippoorwill_perch": {
+      "task_id": "01a2ce31-007f-74e3-9eea-02b6055a25b4",
+      "model_id": "01a2ce32-1a9f-77cc-95e9-3a1448c13a6c",
+      "made": "2026-12-31, for this (its prompt: docs/FAUNA_MODELS.md)",
+      "sha256": "3e192e6afcf4fca67c921ba100280704155eee415db7145c830a87dcd1f06cf9"
+    },
+    "rat": {
+      "task_id": "01a2ce31-03aa-74bc-bfb5-9023279a2d4a",
+      "model_id": "01a2ce32-16dc-7cd1-8b6a-72c875931cd5",
+      "made": "2026-12-31, for this (its prompt: docs/FAUNA_MODELS.md)",
+      "sha256": "7f0a6eceebe13a432c0d6a214de94d8e9bfc5363282416a8d7de433529817384"
+    },
+    "moth": {
+      "task_id": "01a2ce31-06db-7abb-bf81-b56114090358",
+      "model_id": "01a2ce31-dcb8-7e80-ad4b-981f66d24297",
+      "made": "2026-12-31, for this (its prompt: docs/FAUNA_MODELS.md)",
+      "sha256": "4d1ced8141122e0c23e48ab5558e59cdb909000239ce54fb66acd02c1bd1b8b4"
+    }
+  }
+}
