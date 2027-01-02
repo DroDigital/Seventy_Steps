@@ -4685,10 +4685,10 @@ index 9e6a9e133..06186f447 100644
   * `--at`: where it is met: at its standing, with half of what that has (short), with everything bought (cap), on the next journey (ng1) and the seventh (ng7) with what a person has
 diff --git a/tools/creatures/body_fit.mjs b/tools/creatures/body_fit.mjs
 new file mode 100644
-index 000000000..de3f106c9
+index 000000000..5933f49cb
 --- /dev/null
 +++ b/tools/creatures/body_fit.mjs
-@@ -0,0 +1,859 @@
+@@ -0,0 +1,861 @@
 +/**
 + * A great adversary's capsules fitted to its drawn skin (docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip
 + * through"). Its maker wrote a capsule for each part it could be struck at, and nobody had ever held them against the skin: a gown, a mantle, a wing hung on the chest had none, a
@@ -4717,6 +4717,7 @@ index 000000000..de3f106c9
 +const OUT = 0.3; // ...and that one may before it is drawn in, across the ground from all of it that is at his height: as far off it as he would be stopped
 +const WELL = 0.6; // metres: what stands out as far as this still, in more of its poses than `SELDOM` of them, is drawn in for those too: a mouth that dips as the body heaves stopped him two metres off it
 +const SELDOM = 0.1;
++const ALWAYS = 0.5; // ...if it is at his height in so large a share of them: a head that comes down to him in one blow has its bulk, and is not done without for how it goes by on the way
 +const TURNED = 0.25; // ...and in more of those it lies in when it has turned than this share of them (trail_poses.mjs): it turns to him as often as he goes round it
 +const HEAD = 2.2; // metres: what is lower than this is at his height
 +const FAR = 0.25; // metres of skin that may stand out of every capsule over his blade's reach, where one that was drawn in had covered it
@@ -5076,7 +5077,8 @@ index 000000000..de3f106c9
 +  const ownLeft = (at, radius) => ownNow(at).flatMap((e, i) => (e ? [[e[0], e[1], radius[i] * e[2]]] : [])).filter(low);
 +  const broad = (f, { mats }) => f.r * swellOf(mats, f.grows);
 +
-+  // 2. What stands out into the air is drawn in, as far as it must be in a third of the poses it comes down to him in; or in a tenth of them, where it would still stand out well in more.
++  // 2. What stands out into the air is drawn in, as far as it must be in a third of the poses it comes down to him in; or in a tenth of them, where it would still stand out well in more
++  // and is before him always.
 +  const plans = new Map(); // each pose seen from above: metres across the ground from a place to anything of it at his height
 +  const flat = Math.max(0.1, h);
 +  for (const at of poses) {
@@ -5133,7 +5135,7 @@ index 000000000..de3f106c9
 +    allowedWell[i].sort((x, y) => x - y);
 +    const third = list[Math.floor(list.length * 0.34)];
 +    const tenth = Math.floor(list.length * SELDOM);
-+    let r = allowedWell[i][tenth] < third ? list[tenth] : third;
++    let r = list.length > poses.length * ALWAYS && allowedWell[i][tenth] < third ? list[tenth] : third;
 +    const [by, well] = [0, 1].map((k) => turned[i].map((t) => t[k]).sort((x, y) => x - y)[Math.floor(turned[i].length * TURNED)]);
 +    if (well < r) r = by;
 +    if (r >= own.radius[i] * 0.999) return;
