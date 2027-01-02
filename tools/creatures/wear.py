@@ -6,12 +6,13 @@ processing"; docs/CREATURE_MODELS.md §6):
     python3 -I tools/creatures/wear.py <id> [<id> ...] [--from <dir>] [--clips] [--out <dir>] [--tidy]
 
 It takes the model build.py wrote (public/creatures/models, or `--from`; it refuses one whose clips are older than the shipped model's, but for `--clips`) and
-leaves its shape, bones, weights, clips and self-hit record as they are. `--out`: a try elsewhere, its pictures under `<dir>/textures`; `--tidy`: afterwards
+leaves its shape, bones, clips and self-hit record as they are. `--out`: a try elsewhere, its pictures under `<dir>/textures`; `--tidy`: afterwards
 the pictures no shipped model wears are taken away. What it
 changes is where its triangles lie: not on a page baked for the mesh, but on the generator's own unwrap, so that the original picture is worn texel for
 texel. The mesh is cut along the edges of that unwrap's islands and each corner placed where it lies on the original (wear_fit.py), whose dense body each
 creature lays as it did when it was built (wear_bodies.py). The pictures go to public/creatures/textures, untouched; the model keeps a small page of the same
-layout for the moment before they are in, and patches of what is not the generator's (wear_paint.py, wear_sheet.py). A creature that was built in code has no
+layout for the moment before they are in, and patches of what is not the generator's (wear_paint.py, wear_sheet.py). Last, the skin's weights are spread where
+its clips would draw the picture out (wear_ease.py). A creature that was built in code has no
 original: its own painter's picture is as fine as one (wear_plain.py).
 """
 
@@ -37,6 +38,7 @@ import paint  # noqa: E402
 import repaint  # noqa: E402
 import s7m  # noqa: E402
 import wear_bodies  # noqa: E402
+import wear_ease  # noqa: E402
 import wear_paint  # noqa: E402
 import wear_sheet  # noqa: E402
 from wear_anew import Anew  # noqa: E402
@@ -376,7 +378,8 @@ def wear(name, source=None, out=None, clips=False):
     meta['matter'] = matter(made[0][0], whole[skins[0]])
     said += f'; {told([m for m, _ in made], whole)}'
     meta['selfHit'] = {**meta['selfHit'], 'digest': hashlib.sha256(blob.bytes()).hexdigest()[:16]}
-    now = s7m.pack(meta, blob)
+    now, eased = wear_ease.ease(s7m.pack(meta, blob))
+    said += f'; {eased}'
     os.makedirs(out or repaint.MODELS, exist_ok=True)
     with open(os.path.join(out or repaint.MODELS, f'{name}.s7m'), 'wb') as f:
         f.write(now)

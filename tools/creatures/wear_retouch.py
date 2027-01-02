@@ -115,15 +115,28 @@ class Picture:
         """Its light brought `share` of the way to `to` where the body about a place (`wide` of its height) is darker or lighter than that: a shade painted into
         it, or a place the generator thought hidden. What is finer than that stands as it was."""
         q, much = self.at[0], np.broadcast_to(np.asarray(where, np.float32), self.L.shape)
+        mean = self._meaned(self.L, much, q, wide)
+        self.L = self.L * (1.0 + (np.clip((to / np.maximum(mean, 1e-3)) ** share, 1.0 / most, most) - 1.0) * much)
+        return self
+
+    def grain(self, wide=0.03):
+        """How much fine light and dark there is about each place (`wide` of the body's height), against the body's own usual: 1 there, well under a half where the
+        generator saw nothing for a limb that stood before it, and smeared its colours over (an armpit, a flank behind the arm, the inside of a thigh)."""
+        fine = np.abs(self.L - gaussian_filter(self.L, 2.5)) / np.maximum(gaussian_filter(self.L, 12.0), 0.05)
+        q, much = self.at[0], self.laid.astype(np.float32)
+        fine = self._meaned(fine, much, q, wide)
+        return fine / np.median(fine[self.laid])
+
+    @staticmethod
+    def _meaned(v, much, q, wide):
+        """The mean of `v` over the body about each place, `wide` of its height across, each texel counting for as `much` as is said."""
         low = q.reshape(-1, 3).min(0)
         at = (q - low) / (wide / 2.0)
         cell = np.round(at).astype(np.int64)
         size = cell.reshape(-1, 3).max(0) + 1
         flat = np.ravel_multi_index(cell.reshape(-1, 3).T, size)
-        light, count = (gaussian_filter(np.bincount(flat, v.ravel(), size.prod()).reshape(size), 1.0) for v in (self.L * much, much))
-        mean = map_coordinates(light / np.maximum(count, 1e-6), at.reshape(-1, 3).T, order=1, mode='nearest').reshape(self.L.shape)
-        self.L = self.L * (1.0 + (np.clip((to / np.maximum(mean, 1e-3)) ** share, 1.0 / most, most) - 1.0) * much)
-        return self
+        all_, count = (gaussian_filter(np.bincount(flat, w.ravel(), size.prod()).reshape(size), 1.0) for w in (v * much, much))
+        return map_coordinates(all_ / np.maximum(count, 1e-6), at.reshape(-1, 3).T, order=1, mode='nearest').reshape(v.shape)
 
     def blackened(self, by, strong):
         """A black thing that came grey or blue: its light `by` times as strong but for its gleams, its colour `strong` times."""

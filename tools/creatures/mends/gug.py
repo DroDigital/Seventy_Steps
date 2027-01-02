@@ -34,7 +34,17 @@ def _trunk(p):
     along = (np.abs(q[..., :1]) * [1.0, 0.0, 0.0] + q * [0.0, 1.0, 1.0] - ELBOW) @ FORE  # how far down its own forearm: the fork is at 0.09
     arm = ramp(0.215, 0.235, np.abs(q[..., 0]))
     _furred(p, 1.0 - horn, ramp(0.02, 0.07, along) * arm)
+    _hidden(p, q, horn)
     _great_arm(p, q, along, arm)
+
+
+def _hidden(p, q, horn):
+    """Behind the arms, in the fork of the legs and down the inside of them the generator saw no fur and smeared its brown over them; he lifts those arms over his
+    head. There the long fur of his back goes on, its locks hanging down."""
+    bare = ramp(0.80, 0.55, p.grain()) * (1.0 - horn) * ramp(0.03, 0.06, q[..., 1]) * ramp(0.72, 0.66, q[..., 1]) * ramp(-0.95, -0.70, p.at[1][..., 1])
+    down = lambda at, _: np.array([0.0, -1.0, 0.0]) + np.stack([0.25 * np.sign(at[:, 0]), 0.0 * at[:, 0], -0.15 * np.sign(at[:, 2])], 1)  # noqa: E731
+    light, colour = p.covered(bare > 0.0, BACK, down, wide=0.09, even=0.5, seed=5)
+    p.over(light, colour, bare)
 
 
 def _great_arm(p, q, along, arm):

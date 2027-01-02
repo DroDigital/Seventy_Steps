@@ -4,7 +4,7 @@ import numpy as np, originals, wear_retouch as wr
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
 piece,out=sys.argv[1:3]
-rgb=np.asarray(Image.open(originals.picture(wr.source_of(piece))).convert('RGB'),np.float32)
+import wear_sheet; rgb=np.asarray(wear_sheet.original(piece),np.float32) if '--mend' in sys.argv else np.asarray(Image.open(originals.picture(wr.source_of(piece))).convert('RGB'),np.float32)
 p=wr.Picture(piece,rgb); q,n=p.at; laid=p._at[2]; L=p.L
 def over(v,much,wide):
     low=q.reshape(-1,3).min(0); at=(q-low)/(wide/2); cell=np.round(at).astype(np.int64); size=cell.reshape(-1,3).max(0)+1; flat=np.ravel_multi_index(cell.reshape(-1,3).T,size)
