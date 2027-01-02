@@ -53,7 +53,7 @@ export const COMPANY = {
 export type Keeps = 'cats' | 'many' | 'whippoorwills' | 'penguin' | 'missing' | 'nothing';
 
 /** By region (data/regions.ts); one that is not named has nothing alive that would come. "I wondered at the complete absense of cats and dogs from Innsmouth." */
-export const LAND_KEEPS: Readonly<Record<string, Keeps>> = {
+export const LAND_KEEPS: Readonly<Record<string, Keeps>> = __DEMO__ ? { hub: 'cats', arkham: 'cats' } : { // (the demo names no land it has not: tests/demoLeak.test.ts)
   hub: 'cats', arkham: 'cats', providence: 'cats', dunwich: 'whippoorwills', vermont: 'whippoorwills', innsmouth: 'missing', mountains: 'penguin', dreamlands: 'many', slumber_stairs: 'many',
 };
 export const keepsAt = (region: string | undefined): Keeps => LAND_KEEPS[region ?? ''] ?? 'nothing';

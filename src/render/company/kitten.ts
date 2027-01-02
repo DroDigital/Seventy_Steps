@@ -55,6 +55,10 @@ export interface KittenView {
   update(camera: THREE.Camera, time: number, seen: boolean): void;
   /** Where it is now, for the sounds and the tools; null where there is none. */
   now(): { x: number; y: number; z: number; mind: Mind; doing: string; brought: Brought | null } | null;
+  /** How large the first of them is, of a cat; what lies there that it has brought, when it is gone itself; and it says that it is there. */
+  grown(): number;
+  left(): Brought | null;
+  says(): void;
   /** Those that are about, for the tools. */
   readonly mates: () => readonly { w: Walker; mind: string }[];
 }
@@ -442,6 +446,14 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
 
   return {
     mates: () => mates,
+    grown: () => mates[0]?.w.build.size ?? 1,
+    left: () => brought,
+    says() {
+      const w = mates[0]?.w;
+      if (!w) return;
+      w.cried = last;
+      cry('mew', w, w.build.size);
+    },
     now() {
       const m = mates[0];
       return m ? { x: m.w.x, y: m.w.y, z: m.w.z, mind: m.mind, doing: m.w.doing ?? m.w.pause, brought } : null;

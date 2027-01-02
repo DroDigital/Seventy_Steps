@@ -7,6 +7,7 @@ import { STIR_DEFS, STIR_KINDS, STIRS, type StirKind } from '../src/data/limbSti
 import type { HitDef } from '../src/data/moves';
 import { WEAPON_IDS, WEAPONS } from '../src/data/weapons';
 import { startMove } from '../src/systems/actions';
+import { strike } from '../src/systems/combat';
 import { createGame, stepGame } from '../src/systems/game';
 import type { GameEvents } from '../src/systems/gameEvents';
 import { lanternLit } from '../src/systems/lanternLight';
@@ -223,6 +224,15 @@ describe('the harmless rest', () => {
     }
     expect(loud).toBe(6);
   });
+
+  it('closes the eyes of one who fell beside him, for as long as he lies there', () => {
+    const { g, foe, step } = scene(4, { away: 1.3, left: 80, hp: 1 });
+    strike(g, g.player.id, foe, { damage: 50, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false }, g.ecs.c.transform.get(g.player.id)!.pos);
+    step(3 * HZ);
+    expect(stirIf(g, 'close')?.target, 'it is that one it goes to (the picture knows where his face has come to lie)').toBe(foe);
+    step((STIRS.slain.seconds + 1) * HZ);
+    expect(stirIf(g, 'close')).toBeNull();
+  }, 60000);
 
   it('points at what has not seen him, and not at what has', () => {
     const points = (left: number, state: 'idle' | 'engage'): boolean => {

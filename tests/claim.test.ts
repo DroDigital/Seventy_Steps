@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { emptyInput } from '../src/core/input';
 import { wrapAngle } from '../src/core/geom';
+import { CLAIM_GRASS } from '../src/data/claimLens';
 import { CLAIM } from '../src/data/claimScene';
-import { CLAIM_LEAVES, CLAIM_WHEN } from '../src/data/claimWhen';
+import { CLAIM_AWAY, CLAIM_LEAVES, CLAIM_WHEN } from '../src/data/claimWhen';
 import { FREE_MOUNT, MOUNT_QUEST } from '../src/data/mounts';
 import { CLAIM as SEEN, LOOKED_AWAY } from '../src/data/outsideKeys';
 import { QUESTS } from '../src/data/quests';
 import { SIM } from '../src/data/tuning';
-import { claimHand, claimNow, claimSeen } from '../src/systems/claim';
+import { claimHand, claimNow } from '../src/systems/claim';
 import { phaseOf } from '../src/systems/clock';
 import { isSheltered, type Game } from '../src/systems/components';
 import { createWorldGame, stepGame } from '../src/systems/game';
@@ -175,16 +176,58 @@ describe('when the thing in the night sky comes', () => {
   });
 });
 
-describe('what it leaves', () => {
-  const seen = (away: boolean) => {
+describe('looking away', () => {
+  const press = { ...emptyInput(), held: { ...emptyInput().held, interact: true } };
+  const scene = (): { g: Game; hold(seconds: number, input?: typeof press): void } => {
     const g = outside();
     claimNow(g);
     until(g, 'scene');
-    run(g, 60);
-    g.mind.sanity = 90;
+    return { g, hold: (seconds, input = press) => void Array.from({ length: Math.round(seconds * SIM.hz) }, () => stepGame(g, input)) };
+  };
+
+  it('he cannot before the first note, and then by a key held down, which a tap is not', () => {
+    const { g, hold } = scene();
+    hold(CLAIM_AWAY.from - 0.1);
+    expect([g.overworld!.claiming!.turning, g.overworld!.claiming!.away]).toEqual([0, -1]);
+    hold(0.1 + CLAIM_AWAY.holds * 0.8);
+    expect(g.overworld!.claiming!.turning).toBeGreaterThan(0.7);
+    hold(0.5, emptyInput()); // (let go, it is lost again)
+    expect([g.overworld!.claiming!.turning, g.overworld!.claiming!.away]).toEqual([0, -1]);
+    hold(CLAIM_AWAY.holds + 0.05);
+    expect(g.overworld!.claiming!.away).toBeGreaterThan(CLAIM_AWAY.from + 1);
+  });
+
+  it('once they have stopped it is too late', () => {
+    const { g, hold } = scene();
+    hold(CLAIM_AWAY.until - 0.3, emptyInput());
+    hold(4);
+    expect(g.overworld!.claiming!.away).toBe(-1);
+    expect(g.overworld!.claiming!.turning).toBe(0);
+  });
+
+  it('and is his own master again a few seconds later, and not before', () => {
+    const { g, hold } = scene();
+    hold(CLAIM_AWAY.from + CLAIM_AWAY.holds + 0.1);
+    const heard = record(g, 'Claimed');
+    hold(CLAIM_AWAY.takes - 0.3, emptyInput());
+    expect(heard).toEqual([]);
+    hold(0.4, emptyInput());
+    expect(heard).toEqual([{ away: true }]);
+    expect(g.overworld!.claiming).toBeUndefined();
+  });
+});
+
+describe('what it leaves', () => {
+  const press = { ...emptyInput(), held: { ...emptyInput().held, interact: true } };
+  /** The scene lived through to its end, by whoever looks away from it or by whoever stays. */
+  const seen = (away: boolean, mind = 90) => {
+    const g = outside();
+    claimNow(g);
+    until(g, 'scene');
+    g.mind.sanity = mind;
     const insight = g.mind.insight;
     const heard = record(g, 'Claimed');
-    claimSeen(g, away);
+    for (let i = 0; i < 80 * SIM.hz && g.overworld!.claiming; i++) stepGame(g, away ? press : emptyInput());
     return { g, heard, gained: g.mind.insight - insight, hour: phase(g) }; // (the night's clock is one for all games: read before the next is made)
   };
 
@@ -192,19 +235,27 @@ describe('what it leaves', () => {
     const [stayed, away] = [seen(false), seen(true)];
     expect([stayed.gained, away.gained]).toEqual([CLAIM_LEAVES.insight, CLAIM_LEAVES.insight]);
     expect([stayed.heard, away.heard]).toEqual([[{ away: false }], [{ away: true }]]);
-    expect([stayed.g.mind.sanity, away.g.mind.sanity]).toEqual([90 - CLAIM_LEAVES.mind, 90]);
+    expect(away.g.mind.sanity - stayed.g.mind.sanity).toBeCloseTo(CLAIM_LEAVES.mind, 0); // (it mends a little of itself meanwhile, in both)
     expect(stayed.hour).toBeCloseTo(CLAIM_LEAVES.hour, 3);
     expect(away.hour).toBeCloseTo(CLAIM_WHEN.hour, 3);
     expect([stayed.g.overworld!.told.has(LOOKED_AWAY), away.g.overworld!.told.has(LOOKED_AWAY)]).toEqual([false, true]);
   });
 
-  it('takes nobody near the breaking of his mind, and never comes twice', () => {
+  it('the night goes by in the dark behind the last star, while the picture is black, and not before', () => {
     const g = outside();
     claimNow(g);
     until(g, 'scene');
-    g.mind.sanity = CLAIM_LEAVES.floor + 4;
-    claimSeen(g, false);
-    expect(g.mind.sanity).toBe(CLAIM_LEAVES.floor);
+    run(g, Math.round((CLAIM_GRASS.at - 0.2) * SIM.hz));
+    expect(phase(g)).toBeCloseTo(CLAIM_WHEN.hour, 3);
+    run(g, Math.round(0.3 * SIM.hz));
+    expect(phase(g)).toBeCloseTo(CLAIM_LEAVES.hour, 3);
+    expect(g.overworld!.claiming).toBeDefined(); // (he is not his own master yet)
+  });
+
+  it('takes nobody near the breaking of his mind, and never comes twice', () => {
+    const { g } = seen(false, CLAIM_LEAVES.floor + 4);
+    expect(g.mind.sanity).toBeGreaterThanOrEqual(CLAIM_LEAVES.floor);
+    expect(g.mind.sanity).toBeLessThan(CLAIM_LEAVES.floor + 2);
     expect([...g.overworld!.told].filter((k) => k.startsWith('claim.at:')).length).toBe(1);
     minutes(g, 60);
     expect(claimNow(g)).toBe(false);
@@ -212,14 +263,14 @@ describe('what it leaves', () => {
     expect(g.overworld!.claiming).toBeUndefined();
   });
 
-  it('a game that nobody draws goes on by itself, and he has turned to it, and has stepped back half a step', () => {
+  it('he has turned to it, and has stepped back half a step', () => {
     const g = outside();
     claimNow(g);
     until(g, 'scene');
     const from = { ...me(g).pos };
     run(g, 5 * SIM.hz);
     expect(Math.abs(wrapAngle(me(g).yaw - CLAIM.bearing))).toBeLessThan(0.02);
-    until(g, undefined, CLAIM_WHEN.over);
+    until(g, undefined, CLAIM.seconds + 1);
     const to = me(g).pos;
     const back = (from.x - to.x) * Math.sin(CLAIM.bearing) + (from.z - to.z) * Math.cos(CLAIM.bearing);
     expect(back).toBeGreaterThan(0.25);

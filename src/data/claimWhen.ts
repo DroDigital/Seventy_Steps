@@ -1,6 +1,8 @@
 /**
- * When the thing in the night sky comes, and what it leaves (docs/OUTSIDENESS.md 4.2, 4.3; systems/claim.ts): the numbers of both. Data only.
+ * When the thing in the night sky comes, how one looks away from it, and what it leaves (docs/OUTSIDENESS.md 4.2, 4.3; systems/claim.ts): the numbers of all three. Data only.
  */
+
+import { STOPS } from './claimSong';
 
 export const CLAIM_WHEN = {
   /** Minutes of the journey: none before the first; from the second the saddle does not put it off any more; from the third it waits for nothing but the next rest or rising in the open. */
@@ -17,7 +19,15 @@ export const CLAIM_WHEN = {
   runs: 0.2, // the least share of a night that runs by in the silence: the stars are to be seen to go
   hush: [7.5, 12] as const, // seconds the silence lasts, for the least and for the whole of a night
   turns: 1.15, // radians a second he turns by to face it: his boots follow (render/playerFooting.ts)
-  over: 95, // seconds after which it is over where nobody draws it
+} as const;
+
+/** To look away from it. Seconds of the scene between which he can: once they have stopped, they have seen him. */
+export const CLAIM_AWAY = {
+  from: 14.5,
+  until: STOPS,
+  holds: 0.7, // seconds the key is held down for it...
+  slips: 0.45, // ...and the seconds in which that is lost again, let go
+  takes: 3.95, // and from there, until he is his own master again: he looks at the ground by his feet, and the lens comes up out of it
 } as const;
 
 export const CLAIM_LEAVES = {

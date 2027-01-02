@@ -1,12 +1,25 @@
 /**
- * All that is seen and heard of those he stood by as he goes about (2027-01-02; docs/OUTSIDENESS.md 8.3 to 8.5; the rule: systems/company.ts): one place to hang it, for worldLife.ts. Render only.
+ * All that is seen and heard of those he stood by as he goes about (2027-01-02; docs/OUTSIDENESS.md 8.3 to 8.5; the rules: systems/company.ts, companySigns.ts, againstSong.ts): one place
+ * to hang it, for worldLife.ts. Render only.
  */
 
 import * as THREE from 'three';
+import type { V3 } from '../../core/geom';
+import { COMPANY_DEFS } from '../../data/companyStirs';
+import { noiseNow } from '../../systems/againstSong';
+import { carriedOf, visitNow } from '../../systems/company';
 import type { Game } from '../../systems/components';
+import { hostId } from '../../systems/seats';
 import type { GameAudio } from '../audio/gameAudio';
+import { createCompanySound, type Crash } from './companySound';
+import { Sight } from './footing';
+import { createSameWay } from './goesTheSameWay';
 import { createKitten, type KittenView } from './kitten';
+import { createThings } from './things';
 import { createWindowSigns, type WindowSigns } from './windowSigns';
+
+/** What stands about in a land to be knocked over. */
+const KNOCKS: Readonly<Record<string, Crash>> = __DEMO__ ? {} : { hub: 'pail', arkham: 'pail', dunwich: 'pail', vermont: 'pail', providence: 'pot', dreamlands: 'pan', slumber_stairs: 'pan' };
 
 export interface Company {
   /** Once a drawn frame, `seen`: whether the lens sees out of doors. */
@@ -18,16 +31,83 @@ export interface Company {
 }
 
 export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Company {
-  const kitten = createKitten(scene, g, () => void audio);
+  const sound = createCompanySound(audio);
+  const kitten = createKitten(scene, g, (what, at, size) => sound.cat(what, at, size));
   const windows = createWindowSigns(scene, g);
+  const sameWay = createSameWay(scene, g);
+  const things = createThings(scene, g);
+  const sight = new Sight(g);
   const eye = new THREE.Vector3();
+  let falls = false; // something is about to be knocked over, as soon as it is somewhere
+  let barks = 0;
+  let heard = { n: -1, purred: 0, mewed: false, stirred: false };
+  const me = (): V3 | null => g.ecs.c.transform.get(hostId(g))?.pos ?? null;
+
+  g.events.on('SungCut', ({ by }) => {
+    const noise = noiseNow(g);
+    if (by === 'kitten') falls = true;
+    else if ((by === 'prayer' || by === 'hymn') && noise?.spot) sound.behindDoor(by, noise.spot);
+  });
+
+  const listen = (time: number, at: V3): void => {
+    const v = visitNow(g);
+    if (!v || v.over) return;
+    if (v.n !== heard.n) {
+      heard = { n: v.n, purred: time, mewed: false, stirred: false };
+      sound.ready(at);
+    }
+    const s = v.at / 60;
+    const it = kitten.now();
+    if (it && v.kind !== 'leap') {
+      const near = Math.hypot(it.x - at.x, it.z - at.z);
+      const still = it.doing === 'sit' || it.doing === 'lie' || it.doing === 'lick';
+      if (still && near < 2.6 && time - heard.purred > 5.2) {
+        heard.purred = time;
+        sound.cat('purr', it, kitten.grown());
+      }
+      if (!heard.mewed && v.kind === 'walk' && s > 2.5 && near < 9) { // it says that it is there, once
+        heard.mewed = true;
+        kitten.says();
+      }
+    }
+    if (v.kind === 'dog' && v.spot) {
+      const { does, lasts } = COMPANY_DEFS.dog;
+      const beat = Math.floor(v.at / 40);
+      if (s >= does && s < does + lasts && v.at % 40 < 4 && beat !== barks) {
+        barks = beat;
+        const run = Math.sin(s * 0.9 + v.seed) * 5; // (to and fro along the fence)
+        const a = Math.atan2(at.x - v.spot.x, at.z - v.spot.z);
+        if ((beat * 7 + v.seed) % 5) sound.dog({ x: v.spot.x + Math.sin(a) * 5 + Math.cos(a) * run, y: v.spot.y + 0.5, z: v.spot.z + Math.cos(a) * 5 - Math.sin(a) * run }, beat + v.seed);
+      }
+    }
+    if (v.kind === 'strap' && !heard.stirred && s > COMPANY_DEFS.strap.does && carriedOf(g).length) {
+      heard.stirred = true;
+      sound.stirs(carriedOf(g), { x: at.x, y: at.y + 1.1, z: at.z });
+    }
+  };
+
   return {
     kitten,
     windows,
-    at: () => windows.at(),
+    at: () => windows.at() ?? sameWay.at(),
     update(camera, time, seen) {
+      eye.setFromMatrixPosition(camera.matrixWorld);
       kitten.update(camera, time, seen);
-      windows.update(eye.setFromMatrixPosition(camera.matrixWorld), time, seen);
+      windows.update(eye, time, seen);
+      sameWay.update(camera, time, seen);
+      sight.look(camera);
+      const at = me();
+      if (at && g.overworld) listen(time, at);
+      const it = kitten.now();
+      if (falls && at && it) {
+        falls = false;
+        const what = KNOCKS[g.overworld?.region ?? ''] ?? 'pail';
+        const way = Math.atan2(at.x - it.x, at.z - it.z);
+        const spot = { x: it.x + Math.sin(way + 0.8) * 0.45, y: it.y, z: it.z + Math.cos(way + 0.8) * 0.45 };
+        things.knocked(what, spot, way + 0.5, time);
+        sound.crash(what, spot);
+      }
+      things.update(eye, at, it?.brought ?? kitten.left(), time, seen, (p, tall) => sight.sees(p.x, p.y, p.z, tall));
     },
   };
 }

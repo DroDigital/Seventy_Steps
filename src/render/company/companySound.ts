@@ -66,7 +66,6 @@ const HYMN: Sound = (() => {
   });
   return out;
 })();
-export const HYMN_SECONDS = EVENTIDE.reduce((s, [, b]) => s + b * 0.43 + (b > 3 ? 0.35 : 0), 0);
 
 export interface CompanySound {
   /** Fetches the cats' voices, for when one is wanted a moment from now. */
