@@ -19,8 +19,9 @@ const whorl = g('whorl', 0.2, 0.52, 0.14);
 const lens = g('lens', 0.7, 1.5, 0.2);
 
 const STRINGS: Group = { form: 'string', share: 1, tall: [2.1, 3.9], many: [1, 1, 2, 3], spread: 1.5 };
-const TOWER: Group = { form: 'tower', share: 1, tall: [4.4, 7.2], many: [1], spread: 1.6 };
-const COUNT: Group = { form: 'tower', share: 1, tall: [3, 7.4], many: [2, 3], spread: 2.3 };
+const BESIDE: Group = { form: 'string', share: 1, tall: [1, 2.3], many: [2, 3, 3], spread: 1.1 }; // (as high as there is room for by a road)
+const TOWER: Group = { form: 'tower', share: 1, tall: [2.9, 5.5], many: [1, 1, 2], spread: 1.8 }; // (5.5: no more than a land's open places have room for)
+const COUNT: Group = { form: 'tower', share: 1, tall: [2.5, 5.5], many: [2, 3], spread: 2.3 };
 const LENSES: Group = { form: 'lens', share: 1, tall: [1.3, 2.4], many: [1, 3, 3], spread: 0.9 };
 const SPRIGS: Group = { form: 'sprig', share: 1, tall: [0.9, 1.5], many: [3, 5], spread: 0.8 };
 
@@ -69,31 +70,31 @@ export const SPHERES: Planting = {
     {
       id: 'flat', weight: 0.5, likes: {},
       floor: [open(0.4), beads(0.1, 0.6), tips(0.15), open(0.2), pads(0.15)],
-      drifts: [open(0.34), whorl(0.1, 0.1), open(0.06), pins(0.16), sprig(0.14), open(0.1), heap(0.1)],
-      tall: { share: 0.36, of: [{ ...STRINGS, share: 0.46 }, { ...TOWER, share: 0.14 }, { ...LENSES, share: 0.24 }, { ...SPRIGS, share: 0.16 }] },
+      drifts: [open(0.3), whorl(0.1, 0.1), g('string', 1.1, 2.4, 0.12)(0.14), pins(0.14), sprig(0.14), open(0.1), heap(0.08)],
+      tall: { share: 0.6, of: [{ ...STRINGS, share: 0.46 }, { ...TOWER, share: 0.26 }, { ...LENSES, share: 0.16 }, { ...SPRIGS, share: 0.12 }] },
     },
     { // black water in every hollow, and the tallest of them out of that
       id: 'water', weight: 1, likes: { hollow: [0.15, 0.7] },
       floor: [g('pool', 0.05, 0.1, 0.05)(0.5), pads(0.3, 0.6), beads(0.2)],
-      drifts: [open(0.44), sprig(0.22), lens(0.12), open(0.22)],
-      tall: { share: 0.62, of: [{ ...COUNT, share: 0.5 }, { ...STRINGS, share: 0.34 }, { ...LENSES, share: 0.16 }] },
+      drifts: [open(0.36), sprig(0.2), g('string', 1.3, 2.8, 0.2)(0.2), lens(0.1), open(0.14)],
+      tall: { share: 0.84, of: [{ ...COUNT, share: 0.5 }, { ...STRINGS, share: 0.34 }, { ...LENSES, share: 0.16 }] },
     },
     { // on the crowns of the land little but beads, and spirals
       id: 'crown', weight: 0.95, likes: { hollow: [-0.3, -1] },
       floor: [open(0.34), beads(0.26, 0.9), tips(0.16), open(0.24)],
       drifts: [whorl(0.26, 0.2), open(0.34), heap(0.18), pins(0.22)],
-      tall: { share: 0.3, of: [{ ...STRINGS, share: 0.5 }, { ...TOWER, share: 0.5 }] },
+      tall: { share: 0.5, of: [{ ...STRINGS, share: 0.5 }, { ...TOWER, share: 0.5 }] },
     },
     { // beside the road it is counted for him: each row of it a little higher than the one before
       id: 'road', weight: 1.35, likes: { road: [0, 0.1, 7.5, 9.5] },
       floor: [beads(0.13, 0.6), open(0.33), pads(0.14), tips(0.18), open(0.22)],
       by: { of: 'road', from: 0.8, to: 9 },
       runs: [
-        [heap(0.12, 0.4), open(0.06), pins(0.2), sprig(0.26, 0.5), g('string', 1.4, 2.5, 0.16)(0.36)],
-        [whorl(0.24, 0.22), open(0.1), sprig(0.22, 0.4), lens(0.3, 0.26), open(0.14)],
-        [pins(0.24), heap(0.14, 0.4), open(0.14), g('string', 1.2, 2.4, 0.16)(0.4)],
+        [heap(0.12, 0.4), open(0.06), pins(0.2), sprig(0.26, 0.5), g('string', 0.9, 2.1, 0.2)(0.42)],
+        [whorl(0.2, 0.22), open(0.1), sprig(0.2, 0.4), lens(0.2, 0.26), g('string', 1, 2.1, 0.2)(0.3)],
+        [pins(0.24), heap(0.14, 0.4), open(0.14), g('string', 0.9, 2, 0.2)(0.46)],
       ],
-      tall: { share: 0.3, of: [{ ...STRINGS, share: 0.7 }, { ...LENSES, share: 0.3 }] },
+      tall: { share: 0.66, of: [{ ...BESIDE, share: 0.8 }, { ...LENSES, share: 0.2 }] },
     },
     { // about the great ones the small lie thick
       id: 'foot', weight: 1.25, likes: { wall: [0.1, 0.45] },
@@ -104,7 +105,7 @@ export const SPHERES: Planting = {
         [sprig(0.34, 0.55), heap(0.24, 0.4), open(0.42)],
         [open(0.14), pins(0.36, 0.8), sprig(0.24), open(0.26)],
       ],
-      tall: { share: 0.24, of: [{ ...STRINGS, share: 0.6 }, { ...SPRIGS, share: 0.4 }] },
+      tall: { share: 0.4, of: [{ ...STRINGS, share: 0.7 }, { ...SPRIGS, share: 0.3 }] },
     },
   ],
   glades: { // black water, pads on it, and round that the strings in a ring, every one bent over it to look in
@@ -116,6 +117,6 @@ export const SPHERES: Planting = {
       { wide: 0.2, floor: [beads(1, 0.9)], stand: [pins(0.5, 0.8), heap(0.2, 0.5), sprig(0.3, 0.6)] },
     ],
     rim: [g('string', 1.4, 2.6, 0.5)(0.5), open(0.1), pins(0.2), lens(0.2, 0.4)],
-    hearts: [{ ...TOWER, share: 0.55, tall: [4, 6.2] }, { ...LENSES, share: 0.45, tall: [1.8, 2.8], many: [3, 5] }],
+    hearts: [{ ...TOWER, share: 0.55, tall: [3.4, 5.5] }, { ...LENSES, share: 0.45, tall: [1.8, 2.8], many: [3, 5] }],
   },
 };
