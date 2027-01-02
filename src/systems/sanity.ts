@@ -14,10 +14,10 @@ import { load, remedied } from './afflictions';
 import { placeDread } from './placeAura';
 import { boon } from './relics';
 import type { Entity } from '../core/ecs';
-import { distXZ } from '../core/geom';
 import type { Tier } from '../data/schema';
 import { LAUDANUM, SANITY, SIM, UPGRADES } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
+import { planGap, soundGap } from '../world/storeys';
 import { inWindow, moveDef } from './actions';
 import { BANDS, isAbsent, isSheltered, type Band, type Game, type Mind, type Toll } from './components';
 import { mindTakes } from './lanternLight';
@@ -116,7 +116,7 @@ function thickest(g: Game): { dread: number; move?: string } {
   let [most, move]: [number, string | undefined] = [0, undefined];
   for (const [e, h] of pp ? hazard : []) {
     const at = h.mind && h.cloud ? transform.get(e)?.pos : undefined;
-    if (!at || distXZ(at, pp!) > h.radius) continue;
+    if (!at || planGap(g.world, at, pp!) > h.radius) continue;
     const fade = Math.min(1, h.life / 30, ((h.total ?? h.life) - h.life + 1) / 20);
     const taken = h.mind! * blowWeight(dread.get(h.owner)?.tier ?? 'lesser') * fade;
     if (taken > most) [most, move] = [taken, h.move];
@@ -132,7 +132,7 @@ function drain(g: Game, dt: number): number {
   let [top, rest] = [0, 0]; // the strongest aura, and the sum of the others
   for (const [id, d] of dread) {
     if (d.aura <= 0 || isAbsent(g, id)) continue;
-    const gap = distXZ(transform.get(id)!.pos, pp) - (body.get(id)?.radius ?? 0);
+    const gap = planGap(g.world, transform.get(id)!.pos, pp, body.get(id)?.height) - (body.get(id)?.radius ?? 0);
     const a = d.aura * auraShare(gap) * auraWeight(d.tier);
     if (a > top) [top, rest] = [a, rest + top];
     else rest += a;
@@ -143,7 +143,7 @@ function drain(g: Game, dt: number): number {
   for (const [id, a] of actor) {
     const s = moveDef(a)?.sanity;
     if (!s || a.frozen || !inWindow(s.window, a.frame) || isAbsent(g, id) || combatant.get(id)?.faction !== 'enemy') continue;
-    if (distXZ(transform.get(id)!.pos, pp) > s.range) continue;
+    if (soundGap(g.world, transform.get(id)!.pos, pp) > s.range) continue;
     const seen = hasLineOfSight(g.world, aimPoint(g, id)!, playerEye(g));
     if (s.sight && !seen) continue;
     const cry = (s.amount / (s.window[1] - s.window[0])) * blowWeight(dread.get(id)?.tier ?? 'lesser') * (seen ? 1 : SANITY.muffled); // a roar past a wall is muffled (round 12)
@@ -165,7 +165,7 @@ export function fighting(g: Game): boolean {
   const pp = transform.get(g.player.id)!.pos;
   for (const [id, b] of brain) {
     if (b.target !== g.player.id || (b.state !== 'engage' && b.state !== 'search') || phantom.has(id) || isAbsent(g, id)) continue;
-    if (distXZ(transform.get(id)!.pos, pp) <= SANITY.mend.foes) return true;
+    if (planGap(g.world, transform.get(id)!.pos, pp) <= SANITY.mend.foes) return true;
   }
   return false;
 }

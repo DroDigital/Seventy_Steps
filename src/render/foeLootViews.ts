@@ -116,7 +116,7 @@ export function createFoeLootViews(scene: THREE.Scene, g: Game, o: { particles: 
     for (let i = 0; i < 40; i++) { // the ring: lights running out over the ground, which a disc turned to the eye would be cut in two by
       const a = (i / 40) * Math.PI * 2;
       const pace = 3.1 + 0.3 * Math.random();
-      o.particles.spawn({ x: at.x + Math.cos(a) * 0.2, y: g.world.ground(at.x, at.z) + 0.06, z: at.z + Math.sin(a) * 0.2, vx: Math.cos(a) * pace, vz: Math.sin(a) * pace, drag: 2.6, life: 0.75 + 0.2 * Math.random(), size: 0.05, grow: 0.3, color: hue, alpha: 0.85, glow: true, shape: 'spark' });
+      o.particles.spawn({ x: at.x + Math.cos(a) * 0.2, y: g.world.ground(at.x, at.z, at.y) + 0.06, z: at.z + Math.sin(a) * 0.2, vx: Math.cos(a) * pace, vz: Math.sin(a) * pace, drag: 2.6, life: 0.75 + 0.2 * Math.random(), size: 0.05, grow: 0.3, color: hue, alpha: 0.85, glow: true, shape: 'spark' });
     }
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
@@ -136,9 +136,9 @@ export function createFoeLootViews(scene: THREE.Scene, g: Game, o: { particles: 
   }
 
   /** The turn from the upright to the ground's own at a point: a thing lies along a slope, not across it. */
-  function leanAt({ x, z }: V3): THREE.Quaternion {
+  function leanAt({ x, y, z }: V3): THREE.Quaternion {
     const r = 0.18;
-    const n = new THREE.Vector3(g.world.ground(x - r, z) - g.world.ground(x + r, z), 2 * r, g.world.ground(x, z - r) - g.world.ground(x, z + r)).normalize();
+    const n = new THREE.Vector3(g.world.ground(x - r, z, y) - g.world.ground(x + r, z, y), 2 * r, g.world.ground(x, z - r, y) - g.world.ground(x, z + r, y)).normalize();
     return new THREE.Quaternion().setFromUnitVectors(UP, n.y > 0.75 ? n : UP); // (a step's edge is not a slope)
   }
 
@@ -193,7 +193,7 @@ export function createFoeLootViews(scene: THREE.Scene, g: Game, o: { particles: 
         const d = Math.hypot(dx, dz) || 1;
         const x = l.from.x + dx * p.along + (dz / d) * p.side;
         const z = l.from.z + dz * p.along - (dx / d) * p.side;
-        const y = p.air ? l.from.y + (rest.y - l.from.y) * p.drop + p.up : (s > stillAt(l.id) ? rest.y : g.world.ground(x, z)) + p.up;
+        const y = p.air ? l.from.y + (rest.y - l.from.y) * p.drop + p.up : (s > stillAt(l.id) ? rest.y : g.world.ground(x, z, rest.y)) + p.up;
         f.root.position.set(x, y, z);
         f.root.quaternion.setFromAxisAngle(UP, tr.yaw).premultiply(turn.identity().slerp(v.lean, p.still));
         const own = time + phaseAt(tr.pos); // its own beat, by where it lies: the picture of its taking keeps it (lootTake.ts)

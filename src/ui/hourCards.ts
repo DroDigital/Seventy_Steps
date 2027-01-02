@@ -55,7 +55,7 @@ export function createHourCards(g: Game, show: (title: string, note: string) => 
       if (!pending) return;
       if (now - pending.at > CARD.stale * 1000) return void (pending = null); // (an hour that went by under a roof is not announced after it)
       const at = g.ecs.c.transform.get(g.player.id)!.pos;
-      if (!allowed() || roofedAt(at.x, at.z) || engagedFights(g).length) return;
+      if (!allowed() || roofedAt(at.x, at.z, at.y) || engagedFights(g).length) return;
       const [title, note] = HOUR_CARDS[pending.card];
       pending = null;
       show(t(title), note ? t(note) : '');

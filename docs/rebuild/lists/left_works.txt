@@ -1,0 +1,95 @@
+set:work_wall	land 583	arena 0	dungeon 0	court_centre 88, kn_yan 82, arkham 71, hub 62, dreamlands 36
+set:work_column	land 242	arena 0	dungeon 0	rlyeh 50, kn_yan 30, court_centre 22, dreamlands 21, spheres 21
+set:house_kerb	land 0	arena 133	dungeon 0	arkham 133
+globe	land 130	arena 0	dungeon 0	spheres 98, beyond 32
+set:work_lintel	land 89	arena 0	dungeon 0	spheres 23, rlyeh 16, hub 13, court_centre 7, beyond 6
+set:house_dam	land 0	arena 72	dungeon 0	arkham 72
+set:hedge	land 71	arena 0	dungeon 0	providence 67, dreamlands 4
+set:hexped	land 63	arena 6	dungeon 1	spheres 25, beyond 15, pale_lattice 14, court_centre 6, hub 2
+set:work_pile	land 64	arena 0	dungeon 0	innsmouth 46, providence 18
+tower	land 59	arena 0	dungeon 0	yuggoth 36, piping_dark 23
+set:skull_pole	land 58	arena 0	dungeon 0	black_wood 20, arkham 18, kn_yan 6, rlyeh 6, dunwich 5
+cone	land 45	arena 0	dungeon 1	mountains 20, cloud_summit 18, court_centre 8
+pyramid	land 43	arena 0	dungeon 1	pale_lattice 25, kn_yan 19
+set:work_stair	land 37	arena 0	dungeon 0	dreamlands 7, mountains 5, providence 4, pnakotus 3, rlyeh 3
+set:banner	land 35	arena 0	dungeon 2	yuggoth 20, cloud_summit 13, innsmouth 2, dreamlands 2
+set:pipes	land 33	arena 0	dungeon 4	court_centre 18, piping_dark 15, yuggoth 4
+set:house_tower_round	land 19	arena 13	dungeon 0	arkham 13, mountains 7, beyond 7, dreamlands 4, providence 1
+set:nk_fungus	land 27	arena 0	dungeon 4	yuggoth 18, kn_yan 7, dreamlands 3, black_wood 3
+set:bookpile	land 11	arena 0	dungeon 16	hub 8, beyond 7, cloud_summit 3, providence 3, pale_lattice 2
+set:bookcase_low	land 1	arena 0	dungeon 25	hub 25, pale_lattice 1
+spire	land 25	arena 0	dungeon 0	rlyeh 25
+set:work_pier	land 24	arena 0	dungeon 0	innsmouth 16, providence 8
+set:totem	land 23	arena 0	dungeon 0	kn_yan 11, black_wood 8, dunwich 3, dreamlands 1
+set:horn_tree	land 22	arena 0	dungeon 0	black_wood 18, dreamlands 2, rlyeh 2
+set:work_gable	land 21	arena 0	dungeon 0	dunwich 8, providence 4, arkham 3, innsmouth 2, vermont 2
+set:work_colossus	land 18	arena 0	dungeon 0	pnakotus 10, kn_yan 3, beyond 2, hub 1, rlyeh 1
+set:petrified	land 1	arena 0	dungeon 17	rlyeh 17, kn_yan 1
+set:pylon	land 14	arena 2	dungeon 0	cloud_summit 6, pnakotus 4, beyond 3, court_centre 2, vermont 1
+set:mushroom_tall	land 15	arena 0	dungeon 1	yuggoth 10, dreamlands 5, kn_yan 1
+set:work_mole	land 16	arena 0	dungeon 0	dreamlands 16
+set:gt_dead_4	land 7	arena 8	dungeon 0	black_wood 8, arkham 2, providence 2, vermont 1, dunwich 1
+set:house_tower_square	land 6	arena 9	dungeon 0	arkham 9, yuggoth 4, mountains 2
+set:work_roof	land 14	arena 0	dungeon 0	innsmouth 4, dunwich 4, providence 2, arkham 1, vermont 1
+set:work_dome	land 13	arena 0	dungeon 0	dreamlands 6, vermont 3, hub 1, providence 1, pnakotus 1
+set:house_crystal	land 13	arena 0	dungeon 0	pale_lattice 13
+set:gt_dead_6	land 6	arena 6	dungeon 0	black_wood 6, providence 3, dunwich 1, arkham 1, vermont 1
+set:tr_pillar_tall_b	land 10	arena 1	dungeon 0	dunwich 9, kn_yan 2
+set:pd_chain	land 6	arena 0	dungeon 5	providence 6, kn_yan 4, dreamlands 1
+set:gt_dead_3	land 4	arena 6	dungeon 0	black_wood 6, arkham 1, dunwich 1, vermont 1, providence 1
+set:work_wheel	land 10	arena 0	dungeon 0	innsmouth 8, dunwich 2
+set:tr_statue_e	land 8	arena 2	dungeon 0	kn_yan 5, court_centre 2, dunwich 2, cloud_summit 1
+set:chalice	land 2	arena 1	dungeon 7	dreamlands 5, hub 3, providence 2
+set:tr_pillar	land 7	arena 2	dungeon 0	pnakotus 5, dreamlands 2, dunwich 2
+set:tr_pillar_vb	land 8	arena 1	dungeon 0	kn_yan 4, pnakotus 2, dreamlands 2, dunwich 1
+set:bones_laid	land 0	arena 1	dungeon 8	kn_yan 4, arkham 2, dunwich 2, providence 1
+set:gt_dead_5	land 6	arena 2	dungeon 0	vermont 2, arkham 2, black_wood 2, hub 1, dunwich 1
+set:tent	land 4	arena 3	dungeon 0	innsmouth 3, arkham 1, mountains 1, pnakotus 1, cloud_summit 1
+set:work_floor	land 7	arena 0	dungeon 0	vermont 1, innsmouth 1, dunwich 1, kn_yan 1, dreamlands 1
+set:idol	land 6	arena 1	dungeon 0	rlyeh 4, innsmouth 2, dreamlands 1
+set:work_clock	land 7	arena 0	dungeon 0	beyond 7
+set:candles	land 0	arena 2	dungeon 5	providence 7
+set:house_tower_spire	land 6	arena 0	dungeon 0	mountains 5, yuggoth 1
+set:work_star	land 6	arena 0	dungeon 0	mountains 6
+set:kc_gate_rock	land 2	arena 1	dungeon 2	vermont 1, beyond 1, mountains 1, kn_yan 1, black_wood 1
+set:crypt_small	land 2	arena 1	dungeon 2	arkham 3, providence 2
+set:gt_dead_9	land 5	arena 0	dungeon 0	providence 2, dunwich 1, vermont 1, black_wood 1
+set:work_frame	land 5	arena 0	dungeon 0	pale_lattice 5
+set:tr_wall_win_b	land 0	arena 5	dungeon 0	dunwich 5
+set:tr_wall_b	land 0	arena 5	dungeon 0	dunwich 5
+set:gt_dead_8	land 4	arena 0	dungeon 0	arkham 2, providence 1, dreamlands 1
+set:work_twist	land 4	arena 0	dungeon 0	rlyeh 4
+set:uv_hourglass	land 2	arena 0	dungeon 2	pale_lattice 2, dreamlands 1, beyond 1
+set:statue_head	land 0	arena 1	dungeon 3	providence 2, hub 1, pnakotus 1
+set:work_gallows	land 3	arena 0	dungeon 0	arkham 3
+set:work_belfry	land 3	arena 0	dungeon 0	hub 1, arkham 1, dreamlands 1
+set:pd_chandelier	land 1	arena 0	dungeon 2	hub 2, providence 1
+set:iron_gate	land 1	arena 1	dungeon 1	dunwich 1, hub 1, providence 1
+set:work_cap	land 3	arena 0	dungeon 0	dunwich 1, innsmouth 1, pnakotus 1
+set:work_lighthouse	land 3	arena 0	dungeon 0	dreamlands 2, innsmouth 1
+set:house_cliff	land 3	arena 0	dungeon 0	pnakotus 3
+set:tr_statue_b	land 1	arena 2	dungeon 0	dunwich 2, pnakotus 1
+set:tr_pillar_b	land 2	arena 1	dungeon 0	pnakotus 1, cloud_summit 1, dunwich 1
+set:work_galley	land 3	arena 0	dungeon 0	dreamlands 3
+set:tr_statue_a	land 1	arena 2	dungeon 0	dunwich 2, cloud_summit 1
+set:wall_ruin	land 2	arena 0	dungeon 1	spheres 2, arkham 1
+set:statue_ring	land 1	arena 0	dungeon 1	dunwich 1, beyond 1
+set:uv_armillary	land 1	arena 0	dungeon 1	providence 1, pnakotus 1
+set:tr_arch	land 1	arena 1	dungeon 0	dreamlands 1, dunwich 1
+set:work_gnomon	land 2	arena 0	dungeon 0	pale_lattice 2
+set:tr_pillar_tall	land 0	arena 2	dungeon 0	dunwich 2
+set:tr_statue_d	land 0	arena 2	dungeon 0	dunwich 2
+set:dg_stairs_wide	land 0	arena 2	dungeon 0	providence 1, pale_lattice 1
+set:eg_pylon	land 0	arena 2	dungeon 0	pnakotus 1, court_centre 1
+set:tr_statue_c	land 0	arena 2	dungeon 0	court_centre 2
+set:work_sails	land 1	arena 0	dungeon 0	providence 1
+set:work_bell	land 1	arena 0	dungeon 0	cloud_summit 1
+set:house_keep	land 1	arena 0	dungeon 0	cloud_summit 1
+set:work_horn	land 1	arena 0	dungeon 0	piping_dark 1
+set:work_ring	land 1	arena 0	dungeon 0	spheres 1
+set:work_gem	land 1	arena 0	dungeon 0	court_centre 1
+set:house_spill	land 0	arena 1	dungeon 0	arkham 1
+set:tr_arch_b	land 0	arena 1	dungeon 0	dunwich 1
+set:hc_castle	land 0	arena 1	dungeon 0	providence 1
+set:st_rock_4	land 0	arena 1	dungeon 0	cloud_summit 1
+set:stump_old	land 0	arena 1	dungeon 0	black_wood 1

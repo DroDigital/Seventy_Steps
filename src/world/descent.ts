@@ -28,7 +28,7 @@ export function descentSpan(layout: DungeonLayout): { top: number; bottom: numbe
 
 /** The share of the descent the investigator stands at: 0 at its head, 1 on its deepest floor; null out of the stairs altogether. */
 export function descentAt(x: number, y: number, z: number): number | null {
-  const hit = dungeonRoomAt(x, z);
+  const hit = dungeonRoomAt(x, z, y);
   if (!hit || hit.layout.def.id !== SLUMBER_ID) return null;
   const { top, bottom } = descentSpan(hit.layout);
   return Math.min(1, Math.max(0, (top - y) / (top - bottom)));
@@ -51,8 +51,8 @@ export function descentGain(share: number | null | undefined): number {
 
 /** The great fire pushes the low mist back to the edges of the cavern. Return the room
  * even on the adjacent stairs so the view through either doorway stays continuous. */
-export function flameCavern(x: number, z: number) {
-  const hit = dungeonRoomAt(x, z);
+export function flameCavern(x: number, z: number, y?: number) {
+  const hit = dungeonRoomAt(x, z, y);
   if (hit?.layout.def.id !== SLUMBER_ID) return undefined;
   return hit.layout.rooms.find((room) => room.def.id === 'cavern');
 }

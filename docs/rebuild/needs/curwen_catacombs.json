@@ -1,0 +1,545 @@
+[
+ {
+  "id": "altar_carved_steps",
+  "what": "the large carved altar",
+  "words": "One large stone altar on a base of three broad steps, of unknown age, standing free, about one and a half times as wide as it is high: a single block of dark fine-grained stone, a little wider at the top than at the foot, its four sides covered with close deep carving of crouching half-formed shapes that lack a limb, a side or a face, crowded shoulder to shoulder and worn by hands, a shallow basin sunk in the upper surface with a lip at one corner. Old brown-black stains discolour the top and have run down the sides in a few thin lines; dust in the hollows, the steps chipped and damp. Photographic realism, real cut stone, very deep relief, every figure readable as carving.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several altars, runes, letters, skulls, candles, demon, horns, pentagram, fresh blood, red, marble, christian cross",
+  "size": [
+   4.4,
+   2.6,
+   3.6
+  ],
+  "count": 1,
+  "where": "pens: the middle of the ring",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:altars"
+ },
+ {
+  "id": "upright_ring_altar",
+  "what": "one upright of the ring",
+  "words": "One standing stone upright of a ring, like a sarsen but underground and never rained on, standing by itself, about twice as high as it is wide and half as deep as it is wide: a roughly squared slab of dark grey stone narrowing a little to the top, its faces dressed with a maul in shallow ripples, one tenon knob on its top, one edge rubbed smooth. White nitre has crept up it to the height of a knee, soot above. Photographic realism, real tooled stone, straight, level top.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, stonehenge, lintel, grass, moss green, carving, letters, base",
+  "size": [
+   2.1,
+   4.1,
+   1.1
+  ],
+  "count": 10,
+  "where": "pens: ten in a ring 9 m from the middle",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "lintel_ring_altar",
+  "what": "one lintel of the ring",
+  "words": "One long stone lintel of a standing ring, lying level, about four times as long as it is high, bent very slightly along its length to follow a circle: dark grey stone dressed with a maul, square ends with a tongue on one and a groove in the other, two shallow sockets beneath. Soot-black on the under side, nitre-white dust above. Photographic realism, real tooled stone, every tool mark readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, uprights, stonehenge, carving, letters, wood beam",
+  "size": [
+   4.6,
+   0.8,
+   1.0
+  ],
+  "count": 8,
+  "where": "pens: on the uprights; two of the ten have fallen and lie inward",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "slab_pierced",
+  "what": "a slab curiously pierced by small holes",
+  "words": "One square paving slab, colonial, lying flat, about seven times as wide as it is high: grey slate a hand thick, chipped along its edges, bored through with some thirty small round holes in no order at all, close together here and none there, a worn groove at one side where a bar goes under. Damp, white salts round every hole, a brown smear drawn away from two of them, the holes black and open right through. Photographic realism, real split slate, every hole readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several slabs, drain grate, iron, pattern, symbols, regular grid, floor, ground",
+  "size": [
+   1.25,
+   0.17,
+   1.25
+  ],
+  "count": 8,
+  "where": "pens: thirty in the floor (four turns of eight models); one laid back beside the well of pits",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "well_mouth_rough",
+  "what": "the mouth of an opened well",
+  "words": "One old well mouth set flush in paving, New England, about 1760, seen as a low square of masonry with a round hole through it, about six times as wide as it is high: a frame of four rough-hewn granite kerbs, and inside it the top courses of a round shaft of slimy narrow bricks going straight down, open and empty. Green-black slime on the bricks, scratches in sets of four on the inner lip, one brick pushed out. Photographic realism, real rough granite and wet brick, every course readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several wells, bucket, roof, winch, rope, water, ground, person, creature",
+  "size": [
+   2.4,
+   0.45,
+   2.4
+  ],
+  "count": 2,
+  "where": "pits: the well of the fight, at (31, 77.6); a second, dry and shut, may serve elsewhere",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cell_grating_bonds",
+  "what": "a shallow cell's iron grating",
+  "words": "One tall narrow iron grating of a cell, colonial, standing upright, about one and three quarter times as high as it is wide: a frame of flat wrought iron with seven upright round bars and two cross straps, hung on two pins at one side, a long hasp with a staple at the other; behind it on short chains from one iron plate hang two wrist rings and two ankle rings, open. Rust in thick brown leaves, the rings worn bright once and brown again, two bars bowed outward. Photographic realism, true wrought iron, every bar and link readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several gates, prison corridor, wall, stone, person, skeleton, modern steel, spikes",
+  "size": [
+   1.6,
+   2.4,
+   0.35
+  ],
+  "count": 10,
+  "where": "pens: forty cells round the rim (four turns of ten); most hang open",
+  "breaks": false,
+  "moves": "the grating turns on its pins; the bonds sway on their chains",
+  "weight": 3,
+  "by": "row:curwen_machines"
+ },
+ {
+  "id": "jug_lekythos_lead",
+  "what": "a tall leaden jar without a handle",
+  "words": "One small tall lead jar in the shape of a Grecian oil-jug, without any handle, about 1760, standing upright, about three times as high as it is wide: a narrow foot, a long shoulder, a thin neck and a cupped mouth shut by a plug of grey metal, a band of worn low-relief shapes round the shoulder, a small blank card tag tied to the neck with string. Dull soft grey, dented, white bloom in the hollows, no shine. Photographic realism, true old lead, the plug and the tag readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several jars, letters, numbers, glowing, bright metal, glass, handle, painted greek vase, lid with figure",
+  "size": [
+   0.13,
+   0.36,
+   0.13
+  ],
+  "count": 1,
+  "where": "saltes: four hundred on the left-hand shelves (the game sets it in rows and turns); two on the last room's table; one in place_below",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "row:curwen_lead"
+ },
+ {
+  "id": "jug_phaleron_lead",
+  "what": "a squat leaden jug with a single handle",
+  "words": "One small squat lead jug in the shape of a Phaleron jug, about 1760, standing upright, a little higher than it is wide: a round belly on a flat foot, a short wide neck, one flat strap handle from lip to belly, a mouth shut by a plug of grey metal, a band of worn low-relief shapes round the belly, a small blank card tag tied to the handle with string. Dull soft grey, dented, white bloom in the hollows, no shine. Photographic realism, true old lead, the handle, plug and tag readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several jugs, letters, numbers, glowing, bright metal, glass, two handles, painted greek vase, teapot",
+  "size": [
+   0.2,
+   0.25,
+   0.17
+  ],
+  "count": 1,
+  "where": "saltes: four hundred on the right-hand shelves; number 118 stands open on the floor of laboratory",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "row:curwen_lead"
+ },
+ {
+  "id": "board_wood_long_plain",
+  "what": "the long wooden sign over the jars",
+  "words": "One long wooden sign board, about 1760, to hang flat on a wall, about six times as wide as it is high: a single wide pine plank with a plain moulded edge, painted black once, the middle left smooth and empty, two iron eyes at the top. Paint crazed and worn to grey wood at the corners, dust on the upper edge. Photographic realism, true old pine, the moulding readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several boards, letters, words, picture, frame, gold, arrows",
+  "size": [
+   3.0,
+   0.5,
+   0.07
+  ],
+  "count": 2,
+  "where": "saltes: over the shelves of either side; the game cuts CUSTODES in one and MATERIA in the other",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "door_small_koth_frame",
+  "what": "the small door",
+  "words": "One small plain stone doorway with its door, colonial, standing upright with a flat back, about one and a half times as high as it is wide: two single granite jambs, a heavy square lintel with a rough bare panel tooled into it, and in the opening a narrow door of three oak planks on long strap hinges, ajar. The threshold is hollowed; the door black with hands about its ring; the granite sweating, white at the foot. Photographic realism, real cut granite and true oak, every plank and hinge readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doors, letters, symbol, arch, castle gate, window, carving, new wood",
+  "size": [
+   2.4,
+   3.3,
+   0.6
+  ],
+  "count": 1,
+  "where": "saltes: its north end (the game cuts the one sign in the panel); the mist stands in it",
+  "breaks": false,
+  "moves": "the leaf turns on its hinges",
+  "weight": 3,
+  "by": "row:curwen_lab"
+ },
+ {
+  "id": "rack_whips_savage",
+  "what": "a rack of savage whips",
+  "words": "One wall rack of old whips under a shelf, about 1760, flat behind, a little higher than it is wide: a thick oak board with nine iron hooks from which hang plaited leather whips of different lengths, a bull-hide, a cat with knotted tails, a braided drover's lash, dry and curled; over them a shelf on two brackets with a row of shallow footed lead cups. Leather cracked and black, the hooks worn, dust on the cups. Photographic realism, true leather, oak, iron and dull lead, every lash and cup readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several racks, ropes, weapons, swords, saddle, belts, blood, person",
+  "size": [
+   2.0,
+   2.3,
+   0.4
+  ],
+  "count": 1,
+  "where": "laboratory: the wall on the left of the door",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:curwen_machines"
+ },
+ {
+  "id": "machine_clamps_wheels_a",
+  "what": "a machine with clamps and wheels",
+  "words": "One old torture bench, late mediaeval, brought from abroad, standing on the floor, about two and a half times as long as it is high: a heavy oak frame like a bed with a wooden roller at each end, spoked hand-wheels on both rollers with iron ratchets, ropes wound on them ending in four leather cuffs, a row of adjustable iron clamps on screws along one side. Oak black with handling, iron brown, one wheel newly greased. Photographic realism, true oak and wrought iron, every spoke, screw and clamp readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several machines, person, skeleton, blood, spikes, bed with mattress, modern, chair",
+  "size": [
+   1.3,
+   1.3,
+   3.0
+  ],
+  "count": 1,
+  "where": "laboratory: the north-west corner",
+  "breaks": false,
+  "moves": "the two wheels turn",
+  "weight": 3,
+  "by": "row:curwen_machines"
+ },
+ {
+  "id": "machine_clamps_wheels_b",
+  "what": "another machine with clamps and wheels",
+  "words": "One old standing torture frame, late mediaeval, about one and three quarter times as high as it is wide: two tall oak posts on a heavy cross-foot joined at the top by a beam with an iron screw as thick as an arm through it, a great spoked wheel on the screw's side, below it a seat with a clamp for the head and two iron boots with screw-plates on the footboard. Oak black and split, iron pitted, a strap rotted through. Photographic realism, true oak and wrought iron, every spoke, screw and clamp readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several machines, person, skeleton, blood, spikes, guillotine, gallows, wine press with grapes, modern",
+  "size": [
+   1.7,
+   3.0,
+   1.5
+  ],
+  "count": 1,
+  "where": "laboratory: the north-east corner",
+  "breaks": false,
+  "moves": "the wheel turns and the screw goes down",
+  "weight": 3,
+  "by": "row:curwen_machines"
+ },
+ {
+  "id": "robes_yellowish_pegs",
+  "what": "shapeless-looking robes on their pegs",
+  "words": "One long peg-board with nine shapeless robes hanging from it, flat behind, about two and a half times as wide as it is high: coarse undyed wool of a dismal yellowish white, wide sleeves, no belt, no hood worth the name, hung by the neck so that each falls in a few heavy straight folds, one peg left bare. Stained brown at the hems, one scorched at the cuff, the oak board dark. Photographic realism, true coarse wool, every fold and peg readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several boards, people, ghosts, faces, monks, white sheets, hoods with eyes, colours, wardrobe",
+  "size": [
+   5.0,
+   2.0,
+   0.4
+  ],
+  "count": 1,
+  "where": "laboratory: the wall opposite the door, between the two machines",
+  "breaks": false,
+  "moves": "the hems stir and lift together when he calls",
+  "weight": 3,
+  "by": "row:clothes"
+ },
+ {
+  "id": "kylix_lead_footed",
+  "what": "a shallow pedestalled cup of lead",
+  "words": "One shallow footed drinking cup of lead shaped like a Grecian kylix, about 1760, standing, about two and a half times as wide as it is high: a wide flat bowl on a thin stem and round foot, two small loop handles, a crust of dry grey-green powder in the bottom. Dull grey metal, bent at the rim, white bloom. Photographic realism, true old lead.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cups, wine, gold, painted greek vase, glowing powder, letters",
+  "size": [
+   0.34,
+   0.13,
+   0.26
+  ],
+  "count": 3,
+  "where": "laboratory: one on the floor in the north-west circle with jug 118 beside it, two on the shelf set apart",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:curwen_lead"
+ },
+ {
+  "id": "vat_copper_huge",
+  "what": "a huge copper vat",
+  "words": "One huge copper vat, colonial, standing on the floor on a ring of brick, a little higher than it is wide: riveted sheets in three courses, a rolled rim, two iron lifting rings, a bronze cock at the foot. Outside green-black and brown with runs, inside ringed by layer on layer of a pale crust that has dried in scales and hangs over the rim, one seam wept white. Photographic realism, true riveted copper, deep crust, every rivet readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several vats, brewery, shiny copper, lid, steam, liquid glowing, pipes modern, cauldron on fire",
+  "size": [
+   2.3,
+   2.5,
+   2.3
+  ],
+  "count": 3,
+  "where": "cistern: five round the pier (one on its side)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:vessels"
+ },
+ {
+  "id": "bowl_leaden_figured",
+  "what": "a weirdly figured leaden bowl",
+  "words": "One wide lead bowl, very old, standing on the floor, about three times as wide as it is high: thick soft metal, a heavy rim with a running band of low worn shapes that might be hands or might be roots, a dark hard deposit an inch deep round the inside. Dented, folded in at one side, white bloom. Photographic realism, true old lead, deep relief on the rim.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bowls, letters, runes, silver, gold, liquid, fruit",
+  "size": [
+   0.95,
+   0.32,
+   0.95
+  ],
+  "count": 5,
+  "where": "cistern: on the floor between the vats; storeroom: one",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:curwen_lead"
+ },
+ {
+  "id": "still_great_shattered",
+  "what": "the great broken still",
+  "words": "One great alchemist's still of about 1765, wrecked, standing on a brick base, about twice as high as it is wide: a copper boiler as wide as a cart wheel stove in with an axe that is still standing in it, a tall lead column bent over half way, a long worm of pipe torn loose and hanging in rings, two glass globes broken to their necks in iron hoops. Everything under one grey coat of dust, cobweb in sheets, green running from the split seam. Photographic realism, true copper, lead, iron and glass, every ring and rivet readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stills, new brewery, steam engine, person, fire, clean",
+  "size": [
+   2.6,
+   4.2,
+   2.2
+  ],
+  "count": 1,
+  "where": "storeroom: against the east wall; a find lies in the boiler",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:curwen_lab"
+ },
+ {
+  "id": "coffin_leaden_ominous",
+  "what": "an ominous-looking leaden coffin",
+  "words": "One lead coffin of the eighteenth century, lying, about three and a half times as long as it is high: shaped to a body, wide at the shoulder and narrow at head and foot, sheets folded and soldered with thick ridges, a seam along the lid cut open and bent back a hand's breadth, a blank plate on the breast. Dull grey with white bloom, sagged in the middle, scraped where it was dragged. Photographic realism, true old lead, every fold and solder ridge readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coffins, wood, body, mummy, pharaoh, letters, cross, flowers, shiny",
+  "size": [
+   0.8,
+   0.5,
+   2.1
+  ],
+  "count": 9,
+  "where": "charnel: in piles by size; catacomb: two in the choked archways",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:curwen_lab"
+ },
+ {
+  "id": "table_dissecting_zinc",
+  "what": "a gruesome-looking dissecting table",
+  "words": "One dissecting table of about 1900, standing, about two and a half times as long as it is high: a long top of zinc turned up at the edges, tilted a little to one end where a hole drains into an enamel pail hung below, on an iron frame of four legs with a crank to raise it, two leather straps hanging. Zinc scratched and dulled in the shape of a body, enamel chipped, brown in the seams. Photographic realism, true zinc, iron and leather, every strap and leg readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tables, body, blood, person, modern hospital bed, operating lamp, wheels",
+  "size": [
+   0.85,
+   1.0,
+   2.2
+  ],
+  "count": 1,
+  "where": "vestibule: its west end",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:curwen_lab"
+ },
+ {
+  "id": "bale_clothing_rotting",
+  "what": "a bale of clothing of a century and a half before",
+  "words": "One large bale of old clothing, eighteenth century, tied with cord, standing, a little higher than it is wide: coats, breeches, cloaks and petticoats of brown, grey and dull blue wool and linen pressed together in layers, pewter buttons, one long sleeve and one buckled shoe hanging out of the side, the cords sunk deep. Rotting, moth-eaten, draped with dust and web. Photographic realism, true old cloth, every layer and button readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bales, hay, people, modern clothes, plastic, bright colours, suitcase",
+  "size": [
+   1.3,
+   1.5,
+   1.0
+  ],
+  "count": 9,
+  "where": "niches: to the roof along the back; charnel's store",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "platform_washtub_turned",
+  "what": "the small platform before the washtubs",
+  "words": "One small low wooden platform of a laundry cellar, about 1905, lying, about seven times as wide as it is high: five worn deal boards on two battens with a concrete slab beneath, turned aslant on one corner where an iron pivot pin shows. Grey with soap and wet, the edges splintered, one bright scrape on the pin. Photographic realism, true worn deal and concrete, every board readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several platforms, stage, stairs, pallet, trapdoor with ring, floor",
+  "size": [
+   1.7,
+   0.2,
+   1.3
+  ],
+  "count": 1,
+  "where": "cellar: turned aside from the hole, on its corner pivot",
+  "breaks": false,
+  "moves": "the whole turns level on its corner pin",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "washtub_slate_double",
+  "what": "the slate washtubs",
+  "words": "One double laundry washtub of soapstone, New England, about 1900, standing with its back to a wall, about one and a half times as wide as it is high: two deep sloping basins cut side by side in grey slabs bolted together, a wringer board, two brass taps, iron legs. Grey stone water-stained, limescale under the taps, a galvanised pail in one basin. Photographic realism, real soapstone, brass and iron, every slab readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tubs, bathtub, modern sink, washing machine, person, bubbles",
+  "size": [
+   1.5,
+   1.05,
+   0.65
+  ],
+  "count": 1,
+  "where": "cellar: against the north wall behind the platform",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bed_b_below",
+  "what": "a bed of a hundred and fifty years",
+  "words": "One low nest-like bed made of old clothing on a ledge of rock, about four times as wide as it is high: coats, sacking and leather pressed flat into a hollow the length of a small body, a coat rolled for a pillow, a bowl made of a broken lead jug, a spoon of bone, a heap of filed-down iron pins. Everything the brown of earth, polished by lying. Photographic realism, true old cloth, leather and lead, every fold readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several beds, person, skeleton, blanket new, fire, nest of twigs, animal",
+  "size": [
+   2.1,
+   0.5,
+   1.2
+  ],
+  "count": 1,
+  "where": "place_below: on the ledge at its east side",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "range_iron_a",
+  "count": 1,
+  "where": "bungalow"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 2,
+  "where": "bungalow, cellar"
+ },
+ {
+  "id": "chair_ladderback_a",
+  "count": 2,
+  "where": "bungalow; laboratory: the single chair"
+ },
+ {
+  "id": "bed_iron_a",
+  "count": 1,
+  "where": "bungalow: the mattress slit"
+ },
+ {
+  "id": "drawers_a",
+  "count": 1,
+  "where": "bungalow: emptied"
+ },
+ {
+  "id": "settle_a",
+  "count": 1,
+  "where": "crypt: before the fireplace"
+ },
+ {
+  "id": "desk_rolltop_a",
+  "count": 1,
+  "where": "study"
+ },
+ {
+  "id": "chair_wing_a",
+  "count": 1,
+  "where": "study"
+ },
+ {
+  "id": "bookcase_walnut_a",
+  "count": 4,
+  "where": "study"
+ },
+ {
+  "id": "stove_iron_a",
+  "count": 2,
+  "where": "study: the oil heaters' place, if none is made"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 9,
+  "where": "study, vestibule, saltes' table, cloister's mouth, laboratory (the Argand)"
+ },
+ {
+  "id": "candlestick_brass_a",
+  "count": 5,
+  "where": "study"
+ },
+ {
+  "id": "tome_a",
+  "count": 2,
+  "where": "study: Curwen's Journal; vestibule: Borellus"
+ },
+ {
+  "id": "table_reading_a",
+  "count": 3,
+  "where": "saltes, laboratory, vestibule"
+ },
+ {
+  "id": "shelf_jars_a",
+  "count": 8,
+  "where": "vestibule: brown glass; they do not glow"
+ },
+ {
+  "id": "bottles_a",
+  "count": 6,
+  "where": "vestibule"
+ },
+ {
+  "id": "coffin_pine_a",
+  "count": 8,
+  "where": "charnel"
+ },
+ {
+  "id": "crate_harbour_a",
+  "count": 4,
+  "where": "charnel: tightly nailed, new"
+ },
+ {
+  "id": "ladder_wood_a",
+  "count": 2,
+  "where": "pens: the very long one, flung down; pits: bitten through"
+ },
+ {
+  "id": "chains_a",
+  "count": 6,
+  "where": "outhouse, pens"
+ },
+ {
+  "id": "lantern_hand_a",
+  "count": 1,
+  "where": "pits: on the slab"
+ },
+ {
+  "id": "trunk_steamer_a",
+  "count": 1,
+  "where": "crypt: Willett's valise (the smallest form of it)"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 5,
+  "where": "pens, storeroom"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 8,
+  "where": "catacomb's choked archways, outhouse, the farm's heaps"
+ },
+ {
+  "id": "ruin_chimney_a",
+  "count": 1,
+  "where": "outside: the farmhouse's stack chimney"
+ },
+ {
+  "id": "vial_silver_a",
+  "count": 1,
+  "where": "saltes: the table"
+ },
+ {
+  "id": "rope_coil_a",
+  "count": 2,
+  "where": "river_way"
+ }
+]

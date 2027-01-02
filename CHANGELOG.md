@@ -5,6 +5,14 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **Mind where you tread.** The plates in the dungeons are no longer laid on the floor for all to see. Each is one of the floor's own flags, a square of its parquet, a patch of its earth or boards, or something under the rug. What gives it away is a hairline of open joint, a shade less light, or a worn edge. Go slowly and look at the floor. A click under your foot means you have a moment, a little longer than before, to be somewhere else.
+- **What comes up through the floor stays in its dungeon.** Nails through the witch's boards, coral at Y'ha-nthlei, crystals and churchyard stakes elsewhere. Until they have struck you see at most a few pricks; afterwards the holes stay open.
+- **Every trap is a thing of its place.** A book press in the library's vaults, a portcullis on a rotten rope, a clapper with no bell, a moon of black steel in the monastery of Leng, the old captain's lead still hung with the glass of its bottle, a hogshead with the marks on it of what shoves it. They swing, fall and roll with their weight, and break into pieces when they reach the end.
+- **What hangs overhead tells you.** Its shadow gathers on the floor, and grit runs from its edges and draws the square it will fall on. In a wall, a point of steel glints before it looses.
+- **Fire comes from somewhere.** A furnace door in the alchemist's wall is pushed open from inside; a stone face in Tsath's baths burns behind its lids; the Outer Ones' machine throws an arc across the tunnel, not a flame.
+- **Vents breathe.** The ground, the jars, the fungi, the pool or the shape in the cellar floor stirs first, and then a cloud rolls out that lies in the room as a cloud does.
+- **Something comes down the hall.** In Y'ha-nthlei it is water, from wall to wall. In the old city it is snow on the wind. In the Rue d'Auseil it is five strings of music.
+- **You see who is looking at you.** What watches from the ceiling lets its gaze fall where it will strike.
 - **Blows that stay with you.** Claws, teeth and blades make you bleed. Spores, venom and tomb-dust poison you, fire catches, the cold slows you, and some songs and stares bring delirium. Each fills a
   gauge beside its sign in the middle of the screen; full, it takes hold, and if you keep clear of more it drains away. Several can have you at once, but fire and frost put each other out. You see it on
   yourself: blood that runs, falls and lies where you walked, flames, rime on your coat, a green sweat.
@@ -53,7 +61,6 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **Dunwich's whippoorwills are alive,** and so are the cats about the brazier in Ulthar, those of its lane, and Saturn's on their black stair.
 - **Small eyes in your lantern.** A cat, a rat or a whippoorwill that turns its head to your light throws it back, blinks, and goes dark as it looks away.
 - **What stands on tables stands on them.** Books, bowls, lamps, bottles and candles in the strange places of the world no longer float over what they were put on.
-- **The dead fall without a jerk.** Now and then a foot or a claw was flung out from under a body as it came down, most often a winged hybrid's, or the whole of it slid metres aside. It no longer happens, also on a machine that draws only thirty pictures a second.
 - **The revolver sounds like a revolver.** A hard crack and a punch, and the place answers: a moor rolls it away, a street slaps it back, a cellar rings. You hear the bullet strike again, too.
 - **Your weapons cut the air again.** Each has its own swish back, which had gone missing.
 - **One bell for an Elder Sign.** Finding one tolls the old bell alone, with no second bell over it.
@@ -237,6 +244,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **The sea is in one piece.** A dark broken line no longer flickers across the water as you walk, and no rock stands in it like a post.
 - **What was hidden is in view.** The horrors' courts have the paving they were always meant to have, their towers' fires show, and a good many stones, bones, mushrooms and rails that lay under the ground stand on it.
 - **Creatures keep their skin at a distance.** Eighteen of them, Shub-Niggurath and Nyarlathotep among them, were covered in striped, broken plates from fourteen metres off, and only looked right near by.
+- **The dead fall without a jerk.** Once in a long while a limb of something you had slain shot away from it as it struck the ground, a penguin's flipper or a wing. It falls with the rest of the body now.
 
 ## 1.9.10
 

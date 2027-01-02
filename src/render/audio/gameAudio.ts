@@ -166,7 +166,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
   const ship = __DEMO__ ? null : createShipAudio(e, g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o), place); // 2026-12-23: the Alert
   createStormAudio(g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o)); // round 52: a bolt on the ground, its ring and its crack
   createAilAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // 2026-12-29: the afflictions and the holds
-  createTrapAudio(g, recipe); // 2026-11-27: the dungeons' traps, their warnings and strokes
+  createTrapAudio(g, recipe, recorded); // 2026-11-27: the dungeons' traps, their warnings and strokes
   createWayAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // round 62: the wards, vents and waves of a way, and what is heard under its omens
   createAttackAudio(g, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o));
   const atmosphere = createAtmosphereAudio({ e, g, sampler, recipe, recorded, listener, right, yieldBeds: ambience.yield, leap: () => leaps(journey) }); // round 80: the places heard, the night's voices, the ground underfoot
@@ -270,13 +270,13 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
 
   /** The track of where the investigator is: their realm's, or the stairs of slumber's. */
   const trackHere = (at: V3 | undefined): RealmTrackId | null => {
-    const stairs = g.overworld && at ? dungeonRoomAt(at.x, at.z) : null;
+    const stairs = g.overworld && at ? dungeonRoomAt(at.x, at.z, at.y) : null;
     return g.overworld ? realmTrackOf(g.overworld.region ?? region, stairs?.layout.def.id, stairs?.room.def.id) : null;
   };
 
   /** Inside a legacy dungeon: what its room sounds like (its kit's, and its dungeon's own: round 124), else null (outside, or ruins under the sky). */
   const inside = (p: V3): Ambience | null => {
-    const d = dungeonRoomAt(p.x, p.z);
+    const d = dungeonRoomAt(p.x, p.z, p.y);
     return d ? roomAmbience(d.layout.def.id, kitIdOfRoom(d.layout, d.room)) : null;
   };
 

@@ -18,6 +18,8 @@ import { HALL_LOOKS } from '../data/hallLooks';
 import type { DungeonKit } from '../data/kits';
 import { getRegion } from '../data/regions';
 import { DUNGEON } from '../data/tuning';
+import { trapPlan } from '../world/trapPlan';
+import { cutPlates, standPlates } from './traps/plates';
 import { floorRange, kitOfRoom, roomAt, type RoomLayout } from '../world/dungeonKit';
 import { torchStops } from './sconces';
 import { markStairLights } from './stairLights';
@@ -419,7 +421,7 @@ function* meshes(groups: Map<Group, THREE.BufferGeometry[]>, waters: Map<THREE.M
   const out: THREE.Mesh[] = [];
   for (const [t, g] of groups) {
     if (!g.length) continue;
-    if (/^(polishedWood|wood)/.test(t)) for (const geo of g) if (geo.userData.by !== 'sill' && geo.userData.by !== 'paint') trueUv(geo, SITE_SEED); // a beam's grain along it, cut from one board (a sill's are laid by doorSills.ts, and paint is on the floor's own)
+    if (/^(polishedWood|wood)/.test(t)) for (const geo of g) if (geo.userData.by !== 'sill' && geo.userData.by !== 'paint' && !geo.userData.cut) trueUv(geo, SITE_SEED); // a beam's grain along it, cut from one board (a sill's are laid by doorSills.ts, and paint is on the floor's own)
     const mesh = new THREE.Mesh(g.some((x) => !x.index) ? mergeFlat(g) : mergeGeometries(g), material(t)); // the shell's pieces carry no index
     if (t.startsWith('glassware')) mesh.renderOrder = 2; // (what is clear over what is solid, as a set piece's: propMeshes.ts)
     if (t === 'pool+') waters.set(mesh, g.map(standing));
@@ -544,6 +546,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
   const [hill, region] = [hillOf(d.layout), getRegion(d.layout.region)];
   if (hill && region) for (const geo of yield* hillTiles(hill, region, surface)) add('hill', geo); // 2026-12-23: one hill over its mound rooms
   for (const l of lights) if (l.kind === 'lamp') l.walled = true;
+  cutPlates(groups, trapPlan(d)?.pieces ?? []); // (2026-12-31: what is stepped on is a piece of the floor itself: render/traps/plates.ts)
   return groups;
 }
 
@@ -573,6 +576,7 @@ function isOver(geo: THREE.BufferGeometry, r: RoomLayout): boolean {
 export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: LightSpot[]) => void): Generator<void, void> {
   const lights: LightSpot[] = [];
   const groups = yield* dungeonPieces(d, lights);
+  const plates = standPlates(d.layout.def.id, takeOut(groups, (g) => !!g.userData.plate), (group) => material(group as Group));
   const hill = groups.get('hill') ?? [];
   groups.delete('hill');
   const halls = new Map<number, THREE.Mesh[]>(); // the boss halls' raised roofs, by their rooms, each its own meshes: they are seen from within alone (render/vaults/vaultView.ts)
@@ -584,6 +588,7 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
   }
   if (halls.size) over.push(...(yield* meshes(takeOut(groups, (g) => !!g.userData.over), waters)));
   const built = yield* meshes(groups, waters);
+  built.push(...plates);
   const inHand = built.length;
   const region = getRegion(d.layout.region);
   if (region && hill.length) {

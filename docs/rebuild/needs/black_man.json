@@ -1,0 +1,355 @@
+[
+ {
+  "id": "white_stone",
+  "what": "the old white stone beyond Meadow Hill",
+  "words": "One ancient standing stone of white quartz-veined granite, upright, more than twice as high as a man and three times as high as it is broad, only a forearm thick, its two broad faces nearly flat and its top broken off on a long slant. The stone dull bone white, weathered into shallow pits and vertical runnels, rubbed smooth and greasy brown at the height of hands and lower down at the height of a goat's back; across one face old smeared strokes of dried brown-red, straight lines meeting at sharp angles and one long curve, nearly washed out; black soot licked up one edge; its foot dry and clean, without moss. Photographic realism, real coarse granite and quartz, every vein and pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, rune, carved symbols, face, menhir group, marble, polished, moss, crystal",
+  "size": [
+   1.5,
+   4.2,
+   0.6
+  ],
+  "count": 1,
+  "where": "bald: in the middle",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "row_stone_a",
+  "what": "a grey stone of the rows, wedge",
+  "words": "One prehistoric standing stone of grey granite, upright, taller than a man, half as broad as high, a wedge: one narrow edge almost sharp, the other thick, its top a clean slant of about forty degrees, its long faces flat and split along the grain. Weathered grey, deep green-black moss thick on one side from foot to top, pale lichen in rings on the other, a dark wet line round its foot a hand high. Photographic realism, real split granite, every crack and lichen ring readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, runes, face, several stones, round boulder",
+  "size": [
+   1.2,
+   2.4,
+   0.55
+  ],
+  "count": 22,
+  "where": "rows: in two short rows that meet the arena's; the arena's eight rows, mixed with b and c",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "row_stone_b",
+  "what": "a grey stone of the rows, leaning",
+  "words": "One prehistoric standing stone of grey granite, leaning plainly to one side by about twelve degrees, a little higher than a man, a third as broad as high, four-sided and tapering, its head broken into two uneven steps, one corner fallen away and showing a cleaner grey. Moss in thick dark cushions in its cracks, pale lichen on the lee side, mud dried a hand high at its foot. Photographic realism, real coarse granite, every crack readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, runes, face, several stones, obelisk, square block",
+  "size": [
+   0.95,
+   2.1,
+   0.7
+  ],
+  "count": 22,
+  "where": "rows; the arena's rows",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "row_stone_c",
+  "what": "a grey stone of the rows, low and broad",
+  "words": "One prehistoric standing stone of grey granite, low and broad, chest high and nearly twice as broad as it is thick, its upper edge one straight line sloping from one end down to the other, faces flat, ends square-broken. Whole upper edge cushioned with dark moss, faces grey with pale lichen and rusty water streaks. Photographic realism, real split granite, every crack and lichen ring readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, runes, face, several stones, bench, altar",
+  "size": [
+   1.5,
+   1.35,
+   0.5
+  ],
+  "count": 16,
+  "where": "rows; the arena's rows",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "slab_leaning_great",
+  "what": "a great fallen slab of the ravine",
+  "words": "One huge slab of grey New England granite fallen from a cliff, leaning at about sixty degrees as if against a wall, twice as long as broad and a fifth as thick as long, flat split faces with sharp straight edges, one corner broken off square; water stains running down, ferns and black moss in the one deep crack across it, brown leaves lodged along its foot. Photographic realism, real coarse granite with feldspar grains, every edge and crack readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, whole cliff, cave, ground, several slabs, rounded boulder, carving",
+  "size": [
+   6.0,
+   7.0,
+   3.2
+  ],
+  "count": 7,
+  "where": "first_reach: three; leaning_room: its walls; strait: two; look_out: one",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cauldron_tripod",
+  "what": "the coven's cauldron over its fire",
+  "words": "One black iron cauldron hung by a chain from a tripod of three rough ash poles lashed at the top, standing level over a ring of stones with charred logs, about twice as high as it is broad: the pot round-bellied with three stub feet, two lugs and a bail, thick with old fat and soot on the outside, crusted dark brown at the rim; a long wooden paddle stands in it. Photographic realism, real cast iron and true wood grain, chain links, poles and stones readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, flames, fire, green liquid, bubbles, cooking stove, witch, bones",
+  "size": [
+   1.7,
+   2.4,
+   1.7
+  ],
+  "count": 2,
+  "where": "black_yard: over the fire; the court: one, in place of the present one",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:vessels"
+ },
+ {
+  "id": "balefire_stack",
+  "what": "a balefire laid and not yet lit",
+  "words": "One tall unlit bonfire of a country feast, standing by itself, a cone as high as two men and a little more than half as broad: long split logs and whole boughs leaned together round a post, stuffed with brushwood, bundled bracken and broken fence rails and a broken chair, bound once round with a straw rope. Dry browns and greys, bark and split faces, dead leaves. Photographic realism, true wood grain and bark, every log and rail readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, flames, fire, smoke, effigy, person, neat log cabin stack",
+  "size": [
+   2.4,
+   3.6,
+   2.4
+  ],
+  "count": 3,
+  "where": "black_yard: one; the court: two, by the ring's back",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "fire_basket_stake",
+  "what": "a fire basket on a stake",
+  "words": "One rough fire basket on a stake, standing upright, taller than a man and very slender: a peeled ash pole charred at its upper end, on it a cage of hand-bent iron straps like a small barrel without staves, filled with split pine knots half burnt to charcoal, pitch run down the pole in black tears, three wedging stones about its foot. Photographic realism, true wood grain and wrought iron, straps, knots and stones readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, flames, fire, torch, lamp glass, brazier bowl, ornate",
+  "size": [
+   0.5,
+   2.2,
+   0.5
+  ],
+  "count": 7,
+  "where": "first_reach 2, black_yard 2, strait 0, rows 1, the court 2: a fire on it only where the book says so",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "robe_tree",
+  "what": "the coven's coats hung up",
+  "words": "One dead young oak trunk with six stubbed boughs wedged upright and used as a clothes tree, about twice as high as broad, hung all round with ordinary clothes of about 1925: a workman's jacket, a black overcoat with a velvet collar, two women's shawls, a flat cap, a bowler hat, an apron; under it four pairs of boots and shoes set side by side, one pair very fine. Damp dark wool, scuffed leather, dull colours. Photographic realism, true weave and grain, every garment readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, mannequin, skeleton, robes with symbols, coat hanger, shop rack",
+  "size": [
+   1.4,
+   2.0,
+   1.3
+  ],
+  "count": 2,
+  "where": "coffin: the vestry, in the wide end",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "goat_stake",
+  "what": "the stake where the black goat stood",
+  "words": "One short oak stake driven upright, waist high, with an iron ring and a worn rope halter tied to it, the rope chewed at its end; the bark rubbed off it to a shine by an animal; round its foot a trampled ring of dirty straw with a few tufts of coarse black hair and a wooden trough turned over. Photographic realism, true wood grain and rope, stake, trough and rope readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, goat, animal, skull, blood, several stakes",
+  "size": [
+   1.2,
+   0.95,
+   1.2
+  ],
+  "count": 1,
+  "where": "black_yard: under the pulpit",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cock_crate",
+  "what": "the slatted crate for the black cock",
+  "words": "One poultry crate of about 1920, standing level, about as high as deep and half as broad again: thin split slats nailed to a light frame, a hinged slatted lid tied with string, wet straw and a few glossy black feathers inside and stuck between the slats, one slat broken outward. Grey weathered wood. Photographic realism, true wood grain, every slat readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bird, rooster, animal, blood, modern plastic",
+  "size": [
+   0.8,
+   0.5,
+   0.5
+  ],
+  "count": 3,
+  "where": "black_yard: by the way out",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "altar_older",
+  "what": "the curious stone altar older than the Indians: the fight's, at the river's side of the ring",
+  "words": "One very ancient altar of a single grey granite block, standing level, waist high, nearly twice as broad as high, its top a shallow worn basin with one groove running to the front edge, its four sides neither upright nor parallel: each face leans at its own different angle, all hewn flat with blunt tools; corners rounded by hands, moss in the lower joints, the groove stained dark brown, a crack through one end. Photographic realism, real coarse granite, every tool mark readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, runes, letters, candle, book, cloth, blood pool, skulls, table legs",
+  "size": [
+   2.2,
+   1.0,
+   1.3
+  ],
+  "count": 1,
+  "where": "the court: in place of the altar stone, under the book",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:altars"
+ },
+ {
+  "id": "dark_lantern_police",
+  "what": "a constable's dark lantern, dropped",
+  "words": "One police bull's-eye dark lantern of about 1920, standing upright, a little higher than broad: a japanned tin cylinder with a thick round glass lens starred by a blow, a sliding shutter half closed, ribbed chimney cap, two wire handles at the back, one bent flat; black paint chipped to bare tin, clay on one side. Photographic realism, real tinplate and glass, lens, shutter and cap readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light, flame, badge, numbers, modern torch",
+  "size": [
+   0.16,
+   0.24,
+   0.18
+  ],
+  "count": 2,
+  "where": "first_reach: dropped in the raid; strait: one",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "row:gear"
+ },
+ {
+  "id": "thorn_wind_bent",
+  "what": "a hawthorn of Meadow Hill",
+  "words": "One old wind-bent hawthorn, broader than high, its short trunk of three twisted stems leaning all one way, its whole flat crown of bare thorny twigs combed over to that side like hair; grey fissured bark with yellow and grey lichen, a wisp of wool caught in it. No leaves. Photographic realism, true bark, every stem readable as its own.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, leaves, flowers, berries, bonsai, pot, several trees",
+  "size": [
+   4.2,
+   3.0,
+   2.6
+  ],
+  "count": 9,
+  "where": "mouth: three; the brows above the ravine, seen against the sky; rows: two",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "skiff_a",
+  "count": 2,
+  "where": "look_out: on its rollers; rows: one on the bank"
+ },
+ {
+  "id": "firepit_a",
+  "count": 1,
+  "where": "mouth: the hunters' camp"
+ },
+ {
+  "id": "bedroll_a",
+  "count": 2,
+  "where": "mouth: the camp"
+ },
+ {
+  "id": "barricade_a",
+  "count": 1,
+  "where": "first_reach: the thorn hurdle's frame"
+ },
+ {
+  "id": "ladder_wood_a",
+  "count": 1,
+  "where": "mouth: stands for the rope ladder's rungs, if the builder wants a file; else code"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 3,
+  "where": "coffin: the leavings of the feast"
+ },
+ {
+  "id": "bones_skulls_a",
+  "count": 1,
+  "where": "coffin: animals' and not only"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 1,
+  "where": "black_yard: the feast's board on two logs"
+ },
+ {
+  "id": "keg_a",
+  "count": 2,
+  "where": "black_yard"
+ },
+ {
+  "id": "jar_stoneware_a",
+  "count": 4,
+  "where": "black_yard, coffin"
+ },
+ {
+  "id": "candles_a",
+  "count": 3,
+  "where": "leaning_room; coffin; altar"
+ },
+ {
+  "id": "stump_cut_a",
+  "count": 2,
+  "where": "black_yard: the block; mouth"
+ },
+ {
+  "id": "woodpile_a",
+  "count": 1,
+  "where": "black_yard, under the slab"
+ },
+ {
+  "id": "log_plain_a",
+  "count": 5,
+  "where": "black_yard: seats about the fire"
+ },
+ {
+  "id": "log_rotten_a",
+  "count": 3,
+  "where": "mouth, first_reach"
+ },
+ {
+  "id": "rock_granite_split_a",
+  "count": 9,
+  "where": "every reach, at the feet of the walls"
+ },
+ {
+  "id": "rock_granite_cluster_a",
+  "count": 7,
+  "where": "coffin's mouth, boulders, look_out"
+ },
+ {
+  "id": "rock_granite_fang_a",
+  "count": 5,
+  "where": "the brows"
+ },
+ {
+  "id": "rock_granite_ledge_a",
+  "count": 6,
+  "where": "first_reach, cleft"
+ },
+ {
+  "id": "outcrop_granite_great_a",
+  "count": 4,
+  "where": "the hill's outside, and the ravine's foot"
+ },
+ {
+  "id": "rope_coil_a",
+  "count": 2,
+  "where": "mouth: on the ledge; look_out"
+ },
+ {
+  "id": "basket_a",
+  "count": 2,
+  "where": "coffin, black_yard"
+ },
+ {
+  "id": "stone_flat_a",
+  "count": 6,
+  "where": "cleft, strait: treads"
+ }
+]

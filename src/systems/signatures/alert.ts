@@ -28,7 +28,7 @@ export function alertOf(g: Game, f: Fight): { id: Entity; boat: Boat } | null {
 }
 
 /** The height of the sea in his court. */
-const water = (g: Game, f: Fight): number => g.world.ground(f.arena.x, f.arena.z) + (g.reality.floodAt ? REALITY.floodDepth * g.reality.flood : 0);
+const water = (g: Game, f: Fight): number => g.world.ground(f.arena.x, f.arena.z, f.arena.y) + (g.reality.floodAt ? REALITY.floodDepth * g.reality.flood : 0);
 
 /** The bulk of him her stem and her side meet, not the feelers that trail far out over the water. */
 const bulk = (g: Game, e: Entity): number => (g.ecs.c.body.get(e)?.radius ?? 0) * ALERT.flesh;
@@ -101,7 +101,7 @@ export function setDown(g: Game, f: Fight, foe: XZ): void {
   const d = distXZ(p, f.arena);
   const most = f.arena.radius - 1.5; // never outside the court
   if (d > most) [p.x, p.z] = [f.arena.x + ((p.x - f.arena.x) * most) / d, f.arena.z + ((p.z - f.arena.z) * most) / d];
-  me.pos = { x: p.x, y: g.world.ground(p.x, p.z), z: p.z };
+  me.pos = { x: p.x, y: g.world.ground(p.x, p.z, me.pos.y), z: p.z };
   me.prev = { ...me.pos }; // (a leap of a few metres: the splash covers it)
   a.boat.stood = undefined;
 }

@@ -1,0 +1,419 @@
+[
+ {
+  "id": "cradle_monster",
+  "what": "the cradle in Captain Orne's vessel, that held the creature, empty",
+  "words": "One great timber cradle for showing a marine monster, empty, standing level, eight times as long as it is high: two long keel baulks joined by nine heavy curved ribs like the ribs of a boat turned up, each rib padded with tarred canvas and hollowed for a body three metres thick; iron-strapped joints, broad leather and chain belts hanging burst from the rib ends, all torn inward, the padding stained dark with old brine, scales as big as saucers stuck in the tar. Brown pitch pine, rust, black tar. Photographic realism, true wood grain, every rib and strap readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, fish, whale, skeleton, bones, boat hull, water, letters, person",
+  "size": [
+   3.6,
+   1.9,
+   15.0
+  ],
+  "count": 1,
+  "where": "museum: along the keel",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "lift_cage",
+  "what": "the hotel's birdcage lift",
+  "words": "One passenger lift car of a grand hotel of about 1900, front view, standing level, a little higher than broad and deep: an open cage of wrought iron scrolls and brass rails, a panelled mahogany dado to waist height, a small upholstered bench along the back, a folding lattice gate half drawn, an operator's brass lever on a round post, a domed openwork roof with a cable eye, a small opal glass lamp, unlit. Brass gone brown, salt bloom on the varnish. Photographic realism, real iron and mahogany, every bar readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, buttons, numbers, letters, light, glow, shaft walls, modern",
+  "size": [
+   2.3,
+   3.1,
+   2.3
+  ],
+  "count": 1,
+  "where": "lift_shaft: the car",
+  "breaks": false,
+  "moves": "rides at 3 m/s; its gate folds",
+  "weight": 3,
+  "by": "row:martins_beach"
+ },
+ {
+  "id": "omnibus_station",
+  "what": "the hotel's station omnibus",
+  "words": "One horse-drawn hotel station omnibus of about 1900, standing level on four wheels with its shafts down on the ground, about twice as long as high: a closed body with four sash windows a side, curtains sun-rotted, a rear step and door hanging open, a rail for luggage on the roof with one hat box left on it, a high driver's seat, slender spoked wheels. Dark green varnish crazed and flaking, tan line work, rust, dried sand up to the hubs. Photographic realism, real coachwork, every panel and spoke readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, horses, driver, letters, name, motor car, bright paint",
+  "size": [
+   1.8,
+   2.7,
+   4.6
+  ],
+  "count": 1,
+  "where": "porch: at one side of the arch",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:cars"
+ },
+ {
+  "id": "luggage_cart",
+  "what": "a porter's cart, loaded",
+  "words": "One hotel porter's luggage cart of about 1910, standing level on two large and two small iron wheels, about as high as long: a flat slatted bed with an iron hoop handle, loaded with two leather suitcases, a round hat box, a rolled rug in straps, a tennis racket in its press and a child's tin pail. Brown leather gone white with mildew, dull brass locks. Photographic realism, real leather and wood, every bag readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, labels, letters, stickers, modern trolley, bright colours",
+  "size": [
+   0.9,
+   1.5,
+   1.6
+  ],
+  "count": 3,
+  "where": "undercroft: two; lobby: one",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "reception_desk",
+  "what": "the reception desk with its key rack",
+  "words": "One reception desk of a resort hotel of 1895 with its key rack behind it, front view, flat plain back, standing level, about one and a half times as broad as high: a panelled quartered-oak counter with a brown marble top and brass foot rail, an open ledger, a brass bell, an unlit lamp with a pleated shade; behind it, joined to it by a low swing gate, a tall oak rack of sixty small pigeonholes with keys on hooks, most of them there. Varnish dulled by salt, brass brown. Photographic realism, true oak grain, every pigeonhole readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, numbers, letters, clock, computer, light, glow",
+  "size": [
+   4.2,
+   2.9,
+   2.0
+  ],
+  "count": 1,
+  "where": "lobby: against the east wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:martins_beach"
+ },
+ {
+  "id": "palm_jardiniere",
+  "what": "a dead palm in its jar",
+  "words": "One dead kentia palm in a glazed earthenware jardiniere, standing upright, three times as high as the jar is broad: a bellied dark green jar with a plain moulded rim, chipped, on a short turned stand; dry cracked earth; six long arching fronds gone brown and brittle, hanging, two fallen down over the rim. Photographic realism, real glaze and dry leaves, every frond readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, green leaves, flowers, coconut, bright glaze, painted scene, several pots",
+  "size": [
+   1.4,
+   2.4,
+   1.4
+  ],
+  "count": 11,
+  "where": "lobby: six; ballroom: four; tower_suite: one",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "piano_grand",
+  "what": "the ballroom's piano",
+  "words": "One concert grand piano of about 1905, standing level on three turned legs, lid propped half open, about twice as long as high: black lacquer clouded white by salt air and lifting in scales along the edge, ivory keys yellow, several swollen up and stuck, rusted strings visible, a small round stool pushed under, a folded music desk, sand along the hinge. Photographic realism, real lacquer and ivory, keys and strings readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, letters, brand name, candelabra, shiny new, white piano",
+  "size": [
+   1.55,
+   1.75,
+   2.6
+  ],
+  "count": 1,
+  "where": "ballroom: on the orchestra's stand",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:music"
+ },
+ {
+  "id": "ballroom_chandelier",
+  "what": "the ballroom's gasolier",
+  "words": "One large hotel chandelier of about 1895 hanging from its rod, about as high as broad: a brass ring with twelve curved arms, each with a frosted tulip glass, unlit, three glasses broken, strings of dull glass drops sagging between the arms, a turned central stem with a ceiling rose, cobweb and dust grey over all. Brown brass, grey glass. Photographic realism, real brass and glass, every arm readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light, glow, candles burning, crystal sparkle, gold, letters",
+  "size": [
+   2.2,
+   2.4,
+   2.2
+  ],
+  "count": 2,
+  "where": "ballroom: over the floor, from the vault; lobby: one",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:chandeliers"
+ },
+ {
+  "id": "rocking_chair_veranda",
+  "what": "a rocking chair of the veranda",
+  "words": "One tall-backed hotel veranda rocking chair of about 1900, standing level, one and a half times as high as broad: turned maple posts, a woven cane back and seat, broad flat arms worn grey, long rockers; white paint nearly gone to silver wood, the cane broken through in one place, a plaid travelling rug fallen over one arm. Photographic realism, true wood grain and cane, every post readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, cushion bright, wicker peacock chair, modern, several chairs",
+  "size": [
+   0.72,
+   1.2,
+   0.95
+  ],
+  "count": 20,
+  "where": "veranda: nineteen in one row; tower: one",
+  "breaks": true,
+  "moves": "rocks a little as one passes",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "lantern_veranda",
+  "what": "a lantern of the veranda",
+  "words": "One hanging veranda lantern of a seaside hotel, about 1900, twice as high as broad: a six-sided copper frame with panes of ribbed amber-brown glass, a pierced vent cap, a hinged door, a short chain with a hook; copper dark brown with grey-green salt in the corners, one pane cracked across. Photographic realism, real copper and glass, every pane readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light, flame, glow, paper lantern, modern, bright colours",
+  "size": [
+   0.42,
+   0.8,
+   0.42
+  ],
+  "count": 14,
+  "where": "veranda: one in each bay; the lamp in it is the game's",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cast_six_toed",
+  "what": "the naturalists' plaster cast of the infant's foot",
+  "words": "One very large plaster cast of a sea creature's foot lying on a scarred oak board, twice as long as broad and knee high: a flat webbed foot with six blunt toes of unequal length, each ending in a thick worn claw, coarse scales the size of a palm printed over the instep, the ankle cut off flat; white plaster gone yellow-grey, seams from the mould left standing, one toe broken and glued, pencil ticks along a string line. Photographic realism, real plaster, every scale and seam readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, human foot, five toes, blood, flesh, letters, numbers, dinosaur, glow",
+  "size": [
+   1.0,
+   0.5,
+   1.9
+  ],
+  "count": 1,
+  "where": "smoking_room: on the long table",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:waite_small"
+ },
+ {
+  "id": "telescope_brass",
+  "what": "the tower's telescope",
+  "words": "One brass refracting telescope of about 1890 on a tall mahogany tripod, standing level, about as high as a man, its long tube tilted slightly down toward the horizon, a finder tube along it, a rack focus wheel, brass bound joints on the legs, a small shelf between them with two eyepieces. Brass dark brown with bright thumb marks at the focus wheel, varnish crazed. Photographic realism, real brass and mahogany, tube, wheel and legs readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, letters, modern telescope, dish, gold shine",
+  "size": [
+   0.9,
+   1.7,
+   1.7
+  ],
+  "count": 1,
+  "where": "tower: at the sea window",
+  "breaks": false,
+  "moves": "turns on its tripod",
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "ticket_booth",
+  "what": "Captain Orne's ticket booth",
+  "words": "One small wooden ticket booth of a seaside show of 1922, front view, standing level, twice as high as broad: six-sided, tongue and groove boards in faded broad stripes of brown-red and grey-white, a small arched window with a brass grille and a worn sill, a scalloped tin roof with one corner bent up by a storm, a blank painted board over the window with the paint washed off, a coil of numbered-ticket paper, blank, spilled from the sill. Photographic realism, true wood grain, every board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, person, bright paint, lights, clown",
+  "size": [
+   1.3,
+   2.7,
+   1.3
+  ],
+  "count": 1,
+  "where": "cove: at the wharf's foot",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:martins_beach"
+ },
+ {
+  "id": "bathing_hut",
+  "what": "a bathing hut",
+  "words": "One seaside bathing hut of about 1910, standing level on four small iron wheels, twice as high as broad: tongue and groove boards, steep gabled roof with plain bargeboards, a door with a round hole and a wooden latch, three steps let down in front, a striped awning in rags; white and blue-grey paint worn to silver wood on the sea side, sand and dried weed about the wheels. Photographic realism, true wood grain, every board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, person, bright colours, beach, several huts",
+  "size": [
+   1.8,
+   3.1,
+   2.6
+  ],
+  "count": 15,
+  "where": "sands: seven and one; the court: the cabins on both sides, seven",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:martins_beach"
+ },
+ {
+  "id": "lifeguard_station",
+  "what": "the life guards' station",
+  "words": "One beach life-saving station of 1922, standing level, twice as high as broad: a tall white wooden chair-stand of four splayed posts with a ladder up the front, a slatted seat for two under a small canvas awning, a rack on one side holding a wooden reel wound with thick rope, hooks below with two hollow ring-shaped canvas air-cushions, one missing; a torpedo-shaped tin float, a megaphone on its nail. Paint worn, rope dark with wet. Photographic realism, true wood grain and rope, every post readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, letters, red cross, flag, plastic, bright colours",
+  "size": [
+   1.7,
+   3.4,
+   1.9
+  ],
+  "count": 2,
+  "where": "sands: where the rope begins; the court: one on the shore side",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:martins_beach"
+ },
+ {
+  "id": "rope_great",
+  "what": "a length of the rope",
+  "words": "One straight length of very heavy hemp rope lying taut and level, forty times as long as thick, thick as a man's forearm, three great strands laid hard, dark with sea water, swollen, sand pressed into its lay, a few strands burst and standing out like hair, weed caught on it; cut square at both ends so that lengths can be joined. Photographic realism, real hemp, every strand and yarn readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, coil, knot, snake, tentacle, chain, letters, blood, hands",
+  "size": [
+   0.16,
+   0.16,
+   4.0
+  ],
+  "count": 9,
+  "where": "sands: four lengths from the station to the gate and under it; the court: on to the ring's far side",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "trunk_steamer_a",
+  "count": 9,
+  "where": "undercroft: six; tower_suite: one; lobby: two"
+ },
+ {
+  "id": "crate_stack_a",
+  "count": 3,
+  "where": "undercroft"
+ },
+ {
+  "id": "crate_harbour_a",
+  "count": 4,
+  "where": "undercroft; sea_cave"
+ },
+ {
+  "id": "chair_dining_a",
+  "count": 14,
+  "where": "ballroom: along the wall; museum: gallery, one"
+ },
+ {
+  "id": "table_round_a",
+  "count": 3,
+  "where": "veranda; smoking_room"
+ },
+ {
+  "id": "chair_wing_a",
+  "count": 5,
+  "where": "smoking_room; lobby"
+ },
+ {
+  "id": "range_iron_a",
+  "count": 3,
+  "where": "kitchens"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 2,
+  "where": "kitchens: the slab; smoking_room: the long table is table_refectory_a"
+ },
+ {
+  "id": "table_refectory_a",
+  "count": 1,
+  "where": "smoking_room"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 4,
+  "where": "kitchens, sea_cave"
+ },
+ {
+  "id": "basket_a",
+  "count": 3,
+  "where": "kitchens"
+ },
+ {
+  "id": "shelf_jars_a",
+  "count": 2,
+  "where": "kitchens"
+ },
+ {
+  "id": "bed_iron_a",
+  "count": 2,
+  "where": "tower_suite; museum: the guard's bunk"
+ },
+ {
+  "id": "washstand_a",
+  "count": 1,
+  "where": "tower_suite"
+ },
+ {
+  "id": "wardrobe_a",
+  "count": 1,
+  "where": "tower_suite"
+ },
+ {
+  "id": "chest_iron_a",
+  "count": 1,
+  "where": "sea_cave"
+ },
+ {
+  "id": "clock_longcase_a",
+  "count": 1,
+  "where": "lobby: stopped"
+ },
+ {
+  "id": "rug_worn_a",
+  "count": 3,
+  "where": "lobby, smoking_room, tower_suite"
+ },
+ {
+  "id": "chimneypiece_marble_a",
+  "count": 1,
+  "where": "lobby: on the west wall under the stair's head"
+ },
+ {
+  "id": "bollard_a",
+  "count": 5,
+  "where": "cove: the wharf"
+ },
+ {
+  "id": "lobster_pots_a",
+  "count": 3,
+  "where": "sea_cave, cove"
+ },
+ {
+  "id": "net_rack_a",
+  "count": 2,
+  "where": "sea_cave"
+ },
+ {
+  "id": "skiff_a",
+  "count": 2,
+  "where": "sea_cave; sands"
+ },
+ {
+  "id": "anchor_a",
+  "count": 1,
+  "where": "cove"
+ },
+ {
+  "id": "rope_coil_a",
+  "count": 4,
+  "where": "cove, museum, sands"
+ },
+ {
+  "id": "lantern_hand_a",
+  "count": 2,
+  "where": "sea_cave; undercroft"
+ },
+ {
+  "id": "rock_granite_split_a",
+  "count": 8,
+  "where": "sands, cove, sea_cave: the cliff's foot"
+ },
+ {
+  "id": "rock_granite_cluster_a",
+  "count": 8,
+  "where": "the same"
+ },
+ {
+  "id": "outcrop_granite_great_a",
+  "count": 6,
+  "where": "the headland under the inn, seen from the court"
+ }
+]

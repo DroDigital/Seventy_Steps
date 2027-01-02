@@ -5,10 +5,10 @@
  */
 
 import type { Entity } from '../../core/ecs';
-import { distXZ } from '../../core/geom';
 import { YOG } from '../../data/tuning';
 import type { Fight, Game } from '../components';
 import type { Signature } from '../signatures';
+import { planGap } from '../../world/storeys';
 
 const COOL = 45; // frames after passing through before a sphere takes the investigator again
 
@@ -23,7 +23,7 @@ function through(g: Game, e: Entity, f: Fight, to: Entity): void {
   const d = Math.hypot(dx, dz) || 1;
   const tr = g.ecs.c.transform.get(g.player.id)!;
   const [x, z] = [at.x + (dx / d) * (YOG.touch + 1), at.z + (dz / d) * (YOG.touch + 1)];
-  tr.pos = { x, y: g.world.ground(x, z), z };
+  tr.pos = { x, y: g.world.ground(x, z, at.y), z };
   tr.prev = { ...tr.pos };
   f.sig.cool = COOL;
   g.events.emit('Rewired', { entity: e });
@@ -36,7 +36,7 @@ export const YOG_SIGNATURE: Signature = {
     if (!spheres.length) return;
     if (f.sig.cool > 0) f.sig.cool--;
     const pp = g.ecs.c.transform.get(g.player.id)!.pos;
-    const k = spheres.findIndex((s) => distXZ(g.ecs.c.transform.get(s)!.pos, pp) <= YOG.touch);
+    const k = spheres.findIndex((s) => planGap(g.world, g.ecs.c.transform.get(s)!.pos, pp) <= YOG.touch);
     if (k >= 0 && !(f.sig.cool > 0)) return through(g, e, f, spheres[(k + 1) % spheres.length]);
     if (--f.sig.leapIn > 0) return;
     f.sig.leapIn = leapIn(g);

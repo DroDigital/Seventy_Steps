@@ -61,7 +61,7 @@ export function createBossFootfalls(g: Game, particles: Particles, felt: (p: V3,
         if (time >= last && time - last < BOSS_PRESENCE.gap) continue;
         footed.set(s.id, time);
         if (Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz < BOSS_PRESENCE.minSpeed) continue;
-        footfall(s.id, { x: s.x, y: g.world.ground(s.x, s.z), z: s.z }, 0.18 * c.body.get(s.id)!.radius, at, s.fore ? BOSS_PRESENCE.fore : 1);
+        footfall(s.id, { x: s.x, y: g.world.ground(s.x, s.z, s.y), z: s.z }, 0.18 * c.body.get(s.id)!.radius, at, s.fore ? BOSS_PRESENCE.fore : 1);
       }
       for (const [id, body] of c.body) {
         if (!great(id) || footed.has(id)) continue;

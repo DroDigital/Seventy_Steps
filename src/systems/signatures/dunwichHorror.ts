@@ -7,16 +7,16 @@
  */
 
 import { t } from '../../core/i18n';
-import { distXZ } from '../../core/geom';
 import { DUNWICH } from '../../data/tuning';
 import { startMove } from '../actions';
 import type { Fight, Game } from '../components';
 import type { Signature } from '../signatures';
+import { planGap } from '../../world/storeys';
 
 const lastPhase = (f: Fight): boolean => f.phase === f.script.phases.length - 1;
 
 const near = (g: Game, e: number, range: number): boolean =>
-  distXZ(g.ecs.c.transform.get(e)!.pos, g.ecs.c.transform.get(g.player.id)!.pos) <= range + (g.ecs.c.body.get(e)?.radius ?? 0);
+  planGap(g.world, g.ecs.c.transform.get(e)!.pos, g.ecs.c.transform.get(g.player.id)!.pos, g.ecs.c.body.get(e)?.height) <= range + (g.ecs.c.body.get(e)?.radius ?? 0);
 
 /** The incantation's last word: the Horror is undone. */
 function destroy(g: Game, e: number): void {

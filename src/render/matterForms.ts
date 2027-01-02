@@ -29,10 +29,10 @@ import { waterOver } from '../systems/wet';
 export const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const tau = Math.PI * 2;
 
-/** The surface under (x, z): the water's where there is any over the ground, else the ground's. */
-export function surfaceAt(g: Game, x: number, z: number): { y: number; wet: boolean } {
-  const floor = g.world.ground(x, z);
-  const water = waterOver(g, x, z);
+/** The surface under (x, z), asked from height `y`: the water's where there is any over the ground, else the ground's. */
+export function surfaceAt(g: Game, x: number, z: number, y?: number): { y: number; wet: boolean } {
+  const floor = g.world.ground(x, z, y);
+  const water = waterOver(g, x, z, y);
   return water !== null && floor < water - 0.05 ? { y: water, wet: true } : { y: floor, wet: false };
 }
 
@@ -94,9 +94,9 @@ export interface MatterForms {
   /** ...and laid out over the ground: nothing of one that lies nowhere. */
   lie(tone: MatterTone, s: Omit<SheetSpec, 'body' | 'foam' | 'flat'>): void;
   /** Where something a body `height` tall sets down, `hard` (0..1) comes down on the surface at (x, z). */
-  crown(x: number, z: number, height: number, hard: number, stuff: Stuff, time: number): void;
+  crown(x: number, z: number, height: number, hard: number, stuff: Stuff, time: number, from?: number): void;
   /** A body heaves up in the midst of it: a ring from `from` metres out to `to`. */
-  ring(x: number, z: number, from: number, to: number, height: number, hard: number, stuff: Stuff, time: number): void;
+  ring(x: number, z: number, from: number, to: number, height: number, hard: number, stuff: Stuff, time: number, under?: number): void;
   /** The ground at `at` bursts, `radius` metres of it; `power` 0..1: how much of it is drawn. */
   burst(at: V3, radius: number, stuff: Stuff, power: number, time: number, lit?: boolean): void;
   /** Something `size` metres across that flew along `way` breaks: on the ground it stands up round it, on a wall or a body it is thrown back off it; `loud` 0..1. */
@@ -117,15 +117,15 @@ export function createMatterForms(g: Game, fx: Particles, sheets: FxSheets, chip
   const isMatter = (t: TrailTone): t is MatterTone => 'spec' in t;
   /** How the ground round `at` rises, over `r` metres of it: none where what is thrown stands on water or in the air. */
   const slopeAt = (at: V3, r: number): readonly [number, number] => {
-    const s = surfaceAt(g, at.x, at.z);
+    const s = surfaceAt(g, at.x, at.z, at.y);
     if (s.wet || Math.abs(at.y - s.y) > 0.3) return [0, 0];
     const d = Math.max(0.5, Math.min(6, r * 0.7));
     const steep = (a: number, b: number): number => Math.max(-STEEP, Math.min(STEEP, (a - b) / (2 * d)));
-    return [steep(g.world.ground(at.x + d, at.z), g.world.ground(at.x - d, at.z)), steep(g.world.ground(at.x, at.z + d), g.world.ground(at.x, at.z - d))];
+    return [steep(g.world.ground(at.x + d, at.z, at.y), g.world.ground(at.x - d, at.z, at.y)), steep(g.world.ground(at.x, at.z + d, at.y), g.world.ground(at.x, at.z - d, at.y))];
   };
   const forms: MatterForms = {
     drop(at, v, size, tone, floor) {
-      const rests = floor ?? surfaceAt(g, at.x, at.z).y;
+      const rests = floor ?? surfaceAt(g, at.x, at.z, at.y).y;
       if (!isMatter(tone) || tone.of === 'water') {
         fx.spawn({
           x: at.x, y: at.y, z: at.z, vx: v.x, vy: v.y, vz: v.z, life: rand(0.6, 1.15), size, grow: 0.5, color: Math.random() < 0.6 ? tone.foam : mixRgb(tone.body, tone.foam, 0.55), gravity: 9.8, drag: 0.35, hold: 0.7,
@@ -163,7 +163,7 @@ export function createMatterForms(g: Game, fx: Particles, sheets: FxSheets, chip
     },
 
     leave(at, radius, { tones: of }, seconds = CAST.leaves) {
-      const { y, wet } = surfaceAt(g, at.x, at.z);
+      const { y, wet } = surfaceAt(g, at.x, at.z, at.y);
       if (wet) return;
       for (const tone of of) forms.lie(tone, { at: { x: at.x, y, z: at.z }, from: radius * 0.8, to: radius, up: radius, life: seconds });
     },
@@ -186,8 +186,8 @@ export function createMatterForms(g: Game, fx: Particles, sheets: FxSheets, chip
       }
     },
 
-    crown(x, z, height, hard, { look, tones: of }, time) {
-      const { y, wet } = surfaceAt(g, x, z);
+    crown(x, z, height, hard, { look, tones: of }, time, from) {
+      const { y, wet } = surfaceAt(g, x, z, from);
       const span = spanOf(height);
       const at = { x, y: y + 0.02, z };
       const one = (tone: MatterTone, k: number, within: boolean): void => {
@@ -221,8 +221,8 @@ export function createMatterForms(g: Game, fx: Particles, sheets: FxSheets, chip
       flashLight({ x, y: y + 0.12 * span, z }, look.line, (0.5 + 0.35 * hard) * lightOf(of, wet), 0.54 * span, 0.3);
     },
 
-    ring(x, z, from, to, height, hard, { look, tones: of }, time) {
-      const { y, wet } = surfaceAt(g, x, z);
+    ring(x, z, from, to, height, hard, { look, tones: of }, time, under) {
+      const { y, wet } = surfaceAt(g, x, z, under);
       const span = spanOf(height);
       const at = { x, y: y + 0.02, z };
       const one = (tone: MatterTone, k: number, within: boolean): void => {
@@ -252,7 +252,7 @@ export function createMatterForms(g: Game, fx: Particles, sheets: FxSheets, chip
     },
 
     burst(at, radius, { look, tones: of }, power, time, lit = true) {
-      const { y, wet } = surfaceAt(g, at.x, at.z);
+      const { y, wet } = surfaceAt(g, at.x, at.z, at.y);
       const foot = { x: at.x, y: Math.max(at.y, y) + 0.02, z: at.z };
       const B = SPLASH.burst;
       const high = Math.min(B.up[1], Math.max(B.up[0], radius * B.up[2]));
@@ -277,7 +277,7 @@ export function createMatterForms(g: Game, fx: Particles, sheets: FxSheets, chip
 
     splash(at, way, size, { look, tones: of }, on, loud, time) {
       const S = SPLASH.shot;
-      const { y, wet } = surfaceAt(g, at.x, at.z);
+      const { y, wet } = surfaceAt(g, at.x, at.z, at.y);
       const flat = Math.hypot(way.x, way.z) || 1;
       const [dx, dz] = [way.x / flat, way.z / flat];
       const wide = S.wide[0] + size * S.wide[1];

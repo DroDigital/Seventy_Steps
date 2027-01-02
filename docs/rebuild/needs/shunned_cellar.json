@@ -1,0 +1,484 @@
+[
+ {
+  "id": "fireplace_kitchen_cavernous",
+  "what": "the crude and cavernous fireplace of blackened brick",
+  "words": "One huge crude cellar-kitchen fireplace of blackened brick, Rhode Island, about 1763, standing flat against a wall, about two and a third times as wide as it is high: a cavernous square opening a man could walk into, a massive rough-hewn granite lintel across it, thick brick cheeks bulging and crumbling, in the back a dark arched oven mouth with a rusted iron door hanging by one hinge, a rusted stump of crane, broken hooks, one andiron fallen over, soot and white salt streaks running down the brick. Empty and cold. Flat at the back. Photographic realism, true hand-made brick and rusted iron, every brick, hook and the lintel readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several fireplaces, fire, flames, logs, mantel ornaments, marble, tidy",
+  "size": [
+   6.2,
+   2.9,
+   1.7
+  ],
+  "count": 1,
+  "where": "cellar: the −x wall, before it the shape on the floor",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:hearths"
+ },
+ {
+  "id": "crookes_tube_stand",
+  "what": "the large and specially fitted Crookes tube",
+  "words": "One large scientific vacuum tube on a stand, American, 1919, about twice as high as it is wide: a pear-shaped clear glass bulb as long as an arm, held level in a wooden clamp on a heavy adjustable tripod of oak and brass, a round dished metal plate inside it, sealed glass necks with wires at both ends; behind it two curved reflectors of polished tin on jointed arms and a square lead screen with a slot; black rubber cables hang down in loops to nowhere. Used, scratched, fingermarked, dust on the wood. Photographic realism, true glass, brass and oak, every clamp, plate and cable readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tubes, light, lightning, camera, telescope, ray gun, steampunk gears",
+  "size": [
+   0.95,
+   1.75,
+   0.8
+  ],
+  "count": 1,
+  "where": "cellar: −z side beyond the ring, aimed at the hearth; one spark now and then is the engine's",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:instruments"
+ },
+ {
+  "id": "flamethrower_1918_pack",
+  "what": "military flame-thrower of the war",
+  "words": "One military portable flame-thrower of 1918 standing upright on the floor, about one and a half times as high as it is wide: two tall steel cylinders and one small one strapped side by side in a frame with worn canvas shoulder straps, brass valves on top, a long thick rubber hose coiled down to a thin steel lance with a tap leaning against it. Olive-grey paint chipped to rust at the edges, oil stains, canvas dirty. Photographic realism, true painted steel, brass and canvas, every valve, strap and hose readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several packs, fire, soldier, diving tanks, modern, brand, warning label",
+  "size": [
+   0.55,
+   0.85,
+   0.4
+  ],
+  "count": 2,
+  "where": "cellar: beside the camp chair",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:gear"
+ },
+ {
+  "id": "batteries_storage_1919",
+  "what": "powerful storage batteries",
+  "words": "One bank of six old storage batteries in a low wooden tray with rope handles, American, 1919, about three times as wide as it is high: thick square glass jars in a row, each with grey lead plates and cloudy acid inside, joined on top by heavy lead straps and brass wing nuts, two thick black cables ending in clamps thrown across them. Crusted white at the terminals, the tray acid-burnt and dark. Photographic realism, true glass, lead and wood, every jar, strap and nut readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several trays, modern car battery, plastic, labels, wires in bright colours",
+  "size": [
+   1.1,
+   0.42,
+   0.4
+  ],
+  "count": 2,
+  "where": "street_cellar, cellar: behind the tube",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cot_camp_canvas",
+  "what": "the folding camp cot",
+  "words": "One folding camp cot, American army pattern, 1918, about four times as long as it is high: stained canvas laced on two long ash rails over three crossed pairs of legs with iron bolts, a rumpled grey blanket thrown back, a flat pillow with a hollow in it. The canvas sags in the middle and is wet along one side. Photographic realism, true canvas, ash wood and wool, every leg, lacing and fold readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cots, person, mattress, hospital bed, modern sleeping bag",
+  "size": [
+   1.95,
+   0.5,
+   0.7
+  ],
+  "count": 1,
+  "where": "cellar: −z side beyond the ring",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "chair_camp_folding",
+  "what": "camp chair",
+  "words": "One folding camp chair of 1918, about as high as it is wide: a crossed frame of ash wood with iron pivots, seat and back of thick brown canvas gone slack, a dark overcoat folded over the back. Scuffed, one foot muddy. Photographic realism, true ash wood and canvas, every bar and fold readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several chairs, director name, person, aluminium, beach stripes",
+  "size": [
+   0.6,
+   0.85,
+   0.55
+  ],
+  "count": 2,
+  "where": "cellar (1), street_cellar (1, folded back)",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "hat_straw_yellowed",
+  "what": "the yellowed straw hat of his uncle",
+  "words": "One man's old-fashioned stiff straw hat, about 1900, about four times as wide as it is high: flat crown, flat brim, plaited straw gone deep yellow and brittle, a faded black ribbon round it, the brim cracked in one place and curled by damp. Photographic realism, true plaited straw, every plait readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several hats, head, person, cowboy hat, bright colour, new",
+  "size": [
+   0.34,
+   0.1,
+   0.3
+  ],
+  "count": 1,
+  "where": "street_cellar: on the folded chair",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "carboy_acid_wicker",
+  "what": "carboy of sulphuric acid in its wicker",
+  "words": "One great glass carboy of an American chemical works, 1919, about one and a half times as high as it is wide: a fat round bottle of thick grey-green glass with a short neck and a ground stopper wired down under a clay cap, sitting to its shoulders in a rough splint basket packed with straw, two rope handles. The liquid inside is clear and heavy, the straw scorched brown where it dripped. Photographic realism, true thick glass, splint and straw, every splint and wire readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bottles, label, wine, bright green, demijohn new, smoke",
+  "size": [
+   0.55,
+   0.82,
+   0.55
+  ],
+  "count": 6,
+  "where": "street_cellar: in a row by the street door",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:vessels"
+ },
+ {
+  "id": "mask_gas_1918",
+  "what": "military gas-mask",
+  "words": "One military gas mask of 1918 hung by its straps, about as wide as it is high: a face piece of stained khaki rubbered cloth with two round glass eyepieces in brass rims, a corrugated hose falling to a square canvas satchel with a tin canister. Creased, cracked, one glass scratched white. Photographic realism, true rubbered cloth and brass, every strap and rib of the hose readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several masks, head, soldier, helmet, plague doctor, modern",
+  "size": [
+   0.32,
+   0.55,
+   0.2
+  ],
+  "count": 1,
+  "where": "street_cellar: over the first carboy",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "row:gear"
+ },
+ {
+  "id": "limb_elbow_titan",
+  "what": "the titan elbow: the fold of the bent limb",
+  "words": "One colossal soft pale limb without hand or foot, bent double on itself like a gigantic soft stovepipe folded in two, about as wide as it is high: a smooth thick cylinder that comes up at one side, folds at the top in a tight heavy crease with swollen wrinkles on the inner side, and goes down at the other, both ends cut off straight. Its skin is dull blue-white, fishy, like putrid jelly under a thin glassy film, faintly mottled, sagging, with a few long shallow folds and wet streaks; no features at all. Photographic realism, true semi-translucent jelly and wet skin, the crease and every fold readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several limbs, fingers, hand, claws, suckers, worm mouth, eyes, faces, scales, blood, plastic pipe",
+  "size": [
+   14,
+   9,
+   4.5
+  ],
+  "count": 1,
+  "where": "elbow: the fold under the roof; its two legs go on in code into the clay with the same skin. If a model will not take light a hand's breadth deep, make all of it in code and use this for its form",
+  "breaks": false,
+  "moves": "breathes by a hand's breadth when one is not looking at it",
+  "weight": 3,
+  "by": "solo"
+ },
+ {
+  "id": "fungi_pipes_shunned",
+  "what": "the detestable parodies of Indian pipes",
+  "words": "One dense cluster of sickly pale fungi growing from a clot of black earth, about as high as it is wide: twenty thin drooping white stalks like clay tobacco pipes, bent over at the top with ragged fleshy bells, swollen knuckle-like joints, some collapsed in slime, among them two or three thick finger-like stumps. Colours dead white, tallow yellow, brown at the edges, moist. Photographic realism, true wet fungus flesh, every stalk and bell readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several clusters, pretty mushrooms, red caps, fairy, bright green, hand, face",
+  "size": [
+   0.6,
+   0.55,
+   0.5
+  ],
+  "count": 30,
+  "where": "cellar_stair, bins, grave, nitre, elbow, cellar: along the wall foot",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:fungi"
+ },
+ {
+  "id": "fungi_toadstool_shunned",
+  "what": "the detestable parodies of toadstools",
+  "words": "One low spreading growth of diseased pale toadstools fused together, about three times as wide as it is high: flat lopsided caps grown into one another at different heights, their edges split and dripping, thick bulging stems, gills hanging out like torn leather, a crust of white mould creeping over the earth clot they grow from. Colours tallow, grey, dull ochre and brown rot, moist. Photographic realism, true rotten fungus flesh, every cap and gill readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several clusters, red caps with dots, fairy, cute, bright green, face",
+  "size": [
+   1.1,
+   0.4,
+   0.9
+  ],
+  "count": 24,
+  "where": "the same chambers; great ones, twice the size, in `elbow`",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:fungi"
+ },
+ {
+  "id": "doorcase_ionic_rotten",
+  "what": "the weather-beaten front door with its broken fanlight, pilasters and pediment",
+  "words": "One Georgian front doorway of wood, Providence, 1763, a flat piece for a house wall, about one and a half times as high as it is wide: a six-panelled door standing a hand's breadth open, over it a semicircular fanlight with most of its glass broken and thin bars hanging, at each side a flat fluted Ionic pilaster, rotten at the foot so that the bricks show behind, above them a heavy triangular pediment riddled with wormholes, one end sagging. Grey-white paint left in curling scales on bare grey pine, black damp at the bottom. Flat at the back. Photographic realism, true weathered pine and flaked paint, every flute, panel and moulding readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doors, new paint, brass knocker, lamp, house number, steps, stone columns",
+  "size": [
+   2.6,
+   3.7,
+   0.5
+  ],
+  "count": 1,
+  "where": "garden: the front of the house, over the way into the hall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:doorways"
+ },
+ {
+  "id": "kettle_tripod_knotty",
+  "what": "rusted kettle fallen from its tripod of knotty sticks",
+  "words": "One garden ornament in ruins, New England, nineteenth century, about as high as it is wide: a tripod of three crooked knotty cedar sticks tied at the top with rusted wire, leaning, one leg broken; under it a big round-bellied iron kettle fallen on its side, rusted through at the bottom, dead creeper stalks and black earth spilling out of it, its hoop handle still caught on a stick. Photographic realism, true knotty cedar and rusted cast iron, every stick and the kettle readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several kettles, fire, witch, soup, green plants, campfire",
+  "size": [
+   1.1,
+   1.25,
+   1.0
+  ],
+  "count": 2,
+  "where": "garden",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:vessels"
+ },
+ {
+  "id": "tree_apple_dead_twisted",
+  "what": "barren, gnarled and terrible old tree",
+  "words": "One dead old apple tree without leaves, about as high as it is wide: a short thick trunk twisted like wrung cloth and leaning, hollow on one side, big swollen knots, heavy low limbs that bend all to one side and turn down at the ends into a dense net of crooked black twigs. Bark grey, scaling, with patches of pale lichen, one limb split off and hanging. Photographic realism, true apple bark and dead wood, every limb and knot readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several trees, leaves, apples, blossom, face in the trunk, hands, grass plane",
+  "size": [
+   6.5,
+   6,
+   6
+  ],
+  "count": 5,
+  "where": "garden (4), outside the wall (1)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "chests_heap_shrouded",
+  "what": "the massed wreckage of the attic, dust-shrouded",
+  "words": "One huge heap of old household wreckage piled to twice a man's reach in an attic, about twice as long as it is high: sea-chests, a cradle, broken Windsor and ladder-back chairs with their legs in the air, a small flax wheel, a rolled mattress, picture frames without pictures, bandboxes, all grown together under a thick felt of grey dust and hanging curtains of old cobweb, so that the whole looks like one hunched thing. Dull browns and greys. Flat at the back. Photographic realism, true old wood, dust and web, every chest and chair leg readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several heaps, tidy, modern things, sheet ghosts, person, animal, bright colours",
+  "size": [
+   4.4,
+   2.7,
+   1.8
+  ],
+  "count": 8,
+  "where": "gable: the two banks along the lane, turned and scaled .8 to 1.15",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coffin_huguenot_hanging",
+  "what": "a Roulet coffin, black, held by roots",
+  "words": "One narrow six-sided coffin of about 1700, black with age, about four times as long as it is high, gripped by thin tree roots that go round it like cords and trail beyond both ends: bottom boards sprung, one side fallen in, the lid sunk, iron nails rusted to brown rosettes, wet clay in every joint, hair-like rootlets growing through the boards. Photographic realism, true rotten wood, clay and root bark, every board and root readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coffins, skeleton, skull, cross, name plate, new wood, velvet",
+  "size": [
+   2.1,
+   0.6,
+   0.75
+  ],
+  "count": 9,
+  "where": "grave: standing out of the walls and hanging from the roof, all heads one way; three fallen",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "root_contour_arm",
+  "what": "tree-root grown to an uncanny contour",
+  "words": "One thick old apple root as it would hang through a cellar roof, about three times as long as it is wide, natural and not carved: it comes down as a gnarled trunk, bends sharply once like an elbow, swells, and ends in five or six long crooked rootlets that spread and curl; bark dark brown and wet, pale where it is scraped, clots of earth and white mould on it. Photographic realism, true root bark, every rootlet and knot readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several roots, hand with nails, skin, carved wood, snake, leaves",
+  "size": [
+   0.9,
+   2.6,
+   0.8
+  ],
+  "count": 7,
+  "where": "nitre, bins, the back stair's wet wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "spinet_rotten",
+  "what": "harpsichord with mushrooms along its keys",
+  "words": "One small old harpsichord of about 1770 on four square tapered legs, about twice as wide as it is high: a long wing-shaped case of dark walnut warped open at the seams, lid down and split, the keyboard uncovered, half its keys sunk, broken or missing, small pale mushrooms growing in a row between them, one leg given way so that it leans. Veneer peeling in curls, wood grey with mould. Photographic realism, true rotten walnut and bone keys, every key and peeled strip readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several pianos, upright piano, grand piano black lacquer, sheet music, candle, gold",
+  "size": [
+   1.9,
+   0.9,
+   0.8
+  ],
+  "count": 1,
+  "where": "parlour: between the street windows",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:music"
+ },
+ {
+  "id": "horse_rocking_bare",
+  "what": "rocking-horse without paint or head",
+  "words": "One old wooden rocking horse of about 1790, about as high as it is long, its head broken off at the neck leaving a splintered peg: a barrel-shaped body of pine, four stiff legs on two long curved rockers, tufts of real hair where the tail was, two nails where the saddle was. No paint left, wood grey and greasy, one rocker cracked. Photographic realism, true bare pine, every leg and rocker readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several horses, head, paint, saddle, carousel, blood",
+  "size": [
+   0.95,
+   0.7,
+   0.35
+  ],
+  "count": 1,
+  "where": "upstairs: by the window on the hill",
+  "breaks": false,
+  "moves": "rocks",
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "press_cider_wormed",
+  "what": "cider press in the bins",
+  "words": "One old farm cider press, Rhode Island, eighteenth century, about one and a half times as high as it is wide: two massive oak posts and a crossbeam, a great wooden screw through it as thick as a leg, a round slatted tub under it on a grooved bed with a spout, dark fruit pulp dried in the slats with pale fungus growing out of it. Oak black and wormed, iron hoops scaled. Photographic realism, true wormed oak and iron, every slat and the screw thread readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several presses, guillotine, apples, printing press, juice",
+  "size": [
+   1.2,
+   1.9,
+   1.0
+  ],
+  "count": 1,
+  "where": "bins: the middle of the far end",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "row:farm"
+ },
+ {
+  "id": "wheel_spinning_great",
+  "count": 3,
+  "where": "gable (see deserted_house)"
+ },
+ {
+  "id": "pump_yard_iron",
+  "count": 1,
+  "where": "garden (see witch_house)"
+ },
+ {
+  "id": "cradle_a",
+  "count": 1,
+  "where": "upstairs"
+ },
+ {
+  "id": "chair_ladderback_a",
+  "count": 4,
+  "where": "bedroom: Rhoby's, facing the door; back_kitchen"
+ },
+ {
+  "id": "chair_windsor_a",
+  "count": 3,
+  "where": "parlour, gable"
+ },
+ {
+  "id": "settle_a",
+  "count": 1,
+  "where": "back_kitchen"
+ },
+ {
+  "id": "mirror_standing_a",
+  "count": 1,
+  "where": "parlour"
+ },
+ {
+  "id": "bookcase_oak_low_a",
+  "count": 1,
+  "where": "bedroom"
+ },
+ {
+  "id": "urn_stone_a",
+  "count": 3,
+  "where": "garden: two down"
+ },
+ {
+  "id": "well_stone_a",
+  "count": 1,
+  "where": "garden: the yard's well"
+ },
+ {
+  "id": "cask_rack_a",
+  "count": 3,
+  "where": "bins"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 6,
+  "where": "bins"
+ },
+ {
+  "id": "sacks_a",
+  "count": 3,
+  "where": "bins"
+ },
+ {
+  "id": "coffin_pine_a",
+  "count": 2,
+  "where": "grave: the ghouls' newer ones"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 4,
+  "where": "grave"
+ },
+ {
+  "id": "grave_slate_skull_a",
+  "count": 3,
+  "where": "grave: fallen in from above, turned to the clay"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 2,
+  "where": "back_kitchen, bins"
+ },
+ {
+  "id": "lantern_hand_a",
+  "count": 3,
+  "where": "gable, grave, cellar's crane"
+ },
+ {
+  "id": "candles_a",
+  "count": 2,
+  "where": "parlour"
+ },
+ {
+  "id": "bucket_a",
+  "count": 7,
+  "where": "upper_landing"
+ },
+ {
+  "id": "tools_a",
+  "count": 1,
+  "where": "street_cellar: the nephew's pick and spade"
+ },
+ {
+  "id": "rubble_fieldstone_a",
+  "count": 5,
+  "where": "bins: the fallen foundation; grave"
+ },
+ {
+  "id": "planks_a",
+  "count": 3,
+  "where": "bins, stairwell"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 3,
+  "where": "garden: the farther urn; bedroom: under the chair; gable"
+ },
+ {
+  "id": "vial_silver_a",
+  "count": 1,
+  "where": "cellar: the Dutch oven"
+ }
+]

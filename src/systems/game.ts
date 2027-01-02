@@ -234,7 +234,7 @@ function standAtEdge(g: Game, foe: Entity): void {
   const gap = body.radius + 4;
   if (Math.hypot(me.pos.x - at.x, me.pos.z - at.z) >= gap) return;
   const z = at.z + gap;
-  me.pos = { x: at.x, y: g.world.ground(at.x, z), z };
+  me.pos = { x: at.x, y: g.world.ground(at.x, z, at.y), z };
   me.prev = { ...me.pos };
   me.yaw = me.prevYaw = Math.PI; // toward -z, where the body stands
 }
@@ -267,7 +267,7 @@ function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
   g.camera.still = lookX !== 0 || lookY !== 0 ? 0 : (g.camera.still ?? 0) + 1;
   if (helm && !focus && g.camera.still > ALERT.view.still) g.camera.recenter = 2;
   const frame = locked !== null && !g.player.mount.active && !helm ? frameOf(g, locked) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
-  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, swing, water: (x, z) => waterOver(g, x, z), behind: tr.yaw + (helm ? ALERT.view.aside : 0), distance: (helm ? ALERT.view.boom : g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
+  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, swing, water: (x, z, y) => waterOver(g, x, z, y), behind: tr.yaw + (helm ? ALERT.view.aside : 0), distance: (helm ? ALERT.view.boom : g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
 }
 
 /**

@@ -159,7 +159,7 @@ export function createWalkSheet(g: Game, renderer: THREE.WebGLRenderer, camera: 
     const frame = WALK_FRAME[rides ? 'rides' : 'walks'];
     const tune = CAMERA_MODES[g.camera.mode];
     const [dist, yaw] = [rides ? tune.mountDistance : tune.distance, yawOfDir(twin.face)];
-    const rises = Array.from({ length: GROUND / RISE + 1 }, (_, k) => g.world.ground(twin.x + Math.sin(yaw) * k * RISE, twin.z + Math.cos(yaw) * k * RISE) - twin.y);
+    const rises = Array.from({ length: GROUND / RISE + 1 }, (_, k) => g.world.ground(twin.x + Math.sin(yaw) * k * RISE, twin.z + Math.cos(yaw) * k * RISE, twin.y) - twin.y);
     const rests: Three = [-tune.shoulder, tune.pivotHeight + (rides ? LIFT : 0) + Math.sin(tune.pitch) * dist - frame.middle[0], -Math.cos(tune.pitch) * dist - frame.middle[1]];
     [since, mean] = [-1, null];
     return { gate, twin, side: aboutGate(gate, pass.from).ahead < 0 ? -1 : 1, frame, rides, rises, rests, sheet: null };
@@ -276,7 +276,7 @@ export function createWalkSheet(g: Game, renderer: THREE.WebGLRenderer, camera: 
       const { uLanternColor: light, uLanternRange, uLanternDecay } = worldUniforms;
       return {
         at: beyondPane(w.gate, w.side, soles),
-        to: [0, g.world.ground(w.twin.arrive.x, w.twin.arrive.z) - w.twin.y, WORLD.gateArrive],
+        to: [0, g.world.ground(w.twin.arrive.x, w.twin.arrive.z, w.twin.arrive.y) - w.twin.y, WORLD.gateArrive],
         rises: w.rises,
         phase: w.rides ? g.player.mount.phase : GAIT.phase / (2 * Math.PI),
         hz: w.rides ? cyclesFor(pace / SIM.hz, pace) * SIM.hz : GAIT.hz,

@@ -109,14 +109,14 @@ export function createBodyPush(g: Game): BodyPush {
   };
 
   /** Lays a ring where the boot landed: a stride on, alternating the feet. */
-  const step = (x: number, z: number, yaw: number, time: number, speed: number): void => {
+  const step = (x: number, y: number, z: number, yaw: number, time: number, speed: number): void => {
     const s = stride(g);
     const [fx, fz] = [Math.sin(yaw), Math.cos(yaw)]; // forward
     const [rx, rz] = [-Math.cos(yaw), Math.sin(yaw)]; // and to the right
     const k = Math.min(1, speed / F.quick);
     const strength = s.hold || F.strength[0] + (F.strength[1] - F.strength[0]) * k;
     const [bx, bz] = [x + rx * s.side * foot + fx * 0.1, z + rz * s.side * foot + fz * 0.1];
-    const deep = puddleUnder(g, bx, g.world.ground(bx, bz), bz, wetness.value);
+    const deep = puddleUnder(g, bx, g.world.ground(bx, bz, y), bz, wetness.value);
     u.uStep.value[ring].set(bx, bz, time, strength * (F.beside + (1 - F.beside) * deep));
     ring = (ring + 1) % F.slots;
     foot = -foot;
@@ -163,7 +163,7 @@ export function createBodyPush(g: Game): BodyPush {
         walked += moved;
         if (walked >= stride(g).len) {
           walked = 0;
-          step(me.x, me.z, tr.yaw, time, dt > 0 ? moved / dt : 0);
+          step(me.x, me.y, me.z, tr.yaw, time, dt > 0 ? moved / dt : 0);
         }
       }
     },

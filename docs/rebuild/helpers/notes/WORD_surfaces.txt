@@ -1,0 +1,13 @@
+==== FROM THE LEAD, 2027-01-01 04:36 UTC: the author's newest word on the surfaces. This run was stopped for it; nothing is broken.
+(It is really mine: the handbook you were told to read first, /tmp/claude-0/s/191717298338/scratchpad/notes/HANDBOOK.md, now ends with a section "News from the lead" that says the same.) ====
+The author, word for word: "also for the new textures you will implement don't decimate them into that retro style, just at most fix tiling or adjust them a bit in blender or by code to make everything fit visually".
+Your way is right (real photographs, no palette, the tiling mended by cuts); what it means for the pages:
+1. SIZE. Your photographs hold about 1,000 pixels to the metre and a page of 1024 for four metres keeps 256 of them: that is the decimating the author forbids. Make every page 2048 pixels for its four metres (512 to the metre); what is seen at arm's length
+   (joinery, panel, wainscot, parquet, paper, counters, metals, fabrics) 2048 for two metres or as its photograph has it. The form page the same size as the colour page; the deep page may stay at half. The cuts may be found at the present size and laid at the doubled one
+   (masks enlarged, offsets doubled, the joint feathered by two or three pixels), so it need not take four times as long.
+2. NOTHING LOST ON THE WAY: WebP of quality 90 or more for colour, 92 or more for the form page; resample with a good filter once, not several times; no palette, no posterising, no pixel grid, no dither, no flattened contrast. The repository has no ceiling on file sizes: say what the whole weighs.
+3. THE PHOTOGRAPH STAYS THE PHOTOGRAPH. Allowed: mending the tiling, taking the light out, one gentle change of brightness, warmth and saturation so that it fits its neighbours and the halls stay as dark as they must, and age (soot, damp, wear, moss) that is itself photographed or read from the relief. Not allowed: what looks
+   drawn or painted over. Lay every page beside its own photograph at the same scale (a sheet of pairs): the same stuff, as sharp, as rich. Where the page is the poorer one, mend it. The stones you laid by your own plan must wear the photograph at its own sharpness too.
+4. Write the rule, with the author's words, into docs/SURFACES.md (section 1 says 1024 now) and into `size`/`metres` of src/data/surfaces.ts; then make all pages, look them over once more, commit, hand over.
+When you have read this, delete the three lines marked "the lead's word" at the top of main() in tools/surfaces/make.py, and run again.
+==== end of the lead's word ====

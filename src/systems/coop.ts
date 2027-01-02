@@ -45,14 +45,14 @@ export function besideHost(g: Game, around?: V3): Place {
     for (const r of [COOP.beside, COOP.beside * 0.6]) {
       const x = at.x + Math.sin(yaw) * r;
       const z = at.z + Math.cos(yaw) * r;
-      const y = g.world.ground(x, z);
+      const y = g.world.ground(x, z, at.y);
       if (Math.abs(y - at.y) > 1.2 || !hasLineOfSight(g.world, eye, { x, y: y + PLAYER.eyeHeight, z })) continue;
       const p = { x, y, z };
       resolveCapsule(g.world, p, PLAYER.radius, PLAYER.height);
-      if (Math.hypot(p.x - x, p.z - z) < 0.5) return { x: p.x, z: p.z, yaw: host.yaw };
+      if (Math.hypot(p.x - x, p.z - z) < 0.5) return { ...p, yaw: host.yaw };
     }
   }
-  return { x: at.x, z: at.z, yaw: host.yaw }; // nowhere better: at their side, and the bodies part (movement.ts)
+  return { x: at.x, y: at.y, z: at.z, yaw: host.yaw }; // nowhere better: at their side, and the bodies part (movement.ts)
 }
 
 /** Calls a companion to the host's side; false when one is already here. */

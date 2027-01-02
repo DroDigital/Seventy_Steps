@@ -22,6 +22,7 @@ import { chunkContent } from '../world/chunks';
 import { groundAt } from '../world/groundKind';
 import { segmentDistance } from '../world/roads';
 import { chunkOf, realmAt } from '../world/worldMap';
+import { inDungeon } from '../world/terrain';
 import { BLASTS, type Wave } from './blastWaves';
 import type { Figure } from './figures';
 import { MODEL_STEPS, stepReader } from './models/modelSteps';
@@ -39,7 +40,8 @@ const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 const known = new Map<number, number>(); // the ground does not change: a place asked about once is known (half a metre a side)
 /** How much snow lies at a point: 1 on the open snow, `SNOW.boots.trodden` on a road through it, 0 where there is none. */
-export function snowAt(g: Game, x: number, z: number): number {
+export function snowAt(g: Game, x: number, z: number, y?: number): number {
+  if (y !== undefined && inDungeon(x, z, y)) return 0; // (under the land, or on a floor of a hollow: none falls there)
   const key = (Math.floor(x * 2) + 65536) * 262144 + Math.floor(z * 2) + 65536;
   let share = known.get(key);
   if (share === undefined) {
@@ -59,14 +61,14 @@ export function snowyAt(x: number, z: number): boolean {
 }
 
 /** How far a body on foot goes down into the snow at a point (metres), at a pace of `speed`. */
-export const sinkOf = (g: Game, x: number, z: number, speed: number): number => {
-  const share = snowAt(g, x, z);
+export const sinkOf = (g: Game, x: number, z: number, speed: number, y?: number): number => {
+  const share = snowAt(g, x, z, y);
   return share && share * crustAt(x, z) * mix(SNOW.boots.stand, SNOW.boots.run, smooth(2.2, 5.5, speed));
 };
 
 /** How far a mount's wheels and hooves do. */
-export const rutOf = (g: Game, x: number, z: number, rubber = false): number => {
-  const share = snowAt(g, x, z);
+export const rutOf = (g: Game, x: number, z: number, rubber = false, y?: number): number => {
+  const share = snowAt(g, x, z, y);
   return share && share * crustAt(x, z) * (rubber ? SNOW.mount.rubber : SNOW.mount.iron);
 };
 
@@ -205,8 +207,8 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
   const blown = new WeakSet<Wave>();
   let [last, seen, motes] = [-1, 0, 0];
 
-  const powder = (x: number, z: number, n: number, vx: number, vz: number, up: number): void => {
-    const P = PUFFS.snow, y = g.world.ground(x, z);
+  const powder = (x: number, z: number, from: number | undefined, n: number, vx: number, vz: number, up: number): void => {
+    const P = PUFFS.snow, y = g.world.ground(x, z, from);
     for (; n > 0 && motes >= 1; n--, motes--) {
       const a = Math.random() * Math.PI * 2, out = 0.2 + 0.7 * Math.random();
       particles.spawn({
@@ -220,9 +222,9 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
   const low = (joint: THREE.Object3D, off: number, radius: number): number => {
     const e = joint.matrixWorld.elements;
     const [x, y, z] = [e[12]! + e[4]! * off, e[13]! + e[5]! * off, e[14]! + e[6]! * off];
-    const deep = g.world.ground(x, z) - (y - radius);
+    const deep = g.world.ground(x, z, y) - (y - radius);
     if (deep < 0.012 || deep > radius * 2) return 0;
-    const share = snowAt(g, x, z);
+    const share = snowAt(g, x, z, y);
     if (share) pressBall(x, z, radius, Math.min(deep, 0.16 * share));
     return share * deep;
   };
@@ -239,12 +241,12 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
       else feet.set(foot, { x: at.x, z: at.z });
       const flat = Math.hypot(e[8]!, e[10]!);
       if (flat < 0.35) continue; // (on its toe or in the air: a knee's business)
-      const share = snowAt(g, at.x, at.z);
+      const share = snowAt(g, at.x, at.z, at.y);
       if (!share) continue;
       const [ax, az] = [(e[8]! / flat) * 0.13, (e[10]! / flat) * 0.13];
       const tilt = (e[9]! / flat) * 0.13;
       const slack = 1 - smooth(B.drag[0], B.drag[1], pace); // (a boot swinging through it hardly marks it)
-      const [heel, toe] = [(g.world.ground(at.x - ax, at.z - az) - at.y + tilt) * slack, (g.world.ground(at.x + ax, at.z + az) - at.y - tilt) * slack];
+      const [heel, toe] = [(g.world.ground(at.x - ax, at.z - az, at.y) - at.y + tilt) * slack, (g.world.ground(at.x + ax, at.z + az, at.y) - at.y - tilt) * slack];
       if (Math.max(heel, toe) < 0.012) continue;
       const most = 0.17 * share;
       pressBoot(at.x, at.z, Math.atan2(e[8]!, e[10]!), Math.min(most, heel), Math.min(most, toe), f.root.scale.x);
@@ -254,10 +256,10 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
     for (const joint of [f.kneeR, f.kneeL]) low(joint, 0, P.knee);
     for (const joint of [f.handR, f.handL]) low(joint, -0.06, P.hand);
     const speed = Math.hypot(vx, vz);
-    if (down > 0.02 && speed > 1.5) powder(f.root.position.x, f.root.position.z, Math.round(Math.random() * 2), vx * 0.35, vz * 0.35, 1); // (a roll goes through it in a cloud)
+    if (down > 0.02 && speed > 1.5) powder(f.root.position.x, f.root.position.z, f.root.position.y, Math.round(Math.random() * 2), vx * 0.35, vz * 0.35, 1); // (a roll goes through it in a cloud)
   };
 
-  const creature = (id: Entity, x: number, z: number, radius: number, moving: boolean, look: Silhouette | undefined): void => {
+  const creature = (id: Entity, x: number, y: number, z: number, radius: number, moving: boolean, look: Silhouette | undefined): void => {
     const s = strides.get(id);
     if (!s) return void strides.set(id, { x, z, side: 1 });
     const [dx, dz] = [x - s.x, z - s.z];
@@ -265,14 +267,14 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
     if (gone > 6 || (!moving && look && !CRAWLS.has(look))) return void Object.assign(s, { x, z });
     const crawls = !!look && CRAWLS.has(look);
     if (gone < (crawls ? 0.12 : 0.45 + 1.1 * radius)) return;
-    const deep = Math.min(C.most, C.depth[0] + C.depth[1] * radius) * crustAt(x, z) * snowAt(g, x, z);
+    const deep = Math.min(C.most, C.depth[0] + C.depth[1] * radius) * crustAt(x, z) * snowAt(g, x, z, y);
     if (deep > 0) {
       const yaw = Math.atan2(dx, dz);
       if (crawls) pressLane(s, { x, z }, Math.max(0.12, radius * C.belly), deep, { wall: Math.max(C.wall, radius * 0.25), lip: C.lip * 1.6, spill: C.spill * 1.5, firm: 0.7, rough: 0.03 });
       else {
         const off = (C.off[0] + C.off[1] * radius) * s.side;
         pressOval(x - Math.cos(yaw) * off, z + Math.sin(yaw) * off, yaw, C.along[0] + C.along[1] * radius, C.across[0] + C.across[1] * radius, deep, C.lip, C.spill);
-        if (radius > 0.9) powder(x, z, 2, 0, 0, 0.8);
+        if (radius > 0.9) powder(x, z, y, 2, 0, 0, 0.8);
       }
     }
     Object.assign(s, { x, z, side: -s.side });
@@ -285,7 +287,7 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
     ROLLING.wheels.forEach((w, i) => {
       const was = wheels[i];
       const gone = was ? Math.hypot(w.x - was.x, w.z - was.z) : 0;
-      const deep = w.y - g.world.ground(w.x, w.z) > 0.12 ? 0 : rutOf(g, w.x, w.z, w.rubber);
+      const deep = w.y - g.world.ground(w.x, w.z, w.y) > 0.12 ? 0 : rutOf(g, w.x, w.z, w.rubber);
       if (!was || gone > 3 || !deep) return void (wheels[i] = { x: w.x, z: w.z, far: 0 });
       if (gone < 0.03) return;
       const [far, dx, dz] = [was.far, (w.x - was.x) / gone, (w.z - was.z) / gone];
@@ -298,8 +300,8 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
 
   g.events.on('Died', ({ entity }) => {
     const [tr, body, look] = [g.ecs.c.transform.get(entity), g.ecs.c.body.get(entity), defOf(g, entity)?.sprite?.silhouette];
-    if (!tr || !body || !g.overworld || !look || DRIFTS.has(look) || Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z)) > 0.4) return;
-    const share = snowAt(g, tr.pos.x, tr.pos.z);
+    if (!tr || !body || !g.overworld || !look || DRIFTS.has(look) || Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y)) > 0.4) return;
+    const share = snowAt(g, tr.pos.x, tr.pos.z, tr.pos.y);
     if (share) pressBody(tr.pos.x, tr.pos.z, tr.yaw + 1.2, 0.2 + body.radius * 0.7, Math.min(0.17, 0.09 + 0.03 * body.radius) * share, entity);
   });
 
@@ -320,23 +322,23 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
           drawn.add(id);
           const tr = c.transform.get(id);
           if (!f.root.visible || !tr || f.rig !== 'humanoid' || Math.hypot(tr.pos.x - me.x, tr.pos.z - me.z) > B.near || (id === g.player.id && g.player.mount.active)) continue;
-          if (Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z)) < 0.6) figure(f, dt, (tr.pos.x - tr.prev.x) * SIM.hz, (tr.pos.z - tr.prev.z) * SIM.hz);
+          if (Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y)) < 0.6) figure(f, dt, (tr.pos.x - tr.prev.x) * SIM.hz, (tr.pos.z - tr.prev.z) * SIM.hz);
         }
         for (const [id, body] of c.body) {
           const tr = c.transform.get(id);
           if (!tr || drawn.has(id) || Math.hypot(tr.pos.x - me.x, tr.pos.z - me.z) > SNOW.look.far[1]) continue;
           const look = defOf(g, id)?.sprite?.silhouette;
-          if (leavesNone(g, id) || (look && DRIFTS.has(look)) || tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z) > 0.4) {
+          if (leavesNone(g, id) || (look && DRIFTS.has(look)) || tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y) > 0.4) {
             strides.delete(id);
             continue;
           }
           if (MODEL_STEPS.own.has(id) && !(look && CRAWLS.has(look))) continue; // (its own feet press it, below)
-          creature(id, mix(tr.prev.x, tr.pos.x, alpha), mix(tr.prev.z, tr.pos.z, alpha), body.radius, Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz > 0.4, look);
+          creature(id, mix(tr.prev.x, tr.pos.x, alpha), tr.pos.y, mix(tr.prev.z, tr.pos.z, alpha), body.radius, Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz > 0.4, look);
         }
         for (const s of contacts(time)) {
           const [body, look] = [c.body.get(s.id), defOf(g, s.id)?.sprite?.silhouette];
           if (!body || leavesNone(g, s.id) || (look && (DRIFTS.has(look) || CRAWLS.has(look))) || Math.hypot(s.x - me.x, s.z - me.z) > SNOW.look.far[1]) continue;
-          const deep = Math.min(C.most, C.depth[0] + C.depth[1] * body.radius) * crustAt(s.x, s.z) * snowAt(g, s.x, s.z);
+          const deep = Math.min(C.most, C.depth[0] + C.depth[1] * body.radius) * crustAt(s.x, s.z) * snowAt(g, s.x, s.z, c.transform.get(s.id)?.pos.y);
           if (deep > 0) pressOval(s.x, s.z, s.yaw, C.along[0] + C.along[1] * s.radius, C.across[0] + C.across[1] * s.radius, deep, C.lip, C.spill);
         }
         for (const id of strides.keys()) if (!c.body.has(id)) strides.delete(id);
@@ -345,18 +347,18 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
         for (const wave of BLASTS.waves) {
           if (blown.has(wave)) continue;
           blown.add(wave);
-          const share = wave.s < SNOW.blast.from ? 0 : snowAt(g, wave.x, wave.z);
+          const share = wave.s < SNOW.blast.from ? 0 : snowAt(g, wave.x, wave.z, wave.y);
           if (!share) continue;
           const k = smooth(SNOW.blast.from, 1, wave.s);
           const r = mix(SNOW.blast.radius[0], SNOW.blast.radius[1], k);
           pressBlast(wave.x, wave.z, r, mix(SNOW.blast.depth[0], SNOW.blast.depth[1], k) * share);
-          powder(wave.x, wave.z, 4 + Math.round(8 * k), 0, 0, 1.4 + 1.6 * k);
+          powder(wave.x, wave.z, wave.y, 4 + Math.round(8 * k), 0, 0, 1.4 + 1.6 * k);
         }
         for (const [id, h] of c.hazard) {
           const p = h.fire && c.transform.get(id)?.pos;
           if (!p) continue;
           const born = fires.get(id) ?? (fires.set(id, time), time);
-          const deep = SNOW.melt.depth * Math.min(1, (time - born) / SNOW.melt.seconds) * snowAt(g, p.x, p.z);
+          const deep = SNOW.melt.depth * Math.min(1, (time - born) / SNOW.melt.seconds) * snowAt(g, p.x, p.z, p.y);
           if (deep > 0.01) pressMelt(p.x, p.z, h.radius, deep);
         }
         for (const id of fires.keys()) if (!c.hazard.has(id)) fires.delete(id);

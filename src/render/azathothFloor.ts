@@ -81,7 +81,7 @@ export function createAzathothFloor(scene: THREE.Scene, g: Game): { update(time:
         for (const t of floor.tiles) {
           if ((!t.collapsed && t.strain < FLOOR.visible) || count >= MAX) continue;
           let y = heights.get(t);
-          if (y === undefined) { y = g.world.ground(t.x, t.z) + 0.06; heights.set(t, y); }
+          if (y === undefined) { y = g.world.ground(t.x, t.z, t.y) + 0.06; heights.set(t, y); }
           const tremor = t.warning > 0 && !t.collapsed ? Math.sin(time * 22 + t.seed * 6) * 0.035 : 0;
           matrix.makeScale(floor.size, 1, floor.size);
           matrix.setPosition(t.x, y + tremor, t.z);

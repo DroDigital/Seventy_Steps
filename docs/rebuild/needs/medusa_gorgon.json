@@ -1,0 +1,460 @@
+[
+ {
+  "id": "easel_shrouded",
+  "what": "Marsh's great easel, shrouded in velvet",
+  "words": "One very large painter's studio easel of about 1915 carrying a big framed canvas entirely covered by a cloth, standing upright, nearly twice as high as broad: a heavy oak mast and crossbars with a crank and ratchet, on iron casters; over the whole picture hangs one sheet of dark brown-black velvet to the floor, thick with dust on every upper fold, moth-worn, pushed outward a little here and there from behind as if by cords, its hem gone stiff and dark. Only the oak feet, the mast's top and one corner of a plain gilt frame show. Photographic realism, real oak and velvet, every fold readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, visible painting, face, person, ghost, hair, snakes, tentacles, white sheet, letters, glow",
+  "size": [
+   2.2,
+   3.1,
+   1.3
+  ],
+  "count": 1,
+  "where": "studio: in the centre of the floor",
+  "breaks": false,
+  "moves": "the cloth stirs, as in a draught, low down",
+  "weight": 3,
+  "by": "row:instruments"
+ },
+ {
+  "id": "trophy_wall",
+  "what": "the studio's trophies on their wall",
+  "words": "One wall arrangement of an artist's trophies of about 1915, front view, flat plain back, broader than high: a long pine board with pegs carrying two crossed African spears, an oval hide shield, a coil of braided leather, three carved plain wooden masks turned to the wall so that only their hollow backs show, a string of cowries, a dried crocodile skin, and in the middle two pegs and the pale outline in the dust of a broad machete that has been taken down. Browns, dull iron, dust. Photographic realism, real hide, wood and iron, every thing readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, faces, skulls, person, letters, guns, bright paint, whole room, glow",
+  "size": [
+   3.4,
+   1.9,
+   0.3
+  ],
+  "count": 1,
+  "where": "studio: on the west knee-wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "mirror_long",
+  "what": "Marceline's long mirror",
+  "words": "One very tall French dressing mirror of about 1810, front view, flat back, three times as high as broad: a slender mahogany frame with plain half columns, small brown-gilt bronze palmettes at the corners, a shallow pediment, standing on two lion-paw feet; the glass dim and grey, silvering gone in black blooms round the edge, one long crack across the foot, scrub marks and scorched varnish low down on the wood. Photographic realism, real mahogany and old mercury glass, every moulding readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, reflection of person, face, snakes, letters, glow, gold shine, oval",
+  "size": [
+   1.1,
+   3.0,
+   0.4
+  ],
+  "count": 1,
+  "where": "marceline: against the chimney breast",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:empire"
+ },
+ {
+  "id": "dressing_table_marceline",
+  "what": "Marceline's dressing table",
+  "words": "One French Empire dressing table of about 1810, front view, standing level, a little broader than high: white marble top veined grey and stained with rings of oil, slim mahogany legs like a lyre, one drawer hanging open, a low swing mirror turned face down; on the marble some twenty stoppered jars, glass flacons and porcelain pots of unguent, half of them overturned, and one very large silver-backed comb with wide teeth, black with tarnish. Scorched along one side. Photographic realism, real marble, glass and mahogany, every jar readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, hair, person, face, snakes, letters, labels, glow, bright colours",
+  "size": [
+   1.3,
+   1.25,
+   0.6
+  ],
+  "count": 1,
+  "where": "marceline: by the window",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:empire"
+ },
+ {
+  "id": "console_empire",
+  "what": "the rickety console table with the small lamp",
+  "words": "One Empire console table of about 1810, front view, flat back, standing slightly crooked, about as broad as high: a grey marble shelf chipped at one corner on two mahogany columns with brown gilt capitals, a dull mirror plate behind between them, one foot propped on a book; on the shelf a small kerosene lamp with a clear chimney smoked black at its lip, a saucer of burnt matches, a dead bouquet in a vase, thick dust with one clean ring. Photographic realism, real mahogany and marble, every part readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, flame, light, glow, person, letters, gold shine, clock",
+  "size": [
+   1.25,
+   1.35,
+   0.5
+  ],
+  "count": 1,
+  "where": "hall: near the foot of the stair; its flame is the game's",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:empire"
+ },
+ {
+  "id": "sofa_empire",
+  "what": "the parlour sofa by the long window",
+  "words": "One Empire sofa of about 1815, front view, standing level, about two and a half times as long as high: mahogany frame with rolled ends and lion-paw feet, brown gilt mounts, upholstery of faded yellow-brown striped silk split along every stripe with horsehair standing out, one deep hollow where a man long lay, a cushion with the print of a head; the seat gnawed through in one place. Photographic realism, real mahogany and rotten silk, every stripe and mount readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, blood, letters, bright colours, new, cushions many, glow",
+  "size": [
+   2.1,
+   1.0,
+   0.75
+  ],
+  "count": 2,
+  "where": "parlour: under the long window; hall: one",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:empire"
+ },
+ {
+  "id": "pier_glass_empire",
+  "what": "a pier glass turned to the wall",
+  "words": "One tall Empire pier mirror of about 1810 seen from behind, leaning to a wall, twice as high as broad: its back of three rough pine boards nailed over the frame, dark with age, a hanging wire, a paper of dead spiders' web across one corner; at the edges a rim of brown gilt moulding with a few small balls missing. Photographic realism, true wood grain, every board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, mirror face, reflection, person, letters, label, picture, glow",
+  "size": [
+   1.2,
+   2.5,
+   0.3
+  ],
+  "count": 5,
+  "where": "hall: two; parlour: one; corner_room: one; marsh_room: one: all glass in this house but hers is turned to the wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:empire"
+ },
+ {
+  "id": "secretary_planter",
+  "what": "the planter's secretary",
+  "words": "One mahogany secretary desk with a bookcase top, about 1830, front view, flat back, standing level, twice as high as broad: a fall-front writing leaf let down, showing eight small pigeonholes stuffed with yellow papers, an inkstand dried out, an empty square of clean leather where something heavy lay; above, two glazed doors with thin arched bars, one pane gone, a few leather books leaning. Clean of dust on the leaf, dust above. Photographic realism, true mahogany grain, every pigeonhole and book readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, letters, titles, gun, lamp, glow, modern",
+  "size": [
+   1.15,
+   2.3,
+   0.6
+  ],
+  "count": 1,
+  "where": "corner_room: against the west wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "grave_lime",
+  "what": "a grave of quicklime in the cellar's floor",
+  "words": "One long shallow grave filled with quicklime in an earthen cellar floor, seen as a separate low mound, four times as long as high and twice as long as broad: grey clay thrown up in a rim round it, a crust of dirty white lime caked and cracked over it like dry mud, sunken in the middle in the length of a man, a corner of a brown wool blanket showing, a smooth rope-wide furrow leading out over the rim. Photographic realism, real caked lime and clay, every crack readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, body, bones, hand, face, coffin, cross, flowers, snake, letters, glow",
+  "size": [
+   1.3,
+   0.35,
+   2.4
+  ],
+  "count": 3,
+  "where": "cellar: two by the casks, one far off; the second is open and empty (same model, its crust broken in by the builder, or a second variant)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "storehouse_lime_barrel",
+  "what": "a barrel of quicklime",
+  "words": "One slack-coopered lime barrel of about 1910, standing level, one and a half times as high as broad: thin rough pine staves with wooden hoops, sprung apart on one side, white lime swollen and burst out through the gap and caked down the staves, the head half in, a wooden shovel standing in it. Grey wood, dirty white. Photographic realism, true wood grain, every stave readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, oak wine barrel, bright white powder, several barrels, glow",
+  "size": [
+   0.6,
+   1.0,
+   0.6
+  ],
+  "count": 7,
+  "where": "rear_yard: five; cellar: two, empty",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "gate_pillar_carved",
+  "what": "a pillar of Riverside's gate",
+  "words": "One old carved stone gate pillar of a southern estate, about 1820, standing upright, three times as high as broad: square shaft of grey limestone blocks, sunk panels with a worn carved wreath, a heavy moulded cap and on it a stone urn, broken off at the shoulder; an iron hinge pin with a hand's breadth of gate still on it, dead creeper up two sides, black rain streaks. Photographic realism, real weathered limestone, every block and moulding readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, name plate, lion, whole gate, wall, two pillars, green leaves, glow",
+  "size": [
+   1.0,
+   3.3,
+   1.0
+  ],
+  "count": 2,
+  "where": "drive: either side of the entrance",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "linden_dying",
+  "what": "a guardian linden of the drive",
+  "words": "One very old dying linden tree, about one and a half times as high as broad: a thick grey furrowed trunk with burrs and a ring of dead shoots at its foot, the crown half dead, long bare upper boughs, a few brown heart-shaped leaves hanging low on one side, mistletoe-like balls of twigs, one great bough broken and hanging by its bark. Photographic realism, true bark, every bough readable as its own.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, green full crown, face, moss beard, evil tree, several trees, glow",
+  "size": [
+   6.5,
+   9.5,
+   6.0
+  ],
+  "count": 9,
+  "where": "drive: seven along its bends; lawn: two",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "stone_guest_man",
+  "what": "a man turned to stone, with his hat in his hand",
+  "words": "One life-size statue of a middle-aged man of about 1915 in a plain country suit, of grey limestone, standing upright, a third as broad as high: hat held against his chest, one foot back as if he had just stopped walking, head lifted and turned to one side, eyes open and blank, mouth a little open; every button and crease in the stone; one sleeve weathered smooth, lichen on hat and shoulders, a crack at one knee, dead leaves in the crook of the arm. Photographic realism, real weathered limestone, every fold and pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, pedestal, colour, flesh, real person, portrait likeness, horror, blood, toga, letters, several people",
+  "size": [
+   0.75,
+   1.85,
+   0.7
+  ],
+  "count": 11,
+  "where": "lawn: three; drive: two; the court: six",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:stone_guests"
+ },
+ {
+  "id": "stone_guest_woman",
+  "what": "a woman turned to stone, shading her eyes",
+  "words": "One life-size statue of a woman of about 1915 in a long coat and a small brimmed hat, of grey limestone, standing upright, a third as broad as high: one hand raised to shade her eyes, the other holding up her hem out of wet grass, head lifted, eyes open and blank, lips parted; every stitch in the stone; the lifted hand broken off at two fingers, green-black algae down one side, a bird's old nest in the elbow. Photographic realism, real weathered limestone, every fold and pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, pedestal, colour, flesh, real person, portrait likeness, horror, blood, toga, nude, letters, several people",
+  "size": [
+   0.8,
+   1.8,
+   0.8
+  ],
+  "count": 11,
+  "where": "lawn: three; drive: two; the court: six",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:stone_guests"
+ },
+ {
+  "id": "stone_guest_child",
+  "what": "a boy with his dog, turned to stone",
+  "words": "One life-size group in grey limestone of a boy of ten of about 1915 in knee breeches and cap, crouching with one arm round the neck of a hound that strains away backward with its ears flat, about as high as broad; the boy's head is lifted, eyes open and blank, the dog's is not; every button and rib in the stone, lichen on cap and back, one of the dog's legs cracked through. Photographic realism, real weathered limestone, every fold and pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, pedestal, colour, flesh, real person, portrait likeness, blood, letters, several boys, cute, wings",
+  "size": [
+   1.1,
+   1.15,
+   0.8
+  ],
+  "count": 6,
+  "where": "lawn: three; the court: three",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:stone_guests"
+ },
+ {
+  "id": "column_ionic_burnt",
+  "what": "a column of the great portico, charred",
+  "words": "One tall wooden Ionic column of an 1820 plantation house, standing upright, nine times as high as thick: a fluted shaft built of long pine staves, volutes and egg moulding carved in wood, white paint blistered and gone in sheets, one whole side burnt to black alligatored charcoal from the foot to two thirds of its height, a gap between two staves that shows it is hollow, square plinth. Straight, level top. Photographic realism, true charred wood grain, every stave readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, marble, stone temple, statue, flames, smoke, glow, letters, several columns",
+  "size": [
+   1.3,
+   9.6,
+   1.3
+  ],
+  "count": 6,
+  "where": "portico: five standing, one lying on the lawn",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bell_board",
+  "what": "the servants' bell board",
+  "words": "One servants' bell board of about 1840, front view, flat back, five times as broad as high: a long pine plank with eight brass bells on coiled steel springs in a row, each with a short pendulum under it, small blank porcelain plates above them, cranks and wires running off at both ends, one spring uncoiled, one bell missing. Dust, brown brass, rusted wire. Photographic realism, real brass and pine, every bell readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, names, christmas bells, bow, bright gold, glow",
+  "size": [
+   2.4,
+   0.5,
+   0.25
+  ],
+  "count": 1,
+  "where": "back_passage: over the door to the hall",
+  "breaks": false,
+  "moves": "one bell swings",
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rocking_chair_cabin",
+  "what": "the rocking chair in the cabin",
+  "words": "One small home-made rocking chair of about 1840, standing level, nearly twice as high as broad: hickory poles with the bark worn off, a seat of plaited corn husk, two bent slats in the back, short rockers worn flat in the middle, a folded grey blanket on the seat and a string of blue-grey beads hung on one post. Dry, clean, dark with hands. Photographic realism, true wood grain and husk, every pole readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, doll, skull, voodoo, letters, bright colours, cushion, glow",
+  "size": [
+   0.55,
+   1.0,
+   0.8
+  ],
+  "count": 1,
+  "where": "cabin: by the hearth",
+  "breaks": false,
+  "moves": "rocks, and stops when one looks",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "wash_kettle",
+  "what": "the laundry's iron kettle",
+  "words": "One big iron wash kettle of a plantation yard of about 1840, standing on three stub legs over a ring of stones, broader than high: thick black cast iron, two lugs, rust-red inside, half full of grey ash, a long bleached paddle lying across it, burnt brushwood beneath. Photographic realism, real cast iron, every casting seam readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, flames, food, liquid, witch, tripod, letters, glow",
+  "size": [
+   1.2,
+   0.8,
+   1.2
+  ],
+  "count": 1,
+  "where": "rear_yard: before the ruined kitchen house",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "ruin_chimney_a",
+  "count": 9,
+  "where": "rear_yard: the kitchen house's; the house's two stacks as seen from outside; the court: six, of the drowned cabins"
+ },
+ {
+  "id": "table_round_a",
+  "count": 2,
+  "where": "parlour; corner_room"
+ },
+ {
+  "id": "chair_dining_a",
+  "count": 5,
+  "where": "parlour, corner_room"
+ },
+ {
+  "id": "chair_wing_a",
+  "count": 2,
+  "where": "corner_room: two, drawn together at the fire"
+ },
+ {
+  "id": "clock_longcase_a",
+  "count": 1,
+  "where": "hall: stopped"
+ },
+ {
+  "id": "chimneypiece_marble_a",
+  "count": 3,
+  "where": "parlour, marceline, corner_room"
+ },
+ {
+  "id": "bed_fourposter_a",
+  "count": 2,
+  "where": "corner_room; marceline, stripped to the frame and scorched"
+ },
+ {
+  "id": "wardrobe_a",
+  "count": 2,
+  "where": "marceline: open, empty, burnt inside; corner_room"
+ },
+ {
+  "id": "rug_worn_a",
+  "count": 4,
+  "where": "hall, parlour, attic_corridor (a runner in rags)"
+ },
+ {
+  "id": "piano_upright_a",
+  "count": 1,
+  "where": "parlour"
+ },
+ {
+  "id": "bookcase_oak_low_a",
+  "count": 2,
+  "where": "corner_room"
+ },
+ {
+  "id": "bed_iron_a",
+  "count": 1,
+  "where": "marsh_room"
+ },
+ {
+  "id": "trunk_steamer_a",
+  "count": 2,
+  "where": "marsh_room: with a Paris hotel's torn labels, blank"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 2,
+  "where": "corner_room: the larger lamp, nearly empty; cellar"
+ },
+ {
+  "id": "candlestick_brass_a",
+  "count": 1,
+  "where": "studio: dropped by the door"
+ },
+ {
+  "id": "chandelier_iron_a",
+  "count": 1,
+  "where": "hall"
+ },
+ {
+  "id": "cask_rack_a",
+  "count": 3,
+  "where": "cellar"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 3,
+  "where": "cellar"
+ },
+ {
+  "id": "shelf_jars_a",
+  "count": 1,
+  "where": "cellar"
+ },
+ {
+  "id": "tools_a",
+  "count": 2,
+  "where": "cellar: the spade, the pick; rear_yard"
+ },
+ {
+  "id": "ladder_wood_a",
+  "count": 1,
+  "where": "parlour: the step-ladder under the whitewashed patch"
+ },
+ {
+  "id": "bucket_a",
+  "count": 2,
+  "where": "parlour: the whitewash; cabin"
+ },
+ {
+  "id": "hearth_brick_a",
+  "count": 1,
+  "where": "cabin"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 1,
+  "where": "cabin"
+ },
+ {
+  "id": "fence_picket_broken_a",
+  "count": 6,
+  "where": "rear_yard"
+ },
+ {
+  "id": "rubble_brick_a",
+  "count": 6,
+  "where": "lawn, rear_yard: the burnt shell's fall"
+ },
+ {
+  "id": "planks_a",
+  "count": 3,
+  "where": "rear_yard: charred"
+ }
+]

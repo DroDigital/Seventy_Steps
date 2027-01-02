@@ -1,0 +1,540 @@
+[
+ {
+  "id": "phonograph_stand",
+  "what": "cylinder phonograph on a corner stand",
+  "words": "One cylinder phonograph of about 1910 on its own stand, Vermont, about three times as high as it is wide: a small dark three-legged corner stand with a lower shelf of round pasteboard record boxes; on it an oak box with a crank at the side, a grooved brass mandrel with a dark wax cylinder on it, a slender arm, and a black ribbed tin horn opening to the front like a flower. Photographic realism, every part readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several phonographs, disc gramophone, flat record, dog, brand, writing, light, notes",
+  "size": [
+   0.75,
+   1.75,
+   0.7
+  ],
+  "count": 1,
+  "where": "study: the north-east corner",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:music"
+ },
+ {
+  "id": "bust_poet_blind",
+  "what": "plaster bust of a blind old poet",
+  "words": "One library bust in yellowed white plaster of an old poet of the 1600s, a little higher than it is wide, on a small round foot: a long grave face, hair parted in the middle and falling to a broad plain collar, eyes blank and smooth; dust lies on the brow and shoulders, one curl chipped, a brown water stain down one cheek. Photographic realism, its clean outline clear.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several busts, writing, name, bronze, colour, modern man, glasses, light, pedestal high",
+  "size": [
+   0.42,
+   0.6,
+   0.3
+  ],
+  "count": 1,
+  "where": "study: on the bookcase by the north wall, the small lamp beside it",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cylinder_brain",
+  "what": "metal cylinder with three sockets",
+  "words": "One plain upright metal cylinder, a foot high and somewhat less in diameter, made by no human maker: a smooth seamless body of dull dark pewter-like metal, a slightly domed cap with a hair-fine joint; high on its front, set in an isosceles triangle, three small deep round sockets with raised rims; a faint oily bloom on the metal, one dent. Photographic realism, its clean outline and three sockets clear.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cylinders, light, glass, jar, brain visible, writing, screws, pipes, wires, brass steampunk, handle",
+  "size": [
+   0.26,
+   0.31,
+   0.26
+  ],
+  "count": 60,
+  "where": "study: over a dozen in a row on the high shelf (not the one on his side table: that one is his own model); cylinders: the ones near the eye (the rest are the shelf below)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:migo_apparatus"
+ },
+ {
+  "id": "shelf_cylinders",
+  "what": "rock-cut shelves full of cylinders, one bay",
+  "words": "One bay of shelves cut into a smooth dark rock wall, flat at the back, about twice as high as it is wide: seven deep level shelves with rounded edges as if pressed into the stone, on them, close together, some fifty plain dull pewter-grey metal cylinders a foot high, each with three small dark sockets in a triangle on its front; four places stand empty, a small paper label lying in each. Photographic realism, every cylinder readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several shelves, light, glass jars, brains, writing readable, wood, brass, cables, pipes, neon",
+  "size": [
+   2.6,
+   5.6,
+   0.7
+  ],
+  "count": 30,
+  "where": "cylinders: both long walls from end to end, a pier of rock between two and two",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "machine_lenses",
+  "what": "tall instrument with two glass lenses",
+  "words": "One tall instrument of unknown making, standing on a table, about three times as high as it is wide: a slender upright of dull dark metal on a heavy three-lobed foot, bearing near its top a crosspiece with two large thick glass lenses side by side, slightly turned in, grey and lightless; behind them a cluster of fine black rods, a dial with a single lever, one long black cloth-like cord hanging with a round plug. Photographic realism, every part readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several instruments, light, glowing eyes, robot, camera modern, telescope, brass steampunk, writing, face",
+  "size": [
+   0.32,
+   0.85,
+   0.3
+  ],
+  "count": 7,
+  "where": "study: one of the two behind the fresh cylinder on the shelf; cylinders: at every tenth of the street, joined to a cylinder",
+  "breaks": false,
+  "moves": "the crosspiece turns a little after who goes by",
+  "weight": 3,
+  "by": "row:migo_apparatus"
+ },
+ {
+  "id": "machine_tubes",
+  "what": "box with vacuum tubes and a sounding-board",
+  "words": "One squat instrument of unknown making, standing on a table, about as high as it is wide: a box of dull dark metal with rounded corners, five dark glass vacuum tubes of odd pear shape standing in a row on its top, its whole front a thin convex sounding-board of grey horn-like stuff, a dial switch with one lever at the side, a black cord with a round plug. Photographic realism, every part readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several instruments, light, glowing tubes, radio brand, wood cabinet, knobs many, writing, steampunk",
+  "size": [
+   0.5,
+   0.5,
+   0.36
+  ],
+  "count": 4,
+  "where": "study: the other behind the fresh cylinder; cylinders: three",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:migo_apparatus"
+ },
+ {
+  "id": "machine_disc",
+  "what": "small instrument with a metal disc on top",
+  "words": "One small low instrument of unknown making, about as wide as it is high: a dull dark metal drum on three short feet, and on its top, on a thin stalk, a flat tilted disc of thin beaten metal as broad as a plate, finely ribbed; a dial switch with one lever on its side, a black cord with a round plug. Photographic realism, every part readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several instruments, light, satellite dish modern, cymbal, writing, brass, steampunk",
+  "size": [
+   0.34,
+   0.42,
+   0.34
+  ],
+  "count": 3,
+  "where": "study: in the near corner, on the floor among cords; cylinders: two",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:migo_apparatus"
+ },
+ {
+  "id": "lattice_globe",
+  "what": "lattice globe lamp on a black rod",
+  "words": "One lamp of unknown making, unlit, standing by itself, about five times as high as it is wide: a thin black rod on a three-clawed foot, bearing at its head a globe the size of a man's head woven of flat dull metal strips in uneven many-cornered meshes, inside it a smoky grey stone like quartz. Photographic realism, every strip of the lattice readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several lamps, light, glow, neon, disco ball, brass, armillary, writing, candle",
+  "size": [
+   0.5,
+   2.4,
+   0.5
+  ],
+  "count": 5,
+  "where": "outpost: two on the pit's edge; shaft: two at its foot; vault: one (the game sets a weak violet-grey light in them)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:migo_mine"
+ },
+ {
+  "id": "stone_black",
+  "what": "great black stone with worn signs",
+  "words": "One great black stone, upright, about one and a half times as high as it is wide and rather thin, of irregular cut that is not quite any known shape of slab: its broad front slightly swelling, dull black like slate, covered with shallow curved signs in rows that are half worn away and hardly to be made out, one corner broken, green-brown leaf mould in the hollows. Photographic realism, real worn stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, light, letters, runes glowing, symbols clear, gravestone, face, polished, base plate",
+  "size": [
+   1.0,
+   1.35,
+   0.55
+  ],
+  "count": 1,
+  "where": "outpost: east of the pit, in its clamps",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:migo_mine"
+ },
+ {
+  "id": "clamps_stone",
+  "what": "three-footed clamp cradle",
+  "words": "One low cradle made to hold a heavy upright stone, of unknown making, about twice as wide as it is high: three curved legs of dull black metal ending in flat pads, joined by a ring, and from the ring four short arms rising with ribbed grips like the ends of nippers, open to grasp; scratches on the grips, dried mud. Photographic realism, every arm readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cradles, light, stone in it, spider, creature, tentacles, chrome, writing",
+  "size": [
+   1.5,
+   0.7,
+   1.1
+  ],
+  "count": 1,
+  "where": "outpost: under the black stone",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "trough_sleeper",
+  "what": "trough with a sleeping man under a skin",
+  "words": "One long shallow stone trough of unknown making, about three times as long as it is wide, smooth, grey, rounded like a shell inside, standing knee-high on a solid foot; in it lies on his back a sleeping middle-aged man in a grey sheet to the chest, pale, bald, a fine neat dark seam running level right round his brow; over it all is stretched a thin yellowish half-clear skin, slack in the middle, pegged at the rim. Photographic realism, every fold readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several troughs, light, glass, tubes, machine, blood, open skull, modern hospital, likeness of a real person, monster, writing",
+  "size": [
+   1.0,
+   0.85,
+   2.4
+  ],
+  "count": 7,
+  "where": "outpost: west of the pit, in a row",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:migo_mine"
+ },
+ {
+  "id": "hopper_pit",
+  "what": "hopper on a chain over scaffold rods",
+  "words": "One hoist of unknown making over a small mine, standing by itself, about as wide as it is high: four thick black rods leaning together to a ring, two cross-rings, a chain of flat links of dull metal hanging from the top with a deep bucket like half a pod, the bucket heaped with broken dark-grey ore that has dull metallic threads in it. Photographic realism, every rod and link readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several hoists, light, wood, pulley wheel, crane modern, tripod camp, writing, rust red, neon",
+  "size": [
+   3.4,
+   4.6,
+   3.4
+  ],
+  "count": 1,
+  "where": "outpost: over the pit in its middle",
+  "breaks": false,
+  "moves": "the bucket sinks and comes back up, slowly",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "nozzle_arc",
+  "what": "flame nozzle on a wall",
+  "words": "One nozzle of unknown making fixed to a rock wall, flat at the back, about as wide as it is high: a squat bulb of dull dark metal held by three curved clamps, narrowing to a short beak with three small holes in a triangle, blackened round them; a stiff ribbed hose of black stuff goes off to one side, soot fanned over the plate behind. Photographic realism, every clamp readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several nozzles, flame, light, fire hose modern, brass, pipe valve, writing, gun, creature head",
+  "size": [
+   0.55,
+   0.5,
+   0.5
+  ],
+  "count": 9,
+  "where": "tunnel: three; gallery: six",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:migo_apparatus"
+ },
+ {
+  "id": "crates_felt",
+  "what": "bundles sewn in grey felt",
+  "words": "One stack of five burdens made ready to be carried through the air, of unknown making, about one and a half times as wide as it is high: long rounded boxes sewn into thick grey-brown felt with black thread in uneven stitches, each with two broad loops standing up on top to be gripped, a dent in one, pine needles stuck to the cloth. Photographic realism, every seam readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stacks, light, wood crates, rope, labels, writing, sacks, coffin, plastic",
+  "size": [
+   2.6,
+   1.7,
+   1.6
+  ],
+  "count": 6,
+  "where": "hangar: in rows; shaft: one, by the disc's halt",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rack_wings",
+  "what": "rack of drying membranes",
+  "words": "One tall rack of thin black rods, about one and a half times as wide as it is high, and hung over it to dry three pairs of large leathery membranes on ribs, like folded umbrellas or the wings of nothing known: dark, ribbed, ragged-edged, veined, one with a tear drawn together by neat black stitches. Photographic realism, every rib readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several racks, light, bat body, creature, insect, animal head, blood, coat hangers, tentacles",
+  "size": [
+   3.4,
+   2.4,
+   1.0
+  ],
+  "count": 3,
+  "where": "hangar: along its east wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:migo_mine"
+ },
+ {
+  "id": "boulder_round",
+  "what": "rounded boulder stopping a cave mouth",
+  "words": "One huge boulder of nearly perfect roundness, lodged in a ragged cave mouth of grey mica schist seen from within, flat outline of rock all round it, about as wide as it is high: the ball smooth, brown-grey, scored by paired scratches, small stones jammed under it, and a narrow uneven gap left open round its upper edge. Photographic realism, real rough stone, ball and rock readable as two pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several boulders, light, sky, plants, door, wheel, carved, face",
+  "size": [
+   3.4,
+   3.0,
+   1.8
+  ],
+  "count": 1,
+  "where": "cave: high in its south wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "disc_lift",
+  "what": "lift disc without rail",
+  "words": "One round platform of dull dark metal, lying flat, about twenty times as wide as it is thick: its upper face finely ribbed in circles, worn smooth in two paths, a shallow bowl-shaped hollow at its middle with a short blunt lever leaning in it, its rim rounded, three grooves at even distances in the edge. Photographic realism, every rib readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several discs, light, glow, UFO, rail, chain, symbols, writing, gears, coin",
+  "size": [
+   7.2,
+   0.35,
+   7.2
+  ],
+  "count": 2,
+  "where": "shaft: broad enough to fill its middle; lift: a second, smaller",
+  "breaks": false,
+  "moves": "sinks and rises",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "doorway_georgian",
+  "what": "Georgian front doorway",
+  "words": "One front doorway of a Vermont farmhouse of about 1803, flat at the back, a little higher than it is wide: a white six-panelled door between two narrow sidelights, a half-round leaded fan over it, slim reeded pilasters, a delicate carved cornice with small dentils, one granite step; white paint slightly chalked, a brass knocker, four splintered bullet holes across one pilaster. Photographic realism, true painted wood, every pane readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doorways, person, brick, wreath, number, writing, light, porch roof, columns big",
+  "size": [
+   2.6,
+   3.4,
+   0.7
+  ],
+  "count": 1,
+  "where": "porch: in the house's front",
+  "breaks": false,
+  "moves": "the door opens inward",
+  "weight": 3,
+  "by": "row:doorways"
+ },
+ {
+  "id": "windmill_farm",
+  "what": "shingled farm windmill",
+  "words": "One farm windmill of New England, about 1885, standing by itself, about three times as high as it is wide: a tapering tower clad in grey cedar shingles with a small door, an open frame at its head, on it a many-bladed wooden wheel facing front, three blades gone, a long tail vane hanging broken by one bolt. Photographic realism, every shingle course and blade readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several windmills, Dutch mill, sails, metal lattice tower new, writing, light, person, sky",
+  "size": [
+   4.0,
+   12.0,
+   4.2
+  ],
+  "count": 1,
+  "where": "barnyard: between house and barn, at the back",
+  "breaks": false,
+  "moves": "the wheel turns, sticks, turns",
+  "weight": 3,
+  "by": "row:towers"
+ },
+ {
+  "id": "car_battered_ford",
+  "what": "battered touring car",
+  "words": "One battered open touring car of about 1920, small, high on thin spoked wheels, about twice as long as it is wide: black dull paint, patched canvas top half down, one headlamp gone, two tyres slashed flat, dried mud to the doors, a rifle-bullet's star in the windscreen, a sack and a coil of wire on the back seat. Photographic realism, every spoke readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cars, brand, number plate writing, new, chrome, person, modern car, light",
+  "size": [
+   1.7,
+   1.9,
+   3.5
+  ],
+  "count": 1,
+  "where": "barnyard: in the open shelter",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:cars"
+ },
+ {
+  "id": "kennel_chain",
+  "what": "dog kennel, chain run out",
+  "words": "One stout dog kennel for a huge dog, Vermont, about 1927, about as long as it is high: heavy new boards, a tarred-paper roof held by battens, the arched opening gnawed at its edge; a thick chain comes out of it, runs straight along the ground to its whole length and ends in an empty broken leather collar. Photographic realism, true wood and iron.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several kennels, dog, bone, name, writing, blood pool, red paint",
+  "size": [
+   1.1,
+   1.1,
+   3.2
+  ],
+  "count": 4,
+  "where": "porch: along the house's west side",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "mattress_window",
+  "what": "window barricaded with a mattress",
+  "words": "One farmhouse window stopped up from inside for a siege, flat at the back, about one and a half times as high as it is wide: a white moulded frame, a striped straw mattress stood on end against it and held by two planks nailed across, one small square loophole cut through the ticking, its edge scorched, straw coming out. Photographic realism, true cloth and wood.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several windows, person, light, curtains, writing, gun, blood, brick",
+  "size": [
+   1.3,
+   1.9,
+   0.45
+  ],
+  "count": 5,
+  "where": "kitchen: all its windows; barn: one",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "table_laid_one",
+  "what": "table laid for one",
+  "words": "One dining table laid for one, Vermont, 1928, about twice as wide as it is deep: a drop-leaf cherry table with a white cloth; a plate of sandwiches under a glass bell, half a dark cake broken into, a wedge of cheese, a tall nickel vacuum bottle, one cup and saucer filled with black coffee, a folded napkin, one chair pushed back askew. Photographic realism, every thing on it readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tables, person, candles, flowers, brand, writing, feast, modern cup",
+  "size": [
+   1.9,
+   1.15,
+   1.3
+  ],
+  "count": 1,
+  "where": "dining: in the middle",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "shelf_curiosities",
+  "what": "niches with collected human things",
+  "words": "One smooth rock wall with nine rounded niches in three rows, flat at the back, about as wide as it is high; in each niche one common thing set exactly in the middle like a treasure: a rag doll, a tin star, a mail-box, a child's button shoe beside a crab's shell, a horse brass, a set of false teeth, a china door-knob, an oil can, a hymn-book shut. Dust-free, orderly. Photographic realism, every thing readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several niches, light, gold, jewels, readable writing, labels, wood shelf, skull, museum glass",
+  "size": [
+   3.0,
+   2.8,
+   0.6
+  ],
+  "count": 3,
+  "where": "vault: round the wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "range_iron_a",
+  "count": 1,
+  "where": "kitchen: warm"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 2,
+  "where": "kitchen: the rifle in pieces on it; woodshed: the trestles"
+ },
+ {
+  "id": "chair_ladderback_a",
+  "count": 3,
+  "where": "kitchen"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 4,
+  "where": "kitchen: turned low; cellar: on the bottom step; buttery; study: by the bust"
+ },
+ {
+  "id": "woodpile_a",
+  "count": 6,
+  "where": "woodshed: both sides"
+ },
+ {
+  "id": "hay_bale_a",
+  "count": 6,
+  "where": "barn"
+ },
+ {
+  "id": "crate_stack_a",
+  "count": 2,
+  "where": "barn: dog biscuit; kitchen: shells"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 3,
+  "where": "cellar: cider"
+ },
+ {
+  "id": "shelf_jars_a",
+  "count": 4,
+  "where": "buttery: three, one of which swings; cellar: one"
+ },
+ {
+  "id": "sacks_a",
+  "count": 4,
+  "where": "root_cellar: at the bins; barn"
+ },
+ {
+  "id": "clock_longcase_a",
+  "count": 1,
+  "where": "hall: going"
+ },
+ {
+  "id": "trunk_steamer_a",
+  "count": 2,
+  "where": "hall: the valises stand on one; guest: one"
+ },
+ {
+  "id": "bookcase_walnut_a",
+  "count": 8,
+  "where": "study: along the west and north walls; parlour: one"
+ },
+ {
+  "id": "table_round_a",
+  "count": 1,
+  "where": "parlour: the letters on it"
+ },
+ {
+  "id": "settle_a",
+  "count": 1,
+  "where": "parlour: the couch, if none better is made for another place"
+ },
+ {
+  "id": "bed_fourposter_a",
+  "count": 1,
+  "where": "guest"
+ },
+ {
+  "id": "washstand_a",
+  "count": 1,
+  "where": "guest"
+ },
+ {
+  "id": "drawers_a",
+  "count": 1,
+  "where": "dining: the sideboard, cartridges in it"
+ },
+ {
+  "id": "chimneypiece_marble_a",
+  "count": 1,
+  "where": "study: in the north wall, cold"
+ },
+ {
+  "id": "table_refectory_a",
+  "count": 1,
+  "where": "study: the great centre-table, against the north wall, letters and prints on it"
+ },
+ {
+  "id": "rug_worn_a",
+  "count": 3,
+  "where": "study; hall; parlour"
+ },
+ {
+  "id": "fence_picket_a",
+  "count": 4,
+  "where": "porch: at its west end"
+ },
+ {
+  "id": "stalagmite_cluster_a",
+  "count": 3,
+  "where": "cave: by the stream"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 1,
+  "where": "hangar: at the west wall"
+ },
+ {
+  "id": "cartridge_box_a",
+  "count": 1,
+  "where": "hangar: at the west wall"
+ },
+ {
+  "id": "star_stone_a",
+  "count": 1,
+  "where": "vault"
+ }
+]

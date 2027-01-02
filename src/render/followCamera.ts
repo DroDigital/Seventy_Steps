@@ -36,13 +36,13 @@ export function placeCamera(camera: PerspectiveCamera, g: Game, alpha: number, c
   const { read, base } = hangPoint(g.world, anchor, yaw, g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, tune.shoulder);
   let pitch = lerp(rig.prevPitch, rig.pitch);
   let dist = lerp(rig.prevDist, rig.dist);
-  if (calm > 0.001 && !g.player.falling && !g.player.mount.active && !roofedAt(pivot.x, pivot.z)) {
+  if (calm > 0.001 && !g.player.falling && !g.player.mount.active && !roofedAt(pivot.x, pivot.z, pivot.y)) {
     pitch = Math.min(tune.pitchMax, pitch + QUIET.lift * calm);
     dist *= 1 + (QUIET.back - 1) * calm;
   }
   // Interpolation can leave the lens beyond a newly encountered wall or ceiling even after the simulated boom has pulled in.
   dist = clearBoom(g.world, read, yaw, pitch, dist);
-  const lens = lensPosition(g.world, base, yaw, pitch, dist, (x, z) => waterOver(g, x, z));
+  const lens = lensPosition(g.world, base, yaw, pitch, dist, (x, z, y) => waterOver(g, x, z, y));
   camera.position.set(lens.x, lens.y, lens.z);
   if (dist < 1e-6 && Math.abs(lens.y - base.y) < 1e-6) {
     const d = boomDir(yaw, pitch);

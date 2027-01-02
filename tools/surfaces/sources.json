@@ -1,0 +1,1328 @@
+{
+ "church_bricks_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Church Bricks 02"
+ },
+ "medieval_red_brick": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Medieval Red Brick"
+ },
+ "red_bricks_04": {
+  "site": "polyhaven",
+  "metres": 2.5,
+  "by": "Rob Tuytel",
+  "title": "Red Bricks 04"
+ },
+ "castle_brick_07": {
+  "site": "polyhaven",
+  "metres": 2.5,
+  "by": "Rob Tuytel",
+  "title": "Castle Brick 07"
+ },
+ "castle_brick_02_red": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Castle Brick 02 Red"
+ },
+ "large_red_bricks": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Large Red Bricks"
+ },
+ "brick_wall_006": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Jan Burghardt",
+  "title": "Brick Wall 006"
+ },
+ "whitewashed_brick": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Charlotte Baglioni",
+  "title": "Whitewashed Brick"
+ },
+ "painted_worn_brick": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Dimitrios Savva",
+  "title": "Painted Worn Brick"
+ },
+ "worn_brick_wall": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Worn Brick Wall"
+ },
+ "mossy_brick": {
+  "site": "polyhaven",
+  "metres": 1.45,
+  "by": "Amal Kumar",
+  "title": "Mossy Brick"
+ },
+ "brick_wall_001": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel, Dimitrios Savva",
+  "title": "Brick Wall 001"
+ },
+ "brick_wall_003": {
+  "site": "polyhaven",
+  "metres": 4.0,
+  "by": "Rob Tuytel, Dimitrios Savva",
+  "title": "Brick Wall 003"
+ },
+ "brick_wall_10": {
+  "site": "polyhaven",
+  "metres": 1.9,
+  "by": "Dimitrios Savva",
+  "title": "Brick Wall 10"
+ },
+ "worn_brick_floor": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Worn Brick Floor"
+ },
+ "factory_brick": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Factory Brick"
+ },
+ "medieval_blocks_03": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Medieval Blocks 03"
+ },
+ "rock_wall_16": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Rock Wall 16"
+ },
+ "rock_wall_08": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Amal Kumar",
+  "title": "Rock Wall 08"
+ },
+ "stone_wall_04": {
+  "site": "polyhaven",
+  "metres": 1.7,
+  "by": "Amal Kumar",
+  "title": "Stone Wall 04"
+ },
+ "japanese_stone_wall": {
+  "site": "polyhaven",
+  "metres": 1.9,
+  "by": "Rico Cilliers, Charlotte Baglioni, Dario Barresi",
+  "title": "Japanese Stone Wall"
+ },
+ "stone_brick_wall_001": {
+  "site": "polyhaven",
+  "metres": 2.5,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Stone Brick Wall 001"
+ },
+ "castle_wall_slates": {
+  "site": "polyhaven",
+  "metres": 2.5,
+  "by": "Rob Tuytel",
+  "title": "Castle Wall Slates"
+ },
+ "castle_wall_varriation": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Castle Wall Variation"
+ },
+ "medieval_wall_02": {
+  "site": "polyhaven",
+  "metres": 3.5,
+  "by": "Rob Tuytel",
+  "title": "Medieval Wall 02"
+ },
+ "broken_wall": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel",
+  "title": "Broken Wall"
+ },
+ "stone_wall": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dario Barresi, Charlotte Baglioni",
+  "title": "Stone Wall"
+ },
+ "rustic_stone_wall_02": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Amal Kumar",
+  "title": "Rustic Stone Wall 02"
+ },
+ "stacked_stone_wall": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dimitrios Savva",
+  "title": "Stacked Stone Wall"
+ },
+ "rabdentse_ruins_wall": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Rabdentse Ruins Wall"
+ },
+ "old_stone_wall_02": {
+  "site": "polyhaven",
+  "metres": 2.085,
+  "by": "Charlotte Baglioni",
+  "title": "Old Stone Wall 02"
+ },
+ "monastery_stone_floor": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Amal Kumar",
+  "title": "Monastery Stone Floor"
+ },
+ "rock_tile_floor": {
+  "site": "polyhaven",
+  "metres": 1.96,
+  "by": "Charlotte Baglioni",
+  "title": "Rock Tile Floor"
+ },
+ "rock_tile_floor_02": {
+  "site": "polyhaven",
+  "metres": 2.4,
+  "by": "Charlotte Baglioni",
+  "title": "Rock Tile Floor 02"
+ },
+ "white_sandstone_blocks_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "White Sandstone Blocks 02"
+ },
+ "white_sandstone_bricks_03": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "White Sandstone Bricks 03"
+ },
+ "sandstone_blocks_08": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel",
+  "title": "Sandstone Blocks 08"
+ },
+ "large_sandstone_blocks_01": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel",
+  "title": "Large Sandstone Blocks 01"
+ },
+ "seaworn_stone_tiles": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dimitrios Savva",
+  "title": "Seaworn Stone Tiles"
+ },
+ "seaworn_sandstone_brick": {
+  "site": "polyhaven",
+  "metres": 1.69,
+  "by": "Dimitrios Savva",
+  "title": "Seaworn Sandstone Brick"
+ },
+ "rock_wall_13": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Rock Wall 13"
+ },
+ "rock_wall_04": {
+  "site": "polyhaven",
+  "metres": 2.27,
+  "by": "Dario Barresi, Charlotte Baglioni",
+  "title": "Rock Wall 04"
+ },
+ "rock_wall_05": {
+  "site": "polyhaven",
+  "metres": 2.26,
+  "by": "Dario Barresi, Charlotte Baglioni",
+  "title": "Rock Wall 05"
+ },
+ "seaside_rock": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dimitrios Savva",
+  "title": "Seaside Rock"
+ },
+ "rock_surface": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Rock Surface"
+ },
+ "quarry_wall": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Dimitrios Savva",
+  "title": "Quarry Wall"
+ },
+ "quarry_wall_02": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Dimitrios Savva",
+  "title": "Quarry Wall 02"
+ },
+ "rock_01": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Rock 01"
+ },
+ "dark_rock": {
+  "site": "polyhaven",
+  "metres": 2.421,
+  "by": "Amal Kumar",
+  "title": "Dark Rock"
+ },
+ "dark_rock_02": {
+  "site": "polyhaven",
+  "metres": 2.001,
+  "by": "Amal Kumar",
+  "title": "Dark Rock 02"
+ },
+ "marble_rock_02": {
+  "site": "polyhaven",
+  "metres": 2.002,
+  "by": "Amal Kumar",
+  "title": "Marble Rock 02"
+ },
+ "stone_wall_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dario Barresi, Charlotte Baglioni",
+  "title": "Stone Wall 02"
+ },
+ "granite_tile": {
+  "site": "polyhaven",
+  "metres": 2.3,
+  "by": "Charlotte Baglioni",
+  "title": "Granite Tile"
+ },
+ "rock_pitted_mossy": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Rock Pitted Mossy"
+ },
+ "rock_boulder_dry": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Rock Boulder Dry"
+ },
+ "coral_fort_wall_01": {
+  "site": "polyhaven",
+  "metres": 1.36,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Coral Fort Wall 01"
+ },
+ "coral_fort_wall_03": {
+  "site": "polyhaven",
+  "metres": 1.1,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Coral Fort Wall 03"
+ },
+ "mossy_rock": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel",
+  "title": "Mossy Rock"
+ },
+ "lichen_rock": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rico Cilliers",
+  "title": "Lichen Rock"
+ },
+ "rock_face": {
+  "site": "polyhaven",
+  "metres": 2.38,
+  "by": "Greg Zaal, Dario Barresi",
+  "title": "Rock Face"
+ },
+ "rock_face_03": {
+  "site": "polyhaven",
+  "metres": 2.7,
+  "by": "Dario Barresi, Rico Cilliers",
+  "title": "Rock Face 03"
+ },
+ "rock_face_04": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dimitrios Savva",
+  "title": "Rock Face 04"
+ },
+ "rock_wall_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Rock Wall 02"
+ },
+ "rock_wall_09": {
+  "site": "polyhaven",
+  "metres": 1.22,
+  "by": "Dimitrios Savva",
+  "title": "Rock Wall 09"
+ },
+ "rock_wall_10": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Amal Kumar",
+  "title": "Rock Wall 10"
+ },
+ "sandstone_cracks": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Sandstone Cracks"
+ },
+ "worn_rock_natural_01": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel, Dimitrios Savva",
+  "title": "Worn Rock Natural 01"
+ },
+ "rock_2": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Rock 2"
+ },
+ "rock_3": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Rock 3"
+ },
+ "slate_floor_03": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dimitrios Savva",
+  "title": "Slate Floor 03"
+ },
+ "slate_floor_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dimitrios Savva",
+  "title": "Slate Floor 02"
+ },
+ "slate_driveway": {
+  "site": "polyhaven",
+  "metres": 2.09,
+  "by": "Dimitrios Savva",
+  "title": "Slate Driveway"
+ },
+ "stone_tiles_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Charlotte Baglioni",
+  "title": "Stone Tiles 02"
+ },
+ "slab_tiles": {
+  "site": "polyhaven",
+  "metres": 2.37,
+  "by": "Dario Barresi, Dimitrios Savva",
+  "title": "Slab Tiles"
+ },
+ "cobblestone_floor_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Cobblestone Floor 02"
+ },
+ "cobblestone_floor_03": {
+  "site": "polyhaven",
+  "metres": 2.4,
+  "by": "Rob Tuytel",
+  "title": "Cobblestone Floor 03"
+ },
+ "cobblestone_floor_04": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Cobblestone Floor 04"
+ },
+ "cobblestone_floor_07": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Cobblestone Floor 07"
+ },
+ "cobblestone_floor_08": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Cobblestone Floor 08"
+ },
+ "cobblestone_05": {
+  "site": "polyhaven",
+  "metres": 2.4,
+  "by": "Rob Tuytel",
+  "title": "Cobblestone 05"
+ },
+ "cobblestone_01": {
+  "site": "polyhaven",
+  "metres": 2.4,
+  "by": "Rob Tuytel",
+  "title": "Cobblestone 01"
+ },
+ "cobblestone_large_01": {
+  "site": "polyhaven",
+  "metres": 4.0,
+  "by": "Rob Tuytel",
+  "title": "Cobblestone Large 01"
+ },
+ "mossy_cobblestone": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "S\u01a1n Nguy\u1ec5n",
+  "title": "Mossy Cobblestone"
+ },
+ "patterned_cobblestone": {
+  "site": "polyhaven",
+  "metres": 2.5,
+  "by": "Rob Tuytel",
+  "title": "Patterned Cobblestone"
+ },
+ "herringbone_parquet": {
+  "site": "polyhaven",
+  "metres": 3.4,
+  "by": "Jenelle van Heerden, Sergej Majboroda",
+  "title": "Herringbone Parquet"
+ },
+ "terracotta_floor_tiles": {
+  "site": "polyhaven",
+  "metres": 2.08,
+  "by": "Dimitrios Savva",
+  "title": "Terracotta Floor Tiles"
+ },
+ "marble_01": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Marble 01"
+ },
+ "large_floor_tiles_02": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel",
+  "title": "Large Floor Tiles 02"
+ },
+ "worn_tile_floor": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dimitrios Savva",
+  "title": "Worn Tile Floor"
+ },
+ "old_mosaic_floor": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Old Mosaic Floor"
+ },
+ "marble_mosaic_tiles": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Marble Mosaic Tiles"
+ },
+ "square_floor": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Square Floor"
+ },
+ "weathered_planks": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dario Barresi, Dimitrios Savva",
+  "title": "Weathered Planks"
+ },
+ "old_planks_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Old Planks 02"
+ },
+ "wood_planks_grey": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Wood Planks Grey"
+ },
+ "weathered_brown_planks": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Weathered Brown Planks"
+ },
+ "wood_floor_worn": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dimitrios Savva",
+  "title": "Wood Floor Worn"
+ },
+ "old_wooden_floor_02": {
+  "site": "polyhaven",
+  "metres": 2.03,
+  "by": "Charlotte Baglioni, Jenelle van Heerden",
+  "title": "Old Wooden Floor 02"
+ },
+ "old_wood_floor": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Guillaume Monsergent",
+  "title": "Old Wood Floor"
+ },
+ "brown_planks_05": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "Brown Planks 05"
+ },
+ "planks_brown_10": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "Planks Brown 10"
+ },
+ "weathered_plank_siding": {
+  "site": "polyhaven",
+  "metres": 1.57,
+  "by": "Dimitrios Savva",
+  "title": "Weathered Plank Siding"
+ },
+ "dark_wooden_planks": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Dark Wooden Planks"
+ },
+ "wood_cabinet_worn_long": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Wood Cabinet Worn Long"
+ },
+ "wood_planks_dirt": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Wood Planks Dirt"
+ },
+ "distressed_painted_planks": {
+  "site": "polyhaven",
+  "metres": 1.6,
+  "by": "Rob Tuytel",
+  "title": "Distressed Painted Planks"
+ },
+ "weathered_peeling_timber": {
+  "site": "polyhaven",
+  "metres": 1.1,
+  "by": "Dimitrios Savva",
+  "title": "Weathered Peeling Timber"
+ },
+ "wood_peeling_paint_weathered": {
+  "site": "polyhaven",
+  "metres": 0.762,
+  "by": "Rob Tuytel, Dimitrios Savva",
+  "title": "Wood Peeling Paint Weathered"
+ },
+ "medieval_wood": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Medieval Wood"
+ },
+ "rough_wood": {
+  "site": "polyhaven",
+  "metres": 0.5,
+  "by": "Rob Tuytel",
+  "title": "Rough Wood"
+ },
+ "white_planks_clean": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Rob Tuytel",
+  "title": "White Planks Clean"
+ },
+ "black_painted_planks": {
+  "site": "polyhaven",
+  "metres": 1.6,
+  "by": "Dimitrios Savva",
+  "title": "Black Painted Planks"
+ },
+ "oak_veneer_01": {
+  "site": "polyhaven",
+  "metres": 1.83,
+  "by": "Jenelle van Heerden",
+  "title": "Oak Veneer 01"
+ },
+ "black_oak_veneer": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Jenelle van Heerden",
+  "title": "Black Oak Veneer"
+ },
+ "walnut_veneer": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Jenelle van Heerden",
+  "title": "Walnut Veneer"
+ },
+ "dark_wood": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dario Barresi, Dimitrios Savva, Rico Cilliers",
+  "title": "Dark Wood"
+ },
+ "raw_wooden_floor_01": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Charlotte Baglioni",
+  "title": "Raw Wooden Floor 01"
+ },
+ "worn_planks": {
+  "site": "polyhaven",
+  "metres": 1.4,
+  "by": "Dimitrios Savva",
+  "title": "Worn Planks"
+ },
+ "wood_shutter": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Dimitrios Savva",
+  "title": "Wood Shutter"
+ },
+ "green_rough_planks": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Green Rough Planks"
+ },
+ "moss_wood": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "Moss Wood"
+ },
+ "fine_grained_wood": {
+  "site": "polyhaven",
+  "metres": 0.6,
+  "by": "Rob Tuytel",
+  "title": "Fine Grained Wood"
+ },
+ "wood_table_worn": {
+  "site": "polyhaven",
+  "metres": 0.55,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Wood Table Worn"
+ },
+ "stained_pine": {
+  "site": "polyhaven",
+  "metres": 0.9,
+  "by": "Dario Barresi, Jenelle van Heerden",
+  "title": "Stained Pine"
+ },
+ "roof_slates_02": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel",
+  "title": "Roof Slates 02"
+ },
+ "roof_slates_03": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel",
+  "title": "Roof Slates 03"
+ },
+ "grey_roof_tiles_02": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Grey Roof Tiles 02"
+ },
+ "roof_09": {
+  "site": "polyhaven",
+  "metres": 4.0,
+  "by": "Rob Tuytel",
+  "title": "Roof 09"
+ },
+ "reed_roof_04": {
+  "site": "polyhaven",
+  "metres": 2.5,
+  "by": "Rob Tuytel",
+  "title": "Reed Roof 04"
+ },
+ "clay_roof_tiles_02": {
+  "site": "polyhaven",
+  "metres": 2.5,
+  "by": "Amal Kumar",
+  "title": "Clay Roof Tiles 02"
+ },
+ "white_rough_plaster": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "White Rough Plaster"
+ },
+ "cracked_concrete_wall": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Cracked Concrete Wall"
+ },
+ "worn_plaster_wall": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Dimitrios Savva",
+  "title": "Worn Plaster Wall"
+ },
+ "worn_mossy_plasterwall": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Amal Kumar",
+  "title": "Worn Mossy Plasterwall"
+ },
+ "plaster_grey_04": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Plaster Grey 04"
+ },
+ "grey_plaster_03": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "Grey Plaster 03"
+ },
+ "concrete_wall_003": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Concrete Wall 003"
+ },
+ "damaged_plaster": {
+  "site": "polyhaven",
+  "metres": 1.85,
+  "by": "Amal Kumar",
+  "title": "Damaged Plaster"
+ },
+ "beige_wall_002": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Beige Wall 002"
+ },
+ "white_plaster_rough_01": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "White Plaster Rough 01"
+ },
+ "wet_mossy_concrete_wall": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dario Barresi",
+  "title": "Wet Mossy Concrete Wall"
+ },
+ "rough_plaster_broken": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Rough Plaster Broken"
+ },
+ "worn_cracked_plaster": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Amal Kumar",
+  "title": "Worn Cracked Plaster"
+ },
+ "red_plaster_weathered": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Red Plaster Weathered"
+ },
+ "rust_coarse_01": {
+  "site": "polyhaven",
+  "metres": 2.2,
+  "by": "Dimitrios Savva, Rico Cilliers",
+  "title": "Rust Coarse 01"
+ },
+ "rusty_metal_04": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Rusty Metal 04"
+ },
+ "rusty_metal_02": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "Rusty Metal 02"
+ },
+ "metal_plate_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Metal Plate 02"
+ },
+ "rusty_metal_sheet": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Rusty Metal Sheet"
+ },
+ "brown_mud_03": {
+  "site": "polyhaven",
+  "metres": 1.3,
+  "by": "Rob Tuytel",
+  "title": "Brown Mud 03"
+ },
+ "brown_mud_02": {
+  "site": "polyhaven",
+  "metres": 1.3,
+  "by": "Rob Tuytel",
+  "title": "Brown Mud 02"
+ },
+ "dirt": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Charlotte Baglioni",
+  "title": "Dirt"
+ },
+ "dirt_floor": {
+  "site": "polyhaven",
+  "metres": 2.07,
+  "by": "eye-candy.xyz",
+  "title": "Dirt Floor"
+ },
+ "forest_ground_06": {
+  "site": "polyhaven",
+  "metres": 2.11,
+  "by": "Charlotte Baglioni",
+  "title": "Forest Ground 06"
+ },
+ "muddy_tracks": {
+  "site": "polyhaven",
+  "metres": 2.25,
+  "by": "Amal Kumar",
+  "title": "Muddy Tracks"
+ },
+ "mud_forest": {
+  "site": "polyhaven",
+  "metres": 2.35,
+  "by": "eye-candy.xyz",
+  "title": "Mud Forest"
+ },
+ "excavated_soil_wall": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Excavated Soil Wall"
+ },
+ "gravel_floor_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Jenelle van Heerden, Dimitrios Savva",
+  "title": "Gravel Floor 02"
+ },
+ "ganges_river_pebbles": {
+  "site": "polyhaven",
+  "metres": 2.16,
+  "by": "Amal Kumar",
+  "title": "Ganges River Pebbles"
+ },
+ "floor_pebbles_01": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel",
+  "title": "Floor Pebbles 01"
+ },
+ "forest_leaves_03": {
+  "site": "polyhaven",
+  "metres": 2.3,
+  "by": "Rob Tuytel, Dimitrios Savva",
+  "title": "Forest Leaves 03"
+ },
+ "leaves_forest_ground": {
+  "site": "polyhaven",
+  "metres": 1.26,
+  "by": "Dario Barresi, Dimitrios Savva",
+  "title": "Leaves Forest Ground"
+ },
+ "dry_decay_leaves": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Dry Decay Leaves"
+ },
+ "sand_02": {
+  "site": "polyhaven",
+  "metres": 2.14,
+  "by": "Charlotte Baglioni",
+  "title": "Sand 02"
+ },
+ "sand_03": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Charlotte Baglioni",
+  "title": "Sand 03"
+ },
+ "damp_sand": {
+  "site": "polyhaven",
+  "metres": 2.04,
+  "by": "eye-candy.xyz",
+  "title": "Damp Sand"
+ },
+ "leafy_grass": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Charlotte Baglioni",
+  "title": "Leafy Grass"
+ },
+ "forrest_ground_01": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Forest Ground 01"
+ },
+ "farm_soil": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Amal Kumar",
+  "title": "Farm Soil"
+ },
+ "shell_floor_01": {
+  "site": "polyhaven",
+  "metres": 3.0,
+  "by": "Rob Tuytel",
+  "title": "Shell Floor 01"
+ },
+ "coral_mud_01": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Coral Mud 01"
+ },
+ "mud_cracked_dry_riverbed_002": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dario Barresi, Dimitrios Savva",
+  "title": "Mud Cracked Dry Riverbed 002"
+ },
+ "pine_bark": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Dimitrios Savva",
+  "title": "Pine Bark"
+ },
+ "bark_brown_02": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "Bark Brown 02"
+ },
+ "tree_bark_03": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "Tree Bark 03"
+ },
+ "rock_ground": {
+  "site": "polyhaven",
+  "metres": 1.5,
+  "by": "Rob Tuytel",
+  "title": "Rock Ground"
+ },
+ "gray_rocks": {
+  "site": "polyhaven",
+  "metres": 1.8,
+  "by": "Dimitrios Savva",
+  "title": "Gray Rocks"
+ },
+ "burned_ground_01": {
+  "site": "polyhaven",
+  "metres": 1.0,
+  "by": "Rob Tuytel",
+  "title": "Burned Ground 01"
+ },
+ "roots": {
+  "site": "polyhaven",
+  "metres": 1.67,
+  "by": "Dario Barresi, Dimitrios Savva",
+  "title": "Roots"
+ },
+ "snow_02": {
+  "site": "polyhaven",
+  "metres": 2.0,
+  "by": "Rob Tuytel",
+  "title": "Snow 02"
+ },
+ "Rock035": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 035"
+ },
+ "Rock022": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 022"
+ },
+ "Rock023": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 023"
+ },
+ "Rock037": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 037"
+ },
+ "Rock058": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 058"
+ },
+ "Rock060": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 060"
+ },
+ "Rock020": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 020"
+ },
+ "Rock041": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 041"
+ },
+ "Rock001": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 001"
+ },
+ "Rock002": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 002"
+ },
+ "Rock031": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rock 031"
+ },
+ "Onyx013": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Onyx 013"
+ },
+ "Onyx014": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Onyx 014"
+ },
+ "Marble006": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Marble 006"
+ },
+ "Marble012": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Marble 012"
+ },
+ "Marble016": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Marble 016"
+ },
+ "Marble017": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Marble 017"
+ },
+ "Marble010": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Marble 010"
+ },
+ "Granite003B": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Granite 003 B"
+ },
+ "Granite005B": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Granite 005 B"
+ },
+ "Granite007B": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Granite 007 B"
+ },
+ "Ice003": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Ice 003"
+ },
+ "Moss002": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Moss 002"
+ },
+ "PaintedPlaster010": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Painted Plaster 010"
+ },
+ "PaintedPlaster014": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Painted Plaster 014"
+ },
+ "PaintedPlaster015": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Painted Plaster 015"
+ },
+ "PaintedPlaster016": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Painted Plaster 016"
+ },
+ "Wallpaper001C": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Wallpaper 001 C"
+ },
+ "Wallpaper002C": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Wallpaper 002 C"
+ },
+ "Metal058C": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Metal 058 C"
+ },
+ "Metal058B": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Metal 058 B"
+ },
+ "Metal056A": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Metal 056 A"
+ },
+ "Metal053C": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Metal 053 C"
+ },
+ "Metal048C": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Metal 048 C"
+ },
+ "MetalPlates013": {
+  "site": "ambientcg",
+  "metres": 1.6,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Metal Plates 013"
+ },
+ "Rust002": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rust 002"
+ },
+ "Rust004": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Rust 004"
+ },
+ "Ivory002A": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Ivory 002 A"
+ },
+ "Tiles131": {
+  "site": "ambientcg",
+  "metres": 1.5,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Tiles 131"
+ },
+ "Shells001": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Shells 001"
+ },
+ "Lava002": {
+  "site": "ambientcg",
+  "metres": 0.0,
+  "by": "Lennart Demes (ambientCG)",
+  "title": "Lava 002"
+ }
+}

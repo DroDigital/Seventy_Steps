@@ -8,7 +8,8 @@ import type { V3, XZ } from '../core/geom';
 import { KEY, STAGE_LIGHTS, type KeyLight } from '../data/keyLights';
 import { LANTERN, type Vec3 } from '../data/tuning';
 import { bossStages, stageAbout, type BossStage } from '../world/bossStages';
-import { kitOfRoom, roomAt } from '../world/dungeonKit';
+import { kitOfRoom } from '../world/dungeonKit';
+import { dungeonRoomAt } from '../world/terrain';
 import { hexToRgb } from './palette';
 import type { LightSpot, Lit } from './worldLights';
 
@@ -40,7 +41,7 @@ export function stageShare(kind: BossStage['kind'], gap: number): number {
 /** How much of a stage's light shows at a point: of a hall under a roof none but within its dungeon, for its walls keep it in (2026-12-25: it lit the street before a shut house). */
 export function stageLit(stage: BossStage, p: XZ): number {
   const { dungeon, room } = stage;
-  if (dungeon && room && kitOfRoom(dungeon, room).roof !== 'open' && !roomAt(dungeon, p.x, p.z)) return 0;
+  if (dungeon && room && kitOfRoom(dungeon, room).roof !== 'open' && dungeonRoomAt(p.x, p.z, p.y)?.layout !== dungeon) return 0;
   return stageShare(stage.kind, stage.gap(p));
 }
 

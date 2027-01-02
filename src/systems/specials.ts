@@ -7,10 +7,11 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ, yawOf, type XZ } from '../core/geom';
+import { yawOf, type V3, type XZ } from '../core/geom';
 import type { MoveDef } from '../data/moves';
-import { BOSS } from '../data/tuning';
+import { BOSS, STOREY } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
+import { apartInHeight, planGap } from '../world/storeys';
 import { inWindow, moveDef, startMove } from './actions';
 import { isAbsent, type Game } from './components';
 import { defOf, spawnCreature } from './creatures';
@@ -21,20 +22,39 @@ import { cried, loseSanity } from './sanity';
 /** Who the creature is after: its brain's target, else the investigator. */
 export const targetOf = (g: Game, id: Entity): Entity => g.ecs.c.brain.get(id)?.target ?? g.player.id;
 
-/** A point on the ground `[lo, hi]` metres from `around`, out of walls and inside `arena` (when given). */
-export function groundNear(g: Game, around: XZ, [lo, hi]: readonly [number, number], r: number, arena?: { x: number; z: number; radius: number }, toward?: number): XZ {
+/** The bearings tried, one after another, where the first point lies on another floor than `around` does: fixed, so that no die is thrown for them. */
+const ELSEWHERE = [0.7, -0.7, 1.4, -1.4, 2.2, -2.2, Math.PI];
+
+/**
+ * A point on the ground `[lo, hi]` metres from `around`, out of walls and inside `arena` (when given). Where floors lie over floors it is on the floor of
+ * `around`, when that says its height: a point past a gallery's edge or under another floor is no place beside them.
+ */
+export function groundNear(g: Game, around: XZ, [lo, hi]: readonly [number, number], r: number, arena?: { x: number; z: number; radius: number }, toward?: number): V3 {
   const yaw = toward === undefined ? g.rng() * Math.PI * 2 : toward + (g.rng() - 0.5) * AHEAD_SPREAD;
   const d = lo + (hi - lo) * g.rng();
-  const p = { x: around.x + Math.sin(yaw) * d, y: 0, z: around.z + Math.cos(yaw) * d };
-  if (arena) {
-    const [dx, dz] = [p.x - arena.x, p.z - arena.z];
-    const far = Math.hypot(dx, dz);
-    const max = Math.max(0, arena.radius - r - 0.5);
-    if (far > max) [p.x, p.z] = [arena.x + (dx / far) * max, arena.z + (dz / far) * max];
+  const spot = (bearing: number, out: number): V3 => {
+    const p = { x: around.x + Math.sin(bearing) * out, y: 0, z: around.z + Math.cos(bearing) * out };
+    if (arena) {
+      const [dx, dz] = [p.x - arena.x, p.z - arena.z];
+      const far = Math.hypot(dx, dz);
+      const max = Math.max(0, arena.radius - r - 0.5);
+      if (far > max) [p.x, p.z] = [arena.x + (dx / far) * max, arena.z + (dz / far) * max];
+    }
+    p.y = g.world.ground(p.x, p.z, around.y);
+    resolveCapsule(g.world, p, r, 2);
+    return p;
+  };
+  const p = spot(yaw, d);
+  const y = around.y;
+  if (hi === 0 || y === undefined || !apartInHeight(g.world, { x: around.x, y, z: around.z }, p)) return p;
+  const beside = (q: V3): boolean => Math.abs(q.y - y) <= STOREY.apart;
+  for (const out of [d, lo]) {
+    for (const turn of ELSEWHERE) {
+      const q = spot(yaw + turn, out);
+      if (beside(q)) return q;
+    }
   }
-  p.y = g.world.ground(p.x, p.z);
-  resolveCapsule(g.world, p, r, 2);
-  return { x: p.x, z: p.z };
+  return { x: around.x, y, z: around.z };
 }
 
 /** How far either side of a target's way a teleport `ahead` of it may land (radians). */
@@ -56,7 +76,7 @@ export function teleport(g: Game, id: Entity, range: readonly [number, number] =
   const r = g.ecs.c.body.get(id)?.radius ?? 0.5;
   const to = groundNear(g, tp, range, r, g.ecs.c.fight.get(id)?.arena, ahead ? headingOf(g, targetOf(g, id)) : undefined);
   const from = { ...tr.pos };
-  tr.pos = { x: to.x, y: g.world.ground(to.x, to.z), z: to.z };
+  tr.pos = { x: to.x, y: g.world.ground(to.x, to.z, to.y), z: to.z };
   tr.prev = { ...tr.pos };
   tr.yaw = tr.prevYaw = yawOf(tp.x - to.x, tp.z - to.z);
   g.events.emit('Teleported', { entity: id, from, to: { ...tr.pos } });
@@ -125,7 +145,7 @@ function gazes(g: Game, id: Entity, range: number): boolean {
   const c = g.ecs.c;
   const me = c.transform.get(id)!.pos;
   const pp = c.transform.get(g.player.id)!.pos;
-  if (distXZ(me, pp) > range || c.actor.get(g.player.id)!.move === 'death') return false;
+  if (planGap(g.world, me, pp) > range || c.actor.get(g.player.id)!.move === 'death') return false;
   const eye = { x: me.x, y: me.y + (c.body.get(id)?.aimHeight ?? 1.5), z: me.z };
   return hasLineOfSight(g.world, eye, playerEye(g));
 }
@@ -155,8 +175,8 @@ function poolUnder(g: Game, id: Entity, def: MoveDef): void {
   const pool = def.pool!;
   const tr = g.ecs.c.transform.get(id)!;
   const tp = g.ecs.c.transform.get(targetOf(g, id))?.pos;
-  const ahead = { x: tr.pos.x + Math.sin(tr.yaw) * 4, z: tr.pos.z + Math.cos(tr.yaw) * 4 };
-  const at = tp && distXZ(tp, tr.pos) <= 14 ? tp : ahead;
+  const ahead = { x: tr.pos.x + Math.sin(tr.yaw) * 4, y: tr.pos.y, z: tr.pos.z + Math.cos(tr.yaw) * 4 };
+  const at = tp && planGap(g.world, tp, tr.pos) <= 14 ? tp : ahead;
   spawnPool(g, id, g.ecs.c.combatant.get(id)?.faction ?? 'enemy', at, pool);
 }
 

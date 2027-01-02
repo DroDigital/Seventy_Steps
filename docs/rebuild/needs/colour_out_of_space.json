@@ -1,0 +1,438 @@
+[
+ {
+  "id": "well_sweep_gardner",
+  "what": "the Gardners' well with its archaic sweep: the fight's heart, and what is seen from the brow",
+  "words": "One old New England farm well with its well-sweep, of about 1750, standing level, about nine metres long over all and twice as high as a man at its post. A round curb of rough field stones laid dry, knee high, its lip worn smooth where buckets were drawn, a few stones fallen in; beside it a great forked oak post, split and leaning a little, and across its fork a long tapering pole, thin end high in the air over the well, thick end down and weighted with a flat stone bound on with chain; from the thin end hangs a slender straight pole with an iron-bound oak bucket. All the wood is dead ash grey, dry, crumbling at its edges like old cinder; the stones brown and grey granite, clean of moss. Photographic realism, real field stone and true wood grain, post, pole and bucket readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several wells, well house, roof, windlass, water, moss, plants",
+  "size": [
+   2.2,
+   6.5,
+   9.0
+  ],
+  "count": 1,
+  "where": "the arena's court: the ring's heart, in place of the well built in code",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tree_orchard_grey_a",
+  "what": "an orchard tree of the Gardners, its boughs all straining up",
+  "words": "One old dead apple tree of a New England orchard, about as broad as it is high, its short trunk twisted and hollowed on one side, dividing at a man's height into four heavy limbs that all bend sharply and strain straight upward like clawing fingers, hundreds of bare twigs at their ends pointing at the sky. No leaves, no fruit, no bark left but thin scales; the whole tree one matt ash grey, brittle, its surface like fine cinder, a few broken stubs showing the same grey through. Photographic realism, true wood grain, every limb readable as its own.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, leaves, fruit, blossoms, moss, face, evil tree, roots spread on soil, several trees",
+  "size": [
+   5.0,
+   6.0,
+   5.0
+  ],
+  "count": 5,
+  "where": "orchard: in two rows beside the ramp; pasture: one by the wall; the court: three",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tree_orchard_grey_b",
+  "what": "the second orchard tree, split",
+  "words": "One old dead apple tree split by its own weight, leaning, about six metres high and four broad: the trunk torn down the middle to the knee, one half lying outward on its elbow and turning up again at its end, the other half standing, both with their long bare boughs bent hard upward and their twigs reaching straight at the sky. No leaves; bark gone to thin scales; the whole one matt ash grey, dry and brittle like cinder, its broken places the same grey inside. Photographic realism, true wood grain, every limb readable as its own.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, leaves, fruit, moss, face, evil tree, roots spread on soil, several trees",
+  "size": [
+   4.5,
+   6.0,
+   4.0
+  ],
+  "count": 7,
+  "where": "orchard, the brook's upper slope (4), the court (3)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "hearth_cavernous",
+  "what": "the kitchen's cavernous hearth",
+  "words": "One great kitchen fireplace of a New England farmhouse of 1670, front view, flat plain back, standing level, about one and a half times as broad as it is high: a deep square mouth a man could stand in, jambs of rough field stone, a heavy lintel of split granite, above it a breast of soft handmade red brick in uneven courses with shelled lime mortar; inside, an iron crane with two pot hooks and one black iron kettle, a small arched bake oven with an iron door in the back corner, a hearth of worn flat stones, cold and empty, thick grey dust in its corners. Soot-black throat, dull red brick, grey and brown stone. Photographic realism, real brick and field stone, every stone readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, fire, flames, embers, mantelpiece ornaments, whole wall, room, marble",
+  "size": [
+   3.4,
+   2.3,
+   1.2
+  ],
+  "count": 1,
+  "where": "kitchen: in the west wall, its back in the stack",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:hearths"
+ },
+ {
+  "id": "couch_gardner",
+  "what": "the couch in the kitchen where Nahum lay",
+  "words": "One country couch of New England, about 1860, standing level on four turned legs, about two and a half times as long as it is high: a plain wooden frame with one raised scrolled end, low back rail, a thin ticking mattress sunk in the middle in the shape of someone who lay there long, a folded coarse blanket at its foot, a flat pillow. All of it, wood and cloth, faded to one ash grey, dry, the cloth cracked like old paper and gone to powder at the edges. Photographic realism, true grain and weave, every rail readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, body, leather sofa, tufted, new, colourful",
+  "size": [
+   1.95,
+   0.85,
+   0.7
+  ],
+  "count": 1,
+  "where": "kitchen: along the south wall",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "door_low_white",
+  "what": "the low white door of the locked attic room",
+  "words": "One low plank door of an old New England attic, front view, standing upright by itself, about one and seven tenths metres high and half as broad: three wide pine boards on two battens, once whitewashed, the wash scaled and rubbed grey about the latch, long wrought iron strap hinges, a big iron box lock with its keyhole, a wooden bolt as thick as a wrist in iron staples across it on the outside, its lower edge splintered from within. Grey-white and rust. Photographic realism, true wood grain, every board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, door frame, wall, panels, glass, brass knob, new",
+  "size": [
+   0.95,
+   1.75,
+   0.12
+  ],
+  "count": 2,
+  "where": "attic_hall: the leaves to nabby and thaddeus",
+  "breaks": false,
+  "moves": "the leaf, hung at one side",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "window_barred_ash",
+  "what": "the front of Nabby's room with the small barred window, that goes to dust",
+  "words": "One piece of an attic wall of a New England farmhouse of 1730, front view, flat, standing level, about twice as broad as high: four wide pine boards laid across, between two hewn studs, in their middle one small square window, two hands broad, half covered by four crude wooden bars nailed over it on the inside with bent hand-forged nails, two dim old panes behind them. All the wood one matt ash grey, dry as cinder, its edges crumbling, hair cracks running out from the window's corners, a little loose ash along its foot; the nails rust brown. Photographic realism, true wood grain under fine ash, every board and bar readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light through window, glow, whole room, curtain, face, brick, iron grille",
+  "size": [
+   3.0,
+   1.6,
+   0.2
+  ],
+  "count": 1,
+  "where": "nabby: in the west wall",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "front_door_bar",
+  "what": "the front door with the heavy extra bar",
+  "words": "One front door of a New England farmhouse of about 1700, seen from the inside, standing upright by itself, about twice as high as it is wide: heavy double boards studded with rows of rose-head nails, two long strap hinges, an iron latch, and across its middle one heavy square oak bar, longer than the door is wide, resting in two wrought iron hooks. All its wood ash grey and dry, corners crumbled, the iron dark and sound. Photographic realism, true wood grain, every board and the bar readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, door frame, wall, window, panels, modern lock, colour",
+  "size": [
+   1.35,
+   2.1,
+   0.25
+  ],
+  "count": 1,
+  "where": "sitting_room: the way to the yard",
+  "breaks": false,
+  "moves": "the bar lifts out; the leaf turns",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "mantel_gardner",
+  "what": "the sitting room's shelf and mantel",
+  "words": "One plain parlour chimneypiece of a New England farmhouse about 1730, front view, flat back, standing level, a little broader than high: a small square brick fireplace opening, cold, framed by broad bolection moulding, raised pine panelling above it to its full height, one narrow shelf with an empty candlestick and a stopped wag clock case without hands. The panelling matt ash grey and dry, its edges soft and crumbling, the bricks dull red. Photographic realism, true wood grain, every panel readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, fire, marble, whole room, ornate carving, numbers, clock face",
+  "size": [
+   2.4,
+   2.2,
+   0.6
+  ],
+  "count": 1,
+  "where": "sitting_room: on the east wall against the stack",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "hay_wain",
+  "what": "Nahum's rattling hay wain",
+  "words": "One New England farm hay wagon of about 1870, standing level on its four wheels with its pole down on the ground, about twice as long as high: long open rack of slatted sides leaning outward, high front standard like a short ladder, big wooden spoked wheels with iron tyres, one hind wheel fallen inward so the bed sags at that corner, a thin mat of old hay caught in the slats. Wood and hay all one dry ash grey, crumbling at the ends of the slats; the iron tyres dark rust. Photographic realism, true wood grain, every slat and spoke readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, horses, canvas cover, driver, paint, several wagons",
+  "size": [
+   2.2,
+   2.3,
+   4.6
+  ],
+  "count": 1,
+  "where": "pasture: on its ruts by the north wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "haycock_grey",
+  "what": "a haycock of the last summer, grey",
+  "words": "One haycock of old meadow hay, standing by itself, a rounded cone about as high as a man's chest and a little broader than high, raked close by hand, a pole's tip showing at its top; the hay forty years dry, matt ash grey all through, matted into a crust with a few straws standing off, one side slumped into fine powder. Photographic realism, real dry hay, single stalks readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, yellow hay, green, several, bale, ropes",
+  "size": [
+   1.7,
+   1.5,
+   1.7
+  ],
+  "count": 7,
+  "where": "pasture: in a broken row; barn lofts: two",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "beehives_bench",
+  "what": "the bee-hives by the wall",
+  "words": "One plank bench with four old wooden box bee-hives on it, of about 1880, front view, standing level against a wall, flat back, about four times as long as high: plain square pine boxes with small slot entrances and lifted flat lids weighted with stones, one box split open and empty, showing its frames of dead comb. All the wood ash grey, dry, crumbling at the corners; the stones brown. Photographic realism, true wood grain, every board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bees, honey, straw skep, paint, flowers",
+  "size": [
+   2.6,
+   1.0,
+   0.7
+  ],
+  "count": 5,
+  "where": "the court: four in a row by the west wall; orchard: one against the house",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:farm"
+ },
+ {
+  "id": "pine_boxes_blanket",
+  "what": "the four boxes in the woodshed under a horse-blanket",
+  "words": "Four rough pine boxes of different lengths, none longer than a child, laid close side by side on two trestles and covered for the greater part by one heavy horse-blanket that hangs down in stiff folds, standing level, about twice as broad as high; knotted pine boards, hand nailed, unmarked; the blanket coarse wool with a faded border stripe. Wood and wool all matt ash grey and dry, the folds cracked like paper. Photographic realism, true wood grain and coarse weave, every box readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, coffin shape, cross, skull, bones, body, flowers, rope",
+  "size": [
+   2.3,
+   1.1,
+   1.2
+  ],
+  "count": 1,
+  "where": "orchard: at the back of the open woodshed",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "sapling_hitching",
+  "what": "the shrivelled sapling the horses were tied to",
+  "words": "One shrivelled roadside sapling, twice as high as a man, bare, its thin trunk bent and wrung as if pulled hard to one side, its few boughs all turned up at the ends, the bark scaled off; round it at waist height a leather halter with an iron ring, stiff and cracked, one strap torn through. The wood matt ash grey, the ring dark iron. Photographic realism, true wood grain, trunk, boughs and strap readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, leaves, horse, saddle, moss, several trees",
+  "size": [
+   1.4,
+   3.6,
+   1.2
+  ],
+  "count": 2,
+  "where": "lane: the pair by the road, near the yard gate",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rustic_bridge_a",
+  "what": "the rustic bridge over Chapman's Brook",
+  "words": "One rustic footbridge and cart bridge of a New England farm, about 1850, standing level by itself, about three times as long as broad: two great unsquared oak logs as beams on two trestles of crossed poles, a deck of split half-logs worn hollow in two wheel tracks, railings of bent peeled boughs mortised together with knees and crooks at the posts, one rail broken outward. Damp dark brown oak with green-black lichen at one end, turning dry grey at the other. Photographic realism, true wood grain and bark, every log readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, water, stones, ground, rope bridge, planed planks, several bridges",
+  "size": [
+   3.6,
+   3.4,
+   8.4
+  ],
+  "count": 1,
+  "where": "brook: over the bed, its deck at the banks' height",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "penstock_wheel",
+  "what": "the reservoir's valve pedestal",
+  "words": "One cast iron sluice valve pedestal of a waterworks, about 1905, standing upright, a little higher than a man's waist: fluted hollow column on a round bolted foot, a bevel gear box with cover plate, a great spoked handwheel lying flat on top, and a tall threaded brass-dark spindle standing up through its middle. Red lead paint nearly gone, brown rust, black grease dried on the thread. Photographic realism, real cast iron, wheel, spindle and column readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, pipe, water, brass shine, dial, numbers, several valves",
+  "size": [
+   0.9,
+   1.5,
+   0.9
+  ],
+  "count": 3,
+  "where": "valve_shaft: on its upper floor; the court's sluice: one at either tower",
+  "breaks": false,
+  "moves": "the handwheel turns, the spindle rises",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "works_barrow",
+  "what": "a navvy's barrow left loaded",
+  "words": "One contractor's wheelbarrow of about 1910, standing level on its iron wheel and two legs, about twice as long as high: a shallow tray of bolted planks on two ash shafts, iron-shod nose, half full of dry set concrete with a trowel stuck in it, a coil of tarred line hung on one shaft. Weathered brown wood, grey cement, dull rust. Photographic realism, true wood grain, every plank readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, rubber tyre, modern, plastic, bright paint, several barrows",
+  "size": [
+   0.75,
+   0.75,
+   1.6
+  ],
+  "count": 2,
+  "where": "forecourt: by the steps; culvert: one",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "sluice_frame",
+  "what": "the sluice of the dam, lifted into its housing: the arena's gate from outside",
+  "words": "One headgate of a small masonry dam of about 1910, front view, standing upright, about as broad as high, flat back: two massive square piers of rough concrete with the marks of the boards on them, a heavy riveted iron gate of vertical plates and cross girders between them, streaked with long rust tears, two toothed racks running up its face to a cross-head with a pair of big gear wheels, crank and pawl on an iron platform with a plain pipe rail. Grey concrete stained black at the foot, brown rust. Photographic realism, real concrete and riveted iron, every plate and gear readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, water, waterfall, modern steel, paint, letters on plate, tower with windows",
+  "size": [
+   9.4,
+   8.0,
+   2.2
+  ],
+  "count": 1,
+  "where": "forecourt: about the arena's gate (its opening 8 by 6.5)",
+  "breaks": false,
+  "moves": "the iron leaf goes up between the piers",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bones_ribcage_a",
+  "count": 4,
+  "where": "pasture: the cattle, dusted grey, each with a bones_limb_a"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 6,
+  "where": "pasture (4), well_foot (2)"
+ },
+ {
+  "id": "bones_skulls_a",
+  "count": 1,
+  "where": "well_foot"
+ },
+ {
+  "id": "signpost_a",
+  "count": 1,
+  "where": "brook: at the road"
+ },
+ {
+  "id": "cart_farm_a",
+  "count": 1,
+  "where": "barn: threshing floor, ash grey"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 1,
+  "where": "kitchen"
+ },
+ {
+  "id": "chair_ladderback_a",
+  "count": 7,
+  "where": "sitting_room: at the windows"
+ },
+ {
+  "id": "settle_a",
+  "count": 1,
+  "where": "sitting_room"
+ },
+ {
+  "id": "bed_iron_a",
+  "count": 2,
+  "where": "thaddeus; nabby, overturned"
+ },
+ {
+  "id": "trunk_steamer_a",
+  "count": 1,
+  "where": "attic_hall"
+ },
+ {
+  "id": "shelf_jars_a",
+  "count": 2,
+  "where": "kitchen: the pantry"
+ },
+ {
+  "id": "bucket_a",
+  "count": 3,
+  "where": "kitchen: the two pails by the door; the brook"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 2,
+  "where": "cellar"
+ },
+ {
+  "id": "jar_stoneware_a",
+  "count": 5,
+  "where": "cellar, pantry"
+ },
+ {
+  "id": "rug_worn_a",
+  "count": 1,
+  "where": "sitting_room: the fragment of rag carpet"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 2,
+  "where": "sitting_room: on the sill, out; forecourt: the works' lamp"
+ },
+ {
+  "id": "ladder_wood_a",
+  "count": 3,
+  "where": "cellar: two lashed; barn"
+ },
+ {
+  "id": "tools_a",
+  "count": 3,
+  "where": "barn; culvert: shovels in a row; orchard: at the block"
+ },
+ {
+  "id": "grave_slate_urn_a",
+  "count": 3,
+  "where": "orchard: the railed plot, the older graves"
+ },
+ {
+  "id": "fence_picket_broken_a",
+  "count": 8,
+  "where": "orchard: the rail about the plot"
+ },
+ {
+  "id": "stump_cut_a",
+  "count": 1,
+  "where": "orchard: the chopping block"
+ },
+ {
+  "id": "woodpile_a",
+  "count": 1,
+  "where": "orchard: the woodshed"
+ },
+ {
+  "id": "wall_tumbled_a",
+  "count": 14,
+  "where": "pasture's edge; lane; the brook's gap"
+ },
+ {
+  "id": "wall_drystone_a",
+  "count": 12,
+  "where": "lane; the ramp's sides"
+ },
+ {
+  "id": "stone_flat_a",
+  "count": 3,
+  "where": "the kitchen's and the front door's doorstones"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 2,
+  "where": "forecourt: the works' curbstones, never set"
+ }
+]

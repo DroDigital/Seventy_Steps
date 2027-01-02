@@ -216,7 +216,7 @@ export function createBreakView(scene: THREE.Scene, game: Game, physics: Physics
     const r: Ruin = { b, pieces, drawn: lying, born: now };
     const heart = { x: b.x, y: b.y + b.h / 2, z: b.z };
     if (physics.fallen && falling) {
-      r.falls = falling.letFall(physics.fallen, pieces, loose.map((i, k) => lot.mids[i] ?? lying.middles[k]), loose.map((i) => lot.turns[i]), b.yaw, heart, { at, dir, push: force * BREAKS.most }, breakDef(b).stuff, breakDef(b).kg, (x, z) => game.world.ground(x, z));
+      r.falls = falling.letFall(physics.fallen, pieces, loose.map((i, k) => lot.mids[i] ?? lying.middles[k]), loose.map((i) => lot.turns[i]), b.yaw, heart, { at, dir, push: force * BREAKS.most }, breakDef(b).stuff, breakDef(b).kg, (x, z, y) => game.world.ground(x, z, y));
       write(r);
     } else {
       r.going = now; // (no physics here: it is gone in its own dust)

@@ -85,7 +85,7 @@ export function createDebris(world: WorldScene, game: Game) {
   game.events.on('Quaked', ({ at, lane }) => { if (!lane) burst(at, false); });
   game.events.on('TrapSprung', ({ at, kind }) => {
     if (kind === 'crusher') burst(at, false);
-    if (kind === 'boulder') burst({ ...at, y: game.world.ground(at.x, at.z) }, false);
+    if (kind === 'boulder') burst({ ...at, y: game.world.ground(at.x, at.z, at.y) }, false);
   });
   game.events.on('Travelled', clear);
   game.events.on('Respawned', ({ entity }) => { if (entity === game.player.id) clear(); });

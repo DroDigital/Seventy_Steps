@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { BLOOD_STEPS, GORE_FX } from '../data/gore';
+import { STOREY } from '../data/storeyTuning';
 import { LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL } from './shaders/common';
 import { SHADOW_GLSL } from './shaders/shadow';
 import type { Rgb } from './palette';
@@ -30,6 +31,8 @@ export interface BloodMark {
   normal?: { x: number; y: number; z: number };
   /** The height it lies at, if not the ground's (the sea's surface for a ring). */
   y?: number;
+  /** The height it is laid from, of whom it came out of: the floor under that is its ground. */
+  from?: number;
   yaw: number;
   /** Seconds it takes to spread to its size. */
   grow: number;
@@ -40,7 +43,7 @@ export interface BloodPools {
   lay(m: BloodMark, time: number): void;
   update(time: number): void;
   /** The blood that lies wet at (x, z), wide enough to be carried on under a boot: its colour, and how fresh it is (0..1). */
-  wetAt(x: number, z: number, time: number): { color: Rgb; fresh: number } | null;
+  wetAt(x: number, z: number, time: number, y?: number): { color: Rgb; fresh: number } | null;
   /** Takes away the blood already laid (spatter and pools), not the rings on the water: the Gore setting was turned off (round 113). */
   clearBlood(): void;
   readonly count: number;
@@ -217,7 +220,7 @@ void main() {
 
 const LIFT = 0.025; // metres above the ground
 
-export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: number) => number): BloodPools {
+export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: number, y?: number) => number): BloodPools {
   const capacity = GORE_FX.pools;
   const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const mark = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
@@ -274,7 +277,7 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
       deaths[slot] = time + m.life;
       soonest = Math.min(soonest, deaths[slot]);
       const e = 0.35 * Math.max(0.3, m.size); // the slope, read over the mark's own breadth
-      const y = m.y ?? ground(m.x, m.z);
+      const y = m.y ?? ground(m.x, m.z, m.from);
       if (m.normal) { // (a wall's: its picture's foot is down)
         const { x, y: ny, z } = m.normal;
         up.set(x, ny, z);
@@ -282,7 +285,7 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
         side.crossVectors(up, down);
         m4.makeBasis(side.multiplyScalar(m.size), up, down.multiplyScalar(m.size)).setPosition(m.x + x * LIFT * 0.6, y + ny * LIFT, m.z + z * LIFT * 0.6);
       } else if (m.y !== undefined) up.set(0, 1, 0); // (on water: level)
-      else up.set(ground(m.x - e, m.z) - ground(m.x + e, m.z), 2 * e, ground(m.x, m.z - e) - ground(m.x, m.z + e)).normalize();
+      else up.set(ground(m.x - e, m.z, y) - ground(m.x + e, m.z, y), 2 * e, ground(m.x, m.z - e, y) - ground(m.x, m.z + e, y)).normalize();
       if (!m.normal) {
         q.setFromUnitVectors(Y, up).multiply(turn.setFromAxisAngle(Y, m.yaw - Math.PI / 2));
         m4.compose(new THREE.Vector3(m.x, y + LIFT, m.z), q, new THREE.Vector3(m.size, 1, m.size));
@@ -296,13 +299,14 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
       }
       mesh.count = used;
     },
-    wetAt(x, z, time) {
+    wetAt(x, z, time, y) {
       let best: { color: Rgb; fresh: number } | null = null;
       const at = mesh.instanceMatrix.array;
       for (let i = 0; i < used; i++) {
         const w = look.getW(i);
         if ((w !== 1 && w !== 3) || deaths[i] <= time) continue; // (wet, and lying on the ground)
         const o = i * 16;
+        if (y !== undefined && Math.abs(at[o + 13] - y) > STOREY.apart) continue; // (on another floor)
         const size = Math.hypot(at[o], at[o + 1], at[o + 2]);
         if (size < BLOOD_STEPS.least) continue;
         const age = time - mark.getX(i);

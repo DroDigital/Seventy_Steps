@@ -6,6 +6,7 @@
  * into the Dreamlands. A gate leads to its twin in another realm. Pure: no Three.js.
  */
 
+import type { XZ } from '../core/geom';
 import { gateModel } from '../data/gateFrames';
 import { t } from '../core/i18n';
 import { knockAt } from './knock';
@@ -13,13 +14,13 @@ import { talk } from './npcs';
 import { shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
 import type { InputFrame } from '../core/input';
-import { distXZ } from '../core/geom';
 import type { Place } from '../data/arena';
 import { SANITY, WORLD } from '../data/tuning';
 import { resetAim, resetBoom } from './camera';
 import { fogToPass, passFog } from './fogGates';
 import { worldLayout, type GatePlace, type SignPlace } from '../world/placements';
 import { yawOfDir } from '../world/worldMap';
+import { planGap } from '../world/storeys';
 import { engagedFights } from './bossFight';
 import { isAbsent, type Game } from './components';
 import { resetFoes, restore } from './death';
@@ -42,15 +43,15 @@ export const gatePlace = (id: string): GatePlace | undefined => worldLayout().ga
 export function furnishWorld(g: Game): void {
   const w = worldLayout();
   const c = g.ecs.c;
-  const put = (x: number, z: number, yaw: number, model: string): number => {
+  const put = (x: number, y: number, z: number, yaw: number, model: string): number => {
     const e = g.ecs.spawn();
-    const pos = { x, y: g.world.ground(x, z), z };
+    const pos = { x, y: g.world.ground(x, z, y), z };
     c.transform.set(e, { pos, prev: { ...pos }, yaw, prevYaw: yaw });
     c.model.set(e, model);
     return e;
   };
-  for (const s of w.signs) c.sign.set(put(s.x, s.z, yawOfDir(s.face), 'elderSign'), { id: s.id, name: s.name });
-  for (const t of w.gates) c.gate.set(put(t.x, t.z, yawOfDir(t.face), gateModel(t.id)), { id: t.id, name: t.name, to: t.to });
+  for (const s of w.signs) c.sign.set(put(s.x, s.y, s.z, yawOfDir(s.face), 'elderSign'), { id: s.id, name: s.name });
+  for (const t of w.gates) c.gate.set(put(t.x, t.y, t.z, yawOfDir(t.face), gateModel(t.id)), { id: t.id, name: t.name, to: t.to });
   for (const t of w.tomes) if (!t.after && !g.overworld?.read.has(t.name)) spawnTome(g, { ...t.at, name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, silver: t.silver });
   for (const p of w.pieces) spawnPiece(g, p);
   furnishShortcuts(g); // round 127: the dungeons' barred doors
@@ -65,7 +66,7 @@ export function teleport(g: Game, at: Place, keepRide = false): void {
     clearPortalRide(g);
   }
   const tr = g.ecs.c.transform.get(g.player.id)!;
-  tr.pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+  tr.pos = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
   tr.prev = { ...tr.pos };
   [tr.yaw, tr.prevYaw] = [at.yaw, at.yaw];
   Object.assign(g.ecs.c.mover.get(g.player.id)!, { vx: 0, vz: 0, face: at.yaw });
@@ -97,7 +98,7 @@ export function hunted(g: Game): boolean {
   const pp = g.ecs.c.transform.get(g.player.id)!.pos;
   for (const [id, br] of g.ecs.c.brain) {
     if (br.target !== g.player.id || br.state !== 'engage' || isAbsent(g, id)) continue;
-    if (distXZ(g.ecs.c.transform.get(id)!.pos, pp) <= WORLD.restFoes) return true;
+    if (planGap(g.world, g.ecs.c.transform.get(id)!.pos, pp) <= WORLD.restFoes) return true;
   }
   return false;
 }
@@ -218,8 +219,8 @@ export function interactable(g: Game): Interactable | null {
   const tr = g.ecs.c.transform.get(g.player.id)!;
   let best: Interactable | null = null;
   let bestScore = Infinity;
-  const consider = (it: Interactable, at: { x: number; z: number }, reach: number): void => {
-    const d = distXZ(at, tr.pos);
+  const consider = (it: Interactable, at: XZ, reach: number): void => {
+    const d = planGap(g.world, at, tr.pos);
     const score = d <= reach ? seems(at, tr.pos, tr.yaw, d) : Infinity;
     if (score < bestScore) [best, bestScore] = [it, score];
   };
@@ -239,7 +240,7 @@ export function interactable(g: Game): Interactable | null {
 export function checkpointSystem(g: Game, input: InputFrame): void {
   if (!g.overworld) return;
   const pp = g.ecs.c.transform.get(g.player.id)!.pos;
-  for (const s of worldLayout().signs) if (!g.overworld.discovered.has(s.id) && distXZ(s, pp) <= WORLD.discover) discover(g, s.id);
+  for (const s of worldLayout().signs) if (!g.overworld.discovered.has(s.id) && planGap(g.world, s, pp) <= WORLD.discover) discover(g, s.id);
   if (!input.pressed.interact) return;
   const t = interactable(g);
   if (t?.kind === 'sign') rest(g, t.id);

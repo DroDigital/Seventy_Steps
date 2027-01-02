@@ -32,7 +32,7 @@ export function wallAhead(w: CollisionWorld, at: V3, dir: { x: number; z: number
   const middle = meets(0);
   const [a, b] = middle ? [meets(-EDGE), meets(EDGE)] : [];
   if (!middle || !a || !b || Math.abs(a.far - b.far) > 0.5 || Math.abs(middle.far - (a.far + b.far) / 2) > 0.06) return undefined; // (an edge, a corner, a thing too narrow)
-  if (w.ground(middle.x + ux * 0.4, middle.z + uz * 0.4) > at.y) return undefined; // (a bank of earth: what falls on it is the ground's)
+  if (w.ground(middle.x + ux * 0.4, middle.z + uz * 0.4, at.y) > at.y) return undefined; // (a bank of earth: what falls on it is the ground's)
   const [tx, tz] = [b.x - a.x, b.z - a.z];
   const n = Math.hypot(tx, tz) || 1;
   const toward = (tz * ux - tx * uz) / n > 0 ? -1 : 1;
@@ -40,14 +40,14 @@ export function wallAhead(w: CollisionWorld, at: V3, dir: { x: number; z: number
 }
 
 /** Where a drop let go at `at` with `v` m/s comes down; `water` gives the top of what stands over the ground, null where it is dry. */
-export function landing(at: V3, v: V3, ground: (x: number, z: number) => number, water: (x: number, z: number) => number | null, wall?: WallFace): Landing {
-  let [floor, wet] = [ground(at.x, at.z), false];
+export function landing(at: V3, v: V3, ground: (x: number, z: number, y?: number) => number, water: (x: number, z: number, y?: number) => number | null, wall?: WallFace): Landing {
+  let [floor, wet] = [ground(at.x, at.z, at.y), false];
   for (let i = 0; i < 2; i++) { // (and once more by the ground it finds there: it is not level)
     const t = fallTime(Math.max(0, at.y - floor), v.y);
     const [x, z] = [at.x + v.x * t, at.z + v.z * t];
-    const top = water(x, z);
+    const top = water(x, z, at.y);
     wet = top !== null;
-    floor = top ?? ground(x, z);
+    floor = top ?? ground(x, z, at.y);
   }
   const t = fallTime(Math.max(0, at.y - floor), v.y);
   const into = wall ? v.x * wall.nx + v.z * wall.nz : 0;

@@ -37,7 +37,7 @@ export function createDungeonLantern() {
   const neutral = new Vector3();
   let last = -1, x = 0, z = 0, inside = 0, gain = 1, oiled = 0;
   return (time: number, at: V3, special = false): void => {
-    const roof = roofedAt(at.x, at.z);
+    const roof = roofedAt(at.x, at.z, at.y);
     const court = roof ? 0 : courtLit(at);
     const jump = last < 0 || Math.hypot(at.x - x, at.z - z) > SKY.jump;
     const ease = jump ? 1 : 1 - Math.exp(-Math.max(0, time - last) * kit.ease);

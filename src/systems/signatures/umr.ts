@@ -30,7 +30,7 @@ function reachableGate(g: Game, f: Fight, guide: { x: number; z: number }, yaw: 
       const x = me.x + (at.x - me.x) * i / steps;
       const z = me.z + (at.z - me.z) * i / steps;
       if (Math.hypot(x - f.arena.x, z - f.arena.z) > f.arena.radius - radius) return false;
-      const pos = { x, y: g.world.ground(x, z), z };
+      const pos = { x, y: g.world.ground(x, z, me.y), z };
       resolveCapsule(g.world, pos, radius, height);
       if (Math.hypot(pos.x - x, pos.z - z) > 0.01) return false;
     }

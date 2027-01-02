@@ -22,6 +22,7 @@ import { worldUniforms } from './worldMaterial';
 
 export interface Wave {
   x: number;
+  y?: number; // the height it went off at, where that is known
   z: number;
   t0: number; // when it went off, on the shaders' clock (render seconds)
   s: number; // how strong, a share of a full blast
@@ -63,11 +64,11 @@ export function blastAt(x: number, z: number, time = BLASTS.time, out?: { x: num
 export const gutterAt = (x: number, z: number, time = BLASTS.time): number => (BLASTS.waves.length ? 1 - BLAST.gutter * Math.min(1, blastAt(x, z, time)) : 1);
 
 /** Adds a wave of strength `s` going off at `at`, at `time`; when all the slots are taken, it takes the place of the one with least left in it, if that is less than its own. */
-export function addWave(at: { x: number; z: number }, s: number, time: number): void {
+export function addWave(at: { x: number; y?: number; z: number }, s: number, time: number): void {
   const strength = Math.min(1, s);
   if (!(strength > 0.02) || !Number.isFinite(at.x + at.z)) return;
   const left = (w: Wave): number => w.s * (1 - smooth(0, waveLife(), time - w.t0));
-  const wave = { x: at.x, z: at.z, t0: time, s: strength };
+  const wave = { x: at.x, ...(at.y !== undefined && { y: at.y }), z: at.z, t0: time, s: strength };
   if (BLASTS.waves.length < BLAST.slots) BLASTS.waves.push(wave);
   else {
     const weakest = BLASTS.waves.reduce((a, b) => (left(b) < left(a) ? b : a));
@@ -101,7 +102,7 @@ export function createBlastWaves(g: Game): BlastWaves {
   const of = BLAST.of;
   g.events.on('Quaked', ({ at }) => add(at, of.quake));
   g.events.on('StrikeLanded', ({ at }) => add(at, of.strike));
-  g.events.on('WardLanded', ({ at, mute }) => void (!mute && add(at, of.ward)));
+  g.events.on('WardLanded', ({ at, mute, plain }) => void (!mute && !plain && add(at, of.ward)));
   g.events.on('Erupted', ({ at, radius }) => add(at, of.erupt[0] + of.erupt[1] * radius));
   g.events.on('BoltLanded', ({ at, radius, on }) => void (on !== 'spent' && radius >= of.bolt[2] && add(at, of.bolt[0] + of.bolt[1] * radius)));
   g.events.on('BossPhase', ({ entity, phase }) => void (phase > 0 && add(g.ecs.c.transform.get(entity)?.pos, of.roar)));

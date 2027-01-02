@@ -60,7 +60,7 @@ const TELL_RANGE = 34; // ...and the sound that announces its blow from afar (20
 /** What the ground is at (x, y, z): the arena's flags are stone. */
 export function surfaceAt(g: Game, x: number, y: number, z: number): Surface {
   if (!g.overworld) return 'stone';
-  if (inDungeon(x, z)) return 'stone'; // (a dungeon's room is dry however far below the sea's level its floor lies; round 122)
+  if (inDungeon(x, z, y)) return 'stone'; // (a dungeon's room is dry however far below the sea's level its floor lies; round 122)
   if (y < (inlandWater(x, z) ?? WORLD.seaLevel) - 0.05) return 'water';
   const [cx, cz] = [chunkOf(x), chunkOf(z)];
   if (worldLayout().chunk(cx, cz).dungeons.some(({ rect: r }) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)) return 'stone';
@@ -73,7 +73,7 @@ export function surfaceAt(g: Game, x: number, y: number, z: number): Surface {
  * all through the rectangle round a dungeon, and a branching one's holds open ground between its branches: that selects a recording, it does not
  * say the body is indoors.
  */
-export const indoorsAt = (g: Game, x: number, y: number, z: number): boolean => !!g.overworld && surfaceAt(g, x, y, z) === 'stone' && dungeonRoomAt(x, z) !== null;
+export const indoorsAt = (g: Game, x: number, y: number, z: number): boolean => !!g.overworld && surfaceAt(g, x, y, z) === 'stone' && dungeonRoomAt(x, z, y) !== null;
 
 /** Metres between footfalls at `speed`: the ground the drawn figure covers between two heel strikes (2026-11-28, render/stridePhase.ts; it was a length of the foley's own, a tenth to a quarter shorter than the legs'). */
 export const strideAt = stepLength;

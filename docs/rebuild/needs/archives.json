@@ -1,0 +1,483 @@
+[
+ {
+  "id": "rope_coil_a",
+  "count": 2,
+  "where": "stacks: the diggers"
+ },
+ {
+  "id": "table_colossal_a",
+  "what": "a table of the Great Race",
+  "words": "One colossal table or pedestal of dull light-grey metal, made for beings three metres tall, about twice as long as high: a thick flat top with a rounded rim, carried on six massive legs that curve outward at the foot like the arches of a bridge, joined under the top by broad ribs; one can walk upright between the legs. Bands of flowing curved ornament without any figures along the rim. Dented, scratched, thick dust on top, no rust at all. Photographic realism, true cast metal, every leg and rib readable as its own piece.",
+  "size": [
+   9.0,
+   5.0,
+   5.0
+  ],
+  "count": 5,
+  "where": "reading (4), purveyors (1, overturned)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, chair, stool, tablecloth, wood, people, altar, straight legs, several tables",
+  "by": "bench or kit"
+ },
+ {
+  "id": "shelf_wood_colossal",
+  "what": "a shelf of the reading hall",
+  "words": "One colossal bookcase of dark brown wood standing with its flat back to a wall, about twice as high as wide, level top, square sides so that it can stand in a row: five enormous shelves as thick as beams, on them volumes of immense size, each as tall as a man's chest, bound in grey metal and hide, hinged at the top edge, some leaning, two gaps, one book slid half out. Curved carved ends to the uprights. Dry, black with age, grey dust. Photographic realism, true wood grain, every volume readable as its own piece.",
+  "size": [
+   4.6,
+   10.5,
+   1.5
+  ],
+  "count": 8,
+  "where": "reading: along both long walls",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, titles, ladder, people, small modern books, candles, skull, several bookcases",
+  "by": "bench or kit"
+ },
+ {
+  "id": "book_colossal_open",
+  "what": "a book of the Great Race, open",
+  "words": "One enormous old book lying open on a flat surface, opened from its top edge like a stenographer's pad, about twice as long as wide and a hand thick: covers of light grey metal with a pattern of mathematical curves, thick brown fibrous sheets, the upper leaves thrown back, brush-drawn columns of curved strokes that are no writing known, one metal rod with a stained tip lying across it. Photographic realism, true brittle paper and metal.",
+  "size": [
+   1.0,
+   0.4,
+   1.9
+  ],
+  "count": 2,
+  "where": "reading: tables' tops",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, latin text, runes, magic circle, glowing, candle, several books",
+  "by": "row:yith_things"
+ },
+ {
+  "id": "jars_rods_writing",
+  "what": "writing things",
+  "words": "One small group of writing things of an unknown people standing together: three squat jars of dark purplish metal with odd swelling figures and wide mouths, dried black pigment round their lips, and five metal rods as long as an arm with stained tips, lying in a shallow tray. Dusty. Photographic realism, true metal, every jar and rod readable as its own piece.",
+  "size": [
+   1.1,
+   0.45,
+   0.8
+  ],
+  "count": 3,
+  "where": "reading: tables' tops",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, pens, quills, letters, bottle labels, people, several groups, bright purple",
+  "by": "bench or kit"
+ },
+ {
+  "id": "globe_crystal_lamp",
+  "what": "a globe of crystal that was a lamp",
+  "words": "One large globe of clouded grey crystal as wide as an arm is long, held in a low three-armed cradle of dull light-grey metal, the crystal full of fine cracks and faint milky bands, dust on its crown, one arm of the cradle bent. Unlit. Photographic realism, true rock crystal and metal.",
+  "size": [
+   1.1,
+   1.25,
+   1.1
+  ],
+  "count": 4,
+  "where": "reading (1, lit by the game), catalogue (1, dead), vault (1, lit low), machines (1, dead)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light, glow, fortune teller, hands, electric bulb, world map, letters, bright colour, several globes",
+  "by": "row:yith_things"
+ },
+ {
+  "id": "lattice_round_window",
+  "what": "a round window with stout bars",
+  "words": "One huge round window in a plain thick stone ring, as high as wide, flat back: a lattice of stout dull metal bars in crossing curves, thick greenish-grey glass between them, scratched blind by sand, two panes gone, the bars bent outward beside them. Photographic realism, true metal, glass and granite, every bar readable as its own piece.",
+  "size": [
+   6.0,
+   6.0,
+   0.7
+  ],
+  "count": 6,
+  "where": "reading: east wall (3, of 6 m), and scaled to 3.4 m between gallery and reading (3)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, church rose window, coloured glass, people, letters, light rays, porthole bolts, several windows",
+  "by": "bench or kit"
+ },
+ {
+  "id": "relief_curvilinear_a",
+  "what": "a wall panel of curved carving",
+  "words": "One straight wall panel of dark brown-black granite, about twice as wide as high, flat plain back, square ends so that it can be repeated in a row: vast flowing curvilinear designs cut a hand deep, sweeping spirals, sickle curves and swelling loops that run off both ends, small knots of curved signs like no alphabet between them. Edges rounded by immense age, sand dust in the hollows, a crack across one corner. Photographic realism, real cut stone.",
+  "size": [
+   4.0,
+   2.2,
+   0.3
+  ],
+  "count": 22,
+  "where": "gallery (14), down, crossing (4), return",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, faces, people, celtic knot, flowers, snakes, octopus, frame, several panels, colour",
+  "by": "row:reliefs"
+ },
+ {
+  "id": "shelf_vault_wall",
+  "what": "a tier of locked vaults",
+  "words": "One straight module of archive shelving wrought of light grey rustless metal, standing with a flat back, about as wide as high, level top, square sides so that it can stand in a row: four tiers of closed rectangular doors, three to a tier, each door as large as a man's trunk, plain, faintly engraved with mathematical curves, in the middle of each a round many-ringed knob. Dented here and there, one door a hand open on black, thick dust on every ledge. Photographic realism, true metal, every door and knob readable as its own piece.",
+  "size": [
+   3.6,
+   4.2,
+   1.1
+  ],
+  "count": 44,
+  "where": "shelves (20), deep (12), catalogue (7), shaft (5, torn and hanging)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, bank safe dial, filing cabinet labels, lockers, rust, colour, people, several modules",
+  "by": "bench or kit"
+ },
+ {
+  "id": "shelf_vault_sprung",
+  "what": "the same, burst",
+  "words": "One straight module of archive shelving wrought of light grey rustless metal, about as wide as high, flat back, buckled by an earthquake: four tiers of rectangular doors, three to a tier, several sprung wide open on their hinges, one torn off and hanging, others bent like cards, dark empty shelves behind them, a few light metal cases sliding out, the frame twisted, projecting many-ringed knobs that could be climbed by. Photographic realism, true metal, every door readable as its own piece.",
+  "size": [
+   3.7,
+   4.3,
+   1.6
+  ],
+  "count": 8,
+  "where": "shelves (4), deep (2), earth_race (2)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, lockers, rust, colour, people, fire damage, several modules",
+  "by": "bench or kit"
+ },
+ {
+  "id": "case_metal_heap",
+  "what": "a heap of fallen cases",
+  "words": "One heap of thirty flat rectangular metal cases fallen from a shelf, twice as wide as high, each case as large as a big atlas, twenty inches by fifteen, light grey, with rounded corners and a raised pattern of mathematical curves, some burst open and spilling thick brown sheets, all under grey dust, the topmost clean. Photographic realism, true light metal, every case readable as its own piece.",
+  "size": [
+   2.4,
+   1.1,
+   2.0
+  ],
+  "count": 10,
+  "where": "catalogue, shelves (4), incline, deep (2), earth_race",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, labels, suitcases, handles, modern laptops, rust, several heaps",
+  "by": "bench or kit"
+ },
+ {
+  "id": "block_convex_carved",
+  "what": "a fallen block of the masonry",
+  "words": "One great fallen building block of dark granite, three times as long as high, its top face convex like a loaf and its underside hollowed to match, one long face carved with sweeping curved lines worn nearly smooth, a corner broken off and lying by it, sand drifted against one side. Photographic realism, real sandblasted granite.",
+  "size": [
+   2.6,
+   0.95,
+   1.2
+  ],
+  "count": 30,
+  "where": "stacks (13, and the heap outside), shaft (10), machines (7)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, brick, face, coffin, several blocks, mortar",
+  "by": "row:yith_things"
+ },
+ {
+  "id": "boat_car_wreck",
+  "what": "one of the boat-shaped cars",
+  "words": "One wrecked vehicle of an unknown race lying tilted on one side, about four times as long as high: a long open hull like a shallow boat of light grey metal ribs and plates, high rounded prow stove in, no seats, no wheels but two long runners with rollers under the keel, a stump of a control rod, plates torn along one flank. Dented, dusty, sand inside. Photographic realism, true metal, every rib readable as its own piece.",
+  "size": [
+   7.5,
+   2.6,
+   3.0
+  ],
+  "count": 3,
+  "where": "gallery, return, basalt (on the sealed trap)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, car, windscreen, steering wheel, seats, wheels, spaceship, lights, letters, water, oars, several cars",
+  "by": "bench or kit"
+ },
+ {
+  "id": "engine_colossal_a",
+  "what": "a ruin of a machine",
+  "words": "One ruined colossal machine of dull grey metal, about as wide as high, half collapsed: three huge upright hoops one inside another leaning out of true, a drum as tall as two men with a comb of rods along it, a row of tilted discs on one shaft, broken struts, all fused and dented under fallen stone dust, blocks of granite lodged in its middle. No purpose can be guessed. Photographic realism, true metal, every hoop and rod readable as its own piece.",
+  "size": [
+   5.6,
+   5.4,
+   4.0
+  ],
+  "count": 3,
+  "where": "machines",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, steampunk brass, gears with teeth, clock, screens, lights, cables, letters, people, several machines",
+  "by": "row:yith_engines"
+ },
+ {
+  "id": "engine_vitreous_b",
+  "what": "the engine that still turns",
+  "words": "One tall machine of an unknown race standing on three curved metal feet, twice as high as wide: a cage of thin grey metal rods, inside it vitreous tubes of clouded glass bent in rising loops round a slender upright spindle that carries four convex mirrors, a ring of small many-ringed knobs at the height of a tall being's reach. One tube broken. Dusty. Photographic realism, true glass and metal, every tube and mirror readable as its own piece.",
+  "size": [
+   2.2,
+   4.4,
+   2.2
+  ],
+  "count": 1,
+  "where": "machines: the north-east bay",
+  "breaks": false,
+  "moves": "the spindle with its four mirrors turns slowly",
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, neon, glow, sparks, electric cables, screen, brass, steampunk, letters, people, several machines",
+  "by": "row:yith_engines"
+ },
+ {
+  "id": "trapdoor_banded_open",
+  "what": "a trap-door burst open",
+  "words": "One huge round trap-door lid of black basalt thrown back on its edge against a low broken curb, as wide as three men are tall and a man's arm thick, four broad bands of grey metal across it torn through in the middle and curled outward like paper, scratches in fives round its underside. Photographic realism, real basalt and true torn metal.",
+  "size": [
+   5.4,
+   3.6,
+   2.6
+  ],
+  "count": 2,
+  "where": "trapdoor, vault",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, manhole letters, wooden hatch, hinges of iron, glowing, magic signs, ladder, several lids",
+  "by": "bench or kit"
+ },
+ {
+  "id": "trapdoor_banded_sealed",
+  "what": "a trap-door still sealed",
+  "words": "One huge round trap-door of black basalt set flush in a low raised curb of the same stone, six times as wide as high, crossed by four broad straps of dull grey metal clamped at the rim with great square bolts, dust undisturbed, one strap bowed upward a little in its middle as if pushed from beneath. Photographic realism, real basalt and true metal.",
+  "size": [
+   4.6,
+   0.7,
+   4.6
+  ],
+  "count": 1,
+  "where": "basalt",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, manhole letters, wood, handle, glowing, magic signs, several lids",
+  "by": "bench or kit"
+ },
+ {
+  "id": "weapon_camera_guard",
+  "what": "a guard's camera-like weapon",
+  "words": "One weapon of an unknown race lying overthrown on its side: a box of dull grey metal as large as a trunk like an old plate camera, a wide hooded lens of dark crystal in front, cracked, a folded bellows of thin metal behind it, carried on a low bent three-legged stand, a coil of thick tube to a globe. Dented, dusty. Photographic realism, true metal and crystal, every piece readable.",
+  "size": [
+   1.5,
+   1.3,
+   1.9
+  ],
+  "count": 3,
+  "where": "deep, vault (2, crushed)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, modern camera, gun barrel, brand, letters, cannon, glowing, people, several weapons",
+  "by": "row:yith_things"
+ },
+ {
+  "id": "yithian_husk",
+  "what": "a dead one of the Great Race",
+  "words": "One dried dead creature lying on its side, twice as long as thick: a great ridged cone of grey rubbery hide three metres long, wrinkled and sunken like an old fruit, a wide fringed base, and at its narrow end four stiff shrivelled limbs, two ending in big claw-like nippers, one in four trumpet-shaped mouths, one in a withered round globe of a head with three closed eyes. Dusty, cracked, long dead. Photographic realism, true dried hide, anatomical, every limb readable as its own piece.",
+  "size": [
+   3.2,
+   1.5,
+   1.7
+  ],
+  "count": 6,
+  "where": "trapdoor, vault (5)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, fresh, wet, blood, octopus, human, mouth with teeth, standing, traffic cone, several creatures",
+  "by": "row:yith_engines"
+ },
+ {
+  "id": "clay_thing_alien",
+  "what": "the thing modelled from clay",
+  "words": "One small sculpture in dried grey-brown clay, about as high as wide, made by something without hands: a half-melted hollow shape like a bell folded into a shell, with a spiral opening that leads the eye inward to nothing, pressed all over with overlapping flat crescent marks, one lobe cracked off and leaning beside it. It is a careful portrait of something. Photographic realism, true dry clay.",
+  "size": [
+   0.7,
+   0.75,
+   0.6
+  ],
+  "count": 1,
+  "where": "annex: on the pedestal",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, face, person, animal, vase, letters, monster teeth, octopus, glaze, colour, several sculptures",
+  "by": "row:yith_things"
+ },
+ {
+  "id": "pedestal_low_metal",
+  "what": "a captive's work-stand",
+  "words": "One low round work-stand of dull light-grey metal, as high as a man's chest, a smooth thick disc on a single stem that flares at the foot, a shallow rim, scratches and dried clay on top. Photographic realism, true metal.",
+  "size": [
+   1.2,
+   1.15,
+   1.2
+  ],
+  "count": 1,
+  "where": "annex",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, stool, column, letters, wood, birdbath, several stands",
+  "by": "bench or kit"
+ },
+ {
+  "id": "reading_block_metal",
+  "what": "the reading-block of the manuscripts",
+  "words": "One low sloping reading-block of light grey metal, wider than high, a solid wedge with a broad ledge at its lower edge and a clip like a bent rod at the top, faint mathematical curves along its sides, worn bright at one corner. Photographic realism, true metal.",
+  "size": [
+   1.6,
+   1.1,
+   1.1
+  ],
+  "count": 1,
+  "where": "deep",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lectern on a post, book, letters, computer, several blocks",
+  "by": "bench or kit"
+ },
+ {
+  "id": "relief_sggha",
+  "what": "S'gg'ha's pictures",
+  "words": "One wall panel of dark granite, a little wider than high, flat plain back: left blank and smooth by its builders, and on the blank a small crowded picture scratched later with a fine tool by an exact alien hand: barrel-shaped beings with five-pointed star heads, a round tower seen from above with a ramp winding up inside it, mountains like teeth, five-pointed marks. Shallow, sharp, pale lines on dark stone. Photographic realism, real chiselled stone.",
+  "size": [
+   2.2,
+   1.6,
+   0.2
+  ],
+  "count": 1,
+  "where": "annex: the eastern wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, people, faces, colour, chalk, graffiti names, frame, several panels",
+  "by": "bench or kit"
+ },
+ {
+  "id": "pillar_symbol_a",
+  "what": "a pillar with one great symbol",
+  "words": "One squat round pillar of dark granite, straight, level top, about two and a half times as high as wide, built of four drums, each drum's top convex and the next hollowed to sit on it; at the height of a tall being's eyes one single huge curved sign cut deep, like a sickle in a loop. Edges worn soft. Photographic realism, real cut stone.",
+  "size": [
+   1.3,
+   3.0,
+   1.3
+  ],
+  "count": 14,
+  "where": "crypt (8), shelves (4), deep (2)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, runes, Greek column, face, several pillars",
+  "by": "bench or kit"
+ },
+ {
+  "id": "metal_ingot_stack",
+  "what": "the stock of the metal-purveyors",
+  "words": "One neat stack of long flat bars of dull light-grey metal, twice as wide as high, laid crosswise in seven courses on two stone bearers, each bar rounded at the ends with a small curved stamp, the top course under thick dust and stone chips, one bar slid out. Photographic realism, true metal, every bar readable as its own piece.",
+  "size": [
+   2.4,
+   1.2,
+   1.6
+  ],
+  "count": 3,
+  "where": "purveyors: the south wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gold, silver shine, letters, bricks, wood, several stacks",
+  "by": "bench or kit"
+ },
+ {
+  "id": "column_basalt_square",
+  "what": "a pier of the older stone",
+  "words": "One square pier of black fine-grained basalt, straight sides tapering slightly to a level top, five times as high as wide, built of seven perfectly squared blocks, no carving, no mark, no wear, the joints as thin as hairs, one corner of the lowest block split off. Photographic realism, real cut basalt.",
+  "size": [
+   1.5,
+   6.4,
+   1.5
+  ],
+  "count": 4,
+  "where": "basalt",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, letters, capital, base moulding, marble, hexagonal, several piers",
+  "by": "bench or kit"
+ },
+ {
+  "id": "basalt_door_leaf",
+  "what": "the door of the tower, fallen",
+  "words": "One gigantic door leaf of black basalt lying tilted flat against the foot of a wall, a tall trapezoid narrowing to its top, half as wide as long, a forearm thick, perfectly plain, snapped across at a third, stone chips in the break. Photographic realism, real cut basalt.",
+  "size": [
+   3.9,
+   1.4,
+   6.4
+  ],
+  "count": 1,
+  "where": "sill",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, letters, handle, hinges, wood, ring, several doors",
+  "by": "bench or kit"
+ },
+ {
+  "id": "hoist_tripod_cage",
+  "what": "the diggers' hoist",
+  "words": "One mining hoist of the 1930s standing by itself: three tall pit-prop legs lashed together at the head over a round opening, an iron sheave wheel in the lashing, a hand winding-drum with a ratchet and two cranks on a timber frame, a wire rope down to a small open cage of angle iron with a plank floor and a gate bar. Dusty red-brown timber, rust, sun-bleached. Photographic realism, true timber and iron, every leg and wheel readable as its own piece.",
+  "size": [
+   3.0,
+   5.2,
+   3.0
+  ],
+  "count": 1,
+  "where": "hoist: the head outside in the lip, the cage in the shaft",
+  "breaks": false,
+  "moves": "the cage runs down and up by itself, parted from the legs; the drum turns",
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gallows, noose, people, electric motor, letters, brand, elevator shaft walls, several hoists",
+  "by": "row:yith_engines"
+ },
+ {
+  "id": "digger_camp_kit",
+  "what": "what the diggers left",
+  "words": "One small heap of a digging party's gear of the 1930s under a sun-bleached tarpaulin half blown off, twice as wide as high: two square water-cans, a wooden box of tins, two picks, a long-handled shovel, a rolled blanket, a broad felt hat, an enamel mug on its side with sand in it. Photographic realism, true canvas, tin and wood, every tool readable as its own piece.",
+  "size": [
+   2.2,
+   1.0,
+   1.6
+  ],
+  "count": 2,
+  "where": "stacks: under the lip; outside by the heap",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, letters, labels, tent standing, campfire, modern plastic, several heaps",
+  "by": "bench or kit"
+ }
+]

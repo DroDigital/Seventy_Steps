@@ -73,7 +73,7 @@ export interface Blood {
   /** Lumps of flesh and splinters of bone torn out at `at` and thrown along `dir`, `size` times as large as they are. */
   lumps(at: V3, dir: { x: number; z: number }, kind: BloodKind, matter: Matter, count: number, time: number, size?: number): void;
   /** A pool spreading under (x, z), `size` metres across when whole. */
-  pool(x: number, z: number, kind: BloodKind, size: number, time: number, grow?: number): void;
+  pool(x: number, z: number, kind: BloodKind, size: number, time: number, grow?: number, from?: number): void;
   update(time: number): void;
   /** The particles it throws, which a form's mist is shed into as well (render/models/formViews.ts). */
   readonly fx: Particles;
@@ -81,11 +81,11 @@ export interface Blood {
 
 export function createBlood(g: Game, fx: Particles, pools: BloodPools, gobbets?: Gobbets): Blood {
   const c = g.ecs.c;
-  const ground = (x: number, z: number): number => (fx.ground ?? g.world.ground)(x, z);
+  const ground = (x: number, z: number, y?: number): number => (fx.ground ?? g.world.ground)(x, z, y);
   /** The top of the water that stands over the ground there; null: it is dry. */
-  const water = (x: number, z: number): number | null => {
-    const top = waterOver(g, x, z);
-    return top !== null && top > ground(x, z) + 0.03 ? top : null;
+  const water = (x: number, z: number, y?: number): number | null => {
+    const top = waterOver(g, x, z, y);
+    return top !== null && top > ground(x, z, y) + 0.03 ? top : null;
   };
   const due: { at: number; what: () => void }[] = []; // what is still to leave a wound, or to come down
   const gushes: { until: number; at: V3; dir: { x: number; z: number }; kind: BloodKind; size: number; next: number }[] = [];
@@ -115,7 +115,7 @@ export function createBlood(g: Game, fx: Particles, pools: BloodPools, gobbets?:
     due.push({ at: time + l.t, what: () => {
       if (l.on === 'wall') onWall(wall!, l, kind, d.mark * 1.3, time + l.t);
       else if (l.on === 'water') mark({ x: l.x, z: l.z, y: l.y, size: d.mark * BURSTS.water.wider, kind: 0, yaw, grow: 1.4, life: BURSTS.water.life }, kind, time + l.t);
-      else mark({ x: l.x, z: l.z, size: d.mark, kind: d.rope ? 1 : 0, yaw }, kind, time + l.t); // (a rope of it falls apart as it lands, a drop leaves one spot)
+      else mark({ x: l.x, z: l.z, from: l.y, size: d.mark, kind: d.rope ? 1 : 0, yaw }, kind, time + l.t); // (a rope of it falls apart as it lands, a drop leaves one spot)
     } });
     return l;
   }
@@ -134,7 +134,7 @@ export function createBlood(g: Game, fx: Particles, pools: BloodPools, gobbets?:
     if (f.sort === 'bit') {
       fx.spawn({
         ...at, vx: v.x, vy: v.y, vz: v.z, gravity: FALLS, drag: 0.3, life: rand(1, 1.7), hold: 0.8, size: f.size, shape: 'shard', spin: rand(-16, 16), rot: rand(0, 6.28), own: true,
-        color: scaleRgb(mixRgb(matter, scaleRgb(colour(kind), BURSTS.bright), wet * rand(0.6, 1.3)), rand(0.75, 1.2)), floor: ground(at.x, at.z) + f.size * 0.3, bounce: 0.28,
+        color: scaleRgb(mixRgb(matter, scaleRgb(colour(kind), BURSTS.bright), wet * rand(0.6, 1.3)), rand(0.75, 1.2)), floor: ground(at.x, at.z, at.y) + f.size * 0.3, bounce: 0.28,
       });
       return;
     }
@@ -169,7 +169,7 @@ export function createBlood(g: Game, fx: Particles, pools: BloodPools, gobbets?:
       const hard = Math.min(1, b.weight + (b.kill ? 0.35 : 0)) * (b.spent ? 0.5 : 1);
       const yaw = Math.atan2(way.x || b.way.x, way.z || b.way.z);
       if (dry) {
-        mark({ x: b.at.x + Math.sin(yaw) * 0.4, z: b.at.z + Math.cos(yaw) * 0.4, size: 0.4 + 0.5 * hard, kind: 1, yaw }, kind, time);
+        mark({ x: b.at.x + Math.sin(yaw) * 0.4, z: b.at.z + Math.cos(yaw) * 0.4, from: b.at.y, size: 0.4 + 0.5 * hard, kind: 1, yaw }, kind, time);
         return;
       }
       if (b.how === 'stab' || b.how === 'shot') return;
@@ -177,7 +177,7 @@ export function createBlood(g: Game, fx: Particles, pools: BloodPools, gobbets?:
       if (face) onWall(face, face, kind, main * (1 - 0.25 * (face.far / GORE_FX.walls)), time + 0.05);
       if (hard > 0.5) blood.wall(b.at, { x: -b.out.x, z: -b.out.z }, kind, main * 0.8, time); // (and some goes on behind it)
       const middle = drops.map((f) => landing(f.at, f.v, ground, water)).reduce((s, l) => ({ x: s.x + l.x / drops.length, z: s.z + l.z / drops.length, t: s.t + l.t / drops.length }), { x: 0, z: 0, t: 0 });
-      if (!face && drops.length > 8 && water(middle.x, middle.z) === null) due.push({ at: time + middle.t, what: () => mark({ x: middle.x, z: middle.z, size: main, kind: 1, yaw }, kind, time + middle.t) });
+      if (!face && drops.length > 8 && water(middle.x, middle.z, b.at.y) === null) due.push({ at: time + middle.t, what: () => mark({ x: middle.x, z: middle.z, from: b.at.y, size: main, kind: 1, yaw }, kind, time + middle.t) });
     },
     drop(at, v, kind, d, time) {
       if (GORE_SETTING.on && isWet(kind)) fly(at, v, kind, d, time);
@@ -228,11 +228,11 @@ export function createBlood(g: Game, fx: Particles, pools: BloodPools, gobbets?:
       if (!GORE_SETTING.on || kind === 'none') return;
       gushes.push({ until: time + GORE_FX.gush, at: { ...at }, dir, kind, size, next: time });
     },
-    pool(x, z, kind, size, time, grow = GORE_FX.poolGrow) {
+    pool(x, z, kind, size, time, grow = GORE_FX.poolGrow, from) {
       if (!GORE_SETTING.on || !isWet(kind)) return; // (dust does not run: it lies where it was strewn)
-      const top = water(x, z);
+      const top = water(x, z, from);
       if (top !== null) mark({ x, z, y: top, size: size * BURSTS.water.wider, kind: 0, yaw: 0, grow: grow * 1.5, life: grow * 1.5 + BURSTS.water.life }, kind, time); // (it spreads on it, and is gone)
-      else mark({ x, z, size, kind: 0, yaw: 0, grow, life: GORE_FX.poolLife }, kind, time);
+      else mark({ x, z, from, size, kind: 0, yaw: 0, grow, life: GORE_FX.poolLife }, kind, time);
     },
     update(time) {
       now = time;

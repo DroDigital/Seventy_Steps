@@ -121,7 +121,7 @@ export function installFxLab(game: Game, camera: THREE.PerspectiveCamera, hooks:
       const yaw = t.yaw + bearing;
       const [x, z] = [t.pos.x + Math.sin(yaw) * dist, t.pos.z + Math.cos(yaw) * dist];
       const me = c.transform.get(game.player.id)!;
-      me.pos = { x, y: game.world.ground(x, z), z };
+      me.pos = { x, y: game.world.ground(x, z, t.pos.y), z };
       me.prev = { ...me.pos };
       [me.yaw, me.prevYaw] = [yaw + Math.PI, yaw + Math.PI];
     },

@@ -1,0 +1,514 @@
+[
+ {
+  "id": "rattle_ring",
+  "what": "one ring of the giant rattle",
+  "words": "One huge hollow ring like a single segment of a rattlesnake's rattle, standing upright on its edge so that a person walks through it, about one and a half times as broad as it is deep and nearly round: two swollen lobes with a waist between them, a thick rolled lip in front that hooks loosely over a thinner lip behind, made of honey-brown horn-like stone with fine parallel growth lines, dry, chipped along the lip, one crack from top to side, dust in the grooves; the underside worn flat as a floor. Horn brown, buff, grey dust. Photographic realism, real ringed stone, every ridge readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, snake head, scales, whole tail, tunnel, spikes, bright yellow, several rings",
+  "size": [
+   5.6,
+   4.6,
+   3.6
+  ],
+  "count": 9,
+  "where": "rattle: in sizes from .6 to 1",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:yig_temple"
+ },
+ {
+  "id": "rib_vertebra_arch",
+  "what": "a rib arch of the great body",
+  "words": "One great arch made of a single vertebra and its two ribs, free standing, a person can walk under it: a massive spined vertebra as the keystone, from it two long flat curved ribs coming down on either side and standing on blunt ends on level ground, opening a little below; carved of dark buff stone so truly that it might be bone, long grain, hairline cracks, salt crust in the hollows of the vertebra, the inner edges polished by passage. Buff, brown, salt white. Photographic realism, real stone and bone grain, each piece readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, full skeleton, skull, teeth, dragon, blood, wall, several arches",
+  "size": [
+   5.2,
+   4.4,
+   1
+  ],
+  "count": 22,
+  "where": "tail: eleven; gullet: seven (narrower); beam of sloughs by the same hand",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:yig_temple"
+ },
+ {
+  "id": "scale_slab_wall",
+  "what": "the scaled flank of the ridge",
+  "words": "One straight length of an earthwork's facing made of great overlapping flagstones laid like the scales of a snake, about twice as broad as it is high, leaning back, its rear plain: five rows of slabs, each slab as long as a man with a blunt rounded lower edge and a low keel down its middle, lapped a third over the next row, lichen in rings, grass in the laps, two slabs slipped, one broken. Buff sandstone, grey-green lichen, red-brown earth in the joints. Photographic realism, real weathered stone, every slab readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, fish, dragon, roof of a house, bright green, metal, mortar, snake head",
+  "size": [
+   6,
+   3.2,
+   1.6
+  ],
+  "count": 34,
+  "where": "the land: both sides of rattle and tail, the mound foot; the arena wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "wagon_davis",
+  "what": "the settlers' wagon, swallowed",
+  "words": "One covered farm wagon of 1889 lying on its side: a plank box body with iron-strapped corners, four spoked wooden wheels with iron tyres, two of them in the air, one spoke-broken, six bent hoops from which a rotted grey canvas hangs in strips, a feed-box and a water keg still lashed on; wood dry and split, red paint only in the corners. Grey wood, rust, dirty canvas. Photographic realism, true wood grain, every board and spoke readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, horses, mules, people, standing upright, new, letters, cargo spill",
+  "size": [
+   3.6,
+   2,
+   2.4
+  ],
+  "count": 1,
+  "where": "tail",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "hearth_davis",
+  "what": "the cabin's hearth",
+  "words": "One rough fireplace of an Oklahoma settler's one-room log cabin of 1889, front view, flat plain back: a wide low mouth of undressed red and grey field stones set in clay, a split log for its lintel, charred underneath, a mud-and-stick chimney breast above it, an iron pot on a hook, cold ash and a half-burnt log inside; a tin match-box nailed to one side. Soot, red-brown stone, grey clay. Photographic realism, real field stone, every stone readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, fire, flames, embers, bricks, mantel ornaments, marble, whole room",
+  "size": [
+   2.4,
+   2.2,
+   0.9
+  ],
+  "count": 1,
+  "where": "cabin: south wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bed_davis",
+  "what": "the Davises' bed",
+  "words": "One rough settler's double bed of 1889, home-made: four peeled cedar posts, plank sides, a rope web, a straw tick burst at one corner, two patchwork quilts of faded drab cloth thrown back to the foot on one side and lying smooth on the other, a pillow with a hollow in it; one post scored by an axe. Grey-brown wood, straw, dull blue and brown cloth. Photographic realism, true wood grain and real worn cloth.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, blood, snakes, iron bed, canopy, bright quilt, letters",
+  "size": [
+   1.6,
+   1.1,
+   2
+  ],
+  "count": 1,
+  "where": "cabin",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "boulders_brood",
+  "what": "the two boulders with the nest",
+  "words": "Two rounded red sandstone boulders leaning against each other as one mass, about as high as a man's chest, between them a deep narrow gap; the gap is filled with one convoluted mass of many small speckled brown snakes lying knotted together, dull, dusty, only their backs and coils to be seen, two or three blunt heads resting on top; shreds of cast skin caught on the stone. Red-brown stone, dun and brown speckled scales. Photographic realism, real sandstone, every coil readable as its own body.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, one large snake, open mouths, fangs, eggs, eyes shining, grass, bright colours, cobra",
+  "size": [
+   2.8,
+   1.4,
+   2
+  ],
+  "count": 1,
+  "where": "burrow",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tomtom_great",
+  "what": "a great tom-tom",
+  "words": "One large ceremonial drum of the Plains, standing on the ground, about as broad as it is high: a hollowed cottonwood trunk section with adze marks, a thick rawhide head laced down with zigzag thongs to pegs, the hide greasy and dark in the middle and split across, a band of faded red and black paint without any figure, tufts of horsehair at four pegs, two padded sticks lying on it. Grey-brown wood, yellowed hide. Photographic realism, real wood grain and rawhide, every thong readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, feathers headdress, people, letters, war bonnet, modern drum, metal",
+  "size": [
+   1.1,
+   1.05,
+   1.1
+  ],
+  "count": 13,
+  "where": "drums, jaw_yard; the arena: all six",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:yig_gold"
+ },
+ {
+  "id": "medicine_pole",
+  "what": "a medicine pole",
+  "words": "One tall ceremonial pole of peeled cedar, straight, about twelve times as high as it is thick, set in a small cairn of stones: bundles of dried corn tied to it at three heights, a hoop of willow with dangling turtle-shell rattles, gourd whistles on thongs, long strips of cast snakeskin at the top hanging straight down; smoke-black, bound with sinew. Grey wood, straw yellow, brown shell. Photographic realism, true wood grain, every bundle readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, totem pole faces, skull, feathers headdress, flag, letters, bright paint, person",
+  "size": [
+   1.1,
+   4.6,
+   1.1
+  ],
+  "count": 5,
+  "where": "drums",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:yig_gold"
+ },
+ {
+  "id": "corn_stook",
+  "what": "a stook of offered corn",
+  "words": "One stook of tall dry maize, tied round its middle with a twist of husk, standing by itself, about twice as high as it is broad: thin stalks, long curling leaves, ears of small dark many-coloured kernels showing, others laid in a ring at its foot, mildew on one side. Straw, brown, dull dark red. Photographic realism, real dry maize, every leaf readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, pumpkin, scarecrow, wheat, field, bright yellow, green leaves",
+  "size": [
+   1.1,
+   2.1,
+   1.1
+  ],
+  "count": 12,
+  "where": "drums, beat; the arena",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "shrub_knyan",
+  "what": "a thicket of the mound",
+  "words": "One dense dead-looking thicket of thorny underbrush as high as a man's chest, about twice as broad as it is high: a tangle of grey wiry stems from many roots, small leathery blue-grey leaves, last year's rank grass drawn up through it, a scrap of cloth caught in one side. Photographic realism, real twigs and leaves.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, flowers, berries, tree, hedge, bright green, pot, snow",
+  "size": [
+   2.6,
+   1.3,
+   2.1
+  ],
+  "count": 26,
+  "where": "back; the mound flank",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "relief_yig_narrative",
+  "what": "a panel of the winding stair",
+  "words": "One upright wall panel of dark basalt, about as high as it is broad, flat plain back, straight sides: crowded deep relief in three bands, a long serpent whose coils frame every scene, robed slender people descending on a slope out of a field of round stars, tall pinnacled towers, horned four-footed beasts with riders; the lower third lost under a thick white crust of salt that has run down in ridges. Black-grey, salt white. Photographic realism, real cut stone, every figure readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, writing, letters, hieroglyph text, faces close up, colour, dragon, tentacles",
+  "size": [
+   2.4,
+   2.3,
+   0.35
+  ],
+  "count": 14,
+  "where": "winding",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:reliefs"
+ },
+ {
+  "id": "torch_williams",
+  "what": "a corroded electric torch",
+  "words": "One old tubular electric hand torch of 1915 lying on its side: a ribbed nickel case, a bulging lens rim, a sliding switch; warped, the nickel lifted in blisters, green and white crusts over half of it, lens clouded. Grey nickel, verdigris, white salt. Photographic realism, real corroded metal.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lit, beam, plastic, modern, letters, engraving, batteries",
+  "size": [
+   0.22,
+   0.06,
+   0.06
+  ],
+  "count": 1,
+  "where": "hole",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "heap_packages",
+  "what": "a heap of the garrison's stores",
+  "words": "One heap of odd goods against a wall, flat behind, about twice as broad as it is high: soft bundles in grey hide tied with silver cord, two low lacquered chests without locks, a stack of shallow metal dishes, a bent-legged stool, a tall jar with a tap, and among them plainly a burlap flour sack and a wooden packing-case with its lid prised off. Grey, dull bronze, brown lacquer, burlap. Photographic realism, every bundle and box readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, food, letters, brand names, treasure, gold coins, weapons",
+  "size": [
+   2.6,
+   1.5,
+   1.2
+  ],
+  "count": 9,
+  "where": "crypt: six of them fade",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "lamp_garrison",
+  "what": "the lamp of the garrison",
+  "words": "One low floor lamp of unknown make: a shallow three-footed bowl of dark metal holding a cloudy glass egg the size of a head, three thin ribs folded round it, a carrying-ring; scratched, one foot replaced with a wedge of stone. Unlit. Slate metal, milky glass. Photographic realism, real worn metal and glass.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lit, flame, oil lamp, candle, bulb filament, letters",
+  "size": [
+   0.5,
+   0.55,
+   0.5
+  ],
+  "count": 1,
+  "where": "crypt",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "idol_yig_niche",
+  "what": "the image of Yig in the crypt",
+  "words": "One colossal seated image in dark basalt, about one and a half times as high as it is broad, flat behind: at first sight a heavy broad-shouldered man sitting with his hands on his knees; but the lap and legs are one fold of thick coils drawn under him like a robe, the neck is as broad as the head, the head flat above and wide at the jaw, lidless eyes, a mouth that goes too far back; faint scales on the shoulders. Nitre in white crusts over the crown and lap. Black-grey, white. Photographic realism, real carved stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, cobra hood, Medusa, snakes for hair, wings, crown, jewels, tongue, standing, cartoon snake",
+  "size": [
+   3,
+   4.6,
+   2.4
+  ],
+  "count": 1,
+  "where": "between: north niche",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:yig_temple"
+ },
+ {
+  "id": "idol_tulu_niche",
+  "what": "the image of Tulu in the crypt",
+  "words": "One colossal squatting image in dark lustrous metal, about one and a half times as high as it is broad, flat behind: a bloated heavy body crouched on a block, long fore-limbs laid on its knees, a pulpy octopus-like head bowed forward with a mass of feelers hanging over its breast, two folded narrow wings close against its back; eyes of dull green stone, looking level ahead; the metal pitted, mottled, nitre-white in every hollow. Lead black, grey-green, white. Photographic realism, real corroded metal.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glowing eyes, bright green, standing, waving tentacles, human face, statue base with letters",
+  "size": [
+   3,
+   4.6,
+   2.4
+  ],
+  "count": 1,
+  "where": "between: south niche",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:yig_temple"
+ },
+ {
+  "id": "straw_den",
+  "what": "the floor of a changed man's cell",
+  "words": "One heap of matted straw pressed into a long shallow bed the shape of a body lying on its belly, about three times as long as it is broad and a hand high, in it shreds of a thin papery skin with a speckled pattern, a tin plate pushed to one side, a torn grey asylum shirt trodden into it. Dirty straw, grey, brown speckle. Photographic realism, real straw, every shred readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, snake, blood, bed, blanket, eggs, letters",
+  "size": [
+   0.9,
+   0.25,
+   2.4
+  ],
+  "count": 6,
+  "where": "pens",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "slough_a",
+  "what": "a hung skin",
+  "words": "One immense cast snakeskin hanging straight down from a wooden pin through its upper end, thin, dry, empty, about eight times as long as it is broad, slightly twisted, open along one side: rows of large overlapping belly plates down the middle, small diamond scales at the sides, translucent like old parchment, torn in two places, its lower end curling outward. Amber, honey brown, grey where dust lies. Photographic realism, real shed snakeskin, every scale readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, live snake, head, solid body, bright colours, leather coat, wet",
+  "size": [
+   1.7,
+   13,
+   0.5
+  ],
+  "count": 22,
+  "where": "sloughs: hung in rows, two takes for variety",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:yig_temple"
+ },
+ {
+  "id": "slough_great",
+  "what": "the oldest skin, and the newest",
+  "words": "One colossal cast snakeskin hanging from above and lying folded on the ground in three thick loose folds, thin and empty, wide as a doorway, its upper end not a snake's: there the skin broadens into the empty hollow shape of heavy human shoulders and the back of a thick neck, split down the breast; below them belly plates and scales as large as roof slates. Translucent amber, brown edges. Photographic realism, real shed skin, every scale readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, face, arms, live creature, person, blood, wet, wings",
+  "size": [
+   3.4,
+   16,
+   3
+  ],
+  "count": 1,
+  "where": "sloughs: down the middle",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "beam_rib",
+  "what": "a rib over the pit's mouth",
+  "words": "One enormous single curved rib lying level as a beam, about twenty times as long as it is thick, bowed a little upward, both ends cut to rest on ground, a row of worn wooden pins driven through its lower edge with ends of cord on them; weathered bone-like stone, cracked lengthwise, moss on top. Buff, grey. Photographic realism, real weathered bone grain.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, whole skeleton, wood beam, vertebra, skull, blood",
+  "size": [
+   22,
+   1.1,
+   0.9
+  ],
+  "count": 9,
+  "where": "sloughs: across the mouth, seen from the road",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "yig_calendar",
+  "what": "the golden Yig that beats the days",
+  "words": "One colossal seated image plated with old beaten gold, about one and three quarter times as high as it is broad, its back flat: a heavy man-shouldered figure with a broad flat serpent's head sunk between the shoulders, lidless eyes of dull stone, hands laid on its knees, the lower body a coil on which it sits, and from the coil a thick jointed tail of twelve armoured rings running forward along the ground and ending in a blunt hammer; plates riveted, seams black, gold rubbed through to red clay on the knees. Brown gold, black, red clay. Photographic realism, real beaten metal, every plate and joint readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, cobra hood, crown, jewels, pharaoh, wings, bright shiny gold, standing, small snake",
+  "size": [
+   10,
+   15,
+   13
+  ],
+  "count": 1,
+  "where": "beat",
+  "breaks": false,
+  "moves": "the tail: its twelve rings, hinged one on another, rise together and fall on the drum",
+  "weight": 3,
+  "by": "solo"
+ },
+ {
+  "id": "drum_day",
+  "what": "the drum of the day",
+  "words": "One vast shallow drum, five times as broad as it is high, sunk to its rim: a ring of basalt wound with gold bands and pegs, over it one tight thick hide, dark, polished to leather in the middle where a hammer strikes, scaled at the edges, laced with silver cable. Black, brown, dull gold. Photographic realism, real hide and metal, every peg readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, drumsticks, people, letters, small drum, snake head",
+  "size": [
+   5,
+   0.9,
+   5
+  ],
+  "count": 1,
+  "where": "beat",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tripod_basin_gold",
+  "what": "a basin on a tripod",
+  "words": "One wide shallow basin of beaten gold on three slender pillars that lean together and cross, waist high, the pillars banded and ending in blunt claws on a triangular foot, the bowl dented, grey ash and burnt husks in it. Dull gold, soot, grey. Photographic realism, real beaten metal.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, flames, lit, dragon, letters, jewels, bright shiny gold",
+  "size": [
+   1.2,
+   1.4,
+   1.2
+  ],
+  "count": 4,
+  "where": "beat",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:yig_gold"
+ },
+ {
+  "id": "altar_hollow_gold",
+  "what": "the pyramidal altar with the hollow top",
+  "words": "One low four-sided stepped altar plated with old gold, about as high as it is broad at the foot: five steep narrow steps to a flat top, and in the top a square black hollow with a worn rolled lip, blackened inside; the sides chased with one continuous coil going round and down; plates sprung at one corner showing brick. Dull gold, soot, brick. Photographic realism, real beaten metal, every plate readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, ziggurat building, blood, skull, person, flames, letters, pyramid of Egypt",
+  "size": [
+   2.6,
+   2.3,
+   2.6
+  ],
+  "count": 1,
+  "where": "beat",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:yig_gold"
+ },
+ {
+  "id": "fang_shed",
+  "what": "a dropped fang",
+  "words": "One enormous curved snake's fang lying on its side, as long as a man, hollow at the thick end where its root has rotted, a fine groove down the inner curve, yellowed enamel crazed all over, brown at the base, tip broken off blunt. Ivory yellow, brown. Photographic realism, real old tooth and bone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, tusk of an elephant pair, blood, jaw, skull, bright white, carved",
+  "size": [
+   2.3,
+   0.7,
+   0.8
+  ],
+  "count": 3,
+  "where": "jaw_yard",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:yig_gold"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 1,
+  "where": "cabin"
+ },
+ {
+  "id": "chair_ladderback_a",
+  "count": 1,
+  "where": "cabin"
+ },
+ {
+  "id": "axe_a",
+  "count": 1,
+  "where": "cabin: on the slab"
+ },
+ {
+  "id": "tools_a",
+  "count": 1,
+  "where": "crypt: against the wall by the stair"
+ },
+ {
+  "id": "chains_a",
+  "count": 3,
+  "where": "pens"
+ },
+ {
+  "id": "bones_ribcage_a",
+  "count": 2,
+  "where": "rattle: the mule; jaw_yard"
+ },
+ {
+  "id": "column_serpent_a",
+  "count": 4,
+  "where": "the arena shrine, as now"
+ },
+ {
+  "id": "rock_sandstone_worn_a",
+  "count": 6,
+  "where": "burrow, the mound foot"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 4,
+  "where": "hole, winding"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 4,
+  "where": "where the finds are"
+ },
+ {
+  "id": "cartridge_box_a",
+  "count": 2,
+  "where": "cabin, back"
+ },
+ {
+  "id": "lantern_hand_a",
+  "count": 1,
+  "where": "cabin: on its side on the slab"
+ },
+ {
+  "id": "sacks_a",
+  "count": 2,
+  "where": "crypt: from a store in Binger"
+ },
+ {
+  "id": "stool_a",
+  "count": 1,
+  "where": "back"
+ }
+]

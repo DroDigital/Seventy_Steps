@@ -217,7 +217,7 @@ doses a person has halfway through a realm's ring, and drank them when they had 
   - the drop's ledge;
   - the shortcut's seal.
 
-To see a dungeon's plan, print it with `node tools/dungeon_map.mjs [--cells] [id ...]`.
+To see a dungeon's plan, print it with `node tools/dungeon_map.mjs [--cells] [id ...]`; one of chambers ([CHAMBERS.md](CHAMBERS.md)) is drawn to scale, storey by storey, with `--out <dir>`.
 
 Each room shows three lines:
 

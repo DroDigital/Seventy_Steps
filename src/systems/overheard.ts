@@ -5,7 +5,6 @@
  * in HEARD.every frames, whoever it is. Pure: no Three.js.
  */
 
-import { distXZ } from '../core/geom';
 import { hash2 } from '../core/rng';
 import { t } from '../core/i18n';
 import { OVERHEARD } from '../data/overheard';
@@ -13,6 +12,7 @@ import { shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
 import { HEARD } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
+import { soundGap } from '../world/storeys';
 import { engagedFights } from './bossFight';
 import { hunted } from './checkpoints';
 import { isAbsent, type Game } from './components';
@@ -30,7 +30,7 @@ export function overheardSystem(g: Game): void {
     const at = c.transform.get(e)?.pos;
     const lines = OVERHEARD[npc];
     if (!at || !lines || isAbsent(g, e)) continue;
-    const d = distXZ(at, me);
+    const d = soundGap(g.world, at, me);
     if (d > HEARD.range || (best && d >= best.d)) continue;
     const left = lines.map((_, i) => i).filter((i) => !ow.said.has(heardKey(npc, i)));
     if (!left.length) continue;

@@ -43,7 +43,7 @@ export interface SwarmDraw {
   batch: ModelBatch; head: Float32Array; // the row's first sixteen floats, as the swarm's body has them (its place is each member's own)
   lod: (x: number, y: number, z: number) => number;
   scratch: PoseScratch; mats: Float32Array; scale: number;
-  ground: (x: number, z: number) => number;
+  ground: (x: number, z: number, y?: number) => number;
   volumes: boolean;
   eyes?: (x: number, z: number, scale: number) => void; // its eyes' halos, from `mats` as a member was just posed
 }

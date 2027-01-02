@@ -54,7 +54,7 @@ export function keptWarnings(g: Game, id: Entity, def: MoveDef, then: MoveDef | 
       }
       case 'heart': {
         const [sw, o] = [def.sweep!, blowOrigin(g, id, true)];
-        for (let arm = 0; arm < (sw.arms ?? 1); arm++) decals.lane(o.x, g.world.ground(o.x, o.z), o.z, s.yaw + (arm * Math.PI * 2) / (sw.arms ?? 1) - (sw.arc[0] * Math.PI) / 180, sw.length, sw.width, k, look.line, lit);
+        for (let arm = 0; arm < (sw.arms ?? 1); arm++) decals.lane(o.x, g.world.ground(o.x, o.z, o.y), o.z, s.yaw + (arm * Math.PI * 2) / (sw.arms ?? 1) - (sw.arc[0] * Math.PI) / 180, sw.length, sw.width, k, look.line, lit);
         break;
       }
       case 'pull': {
@@ -62,7 +62,7 @@ export function keptWarnings(g: Game, id: Entity, def: MoveDef, then: MoveDef | 
         if (frame >= pl.window[1]) break;
         const o = pl.heart ? blowOrigin(g, id, true) : at;
         const reach = Math.min(pl.range, (g.ecs.c.fight.get(id)?.arena.radius ?? Infinity) + PULL_EDGE);
-        decals.swirl(o.x, g.world.ground(o.x, o.z), o.z, reach, look.mind, left > 0 ? lit : WARN.waits);
+        decals.swirl(o.x, g.world.ground(o.x, o.z, o.y), o.z, reach, look.mind, left > 0 ? lit : WARN.waits);
         break;
       }
       case 'blast': {

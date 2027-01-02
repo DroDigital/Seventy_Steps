@@ -1,0 +1,2266 @@
+{
+ "id": "martins_beach_horror",
+ "chambers": [
+  {
+   "id": "porch",
+   "kind": "hall",
+   "at": [
+    0,
+    0,
+    -5.6
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    18,
+    10
+   ],
+   "poly": [
+    [
+     -9.0,
+     -0.6
+    ],
+    [
+     9.0,
+     -0.6
+    ],
+    [
+     9.0,
+     -10.6
+    ],
+    [
+     -9.0,
+     -10.6
+    ]
+   ],
+   "y": 0,
+   "high": 5.2,
+   "roof": [
+    "beams"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "undercroft",
+   "kind": "hall",
+   "at": [
+    -2,
+    0,
+    -17.6
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    20,
+    11
+   ],
+   "poly": [
+    [
+     -12.0,
+     -12.1
+    ],
+    [
+     8.0,
+     -12.1
+    ],
+    [
+     8.0,
+     -23.1
+    ],
+    [
+     -12.0,
+     -23.1
+    ]
+   ],
+   "y": 0,
+   "high": 4.6,
+   "roof": [
+    "groin",
+    0.8
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "lift_shaft",
+   "kind": "shaft",
+   "at": [
+    2,
+    0,
+    -27
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    5,
+    5
+   ],
+   "poly": [
+    [
+     -0.5,
+     -24.5
+    ],
+    [
+     4.5,
+     -24.5
+    ],
+    [
+     4.5,
+     -29.5
+    ],
+    [
+     -0.5,
+     -29.5
+    ]
+   ],
+   "y": 0,
+   "high": 21.5,
+   "roof": [
+    "flat"
+   ],
+   "decks": [
+    {
+     "k": "lift",
+     "at": [
+      2,
+      -27
+     ],
+     "r": 1.5,
+     "stops": [
+      0,
+      12,
+      17
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 12,
+     "under": "open",
+     "name": "a sill",
+     "poly": [
+      [
+       4.4,
+       -29.45
+      ],
+      [
+       4.4,
+       -28.5
+      ],
+      [
+       -0.4,
+       -28.5
+      ],
+      [
+       -0.4,
+       -29.45
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 17,
+     "under": "open",
+     "name": "a sill",
+     "poly": [
+      [
+       4.4,
+       -29.45
+      ],
+      [
+       4.4,
+       -28.5
+      ],
+      [
+       -0.4,
+       -28.5
+      ],
+      [
+       -0.4,
+       -29.45
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "lobby",
+   "kind": "hall",
+   "at": [
+    0,
+    12,
+    -38.3
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    24,
+    15
+   ],
+   "poly": [
+    [
+     -12.0,
+     -30.8
+    ],
+    [
+     12.0,
+     -30.8
+    ],
+    [
+     12.0,
+     -45.8
+    ],
+    [
+     -12.0,
+     -45.8
+    ]
+   ],
+   "y": 12,
+   "high": 10,
+   "roof": [
+    "beams"
+   ],
+   "decks": [
+    {
+     "k": "ring",
+     "inner": 2.6,
+     "y": 17,
+     "name": "the gallery"
+    },
+    {
+     "k": "flight",
+     "a": [
+      -1.2,
+      -38.3
+     ],
+     "b": [
+      -9.4,
+      -38.3
+     ],
+     "y0": 12,
+     "y1": 17,
+     "wide": 3.4,
+     "ramp": false,
+     "under": "open",
+     "name": "the grand stair"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "ballroom",
+   "kind": "hall",
+   "at": [
+    25.5,
+    12,
+    -38.3
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    24,
+    15
+   ],
+   "poly": [
+    [
+     13.5,
+     -30.8
+    ],
+    [
+     37.5,
+     -30.8
+    ],
+    [
+     37.5,
+     -45.8
+    ],
+    [
+     13.5,
+     -45.8
+    ]
+   ],
+   "y": 12,
+   "high": 8,
+   "roof": [
+    "barrel",
+    2
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 17,
+     "under": "open",
+     "name": "the gallery over the doors",
+     "poly": [
+      [
+       16.4,
+       -45.7
+      ],
+      [
+       16.4,
+       -30.9
+      ],
+      [
+       13.6,
+       -30.9
+      ],
+      [
+       13.6,
+       -45.7
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      16.4,
+      -32.4
+     ],
+     "b": [
+      24.6,
+      -32.4
+     ],
+     "y0": 17,
+     "y1": 12,
+     "wide": 2.8,
+     "ramp": false,
+     "under": "open",
+     "name": "its stair"
+    },
+    {
+     "k": "floor",
+     "y": 12.7,
+     "under": "solid",
+     "name": "the orchestra's stand",
+     "poly": [
+      [
+       37.4,
+       -45.6
+      ],
+      [
+       37.4,
+       -34.9
+      ],
+      [
+       32.6,
+       -34.9
+      ],
+      [
+       32.6,
+       -45.6
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      31.6,
+      -38.3
+     ],
+     "b": [
+      32.6,
+      -38.3
+     ],
+     "y0": 12,
+     "y1": 12.7,
+     "wide": 4,
+     "ramp": false,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "veranda",
+   "kind": "hall",
+   "at": [
+    9,
+    12,
+    -50
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    58,
+    6
+   ],
+   "poly": [
+    [
+     -20.0,
+     -47.0
+    ],
+    [
+     38.0,
+     -47.0
+    ],
+    [
+     38.0,
+     -53.0
+    ],
+    [
+     -20.0,
+     -53.0
+    ]
+   ],
+   "y": 12,
+   "high": 5,
+   "roof": [
+    "beams"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "cliff_steps",
+   "kind": "court",
+   "at": [
+    31,
+    0,
+    -67.2
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    4.8,
+    25.4
+   ],
+   "poly": [
+    [
+     28.6,
+     -54.5
+    ],
+    [
+     33.4,
+     -54.5
+    ],
+    [
+     33.4,
+     -79.9
+    ],
+    [
+     28.6,
+     -79.9
+    ]
+   ],
+   "y": 0,
+   "high": 16,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 12,
+     "under": "solid",
+     "name": "the head",
+     "poly": [
+      [
+       33.4,
+       -57.0
+      ],
+      [
+       33.4,
+       -54.5
+      ],
+      [
+       28.6,
+       -54.5
+      ],
+      [
+       28.6,
+       -57.0
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      31,
+      -57
+     ],
+     "b": [
+      31,
+      -65.6
+     ],
+     "y0": 12,
+     "y1": 6,
+     "wide": 4.7,
+     "ramp": false,
+     "under": "solid",
+     "name": "the upper steps"
+    },
+    {
+     "k": "floor",
+     "y": 6,
+     "under": "solid",
+     "name": "the turnstile landing",
+     "poly": [
+      [
+       33.4,
+       -68.2
+      ],
+      [
+       33.4,
+       -65.6
+      ],
+      [
+       28.6,
+       -65.6
+      ],
+      [
+       28.6,
+       -68.2
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      31,
+      -68.2
+     ],
+     "b": [
+      31,
+      -76.8
+     ],
+     "y0": 6,
+     "y1": 0,
+     "wide": 4.7,
+     "ramp": false,
+     "under": "solid",
+     "name": "the lower steps"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "sands",
+   "kind": "court",
+   "at": [
+    4,
+    0,
+    -75
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -19,
+      -57
+     ],
+     [
+      -8,
+      -55.4
+     ],
+     [
+      8,
+      -56.4
+     ],
+     [
+      20,
+      -55.6
+     ],
+     [
+      26.2,
+      -58
+     ],
+     [
+      26.6,
+      -80
+     ],
+     [
+      27,
+      -91.4
+     ],
+     [
+      -20,
+      -91.4
+     ],
+     [
+      -20,
+      -74
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -19.0,
+     -57.0
+    ],
+    [
+     -8.0,
+     -55.4
+    ],
+    [
+     8.0,
+     -56.4
+    ],
+    [
+     20.0,
+     -55.6
+    ],
+    [
+     26.2,
+     -58.0
+    ],
+    [
+     26.6,
+     -80.0
+    ],
+    [
+     27.0,
+     -91.4
+    ],
+    [
+     -20.0,
+     -91.4
+    ],
+    [
+     -20.0,
+     -74.0
+    ]
+   ],
+   "y": 0,
+   "high": 8,
+   "roof": [
+    "sky"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "kitchens",
+   "kind": "hall",
+   "at": [
+    -20,
+    12,
+    -37.3
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    13,
+    13
+   ],
+   "poly": [
+    [
+     -26.5,
+     -30.8
+    ],
+    [
+     -13.5,
+     -30.8
+    ],
+    [
+     -13.5,
+     -43.8
+    ],
+    [
+     -26.5,
+     -43.8
+    ]
+   ],
+   "y": 12,
+   "high": 4,
+   "roof": [
+    "beams"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "service",
+   "kind": "stair",
+   "at": [
+    -16.4,
+    0,
+    -18.6
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    5.6,
+    13
+   ],
+   "poly": [
+    [
+     -19.2,
+     -12.1
+    ],
+    [
+     -13.6,
+     -12.1
+    ],
+    [
+     -13.6,
+     -25.1
+    ],
+    [
+     -19.2,
+     -25.1
+    ]
+   ],
+   "y": 0,
+   "high": 15.4,
+   "roof": [
+    "flat"
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      -14.9,
+      -22.4
+     ],
+     "b": [
+      -14.9,
+      -14.2
+     ],
+     "y0": 0,
+     "y1": 6,
+     "wide": 2.3,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": 6,
+     "under": "open",
+     "name": "the turn",
+     "poly": [
+      [
+       -13.6,
+       -14.2
+      ],
+      [
+       -13.6,
+       -12.1
+      ],
+      [
+       -19.2,
+       -12.1
+      ],
+      [
+       -19.2,
+       -14.2
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -17.9,
+      -14.2
+     ],
+     "b": [
+      -17.9,
+      -22.4
+     ],
+     "y0": 6,
+     "y1": 12,
+     "wide": 2.3,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": 12,
+     "under": "open",
+     "name": "the head",
+     "poly": [
+      [
+       -16.6,
+       -25.1
+      ],
+      [
+       -16.6,
+       -22.4
+      ],
+      [
+       -19.2,
+       -22.4
+      ],
+      [
+       -19.2,
+       -25.1
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "tower_suite",
+   "kind": "hall",
+   "at": [
+    -20.2,
+    17,
+    -34.6
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    13,
+    8
+   ],
+   "poly": [
+    [
+     -26.7,
+     -30.6
+    ],
+    [
+     -13.7,
+     -30.6
+    ],
+    [
+     -13.7,
+     -38.6
+    ],
+    [
+     -26.7,
+     -38.6
+    ]
+   ],
+   "y": 17,
+   "high": 3.4,
+   "roof": [
+    "flat"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "tower",
+   "kind": "shaft",
+   "at": [
+    -33,
+    17,
+    -38
+   ],
+   "turn": 0,
+   "shape": [
+    "round",
+    4.8
+   ],
+   "poly": [
+    [
+     -33.0,
+     -42.8
+    ],
+    [
+     -31.758,
+     -42.636
+    ],
+    [
+     -30.6,
+     -42.157
+    ],
+    [
+     -29.606,
+     -41.394
+    ],
+    [
+     -28.843,
+     -40.4
+    ],
+    [
+     -28.364,
+     -39.242
+    ],
+    [
+     -28.2,
+     -38.0
+    ],
+    [
+     -28.364,
+     -36.758
+    ],
+    [
+     -28.843,
+     -35.6
+    ],
+    [
+     -29.606,
+     -34.606
+    ],
+    [
+     -30.6,
+     -33.843
+    ],
+    [
+     -31.758,
+     -33.364
+    ],
+    [
+     -33.0,
+     -33.2
+    ],
+    [
+     -34.242,
+     -33.364
+    ],
+    [
+     -35.4,
+     -33.843
+    ],
+    [
+     -36.394,
+     -34.606
+    ],
+    [
+     -37.157,
+     -35.6
+    ],
+    [
+     -37.636,
+     -36.758
+    ],
+    [
+     -37.8,
+     -38.0
+    ],
+    [
+     -37.636,
+     -39.242
+    ],
+    [
+     -37.157,
+     -40.4
+    ],
+    [
+     -36.394,
+     -41.394
+    ],
+    [
+     -35.4,
+     -42.157
+    ],
+    [
+     -34.242,
+     -42.636
+    ]
+   ],
+   "y": 17,
+   "high": 14,
+   "roof": [
+    "dome",
+    1.6
+   ],
+   "decks": [
+    {
+     "k": "spiral",
+     "at": [
+      -33,
+      -38
+     ],
+     "r0": 2.6,
+     "r1": 4.8,
+     "y0": 17,
+     "y1": 27,
+     "from": 100,
+     "sweep": 330,
+     "ramp": false,
+     "name": "the winding stair"
+    },
+    {
+     "k": "floor",
+     "y": 27,
+     "under": "open",
+     "name": "the lantern room, r .4 to 4.8, bearings -166\u00b0 to 70\u00b0 (0 = north, clockwise)",
+     "poly": [
+      [
+       -28.489,
+       -39.642
+      ],
+      [
+       -28.929,
+       -40.544
+      ],
+      [
+       -29.547,
+       -41.334
+      ],
+      [
+       -30.316,
+       -41.979
+      ],
+      [
+       -31.202,
+       -42.45
+      ],
+      [
+       -32.166,
+       -42.727
+      ],
+      [
+       -33.168,
+       -42.797
+      ],
+      [
+       -34.161,
+       -42.657
+      ],
+      [
+       -35.104,
+       -42.314
+      ],
+      [
+       -35.955,
+       -41.782
+      ],
+      [
+       -36.677,
+       -41.085
+      ],
+      [
+       -37.238,
+       -40.253
+      ],
+      [
+       -37.614,
+       -39.323
+      ],
+      [
+       -37.788,
+       -38.335
+      ],
+      [
+       -37.753,
+       -37.332
+      ],
+      [
+       -37.511,
+       -36.358
+      ],
+      [
+       -37.071,
+       -35.456
+      ],
+      [
+       -36.453,
+       -34.666
+      ],
+      [
+       -35.684,
+       -34.021
+      ],
+      [
+       -34.798,
+       -33.55
+      ],
+      [
+       -33.11,
+       -37.615
+      ],
+      [
+       -32.624,
+       -38.137
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "smoking_room",
+   "kind": "hall",
+   "at": [
+    44.4,
+    12,
+    -38.3
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    11,
+    12
+   ],
+   "poly": [
+    [
+     38.9,
+     -32.3
+    ],
+    [
+     49.9,
+     -32.3
+    ],
+    [
+     49.9,
+     -44.3
+    ],
+    [
+     38.9,
+     -44.3
+    ]
+   ],
+   "y": 12,
+   "high": 4.4,
+   "roof": [
+    "beams"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "cove",
+   "kind": "court",
+   "at": [
+    -29.5,
+    0,
+    -73
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -37.6,
+      -57
+     ],
+     [
+      -30,
+      -55
+     ],
+     [
+      -21,
+      -56.6
+     ],
+     [
+      -21.4,
+      -76
+     ],
+     [
+      -21.4,
+      -90
+     ],
+     [
+      -37.8,
+      -90
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -37.6,
+     -57.0
+    ],
+    [
+     -30.0,
+     -55.0
+    ],
+    [
+     -21.0,
+     -56.6
+    ],
+    [
+     -21.4,
+     -76.0
+    ],
+    [
+     -21.4,
+     -90.0
+    ],
+    [
+     -37.8,
+     -90.0
+    ]
+   ],
+   "y": 0,
+   "high": 8,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 1.2,
+     "under": "open",
+     "name": "the hotel wharf",
+     "poly": [
+      [
+       -34.4,
+       -86.0
+      ],
+      [
+       -34.4,
+       -62.0
+      ],
+      [
+       -37.7,
+       -62.0
+      ],
+      [
+       -37.7,
+       -86.0
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 1.2,
+     "under": "open",
+     "name": "its foot",
+     "poly": [
+      [
+       -28.4,
+       -64.6
+      ],
+      [
+       -28.4,
+       -62.0
+      ],
+      [
+       -34.4,
+       -62.0
+      ],
+      [
+       -34.4,
+       -64.6
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -26.4,
+      -63.3
+     ],
+     "b": [
+      -28.4,
+      -63.3
+     ],
+     "y0": 0,
+     "y1": 1.2,
+     "wide": 2.4,
+     "ramp": false,
+     "under": "solid"
+    }
+   ],
+   "pits": [
+    {
+     "poly": [
+      [
+       -34.3,
+       -89.9
+      ],
+      [
+       -34.3,
+       -64.7
+      ],
+      [
+       -30.4,
+       -64.7
+      ],
+      [
+       -27.4,
+       -76.0
+      ],
+      [
+       -26.6,
+       -89.9
+      ]
+     ],
+     "what": "deep water"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "museum",
+   "kind": "hall",
+   "at": [
+    -44.6,
+    -1.8,
+    -73
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -39.8,
+      -60
+     ],
+     [
+      -40.4,
+      -57.6
+     ],
+     [
+      -48.8,
+      -57.6
+     ],
+     [
+      -49.4,
+      -60
+     ],
+     [
+      -49.6,
+      -73
+     ],
+     [
+      -48.6,
+      -82
+     ],
+     [
+      -46.2,
+      -87
+     ],
+     [
+      -44.6,
+      -88.8
+     ],
+     [
+      -43,
+      -87
+     ],
+     [
+      -40.6,
+      -82
+     ],
+     [
+      -39.6,
+      -73
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -39.8,
+     -60.0
+    ],
+    [
+     -40.4,
+     -57.6
+    ],
+    [
+     -48.8,
+     -57.6
+    ],
+    [
+     -49.4,
+     -60.0
+    ],
+    [
+     -49.6,
+     -73.0
+    ],
+    [
+     -48.6,
+     -82.0
+    ],
+    [
+     -46.2,
+     -87.0
+    ],
+    [
+     -44.6,
+     -88.8
+    ],
+    [
+     -43.0,
+     -87.0
+    ],
+    [
+     -40.6,
+     -82.0
+    ],
+    [
+     -39.6,
+     -73.0
+    ]
+   ],
+   "y": -1.8,
+   "high": 6.4,
+   "roof": [
+    "beams"
+   ],
+   "decks": [
+    {
+     "k": "ring",
+     "inner": 2.1,
+     "y": 1.2,
+     "name": "the visitors' gallery"
+    },
+    {
+     "k": "flight",
+     "a": [
+      -46.9,
+      -60.4
+     ],
+     "b": [
+      -42.6,
+      -60.4
+     ],
+     "y0": -1.8,
+     "y1": 1.2,
+     "wide": 1.6,
+     "ramp": false,
+     "under": "open",
+     "name": "the keeper's steps"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "sea_cave",
+   "kind": "cave",
+   "at": [
+    -22,
+    0,
+    -42
+   ],
+   "turn": 0,
+   "shape": [
+    "cave",
+    [
+     [
+      -7.4,
+      -31
+     ],
+     [
+      -12,
+      -30
+     ],
+     [
+      -22,
+      -31.4
+     ],
+     [
+      -33,
+      -35
+     ],
+     [
+      -37,
+      -43
+     ],
+     [
+      -34,
+      -51
+     ],
+     [
+      -27,
+      -53.6
+     ],
+     [
+      -20,
+      -51
+     ],
+     [
+      -16,
+      -44
+     ],
+     [
+      -9.6,
+      -37
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -7.4,
+     -31.0
+    ],
+    [
+     -12.0,
+     -30.0
+    ],
+    [
+     -22.0,
+     -31.4
+    ],
+    [
+     -33.0,
+     -35.0
+    ],
+    [
+     -37.0,
+     -43.0
+    ],
+    [
+     -34.0,
+     -51.0
+    ],
+    [
+     -27.0,
+     -53.6
+    ],
+    [
+     -20.0,
+     -51.0
+    ],
+    [
+     -16.0,
+     -44.0
+    ],
+    [
+     -9.6,
+     -37.0
+    ]
+   ],
+   "y": 0,
+   "high": 6.4,
+   "roof": [
+    "cave",
+    2.4
+   ],
+   "decks": [],
+   "pits": [
+    {
+     "poly": [
+      [
+       -24.0,
+       -37.0
+      ],
+      [
+       -31.0,
+       -40.0
+      ],
+      [
+       -32.0,
+       -48.0
+      ],
+      [
+       -27.6,
+       -50.0
+      ],
+      [
+       -23.0,
+       -44.0
+      ]
+     ],
+     "what": "the surge channel"
+    }
+   ],
+   "note": ""
+  }
+ ],
+ "ways": [
+  {
+   "a": "porch",
+   "b": null,
+   "at": [
+    0,
+    0
+   ],
+   "y": 0,
+   "wide": 7,
+   "high": 4,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the carriage arch"
+  },
+  {
+   "a": "porch",
+   "b": "undercroft",
+   "at": [
+    -1,
+    -11.3
+   ],
+   "y": 0,
+   "wide": 3.2,
+   "high": 3,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "two glazed doors, one wedged",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "undercroft",
+   "b": "lift_shaft",
+   "at": [
+    2,
+    -23.8
+   ],
+   "y": 0,
+   "wide": 2,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "a folding brass gate",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "lift_shaft",
+   "b": "lobby",
+   "at": [
+    2,
+    -30.2
+   ],
+   "y": 12,
+   "wide": 2,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "a folding brass gate",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "lift_shaft",
+   "b": "lobby",
+   "at": [
+    2,
+    -30.2
+   ],
+   "y": 17,
+   "wide": 2,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "the same, above",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "lobby",
+   "b": "ballroom",
+   "at": [
+    12.7,
+    -38.3
+   ],
+   "y": 12,
+   "wide": 4,
+   "high": 3.8,
+   "head": "round",
+   "kind": "shortcut",
+   "leaf": "two leaves with etched glass, a chair through their handles on the farther side",
+   "side": "ballroom",
+   "note": ""
+  },
+  {
+   "a": "lobby",
+   "b": "ballroom",
+   "at": [
+    12.7,
+    -43.4
+   ],
+   "y": 17,
+   "wide": 2,
+   "high": 2.8,
+   "head": "round",
+   "kind": "open",
+   "leaf": "a glazed door, ajar",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "lobby",
+   "b": "veranda",
+   "at": [
+    0,
+    -46.4
+   ],
+   "y": 12,
+   "wide": 3.6,
+   "high": 3.6,
+   "head": "segment",
+   "kind": "shortcut",
+   "leaf": "glass doors, locked for the season; opened from the veranda",
+   "side": "veranda",
+   "note": ""
+  },
+  {
+   "a": "ballroom",
+   "b": "veranda",
+   "at": [
+    18.5,
+    -46.4
+   ],
+   "y": 12,
+   "wide": 3,
+   "high": 4,
+   "head": "round",
+   "kind": "open",
+   "leaf": "french windows, open",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "ballroom",
+   "b": "veranda",
+   "at": [
+    30.5,
+    -46.4
+   ],
+   "y": 12,
+   "wide": 3,
+   "high": 4,
+   "head": "round",
+   "kind": "open",
+   "leaf": "french windows, open",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "ballroom",
+   "b": "smoking_room",
+   "at": [
+    38.2,
+    -33.4
+   ],
+   "y": 12,
+   "wide": 1.6,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "a baize door",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "veranda",
+   "b": null,
+   "at": [
+    -12,
+    -53
+   ],
+   "y": 13,
+   "wide": 10,
+   "high": 3.6,
+   "head": "segment",
+   "kind": "balcony",
+   "leaf": "",
+   "side": null,
+   "note": "the open side: post and rail the whole length"
+  },
+  {
+   "a": "veranda",
+   "b": null,
+   "at": [
+    4,
+    -53
+   ],
+   "y": 13,
+   "wide": 14,
+   "high": 3.6,
+   "head": "segment",
+   "kind": "balcony",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "veranda",
+   "b": null,
+   "at": [
+    20,
+    -53
+   ],
+   "y": 13,
+   "wide": 12,
+   "high": 3.6,
+   "head": "segment",
+   "kind": "balcony",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "veranda",
+   "b": "cliff_steps",
+   "at": [
+    31,
+    -53.8
+   ],
+   "y": 12,
+   "wide": 3.6,
+   "high": 3.6,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "cliff_steps",
+   "b": "sands",
+   "at": [
+    27.6,
+    -78.4
+   ],
+   "y": 0,
+   "wide": 3,
+   "high": 4,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "sands",
+   "b": "cove",
+   "at": [
+    -20.6,
+    -73
+   ],
+   "y": 0,
+   "wide": 4,
+   "high": 5,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "round the foot of the rock, over weed"
+  },
+  {
+   "a": "cove",
+   "b": "museum",
+   "at": [
+    -38.7,
+    -70
+   ],
+   "y": 1.2,
+   "wide": 1.8,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the gangway, under a painted board without letters"
+  },
+  {
+   "a": "cove",
+   "b": "sea_cave",
+   "at": [
+    -27.5,
+    -54.4
+   ],
+   "y": 0,
+   "wide": 5,
+   "high": 4.4,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "sea_cave",
+   "b": "undercroft",
+   "at": [
+    -9.2,
+    -27
+   ],
+   "y": 0,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "segment",
+   "kind": "shortcut",
+   "leaf": "the iron door by which fish and ice came in, barred on the cave's side",
+   "side": "sea_cave",
+   "note": ""
+  },
+  {
+   "a": "lobby",
+   "b": "kitchens",
+   "at": [
+    -12.7,
+    -42.6
+   ],
+   "y": 12,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "a swing door with a round pane",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "kitchens",
+   "b": "service",
+   "at": [
+    -18,
+    -28
+   ],
+   "y": 12,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "service",
+   "b": "undercroft",
+   "at": [
+    -12.8,
+    -23.2
+   ],
+   "y": 0,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "the baggage door, bolted on the stair's side",
+   "side": "service",
+   "note": ""
+  },
+  {
+   "a": "lobby",
+   "b": "tower_suite",
+   "at": [
+    -12.8,
+    -34.6
+   ],
+   "y": 17,
+   "wide": 1.6,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "a door with a brass number plate, blank",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "tower_suite",
+   "b": "tower",
+   "at": [
+    -27.5,
+    -36
+   ],
+   "y": 17,
+   "wide": 1.5,
+   "high": 2.4,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "tower",
+   "b": null,
+   "at": [
+    -35.4,
+    -42.2
+   ],
+   "y": 27.9,
+   "wide": 5,
+   "high": 2.6,
+   "head": "round",
+   "kind": "balcony",
+   "leaf": "",
+   "side": null,
+   "note": "the windows to the sea"
+  },
+  {
+   "a": "sands",
+   "b": null,
+   "at": [
+    0,
+    -92
+   ],
+   "y": 0,
+   "wide": 8,
+   "high": 4.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the arena's own gate in the sea wall"
+  }
+ ],
+ "ring": null,
+ "foes": [
+  {
+   "chamber": "undercroft",
+   "id": "innsmouth_hybrid",
+   "x": -8.6,
+   "z": -18.6,
+   "y": 0,
+   "note": "in a porter's cap, setting a trunk from one pile on the other; when he has done he sets it back"
+  },
+  {
+   "chamber": "lobby",
+   "id": "innsmouth_hybrid",
+   "x": 8.8,
+   "z": -34.4,
+   "y": 12,
+   "note": "behind the desk, turning the leaves of the register with a wet thumb; it looks up only when the lift's gate has been opened"
+  },
+  {
+   "chamber": "ballroom",
+   "id": "innsmouth_hybrid",
+   "x": 21,
+   "z": -40.6,
+   "y": 12,
+   "note": "in evening clothes that were not made for it, facing the sea windows, swaying backward and forward"
+  },
+  {
+   "chamber": "ballroom",
+   "id": "innsmouth_hybrid",
+   "x": 25,
+   "z": -36.4,
+   "y": 12,
+   "note": "the same, a step behind"
+  },
+  {
+   "chamber": "ballroom",
+   "id": "innsmouth_hybrid",
+   "x": 28.6,
+   "z": -41,
+   "y": 12,
+   "note": "the same; when one is struck the others go on swaying for a breath, then turn together"
+  },
+  {
+   "chamber": "kitchens",
+   "id": "deep_one",
+   "x": -22.6,
+   "z": -40.4,
+   "y": 12,
+   "note": "at the fish slab, its back to the swing door, eating what the last season left in the ice"
+  },
+  {
+   "chamber": "tower",
+   "id": "dagon_priest",
+   "x": -34.6,
+   "z": -39.6,
+   "y": 27,
+   "note": "at the telescope, looking at the reefs; there is no one to call from up here, so he fights"
+  },
+  {
+   "chamber": "cove",
+   "id": "deep_one",
+   "x": -35.8,
+   "z": -82,
+   "y": 1.2,
+   "note": "on the end of the wharf, holding the vessel's stern line as one holds a dog"
+  },
+  {
+   "chamber": "museum",
+   "id": "deep_one",
+   "x": -44.6,
+   "z": -78,
+   "y": -1.8,
+   "note": "lying in the cradle, where the infant lay, on its side; it gets up when one is on the keeper's steps"
+  },
+  {
+   "chamber": "sea_cave",
+   "id": "deep_one",
+   "x": -18,
+   "z": -41,
+   "y": 0,
+   "note": "at the edge of the surge channel, hauling a net in"
+  },
+  {
+   "chamber": "sea_cave",
+   "id": "innsmouth_hybrid",
+   "x": -31.6,
+   "z": -37,
+   "y": 0,
+   "note": "holding the lamp for it"
+  }
+ ],
+ "finds": [
+  {
+   "chamber": "smoking_room",
+   "id": "an Echo casket",
+   "x": 47.6,
+   "z": -42.4,
+   "y": 12,
+   "note": "under the naturalists' table"
+  },
+  {
+   "chamber": "kitchens",
+   "id": "a box of cartridges",
+   "x": -15.4,
+   "z": -32.6,
+   "y": 12,
+   "note": "in the housekeeper's cupboard"
+  },
+  {
+   "chamber": "tower_suite",
+   "id": "an Echo casket",
+   "x": -24.6,
+   "z": -31.8,
+   "y": 17,
+   "note": "in Captain Orne's sea chest"
+  },
+  {
+   "chamber": "museum",
+   "id": "an Echo casket",
+   "x": -44.6,
+   "z": -84.6,
+   "y": -1.8,
+   "note": "in the guard's bunk, forward"
+  },
+  {
+   "chamber": "sea_cave",
+   "id": "a box of cartridges",
+   "x": -13.4,
+   "z": -33,
+   "y": 0,
+   "note": "by the iron door"
+  },
+  {
+   "chamber": "sands",
+   "id": "the page The Coastguard's Log",
+   "x": -3.6,
+   "z": -85,
+   "y": 0,
+   "note": "where it lies today, 7 m before the gate"
+  }
+ ],
+ "things": [
+  {
+   "chamber": "porch",
+   "id": "omnibus_station",
+   "x": 5,
+   "z": -5.4,
+   "y": 0,
+   "note": "the hotel's omnibus, shafts down"
+  },
+  {
+   "chamber": "undercroft",
+   "id": "trunk_steamer_a",
+   "x": -10,
+   "z": -20,
+   "y": 0,
+   "note": "a wall of trunks: three stacks of these and crates; the season left without them"
+  },
+  {
+   "chamber": "undercroft",
+   "id": "luggage_cart",
+   "x": 3.4,
+   "z": -15,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "lift_shaft",
+   "id": "lift_cage",
+   "x": 2,
+   "z": -27,
+   "y": 0,
+   "note": "the car"
+  },
+  {
+   "chamber": "lobby",
+   "id": "reception_desk",
+   "x": 8.6,
+   "z": -36,
+   "y": 12,
+   "note": "against the east wall"
+  },
+  {
+   "chamber": "lobby",
+   "id": "palm_jardiniere",
+   "x": -6.4,
+   "z": -44,
+   "y": 12,
+   "note": "one of six"
+  },
+  {
+   "chamber": "ballroom",
+   "id": "piano_grand",
+   "x": 35.2,
+   "z": -36,
+   "y": 12.7,
+   "note": ""
+  },
+  {
+   "chamber": "ballroom",
+   "id": "ballroom_chandelier",
+   "x": 25.5,
+   "z": -38.3,
+   "y": 12,
+   "note": "over the middle, from the vault"
+  },
+  {
+   "chamber": "veranda",
+   "id": "rocking_chair_veranda",
+   "x": -6,
+   "z": -48.4,
+   "y": 12,
+   "note": "nineteen in a row, all turned to the sea"
+  },
+  {
+   "chamber": "smoking_room",
+   "id": "cast_six_toed",
+   "x": 44.4,
+   "z": -38.3,
+   "y": 12,
+   "note": "on the long table"
+  },
+  {
+   "chamber": "kitchens",
+   "id": "range_iron_a",
+   "x": -25.4,
+   "z": -34,
+   "y": 12,
+   "note": "three side by side"
+  },
+  {
+   "chamber": "tower",
+   "id": "telescope_brass",
+   "x": -35.4,
+   "z": -40.8,
+   "y": 27,
+   "note": ""
+  },
+  {
+   "chamber": "cove",
+   "id": "ticket_booth",
+   "x": -33.2,
+   "z": -63.3,
+   "y": 1.2,
+   "note": "at the wharf's foot"
+  },
+  {
+   "chamber": "museum",
+   "id": "cradle_monster",
+   "x": -44.6,
+   "z": -73,
+   "y": -1.8,
+   "note": "fifteen metres of it, along the keel"
+  },
+  {
+   "chamber": "sands",
+   "id": "bathing_hut",
+   "x": 14,
+   "z": -60,
+   "y": 0,
+   "note": "seven in a row under the cliff, and one on its wheels at the tide mark"
+  },
+  {
+   "chamber": "sands",
+   "id": "lifeguard_station",
+   "x": 6,
+   "z": -80,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "sands",
+   "id": "rope_great",
+   "x": 0,
+   "z": -86,
+   "y": 0,
+   "note": "from the station to the gate, and under it"
+  }
+ ]
+}

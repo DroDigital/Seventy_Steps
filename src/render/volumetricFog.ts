@@ -41,7 +41,7 @@ export interface FogFrame {
   court?: Court | null; // round 78: the open arena's court the camera is in, and how far: its mist is the realm's thickened (data/arenaMists.ts)
   hall?: string | null; // the boss whose hall the camera is in, if that hall has a mist of its own (data/hallLooks.ts; 2026-12-22)
   descent?: number | null; // how far down the Stairs of Slumber the investigator is, 0 at their head and 1 on their deepest floor, null off them (world/descent.ts; round 105)
-  at?: { x: number; z: number }; // where the investigator stands: the banks are held still about them as their span eases (2026-12-15; the camera when not given)
+  at?: { x: number; y?: number; z: number }; // where the investigator stands: the banks are held still about them as their span eases (2026-12-15; the camera when not given)
   dark?: number; // 0–1: how deep the night is laid where the camera is (render/realmLook.ts): under a roof, the mist has no light of its own to speak of in the deep of it (round 58)
   night?: number; // 0–1: how deep it is laid out of doors, for the land's mist seen from under a roof (2026-12-30)
 }
@@ -161,7 +161,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       const wind = [0, 1].map((i) => mix(now!.wind[i]! * drive, room!.wind[i]!, roof)); // (a roof has no wind)
       [dx, dz] = [dx + wind[0]! * dt, dz + wind[1]! * dt];
       const u = post.uniforms;
-      const cavern = f.descent != null && f.at ? flameCavern(f.at.x, f.at.z) : undefined;
+      const cavern = f.descent != null && f.at ? flameCavern(f.at.x, f.at.z, f.at.y) : undefined;
       u.uFlameCavern?.value.set(cavern?.x ?? 0, cavern?.z ?? 0, cavern?.half ?? 0);
       const gain = descentGain(f.descent);
       const nerves = f.setting * (1 + FOG.madness * f.stress);

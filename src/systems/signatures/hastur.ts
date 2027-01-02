@@ -24,7 +24,7 @@ function call(g: Game): void {
   if (ow.alive.has(SPAWN) || ow.slain.has(SPAWN)) return;
   const tr = g.ecs.c.transform.get(g.player.id)!;
   const [x, z] = [tr.pos.x + Math.sin(tr.yaw) * HASTUR.rise, tr.pos.z + Math.cos(tr.yaw) * HASTUR.rise];
-  const e = spawnCreature(g, ID, { x, z, yaw: yawOf(tr.pos.x - x, tr.pos.z - z) });
+  const e = spawnCreature(g, ID, { x, y: tr.pos.y, z, yaw: yawOf(tr.pos.x - x, tr.pos.z - z) });
   if (e === undefined) return;
   g.ecs.c.origin.set(e, SPAWN);
   ow.alive.set(SPAWN, e);
@@ -51,7 +51,7 @@ export const HASTUR_SIGNATURE: Signature = {
     const site = worldLayout().spawns.find((s) => s.id === SPAWN);
     const [tr, br] = [g.ecs.c.transform.get(e), g.ecs.c.brain.get(e)];
     if (!site || !tr || !f.arena || distXZ(tr.pos, site.at) < 1) return;
-    const y = g.world.ground(site.at.x, site.at.z);
+    const y = g.world.ground(site.at.x, site.at.z, site.at.y);
     tr.pos = { x: site.at.x, y, z: site.at.z };
     tr.prev = { ...tr.pos };
     tr.yaw = tr.prevYaw = site.at.yaw;

@@ -1,0 +1,534 @@
+[
+ {
+  "id": "watcher_seated_worn",
+  "what": "the Watcher that guards the gate",
+  "words": "One colossal seated figure hewn from living rock and worn almost to nothing, about one and a sixth times as high as it is wide, meant to stand with its back against a cliff: two vast blunt knees with a dark straight space between them, forearms laid along them ending in shapeless blocks, sloping shoulders leaning forward, and above them a heavy hooded mass without any face, only hollows where water has run for ages. Black-green coarse stone, split by long cracks, layered, edges rounded, white mineral streaks from the shoulders down. Flat at the back. Photographic realism, real eroded rock, every crack and worn plane readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several statues, face, eyes, wings, beard, crown, Egyptian headdress, claws, skull, human hands, new carving",
+  "size": [
+   14,
+   16,
+   10
+  ],
+  "count": 1,
+  "where": "pit: +z side against the wall; the gate, built in code, stands between its feet",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "solo"
+ },
+ {
+  "id": "altar_block_hollowed",
+  "what": "the altar",
+  "words": "One long altar block of black-green stone, older than any people, about three times as long as it is high: a single rough-cut block, its top worn into a long shallow hollow with a groove running to one end, the front edge rounded and polished by countless hands, the lower half crusted with dark drippings and pale lime, two iron rings let into one side much later. No carving at all. Photographic realism, true worn stone, the groove, rings and crust readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several altars, symbols, runes, cross, candles, cloth, blood red, skull",
+  "size": [
+   4,
+   1.4,
+   2.4
+  ],
+  "count": 1,
+  "where": "pit: (−4, −24)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:altars"
+ },
+ {
+  "id": "grille_stair_iron",
+  "what": "the iron grille at the hall's end",
+  "words": "One tall ornamental iron grille with a double gate in it, hand-wrought in Massachusetts about 1830, filling a wide elliptical arch, about one and a quarter times as high as it is wide: close upright bars with spear heads, a band of flat scrolls at the height of a hand and another under the arch, long bolts at top and bottom, a box lock as large as a book. Black iron, rust weeping from the joints, a green-white salt crust on the lowest third. Open between the bars. Photographic realism, true forged iron, every bar, scroll and bolt readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several gates, gold leaf, lift cage, prison, stone wall, monogram, flowers",
+  "size": [
+   2.4,
+   3.0,
+   0.16
+  ],
+  "count": 1,
+  "where": "hall / stairs: the shortcut",
+  "breaks": false,
+  "moves": "two leaves, hinged at the sides",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "object_knot_slate_horn",
+  "what": "elusively coloured object like a knot",
+  "words": "One strange small object of unknown make and purpose, about as high as it is wide: a thick band that is slate on one side and dark polished horn on the other, passing through itself three times in insane curves, swelling and thinning, so that one cannot say which side is outer; a rough grain like sharkskin runs across it in patches and stops for no reason. Colours of slate, brown horn and a dull bronze sheen. It rests on three points. Photographic realism, true stone and horn surfaces, every curve and patch readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several objects, mathematical model, chrome, plastic, snake, jewellery, bright colours",
+  "size": [
+   0.3,
+   0.28,
+   0.26
+  ],
+  "count": 1,
+  "where": "library: the mantel",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:waite_small"
+ },
+ {
+  "id": "object_folded_plane",
+  "what": "elusively coloured object like a folded plane",
+  "words": "One strange small object of unknown make and purpose, about one and a half times as high as it is wide: a thin sheet of dull grey-brown metal, folded many times at angles that never repeat, each fold a little curved, with blisters and pits along one edge and a texture like bark on the other, standing on one sharp corner and two bent edges, a hole through its middle that is wider behind than before. Photographic realism, true corroded metal, every fold and pit readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several objects, origami, paper, chrome, plastic, star, aircraft, bright colours",
+  "size": [
+   0.24,
+   0.36,
+   0.2
+  ],
+  "count": 1,
+  "where": "library: the mantel; its brother in the laboratory",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:waite_small"
+ },
+ {
+  "id": "chimneypiece_federal_sheaf",
+  "what": "Federal chimneypiece with sheaves and garlands",
+  "words": "One carved wooden chimneypiece of a Salem mansion, about 1804, flat against a wall, about one and a third times as wide as it is high: slender paired reeded colonnettes, a long mantel shelf with a fine bead, in the frieze an oval with a sheaf of wheat and thin garlands of husks and small bows at both sides, an opening framed in black marble with a cold iron grate. White paint lifting in plates like scales, grey wood under it, green-white salt bloom at the foot. Flat at the back. Photographic realism, true flaking paint and pine carving, every garland and reed readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several fireplaces, fire, clock, mirror, people carved, baroque, gold",
+  "size": [
+   1.9,
+   1.5,
+   0.35
+  ],
+  "count": 4,
+  "where": "parlour (2), library, study (at 1.5)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "sofa_horsehair_federal",
+  "what": "sofa of black horsehair",
+  "words": "One long Federal sofa of Salem, about 1805, about two and a half times as wide as it is high: a gently arched mahogany back rail with small carved husks, reeded arms and eight thin tapered legs, covered with black horsehair cloth worn shiny, burst at one end with grey curled hair coming out, a wide damp stain with a white salt edge on the seat. Photographic realism, true mahogany and horsehair cloth, every leg, tack and tear readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several sofas, victorian buttoned, red velvet, cushions, person, gold",
+  "size": [
+   2.0,
+   0.95,
+   0.7
+  ],
+  "count": 2,
+  "where": "parlour, study",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "candlestick_bent_brass",
+  "what": "the candlestick",
+  "words": "One heavy old brass candlestick lying on its side, about four times as long as it is wide: a square stepped foot with one corner crushed, a baluster stem bent in the middle, a broken candle stump still in the socket. Dull brown brass with bright scratches at the bent corner, a dried dark crust and two long hairs stuck in it. Photographic realism, true cast brass, every step and moulding readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several candlesticks, flame, silver, gold, blood pool, pair",
+  "size": [
+   0.3,
+   0.12,
+   0.12
+  ],
+  "count": 1,
+  "where": "farther_cellar: on the floor beside the boxes",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:waite_small"
+ },
+ {
+  "id": "boxes_old_over_grave",
+  "what": "some old boxes, set tidily on a heap of earth",
+  "words": "One long low mound of loose dark earth with old boxes set upon it in a tidy double row, about twice as long as it is high: two small tea chests with torn lead lining, three round hat boxes with faded striped paper, a flat dress box tied with tape, a deal crate, all damp at the bottom, one hat box slid off and lying open and empty on its side, the earth cracked and lifted a little beneath it. Photographic realism, true deal, pasteboard and earth, every box readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several mounds, labels, printed words, coffin, hand, body, cross, flowers",
+  "size": [
+   1.9,
+   0.95,
+   1.1
+  ],
+  "count": 1,
+  "where": "farther_cellar: the middle of the floor",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bell_board_nine",
+  "what": "servants' bell board",
+  "words": "One servants' bell board of an American mansion, about 1830, hung on a wall, about five times as wide as it is high: a long dark plank with nine brass bells in a row, each on a coiled flat spring, wires running from them up over small cranks; under each a small empty brass frame. One spring bent, brass green at the edges, the wires furred with dust. Flat at the back. Photographic realism, true brass and pine, every spring and crank readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several boards, labels, numbers, electric bell, christmas bells",
+  "size": [
+   2.0,
+   0.42,
+   0.18
+  ],
+  "count": 1,
+  "where": "kitchen: over the door to the stair",
+  "breaks": false,
+  "moves": "each bell trembles on its spring",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bath_copper_deep",
+  "what": "deep copper bath",
+  "words": "One deep copper bath of about 1850, about twice as long as it is high, high-backed at one end like a slipper, riveted seams, a rolled rim, standing on a low oak cradle; copper gone brown and green, a white salt line along the inside near the rim, strands of black dried seaweed over the edge. Photographic realism, true riveted copper, every rivet and the rolled rim readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several baths, taps, white enamel, claw feet, foam, person",
+  "size": [
+   1.75,
+   0.9,
+   0.8
+  ],
+  "count": 1,
+  "where": "cellar: third bay; the engine fills it with black water",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:vessels"
+ },
+ {
+  "id": "chairs_bound_exchange",
+  "what": "two chairs face to face, their arms bound together",
+  "words": "Two identical plain oak armchairs set close facing one another so that they make one piece, American, about 1890, together about one and a half times as long as high: the first has broad leather straps with buckles at arms, breast and legs, their edges worn soft; the second has none; their four arms are joined two and two by one long faded silk ribbon wound round and round and tied. The seats are worn, the oak dark, scratches from nails along the strapped chair's arms. Photographic realism, true oak, leather and silk, every strap, buckle and turn of ribbon readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, electric chair, wires, helmet, person, blood, more than two chairs, red ribbon",
+  "size": [
+   1.7,
+   1.15,
+   0.65
+  ],
+  "count": 1,
+  "where": "laboratory: the middle of the leaden circles",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "robe_hung_hooded",
+  "what": "hooded robe on its peg",
+  "words": "One long hooded robe of coarse dark wool hanging from a wooden wall peg, about three times as high as it is wide: a deep empty hood fallen forward, wide sleeves hanging straight, a rope girdle looped over the peg, hem stiff with dried mud and pine needles. Colour black-brown, greasy at the neck. Flat at the back. Photographic realism, true coarse wool, every fold, sleeve and knot readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several robes, person, face, monk standing, symbols, red, hanger",
+  "size": [
+   0.65,
+   1.75,
+   0.28
+  ],
+  "count": 2,
+  "where": "robing: two left on five rows of pegs",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "robe_folded_pair",
+  "what": "robes folded on the benches",
+  "words": "One folded hooded robe of coarse dark wool laid neatly on a flat place, about four times as wide as it is high: squared like a soldier's blanket, the hood turned under, a rope girdle coiled on top, dust in the upper folds, one corner damp. Colour black-brown. Photographic realism, true coarse wool and hemp, every fold and the coil readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several robes, person, symbols, red, towel, shelf",
+  "size": [
+   0.5,
+   0.14,
+   0.4
+  ],
+  "count": 160,
+  "where": "pit: on the five rings of benches, instanced",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "table_dressing_turned",
+  "what": "Asenath's dressing table, its glass turned round",
+  "words": "One lady's dressing table of about 1900, about one and a third times as high as it is wide: dark mahogany, small drawers pulled out unevenly, on it a hairbrush, powder box, a heap of long gloves, and an oval mirror in its swivel frame turned with its plain wooden back to the front. Silver tarnished black, spilt powder in the dust, one drawer hanging. Photographic realism, true mahogany, silver and kid leather, every drawer and glove readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tables, reflection, portrait, photograph, lamp, pink, stool with person",
+  "size": [
+   1.1,
+   1.5,
+   0.5
+  ],
+  "count": 1,
+  "where": "dressing_room: the +z wall",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bookcase_pier_study",
+  "what": "the four free-standing book piers of the study",
+  "words": "One massive free-standing bookcase built as a square pier, books on all four sides, American, about 1840, a little more than twice as high as it is wide: carved mahogany corner posts, a heavy cornice, a panelled plinth, six shelves a side crammed with old folios, ledgers and logbooks in calf and vellum, some leaning, some stuffed in on top. Mahogany dulled and salt-streaked, leather swollen with damp, one shelf sagging. Photographic realism, true mahogany and old leather, every book and post readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bookcases, titles, gold letters, glass doors, ladder, empty shelves",
+  "size": [
+   1.6,
+   3.7,
+   1.6
+  ],
+  "count": 4,
+  "where": "study: at the four corners just outside the ring; the hero may stand behind them; not to be broken",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "desk_shipowner",
+  "what": "the desk",
+  "words": "One great flat-topped mahogany desk of a New England shipowner, about 1810, about two and a half times as wide as it is high: two pedestals of drawers with brass rings, a worn green leather top gone nearly brown, on it an inkstand, a bundle of quills, a brass ship's compass, a stack of plain papers under a lump of coral. Deep scratches along the front edge, salt bloom at the feet. Photographic realism, true mahogany, brass and leather, every drawer and ring readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several desks, writing, printed page, computer, lamp, chair, globe",
+  "size": [
+   2.0,
+   1.0,
+   1.0
+  ],
+  "count": 1,
+  "where": "study: −x end, beyond the ring",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "telescope_brass_tripod",
+  "what": "long brass telescope on its tripod",
+  "words": "One long brass telescope on a tall wooden tripod, American, about 1850, about as high as it is long: a leather-bound tube in three draws tilted slightly down as if left aimed at something on the water, a brass collar with a thumb screw, three slim mahogany legs with iron points. Leather cracked, brass brown but for the eyepiece. Photographic realism, true brass, leather and mahogany, every ring and screw readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several telescopes, modern white telescope, camera, gun, person",
+  "size": [
+   1.5,
+   1.6,
+   0.8
+  ],
+  "count": 2,
+  "where": "study: the middle window; `old_man_house`: loft gable",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:instruments"
+ },
+ {
+  "id": "globe_terrestrial_old",
+  "what": "the great globe",
+  "words": "One large old library globe of about 1800 in a round mahogany stand with four turned legs and a broad flat horizon ring, about as high as it is wide: the varnish gone deep brown so that land and sea can hardly be told apart, cracked along its gores, a worn pale spot in the ocean where a finger has rubbed for years. Photographic realism, true cracked varnish and mahogany, the ring and every leg readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several globes, place names, bright blue, modern map, light inside",
+  "size": [
+   0.95,
+   1.1,
+   0.95
+  ],
+  "count": 1,
+  "where": "study: +x end",
+  "breaks": false,
+  "moves": "turns on its axis",
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "telephone_candlestick_1920",
+  "what": "stand telephone, its receiver off",
+  "words": "One American candlestick telephone of about 1920, about two and a half times as high as it is wide: a black japanned column on a round foot, a flared mouthpiece, a forked hook with nothing on it, the bell-shaped receiver lying beside the foot at the end of its brown cloth cord. Nickel worn to brass, fingerprints dried white on the column. Photographic realism, true japanned brass and hard rubber, every part and the cord readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several telephones, dial, numbers, desk phone, wireless, person",
+  "size": [
+   0.26,
+   0.34,
+   0.24
+  ],
+  "count": 1,
+  "where": "library: the table (weight of a sound: `glub`)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:waite_small"
+ },
+ {
+  "id": "stand_whale_vertebra",
+  "what": "umbrella stand made of a whale's vertebra",
+  "words": "One umbrella stand made from a great whale's vertebra set on end, New England, about 1840, about as high as it is wide: porous yellow-grey bone with three broad stubby wings, a brass rim let into the hole through its middle, in it two black umbrellas and a knotted walking stick. Bone cracked and greasy, brass green. Photographic realism, true porous bone and brass, every wing and handle readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stands, skull, elephant foot, coloured umbrellas",
+  "size": [
+   0.6,
+   0.95,
+   0.55
+  ],
+  "count": 1,
+  "where": "stoop",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "chair_dining_a",
+  "count": 14,
+  "where": "parlour: eleven round the walls; dressing_room"
+ },
+ {
+  "id": "table_round_a",
+  "count": 1,
+  "where": "parlour: the tea laid for three"
+ },
+ {
+  "id": "mirror_standing_a",
+  "count": 2,
+  "where": "laboratory (sheeted), robing (cracked)"
+ },
+ {
+  "id": "bookcase_walnut_a",
+  "count": 12,
+  "where": "library: its walls"
+ },
+ {
+  "id": "table_reading_a",
+  "count": 1,
+  "where": "library"
+ },
+ {
+  "id": "bedroll_a",
+  "count": 1,
+  "where": "library: under the table"
+ },
+ {
+  "id": "range_iron_a",
+  "count": 1,
+  "where": "kitchen"
+ },
+ {
+  "id": "table_refectory_a",
+  "count": 1,
+  "where": "kitchen: the fish"
+ },
+ {
+  "id": "basket_a",
+  "count": 3,
+  "where": "kitchen"
+ },
+ {
+  "id": "cask_rack_a",
+  "count": 3,
+  "where": "cellar"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 4,
+  "where": "cellar"
+ },
+ {
+  "id": "trunk_steamer_a",
+  "count": 2,
+  "where": "farther_cellar"
+ },
+ {
+  "id": "crate_low_a",
+  "count": 3,
+  "where": "farther_cellar"
+ },
+ {
+  "id": "lantern_hanging_a",
+  "count": 2,
+  "where": "cellar"
+ },
+ {
+  "id": "lantern_hand_a",
+  "count": 1,
+  "where": "vast_stair: the deep one's"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 4,
+  "where": "hall, library, laboratory, study"
+ },
+ {
+  "id": "candelabrum_floor_a",
+  "count": 2,
+  "where": "parlour, stairs' gallery"
+ },
+ {
+  "id": "candles_a",
+  "count": 5,
+  "where": "servants_stair: the niches"
+ },
+ {
+  "id": "monolith_black_a",
+  "count": 6,
+  "where": "ruin: the standing slabs"
+ },
+ {
+  "id": "monolith_black_b",
+  "count": 4,
+  "where": "ruin"
+ },
+ {
+  "id": "ruin_slabs_a",
+  "count": 3,
+  "where": "ruin: fallen lintels"
+ },
+ {
+  "id": "firepit_a",
+  "count": 1,
+  "where": "ruin: the cold fire"
+ },
+ {
+  "id": "brazier_stone_a",
+  "count": 1,
+  "where": "ruin: the stair's head"
+ },
+ {
+  "id": "brazier_a",
+  "count": 2,
+  "where": "pit: by the altar"
+ },
+ {
+  "id": "bed_iron_a",
+  "count": 3,
+  "where": "servant_hall"
+ },
+ {
+  "id": "washstand_a",
+  "count": 3,
+  "where": "servant_hall"
+ },
+ {
+  "id": "wardrobe_a",
+  "count": 2,
+  "where": "dressing_room: rifled; servant_hall"
+ },
+ {
+  "id": "settle_a",
+  "count": 1,
+  "where": "landing"
+ },
+ {
+  "id": "clock_longcase_a",
+  "count": 1,
+  "where": "landing: stopped"
+ },
+ {
+  "id": "stool_a",
+  "count": 2,
+  "where": "robing"
+ },
+ {
+  "id": "urn_stone_a",
+  "count": 6,
+  "where": "outside: the balustrade"
+ },
+ {
+  "id": "fence_picket_a",
+  "count": 18,
+  "where": "outside"
+ },
+ {
+  "id": "tome_a",
+  "count": 1,
+  "where": "laboratory"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 4,
+  "where": "laboratory, padded_attic, ruin, servant_hall"
+ },
+ {
+  "id": "vial_silver_a",
+  "count": 1,
+  "where": "study: the desk"
+ }
+]

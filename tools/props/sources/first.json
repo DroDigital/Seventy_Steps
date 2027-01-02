@@ -1,0 +1,278 @@
+{
+  "family": "first",
+  "models": [
+    {
+      "id": "crate_harbour_a",
+      "what": "an old pine shipping crate",
+      "size": [
+        0.9,
+        0.8,
+        0.8
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "set:crate",
+        "set:fh_crate"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One old wooden shipping crate of the 1920s from a New England harbour warehouse, standing square on its base, closed with a nailed lid. Built of separate rough-sawn pine boards laid side by side with dark gaps between them, held by thick corner posts and by two horizontal battens on each side, square iron nail heads in rows, a frayed rope handle on each of the two short ends. The wood is grey-brown, weathered, salt-stained and damp, darker and slimed at the foot, one board split along its grain, one corner bruised and splintered. Faint worn black stencilled shipping marks, unreadable. Photographic realism, true wood grain, every board readable as its own piece.",
+      "not": "cartoon, stylised, toy, clean new wood, painted bright colours, glowing, text, letters, ground plane, pedestal, base plate, several crates, open crate, contents, straw, metal box",
+      "model": "01a2ce2c-a141-7d4a-ae11-61aacbae36f5",
+      "parts": "01a2ce2e-228b-7adb-af49-0e0690787f37",
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "16649080d57ec89d7740f7078289eb6f8b2bade070a0dc49ddeda39b7fb53047",
+      "partsSha256": "f20a661f990b4d0553a64e5a39a11ded41b951a87c7a558c3a936bd85a1e0517",
+      "notes": "58 real parts; whole 187,536 triangles, foot at 0 Tripo's front is on +x: turned to +z."
+    },
+    {
+      "id": "barrel_oak_a",
+      "what": "an old oak barrel, standing",
+      "size": [
+        0.68,
+        0.95,
+        0.68
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "set:barrel",
+        "set:ms_barrel",
+        "set:rn_barrel"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One old oak barrel of the 1920s from a New England cellar, standing upright on its end, closed. Built of separate tapering staves with dark gaps between them, bellied in the middle, held by four flat riveted iron hoops, brown with rust, a sunk round lid of three boards inside the chime at the top, a wooden bung in its side. The oak is dark grey-brown, dry and cracked above, black and damp at the foot, stained in long runs under the hoops. One stave is chipped at the top. Photographic realism, true wood grain, every stave readable as its own piece.",
+      "not": "cartoon, stylised, toy, clean new wood, painted bright colours, glowing, text, letters, ground plane, pedestal, base plate, several barrels, open barrel, contents, liquid, tap",
+      "model": "01a2ce37-99e6-753a-9f65-5dd23f45a65d",
+      "parts": "01a2ce46-c6ce-7108-a341-bfddcc71365d",
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "f1d4ae56500bd98c7cb0f2c4e227a19067f1fd1578f8c6129105babb7537b10d",
+      "partsSha256": "a2a371410e65030575b496c92ec3984ca76eb7db9c0a45f2cdb16f4a167aff5e",
+      "notes": "Tripo's front is on +x: turned to +z."
+    },
+    {
+      "id": "trunk_steamer_a",
+      "what": "an old steamer trunk of 1890",
+      "size": [
+        1.0,
+        0.68,
+        0.58
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "set:fh_trunk"
+      ],
+      "breaks": true,
+      "moves": {
+        "lid": "the low domed lid, hinged at the back"
+      },
+      "words": "One old steamer trunk of about 1890, closed, standing flat on the floor: a wooden box covered with dark brown pressed tin and worn black canvas, a low domed lid, bent hardwood slats nailed along the lid and the sides, brass-coloured corner caps gone dull, a heavy iron lock plate and two draw latches at the front, a cracked leather handle on each end, one of them torn. Scuffed, dusty, stained by damp at the foot. Photographic realism, real materials, every slat, strap and fitting readable as its own piece.",
+      "not": "cartoon, stylised, toy, treasure chest, gold coins, open lid, contents, bright colours, glowing, text, letters, stickers, ground plane, pedestal, base plate",
+      "model": "01a2ce37-8e7f-7380-bdd5-4d74ef9261f0",
+      "parts": "01a2ce46-f664-7826-aadd-fca2ebdcd7d2",
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "8241f82996602975348d40ea94fcb31bb91df8faed1c5909c660f64a19f29faa",
+      "partsSha256": "805c8c3bf775624d472ada9a5c0474f5d2f453f538a99f39dc4fccdf36dd951f",
+      "notes": "Tripo's front is on +x: turned to +z."
+    },
+    {
+      "id": "grave_slate_skull_a",
+      "what": "a slate headstone of 1720 with a winged death's head",
+      "size": [
+        0.7,
+        1.1,
+        0.09
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "grave:round",
+        "set:gy_stone_4"
+      ],
+      "realms": [
+        "hub",
+        "arkham",
+        "dunwich",
+        "innsmouth",
+        "providence",
+        "vermont",
+        "black_wood"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One colonial New England slate headstone of about 1720, standing upright, thin, with the old three-lobed outline: a round tympanum between two small round shoulders. In the tympanum a carved winged death's head with hollow eyes and clenched teeth, down both sides narrow carved borders of scrolling leaves, the middle worn almost smooth where the lettering has weathered away. Dark blue-grey slate, split along its layers at one edge, a corner flaked off, grey-green and orange lichen in rings, moss along the foot. Slight lean. Photographic realism, shallow hand-cut carving in real relief.",
+      "not": "cartoon, stylised, toy, readable text, modern polished granite, cross, marble, ground plane, grass, soil mound, pedestal, base plate, several stones, glowing",
+      "model": "01a2ce37-53e4-7a20-aa45-2ec1015c31bd",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "90c37ff72bb6119f5a0d9e86e0de99340d3cb34f7ce53901107da3482c6d3310",
+      "partsSha256": null,
+      "notes": "Tripo's front is on +x: turned to +z."
+    },
+    {
+      "id": "rock_granite_split_a",
+      "what": "a glacial boulder of grey granite, split by frost",
+      "size": [
+        1.7,
+        1.5,
+        1.6
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "rock:boulder",
+        "rock:split",
+        "set:st_rock_3"
+      ],
+      "realms": [
+        "hub",
+        "arkham",
+        "dunwich",
+        "innsmouth",
+        "providence",
+        "vermont",
+        "black_wood"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One glacial granite boulder from the New England woods, a single great rounded block as wide as it is high, left by the ice, its flat underside resting on level ground. Coarse grey granite with pale feldspar and dark mica, frost-split by one deep crack, a slab half parted from one side, broad patches of grey-green and black lichen, thick dark moss on the top and in the crack, damp and darker at the foot. Photographic realism, photogrammetry scan quality, natural weathering.",
+      "not": "cartoon, stylised, low poly, ground plane, grass, soil, plants, trees, pedestal, base plate, several rocks, carved, statue, glowing, crystals",
+      "model": "01a2ce37-beba-7d9b-ada8-942c07ebb5d0",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "ec05c9cde459f585ea7bcf616c2b89244fb02ce6027bb77c1e0a0066b24a044b",
+      "partsSha256": null,
+      "notes": "Tripo's front is on +x: turned to +z."
+    },
+    {
+      "id": "bookcase_walnut_a",
+      "what": "a tall walnut library bookcase, crowded",
+      "size": [
+        1.1,
+        2.4,
+        0.42
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "hall:library"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One tall Victorian university library bookcase of dark walnut, about twice as high as it is wide, shallow, with a moulded cornice, fluted uprights and a panelled base, six open shelves crowded with old leather-bound books: brown calf, black morocco, faded red and green cloth, vellum gone yellow, worn gilt bands, some books leaning, some laid flat on top of the others, a few gaps, loose papers thrust between them. Dust on every ledge, the wood scratched and dull. A flat plain back. Photographic realism, every book its own spine.",
+      "not": "cartoon, stylised, toy, readable text, modern books, bright colours, glass doors, glowing, magic, ground plane, pedestal, floor, wall, person, ladder",
+      "model": "01a2ce37-ca22-7611-b0d7-1072b8fa58e7",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "4015d8dd81f4a4871f052ecaab4c5b5a8c804a92149c7ab193f18fc2a4a9a438",
+      "partsSha256": null,
+      "notes": "Tripo's front is on +x: turned to +z."
+    },
+    {
+      "id": "coffin_pine_a",
+      "what": "an old six-sided pine coffin, closed",
+      "size": [
+        0.75,
+        0.5,
+        2.0
+      ],
+      "fit": "depth",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "set:coffin",
+        "set:gy_coffin_lid"
+      ],
+      "breaks": true,
+      "moves": {
+        "lid": "the lid of two boards"
+      },
+      "words": "One old six-sided wooden coffin of the eighteenth century, lying flat, closed, wide at the shoulders and narrow at head and foot. Plain pine boards once stained black, now grey, warped and half rotten, the lid of two boards with a dark gap between them and a row of square iron nails round its edge, three rusted iron grip handles on each long side, a small blank tin breastplate on the lid, eaten by rust. Earth packed in the joints, white mould along the foot, one end board split. Photographic realism, every board and handle readable as its own piece.",
+      "not": "cartoon, stylised, toy, polished modern casket, open coffin, body, skeleton, cross, flowers, glowing, readable text, ground plane, pedestal, base plate",
+      "model": "01a2ce37-9113-780e-aa15-192339c495ef",
+      "parts": "01a2ce46-914e-7ef8-b262-04e1067e92b8",
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "13f3d173599ba94ac70c1602e7e2b123dcb30fb2cb6be94778d46d61001246f9",
+      "partsSha256": "7461cb89db22f0aff99ec0ad50d2b8268314172f9015c8075aa6526a57b8ffb2",
+      "notes": "Tripo's front is on +x: turned to +z."
+    },
+    {
+      "id": "column_gothic_a",
+      "what": "a Gothic pier with four engaged shafts",
+      "size": [
+        0.9,
+        5.6,
+        0.9
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "hall:castle",
+        "hall:church"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One tall Gothic pier from a ruined medieval castle hall, standing straight up, about six times as high as it is wide: a round core with four slender engaged shafts, a moulded octagonal base on a square plinth, a carved capital of stiff stylised leaves under a plain square abacus with a flat top. Built of coursed blocks of pale grey limestone gone black with age and soot, joints open and crumbling, edges chipped, one shaft cracked through, long dark stains of damp running down, white lime bloom near the foot. Photographic realism, real cut stone, symmetrical and straight.",
+      "not": "cartoon, stylised, toy, arch, wall, roof, broken in half, leaning, statue, vines, ground plane, glowing, bright, marble, greek temple",
+      "model": "01a2ce37-790a-7581-9b46-34433bc852ea",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "1169c8c7569ea8760b1da4c1e21a89ce86298c6a84ff32e5bd27f5b73ba56708",
+      "partsSha256": null,
+      "notes": "Tripo's front is on +x: turned to +z."
+    },
+    {
+      "id": "lamppost_gas_a",
+      "what": "a cast-iron gas street lamp of the 1890s",
+      "size": [
+        0.45,
+        3.4,
+        0.45
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "lamp"
+      ],
+      "realms": [
+        "hub",
+        "arkham",
+        "dunwich",
+        "innsmouth",
+        "providence",
+        "vermont",
+        "black_wood"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One cast-iron gas street lamp of the 1890s, standing straight up, about eight times as high as its lantern is wide: a slender fluted post on a stepped octagonal base with acanthus leaves, a short ladder bar across it below the head, and on top a four-sided tapering glass lantern with a small vented iron roof and a ball finial. Black paint flaking to brown rust, streaks of verdigris at the collar, the glass panes dim, dusty and slightly yellowed, one of them cracked. Unlit. Photographic realism, real cast iron.",
+      "not": "cartoon, stylised, toy, two lamps, modern LED, lit, glowing, light beams, ground plane, pavement, pedestal, chain, sign, text",
+      "model": "01a2ce37-71db-7c81-bd4a-219a68ed726a",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "812cade72573b382b47379294a9cbde19a6909e3b5dc715c98a221fe689e07bb",
+      "partsSha256": null,
+      "notes": "Tripo's front is on +x: turned to +z."
+    }
+  ]
+}

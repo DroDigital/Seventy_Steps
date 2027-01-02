@@ -295,9 +295,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (!opts.arena) watchAchievements(game, store);
   const views = createActorViews(scene, game, (id, move, def) => bossFx.points.limbs(id, move, def), { drop: (at, size, time) => his.drop(at, size, time), burst: (id, s, time) => his.burst(id, s, time) }); // (made below)
   await everyAsset(); // the arenas' models and (round 125) the flora library, read before the world is built about them; the investigator's lantern, and the four eyes of the HUD's dial
-  const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
+  const particles = createParticles(scene, (x, z, y) => game.world.ground(x, z, y)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
-  const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
+  const marks = createBloodPools(scene, (x, z, y) => game.world.ground(x, z, y)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
   const physics = createPhysicsHost(game); // 2026-12-28: the slain, what is cut from them and what is broken fall in one physics (docs/IMPACT.md)
   const breaks = createBreakView(scene, game, physics, particles, marks); // casks, crates, jars and fences come apart (its §5)
   const gobbets = createGobbets(scene, game, physics, marks);
@@ -518,12 +518,12 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         flight.apply(camera);
         editor?.apply(camera);
         hud.hide(cinema.active || extras.hidesHud || !!editor?.active, veil.bare);
-        const enclosed = !!world && roofedAt(camera.position.x, camera.position.z); // open ruins keep the sky (round 13)
-        const outward = !world || seesOut(camera.position.x, camera.position.z); // whether the open air is to be seen from here: it is there still, through a door gone in at (2026-12-30)
+        const enclosed = !!world && roofedAt(camera.position.x, camera.position.z, camera.position.y); // open ruins keep the sky (round 13)
+        const outward = !world || seesOut(camera.position.x, camera.position.z, camera.position.y); // whether the open air is to be seen from here: it is there still, through a door gone in at (2026-12-30)
         const under = indoors(time, enclosed); // how far the lens has come in from it
         const lantern = lanternGain(game, alpha); // (the eye widens where it has gone out: world/gloom.ts)
-        const gloom = enclosed ? gloomAt(camera.position.x, camera.position.z) : 0; // how dark the room under a roof is kept: the lantern is what is walked by (round 58)
-        const hall = world ? hallAt(camera.position.x, camera.position.z) : null; // a boss's hall may have a look of its own (data/hallLooks.ts)
+        const gloom = enclosed ? gloomAt(camera.position.x, camera.position.z, camera.position.y) : 0; // how dark the room under a roof is kept: the lantern is what is walked by (round 58)
+        const hall = world ? hallAt(camera.position.x, camera.position.z, camera.position.y) : null; // a boss's hall may have a look of its own (data/hallLooks.ts)
         const court = world && !enclosed ? courtHere(camera.position.x, camera.position.z) : null; // and an open horror's court (data/courtLooks.ts)
         vaultView(camera.position); // (a boss hall's raised roof, or the hill over it: render/vaults/)
         look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0, hall, court);

@@ -50,10 +50,10 @@ export function reachableRegions(): Set<string> {
 }
 
 /** Every fixed spot someone stands on: spawns, where the investigator rises, gate arrivals, tomes. */
-function spots(): { label: string; x: number; z: number }[] {
+function spots(): { label: string; x: number; y?: number; z: number }[] {
   const w = worldLayout();
   return [
-    ...w.spawns.map((s) => ({ label: s.id, x: s.at.x, z: s.at.z })),
+    ...w.spawns.map((s) => ({ label: s.id, x: s.at.x, y: s.at.y, z: s.at.z })),
     ...w.signs.map((s) => ({ label: `sign ${s.id}`, ...s.rest })),
     ...w.gates.map((g) => ({ label: `gate ${g.id}`, ...g.arrive })),
     ...w.tomes.map((t) => ({ label: `tome ${t.name}`, ...t.at })),
@@ -118,7 +118,7 @@ export function validateWorld(): string[] {
   const world = createWorldCollision();
   for (const s of spots()) {
     if (!regionAt(s.x, s.z)) errors.push(`${s.label} stands off the land`);
-    const pos = { x: s.x, y: world.ground(s.x, s.z), z: s.z };
+    const pos = { x: s.x, y: world.ground(s.x, s.z, s.y), z: s.z };
     resolveCapsule(world, pos, 0.45, 1.8);
     if (Math.hypot(pos.x - s.x, pos.z - s.z) > 0.01) errors.push(`${s.label} stands inside a wall or stone`);
   }

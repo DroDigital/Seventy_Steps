@@ -168,7 +168,7 @@ export function boltSystem(g: Game): void {
     }
     if (struck) continue;
     const wall = raycast(g.world, from, to);
-    const ground = g.world.ground(to.x, to.z);
+    const ground = g.world.ground(to.x, to.z, from.y); // (from the height it came from: a step that takes it under a floor meets that floor, not the one below)
     if (b.bounces && wall < 1 && glance(g, e, b, from, to, wall)) continue;
     if (b.bounces && wall >= 1 && to.y > ground && rim(g, e, b, to)) continue;
     if (wall < 1) land(g, e, { x: from.x + (to.x - from.x) * wall, y: from.y + (to.y - from.y) * wall, z: from.z + (to.z - from.z) * wall }, 'wall');

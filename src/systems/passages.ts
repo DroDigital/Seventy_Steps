@@ -9,11 +9,11 @@
  * is finished whether or not they stay; once open it stays open until the mind loses what shows it. Pure: no Three.js.
  */
 
-import { distXZ } from '../core/geom';
 import type { HiddenPieceDef } from '../data/arena';
 import { PASSAGE } from '../data/tuning';
 import type { Entity } from '../core/ecs';
 import type { Game } from './components';
+import { planGap } from '../world/storeys';
 
 export type PassageKind = 'door' | 'bridge' | 'sealed';
 
@@ -55,7 +55,7 @@ export function settle(g: Game, id: Entity): void {
 export function openAround(g: Game, at: { x: number; z: number }): void {
   for (const [id, l] of g.ecs.c.layer) {
     const piece = g.ecs.c.piece.get(id);
-    if (!piece?.def.seal || !l.shown || l.open >= 1 || distXZ(piece.def, at) > wakeOf(piece.def)) continue;
+    if (!piece?.def.seal || !l.shown || l.open >= 1 || planGap(g.world, g.ecs.c.transform.get(id)?.pos ?? piece.def, at) > wakeOf(piece.def)) continue;
     l.open = 1;
     settle(g, id);
   }
@@ -69,10 +69,10 @@ export function passageSystem(g: Game): void {
     const piece = g.ecs.c.piece.get(id);
     if (!piece?.def.seal || !l.shown || l.open >= 1) continue;
     const d = piece.def;
-    if (l.open === 0 && distXZ(d, me) > wakeOf(d)) continue; // asleep until approached
+    if (l.open === 0 && planGap(g.world, g.ecs.c.transform.get(id)?.pos ?? d, me) > wakeOf(d)) continue; // asleep until approached
     const was = l.open;
     l.open = Math.min(1, l.open + 1 / PASSAGE.frames[passageKind(d)]);
-    if (was === 0) g.events.emit('PassageOpening', { id, kind: passageKind(d), x: d.x, y: g.world.ground(d.x, d.z), z: d.z, seconds: secondsOf(d) });
+    if (was === 0) g.events.emit('PassageOpening', { id, kind: passageKind(d), x: d.x, y: g.world.ground(d.x, d.z, d.y), z: d.z, seconds: secondsOf(d) });
     settle(g, id);
   }
 }

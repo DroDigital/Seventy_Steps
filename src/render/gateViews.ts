@@ -84,7 +84,7 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
 
   const dust = (u: number, height: number, thick: number): void => { // dust and chips fall from the edge a leaf clears
     const base = group.localToWorld(new THREE.Vector3(u, 0, 0));
-    const floor = g.world.ground(base.x, base.z);
+    const floor = g.world.ground(base.x, base.z, base.y);
     for (let i = 0; i < 2; i++) {
       const at = group.localToWorld(new THREE.Vector3(u, 0.1 + Math.random() * height, (Math.random() - 0.5) * thick));
       fx.particles.spawn({ x: at.x, y: at.y, z: at.z, vx: (Math.random() - 0.5) * 0.5, vy: 0.05 + Math.random() * 0.3, vz: (Math.random() - 0.5) * 0.5, life: 0.9 + Math.random() * 0.8, size: 0.14 + Math.random() * 0.2, grow: 2.4, color: DUST, alpha: 0.5, drag: 1.4, floor });
@@ -97,7 +97,7 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
 
   const sound = (): void => {
     const look = DOOR_LOOKS[style.sound]!;
-    const at = { x: def.x, y: g.world.ground(def.x, def.z) + 1, z: def.z };
+    const at = { x: def.x, y: g.world.ground(def.x, def.z, def.y) + 1, z: def.z };
     const made = doorSound(look, seconds, false, Math.random);
     const gain = DOOR_GAIN[materialOf(look)];
     const key = `passage:${style.sound}`;

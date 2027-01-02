@@ -118,8 +118,8 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
   /** Things as a foe would leave them, thrown from a body three metres before the investigator, one after another. */
   const drop = (ids: readonly LootId[]): void => {
     const tr = g.ecs.c.transform.get(g.player.id)!;
-    const at = { x: tr.pos.x + Math.sin(tr.yaw) * 3, y: 0, z: tr.pos.z + Math.cos(tr.yaw) * 3 };
-    at.y = g.world.ground(at.x, at.z);
+    const at = { x: tr.pos.x + Math.sin(tr.yaw) * 3, y: tr.pos.y, z: tr.pos.z + Math.cos(tr.yaw) * 3 };
+    at.y = g.world.ground(at.x, at.z, at.y);
     ids.forEach((id, i) => leaveLoot(g, { id, n: id === 'rounds' ? 3 : 1, worth: isTreasure(id) ? 60 : 0 }, at, { delay: i * 7 }));
   };
   const execute = (line: string): string => {
@@ -156,7 +156,7 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
       const part = args[1] === 'room' ? 'room' : 'entrance';
       const at = dest[part];
       if (!demoAllows(g, at)) return 'That destination is outside the demo.';
-      const p = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+      const p = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
       resolveCapsule(g.world, p, 0.55, 1.8);
       if (!demoAllows(g, p)) return 'That destination is outside the demo.';
       // A fight's veil otherwise pulls a traveller back into the arena on the next step.
@@ -166,7 +166,7 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
         if (brain) Object.assign(brain, { state: 'idle', target: null, aware: 0, lost: 0 });
       }
       g.player.fogPass = null;
-      teleport(g, { x: p.x, z: p.z, yaw: at.yaw });
+      teleport(g, { ...p, yaw: at.yaw });
       return `Teleported to ${dest.name} ${part}.`;
     }
     if (cmd === 'spawn') {
@@ -180,12 +180,12 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
       const tr = g.ecs.c.transform.get(g.player.id)!;
       const radius = bodyOf(resolved).radius;
       const distance = Math.max(4, radius + 3);
-      const p = { x: tr.pos.x + Math.sin(tr.yaw) * distance, y: 0, z: tr.pos.z + Math.cos(tr.yaw) * distance };
-      p.y = g.world.ground(p.x, p.z);
+      const p = { x: tr.pos.x + Math.sin(tr.yaw) * distance, y: tr.pos.y, z: tr.pos.z + Math.cos(tr.yaw) * distance };
+      p.y = g.world.ground(p.x, p.z, p.y);
       resolveCapsule(g.world, p, radius, Math.min(bodyOf(resolved).height, 3));
       if (!demoAllows(g, p)) return 'Cannot spawn outside the demo.';
       if (Math.hypot(p.x - tr.pos.x, p.z - tr.pos.z) < radius + 1) return 'Not enough room to spawn that creature here.';
-      const e = spawnCreature(g, args[0], { x: p.x, z: p.z, yaw: yawOf(tr.pos.x - p.x, tr.pos.z - p.z) }, variant);
+      const e = spawnCreature(g, args[0], { ...p, yaw: yawOf(tr.pos.x - p.x, tr.pos.z - p.z) }, variant);
       if (e === undefined) return 'Could not spawn that creature.';
       const c = g.ecs.c.combatant.get(e)!;
       c.bounty = 0;

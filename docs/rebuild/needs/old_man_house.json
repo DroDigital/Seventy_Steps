@@ -1,0 +1,535 @@
+[
+ {
+  "id": "ship_stern_carved",
+  "what": "the ship's stern in the cave",
+  "words": "One complete stern of an East Indiaman merchant ship of about 1725, seen from behind, as if cut off a few metres forward, about one and a quarter times as wide as it is high: a black oak transom curving outward, a broad row of five tall windows with small square panes between carved upright timbers, above them a rail with carved work of leaves and shells worn soft like candle wax, a jutting quarter gallery with its own window at each side, below, the round tuck of the hull planks, a great rudder with iron straps. The upper part is grey and dry, the lower third black, wet, bearded with weed and mussels. Flat at the front where it is cut. Photographic realism, true weathered oak and iron, every plank, pane and strap readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several ships, whole ship, masts, sails, name on the stern, gold paint, lanterns lit, water, figurehead, pirate flag",
+  "size": [
+   10.5,
+   8.4,
+   3.5
+  ],
+  "count": 1,
+  "where": "tide_cave: the −x wall; the engine lights its five windows from the cabin",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "solo"
+ },
+ {
+  "id": "idol_stone_great",
+  "what": "the greatest of the painted stones",
+  "words": "One tall sea-worn granite boulder set on end, about twice as high as it is wide, painted by hand long ago so that it resembles an idol of some obscure Eastern temple: heavy lids and a broad closed mouth in lamp-black, bands of dull red lead and chalk white round it like folded garments, two big simple hands laid together low down; the paint cracked, flaked and painted over many times, bare grey stone and lichen showing between, moss at the foot. The stone itself is not carved. Photographic realism, true granite and thick old paint, every crack and layer readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, carved statue, Buddha, gold, writing, bright new paint, tiki, eyes open wide, totem pole",
+  "size": [
+   1.25,
+   2.6,
+   1.1
+  ],
+  "count": 1,
+  "where": "garden: alone by the wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:idols"
+ },
+ {
+  "id": "idol_stone_ringed",
+  "what": "painted stone with rings",
+  "words": "One upright sea-worn granite boulder, a little higher than it is wide, painted by hand long ago to resemble a squat idol: concentric rings of lamp-black and dull red lead round one large blank oval, chalk white dots along its shoulder, paint cracked, flaked and laid on again many times, grey stone and lichen between, earth stains at the foot. The stone itself is not carved. Photographic realism, true granite and thick old paint, every crack and layer readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, target, carved statue, writing, bright new paint, eye, gold",
+  "size": [
+   1.0,
+   1.35,
+   0.9
+  ],
+  "count": 7,
+  "where": "garden: the group of five, the file",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:idols"
+ },
+ {
+  "id": "idol_stone_lidded",
+  "what": "painted stone with lids and a mouth",
+  "words": "One narrow upright sea-worn granite boulder, about one and three quarter times as high as it is wide, leaning a little, painted by hand long ago to resemble a thin idol: two heavy half-closed lids and a small pursed mouth in lamp-black on a chalk white patch, dull red stripes below like a robe; the paint flaked and painted over many times, one side weathered bare. The stone itself is not carved. Photographic realism, true granite and thick old paint, every crack and layer readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, carved statue, writing, bright new paint, tiki, smile, gold",
+  "size": [
+   0.8,
+   1.4,
+   0.7
+  ],
+  "count": 8,
+  "where": "garden: the file, the pairs; one in the well yard with its face to the wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:idols"
+ },
+ {
+  "id": "idol_stone_low",
+  "what": "low painted stone like a crouching thing",
+  "words": "One low broad sea-worn granite boulder, wider than it is high, painted by hand long ago to resemble a crouching beast-idol: two folded forelegs and a row of blunt teeth in lamp-black, dull red lead over the back, chalk white claws; paint cracked, flaked and laid on again, rain streaks, moss in the hollows. The stone itself is not carved. Photographic realism, true granite and thick old paint, every crack and layer readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, carved lion, frog, writing, bright new paint, eyes open, gold",
+  "size": [
+   1.3,
+   0.85,
+   1.0
+  ],
+  "count": 7,
+  "where": "garden: between the others",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:idols"
+ },
+ {
+  "id": "table_trestle_bottles",
+  "what": "the table in the bare room",
+  "words": "One very long plain table, about nine times as long as it is high: a single ship's plank of pale scrubbed oak as thick as a hand on five rough trestles of old ship timber, ring stains of bottles in rows all along it, a burnt mark from a lamp, a groove worn at one place on the front edge as by a man's wrist through many years. Dry, clean, white at the edges. Photographic realism, true scrubbed oak, every trestle and plank edge readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tables, bottles, cloth, chairs, varnish, carved legs",
+  "size": [
+   8.0,
+   0.78,
+   0.95
+  ],
+  "count": 1,
+  "where": "bottles: against the +x wall, beyond the ring; not to be broken",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bottle_pendulum_onion",
+  "what": "squat bottle with a lead hung in it",
+  "words": "One squat onion-shaped wine bottle of about 1700, about as high as it is wide: thick dark olive-brown hand-blown glass, uneven, bubbled, with a short neck, a cork sealed with black wax, and inside it, seen through the glass, a small dull lead weight as big as a hazelnut hanging on a thread from the cork. Dust on the shoulders, wiped clean in one place by a thumb. Photographic realism, true old blown glass, the thread and lead readable inside.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bottles, label, wine inside, ship in the bottle, bright green, new glass",
+  "size": [
+   0.16,
+   0.19,
+   0.16
+  ],
+  "count": 14,
+  "where": "bottles: the table",
+  "breaks": false,
+  "moves": "the lead swings on its thread",
+  "weight": 3,
+  "by": "row:bottles"
+ },
+ {
+  "id": "bottle_pendulum_case",
+  "what": "square case bottle with a lead hung in it",
+  "words": "One square-shouldered case bottle of about 1750, about two and a half times as high as it is wide: thick smoky brown-grey glass, tapering to its foot, with a short collared neck, a cork sealed with black wax, and inside it a small pointed lead weight hanging on a long thread from the cork. Scratched, a chip at one corner, dust at the shoulder. Photographic realism, true old moulded glass, the thread and lead readable inside.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bottles, label, liquid, ship in the bottle, bright green, new glass",
+  "size": [
+   0.11,
+   0.28,
+   0.11
+  ],
+  "count": 14,
+  "where": "bottles: the table",
+  "breaks": false,
+  "moves": "the lead swings on its thread",
+  "weight": 3,
+  "by": "row:bottles"
+ },
+ {
+  "id": "bottle_pendulum_long",
+  "what": "tall bottle with a lead hung in it",
+  "words": "One tall thin-necked bottle of about 1780, about four times as high as it is wide: pale grey-blue sea-frosted glass, slightly crooked, a cork sealed with red-brown wax, and inside it a small round lead weight hanging on a long thread from the cork. Salt bloom on the outside, a fine crack from the lip. Photographic realism, true old blown glass, the thread and lead readable inside.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bottles, label, liquid, ship in the bottle, bright green, new glass",
+  "size": [
+   0.09,
+   0.36,
+   0.09
+  ],
+  "count": 12,
+  "where": "bottles: the table (two of them clean and new-corked)",
+  "breaks": false,
+  "moves": "the lead swings on its thread",
+  "weight": 3,
+  "by": "row:bottles"
+ },
+ {
+  "id": "chest_spanish_gold",
+  "what": "the chest of Spanish gold and silver",
+  "words": "One low iron-bound sea chest of about 1700 standing open, about one and a half times as wide as it is high: thick dark oak under a net of riveted iron straps, a domed lid thrown back with a great many-bolted lock on its inner side, full to the brim with old Spanish coins, gold and silver mixed, black with age but for one worn hollow near the front where they are bright, a leather bag half sunk among them. The front edge has a smooth groove from a sleeve. Photographic realism, true oak, iron and old coin, every strap and coin readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several chests, jewels, crown, pearls, goblet, shining light, pirate toy, map",
+  "size": [
+   1.25,
+   1.05,
+   0.75
+  ],
+  "count": 1,
+  "where": "cabin: on the deck under the windows",
+  "breaks": false,
+  "moves": "the lid, hinged at the back",
+  "weight": 3,
+  "by": "row:ship_gear"
+ },
+ {
+  "id": "motor_car_covered_1919",
+  "what": "the covered motor-car in Ship Street",
+  "words": "One shabby five-seat American touring motor-car of about 1919, about two and a third times as long as it is high: black painted steel body, upright flat radiator, two round unlit headlamps, black folding canvas hood raised and buttoned with side curtains, wooden-spoked wheels with narrow tyres, running boards, a spare wheel behind. Mud to the sills, rust at the wings, dead leaves on hood and seat, one tyre flat. Photographic realism, true dull enamel, canvas and wood, every spoke, lamp and hood bow readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cars, maker badge, number plate, person, chrome, sports car, new, bright colour",
+  "size": [
+   1.7,
+   2.0,
+   4.0
+  ],
+  "count": 1,
+  "where": "outside: Ship Street, behind the narrow oaken gate",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:cars"
+ },
+ {
+  "id": "gun_ship_carriage",
+  "what": "ship's gun on its truck carriage",
+  "words": "One iron ship's gun of about 1720 on its wooden carriage, about two and a half times as long as it is high: a black cast barrel with rings and a round knob at the back, on a stepped carriage of thick oak cheeks with four small solid wooden wheels, thick rope breeching through a ring, side tackles made fast, a wooden plug in the muzzle. Iron scaled with rust, oak grey, rope stiff with tar. Photographic realism, true cast iron, oak and tarred rope, every ring, wheel and rope turn readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several guns, field cannon with big wheels, smoke, cannonballs, coat of arms, new",
+  "size": [
+   1.0,
+   0.95,
+   2.4
+  ],
+  "count": 8,
+  "where": "hull: the gun-deck, four a side",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:ship_gear"
+ },
+ {
+  "id": "capstan_ship_oak",
+  "what": "the capstan",
+  "words": "One ship's capstan of about 1720, about as high as it is wide: a thick waisted oak barrel with upright ribs, a round drumhead on top with square holes for bars, two bars still in their holes, a ring of iron pawls at the foot, two turns of rotten thick cable round the waist. Oak black and polished on the drumhead, iron rusted. Photographic realism, true oak, iron and hemp, every rib, pawl and bar readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several capstans, modern winch, steering wheel, new rope",
+  "size": [
+   2.2,
+   1.3,
+   2.0
+  ],
+  "count": 1,
+  "where": "hull: gun-deck, forward",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:ship_gear"
+ },
+ {
+  "id": "hammock_slung_blanket",
+  "what": "a hammock, slung, its blanket squared",
+  "words": "One seaman's canvas hammock of the eighteenth century slung between two short iron hooks, about four times as long as it is high, seen from the side: heavy grey canvas hanging in a shallow curve, a fan of thin cords at each end gathered to an iron ring, a folded brown blanket squared at one end, a flat straw pillow. Dust thick on the upper side, canvas patched with sail thread. Photographic realism, true canvas and hemp cord, every cord and patch readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several hammocks, trees, person, garden hammock net, stripes, stand",
+  "size": [
+   2.6,
+   0.7,
+   0.6
+  ],
+  "count": 13,
+  "where": "upper: in two rows under the rafters",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "chest_sea_plain",
+  "what": "a seaman's chest",
+  "words": "One seaman's chest of about 1780, about twice as wide as it is high, its sides sloping inward to the top: dovetailed pine once painted dull blue-black, rope handles worked with fancy knots at both ends, a plain hinged lid standing open, a small till inside at one end, otherwise empty but for a folded neckerchief. Paint rubbed to wood at the corners, rope black with hands. Photographic realism, true pine and knotted rope, every dovetail and knot readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several chests, gold, treasure, name, initials, iron bands, padlock",
+  "size": [
+   1.0,
+   0.5,
+   0.48
+  ],
+  "count": 13,
+  "where": "upper: one under each hammock; two in the hull",
+  "breaks": true,
+  "moves": "the lid, hinged at the back",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cabinet_small_gods",
+  "what": "the cabinet of small gods, their faces to the wall",
+  "words": "One open cabinet of dark camphor wood from the East India trade, about 1780, about one and a third times as high as it is wide: four shelves crowded with some thirty small old temple figures of brown stone, blackened bronze, worn gilt wood and pale soapstone, sitting, standing, many-armed, squat, every one turned with its back to the front; dust round each foot, brass corners on the cabinet. Flat at the back. Photographic realism, true camphor wood, bronze and stone, every small figure readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cabinets, faces, glass doors, bright gold, jewels, labels, books",
+  "size": [
+   1.3,
+   1.75,
+   0.45
+  ],
+  "count": 1,
+  "where": "cabin: the −z wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:ship_gear"
+ },
+ {
+  "id": "table_chart_pistols",
+  "what": "the chart table with four pistols",
+  "words": "One captain's table of about 1760, about twice as wide as it is high: mahogany top with a raised edge on four turned legs lashed to iron rings, on it a large yellowed blank-looking sea chart curling at the sides, held down at its corners by four long flintlock pistols, brass dividers standing in it, a pewter mug. Water stains, candle grease, the wood dark and scarred. Photographic realism, true mahogany, brass, steel and old paper, every pistol and ring readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tables, readable map, words, compass rose, modern pistol, skull, candle flame",
+  "size": [
+   1.6,
+   0.85,
+   0.95
+  ],
+  "count": 1,
+  "where": "cabin: the middle",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "lamp_gimbal_brass",
+  "what": "brass cabin lamp in gimbals",
+  "words": "One ship's cabin oil lamp of about 1800 hung in a gimbal bracket on a wall plate, about one and a half times as high as it is wide: a round brass font held in two rings so that it stays level, a short clear glass chimney, a small smoke bell above it on an arm. Brass brown, rubbed bright at the key, soot on the bell. Photographic realism, true brass and glass, every ring and screw readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several lamps, flame, electric bulb, wall sconce candle, gold",
+  "size": [
+   0.3,
+   0.45,
+   0.3
+  ],
+  "count": 6,
+  "where": "cabin (3), sea_passage (2), hull (1)",
+  "breaks": false,
+  "moves": "swings level in its rings",
+  "weight": 2,
+  "by": "row:bottles"
+ },
+ {
+  "id": "bundle_sailcloth_sewn",
+  "what": "long bundle sewn in sailcloth",
+  "words": "One long bundle of old grey sailcloth sewn shut with big tarred stitches, about five times as long as it is high, lying flat, broader at one end, roped round in four places, a round shot sewn into the narrow end; the cloth wet and dark below, slashed in several long straight cuts with frayed edges, marked across with the dirty prints of boot heels. Photographic realism, true wet canvas and tarred thread, every stitch, cut and rope turn readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bundles, face, hand, foot, blood, mummy, carpet, sack of grain",
+  "size": [
+   0.65,
+   0.42,
+   1.95
+  ],
+  "count": 3,
+  "where": "tide_cave: high on the shingle",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rack_cutlasses_wet",
+  "what": "rack of thirteen cutlasses",
+  "words": "One ship's arms rack of about 1750 on a wall, about twice as wide as it is high: two notched oak rails holding thirteen broad curved cutlasses upright side by side, plain iron basket hilts, blades nicked along the edge but clean and bright, wet, drops running to the points. Oak black, iron hilts brown. Flat at the back. Photographic realism, true steel, iron and oak, every blade and hilt readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several racks, golden hilts, rapiers, katana, blood, skull, shield",
+  "size": [
+   1.7,
+   0.95,
+   0.22
+  ],
+  "count": 1,
+  "where": "hull: gun-deck, by the after bulkhead",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tree_gnarled_budding",
+  "what": "gnarled tree of the front yard, budding",
+  "words": "One very old gnarled ornamental tree, about as high as it is wide, bare but for small dark buds at the tips: a thick short trunk split in two and grown together again, limbs that wind out level and turn up in crooked elbows, dense knotted twigs, bark black-brown, ridged, with grey lichen, an iron band grown into one limb. Photographic realism, true rough bark, every limb, knot and bud readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several trees, leaves, flowers, blossom, face in the bark, bonsai pot, grass plane",
+  "size": [
+   6,
+   5.5,
+   6
+  ],
+  "count": 7,
+  "where": "garden (6), well_yard (1)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "hearth_ballast_crane",
+  "what": "hearth of ballast stones with crane and kettle",
+  "words": "One small low cottage hearth, New England coast, about 1690, flat against a wall, about one and a quarter times as wide as it is high: built of round grey and pink sea-ballast stones in clay, over the opening a black oak lintel that was once a ship's knee, inside an iron crane with a round-bellied kettle hanging from it, a small heap of grey ash and charred driftwood, a pewter mug on the lintel. Soot above, the stones greasy. Flat at the back. Photographic realism, true sea stones, oak and iron, every stone and the crane readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several fireplaces, flames, brick, marble, stockings, tidy modern mantel",
+  "size": [
+   2.4,
+   1.9,
+   0.9
+  ],
+  "count": 1,
+  "where": "kitchen: the −z wall; the fire is the engine's",
+  "breaks": false,
+  "moves": "the crane swings out",
+  "weight": 2,
+  "by": "row:hearths"
+ },
+ {
+  "id": "cage_parrot_empty",
+  "what": "the parrot's cage, tied shut",
+  "words": "One old domed parrot cage of iron wire about 1850, about one and a half times as high as it is wide: a round floor with a tin tray, a wooden perch chewed thin, a ring at the top, the small door tied shut with many turns of tarred twine; empty, a few grey feathers on the tray. Wire rusted, one side bent outward from within. Photographic realism, true rusted wire and tin, every bar and the twine readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cages, bird, parrot, gold, flowers, stand",
+  "size": [
+   0.45,
+   0.7,
+   0.45
+  ],
+  "count": 1,
+  "where": "kitchen: from the mast beam",
+  "breaks": false,
+  "moves": "swings on its ring",
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bell_ship_nameless",
+  "what": "ship's bell, its name filed off",
+  "words": "One ship's bell of about 1725 in a small oak belfry bracket, about as high as it is wide: dark bronze, flared lip, a broad band where letters have been filed away leaving bright and dull scratches, a short knotted bell rope hanging from the clapper. Bronze brown and green, lip dented. Photographic realism, true cast bronze and rope, every moulding and knot readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bells, inscription, church bell tower, christmas, shiny gold",
+  "size": [
+   0.45,
+   0.55,
+   0.35
+  ],
+  "count": 1,
+  "where": "stair: on the newel",
+  "breaks": false,
+  "moves": "the bell and its rope",
+  "weight": 1,
+  "by": "row:bottles"
+ },
+ {
+  "id": "telescope_brass_tripod",
+  "count": 1,
+  "where": "upper: the gable (see waite_house)"
+ },
+ {
+  "id": "settle_a",
+  "count": 2,
+  "where": "kitchen, front_hall"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 1,
+  "where": "kitchen"
+ },
+ {
+  "id": "chair_windsor_a",
+  "count": 4,
+  "where": "kitchen, bottles (his), cabin (two, one thrown over)"
+ },
+ {
+  "id": "well_stone_a",
+  "count": 1,
+  "where": "well_yard"
+ },
+ {
+  "id": "anchor_a",
+  "count": 2,
+  "where": "well_yard, tide_cave"
+ },
+ {
+  "id": "net_rack_a",
+  "count": 1,
+  "where": "well_yard"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 14,
+  "where": "hull: hold; pantry; well_yard"
+ },
+ {
+  "id": "cask_rack_a",
+  "count": 4,
+  "where": "hull: hold"
+ },
+ {
+  "id": "crate_stack_a",
+  "count": 4,
+  "where": "hull: the tea chests"
+ },
+ {
+  "id": "keg_a",
+  "count": 8,
+  "where": "hull, pantry"
+ },
+ {
+  "id": "rope_coil_a",
+  "count": 5,
+  "where": "hull, well_yard"
+ },
+ {
+  "id": "chains_a",
+  "count": 2,
+  "where": "lazaret"
+ },
+ {
+  "id": "sacks_a",
+  "count": 4,
+  "where": "pantry"
+ },
+ {
+  "id": "jar_stoneware_a",
+  "count": 5,
+  "where": "pantry"
+ },
+ {
+  "id": "lantern_hanging_a",
+  "count": 3,
+  "where": "pantry, hull"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 1,
+  "where": "bottles: behind the bottles; front_hall window"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 1,
+  "where": "lazaret"
+ },
+ {
+  "id": "skiff_a",
+  "count": 1,
+  "where": "tide_cave: upturned"
+ },
+ {
+  "id": "lobster_pots_a",
+  "count": 2,
+  "where": "well_yard, tide_cave"
+ },
+ {
+  "id": "cutlass_a",
+  "count": 2,
+  "where": "lazaret, hull"
+ },
+ {
+  "id": "gold_coins_a",
+  "count": 3,
+  "where": "cabin: spilt on the deck"
+ },
+ {
+  "id": "lamppost_gas_a",
+  "count": 1,
+  "where": "outside: Ship Street"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 3,
+  "where": "upper: behind the chimney; tide_cave: under the boat; well_yard"
+ },
+ {
+  "id": "vial_silver_a",
+  "count": 1,
+  "where": "bottles: the table's near end"
+ }
+]

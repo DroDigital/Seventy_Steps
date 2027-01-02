@@ -364,7 +364,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     }
     // 2026-12-23: down into the snow, to the bottom of the prints his boots press in it (snowPrints.ts); eased, off a floor and on
     const rides = aboard || (id === g.player.id && !!g.player.mount.active); // (they alone are out of it: whoever is on foot stands in it still)
-    const sink = f.rig === 'humanoid' && !rides && Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z)) < 0.05 ? sinkOf(g, tr.pos.x, tr.pos.z, speed) : 0;
+    const sink = f.rig === 'humanoid' && !rides && Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y)) < 0.05 ? sinkOf(g, tr.pos.x, tr.pos.z, speed, tr.pos.y) : 0;
     v.sunk += (sink - v.sunk) * Math.min(1, dt * SNOW.boots.ease);
     f.root.position.y -= v.sunk;
     if (id === g.player.id && f.character === 'player') { // his weight as he goes: a start, a stop and a turn lean him, the shoulders follow the feet, no stride is the last one again (2026-11-28, gaitLife.ts)
@@ -405,7 +405,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
         wounds.mark(id, f, s, time);
         his?.burst(id, s, time);
       }
-      const ground = groundAbout(g, f.root, id === g.player.id && g.player.gatePass ? (x, z) => groundWalked(g, x, z) : undefined);
+      const ground = groundAbout(g, f.root, id === g.player.id && g.player.gatePass ? (x, z, y) => groundWalked(g, x, z, y) : undefined);
       answerStruck((v.struck ??= newAnswer()), f, held ? [] : felt, held ? [] : landed, { dt, time, halted: !!a && a.hitstop > 0, still, move, def, guard, kneel: v.kneel, seated: cushion !== undefined, speed, phase: v.stride, footing, weapon: pilot.weapon, ground, snow: v.sunk }); // (what a hold does to him goes through him by his struggle: playerHeld.ts)
       wounds.update(id, f, time, his?.drop);
     }

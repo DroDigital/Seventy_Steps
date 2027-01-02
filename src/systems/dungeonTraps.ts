@@ -13,6 +13,7 @@ import { SIM, TRAP } from '../data/tuning';
 import { raycast, type Collider } from '../world/colliders';
 import { trapPlan, type TrapLayout, type TrapPiece } from '../world/trapPlan';
 import { worldLayout } from '../world/placements';
+import { onBed } from '../world/plateBeds';
 import { dungeonRoomAt } from '../world/terrain';
 import { load } from './afflictions';
 import { shove } from './combat';
@@ -50,7 +51,7 @@ export function trapRun(g: Game): TrapRun | null {
 
 const onTile = (q: V3, c: V3, half: number, body: number): boolean => Math.abs(q.x - c.x) < half + body * 0.5 && Math.abs(q.z - c.z) < half + body * 0.5;
 const steppedOn = (g: Game, at: V3, inside: (p: V3, radius: number) => boolean): boolean => bodiesIn(g, at, inside, 1).length > 0;
-const onPlate = (p: TrapPiece) => (q: V3, body: number): boolean => Math.hypot(q.x - p.at.x, q.z - p.at.z) <= TRAP.plate + Math.max(0, body - 0.4) * 0.5;
+const onPlate = (p: TrapPiece) => (q: V3, body: number): boolean => onBed(p.bed!, q.x - p.at.x, q.z - p.at.z, body);
 
 /** What its stroke carries: as the mechanism does, or by what this one throws. */
 const carriedBy = ({ kind, look }: TrapPiece): Carried | undefined => TRAP_MATTERS[kind]?.[look] ?? TRAP_AFFLICTIONS[kind];
@@ -139,7 +140,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
     if (p.kind === 'watcher' && l.mark) {
       const m = l.mark;
       trapStrike(g, m, (q, body) => Math.hypot(q.x - m.x, q.z - m.z) < TRAP.watcher.burst + body * 0.5, TRAP.watcher.damage, { carries: carriedBy(p) });
-      g.events.emit('WardLanded', { at: m, radius: TRAP.watcher.burst, look: p.look });
+      g.events.emit('WardLanded', { at: m, radius: TRAP.watcher.burst, look: p.look, plain: true });
       sprung(g, l, m);
     }
   }
@@ -199,7 +200,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
       for (const id of hit) shove(g, id, b, 2);
       if (Math.hypot(b.x - p.to!.x, b.z - p.to!.z) < 0.05) {
         sprung(g, l, b);
-        g.events.emit('WardLanded', { at: { ...b, y: p.at.y }, radius: 1.6, look: p.look });
+        g.events.emit('WardLanded', { at: { ...b, y: p.at.y }, radius: 1.6, look: p.look, plain: true });
         l.left = 0;
       }
       break;
@@ -209,7 +210,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
       const row = Number.isInteger(k) ? p.rows![k] : undefined;
       for (const at of row ?? []) {
         trapStrike(g, at, (q, body) => Math.hypot(q.x - at.x, q.z - at.z) < TRAP.tide.burst + body * 0.5, TRAP.tide.damage, { carries: carriedBy(p) });
-        g.events.emit('WardLanded', { at, radius: TRAP.tide.burst, look: p.look, hush: at !== row![0] }); // (every point of the row is seen; the row is heard once)
+        g.events.emit('WardLanded', { at, radius: TRAP.tide.burst, look: p.look, hush: at !== row![0], plain: true }); // (the row is heard once; what is seen of it is render/traps/tides.ts)
       }
       break;
     }
@@ -226,7 +227,7 @@ export function dungeonTrapSystem(g: Game): void {
   const ow = g.overworld;
   const me = g.ecs.c.transform.get(g.player.id)?.pos;
   if (!ow || !me || g.cutscene || (g.ecs.c.health.get(g.player.id)?.hp ?? 0) <= 0) return;
-  const here = dungeonRoomAt(me.x, me.z);
+  const here = dungeonRoomAt(me.x, me.z, me.y);
   let run = runs.get(g) ?? null;
   if (here && run?.plan.dungeon !== here.layout.def.id) {
     if (run) clearTrapColliders(g, run.live);

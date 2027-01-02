@@ -13,7 +13,7 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ, yawOf, type XZ } from '../core/geom';
+import { yawOf, type V3, type XZ } from '../core/geom';
 import type { BrainDef } from '../data/archetypes';
 import { AI, BOSS, RANK, SEA_BOSSES, SIM } from '../data/tuning';
 import { ATTACKS } from '../data/attacks';
@@ -28,6 +28,7 @@ import { chooseAttack, remember, type Situation } from './attackChoice';
 import { afarFits, chooseOwn, isAfar, keepsOff } from './foeChoice';
 import { mayReach, reaches, takesHold, withoutGrabs } from './grabTurns';
 import { hasLineOfSight } from '../world/colliders';
+import { apartInHeight, wayGap } from '../world/storeys';
 import { isPilot, standingPilots } from './seats';
 
 export { chooseAttack } from './attackChoice';
@@ -81,7 +82,7 @@ function tokensFor(g: Game, who: Entity): void {
     if (!pp || br.state !== 'engage' || br.target !== who || c.fight.has(id)) continue;
     all.push(br);
     if (!p.mobile || p.range[1] > AI.wait || isAbsent(g, id)) continue;
-    hunters.push({ br, key: distXZ(c.transform.get(id)!.pos, pp) - (held ? 1.5 : 0), servant: c.minion.has(id) });
+    hunters.push({ br, key: wayGap(g.world, c.transform.get(id)!.pos, pp) - (held ? 1.5 : 0), servant: c.minion.has(id) });
   }
   for (const br of all) br.company = all.length;
   hunters.sort((a, b) => a.key - b.key);
@@ -96,7 +97,7 @@ function tokensFor(g: Game, who: Entity): void {
 }
 
 /** Hunters keep a little room between them: a push away from any too near. */
-export function keepApart(g: Game, id: Entity, pos: XZ, m: Mover, speed: number): void {
+export function keepApart(g: Game, id: Entity, pos: V3, m: Mover, speed: number): void {
   const c = g.ecs.c;
   const r = c.body.get(id)?.radius ?? 0.5;
   let [px, pz] = [0, 0];
@@ -104,6 +105,7 @@ export function keepApart(g: Game, id: Entity, pos: XZ, m: Mover, speed: number)
     if (o === id || isAbsent(g, o)) continue;
     const q = c.transform.get(o)!.pos;
     const [dx, dz] = [pos.x - q.x, pos.z - q.z];
+    if (apartInHeight(g.world, pos, q)) continue;
     const want = r + (c.body.get(o)?.radius ?? 0.5) + AI.space;
     const d = Math.hypot(dx, dz);
     if (d >= want || d < 1e-4) continue;
@@ -201,7 +203,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   const tr = c.transform.get(id)!;
   const pos = tr.pos;
   const tp = c.transform.get(target)!.pos;
-  const d = distXZ(pos, tp);
+  const d = wayGap(g.world, pos, tp); // (one on another floor is as far off as the height between, however near in the plan)
   const h = c.health.get(id)!;
   const fleeing = h.hp < h.max * p.flee;
   if (evade(g, id, br)) return;

@@ -23,14 +23,14 @@ const BESIDE = 3.2; // metres from the edge of burning oil within which it is fe
 export function coldOn(g: Game, id: Entity): number {
   const p = g.ecs.c.transform.get(id)?.pos;
   if (!p || !g.overworld) return 0;
-  const inside = dungeonRoomAt(p.x, p.z);
+  const inside = dungeonRoomAt(p.x, p.z, p.y);
   if (inside) {
     const key = `${inside.layout.def.id}/${inside.room.def.id}`;
     if (key in COLD.rooms) return inside.room.def.boss?.every((b) => g.overworld!.slain.has(`boss:${b}`)) ? 0 : COLD.rooms[key]!;
   }
   const region = g.overworld.region;
   let cold = COLD.realms[region ?? ''] ?? (groundAt(g, p.x, p.y, p.z) === 'snow' ? COLD.snow : 0);
-  if (cold <= 0 || roofedAt(p.x, p.z)) return 0;
+  if (cold <= 0 || roofedAt(p.x, p.z, p.y)) return 0;
   const w = g.overworld.weather;
   const driven = skinOf(region).precip === 'snow' ? COLD.driven[w.kind] : undefined;
   if (driven) cold *= 1 + (driven - 1) * w.amount;

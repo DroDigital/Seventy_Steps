@@ -67,9 +67,11 @@ function thinksBetter(g: Game, input: InputFrame, toward: number): boolean {
 /** Whether nothing stands in the straight way from `from` to `to`. */
 function wayOpen(g: Game, from: XZ, to: XZ): boolean {
   const n = Math.ceil(distXZ(from, to) / LOOK);
+  let y = from.y; // (from the ground they stand on, step by step)
   for (let i = 1; i <= n; i++) {
     const [x, z] = [from.x + ((to.x - from.x) * i) / n, from.z + ((to.z - from.z) * i) / n];
-    const p = { x, y: g.world.ground(x, z), z };
+    y = g.world.ground(x, z, y);
+    const p = { x, y, z };
     resolveCapsule(g.world, p, PLAYER.radius, PLAYER.height);
     if (Math.hypot(p.x - x, p.z - z) > 0.02) return false;
   }

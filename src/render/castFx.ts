@@ -79,7 +79,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
   /** Where a beam ends: it breaks there. */
   function beamEnds(id: Entity, from: V3, to: V3, loud: number, time: number): void {
     const len = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) || 1;
-    const low = to.y - surfaceAt(g, to.x, to.z).y < 1;
+    const low = to.y - surfaceAt(g, to.x, to.z, to.y).y < 1;
     forms.splash(to, { x: (to.x - from.x) / len, y: (to.y - from.y) / len, z: (to.z - from.z) / len }, CAST.beam.size, beamStuff(id), low ? 'ground' : 'wall', loud, time);
   }
 
@@ -113,7 +113,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
   g.events.on('Quaked', ({ at, by, lane }) => {
     if (!own(by) || lane || !near(at)) return;
     const r = (c.body.get(by)?.radius ?? 1) + 0.8;
-    forms.ring(at.x, at.z, r * 0.4, r * 1.7, points.height(by) ?? 3, 1, stuffFor(by), now());
+    forms.ring(at.x, at.z, r * 0.4, r * 1.7, points.height(by) ?? 3, 1, stuffFor(by), now(), at.y);
   });
   g.events.on('Teleported', ({ entity, from, to }) => { // the place it leaves closes on where it stood, and it is there, elsewhere, all at once
     if (!own(entity)) return;
@@ -121,7 +121,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
     const span = spanOf(points.height(entity) ?? 2);
     const r = (c.body.get(entity)?.radius ?? 0.6) + 0.4;
     const tone = stuff.tones[0];
-    const foot = (p: V3): V3 => ({ x: p.x, y: surfaceAt(g, p.x, p.z).y + 0.02, z: p.z });
+    const foot = (p: V3): V3 => ({ x: p.x, y: surfaceAt(g, p.x, p.z, p.y).y + 0.02, z: p.z });
     if (near(from)) {
       forms.stand(tone, { at: foot(from), from: r * 1.7, to: (r * 0.25) / tone.spec.wall.out, up: span * 0.85, life: 0.42 / tone.spec.wall.life, lean: -0.1, fingers: 0.8 });
       forms.lie(stuff.tones[stuff.tones.length - 1], { at: foot(from), from: r * 3.2, to: r * 0.4, up: r, life: 0.5, even: true });
@@ -144,7 +144,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
     const { look } = stuffFor(by);
     const dark = matterTone('shadow', look.mind);
     const span = spanOf(points.height(by) ?? 2);
-    const at = { x: p.x, y: surfaceAt(g, p.x, p.z).y + 0.02, z: p.z };
+    const at = { x: p.x, y: surfaceAt(g, p.x, p.z, p.y).y + 0.02, z: p.z };
     for (let i = 0; i < 3; i++) forms.stand(dark, { at, from: span * (0.2 + 0.25 * i), to: span * (1 + 1.1 * i), up: span * (0.9 - 0.18 * i), life: 1.1 + 0.35 * i, after: 0.1 * i });
     forms.lie(dark, { at, from: span * 0.4, to: span * 4.2, up: span * 1.6, life: 1.7 });
     for (let i = 0; i < 26; i++) {
@@ -158,7 +158,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
     if (!to || !own(by) || petrifies(g, by)) return; // (a petrifying one breaks on them as stone: render/stoneGaze.ts)
     const { look } = stuffFor(by);
     const seen = matterTone('gaze', look.mind);
-    const at = { x: to.x, y: surfaceAt(g, to.x, to.z).y + 0.05, z: to.z };
+    const at = { x: to.x, y: surfaceAt(g, to.x, to.z, to.y).y + 0.05, z: to.z };
     forms.stand(seen, { at, from: 1.5, to: 0.75, up: 1.7, life: 0.75, lean: -0.1 });
     forms.lie(seen, { at, from: 0.6, to: 2.2, up: 1.6, life: 0.9 });
     flashLight(to, look.mind, 0.9, 5, 0.25);
@@ -197,7 +197,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
   function seethes(owner: Entity, at: V3, radius: number, k: number, kind: MarkLook | undefined, thin: number): void {
     const S = CAST.seethe;
     const { tones } = markStuff(owner, kind);
-    const { y, wet } = surfaceAt(g, at.x, at.z);
+    const { y, wet } = surfaceAt(g, at.x, at.z, at.y);
     const place = wet ? waterTone(attackLook(g, owner)) : groundTone(g, at.x, y, at.z).tone;
     for (let n = (S.least + (S.most - S.least) * k * k) * Math.min(1.5, 0.5 + radius * 0.3) * thin; n > Math.random(); n--) {
       const tone: MatterTone = Math.random() < 0.45 ? place : tones[Math.floor(Math.random() * tones.length)];
@@ -237,7 +237,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
     if (pl && frame >= pl.window[0] - 20 && frame < pl.window[1]) { // the ground and the air drawn in to it
       const P = CAST.pull;
       const p = blowOrigin(g, id, pl.heart);
-      const { y, wet } = surfaceAt(g, p.x, p.z);
+      const { y, wet } = surfaceAt(g, p.x, p.z, p.y);
       const place = wet ? waterTone(stuff.look) : groundTone(g, p.x, y, p.z).tone;
       if (due(id, P.every, time)) {
         const from = pl.range * rand(0.75, 1);
@@ -282,7 +282,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
         const p = c.transform.get(e)?.pos;
         const V = CAST.wave;
         if (!p || w.lane || !own(w.owner) || !due(e, V.every, time)) continue;
-        const { y, wet } = surfaceAt(g, p.x, p.z);
+        const { y, wet } = surfaceAt(g, p.x, p.z, p.y);
         const stuff = stuffFor(w.owner);
         const r = w.r + w.speed * alpha;
         const to = Math.min(w.reach, r + w.speed * 60 * V.ahead);

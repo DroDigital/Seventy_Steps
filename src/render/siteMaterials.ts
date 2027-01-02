@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import type { KitTexture } from '../data/kits';
 import { DUNGEON_LIGHT } from '../data/tuning';
+import { floorOrigin } from '../world/plateBeds';
 import type { FloorArt } from './floorInlay';
 import { PATTERN_SHIFT, type TextureKind } from './textures';
 import { createSheetMaterial } from './waterSheet';
@@ -27,7 +28,7 @@ const TRODDEN_COAT = 0.42;
 /** The seed every site material draws its texture with: where its joints fall (render/floorInlay.ts). */
 export const SITE_SEED = 8;
 /** Where a dungeon's UVs start (render/siteMeshes.ts): its origin on the texture's grid, so the bricks keep their places. */
-export const siteOrigin = (o: { x: number; z: number }): { x: number; z: number } => ({ x: Math.round(o.x / 2) * 2, z: Math.round(o.z / 2) * 2 });
+export const siteOrigin = floorOrigin;
 const materials = new Map<string, THREE.ShaderMaterial>();
 export const material = (group: Group): THREE.ShaderMaterial => {
   let m = materials.get(group);

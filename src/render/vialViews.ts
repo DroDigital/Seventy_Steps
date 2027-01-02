@@ -68,8 +68,8 @@ export function createVialViews(scene: THREE.Scene, g: Game, o: { particles: Par
       // From the body where it lies apart; from all about where it fell on the very spot.
       const r = far > 1.5 ? 0.9 * Math.sqrt(Math.random()) : 1.6 + 1.3 * Math.random();
       const [x, z] = [(far > 1.5 ? from.x : v.at.x) + Math.cos(a) * r, (far > 1.5 ? from.z : v.at.z) + Math.sin(a) * r];
-      o.particles.spawn({ x, y: g.world.ground(x, z) + 0.05 + 0.12 * Math.random(), z, vx: (v.at.x - x) / life, vz: (v.at.z - z) / life, life, size: 0.085, grow: 0.5, color: silver, alpha: 0.95, glow: true, shape: 'streak', stretch: 0.3, hold: 0.7 });
-      if (Math.random() < 0.35) o.particles.spawn({ x, y: g.world.ground(x, z) + 0.08, z, vx: (v.at.x - x) / life, vz: (v.at.z - z) / life, life, size: 0.2, grow: 0.4, color: silver, alpha: 0.35, glow: true, hold: 0.6 }); // (a soft light goes along with them)
+      o.particles.spawn({ x, y: g.world.ground(x, z, v.at.y) + 0.05 + 0.12 * Math.random(), z, vx: (v.at.x - x) / life, vz: (v.at.z - z) / life, life, size: 0.085, grow: 0.5, color: silver, alpha: 0.95, glow: true, shape: 'streak', stretch: 0.3, hold: 0.7 });
+      if (Math.random() < 0.35) o.particles.spawn({ x, y: g.world.ground(x, z, v.at.y) + 0.08, z, vx: (v.at.x - x) / life, vz: (v.at.z - z) / life, life, size: 0.2, grow: 0.4, color: silver, alpha: 0.35, glow: true, hold: 0.6 }); // (a soft light goes along with them)
     }
   }
 

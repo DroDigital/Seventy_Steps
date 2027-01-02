@@ -1,0 +1,1728 @@
+{
+ "id": "simon_orne",
+ "chambers": [
+  {
+   "id": "kleinstrasse",
+   "kind": "court",
+   "at": [
+    0.2,
+    0.0,
+    -16.0
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -3.2,
+      0.0
+     ],
+     [
+      3.2,
+      0.0
+     ],
+     [
+      3.6,
+      -12.0
+     ],
+     [
+      6.4,
+      -19.0
+     ],
+     [
+      6.6,
+      -28.0
+     ],
+     [
+      -6.0,
+      -28.0
+     ],
+     [
+      -5.4,
+      -18.0
+     ],
+     [
+      -3.6,
+      -11.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -3.2,
+     0.0
+    ],
+    [
+     3.2,
+     0.0
+    ],
+    [
+     3.6,
+     -12.0
+    ],
+    [
+     6.4,
+     -19.0
+    ],
+    [
+     6.6,
+     -28.0
+    ],
+    [
+     -6.0,
+     -28.0
+    ],
+    [
+     -5.4,
+     -18.0
+    ],
+    [
+     -3.6,
+     -11.0
+    ]
+   ],
+   "y": 0,
+   "high": 13,
+   "roof": [
+    "sky",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "1 `ghoul`, under the lamp bracket, at a gutter grate"
+   ]
+  },
+  {
+   "id": "house",
+   "kind": "hall",
+   "at": [
+    0.0,
+    0.0,
+    -36.2
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    14,
+    14
+   ],
+   "poly": [
+    [
+     -7.0,
+     -29.2
+    ],
+    [
+     7.0,
+     -29.2
+    ],
+    [
+     7.0,
+     -43.2
+    ],
+    [
+     -7.0,
+     -43.2
+    ]
+   ],
+   "y": 0,
+   "high": 3.3,
+   "roof": [
+    "cellar vaults on one square pillar",
+    1.1
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": []
+  },
+  {
+   "id": "spindle",
+   "kind": "stair",
+   "at": [
+    10.6,
+    -5.2,
+    -36.0
+   ],
+   "turn": 0,
+   "shape": [
+    "round",
+    2.4
+   ],
+   "poly": [
+    [
+     13.0,
+     -36.0
+    ],
+    [
+     12.954,
+     -36.468
+    ],
+    [
+     12.817,
+     -36.918
+    ],
+    [
+     12.596,
+     -37.333
+    ],
+    [
+     12.297,
+     -37.697
+    ],
+    [
+     11.933,
+     -37.996
+    ],
+    [
+     11.518,
+     -38.217
+    ],
+    [
+     11.068,
+     -38.354
+    ],
+    [
+     10.6,
+     -38.4
+    ],
+    [
+     10.132,
+     -38.354
+    ],
+    [
+     9.682,
+     -38.217
+    ],
+    [
+     9.267,
+     -37.996
+    ],
+    [
+     8.903,
+     -37.697
+    ],
+    [
+     8.604,
+     -37.333
+    ],
+    [
+     8.383,
+     -36.918
+    ],
+    [
+     8.246,
+     -36.468
+    ],
+    [
+     8.2,
+     -36.0
+    ],
+    [
+     8.246,
+     -35.532
+    ],
+    [
+     8.383,
+     -35.082
+    ],
+    [
+     8.604,
+     -34.667
+    ],
+    [
+     8.903,
+     -34.303
+    ],
+    [
+     9.267,
+     -34.004
+    ],
+    [
+     9.682,
+     -33.783
+    ],
+    [
+     10.132,
+     -33.646
+    ],
+    [
+     10.6,
+     -33.6
+    ],
+    [
+     11.068,
+     -33.646
+    ],
+    [
+     11.518,
+     -33.783
+    ],
+    [
+     11.933,
+     -34.004
+    ],
+    [
+     12.297,
+     -34.303
+    ],
+    [
+     12.596,
+     -34.667
+    ],
+    [
+     12.817,
+     -35.082
+    ],
+    [
+     12.954,
+     -35.532
+    ]
+   ],
+   "y": -5.2,
+   "high": 19.6,
+   "roof": [
+    "star vault",
+    1
+   ],
+   "decks": [
+    {
+     "k": "spiral",
+     "r0": 0.35,
+     "r1": 2.3,
+     "y0": -5.2,
+     "y1": 0,
+     "sweep": 720,
+     "at": [
+      10.6,
+      -36
+     ],
+     "from": 270
+    },
+    {
+     "k": "spiral",
+     "r0": 0.35,
+     "r1": 2.3,
+     "y0": 0,
+     "y1": 5.4,
+     "sweep": 720,
+     "at": [
+      10.6,
+      -36
+     ],
+     "from": 270
+    },
+    {
+     "k": "spiral",
+     "r0": 0.35,
+     "r1": 2.3,
+     "y0": 5.4,
+     "y1": 10.8,
+     "sweep": 720,
+     "at": [
+      10.6,
+      -36
+     ],
+     "from": 270
+    }
+   ],
+   "pits": [],
+   "note": "",
+   "say": []
+  },
+  {
+   "id": "writing_room",
+   "kind": "hall",
+   "at": [
+    0.0,
+    5.4,
+    -36.2
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    14,
+    14
+   ],
+   "poly": [
+    [
+     -7.0,
+     -29.2
+    ],
+    [
+     7.0,
+     -29.2
+    ],
+    [
+     7.0,
+     -43.2
+    ],
+    [
+     -7.0,
+     -43.2
+    ]
+   ],
+   "y": 5.4,
+   "high": 3.4,
+   "roof": [
+    "painted joists",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": []
+  },
+  {
+   "id": "attic",
+   "kind": "hall",
+   "at": [
+    0.0,
+    10.8,
+    -36.2
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    14,
+    14
+   ],
+   "poly": [
+    [
+     -7.0,
+     -29.2
+    ],
+    [
+     7.0,
+     -29.2
+    ],
+    [
+     7.0,
+     -43.2
+    ],
+    [
+     -7.0,
+     -43.2
+    ]
+   ],
+   "y": 10.8,
+   "high": 1.3,
+   "roof": [
+    "rafters to the ridge, two rows of dormers",
+    6.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "1 `being_from_beyond`, that only a failing mind sees"
+   ]
+  },
+  {
+   "id": "gothic_cellar",
+   "kind": "hall",
+   "at": [
+    0.0,
+    -5.2,
+    -36.2
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    13,
+    13
+   ],
+   "poly": [
+    [
+     -6.5,
+     -29.7
+    ],
+    [
+     6.5,
+     -29.7
+    ],
+    [
+     6.5,
+     -42.7
+    ],
+    [
+     -6.5,
+     -42.7
+    ]
+   ],
+   "y": -5.2,
+   "high": 2.4,
+   "roof": [
+    "pointed barrel vaults",
+    1.3
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "1 `ghoul`, asleep in a packing-case"
+   ]
+  },
+  {
+   "id": "romanesque",
+   "kind": "hall",
+   "at": [
+    0.0,
+    -10.8,
+    -36.2
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    13,
+    13
+   ],
+   "poly": [
+    [
+     -6.5,
+     -29.7
+    ],
+    [
+     6.5,
+     -29.7
+    ],
+    [
+     6.5,
+     -42.7
+    ],
+    [
+     -6.5,
+     -42.7
+    ]
+   ],
+   "y": -10.8,
+   "high": 2.8,
+   "roof": [
+    "groined in four bays on one round pillar",
+    1.3
+   ],
+   "decks": [
+    {
+     "k": "ladder",
+     "y0": -10.8,
+     "y1": -6.7,
+     "look": "wood",
+     "at": [
+      -3.6,
+      -40.6
+     ]
+    }
+   ],
+   "pits": [],
+   "note": "",
+   "say": []
+  },
+  {
+   "id": "old_stair",
+   "kind": "stair",
+   "at": [
+    10.4,
+    -10.8,
+    -14.9
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      9.2,
+      -22.8
+     ],
+     [
+      11.6,
+      -22.8
+     ],
+     [
+      11.6,
+      -7.0
+     ],
+     [
+      9.2,
+      -7.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     9.2,
+     -22.8
+    ],
+    [
+     11.6,
+     -22.8
+    ],
+    [
+     11.6,
+     -7.0
+    ],
+    [
+     9.2,
+     -7.0
+    ]
+   ],
+   "y": -10.8,
+   "high": 13.4,
+   "roof": [
+    "sloping slabs",
+    0
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "y0": -10.8,
+     "y1": 0,
+     "wide": 2.2,
+     "ramp": false,
+     "a": [
+      10.4,
+      -22.2
+     ],
+     "b": [
+      10.4,
+      -8.3
+     ],
+     "under": "open"
+    }
+   ],
+   "pits": [],
+   "note": "",
+   "say": []
+  },
+  {
+   "id": "buried_street",
+   "kind": "passage",
+   "at": [
+    8.4,
+    -10.8,
+    -45.1
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      8.2,
+      -24.0
+     ],
+     [
+      12.0,
+      -24.0
+     ],
+     [
+      12.0,
+      -44.0
+     ],
+     [
+      8.6,
+      -58.0
+     ],
+     [
+      3.8,
+      -66.0
+     ],
+     [
+      0.4,
+      -64.0
+     ],
+     [
+      5.2,
+      -56.6
+     ],
+     [
+      8.4,
+      -43.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     8.2,
+     -24.0
+    ],
+    [
+     12.0,
+     -24.0
+    ],
+    [
+     12.0,
+     -44.0
+    ],
+    [
+     8.6,
+     -58.0
+    ],
+    [
+     3.8,
+     -66.0
+    ],
+    [
+     0.4,
+     -64.0
+    ],
+    [
+     5.2,
+     -56.6
+    ],
+    [
+     8.4,
+     -43.4
+    ]
+   ],
+   "y": -10.8,
+   "high": 4,
+   "roof": [
+    "arches and planks under the upper street",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "2 `ghoul`, carrying a box between them"
+   ]
+  },
+  {
+   "id": "packing_room",
+   "kind": "hall",
+   "at": [
+    20.4,
+    -10.8,
+    -40.0
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    11.6,
+    14
+   ],
+   "poly": [
+    [
+     14.6,
+     -33.0
+    ],
+    [
+     26.2,
+     -33.0
+    ],
+    [
+     26.2,
+     -47.0
+    ],
+    [
+     14.6,
+     -47.0
+    ]
+   ],
+   "y": -10.8,
+   "high": 2.8,
+   "roof": [
+    "groined",
+    1.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "1 `reanimated_corpse`, holding a hammer, by the last box"
+   ]
+  },
+  {
+   "id": "stone_store",
+   "kind": "hall",
+   "at": [
+    -8.6,
+    -10.8,
+    -52.6
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    17,
+    13
+   ],
+   "poly": [
+    [
+     -17.1,
+     -46.1
+    ],
+    [
+     -0.1,
+     -46.1
+    ],
+    [
+     -0.1,
+     -59.1
+    ],
+    [
+     -17.1,
+     -59.1
+    ]
+   ],
+   "y": -10.8,
+   "high": 2.9,
+   "roof": [
+    "three rows of groins on square piers",
+    1.3
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "2 `ghoul`, lying along the feet of the third and the fifth row until one is between"
+   ]
+  },
+  {
+   "id": "dug_way",
+   "kind": "cave",
+   "at": [
+    -2.7,
+    -13.0,
+    -80.2
+   ],
+   "turn": 0,
+   "shape": [
+    "cave",
+    [
+     [
+      0.2,
+      -67.4
+     ],
+     [
+      3.0,
+      -68.2
+     ],
+     [
+      1.6,
+      -76.0
+     ],
+     [
+      -2.2,
+      -84.0
+     ],
+     [
+      -8.0,
+      -92.4
+     ],
+     [
+      -10.8,
+      -91.4
+     ],
+     [
+      -5.0,
+      -83.0
+     ],
+     [
+      -1.4,
+      -75.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     0.2,
+     -67.4
+    ],
+    [
+     3.0,
+     -68.2
+    ],
+    [
+     1.6,
+     -76.0
+    ],
+    [
+     -2.2,
+     -84.0
+    ],
+    [
+     -8.0,
+     -92.4
+    ],
+    [
+     -10.8,
+     -91.4
+    ],
+    [
+     -5.0,
+     -83.0
+    ],
+    [
+     -1.4,
+     -75.0
+    ]
+   ],
+   "y": -13,
+   "high": 4.7,
+   "roof": [
+    "clay and roots, propped",
+    0
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "y0": -10.8,
+     "y1": -11.5,
+     "wide": 2.4,
+     "ramp": true,
+     "a": [
+      1.5,
+      -68
+     ],
+     "b": [
+      0,
+      -76
+     ],
+     "under": "open"
+    },
+    {
+     "k": "flight",
+     "y0": -11.5,
+     "y1": -12.2,
+     "wide": 2.4,
+     "ramp": true,
+     "a": [
+      0,
+      -76
+     ],
+     "b": [
+      -3.7,
+      -83.6
+     ],
+     "under": "open"
+    },
+    {
+     "k": "flight",
+     "y0": -12.2,
+     "y1": -13,
+     "wide": 2.4,
+     "ramp": true,
+     "a": [
+      -3.7,
+      -83.6
+     ],
+     "b": [
+      -9.2,
+      -91.6
+     ],
+     "under": "open"
+    }
+   ],
+   "pits": [],
+   "note": "",
+   "say": []
+  },
+  {
+   "id": "under_ground",
+   "kind": "cave",
+   "at": [
+    -1.6,
+    -13.0,
+    -104.2
+   ],
+   "turn": 0,
+   "shape": [
+    "cave",
+    [
+     [
+      -34.0,
+      -98.0
+     ],
+     [
+      -20.0,
+      -94.0
+     ],
+     [
+      -4.0,
+      -93.8
+     ],
+     [
+      10.0,
+      -94.6
+     ],
+     [
+      26.0,
+      -96.0
+     ],
+     [
+      33.0,
+      -104.0
+     ],
+     [
+      27.0,
+      -112.6
+     ],
+     [
+      8.0,
+      -115.0
+     ],
+     [
+      -12.0,
+      -114.0
+     ],
+     [
+      -30.0,
+      -111.6
+     ],
+     [
+      -36.0,
+      -105.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -34.0,
+     -98.0
+    ],
+    [
+     -20.0,
+     -94.0
+    ],
+    [
+     -4.0,
+     -93.8
+    ],
+    [
+     10.0,
+     -94.6
+    ],
+    [
+     26.0,
+     -96.0
+    ],
+    [
+     33.0,
+     -104.0
+    ],
+    [
+     27.0,
+     -112.6
+    ],
+    [
+     8.0,
+     -115.0
+    ],
+    [
+     -12.0,
+     -114.0
+    ],
+    [
+     -30.0,
+     -111.6
+    ],
+    [
+     -36.0,
+     -105.0
+    ]
+   ],
+   "y": -13,
+   "high": 8.2,
+   "roof": [
+    "the under side of the burying ground, coffins coming through it",
+    2.2
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "y0": -13,
+     "y1": -8.6,
+     "wide": 2.4,
+     "ramp": false,
+     "name": "of planks on trestles",
+     "a": [
+      -14,
+      -110.8
+     ],
+     "b": [
+      -7.4,
+      -111.4
+     ],
+     "under": "open"
+    },
+    {
+     "k": "floor",
+     "y": -8.6,
+     "name": "the first stage",
+     "poly": [
+      [
+       -7.4,
+       -112.8
+      ],
+      [
+       -7.4,
+       -109.8
+      ],
+      [
+       12.0,
+       -110.4
+      ],
+      [
+       20.0,
+       -108.0
+      ],
+      [
+       22.0,
+       -110.4
+      ],
+      [
+       12.6,
+       -113.4
+      ]
+     ],
+     "under": "open"
+    },
+    {
+     "k": "flight",
+     "y0": -8.6,
+     "y1": -6,
+     "wide": 2.4,
+     "ramp": false,
+     "a": [
+      20.6,
+      -108.6
+     ],
+     "b": [
+      22.6,
+      -104.2
+     ],
+     "under": "open"
+    },
+    {
+     "k": "floor",
+     "y": -6,
+     "name": "the second stage",
+     "poly": [
+      [
+       21.2,
+       -104.6
+      ],
+      [
+       24.4,
+       -103.4
+      ],
+      [
+       22.0,
+       -95.9
+      ],
+      [
+       15.6,
+       -95.3
+      ],
+      [
+       15.6,
+       -98.8
+      ],
+      [
+       19.4,
+       -99.2
+      ]
+     ],
+     "under": "open"
+    }
+   ],
+   "pits": [],
+   "note": "",
+   "say": [
+    "2 `ghoul`, drawing a coffin out of the wall",
+    "1 `ghoul`, on the first stage, watching them"
+   ]
+  },
+  {
+   "id": "question_vault",
+   "kind": "hall",
+   "at": [
+    -46.6,
+    -13.0,
+    -104.4
+   ],
+   "turn": 0,
+   "shape": [
+    "ngon",
+    8,
+    8.4
+   ],
+   "poly": [
+    [
+     -43.385,
+     -96.639
+    ],
+    [
+     -38.839,
+     -101.185
+    ],
+    [
+     -38.839,
+     -107.615
+    ],
+    [
+     -43.385,
+     -112.161
+    ],
+    [
+     -49.815,
+     -112.161
+    ],
+    [
+     -54.361,
+     -107.615
+    ],
+    [
+     -54.361,
+     -101.185
+    ],
+    [
+     -49.815,
+     -96.639
+    ]
+   ],
+   "y": -13,
+   "high": 4,
+   "roof": [
+    "rubble dome",
+    2.4
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "2 `reanimated_corpse`, standing where they were left when they had answered"
+   ]
+  },
+  {
+   "id": "tomb_house",
+   "kind": "stair",
+   "at": [
+    15.6,
+    -6.0,
+    -87.2
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    9.2,
+    11
+   ],
+   "poly": [
+    [
+     11.0,
+     -81.7
+    ],
+    [
+     20.2,
+     -81.7
+    ],
+    [
+     20.2,
+     -92.7
+    ],
+    [
+     11.0,
+     -92.7
+    ]
+   ],
+   "y": -6,
+   "high": 10.4,
+   "roof": [
+    "barrel vault of lead over brick",
+    1.6
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "y0": -6,
+     "y1": 0,
+     "wide": 2,
+     "ramp": false,
+     "a": [
+      18.8,
+      -91.8
+     ],
+     "b": [
+      18.8,
+      -83.8
+     ],
+     "under": "open"
+    },
+    {
+     "k": "floor",
+     "y": 0,
+     "name": "the floor of the tomb, slabs, solid beneath",
+     "poly": [
+      [
+       11.0,
+       -92.7
+      ],
+      [
+       17.7,
+       -92.7
+      ],
+      [
+       17.7,
+       -83.7
+      ],
+      [
+       20.2,
+       -83.7
+      ],
+      [
+       20.2,
+       -81.7
+      ],
+      [
+       11.0,
+       -81.7
+      ]
+     ],
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": "",
+   "say": []
+  },
+  {
+   "id": "lane",
+   "kind": "court",
+   "at": [
+    0.2,
+    0.0,
+    -72.2
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -6.4,
+      -44.6
+     ],
+     [
+      7.0,
+      -44.6
+     ],
+     [
+      9.4,
+      -58.0
+     ],
+     [
+      9.6,
+      -93.4
+     ],
+     [
+      11.0,
+      -95.4
+     ],
+     [
+      11.0,
+      -97.0
+     ],
+     [
+      -11.0,
+      -97.0
+     ],
+     [
+      -9.6,
+      -88.0
+     ],
+     [
+      -8.4,
+      -60.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -6.4,
+     -44.6
+    ],
+    [
+     7.0,
+     -44.6
+    ],
+    [
+     9.4,
+     -58.0
+    ],
+    [
+     9.6,
+     -93.4
+    ],
+    [
+     11.0,
+     -95.4
+    ],
+    [
+     11.0,
+     -97.0
+    ],
+    [
+     -11.0,
+     -97.0
+    ],
+    [
+     -9.6,
+     -88.0
+    ],
+    [
+     -8.4,
+     -60.0
+    ]
+   ],
+   "y": 0,
+   "high": 4,
+   "roof": [
+    "sky",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": []
+  }
+ ],
+ "ways": [
+  {
+   "a": "kleinstrasse",
+   "b": null,
+   "at": [
+    0,
+    0
+   ],
+   "y": 0,
+   "wide": 3.4,
+   "high": 4.4,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "under a gate-tower's arch: the old town begins"
+  },
+  {
+   "a": "kleinstrasse",
+   "b": "house",
+   "at": [
+    1.6,
+    -28.6
+   ],
+   "y": 0,
+   "wide": 1.8,
+   "high": 3,
+   "head": "round",
+   "kind": "open",
+   "leaf": "a studded door, ajar, \"11\" cut in its lintel",
+   "side": null,
+   "note": "Kleinstrasse 11"
+  },
+  {
+   "a": "house",
+   "b": "spindle",
+   "at": [
+    7.6,
+    -36
+   ],
+   "y": 0,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "pointed",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "in the corner: up to him, down to the cellar"
+  },
+  {
+   "a": "spindle",
+   "b": "writing_room",
+   "at": [
+    7.6,
+    -36
+   ],
+   "y": 5.4,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "pointed",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "lamplight on the steps"
+  },
+  {
+   "a": "spindle",
+   "b": "attic",
+   "at": [
+    7.6,
+    -36
+   ],
+   "y": 10.8,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a plank door on a latch of string"
+  },
+  {
+   "a": "spindle",
+   "b": "gothic_cellar",
+   "at": [
+    7.4,
+    -36
+   ],
+   "y": -5.2,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "pointed",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the stair's foot; shavings on the last steps"
+  },
+  {
+   "a": "romanesque",
+   "b": "gothic_cellar",
+   "at": [
+    -3.6,
+    -40.6
+   ],
+   "y": -5.2,
+   "wide": 1.4,
+   "high": 1.4,
+   "head": "flat",
+   "kind": "hatch",
+   "leaf": "",
+   "side": null,
+   "note": "a hole broken in the cellar's floor, a ladder standing in it"
+  },
+  {
+   "a": "romanesque",
+   "b": "buried_street",
+   "at": [
+    7.4,
+    -33
+   ],
+   "y": -10.8,
+   "wide": 1.5,
+   "high": 2.6,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the house door of the year 1200, on the street of the year 1200"
+  },
+  {
+   "a": "buried_street",
+   "b": "old_stair",
+   "at": [
+    10.4,
+    -23.4
+   ],
+   "y": -10.8,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the end of the old street toward the town, and where daylight used to come in"
+  },
+  {
+   "a": "old_stair",
+   "b": "kleinstrasse",
+   "at": [
+    6.4,
+    -8.4
+   ],
+   "y": 0,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "segment",
+   "kind": "shortcut",
+   "leaf": "a cellar door barred within",
+   "side": null,
+   "note": "**way back 1**: up to the head of Kleinstrasse"
+  },
+  {
+   "a": "buried_street",
+   "b": "packing_room",
+   "at": [
+    13.3,
+    -38
+   ],
+   "y": -10.8,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "another house of the old street"
+  },
+  {
+   "a": "buried_street",
+   "b": "stone_store",
+   "at": [
+    3,
+    -54.6
+   ],
+   "y": -10.8,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "and another"
+  },
+  {
+   "a": "buried_street",
+   "b": "dug_way",
+   "at": [
+    1.8,
+    -66.4
+   ],
+   "y": -10.8,
+   "wide": 1.8,
+   "high": 2.3,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "where the street was walled off and the wall has been cut"
+  },
+  {
+   "a": "dug_way",
+   "b": "under_ground",
+   "at": [
+    -9.6,
+    -93.2
+   ],
+   "y": -13,
+   "wide": 2.2,
+   "high": 2.5,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the props stop, and so do the walls"
+  },
+  {
+   "a": "under_ground",
+   "b": "question_vault",
+   "at": [
+    -37,
+    -104.4
+   ],
+   "y": -13,
+   "wide": 1.8,
+   "high": 2.5,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a bone-house door, met from outside its wall"
+  },
+  {
+   "a": "under_ground",
+   "b": "tomb_house",
+   "at": [
+    18.8,
+    -94
+   ],
+   "y": -6,
+   "wide": 1.8,
+   "high": 2.5,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the back of the family's vault, broken in from beneath"
+  },
+  {
+   "a": "tomb_house",
+   "b": "lane",
+   "at": [
+    10.2,
+    -87
+   ],
+   "y": 0,
+   "wide": 1.6,
+   "high": 2.8,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "iron doors, one leaf open",
+   "side": null,
+   "note": "out among the stones"
+  },
+  {
+   "a": "lane",
+   "b": "house",
+   "at": [
+    -1.6,
+    -43.9
+   ],
+   "y": 0,
+   "wide": 1.4,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "the back door, a beam across it on the lane's side",
+   "side": null,
+   "note": "**way back 2**: straight through the house"
+  },
+  {
+   "a": "lane",
+   "b": null,
+   "at": [
+    0,
+    -97.4
+   ],
+   "y": 0,
+   "wide": 7,
+   "high": 4.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "the arena's own gate and mist",
+   "side": null,
+   "note": "the last way"
+  },
+  {
+   "a": "writing_room",
+   "b": "lane",
+   "at": [
+    -3.2,
+    -43.9
+   ],
+   "y": 6.2,
+   "wide": 1.4,
+   "high": 1.8,
+   "head": "flat",
+   "kind": "window",
+   "leaf": "",
+   "side": null,
+   "note": "the back window: the lane, the gate, the limes, the lamps nobody lit"
+  },
+  {
+   "a": "writing_room",
+   "b": "kleinstrasse",
+   "at": [
+    -1,
+    -28.6
+   ],
+   "y": 6.2,
+   "wide": 2.6,
+   "high": 1.9,
+   "head": "flat",
+   "kind": "window",
+   "leaf": "",
+   "side": null,
+   "note": "the oriel over the street"
+  }
+ ],
+ "ring": null
+}

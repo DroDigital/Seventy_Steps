@@ -59,9 +59,9 @@ export function createDarkEyes(scene: THREE.Scene, g: Game): DarkEyes {
     if (!look) return false;
     const b = gaze.look + a;
     const [x, z] = [gaze.x + Math.sin(b) * r, gaze.z + Math.cos(b) * r];
-    const y0 = g.world.ground(x, z);
+    const y0 = g.world.ground(x, z, gaze.y);
     const lit = Math.max(...[[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]].map(([dx, dz]) => g.lit?.({ x: x + dx, y: y0, z: z + dz }) ?? 0));
-    const spot = { distance: r, offset: a, lit, sea: y0 < WORLD.seaLevel + 0.2, roofed: roofedAt(x, z), wood, roll: Math.random() };
+    const spot = { distance: r, offset: a, lit, sea: y0 < WORLD.seaLevel + 0.2, roofed: roofedAt(x, z, y0), wood, roll: Math.random() };
     if (!maySettle(spot)) return false;
     const y = y0 + heightOf(Math.random());
     if (!hasLineOfSight(g.world, { x: gaze.x, y: gaze.y, z: gaze.z }, { x, y, z })) return false;
@@ -85,7 +85,7 @@ export function createDarkEyes(scene: THREE.Scene, g: Game): DarkEyes {
       const look = eyesIn(region) ?? eyesIn('arkham')!;
       const b = gaze.look + offset;
       const [x, z] = [gaze.x + Math.sin(b) * metres, gaze.z + Math.cos(b) * metres];
-      const y = g.world.ground(x, z) + heightOf(0.4);
+      const y = g.world.ground(x, z, gaze.y) + heightOf(0.4);
       Object.assign(slot, { on: true, born: last - EYES.fadeIn, life: 600, x, y, z, stared: 0, gone: -1, tint: look.rgb, blinks: look.blinks, late: g.mind.sanity < EYES.uneasy ? 0.15 : 0, blinkAt: last + 3 });
       return { x, y, z };
     },

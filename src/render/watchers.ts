@@ -105,7 +105,7 @@ export function createWatchers(scene: THREE.Scene, g: Game): Watchers {
     const m = darter.mesh;
     m.position.x += darter.vx * dt;
     m.position.z += darter.vz * dt;
-    m.position.y = g.world.ground(m.position.x, m.position.z);
+    m.position.y = g.world.ground(m.position.x, m.position.z, m.position.y);
     const age = time - darter.born;
     const fade = Math.min(age / 0.15, (DARTER.seconds - age) / 0.25, 1);
     m.visible = fade >= 1 || Math.random() < Math.max(0, fade);
@@ -125,7 +125,7 @@ export function createWatchers(scene: THREE.Scene, g: Game): Watchers {
     if (!start || !calmOf(g, time) || DREAD_AIR.cap <= 0 || FEEL.flashes <= 0) return; // (nothing sudden at the corner of the eye for those who have turned the flashes or the effects off)
     const b = gaze.look + start.offset;
     const [x, z] = [gaze.x + Math.sin(b) * start.distance, gaze.z + Math.cos(b) * start.distance];
-    const y = g.world.ground(x, z);
+    const y = g.world.ground(x, z, gaze.y);
     if (!hasLineOfSight(g.world, { x: gaze.x, y: gaze.y, z: gaze.z }, { x, y: y + 1.6, z })) return;
     const out = Math.sign(start.offset); // outward: on across the edge, the way the picture's edge is going
     const mesh = new THREE.Mesh(geometry, material);
@@ -160,7 +160,7 @@ export function createWatchers(scene: THREE.Scene, g: Game): Watchers {
             w.step = time + stepEvery(Math.random());
             if (by > 0) { // a step toward the investigator, if the way there is clear
               const [nx, nz] = [w.mesh.position.x - (dx / d) * by, w.mesh.position.z - (dz / d) * by];
-              const ny = g.world.ground(nx, nz);
+              const ny = g.world.ground(nx, nz, w.mesh.position.y);
               if (hasLineOfSight(g.world, { x: w.mesh.position.x, y: w.mesh.position.y + 1.6, z: w.mesh.position.z }, { x: nx, y: ny + 1.6, z: nz })) w.mesh.position.set(nx, ny, nz);
             }
           }
@@ -188,7 +188,7 @@ export function createWatchers(scene: THREE.Scene, g: Game): Watchers {
         const b = gaze.look + offset;
         const [x, z] = [camera.position.x + Math.sin(b) * metres, camera.position.z + Math.cos(b) * metres];
         const mesh = new THREE.Mesh(geometry, material);
-        mesh.position.set(x, g.world.ground(x, z), z);
+        mesh.position.set(x, g.world.ground(x, z, camera.position.y), z);
         mesh.frustumCulled = false;
         scene.add(mesh);
         list.push({ mesh, born: time - STEP.after - 1, life: 1e6, looked: 0, gone: -1, step: time });
@@ -197,7 +197,7 @@ export function createWatchers(scene: THREE.Scene, g: Game): Watchers {
       const a = gaze.look + Math.PI * (0.55 + 0.9 * Math.random()) * (Math.random() < 0.5 ? -1 : 1); // behind them, or out at the edge of sight
       const r = SPAWN[0] + (SPAWN[1] - SPAWN[0]) * Math.random();
       const [x, z] = [camera.position.x + Math.sin(a) * r, camera.position.z + Math.cos(a) * r];
-      const y = g.world.ground(x, z);
+      const y = g.world.ground(x, z, camera.position.y);
       if (!hasLineOfSight(g.world, { x: camera.position.x, y: camera.position.y, z: camera.position.z }, { x, y: y + 1.6, z })) return;
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(x, y, z);

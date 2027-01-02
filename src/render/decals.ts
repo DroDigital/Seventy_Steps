@@ -229,13 +229,13 @@ export function createDecals(scene: THREE.Scene, lie?: GroundLie): Decals {
   const scale = new THREE.Vector3();
   let n = 0;
   let mark = PLAIN_AOE;
-  const laidAt = new Float64Array(CAPACITY * 5).fill(NaN); // where the mark of each row was laid last: one that has not moved is not laid again
+  const laidAt = new Float64Array(CAPACITY * 6).fill(NaN); // where the mark of each row was laid last: one that has not moved is not laid again
   /** Lays the points of a mark on the land in row `row`; whether it lies aslant, and not level. */
-  const drape = (row: number, x: number, z: number, yaw: number, sx: number, sz: number): boolean => {
-    const k5 = row * 5;
-    if (laidAt[k5] === x && laidAt[k5 + 1] === z && laidAt[k5 + 2] === yaw && laidAt[k5 + 3] === sx && laidAt[k5 + 4] === sz) return rows.getX(row) > 0;
-    laidAt.set([x, z, yaw, sx, sz], k5);
-    const y0 = lie?.at(x, z) ?? null;
+  const drape = (row: number, x: number, y: number, z: number, yaw: number, sx: number, sz: number): boolean => {
+    const k = row * 6;
+    if (laidAt[k] === x && laidAt[k + 1] === z && laidAt[k + 2] === yaw && laidAt[k + 3] === sx && laidAt[k + 4] === sz && laidAt[k + 5] === y) return rows.getX(row) > 0;
+    laidAt.set([x, z, yaw, sx, sz, y], k);
+    const y0 = lie?.at(x, z, y) ?? null;
     if (!lie || y0 === null) return false;
     const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
     let most = 0;
@@ -251,7 +251,7 @@ export function createDecals(scene: THREE.Scene, lie?: GroundLie): Decals {
   };
   const put = (x: number, y: number, z: number, yaw: number, sx: number, sz: number, shape: readonly [number, number, number, number], color: Rgb, alpha: number): void => {
     if (n >= CAPACITY || sx <= 0 || sz <= 0) return;
-    const laid = drape(n, x, z, yaw, sx, sz);
+    const laid = drape(n, x, y, z, yaw, sx, sz);
     rows.setX(n, laid ? n + 1 : 0);
     batch.setMatrixAt(n, m4.compose(at.set(x, y + LIFT + (laid ? LIFT_WIDE * Math.max(sx, sz) : 0), z), q.setFromAxisAngle(up, yaw), scale.set(sx, 1, sz)));
     shapes.setXYZW(n, ...shape);

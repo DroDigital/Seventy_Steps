@@ -74,8 +74,8 @@ export function createWayFx(g: Game, particles: Particles, ground: GroundFx): Wa
     ground.warn(at, radius, frames / 60, w.look.danger);
     warns.push({ at: { ...at }, radius, ends: now + frames / 60, look: look as Look });
   });
-  g.events.on('WardLanded', ({ at, radius, look, mute }) => {
-    if (mute) return;
+  g.events.on('WardLanded', ({ at, radius, look, mute, plain }) => {
+    if (mute || plain) return;
     const w = wayLook(look as Look);
     const k = look as Look;
     burst(particles, w.element, at, radius, w.look, 1.1);

@@ -21,7 +21,7 @@ import { toWorld } from './worldMap';
 export interface ShutInSpot {
   id: string;
   house: Prop;
-  place: { x: number; z: number; yaw: number }; // where they are spoken with, at the front wall between their door and their window; yaw: out into the street
+  place: XZ & { yaw: number }; // where they are spoken with, at the front wall between their door and their window; yaw: out into the street
   step: XZ; // where one stands to knock: on the stone, an arm's reach from the wood
   window: { x: number; y: number; z: number }; // the middle of their window's glass
   side: -1 | 1; // which side of the door it is on: 1 the right hand of one who faces the house

@@ -21,6 +21,7 @@ import { LANTERN_WORK } from '../data/lanternOils';
 import type { RealityHook } from '../data/schema';
 import { PLAYER, REALITY, SIM } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
+import { planGap } from '../world/storeys';
 import { startMove } from './actions';
 import { ring } from './arenaChanges';
 import { edgeAlong, floorGap, inRing } from './bossArena';
@@ -49,7 +50,7 @@ export const hooksOf = (f: Fight): readonly RealityHook[] => {
 export const lampsOf = (g: Game, f: Fight): Entity[] => f.props.filter((p) => g.ecs.c.prop.get(p)?.kind === 'lamp');
 
 export const litNear = (g: Game, f: Fight, e: Entity): boolean =>
-  lampsOf(g, f).some((l) => g.ecs.c.prop.get(l)!.lit && distXZ(g.ecs.c.transform.get(l)!.pos, g.ecs.c.transform.get(e)!.pos) <= REALITY.lampRadius);
+  lampsOf(g, f).some((l) => g.ecs.c.prop.get(l)!.lit && planGap(g.world, g.ecs.c.transform.get(l)!.pos, g.ecs.c.transform.get(e)!.pos) <= REALITY.lampRadius);
 
 /** Where a fight's hidden platforms stand: one at the arena's heart, the rest in a ring. */
 export const platformsOf = (f: Fight): XZ[] => [{ x: f.arena.x, z: f.arena.z }, ...ring(f, REALITY.platforms, 0.6)];
@@ -67,8 +68,8 @@ const reconnect: HookStep = (g, fights) => {
     if (gap < -REALITY.reconnectEdge || d < 1e-6) continue;
     const [ox, oz] = [-dx / d, -dz / d]; // the opposite bearing
     const far = Math.max(0, edgeAlong(f.arena, ox, oz) - REALITY.reconnectIn); // as far inside the opposite edge, measured along that bearing: a place's floor reaches unequally each way
-    tr.pos = { x: f.arena.x + ox * far, y: 0, z: f.arena.z + oz * far };
-    tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
+    tr.pos = { x: f.arena.x + ox * far, y: tr.pos.y, z: f.arena.z + oz * far };
+    tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y);
     resolveCapsule(g.world, tr.pos, PLAYER.radius, PLAYER.height); // clear of what stands there
     tr.prev = { ...tr.pos };
     g.events.emit('Rewired', { entity: e });
@@ -84,7 +85,7 @@ const darkness: HookStep = (g, fights) => {
 const flood: HookStep = (g, fights) => {
   const r = g.reality;
   const a = fights[0]?.[1].arena;
-  if (a) r.floodAt = { ...a, y: g.world.ground(a.x, a.z) };
+  if (a) r.floodAt = { ...a, y: g.world.ground(a.x, a.z, a.y) };
   r.flood = approach(r.flood, a ? 1 : 0);
   if (r.flood === 0) r.floodAt = null;
 };
@@ -97,7 +98,7 @@ const warp: HookStep = (g, fights) => {
 
 const platforms: HookStep = (g, fights) => {
   const pp = g.ecs.c.transform.get(g.player.id)!.pos;
-  const [e, f] = fights.find(([, x]) => inRing(x.arena, pp)) ?? []; // the void is the ring, as it is drawn (fightViews `abyss`) and its platforms are laid
+  const [e, f] = fights.find(([, x]) => inRing(g, x.arena, pp)) ?? []; // the void is the ring, as it is drawn (fightViews `abyss`) and its platforms are laid
   if (e === undefined || !f || g.frame % REALITY.voidTick !== 0 || g.ecs.c.actor.get(g.player.id)!.move === 'death') return;
   if (platformsShown(g) && platformsOf(f).some((p) => distXZ(p, pp) <= REALITY.platformRadius)) return;
   const blow = { damage: REALITY.voidDamage, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, move: 'void' };

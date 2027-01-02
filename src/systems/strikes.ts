@@ -11,6 +11,7 @@ import { distXZ, type V3, type XZ } from '../core/geom';
 import type { BarrageDef, Carrying, MarkLook, MarkPattern, MarksDef, PoolDef, SweepDef, WaveDef } from '../data/moves';
 import { SIM } from '../data/tuning';
 import { raycast } from '../world/colliders';
+import { wayGap } from '../world/storeys';
 import { inWindow, moveDef } from './actions';
 import { capsuleGap2, hostiles, shove, strike, targetsOf, type Blow } from './combat';
 import { rise } from './clouds';
@@ -33,7 +34,7 @@ const blow = (damage: number, poise: number, guarded: boolean, of?: Carrying): B
 
 function spawnAt(g: Game, at: XZ): { e: Entity; pos: V3 } {
   const e = g.ecs.spawn();
-  const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+  const pos = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
   return { e, pos };
 }
@@ -68,7 +69,7 @@ function mark(g: Game, id: Entity, m: MarksDef): void {
   const tr = c.transform.get(id)!;
   const quarry = targetOf(g, id);
   const tp = quarry !== id ? c.transform.get(quarry)?.pos : undefined;
-  const centre = tp ?? { x: tr.pos.x + Math.sin(tr.yaw) * 5, z: tr.pos.z + Math.cos(tr.yaw) * 5 };
+  const centre = tp ?? { x: tr.pos.x + Math.sin(tr.yaw) * 5, y: tr.pos.y, z: tr.pos.z + Math.cos(tr.yaw) * 5 };
   const arena = c.fight.get(id)?.arena;
   const wall = arena && ABOUT_THE_ATTACKER.includes(m.pattern) ? arena : undefined; // it stops at the wall; it does not heap against it
   const reach = wall ? Math.max(0, wall.radius - Math.hypot(tr.pos.x - wall.x, tr.pos.z - wall.z) - m.radius - 0.5) : undefined;
@@ -79,7 +80,7 @@ function mark(g: Game, id: Entity, m: MarksDef): void {
     ?? planSpots(m.pattern === 'pillars' ? { ...m, pattern: 'rain', count: m.count * 3 } : m, centre, tr.pos, body, g.rng, reach); // no pillar stands: the stone falls about the target
   spots.forEach(({ at, order }) => {
     if (wall && Math.hypot(at.x - wall.x, at.z - wall.z) > wall.radius - m.radius - 0.5) return;
-    layMark(g, id, at, { radius: m.radius, delay: m.delay + order * m.stagger, damage: m.damage, poise: m.poise, look: m.look, leaves: m.leaves, carries: m.carries, ...(m.seek && m.pattern === 'seek' && quarry !== id && { seek: { ...m.seek, target: quarry } }) }, first);
+    layMark(g, id, { x: at.x, y: at.y ?? (ABOUT_THE_ATTACKER.includes(m.pattern) ? tr.pos.y : centre.y), z: at.z }, { radius: m.radius, delay: m.delay + order * m.stagger, damage: m.damage, poise: m.poise, look: m.look, leaves: m.leaves, carries: m.carries, ...(m.seek && m.pattern === 'seek' && quarry !== id && { seek: { ...m.seek, target: quarry } }) }, first);
     first = false;
   });
 }
@@ -96,7 +97,7 @@ function creep(g: Game, e: Entity, mk: Mark): void {
   tr.prev = { ...tr.pos };
   tr.pos.x += ((to.x - tr.pos.x) / d) * step;
   tr.pos.z += ((to.z - tr.pos.z) / d) * step;
-  tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
+  tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y);
 }
 
 function burst(g: Game, e: Entity, mk: Mark): void {
@@ -144,7 +145,7 @@ function spread(g: Game, e: Entity, w: Wave): void {
     if (l) {
       const [rx, rz] = [p.x - at.x, p.z - at.z];
       const [along, side] = [rx * l.dx + rz * l.dz, Math.abs(rx * l.dz - rz * l.dx)];
-      if (side - br > l.half || along - br > w.r || along + br < w.r - w.width || Math.abs(p.y - g.world.ground(p.x, p.z)) > 1.5) continue;
+      if (side - br > l.half || along - br > w.r || along + br < w.r - w.width || Math.abs(p.y - g.world.ground(p.x, p.z, p.y)) > 1.5) continue;
       w.struck.push(t);
       strike(g, w.owner, t, { ...blow(w.damage, w.poise, false, w), enemyScale: w.enemyScale, move: w.move }, { x: at.x, y: p.y, z: at.z });
       shove(g, t, { x: p.x - l.dx, y: p.y, z: p.z - l.dz }, l.push);
@@ -168,7 +169,7 @@ const HEART_HEIGHT = 1.1;
 export function blowOrigin(g: Game, id: Entity, heart?: boolean): V3 {
   const at = g.ecs.c.transform.get(id)!.pos;
   const arena = heart ? g.ecs.c.fight.get(id)?.arena : undefined;
-  return arena ? { x: arena.x, y: g.world.ground(arena.x, arena.z), z: arena.z } : at;
+  return arena ? { x: arena.x, y: g.world.ground(arena.x, arena.z, arena.y), z: arena.z } : at;
 }
 
 /** Where a swept beam runs on this frame of its move: from the body (or the fight's heart) out along its turning line, cut short by walls. */
@@ -216,7 +217,7 @@ function pull(g: Game, id: Entity, p: { speed: number; range: number; heart?: bo
   const heart = p.rim ?? (c.body.get(id)?.radius ?? 0.5) + 0.8; // (a pull toward a well lets go at its rim: drawn on, its prey would be held against the stones)
   for (const t of targetsOf(g, id)) {
     const tp = c.transform.get(t)!.pos;
-    const d = distXZ(tp, at);
+    const d = wayGap(g.world, tp, at);
     if (d > p.range || d < heart || c.body.get(t)?.fixed) continue;
     const step = p.speed / SIM.hz;
     c.shove.set(t, { x: ((at.x - tp.x) / d) * step, z: ((at.z - tp.z) / d) * step, frames: 1 });

@@ -43,6 +43,7 @@
     "@dimforge/rapier3d": "^0.21.0",
     "@electron/asar": "^4.3.4",
     "@types/three": "^0.188.0",
+    "clipper2-ts": "^3.0.1",
     "electron": "^45.8.2",
     "electron-builder": "27.0.0-alpha.18",
     "playwright-core": "^1.66.1",

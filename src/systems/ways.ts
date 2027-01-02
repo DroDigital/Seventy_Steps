@@ -17,6 +17,7 @@ import { REGIONS } from '../data/regions';
 import { SIM } from '../data/tuning';
 import { along, pointAt, type WayPlan } from '../world/arenaWay';
 import { regionPlan } from '../world/regionPlan';
+import { planGap } from '../world/storeys';
 import { blast } from './blasts';
 import type { Game } from './components';
 import { changeInsight } from './insight';
@@ -151,7 +152,7 @@ function build(g: Game, plan: WayPlan): WayRun {
   const run: WayRun = { plan, plates: [], vents: [], strips: [], patches: [], lights: [], tablet: null, progress: 0, cool: 0, missed: 0, bursts: [], near: false };
   const place = (s: { d: number; side: number }): V3 => {
     const p = pointAt(plan, s.d, s.side);
-    return { x: p.x, y: g.world.ground(p.x, p.z), z: p.z };
+    return { x: p.x, y: g.world.ground(p.x, p.z, p.y), z: p.z };
   };
   for (const h of plan.way.hazards ?? []) hazard(g, run, h, place);
   const rite = plan.way.rite;
@@ -282,7 +283,7 @@ function strips(g: Game, run: WayRun, me: V3, calm: boolean): void {
 function patches(g: Game, run: WayRun, me: V3, calm: boolean): void {
   if (calm) return;
   for (const p of run.patches) {
-    if (Math.hypot(me.x - p.x, me.z - p.z) > p.r) continue;
+    if (planGap(g.world, me, p) > p.r) continue;
     if (p.of === 'sanity') loseSanity(g, p.rate / SIM.hz);
     else {
       const s = g.ecs.c.stamina.get(g.player.id);
@@ -295,14 +296,14 @@ function rite(g: Game, run: WayRun, me: V3): void {
   const r = run.plan.way.rite;
   const ow = g.overworld!;
   if (!r || run.lights.length === 0 || done(g, run)) return;
-  const nearest = Math.min(...run.lights.map((l) => Math.hypot(me.x - l.x, me.z - l.z)));
+  const nearest = Math.min(...run.lights.map((l) => planGap(g.world, me, l)));
   if (nearest < WAYS.clue && !ow.told.has(`rite:clue:${run.plan.boss}`)) {
     ow.told.add(`rite:clue:${run.plan.boss}`);
     g.events.emit('WayOmen', { words: r.clue, sound: 'whisper', shake: 0, pitch: 0.7 });
   }
   if (g.frame < run.cool) return;
   for (const l of run.lights) {
-    if (l.lit || Math.hypot(me.x - l.x, me.z - l.z) > WAYS.light) continue;
+    if (l.lit || planGap(g.world, me, l) > WAYS.light) continue;
     takeLight(g, run, l);
     return;
   }
@@ -345,7 +346,7 @@ export function riteAction(g: Game): FightAction | null {
     if (!run.plan.way.rite || done(g, run) || g.frame < run.cool) continue;
     for (const light of run.lights) {
       if (light.lit) continue;
-      const distance = Math.hypot(me.x - light.x, me.z - light.z);
+      const distance = planGap(g.world, me, light);
       if (distance <= WAYS.interact && (!nearest || distance < nearest.distance)) nearest = { run, light, distance };
     }
   }

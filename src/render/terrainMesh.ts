@@ -23,7 +23,7 @@ import { monumentGrounds } from '../world/monumentPlan';
 import { sceneGrounds } from '../world/scenePlan';
 import { contactsNearChunkJob, markAt, type Contact } from '../world/groundContact';
 import { worldLayout } from '../world/placements';
-import { inDungeon, strandAt, surface } from '../world/terrain';
+import { landCut, strandAt, surface } from '../world/terrain';
 import { besideOf, reaches, sharesAt } from '../world/regionBlend';
 import { landChunk, regionOfChunk } from '../world/worldMap';
 import { CLIFF_BANK, CLIFF_LIP, cliffJob } from './cliffMesh';
@@ -238,7 +238,7 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
         continue;
       }
       const [mx, mz] = [x0 + (i + 0.5) * s, z0 + (j + 0.5) * s];
-      if (inDungeon(mx, mz)) continue; // the room lays its own floor
+      if (landCut(mx, mz)) continue; // the room lays its own floor
       const a = j * (n + 1) + i;
       const [b, c, d] = [a + 1, a + n + 1, a + n + 2];
       const realm = beside.corner && reaches(beside.z, mx, mz) ? (reaches(beside.x, mx, mz) ? 2 : 1) : 0;

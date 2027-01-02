@@ -31,7 +31,7 @@ export function blast(g: Game, at: V3, radius: number, w: BlastWeight): void {
     const pos = c.transform.get(id)?.pos;
     if (!pos || !c.health.has(id) || !c.actor.has(id) || c.dead.has(id) || isAbsent(g, id)) continue;
     if (!onGround(g, id, at, radius, 4)) continue; // (where its parts stand in the ring, for a body that has them: hurtParts.ts)
-    if (roofedAt(pos.x, pos.z) || inDungeon(pos.x, pos.z)) continue;
+    if (roofedAt(pos.x, pos.z, pos.y) || inDungeon(pos.x, pos.z, pos.y)) continue;
     victims.push(id);
   }
   for (const id of victims) {

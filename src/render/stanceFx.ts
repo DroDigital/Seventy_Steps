@@ -87,7 +87,7 @@ export function createStanceFx(scene: THREE.Scene, g: Game, points: BodyPoints, 
   let clock = 0;
 
   const fling = (from: V3, go: V3, long: number, life: number, falls: number, drag: number): void =>
-    chips.throw({ shape: 'sliver', at: from, go, size: long, life, falls, drag, floor: surfaceAt(g, from.x, from.z).y, body: STANCE.body, glow: STANCE.glow });
+    chips.throw({ shape: 'sliver', at: from, go, size: long, life, falls, drag, floor: surfaceAt(g, from.x, from.z, from.y).y, body: STANCE.body, glow: STANCE.glow });
   /** `n` slivers off `from`, back along (dx, dz) and all about. */
   const flies = (from: V3, dx: number, dz: number, n: number, long: number, [slow, fast]: readonly [number, number], life: number, falls: number, drag: number): void => {
     for (let i = 0; i < n; i++) {
@@ -114,7 +114,7 @@ export function createStanceFx(scene: THREE.Scene, g: Game, points: BodyPoints, 
     const long = Math.min(B.most, B.size[0] + B.size[1] * height);
     flies(wound.at, wound.dx, wound.dz, B.pieces[horror ? 1 : 0], long, B.speed, B.life, B.falls, B.drag);
     const look = attackLook(g, e.target);
-    const { y, wet } = surfaceAt(g, p.x, p.z);
+    const { y, wet } = surfaceAt(g, p.x, p.z, p.y);
     forms.stand(wet ? waterTone(look) : groundTone(g, p.x, y, p.z).tone, { at: { x: p.x, y: y + 0.02, z: p.z }, from: B.dust.to * height * 0.4, to: B.dust.to * height, up: B.dust.up * height, life: B.dust.life, lean: 1.2 });
     if (horror) forms.splash(wound.at, { x: wound.dx, y: 0, z: wound.dz }, Math.min(1.6, 0.25 + height * 0.05), stuffOf(creatureOf(g, e.target)?.id, look), 'body', B.loud, clock);
   });

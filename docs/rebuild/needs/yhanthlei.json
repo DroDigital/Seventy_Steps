@@ -1,0 +1,417 @@
+[
+ {
+  "id": "monolith_dagon",
+  "what": "the monolith of the temple",
+  "words": "One colossal well-shaped monolith of pale grey-white stone, upright, four times as high as broad and half as thick as broad, its edges straight and slightly tapering, its top flat; the whole broad face covered in low carved panels, one above another: long rows of plain sea creatures, fishes, eels, crabs, shells and whales, and between them stout man-like figures with webbed hands and feet, wide flat lips and bulging eyes, swimming and kneeling before a small upright stone like this one; the carving worn soft low down, sharp above; brown weed and white barnacle at the foot, long dark water stains. Photographic realism, real weathered limestone, every carved figure readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, octopus carving, Egyptian, obelisk point, face, several stones",
+  "size": [
+   5.0,
+   19.0,
+   2.6
+  ],
+  "count": 1,
+  "where": "temple: across the channel at the far (west) end",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "throne_eighty",
+  "what": "the seat of Pth'thya-l'yi",
+  "words": "One very old wide throne cut from a single block of dark green-black stone, front view, flat back, about as broad as high: a deep worn seat made for a body broader than a man's, low arms ending in plain fish heads with open mouths, a high curved back carved in narrow vertical flutes like a shell, the seat and arms polished in hollows by ages of use, the back crusted with white coral and small shells, one dull whitish-gold band inlaid along its top edge. Photographic realism, real sea-worn stone, every course and pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, skull, person, cushion, red velvet, king, medieval",
+  "size": [
+   2.4,
+   3.0,
+   1.7
+  ],
+  "count": 1,
+  "where": "palace: on the third terrace, before its back wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:yhanthlei"
+ },
+ {
+  "id": "column_yhan",
+  "what": "a column of many-columned Y'ha-nthlei",
+  "words": "One colossal ancient column of green-black basalt, upright, five times as high as thick: built of seven mismatched huge drums, each slightly wider than the one above, joints not quite level, shallow broad flutes cut only on the middle drums, a heavy plain cushion capital wider than it is high, a round step at the foot; rough with barnacles and small shells to a third of its height, brown weed in the joints, a chipped edge. Straight, symmetrical, level top. Photographic realism, real sea-worn stone, every course and pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, Greek marble, Ionic, spiral, carving of faces, broken, several columns",
+  "size": [
+   2.0,
+   9.0,
+   2.0
+  ],
+  "count": 26,
+  "where": "drowned: eight; causeway: six; gardens: two; palace: six; temple: twelve in two rows, scaled to 14 m (in code if the maker finds the row better so)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:yhanthlei"
+ },
+ {
+  "id": "relief_panel_a",
+  "what": "a wall panel of the drowned halls",
+  "words": "One ancient carved stone wall panel, front view, flat plain back, twice as broad as high: green-grey stone in a plain raised border, in low relief a procession of stout frog-shouldered figures with webbed feet walking and swimming from left to right, carrying shallow bowls, nets and tall crowns toward a door; between them fishes and rays in plain rows; edges worn, one corner gone, white tube-worm casts and dark weed along the lower border. Photographic realism, real sea-worn stone, every course and pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, Egyptian, Assyrian, Mayan, letters, colour, face close up",
+  "size": [
+   4.0,
+   2.1,
+   0.35
+  ],
+  "count": 14,
+  "where": "drowned: four; palace: four; causeway: four; temple: two",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:reliefs"
+ },
+ {
+  "id": "statue_deep_guard",
+  "what": "a stone guard of the Deep Ones",
+  "words": "One ancient stone statue of a crouching sea-being, half as broad as high, seated on its haunches with long arms straight down before it and webbed hands flat between its feet: smooth heavy shoulders, no neck, plain gill folds, a wide closed lipless mouth, blank bulging eyes, a low ridge down its back; green-black basalt, polished by water on head and knees, barnacles in every fold, one hand broken. Photographic realism, real sea-worn stone, every course and pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, scales colour, flesh, monster toy, teeth, spear, wings, frog toy, cute",
+  "size": [
+   1.6,
+   2.5,
+   1.7
+  ],
+  "count": 10,
+  "where": "drowned: two, by the open end; palace: two; span: two on the lower quay; causeway: two; sluice: two",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:yhanthlei"
+ },
+ {
+  "id": "coral_leprous",
+  "what": "a leprous coral of the gardens",
+  "words": "One large dead-pale coral standing on a rough rock foot, a little broader than high: thick blunt lobes swelling out of one another like diseased skin, pitted all over with small deep cups, chalk white and grey with patches of dull brown and faint sick yellow, some lobes sunken and crumbling, a few long thin finger-like growths at one side. Photographic realism, real coral, every cup and lobe readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, colourful reef, neon, pink, fish, face, brain toy, aquarium",
+  "size": [
+   2.3,
+   1.9,
+   2.0
+  ],
+  "count": 14,
+  "where": "gardens: eleven in beds; nursery: one; bower: two",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:coral"
+ },
+ {
+  "id": "coral_brachiate",
+  "what": "a brachiate efflorescence of the gardens",
+  "words": "One tall strange deep-sea growth standing on a knobbed root, twice as high as broad: a grey-brown stalk as thick as an arm that divides again and again into flat jointed branches, all in one plane like a fan and all bent the same way as if by a current, each tip ending in a closed bud like a small fist, papery sheaths hanging from the joints; dull grey, brown and bone. Photographic realism, real sea fan and crinoid texture, every joint readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, leaves, tree with green, flower colours, neon, several plants, hands, vase",
+  "size": [
+   1.7,
+   3.2,
+   0.7
+  ],
+  "count": 16,
+  "where": "gardens: nine; palace: two in basins; causeway: two; breach: three, snapped",
+  "breaks": false,
+  "moves": "sways in the current, all in time",
+  "weight": 2,
+  "by": "row:coral"
+ },
+ {
+  "id": "lamp_phosphor",
+  "what": "a lamp of the city: a basin where something pale lives",
+  "words": "One shallow stone lamp basin on a short fluted stem, standing level, as high as a man's waist and as broad as high: green-black basalt, the bowl filled to the brim with a cluster of small milky grey translucent sea-squirts like clouded glass beads, packed close; mineral crust run down the stem, a whitish-gold band worn thin round the rim. Photographic realism, real basalt and translucent flesh, unlit, every bead readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, light, glow, flame, crystal, blue neon, bird bath, water",
+  "size": [
+   0.9,
+   1.05,
+   0.9
+  ],
+  "count": 30,
+  "where": "every lived-in room (drowned 4, nursery 4, gardens 6, palace 8, bower 1, causeway 4, goldsmiths 1, sluice 2): the cold light itself is the game's",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:yhanthlei"
+ },
+ {
+  "id": "spawn_pool_rim",
+  "what": "the rim of a spawning pool",
+  "words": "One round low pool curb of ancient stone, seen as a ring, eight times as broad as high: a broad smooth rim of green-black basalt worn into shallow seats, inside sloping to a shallow dish of grey silt, a small spout like a fish's mouth at one side, white tube-worms along the outer foot. Photographic realism, real sea-worn stone, every course and pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, water, eggs, bath, fountain, tiles",
+  "size": [
+   3.4,
+   0.45,
+   3.4
+  ],
+  "count": 9,
+  "where": "nursery: nine",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "spawn_cluster",
+  "what": "a cluster of spawn",
+  "words": "One heap of large sea-creature spawn, a little broader than high: some thirty round soft eggs from the size of a fist to the size of a head, grey-brown and half clear like dirty isinglass, each with a dark curled shape no clearer than a stain in it, stuck together by brown leathery strings to a flat stone; a few split and empty, wrinkled. Photographic realism, real fish-spawn skin, wet, every egg readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, light, glow, green slime, alien movie egg, faces, eyes staring, chicken eggs, foetus",
+  "size": [
+   1.5,
+   0.8,
+   1.3
+  ],
+  "count": 11,
+  "where": "nursery: nine, one in each pool, one hung; pits: one",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:coral"
+ },
+ {
+  "id": "niche_changed",
+  "what": "a niche of the city's dead",
+  "words": "One burial niche cut in a block of grey-green stone, front view, flat back, twice as broad as high: a low trapezoid opening in a plain raised frame, in it a skeleton lying on its side with knees drawn up, long-armed, its skull broad and flat with very wide jaws and large round eye sockets, finger bones very long and spread, a thin whitish-gold circlet slipped over the brow; silt drifted in, small white shells grown on the ribs. Photographic realism, real old bone and stone, every bone readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, mummy, flesh, blood, human grinning skull, several skeletons, coffin wood",
+  "size": [
+   2.3,
+   1.1,
+   1.0
+  ],
+  "count": 30,
+  "where": "ossuary: both walls, three high; three variants by turn, one empty by the builder",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "offering_beads",
+  "what": "what Obed dropped over the reef: beads and trinkets",
+  "words": "One spilled heap of sailors' trade goods lying as they sank, twice as broad as high: a burst small oak keg and a rotten net, out of them thousands of dull glass beads run together in drifts, brass bells, tin mirrors gone black, a string of small bangles, clay pipes, two rum bottles; all under grey silt and small shells, colours nearly gone. Photographic realism, real glass, brass and oak, single beads readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, treasure chest, gold coins, bright colours, jewels, pirate, glow",
+  "size": [
+   1.8,
+   0.7,
+   1.4
+  ],
+  "count": 6,
+  "where": "mouth: two; pits: one; sluice: three",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "offering_trinkets_net",
+  "what": "a trawl net with what it had taken",
+  "words": "One old tarred trawl net hung in a heavy bundle from a hook, twice as high as broad, bulging with waterlogged things: sea boots, a cork float, a ship's block, a child's shoe, a lantern, flat fish bones; rope stiff with growth, lead weights hanging below. Dark browns and greys. Photographic realism, real tarred cord, every knot and thing readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, person, body, bright colours, living fish, glow",
+  "size": [
+   1.3,
+   2.4,
+   1.1
+  ],
+  "count": 5,
+  "where": "pits: two; sluice: two; cells: one",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "lead_thingumajig",
+  "what": "the lead thing Walakea gave to Obed",
+  "words": "One small strange casting of dull grey lead, as high as a hand and nearly as broad, standing on a flat edge: a short thick bar bent back on itself into an uneven loop, with three blunt fins on one side and a hole worn smooth through the thicker end, file marks, a frayed cord through the hole, white lead bloom in the corners. Photographic realism, real lead, every file mark readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, letters, coin, cross, fish hook shiny, glow, key",
+  "size": [
+   0.16,
+   0.2,
+   0.09
+  ],
+  "count": 1,
+  "where": "reliquary: on its chest",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bench_goldsmith",
+  "what": "a goldsmith's bench of the city",
+  "words": "One stone workbench of an ancient goldsmith under the sea, front view, standing level, twice as broad as high: a slab of basalt on two blocks, its top cut with round dishes and grooves for hammering, three stone hammers, a row of clay moulds for tall curved crowns, one half-made tiara of pale whitish gold, very high in front and strangely oval, beaten thin, plain waves and fishes in low relief, a heap of thin scrap; silt in the corners. Photographic realism, real basalt and dull pale gold, every tool readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, person, glow, fire, jewels, crown with points, letters, modern tools",
+  "size": [
+   2.4,
+   1.5,
+   1.0
+  ],
+  "count": 3,
+  "where": "goldsmiths: in a row; two bare of the tiara if a second variant is cheap",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "couch_shell",
+  "what": "the couch in the bower",
+  "words": "One low broad couch for lying in the water, a little more than twice as long as high: half of one enormous ridged clam shell set in a cradle of dark stone, bone white outside with brown bands, smooth inside, filled with combed dry brown eel-grass pressed by a heavy body, a woman's old black lace shawl of about 1870 folded at its head. Photographic realism, real shell, weed and lace, every ridge readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, mermaid, person, pearl, pink, glow, bathtub, bed frame",
+  "size": [
+   2.5,
+   1.0,
+   1.7
+  ],
+  "count": 1,
+  "where": "bower",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:coral"
+ },
+ {
+  "id": "torpedo_spent",
+  "what": "a torpedo that did not go off",
+  "words": "One naval torpedo of 1928 lying half on its side in rubble, twelve times as long as thick: grey-painted steel tube with a blunt round nose stove in, riveted joints, four tail fins and two small bronze propellers, one blade bent; paint blistered to rust, young barnacles in a line along the upper side, a torn plate that shows its empty air flask. Photographic realism, real steel and bronze, every rivet readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, letters, numbers, flag, missile, rocket, flames, bright paint",
+  "size": [
+   0.6,
+   0.6,
+   6.2
+  ],
+  "count": 1,
+  "where": "breach: in the yard",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "stage_grating",
+  "what": "the offering stage",
+  "words": "One heavy square bronze platform seen from slightly above, standing level, five times as broad as high: a frame of cast bars crossed into a grating, a low rail with plain ring bosses at the corners, from each corner a thick hand-forged chain rising a little way and cut off straight; green-black and brown patina, worn bright-brown in a path across the middle, weed in the bars, an iron ship's shackle mended into one chain. Photographic realism, real cast bronze, every bar and link readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, elevator cabin, machine, modern steel, buttons, bright green, person",
+  "size": [
+   5.4,
+   1.2,
+   5.4
+  ],
+  "count": 1,
+  "where": "sluice: the lift itself",
+  "breaks": false,
+  "moves": "rides at 3 m/s from -60 to -12 on its four chains",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "weed_hanging",
+  "what": "long weed that shows the current",
+  "words": "One long curtain of deep-sea kelp hanging from a rough stone lip, three times as high as broad: twenty flat leathery ribbons of different length, dark brown and olive black, frilled at the edges, torn at the ends, with small round floats, all bent to one side as if streaming in moving water. Photographic realism, real kelp, every ribbon readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, bright green, leaves, ivy, hair, snakes, glow",
+  "size": [
+   1.4,
+   4.0,
+   0.6
+  ],
+  "count": 24,
+  "where": "undertow: both walls; breach; span: under the bridges; causeway",
+  "breaks": false,
+  "moves": "streams and slackens with the tide",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "chest_sea_marsh",
+  "what": "the sea chest from the Marsh house",
+  "words": "One small sailor's sea chest of about 1840, standing level, lid open, one and a half times as broad as high: camphor wood with dovetailed corners, brass straps gone brown, rope beckets, inside a tortoise-shell comb, a small closed leather picture case, a baby's cap, a string of white-gold beads, all neat under a veil of silt. Photographic realism, true wood grain and brass, every thing readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, octopus, tentacles, suckers, runes, bright gold, letters, initials, treasure, gold coins, pirate, glow, skull",
+  "size": [
+   0.95,
+   0.75,
+   0.55
+  ],
+  "count": 2,
+  "where": "bower; reliquary (closed, lead-lined, under the hoard)",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "gold_armlet_a",
+  "count": 6,
+  "where": "goldsmiths, palace, temple: the finished work"
+ },
+ {
+  "id": "chains_a",
+  "count": 6,
+  "where": "cells; oubliette; sluice"
+ },
+ {
+  "id": "anchor_a",
+  "count": 2,
+  "where": "breach; the lower quay"
+ },
+ {
+  "id": "skeleton_seated_a",
+  "count": 2,
+  "where": "cells: the sailor; oubliette"
+ },
+ {
+  "id": "skeleton_lying_a",
+  "count": 2,
+  "where": "oubliette, cells"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 5,
+  "where": "oubliette, pits"
+ },
+ {
+  "id": "bones_ribcage_a",
+  "count": 2,
+  "where": "the lower quay: a whale's calf"
+ },
+ {
+  "id": "monolith_rlyeh_a",
+  "count": 2,
+  "where": "temple: either side of the mist, inside"
+ },
+ {
+  "id": "ruin_slabs_a",
+  "count": 7,
+  "where": "breach"
+ },
+ {
+  "id": "column_drums_a",
+  "count": 5,
+  "where": "breach: and the one that bridges the gap is column_yhan laid flat"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 9,
+  "where": "breach, cells_deep"
+ },
+ {
+  "id": "rock_basalt_columns_a",
+  "count": 8,
+  "where": "span: on the walls' ledges; the quay's ends"
+ },
+ {
+  "id": "rock_cavern_a",
+  "count": 5,
+  "where": "mouth, pits"
+ },
+ {
+  "id": "keg_a",
+  "count": 2,
+  "where": "mouth"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 5,
+  "where": "as the finds say"
+ }
+]

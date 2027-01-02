@@ -135,7 +135,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const crypt = __DEMO__ ? null : createCryptFx(g, parts.particles); // 2026-12-22: the fire under Ghatanothoa's hall
   const ways = createWayViews(scene, g); // round 62: the plates, tablets and lights of the trails to the open arenas
   const wayFx = createWayFx(g, parts.particles, parts.ground); // ...and their rings, bursts and blight
-  const traps = createTrapViews(scene, g, parts.particles); // 2026-11-27: the dungeons' traps: spikes, darts, blades, jets, slabs, boulders, vents, eyes
+  const traps = createTrapViews(scene, g, parts.particles, { ground: parts.ground, felt: presence.felt }); // 2026-11-27: the dungeons' traps: spikes, darts, blades, jets, slabs, boulders, vents, eyes
   createVigilMarks(g, parts.ground); // round 64: a vigil's ring, and how far it is kept
   const rods = createRodFx(g, parts.particles, parts.beams, lightning); // round 67: the bolts that leap to a walled court's lightning rods
   const court = createCourtLife(scene, g, parts.particles); // round 68: a court's river and its mists, a dam's spillway and its dust (round 75: and its pools)
@@ -157,13 +157,13 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       SEA.chop.value = seaChopNow(g); // the wind raises the sea, slowly (round 30; the simulation eases it, round 55: a body in the water floats on what is drawn). Before anything is set on the water: the tentacles are placed on the surface the sea is drawn at
       strikes?.update(time);
       const outside = !enclosed && !!g.overworld;
-      const seen = !!g.overworld && seesOut(camera.position.x, camera.position.z); // (2026-12-30: what lives out of doors is there still, seen out of a doorway from within)
+      const seen = !!g.overworld && seesOut(camera.position.x, camera.position.z, camera.position.y); // (2026-12-30: what lives out of doors is there still, seen out of a doorway from within)
       fauna.update(camera, time, !seen);
       sky.update(camera, time, !seen);
       lightning.update(time, g.overworld?.region ?? null, !outside, g.overworld?.weather);
       beacons.update(camera, time, !seen);
       poiFx.update(camera, time, !seen);
-      night.update(time, enclosed, gloom, enclosed ? 'land' : openPlace(camera.position.x, camera.position.z));
+      night.update(time, enclosed, gloom, enclosed ? 'land' : openPlace(camera.position.x, camera.position.z, camera.position.y));
       LIGHT_NERVES.madness = madnessOf(g.mind.sanity); // the flames waver harder in a failing mind's world
       weather.update(camera, time, !seen, !outside);
       chimneys.update(camera, time, !seen);

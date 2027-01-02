@@ -1,0 +1,540 @@
+[
+ {
+  "id": "image_spiky_bluestone",
+  "what": "the larger spiky image with the angled foot, of bluish stone",
+  "words": "One small sculpture carved of dull grey-blue stone, of no known people, standing about one and a half times as high as it is wide: a ridged barrel-shaped body like an upright cask with ten blunt ribs, a ring round its middle from which thin straight horizontal arms go out like spokes, a knob at its top and a knob at its foot, each the hub of five long flat tapering arms spread like a starfish and curving slightly outward; the lower star stands on a small faceted block cut at odd angles, no two sides alike. The stone is close-grained, matt, chipped at two arm ends, with old dust in the ribs. Photographic realism, true cut stone, every rib and arm readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several sculptures, plant, flower, metal, face, eyes, sea creature",
+  "size": [
+   0.4,
+   0.62,
+   0.4
+  ],
+  "count": 1,
+  "where": "loft: on the low book cases, left of the table",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:witch_small"
+ },
+ {
+  "id": "bookcase_low_witch",
+  "what": "low case full of books of every age",
+  "words": "One low open bookcase of rough seventeenth-century New England pine boards, about twice as wide as it is high, wedged level under one end with two split blocks, crammed with some forty books of every age: folios in cracked black calf laid flat, thick quartos with clasps, limp vellum bindings gone yellow, bundles of loose leaves tied with string, two books without covers, some leaning, some fallen face down on top. The boards are hand-sawn and grey, the leather rotted to red dust at the spines, cobweb in the corners. Photographic realism, true pine grain and old leather, every book readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bookcases, titles, gilt letters, tidy library, modern books, bones",
+  "size": [
+   1.5,
+   0.8,
+   0.38
+  ],
+  "count": 5,
+  "where": "loft: along the two low sides, propped level on the slanting floor",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "table_bench_fixed",
+  "what": "table and bench pegged to the floor",
+  "words": "One heavy narrow table with its bench, joined to one another by a single frame, New England, about 1690, about twice as long as it is high: a top of two thick pine planks, dark with age and stained in one broad irregular patch, on four square oak legs that go down into two long floor runners through which big square wooden pegs are driven; a plain plank bench standing on the same runners at one side. Tool marks of the adze on every face, knife scores across the top, candle grease in long runs over one edge. Photographic realism, true adzed oak and pine grain, every plank and peg readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tables, picnic table, varnish, blood red, altar, carved symbols",
+  "size": [
+   1.7,
+   0.8,
+   1.25
+  ],
+  "count": 1,
+  "where": "loft: the middle (the same model, true size, in the garret beside the notch)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bowl_chased_pale",
+  "what": "queerly proportioned bowl of pale metal",
+  "words": "One queerly proportioned metal bowl, about as wide as two hands and rather too deep on one side, of a pale silvery grey metal like old pewter, its outside covered with shallow chased curves and angles that cross without repeating, with two very thin delicate handles standing out level at the sides, one bent. A dry brown crust lines the inside to half its height, the rim is worn bright, the chasing dark with old dirt. Photographic realism, true hand-beaten metal, every chased line and handle readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bowls, gold, jewels, chalice, cup, face, runes",
+  "size": [
+   0.42,
+   0.16,
+   0.3
+  ],
+  "count": 1,
+  "where": "loft: on the table",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:witch_small"
+ },
+ {
+  "id": "aperture_pegged_planks",
+  "what": "the sealed aperture: ancient planking held by nine wooden pegs",
+  "words": "One boarded-up opening as a flat panel, New England, about 1692, standing upright, about one and a half times as high as it is wide: five very thick rough oak planks set upright edge to edge with narrow open seams between them, held by three heavier planks laid across, through which nine big square wooden pegs, each as thick as a wrist, are driven, their ends standing out a hand's breadth, mushroomed by the mallet. The oak is grey-black, checked with deep cracks, felted with cobweb and dust, a gnawed half-round notch at the lower corner of one plank. Flat at the back. Photographic realism, true riven oak grain, every plank and peg readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doors, iron nails, hinges, handle, lock, painted, light behind",
+  "size": [
+   1.5,
+   2.2,
+   0.3
+  ],
+  "count": 1,
+  "where": "landing, on the level loft: in the +z partition (the shortcut; it falls outward when the pegs are struck)",
+  "breaks": true,
+  "moves": "the whole panel falls flat onto the loft floor",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "balustrade_dream_terrace",
+  "what": "length of the fantastic balustrade",
+  "words": "One straight length of a chest-high balustrade of pale tin-coloured metal, about two and a half times as long as it is high, delicate and fantastically wrought: thin uprights that lean and cross at unequal angles like the edges of crystals, a smooth narrow top rail, and along the rail at short regular distances five very small spiky figures, each a ridged barrel with thin spoke-like arms and a five-armed star at head and foot, touching the rail at one point only; between the third and fifth one figure is missing, only a jagged stump left. The metal is matt, greyish, worn smooth on the rail. Photographic realism, true cast and drawn metal, every upright and figure readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several railings, wrought iron scrolls, wood, gothic, flowers, human figures, gold",
+  "size": [
+   2.6,
+   1.15,
+   0.2
+  ],
+  "count": 12,
+  "where": "terrace: along its open edge",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:witch_small"
+ },
+ {
+  "id": "city_disc_pinnacle",
+  "what": "a horizontal disc poised on a pinnacle, of the city below the terrace",
+  "words": "One fantastic tower of an unknown city, seen as an architect's stone model, about four times as high as it is wide: a sheer many-sided pinnacle of dark weathered stone that narrows upward in unequal steps, and poised upon its point a broad thin horizontal disc, tilted by a few degrees, with a cluster of small domes, slim minarets and balanced slanting planes standing upon the disc; lesser discs grow from the shaft lower down at three heights. No windows, no doors, edges eaten by age, the lower part plain and rough. Photographic realism, true weathered basalt and granite, every disc and plane readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several towers, castle, mushroom, windows, flags, spaceship, skyscraper, trees",
+  "size": [
+   5,
+   20,
+   5
+  ],
+  "count": 7,
+  "where": "terrace: the city, set at true size near, at a half and a quarter farther off",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "city_domes_minarets",
+  "what": "a block of domes, minarets and balanced planes, of the same city",
+  "words": "One closely built block of an unknown Cyclopean city, seen as an architect's stone model, about as high as it is wide: low swelling domes, thin leaning minarets, prisms and cubes heaped at unequal angles, and great flat slabs balanced across them on their edges, narrow black lanes cut deep between; everything of one dark weathered stone with paler veins, no windows, no doors, corners broken, dust in the hollows. Photographic realism, true weathered stone, every dome and slab readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cities, mosque crescent, cross, windows, houses, roofs with tiles, trees, castle walls",
+  "size": [
+   12,
+   11,
+   12
+  ],
+  "count": 9,
+  "where": "terrace: the city between the pinnacles, seen from above",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rock_crone_kneeling",
+  "what": "the rock like an old woman kneeling",
+  "words": "One weathered boulder of dark bare rock, half as high again as it is wide, a natural stone and not a statue, whose worn outline happens to suggest a bent old woman kneeling with her arms crossed before her, a hood-like overhang of stone above, a shoulder line, a heavy skirt-like base: no face, no hands, no carving, only cracks, flaking layers and lichen that fall so. Its foot is broad and rough, one side sheared flat by frost. Photographic realism, real frost-split rock, every fracture and layer readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several rocks, statue, sculpture, face, eyes, carved folds, praying monk, moss green",
+  "size": [
+   1.1,
+   1.6,
+   1.2
+  ],
+  "count": 1,
+  "where": "hillside: at the top of the slope",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:stone_guests"
+ },
+ {
+  "id": "rock_small_pointing",
+  "what": "the low rock beside it that seems to point",
+  "words": "One small weathered rock of dark bare stone, about twice as long as it is high, a natural stone and not a statue, low and hunched like a small beast sitting, from whose front a thin splinter of the same stone stands out level like a short arm pointing; no face, no paws, only cracks, layers and a little grey lichen. Photographic realism, real frost-split rock, every fracture readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several rocks, statue, rat, animal, eyes, hand, carved",
+  "size": [
+   0.9,
+   0.5,
+   0.5
+  ],
+  "count": 1,
+  "where": "hillside: beside the kneeling rock; its splinter points back to the slit",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rathole_plaster_gnawed",
+  "what": "the ragged plaster and lath round a gnawed hole",
+  "words": "One wall panel of old lath and plaster with a gnawed hole at its foot, New England, eighteenth century, a flat panel standing upright, about as high as it is wide: a low arched ragged hole broad at the floor, its edge of splintered split-oak laths standing out like broken teeth, each chewed to a point, crumbling horsehair plaster round it in thick broken lips, three layers of torn brown and green wallpaper curling away above, long parallel scratches beside it, plaster dust and lath ends heaped on its lower edge. Flat at the back; the hole goes right through. Photographic realism, true split oak and hair plaster, every lath and paper layer readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several panels, brick, door, cartoon mouse hole, round arch of stone, blood",
+  "size": [
+   4.6,
+   4.2,
+   0.6
+  ],
+  "count": 1,
+  "where": "gulf and garret: the gigantic rat-hole, both sides of the wall; the same at a tenth of its size in `gilman`, a brass candlestick jammed in it, and in `elwood`",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tin_sheet_gnawed",
+  "what": "sheet of tin nailed over a hole and torn",
+  "words": "One rectangular sheet of old tinplate, about one and a half times as wide as it is high, that was nailed over a hole and torn loose: two corners still flat with bent square nails through them, one long side curled outward and ripped in points, toothmarks along the tear, rust in brown blooms, the rest dull grey with dents. Flat at the back. Photographic realism, true rusted sheet tin, every nail and torn point readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several sheets, roof, printed can label, silver foil, sign",
+  "size": [
+   1.5,
+   1.0,
+   0.12
+  ],
+  "count": 3,
+  "where": "gilman: beside the rat-hole at .35 m; elwood: over the first hole; garret: on the slant wall at 4.5 m",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bones_small_heap",
+  "what": "the ossuary under the slant: a deep heap of small old bones",
+  "words": "One broad low heap of very many small thin old bones in dry pale earth, about four times as wide as it is high, sloping down to one long side and straight at the back: on top slender whole bones, ribs like twigs, small shoulder blades, below them broken and crumbled ones, lowest only a pale grey crust; among them a few scraps of dark cloth, a rusted buckle, a little shoe sole. Old ivory, brown and grey, dusty and dry, cobweb between. Photographic realism, true dry bone, every small bone readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several heaps, skull, human face, flesh, blood, large bones, weapons, treasure",
+  "size": [
+   4.2,
+   0.9,
+   2.4
+  ],
+  "count": 1,
+  "where": "gulf: the broad end, behind the fallen timber",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "samovar_brass_dombrowski",
+  "what": "Dombrowski's samovar",
+  "words": "One Polish brass samovar of about 1900, standing about twice as high as it is wide: a round urn-shaped body with turned bands on a pierced foot, two side handles of black wood, a spout with a key-shaped tap, a small enamelled teapot on its crown. The brass is brown and spotted, bright only at the tap, one foot bent, lime crusted under the spout. Photographic realism, true worn brass, every band and handle readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several samovars, gold, ornament with figures, tray, cups",
+  "size": [
+   0.36,
+   0.62,
+   0.34
+  ],
+  "count": 1,
+  "where": "dombrowski: on the drawers",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "shrine_loomfixer",
+  "what": "Mazurewicz's candle bank and crucifix",
+  "words": "One poor man's household shrine of a Polish mill hand in New England, about 1927, standing against a wall, about as high as it is wide: a wooden bobbin crate covered with a lace cloth gone brown, on it some thirty candle stubs of all heights in saucers and tin lids, wax run down over the cloth in thick curtains to the floor, in the middle a plain nickel crucifix a hand high leaning on the wall, a rosary of dark wooden beads round it, a jam jar of dried flowers. Flat at the back. Photographic realism, true wax, lace and nickel, every candle and bead readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several shrines, flames, picture, portrait, gold, church altar, statue of a saint",
+  "size": [
+   1.1,
+   0.95,
+   0.5
+  ],
+  "count": 1,
+  "where": "parlour: beside the bricked-up hearth, three of its candles lit by the engine",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bench_loomfixer",
+  "what": "a loomfixer's bench",
+  "words": "One loomfixer's work bench from a Massachusetts textile mill, about 1920, about twice as wide as it is high: a scarred maple top on cast-iron legs, a vice at one end, on it wooden shuttles with steel tips, a comb-like steel reed, a bundle of heddle wires on their frame, bobbins of grey yarn, two long spanners, an oil can. Black with oil and lint, the wood polished by sleeves at the front edge. Photographic realism, true maple, cast iron and steel wire, every shuttle and tool readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several benches, sewing machine, modern tools, plastic, brand name",
+  "size": [
+   1.5,
+   1.15,
+   0.6
+  ],
+  "count": 1,
+  "where": "parlour: under the street window",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "nest_jenkin",
+  "what": "the den's nest, everything at the height of one's knee",
+  "words": "One nest of a cunning animal, a low thick ring about three times as wide as it is high: shredded wallpaper, book leaves torn in strips, hair, lace, a child's grey stocking, horsehair and straw trodden into a hollow bowl, and set along its rim in order small stolen things: buttons in a row by their size, a thimble, a bent spoon, a brass key, a bone comb. Dry, dirty, the paper yellow and brown. Photographic realism, true torn paper, hair and small metal things, every strip and button readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several nests, eggs, bird, rat, animal, tidy, printed text, coins, bones",
+  "size": [
+   1.6,
+   0.45,
+   1.5
+  ],
+  "count": 1,
+  "where": "burrow: against its far side",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "pump_yard_iron",
+  "what": "iron yard pump",
+  "words": "One cast-iron yard pump of a New England back court, about 1870, standing about four times as high as it is wide: a fluted column with a round cap, a long curved handle standing half up, a beaked spout, bolted to a worn granite block with a hollow in it. The iron is rust brown with scales of old dark paint, the handle bright from hands, moss at the foot. Photographic realism, true cast iron, every bolt and flute readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several pumps, bright red paint, water, bucket",
+  "size": [
+   0.7,
+   1.6,
+   0.4
+  ],
+  "count": 1,
+  "where": "outside: the yard (also `shunned_cellar`, garden)",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "row:farm"
+ },
+ {
+  "id": "bed_iron_a",
+  "count": 5,
+  "where": "parlour, elwood, gilman; garret at its true size"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 4,
+  "where": "kitchen, gilman, garret, elwood"
+ },
+ {
+  "id": "chair_ladderback_a",
+  "count": 6,
+  "where": "landing, gilman, garret, elwood, kitchen"
+ },
+ {
+  "id": "range_iron_a",
+  "count": 1,
+  "where": "kitchen: crooked in the old hearth"
+ },
+ {
+  "id": "trunk_steamer_a",
+  "count": 2,
+  "where": "dombrowski: half packed; vault"
+ },
+ {
+  "id": "wardrobe_a",
+  "count": 1,
+  "where": "dombrowski, one door open"
+ },
+ {
+  "id": "chair_wing_a",
+  "count": 1,
+  "where": "dombrowski"
+ },
+ {
+  "id": "washstand_a",
+  "count": 2,
+  "where": "parlour, lodgers"
+ },
+ {
+  "id": "drawers_a",
+  "count": 1,
+  "where": "dombrowski"
+ },
+ {
+  "id": "stove_iron_a",
+  "count": 1,
+  "where": "parlour: the pipe in the hearth"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 5,
+  "where": "pantry, cellar"
+ },
+ {
+  "id": "jar_stoneware_a",
+  "count": 6,
+  "where": "pantry"
+ },
+ {
+  "id": "sacks_a",
+  "count": 3,
+  "where": "pantry, cellar, sump"
+ },
+ {
+  "id": "crate_low_a",
+  "count": 5,
+  "where": "cellar, vault, letter-boxes in the hallway"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 5,
+  "where": "hallway, lodgers, dombrowski, landing, elwood"
+ },
+ {
+  "id": "lantern_hanging_a",
+  "count": 3,
+  "where": "back_stair, cellar"
+ },
+ {
+  "id": "candles_a",
+  "count": 4,
+  "where": "vault, sump, closet, garret"
+ },
+ {
+  "id": "bottles_a",
+  "count": 3,
+  "where": "vault"
+ },
+ {
+  "id": "rubble_brick_a",
+  "count": 3,
+  "where": "vault: the gnawed hole; ratholes"
+ },
+ {
+  "id": "rubble_fieldstone_a",
+  "count": 2,
+  "where": "ratholes"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 3,
+  "where": "ratholes, burrow"
+ },
+ {
+  "id": "stool_a",
+  "count": 2,
+  "where": "closet, kitchen"
+ },
+ {
+  "id": "razor_a",
+  "count": 1,
+  "where": "parlour: the weapon"
+ },
+ {
+  "id": "tome_a",
+  "count": 2,
+  "where": "closet, burrow"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 3,
+  "where": "burrow, hillside, terrace"
+ },
+ {
+  "id": "bucket_a",
+  "count": 2,
+  "where": "kitchen, yard"
+ },
+ {
+  "id": "cartridge_box_a",
+  "count": 1,
+  "where": "kitchen"
+ },
+ {
+  "id": "knife_grotesque_great",
+  "what": "the great knife that lay on the bones",
+  "words": "One very large old ceremonial knife of no known people, about five times as long as it is wide, lying flat: a broad heavy blade of dull dark bronze, curved forward and hollowed along one side, its edge nicked and thin with whetting; a grip of brown bone bound with twisted wire; the guard and the pommel overcrowded with cast ornament, knotted ridges, blunt spines and small spiral bosses that do not match from one side to the other. Green-black patina, bright only along the edge, old dirt packed in the ornament. Photographic realism, true cast bronze and worn bone, every ridge and turn of wire readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several knives, sword, dagger with jewels, gold, skull, blood, runes, dragon, face",
+  "size": [
+   0.62,
+   0.05,
+   0.13
+  ],
+  "count": 1,
+  "where": "gulf: laid on the ossuary",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:witch_small"
+ },
+ {
+  "id": "couch_stained",
+  "what": "the guest's couch with the bedclothes pulled down",
+  "words": "One plain old couch of about 1905 made up as a bed for a guest, about twice and a half as long as it is wide: low turned wooden feet, one rolled end, brown worn plush showing at the foot; over it a mattress sheet and two coarse grey blankets thrown back in stiff folds to one side, a striped pillow with a hollow in it; in the middle of the blankets and the sheet one large irregular stain, dried dark brown, stiffening the wool. Photographic realism, true worn plush, wool and ticking, every fold and foot readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several couches, person, body, bright red, wet blood, gore, modern sofa, cushions",
+  "size": [
+   1.95,
+   0.75,
+   0.8
+  ],
+  "count": 1,
+  "where": "elwood: against the street side, across the room from the host's bed",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "snowshoes_ash",
+  "what": "a pair of Canadian snowshoes",
+  "words": "One pair of old French-Canadian snowshoes tied together sole to sole and standing upright, about three times as high as they are wide: long bent ash frames that narrow to a tail, two cross bars, a close net of rawhide laced across, a few laces broken and hanging, worn leather toe straps with one buckle. The wood is grey-brown and polished at the rims, the hide yellowed. Photographic realism, true bent ash and rawhide, every lace readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several pairs, tennis racket, skis, snow, modern metal frame",
+  "size": [
+   0.36,
+   1.1,
+   0.14
+  ],
+  "count": 1,
+  "where": "desrochers: on a nail by the door",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "plumb_bob_chalk",
+  "what": "plumb-bob on its line with a chalked lath",
+  "words": "One brass plumb-bob hanging on its cord from a short bent square nail in a narrow pine lath, about six times as high as it is wide: the bob turned like a small top with a steel point, brown with handling, the cord grey with chalk and knotted twice; the lath split at its end and marked with a few pencilled cross lines. Photographic realism, true worn brass, cord and split pine, every knot readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, numbers, ground plane, pedestal, base plate, several bobs, pendulum clock, string of beads, gold",
+  "size": [
+   0.12,
+   0.9,
+   0.1
+  ],
+  "count": 1,
+  "where": "gilman: from a nail in the slant wall, hanging a hand's breadth off the plaster",
+  "breaks": false,
+  "moves": "swings a little when a floor speaks",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "crucifix_nickel_broken",
+  "what": "the nickel crucifix with its chain broken",
+  "words": "One small cheap nickel crucifix on a thin chain, lying flat, about one and a half times as high as it is wide: a plain thin stamped cross with a small worn figure, a ring at its head, some twenty centimetres of fine cable chain through the ring, snapped at one link and trailing in two loose ends. The plating is rubbed through to yellow brass at the edges, grey dirt in the hollows. Photographic realism, true worn nickel plate, every link readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several crosses, gold, jewels, rosary beads, blood",
+  "size": [
+   0.12,
+   0.02,
+   0.18
+  ],
+  "count": 1,
+  "where": "burrow: by the nest",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rug_worn_a",
+  "count": 1
+ },
+ {
+  "id": "table_round_a",
+  "count": 1
+ },
+ {
+  "id": "candlestick_brass_a",
+  "count": 1
+ }
+]

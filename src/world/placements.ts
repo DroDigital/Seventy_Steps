@@ -22,7 +22,7 @@ import { echoCaches, roundCaches, silverRoom } from './caches';
 import type { Prop } from './props';
 import { applySpawn, editInPlace, siteAt, siteFace } from './edits/editApply';
 import { colliderBounds, type Collider } from './colliders';
-import { layoutDungeon, type DungeonLayout } from './dungeonKit';
+import { floorAt, layoutDungeon, type DungeonLayout } from './dungeonKit';
 import { hillOutside } from './hillOutside';
 import { doorwayClear, dungeonParts, partCollider, windowClear, type Part } from './dungeonParts';
 import { shortcutsOf, type ShortcutPlace } from './shortcutPlan';
@@ -98,7 +98,7 @@ export interface SpawnPoint {
   region: string;
   at: Place;
   unique: boolean; // bosses and optional bosses stay slain
-  arena?: { x: number; z: number; radius: number; gap?: (p: XZ) => number }; // a boss's: its ring, and the walls of its court or its room (systems/fightTypes.ts `ArenaCircle`)
+  arena?: { x: number; z: number; y?: number; tall?: number; radius: number; gap?: (p: XZ) => number }; // a boss's: its ring, and the walls of its court or its room (systems/fightTypes.ts `ArenaCircle`)
   lurk?: boolean; // round 127: it lies in wait, hidden, until it springs (systems/ambush.ts)
   does?: Doing; // what one of the open ground is about at its post (data/openGround.ts `STRAYS`; 2026-12-29)
 }
@@ -191,7 +191,7 @@ function* build(): Generator<void, WorldLayout> {
   };
   const gate: GateFn = (region, x, z, y, id, name, to, face) => {
     const f = DIRS[face];
-    w.gates.push({ id, name, to, region, x, z, y, face, arrive: { x: x + f.x * WORLD.gateArrive, z: z + f.z * WORLD.gateArrive, yaw: yawOfDir(face) } });
+    w.gates.push({ id, name, to, region, x, z, y, face, arrive: { x: x + f.x * WORLD.gateArrive, y, z: z + f.z * WORLD.gateArrive, yaw: yawOfDir(face) } });
     const s = side(face);
     for (const [a0, a1, o0, o1] of GATE_SOLID[GATE_FRAME[id] ?? 'miskatonic']) for (const k of [-1, 1]) { // its frame, to either side of the way through
       const [xs, zs] = [[a0, a1].flatMap((a) => [o0, o1].map((o) => x + s.x * k * a + f.x * o)), [a0, a1].flatMap((a) => [o0, o1].map((o) => z + s.z * k * a + f.z * o))];
@@ -281,7 +281,7 @@ function* build(): Generator<void, WorldLayout> {
       for (const d of outside) propCollide(d, collide);
       const first = layout.rooms[0];
       const on = first && layout.rooms.find((r) => r.def.from === first.def.id); // the way on: a sealed entrance's own axis faced its back wall (round 12)
-      if (def.id === DREAM_DESCENT && first) w.dream = { x: first.x, z: first.z, yaw: on ? yawOf(on.x - first.x, on.z - first.z) : yawOfDir(first.axis) };
+      if (def.id === DREAM_DESCENT && first) w.dream = { x: first.x, y: floorAt(first, first.x, first.z), z: first.z, yaw: on ? yawOf(on.x - first.x, on.z - first.z) : yawOfDir(first.axis) };
       yield;
     }
   }

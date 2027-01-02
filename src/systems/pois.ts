@@ -104,8 +104,9 @@ export function poiSystem(g: Game): void {
   const now = new Set<string>();
   within.set(g, now);
   let dread = 0; // the heaviest of the dread of the places stood in (read by sanity.ts's drain until the next look)
+  const under = !!g.world.tiers?.at(p.x, p.z); // (one in a crypt beneath a place of the land is not in it)
   for (const s of poiSitesOf(region)) {
-    const d = Math.hypot(s.x - p.x, s.z - p.z);
+    const d = planGap(g.world, under ? { x: s.x, y: g.world.ground(s.x, s.z), z: s.z } : s, p);
     const def = s.def;
     if (d > POI.range || !demoAllows(g, s)) continue;
     setDown(g, s);
@@ -133,3 +134,4 @@ export function poiSystem(g: Game): void {
 }
 
 export { poiSite } from '../world/poiSites';
+import { planGap } from '../world/storeys';

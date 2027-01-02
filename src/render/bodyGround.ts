@@ -26,8 +26,8 @@ export function createBodyGround(g: Game): BodyGround {
   return {
     of(id, x, y, z, hover) {
       frame++;
-      const ground = g.world.ground(x, z);
-      const water = hover > 0 ? null : waterOver(g, x, z); // (null in a dungeon's room, which is dry, however deep: round 122)
+      const ground = g.world.ground(x, z, y);
+      const water = hover > 0 ? null : waterOver(g, x, z, y); // (null in a dungeon's room, which is dry, however deep: round 122)
       const wet = water !== null && ground < water - 0.05;
       let k = known.get(id);
       if (!k || frame - k.at > EVERY) {

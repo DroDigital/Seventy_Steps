@@ -9,6 +9,7 @@ import { turnToward, type V3 } from '../core/geom';
 import { STANCE } from '../data/bossTuning';
 import { REALITY } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
+import { apartInHeight } from '../world/storeys';
 import { inWindow, moveDef } from './actions';
 import { paceOf } from './afflictions';
 import { stepAt } from './travel';
@@ -86,12 +87,13 @@ export function movementSystem(g: Game, dt: number): void {
     if (jumped) grounded(g, id);
     else stopAtRock(g, { x: wasX, y: wasY, z: wasZ }, tr.pos); // (2026-12-22: the coast's rock is not walked up)
     const x = tr.pos.x, z = tr.pos.z;
-    const floor = g.world.ground(x, z);
+    const from = jumped ? tr.pos.y : wasY; // (a step is from the floor one stood on, or from the height one falls at)
+    const floor = g.world.ground(x, z, from);
     tr.pos.y = jumped ? floor : heldAt(g, id, wasY, tr.pos, floor); // round 127: over a ledge's drop the body keeps its height...
     if (b.squeeze) giveWay(g.world, tr.pos, b, b.squeeze, { x: wasX, z: wasZ });
     else resolveCapsule(g.world, tr.pos, b.radius, b.height, id === g.player.id && !!g.overworld);
     // A push across a ledge can change the floor. Otherwise keep the exact sample from before collision.
-    const landing = x === tr.pos.x && z === tr.pos.z ? floor : g.world.ground(tr.pos.x, tr.pos.z);
+    const landing = x === tr.pos.x && z === tr.pos.z ? floor : g.world.ground(tr.pos.x, tr.pos.z, from);
     tr.pos.y = jumped ? landing : fallStep(g, id, wasY, tr.pos, dt, landing); // ...and falls to the floor below (drops.ts)
     if (b.squeeze) feelRoom(g.world, b, tr.pos, tr.yaw, dt);
   }
@@ -148,7 +150,7 @@ function separate(g: Game): void {
     for (let j = i + 1; j < bodies.length; j++) {
       const bb = bodies[j];
       const { pos: pb, fixed: fixedB } = bb;
-      if (fixedA && fixedB) continue;
+      if ((fixedA && fixedB) || apartInHeight(g.world, pa, pb, ba.height, bb.height)) continue; // (one on a gallery does not push one under it)
       if (mate !== undefined && ((ba.id === me && bb.id === mate) || (ba.id === mate && bb.id === me))) {
         makeRoom(ba.id === me ? pa : pb, transform.get(me)!.yaw, ba.id === me ? pb : pa, ba.radius + bb.radius);
         continue;

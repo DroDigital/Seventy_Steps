@@ -8,7 +8,7 @@ import { inDungeon, standable } from '../world/terrain';
 import { engagedFights } from './bossFight';
 import { isAbsent, type Game } from './components';
 
-/** A dungeon room, or a boss arena out to the chariot's own margin. */
+/** A dungeon room, or a boss arena out to the chariot's own margin. (Asked of the land: a mount is ridden nowhere else, and over a buried crypt it may be.) */
 export function mountPlaceForbidden(x: number, z: number): boolean {
   if (inDungeon(x, z)) return true;
   const margin = MOUNT_TRAVERSAL.radius;
@@ -68,7 +68,7 @@ function groundRidden(g: Game, sample: V3, atY: number, ahead: number, yaw: numb
   for (const side of [-1, 1]) { // a broad axle cannot perch on a steep edge that happens to miss its centreline
     const x = sample.x + Math.cos(yaw) * radius * side;
     const z = sample.z - Math.sin(yaw) * radius * side;
-    const at = { x, y: g.world.ground(x, z), z };
+    const at = { x, y: g.world.ground(x, z, sample.y), z };
     if (edge && overVoid(at)) continue;
     if (!mountGroundAllowed(g, at) || Math.abs(at.y - sample.y) > steep * radius + 0.1) return false;
   }
@@ -82,8 +82,8 @@ function groundRidden(g: Game, sample: V3, atY: number, ahead: number, yaw: numb
 export function footprintClear(g: Game, at: V3, yaw: number, edge = false): boolean {
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
   for (const [ahead, radius] of shapeOf(g)) {
-    const sample = { x: at.x + s * ahead, y: 0, z: at.z + c * ahead };
-    sample.y = g.world.ground(sample.x, sample.z);
+    const sample = { x: at.x + s * ahead, y: at.y, z: at.z + c * ahead };
+    sample.y = g.world.ground(sample.x, sample.z, sample.y);
     if (!groundRidden(g, sample, at.y, ahead, yaw, radius, edge)) return false;
     if (!(edge && overVoid(sample)) && pressed(g, sample, radius)) return false;
   }
@@ -93,7 +93,7 @@ export function footprintClear(g: Game, at: V3, yaw: number, edge = false): bool
 /** How steep the ground under a mount is along its way, up positive. */
 export function gradeAt(g: Game, at: V3, yaw: number): number {
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
-  return (g.world.ground(at.x + s * 1.5, at.z + c * 1.5) - g.world.ground(at.x - s * 1.5, at.z - c * 1.5)) / 3;
+  return (g.world.ground(at.x + s * 1.5, at.z + c * 1.5, at.y) - g.world.ground(at.x - s * 1.5, at.z - c * 1.5, at.y)) / 3;
 }
 
 const GYRE = 2.2; // m²: how unwilling a rig is to come round against being pushed aside whole
@@ -110,14 +110,14 @@ export function shoulder(g: Game, at: V3, yaw: number, most: number): { at: V3; 
     let [depth, lever] = [0, 0];
     const [s, c] = [Math.sin(facing), Math.cos(facing)];
     for (const [ahead, radius] of shapeOf(g)) {
-      const sample = { x: pos.x + s * ahead, y: 0, z: pos.z + c * ahead };
-      sample.y = g.world.ground(sample.x, sample.z);
+      const sample = { x: pos.x + s * ahead, y: pos.y, z: pos.z + c * ahead };
+      sample.y = g.world.ground(sample.x, sample.z, sample.y);
       const push = overVoid(sample) ? null : pressed(g, sample, radius);
       const d = push ? Math.hypot(push.x, push.z) : 0;
       if (push && d > depth) [deepest, depth, lever] = [push, d, ahead];
     }
     if (!deepest) {
-      pos.y = g.world.ground(pos.x, pos.z);
+      pos.y = g.world.ground(pos.x, pos.z, pos.y);
       return footprintClear(g, pos, facing, true) ? { at: pos, yaw: facing } : null;
     }
     const aside = deepest.x * c - deepest.z * s; // to its left

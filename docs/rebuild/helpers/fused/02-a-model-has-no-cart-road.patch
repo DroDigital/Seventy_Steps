@@ -1,0 +1,28 @@
+From 8218b9d4be8db585b102cecd2171a27194f3a399 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 19:57:23 +0000
+Subject: [PATCH] Fused: a model is no ground, and has no cart road's ruts (its
+ program did not compile with both)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01U2DbPiifAwPNomZvgKZg69
+---
+ src/render/shaders/world.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/render/shaders/world.ts b/src/render/shaders/world.ts
+index 48d18cb2b..8cc02d449 100644
+--- a/src/render/shaders/world.ts
++++ b/src/render/shaders/world.ts
+@@ -1076,7 +1076,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
+ #ifdef SCULPTED
+   hollowed = true;
+ #endif
+-#if !defined(CREATURE_MODEL) && !defined(SNOW_ALONE) && !defined(LAID_GROUND)
++#if !defined(CREATURE_MODEL) && !defined(FINISH) && !defined(SNOW_ALONE) && !defined(LAID_GROUND)
+   if (abs(cart.slope) > 0.001) { // a cart road's ruts, which the light finds as it does a form
+     vec3 r1 = cross(dpy, n), r2 = cross(n, dpx);
+     float det = dot(dpx, r1);
+-- 
+2.43.0
+

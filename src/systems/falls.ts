@@ -67,7 +67,7 @@ const RING = Array.from({ length: 8 }, (_, k) => [Math.cos((k * Math.PI) / 4), M
  * at the height of the deck it stepped off (2026-12-23, a harbour's pier).
  */
 function onLand(w: CollisionWorld, pos: V3): boolean {
-  return inDungeon(pos.x, pos.z) || (Math.min(pos.y, w.ground(pos.x, pos.z)) > SEA && !strandAt(pos.x, pos.z)?.face);
+  return inDungeon(pos.x, pos.z, pos.y) || (Math.min(pos.y, w.ground(pos.x, pos.z, pos.y)) > SEA && !strandAt(pos.x, pos.z)?.face);
 }
 
 /** One foot's hold: on the land and clear of a drop. (A point beside the body stands on the ground there, not at the body's height.) */
@@ -85,15 +85,15 @@ function holdOf(w: CollisionWorld, pos: V3, h: number): 'floor' | 'edge' | 'air'
   if (holds(w, pos.x, pos.z, pos.y, h)) return 'floor';
   const foot = (c: number, s: number): boolean => {
     const [x, z] = [pos.x + c * FALL.foot, pos.z + s * FALL.foot];
-    return holds(w, x, z, Math.max(pos.y, w.ground(x, z)), h);
+    return holds(w, x, z, Math.max(pos.y, w.ground(x, z, pos.y)), h);
   };
   return RING.some(([c, s]) => foot(c, s)) ? 'edge' : 'air';
 }
 
 /** Feet that can stand: on a realm's ground or its coast's, clear of a drop, and above the sea outside a dungeon. */
 export function footingSafe(g: Game, pos: V3, r: number, h: number): boolean {
-  if (!standable(pos.x, pos.z) || inFall(g.world, pos, r, h) || collapsedFloorAt(g, pos.x, pos.z)) return false;
-  return inDungeon(pos.x, pos.z) || pos.y > SEA;
+  if (!standable(pos.x, pos.z) || inFall(g.world, pos, r, h) || collapsedFloorAt(g, pos.x, pos.z, pos.y)) return false;
+  return inDungeon(pos.x, pos.z, pos.y) || pos.y > SEA;
 }
 
 /** The death, where it falls to: the Lost Echoes lie on the ground at the lip. */
@@ -104,7 +104,7 @@ function beginDeath(g: Game, lip: V3): void {
   if (a.move === 'death' && h.hp <= 0) return;
   h.hp = 0;
   startMove(a, 'death');
-  g.events.emit('Died', { entity: id, killer: null, at: { x: lip.x, y: g.world.ground(lip.x, lip.z), z: lip.z } });
+  g.events.emit('Died', { entity: id, killer: null, at: { x: lip.x, y: g.world.ground(lip.x, lip.z, lip.y), z: lip.z } });
 }
 
 /** The body goes over: what it was doing is let go of, the run-up it had is carried a little way, and gravity takes it. */
@@ -129,7 +129,7 @@ function beginFall(g: Game, lip: V3): void {
 
 /** Whether what ends the land here is the sea, and not a pit: outside a dungeon, with the feet at the water or over a cliff's face, whose foot stands in it, and clear of every pit and gap (round 55). */
 function overSea(g: Game, pos: V3, h: number): boolean {
-  return !inDungeon(pos.x, pos.z) && (pos.y <= SEA + 0.05 || !!strandAt(pos.x, pos.z)) && !inFall(g.world, pos, FALL.foot, h);
+  return !inDungeon(pos.x, pos.z, pos.y) && (pos.y <= SEA + 0.05 || !!strandAt(pos.x, pos.z)) && !inFall(g.world, pos, FALL.foot, h);
 }
 
 /** One frame of the drop; at its foot the death, with the body left there in the dark (movement.ts leaves it be until the next waking). */
@@ -176,10 +176,10 @@ export function fallSystem(g: Game): void {
   if (g.player.falling) return dropStep(g, g.player.falling);
   if (a.move === 'death') return;
   let hold = holdOf(g.world, tr.pos, b.height);
-  if (hold !== 'air' && collapsedFloorAt(g, tr.pos.x, tr.pos.z)) {
+  if (hold !== 'air' && collapsedFloorAt(g, tr.pos.x, tr.pos.z, tr.pos.y)) {
     hold = RING.some(([dx, dz]) => {
       const [x, z] = [tr.pos.x + dx * FALL.foot, tr.pos.z + dz * FALL.foot];
-      return !collapsedFloorAt(g, x, z) && holds(g.world, x, z, Math.max(tr.pos.y, g.world.ground(x, z)), b.height);
+      return !collapsedFloorAt(g, x, z, tr.pos.y) && holds(g.world, x, z, Math.max(tr.pos.y, g.world.ground(x, z, tr.pos.y)), b.height);
     }) ? 'edge' : 'air';
   }
   if (hold === 'floor') LIP.set(g, { ...tr.pos }); // the last feet on the floor: the Echoes will lie here

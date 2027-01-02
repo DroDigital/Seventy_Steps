@@ -1,0 +1,469 @@
+[
+ {
+  "id": "door_plank_high",
+  "what": "solid plank door in a window's place",
+  "words": "One heavy door set where an upper window used to be, New England farm, about 1914, flat at the back, about one and a half times as high as it is wide: the old window's moulded frame of grey pine cut out larger, and in it a door of thick rough planks held by three iron straps, far stronger than the wall about it, standing ajar; its lower half and one jamb polished dark by the shoulders of cattle, long black tar run down from the sill. Photographic realism, true weathered wood, every plank readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doors, window glass, writing, new paint, carved, barn door with X brace, lamp",
+  "size": [
+   2.2,
+   3.0,
+   0.5
+  ],
+  "count": 1,
+  "where": "landing: at the head of the runway, in the rear of the east gable",
+  "breaks": false,
+  "moves": "one leaf, opens inward",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "runway_cleated",
+  "what": "cleated cattle ramp section",
+  "words": "One section of a cleated wooden runway for cattle, New England farm, about 1914, about one and a half times as long as it is wide, sloping up gently: three long beams under wide thick planks, stout cross-cleats nailed every short step, low kick-boards at both sides, all on two trestles of cut logs. The middle is worn smooth and brown by hooves, the cleats black, dried mud and hair in the corners. Photographic realism, true weathered wood, every cleat readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several ramps, stairs, handrail new, metal, ship gangway, animals, blood red",
+  "size": [
+   2.8,
+   1.9,
+   4.0
+  ],
+  "count": 3,
+  "where": "landing: end to end, each on higher trestles than the last",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "gate_barred_cattle",
+  "what": "barred farm gate",
+  "words": "One tall double gate of a cattle yard, New England, about 1910, closed, about as wide as it is high: two leaves of vertical slabs with a hand's gap between them, three rails, long hand-forged strap hinges on square posts as thick as a man, and across the back a squared timber lying in four iron hooks. Grey wood, rust runs under every nail, the lowest hand's breadth rotten. Photographic realism, every slab readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several gates, picket fence, castle gate, new wood, writing, wire",
+  "size": [
+   3.2,
+   2.7,
+   0.5
+  ],
+  "count": 1,
+  "where": "landing: its south side, the bar toward the court",
+  "breaks": false,
+  "moves": "the timber lifts out; the leaves swing",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "timbers_burst",
+  "what": "heap of burst house timbers",
+  "words": "One wide heap of what burst out of a farmhouse wall, New England, about 1928, about three times as wide as it is high: splintered hewn beams, rafters with their pegs, grey clapboards still nailed to sheathing, one whole window with planks nailed over it, laths and plaster, all flung one way; the inner faces black with a thick dried tarry stuff that hangs in strings between them. Photographic realism, true split wood, every beam readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several heaps, neat stack, bricks, fire, metal, new lumber, furniture",
+  "size": [
+   5.5,
+   1.7,
+   4.0
+  ],
+  "count": 4,
+  "where": "yard: under the burst west end and across the yard; pasture: one, on the hill side",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rafters_stub",
+  "what": "sawn attic joists on a wall",
+  "words": "One stretch of the inside of a farmhouse wall under the roof, New England, about 1790, flat at the back, about twice as wide as it is high: wide unpainted boards with two windows planked shut from inside, and above them a row of six thick hewn joist-ends sawn off a hand's breadth from the wall. The boards are dark and licked smooth in round patches at the height of a man's chest, black tar in the joints. Photographic realism, true hewn wood, every board readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several walls, furniture, wallpaper, window glass, paint, carved, fireplace",
+  "size": [
+   6.0,
+   3.6,
+   0.5
+  ],
+  "count": 8,
+  "where": "upstairs: along both long walls",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "trough_doors",
+  "what": "long trough made of doors",
+  "words": "One long crude feeding trough knocked together out of old panelled house doors, New England farm, about 1920, about six times as long as it is wide: two doors for its sides, planks for its bottom, their china knobs and iron latches still on them, braced with rope and fence rails, its rim gnawed and worn round, black crust inside. Photographic realism, true worn wood, every panel readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several troughs, food, animals, stone, new wood, coffin, boat",
+  "size": [
+   1.0,
+   0.9,
+   4.2
+  ],
+  "count": 1,
+  "where": "upstairs: at the far end under the ribs, outside the ring",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "pen_broken",
+  "what": "pen of heavy bars broken outward",
+  "words": "One side of a strong animal pen inside a house, New England farm, about 1915, about twice as wide as it is high: four squared oak posts and five thick oak rails between them, bolted with iron; the middle broken outward, two rails snapped with long white splinters, one post leaning, bolts drawn from the wood. Black stains on the inner side to above a man's height. Photographic realism, true split oak.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several pens, fence picket, animal, wire, prison cell, metal cage",
+  "size": [
+   4.0,
+   2.2,
+   0.9
+  ],
+  "count": 2,
+  "where": "upstairs: at the far end; toolhouse: one, smaller, in its corner",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "range_rusty_pipe",
+  "what": "rusty kitchen range with a tin stovepipe",
+  "words": "One old cast-iron kitchen range, New England, about 1880, flat at the back, a little wider than it is high, on short curved feet, red with rust: two oven doors, one hanging, six lids, a warming shelf; from its back a flimsy tin stovepipe, much too thin, held with wire, goes up and turns at a right angle to one side. A small pot with dried paste and a brush in it stands on a lid. Photographic realism, true rust and tin.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several ranges, fire, gas stove, enamel, chimney of brick, writing, kettle steam",
+  "size": [
+   1.4,
+   2.5,
+   0.9
+  ],
+  "count": 1,
+  "where": "kitchen: on the patch where the great chimney stood",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "shelving_books_rot",
+  "what": "tall firm shelves of rotting old books",
+  "words": "One tall, firm, home-made bookcase, New England farm, about 1914, flat at the back, a little higher than it is wide: thick pine planks and square nails, five shelves carefully filled with very old rotting books and parts of books: parchment backs, split calf, bare sewn gatherings tied with string, loose black-letter leaves between boards, all standing in good order by size; paper slips in many, mildew, mouse-gnawed corners. Photographic realism, every book readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bookcases, readable writing, new books, bright covers, carved bookcase, skull, candle, glass doors",
+  "size": [
+   2.1,
+   2.5,
+   0.45
+  ],
+  "count": 9,
+  "where": "bookroom: three walls of it",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bed_double_long",
+  "what": "two beds joined into one very long one",
+  "words": "One very long bed made of two plain iron bedsteads standing foot to head, New England farm, about 1926, about four times as long as it is wide: the two inner ends sawn off, planks across the joint, a single straw tick pieced together the whole length, a dark patched quilt too short for it, the ticking sagged deep in the middle. Photographic realism, true cloth, iron and straw.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several beds, person, clean linen, hospital, canopy, writing, blood",
+  "size": [
+   1.0,
+   1.0,
+   3.6
+  ],
+  "count": 1,
+  "where": "garret: under the slope of the roof",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bureau_ledgers",
+  "what": "old bureau used as a desk",
+  "words": "One old pine chest of drawers used as a desk, New England, about 1840, flat at the back, about as wide as it is high, on turned feet: four drawers with odd wooden knobs, one open; on its top a tall ruled ledger lying open, a stack of more, a stone ink bottle, steel pens, a saucer of black feathers; ink stains run down the front, the top's front edge worn hollow by forearms. Photographic realism, true worn wood and paper.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bureaus, readable writing, computer, lamp, mirror, new paint, skull",
+  "size": [
+   1.1,
+   1.3,
+   0.6
+  ],
+  "count": 1,
+  "where": "garret: under the lit gable window",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coat_enormous",
+  "what": "enormous long coat on a nail",
+  "words": "One man's enormous long dark overcoat hanging from an iron nail on a short board, flat at the back, more than twice as long as it is wide across: coarse black wool made for a man near eight feet tall, let out at the sides with strips of other cloth, buttoned to the throat though empty, the hem stiff with mud, coarse black hairs caught inside the belt. Photographic realism, true worn wool.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coats, person, face, hanger modern, fur coat, cape, hat, blood",
+  "size": [
+   0.95,
+   2.2,
+   0.35
+  ],
+  "count": 1,
+  "where": "garret: on the wall by the door",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:clothes"
+ },
+ {
+  "id": "stall_chain_row",
+  "what": "cattle stalls with chains, one section",
+  "words": "One section of old cattle stalls, New England barn, about 1850, flat at the back, two stalls wide, about twice as wide as it is high: three upright posts, a manger of planks along the back, swinging wooden neck-stanchions, plank partitions chewed hollow, an iron chain with a ring hanging in each, old straw trodden black in the gutter. Photographic realism, true chewed grey wood.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stalls, cow, horse, metal modern, new wood, lamp, hay green",
+  "size": [
+   2.6,
+   1.7,
+   2.2
+  ],
+  "count": 8,
+  "where": "penrow: six along both sides; stalls: two",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cow_dead_sores",
+  "what": "dead thin cow",
+  "words": "One dead cow lying on her side, a small thin red-brown farm breed, legs stretched out stiff, hide sunk over ribs and hips and drained looking, eyes shut, tongue between the teeth; at the throat and shoulder a dozen small round dry sores like cuts; a worn rope halter. Straw stuck to the flank. Photographic realism, true hair and hide.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cows, blood pool, open belly, bones, alive, standing, flies, black and white dairy cow",
+  "size": [
+   2.4,
+   0.8,
+   1.7
+  ],
+  "count": 2,
+  "where": "stalls: in the only bedded stall",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:farm"
+ },
+ {
+  "id": "hides_fence",
+  "what": "hides over a fence rail",
+  "words": "One stretch of split-rail fence with three raw cow hides thrown over it to dry, about three times as wide as it is high: grey rails in rough posts, the hides stiff and curled at the edge, brown and dirty white hair outward, small round holes through them in clusters, tails hanging. Photographic realism, true hide and split wood.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several hides, animal head, blood, leather bags, tannery frame, person",
+  "size": [
+   4.6,
+   1.4,
+   0.8
+  ],
+  "count": 2,
+  "where": "pasture: two rows along the barn's back",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:farm"
+ },
+ {
+  "id": "block_reading",
+  "what": "chopping block used as a reading desk",
+  "words": "One great chopping block, a section of an oak trunk set on end on a barn floor, a little higher than it is wide: its top scarred by an axe and spread with an old flour sack for a cloth, a candle end burned down in its own wax, a thick wax spill over the edge, pale marks where a large heavy book has often lain. Photographic realism, true end grain and bark.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several blocks, book, writing, altar, blood, axe, skull",
+  "size": [
+   0.9,
+   1.0,
+   0.9
+  ],
+  "count": 1,
+  "where": "barn: in the middle of the threshing floor",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "sleigh_cutter",
+  "what": "old cutter sleigh",
+  "words": "One old one-horse cutter sleigh, New England, about 1870, about twice as long as it is wide: a small curved body with a high rounded dash, a split leather seat leaking horsehair, thin iron-shod runners curling up in front, one shaft tied up with cord; the dark-green paint cracked and dusty, a hen's nest under the seat. Photographic realism, true worn wood and leather.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several sleighs, horse, Santa, snow, gold trim, bells, person",
+  "size": [
+   1.2,
+   1.3,
+   2.4
+  ],
+  "count": 1,
+  "where": "shed: at its north end",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cowbells_nails",
+  "what": "row of cow-bells on a board",
+  "words": "One long board on a wall with eleven cow-bells hanging from square nails, flat at the back, about four times as wide as it is high: folded sheet-iron and brass bells of different sizes on cracked leather collars, rusty, dusty, no two alike, a black tarry thumb-mark on each. Photographic realism, every bell readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several boards, writing, new brass, Christmas, cow, church bell",
+  "size": [
+   2.4,
+   0.6,
+   0.2
+  ],
+  "count": 1,
+  "where": "shed: on the wall by the cow-run's door",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "gold_chest_old",
+  "what": "small old chest with thick strange coins",
+  "words": "One small strong-box of about 1690, open, about one and a half times as wide as it is deep: oak bound with iron bands, its lid back, half full of large thin and thick gold coins of no known country, uneven, worn nearly smooth, some cut in half, dull and dirty with earth, a few on the ground before it. Photographic realism, true dull gold and rusty iron.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several chests, glowing, jewels, pirate, readable writing, skull, bright shine",
+  "size": [
+   0.55,
+   0.45,
+   0.4
+  ],
+  "count": 4,
+  "where": "goldcellar: at its end, three of them empty of coin",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cradle_gnawed",
+  "what": "cradle with its bottom out",
+  "words": "One old plank cradle, New England, about 1800, about twice as long as it is wide, with a small hood, on two rockers: its bottom boards broken out downward, the rim of the hood gnawed all round, one side scratched deep from within, a chain stapled to its foot. Grey pine, black stain inside. Photographic realism, true gnawed wood.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cradles, baby, doll, blanket clean, lace, blood red, writing",
+  "size": [
+   0.6,
+   0.8,
+   1.0
+  ],
+  "count": 1,
+  "where": "goldcellar: by the entrance",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "well_sweep",
+  "what": "well with a sweep",
+  "words": "One farm well with a sweep, New England, about 1830: a low round curb of field-stones, a tall forked tree trunk standing beside it and on the fork a very long thin pole, its butt weighted with a lashed stone, its thin end high in the air with a rod and an oaken bucket hanging from it. Grey wood, moss on the curb. Photographic realism, true weathered wood and stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several wells, roof, crank, pump, water, person, new wood, rope modern",
+  "size": [
+   1.8,
+   6.0,
+   6.5
+  ],
+  "count": 1,
+  "where": "yard: left of the way to the house",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "axe_a",
+  "count": 1,
+  "where": "kitchen: in the block by the wood-box: the Woodsman's Axe"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 1,
+  "where": "garret: beneath the bureau"
+ },
+ {
+  "id": "cartridge_box_a",
+  "count": 1,
+  "where": "boarded: in the drawer of the night-stand"
+ },
+ {
+  "id": "bed_iron_a",
+  "count": 1,
+  "where": "boarded: the old man's"
+ },
+ {
+  "id": "chair_ladderback_a",
+  "count": 3,
+  "where": "boarded: one high; kitchen: two"
+ },
+ {
+  "id": "stool_a",
+  "count": 1,
+  "where": "boarded: the low one"
+ },
+ {
+  "id": "clock_longcase_a",
+  "count": 1,
+  "where": "boarded: stopped"
+ },
+ {
+  "id": "drawers_a",
+  "count": 1,
+  "where": "boarded: the night-stand"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 2,
+  "where": "kitchen: the table one stands on; bookroom: one, under the shelves"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 1,
+  "where": "garret: lit, on the bureau"
+ },
+ {
+  "id": "hay_bale_a",
+  "count": 10,
+  "where": "hayloft: at the sides, bays between; barn: in the mows"
+ },
+ {
+  "id": "keg_a",
+  "count": 6,
+  "where": "hayloft: the nail-kegs that are pushed down"
+ },
+ {
+  "id": "tools_a",
+  "count": 2,
+  "where": "shed: on the wall; barn: one"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 4,
+  "where": "shed: at the wall; loft: one"
+ },
+ {
+  "id": "jar_stoneware_a",
+  "count": 6,
+  "where": "goldcellar: along the rock"
+ },
+ {
+  "id": "planks_a",
+  "count": 6,
+  "where": "backhall: over doors and windows; kitchen: one; bookroom: none"
+ },
+ {
+  "id": "ladder_wood_a",
+  "count": 2,
+  "where": "loft: from deck to deck"
+ },
+ {
+  "id": "cart_broken_a",
+  "count": 1,
+  "where": "yard: by the wall"
+ },
+ {
+  "id": "rock_granite_ledge_a",
+  "count": 4,
+  "where": "pasture: in the slope"
+ },
+ {
+  "id": "wall_tumbled_a",
+  "count": 6,
+  "where": "yard: at the west, where the strip leaves; pasture: at its top"
+ },
+ {
+  "id": "sacks_a",
+  "count": 3,
+  "where": "barn: by the mow; loft: one"
+ },
+ {
+  "id": "fence_rail_a",
+  "count": 9,
+  "where": "pasture: along its edge above the yard"
+ }
+]

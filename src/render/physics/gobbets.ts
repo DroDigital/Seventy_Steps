@@ -177,10 +177,10 @@ export function createGobbets(scene: THREE.Scene, g: Game, host: PhysicsHost, po
           continue;
         }
         const [p, r] = [l.bodies[0].translation(), l.bodies[0].rotation()];
-        if (!l.landed && p.y - g.world.ground(p.x, p.z) < l.size * 1.6) {
+        if (!l.landed && p.y - g.world.ground(p.x, p.z, p.y) < l.size * 1.6) {
           l.landed = true;
           const v = l.bodies[0].linvel();
-          pools.lay({ x: p.x, z: p.z, size: GOBBETS.smear * (l.bone ? 0.5 : 0.6 + l.size / GOBBETS.size[1]), color: l.blood, wet: true, kind: l.bone ? 0 : 1, yaw: Math.atan2(v.x, v.z), grow: 0.1, life: GOBBETS.lie }, time);
+          pools.lay({ x: p.x, z: p.z, from: p.y, size: GOBBETS.smear * (l.bone ? 0.5 : 0.6 + l.size / GOBBETS.size[1]), color: l.blood, wet: true, kind: l.bone ? 0 : 1, yaw: Math.atan2(v.x, v.z), grow: 0.1, life: GOBBETS.lie }, time);
         }
         const s = l.size * Math.min(1, Math.max(0.001, (GOBBETS.lie + GOBBETS.going - age) / GOBBETS.going));
         const [to, n] = l.bone ? [bone, nb++] : [flesh, nf++];

@@ -1,0 +1,4380 @@
+{
+ "id": "swamp_tomb",
+ "chambers": [
+  {
+   "id": "slab",
+   "kind": "court",
+   "at": [
+    -6.4,
+    -6.0,
+    -22.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      2.2,
+      -0.5
+     ],
+     [
+      4.0,
+      -7.0
+     ],
+     [
+      10.0,
+      -12.0
+     ],
+     [
+      12.5,
+      -22.0
+     ],
+     [
+      9.0,
+      -33.0
+     ],
+     [
+      1.0,
+      -40.0
+     ],
+     [
+      -4.0,
+      -41.0
+     ],
+     [
+      -10.0,
+      -41.0
+     ],
+     [
+      -19.0,
+      -38.0
+     ],
+     [
+      -25.0,
+      -30.0
+     ],
+     [
+      -25.0,
+      -17.0
+     ],
+     [
+      -18.0,
+      -8.0
+     ],
+     [
+      -4.0,
+      -6.0
+     ],
+     [
+      -2.2,
+      -0.5
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     2.2,
+     -0.5
+    ],
+    [
+     4.0,
+     -7.0
+    ],
+    [
+     10.0,
+     -12.0
+    ],
+    [
+     12.5,
+     -22.0
+    ],
+    [
+     9.0,
+     -33.0
+    ],
+    [
+     1.0,
+     -40.0
+    ],
+    [
+     -4.0,
+     -41.0
+    ],
+    [
+     -10.0,
+     -41.0
+    ],
+    [
+     -19.0,
+     -38.0
+    ],
+    [
+     -25.0,
+     -30.0
+    ],
+    [
+     -25.0,
+     -17.0
+    ],
+    [
+     -18.0,
+     -8.0
+    ],
+    [
+     -4.0,
+     -6.0
+    ],
+    [
+     -2.2,
+     -0.5
+    ]
+   ],
+   "y": -6.0,
+   "high": 11.0,
+   "roof": [
+    "sky",
+    0.0
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -3,
+     "under": "solid",
+     "name": "the hollow's floor",
+     "poly": [
+      [
+       10.0,
+       -12.0
+      ],
+      [
+       12.5,
+       -22.0
+      ],
+      [
+       9.0,
+       -33.0
+      ],
+      [
+       1.0,
+       -40.0
+      ],
+      [
+       -4.0,
+       -41.0
+      ],
+      [
+       -5.8,
+       -41.0
+      ],
+      [
+       -5.8,
+       -35.0
+      ],
+      [
+       -8.2,
+       -35.0
+      ],
+      [
+       -8.2,
+       -41.0
+      ],
+      [
+       -10.0,
+       -41.0
+      ],
+      [
+       -19.0,
+       -38.0
+      ],
+      [
+       -25.0,
+       -30.0
+      ],
+      [
+       -25.0,
+       -17.0
+      ],
+      [
+       -18.0,
+       -8.0
+      ],
+      [
+       -4.0,
+       -6.0
+      ],
+      [
+       -2.2,
+       -0.5
+      ],
+      [
+       -1.8,
+       -0.5
+      ],
+      [
+       -1.8,
+       -8.5
+      ],
+      [
+       1.8,
+       -8.5
+      ],
+      [
+       1.8,
+       -0.5
+      ],
+      [
+       2.2,
+       -0.5
+      ],
+      [
+       4.0,
+       -7.0
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      0,
+      -0.5
+     ],
+     "b": [
+      0,
+      -8.5
+     ],
+     "y0": 0,
+     "y1": -3,
+     "wide": 3.6,
+     "ramp": true,
+     "under": "solid",
+     "name": "the path down"
+    },
+    {
+     "k": "flight",
+     "a": [
+      -7,
+      -35
+     ],
+     "b": [
+      -7,
+      -39.6
+     ],
+     "y0": -3,
+     "y1": -6,
+     "wide": 2.4,
+     "ramp": false,
+     "under": "solid",
+     "name": "the first steps of the tomb, in their trench"
+    }
+   ],
+   "pits": [],
+   "note": "the wire: from the gap (0, -.5) down the path, over the grass to the trench at (-7, -35) and under the lip"
+  },
+  {
+   "id": "reeds",
+   "kind": "court",
+   "at": [
+    -16.6,
+    -3.4,
+    -66.9
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      -36.0,
+      -44.0
+     ],
+     [
+      -17.5,
+      -42.3
+     ],
+     [
+      -17.0,
+      -53.5
+     ],
+     [
+      -4.0,
+      -55.0
+     ],
+     [
+      6.0,
+      -62.0
+     ],
+     [
+      9.0,
+      -76.0
+     ],
+     [
+      -4.0,
+      -88.0
+     ],
+     [
+      -26.0,
+      -86.0
+     ],
+     [
+      -38.0,
+      -70.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -36.0,
+     -44.0
+    ],
+    [
+     -17.5,
+     -42.3
+    ],
+    [
+     -17.0,
+     -53.5
+    ],
+    [
+     -4.0,
+     -55.0
+    ],
+    [
+     6.0,
+     -62.0
+    ],
+    [
+     9.0,
+     -76.0
+    ],
+    [
+     -4.0,
+     -88.0
+    ],
+    [
+     -26.0,
+     -86.0
+    ],
+    [
+     -38.0,
+     -70.0
+    ]
+   ],
+   "y": -3.4,
+   "high": 8.4,
+   "roof": [
+    "sky",
+    0.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "black water .3 m deep over the floor (its surface -3.1) but for the hummocks: about (-8, -83.4) r 3.5, (-33, -52) r 3, (-30, -76) r 3.2, (-3, -65) r 3; the boards lie dry at -3, end to end from the gap in the south bank by both sides of the pool to the table tomb; trap: the marsh gas over the boards at (-18, -78)"
+  },
+  {
+   "id": "sunken_door",
+   "kind": "hall",
+   "at": [
+    -31.6,
+    -4.4,
+    -25.0
+   ],
+   "turn": 90.0,
+   "shape": [
+    "rect",
+    7.0,
+    9.0
+   ],
+   "poly": [
+    [
+     -36.1,
+     -28.5
+    ],
+    [
+     -36.1,
+     -21.5
+    ],
+    [
+     -27.1,
+     -21.5
+    ],
+    [
+     -27.1,
+     -28.5
+    ]
+   ],
+   "y": -4.4,
+   "high": 2.8,
+   "roof": [
+    "barrel",
+    1.4
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -3,
+     "under": "solid",
+     "name": "the threshold",
+     "poly": [
+      [
+       -27.1,
+       -26.4
+      ],
+      [
+       -27.1,
+       -23.6
+      ],
+      [
+       -28.0,
+       -23.6
+      ],
+      [
+       -28.0,
+       -26.4
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -28,
+      -25
+     ],
+     "b": [
+      -30,
+      -25
+     ],
+     "y0": -3,
+     "y1": -4.4,
+     "wide": 1.8,
+     "ramp": false,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "rungs",
+   "kind": "shaft",
+   "at": [
+    -33.5,
+    -26.0,
+    -31.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    3.0,
+    3.0
+   ],
+   "poly": [
+    [
+     -35.0,
+     -30.1
+    ],
+    [
+     -32.0,
+     -30.1
+    ],
+    [
+     -32.0,
+     -33.1
+    ],
+    [
+     -35.0,
+     -33.1
+    ]
+   ],
+   "y": -26.0,
+   "high": 23.8,
+   "roof": [
+    "slabs",
+    0.3
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -4.4,
+     "under": "open",
+     "name": "behind the grate",
+     "poly": [
+      [
+       -32.0,
+       -33.1
+      ],
+      [
+       -32.0,
+       -30.1
+      ],
+      [
+       -35.0,
+       -30.1
+      ],
+      [
+       -35.0,
+       -33.1
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -32.0,
+        -33.1
+       ],
+       [
+        -32.0,
+        -32.0
+       ],
+       [
+        -33.1,
+        -32.0
+       ],
+       [
+        -33.1,
+        -33.1
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": -15.2,
+     "under": "open",
+     "name": "a ledge",
+     "poly": [
+      [
+       -32.0,
+       -33.1
+      ],
+      [
+       -32.0,
+       -30.1
+      ],
+      [
+       -35.0,
+       -30.1
+      ],
+      [
+       -35.0,
+       -33.1
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -33.9,
+        -33.1
+       ],
+       [
+        -33.9,
+        -32.0
+       ],
+       [
+        -35.0,
+        -32.0
+       ],
+       [
+        -35.0,
+        -33.1
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -32.4,
+      -32.5
+     ],
+     "y0": -15.2,
+     "y1": -4.4,
+     "look": "iron staples"
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -34.6,
+      -32.5
+     ],
+     "y0": -26,
+     "y1": -15.2,
+     "look": "iron staples"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "drowned_steps",
+   "kind": "stair",
+   "at": [
+    -9.0,
+    -12.0,
+    -48.5
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      -5.8,
+      -42.1
+     ],
+     [
+      -5.8,
+      -51.8
+     ],
+     [
+      -15.2,
+      -51.8
+     ],
+     [
+      -15.2,
+      -49.4
+     ],
+     [
+      -8.2,
+      -49.4
+     ],
+     [
+      -8.2,
+      -42.1
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -5.8,
+     -42.1
+    ],
+    [
+     -5.8,
+     -51.8
+    ],
+    [
+     -15.2,
+     -51.8
+    ],
+    [
+     -15.2,
+     -49.4
+    ],
+    [
+     -8.2,
+     -49.4
+    ],
+    [
+     -8.2,
+     -42.1
+    ]
+   ],
+   "y": -12.0,
+   "high": 8.4,
+   "roof": [
+    "slabs",
+    0.2
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -6,
+     "under": "solid",
+     "name": "the head",
+     "poly": [
+      [
+       -5.8,
+       -42.6
+      ],
+      [
+       -5.8,
+       -42.1
+      ],
+      [
+       -8.2,
+       -42.1
+      ],
+      [
+       -8.2,
+       -42.6
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -7,
+      -42.6
+     ],
+     "b": [
+      -7,
+      -49
+     ],
+     "y0": -6,
+     "y1": -10.2,
+     "wide": 2.4,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": -10.2,
+     "under": "solid",
+     "name": "the turn",
+     "poly": [
+      [
+       -5.8,
+       -51.8
+      ],
+      [
+       -5.8,
+       -49.0
+      ],
+      [
+       -8.2,
+       -49.0
+      ],
+      [
+       -8.2,
+       -51.8
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -8.2,
+      -50.6
+     ],
+     "b": [
+      -11,
+      -50.6
+     ],
+     "y0": -10.2,
+     "y1": -12,
+     "wide": 2.4,
+     "ramp": false,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": "trap: the vapour at (-8.6, -50.6), just under the turn: it breathes out every few seconds; a wet film runs down the middle of the steps"
+  },
+  {
+   "id": "well",
+   "kind": "shaft",
+   "at": [
+    -14.0,
+    -40.0,
+    -63.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "round",
+    9.0
+   ],
+   "poly": [
+    [
+     -14.0,
+     -72.0
+    ],
+    [
+     -11.671,
+     -71.693
+    ],
+    [
+     -9.5,
+     -70.794
+    ],
+    [
+     -7.636,
+     -69.364
+    ],
+    [
+     -6.206,
+     -67.5
+    ],
+    [
+     -5.307,
+     -65.329
+    ],
+    [
+     -5.0,
+     -63.0
+    ],
+    [
+     -5.307,
+     -60.671
+    ],
+    [
+     -6.206,
+     -58.5
+    ],
+    [
+     -7.636,
+     -56.636
+    ],
+    [
+     -9.5,
+     -55.206
+    ],
+    [
+     -11.671,
+     -54.307
+    ],
+    [
+     -14.0,
+     -54.0
+    ],
+    [
+     -16.329,
+     -54.307
+    ],
+    [
+     -18.5,
+     -55.206
+    ],
+    [
+     -20.364,
+     -56.636
+    ],
+    [
+     -21.794,
+     -58.5
+    ],
+    [
+     -22.693,
+     -60.671
+    ],
+    [
+     -23.0,
+     -63.0
+    ],
+    [
+     -22.693,
+     -65.329
+    ],
+    [
+     -21.794,
+     -67.5
+    ],
+    [
+     -20.364,
+     -69.364
+    ],
+    [
+     -18.5,
+     -70.794
+    ],
+    [
+     -16.329,
+     -71.693
+    ]
+   ],
+   "y": -40.0,
+   "high": 31.0,
+   "roof": [
+    "corbel",
+    2.5
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -12,
+     "under": "open",
+     "name": "the head",
+     "poly": [
+      [
+       -10.65,
+       -54.7
+      ],
+      [
+       -12.29,
+       -54.21
+      ],
+      [
+       -14.0,
+       -54.05
+      ],
+      [
+       -14.0,
+       -57.2
+      ],
+      [
+       -12.89,
+       -57.31
+      ],
+      [
+       -11.83,
+       -57.62
+      ]
+     ]
+    },
+    {
+     "k": "spiral",
+     "at": [
+      -14,
+      -63
+     ],
+     "r0": 5.8,
+     "r1": 9,
+     "y0": -12,
+     "y1": -40,
+     "from": 180,
+     "sweep": 900,
+     "ramp": false,
+     "name": "the stair along the wall, no rail"
+    },
+    {
+     "k": "floor",
+     "y": -17.6,
+     "under": "open",
+     "name": "the brick vault's landing",
+     "poly": [
+      [
+       -15.4,
+       -71.84
+      ],
+      [
+       -14.0,
+       -71.95
+      ],
+      [
+       -12.6,
+       -71.84
+      ],
+      [
+       -13.09,
+       -68.73
+      ],
+      [
+       -14.0,
+       -68.8
+      ],
+      [
+       -14.91,
+       -68.73
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": -26,
+     "under": "open",
+     "name": "the landing at the breach",
+     "poly": [
+      [
+       -22.84,
+       -61.6
+      ],
+      [
+       -22.95,
+       -63.0
+      ],
+      [
+       -22.84,
+       -64.4
+      ],
+      [
+       -19.73,
+       -63.91
+      ],
+      [
+       -19.8,
+       -63.0
+      ],
+      [
+       -19.73,
+       -62.09
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": -28.8,
+     "under": "open",
+     "name": "the great hall's landing",
+     "poly": [
+      [
+       -15.4,
+       -71.84
+      ],
+      [
+       -14.0,
+       -71.95
+      ],
+      [
+       -12.6,
+       -71.84
+      ],
+      [
+       -13.09,
+       -68.73
+      ],
+      [
+       -14.0,
+       -68.8
+      ],
+      [
+       -14.91,
+       -68.73
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": "the middle is empty from -12 to -40; water falls through it in single drops"
+  },
+  {
+   "id": "side_vault",
+   "kind": "hall",
+   "at": [
+    -14.0,
+    -17.6,
+    -80.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    8.0,
+    14.0
+   ],
+   "poly": [
+    [
+     -18.0,
+     -73.6
+    ],
+    [
+     -10.0,
+     -73.6
+    ],
+    [
+     -10.0,
+     -87.6
+    ],
+    [
+     -18.0,
+     -87.6
+    ]
+   ],
+   "y": -17.6,
+   "high": 2.8,
+   "roof": [
+    "barrel",
+    1.6
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "bone_pit",
+   "kind": "cave",
+   "at": [
+    -33.2,
+    -29.0,
+    -50.2
+   ],
+   "turn": 0.0,
+   "shape": [
+    "cave",
+    [
+     [
+      -36.0,
+      -35.2
+     ],
+     [
+      -29.0,
+      -35.5
+     ],
+     [
+      -26.0,
+      -42.0
+     ],
+     [
+      -25.3,
+      -50.0
+     ],
+     [
+      -24.6,
+      -57.0
+     ],
+     [
+      -25.2,
+      -63.5
+     ],
+     [
+      -30.0,
+      -66.0
+     ],
+     [
+      -37.0,
+      -63.0
+     ],
+     [
+      -42.0,
+      -55.0
+     ],
+     [
+      -42.5,
+      -45.0
+     ],
+     [
+      -40.0,
+      -38.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -36.0,
+     -35.2
+    ],
+    [
+     -29.0,
+     -35.5
+    ],
+    [
+     -26.0,
+     -42.0
+    ],
+    [
+     -25.3,
+     -50.0
+    ],
+    [
+     -24.6,
+     -57.0
+    ],
+    [
+     -25.2,
+     -63.5
+    ],
+    [
+     -30.0,
+     -66.0
+    ],
+    [
+     -37.0,
+     -63.0
+    ],
+    [
+     -42.0,
+     -55.0
+    ],
+    [
+     -42.5,
+     -45.0
+    ],
+    [
+     -40.0,
+     -38.0
+    ]
+   ],
+   "y": -29.0,
+   "high": 6.5,
+   "roof": [
+    "cave",
+    2.5
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -26,
+     "under": "solid",
+     "name": "under the breach",
+     "poly": [
+      [
+       -24.6,
+       -59.8
+      ],
+      [
+       -25.2,
+       -63.5
+      ],
+      [
+       -27.4,
+       -64.7
+      ],
+      [
+       -26.6,
+       -60.0
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -26.6,
+      -62
+     ],
+     "b": [
+      -33.4,
+      -57.6
+     ],
+     "y0": -26,
+     "y1": -29,
+     "wide": 3,
+     "ramp": true,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": -26,
+     "under": "solid",
+     "name": "before the shaft",
+     "poly": [
+      [
+       -36.0,
+       -35.2
+      ],
+      [
+       -29.0,
+       -35.5
+      ],
+      [
+       -29.4,
+       -38.4
+      ],
+      [
+       -37.6,
+       -38.4
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -34,
+      -38.4
+     ],
+     "b": [
+      -35.4,
+      -46.4
+     ],
+     "y0": -26,
+     "y1": -29,
+     "wide": 3,
+     "ramp": true,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "cells",
+   "kind": "hall",
+   "at": [
+    -14.0,
+    -28.8,
+    -87.2
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    14.0,
+    27.0
+   ],
+   "poly": [
+    [
+     -21.0,
+     -73.7
+    ],
+    [
+     -7.0,
+     -73.7
+    ],
+    [
+     -7.0,
+     -100.7
+    ],
+    [
+     -21.0,
+     -100.7
+    ]
+   ],
+   "y": -28.8,
+   "high": 6.3,
+   "roof": [
+    "corbel",
+    2.0
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -26.7,
+     "under": "open",
+     "name": "a ledge two feet broad: the floor of the second tier of niches",
+     "poly": [
+      [
+       -20.4,
+       -100.4
+      ],
+      [
+       -20.4,
+       -74.0
+      ],
+      [
+       -21.0,
+       -74.0
+      ],
+      [
+       -21.0,
+       -100.4
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": -26.7,
+     "under": "open",
+     "name": "a ledge two feet broad: the floor of the second tier of niches",
+     "poly": [
+      [
+       -7.0,
+       -100.4
+      ],
+      [
+       -7.0,
+       -74.0
+      ],
+      [
+       -7.6,
+       -74.0
+      ],
+      [
+       -7.6,
+       -100.4
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": -24.6,
+     "under": "open",
+     "name": "the third tier",
+     "poly": [
+      [
+       -20.4,
+       -100.4
+      ],
+      [
+       -20.4,
+       -74.0
+      ],
+      [
+       -21.0,
+       -74.0
+      ],
+      [
+       -21.0,
+       -100.4
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": -24.6,
+     "under": "open",
+     "name": "the third tier",
+     "poly": [
+      [
+       -7.0,
+       -100.4
+      ],
+      [
+       -7.0,
+       -74.0
+      ],
+      [
+       -7.6,
+       -74.0
+      ],
+      [
+       -7.6,
+       -100.4
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": "eight plain tables cut from the dark stone, 2.2 by .9 m and .8 high, stand down the middle (x -14, z -77 to -98, every 3 m); the niches are 1.1 m broad, 1.9 high, .3 deep behind the ledge, every 1.4 m"
+  },
+  {
+   "id": "flooded",
+   "kind": "hall",
+   "at": [
+    4.6,
+    -40.4,
+    -68.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    15.0,
+    24.0
+   ],
+   "poly": [
+    [
+     -2.9,
+     -56.0
+    ],
+    [
+     12.1,
+     -56.0
+    ],
+    [
+     12.1,
+     -80.0
+    ],
+    [
+     -2.9,
+     -80.0
+    ]
+   ],
+   "y": -40.4,
+   "high": 4.4,
+   "roof": [
+    "slabs",
+    1.4
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "black water .25 m deep over the whole floor (its surface -40.15); sixteen square piers .9 m thick in two rows of eight: x 1.8 and 7.4, z -78.5 to -57.5 every 3 m; the wire from the door in the west to the one in the south, along the west row"
+  },
+  {
+   "id": "steps",
+   "kind": "stair",
+   "at": [
+    15.9,
+    -40.4,
+    -50.5
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    3.4,
+    60.0
+   ],
+   "poly": [
+    [
+     14.2,
+     -20.5
+    ],
+    [
+     17.6,
+     -20.5
+    ],
+    [
+     17.6,
+     -80.5
+    ],
+    [
+     14.2,
+     -80.5
+    ]
+   ],
+   "y": -40.4,
+   "high": 40.0,
+   "roof": [
+    "slabs",
+    0.2
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      15.9,
+      -77.5
+     ],
+     "b": [
+      15.9,
+      -60.5
+     ],
+     "y0": -40.4,
+     "y1": -27.9,
+     "wide": 3.4,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": -27.9,
+     "under": "solid",
+     "name": "a landing",
+     "poly": [
+      [
+       17.6,
+       -60.5
+      ],
+      [
+       17.6,
+       -58.5
+      ],
+      [
+       14.2,
+       -58.5
+      ],
+      [
+       14.2,
+       -60.5
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      15.9,
+      -58.5
+     ],
+     "b": [
+      15.9,
+      -41.5
+     ],
+     "y0": -27.9,
+     "y1": -15.4,
+     "wide": 3.4,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": -15.4,
+     "under": "solid",
+     "name": "a landing",
+     "poly": [
+      [
+       17.6,
+       -41.5
+      ],
+      [
+       17.6,
+       -39.5
+      ],
+      [
+       14.2,
+       -39.5
+      ],
+      [
+       14.2,
+       -41.5
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      15.9,
+      -39.5
+     ],
+     "b": [
+      15.9,
+      -22.5
+     ],
+     "y0": -15.4,
+     "y1": -3,
+     "wide": 3.4,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": -3,
+     "under": "solid",
+     "name": "the head, behind the stone door",
+     "poly": [
+      [
+       17.6,
+       -22.5
+      ],
+      [
+       17.6,
+       -20.5
+      ],
+      [
+       14.2,
+       -20.5
+      ],
+      [
+       14.2,
+       -22.5
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": "the stone door at the head is a cenotaph's false door; a thread of moon at its edge"
+  },
+  {
+   "id": "passage",
+   "kind": "stair",
+   "at": [
+    -2.7,
+    -49.0,
+    -47.7
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      1.2,
+      -54.9
+     ],
+     [
+      1.2,
+      -44.9
+     ],
+     [
+      -5.8,
+      -44.9
+     ],
+     [
+      -5.8,
+      -42.1
+     ],
+     [
+      -8.2,
+      -42.1
+     ],
+     [
+      -8.2,
+      -47.3
+     ],
+     [
+      -1.2,
+      -47.3
+     ],
+     [
+      -1.2,
+      -54.9
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     1.2,
+     -54.9
+    ],
+    [
+     1.2,
+     -44.9
+    ],
+    [
+     -5.8,
+     -44.9
+    ],
+    [
+     -5.8,
+     -42.1
+    ],
+    [
+     -8.2,
+     -42.1
+    ],
+    [
+     -8.2,
+     -47.3
+    ],
+    [
+     -1.2,
+     -47.3
+    ],
+    [
+     -1.2,
+     -54.9
+    ]
+   ],
+   "y": -49.0,
+   "high": 11.2,
+   "roof": [
+    "slabs",
+    0.2
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -40.4,
+     "under": "solid",
+     "name": "the head",
+     "poly": [
+      [
+       1.2,
+       -54.9
+      ],
+      [
+       1.2,
+       -54.7
+      ],
+      [
+       -1.2,
+       -54.7
+      ],
+      [
+       -1.2,
+       -54.9
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      0,
+      -54.7
+     ],
+     "b": [
+      0,
+      -47.3
+     ],
+     "y0": -40.4,
+     "y1": -46,
+     "wide": 2.4,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": -46,
+     "under": "solid",
+     "name": "the turn",
+     "poly": [
+      [
+       1.2,
+       -47.3
+      ],
+      [
+       1.2,
+       -44.9
+      ],
+      [
+       -1.2,
+       -44.9
+      ],
+      [
+       -1.2,
+       -47.3
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -1.2,
+      -46.1
+     ],
+     "b": [
+      -5.4,
+      -46.1
+     ],
+     "y0": -46,
+     "y1": -49,
+     "wide": 2.4,
+     "ramp": false,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "vault",
+   "kind": "cave",
+   "at": [
+    -6.4,
+    -49.0,
+    -22.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      2.2,
+      -0.5
+     ],
+     [
+      4.0,
+      -7.0
+     ],
+     [
+      10.0,
+      -12.0
+     ],
+     [
+      12.5,
+      -22.0
+     ],
+     [
+      9.0,
+      -33.0
+     ],
+     [
+      1.0,
+      -40.0
+     ],
+     [
+      -4.0,
+      -41.0
+     ],
+     [
+      -10.0,
+      -41.0
+     ],
+     [
+      -19.0,
+      -38.0
+     ],
+     [
+      -25.0,
+      -30.0
+     ],
+     [
+      -25.0,
+      -17.0
+     ],
+     [
+      -18.0,
+      -8.0
+     ],
+     [
+      -4.0,
+      -6.0
+     ],
+     [
+      -2.2,
+      -0.5
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     2.2,
+     -0.5
+    ],
+    [
+     4.0,
+     -7.0
+    ],
+    [
+     10.0,
+     -12.0
+    ],
+    [
+     12.5,
+     -22.0
+    ],
+    [
+     9.0,
+     -33.0
+    ],
+    [
+     1.0,
+     -40.0
+    ],
+    [
+     -4.0,
+     -41.0
+    ],
+    [
+     -10.0,
+     -41.0
+    ],
+    [
+     -19.0,
+     -38.0
+    ],
+    [
+     -25.0,
+     -30.0
+    ],
+    [
+     -25.0,
+     -17.0
+    ],
+    [
+     -18.0,
+     -8.0
+    ],
+    [
+     -4.0,
+     -6.0
+    ],
+    [
+     -2.2,
+     -0.5
+    ]
+   ],
+   "y": -49.0,
+   "high": 11.0,
+   "roof": [
+    "cave",
+    7.0
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -46,
+     "under": "solid",
+     "name": "the hollow's floor",
+     "poly": [
+      [
+       4.0,
+       -7.0
+      ],
+      [
+       10.0,
+       -12.0
+      ],
+      [
+       12.5,
+       -22.0
+      ],
+      [
+       9.0,
+       -33.0
+      ],
+      [
+       1.0,
+       -40.0
+      ],
+      [
+       -4.0,
+       -41.0
+      ],
+      [
+       -5.8,
+       -41.0
+      ],
+      [
+       -5.8,
+       -35.0
+      ],
+      [
+       -8.2,
+       -35.0
+      ],
+      [
+       -8.2,
+       -41.0
+      ],
+      [
+       -10.0,
+       -41.0
+      ],
+      [
+       -19.0,
+       -38.0
+      ],
+      [
+       -25.0,
+       -30.0
+      ],
+      [
+       -25.0,
+       -17.0
+      ],
+      [
+       -18.0,
+       -8.0
+      ],
+      [
+       -4.0,
+       -6.0
+      ],
+      [
+       -2.2,
+       -0.5
+      ],
+      [
+       2.2,
+       -0.5
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -7,
+      -39.6
+     ],
+     "b": [
+      -7,
+      -35
+     ],
+     "y0": -49,
+     "y1": -46,
+     "wide": 2.4,
+     "ramp": false,
+     "under": "solid",
+     "name": "up out of the trench"
+    }
+   ],
+   "pits": [],
+   "note": "the hollow's sky is rock, 20 m up and unlit; the wire ends between the slabs; no wind, no stir of leaf"
+  }
+ ],
+ "ways": [
+  {
+   "a": "slab",
+   "b": null,
+   "at": [
+    0.0,
+    -0.4
+   ],
+   "y": 0.0,
+   "wide": 3.0,
+   "high": 3.0,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a gap in the burying-ground's wall, between two stumps of gate-posts"
+  },
+  {
+   "a": "slab",
+   "b": "reeds",
+   "at": [
+    -17.3,
+    -40.6
+   ],
+   "y": -3.0,
+   "wide": 3.0,
+   "high": 3.0,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a broken place in the north bank, a plank laid through it"
+  },
+  {
+   "a": "slab",
+   "b": "sunken_door",
+   "at": [
+    -26.1,
+    -25.0
+   ],
+   "y": -3.0,
+   "wide": 1.6,
+   "high": 2.4,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a mausoleum's front in the west bank, one bronze leaf fallen in"
+  },
+  {
+   "a": "slab",
+   "b": "drowned_steps",
+   "at": [
+    -7.0,
+    -41.6
+   ],
+   "y": -6.0,
+   "wide": 1.9,
+   "high": 2.3,
+   "head": "slab",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the aperture, under the lip of the slab that was not moved"
+  },
+  {
+   "a": "sunken_door",
+   "b": "rungs",
+   "at": [
+    -33.5,
+    -29.3
+   ],
+   "y": -4.4,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "rungs",
+   "note": "an iron grate, bolted from the shaft"
+  },
+  {
+   "a": "rungs",
+   "b": "bone_pit",
+   "at": [
+    -33.5,
+    -34.2
+   ],
+   "y": -26.0,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a hole through the wall of the pit"
+  },
+  {
+   "a": "drowned_steps",
+   "b": "well",
+   "at": [
+    -14.0,
+    -52.9
+   ],
+   "y": -12.0,
+   "wide": 2.0,
+   "high": 2.5,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "an arch with no door"
+  },
+  {
+   "a": "well",
+   "b": "side_vault",
+   "at": [
+    -14.0,
+    -72.8
+   ],
+   "y": -17.6,
+   "wide": 1.6,
+   "high": 2.4,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a brick arch, its iron door flat on the floor inside"
+  },
+  {
+   "a": "well",
+   "b": "bone_pit",
+   "at": [
+    -24.1,
+    -62.6
+   ],
+   "y": -26.0,
+   "wide": 1.8,
+   "high": 2.4,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the wall of the well has fallen into the next room"
+  },
+  {
+   "a": "well",
+   "b": "cells",
+   "at": [
+    -14.0,
+    -72.9
+   ],
+   "y": -28.8,
+   "wide": 2.0,
+   "high": 2.8,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "two leaning jambs"
+  },
+  {
+   "a": "well",
+   "b": "flooded",
+   "at": [
+    -4.0,
+    -64.5
+   ],
+   "y": -40.4,
+   "wide": 2.6,
+   "high": 3.0,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "three steps down into water"
+  },
+  {
+   "a": "flooded",
+   "b": "steps",
+   "at": [
+    13.2,
+    -78.6
+   ],
+   "y": -40.4,
+   "wide": 1.6,
+   "high": 2.5,
+   "head": "slab",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the foot of the long stair"
+  },
+  {
+   "a": "steps",
+   "b": "slab",
+   "at": [
+    13.4,
+    -22.0
+   ],
+   "y": -3.0,
+   "wide": 1.5,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "steps",
+   "note": "a cenotaph's false door in the east bank, stone, barred within"
+  },
+  {
+   "a": "flooded",
+   "b": "passage",
+   "at": [
+    0.0,
+    -55.4
+   ],
+   "y": -40.4,
+   "wide": 1.9,
+   "high": 2.3,
+   "head": "slab",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the same mouth, the same lip"
+  },
+  {
+   "a": "passage",
+   "b": "vault",
+   "at": [
+    -7.0,
+    -41.6
+   ],
+   "y": -49.0,
+   "wide": 1.9,
+   "high": 2.3,
+   "head": "slab",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the mist; the aperture again, from beneath"
+  }
+ ],
+ "ring": {
+  "chamber": "vault",
+  "x": -6.5,
+  "z": -20,
+  "r": 12
+ },
+ "foes": [
+  {
+   "chamber": "slab",
+   "id": "moon_bog_wraith",
+   "x": -21,
+   "z": -20,
+   "y": -3,
+   "note": "drifts from one mausoleum's door to the next along the west bank"
+  },
+  {
+   "chamber": "reeds",
+   "id": "moon_bog_wraith",
+   "x": -12,
+   "z": -68,
+   "y": -3.4,
+   "note": "stands in the water among the reeds and is taken for one"
+  },
+  {
+   "chamber": "reeds",
+   "id": "rat_swarm",
+   "x": -30,
+   "z": -77,
+   "y": -3.4,
+   "note": "in the second coffin"
+  },
+  {
+   "chamber": "sunken_door",
+   "id": "reanimated_corpse",
+   "x": -34,
+   "z": -22.5,
+   "y": -4.4,
+   "note": "on the third shelf, on the side away from the door; down when one has the grate in hand"
+  },
+  {
+   "chamber": "well",
+   "id": "ghoul",
+   "x": -21.4,
+   "z": -63,
+   "y": -26,
+   "note": "squats on the sill of the breach"
+  },
+  {
+   "chamber": "well",
+   "id": "reanimated_corpse",
+   "x": -17,
+   "z": -60,
+   "y": -40,
+   "note": "comes up the stair from the bottom, slowly, one hand on the wall, once one is past the second turn"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "reanimated_corpse",
+   "x": -16.9,
+   "z": -85.4,
+   "y": -17.6,
+   "note": "in the split coffin on the left at the far end"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "rat_swarm",
+   "x": -31,
+   "z": -51,
+   "y": -29,
+   "note": "goes round one, not at one, until one stops"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "rat_swarm",
+   "x": -38,
+   "z": -50,
+   "y": -29,
+   "note": "the same"
+  },
+  {
+   "chamber": "cells",
+   "id": "reanimated_corpse",
+   "x": -12,
+   "z": -80,
+   "y": -28.8,
+   "note": "walks the row of tables from end to end and back"
+  },
+  {
+   "chamber": "cells",
+   "id": "reanimated_corpse",
+   "x": -20.05,
+   "z": -89,
+   "y": -28.8,
+   "note": "in its niche by the fourth table; steps down when one has passed it"
+  },
+  {
+   "chamber": "cells",
+   "id": "reanimated_corpse",
+   "x": -7.95,
+   "z": -89,
+   "y": -28.8,
+   "note": "in the niche across, the same"
+  },
+  {
+   "chamber": "flooded",
+   "id": "moon_bog_wraith",
+   "x": 4.6,
+   "z": -68,
+   "y": -40.4,
+   "note": "passes from pier to pier"
+  }
+ ],
+ "finds": [
+  {
+   "chamber": "reeds",
+   "id": "an Echo casket",
+   "x": -8,
+   "z": -83.4,
+   "y": -3.4,
+   "note": "on the table tomb, on the farthest hummock"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "a box of cartridges",
+   "x": -11.6,
+   "z": -86.8,
+   "y": -17.6,
+   "note": "at the far end, behind the split coffin"
+  },
+  {
+   "chamber": "vault",
+   "id": "the *Silver Vial of the Telephone Wire*",
+   "x": -6.5,
+   "z": -20,
+   "y": -46,
+   "note": "between the slabs, after the silence"
+  }
+ ],
+ "things": [
+  {
+   "chamber": "slab",
+   "id": "slab_granite_immense",
+   "x": -9.9,
+   "z": -38.2,
+   "y": -3,
+   "note": "the three about the trench: the first in its old place, the second across the far end, the third pried up and tipped over"
+  },
+  {
+   "chamber": "slab",
+   "id": "slab_granite_immense",
+   "x": -4.1,
+   "z": -38,
+   "y": -3,
+   "note": "the three about the trench: the first in its old place, the second across the far end, the third pried up and tipped over"
+  },
+  {
+   "chamber": "slab",
+   "id": "slab_granite_immense",
+   "x": -7,
+   "z": -40.2,
+   "y": -6,
+   "note": "the lip one goes in under, 3 m over the steps"
+  },
+  {
+   "chamber": "slab",
+   "id": "front_mausoleum_worn",
+   "x": -24.3,
+   "z": -25,
+   "y": -3,
+   "note": "in the banks; the first has lost a leaf (`sunken_door`)"
+  },
+  {
+   "chamber": "slab",
+   "id": "front_mausoleum_worn",
+   "x": -20.8,
+   "z": -13.4,
+   "y": -3,
+   "note": "in the banks; the first has lost a leaf (`sunken_door`)"
+  },
+  {
+   "chamber": "slab",
+   "id": "front_mausoleum_worn",
+   "x": 9.3,
+   "z": -30,
+   "y": -3,
+   "note": "in the banks; the first has lost a leaf (`sunken_door`)"
+  },
+  {
+   "chamber": "slab",
+   "id": "front_mausoleum_worn",
+   "x": 4.2,
+   "z": -36.4,
+   "y": -3,
+   "note": "in the banks; the first has lost a leaf (`sunken_door`)"
+  },
+  {
+   "chamber": "slab",
+   "id": "front_mausoleum_worn",
+   "x": -13.1,
+   "z": -39.2,
+   "y": -3,
+   "note": "in the banks; the first has lost a leaf (`sunken_door`)"
+  },
+  {
+   "chamber": "slab",
+   "id": "urn_pillar_worn",
+   "x": 5.1,
+   "z": -26.7,
+   "y": -3,
+   "note": "one fallen"
+  },
+  {
+   "chamber": "slab",
+   "id": "urn_pillar_worn",
+   "x": 5.1,
+   "z": -13.3,
+   "y": -3,
+   "note": "one fallen"
+  },
+  {
+   "chamber": "slab",
+   "id": "urn_pillar_worn",
+   "x": -18.1,
+   "z": -13.3,
+   "y": -3,
+   "note": "one fallen"
+  },
+  {
+   "chamber": "slab",
+   "id": "urn_pillar_worn",
+   "x": -18.1,
+   "z": -26.7,
+   "y": -3,
+   "note": "one fallen"
+  },
+  {
+   "chamber": "slab",
+   "id": "cenotaph_worn",
+   "x": -19.8,
+   "z": -35,
+   "y": -3,
+   "note": "the second is the stone door of the long stair"
+  },
+  {
+   "chamber": "slab",
+   "id": "cenotaph_worn",
+   "x": 11.3,
+   "z": -22,
+   "y": -3,
+   "note": "the second is the stone door of the long stair"
+  },
+  {
+   "chamber": "slab",
+   "id": "cenotaph_worn",
+   "x": 8.4,
+   "z": -12.4,
+   "y": -3,
+   "note": "the second is the stone door of the long stair"
+  },
+  {
+   "chamber": "slab",
+   "id": "doorway_alone_ruin",
+   "x": 1.4,
+   "z": -31.3,
+   "y": -3,
+   "note": "the stony ruin"
+  },
+  {
+   "chamber": "slab",
+   "id": "gravestone_seat",
+   "x": -6.5,
+   "z": -20,
+   "y": -3,
+   "note": "where a man sat; the second aperture lies beneath it"
+  },
+  {
+   "chamber": "slab",
+   "id": "grave_slate_skull_a",
+   "x": -13.6,
+   "z": -9.8,
+   "y": -3,
+   "note": "leaning"
+  },
+  {
+   "chamber": "slab",
+   "id": "grave_slate_skull_a",
+   "x": -14.6,
+   "z": -29.4,
+   "y": -3,
+   "note": "leaning"
+  },
+  {
+   "chamber": "slab",
+   "id": "grave_slate_skull_a",
+   "x": 3.4,
+   "z": -11.2,
+   "y": -3,
+   "note": "leaning"
+  },
+  {
+   "chamber": "slab",
+   "id": "grave_slate_skull_a",
+   "x": 6.2,
+   "z": -20.8,
+   "y": -3,
+   "note": "leaning"
+  },
+  {
+   "chamber": "slab",
+   "id": "grave_tablet_a",
+   "x": -2,
+   "z": -32.6,
+   "y": -3,
+   "note": "leaning"
+  },
+  {
+   "chamber": "slab",
+   "id": "grave_tablet_a",
+   "x": -19.4,
+   "z": -18.2,
+   "y": -3,
+   "note": "leaning"
+  },
+  {
+   "chamber": "slab",
+   "id": "grave_tablet_a",
+   "x": 7.4,
+   "z": -17,
+   "y": -3,
+   "note": "leaning"
+  },
+  {
+   "chamber": "slab",
+   "id": "grave_broken_a",
+   "x": -21.6,
+   "z": -29.2,
+   "y": -3,
+   "note": ""
+  },
+  {
+   "chamber": "slab",
+   "id": "grave_broken_a",
+   "x": 0.6,
+   "z": -35.6,
+   "y": -3,
+   "note": ""
+  },
+  {
+   "chamber": "slab",
+   "id": "stone_flat_a",
+   "x": -10.6,
+   "z": -13.4,
+   "y": -3,
+   "note": "flat, sunk in the grass"
+  },
+  {
+   "chamber": "slab",
+   "id": "stone_flat_a",
+   "x": -12.8,
+   "z": -22.6,
+   "y": -3,
+   "note": "flat, sunk in the grass"
+  },
+  {
+   "chamber": "slab",
+   "id": "stone_flat_a",
+   "x": -3,
+   "z": -14.6,
+   "y": -3,
+   "note": "flat, sunk in the grass"
+  },
+  {
+   "chamber": "slab",
+   "id": "stone_flat_a",
+   "x": 1.4,
+   "z": -23.4,
+   "y": -3,
+   "note": "flat, sunk in the grass"
+  },
+  {
+   "chamber": "slab",
+   "id": "stone_flat_a",
+   "x": -9.6,
+   "z": -29,
+   "y": -3,
+   "note": "flat, sunk in the grass"
+  },
+  {
+   "chamber": "slab",
+   "id": "stone_flat_a",
+   "x": -16,
+   "z": -24,
+   "y": -3,
+   "note": "flat, sunk in the grass"
+  },
+  {
+   "chamber": "slab",
+   "id": "stone_flat_a",
+   "x": 4,
+   "z": -9.6,
+   "y": -3,
+   "note": "flat, sunk in the grass"
+  },
+  {
+   "chamber": "slab",
+   "id": "stone_flat_a",
+   "x": 7.6,
+   "z": -25.4,
+   "y": -3,
+   "note": "flat, sunk in the grass"
+  },
+  {
+   "chamber": "slab",
+   "id": "stone_flat_a",
+   "x": -20.6,
+   "z": -31.6,
+   "y": -3,
+   "note": "flat, sunk in the grass"
+  },
+  {
+   "chamber": "slab",
+   "id": "tools_a",
+   "x": -3,
+   "z": -35,
+   "y": -3,
+   "note": "the two spades in the sod"
+  },
+  {
+   "chamber": "slab",
+   "id": "planks_a",
+   "x": -16.6,
+   "z": -37.4,
+   "y": -3,
+   "note": "through the north bank"
+  },
+  {
+   "chamber": "slab",
+   "id": "wall_tumbled_a",
+   "x": -17.6,
+   "z": -9.2,
+   "y": -3,
+   "note": "the burying-ground wall, along the top of the south bank"
+  },
+  {
+   "chamber": "slab",
+   "id": "wall_tumbled_a",
+   "x": -14,
+   "z": -8.4,
+   "y": -3,
+   "note": "the burying-ground wall, along the top of the south bank"
+  },
+  {
+   "chamber": "slab",
+   "id": "wall_tumbled_a",
+   "x": -9,
+   "z": -7.6,
+   "y": -3,
+   "note": "the burying-ground wall, along the top of the south bank"
+  },
+  {
+   "chamber": "slab",
+   "id": "wall_tumbled_a",
+   "x": -5.4,
+   "z": -7,
+   "y": -3,
+   "note": "the burying-ground wall, along the top of the south bank"
+  },
+  {
+   "chamber": "slab",
+   "id": "wall_tumbled_a",
+   "x": 5,
+   "z": -8.6,
+   "y": -3,
+   "note": "the burying-ground wall, along the top of the south bank"
+  },
+  {
+   "chamber": "slab",
+   "id": "wall_tumbled_a",
+   "x": 7.4,
+   "z": -10.8,
+   "y": -3,
+   "note": "the burying-ground wall, along the top of the south bank"
+  },
+  {
+   "chamber": "slab",
+   "id": "wall_tumbled_a",
+   "x": 9.6,
+   "z": -12.8,
+   "y": -3,
+   "note": "the burying-ground wall, along the top of the south bank"
+  },
+  {
+   "chamber": "reeds",
+   "id": "cypress_dead",
+   "x": 1,
+   "z": -74,
+   "y": -3.4,
+   "note": "dead, its knees about it; seen from the gap over the bank"
+  },
+  {
+   "chamber": "reeds",
+   "id": "grave_slate_urn_a",
+   "x": -24,
+   "z": -52,
+   "y": -3.4,
+   "note": "to the shoulders in water"
+  },
+  {
+   "chamber": "reeds",
+   "id": "grave_slate_urn_a",
+   "x": -31,
+   "z": -58,
+   "y": -3.4,
+   "note": "to the shoulders in water"
+  },
+  {
+   "chamber": "reeds",
+   "id": "grave_slate_urn_a",
+   "x": -20,
+   "z": -66,
+   "y": -3.4,
+   "note": "to the shoulders in water"
+  },
+  {
+   "chamber": "reeds",
+   "id": "grave_slate_urn_a",
+   "x": -27,
+   "z": -72,
+   "y": -3.4,
+   "note": "to the shoulders in water"
+  },
+  {
+   "chamber": "reeds",
+   "id": "grave_tablet_a",
+   "x": -14,
+   "z": -60,
+   "y": -3.4,
+   "note": "the same"
+  },
+  {
+   "chamber": "reeds",
+   "id": "grave_tablet_a",
+   "x": -6,
+   "z": -70,
+   "y": -3.4,
+   "note": "the same"
+  },
+  {
+   "chamber": "reeds",
+   "id": "coffin_pine_a",
+   "x": -16,
+   "z": -74,
+   "y": -3.4,
+   "note": "afloat on end"
+  },
+  {
+   "chamber": "reeds",
+   "id": "coffin_pine_a",
+   "x": -30.6,
+   "z": -78.4,
+   "y": -3.4,
+   "note": "afloat on end"
+  },
+  {
+   "chamber": "reeds",
+   "id": "stone_flat_a",
+   "x": -33,
+   "z": -50,
+   "y": -3.4,
+   "note": ""
+  },
+  {
+   "chamber": "reeds",
+   "id": "stone_flat_a",
+   "x": -2,
+   "z": -64,
+   "y": -3.4,
+   "note": ""
+  },
+  {
+   "chamber": "reeds",
+   "id": "planks_a",
+   "x": -21,
+   "z": -47,
+   "y": -3.4,
+   "note": "the boards round the pools"
+  },
+  {
+   "chamber": "reeds",
+   "id": "planks_a",
+   "x": -25,
+   "z": -56,
+   "y": -3.4,
+   "note": "the boards round the pools"
+  },
+  {
+   "chamber": "reeds",
+   "id": "planks_a",
+   "x": -23,
+   "z": -64,
+   "y": -3.4,
+   "note": "the boards round the pools"
+  },
+  {
+   "chamber": "reeds",
+   "id": "planks_a",
+   "x": -18,
+   "z": -78,
+   "y": -3.4,
+   "note": "the boards round the pools"
+  },
+  {
+   "chamber": "reeds",
+   "id": "planks_a",
+   "x": -11,
+   "z": -80,
+   "y": -3.4,
+   "note": "the boards round the pools"
+  },
+  {
+   "chamber": "reeds",
+   "id": "planks_a",
+   "x": -8,
+   "z": -62,
+   "y": -3.4,
+   "note": "the boards round the pools"
+  },
+  {
+   "chamber": "reeds",
+   "id": "planks_a",
+   "x": -13,
+   "z": -56.6,
+   "y": -3.4,
+   "note": "the boards round the pools"
+  },
+  {
+   "chamber": "reeds",
+   "id": "log_rotten_a",
+   "x": -27,
+   "z": -62,
+   "y": -3.4,
+   "note": "in the water"
+  },
+  {
+   "chamber": "reeds",
+   "id": "log_rotten_a",
+   "x": -4,
+   "z": -80,
+   "y": -3.4,
+   "note": "in the water"
+  },
+  {
+   "chamber": "reeds",
+   "id": "grave_table_a",
+   "x": -8,
+   "z": -83.4,
+   "y": -3.4,
+   "note": "on the farthest hummock"
+  },
+  {
+   "chamber": "reeds",
+   "id": "casket_echo_a",
+   "x": -8,
+   "z": -83.4,
+   "y": -3.4,
+   "note": "on it"
+  },
+  {
+   "chamber": "sunken_door",
+   "id": "coffin_pine_a",
+   "x": -35.3,
+   "z": -23.0,
+   "y": -4.4,
+   "note": "on the shelves of the west wall, two high"
+  },
+  {
+   "chamber": "sunken_door",
+   "id": "coffin_pine_a",
+   "x": -35.3,
+   "z": -26.4,
+   "y": -4.4,
+   "note": "on the shelves of the west wall, two high"
+  },
+  {
+   "chamber": "sunken_door",
+   "id": "coffin_pine_a",
+   "x": -31.6,
+   "z": -22.0,
+   "y": -4.4,
+   "note": "on the side shelves, two high"
+  },
+  {
+   "chamber": "sunken_door",
+   "id": "coffin_pine_a",
+   "x": -31.6,
+   "z": -27.9,
+   "y": -4.4,
+   "note": "on the side shelves, two high"
+  },
+  {
+   "chamber": "sunken_door",
+   "id": "statue_hooded_a",
+   "x": -35.4,
+   "z": -24.8,
+   "y": -4.4,
+   "note": "the mourner, against the west wall"
+  },
+  {
+   "chamber": "sunken_door",
+   "id": "gate_iron_a",
+   "x": -33.5,
+   "z": -28.2,
+   "y": -4.4,
+   "note": "the grate in the north wall, bolted beyond"
+  },
+  {
+   "chamber": "well",
+   "id": "rubble_ashlar_a",
+   "x": -22,
+   "z": -62,
+   "y": -26,
+   "note": "on the breach's sill"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_body",
+   "x": -17.3,
+   "z": -75.0,
+   "y": -17.6,
+   "note": "on the shelves, two high"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_body",
+   "x": -17.3,
+   "z": -77.25,
+   "y": -17.6,
+   "note": "on the shelves, two high"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_body",
+   "x": -17.3,
+   "z": -79.5,
+   "y": -17.6,
+   "note": "on the shelves, two high"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_body",
+   "x": -17.3,
+   "z": -81.75,
+   "y": -17.6,
+   "note": "on the shelves, two high"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_body",
+   "x": -17.3,
+   "z": -84.0,
+   "y": -17.6,
+   "note": "on the shelves, two high"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_body",
+   "x": -10.7,
+   "z": -75.0,
+   "y": -17.6,
+   "note": "on the shelves, two high"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_body",
+   "x": -10.7,
+   "z": -77.33,
+   "y": -17.6,
+   "note": "on the shelves, two high"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_body",
+   "x": -10.7,
+   "z": -79.67,
+   "y": -17.6,
+   "note": "on the shelves, two high"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_body",
+   "x": -10.7,
+   "z": -82.0,
+   "y": -17.6,
+   "note": "on the shelves, two high"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_split",
+   "x": -17.2,
+   "z": -85.4,
+   "y": -17.6,
+   "note": "split; the first holds what lies in wait"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_split",
+   "x": -15,
+   "z": -79,
+   "y": -17.6,
+   "note": "split; the first holds what lies in wait"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_split",
+   "x": -10.9,
+   "z": -84.6,
+   "y": -17.6,
+   "note": "split; the first holds what lies in wait"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "coffin_lead_split",
+   "x": -13,
+   "z": -87,
+   "y": -17.6,
+   "note": "split; the first holds what lies in wait"
+  },
+  {
+   "chamber": "side_vault",
+   "id": "cartridge_box_a",
+   "x": -11.6,
+   "z": -86.8,
+   "y": -17.6,
+   "note": "behind the last"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_scree",
+   "x": -29.6,
+   "z": -57.4,
+   "y": -29,
+   "note": "from the breach, and from the shaft"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_scree",
+   "x": -31.4,
+   "z": -42,
+   "y": -29,
+   "note": "from the breach, and from the shaft"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_limb_a",
+   "x": -33,
+   "z": -53,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_limb_a",
+   "x": -36,
+   "z": -52,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_limb_a",
+   "x": -38,
+   "z": -47,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_limb_a",
+   "x": -34,
+   "z": -49,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_limb_a",
+   "x": -30,
+   "z": -47.6,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_limb_a",
+   "x": -39.4,
+   "z": -52,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_limb_a",
+   "x": -36.4,
+   "z": -57,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_limb_a",
+   "x": -40,
+   "z": -44.6,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_ribcage_a",
+   "x": -35,
+   "z": -55,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_ribcage_a",
+   "x": -39,
+   "z": -49.4,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_ribcage_a",
+   "x": -32,
+   "z": -46,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_ribcage_a",
+   "x": -40.6,
+   "z": -47,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_ribcage_a",
+   "x": -37,
+   "z": -60,
+   "y": -29,
+   "note": "on the floor"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_skulls_a",
+   "x": -41.6,
+   "z": -50,
+   "y": -29,
+   "note": "along the wall"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_skulls_a",
+   "x": -41.4,
+   "z": -45,
+   "y": -29,
+   "note": "along the wall"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_skulls_a",
+   "x": -38.6,
+   "z": -60,
+   "y": -29,
+   "note": "along the wall"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "bones_skulls_a",
+   "x": -26.8,
+   "z": -50,
+   "y": -29,
+   "note": "along the wall"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "rubble_ashlar_a",
+   "x": -26.8,
+   "z": -55.6,
+   "y": -29,
+   "note": "the wall of the well"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "rubble_ashlar_a",
+   "x": -31,
+   "z": -62,
+   "y": -29,
+   "note": "the wall of the well"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "rubble_ashlar_a",
+   "x": -34,
+   "z": -62.6,
+   "y": -29,
+   "note": "the wall of the well"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "coffin_pine_a",
+   "x": -37.6,
+   "z": -42.6,
+   "y": -29,
+   "note": "broken"
+  },
+  {
+   "chamber": "bone_pit",
+   "id": "coffin_pine_a",
+   "x": -30,
+   "z": -53,
+   "y": -29,
+   "note": "broken"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -75.0,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -77.8,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -79.2,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -83.4,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -84.8,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -86.2,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -87.6,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -90.4,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -91.8,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -94.6,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -96.0,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -98.8,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -75.0,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -76.4,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -79.2,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -80.6,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -82.0,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -83.4,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -86.2,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -87.6,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -91.8,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -93.2,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -94.6,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -97.4,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -98.8,
+   "y": -28.8,
+   "note": "in the niches of the two long walls, the lowest tier; eleven stand empty"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -75.0,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -76.4,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -77.8,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -79.2,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -80.6,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -82.0,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -83.4,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -84.8,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -86.2,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -87.6,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -89.0,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -90.4,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -91.8,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -93.2,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -94.6,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -96.0,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -97.4,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -98.8,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -75.0,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -76.4,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -77.8,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -79.2,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -80.6,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -82.0,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -83.4,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -84.8,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -86.2,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -87.6,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -89.0,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -90.4,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -91.8,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -93.2,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -94.6,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -96.0,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -97.4,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -98.8,
+   "y": -26.7,
+   "note": "in the niches of the two long walls, the second tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -75.0,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -76.4,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -77.8,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -79.2,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -80.6,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -82.0,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -83.4,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -84.8,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -86.2,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -87.6,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -89.0,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -90.4,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -91.8,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -93.2,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -94.6,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -20.7,
+   "z": -96.0,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -97.4,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -20.7,
+   "z": -98.8,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -75.0,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -76.4,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -77.8,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -79.2,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -80.6,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -82.0,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -83.4,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -84.8,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -86.2,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -87.6,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -89.0,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -90.4,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -91.8,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -93.2,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -94.6,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -96.0,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_b",
+   "x": -7.3,
+   "z": -97.4,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "dead_wrapped_a",
+   "x": -7.3,
+   "z": -98.8,
+   "y": -24.6,
+   "note": "in the niches of the two long walls, the third tier"
+  },
+  {
+   "chamber": "cells",
+   "id": "coat_folded",
+   "x": -14,
+   "z": -98,
+   "y": -28.8,
+   "note": "on the last table"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": -1,
+   "z": -77.6,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": -1,
+   "z": -73.4,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": -1,
+   "z": -69.2,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": -1,
+   "z": -60.8,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": 4.6,
+   "z": -77.6,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": 4.6,
+   "z": -72.6,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": 4.6,
+   "z": -63.8,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": 4.6,
+   "z": -58.8,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": 9.8,
+   "z": -72.6,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": 9.8,
+   "z": -68.4,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": 9.8,
+   "z": -63.8,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "flooded",
+   "id": "trough_stone",
+   "x": 9.8,
+   "z": -59.4,
+   "y": -40.4,
+   "note": "in three rows between the piers, every lid on the east side"
+  },
+  {
+   "chamber": "passage",
+   "id": "reel_wire_empty",
+   "x": 0.7,
+   "z": -45.4,
+   "y": -46,
+   "note": "on the landing at the turn"
+  },
+  {
+   "chamber": "vault",
+   "id": "slab_granite_immense",
+   "x": -9.9,
+   "z": -38.2,
+   "y": -46,
+   "note": "as above"
+  },
+  {
+   "chamber": "vault",
+   "id": "slab_granite_immense",
+   "x": -4.1,
+   "z": -38,
+   "y": -46,
+   "note": "as above"
+  },
+  {
+   "chamber": "vault",
+   "id": "slab_granite_immense",
+   "x": -7,
+   "z": -40.2,
+   "y": -49,
+   "note": "the lip one comes out from under"
+  },
+  {
+   "chamber": "vault",
+   "id": "front_mausoleum_whole",
+   "x": -24.3,
+   "z": -25,
+   "y": -46,
+   "note": "where the worn ones stand above, doors open"
+  },
+  {
+   "chamber": "vault",
+   "id": "front_mausoleum_whole",
+   "x": -20.8,
+   "z": -13.4,
+   "y": -46,
+   "note": "where the worn ones stand above, doors open"
+  },
+  {
+   "chamber": "vault",
+   "id": "front_mausoleum_whole",
+   "x": 9.3,
+   "z": -30,
+   "y": -46,
+   "note": "where the worn ones stand above, doors open"
+  },
+  {
+   "chamber": "vault",
+   "id": "front_mausoleum_whole",
+   "x": 4.2,
+   "z": -36.4,
+   "y": -46,
+   "note": "where the worn ones stand above, doors open"
+  },
+  {
+   "chamber": "vault",
+   "id": "front_mausoleum_whole",
+   "x": -13.1,
+   "z": -39.2,
+   "y": -46,
+   "note": "where the worn ones stand above, doors open"
+  },
+  {
+   "chamber": "vault",
+   "id": "urn_pillar_whole",
+   "x": 5.1,
+   "z": -26.7,
+   "y": -46,
+   "note": "as above, 13.4 m from the middle"
+  },
+  {
+   "chamber": "vault",
+   "id": "urn_pillar_whole",
+   "x": 5.1,
+   "z": -13.3,
+   "y": -46,
+   "note": "as above, 13.4 m from the middle"
+  },
+  {
+   "chamber": "vault",
+   "id": "urn_pillar_whole",
+   "x": -18.1,
+   "z": -13.3,
+   "y": -46,
+   "note": "as above, 13.4 m from the middle"
+  },
+  {
+   "chamber": "vault",
+   "id": "urn_pillar_whole",
+   "x": -18.1,
+   "z": -26.7,
+   "y": -46,
+   "note": "as above, 13.4 m from the middle"
+  },
+  {
+   "chamber": "vault",
+   "id": "cenotaph_whole",
+   "x": -19.8,
+   "z": -35,
+   "y": -46,
+   "note": "as above, open"
+  },
+  {
+   "chamber": "vault",
+   "id": "cenotaph_whole",
+   "x": 11.3,
+   "z": -22,
+   "y": -46,
+   "note": "as above, open"
+  },
+  {
+   "chamber": "vault",
+   "id": "cenotaph_whole",
+   "x": 8.4,
+   "z": -12.4,
+   "y": -46,
+   "note": "as above, open"
+  },
+  {
+   "chamber": "vault",
+   "id": "doorway_alone_whole",
+   "x": 1.4,
+   "z": -31.3,
+   "y": -46,
+   "note": "in the ruin's place"
+  },
+  {
+   "chamber": "vault",
+   "id": "stone_blank_a",
+   "x": -13.6,
+   "z": -9.8,
+   "y": -46,
+   "note": "where the leaning stones are, upright"
+  },
+  {
+   "chamber": "vault",
+   "id": "stone_blank_a",
+   "x": -14.6,
+   "z": -29.4,
+   "y": -46,
+   "note": "where the leaning stones are, upright"
+  },
+  {
+   "chamber": "vault",
+   "id": "stone_blank_a",
+   "x": 3.4,
+   "z": -11.2,
+   "y": -46,
+   "note": "where the leaning stones are, upright"
+  },
+  {
+   "chamber": "vault",
+   "id": "stone_blank_a",
+   "x": 6.2,
+   "z": -20.8,
+   "y": -46,
+   "note": "where the leaning stones are, upright"
+  },
+  {
+   "chamber": "vault",
+   "id": "stone_blank_a",
+   "x": -2,
+   "z": -32.6,
+   "y": -46,
+   "note": "where the leaning stones are, upright"
+  },
+  {
+   "chamber": "vault",
+   "id": "stone_blank_a",
+   "x": -19.4,
+   "z": -18.2,
+   "y": -46,
+   "note": "where the leaning stones are, upright"
+  },
+  {
+   "chamber": "vault",
+   "id": "stone_blank_a",
+   "x": 7.4,
+   "z": -17,
+   "y": -46,
+   "note": "where the leaning stones are, upright"
+  },
+  {
+   "chamber": "vault",
+   "id": "stone_blank_a",
+   "x": -21.6,
+   "z": -29.2,
+   "y": -46,
+   "note": "where the leaning stones are, upright"
+  },
+  {
+   "chamber": "vault",
+   "id": "stone_blank_a",
+   "x": 0.6,
+   "z": -35.6,
+   "y": -46,
+   "note": "where the leaning stones are, upright"
+  },
+  {
+   "chamber": "vault",
+   "id": "lantern_electric",
+   "x": -3.9,
+   "z": -17,
+   "y": -46,
+   "note": "on its side, burning; the one thing within the ring (a foot high, nothing to stumble on)"
+  }
+ ]
+}

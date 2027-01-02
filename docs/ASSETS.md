@@ -38,3 +38,7 @@ Since 2026-12-30 (asked for: "Give the journeys their own sound, using the Eleve
 
 Since 2026-12-31 (asked for: "Substitute all existing audio in code-generated sound effects with high-quality sfx produced via ElevenLabs") every effect that was made in code is a recording made the same way:
 `public/audio/made`, 1,350 files, each credited in `public/audio/made/CREDITS.md` with its prompt and date (docs/SOUND.md). The same question of the plan stands for them.
+
+Since 2026-12-31 (asked for: "Replace all generic open-world props (excluding trees and houses), dungeon and boss room assets, arena props, quest items, keepsakes, relics, and purchasable or lootable items with
+Tripo-generated assets") what stands and lies in the world is made with Tripo from words alone, on the author's account: `public/props/*.s7m`, baked by `tools/props/bake.py` (docs/FINISH.md). `tools/props/sources/*.json` has each
+one's words, size, model and date. Their commercial use hangs on the same plan as the creatures' above. What stays made in code wears photographed surfaces, CC0 only, each credited in `public/surfaces/CREDITS.md`.

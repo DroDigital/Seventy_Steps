@@ -13,7 +13,7 @@
 
 import type { Entity } from '../core/ecs';
 import { hash2 } from '../core/rng';
-import { distXZ, turnToward, wrapAngle, yawOf, type XZ } from '../core/geom';
+import { distXZ, turnToward, wrapAngle, yawOf, type V3, type XZ } from '../core/geom';
 import { npcDef } from '../data/npcs';
 import { SIM } from '../data/tuning';
 import { hourOf, phaseOf, type Hour } from './clock';
@@ -22,6 +22,7 @@ import { npcPlace } from './npcs';
 import { clearStep, placeFor, type Spot } from './npcSpots';
 import type { ActKind } from '../data/npcActs';
 import { actFor } from './actFor';
+import { planGap } from '../world/storeys';
 
 const SPEED = 1.1; // m/s: an unhurried walk
 const ACCEL = 1.8; // m/s²: they get up to it, and ease off as they near a turn
@@ -30,10 +31,10 @@ const STROLL_TURN = 1.7; // rad/s, walking: a path bends, it does not corner
 const HOLD = 4.5; // metres from the investigator within which they stand and face them
 const ARRIVE = 0.25;
 /** One at a place of their own comes onto it exactly, over a moment (their lean and their chair are made for that very spot). */
-function settle(g: Game, tr: { pos: { x: number; y: number; z: number } }, spot: { x: number; z: number }, dt: number): void {
+function settle(g: Game, tr: { pos: V3 }, spot: { x: number; z: number }, dt: number): void {
   const k = Math.min(1, dt * 3);
   const [x, z] = [tr.pos.x + (spot.x - tr.pos.x) * k, tr.pos.z + (spot.z - tr.pos.z) * k];
-  tr.pos = { x, y: g.world.ground(x, z), z };
+  tr.pos = { x, y: g.world.ground(x, z, tr.pos.y), z };
 }
 const BREATHER = 2.8; // metres a breather strolls from the place
 const SPELL = [45, 100] as const; // seconds at it between breathers
@@ -128,7 +129,7 @@ export function npcLife(g: Game, dt: number): void {
       const doing = placeFor(id, place);
       const spot = doing?.spot ?? place;
       if (doing) { // they are found at it (not walked to it: the world is made around them)
-        tr.pos = { x: spot.x, y: g.world.ground(spot.x, spot.z), z: spot.z };
+        tr.pos = { x: spot.x, y: g.world.ground(spot.x, spot.z, spot.y), z: spot.z };
         tr.prev = { ...tr.pos };
         tr.yaw = tr.prevYaw = spot.yaw;
       }
@@ -137,7 +138,7 @@ export function npcLife(g: Game, dt: number): void {
     const posted = !!actFor(id)?.post; // one with a place of their own keeps to it all night, and never strolls off
     const busy = (hour !== 'waning' || posted) && w.kind !== null; // the last hour is dozing on their feet, whatever they do
     const at = busy && !w.breather && distXZ(tr.pos, w.spot) <= ARRIVE + 0.1;
-    const near = !at && (g.player.listening === e || distXZ(tr.pos, me) < HOLD); // one at their act stays at it: no turning to the one beside them, nor to the one talking with them
+    const near = !at && (g.player.listening === e || planGap(g.world, tr.pos, me) < HOLD); // one at their act stays at it: no turning to the one beside them, nor to the one talking with them
     w.doing = false;
     if (near || w.wait > 0) w.pace = 0;
     if (near) { // they stand, and turn to the one beside them (npcs.ts does it faster for one being talked with)
@@ -197,6 +198,6 @@ export function npcLife(g: Game, dt: number): void {
       w.wait = 1;
       continue;
     }
-    tr.pos = { x: next.x, y: g.world.ground(next.x, next.z), z: next.z };
+    tr.pos = { x: next.x, y: g.world.ground(next.x, next.z, tr.pos.y), z: next.z };
   }
 }

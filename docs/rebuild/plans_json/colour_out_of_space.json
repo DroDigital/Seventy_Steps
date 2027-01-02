@@ -1,0 +1,3028 @@
+{
+ "id": "colour_out_of_space",
+ "chambers": [
+  {
+   "id": "brook",
+   "kind": "court",
+   "at": [
+    -20,
+    -2.2,
+    0
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -0.5,
+      -8
+     ],
+     [
+      -0.5,
+      8
+     ],
+     [
+      -6,
+      17
+     ],
+     [
+      -16,
+      19
+     ],
+     [
+      -23,
+      15
+     ],
+     [
+      -28,
+      8
+     ],
+     [
+      -40,
+      8
+     ],
+     [
+      -40,
+      -5
+     ],
+     [
+      -37,
+      -16
+     ],
+     [
+      -30,
+      -21
+     ],
+     [
+      -18,
+      -18
+     ],
+     [
+      -8,
+      -19
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -0.5,
+     -8.0
+    ],
+    [
+     -0.5,
+     8.0
+    ],
+    [
+     -6.0,
+     17.0
+    ],
+    [
+     -16.0,
+     19.0
+    ],
+    [
+     -23.0,
+     15.0
+    ],
+    [
+     -28.0,
+     8.0
+    ],
+    [
+     -40.0,
+     8.0
+    ],
+    [
+     -40.0,
+     -5.0
+    ],
+    [
+     -37.0,
+     -16.0
+    ],
+    [
+     -30.0,
+     -21.0
+    ],
+    [
+     -18.0,
+     -18.0
+    ],
+    [
+     -8.0,
+     -19.0
+    ]
+   ],
+   "y": -2.2,
+   "high": 15,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "solid",
+     "name": "the bank by the road",
+     "poly": [
+      [
+       -0.4,
+       -8.0
+      ],
+      [
+       -7.5,
+       -18.6
+      ],
+      [
+       -7.5,
+       17.2
+      ],
+      [
+       -6.0,
+       17.0
+      ],
+      [
+       -0.4,
+       8.0
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "solid",
+     "name": "the farther bank",
+     "poly": [
+      [
+       -15.5,
+       -18.2
+      ],
+      [
+       -15.5,
+       19.0
+      ],
+      [
+       -16.0,
+       19.0
+      ],
+      [
+       -23.0,
+       15.0
+      ],
+      [
+       -28.0,
+       8.0
+      ],
+      [
+       -40.0,
+       8.0
+      ],
+      [
+       -40.0,
+       -5.0
+      ],
+      [
+       -37.0,
+       -16.0
+      ],
+      [
+       -30.0,
+       -21.0
+      ],
+      [
+       -18.0,
+       -18.0
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "open",
+     "name": "the rustic bridge",
+     "poly": [
+      [
+       -7.4,
+       -1.6
+      ],
+      [
+       -7.4,
+       1.6
+      ],
+      [
+       -15.6,
+       1.6
+      ],
+      [
+       -15.6,
+       -1.6
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 4,
+     "under": "solid",
+     "name": "the landing among the oaks",
+     "poly": [
+      [
+       -26.6,
+       -11.2
+      ],
+      [
+       -29.4,
+       -17.8
+      ],
+      [
+       -34.0,
+       -17.8
+      ],
+      [
+       -34.0,
+       -11.6
+      ],
+      [
+       -29.5,
+       -10.2
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 8,
+     "under": "solid",
+     "name": "the brow",
+     "poly": [
+      [
+       -34.6,
+       -3.0
+      ],
+      [
+       -40.0,
+       -3.0
+      ],
+      [
+       -40.0,
+       8.0
+      ],
+      [
+       -34.6,
+       8.0
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -19.2,
+      -2.5
+     ],
+     "b": [
+      -28,
+      -13.2
+     ],
+     "y0": 0,
+     "y1": 4,
+     "wide": 3.6,
+     "ramp": true,
+     "under": "solid"
+    },
+    {
+     "k": "flight",
+     "a": [
+      -32,
+      -12.4
+     ],
+     "b": [
+      -37.2,
+      -2.6
+     ],
+     "y0": 4,
+     "y1": 8,
+     "wide": 3.6,
+     "ramp": true,
+     "under": "solid"
+    },
+    {
+     "k": "flight",
+     "a": [
+      -7.6,
+      7
+     ],
+     "b": [
+      -12.8,
+      7
+     ],
+     "y0": 0,
+     "y1": -2.2,
+     "wide": 2.6,
+     "ramp": true,
+     "under": "solid"
+    },
+    {
+     "k": "flight",
+     "a": [
+      -15.4,
+      12
+     ],
+     "b": [
+      -10.2,
+      12
+     ],
+     "y0": 0,
+     "y1": -2.2,
+     "wide": 2.6,
+     "ramp": true,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "lane",
+   "kind": "court",
+   "at": [
+    -66,
+    0,
+    28
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -14,
+      21
+     ],
+     [
+      -20,
+      21
+     ],
+     [
+      -24,
+      25
+     ],
+     [
+      -60,
+      26.5
+     ],
+     [
+      -99,
+      25
+     ],
+     [
+      -111,
+      21
+     ],
+     [
+      -112.5,
+      15
+     ],
+     [
+      -119,
+      15
+     ],
+     [
+      -117.5,
+      24
+     ],
+     [
+      -104,
+      30.5
+     ],
+     [
+      -60,
+      32
+     ],
+     [
+      -20,
+      31
+     ],
+     [
+      -12.5,
+      28
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -14.0,
+     21.0
+    ],
+    [
+     -20.0,
+     21.0
+    ],
+    [
+     -24.0,
+     25.0
+    ],
+    [
+     -60.0,
+     26.5
+    ],
+    [
+     -99.0,
+     25.0
+    ],
+    [
+     -111.0,
+     21.0
+    ],
+    [
+     -112.5,
+     15.0
+    ],
+    [
+     -119.0,
+     15.0
+    ],
+    [
+     -117.5,
+     24.0
+    ],
+    [
+     -104.0,
+     30.5
+    ],
+    [
+     -60.0,
+     32.0
+    ],
+    [
+     -20.0,
+     31.0
+    ],
+    [
+     -12.5,
+     28.0
+    ]
+   ],
+   "y": 0,
+   "high": 3,
+   "roof": [
+    "sky"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "pasture",
+   "kind": "court",
+   "at": [
+    -58,
+    8,
+    -3
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -41.5,
+      -3
+     ],
+     [
+      -41.5,
+      7
+     ],
+     [
+      -48,
+      15
+     ],
+     [
+      -60,
+      17
+     ],
+     [
+      -72,
+      13
+     ],
+     [
+      -75.5,
+      6
+     ],
+     [
+      -75.5,
+      -12
+     ],
+     [
+      -70,
+      -20
+     ],
+     [
+      -56,
+      -23
+     ],
+     [
+      -46,
+      -15
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -41.5,
+     -3.0
+    ],
+    [
+     -41.5,
+     7.0
+    ],
+    [
+     -48.0,
+     15.0
+    ],
+    [
+     -60.0,
+     17.0
+    ],
+    [
+     -72.0,
+     13.0
+    ],
+    [
+     -75.5,
+     6.0
+    ],
+    [
+     -75.5,
+     -12.0
+    ],
+    [
+     -70.0,
+     -20.0
+    ],
+    [
+     -56.0,
+     -23.0
+    ],
+    [
+     -46.0,
+     -15.0
+    ]
+   ],
+   "y": 8,
+   "high": 5,
+   "roof": [
+    "sky"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "orchard",
+   "kind": "court",
+   "at": [
+    -85.5,
+    3.5,
+    3
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -77,
+      -15
+     ],
+     [
+      -77,
+      12
+     ],
+     [
+      -79,
+      24
+     ],
+     [
+      -91,
+      24
+     ],
+     [
+      -94,
+      14
+     ],
+     [
+      -94,
+      -15
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -77.0,
+     -15.0
+    ],
+    [
+     -77.0,
+     12.0
+    ],
+    [
+     -79.0,
+     24.0
+    ],
+    [
+     -91.0,
+     24.0
+    ],
+    [
+     -94.0,
+     14.0
+    ],
+    [
+     -94.0,
+     -15.0
+    ]
+   ],
+   "y": 3.5,
+   "high": 9.5,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 8,
+     "under": "solid",
+     "name": "the path's head",
+     "poly": [
+      [
+       -76.9,
+       -4.0
+      ],
+      [
+       -76.9,
+       4.0
+      ],
+      [
+       -78.2,
+       4.0
+      ],
+      [
+       -78.2,
+       -4.0
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -78.2,
+      0
+     ],
+     "b": [
+      -89.7,
+      0
+     ],
+     "y0": 8,
+     "y1": 3.5,
+     "wide": 4.4,
+     "ramp": true,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "barn",
+   "kind": "hall",
+   "at": [
+    -85,
+    3.5,
+    -22.5
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    14,
+    12
+   ],
+   "poly": [
+    [
+     -92.0,
+     -16.5
+    ],
+    [
+     -78.0,
+     -16.5
+    ],
+    [
+     -78.0,
+     -28.5
+    ],
+    [
+     -92.0,
+     -28.5
+    ]
+   ],
+   "y": 3.5,
+   "high": 4.2,
+   "roof": [
+    "truss",
+    4.6
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 6.4,
+     "under": "open",
+     "name": "the east loft",
+     "poly": [
+      [
+       -78.0,
+       -28.5
+      ],
+      [
+       -78.0,
+       -16.5
+      ],
+      [
+       -82.0,
+       -16.5
+      ],
+      [
+       -82.0,
+       -28.5
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 6.4,
+     "under": "open",
+     "name": "the west loft",
+     "poly": [
+      [
+       -88.0,
+       -28.5
+      ],
+      [
+       -88.0,
+       -16.5
+      ],
+      [
+       -92.0,
+       -16.5
+      ],
+      [
+       -92.0,
+       -28.5
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 6.4,
+     "under": "open",
+     "name": "the plank between them",
+     "poly": [
+      [
+       -82.0,
+       -28.5
+      ],
+      [
+       -82.0,
+       -26.7
+      ],
+      [
+       -88.0,
+       -26.7
+      ],
+      [
+       -88.0,
+       -28.5
+      ]
+     ]
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -82.4,
+      -18.5
+     ],
+     "y0": 3.5,
+     "y1": 6.4,
+     "name": "up through a trap in the east loft"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "kitchen",
+   "kind": "hall",
+   "at": [
+    -98,
+    3.5,
+    1.5
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -95,
+      -3
+     ],
+     [
+      -95,
+      6
+     ],
+     [
+      -101,
+      6
+     ],
+     [
+      -101,
+      -9.3
+     ],
+     [
+      -98.6,
+      -9.3
+     ],
+     [
+      -98.6,
+      -3
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -95.0,
+     -3.0
+    ],
+    [
+     -95.0,
+     6.0
+    ],
+    [
+     -101.0,
+     6.0
+    ],
+    [
+     -101.0,
+     -9.3
+    ],
+    [
+     -98.6,
+     -9.3
+    ],
+    [
+     -98.6,
+     -3.0
+    ]
+   ],
+   "y": 3.5,
+   "high": 2.5,
+   "roof": [
+    "beams"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "stair",
+   "kind": "stair",
+   "at": [
+    -98.2,
+    0.3,
+    7.8
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    6.4,
+    1.6
+   ],
+   "poly": [
+    [
+     -101.4,
+     8.6
+    ],
+    [
+     -95.0,
+     8.6
+    ],
+    [
+     -95.0,
+     7.0
+    ],
+    [
+     -101.4,
+     7.0
+    ]
+   ],
+   "y": 0.3,
+   "high": 9.1,
+   "roof": [
+    "flat"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 3.5,
+     "under": "open",
+     "name": "the foot, by the kitchen",
+     "poly": [
+      [
+       -95.0,
+       7.0
+      ],
+      [
+       -95.0,
+       8.6
+      ],
+      [
+       -96.3,
+       8.6
+      ],
+      [
+       -96.3,
+       7.0
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -96.3,
+      7.8
+     ],
+     "b": [
+      -100.9,
+      7.8
+     ],
+     "y0": 3.5,
+     "y1": 7,
+     "wide": 1.6,
+     "ramp": false,
+     "under": "open"
+    },
+    {
+     "k": "floor",
+     "y": 7,
+     "under": "open",
+     "name": "the head",
+     "poly": [
+      [
+       -100.9,
+       7.0
+      ],
+      [
+       -100.9,
+       8.6
+      ],
+      [
+       -101.4,
+       8.6
+      ],
+      [
+       -101.4,
+       7.0
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 3.5,
+     "under": "open",
+     "name": "the cellar stair's head",
+     "poly": [
+      [
+       -100.0,
+       7.0
+      ],
+      [
+       -100.0,
+       8.6
+      ],
+      [
+       -101.4,
+       8.6
+      ],
+      [
+       -101.4,
+       7.0
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -100,
+      7.8
+     ],
+     "b": [
+      -95.8,
+      7.8
+     ],
+     "y0": 3.5,
+     "y1": 0.3,
+     "wide": 1.6,
+     "ramp": false,
+     "under": "open"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "attic_hall",
+   "kind": "passage",
+   "at": [
+    -103.3,
+    3.5,
+    -0.35
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    1.8,
+    17.9
+   ],
+   "poly": [
+    [
+     -104.2,
+     8.6
+    ],
+    [
+     -102.4,
+     8.6
+    ],
+    [
+     -102.4,
+     -9.3
+    ],
+    [
+     -104.2,
+     -9.3
+    ]
+   ],
+   "y": 3.5,
+   "high": 5.8,
+   "roof": [
+    "flat"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 7,
+     "under": "solid",
+     "name": "the hall, over the chimney",
+     "poly": [
+      [
+       -102.4,
+       -3.5
+      ],
+      [
+       -102.4,
+       8.6
+      ],
+      [
+       -104.2,
+       8.6
+      ],
+      [
+       -104.2,
+       -3.5
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -103.3,
+      -8.1
+     ],
+     "b": [
+      -103.3,
+      -3.5
+     ],
+     "y0": 3.5,
+     "y1": 7,
+     "wide": 1.8,
+     "ramp": false,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "thaddeus",
+   "kind": "hall",
+   "at": [
+    -97.7,
+    7,
+    1
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    5.4,
+    8
+   ],
+   "poly": [
+    [
+     -100.4,
+     5.0
+    ],
+    [
+     -95.0,
+     5.0
+    ],
+    [
+     -95.0,
+     -3.0
+    ],
+    [
+     -100.4,
+     -3.0
+    ]
+   ],
+   "y": 7,
+   "high": 1.4,
+   "roof": [
+    "slant",
+    1.6
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "nabby",
+   "kind": "hall",
+   "at": [
+    -107.5,
+    7,
+    3.5
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    4.6,
+    9
+   ],
+   "poly": [
+    [
+     -109.8,
+     8.0
+    ],
+    [
+     -105.2,
+     8.0
+    ],
+    [
+     -105.2,
+     -1.0
+    ],
+    [
+     -109.8,
+     -1.0
+    ]
+   ],
+   "y": 7,
+   "high": 2.1,
+   "roof": [
+    "slant",
+    0.8
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "sitting_room",
+   "kind": "hall",
+   "at": [
+    -107.6,
+    3.5,
+    -4.15
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    4.8,
+    10.3
+   ],
+   "poly": [
+    [
+     -110.0,
+     1.0
+    ],
+    [
+     -105.2,
+     1.0
+    ],
+    [
+     -105.2,
+     -9.3
+    ],
+    [
+     -110.0,
+     -9.3
+    ]
+   ],
+   "y": 3.5,
+   "high": 2.4,
+   "roof": [
+    "beams"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "forecourt",
+   "kind": "court",
+   "at": [
+    -117.4,
+    0,
+    0.5
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -111.5,
+      -12
+     ],
+     [
+      -111.5,
+      13
+     ],
+     [
+      -123.3,
+      13
+     ],
+     [
+      -123.3,
+      -12
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -111.5,
+     -12.0
+    ],
+    [
+     -111.5,
+     13.0
+    ],
+    [
+     -123.3,
+     13.0
+    ],
+    [
+     -123.3,
+     -12.0
+    ]
+   ],
+   "y": 0,
+   "high": 7,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 3.5,
+     "under": "solid",
+     "name": "the dooryard",
+     "poly": [
+      [
+       -111.4,
+       -12.0
+      ],
+      [
+       -111.4,
+       13.0
+      ],
+      [
+       -113.6,
+       13.0
+      ],
+      [
+       -113.6,
+       -12.0
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -113.6,
+      3.4
+     ],
+     "b": [
+      -118.4,
+      3.4
+     ],
+     "y0": 3.5,
+     "y1": 0,
+     "wide": 3,
+     "ramp": false,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "cellar",
+   "kind": "hall",
+   "at": [
+    -98,
+    -8.2,
+    1.5
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    6,
+    9
+   ],
+   "poly": [
+    [
+     -101.0,
+     6.0
+    ],
+    [
+     -95.0,
+     6.0
+    ],
+    [
+     -95.0,
+     -3.0
+    ],
+    [
+     -101.0,
+     -3.0
+    ]
+   ],
+   "y": -8.2,
+   "high": 10.7,
+   "roof": [
+    "beams"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0.3,
+     "under": "solid",
+     "name": "the cellar floor",
+     "poly": [
+      [
+       -95.0,
+       -3.0
+      ],
+      [
+       -95.0,
+       6.0
+      ],
+      [
+       -101.0,
+       6.0
+      ],
+      [
+       -101.0,
+       -3.0
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -98.0,
+        -1.6
+       ],
+       [
+        -98.0,
+        2.0
+       ],
+       [
+        -101.0,
+        2.0
+       ],
+       [
+        -101.0,
+        -1.6
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -98.2,
+      1.4
+     ],
+     "y0": -8.2,
+     "y1": 0.3,
+     "name": "two farm ladders lashed"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "culvert",
+   "kind": "passage",
+   "at": [
+    -131,
+    -8.2,
+    -4
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -102.3,
+      -1.4
+     ],
+     [
+      -102.3,
+      1.8
+     ],
+     [
+      -118.6,
+      -7
+     ],
+     [
+      -158.4,
+      1.4
+     ],
+     [
+      -158.4,
+      -1.8
+     ],
+     [
+      -118.8,
+      -10.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -102.3,
+     -1.4
+    ],
+    [
+     -102.3,
+     1.8
+    ],
+    [
+     -118.6,
+     -7.0
+    ],
+    [
+     -158.4,
+     1.4
+    ],
+    [
+     -158.4,
+     -1.8
+    ],
+    [
+     -118.8,
+     -10.4
+    ]
+   ],
+   "y": -8.2,
+   "high": 1.9,
+   "roof": [
+    "barrel",
+    1.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "well_foot",
+   "kind": "cave",
+   "at": [
+    -168,
+    -8.2,
+    0
+   ],
+   "turn": 0,
+   "shape": [
+    "round",
+    8.6
+   ],
+   "poly": [
+    [
+     -168.0,
+     -8.6
+    ],
+    [
+     -165.774,
+     -8.307
+    ],
+    [
+     -163.7,
+     -7.448
+    ],
+    [
+     -161.919,
+     -6.081
+    ],
+    [
+     -160.552,
+     -4.3
+    ],
+    [
+     -159.693,
+     -2.226
+    ],
+    [
+     -159.4,
+     -0.0
+    ],
+    [
+     -159.693,
+     2.226
+    ],
+    [
+     -160.552,
+     4.3
+    ],
+    [
+     -161.919,
+     6.081
+    ],
+    [
+     -163.7,
+     7.448
+    ],
+    [
+     -165.774,
+     8.307
+    ],
+    [
+     -168.0,
+     8.6
+    ],
+    [
+     -170.226,
+     8.307
+    ],
+    [
+     -172.3,
+     7.448
+    ],
+    [
+     -174.081,
+     6.081
+    ],
+    [
+     -175.448,
+     4.3
+    ],
+    [
+     -176.307,
+     2.226
+    ],
+    [
+     -176.6,
+     0.0
+    ],
+    [
+     -176.307,
+     -2.226
+    ],
+    [
+     -175.448,
+     -4.3
+    ],
+    [
+     -174.081,
+     -6.081
+    ],
+    [
+     -172.3,
+     -7.448
+    ],
+    [
+     -170.226,
+     -8.307
+    ]
+   ],
+   "y": -8.2,
+   "high": 4.6,
+   "roof": [
+    "dome",
+    1.9
+   ],
+   "decks": [],
+   "pits": [
+    {
+     "poly": [
+      [
+       -163.6,
+       0.0
+      ],
+      [
+       -163.621,
+       -0.431
+      ],
+      [
+       -163.685,
+       -0.858
+      ],
+      [
+       -163.789,
+       -1.277
+      ],
+      [
+       -163.935,
+       -1.684
+      ],
+      [
+       -164.12,
+       -2.074
+      ],
+      [
+       -164.342,
+       -2.445
+      ],
+      [
+       -164.599,
+       -2.791
+      ],
+      [
+       -164.889,
+       -3.111
+      ],
+      [
+       -165.209,
+       -3.401
+      ],
+      [
+       -165.555,
+       -3.658
+      ],
+      [
+       -165.926,
+       -3.88
+      ],
+      [
+       -166.316,
+       -4.065
+      ],
+      [
+       -166.723,
+       -4.211
+      ],
+      [
+       -167.142,
+       -4.315
+      ],
+      [
+       -167.569,
+       -4.379
+      ],
+      [
+       -168.0,
+       -4.4
+      ],
+      [
+       -168.431,
+       -4.379
+      ],
+      [
+       -168.858,
+       -4.315
+      ],
+      [
+       -169.277,
+       -4.211
+      ],
+      [
+       -169.684,
+       -4.065
+      ],
+      [
+       -170.074,
+       -3.88
+      ],
+      [
+       -170.445,
+       -3.658
+      ],
+      [
+       -170.791,
+       -3.401
+      ],
+      [
+       -171.111,
+       -3.111
+      ],
+      [
+       -171.401,
+       -2.791
+      ],
+      [
+       -171.658,
+       -2.445
+      ],
+      [
+       -171.88,
+       -2.074
+      ],
+      [
+       -172.065,
+       -1.684
+      ],
+      [
+       -172.211,
+       -1.277
+      ],
+      [
+       -172.315,
+       -0.858
+      ],
+      [
+       -172.379,
+       -0.431
+      ],
+      [
+       -172.4,
+       0.0
+      ],
+      [
+       -172.379,
+       0.431
+      ],
+      [
+       -172.315,
+       0.858
+      ],
+      [
+       -172.211,
+       1.277
+      ],
+      [
+       -172.065,
+       1.684
+      ],
+      [
+       -171.88,
+       2.074
+      ],
+      [
+       -171.658,
+       2.445
+      ],
+      [
+       -171.401,
+       2.791
+      ],
+      [
+       -171.111,
+       3.111
+      ],
+      [
+       -170.791,
+       3.401
+      ],
+      [
+       -170.445,
+       3.658
+      ],
+      [
+       -170.074,
+       3.88
+      ],
+      [
+       -169.684,
+       4.065
+      ],
+      [
+       -169.277,
+       4.211
+      ],
+      [
+       -168.858,
+       4.315
+      ],
+      [
+       -168.431,
+       4.379
+      ],
+      [
+       -168.0,
+       4.4
+      ],
+      [
+       -167.569,
+       4.379
+      ],
+      [
+       -167.142,
+       4.315
+      ],
+      [
+       -166.723,
+       4.211
+      ],
+      [
+       -166.316,
+       4.065
+      ],
+      [
+       -165.926,
+       3.88
+      ],
+      [
+       -165.555,
+       3.658
+      ],
+      [
+       -165.209,
+       3.401
+      ],
+      [
+       -164.889,
+       3.111
+      ],
+      [
+       -164.599,
+       2.791
+      ],
+      [
+       -164.342,
+       2.445
+      ],
+      [
+       -164.12,
+       2.074
+      ],
+      [
+       -163.935,
+       1.684
+      ],
+      [
+       -163.789,
+       1.277
+      ],
+      [
+       -163.685,
+       0.858
+      ],
+      [
+       -163.621,
+       0.431
+      ]
+     ],
+     "what": "ooze"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "valve_shaft",
+   "kind": "shaft",
+   "at": [
+    -119,
+    -8.2,
+    -14.8
+   ],
+   "turn": 0,
+   "shape": [
+    "round",
+    1.7
+   ],
+   "poly": [
+    [
+     -119.0,
+     -16.5
+    ],
+    [
+     -118.56,
+     -16.442
+    ],
+    [
+     -118.15,
+     -16.272
+    ],
+    [
+     -117.798,
+     -16.002
+    ],
+    [
+     -117.528,
+     -15.65
+    ],
+    [
+     -117.358,
+     -15.24
+    ],
+    [
+     -117.3,
+     -14.8
+    ],
+    [
+     -117.358,
+     -14.36
+    ],
+    [
+     -117.528,
+     -13.95
+    ],
+    [
+     -117.798,
+     -13.598
+    ],
+    [
+     -118.15,
+     -13.328
+    ],
+    [
+     -118.56,
+     -13.158
+    ],
+    [
+     -119.0,
+     -13.1
+    ],
+    [
+     -119.44,
+     -13.158
+    ],
+    [
+     -119.85,
+     -13.328
+    ],
+    [
+     -120.202,
+     -13.598
+    ],
+    [
+     -120.472,
+     -13.95
+    ],
+    [
+     -120.642,
+     -14.36
+    ],
+    [
+     -120.7,
+     -14.8
+    ],
+    [
+     -120.642,
+     -15.24
+    ],
+    [
+     -120.472,
+     -15.65
+    ],
+    [
+     -120.202,
+     -16.002
+    ],
+    [
+     -119.85,
+     -16.272
+    ],
+    [
+     -119.44,
+     -16.442
+    ]
+   ],
+   "y": -8.2,
+   "high": 11.4,
+   "roof": [
+    "flat"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "open",
+     "name": "the valve floor",
+     "poly": [
+      [
+       -117.25,
+       -14.8
+      ],
+      [
+       -117.258,
+       -14.972
+      ],
+      [
+       -117.284,
+       -15.141
+      ],
+      [
+       -117.325,
+       -15.308
+      ],
+      [
+       -117.383,
+       -15.47
+      ],
+      [
+       -117.457,
+       -15.625
+      ],
+      [
+       -117.545,
+       -15.772
+      ],
+      [
+       -117.647,
+       -15.91
+      ],
+      [
+       -117.763,
+       -16.037
+      ],
+      [
+       -117.89,
+       -16.153
+      ],
+      [
+       -118.028,
+       -16.255
+      ],
+      [
+       -118.175,
+       -16.343
+      ],
+      [
+       -118.33,
+       -16.417
+      ],
+      [
+       -118.492,
+       -16.475
+      ],
+      [
+       -118.659,
+       -16.516
+      ],
+      [
+       -118.828,
+       -16.542
+      ],
+      [
+       -119.0,
+       -16.55
+      ],
+      [
+       -119.172,
+       -16.542
+      ],
+      [
+       -119.341,
+       -16.516
+      ],
+      [
+       -119.508,
+       -16.475
+      ],
+      [
+       -119.67,
+       -16.417
+      ],
+      [
+       -119.825,
+       -16.343
+      ],
+      [
+       -119.972,
+       -16.255
+      ],
+      [
+       -120.11,
+       -16.153
+      ],
+      [
+       -120.237,
+       -16.037
+      ],
+      [
+       -120.353,
+       -15.91
+      ],
+      [
+       -120.455,
+       -15.772
+      ],
+      [
+       -120.543,
+       -15.625
+      ],
+      [
+       -120.617,
+       -15.47
+      ],
+      [
+       -120.675,
+       -15.308
+      ],
+      [
+       -120.716,
+       -15.141
+      ],
+      [
+       -120.742,
+       -14.972
+      ],
+      [
+       -120.75,
+       -14.8
+      ],
+      [
+       -120.742,
+       -14.628
+      ],
+      [
+       -120.716,
+       -14.459
+      ],
+      [
+       -120.675,
+       -14.292
+      ],
+      [
+       -120.617,
+       -14.13
+      ],
+      [
+       -120.543,
+       -13.975
+      ],
+      [
+       -120.455,
+       -13.828
+      ],
+      [
+       -120.353,
+       -13.69
+      ],
+      [
+       -120.237,
+       -13.563
+      ],
+      [
+       -120.11,
+       -13.447
+      ],
+      [
+       -119.972,
+       -13.345
+      ],
+      [
+       -119.825,
+       -13.257
+      ],
+      [
+       -119.67,
+       -13.183
+      ],
+      [
+       -119.508,
+       -13.125
+      ],
+      [
+       -119.341,
+       -13.084
+      ],
+      [
+       -119.172,
+       -13.058
+      ],
+      [
+       -119.0,
+       -13.05
+      ],
+      [
+       -118.828,
+       -13.058
+      ],
+      [
+       -118.659,
+       -13.084
+      ],
+      [
+       -118.492,
+       -13.125
+      ],
+      [
+       -118.33,
+       -13.183
+      ],
+      [
+       -118.175,
+       -13.257
+      ],
+      [
+       -118.028,
+       -13.345
+      ],
+      [
+       -117.89,
+       -13.447
+      ],
+      [
+       -117.763,
+       -13.563
+      ],
+      [
+       -117.647,
+       -13.69
+      ],
+      [
+       -117.545,
+       -13.828
+      ],
+      [
+       -117.457,
+       -13.975
+      ],
+      [
+       -117.383,
+       -14.13
+      ],
+      [
+       -117.325,
+       -14.292
+      ],
+      [
+       -117.284,
+       -14.459
+      ],
+      [
+       -117.258,
+       -14.628
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -118.4,
+        -16.3
+       ],
+       [
+        -118.4,
+        -15.1
+       ],
+       [
+        -119.6,
+        -15.1
+       ],
+       [
+        -119.6,
+        -16.3
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -119,
+      -15.4
+     ],
+     "y0": -8.2,
+     "y1": 0
+    }
+   ],
+   "pits": [],
+   "note": ""
+  }
+ ],
+ "ways": [
+  {
+   "a": "brook",
+   "b": null,
+   "at": [
+    0,
+    0
+   ],
+   "y": 0,
+   "wide": 4,
+   "high": 4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a gap in the north road's stone wall"
+  },
+  {
+   "a": "brook",
+   "b": "lane",
+   "at": [
+    -17,
+    20
+   ],
+   "y": 0,
+   "wide": 3,
+   "high": 3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the old front road, open"
+  },
+  {
+   "a": "brook",
+   "b": "pasture",
+   "at": [
+    -40.75,
+    2
+   ],
+   "y": 8,
+   "wide": 4,
+   "high": 4,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "bars let down between two field stones"
+  },
+  {
+   "a": "pasture",
+   "b": "orchard",
+   "at": [
+    -76.2,
+    0
+   ],
+   "y": 8,
+   "wide": 4.4,
+   "high": 4,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the path through the fields"
+  },
+  {
+   "a": "pasture",
+   "b": null,
+   "at": [
+    -73.4,
+    -15.4
+   ],
+   "y": 9,
+   "wide": 7,
+   "high": 3.5,
+   "head": "broken",
+   "kind": "balcony",
+   "leaf": "",
+   "side": null,
+   "note": "the brow's north-west corner: a tumbled wall one looks over, through the gap between barn and house"
+  },
+  {
+   "a": "orchard",
+   "b": "barn",
+   "at": [
+    -85,
+    -15.7
+   ],
+   "y": 3.5,
+   "wide": 3.6,
+   "high": 3.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a pair of barn doors on wooden rails, one fallen"
+  },
+  {
+   "a": "barn",
+   "b": null,
+   "at": [
+    -92.4,
+    -22.5
+   ],
+   "y": 6.4,
+   "wide": 1.6,
+   "high": 1.9,
+   "head": "flat",
+   "kind": "window",
+   "leaf": "",
+   "side": null,
+   "note": "the hay door in the gable, over the dam's end"
+  },
+  {
+   "a": "orchard",
+   "b": "kitchen",
+   "at": [
+    -94.5,
+    3
+   ],
+   "y": 3.5,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "the back door, off its latch",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "kitchen",
+   "b": "stair",
+   "at": [
+    -95.7,
+    6.5
+   ],
+   "y": 3.5,
+   "wide": 1.1,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "the boxed-in staircase's door",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "kitchen",
+   "b": "stair",
+   "at": [
+    -100.45,
+    6.5
+   ],
+   "y": 3.5,
+   "wide": 1.1,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "the cellar door",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "kitchen",
+   "b": "attic_hall",
+   "at": [
+    -101.7,
+    -8.65
+   ],
+   "y": 3.5,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "a plank door bolted on the stair side",
+   "side": "attic_hall",
+   "note": ""
+  },
+  {
+   "a": "stair",
+   "b": "attic_hall",
+   "at": [
+    -101.9,
+    7.8
+   ],
+   "y": 7,
+   "wide": 1.1,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "stair",
+   "b": "cellar",
+   "at": [
+    -95.6,
+    6.5
+   ],
+   "y": 0.3,
+   "wide": 1.1,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "attic_hall",
+   "b": "thaddeus",
+   "at": [
+    -101.4,
+    -2
+   ],
+   "y": 7,
+   "wide": 1.1,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "a low white door, open, beside the chimney",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "attic_hall",
+   "b": "nabby",
+   "at": [
+    -104.7,
+    3
+   ],
+   "y": 7,
+   "wide": 1.1,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "the low white door, its bolt drawn",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "nabby",
+   "b": null,
+   "at": [
+    -110.3,
+    4
+   ],
+   "y": 7.5,
+   "wide": 3,
+   "high": 1.6,
+   "head": "broken",
+   "kind": "balcony",
+   "leaf": "a panel of the ash wall with the small barred window in it; it stands until it is leaned on or struck, then goes to dust",
+   "side": null,
+   "note": "over the dam, down on the well"
+  },
+  {
+   "a": "attic_hall",
+   "b": "sitting_room",
+   "at": [
+    -104.7,
+    -8.65
+   ],
+   "y": 3.5,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "sitting_room",
+   "b": "forecourt",
+   "at": [
+    -110.75,
+    -4
+   ],
+   "y": 3.5,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "the front door, its heavy extra bar dropped on the inside",
+   "side": "sitting_room",
+   "note": ""
+  },
+  {
+   "a": "sitting_room",
+   "b": "forecourt",
+   "at": [
+    -110.75,
+    -1
+   ],
+   "y": 4.3,
+   "wide": 1.6,
+   "high": 1.3,
+   "head": "flat",
+   "kind": "window",
+   "leaf": "",
+   "side": null,
+   "note": "small panes"
+  },
+  {
+   "a": "lane",
+   "b": "forecourt",
+   "at": [
+    -116,
+    14
+   ],
+   "y": 0,
+   "wide": 3.4,
+   "high": 3,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "a five-barred gate, its chain hooked on the yard's side",
+   "side": "forecourt",
+   "note": ""
+  },
+  {
+   "a": "cellar",
+   "b": "culvert",
+   "at": [
+    -101.6,
+    0.2
+   ],
+   "y": -8.2,
+   "wide": 2.2,
+   "high": 2.4,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "culvert",
+   "b": "valve_shaft",
+   "at": [
+    -119,
+    -11.8
+   ],
+   "y": -8.2,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "valve_shaft",
+   "b": "forecourt",
+   "at": [
+    -119,
+    -12.5
+   ],
+   "y": 0,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "an iron door that opens from within",
+   "side": "valve_shaft",
+   "note": ""
+  },
+  {
+   "a": "culvert",
+   "b": "well_foot",
+   "at": [
+    -159,
+    -0.2
+   ],
+   "y": -8.2,
+   "wide": 2.6,
+   "high": 2.8,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "forecourt",
+   "b": null,
+   "at": [
+    -123.8,
+    0
+   ],
+   "y": 0,
+   "wide": 8,
+   "high": 6.5,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the arena's own gate, the sluice"
+  }
+ ],
+ "ring": null,
+ "foes": [
+  {
+   "chamber": "brook",
+   "id": "moon_bog_wraith",
+   "x": -11.6,
+   "z": -11,
+   "y": -2.2,
+   "note": "stands over the water above the bridge like the low mist, and comes along the bed after whoever wades; it leaves the bridge alone"
+  },
+  {
+   "chamber": "pasture",
+   "id": "reanimated_corpse",
+   "x": -74.2,
+   "z": -9.6,
+   "y": 8,
+   "note": "one of the reservoir's men, sitting against the brow wall with his back to the comer, looking at the farm; rises only when passed"
+  },
+  {
+   "chamber": "pasture",
+   "id": "reanimated_corpse",
+   "x": -53,
+   "z": 9,
+   "y": 8,
+   "note": "another, walking a small round about the dead cattle as if he still had to keep them off the grass"
+  },
+  {
+   "chamber": "orchard",
+   "id": "ghoul",
+   "x": -85,
+   "z": 19.5,
+   "y": 3.5,
+   "note": "digging in the railed plot, and finding only dust; its back to the path"
+  },
+  {
+   "chamber": "orchard",
+   "id": "reanimated_corpse",
+   "x": -91.8,
+   "z": -6.6,
+   "y": 3.5,
+   "note": "by the open woodshed, splitting nothing on the block, over and over"
+  },
+  {
+   "chamber": "barn",
+   "id": "reanimated_corpse",
+   "x": -86,
+   "z": -24,
+   "y": 3.5,
+   "note": "in the threshing floor's far end, holding a halter that has nothing in it"
+  },
+  {
+   "chamber": "barn",
+   "id": "reanimated_corpse",
+   "x": -90,
+   "z": -20,
+   "y": 6.4,
+   "note": "lies in the grey hay of the west loft and gets up when the plank is trodden"
+  },
+  {
+   "chamber": "nabby",
+   "id": "reanimated_corpse",
+   "x": -106.6,
+   "z": 6.6,
+   "y": 7,
+   "note": "in the far corner, low, moving very slowly and crumbling as it moves; it does not come out of the room"
+  },
+  {
+   "chamber": "culvert",
+   "id": "reanimated_corpse",
+   "x": -124,
+   "z": -7,
+   "y": -8.2,
+   "note": "one of the gang, still shovelling toward the light"
+  },
+  {
+   "chamber": "culvert",
+   "id": "reanimated_corpse",
+   "x": -146,
+   "z": -2.6,
+   "y": -8.2,
+   "note": "another, standing with his face to the light and his back to whoever comes"
+  }
+ ],
+ "finds": [
+  {
+   "chamber": "brook",
+   "id": "a box of cartridges",
+   "x": -31.5,
+   "z": 5.6,
+   "y": 0,
+   "note": "in the bramble hollow under the brow, seen from above on the brow and come to by the bank"
+  },
+  {
+   "chamber": "orchard",
+   "id": "an Echo casket",
+   "x": -88.6,
+   "z": 21.4,
+   "y": 3.5,
+   "note": "on the turned earth of the newest grave"
+  },
+  {
+   "chamber": "barn",
+   "id": "an Echo casket",
+   "x": -90.6,
+   "z": -26.8,
+   "y": 6.4,
+   "note": "in the west loft, by the hay door"
+  },
+  {
+   "chamber": "thaddeus",
+   "id": "a box of cartridges",
+   "x": -96.2,
+   "z": 3.8,
+   "y": 7,
+   "note": "under the boy's bed"
+  },
+  {
+   "chamber": "cellar",
+   "id": "a box of cartridges",
+   "x": -95.9,
+   "z": -2.2,
+   "y": 0.3,
+   "note": "on the potato bin"
+  },
+  {
+   "chamber": "well_foot",
+   "id": "an Echo casket",
+   "x": -173.8,
+   "z": -2.4,
+   "y": -8.2,
+   "note": "on the ledge across the ooze, among the small bones"
+  },
+  {
+   "chamber": "forecourt",
+   "id": "the page The Surveyors' Report",
+   "x": -118,
+   "z": -3.6,
+   "y": 0,
+   "note": "where it lies today, 8 m before the gate"
+  }
+ ],
+ "things": [
+  {
+   "chamber": "brook",
+   "id": "signpost_a",
+   "x": -4.4,
+   "z": 5.4,
+   "y": 0,
+   "note": "the arm to the farm road broken off"
+  },
+  {
+   "chamber": "brook",
+   "id": "tree_orchard_grey_b",
+   "x": -34,
+   "z": -7,
+   "y": 0,
+   "note": "and three more on the slope, as the wood gives way"
+  },
+  {
+   "chamber": "lane",
+   "id": "sapling_hitching",
+   "x": -104,
+   "z": 24.6,
+   "y": 0,
+   "note": "the pair the horses were tied to, one torn off"
+  },
+  {
+   "chamber": "pasture",
+   "id": "bones_ribcage_a",
+   "x": -52,
+   "z": 6,
+   "y": 8,
+   "note": "the cattle, fallen in where they stood, four of them about here"
+  },
+  {
+   "chamber": "pasture",
+   "id": "hay_wain",
+   "x": -62,
+   "z": -17,
+   "y": 8,
+   "note": "on its ruts by the north wall"
+  },
+  {
+   "chamber": "orchard",
+   "id": "tree_orchard_grey_a",
+   "x": -83,
+   "z": 8,
+   "y": 3.5,
+   "note": "the orchard: eight in two rows, four either side of the ramp"
+  },
+  {
+   "chamber": "orchard",
+   "id": "beehives_bench",
+   "x": -92.8,
+   "z": 11,
+   "y": 3.5,
+   "note": "against the wall"
+  },
+  {
+   "chamber": "orchard",
+   "id": "pine_boxes_blanket",
+   "x": -92.6,
+   "z": -11.5,
+   "y": 3.5,
+   "note": "at the back of the open woodshed"
+  },
+  {
+   "chamber": "barn",
+   "id": "cart_farm_a",
+   "x": -85,
+   "z": -19.4,
+   "y": 3.5,
+   "note": "on the threshing floor, its shafts down"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "hearth_cavernous",
+   "x": -100.4,
+   "z": 1.5,
+   "y": 3.5,
+   "note": "in the west wall, its back to the stack"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "couch_gardner",
+   "x": -96,
+   "z": 4.9,
+   "y": 3.5,
+   "note": "along the south wall"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "table_plank_a",
+   "x": -97.4,
+   "z": -0.6,
+   "y": 3.5,
+   "note": ""
+  },
+  {
+   "chamber": "attic_hall",
+   "id": "trunk_steamer_a",
+   "x": -103.7,
+   "z": 7.6,
+   "y": 7,
+   "note": "at the hall's blind end"
+  },
+  {
+   "chamber": "thaddeus",
+   "id": "bed_iron_a",
+   "x": -96.4,
+   "z": 3.9,
+   "y": 7,
+   "note": ""
+  },
+  {
+   "chamber": "nabby",
+   "id": "window_barred_ash",
+   "x": -109.6,
+   "z": 4,
+   "y": 7,
+   "note": "fills the opening in the west wall until it falls"
+  },
+  {
+   "chamber": "nabby",
+   "id": "bed_iron_a",
+   "x": -108.6,
+   "z": 0.6,
+   "y": 7,
+   "note": "overturned against the door side"
+  },
+  {
+   "chamber": "sitting_room",
+   "id": "mantel_gardner",
+   "x": -105.6,
+   "z": -3.2,
+   "y": 3.5,
+   "note": "on the east wall"
+  },
+  {
+   "chamber": "sitting_room",
+   "id": "settle_a",
+   "x": -106,
+   "z": -6.6,
+   "y": 3.5,
+   "note": "drawn before the pantry-side door"
+  },
+  {
+   "chamber": "forecourt",
+   "id": "rubble_ashlar_a",
+   "x": -121,
+   "z": -9.4,
+   "y": 0,
+   "note": "a spare ring of the works' curbstones, never set"
+  },
+  {
+   "chamber": "valve_shaft",
+   "id": "penstock_wheel",
+   "x": -120,
+   "z": -14,
+   "y": 0,
+   "note": "the valve pedestal"
+  },
+  {
+   "chamber": "well_foot",
+   "id": "bones_skulls_a",
+   "x": -172.6,
+   "z": 2.6,
+   "y": -8.2,
+   "note": "two, not grown men's, at the ledge's far side"
+  },
+  {
+   "chamber": "well_foot",
+   "id": "bones_limb_a",
+   "x": -167,
+   "z": -6.4,
+   "y": -8.2,
+   "note": "the deer"
+  }
+ ]
+}

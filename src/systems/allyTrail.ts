@@ -89,10 +89,10 @@ export function catchUp(g: Game, id: Entity, br: Brain, fighting = false): boole
   if (realmAt(tr.pos.x, tr.pos.z)?.id !== realmAt(me.x, me.z)?.id) return false; // left at a realm's gate, it stays
   const spot = behind(g, me);
   if (!spot) return false;
-  const to = { x: spot.x, y: g.world.ground(spot.x, spot.z), z: spot.z };
+  const to = { x: spot.x, y: g.world.ground(spot.x, spot.z, spot.y), z: spot.z };
   resolveCapsule(g.world, to, c.body.get(id)?.radius ?? 0.5, 2);
   const from = { ...tr.pos };
-  tr.pos = { x: to.x, y: g.world.ground(to.x, to.z), z: to.z };
+  tr.pos = { x: to.x, y: g.world.ground(to.x, to.z, to.y), z: to.z };
   tr.prev = { ...tr.pos };
   tr.yaw = tr.prevYaw = yawOf(me.x - to.x, me.z - to.z);
   lags.set(br, { best: Math.hypot(tr.pos.x - me.x, tr.pos.y - me.y, tr.pos.z - me.z), since: g.frame });

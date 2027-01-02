@@ -1,0 +1,583 @@
+[
+ {
+  "id": "daemon_basalt",
+  "what": "winged daemon of basalt",
+  "words": "One huge winged daemon carved of black basalt, English, about 1905, in the taste of the Decadents after a Gothic grotesque, crouching on its haunches with its back against a wall, about one and a half times as high as it is wide: a heavy lean body, long clawed hands on its knees, two great ribbed bat wings folded up behind the shoulders, the head thrust forward and down with a wide grinning mouth, open and hollow deep into the throat. The stone is dull black, tooled in the hollows and polished on knees and brow, soot-stained round the lips, a wing-tip chipped. Photographic realism, real cut stone, deep relief, every rib of the wing readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several statues, fire, flames, dragon, gargoyle water spout, horns of a cartoon devil, armour, weapon, round base",
+  "size": [
+   2.2,
+   3.4,
+   2.0
+  ],
+  "count": 3,
+  "where": "museum: against the side walls between the columns, two standing with a light in the throat, one dead and fallen on its face",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:hound_daemons"
+ },
+ {
+  "id": "daemon_onyx",
+  "what": "winged daemon of banded onyx",
+  "words": "One huge winged daemon carved of banded onyx, black with cream and brown veins running through it, English, about 1905, standing half risen with bent knees and its back against a wall, about twice as high as it is wide: gaunt ribs, arms crossed low over the belly, tall narrow bat wings spread halfway and flat behind it, the head tilted back a little with a wide grinning mouth, open and hollow deep into the throat. Polished stone gone greasy with soot, a long crack mended with iron cramps through one thigh. Photographic realism, real cut onyx, deep relief, every fold readable as carving.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several statues, fire, flames, dragon, horns of a cartoon devil, armour, weapon, round base, gold",
+  "size": [
+   2.0,
+   3.5,
+   1.6
+  ],
+  "count": 3,
+  "where": "museum: opposite the basalt ones, two standing with a light in the throat, one dead",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:hound_daemons"
+ },
+ {
+  "id": "hanging_charnel",
+  "what": "voluminous black hanging with red charnel figures",
+  "words": "One tall heavy wall hanging of black velvet, English, about 1905, hung straight from an iron rod by twelve rings, about twice as high as it is wide, falling in deep folds with a trailing lower edge: across it at three heights run lines of thin dark-red woven figures, gaunt and bone-like, hand in hand in a dance, each figure as tall as a forearm, seen flat like a frieze. The velvet is dusty along the tops of its folds, moth-eaten at the hem, one corner scorched. Photographic realism, true cloth, every fold and woven line readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several curtains, window, curtain tassels, bright red, skulls grinning, stage, person",
+  "size": [
+   2.6,
+   5.2,
+   0.4
+  ],
+  "count": 9,
+  "where": "museum: four whole ones along both side walls between the daemons, one of them hiding the door to the charnel; five charred to half their length, west of the third pair",
+  "breaks": false,
+  "moves": "the whole cloth lifts and falls from its rod in a slow wave, one after another down the room",
+  "weight": 3,
+  "by": "row:hangings"
+ },
+ {
+  "id": "case_mummy",
+  "what": "museum case with a mummy",
+  "words": "One upright museum case of ebony and glass with an antique Egyptian mummy in it, the case English, about 1900, about two and a half times as high as it is wide: a black moulded plinth, four thin black posts, plate glass on three sides, a flat black back and cornice; inside stands a wrapped mummy, brown linen in crossed bands gone dark with resin, arms folded, one shoulder sunk, the face-cloth stained. Dust lies on the cornice, one pane is cracked across. Photographic realism, every pane, post and band readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cases, golden mask, coffin lid, bright colours, living person, label",
+  "size": [
+   1.1,
+   2.5,
+   0.8
+  ],
+  "count": 6,
+  "where": "museum: along the walls, in every second place between the columns",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "row:hound_museum"
+ },
+ {
+  "id": "case_empty",
+  "what": "museum case standing open",
+  "words": "One tall open museum case of ebony and glass, English, about 1900, about two and a half times as high as it is wide, its single glazed door standing wide open to the left on brass hinges: a black moulded plinth, thin black posts, a flat black back; inside an upright iron stand with a neck ring, a waist ring and two leather straps hanging unbuckled, made to hold a body standing. Broken glass on the case floor, scratches on the inner side of the door. Photographic realism, every post, strap and hinge readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cases, mummy, person, mannequin, clothes, label, golden",
+  "size": [
+   1.4,
+   2.5,
+   1.1
+  ],
+  "count": 4,
+  "where": "museum: two empty; two hold those who step down, nearest the breach",
+  "breaks": false,
+  "moves": "the glazed door swings",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cabinet_ebony",
+  "what": "inlaid ebony cabinet",
+  "words": "One inlaid ebony cabinet on a stand, Antwerp work of about 1650, about as wide as it is high: a black carcase of twelve small drawers round a little temple door, ripple mouldings, inlay of bone and tortoiseshell in plain lines, on a stand of six twisted black legs with a low stretcher. Five of the drawers are pulled out by different lengths, one lies on the floor of the stand, all empty; the top is grey with dust, one corner of the inlay lifted by heat. Photographic realism, true ebony grain, every drawer readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cabinets, writing, gold, jewels, skull handles, modern furniture",
+  "size": [
+   1.5,
+   1.7,
+   0.6
+  ],
+  "count": 4,
+  "where": "museum: against the east wall and between the cases; charnel: one, by the door",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:hound_museum"
+ },
+ {
+  "id": "instruments_charnel",
+  "what": "table of strange musical instruments",
+  "words": "One narrow black table with four old musical instruments lying and standing on it, English collection, about 1905: a hurdy-gurdy with a warped belly and a crank of bone, a serpent of black leather-bound wood coiled twice, a brass horn with a far too narrow throat dented flat on one side, and a long tall bowed instrument with one string leaning against the edge. The wood is dark with handling, the brass brown and green in its folds, the gut strings curled. Photographic realism, every instrument readable by its own outline.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tables, musical notes, sheet music, person, violin only, bright brass, skulls",
+  "size": [
+   1.8,
+   1.6,
+   0.7
+  ],
+  "count": 1,
+  "where": "museum: east half, south side",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:hound_museum"
+ },
+ {
+  "id": "portfolio_stand",
+  "what": "locked portfolio on a folio stand",
+  "words": "One large locked portfolio lying on a tall walnut folio stand, English, about 1900: the stand an X of two slatted racks opened like a trough on turned feet, about as high as a man's chest; in it a flat portfolio a metre long bound in pale, uneven, finely wrinkled hide gone yellow-brown, with blackened iron corners and a hasp and a small iron padlock. The hide is darker where hands have held it, and has shrunk from one corner. Photographic realism, true hide and walnut grain, every slat readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several portfolios, writing, title, picture, painting, face, stitches of a cartoon monster",
+  "size": [
+   1.1,
+   1.3,
+   0.7
+  ],
+  "count": 1,
+  "where": "museum: middle of the east wall, beside the single door",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "shrine_amulet",
+  "what": "ebony niche shrine, empty",
+  "words": "One small wall shrine of ebony, English, about 1910, in an Eastern taste, its back flat to stand in a niche, about one and a half times as high as it is wide: two narrow doors folded back, carved outside with plain overlapping scales, inside a stepped block covered in black velvet with a shallow dint the size of a palm where something small has lain; before it a shelf of wood drowned in brown and ivory wax with some twenty burnt-out candle stubs of all heights. Photographic realism, true wood grain, every stub and run of wax readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several shrines, flames, amulet, statue, cross, gold, writing, dog figure",
+  "size": [
+   1.0,
+   1.5,
+   0.5
+  ],
+  "count": 1,
+  "where": "charnel: in the south wall niche",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:hound_museum"
+ },
+ {
+  "id": "hound_winged",
+  "what": "crouching winged hound, a colossal carving",
+  "words": "One colossal carving of a crouching winged hound of black basalt, very ancient, in an antique Oriental fashion, lying up like a sphinx with its forelegs stretched before it and its haunches gathered, about as high as it is wide and twice as long: a lean dog's body with the ribs marked in shallow grooves, two short stiff wings laid back along its flanks, a heavy collar in relief, the head raised and turned slightly to one side, half dog and half something else, a long muzzle closed on a faint cruel smile, blind smooth eyes. The black stone is polished like water on the back and dull in the grooves, one ear broken away. Photographic realism, real cut stone, deep relief.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several statues, Egyptian headdress, lion, human face, living dog, fur, wings spread, plinth, collar of gold",
+  "size": [
+   1.6,
+   2.6,
+   3.6
+  ],
+  "count": 4,
+  "where": "dromos: two and two on low blocks along the walls, turned inward (two of them mirrored)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:hound_daemons"
+ },
+ {
+  "id": "lintel_hound",
+  "what": "winged hound as a lintel",
+  "words": "One long carved lintel of black basalt, very ancient, about three times as wide as it is high, flat at the back and level beneath: the figure of a winged hound seen from the front in deep relief, its forepaws together on the lower edge, its half-dog head bent down over them to look at whoever passes below, its two wings spread straight out to the ends of the stone, each feather a plain groove. Polished black, one wing-tip broken off clean, bat-stain in pale streaks. Photographic realism, real cut stone, deep relief.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several lintels, human face, Egyptian disc, gold, gargoyle, posts, doorway",
+  "size": [
+   5.2,
+   1.8,
+   0.9
+  ],
+  "count": 1,
+  "where": "coffin: over the door, inside",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coffin_ghoul",
+  "what": "oblong box crusted with mineral deposits",
+  "words": "One very old oblong coffin-box of oak five hundred years in the ground, Dutch, about 1420, lying level, about two and a half times as long as it is wide: incredibly thick hewn planks, black and waxy, pinned with wooden trenails and three broad iron straps, the whole crusted along its lower half with white and rust-brown mineral deposits like the scale in a kettle, roots grown flat across one side. A heavy flat cover with a lip lies on it, prised at one corner and never quite seated again. Photographic realism, true rotten oak grain, every plank and strap readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coffins, modern coffin, handles of brass, cross, velvet, skeleton, writing, open grave",
+  "size": [
+   1.2,
+   1.0,
+   2.6
+  ],
+  "count": 1,
+  "where": "coffin: before the south wall, on the black block under the broken arch",
+  "breaks": false,
+  "moves": "the cover slides and falls to one side",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tomb_transi",
+  "what": "two-storeyed tomb with a shrouded lord and his cadaver",
+  "words": "One Netherlandish tomb of about 1555 in pale alabaster on a black marble frame, free standing, about twice as long as it is wide: above, on a black slab carried by six short baluster legs, a dead lord lies on his back in his winding-sheet, the linen drawn off his bare chest, hands crossed; beneath, between the balusters on a lower slab, lies the same man as a dried cadaver, skin drawn over the ribs, the sheet fallen in folds. The alabaster has gone the colour of old teeth, a hand is missing above, candle-soot under the slab. Photographic realism, real cut stone, both figures readable from the side.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tombs, standing figure, armour, praying angel, colour, writing, coat of arms, canopy",
+  "size": [
+   1.5,
+   1.7,
+   2.7
+  ],
+  "count": 1,
+  "where": "mausoleum: in the middle, feet to the east",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:hound_daemons"
+ },
+ {
+  "id": "press_chained",
+  "what": "reading-press with chained books",
+  "words": "One chained-library reading desk, Dutch, about 1563, of dark oak, about as high as a man's chest and twice as wide as it is deep: two carved end boards like church bench-ends, a sloping desk on both sides of a ridge, a shelf beneath, an iron rod with a hasp running the length of the ridge; seven thick books bound in pale pigskin and brown leather lie shut on the slopes, each with an iron chain from its board up to the rod. The oak is worn hollow along the front edge, one chain hangs cut and empty. Photographic realism, true oak grain, every book, chain and board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several desks, writing on the covers, open pages, modern library, computer, bright colours",
+  "size": [
+   2.0,
+   1.4,
+   1.3
+  ],
+  "count": 6,
+  "where": "library: three and three in the two aisles; one of them, at the east wall, swung out before the stair",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "row:hound_museum"
+ },
+ {
+  "id": "tile_prints",
+  "what": "floor tiles with a hound's prints",
+  "words": "One square of old Dutch floor paving, about 1560: nine by nine worn red-brown clay tiles in slightly uneven rows, joints black with dirt, lying flat, very thin; pressed into the clay of nine of them before they were fired, in a line from one edge to the other, the deep prints of an enormous dog, each as broad as a tile, pads and claws clear. The prints are polished dark at their rims, a few tiles cracked. Photographic realism, true fired clay, every tile readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several slabs, mud, wet footprints, human foot, paint, thick block, border",
+  "size": [
+   1.9,
+   0.06,
+   1.9
+  ],
+  "count": 2,
+  "where": "library: end to end from under the south window to the swung press",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "pulpit_dutch",
+  "what": "pulpit with its sounding-board",
+  "words": "One hexagonal oak pulpit of a Dutch church, about 1640, flat at the back to stand against a wall, about three times as high as it is wide: a moulded tub on one turned stem, panels with plain arched fields between small columns, a short curved stair with a rail at the left, a back board, and above it a heavy six-sided sounding-board like a flat crown. Brown oak gone black, one panel stove in, the brass arm for the hourglass bent out into the air, pale dust on every ledge. Photographic realism, true oak grain, every panel readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several pulpits, person, writing, gold, eagle, bright varnish",
+  "size": [
+   2.6,
+   4.6,
+   2.0
+  ],
+  "count": 1,
+  "where": "church: south wall, between the second window and the third",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "kroon_brass",
+  "what": "brass chandelier of a Dutch church",
+  "words": "One great brass chandelier of a Dutch church, about 1650, hanging by a short brass rod, about as wide as it is high: a large plain ball at the foot, a turned baluster stem, two tiers of eight long thin S-shaped arms ending in drip-pans and empty candle sockets, a ring at the top. The brass is brown, nearly black in the turnings, green about the joints, three arms bent and one gone. Photographic realism, every arm readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several chandeliers, lit candles, crystal, light bulbs, iron wheel, ceiling, chain long",
+  "size": [
+   1.8,
+   1.7,
+   1.8
+  ],
+  "count": 2,
+  "where": "church: one hanging in the third bay, slowly turning; one fallen on the floor before the pulpit",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:chandeliers"
+ },
+ {
+  "id": "deathboard",
+  "what": "lozenge death-board",
+  "words": "One Dutch funeral board of about 1660, a black-painted oak lozenge standing on its point against a wall, about as wide as it is high, flat at the back: a broad moulded black frame, small carved bones and hourglasses at its four corners in low relief, in the middle a bare dark field from which the painted arms have flaked away to the wood. Dusty, split along two boards, one corner carving missing. Photographic realism, true painted oak, every board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several boards, writing, readable coat of arms, gold leaf, skull large, picture",
+  "size": [
+   1.7,
+   1.7,
+   0.15
+  ],
+  "count": 6,
+  "where": "church: high on both long walls between the windows; mausoleum: two",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "catafalque_lift",
+  "what": "coffin-lift table under a pall",
+  "words": "One hydraulic catafalque of an English cemetery chapel, about 1840, seen without its shaft: an oblong table of black iron and oak, waist high, about one and a half times as long as it is wide, with rollers along its bed, a low iron gallery rail on its two long sides, a lever post at one corner, a worn black velvet pall with a tarnished silver fringe hanging down all round it, and under it the thick round head of one iron ram. Photographic realism, every roller, rail and fold readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tables, coffin, flowers, flames, person, modern hospital bed, writing",
+  "size": [
+   2.6,
+   1.5,
+   3.4
+  ],
+  "count": 1,
+  "where": "catafalque: it is the lift's car; its floor is clear on the entry side",
+  "breaks": false,
+  "moves": "the whole of it rises and sinks; the lever tilts",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bier_parish",
+  "what": "wheeled parish bier",
+  "words": "One wheeled parish bier of oak, about 1880, about three times as long as it is wide: a long open frame of slats with two pairs of bent handles, turned corner posts, on four spoked wooden wheels with iron tyres, leather straps with buckles hanging from its sides, two of them cut through. The oak is silver-grey and split at the ends, the iron red with rust. Photographic realism, true oak grain, every slat and spoke readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several biers, coffin, horse, cart box, modern stretcher, flowers",
+  "size": [
+   0.9,
+   1.0,
+   2.6
+  ],
+  "count": 1,
+  "where": "lychgate: on the coffin-stone",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tree_drooping_a",
+  "what": "grotesque drooping tree",
+  "words": "One old weeping tree in late autumn, standing by itself, about as wide as it is high: a short thick trunk leaning and twisted on itself, bark deeply furrowed grey-black with moss on one side, four heavy boughs that rise a little and then hang to the ground in long bare whips like wet hair, a few brown leaves left. One bough is split and rests on its elbow. Photographic realism, true bark, every bough readable by its outline.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several trees, green leaves, face in the trunk, palm, grass, roots plate, blossom",
+  "size": [
+   7.0,
+   7.0,
+   7.0
+  ],
+  "count": 4,
+  "where": "tombs: in a ring about the fallen grave, eight to twelve metres off, each turned otherwise",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "yew_double",
+  "what": "two yews grown into one",
+  "words": "One very old churchyard yew that is two trees grown together, about one and a half times as wide as it is high: two hollow red-brown fluted trunks leaning into each other with a black gap between them a man could stand in, a low dense roof of near-black needles over it, some branches resting on the ground and rooted again. Dead grey spikes stand out of the crown on one side. Photographic realism, true bark, trunk and crown clear against each other.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several trees, bright green, berries, topiary, face in the trunk, grass, base",
+  "size": [
+   9.0,
+   6.0,
+   7.5
+  ],
+  "count": 1,
+  "where": "tombs: the south-west corner, table tombs beneath it",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "ledger_ghoul",
+  "what": "great ledger slab, tipped",
+  "words": "One great grave slab of black-blue Belgian stone, Dutch, about 1420, about three times as long as it is wide and a hand thick, broken across at a third of its length and still lying together: in the worn face, shallow and nearly gone, the incised outline of a robed man whose head has been hacked away, inside a border of plain mouldings. The edges are chipped by crowbars, wet black earth clings beneath one end, pale lichen on the other. Photographic realism, real cut stone, the break and the incised lines readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several slabs, writing, cross, upright headstone, skull, bright moss",
+  "size": [
+   1.1,
+   0.22,
+   2.8
+  ],
+  "count": 1,
+  "where": "tombs: tipped over the south brink of the fallen grave",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "grave_slate_skull_a",
+  "count": 14,
+  "where": "tombs: east half, rows"
+ },
+ {
+  "id": "grave_slate_urn_a",
+  "count": 10,
+  "where": "tombs: rows along the east wall"
+ },
+ {
+  "id": "grave_tablet_a",
+  "count": 9,
+  "where": "tombs: scattered"
+ },
+ {
+  "id": "grave_broken_a",
+  "count": 7,
+  "where": "tombs: near the hole, and by the west wall"
+ },
+ {
+  "id": "grave_table_a",
+  "count": 4,
+  "where": "tombs: under the yews and beside the path"
+ },
+ {
+  "id": "grave_box_a",
+  "count": 3,
+  "where": "tombs: east half; a ghoul has its arms in one"
+ },
+ {
+  "id": "cross_stone_a",
+  "count": 4,
+  "where": "tombs: north-west"
+ },
+ {
+  "id": "statue_hooded_a",
+  "count": 2,
+  "where": "tombs: by the church door; mausoleum: one, in the corner"
+ },
+ {
+  "id": "fence_iron_a",
+  "count": 10,
+  "where": "tombs: round the fallen grave"
+ },
+ {
+  "id": "gate_iron_a",
+  "count": 1,
+  "where": "mausoleum: the wrought gate, standing open"
+ },
+ {
+  "id": "bench_stone_a",
+  "count": 2,
+  "where": "lychgate: along both sides"
+ },
+ {
+  "id": "pew_a",
+  "count": 12,
+  "where": "church: thrown to the walls, four still in place before the pulpit"
+ },
+ {
+  "id": "chair_wing_a",
+  "count": 2,
+  "where": "library: at the hearth"
+ },
+ {
+  "id": "chimneypiece_marble_a",
+  "count": 1,
+  "where": "library: west wall, cold"
+ },
+ {
+  "id": "candlestick_brass_a",
+  "count": 3,
+  "where": "library: on the desks; charnel: one"
+ },
+ {
+  "id": "table_round_a",
+  "count": 1,
+  "where": "library: the decanter on it"
+ },
+ {
+  "id": "lectern_a",
+  "count": 1,
+  "where": "charnel: the tome on it"
+ },
+ {
+  "id": "candelabrum_floor_a",
+  "count": 4,
+  "where": "museum: unlit, beside the first pair; charnel: two"
+ },
+ {
+  "id": "bones_skulls_a",
+  "count": 6,
+  "where": "museum: in the niches; ossuary: about the hill"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 10,
+  "where": "ossuary: on the hill; catacomb: two"
+ },
+ {
+  "id": "bones_ribcage_a",
+  "count": 4,
+  "where": "ossuary: on the hill"
+ },
+ {
+  "id": "skeleton_lying_a",
+  "count": 4,
+  "where": "catacomb: in the open loculi"
+ },
+ {
+  "id": "coffin_pine_a",
+  "count": 5,
+  "where": "catacomb: at the east end, stacked; grave: one, broken into sheeting"
+ },
+ {
+  "id": "chest_iron_a",
+  "count": 1,
+  "where": "mausoleum: the parish strong-box, broken open"
+ },
+ {
+  "id": "lantern_hanging_a",
+  "count": 4,
+  "where": "catafalque: one, lit; ossuary: one on the kerb, lit; delving: one, lit; robbers: one"
+ },
+ {
+  "id": "ladder_wood_a",
+  "count": 1,
+  "where": "tower: spare, against the wall"
+ },
+ {
+  "id": "rope_coil_a",
+  "count": 4,
+  "where": "grave: in the bier-house; robbers: two"
+ },
+ {
+  "id": "tools_a",
+  "count": 4,
+  "where": "tombs: spades at the earth-heap; robbers: along the wall; delving: one"
+ },
+ {
+  "id": "sacks_a",
+  "count": 4,
+  "where": "delving: by the barrow; robbers: two"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 1,
+  "where": "robbers: the trestle, bread and the chalk on it"
+ },
+ {
+  "id": "bedroll_a",
+  "count": 2,
+  "where": "robbers: along the north wall"
+ },
+ {
+  "id": "brazier_a",
+  "count": 1,
+  "where": "robbers: cold"
+ },
+ {
+  "id": "planks_a",
+  "count": 3,
+  "where": "delving: at the bends; robbers: one"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 5,
+  "where": "museum: in the breach; coffin: under the snapped piers"
+ },
+ {
+  "id": "rubble_brick_a",
+  "count": 3,
+  "where": "museum: west end; church: under the fallen boards"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 1,
+  "where": "tower: on the ringers' bench"
+ },
+ {
+  "id": "cartridge_box_a",
+  "count": 1,
+  "where": "robbers: on a cot"
+ },
+ {
+  "id": "tome_a",
+  "count": 1,
+  "where": "charnel: on the prie-dieu"
+ }
+]

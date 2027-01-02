@@ -1,0 +1,454 @@
+[
+ {
+  "id": "slab_granite_immense",
+  "what": "immense granite slab",
+  "words": "One immense slab of grey granite that covered a tomb, of no known age, lying flat and level, about twice as long as it is wide and a tenth as thick: split, not sawn, its upper face slightly swelling and pitted by rain, its long edges rounded, two shallow lever-notches bitten fresh and pale into one edge, a crust of dry black moss over one corner, a tide line of white nitre round its sides. Grey, darker where the earth lay on it. Photographic realism, real rough stone, the edge readable all round.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several slabs, inscription, carving, cross, polished, legs, table, upright stone",
+  "size": [
+   1.7,
+   0.36,
+   3.4
+  ],
+  "count": 6,
+  "where": "slab: three about the trench, one lying, one across its far end, one tipped over to the east; vault: three in the same places",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "front_mausoleum_worn",
+  "what": "mausoleum front in a bank, doors shut",
+  "words": "One front of a hillside mausoleum, New England, about 1790, flat at the back, about as wide as it is high: a low pediment on two engaged Doric columns of brown sandstone, a doorway between them closed by two leaves of green-black bronze with plain rings, one step before it; the stone rounded and scaled by rain, one column split, the pediment sunk to the left, thick moss on every ledge and bare creeper stems grown over one leaf. Photographic realism, real cut stone, each block readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several fronts, writing, name, cross, statue, open door, side walls, roof, grass",
+  "size": [
+   4.2,
+   4.0,
+   1.0
+  ],
+  "count": 5,
+  "where": "slab: in the banks, two west (one of them has lost a leaf: sunken_door), one east, two north",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "front_mausoleum_whole",
+  "what": "the same mausoleum front, unworn, doors open",
+  "words": "One front of a tomb cut to be set in a bank, flat at the back, about as wide as it is high: a low pediment on two engaged Doric columns of pale brown sandstone, every edge as sharp as on the day it was cut, dry, no moss, no stain, a doorway between them with two leaves of dark bronze standing wide open outward on their pins, and only black behind them; the frieze bare, the pediment bare. Photographic realism, real cut stone, each block readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several fronts, writing, name, cross, statue, ivy, moss, damage, side walls, roof, person",
+  "size": [
+   4.2,
+   4.0,
+   1.9
+  ],
+  "count": 5,
+  "where": "vault: in the same five places",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:swamp_tombs"
+ },
+ {
+  "id": "urn_pillar_worn",
+  "what": "urn on a pillar, rain-worn",
+  "words": "One funeral urn on a square pillar of pale sandstone, New England, about 1800, about four times as high as it is wide, the whole leaning a little: a plinth sunk at one corner, a plain shaft with a sunk panel gone blank, a cap, and on it a draped urn worn by rain until its folds are only ripples, a handle gone, a dark beard of moss down the north side. Photographic realism, real cut stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several urns, writing, flame, gold, flowers, angel, base plate",
+  "size": [
+   0.8,
+   2.7,
+   0.8
+  ],
+  "count": 4,
+  "where": "slab: four places about the bowl, one fallen",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "urn_pillar_whole",
+  "what": "the same urn on a pillar, unworn",
+  "words": "One funeral urn on a square pillar of pale sandstone, about four times as high as it is wide, bolt upright: a square plinth, a plain shaft with a deep sunk empty panel, a moulded cap, and on it an urn hung with a cloth whose folds are cut as sharp as if the chisel had just left them, two small handles. Bone-dry, clean, slightly dusty, no moss, no chip. Photographic realism, real cut stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several urns, writing, flame, gold, flowers, angel, damage, base plate",
+  "size": [
+   0.8,
+   2.7,
+   0.8
+  ],
+  "count": 4,
+  "where": "vault: in the same four places, just outside the ring",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:swamp_tombs"
+ },
+ {
+  "id": "cenotaph_worn",
+  "what": "weathered cenotaph with a false door",
+  "words": "One cenotaph of the kind set up for those whose bodies were not found, New England, about 1810, of grey granite and marble, flat at the back, about one and a half times as high as it is wide: a stepped base, a heavy block with a false door of a single marble slab in a plain frame, a flat gable with corner lobes over it. The marble has gone rough as sugar and grey-green, one lobe lies off, creeper stems cross the frame, the base is cracked by frost. Photographic realism, real cut stone, the false door readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cenotaphs, writing, name, statue, open door, cross, colour",
+  "size": [
+   2.4,
+   3.4,
+   1.1
+  ],
+  "count": 3,
+  "where": "slab: north-west, east (its slab is the stone door of the long stair: this one must open), south-east",
+  "breaks": false,
+  "moves": "in the east one the false door turns on a pin at its left edge",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cenotaph_whole",
+  "what": "the same cenotaph, unworn, its door open",
+  "words": "One cenotaph of grey granite and white marble, flat at the back, about one and a half times as high as it is wide: a stepped base, a heavy block with a doorway in a plain frame, its single marble leaf standing open outward on a pin and black behind it, a flat gable with corner lobes over it. Every edge sharp, the marble white and matt, no stain, no moss, nothing cut on it. Photographic realism, real cut stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cenotaphs, writing, name, statue, ivy, damage, cross, colour, person",
+  "size": [
+   2.4,
+   3.4,
+   2.0
+  ],
+  "count": 3,
+  "where": "vault: in the same three places, at the ring's edge",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:swamp_tombs"
+ },
+ {
+  "id": "doorway_alone_ruin",
+  "what": "two stumps and a broken lintel",
+  "words": "One small stony ruin in grass-worn grey granite, of no known age: two square stumps of what were tall uprights, one knee-high and one waist-high, standing a man's breadth apart, and across and before them a great lintel fallen and broken in two, one half leaning on the lower stump. The breaks are old and rounded, lichen in grey rosettes, black moss in the joints. Photographic realism, real rough stone, the three pieces readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several ruins, writing, arch, column, temple, bricks, grass",
+  "size": [
+   3.6,
+   1.3,
+   2.4
+  ],
+  "count": 1,
+  "where": "slab: north-east of the trench, beside the tipped slab",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "doorway_alone_whole",
+  "what": "stone doorway standing by itself",
+  "words": "One doorway of dressed grey granite standing by itself with no wall to it, of no known age, about twice as high as it is wide: two square uprights leaning very slightly toward each other, a single long lintel projecting at both ends, a sill worn hollow in the middle by feet. Nothing is carved on it. Dry, sharp-edged, pale, only the sill dark and polished. Photographic realism, real cut stone, straight and symmetrical.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doorways, writing, runes, door leaf, arch, Stonehenge circle, ivy, light, portal effect",
+  "size": [
+   2.8,
+   5.0,
+   0.9
+  ],
+  "count": 1,
+  "where": "vault: in the ruin's place, at the ring's north-east edge",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:swamp_tombs"
+ },
+ {
+  "id": "gravestone_seat",
+  "what": "low discoloured gravestone",
+  "words": "One low, broad, very old gravestone that has sunk until it is a seat, New England, about 1690, of brown sandstone, about twice as wide as it is high and nearly as deep as it is high: a rounded top worn hollow in the middle, its face scaled away in sheets, dark tears of damp and one yellow blot of lichen. Photographic realism, real cut stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several gravestones, writing, skull, cross, bench with legs, tall stone",
+  "size": [
+   1.2,
+   0.55,
+   0.5
+  ],
+  "count": 1,
+  "where": "slab: in the middle, where the second aperture lies beneath",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "stone_blank_a",
+  "what": "new-cut headstone with nothing on it",
+  "words": "One headstone of dark grey slate, upright and plumb, about one and a half times as high as it is wide, with a round head and square shoulders in the shape of about 1720, its faces smooth, its edges sharp, a faint sheen on it, and nothing whatever cut in it. No stain, no moss, a little pale dust along the top. Photographic realism, real cut stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several headstones, writing, skull, wings, border, damage, moss, base plate",
+  "size": [
+   0.7,
+   1.1,
+   0.09
+  ],
+  "count": 9,
+  "where": "vault: where the leaning stones stand above, upright",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cypress_dead",
+  "what": "dead swamp cypress with its knees",
+  "words": "One dead bald cypress of a swamp, standing by itself, about three times as high as it is wide: a trunk that swells at the foot into deep fluted buttresses, bark hanging in grey strips, a few broken limbs high up, flat-topped, hung with ragged dry grey moss, and round its foot nine smooth cone-shaped knees of all heights joined to it by roots. Bone-grey, black at the water line. Photographic realism, true bark and dead wood, its outline clear.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several trees, leaves, green, water, face in the trunk, palm, birds",
+  "size": [
+   4.6,
+   12.0,
+   4.6
+  ],
+  "count": 1,
+  "where": "reeds: over the far side of the pools; it is seen from the gap",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coffin_lead_body",
+  "what": "lead coffin in the shape of a body",
+  "words": "One lead coffin in the shape of the body in it, English colonial, about 1690, lying flat, about four times as long as it is wide: a dull grey shell of beaten sheets soldered along the sides, swelling at the shoulders, narrowing to the feet, a plain raised place where the face is, two iron rings at each side. The lead sags and has a white bloom, a seam bulges. Photographic realism, every sheet and seam readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coffins, Egyptian, gold, face features, writing, wood, open",
+  "size": [
+   0.7,
+   0.45,
+   2.0
+  ],
+  "count": 9,
+  "where": "side_vault: on the shelves",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:swamp_dead"
+ },
+ {
+  "id": "coffin_lead_split",
+  "what": "split lead coffin, empty",
+  "words": "One lead coffin in the shape of a body, English colonial, about 1690, lying flat, about four times as long as it is wide, split open: the seam down its middle has parted from the shoulders to the knees and the two edges of thick sheet lead are bent outward and curled back, dark hollow inside with a rag of brown linen. Dull grey lead with a white bloom, bright along the torn edge. Photographic realism, every sheet readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coffins, body, bones, gold, writing, wood, explosion",
+  "size": [
+   0.95,
+   0.6,
+   2.0
+  ],
+  "count": 4,
+  "where": "side_vault: three empty; one holds what lies in wait",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "dead_wrapped_a",
+  "what": "dead man wrapped to the neck, standing",
+  "words": "One long-dead man wrapped tight in linen to the neck, standing upright with his back flat to stand in a niche, about four times as high as he is wide, arms bound down at the sides: the brown-yellow linen in broad bands is strained tight over a heavy, swollen, well-fed body; the head bare, bald, the face full and smooth like tallow, eyes closed, mouth closed. Old, not dried, not rotten, a wet shine on brow and cheeks. Photographic realism, every band readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several men, mummy thin, skeleton, open eyes, blood, armour, gold, likeness of a real person, coffin",
+  "size": [
+   0.6,
+   1.75,
+   0.45
+  ],
+  "count": 63,
+  "where": "cells: in the niches of the two long walls",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:swamp_dead"
+ },
+ {
+  "id": "dead_wrapped_b",
+  "what": "dead woman wrapped to the crown, standing",
+  "words": "One long-dead woman wrapped tight in linen to the crown of the head, standing upright with her back flat to stand in a niche, about four times as high as she is wide, hands bound over the belly: the brown linen strained over a heavy swollen body, a second cloth drawn smooth over the face so that only the swell of nose and brow shows, damp in two dark patches where the eyes are, one band loose and hanging at the hip. Photographic realism, every band readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several women, mummy thin, skeleton, blood, gold, bare skin, coffin",
+  "size": [
+   0.6,
+   1.7,
+   0.45
+  ],
+  "count": 34,
+  "where": "cells: among the others",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:swamp_dead"
+ },
+ {
+  "id": "trough_stone",
+  "what": "stone trough with its lid beside it",
+  "words": "One huge plain stone trough of dark granite, very ancient, about twice as long as it is wide, its hollow cut square and black inside, walls a hand and a half thick; its lid, one thick slab as long as the trough, stands on its long edge leaning neatly against the side. No ornament; the rims polished by something dragged over them, slime to a hand's breadth from the foot. Photographic realism, real cut stone, trough and lid readable as two pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several troughs, writing, Egyptian figures, water, body, bathtub, wood",
+  "size": [
+   1.7,
+   1.5,
+   3.1
+  ],
+  "count": 12,
+  "where": "flooded: in three rows between the piers, all lids to the same side",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:swamp_dead"
+ },
+ {
+  "id": "lantern_electric",
+  "what": "electric hand lantern",
+  "words": "One electric hand lantern of about 1912, lying on its side: a square box of black japanned tin the size of a brick to hold dry cells, a wire bail handle, a round lens as broad as a palm in a nickel rim on its front, a small sliding switch on top. The tin is dented and rusty at the corners, the lens cracked once across, mud dried in the switch. Photographic realism, every part readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several lanterns, lit, beam, plastic, modern torch, oil lamp, flame, brand",
+  "size": [
+   0.16,
+   0.2,
+   0.24
+  ],
+  "count": 1,
+  "where": "vault: on its side at the brink of the aperture, burning (the game's light)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:gear"
+ },
+ {
+  "id": "reel_wire_empty",
+  "what": "empty reel for telephone wire",
+  "words": "One hand reel for field-telephone wire, American, about 1912, empty, standing on its frame: a wooden drum as broad as a forearm between two iron-shod wooden discs, a crank with a turned grip, a folding iron stand and a leather shoulder strap hanging off it; one last turn of green cloth-covered wire still tacked to the drum, its end running off. Olive-brown paint worn to the wood. Photographic realism, every part readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several reels, full of wire, rope, modern plastic, fishing reel, writing",
+  "size": [
+   0.45,
+   0.5,
+   0.4
+  ],
+  "count": 1,
+  "where": "passage: on the landing at the turn",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coat_folded",
+  "what": "folded overcoat and book-strap",
+  "words": "One man's dark tweed overcoat of about 1912, folded square with care, its collar uppermost, and on it a leather book-strap, buckled, holding nothing. The cloth is thick with grey dust, damp at the lower fold, a button hanging. Photographic realism, true cloth and leather.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coats, person, book, writing, blood, hanger",
+  "size": [
+   0.6,
+   0.2,
+   0.45
+  ],
+  "count": 1,
+  "where": "cells: on the last table",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bones_scree",
+  "what": "bank of loose bones",
+  "words": "One long bank of human bones slid down like scree from a high back to a low front edge, its back flat and rough to lie against broken masonry, about as wide as it is deep and half as high: long bones at every angle, ribs, hip bones, the small ones settled on top, a few brown skulls half sunk among them, earth in the hollows, three fallen granite blocks lodged in it. Brown and grey-yellow, not white. Photographic realism, every large bone readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several banks, white clean bones, neat pile, pyramid of skulls, blood, clothes",
+  "size": [
+   5.0,
+   2.4,
+   5.0
+  ],
+  "count": 2,
+  "where": "bone_pit: from the breach down to its floor",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "grave_slate_skull_a",
+  "count": 4,
+  "where": "slab: leaning, half sunk"
+ },
+ {
+  "id": "grave_tablet_a",
+  "count": 5,
+  "where": "slab: leaning; reeds: two, to the shoulders in water"
+ },
+ {
+  "id": "grave_broken_a",
+  "count": 2,
+  "where": "slab: east side"
+ },
+ {
+  "id": "grave_slate_urn_a",
+  "count": 4,
+  "where": "reeds: showing above the water"
+ },
+ {
+  "id": "stone_flat_a",
+  "count": 11,
+  "where": "slab: the flat slabs, sunk; reeds: two"
+ },
+ {
+  "id": "statue_hooded_a",
+  "count": 1,
+  "where": "sunken_door: the mourner at the back wall"
+ },
+ {
+  "id": "coffin_pine_a",
+  "count": 8,
+  "where": "sunken_door: on the shelves; reeds: two, afloat on end; bone_pit: two, broken"
+ },
+ {
+  "id": "grave_table_a",
+  "count": 1,
+  "where": "reeds: on the farthest hummock, the casket on it"
+ },
+ {
+  "id": "planks_a",
+  "count": 8,
+  "where": "reeds: the boards round the pools; slab: one, through the north bank"
+ },
+ {
+  "id": "tools_a",
+  "count": 1,
+  "where": "slab: the two spades in the sod"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 8,
+  "where": "bone_pit: on its floor"
+ },
+ {
+  "id": "bones_ribcage_a",
+  "count": 5,
+  "where": "bone_pit: on its floor"
+ },
+ {
+  "id": "bones_skulls_a",
+  "count": 4,
+  "where": "bone_pit: along the wall"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 4,
+  "where": "bone_pit: under the breach; well: one, on the sill of the west opening"
+ },
+ {
+  "id": "gate_iron_a",
+  "count": 1,
+  "where": "sunken_door: the grate in the back wall"
+ },
+ {
+  "id": "wall_tumbled_a",
+  "count": 7,
+  "where": "slab: the wall at the gap"
+ },
+ {
+  "id": "log_rotten_a",
+  "count": 2,
+  "where": "reeds: in the water"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 1,
+  "where": "reeds: on the table tomb"
+ },
+ {
+  "id": "cartridge_box_a",
+  "count": 1,
+  "where": "side_vault: at the far end, behind the split coffin"
+ }
+]

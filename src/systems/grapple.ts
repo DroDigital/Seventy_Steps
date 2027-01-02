@@ -177,7 +177,7 @@ function place(g: Game, p: Pilot, h: Hold, aa: Actor): void {
     [tr.pos.x, tr.pos.z] = [toward(tr.pos.x, to.x, k), toward(tr.pos.z, to.z, k)];
     const b = body.get(p.id)!;
     resolveCapsule(g.world, tr.pos, b.radius, b.height, false);
-    const floor = g.world.ground(tr.pos.x, tr.pos.z);
+    const floor = g.world.ground(tr.pos.x, tr.pos.z, was.y);
     if (Math.abs(floor - was.y) > HOLD.ledge) [tr.pos.x, tr.pos.z] = [was.x, was.z]; // (never held out over a drop)
     else tr.pos.y = floor;
     const over = bt.pos.y + hoverOf(brain.get(h.by)) + hands.y + up - tr.pos.y - height;

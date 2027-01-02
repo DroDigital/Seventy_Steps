@@ -27,9 +27,9 @@ export const STONE: Rgb = scaleRgb(BASE.seaGrey, 1.8); // cold stone, unlike the
 export const WALL: Rgb = scaleRgb(BASE.bone, 0.9); // the plain wall a hidden door hides behind (as the dungeon's walls are)
 
 /** What the walls about a hidden door are built of (2026-12-23: each dungeon's are its own, and a false wall of other stone gives the door away). */
-export function wallAbout(p: { x: number; z: number }): { texture: KitTexture; at: { x: number; z: number } } {
+export function wallAbout(p: { x: number; y?: number; z: number }): { texture: KitTexture; at: { x: number; z: number } } {
   for (const [dx, dz] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) {
-    const d = dungeonRoomAt(p.x + dx, p.z + dz);
+    const d = dungeonRoomAt(p.x + dx, p.z + dz, p.y);
     if (d) return { texture: kitOfRoom(d.layout, d.room).wall, at: siteOrigin(d.layout.origin) };
   }
   return { texture: 'stone', at: { x: 0, z: 0 } };

@@ -99,7 +99,7 @@ export function ruin(p: Particles, marks: BloodPools, b: Breakable, tint: Rgb, h
   }
   const pool = (off: number, across: number, grow: number): void => {
     const a = Math.random() * Math.PI * 2;
-    marks.lay({ x: b.x + Math.sin(a) * off, z: b.z + Math.cos(a) * off, size: across, color: wine ? SPILT : wet, wet: true, kind: 0, yaw: a, grow, life: 70 }, time);
+    marks.lay({ x: b.x + Math.sin(a) * off, z: b.z + Math.cos(a) * off, from: b.y, size: across, color: wine ? SPILT : wet, wet: true, kind: 0, yaw: a, grow, life: 70 }, time);
   };
   pool(0, cask ? 1.7 + size * 0.6 : 0.42, cask ? 4 : 1.4);
   if (cask) {

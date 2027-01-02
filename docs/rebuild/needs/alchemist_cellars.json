@@ -1,0 +1,547 @@
+[
+ {
+  "id": "clock_library_massive",
+  "what": "the massive clock of the library",
+  "words": "One massive French tower-room clock of the seventeenth century, standing upright with its back to a wall, about twice as high as it is wide: a black oak case with heavy turned columns at its corners and a broken-arch top, an iron-faced dial with a single hand and raised plain bars instead of figures, and below it a tall open front in which a pendulum as long as an arm hangs with a brass bob as big as a plate, two lead weights on chains beside it. The oak is worm-eaten at the foot and split up one side, the brass dull but for the bob, cobwebs thick between the columns, dust along every moulding. Photographic realism, true oak grain, wrought iron and brass, every turned column and wheel readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several clocks, roman numerals, grandfather clock painted white, cuckoo, gold case, skull",
+  "size": [
+   1.7,
+   3.3,
+   0.75
+  ],
+  "count": 1,
+  "where": "tower: the library (+17), against the south window pier, facing the armchair; going",
+  "breaks": false,
+  "moves": "the pendulum with its bob swings; the two weights hang still",
+  "weight": 3,
+  "by": "row:castle_hall"
+ },
+ {
+  "id": "gold_heap_alchemist",
+  "what": "immense pile of a shining yellow metal",
+  "words": "One immense heap of rough yellow metal lying in the corner of a cellar, French, gathered over centuries, about three times as wide as it is high, sloping down to the front, with two flat sides at the back that fit a corner of two walls: hundreds of dull buttons, dribbles, short cast bars, broken ingots and lumps as they came out of the crucible, none of them coins, some still in the shape of the bowl they cooled in, two burst leather sacks and a wooden shovel half buried in them. The metal is heavy old gold and brass-brown, dusty on top, brighter where pieces have slid. Photographic realism, true cast metal with seams and slag, every bar and button readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several heaps, coins, crown, jewels, treasure chest, goblets, dragon, sparkles, clean polished gold",
+  "size": [
+   4.6,
+   1.8,
+   3.4
+  ],
+  "count": 1,
+  "where": "laboratory: the north-east corner; it takes the light of the furnace and gives none",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:castle_cellar"
+ },
+ {
+  "id": "furnace_tower_alchemist",
+  "what": "the alchemist's furnace",
+  "words": "One great alchemist's tower furnace, an athanor, French, of the fourteenth century and mended in every century since, standing on the floor, about one and a half times as high as it is wide: a round body of small dark bricks bound with four broad iron hoops, a domed top going up into a thick clay flue, three arched fire-mouths at knee height with iron doors on pins standing open and black inside, a stone hearth-shelf round it at the height of a table with sand-baths let into it. The bricks are glazed and cracked by heat, the clay patched in three colours, iron flaking brown, white and yellow salts run down below the shelf. Photographic realism, true fired brick, clay and wrought iron, every hoop, door and brick readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several furnaces, fire, flames, smoke, chimney pot, pizza oven, kiln with modern door, pipes, gauges",
+  "size": [
+   3.2,
+   4.8,
+   3.2
+  ],
+  "count": 1,
+  "where": "laboratory: the south-east corner, its three mouths toward the ring (the game puts the fire in them)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:castle_hall"
+ },
+ {
+  "id": "bench_alembics_long",
+  "what": "the alchemist's bench with its vessels",
+  "words": "One long heavy oak work-bench of an alchemist, French, mediaeval and much mended, about two and a half times as wide as it is high with everything on it: a slab top a hand thick on five squared trestle legs, and standing on it a still-head of blackened copper with a long beak, two glass pelicans with looped arms, three round-bellied glass cucurbits in clay jackets, a row of small crucibles, a mortar of bronze, a pair of scales and a stained cloth. The oak is burnt in rings, eaten by acid at the front edge, the glass dim and brown inside, the copper green in its seams. Photographic realism, true oak, old blown glass, copper and clay, every vessel readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several benches, modern laboratory glass, test tubes, coloured glowing liquids, books, skull, candles lit",
+  "size": [
+   3.6,
+   1.9,
+   1.0
+  ],
+  "count": 2,
+  "where": "laboratory: end to end along the north wall",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "row:castle_cellar"
+ },
+ {
+  "id": "trapdoor_ring_stone",
+  "what": "the small trap-door with a ring",
+  "words": "One small stone trap-door of a French castle cellar, thirteenth century, lying open: a single square limestone flag a hand thick, thrown back at a steep lean on two iron strap hinges against its rebated stone frame, in the middle of its upper side one heavy iron ring in an eye, laid flat in a carved groove. The frame is one course of worn flags about a square hole that is empty and open to beneath. The stone is grey, wet-dark below and crusted white with nitre along its edges, the ring rusted brown but worn smooth on one side by a hand. Photographic realism, real cut limestone, true wrought iron, the hinges, ring and flag each readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doors, wooden hatch, ladder, floor, ground, stairs, modern manhole",
+  "size": [
+   1.7,
+   1.2,
+   1.5
+  ],
+  "count": 1,
+  "where": "nitre: at the end of the paving, before the blank wall, over the head of the steps",
+  "breaks": false,
+  "moves": "the flag, on its hinges (it lies open for good; it may shut behind one who has gone down)",
+  "weight": 3,
+  "by": "row:castle_cellar"
+ },
+ {
+  "id": "door_oak_dripping",
+  "what": "the massive oaken door",
+  "words": "One massive oak door leaf of a French undercroft, thirteenth century, standing upright, about one and a quarter times as high as it is wide with a pointed top: three layers of planks crossed and clenched with rows of big rose-headed nails, two broad wrought-iron strap hinges that branch into plain curled ends, a ring handle on a square plate, a thick edge. The oak is black with wet, swollen, furred with pale mould at the foot, streaked down from every nail with rust, moisture standing in drops along its lower rail. Photographic realism, true wet oak grain, every plank, nail and strap readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doors, frame, wall, window, carving, lion head knocker, new wood",
+  "size": [
+   2.1,
+   2.6,
+   0.22
+  ],
+  "count": 1,
+  "where": "long_passage to laboratory: hung on its rusted hinges, it stands open inward behind the mist",
+  "breaks": false,
+  "moves": "the whole leaf turns on its left edge",
+  "weight": 3,
+  "by": "row:castle_cellar"
+ },
+ {
+  "id": "doorway_gothic_ancient",
+  "what": "the ancient Gothic doorway",
+  "words": "One ancient Gothic stone doorway of the thirteenth century, French, standing upright with an empty opening through it, about one and a third times as high as it is wide: a pointed arch of three deep receding orders, thin round shafts in the jambs with small leaf capitals, a hood-mould ending in two worn heads. The limestone is dark with damp, the undercut leaves softened and crusted with white salts, one shaft gone and its bed showing, black mould in every hollow. The back is flat. Photographic realism, real cut stone, deep relief, every shaft, leaf and arch-stone readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doorways, door leaf, wall, church front, window tracery, steps, statue",
+  "size": [
+   3.6,
+   4.4,
+   0.9
+  ],
+  "count": 1,
+  "where": "long_passage: about the door, on the passage side of the laboratory's wall (the vault rises there to let it stand)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:castle_hall"
+ },
+ {
+  "id": "tower_drum_fallen",
+  "what": "a slice of the fallen tower",
+  "words": "One huge fallen piece of a round castle tower, French, thirteenth century, lying on its side where it fell, about one and a half times as long as it is high: a curved wall two metres thick of coursed limestone blocks still held by its mortar, a third of the full round, with one arrow-loop through it now lying level, part of a window seat, the stump of a floor-beam in its socket, and its broken ends stepped like stairs where the courses parted. Ivy stems and grass in its joints, lichen on what was its outer face, clean pale stone at the breaks, loose blocks fused under it. Photographic realism, real cut stone, every block readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several ruins, whole tower, standing wall, ground, statue, roof, cannon",
+  "size": [
+   6.5,
+   3.8,
+   5.2
+  ],
+  "count": 3,
+  "where": "moat and breach: the drum's slices lying out across the moat, the last one ramping up to the gap",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "chimneypiece_hooded_hall",
+  "what": "the hooded chimneypiece of the hall",
+  "words": "One great hooded stone chimneypiece of a French castle hall, about 1260, standing with its flat back to a wall, about one and a fifth times as high as it is wide: two stout side columns with leaf capitals carrying a deep moulded lintel in seven joggled stones, over it a tall sloping hood that narrows upward, a plain worn shield in the middle of the hood with nothing left on it, a wide black empty hearth beneath. Limestone, rain-streaked since the roof went, soot baked into the hood's inside, a crack from the shield to the corner, moss on the lintel. Photographic realism, real cut stone, deep relief, every joint and moulding readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several fireplaces, fire, logs, mantel clock, mirror, wood panelling, statue, dragon",
+  "size": [
+   4.2,
+   5.2,
+   1.6
+  ],
+  "count": 1,
+  "where": "hall: the east wall, north of the door",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:castle_hall"
+ },
+ {
+  "id": "corbel_head_bearded",
+  "what": "a corbel, a bearded head",
+  "words": "One carved stone corbel of a castle hall, French, thirteenth century, a block that stands out from a wall with its back flat, a little higher than it is wide: a bearded man's head and shoulders bent forward under a moulded shelf, as if the roof beam were on his neck, the beard in four thick locks, the eyes shut. The face is worn nearly smooth by rain, a corner of the shelf broken, the wet side black, lichen in pale rounds. Photographic realism, real cut limestone, deep relief, readable from below.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several heads, bust, column, whole figure, grin, demon, horns",
+  "size": [
+   0.6,
+   0.8,
+   0.7
+  ],
+  "count": 12,
+  "where": "hall: at 8 m along both long walls, six a side, where the roof beams sat",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:made"
+ },
+ {
+  "id": "tapestry_hunt_faded",
+  "what": "a faded tapestry of a hunt",
+  "words": "One large French wall tapestry of about 1500, hanging flat from an iron rod by loops, about as wide as it is high: a hunt in a wood woven in wool, riders and hounds among many small leaves, all faded to browns, straw and grey blue, the hunted beast in the middle worn away to bare warp threads. The lower edge is rotten and ragged, one side has slipped its loops and hangs in a heavy diagonal fold, mould in blooms from below, dust on every fold. Photographic realism, true woven wool, every fold and thread-bare patch readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several tapestries, wall, unicorn bright colours, modern rug, fringe new, frame",
+  "size": [
+   3.4,
+   3.8,
+   0.35
+  ],
+  "count": 2,
+  "where": "hall: the west wall between the windows",
+  "breaks": false,
+  "moves": "the cloth lifts a hand's breadth from the wall and falls when the wind comes through the windows",
+  "weight": 2,
+  "by": "row:hangings"
+ },
+ {
+  "id": "drawbridge_leaf_oak",
+  "what": "the drawbridge",
+  "words": "One castle drawbridge, French, a single leaf lying flat, about one and a third times as long as it is wide and a hand thick: seven squared oak beams side by side under crossed planks polished by wheels in two tracks, iron edge-straps, two heavy ring-bolts at the outer end each with a yard of thick chain, round iron pins at the inner end. The planks are silver-grey and gapped, black round every bolt, moss along the beams' under side, one plank new two hundred years ago. Photographic realism, true weathered oak and wrought iron, every plank and strap readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bridges, whole castle, towers, rope bridge, handrails, water",
+  "size": [
+   3.3,
+   0.4,
+   4.4
+  ],
+  "count": 1,
+  "where": "gate: stands upright in the outer arch; let down it lies from the gate to the two stone arches",
+  "breaks": false,
+  "moves": "the whole leaf turns on the pins at its inner end, from upright to flat",
+  "weight": 3,
+  "by": "row:castle_works"
+ },
+ {
+  "id": "windlass_drawbridge",
+  "what": "the windlass of the drawbridge",
+  "words": "One windlass of a castle gatehouse, French, late mediaeval, standing on the floor, about one and a half times as wide as it is high: a horizontal oak drum as thick as a body between two braced posts, chain wound on it in nine turns, a spoked wheel with eight worn handles at each end, an iron pawl on a toothed ring. Oak dark with hands and grease, the chain brown, one spoke replaced with a peeled branch. Photographic realism, true oak and wrought iron, every spoke and link readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several windlasses, ship wheel, cannon, rope, modern winch, gears of brass",
+  "size": [
+   2.6,
+   1.7,
+   1.4
+  ],
+  "count": 1,
+  "where": "gate: against the south wall under the murder-holes; opening it lets the bridge down",
+  "breaks": false,
+  "moves": "the drum with both wheels turns on its axle",
+  "weight": 2,
+  "by": "row:made"
+ },
+ {
+  "id": "portcullis_toothed",
+  "what": "the portcullis on its rotten rope",
+  "words": "One portcullis of a castle cellar way, French, fourteenth century, standing upright, about as high as it is wide: a grid of five upright and four level squared oak bars, plated with iron where they cross, each upright ending below in an iron tooth, two eyes on its top rail with a frayed end of rope in one. The oak is black and split, iron scaling brown, two teeth blunted and bright-scratched. Photographic realism, true oak and wrought iron, every bar and tooth readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several gates, wall, arch, door, chain-link, new steel",
+  "size": [
+   2.7,
+   2.9,
+   0.25
+  ],
+  "count": 1,
+  "where": "cellarway: hangs in its slot in the vault (the old trap)",
+  "breaks": false,
+  "moves": "the whole grid falls straight down and is drawn up again",
+  "weight": 2,
+  "by": "row:castle_works"
+ },
+ {
+  "id": "hoist_cage_iron",
+  "what": "the iron hoist cage of the powder store",
+  "words": "One hanging iron cage for hoisting powder kegs, French, seventeenth century, hung from a hook on a short chain, about twice as high as it is wide: eight flat iron ribs riveted to three hoops, a round oak floor with a rope grommet, one side open as a door with its bar hanging. Rust in brown scales, the oak floor black with powder, a rib bent inward. Photographic realism, true wrought iron and oak, every rib and rivet readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cages, skeleton, bird cage, person, prison bars, gold",
+  "size": [
+   0.95,
+   2.0,
+   0.95
+  ],
+  "count": 1,
+  "where": "dungeon: from the hoist beam in the middle of the vault, turning a little (the old gibbet sound)",
+  "breaks": false,
+  "moves": "the whole hangs from its hook, sways and turns",
+  "weight": 2,
+  "by": "row:made"
+ },
+ {
+  "id": "rack_halberds_rusted",
+  "what": "a rack of halberds rusted together",
+  "words": "One wall rack of old polearms, French, fifteenth century, standing with its back to a wall, a little higher than it is wide: a heavy oak frame with two notched rails holding seven halberds and glaives upright, their ash shafts warped, their broad blades rusted to one another where they touch. Brown and black rust in scales, two shafts snapped and the heads fallen in the frame's foot, cobwebs from blade to blade. Photographic realism, true rusted iron and dry ash wood, every blade and shaft readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several racks, clean steel, swords, shield, fantasy weapon, spikes, modern",
+  "size": [
+   2.3,
+   2.4,
+   0.6
+  ],
+  "count": 3,
+  "where": "armoury: along the east and north walls",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:made"
+ },
+ {
+  "id": "brigandine_pole",
+  "what": "a brigandine on its pole",
+  "words": "One brigandine, a mediaeval coat of plates, French, about 1450, hanging on a crossed oak pole that stands on two crossed feet, seen from behind like a man with his back turned, about two and a half times as high as it is wide: faded red-brown velvet over canvas, rows of small tinned rivets in threes, leather straps hanging loose, a kettle hat sunk on the pole's top. The velvet is worn to the canvas on the shoulders, one side gnawed away so that the overlapping rusted plates show. Photographic realism, true cloth, leather and iron, every rivet and plate readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several, person, body, face, shining armour, knight statue, helmet with plume",
+  "size": [
+   0.75,
+   1.9,
+   0.55
+  ],
+  "count": 6,
+  "where": "armoury: in one row, their backs to the door",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:made"
+ },
+ {
+  "id": "bombard_on_sledge",
+  "what": "a bombard on its sledge",
+  "words": "One wrought-iron bombard of about 1430, French, lying on an oak sledge, about three times as long as it is high: a tube of long iron staves held by fourteen thick rings, narrower in its chamber half, roped down with rotten cordage on two squared runners with an iron-shod nose. Rust thick and laminated, one ring slipped, a bird's nest of straw in the muzzle, the oak split along the grain. Photographic realism, true wrought iron and oak, every ring and stave readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cannon, wheels, naval gun carriage, bronze, cannonball pile, castle",
+  "size": [
+   1.1,
+   1.0,
+   3.3
+  ],
+  "count": 2,
+  "where": "armoury: side by side toward the door to the brink",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:made"
+ },
+ {
+  "id": "shot_stone_pyramid",
+  "what": "a pyramid of stone shot",
+  "words": "One small pyramid of stone cannon shot, French, fifteenth century, four layers, a little wider than it is high: round balls of tooled limestone each as big as a head, none quite round, the lowest layer sunk together, two rolled off and lying against the rest. Grey-brown, dusty above, a dark damp line on the lowest. Photographic realism, real tooled stone, every ball readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several pyramids, iron cannonballs, marbles, eggs, bowling balls",
+  "size": [
+   1.5,
+   1.0,
+   1.4
+  ],
+  "count": 1,
+  "where": "armoury: against the west wall; a find lies under it",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "row:made"
+ },
+ {
+  "id": "newel_three_strands",
+  "what": "a length of the twisted newel",
+  "words": "One straight length of a carved stone newel post, French, about 1500, standing upright, level at top and bottom so that lengths can be stacked, about four times as high as it is thick: three round strands as thick as an arm wound about one another in one slow turn, a small bead between them, narrow ledges left on it where steps were bedded. Pale limestone, greasy dark at the height of a hand, white salts in the hollows. Photographic realism, real cut stone, deep relief, straight, symmetrical, level top.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several columns, capital, base, barber pole, colour stripes, wood",
+  "size": [
+   0.7,
+   2.9,
+   0.7
+  ],
+  "count": 6,
+  "where": "down: stacked as the newel from −10 to +5",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:made"
+ },
+ {
+  "id": "portrait_comte_turned",
+  "what": "a portrait of one of the Comtes",
+  "words": "One old French half-length portrait in its frame, about 1700, leaning, about one and a third times as high as it is wide and a hand deep: a carved wooden frame with the gilt gone to brown and one corner off, a canvas so darkened that only a pale collar, one hand and the dim oval of a face without features can be made out, a cut across it mended from behind. Cracked varnish, dust on the lower rail, mould from one side. Photographic realism, true cracked oil paint and worm-eaten wood.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several paintings, bright portrait, famous person, landscape, readable face, wall, easel",
+  "size": [
+   0.95,
+   1.3,
+   0.12
+  ],
+  "count": 9,
+  "where": "vault: leaned along the walls with their faces to them, one turned round, one an empty frame",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:made"
+ },
+ {
+  "id": "harpsichord_stove_in",
+  "what": "a harpsichord with its lid stove in",
+  "words": "One French harpsichord of about 1690, standing on six turned legs, about two and a half times as long as it is high: a long narrow wing-shaped case once painted dark green, its lid broken through in the middle and sunk among the strings, two rows of keys with a third of them gone, a leg replaced by a block. Paint in flakes, veneer lifting from the damp, a snapped string curled up through the hole, dust and plaster over all. Photographic realism, true painted wood, wire and bone, every key and splinter readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several instruments, grand piano, modern black piano, stool, flowers, gold cupids",
+  "size": [
+   1.0,
+   1.0,
+   2.4
+  ],
+  "count": 1,
+  "where": "vault: beside the pillar; a find lies in it",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "row:music"
+ },
+ {
+  "id": "punt_moat_dried",
+  "what": "the punt in the dry moat",
+  "words": "One small flat-bottomed wooden punt, French, eighteenth century, lying tilted on one side, about four times as long as it is wide: five broad bottom boards, low sides, square ends with iron rings, one plank thwart, a pole snapped in two lying in it, a length of rotted rope at the bow. The boards are shrunk and gapped with long drought, silver above and black below an old water-line, dead weed dried on it. Photographic realism, true weathered boards, every plank and nail readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several boats, water, oars, sail, person, canoe, mud, ground",
+  "size": [
+   1.2,
+   0.6,
+   4.3
+  ],
+  "count": 1,
+  "where": "moat: under the bridge, tied to a ring three metres up the wall by a rope that is too long now",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coats_comtes_pegs",
+  "what": "six coats of six centuries on their pegs",
+  "words": "One long wall-board of dark oak with six thick pegs, and on them hang six old garments side by side, French, about one and a half times as wide as it is high, flat behind: a mediaeval tunic, a slashed doublet, a short cloak, a long skirted coat, a cutaway with one tail, a plain black frock coat, each a different age and each brown with dust, collars stiff, one with a small dark hole in the breast; below each peg one ring hung on a nail. Photographic realism, true old wool, velvet and linen, every fold and button readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several boards, people, mannequins, faces, bright colours, uniforms, modern clothes, wardrobe",
+  "size": [
+   2.8,
+   1.7,
+   0.4
+  ],
+  "count": 1,
+  "where": "laboratory: the south wall by the bed",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:clothes"
+ },
+ {
+  "id": "shaving_dish_chained",
+  "what": "the silver dish on its chain",
+  "words": "One shallow old silver drinking dish on a chain, French, about 1300, lying, about four times as wide as it is high: a plain round bowl with a beaten rim, a hook of iron through a hole in the rim and a yard of thin iron chain coiled in it. The silver is black in the hollow and rubbed pale on the lip. Photographic realism, true tarnished silver and iron, every link readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several dishes, holy grail, jewels, engraving, cup with stem",
+  "size": [
+   0.45,
+   0.14,
+   0.45
+  ],
+  "count": 1,
+  "where": "cistern: at the bottom under the well, its chain going up",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "grave_broken_a",
+  "count": 1,
+  "where": "court: a broken slab set at the head of Pierre's grave"
+ },
+ {
+  "id": "stump_broken_a",
+  "count": 1,
+  "where": "court: the dead walnut in its ring (any stump of the land list)"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 12,
+  "where": "moat, breach, court (the block that killed the Comte), brink, hall"
+ },
+ {
+  "id": "table_refectory_a",
+  "count": 1,
+  "where": "hall: broken in the middle; one end laid"
+ },
+ {
+  "id": "chair_wing_a",
+  "count": 1,
+  "where": "tower: the library, turned to face the door"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 1,
+  "where": "tower: on the library's floor beside the chair, lit"
+ },
+ {
+  "id": "bookcase_walnut_a",
+  "count": 5,
+  "where": "tower: round the library's drum"
+ },
+ {
+  "id": "table_reading_a",
+  "count": 1,
+  "where": "tower: the library, a find on it"
+ },
+ {
+  "id": "bed_fourposter_a",
+  "count": 2,
+  "where": "tower: the bedchamber; brink: the first ledge, its foot over the edge"
+ },
+ {
+  "id": "cradle_a",
+  "count": 1,
+  "where": "tower: beside the bed, under a sheet"
+ },
+ {
+  "id": "chair_ladderback_a",
+  "count": 2,
+  "where": "tower: the kitchen"
+ },
+ {
+  "id": "table_round_a",
+  "count": 1,
+  "where": "tower: the kitchen"
+ },
+ {
+  "id": "hearth_brick_a",
+  "count": 1,
+  "where": "tower: the small hearth built inside the great one"
+ },
+ {
+  "id": "keg_a",
+  "count": 40,
+  "where": "dungeon: two rows on stillages, a third burst"
+ },
+ {
+  "id": "cask_rack_a",
+  "count": 4,
+  "where": "dungeon: the stillages' far end"
+ },
+ {
+  "id": "bedroll_a",
+  "count": 4,
+  "where": "cells: one in each"
+ },
+ {
+  "id": "jar_stoneware_a",
+  "count": 4,
+  "where": "cells: one in each"
+ },
+ {
+  "id": "bench_stone_a",
+  "count": 4,
+  "where": "gate, cells: the porter's and the gaoler's"
+ },
+ {
+  "id": "lantern_hand_a",
+  "count": 1,
+  "where": "cells: on the gaoler's bench, out"
+ },
+ {
+  "id": "chest_iron_a",
+  "count": 2,
+  "where": "vault, gate"
+ },
+ {
+  "id": "chains_a",
+  "count": 3,
+  "where": "cells, dungeon"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 3,
+  "where": "hall: the troglodytes' nest; well_stair's foot"
+ },
+ {
+  "id": "lectern_a",
+  "count": 1,
+  "where": "laboratory: the tome"
+ },
+ {
+  "id": "tome_a",
+  "count": 1,
+  "where": "laboratory: Michel Mauvais's Notes"
+ }
+]

@@ -1,0 +1,3957 @@
+{
+ "id": "hound_churchyard",
+ "chambers": [
+  {
+   "id": "lychgate",
+   "kind": "hall",
+   "at": [
+    0.0,
+    0.0,
+    4.5
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    7.0,
+    8.0
+   ],
+   "poly": [
+    [
+     -3.5,
+     8.5
+    ],
+    [
+     3.5,
+     8.5
+    ],
+    [
+     3.5,
+     0.5
+    ],
+    [
+     -3.5,
+     0.5
+    ]
+   ],
+   "y": 0.0,
+   "high": 3.2,
+   "roof": [
+    "truss",
+    2.4
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "tombs",
+   "kind": "court",
+   "at": [
+    -8.1,
+    0.0,
+    37.3
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      -6.0,
+      9.6
+     ],
+     [
+      7.0,
+      9.6
+     ],
+     [
+      20.0,
+      13.0
+     ],
+     [
+      22.5,
+      30.0
+     ],
+     [
+      21.5,
+      50.0
+     ],
+     [
+      17.0,
+      62.0
+     ],
+     [
+      3.0,
+      64.8
+     ],
+     [
+      -24.0,
+      64.8
+     ],
+     [
+      -36.0,
+      62.0
+     ],
+     [
+      -38.5,
+      44.0
+     ],
+     [
+      -37.5,
+      16.0
+     ],
+     [
+      -22.0,
+      10.5
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -6.0,
+     9.6
+    ],
+    [
+     7.0,
+     9.6
+    ],
+    [
+     20.0,
+     13.0
+    ],
+    [
+     22.5,
+     30.0
+    ],
+    [
+     21.5,
+     50.0
+    ],
+    [
+     17.0,
+     62.0
+    ],
+    [
+     3.0,
+     64.8
+    ],
+    [
+     -24.0,
+     64.8
+    ],
+    [
+     -36.0,
+     62.0
+    ],
+    [
+     -38.5,
+     44.0
+    ],
+    [
+     -37.5,
+     16.0
+    ],
+    [
+     -22.0,
+     10.5
+    ]
+   ],
+   "y": 0.0,
+   "high": 8.0,
+   "roof": [
+    "sky",
+    0.0
+   ],
+   "decks": [],
+   "pits": [
+    {
+     "poly": [
+      [
+       -8.0,
+       35.5
+      ],
+      [
+       -7.073,
+       35.72
+      ],
+      [
+       -6.237,
+       36.359
+      ],
+      [
+       -5.573,
+       37.355
+      ],
+      [
+       -5.147,
+       38.609
+      ],
+      [
+       -5.0,
+       40.0
+      ],
+      [
+       -5.147,
+       41.391
+      ],
+      [
+       -5.573,
+       42.645
+      ],
+      [
+       -6.237,
+       43.641
+      ],
+      [
+       -7.073,
+       44.28
+      ],
+      [
+       -8.0,
+       44.5
+      ],
+      [
+       -8.927,
+       44.28
+      ],
+      [
+       -9.763,
+       43.641
+      ],
+      [
+       -10.427,
+       42.645
+      ],
+      [
+       -10.853,
+       41.391
+      ],
+      [
+       -11.0,
+       40.0
+      ],
+      [
+       -10.853,
+       38.609
+      ],
+      [
+       -10.427,
+       37.355
+      ],
+      [
+       -9.763,
+       36.359
+      ],
+      [
+       -8.927,
+       35.72
+      ]
+     ],
+     "what": "the fallen grave: a hole down into `coffin`"
+    }
+   ],
+   "note": "the grave's hole is open to `coffin` below (its crown): rails 1.1 m high round it, nobody falls in; the insects: twenty dim specks about (-30, 55), r 5, none over 1 m"
+  },
+  {
+   "id": "church",
+   "kind": "hall",
+   "at": [
+    -4.0,
+    0.0,
+    72.0
+   ],
+   "turn": 90.0,
+   "shape": [
+    "apse",
+    11.0,
+    36.0
+   ],
+   "poly": [
+    [
+     -22.0,
+     66.5
+    ],
+    [
+     -22.0,
+     77.5
+    ],
+    [
+     8.5,
+     77.5
+    ],
+    [
+     10.2,
+     77.231
+    ],
+    [
+     11.733,
+     76.45
+    ],
+    [
+     12.95,
+     75.233
+    ],
+    [
+     13.731,
+     73.7
+    ],
+    [
+     14.0,
+     72.0
+    ],
+    [
+     13.731,
+     70.3
+    ],
+    [
+     12.95,
+     68.767
+    ],
+    [
+     11.733,
+     67.55
+    ],
+    [
+     10.2,
+     66.769
+    ],
+    [
+     8.5,
+     66.5
+    ]
+   ],
+   "y": 0.0,
+   "high": 8.0,
+   "roof": [
+    "barrel",
+    5.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "eleven floor slabs lifted beside dark places no deeper than a coffin, along the lane; the lane from the north door to the altar rail is clear, 3 m broad"
+  },
+  {
+   "id": "tower",
+   "kind": "shaft",
+   "at": [
+    -27.4,
+    0.0,
+    72.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    6.0,
+    6.0
+   ],
+   "poly": [
+    [
+     -30.4,
+     75.0
+    ],
+    [
+     -24.4,
+     75.0
+    ],
+    [
+     -24.4,
+     69.0
+    ],
+    [
+     -30.4,
+     69.0
+    ]
+   ],
+   "y": 0.0,
+   "high": 16.0,
+   "roof": [
+    "flat",
+    1.0
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 9,
+     "under": "open",
+     "name": "the ringers' floor",
+     "poly": [
+      [
+       -24.4,
+       69.0
+      ],
+      [
+       -24.4,
+       75.0
+      ],
+      [
+       -30.4,
+       75.0
+      ],
+      [
+       -30.4,
+       69.0
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -28.7,
+        71.2
+       ],
+       [
+        -28.7,
+        72.8
+       ],
+       [
+        -30.4,
+        72.8
+       ],
+       [
+        -30.4,
+        71.2
+       ]
+      ],
+      [
+       [
+        -26.7,
+        71.3
+       ],
+       [
+        -26.7,
+        72.7
+       ],
+       [
+        -28.1,
+        72.7
+       ],
+       [
+        -28.1,
+        71.3
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -29.6,
+      72
+     ],
+     "y0": 0,
+     "y1": 9,
+     "look": "wood"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "mausoleum",
+   "kind": "hall",
+   "at": [
+    -15.5,
+    0.0,
+    84.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    10.0,
+    8.5
+   ],
+   "poly": [
+    [
+     -20.5,
+     88.25
+    ],
+    [
+     -10.5,
+     88.25
+    ],
+    [
+     -10.5,
+     79.75
+    ],
+    [
+     -20.5,
+     79.75
+    ]
+   ],
+   "y": 0.0,
+   "high": 4.5,
+   "roof": [
+    "groin",
+    1.9
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "library",
+   "kind": "hall",
+   "at": [
+    0.0,
+    0.0,
+    85.5
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    9.0,
+    13.0
+   ],
+   "poly": [
+    [
+     -4.5,
+     92.0
+    ],
+    [
+     4.5,
+     92.0
+    ],
+    [
+     4.5,
+     79.0
+    ],
+    [
+     -4.5,
+     79.0
+    ]
+   ],
+   "y": 0.0,
+   "high": 2.6,
+   "roof": [
+    "groin",
+    1.7
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "west wall: the cold hearth at (-4.2, 90.2); south window at (0, 92), broken from without"
+  },
+  {
+   "id": "vault_steps",
+   "kind": "stair",
+   "at": [
+    11.4,
+    -20.0,
+    85.5
+   ],
+   "turn": 0.0,
+   "shape": [
+    "round",
+    4.3
+   ],
+   "poly": [
+    [
+     11.4,
+     81.2
+    ],
+    [
+     12.513,
+     81.347
+    ],
+    [
+     13.55,
+     81.776
+    ],
+    [
+     14.441,
+     82.459
+    ],
+    [
+     15.124,
+     83.35
+    ],
+    [
+     15.553,
+     84.387
+    ],
+    [
+     15.7,
+     85.5
+    ],
+    [
+     15.553,
+     86.613
+    ],
+    [
+     15.124,
+     87.65
+    ],
+    [
+     14.441,
+     88.541
+    ],
+    [
+     13.55,
+     89.224
+    ],
+    [
+     12.513,
+     89.653
+    ],
+    [
+     11.4,
+     89.8
+    ],
+    [
+     10.287,
+     89.653
+    ],
+    [
+     9.25,
+     89.224
+    ],
+    [
+     8.359,
+     88.541
+    ],
+    [
+     7.676,
+     87.65
+    ],
+    [
+     7.247,
+     86.613
+    ],
+    [
+     7.1,
+     85.5
+    ],
+    [
+     7.247,
+     84.387
+    ],
+    [
+     7.676,
+     83.35
+    ],
+    [
+     8.359,
+     82.459
+    ],
+    [
+     9.25,
+     81.776
+    ],
+    [
+     10.287,
+     81.347
+    ]
+   ],
+   "y": -20.0,
+   "high": 23.0,
+   "roof": [
+    "truss",
+    2.0
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "open",
+     "name": "the head",
+     "poly": [
+      [
+       9.8,
+       85.5
+      ],
+      [
+       9.8,
+       87.0
+      ],
+      [
+       7.2,
+       87.0
+      ],
+      [
+       7.2,
+       85.5
+      ]
+     ]
+    },
+    {
+     "k": "spiral",
+     "at": [
+      11.4,
+      85.5
+     ],
+     "r0": 1.6,
+     "r1": 4.1,
+     "y0": 0,
+     "y1": -20,
+     "from": 270,
+     "sweep": 1440,
+     "ramp": false
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "museum",
+   "kind": "hall",
+   "at": [
+    -10.5,
+    -20.0,
+    85.5
+   ],
+   "turn": 90.0,
+   "shape": [
+    "rect",
+    14.0,
+    30.0
+   ],
+   "poly": [
+    [
+     -25.5,
+     78.5
+    ],
+    [
+     -25.5,
+     92.5
+    ],
+    [
+     4.5,
+     92.5
+    ],
+    [
+     4.5,
+     78.5
+    ]
+   ],
+   "y": -20.0,
+   "high": 6.5,
+   "roof": [
+    "barrel",
+    3.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "lights: a low green one in the throat of each basalt daemon at x .5 and -8, a low orange one in the onyx ones there; none in the third pair; the pipes lift the hangings one after another from east to west, all but the one at (-4, 92)"
+  },
+  {
+   "id": "charnel",
+   "kind": "hall",
+   "at": [
+    -4.0,
+    -20.0,
+    97.5
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    8.0,
+    6.0
+   ],
+   "poly": [
+    [
+     -8.0,
+     100.5
+    ],
+    [
+     0.0,
+     100.5
+    ],
+    [
+     0.0,
+     94.5
+    ],
+    [
+     -8.0,
+     94.5
+    ]
+   ],
+   "y": -20.0,
+   "high": 3.0,
+   "roof": [
+    "groin",
+    0.8
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "catacomb",
+   "kind": "passage",
+   "at": [
+    -9.5,
+    -20.0,
+    72.0
+   ],
+   "turn": 90.0,
+   "shape": [
+    "rect",
+    5.0,
+    44.0
+   ],
+   "poly": [
+    [
+     -31.5,
+     69.5
+    ],
+    [
+     -31.5,
+     74.5
+    ],
+    [
+     12.5,
+     74.5
+    ],
+    [
+     12.5,
+     69.5
+    ]
+   ],
+   "y": -20.0,
+   "high": 2.2,
+   "roof": [
+    "barrel",
+    1.6
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "trap: the robbers' spikes at (-13, 72), the passage's breadth, 1.6 m of its length"
+  },
+  {
+   "id": "catafalque",
+   "kind": "shaft",
+   "at": [
+    18.2,
+    -20.0,
+    72.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    4.4,
+    3.8
+   ],
+   "poly": [
+    [
+     16.0,
+     73.9
+    ],
+    [
+     20.4,
+     73.9
+    ],
+    [
+     20.4,
+     70.1
+    ],
+    [
+     16.0,
+     70.1
+    ]
+   ],
+   "y": -20.0,
+   "high": 23.4,
+   "roof": [
+    "flat",
+    0.6
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "open",
+     "name": "the sill behind the altar",
+     "poly": [
+      [
+       16.9,
+       70.1
+      ],
+      [
+       16.9,
+       73.9
+      ],
+      [
+       16.0,
+       73.9
+      ],
+      [
+       16.0,
+       70.1
+      ]
+     ]
+    },
+    {
+     "k": "lift",
+     "at": [
+      18.6,
+      72
+     ],
+     "r": 1.6,
+     "stops": [
+      -20,
+      0
+     ],
+     "name": "the coffin-lift; it stands at the bottom"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "ossuary",
+   "kind": "hall",
+   "at": [
+    -31.0,
+    -25.0,
+    58.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "round",
+    9.0
+   ],
+   "poly": [
+    [
+     -31.0,
+     49.0
+    ],
+    [
+     -28.671,
+     49.307
+    ],
+    [
+     -26.5,
+     50.206
+    ],
+    [
+     -24.636,
+     51.636
+    ],
+    [
+     -23.206,
+     53.5
+    ],
+    [
+     -22.307,
+     55.671
+    ],
+    [
+     -22.0,
+     58.0
+    ],
+    [
+     -22.307,
+     60.329
+    ],
+    [
+     -23.206,
+     62.5
+    ],
+    [
+     -24.636,
+     64.364
+    ],
+    [
+     -26.5,
+     65.794
+    ],
+    [
+     -28.671,
+     66.693
+    ],
+    [
+     -31.0,
+     67.0
+    ],
+    [
+     -33.329,
+     66.693
+    ],
+    [
+     -35.5,
+     65.794
+    ],
+    [
+     -37.364,
+     64.364
+    ],
+    [
+     -38.794,
+     62.5
+    ],
+    [
+     -39.693,
+     60.329
+    ],
+    [
+     -40.0,
+     58.0
+    ],
+    [
+     -39.693,
+     55.671
+    ],
+    [
+     -38.794,
+     53.5
+    ],
+    [
+     -37.364,
+     51.636
+    ],
+    [
+     -35.5,
+     50.206
+    ],
+    [
+     -33.329,
+     49.307
+    ]
+   ],
+   "y": -25.0,
+   "high": 10.0,
+   "roof": [
+    "dome",
+    3.0
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -20,
+     "under": "solid",
+     "name": "the threshold",
+     "poly": [
+      [
+       -26.0,
+       65.42
+      ],
+      [
+       -27.43,
+       66.21
+      ],
+      [
+       -28.99,
+       66.72
+      ],
+      [
+       -29.7,
+       63.65
+      ],
+      [
+       -28.69,
+       63.32
+      ],
+      [
+       -27.76,
+       62.81
+      ]
+     ]
+    },
+    {
+     "k": "spiral",
+     "at": [
+      -31,
+      58
+     ],
+     "r0": 5.8,
+     "r1": 9,
+     "y0": -20,
+     "y1": -25,
+     "from": 166,
+     "sweep": 196,
+     "ramp": true,
+     "name": "the ramp of trodden earth"
+    },
+    {
+     "k": "floor",
+     "y": -21.2,
+     "under": "solid",
+     "name": "the hill of bones, heaped to 4 m",
+     "poly": [
+      [
+       -31.0,
+       54.8
+      ],
+      [
+       -29.78,
+       55.04
+      ],
+      [
+       -28.74,
+       55.74
+      ],
+      [
+       -28.04,
+       56.78
+      ],
+      [
+       -27.8,
+       58.0
+      ],
+      [
+       -28.04,
+       59.22
+      ],
+      [
+       -28.74,
+       60.26
+      ],
+      [
+       -29.78,
+       60.96
+      ],
+      [
+       -31.0,
+       61.2
+      ],
+      [
+       -32.22,
+       60.96
+      ],
+      [
+       -33.26,
+       60.26
+      ],
+      [
+       -33.96,
+       59.22
+      ],
+      [
+       -34.2,
+       58.0
+      ],
+      [
+       -33.96,
+       56.78
+      ],
+      [
+       -33.26,
+       55.74
+      ],
+      [
+       -32.22,
+       55.04
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": "the wall is bones laid end outward to 2 m, over them one course of skulls; the lamp at (-29.2, 52.8) throws the shadow of the hill"
+  },
+  {
+   "id": "delving",
+   "kind": "cave",
+   "at": [
+    -29.5,
+    -25.0,
+    24.2
+   ],
+   "turn": 0.0,
+   "shape": [
+    "cave",
+    [
+     [
+      -29.4,
+      47.8
+     ],
+     [
+      -29.6,
+      41.0
+     ],
+     [
+      -30.6,
+      35.0
+     ],
+     [
+      -27.4,
+      30.0
+     ],
+     [
+      -26.4,
+      24.0
+     ],
+     [
+      -28.0,
+      17.0
+     ],
+     [
+      -26.6,
+      10.0
+     ],
+     [
+      -23.2,
+      6.8
+     ],
+     [
+      -23.2,
+      3.0
+     ],
+     [
+      -27.4,
+      3.2
+     ],
+     [
+      -30.4,
+      8.0
+     ],
+     [
+      -31.4,
+      17.0
+     ],
+     [
+      -30.6,
+      24.0
+     ],
+     [
+      -32.6,
+      30.0
+     ],
+     [
+      -34.4,
+      36.0
+     ],
+     [
+      -33.0,
+      42.0
+     ],
+     [
+      -32.6,
+      47.8
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -29.4,
+     47.8
+    ],
+    [
+     -29.6,
+     41.0
+    ],
+    [
+     -30.6,
+     35.0
+    ],
+    [
+     -27.4,
+     30.0
+    ],
+    [
+     -26.4,
+     24.0
+    ],
+    [
+     -28.0,
+     17.0
+    ],
+    [
+     -26.6,
+     10.0
+    ],
+    [
+     -23.2,
+     6.8
+    ],
+    [
+     -23.2,
+     3.0
+    ],
+    [
+     -27.4,
+     3.2
+    ],
+    [
+     -30.4,
+     8.0
+    ],
+    [
+     -31.4,
+     17.0
+    ],
+    [
+     -30.6,
+     24.0
+    ],
+    [
+     -32.6,
+     30.0
+    ],
+    [
+     -34.4,
+     36.0
+    ],
+    [
+     -33.0,
+     42.0
+    ],
+    [
+     -32.6,
+     47.8
+    ]
+   ],
+   "y": -25.0,
+   "high": 2.2,
+   "roof": [
+    "cave",
+    0.8
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "trap: the robbers' spikes at (-31.8, 34), the tunnel's breadth, 1.6 m of its length, under boards; the black corner stands out of the east side at (-28, 29)"
+  },
+  {
+   "id": "robbers",
+   "kind": "hall",
+   "at": [
+    -16.5,
+    -25.0,
+    4.5
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    10.0,
+    8.5
+   ],
+   "poly": [
+    [
+     -21.5,
+     8.75
+    ],
+    [
+     -11.5,
+     8.75
+    ],
+    [
+     -11.5,
+     0.25
+    ],
+    [
+     -21.5,
+     0.25
+    ]
+   ],
+   "y": -25.0,
+   "high": 3.2,
+   "roof": [
+    "slabs",
+    0.6
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "grave",
+   "kind": "shaft",
+   "at": [
+    -7.7,
+    -25.0,
+    4.5
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    4.4,
+    4.4
+   ],
+   "poly": [
+    [
+     -9.9,
+     6.7
+    ],
+    [
+     -5.5,
+     6.7
+    ],
+    [
+     -5.5,
+     2.3
+    ],
+    [
+     -9.9,
+     2.3
+    ]
+   ],
+   "y": -25.0,
+   "high": 27.6,
+   "roof": [
+    "truss",
+    1.2
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "open",
+     "name": "the bier-house",
+     "poly": [
+      [
+       -5.5,
+       2.3
+      ],
+      [
+       -5.5,
+       6.7
+      ],
+      [
+       -9.9,
+       6.7
+      ],
+      [
+       -9.9,
+       2.3
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -8.5,
+        2.3
+       ],
+       [
+        -8.5,
+        4.0
+       ],
+       [
+        -9.9,
+        4.0
+       ],
+       [
+        -9.9,
+        2.3
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": -8.4,
+     "under": "open",
+     "name": "a landing",
+     "poly": [
+      [
+       -5.5,
+       2.3
+      ],
+      [
+       -5.5,
+       6.7
+      ],
+      [
+       -9.9,
+       6.7
+      ],
+      [
+       -9.9,
+       2.3
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -5.5,
+        5.0
+       ],
+       [
+        -5.5,
+        6.7
+       ],
+       [
+        -6.9,
+        6.7
+       ],
+       [
+        -6.9,
+        5.0
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": -16.8,
+     "under": "open",
+     "name": "a landing",
+     "poly": [
+      [
+       -5.5,
+       2.3
+      ],
+      [
+       -5.5,
+       6.7
+      ],
+      [
+       -9.9,
+       6.7
+      ],
+      [
+       -9.9,
+       2.3
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -8.5,
+        5.0
+       ],
+       [
+        -8.5,
+        6.7
+       ],
+       [
+        -9.9,
+        6.7
+       ],
+       [
+        -9.9,
+        5.0
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -9.4,
+      5.8
+     ],
+     "y0": -25,
+     "y1": -16.8,
+     "look": "wood"
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -6,
+      5.8
+     ],
+     "y0": -16.8,
+     "y1": -8.4,
+     "look": "wood"
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -9.4,
+      3.2
+     ],
+     "y0": -8.4,
+     "y1": 0,
+     "look": "wood"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "dromos",
+   "kind": "passage",
+   "at": [
+    -13.67,
+    -25.0,
+    16.37
+   ],
+   "turn": 166.5,
+   "shape": [
+    "rect",
+    5.0,
+    11.2
+   ],
+   "poly": [
+    [
+     -12.546,
+     10.341
+    ],
+    [
+     -17.408,
+     11.508
+    ],
+    [
+     -14.794,
+     22.399
+    ],
+    [
+     -9.932,
+     21.232
+    ]
+   ],
+   "y": -25.0,
+   "high": 5.5,
+   "roof": [
+    "corbel",
+    2.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "no light of its own: the moon in the door at its end"
+  },
+  {
+   "id": "coffin",
+   "kind": "hall",
+   "at": [
+    -8.0,
+    -25.0,
+    40.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "round",
+    17.5
+   ],
+   "poly": [
+    [
+     -8.0,
+     22.5
+    ],
+    [
+     -3.471,
+     23.096
+    ],
+    [
+     0.75,
+     24.845
+    ],
+    [
+     4.374,
+     27.626
+    ],
+    [
+     7.155,
+     31.25
+    ],
+    [
+     8.904,
+     35.471
+    ],
+    [
+     9.5,
+     40.0
+    ],
+    [
+     8.904,
+     44.529
+    ],
+    [
+     7.155,
+     48.75
+    ],
+    [
+     4.374,
+     52.374
+    ],
+    [
+     0.75,
+     55.155
+    ],
+    [
+     -3.471,
+     56.904
+    ],
+    [
+     -8.0,
+     57.5
+    ],
+    [
+     -12.529,
+     56.904
+    ],
+    [
+     -16.75,
+     55.155
+    ],
+    [
+     -20.374,
+     52.374
+    ],
+    [
+     -23.155,
+     48.75
+    ],
+    [
+     -24.904,
+     44.529
+    ],
+    [
+     -25.5,
+     40.0
+    ],
+    [
+     -24.904,
+     35.471
+    ],
+    [
+     -23.155,
+     31.25
+    ],
+    [
+     -20.374,
+     27.626
+    ],
+    [
+     -16.75,
+     24.845
+    ],
+    [
+     -12.529,
+     23.096
+    ]
+   ],
+   "y": -25.0,
+   "high": 9.5,
+   "roof": [
+    "dome",
+    12.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "the crown is open to the grave in `tombs`: an oval 6 by 9 m about (-8, 40); the one beam falls from it to z 43 to 52; twelve piers at r 14.4"
+  }
+ ],
+ "ways": [
+  {
+   "a": "lychgate",
+   "b": null,
+   "at": [
+    0.0,
+    0.2
+   ],
+   "y": 0.0,
+   "wide": 2.8,
+   "high": 2.8,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the entrance: oak posts, no leaf"
+  },
+  {
+   "a": "lychgate",
+   "b": "tombs",
+   "at": [
+    0.0,
+    9.0
+   ],
+   "y": 0.0,
+   "wide": 2.8,
+   "high": 2.8,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "posts and a tie-beam"
+  },
+  {
+   "a": "grave",
+   "b": "lychgate",
+   "at": [
+    -4.5,
+    4.5
+   ],
+   "y": 0.0,
+   "wide": 1.3,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "grave",
+   "note": "the bier-house door, plank, barred within"
+  },
+  {
+   "a": "tombs",
+   "b": "church",
+   "at": [
+    -4.0,
+    65.7
+   ],
+   "y": 0.0,
+   "wide": 2.0,
+   "high": 3.6,
+   "head": "pointed",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the north door; one leaf hangs, one lies"
+  },
+  {
+   "a": "church",
+   "b": "tower",
+   "at": [
+    -23.2,
+    72.0
+   ],
+   "y": 0.0,
+   "wide": 2.0,
+   "high": 3.4,
+   "head": "pointed",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the tower arch, a rood of rope behind it"
+  },
+  {
+   "a": "tower",
+   "b": null,
+   "at": [
+    -27.4,
+    68.4
+   ],
+   "y": 9.0,
+   "wide": 1.4,
+   "high": 2.2,
+   "head": "pointed",
+   "kind": "window",
+   "leaf": "",
+   "side": null,
+   "note": "the ringers' look-out, north over the yard"
+  },
+  {
+   "a": "church",
+   "b": "mausoleum",
+   "at": [
+    -15.5,
+    78.6
+   ],
+   "y": 0.0,
+   "wide": 2.4,
+   "high": 3.2,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a wrought gate stands open"
+  },
+  {
+   "a": "church",
+   "b": "library",
+   "at": [
+    0.0,
+    78.3
+   ],
+   "y": 0.0,
+   "wide": 1.4,
+   "high": 2.4,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "iron-bound oak, ajar"
+  },
+  {
+   "a": "library",
+   "b": "vault_steps",
+   "at": [
+    5.8,
+    85.5
+   ],
+   "y": 0.0,
+   "wide": 1.2,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a book-press swung out on a pivot"
+  },
+  {
+   "a": "vault_steps",
+   "b": "museum",
+   "at": [
+    5.8,
+    85.5
+   ],
+   "y": -20.0,
+   "wide": 1.4,
+   "high": 2.4,
+   "head": "pointed",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "\"the single door\": scored near its foot"
+  },
+  {
+   "a": "museum",
+   "b": "charnel",
+   "at": [
+    -4.0,
+    93.5
+   ],
+   "y": -20.0,
+   "wide": 1.3,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "hidden (insight 4); behind the one hanging that does not lift when the others do"
+  },
+  {
+   "a": "museum",
+   "b": "catacomb",
+   "at": [
+    -19.0,
+    76.5
+   ],
+   "y": -20.0,
+   "wide": 2.4,
+   "high": 2.6,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the breach, 4 m through fallen stone"
+  },
+  {
+   "a": "catacomb",
+   "b": "catafalque",
+   "at": [
+    14.2,
+    72.0
+   ],
+   "y": -20.0,
+   "wide": 2.6,
+   "high": 2.8,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "an iron grille folded back"
+  },
+  {
+   "a": "catafalque",
+   "b": "church",
+   "at": [
+    15.0,
+    72.0
+   ],
+   "y": 0.0,
+   "wide": 2.6,
+   "high": 2.8,
+   "head": "segment",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "catafalque",
+   "note": "the grille behind the altar, latched on the lift's side"
+  },
+  {
+   "a": "catacomb",
+   "b": "ossuary",
+   "at": [
+    -28.5,
+    68.1
+   ],
+   "y": -20.0,
+   "wide": 1.8,
+   "high": 2.4,
+   "head": "round",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "two worn steps"
+  },
+  {
+   "a": "ossuary",
+   "b": "delving",
+   "at": [
+    -31.0,
+    48.4
+   ],
+   "y": -25.0,
+   "wide": 1.8,
+   "high": 2.4,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "knocked through a wall of bones"
+  },
+  {
+   "a": "delving",
+   "b": "robbers",
+   "at": [
+    -22.3,
+    4.9
+   ],
+   "y": -25.0,
+   "wide": 2.0,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "two props and a cap"
+  },
+  {
+   "a": "robbers",
+   "b": "grave",
+   "at": [
+    -10.7,
+    4.5
+   ],
+   "y": -25.0,
+   "wide": 1.4,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "two props and a cap"
+  },
+  {
+   "a": "robbers",
+   "b": "dromos",
+   "at": [
+    -15.1,
+    9.5
+   ],
+   "y": -25.0,
+   "wide": 2.8,
+   "high": 3.2,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "black jambs leaning in"
+  },
+  {
+   "a": "dromos",
+   "b": "coffin",
+   "at": [
+    -12.22,
+    22.4
+   ],
+   "y": -25.0,
+   "wide": 3.0,
+   "high": 4.4,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the mist; the temple's door"
+  }
+ ],
+ "ring": {
+  "chamber": "coffin",
+  "x": -8,
+  "z": 40,
+  "r": 12.5
+ },
+ "foes": [
+  {
+   "chamber": "tombs",
+   "id": "ghoul",
+   "x": 13,
+   "z": 29,
+   "y": 0,
+   "note": "its arms in a box tomb, back to the path"
+  },
+  {
+   "chamber": "tombs",
+   "id": "ghoul",
+   "x": -35,
+   "z": 27,
+   "y": 0,
+   "note": "going from slab to slab along the west wall, its head on the stone, listening"
+  },
+  {
+   "chamber": "tombs",
+   "id": "ghoul",
+   "x": -30,
+   "z": 55,
+   "y": 0,
+   "note": "lying in wait under the yews"
+  },
+  {
+   "chamber": "church",
+   "id": "reanimated_corpse",
+   "x": -2.4,
+   "z": 75,
+   "y": 0,
+   "note": "in the front pew, its hands on the rail; up when one is past the pulpit"
+  },
+  {
+   "chamber": "church",
+   "id": "ghoul",
+   "x": -19.6,
+   "z": 74.6,
+   "y": 0,
+   "note": "half in an opened floor-grave by the tower arch"
+  },
+  {
+   "chamber": "mausoleum",
+   "id": "ghoul",
+   "x": -12.4,
+   "z": 82.6,
+   "y": 0,
+   "note": "eating at the far side of the sepulchre"
+  },
+  {
+   "chamber": "mausoleum",
+   "id": "ghoul",
+   "x": -12.4,
+   "z": 85.6,
+   "y": 0,
+   "note": "eating beside it"
+  },
+  {
+   "chamber": "museum",
+   "id": "reanimated_corpse",
+   "x": -21.4,
+   "z": 80.1,
+   "y": -20,
+   "note": "in the case nearest the breach, held by its straps until one has gone by"
+  },
+  {
+   "chamber": "museum",
+   "id": "reanimated_corpse",
+   "x": -21.2,
+   "z": 90.9,
+   "y": -20,
+   "note": "in the case across from it, the same"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "ghoul",
+   "x": -4,
+   "z": 70.6,
+   "y": -20,
+   "note": "in a loculus of the second tier; out feet first behind whoever has passed"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "rat_swarm",
+   "x": 7,
+   "z": 72,
+   "y": -20,
+   "note": "pours from the gutter by the lift"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "ghoul",
+   "x": -26.6,
+   "z": 57.2,
+   "y": -25,
+   "note": "squatting at the foot of the hill, sorting"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "reanimated_corpse",
+   "x": -35.2,
+   "z": 60,
+   "y": -25,
+   "note": "against the hill, to its armpits in bones"
+  },
+  {
+   "chamber": "delving",
+   "id": "reanimated_corpse",
+   "x": -29.4,
+   "z": 20,
+   "y": -25,
+   "note": "comes and goes between the bends with an empty sack over its shoulder"
+  }
+ ],
+ "finds": [
+  {
+   "chamber": "tower",
+   "id": "an Echo casket",
+   "x": -25.4,
+   "z": 74.3,
+   "y": 9,
+   "note": "on the ringers' bench"
+  },
+  {
+   "chamber": "mausoleum",
+   "id": "the parish strong-box: ordinary spoil",
+   "x": -19.7,
+   "z": 87.4,
+   "y": 0,
+   "note": "broken open"
+  },
+  {
+   "chamber": "charnel",
+   "id": "the tome *St John's Diary*",
+   "x": -4,
+   "z": 98.4,
+   "y": -20,
+   "note": "on the prie-dieu"
+  },
+  {
+   "chamber": "charnel",
+   "id": "the hoard, 700 Echoes",
+   "x": -4,
+   "z": 99.8,
+   "y": -20,
+   "note": "at the niche's foot"
+  },
+  {
+   "chamber": "robbers",
+   "id": "a box of cartridges",
+   "x": -19.8,
+   "z": 2.2,
+   "y": -25,
+   "note": "on a cot"
+  },
+  {
+   "chamber": "coffin",
+   "id": "the *Silver Vial of the Jade Amulet*",
+   "x": -8,
+   "z": 51.5,
+   "y": -25,
+   "note": "when the hound is dead"
+  }
+ ],
+ "things": [
+  {
+   "chamber": "lychgate",
+   "id": "bier_parish",
+   "x": 0,
+   "z": 4.6,
+   "y": 0,
+   "note": "on the coffin-stone, in the middle"
+  },
+  {
+   "chamber": "lychgate",
+   "id": "bench_stone_a",
+   "x": -2.9,
+   "z": 6.8,
+   "y": 0,
+   "note": "along both sides"
+  },
+  {
+   "chamber": "lychgate",
+   "id": "bench_stone_a",
+   "x": 2.9,
+   "z": 4.6,
+   "y": 0,
+   "note": "along both sides"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -6.27,
+   "z": 34.67,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -3.47,
+   "z": 36.71,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -2.4,
+   "z": 40.0,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -3.47,
+   "z": 43.29,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -6.27,
+   "z": 45.33,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -9.73,
+   "z": 45.33,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -12.53,
+   "z": 43.29,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -13.6,
+   "z": 40.0,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -12.53,
+   "z": 36.71,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "fence_iron_a",
+   "x": -9.73,
+   "z": 34.67,
+   "y": 0,
+   "note": "round the fallen grave, lower than a man"
+  },
+  {
+   "chamber": "tombs",
+   "id": "tree_drooping_a",
+   "x": -1.25,
+   "z": 31.96,
+   "y": 0,
+   "note": "about the grave, each turned otherwise"
+  },
+  {
+   "chamber": "tombs",
+   "id": "tree_drooping_a",
+   "x": 0.04,
+   "z": 46.75,
+   "y": 0,
+   "note": "about the grave, each turned otherwise"
+  },
+  {
+   "chamber": "tombs",
+   "id": "tree_drooping_a",
+   "x": -14.02,
+   "z": 48.6,
+   "y": 0,
+   "note": "about the grave, each turned otherwise"
+  },
+  {
+   "chamber": "tombs",
+   "id": "tree_drooping_a",
+   "x": -16.04,
+   "z": 33.25,
+   "y": 0,
+   "note": "about the grave, each turned otherwise"
+  },
+  {
+   "chamber": "tombs",
+   "id": "ledger_ghoul",
+   "x": -8.2,
+   "z": 45.1,
+   "y": 0,
+   "note": "tipped over the south brink"
+  },
+  {
+   "chamber": "tombs",
+   "id": "yew_double",
+   "x": -30,
+   "z": 56.5,
+   "y": 0,
+   "note": "two grown into one roof"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_table_a",
+   "x": -32.4,
+   "z": 53,
+   "y": 0,
+   "note": "under the yews and by the path"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_table_a",
+   "x": -27.4,
+   "z": 58.4,
+   "y": 0,
+   "note": "under the yews and by the path"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_table_a",
+   "x": 3.4,
+   "z": 20,
+   "y": 0,
+   "note": "under the yews and by the path"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_table_a",
+   "x": 4.6,
+   "z": 52,
+   "y": 0,
+   "note": "under the yews and by the path"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 9.0,
+   "z": 18.0,
+   "y": 0,
+   "note": "the first row of the east half"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 9.0,
+   "z": 23.0,
+   "y": 0,
+   "note": "the first row of the east half"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 9.0,
+   "z": 28.0,
+   "y": 0,
+   "note": "the first row of the east half"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 9.0,
+   "z": 33.0,
+   "y": 0,
+   "note": "the first row of the east half"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 9.0,
+   "z": 38.0,
+   "y": 0,
+   "note": "the first row of the east half"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 9.0,
+   "z": 43.0,
+   "y": 0,
+   "note": "the first row of the east half"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 9.0,
+   "z": 48.0,
+   "y": 0,
+   "note": "the first row of the east half"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 12.4,
+   "z": 20.0,
+   "y": 0,
+   "note": "the second row"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 12.4,
+   "z": 25.0,
+   "y": 0,
+   "note": "the second row"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 12.4,
+   "z": 30.0,
+   "y": 0,
+   "note": "the second row"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 12.4,
+   "z": 35.0,
+   "y": 0,
+   "note": "the second row"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 12.4,
+   "z": 40.0,
+   "y": 0,
+   "note": "the second row"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 12.4,
+   "z": 45.0,
+   "y": 0,
+   "note": "the second row"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_skull_a",
+   "x": 12.4,
+   "z": 50.0,
+   "y": 0,
+   "note": "the second row"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.0,
+   "z": 17.0,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.09,
+   "z": 20.67,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.18,
+   "z": 24.33,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.27,
+   "z": 28.0,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.36,
+   "z": 31.67,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.44,
+   "z": 35.33,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.53,
+   "z": 39.0,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.62,
+   "z": 42.67,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.71,
+   "z": 46.33,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_slate_urn_a",
+   "x": 18.8,
+   "z": 50.0,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_tablet_a",
+   "x": -18,
+   "z": 18,
+   "y": 0,
+   "note": "scattered"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_tablet_a",
+   "x": -24,
+   "z": 24,
+   "y": 0,
+   "note": "scattered"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_tablet_a",
+   "x": -16,
+   "z": 27,
+   "y": 0,
+   "note": "scattered"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_tablet_a",
+   "x": -28,
+   "z": 34,
+   "y": 0,
+   "note": "scattered"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_tablet_a",
+   "x": -22,
+   "z": 46,
+   "y": 0,
+   "note": "scattered"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_tablet_a",
+   "x": -14,
+   "z": 55,
+   "y": 0,
+   "note": "scattered"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_tablet_a",
+   "x": 0,
+   "z": 58,
+   "y": 0,
+   "note": "scattered"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_tablet_a",
+   "x": 6,
+   "z": 40,
+   "y": 0,
+   "note": "scattered"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_tablet_a",
+   "x": -33,
+   "z": 40,
+   "y": 0,
+   "note": "scattered"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_broken_a",
+   "x": -1,
+   "z": 34,
+   "y": 0,
+   "note": "near the hole, leaning to it"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_broken_a",
+   "x": -14.6,
+   "z": 36,
+   "y": 0,
+   "note": "near the hole, leaning to it"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_broken_a",
+   "x": -15.4,
+   "z": 44,
+   "y": 0,
+   "note": "near the hole, leaning to it"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_broken_a",
+   "x": -1.4,
+   "z": 47,
+   "y": 0,
+   "note": "near the hole, leaning to it"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_broken_a",
+   "x": -10,
+   "z": 30.4,
+   "y": 0,
+   "note": "near the hole, leaning to it"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_broken_a",
+   "x": -35.4,
+   "z": 33,
+   "y": 0,
+   "note": "near the hole, leaning to it"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_broken_a",
+   "x": -35.8,
+   "z": 45,
+   "y": 0,
+   "note": "near the hole, leaning to it"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_box_a",
+   "x": 15.4,
+   "z": 24,
+   "y": 0,
+   "note": "the ghoul's is the middle one"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_box_a",
+   "x": 14.6,
+   "z": 30.2,
+   "y": 0,
+   "note": "the ghoul's is the middle one"
+  },
+  {
+   "chamber": "tombs",
+   "id": "grave_box_a",
+   "x": 15.6,
+   "z": 41,
+   "y": 0,
+   "note": "the ghoul's is the middle one"
+  },
+  {
+   "chamber": "tombs",
+   "id": "cross_stone_a",
+   "x": -30,
+   "z": 17,
+   "y": 0,
+   "note": "north-west"
+  },
+  {
+   "chamber": "tombs",
+   "id": "cross_stone_a",
+   "x": -33.4,
+   "z": 21.6,
+   "y": 0,
+   "note": "north-west"
+  },
+  {
+   "chamber": "tombs",
+   "id": "cross_stone_a",
+   "x": -26.4,
+   "z": 14.6,
+   "y": 0,
+   "note": "north-west"
+  },
+  {
+   "chamber": "tombs",
+   "id": "cross_stone_a",
+   "x": -22,
+   "z": 20,
+   "y": 0,
+   "note": "north-west"
+  },
+  {
+   "chamber": "tombs",
+   "id": "statue_hooded_a",
+   "x": 0,
+   "z": 62.6,
+   "y": 0,
+   "note": "by the church door"
+  },
+  {
+   "chamber": "tombs",
+   "id": "tools_a",
+   "x": -6.4,
+   "z": 32.8,
+   "y": 0,
+   "note": "at the heap of thrown earth, north of the hole"
+  },
+  {
+   "chamber": "church",
+   "id": "pulpit_dutch",
+   "x": -6,
+   "z": 76.2,
+   "y": 0,
+   "note": "south wall, second window to third"
+  },
+  {
+   "chamber": "church",
+   "id": "kroon_brass",
+   "x": -13,
+   "z": 72,
+   "y": 0,
+   "note": "one hanging in the third bay, turning; one fallen before the pulpit"
+  },
+  {
+   "chamber": "church",
+   "id": "kroon_brass",
+   "x": -3.4,
+   "z": 73.6,
+   "y": 0,
+   "note": "one hanging in the third bay, turning; one fallen before the pulpit"
+  },
+  {
+   "chamber": "church",
+   "id": "deathboard",
+   "x": -18.0,
+   "z": 67.2,
+   "y": 0,
+   "note": "high on the north wall, 4 m up"
+  },
+  {
+   "chamber": "church",
+   "id": "deathboard",
+   "x": 6.0,
+   "z": 67.2,
+   "y": 0,
+   "note": "high on the north wall, 4 m up"
+  },
+  {
+   "chamber": "church",
+   "id": "deathboard",
+   "x": -12.0,
+   "z": 76.8,
+   "y": 0,
+   "note": "high on the south wall"
+  },
+  {
+   "chamber": "church",
+   "id": "deathboard",
+   "x": 4.0,
+   "z": 76.8,
+   "y": 0,
+   "note": "high on the south wall"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -20.0,
+   "z": 67.6,
+   "y": 0,
+   "note": "thrown to the north wall"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -17.0,
+   "z": 67.6,
+   "y": 0,
+   "note": "thrown to the north wall"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -14.0,
+   "z": 67.6,
+   "y": 0,
+   "note": "thrown to the north wall"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -11.0,
+   "z": 67.6,
+   "y": 0,
+   "note": "thrown to the north wall"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -8.0,
+   "z": 67.6,
+   "y": 0,
+   "note": "thrown to the north wall"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -17.0,
+   "z": 76.4,
+   "y": 0,
+   "note": "thrown to the south wall"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -13.2,
+   "z": 76.4,
+   "y": 0,
+   "note": "thrown to the south wall"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -9.4,
+   "z": 76.4,
+   "y": 0,
+   "note": "thrown to the south wall"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -2.4,
+   "z": 74.4,
+   "y": 0,
+   "note": "still in place before the pulpit"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": -0.6,
+   "z": 74.4,
+   "y": 0,
+   "note": "still in place before the pulpit"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": 1.2,
+   "z": 74.4,
+   "y": 0,
+   "note": "still in place before the pulpit"
+  },
+  {
+   "chamber": "church",
+   "id": "pew_a",
+   "x": 3,
+   "z": 74.4,
+   "y": 0,
+   "note": "still in place before the pulpit"
+  },
+  {
+   "chamber": "church",
+   "id": "rubble_brick_a",
+   "x": 7,
+   "z": 69,
+   "y": 0,
+   "note": "under the fallen boards"
+  },
+  {
+   "chamber": "church",
+   "id": "rubble_brick_a",
+   "x": 9,
+   "z": 75,
+   "y": 0,
+   "note": "under the fallen boards"
+  },
+  {
+   "chamber": "tower",
+   "id": "ladder_wood_a",
+   "x": -25,
+   "z": 70,
+   "y": 0,
+   "note": "spare, against the wall"
+  },
+  {
+   "chamber": "tower",
+   "id": "casket_echo_a",
+   "x": -25.4,
+   "z": 74.3,
+   "y": 9,
+   "note": "on the ringers' bench"
+  },
+  {
+   "chamber": "mausoleum",
+   "id": "tomb_transi",
+   "x": -15.5,
+   "z": 84,
+   "y": 0,
+   "note": "in the middle, feet to the east"
+  },
+  {
+   "chamber": "mausoleum",
+   "id": "gate_iron_a",
+   "x": -14.2,
+   "z": 80.3,
+   "y": 0,
+   "note": "the wrought gate, open"
+  },
+  {
+   "chamber": "mausoleum",
+   "id": "deathboard",
+   "x": -10.8,
+   "z": 82,
+   "y": 0,
+   "note": "on the east wall, 3 m up"
+  },
+  {
+   "chamber": "mausoleum",
+   "id": "deathboard",
+   "x": -10.8,
+   "z": 86,
+   "y": 0,
+   "note": "on the east wall, 3 m up"
+  },
+  {
+   "chamber": "mausoleum",
+   "id": "statue_hooded_a",
+   "x": -19.6,
+   "z": 80.8,
+   "y": 0,
+   "note": "in the corner"
+  },
+  {
+   "chamber": "mausoleum",
+   "id": "chest_iron_a",
+   "x": -19.7,
+   "z": 87.4,
+   "y": 0,
+   "note": "the parish strong-box"
+  },
+  {
+   "chamber": "library",
+   "id": "press_chained",
+   "x": -2.6,
+   "z": 81.6,
+   "y": 0,
+   "note": "in the west aisle"
+  },
+  {
+   "chamber": "library",
+   "id": "press_chained",
+   "x": -2.6,
+   "z": 84.5,
+   "y": 0,
+   "note": "in the west aisle"
+  },
+  {
+   "chamber": "library",
+   "id": "press_chained",
+   "x": -2.6,
+   "z": 87.4,
+   "y": 0,
+   "note": "in the west aisle"
+  },
+  {
+   "chamber": "library",
+   "id": "press_chained",
+   "x": 2.0,
+   "z": 81.6,
+   "y": 0,
+   "note": "in the east aisle"
+  },
+  {
+   "chamber": "library",
+   "id": "press_chained",
+   "x": 2.0,
+   "z": 89.6,
+   "y": 0,
+   "note": "in the east aisle"
+  },
+  {
+   "chamber": "library",
+   "id": "press_chained",
+   "x": 3.4,
+   "z": 86.9,
+   "y": 0,
+   "note": "swung out from the wall before the stair"
+  },
+  {
+   "chamber": "library",
+   "id": "tile_prints",
+   "x": 0.2,
+   "z": 90.6,
+   "y": 0,
+   "note": "end to end from the south window toward the swung press"
+  },
+  {
+   "chamber": "library",
+   "id": "tile_prints",
+   "x": 1.4,
+   "z": 88.4,
+   "y": 0,
+   "note": "end to end from the south window toward the swung press"
+  },
+  {
+   "chamber": "library",
+   "id": "chair_wing_a",
+   "x": -3.2,
+   "z": 89.2,
+   "y": 0,
+   "note": "at the hearth"
+  },
+  {
+   "chamber": "library",
+   "id": "chair_wing_a",
+   "x": -2.2,
+   "z": 91,
+   "y": 0,
+   "note": "at the hearth"
+  },
+  {
+   "chamber": "library",
+   "id": "chimneypiece_marble_a",
+   "x": -4.2,
+   "z": 90.2,
+   "y": 0,
+   "note": "west wall, cold"
+  },
+  {
+   "chamber": "library",
+   "id": "candlestick_brass_a",
+   "x": -2.4,
+   "z": 84.4,
+   "y": 0,
+   "note": "on the desks"
+  },
+  {
+   "chamber": "library",
+   "id": "candlestick_brass_a",
+   "x": 2,
+   "z": 81.4,
+   "y": 0,
+   "note": "on the desks"
+  },
+  {
+   "chamber": "library",
+   "id": "table_round_a",
+   "x": -1.4,
+   "z": 89.8,
+   "y": 0,
+   "note": "the decanter on it"
+  },
+  {
+   "chamber": "museum",
+   "id": "daemon_basalt",
+   "x": 0.5,
+   "z": 80.2,
+   "y": -20,
+   "note": "north side; the light of the western one is dead, and it lies on its face"
+  },
+  {
+   "chamber": "museum",
+   "id": "daemon_basalt",
+   "x": -8,
+   "z": 80.2,
+   "y": -20,
+   "note": "north side; the light of the western one is dead, and it lies on its face"
+  },
+  {
+   "chamber": "museum",
+   "id": "daemon_basalt",
+   "x": -15.5,
+   "z": 80.2,
+   "y": -20,
+   "note": "north side; the light of the western one is dead, and it lies on its face"
+  },
+  {
+   "chamber": "museum",
+   "id": "daemon_onyx",
+   "x": 0.5,
+   "z": 90.8,
+   "y": -20,
+   "note": "south side; the western one is dead"
+  },
+  {
+   "chamber": "museum",
+   "id": "daemon_onyx",
+   "x": -8,
+   "z": 90.8,
+   "y": -20,
+   "note": "south side; the western one is dead"
+  },
+  {
+   "chamber": "museum",
+   "id": "daemon_onyx",
+   "x": -15.5,
+   "z": 90.8,
+   "y": -20,
+   "note": "south side; the western one is dead"
+  },
+  {
+   "chamber": "museum",
+   "id": "hanging_charnel",
+   "x": -2.6,
+   "z": 79,
+   "y": -20,
+   "note": "on the north wall between the daemons, whole"
+  },
+  {
+   "chamber": "museum",
+   "id": "hanging_charnel",
+   "x": -10.7,
+   "z": 79,
+   "y": -20,
+   "note": "on the north wall between the daemons, whole"
+  },
+  {
+   "chamber": "museum",
+   "id": "hanging_charnel",
+   "x": -4,
+   "z": 92,
+   "y": -20,
+   "note": "on the south wall, whole; the first, at x -4, hides the inmost room's door and never lifts"
+  },
+  {
+   "chamber": "museum",
+   "id": "hanging_charnel",
+   "x": -10.7,
+   "z": 92,
+   "y": -20,
+   "note": "on the south wall, whole; the first, at x -4, hides the inmost room's door and never lifts"
+  },
+  {
+   "chamber": "museum",
+   "id": "hanging_charnel",
+   "x": -23.6,
+   "z": 79,
+   "y": -20,
+   "note": "west of the third pair, charred to half their length"
+  },
+  {
+   "chamber": "museum",
+   "id": "hanging_charnel",
+   "x": -18.4,
+   "z": 92,
+   "y": -20,
+   "note": "west of the third pair, charred to half their length"
+  },
+  {
+   "chamber": "museum",
+   "id": "hanging_charnel",
+   "x": -23.6,
+   "z": 92,
+   "y": -20,
+   "note": "west of the third pair, charred to half their length"
+  },
+  {
+   "chamber": "museum",
+   "id": "hanging_charnel",
+   "x": -25.1,
+   "z": 83.6,
+   "y": -20,
+   "note": "west of the third pair, charred to half their length"
+  },
+  {
+   "chamber": "museum",
+   "id": "hanging_charnel",
+   "x": -25.1,
+   "z": 87.6,
+   "y": -20,
+   "note": "west of the third pair, charred to half their length"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_mummy",
+   "x": 3,
+   "z": 79.3,
+   "y": -20,
+   "note": "between the columns"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_mummy",
+   "x": -5.7,
+   "z": 79.3,
+   "y": -20,
+   "note": "between the columns"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_mummy",
+   "x": -12.9,
+   "z": 79.3,
+   "y": -20,
+   "note": "between the columns"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_mummy",
+   "x": 3,
+   "z": 91.7,
+   "y": -20,
+   "note": "between the columns"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_mummy",
+   "x": -6.2,
+   "z": 91.7,
+   "y": -20,
+   "note": "between the columns"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_mummy",
+   "x": -12.9,
+   "z": 91.7,
+   "y": -20,
+   "note": "between the columns"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_empty",
+   "x": -21.4,
+   "z": 79.4,
+   "y": -20,
+   "note": "the two nearest the breach hold those who step down"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_empty",
+   "x": -21.2,
+   "z": 91.6,
+   "y": -20,
+   "note": "the two nearest the breach hold those who step down"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_empty",
+   "x": -24.7,
+   "z": 81.2,
+   "y": -20,
+   "note": "the two nearest the breach hold those who step down"
+  },
+  {
+   "chamber": "museum",
+   "id": "case_empty",
+   "x": -24.7,
+   "z": 89.9,
+   "y": -20,
+   "note": "the two nearest the breach hold those who step down"
+  },
+  {
+   "chamber": "museum",
+   "id": "cabinet_ebony",
+   "x": 4,
+   "z": 80.6,
+   "y": -20,
+   "note": "against the east wall"
+  },
+  {
+   "chamber": "museum",
+   "id": "cabinet_ebony",
+   "x": 4,
+   "z": 88.2,
+   "y": -20,
+   "note": "against the east wall"
+  },
+  {
+   "chamber": "museum",
+   "id": "cabinet_ebony",
+   "x": 4,
+   "z": 90.6,
+   "y": -20,
+   "note": "against the east wall"
+  },
+  {
+   "chamber": "museum",
+   "id": "instruments_charnel",
+   "x": -2.2,
+   "z": 88.6,
+   "y": -20,
+   "note": "south side"
+  },
+  {
+   "chamber": "museum",
+   "id": "portfolio_stand",
+   "x": 3.8,
+   "z": 83.4,
+   "y": -20,
+   "note": "beside the single door"
+  },
+  {
+   "chamber": "museum",
+   "id": "candelabrum_floor_a",
+   "x": 2.4,
+   "z": 82,
+   "y": -20,
+   "note": "unlit, beside the first pair"
+  },
+  {
+   "chamber": "museum",
+   "id": "candelabrum_floor_a",
+   "x": 2.4,
+   "z": 89,
+   "y": -20,
+   "note": "unlit, beside the first pair"
+  },
+  {
+   "chamber": "museum",
+   "id": "bones_skulls_a",
+   "x": -4.6,
+   "z": 78.9,
+   "y": -20,
+   "note": "in the niches"
+  },
+  {
+   "chamber": "museum",
+   "id": "bones_skulls_a",
+   "x": -1.6,
+   "z": 92.1,
+   "y": -20,
+   "note": "in the niches"
+  },
+  {
+   "chamber": "museum",
+   "id": "bones_skulls_a",
+   "x": -13.9,
+   "z": 78.9,
+   "y": -20,
+   "note": "in the niches"
+  },
+  {
+   "chamber": "museum",
+   "id": "rubble_ashlar_a",
+   "x": -17,
+   "z": 79.4,
+   "y": -20,
+   "note": "in the breach"
+  },
+  {
+   "chamber": "museum",
+   "id": "rubble_ashlar_a",
+   "x": -18.4,
+   "z": 82,
+   "y": -20,
+   "note": "in the breach"
+  },
+  {
+   "chamber": "museum",
+   "id": "rubble_brick_a",
+   "x": -22.8,
+   "z": 85.6,
+   "y": -20,
+   "note": "the west end"
+  },
+  {
+   "chamber": "charnel",
+   "id": "shrine_amulet",
+   "x": -4,
+   "z": 99.9,
+   "y": -20,
+   "note": "the south niche"
+  },
+  {
+   "chamber": "charnel",
+   "id": "lectern_a",
+   "x": -4,
+   "z": 98.4,
+   "y": -20,
+   "note": "the prie-dieu"
+  },
+  {
+   "chamber": "charnel",
+   "id": "tome_a",
+   "x": -4,
+   "z": 98.4,
+   "y": -20,
+   "note": "on it"
+  },
+  {
+   "chamber": "charnel",
+   "id": "candelabrum_floor_a",
+   "x": -6,
+   "z": 99.4,
+   "y": -20,
+   "note": "to both sides"
+  },
+  {
+   "chamber": "charnel",
+   "id": "candelabrum_floor_a",
+   "x": -2,
+   "z": 99.4,
+   "y": -20,
+   "note": "to both sides"
+  },
+  {
+   "chamber": "charnel",
+   "id": "candlestick_brass_a",
+   "x": -4.9,
+   "z": 99.4,
+   "y": -20,
+   "note": "the one that burns"
+  },
+  {
+   "chamber": "charnel",
+   "id": "cabinet_ebony",
+   "x": -7.2,
+   "z": 95.4,
+   "y": -20,
+   "note": "by the door"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "skeleton_lying_a",
+   "x": -24,
+   "z": 70,
+   "y": -20,
+   "note": "in the open loculi"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "skeleton_lying_a",
+   "x": -16,
+   "z": 74,
+   "y": -20,
+   "note": "in the open loculi"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "skeleton_lying_a",
+   "x": -8,
+   "z": 70,
+   "y": -20,
+   "note": "in the open loculi"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "skeleton_lying_a",
+   "x": 2,
+   "z": 74,
+   "y": -20,
+   "note": "in the open loculi"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "bones_limb_a",
+   "x": -27,
+   "z": 72,
+   "y": -20,
+   "note": "in the gutter"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "bones_limb_a",
+   "x": -14,
+   "z": 72.4,
+   "y": -20,
+   "note": "in the gutter"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "coffin_pine_a",
+   "x": 9.4,
+   "z": 70.4,
+   "y": -20,
+   "note": "stacked at the east end"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "coffin_pine_a",
+   "x": 11.6,
+   "z": 70.4,
+   "y": -20,
+   "note": "stacked at the east end"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "coffin_pine_a",
+   "x": 9.4,
+   "z": 73.8,
+   "y": -20,
+   "note": "the same"
+  },
+  {
+   "chamber": "catacomb",
+   "id": "coffin_pine_a",
+   "x": 11.6,
+   "z": 73.8,
+   "y": -20,
+   "note": "the same"
+  },
+  {
+   "chamber": "catafalque",
+   "id": "catafalque_lift",
+   "x": 18.6,
+   "z": 72,
+   "y": -20,
+   "note": "the lift's car"
+  },
+  {
+   "chamber": "catafalque",
+   "id": "lantern_hanging_a",
+   "x": 19.8,
+   "z": 70.6,
+   "y": -20,
+   "note": "lit"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_skulls_a",
+   "x": -28,
+   "z": 54.4,
+   "y": -25,
+   "note": "about the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_skulls_a",
+   "x": -33.6,
+   "z": 54.2,
+   "y": -25,
+   "note": "about the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_skulls_a",
+   "x": -35.6,
+   "z": 58,
+   "y": -25,
+   "note": "about the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_limb_a",
+   "x": -31.0,
+   "z": 54.1,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_limb_a",
+   "x": -28.24,
+   "z": 55.24,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_limb_a",
+   "x": -27.1,
+   "z": 58.0,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_limb_a",
+   "x": -28.24,
+   "z": 60.76,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_limb_a",
+   "x": -31.0,
+   "z": 61.9,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_limb_a",
+   "x": -33.76,
+   "z": 60.76,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_limb_a",
+   "x": -34.9,
+   "z": 58.0,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_limb_a",
+   "x": -33.76,
+   "z": 55.24,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_ribcage_a",
+   "x": -29.53,
+   "z": 53.96,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_ribcage_a",
+   "x": -26.96,
+   "z": 59.47,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_ribcage_a",
+   "x": -32.47,
+   "z": 62.04,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "bones_ribcage_a",
+   "x": -35.04,
+   "z": 56.53,
+   "y": -25,
+   "note": "at the foot of the hill"
+  },
+  {
+   "chamber": "ossuary",
+   "id": "lantern_hanging_a",
+   "x": -29.2,
+   "z": 52.8,
+   "y": -25,
+   "note": "on the kerb at the foot of the ramp, lit"
+  },
+  {
+   "chamber": "delving",
+   "id": "sacks_a",
+   "x": -31.9,
+   "z": 45.4,
+   "y": -25,
+   "note": "by the barrow"
+  },
+  {
+   "chamber": "delving",
+   "id": "sacks_a",
+   "x": -28,
+   "z": 29,
+   "y": -25,
+   "note": "by the barrow"
+  },
+  {
+   "chamber": "delving",
+   "id": "planks_a",
+   "x": -32.4,
+   "z": 32.4,
+   "y": -25,
+   "note": "at the bends"
+  },
+  {
+   "chamber": "delving",
+   "id": "planks_a",
+   "x": -27.2,
+   "z": 22,
+   "y": -25,
+   "note": "at the bends"
+  },
+  {
+   "chamber": "delving",
+   "id": "tools_a",
+   "x": -29.6,
+   "z": 10,
+   "y": -25,
+   "note": "on the wall"
+  },
+  {
+   "chamber": "delving",
+   "id": "lantern_hanging_a",
+   "x": -24,
+   "z": 5.8,
+   "y": -25,
+   "note": "the second lamp, at the end"
+  },
+  {
+   "chamber": "robbers",
+   "id": "table_plank_a",
+   "x": -17,
+   "z": 2,
+   "y": -25,
+   "note": "the trestle: bread, the chalk"
+  },
+  {
+   "chamber": "robbers",
+   "id": "bedroll_a",
+   "x": -19.8,
+   "z": 2.2,
+   "y": -25,
+   "note": "the two cots"
+  },
+  {
+   "chamber": "robbers",
+   "id": "bedroll_a",
+   "x": -14,
+   "z": 1.6,
+   "y": -25,
+   "note": "the two cots"
+  },
+  {
+   "chamber": "robbers",
+   "id": "brazier_a",
+   "x": -18.4,
+   "z": 4.6,
+   "y": -25,
+   "note": "cold"
+  },
+  {
+   "chamber": "robbers",
+   "id": "tools_a",
+   "x": -20.8,
+   "z": 6,
+   "y": -25,
+   "note": "spades by size"
+  },
+  {
+   "chamber": "robbers",
+   "id": "tools_a",
+   "x": -13,
+   "z": 1,
+   "y": -25,
+   "note": "spades by size"
+  },
+  {
+   "chamber": "robbers",
+   "id": "sacks_a",
+   "x": -12.4,
+   "z": 7.6,
+   "y": -25,
+   "note": ""
+  },
+  {
+   "chamber": "robbers",
+   "id": "sacks_a",
+   "x": -20.6,
+   "z": 7.6,
+   "y": -25,
+   "note": ""
+  },
+  {
+   "chamber": "robbers",
+   "id": "rope_coil_a",
+   "x": -12.2,
+   "z": 2.4,
+   "y": -25,
+   "note": ""
+  },
+  {
+   "chamber": "robbers",
+   "id": "rope_coil_a",
+   "x": -19.4,
+   "z": 8,
+   "y": -25,
+   "note": ""
+  },
+  {
+   "chamber": "robbers",
+   "id": "lantern_hanging_a",
+   "x": -21,
+   "z": 3.6,
+   "y": -25,
+   "note": "on the west wall"
+  },
+  {
+   "chamber": "robbers",
+   "id": "planks_a",
+   "x": -17.4,
+   "z": 8.2,
+   "y": -25,
+   "note": ""
+  },
+  {
+   "chamber": "robbers",
+   "id": "cartridge_box_a",
+   "x": -19.8,
+   "z": 2.2,
+   "y": -25,
+   "note": "on a cot"
+  },
+  {
+   "chamber": "grave",
+   "id": "coffin_pine_a",
+   "x": -6.6,
+   "z": 3,
+   "y": -25,
+   "note": "broken up into sheeting"
+  },
+  {
+   "chamber": "grave",
+   "id": "rope_coil_a",
+   "x": -6,
+   "z": 6.2,
+   "y": 0,
+   "note": "the lowering-ropes"
+  },
+  {
+   "chamber": "grave",
+   "id": "rope_coil_a",
+   "x": -6,
+   "z": 2.8,
+   "y": 0,
+   "note": "the lowering-ropes"
+  },
+  {
+   "chamber": "dromos",
+   "id": "hound_winged",
+   "x": -12.72,
+   "z": 13.47,
+   "y": -25,
+   "note": "two and two, turned inward"
+  },
+  {
+   "chamber": "dromos",
+   "id": "hound_winged",
+   "x": -11.51,
+   "z": 18.52,
+   "y": -25,
+   "note": "two and two, turned inward"
+  },
+  {
+   "chamber": "dromos",
+   "id": "hound_winged",
+   "x": -15.83,
+   "z": 14.22,
+   "y": -25,
+   "note": "two and two, turned inward"
+  },
+  {
+   "chamber": "dromos",
+   "id": "hound_winged",
+   "x": -14.62,
+   "z": 19.27,
+   "y": -25,
+   "note": "two and two, turned inward"
+  },
+  {
+   "chamber": "coffin",
+   "id": "coffin_ghoul",
+   "x": -8,
+   "z": 54,
+   "y": -25,
+   "note": "under the broken arch, before the south wall"
+  },
+  {
+   "chamber": "coffin",
+   "id": "lintel_hound",
+   "x": -12,
+   "z": 23.6,
+   "y": -25,
+   "note": "over the door, inside, 4.5 m up"
+  },
+  {
+   "chamber": "coffin",
+   "id": "rubble_ashlar_a",
+   "x": 6.4,
+   "z": 47.6,
+   "y": -25,
+   "note": "under the snapped piers, outward"
+  },
+  {
+   "chamber": "coffin",
+   "id": "rubble_ashlar_a",
+   "x": -22.6,
+   "z": 47,
+   "y": -25,
+   "note": "under the snapped piers, outward"
+  },
+  {
+   "chamber": "coffin",
+   "id": "rubble_ashlar_a",
+   "x": 5.4,
+   "z": 31,
+   "y": -25,
+   "note": "under the snapped piers, outward"
+  }
+ ]
+}

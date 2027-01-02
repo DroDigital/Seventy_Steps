@@ -1,0 +1,515 @@
+[
+ {
+  "id": "rock_slate_shard_a",
+  "count": 6,
+  "where": "star_court: corners of the points; gate: the bend"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 14,
+  "where": "ramp: crest; plaza: before the choked arches; tunnels: head and bend"
+ },
+ {
+  "id": "rope_coil_a",
+  "count": 1,
+  "where": "spire: made fast on the ledge"
+ },
+ {
+  "id": "rock_slate_ledge_a",
+  "count": 8,
+  "where": "abyss: the cliff foot; brink: the path"
+ },
+ {
+  "id": "elder_relief_band_a",
+  "what": "a module of the carved band: the Old Ones in their city",
+  "words": "One straight wall panel of dark grey slate from a band of ancient bas-relief, three times as wide as high, flat plain back, level top and bottom, square ends so that it can be repeated in a row: a row of tall barrel-shaped five-ridged beings with five-pointed star-shaped heads and folded ribbed wings, walking upright on five-pointed feet between conical towers and tubular bridges, cut two fingers deep and strongly undercut, above and below them a plain raised fillet. Edges softened by immense age, grey dust in the hollows, some faces scaled off by frost. Photographic realism, real cut stone, every figure readable as its own piece.",
+  "size": [
+   3.0,
+   0.95,
+   0.22
+  ],
+  "count": 34,
+  "where": "gate (3), arcade (16), murals, deep_stair",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, faces, animals, Egyptian, Mayan, octopus, single tentacles, frame, several panels, colour",
+  "by": "row:elder_reliefs"
+ },
+ {
+  "id": "elder_relief_band_b",
+  "what": "a second module: the first city under the sea and its makers",
+  "words": "One straight wall panel of dark grey slate from a band of ancient bas-relief, three times as wide as high, flat plain back, level top and bottom, square ends so that it can be repeated in a row: a sea floor of cones, cubes and stepped towers capped with thin scalloped discs, over them barrel-bodied star-headed beings swimming with wings spread, and great shapeless heaps of bubbles lifting blocks for them; cut two fingers deep and undercut, a plain fillet above and below. Worn by immense age, dust in the hollows, a crack across one end. Photographic realism, real cut stone, every tower and figure readable as its own piece.",
+  "size": [
+   3.0,
+   0.95,
+   0.22
+  ],
+  "count": 24,
+  "where": "murals (16), deep_stair (4), gallery",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, faces, fish with faces, Egyptian, octopus, frame, several panels, colour",
+  "by": "row:elder_reliefs"
+ },
+ {
+  "id": "elder_relief_war",
+  "what": "the panel of the war with the shoggoths",
+  "words": "One long wall panel of dark slate, about four times as wide as high, flat plain back, level edges: an ancient bas-relief of a battle, cut a hand deep: on one side ranks of barrel-shaped star-headed beings with spread wings, on the other huge formless heaps of bubbles rolling over them, and along the ground between them fallen barrel bodies that end in ragged stumps where the star heads were, all coated in strings and drops of slime carved with horrible exactness. Crisper and deeper toward the middle, frost-scaled at the ends, the lowest strip wiped clean and darker than the rest. Photographic realism, real cut stone, every heap and body readable as its own piece.",
+  "size": [
+   9.0,
+   2.4,
+   0.35
+  ],
+  "count": 1,
+  "where": "frieze: the north wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, soldiers, swords, horses, faces, octopus, Egyptian, frame, several panels, colour, blood",
+  "by": "row:elder_reliefs"
+ },
+ {
+  "id": "elder_relief_heroic",
+  "what": "the heroic procession of the tower, a module of the spiral band",
+  "words": "One tall wall panel of pale grey ancient stone, a little wider than high, flat plain back, square ends so that it can be repeated in a row: three barrel-shaped five-ridged beings each taller than a man, with star-shaped heads raised and broad ribbed wings half open, striding in procession in very high bold relief, almost free of the wall, simple, noble and perfectly proportioned, a plain moulding under their feet and over their heads. Weathered softly by the open air, streaks of rain and rime down the hollows, lichen none. Photographic realism, real cut stone, each figure readable as its own piece from thirty metres.",
+  "size": [
+   4.2,
+   3.0,
+   0.6
+  ],
+  "count": 40,
+  "where": "plaza: the spiral band over the ramp, all round",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, faces, angels, birds, octopus, Egyptian, frame, several panels, colour",
+  "by": "row:elder_reliefs"
+ },
+ {
+  "id": "elder_cartouche_a",
+  "what": "a smooth cartouche with groups of dots",
+  "words": "One smooth upright oval-ended panel of dark slate set in a flat wall block, a little higher than wide, flat plain back: its face sunk an inch below the block, perfectly plain and polished, and in it five separate clusters of small round pits, each cluster a different uneven count, like nothing written by hands. Edges sharp, dust in every pit, one corner chipped. Photographic realism, real cut stone.",
+  "size": [
+   0.8,
+   1.0,
+   0.15
+  ],
+  "count": 22,
+  "where": "arcade, murals, gallery, descent",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, runes, braille rows, Egyptian names, people, frame, several panels, colour",
+  "by": "bench or kit"
+ },
+ {
+  "id": "palimpsest_panel_a",
+  "what": "the re-cut wall",
+  "words": "One straight wall panel of grey limestone, two and a half times as wide as high, flat plain back, square ends for repeating: an old fine bas-relief hacked away and cut again far too deep by a clumsy hand: a sunken trough a hand deep in which crowded coarse blunt shapes imitate star heads, wings and rows of dots without understanding them, repeated wrongly, running into each other, at the edges the thin ghosts of the first good carving still to be seen. Wet dark smears in the deepest cuts. Photographic realism, real cut stone, every coarse shape readable.",
+  "size": [
+   3.0,
+   1.2,
+   0.3
+  ],
+  "count": 14,
+  "where": "palimpsest: both walls, sunk",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, faces, letters, graffiti, spray paint, octopus, frame, several panels, colour",
+  "by": "row:elder_reliefs"
+ },
+ {
+  "id": "elder_pier_five",
+  "what": "a five-ridged pier",
+  "words": "One huge standing pier of dark slate, straight, symmetrical, level top, about five times as high as wide: in plan a five-pointed figure with blunt ridges, swelling a little in the middle like a barrel, built of eight fitted drums without mortar, a ring of shallow dots round each joint, a plain five-sided block at its head and foot. Edges broken by age, one ridge split off near the foot, grey dust on every ledge. Photographic realism, real cut stone, every drum readable as its own piece.",
+  "size": [
+   1.7,
+   7.6,
+   1.7
+  ],
+  "count": 13,
+  "where": "span (8, stacked two high to the slabs), abyss (2 standing, 3 lying)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, Greek column, flutes, capital, people, faces, star on top, several piers",
+  "by": "bench or kit"
+ },
+ {
+  "id": "elder_corbel_a",
+  "what": "a corbel under the great ramp",
+  "words": "One massive stone corbel, a bracket to carry a ramp out of a wall, flat plain back, level top, about as deep as high: three great blocks of dark slate stepping outward one over the other, their ends cut to blunt five-ridged bosses, the undersides hollowed. Immensely old, edges rounded, rime and rain streaks down the front. Photographic realism, real cut stone, every block readable as its own piece.",
+  "size": [
+   1.4,
+   2.4,
+   4.2
+  ],
+  "count": 24,
+  "where": "plaza: under the ramp, every six metres",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gargoyle, face, scroll, leaves, several corbels, column",
+  "by": "bench or kit"
+ },
+ {
+  "id": "petrified_door_a",
+  "what": "a twelve-foot door of wood turned to stone",
+  "words": "One tall round-headed door leaf of immense age, twice and a half as high as wide, standing upright by itself, flat: broad planks of ancient wood turned to dark grey-brown stone, their grain still plain, elaborately carved with flowing arabesques in shallow relief and polished, held by three wide bands of the same wood; a long split from the head to the middle, one lower corner broken away in splinters of stone, frost in the grain. Photographic realism, true petrified wood grain, every plank readable as its own piece.",
+  "size": [
+   2.4,
+   3.7,
+   0.28
+  ],
+  "count": 4,
+  "where": "ramp: the shortcut; frozen_lane: three house doors in the ice",
+  "breaks": false,
+  "moves": "the whole leaf turns on its left edge",
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, iron hinges, handle, keyhole, letters, face, castle door, several doors, frame",
+  "by": "row:elder_things"
+ },
+ {
+  "id": "petrified_shutter_a",
+  "what": "a window shutter of petrified wood",
+  "words": "One round-headed window shutter of ancient wood turned to grey-brown stone, a little higher than wide, flat, lying or standing by itself: five narrow planks with the grain still plain, a shallow carved arabesque across them, a round boss in the middle, edges chipped like slate. Photographic realism, true petrified wood grain, every plank readable.",
+  "size": [
+   1.25,
+   1.6,
+   0.16
+  ],
+  "count": 9,
+  "where": "terraces (3), observatory (2), gate high windows",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glass, iron, handle, letters, face, several shutters, frame",
+  "by": "bench or kit"
+ },
+ {
+  "id": "niche_soapstone_a",
+  "what": "a broken thing of green soapstone",
+  "words": "One bizarre old object carved from dull olive-green soapstone, about as high as wide, broken: a five-sided squat vessel or engine whose sides swell and pinch in like a sea animal, five short curved arms rising from its rim, two of them snapped off and lying at its foot, rows of small pits round its waist. Greasy smooth stone with pale scratches, thick dust on top. Photographic realism, real carved soapstone.",
+  "size": [
+   0.7,
+   0.75,
+   0.6
+  ],
+  "count": 3,
+  "where": "arcade, frieze: niches",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bright green, jade, face, idol, person, octopus, letters, several objects",
+  "by": "bench or kit"
+ },
+ {
+  "id": "soapstone_tiles_fallen",
+  "what": "tiles fallen from a ceiling",
+  "words": "One low heap of thick five-sided ceiling tiles of dull green soapstone fallen on a floor, much wider than high: some whole, more broken, two leaning on each other, the old grey bedding still on their backs, slate chips and dust between. Photographic realism, real cut stone, every tile readable as its own piece.",
+  "size": [
+   1.8,
+   0.35,
+   1.4
+  ],
+  "count": 7,
+  "where": "murals, frieze",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bright green, glossy, bathroom tiles, letters, several heaps",
+  "by": "bench or kit"
+ },
+ {
+  "id": "grave_mound_star",
+  "what": "a five-pointed grave mound",
+  "words": "One low burial mound of dark stone in the form of a blunt five-pointed star, five times as wide as high, rising in three thin steps to a rounded middle, built of fitted slabs, its upper faces covered with sunken groups of small round pits. Frost-heaved, two slabs tilted, rime in the joints, snow crust in the angles. Photographic realism, real cut stone, every slab readable as its own piece.",
+  "size": [
+   2.6,
+   0.6,
+   2.6
+  ],
+  "count": 5,
+  "where": "star_court: one toward each point",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, cross, letters, skull, glowing star, pentagram, people, several mounds",
+  "by": "bench or kit"
+ },
+ {
+  "id": "ice_block_street",
+  "what": "blocks fallen into ice",
+  "words": "One group of three great fallen building blocks of slate half sunk in dirty blue-grey glacier ice, about twice as wide as high: the ice risen round them in a low cracked collar with frozen bubbles and grit, drift snow in the lee. Photographic realism, true glacier ice and real cut stone, every block readable as its own piece.",
+  "size": [
+   2.8,
+   1.3,
+   2.2
+  ],
+  "count": 4,
+  "where": "gate, star_court",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glowing ice, bright blue, crystals, icicle spikes, several groups",
+  "by": "bench or kit"
+ },
+ {
+  "id": "elder_skyline_cone",
+  "what": "a far tower: a truncated cone in terraces",
+  "words": "One ruined colossal tower of dark weathered stone, a truncated cone in seven unequal terraces, about one and a half times as high as wide, each terrace set a little off the one below, narrow black arched windows in rows, stumps of two broken stone bridges standing out of its sides at different heights, its top crumbled to a jagged crown, snow lying on every ledge. Photographic realism, real megalithic masonry, every terrace readable from far off.",
+  "size": [
+   24.0,
+   34.0,
+   24.0
+  ],
+  "count": 9,
+  "where": "the ring of far towers the roof looks at (outside), turned and scaled",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, castle, people, flags, lights in windows, trees, Babylon painting, several towers",
+  "by": "bench or kit"
+ },
+ {
+  "id": "city_model_block_a",
+  "what": "a piece of the city in stone",
+  "words": "One block of a miniature stone city carved in one piece out of a dark slate floor, about three times as wide as high, straight sides so that it can stand against others: crowded truncated cones, cubes on cubes, stepped pyramids, plain cylinders and one five-pointed building, none higher than a man's waist, joined at different heights by thin stone bridges, twisted lanes between them as deep as a hand. Edges worn round, dust in the lanes. Photographic realism, real carved stone, every little tower readable as its own piece.",
+  "size": [
+   3.2,
+   1.1,
+   3.2
+  ],
+  "count": 11,
+  "where": "span: x -58 to -36, z -32 to -8, turned and set close, a groove a hand broad left between two of them northward",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, trees, roads, cars, people, modern city, skyscrapers, colour, glowing windows, several models",
+  "by": "row:elder_things"
+ },
+ {
+  "id": "city_model_tower",
+  "what": "the round tower in small",
+  "words": "One miniature round tower of carved slate, a wide hollow cylinder open at the top, twice as wide as high, its wall thin, and inside it a narrow ramp cut in the stone winding up the wall once round from the floor to the rim; five tiny arches at its foot; outside, a heap of tiny carved ruins leaning on one side. Worn smooth on the rim by many touches. Photographic realism, real carved stone.",
+  "size": [
+   1.6,
+   0.7,
+   1.6
+  ],
+  "count": 1,
+  "where": "span: in the shaft of light, under the well",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, colosseum seats, people, water, chess rook, several towers, colour",
+  "by": "bench or kit"
+ },
+ {
+  "id": "elder_map_panel",
+  "what": "one of the nine maps",
+  "words": "One very large wall panel of dark slate carved as a map in relief, about twice as wide as high, flat plain back: coast lines of unknown continents as raised plateaus with stepped edges, mountain chains as rows of sharp ridges, seas sunk smooth, small five-pointed marks standing for cities, thin raised lines joining them, a plain moulding round all. Immensely old, one corner fallen, dust on every ledge. Photographic realism, real cut stone.",
+  "size": [
+   9.0,
+   4.6,
+   0.35
+  ],
+  "count": 9,
+  "where": "span: three on each of three walls, their foot at -24.6",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, names, compass rose, modern world map, ships, sea monsters, frame of wood, colour, several panels",
+  "by": "bench or kit"
+ },
+ {
+  "id": "sledge_expedition_a",
+  "what": "a loaded expedition sledge",
+  "words": "One wooden Antarctic expedition sledge of 1930, seven times as long as high, long ash runners turned up at the front, lashed with hide, loaded and carefully strapped: grey tarpaulins bulging with square instrument cases and provision tins, two fuel cans, a folded tent, a coil of rope, all under crossed leather straps. Hard used: a runner split and bound with cord, canvas scuffed, frost in the folds. Photographic realism, true wood, canvas and tin, every case and strap readable as its own piece.",
+  "size": [
+   0.9,
+   1.0,
+   3.6
+  ],
+  "count": 3,
+  "where": "plaza: in the angle of the ramp's foot",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, dogs, people, snow ground, letters, flags, Santa, snowmobile, several sledges",
+  "by": "row:elder_things"
+ },
+ {
+  "id": "sledge_bundle_long",
+  "what": "a long bundle under tarpaulin",
+  "words": "One long narrow bundle lying flat, about four times as long as wide and low, wrapped in stiff grey tarpaulin and tied round five times with sledge cord, neatly, too neatly; the canvas frozen hard in its folds, a little drift snow in the hollow along its top, one end higher than the other. Photographic realism, true canvas and cord.",
+  "size": [
+   0.65,
+   0.45,
+   2.0
+  ],
+  "count": 1,
+  "where": "plaza: on the last sledge's tail",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, face, hands, body visible, blood, letters, several bundles, mummy bandages",
+  "by": "bench or kit"
+ },
+ {
+  "id": "fuel_can_expedition",
+  "what": "a petrol can of the expedition",
+  "words": "One dented petrol can of 1930, a flat-sided upright tin box with a loop handle and a screw cap, twice as high as deep, dull red paint worn to grey tin at the edges, rust at the seams, frost in the pressed panel. Photographic realism, true painted tin.",
+  "size": [
+   0.36,
+   0.45,
+   0.18
+  ],
+  "count": 4,
+  "where": "sketches (1, on its side), plaza (3)",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, logo, brand, glossy, plastic, several cans",
+  "by": "bench or kit"
+ },
+ {
+  "id": "camp_litter_a",
+  "what": "the litter of the others' camp",
+  "words": "One low scatter of camp litter lying together, much wider than high: seven food tins of about 1930 opened in wrong ways, one torn down its side, one punched full of small round holes, one peeled in a spiral; a heap of spent matches, an empty square ink bottle, a snapped fountain pen, three smudged picture books lying open face down, snipped scraps of brown fur and tent canvas, crumpled paper. Photographic realism, true tin, paper and cloth, every tin readable as its own piece.",
+  "size": [
+   1.6,
+   0.25,
+   1.2
+  ],
+  "count": 1,
+  "where": "sketches: on the levelled debris",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, letters, labels with text, modern cans, ring pulls, plastic, fire, several scatters",
+  "by": "bench or kit"
+ },
+ {
+  "id": "camp_sketches_stone",
+  "what": "the sketches spread on a block",
+  "words": "One flat grey stone block with four large sheets of smudged paper spread on it, held by a pebble at each corner: hasty ink drawings in a strange, assured hand, a round tower in plan, a ramp, branching lines, clusters of dots, no writing; one sheet crumpled and smoothed again. Photographic realism, true paper and ink on real stone.",
+  "size": [
+   1.1,
+   0.35,
+   0.8
+  ],
+  "count": 1,
+  "where": "sketches",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, handwriting, numbers, people, table, map of a country, several blocks",
+  "by": "bench or kit"
+ },
+ {
+  "id": "fur_heap_expedition",
+  "what": "furs and tent-cloth thrown down",
+  "words": "One soft heap of clothing and cloth dropped on a floor, twice as wide as high: heavy brown fur parkas, one sleeve hanging, a pair of fur mittens, folded and torn lengths of grey canvas tent-cloth with brass eyelets, a leather strap; frost melted out of it, damp and matted. Photographic realism, true fur, leather and canvas, every coat readable as its own piece.",
+  "size": [
+   1.8,
+   0.6,
+   1.4
+  ],
+  "count": 1,
+  "where": "descent: the side gallery",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, animals, body, face, letters, several heaps",
+  "by": "bench or kit"
+ },
+ {
+  "id": "old_one_headless_a",
+  "what": "one of the Old Ones, headless",
+  "words": "One large dead creature lying on its side, about three times as long as thick: a tough dark grey barrel-shaped body with five long bulging ridges, thin branching arms like sea-lily stalks lying limp from the middle of three ridges, two ribbed leathery wings crushed under it, five flat triangular feet like a starfish at one end, and at the other end nothing but a ragged torn stump where a head was. The whole body coated in thick wet black slime hanging in strings between arms and wings. Photographic realism, true leathery hide, anatomical, every ridge and wing readable as its own piece.",
+  "size": [
+   2.6,
+   1.0,
+   1.7
+  ],
+  "count": 5,
+  "where": "palimpsest (4), abyss (1)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, head, face, eyes, human, octopus, squid, red blood, monster teeth, standing, several creatures",
+  "by": "row:elder_things"
+ },
+ {
+  "id": "stalactite_cluster_a",
+  "what": "stalactites hung from a roof",
+  "words": "One cluster of seven stalactites hanging from a flat rough patch of cave roof, flat plain top, the longest three times as long as the patch is wide, the others shorter, ringed and fluted grey-tan limestone, wet, two grown together. Photographic realism, true flowstone, every stalactite readable as its own piece.",
+  "size": [
+   1.8,
+   2.6,
+   1.6
+  ],
+  "count": 9,
+  "where": "warren: the roof, hung",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, icicles, crystals, stalagmites, floor, several clusters, glowing",
+  "by": "bench or kit"
+ },
+ {
+  "id": "penguin_nest_a",
+  "what": "a nest of pebbles",
+  "words": "One shallow ring-shaped penguin nest of dark slate pebbles, five times as wide as high, a hollow in the middle with one large dull greyish egg, streaks of old droppings and a few white feathers. Photographic realism, real stones.",
+  "size": [
+   0.95,
+   0.2,
+   0.95
+  ],
+  "count": 12,
+  "where": "hatchery (3), brink (9)",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bird, chick, twigs, straw, grass, golden egg, several nests",
+  "by": "bench or kit"
+ },
+ {
+  "id": "drowned_tower_a",
+  "what": "a tower of the city in the sea",
+  "words": "One tall ruined cylindrical tower of dark wet stone, about three times as high as wide, windowless, rising plain and straight to a crown of five thin horizontal scalloped discs set one over another like shelf fungus, each a different width, two of them broken; at one side the stump of a tubular bridge; a pale salt line round its foot. Photographic realism, real megalithic masonry, its outline readable black against a light.",
+  "size": [
+   9.0,
+   26.0,
+   9.0
+  ],
+  "count": 8,
+  "where": "brink and abyss: in the sea, 20 to 60 m out, standing at different depths",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lighthouse, windows, lights, people, minaret, water, waves, mushrooms, several towers",
+  "by": "bench or kit"
+ },
+ {
+  "id": "torch_electric_a",
+  "what": "a dead electric torch",
+  "words": "One electric hand torch of about 1930, a ribbed nickel tube six times as long as thick with a flared head and a thick round glass, lying on its side, its nickel dulled and scratched, the glass cracked, a smear of black on the switch. Photographic realism, true worn nickel.",
+  "size": [
+   0.07,
+   0.07,
+   0.26
+  ],
+  "count": 1,
+  "where": "palimpsest: on the floor, its glass toward the bodies",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light, beam, letters, brand, modern LED, plastic, several torches",
+  "by": "bench or kit"
+ }
+]

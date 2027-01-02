@@ -23,7 +23,7 @@ import { isPilot, pilotOf, standingPilots } from './seats';
 
 export function spawnPool(g: Game, owner: Entity, faction: Combatant['faction'], at: XZ, pool: PoolDef, capturedScale?: number, salt?: SaltId, move = g.ecs.c.actor.get(owner)?.move): Entity {
   const e = g.ecs.spawn();
-  const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+  const pos = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
   g.ecs.c.hazard.set(e, { owner, faction, enemyScale: faction === 'enemy' ? capturedScale ?? (g.ecs.c.phantom.has(owner) ? 0 : foeDamage(g, owner)) : undefined, radius: pool.radius, damage: pool.damage, tick: pool.tick, life: pool.life, next: 0, ...(pool.fire && { fire: true }), ...(salt && { salt }), ...(pool.carries && { carries: pool.carries }), ...(move && { move }) });
   g.ecs.c.model.set(e, 'fx:pool');

@@ -56,7 +56,7 @@ export interface ModelPieces {
 const between = ([a, b]: readonly [number, number]): number => a + Math.random() * (b - a);
 const smooth = (t: number): number => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
 
-export function createModelPieces(ground: (x: number, z: number) => number, blood: Blood | undefined): ModelPieces {
+export function createModelPieces(ground: (x: number, z: number, y?: number) => number, blood: Blood | undefined): ModelPieces {
   const pieces: Piece[] = [];
   const letGo = (i: number): void => {
     pieces[i].gore.left?.drop();
@@ -73,22 +73,22 @@ export function createModelPieces(ground: (x: number, z: number) => number, bloo
   /** A stiff piece on its way: it turns over as it falls, and on the ground until it lies there (modelLie.ts). */
   const tumble = (p: Piece, time: number, dt: number): void => {
     const [x, y, z] = [p.row[12] + p.pivot[0], p.row[13] + p.pivot[1], p.row[14] + p.pivot[2]];
-    fall(p, dt, (ax, az) => ground(x + ax, z + az) - y);
+    fall(p, dt, (ax, az) => ground(x + ax, z + az, y) - y);
     const at = { x: x + p.off[0], y: y + p.off[1], z: z + p.off[2] };
     bleed(p, at, p.vel[0], p.vel[2], time);
-    if (p.landed) blood?.pool(at.x, at.z, p.gore.spilt, GORE_FX.poolSize[0] * 0.6, time);
+    if (p.landed) blood?.pool(at.x, at.z, p.gore.spilt, GORE_FX.poolSize[0] * 0.6, time, undefined, at.y);
   };
 
   /** A limp one: it falls, lies, and draws itself back to its body, wherever that is by then, or where it last was (modelLimp.ts). */
   const crawl = (p: Piece, cord: Cord, owner: { x: number; z: number } | undefined, time: number, dt: number): void => {
     const [x, y, z] = [p.row[12], p.row[13], p.row[14]];
     if (owner) cord.home = { x: owner.x - x, z: owner.z - z };
-    stepCord(cord, dt, (ax, az) => ground(x + ax, z + az) - y, p.creep);
+    stepCord(cord, dt, (ax, az) => ground(x + ax, z + az, y) - y, p.creep);
     const at = { x: x + cord.at[0], y: y + cord.at[1], z: z + cord.at[2] };
     bleed(p, at, cord.vel[0], cord.vel[2], time);
     if (p.landed || cord.lay === Infinity) return;
     p.landed = true;
-    blood?.pool(at.x, at.z, p.gore.spilt, GORE_FX.poolSize[0] * 0.6, time);
+    blood?.pool(at.x, at.z, p.gore.spilt, GORE_FX.poolSize[0] * 0.6, time, undefined, at.y);
   };
 
   return {

@@ -1,0 +1,298 @@
+[
+ {
+  "id": "phonograph_stump",
+  "what": "Akeley's phonograph, running by itself before the cave",
+  "words": "One portable cylinder phonograph of about 1910 standing on a sawn tree stump, upright, about as broad as high: an oak case with rounded corners and a hinged lid leaning behind it, a nickel mandrel carrying one dark brown wax cylinder, a crank at the side, a black fluted tin horn as long as an arm held on a wire crane, a coil of cloth-covered wire leading to a small dictaphone box. Rain-swollen veneer lifting, nickel dulled, moss creeping up the stump and over one corner of the case. Photographic realism, real oak, tin and wax, crank, horn and cylinder readable as their own pieces.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, disc record, turntable, brass bell horn, dog, label, numbers, electric plug",
+  "size": [
+   0.8,
+   1.25,
+   0.8
+  ],
+  "count": 1,
+  "where": "well: on the landing before the cave",
+  "breaks": false,
+  "moves": "the cylinder turns, the crank creeps",
+  "weight": 3,
+  "by": "row:instruments"
+ },
+ {
+  "id": "altar_goat",
+  "what": "the altar at the foot of the well",
+  "words": "One low ancient altar of black onyx, eight-sided, standing level, knee to waist high and twice as broad as high: a single polished block banded with thin grey and dark brown layers, its rim worn into a shallow groove by hands, its edges chipped, four stout bronze rings let into its sides, brown roots grown up two of its faces and gripping its edge like fingers of wood, dead leaves in the joints. Dull, damp, dark. Photographic realism, real banded onyx and true bark, every band and root readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, star, runes, blood, candles, glow, tentacles, skull",
+  "size": [
+   2.6,
+   1.0,
+   2.6
+  ],
+  "count": 1,
+  "where": "well: on the altar's step",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:altars"
+ },
+ {
+  "id": "horned_post",
+  "what": "the forked posts of the terrace",
+  "words": "One tall narrow onyx post, square, tapering upward, three times as high as a man's shoulder is broad, parting at its head into two plain curved prongs like a goat's horns that lean outward, one prong broken short; black stone with thin grey bands, polished once, now dull, with brown lichen low down and a rootlet wound round it. Photographic realism, real banded onyx, straight, level foot.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, face, goat head, skull, runes, letters, glow, wood, trident",
+  "size": [
+   0.8,
+   2.6,
+   0.5
+  ],
+  "count": 12,
+  "where": "well: eight about the round terrace; temple: two; pit: two",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:goat_wood"
+ },
+ {
+  "id": "shrine_mother",
+  "what": "the shrine of the All-Mother in the squat temple",
+  "words": "One temple shrine of beaten copper on black stone, front view, flat plain back, standing level, about as broad as high: a low black stone dais of two steps, on it a niche frame of heavy copper plates riveted together, in the niche a seated figure of a broad heavy-bodied woman, twice life breadth, with a smooth blank oval for a face, two short curved horns and many small knobbed breasts in rows like the old Artemis of Ephesus, her hands on her knees, goat's hooves under the hem. Dark brown copper gone green-black in the folds, rubbed bright-brown at knees and hooves. Photographic realism, real hammered copper, every rivet and plate readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, nude, erotic, eyes, tentacles, glow, gold, bright green, letters, extra arms",
+  "size": [
+   2.8,
+   3.2,
+   1.3
+  ],
+  "count": 1,
+  "where": "temple: against its east wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:goat_wood"
+ },
+ {
+  "id": "copper_door",
+  "what": "a leaf of the temple's copper doors",
+  "words": "One tall door leaf of an ancient temple, front view, standing upright, twice as high as broad and narrower at the top than at the foot: thick beaten copper plates nailed over timber in four broad bands, rows of domed nails, a heavy ring handle, the plates embossed with plain rows of branching twigs like horns; copper gone dark brown and black with dull green-grey in the seams, dented from outside, one plate torn at the corner. Photographic realism, real hammered copper, every nail and plate readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, door frame, wall, face, letters, runes, gold, bright green, glow",
+  "size": [
+   1.75,
+   3.8,
+   0.2
+  ],
+  "count": 2,
+  "where": "temple: its two leaves",
+  "breaks": false,
+  "moves": "each leaf, hung at its outer edge",
+  "weight": 2,
+  "by": "row:goat_wood"
+ },
+ {
+  "id": "trunk_forked",
+  "what": "a tree of the Goat's wood",
+  "words": "One very old living beech, about four times as high as its spread trunk is broad, its trunk smooth, grey-black and swollen in long folds like muscles, at two thirds of its height parting into two great bare limbs that curve outward and up like a ram's or goat's horns, each ringed with ridges of bark; low down three stout root legs lift the trunk off the ground, each ending in a cleft knob of root. No leaves; black moss in the folds. Photographic realism, true beech bark, every fold and ring readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, face, eyes, mouth, goat head, leaves, tentacles, evil tree cartoon, glow, several trees",
+  "size": [
+   5.0,
+   9.0,
+   4.0
+  ],
+  "count": 14,
+  "where": "verge: four; about the well's rim: five; porch: three; the court: two at the back",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:trunks"
+ },
+ {
+  "id": "trunk_wall_a",
+  "what": "a piece of the wood's wall",
+  "words": "One piece of a wall of trees grown together, front view, about as broad as high, flat plain back: five old trunks side by side, thick and thin, pressed into one another until their bark has joined in long seams, hollows and swellings between them, thick roots plaited at the foot, stubs of dead boughs; straight at both ends so that pieces can stand in a row. Grey-black bark with deep brown in the seams, wet, black moss. Photographic realism, true bark, every trunk readable as its own.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, leaves, faces, doors, hedge, bamboo, planks, glow, tentacles",
+  "size": [
+   6.0,
+   7.0,
+   1.6
+  ],
+  "count": 24,
+  "where": "verge, brink_walk, porch and the well's rim: the wall; mixed with trunk_wall_b",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "trunk_wall_b",
+  "what": "a second piece of the wood's wall, with a hollow",
+  "words": "One piece of a wall of trees grown together, front view, about as broad as high, flat plain back: three huge leaning trunks crossing one another and grown into one where they touch, leaving one narrow dark hollow at breast height, plaited roots hanging down over the foot like ropes, one split bough. Straight at both ends so that pieces can stand in a row. Grey-black and brown bark, wet, black moss, a few dead ferns. Photographic realism, true bark, every trunk readable as its own.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, leaves, faces, eyes, doors, glow, tentacles, bamboo",
+  "size": [
+   6.0,
+   7.0,
+   1.8
+  ],
+  "count": 16,
+  "where": "verge, brink_walk, porch, well's rim",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "root_arch_low",
+  "what": "a root that has grown across a way",
+  "words": "One great tree root grown as an arch, front view, broader than high: thick as a man's body where it leaves the ground, thinner at the crown, a second root plaited round it, hanging rootlets like coarse hair underneath, clods of black earth and small stones held in its fork. Damp dark brown bark, scraped pale where something large rubs past at shoulder height. Photographic realism, true root bark, every root readable as its own.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, tree trunk, leaves, tentacles, suckers, snake, door, glow",
+  "size": [
+   4.2,
+   3.4,
+   1.2
+  ],
+  "count": 11,
+  "where": "warren: five; brood: two; hollow_tree: its foot; brink_walk: two; the court: its three arches may be made of three of them, larger",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:trunks"
+ },
+ {
+  "id": "pod_cluster",
+  "what": "the brood's pods, hung",
+  "words": "One cluster of five leathery seed pods hanging from a thick crooked root, the whole a little higher than broad: each pod as long as an arm to as long as a child, egg-shaped, ribbed lengthwise like a horse chestnut husk crossed with a goat's stomach, skin dull brown and grey, veined, damp, closed along one dark seam; the smallest wrinkled and dry. Photographic realism, real leathery plant skin and bark, every pod readable as its own.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glow, light, slime dripping, eyes, faces, tentacles, spider eggs, alien movie egg, green",
+  "size": [
+   1.6,
+   2.0,
+   1.3
+  ],
+  "count": 14,
+  "where": "brood: six; hollow_tree: two; the court: six, in place of the pods that shine",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:goat_wood"
+ },
+ {
+  "id": "pod_open",
+  "what": "a pod that has opened",
+  "words": "One large empty seed pod split open, standing upright on a knot of roots, waist high, twice as high as broad: thick leathery brown husk parted along one seam into two curling lips, ribbed outside, inside smooth, pale grey-brown and lined with coarse black hair, dried membrane hanging in shreds, two small cleft hoof prints pressed in the mud at its foot. Photographic realism, real leathery plant skin, every rib readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glow, light, eyes, creature inside, tentacles, slime, green, flower",
+  "size": [
+   0.9,
+   1.3,
+   0.9
+  ],
+  "count": 9,
+  "where": "brood: four; warren: two; the court: three",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:goat_wood"
+ },
+ {
+  "id": "stone_round",
+  "what": "the round stone that closed the cave",
+  "words": "One great rough-hewn round stone like a millstone without a hole, standing on its edge and leaning a little, higher than a man and a quarter as thick as high, grey granite, its rim worn flat where it has been rolled in a groove, its face weathered with pale lichen on one half and clean dark stone on the other where it lay against the rock. Photographic realism, real coarse granite, every pit readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, hole, carving, runes, wheel, spokes, ground, glow, perfect smooth disc",
+  "size": [
+   2.7,
+   2.7,
+   0.65
+  ],
+  "count": 1,
+  "where": "cave_mouth: rolled off",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "goat_offerings",
+  "what": "what the wood has been given",
+  "words": "One heap of offerings on the ground, waist high, twice as broad as high: goat skulls and horns of many ages piled among rusted sheep bells, a child's wooden rocking goat with one horn, bundles of black wool tied with red-brown yarn, three clay bowls gone green-brown, dead fern over all. Brown, grey, black, sober. Photographic realism, real horn, wool, wood and iron, every thing readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, human skull, blood, candles, coins, glow, letters, toy colours",
+  "size": [
+   1.8,
+   1.0,
+   1.4
+  ],
+  "count": 5,
+  "where": "verge: at the foot of the first forked trees; well: by the altar; the court: two",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bones_ribcage_a",
+  "count": 2,
+  "where": "swamp"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 4,
+  "where": "warren, swamp"
+ },
+ {
+  "id": "brazier_stone_a",
+  "count": 2,
+  "where": "well: on the terrace, either side of the altar: the only two fires"
+ },
+ {
+  "id": "column_onyx_a",
+  "count": 4,
+  "where": "pit: standing and broken"
+ },
+ {
+  "id": "stump_hollow_a",
+  "count": 3,
+  "where": "verge, swamp"
+ },
+ {
+  "id": "stump_fungal_a",
+  "count": 4,
+  "where": "swamp, warren"
+ },
+ {
+  "id": "log_rotten_a",
+  "count": 5,
+  "where": "swamp, porch"
+ },
+ {
+  "id": "log_branched_a",
+  "count": 3,
+  "where": "swamp"
+ },
+ {
+  "id": "rock_slate_ledge_a",
+  "count": 5,
+  "where": "the well's wall at the landings"
+ },
+ {
+  "id": "rock_granite_cluster_a",
+  "count": 4,
+  "where": "cave_mouth"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 3,
+  "where": "the broken ends of the steps"
+ },
+ {
+  "id": "bedroll_a",
+  "count": 1,
+  "where": "brood: the hunter's"
+ },
+ {
+  "id": "sacks_a",
+  "count": 1,
+  "where": "warren: the pack"
+ },
+ {
+  "id": "lantern_hand_a",
+  "count": 1,
+  "where": "cave_mouth: burnt out"
+ },
+ {
+  "id": "signpost_a",
+  "count": 1,
+  "where": "before the entrance, on the road"
+ }
+]

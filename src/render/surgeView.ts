@@ -75,7 +75,7 @@ export function createSurgeView(scene: THREE.Scene, g: Game, particles: Particle
         const r = w.r + w.speed * alpha;
         const x = tr.pos.x + l.dx * r;
         const z = tr.pos.z + l.dz * r;
-        const y = g.world.ground(x, z);
+        const y = g.world.ground(x, z, tr.pos.y);
         const rise = Math.min(1, r / 6) * Math.min(1, (w.reach - r) / 8); // it gathers as it leaves the horror and sinks away at the end of its run
         mesh.position.set(x, y - 0.1, z);
         mesh.rotation.y = Math.atan2(l.dx, l.dz);
@@ -84,7 +84,7 @@ export function createSurgeView(scene: THREE.Scene, g: Game, particles: Particle
           const side = rand(-1, 1) * l.half;
           const px = x - l.dz * side;
           const pz = z + l.dx * side;
-          particles.spawn({ x: px, y: g.world.ground(px, pz) + 1.8 * rise + 0.5, z: pz, vx: l.dx * rand(1, 4) + rand(-1, 1), vy: rand(1.5, 4.5), vz: l.dz * rand(1, 4) + rand(-1, 1), life: rand(0.4, 0.8), size: rand(0.35, 0.8), grow: 1.6, color: [0.9, 0.96, 1], colorEnd: [0.5, 0.68, 0.82], shape: 'wisp', alpha: 0.7, gravity: 5, drag: 1.2 });
+          particles.spawn({ x: px, y: g.world.ground(px, pz, y) + 1.8 * rise + 0.5, z: pz, vx: l.dx * rand(1, 4) + rand(-1, 1), vy: rand(1.5, 4.5), vz: l.dz * rand(1, 4) + rand(-1, 1), life: rand(0.4, 0.8), size: rand(0.35, 0.8), grow: 1.6, color: [0.9, 0.96, 1], colorEnd: [0.5, 0.68, 0.82], shape: 'wisp', alpha: 0.7, gravity: 5, drag: 1.2 });
         }
       }
       for (const [e, mesh] of walls) {

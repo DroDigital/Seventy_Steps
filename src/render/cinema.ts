@@ -144,7 +144,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     k = pulled;
     const x = from.x + (pos.x - from.x) * k;
     const z = from.z + (pos.z - from.z) * k;
-    const [y, floor] = [from.y + (pos.y - from.y) * k, g.world.ground(x, z) + CAMERA.clearance + 0.2];
+    const [y, floor] = [from.y + (pos.y - from.y) * k, g.world.ground(x, z, from.y + (pos.y - from.y) * k) + CAMERA.clearance + 0.2];
     return { x, y: (y + floor + Math.hypot(y - floor, 0.3)) / 2, z }; // above the ground, by a soft maximum: no kink where the lens rises off it
   };
 

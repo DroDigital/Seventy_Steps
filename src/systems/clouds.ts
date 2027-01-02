@@ -25,9 +25,9 @@ export function rise(g: Game, id: Entity, d: CloudDef): void {
   const arena = c.fight.get(id)?.arena;
   for (let i = 0; i < d.count; i++) {
     const a = d.blind ? turn + (i / d.count) * Math.PI * 2 : faced + (d.count > 1 ? (i / (d.count - 1) - 0.5) * 1.3 : 0);
-    const at = groundNear(g, { x: tr.pos.x + Math.sin(a) * out, z: tr.pos.z + Math.cos(a) * out }, [0, 0], 0.3, arena);
+    const at = groundNear(g, { x: tr.pos.x + Math.sin(a) * out, y: tr.pos.y, z: tr.pos.z + Math.cos(a) * out }, [0, 0], 0.3, arena);
     const e = g.ecs.spawn();
-    const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+    const pos = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
     c.transform.set(e, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
     c.hazard.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, radius: d.radius, damage: d.damage, tick: d.tick, life: d.life, next: d.tick, cloud: d.kind, drift: d.drift / SIM.hz, total: d.life, ...(d.mind > 0 && { mind: d.mind }), ...(d.blind && { heading: a }), ...(d.look && { look: d.look }), ...(d.carries && { carries: d.carries }), move: c.actor.get(id)?.move ?? undefined });
     if (i === 0) g.events.emit('Clouded', { at: { ...pos }, by: id, kind: d.kind, ...(d.look && { look: d.look }) });
@@ -49,7 +49,7 @@ export function drift(g: Game, e: Entity): void {
     tr.prev = { ...tr.pos };
     tr.pos.x += Math.sin(h.heading) * h.drift;
     tr.pos.z += Math.cos(h.heading) * h.drift;
-    tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
+    tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y);
     return;
   }
   const to = c.transform.get(targetOf(g, owner))?.pos;
@@ -60,5 +60,5 @@ export function drift(g: Game, e: Entity): void {
   tr.prev = { ...tr.pos };
   tr.pos.x += ((to.x - tr.pos.x) / d) * step;
   tr.pos.z += ((to.z - tr.pos.z) / d) * step;
-  tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
+  tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y);
 }

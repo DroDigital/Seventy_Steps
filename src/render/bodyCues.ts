@@ -79,7 +79,7 @@ export function createBodyCues(g: Game, points: BodyPoints, trails: BodyTrails, 
     const span = spanOf(height);
     const stuff = stuffFor(id, cue.of);
     const { look } = stuff;
-    const { y, wet } = surfaceAt(g, p.x, p.z);
+    const { y, wet } = surfaceAt(g, p.x, p.z, p.y);
     const foot = { x: p.x, y, z: p.z };
     switch (cue.do) {
       case 'run':
@@ -90,11 +90,11 @@ export function createBodyCues(g: Game, points: BodyPoints, trails: BodyTrails, 
         break;
       }
       case 'heave':
-        forms.ring(p.x, p.z, cue.from * span, cue.to * span, height, cue.hard, stuff, time);
+        forms.ring(p.x, p.z, cue.from * span, cue.to * span, height, cue.hard, stuff, time, p.y);
         break;
       case 'fall': { // something of it comes down there
         const at = pointOf(id, cue.at);
-        if (at) forms.crown(at.x, at.z, height, cue.hard, stuff, time);
+        if (at) forms.crown(at.x, at.z, height, cue.hard, stuff, time, at.y);
         break;
       }
       case 'stand': { // it stands up round it, and stays a while
@@ -185,7 +185,7 @@ export function createBodyCues(g: Game, points: BodyPoints, trails: BodyTrails, 
     cue.from.forEach(([a, b], i) => {
       const [tip, base] = [pointOf(id, a), pointOf(id, b)];
       if (!tip || !base) return;
-      const floor = falls < 0 ? tip.y - 60 : surfaceAt(g, tip.x, tip.z).y;
+      const floor = falls < 0 ? tip.y - 60 : surfaceAt(g, tip.x, tip.z, tip.y).y;
       const pace = Math.min(1, 0.35 + height / 14);
       for (const end of [base, tip]) { // a curtain that hangs from the length of the limb: its foot falls away from it, and it lets go after
         trails.lay(`${id}:shed${i}:${on.laid}`, { tip: end, base: end, tipGoes: { x: 0, y: -CURTAIN.goes * pace * falls, z: 0 }, baseGoes: { x: 0, y: 0, z: 0 }, tipFalls: falls < 0 ? -1.5 : 9.8 * pace, baseFalls: CURTAIN.lets * pace * falls, life: CURTAIN.life * tone.spec.track.lasts, whole: 0.9, floor }, { ...tone, near: height < 4 }, TRAIL.step * height * 0.6, 0, time);

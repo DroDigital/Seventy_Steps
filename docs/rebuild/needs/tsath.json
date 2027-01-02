@@ -1,0 +1,572 @@
+[
+ {
+  "id": "pylon_knyan",
+  "what": "one sculptured pylon of the city gate",
+  "words": "One tall gate pylon of black-grey basalt, standing level, about four times as high as it is broad, its sides leaning in a little toward a flat top: built of huge close-fitted blocks, its front and two sides wholly covered with bands of deep relief, long coiled serpents biting their tails, squat robed figures in procession, low four-footed beasts with one small horn; relief worn smooth at the height of a hand, sharp above, dry creeper stems dead in the joints, a little tarnished gold leaf left in the deepest cuts, its back plain. Soot-grey, blue-grey, dull gold. Photographic realism, real cut stone, every block and figure readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gate, arch, two pylons, face of a person, tentacles, wings",
+  "size": [
+   3.2,
+   11,
+   2.8
+  ],
+  "count": 4,
+  "where": "blue_gate: two at the road, two at the street",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:tsath_city"
+ },
+ {
+  "id": "tower_front_a",
+  "what": "a carved storey of a tower of Tsath",
+  "words": "One storey of the carved front of an immense ancient tower, a flat upright wall panel of blue-grey stone and dull gold, about three quarters as broad as it is high, its back flat and plain, its sides straight so that several stand side by side: three slender pinnacled buttresses, between them two tall narrow blind windows with stepped heads, every surface cut in shallow curving arabesques that make the eye slip, gold inlay half picked out, a deep cornice at the top, a plain battered foot blackened by hands and passing carts. Cold grey, tarnished gold, blue shadow. Photographic realism, real cut stone, every block and figure readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glass, lit windows, whole building, roof, street, people",
+  "size": [
+   6,
+   9,
+   1.1
+  ],
+  "count": 7,
+  "where": "avenue: both sides, stacked and side by side to 34 m",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:tsath_city"
+ },
+ {
+  "id": "tower_front_b",
+  "what": "another storey, with a door",
+  "words": "One storey of the carved front of an immense ancient tower, a flat upright wall panel of blue-grey stone and dull gold, about three quarters as broad as it is high, flat plain back, straight sides: a tall doorway with a leaning trapezoid frame, blind and walled up with later plain blocks, over it a projecting balcony on five carved brackets with a balustrade of small twisted posts, half of them broken away, over that a frieze of crowded low relief of processions. Rain-streaked, dusty, gold worn from the edges. Cold grey, tarnished gold. Photographic realism, real cut stone, every block and figure readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glass, lit windows, whole building, roof, street, people, faces",
+  "size": [
+   6,
+   9,
+   1.8
+  ],
+  "count": 5,
+  "where": "avenue, market: between the others",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "image_tsathoggua",
+  "what": "an onyx image of the toad-god",
+  "words": "One squat idol of polished black onyx with dull brown veins, sitting low, about as broad as it is high: a furred, pot-bellied creature with the drowsy head of a toad and something of a bat in its ears, heavy lids half down over blank eyes, wide closed mouth, short thick fore-limbs folded on the belly, hind legs drawn under; very old, the fur only suggested by long shallow grooves, everything that stands out worn round and shining by touch, one ear chipped. Black, brown-grey bloom in the hollows. Photographic realism, real polished stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, frog on a lily, cute, crown, jewels, tongue, bright eyes, several idols, tentacles",
+  "size": [
+   1.8,
+   1.7,
+   1.7
+  ],
+  "count": 14,
+  "where": "nkai: in the burrow-mouths; red_yoth: four; scaled .6 to 1.8",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:tsath_things"
+ },
+ {
+  "id": "image_dissolved",
+  "what": "an image half dissolved by the rays",
+  "words": "One squat black onyx idol of a toad-like god, of which only the lower half and one shoulder are left: from the breast upward the stone has been dissolved, not broken, the edge running in soft hollows and thin blades like a cake of soap left in water, a sheen of glass along it; round it a sling of plaited silver cable drawn tight, knotted at one side. Below the edge the old polish and shallow fur-grooves are whole. Black, dull silver. Photographic realism, real polished stone and wire.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, whole idol, head, broken rubble, rope of hemp, bright metal",
+  "size": [
+   1.8,
+   1.3,
+   1.7
+  ],
+  "count": 1,
+  "where": "rise: roped on the hoist",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "pedestal_onyx",
+  "what": "the vacant onyx pedestal",
+  "words": "One low heavy block of black onyx, perfectly plain, square, about twice as broad as it is high, its upper face very slightly dished and worn to a dull shine in the outline of something broad that sat there for an age; grey veins running aslant through the whole stone, edges softened, one lower corner freshly scraped where it has been dragged. No carving, no moulding. Black, smoke grey. Photographic realism, real polished stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, statue, idol, carving, steps, column, altar cloth, candles",
+  "size": [
+   2.8,
+   1.3,
+   2.8
+  ],
+  "count": 1,
+  "where": "temple: slid back from the slot it covered",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cloths_shub",
+  "what": "hangings of the All-Mother",
+  "words": "One long heavy hanging of woven goat's hair, straight, hung from a bronze rod, about three times as high as it is broad: broad stripes of black, rust and undyed fleece, a fringe of knotted wool and small horn beads along its lower edge, dark stains of milk and smoke, one side torn from half way down; the rod with a chain at each end. It hangs by itself in still folds. Black, rust, dirty cream. Photographic realism, real wool, every stripe and knot readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, pattern of letters, pentagram, goat head, bright colours, wall, wind",
+  "size": [
+   1.6,
+   4.4,
+   0.3
+  ],
+  "count": 6,
+  "where": "temple: hung over the bare walls by a later cult",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:hangings"
+ },
+ {
+  "id": "searchlight_atom",
+  "what": "a great searchlight of the expedition",
+  "words": "One great portable searchlight of an unknown old technology, standing on a low sledge of two runners, as high as a man and a half: a deep drum of dull copper and gold alloy with a thick clouded lens a metre across in a ring of twelve clamps, behind it a ribbed housing of dark heavy metal with three sealed globes let into it, a yoke with two hand-wheels, carrying-rings at the corners; dented, one runner bent, black runs of dried slime over the lower half. Tarnished copper, dead gold, soot black. Photographic realism, real worn metal, every clamp readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lit, light beam, electric cable, modern stage light, camera, wheels, tripod",
+  "size": [
+   1.9,
+   2.5,
+   2.3
+  ],
+  "count": 3,
+  "where": "span, troughs, nkai (there alight)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:tsath_things"
+ },
+ {
+  "id": "harness_expedition",
+  "what": "what is left of one of the explorers of K'n-yan",
+  "words": "One empty suit of an ancient explorer lying on its back, no body in it: a close helmet of copper alloy with two round clouded eye-pieces, a breast and back of small overlapping gold-bronze plates, long gloves and boots of supple grey hide, a belt with four little cylinders; collapsed flat as if what was inside had run out of it, the hide eaten into lace along the underside, a black dried film spread from the neck. Dull bronze, slate grey, black. Photographic realism, real metal and hide, every plate readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, body, skeleton, skull, face, diver, knight, sword, standing figure",
+  "size": [
+   0.9,
+   0.4,
+   2.0
+  ],
+  "count": 7,
+  "where": "troughs: where they lay down",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "pigeonholes_ebony",
+  "what": "rows of teak and ebony pigeon-holes",
+  "words": "One tall free-standing rack of pigeon-holes in teak and black ebony, straight, level top, about as broad as it is high and very shallow: eleven rows of small square holes with thin rounded lips, most of them holding the end of a dull metal cylinder with a ring in its cap, some empty, three cylinders pulled half out; carved posts at both ends like bundled reeds, inlay of thin brass lines, lacquer crazed, one shelf sagging. Red-brown, black, tarnished brass. Photographic realism, true wood grain, every hole readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, books, bottles, paper scrolls, wine rack, wall, glass",
+  "size": [
+   3,
+   3.1,
+   0.6
+  ],
+  "count": 9,
+  "where": "suite: standing as screens",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "writing_machine",
+  "what": "a mechanical writing device on a golden tripod",
+  "words": "One curious mechanical writing device standing on a slender ornate tripod of tarnished gold, chest high: a shallow open case of dark metal in which five jointed brush-arms are folded over a drum, a long strip of thin membrane running from the drum down to the floor and lying there in loops, small pots of dried pigment in a rack at one side, a row of ivory levers without marks. Dust in every joint. Dull gold, bronze green, parchment. Photographic realism, real worn metal, every arm and lever readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, typewriter, keyboard, letters on keys, writing on paper, telescope, modern",
+  "size": [
+   0.8,
+   1.4,
+   0.8
+  ],
+  "count": 3,
+  "where": "suite",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "desk_membrane",
+  "what": "a writing desk of the suite",
+  "words": "One low broad writing desk of black lacquered wood inlaid with mother-of-pearl dulled by age, made for someone who sits on the floor, about three times as broad as it is high: four short curved legs, a raised rim, on it one thick stack of blank yellowish membrane sheets curling at the corners, a rack of seven graded brushes, three small lidded pots, one tipped over with dried dark green pigment run down the edge. Black, dull pearl, parchment, sombre green. Photographic realism, real lacquer and wood.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, chair, book, writing, letters, lamp, bright green",
+  "size": [
+   1.5,
+   0.65,
+   0.8
+  ],
+  "count": 4,
+  "where": "suite",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tabouret_lacquer",
+  "what": "a lacquered and inlaid tabouret",
+  "words": "One small eight-sided stool-table of lacquered wood, about as high as it is broad: eight narrow arched legs, a top inlaid with a dizzying pattern of thin curved lines in brass and bone, deep red-brown lacquer crazed and lifting in flakes, one leg mended with silver wire, a ring where a cup has stood. Oxblood, bone, tarnished brass. Photographic realism, real lacquer and inlay.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, stars, cushion, bright red, cup",
+  "size": [
+   0.5,
+   0.48,
+   0.5
+  ],
+  "count": 8,
+  "where": "suite, market",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "cushions_velvet",
+  "what": "a reclining-corner of cushions",
+  "words": "One deep reclining place made of heaped cushions and folded quilts, low, about three times as broad as it is high: seven large flat velvet and silk cushions, tasselled, over a thick folded pad, their nap crushed, silk split along the folds and showing grey wool, dust lying on all that is level, the print of a sitter in the middle one. Tarnished blue, dead gold, mouse grey. Photographic realism, real cloth, every cushion readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, sofa, bed frame, person, bright colours, wall",
+  "size": [
+   2.4,
+   0.7,
+   1.7
+  ],
+  "count": 6,
+  "where": "suite, terrace, market",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "energy_globe",
+  "what": "a dead energy-globe",
+  "words": "One lamp of an unknown kind, made to hang: a sphere of thick milky glass the size of a man's head and shoulders in a cage of six thin curved ribs of tarnished gold, over it a short stem with three collars and a ring to hang by; the glass clouded, dead, one long crack across it, a dry insect husk inside. Grey-white, dull gold. Photographic realism, real old glass and metal.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lit, light bulb, filament, chain, lantern with candle",
+  "size": [
+   0.8,
+   1.2,
+   0.8
+  ],
+  "count": 14,
+  "where": "suite (four of them alight), terrace, tribunal",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "seat_gnag",
+  "what": "a judge's seat of the gold-and-copper palace",
+  "words": "One high seat of judgment of beaten gold and copper plates over stone, standing level, about twice as high as it is broad: a deep plain seat raised on two steps, a back that rises straight and narrows to three slender pinnacles, arm-rests that end in blunt serpent heads without detail, every plate chased in crowded vertiginous curves; the copper gone brown and dull green in the hollows, gold worn through on the arms, one pinnacle bent. Brown copper, old gold. Photographic realism, real beaten metal, every plate readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, crown, jewels, red cushion, skull, letters, wings",
+  "size": [
+   1.5,
+   3.4,
+   1.5
+  ],
+  "count": 3,
+  "where": "tribunal: on the judges floor",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:tsath_things"
+ },
+ {
+  "id": "basin_bath_gold",
+  "what": "a bath of the public baths",
+  "words": "One round sunken-looking bath basin standing by itself, wide and shallow, about four times as broad as it is high: thick walls of grey-veined stone lined with beaten gold, a rolled rim worn flat where arms have lain, two steps cut in one side, and over the opposite side a short upright spout-head like an open fish's mouth, blackened by fire; a hard white scale in rings inside it. Empty. Stone grey, dull gold, soot. Photographic realism, real stone and metal.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, water, person, modern tub, taps, flames, whole room",
+  "size": [
+   3,
+   1.5,
+   3
+  ],
+  "count": 5,
+  "where": "baths: the trap's mouths are theirs",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "fountain_tsath",
+  "what": "the fountain of the plaza",
+  "words": "One tall dry fountain of blue-grey stone and gold, standing level, half as high again as it is broad: a wide low basin with a lobed rim, in it a slender shaft of stone wound with three carved serpents whose heads hang down outward and once spouted, over them a small second bowl, over that a cluster of thin pinnacles, two broken; lime crust in long tears under each mouth, dust and dead leaves in the basin. Cold grey, tarnished gold, lime white. Photographic realism, real carved stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, water, person, angel, fish, statue of a man, several fountains",
+  "size": [
+   3.8,
+   5.4,
+   3.8
+  ],
+  "count": 1,
+  "where": "market",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:tsath_city"
+ },
+ {
+  "id": "slab_auction",
+  "what": "the slab of the auctions",
+  "words": "One long waist-high slab of black stone on two solid blocks, its top hollowed by long use and cut with a shallow drain round the edge, five broad straps of grey hide with bronze buckles lying open across it, the edges of the straps bitten; a bronze ring at each corner. Scrubbed clean, which is worse. Black, slate, dull bronze. Photographic realism, real worn stone and hide.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, body, blood, person, knives, altar cloth, candles, skull",
+  "size": [
+   2.6,
+   1,
+   1.1
+  ],
+  "count": 1,
+  "where": "market",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "stall_silk_knyan",
+  "what": "a market stall",
+  "words": "One small market stall, a low platform of black lacquered wood under a canopy of thin faded silk on four slender gilt posts, about as high as it is broad: on the platform shallow trays, most empty, one with dull beads, one with rolled membranes, one with small shut boxes; the silk split and hanging in two places, one post leaning. Mouse grey, dead blue, tarnished gilt. Photographic realism, real cloth and wood, every post and tray readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, food, fruit, bright cloth, letters, wheels",
+  "size": [
+   2.4,
+   2.6,
+   1.8
+  ],
+  "count": 5,
+  "where": "market",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "ymbhi_niche",
+  "what": "a standing-place for the dead slaves",
+  "words": "One upright open cabinet of dark metal and stone made to hold a standing body when it is not wanted, flat back, twice as high as a door is broad: a shallow hollow in the shape of shoulders and hips, worn bright, two padded clamps at the breast and two at the thighs, a folded hood of dull copper over where the head would be, a small drain at the foot; no body in it. Slate, copper brown, bright wear. Photographic realism, real worn metal.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, person, mummy, skeleton, coffin lid, wires, screens, spikes",
+  "size": [
+   1,
+   2.4,
+   0.7
+  ],
+  "count": 5,
+  "where": "guardhouse",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "transport_car",
+  "what": "a mechanical transport of the under-city",
+  "words": "One dead mechanical carriage of an unknown old city, lying on its keel, about three times as long as it is high: a long closed body shaped like a seed, of riveted gold-bronze and copper plates, no wheels but two rows of dull rollers in a groove underneath, four narrow unglazed slots along each side, a round door let down as a ramp near the front, inside it only bench-ledges; dents along one flank, verdigris in the seams, dust to the slots. Old bronze, copper brown. Photographic realism, real riveted metal, every plate readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, train, wheels, windows of glass, headlights, driver, rails, letters",
+  "size": [
+   2.6,
+   2.3,
+   7
+  ],
+  "count": 2,
+  "where": "transport",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:tsath_things"
+ },
+ {
+  "id": "stall_gyaa",
+  "what": "a stall for a gyaa-yoth",
+  "words": "One beast's stall seen from its open front: two low side walls of black stone, thick, worn hollow on their inner faces at the height of a man's hip, a back wall with a bronze collar on a short chain in the middle, a floor-trough across the front with a rounded lip; the collar is wide, padded with hide, and has a notch at its top for a horn. Scratches in fours, five to a hand. Black, bronze, dirty straw colour. Photographic realism, real worn stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, animal, horse, straw bale, roof, wooden boards, gate, skull",
+  "size": [
+   3,
+   1.7,
+   2.6
+  ],
+  "count": 7,
+  "where": "stables",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "altar_yoth_low",
+  "what": "the altar of a four-footed people",
+  "words": "One vast low slab altar of dull red-brown stone, about six times as broad as it is high, its whole edge rounded, its top worn into two long shallow grooves side by side where heavy forelimbs were laid for ages, at each end a smooth hollow for a chin; round the foot one band of low relief, long-bodied reptiles walking nose to tail. No blood, no bowl. Rust brown, soot. Photographic realism, real ancient stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, steps for people, statue, candles, skull, writing, dragon, wings",
+  "size": [
+   5,
+   0.9,
+   2.6
+  ],
+  "count": 1,
+  "where": "red_yoth: on the second platform",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "relief_quadruped",
+  "what": "a relief from the ruins of Yoth",
+  "words": "One long low wall panel of red-brown sandstone, about three times as broad as it is high, flat plain back, straight sides: deep relief of heavy long-bodied reptilian beasts that go on four feet, with high domed brows, walking through low broad doorways, two of them bending over a coffer from which a smaller, half-formed limbed shape is being lifted; worn, corners gone, one crack through it. Rust, dried-blood brown, grey dust. Photographic realism, real carved stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, dinosaur toy, dragon, wings, human figures, writing, letters, bright red",
+  "size": [
+   3.6,
+   1.2,
+   0.35
+  ],
+  "count": 20,
+  "where": "red_yoth, serpent_vault",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:reliefs"
+ },
+ {
+  "id": "case_plates_yoth",
+  "what": "a coffer of Yothic manuscripts",
+  "words": "One long low coffer of red-brown stone without a lid, three times as broad as it is high, standing level: in it, upright like slates in a school box, some thirty thin rectangular plates of dull horn and grey metal with rounded corners, their faces scored with rows of short curved claw-strokes that are no alphabet, several plates missing, two lying across the rest. Rust, horn yellow, lead grey. Photographic realism, real stone and horn, every plate readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, books, paper, letters, numbers, lid, treasure, gold",
+  "size": [
+   1.9,
+   0.7,
+   0.8
+  ],
+  "count": 11,
+  "where": "serpent_vault",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "hoist_idol",
+  "what": "the platform of the idols' hoist",
+  "words": "One round lifting platform of thick bronze plates on six radial beams, about five times as broad as it is high, a low kerb round it with two gaps, four stout ring-posts on the kerb and from each a length of plaited silver cable as thick as an arm drawn up toward the middle, where they meet in one great shackle three metres above; deep gouges across the plates where heavy stone was dragged on and off. Brown bronze, dull silver. Photographic realism, real worn metal, every beam and cable readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, cage, roof, person, statue, hemp rope, modern elevator, buttons",
+  "size": [
+   5.2,
+   3.4,
+   5.2
+  ],
+  "count": 1,
+  "where": "rise: the lift itself",
+  "breaks": false,
+  "moves": "the whole platform rides up and down 46 m",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "seal_basalt",
+  "what": "the melted seal of the black gate",
+  "words": "One great plug of fused black basalt filling a rough doorway, a wall as thick as a man is long, half as high again as it is broad, its face run and folded like cooled glass, in it the ghosts of the blocks it was melted from; and through its lower middle one hole high enough for a man, not broken but eaten, its edges smooth and rounded and drawn out toward the viewer in thin black lips and drips. Black, glassy grey. Photographic realism, real vitrified stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, door, hinges, writing, sigil, glowing lava, rubble, chains, face",
+  "size": [
+   4,
+   4.6,
+   1.7
+  ],
+  "count": 1,
+  "where": "temple_stair: at the foot, between it and the span",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:tsath_city"
+ },
+ {
+  "id": "trough_lip",
+  "what": "the mouth of a stone channel",
+  "words": "One spout-mouth of a stone channel where it comes out of a cave wall, flat behind: a smooth round-bottomed trough of black rock a metre and a half broad projecting two metres, its lip worn thin and turned down like a pouring jug, over it a low rounded burrow-opening polished by the passage of something soft, long black glossy runs dried under the lip. No tool-mark anywhere. Black, wet grey. Photographic realism, real water-worn stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gargoyle, face, water, pipe, bricks, tentacles, statue",
+  "size": [
+   2.6,
+   2.4,
+   2.4
+  ],
+  "count": 8,
+  "where": "nkai, troughs, span",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "tree_knyan_evergreen",
+  "what": "a tree of the groves",
+  "words": "One very old alien-looking evergreen tree standing by itself, about twice as high as it is broad: a thick trunk twisted like wrung cloth, bark in long grey plates, five heavy horizontal boughs that turn up at their ends and carry flat dense pads of dark needles, one bough dead and bare, roots gripping outward. Slate bark, blue-black needles. Photographic realism, real bark and needles.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, flowers, fruit, pine tree of Christmas, palm, bright leaves, snow, ground",
+  "size": [
+   6.5,
+   9,
+   6.5
+  ],
+  "count": 9,
+  "where": "cloister",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "brazier_stone_a",
+  "count": 7,
+  "where": "avenue: before the shut door; cloister; market"
+ },
+ {
+  "id": "column_serpent_a",
+  "count": 14,
+  "where": "serpent_vault: two rows of five; suite: four"
+ },
+ {
+  "id": "fountain_stone_a",
+  "count": 1,
+  "where": "tribunal: the judges' basin"
+ },
+ {
+  "id": "vase_clay_b",
+  "count": 12,
+  "where": "market: about the stalls"
+ },
+ {
+  "id": "bones_ribcage_a",
+  "count": 3,
+  "where": "yoth, stables"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 4,
+  "where": "dark_way, stables"
+ },
+ {
+  "id": "rock_cavern_a",
+  "count": 14,
+  "where": "red_yoth, dark_way, span"
+ },
+ {
+  "id": "stalagmite_cluster_a",
+  "count": 9,
+  "where": "dark_way, span"
+ },
+ {
+  "id": "rubble_ashlar_a",
+  "count": 8,
+  "where": "temple_stair: under the rents; red_yoth"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 6,
+  "where": "where the finds are"
+ },
+ {
+  "id": "cartridge_box_a",
+  "count": 2,
+  "where": "guardhouse, suite"
+ },
+ {
+  "id": "tome_a",
+  "count": 1,
+  "where": "serpent_vault: beside the cylinder"
+ }
+]

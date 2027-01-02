@@ -1,0 +1,423 @@
+[
+ {
+  "id": "door_attic_locked",
+  "what": "the locked door of the attic stair",
+  "words": "One very strong old oak door in its frame, New England, about 1700, standing upright, about twice as high as it is wide: two layers of thick planks nailed crosswise with rows of big hand-forged rose-headed nails, four broad iron straps right across, a box lock as large as a great book, a heavy bar in two iron brackets, wooden wedges driven all round between door and frame. The front is grey and dusty but whole; the back is scored from top to bottom with hundreds of deep parallel gouges, splintered, hollowed so far in the middle that it is thin there. Rust runs down from every nail. Photographic realism, true oak grain and forged iron, every plank, strap and nail readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doors, castle, handle of brass, painted, symbols, claws, blood",
+  "size": [
+   1.3,
+   2.3,
+   0.3
+  ],
+  "count": 1,
+  "where": "bedroom / attic_stair: the locked door, seen from both sides (the shortcut)",
+  "breaks": true,
+  "moves": "the leaf breaks inward from the attic side",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "trough_oak_gnawed",
+  "what": "the trough bound with iron, gnawed along one side, and its chain",
+  "words": "One long feeding trough hewn from a single oak log, New England, about 1700, about five times as long as it is high, bound with three iron hoops; its whole front lip is gnawed away in deep scallops by large teeth down to a third of its height, the inside black and greasy, one end split and held by a cramp; from a ring on it a short thick chain lies over the edge, ending in an opened iron collar far too large for a dog. Photographic realism, true hewn oak and rusted iron, every hoop, link and toothmark readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several troughs, pig, water, new wood, bones, meat",
+  "size": [
+   1.9,
+   0.5,
+   0.55
+  ],
+  "count": 1,
+  "where": "kitchen: on the floor beside the table (and its chain's ring at the hearth)",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bed_posts_gallows",
+  "what": "the old man's bed",
+  "words": "One plain high-post bed of a rich but joyless New England house, about 1700, about as high as it is long: four square dark oak posts without carving, bare rails across the top like a gibbet, a boarded head, a rope-strung frame with a thin sagging straw mattress split at the side and one grey wool blanket thrown back. Everything is under thick dust, the hangings long rotted to a few threads on the rails, wormholes in the feet. Photographic realism, true dark oak and straw, every post, rope and board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several beds, curtains, pillows with lace, carved four-poster, mahogany, skeleton",
+  "size": [
+   1.5,
+   2.1,
+   2.0
+  ],
+  "count": 1,
+  "where": "bedroom: turned to face the locked door",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "row:deserted_rooms"
+ },
+ {
+  "id": "chair_great_turned",
+  "what": "his chair, the only one in the house",
+  "words": "One great armchair of turned spindles, Massachusetts, about 1660, about twice as high as it is wide: four thick round posts with ball finials, two rows of turned spindles in the high back, a row under each arm, a worn rush seat broken through at one side, the arms polished black where two hands gripped them. Ash and maple gone nearly black, one finial missing, cobweb between the spindles. Photographic realism, true turned wood and rush, every spindle readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several chairs, throne, cushion, rocking chair, carved lion",
+  "size": [
+   0.62,
+   1.15,
+   0.55
+  ],
+  "count": 1,
+  "where": "front_room: at the table laid for one",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "row:deserted_rooms"
+ },
+ {
+  "id": "cupboard_press_oak",
+  "what": "press cupboard, empty",
+  "words": "One oak press cupboard of Massachusetts, about 1680, about as wide as it is high: a lower part with two panelled doors, an upper part set back with a slanting side at each end, two heavy bulbous turned pillars under the overhanging top, applied black half-spindles and bosses, both upper doors hanging open on bare dusty shelves. The oak is grey-brown, one pillar split, the top white with plaster dust. Flat at the back. Photographic realism, true old oak, every panel, boss and pillar readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cupboards, plates, china, glass doors, painted flowers, varnish",
+  "size": [
+   1.25,
+   1.45,
+   0.55
+  ],
+  "count": 1,
+  "where": "front_room: by the hearth",
+  "breaks": true,
+  "moves": "the doors, hinged at the outer sides",
+  "weight": 2,
+  "by": "row:deserted_rooms"
+ },
+ {
+  "id": "loom_barn_web",
+  "what": "the great loom with a grey web half woven",
+  "words": "One heavy barn-frame loom of New England, about 1700, about as high as it is long: four square hewn oak posts joined by thick beams into an open box, a breast beam, a hanging beater, two rows of string heddles, a bench plank; on it a half-woven web of coarse grey wool, moth-eaten, torn down one side and hanging, broken warp threads trailing like hair, dust and spider web over the whole. Photographic realism, true hewn oak and rotten wool, every beam, thread bundle and heddle readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several looms, modern loom, coloured cloth, pattern, person",
+  "size": [
+   1.6,
+   1.9,
+   1.8
+  ],
+  "count": 1,
+  "where": "back_room: against the house wall",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "row:deserted_rooms"
+ },
+ {
+  "id": "wheel_spinning_great",
+  "what": "great wool wheel",
+  "words": "One great spinning wheel for wool, New England, eighteenth century, about as high as it is long: a wheel as tall as a man's chest with a thin broad rim and ten turned spokes, on a slanting three-legged plank bench, a post at the other end with the spindle, a rag of grey wool still on it. The wood is dry and grey, one spoke gone, the rim warped, thick cobwebs from spoke to spoke. Photographic realism, true dry maple and oak, every spoke and leg readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several wheels, saxony wheel with pedal, wagon wheel, thread colours, person",
+  "size": [
+   1.7,
+   1.5,
+   0.6
+  ],
+  "count": 4,
+  "where": "upstairs (1); `shunned_cellar`: attic (3)",
+  "breaks": true,
+  "moves": "the wheel turns about its axle",
+  "weight": 2,
+  "by": "row:deserted_rooms"
+ },
+ {
+  "id": "gowns_hung_lace",
+  "what": "a woman's gowns hung from a rail, gone to lace",
+  "words": "One wooden rail on two pegs from which four women's gowns of about 1690 hang close together, about as high as it is wide: heavy dark wool and faded grey silk with long narrow sleeves, a stiff boned bodice, all rotted through in holes like lace, hems in threads, dust in the folds, one slipped half off its peg. Flat at the back. Colours: brown, grey, dull black. Photographic realism, true rotten cloth, every sleeve and fold readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several rails, mannequin, person, wedding dress, bright colours, metal hangers",
+  "size": [
+   1.6,
+   1.6,
+   0.45
+  ],
+  "count": 1,
+  "where": "upstairs: before the alcove where the wraith stands",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "row:clothes"
+ },
+ {
+  "id": "lantern_tin_pierced",
+  "what": "the boy's lantern of 1793",
+  "words": "One pierced tin lantern of New England, about 1790, about twice as high as it is wide: a cylinder of thin sheet tin punched all over in rows of small slits and stars, a conical top with a ring handle, a small hinged door hanging open on an empty candle socket. The tin is grey, rusted brown at the seams, dented on one side as from a fall. Photographic realism, true punched tin, every row of holes and the hinge readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several lanterns, glass, flame, candle burning, brass",
+  "size": [
+   0.18,
+   0.38,
+   0.18
+  ],
+  "count": 1,
+  "where": "upstairs: on the window sill, beside a shoe",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "casement_lattice_empty",
+  "what": "the lattice window without a trace of glass",
+  "words": "One old casement window in its oak frame, New England, before 1700, about one and a third times as high as it is wide: two narrow leaves, each a net of thin lead strips in small diamond openings with no glass in any of them, some leads sagging and broken so that the net hangs, small iron saddle bars across, a wrought hook and pintle hinges; one leaf shut, one standing open. The oak is silver grey, split along the sill, lead white with age. Photographic realism, true weathered oak and lead, every diamond opening and hinge readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several windows, glass, panes, sash window, curtains, coloured glass, church window",
+  "size": [
+   1.6,
+   2.0,
+   0.25
+  ],
+  "count": 1,
+  "where": "attic: the +z gable; seen from the burying ground too",
+  "breaks": false,
+  "moves": "each leaf swings on its outer side",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coffin_1710_trestles",
+  "what": "his coffin on two trestles, the lid thrust off",
+  "words": "One six-sided coffin of dark elm boards, New England, about 1710, lying on two low wooden trestles, about four times as long as it is high; its lid is thrust off sideways and leans down to the floor, two boards of the side burst outward, rusted round-headed nails in a double row along the edge, iron ring handles, inside only a brown stain and rags. The wood is wet, black at the bottom, white mould along the joints. Photographic realism, true rotten elm and iron, every board, nail and ring readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coffins, skeleton, body, velvet, cross, vampire, plaque, new wood",
+  "size": [
+   2.2,
+   1.0,
+   1.1
+  ],
+  "count": 1,
+  "where": "crypt: the middle",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bones_sack_crypt",
+  "what": "Carter's sack, burst, and long bones of one creature",
+  "words": "One old burlap sack lying on its side, burst, about twice as wide as it is high, from which long heavy old bones have slid in a fan: leg bones too long and bent, a curved row of ribs still joined, a spine piece, two split hoof-like ends, and turned away with its back to the viewer a rounded brown cranium with two short blunt horns. The burlap is rotten and grey, the bones brown, cracked, dusty. Photographic realism, true burlap and dry bone, every bone readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several sacks, face, teeth, eye sockets, flesh, blood, demon, cow",
+  "size": [
+   1.3,
+   0.5,
+   1.0
+  ],
+  "count": 1,
+  "where": "crypt: beside the coffin; its brothers in the attic's eaves",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "roots_rift_bricks",
+  "what": "the roots that have riven the vault",
+  "words": "One great tangle of willow roots breaking down through old brickwork, about as wide as it is high, flat at the back and open below: a dozen roots as thick as a leg and many as thin as fingers, twisting downward and outward, grey-brown and wet, gripping broken lumps of small dark red-brown bricks with lime mortar still on them, earth and hair-like rootlets hanging between. Photographic realism, true root bark and old brick, every root and brick lump readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several trees, leaves, tree trunk, snakes, hands, face, stone arch",
+  "size": [
+   4.8,
+   3.2,
+   1.8
+  ],
+  "count": 2,
+  "where": "crypt: the +x end, both sides of the rift",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:trunks"
+ },
+ {
+  "id": "willow_trunk_engulfing",
+  "what": "the giant willow's trunk, that has nearly engulfed a slab",
+  "words": "One gigantic ancient willow trunk with its root crown and the stumps of its great limbs, no leaves, about as high as it is wide: an enormously thick hollow bole of deeply furrowed grey bark, split at one side by a black opening as tall as a man, burls and folds of wood hanging over one another, and in its front an old thick slate slab grown into the wood, only a slanting corner and one edge of plain stone still showing between two swollen lips of bark. Roots as thick as a body run out along the ground; four massive limbs go up and are cut off by the picture. Photographic realism, true willow bark, every furrow, burl and root readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several trees, leaves, face in the bark, eyes, door, treehouse, grass, inscription",
+  "size": [
+   7.5,
+   8.5,
+   7.5
+  ],
+  "count": 1,
+  "where": "burying_ground: (64, 2); limbs and hangings above it are flora's",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:trunks"
+ },
+ {
+  "id": "slab_slate_blank",
+  "what": "the blank slate slab",
+  "words": "One plain blank gravestone of dark grey slate, New England, about 1700, standing upright, about twice as high as it is wide and as thick as a hand: a low rounded shoulder at each side of a rounded top in the old manner, its face perfectly smooth and empty, no border, no carving; sharp-edged and clean as if set yesterday, only the foot dark with damp, a few flakes split from one side edge. Photographic realism, true cleft slate, its layers and edges readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, inscription, winged head, urn, cross, moss, broken, engraving",
+  "size": [
+   0.75,
+   1.35,
+   0.1
+  ],
+  "count": 1,
+  "where": "burying_ground: (47, −16), seen from the rift",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "grave_sapling_slab",
+  "what": "a sapling sprouted beside an illegible slab",
+  "words": "One old slate gravestone leaning far back, its face scaled off so that nothing can be read, pushed aside by a young tree that has grown up close beside it, together about three times as high as wide: the sapling is thin, crooked, leafless, its roots gripping the stone's foot and lifting it, bark smooth and grey, small hummock of earth round both. Photographic realism, true flaked slate and bark, every flake, root and twig readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, leaves, blossom, inscription, cross, grass plane",
+  "size": [
+   1.0,
+   3.0,
+   0.9
+  ],
+  "count": 1,
+  "where": "burying_ground: (36, −27)",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "stool_child_chained",
+  "what": "a child's stool chained to a post",
+  "words": "One very small heavy oak stool of about 1660 to 1700, wider than it is high, three thick legs, the seat worn into a hollow and gnawed at the edge, an iron ring bolted through it with a short length of thick rusted chain lying in a coil beside it, the last link sawn. The oak is black and greasy, the iron scaled. Photographic realism, true oak and rusted iron, every link and leg readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stools, cushion, new wood, person, skeleton",
+  "size": [
+   0.45,
+   0.3,
+   0.4
+  ],
+  "count": 1,
+  "where": "attic: under the +x eaves",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "nest_straw_beast",
+  "what": "the ring of trodden straw in the near attic",
+  "words": "One huge flattened bed of old straw, a round ring about eight times as wide as it is high, trodden down in the middle and heaped at the rim as by one large heavy beast turning about: grey-brown rotten straw, corn husks, torn strips of blanket, tufts of coarse hair, a few small animal bones and a broken wooden bowl pressed into it. Photographic realism, true rotten straw, every bundle and strip readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several nests, eggs, bird, animal, fresh yellow hay, campfire",
+  "size": [
+   4.2,
+   0.5,
+   4.0
+  ],
+  "count": 1,
+  "where": "landing: the middle of the floor",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 2,
+  "where": "kitchen, front_room"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 6,
+  "where": "cellar: salt; kitchen"
+ },
+ {
+  "id": "chest_iron_a",
+  "count": 1,
+  "where": "attic"
+ },
+ {
+  "id": "cradle_a",
+  "count": 1,
+  "where": "back_room: never used"
+ },
+ {
+  "id": "candlestick_brass_a",
+  "count": 1,
+  "where": "bedroom: before the door"
+ },
+ {
+  "id": "candles_a",
+  "count": 2,
+  "where": "cellar: the niche"
+ },
+ {
+  "id": "tools_a",
+  "count": 1,
+  "where": "dug_way: the spade, the bucket"
+ },
+ {
+  "id": "bucket_a",
+  "count": 2,
+  "where": "dug_way, kitchen"
+ },
+ {
+  "id": "ladder_wood_a",
+  "count": 1,
+  "where": "back_room"
+ },
+ {
+  "id": "grave_slate_skull_a",
+  "count": 70,
+  "where": "burying_ground"
+ },
+ {
+  "id": "grave_slate_urn_a",
+  "count": 50,
+  "where": "burying_ground"
+ },
+ {
+  "id": "grave_broken_a",
+  "count": 24,
+  "where": "burying_ground"
+ },
+ {
+  "id": "grave_table_a",
+  "count": 5,
+  "where": "burying_ground"
+ },
+ {
+  "id": "grave_box_a",
+  "count": 4,
+  "where": "burying_ground"
+ },
+ {
+  "id": "gate_iron_a",
+  "count": 1,
+  "where": "burying_ground: rusted shut"
+ },
+ {
+  "id": "wall_drystone_a",
+  "count": 24,
+  "where": "burying_ground: its wall"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 5,
+  "where": "landing, attic: under the eaves"
+ },
+ {
+  "id": "bones_ribcage_a",
+  "count": 2,
+  "where": "attic, crypt"
+ },
+ {
+  "id": "coffin_pine_a",
+  "count": 5,
+  "where": "crypt: the shelves"
+ },
+ {
+  "id": "rubble_brick_a",
+  "count": 4,
+  "where": "landing: the chimney's heap; crypt"
+ },
+ {
+  "id": "planks_a",
+  "count": 4,
+  "where": "fallen_roof's foot; attic"
+ },
+ {
+  "id": "tome_a",
+  "count": 1,
+  "where": "attic: the window sill"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 3,
+  "where": "willow's hollow, far table tomb, landing"
+ }
+]

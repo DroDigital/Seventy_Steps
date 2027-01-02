@@ -91,10 +91,10 @@ function keptLamps(scene: THREE.Scene): (g: Game) => void {
     for (const s of spots) {
       const want = !!ow?.slain.has(s.id);
       let v = shown.get(s.id);
-      if (want || v) burn(s, s.x, g.world.ground(s.x, s.z), s.z, want);
+      if (want || v) burn(s, s.x, g.world.ground(s.x, s.z, s.y), s.z, want);
       if (want && !v) {
         v = lamp();
-        v.position.set(s.x, g.world.ground(s.x, s.z), s.z);
+        v.position.set(s.x, g.world.ground(s.x, s.z, s.y), s.z);
         scene.add(v);
         shown.set(s.id, v);
       } else if (!want && v) {
@@ -158,8 +158,8 @@ export function createFightViews(scene: THREE.Scene, g: Game, particles: Particl
   const lie = createGroundLie(g);
 
   /** Lays a flat shape made about the origin on the land about (x, z) (2026-12-23: a pool spat on a hillside was a level disc, half in the hill). */
-  function drape(geo: THREE.BufferGeometry, x: number, z: number): void {
-    const [at, y0] = [geo.getAttribute('position'), lie.at(x, z)];
+  function drape(geo: THREE.BufferGeometry, x: number, y: number, z: number): void {
+    const [at, y0] = [geo.getAttribute('position'), lie.at(x, z, y)];
     if (y0 !== null) for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) + riseOf(lie, y0, x + at.getX(i), z + at.getZ(i), Math.hypot(at.getX(i), at.getZ(i))));
   }
 
@@ -170,9 +170,9 @@ export function createFightViews(scene: THREE.Scene, g: Game, particles: Particl
       if (views.has(id) || h.cloud || (h.fire && !lava)) continue; // (a cloud is billows of particles, render/matterFx.ts, and what burns is fire on burnt ground, render/poolFire.ts: neither is a pool of this; Yaddith-Gho's lava is)
       const p = c.transform.get(id)!.pos;
       const mesh = lava ? lavaPool(h.radius)
-        : spatPool(h.radius, stuffOf(creatureOf(g, h.owner)?.id, attackLook(g, h.owner)), Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233 + id)) % 1, !(g.overworld && inDungeon(p.x, p.z)));
+        : spatPool(h.radius, stuffOf(creatureOf(g, h.owner)?.id, attackLook(g, h.owner)), Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233 + id)) % 1, !(g.overworld && inDungeon(p.x, p.z, p.y)));
       mesh.userData.life0 = Math.max(1, h.life);
-      if (!lava) drape(mesh.geometry, p.x, p.z);
+      if (!lava) drape(mesh.geometry, p.x, p.y, p.z);
       mesh.position.set(p.x, p.y + (lava ? 0.05 : SPAT.lies), p.z);
       scene.add(mesh);
       views.set(id, mesh);
@@ -226,7 +226,7 @@ export function createFightViews(scene: THREE.Scene, g: Game, particles: Particl
       for (const f of under) {
         if (voids.has(f)) continue;
         const v = abyss(f);
-        v.position.y = g.world.ground(f.arena.x, f.arena.z) + 0.03;
+        v.position.y = g.world.ground(f.arena.x, f.arena.z, f.arena.y) + 0.03;
         scene.add(v);
         voids.set(f, v);
       }

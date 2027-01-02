@@ -1,0 +1,427 @@
+[
+ {
+  "id": "table_rock",
+  "what": "table-like stone with a hollow top",
+  "words": "One huge table-like rock on a hill-top, of no known age, lying low and long, about twice as long as it is wide and a third as high: a single rough slab of dark grey gneiss resting on three half-buried boulders, its upper face slightly hollowed like a shallow dish, its edges broken and rounded by weather; in the hollow a thick black tarry stuff has pooled, run over the front lip in long hanging tongues and dried with dull skin. Photographic realism, real rough stone and true sticky tar.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several altars, carved, runes, legs like furniture, blood red, candles, dolmen with tall uprights, grass, person",
+  "size": [
+   2.8,
+   1.5,
+   5.0
+  ],
+  "count": 1,
+  "where": "summit: at the north end on the axis, outside the ring",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:altars"
+ },
+ {
+  "id": "bone_mound",
+  "what": "low mound of ancient bones",
+  "words": "One low wide mound of earth and ancient bones on a hill-top, highest at the back and running out flat to the front, about four times as wide as it is high: brown long bones, hip bones and broken skulls half grown into black soil and matted grass, and lying loose on top of them newer pale ribs and the horned skull of a cow with hide still on it. Photographic realism, every large bone readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several mounds, neat pile, pyramid, white clean bones, clothes, cross, stones carved",
+  "size": [
+   5.5,
+   1.3,
+   3.0
+  ],
+  "count": 4,
+  "where": "summit: about the table-rock, three sides; barrow: one, by the gnawers",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "column_rough_a",
+  "what": "rough-hewn stone column, whole",
+  "words": "One rough-hewn stone column of an ancient hill-top ring in New England, standing by itself, about six times as high as it is wide: a single long block of grey gneiss split from its bed, thicker at the foot, one face hammered nearly flat, the others left broken, its head slanting; grey and pale-green lichen in rosettes, rain-dark streaks, a black smear of tar at the height of a barn door. Photographic realism, real rough stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several columns, carved, runes, polished, classical column, Stonehenge lintel, grass, glowing",
+  "size": [
+   1.2,
+   6.2,
+   1.0
+  ],
+  "count": 7,
+  "where": "summit: round the rim",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "column_rough_b",
+  "what": "rough-hewn stone column, leaning, cracked",
+  "words": "One rough-hewn stone column of an ancient hill-top ring in New England, standing by itself and leaning a little, about five times as high as it is wide: a single long slab of grey gneiss, flat and broad like a blade, split partway down from its head so that a tall sliver stands off it, bands of quartz slanting across, lichen in rosettes, one side raw and pale where something huge has scraped by. Photographic realism, real rough stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several columns, carved, runes, polished, classical column, lintel, grass, glowing",
+  "size": [
+   1.7,
+   5.4,
+   0.7
+  ],
+  "count": 5,
+  "where": "summit: round the rim; lookout: the leaning one in the middle",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "column_broken_knee",
+  "what": "rough stone column snapped at the knee",
+  "words": "One rough-hewn standing stone snapped off at the height of a man's knee, New England hill-top: the stump of grey gneiss still upright with a fresh pale splintered break, and the long upper part lying beside it in two pieces, one with black tar dried on it. Lichen everywhere but on the break. Photographic realism, real rough stone, the three pieces readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several columns, carved, runes, bricks, classical column, grass",
+  "size": [
+   2.2,
+   1.1,
+   5.6
+  ],
+  "count": 2,
+  "where": "summit: at the south, where the strip comes up; stones: one, among the fallen",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "column_on_bed",
+  "what": "half-made column on its quarry bed",
+  "words": "One long rough stone column of grey-pale gneiss lying on its side in a quarry, about five times as long as it is wide, still joined to the bedrock along its underside: a trench of a hand's breadth pecked all round it, a row of round peck-holes along its spine, four stone wedges driven under one edge, fresh angular chips heaped against it. No weathering at all. Photographic realism, real cut and broken stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several columns, statue, face, carved, metal tools, polished, tar",
+  "size": [
+   1.9,
+   1.1,
+   6.0
+  ],
+  "count": 5,
+  "where": "standing: on the floor in two rows, one against the end wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "quarry_face",
+  "what": "quarry wall with empty beds",
+  "words": "One stretch of a quarry wall, flat at the back, about twice as wide as it is high: grey gneiss worked in tall upright troughs side by side where long columns have been taken out, each trough with round pecked walls and a snapped spine left standing at its back, one column still in place and freed on three sides. Pale broken stone, soot low down. Photographic realism, real pecked stone, every trough readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several walls, machine drill marks, bricks, carved figures, cave paintings, person",
+  "size": [
+   7.0,
+   4.2,
+   0.9
+  ],
+  "count": 4,
+  "where": "standing: along the two long walls",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "barrow_mouth",
+  "what": "three-stone creep-way",
+  "words": "One small doorway of an ancient dry-stone chamber in New England, flat at the back, a little higher than it is wide: two rough upright slabs, a huge flat lintel slab lying across them far wider than the gap, and to both sides a few courses of flat unmortared schist laid tight. Damp, soot-dark under the lintel, moss on top, the threshold worn smooth. Photographic realism, every slab readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doorways, arch, bricks, mortar, carved, door leaf, mine timber, grass roof",
+  "size": [
+   3.0,
+   2.9,
+   0.8
+  ],
+  "count": 2,
+  "where": "barrow: about its two ways",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "stone_box",
+  "what": "box of four slabs",
+  "words": "One low burial box of four flat unworked slabs of schist set on edge, with a fifth as a lid pushed half aside, about twice as long as it is wide and knee high; dark inside, a rim of dry earth, gnaw marks of small teeth on a rib that lies across the edge. Photographic realism, every slab readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several boxes, carved, wood, nails, writing, full skeleton, gold",
+  "size": [
+   0.9,
+   0.6,
+   1.7
+  ],
+  "count": 2,
+  "where": "barrow: against the north wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "telescope_tripod",
+  "what": "brass telescope on a tripod",
+  "words": "One brass telescope of about 1900 on a tall wooden tripod, standing by itself, about as wide as it is high: a draw-tube of three sections in worn brass, the thickest part bound in cracked black leather, its eyepiece low and its front lens raised steeply as if to a hill-top, brass knuckle joint, three ash legs with iron points, one leg mended with cord. Photographic realism, every joint readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several telescopes, modern plastic, astronomy dome, ship wheel, person, writing",
+  "size": [
+   1.1,
+   1.6,
+   1.3
+  ],
+  "count": 1,
+  "where": "terrace: beside the strip, trained on the cliff's brink",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:instruments"
+ },
+ {
+  "id": "sprayer_insect",
+  "what": "metal insect sprayer, 1928",
+  "words": "One hand sprayer of 1928 of the sort used against insects in orchards, lying on its side: a long tin barrel like a bicycle pump with a turned wooden handle drawn halfway out, a round tin canister slung crosswise beneath its front end, a flared brass nozzle; the tin dented and dull, a fine grey powder caked round the nozzle and down one side. Photographic realism, every part readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several sprayers, spray gun modern, plastic, label, writing, brand, fire extinguisher",
+  "size": [
+   0.75,
+   0.2,
+   0.22
+  ],
+  "count": 1,
+  "where": "crown: on the rock, by the rifle's case",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:gear"
+ },
+ {
+  "id": "rifle_case",
+  "what": "open case of a big-game rifle",
+  "words": "One long leather case for a big-game rifle, American, about 1920, lying open and empty: stiff brown saddle leather on wood, brass corners and two brass catches, lined in worn dark-red baize with the long hollow of the gun pressed in it, a cleaning rod still in the lid, rain spots on the leather. Photographic realism, true leather and brass.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cases, gun, violin, writing, monogram, modern, camouflage",
+  "size": [
+   1.25,
+   0.45,
+   0.4
+  ],
+  "count": 1,
+  "where": "crown: open on the rock",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "wagon_farm_shaft",
+  "what": "farm wagon, one shaft broken",
+  "words": "One light open farm wagon, New England, about 1890, standing on its four spoked wheels, about twice as long as it is wide: grey weathered boards, low sideboards, a plank seat on iron springs, one of its two shafts snapped short, a horse blanket trailing over the tail, mud to the hubs. Photographic realism, every board and spoke readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several wagons, horse, covered wagon canvas, new paint, writing, motor",
+  "size": [
+   1.8,
+   1.6,
+   3.4
+  ],
+  "count": 1,
+  "where": "terrace: drawn up at its east end",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "sapling_crushed",
+  "what": "crushed saplings pressed flat",
+  "words": "One bundle of young birch and alder saplings crushed flat to the ground by a huge weight, all pointing the same way, about twice as long as it is wide and very low: thin white and brown stems split lengthwise, bark burst, twigs pressed into torn sod and mud, a few brown leaves, long smears of black tar over the breaks. Photographic realism, true bark and split wood.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several saplings, standing tree, green leaves, axe cut, neat bundle, string",
+  "size": [
+   3.0,
+   0.35,
+   5.0
+  ],
+  "count": 9,
+  "where": "path: along the strip; terrace: along the strip; sheer: two, caught on the shelves",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bridge_plank_brook",
+  "what": "crude plank bridge",
+  "words": "One crude footbridge over a brook, New England, about 1880, about three times as long as it is wide: two rough hewn logs carrying cross planks of uneven length, one plank gone and one hanging, a single rail of peeled pole on crooked posts at one side, the whole sagging in the middle, grey wood, black moss under it. Photographic realism, true weathered wood, every plank readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bridges, water, stone arch, rope bridge, new wood, lamp, covered bridge",
+  "size": [
+   1.9,
+   1.3,
+   5.0
+  ],
+  "count": 1,
+  "where": "path: over the brook, beside the strip",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "standing_stone_small",
+  "what": "small leaning marker stone",
+  "words": "One small standing stone on a hill shelf, New England, no known age, about twice as high as it is wide: a thick unworked splinter of grey schist sunk aslant, waist high, its lee side bearded with blue-grey lichen, its windward side bare and pitted. Photographic realism, real rough stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stones, gravestone, carved, runes, face, grass",
+  "size": [
+   0.6,
+   1.0,
+   0.4
+  ],
+  "count": 11,
+  "where": "ledge: in a line along its foot; lookout: two",
+  "breaks": true,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "growth_bluegrey",
+  "what": "rank blue-grey hill growth",
+  "words": "One dense low clump of a wrong-looking wild plant on a bare hill, about twice as wide as it is high: stiff blue-grey stalks as thick as fingers, all bent one way though they are thick, narrow curled leathery leaves with pale edges, dry seed heads like small shut fists, dead brown stuff matted at the foot. Photographic realism, true plant fibre, its outline clear.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several plants, flowers, bright green, mushrooms, glowing, tentacles, cactus, pot",
+  "size": [
+   1.3,
+   0.7,
+   1.2
+  ],
+  "count": 22,
+  "where": "ledge: under the rock wall; stones: among the fallen columns; crown: at the brink",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:fungi"
+ },
+ {
+  "id": "pyre_burned",
+  "what": "burned-down pyre",
+  "words": "One great bonfire burned down to its bed on a hill-top, about three times as wide as it is high: a ring of fire-cracked stones, inside it charred butts of whole logs lying toward the middle like spokes, a heap of white and grey ash, fence rails half consumed, a warped iron cauldron hook fallen across. Black, grey, white, no flame. Photographic realism, true charcoal and ash.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several pyres, flame, glowing, sparks, camp fire small, marshmallow, person tied",
+  "size": [
+   4.0,
+   1.1,
+   4.0
+  ],
+  "count": 1,
+  "where": "summit: west of the table-rock, outside the ring; the game sets its fire on it",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "scaffold_poles",
+  "what": "rough pole scaffold round a stone",
+  "words": "One small rough scaffold of freshly cut poles, about twice as high as it is wide, built square round an empty middle: four thin peeled birch trunks lashed with cord at the corners, two platforms of split boards, a leaning ladder of the same poles, chips of stone lying on the boards. Pale raw wood. Photographic realism, every lashing readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several scaffolds, metal scaffold, modern, person, stone column inside, nails, paint",
+  "size": [
+   2.4,
+   4.4,
+   2.4
+  ],
+  "count": 1,
+  "where": "lookout: about the leaning column",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "ladder_notched",
+  "what": "notched-trunk ladder",
+  "words": "One very long ladder made from a single pine trunk, standing upright, about twenty times as high as it is wide: bark off, grey and polished by hands, deep steps notched into one face at even distances, its foot pointed and muddy, a loop of old rope round its head. Photographic realism, true worn wood, every notch readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several ladders, two-rail ladder, branches, totem, face, new wood",
+  "size": [
+   0.5,
+   11.5,
+   0.5
+  ],
+  "count": 1,
+  "where": "circle: on the gallery at the gap in the south, then standing",
+  "breaks": false,
+  "moves": "tips over the edge and stands: a turn about its foot",
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rope_coil_a",
+  "count": 3,
+  "where": "crown: tied to the boulder; ascent: one, let down; sheer: one, on the first shelf"
+ },
+ {
+  "id": "menhir_granite_a",
+  "count": 3,
+  "where": "standing: leaning on the wall, made and not yet carried"
+ },
+ {
+  "id": "menhir_granite_b",
+  "count": 4,
+  "where": "stones: fallen, over and under them"
+ },
+ {
+  "id": "log_rotten_a",
+  "count": 2,
+  "where": "path: by the brook; ascent: across the steps"
+ },
+ {
+  "id": "rock_granite_erratic_a",
+  "count": 4,
+  "where": "terrace: over the mouth in the west bank; ledge: behind which the watcher sits; stones: at the bend"
+ },
+ {
+  "id": "rock_granite_cluster_a",
+  "count": 8,
+  "where": "terrace: along its west and east edge; ledge: its parapet; stones: its parapet; crown: its parapet"
+ },
+ {
+  "id": "rock_granite_ledge_a",
+  "count": 5,
+  "where": "ledge: in the leaning face; stones: at the summit's foot"
+ },
+ {
+  "id": "rubble_fieldstone_a",
+  "count": 6,
+  "where": "path: the wall thrown forward; terrace: on the bank"
+ },
+ {
+  "id": "wall_tumbled_a",
+  "count": 6,
+  "where": "path: to both sides of the gap"
+ },
+ {
+  "id": "bones_ribcage_a",
+  "count": 3,
+  "where": "scarp: cattle on the steps; barrow: two; summit: one, on the mound"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 5,
+  "where": "barrow: in the niches; altar: one, through a sack"
+ },
+ {
+  "id": "altar_rock_a",
+  "count": 1,
+  "where": "altar: a bench, the tome on it"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 1,
+  "where": "altar: with pitch-torches in it"
+ },
+ {
+  "id": "sacks_a",
+  "count": 2,
+  "where": "altar: at the wall"
+ },
+ {
+  "id": "firepit_a",
+  "count": 1,
+  "where": "terrace: cold"
+ },
+ {
+  "id": "casket_echo_a",
+  "count": 1,
+  "where": "lookout: in the lee of the leaning column"
+ },
+ {
+  "id": "cartridge_box_a",
+  "count": 1,
+  "where": "circle: at the east end of the rent, behind the listener"
+ }
+]

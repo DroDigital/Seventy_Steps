@@ -38,7 +38,7 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
     const look = matterLook(attackLook(g, by), kind);
     if (kind === 'flame') {
       column(fx, ELEMENTS.flame, at, radius * 0.7, 2.4 + radius, look);
-      burnt.scorch({ ...at, y: g.world.ground(at.x, at.z) }, radius * 1.15, 0.9, tick.time, { seconds: 9, cools: 3.5 });
+      burnt.scorch({ ...at, y: g.world.ground(at.x, at.z, at.y) }, radius * 1.15, 0.9, tick.time, { seconds: 9, cools: 3.5 });
       return;
     }
     if (kind === 'bolt') {

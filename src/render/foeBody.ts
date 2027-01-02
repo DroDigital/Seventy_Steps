@@ -68,12 +68,12 @@ export function createFoeBody(c: FoeCtx, { points, trails, forms }: BodyKit): Fo
   const [S, L] = [FOE_FX.strike, FOE_BODY.land];
 
   /** Something of it comes down at (x, z): the ground it meets, thrown up low about it. */
-  function lands(id: Entity, s: FoeStyle, x: number, z: number, height: number, hard: number, blow: Blow, time: number): void {
+  function lands(id: Entity, s: FoeStyle, x: number, z: number, height: number, hard: number, blow: Blow, time: number, from: number): void {
     blow.fell = blow.fell.filter((f) => time - f.time < L.again);
     if (blow.fell.some((f) => Math.hypot(f.x - x, f.z - z) < L.beside * height)) return;
     blow.fell.push({ x, z, time });
     if (!c.ask(id, 'mark', 1)) return;
-    const { y, wet } = surfaceAt(g, x, z);
+    const { y, wet } = surfaceAt(g, x, z, from);
     const at = { x, y: y + 0.02, z };
     const k = 0.5 + 0.5 * hard;
     if (wet) {
@@ -95,7 +95,7 @@ export function createFoeBody(c: FoeCtx, { points, trails, forms }: BodyKit): Fo
   /** A limb of it as it is now. */
   function follow(id: Entity, s: FoeStyle, name: string, tip: V3, base: V3, height: number, blow: Blow, def: MoveDef, frame: number, share: number, time: number): void {
     const was = blow.limbs.get(name);
-    const floor = surfaceAt(g, tip.x, tip.z).y;
+    const floor = surfaceAt(g, tip.x, tip.z, tip.y).y;
     const { now, dt } = moved(was, tip, base, tip.y - floor, time);
     blow.limbs.set(name, now);
     if (!was || !dt) return;
@@ -111,7 +111,7 @@ export function createFoeBody(c: FoeCtx, { points, trails, forms }: BodyKit): Fo
       if (share === 1) for (blow.owed += FOE_BODY.shed * k * dt; blow.owed >= 1; blow.owed--) if (c.ask(id, 'speck', 1)) kit.specks(s.blow, tip, 1, { x: now.goes.x / now.speed, z: now.goes.z / now.speed });
     }
     const touch = L.touch * height;
-    if (now.gap <= touch && was.gap > touch && (was.gap - now.gap) / dt > L.slow && frame >= w0 - L.within[0] && frame <= w1 + L.within[1]) lands(id, s, tip.x, tip.z, height, clamp1(now.speed / 12), blow, time);
+    if (now.gap <= touch && was.gap > touch && (was.gap - now.gap) / dt > L.slow && frame >= w0 - L.within[0] && frame <= w1 + L.within[1]) lands(id, s, tip.x, tip.z, height, clamp1(now.speed / 12), blow, time, tip.y);
   }
 
   /** The mark of its blow, at the limb, along the way it goes; and the small light a foe's blow has (round 87), where what it strikes with gives any. */
@@ -122,7 +122,7 @@ export function createFoeBody(c: FoeCtx, { points, trails, forms }: BodyKit): Fo
     if (s.blow.mark === 'ripple' || (STROKES.has(s.blow.mark) && speed >= FOE_BODY.slowMark)) return; // (a ripple lies where it comes down; a stroke is its track)
     const parts = c.ask(id, 'mark', Math.min(S.marks, costOf(s.blow, s.blow.mark)));
     const way = speed > 0.5 ? times(goes, 1 / speed) : { x: 0, y: 0, z: 1 };
-    if (parts) kit.mark(s.blow, s.blow.mark, { at: tip, dir: way, rise: way.y, size: s.scale * S.sizeK, parts, who: s.who, floor: g.world.ground(tip.x, tip.z) });
+    if (parts) kit.mark(s.blow, s.blow.mark, { at: tip, dir: way, rise: way.y, size: s.scale * S.sizeK, parts, who: s.who, floor: g.world.ground(tip.x, tip.z, tip.y) });
   }
 
   return {
@@ -154,7 +154,7 @@ export function createFoeBody(c: FoeCtx, { points, trails, forms }: BodyKit): Fo
         blow.ringed = true;
         const p = g.ecs.c.transform.get(id)?.pos;
         if (frame >= w0 + 12 || !p || !c.ask(id, 'mark', 1)) return;
-        const { y, wet } = surfaceAt(g, p.x, p.z);
+        const { y, wet } = surfaceAt(g, p.x, p.z, p.y);
         const [R, ring] = [FOE_BODY.ring, { x: p.x, y: y + 0.02, z: p.z }];
         const tone = wet ? waterTone(s.look) : groundTone(g, p.x, y, p.z).tone;
         forms.stand(tone, { at: ring, from: wide * R.from, to: (wide * R.to) / Math.max(1, tone.spec.wall.out), up: R.up * height, life: R.life, lean: 1.3, solid: wet ? 1 : 0.8, fingers: 0.6 });

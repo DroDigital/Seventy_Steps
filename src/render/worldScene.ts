@@ -132,7 +132,7 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
     };
     yield* terrainJob(cx, cz, solid);
     const breaks = new Set(breakablesIn(cx, cz).flatMap((b) => solidsOf(b))); // (what may be broken away is no place to rest on: the mesh is made once)
-    const plain = colliderMesh(content.colliders.filter((c) => !breaks.has(c))); // never drawn, and nothing's shadow since 2026-12-27: what a fallen thing comes to rest on (render/debris.ts)
+    const plain = colliderMesh(content.colliders.filter((c) => !breaks.has(c) && !c.edge)); // never drawn, and nothing's shadow since 2026-12-27: what a fallen thing comes to rest on (render/debris.ts)
     if (plain) {
       debrisSurfaces.add(plain.geometry);
       list.push(plain);

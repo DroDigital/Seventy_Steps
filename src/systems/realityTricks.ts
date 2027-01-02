@@ -10,7 +10,7 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ, yawOf } from '../core/geom';
+import { yawOf } from '../core/geom';
 import { emptyInput, type InputFrame } from '../core/input';
 import { ATTACKS, attackRange } from '../data/attacks';
 import type { MoveDef } from '../data/moves';
@@ -25,6 +25,7 @@ import { heldBy } from './grapple';
 import { groundNear } from './specials';
 import { allowed, remember } from './attackChoice';
 import { dismissDoubles } from './variantSwap';
+import { planGap } from '../world/storeys';
 
 export type HookStep = (g: Game, fights: readonly [Entity, Fight][]) => void;
 
@@ -101,7 +102,7 @@ function skipAhead(g: Game, e: Entity, f: Fight): boolean {
   const pp = c.transform.get(g.player.id)!.pos;
   const p = groundNear(g, pp, [d, d], body.radius, f.arena);
   const tr = c.transform.get(e)!;
-  tr.pos = { x: p.x, y: g.world.ground(p.x, p.z), z: p.z };
+  tr.pos = { x: p.x, y: g.world.ground(p.x, p.z, p.y), z: p.z };
   tr.prev = { ...tr.pos };
   tr.yaw = tr.prevYaw = yawOf(pp.x - p.x, pp.z - p.z);
   startMove(a, pick.id);
@@ -146,7 +147,7 @@ export function possessed(g: Game, real: InputFrame): InputFrame {
   let best: Entity | null = null;
   let bestD = Infinity;
   for (const t of targetsOf(g, g.player.id)) {
-    const d = distXZ(c.transform.get(t)!.pos, me) - (c.body.get(t)?.radius ?? 0);
+    const d = planGap(g.world, c.transform.get(t)!.pos, me) - (c.body.get(t)?.radius ?? 0);
     if (d < bestD) [best, bestD] = [t, d];
   }
   if (best === null) return input;

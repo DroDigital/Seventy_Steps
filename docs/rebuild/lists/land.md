@@ -1,0 +1,27 @@
+# land — the stone of each land
+The game has eleven rock forms and nineteen realms; 12,000 rocks. Each realm's rock must look like that realm's own and nobody else's. All of them natural, never carved, never glowing.
+- rock_granite_split_a — MADE (first.json): the glacial boulder split by frost, mossy — 1.7×1.5×1.6 — rock:boulder, rock:split, set:st_rock_3 — New England
+- rock_granite_erratic_a — an angular erratic block, tilted, sharp broken edges softened by weather, lichen in plates — 1.8×1.4×1.5 — rock:boulder, set:st_rock_1
+- rock_granite_ledge_a — a low bedded outcrop of ledge rising out of the ground in three or four steps, moss in the steps — 2.8×.8×2.2 — rock:strata
+- rock_granite_fang_a — a tall narrow slab of granite set on end by the ice, leaning a little — 1.1×2.7×.9 — rock:shard, set:rock_tall, set:rocks_tall
+- rock_granite_cluster_a — four or five field boulders fallen together, one on two others — 2.6×1.4×2.2 — rock:cluster, set:st_rock_5
+- rock_sandstone_worn_a — a wind-worn boulder of pale buff sandstone, pitted and hollowed, undercut at the foot — 2.0×1.5×1.7 — rock:boulder — the Dreamlands, the desert of Pnakotus
+- rock_sandstone_strata_a — a ledge of thin tilted beds, ochre and grey, sand-polished — 2.8×1.1×2.0 — rock:strata
+- rock_sandstone_hoodoo_a — a hoodoo: a pillar of soft beds waisted by the wind under a harder cap — 1.3×2.9×1.2 — rock:hoodoo
+- rock_sandstone_slab_a — two great flat plates of desert rock, one lying cracked on the other, half drowned in no sand — 2.6×.7×2.0 — set:rocks_sand_a, rocks_sand_b, rock:split
+- rock_basalt_columns_a — a clump of six-sided basalt columns, broken off at stepped heights — 2.0×2.6×1.8 — rock:columns — Yuggoth, the piping dark, R'lyeh's outer reefs
+- rock_basalt_shard_a — a black blade of basalt, split faces, conchoidal chips — 1.0×2.6×.8 — rock:shard — Yuggoth, beyond, the court of the centre
+- rock_glass_prisms_a — volcanic glass: a sheaf of black prisms with dull glassy faces and grey bloom — 1.6×1.8×1.4 — rock:crystal, set:px_shard
+- rock_pale_prisms_a — a sheaf of clouded grey-white quartz prisms, chipped, dusty, not clear and not bright — 1.6×1.9×1.4 — rock:crystal — the pale lattice, the cloud summit
+- rock_clinker_a — a lump of lava clinker, black-brown, full of holes — 1.6×1.2×1.5 — rock:porous
+- rock_sphere_a — a sphere of smooth black stone, a third of it gone below its flat foot, one long crack, dust in it — 1.6×1.3×1.6 — rock:orb — the spheres, beyond
+- rock_rlyeh_a — a sea-rotten boulder of greenish-black stone, slick with ooze, barnacles and limp dark weed — 1.9×1.4×1.7 — rock:boulder, rock:porous, rock:cluster — R'lyeh, Innsmouth's reef
+- rock_rlyeh_shard_a — a leaning blade of the same, crusted white with worm-casts — 1.1×2.6×.9 — rock:shard, rock:columns
+- rock_slate_shard_a — dark Antarctic slate riven by frost into standing leaves — 1.4×2.4×1.1 — rock:shard, rock:split — the Mountains
+- rock_slate_ledge_a — a low ledge of the same, rime in its seams — 2.6×.9×2.0 — rock:strata, rock:boulder
+- rock_cavern_a — a cavern boulder of blue-grey limestone, water-smoothed, thin flowstone over one shoulder — 1.8×1.3×1.6 — rock:boulder — K'n-yan
+- stalagmite_a — one tall stalagmite, ringed and fluted, tan-grey, wet — .8×2.6×.8 — rock:stalagmite
+- stalagmite_cluster_a — five stalagmites of different heights grown together on one flowstone foot — 1.9×1.9×1.7 — rock:stalagmite
+- outcrop_granite_great_a — a great outcrop, a small cliff of jointed granite with ledges one could climb — 9×5.5×6 — page 2048 — hills, ravines, dungeon mouths, arenas
+- outcrop_basalt_great_a — the same of black basalt, columnar, collapsed at one side — 9×6×6 — page 2048
+- outcrop_sandstone_great_a — the same of banded sandstone with a shallow overhang — 9×5×6 — page 2048

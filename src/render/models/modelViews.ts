@@ -247,7 +247,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     const husk = husks.step(d.id, was, fight!.frames - (fight!.stood?.frames ?? fight!.phasedAt!) + d.alpha, hear); // (since it was left: a later phase begins nothing of it anew)
     if (!home || !husk) return;
     const batch = batchOf(was, recipe.skin ?? 'base', first.tier);
-    const [x, z, y] = [home.x, home.z, g.world.ground(home.x, home.z)];
+    const [x, z, y] = [home.x, home.z, g.world.ground(home.x, home.z, d.y)];
     const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail);
     const row = batch.put(far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2);
     if (row < 0) return void (heard.length = 0);
@@ -344,7 +344,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         [body.ghost, body.dissolve] = [0, down.gone];
         body.posed = down.posed;
         MODEL_STEPS.own.add(d.id);
-        sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * down.posed.scale, top: Math.max(0.2, (down.middle.y - g.world.ground(down.middle.x, down.middle.z)) * 2), stands: { x: down.middle.x, z: down.middle.z } });
+        sizes.set(d.id, { across: (model.box[3] - model.box[0]) * 0.62 * down.posed.scale, top: Math.max(0.2, (down.middle.y - g.world.ground(down.middle.x, down.middle.z, down.middle.y)) * 2), stands: { x: down.middle.x, z: down.middle.z } });
         return true;
       }
       if (down) fallen.release(d.id); // it stands again
@@ -443,12 +443,12 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       };
       if (body.swarm && spec) { // its members, each a row (modelSwarmViews.ts)
         const struck = gore.body(d.id, model);
-        const base = g.world.ground(d.x, d.z);
+        const base = g.world.ground(d.x, d.z, d.y);
         const drawn = drawSwarm(body.swarm, model, spec, {
           id: d.id, time, dt, batch, head: HEAD, lod: lodAt, scratch: s, mats, scale, volumes: MODELS.volumes,
           input: { time, dt, x: d.x, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, kind, move: a?.move ?? null, frame: input.frame, frames: input.frames, window: input.window },
           blows: struck.blows.splice(0), eyes,
-          ground: (x, z) => d.y + Math.min(0.3, Math.max(-0.3, g.world.ground(x, z) - base)),
+          ground: (x, z) => d.y + Math.min(0.3, Math.max(-0.3, g.world.ground(x, z, d.y) - base)),
         });
         heard.length = 0;
         if (!drawn.rows) return false; // (none of it had a row: its sprite is drawn)

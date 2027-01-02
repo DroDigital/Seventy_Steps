@@ -72,7 +72,7 @@ export function createPoolFire(g: Game, particles: Particles, burnt: BurntGround
   const lay = (id: Entity | Heap, x: number, y: number, z: number, radius: number, time: number, most: number): Pool => {
     const own = Math.abs(Math.sin(x * 12.9898 + z * 78.233 + (typeof id === 'number' ? id : 0))) % 1;
     const over = (dx: number, dz: number): number => {
-      const d = g.world.ground(x + dx, z + dz) - y;
+      const d = g.world.ground(x + dx, z + dz, y) - y;
       return Math.abs(d) > STEP ? 0 : d;
     };
     const pool = { born: time, flames: poolFlames(radius, own).filter((f) => f.own <= most).map((f) => ({ ...f, y: over(f.x, f.z) })) };

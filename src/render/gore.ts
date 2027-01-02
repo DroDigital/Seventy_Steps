@@ -113,15 +113,15 @@ export function createGore(g: Game, blood: Blood): Gore {
       if (!d.pooled && isWet(d.blood) && dissolve > GORE_FX.hold) { // the pool under it as it falls
         d.pooled = true;
         const k = Math.min(1, Math.max(0, body.painted / 1.2));
-        blood.pool(body.x, body.z, d.blood, Math.max(GORE_FX.poolSize[0], GORE_FX.poolSize[0] + (GORE_FX.poolSize[1] - GORE_FX.poolSize[0]) * k) * Math.max(1, body.painted / 1.4), time);
+        blood.pool(body.x, body.z, d.blood, Math.max(GORE_FX.poolSize[0], GORE_FX.poolSize[0] + (GORE_FX.poolSize[1] - GORE_FX.poolSize[0]) * k) * Math.max(1, body.painted / 1.4), time, undefined, body.y);
       }
       const p = d.piece;
       if (p && dissolve > GORE_FX.hold && dt > 0) {
         const before = p.rests;
-        const struck = stepPiece(p, dt, g.world.ground(p.x, p.z));
+        const struck = stepPiece(p, dt, g.world.ground(p.x, p.z, p.y));
         if (struck && before === 0) { // it lands: a splash, and a pool of its own
           blood.spray({ x: p.x, y: p.y - reachDown(p) + 0.1, z: p.z }, { x: p.vx || 0.01, z: p.vz }, d.blood, 6, 1.6, time);
-          blood.pool(p.x, p.z, d.blood, Math.max(0.35, 1.6 * p.half[1]), time, GORE_FX.poolGrow * 0.7);
+          blood.pool(p.x, p.z, d.blood, Math.max(0.35, 1.6 * p.half[1]), time, GORE_FX.poolGrow * 0.7, p.y);
         }
       }
       return d;

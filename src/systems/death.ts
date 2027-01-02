@@ -21,6 +21,7 @@ import { setLock } from './lockOn';
 import { spawnDrop } from './spawn';
 import { dismissMount } from './mounts';
 import { isCompanion, pilotOf } from './seats';
+import { planGap } from '../world/storeys';
 
 function echoes(g: Game, change: GameEvents['Echoes']['change'], amount: number, on?: 'foe'): void {
   g.events.emit('Echoes', { change, amount, total: g.player.echoes, ...(on && { on }) });
@@ -60,7 +61,7 @@ export function restore(g: Game, id: Entity, at: Place): void {
   }
   const { transform, health, poise, stamina, actor, mover, dead } = g.ecs.c;
   const tr = transform.get(id)!;
-  tr.pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+  tr.pos = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
   tr.prev = { ...tr.pos };
   tr.yaw = at.yaw;
   tr.prevYaw = at.yaw;
@@ -127,7 +128,7 @@ export function deathSystem(g: Game): void {
   if (actor.get(g.player.id)!.move === 'death') return;
   const pp = transform.get(g.player.id)!.pos;
   for (const [id, d] of drop) {
-    if (distXZ(transform.get(id)!.pos, pp) > PLAYER.pickupRadius) continue;
+    if (planGap(g.world, transform.get(id)!.pos, pp) > PLAYER.pickupRadius) continue;
     g.player.echoes += d.amount;
     echoes(g, 'recovered', d.amount);
     g.ecs.despawn(id);

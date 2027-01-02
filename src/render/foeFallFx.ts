@@ -75,7 +75,7 @@ export function createFoeFallFx(g: Game, points: BodyPoints, forms: MatterForms)
         const height = points.height(id);
         if (!middle || !height || !fall.way.at(middle.y - p.y, gone)) continue;
         const look = attackLook(g, id);
-        forms.crown(middle.x, middle.z, height, FALLEN.hard, { look, tones: [matterTone('dust', look.line)] }, time);
+        forms.crown(middle.x, middle.z, height, FALLEN.hard, { look, tones: [matterTone('dust', look.line)] }, time, middle.y);
       }
       for (const id of falls.keys()) if (!c.actor.has(id)) falls.delete(id);
     },

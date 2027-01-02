@@ -29,7 +29,7 @@ export interface Footfall {
   stride: number;
   ground: GroundKind;
   /** The body at the footfall, for what trails it. */
-  body: { x: number; z: number };
+  body: { x: number; y?: number; z: number };
 }
 
 export interface StrideClock {
@@ -82,7 +82,7 @@ export function createStrideClock(g: Game): StrideClock {
       const [fx, fz] = [Math.sin(heading), Math.cos(heading)];
       const [rx, rz] = [-fz, fx]; // the right hand (yaw 0 faces +z; its right is -x)
       const [x, z] = [tr.pos.x + fx * STEPS.ahead + rx * STEPS.across * foot, tr.pos.z + fz * STEPS.ahead + rz * STEPS.across * foot];
-      return { x, y: tr.pos.y, z, yaw: heading, foot, speed: pace, stride, ground: groundAt(g, tr.pos.x, tr.pos.y, tr.pos.z), body: { x: tr.pos.x, z: tr.pos.z } };
+      return { x, y: tr.pos.y, z, yaw: heading, foot, speed: pace, stride, ground: groundAt(g, tr.pos.x, tr.pos.y, tr.pos.z), body: { ...tr.pos } };
     },
   };
 }

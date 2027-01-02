@@ -75,7 +75,7 @@ type Hit = PartHit;
 
 export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Entity) => boolean): ModelGore {
   const bodies = new Map<Entity, GoreBody>();
-  const pieces = createModelPieces((x, z) => g.world.ground(x, z), blood);
+  const pieces = createModelPieces((x, z, y) => g.world.ground(x, z, y), blood);
   const flinched = new Map<CreatureModel, Pose>();
   const reader = createBlowReader(g);
   g.events.on('Hit', (e) => {
@@ -267,7 +267,7 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
       if (GORE_SETTING.on) bleeds(b.bleeding, blood, b.spilt, c.mats, b.wounds, c.time);
       if (c.dissolve > GORE_FX.hold && !b.pooled && GORE_SETTING.on) { // it lies in what it spilt
         b.pooled = true;
-        blood?.pool(c.rows[c.o + 12], c.rows[c.o + 14], b.spilt, Math.min(GORE_FX.poolSize[1], GORE_FX.poolSize[0] * (0.6 + 0.4 * c.scale * c.model.height)), c.time);
+        blood?.pool(c.rows[c.o + 12], c.rows[c.o + 14], b.spilt, Math.min(GORE_FX.poolSize[1], GORE_FX.poolSize[0] * (0.6 + 0.4 * c.scale * c.model.height)), c.time, undefined, c.rows[c.o + 13]);
       }
       const lit = gleamOf(c.model)?.part ?? -1; // it does not bleed: "The cloth is cut and there is light behind it, and the cut closes"; the metal the light is in is not cut
       const closes = lit >= 0;

@@ -41,7 +41,7 @@ export function createWading(g: Game): Wading {
       for (const { id } of near) {
         if (n >= WADING.bodies) break;
         const { pos } = c.transform.get(id)!;
-        const y = waterOver(g, pos.x, pos.z);
+        const y = waterOver(g, pos.x, pos.z, pos.y);
         const deep = y === null ? 0 : y - pos.y; // metres of water over its feet: none if it is over the water, or on what stands out of it
         if (deep < 0.05 || deep > WADING.deepest) {
           last.delete(id);

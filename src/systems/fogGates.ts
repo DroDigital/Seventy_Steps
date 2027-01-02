@@ -11,10 +11,11 @@
  */
 
 import { distXZ, type XZ } from '../core/geom';
-import { PASSAGE } from '../data/tuning';
+import { PASSAGE, STOREY } from '../data/tuning';
 import { fogGrade, type Grade } from './threat';
 import { gatePlan, type FogWall, type GatePlan, type Wake } from '../world/gatePlan';
 import { worldLayout } from '../world/placements';
+import { onLevel } from '../world/storeys';
 import type { Game } from './components';
 
 export const FOG_REACH = 2.6; // metres from a wall within which E passes it
@@ -56,15 +57,19 @@ export function crosses(w: Pick<FogWall, 'x' | 'z' | 'yaw' | 'width'>, a: XZ, b:
   return Math.abs(across(w, at)) <= w.width / 2 + JAMB;
 }
 
-const withinWake = (w: Wake, p: XZ): boolean =>
-  Math.abs(p.x - w.x) <= w.radius && Math.abs(p.z - w.z) <= w.radius && distXZ(w, p) <= w.radius;
+/** Whether both of two points are over a wall or both on a floor beneath it: it hangs in its own storey's doorway, and is no wall to another's. */
+const pastHeight = (g: Game, w: FogWall, a: XZ, b: XZ): boolean =>
+  a.y !== undefined && b.y !== undefined && !!g.world.tiers?.at(w.x, w.z) && (Math.max(a.y, b.y) < w.y - STOREY.apart || Math.min(a.y, b.y) > w.y + w.height);
+
+const withinWake = (g: Game, w: Wake, p: XZ): boolean =>
+  Math.abs(p.x - w.x) <= w.radius && Math.abs(p.z - w.z) <= w.radius && distXZ(w, p) <= w.radius && onLevel(g.world, w, p);
 
 /** Whether a horror's wake line lies between `a` and `b` while it sleeps: nothing it keeps sees or hears across it until it is roused (the investigator steps into its ring and it wakes). */
 export function wakeBetween(g: Game, a: XZ, b: XZ): boolean {
   const ow = g.overworld;
   if (!ow) return false;
   for (const w of allWakes()) {
-    if (withinWake(w, a) === withinWake(w, b)) continue;
+    if (withinWake(g, w, a) === withinWake(g, w, b)) continue;
     if (w.spawns.every((s) => ow.slain.has(s))) continue;
     for (const f of g.ecs.c.fight.values()) if (f.engaged && w.bosses.includes(f.id)) return false; // awake: it tracks them where it will
     return true;
@@ -76,7 +81,7 @@ export function wakeBetween(g: Game, a: XZ, b: XZ): boolean {
 export function fogBetween(g: Game, a: XZ, b: XZ): boolean {
   const ow = g.overworld;
   if (!ow) return false;
-  for (const w of allFogs()) if (crosses(w, a, b) && !w.spawns.every((s) => ow.slain.has(s))) return true;
+  for (const w of allFogs()) if (crosses(w, a, b) && !pastHeight(g, w, a, b) && !w.spawns.every((s) => ow.slain.has(s))) return true;
   return wakeBetween(g, a, b);
 }
 
@@ -95,7 +100,7 @@ export function fogNear(g: Game, p: XZ, reach = FOG_REACH): { wall: FogWall; gap
   let best: { wall: FogWall; gap: number } | null = null;
   for (const wall of fogsUp(g)) {
     const gap = Math.hypot(Math.abs(sideOf(wall, p)), Math.max(0, Math.abs(across(wall, p)) - wall.width / 2));
-    if (gap > reach || (best && gap >= best.gap) || (wall.gate && !gateOpen(g, wall.gate))) continue;
+    if (gap > reach || (best && gap >= best.gap) || pastHeight(g, wall, p, p) || (wall.gate && !gateOpen(g, wall.gate))) continue;
     best = { wall, gap };
   }
   return best;
@@ -192,7 +197,7 @@ export function fogPassSystem(g: Game): void {
   const [x, z] = [pass.from.x + (pass.to.x - pass.from.x) * ease, pass.from.z + (pass.to.z - pass.from.z) * ease];
   tr.pos.x = x;
   tr.pos.z = z;
-  tr.pos.y = g.world.ground(x, z);
+  tr.pos.y = g.world.ground(x, z, tr.pos.y);
   if (m) {
     m.vx = m.vz = 0;
     m.face = Math.atan2(pass.to.x - pass.from.x, pass.to.z - pass.from.z);
@@ -215,9 +220,9 @@ export function fogBlockSystem(g: Game): void {
     const step = Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z);
     if (step < 1e-6 || step > 3) continue; // still, or taken in a leap (a journey): not walked
     for (const w of walls) {
-      if (!crosses(w, tr.prev, tr.pos)) continue;
+      if (!crosses(w, tr.prev, tr.pos) || pastHeight(g, w, tr.prev, tr.pos)) continue;
       [tr.pos.x, tr.pos.z] = [tr.prev.x, tr.prev.z];
-      tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
+      tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y);
       const m = g.ecs.c.mover.get(id);
       if (m) m.vx = m.vz = 0;
       break;

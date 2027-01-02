@@ -8,14 +8,16 @@
 import { THRESHOLD } from '../data/fogs';
 import { HALL_VAULTS } from '../data/hallVaults';
 import { DUNGEON } from '../data/tuning';
-import { floorRange, kitOfRoom, type DungeonLayout, type RoomLayout } from './dungeonKit';
-import { dungeonRoomAt } from './terrain';
+import { floorRange, type DungeonLayout, type RoomLayout } from './dungeonKit';
+import { storeysOf } from './storeys';
+import { dungeonRoomAt, isRoofed } from './terrain';
 import { DIRS } from './worldMap';
 
 /** A doorway between a roofed room and the open air: its middle, and the way into the room (a unit vector). */
 export interface Opening {
   x: number;
   z: number;
+  y: number; // its floor
   ix: number;
   iz: number;
   room: RoomLayout;
@@ -31,7 +33,7 @@ export interface Inlet extends Opening {
 }
 const inlets = new WeakMap<DungeonLayout, ReadonlyMap<RoomLayout, readonly Inlet[]>>();
 
-export const isRoofed = (d: DungeonLayout, r: RoomLayout): boolean => kitOfRoom(d, r).roof !== 'open';
+export { isRoofed } from './terrain';
 
 /** Every doorway of a dungeon that has a roof on one side and the sky on the other: its way in, and those between its open ruins and its rooms. */
 export function openingsOf(d: DungeonLayout): readonly Opening[] {
@@ -44,7 +46,7 @@ export function openingsOf(d: DungeonLayout): readonly Opening[] {
     const [a, b] = [isRoofed(d, door.a), !!door.b && isRoofed(d, door.b)];
     if (a === b) continue;
     const s = a ? -1 : 1;
-    out.push({ x: door.x, z: door.z, ix: way.x * s, iz: way.z * s, room: a ? door.a : door.b! });
+    out.push({ x: door.x, z: door.z, y: door.level, ix: way.x * s, iz: way.z * s, room: a ? door.a : door.b! });
   }
   known.set(d, out);
   return out;
@@ -74,7 +76,7 @@ export function inletsOf(d: DungeonLayout): ReadonlyMap<RoomLayout, readonly Inl
       const [room, s] = door.a === o.room ? [door.b, 1] : [door.a, -1];
       const come = o.come + fromOpening(o, door.x, door.z);
       if (!isRoofed(d, room) || come >= THRESHOLD.spill || (door.x === o.x && door.z === o.z)) continue;
-      next.push({ x: door.x, z: door.z, ix: DIRS[door.side].x * s, iz: DIRS[door.side].z * s, room, come });
+      next.push({ x: door.x, z: door.z, y: door.level, ix: DIRS[door.side].x * s, iz: DIRS[door.side].z * s, room, come });
     }
   }
   inlets.set(d, out);
@@ -103,15 +105,16 @@ export function roofTop(r: RoomLayout): number {
   return floorRange(r)[1] + Math.max(DUNGEON.height, vault ? vault.crown : 0) + 0.5;
 }
 
-/** Whether what is out of doors may be seen from (x, z): nothing is over it, or a doorway to the open air is within THRESHOLD.sight metres. */
-export function seesOut(x: number, z: number): boolean {
-  const at = dungeonRoomAt(x, z);
+/** Whether what is out of doors may be seen from (x, z), and from the height `y` where floors lie over floors: nothing is over it, or a doorway to the open air is within THRESHOLD.sight metres. */
+export function seesOut(x: number, z: number, y?: number): boolean {
+  const at = dungeonRoomAt(x, z, y);
   if (!at || !isRoofed(at.layout, at.room)) return true;
-  return openingsOf(at.layout).some((o) => fromOpening(o, x, z) < THRESHOLD.sight);
+  const tall = y !== undefined && !!storeysOf(at.layout); // (a doorway two floors down is as far off as it is far down)
+  return openingsOf(at.layout).some((o) => Math.hypot(fromOpening(o, x, z), tall ? Math.max(0, o.y - y, y - o.y - DUNGEON.height) : 0) < THRESHOLD.sight);
 }
 
 /** Whether a point is in a roofed room, under its roof: no rain falls there. */
 export function coveredAt(x: number, y: number, z: number): boolean {
-  const at = dungeonRoomAt(x, z);
-  return !!at && isRoofed(at.layout, at.room) && y < roofTop(at.room);
+  const at = dungeonRoomAt(x, z, y);
+  return !!at && isRoofed(at.layout, at.room) && (!!storeysOf(at.layout) || y < roofTop(at.room)); // (a chamber's volume ends at its roof)
 }

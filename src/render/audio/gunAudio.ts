@@ -45,7 +45,7 @@ function housesBy(x: number, z: number, reach: number): number {
 /** The place a shot at `at` rings in. */
 export function gunPlace(g: Game, at: V3): GunPlace {
   if (!g.overworld) return 'open'; // (the arena: under the sky, as its space is)
-  const room = dungeonRoomAt(at.x, at.z);
+  const room = dungeonRoomAt(at.x, at.z, at.y);
   if (room) return PLACE_OF_SPACE[spaceIdOf({ kit: kitIdOfRoom(room.layout, room.room), region: null })] ?? 'open';
   if (housesBy(at.x, at.z, MIX.street.within) >= MIX.street.houses) return 'street';
   const stand = standAt(at.x, at.z);

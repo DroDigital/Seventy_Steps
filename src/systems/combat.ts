@@ -43,6 +43,7 @@ import { NERVE } from '../data/foeNerve';
 import { firstShare, heldBy, mayHold, seize, shareOf } from './grapple';
 import { awaitsIntroduction } from './npcIntroduction';
 import { walled } from './walled';
+import { floorBetween } from '../world/storeys';
 
 /** What a blow carries into resolution; melee hits and revolver shots both fit. */
 export interface Blow {
@@ -208,7 +209,9 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const aa = actor.get(attacker);
   const ta = actor.get(target)!;
   const tt = transform.get(target)!;
-  const frontal = isFrontal(tt.pos, tt.yaw, from ?? transform.get(attacker)?.pos ?? tt.pos);
+  const source = from ?? transform.get(attacker)?.pos ?? tt.pos;
+  if (!blow.ranged && floorBetween(g.world, source, tt.pos)) return 'dodged'; // a floor or a roof is between: no swing, wave, burst or pool passes it (a shot meets it on its way: projectiles.ts)
+  const frontal = isFrontal(tt.pos, tt.yaw, source);
   const h = health.get(target)!;
   const fight = g.ecs.c.fight.get(target);
   const heavy = !blow.ranged && !!aa?.move?.startsWith('heavy');

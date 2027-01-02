@@ -1,0 +1,144 @@
+set:court_paving	land 0	arena 1035	dungeon 0	rlyeh 193, kn_yan 106, spheres 97, providence 90, court_centre 77
+set:tp_wall_mid	land 0	arena 1003	dungeon 0	court_centre 270, dreamlands 178, pnakotus 159, yuggoth 138, kn_yan 132
+set:px_prism	land 10	arena 173	dungeon 0	pale_lattice 101, spheres 75, pnakotus 4, mountains 3
+set:tp_col_mid	land 0	arena 85	dungeon 0	court_centre 44, pnakotus 21, kn_yan 12, yuggoth 6, dreamlands 2
+set:tp_col_base	land 0	arena 74	dungeon 0	court_centre 28, piping_dark 19, pnakotus 10, kn_yan 8, dreamlands 7
+set:px_slab	land 0	arena 61	dungeon 0	rlyeh 61
+set:px_serpent	land 5	arena 44	dungeon 0	kn_yan 47, pnakotus 2
+set:tp_beam	land 0	arena 49	dungeon 0	kn_yan 29, pnakotus 13, yuggoth 7
+set:fg_seat	land 0	arena 36	dungeon 0	yuggoth 20, court_centre 16
+set:px_hedge	land 0	arena 36	dungeon 0	black_wood 36
+set:px_obelisk	land 4	arena 31	dungeon 0	court_centre 12, rlyeh 9, pnakotus 6, kn_yan 4, beyond 2
+set:px_fang_big	land 32	arena 2	dungeon 0	black_wood 16, yuggoth 5, beyond 4, dreamlands 2, cloud_summit 2
+set:px_dune	land 2	arena 29	dungeon 0	rlyeh 11, pnakotus 10, kn_yan 9, dunwich 1
+set:tp_col_top	land 0	arena 30	dungeon 0	court_centre 14, kn_yan 8, pnakotus 6, yuggoth 2
+set:tp_floor	land 0	arena 29	dungeon 0	kn_yan 7, rlyeh 7, cloud_summit 6, dreamlands 3, yuggoth 3
+set:mp_deck	land 6	arena 22	dungeon 0	innsmouth 22, vermont 3, cloud_summit 2, court_centre 1
+set:ec_slab	land 8	arena 0	dungeon 19	mountains 20, rlyeh 4, pnakotus 2, dreamlands 1
+set:px_spire	land 1	arena 25	dungeon 0	court_centre 18, cloud_summit 4, beyond 3, yuggoth 1
+set:px_pod	land 7	arena 18	dungeon 0	black_wood 22, yuggoth 3
+set:px_monolith	land 0	arena 25	dungeon 0	cloud_summit 11, dreamlands 6, beyond 4, rlyeh 2, court_centre 2
+set:wf_flute_low	land 0	arena 25	dungeon 0	piping_dark 25
+set:px_root	land 7	arena 17	dungeon 0	black_wood 22, beyond 2
+set:yig_stook	land 4	arena 19	dungeon 0	kn_yan 23
+set:hx_mountain	land 0	arena 23	dungeon 0	cloud_summit 18, providence 5
+set:hx_tile	land 0	arena 22	dungeon 0	pale_lattice 22
+set:tp_wall_win	land 0	arena 21	dungeon 0	dunwich 21
+set:hk_skystone	land 1	arena 19	dungeon 0	cloud_summit 19, dreamlands 1
+set:yh_coral_c	land 8	arena 0	dungeon 12	innsmouth 11, rlyeh 8, mountains 1
+set:yog_globe	land 1	arena 19	dungeon 0	spheres 20
+set:ay_pylon	land 2	arena 16	dungeon 0	beyond 16, yuggoth 2
+set:px_sphere	land 0	arena 18	dungeon 0	court_centre 15, kn_yan 2, beyond 1
+set:px_fang	land 2	arena 14	dungeon 0	kn_yan 14, providence 1, innsmouth 1
+set:px_panpipe	land 5	arena 11	dungeon 0	piping_dark 13, mountains 1, beyond 1, cloud_summit 1
+set:yh_coral_a	land 8	arena 0	dungeon 8	rlyeh 8, innsmouth 8
+set:wf_flute	land 7	arena 9	dungeon 0	piping_dark 12, court_centre 4
+set:rly_block	land 1	arena 13	dungeon 0	rlyeh 14
+set:hs_cavea	land 0	arena 14	dungeon 0	yuggoth 14
+set:pip_drum	land 7	arena 6	dungeon 0	piping_dark 7, rlyeh 2, kn_yan 1, beyond 1, cloud_summit 1
+set:px_cairn	land 6	arena 6	dungeon 0	cloud_summit 7, dreamlands 2, mountains 1, beyond 1, black_wood 1
+set:ay_console	land 8	arena 4	dungeon 0	yuggoth 8, beyond 4
+set:px_drum	land 0	arena 12	dungeon 0	kn_yan 6, court_centre 6
+set:tp_tower_top	land 0	arena 12	dungeon 0	dreamlands 8, kn_yan 4
+set:pip_flute	land 0	arena 12	dungeon 0	piping_dark 12
+set:px_chimney	land 5	arena 6	dungeon 0	dunwich 4, arkham 3, hub 1, vermont 1, providence 1
+set:ay_wall	land 0	arena 11	dungeon 0	beyond 11
+set:px_dais	land 0	arena 11	dungeon 0	pale_lattice 9, beyond 1, cloud_summit 1
+set:px_collar	land 0	arena 11	dungeon 0	piping_dark 11
+set:yig_pole	land 2	arena 8	dungeon 0	kn_yan 10
+set:nug_stele	land 4	arena 6	dungeon 0	kn_yan 10
+set:yig_den	land 1	arena 9	dungeon 0	kn_yan 10
+set:px_rod	land 4	arena 6	dungeon 0	yuggoth 4, court_centre 4, providence 2
+set:mp_frame	land 0	arena 10	dungeon 0	innsmouth 10
+set:tp_arch	land 0	arena 10	dungeon 0	kn_yan 9, yuggoth 1
+set:tp_flag_moon	land 4	arena 5	dungeon 0	dreamlands 4, court_centre 2, yuggoth 2, pnakotus 1
+set:yad_cylinder	land 2	arena 7	dungeon 0	beyond 7, yuggoth 2
+set:tp_tower_bot	land 0	arena 9	dungeon 0	dreamlands 5, kn_yan 4
+set:ib_being	land 0	arena 9	dungeon 0	dreamlands 9
+set:ec_cone	land 6	arena 0	dungeon 2	pnakotus 5, mountains 3
+set:hx_rocks	land 3	arena 5	dungeon 0	cloud_summit 5, dreamlands 3
+set:px_chimes	land 6	arena 2	dungeon 0	piping_dark 6, yuggoth 1, beyond 1
+set:px_helix	land 4	arena 4	dungeon 0	spheres 4, beyond 2, cloud_summit 1, pale_lattice 1
+set:tp_stairs	land 1	arena 7	dungeon 0	pnakotus 4, rlyeh 2, beyond 1, dreamlands 1
+set:ar_arcade	land 0	arena 8	dungeon 0	dreamlands 8
+set:anc_shape	land 0	arena 8	dungeon 0	pale_lattice 8
+set:nya_slave	land 0	arena 8	dungeon 0	court_centre 8
+set:ar_block	land 5	arena 0	dungeon 2	vermont 3, pnakotus 3, arkham 1
+set:yad_tablets	land 1	arena 6	dungeon 0	beyond 6, pnakotus 1
+set:tp_flag_stars	land 0	arena 7	dungeon 0	kn_yan 6, pnakotus 1
+set:bs_b	land 0	arena 7	dungeon 0	pale_lattice 5, kn_yan 2
+set:px_armillary	land 4	arena 2	dungeon 0	spheres 2, pnakotus 1, kn_yan 1, beyond 1, pale_lattice 1
+set:px_hull	land 2	arena 4	dungeon 0	rlyeh 2, cloud_summit 2, dreamlands 1, innsmouth 1
+set:pip_player	land 5	arena 1	dungeon 0	court_centre 3, beyond 2, piping_dark 1
+set:tp_flag_eclipse	land 0	arena 6	dungeon 0	yuggoth 4, pnakotus 1, kn_yan 1
+set:px_mask	land 0	arena 6	dungeon 0	yuggoth 4, kn_yan 2
+set:bs_a	land 0	arena 6	dungeon 0	kn_yan 3, pale_lattice 3
+set:bs_c	land 0	arena 6	dungeon 0	pale_lattice 4, kn_yan 2
+set:hs_col_tall	land 0	arena 6	dungeon 0	piping_dark 4, yuggoth 2
+set:car_sun	land 0	arena 6	dungeon 0	beyond 4, yuggoth 2
+set:car_blackstar	land 0	arena 6	dungeon 0	yuggoth 6
+set:px_derrick	land 3	arena 2	dungeon 0	vermont 1, mountains 1, pnakotus 1, innsmouth 1, providence 1
+set:ay_passage	land 0	arena 5	dungeon 0	beyond 5
+set:fg_dance_a	land 0	arena 5	dungeon 0	court_centre 4, piping_dark 1
+set:aza_dancer	land 0	arena 5	dungeon 0	court_centre 5
+set:ec_body	land 3	arena 0	dungeon 1	mountains 4
+set:px_star	land 2	arena 2	dungeon 0	pale_lattice 2, mountains 1, beyond 1
+set:ay_dome	land 1	arena 3	dungeon 0	dreamlands 2, yuggoth 1, beyond 1
+set:tp_doorway	land 0	arena 4	dungeon 0	kn_yan 2, dunwich 1, pnakotus 1
+set:tp_vase_1	land 0	arena 4	dungeon 0	dunwich 1, providence 1, pnakotus 1, dreamlands 1
+set:hx_hill	land 0	arena 4	dungeon 0	cloud_summit 4
+set:fg_dance_b	land 0	arena 4	dungeon 0	court_centre 3, piping_dark 1
+set:fg_dance_c	land 0	arena 4	dungeon 0	court_centre 3, piping_dark 1
+set:fg_dance_d	land 0	arena 4	dungeon 0	court_centre 3, piping_dark 1
+set:px_globes	land 0	arena 4	dungeon 0	court_centre 4
+set:ar_lectern	land 3	arena 0	dungeon 0	pnakotus 1, spheres 1, court_centre 1
+set:hk_barzai	land 2	arena 1	dungeon 0	cloud_summit 2, dreamlands 1
+set:ay_antenna	land 1	arena 2	dungeon 0	beyond 2, yuggoth 1
+set:ay_generator	land 1	arena 2	dungeon 0	beyond 2, yuggoth 1
+set:tp_door_moon	land 0	arena 3	dungeon 0	pnakotus 3
+set:tp_door_sun	land 0	arena 3	dungeon 0	pnakotus 3
+set:tp_floor_ruin_1	land 0	arena 3	dungeon 0	dreamlands 3
+set:hs_curtain	land 0	arena 3	dungeon 0	yuggoth 3
+set:bs_low	land 0	arena 3	dungeon 0	pale_lattice 3
+set:bs_mid	land 0	arena 3	dungeon 0	pale_lattice 3
+set:wf_barn	land 1	arena 1	dungeon 0	dunwich 1, arkham 1
+set:ec_table	land 2	arena 0	dungeon 0	mountains 2
+set:yg_snake	land 1	arena 1	dungeon 0	kn_yan 2
+set:tp_door_leaf	land 2	arena 0	dungeon 0	dreamlands 2
+set:rly_monolith	land 1	arena 1	dungeon 0	rlyeh 2
+set:rly_door	land 1	arena 1	dungeon 0	rlyeh 2
+set:px_mast	land 1	arena 1	dungeon 0	rlyeh 1, innsmouth 1
+set:yog_key	land 1	arena 1	dungeon 0	spheres 2
+set:px_well	land 0	arena 2	dungeon 0	arkham 1, providence 1
+set:nug_twin	land 0	arena 2	dungeon 0	kn_yan 2
+set:px_trough	land 0	arena 2	dungeon 0	kn_yan 2
+set:tp_floor_ruin_2	land 0	arena 2	dungeon 0	dreamlands 2
+set:car_towers	land 0	arena 2	dungeon 0	yuggoth 2
+set:ay_bastion	land 0	arena 2	dungeon 0	beyond 2
+set:ay_stand	land 0	arena 2	dungeon 0	beyond 2
+set:ay_tower	land 0	arena 2	dungeon 0	beyond 2
+set:hx_tower	land 0	arena 2	dungeon 0	cloud_summit 2
+set:px_barrel	land 0	arena 2	dungeon 0	pale_lattice 2
+set:tp_flag_sun	land 0	arena 1	dungeon 0	pnakotus 1
+set:yig_father	land 0	arena 1	dungeon 0	kn_yan 1
+set:ib_doom	land 0	arena 1	dungeon 0	dreamlands 1
+set:rly_angle	land 0	arena 1	dungeon 0	rlyeh 1
+set:car_blacksun	land 0	arena 1	dungeon 0	yuggoth 1
+set:car_king	land 0	arena 1	dungeon 0	yuggoth 1
+set:car_waves	land 0	arena 1	dungeon 0	yuggoth 1
+set:ay_portal	land 0	arena 1	dungeon 0	beyond 1
+set:ay_craft	land 0	arena 1	dungeon 0	beyond 1
+set:ay_gantry	land 0	arena 1	dungeon 0	beyond 1
+set:ay_hangar	land 0	arena 1	dungeon 0	beyond 1
+set:ay_depot	land 0	arena 1	dungeon 0	beyond 1
+set:ay_keep	land 0	arena 1	dungeon 0	beyond 1
+set:yad_envelope	land 0	arena 1	dungeon 0	beyond 1
+set:yad_ring	land 0	arena 1	dungeon 0	beyond 1
+set:yad_bhole	land 0	arena 1	dungeon 0	beyond 1
+set:hk_eclipse	land 0	arena 1	dungeon 0	cloud_summit 1
+set:anc_sphere	land 0	arena 1	dungeon 0	pale_lattice 1
+set:anc_gate	land 0	arena 1	dungeon 0	pale_lattice 1
+set:yog_rings	land 0	arena 1	dungeon 0	spheres 1
+set:yog_congeries	land 0	arena 1	dungeon 0	spheres 1
+set:aza_seams	land 0	arena 1	dungeon 0	court_centre 1
+set:nya_pharaoh	land 0	arena 1	dungeon 0	court_centre 1

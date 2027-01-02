@@ -1,0 +1,1581 @@
+{
+ "id": "shunned_cellar",
+ "chambers": [
+  {
+   "id": "doorway",
+   "kind": "court",
+   "at": [
+    -6.5,
+    0,
+    0.0
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -13.0,
+      -1.6
+     ],
+     [
+      0.0,
+      -1.6
+     ],
+     [
+      0.0,
+      1.6
+     ],
+     [
+      -13.0,
+      1.6
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -13.0,
+     -1.6
+    ],
+    [
+     0.0,
+     -1.6
+    ],
+    [
+     0.0,
+     1.6
+    ],
+    [
+     -13.0,
+     1.6
+    ]
+   ],
+   "y": 0,
+   "high": 14.0,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "a floor at +5",
+    "a flight that climbs 5 m on a run of 7.4"
+   ]
+  },
+  {
+   "id": "garden",
+   "kind": "court",
+   "at": [
+    -24.4,
+    5.0,
+    -10.55
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -0.8,
+      -2.7
+     ],
+     [
+      -0.8,
+      -21.0
+     ],
+     [
+      -30.0,
+      -24.0
+     ],
+     [
+      -48.0,
+      -20.0
+     ],
+     [
+      -48.0,
+      2.9
+     ],
+     [
+      -14.1,
+      2.9
+     ],
+     [
+      -14.1,
+      -2.7
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -0.8,
+     -2.7
+    ],
+    [
+     -0.8,
+     -21.0
+    ],
+    [
+     -30.0,
+     -24.0
+    ],
+    [
+     -48.0,
+     -20.0
+    ],
+    [
+     -48.0,
+     2.9
+    ],
+    [
+     -14.1,
+     2.9
+    ],
+    [
+     -14.1,
+     -2.7
+    ]
+   ],
+   "y": 5.0,
+   "high": 16.0,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "foes: 1"
+   ]
+  },
+  {
+   "id": "stairwell",
+   "kind": "stair",
+   "at": [
+    -20.1,
+    5.4,
+    10.4
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -22.6,
+      4.4
+     ],
+     [
+      -17.6,
+      4.4
+     ],
+     [
+      -17.6,
+      16.4
+     ],
+     [
+      -22.6,
+      16.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -22.6,
+     4.4
+    ],
+    [
+     -17.6,
+     4.4
+    ],
+    [
+     -17.6,
+     16.4
+    ],
+    [
+     -22.6,
+     16.4
+    ]
+   ],
+   "y": 5.4,
+   "high": 7.8,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "a floor at +10.2",
+    "a flight that climbs 4.8 m on a run of 6.4"
+   ]
+  },
+  {
+   "id": "parlour",
+   "kind": "hall",
+   "at": [
+    -9.25,
+    5.4,
+    10.4
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -16.5,
+      4.4
+     ],
+     [
+      -2.0,
+      4.4
+     ],
+     [
+      -2.0,
+      16.4
+     ],
+     [
+      -16.5,
+      16.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -16.5,
+     4.4
+    ],
+    [
+     -2.0,
+     4.4
+    ],
+    [
+     -2.0,
+     16.4
+    ],
+    [
+     -16.5,
+     16.4
+    ]
+   ],
+   "y": 5.4,
+   "high": 3.3,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "foes: 2"
+   ]
+  },
+  {
+   "id": "back_kitchen",
+   "kind": "hall",
+   "at": [
+    -29.35,
+    5.4,
+    9.7
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -35.0,
+      4.4
+     ],
+     [
+      -23.7,
+      4.4
+     ],
+     [
+      -23.7,
+      15.0
+     ],
+     [
+      -35.0,
+      15.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -35.0,
+     4.4
+    ],
+    [
+     -23.7,
+     4.4
+    ],
+    [
+     -23.7,
+     15.0
+    ],
+    [
+     -35.0,
+     15.0
+    ]
+   ],
+   "y": 5.4,
+   "high": 3.3,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "foes: 1"
+   ]
+  },
+  {
+   "id": "upstairs",
+   "kind": "hall",
+   "at": [
+    -29.35,
+    10.2,
+    10.4
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -35.0,
+      4.4
+     ],
+     [
+      -23.7,
+      4.4
+     ],
+     [
+      -23.7,
+      16.4
+     ],
+     [
+      -35.0,
+      16.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -35.0,
+     4.4
+    ],
+    [
+     -23.7,
+     4.4
+    ],
+    [
+     -23.7,
+     16.4
+    ],
+    [
+     -35.0,
+     16.4
+    ]
+   ],
+   "y": 10.2,
+   "high": 3.0,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "foes: 1"
+   ]
+  },
+  {
+   "id": "bedroom",
+   "kind": "hall",
+   "at": [
+    -9.25,
+    10.2,
+    10.4
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -16.5,
+      4.4
+     ],
+     [
+      -2.0,
+      4.4
+     ],
+     [
+      -2.0,
+      16.4
+     ],
+     [
+      -16.5,
+      16.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -16.5,
+     4.4
+    ],
+    [
+     -2.0,
+     4.4
+    ],
+    [
+     -2.0,
+     16.4
+    ],
+    [
+     -16.5,
+     16.4
+    ]
+   ],
+   "y": 10.2,
+   "high": 3.0,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": []
+  },
+  {
+   "id": "upper_landing",
+   "kind": "shaft",
+   "at": [
+    -20.1,
+    10.2,
+    20.0
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -23.0,
+      17.5
+     ],
+     [
+      -17.2,
+      17.5
+     ],
+     [
+      -17.2,
+      22.5
+     ],
+     [
+      -23.0,
+      22.5
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -23.0,
+     17.5
+    ],
+    [
+     -17.2,
+     17.5
+    ],
+    [
+     -17.2,
+     22.5
+    ],
+    [
+     -23.0,
+     22.5
+    ]
+   ],
+   "y": 10.2,
+   "high": 6.8,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "a floor at +14.2",
+    "a ladder of 4 m"
+   ]
+  },
+  {
+   "id": "gable",
+   "kind": "hall",
+   "at": [
+    -18.5,
+    14.2,
+    10.4
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -35.0,
+      4.4
+     ],
+     [
+      -2.0,
+      4.4
+     ],
+     [
+      -2.0,
+      16.4
+     ],
+     [
+      -35.0,
+      16.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -35.0,
+     4.4
+    ],
+    [
+     -2.0,
+     4.4
+    ],
+    [
+     -2.0,
+     16.4
+    ],
+    [
+     -35.0,
+     16.4
+    ]
+   ],
+   "y": 14.2,
+   "high": 1.0,
+   "roof": [
+    "",
+    6.4
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "foes: 2"
+   ]
+  },
+  {
+   "id": "back_stair",
+   "kind": "stair",
+   "at": [
+    -39.8,
+    5.4,
+    11.3
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -43.4,
+      7.6
+     ],
+     [
+      -36.2,
+      7.6
+     ],
+     [
+      -36.2,
+      15.0
+     ],
+     [
+      -43.4,
+      15.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -43.4,
+     7.6
+    ],
+    [
+     -36.2,
+     7.6
+    ],
+    [
+     -36.2,
+     15.0
+    ],
+    [
+     -43.4,
+     15.0
+    ]
+   ],
+   "y": 5.4,
+   "high": 11.8,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "a floor at +14.2",
+    "a floor at +9.8",
+    "a flight that climbs 2.2 m on a run of 3.6",
+    "a flight that climbs 2.2 m on a run of 3.6",
+    "a flight that climbs 2.2 m on a run of 3.6",
+    "a flight that climbs 2.2 m on a run of 3.6"
+   ]
+  },
+  {
+   "id": "cellar_stair",
+   "kind": "stair",
+   "at": [
+    -33.5,
+    0,
+    17.6
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -38.4,
+      16.2
+     ],
+     [
+      -28.6,
+      16.2
+     ],
+     [
+      -28.6,
+      19.0
+     ],
+     [
+      -38.4,
+      19.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -38.4,
+     16.2
+    ],
+    [
+     -28.6,
+     16.2
+    ],
+    [
+     -28.6,
+     19.0
+    ],
+    [
+     -38.4,
+     19.0
+    ]
+   ],
+   "y": 0,
+   "high": 8.4,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "a floor at +5.4",
+    "a flight that climbs 5.4 m on a run of 7.2"
+   ]
+  },
+  {
+   "id": "bins",
+   "kind": "hall",
+   "at": [
+    -44.8,
+    0,
+    17.3
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -50.0,
+      10.0
+     ],
+     [
+      -39.6,
+      10.0
+     ],
+     [
+      -39.6,
+      24.6
+     ],
+     [
+      -50.0,
+      24.6
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -50.0,
+     10.0
+    ],
+    [
+     -39.6,
+     10.0
+    ],
+    [
+     -39.6,
+     24.6
+    ],
+    [
+     -50.0,
+     24.6
+    ]
+   ],
+   "y": 0,
+   "high": 3.2,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "foes: 1"
+   ]
+  },
+  {
+   "id": "grave",
+   "kind": "cave",
+   "at": [
+    -40.5,
+    -3.2,
+    33.35
+   ],
+   "turn": 0,
+   "shape": [
+    "cave",
+    [
+     [
+      -49.0,
+      26.0
+     ],
+     [
+      -39.0,
+      25.7
+     ],
+     [
+      -31.5,
+      26.5
+     ],
+     [
+      -30.0,
+      33.0
+     ],
+     [
+      -34.0,
+      39.5
+     ],
+     [
+      -44.0,
+      41.0
+     ],
+     [
+      -51.0,
+      36.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -49.0,
+     26.0
+    ],
+    [
+     -39.0,
+     25.7
+    ],
+    [
+     -31.5,
+     26.5
+    ],
+    [
+     -30.0,
+     33.0
+    ],
+    [
+     -34.0,
+     39.5
+    ],
+    [
+     -44.0,
+     41.0
+    ],
+    [
+     -51.0,
+     36.0
+    ]
+   ],
+   "y": -3.2,
+   "high": 5.4,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "a floor at +0",
+    "a flight that climbs 3.2 m on a run of 4.4",
+    "foes: 2"
+   ]
+  },
+  {
+   "id": "nitre",
+   "kind": "passage",
+   "at": [
+    -34.9,
+    -8,
+    15.5
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -36.6,
+      24.6
+     ],
+     [
+      -37.2,
+      14.0
+     ],
+     [
+      -35.8,
+      6.4
+     ],
+     [
+      -32.6,
+      6.4
+     ],
+     [
+      -32.8,
+      14.0
+     ],
+     [
+      -33.2,
+      24.6
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -36.6,
+     24.6
+    ],
+    [
+     -37.2,
+     14.0
+    ],
+    [
+     -35.8,
+     6.4
+    ],
+    [
+     -32.6,
+     6.4
+    ],
+    [
+     -32.8,
+     14.0
+    ],
+    [
+     -33.2,
+     24.6
+    ]
+   ],
+   "y": -8,
+   "high": 7.0,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "a floor at -3.2",
+    "a ramp that climbs 4.8 m on a run of 14",
+    "foes: 1"
+   ]
+  },
+  {
+   "id": "elbow",
+   "kind": "cave",
+   "at": [
+    -17.5,
+    -12,
+    16.75
+   ],
+   "turn": 0,
+   "shape": [
+    "cave",
+    [
+     [
+      -31.4,
+      5.0
+     ],
+     [
+      -24.0,
+      1.5
+     ],
+     [
+      -12.0,
+      1.0
+     ],
+     [
+      -5.0,
+      5.0
+     ],
+     [
+      -3.4,
+      14.0
+     ],
+     [
+      -5.2,
+      24.0
+     ],
+     [
+      -5.4,
+      31.5
+     ],
+     [
+      -10.0,
+      32.5
+     ],
+     [
+      -18.0,
+      29.0
+     ],
+     [
+      -27.0,
+      28.0
+     ],
+     [
+      -31.4,
+      20.0
+     ],
+     [
+      -31.6,
+      12.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -31.4,
+     5.0
+    ],
+    [
+     -24.0,
+     1.5
+    ],
+    [
+     -12.0,
+     1.0
+    ],
+    [
+     -5.0,
+     5.0
+    ],
+    [
+     -3.4,
+     14.0
+    ],
+    [
+     -5.2,
+     24.0
+    ],
+    [
+     -5.4,
+     31.5
+    ],
+    [
+     -10.0,
+     32.5
+    ],
+    [
+     -18.0,
+     29.0
+    ],
+    [
+     -27.0,
+     28.0
+    ],
+    [
+     -31.4,
+     20.0
+    ],
+    [
+     -31.6,
+     12.0
+    ]
+   ],
+   "y": -12,
+   "high": 7.6,
+   "roof": [
+    "",
+    2.4
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "a floor at -8",
+    "a ramp that climbs 4 m on a run of 9.2"
+   ]
+  },
+  {
+   "id": "cellar_well",
+   "kind": "shaft",
+   "at": [
+    -2.5,
+    -12,
+    30.4
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -4.2,
+      28.4
+     ],
+     [
+      -0.8,
+      28.4
+     ],
+     [
+      -0.8,
+      32.4
+     ],
+     [
+      -4.2,
+      32.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -4.2,
+     28.4
+    ],
+    [
+     -0.8,
+     28.4
+    ],
+    [
+     -0.8,
+     32.4
+    ],
+    [
+     -4.2,
+     32.4
+    ]
+   ],
+   "y": -12,
+   "high": 14.4,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": [
+    "a floor at -5",
+    "a floor at +0",
+    "a ladder of 7 m",
+    "a ladder of 5 m"
+   ]
+  },
+  {
+   "id": "street_cellar",
+   "kind": "passage",
+   "at": [
+    -2.35,
+    0,
+    16.0
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -3.8,
+      5.0
+     ],
+     [
+      -0.9,
+      5.0
+     ],
+     [
+      -0.9,
+      27.0
+     ],
+     [
+      -3.8,
+      27.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -3.8,
+     5.0
+    ],
+    [
+     -0.9,
+     5.0
+    ],
+    [
+     -0.9,
+     27.0
+    ],
+    [
+     -3.8,
+     27.0
+    ]
+   ],
+   "y": 0,
+   "high": 3.4,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": []
+  },
+  {
+   "id": "cellar",
+   "kind": "hall",
+   "at": [
+    -16.25,
+    0,
+    16.0
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -27.6,
+      5.0
+     ],
+     [
+      -4.9,
+      5.0
+     ],
+     [
+      -4.9,
+      27.0
+     ],
+     [
+      -27.6,
+      27.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -27.6,
+     5.0
+    ],
+    [
+     -4.9,
+     5.0
+    ],
+    [
+     -4.9,
+     27.0
+    ],
+    [
+     -27.6,
+     27.0
+    ]
+   ],
+   "y": 0,
+   "high": 3.9,
+   "roof": [
+    "",
+    0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "",
+   "say": []
+  }
+ ],
+ "ways": [
+  {
+   "a": "doorway",
+   "b": null,
+   "at": [
+    0,
+    0
+   ],
+   "y": 0,
+   "wide": 1.8,
+   "high": 3,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a gap in the bank wall, two granite posts, no gate"
+  },
+  {
+   "a": "doorway",
+   "b": "garden",
+   "at": [
+    -13.6,
+    0
+   ],
+   "y": 5.0,
+   "wide": 2.0,
+   "high": 3,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "open"
+  },
+  {
+   "a": "garden",
+   "b": "stairwell",
+   "at": [
+    -20.1,
+    3.6
+   ],
+   "y": 5.4,
+   "wide": 1.4,
+   "high": 2.7,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "THE FRONT DOOR: flat under a broken fanlight, Ionic pilasters, pediment; unlocked"
+  },
+  {
+   "a": "stairwell",
+   "b": "parlour",
+   "at": [
+    -17,
+    8
+   ],
+   "y": 5.4,
+   "wide": 1.3,
+   "high": 2.4,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "flat; six-panel door, open"
+  },
+  {
+   "a": "stairwell",
+   "b": "back_kitchen",
+   "at": [
+    -23.1,
+    13
+   ],
+   "y": 5.4,
+   "wide": 1.3,
+   "high": 2.4,
+   "head": "",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": null,
+   "note": "flat; six-panel door, a dresser fallen against it on the kitchen side"
+  },
+  {
+   "a": "stairwell",
+   "b": "upstairs",
+   "at": [
+    -23.1,
+    8
+   ],
+   "y": 10.2,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "flat; open"
+  },
+  {
+   "a": "stairwell",
+   "b": "bedroom",
+   "at": [
+    -17,
+    8
+   ],
+   "y": 10.2,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": null,
+   "note": "flat; two bolts on the landing side rusted fast, the panel broken out from within"
+  },
+  {
+   "a": "stairwell",
+   "b": "upper_landing",
+   "at": [
+    -20,
+    17
+   ],
+   "y": 10.2,
+   "wide": 1.4,
+   "high": 2.3,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "flat; no leaf"
+  },
+  {
+   "a": "upper_landing",
+   "b": "gable",
+   "at": [
+    -20,
+    17
+   ],
+   "y": 14.2,
+   "wide": 1.4,
+   "high": 2.3,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a hatch in the eaves, no leaf"
+  },
+  {
+   "a": "gable",
+   "b": "bedroom",
+   "at": [
+    -9,
+    10
+   ],
+   "y": 14.2,
+   "wide": 2,
+   "high": 2,
+   "head": "",
+   "kind": "drop",
+   "leaf": "",
+   "side": null,
+   "note": "boards gone between two joists"
+  },
+  {
+   "a": "gable",
+   "b": "back_stair",
+   "at": [
+    -35.6,
+    11
+   ],
+   "y": 14.2,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "flat, low; batten door, open"
+  },
+  {
+   "a": "back_stair",
+   "b": "back_kitchen",
+   "at": [
+    -35.6,
+    11
+   ],
+   "y": 5.4,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "flat; batten door, open"
+  },
+  {
+   "a": "back_kitchen",
+   "b": "cellar_stair",
+   "at": [
+    -30,
+    15.6
+   ],
+   "y": 5.4,
+   "wide": 1.3,
+   "high": 2.4,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "flat; a plank door, its lock drawn"
+  },
+  {
+   "a": "cellar_stair",
+   "b": "bins",
+   "at": [
+    -39,
+    17.6
+   ],
+   "y": 0,
+   "wide": 1.4,
+   "high": 2.4,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "flat, brick jambs"
+  },
+  {
+   "a": "bins",
+   "b": "grave",
+   "at": [
+    -44,
+    25.2
+   ],
+   "y": 0,
+   "wide": 1.6,
+   "high": 2.2,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "broken: the foundation fallen outward"
+  },
+  {
+   "a": "grave",
+   "b": "nitre",
+   "at": [
+    -34.8,
+    25.5
+   ],
+   "y": -3.2,
+   "wide": 1.8,
+   "high": 2.2,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "broken, between two roots"
+  },
+  {
+   "a": "nitre",
+   "b": "elbow",
+   "at": [
+    -32,
+    8.5
+   ],
+   "y": -8,
+   "wide": 2.4,
+   "high": 2.8,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "broken"
+  },
+  {
+   "a": "elbow",
+   "b": "cellar_well",
+   "at": [
+    -4.8,
+    30.4
+   ],
+   "y": -12,
+   "wide": 1.6,
+   "high": 2.4,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "slab: a stone of the well's lining fallen"
+  },
+  {
+   "a": "cellar_well",
+   "b": "street_cellar",
+   "at": [
+    -2.3,
+    27.7
+   ],
+   "y": 0,
+   "wide": 1.4,
+   "high": 2.3,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "flat; no leaf"
+  },
+  {
+   "a": "street_cellar",
+   "b": "doorway",
+   "at": [
+    -2.0,
+    3.3
+   ],
+   "y": 0,
+   "wide": 1.4,
+   "high": 2.4,
+   "head": "",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": null,
+   "note": "THE STREET DOOR: thin boards, bolted within"
+  },
+  {
+   "a": "street_cellar",
+   "b": "cellar",
+   "at": [
+    -4.35,
+    16
+   ],
+   "y": 0,
+   "wide": 1.8,
+   "high": 2.5,
+   "head": "",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "flat; \"the decrepit plank door\", standing open; the mist"
+  }
+ ],
+ "ring": null
+}

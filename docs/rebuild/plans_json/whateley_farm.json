@@ -1,0 +1,2742 @@
+{
+ "id": "whateley_farm",
+ "chambers": [
+  {
+   "id": "yard",
+   "kind": "court",
+   "at": [
+    -10.6,
+    0.0,
+    -27.3
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      -2.5,
+      -0.5
+     ],
+     [
+      2.5,
+      -0.5
+     ],
+     [
+      14.0,
+      -6.0
+     ],
+     [
+      14.0,
+      -44.8
+     ],
+     [
+      -2.4,
+      -44.8
+     ],
+     [
+      -2.6,
+      -51.0
+     ],
+     [
+      -33.8,
+      -51.0
+     ],
+     [
+      -38.0,
+      -44.0
+     ],
+     [
+      -38.0,
+      -25.0
+     ],
+     [
+      -31.0,
+      -24.0
+     ],
+     [
+      -31.0,
+      -12.0
+     ],
+     [
+      -18.0,
+      -5.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -2.5,
+     -0.5
+    ],
+    [
+     2.5,
+     -0.5
+    ],
+    [
+     14.0,
+     -6.0
+    ],
+    [
+     14.0,
+     -44.8
+    ],
+    [
+     -2.4,
+     -44.8
+    ],
+    [
+     -2.6,
+     -51.0
+    ],
+    [
+     -33.8,
+     -51.0
+    ],
+    [
+     -38.0,
+     -44.0
+    ],
+    [
+     -38.0,
+     -25.0
+    ],
+    [
+     -31.0,
+     -24.0
+    ],
+    [
+     -31.0,
+     -12.0
+    ],
+    [
+     -18.0,
+     -5.0
+    ]
+   ],
+   "y": 0.0,
+   "high": 14.0,
+   "roof": [
+    "sky",
+    0.0
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      13,
+      -30.2
+     ],
+     "b": [
+      13,
+      -36.8
+     ],
+     "y0": 0,
+     "y1": 4.7,
+     "wide": 1.4,
+     "ramp": false,
+     "under": "open",
+     "name": "the outside stair of the shed"
+    },
+    {
+     "k": "floor",
+     "y": 4.7,
+     "under": "open",
+     "name": "its head",
+     "poly": [
+      [
+       14.0,
+       -38.0
+      ],
+      [
+       14.0,
+       -36.8
+      ],
+      [
+       12.3,
+       -36.8
+      ],
+      [
+       12.3,
+       -38.0
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": "the round prints go from the burst west end over the west wall; the runway's gate is barred from the other side; the house's door is timbered within"
+  },
+  {
+   "id": "toolhouse",
+   "kind": "hall",
+   "at": [
+    -35.6,
+    0.0,
+    -18.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    6.0,
+    8.0
+   ],
+   "poly": [
+    [
+     -38.6,
+     -14.0
+    ],
+    [
+     -32.6,
+     -14.0
+    ],
+    [
+     -32.6,
+     -22.0
+    ],
+    [
+     -38.6,
+     -22.0
+    ]
+   ],
+   "y": 0.0,
+   "high": 2.6,
+   "roof": [
+    "slant",
+    1.8
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "the roof is low on the west"
+  },
+  {
+   "id": "shed",
+   "kind": "hall",
+   "at": [
+    19.2,
+    0.0,
+    -34.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    8.0,
+    14.0
+   ],
+   "poly": [
+    [
+     15.2,
+     -27.0
+    ],
+    [
+     23.2,
+     -27.0
+    ],
+    [
+     23.2,
+     -41.0
+    ],
+    [
+     15.2,
+     -41.0
+    ]
+   ],
+   "y": 0.0,
+   "high": 3.0,
+   "roof": [
+    "beams",
+    0.3
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "a grindstone; harness on the walls"
+  },
+  {
+   "id": "garret",
+   "kind": "hall",
+   "at": [
+    19.2,
+    4.7,
+    -34.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    8.0,
+    14.0
+   ],
+   "poly": [
+    [
+     15.2,
+     -27.0
+    ],
+    [
+     23.2,
+     -27.0
+    ],
+    [
+     23.2,
+     -41.0
+    ],
+    [
+     15.2,
+     -41.0
+    ]
+   ],
+   "y": 4.7,
+   "high": 1.3,
+   "roof": [
+    "truss",
+    2.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "the ridge runs north to south; the lit window in the south gable at (19.2, -27)"
+  },
+  {
+   "id": "penrow",
+   "kind": "passage",
+   "at": [
+    19.6,
+    0.0,
+    -58.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    6.0,
+    28.4
+   ],
+   "poly": [
+    [
+     16.6,
+     -44.4
+    ],
+    [
+     22.6,
+     -44.4
+    ],
+    [
+     22.6,
+     -72.8
+    ],
+    [
+     16.6,
+     -72.8
+    ]
+   ],
+   "y": 0.0,
+   "high": 3.0,
+   "roof": [
+    "beams",
+    0.3
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "hayloft",
+   "kind": "hall",
+   "at": [
+    19.6,
+    4.7,
+    -58.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    6.0,
+    28.4
+   ],
+   "poly": [
+    [
+     16.6,
+     -44.4
+    ],
+    [
+     22.6,
+     -44.4
+    ],
+    [
+     22.6,
+     -72.8
+    ],
+    [
+     16.6,
+     -72.8
+    ]
+   ],
+   "y": 4.7,
+   "high": 1.3,
+   "roof": [
+    "truss",
+    2.6
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "trap: the kegs come down the middle, from the north end to the south; the ridge runs north to south; hay door in the west wall at z -66"
+  },
+  {
+   "id": "stalls",
+   "kind": "hall",
+   "at": [
+    13.0,
+    0.0,
+    -87.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    15.0,
+    24.0
+   ],
+   "poly": [
+    [
+     5.5,
+     -75.0
+    ],
+    [
+     20.5,
+     -75.0
+    ],
+    [
+     20.5,
+     -99.0
+    ],
+    [
+     5.5,
+     -99.0
+    ]
+   ],
+   "y": 0.0,
+   "high": 3.0,
+   "roof": [
+    "beams",
+    0.4
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "hay_stair",
+   "kind": "stair",
+   "at": [
+    2.8,
+    0.0,
+    -92.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    2.8,
+    11.0
+   ],
+   "poly": [
+    [
+     1.4,
+     -86.5
+    ],
+    [
+     4.2,
+     -86.5
+    ],
+    [
+     4.2,
+     -97.5
+    ],
+    [
+     1.4,
+     -97.5
+    ]
+   ],
+   "y": 0.0,
+   "high": 7.4,
+   "roof": [
+    "slant",
+    0.4
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      2.8,
+      -88
+     ],
+     "b": [
+      2.8,
+      -94.8
+     ],
+     "y0": 0,
+     "y1": 4.7,
+     "wide": 2.4,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": 4.7,
+     "under": "solid",
+     "name": "the head",
+     "poly": [
+      [
+       4.2,
+       -97.5
+      ],
+      [
+       4.2,
+       -94.8
+      ],
+      [
+       1.4,
+       -94.8
+      ],
+      [
+       1.4,
+       -97.5
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": "the roof is low on the west; slits of moon between the boards of the west wall"
+  },
+  {
+   "id": "barn",
+   "kind": "hall",
+   "at": [
+    13.0,
+    4.7,
+    -87.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    15.0,
+    24.0
+   ],
+   "poly": [
+    [
+     5.5,
+     -75.0
+    ],
+    [
+     20.5,
+     -75.0
+    ],
+    [
+     20.5,
+     -99.0
+    ],
+    [
+     5.5,
+     -99.0
+    ]
+   ],
+   "y": 4.7,
+   "high": 5.3,
+   "roof": [
+    "truss",
+    5.5
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "pasture",
+   "kind": "court",
+   "at": [
+    -15.2,
+    4.7,
+    -95.1
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      22.0,
+      -100.6
+     ],
+     [
+      22.0,
+      -111.0
+     ],
+     [
+      -38.5,
+      -111.0
+     ],
+     [
+      -38.5,
+      -73.6
+     ],
+     [
+      -30.0,
+      -75.6
+     ],
+     [
+      -1.0,
+      -75.6
+     ],
+     [
+      -1.0,
+      -100.6
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     22.0,
+     -100.6
+    ],
+    [
+     22.0,
+     -111.0
+    ],
+    [
+     -38.5,
+     -111.0
+    ],
+    [
+     -38.5,
+     -73.6
+    ],
+    [
+     -30.0,
+     -75.6
+    ],
+    [
+     -1.0,
+     -75.6
+    ],
+    [
+     -1.0,
+     -100.6
+    ]
+   ],
+   "y": 4.7,
+   "high": 12.3,
+   "roof": [
+    "sky",
+    0.0
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 8.4,
+     "under": "solid",
+     "name": "the height of the field, level with the eaves",
+     "poly": [
+      [
+       -24.0,
+       -111.0
+      ],
+      [
+       -24.0,
+       -75.6
+      ],
+      [
+       -11.0,
+       -75.6
+      ],
+      [
+       -11.0,
+       -111.0
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      2,
+      -105.8
+     ],
+     "b": [
+      -11,
+      -105.8
+     ],
+     "y0": 4.7,
+     "y1": 8.4,
+     "wide": 9.6,
+     "ramp": true,
+     "under": "solid",
+     "name": "the field climbs west"
+    },
+    {
+     "k": "flight",
+     "a": [
+      -24,
+      -91
+     ],
+     "b": [
+      -33,
+      -91
+     ],
+     "y0": 8.4,
+     "y1": 4.7,
+     "wide": 34,
+     "ramp": true,
+     "under": "solid",
+     "name": "and falls to the lean-to at the corner of the house"
+    }
+   ],
+   "pits": [],
+   "note": "the ground is one field: 4.7 behind the barn and at the west corner, 8.4 along the middle; along its south edge the shingles of the house come down to it (the eaves at 8, the ridge at 15)"
+  },
+  {
+   "id": "loft",
+   "kind": "shaft",
+   "at": [
+    -36.4,
+    -3.6,
+    -66.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    4.6,
+    9.0
+   ],
+   "poly": [
+    [
+     -38.7,
+     -61.5
+    ],
+    [
+     -34.1,
+     -61.5
+    ],
+    [
+     -34.1,
+     -70.5
+    ],
+    [
+     -38.7,
+     -70.5
+    ]
+   ],
+   "y": -3.6,
+   "high": 9.6,
+   "roof": [
+    "slant",
+    1.6
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "open",
+     "name": "a deck at the kitchen's height",
+     "poly": [
+      [
+       -34.1,
+       -70.5
+      ],
+      [
+       -34.1,
+       -61.5
+      ],
+      [
+       -38.7,
+       -61.5
+      ],
+      [
+       -38.7,
+       -70.5
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -37.3,
+        -65.4
+       ],
+       [
+        -37.3,
+        -64.0
+       ],
+       [
+        -38.7,
+        -64.0
+       ],
+       [
+        -38.7,
+        -65.4
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 4.7,
+     "under": "open",
+     "name": "what is left of the upper floor",
+     "poly": [
+      [
+       -34.1,
+       -70.5
+      ],
+      [
+       -34.1,
+       -67.4
+      ],
+      [
+       -38.7,
+       -67.4
+      ],
+      [
+       -38.7,
+       -70.5
+      ]
+     ],
+     "holes": [
+      [
+       [
+        -37.3,
+        -68.6
+       ],
+       [
+        -37.3,
+        -67.4
+       ],
+       [
+        -38.7,
+        -67.4
+       ],
+       [
+        -38.7,
+        -68.6
+       ]
+      ]
+     ]
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -37.9,
+      -67.2
+     ],
+     "y0": 0,
+     "y1": 4.7,
+     "look": "wood",
+     "name": "wood"
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -37.9,
+      -63.8
+     ],
+     "y0": -3.6,
+     "y1": 0,
+     "look": "wood",
+     "name": "wood"
+    }
+   ],
+   "pits": [],
+   "note": "the roof is low on the west and torn open at its north end, where one comes in"
+  },
+  {
+   "id": "goldcellar",
+   "kind": "cave",
+   "at": [
+    -27.2,
+    -3.6,
+    -58.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "cave",
+    [
+     [
+      -32.5,
+      -61.0
+     ],
+     [
+      -32.5,
+      -55.5
+     ],
+     [
+      -29.0,
+      -54.6
+     ],
+     [
+      -22.0,
+      -54.6
+     ],
+     [
+      -21.5,
+      -59.0
+     ],
+     [
+      -25.0,
+      -62.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -32.5,
+     -61.0
+    ],
+    [
+     -32.5,
+     -55.5
+    ],
+    [
+     -29.0,
+     -54.6
+    ],
+    [
+     -22.0,
+     -54.6
+    ],
+    [
+     -21.5,
+     -59.0
+    ],
+    [
+     -25.0,
+     -62.0
+    ]
+   ],
+   "y": -3.6,
+   "high": 2.0,
+   "roof": [
+    "cave",
+    0.5
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "kitchen",
+   "kind": "hall",
+   "at": [
+    -27.0,
+    0.0,
+    -59.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    11.0,
+    12.0
+   ],
+   "poly": [
+    [
+     -32.5,
+     -53.6
+    ],
+    [
+     -21.5,
+     -53.6
+    ],
+    [
+     -21.5,
+     -65.6
+    ],
+    [
+     -32.5,
+     -65.6
+    ]
+   ],
+   "y": 0.0,
+   "high": 3.2,
+   "roof": [
+    "beams",
+    0.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "one drop from the ceiling in a while, at (-24, -60)"
+  },
+  {
+   "id": "boarded",
+   "kind": "hall",
+   "at": [
+    -15.4,
+    0.0,
+    -57.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    9.0,
+    8.0
+   ],
+   "poly": [
+    [
+     -19.9,
+     -53.6
+    ],
+    [
+     -10.9,
+     -53.6
+    ],
+    [
+     -10.9,
+     -61.6
+    ],
+    [
+     -19.9,
+     -61.6
+    ]
+   ],
+   "y": 0.0,
+   "high": 3.2,
+   "roof": [
+    "beams",
+    0.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "the bed's quilt takes one slow drip"
+  },
+  {
+   "id": "bookroom",
+   "kind": "hall",
+   "at": [
+    -15.4,
+    0.0,
+    -66.8
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    9.0,
+    7.6
+   ],
+   "poly": [
+    [
+     -19.9,
+     -63.0
+    ],
+    [
+     -10.9,
+     -63.0
+    ],
+    [
+     -10.9,
+     -70.6
+    ],
+    [
+     -19.9,
+     -70.6
+    ]
+   ],
+   "y": 0.0,
+   "high": 3.2,
+   "roof": [
+    "beams",
+    0.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "backhall",
+   "kind": "passage",
+   "at": [
+    -7.4,
+    0.0,
+    -62.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    4.6,
+    16.0
+   ],
+   "poly": [
+    [
+     -9.7,
+     -54.6
+    ],
+    [
+     -5.1,
+     -54.6
+    ],
+    [
+     -5.1,
+     -70.6
+    ],
+    [
+     -9.7,
+     -70.6
+    ]
+   ],
+   "y": 0.0,
+   "high": 3.2,
+   "roof": [
+    "beams",
+    0.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "landing",
+   "kind": "court",
+   "at": [
+    6.7,
+    0.0,
+    -59.3
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      -1.4,
+      -46.6
+     ],
+     [
+      14.8,
+      -46.6
+     ],
+     [
+      14.8,
+      -72.0
+     ],
+     [
+      -1.4,
+      -72.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -1.4,
+     -46.6
+    ],
+    [
+     14.8,
+     -46.6
+    ],
+    [
+     14.8,
+     -72.0
+    ],
+    [
+     -1.4,
+     -72.0
+    ]
+   ],
+   "y": 0.0,
+   "high": 14.0,
+   "roof": [
+    "sky",
+    0.0
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      10.4,
+      -66
+     ],
+     "b": [
+      -1.4,
+      -66
+     ],
+     "y0": 0,
+     "y1": 4.5,
+     "wide": 2.6,
+     "ramp": true,
+     "under": "open",
+     "name": "the cleated runway"
+    }
+   ],
+   "pits": [],
+   "note": "the space under the ramp is open: one can walk beneath its upper half"
+  },
+  {
+   "id": "upstairs",
+   "kind": "hall",
+   "at": [
+    -18.0,
+    4.5,
+    -62.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    30.0,
+    19.0
+   ],
+   "poly": [
+    [
+     -33.0,
+     -53.1
+    ],
+    [
+     -3.0,
+     -53.1
+    ],
+    [
+     -3.0,
+     -72.1
+    ],
+    [
+     -33.0,
+     -72.1
+    ]
+   ],
+   "y": 4.5,
+   "high": 3.5,
+   "roof": [
+    "truss",
+    7.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "the west third of the roof (x -33 to -23) and the west gable are gone from 1.3 m above the floor up: ribs, hanging boards, sky; three posts of the old frame at (-24.6, -58), (-24.6, -67.2) and (-4.4, -56.4), .3 m thick; the planked bulk of the stair-head, 2 by 2.6 m and 1.2 high, at (-5, -70); the scar of the chimney at (-16, -62.6), 2.4 m square"
+  }
+ ],
+ "ways": [
+  {
+   "a": "yard",
+   "b": null,
+   "at": [
+    0.0,
+    -0.4
+   ],
+   "y": 0.0,
+   "wide": 4.0,
+   "high": 3.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the farm's gate, off its hinges"
+  },
+  {
+   "a": "yard",
+   "b": "toolhouse",
+   "at": [
+    -31.8,
+    -18.0
+   ],
+   "y": 0.0,
+   "wide": 1.5,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a sound new door, its padlock burst outward"
+  },
+  {
+   "a": "yard",
+   "b": "shed",
+   "at": [
+    14.6,
+    -34.0
+   ],
+   "y": 0.0,
+   "wide": 2.6,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a sliding door, half back"
+  },
+  {
+   "a": "garret",
+   "b": "yard",
+   "at": [
+    14.6,
+    -37.2
+   ],
+   "y": 4.7,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "garret",
+   "note": "a door at the head of an outside stair, bolted within"
+  },
+  {
+   "a": "shed",
+   "b": "penrow",
+   "at": [
+    19.2,
+    -42.7
+   ],
+   "y": 0.0,
+   "wide": 1.6,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "penrow",
+   "b": "stalls",
+   "at": [
+    18.0,
+    -73.9
+   ],
+   "y": 0.0,
+   "wide": 1.8,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "penrow",
+   "b": "landing",
+   "at": [
+    15.7,
+    -58.0
+   ],
+   "y": 1.1,
+   "wide": 3.0,
+   "high": 1.0,
+   "head": "flat",
+   "kind": "window",
+   "leaf": "",
+   "side": null,
+   "note": "a slatted cattle-window"
+  },
+  {
+   "a": "stalls",
+   "b": "hay_stair",
+   "at": [
+    4.8,
+    -89.0
+   ],
+   "y": 0.0,
+   "wide": 1.4,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the ground passage of the barn's west side"
+  },
+  {
+   "a": "hay_stair",
+   "b": "barn",
+   "at": [
+    4.8,
+    -96.0
+   ],
+   "y": 4.7,
+   "wide": 1.6,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "up on the threshing floor"
+  },
+  {
+   "a": "barn",
+   "b": "hayloft",
+   "at": [
+    19.6,
+    -73.8
+   ],
+   "y": 4.7,
+   "wide": 1.6,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "hayloft",
+   "b": "garret",
+   "at": [
+    19.4,
+    -42.7
+   ],
+   "y": 4.7,
+   "wide": 1.4,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "under the same roof, a plank door"
+  },
+  {
+   "a": "hayloft",
+   "b": "landing",
+   "at": [
+    15.7,
+    -66.0
+   ],
+   "y": 5.6,
+   "wide": 1.8,
+   "high": 1.8,
+   "head": "flat",
+   "kind": "window",
+   "leaf": "",
+   "side": null,
+   "note": "the hay door: hoist beam and empty air"
+  },
+  {
+   "a": "barn",
+   "b": "pasture",
+   "at": [
+    9.0,
+    -99.8
+   ],
+   "y": 4.7,
+   "wide": 4.0,
+   "high": 4.0,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the great doors, uphill side: a cart drives in from the field"
+  },
+  {
+   "a": "pasture",
+   "b": "loft",
+   "at": [
+    -36.4,
+    -72.1
+   ],
+   "y": 4.7,
+   "wide": 1.5,
+   "high": 2.2,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "where the lean-to roof is torn"
+  },
+  {
+   "a": "loft",
+   "b": "goldcellar",
+   "at": [
+    -33.3,
+    -61.8
+   ],
+   "y": -3.6,
+   "wide": 1.3,
+   "high": 2.2,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "behind a stack of boards"
+  },
+  {
+   "a": "loft",
+   "b": "kitchen",
+   "at": [
+    -33.3,
+    -64.4
+   ],
+   "y": 0.0,
+   "wide": 1.3,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "loft",
+   "note": "a cupboard's back, nailed from the kitchen, kicked out from the loft"
+  },
+  {
+   "a": "kitchen",
+   "b": "yard",
+   "at": [
+    -27.0,
+    -52.3
+   ],
+   "y": 0.0,
+   "wide": 1.5,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "kitchen",
+   "note": "the only ground-floor door: a timber across it, inside"
+  },
+  {
+   "a": "kitchen",
+   "b": "boarded",
+   "at": [
+    -20.7,
+    -57.6
+   ],
+   "y": 0.0,
+   "wide": 1.3,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "boarded",
+   "b": "bookroom",
+   "at": [
+    -15.4,
+    -62.3
+   ],
+   "y": 0.0,
+   "wide": 1.3,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "bookroom",
+   "b": "backhall",
+   "at": [
+    -10.3,
+    -66.0
+   ],
+   "y": 0.0,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "behind the last bookcase"
+  },
+  {
+   "a": "backhall",
+   "b": "landing",
+   "at": [
+    -3.2,
+    -57.0
+   ],
+   "y": 0.0,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "nailed up from inside with four planks (they break)"
+  },
+  {
+   "a": "landing",
+   "b": "yard",
+   "at": [
+    5.0,
+    -45.7
+   ],
+   "y": 0.0,
+   "wide": 3.0,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "landing",
+   "note": "the barred gate of the runway's court"
+  },
+  {
+   "a": "landing",
+   "b": "upstairs",
+   "at": [
+    -2.2,
+    -66.0
+   ],
+   "y": 4.5,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the mist; the plank door in the rear of the east gable end"
+  }
+ ],
+ "ring": {
+  "chamber": "upstairs",
+  "x": -14,
+  "z": -62.6,
+  "r": 9
+ },
+ "foes": [
+  {
+   "chamber": "yard",
+   "id": "martense_degenerate",
+   "x": -14,
+   "z": -48,
+   "y": 0,
+   "note": "goes along the front wall, trying boards"
+  },
+  {
+   "chamber": "toolhouse",
+   "id": "rat_swarm",
+   "x": -36.6,
+   "z": -20.4,
+   "y": 0,
+   "note": "under the trough"
+  },
+  {
+   "chamber": "shed",
+   "id": "martense_degenerate",
+   "x": 19.6,
+   "z": -30,
+   "y": 0,
+   "note": "sits in the sleigh"
+  },
+  {
+   "chamber": "penrow",
+   "id": "martense_degenerate",
+   "x": 19,
+   "z": -61.6,
+   "y": 0,
+   "note": "crouches in the fourth stall on the left, a chain round its own ankle, long enough"
+  },
+  {
+   "chamber": "stalls",
+   "id": "rat_swarm",
+   "x": 16,
+   "z": -80,
+   "y": 0,
+   "note": "in the bedding"
+  },
+  {
+   "chamber": "stalls",
+   "id": "rat_swarm",
+   "x": 10,
+   "z": -92,
+   "y": 0,
+   "note": "in the bedding"
+  },
+  {
+   "chamber": "stalls",
+   "id": "thousand_young",
+   "x": 17.4,
+   "z": -95.4,
+   "y": 0,
+   "note": "where the bull's box is, its back pressed to the beams"
+  },
+  {
+   "chamber": "barn",
+   "id": "martense_degenerate",
+   "x": 9,
+   "z": -81,
+   "y": 4.7,
+   "note": "forks old hay from one mow to the other, and then back"
+  },
+  {
+   "chamber": "barn",
+   "id": "martense_degenerate",
+   "x": 17.6,
+   "z": -82,
+   "y": 4.7,
+   "note": "asleep in the hay that is being moved"
+  },
+  {
+   "chamber": "pasture",
+   "id": "mi_go",
+   "x": -16,
+   "z": -108.6,
+   "y": 8.4,
+   "note": "stands on the wall at the top, looking at the house also"
+  },
+  {
+   "chamber": "pasture",
+   "id": "martense_degenerate",
+   "x": -20,
+   "z": -82,
+   "y": 8.4,
+   "note": "digs"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "rat_swarm",
+   "x": -25,
+   "z": -57.6,
+   "y": -3.6,
+   "note": "keeps the gold"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "martense_degenerate",
+   "x": -29.4,
+   "z": -59,
+   "y": 0,
+   "note": "stands on the table, its ear against the ceiling"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "rat_swarm",
+   "x": -17.6,
+   "z": -68.6,
+   "y": 0,
+   "note": "in the lowest shelf, in a nest of black-letter"
+  }
+ ],
+ "finds": [
+  {
+   "chamber": "garret",
+   "id": "an Echo casket",
+   "x": 18.6,
+   "z": -28,
+   "y": 4.7,
+   "note": "beneath the bureau"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "the old gold: 600 Echoes",
+   "x": -23,
+   "z": -55.6,
+   "y": -3.6,
+   "note": "in the fourth chest"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "the *Woodsman's Axe*",
+   "x": -31,
+   "z": -54.6,
+   "y": 0,
+   "note": "in the block by the wood-box"
+  },
+  {
+   "chamber": "boarded",
+   "id": "a box of cartridges",
+   "x": -18.8,
+   "z": -60.6,
+   "y": 0,
+   "note": "in the drawer of the night-stand"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "the *Silver Vial of the Boarded Rooms*",
+   "x": -14,
+   "z": -62.6,
+   "y": 4.5,
+   "note": "on the boards, in the moon, when he is dead"
+  }
+ ],
+ "things": [
+  {
+   "chamber": "yard",
+   "id": "timbers_burst",
+   "x": -30,
+   "z": -47.6,
+   "y": 0,
+   "note": "under the burst west end, and flung across the yard"
+  },
+  {
+   "chamber": "yard",
+   "id": "timbers_burst",
+   "x": -22,
+   "z": -39,
+   "y": 0,
+   "note": "under the burst west end, and flung across the yard"
+  },
+  {
+   "chamber": "yard",
+   "id": "timbers_burst",
+   "x": -33,
+   "z": -36,
+   "y": 0,
+   "note": "under the burst west end, and flung across the yard"
+  },
+  {
+   "chamber": "yard",
+   "id": "well_sweep",
+   "x": -9,
+   "z": -26,
+   "y": 0,
+   "note": "left of the way to the house"
+  },
+  {
+   "chamber": "yard",
+   "id": "cart_broken_a",
+   "x": 9,
+   "z": -7.4,
+   "y": 0,
+   "note": "by the wall"
+  },
+  {
+   "chamber": "yard",
+   "id": "wall_tumbled_a",
+   "x": -30.4,
+   "z": -14,
+   "y": 0,
+   "note": "the west wall, where the strip leaves"
+  },
+  {
+   "chamber": "yard",
+   "id": "wall_tumbled_a",
+   "x": -30.4,
+   "z": -20,
+   "y": 0,
+   "note": "the west wall, where the strip leaves"
+  },
+  {
+   "chamber": "yard",
+   "id": "wall_tumbled_a",
+   "x": -37.4,
+   "z": -30,
+   "y": 0,
+   "note": "the west wall, where the strip leaves"
+  },
+  {
+   "chamber": "yard",
+   "id": "wall_tumbled_a",
+   "x": -37.4,
+   "z": -37,
+   "y": 0,
+   "note": "the west wall, where the strip leaves"
+  },
+  {
+   "chamber": "toolhouse",
+   "id": "pen_broken",
+   "x": -36,
+   "z": -21.4,
+   "y": 0,
+   "note": "smaller, in its corner"
+  },
+  {
+   "chamber": "shed",
+   "id": "sleigh_cutter",
+   "x": 20.8,
+   "z": -29,
+   "y": 0,
+   "note": "its north end"
+  },
+  {
+   "chamber": "shed",
+   "id": "cowbells_nails",
+   "x": 17,
+   "z": -40.7,
+   "y": 0,
+   "note": "on the wall by the cow-run's door, 1.8 m up"
+  },
+  {
+   "chamber": "shed",
+   "id": "tools_a",
+   "x": 22.9,
+   "z": -34,
+   "y": 0,
+   "note": "on the east wall"
+  },
+  {
+   "chamber": "shed",
+   "id": "barrel_oak_a",
+   "x": 15.8,
+   "z": -29,
+   "y": 0,
+   "note": "at the wall"
+  },
+  {
+   "chamber": "shed",
+   "id": "barrel_oak_a",
+   "x": 15.8,
+   "z": -30.2,
+   "y": 0,
+   "note": "at the wall"
+  },
+  {
+   "chamber": "shed",
+   "id": "barrel_oak_a",
+   "x": 16.8,
+   "z": -28.4,
+   "y": 0,
+   "note": "at the wall"
+  },
+  {
+   "chamber": "garret",
+   "id": "bed_double_long",
+   "x": 22.4,
+   "z": -34.6,
+   "y": 4.7,
+   "note": "under the slope of the roof"
+  },
+  {
+   "chamber": "garret",
+   "id": "bureau_ledgers",
+   "x": 18.4,
+   "z": -27.6,
+   "y": 4.7,
+   "note": "under the lit window of the south gable, the lamp on it"
+  },
+  {
+   "chamber": "garret",
+   "id": "lamp_oil_a",
+   "x": 18.4,
+   "z": -27.7,
+   "y": 4.7,
+   "note": "lit"
+  },
+  {
+   "chamber": "garret",
+   "id": "coat_enormous",
+   "x": 22.8,
+   "z": -40,
+   "y": 4.7,
+   "note": "on its nail"
+  },
+  {
+   "chamber": "garret",
+   "id": "casket_echo_a",
+   "x": 18.6,
+   "z": -27.9,
+   "y": 4.7,
+   "note": "beneath the bureau"
+  },
+  {
+   "chamber": "penrow",
+   "id": "stall_chain_row",
+   "x": 17.8,
+   "z": -49.0,
+   "y": 0,
+   "note": "the west side, their backs of slats toward the runway"
+  },
+  {
+   "chamber": "penrow",
+   "id": "stall_chain_row",
+   "x": 17.8,
+   "z": -59.0,
+   "y": 0,
+   "note": "the west side, their backs of slats toward the runway"
+  },
+  {
+   "chamber": "penrow",
+   "id": "stall_chain_row",
+   "x": 17.8,
+   "z": -69.0,
+   "y": 0,
+   "note": "the west side, their backs of slats toward the runway"
+  },
+  {
+   "chamber": "penrow",
+   "id": "stall_chain_row",
+   "x": 21.4,
+   "z": -49.0,
+   "y": 0,
+   "note": "the east side"
+  },
+  {
+   "chamber": "penrow",
+   "id": "stall_chain_row",
+   "x": 21.4,
+   "z": -59.0,
+   "y": 0,
+   "note": "the east side"
+  },
+  {
+   "chamber": "penrow",
+   "id": "stall_chain_row",
+   "x": 21.4,
+   "z": -69.0,
+   "y": 0,
+   "note": "the east side"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "keg_a",
+   "x": 19,
+   "z": -71.6,
+   "y": 4.7,
+   "note": "the nail-kegs that are pushed down"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "keg_a",
+   "x": 19.8,
+   "z": -71.6,
+   "y": 4.7,
+   "note": "the nail-kegs that are pushed down"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "keg_a",
+   "x": 20.6,
+   "z": -71.6,
+   "y": 4.7,
+   "note": "the nail-kegs that are pushed down"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "keg_a",
+   "x": 19.4,
+   "z": -70.6,
+   "y": 4.7,
+   "note": "the nail-kegs that are pushed down"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "keg_a",
+   "x": 20.2,
+   "z": -70.6,
+   "y": 4.7,
+   "note": "the nail-kegs that are pushed down"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "keg_a",
+   "x": 18.4,
+   "z": -70.8,
+   "y": 4.7,
+   "note": "the nail-kegs that are pushed down"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "hay_bale_a",
+   "x": 17.4,
+   "z": -68,
+   "y": 4.7,
+   "note": "at the sides, with bays between"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "hay_bale_a",
+   "x": 21.8,
+   "z": -64,
+   "y": 4.7,
+   "note": "at the sides, with bays between"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "hay_bale_a",
+   "x": 17.4,
+   "z": -60,
+   "y": 4.7,
+   "note": "at the sides, with bays between"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "hay_bale_a",
+   "x": 21.8,
+   "z": -56,
+   "y": 4.7,
+   "note": "at the sides, with bays between"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "hay_bale_a",
+   "x": 17.4,
+   "z": -52,
+   "y": 4.7,
+   "note": "at the sides, with bays between"
+  },
+  {
+   "chamber": "hayloft",
+   "id": "hay_bale_a",
+   "x": 21.8,
+   "z": -48,
+   "y": 4.7,
+   "note": "at the sides, with bays between"
+  },
+  {
+   "chamber": "stalls",
+   "id": "stall_chain_row",
+   "x": 7.4,
+   "z": -78,
+   "y": 0,
+   "note": "the bedded stall and the next"
+  },
+  {
+   "chamber": "stalls",
+   "id": "stall_chain_row",
+   "x": 7.4,
+   "z": -83,
+   "y": 0,
+   "note": "the bedded stall and the next"
+  },
+  {
+   "chamber": "stalls",
+   "id": "cow_dead_sores",
+   "x": 8.8,
+   "z": -78,
+   "y": 0,
+   "note": "the red one, and the white beside it"
+  },
+  {
+   "chamber": "stalls",
+   "id": "cow_dead_sores",
+   "x": 9,
+   "z": -80.6,
+   "y": 0,
+   "note": "the red one, and the white beside it"
+  },
+  {
+   "chamber": "barn",
+   "id": "block_reading",
+   "x": 12.4,
+   "z": -88,
+   "y": 4.7,
+   "note": "the middle of the threshing floor"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 7,
+   "z": -78,
+   "y": 4.7,
+   "note": "in the mows"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 18.8,
+   "z": -78,
+   "y": 4.7,
+   "note": "in the mows"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 7.4,
+   "z": -82,
+   "y": 4.7,
+   "note": "in the mows"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 19,
+   "z": -86,
+   "y": 4.7,
+   "note": "in the mows"
+  },
+  {
+   "chamber": "barn",
+   "id": "tools_a",
+   "x": 6.2,
+   "z": -97.6,
+   "y": 4.7,
+   "note": "by the great doors"
+  },
+  {
+   "chamber": "barn",
+   "id": "sacks_a",
+   "x": 19.4,
+   "z": -96,
+   "y": 4.7,
+   "note": "by the mow"
+  },
+  {
+   "chamber": "barn",
+   "id": "sacks_a",
+   "x": 6.6,
+   "z": -86,
+   "y": 4.7,
+   "note": "by the mow"
+  },
+  {
+   "chamber": "pasture",
+   "id": "hides_fence",
+   "x": 13.6,
+   "z": -104,
+   "y": 4.7,
+   "note": "along the barn's back"
+  },
+  {
+   "chamber": "pasture",
+   "id": "hides_fence",
+   "x": 18.6,
+   "z": -104.4,
+   "y": 4.7,
+   "note": "along the barn's back"
+  },
+  {
+   "chamber": "pasture",
+   "id": "timbers_burst",
+   "x": -34.6,
+   "z": -78,
+   "y": 4.7,
+   "note": "flung on the hill side"
+  },
+  {
+   "chamber": "pasture",
+   "id": "rock_granite_ledge_a",
+   "x": -14,
+   "z": -98,
+   "y": 8.4,
+   "note": "in the slope"
+  },
+  {
+   "chamber": "pasture",
+   "id": "rock_granite_ledge_a",
+   "x": -21.6,
+   "z": -92,
+   "y": 8.4,
+   "note": "in the slope"
+  },
+  {
+   "chamber": "pasture",
+   "id": "rock_granite_ledge_a",
+   "x": -13,
+   "z": -88,
+   "y": 8.4,
+   "note": "in the slope"
+  },
+  {
+   "chamber": "pasture",
+   "id": "rock_granite_ledge_a",
+   "x": -19,
+   "z": -103,
+   "y": 8.4,
+   "note": "in the slope"
+  },
+  {
+   "chamber": "pasture",
+   "id": "wall_tumbled_a",
+   "x": -13,
+   "z": -110,
+   "y": 8.4,
+   "note": "its top"
+  },
+  {
+   "chamber": "pasture",
+   "id": "wall_tumbled_a",
+   "x": -20,
+   "z": -110,
+   "y": 8.4,
+   "note": "its top"
+  },
+  {
+   "chamber": "pasture",
+   "id": "fence_rail_a",
+   "x": -12.4,
+   "z": -76.4,
+   "y": 8.4,
+   "note": "along the edge over the roof"
+  },
+  {
+   "chamber": "pasture",
+   "id": "fence_rail_a",
+   "x": -14.8,
+   "z": -76.4,
+   "y": 8.4,
+   "note": "along the edge over the roof"
+  },
+  {
+   "chamber": "pasture",
+   "id": "fence_rail_a",
+   "x": -17.2,
+   "z": -76.4,
+   "y": 8.4,
+   "note": "along the edge over the roof"
+  },
+  {
+   "chamber": "pasture",
+   "id": "fence_rail_a",
+   "x": -19.6,
+   "z": -76.4,
+   "y": 8.4,
+   "note": "along the edge over the roof"
+  },
+  {
+   "chamber": "pasture",
+   "id": "fence_rail_a",
+   "x": -22.0,
+   "z": -76.4,
+   "y": 8.4,
+   "note": "along the edge over the roof"
+  },
+  {
+   "chamber": "pasture",
+   "id": "fence_rail_a",
+   "x": 12.4,
+   "z": -101.4,
+   "y": 4.7,
+   "note": "along the barn"
+  },
+  {
+   "chamber": "pasture",
+   "id": "fence_rail_a",
+   "x": 14.8,
+   "z": -101.4,
+   "y": 4.7,
+   "note": "along the barn"
+  },
+  {
+   "chamber": "pasture",
+   "id": "fence_rail_a",
+   "x": 17.2,
+   "z": -101.4,
+   "y": 4.7,
+   "note": "along the barn"
+  },
+  {
+   "chamber": "pasture",
+   "id": "fence_rail_a",
+   "x": 19.6,
+   "z": -101.4,
+   "y": 4.7,
+   "note": "along the barn"
+  },
+  {
+   "chamber": "loft",
+   "id": "ladder_wood_a",
+   "x": -37.9,
+   "z": -67.2,
+   "y": 0,
+   "note": "from deck to deck"
+  },
+  {
+   "chamber": "loft",
+   "id": "ladder_wood_a",
+   "x": -37.9,
+   "z": -63.8,
+   "y": -3.6,
+   "note": "the same"
+  },
+  {
+   "chamber": "loft",
+   "id": "barrel_oak_a",
+   "x": -35,
+   "z": -69.6,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "loft",
+   "id": "sacks_a",
+   "x": -36.4,
+   "z": -69.8,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "gold_chest_old",
+   "x": -24.6,
+   "z": -55.2,
+   "y": -3.6,
+   "note": "its end; the last still has coin in it"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "gold_chest_old",
+   "x": -23.8,
+   "z": -55.2,
+   "y": -3.6,
+   "note": "its end; the last still has coin in it"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "gold_chest_old",
+   "x": -22.6,
+   "z": -56.6,
+   "y": -3.6,
+   "note": "its end; the last still has coin in it"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "gold_chest_old",
+   "x": -23,
+   "z": -55.4,
+   "y": -3.6,
+   "note": "its end; the last still has coin in it"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "cradle_gnawed",
+   "x": -31.6,
+   "z": -57.4,
+   "y": -3.6,
+   "note": "by the entrance"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "jar_stoneware_a",
+   "x": -31.6,
+   "z": -60.4,
+   "y": -3.6,
+   "note": "along the rock"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "jar_stoneware_a",
+   "x": -30.48,
+   "z": -60.5,
+   "y": -3.6,
+   "note": "along the rock"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "jar_stoneware_a",
+   "x": -29.36,
+   "z": -60.6,
+   "y": -3.6,
+   "note": "along the rock"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "jar_stoneware_a",
+   "x": -28.24,
+   "z": -60.7,
+   "y": -3.6,
+   "note": "along the rock"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "jar_stoneware_a",
+   "x": -27.12,
+   "z": -60.8,
+   "y": -3.6,
+   "note": "along the rock"
+  },
+  {
+   "chamber": "goldcellar",
+   "id": "jar_stoneware_a",
+   "x": -26.0,
+   "z": -60.9,
+   "y": -3.6,
+   "note": "along the rock"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "range_rusty_pipe",
+   "x": -27,
+   "z": -65,
+   "y": 0,
+   "note": "against the north wall, on the patch where the great chimney stood"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "table_plank_a",
+   "x": -29.4,
+   "z": -59,
+   "y": 0,
+   "note": "the table one stands on"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "chair_ladderback_a",
+   "x": -28,
+   "z": -60.4,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "kitchen",
+   "id": "chair_ladderback_a",
+   "x": -31,
+   "z": -58,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "kitchen",
+   "id": "axe_a",
+   "x": -31,
+   "z": -54.6,
+   "y": 0,
+   "note": "in the block by the wood-box"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "planks_a",
+   "x": -23.6,
+   "z": -54,
+   "y": 0,
+   "note": "over the window"
+  },
+  {
+   "chamber": "boarded",
+   "id": "bed_iron_a",
+   "x": -16.4,
+   "z": -59.4,
+   "y": 0,
+   "note": "the old man's"
+  },
+  {
+   "chamber": "boarded",
+   "id": "chair_ladderback_a",
+   "x": -14.6,
+   "z": -60,
+   "y": 0,
+   "note": "the high one"
+  },
+  {
+   "chamber": "boarded",
+   "id": "stool_a",
+   "x": -18,
+   "z": -58.4,
+   "y": 0,
+   "note": "the low one"
+  },
+  {
+   "chamber": "boarded",
+   "id": "clock_longcase_a",
+   "x": -12,
+   "z": -61.2,
+   "y": 0,
+   "note": "stopped"
+  },
+  {
+   "chamber": "boarded",
+   "id": "drawers_a",
+   "x": -18.8,
+   "z": -60.8,
+   "y": 0,
+   "note": "the night-stand"
+  },
+  {
+   "chamber": "boarded",
+   "id": "cartridge_box_a",
+   "x": -18.8,
+   "z": -60.6,
+   "y": 0,
+   "note": "in its drawer"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "shelving_books_rot",
+   "x": -19.5,
+   "z": -64.6,
+   "y": 0,
+   "note": "the west wall"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "shelving_books_rot",
+   "x": -19.5,
+   "z": -66.8,
+   "y": 0,
+   "note": "the west wall"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "shelving_books_rot",
+   "x": -19.5,
+   "z": -69.0,
+   "y": 0,
+   "note": "the west wall"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "shelving_books_rot",
+   "x": -18.0,
+   "z": -63.4,
+   "y": 0,
+   "note": "the south wall, to both sides of the door"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "shelving_books_rot",
+   "x": -12.4,
+   "z": -63.4,
+   "y": 0,
+   "note": "the south wall, to both sides of the door"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "shelving_books_rot",
+   "x": -11.3,
+   "z": -67.6,
+   "y": 0,
+   "note": "the east wall; the last stands out from it"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "shelving_books_rot",
+   "x": -11.3,
+   "z": -69.6,
+   "y": 0,
+   "note": "the east wall; the last stands out from it"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "shelving_books_rot",
+   "x": -18.4,
+   "z": -70.1,
+   "y": 0,
+   "note": "the corners before the rock"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "shelving_books_rot",
+   "x": -12.6,
+   "z": -70.1,
+   "y": 0,
+   "note": "the corners before the rock"
+  },
+  {
+   "chamber": "bookroom",
+   "id": "table_plank_a",
+   "x": -15.4,
+   "z": -68.6,
+   "y": 0,
+   "note": "under the reading-shelf"
+  },
+  {
+   "chamber": "backhall",
+   "id": "planks_a",
+   "x": -5.6,
+   "z": -57,
+   "y": 0,
+   "note": "over doors and windows"
+  },
+  {
+   "chamber": "backhall",
+   "id": "planks_a",
+   "x": -5.6,
+   "z": -62,
+   "y": 0,
+   "note": "over doors and windows"
+  },
+  {
+   "chamber": "backhall",
+   "id": "planks_a",
+   "x": -5.6,
+   "z": -67,
+   "y": 0,
+   "note": "over doors and windows"
+  },
+  {
+   "chamber": "backhall",
+   "id": "planks_a",
+   "x": -9.4,
+   "z": -58,
+   "y": 0,
+   "note": "over doors and windows"
+  },
+  {
+   "chamber": "backhall",
+   "id": "planks_a",
+   "x": -7.4,
+   "z": -55,
+   "y": 0,
+   "note": "over doors and windows"
+  },
+  {
+   "chamber": "landing",
+   "id": "door_plank_high",
+   "x": -1.1,
+   "z": -66,
+   "y": 4.5,
+   "note": "at the head of the runway"
+  },
+  {
+   "chamber": "landing",
+   "id": "runway_cleated",
+   "x": 8.4,
+   "z": -66,
+   "y": 0,
+   "note": "end to end, each on higher trestles than the last (y is the foot of the trestles)"
+  },
+  {
+   "chamber": "landing",
+   "id": "runway_cleated",
+   "x": 4.5,
+   "z": -66,
+   "y": 0,
+   "note": "end to end, each on higher trestles than the last (y is the foot of the trestles)"
+  },
+  {
+   "chamber": "landing",
+   "id": "runway_cleated",
+   "x": 0.6,
+   "z": -66,
+   "y": 0,
+   "note": "end to end, each on higher trestles than the last (y is the foot of the trestles)"
+  },
+  {
+   "chamber": "landing",
+   "id": "gate_barred_cattle",
+   "x": 5,
+   "z": -47,
+   "y": 0,
+   "note": "the bar toward the court"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "rafters_stub",
+   "x": -30.0,
+   "z": -71.85,
+   "y": 4.5,
+   "note": "the north wall"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "rafters_stub",
+   "x": -23.0,
+   "z": -71.85,
+   "y": 4.5,
+   "note": "the north wall"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "rafters_stub",
+   "x": -16.0,
+   "z": -71.85,
+   "y": 4.5,
+   "note": "the north wall"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "rafters_stub",
+   "x": -9.0,
+   "z": -71.85,
+   "y": 4.5,
+   "note": "the north wall"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "rafters_stub",
+   "x": -30.0,
+   "z": -53.35,
+   "y": 4.5,
+   "note": "the south wall"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "rafters_stub",
+   "x": -23.0,
+   "z": -53.35,
+   "y": 4.5,
+   "note": "the south wall"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "rafters_stub",
+   "x": -16.0,
+   "z": -53.35,
+   "y": 4.5,
+   "note": "the south wall"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "rafters_stub",
+   "x": -9.0,
+   "z": -53.35,
+   "y": 4.5,
+   "note": "the south wall"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "trough_doors",
+   "x": -31,
+   "z": -60,
+   "y": 4.5,
+   "note": "under the ribs"
+  },
+  {
+   "chamber": "upstairs",
+   "id": "pen_broken",
+   "x": -28,
+   "z": -66.4,
+   "y": 4.5,
+   "note": "broken outward"
+  }
+ ]
+}

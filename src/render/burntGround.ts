@@ -129,7 +129,7 @@ function net(): { at: Float32Array; index: number[] } {
   return { at: new Float32Array(at), index };
 }
 
-export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: number) => number): BurntGround {
+export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: number, y?: number) => number): BurntGround {
   const { at: net_, index } = net();
   const points = net_.length / 2;
   const marks: Mark[] = [];
@@ -161,7 +161,7 @@ export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: num
     const p = m.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < points; i++) {
       const [x, z] = [at.x + net_[i * 2] * radius, at.z + net_[i * 2 + 1] * radius];
-      const y = ground(x, z);
+      const y = ground(x, z, at.y);
       p.setXYZ(i, x, (Math.abs(y - at.y) > STEP ? at.y : y) + LIFT, z);
     }
     p.needsUpdate = true;

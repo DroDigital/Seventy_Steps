@@ -32,16 +32,16 @@ export const SETTLE_TUNING = {
   least: 0.02, // a slope that lowers a foot by less than this leaves it
 };
 
-type Ground = (x: number, z: number) => number;
+type Ground = (x: number, z: number, y?: number) => number;
 
 /** The ground under a prop's footprint, at its middle, its rim and between (a box's 3 × 3 and its corners, a round prop's ring of eight), and under each of its feet. */
 function lowestUnder(p: Prop, ground: Ground, feet: readonly number[]): number {
-  let low = ground(p.x, p.z);
+  let low = ground(p.x, p.z, p.y);
   const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
-  const at = (lx: number, lz: number): void => void (low = Math.min(low, ground(p.x + lx * c + lz * s, p.z - lx * s + lz * c)));
+  const at = (lx: number, lz: number): void => void (low = Math.min(low, ground(p.x + lx * c + lz * s, p.z - lx * s + lz * c, p.y)));
   if (p.d <= 0) for (let i = 0; i < 8; i++) at(Math.sin(i * Math.PI / 4) * p.w, Math.cos(i * Math.PI / 4) * p.w);
   else for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) at(u * p.w, v * p.d);
-  for (let i = 0; i < feet.length; i += 2) low = Math.min(low, ground(feet[i], feet[i + 1]));
+  for (let i = 0; i < feet.length; i += 2) low = Math.min(low, ground(feet[i], feet[i + 1], p.y));
   return low;
 }
 
@@ -49,7 +49,7 @@ function lowestUnder(p: Prop, ground: Ground, feet: readonly number[]): number {
 export function settleOnLand(geos: readonly (THREE.BufferGeometry | undefined)[], p: Prop, ground: Ground): number {
   const mode = SETTLE[p.kind];
   if (!mode || p.set) return 0;
-  const middle = ground(p.x, p.z);
+  const middle = ground(p.x, p.z, p.y);
   if (Math.abs(p.y - middle) > SETTLE_TUNING.stand) return 0;
   const top = p.y + SETTLE_TUNING.foot;
   const all = geos.filter((g): g is THREE.BufferGeometry => !!g).map((g) => g.getAttribute('position') as THREE.BufferAttribute);
@@ -58,7 +58,7 @@ export function settleOnLand(geos: readonly (THREE.BufferGeometry | undefined)[]
     for (const pos of all) {
       for (let i = 0; i < pos.count; i++) {
         const [x, y, z] = [pos.getX(i), pos.getY(i), pos.getZ(i)];
-        const dy = ground(x, z) - p.y - (y <= top ? SETTLE_TUNING.sink : 0);
+        const dy = ground(x, z, p.y) - p.y - (y <= top ? SETTLE_TUNING.sink : 0);
         if (Number.isFinite(dy)) pos.setY(i, y + dy), (most = Math.max(most, -dy));
       }
       pos.needsUpdate = true;

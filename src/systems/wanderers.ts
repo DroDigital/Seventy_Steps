@@ -34,7 +34,7 @@ export const bandOf = (g: Game): Band | undefined => bands.get(g);
 
 const pick = (g: Game, [lo, hi]: readonly [number, number]): number => lo + (hi - lo) * g.rng();
 
-/** A path for a file to walk: from a point `from` metres off the investigator, passing them `pass` metres away, and on past; or null where the ground will not have it. */
+/** A path for a file to walk, over the open land: from a point `from` metres off the investigator, passing them `pass` metres away, and on past; or null where the ground will not have it. */
 export function pathFor(g: Game, me: XZ, region: string): { start: XZ; end: XZ; dir: XZ } | null {
   for (let tries = 0; tries < 6; tries++) {
     const a = g.rng() * Math.PI * 2;
@@ -78,7 +78,7 @@ function send(g: Game, w: Wandering, me: XZ, region: string): boolean {
   bands.set(g, { id: w.id, members, born: g.frame, leader: members[0].e });
   const first = !g.overworld!.told.has(`wander:${w.id}`);
   g.overworld!.told.add(`wander:${w.id}`);
-  g.events.emit('Wandered', { id: w.id, at: { x: path.start.x, y: g.world.ground(path.start.x, path.start.z), z: path.start.z }, ...(w.sound && { sound: w.sound }), ...(first && { words: w.words }) });
+  g.events.emit('Wandered', { id: w.id, at: { x: path.start.x, y: g.world.ground(path.start.x, path.start.z, path.start.y), z: path.start.z }, ...(w.sound && { sound: w.sound }), ...(first && { words: w.words }) });
   return true;
 }
 
@@ -111,7 +111,7 @@ export function wanderSystem(g: Game): void {
   }
   if (g.frame % WANDER.every !== 0 || !ow.region || (c.health.get(g.player.id)?.hp ?? 0) <= 0) return;
   const list = wanderingsIn(ow.region);
-  if (!list.length || engagedFights(g).length || dungeonRoomAt(me.x, me.z) || g.player.listening !== null) return;
+  if (!list.length || engagedFights(g).length || dungeonRoomAt(me.x, me.z, me.y) || g.player.listening !== null) return;
   if (g.rng() > WANDER.chance * (hourOf(phaseOf(g.frame / SIM.hz)) === 'deep' ? 1.3 : 1)) return;
   send(g, list[Math.floor(g.rng() * list.length)], me, ow.region);
 }

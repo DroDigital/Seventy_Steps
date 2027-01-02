@@ -38,6 +38,7 @@ import { awaitsIntroduction } from './npcIntroduction';
 import { catchUp, followPace, followPoint, recordTrail } from './allyTrail';
 import { springs } from './ambush';
 import { isPilot, pilotOf } from './seats';
+import { wayGap } from '../world/storeys';
 
 export { chooseAttack } from './tactics';
 
@@ -49,7 +50,7 @@ function arenaSight(g: Game, id: Entity, br: Brain, arena: ArenaCircle, seen: En
   const c = g.ecs.c;
   const pp = c.transform.get(g.player.id)?.pos;
   const awake = br.state === 'engage'; // (asleep it wakes at its ring; awake it follows them over the whole floor of its court, and its margin past it)
-  const at = (p: XZ): boolean => (awake ? within(arena, p, BOSS.margin) : inRing(arena, p));
+  const at = (p: XZ): boolean => (awake ? within(g, arena, p, BOSS.margin) : inRing(g, arena, p));
   const inPlay = (e: Entity | null): boolean => e !== null && at(c.transform.get(e)!.pos);
   if (inPlay(seen)) return seen;
   return pp && at(pp) && targetsOf(g, id).includes(g.player.id) ? g.player.id : null;
@@ -96,17 +97,17 @@ function steady(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transfor
   } else if (br.state === 'idle' || br.state === 'follow' || br.state === 'alert' || br.state === 'search') {
     if (seen !== null) br.state = 'engage';
     else if (p.hide === 'ambush' || p.hide === 'burrow') br.state = 'hidden';
-    else if (ally && (br.state === 'follow' || distXZ(tr.pos, anchor) <= p.aggro)) {
+    else if (ally && (br.state === 'follow' || wayGap(g.world, tr.pos, anchor) <= p.aggro)) {
       br.state = 'follow'; // an ally waits where it stands until the investigator comes within sight
       if (!br.joined) announce(g, id, br);
       if (catchUp(g, id, br)) return; // (round 123: left behind, one that steps through the dream is at their back again)
-      if (distXZ(tr.pos, anchor) > FOLLOW[1]) walk(m, tr.pos, followPoint(g, tr.pos, me), followPace(tr.pos, me, br.speed)); // (round 123: along the way they went where it cannot see them plainly, hurrying when behind: allyTrail.ts)
-      else if (distXZ(tr.pos, anchor) < FOLLOW[0]) m.face = null;
+      if (wayGap(g.world, tr.pos, anchor) > FOLLOW[1]) walk(m, tr.pos, followPoint(g, tr.pos, me), followPace(tr.pos, me, br.speed)); // (round 123: along the way they went where it cannot see them plainly, hurrying when behind: allyTrail.ts)
+      else if (wayGap(g.world, tr.pos, anchor) < FOLLOW[0]) m.face = null;
     }
   } else if (br.state === 'engage') {
     if (ally && catchUp(g, id, br, true)) return void ([br.state, br.target] = ['follow', null]); // (round 123: a fight left far behind is let go of)
     const lose = arena ? BOSS.grace : LOSE_FRAMES;
-    if (target === null || !tp || br.lost > lose || (!ally && !arena && distXZ(tr.pos, anchor) > p.leash)) {
+    if (target === null || !tp || br.lost > lose || (!ally && !arena && wayGap(g.world, tr.pos, anchor) > p.leash)) {
       [br.state, br.target] = [ally ? 'follow' : 'return', null];
       return;
     }
@@ -172,7 +173,7 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   const heard = quarry === null && pp !== undefined && noise > 0 && targetsOf(g, id).includes(g.player.id) && hears(g, id, pp, noise);
   if (quarry !== null || heard) {
     const at = quarry !== null ? c.transform.get(quarry)!.pos : pp!;
-    [br.target, br.last, br.lost] = [quarry ?? g.player.id, { x: at.x, z: at.z }, 0];
+    [br.target, br.last, br.lost] = [quarry ?? g.player.id, { ...at }, 0];
     br.aware = clarity >= 1 ? 1 : Math.min(1, Math.max(br.aware ?? 0, heard ? 0.5 : 0) + ((heard ? 0.5 : clarity * sureShare(g, quarry!)) * dt) / AI.notice);
   } else {
     br.lost++;
@@ -182,12 +183,12 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   if (br.state === 'engage' && tp) m.face = yawOf(tp.x - tr.pos.x, tp.z - tr.pos.z); // also steers wind-ups
   if (a.move !== null) return;
   if (br.cooldown > 0 && !stupefied(g, id)) br.cooldown--; // (2026-12-28: in the light of the oil of Dothur it stares, and is slower to strike again)
-  if (shunsLight(g, id, br, m, tr, distXZ(tr.pos, anchor) <= p.leash)) return; // (2026-12-28: what fears the light keeps out of the sanctuary oil's: lightShy.ts)
+  if (shunsLight(g, id, br, m, tr, wayGap(g.world, tr.pos, anchor) <= p.leash)) return; // (2026-12-28: what fears the light keeps out of the sanctuary oil's: lightShy.ts)
   if (br.state === 'hidden') {
     if (springs(g, id, br, p.reveal, quarry, tp, tr.pos)) [br.state, br.cooldown] = ['engage', 0]; // (round 127: one lying in wait springs at its own reach: ambush.ts)
     return;
   }
-  const home = distXZ(tr.pos, anchor);
+  const home = wayGap(g.world, tr.pos, anchor);
   const rounds = g.overworld && post && p.mobile && p.hide === 'none' ? (br.does ? STRAYS[br.does] : p.roam) : 0; // how far it strays on its rounds
   if (br.state !== 'engage' && (br.aware ?? 0) >= 1 && br.target !== null && (br.state !== 'return' || home < p.leash * 0.8)) {
     if (p.rears && br.state !== 'search') { // (not again when it finds what it had lost)

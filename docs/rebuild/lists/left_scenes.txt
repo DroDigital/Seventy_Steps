@@ -1,0 +1,63 @@
+set:sc_bank	land 138	arena 0	dungeon 0	court_centre 28, mountains 25, yuggoth 24, kn_yan 22, piping_dark 15
+set:sc_dream_lamp	land 71	arena 0	dungeon 0	dreamlands 14, piping_dark 10, cloud_summit 9, beyond 8, pale_lattice 8
+set:sc_bone_drift	land 61	arena 0	dungeon 0	pnakotus 9, black_wood 8, kn_yan 7, dreamlands 7, vermont 5
+set:sc_boards	land 55	arena 0	dungeon 0	black_wood 14, hub 9, dunwich 7, arkham 5, innsmouth 5
+set:sc_prints	land 55	arena 0	dungeon 0	beyond 21, innsmouth 6, black_wood 5, vermont 4, providence 3
+set:sc_dancer	land 47	arena 0	dungeon 0	piping_dark 24, court_centre 14, cloud_summit 5, beyond 4
+set:sc_ivy	land 45	arena 0	dungeon 0	arkham 15, dreamlands 14, dunwich 13, vermont 2, providence 1
+set:sc_fused	land 35	arena 0	dungeon 0	yuggoth 8, cloud_summit 5, spheres 5, black_wood 4, pale_lattice 4
+set:sc_cat	land 33	arena 0	dungeon 0	dreamlands 24, beyond 9
+set:sc_mummy	land 29	arena 0	dungeon 0	pnakotus 28, yuggoth 1
+set:sc_brain	land 28	arena 0	dungeon 0	yuggoth 22, vermont 5, pnakotus 1
+set:sc_reeds	land 23	arena 0	dungeon 0	dreamlands 12, vermont 7, rlyeh 4
+set:sc_monolith	land 17	arena 0	dungeon 0	dreamlands 9, rlyeh 5, pnakotus 1, yuggoth 1, spheres 1
+set:sc_slab	land 14	arena 0	dungeon 0	yuggoth 7, rlyeh 6, spheres 1
+set:sc_facet	land 14	arena 0	dungeon 0	pale_lattice 14
+set:sc_bubbles	land 12	arena 0	dungeon 0	spheres 12
+set:sc_dais	land 9	arena 0	dungeon 0	yuggoth 4, kn_yan 2, dreamlands 1, spheres 1, court_centre 1
+set:sc_weed	land 9	arena 0	dungeon 0	rlyeh 9
+set:sc_tally_tree	land 9	arena 0	dungeon 0	black_wood 9
+set:sc_birds	land 8	arena 0	dungeon 0	dunwich 8
+set:sc_rite_cloth	land 7	arena 0	dungeon 0	dreamlands 2, providence 1, innsmouth 1, rlyeh 1, black_wood 1
+set:sc_hop_poles	land 7	arena 0	dungeon 0	dunwich 7
+set:sc_council	land 7	arena 0	dungeon 0	dreamlands 7
+set:sc_burrow	land 6	arena 0	dungeon 0	vermont 3, providence 1, kn_yan 1, dreamlands 1
+set:sc_gold_heap	land 6	arena 0	dungeon 0	kn_yan 5, innsmouth 1
+set:sc_sledge	land 6	arena 0	dungeon 0	mountains 6
+set:sc_nest	land 6	arena 0	dungeon 0	dreamlands 3, yuggoth 3
+set:sc_seats	land 6	arena 0	dungeon 0	court_centre 6
+set:sc_peak	land 5	arena 0	dungeon 0	mountains 5
+set:sc_star_mound	land 5	arena 0	dungeon 0	mountains 5
+set:sc_frieze	land 5	arena 0	dungeon 0	mountains 5
+set:sc_flute_reeds	land 5	arena 0	dungeon 0	piping_dark 5
+set:sc_counter	land 4	arena 0	dungeon 0	innsmouth 3, kn_yan 1
+set:sc_runnel	land 4	arena 0	dungeon 0	kn_yan 2, innsmouth 1, rlyeh 1
+set:sc_leng_hut	land 4	arena 0	dungeon 0	dreamlands 4
+set:sc_door	land 3	arena 0	dungeon 0	arkham 1, providence 1, spheres 1
+set:sc_shroud	land 3	arena 0	dungeon 0	hub 2, providence 1
+set:sc_bill_board	land 3	arena 0	dungeon 0	innsmouth 1, beyond 1, court_centre 1
+set:sc_vault_stair	land 3	arena 0	dungeon 0	providence 2, arkham 1
+set:sc_easel	land 3	arena 0	dungeon 0	providence 1, dreamlands 1, rlyeh 1
+set:sc_flat_tent	land 3	arena 0	dungeon 0	mountains 3
+set:sc_low_doors	land 3	arena 0	dungeon 0	pnakotus 3
+set:sc_robe	land 3	arena 0	dungeon 0	dreamlands 1, beyond 1, cloud_summit 1
+set:sc_feelers	land 3	arena 0	dungeon 0	black_wood 3
+set:sc_black_stone	land 2	arena 0	dungeon 0	vermont 2
+set:sc_strange_body	land 2	arena 0	dungeon 0	vermont 2
+set:sc_bokrug	land 2	arena 0	dungeon 0	innsmouth 1, dreamlands 1
+set:sc_bird_tree	land 2	arena 0	dungeon 0	dunwich 2
+set:sc_field_glass	land 2	arena 0	dungeon 0	mountains 1, beyond 1
+set:sc_hooks	land 1	arena 0	dungeon 0	innsmouth 1
+set:sc_wainscot	land 1	arena 0	dungeon 0	arkham 1
+set:sc_letter_box	land 1	arena 0	dungeon 0	vermont 1
+set:sc_kennel	land 1	arena 0	dungeon 0	vermont 1
+set:sc_slipway	land 1	arena 0	dungeon 0	innsmouth 1
+set:sc_bore	land 1	arena 0	dungeon 0	mountains 1
+set:sc_trap	land 1	arena 0	dungeon 0	pnakotus 1
+set:sc_face	land 1	arena 0	dungeon 0	dreamlands 1
+set:sc_hollow	land 1	arena 0	dungeon 0	dreamlands 1
+set:sc_fungus_ring	land 1	arena 0	dungeon 0	yuggoth 1
+set:sc_lightless	land 1	arena 0	dungeon 0	yuggoth 1
+set:sc_still_lamp	land 1	arena 0	dungeon 0	pale_lattice 1
+set:sc_zann_stair	land 1	arena 0	dungeon 0	piping_dark 1
+set:sc_throne	land 1	arena 0	dungeon 0	court_centre 1

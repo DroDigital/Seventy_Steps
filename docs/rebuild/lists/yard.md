@@ -1,0 +1,36 @@
+# yard — wood, walls, fences, what lies about farms, roads and harbours
+New England 1880 to 1930 unless said. Fences and walls are ONE STRAIGHT PIECE that is set again and again in a row: straight, level, ending clean at both ends, seen from both sides, posts included at one end only where it says so.
+- fence_picket_a — one bay of an old picket fence: a post at its left end, two rails, ten pointed pickets, white paint nearly gone, one picket slipped — 1.9×1.1×.14 — fence:picket — B
+- fence_picket_broken_a — the same, ruined: three pickets left standing, a rail hanging — 1.9×1.0×.2 — fence:broken — B
+- fence_rail_a — one bay of split-rail fence: a rough post with mortises at its left end, three split chestnut rails — 2.4×1.2×.2 — fence:rail — B
+- fence_wattle_a — one hurdle of woven hazel wattle between five stakes — 1.9×1.05×.14 — fence:wattle — B
+- wall_drystone_a — a straight length of dry fieldstone wall, capped with flat stones — 2.4×1.1×.7 — wall:drystone
+- wall_tumbled_a — the same, half fallen, its stones lying at its foot on both sides — 2.4×.8×1.3 — wall:tumbled
+- wall_mortared_a — a straight length of mortared rubble wall with a brick coping, lime fallen from the joints — 2.4×1.5×.5 — wall:mortared
+- wall_slab_a — a straight length of wall of great upright slabs of dark worn stone, close-fitted, no mortar, of no human size — 2.6×2.0×.6 — wall:slab
+- stump_cut_a — a sawn oak stump, checked, its roots spreading, mushrooms the colour of leather — 1.0×.6×1.0 — stump:cut, set:nt_stump
+- stump_broken_a — a trunk snapped off by wind, long splinters — .9×1.0×.9 — stump:broken
+- stump_hollow_a — an old hollow stump, black inside, moss without — 1.1×.8×1.1 — stump:hollow
+- stump_fungal_a — a dead grey stump overgrown with shelf fungi, ash-coloured and brown — .9×.8×.9 — stump:fungal
+- log_plain_a — a fallen trunk, bark half gone, lying straight — 3.4×.5×.5 — log:plain
+- log_branched_a — a fallen trunk with the stubs of five limbs — 3.4×.9×1.0 — log:branched
+- log_rotten_a — a rotted log, open along the top, moss and leaf mould in it — 3.2×.45×.55 — log:rotten
+- rubble_fieldstone_a — a heap of fallen fieldstones — 1.8×.6×1.5 — set:tp_rubble_1, tp_rubble_2
+- rubble_brick_a — a heap of fallen bricks and lumps of mortar, two broken laths in it — 1.8×.55×1.5 — set:rn_bricks, pd_debris
+- rubble_ashlar_a — a heap of broken squared blocks, one with the remains of a moulding — 2.0×.8×1.7 — set:pd_debris
+- stone_flat_a — one flat field slab, worn, lichened — 1.3×.16×1.1 — set:nt_stone_flat, item stones
+- firepit_a — a ring of blackened stones with charred ends of logs and grey ash, dead — 1.4×.35×1.4 — firepit
+- woodpile_a — a stack of split cordwood between two stakes — 2.0×1.1×.5 — new; yards, cellars — B
+- hay_bale_a — a round-topped heap of old hay, grey outside — 1.6×1.1×1.6 — set:hay_bale
+- signpost_a — a leaning wooden finger-post with three blank weathered boards — 1.0×2.6×.2 — set:signpost
+- well_stone_a — a round fieldstone well-head with a rough windlass between two posts, its bucket on a rope — 1.6×2.3×1.5 — set:wk_well — M: bucket
+- cart_farm_a — a two-wheeled farm cart standing on its shafts, boards gone, iron tyres — 1.7×1.4×3.2 — set:cart
+- cart_broken_a — the same, one wheel off, down on its axle — 1.9×1.1×3.0 — set:rn_cart
+- barricade_a — boards, a door and a bedstead nailed up between two posts — 2.2×1.6×.6 — set:ms_barricade
+- planks_a — a loose stack of six long weathered planks — 2.6×.3×.7 — set:rh_plank
+- bollard_a — a harbour bollard: a tarred oak post, iron-banded, rope-worn — .45×.9×.45 — set:px_bollard
+- anchor_a — a great iron stock anchor lying on its side, scaled with rust — 1.4×.6×2.0 — set:px_anchor
+- skiff_a — an old clinker-built rowing boat, bilge down, tilted, one strake stove in — 1.5×.7×3.8 — set:rowboat, work_skiff
+- lobster_pots_a — five old lath lobster pots stacked, rope and cork floats — 1.6×1.1×1.1 — new; harbours — B
+- net_rack_a — a drying rack of poles with a tarred net over it, hanging in folds — 2.6×1.7×.9 — set:sc_net_rack
+- skiff_stove_a — the same kind of boat, wrecked: heeled over on its bilge on dry land, one side stove in, ribs bare (split from skiff_a, which came out whole and upright, fit for the water) — 1.9×1.0×3.8 — set:work_skiff

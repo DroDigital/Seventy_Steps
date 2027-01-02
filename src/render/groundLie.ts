@@ -19,8 +19,8 @@ const STEEP = 1.2; // the most a mark climbs for each metre out from its middle:
 const UP = new THREE.Vector3(0, 1, 0);
 
 export interface GroundLie {
-  /** The height of what a mark lies on at (x, z): the land as it is drawn, or the water over it; null where the floor is a level one of its own (a dungeon's rooms, a pier, the arena). */
-  at(x: number, z: number): number | null;
+  /** The height of what a mark lies on at (x, z), itself at about `y`: the land as it is drawn, or the water over it; null where the floor is a level one of its own (a dungeon's rooms, a pier, the arena). */
+  at(x: number, z: number, y?: number): number | null;
 }
 
 export function createGroundLie(g: Game): GroundLie {
@@ -38,8 +38,9 @@ export function createGroundLie(g: Game): GroundLie {
     return heights[k]!;
   };
   return {
-    at(x, z) {
+    at(x, z, y0) {
       if (!g.overworld) return null;
+      if (y0 !== undefined && g.world.tiers?.at(x, z) && Math.abs(g.world.ground(x, z, y0) - surface(x, z)) > 0.3) return null; // (a floor over a floor, or one under the whole land)
       const layout = worldLayout();
       if (of !== layout) {
         of = layout;
@@ -61,15 +62,15 @@ export function createGroundLie(g: Game): GroundLie {
 
 /** How much higher than `y0`, the land under a mark's middle, a point of it `out` metres from there is to lie. */
 export function riseOf(lie: GroundLie, y0: number, x: number, z: number, out: number): number {
-  const y = lie.at(x, z);
+  const y = lie.at(x, z, y0);
   return y === null ? 0 : Math.min(STEEP * out, Math.max(-STEEP * out, y - y0));
 }
 
 const [normal, lean] = [new THREE.Vector3(), new THREE.Quaternion()];
-/** Turns `q` to lay a flat thing (its face +y, its length +z) at (x, z) turned by `yaw` along the land, the slope read `reach` metres to each side of it; level where there is no slope to lie on. */
-export function tilt(lie: GroundLie, x: number, z: number, reach: number, yaw: number, q: THREE.Quaternion): THREE.Quaternion {
+/** Turns `q` to lay a flat thing (its face +y, its length +z) at (x, z) turned by `yaw` along the land at about `y`, the slope read `reach` metres to each side of it; level where there is no slope to lie on. */
+export function tilt(lie: GroundLie, x: number, y: number, z: number, reach: number, yaw: number, q: THREE.Quaternion): THREE.Quaternion {
   q.setFromAxisAngle(UP, yaw);
-  const [w, e, n, s] = [lie.at(x - reach, z), lie.at(x + reach, z), lie.at(x, z - reach), lie.at(x, z + reach)];
+  const [w, e, n, s] = [lie.at(x - reach, z, y), lie.at(x + reach, z, y), lie.at(x, z - reach, y), lie.at(x, z + reach, y)];
   if (w === null || e === null || n === null || s === null) return q;
   normal.set(w - e, 2 * reach, n - s);
   if (Math.hypot(normal.x, normal.z) > STEEP * normal.y) return q; // (at a brink)

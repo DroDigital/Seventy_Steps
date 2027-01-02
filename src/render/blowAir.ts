@@ -41,7 +41,7 @@ export function createBlowAir(g: Game, fx: Particles): BlowAir {
     const b = a + s.turn * Math.PI * 2 * (1 - to / from);
     const [x, z] = [p.x + Math.cos(a) * from, p.z + Math.sin(a) * from];
     fx.spawn({
-      x, y: g.world.ground(x, z) + rand(...s.up), z,
+      x, y: g.world.ground(x, z, p.y) + rand(...s.up), z,
       vx: (p.x + Math.cos(b) * to - x) / life, vy: s.rise * rand(0.6, 1.3), vz: (p.z + Math.sin(b) * to - z) / life,
       life, size: rand(...s.size), grow: s.grow, color: s.rgb, colorEnd: s.end, alpha: s.alpha, glow: s.glow, shape: s.shape, thick: Math.random(), spin: rand(-0.5, 0.5), hold: 0.35,
     });

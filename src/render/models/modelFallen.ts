@@ -205,7 +205,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
     h.doll.places(s);
     s.ws.set(r.ws);
     const m = h.doll.middle();
-    Object.assign(place, { x: m[0], y: g.world.ground(m[0], m[2]), z: m[2] });
+    Object.assign(place, { x: m[0], y: g.world.ground(m[0], m[2], m[1]), z: m[2] });
     model.bones.forEach((b, i) => writeBone(mats, i * 12, s.wq, i * 4, s.wp[i * 3], s.wp[i * 3 + 1], s.wp[i * 3 + 2], b.at, place.scale, s.ws, i * 3));
     if (h === r.halves[0] && model.drapes.length) drapeBones(model, s, mats, 0, place, chains.drape, dt, time, chains.phase); // (what came off keeps its cloth as it hung)
     skinTexels(model, s, place, row, SKIN_HEADER * 4);
@@ -283,7 +283,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
     if (!blood) return;
     const { spilt } = h.gore;
     const tall = h.place.scale * r.slain.model.height;
-    const over = h.middle.y - g.world.ground(h.middle.x, h.middle.z);
+    const over = h.middle.y - g.world.ground(h.middle.x, h.middle.z, h.middle.y);
     const age = time - h.born;
     if (Math.hypot(h.middle.x - h.trail.x, h.middle.z - h.trail.z) > DOLL.lie.smear) {
       if (over < 0.3 * tall && age > 0.4 && r.gone === 0) blood.smear(h.trail, h.middle, spilt, h.across ? 0.12 : 0.35, time);
@@ -299,10 +299,10 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       const { leaks } = h.gore.bleeding;
       const worst = leaks.reduce((a: (typeof leaks)[number] | undefined, l) => (!a || l.bad > a.bad ? l : a), undefined);
       if (worst) pointOn(h.posed.mats, 0, worst.bone, worst.at, at);
-      blood.pool(at.x, at.z, spilt, h.across ? Math.min(pool.limb[1], pool.limb[0] * h.across) : size * pool.size[0], time, pool.grow[0]);
+      blood.pool(at.x, at.z, spilt, h.across ? Math.min(pool.limb[1], pool.limb[0] * h.across) : size * pool.size[0], time, pool.grow[0], at.y);
     } else if (h.pooled === 1 && age > pool.second) {
       h.pooled = 2;
-      blood.pool(h.middle.x, h.middle.z, spilt, size * pool.size[1], time, pool.grow[1]);
+      blood.pool(h.middle.x, h.middle.z, spilt, size * pool.size[1], time, pool.grow[1], h.middle.y);
     }
   };
 
@@ -337,7 +337,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       const doll = host.kit.createDoll(host.fallen!, {
         plan, bones: model.bones.length, rest: (b) => model.bones[b].at, now: s, scale: slain.place.scale, matter: matterOf(slain.key),
         was: way && way.dt > 0 ? way.a : undefined, dt: way?.dt ?? 0,
-        ground: (x, z) => g.world.ground(x, z), gone: (b) => !!gone?.[b], parent: (b) => model.bones[b].parent, rng,
+        ground: (x, z, y) => g.world.ground(x, z, y), gone: (b) => !!gone?.[b], parent: (b) => model.bones[b].parent, rng,
         dying: (t) => (death ? (sampleClip(death, Math.min(death.frames, t * 60), pose), pose.rot) : null),
       });
       const { s: _, ...rest } = slain;

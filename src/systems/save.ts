@@ -20,6 +20,7 @@ import { FREE_MOUNT, isMount, type MountId } from '../data/mounts';
 import { DEFAULT_DIFFICULTY, GUN, isDifficulty, LEVELS, MARKER, NEW_GAME_PLUS, REAGENT, REINFORCE, UPGRADES, WORLD, type LevelId, type UpgradeId } from '../data/tuning';
 import { realmAt } from '../world/worldMap';
 import { dungeonRoomAt } from '../world/terrain';
+import { planGap } from '../world/storeys';
 import { signPlace, teleport } from './checkpoints';
 import { beginPeace } from './peace';
 import { footingSafe } from './falls';
@@ -128,7 +129,7 @@ export function snapshot(g: Game): SaveData {
     version: VERSION,
     made: GAME_VERSION,
     balance: JOURNEY_BALANCE_VERSION,
-    at: { x: tr.pos.x, z: tr.pos.z, yaw: tr.yaw },
+    at: { x: tr.pos.x, y: tr.pos.y, z: tr.pos.z, yaw: tr.yaw },
     sign: ow.sign,
     discovered: [...ow.discovered],
     slain: [...ow.slain],
@@ -213,6 +214,7 @@ export function parseSave(json: string | null): SaveData | null {
   if (!has(o, 'version', 'echoes', 'hp', 'sanity', 'insight', 'laudanum') || o.version !== VERSION) return null;
   if (!has(o.at, 'x', 'z', 'yaw')) return null;
   const m: Record<string, unknown> = { ...o };
+  if ((o.at as Partial<Place>).y !== undefined && !isNum((o.at as Partial<Place>).y)) m.at = { ...o.at, y: undefined }; // (no height, as in the saves from before 2026-12-31: the floor nearest the land)
   const leave = (k: string): void => void delete m[k];
   // what a body is rebuilt from: a list that is not a list of strings reads as the strings it has, and none at all as none
   for (const k of ['discovered', 'slain', 'read', 'seen']) m[k] = strings(m[k]);
@@ -254,7 +256,7 @@ const clampInt = (x: number, lo: number, hi: number): number => Math.min(hi, Mat
 
 /** A raised Insight threshold must not strand an older save inside a side branch, including rooms beyond its first door or bridge. */
 function insightExitOpen(insight: number, at: Place): boolean {
-  const here = dungeonRoomAt(at.x, at.z);
+  const here = dungeonRoomAt(at.x, at.z, at.y);
   if (!here) return true;
   for (let room = here.room.def; ; ) {
     if (room.hidden?.minInsight !== undefined && insight < room.hidden.minInsight) return false;
@@ -345,15 +347,19 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, pocketHolds(g));
   g.player.silver = clampInt(s.silver ?? 0, 0, pocketHolds(g, true));
   g.player.difficulty = isDifficulty(s.difficulty) ? s.difficulty : DEFAULT_DIFFICULTY;
-  if (s.drop && s.drop.amount > 0) spawnDrop(g, Math.round(s.drop.amount), { x: s.drop.x, y: s.drop.y, z: s.drop.z });
+  if (s.drop && s.drop.amount > 0) {
+    const { x, y, z } = s.drop;
+    // (where floors lie over floors they are set on one again: the place may have been built anew since)
+    spawnDrop(g, Math.round(s.drop.amount), { x, y: g.world.tiers?.at(x, z) ? g.world.ground(x, z, y) : y, z });
+  }
   restoreLoot(g, s.loot ?? []);
   restoreBreaks(g, s.breaks, s.at.x, s.at.z); // (before the footing is judged: they may stand where a cask stood)
   const body = c.body.get(g.player.id)!;
   openAround(g, s.at); // the passages they stood at, open as they left them, before the footing is judged
-  const standing = realmAt(s.at.x, s.at.z) && insightExitOpen(m.insight, s.at) && footingSafe(g, { x: s.at.x, y: g.world.ground(s.at.x, s.at.z), z: s.at.z }, body.radius, body.height); // unsafe footing or a newly closed secret branch returns to the checkpoint
+  const standing = realmAt(s.at.x, s.at.z) && insightExitOpen(m.insight, s.at) && footingSafe(g, { x: s.at.x, y: g.world.ground(s.at.x, s.at.z, s.at.y), z: s.at.z }, body.radius, body.height); // unsafe footing or a newly closed secret branch returns to the checkpoint
   const at = standing ? s.at : g.player.checkpoint;
   teleport(g, at);
-  if (distXZ(at, g.player.checkpoint) <= WORLD.signReach) beginPeace(g); // a game continued at its stone begins at peace, as every arrival does; one left out in the world, a fight or a hall is continued as it was (round 88: peace.ts)
+  if (planGap(g.world, at, g.player.checkpoint) <= WORLD.signReach) beginPeace(g); // a game continued at its stone begins at peace, as every arrival does; one left out in the world, a fight or a hall is continued as it was (round 88: peace.ts)
 }
 
 /** Save slots (round 12): three, the first under the old key so a save from before slots is its. */

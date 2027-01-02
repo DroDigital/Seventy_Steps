@@ -1,0 +1,33 @@
+# furniture — what people live, sit, read, sleep and pray on (houses, inns, library, church, castle)
+Old and used, each true to its date; dark woods, worn cloth, dull brass. One object each. Things that stand against a wall have a flat plain back. B: comes apart when struck: clearly separate boards, legs, drawers.
+- bookcase_walnut_a — MADE (first.json) — 1.1×2.4×.42 — set:sc_*, libraries
+- bookcase_oak_low_a — a low open bookcase of oak, three shelves half empty, books fallen — 1.3×1.1×.36 — B
+- table_plank_a — a plain farmhouse kitchen table, scrubbed boards, one drawer — 1.6×.76×.8 — set:fh_table — B
+- table_round_a — a round tavern table on a turned pillar with three feet — .95×.74×.95 — set:lb_round — B
+- table_reading_a — a long heavy oak reading table of a library, turned legs, stretchers, ink-stained top — 2.8×.78×1.1
+- table_refectory_a — a medieval trestle table of thick black oak — 3.2×.78×.95
+- desk_rolltop_a — a roll-top desk of 1900, its pigeonholes full of papers, the shutter stuck half way — 1.4×1.25×.8
+- chair_ladderback_a — a ladder-back chair with a rush seat, one slat gone — .5×1.05×.46 — B
+- chair_windsor_a — a bow-back Windsor armchair, black paint worn — .62×1.0×.56 — B
+- chair_wing_a — a wing chair, horsehair coming through split green-brown leather — .85×1.15×.85
+- chair_dining_a — a carved mahogany dining chair, its seat sprung — .5×1.0×.52 — B
+- stool_a — a three-legged milking stool — .34×.4×.34 — page 512 — B
+- bench_wood_a — a plain long bench of one plank — 1.6×.46×.34 — set:bench — B
+- settle_a — a high-backed settle of old pine — 1.6×1.35×.5
+- pew_a — a church pew of dark oak with plain panelled ends — 2.6×1.05×.62 — B
+- lectern_a — a church lectern of oak, its slope empty — .6×1.35×.5
+- bed_iron_a — an iron bedstead of a lodging house, thin striped mattress, grey blanket thrown back — 1.0×1.15×2.05
+- bed_fourposter_a — a four-post bed of dark oak, its hangings in rags — 1.7×2.2×2.1
+- cradle_a — a hooded wooden cradle — .5×.7×.95 — B
+- bedroll_a — a bedroll and blanket laid out by a cold camp — .8×.25×1.9 — page 512 — set:bedroll
+- wardrobe_a — a tall double-doored wardrobe of dark veneer, one door ajar — 1.3×2.1×.6 — M: the doors
+- drawers_a — a chest of four drawers, brass handles, one drawer pulled out — 1.05×.95×.52 — B
+- washstand_a — a washstand with a marble top, a china ewer and basin on it — .8×1.15×.46 — B
+- mirror_standing_a — a cheval glass in a carved frame, its glass black and spotted — .75×1.75×.55 — set:ph_mirror — B
+- clock_longcase_a — a tall longcase clock, the dial's numerals worn away, the door hanging — .52×2.3×.3 — B
+- stove_iron_a — a potbellied iron stove with one length of pipe rising from it — .6×1.9×.6
+- range_iron_a — a black kitchen range of 1890, four lids, oven doors — 1.2×1.3×.75
+- hearth_brick_a — a colonial brick fireplace: wide mouth, oak lintel, crane and kettle; flat behind — 2.2×1.9×.7
+- chimneypiece_marble_a — a carved marble chimneypiece with a cast-iron grate, one corner broken; flat behind — 1.8×1.35×.4
+- piano_upright_a — a cottage piano, keys yellow, candle brackets, lid up — 1.45×1.25×.62
+- rug_worn_a — skip; made in code

@@ -168,8 +168,8 @@ export function createDarkDancers(scene: THREE.Scene, g: Game, sky: THREE.Mesh):
       const ring = createRing(scene, row, model, u);
       const stands = (ring.group.children[1] as THREE.Mesh).geometry.getAttribute('aStand') as THREE.InstancedBufferAttribute;
       const back = (home?.yaw ?? t.yaw) + Math.PI;
-      standsOf(row, x, g.world.ground(x, z), z, back, stands.array as Float32Array);
-      ring.group.children[0].position.set(x, g.world.ground(x, z) + row.rim.from + row.rim.high / 2, z);
+      standsOf(row, x, g.world.ground(x, z, t.pos.y), z, back, stands.array as Float32Array);
+      ring.group.children[0].position.set(x, g.world.ground(x, z, t.pos.y) + row.rim.from + row.rim.high / 2, z);
       ring.group.children[0].rotation.y = back + Math.PI;
       rings.set(id, { ring, shown: 0 });
     }

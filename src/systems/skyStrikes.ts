@@ -40,7 +40,7 @@ export const pendingStrikes = (g: Game): readonly Pending[] => state(g).pending;
 function aim(g: Game): V3 | null {
   const c = g.ecs.c;
   const me = c.transform.get(g.player.id)?.pos;
-  if (!me || !g.overworld || inDungeon(me.x, me.z) || roofedAt(me.x, me.z)) return null;
+  if (!me || !g.overworld || inDungeon(me.x, me.z, me.y) || roofedAt(me.x, me.z, me.y)) return null;
   let centre: V3 = me;
   let reach: readonly [number, number] = SKY_STRIKE.near;
   if (g.rng() < SKY_STRIKE.hunt) {

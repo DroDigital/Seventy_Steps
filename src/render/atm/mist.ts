@@ -17,13 +17,13 @@ import { worldUniforms } from '../worldMaterial';
 
 export function createMistLight(ctx: AtmContext): AtmPart {
   const shafts = createMoonShafts(ctx.parts.post);
-  const outdoors = (s: { x: number; z: number }): boolean => !roofedAt(s.x, s.z); // (2026-12-30: by where each light is, and not the lens: the street's lamps all let go of their aim as one stepped in at a door)
+  const outdoors = (s: { x: number; y: number; z: number }): boolean => !roofedAt(s.x, s.z, s.y); // (2026-12-30: by where each light is, and not the lens: the street's lamps all let go of their aim as one stepped in at a door)
   const aims = createLampAim(ctx.parts.post, outdoors);
   const spill = createWindowSpill(ctx.g, outdoors);
   return {
     update(camera, time) {
       const world = !!ctx.g.overworld; // the arena keeps its own light, and so does a room under a roof
-      shafts.update(time, worldUniforms.uLightDir.value.y, MIST.open, world && seesOut(camera.position.x, camera.position.z));
+      shafts.update(time, worldUniforms.uLightDir.value.y, MIST.open, world && seesOut(camera.position.x, camera.position.z, camera.position.y));
       aims.update(world);
       spill.update(time, world);
     },

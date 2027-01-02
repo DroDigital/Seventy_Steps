@@ -19,6 +19,7 @@ import { WARES } from '../data/wares';
 import { PLAYER } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
 import { inlandWater } from '../world/inlandWater';
+import { planGap } from '../world/storeys';
 import { giveStones } from './arms';
 import { hoverOf, type Game, type Loot, type Pilot } from './components';
 import { creatureOf } from './creatures';
@@ -190,7 +191,7 @@ const SMALL = { radius: 0.24, height: 0.5 }; // the room a thing needs to lie in
 
 /** Whether a thing can lie at (x, z) and be had there: ground that holds, about as high as `about`, out of deep water and of every wall, in sight of it, apart from what lies there. */
 function canLie(g: Game, about: V3, x: number, z: number): V3 | null {
-  const p = { x, y: g.world.ground(x, z), z };
+  const p = { x, y: g.world.ground(x, z, about.y), z };
   if (Math.abs(p.y - about.y) > LOOT.step || !footingSafe(g, p, SMALL.radius, SMALL.height)) return null;
   const water = inlandWater(x, z);
   if (water !== null && water - p.y > 0.3) return null;
@@ -198,7 +199,7 @@ function canLie(g: Game, about: V3, x: number, z: number): V3 | null {
   resolveCapsule(g.world, q, SMALL.radius, SMALL.height);
   if (Math.hypot(q.x - x, q.z - z) > 0.02) return null;
   if (!hasLineOfSight(g.world, { x: about.x, y: Math.max(about.y, p.y) + 0.7, z: about.z }, { x, y: p.y + 0.35, z })) return null;
-  for (const e of g.ecs.c.loot.keys()) if (distXZ(g.ecs.c.transform.get(e)!.pos, p) < LOOT.apart) return null;
+  for (const e of g.ecs.c.loot.keys()) if (planGap(g.world, g.ecs.c.transform.get(e)!.pos, p) < LOOT.apart) return null;
   return p;
 }
 
@@ -275,7 +276,7 @@ export function foeLootSystem(g: Game): void {
     if (g.frame < l.land + LOOT.settle) continue;
     const near = hands.filter((id) => {
       const p = transform.get(id)!.pos;
-      return distXZ(p, tr.pos) <= LOOT.reach && Math.abs(p.y - tr.pos.y) < 2.5;
+      return planGap(g.world, p, tr.pos) <= LOOT.reach && Math.abs(p.y - tr.pos.y) < 2.5;
     });
     if (!near.length) continue;
     const by = near.find((id) => takes(g, l.id, id)) ?? near[0]; // (with both of them over it, whoever has room: it is refused only when neither has)
@@ -301,8 +302,8 @@ export function foeLootSystem(g: Game): void {
 }
 
 /** Lays a thing at a place of its own, at rest: it is no foe's leaving, so neither a rest nor the distance takes it away, and once taken it is gone for good under `name` (systems/pois.ts). */
-export const layFind = (g: Game, d: { id: LootId; x: number; z: number; yaw: number; name: string }): Entity => {
-  const p = { x: d.x, y: g.world.ground(d.x, d.z), z: d.z };
+export const layFind = (g: Game, d: { id: LootId; x: number; y?: number; z: number; yaw: number; name: string }): Entity => {
+  const p = { x: d.x, y: g.world.ground(d.x, d.z, d.y), z: d.z };
   return place(g, p, { id: d.id, n: 1, worth: 0, from: { ...p }, born: -1e6, land: -1e6, place: d.name }, d.yaw);
 };
 
@@ -319,7 +320,7 @@ export const lootKept = (g: Game): KeptLoot[] => [...g.ecs.c.loot].flatMap(([e, 
 export function restoreLoot(g: Game, kept: readonly KeptLoot[]): void {
   for (const { id, x, y, z } of kept) {
     if (!(LOOT_IDS as readonly string[]).includes(id) || !isRare(id as LootId)) continue;
-    const p = { x, y: g.world.ground(x, z), z };
+    const p = { x, y: g.world.ground(x, z, y), z };
     place(g, p, { id: id as LootId, n: 1, worth: 0, from: { x, y, z }, born: -1e6, land: -1e6 }, 0);
   }
 }

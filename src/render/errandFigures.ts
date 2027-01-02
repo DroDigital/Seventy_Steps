@@ -132,11 +132,11 @@ function settle(f: Figure, lay: Lay): void {
 }
 
 /** Lays a thing as the ground lies about it, where it was put down (`at`, turned by `yaw`), its front toward `comer`. */
-export function layErrand(f: Figure, at: { x: number; y: number; z: number }, yaw: number, comer: { x: number; z: number }, ground: (x: number, z: number) => number): void {
+export function layErrand(f: Figure, at: { x: number; y: number; z: number }, yaw: number, comer: { x: number; z: number }, ground: (x: number, z: number, y?: number) => number): void {
   const e = laidOf(f);
   if (!e) return;
   const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
-  const height = (x: number, z: number): number => ground(at.x + x * cos + z * sin, at.z + z * cos - x * sin) - at.y;
+  const height = (x: number, z: number): number => ground(at.x + x * cos + z * sin, at.z + z * cos - x * sin, at.y) - at.y;
   const R = 0.24; // about as far as a thing's foot reaches
   const lay: Lay = { turn: Math.atan2(comer.x - at.x, comer.z - at.z) - yaw, slope: [(height(R, 0) - height(-R, 0)) / (2 * R), (height(0, R) - height(0, -R)) / (2 * R)], height };
   lays.set(e.id, lay);

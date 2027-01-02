@@ -26,7 +26,7 @@ export function createFoeWound(c: FoeCtx): Wound {
     const want = grabs ? 0 : c.ask(attacker, 'mark', W.marks);
     const dir = way ?? { x: wp.dx, z: wp.dz };
     const rise = way && { rise: way.y };
-    const floor = g.world.ground(wp.at.x, wp.at.z);
+    const floor = g.world.ground(wp.at.x, wp.at.z, wp.at.y);
     if (want) {
       const accent = s.blow.accent;
       const main = accent && want > 1 ? want - 1 : want;

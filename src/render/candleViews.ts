@@ -60,7 +60,7 @@ export function createCandleViews(scene: THREE.Scene, g: Game): CandleViews {
         if (!m) {
           if (far > MAKE) continue;
           const group = new THREE.Group();
-          group.position.set(c.x, g.world.ground(c.x, c.z), c.z);
+          group.position.set(c.x, g.world.ground(c.x, c.z, c.y), c.z);
           group.rotation.y = c.yaw + Math.PI + (((c.x * 12.9898 + c.z * 78.233) % 1) - 0.5) * 0.6; // its face to whoever comes up to it, as it was set down: not all alike
           group.add(casting(new THREE.Mesh(bodyOf(c.look).geo, solid)));
           scene.add(group);

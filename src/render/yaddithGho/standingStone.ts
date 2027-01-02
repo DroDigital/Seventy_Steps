@@ -18,7 +18,7 @@ import { carvedMaterial, stoneMaterial } from './materials';
 
 /** The stone that stands at `at` in a fight about `heart`, in its own frame (unturned). */
 export function standingStone(at: V3, heart: XZ): THREE.Group {
-  const here = dungeonRoomAt(at.x, at.z);
+  const here = dungeonRoomAt(at.x, at.z, at.y);
   const burners = here && cryptOf(here.layout) === here.room ? fireUnder(here.room).burners : [];
   const sheet = drain(cutCarvings()); // (cut already, where the crypt stands)
   const [stone, carved] = [stonework({ x: 0, z: 0 }), stonework({ x: 0, z: 0 })];

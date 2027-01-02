@@ -24,13 +24,13 @@ export function createBloodSteps(g: Game, marks: Pick<BloodPools, 'lay' | 'wetAt
       const f = clock.step(time);
       if (!GORE_SETTING.on || f?.ground === 'water') soles.clear();
       if (!GORE_SETTING.on || !f || f.ground === 'water') return;
-      const under = marks.wetAt(f.x, f.z, time);
+      const under = marks.wetAt(f.x, f.z, time, f.y);
       if (under) return void soles.set(f.foot, { full: under.fresh, color: under.color, at: time }); // (in the pool itself no print is seen)
       const s = soles.get(f.foot);
       if (!s) return;
       const full = s.full * Math.max(0, 1 - (time - s.at) / BLOOD_STEPS.dries);
       if (full < BLOOD_STEPS.gone) return void soles.delete(f.foot);
-      marks.lay({ x: f.x, z: f.z, size: BLOOD_STEPS.size, color: s.color, wet: true, kind: 3, sole: full * f.foot, yaw: f.yaw, grow: 0.01, life: BLOOD_STEPS.life }, time);
+      marks.lay({ x: f.x, z: f.z, from: f.y, size: BLOOD_STEPS.size, color: s.color, wet: true, kind: 3, sole: full * f.foot, yaw: f.yaw, grow: 0.01, life: BLOOD_STEPS.life }, time);
       s.full *= BLOOD_STEPS.keeps;
     },
   };

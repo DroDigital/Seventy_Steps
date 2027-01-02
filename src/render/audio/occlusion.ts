@@ -14,6 +14,7 @@ import { engagedFights } from '../../systems/bossFight';
 import { fogBetween } from '../../systems/fogGates';
 import type { Game } from '../../systems/components';
 import { raycast, type Collider } from '../../world/colliders';
+import { floorBetween } from '../../world/storeys';
 import { roofedAt } from '../../world/terrain';
 import { dullness } from './cues';
 
@@ -76,8 +77,9 @@ export function createOcclusion(g: Game): Occlusion {
       Object.assign(aim, { x: at.x, y: at.y + 1.2, z: at.z });
       const fog = fogBetween(g, me, at);
       const blocked = !fog && !fighting && raycast(g.world, eye, aim, stopsSound) < 1;
-      const roofs = !!g.overworld && roofedAt(me.x, me.z) !== roofedAt(at.x, at.z);
-      const value = shutOff(fog, blocked, roofs);
+      const roofs = !!g.overworld && roofedAt(me.x, me.z, me.y) !== roofedAt(at.x, at.z, at.y);
+      const floors = floorBetween(g.world, me, at); // (a floor dulls even in a fight, which is on one of them)
+      const value = shutOff(fog, blocked, roofs || floors);
       kept.set(key, { value, frame: g.frame });
       if (kept.size > 256 && g.frame - swept > 120) { // old looks are let go now and then
         swept = g.frame;

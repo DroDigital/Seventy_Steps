@@ -89,7 +89,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
   function follow(w: Whose, name: string, tip: V3, base: V3, blow: Blow, def: MoveDef, frame: number, time: number): void {
     const { id, height, stuff } = w;
     const was = blow.limbs.get(name);
-    const under = surfaceAt(g, tip.x, tip.z);
+    const under = surfaceAt(g, tip.x, tip.z, tip.y);
     const gap = tip.y - under.y;
     const { now, dt } = moved(was, tip, base, gap, time);
     blow.limbs.set(name, now);
@@ -148,8 +148,8 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     const v = BOW.shove;
     const n = Math.floor(frame / v.every);
     const ahead = { x: at.x + s * speed * v.lead, z: at.z + co * speed * v.lead };
-    const before = surfaceAt(g, ahead.x, ahead.z);
-    if (at.y - surfaceAt(g, at.x, at.z).y > 0.3 * height) return; // (it goes through the air)
+    const before = surfaceAt(g, ahead.x, ahead.z, at.y);
+    if (at.y - surfaceAt(g, at.x, at.z, at.y).y > 0.3 * height) return; // (it goes through the air)
     if (!blow.done.has(`shove${n}`)) { // what he shoves up before him
       blow.done.add(`shove${n}`);
       const tone = before.wet ? waterTone(stuff.look) : n % 2 ? stuff.tones[0] : groundTone(g, ahead.x, before.y, ahead.z).tone;
@@ -157,7 +157,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     }
     for (const side of [1, -1]) {
       const [x, z] = [at.x + (s * BOW.ahead + co * BOW.side * side) * height, at.z + (co * BOW.ahead - s * BOW.side * side) * height];
-      const under = surfaceAt(g, x, z);
+      const under = surfaceAt(g, x, z, at.y);
       const tone = under.wet ? waterTone(stuff.look) : groundTone(g, x, under.y, z).tone;
       const high = up * (under.wet ? 1 : SKIM.dry);
       const out = BOW.out * side * Math.min(1, 0.45 + height / 10);
@@ -189,10 +189,10 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     const h = def.hit;
     if (h) {
       if (frame >= h.window[0] - TRAIL.before - 6 && !heldBy(g, id)) for (const l of points.limbs(id, blow.move, def)) follow(w, l.name, l.tip, l.base, blow, def, frame, time);
-      if (h.reach < 0.05 && once(blow, 'ring', frame, h.window[0])) forms.ring(at.x, at.z, h.radius * RING.from, h.radius * 1.15, height, 1, w.stuff, time);
+      if (h.reach < 0.05 && once(blow, 'ring', frame, h.window[0])) forms.ring(at.x, at.z, h.radius * RING.from, h.radius * 1.15, height, 1, w.stuff, time, at.y);
       if (h.push && once(blow, 'push', frame, (h.window[0] + h.window[1]) / 2 - 4)) { // the flood itself, or the air, sent on from the hand's sweep
         const [a, b] = [yaw - h.arc[0] * DEG, yaw - h.arc[1] * DEG];
-        const { y, wet } = surfaceAt(g, at.x + Math.sin(yaw) * h.reach, at.z + Math.cos(yaw) * h.reach);
+        const { y, wet } = surfaceAt(g, at.x + Math.sin(yaw) * h.reach, at.z + Math.cos(yaw) * h.reach, at.y);
         const far = h.reach + h.radius;
         const span = spanOf(height);
         const [on, of] = [{ at: { x: at.x, y, z: at.z }, yaw: (a + b) / 2, arc: Math.abs(a - b) / 2 + 0.2 }, main(w.stuff, wet)];
@@ -208,7 +208,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
 
   /** The sea drawn back to it, and thrown up by its fall: the wall it sends is render/surgeView.ts'. */
   function surge({ id, height, stuff }: Whose, lets: number, at: V3, yaw: number, blow: Blow, frame: number, time: number): void {
-    const { y, wet } = surfaceAt(g, at.x, at.z);
+    const { y, wet } = surfaceAt(g, at.x, at.z, at.y);
     const tone = main(stuff, wet);
     const [d, w] = [SURGE_FX.draw, SURGE_FX.wall];
     if (frame >= lets - d.before && frame < lets - d.stop) {
@@ -239,14 +239,14 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     const { look } = stuff;
     const span = spanOf(height);
     const [w0, w1] = sa.window;
-    const { y, wet } = surfaceAt(g, at.x, at.z);
+    const { y, wet } = surfaceAt(g, at.x, at.z, at.y);
     const body = c.body.get(id)?.radius ?? 1;
     const [sh, f] = [VOICE.shiver, VOICE.front];
     const leaps = wet ? waterTone(look) : groundTone(g, at.x, y, at.z).tone;
     if (frame >= w0 - VOICE.breath && frame < w1) for (let i = (frame < w0 ? sh.in : sh.out) * (wet ? 1 : sh.dry); i > Math.random(); i--) {
       const [a, r] = [rand(0, Math.PI * 2), lerp(body, Math.min(sa.range, sh.to * span), Math.sqrt(Math.random()))];
       const [x, z] = [at.x + Math.sin(a) * r, at.z + Math.cos(a) * r];
-      const on = wet ? y : g.world.ground(x, z);
+      const on = wet ? y : g.world.ground(x, z, at.y);
       forms.drop({ x, y: on + 0.05, z }, { x: rand(-0.4, 0.4), y: rand(...sh.up) * (frame < w0 ? 0.6 : 1), z: rand(-0.4, 0.4) }, forms.bitOf(leaps, span) * 0.7, leaps, on);
     }
     const me = c.transform.get(g.player.id)?.pos ?? { x: at.x + Math.sin(yaw), y: at.y, z: at.z + Math.cos(yaw) };

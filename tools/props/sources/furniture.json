@@ -1,0 +1,273 @@
+{
+  "family": "furniture",
+  "models": [
+    {
+      "id": "bookcase_oak_low_a",
+      "what": "a low open bookcase of oak, three shelves half empty, books fallen",
+      "size": [
+        1.3,
+        1.1,
+        0.36
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": true,
+      "moves": null,
+      "words": "One low open bookcase of oak from a New England house of the 1880s, standing square on the floor, a little wider than it is high and shallow, only a third as deep as it is high. Two thick upright side boards, a plain overhanging top board with a chipped moulded edge, three open shelves of single planks, a narrow plinth board at the foot, and a back of upright boards, flat and plain behind. The shelves are half empty: a few old leather and cloth bound books stand and lean together at one end, others have toppled over and lie flat, deep dark hollows between them. The oak is dark brown, dry and scratched, the middle shelf sagging, ring marks and dust on the top, the foot scuffed and stained by damp. Books of brown calf, dull black and faded dark red. Photographic realism, true oak grain, every board and every book readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, readable titles, modern books, bright colours, glass doors, cupboard doors, drawers, ornaments, vases, ground plane, pedestal, base plate, floor, wall, several bookcases, person",
+      "model": "01a2ce47-6908-7cdf-ad0a-14d6244f1291",
+      "parts": "01a2ce49-e68d-7a7c-818e-358ec3ca9a9a",
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "d4618bb4349c3c2f77744870ccb8ea14c6f20787ac89d1a7ed21d23378a18513",
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: B."
+    },
+    {
+      "id": "table_plank_a",
+      "what": "a plain farmhouse kitchen table, scrubbed boards, one drawer",
+      "size": [
+        1.6,
+        0.76,
+        0.8
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "set:fh_table"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One plain farmhouse kitchen table of about 1850 from rural Massachusetts, standing level on four legs, twice as long as it is high and as deep as it is high, its top bare and empty. The top is of four wide scrubbed pine boards laid lengthwise with dark gaps between them, held by a cleat at each end; under it a plain deep apron of boards with one shallow drawer in the long front side, a small turned wooden knob on it; four stout square legs, slightly tapered, pegged at the corners. The top is worn hollow and grey, cut by knives, burnt by a pot in one place, stained dark in another; the apron and legs keep traces of old dull brown paint, rubbed bare at the edges, the feet dark with damp and one of them split. Colours: grey-brown pine, dull umber. Photographic realism, true wood grain, every board and every leg readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, clean new wood, varnish, bright colours, tablecloth, plates, food, objects on the table, chairs, benches, ground plane, pedestal, base plate, floor, several tables, round table, metal legs, person",
+      "model": "01a2ce48-d104-76c0-8ca5-effc94be1a57",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "60f4e92fffc82214b673f195e1febdcb8d43c2420c1175c2149699c88f9925ce",
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: set:fh_table."
+    },
+    {
+      "id": "table_round_a",
+      "what": "a round tavern table on a turned pillar with three feet",
+      "size": [
+        0.95,
+        0.74,
+        0.95
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "set:lb_round"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One small round tavern table of about 1800 from an old New England seaport inn, standing level on three feet, a little wider than it is high, its top bare and empty. A thick round top of three joined oak boards with dark seams between them and a battered edge; one stout turned pillar, like a heavy baluster with a bulb and rings, stands under its middle; from the foot of the pillar three strong curved legs spread outward to plain pad feet. The wood is dark brown oak, black in the turnings, the top scarred with knife cuts, burnt spots of pipe ash and many overlapping pale rings left by wet mugs, one piece broken from the rim, the feet scuffed to bare wood. Photographic realism, true wood grain, every board and every foot readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, clean new wood, polished, bright colours, tablecloth, mugs, bottles, candles, objects on the table, chairs, ground plane, pedestal, base plate, floor, several tables, square table, four legs, metal, person",
+      "model": "01a2ce49-0db7-7ab1-bdc0-1d5f3c6190a2",
+      "parts": "01a2ce4b-879f-79af-a084-9601cd2ed8c1",
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "1aa06136056007375ee1b9f5492b8ba813af12e1ffa9216eabea78325742ca45",
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: set:lb_round."
+    },
+    {
+      "id": "table_reading_a",
+      "what": "a long heavy oak reading table of a library, turned legs, stretchers, ink-stained top",
+      "size": [
+        2.8,
+        0.78,
+        1.1
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": false,
+      "moves": null,
+      "words": "One long heavy reading table of dark oak from the reading room of a New England university library of the 1880s, standing level, about three and a half times as long as it is high and one and a half times as deep as it is high, its top bare and empty. A thick top of wide boards with a moulded edge, a deep plain apron with a carved bead along its lower edge, six massive turned legs, three on each long side, bulbous like heavy balusters, with square blocks at top and foot, joined near the floor by thick straight stretchers. The top is worn dull, blotted with old black ink stains, scratched by pens and book corners, paler where elbows have rubbed the edge; the stretchers are hollowed by generations of shoes; dust in the turnings, one corner bruised. Colours: dark brown oak, black ink. Straight, symmetrical, level top. Photographic realism, true oak grain, every board and every leg readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, clean new wood, bright colours, green leather, lamps, books, papers, objects on the table, chairs, benches, drawers, ground plane, pedestal, base plate, floor, several tables, round table, person",
+      "model": "01a2ce49-349e-7876-8c01-1dbc99404c3a",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "134121dc29e36c26586c43ff55059d6ce5fbcb37438cc225d08e382038ca920f",
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over."
+    },
+    {
+      "id": "desk_rolltop_a",
+      "what": "a roll-top desk of 1900, its pigeonholes full of papers, the shutter stuck half way",
+      "size": [
+        1.4,
+        1.25,
+        0.8
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": false,
+      "moves": null,
+      "words": "One American roll-top desk of dark oak, about 1900, standing square on the floor, a little wider than it is high, seen from its front. Two pedestals with four panelled drawers each and carved wooden pulls stand left and right of a deep dark knee hole; above them a flat writing top; above that the curved S-shaped sides and the slatted roll shutter, stuck crooked half way down. Under the half open shutter the upper back shows rows of small pigeonholes and tiny drawers stuffed with folded yellowed papers, envelopes and rolled documents, more loose papers slipping out onto the writing top. The oak is dark brown, its varnish crazed and dull, scratched, blotted with old ink, two shutter slats broken, one lower drawer not quite closed, the feet scuffed. The back is flat and plain. Colours: dark brown oak, old yellow-grey paper. Photographic realism, true oak grain, every slat, drawer and paper readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, readable writing, typewriter, telephone, lamp, computer, chair, bright colours, clean new wood, white modern paper, ground plane, pedestal, base plate, floor, wall, several desks, person",
+      "model": "01a2ce4a-b60d-7255-bd35-a47c1bf082be",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over."
+    },
+    {
+      "id": "table_refectory_a",
+      "what": "a medieval trestle table of thick black oak",
+      "size": [
+        3.2,
+        0.78,
+        0.95
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": false,
+      "moves": null,
+      "words": "One medieval trestle table of thick black oak from the great hall of an old castle, about 1450, standing level, four times as long as it is high and a little deeper than it is high, its top bare and empty. The top is two enormous hewn planks a hand thick, side by side with a dark crooked gap between them, their edges uneven and adze-marked; it rests on two massive trestles, one near each end, each a solid shaped oak slab on a heavy cross foot, with a chamfered brace; one long thick stretcher beam runs through both trestles near the floor and is held outside each by a big wooden wedge. Black with age and smoke, greased and polished by hands along the edges, hacked by knives and an axe, a long drying split down one plank, the feet worn and worm-eaten. Colours: near-black brown oak, grey in the splits. Photographic realism, true hewn oak grain, every plank, trestle and wedge readable as its own piece.",
+      "not": "cartoon, stylised, toy, fantasy, glowing, text, letters, carved monsters, skulls, clean new wood, bright colours, tablecloth, plates, candles, food, objects on the table, chairs, benches, metal, turned legs, ground plane, pedestal, base plate, floor, several tables, person",
+      "model": "01a2ce4a-6556-7e22-b917-32549dab344a",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over."
+    },
+    {
+      "id": "chair_ladderback_a",
+      "what": "a ladder-back chair with a rush seat, one slat gone",
+      "size": [
+        0.5,
+        1.05,
+        0.46
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": false,
+      "moves": null,
+      "words": "One old New England ladder-back side chair of about 1790, standing level on four legs, its back twice as high as its seat, narrow and upright. Two thick turned back posts of ash rise from the floor to small worn acorn finials; between them the back should have four curved horizontal slats, but one in the middle is gone, leaving an open gap and two empty mortise holes; a seat of twisted rush woven in four triangles to the middle, frayed, sagging and broken through at the front edge with loose strands hanging; stout round legs joined by two rows of thick round rungs, the front rung worn flat by feet. Dark brown stained wood rubbed to bare grey on the edges and slat tops, rush gone dull brown and dusty, one post split, the feet dark with damp. No arms. Photographic realism, true wood grain, true twisted rush, every slat, rung and post readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, clean new wood, bright colours, cushion, upholstery, arms, armchair, wicker, metal, ground plane, pedestal, base plate, floor, several chairs, table, person",
+      "model": "01a2ce4a-8f9e-78fe-9141-766e836f6b7e",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: B."
+    },
+    {
+      "id": "chair_windsor_a",
+      "what": "a bow-back Windsor armchair, black paint worn",
+      "size": [
+        0.62,
+        1.0,
+        0.56
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": false,
+      "moves": null,
+      "words": "One old New England bow-back Windsor armchair of about 1800, standing level on four splayed legs, its back a little higher than its seat is from the floor. A thick saddle-shaped plank seat hollowed for the sitter; a tall hooped back of one bent rod filled by seven stout turned spindles; a flat curved arm rail running round at mid height, ending in worn knuckle handgrips on two raking turned arm posts; four strong bamboo-turned legs leaning outward, joined below by an H-shaped stretcher. Old black paint, thick and crackled, worn through to brown wood on the arm rail, the front edge of the seat, the top of the hoop and the stretcher; one spindle snapped short, a crack running through the seat, the feet scuffed bare. Colours: dull black, brown wood. Photographic realism, true wood under old paint, every spindle, leg and stretcher readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, clean new wood, glossy, bright colours, cushion, upholstery, rockers, rocking chair, metal, ground plane, pedestal, base plate, floor, several chairs, table, person",
+      "model": "01a2ce4a-d174-7c62-96e6-08ac9b5c9c29",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: B."
+    },
+    {
+      "id": "chair_wing_a",
+      "what": "a wing chair, horsehair coming through split green-brown leather",
+      "size": [
+        0.85,
+        1.15,
+        0.85
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": false,
+      "moves": null,
+      "words": "One old wing armchair from the study of a decayed New England house, about 1870, standing level, a little higher than it is wide and as deep as it is wide. A high upright padded back with two forward-curving wings, thick rolled arms, a deep seat with one loose sagging leather cushion, short dark turned wooden front legs. It is covered in old leather of a dull brown gone greenish with age and damp, held along the edges by rows of tarnished brass nails. The leather is cracked all over and split open on one arm, on the seat front and on one wing, and coarse dark horsehair stuffing bulges out of the splits; the back shows the hollow worn by a head, the arms are blackened by hands, one brass nail row hangs loose, mould and dust in the folds. Colours: dull brown-olive leather, dark horsehair, dark wood. Photographic realism, true old leather, every seam, fold and nail readable.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, clean new leather, glossy, bright green, bright colours, buttoned chesterfield, sofa, footstool, blanket, blood, ground plane, pedestal, base plate, floor, several chairs, person",
+      "model": "01a2ce4c-fc51-74e2-94d6-4fbc30a130b6",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over."
+    },
+    {
+      "id": "chair_dining_a",
+      "what": "a carved mahogany dining chair, its seat sprung",
+      "size": [
+        0.5,
+        1.0,
+        0.52
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": false,
+      "moves": null,
+      "words": "One carved mahogany dining chair from an old Boston merchant's house, about 1780, standing level on four legs, twice as high as it is wide. A bowed top rail with curled ends, a pierced and carved central back splat of interlaced straps with real open holes, two plain raking back posts, a square drop-in seat, two front legs curved out to claw-and-ball feet with a carved shell at each knee, plain square back legs. Dark red-brown mahogany gone almost black, its polish dull and bloomed, scratched, dust in the carving, one curled end of the top rail broken off. The seat is ruined: the faded dull brown damask is torn open across the middle, and rusty coiled springs, webbing and grey horsehair stick up through the hole. No arms. Photographic realism, true mahogany grain, every post, splat and leg readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, clean new wood, glossy, bright colours, red velvet, gold, arms, armchair, cushion, ground plane, pedestal, base plate, floor, several chairs, table, person",
+      "model": "01a2ce4d-496c-7b33-b999-93ebf1f587f3",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: B."
+    },
+    {
+      "id": "stool_a",
+      "what": "a three-legged milking stool",
+      "size": [
+        0.34,
+        0.4,
+        0.34
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": true,
+      "moves": null,
+      "words": "One old three-legged milking stool from a hill farm in New England, about 1830, standing level on three legs, a little higher than its seat is wide. A thick round seat sawn from one slab of elm, slightly hollowed, its edge hacked and rounded by wear, a deep drying crack running in from the rim; three stout whittled legs, splayed outward, driven right through the seat so that their wedged ends show on top. Grey-brown wood, greasy dark in the hollow of the seat, scraped pale on the edge, the feet black with old dung and damp. Photographic realism, true wood grain, seat and each leg readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, clean new wood, varnish, bright colours, cushion, four legs, turned legs, rungs, metal, ground plane, pedestal, base plate, floor, several stools, bucket, person",
+      "model": "01a2ce4e-b51c-7cc2-94c2-43e77c5b4e18",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: page 512."
+    }
+  ]
+}

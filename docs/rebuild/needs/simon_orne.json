@@ -1,0 +1,601 @@
+[
+ {
+  "id": "coffin_roof_foot",
+  "what": "a coffin standing out of the roof by its foot",
+  "words": "One old elm coffin seen as it comes out of a clay roof, hanging down at a slant, about twice as long as it is wide: the foot half and part of the lid of a six-sided coffin, black wet boards with gaps between them, rusted nails and a plain iron handle hanging, its upper end buried in one thick lump of yellow clay with pebbles and pale roots that ends in a flat top. The lowest board has rotted through at one corner, clay stuck along every joint, a thread of root round the handle. Photographic realism, true rotten elm, iron and clay, every board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coffins, body, hand, skeleton, new wood, cross, letters, flowers, ground below, box crate",
+  "size": [
+   1.0,
+   1.9,
+   1.1
+  ],
+  "count": 14,
+  "where": "under_ground: out of the roof, foot down, no two at one angle",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coffin_roof_side",
+  "what": "a coffin lying in the roof",
+  "words": "One old oak coffin seen from beneath as it lies in a clay roof, about three times as long as it is deep: its whole under side and one long side show, broad black boards bowed downward in the middle, two iron straps round it, the rest sunk in a slab of yellow clay with pebbles that is flat on top; at one end the under-boards have been sawn across and hang on a single nail, and the inside is empty and dark. Pale root hair in the cracks, a drip-stain down the middle. Photographic realism, true rotten oak, iron and clay, every board and strap readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coffins, body, hand, skeleton, new wood, cross, letters, ground below, ceiling whole, boat",
+  "size": [
+   2.3,
+   0.85,
+   1.1
+  ],
+  "count": 12,
+  "where": "under_ground: in the roof along the props; four of them sawn through",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coffin_roof_lead",
+  "what": "a leaden coffin sagging out of the roof",
+  "words": "One old lead coffin sagging out of a clay roof, about three times as long as it is deep: folded grey lead with white bloom, bellied down in the middle under its own weight between two rotten planks, a soldered seam split a finger wide along it, the upper half in a slab of yellow clay with pebbles and roots that is flat on top. Photographic realism, true old lead, clay and wood, every fold readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several coffins, body, shiny metal, letters, cross, ground below, ceiling whole, bathtub",
+  "size": [
+   2.2,
+   0.75,
+   0.9
+  ],
+  "count": 6,
+  "where": "under_ground: over the stages, at the height of one's face",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "roots_lime_ropes",
+  "what": "lime roots coming down like ropes",
+  "words": "One hanging mass of the roots of an old lime tree, seen from beneath, about one and a half times as long as it is wide: a dozen roots as thick as an arm twisted about one another above and spreading downward into many hanging ends as thin as cord, clods of yellow clay and black earth caught between them, a grey stone gripped in the middle, the top cut flat. Brown-grey bark, wet, pale where a spade has cut. Photographic realism, true root and clay, every root readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several trees, leaves, trunk above ground, green, vines with leaves, snakes, tentacles",
+  "size": [
+   2.2,
+   3.2,
+   2.0
+  ],
+  "count": 14,
+  "where": "under_ground, dug_way: between the coffins",
+  "breaks": false,
+  "moves": "the thin ends stir",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "shore_mine_props",
+  "what": "a shore of props under the roof",
+  "words": "One timber shore of a digging, standing upright, about one and two thirds times as high as it is wide: two peeled spruce props as thick as a leg on foot-blocks, a squared cap-beam across them with three thick boards on it to hold up earth, a wedge driven under one end, a diagonal brace, iron dogs hammered into the joints, a peg with a hook. Grey wood, clay to the knee, the cap bowed, splinters where the load has pinched it. Photographic realism, true rough spruce and iron, every prop and board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several shores, tunnel, railway, rock, lantern lit, person, new timber, house frame",
+  "size": [
+   3.0,
+   5.0,
+   0.9
+  ],
+  "count": 16,
+  "where": "under_ground; dug_way at two thirds of the height",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "stones_pulled_rank",
+  "what": "a rank of pulled headstones leaned together",
+  "words": "One rank of nine old headstones pulled out of the ground and leaned one against another like cards, about twice as wide as it is high: grey slate with rounded shoulders, brown sandstone, one white marble, of different heights, their undressed feet still dark with earth, worn carving too shallow to read, a plain chalk cross on the front of three. Moss dried yellow, corners chipped, straw stuck between them. Photographic realism, real weathered stone, every slab readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several ranks, letters, names, numbers, cemetery ground, grass, hebrew, new granite, statues, skull",
+  "size": [
+   2.6,
+   1.35,
+   1.3
+  ],
+  "count": 22,
+  "where": "stone_store: four aisles of them; two against the lane's wall",
+  "breaks": true,
+  "moves": null,
+  "weight": 3,
+  "by": "bench or kit"
+ },
+ {
+  "id": "stones_pulled_flat",
+  "what": "a stack of headstones lying flat",
+  "words": "One stack of seven old headstones lying flat one on another, about one and a half times as long as it is high: slate, sandstone and marble slabs of different lengths with thin battens between them, feet dark with earth, edges rounded by weather, a plain chalk tick on the top one, a rope loop round one end. Dust thick on the upper face, clay dried in the joints. Photographic realism, real weathered stone, every slab readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several stacks, letters, names, numbers, ground, grass, hebrew, new granite, paving, table",
+  "size": [
+   1.1,
+   0.95,
+   1.7
+  ],
+  "count": 10,
+  "where": "stone_store; packing_room",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "gate_tower_prague_arch",
+  "what": "the old town's gate-tower",
+  "words": "One small mediaeval gate-tower of a Bohemian town, about 1400, standing upright, a little more than twice as high as it is wide: squared dark sandstone blocks, a round-headed archway through its foot wide enough for a cart, a row of blind pointed niches over it, one narrow window, and a very steep wedge-shaped roof of brown tiles with four small corner turrets. Soot-black stone paler where it was mended, iron hinge-pins in the arch without gates, a tuft of dry grass in the gutter. Photographic realism, real cut stone and clay tile, deep relief, every block and niche readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several towers, castle, clock, statue, gold, flags, letters, church, bright colours, people, ground",
+  "size": [
+   7.6,
+   16.5,
+   6.4
+  ],
+  "count": 1,
+  "where": "kleinstrasse: its entrance; one walks in through the arch",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:towers"
+ },
+ {
+  "id": "portal_house_eleven",
+  "what": "the door of number 11",
+  "words": "One stone house portal with its door, Prague, about 1560, standing upright with a flat back, about one and a half times as high as it is wide: a round arch of rough and smooth blocks by turns on two short seats of stone at either side, a flat blank lintel-stone over it, and in the opening a door of black oak in two layers studded with rows of square nails, a wicket cut in it standing ajar, a ring worn thin. Sandstone gone black in the joints, the seats hollowed, a broken saucer on one of them. Photographic realism, real cut stone, true oak and iron, every nail and block readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doors, letters, numbers, coat of arms, statue, gold, church, window, steps, wall",
+  "size": [
+   3.0,
+   4.4,
+   0.8
+  ],
+  "count": 1,
+  "where": "house: its front, over the step (the game cuts \"11\" in the lintel)",
+  "breaks": false,
+  "moves": "the wicket turns on its left edge",
+  "weight": 3,
+  "by": "row:doorways"
+ },
+ {
+  "id": "oriel_window_prague",
+  "what": "the oriel over the street",
+  "words": "One closed wooden and stone oriel window of a Prague house, about 1600, its back flat, a little higher than it is wide: a corbel of three rolls of sandstone below, above it a box of three tall windows with small leaded panes, thin carved posts between them, a little tiled roof. Paint gone from the wood, stone streaked black, one casement open a hand's breadth, a pane stuffed with rag. Photographic realism, true wood, sandstone and leaded glass, every pane and post readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several windows, light, curtain, flowers, whole house, balcony, letters, gold",
+  "size": [
+   3.0,
+   4.2,
+   1.3
+  ],
+  "count": 3,
+  "where": "number 11's first floor over the door; two dead ones on the street's other houses",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:prague"
+ },
+ {
+  "id": "sign_three_fiddles",
+  "what": "a house-sign: three little fiddles",
+  "words": "One carved house-sign of a Prague house, about 1670, an oval plaster relief to be set flat on a wall, a little higher than it is wide: a frame of rolled strapwork about three small fiddles, two crossed and one upright over them, in high relief. Paint nearly gone, ochre and brown left in the hollows, one bow broken, soot under every edge. Photographic realism, true old stucco, deep relief.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several signs, letters, numbers, bright colours, gold, pub sign, hanging board, person",
+  "size": [
+   1.0,
+   1.25,
+   0.25
+  ],
+  "count": 1,
+  "where": "kleinstrasse: over the second door on the left",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "sign_stone_bell",
+  "what": "a house-sign: a stone bell",
+  "words": "One carved stone bell set at the corner of a house, Prague, fourteenth century, its back flat, a little higher than it is wide: a plain long-waisted bell of grey sandstone standing out of a small moulded shelf, two worn bands round it, its lip chipped. Black on the weather side, a bird's nest of straw behind. Photographic realism, real cut stone.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several bells, bronze, letters, rope, clapper, church, gold",
+  "size": [
+   0.7,
+   0.95,
+   0.5
+  ],
+  "count": 1,
+  "where": "kleinstrasse: the corner of the third house on the right",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "sign_lobster_grey",
+  "what": "a house-sign: a green lobster gone grey",
+  "words": "One carved house-sign of a Prague house, about 1700, a stucco relief to be set flat on a wall, about one and a half times as wide as it is high: a lobster stretched level with its claws forward in a plain moulded oblong frame. The colour worn to grey plaster with dull green only between the legs, one claw gone, hairline cracks. Photographic realism, true old stucco, deep relief.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several signs, bright green, restaurant, letters, living lobster, monster, plate",
+  "size": [
+   1.4,
+   0.9,
+   0.22
+  ],
+  "count": 1,
+  "where": "kleinstrasse: over the fourth door on the left",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "bracket_lamp_street",
+  "what": "a gas bracket at the bend of the street",
+  "words": "One wall lamp of a Prague street, about 1890, its back flat to a wall, a little higher than it is wide: a scrolled wrought and cast-iron arm on a long wall plate, a four-sided lantern of glass panes with a small vented roof hanging from its end, a chain for the lamplighter's hook. Iron black over rust, one pane cracked, dead moths in the bottom, unlit. Photographic realism, true cast iron and old glass, every scroll and pane readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several lamps, light, flame, lamp post, modern bulb, dragon, letters, gold",
+  "size": [
+   0.65,
+   1.35,
+   1.1
+  ],
+  "count": 3,
+  "where": "kleinstrasse: one lit at the bend, one dead, one by number 11, dead",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:prague"
+ },
+ {
+  "id": "handcart_long_box",
+  "what": "the handcart with a long box on it",
+  "words": "One low two-wheeled handcart of a carrier, Bohemian, about 1900, standing on its prop, about three times as long as it is high: a plank bed between two iron-tyred spoked wheels, two long shafts worn at the ends, and on it one long plain box under a grey tarpaulin roped down in four places, the shape under the cloth a little too long for the bed. Wood silver-grey, fresh yellow clay on the tyres and in the spokes, sacking wound round the axle to keep it quiet. Photographic realism, true wood, iron and canvas, every spoke and rope readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several carts, horse, body, coffin with cross, people, market stall, vegetables, big wagon",
+  "size": [
+   1.2,
+   1.25,
+   3.0
+  ],
+  "count": 2,
+  "where": "house: the middle of the hall; dug_way's mouth (empty)",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "rack_spades_oiled",
+  "what": "eleven spades in their rack",
+  "words": "One long wall rack with eleven spades and picks hung in it and one empty hook, Bohemian, about 1900, flat behind, about one and a half times as wide as it is high: a dark board with twelve iron hooks, narrow grave-digger's spades with long ash handles and bright-worn blades, two picks, a probing rod, each cleaned and oiled, an oil-rag on a nail. Photographic realism, true ash wood and steel, every tool readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several racks, weapons, swords, garden tools coloured plastic, letters, person, blood",
+  "size": [
+   2.6,
+   1.8,
+   0.3
+  ],
+  "count": 1,
+  "where": "house: the right-hand wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "pigeonholes_graveyards",
+  "what": "a wall of pigeon-holes stuffed with plans",
+  "words": "One tall wall-case of pigeon-holes, Bohemian, about 1780, standing with its flat back to a wall, a little wider than it is high: twelve columns by nine rows of small square openings in dark walnut, stuffed with rolled papers, folded plans, packets tied with tape and small linen bags with earth leaking from them, a ledge below at table height. Ink-stained at the edges, some holes empty, one bag burst and a little yellow soil run down the front. Photographic realism, true walnut, paper and linen, every opening readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cases, letters, labels, post office, books in rows, bright paper, person, drawers with gold",
+  "size": [
+   3.2,
+   3.0,
+   0.5
+  ],
+  "count": 2,
+  "where": "writing_room: the wall away from the turret",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:prague"
+ },
+ {
+  "id": "desk_letter_sanded",
+  "what": "the desk where the letters are written",
+  "words": "One old writing-desk with its things on it, about 1750, standing, about one and a half times as wide as it is high: a flat-topped walnut table with turned legs and two shallow drawers, on it a folded sheaf of cream paper, a goose quill in a pewter stand, a sand-box, a stick of black wax beside a short candle, a pair of iron spectacles, a small heap of sand, a paper-knife of bone. The edge worn pale where a sleeve has rested for a very long time, ink in the grain. Photographic realism, true walnut, pewter and paper, every thing readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several desks, readable writing, letters, typewriter, computer, lit candle, skull, books pile, person",
+  "size": [
+   1.7,
+   1.15,
+   0.95
+  ],
+  "count": 1,
+  "where": "writing_room: between the two windows",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:prague"
+ },
+ {
+  "id": "wigs_seven_beam",
+  "what": "seven wigs on their stands",
+  "words": "One narrow shelf with seven plain wooden wig-stands in a row, each with an old wig on it, about three and a half times as wide as it is high: from left to right two white full-bottomed wigs, two grey tied ones, two brown shorter ones, and one of flat black hair parted at the side; the blocks are bare turned knobs without any face. Dust on the white, moth in the grey, the black one clean. Photographic realism, true horsehair and turned lime wood, every curl and stand readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several shelves, faces, heads, people, mannequin, blood, clown, bright hair, shop, mirror",
+  "size": [
+   2.4,
+   0.75,
+   0.35
+  ],
+  "count": 1,
+  "where": "attic: on the tie-beam under the middle dormer, the coats beneath",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "coffer_wool_hooked",
+  "what": "a long case shaped to something hooked",
+  "words": "One long flat glass-topped case of black wood, about 1853, to hang on a wall, about four times as wide as it is high: yellowed cotton-wool filling it, and pressed deep into the wool the empty shape of something as long as a forearm that ends in three hooks, with brown stains round its edge and two pins that held it; nothing is in it. The glass is cracked across, a brass catch open. Photographic realism, true old wood, glass and cotton, the hollow readable by its shadow.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cases, claw, animal, insect, letters, label, knife, bones, monster",
+  "size": [
+   1.1,
+   0.34,
+   0.12
+  ],
+  "count": 1,
+  "where": "writing_room: over the stove",
+  "breaks": false,
+  "moves": null,
+  "weight": 1,
+  "by": "bench or kit"
+ },
+ {
+  "id": "doorway_hill_tomb",
+  "what": "a doorway of a hill tomb from the East",
+  "words": "One doorway taken from a rock tomb in the hills of Persia or Lydia, very old, set up again by itself, about one and a fifth times as high as it is wide: two monolith jambs leaning a little inward, a deep lintel with one worn low-relief beast lying along it, head on paws, a second thinner lintel above, a sill hollowed by feet; the opening is empty and see-through. Honey-brown limestone, tool-cut anew at the back where it was sawn from the cliff, straw in the joints, one jamb cracked and clamped with new iron. Photographic realism, real carved stone, deep relief, the beast and every joint readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doorways, letters, cuneiform, numbers, door leaf, egyptian, stairs, wall, statue standing, gold",
+  "size": [
+   2.7,
+   3.3,
+   0.9
+  ],
+  "count": 1,
+  "where": "packing_room: the far end, standing free",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:doorways"
+ },
+ {
+  "id": "packing_case_moulded",
+  "what": "a case made ready for its thing",
+  "words": "One long open packing-case, 1928, standing on two trestles, about twice as long as it is high: new pale deal planks nailed on battens, a lining of grey lead foil turned over the edge, straw and wool packed in it about an empty hollow the length of a man, the lid leaning against one end, a hammer and a paper of nails on the straw. Photographic realism, true sawn deal, lead foil and straw, every plank readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several cases, body, letters, labels, stamps, coffin with cross, statue, bright metal",
+  "size": [
+   1.1,
+   1.5,
+   2.4
+  ],
+  "count": 3,
+  "where": "packing_room: on the trestles; gothic_cellar: one half built",
+  "breaks": true,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "chair_question_heavy",
+  "what": "the heavy chair without arms",
+  "words": "One heavy old chair in which someone was questioned, about 1600, standing, about twice as high as it is wide: a thick square oak seat on four squared legs bolted to an iron plate at each foot, a straight plank back higher than a head with two iron eyes let into it, no arms, the seat's front edge worn away in two hollows. Oak black, salt crusted white round the feet, one strap-end left in an eye. Photographic realism, true oak and wrought iron, every plank and eye readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several chairs, electric chair, person, blood, spikes, throne, carving, skull, modern",
+  "size": [
+   0.8,
+   1.7,
+   0.8
+  ],
+  "count": 1,
+  "where": "question_vault: in the broken ring of salt",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "row:castle_furniture"
+ },
+ {
+  "id": "tackle_coffin_drawn",
+  "what": "a coffin being drawn from the clay",
+  "words": "One tripod hoist with a coffin hanging in its chain, standing, about one and a half times as high as it is wide: three spruce poles lashed at the head, an iron pulley with a loop of chain, and slung in the chain at a slant one old six-sided coffin of black boards with clay falling away from it, its lid sprung at one corner. Poles clay-handed to the height of a man, chain rusted brown and bright where it runs. Photographic realism, true spruce, iron and rotten elm, every link and board readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several hoists, body, hand, person, well, bucket, crane modern, ground, cross",
+  "size": [
+   2.2,
+   3.4,
+   2.2
+  ],
+  "count": 2,
+  "where": "under_ground: by the west wall and at the foot of the stage",
+  "breaks": false,
+  "moves": "the coffin turns a little in its chain",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "spire_crown_choir",
+  "what": "a tower with its crown of spires",
+  "words": "One slim church tower of Prague, about 1420, standing upright, about six times as high as it is wide: a square shaft of soot-black sandstone with one tall pointed double window near the top on each side, a stone parapet, and above it a very steep black eight-sided slate spire with a ring of eight thin small spires standing round it at half its height, each ending in a plain ball. Stone grey only at the edges, slates slipped, bird lime under the parapet. Photographic realism, real cut stone and slate, every small spire readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several towers, whole church, clock, gold star, cross, letters, castle, fairy tale colours, ground, trees",
+  "size": [
+   5.4,
+   33,
+   5.4
+  ],
+  "count": 2,
+  "where": "the arena's court: either side of the choir, behind the wall",
+  "breaks": false,
+  "moves": null,
+  "weight": 3,
+  "by": "row:towers"
+ },
+ {
+  "id": "window_choir_tracery",
+  "what": "the choir's great window",
+  "words": "One tall pointed Gothic window without glass, Bohemian, about 1370, standing upright, flat at the back, about three times as high as it is wide: a deep moulded stone frame, two thin mullions rising to a head of flowing tracery in curved bladder shapes, a sloping sill, all the openings empty and see-through. Dark sandstone, soot in the hollows, one mullion pieced with new stone, a dead ivy stem through the foot. Photographic realism, real cut stone, deep relief, every rib readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several windows, stained glass, colours, door, whole church, letters, statue, rose window",
+  "size": [
+   2.4,
+   7.4,
+   0.7
+  ],
+  "count": 5,
+  "where": "the arena's court: the choir's five sides",
+  "breaks": false,
+  "moves": null,
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "leaves_iron_tomb",
+  "what": "the iron leaves of the tomb-house",
+  "words": "One pair of iron doors of a family's tomb-house, about 1780, standing upright in a plain iron frame, about one and two thirds times as high as they are wide: two leaves of riveted plate, each with two raised panels and at the height of a face a small grille of twisted bars, a long bolt with its hasp hanging open, the right-hand leaf ajar. Rust in brown maps through old black paint, streaks below every rivet, ivy hair at the foot. Photographic realism, true wrought iron, every rivet and bar readable.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, several doors, letters, cross, angel, skull, gold, stone building, new steel, prison",
+  "size": [
+   1.8,
+   2.95,
+   0.35
+  ],
+  "count": 1,
+  "where": "tomb_house to lane",
+  "breaks": false,
+  "moves": "each leaf turns on its outer edge",
+  "weight": 2,
+  "by": "bench or kit"
+ },
+ {
+  "id": "grave_slate_skull_a",
+  "count": 12,
+  "where": "lane"
+ },
+ {
+  "id": "grave_slate_urn_a",
+  "count": 10,
+  "where": "lane; court"
+ },
+ {
+  "id": "grave_marble_round_a",
+  "count": 6,
+  "where": "lane"
+ },
+ {
+  "id": "grave_tablet_a",
+  "count": 8,
+  "where": "lane"
+ },
+ {
+  "id": "grave_broken_a",
+  "count": 5,
+  "where": "lane, stone_store"
+ },
+ {
+  "id": "cross_stone_a",
+  "count": 4,
+  "where": "lane"
+ },
+ {
+  "id": "grave_box_a",
+  "count": 3,
+  "where": "lane; court"
+ },
+ {
+  "id": "coffin_pine_a",
+  "count": 5,
+  "where": "gothic_cellar, under_ground"
+ },
+ {
+  "id": "table_plank_a",
+  "count": 3,
+  "where": "packing_room, gothic_cellar"
+ },
+ {
+  "id": "tools_a",
+  "count": 4,
+  "where": "gothic_cellar, packing_room, under_ground"
+ },
+ {
+  "id": "crate_stack_a",
+  "count": 4,
+  "where": "packing_room"
+ },
+ {
+  "id": "crate_harbour_a",
+  "count": 6,
+  "where": "packing_room, gothic_cellar"
+ },
+ {
+  "id": "trunk_steamer_a",
+  "count": 5,
+  "where": "attic; packing_room: the chests of 1800"
+ },
+ {
+  "id": "barrel_oak_a",
+  "count": 5,
+  "where": "gothic_cellar"
+ },
+ {
+  "id": "chair_wing_a",
+  "count": 2,
+  "where": "question_vault: the comfortable one; writing_room"
+ },
+ {
+  "id": "chair_ladderback_a",
+  "count": 2,
+  "where": "writing_room; spindle's foot"
+ },
+ {
+  "id": "stove_iron_a",
+  "count": 1,
+  "where": "writing_room (a tiled one would be truer: `stove_tiled_tall` of edward_hutchinson serves)"
+ },
+ {
+  "id": "lantern_hand_a",
+  "count": 4,
+  "where": "house, under_ground, court"
+ },
+ {
+  "id": "lantern_hanging_a",
+  "count": 4,
+  "where": "under_ground: on the props; over the open graves"
+ },
+ {
+  "id": "lamppost_gas_a",
+  "count": 4,
+  "where": "lane: the lamps that nobody lit"
+ },
+ {
+  "id": "lamp_oil_a",
+  "count": 2,
+  "where": "writing_room's desk; packing_room"
+ },
+ {
+  "id": "candles_a",
+  "count": 2,
+  "where": "romanesque, question_vault"
+ },
+ {
+  "id": "well_stone_a",
+  "count": 1,
+  "where": "buried_street"
+ },
+ {
+  "id": "rope_coil_a",
+  "count": 3,
+  "where": "house, under_ground"
+ },
+ {
+  "id": "bones_limb_a",
+  "count": 4,
+  "where": "under_ground, question_vault"
+ },
+ {
+  "id": "bones_skulls_a",
+  "count": 3,
+  "where": "question_vault: the old bone-house's recesses"
+ },
+ {
+  "id": "planks_a",
+  "count": 5,
+  "where": "under_ground, dug_way"
+ },
+ {
+  "id": "ladder_wood_a",
+  "count": 1,
+  "where": "romanesque"
+ }
+]
