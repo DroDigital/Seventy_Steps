@@ -184,7 +184,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(depth.open, 0) * veil);
       if (u.uShaft) u.uShaft.value.w = Math.max(...now.color); // (the mist's colour at full, whatever the hour takes from it: what `FOG.bright` is a share of)
       const tone = mistTone(depth.room, 1) * veil;
-      const shine = f.descent == null ? 0 : along(GULF.cosmos.seen, f.descent) * hung;
+      const shine = __DEMO__ || f.descent == null ? 0 : along(GULF.cosmos.seen, f.descent) * hung;
       const lit = (i: 0 | 1 | 2): number => room!.color[i] * tone + SLUMBER.gulf.shine[i] * shine * veil;
       u.uCryptColor?.value.set(lit(0), lit(1), lit(2), THRESHOLD.tide);
       if (shine > 0) u.uCryptFloor?.value.setY(Math.max(...room.color, ...SLUMBER.gulf.shine.map((c, i) => room!.color[i]! + c * shine)));

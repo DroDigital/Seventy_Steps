@@ -19,7 +19,7 @@ export interface WorkGround {
 }
 
 /** Metres a piece keeps from what was built (groves.ts has the same). */
-const BUILT = 1.2;
+const BUILT = 1.6;
 
 const range = ([lo, hi]: readonly [number, number], t: number): number => lo + (hi - lo) * t;
 
