@@ -55,6 +55,12 @@ const held = (sole: MotionSole, y: number, high: number = sole.high): number => 
   return 1 - smooth((y - flat) / (high - flat));
 };
 
+/** How much of the skin of `model` at height `y`, metres, hangs on the lobes of its foot. */
+export const footShare = (model: CreatureModel, y: number): number => {
+  const sole = motionOf(model.id)?.sole;
+  return sole && soles.has(model) ? held(sole, y / model.height) : 0;
+};
+
 /** How far out the skin of the bones `mine` reaches near the floor (`rim`, of the height: what is lower than that), in every direction round (x, z). */
 function rimOf({ height }: CreatureModel, lod: ModelLod, mine: readonly boolean[], rim: number): { x: number; z: number; lowest: number; far: Float32Array } | null {
   const { pos, bones, weights, verts } = lod;

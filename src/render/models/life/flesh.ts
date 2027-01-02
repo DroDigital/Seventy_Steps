@@ -19,9 +19,15 @@ const CLINGS = 0.08; // how much of its way along the ground what lies on it sti
 const SOFTENS = 8; // how many times longer the ring takes to drive what is the whole height off
 const WAY = new Float32Array(3);
 
-interface Ring { at: readonly [number, number, number]; way: readonly [number, number, number]; hard: number; age: number }
-
 const HARDEST = 1.5; // against a plain blow
+
+interface Ring {
+  at: readonly [number, number, number];
+  way: readonly [number, number, number];
+  hard: number;
+  from: number; // how far from the place the joint of the lobe lies that was struck, of the height: it is that lobe's own skin, and has it at once
+  age: number;
+}
 
 export interface Flesh {
   spec: MotionDent;
@@ -36,13 +42,24 @@ export function fleshOf(model: CreatureModel, spec: MotionDent): Flesh {
   return { spec, lobes: model.bones.flatMap((b, i) => (spec.bones.test(b.name) ? [i] : [])), globes: isGlobes(model), goes: Float32Array.from(model.bones, (b) => (spec.lies?.test(b.name) ? CLINGS : 1)), rings: [], by: new Float32Array(model.bones.length * 3) };
 }
 
-export function dent(f: Flesh, at: Ring['at'], way: Ring['way'], hard: number): void {
+/** How far the joint of the lobe nearest to `at` is from there, metres. */
+function nearest({ lobes }: Flesh, { p }: Stand, at: Ring['at']): number {
+  let least = Infinity;
+  for (const b of lobes) least = Math.min(least, Math.hypot(p[b * 3] - at[0], p[b * 3 + 1] - at[1], p[b * 3 + 2] - at[2]));
+  return least;
+}
+
+/** It is struck at `at`, as it stands in `stand`; `height`: the body's, metres. */
+export function dent(f: Flesh, stand: Stand, height: number, at: Ring['at'], way: Ring['way'], hard: number): void {
   if (f.rings.length >= RINGS) f.rings.shift();
-  f.rings.push({ at, way, hard, age: 0 });
+  f.rings.push({ at, way, hard, from: nearest(f, stand, at) / height, age: 0 });
 }
 
 /** How far a blow as `hard` as that drives in the very place, along its way, metres. */
-export const dentOf = ({ spec }: Flesh, height: number, hard: number): number => spec.push * height * Math.min(HARDEST, hard) * (1 - (spec.out ?? (spec.parts ? 1 : OUTWARD)));
+export function dentOf(f: Flesh, stand: Stand, height: number, at: Ring['at'], hard: number): number {
+  const { push, out, parts, reach } = f.spec;
+  return push * height * Math.min(HARDEST, hard) * Math.exp(-nearest(f, stand, at) / height / reach) * (1 - (out ?? (parts ? 1 : OUTWARD)));
+}
 
 /** `root`: the time its size takes. `stand`: its joints as its clip has them. */
 export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stand, dt: number, amount: number, root: number): void {
@@ -65,10 +82,11 @@ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stan
     for (const r of f.rings) {
       const [dx, dy, dz] = [p[o] - r.at[0], p[o + 1] - r.at[1], p[o + 2] - r.at[2]];
       const off = Math.hypot(dx, dy, dz) / height;
-      const age = r.age - (off / spec.speed) * slow;
+      const ran = Math.max(0, off - r.from); // (the ring, from the lobe it was struck in)
+      const age = r.age - (ran / spec.speed) * slow;
       if (age <= 0) continue;
       const fall = Math.exp(-off / spec.reach) * r.hard * amount;
-      const k = joltAt(age, w, spec.parts ? 1 : z, JOLT.over * (1 + SOFTENS * off), JOLT.stays); // (driven in at once where the blade went, and softer the further the ring has run)
+      const k = joltAt(age, w, spec.parts ? 1 : z, JOLT.over * (1 + SOFTENS * ran), JOLT.stays); // (driven in at once where the blade went, and softer the further the ring has run)
       const n = 1 / Math.max(1e-6, off * height);
       const along = spec.parts ? dx * r.way[0] + dy * r.way[1] + dz * r.way[2] : 0; // (it opens to the sides of the blade's way)
       const out = outward * Math.min(1, off * 12) * n;

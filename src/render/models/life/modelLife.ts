@@ -43,7 +43,7 @@ import { habitsOf, layHabits, type Habits } from './habit';
 import { createHeft, layHeft, stepHeft } from './heft';
 import { heldOf, holderOf, layHeld } from './held';
 import { hingesOf, swingLeaf } from './hinge';
-import { calm, createHurt, eyed, hurtingOf, laidOf, layAnswer, layDents, layHands, layShoved, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
+import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
 import { createLeant } from './leant';
 import { createLegs } from './legs';
 import { createLimp } from './limp';
@@ -62,6 +62,7 @@ import { createScuttle } from './scuttle';
 import { createSerpent } from './serpent';
 import { createStrewn } from './strewn';
 import { createSetDown } from './setDown';
+import { layFlinch, layShovedLast } from './shove';
 import { createSlip, laySlip, laySpring, stepSlip, stillSlip } from './slip';
 import { keepSwing, softsOf, swingOn, type Softs } from './soft';
 import { carryBone, clearLay, createLay, createStand, layOn, layShapes, placeOn, solveBone, solveStand, type Stand } from './stand';
@@ -215,7 +216,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const made = madeOf(model, motion.rig);
   const hinges = hingesOf(model, motion.rig?.hinges);
   const riders = ridersOf(model, motion.rig, made);
-  const hurt = createHurt(model, rig, root, hangs, sheets, (b) => springs.has(b) || hangs.has(b), !!legs, laidOf(model, motion), ['idle', 'walk', 'run'].flatMap((name) => model.clips.get(name) ?? []), made, hinges, riders);
+  const hurt = createHurt(model, rig, root, hangs, sheets, (b) => springs.has(b) || hangs.has(b), !!legs, motion, ['idle', 'walk', 'run'].flatMap((name) => model.clips.get(name) ?? []), made, hinges, riders);
   const taking: Taking = { dying: false, blow: false, spent: false, soon: Infinity, reels: false, living: 1, strike: 0, bowed: 0 };
   const share: [answer: number, thrown: number] = [0, 0];
   const scale = size / model.height;
@@ -600,6 +601,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
         const aside = now.slip ?? (now.clip && clipBase(now.clip.name) === 'evade' ? now.frame : SLIP.carried);
         const [past, left] = [aside, SLIP.carried - aside].map((f) => ((f / SLIP.carried) * SLIP.far) / scale);
         creep.lay(pose, stand, { went: gone, dt, fresh, moves: !!now.clip || !!now.act || now.whole || now.dying, dies: now.dying, free: now.aloft, pours: left > 0 ? { past, left, soon: (SLIP.carried - aside) / 60 } : null });
+        if (hurt.live) layFlinch(hurt.shoves, model, pose, stand, thrown);
       }
       if (strewn) {
         const goes = now.gait ? { ...now.gait, rate: pace.back ? -rate : rate } : now.turn && wheel.round ? { ...now.turn, rate: Math.sign(wheel.round) * wheel.rate } : null;
@@ -621,7 +623,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (now.dying || hurt.live) leant?.lay(pose, stand, now.dying);
       else leant?.forget();
       limp?.lay(pose, stand, now.clip, strike, dt, fresh);
-      if (hurt.live) layShoved(hurt, model, pose, stand, thrown, true); // (last of all: its legs are where they stand)
+      if (hurt.live) layShovedLast(hurt.shoves, model, pose, stand, thrown); // (last of all: its legs are where they stand)
     },
   };
 }
