@@ -17,6 +17,7 @@ export interface FogTheme {
   motion: FogMotion;
   speed: number; // 1: a slow drift
   density: number; // 0..1: how much of what lies behind it shows
+  dim?: number; // 0..1: how far it is as light as the land about it is, and no lighter (0: it shines of itself)
   sparks?: { colour: Vec3; share: number }; // motes that catch the light, stars, embers, foam
   shimmer?: number; // 0..1: hue that will not hold still (the colour out of space)
   glyph?: Vec3; // a pallid light that burns in its thicker folds (Hastur's)
@@ -35,6 +36,7 @@ export const FOG_THEMES = {
   yellow: { base: [0.56, 0.46, 0.14], top: [0.86, 0.76, 0.34], motion: 'shear', speed: 1.3, density: 0.7, glyph: [1, 0.92, 0.5], note: "The Yellow King's rags, a pallid light burning in their folds." },
   colour: { base: [0.66, 0.26, 0.56], top: [0.4, 0.9, 0.8], motion: 'swirl', speed: 1.5, density: 0.6, shimmer: 1, sparks: { colour: [1, 0.6, 1], share: 0.35 }, note: 'A colour that belongs to no spectrum, and will not hold still.' },
   sand: { base: [0.62, 0.5, 0.3], top: [0.84, 0.72, 0.5], motion: 'shear', speed: 1.6, density: 0.66, sparks: { colour: [1, 0.9, 0.6], share: 0.2 }, note: 'A wall of the desert: dust and heat, and the sun in it.' },
+  mound: { base: [0.5, 0.38, 0.27], top: [0.74, 0.6, 0.44], motion: 'shear', speed: 1.1, density: 0.72, dim: 0.85, note: __DEMO__ ? 'Red dust, and no sun on it.' : 'The red dust of the plains, blown down to where there is no sun on it: as dark as the land it stands in.' },
   frost: { base: [0.66, 0.74, 0.82], top: [0.88, 0.92, 0.98], motion: 'shear', speed: 1.1, density: 0.7, sparks: { colour: [1, 1, 1], share: 0.3 }, note: 'A white cold with ice on the air: the ice-sheet and the plateau of Leng.' },
   ember: { base: [0.4, 0.2, 0.14], top: [0.72, 0.44, 0.3], motion: 'rise', speed: 1.1, density: 0.72, sparks: { colour: [1, 0.6, 0.3], share: 0.3 }, note: 'Red smoke off a fire that has never gone out, sparks rising in it.' },
   rot: { base: [0.18, 0.2, 0.12], top: [0.4, 0.42, 0.26], motion: 'roll', speed: 0.5, density: 0.84, sparks: { colour: [0.7, 0.3, 0.3], share: 0.1 }, note: "The black grove's breath: warm, wet and sweet." },
@@ -56,7 +58,7 @@ const BY_BOSS: Readonly<Record<string, FogThemeId>> = {
   haunter_of_the_dark: 'dark', shunned_house_entity: 'grey', the_unnamable: 'grave', the_outsider: 'dark', zann_window_thing: 'grave', voice_in_the_tomb: 'grave',
   hastur: 'yellow',
   colour_out_of_space: 'colour', other_gods: 'stars',
-  colossus_pyramids: 'sand', yig: 'sand', nug: 'sand', yeb: 'sand', umr_at_tawil: 'stars', nyarlathotep: 'stars', azathoth: 'stars', daemon_pipers: 'stars', ancient_ones: 'stars',
+  colossus_pyramids: 'sand', yig: 'mound', nug: 'sand', yeb: 'sand', umr_at_tawil: 'stars', nyarlathotep: 'stars', azathoth: 'stars', daemon_pipers: 'stars', ancient_ones: 'stars',
   whisperer: 'frost', high_priest: 'frost', man_of_leng: 'frost', rhan_tegoth: 'frost',
   shub_niggurath: 'rot', tsathoggua: 'rot', shoggoth: 'dark', flying_polyp: 'dark',
   zkauba: 'ember', ghatanothoa: 'ember', lilith: 'witch',

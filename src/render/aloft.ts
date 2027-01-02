@@ -10,15 +10,16 @@ import { hoverOf, type Actor, type Brain, type Mover } from '../systems/componen
 
 const smooth = (x: number): number => x * x * (3 - 2 * x);
 
-/** Metres above its ground `a` is drawn at, `alpha` of the way to its next step. */
+/** Metres above its ground `a` is drawn at, `alpha` of the way to its next step: held up by its move, or risen with somebody it has hold of (grapple.ts). */
 export function aloftLift(a: Actor | undefined, alpha = 0): number {
+  const risen = a?.risen ? a.risen.was + (a.risen.now - a.risen.was) * alpha : 0;
   const w = a?.move ? moveDef(a)?.aloft : undefined;
-  if (!a || !w) return 0;
+  if (!a || !w) return risen;
   const f = a.frame + alpha;
-  if (f <= w[0] || f >= w[1]) return 0;
+  if (f <= w[0] || f >= w[1]) return risen;
   const up = smooth(Math.min(1, (f - w[0]) / ALOFT.rise));
   const down = Math.min(1, (w[1] - f) / ALOFT.fall);
-  return ALOFT.height * Math.min(up, 1 - (1 - down) * (1 - down));
+  return risen + ALOFT.height * Math.min(up, 1 - (1 - down) * (1 - down));
 }
 
 /** (2026-12-04) How high a creature that cannot fly where it is (`Brain.hover` 0, its archetype's above it: the Mi-Go on Earth) is drawn as it goes:
