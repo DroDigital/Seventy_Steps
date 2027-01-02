@@ -20,6 +20,10 @@ const PART = { reach: 0.2, off: 0.062, right: 0.2, turned: 0.036, over: 0.007, h
 /** How far each column of a skirt's nodes is drawn back from the front, of its way round him: the last three of the front, and how far they stand out. */
 const SKIRT = { aside: [0.2, 0.13, 0.05], out: 0.03 } as const;
 const [COLUMNS, NODES] = [7, 5];
+/** The turned lining from the fold to its edge: how far out, how far over the cloth (of PART), which way it faces, how light it lies. */
+const ROLL: readonly { out: number; over: number; faces: number; shade: number }[] = [
+  { out: 0, over: 0.1, faces: -0.8, shade: 0.5 }, { out: 0.16, over: 1.15, faces: -0.42, shade: 0.86 }, { out: 0.45, over: 1.6, faces: 0.05, shade: 1.12 }, { out: 0.78, over: 1, faces: 0.45, shade: 0.9 }, { out: 1, over: -0.5, faces: 0.8, shade: 0.55 },
+];
 
 export interface OpenCoat {
   /** How far it is open now, 0 to 1. Costs nothing while that does not change. */
@@ -127,22 +131,27 @@ function cutLevel(skin: FigureSkin, shut: THREE.BufferGeometry, page: Page): Cut
     seams.push(own === 'left' ? { p, q } : { p: q, q: p });
   }
   // along the cut: the lining turned out over the left side, a narrow one on the right, and the hollow behind
-  const flat = (e: Corner, moved: Four, dx: number, dz: number, shade: number): number => add({ ...e, p: [e.p[0], e.p[1], e.p[2]], n: [0, 0, 127, 0], uv: lining.uv, c: [shade, shade, shade], under: 0 }, [moved[0] + dx, moved[1], moved[2] + dz]);
+  const flat = (e: Corner, moved: Four, dx: number, dz: number, shade: number, faces: Four = [0, 0, 1], across = 0): number =>
+    add({ ...e, p: [e.p[0], e.p[1], e.p[2]], n: [...faces.map((x) => Math.round(x * 127)), 0], uv: lining(across, e.p[1]), c: [shade, shade, shade], under: 0 }, [moved[0] + dx, moved[1], moved[2] + dz]);
   const quad = (a: number, b: number, c: number, d: number): void => void faces.push(a, b, c, a, c, d);
   for (const { p, q } of seams) {
     if (Math.abs(p.e.p[1] - q.e.p[1]) < 1e-5) continue;
     const [lo, hi] = p.e.p[1] < q.e.p[1] ? [p, q] : [q, p];
     const [of, up] = [lo, hi].map((s) => ({ s, w: profile(s.e.p[1]).wide / 0.1, l: goes([profile(s.e.p[1]).x + 1e-5, s.e.p[1], 0]), r: goes([profile(s.e.p[1]).x - 1e-5, s.e.p[1], 0]) }));
-    const turn = (s: typeof of, side: 1 | -1): [number, number] => {
+    /** The turned lining across its breadth: up out of the fold, over a roll, and down onto the cloth. It was one flat strip of one red (2027-01-02). */
+    const turn = (s: typeof of, side: 1 | -1): number[] => {
       const [by, broad] = side > 0 ? [s.l, PART.turned] : [s.r, PART.turned * 0.4];
-      return [flat(s.s.e, by, 0, PART.over * s.w, 0.85), flat(s.s.e, by, side * broad * s.w, (PART.over - 0.012) * s.w, 1)];
+      const y = s.s.e.p[1];
+      const pull = 0.5 + 0.5 * Math.sin(y * 88 + side) * Math.sin(y * 37 + 1.3); // (the cloth is drawn to the belt: it lies in creases across the fold)
+      return ROLL.map((r) => flat(s.s.e, by, side * broad * s.w * r.out * (0.86 + 0.28 * pull), (PART.over * r.over + (r.out > 0 && r.out < 1 ? 0.0035 * (pull - 0.5) : 0)) * s.w, r.shade * (0.74 + 0.36 * pull), [side * r.faces, 0.25 * (pull - 0.5), Math.sqrt(1 - r.faces ** 2)], r.out));
     };
-    const [a0, a1] = turn(of, 1);
-    const [b0, b1] = turn(up, 1);
-    quad(a0, a1, b1, b0);
-    const [c0, c1] = turn(of, -1);
-    const [d0, d1] = turn(up, -1);
-    quad(c1, c0, d0, d1);
+    for (const side of [1, -1] as const) {
+      const [low, high] = [turn(of, side), turn(up, side)];
+      for (let n = 0; n + 1 < low.length; n++) {
+        if (side > 0) quad(low[n], low[n + 1], high[n + 1], high[n]);
+        else quad(low[n + 1], low[n], high[n], high[n + 1]);
+      }
+    }
     const back = (s: typeof of, by: number[], side: number): [number, number] => [flat(s.s.e, by, -side * 0.002, -0.004, PART.dark * 1.6), flat(s.s.e, by, side * 0.02 * s.w, -PART.hollow * s.w, PART.dark * 0.5)];
     const [[l0, l1], [m0, m1], [r0, r1], [n0, n1]] = [back(of, of.l, 1), back(up, up.l, 1), back(of, of.r, -1), back(up, up.r, -1)];
     quad(r1, l1, m1, n1); // the back of the hollow...
@@ -180,16 +189,25 @@ function cutLevel(skin: FigureSkin, shut: THREE.BufferGeometry, page: Page): Cut
   return { shut, open, moved: Uint32Array.from(moved), from, by: Float32Array.from(by) };
 }
 
-/** Where on his page the red of his lining is that faces forward: a point of the skirts' lining, behind his legs. */
-function findLining(skin: FigureSkin, g: THREE.BufferGeometry): { uv: Four } {
+/** His lining's own cloth on his page, by how far across the fold and at what height: a face of the skirts' lining, behind his legs, that looks forward. */
+function findLining(skin: FigureSkin, g: THREE.BufferGeometry): (across: number, y: number) => Four {
   const { position, normal, uv, aUnder, aSkinIndex } = g.attributes;
-  let [best, most] = [0, -Infinity];
-  for (let v = 0; v < position.count; v++) {
-    if (Math.abs(aUnder.getX(v) - 0.4) > 1e-3 || !skin.names[aSkinIndex.getX(v)].startsWith('coat')) continue; // (playerBody.ts lays the lining so)
-    const front = normal.getZ(v) - Math.abs(position.getY(v) - 0.8);
-    if (front > most) [best, most] = [v, front];
+  const index = g.getIndex()!.array;
+  const isLining = (v: number): boolean => Math.abs(aUnder.getX(v) - 0.4) <= 1e-3 && skin.names[aSkinIndex.getX(v)].startsWith('coat'); // (playerBody.ts lays the lining so)
+  let [best, most] = [-1, -Infinity];
+  for (let i = 0; i < index.length; i += 3) {
+    const f = [index[i], index[i + 1], index[i + 2]];
+    if (!f.every(isLining)) continue;
+    const front = f.reduce((n, v) => n + normal.getZ(v) - Math.abs(position.getY(v) - 0.8), 0);
+    if (front > most) [best, most] = [i, front];
   }
-  return { uv: [uv.array[best * 2], uv.array[best * 2 + 1]] };
+  if (best < 0) return () => [uv.array[0], uv.array[1]];
+  const [o, a, b] = [0, 1, 2].map((k) => [uv.array[index[best + k] * 2], uv.array[index[best + k] * 2 + 1]]);
+  return (across, y) => {
+    const t = 0.1 + 0.4 * Math.abs(((y * 7) % 2) - 1);
+    const s = 0.05 + 0.4 * across;
+    return [o[0] + (a[0] - o[0]) * s + (b[0] - o[0]) * t, o[1] + (a[1] - o[1]) * s + (b[1] - o[1]) * t];
+  };
 }
 
 /** The coat of a figure; nothing is made of it until it opens. */

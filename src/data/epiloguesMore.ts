@@ -301,4 +301,12 @@ export const MORE_FATES: Readonly<Record<string, Fate>> = {
       [replyKey('sngac', 'a_stopper', 'as_you_are'), "S'ngac has been as far as the last of the lamps, and on one occasion a little farther. It has told the others. They do not believe in lamps."],
     ],
   },
+  corey: {
+    done: 'In the Spheres, near the great key, an old man used to call somebody in to his supper. He has been told something, and has left off calling.',
+    undone: 'An old man goes round the Spheres with a lantern, and calls somebody in to his supper. Those who have heard him say that they very nearly went.',
+    by: [
+      [replyKey('corey', 'is_he_in', 'is_coming'), 'Benijah Corey is sitting by the great key with his lantern at his feet. Somebody is expected. There is a plate for him, with another plate over it.'],
+      [replyKey('corey', 'is_he_in', 'had_supper'), 'Benijah Corey has gone in, and sat down. He let the kitchen door bang, and nobody at the table said a word about it.'],
+    ],
+  },
 };

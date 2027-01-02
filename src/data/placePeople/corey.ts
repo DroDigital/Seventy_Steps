@@ -46,7 +46,7 @@ const TALE: QuestDef = {
             seen: 'Small prints, square in the toe. They go all the way round the great key, and in one place he has stood on his toes. Then he has gone off at a run to find the door.',
           },
           {
-            id: 'at_the_door', poi: DOOR, spot: [4.5, -0.5],
+            id: 'at_the_door', poi: DOOR, spot: [3, 0.3],
             press: 'Hold the light low',
             seen: 'The small prints go in at one side of the door and come out at the other. All about them there is a flat print, without a heel. Somebody has walked round this door until there is a path.',
           },
