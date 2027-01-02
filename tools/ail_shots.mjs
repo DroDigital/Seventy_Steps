@@ -227,7 +227,19 @@ async function died(name) {
     }, { kind, far, turn });
     let on = 0;
     for (const at of list('--dead', '0.4,1.5,4,8').map(Number)) {
-      await page.evaluate((by) => window.__on(by), at - on);
+      await page.evaluate(async (by) => {
+        await window.__on(by);
+        const lies = window.creatures.models.size(window.__its)?.stands; // (the lens goes after it: a blow can throw a body metres away)
+        const eye = window.__eye;
+        if (!lies) return;
+        for (const i of [0, 2]) {
+          const by = [lies.x, 0, lies.z][i] - eye.at[i];
+          eye.pos[i] += by;
+          eye.at[i] += by;
+        }
+        window.fxlab.skip(1 / 60);
+        await new Promise((done) => requestAnimationFrame(done));
+      }, at - on);
       on = at;
       row.push(await page.evaluate((z) => window.__take(z), zoom));
       label.push(`${name}, dead of ${kind}: +${at} s`);

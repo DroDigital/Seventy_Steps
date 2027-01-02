@@ -85,6 +85,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     } else marks.lay(kind, x, z, size, clock);
   }
 
+  const bodied = new Set<Entity>(); // who has been seen in a body of its own, and not as a sprite
   const laid = new Set<Entity>(); // the dead who have come to rest and marked the ground under them
 
   /** One who died of fire or of the cold: scorched ground or rime under it once it has come to rest, and smoke that stands on what is charred, thinner and thinner. */
@@ -353,12 +354,25 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         const [k, area] = [Math.sqrt(h / 1.8), Math.min(6, h / 1.8)];
         const m = c.mover.get(id);
         const hurries = !!m && Math.hypot(m.vx, m.vz) > 3.5;
+        const wrapped = drawn.has(id) || points.height(id) !== undefined; // (it has a body of its own in the picture, whose skin burns: render/ails/)
+        if (wrapped) bodied.add(id);
+        const unseen = !wrapped && bodied.has(id); // it has one, but out of the picture: nothing is laid about where it only would be, for the dead lie elsewhere than they stood
+        if (unseen && c.actor.get(id)?.move === 'death') continue;
         if (dt > 0) for (const kind of ['burn', 'frost', 'poison'] as const) leaves(id, kind, goneOf(id, kind), k);
         if (dt > 0) {
           leavesOn(id, 'rime', s.frost, k);
           leavesOn(id, 'soot', s.burn, k);
           leavesOn(id, 'bile', s.poison, k);
           if (bleeds(id)) leavesOn(id, 'blood', s.bleed, k);
+        }
+        if (unseen) { // its light still falls into the picture
+          if (s.burn > 0) {
+            burning.add(id);
+            const { light, halo } = AIL_FX.burn;
+            const { x, y, z } = c.transform.get(id)!.pos;
+            kindle(`ail:${id}`, { x, y: y + h * 0.5 + 0.2, z, kind: 'fire', flame: 0, halo: halo * k, haloGain: 0.35 * s.burn, power: light * s.burn });
+          }
+          continue;
         }
         if (s.dead[0] + s.dead[1] > 0) diedOf(id, s.dead, k, due);
         if (s.bleed > 0) {
@@ -383,7 +397,6 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
           const { flames, tall: [lo, hi], most, before, surge, light, halo } = AIL_FX.burn;
           const leap = 1 + surge[0] * Math.exp(-Math.max(0, time - (caught.get(id) ?? -9)) / surge[1]);
           let [x, y, z, n] = [0, 0, 0, 0];
-          const wrapped = drawn.has(id) || points.height(id) !== undefined; // (its own skin burns: render/ails/)
           const mid = wrapped ? middle(id) : undefined;
           if (mid) [x, y, z, n] = [mid.x, mid.y, mid.z, 1];
           const roots = !wrapped ? standsOn.get(id) ?? standsOn.set(id, rootsOf(id, flames)).get(id)! : [];
@@ -438,7 +451,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         alight.delete(id);
       }
       for (const id of burning) alight.add(id);
-      for (const own of [breaths, trod, seats]) for (const id of own.keys()) if (!c.transform.has(id)) own.delete(id);
+      for (const own of [breaths, trod, seats, bodied]) for (const id of own.keys()) if (!c.transform.has(id)) own.delete(id);
       for (const id of laid) if (c.actor.get(id)?.move !== 'death') laid.delete(id);
     },
   };
