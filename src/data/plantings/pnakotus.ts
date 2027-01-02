@@ -22,19 +22,31 @@ const MULGA: Group = { form: 'mulga', share: 1, tall: [1.5, 2.9], many: [1, 1, 3
 
 export const PNAKOTUS: Planting = {
   region: 'pnakotus',
-  bands: { floor: 32, drift: 32, rise: 0.5, one: true },
+  bands: { floor: 30, drift: 30, rise: 0.7, one: true },
   combed: { to: 2.2, wander: 1.1 },
-  traces: { turn: 0.5, block: 37, street: 9, shown: 0.62 },
+  traces: { turn: 0.5, block: 33, street: 8, shown: 0.8 },
   places: [
-    { // the level sand: a lane the wind keeps swept, a field of hummocks, a swale of hay, and silver bushes along the far side of it
-      id: 'sands', weight: 0.5, likes: {},
-      floor: [sand(0.24), wisps(0.24, 0.22), sand(0.08), wisps(0.24, 0.7), paper(0.06, 0.7), sand(0.14)],
-      runs: [
-        [sand(0.2), hummocks(0.3), hay(0.24), hummocks(0.08, 0.46), salt(0.18)],
-        [sand(0.3), hummocks(0.4, 0.66, 0.42), sand(0.06), hay(0.24, 0.6)],
-        [sand(0.2), salt(0.16, 0.7), sand(0.08), hay(0.3, 0.8), hummocks(0.26)],
+    { // the level sand: a field of hummocks, a swale of hay with silver bushes down it, a street of black stones where the wind has taken the sand away; each some tens of metres broad
+      id: 'sands', weight: 0.5, likes: {}, floor: [],
+      beds: [
+        {
+          floor: [sand(0.16), wisps(0.5, 0.6), paper(0.1, 0.8), sand(0.24)],
+          stand: [hummocks(0.34, 0.6, 0.5), hay(0.3, 0.66), salt(0.22, 0.8, 0.5), sand(0.14)],
+        },
+        {
+          floor: [wisps(0.36, 0.7), paper(0.07, 0.8), sand(0.3), wisps(0.27, 0.5)],
+          stand: [hay(0.3, 0.8), salt(0.24, 0.95, 0.6), sand(0.1), hummocks(0.36, 0.62, 0.5)],
+        },
+        {
+          floor: [sand(0.36), wisps(0.24, 0.3), sand(0.4)],
+          stand: [hummocks(0.34, 0.5, 0.46), sand(0.07), hummocks(0.44, 0.7, 0.54), sand(0.15)],
+        },
+        {
+          floor: [stones(0.66, 0.36), sand(0.1), wisps(0.24, 0.3)],
+          stand: [sand(0.4), hummocks(0.3, 0.42, 0.4), sand(0.14), salt(0.16, 0.5, 0.4)],
+        },
       ],
-      tall: { share: 0.42, of: [{ ...RINGS, share: 0.5 }, { ...GRASSTREES, share: 0.24 }, { ...MULGA, share: 0.14 }, { ...POLES, share: 0.12 }] },
+      tall: { share: 0.72, of: [{ ...RINGS, share: 0.3 }, { ...GRASSTREES, share: 0.42 }, { ...MULGA, share: 0.13 }, { ...POLES, share: 0.15 }] },
     },
     { // the sides of the dunes: rings and crescents, one over the other, with the ribbed sand about them
       id: 'flanks', weight: 0.95, likes: { slope: [0.1, 0.2] },
@@ -55,13 +67,13 @@ export const PNAKOTUS: Planting = {
       tall: { share: 0.3, of: [{ ...POLES, share: 0.6 }, { ...GRASSTREES, share: 0.4 }] },
     },
     { // the city under it all: over every buried wall the flower of paper, in a line that no dune bends
-      id: 'walls_under', weight: 2.1, likes: { trace: [1.05, 0.7], slope: [0.42, 0.24] },
+      id: 'walls_under', weight: 3.6, likes: { trace: [1.05, 0.7], slope: [0.42, 0.24] },
       floor: [paper(1, 0.95)],
-      drifts: [sand(0.6), g('drums', 0.4, [0.22, 0.5], 0.08)],
+      drifts: [sand(0.5), g('drums', 0.5, [0.22, 0.5], 0.08)],
     },
-    { // and along it, where the stone lies too near for a root, clean sand
-      id: 'margins', weight: 1.55, likes: { trace: [2.7, 2], slope: [0.42, 0.24] },
-      floor: [sand(0.7), wisps(0.3, 0.14)],
+    { // and on both sides of it the stones that lay upon the wall, black with their own varnish, so that the line is seen from the far end of it
+      id: 'margins', weight: 1.55, likes: { trace: [2.6, 1.9], slope: [0.42, 0.24] },
+      floor: [stones(0.7, 0.34), sand(0.3)],
     },
     { // under the oaks: nothing but what they let fall, and a few bushes that can bear it
       id: 'oaks', weight: 1.2, likes: { shade: [0.14, 0.4] },
@@ -70,13 +82,13 @@ export const PNAKOTUS: Planting = {
       tall: { share: 0.34, of: [POLES] },
     },
     { // at the foot of what stands out of the sand: what has broken off it, what the wind has rolled there, and the one red flower
-      id: 'blocks', weight: 2.3, likes: { wall: [0.34, 0.66] },
-      floor: [stones(0.2, 0.24), wisps(0.3, 0.5), g('bloodpea', 0.16, [0.15, 0.24], 0.16), sand(0.14), paper(0.2, 0.6)],
+      id: 'blocks', weight: 2.3, likes: { wall: [0.5, 0.78] },
+      floor: [stones(0.2, 0.24), wisps(0.3, 0.5), g('bloodpea', 0.1, [0.15, 0.24], 0.16), sand(0.2), paper(0.2, 0.6)],
       by: { of: 'wall', from: 1, to: 0.2 },
       runs: [
         [g('rolypoly', 0.6, [0.4, 0.8], 0.42), sand(0.4)],
         [g('drums', 0.4, [0.25, 0.6], 0.3), salt(0.6, 0.7, 0.4)],
-        [g('fernslab', 0.42, [0.35, 0.85], 0.2), hay(0.58, 0.6, 0.6)],
+        [g('fernslab', 0.34, [0.24, 0.7], 0.14), hay(0.66, 0.6, 0.6)],
       ],
       tall: { share: 0.2, of: [{ ...GRASSTREES, share: 1, many: [1, 3] }] },
     },
@@ -87,7 +99,7 @@ export const PNAKOTUS: Planting = {
       runs: [
         [sand(0.3), g('drums', 0.3, [0.24, 0.55], 0.26), salt(0.4, 0.75, 0.6)],
         [sand(0.3), hummocks(0.34, 0.5, 0.4), hay(0.36, 0.7)],
-        [sand(0.24), g('fernslab', 0.28, [0.34, 0.75], 0.16), salt(0.2, 0.6, 0.6), hay(0.28, 0.72)],
+        [sand(0.24), g('fernslab', 0.28, [0.24, 0.6], 0.14), salt(0.2, 0.6, 0.6), hay(0.28, 0.72)],
       ],
       tall: { share: 0.24, of: [{ ...GRASSTREES, share: 1, many: [1, 1, 3], tall: [1.5, 2.4] }] },
     },
@@ -111,11 +123,11 @@ export const PNAKOTUS: Planting = {
     ],
   },
   groves: [
-    { groves: 75, lone: 95, radius: [9, 17], apart: 5.2, kinds: [{ kind: 'tree', form: 'desertoak', weight: 1, tall: [5.5, 10.5], stout: 0.8 }] },
+    { groves: 130, lone: 170, radius: [9, 18], apart: 4.8, kinds: [{ kind: 'tree', form: 'desertoak', weight: 1, tall: [5.5, 10.5], stout: 0.8 }] },
   ],
   solids: [
-    { form: 'calamite', per: 300, many: [3, 4, 5], rows: 4.6, tall: [1.1, 5], avenue: { off: 3.9, every: 10.5, left: 0.84 }, likes: { slope: [0.34, 0.2] } },
-    { form: 'cycad_stump', per: 210, many: [2, 3, 3], rows: 3.7, tall: [0.8, 1.6], likes: { slope: [0.34, 0.2] } },
+    { form: 'calamite', per: 480, many: [3, 4, 5], rows: 4.6, tall: [1.1, 5], avenue: { off: 3.9, every: 10.5, left: 0.84 }, likes: { slope: [0.34, 0.2] } },
+    { form: 'cycad_stump', per: 340, many: [2, 3, 3], rows: 3.7, tall: [0.8, 1.6], likes: { slope: [0.34, 0.2] } },
   ],
   climbs: {
     up: [

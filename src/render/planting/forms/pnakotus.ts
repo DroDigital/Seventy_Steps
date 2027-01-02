@@ -16,7 +16,7 @@ import { turned, type Ring } from '../turned';
 import { between, UP } from './handy';
 
 const [DARK, NEEDLE, STRAW] = [hex('#33291b'), hex('#978a63'), hex('#e6daaf')];
-const [EARTH, HAY, FLAX] = [hex('#5d4528'), hex('#b99d63'), hex('#f0e1b2')];
+const [EARTH, HAY, FLAX] = [hex('#4f3a22'), hex('#a88c55'), hex('#dfca92')];
 const [SHADE, SILVER, FROST] = [hex('#3c3d36'), hex('#8f9486'), hex('#d3d7c8')];
 const [BONE, CREAM] = [hex('#d8c9ac'), hex('#f6eedb')];
 const [CHAR, SOOT, ASH] = [hex('#16110f'), hex('#33281f'), hex('#7d6e5e')];
@@ -60,6 +60,29 @@ function hummockAt(p: Pen, r: Rng, x: number, half: number, high: number, many: 
     const foot: Point = [x + Math.sin(way) * half * 0.16, 2 + 6 * r()];
     const to: Point = [x + Math.sin(way) * half * reach, Math.max(3, Math.cos(way * 0.86) * high * reach)];
     p.stroke([foot, to], tapered(1.5, 0.8), spine(DARK, NEEDLE, STRAW, k * (0.44 + 0.62 * front) * between(r, 0.84, 1.12)));
+  }
+}
+
+/** A round grey bush that the salt has closed up: twigs every way, and on each of them small mealy leaves, the young ones all but white. */
+function saltOn(p: Pen, r: Rng, many: number, foot: number, high: number): void {
+  for (let k = 0; k < many; k++) {
+    const k0 = 0.46 + 0.62 * (k / many);
+    const side = r() * 2 - 1;
+    const from: Point = [p.w / 2 + side * foot, between(r, -2, foot) * (1 - side * side) * (foot > 40 ? 1 : 0.1)];
+    const way = side * 0.9 + between(r, -0.35, 0.35);
+    const long = high * between(r, 0.62, 1) * (1 - 0.3 * side * side) - from[1];
+    const to: Point = [Math.max(10, Math.min(p.w - 10, from[0] + Math.sin(way) * long * 0.62)), from[1] + Math.cos(way * 0.7) * long * 0.95];
+    const line = bow(from, to, between(r, -0.14, 0.14), 8);
+    p.stroke(line, tapered(2, 0.9), () => lit(ASH, k0 * 0.84));
+    const n = Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / 6.5);
+    for (let q = 2; q <= n; q++) {
+      const f = (q / n) * (line.length - 1);
+      const i = Math.min(line.length - 2, Math.floor(f));
+      const at: Point = [line[i]![0] + (line[i + 1]![0] - line[i]![0]) * (f - i), line[i]![1] + (line[i + 1]![1] - line[i]![1]) * (f - i)];
+      const s = r() < 0.5 ? 1 : -1;
+      const young = 0.6 * (q / n) ** 2 * between(r, 0.5, 1.3);
+      p.petal(at, way * 0.5 + s * between(r, 0.3, 1.7), between(r, 8, 17) * (1.15 - 0.4 * (q / n)), between(r, 3.4, 6), (t, e) => lit(mixed(mixed(SHADE, SILVER, 0.3 + 0.7 * t), FROST, young * (0.5 + t * 0.7)), k0 * (e * s > 0 ? 1.08 : 0.82)), 0, 0.5, 0.5);
+    }
   }
 }
 
@@ -147,30 +170,11 @@ function paint(b: Brush): void {
     straw.stroke(line, head ? tapered(1.2, 0.8) : pointed(2, 0.2, 0.7), spine(EARTH, HAY, FLAX, 0.58 + 0.5 * front));
     if (head) {
       const tip = line[line.length - 1]!;
-      for (let q = 0; q < 7; q++) straw.stroke([[tip[0], tip[1] - q * 4], [tip[0] + between(r, -11, 11), tip[1] - q * 4 + between(r, 7, 20)]], tapered(1, 0.6), () => lit(mixed(FLAX, CREAM, 0.5 * r()), 0.7 + 0.42 * front));
+      for (let q = 0; q < 7; q++) straw.stroke([[tip[0], tip[1] - q * 4], [tip[0] + between(r, -11, 11), tip[1] - q * 4 + between(r, 7, 20)]], tapered(1, 0.6), () => lit(mixed(HAY, FLAX, 0.5 + 0.6 * r()), 0.7 + 0.42 * front));
     }
   }
-  for (const [name, many, high] of [['saltspray', 9, 244], ['saltbush', 46, 246]] as const) { // small, round, mealy leaves close up every twig
-    const p = b.pen(name);
-    const spray = name === 'saltspray';
-    for (let k = 0; k < many; k++) {
-      const front = k / many;
-      const side = spray ? (((k * 4) % 9) / 8) * 2 - 1 : (r() * 2 - 1);
-      const from: Point = [128 + side * (spray ? 14 : 62), spray ? -2 : between(r, -2, 70) * (1 - side * side)];
-      const to: Point = [128 + side * (spray ? 96 : 110) + between(r, -8, 8), high * (1 - 0.46 * side * side) * between(r, 0.72, 1)];
-      const line = bow(from, to, -side * 0.12, 8);
-      const k0 = 0.5 + 0.58 * front;
-      p.stroke(line, tapered(2.2, 1), () => lit(ASH, k0 * 0.8));
-      const n = Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / 5.4);
-      for (let q = 1; q <= n; q++) {
-        const i = Math.min(line.length - 2, Math.floor((q / n) * (line.length - 1)));
-        const u = (q / n) * (line.length - 1) - i;
-        const at: Point = [line[i]![0] + (line[i + 1]![0] - line[i]![0]) * u, line[i]![1] + (line[i + 1]![1] - line[i]![1]) * u];
-        const s = q % 2 ? 1 : -1;
-        p.petal(at, s * between(r, 0.5, 1.3) + side * 0.4, between(r, 12, 18) * (1.1 - 0.4 * (q / n)), between(r, 4.4, 6), (t, e) => lit(mixed(mixed(SHADE, SILVER, 0.35 + 0.65 * t), FROST, 0.55 * (q / n) * (0.5 + t * 0.7)), k0 * (e * s > 0 ? 1.06 : 0.84)), 0, 0.5, 0.5);
-      }
-    }
-  }
+  saltOn(b.pen('saltspray'), r, 15, 20, 246);
+  saltOn(b.pen('saltbush'), r, 46, 70, 248);
   const paper = b.pen('paper');
   for (let k = 0; k < 26; k++) {
     const k0 = 0.62 + 0.44 * (k / 26);
@@ -182,9 +186,9 @@ function paint(b: Brush): void {
   }
   const papers = b.pen('papers'); // the same from above: heads over heads, and the dark of their stalks between
   for (let k = 0; k < 200; k++) papers.petal([between(r, 20, 236), between(r, 20, 236)], r() * 6, between(r, 14, 26), 2, (t) => lit(mixed(DARK, SILVER, 0.2 + 0.4 * t), 0.8));
-  for (let k = 0; k < 64; k++) {
-    const [w, d] = [k * 2.399, 112 * Math.sqrt((k + 0.5) / 64)];
-    headOn(papers, r, [128 + Math.sin(w) * d, 128 + Math.cos(w) * d], between(r, 10.5, 16), between(r, 0.84, 1.1), between(r, 0.8, 1));
+  for (let k = 0; k < 84; k++) {
+    const [w, d] = [k * 2.399, 112 * Math.sqrt((k + 0.5) / 84)];
+    headOn(papers, r, [128 + Math.sin(w) * d, 128 + Math.cos(w) * d], between(r, 11, 17), between(r, 0.84, 1.1), between(r, 0.8, 1));
   }
   headOn(b.pen('head'), r, [64, 64], 60, 1.02);
   painted(b, 'char', (x, y) => { // the feet of all its old leaves, course upon course, as the fire left them
@@ -250,15 +254,15 @@ function paint(b: Brush): void {
   painted(b, 'print', (x, y) => [lit(mixed(hex('#a9805f'), hex('#d7b690'), clouds(x, y, 70, 5)), (0.84 + 0.2 * clouds(x, y, 9, 7)) * (1 - 0.34 * ramp(0.06, 0.02, Math.abs(((y / 256) * 5 + 0.3 * cloud(x, y, 40, 9)) % 1 - 0.5)))), 1]);
   const print = b.pen('print');
   const iron: readonly [RGB, RGB, RGB] = [hex('#4a2419'), hex('#63301f'), hex('#7c4228')];
-  for (const [from, to, bend, wide] of [[[40, 8], [196, 236], 0.16, 44], [[228, 20], [150, 128], -0.1, 26], [[30, 250], [84, 150], 0.1, 22]] as const) frondOn(print, r, bow(from as Point, to as Point, bend, 12), wide, iron, 1, 0.1, 1.0);
+  for (const [from, to, bend, wide] of [[[34, 6], [118, 246], -0.14, 40], [[236, 250], [186, 96], 0.12, 30], [[150, 4], [204, 74], 0.1, 20]] as const) frondOn(print, r, bow(from as Point, to as Point, bend, 12), wide, iron, 1, 0.1, 1.0);
   painted(b, 'shale', (x, y) => [lit(mixed(CLAY, PALE, 0.3 + 0.5 * cloud(x * 0.3, y * 1.6, 9, 3)), (0.7 + 0.4 * Math.abs(Math.sin(y * 0.32 + 2 * cloud(x, y, 30, 5)))) * (0.84 + 0.3 * cloud(x, y, 4, 7))), 1]);
   painted(b, 'varnished', (x, y) => [lit(mixed(mixed(CHAR, VARNISH, 0.5 + 0.6 * clouds(x, y, 34, 3)), RUST, 0.6 * ramp(0.55, 0.85, clouds(x + 200, y, 22, 5))), 0.84 + 0.34 * cloud(x, y, 5, 7)), 1]);
   painted(b, 'gibbers', (x, y) => { // a pavement the wind has polished: stone close beside stone, and sand in the joints
     const d = Math.hypot(x - 128, y - 128) / 126;
-    const c = cells(x + 300 + 7 * cloud(x, y, 20, 3), y + 300 + 7 * cloud(x, y, 20, 5), 19 + 7 * cloud(x, y, 70, 9), 7, 0.9);
+    const c = cells(x + 300 + 5 * cloud(x, y, 24, 3), y + 300 + 5 * cloud(x, y, 24, 5), 20, 7, 0.9);
     const stone = ramp(0.07, 0.17, c.next - c.near) * (c.own < 0.84 - 0.6 * ramp(0.62, 1, d) ? 1 : 0);
     if (stone < 0.3) return null;
-    const own = mixed(mixed(CHAR, VARNISH, 0.6), c.own < 0.16 ? PALE : RUST, c.own < 0.16 ? 0.8 : 0.85 * ((c.own * 7.7) % 1));
+    const own = mixed(mixed(CHAR, VARNISH, 0.6), c.own < 0.07 ? PALE : RUST, c.own < 0.07 ? 0.7 : 0.55 * ((c.own * 7.7) % 1));
     return [lit(own, (1.24 - 0.9 * c.near) * (1 + 0.24 * Math.cos(c.way + 0.7)) * (0.86 + 0.28 * cloud(x, y, 4, 11))), stone];
   });
   const wire = b.pen('wire');
@@ -307,12 +311,13 @@ const STILL: Make = { flex: 0, flutter: 0 };
 function hummock(b: Sprout, r: Rng, level: Level_, at: V3, wide: number, high: number, k = 1, ruff = 7): void {
   const dent = r() * 9;
   const wave = (a: number): number => 1 + 0.07 * Math.sin(a * TURN * 2 + dent) + 0.06 * Math.sin(a * TURN * 3 + dent * 2);
-  if (level === 0) turned(b, SHEET, at, [[wide * 0.86, 0], [wide * 0.8, high * 0.42], [wide * 0.46, high * 0.74], [0, high * 0.84]], 7, { cell: 'mat', disc: 'along', flex: 0.1, wave, up: 0.5, light: (_, t) => k * (0.56 + 0.44 * t) });
-  else turned(b, SHEET, at, [[wide * 0.92, 0], [wide * 0.62, high * 0.66], [0, high * 0.86]], 5, { cell: 'mat', disc: 'along', flex: 0.1, wave, up: 0.5, light: (_, t) => k * (0.6 + 0.42 * t) });
-  for (let q = 0; q < ruff; q++) {
+  const dome: readonly Ring[] = level === 0 ? [[wide * 0.84, 0], [wide * 0.8, high * 0.36], [wide * 0.52, high * 0.66], [0, high * 0.8]] : [[wide * 0.9, 0], [wide * 0.64, high * 0.6], [0, high * 0.82]];
+  turned(b, SHEET, at, dome, level === 0 ? 7 : 5, { cell: 'mat', disc: 'along', flex: 0.1, wave, up: 0.7, light: (_, t) => k * (0.62 + 0.5 * t) });
+  for (let q = 0; q < ruff; q++) { // (a low ruff that leans out over the sand, and a high one out of the crown)
+    const low = q % 2 === 0;
     const yaw = ((q + (r() - 0.5) * 0.5) / ruff) * TURN;
-    const tall = high * between(r, 0.78, 1.04);
-    b.card(plus(plus(at, UP, high * 0.06), bearing(yaw), wide * 0.16), yaw, tall, wide * between(r, 0.5, 0.86), wide * between(r, 0.5, 0.64), 'needles', 1, { ...STIFF, light: [0.5 * k, 1.06 * k] }, (r() - 0.5) * 0.4);
+    const from = plus(plus(at, UP, high * (low ? 0.04 : 0.36)), bearing(yaw), wide * (low ? 0.3 : 0.12));
+    b.card(from, yaw, high * (low ? between(r, 0.5, 0.72) : between(r, 0.58, 0.72)), wide * (low ? between(r, 0.62, 0.84) : between(r, 0.24, 0.44)), wide * between(r, 0.5, 0.64), 'needles', 1, { ...STIFF, light: [(low ? 0.56 : 0.72) * k, 1.1 * k] }, (r() - 0.5) * 0.4);
   }
 }
 
@@ -324,8 +329,8 @@ const spinifex: Form = {
       turned(b, SHEET, v(0, 0, 0), [[1.5, 0], [0, 0.8]], 5, { cell: 'mat', disc: true, flex: 0, light: (_, t) => 0.7 + 0.3 * t });
       return;
     }
-    hummock(b, r, level, v(0, -0.05, 0), between(r, 1.05, 1.35) * [1, 1.15, 1][level]!, 1, 1, [8, 4, 0][level]!);
-    if (level === 0 && r() < 0.6) hummock(b, r, 1, plus(v(0, -0.05, 0), bearing(r() * 6), 1.25), between(r, 0.5, 0.75), between(r, 0.5, 0.7), 0.95, 4);
+    hummock(b, r, level, v(0, -0.05, 0), between(r, 1.05, 1.35) * [1, 1.15, 1][level]!, 1, 1, [11, 6, 0][level]!);
+    if (level === 0 && r() < 0.6) hummock(b, r, 1, plus(v(0, -0.05, 0), bearing(r() * 6), 1.25), between(r, 0.5, 0.75), between(r, 0.5, 0.7), 0.95, 6);
   },
 };
 
@@ -377,11 +382,11 @@ const saltbush: Form = {
       for (const turn of [0.4, 1.9]) b.card(v(0, -0.04, 0), turn, 1, 0.05, 1.35, 'saltbush', 1, { ...STIFF, light: [0.6, 1.04] });
       return;
     }
-    const n = [9, 4][level]!;
-    for (let k = 0; k < n; k++) {
+    const n = [10, 4][level]!;
+    for (let k = 0; k < n; k++) { // (round as a hummock is: those about the rim lean out and are lower)
       const yaw = k * 2.399 + r() * 0.4;
-      const inner = k < n / 3;
-      b.card(plus(v(0, inner ? 0.06 : -0.03, 0), bearing(yaw), inner ? 0.06 : 0.16), yaw, inner ? between(r, 0.86, 1) : between(r, 0.56, 0.84), inner ? 0.16 : between(r, 0.42, 0.66), (level ? 0.62 : 0.42) * between(r, 0.9, 1.1), level ? 'saltbush' : 'saltspray', level ? 1 : 2, { flex: 0.45, flutter: 0.05, light: [0.48, 1.05] }, (r() - 0.5) * 0.7);
+      const out = Math.sqrt(k / n);
+      b.card(plus(v(0, 0.1 * (1 - out) - 0.03, 0), bearing(yaw), 0.3 * out), yaw, between(r, 0.84, 1) * (1 - 0.42 * out * out), 0.1 + 0.34 * out, (level ? 0.66 : 0.5) * between(r, 0.86, 1.14), level ? 'saltbush' : 'saltspray', level ? 1 : 2, { flex: 0.45, flutter: 0.05, light: [0.5, 1.08] }, (r() - 0.5) * 1.1);
     }
   },
 };
@@ -390,13 +395,14 @@ const saltbush: Form = {
 const everlasting: Form = {
   variants: [6, 4, 3], uneven: 0.07,
   make(b, level, r) {
-    const [heads, half, out] = [[7, 0.2, 0.9], [2, 1.1, 0.6], [1, 2.9, 0]][level] as [number, number, number];
+    const [heads, half, out] = [[7, 0.27, 0.95], [2, 1.2, 0.6], [1, 2.9, 0]][level] as [number, number, number];
     for (let k = 0; k < (level === 0 ? 2 : 2); k++) b.card(plus(v(0, -0.04, 0), bearing(k * 3 + r()), 0.2), k * 1.5 + r(), 0.96, 0.12, [0.72, 1.3, 2.8][level]!, 'paper', 1, { flex: 0.6, flutter: 0.05, light: [0.6, 1.06] }, 0);
     for (let k = 0; k < heads; k++) {
       const turn = k * 2.399 + r();
       const at = plus(v(0, level ? 0.66 : between(r, 0.56, 1.02), 0), bearing(turn), k ? out * Math.sqrt(k / heads) * between(r, 0.8, 1.15) : 0);
-      b.face(at, v((r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.7), half * between(r, 0.8, 1.2), level ? 'papers' : 'head', { flex: 0.6, light: [1.04, 1.04] }, r() * 6);
+      b.face(at, v((r() - 0.5) * 0.9, 1, (r() - 0.5) * 0.9), half * between(r, 0.8, 1.2), level ? 'papers' : 'head', { flex: 0.6, light: [1.1, 1.1] }, r() * 6);
     }
+    if (level === 0) b.face(v(0, 0.56, 0), UP, 1.05, 'papers', { flex: 0.5, light: [0.94, 0.94] }, r() * 6);
   },
 };
 
@@ -417,13 +423,13 @@ const grasstree: Form = {
       const yaw = k * 2.4;
       b.strip([plus(top, UP, 0.02), plus(plus(top, bearing(yaw), 0.1), UP, -0.02), plus(plus(top, bearing(yaw), 0.15), UP, -post * between(r, 0.5, 0.86))], () => (level ? 0.11 : 0.07), bearing(yaw + 1.57), 'skirt', { flex: 0.2, light: [0.62, 0.92] });
     }
-    if (level === 1) for (const turn of [0, 1.05, 2.1]) b.strip([plus(top, UP, -crown * 0.95), plus(top, UP, crown * 1.02)], () => crown, bearing(turn + r()), 'burst', { ...STIFF, light: [0.8, 1.06] });
-    else for (let k = 0; k < 30; k++) {
+    for (const turn of [0, 1.05, 2.1]) b.strip([plus(top, UP, -crown * 0.95), plus(top, UP, crown * 1.02)], () => crown, bearing(turn + r()), 'burst', { ...STIFF, light: [0.8, 1.06] });
+    if (level === 0) for (let k = 0; k < 20; k++) {
       const yaw = k * 2.399 + r() * 0.3;
-      const up = 1.35 - 2.0 * (k / 30) ** 0.9; // (from the crown's heart outward and down)
+      const up = 1.35 - 1.7 * (k / 20) ** 0.9; // (from the crown's heart outward and down)
       const way = unit(plus(bearing(yaw), UP, Math.tan(Math.max(-0.7, Math.min(1.4, up)))));
-      const long = crown * between(r, 0.84, 1.12);
-      b.strip([top, plus(top, way, long * 0.55), plus(plus(top, way, long), UP, -0.16 * long)], (t) => 0.036 * (1 - 0.3 * t), bearing(yaw + 1.57), 'rush', { flex: 0.5, flutter: 0.08, bough: [0, 0.05], phase: r(), light: [0.5, 1.08] });
+      const long = crown * between(r, 0.9, 1.2);
+      b.strip([top, plus(top, way, long * 0.55), plus(plus(top, way, long), UP, -0.16 * long)], (t) => 0.026 * (1 - 0.3 * t), bearing(yaw + 1.57), 'rush', { flex: 0.5, flutter: 0.08, bough: [0, 0.05], phase: r(), light: [0.5, 1.08] });
     }
     if (r() < 0.66) {
       const tip = plus(plus(v(0, 1, 0), lean, 1.5), bearing(r() * 6), 0.03);
@@ -443,11 +449,11 @@ const oakpole: Form = {
     const lean = plus(v(0, 0, 0), bearing(r() * 6), between(r, 0.01, 0.06));
     const on = (t: number): V3 => plus(v(0, t, 0), lean, t * t);
     b.tube([on(-0.02), on(0.5), on(0.99)], tapered(0.016, 0.006), 3, 'bough', { flex: 0.5, light: [0.5, 0.8], tint: [0.5, 0.46, 0.42] });
-    const tiers = level ? 6 : 11;
+    const tiers = level ? 7 : 13;
     for (let k = 0; k < tiers; k++) {
       const t = 0.14 + 0.84 * (k / (tiers - 1)) ** 0.92;
-      const wide = (0.06 + 0.075 * Math.sin(Math.PI * Math.min(1, 0.2 + 0.8 * t))) * between(r, 0.82, 1.16);
-      const n = level ? 3 : 4;
+      const wide = (0.08 + 0.09 * Math.sin(Math.PI * Math.min(1, 0.2 + 0.8 * t))) * between(r, 0.82, 1.16);
+      const n = level ? 3 : 5;
       const phase = r();
       for (let q = 0; q < n; q++) {
         const yaw = k * 1.1 + (q / n) * TURN + r() * 0.5;
@@ -466,7 +472,7 @@ const mulga: Form = {
       for (const turn of [0.4, 1.9]) b.card(v(0, -0.03, 0), turn, 1, 0.03, 0.62, 'mulga', 1, { ...STIFF, light: [0.8, 1.04] });
       return;
     }
-    const n = level ? 4 : 6;
+    const n = level ? 5 : 7;
     for (let k = 0; k < n; k++) { // many stems out of one foot, opening as a hand does
       const yaw = k * 2.399 + r() * 0.5;
       const tall = between(r, 0.5, 0.72);
@@ -474,7 +480,7 @@ const mulga: Form = {
       const line = [0, 0.4, 1].map((t) => plus(v(0, -0.03 + tall * t, 0), bearing(yaw + 0.25 * t), 0.03 + reach * t ** 1.2));
       const tip = line[2]!;
       b.tube(line, tapered(0.022, 0.01), level ? 3 : 4, 'bough', { flex: 0.14, light: [0.62, 1] });
-      for (let q = 0; q < (level ? 1 : 3); q++) {
+      for (let q = 0; q < (level ? 2 : 4); q++) {
         const way = unit(plus(plus(bearing(yaw + (q - 1) * 1.25 + r() * 0.4), UP, between(r, 0.9, 2)), v(0, 0, 0)));
         const from = q === 0 ? tip : plus(line[1]!, plus(tip, line[1]!, -1), between(r, 0.3, 0.9));
         const long = between(r, 0.3, 0.44);
@@ -520,18 +526,19 @@ const fernslab: Form = {
   variants: [5, 3, 2], casts: true, uneven: 0.08,
   make(b, level, r) {
     const yaw = r() * 6;
-    const tilt = between(r, 0.5, 1.25); // (from lying to standing)
+    const tilt = r() < 0.3 ? between(r, 0.95, 1.3) : between(r, 0.26, 0.7); // (a few stand yet, the most have gone over)
     const [out, side] = [bearing(yaw), bearing(yaw + 1.57)];
     const up = unit(plus(v(0, Math.sin(tilt), 0), out, -Math.cos(tilt)));
-    const long = 1.08 / Math.sin(tilt);
-    const wide = between(r, 0.5, 0.72);
+    const long = Math.min(2, 1.08 / Math.sin(tilt));
+    const wide = between(r, 0.42, 0.72) * (tilt < 0.9 ? 1.2 : 1);
     const deep = between(r, 0.1, 0.17);
     const face = unit(plus(v(0, Math.cos(tilt), 0), out, Math.sin(tilt)));
     const foot = plus(v(0, -0.1, 0), up, 0);
     const dent = Array.from({ length: 5 }, () => between(r, 0.84, 1.06));
     const [lo, hi] = [0.9 * dent[3]!, 1.0 * dent[4]!];
-    const flip = r() < 0.5;
-    b.strip([foot, plus(foot, up, long * 0.5), plus(foot, up, long)], (t) => wide * (t < 0.3 ? lo : t < 0.8 ? hi : 0.78), side, 'print', { ...STILL, normal: unit(plus(face, UP, 0.35)), light: [0.86, 1.06], u: flip ? [1, 0] : [0, 1] });
+    const [flip, from] = [r() < 0.5, r() * 0.36];
+    const show: readonly [number, number] = [from, from + 0.64];
+    b.strip([foot, plus(foot, up, long * 0.5), plus(foot, up, long)], (t) => wide * (t < 0.3 ? lo : t < 0.8 ? hi : 0.78), side, 'print', { ...STILL, normal: unit(plus(face, UP, 0.35)), light: [0.86, 1.06], u: flip ? [show[1], show[0]] : show, v: r() < 0.5 ? [0, 1] : [1, 0] });
     if (level === 2) return;
     const back = plus(foot, face, -deep);
     const tipAt = (at: V3): V3 => plus(at, up, long);
