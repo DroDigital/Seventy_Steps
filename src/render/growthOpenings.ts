@@ -83,7 +83,7 @@ const CUFF = { deep: [0, -0.13, 0.042], mouth: [0, -0.272, 0.06], out: [0.5, -0.
 /** Below his left ear, where the collar stands four centimetres off the neck, and over its edge. In the frame of his ribs. */
 const COLLAR = { deep: [0.05, 0.33, 0], mouth: [0.077, 0.462, -0.002], out: [0.8, 0.35, -0.4], aside: [0.3, 0.45, -0.8] } as const;
 /** Of one that hangs in a skirt (where round him: its `seat`): how far in from the cloth its side is in the opening and further up, and how far above the edge its last hidden joint. Metres. */
-export const HEM = { off: 0.009, deep: 0.036, short: 0.02 } as const;
+export const HEM = { off: 0.006, deep: 0.036, short: 0.02 } as const;
 /** Where his coat stands open, once it no longer shuts: from beside his ribs, out between its left edge and his shirt, over the belt. In the frame of his back, as he stands
  * in the bind; and kept from there as the coat about it is kept (`about`, metres): a blow turns his ribs a hand's breadth out of the frame of his back, and the coat goes with them. */
 const BREAST = { deep: [0.04, 0.42, 0.02], mouth: [0.09, 0.375, 0.135], out: [0.7, -0.1, 0.7], about: 0.09 } as const;

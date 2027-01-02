@@ -86,7 +86,8 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   float turned = smoothstep(0.0, 0.34, uClaimChange * 3.1 - 1.85 + soaks);
   float meet = 1.0 - 2.6 * turned * (1.0 - turned);
   float clots = smoothstep(0.28, 0.76, smoke + 0.22 * (fine - 0.5));
-  float torn = mix(1.0, mix(0.1 + 1.8 * clots, 0.06 + 1.7 * clots * clots, turned), uClaimHow.y); // (what comes is thicker than what was)
+  float gaps = smoothstep(0.38, 0.8, smoke * 0.72 + 0.28 * fbm(q * 1.3 - by * 0.5 + 4.4) + 0.2 * (fine - 0.5));
+  float torn = mix(1.0, mix(0.1 + 1.8 * clots, 0.05 + 1.9 * gaps * gaps, turned), uClaimHow.y); // (what comes is thicker than what was: one sees it only where it is torn open)
   float fades = exp(-a * uClaimHow.x);
   vec3 air = mix(uClaimAir[0], uClaimAir[1], turned) * fades + mix(uClaimOut[0], uClaimOut[1], turned) * exp(-a * 0.55) * (1.0 - fades) + uClaimLow * turned * exp(-max(d.y, 0.0) * 5.5);
   vec3 lit = col * mix(vec3(1.0), uClaimSky, uClaim.x) + air * meet * uClaim.x * clear * torn * shafts;

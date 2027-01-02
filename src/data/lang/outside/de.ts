@@ -52,6 +52,8 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'hud.track.noWay': "Noch kein Weg bereit · Tagebuch: Wege hinaus",
   'sign.courtBefore': "Für danach ist nichts bereit. Es kann warten.",
   'act.keyTry': "den Schlüssel versuchen",
+  'act.manSpeak': "den hochgewachsenen Mann ansprechen",
+  'act.names': "ihm die Namen vorlesen",
   'court.words': "Hierfür gibt es Worte, und ich habe sie nicht.",
   'court.voices': "Ich weiß die Worte. Noch ist niemand da, der mich hören würde.",
   'court.hand': "In dieser Hand lässt er sich nicht drehen.",

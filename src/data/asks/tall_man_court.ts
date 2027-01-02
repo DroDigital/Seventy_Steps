@@ -13,6 +13,21 @@ import { deedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import type { Asks, Reply } from './types';
 
+/** What stands over what he says there. (The demo has no Court.) */
+export const COURT_MAN = { id: __DEMO__ ? '' : 'tall_man_court', name: __DEMO__ ? '' : 'The Tall Man', voice: 'tall_man' } as const;
+
+/**
+ * What is seen after `STILL_HUMAN` (2027-01-02): which of it is wanting, by what he looks at. He does not say it, so nobody has to record it: nothing
+ * has been seen in the sky; none of the three steps, the Oath, the Name, the Throne, or the first that is not taken; or all three, and a page that is not full.
+ */
+export const WANTING = {
+  sky: __DEMO__ ? '' : seen('He looks up, and waits. I have seen nothing there yet.'),
+  oath: __DEMO__ ? '' : seen('He looks at my hand. It has signed nothing yet.'),
+  name: __DEMO__ ? '' : seen('He says my name, and I look up. I still answer to it.'),
+  throne: __DEMO__ ? '' : seen('He looks at my coat. It is still buttoned. I have not said that I will go with him.'),
+  page: __DEMO__ ? '' : seen('He turns my page over. There is still room on it.'),
+} as const;
+
 /** He is attended: the ending, and not a word before it. (`endGame(g, 'herald')`; held as long as the third step.) */
 const GO: Reply = { id: 'attend', say: '(I go with him.)', then: [] };
 /** "But Randolph Carter could turn": all three steps struck, everything that has grown falls away, and the way back is as long as the way here. (Held three seconds, and it trembles.) */

@@ -40,6 +40,7 @@ import { STRANGERS } from '../src/data/strangers';
 import { WANDERINGS } from '../src/data/wanderers';
 import { WARES } from '../src/data/wares';
 import { WEAPON_WHERE, WEAPONS } from '../src/data/weapons';
+import { COURT_MAN, WANTING } from '../src/data/asks/tall_man_court';
 import { ASKS } from '../src/data/asks';
 import { ID as GUIDE, TO_THE_TURNINGS } from '../src/data/asks/umr_at_tawil';
 import type { Asks } from '../src/data/asks/types';
@@ -204,7 +205,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   // what can be asked of people and what they say to it (data/asks/), and every word of those who wait at the places (data/placePeople/), by person
   talks: () =>
     new Map([
-      ...Object.entries({ ...ASKS, ...HIS_ASKS }).map(([id, a]) => [id, [...new Set([...strangerText(id), ...asksText(a)])]] as [string, string[]]), // (the tall man's stand here before he does: tests/storyTallMan.ts)
+      ...Object.entries({ ...ASKS, ...HIS_ASKS }).map(([id, a]) => [id, [...new Set([...strangerText(id), ...asksText(a), ...(id === COURT_MAN.id ? [COURT_MAN.name, ...said(Object.values(WANTING))] : [])])]] as [string, string[]]), // (the tall man's stand here before he does: tests/storyTallMan.ts)
       ...PLACE_PEOPLE.map((p) => [p.id, [...new Set([...placeText(p), ...(p.id === 'lillibridge' ? Object.values(LAST_STORY).flat() : [])])]] as [string, string[]]), // (and what the reporter files of each of the three endings)
       ['ways_back', [...new Set(SPEAKERS.flatMap((s) => asksText({ inquiries: waysBackOf(s.id), questions: [] })))]],
     ]),

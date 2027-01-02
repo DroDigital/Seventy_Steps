@@ -7,6 +7,12 @@ import type { ThreeTongues } from '../tongues';
 
 export const TALL_MAN_COURT_TALK: ThreeTongues = {
   de: {
+    "The Tall Man": "Der hochgewachsene Mann",
+    "He looks up, and waits. I have seen nothing there yet.": "Er blickt nach oben und wartet. Ich habe dort noch nichts gesehen.",
+    "He looks at my hand. It has signed nothing yet.": "Er betrachtet meine Hand. Sie hat noch nichts unterschrieben.",
+    "He says my name, and I look up. I still answer to it.": "Er sagt meinen Namen, und ich blicke auf. Ich höre noch darauf.",
+    "He looks at my coat. It is still buttoned. I have not said that I will go with him.": "Er betrachtet meinen Mantel. Er ist noch zugeknöpft. Ich habe nicht gesagt, dass ich mit ihm gehe.",
+    "He turns my page over. There is still room on it.": "Er wendet meine Seite um. Es ist noch Platz darauf.",
     "You have a list. You need only read it to me.": "Sie haben eine Liste. Sie brauchen sie mir nur vorzulesen.",
     "I am still thinking.": "Ich überlege noch.",
     "(I read him the names.)": "(Ich lese ihm die Namen vor.)",
@@ -19,6 +25,12 @@ export const TALL_MAN_COURT_TALK: ThreeTongues = {
     "There is nobody to tell, I think. Shall we go up?": "Es ist niemand da, dem man es sagen müsste, glaube ich. Wollen wir hinaufgehen?",
   },
   fr: {
+    "The Tall Man": "L'homme de haute taille",
+    "He looks up, and waits. I have seen nothing there yet.": "Il lève les yeux et attend. Je n'y ai encore rien vu.",
+    "He looks at my hand. It has signed nothing yet.": "Il regarde ma main. Elle n'a encore rien signé.",
+    "He says my name, and I look up. I still answer to it.": "Il dit mon nom, et je lève la tête. J'y réponds encore.",
+    "He looks at my coat. It is still buttoned. I have not said that I will go with him.": "Il regarde mon manteau. Il est encore boutonné. Je n'ai pas dit que j'irais avec lui.",
+    "He turns my page over. There is still room on it.": "Il retourne ma page. Il y reste de la place.",
     "You have a list. You need only read it to me.": "Vous avez une liste. Vous n'avez qu'à me la lire.",
     "I am still thinking.": "Je réfléchis encore.",
     "(I read him the names.)": "(Je lui lis les noms.)",
@@ -31,6 +43,12 @@ export const TALL_MAN_COURT_TALK: ThreeTongues = {
     "There is nobody to tell, I think. Shall we go up?": "Il n'y a personne à prévenir, je crois. Montons-nous ?",
   },
   es: {
+    "The Tall Man": "El hombre alto",
+    "He looks up, and waits. I have seen nothing there yet.": "Mira hacia arriba y espera. Yo todavía no he visto nada allí.",
+    "He looks at my hand. It has signed nothing yet.": "Me mira la mano. Todavía no ha firmado nada.",
+    "He says my name, and I look up. I still answer to it.": "Dice mi nombre y levanto la vista. Todavía respondo a él.",
+    "He looks at my coat. It is still buttoned. I have not said that I will go with him.": "Me mira el abrigo. Sigue abotonado. No he dicho que iré con él.",
+    "He turns my page over. There is still room on it.": "Vuelve mi página. Aún queda sitio en ella.",
     "You have a list. You need only read it to me.": "Tiene usted una lista. Solo tiene que leérmela.",
     "I am still thinking.": "Todavía lo estoy pensando.",
     "(I read him the names.)": "(Le leo los nombres.)",

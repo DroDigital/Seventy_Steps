@@ -52,6 +52,8 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'hud.track.noWay': "Ninguna salida lista aún · Diario: Salidas",
   'sign.courtBefore': "No hay nada listo para después. Puede esperar.",
   'act.keyTry': "probar la llave",
+  'act.manSpeak': "hablar con el hombre alto",
+  'act.names': "leerle los nombres",
   'court.words': "Hay palabras para esto, y no las tengo.",
   'court.voices': "Sé las palabras. Todavía no hay nadie que me oiría.",
   'court.hand': "En esta mano no girará.",

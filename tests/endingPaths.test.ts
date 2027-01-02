@@ -6,7 +6,11 @@
 import { describe, expect, it } from 'vitest';
 import { DUNGEONS } from '../src/data/dungeons';
 import { KEY_DONE, KEY_REACH, KEY_STOPS, courtPlaces } from '../src/data/finale';
-import { stepTaken } from '../src/data/outsideKeys';
+import { deedKey, stepTaken } from '../src/data/outsideKeys';
+import { WANTING } from '../src/data/asks/tall_man_court';
+import { DEEDS } from '../src/data/deeds';
+import { OUTSIDE } from '../src/data/outside';
+import { STILL_HUMAN } from '../src/data/tallMan';
 import { ENDING_IDS } from '../src/data/endings';
 import { NPCS } from '../src/data/npcs';
 import { QUESTS } from '../src/data/quests';
@@ -21,9 +25,11 @@ import { createWorldGame } from '../src/systems/game';
 import { goalPlace, mainLead } from '../src/systems/lead';
 import { wayTo } from '../src/systems/leadWay';
 import { talk, topicOf } from '../src/systems/npcs';
-import { remeasure } from '../src/systems/outsideness';
+import { setStage } from '../src/systems/outsideLever';
+import { makeReady } from '../src/systems/roadLever';
+import { namesRead, outsideness, remeasure } from '../src/systems/outsideness';
 import { isDone, stageOf, UNSTARTED } from '../src/systems/quests';
-import { courtEndings, openEndings } from '../src/systems/roads';
+import { courtEndings, needs, openEndings } from '../src/systems/roads';
 import { bossAwake, SEAL_REGIONS, sealsBroken } from '../src/systems/sealCount';
 import { briefLine } from '../src/ui/questBrief';
 import { worldLayout } from '../src/world/placements';
@@ -377,15 +383,75 @@ describe('the endings are told where they are chosen', () => {
     expect(endings).toEqual([]);
   });
 
-  it('the tall man at the throne still ends the dream for whoever goes with him (until his own work: docs/OUTSIDENESS.md 9.5, the order of building)', () => {
-    const g2 = createWorldGame();
-    g2.overworld!.slain.add('boss:azathoth');
-    const man = courtPlaces(worldLayout().signs.find((s) => s.id === COURT_SIGN)!).man;
-    place(g2, g2.player.id, man.x, man.z, 0);
-    const heralded = record(g2, 'Ending');
-    expect(fightAction(g2)?.label).toBe('attend the tall man');
-    fightAction(g2)!.run();
-    expect(heralded).toEqual([{ id: 'herald' }]);
+  // (2026-12-28 and 2027-01-02, the author: "the current herald/bad ending should only be accessible once the player surpasses a defined corruption threshold". He ended the dream for whoever stood beside him.)
+  const atHim = (prepare: (g: Game) => void): Game => {
+    const g = createWorldGame();
+    g.overworld!.slain.add('boss:azathoth');
+    prepare(g);
+    remeasure(g);
+    const { man } = courtPlaces(worldLayout().signs.find((s) => s.id === COURT_SIGN)!);
+    place(g, g.player.id, man.x, man.z, 0);
+    return g;
+  };
+  const pressed = (g: Game): { label?: string; ended: unknown[]; said: readonly string[] } => {
+    const [endings, talks] = [record(g, 'Ending'), record(g, 'Talked')];
+    const act = fightAction(g);
+    act?.run();
+    return { label: act?.label, ended: endings, said: talks.flatMap((x) => x.lines) };
+  };
+  /** Every deed in the book, and no step taken: as full as it can be. */
+  const allDeeds = (g: Game): void => void Object.keys(DEEDS).forEach((id) => g.overworld!.told.add(deedKey(id)));
+
+  it('the tall man at the throne ends nothing for whoever is not far enough along, and it is seen what is wanting', () => {
+    for (const stage of [0, 1, 2, 3, 4] as const) {
+      for (const full of [false, true]) {
+        const g = atHim((x) => {
+          setStage(x, stage);
+          if (full) allDeeds(x);
+        });
+        expect(outsideness(g) >= OUTSIDE.herald, `stage ${stage}, the page ${full ? 'above' : 'below'} the threshold`).toBe(full && stage > 0);
+        const { label, ended: over, said } = pressed(g);
+        expect([label, over], `stage ${stage}, full: ${full}`).toEqual(['speak to the tall man', []]);
+        expect(said).toEqual([STILL_HUMAN, stage === 0 ? WANTING.sky : stage === 3 ? WANTING.name : stage === 4 ? WANTING.throne : WANTING.oath]);
+        expect([ended(g), courtEndings(g, COURT_SIGN)]).toEqual([false, []]);
+      }
+    }
+  });
+
+  it('all three steps taken and a page that does not hold them: he does not end it either', () => {
+    const g = atHim((x) => {
+      setStage(x, 1);
+      for (const n of [1, 2, 3] as const) x.overworld!.told.add(stepTaken(n));
+    });
+    expect(pressed(g)).toEqual({ label: 'speak to the tall man', ended: [], said: [STILL_HUMAN, WANTING.page] });
+  });
+
+  it('with the seal\'s road whole, or the key\'s, he still ends nothing', () => {
+    for (const [name, road] of [['seal', READY[1]], ['silver_key', (g: Game) => makeReady(g, 'silver_key')]] as const) {
+      const g = atHim(road);
+      expect(openEndings(g), name).toContain(name);
+      expect(openEndings(g), name).not.toContain('herald');
+      expect(pressed(g).ended, name).toEqual([]);
+    }
+  });
+
+  it('past the threshold, with nobody left to name, he is attended and the dream ends', () => {
+    const g = atHim((x) => setStage(x, 5));
+    expect(courtEndings(g, COURT_SIGN)).toEqual(['herald']);
+    expect(pressed(g)).toEqual({ label: 'attend the tall man', ended: [{ id: 'herald' }], said: [] });
+  });
+
+  it('whoever has people to name is asked for them first, reads them, and only then can go with him', () => {
+    const g = atHim((x) => {
+      READY[1](x);
+      setStage(x, 5);
+    });
+    expect(needs(g, 'herald').map((n) => n.kind)).toEqual(['names']);
+    expect(pressed(g)).toMatchObject({ label: 'speak to the tall man', ended: [], said: [expect.stringContaining('You have a list')] });
+    expect([namesRead(g), fightAction(g)?.label], 'asked for, and not read').toEqual([false, 'read him the names']);
+    expect(pressed(g)).toMatchObject({ ended: [], said: [expect.stringContaining('Shall we go up?')] });
+    expect(namesRead(g)).toBe(true);
+    expect(pressed(g)).toEqual({ label: 'attend the tall man', ended: [{ id: 'herald' }], said: [] });
   });
 
   it('all three endings have a way to them in the data: the Guide, and the Court for the other two, which the main line ends on', () => {
