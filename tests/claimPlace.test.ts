@@ -54,6 +54,18 @@ describe('the place for the lens under the thing in the night sky', () => {
     expect(open / spots.length, `of ${spots.length} places on its roads`).toBeGreaterThan(0.25);
   });
 
+  it('the best of places has the whole of it in sight, down to the land, and nothing close before the lens (photographed 2027-01-02)', { timeout: 60_000 }, () => {
+    const at = (x: number, z: number) => {
+      goTo(g, x, z);
+      return claimPlace(g.world, { x, z });
+    };
+    expect(at(-107.7, 256).wide, 'over a field in Arkham, with low farmhouses behind it').toBe(true);
+    expect(at(-240, 175.7).wide, 'a clearing among autumn trees').toBe(true);
+    expect(at(-72.1, 214).wide, 'a street, where the roofs hide the lower half of it').toBe(false);
+    const porch = at(-155, 340);
+    expect([porch.wide, porch.back], 'a porch, whose post stood like a beam before the lens: from a little nearer it is out of the picture').toEqual([true, 6.4]);
+  });
+
   it('it is not chosen where a chimney stands right under the point, as if the thing came out of it', { timeout: 60_000 }, () => {
     const at = (x: number, z: number): boolean => {
       goTo(g, x, z);

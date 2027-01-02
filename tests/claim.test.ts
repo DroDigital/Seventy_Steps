@@ -16,7 +16,7 @@ import { spawnCreature } from '../src/systems/creatures';
 import type { GameEvents } from '../src/systems/gameEvents';
 import { toggleMount } from '../src/systems/mounts';
 import { snapshot } from '../src/systems/save';
-import { standsApart } from '../src/world/claimPlace';
+import { claimPlace, opens, standsApart } from '../src/world/claimPlace';
 import { poiSitesOf } from '../src/world/poiSites';
 import { outside, until } from './claimKit';
 import { goTo, record, run } from './worldHelpers';
@@ -33,6 +33,14 @@ const me = (g: Game) => g.ecs.c.transform.get(g.player.id)!;
 function rides(g: Game): void {
   g.overworld!.quests.set(MOUNT_QUEST, QUESTS[MOUNT_QUEST]!.stages.length);
   g.player.mount.active = FREE_MOUNT;
+}
+
+/** A street in Arkham where the lens can stand and see it over the roofs, and not the whole of it; nobody else is in it. */
+function intoTheStreet(g: Game): void {
+  goTo(g, -72.1, 214, 0);
+  for (const id of [...g.ecs.c.brain.keys()]) if (id !== g.player.id) g.ecs.despawn(id);
+  const place = claimPlace(g.world, me(g).pos);
+  expect([opens(place), place.wide]).toEqual([true, false]);
 }
 
 describe('when the thing in the night sky comes', () => {
@@ -53,7 +61,9 @@ describe('when the thing in the night sky comes', () => {
     while (!g.overworld!.claiming && near.length < 60 * SIM.hz) near.push((run(g, 1), claimNears(g)));
     const out = near.findIndex((x) => x >= 0);
     expect(out / SIM.hz).toBeLessThan(CLAIM_WHEN.calm + 1);
-    expect((near.length - 1 - out) / SIM.hz).toBeCloseTo(CLAIM_WHEN.comes, 1);
+    const took = (near.length - 1 - out) / SIM.hz; // (and then the next look at where he stands, which is every third step)
+    expect(took).toBeGreaterThan(CLAIM_WHEN.comes - 0.03);
+    expect(took).toBeLessThan(CLAIM_WHEN.comes + 0.1);
     for (let i = out + 1; i < near.length - 1; i++) expect(near[i]! - near[i - 1]!).toBeCloseTo(1 / SIM.hz, 6);
     expect(near.at(-1)).toBe(-1); // (it is there)
     expect(coming).toEqual([{ bearing: CLAIM.bearing }]);
@@ -71,6 +81,37 @@ describe('when the thing in the night sky comes', () => {
       run(g, SIM.hz);
       expect(claimNears(g)).toBe(-1);
     }
+  });
+
+  it('while there is time it sets out only where the whole of the sky is over him, and later it takes what there is', { timeout: 60_000 }, () => {
+    const g = outside();
+    intoTheStreet(g);
+    minutes(g, CLAIM_WHEN.first + 1);
+    run(g, (CLAIM_WHEN.calm + 6) * SIM.hz);
+    expect([claimNears(g), g.overworld!.claiming]).toEqual([-1, undefined]);
+    minutes(g, CLAIM_WHEN.saddle);
+    run(g, 2 * SIM.hz);
+    expect(claimNears(g)).toBeGreaterThan(0);
+  });
+
+  it('where the silence ends between houses it goes by unseen, once: the crickets go on, and a minute later it sets out again, and takes what there is', { timeout: 90_000 }, () => {
+    const g = outside();
+    const home = { ...me(g).pos };
+    minutes(g, CLAIM_WHEN.first + 1);
+    const broken = record(g, 'ClaimBroken');
+    until(g, 'hush');
+    intoTheStreet(g);
+    const silent = until(g, undefined);
+    expect(silent).toBeGreaterThan(CLAIM_WHEN.hush[0] + CLAIM_WHEN.seeks - 1.5);
+    expect([broken, g.overworld!.told.has(SEEN)]).toEqual([[{ passed: true }], false]);
+    goTo(g, home.x, home.z, 0);
+    run(g, (CLAIM_WHEN.calm + 6) * SIM.hz);
+    expect(claimNears(g)).toBe(-1); // (not yet: he has just told himself that it was nothing)
+    g.frame += (CLAIM_WHEN.again - CLAIM_WHEN.calm - 6) * SIM.hz;
+    until(g, 'hush');
+    intoTheStreet(g);
+    until(g, 'scene');
+    expect([broken.length, g.overworld!.claiming!.place!.wide]).toEqual([1, false]);
   });
 
   it('the night runs on in sight, evenly, to the hour at which the point has come up, and then it stands', () => {
