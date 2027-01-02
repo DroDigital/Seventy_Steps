@@ -71,7 +71,7 @@ describe('perched critters sit on what is drawn', () => {
 
   it('every sampled perch stands on its drawn prop', () => {
     const gaps: string[] = [];
-    let seen = 0;
+    let [seen, bare] = [0, 0];
     for (const r of REGIONS) {
       const rect = regionRect(r);
       let k = 0;
@@ -81,6 +81,10 @@ describe('perched critters sit on what is drawn', () => {
             if (!n.on || k >= 30) continue;
             k++;
             const m = perchOf(n, r.id);
+            if (!m) { // nothing of it that will bear one: no bird, and none in the air (a pointed stone; 2027-01-01)
+              bare++;
+              continue;
+            }
             const { seat, over } = drawnAt(m, r.id, m.y + 0.005);
             const where = `${r.id} ${n.critter} on ${n.on.kind} at (${m.x.toFixed(1)}, ${m.y.toFixed(2)}, ${m.z.toFixed(1)})`;
             if (!(m.y - seat <= 0.02)) gaps.push(`${where}: ${(m.y - seat).toFixed(2)} m over the top facing up under it`);
@@ -92,6 +96,7 @@ describe('perched critters sit on what is drawn', () => {
       seen += k;
     }
     expect(seen).toBeGreaterThan(100);
+    expect(bare / seen).toBeLessThan(0.02);
     expect(gaps).toEqual([]);
   }, 120_000);
 });
