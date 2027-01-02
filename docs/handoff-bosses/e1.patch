@@ -116,10 +116,10 @@ index 22d86e8e0..233f6dc45 100644
      "Roots burst about you, one under your feet. Roll off the marks as they burst.": "Des racines éclatent autour de vous, l'une sous vos pieds. Roulez hors des marques quand elles éclatent.",
      "Her musk rises in three banks. Walk out of them.": "Son musc monte en trois bancs. Sortez-en.",
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
-index af32905c8..0c456b459 100644
+index af32905c8..0968b8fac 100644
 --- a/src/data/solidTuning.ts
 +++ b/src/data/solidTuning.ts
-@@ -15,6 +15,8 @@ export const SOLID = {
+@@ -15,8 +15,11 @@ export const SOLID = {
    ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
    faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
    herds: 0.07, // ...and metres a frame at which what touches him comes round at him otherwise: a giant's arms swept faster than he could be moved
@@ -127,8 +127,11 @@ index af32905c8..0c456b459 100644
 +  herdsOn: 0.005, // ...but by this much more each frame: it goes on coming round at him, far slower than he walks
    aside: 0.7, // before a body that walks on at him, how much of the push goes to the side he stands nearer: he comes round it, and is not ground along in front
    skin: 0.004, // metres he may be within a part and count as clear of it
++  gains: 0.02, // the share of a step of his that has to be left of it, the way he goes, for him to take it: else he leans on what is there, and stands
  
-@@ -39,12 +41,18 @@ export const SOLID = {
+   // A blow is a hit, not a push.
+   lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged
+@@ -39,12 +42,18 @@ export const SOLID = {
    jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
    seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
    waits: 36, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
@@ -468,7 +471,7 @@ index 004d7ea87..c962d859b 100644
  }
  
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
-index 12278307f..5f106651b 100644
+index 12278307f..b6c27d348 100644
 --- a/src/systems/solid.ts
 +++ b/src/systems/solid.ts
 @@ -20,10 +20,11 @@ import { SIM, PLAYER } from '../data/tuning';
@@ -585,7 +588,7 @@ index 12278307f..5f106651b 100644
      } else if (begun < count && stage === 'holds') {
        ram = Math.max(ram, flies ? SOLID.ram : body.height > SOLID.towers ? SOLID.strides : 0);
        if (!flies && !ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
-@@ -455,7 +483,7 @@ function hold(g: Game, who: Entity): void {
+@@ -455,14 +483,18 @@ function hold(g: Game, who: Entity): void {
      h.opens.clear();
    }
    if (!count) {
@@ -594,7 +597,19 @@ index 12278307f..5f106651b 100644
      return;
    }
  
-@@ -536,10 +564,14 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
+   // his own step: no deeper into any part than the part has come into him
+   for (let k = 0; k < count; k++) allow[k] = Math.max(0, depthOf(near, k * 7, from.x, y, from.z, radius, height, midX[k], midZ[k]));
+   [atX, atZ] = [tr.pos.x, tr.pos.z];
+-  if (from !== tr.pos && clear(y, radius, height) > SOLID.skin) [atX, atZ] = [from.x, from.z];
++  if (from !== tr.pos) {
++    const [wantX, wantZ] = [tr.pos.x - from.x, tr.pos.z - from.z];
++    const gains = clear(y, radius, height) > SOLID.skin ? 0 : (atX - from.x) * wantX + (atZ - from.z) * wantZ;
++    if (gains <= SOLID.gains * (wantX * wantX + wantZ * wantZ)) [atX, atZ] = [from.x, from.z]; // (he leans on it, and stands: in the nook of two of its parts each step went along one and back along the other, and he shuddered, 2027-01-02)
++  }
+   tr.pos.x = atX;
+   tr.pos.z = atZ;
+ 
+@@ -536,10 +568,14 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
    const turn = wrapAngle(t.yaw - t.prevYaw);
    const [ax, az] = [at.x - t.pos.x, at.z - t.pos.z];
    const into = turn * (az * nx - ax * nz); // metres a frame that what touches him goes toward him as it turns
@@ -613,7 +628,7 @@ index 12278307f..5f106651b 100644
  }
  
  /**
-@@ -579,6 +611,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
+@@ -579,6 +615,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
      if (--h.sought <= 0) {
        h.sought = SOLID.seek.every;
        gatherAll(g, h, who, tr, from, radius, height, ringAt(SOLID.seek.steps), 'looks');
@@ -621,7 +636,7 @@ index 12278307f..5f106651b 100644
        seek(g, h, tr.pos, radius, height);
      }
      if (!h.free) {
-@@ -650,38 +683,99 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
+@@ -650,38 +687,99 @@ function giveRoom(g: Game, tr: Transform, y: number, radius: number, height: num
    resolveCapsule(g.world, p, b.radius, b.height);
  }
  
@@ -737,7 +752,7 @@ index 12278307f..5f106651b 100644
  }
  
  const letBy = (g: Game, h: Hold, k: number): void => {
-@@ -759,7 +853,9 @@ export function standOff(g: Game, id: Entity, at: { x: number; y: number; z: num
+@@ -759,7 +857,9 @@ export function standOff(g: Game, id: Entity, at: { x: number; y: number; z: num
  /**
   * How far off one who fights it counts as to a body that chooses its blow, or comes on: from its middle, as its blows are measured, but where its parts keep
   * him further out before it than its circle would (a head held low, a skirt of arms), as much nearer as they do. So a blow made for one who stands against
@@ -748,7 +763,7 @@ index 12278307f..5f106651b 100644
   */
  export function fightDistance(g: Game, id: Entity, who: Entity): number {
    const c = g.ecs.c;
-@@ -768,6 +864,7 @@ export function fightDistance(g: Game, id: Entity, who: Entity): number {
+@@ -768,6 +868,7 @@ export function fightDistance(g: Game, id: Entity, who: Entity): number {
    const d = Math.hypot(dx, dz);
    const wide = (b?.radius ?? 0) + PLAYER.radius;
    if (!b?.solid || d <= wide || !keptBySolid(g, who, id) || Math.abs(wrapAngle(yawOf(dx, dz) - t.yaw)) > SOLID.front) return d;
