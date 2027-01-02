@@ -361,9 +361,19 @@ STAND = 900
 ABOUT = [(0, (4, 0, 0)), (150, (-20, 4, -3)), (330, (-12, 9, 2)), (480, (14, 3, 0)), (640, (30, 6, 4)), (790, (10, 8, 0))]
 
 
+STANDS = (('pawL', 0.110), ('pawR', -0.085), ('footL', -0.120), ('footR', 0.075))  # no two of its feet side by side: as it came to stand
+
+
+def stood(s, left=0.0, right=0.0):
+    """...each fore foot so far (0..1) from there as its knee is bent."""
+    for foot, z in STANDS:
+        s.add(foot, (0.0, 0.0, z * (1.0 - (left if foot == 'pawL' else right if foot == 'pawR' else 0.0))))
+    return s
+
+
 def stand(f):
     """Where it is, in no hurry to be elsewhere: the wind in its ears, its jaw going on something it ate an hour ago."""
-    s = Stance()
+    s = stood(Stance())
     breath(s, f, STAND, 7, 2.0)
     turn_to(s, looks(f, STAND, ABOUT, 60), looks(f + 12, STAND, ABOUT, 80))
     a = TAU * f / 60.0
@@ -386,7 +396,7 @@ SHY = [(0, (0, -4, 0)), (70, (-34, -2, 3)), (230, (-52, 2, 6)), (370, (-8, -8, 0
 
 def peer(f):
     """It looks about before it will drink, a long time: to one side as far as its neck goes, and to the other, and back, an ear lifted to each; once it lifts a fore foot to go, and thinks better of it."""
-    s = Stance()
+    s = stood(Stance())
     breath(s, f, PEER, 9, 1.6)
     turn_to(s, looks(f, PEER, SHY, 52), looks(f + 14, PEER, SHY, 74), 0.62)
     high = 1.0 + 0.30 * wander(f / PEER, 0.2)
@@ -411,7 +421,7 @@ CAUGHT = [(0, (0, -3, 0)), (210, (5, -1, 3)), (400, (-4, -5, -2))]
 
 def alert(f):
     """It is seen. Its whole neck goes up, both ears stand off its cheeks, and it is a boulder with a face, that breathes very small."""
-    s = Stance()
+    s = stood(Stance())
     breath(s, f, ALERT, 11, 0.9)
     turn_to(s, looks(f, ALERT, CAUGHT, 26), looks(f + 8, ALERT, CAUGHT, 40))
     s.add('neck', (-17.0, 0, 0)).add('neck2', (-10.0, 0, 0)).add('chest', (-2.0, 0, 0)).add('hips', (-2.0, 0, 0)).add('at', (0.0, 0.010, -0.050))
@@ -430,6 +440,7 @@ SIPS = {'neck': (34.0, 0, 0), 'neck2': (15.0, 0, 0), 'look': (0.0, -4.0, 0.0)}  
 
 def knees(s, left, right, down):
     """Each fore leg folded so far (0..1), and the fore part of it let down so far."""
+    stood(s, left, right)
     for side, k in (('L', left), ('R', right)):
         m = 1.0 if side == 'L' else -1.0
         s.add('paw' + side, (-0.030 * m * k, 0.130 * np.sin(np.pi * k) + 0.078 * k, KNEE[0] * k)).add('heelpaw' + side, (KNEE[1] * k, 0, 0)).add('rollpaw' + side, (KNEE[1] * k, 0, 0))

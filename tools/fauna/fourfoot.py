@@ -33,6 +33,7 @@ class Frame:
     poles: dict = field(default_factory=lambda: {'foot': (0.25, 0.1, 1.0), 'paw': (0.15, 0.1, -1.0)})  # which way a knee goes, and an elbow: out, up, ahead
     more: list = field(default_factory=list)  # bones of its own [(name, what it hangs on, where)]: each turned as its name says in a stance, and carried (metres, in its parent's axes) as its name + '@' does
     either: bool = False  # whether a heel may be let down as well as up for a foot to reach where it is put (a long fore leg put out before it)
+    lets: float = 8.0  # ...and how many degrees: a foot that is thrown far ahead comes down before its heel
     sk: object = None
 
     def __post_init__(self):
@@ -131,12 +132,17 @@ class Frame:
             facing = facing + borne * (own * np.sign(float(facing @ own) or 1.0) - facing)
             facing = facing / np.linalg.norm(facing)
         reach = 0.985 * (la + lb)
-        ways = [k for n in range(0, 100, 4) for k in ((n, -n) if self.either and heel - n > -8.0 else (n,))]
+        ways = [k for n in range(0, 100, 4) for k in ((n, -n) if self.either and heel - n > -self.lets else (n,))]
+        nearest, best = 1e9, ways[0]
         for more in ways:  # the heel comes up as far as the leg must to reach
-            held = qmul(facing, euler(heel + more, 0.0, 0.0))
-            ankle = to - qrot(held, cannon)
-            if np.linalg.norm(ankle - root) <= reach:
+            far = np.linalg.norm(to - qrot(qmul(facing, euler(heel + more, 0.0, 0.0)), cannon) - root)
+            if far < nearest:
+                nearest, best = far, more
+            if far <= reach:
+                best = more
                 break
+        held = qmul(facing, euler(heel + best, 0.0, 0.0))  # (where no way reaches, the one that comes nearest)
+        ankle = to - qrot(held, cannon)
         out_, up, ahead = self.poles[foot]
         pole = qrot(by, np.array([m * out_, up, ahead]))
         mid, tip = two_bone(root, la, lb, ankle, pole)
