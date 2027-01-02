@@ -6,11 +6,11 @@ import { looseOf, TOP_TEXELS } from '../src/render/coatTopRig';
 import { loadFigureModels } from '../src/render/figureModels';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { parseModel } from '../src/render/models/modelFormat';
-import { createPlayerCloth } from '../src/render/playerCloth';
 import type { PlayerInput } from '../src/render/playerPose';
 import { pose } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
+import { clothes } from './clothes';
 import { STILL } from './figureSkinPoses';
 
 beforeAll(async () => {
@@ -24,7 +24,7 @@ beforeAll(async () => {
 
 /** One who goes about, his clothes with him. */
 function actor(hz = 60) {
-  const f = buildFigure('player'), step = createPlayerCloth(f)!;
+  const f = buildFigure('player'), step = clothes(f);
   let [time, stride] = [0, 0];
   const go = (frames: number, how: (i: number) => Partial<PlayerInput>, seen?: () => void) => {
     for (let i = 0; i < frames; i++) {
