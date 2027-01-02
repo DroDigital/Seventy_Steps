@@ -43,7 +43,7 @@ const tremolo = (beats: number, from: number, to: number): MotionStroke[] => [
 const leans = (turn: MotionStroke['turn'], more: Partial<MotionStroke> = {}): MotionStroke => ({ bones: FRAME, turn, side: 'own', ...more });
 
 /** There is no one in him to stiffen against a blow: he is thrown by it at once, and hangs there, and his arms take him back to his playing. */
-const thrown = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.055, 0.32);
+const thrown = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.045, 0.32);
 
 export const MOTION: Motion = {
   rig: {
@@ -126,7 +126,7 @@ export const MOTION: Motion = {
   },
   hurt: { // it is the window that takes it: it rocks on its sill the way the blow went and rights itself; whatever was struck of it billows or bangs, and the rest rattles; he is jolted in his chair, his head goes over, and he does not stop playing
     clip: 0.3, guard: 0, give: 0.5, pain: 0, looks: 0, knock: { far: 0.006, hz: 1.6, damp: 0.3, tilt: 13 },
-    light: [{ at: /^curtain[LR]$/, share: 0.1 }, { at: /^(casement[LR]|shutter)$/, share: 0.4 }, { at: /^(head|coat|arm[LR]|chair|legs|viol)$/, share: 0.3 }], // (cloth on a rod, leaves on hinges: they go, and the wood hardly feels it; and he is in it on a chair)
+    light: [{ at: /^curtain[LR]$/, share: 0.1 }, { at: /^(casement[LR]|shutter)$/, share: 0.4 }, { at: /^(head|coat|arm[LR]|chair|legs|viol)$/, share: 0.7 }], // (cloth on a rod, leaves on hinges: they go, and the wood hardly feels it; and he is in it on a chair)
     dent: { bones: CURTAINS, push: 0.52, girth: 0.5, reach: 0.14, speed: 2.2, hz: 2.6, damp: 0.24, out: 0.25 },
     own: [
       { at: /^frame$/, over: 1.2, does: [ // the wood itself: it jars from top to bottom, and everything on a hinge claps

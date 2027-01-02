@@ -20,7 +20,7 @@ const toes = (deg: number, when: When = {}): readonly MotionStroke[] => [
 ];
 
 /** A bag of jelly is where a blow sends it in six pictures, and wobbles there. */
-const jolted = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.06, 0.3);
+const jolted = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.03, 0.3);
 
 /** Its mass pressed flat and wide, or (less than nought) drawn up tall and thin. */
 const squashed = (by: number, when: When = {}): MotionStroke => ({ ...when, bones: /^(core|mid)$/, turn: [0, 0, 0], size: [by, -by, by] });
