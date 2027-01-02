@@ -12,7 +12,7 @@ import { RHYME } from '../data/claimSong';
 import { CLAIM, CLAIM_PAGE, drownedKey, sungAtKey, sungKey } from '../data/outsideKeys';
 import { REGIONS } from '../data/regions';
 import type { Game } from './components';
-import { COURT_SIGN, ended } from './endings';
+import { COURT_SIGN, courtOpen, ended } from './endings';
 import { remeasure } from './outsideness';
 
 type Told = Pick<Game, 'overworld'>;
@@ -66,8 +66,11 @@ function noteOf(g: Told, n: number, noise: string | null): string {
   return place && n < COUPLETS ? `${place}. ${words}` : words;
 }
 
+/** Whether he has stood at the Court. A later journey has its Elder Sign lit from the beginning (cycles.ts), and there it is asked whether he rests by it, or has been through with it. */
+const atTheCourt = (g: Game): boolean => courtOpen(g) || g.overworld!.sign === COURT_SIGN || (g.player.cycle === 0 && g.overworld!.discovered.has(COURT_SIGN));
+
 /** Whether he goes about with it: from the entry in the notebook on, and until he stands at the Court. */
-export const wonders = (g: Game): boolean => !!g.overworld?.told.has(CLAIM_PAGE) && !heardCouplet(g, COUPLETS) && !g.overworld.discovered.has(COURT_SIGN) && !ended(g);
+export const wonders = (g: Game): boolean => !!g.overworld?.told.has(CLAIM_PAGE) && !heardCouplet(g, COUPLETS) && !atTheCourt(g) && !ended(g);
 
 /** ...as the journal says it: its name, and what he would like to know. */
 export const wonderOf = (): { title: string; asks: string } => ({ title: story(CLAIM_LEAD.title), asks: story(CLAIM_LEAD.asks) });

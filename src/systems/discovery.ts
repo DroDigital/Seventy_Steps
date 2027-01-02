@@ -17,6 +17,7 @@ import { DISCOVERIES } from '../data/discoveriesAll';
 import { SIM } from '../data/tuning';
 import { stepPlace } from '../world/discoveryPlan';
 import type { ArenaPlace } from '../world/placements';
+import { speechless } from './claimStill';
 import { hourOf, phaseOf } from './clock';
 import type { Game } from './components';
 import { isFound } from './found';
@@ -92,7 +93,7 @@ function see(g: Game, a: ArenaPlace, me: XZ): void {
   const boss = a.bosses[0]!;
   const ow = g.overworld!;
   const key = `seen:${boss}`;
-  if (ow.claiming || ow.told.has(key) || a.house!.gap(me) > FOUND.see) return; // (nor while the thing in the night sky comes: claim.ts)
+  if (ow.told.has(key) || a.house!.gap(me) > FOUND.see || speechless(g)) return;
   ow.told.add(key);
   const h = ARENA_HOUSES[boss]!;
   g.events.emit('HouseSeen', { boss, name: h.name, line: h.line });

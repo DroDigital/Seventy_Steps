@@ -17,6 +17,7 @@ import { SIM } from '../data/tuning';
 import { along, pointAt, type WayPlan } from '../world/arenaWay';
 import { regionPlan } from '../world/regionPlan';
 import { blast } from './blasts';
+import { speechless } from './claimStill';
 import type { Game } from './components';
 import { changeInsight } from './insight';
 import { loseSanity } from './sanity';
@@ -293,7 +294,7 @@ function patches(g: Game, run: WayRun, me: V3, calm: boolean): void {
 function rite(g: Game, run: WayRun, me: V3): void {
   const r = run.plan.way.rite;
   const ow = g.overworld!;
-  if (!r || ow.claiming || run.lights.length === 0 || done(g, run)) return; // (nothing speaks while the thing in the night sky comes: claim.ts)
+  if (!r || run.lights.length === 0 || done(g, run) || speechless(g)) return;
   const nearest = Math.min(...run.lights.map((l) => Math.hypot(me.x - l.x, me.z - l.z)));
   if (nearest < WAYS.clue && !ow.told.has(`rite:clue:${run.plan.boss}`)) {
     ow.told.add(`rite:clue:${run.plan.boss}`);
@@ -360,7 +361,7 @@ const lookOfGlow = (glow: 'magenta' | 'purple' | 'green'): Look => (glow === 'ma
 function tell(g: Game, run: WayRun, me: V3): void {
   const ow = g.overworld!;
   const a = along(run.plan, me.x, me.z);
-  if (ow.claiming || a.dist > WAYS.heard) return;
+  if (a.dist > WAYS.heard || speechless(g)) return;
   const key = (i: number): string => `way:${run.plan.boss}:${i}`;
   run.plan.way.omens.forEach((o, i) => {
     const at = Math.min(o.at, run.plan.length - 8); // (a way shorter than its words reach is told at its end)

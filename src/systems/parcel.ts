@@ -5,7 +5,7 @@
 
 import type { V3 } from '../core/geom';
 import { PLINTH } from '../world/shrine';
-import { yawOfDir, type Dir } from '../world/worldMap';
+import { yawOfDir } from '../world/worldMap';
 import type { Game } from './components';
 import { hostId } from './seats';
 

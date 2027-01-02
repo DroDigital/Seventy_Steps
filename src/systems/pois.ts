@@ -13,6 +13,7 @@ import { flaskName, hoardName, poiKey, vesselName } from '../data/pois';
 import { POI, SIM } from '../data/tuning';
 import { poiSitesOf, type PoiSite } from '../world/poiSites';
 import { realmAt } from '../world/worldMap';
+import { speechless } from './claimStill';
 import type { Game } from './components';
 import { demoAllows } from './demo';
 import { isExplored } from './exploration';
@@ -97,7 +98,7 @@ function setDown(g: Game, s: PoiSite): void {
 
 export function poiSystem(g: Game): void {
   const ow = g.overworld;
-  if (!ow || ow.claiming || g.frame % POI.every) return; // (what he stands in when the thing in the night sky comes he finds once it has gone: claim.ts)
+  if (!ow || g.frame % POI.every || speechless(g)) return; // (what he stands in when the thing in the night sky comes he finds once it has gone)
   const p = g.ecs.c.transform.get(g.player.id)?.pos;
   const region = p ? realmAt(p.x, p.z)?.id : undefined;
   if (!p || !region || (g.ecs.c.health.get(g.player.id)?.hp ?? 0) <= 0) {

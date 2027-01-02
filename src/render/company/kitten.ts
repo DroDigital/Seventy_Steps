@@ -104,7 +104,9 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
   const ahead = (): number => (me.pace > 0.6 ? me.way : Math.atan2(me.x - sight.eye.x, me.z - sight.eye.z));
   const his = (): V3 => ({ x: me.x, y: me.y + EYES_UP, z: me.z });
   const gap = (w: Walker): number => Math.hypot(w.x - me.x, w.z - me.z);
-  const turnTo = (w: Walker, p: { x: number; z: number }): number => Math.atan2(p.x - w.x, p.z - w.z);
+  const turnTo = (w: { x: number; z: number }, p: { x: number; z: number }): number => Math.atan2(p.x - w.x, p.z - w.z);
+  /** Towards him, and a little towards the lens, so that its face is seen. */
+  const facing = (w: { x: number; z: number }): number => turnTo(w, me) + 0.45 * wrapAngle(turnTo(w, sight.eye) - turnTo(w, me));
 
   /** Comes out from somewhere he is not looking, on its way to `to`. */
   const comeOut = (m: Mate, to: V3 | null, n: number): boolean => {
@@ -227,9 +229,9 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     if (far > 3.2 || far < 0.8 || (w.settled && Math.abs(side) < 0.6)) {
       const a = far > 0.3 ? Math.atan2(w.x - me.x, w.z - me.z) : way;
       const o = wrapAngle(a - way);
-      const to = way + (o < 0 ? -1 : 1) * Math.max(1.25, Math.min(1.95, Math.abs(o))); // (beside him, where the lantern lights the ground it is black against: not behind the lens, nor with himself before it)
+      const to = way + (o < 0 ? -1 : 1) * Math.max(0.95, Math.min(1.5, Math.abs(o))); // (beside him, where the lantern lights the ground it is black against: not behind the lens, nor with himself before it)
       m.next = 4 + 2 * w.body.seed;
-      const places = [0, 0.3, -0.3, 0.55].flatMap((more) => [1.35, 1.15, 1.7, 2.2].map((d) => ({ x: me.x + Math.sin(to + more * Math.sign(o || 1)) * d, z: me.z + Math.cos(to + more * Math.sign(o || 1)) * d }))).filter((p) => footAt(g, p.x, p.z) !== null);
+      const places = [0, 0.3, -0.3, 0.55].flatMap((more) => [1.2, 1.05, 1.5, 2].map((d) => ({ x: me.x + Math.sin(to + more * Math.sign(o || 1)) * d, z: me.z + Math.cos(to + more * Math.sign(o || 1)) * d }))).filter((p) => footAt(g, p.x, p.z) !== null);
       const at = places.find((p) => bareAt(p.x, p.z)) ?? places[0]; // (where no grass stands over its head, if there is such a place)
       if (at) w.go(at.x, at.z, far > 6 ? run * 0.6 : pace * 1.25, 0.2);
       return;
@@ -240,7 +242,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     else if (w.settled && notion > 0.72) {
       const a = Math.atan2(w.x - me.x, w.z - me.z) + (notion > 0.86 ? 1 : -1);
       w.go(me.x + Math.sin(a) * 1.8, me.z + Math.cos(a) * 1.8, pace, 0.2);
-    } else w.stay('sit', turnTo(w, me));
+    } else w.stay('sit', facing(w));
   };
 
   /** The errand it came on; true while it is at it. */
@@ -396,10 +398,10 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     brought = null;
     if (v.sign) { // it sat on the other side of the Elder Sign, as he got up
       const a = ahead(); // (beside him, where the lantern lights the ground it is black against; its side first)
-      const places = [1.5, -1.5, 1.8, 1.2, -1.8, -1.2, 0.8, -0.8].flatMap((o) => [1.45, 1.2, 1.9].map((d) => ({ x: me.x + Math.sin(a + o) * d, y: 0, z: me.z + Math.cos(a + o) * d }))).filter((p) => footAt(g, p.x, p.z, 0.25) !== null);
+      const places = [1.05, -1.05, 1.3, -1.3, 0.85, -0.85, 1.6, -1.6].flatMap((o) => [1.25, 1.1, 1.6].map((d) => ({ x: me.x + Math.sin(a + o) * d, y: 0, z: me.z + Math.cos(a + o) * d }))).filter((p) => footAt(g, p.x, p.z, 0.25) !== null);
       const at = places.find((p) => bareAt(p.x, p.z)) ?? places[0];
       if (!at) return void (known = -1);
-      w.put({ ...at, y: g.world.ground(at.x, at.z) }, Math.atan2(me.x - at.x, me.z - at.z));
+      w.put({ ...at, y: g.world.ground(at.x, at.z) }, facing(at));
       w.eyes = his();
       [m.mind, m.next] = ['wait', 3.2];
     } else if (v.kind === 'leap') {

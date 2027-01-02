@@ -85,6 +85,10 @@ describe('the page after that night', () => {
     expect(currentLead(g)?.text).toBe(before);
     g.overworld!.discovered.add(COURT_SIGN);
     expect(wonders(g)).toBe(false);
+    g.player.cycle = 1; // (a later journey finds that Elder Sign lit, and has not been there yet)
+    expect(wonders(g)).toBe(true);
+    g.overworld!.slain.add('boss:azathoth');
+    expect(wonders(g)).toBe(false);
   });
 });
 

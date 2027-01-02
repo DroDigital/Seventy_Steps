@@ -17,6 +17,7 @@ import { CLOCK, SIM, WEATHER } from '../data/tuning';
 import { claimOpens, claimPlace, standsApart, type ClaimPlace } from '../world/claimPlace';
 import { inDungeon } from '../world/terrain';
 import { WAKING_REALMS } from './claimLands';
+import { goesStill } from './claimStill';
 import { NIGHT, phaseOf } from './clock';
 import type { Game } from './components';
 import { changeInsight } from './insight';
@@ -197,6 +198,7 @@ function claimSeen(g: Game, away: boolean): void {
   const { pos } = g.ecs.c.transform.get(hostId(g))!;
   Object.assign(g.ecs.c.mover.get(hostId(g)) ?? {}, { vx: 0, vz: 0, face: null });
   beginPeace(g);
+  goesStill(g);
   if (ow.told.has(SEEN)) return;
   ow.told.add(ringKey(pos.x, pos.z)); // (all of it before it is said, for it is kept at once: ui/autosave.ts)
   changeInsight(g, CLAIM_LEAVES.insight, 'night', away ? 'away' : 'stayed');

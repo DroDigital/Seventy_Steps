@@ -6,13 +6,14 @@
  */
 
 import { placeAt, placesOf } from '../world/namedPlaces';
+import { speechless } from './claimStill';
 import type { Game } from './components';
 
 const EVERY = 15; // frames between looks
 
 export function placeSystem(g: Game): void {
   const ow = g.overworld;
-  if (!ow || ow.claiming || g.frame % EVERY || (g.ecs.c.health.get(g.player.id)?.hp ?? 0) <= 0) return; // (nor while the thing in the night sky comes: claim.ts)
+  if (!ow || g.frame % EVERY || (g.ecs.c.health.get(g.player.id)?.hp ?? 0) <= 0 || speechless(g)) return;
   const p = g.ecs.c.transform.get(g.player.id)?.pos;
   const here = p ? placeAt(p.x, p.z) : null;
   if (!here || ow.places.has(here.id)) return;

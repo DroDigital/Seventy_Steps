@@ -158,8 +158,9 @@ describe('when the thing in the night sky comes', () => {
     g.overworld!.claiming!.stops = 0; // (he stands still at once)
     until(g, 'scene');
     until(g, undefined, 80);
+    run(g, 8 * SIM.hz); // (and for a while there is nothing but the crickets)
     expect(said).toEqual([]);
-    run(g, SIM.hz);
+    run(g, 2 * SIM.hz);
     expect(said).toContain('PoiFound');
   });
 
