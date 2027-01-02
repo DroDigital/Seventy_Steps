@@ -336,12 +336,12 @@ def ease(name, raw, again=False):
     if not may(raw, again):
         return raw, 'as it was'
     e, stay = Easing(raw), np.zeros((0, 4))
-    about, now = ABOUT * e.meta['height'], e.done()
+    about, before, now = ABOUT * e.meta['height'], rehit.Gate(name, raw), e.done()
     for turn in range(TRIES + 1):
-        gate = rehit.Gate(name, now)
+        gate = rehit.Gate(name, now, before)
         if not gate.bad:
             kept = f'; kept as it was about {len(stay)} places, where parts met' if len(stay) else ''
-            return s7m.pack({**gate.meta, 'selfHit': gate.record}, gate.blob), e.said() + kept
+            return s7m.pack({**gate.meta, 'selfHit': gate.record(e.meta['selfHit'])}, gate.blob), e.said() + kept
         if turn < TRIES:
             stay = farther(stay, gate.places(), about)
             now = e.done(stay)

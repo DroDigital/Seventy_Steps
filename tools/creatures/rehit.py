@@ -1,10 +1,10 @@
 """
-Whether a finished body passes through itself, measured again on the skin it has now (2027-01-02): build.py measures the body it builds, and what changes the
-skin's weights afterwards (wear_ease.py) changes how it lies when it moves. Every clip is read back from the model and every frame of it gone through by the same
-gate (selfhit.py, its numbers and its exceptions as they are), and the record in the model's meta is written anew. A fault is said as build.py says it, and the
-file is then left as it was. wear_ease.py asks the same of each skin it has eased (`Gate`), and where the faults lie.
+Whether a finished body passes through itself on the skin it has now (2027-01-02). build.py measures the body it builds; what changes the skin's weights
+afterwards (wear_ease.py) changes how it lies when it moves. Here every clip is read back from the finished model and every frame of it gone through by the same
+gate (selfhit.py, its numbers and its exceptions as they are), and what the skin did before the change is left out: weigh.py has drawn some clips out since they
+were measured, and a graze that was brief then is a few frames longer now. wear_ease.py asks it of each skin it has eased, and where the faults lie.
 
-    python3 -I tools/creatures/rehit.py <id> [more ids] [--dry] [--in dir]        finished models, where the game has them or in another directory
+    python3 -I tools/creatures/rehit.py <id> [more ids] [--in dir] [--than dir]     what finished models do; with `--than`, what those in the other directory do not
 """
 
 from __future__ import annotations
@@ -22,16 +22,17 @@ sys.path[:0] = [HERE, os.path.join(HERE, 'creatures')]
 import capfit  # noqa: E402
 import hitsay  # noqa: E402
 import reclip  # noqa: E402
-import s7m  # noqa: E402
 import selfhit  # noqa: E402
 
+MORE = 1.25  # so many times as deep as it was before, and a fault that was there is one of the change's
 LOOKS = 5  # frames of a clip gone through for where two parts pass into each other, about the one they do so deepest on
 
 
 class Gate:
-    """A model's clips held to the self-hit gate on its own skin. `hit`: what each found; `record`: what the meta keeps of it; `bad`: the clips that fail."""
+    """A model's clips held to the self-hit gate on its own skin. `hit`: what each found; `bad`: the pairs of parts that fail it, by clip, but for those that
+    failed it in `than` (another Gate, of the skin as it was) too, no less deep."""
 
-    def __init__(self, name, raw=None):
+    def __init__(self, name, raw=None, than=None):
         self.mod, self.sk, self.meta, self.blob, lod = reclip.load(name) if raw is None else _load(name, raw)
         mod = self.mod
         self.lod = selfhit.firm(mod, lod)
@@ -46,13 +47,27 @@ class Gate:
         os.makedirs(work, exist_ok=True)
         hit = selfhit.measure_kept(work, self.sk, self.lod, list(mod.PARTS), self.clips, cloth=self.cloth, soft=self.soft, own=selfhit.own_measure(mod))
         self.hit = {n: {k: r for k, r in pairs.items() if not set(k) & loose} for n, pairs in hit.items()}
-        self.record = hitsay.record(self.hit, bytes(self.blob), self.cloth, self.soft)
-        self.record.update({k: self.meta['selfHit'][k] for k in ('loose', 'own') if k in self.meta['selfHit']})
-        self.bad = [n for n, pairs in self.hit.items() if hitsay.fails(n, pairs, self.cloth, self.soft)]
+        self.bad = {}
+        for n, pairs in self.hit.items():
+            for pair, r in hitsay.past(pairs, self.cloth, self.soft):
+                before = than.hit[n].get(pair, (0.0, 0, 0))[0] if than else 0.0
+                least = selfhit.limit(pair, self.cloth, self.soft)
+                if not hitsay.said(n) and (before <= least or r[0] > max(before, min(MORE * before, hitsay.BRIEF_DEPTH * least))):
+                    self.bad.setdefault(n, {})[pair] = r
+
+    def record(self, was):
+        """What the meta keeps of it: what the build found (`was`), with the deepest touches that there are now."""
+        now = hitsay.record(self.hit, bytes(self.blob), self.cloth, self.soft)
+        out = {**was, 'digest': now['digest'], 'worst': max(was['worst'], now['worst'])}
+        for k in ('cloth', 'soft'):
+            if k in was and k in now:
+                out[k] = {**was[k], 'worst': max(was[k]['worst'], now[k]['worst'])}
+        return out
 
     def said(self):
-        """What is to be said of the clips that fail, as build.py says it."""
-        return [line for n in self.bad for line in hitsay.say(n, self.hit[n], self.cloth, self.soft)]
+        """A line for each pair that fails."""
+        return [f'{n}: the {a} and the {b}, {100 * r[0]:.1f} cm deep on frame {r[1]}, {r[2]} frames past {100 * selfhit.limit((a, b), self.cloth, self.soft):.1f} cm'
+                for n, pairs in self.bad.items() for (a, b), r in pairs.items()]
 
     def places(self):
         """Where on the rest pose the parts that fail the gate pass into each other: the points of the one, and of the other's skin about them."""
@@ -62,9 +77,9 @@ class Gate:
             clips = {c[0]: c for c in brought}
         body = selfhit.Body(sk, lod, list(self.mod.PARTS))
         out = []
-        for n in self.bad:
+        for n, pairs in self.bad.items():
             _, rot, pos, *more = clips[n]
-            for pair, (_, worst, past) in hitsay.past(self.hit[n], self.cloth, self.soft):
+            for pair, (_, worst, past) in pairs.items():
                 least = selfhit.limit(pair, self.cloth, self.soft)
                 for f in np.unique(np.clip(np.linspace(worst - past / 2, worst + past / 2, LOOKS).round().astype(int), 0, len(rot) - 1)):
                     morph, scale = (more[k][f] if len(more) > k else None for k in (0, 1))
@@ -95,27 +110,21 @@ def _load(name, raw):
 
 
 def main():
-    args = sys.argv[1:]
-    if '--in' in args:
-        i = args.index('--in')
-        capfit.MODELS = os.path.abspath(args[i + 1])
-        del args[i:i + 2]
-    dry, names = '--dry' in args, [a for a in args if a != '--dry']
+    args, places = sys.argv[1:], {}
+    for flag in ('--in', '--than'):
+        if flag in args:
+            i = args.index(flag)
+            places[flag] = args[i + 1]
+            del args[i:i + 2]
     failed = []
-    for name in names:
+    for name in args:
         began = time.time()
-        gate = Gate(name)
-        was = gate.meta['selfHit']
-        path = os.path.join(capfit.MODELS, f'{name}.s7m')
+        raw, than = (open(os.path.join(at, f'{name}.s7m'), 'rb').read() if at else None for at in (places.get('--in', capfit.MODELS), places.get('--than')))
+        gate = Gate(name, raw, Gate(name, than) if than else None)
         if gate.bad:
             failed.append(name)
             print('\n'.join('  FAIL ' + line for line in gate.said()), flush=True)
-        elif not dry:
-            with open(path + '.new', 'wb') as f:
-                f.write(s7m.pack({**gate.meta, 'selfHit': gate.record}, gate.blob))
-            os.replace(path + '.new', path)
-        print(f'{name}: {len(gate.clips)} clips, {"parts pass into each other (above): left as it was" if gate.bad else "clear"}; the deepest touch '
-              f'{100 * was["worst"]:.1f} -> {100 * gate.record["worst"]:.1f} cm; {time.time() - began:.0f} s', flush=True)
+        print(f'{name}: {len(gate.clips)} clips, {"parts pass into each other (above)" if gate.bad else "clear"}; {time.time() - began:.0f} s', flush=True)
     if failed:
         raise SystemExit(f'parts pass into each other: {", ".join(failed)}')
 
