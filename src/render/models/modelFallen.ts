@@ -8,6 +8,7 @@
 import { Vector3 } from 'three';
 import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
+import type { Rng } from '../../core/rng';
 import { DOLL } from '../../data/dollTuning';
 import { CREEPS, GORE_FX } from '../../data/gore';
 import { matterOf, PUSH } from '../../data/impact';
@@ -118,12 +119,12 @@ const smooth = (t: number): number => { const k = Math.min(1, Math.max(0, t)); r
 const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 /** A limb is off: the blade that went through it at `at` along `dir` carries that end a little way with it, it springs from the stump (`out`), and the rest of it lags and turns over. */
-function throwOff(limb: Doll, push: number, dir: V, at: V3, out: V3): void {
+function throwOff(limb: Doll, push: number, dir: V, at: V3, out: V3, rng: Rng): void {
   const { gives, fast, parts, lifts, light, turns } = DOLL.cut;
   const speed = Math.min(fast, (gives * push) / limb.mass);
   const eased = Math.min(1, light / limb.mass);
-  const apart = parts[0] + Math.random() * (parts[1] - parts[0]);
-  const v: V = [dir[0] * speed + out.x * apart, dir[1] * speed * 0.5 + out.y * apart + lifts * eased * (0.7 + 0.6 * Math.random()), dir[2] * speed + out.z * apart];
+  const apart = parts[0] + rng() * (parts[1] - parts[0]);
+  const v: V = [dir[0] * speed + out.x * apart, dir[1] * speed * 0.5 + out.y * apart + lifts * eased * (0.7 + 0.6 * rng()), dir[2] * speed + out.z * apart];
   const m = limb.middle();
   const arm: V = [at.x - m[0], at.y - m[1], at.z - m[2]];
   const long = Math.hypot(...arm) || 1;
@@ -132,7 +133,8 @@ function throwOff(limb: Doll, push: number, dir: V, at: V3, out: V3): void {
   limb.toss(v, [about[0] * rate, about[1] * rate, about[2] * rate]);
 }
 
-export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood: Blood | undefined, gore: ModelGore): ModelFallen {
+/** `rng`: the chance each of them falls by. No two falls in the game are alike; a test gives one that it can give again. */
+export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood: Blood | undefined, gore: ModelGore, rng: Rng = Math.random): ModelFallen {
   const lying = new Map<Entity, Record_>();
   const left: Record_[] = []; // those whose creature the simulation has let go
   const ways = new Map<Entity, Way>();
@@ -181,7 +183,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
         struck(blow, bone, part, x, y, z) {
           const push = blow.push ?? 12;
           const dir: V = [blow.dx, blow.dy, blow.dz];
-          for (const t of taken) throwOff(t.half.doll, push, dir, t.at, t.out);
+          for (const t of taken) throwOff(t.half.doll, push, dir, t.at, t.out, rng);
           const last = taken.pop();
           taken.length = 0;
           half.held = false;
@@ -334,7 +336,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       const doll = host.kit.createDoll(host.fallen!, {
         plan, bones: model.bones.length, rest: (b) => model.bones[b].at, now: s, scale: slain.place.scale, matter: matterOf(slain.key),
         was: way && way.dt > 0 ? way.a : undefined, dt: way?.dt ?? 0,
-        ground: (x, z) => g.world.ground(x, z), gone: (b) => !!gone?.[b], parent: (b) => model.bones[b].parent,
+        ground: (x, z) => g.world.ground(x, z), gone: (b) => !!gone?.[b], parent: (b) => model.bones[b].parent, rng,
         dying: (t) => (death ? (sampleClip(death, Math.min(death.frames, t * 60), pose), pose.rot) : null),
       });
       const { s: _, ...rest } = slain;
