@@ -254,6 +254,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   let [stepsFree, standing] = [true, true]; // it is about no blow of its own; it does nothing but stand
   const quickest = walkClip ? Math.max(0.5, (model.clips.get('run') ?? walkClip).stride * 60 / (model.clips.get('run') ?? walkClip).frames) : 1;
   let [sought, circles] = [0, 0]; // where its quarry was round it when last drawn, off its facing, and how fast he goes round it, radians a second
+  let [minding, mindingV] = [1, 0]; // how much of its hands it has for a wound, and how fast that changes
   let reels = 0; // how far a blow has just put it out: it looks at nobody
   let drawnAt = -Infinity;
   let legsAre = ''; // what its legs were about when last drawn
@@ -486,7 +487,16 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       taking.bowed = now.bowed;
       stepHurt(hurt, manner.hurting, taking, dt, root, height, share);
       const [answer, thrown] = share;
-      const minds = now.clip ? (now.strikes ? 0 : 0.4 * answer) : answer; // how far its hands go to where it is hurt
+      const mind = now.clip ? (now.strikes ? 0 : ANSWER.reeling) : 1;
+      if (fresh) [minding, mindingV] = [mind, 0];
+      else { // (a blow of its own, or a reel, takes its hand off the place, and after a reel it goes there again: as an arm does that, and not from one picture to the next; and it is where the blow has it before that strikes)
+        const w = Math.max((mind < minding && !now.strikes ? ANSWER.minds.reels : ANSWER.minds.leaves) / root, now.strikes ? ANSWER.minds.before / Math.max(0.02, taking.soon) : 0);
+        const e = Math.exp(-w * dt);
+        const off = minding - mind;
+        const k = (mindingV + w * off) * dt;
+        [minding, mindingV] = [mind + (off + k) * e, (mindingV - w * k) * e];
+      }
+      const minds = Math.max(0, minding) * (1 - strike) * answer; // how far its hands go to where it is hurt
 
       // the sum of what is asked of it
       clearPosture(posture);

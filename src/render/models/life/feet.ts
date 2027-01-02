@@ -163,6 +163,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
   const courses = createCourses(model, rig);
   const course = courses.now;
   let begun = true;
+  let skims = false; // it is about a step aside from a blow
   let thrown = -Infinity; // the seconds it is yet to be off its feet (below nought: since it was)
   let [wentLeft, wentAhead] = [0, 0]; // how the body went when they were last placed, metres a second
 
@@ -191,8 +192,8 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
     },
     snatch(i, over, high, starts, x = 0, z = 0) {
       const foot = feet[i];
-      if (starts && (x || z)) [foot.vx, foot.vz] = [(FURTHEST * x) / over, (FURTHEST * z) / over]; // (one that is in the air already as well)
-      if ((foot.down || starts) && !foot.step) foot.step = { at: 0, over, high, was: 0, on: null, starts };
+      if (starts && (x || z)) [foot.vx, foot.vz] = [(FURTHEST * x) / over, (FURTHEST * z) / over]; // (one that is in the air already as well; and one that is on its way aside from a blow comes down where and when that has it)
+      if ((foot.down || (starts && !skims)) && !foot.step) foot.step = { at: 0, over, high, was: 0, on: null, starts };
     },
     flung(over) {
       thrown = Math.max(thrown, over);
@@ -312,7 +313,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
           const kept = begun ? 0 : Math.exp(-dt / FEET.loosen);
           [foot.ex, foot.ez, foot.turn, foot.vx, foot.vz, foot.spin, foot.step, foot.from] = [ex * kept, ez * kept, turn * kept, 0, 0, 0, null, null];
         } else {
-          const cut = !!foot.step && !foot.down && (!!loop || !(foot.step.on || foot.step.starts)); // its loop takes up a foot that was at a step of its own
+          const cut = !!foot.step && !foot.down && (!!loop || !!skim || !(foot.step.on || foot.step.starts)); // its loop, or a step aside, takes up a foot that was at a step of its own
           if (cut) foot.step = null;
           const leaves = !!skim && was && !foot.down; // a step aside takes it off the ground: its course is somewhere else at once, and it goes there from where it stood
           const taken = (footing.begun && !foot.down) || cut || leaves; // its clip has changed under it, and it goes on from where it was
@@ -484,6 +485,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
       }
       thrown -= dt;
+      skims = !!footing.skim;
       if (needy >= 0 && stepping < abreast && spec) {
         const foot = feet[needy];
         const long = rig.legs[needy].length;

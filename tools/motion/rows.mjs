@@ -81,6 +81,11 @@ function woundRow(body, text, slow) {
     part: k, whole, share: share === undefined ? null : Number(share), side: from, from: FROM[from], heavy, kill: said.includes('kill'), weight: heavy ? 0.75 : 0.37,
     kind: KINDS.find((w) => said.includes(w)) ?? 'cut', across: said.includes('other') ? -1 : 1, down: said.includes('down') ? -0.8 : said.includes('up') ? 0.8 : 0,
   };
+  if (said.includes('staggers')) { // (and it is put off its balance by that same blow)
+    const { frames } = body.moves.stagger;
+    const at = WOUND.map((f) => BEFORE + Math.round(f * slow));
+    return { beats: [{ ticks: BEFORE }, { ticks: frames, kind: 'reaction', move: 'stagger', wound }, { ticks: Math.max(AFTER, at.at(-1) + 2 - BEFORE - frames) }], at, first: BEFORE, note: `${frames} frames` };
+  }
   const way = WAYS.find((w) => said.includes(w));
   const going = way ? gaitOf(body, way) : said.includes('turning') ? { turn: Math.min(body.turns, Math.PI / 2) / 60 } : undefined;
   const amid = said.find((w) => w.startsWith('in='))?.slice(3).split('/');
