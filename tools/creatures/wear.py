@@ -50,7 +50,7 @@ from wear_levels import told  # noqa: E402
 from wear_lit import alight  # noqa: E402
 from wear_match import Match  # noqa: E402
 from wear_plain import BUILT, plain  # noqa: E402
-from wear_sheet import FULL, Sheet, beside, laid_out, original, rooms, shipped, shrunk, under  # noqa: E402
+from wear_sheet import FULL, Sheet, beside, gaps, laid_out, original, rooms, shipped, shrunk, under  # noqa: E402
 from wear_skins import second  # noqa: E402
 
 PIXEL = (0.0072, 0.034, 0.072)  # metres a pixel of the game covers at its sharpest, 960 by 540, where each level is seen from the nearest: 3 m, 14 m and 30 m
@@ -263,7 +263,7 @@ def fitted(name, meta, blob, body, skins, shift, mod=None, sk=None, pixels=PIXEL
     eyes = [np.subtract(a['at'], shift) for a in meta.get('anchors', []) if a['name'].startswith('eye')] + [np.asarray(at, float) for at in getattr(says, 'EYED', ())]
     for k, (lod, pixel, passes) in enumerate(zip(lods, pixels, PASSES)):
         tex = {s.sheet: seen_as(own[s.sheet], pixel * s.per * FULL) for s in sources}
-        worn.append(Worn(lod, body.laid, [tex[s.sheet] for s in sources], [own[s.sheet] for s in sources], max(fill, LEAST * pixel), passes, box, pixel,
+        worn.append(Worn(lod, body.laid, [tex[s.sheet] for s in sources], [own[s.sheet] for s in sources], [gaps(s.sheet) for s in sources], max(fill, LEAST * pixel), passes, box, pixel,
                          [i for i, s in enumerate(sources) if s.sheet in body.anew], (eyes, EYES * meta['height']) if k == 0 else None))
 
     anew = Anew(name, body.laid, worn, pixels[0]) if any(w.apart.any() for w in worn) else None

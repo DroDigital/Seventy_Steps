@@ -127,20 +127,6 @@ class Picture:
         fine = self._meaned(fine, much, q, wide)
         return fine / np.median(fine[self.laid])
 
-    def plain(self, wide=0.012):
-        """As `grain`, but from texel to texel, and only between such as lie side by side on the body too: so that a plate of one colour, which the generator laid
-        where it knew of nothing (each an island of its own, no larger than a hand), is told by what is on it and not by the edge about it."""
-        q, much, far = self.at[0], self.laid.astype(np.float32), 3.0 / _density(self.piece, self.L.shape)
-        step, near = np.zeros_like(self.L), np.zeros_like(self.L)
-        for of, to in (((slice(None), slice(1, None)), (slice(None), slice(None, -1))), ((slice(1, None), slice(None)), (slice(None, -1), slice(None)))):
-            both = (np.linalg.norm(q[of] - q[to], axis=-1) < far) * much[of] * much[to]
-            by = both * np.abs(self.L[of] - self.L[to]) / np.maximum(self.L[of] + self.L[to], 0.05)
-            for side in (of, to):
-                step[side] += by
-                near[side] += both
-        step = self._meaned(step / np.maximum(near, 1e-6), np.minimum(near, 1.0) + 1e-5, q, wide)
-        return step / np.median(step[self.laid])
-
     def about(self, of, wide=0.06):
         """The colour of the body about each place (`wide` of its height), of those texels that `of` says (0..1)."""
         q, much = self.at[0], np.asarray(of, np.float32) * self.laid + 1e-4
@@ -312,6 +298,32 @@ def _density(piece, shape):
     return float(np.sqrt(np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]).sum() * shape[0] * shape[1] / skin))
 
 
+def _strewn(uv, side):
+    """Spots strewn over every triangle of an unwrap (`uv`, T, 3, 2), more than one to a texel of a picture of `side`: whose each is, its corners' shares, and
+    the texel it falls on."""
+    e, f = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]
+    texels = np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]) * 0.5 * side * side
+    r = np.random.default_rng(5)
+    many = np.clip(np.ceil(texels * 2.5).astype(int), 1, 4000)
+    who = np.repeat(np.arange(len(uv)), many)
+    a, b = r.random(len(who), np.float32), r.random(len(who), np.float32)
+    a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
+    w = np.stack([1 - a - b, a, b], 1)[..., None]
+    t = (uv[who] * w).sum(1)
+    return who, w, np.clip((t[:, 0] * side).astype(int), 0, side - 1), np.clip(((1 - t[:, 1]) * side).astype(int), 0, side - 1)
+
+
+def gaps(piece, side=2048):
+    """How far outside the islands of its unwrap each texel of an original's picture lies, in texels of a picture of `side`: what is there is of no place of the
+    body, but plates of the colours at the islands' edges."""
+    d = originals.body(source_of(piece))
+    T, UV = d['T'], d['UV'].astype(np.float32)
+    on = np.zeros((side, side), bool)
+    _, _, x, y = _strewn(UV[T] if UV.shape[0] != len(T) or UV.ndim == 2 else UV, side)
+    on[y, x] = True
+    return distance_transform_edt(~on).astype(np.float32)
+
+
 def _places(piece, shape):
     """Where on the body (one high, v down) each texel of its picture lies, and which way it faces: told by many spots on every triangle, the gaps by the nearest;
     and which texels are no gap."""
@@ -321,16 +333,8 @@ def _places(piece, shape):
     tri = P[T]
     N = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
-    e, f = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]
-    texels = np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]) * 0.5 * PLACES * PLACES
-    r = np.random.default_rng(5)
-    many = np.clip(np.ceil(texels * 2.5).astype(int), 1, 4000)
-    who = np.repeat(np.arange(len(T)), many)
-    a, b = r.random(len(who), np.float32), r.random(len(who), np.float32)
-    a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
-    w = np.stack([1 - a - b, a, b], 1)[..., None]
-    p, t = (tri[who] * w).sum(1), (uv[who] * w).sum(1)
-    x, y = np.clip((t[:, 0] * PLACES).astype(int), 0, PLACES - 1), np.clip(((1 - t[:, 1]) * PLACES).astype(int), 0, PLACES - 1)
+    who, w, x, y = _strewn(uv, PLACES)
+    p = (tri[who] * w).sum(1)
     at, way, on = np.zeros((PLACES, PLACES, 3), np.float32), np.zeros((PLACES, PLACES, 3), np.float32), np.zeros((PLACES, PLACES), bool)
     at[y, x], way[y, x], on[y, x] = p, N[who], True
     near = distance_transform_edt(~on, return_distances=False, return_indices=True)

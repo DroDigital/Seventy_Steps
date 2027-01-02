@@ -22,6 +22,7 @@ from wear_seams import closed
 EVERY, HELD = 120, (4, 16)  # dots (wear_source.py, GRAIN) of a triangle to each place in it that is held against the original; and how many places, at the least and the most
 OFF = 0.1  # of white to black: a colour farther off than this, meaned over what a pixel of the game covers there, shows,
 SLIPS = 8.0, 1.25  # if it is from another island, or from so many dots away on its own, or pixels: a texture that has slid by less shows nothing amiss
+GAP = 1.5  # texels: what lies farther than this outside the islands of an original is a plate of one colour, on fur as plain as a patch
 BESIDE = 0.5  # of a pixel: a colour that lies so near where it is due is not seen to be off
 SHOWS = 40, 2.5  # and so many dots of it in one triangle, and pixels, have it cut finer,
 FINEST = 300, 10.0  # if it has this many
@@ -133,15 +134,16 @@ def four(bi, bw, share):
 class Worn:
     """A level cut and placed, corner by corner: `tri` the shipped triangle each lies in, `share` its corners' shares of that one's, `pos`, `nrm`; `source`
     which original it wears (-1: none), `uv` where on it (v up), `old` where on the page it was built with; `way`: what a place is asked for by (`faced`).
-    `off`: how far its colours are from the originals', in the mean; `pictures` are those as they are compared (`seen_as`), `own` as they are. `pixel`: the
+    `off`: how far its colours are from the originals', in the mean; `pictures` are those as they are compared (`seen_as`), `own` as they are, `gaps` how far each
+    of their texels lies from what is of the body (wear_sheet.py). `pixel`: the
     metres a pixel of the game covers where the level is seen from the nearest. What is of the originals `anew` (their numbers) has a picture of its own
     (`apart`; wear_anew.py) and is left whole, but for what the cut of its neighbour took of it. `whose`: which original a triangle is asked of (-1: the
     nearest). `eyes`: where they are and how far about them the cut is as fine as if it were seen from nearer (`EYED`)."""
 
-    def __init__(self, lod, laid, pictures, own, least, passes, box, pixel=0.0, anew=(), eyes=None):
+    def __init__(self, lod, laid, pictures, own, gaps, least, passes, box, pixel=0.0, anew=(), eyes=None):
         self.lod, self.laid = lod, laid
         self.near = near = _near(*eyes) if eyes and len(eyes[0]) else None
-        last = passes - 1 + (EYED[1] if near else 0)
+        last, self.gaps = passes - 1 + (EYED[1] if near else 0), gaps
         dot = pixel * laid.dots  # dots to a pixel
         self.slips, self.every = max(SLIPS[0], SLIPS[1] * dot), max(EVERY, dot ** 2)
         self.beside = BESIDE * pixel
@@ -239,6 +241,9 @@ class Worn:
         amiss = (there.source >= 0) & (on.source[t] >= 0) & ((there.source != on.source[t]) | (slid > self.slips * fine[t]))
         d = np.zeros(len(t))
         for k in np.unique(on.source[on.source >= 0]):
+            if self.gaps[k] is not None:  # (however near it lies to where it is due: it has none of what is on the body there, only its colour)
+                here = np.flatnonzero((on.source[t] == k) & (there.source >= 0))
+                amiss[here] |= colour(self.gaps[k], mine[here])[:, 0] > GAP
             for j in np.unique(there.source[there.source >= 0]):
                 both = np.flatnonzero((on.source[t] == k) & (there.source == j))
                 shown = colour(pictures[k], mine[both])

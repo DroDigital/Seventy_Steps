@@ -257,6 +257,12 @@ def original(piece):
     return wear_retouch.mended(piece, np.asarray(Image.open(downloaded(piece)).convert('RGB')))
 
 
+@functools.lru_cache(maxsize=12)
+def gaps(piece):
+    """How far each texel of it lies from what is of the body (wear_retouch.py), (h, w, 1); nothing of a piece that is no creature's."""
+    return None if piece in ELSEWHERE else wear_retouch.gaps(piece)[..., None]
+
+
 def shipped(piece, side=FULL):
     """The original of `piece` among the game's textures at `side` texels: its own bytes as they were downloaded; or, where a part seen small needs no more,
     the same picture smaller, and where it had to be mended, that. The name it has there."""

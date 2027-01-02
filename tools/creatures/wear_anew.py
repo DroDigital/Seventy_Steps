@@ -14,6 +14,8 @@ import os
 import numpy as np
 from PIL import Image
 from scipy.ndimage import binary_dilation, distance_transform_edt, label
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 import wear_paint
 import wear_sheet
@@ -21,6 +23,7 @@ from wear_sheet import FULL, WIDEST, original, rows
 
 FINE = 2.0  # texels to a pixel of the game where the body is seen from the nearest: more is never seen
 EDGE = 4  # texels each island of the picture is filled past its edge
+UNEVEN = 1.4  # times as fine as another: so unlike, two charts that touch on the old page are two islands
 AT_ONCE = 150000  # texels asked for together
 
 
@@ -89,6 +92,19 @@ def _islands(at, side):
     return of.reshape(-1)
 
 
+def _uneven(at, of, level, pos):
+    """The islands `of` a page that hold charts of more than one grain (what touches is one, and some were laid at a third of the others') taken apart, so that
+    each can be brought to the grain of all: a number for each triangle as before. `level`: which level of detail each is of."""
+    corner = np.unique(np.concatenate([np.repeat(level, 3)[:, None], np.round(at.reshape(-1, 2) * 4).astype(int)], 1), axis=0, return_inverse=True)[1].reshape(-1, 3)
+    count = int(corner.max()) + 1
+    edges = coo_matrix((np.ones(3 * len(corner)), (corner.ravel(), np.roll(corner, -1, 1).ravel())), shape=(count, count))
+    chart = connected_components(edges, directed=False)[1][corner[:, 0]]
+    here, there = _spread(pos, at)
+    grain = lambda k: np.sqrt(np.bincount(k, there) / np.maximum(np.bincount(k, here), 1e-18))[k]  # noqa: E731
+    step = np.round(np.log(np.maximum(grain(chart) / np.maximum(grain(of), 1e-12), 1e-6)) / np.log(UNEVEN)).astype(int)
+    return np.unique(np.stack([of, step], 1), axis=0, return_inverse=True)[1].reshape(-1)
+
+
 def _spread(pos, at):
     """How large each triangle is on the body and on a page."""
     e, f = at[:, 1] - at[:, 0], at[:, 2] - at[:, 0]
@@ -104,9 +120,11 @@ class Anew:
         self.laid, self.worn, self.texture = laid, worn, f'{name}_laid'
         self.some = [np.flatnonzero(w.apart) for w in worn]
         old = np.concatenate([np.stack([w.old[s][..., 0], 1.0 - w.old[s][..., 1]], -1) for w, s in zip(worn, self.some)])
-        self.of = _islands(old * WIDEST, WIDEST)
+        pos = np.concatenate([w.pos[s] for w, s in zip(worn, self.some)])
+        level = np.repeat(np.arange(len(worn)), [len(s) for s in self.some])
+        self.of = _uneven(old * WIDEST, _islands(old * WIDEST, WIDEST), level, pos)
         count = self.of.max() + 1
-        here, there = _spread(np.concatenate([w.pos[s] for w, s in zip(worn, self.some)]), old)
+        here, there = _spread(pos, old)
         grain = np.sqrt(np.bincount(self.of, there, count) / np.maximum(np.bincount(self.of, here, count), 1e-18))  # how much of the old page's side a metre of each had
         whole = np.sqrt(there.sum() / here.sum())
         old = old / np.clip(grain, whole / 4.0, whole * 4.0)[self.of, None, None]  # (in metres now, whatever share of that page it was given)
