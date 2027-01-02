@@ -5,3 +5,6 @@
 - to check: wounds on gown etc: `meets` (modelMeets.ts) uses the maker's own capsules, not the fitted
 - t1 mended + committed (bossSolid thin limb, bossSolidFair hollow by fence). running: sk.jsonl, v.a/v.b (all.sh measure)
 - FOUND: wounds (modelMeets/partNear) were found on the maker's own capsules: blood 1.6 m off Azathoth's skin, 1.0 Martin's Beach. Mended: shapesOf() in bodyCapsules.ts, used by modelParts.partNear + modelSever (uncommitted; test to write in tests/bossWounds; script join/wound.ts: aza .33, martins .11, gown's hem struck)
+- wounds committed (bossBlood.test.ts)
+- queues q1.sh (fps herd strike jit soak), q2.sh (coop corner2 pocket stoop dead) running -> join/*.log/jsonl
+- bands all learner,masher standing 12 fights -> join/bd1.log

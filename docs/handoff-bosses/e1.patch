@@ -214,7 +214,7 @@ index 74f3d3f5a..0139866f9 100644
  - a blow given a new `by`: the parts it names are open to whom it is about to strike.
  - a horror added: `node tools/solid.mjs <id>` measures it, and `tests/bossSolid.test.ts` and `tests/bossSolidPose.test.ts` take it up by themselves.
 diff --git a/docs/MAP.md b/docs/MAP.md
-index ef1d8c303..f18c47d20 100644
+index ef1d8c303..91edd3f03 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -886,7 +886,7 @@ New work adds its line here, not to CLAUDE.md.
@@ -226,7 +226,7 @@ index ef1d8c303..f18c47d20 100644
  - 2026-12-28, what the great adversaries draw after them over the ground (docs/BOSS_MOTION.md, 17 and 18): `render/models/dragged.ts` (a tail, a rope, a train of rags held by the ground; `trails` and `lies` in the data, `DRAGS` in `data/motion/motionTuning.ts`), the hem that drags in `modelDrape.ts` (`DRAPE.drags`); Yig's body `render/models/life/serpent.ts` (which way each link lies), `serpentRing.ts` (the coil he stands in), `serpentLine.ts` (the track he goes), `serpentWind.ts` (the coil laid again as he stops), `SERPENT` in the tuning; `tests/bossTrails.test.ts`.
  - 2026-12-28, the great adversaries' feet, that never slide (docs/BOSS_MOTION.md, "The feet"): beside `feet`, `legs`, `limb`, `roll`, `course`, `wheel` and `slip` in `render/models/life`: `tread.ts` (what of a sole comes nearest the ground, read off the skin), `bound.ts` (Brown Jenkin's leaps),
    `hands.ts` (a giant's hands that come down on the ground); as a model is loaded `render/models/skinFoot.ts` (a sole hangs on its own foot) and `skinTrain.ts` (the train of a robe on the toes); `FEET`, `ROLL`, `SLIP`, `BOUNDS`, `LEANS` in `data/motion/motionTuning.ts`; `tests/bossFeet.test.ts` (what it has them do: `tests/lifeDeeds.ts`).
-@@ -1008,7 +1008,11 @@ New work adds its line here, not to CLAUDE.md.
+@@ -1008,7 +1008,12 @@ New work adds its line here, not to CLAUDE.md.
    are drawn: `solidParts`), `systems/drawnPose.ts` (`holdAsDrawn`, by which the picture's side hands them in; `hurtParts.ts` reads it too, so a blade finds them there), `render/models/livingBodies.ts` (each such body played once for both: a step at a time with the simulation (`step`), and drawn by
    `modelViews.ts` between its last two steps (`shown`); `capsulesDrawn`), `playInput` in `render/models/modelLiving.ts` (what any body's player is told), `bonesBetween` in `modelPose.ts`, `systems/aloft.ts`,
    `data/solidTuning.ts`. `Body.solid` marks the bodies it is for. Measured by `tools/solid.mjs` (`tests/solidMeasure.ts`; `tests/drawnBody.ts`: a body as a screen of any rate draws it, without one;
@@ -236,6 +236,7 @@ index ef1d8c303..f18c47d20 100644
 +  How a horror's parts lie in its skin: fitted to it by `tools/creatures/body_fit.mjs` as its hurt shape is baked
 +  (`hurt_bake.mjs`; what came of it is the shape's `body`, `data/hurt/shape.ts`), posed by `render/models/bodyCapsules.ts` for the bake and the living body alike, what needs no part named in `data/hurt/policy.ts` `LOOSE`;
 +  measured against the drawn skin by `tests/skinMeasure.ts`, which the audit `tests/bossSkin.test.ts` holds every horror to.
++  A wound is found against the same shapes (`shapesOf`, `bodyCapsules.ts`; `tests/bossBlood.test.ts`).
  - 2026-12-31, the small lives and what crosses the sky (docs/FAUNA_MODELS.md): `data/lifeModels.ts` (which body, size, coats), `render/fauna.ts` (keeps and draws them), `render/critterLife.ts` (how they live), `render/critterSprites.ts` (the old sprites, where there is no body),
    `render/models/lifeLoad.ts`, `lifeBodies.ts` (draws them), `lifeActs.ts` (which clip), `clipPlay.ts`, `lifeGaze.ts` (the head), `lifeShine.ts` (the light their eyes give back; `render/eyeShine.ts`: how much of the lantern any eye throws back), `lifeCoats.ts` (the cats' colours), `clanBodies.ts` (the clan of Ulthar); `render/skyLife.ts`, `render/skyCourse.ts` (the way a great winged thing takes), `render/models/flownBodies.ts`,
    `lentBodies.ts`, `render/skySprites.ts`, `render/nightRead.ts`. Where they are: `world/haunts.ts`, `world/sceneLives.ts` (a scene's own), `render/roomLives.ts` (a room's), `world/birdTree.ts`, `world/wayClear.ts` (no way through a wall); `render/beds.ts` and `render/perches.ts` (set down on what is drawn), `world/seats.ts` (`standOn`: one set piece on another).
@@ -3228,6 +3229,93 @@ index 3575b332f..80d405e56 100644
    it('are held to their bands: a win too many or too few is told, and a fight too short or too long', () => {
      expect(misses(of({}), EACH)).toEqual([]);
      expect(misses(of({ wins: 0.5 }), EACH)).toHaveLength(1);
+diff --git a/tests/bossBlood.test.ts b/tests/bossBlood.test.ts
+new file mode 100644
+index 000000000..05c83649b
+--- /dev/null
++++ b/tests/bossBlood.test.ts
+@@ -0,0 +1,81 @@
++/**
++ * A great adversary's wound is where its skin is drawn (render/models/modelMeets.ts): what shows it is found against the same shapes as he is held off by and his blade finds
++ * (`shapesOf`, bodyCapsules.ts). Against its maker's own capsules blood sprang a metre and more off Azathoth's rim, behind him who had struck it, and none at all off the Great Ones'
++ * gown (2027-01-02, when the parts were fitted to the skin).
++ */
++
++import { expect, it } from 'vitest';
++import { emptyInput } from '../src/core/input';
++import { createBlowReader, type Blow } from '../src/render/models/modelBlows';
++import { metSkin } from '../src/render/models/formRibbons';
++import { facing, meets } from '../src/render/models/modelMeets';
++import { morphOffsets } from '../src/render/models/modelMorphs';
++import { createScratch } from '../src/render/models/modelPose';
++import { unseenOf } from '../src/render/models/modelShows';
++import { aloftLift } from '../src/systems/aloft';
++import { hoverOf } from '../src/systems/components';
++import { resolveCreature } from '../src/systems/creatures';
++import { stepGame } from '../src/systems/game';
++import { seaTimeOf } from '../src/systems/waterFall';
++import { picturesOf } from './asDrawn';
++import { FIGHTS, hush, put, set, skinAt } from './solidMeasure';
++import { lay, type Posed } from './skinMeasure';
++
++const SIDES = 12;
++const NEAR = 0.4; // metres from the drawn skin, at half of the sides...
++const FAR = 0.8; // ...and at any
++
++/** He stands at the skin of `key` on every side of it and strikes: how far each wound is from the nearest corner of its drawn skin, and the parts they are on. */
++function wounds(key: string): { off: number[]; parts: Set<string> } {
++  const { id, variant } = FIGHTS.find((f) => f.key === key)!;
++  const { g, boss } = set(id, variant);
++  const c = g.ecs.c;
++  const def = resolveCreature(id, variant)!;
++  const reader = createBlowReader(g);
++  let blow: Blow | null = null;
++  g.events.on('Hit', (e) => {
++    if (e.attacker === g.player.id && e.target === boss && e.damage > 0) blow = reader.read(e.attacker, e.target, e.outcome, e.damage);
++  });
++  const step = (light = false): void => {
++    hush(g, boss);
++    const input = emptyInput();
++    input.pressed.light = light;
++    stepGame(g, input);
++  };
++  for (let f = 0; f < 31; f++) step();
++  const off: number[] = [];
++  const parts = new Set<string>();
++  for (let k = 0; k < SIDES; k++) {
++    const a = (k / SIDES) * Math.PI * 2;
++    put(g, boss, a, skinAt(g, boss, a) + 0.05);
++    blow = null;
++    for (let f = 0; f < 60 && !blow; f++) step(f === 1);
++    if (!blow) continue;
++    const tr = c.transform.get(boss)!;
++    const { post, height } = c.body.get(boss)!;
++    const y = tr.pos.y + hoverOf(c.brain.get(boss)) + aloftLift(c.actor.get(boss));
++    const at = { id: boss, def, x: tr.pos.x, y, z: tr.pos.z, yaw: post ?? tr.yaw, facing: post === undefined ? undefined : tr.yaw, alpha: 1, voice: 0 };
++    const body = picturesOf(g).shown(at, seaTimeOf(g) + 1 / 60, () => undefined)!;
++    const m = body.model;
++    const bones = m.bones.length;
++    const lod = metSkin(m);
++    const p: Posed = { lod, scratch: createScratch(bones), mats: new Float32Array(bones * 12), at: new Float32Array(lod.verts * 3), morphs: morphOffsets(m, 0), unseen: unseenOf(m), shown: new Float32Array(m.parts.length) };
++    body.lay(at.x, at.y, at.z, p.scratch, p.mats);
++    lay(body.pose.morph, p);
++    const hit = meets(m, p.mats, height / m.height, blow)!;
++    const wound = facing(blow, hit).at;
++    let near = Infinity;
++    for (let o = 0; o < p.at.length; o += 3) near = Math.min(near, Math.hypot(p.at[o] - wound[0], p.at[o + 1] - wound[1], p.at[o + 2] - wound[2]));
++    off.push(near);
++    parts.add(m.parts[hit.part].name);
++  }
++  return { off: off.sort((x, y) => x - y), parts };
++}
++
++it.each(['azathoth', 'martins_beach_horror', 'father_dagon', 'great_ones', 'the_outsider'])('%s bleeds where its skin is', (key) => {
++  const { off, parts } = wounds(key);
++  expect(off.length, 'blows that found it').toBeGreaterThan(SIDES / 2);
++  expect(off[off.length >> 1], 'half of them').toBeLessThan(NEAR);
++  expect(off[off.length - 1], 'any of them').toBeLessThan(FAR);
++  if (key === 'great_ones') expect([...parts], 'what he strikes is her gown, and not the leg within it').toContain('hem');
++}, 60_000);
 diff --git a/tests/bossPlace.test.ts b/tests/bossPlace.test.ts
 index 2bac7fc0c..1b2e9f4fb 100644
 --- a/tests/bossPlace.test.ts
@@ -4188,10 +4276,18 @@ index b26ecd2eb..6ff2edf1a 100644
          const root = { x: me.x, y: me.y + hit.height, z: me.z };
          const tip = { x: me.x - sin * hit.reach, y: root.y, z: me.z - cos * hit.reach };
 diff --git a/tests/modelGore.test.ts b/tests/modelGore.test.ts
-index 8a77ac2cf..be5a65bf3 100644
+index 8a77ac2cf..d46583e4c 100644
 --- a/tests/modelGore.test.ts
 +++ b/tests/modelGore.test.ts
-@@ -74,7 +74,7 @@ describe('a model as a body that is struck and cut', () => {
+@@ -13,6 +13,7 @@ import { deathOf } from '../src/data/bossDeaths';
+ import { CREEPS, goreOf, isWet } from '../src/data/gore';
+ import { matterOf } from '../src/data/impact';
+ import { SKIN_BONE, SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../src/render/shaders/skin';
++import { shapesOf } from '../src/render/models/bodyCapsules';
+ import { fleshOf } from '../src/render/models/flesh';
+ import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
+ import { MODEL_GORE, createModelGore } from '../src/render/models/modelGore';
+@@ -74,7 +75,7 @@ describe('a model as a body that is struck and cut', () => {
        sampleClip(m.clips.get('death')!, 30, pose);
        boneMatrices(m, pose, { x: 12, y: 3, z: -40, yaw: 1.1, scale: 1.2 }, createScratch(n), mats, 0);
        m.parts.forEach((p, i) => {
@@ -4229,7 +4325,7 @@ index c0d897dbe..6600e4145 100644
    } finally {
 diff --git a/tests/skinMeasure.ts b/tests/skinMeasure.ts
 new file mode 100644
-index 000000000..a337f8627
+index 000000000..2d99daa7e
 --- /dev/null
 +++ b/tests/skinMeasure.ts
 @@ -0,0 +1,259 @@
@@ -4305,10 +4401,10 @@ index 000000000..a337f8627
 +}
 +
 +/** One body's skin, posed again and again. */
-+interface Posed { lod: MetSkin; scratch: PoseScratch; mats: Float32Array; at: Float32Array; morphs: readonly Float32Array[]; unseen: ReturnType<typeof unseenOf>; shown: Float32Array }
++export interface Posed { lod: MetSkin; scratch: PoseScratch; mats: Float32Array; at: Float32Array; morphs: readonly Float32Array[]; unseen: ReturnType<typeof unseenOf>; shown: Float32Array }
 +
 +/** Every vertex of a skin where its bones and its morphs have it. */
-+function lay(morph: ArrayLike<number>, { lod, mats: M, at, morphs }: Posed): void {
++export function lay(morph: ArrayLike<number>, { lod, mats: M, at, morphs }: Posed): void {
 +  const on = [...morphs.keys()].filter((i) => morph[i]);
 +  for (let v = 0; v < lod.verts; v++) {
 +    let [x, y, z] = [lod.pos[v * 3], lod.pos[v * 3 + 1], lod.pos[v * 3 + 2]];
