@@ -37,6 +37,7 @@ uniform float uIsolate;
 uniform float uDesat;
 uniform float uAnomalyProximity;
 uniform float uAnomalyStress;
+uniform float uOwnSky; // how far the night sky's colours are its own: no blue and no red of it is taken for an anomaly's (claimLook.ts)
 uniform float uHueWidth;
 uniform float uMinSat;
 uniform vec3 uInk; // the realm's grade (data/looks.ts): four colours, each normalised to its own brightness, that the picture's darks, shadows, middle and lights are pushed toward
@@ -91,9 +92,9 @@ vec3 gradeTint(float l) {
 
 // 1. Grade and colour isolation (round 32: each realm's own gradient map, not the one cold-to-warm
 // split of all of them) everywhere except anomaly hues, which anomalyProximity boosts.
-vec3 isolate(vec3 c, float share) {
+vec3 isolate(vec3 c, float share, float own) {
   vec3 hsv = rgb2hsv(c);
-  float mask = anomalyHue(hsv.x) * smoothstep(uMinSat, uMinSat + 0.15, hsv.y) * smoothstep(0.03, 0.1, hsv.z);
+  float mask = anomalyHue(hsv.x) * smoothstep(uMinSat, uMinSat + 0.15, hsv.y) * smoothstep(0.03, 0.1, hsv.z) * (1.0 - own);
   float l = dot(c, LUMA);
   vec3 graded = mix(c, l * gradeTint(l), uDesat * share);
   float boost = clamp(uAnomalyProximity + uAnomalyStress, 0.0, 1.0);
@@ -276,14 +277,15 @@ void main() {
     a = mix(a, b, k);
     e = mix(e, b, k);
   }
+  float depth = texture(tDepth, uv).r;
   if (uIsolate > 0.5) {
     float share = person ? uChar.x : flame ? clamp((uDesat - KEEP_MOST) / (1.0 - KEEP_MOST), 0.0, 1.0) / max(uDesat, 1e-3) : 1.0; // (a failing mind drains the fire too, as it does all lamplight: shaders/lightKeep.ts)
-    a = isolate(a, share);
-    b = isolate(b, share);
-    e = isolate(e, share);
+    float own = depth > 0.99999 ? uOwnSky : 0.0;
+    a = isolate(a, share, own);
+    b = isolate(b, share, own);
+    e = isolate(e, share, own);
   }
   float jitter = bayer4(cell) + 0.5;
-  float depth = texture(tDepth, uv).r;
   vec3 p = contactView(uv, depth);
   // Keep outdoor mist independent of the palette's dither and stable between frames.
   float fogJitter = fract(52.9829189 * fract(dot(cell, vec2(0.06711056, 0.00583715))));

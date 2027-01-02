@@ -27,6 +27,12 @@ export function claimLook(land: Look, looks: readonly number[]): Look {
   return now === land ? land : { ...now, lamp: land.lamp, pane: land.pane, leaf: land.leaf, fill: land.fill, lens: land.lens, glow: land.glow };
 }
 
+/** How far the colours of the sky are its own now, and none of them an anomaly's: near one of those the grade would make the deep blue inside its limbs a vivid purple (shaders/post.ts `isolate`). */
+export function claimOwn(): number {
+  const s = CLAIM_NOW.state;
+  return s ? Math.min(1, s.looks.slice(0, CLAIM_LOOKS.length).reduce((sum, k) => sum + k, 0)) * (1 - s.looks[CLAIM_LOOKS.length]!) : 0;
+}
+
 const toward = (a: Vec3, b: Vec3, k: number): Vec3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 /** ...and the colour of its mist... */
 export const claimMist = (mist: Vec3, looks: readonly number[]): Vec3 => led(mist, looks, (look) => look.mist, toward);

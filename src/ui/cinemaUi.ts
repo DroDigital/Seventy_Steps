@@ -79,6 +79,7 @@ export function createCinemaUi(): CinemaUi {
   const wayWords = div(`font:calc(13px * var(--ui, 1)) ${PERIOD};letter-spacing:.2em;margin-right:-.2em;color:${BONE};text-shadow:${HALO_SMALL};white-space:nowrap`, way);
   const wayDone = div('height:max(1px, calc(1.5px * var(--ui, 1)));margin-top:calc(5px * var(--ui, 1));background:#c9a45c;box-shadow:0 0 3px #000;transform-origin:right;transform:scaleX(0)', way);
   let veilAnim: Animation | undefined;
+  const resting: Animation[] = []; // what was under way when the game was paused over it
   let scene = 0; // which scene's bars these are: a scene begun since a clear keeps the layer
 
   const to = (node: HTMLElement, keyframes: Keyframe[], ms: number, easing = 'ease-out'): Animation => {
@@ -120,7 +121,9 @@ export function createCinemaUi(): CinemaUi {
   return {
     open: begins,
     rest(on) {
-      for (const a of root.getAnimations({ subtree: true })) on ? a.pause() : a.play();
+      if (on === resting.length > 0) return;
+      if (on) for (const a of root.getAnimations({ subtree: true })) a.playState === 'running' && (resting.push(a), a.pause());
+      else for (const a of resting.splice(0)) a.playState === 'paused' && a.play(); // (only what was under way: one that has ended would begin anew)
     },
     leave(text, held, shown) {
       const words = shown > 0 ? `${glyph('interact')} · ${text}` : '';

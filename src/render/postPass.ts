@@ -7,6 +7,7 @@ import { LOOKS } from '../data/looks';
 import { LANTERN_TRUE } from '../data/lanternLook';
 import { FOG_RIM, LANTERN_SHAFT, SHAFT } from '../data/mistLight';
 import { brightnessGamma, FOG, FX, HDR, LIGHT, LIGHTING } from '../data/tuning';
+import { claimOwn } from './claimLook';
 import type { FxParams } from './fx';
 import { gazeGrain, gazeRound } from './gazeRound';
 import { ANOMALY_HUES } from './palette';
@@ -100,6 +101,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uDesat: { value: 0 },
     uAnomalyProximity: { value: 0 },
     uAnomalyStress: { value: 0 },
+    uOwnSky: { value: 0 },
     uHueWidth: { value: FX.hueWidth },
     uMinSat: { value: FX.minSaturation },
     uInk: { value: new THREE.Vector3(...ink) },
@@ -201,6 +203,7 @@ export function updatePostUniforms(post: PostPass, fx: FxParams, time: number, r
   worldUniforms.uGradeShare.value = fx.isolate ? fx.desaturate : 0; // what a lamp's light is written proof against (shaders/lightKeep.ts)
   u.uAnomalyProximity.value = fx.anomalyProximity;
   u.uAnomalyStress.value = fx.anomalyStress;
+  u.uOwnSky.value = claimOwn();
   u.uQuantize.value = fx.quantize ? 1 : 0;
   u.uDither.value = fx.ditherSpread;
   u.uBlur.value = fx.blur;

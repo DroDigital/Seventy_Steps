@@ -6,19 +6,23 @@ import { COMPANY, COMPANY_DEFS, COMPANY_KINDS, companyKey, keepsAt, type Company
 import { KITTEN } from '../src/data/kitten';
 import { STIR_DEFS, STIR_KINDS, STIRS, type Worth } from '../src/data/limbStirs';
 import type { HitDef } from '../src/data/moves';
+import { NPCS } from '../src/data/npcs';
 import { REGIONS } from '../src/data/regions';
 import { STANDING, type Standing } from '../src/data/standing';
 import { WEAPON_IDS, WEAPONS } from '../src/data/weapons';
 import { comes, comesIf, companyHeard, companyMean, companySystem, grownTo, hangsOnHim, visitNow } from '../src/systems/company';
 import { againstSong, registerAgainst } from '../src/systems/againstSong';
 import { SECOND_LINE } from '../src/systems/claimSung';
+import { companySigns, looksAfter, registerCompanySigns, signNow, signOf, SIGNS } from '../src/systems/companySigns';
 import { createGame, stepGame } from '../src/systems/game';
 import type { GameEvents } from '../src/systems/gameEvents';
 import { setStage } from '../src/systems/outsideLever';
+import { inTheirMidst, midstNow, midstWaits, registerMidst } from '../src/systems/midst';
 import { createOverworld } from '../src/systems/overworld';
 import { setSanity } from '../src/systems/sanity';
 import { setStanding } from '../src/systems/standingLever';
 import { stirringFrom } from '../src/systems/stirClock';
+import { shutInSpot } from '../src/world/shutInAt';
 
 const HZ = 60;
 
@@ -289,5 +293,89 @@ describe('the noises against the song in the sky', () => {
     expect(sung(0).cut).toEqual([]);
     expect(sung(1).cut).toEqual([]);
     expect(sung(4, 'step').cut).toEqual([]);
+  });
+});
+
+describe('in their midst, at the last step', () => {
+  const at = (step: Standing, x = 0) => {
+    const s = scene(step);
+    registerMidst(s.g);
+    s.g.ecs.c.transform.get(s.me)!.pos.x = x;
+    return s;
+  };
+  const rest = (s: ReturnType<typeof at>): void => {
+    s.g.events.emit('Rested', { sign: '', name: '' });
+    s.g.player.kneeling = { x: 0, z: 2 };
+    midstWaits(s.g);
+    expect(midstNow(s.g)?.n ?? 0, 'not while he is on his knee').toBe(0);
+    s.g.player.kneeling = null;
+    midstWaits(s.g);
+  };
+
+  it('is the long one once in a life, and the short one after that', () => {
+    const s = at(5);
+    inTheirMidst(s.g);
+    expect(midstNow(s.g)).toMatchObject({ n: 1, first: true, fell: true, trace: null });
+    inTheirMidst(s.g);
+    expect(midstNow(s.g)).toMatchObject({ n: 2, first: false });
+  });
+
+  it('finds whoever does not fall at the next rest but one, and nobody below that step', () => {
+    const s = at(5);
+    rest(s);
+    expect(midstNow(s.g)).toBeNull();
+    s.g.player.kneeling = null;
+    s.g.events.emit('Rested', { sign: '', name: '' });
+    midstWaits(s.g);
+    expect(midstNow(s.g)).toMatchObject({ first: true, fell: false });
+    const below = at(4);
+    for (let i = 0; i < 4; i++) rest(below);
+    expect(midstNow(below.g)).toBeNull();
+  });
+
+  it('does not come again at a rest once it has been seen', () => {
+    const s = at(5);
+    inTheirMidst(s.g);
+    for (let i = 0; i < 4; i++) s.g.events.emit('Rested', { sign: '', name: '' });
+    midstWaits(s.g);
+    expect(midstNow(s.g)!.n).toBe(1);
+  });
+});
+
+describe('the small signs of somebody he stood by', () => {
+  const WHO = NPCS.map(({ id }) => id);
+
+  it('are one thing to a kind of person, and the same one always', () => {
+    for (const who of WHO) {
+      expect(signOf(who)).toBe(signOf(who));
+      if (!shutInSpot(who)) expect(signOf(who), who).toBe('looks');
+    }
+    const shut = WHO.filter((who) => shutInSpot(who)).map(signOf);
+    expect(new Set(shut)).toEqual(new Set(['door', 'lamp']));
+  });
+
+  it('wait until he has walked off, last a while and are over', () => {
+    const s = scene(1);
+    registerCompanySigns(s.g);
+    const who = WHO.find((w) => !shutInSpot(w))!;
+    const e = s.g.ecs.create();
+    s.g.ecs.c.npc.set(e, who);
+    s.g.ecs.c.transform.set(e, structuredClone(s.g.ecs.c.transform.get(s.me)!));
+    const on = (n: number): void => {
+      for (let i = 0; i < n; i++) {
+        s.g.frame++;
+        companySigns(s.g);
+      }
+    };
+    s.g.events.emit('StoodBy', { who });
+    on(30);
+    expect(signNow(s.g), 'while he stands before them').toBeNull();
+    s.g.ecs.c.transform.get(s.me)!.pos.z = SIGNS.off + 1;
+    on(12);
+    expect(signNow(s.g)).toMatchObject({ who, kind: 'looks' });
+    expect(looksAfter(s.g, e)).toBeCloseTo(0);
+    on(SIGNS.lasts.looks * HZ + 5);
+    expect(signNow(s.g)).toBeNull();
+    expect(looksAfter(s.g, e)).toBeNull();
   });
 });
