@@ -77,10 +77,10 @@ function kept(is: number, r: number, g: number, b: number): Three {
   const hued = (Math.max(r, g, b) - Math.min(r, g, b)) / Math.max(1, Math.max(r, g, b));
   const dark = (k: number, warm: number): Three => [grey * k * (1 + warm), grey * k, grey * k * (1 - 0.6 * warm)];
   if (is === 1 && hued > 0.34) return grey > 118 ? [r * 0.5, g * 0.5, b * 0.62] : dark(0.4, 0.14); // (the buttons, and the belt)
-  if (is === 1) return dark(0.5, 0.02);
-  if (is === 3) return hued > 0.38 ? dark(0.42, 0.06) : dark(0.44, 0.03);
-  if (is === 4) return dark(0.52, 0.08);
-  if (is === 5) return dark(0.5, 0.05);
+  if (is === 1) return dark(0.64, 0.02); // (half a wool's own light was lost in a barn by night, and he with it)
+  if (is === 3) return hued > 0.38 ? dark(0.5, 0.06) : dark(0.54, 0.03);
+  if (is === 4) return dark(0.66, 0.08);
+  if (is === 5) return dark(0.62, 0.05);
   return [r * 0.62, g * 0.62, b * 0.7];
 }
 

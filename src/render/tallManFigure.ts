@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { MATERIAL } from '../data/fxTuning';
 import { bodyModel, pageTexture } from './figureModels';
 import type { CreatureModel, ModelBone } from './models/modelFormat';
 import type { HandPose } from './figureGrip';
@@ -103,6 +104,7 @@ export function tallManFigure(): Figure | undefined {
   squareHands(f);
   f.character = 'creature'; // (...and he is lit, posed and seen as people are)
   for (const m of f.materials) m.uniforms.uCharacter.value = 1;
+  for (const silver of [chain, ...key.children]) ((silver as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uGloss.value.set(...MATERIAL.gloss.metal); // (no cloth's: it takes the lantern)
   f.root.scale.setScalar(HIS_CUT.tall);
   return f;
 }
