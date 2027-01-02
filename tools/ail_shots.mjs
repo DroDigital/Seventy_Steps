@@ -361,3 +361,4 @@ if (mode === 'view') {
   }
 }
 await close();
+process.exit(0);

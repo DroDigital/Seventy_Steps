@@ -81,15 +81,18 @@ void bile(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
   float far = 1.8 * much / (1.0 + much); // (however it swells, he and what he fights stay clear of it)
   float past = a * ${f(L.bile.reach)} * far * (1.0 + 0.3 * uTook.z) - 0.012 * (1.0 - there) - d;
   if (past <= 0.0) return;
-  float rim = (1.0 - smoothstep(0.0, 0.013, past)) * smoothstep(0.25, 0.62, vnoise(p * 12.0 + 5.0)); // it stands thickest along its edge, and has dried here and there
-  float within = 1.0 - smoothstep(0.006, 0.045, past);
+  // Its edge stands up, as a drop's does: on the side the light comes from it is dark within and bright at its foot, and where it turns to the light it shines. One even line round it read as a coast on a map.
+  vec2 slope = vec2(dFdx(past), dFdy(past));
+  float turned = dot(slope / max(length(slope), 1e-5), vec2(-0.45, 0.89)); // (1: its edge below, whose lip has the light from above; -1: its edge above)
+  float swells = 0.55 + 0.9 * vnoise(p * 7.0 + 5.0); // thicker here and thinner there
+  float lip = 1.0 - smoothstep(0.35, 1.0, past / (0.016 * swells));
+  float within = 1.0 - smoothstep(0.006, 0.06 * swells, past);
   float body = vnoise(p * 7.0 + vec2(0.0, t * 1.5));
   vec3 c = mix(${v3(L.bile.shades[1]!)}, ${v3(L.bile.shades[0]!)}, 0.35 * body + 0.65 * within);
-  float cover = ${f(L.bile.covers)} * (0.7 + 0.6 * body) + 0.3 * within;
-  if (rim > 0.4) { // a whole line: one cell wide and sieved it would be loose specks
-    c = mix(c, ${v3(L.bile.shades[2]!)}, 0.7);
-    cover = 1.0;
-  }
+  float cover = ${f(L.bile.covers)} * (0.7 + 0.6 * body) + 0.34 * within;
+  c = mix(c, ${v3(L.bile.shades[0]!)} * 0.7, lip * smoothstep(0.35, -0.5, turned));
+  c = mix(c, ${v3(L.bile.shades[2]!)}, lip * 0.85 * smoothstep(0.25, 0.9, turned) * smoothstep(0.3, 0.6, swells));
+  cover = mix(cover, 0.92, lip * max(smoothstep(0.35, -0.5, turned) * 0.8, smoothstep(0.25, 0.9, turned)));
   float come = smoothstep(0.0, 0.5, a); // (at the first it is thinner than it is narrow)
   for (int k = 0; k < 2; k++) { // blisters, small and great
     float fine = k == 0 ? 11.0 : 23.0;
@@ -107,7 +110,7 @@ void bile(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
     c = mix(c, ${v3(L.bile.shades[2]!)} * 1.15, max(step(length(at / big - vec2(-0.32, 0.4)), 0.26), burst * step(0.62, off)));
     cover = mix(0.88, 0.8 * step(0.62, off), burst) * (1.0 - smoothstep(0.97, 1.0, life));
   }
-  lay(c * lit, rim > 0.4 ? come : floor(cover * come * 5.0 + dither) / 5.0);
+  lay(c * lit, floor(cover * come * 5.0 + dither) / 5.0);
 }
 
 // Blood: it wells at the edge on the beat, and runs.

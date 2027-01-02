@@ -65,7 +65,8 @@ export async function openFx(base, creature, { variant = '', width = 480, height
     };
     r.render = () => {};
   }, scenes);
-  return { page, close: () => browser.close() }; // (one that is kept is only let go of)
+  // (one that is kept is only let go of; and now and then it never answers that it has been)
+  return { page, close: () => Promise.race([browser.close(), new Promise((r) => setTimeout(r, 8000))]) };
 }
 
 if (process.argv[1]?.endsWith('fx_page.mjs')) {

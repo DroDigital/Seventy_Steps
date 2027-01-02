@@ -105,10 +105,12 @@ void main() {
   float near = dot(vAt.xz, eye);
   #ifdef AIL_FIGURE
     float over = smoothstep(0.98, 1.16, vAt.y / foot.w); // (of one in clothes the face and the hat are seen as well)
+    float before = smoothstep(-0.25, 0.75, near * vFire.z); // (and a coat is cut in pieces that stand out one over another: by steeper a rule each had its own edge in the fire)
   #else
     float over = smoothstep(0.75, 1.05, vAt.y / foot.w);
+    float before = smoothstep(-0.05, 0.5, near * vFire.z);
   #endif
-  vFront = vec2(smoothstep(-0.05, 0.5, near * vFire.z) * (1.0 - over), toward);
+  vFront = vec2(before * (1.0 - over), toward);
   vAt.xz = vec2(dot(vAt.xz, vec2(-eye.y, eye.x)), near * 0.25); // (its tongues are as deep as they are seen through: what lies behind another burns as that does, and no gap is seen between two layers)
   vec4 vp = viewMatrix * vec4(wp, 1.0);
   vFog = clamp((length(vp.xyz) - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
