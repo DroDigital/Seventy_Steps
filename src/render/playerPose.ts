@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import type { MoveDef } from '../data/moves';
+import type { HeldPose } from '../data/holdStyles';
 import type { Stowed } from '../data/player/playerClips';
 import { SIM } from '../data/tuning';
 import type { Figure } from './figures';
@@ -16,6 +17,7 @@ import { cadence } from './stridePhase';
 import { clipOf, clipTime, newPose, playerClip, roundIn, sampleClip, type Clip } from './playerClips';
 import { keepBoots, noteBoots, tread, type Footing } from './playerFooting';
 import { going } from './playerGait';
+import { letDown, outAt, struggle } from './playerHeld';
 import { bodyOf, copyBody, layBoots, mixArms, mixBody, mixUpper, newBody, setBody, stepInto, turnBody, type BodyPose } from './playerRig';
 import { endOf, layWeapon } from './weaponGround';
 import { atHolster, gunOut, STOW } from './weaponStow';
@@ -57,6 +59,7 @@ export interface PlayerInput {
   kneel?: number; // 0 to 1: kneeling before an Elder Sign
   footing?: Footing; // where his boots stand in the world (none: where the clip has them)
   offered?: { out: number; closed: number }; // his free hand held out for what is given him, and closed on it: 0 to 1
+  held?: HeldPose; // what has hold of him, while the move is `held` (playerHeld.ts)
 }
 
 /** A clip of his at frame `t`, as a body. */
@@ -227,13 +230,28 @@ function walkOn(p: PlayerInput, clip: Clip, t: number, out: BodyPose): void {
  * back what it took, and sees it home. */
 const LEAVE: { frames: number; early: number; hands: Partial<Record<string, number>>; turn: number } = { frames: 18, early: 2, hands: { cane: 1, axe: 0.75 }, turn: 2 };
 
+/** In something's grip: his struggle (playerHeld.ts), his boots where they stand unless he is held up off them. Returns false if there is no clip of such a hold. */
+function heldFast(f: Figure, p: PlayerInput, h: HeldPose): boolean {
+  if (f.hold) f.hold.weapon = p.weapon;
+  const free = struggle(f, h, p.time, (out) => stand({ ...p, guard: false, guarding: 0 }, out), BODY);
+  if (free === undefined) return false;
+  if (p.footing && free >= 1) noteBoots(BODY, p.footing);
+  else if (p.footing) tread(BODY, p.footing, false); // (a boot that bears weight stays where it is as he is dragged about over it, and one he lifts is let go)
+  lay(BODY, p, 0);
+  setBody(f, BODY);
+  const drawn = isDrawn(p);
+  f.held = { drawn, props: [], tucked: drawn };
+  return true;
+}
+
 /** The figure in the middle of a move, from its clip. Returns false if there is none. */
 export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (!p.move || !p.def) return false;
+  if (p.move === 'held' && p.held) return heldFast(f, p, p.held);
   const clip = clipOf(p.weapon, p.move);
   if (!clip) return false;
   if (f.hold) f.hold.weapon = p.weapon;
-  const t = clipTime(clip, p.def, p.frame);
+  const t = outAt(f, p.move, clipTime(clip, p.def, p.frame), clip.frames);
   if (p.def.walk) walkOn(p, clip, t, BODY);
   else {
     bodyOf(sampleClip(clip, t, pose), BODY);
@@ -245,6 +263,7 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
     const back = clip.marks.took === undefined ? 0 : clip.marks.props + STOW.home * SIM.hz;
     if (k > 0) (stand({ ...p, guard: false, guarding: 0 }, STANCE), stepInto(BODY, STANCE, k, smoothstep(t, from, lerp(from, end, LEAVE.hands[p.weapon ?? 'cane'] ?? 0.6)), back > from ? smoothstep(t, back, end) : undefined));
   }
+  const gripped = letDown(f, p.weapon, p.move, p.frame, p.time, BODY);
   putAway(f, p, BODY);
   if (p.footing && !p.def.walk) noteBoots(BODY, p.footing);
   const stow = clip.stow && t >= clip.stow.from && t < clip.stow.to ? clip.stow : undefined;
@@ -252,8 +271,9 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
   setBody(f, BODY);
   const [took, until] = [clip.marks.took ?? 0, p.move === 'unbar' ? -Infinity : clip.marks.props ?? Infinity]; // what the hand takes up is in it from the one frame, and goes at the other (a flask thrown, the revolver home in its leather); no match for a door's bar
   const drawn = !clip.bare && (clip.drawn || isDrawn(p));
-  const own = clip.props.length > 0 || (drawn && gunOut(f, p.time));
+  const own = clip.props.length > 0 || (drawn && (gunOut(f, p.time) || t < (clip.marks.sheath ?? 0))); // (out of a hold he has yet to take the sheath from his belt)
   f.held = { drawn, stow, yet: own && t < took ? clip.props[0] : undefined, props: own ? (t >= took && t < until ? (roundIn(clip, t) ? [...clip.props, 'round'] : clip.props) : []) : drawn ? ['sheath'] : [], tucked: (drawn && own && !clip.props.includes('sheath')) || (clip.bare && isDrawn(p)), bare: clip.bare };
+  if (gripped && p.def.hold) Object.assign(f.held, { props: [], tucked: drawn }); // (dead in a grip, he has the sheath in his belt still)
   if (f.skin?.fitted && Number.isFinite(until)) f.skin.release = t - until;
   if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);
   return true;

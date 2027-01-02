@@ -82,6 +82,7 @@ export const PLAYER_PARTS: readonly PlayerPart[] = [
   { id: 'prop_flask', joint: 'handL', group: 'prop:flask', tex: 'cloth', glow: 0, at: [-0.05416, -0.1241, 0.1444], turn: [0.5845, -0.4653, -0.5324, 0.398] },
   { id: 'prop_laudanum', joint: 'handL', group: 'prop:laudanum', tex: 'cloth', glow: 0, at: [-0.03817, -0.1105, 0.1364], turn: [0.5699, -0.4737, -0.525, 0.4185] },
   { id: 'prop_match', joint: 'handL', group: 'prop:match', tex: 'cloth', glow: 0.6, at: [-0.02364, -0.09643, 0.00956], turn: [-0.2174, -0.02966, -0.1491, 0.9642] },
+  { id: 'prop_oilcloth', joint: 'handL', group: 'prop:oilcloth', tex: 'cloth', glow: 0, at: [-0.01903, -0.09316, 0.0486], turn: [0.5475, -0.4795, -0.5197, 0.4475] },
   { id: 'prop_powder', joint: 'handL', group: 'prop:powder', tex: 'cloth', glow: 0, at: [-0.04475, -0.03314, 0.08267], turn: [0.4555, -0.4903, -0.135, 0.7307] },
   { id: 'prop_round', joint: 'handR', group: 'prop:round', tex: 'cloth', glow: 0, at: [0.034, -0.118, 0.042], turn: [0.03102, 0.805, 0.591, -0.04225] },
   { id: 'prop_sheath', joint: 'handL', group: 'prop:sheath', tex: 'cloth', glow: 0, at: [-0.027, -0.02111, -0.0331], turn: [-0, 0.9063, -0.4226, 0] },

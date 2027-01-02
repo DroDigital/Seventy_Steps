@@ -4,7 +4,7 @@
 `parts` writes src/data/player/playerIndex.ts (each part: its joint, texture, group, glow and place) and playerPack.ts (each part's triangles): what he holds and wears
 (model.py), and his body as the figure falls back to when public/people/investigator.s7m cannot be read: the coarsest level of that body (body/build.py), let down out of its
 bind and cut at the joints. `hands` writes playerHands.ts: how each hand closes on what it holds (body/holds.py). `clips` writes playerClips.ts: every clip of clips/*.py and of motion/ solved into a rotation for each joint on each 60 Hz frame. `--only` bakes
-those clips again and keeps the rest as they are.
+those clips again and keeps the rest as they are; `parts --only prop_oilcloth` does the same for a thing he holds, and needs no build of his body.
 
 A part's blob (little endian): uint16 points, uint16 faces, uint16 colours; float32 box (lo xyz, hi xyz); int16 points within the box; uint16 face indices; uint8 colour index
 for each face; float32 colours (r, g, b) as the game draws them. Points are in the joint's own frame and welded; the game draws every face flat.
@@ -180,6 +180,42 @@ def bake_parts():
     print(f'baked {len(rows)} parts, {tris} triangles of them the body to fall back on')
 
 
+def bake_things(only):
+    """`parts --only prop_oilcloth,...`: these parts alone made again (or made for the first time) and put in their places in what is already baked, the rest left as it is: what he carries can be made
+    without his body's build at hand."""
+    import model as M
+    made = {p.name: p for p in M.parts(np.eye(4))}
+    for name in only:
+        if name not in made or name == 'holstered':
+            raise SystemExit(f'{name}: not a thing that can be made without the body; those that can: {", ".join(k for k in made if k != "holstered")}')
+    for file, line in (('playerIndex.ts', index_line), ('playerPack.ts', pack_line)):
+        path = os.path.join(OUT, file)
+        with open(path) as f:
+            text = f.read().split('\n')
+        for name in only:
+            new, mark = line(made[name]), re.compile(rf"^  (\{{ id: '{name}'|{name}:)")
+            at = next((i for i, t in enumerate(text) if mark.match(t)), None)
+            if at is not None:
+                text[at] = new
+                continue
+            peers = [i for i, t in enumerate(text) if re.match(r"^  (\{ id: 'prop_|prop_\w+:)", t)]
+            after = [i for i in peers if re.search(r'prop_\w+', text[i]).group() < name]
+            text.insert((after[-1] + 1) if after else peers[0], new)
+        with open(path, 'w') as f:
+            f.write('\n'.join(text))
+    print(f'baked {", ".join(only)}')
+
+
+def index_line(p):
+    at, turn = np.asarray(p.at, float), p.turn
+    return (f"  {{ id: '{p.name}', joint: '{p.joint}', group: '{p.group}', tex: '{p.tex}', glow: {p.emissive:g}{', at: ' + ts_list(at) if np.any(at) else ''}"
+            f"{', turn: ' + ts_list([*turn[1:], turn[0]]) if turn and abs(turn[0]) < 1 else ''} }},")
+
+
+def pack_line(p):
+    return f"  {p.name}: '{blob(*(np.asarray(getattr(p.shape, k), float if k != 'f' else int) for k in 'vfcg'))[0]}',"
+
+
 def bake_hands():
     sys.path.insert(0, os.path.join(HERE, 'body'))
     import grip as G
@@ -285,7 +321,7 @@ if __name__ == '__main__':
     only = a[a.index('--only') + 1].split(',') if '--only' in a else None
     what = [w for w in a if w in ('parts', 'hands', 'clips')] or ['parts', 'hands', 'clips']
     if 'parts' in what:
-        bake_parts()
+        bake_things(only) if only and 'parts' in a else bake_parts()
     if 'hands' in what:
         bake_hands()
     if 'clips' in what:

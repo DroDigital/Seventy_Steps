@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import type { ActKind } from '../data/npcActs';
 import { FALL } from '../data/tuning';
+import type { HeldPose } from '../data/holdStyles';
 import type { MoveDef } from '../data/moves';
 import type { Figure } from './figures';
 import { settle, stride, type Ground } from './gait';
@@ -50,6 +51,7 @@ export interface PoseInput {
   draw?: number;
   footing?: Footing; // ...and where his boots stand in the world (playerFooting.ts)
   offered?: { out: number; closed: number }; // ...and how far his free hand is held out for what is given him (finalePose.ts), and closed on it: 0 to 1
+  held?: HeldPose; // what has hold of him, while the move is `held` (playerHeld.ts)
   drop?: { t: number; spin: number; sea?: { since: number; held: number } }; // over an edge: seconds into the fall, and which way it tumbles, 1 head first (round 54); in the sea (round 55): seconds since it met the water (-1 before), and seconds the tentacle has had it
 }
 

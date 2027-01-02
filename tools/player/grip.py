@@ -107,6 +107,7 @@ OFF = {
     'powder': dict(down=(0.25, -0.55, -0.80), edge=(-0.8, -0.6, 0), seat=(0, -0.100, 0.03), at=(-0.045, -0.104, 0.006)),
     'match': dict(down=(-0.30, -0.86, 0.41), edge=(0, 0.4, 0.9), seat=(0, -0.035, 0.02), at=(-0.034, -0.118, 0.042)),
     'book': dict(down=(1, 0, 0), edge=(0, -1, 0), seat=(0, -0.102, 0.09), at=(-0.030, -0.098, 0.004)),
+    'oilcloth': dict(down=(0.06, 0.14, -0.99), edge=(-1, 0, 0), seat=(0, -0.050, 0.02), at=(-0.036, -0.086, -0.002)),  # wound about a blade that runs through his fist to the little finger's side (clips/coat.py)
     'sheath': dict(down=(0, -0.6428, 0.766), edge=(0, -0.766, -0.6428), seat=(0, -0.06, 0.02), at=(-0.027, -0.075, 0.0)),  # the sword-cane's, by its mouth, as the right hand has the blade
     'haft': dict(down=(0, -0.42, 0.907), edge=(0, -0.907, -0.42), seat=(0, 0, 0.02), at=(-0.029, -0.074, 0.0)),  # an axe's haft or a hilt held in both hands
 }

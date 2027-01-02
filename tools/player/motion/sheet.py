@@ -18,7 +18,7 @@ BONES = [('body', 'chest', .15), ('chest', 'head', .11), ('clavR', 'armR', .07),
 RIGHT, LEFT, MID = (222, 98, 62), (72, 120, 196), (178, 176, 168)
 
 
-ITEM = {'sheath': (0.0, -0.71), 'gun': (-0.02, -0.3), 'laudanum': (0.0, -0.2), 'vial': (0.0, -0.2), 'syringe': (0.0, -0.2), 'flask': (-0.04, -0.26), 'match': (0.0, -0.08), 'book': (0.0, -0.2)}  # what his left hand has, from one end to the other
+ITEM = {'sheath': (0.0, -0.71), 'gun': (-0.02, -0.3), 'laudanum': (0.0, -0.2), 'vial': (0.0, -0.2), 'syringe': (0.0, -0.2), 'flask': (-0.04, -0.26), 'match': (0.0, -0.08), 'book': (0.0, -0.2), 'oilcloth': (0.075, -0.11)}  # what his left hand has, from one end to the other
 
 
 def rows(clips, out, yaws=(90, 180), n=10, scale=100, cell=(190, 215), length=None, every=False, world=True):
