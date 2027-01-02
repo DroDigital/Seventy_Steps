@@ -170,7 +170,10 @@ keeps between its blows, so that one alone is something to watch and three cost 
 
 ## 7. The purses
 
-Each purse of docs/LOOT.md gives up a part of its lamp oil, rounds and salts for the oil that belongs to who carries it.
+Each purse of docs/LOOT.md gives up a part of its lamp oil, rounds and salts for the oil that belongs to who carries it: in a hundred of what it holds, the pockets of men have five each of aconite and phosphorus and four of Leech Oil,
+the dead six of Leech Oil and five of phosphorus, the sea five each of Leech Oil and rime, the dens seven of aconite, the dream ten of the moon-tree, those that know six of rime. Every purse has a little of each. A journey in which every
+ordinary foe falls once leaves about thirty of each (`node tools/foe_loot.mjs`, 2027-01-02: Leech 28, rime 29, aconite 30, phosphorus 33, moon-tree 35), beside 67 flasks of lamp oil: one greater foe in ten leaves a bottle, and
+one lesser in twenty-two or so, so that an oil is something to keep for a fight that wants it, and never something to farm for.
 
 ## 8. The land
 

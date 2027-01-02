@@ -55,6 +55,14 @@ export function clearAils(): void {
   last = NaN;
 }
 
+/** What ailed a body goes from it as it lies, each at its own pace (a row kept of one that has fallen: models/modelFallen.ts): the fire burns out, the rime thaws. */
+export function fadeAils(row: Float32Array, dt: number): void {
+  AFFLICTION_IDS.forEach((kind, i) => {
+    const at = SKIN_AIL * 4 + i;
+    if (row[at]! > 0) row[at] = Math.max(0, row[at]! - AIL_EASE[kind].goes * dt);
+  });
+}
+
 /** Written into a creature's row, for the skin to draw (shaders/ailed.ts). */
 export function layAils(id: Entity, rows: Float32Array, o: number): void {
   const at = o + SKIN_AIL * 4;

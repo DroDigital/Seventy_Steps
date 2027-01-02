@@ -5,7 +5,7 @@ import { AIL_EASE, BLADE_SPAN, COAT_FX, OIL_LOOK } from '../src/data/ailLook';
 import { BLADE_OIL_IDS, COATING } from '../src/data/bladeOils';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { WEAPONS } from '../src/data/weapons';
-import { ailsOn, ailTarget, clearAils, layAils, stepAils } from '../src/render/ailShown';
+import { ailsOn, ailTarget, clearAils, fadeAils, layAils, stepAils } from '../src/render/ailShown';
 import { clothAt, oilShare } from '../src/render/bladeCoat';
 import { SKIN_AIL, SKIN_HEADER } from '../src/render/shaders/skinRow';
 import { cure, fullOf, load } from '../src/systems/afflictions';
@@ -64,6 +64,18 @@ describe('an affliction on a body', () => {
     expect(SKIN_AIL + 2, 'both within the header').toBeLessThanOrEqual(SKIN_HEADER);
     layAils(g.player.id, rows, SKIN_HEADER * 4);
     expect([...rows.subarray(at, at + 8)]).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+  });
+});
+
+describe('a body that has fallen', () => {
+  it('burns out and thaws as it lies, and nothing else of its row is touched', () => {
+    const row = new Float32Array(SKIN_HEADER * 4).fill(0.5);
+    const at = SKIN_AIL * 4;
+    fadeAils(row, 0.1);
+    AFFLICTION_IDS.forEach((kind, i) => expect(row[at + i], kind).toBeCloseTo(0.5 - AIL_EASE[kind].goes * 0.1, 5));
+    for (let i = 0; i < 600; i++) fadeAils(row, 1 / 60);
+    expect([...row.subarray(at, at + AFFLICTION_IDS.length)]).toEqual(AFFLICTION_IDS.map(() => 0));
+    expect([...row.subarray(0, at)].every((v) => v === 0.5)).toBe(true);
   });
 });
 
