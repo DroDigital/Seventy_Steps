@@ -16,7 +16,7 @@ and poppy-crowned”, and on its base “’ΥΠΝΟΣ”.
 |---|---|---|
 | Slight, black-clad | A pale man in a grey suit with a halo. Frames 1955, 1972, 1966, 1972m, 1962, 1963. | A slight man in black: a plain dark coat and trousers of the tale’s day, no halo (decision 6). |
 | Oval wan face, youthful in the dream; a marble-white Olympian brow; thick waving hair and small full beard, raven touched with grey | No beard; violet glowing eyes in the attack frames | The dream’s face: youthful cheeks, a high white brow, thick waving dark hair greying, a small full beard. |
-| Immense, sunken, wildly luminous black eyes | Violet glow | Black eyes, deep-set, painted wet and bright; no light added and no violet. |
+| Immense, sunken, wildly luminous black eyes | Violet glow | Black eyes, deep-set, painted wet and bright, no violet; and, 2027-01-01 (docs/EYES.md), a cold light in the black of them while their lids are up: "wildly luminous", "its burning eyes". |
 | His hair and beard become snow-white as he ages | — | At 50% the hair and beard turn white (a second paint of the same body, not a second body). |
 | “Poppy-crowned”, the bust that is left | — | Eight dark red poppies in his locks from the first: the one colour on him, and what his ring blow sheds. |
 
@@ -186,7 +186,7 @@ the blows, `_fall` his wounds, his coming, his change and his end).
 - **The face** (`hypnos_face.py`), nine shapes: `lids` (they stand half way in his sleep), `wide` (the eyes start open past
   their own opening), `hollow` (cheeks, temples and what lies under his eyes sunk), `whiten` (the locks and the beard drawn
   in and thinned, while the page behind them turns), `fear` (the fixed smile gone), `round` (for his speech), `brow`,
-  `furl`, `breath`. No light is added to the eyes: they are black, wet and set deep.
+  `furl`, `breath`. No light was added to the eyes, black, wet and set deep, until 2027-01-01 (docs/EYES.md): they have a cold one now, none while he sleeps.
 - **Two carriages.** *Asleep*: upright, the weight a little on his right leg, the head set level and inclined a hair, the
   hands hanging open. *Hunted* (from half his life): the knees given, the trunk bowed over them, the shoulders up about his
   ears, the head thrust forward and low, the hands half up before him. What both phases play is made twice (`<clip>@1`).
