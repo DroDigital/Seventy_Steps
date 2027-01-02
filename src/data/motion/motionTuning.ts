@@ -60,6 +60,7 @@ export const FEET = {
   strikes: [0.3, 34 * DEG] as const, // the same in a blow, a reel or a leap aside, when it has other things to do
   settle: 0.32, // seconds such a step takes, and in a blow
   quick: 0.22,
+  sooner: 0.6, // of a body larger than a man, the power of its own time that such a step as it stands takes
   lands: 0.26, // and of a foot in the air as the body stops
   on: [0.045, 0.16] as const, // how much further on than where it is to stand that one comes down: as far as it was going in so many seconds, and of the leg at the most
   lead: 0.42, // how much of a step's own time ahead of the body the foot comes down as the body goes on
@@ -199,7 +200,11 @@ export const HEFT = {
   comes: 0.055, // seconds its trunk takes to come over into either
   turn: 0.105, // seconds the hips are behind the facing as it turns...
   turned: 17 * DEG, // ...at the most this far
-  chest: 0.3, // and how much of that the chest shares
+  leads: 0.06, // and the chest before it: the shoulders go round after the head, and take the rest with them...
+  led: [7 * DEG, 15 * DEG] as const, // ...at the most this far of one that looks where it goes, and of one that has no head to
+  winds: 0.09, // seconds they take to
+  banks: [6 * DEG, 13 * DEG] as const, // and how far over it leans to the side it turns to, on its feet and in the air (one that looks where it goes half as far)
+  dips: 0.012, // of the height, how far it goes down into its knees for that
 } as const;
 
 /**
@@ -212,33 +217,50 @@ export const SLIP = {
   carried: 14,
   far: 3.2, // metres it is carried
   strides: 8, // of its legs: further than this it cannot step, and springs
-  lifts: [2.2, 0.4] as const, // when each foot leaves the ground: the one behind drives it off
-  lands: [18.6, 15.4] as const, // and when it is set down: not before the ground has stopped going by under it (`carried`), or it slides
+  steps: [1, 2] as const, // ...and so few of them, or fewer, are one stride, that it takes with a foot always on the ground; so many, or more, a leap
+  rides: { over: 16, size: 0.4, most: 22 } as const, // the frames a man's body takes to go that way, from a stand and to one; the power of its size that a larger one takes longer; and the most (the simulation has it there in `carried`, and lets it be struck from the twelfth on, where it is drawn: by then that is to be near where its own blows set out from, a third of a metre behind in a man and a tenth of the height in a giant)
+  stopped: 0.05, // seconds in which one that is stopped on its way is drawn where the simulation has it
+  push: 0.54, // of its leg: how far the body goes before the foot behind it is drawn off the ground: that one drives it
+  stretch: 0.55, // and how far out it can set down the one in front
+  lifts: 0.8, // the frame in which that one leaves the ground, at a man's size
+  swings: 8, // the frames it takes to come down, at the least
+  then: 1, // how long it has been down, at the least, before the foot behind is taken up...
+  brings: 8.5, // ...and how many frames that is brought in over, at the least
+  lands: 19, // when it is set down, at the soonest
   gathers: 22, // from when on it may set its feet right again
-  reach: [-0.34, 0.34] as const, // how far out it is in the air, the way it goes...
+  reach: [-0.3, 0.34] as const, // how far out it is in the air, the way it goes...
   ends: [-0.02, 0.2] as const, // ...and as it comes down
-  high: [0.16, 0.13] as const, // of the leg: how high the lowest of it is carried over the ground
-  flat: 4, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown)
+  high: [0.13, 0.11] as const, // of the leg: how high the lowest of it is carried over the ground
+  low: 0.2, // ...and how much of that is left for one who throws nothing of himself into it (`Motion.slips`)...
+  near: 0.3, // ...and of how far off its feet are put, and how far it is pushed: under a robe to the floor they stay together, or they kick it wide
+  treads: 0.35, // and how much less, of one that takes the whole of it in a stride
+  flat: [2.2, 4] as const, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown). The one behind is still on its toes as it is drawn after him
   tips: [38, -10] as const, // degrees its heel is up: the foot behind trails its toes, the one before it comes down heel first
   soon: 0.45, // of its swing: how long a foot takes from where it was left to that course
-  staff: { soon: 0.07, trails: -0.1, high: 0.12, tips: 16 }, // a cane is no foot: it is caught up at once (seconds), and its tip trails after its hand (of the arm and the cane, and degrees)
-  behind: 0.17, // of the height: how far its hips may be behind where the simulation has it as it drives itself off (it cannot be struck then)
-  springs: 26, // how quickly its posture follows these, radians a second
+  staff: { push: 0.32, soon: 0.07, trails: -0.1, high: 0.12, tips: 16 }, // a cane is no foot: it is leant on till the body has gone so far (of the arm and the cane); it is caught up at once (seconds), and its tip trails after its hand (of the arm and the cane, and degrees)
+  plants: [0.013, 0.12] as const, // seconds in which a hand that was up is set down for it (`MotionSteps.plants`), and is up again after it
+  heeds: 0.35, // of one that has a clip for it: how much of what hangs from it swings after it, for the clip has the most of that: an arm had it twice over, and shot out
+  own: 36, // frames over which it does what is its own in it (`Motion.aside`): what comes last is still on its way home as it stands
+  springs: 44, // how quickly its posture follows these, radians a second
   hips: 0.35, // of what its chest does, how much its hips do
   level: 0.35, // and of all that, how much a body does that lies along its spine
-  body: { // by frame: how far it sinks (of the height); how far its chest bows toward the blow it backs from, and at any time; how far it leans the way it goes; its arms put out, its elbows bent, its shoulders up: degrees
-    sinks: [[0, 0.014], [2, 0.046], [8, -0.022], [14, 0.006], [18, 0.074], [22, 0.05], [28, 0.012]],
-    bows: [[0, 5], [3, 15], [9, 13], [15, 5], [19, -3], [27, 0]],
-    hunkers: [[0, 2], [3, 6], [9, 3], [14, 5], [18, 13], [22, 8], [28, 2]],
-    leans: [[0, 4], [3, 9], [8, 2], [14, 5], [18, 13], [23, 3], [27, -1]],
-    out: [[0, 4], [3, 11], [9, 20], [15, 19], [19, 10], [28, 0]],
-    bend: [[0, 8], [3, 20], [9, 26], [15, 16], [19, 26], [28, 4]],
-    hunch: [[0, 3], [3, 7], [10, 4], [18, 7], [28, 0]],
+  across: 0.7, // of how far a hand swings out from the body, how far it swings in across it
+  body: { // by frame: how far it sinks (of the height); how far its chest bows toward the blow it backs from, and at any time; how far it leans the way it goes, and hangs back against it before it lands; its arms put out, its elbows bent, its shoulders up; and how far its hands are left behind the way it goes, or carried on past it: degrees
+    sinks: [[0, 0.016], [3, 0.07], [8, 0], [12, -0.008], [17.5, 0.098], [21, 0.07], [28, 0.01]],
+    bows: [[0, 5], [3, 16], [9, 11], [15, 5], [19, -2], [27, 0]],
+    hunkers: [[0, 2], [3, 9], [8, 2], [13, 5], [18, 15], [22, 9], [28, 2]],
+    leans: [[0, 1], [4, 14], [9, 4], [13, -5], [18, 14], [23, 4], [28, -1]],
+    out: [[0, 1], [4, 6], [9, 11], [15, 10], [20, 6], [28, 0]],
+    bend: [[0, 4], [3.5, 20], [9, 10], [14, 14], [19, 24], [28, 3]],
+    hunch: [[0, 2], [3.5, 9], [9, 3], [17, 9], [28, 0]],
+    drags: [[0, 0], [4, 15], [9, 21], [13, 9], [18, -22], [23, -12], [30, 3]],
   },
+  stride: { sinks: 0.62, bows: 0.6, hunkers: 0.8, leans: 0.6, out: 0.3, bend: 0.7, hunch: 0.8, drags: 1 }, // and how much of each there is of a body that takes it in one stride
   spring: { // one that springs: how high in the middle of it, metres (what a body rises that is so long in the air); how far its nose is up as it goes and down as it comes, degrees; how far it sinks where it lands, of the leg, and over which frames
     rounds: 0.8, // of its run's loop, that it goes through in the air
     stays: 0.07, // seconds it stays as it has come down, before it turns to its quarry again
     high: 0.067, nose: [16, 12] as const, sinks: 0.3, over: [14, 24] as const,
+    behind: 0.17, // of the height: how far its hips may be behind where the simulation has it as it drives itself off (it cannot be struck then)
   },
 } as const;
 
@@ -249,6 +271,9 @@ export const GAZE = {
   aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
   aimed: 0.3, // ...and has so much of that left
   thrown: [12 * DEG, 34 * DEG] as const, // so far over its quarry a blow has it look before that is a head thrown back (`MotionGaze.throws`), and from there on it is one wholly
+  lost: [14 * DEG, 40 * DEG] as const, // who is so far off where it looks has gone round it, from the one little by little to the other wholly...
+  finds: 2.2, // ...and is looked for so many times as quickly as it looks about
+  reels: [0.68, 1] as const, // of its clip: as it reels it looks at nobody till the one, and has found him again by the other
   gathers: 14400 * DEG, // how quickly a head can be set turning or stopped for its look, a second each second (four degrees a frame each frame)
   plumb: 0.85, // of a bowed head's turn, how much what hangs from it by its own weight does not follow (`MotionGaze.plumb`)
 } as const;
@@ -482,6 +507,7 @@ export const SERPENT = {
   corner: { rounds: 10, within: [1.0, 1.8] } as const, // how much the bend next to the trunk is let out as he goes off, and how many metres of him that takes in
   wave: { long: 3.6, wide: 0.4, over: 5 } as const, // the waves he goes in: from one to the next, how far to each side, and over how many points to both sides which way he goes there is seen
   bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
+  flung: { takes: 0.07, bends: 1.1, eases: 1.2 } as const, // how soon the coil he leaps out of is thrown open behind him, seconds; how far round the end of him trails then, radians; and from how many metres behind the trunk on that is all of it
   free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
   bears: 0.07, // and how high they are held
   eases: 14, // how quickly that span is drawn straight as he goes off another way, a second

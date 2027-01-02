@@ -2,7 +2,8 @@
  * Its look (docs/BOSS_MOTION.md): the head goes to its quarry before the body does, the neck with it and a little of the chest, and
  * follows it up, down and round as far as such a neck goes; now and then it looks a hair aside and back, as eyes do. What turning of the
  * head its clip has is mostly given up for it while there is a quarry; in a move of its own the head does what the move has it do, and
- * is only drawn some of the way to who it is meant for. Pure numbers, no Three.js.
+ * is only drawn some of the way to who it is meant for. Who has gone round it is looked for quickly, and before the body comes round to him.
+ * And one that reels from a blow looks at nobody: its head goes where that threw it. Pure numbers, no Three.js.
  */
 
 import { GAZE } from '../../../data/motion/motionTuning';
@@ -25,11 +26,13 @@ export interface Look {
   glances: number;
   aside: [yaw: number, up: number];
   laid: Float32Array; // what its head was last turned by for it, down and round, and how fast that changes
+  held: [down: number, round: number]; // and what that was as a blow put it out
 }
-export const createLook = (seed: number): Look => ({ yaw: 0, up: 0, vYaw: 0, vUp: 0, on: 0, at: 0, next: 1 + 2 * seed, glances: Math.floor(seed * 89), aside: [0, 0], laid: new Float32Array(4) });
+export const createLook = (seed: number): Look => ({ yaw: 0, up: 0, vYaw: 0, vUp: 0, on: 0, at: 0, next: 1 + 2 * seed, glances: Math.floor(seed * 89), aside: [0, 0], laid: new Float32Array(4), held: [0, 0] });
 
 export interface Quarry { left: number; up: number; ahead: number } // where it is from the body's feet, metres in the model's size
 
+const TURNS = 0.25; // radians a second: slower than this it does not come round
 const BEHIND = 1.1; // radians short of straight behind it: from there on a look that way is given up little by little
 const F = new Float32Array(3);
 const clamp = (v: number, low: number, high: number): number => Math.min(high, Math.max(low, v));
@@ -53,8 +56,8 @@ const C: [number, number] = [0, 0];
 const own: [number, number] = [0, 0];
 const to: [number, number] = [0, 0];
 
-/** `busy`: how far it is about a move of its own, 0 to 1; `acts`: or about that or an act (a howl, a change of phase). */
-export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stand: Stand, quarry: Quarry | null, dt: number, amount: number, busy: number, acts: number, root: number): void {
+/** `turns`: how fast it comes round, radians a second; `busy`: how far it is about a move of its own, 0 to 1; `acts`: or about that or an act (a howl, a change of phase); `reels`: how far a blow has just put it out. */
+export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stand: Stand, quarry: Quarry | null, turns: number, dt: number, amount: number, busy: number, acts: number, reels: number, root: number): void {
   if (rig.head < 0) return;
   look.on += ((quarry ? 1 : 0) - look.on) * near(0.35 * root, dt);
   if (quarry) {
@@ -70,9 +73,11 @@ export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stan
     const [dx, dy, dz] = [quarry.left - stand.p[o], quarry.up - stand.p[o + 1], quarry.ahead - stand.p[o + 2]];
     const flat = Math.hypot(dx, dz);
     let yaw = Math.atan2(dx, dz) + look.aside[0];
-    if (Math.abs(yaw) > 2.5 && yaw * look.yaw < 0) yaw = look.yaw; // (behind it: it does not swing its head from one shoulder to the other)
+    const way = Math.abs(turns) > TURNS ? turns : look.yaw;
+    if (Math.abs(yaw) > 2.2 && yaw * way < 0) yaw = way; // (behind it: it looks for him over the shoulder it turns to, and does not swing its head from one to the other)
     const up = Math.atan2(dy, Math.max(flat, 0.2)) + look.aside[1];
-    const w = (2 * Math.PI * spec.hz) / root;
+    const lost = smooth((Math.abs(clamp(yaw, -spec.yaw * DEG, spec.yaw * DEG) - look.yaw) - GAZE.lost[0]) / (GAZE.lost[1] - GAZE.lost[0]));
+    const w = (2 * Math.PI * spec.hz * (1 + (GAZE.finds - 1) * lost)) / root; // (who is still before it is followed with the eyes; who is gone round it is looked for with all of the head)
     [look.yaw, look.vYaw] = follow(look.yaw, look.vYaw, clamp(yaw, -spec.yaw * DEG, spec.yaw * DEG), w, dt);
     [look.up, look.vUp] = follow(look.up, look.vUp, clamp(up, -spec.down * DEG, spec.up * DEG), w, dt);
   }
@@ -89,8 +94,10 @@ export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stan
   const lost = 1 - (spec.keep ?? GAZE.keep) * (1 - busy);
   const thrown = (spec.throws ?? 0) * acts * smooth((to[0] - own[0] - GAZE.thrown[0]) / (GAZE.thrown[1] - GAZE.thrown[0])); // (a head its blow or its act throws back to howl, or to call on what is above, is not drawn down again)
   const { laid } = look;
-  for (const c of [0, 1]) { // (where its clip flings its head about, tumbling out of the air or thrown back, its look cannot be kept against that from one picture to the next: it comes back to it as a neck can)
-    chase(C, laid[c], laid[c + 2], (to[c] - lost * own[c]) * share * (c ? 1 : 1 - thrown), GAZE.gathers / root, dt);
+  for (const c of [0, 1] as const) { // (where its clip flings its head about, tumbling out of the air or thrown back, its look cannot be kept against that from one picture to the next: it comes back to it as a neck can)
+    const wants = (to[c] - lost * own[c]) * share * (c ? 1 : 1 - thrown);
+    if (reels <= 0) look.held[c] = laid[c];
+    chase(C, laid[c], laid[c + 2], wants + (look.held[c] - wants) * reels, GAZE.gathers / root, dt); // (put out by a blow it holds its head to nobody: where that throws it from how it was held, it goes)
     [laid[c], laid[c + 2]] = C;
   }
   const [down, round] = laid;

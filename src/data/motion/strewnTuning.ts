@@ -20,11 +20,13 @@ export const STREWN = {
   square: -0.1, // the cosine of the sharpest bend it goes down onto the ground in: past that it is peeled off further
   least: 2, // with fewer joints than this on the ground (its tip is one) it lies no longer
   alone: 0.004, // of the height: ...and one that is down there by itself is carried so high over it
+  sweeps: 0.06, // heights a second: ...as is one that goes over the ground quicker than this, off it: it is carried and not drawn along it
   pull: { by: 55, most: 440, hurries: 0.6, told: 2 } as const, // metres a second each second: how hard what of it is off the ground is drawn to where it is to be (muscle against weight: the same for every size); the most, where it has to be there by a strike; in how much of its time it is there at the soonest, to be over its place as it comes down; and how much quicker than it can follow the pace of that is taken in
   slackens: 0.12, // seconds in which one that was drawn out has its length again
   skids: 0.55, // how much of the way it still went as it came down it has left a frame later
   clears: 0.32, // how high it is carried over the ground, of what it still has to go along it...
   skims: 0.12, // ...or of what it goes in so many seconds at the pace it has, if that is more: what goes quickly does not sweep the ground
+  stiff: { much: 0.12, passes: 2, from: 0.06, takes: 0.15 } as const, // flesh is stiff: how much of the way to what its neighbours are off their clip's place by a joint off the ground is brought, how many times over; from how quick a going on (heights a second) it is all of that, and in how long
   wrings: 0.2, // seconds in which it is turned about its own length as its clip has it
   settles: 0.05, // and in which one that came down is quite down
   sways: 720 * DEG, // how fast a link whose clip has it under the ground may be turned round over that, a second

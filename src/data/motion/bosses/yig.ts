@@ -6,7 +6,17 @@
 
 import { cries, GIANT } from '../motionKinds';
 import { arms } from '../motionRigs';
-import type { Motion } from '../motionTypes';
+import type { Motion, MotionStroke } from '../motionTypes';
+
+/** His crawl goes up through the man on it: each push of the coil throws him over to its side and sinks him on it, his head the last to come after and held level; the arms row against it. */
+const CRAWLS: readonly MotionStroke[] = [
+  { bones: /^hips$/, turn: [4, 0, 0], move: [0, -0.022, 0], beats: 2, side: 'own' },
+  { bones: /^(hips|spine|chest)$/, turn: [0, 3, 4.5], beats: 1, late: 0.07, side: 'own' },
+  { bones: /^(neck|nape)$/, turn: [0, -3, -6], beats: 1, from: 0.12, side: 'own' },
+  { bones: /^arm[LR]$/, turn: [0, 9, 3], beats: 1, from: 0.08, side: 'own' },
+  { bones: /^fore[LR]$/, turn: [-7, 5, 0], beats: 1, from: 0.16, side: 'own' },
+  { bones: /^wing(tip)?[LR]$/, turn: [0, -6, 9], beats: 2, late: 0.06, side: 'pair' },
+];
 
 export const MOTION: Motion = {
   ...GIANT,
@@ -32,6 +42,8 @@ export const MOTION: Motion = {
     { bones: /^tongue\d$/, hz: 5, damp: 0.3, share: 0.5, most: 22 },
   ],
   adds: { // (his clips move his head and his jaws, and leave the length of him below them standing like a post)
+    walk: [{ from: 0, to: 72, round: true, does: CRAWLS }],
+    run: [{ from: 0, to: 44, round: true, does: CRAWLS }],
     yig_fangs: [{ from: 1, to: 33, does: [ // (drawn back into his crook before the bite)
       { bones: /^(hips|spine|chest)$/, turn: [-7, 0, 0], hold: 0.4, side: 'own' },
       { bones: /^(neck|nape)$/, turn: [-12, 0, 0], hold: 0.4, from: 0.05, side: 'own' },
@@ -106,6 +118,7 @@ export const MOTION: Motion = {
         { bones: /^(tail3|rattle)$/, turn: [0, 10, 0], beats: 10, side: 'own' },
         { bones: /^hand[LR]$/, turn: [-12, 0, 0], beats: 1.5, side: 'pair' },
       ] },
+      { from: 52, to: 152, does: [{ bones: /^wing[LR]$/, turn: [-24, 0, 0], hold: 0.5, side: 'pair' }] }, // (and the tent of his wings comes down over him, the one fold after the other)
     ],
     phase: [{ from: 16, to: 112, does: [ // (the serpent in him comes up through the man: it goes up the length of him, three times over)
       { bones: /^(hips|spine|chest|neck|nape)$/, turn: [-2, 0, 12], beats: 3, late: 0.05, side: 'own' },
@@ -140,7 +153,13 @@ export const MOTION: Motion = {
     give: 1.7, pain: 1.2, guard: 0.45, looks: 0.4, slow: 0.9,
     own: [
       cries(24, 1),
-      { over: 1.8, does: [{ bones: /^tail[12]$/, turn: [12, 0, 0], hold: 0.5 }, { bones: /^(tail3|rattle)$/, turn: [0, 11, 0], beats: 10 }] },
+      { not: /^rattle$/, over: 1.8, does: [{ bones: /^tail[12]$/, turn: [12, 0, 0], hold: 0.5 }, { bones: /^(tail3|rattle)$/, turn: [0, 11, 0], beats: 10 }] },
+      // (what is struck above it goes down into the coil: it clenches under him, from the trunk out, and the end of him lashes last of all)
+      { not: /^(coil|tail)$/, over: 1.3, does: [
+        { bones: /^coil([1-9]|1\d)$/, turn: [0, 0, 0], size: [0.15, 0.15, 0.15], hold: 0.25, late: 0.03, to: 0.6 },
+        { bones: /^coil([6-9]|1\d)$/, turn: [0, 6, 0], beats: 1.5, from: 0.08, late: 0.03, side: 'own' },
+        { bones: /^tail[1-3]$/, turn: [14, 22, 0], beats: 1.5, from: 0.3, late: 0.06, side: 'own' },
+      ] },
       // the trunk: thrown back from it, all the length of him, and the neck drawn into its crook over that, the arms flung wide with their claws out
       { at: /^trunk$/, over: 1.15, does: [
         { bones: /^(hips|spine|chest)$/, turn: [-8, 0, 0], hold: 0.6, to: 0.85, late: 0.03, along: true },
@@ -192,7 +211,19 @@ export const MOTION: Motion = {
         { bones: /^(neck|nape)$/, turn: [-6, 12, 0], hold: 0.5, from: 0.05 },
       ] },
       { at: /^wing$/, over: 1.2, does: [{ bones: /^wing[LR]$/, turn: [0, -12, 22], side: 'far', beats: 2 }] },
-      { at: /^tail$/, over: 1.3, does: [
+      // the rattle, that is his voice: it is dumb. He throws himself down over it and mantles it with both wings, as a hawk does what it will not give up, his face up at you from under them
+      { at: /^rattle$/, over: 1.6, does: [
+        { bones: /^(hips|spine|chest)$/, turn: [14, 0, 0], hold: 0.55, late: 0.03, to: 0.9 },
+        { bones: /^hips$/, turn: [0, 0, 0], move: [0, -0.06, 0], hold: 0.55, to: 0.9 },
+        { bones: /^(neck|nape)$/, turn: [-9, 0, 0], hold: 0.55, from: 0.05 },
+        { bones: /^head$/, turn: [-14, 0, 0], hold: 0.5, from: 0.08 },
+        { bones: /^wing[LR]$/, turn: [0, 30, 16], side: 'pair', hold: 0.6, from: 0.04 },
+        { bones: /^wingtip[LR]$/, turn: [0, 24, 0], side: 'pair', hold: 0.55, from: 0.1 },
+        { bones: /^arm[LR]$/, turn: [-16, 0, 20], side: 'pair', hold: 0.55, from: 0.05 },
+        { bones: /^fore[LR]$/, turn: [-18, 0, 0], side: 'pair', hold: 0.5, from: 0.1 },
+        { bones: /^tail[1-3]$/, turn: [-8, 14, 0], hold: 0.55, late: 0.04 },
+      ] },
+      { at: /^tail$/, not: /^rattle$/, over: 1.3, does: [
         { bones: /^coil([3-9]|1[0-5])$/, turn: [0, 5, 0], beats: 1.5, late: 0.03, side: 'own' }, // (the coil is drawn in from it, bend by bend, and he turns to see)
         { bones: /^(hips|spine|chest)$/, turn: [-4, 11, 0], hold: 0.6 },
         { bones: /^(neck|nape)$/, turn: [4, 12, 0], hold: 0.5, from: 0.06 },

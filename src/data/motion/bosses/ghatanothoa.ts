@@ -36,6 +36,22 @@ const looks = (whose: string, down: number, left: number, more: More = {}): Moti
 const slops = (by: number, beats: number, more: More = {}): MotionStroke =>
   ({ ...more, bones: FLESH, turn: NONE, size: [by, -by, by], beats, side: 'own', late: 0.05 });
 
+/** The sixteen arms strewn about him, and how far round each lies from straight ahead, degrees to its left. */
+const ARMS: Readonly<Record<string, number>> = {
+  rootL1: 12, rootL2: 34, skirtL1: 55, skirtL2: 80, skirtL3: 100, skirtL4: 123, skirtL5: 148, skirtL6: 167,
+  rootR1: -11, rootR2: -35, skirtR1: -55, skirtR2: -79, skirtR3: -102, skirtR4: -122, skirtR5: -148, skirtR6: -168,
+};
+
+/** Arms of it lifted off the ground, `deg` at each of their joints from `first` to `last`: each the way it lies, over its own root. */
+const lifts = (which: (round: number, arm: string) => boolean, deg: number, more: More = {}, first = 1, last = 5): readonly MotionStroke[] =>
+  Object.entries(ARMS).filter(([arm, round]) => which(round, arm)).map(([arm, round]) => {
+    const [x, z] = [-deg * Math.cos((round * Math.PI) / 180), deg * Math.sin((round * Math.PI) / 180)];
+    return { late: 0.01, ...more, bones: new RegExp(`^${arm}_[${first}-${last}]$`), turn: [x, 0, z], side: 'own' };
+  });
+
+/** How far one arm lies round him from another, degrees. */
+const apart = (a: number, b: number): number => Math.abs(((a - b + 540) % 360) - 180);
+
 /**
  * Too vast to be driven: the hill of it is rocked away from the blow and heaves back over it, the jelly shivers outward from the place, and the
  * tentacles beside that shrink. By `feels` the trunk goes to the place: coiled before its face as it is at first it is only put out from there, reared it bows
@@ -73,11 +89,15 @@ const struck = (draws: number, feels: readonly MotionStroke[], guards: readonly 
       ...lids('LMR', -30, { to: 0.7 }),
       ...leans([-7, 0, 0], { along: true, to: 0.7, hold: 0.4 }),
     ] },
-    { at: /^(root|skirt)[LR]\d$/, over: 1.2, does: [ // one of so many: that is snatched in, and the weight goes off it over to the other side
-      ...leans([-8, 0, 0], { toward: true, to: 0.75, hold: 0.45 }),
-      slops(0.06, 1.5, { from: 0.05 }),
-      looks('LMR', 9, 0, { from: 0.08, to: 0.8 }),
-    ] },
+    // One of so many: that is snatched up off the ground and rolled in on itself like a burnt leaf, those on both sides of it start up after it, and the hill goes over away from there.
+    ...Object.entries(ARMS).map(([arm, round]) => ({ at: new RegExp(`^${arm}$`), over: 0.66, does: [
+      ...lifts((_, one) => one === arm, 20, { to: 0.85, hold: 0.55 }, 1, 3),
+      ...lifts((_, one) => one === arm, 10, { to: 0.9, hold: 0.5, late: 0.02 }, 4, 7),
+      ...lifts((other, one) => one !== arm && apart(other, round) < 30, 7, { from: 0.06, to: 0.6, hold: 0.2 }, 1, 6),
+      ...leans([-11, 0, 0], { toward: true, hold: 0.25 }),
+      slops(0.08, 1.5, { from: 0.05 }),
+      looks('LMR', 9, Math.abs(round) < 110 ? round * 0.16 : 0, { from: 0.08, to: 0.8 }),
+    ] })),
   ],
 });
 
@@ -107,8 +127,8 @@ const waddles = (to: number, much: number, hangs = 0): readonly MotionAdd[] => [
 
 /** Lava: it fills itself, and wrings that down into the rock, the mouth of its trunk held to it. */
 const wrings = (trunk: MotionStroke['turn']): readonly MotionAdd[] => [
-  { from: 0, to: 30, does: [fills(0.13, { to: 0.9, hold: 0.4 }), ...leans([-9.5, 0, 0], { to: 0.88, hold: 0.35 }), bends([-0.2, -2.2, 0], { to: 0.8 })] },
-  { from: 24, to: 63, does: [...leans([7.5, 0, 0], { hold: 0.55, to: 0.88 }), ...leans([0, 7.5, 0], { beats: 2, to: 0.9 }), bends(trunk, { hold: 0.5, to: 0.85 })] },
+  { from: 0, to: 30, does: [fills(0.2, { to: 0.9, hold: 0.4 }), ...leans([-12, 0, 0], { to: 0.88, hold: 0.35 }), bends([-0.2, -2.2, 0], { to: 0.8 })] },
+  { from: 24, to: 63, does: [...leans([11, 0, 0], { hold: 0.55, to: 0.88 }), ...leans([0, 10, 0], { beats: 2, to: 0.9 }), fills(-0.1, { hold: 0.5 }), bends(trunk, { hold: 0.5, to: 0.85 })] },
   spent(82, 127, -1),
 ];
 
@@ -120,12 +140,16 @@ const ADDS: Motion['adds'] = {
   'run@1': waddles(150, 1.2),
   // Stare: it draws itself up slowly while the lids sink; then not a thing of it moves; and it sinks down out of that.
   ghatan_stare: [
-    { from: 0, to: 38, does: [...leans([-7.5, 0, 0], { hold: 0.35, to: 0.85 }), fills(0.09, { hold: 0.35, to: 0.85 })] },
+    { from: 0, to: 38, does: [...leans([-9.5, 0, 0], { hold: 0.35, to: 0.85 }), fills(0.12, { hold: 0.35, to: 0.85 })] },
+    { from: 6, to: 92, loose: true, does: [ // (what hangs before its eyes is laid aside from them, every arm is stretched out stiff, and the three of them come on at you)
+      bends([-1.2, -3.2, 0], { to: 0.95, hold: 0.5 }), ...lifts(() => true, 5, { from: 0.1, hold: 0.5 }, 1, 3), ...lids('LMR', -30, { from: 0.3, to: 0.85, hold: 0.7 }), ...leans([9, 0, 0], { from: 0.34, to: 0.95, hold: 0.45 }),
+    ] },
     spent(76, 108),
   ],
   // Tremor: heaved up on the one side, then on the other, and dropped: the jelly of it goes on down, and up.
   ghatan_tremor: [
-    { from: 0, to: 40, does: [...leans([-4, 0, 9.5], { to: 0.55 }), ...leans([-4, 0, -9.5], { from: 0.36, to: 0.9 }), bends([-1.2, -1.6, 0], { to: 0.88, hold: 0.4 })] },
+    { from: 0, to: 40, does: [...leans([-4, 0, -13], { to: 0.55 }), ...leans([-4, 0, 13], { from: 0.4, to: 0.95 }), fills(0.1, { to: 0.9, hold: 0.4 }), bends([-1.2, -1.6, 0], { to: 0.88, hold: 0.4 })] },
+    { from: 2, to: 70, loose: true, does: [...lifts((round) => round > 0, 13, { to: 0.62, hold: 0.25 }), ...lifts((round) => round < 0, 13, { from: 0.36, hold: 0.3 })] }, // (the arms of that side are torn up off the rock with it, and then those of the other)
     { from: 36, to: 63, does: [slops(0.18, 1, { to: 0.9 }), ...leans([9.5, 0, 0], { to: 0.85 }), bends([2.5, 0, 0], { to: 0.6 })] },
     spent(82, 122),
   ],
@@ -201,6 +225,7 @@ export const MOTION: Motion = {
     { bones: TOP, hz: 1.8, damp: 0.36, share: 0.22, most: 6 },
     { bones: /^trunk_([3-9]|1\d)$/, hz: 2.4, damp: 0.34, share: 0.2, most: 8 },
   ],
+  wheels: 1.6, // the whole ring of his arms is taken up and strewn again as he comes round
   adds: ADDS,
   hurt: COILED,
   later: [{ from: 1, hurt: REARED }],

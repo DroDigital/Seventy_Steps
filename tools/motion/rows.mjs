@@ -81,6 +81,17 @@ function woundRow(body, text, slow) {
     part: k, whole, share: share === undefined ? null : Number(share), side: from, from: FROM[from], heavy, kill: said.includes('kill'), weight: heavy ? 0.75 : 0.37,
     kind: KINDS.find((w) => said.includes(w)) ?? 'cut', across: said.includes('other') ? -1 : 1, down: said.includes('down') ? -0.8 : said.includes('up') ? 0.8 : 0,
   };
+  if (said.includes('staggers')) { // (and it is put off its balance by that same blow)
+    const { frames } = body.moves.stagger;
+    const at = WOUND.map((f) => BEFORE + Math.round(f * slow));
+    return { beats: [{ ticks: BEFORE }, { ticks: frames, kind: 'reaction', move: 'stagger', wound }, { ticks: Math.max(AFTER, at.at(-1) + 2 - BEFORE - frames) }], at, first: BEFORE, note: `${frames} frames` };
+  }
+  const next = said.find((w) => w.startsWith('then='))?.slice(5).split('/');
+  if (next) { // (and it sets out on a blow of its own so many ticks after)
+    const { beats: [, blow], stage } = blowRow(body, next[0], 2);
+    const from = BEFORE + Number(next[1]);
+    return { beats: [{ ticks: BEFORE }, { ticks: Number(next[1]), wound }, { ...blow, frames: blow.ticks }, { ticks: AFTER }], at: spread(from - 2, from + blow.ticks, 12), first: from, stage, note: blow.window ? `strikes ${blow.window.join('-')}` : '' };
+  }
   const way = WAYS.find((w) => said.includes(w));
   const going = way ? gaitOf(body, way) : said.includes('turning') ? { turn: Math.min(body.turns, Math.PI / 2) / 60 } : undefined;
   const amid = said.find((w) => w.startsWith('in='))?.slice(3).split('/');
@@ -138,7 +149,7 @@ function wholeRow(text, body, per) {
     const ticks = 60 * Number(a ?? 6);
     return { beats: [{ ticks: 60 + ticks }], at: spread(60, 60 + ticks - 1, per), first: 60 };
   }
-  if (WAYS.includes(what)) return { beats: [{ ticks: STRIDES + step * per, go: gaitOf(body, what) }], at: spread(STRIDES, STRIDES + step * (per - 1), per), first: STRIDES };
+  if (WAYS.includes(what) && !a) return { beats: [{ ticks: STRIDES + step * per, go: gaitOf(body, what) }], at: spread(STRIDES, STRIDES + step * (per - 1), per), first: STRIDES }; // (`back:front` is a wound in the back of what has a part of that name)
   if (what === 'start' || what === 'stop') {
     const going = gaitOf(body, a ?? 'ahead');
     const long = Math.round(4 * slow) * per;

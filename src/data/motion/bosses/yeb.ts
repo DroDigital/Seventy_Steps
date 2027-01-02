@@ -80,7 +80,7 @@ export const MOTION: Motion = {
     ],
     yeb_veil: [ // it shuts itself over its eye, lower and lower, and all it has with it; and is flung open on the dark
       { from: 0, to: 33, does: [slung([0, -0.065, 0], [5, -13, 0], { hold: 0.45 }), bowed([17, 0, 0], { from: 0.04, hold: 0.45 }), nods([17, 0, 0], { from: 0.1, hold: 0.42 }), opens(-1, { hold: 0.55 }), horns(-16, { hold: 0.5 }), lifts(12, { hold: 0.5 })] },
-      { from: 26, to: 62, does: [slung([0, 0.045, 0], [-6, 13, 0], { hold: 0.35 }), bowed([-16, 0, 0], { from: 0.03, hold: 0.35 }), nods([-13, 0, 0], { from: 0.08, hold: 0.3 }), opens(1.1, { hold: 0.45 }), horns(30, { hold: 0.45 }), curls(-16, { hold: 0.3 })] },
+      { from: 26, to: 62, does: [slung([0, 0.085, 0], [-7, 13, 0], { hold: 0.35 }), bowed([-23, 0, 0], { from: 0.03, hold: 0.35 }), nods([-20, 0, 0], { from: 0.08, hold: 0.3 }), opens(2.1, { hold: 0.45 }), horns(40, { hold: 0.45 }), curls(-24, { hold: 0.3 }), lifts(20, { hold: 0.35 })] },
     ],
     yeb_flames: [ // it is let down till what hangs under it is on the ground, and quakes there with the plates off it, as long as the ground burns
       { from: 0, to: 22, does: [slung([0, 0.03, 0], [0, 0, 0], { hold: 0.3 }), bowed([-8, 0, 0], { hold: 0.3 }), opens(-0.7, { hold: 0.4 })] },
@@ -110,6 +110,7 @@ export const MOTION: Motion = {
         horns(-22, { from: 0.1, hold: 0.3 }),
         { bones: LASHES, turn: [13, 0, 0], side: 'own', from: 0.1, late: 0.03, hold: 0.35 }, { bones: ENDS, turn: [-15, 0, 0], side: 'own', from: 0.1, late: 0.03, hold: 0.35 }, // (they fall, and lie along the ground)
       ] },
+      { from: 46, to: 150, does: [slung([0, -0.15, 0], [0, 0, 7], { hold: 0.4 })] }, // (its four do not bear it at the last: it is down between them on the ground)
       { from: 20, to: 240, does: [{ bones: /^trunk[0-2]$/, turn: [-26, 0, 0], side: 'own', hold: 0.5 }] }, // (and what hangs under it is laid out along that too, and not let down into it)
     ],
   },
@@ -126,16 +127,16 @@ export const MOTION: Motion = {
     { bones: /^(crest|crestTip|plate|hook)[LR]$/, hz: 2.8, damp: 0.34, share: 0.35, most: 12 },
   ],
   hurt: { // it hangs, so a blow swings it; and it shuts on the blade, or comes open, as what was struck of it bids
-    guard: 0, give: 1.4, pain: 0.5, clip: 0.25, slow: 0.75, loose: 0.45, knock: { far: 0.05, hz: 1.5, damp: 0.5, tilt: 6, drop: 0.012 },
+    guard: 0, give: 1.4, pain: 0.5, clip: 0.25, slow: 0.75, loose: 0.45, draws: 0.35, knock: { far: 0.05, hz: 1.5, damp: 0.5, tilt: 6, drop: 0.012 },
     dent: { bones: /^(pod|core|crown|cleft|bulb)$/, push: 0.018, girth: 0.07, reach: 0.25, speed: 1.6, hz: 1.9, damp: 0.24, over: true },
     shy: [{ bones: /^lash[LR]\d$/, deg: 6, reach: 0.6 }, { bones: /^(trunk\d|whip\d\d)$/, deg: 12, reach: 0.5 }],
     own: [
-      { at: /^(mass|core|cleft|bulb|trunk)$/, over: 0.75, does: [lifts(12, { to: 0.85, hold: 0.55 })] }, // (it bows over them, and the lashes are held off the ground for as long as it does)
-      { at: /^mass$/, over: 1, does: [ // the whole pod is swung out by it, and comes back round, and past
-        { bones: POD, turn: [-10, 0, 0], move: [0, 0.015, -0.03], along: true, hold: 0.35 }, { bones: POD, turn: [0, 19, 0], beats: 1.5, from: 0.12 }, bowed([13, 0, 0], { beats: 1.5, from: 0.1 }), opens(-0.7, { hold: 0.5 }), curls(-18, { beats: 1.5 }),
+      { at: /^(mass|core|cleft)$/, over: 0.75, does: [lifts(12, { to: 0.85, hold: 0.55 })] }, // (it bows over them, and the lashes are held off the ground for as long as it does)
+      { at: /^mass$/, over: 1.3, does: [ // the whole pod is swung out by it upon its four as a lamp on its chains, and round, and comes back, and past
+        { bones: POD, turn: [-16, 0, 0], move: [0, 0.02, -0.06], along: true, to: 0.6, hold: 0.3 }, { bones: POD, turn: [0, 42, 0], beats: 1.5, from: 0.06 }, { bones: POD, turn: [0, 0, 15], beats: 1.5, from: 0.2 }, bowed([0, 0, -12], { beats: 1.5, from: 0.28 }), nods([0, 0, -10], { beats: 1.5, from: 0.34 }), opens(-0.7, { hold: 0.5 }), curls(-24, { beats: 1.5 }),
       ] },
       { at: /^core$/, over: 1, does: [ // it is folded there, with a clap
-        { bones: CORE, turn: [-17, 0, 0], along: true, to: 0.5, hold: 0.25 }, bowed([20, 0, 0], { from: 0.28, hold: 0.45 }), nods([14, 0, 0], { from: 0.32, hold: 0.4 }), opens(-1, { from: 0.2, hold: 0.55 }), slung([0, -0.035, 0], [0, 0, 0], { from: 0.2, hold: 0.5 }),
+        { bones: CORE, turn: [-17, 0, 0], along: true, to: 0.5, hold: 0.25 }, bowed([32, 0, 0], { from: 0.2, hold: 0.45 }), nods([26, 0, 0], { from: 0.24, hold: 0.4 }), opens(-1, { from: 0.15, hold: 0.55 }), horns(-24, { from: 0.2, hold: 0.5 }), slung([0, -0.05, 0], [0, 0, 0], { from: 0.2, hold: 0.5 }),
       ] },
       { at: /^crown$/, over: 0.95, does: [ // the horns are up, and it looks for what did that, to this side and to that
         { bones: CROWN, turn: [-20, 0, 0], along: true, to: 0.5, hold: 0.3 }, { bones: CROWN, turn: [0, 20, 9], beats: 2, from: 0.25 }, horns(30, { from: 0.05, hold: 0.55 }), slung([0, -0.055, 0], [0, 0, 0], { hold: 0.5 }),
@@ -143,23 +144,27 @@ export const MOTION: Motion = {
       { at: /^cleft$/, over: 1.15, does: [ // its eye: it is shut as a beetle is, and turned away, and low down
         opens(-1, { hold: 0.65 }), { bones: HOOKS, turn: [0, -17, -7], side: 'pair', hold: 0.6 }, bowed([18, 0, 0], { from: 0.03, hold: 0.6 }), nods([18, 0, 0], { from: 0.06, hold: 0.55 }), { bones: POD, turn: [0, -25, 0], move: [0, -0.075, -0.035], from: 0.03, hold: 0.55 },
       ] },
-      { at: /^bulb$/, over: 1, does: [ // it is up on its toes off the place, and all that hangs there is drawn in
-        slung([0, 0.075, -0.02], [0, 0, 0], { hold: 0.5 }), bowed([14, 0, 0], { from: 0.08, hold: 0.45 }), nods([13, 0, 0], { from: 0.12, hold: 0.42 }), curls(24, { hold: 0.5 }),
+      { at: /^bulb$/, over: 1, does: [ // it is up on its toes off the place at once and tipped back off it, its lashes out before it to keep you there, and all that hangs there is drawn in
+        slung([0, 0.1, -0.05], [-13, 0, 0], { hold: 0.5 }), bowed([-15, 0, 0], { from: 0.04, hold: 0.45 }), nods([-12, 0, 0], { from: 0.08, hold: 0.42 }), horns(26, { from: 0.06, hold: 0.45 }), curls(28, { hold: 0.5 }), { bones: ENDS, turn: [9, 0, 0], side: 'own', from: 0.08, hold: 0.4 },
       ] },
       { at: /^plate[LR]$/, over: 1, does: [ // that wing-case is beaten in, and flung out again, and rattles on its hinge
-        { bones: PLATES, turn: [0, -13, -10], to: 0.4, hold: 0.3 }, { bones: PLATES, turn: [0, 15, 11], from: 0.22, to: 0.8, hold: 0.3 }, { bones: HOOKS, turn: [0, 15, 8], beats: 4, from: 0.25 }, { bones: POD, turn: [0, 14, -9], move: [-0.035, 0, 0], hold: 0.45 }, lifts(6, { hold: 0.55 }), { bones: CORE, turn: [5, 0, -9], from: 0.06, hold: 0.45 },
+        { bones: PLATES, turn: [0, -13, -10], to: 0.3, hold: 0.3 }, { bones: PLATES, turn: [0, 34, 24], from: 0.14, to: 0.85, hold: 0.4 }, { bones: PLATES, turn: [0, 9, 5], beats: 5, from: 0.3, to: 0.9 }, { bones: HOOKS, turn: [0, 15, 8], beats: 4, from: 0.25 }, { bones: POD, turn: [0, 22, -15], move: [-0.06, 0, 0], hold: 0.45 }, lifts(6, { hold: 0.55 }), { bones: CORE, turn: [-7, 0, -13], from: 0.06, hold: 0.45 }, { bones: CROWN, turn: [-8, 0, 12], from: 0.12, hold: 0.4 },
       ] },
       { at: /^crest[LR]$/, over: 1, does: [ // it is wrenched over by that horn, and shakes it
-        { bones: CROWN, turn: [6, 18, -20], hold: 0.45 }, { bones: CORE, turn: [0, 9, -11], from: 0.05, hold: 0.42 }, { bones: CRESTS, turn: [-26, 0, 0], hold: 0.5 }, { bones: CRESTS, turn: [0, 0, 13], beats: 4, from: 0.35 }, slung([0, -0.03, 0], [0, 0, 0], { hold: 0.5 }),
+        { bones: CROWN, turn: [8, 26, -30], hold: 0.45 }, { bones: CORE, turn: [0, 12, -18], from: 0.05, hold: 0.42 }, { bones: CRESTS, turn: [-26, 0, 0], hold: 0.5 }, { bones: CRESTS, turn: [0, 0, 16], beats: 4, from: 0.35 }, { bones: CROWN, turn: [0, 8, 6], beats: 4, from: 0.35 }, { bones: POD, turn: [0, 0, -9], move: [-0.045, -0.045, 0], hold: 0.45 },
       ] },
       { at: /^supports$/, over: 1.1, does: [ // that leg gives, and it is down on it, and rights itself on the other three
         { bones: POD, turn: [4, 0, -14], move: [0.05, -0.075, 0], hold: 0.45 }, { bones: CORE, turn: [0, 0, 16], from: 0.1, hold: 0.42 }, { bones: CROWN, turn: [10, 13, 0], from: 0.16, hold: 0.4 }, opens(0.3, { hold: 0.35 }), lifts(7, { hold: 0.5 }),
       ] },
       { at: /^lash[LR]$/, over: 1, does: [ // it is snatched up and coils in upon itself, and the pod goes with it, away from the blade
-        { bones: LASHES, turn: [-13, 0, 0], side: 'struck', late: 0.05, hold: 0.3 }, { bones: ENDS, turn: [21, 0, 0], side: 'struck', from: 0.06, late: 0.06, hold: 0.35 }, { bones: LASHES, turn: [-4, 0, 0], side: 'far', hold: 0.4 }, { bones: POD, turn: [0, -17, 0], move: [-0.025, 0.015, -0.035], from: 0.04, hold: 0.42 }, bowed([-11, 0, 0], { from: 0.08, hold: 0.4 }), opens(-0.6, { hold: 0.5 }),
+        { bones: LASHES, turn: [-15, 17, 0], side: 'struck', late: 0.05, hold: 0.3 }, { bones: ENDS, turn: [13, 9, 0], side: 'struck', from: 0.06, late: 0.06, hold: 0.35 }, { bones: LASHES, turn: [-4, 0, 0], side: 'far', hold: 0.4 }, { bones: POD, turn: [0, -17, 0], move: [-0.025, 0.015, -0.035], from: 0.04, hold: 0.42 }, bowed([-11, 0, 0], { from: 0.08, hold: 0.4 }), opens(-0.6, { hold: 0.5 }),
       ] },
-      { at: /^trunk$/, over: 1, does: [curls(32, { hold: 0.5 }), slung([0, 0.06, -0.055], [17, 0, 0], { from: 0.05, hold: 0.45 }), nods([-9, 0, 0], { from: 0.1, hold: 0.4 }), horns(26, { from: 0.05, hold: 0.45 })] },
-      { at: /^skirt$/, over: 0.9, does: [{ bones: UNDER, turn: [18, 0, 12], side: 'own', beats: 2.5, late: 0.08 }, slung([0, 0.045, 0], [0, 0, 0], { hold: 0.4 }), { bones: POD, turn: [0, 15, 0], beats: 1.5, from: 0.05 }] },
+      { at: /^trunk$/, over: 1, does: [ // what hangs under it is drawn up, and it squats down over that with its plates off it, as a hen over what is hers
+        curls(30, { hold: 0.5 }), slung([0, -0.1, 0], [0, 0, 0], { from: 0.03, hold: 0.5 }), opens(1.9, { from: 0.06, hold: 0.5 }), opens(0.3, { beats: 5, from: 0.3, to: 0.85 }), bowed([-8, 0, 0], { from: 0.05, hold: 0.45 }), horns(24, { from: 0.05, hold: 0.45 }), lifts(9, { hold: 0.55 }),
+      ] },
+      { at: /^skirt$/, over: 0.9, does: [ // the whips about its foot are whirled out, and it is up off them and shakes itself over them as a wet dog does
+        { bones: UNDER, turn: [30, 0, 20], side: 'own', beats: 2.5, late: 0.08 }, slung([0, 0.075, 0], [0, 0, 0], { hold: 0.45 }), { bones: POD, turn: [0, 24, 0], beats: 3, from: 0.05 }, bowed([0, -13, 0], { beats: 3, from: 0.12 }), nods([0, -15, 0], { beats: 3, from: 0.18 }), lifts(16, { hold: 0.35 }), { bones: ENDS, turn: [0, 11, 0], side: 'own', beats: 3, from: 0.1, late: 0.04 },
+      ] },
     ],
   },
   habits: [ // The plates come open on what is in the pod, and shut; the hooks clack; it is drawn up on its four and turned to listen; a lash goes out to you; and the crown of it goes slowly round.

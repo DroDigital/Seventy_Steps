@@ -21,7 +21,7 @@ import { sampleCurve } from './curve';
 import { near, smooth } from './drift';
 import { wrap, type Went } from './pace';
 import { astray, createRing, settleRing, stepRing, type Coiling } from './serpentRing';
-import { addTo, beginTrack, carried, carryTrack, createTrack, createWay, layTrack, walkWay, wayBack } from './serpentLine';
+import { addTo, beginTrack, carried, carryTrack, createTrack, createWay, layTrack, throwOpen, walkWay, wayBack } from './serpentLine';
 import { beginWinding, carryWinding, createWinding, wind, type Coil } from './serpentWind';
 import { createStand, faceOf, product, solveStand, writeLocal, type Stand } from './stand';
 
@@ -32,6 +32,7 @@ export interface Crawling {
   clip: ModelClip | null; // a move's clip
   strike: number; // how near that is to what it strikes at, 0 to 1
   soon: number; // seconds until it strikes (Infinity: it strikes no more)
+  slips: boolean; // he steps aside from a blow
   whole: boolean; // an act has all of him
   dying: boolean;
 }
@@ -101,6 +102,7 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
   let taken = 1; // how much of that has been taken up
   let [speed, stood] = [0, 1]; // metres a second he goes, evened; seconds since his walk last carried him
   let hurry = 0;
+  let fled = 0;
   let whips = 0;
   let rise = 0;
 
@@ -149,7 +151,9 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
       hurry += ((move && now.soon < SERPENT.soon ? 1 : 0) - hurry) * near(0.1 * root, dt);
       const { takes } = SERPENT.whips;
       whips += ((whipped ? 1 : 0) - whips) * near(whipped ? takes[0] + (takes[1] - takes[0]) * smooth((now.soon - takes[2]) / takes[3]) : takes[1] * root, dt);
-      [want.hurry, want.whips] = [Math.max(hurry, now.strike), Math.max(whips, whipped ? now.strike : 0)];
+      if (now.slips) fled = 1; // (out of its way he draws himself together at once: one who lies strung out is struck again)
+      else if (does === 'coil') fled = 0;
+      [want.hurry, want.whips] = [Math.max(hurry, now.strike, does === 'winds' ? fled : 0), Math.max(whips, whipped ? now.strike : 0)];
       const along = dt > 0 ? Math.hypot(went.left, went.ahead) / dt : 0;
       speed += (along - speed) * near(0.05, dt);
       if (now.fresh) { // as his clip has it
@@ -204,6 +208,8 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
         up[first] = Math.max(up[first], turns * 0.85);
       } else {
         if (does === 'goes') {
+          const leaps = Math.hypot(left, ahead);
+          if (now.slips && leaps > 1e-4) throwOpen(track, fx, fz, left / leaps, ahead / leaps, near(SERPENT.flung.takes * root, dt));
           layTrack(track, fx, fz, long, dt);
           way.n = 0;
           addTo(way, fx, fz, 0);

@@ -51,8 +51,8 @@ export interface Courses {
   readonly now: Course;
   /** Leg `i`'s foot, its clip having it at (`x`, `z`), into `now`. `phase`: where in its loop it is (null: it stands); `swung`: how far it is carried aside; `points`: how its foot is turned; `bound`: it goes in bounds, and `phase` is where in one. */
   set(i: number, line: FootLine, x: number, z: number, phase: number | null, pace: Pace, swung: Swung, points: number, bound?: Bound | null): void;
-  /** The same of one that comes round where it stands by the turning loop `line` is of, `wheels` radians in each turn of that (less than nought: to its right, the loop going backward). */
-  wheel(line: FootLine, phase: number, wheels: number): void;
+  /** The same of one that comes round where it stands by the turning loop `line` is of, `wheels` radians in each turn of that (less than nought: to its right, the loop going backward); `yet`: how far it has still to come round, the same way: no foot is set down further on than that. */
+  wheel(line: FootLine, phase: number, wheels: number, yet: number): void;
 }
 
 export function createCourses(model: CreatureModel, rig: Rig): Courses {
@@ -70,7 +70,7 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
 
   return {
     now,
-    wheel(line, phase, wheels) { // (as a man does it: the foot is set down as far round ahead of the middle of its stance as it is left behind by the end of it, and swings from the one to the other)
+    wheel(line, phase, wheels, yet) { // (as a man does it: the foot is set down as far round ahead of the middle of its stance as it is left behind by the end of it, and swings from the one to the other; and the last step of a turn is set down where he is to stand, and not past that, to be put right after)
       const k = beatAt(phase);
       const back = wheels < 0;
       now.high = 0;
@@ -80,7 +80,8 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
       now.down = !!line.down[k];
       now.through = now.down ? 0 : back ? 1 - through : through;
       [now.air, now.stance, now.left] = [line.air, line.stay[k], (1 - on) * line.stay[k]];
-      now.turn = (back ? -half : half) * (now.down ? 1 - 2 * on : 2 * smooth(now.through) - 1);
+      const far = Math.min(half, Math.max(0, back ? -yet : yet));
+      now.turn = (back ? -1 : 1) * (now.down ? half * (1 - 2 * on) : (half + far) * smooth(now.through) - half);
       const [c, s] = [Math.cos(now.turn), Math.sin(now.turn)];
       const [mx, mz] = line.mid;
       now.x = mx * c + mz * s;

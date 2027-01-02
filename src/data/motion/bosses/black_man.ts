@@ -8,6 +8,7 @@
 import { FINGERS, MAN } from '../motionKinds';
 import { ARM, COLLAR, FORE, HAND, HEAD, man, TRUNK } from '../motionRigs';
 import type { Motion, MotionStroke } from '../motionTypes';
+import { allAtOnce } from '../strokes';
 
 const HIPS = /^hips$/;
 
@@ -18,6 +19,9 @@ const FELT = (over: 1 | -1): readonly MotionStroke[] => [
   { bones: over > 0 ? /^armL$/ : /^armR$/, turn: [-22, 0, 0], side: 'own', from: 0.36, hold: 0.25 },
   { bones: over > 0 ? /^foreL$/ : /^foreR$/, turn: [-16, 0, 0], side: 'own', from: 0.42, hold: 0.25 },
 ];
+
+/** What a blade does to a lay figure: it is where the blow put it in seven pictures, and stays. */
+const put = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.062, 0.24);
 
 /** Before they come up, and as they go down, his hands hang from him: his clips had them set on his hips on the way, as a scold's are. */
 const HANGS: MotionStroke = { bones: FORE, turn: [16, 0, 34], side: 'pair', hold: 0.35 };
@@ -38,23 +42,24 @@ export const MOTION: Motion = {
     step: 0, // (he puts no foot out into any of it, nor back: a man has to)
     blows: {
       blackman_regard: [ // he grows a little taller, and comes over toward you all in one line from the heels, his face laid to one side; and he stays there, past where a man would have to put a foot out
-        { at: 0.4, up: 0.008, lean: -2, nod: -2 },
-        { at: 1, ahead: 0.042, up: 0.002, lean: 6, turn: 4, nod: 1, cock: 13 },
-        { at: 2, ahead: 0.082, lean: 10, turn: 6, nod: 2, cock: 22 },
+        { at: 0.25, up: 0.012, lean: -4, nod: -4 },
+        { at: 0.6, ahead: 0.02, up: 0.006, lean: 3, turn: 4, nod: 0, cock: 16 },
+        { at: 1, ahead: 0.055, up: 0.002, lean: 7, turn: 5, nod: 1, cock: 21 },
+        { at: 2, ahead: 0.088, lean: 11, turn: 7, nod: 2, cock: 26 },
         { at: 2.5, ahead: 0.034, lean: 4, turn: 2, cock: 12 },
       ],
       blackman_door: [ // "a dark open doorway on the right": he turns his shoulder to it as one goes through a narrow door, and comes out of it the other shoulder first
-        { at: 0.5, aside: -0.008, turn: -34, cock: -4 },
-        { at: 0.95, aside: 0.014, turn: -52, cock: -6 },
-        { at: 1, turn: 44, cock: 7 },
-        { at: 2, turn: 36, cock: 7 },
+        { at: 0.5, aside: -0.014, turn: -38, tilt: 4, nod: 4, cock: -6 },
+        { at: 0.95, aside: 0.02, up: -0.008, turn: -60, tilt: 7, nod: 8, cock: -8 },
+        { at: 1, turn: 50, tilt: -4, nod: 2, cock: 7 },
+        { at: 2, turn: 40, tilt: -2, cock: 7 },
         { at: 2.6, turn: 10, cock: 3 },
       ],
-      blackman_draw: [ // "He merely pointed": it costs him nothing. He comes round slowly behind the arm, and it is you who are moved
-        { at: 0.8, turn: 12, tilt: 2, cock: 4 },
-        { at: 1, ahead: 0.004, turn: 14, tilt: 3, cock: 6 },
-        { at: 1.5, ahead: -0.012, lean: -4, turn: 2, tilt: 0, cock: 13 },
-        { at: 2, ahead: -0.022, lean: -7, turn: -14, tilt: -3, cock: 17 },
+      blackman_draw: [ // "He merely pointed": it costs him nothing. He comes round behind the arm, all of him, and then it is you who are moved: he is drawn back upright from the hips as on a string, that shoulder with him
+        { at: 0.8, ahead: 0.014, turn: 20, tilt: 4, cock: 4 },
+        { at: 1, ahead: 0.024, lean: 5, turn: 24, tilt: 6, cock: 6 },
+        { at: 1.4, ahead: 0.004, lean: -1, turn: 8, tilt: 2, cock: 12 },
+        { at: 2, ahead: -0.034, lean: -11, turn: -22, tilt: -5, cock: 20 },
         { at: 2.5, lean: 0, turn: -4, cock: 6 },
       ],
     },
@@ -94,6 +99,27 @@ export const MOTION: Motion = {
         { bones: HEAD, turn: [4, 0, 12], side: 'own', from: 0.1, hold: 0.5 },
       ],
     }],
+    blackman_regard: [ // his hands hang, and the palms of them are turned to you, and nothing else of them moves
+      { from: 3, to: 98, does: [
+        { bones: ARM, turn: [4, 0, 9], side: 'pair', to: 0.94, hold: 0.62 },
+        { bones: HAND, turn: [-26, 62, 0], side: 'pair', from: 0.03, hold: 0.62 },
+        { bones: FINGERS, turn: [-9, 0, 0], side: 'pair', from: 0.06, hold: 0.6 },
+      ] },
+    ],
+    blackman_door: [ // the hand finds the edge of it, low on his right, before he is through
+      { from: 1, to: 25, does: [
+        { bones: /^armR$/, turn: [-8, 0, -46], side: 'own', hold: 0.5 },
+        { bones: /^handR$/, turn: [-24, 0, 16], side: 'own', from: 0.08, hold: 0.45 },
+        { bones: HEAD, turn: [0, -34, 0], side: 'own', from: 0.04, hold: 0.45 },
+      ] },
+    ],
+    blackman_draw: [ // the other arm is left behind, and his fingers are shut on you one after another, and again
+      { from: 8, to: 84, loose: true, does: [
+        { bones: /^armL$/, turn: [17, 0, 7], side: 'own', hold: 0.5 },
+        { bones: /^(ix|md|rg|pk|in|mi|ri|pi|f1|f2)[1-3]?R$/, turn: [-26, 0, 0], side: 'own', from: 0.26, to: 0.6, hold: 0.3 },
+        { bones: /^(ix|md|rg|pk|in|mi|ri|pi|f1|f2)[1-3]?R$/, turn: [-30, 0, 0], side: 'own', from: 0.56, to: 0.96, hold: 0.35 },
+      ] },
+    ],
     blackman_seize: [
       { from: 2, to: 24, does: [HANGS] },
       { from: 66, to: 90, does: [HANGS] },
@@ -141,100 +167,122 @@ export const MOTION: Motion = {
     death: [{ // "Unsigned. The book will keep your page." The hand is held out open for the name, waits for it, is turned down and shut
       from: 4, to: 170,
       does: [
-        { bones: TRUNK, turn: [5, 4, 0], side: 'own', hold: 0.8 },
-        { bones: HEAD, turn: [6, -4, 8], side: 'own', from: 0.05, hold: 0.8 },
-        { bones: /^armR$/, turn: [-16, 0, -10], side: 'own', hold: 0.6 },
-        { bones: /^foreR$/, turn: [-42, 0, 0], side: 'own', from: 0.03, hold: 0.6 },
+        { bones: TRUNK, turn: [7, 4, 0], side: 'own', to: 0.34, hold: 0.45 },
+        { bones: HEAD, turn: [8, -4, 9], side: 'own', from: 0.03, to: 0.36, hold: 0.45 },
+        { bones: /^armR$/, turn: [-18, 0, -10], side: 'own', to: 0.36, hold: 0.45 },
+        { bones: /^foreR$/, turn: [-44, 0, 0], side: 'own', from: 0.02, to: 0.37, hold: 0.45 },
+        { bones: /^handR$/, turn: [0, -70, 0], side: 'own', from: 0.16, to: 0.42, hold: 0.4 }, // (the palm of it turned down...)
+        { bones: FINGERS, turn: [34, 0, 0], side: 'own', from: 0.19, to: 1, hold: 0.8 }, // (...and shut, on your page)
+        // And he is not felled, he goes: he draws himself up past his own height, his face turned up off you, and it opens out of him
+        { bones: TRUNK, turn: [-8, 0, 0], from: 0.24, hold: 0.55 },
+        { bones: HEAD, turn: [-17, 0, 0], from: 0.27, hold: 0.55 },
+        { bones: HIPS, turn: [0, 0, 0], move: [0, 0.02, 0], from: 0.24, hold: 0.55 },
+        { bones: ARM, turn: [7, 0, 24], side: 'pair', from: 0.29, hold: 0.5 },
       ],
     }],
   },
   hurt: { // (each stroke is where it goes almost at once, as the blow has it there, and stays: a hand has let go of him)
-    give: 1.7, back: 0.8, damp: 1.5, pain: 0, looks: 1, dwells: 1.3, slow: 1.3, clip: 0.45, knock: { far: 0.045, hz: 0.7, damp: 1, tilt: 3.5 },
+    give: 1.7, back: 0.8, damp: 1.5, pain: 0, looks: 1, dwells: 1, slow: 1.05, clip: 0.45, knock: { far: 0.045, hz: 0.7, damp: 1, tilt: 3.5 },
     own: [
       { // his face is knocked round further than a neck goes, and is left there; then it is brought back to you, level
-        at: /^head$/, not: /^jaw$/, over: 1.9,
-        does: [
-          { bones: HEAD, turn: [-9, 0, 0], along: true, to: 0.9, hold: 0.72 },
-          { bones: HEAD, turn: [0, -29, 8], hold: 0.7 },
-          { bones: TRUNK, turn: [0, -5, 3], to: 0.94, hold: 0.66 },
-        ],
+        at: /^head$/, not: /^jaw$/, over: 1.8,
+        does: put(
+          { bones: HEAD, turn: [-12, 0, 0], along: true, to: 0.9, hold: 0.72 },
+          { bones: HEAD, turn: [0, -38, 10], hold: 0.7 },
+          { bones: TRUNK, turn: [0, -7, 4], to: 0.94, hold: 0.66 },
+        ),
       },
       { // struck under the chin it lies over on his shoulder, and he looks at you from there
-        at: /^jaw$/, over: 1.9,
-        does: [
-          { bones: HEAD, turn: [-6, -4, 25], hold: 0.7 },
-          { bones: TRUNK, turn: [-2, 0, 4], to: 0.94, hold: 0.66 },
-        ],
+        at: /^jaw$/, over: 1.8,
+        does: put(
+          { bones: HEAD, turn: [-11, -4, 30], hold: 0.7 },
+          { bones: TRUNK, turn: [-4, 0, 6], to: 0.94, hold: 0.66 },
+        ),
       },
       { // he is put over from the heels, all of him in one line, and stands so, leaning on nothing
         at: /^chest$/, over: 1.8,
-        does: [
-          { bones: HIPS, turn: [-8, 0, 0], move: [0, 0, -0.055], along: true, hold: 0.68 },
-          { bones: TRUNK, turn: [-5, 0, 0], along: true, hold: 0.68 },
+        does: put(
+          { bones: HIPS, turn: [-10, 0, 0], move: [0, 0, -0.06], along: true, hold: 0.68 },
+          { bones: TRUNK, turn: [-6, 0, 0], along: true, hold: 0.68 },
           { bones: HEAD, turn: [6, 0, 0], along: true, from: 0.05, hold: 0.62 },
-          { bones: ARM, turn: [9, 0, 0], side: 'own', along: true, from: 0.03, hold: 0.64 },
-        ],
+          { bones: ARM, turn: [13, 0, 0], side: 'own', along: true, from: 0.03, hold: 0.64 },
+        ),
       },
       { // he is bent in the middle as a jointed figure is, his arms hanging down from it, and is straightened from the hips up, the head last
         at: /^hips$/, over: 1.8,
         does: [
-          { bones: HIPS, turn: [0, 0, 0], move: [0, -0.02, -0.06], along: true, to: 0.88, hold: 0.68 },
-          { bones: TRUNK, turn: [17, 0, 0], along: true, to: 0.94, hold: 0.66 },
-          { bones: ARM, turn: [-31, 0, 0], side: 'own', along: true, to: 0.96, hold: 0.66 },
-          { bones: HEAD, turn: [9, 0, 0], along: true, from: 0.03, hold: 0.7 },
+          ...put(
+            { bones: HIPS, turn: [0, 0, 0], move: [0, -0.02, -0.06], along: true, to: 0.88, hold: 0.68 },
+            { bones: TRUNK, turn: [17, 0, 0], along: true, to: 0.94, hold: 0.66 },
+            { bones: ARM, turn: [-31, 0, 0], side: 'own', along: true, from: 0.02, to: 0.96, hold: 0.66 },
+            { bones: HEAD, turn: [9, 0, 0], along: true, from: 0.03, hold: 0.7 },
+          ),
+          { bones: FORE, turn: [9, 0, 0], side: 'own', along: true, from: 0.08, to: 0.7, beats: 2, hold: 0 }, // (and they swing there)
         ],
       },
       { // that shoulder is driven back, and is left back, the arm behind him; his face has not left you
         at: /^arm[LR]$/, over: 1.7,
         does: [
-          { bones: HIPS, turn: [0, 8, 0], hold: 0.66 },
-          { bones: TRUNK, turn: [0, 24, -6], along: true, hold: 0.68 },
-          { bones: COLLAR, turn: [0, 14, -10], hold: 0.68 },
-          { bones: ARM, turn: [30, 0, 10], from: 0.02, hold: 0.66 },
-          { bones: HEAD, turn: [0, -14, 0], from: 0.03, hold: 0.66 },
+          ...put(
+            { bones: HIPS, turn: [0, 8, 0], hold: 0.66 },
+            { bones: TRUNK, turn: [0, 24, -6], along: true, hold: 0.68 },
+            { bones: COLLAR, turn: [0, 14, -10], hold: 0.68 },
+            { bones: ARM, turn: [30, 0, 10], from: 0.02, hold: 0.66 },
+            { bones: HEAD, turn: [0, -14, 0], from: 0.03, hold: 0.66 },
+          ),
+          { bones: FORE, turn: [14, 0, 5], from: 0.08, to: 0.72, beats: 2, hold: 0 },
         ],
       },
-      { // the arm is flung out from him, and hangs in the air where it was flung
-        at: /^fore[LR]$/, over: 1.8,
+      { // the arm is flung out from him, and hangs in the air where it was flung: from the elbow down it swings out its swing, like a sign on its hook
+        at: /^fore[LR]$/, over: 1.7,
         does: [
-          { bones: ARM, turn: [0, 0, 48], hold: 0.68 },
-          { bones: FORE, turn: [-12, 0, 0], from: 0.02, hold: 0.66 },
-          { bones: HAND, turn: [0, 0, -30], from: 0.04, hold: 0.62 },
-          { bones: TRUNK, turn: [0, 5, 4], hold: 0.66 },
+          ...put(
+            { bones: ARM, turn: [0, 0, 56], hold: 0.68 },
+            { bones: FORE, turn: [-12, 0, 0], from: 0.02, hold: 0.66 },
+            { bones: HAND, turn: [0, 0, -30], from: 0.04, hold: 0.62 },
+            { bones: TRUNK, turn: [0, 7, 6], hold: 0.66 },
+          ),
+          { bones: FORE, turn: [0, 0, 22], from: 0.06, to: 0.8, beats: 2.5, hold: 0 },
+          { bones: HAND, turn: [0, 0, 12], from: 0.09, to: 0.82, beats: 2.5, hold: 0 },
         ],
       },
       { // the hand is brought up before him, looked at on the one side and on the other, and let fall
-        at: /^hand[LR]$/, over: 2,
+        at: /^hand[LR]$/, over: 1.9,
         does: [
-          { bones: ARM, turn: [-20, 0, -3], to: 0.88, hold: 0.7 },
-          { bones: FORE, turn: [-78, -20, 0], to: 0.9, hold: 0.7 },
-          { bones: HAND, turn: [0, 75, 0], from: 0.32, to: 0.96, hold: 0.4 },
-          { bones: FINGERS, turn: [14, 0, 0], from: 0.1, to: 0.9, hold: 0.5 },
+          ...put(
+            { bones: ARM, turn: [-20, 0, -3], to: 0.8, hold: 0.7 },
+            { bones: FORE, turn: [-78, -20, 0], to: 0.82, hold: 0.7 },
+          ),
+          { bones: HAND, turn: [0, 42, 0], from: 0.16, to: 0.82, beats: 1, hold: 0.5 },
+          { bones: FINGERS, turn: [20, 0, 0], from: 0.12, to: 0.44, hold: 0.3 }, // (they are shut and opened again, to see whether they do)
+          { bones: FINGERS, turn: [20, 0, 0], from: 0.46, to: 0.8, hold: 0.3 },
         ],
       },
       { // the hip is put out from under him: he stands crooked on it, his shoulders level
         at: /^thigh[LR]$/, over: 1.7,
-        does: [
+        does: put(
           { bones: HIPS, turn: [0, 7, -17], move: [-0.036, -0.075, 0], hold: 0.68 },
           { bones: TRUNK, turn: [0, 0, 9], hold: 0.66 },
           { bones: HEAD, turn: [0, 0, 4], from: 0.04, hold: 0.62 },
-        ],
+        ),
       },
       { // the shin is swept from its place, and he hangs over ahead of it, or back from it, all in one line from the ankles
         at: /^shin[LR]$/, over: 1.7,
-        does: [
-          { bones: HIPS, turn: [12, 0, 0], move: [0, -0.012, 0.08], along: true, hold: 0.66 },
-          { bones: TRUNK, turn: [3, 0, 0], along: true, hold: 0.66 },
+        does: put(
+          { bones: HIPS, turn: [14, 0, 0], move: [0, -0.012, 0.085], along: true, hold: 0.66 },
+          { bones: TRUNK, turn: [5, 0, 0], along: true, hold: 0.66 },
           { bones: TRUNK, turn: [0, -7, 0], hold: 0.66 },
-        ],
+          { bones: ARM, turn: [-19, 0, 0], side: 'own', along: true, from: 0.03, hold: 0.62 }, // (they hang plumb from that)
+        ),
       },
-      { // he goes over on that side, straight, like a thing with the wedge knocked out from under it
+      { // he goes over on that side, straight, like a thing with the wedge knocked out from under it, and the one arm stands off from him
         at: /^foot[LR]$/, over: 1.7,
-        does: [
-          { bones: HIPS, turn: [0, 0, -11], move: [0.085, -0.008, 0], hold: 0.68 },
-          { bones: TRUNK, turn: [0, 0, -3], hold: 0.68 },
-          { bones: HEAD, turn: [0, 0, 9], from: 0.05, hold: 0.62 },
-        ],
+        does: put(
+          { bones: HIPS, turn: [0, 0, -14], move: [0.09, -0.008, 0], hold: 0.68 },
+          { bones: TRUNK, turn: [0, 0, -4], hold: 0.68 },
+          { bones: HEAD, turn: [0, 0, 12], from: 0.05, hold: 0.62 },
+          { bones: ARM, turn: [0, 0, 20], from: 0.03, hold: 0.6 },
+        ),
       },
     ],
   },

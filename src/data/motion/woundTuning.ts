@@ -19,6 +19,24 @@ export const FORCE = {
   within: [0.09, 1.5] as const, // at the least, and of what is smaller than a man at the most
 } as const;
 
+/** What a blow does at once to whatever it lands on (render/models/life/jolt.ts): it is there in three pictures, and hangs there as the fight does. */
+export const JOLT = {
+  over: 0.022, // seconds in which what was struck is driven the most of its way: half of that is seen in the first picture after the blow...
+  further: 0.5, // ...so much longer for each joint further up, which the shock comes to softened...
+  size: 0.5, // ...and for what is heavy by this power of the time its size takes: the trunk of a giant does not jump, though the flesh of it does
+  stays: 0.05, // seconds it hangs there: a plain blow stops the fight for three pictures...
+  heavy: 0.017, // ...and a heavy one for four
+  seen: 0.11, // of the height: how far the very place goes along the blow's way at the least, a plain blow on a man (ten pixels or so of the game's 360 lines: what goes no further than three is not seen to have gone)
+  local: 0.45, // ...and for a taller body less by this power of its size: less so than what throws the whole of it (`FORCE.size`), for it is the flesh at that place and no more
+  bends: [40, 16] as const, // degrees any one joint is turned for that, at the most: a light one, and a trunk a man's size (a taller one less, by its size)
+  lever: 0.1, // of the height: ...where the blow has that much of a lever on it, and the less the less it has
+  shoves: { hz: 2.1, damp: 0.72, along: 0.75, lifts: 0.3, most: { trunk: 0.07, limb: 0.045, joint: 0.025 } }, // where its joints do not give so far the flesh itself is knocked in: how that is back; how much of it what hangs from there goes along with, in a man (a taller one less, by its size); how far a lobe of a mass's foot comes off the floor as it starts in from the blade, of its way; and of the height, the most of it: in a trunk, in a limb (of a leg that bears it only what does not stand on the ground), and in an arm or a neck, that have a joint there
+  through: 0.16, // of its height: how far under a skirt or the tails of a coat a leg may be for the blade that strikes those to find it
+  sags: 0.36, // a struck leg gives: how far the hips go down after it, and...
+  aside: 0.35, // ...along the blow's way, of that...
+  falls: 2, // ...and how much longer they take to it than the leg: that is knocked from under them, they only drop
+} as const;
+
 /** What a blow does to the joints between where it landed and the hips (render/models/life/throw.ts). */
 export const THROW = {
   across: 0.62, // of a slash, how much of its push goes the way the blade went: the rest goes straight away from who struck
@@ -26,11 +44,11 @@ export const THROW = {
   most: 40, // degrees: no joint is thrown further, however light what hangs from it...
   whole: 46, // ...nor all that are thrown together, one upon the other...
   furthest: 0.3, // ...nor the end of what hangs from them, of the height
-  hz: 1.75, // how quickly a man's trunk is back, turns of its spring a second...
+  hz: 1.75, // how quickly a man's trunk is back once it is let go, turns of its spring a second...
   light: 0.12, // ...and how much quicker what is lighter is
   within: [0.9, 4.5] as const, // (quicker than that a thing shivers from picture to picture)
   damp: [0.86, 0.42] as const, // how a trunk swings past, and a finger
-  passes: 0.018, // seconds the shock takes from one joint to the next
+  passes: 0.018, // seconds the shock takes from one joint to the next, in a man
   stands: 1.6, // what stands in jelly, a horn, a hoof (`MotionRig.rides`), goes over so much further than what has a joint
   lags: 0.5, // what hangs from the struck part is left behind by so much of what that is thrown
 } as const;
@@ -63,6 +81,8 @@ export const ANSWER = {
   thrown: 0.8, // ...and of the throw, which is what the blow does to it and not what it does itself...
   after: 0.85, // ...once the last of the blow has struck...
   reels: 0.5, // ...and in a reel, that has its own way of taking it
+  reeling: 0.4, // (of that, how far its hands go to the place as it reels: its arms are flung out)...
+  minds: { leaves: 14, reels: 20, before: 5.5 }, // (how quickly a hand that lies on a wound is off it for a blow of its own, radians a second of a man's; for a reel, that throws it up; and so much quicker, of the seconds till it strikes, that it has left it by then)...
   strikes: 0.12, // and in the frames a blow of its own strikes at, of the throw as well: it lands where it was made to
   over: 0.07, // seconds it takes to go from one of these to another
   bowed: 0.6, // how much less there is of it in one bowed down, its head where it can be struck
@@ -146,7 +166,9 @@ export const LAMED = {
   knee: 15, // degrees the knee is knocked aside, about the line from the hip to the foot
   hz: 2.4,
   damp: 0.6,
-  lift: 0.15, // of the leg: how high a foot that was struck is snatched up...
+  lift: 0.17, // of the leg: how high a foot that was struck is snatched up...
+  knocked: 0.35, // ...and that of one that feels nothing, of how far it is knocked aside...
+  starts: 0.6, // ...how soon (feet.ts: a foot that steps of its own will, 0.8): it is off the ground in the very next picture, and comes down with care...
   over: 0.36, // ...how long it is before it is set down again...
   high: 0.5, // ...and how much of that a heavy blow above the knee does
 } as const;
@@ -156,6 +178,8 @@ export const HANDS = {
   off: 0.018, // of the height: how far off the skin a palm is laid
   reach: [0.96, 1.2] as const, // of the arm, to the palm: a place no further than this it lays its hand on, and one further than that it does not try for
   across: [0.12, 0.5] as const, // how much rather the hand of the wound's own side goes than the other: to its body, and to its head
+  sets: 0.05, // seconds in which it sets out: it is not at its full pace from one picture to the next
+  tips: 20, // degrees its elbow is put over in one picture by the reach of the arm alone, from where on it is brought round instead
   later: 0.07, // seconds the second hand comes after the first, where both go
   behind: 0.25, // how far round behind it a hand goes after a wound: the cosine, of where it came from
   girdle: 0.09, // of the arm's length: how far its shoulder comes along with it

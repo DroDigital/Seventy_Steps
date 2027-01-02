@@ -42,6 +42,12 @@ const quakes = (by: number, beats: number, from: number, to: number): readonly M
   { bones: THROAT, turn: NONE, size: [by, by, by], beats, from: from + 0.09, to, side: 'own' },
 ];
 
+/** He takes his hands off the ground, or that one of them which does not bear him: the arm is swung up before him and out, and the long forearm after it. */
+const lifts = (up: number, out: number, more: Partial<MotionStroke> = {}): readonly MotionStroke[] => [
+  { side: 'pair', hold: 0.4, ...more, bones: /^arm[LR]$/, turn: [-up, 0, out] },
+  { side: 'pair', hold: 0.35, ...more, bones: /^fore[LR]$/, turn: [-0.7 * up, 0, 0.3 * out], from: (more.from ?? 0) + 0.06 },
+];
+
 /** As he drags himself along the belly swings after each step, the shoulders roll over the hand he leans on, and the head comes along behind them. */
 const lugs = (much: number, frames: number): readonly MotionAdd[] => [{ from: 0, to: frames, round: true, does: [
   { bones: /^chest$/, turn: [0, 3 * much, 4 * much], beats: 1, side: 'own' },
@@ -154,6 +160,13 @@ export const MOTION: Motion = {
       { bones: /^head$/, turn: [0, 13, 4], beats: 1, from: 0.15, hold: 0.4 },
     ] }],
     'phase@2': [
+      { from: 22, to: 108, does: [ // (he roars it at the roof, and not at who is standing there)
+        { bones: /^head$/, turn: [-27, 0, 0], hold: 0.55 },
+        { bones: /^(spine|chest)$/, turn: [-5, 0, 0], hold: 0.5 },
+        { bones: /^jaw$/, turn: [13, 0, 0], from: 0.1, hold: 0.55 },
+        { bones: /^jaw$/, turn: [5, 0, 0], beats: 5, from: 0.25, to: 0.85, hold: 0.5 },
+        ...lifts(24, 20, { from: 0.1, hold: 0.45 }),
+      ] },
       { from: 50, to: 100, does: [ // he can hardly hold himself up
         { bones: /^(spine|chest)$/, turn: [2.5, 0, 2.5], beats: 4, hold: 0.6, late: 0.05 },
         { bones: BELLY, turn: NONE, size: [0.08, -0.03, 0.08], beats: 4, side: 'own', hold: 0.6 },
@@ -173,6 +186,41 @@ export const MOTION: Motion = {
         { bones: SCAP, turn: [0, 0, -9], side: 'pair', hold: 0.5 },
       ] },
     ],
+    tsath_slime: [
+      { from: 0, to: 33, does: [ // he sits back from it on his rump, his hands dug in, his chin up over what is rising in him...
+        { bones: /^hips$/, turn: [-9, 0, -5], move: [0.02, 0.01, -0.05], hold: 0.45 },
+        { bones: /^head$/, turn: [-15, 0, -8], from: 0.1, hold: 0.4 },
+        puffed(THROAT, 0.5, { from: 0.3, hold: 0.3 }), puffed(CHEEKS, 0.5, { from: 0.4, hold: 0.3 }),
+      ] },
+      { from: 30, to: 70, loose: true, does: [ // ...and all the front of him is thrown after it
+        { bones: /^(spine|chest)$/, turn: [7, 0, 6], hold: 0.3, late: 0.05 },
+        { bones: /^head$/, turn: [7, 0, 0], to: 0.7, hold: 0.3 },
+        ...quakes(0.15, 3, 0.2, 1),
+      ] },
+    ],
+    tsath_gulp: [
+      { from: 0, to: 28, does: [{ bones: /^(spine|chest)$/, turn: [8, 0, 0], hold: 0.3 }, { bones: /^hips$/, turn: NONE, move: [0, -0.03, 0.02], hold: 0.3 }, puffed(BELLY, -0.22, { hold: 0.35 })] }, // emptied first
+      { from: 22, to: 81, loose: true, does: [ // then up on stiff arms, and the room goes in at him
+        { bones: /^hips$/, turn: [-8, 0, 0], move: [0, 0.05, -0.03], hold: 0.55 },
+        { bones: /^head$/, turn: [-13, 0, 0], hold: 0.55 },
+        { bones: /^jaw$/, turn: [9, 0, 0], beats: 3, hold: 0.6 },
+        puffed(BELLY, 0.25, { from: 0.25, hold: 0.5 }),
+      ] },
+    ],
+    tsath_miasma: [
+      { from: 0, to: 45, does: [ // it is a long time coming up: he swells, rears his head back and holds it in with his lids shut
+        puffed(BELLY, 0.32, { hold: 0.45 }), puffed(CHEEKS, 0.75, { from: 0.35, hold: 0.35 }), puffed(THROAT, 0.7, { from: 0.25, hold: 0.35 }),
+        { bones: /^hips$/, turn: [-6, 0, 0], move: [0, 0.055, -0.02], hold: 0.45 },
+        { bones: /^chest$/, turn: [-9, 0, 0], hold: 0.45 }, { bones: /^head$/, turn: [-20, 0, 0], from: 0.1, hold: 0.4 },
+        { bones: SCAP, turn: [0, 0, 14], side: 'pair', from: 0.15, hold: 0.4 }, ...shut(26, { from: 0.45 }),
+      ] },
+      { from: 42, to: 94, loose: true, does: [ // and lets it go over the floor, flat on his belly, his head swung from one side to the other
+        { bones: /^hips$/, turn: [5, 0, 0], move: [0, -0.075, 0.02], hold: 0.45 },
+        { bones: /^(spine|chest)$/, turn: [7, 0, 0], hold: 0.45 },
+        { bones: /^head$/, turn: [0, 22, 0], beats: 1, hold: 0.5 },
+        puffed(BELLY, -0.22, { hold: 0.4 }), { bones: /^jaw$/, turn: [11, 0, 0], to: 0.75, hold: 0.5 },
+      ] },
+    ],
     tsath_tongue: [{ from: 47, to: 76, does: swallows(0, 0.88) }], // (whatever it was that stuck to it)
     tsath_belly: [{ from: 54, to: 89, does: quakes(0.12, 3, 0, 0.85) }],
     tsath_slumber: [{ from: 85, to: 128, does: [ // he has gone to sleep there, and snores once
@@ -182,17 +230,23 @@ export const MOTION: Motion = {
       { bones: /^head$/, turn: [4, 0, 5], to: 0.7, hold: 0.4 },
     ] }],
     tsath_wave: [{ from: 46, to: 82, does: quakes(0.11, 3.5, 0, 0.85) }],
-    tsath_gulp_burst: [{ from: 31, to: 70, does: [ // it goes down him: he heaves his chin up for it, the bag of the throat goes out, then the belly
-      { bones: /^head$/, turn: [-7, 0, 6], to: 0.6, hold: 0.4 },
-      { bones: /^chest$/, turn: [-5, 0, 0], to: 0.6, hold: 0.35 },
+    tsath_gulp_burst: [{ from: 0, to: 15, does: [{ bones: /^hips$/, turn: [-8, 0, 0], move: [0, 0.03, -0.045], hold: 0.4 }] }, { from: 24, to: 70, does: [ // it goes down him: he heaves his chin up for it, the bag of the throat goes out, then the belly
+      { bones: /^head$/, turn: [-25, 0, 8], to: 0.62, hold: 0.45 },
+      { bones: /^(spine|chest)$/, turn: [-6, 0, 0], to: 0.62, hold: 0.45 },
+      { bones: /^hips$/, turn: NONE, move: [0, -0.05, 0], from: 0.5, hold: 0.2 }, // (he sits down on it)
       puffed(THROAT, 0.6, { from: 0.05, to: 0.6, beats: 2, hold: 0.4 }),
       ...shut(24, { from: 0.05, to: 0.6 }),
       ...quakes(0.15, 2.5, 0.42, 1),
       { bones: /^(chest|head)$/, turn: [6, 0, 0], from: 0.55, to: 1, hold: 0.25 },
     ] }],
-    tsath_ooze: [{ from: 45, to: 75, does: [ // he works it out from under him, from side to side
-      { bones: /^(spine|chest)$/, turn: [2, 0, 5], beats: 2, late: 0.08 },
-      { bones: /^head$/, turn: [0, 5, -7], beats: 2, from: 0.12 },
+    tsath_ooze: [{ from: 0, to: 35, does: [ // he gets his hams under him and heaves the whole paunch off the ground, for it to come down
+      { bones: /^hips$/, turn: [6, 0, 0], move: [0, 0.1, 0.01], hold: 0.45 },
+      { bones: /^(spine|chest)$/, turn: [4, 0, 0], hold: 0.45 }, { bones: BELLY, turn: [0, 0, 9], beats: 2, from: 0.2, side: 'own' },
+      { bones: /^head$/, turn: [7, 0, 0], from: 0.1, hold: 0.4 },
+    ] }, { from: 45, to: 75, does: [ // he works it out from under him, from side to side
+      { bones: /^hips$/, turn: [0, 0, 7], move: [0.03, 0, 0], beats: 2 },
+      { bones: /^(spine|chest)$/, turn: [2, 0, 7], beats: 2, late: 0.08 },
+      { bones: /^head$/, turn: [0, 5, -9], beats: 2, from: 0.12 },
       { bones: BELLY, turn: [0, 0, 8], size: [0.09, -0.06, 0.09], beats: 2, from: 0.1, side: 'own' },
     ] }],
   },
@@ -200,7 +254,7 @@ export const MOTION: Motion = {
     guard: 0, give: 1.4, pain: 0.55, looks: 0.85, dwells: 0.9, slow: 1.1, clip: 0.3, knock: { far: 0.026, hz: 1.3, damp: 0.6, tilt: 2 },
     dent: { bones: /^(hips|spine|chest|belly|throat|cheek[LR])$/, push: 0.034, girth: 0.13, reach: 0.28, speed: 1.2, hz: 2.1, damp: 0.15, over: true },
     own: [
-      { not: /^head$/, over: 0.55, does: [{ bones: EARS, turn: [0, 0, 24], beats: 2.5 }] },
+      { not: /^head$/, over: 0.55, does: [{ bones: EARS, turn: [0, 0, 24], beats: 2.5 }, ...quakes(0.17, 3, 0, 1)] }, // (the fat of him knows it before he does)
       { at: /^belly$/, over: 1, does: [ // the wind is knocked out of him: the belly falls in, the mouth falls open, and he folds over the place
         puffed(BELLY, -0.3, { to: 0.8, hold: 0.45 }),
         puffed(CHEEKS, 0.55, { from: 0.03, to: 0.6, hold: 0.35 }),
@@ -217,9 +271,10 @@ export const MOTION: Motion = {
         { bones: /^head$/, turn: [9, 0, 0], hold: 0.45, from: 0.06 },
       ] },
       { at: /^mass$/, over: 1.1, does: [ // so much of him is there that it only rolls: over from the place, and back
-        { bones: /^(spine|chest)$/, turn: [-6, 0, 0], hold: 0.45, along: true },
+        { bones: /^hips$/, turn: [-7, 0, 0], hold: 0.3, to: 0.75, along: true }, { bones: /^hips$/, turn: [6, 0, 0], from: 0.55, hold: 0.1, along: true },
+        { bones: /^(spine|chest)$/, turn: [-9, 0, 0], hold: 0.3, to: 0.8, along: true },
         { bones: /^head$/, turn: [0, 11, -8], hold: 0.45, from: 0.25, to: 1.15 },
-        puffed(BELLY, 0.14, { beats: 2, from: 0.03 }),
+        puffed(BELLY, 0.26, { beats: 2, from: 0.03 }),
       ] },
       { at: /^throat$/, over: 1.1, does: [ // he gags on it: the chin goes up, the bag of the throat blows out and in, and the mouth gapes and shuts at each
         { bones: /^head$/, turn: [-15, 0, 0], hold: 0.6 },
@@ -242,8 +297,9 @@ export const MOTION: Motion = {
         puffed(CHEEKS, 0.3, { beats: 2, from: 0.05 }),
       ] },
       { at: /^tongue$/, over: 0.95, does: [ // that wakes him: it is snatched in, the eyes come wide open, and he sits back from it and shakes his head
-        { bones: /^hips$/, turn: [-5, 0, 0], move: [0, 0.01, -0.035], hold: 0.55 },
-        { bones: /^head$/, turn: [-7, 0, 0], hold: 0.5 },
+        { bones: /^hips$/, turn: [-15, 0, 0], move: [0, 0.03, -0.05], hold: 0.55 },
+        { bones: /^head$/, turn: [-17, 0, 0], hold: 0.55 },
+        ...lifts(30, -32, { from: 0.08, to: 0.9, hold: 0.45 }), // (the hand he is not leaning on comes up before him, like a toad's that has taken a wasp)
         { bones: /^head$/, turn: [0, 14, 5], beats: 2.5, from: 0.15, hold: 0.5 },
         { bones: LIDS, turn: [-26, 0, 0], side: 'own', hold: 0.6 },
         { bones: EARS, turn: [26, 0, 0], side: 'pair', hold: 0.5 },
@@ -255,10 +311,10 @@ export const MOTION: Motion = {
         { bones: /^head$/, turn: [0, 6, -7], hold: 0.45, from: 0.1 },
       ] },
       { at: /^haunch[LR]$/, over: 1.05, does: [ // he heaves himself off that ham and onto the other, and looks round at it
-        { bones: /^hips$/, turn: [0, 0, 7], move: [-0.02, 0.012, 0], hold: 0.55 },
-        { bones: /^(spine|chest)$/, turn: [0, 5, -1], hold: 0.5, from: 0.04 },
+        { bones: /^hips$/, turn: [0, 0, 15], move: [-0.06, 0.035, 0], hold: 0.55 },
+        { bones: /^(spine|chest)$/, turn: [0, 9, 2], hold: 0.5, from: 0.04 },
         { bones: BELLY, turn: [0, 0, -11], beats: 1.5, from: 0.08 },
-        { bones: /^head$/, turn: [5, 13, -5], hold: 0.45, from: 0.2 },
+        { bones: /^head$/, turn: [5, 20, -9], hold: 0.45, from: 0.2 },
       ] },
     ],
   },

@@ -90,6 +90,28 @@ describe('the arms a mass has strewn about itself', () => {
     expect(deep!.much, deep!.where).toBeLessThan(0.003);
   });
 
+  it.each(STREWN)('of %s are bent as its clip bends them while it goes and comes round, and not in zigzags', (id) => {
+    /** How much one joint of an arm is bent the other way than the one before it, degrees, as one looks down on it: the worst of each arm, and of them all the mean. */
+    const kinks = (alive: boolean): Map<string, number> => {
+      const l = living(id, alive);
+      const arms = armsOf(l.model, l.motion.strewn!);
+      const all = new Map<string, number>();
+      for (const [name, ticks] of deeds(l, id)) {
+        if (name === 'stopping') break; // (he goes by then, and has gone round)
+        const each = ticks.filter((_, k) => k >= 40 && k % 5 === 0).flatMap((t) => arms.map((arm) => {
+          const at = jointsOf(arm, t);
+          const ways = at.slice(1).map((to, j) => Math.atan2(to[0]! - at[j]![0]!, to[2]! - at[j]![2]!));
+          const bends = ways.slice(1).map((way, j) => Math.atan2(Math.sin(way - ways[j]!), Math.cos(way - ways[j]!)));
+          return Math.max(...bends.slice(1).map((bend, j) => Math.abs(bend - bends[j]!))) * (180 / Math.PI);
+        }));
+        all.set(name, each.reduce((sum, kink) => sum + kink, 0) / each.length);
+      }
+      return all;
+    };
+    const [now, clips] = [kinks(true), kinks(false)];
+    for (const name of ['going ahead', 'going round who it faces']) expect(now.get(name)!, name).toBeLessThan(1.5 * clips.get(name)!);
+  });
+
   it.each(STREWN)('of %s feel about them when it only sits there, one at a time and never all', (id) => {
     const l = living(id);
     const arms = armsOf(l.model, l.motion.strewn!);

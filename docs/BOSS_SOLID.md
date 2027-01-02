@@ -92,6 +92,18 @@ machine's own unrest. Further off than `SOLID.sees` metres past its reach, or wh
 Where a body is drawn as its sprite (`?models=off`), or nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over
 into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
 
+## What it did to the fights
+
+Each horror was fought by the three players of docs/REBALANCE.md before and after (`tools/bands.mjs`, 2027-01-01). Over all of them nothing moved: one who never dodges wins 2% and then 7% of the fights, one who is learning 67% and 67%,
+one who knows them 99% and 99%. Three fights became too easy, and for one reason: what holds him off is what his blade finds now, where it went through the air before (Yog-Sothoth is struck by 96% of the swings, not 77%; Dagon and Hydra by 88%, not 75%). Their health was
+raised by as much as brings the fight back to where it was, and nothing else of them was touched:
+
+| | health | won by one who never dodges: before, solid, solid with this health | by one who is learning |
+|---|---|---|---|
+| Yog-Sothoth | 5250 to 6825 | 4%, 83%, 8% | 58%, 100%, 62% |
+| Father Dagon and Mother Hydra | 1700 to 2040, 3000 to 3600 | 29%, 75%, 25% | 38%, 75%, 50% |
+| Cthulhu | 6950 to 8340 | 12%, 42%, 21% | 17%, 33%, 25% |
+
 ## After changing a horror
 
 Nothing has to be made anew: its model, its life, its speed and its blows are read as it is played.

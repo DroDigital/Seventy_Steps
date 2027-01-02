@@ -8,6 +8,7 @@ import { legs } from '../motionRigs';
 import { shaped } from '../motionShapes';
 import type { Motion, MotionStroke } from '../motionTypes';
 
+const NONE = [0, 0, 0] as const;
 const HEAD = /^(neck|nape|head)$/;
 const TAIL = /^tail[1-5]$/;
 const FIN = /^fin\d+$/;
@@ -53,7 +54,8 @@ const struck = (rise: number): NonNullable<Motion['hurt']> => ({
       { bones: JAW, turn: [22, 0, 0], from: 0.36, to: 0.62, hold: 0.1 },
       { bones: JAW, turn: [15, 0, 0], from: 0.62, to: 0.86, hold: 0.1 },
       { bones: HEAD, turn: [4, 0, 0], hold: 0.5 },
-      { bones: HEAD, turn: [0, 9, 5], beats: 2.5, from: 0.12, late: 0.02 },
+      { bones: HEAD, turn: [0, 14, 8], beats: 2.5, from: 0.08, late: 0.02 },
+      { bones: /^(spine|chest)$/, turn: [0, -5, 0], beats: 2.5, from: 0.12 },
     ] },
     { at: /^belly$/, over: 1.2, does: [ // struck in the trunk it heaves that up off the ground and stands as high as it can over the place, hissing, the sail up
       { bones: /^hips$/, turn: [-4, 0, 0], move: [0, rise, -0.02], hold: 0.45 },
@@ -66,9 +68,9 @@ const struck = (rise: number): NonNullable<Motion['hurt']> => ({
       shaped({ breath: 1 }, { hold: 0.4 }),
     ] },
     { at: /^foreleg[LR]$/, over: 1.1, does: [ // that shoulder goes down under it, its chin with it
-      { bones: /^hips$/, turn: [0, 0, -4], move: [0.03, -0.025, 0], hold: 0.45 },
-      { bones: /^chest$/, turn: [-3, 0, -13], hold: 0.45 },
-      { bones: HEAD, turn: [-3.5, 3, -6], hold: 0.45, from: 0.06 },
+      { bones: /^hips$/, turn: [3, 0, -3], move: [0.045, -0.025, 0.02], hold: 0.45 },
+      { bones: /^chest$/, turn: [3, 0, -16], hold: 0.45 },
+      { bones: HEAD, turn: [0, -6, -5], hold: 0.45, from: 0.06 }, // (and turned away from it)
       { bones: JAW, turn: [9, 0, 0], hold: 0.3, from: 0.12 },
       shaped({ eyes: 0.8 }, { to: 0.7, hold: 0.5 }),
     ] },
@@ -80,8 +82,9 @@ const struck = (rise: number): NonNullable<Motion['hurt']> => ({
       { bones: JAW, turn: [16, 0, 0], hold: 0.35, from: 0.12 },
     ] },
     { at: /^hind[LR]$/, over: 1.2, does: [ // the haunch goes down, and its head comes right round over that shoulder with the jaws wide
-      { bones: /^hips$/, turn: [-5, 0, -9], move: [-0.03, -0.05, 0], hold: 0.45 },
-      { bones: /^(spine|chest)$/, turn: [-2, 7, 0], hold: 0.45, from: 0.05 },
+      { bones: /^hips$/, turn: [-9, 0, -12], move: [-0.03, -0.06, 0], hold: 0.45 },
+      { bones: /^tail1$/, turn: [9, 0, 0], hold: 0.45 },
+      { bones: /^(spine|chest)$/, turn: [-5, 10, 0], hold: 0.45, from: 0.05 },
       { bones: HEAD, turn: [-4, 8.5, 0], hold: 0.4, from: 0.1 },
       { bones: JAW, turn: [24, 0, 0], hold: 0.35, from: 0.2 },
     ] },
@@ -101,7 +104,8 @@ const struck = (rise: number): NonNullable<Motion['hurt']> => ({
       shaped({ eyes: 1 }, { hold: 0.45 }),
     ] },
     { not: /^(tail|fin)$/, over: 1.2, does: [{ bones: TAIL, turn: [0, -11, 0], hold: 0.1, late: 0.07 }] },
-    { not: /^(fin|belly)$/, over: 0.9, does: [{ bones: FIN, turn: [11, 0, 0], beats: 3 }] },
+    { not: /^(fin|belly)$/, over: 0.9, does: [{ bones: FIN, turn: [20, 0, 0], beats: 3 }] },
+    { not: /^(fin|tail)$/, over: 0.4, does: [{ bones: /^(spine|chest)$/, turn: [-3, 7, 3], along: true, hold: 0 }] }, // (it starts, before it knows what it is)
   ],
 });
 
@@ -131,6 +135,23 @@ export const MOTION: Motion = {
       { bones: /^hips$/, turn: [0, 5, 4], move: [0.025, 0, 0], beats: 3 },
       { bones: /^(spine|chest)$/, turn: [0, -3.5, -2], beats: 3 },
       { bones: TAIL, turn: [0, 6, 0], beats: 3, late: 0.04, to: 0.8 },
+    ] }, { from: 46, to: 85, does: [ // then all of the fore part is drawn back into the shoulders, and held
+      { bones: /^hips$/, turn: [-3, 0, 0], move: [0, -0.01, -0.13], hold: 0.5 }, { bones: /^chest$/, turn: [-8, 0, 0], hold: 0.5 }, { bones: /^(neck|nape)$/, turn: [-11, 0, 0], hold: 0.5 }, { bones: /^head$/, turn: [17, 0, 0], hold: 0.5 },
+      { bones: FIN, turn: [-14, 0, 0], hold: 0.5 },
+    ] }, { from: 82, to: 142, loose: true, does: [ // and let go from behind, the neck at its full length and the jaws wide
+      { bones: /^hips$/, turn: [3, 0, 0], move: [0, 0.01, 0.09], hold: 0.4 }, { bones: /^(neck|nape)$/, turn: [5, 0, 0], hold: 0.35 }, { bones: /^head$/, turn: [-15, 0, 0], hold: 0.35 }, { bones: JAW, turn: [21, 0, 0], to: 0.7, hold: 0.4 }, { bones: FIN, turn: [16, 0, 0], hold: 0.3 },
+    ] }],
+    bokrug_mire: [
+      { from: 0, to: 44, does: [{ bones: /^hips$/, turn: [-7, 0, 0], move: [0, 0.01, -0.06], hold: 0.4 }, { bones: /^tail1$/, turn: [7, 0, 0], hold: 0.4 }, { bones: /^chest$/, turn: [-9, 0, 0], hold: 0.4 }, { bones: HEAD, turn: [-5, 0, 0], from: 0.1, hold: 0.35 }] }, // reared back off its forefeet...
+      { from: 42, to: 82, loose: true, does: [ // ...and its chin and its whole breast driven into the mud, and worked about there
+        { bones: /^hips$/, turn: [4, 0, 0], move: [0, -0.045, 0.05], hold: 0.35 }, { bones: /^chest$/, turn: [7, 0, 0], hold: 0.35 },
+        { bones: HEAD, turn: [5, 0, 0], hold: 0.35 }, { bones: HEAD, turn: [0, 6, 5], beats: 2.5, from: 0.15 }, { bones: FIN, turn: [13, 0, 0], beats: 2, late: 0.03 },
+      ] },
+    ],
+    bokrug_doom: [{ from: 28, to: 91, loose: true, does: [ // as long as it draws it is pressed down and down, its throat going and the sail of it shaken like a leaf
+      { bones: /^hips$/, turn: NONE, move: [0, -0.07, 0], hold: 0.3, to: 1 }, { bones: /^chest$/, turn: [5, 0, 0], hold: 0.3 },
+      { bones: HEAD, turn: [-3.5, 0, 0], hold: 0.4 }, { bones: HEAD, turn: [0, 5, 3], beats: 2 }, { bones: JAW, turn: [10, 0, 0], beats: 4, hold: 0.7 },
+      shaped({ pouch: 0.9 }, { beats: 4, hold: 0.7 }), { bones: FIN, turn: [0, 0, 11], beats: 9, late: 0.015, hold: 0.7 },
     ] }],
     stagger: [{ from: 3, to: 34, does: [ // it reels on its short legs, and the head swings after
       { bones: /^hips$/, turn: [0, 4, 7], move: [0.03, -0.02, -0.02], hold: 0.2 },
@@ -139,6 +160,10 @@ export const MOTION: Motion = {
       shaped({ eyes: 1 }, { hold: 0.4 }),
     ] }],
     phase: [
+      { from: 0, to: 62, does: [ // its back goes up like a cat's, the head is drawn down between the forelegs, and the sail starts and starts again
+        { bones: /^hips$/, turn: [7, 0, 0], move: [0, 0.07, 0.03], hold: 0.45 }, { bones: /^chest$/, turn: [9, 0, 0], hold: 0.45 }, { bones: HEAD, turn: [7, 0, 0], from: 0.08, hold: 0.45 },
+        { bones: /^tail[1-5]$/, turn: [-3.5, 0, 0], hold: 0.45 }, { bones: FIN, turn: [17, 0, 0], beats: 4, late: 0.02 }, shaped({ eyes: 1 }, { from: 0.1, hold: 0.45 }),
+      ] },
       { from: 14, to: 66, does: [ // it strains in the stone of it, harder and harder, and nothing gives yet
         shaped({ breath: 1 }, { beats: 3 }),
         { bones: /^hips$/, turn: [0, 0, 2], move: [0, 0.012, 0], beats: 3 },
@@ -148,8 +173,21 @@ export const MOTION: Motion = {
       ] },
       { from: 62, to: 124, does: [BAYS(6), { bones: HEAD, turn: [0, 4, 5], beats: 2, from: 0.2, late: 0.03 }] }, // the call, at the sky
     ],
-    arrive: [{ from: 196, to: 304, does: [BAYS(5.5, { late: 0.03 }), { bones: HEAD, turn: [0, 4, 0], beats: 1, from: 0.2 }] }],
+    arrive: [
+      { from: 12, to: 186, does: [ // an image that lies on its chin in the mud, and not one thing of it stirs yet but the sail, towards the end
+        { bones: HEAD, turn: [5.5, 0, 0], hold: 0.62 }, { bones: /^hips$/, turn: [2, 0, 0], move: [0, -0.02, 0], hold: 0.62 },
+        { bones: /^tail[1-8]$/, turn: [-2.6, 0, 0], hold: 0.62 },
+        { bones: FIN, turn: [9, 0, 0], beats: 3, from: 0.62, late: 0.02 },
+      ] },
+      { from: 196, to: 304, does: [BAYS(5.5, { late: 0.03 }), { bones: HEAD, turn: [0, 4, 0], beats: 1, from: 0.2 }] },
+    ],
     death: [ // the head goes over, the jaw falls open and the eyes go in; what breath there was goes out of the flanks
+      { from: 40, to: 330, does: [ // (the one foreleg goes from under it, then the other, and it is down on its breast and over on that side, flat to the tip of the tail; the sail lies down last)
+        { bones: /^hips$/, turn: [-3, 0, 15], move: [0.02, -0.085, 0], hold: 0.86 },
+        { bones: /^chest$/, turn: [3, 0, 7], hold: 0.86 }, { bones: HEAD, turn: [2, 0, 0], hold: 0.86, from: 0.02 },
+        { bones: /^armL$/, turn: [-16, 0, 27], side: 'own', hold: 0.88 }, { bones: /^armR$/, turn: [-16, 0, -27], side: 'own', hold: 0.88, from: 0.035 },
+        { bones: /^tail[1-8]$/, turn: [-4.5, 0, 0], hold: 0.86, from: 0.03 }, { bones: FIN, turn: [-20, 0, 7], hold: 0.8, from: 0.07 },
+      ] },
       { from: 46, to: 330, does: [
         { bones: HEAD, turn: [-1, 4, 8], hold: 0.86 },
         { bones: /^chest$/, turn: [1, 0, 4], hold: 0.86 },

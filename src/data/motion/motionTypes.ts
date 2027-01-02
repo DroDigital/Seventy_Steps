@@ -72,6 +72,7 @@ export interface MotionSteps {
   most?: number; // the furthest any part of it comes round toward the way it goes, degrees, if further than others (PACE.most)
   about?: number; // what a beast comes round about: its chest stays where it is (1), or its middle does (0.5)
   bounds?: MotionBounds; // faster than its legs can walk it, it leaps along
+  plants?: boolean; // it goes on its hands, and stands with one of them up: it sets that down to throw itself aside
 }
 
 /** How a small beast bounds (render/models/life/bound.ts). */
@@ -449,8 +450,11 @@ export interface Motion {
   hover?: MotionHover | null;
   floats?: boolean; // its feet hang clear of the ground, and go with the body, but in a blow, that may set them down
   borne?: MotionBorne | null;
+  wheels?: number; // how many times as quick its loop goes round as it comes round where it stands as another's does (1): one with many limbs about it, that takes many small steps
   darts?: boolean; // it hangs in the air, and has no legs to gather and spring aside from a blow with: it leans into its way at once, and is gone (render/models/life/dart.ts)
   slips?: number; // how much of itself it throws into a step aside from a blow (1; less: it is simply somewhere else)
+  /** And what it does over that besides, that no other body would: the times of each stroke are shares of `SLIP.own` frames from when it sees the blow come; `struck` is the side it goes to, and `far` the one it leaves. */
+  aside?: readonly MotionStroke[];
   soft?: readonly MotionSoft[];
   waves?: readonly MotionWave[];
   swells?: readonly MotionSwell[];

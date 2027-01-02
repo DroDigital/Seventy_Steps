@@ -72,6 +72,12 @@ const second = {
 /** A breath on its way: a swelling that goes up a neck from the heap to the lip, as a lump goes down a throat. */
 const breath = (who: 'a' | 'b', much: number, more: More = {}): MotionStroke => ({ side: 'own', hold: 0.05, late: 0.05, ...more, bones: new RegExp(`^(neck_${who}\\d|lip_${who})$`), turn: [0, 0, 0], size: [much, 0.3 * much, much] });
 
+/** What is done up in a neck comes down through the heap it grows from: the folds and the lobes of that swell after one another, and are quiet. */
+const heapShakes = (much: number, more: More = {}): readonly MotionStroke[] => [
+  { side: 'own', beats: 2, late: 0.04, ...more, bones: /^(heap[123]|lobe\d+|fold\d)$/, turn: [0, 0, 0], size: [much, -0.8 * much, much] },
+  { side: 'own', beats: 3, late: 0.03, ...more, bones: /^(lobe\d+|fold\d)$/, turn: [30 * much, 0, 45 * much] },
+];
+
 /** No cry, and no look for who did it: a note goes wrong, and they have to find their way back into the piping. */
 const HURT: MotionHurt = {
   guard: 0, give: 0.62, pain: 0.6, draws: 0.1, clip: 0.3, slow: 0.9,
@@ -84,6 +90,7 @@ const HURT: MotionHurt = {
       ...first.chokes({ hold: 0.6, along: true }, 0.3), // (struck from behind it is thrown down over the flute as it is)
       breath('a', 0.32, { from: 0.02, to: 0.7, hold: 0.5, late: 0.015 }),
       ...heaved(9, 0, 0, { from: 0.3, beats: 2 }),
+      ...heapShakes(0.13, { from: 0.1, to: 0.9 }),
       ...second.leansOut({ from: 0.1, hold: 0.4 }, 0.55),
     ] },
     { at: /^neck_b$/, over: 1.25, does: [ // the second is the taller: it gives in the middle, and goes down by half; and the first goes on, and nods it up again by the beat
@@ -96,7 +103,8 @@ const HURT: MotionHurt = {
       { bones: /^arm_a3_[1-4]$/, turn: [-4, 0, 9], side: 'own', from: 0.1, beats: 2, late: 0.03, to: 0.85 },
       { bones: /^arm_a2_[1-4]$/, turn: [-5, -3, 5], side: 'own', from: 0.16, beats: 2, late: 0.03, to: 0.88 },
       { bones: /^paw_a3$/, turn: [-35, 0, 0], side: 'own', from: 0.1, to: 0.8, hold: 0.5 },
-      ...heaved(0, -14, 0, { hold: 0.4 }),
+      ...heaved(0, -24, -8, { hold: 0.4 }),
+      ...heapShakes(0.09, { from: 0.12, to: 0.8 }),
     ] },
     { at: /^flute_b$/, over: 1.25, does: [ // driven up into its lip: its head goes back, both paws fly off it, and it blows it clear
       { bones: /^neck_b[4-7]$/, turn: [-7, 0, 0], side: 'own', to: 0.5, hold: 0.4 },
@@ -177,9 +185,19 @@ export const MOTION: Motion = {
       { from: 34, to: 78, does: [breath('a', 0.28)] },
       { from: 92, to: 134, does: [breath('a', 0.28)] },
       { from: 142, to: 186, does: [breath('a', 0.28)] },
+      { from: 128, to: 236, does: heapShakes(0.16, { beats: 4 }) }, // there is something in the heap, before there is anything out of it
       { from: 190, to: 262, does: heaved(0, 0, 14, { hold: 0.3 }) }, // it is pushed over by what comes up beside it
       { from: 262, to: 306, does: [breath('b', 0.4)] }, // the first breath that the second has ever drawn
       { from: 296, to: 398, does: [...second.leansOut({ hold: 0.3 }, 0.9), ...first.nods({ beats: 2 }, 1.3)] }, // and it has its own line from the first note on
+    ],
+    death: [
+      { from: 2, to: 30, does: [...heaved(0, 26, 10, { beats: 1.5 }), ...heapShakes(0.1)] }, // what holds them both is wrung under them before it goes
+      { from: 40, to: 62, does: [ // it runs out at the foot first, and the flutes come over, out of paws that have let go of them, each to its own side
+        { bones: /^(lobe\d+|fold\d)$/, turn: [0, 0, 0], size: [0.16, -0.1, 0.16], side: 'own', hold: 0.3, late: 0.03 },
+        { bones: /^flute_a$/, turn: [0, 0, 26], side: 'own', to: 0.9, hold: 0.2 },
+        { bones: /^flute_b$/, turn: [0, 0, -34], side: 'own', from: 0.1, hold: 0.2 },
+      ] },
+      { from: 62, to: 110, does: heapShakes(0.12, { to: 0.9 }) }, // and the heap goes on for a while by itself
     ],
     phase: [
       { from: 2, to: 40, does: second.leansOut({ hold: 0.2 }, 0.6) }, // (once more on its own, and then it has the beat)

@@ -45,9 +45,9 @@ export const MOTION: Motion = {
   ...MAN,
   skin: [{ of: /^(thigh|tail)/, not: /^f\d/ }], // (its maker hung his coat in part on his fingers)
   rig: man([0.8, 0.9]),
-  carriage: { hips: 4.5, chest: 3, list: 2.5, sway: 0.01, bob: 0.008, arms: 0, elbow: 0 },
+  carriage: { hips: 6, chest: 5, list: 3.5, sway: 0.014, bob: 0.01, arms: 0, elbow: 0 },
   breath: null,
-  shift: { every: [5, 10], over: 2, far: 0.018, list: 2.2, turn: 1.8 },
+  shift: { every: [2.6, 5.5], over: 1.9, far: 0.028, list: 3.2, turn: 3 },
   gaze: { chest: 0.1, yaw: 58, up: 36, down: 34, hz: 1.1 },
   lean: { start: 0.25, pace: 2, most: 6 },
   still: { share: 0.95, why: 'he has been dead for eighteen years: he does not breathe, and what else he does he does with care' },
@@ -93,17 +93,16 @@ export const MOTION: Motion = {
     ],
     'idle@1': [],
     walk: [folded(64, 15, 14)],
-    run: [{ from: 0, to: 44, round: true, does: [ // and in haste no otherwise: it is his feet that hurry
+    run: [{ from: 0, to: 44, round: true, does: [ // and in haste the right one stays where it is, and holds him together; the left has come off it and goes with his stride, bent and stiff, and his shoulders have to go round for it
       { bones: ARMR, turn: [-14, 12, 46], side: 'own' },
       { bones: FORER, turn: [4, 2, 13], side: 'own' },
       { bones: HANDR, turn: [4, 27, 8], side: 'own' },
       { bones: ARMR, turn: [31, 0, 0], side: 'own', beats: 1, from: -0.25, to: 0.75 },
       { bones: FORER, turn: [5, 3, 9], side: 'own', beats: 1, from: -0.25, to: 0.75 },
-      { bones: ARML, turn: [-18, -16, -28], side: 'own' },
-      { bones: FOREL, turn: [-50, -18, 5], side: 'own' },
-      { bones: HANDL, turn: [0, -27, 19], side: 'own' },
-      { bones: ARML, turn: [-14, -7, 0], side: 'own', beats: 1, from: -0.25, to: 0.75 },
-      { bones: FOREL, turn: [-5, 4, 2], side: 'own', beats: 1, from: -0.25, to: 0.75 },
+      { bones: FOREL, turn: [-24, 0, 0], side: 'own' },
+      { bones: TRUNK, turn: [0, 6, 0], side: 'own', beats: 1, from: -0.2, to: 0.8 },
+      { bones: HEAD, turn: [0, -5, 0], side: 'own', beats: 1, from: -0.18, to: 0.82 },
+      { bones: HEAD, turn: [4, 0, 2], side: 'own', beats: 2, from: 0.05, to: 1.05 },
     ] }],
     'walk@1': [{ from: 0, to: 72, round: true, does: [ // "his muscular motions were less perfectly coordinated": he comes down on the right leg as if it were not there, and his head goes after it
       { bones: HIPS, turn: [0, 0, 0], move: [0, -0.011, 0], side: 'own', beats: 1, from: 0.5, to: 1.5 },
@@ -313,6 +312,15 @@ export const MOTION: Motion = {
           { bones: JAW, turn: [14, 0, 0], hold: 0.5 },
         ],
       },
+      { // the arm he would have held himself up by is not there: he goes down over that shoulder, his head after it, and his hips last
+        from: 31, to: 74,
+        does: [
+          { bones: TRUNK, turn: [5, 0, 6], side: 'own', from: 0.2, hold: 0.25 },
+          { bones: ARML, turn: [18, 0, 20], side: 'own', to: 0.8, hold: 0.3 },
+          { bones: HEAD, turn: [13, 0, 11], side: 'own', from: 0.08, hold: 0.3 },
+          { bones: HIPS, turn: [-9, 0, 5], side: 'own', from: 0.2, to: 0.9, hold: 0.3 },
+        ],
+      },
       { // and what lies there goes on sinking
         from: 54, to: 420,
         does: [
@@ -426,7 +434,7 @@ export const MOTION: Motion = {
   },
   habits: [
     { // "ice-coldness and shakiness": he looks down at his hands as they begin to shake, and they are made to stop
-      every: [7, 13], over: 3, until: 1,
+      every: [3, 7], over: 3, until: 1,
       does: [
         { bones: HAND, turn: [5, 0, 5], side: 'pair', beats: 11, from: 0.06, to: 0.62 },
         { bones: FORE, turn: [1.6, 0, 1.6], side: 'pair', beats: 11, from: 0.06, to: 0.62 },
@@ -436,14 +444,14 @@ export const MOTION: Motion = {
       ],
     },
     { // he hearkens: does the pump still go in the next room?
-      every: [8, 15], over: 2.8, until: 1,
+      every: [4, 9], over: 2.8, until: 1,
       does: [
         { bones: HEAD, turn: [-2, 21, -6], hold: 0.55 },
         { bones: TRUNK, turn: [0, 5, 2], from: 0.06, to: 0.94, hold: 0.5 },
       ],
     },
     { // and he inclines himself to you, for he is a man of birth
-      every: [9, 16], over: 2.4, until: 1,
+      every: [5, 11], over: 2.4, until: 1,
       does: [
         { bones: TRUNK, turn: [5, 0, 0], hold: 0.35 },
         { bones: HIPS, turn: [5, 0, 0], move: [0, 0, -0.018], hold: 0.35 },

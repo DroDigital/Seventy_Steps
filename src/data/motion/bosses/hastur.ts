@@ -6,6 +6,7 @@
 import { HANGING } from '../motionKinds';
 import { ARM, arms, FORE } from '../motionRigs';
 import type { Motion, MotionSoft, MotionStroke } from '../motionTypes';
+import { allAtOnce } from '../strokes';
 
 const HOOD = /^hood$/;
 
@@ -37,40 +38,77 @@ const CAVES = (much: number, more: Partial<MotionStroke> = {}): MotionStroke[] =
 /** And a wind fills it from inside. */
 const FILLS = (much: number, more: Partial<MotionStroke> = {}): MotionStroke[] => [...out(FOLDS, '0', 7 * much, more, 0.012), ...out(FOLDS, '1', -9 * much, more, 0.012), ...out(FOLDS, '2', 4 * much, more, 0.012)];
 
+const ROBE = /^chest$/;
+/** Cloth with nothing in it is no sooner touched than it has gone in; what fills it again is a wind, and that takes its time. */
+const struck = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.06, 0.34);
+
 /** There is no one in it. The mantle caves in where it was struck and billows out again, a wind goes down the tatters, and the cowl comes round to the place by itself */
 const HURT: NonNullable<Motion['hurt']> = {
   guard: 0, pain: 0.3, give: 1.2, looks: 0.9, dwells: 0.8, slow: 1.2, clip: 0.5, back: 0.7, knock: { far: 0.07, hz: 0.8, damp: 0.55, tilt: 4.5 },
   dent: { bones: /^(c\d\d\d|t\d\d0|s\d\d0|chest)$/, push: 0.075, girth: 0.17, reach: 0.22, speed: 1.4, hz: 0.9, damp: 0.33 },
   own: [
-    { at: /^mantle$/, over: 0.72, does: [ // it caves in all round, and then a wind fills it from inside; the cowl is bowed to look
-      ...CAVES(3.8, { to: 0.32, hold: 0.3 }),
-      ...FILLS(1.9, { from: 0.2, hold: 0.2 }),
-      { bones: /^arm[LR]$/, turn: [-6, 0, 26], side: 'pair', from: 0.22, hold: 0.2 }, // (and both the sleeves of it)
-      { bones: /^fore[LR]$/, turn: [-12, 10, 0], side: 'pair', from: 0.27, hold: 0.15 },
-      { bones: HOOD, turn: [15, 0, 0], to: 0.75, hold: 0.45 },
+    { at: /^mantle$/, over: 1, does: [ // all of it folds in the middle round the place, as an empty coat does over an arm; and then a wind fills it from inside
+      ...struck(
+        { bones: ROBE, turn: [19, 0, 0], move: [0, -0.04, -0.09], along: true, to: 0.6, hold: 0.4 },
+        ...CAVES(4.2, { to: 0.4, hold: 0.4 }),
+        { bones: HOOD, turn: [21, 0, 0], along: true, to: 0.66, hold: 0.4 },
+        { bones: /^arm[LR]$/, turn: [-26, 0, 6], side: 'pair', to: 0.5, hold: 0.4 }, // (the sleeves of it flung ahead)
+      ),
+      ...FILLS(2.3, { from: 0.38, to: 0.96, hold: 0.1 }),
+      { bones: ROBE, turn: [-7, 0, 0], move: [0, 0.02, 0], from: 0.44, hold: 0.2 },
+      { bones: /^arm[LR]$/, turn: [-4, 0, 30], side: 'pair', from: 0.44, hold: 0.15 },
+      { bones: /^fore[LR]$/, turn: [-14, 10, 0], side: 'pair', from: 0.48, hold: 0.15 },
     ] },
-    { at: /^hood$/, over: 0.95, does: [ // it is knocked round on nothing, hangs over, and turns back by itself
-      { bones: HOOD, turn: [-20, 0, 0], along: true, to: 0.7, hold: 0.25 },
-      { bones: HOOD, turn: [0, 32, 17], hold: 0.42, from: 0.03 },
-      { bones: /^(peak|nape)$/, turn: [-12, 0, 0], beats: 1, from: 0.02, to: 0.8 },
+    { at: /^hood$/, over: 1, does: [ // the cowl is knocked round on nothing, hangs over on his shoulder, and turns back by itself
+      ...struck(
+        { bones: HOOD, turn: [-24, 0, 0], along: true, to: 0.6, hold: 0.35 },
+        { bones: HOOD, turn: [0, 44, 27], hold: 0.45 },
+        { bones: ROBE, turn: [-6, 8, 5], to: 0.8, hold: 0.35 },
+      ),
+      { bones: /^(peak|nape)$/, turn: [-18, 0, 0], beats: 1.5, from: 0.02, to: 0.8 },
     ] },
-    { at: /^hem$/, over: 0.62, does: [ // the hem is swept from under it, flaps, and is let down
-      { bones: /^c\d\d2$/, turn: [16, 0, 0], along: true, beats: 1.5, late: 0.05 },
-      ...out(FOLDS, '1', 9, { hold: 0.2 }, 0.015),
+    { at: /^hem$/, over: 0.9, does: [ // the hem is swept from under him, and he goes over the other way on nothing, like a bell that is pulled; it flaps, and is let down
+      ...struck(
+        { bones: ROBE, turn: [-13, 0, 0], move: [0, 0.03, 0.03], along: true, to: 0.7, hold: 0.35 },
+        ...out(FOLDS, '1', 22, { to: 0.66, hold: 0.3 }),
+        { bones: HOOD, turn: [13, 0, 0], to: 0.8, hold: 0.45 },
+      ),
+      { bones: /^c\d\d2$/, turn: [24, 0, 0], along: true, beats: 2, late: 0.05 },
+      { bones: /^s\d\d[1-3]$/, turn: [12, 0, 0], along: true, beats: 1, late: 0.06, from: 0.05 },
     ] },
-    { at: /^tatters$/, over: 0.85, does: [ // a shiver runs out along the rags to their ends
-      { bones: /^s\d\d[1-6]$/, turn: [10, 0, 0], along: true, beats: 2, late: 0.05, to: 0.7, side: 'struck' },
-      { bones: /^s\d\d[1-6]$/, turn: [0, 0, 6], beats: 2, late: 0.05, to: 0.7, side: 'struck' },
+    { at: /^tatters$/, over: 1, does: [ // it is driven out along the rags to their ends, once, as a whip is, and they come down one joint after another
+      ...[1, 2, 3, 4, 5, 6].map((k): MotionStroke => ({ bones: new RegExp(`^s\\d\\d${k}$`), turn: [10, 0, 3], along: true, side: 'struck', from: 0.035 * (k - 1), to: 0.3 + 0.08 * k, hold: 0 })),
+      ...struck(
+        { bones: ROBE, turn: [0, -14, 6], to: 0.7, hold: 0.3 },
+        { bones: HOOD, turn: [7, 30, 0], from: 0.05, to: 0.95, hold: 0.45 },
+      ),
     ] },
-    { at: /^tiers$/, over: 0.75, does: [ // the short tatters go up like a struck bird's feathers, and settle one after another
-      ...out(TIERS, '0', 30, { to: 0.7, hold: 0.15 }, 0.025),
-      ...out(TIERS, '[12]', 14, { from: 0.05, to: 0.8, beats: 1.5 }, 0.025),
+    { at: /^tiers$/, over: 0.95, does: [ // the short tatters go up all about his shoulders like a struck bird's feathers, he shrinks down in the midst of them, and they settle one after another
+      ...struck(...out(TIERS, '0', 46, { to: 0.62, hold: 0.25 }, 0.02)),
+      ...out(TIERS, '[12]', 24, { from: 0.03, to: 0.9, beats: 2 }, 0.02),
+      ...struck(
+        { bones: ROBE, turn: [6, 0, 0], move: [0, -0.07, 0], to: 0.72, hold: 0.35 },
+        { bones: HOOD, turn: [-13, 0, 0], to: 0.7, hold: 0.35 },
+      ),
     ] },
-    { at: /^sleeve/, over: 0.85, does: [{ bones: /^arm[LR]$/, turn: [-14, 0, 40], hold: 0.2 }, { bones: /^fore[LR]$/, turn: [-26, 18, 0], hold: 0.2, late: 0.08 }, { bones: /^palm[LR]$/, turn: [24, 0, 0], beats: 1.5, from: 0.1 }] }, // (an empty sleeve goes up as one does on a line)
-    { at: /^hand/, over: 0.8, does: [ // the fingers close, one after another, and the hand is drawn up into its sleeve
-      { bones: /^fore[LR]$/, turn: [-30, 0, 0], hold: 0.35 },
-      { bones: /^palm[LR]$/, turn: [-22, 0, 14], hold: 0.35, from: 0.04 },
-      ...[0, 1, 2, 3, 4].map((k): MotionStroke => ({ bones: new RegExp(`^f${k}[ab][LR]$`), turn: [-30, 0, 0], from: 0.05 + 0.04 * k, to: 0.8 + 0.04 * k, hold: 0.4 })),
+    { at: /^sleeve/, over: 1, does: [ // an empty sleeve is blown up over his head as one is on a line, and the robe is hauled round after it
+      ...struck(
+        { bones: /^arm[LR]$/, turn: [-24, 0, 66], to: 0.8, hold: 0.3 },
+        { bones: ROBE, turn: [0, 15, -9], to: 0.8, hold: 0.35 },
+        { bones: HOOD, turn: [0, 15, 0], to: 0.9, hold: 0.45 },
+      ),
+      { bones: /^fore[LR]$/, turn: [-34, 24, 0], hold: 0.2, from: 0.04, to: 0.9 },
+      { bones: /^palm[LR]$/, turn: [34, 0, 0], beats: 2, from: 0.06 },
+    ] },
+    { at: /^hand/, over: 1, does: [ // the hand is snatched in to his breast, its fingers shut one after another, and all of him is closed about it
+      ...struck(
+        { bones: /^arm[LR]$/, turn: [-16, 0, -18], to: 0.86, hold: 0.5 },
+        { bones: /^fore[LR]$/, turn: [-50, -14, 0], to: 0.86, hold: 0.5 },
+        { bones: /^palm[LR]$/, turn: [-30, 0, 16], to: 0.84, hold: 0.5 },
+        { bones: ROBE, turn: [8, -12, 6], move: [0, -0.02, -0.03], to: 0.84, hold: 0.45 },
+        { bones: HOOD, turn: [17, 15, 6], to: 0.9, hold: 0.5 },
+      ),
+      ...[0, 1, 2, 3, 4].map((k): MotionStroke => ({ bones: new RegExp(`^f${k}[ab][LR]$`), turn: [-38, 0, 0], from: 0.05 + 0.04 * k, to: 0.8 + 0.04 * k, hold: 0.4 })),
     ] },
   ],
 };
@@ -104,14 +142,56 @@ export const MOTION: Motion = {
   ],
   late: { head: 1.6, fore: 1.6, hand: 2.8, digits: 4 },
   soft: LOOSE,
+  // (how he is hoisted, and his cowl: the robe itself is turned and bowed in `adds`, for he has no trunk)
+  casts: { much: 1, step: 0, blows: {
+    hastur_sign: [ // it is not shown at once: he turns the breast he wears it on away, bowed over it; then all the height of him is put up behind it, and comes over
+      { at: 0.55, ahead: -0.03, up: -0.03, nod: 15, cock: -8 },
+      { at: 0.85, up: 0.03, nod: -6 },
+      { at: 1, ahead: 0.01, up: 0.045, nod: 0 },
+      { at: 2, ahead: 0.07, up: 0.02, nod: 4, cock: 9 },
+      { at: 2.5, ahead: 0.02, nod: 6 },
+    ],
+    hastur_carcosa: [ // he calls it up, and is drawn out after it as smoke is up a flue, swaying
+      { at: 0.3, up: -0.05, nod: 15 },
+      { at: 0.6, up: 0.02, nod: -4 },
+      { at: 0.85, up: 0.055, nod: -9 },
+      { at: 1, up: 0.075, nod: -10 },
+      { at: 2, up: 0.07, nod: -8 },
+      { at: 2.5, up: -0.01, nod: 7 }, // (and bows after it, as far as his hem has room before him)
+    ],
+    hastur_mask: [ // his face is turned off you over his shoulder, as an actor's is; and it is another that comes round
+      { at: 0.55, ahead: -0.02, up: -0.02, nod: 11, cock: 10 },
+      { at: 0.85, nod: 7 },
+      { at: 1, ahead: 0.045, up: 0.02, nod: -4, cock: -10 },
+      { at: 2, ahead: 0.045, up: 0.02, nod: -3, cock: -14 },
+      { at: 2.5, ahead: 0.01, cock: -6 },
+    ],
+  } },
   adds: {
     speak: [{ from: 0, to: 144, round: true, does: TELLS }],
     'speak@1': [{ from: 0, to: 144, round: true, does: TELLS }],
     'speak@2': [{ from: 0, to: 144, round: true, does: TELLS }],
+    // (all of him is hung from the one place: what the trunk of a man does in a gesture the whole robe does here, and the train comes after it)
+    hastur_sign: [
+      { from: 2, to: 36, does: [{ bones: ROBE, turn: [8, -30, 6], side: 'own', hold: 0.4 }, ...CAVES(1.6, { hold: 0.3 })] },
+      { from: 66, to: 112, does: [{ bones: ROBE, turn: [3, 14, -3], side: 'own', hold: 0.3 }] }, // (and no further over: the hem before him went into the ground)
+    ],
+    hastur_carcosa: [
+      { from: 2, to: 34, does: [{ bones: ROBE, turn: [13, 0, 0], side: 'own', hold: 0.3 }, ...CAVES(2, { hold: 0.3 })] },
+      { from: 24, to: 68, does: [{ bones: ROBE, turn: [-10, 0, 0], side: 'own', hold: 0.5 }, { bones: ROBE, turn: [0, 14, 7], side: 'own', beats: 1 }, ...FILLS(1.5, { hold: 0.4 })] },
+      { from: 74, to: 130, does: [{ bones: ROBE, turn: [5, 0, 0], side: 'own', hold: 0.35 }, { bones: ROBE, turn: [0, -9, 0], side: 'own', beats: 1 }] },
+    ],
+    hastur_mask: [
+      { from: 2, to: 37, does: [{ bones: ROBE, turn: [5, 48, 5], side: 'own', hold: 0.35 }, { bones: HOOD, turn: [6, 22, 0], side: 'own', from: 0.04, hold: 0.35 }] },
+      { from: 43, to: 68, does: [{ bones: ROBE, turn: [5, -16, -4], side: 'own', hold: 0.3 }] },
+    ],
     death: [{ from: 14, to: 400, does: [ // what held it up goes out of it from the top: the cowl sinks, the sleeves go slack, and the folds fall in
-      { bones: HOOD, turn: [24, 0, 10], hold: 0.86 },
-      { bones: ARM, turn: [8, 0, -8], side: 'pair', hold: 0.86, from: 0.02 },
-      ...CAVES(1.8, { hold: 0.86, from: 0.03 }),
+      { bones: HOOD, turn: [42, 0, 16], hold: 0.86 },
+      { bones: ROBE, turn: [13, 9, 7], hold: 0.82, from: 0.03 },
+      { bones: ARM, turn: [14, 0, -10], side: 'pair', hold: 0.86, from: 0.02 },
+      { bones: FORE, turn: [18, 0, 0], side: 'pair', hold: 0.84, from: 0.03 },
+      ...CAVES(3.6, { hold: 0.84, from: 0.04 }),
+      ...out(TIERS, '0', -16, { hold: 0.84, from: 0.03 }, 0.004),
     ] }],
   },
   hurt: HURT,
