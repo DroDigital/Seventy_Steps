@@ -24,13 +24,13 @@ const PALMS: Group = { form: 'stonepalm', share: 1, tall: [1.7, 3.6], many: [1, 
 
 export const MOUNTAINS: Planting = {
   region: 'mountains',
-  bands: { floor: 34, drift: 34, rise: 0.34, one: true },
+  bands: { floor: 34, drift: 34, rise: 0.19, one: true },
   combed: { to: WIND, wander: 0.5 },
   places: [
     { // the white, which is to stay wide: ranks of sastrugi with a fur of hoar in their lee, and between one field of them and the next the snow as it fell
       id: 'plain', weight: 0.5, likes: {},
-      floor: [snow(0.3), hoar(0.16, 0.16, 0.36), snow(0.2), hoar(0.14, 0.22, 0.6), snow(0.2)],
-      drifts: [snow(0.14), ridges(0.34, 0.4, 0.26), snow(0.14), ridges(0.24, 0.26, 0.3), snow(0.14)],
+      floor: [snow(0.34), hoar(0.18, 0.2, 0.85), snow(0.28), hoar(0.2, 0.26, 0.9)],
+      drifts: [ridges(0.42, 0.42, 0.3), snow(0.12), ridges(0.34, 0.3, 0.3), snow(0.12)],
       tall: { share: 0.1, of: [{ ...FANGS, share: 0.7 }, { ...PALMS, share: 0.3 }] },
     },
     { // where no wind comes: ice that is black because it is new, and on it in the still of the night the flowers of frost
@@ -46,8 +46,8 @@ export const MOUNTAINS: Planting = {
     },
     { // "regular sections of cubes clinging to highest peaks", and under them the black rock on edge
       id: 'steeps', weight: 1.0, likes: { slope: [0.3, 0.5] },
-      floor: [snow(0.34), g('splinters', 0.2, [0.05, 0.09], 0.24), hoar(0.3, 0.22, 0.6), snow(0.16)],
-      drifts: [g('cubes', 0.24, [0.3, 1.05], 0.16), snow(0.24), rime(0.2, 0.7, 0.3), snow(0.12), g('hood', 0.2, [0.4, 1.0], 0.5)],
+      floor: [snow(0.44), hoar(0.34, 0.26, 0.85), snow(0.22)],
+      drifts: [g('cubes', 0.2, [0.3, 1.05], 0.15), snow(0.3), rime(0.14, 0.7, 0.3), snow(0.18), g('hood', 0.18, [0.4, 1.0], 0.55)],
       tall: { share: 0.5, of: [FANGS] },
     },
     { // the heights, which the sun of a day six months long has cut into hoods, all bowed down the wind
@@ -58,12 +58,12 @@ export const MOUNTAINS: Planting = {
     },
     { // whatever stands has rime at its foot toward the wind; and toward nothing, the last that lives here: lichen, grey and ochre
       id: 'rocks', weight: 2.2, likes: { wall: [0.44, 0.74] },
-      floor: [g('lichen', 0.3, [0.05, 0.08], 0.26), hoar(0.3, 0.3, 0.8), snow(0.1), g('splinters', 0.3, [0.05, 0.09], 0.24)],
+      floor: [g('lichen', 0.3, [0.05, 0.08], 0.26), hoar(0.4, 0.3, 0.85), snow(0.12), g('splinters', 0.18, [0.04, 0.07], 0.14)],
       by: { of: 'wall', from: 1, to: 0.1 },
       runs: [
         [rime(0.6, 1.0, 0.56), snow(0.4)],
         [rime(0.34, 0.7, 0.5), g('cubes', 0.3, [0.24, 0.6], 0.2), snow(0.36)],
-        [g('slab', 0.5, [0.24, 0.6], 0.3), ridges(0.5, 0.3)],
+        [ridges(0.5, 0.36, 0.4), rime(0.3, 0.6, 0.3), snow(0.2)],
       ],
     },
     { // the trodden way, kept open between two banks
@@ -79,7 +79,7 @@ export const MOUNTAINS: Planting = {
     },
   ],
   glades: { // "their vertically inhumed dead with five-pointed inscribed mounds": five ways in, and nothing in the ring about it out of its place
-    every: 88, share: 0.9, tries: 9, radius: [6, 8.4], slope: 0.15, deep: 1.7,
+    every: 70, share: 0.9, tries: 12, radius: [6, 8.4], slope: 0.17, deep: 1.7,
     floor: [snow(1)],
     ways: 5,
     rings: [

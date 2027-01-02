@@ -70,7 +70,7 @@ function crystals(p: Pen, r: Rng, many: number, foot: number, open: number, long
     const high = p.h * between(r, long[0], long[1]) * (1 - 0.2 * Math.abs(way));
     const at: Point = [p.w / 2 + foot * (r() * 2 - 1), -3];
     const half = wide * between(r, 0.6, 1.2);
-    p.stroke([at, [at[0] + Math.sin(way) * high, at[1] + Math.cos(way) * high]], (t) => half * (t < 0.72 ? 0.7 + 0.42 * t : 1.0 * (1 - t) * 3.6), (t, s) => lit(mixed(mixed(DEEP, SHADE, 0.4 + t), mixed(SNOW, WHITE, t), ramp(0.05, 0.75, t)), (0.58 + 0.5 * front) * (Math.abs(s) > 0.66 ? 1.2 : s > 0 ? 0.98 : 0.8)));
+    p.stroke([at, [at[0] + Math.sin(way) * high, at[1] + Math.cos(way) * high]], (t) => half * (t < 0.72 ? 0.7 + 0.42 * t : 1.0 * (1 - t) * 3.6), (t, s) => lit(mixed(mixed(SHADE, SNOW, 0.35 + t), mixed(SNOW, WHITE, t), ramp(0, 0.6, t)), (0.66 + 0.42 * front) * (Math.abs(s) > 0.66 ? 1.2 : s > 0 ? 0.98 : 0.8)));
   }
 }
 
@@ -126,7 +126,7 @@ function paint(b: Brush): void {
     const [x, k0] = [r() * 256, 0.62 + 0.46 * (k / 90)];
     const way = between(r, -0.5, 0.5);
     const long = 128 * between(r, 0.4, 0.96) * (1 - 0.35 * (k / 90));
-    hoarfrost.stroke([[x, -3], [x + Math.sin(way) * long, Math.cos(way) * long]], (t) => 4.4 * (t < 0.7 ? 0.8 : (1 - t) * 2.7), (t, s) => lit(mixed(mixed(SHADE, SNOW, t), WHITE, ramp(0.4, 1, t)), k0 * (s > 0.5 ? 1.16 : 0.92)));
+    hoarfrost.stroke([[x, -3], [x + Math.sin(way) * long, Math.cos(way) * long]], (t) => 4.4 * (t < 0.7 ? 0.8 : (1 - t) * 2.7), (t, s) => lit(mixed(mixed(SHADE, SNOW, 0.5 + t), WHITE, ramp(0.3, 1, t)), k0 * (s > 0.5 ? 1.16 : 0.94)));
   }
   painted(b, 'ice', (x, y) => { // old ice, blue from within, with the white of what has cracked in it
     const c = cells(x + 9 * cloud(x, y, 22, 3), y + 9 * cloud(x, y, 22, 5), 58, 7, 0.95);
@@ -246,13 +246,13 @@ function block(b: Sprout, at: V3, X: V3, Y: V3, Z: V3, half: readonly [number, n
   }
 }
 
-/** A ridge the wind has cut: its nose up the wind and hanging over, one flank long and ribbed, the other steep and in its own shade, its tail run out to nothing. */
+/** A ridge the wind has cut: its nose up the wind and drawn out over the snow before it, one flank long and ribbed, the other steep and in its own shade, its tail run out to nothing. */
 function ridge(b: Sprout, r: Rng, level: Level_, at: V3, high: number, long: number, wide: number, k = 1): void {
   const [nu, nv] = [[4, 6], [2, 4], [2, 2]][level] as [number, number];
   const own = r() * 9;
   const sway = between(r, -0.3, 0.3);
   const crest = 0.64;
-  const up = (w: number): number => high * ramp(-0.12, 0.1, w) * (1 - w) ** 0.72 * (1 + 0.12 * Math.sin(w * 13 + own));
+  const up = (w: number): number => high * ramp(-0.03, 0.12, w) * (1 - w) ** 0.72 * (1 + 0.12 * Math.sin(w * 13 + own));
   skinned(b, SHEET, nu, nv, (u, w) => {
     const c = u < crest ? u / crest : 1 - (u - crest) / (1 - crest); // (0 at a foot, 1 on the crest)
     const e = u < crest ? c ** 1.35 : c ** 0.6;
@@ -261,10 +261,6 @@ function ridge(b: Sprout, r: Rng, level: Level_, at: V3, high: number, long: num
     const over = (1 - w) ** 6 * c * high * 0.9;
     return plus(at, v(x, -0.05 + up(w) * e, -0.14 * long + w * long - over));
   }, { cell: 'snow', flex: 0, up: 0.5, light: (u, w) => k * (u > crest + 0.01 ? 0.6 + 0.34 * (1 - u) / (1 - crest) * 0.4 + 0.3 * w : 0.88 + 0.24 * (u / crest) ** 2 * (1 - 0.6 * w)) });
-  if (level === 0) { // the nose, hollow beneath, with all its winters in it
-    const z = -0.14 * long;
-    b.strip([plus(at, v(0, -0.05, z + 0.1)), plus(at, v(-0.04, high * 0.5, z - 0.22 * high)), plus(at, v(-0.06, high * 0.62, z - 0.5 * high))], (t) => wide * 0.62 * (1 - 0.7 * t), ACROSS, 'strata', { ...STILL, normal: unit(v(0.2, 0.3, -1)), light: [0.6, 0.94] });
-  }
 }
 
 /** Sastrugi: the one thing the plateau is covered with. */
@@ -304,10 +300,10 @@ const frostflower: Form = {
 const hoar: Form = {
   variants: [6, 4, 3], bows: true, uneven: 0.06,
   make(b, level, r) {
-    const [n, half] = [[4, 0.5], [2, 0.9], [2, 2.2]][level] as [number, number];
+    const [n, half] = [[4, 0.66], [3, 1.1], [2, 2.6]][level] as [number, number];
     for (let k = 0; k < n; k++) {
       const turn = (k / n) * Math.PI + r() * 0.6;
-      b.card(plus(v(0, -0.05, 0), bearing(turn * 2), level === 2 ? 0.3 : 0.24), level === 2 ? turn : turn - 0.3, between(r, 0.74, 1.04), -between(r, 0.05, 0.3), half * between(r, 0.86, 1.14), level === 2 ? 'hoarfrost' : 'hoar', 1, { ...STILL, light: [0.64, 1.1] }, (r() - 0.5) * 0.4);
+      b.card(plus(v(0, -0.05, 0), bearing(turn * 2), level === 2 ? 0.3 : 0.24), level === 2 ? turn : turn - 0.3, between(r, 0.74, 1.04), -between(r, 0.05, 0.3), half * between(r, 0.86, 1.14), level === 2 ? 'hoarfrost' : 'hoar', 1, { ...STILL, light: [0.88, 1.12] }, (r() - 0.5) * 0.4);
     }
   },
 };
