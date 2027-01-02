@@ -4,7 +4,8 @@ This file lists third-party material only. The project's own licence is in `LICE
 © 2026 Alessandro A. Foddis (DigitalDro), all rights reserved. The Creative Commons and other licences
 named below apply to the third-party material they are listed against, never to the game.
 
-Its textures, effects and synthesised sounds are made in code. Other parts are made with generative AI tools:
+Its effects, its synthesised sounds and most of its textures are made in code; the ground of the open land is laid from
+photographs (below). Other parts are made with generative AI tools:
 the bodies of most of the creatures (`public/creatures/models/CREDITS.md`), of the investigator and the
 townspeople, the draft horse and the motor car's coachwork (Tripo Studio, then cut, rigged and animated for the
 game), the pictures of the creatures (`public/creatures`: ChatGPT's image generation, and ElevenLabs' image
@@ -87,6 +88,48 @@ The 3D models stood in the arenas, boss places and dungeons are baked from free 
 time); the pixel flames and the smoke are cut from two free animations, the quiet blows' small smear mark takes its fray from the mottle of a smoke of Kenney's CC0 Particle Pack, and the stone, flagstone and plank patterns from a PS1 dungeon pack. Each source, its author,
 its licence (CC0 1.0 or Creative Commons Attribution 4.0, with the credit text the licence asks for) and what was changed are in
 [`src/data/models/CREDITS.md`](src/data/models/CREDITS.md).
+
+## The open land's grounds
+
+The pictures in `public/ground` are made for the game (`tools/ground`) out of photographed surfaces from Poly Haven and ambientCG, all dedicated to the
+public domain under Creative Commons 0 (CC0 1.0 Universal). No notice is required; every photograph is named anyway, with the grounds it is in, in
+[`public/ground/CREDITS.md`](public/ground/CREDITS.md).
+
+## The stars
+
+`src/data/starCatalogue.ts`, the 1136 brightest stars as the sky shows them, is written by `tools/star_catalogue.mjs` from the data of d3-celestial 0.7.35
+(Olaf Frohn), which has them from XHIP: An Extended Hipparcos Compilation (Anderson E., Francis C., 2012; VizieR V/137D). The text below also ships with the game, in
+[the bundled notices](public/RENDERER-LICENSES.txt).
+
+```
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+may be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
 
 ## Title theme
 
