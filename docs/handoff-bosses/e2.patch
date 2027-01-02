@@ -1625,7 +1625,7 @@ index 53ce9c064..0e085e392 100644
      { every: [8, 15], over: 1.8, until: 1, does: [shaped({ risen: 0.8, furled: -0.8 }, { hold: 0.4 }), shaped({ swell: 0.7 }, { hold: 0.35 }), { bones: TRUNK, turn: [-3, 0, 0], late: 0.08, hold: 0.35 }] },
    ],
 diff --git a/src/data/motion/bosses/flying_polyp.ts b/src/data/motion/bosses/flying_polyp.ts
-index 667b40f82..0c3a2fd22 100644
+index 667b40f82..c68e05b73 100644
 --- a/src/data/motion/bosses/flying_polyp.ts
 +++ b/src/data/motion/bosses/flying_polyp.ts
 @@ -8,6 +8,7 @@
@@ -1641,7 +1641,7 @@ index 667b40f82..0c3a2fd22 100644
  ];
  
 +/** A bag of jelly is where a blow sends it in six pictures, and wobbles there. */
-+const jolted = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.06, 0.3);
++const jolted = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.03, 0.3);
 +
 +/** Its mass pressed flat and wide, or (less than nought) drawn up tall and thin. */
 +const squashed = (by: number, when: When = {}): MotionStroke => ({ ...when, bones: /^(core|mid)$/, turn: [0, 0, 0], size: [by, -by, by] });
@@ -2050,7 +2050,7 @@ index f2882811f..5e64fdfc9 100644
    hurt: COILED,
    later: [{ from: 1, hurt: REARED }],
 diff --git a/src/data/motion/bosses/hastur.ts b/src/data/motion/bosses/hastur.ts
-index 9dccbdfde..8579a586a 100644
+index 9dccbdfde..794e0c5e7 100644
 --- a/src/data/motion/bosses/hastur.ts
 +++ b/src/data/motion/bosses/hastur.ts
 @@ -6,6 +6,7 @@
@@ -2174,7 +2174,7 @@ index 9dccbdfde..8579a586a 100644
 +      { at: 0.85, up: 0.03, nod: -6 },
 +      { at: 1, ahead: 0.01, up: 0.045, nod: 0 },
 +      { at: 2, ahead: 0.07, up: 0.02, nod: 4, cock: 9 },
-+      { at: 2.5, ahead: 0.02, up: -0.02, nod: 8 },
++      { at: 2.5, ahead: 0.02, nod: 6 },
 +    ],
 +    hastur_carcosa: [ // he calls it up, and is drawn out after it as smoke is up a flue, swaying
 +      { at: 0.3, up: -0.05, nod: 15 },
@@ -2182,7 +2182,7 @@ index 9dccbdfde..8579a586a 100644
 +      { at: 0.85, up: 0.055, nod: -9 },
 +      { at: 1, up: 0.075, nod: -10 },
 +      { at: 2, up: 0.07, nod: -8 },
-+      { at: 2.5, up: -0.045, nod: 13 },
++      { at: 2.5, up: -0.01, nod: 7 }, // (and bows after it, as far as his hem has room before him)
 +    ],
 +    hastur_mask: [ // his face is turned off you over his shoulder, as an actor's is; and it is another that comes round
 +      { at: 0.55, ahead: -0.02, up: -0.02, nod: 11, cock: 10 },
@@ -2199,12 +2199,12 @@ index 9dccbdfde..8579a586a 100644
 +    // (all of him is hung from the one place: what the trunk of a man does in a gesture the whole robe does here, and the train comes after it)
 +    hastur_sign: [
 +      { from: 2, to: 36, does: [{ bones: ROBE, turn: [8, -30, 6], side: 'own', hold: 0.4 }, ...CAVES(1.6, { hold: 0.3 })] },
-+      { from: 66, to: 112, does: [{ bones: ROBE, turn: [10, 12, -4], side: 'own', hold: 0.3 }] },
++      { from: 66, to: 112, does: [{ bones: ROBE, turn: [3, 14, -3], side: 'own', hold: 0.3 }] }, // (and no further over: the hem before him went into the ground)
 +    ],
 +    hastur_carcosa: [
 +      { from: 2, to: 34, does: [{ bones: ROBE, turn: [13, 0, 0], side: 'own', hold: 0.3 }, ...CAVES(2, { hold: 0.3 })] },
 +      { from: 24, to: 68, does: [{ bones: ROBE, turn: [-10, 0, 0], side: 'own', hold: 0.5 }, { bones: ROBE, turn: [0, 14, 7], side: 'own', beats: 1 }, ...FILLS(1.5, { hold: 0.4 })] },
-+      { from: 74, to: 130, does: [{ bones: ROBE, turn: [12, 0, 0], side: 'own', hold: 0.35 }, { bones: ROBE, turn: [0, -9, 0], side: 'own', beats: 1 }] },
++      { from: 74, to: 130, does: [{ bones: ROBE, turn: [5, 0, 0], side: 'own', hold: 0.35 }, { bones: ROBE, turn: [0, -9, 0], side: 'own', beats: 1 }] },
 +    ],
 +    hastur_mask: [
 +      { from: 2, to: 37, does: [{ bones: ROBE, turn: [5, 48, 5], side: 'own', hold: 0.35 }, { bones: HOOD, turn: [6, 22, 0], side: 'own', from: 0.04, hold: 0.35 }] },
@@ -4905,7 +4905,7 @@ index ce3b7feb2..7e365b80d 100644
      ],
      // What stands over the cross is wound up before that is turned, and runs on after it has stopped.
 diff --git a/src/data/motion/bosses/zann_window_thing.ts b/src/data/motion/bosses/zann_window_thing.ts
-index a6d7d0043..22b19ef11 100644
+index a6d7d0043..da6500d56 100644
 --- a/src/data/motion/bosses/zann_window_thing.ts
 +++ b/src/data/motion/bosses/zann_window_thing.ts
 @@ -6,6 +6,7 @@
@@ -4924,7 +4924,7 @@ index a6d7d0043..22b19ef11 100644
 +const leans = (turn: MotionStroke['turn'], more: Partial<MotionStroke> = {}): MotionStroke => ({ bones: FRAME, turn, side: 'own', ...more });
 +
 +/** There is no one in him to stiffen against a blow: he is thrown by it at once, and hangs there, and his arms take him back to his playing. */
-+const thrown = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.055, 0.32);
++const thrown = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.045, 0.32);
 +
  export const MOTION: Motion = {
    rig: {
@@ -4984,7 +4984,7 @@ index a6d7d0043..22b19ef11 100644
    hurt: { // it is the window that takes it: it rocks on its sill the way the blow went and rights itself; whatever was struck of it billows or bangs, and the rest rattles; he is jolted in his chair, his head goes over, and he does not stop playing
      clip: 0.3, guard: 0, give: 0.5, pain: 0, looks: 0, knock: { far: 0.006, hz: 1.6, damp: 0.3, tilt: 13 },
 -    light: [{ at: /^curtain[LR]$/, share: 0.1 }, { at: /^(casement[LR]|shutter)$/, share: 0.4 }], // (cloth on a rod, leaves on hinges: they go, and the wood hardly feels it)
-+    light: [{ at: /^curtain[LR]$/, share: 0.1 }, { at: /^(casement[LR]|shutter)$/, share: 0.4 }, { at: /^(head|coat|arm[LR]|chair|legs|viol)$/, share: 0.3 }], // (cloth on a rod, leaves on hinges: they go, and the wood hardly feels it; and he is in it on a chair)
++    light: [{ at: /^curtain[LR]$/, share: 0.1 }, { at: /^(casement[LR]|shutter)$/, share: 0.4 }, { at: /^(head|coat|arm[LR]|chair|legs|viol)$/, share: 0.7 }], // (cloth on a rod, leaves on hinges: they go, and the wood hardly feels it; and he is in it on a chair)
      dent: { bones: CURTAINS, push: 0.52, girth: 0.5, reach: 0.14, speed: 2.2, hz: 2.6, damp: 0.24, out: 0.25 },
      own: [
 -      { at: /^frame$/, over: 1.1, does: [ // the wood itself: it jars from top to bottom, and everything on a hinge claps

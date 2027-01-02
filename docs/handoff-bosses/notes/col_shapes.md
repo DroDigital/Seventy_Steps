@@ -52,3 +52,4 @@ CHANGELOG: "You can no longer walk into a Great One's gown, through Lilith's or 
 - doc text filled but %TABLE%; audit SHORT azathoth; before pictures running (pics.sh before <names> -> pic_before/, log pic_before.log), then pics.sh after (restart v1 first); shub rebaking bp.log, measured into s1v (log s1w.log)
 - shub rebaked + committed; pictures rerun with press5.mjs (blank cells mended), chain before/after x2 halves (pic_before.log, pic_after.log); audit running aud.log; then bands2.sh (w0/w1, 30 fights)
 - chain.sh: after the audit runs ts1.log (bossSolid*), ts2.log (hurt*, colossus, creature*), then bands2 (w0_/w1_ 30 fights)
+- audit green (54), committed with docs. Open: ts1/ts2 logs, bands w0/w1 + cost text in docs, pictures looked at
