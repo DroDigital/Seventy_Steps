@@ -46,6 +46,7 @@ const KEPT = new Set<string>([
   ...[1, 2, 3].flatMap((n) => [K.stepTaken(n), K.stepStruck(n), K.byHandKey(n), K.slippedKey(n)]), // (undone, and by whom: with one's own hand, or by the page itself)
   ...REGIONS.flatMap((r) => [K.courtesyKey(r.id), K.declinedKey(r.id)]),
   ...POIS.map((p) => K.quietKey(p.id)),
+  ...[1, 2, 3, 4].map((n) => K.sungKey(n)), // (systems/claimSung.ts: which of the song's couplets he has heard)
   ...CARE_IDS.flatMap((c) => [K.careKey(c, 'asked'), K.careKey(c, 'orchard'), K.keptKey(c), K.lostKey(c), K.lostKey(c, 'tried'), K.lostKey(c, 'away'), K.lostKey(c, 'near'), K.gaveKey(c), K.broughtKey(c, 'true'), K.broughtKey(c, 'kind')]), // (what becomes of somebody in one's care: systems/care.ts, docs/IN_YOUR_CARE.md)
 ]);
 const everything = [...Object.entries(ASKS).map(([id, asks]) => ({ by: id, asks })), ...PLACE_PEOPLE.flatMap((p) => [{ by: p.id, asks: p.asks }, ...p.leads.map((l) => ({ by: l.by, asks: { inquiries: l.asks, questions: [] } as Asks }))])];

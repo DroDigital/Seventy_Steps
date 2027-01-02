@@ -1,7 +1,7 @@
 /**
- * What lay loose on the bare ground when the thing in the night sky was over (render/claimRing.ts): every leaf, every stalk and every line of dust of it lies straight outward from where the
- * investigator stood, hardly anything by his feet and more and more of it toward an edge that is a circle, as filings lie about a magnet. Each has its own place and its own few degrees of
- * error, for nothing in nature is ruled; it is only when one sees all of it that one sees what it does. Leaves are bodies, lit by whatever lights the street; stalks and dust are marks that
+ * What lay loose on the bare ground when the thing in the night sky was over (render/claimRing.ts): it has been swept from about the investigator's feet, and round the clean place lies all of
+ * it in a wreath, every leaf, every stalk and every line of dust straight outward from where he stood, as filings lie about a magnet. Each has its own place and its own few degrees of error,
+ * for nothing in nature is ruled; it is only when one sees all of it that one sees what it does. Leaves are bodies, lit by whatever lights the street; stalks and dust are marks that
  * take from the ground's own light or add to it. Made once for a place, from a seed. Render only.
  */
 
@@ -27,35 +27,34 @@ export const LIES_ON: Partial<Record<GroundKind, { dust: number; stalks: number;
   leaves: { dust: 0.4, stalks: 1.2, leaves: 1.8, plain: 0.9 }, grass: { dust: 0.5, stalks: 0, leaves: 0, plain: 0.6 }, sand: { dust: 1.5, stalks: 0.15, leaves: 0, plain: 0.8 }, snow: { dust: 1.3, stalks: 0, leaves: 0, plain: 0.7 },
 };
 
-const COUNT = { dust: 1700, stalks: 300, leaves: 420 } as const; // on a street
-const FEET = 0.42; // metres about the middle with nothing in them
+const COUNT = { dust: 560, stalks: 230, leaves: 780 } as const; // on a street
+const FEET = 0.3; // of the way out (1: the edge): nothing lies nearer to him than that
 const TURN = 2.399963; // the golden angle: never two in a row on one side, and never in spokes
 
 /** All that lies there, within `reach` metres; the same for the same `seed`. */
 export function strewnFor(seed: number, ground: GroundKind, reach: number): StrewnAll {
   const on = LIES_ON[ground] ?? { dust: 0, stalks: 0, leaves: 0 };
   const rng = createRng(Math.floor(seed * 1e6) + 31);
-  /** Where one lies: the farther out the more (`thin`: the less, the barer it is about his feet), and `heaped` of them at the edge itself, where what was driven came to rest. */
-  const far = (heaped: number, thin: number): number => (rng() < heaped ? reach * (0.87 + 0.13 * Math.sqrt(rng())) : FEET + (reach * 0.97 - FEET) * rng() ** thin);
-  const some = (n: number, make: (rng: Rng, far: number) => Omit<Strewn, 'turn' | 'far' | 'tone'>, heaped: number, thin: number): Strewn[] =>
-    Array.from({ length: Math.round(n) }, (_, i) => {
-      const at = far(heaped, thin);
-      return { turn: (i * TURN + (rng() - 0.5) * 0.9) % (Math.PI * 2), far: at, ...make(rng, at), tone: rng() };
-    }).sort((a, b) => a.far - b.far);
+  /** Where one lies: most (`heaped`) where what was driven came to rest, which has a clean edge toward him and runs out in strays on the other side, or it would be a wreath on a door; the
+   * others on the swept ground, the farther out the more. */
+  const far = (heaped: number): number => (rng() < heaped ? reach * (0.74 + 0.2 * rng() + 0.42 * rng() ** 5) : reach * (FEET + (0.82 - FEET) * rng() ** 0.55));
+  const some = (n: number, heaped: number, make: (rng: Rng) => Omit<Strewn, 'turn' | 'far' | 'tone'>): Strewn[] =>
+    Array.from({ length: Math.round(n) }, (_, i) => ({ turn: (i * TURN + (rng() - 0.5) * 0.9) % (Math.PI * 2), far: far(heaped), ...make(rng), tone: rng() })).sort((a, b) => a.far - b.far);
   const miss = (most: number): number => (rng() + rng() - 1) * most;
   return {
-    dust: some(COUNT.dust * on.dust, (r, at) => ({ long: 0.045 + 0.06 * r() + 0.11 * r() ** 3 * (at / reach), broad: 0.0035 + 0.006 * r() ** 2, lean: miss(0.06) }), 0.3, 0.44),
-    stalks: some(COUNT.stalks * on.stalks, (r) => ({ long: 0.11 + 0.2 * r() ** 1.5, broad: 0.0045 + 0.0035 * r(), lean: miss(0.1) }), 0.24, 0.4),
-    leaves: some(COUNT.leaves * on.leaves, (r) => ({ long: 0.075 + 0.07 * r() ** 1.6, broad: 0.55 + 0.35 * r(), lean: miss(0.15) }), 0.46, 0.34),
+    dust: some(COUNT.dust * on.dust, 0.3, (r) => ({ long: 0.12 + 0.3 * r() ** 1.5, broad: 0.006 + 0.016 * r() ** 2, lean: miss(0.05) })),
+    stalks: some(COUNT.stalks * on.stalks, 0.5, (r) => ({ long: 0.1 + 0.17 * r() ** 1.5, broad: 0.0045 + 0.0035 * r(), lean: miss(0.1) })),
+    leaves: some(COUNT.leaves * on.leaves, 0.88, (r) => ({ long: 0.07 + 0.065 * r() ** 1.6, broad: 0.55 + 0.35 * r(), lean: miss(0.16) })),
   };
 }
 
 type Rgb = readonly [number, number, number];
 type Edge = readonly (readonly [along: number, out: number])[]; // one side of a leaf from its stem to its tip: shares of its length, and of half its breadth
+/** The year is late: they are brown and grey more than they are red. */
 const KINDS: readonly { edge: Edge; broad: number; hues: readonly Rgb[] }[] = [
-  { edge: [[0.16, 0.5], [0.4, 1], [0.68, 0.78], [0.86, 0.36]], broad: 0.56, hues: [[0.42, 0.31, 0.14], [0.33, 0.25, 0.14], [0.47, 0.38, 0.18]] }, // elm
-  { edge: [[0.12, 0.24], [0.27, 0.66], [0.37, 0.4], [0.55, 1], [0.64, 0.52], [0.8, 0.66], [0.9, 0.3]], broad: 0.68, hues: [[0.34, 0.21, 0.11], [0.4, 0.27, 0.14], [0.28, 0.18, 0.11]] }, // oak
-  { edge: [[0.06, 0.4], [0.14, 0.86], [0.3, 0.5], [0.5, 1], [0.58, 0.46], [0.74, 0.44]], broad: 1, hues: [[0.42, 0.2, 0.1], [0.47, 0.3, 0.12], [0.34, 0.15, 0.09]] }, // maple
+  { edge: [[0.16, 0.5], [0.4, 1], [0.68, 0.78], [0.86, 0.36]], broad: 0.56, hues: [[0.33, 0.26, 0.15], [0.25, 0.2, 0.13], [0.38, 0.31, 0.18]] }, // elm
+  { edge: [[0.12, 0.24], [0.27, 0.66], [0.37, 0.4], [0.55, 1], [0.64, 0.52], [0.8, 0.66], [0.9, 0.3]], broad: 0.68, hues: [[0.27, 0.18, 0.11], [0.32, 0.22, 0.13], [0.2, 0.14, 0.1]] }, // oak
+  { edge: [[0.06, 0.4], [0.14, 0.86], [0.3, 0.5], [0.5, 1], [0.58, 0.46], [0.74, 0.44]], broad: 1, hues: [[0.33, 0.17, 0.1], [0.34, 0.22, 0.12], [0.26, 0.12, 0.085]] }, // maple
 ];
 
 const kindOf = (l: Strewn): (typeof KINDS)[number] => KINDS[Math.floor(l.tone * KINDS.length * 0.999)]!;

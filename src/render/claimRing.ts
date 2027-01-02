@@ -14,7 +14,8 @@ import { LAYERS } from './groundLayers';
 import { createWorldMaterial, worldUniforms } from './worldMaterial';
 
 export const CLAIM_RING = {
-  reach: 2.45, // metres: how far about him it lies
+  reach: 2.45, // metres: how far about him it lies where stems grow...
+  bare: 1.6, // ...and on bare ground, where it has to be seen whole by a lens that stands two metres behind him (data/claimWhen.ts `CLAIM_GRASS`)
   sight: 70, // ...and from how far off it is seen
   lift: 0.03, // what is drawn of it on bare ground, over that
 } as const;
@@ -61,7 +62,7 @@ export function createClaimRing(scene: THREE.Scene, g: Game): ClaimRing {
       return Math.abs(h) > STEP ? 0 : h;
     };
     lies = { x, y, z, plain: LIES_ON[ground]?.plain ?? 0 };
-    const all = strewnFor(Math.abs(Math.sin(x * 12.9898 + z * 78.233)) % 1, ground, CLAIM_RING.reach);
+    const all = strewnFor(Math.abs(Math.sin(x * 12.9898 + z * 78.233)) % 1, ground, CLAIM_RING.bare);
     const [lines, bodies] = [marksOf(all, at, CLAIM_RING.lift), leavesOf(all.leaves, at)];
     if (marks && leaves) {
       marks.geometry.dispose();
@@ -96,9 +97,10 @@ export function createClaimRing(scene: THREE.Scene, g: Game): ClaimRing {
       const at = comes ?? kept;
       if (!at || Math.hypot(at.x - eye.x, at.z - eye.z) > CLAIM_RING.sight) return away();
       if (!lies || Math.hypot(lies.x - at.x, lies.z - at.z) > 0.2) lay(at.x, at.z); // (kept to the tenth of a metre)
-      const out = (comes?.share ?? 1) * CLAIM_RING.reach;
+      const share = comes?.share ?? 1;
+      const out = share * CLAIM_RING.reach;
       w.uRingLaid.value.set(lies!.x, lies!.y, lies!.z, out);
-      const there = comes ? out : Infinity;
+      const there = comes ? share * CLAIM_RING.bare : Infinity;
       marks!.visible = out > 0.05 && lies!.plain > 0;
       marks!.material.uniforms.uLies!.value.set(there, lies!.plain);
       const n = upTo(there);
