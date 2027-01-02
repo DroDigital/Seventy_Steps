@@ -161,7 +161,7 @@ describe('the bank of cloud across the moon (round 80)', () => {
         [inBank, banks, longest, shortest] = [false, banks + 1, Math.max(longest, len), Math.min(shortest, len)];
       }
     }
-    expect(banks).toBeGreaterThan(40); // about one in each slot of four and a third minutes...
+    expect(banks).toBeGreaterThan(40); // (six hours are a hundred and eighty slots of two minutes, five in six of them with a bank; two that meet count as one)
     expect(banks).toBeLessThan((6 * 3600) / VEIL.slot + 1); // ...never more than one
     expect(longest).toBeLessThanOrEqual(VEIL.last[1] + 1);
     expect(shortest).toBeGreaterThanOrEqual(VEIL.last[0] * 0.6); // (its first and last half-second are zero)
