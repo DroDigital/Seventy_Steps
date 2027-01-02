@@ -7,8 +7,9 @@ import type { PlaceZone, StageSound } from '../placeSound';
 import { chain, here, inRoom, piece, well } from './forms';
 
 const FLIGHTS = ['light_1', 'light_2'] as const;
-const DEEP_FLIGHTS = ['deep_1', 'deep_2', 'deep_3', 'deep_4', 'deep_5', 'deep_6', 'deep_7'] as const;
-const DARK_FLIGHTS = ['deep_8', 'deep_9', 'deep_10', 'deep_11', 'deep_12', 'deep_13', 'deep_14'] as const;
+const DEEP_FLIGHTS = ['deep_1', 'deep_2', 'deep_3', 'deep_4'] as const; // under the vault that comes apart...
+const GULF_FLIGHTS = ['deep_5', 'deep_6', 'deep_7', 'deep_8', 'deep_9', 'deep_10'] as const; // ...out among the dreams...
+const DARK_FLIGHTS = ['deep_11', 'deep_12', 'deep_13', 'deep_14'] as const; // ...and under the roots of the wood
 /** The void on both sides of a flight of the stairs. */
 const gulfs = (rooms: readonly string[]) => rooms.map((r) => inRoom(r, 0, 0, -9));
 
@@ -62,27 +63,48 @@ export const DEEP: Readonly<Record<string, readonly PlaceZone[]>> = {
       ],
     },
     {
-      rooms: ['landing_1', 'turn_1', ...DEEP_FLIGHTS],
+      rooms: DEEP_FLIGHTS,
       bed: { id: 'slumber/deep', gain: 1.3 },
       matter: 'stone',
       things: [{ id: 'shared/chasm_air', at: gulfs(DEEP_FLIGHTS), range: 28, gain: 0.6 }],
-      spots: [{ id: 'slumber/sleeper', every: [55, 130], gain: 0.6, lowpass: 600, away: [14, 24] }],
-      haunts: [{ id: 'slumber/gaunt', way: 'over', every: [90, 200], gain: 0.7, lowpass: 2400 }],
+      spots: [
+        { id: 'slumber/stones', every: [14, 34], gain: 0.75, lowpass: 2600, away: [7, 18] }, // the vault letting go of itself
+        { id: 'slumber/sleeper', every: [55, 130], gain: 0.6, lowpass: 600, away: [14, 24] },
+      ],
+      shown: ['slumber/laughter'],
     },
     {
-      rooms: ['span', 'turn_2', 'landing_2', 'deeper', ...DARK_FLIGHTS],
+      rooms: ['landing_1', 'turn_1', 'span', 'turn_2', ...GULF_FLIGHTS],
+      bed: { id: 'slumber/gulf', gain: 1.25 },
+      matter: 'stone',
+      things: [{ id: 'shared/chasm_air', at: gulfs([...GULF_FLIGHTS, 'span']), range: 28, gain: 0.45 }],
+      spots: [
+        { id: 'slumber/sphere', every: [22, 60], gain: 0.5, lowpass: 3200, away: [16, 28] },
+        { id: 'slumber/stones', every: [45, 110], gain: 0.5, lowpass: 900, away: [20, 30] },
+        { id: 'slumber/sleeper', every: [70, 150], gain: 0.6, lowpass: 600, away: [14, 24] },
+      ],
+      haunts: [{ id: 'slumber/gaunt', way: 'over', every: [110, 240], gain: 0.7, lowpass: 2400 }],
+      shown: ['slumber/laughter'],
+    },
+    {
+      rooms: ['landing_2', 'deeper', ...DARK_FLIGHTS],
       bed: { id: 'slumber/dark' },
       matter: 'void',
       things: [
-        { id: 'shared/chasm_air', at: gulfs([...DARK_FLIGHTS, 'span']), range: 30, gain: 0.7 },
+        { id: 'shared/chasm_air', at: gulfs(DARK_FLIGHTS), range: 30, gain: 0.7 },
         { id: 'slumber/roots', at: [inRoom('deeper', 2.3, 4.3, 4.4), inRoom('deeper', -1.2, -4.5, 4.4), inRoom('deeper', -4.8, 3.7, 4.4), inRoom('deeper', 5.2, 4.1, 4.4)], range: 15, every: [6, 17], gain: 0.55 },
         { id: 'slumber/gate', at: inRoom('deeper', 0, 5, 2), range: 24, gain: 0.7 },
+        { id: 'slumber/rift', at: inRoom('deeper', 0, 7.5, 9), range: 62, gain: 0.8 }, // the city far below, through the rift
       ],
-      spots: [{ id: 'slumber/far_thing', every: [60, 150], gain: 0.8, lowpass: 500, away: [18, 28] }],
+      spots: [
+        { id: 'slumber/far_thing', every: [60, 150], gain: 0.8, lowpass: 500, away: [18, 28] },
+        { id: 'slumber/sphere', every: [50, 120], gain: 0.4, lowpass: 1800, away: [20, 30] },
+      ],
       haunts: [
         { id: 'slumber/gaunt', way: 'round', every: [80, 180], gain: 0.7, lowpass: 2800 },
         { id: 'slumber/far_thing', way: 'up', every: [140, 300], gain: 0.9, lowpass: 500 },
       ],
+      shown: ['slumber/laughter'],
     },
   ],
 
