@@ -25,3 +25,8 @@
 - probe2.ts (no brain): GREAT ONES: he walks in through her gown to the shin inside it: hem .03 m from his axis at knee height, mantle .05-.2, from every side. cthulhu from 1.57: toe of footL .12 m from his axis at .3 m height. lilith from behind: wing skin .07-.3 m from his axis.
 - fightIn.ts <every> <keys> (bot fight 40 s; drawn skin within 15cm of his own middle line .3-1.6 m): GREAT ONES 62.8% of the fight (hem), 2.4 s on end; lilith 3.3% (wing .00), whisperer 3.8% (table, .6 s), cthulhu 1.3%. rest: fightIn.log
 - coop.ts: strikeAt's hysteresis `turned` is keyed by the boss body only (stance.ts:119,136): aim jumps >.3 m in 60 s: hydra 9 alone -> 50 with a 2nd player asked in the same steps, yig 14->98, shoggoth#boss 17->117. (verify companion does call strikeAt)
+- pics/greatones_gown.png: picture of him in the gown (taken with press3.mjs s3.json, brain off). docs BOSS_SOLID.md line 5 names "wings", "hems" as solid; line 74 says same fight at 30/60/144.
+- fightIn.log: shoggoth#boss 12.1% (.8 s), zann pages 13.8 (paper), ghatanothoa 8.3% (roots; check roll), nug 6.7, hound 4-6 (bite = by design), rest ~0.
+- dev.log: every load warns "creature model: a pose that is not a number" time 0 carried seed .854 (modelViews.ts:359) - noticed, not traced
+- greatones_gown.png: HE IS WHOLLY HIDDEN in her gown, only cane out. fightT (excluding rolls): shoggoth mass 23 of 240 samples with the drawn mass <15cm of his middle and NO capsule there.
+- fightIn: the_unnamable 13.3% (horns, no capsule there, .5 s on end, unnamable_engulf), haunter mass 5.8% (caps?), mother_hydra 12.1% (roots, skirt), zann pages paper.

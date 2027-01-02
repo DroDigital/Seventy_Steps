@@ -20,3 +20,5 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
   cure tried in fair_play/tree (hold(): a step whose result gains <= 2% along his press stays at `from`): longest run 47>8 (hastur sprint), 34>6, 19>3 (outsider); pct 6.5>3.9, 6.3>2.4. At 360p 3 cm = 1.5 px.
 - FOUND (wall.ts/walltr.ts, real places): DUNWICH HORROR pins him to the wall of its hall with legL0 (r .69 > SOLID.thin .6): mashing the dodge he does not get out in 300 frames (f 2210-2510 of the fight; `TR=2205:2512 EV=10 FR=3600 node run2.mjs /home/user/ss_e1 walltr.ts x.jsonl dunwich_horror`). Same cause: each roll resets h.pressed. Checking walk/sprint from the same moment (ONLY=walk).
 - wall/gate/dodge/rip/spots/idle/... run by q2.sh -> <tag>.done; sum.py, dsum.py, pk.py read them
+  same moment (NTH=2 ONLY=walk|sprint FR=2520 wall.ts): walk 98 frames, sprint 118, roll-mash > 300. CURE tried in tree (press(): a roll counts as pressing, along actor.dir): dunwich roll 149; hastur's hollow 420 > 28-76.
+- soak.ts (51 real places, restless player; within walls / off the floor / falls / fastest step) queued before spots
