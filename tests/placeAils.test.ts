@@ -136,6 +136,24 @@ describe('the cold of a place', () => {
     expect(left[2]).toBeLessThan(left[1]! - 60);
   });
 
+  it('a fire lower down a slope is felt by how far it is, and one on the floor below is not', () => {
+    const g = createWorldGame();
+    const p = open(g, 'mountains', 'snow');
+    const me = at(g, p.x, p.z);
+    const pool = PLAYER_MOVES.throw.volley.pool;
+    const at0 = g.ecs.c.transform.get(me)!.pos;
+    const e = spawnPool(g, me, 'player', { x: at0.x + pool.radius + 0.5, z: at0.z }, { ...pool, life: 600 });
+    const fire = g.ecs.c.transform.get(e)!.pos;
+    const felt = [0, -2.4, -5].map((dy) => {
+      fire.y = at0.y + dy;
+      return warmthAt(g, me);
+    });
+    expect(felt[0]).toBeGreaterThan(0.7);
+    expect(felt[1]).toBeGreaterThan(0.3);
+    expect(felt[1]).toBeLessThan(felt[0]);
+    expect(felt[2]).toBe(0);
+  });
+
   it('is nowhere else, but in the room Dr. Muñoz keeps so, and only while he lives', () => {
     const g = createWorldGame();
     const warm = open(g, 'arkham', 'dirt') ?? open(g, 'arkham', 'grass');

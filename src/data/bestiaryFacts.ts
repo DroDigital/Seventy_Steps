@@ -3,7 +3,7 @@
  * behaviour archetype, and what hurts it or turns the blow, from its entry, in the language chosen (1.5.0).
  */
 
-import { story, t } from '../core/i18n';
+import { localeId, story, t } from '../core/i18n';
 import { AFFLICTION_IDS, type AfflictionId } from './afflictions';
 import { isBladeOil } from './bladeOils';
 import { BLOW_AFFLICTIONS } from './blowAfflictions';
@@ -49,8 +49,11 @@ export function bringsLine(attacks: readonly AttackId[]): string {
 /** The names of the realms it is met in, as the map names them. */
 export const wherever = (def: Pick<EntityDef, 'regions'>): string => def.regions.map((r) => story(getRegion(r)?.name ?? r)).join(' · ');
 
+/** A ware's name as it stands within a sentence: French and Spanish write it small there. */
+const within = (name: string): string => (localeId() === 'fr' || localeId() === 'es' ? name[0].toLowerCase() + name.slice(1) : name);
+
 /** "May leave: cartridges · lamp oil · laudanum · Reagent.", the likeliest first (data/foeLoot.ts): empty for one that leaves nothing. */
 export function leavesLine(id: string): string {
-  const things = leaves(id).map((x) => (isBladeOil(x) ? t('loot.some.bladeOils', { oil: story(WARES[x].name) }) : t(`loot.some.${isSalt(x) ? 'salts' : isLanternOil(x) ? 'lantern' : x}`)));
+  const things = leaves(id).map((x) => (isBladeOil(x) ? t('loot.some.bladeOils', { oil: within(story(WARES[x].name)) }) : t(`loot.some.${isSalt(x) ? 'salts' : isLanternOil(x) ? 'lantern' : x}`)));
   return things.length ? t('beast.leaves', { things: things.join(' · ') }) : '';
 }

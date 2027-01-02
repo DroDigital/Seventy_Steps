@@ -49,7 +49,7 @@ export function warmthAt(g: Game, id: Entity): number {
   for (const [e, h] of hazard) {
     if (!h.fire) continue;
     const at = transform.get(e)!.pos;
-    if (Math.abs(at.y - p.y) < 2) most = Math.max(most, 1 - (Math.hypot(at.x - p.x, at.z - p.z) - h.radius) / BESIDE);
+    most = Math.max(most, 1 - (Math.hypot(at.x - p.x, at.y - p.y, at.z - p.z) - h.radius) / BESIDE); // (as far as it is, up or down a slope too)
   }
   const k = ((g.lit?.(p) ?? 0) - HEARTH[0]) / (HEARTH[1] - HEARTH[0]);
   return Math.min(1, Math.max(0, most, k));
