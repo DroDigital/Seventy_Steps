@@ -58,6 +58,12 @@ const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
       return `${name} ${Math.hypot(at.x - on[point].x, at.y - on[point].y, at.z - on[point].z).toFixed(2)}`;
     }).join('  ');
   };
+  window.__lens = () => { // where the player's own lens stands from him, and he from where the game has him
+    const [tr, rig, at] = [c.transform.get(g.player.id), g.camera, window.camera.position];
+    const on = meeting(g.player.id).on?.chest ?? Object.values(meeting(g.player.id).on ?? {})[0];
+    const of = (p) => (p ? [p.x - tr.pos.x, p.y - tr.pos.y, p.z - tr.pos.z].map((v) => v.toFixed(1)).join(' ') : '-');
+    return `lens ${of(at)}, boom ${rig.dist.toFixed(1)}, raised ${rig.mountLift.toFixed(1)}, pitch ${rig.pitch.toFixed(2)}; his body ${of(on)}`;
+  };
   const CAMERA = ['lock', 'ahead', 'beside', 'behind'];
   window.settings.shake = 0;
   const id = [...c.model].find(([, m]) => m.startsWith(`creature:${maker.id}`))?.[0];
@@ -68,6 +74,11 @@ const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
   g.mind.insight = Math.max(g.mind.insight, maker.hidden?.minInsight ?? 0);
   if (!g.player.arms.includes(look.weapon)) (g.player.arms.push(look.weapon), (g.player.reinforced[look.weapon] ??= 0));
   if (g.player.weapon !== look.weapon) window.__h.equip(g, look.weapon);
+  window.fxlab.hold(false); // its arrival is a scene, and would go on holding the lens, half of it, for as long as the page is held still
+  for (let i = 0; i < 40 || (window.cinema?.active && i < 900); i++) {
+    if (window.cinema?.active) window.cinema.skip();
+    await new Promise((done) => requestAnimationFrame(done));
+  }
   window.fxlab.hold(true);
   const cam = window.camera;
   if (!cam.__own) {
@@ -142,7 +153,7 @@ const follow = (page, grab, views, shots, look = null) => page.evaluate(async ({
   if (!g.player.held) H.seize(g, by, me);
   const cols = [];
   const take = async (what) => {
-    const col = { what, pictures: [], gaps: g.player.held ? window.__gaps(grab) : '' };
+    const col = { what, pictures: [], gaps: g.player.held ? window.__gaps(grab) : '', lens: look ? window.__lens() : '' };
     for (const v of views) col.pictures.push(await window.__take(v));
     cols.push(col);
   };
@@ -207,7 +218,7 @@ for (const m of await makers(page)) {
   }
   if (got.error) console.log(got.error);
   else await sheet(page, `${m.grab}${flag('--tag', '')}`, got.cols);
-  if (gaps) for (const c of got.cols ?? []) if (c.gaps) console.log(`${c.what}: ${c.gaps}`);
+  if (gaps) for (const c of got.cols ?? []) if (c.gaps) console.log(`${c.what}: ${c.gaps}${c.lens ? `; ${c.lens}` : ''}`);
 }
 await Promise.race([close(), new Promise((done) => setTimeout(done, 3000))]); // (a page that is kept does not always say that it was let go of)
 process.exit(0);
