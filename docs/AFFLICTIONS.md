@@ -223,8 +223,8 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
 - Applying takes a second and a sixth, walking slowly; a blow that lands before the cloth has run the blade keeps the oil. A second oil wipes the first off. Changing weapons leaves the oil
   on the blade it was laid on.
 - Five of each are carried. They lie in the enemies' purses by what the creature is (section 7), and Dr. Morgan, Curtis Whateley and the others sell them.
-- On the blade (`render/bladeCoat.ts`, `render/shaders/ailed.ts`): a wet film in the oil's colour that follows the cloth along the steel, thins into streaks over its minute and flickers in its last ten
-  seconds; it drips from the point. Phosphorus smokes and glows and burns along a blow, rime stands on the steel in needles and lets cold fall, moon-tree sap has motes about it. A blow that lands
+- On the blade (`render/bladeCoat.ts`, `render/shaders/ailed.ts`): a thin stain in the oil's colour, through which the steel is still seen, with runs and beads in it where it stands thick. It follows
+  the cloth along the steel, thins into streaks over its minute and flickers in its last ten seconds; it drips from the point. Phosphorus smokes and glows and burns along a blow, rime stands on the steel in needles and lets cold fall, moon-tree sap has motes about it. A blow that lands
   throws some of it off, and the track of a swing takes its colour.
 
 ## 5. Holds: a grab that takes hold

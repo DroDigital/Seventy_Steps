@@ -1,7 +1,7 @@
 /**
  * The five afflictions on a body's own surface (2026-12-29, docs/AFFLICTIONS.md §2 "Where it shows"; render/ailShown.ts says how far each has it), and an
  * oil on a blade (§4; render/bladeCoat.ts). One look for him and for them:
- *   it bleeds from wounds, which soak what is about them and run down it in threads of its own blood; poison breaks out in a sallow sweat, with the veins standing dark; fire chars it in patches whose
+ *   it bleeds from wounds that open one after another, soak what is about them and run down it in threads of its own blood; poison breaks out in a sallow sweat, with the veins standing dark; fire chars it in patches whose
  *   rims creep and glow; rime grows over it from what faces the sky and from its edges, in needles, and takes its colour; and in delirium its outline swims.
  * `ailed` lays them on a lit colour, by where a point is on the body at rest, so that none of it runs about as the body moves. Needs, before it:
  * vnoise, hash12, uTime.
@@ -18,9 +18,50 @@ float ailNoise(vec3 p) { // value noise in the body's own space, so that nothing
   return mix(vnoise(p.xy + z * vec2(37.0, 17.0)), vnoise(p.xy + (z + 1.0) * vec2(37.0, 17.0)), f);
 }
 float ailCell(vec3 c) { return hash12(c.xy + c.z * vec2(19.7, 7.3)); }
+// Where it bleeds at \`q\`, whose surface faces \`face\` on the body at rest, with its gauge at \`a\`: how far it is soaked, how far it stands in blood, and a bead that runs down. One wound to a place of half a metre's breadth at most, each
+// with its own hour; from it two threads follow the surface down, whichever way that bulges.
+vec3 ailWounds(vec3 q, vec3 face, float a) {
+  vec3 p = q * 1.9;
+  float wander = ailNoise(vec3(p.x * 2.6, p.y * 1.7, p.z * 2.6)) - 0.5, ragged = ailNoise(p * 7.0) - 0.5;
+  float sheer = smoothstep(0.15, 0.45, length(face.xz)); // (nothing runs on what lies flat)
+  vec2 along = face.xz / max(length(face.xz), 0.001), across = vec2(-along.y, along.x);
+  vec3 cell = floor(p);
+  vec2 by = step(0.5, fract(p.xz)) * 2.0 - 1.0;
+  vec3 torn = vec3(0.0);
+  for (int i = 0; i < 12; i++) { // (the four columns about it; its own storey, and two above, whose blood may have come so far)
+    vec3 c = cell + vec3(float(i & 1) * by.x, float(i >> 2), float((i >> 1) & 1) * by.y);
+    float own = ailCell(c) * 1.45; // (a third of the places never bleed)
+    float open = clamp((a * 1.25 - own * 0.9) / 0.35, 0.0, 1.0);
+    if (open <= 0.0) continue;
+    vec3 r = vec3(ailCell(c + 31.0), ailCell(c + 57.0), ailCell(c + 83.0));
+    vec3 d = p - c - 0.3 - 0.4 * r;
+    float side = dot(d.xz, across), near = 1.0 - smoothstep(0.34, 0.52, abs(dot(d.xz, along)));
+    float cut = length(vec2(side * 0.8 + d.y * (r.x - 0.5), d.y * (1.1 + r.y))) + 0.10 * ragged; // (longer one way than the other, as a claw leaves it)
+    float wide = (0.13 + 0.10 * r.z) * open * near;
+    torn.x = max(torn.x, smoothstep(wide * 1.5 + 0.005, wide * 0.8, cut));
+    torn.y = max(torn.y, smoothstep(wide * 0.75 + 0.002, wide * 0.42, cut));
+    float far = (0.55 + 1.15 * r.x) * open * open * sheer; // how far down it has come by now
+    float down = -d.y / max(far, 0.01);
+    if (down < 0.0 || down > 1.0) continue;
+    for (int k = 0; k < 2; k++) {
+      float first = float(1 - k), goes = down * (k == 0 ? 1.0 : 1.55 + r.y);
+      if (goes > 1.0) continue;
+      float off = side + (first - 0.55) * wide * 0.9 + wander * 0.34 * min(1.0, -d.y * 2.0);
+      float thick = (0.040 + 0.020 * r.y) * near * (1.0 - 0.55 * goes) + 0.018 * near * smoothstep(0.86, 0.96, goes); // (a drop hangs at its end)
+      float here = smoothstep(thick, thick * 0.55, abs(off));
+      torn.x = max(torn.x, smoothstep(thick * 2.2, thick, abs(off)) * 0.6 * (1.0 - goes));
+      torn.y = max(torn.y, here);
+      float bead = fract(-d.y * 1.3 - uTime * (0.16 + 0.1 * r.z) + r.x);
+      torn.z = max(torn.z, here * smoothstep(0.90, 0.95, bead) * (1.0 - smoothstep(0.97, 1.0, bead)));
+    }
+  }
+  return torn;
+}
 // \`a\`: how far it bleeds, is poisoned, burns, is frozen (0..1); \`mad\` how far out of its mind; \`rest\` its place on the body at rest, \`tall\` that body's height; \`gore\` what it bleeds.
 vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a, float mad, vec3 gore) {
   vec3 q = rest * 2.4 / sqrt(max(tall, 0.25)); // (a giant's rime is coarser than a rat's, but by less than it is bigger)
+  vec3 flat3 = cross(dFdx(rest), dFdy(rest));
+  flat3 /= max(length(flat3), 1e-9); // (which way its surface faces at rest: what runs down it follows that)
   float light = clamp(dot(lit, vec3(0.333)), 0.07, 1.25);
   float edge = 1.0 - max(dot(n, toEye), 0.0);
   float lump = ailNoise(q * 1.7) * 0.62 + ailNoise(q * 4.3 + 7.0) * 0.38;
@@ -34,23 +75,13 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float drop = step(0.86, own) * (1.0 - smoothstep(0.18, 0.34, length(fract(b) - 0.5)));
     col = mix(col, ${rgb(AIL_COLOUR.poison)} * (0.20 + 1.05 * light) + 0.25 * light * step(0.95, own), drop * a.y * 0.8);
   }
-  if (a.x > 0.004) { // blood: it soaks out about the wounds, and goes down from them in threads, wet
-    float open = 0.82 - 0.21 * a.x * (2.0 - a.x); // (few places of the noise are as high as the first of it: so it opens soonest at first, and what is seen grows evenly)
-    float ragged = 0.10 * (ailNoise(q * 12.0) - 0.5);
-    float soak = smoothstep(open, open + 0.07, ailNoise(q * 2.3 + 11.0) + ragged);
-    float above = soak; // whether a wound lies over this place, and how near
-    for (int i = 1; i <= 4; i++) {
-      float d = float(i) * 0.34;
-      above = max(above, smoothstep(open, open + 0.05, ailNoise((q + vec3(0.0, d, 0.0)) * 2.3 + 11.0)) * smoothstep(-0.3, 0.1, a.x * 1.5 - d));
-    }
-    vec3 down = vec3(q.x * 8.5, q.y * 0.55, q.z * 8.5) + 3.0;
-    float thread = smoothstep(0.63, 0.70, ailNoise(down)); // (the heights of a noise drawn out downwards: its middle line, which was taken before, closes into rings on a broad smooth body)
-    thread *= above * smoothstep(0.17, 0.30, ailNoise(vec3(down.x, q.y * 1.6 + uTime * 0.25, down.z))); // it comes in beads, and they go down
-    vec3 cloth = col * mix(vec3(0.19), vec3(0.57), gore / max(max(gore.r, gore.g), max(gore.b, 0.02))) + gore * 0.30 * light; // (of its own blood's hue: not all of them bleed red)
-    vec3 blood = gore * (0.22 + 0.74 * light) * (0.75 + 0.45 * lump) + vec3(0.42, 0.34, 0.34) * light * pow(edge, 3.0); // (it shines at its edges)
-    float much = min(1.0, a.x * 1.8);
-    col = mix(col, cloth, soak * much * 0.9);
-    col = mix(col, blood, thread * much * 0.92);
+  if (a.x > 0.004) { // blood: wounds open one after another, soak what is about them, and run down in threads of its own blood, wet
+    vec3 torn = ailWounds(q, flat3, a.x);
+    vec3 cloth = col * mix(vec3(0.22), vec3(0.60), gore / max(max(gore.r, gore.g), max(gore.b, 0.02))) + gore * 0.26 * light; // (of its own blood's hue: not all of them bleed red)
+    float wet = pow(edge, 3.0) + 0.55 * torn.z;
+    vec3 blood = gore * (0.24 + 0.80 * light) * (0.72 + 0.5 * lump) + vec3(0.44, 0.34, 0.34) * light * wet; // (it shines at its edges, and where a bead of it goes down)
+    col = mix(col, cloth, torn.x * 0.92);
+    col = mix(col, blood, max(torn.y, torn.z) * 0.94);
   }
   if (a.z > 0.004) { // it chars in patches, as paper does, and in the char it glows as coals do: most along its edge, in grains, never in a line (an outline lit all the way round was lava)
     float fine = ailNoise(q * 19.0 - vec3(0.0, uTime * 0.35, 0.0));
@@ -112,7 +143,11 @@ export const AILED_FIGURE_FRAG = /* glsl */ `
     vec3 ailAt = vec3(vUv.x, vWorld.y - uAiledMind.y, vUv.y);
 #endif
     vec4 has = uAiled;
+#ifdef FITTED_FIGURE
     has.x *= 1.0 - smoothstep(1.60, 1.66, ailAt.y); // (he bleeds under his hat, not out of it)
+#else
+    has.x = 0.0; // (nor do the things he carries)
+#endif
     col = ailed(col, lit, fn, toEye, ailAt, 1.8, has, uAiledMind.x, vec3(0.40, 0.022, 0.022));
   }
 #endif

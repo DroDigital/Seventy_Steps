@@ -337,26 +337,28 @@ harm, so the horrors were measured again and held to the same bands ("provided t
 
 - **What bleeds fell sooner, and what a blade hardly touches stood longer.** A burst of bleeding takes a share of a horror's health, a smaller one each time, and the test players carry the blade
   cane. So what is flesh has more health now (Lilith 3000 to 3400, the Gorgon 3350 to 4525, Wilbur Whateley 3150 to 4250, the High Priest 6600 to 8250), and what is stone, vapour or not of matter
-  has less (Ghatanothoa 9800 to 7850, the Colour 1300 to 1050, the thing at Zann's window 7450 to 5950, Zkauba 7700 to 6475, the Other Gods 7500 to 6150). Twenty-two were changed in all; the old numbers
+  has less (Ghatanothoa 9800 to 7850, the Colour 1300 to 1050, the thing at Zann's window 7450 to 5950, Zkauba 7700 to 6475, the Other Gods 7500 to 6150). Twenty-nine were changed in all; the old numbers
   stand beside the new ones in `src/data/entities/`.
 - **The Colour mended itself faster than a slow weapon could wound it.** Its healing is 24 a second and not 30 (`COLOUR.heal`, `src/data/bossTuning.ts`).
 - **A horror's grip was a rest for whoever never dodges**: while it holds him it strikes nobody, and the masher won one fight in six by being caught. It bites harder at once and is sooner broken
   (`HOLD.rank.horror`, `src/data/grips.ts`).
 - **Yig's venom is ended by a dose, and the dose heals in full** (the author's word of 2027-01-02: docs/AFFLICTIONS.md §2), so whoever never dodges won of him once in twelve: his health is 6725
   (6350) and his damage 53 (51), and they win of him no more.
+- **The Haunter's fight was mended and not only its numbers.** Once grabs were rare (docs/AFFLICTIONS.md §5), it had nothing left for whoever stood beside it and put out lamp after lamp: a careful
+  player's fight took six minutes, and one who never dodges won every time. It beats its wings at him from the first phase on, at 0.9 of its damage (0.5), which is 58 (68): a minute and a half.
 - **How often each player wins, by ring** (twelve fights with each horror; the band in brackets):
 
 | At its standing | Masher | Learner | Adept |
 |---|---|---|---|
-| First | 2% (0 to 6) | 80% (70 to 92) | 99% (90 to 100) |
-| Middle | 6% (0 to 6) | 57% (47 to 72) | 97% (90 to 100) |
-| Deep | 5% (0 to 6) | 72% (45 to 72) | 100% (90 to 100) |
-| Last | 0% (0 to 6) | 52% (30 to 60) | 100% (90 to 100) |
+| First | 5% (0 to 6) | 83% (70 to 92) | 99% (90 to 100) |
+| Middle | 5% (0 to 6) | 60% (47 to 72) | 99% (90 to 100) |
+| Deep | 5% (0 to 6) | 69% (45 to 72) | 100% (90 to 100) |
+| Last | 1% (0 to 6) | 56% (30 to 60) | 100% (90 to 100) |
 | **With everything bought** | | | |
-| First | 75% (50 to 85) | 99% (90 to 100) | 100% (95 to 100) |
-| Middle | 51% (33 to 65) | 97% (85 to 100) | 100% (95 to 100) |
-| Deep | 56% (22 to 56) | 98% (85 to 100) | 100% (95 to 100) |
-| Last | 32% (10 to 42) | 95% (80 to 100) | 100% (95 to 100) |
+| First | 73% (50 to 85) | 99% (90 to 100) | 100% (95 to 100) |
+| Middle | 63% (33 to 65) | 96% (85 to 100) | 100% (95 to 100) |
+| Deep | 52% (22 to 56) | 98% (85 to 100) | 100% (95 to 100) |
+| Last | 37% (10 to 42) | 98% (80 to 100) | 100% (95 to 100) |
 
 Each horror's own figures are in [BALANCE.md](BALANCE.md).
 
