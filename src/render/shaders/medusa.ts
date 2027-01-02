@@ -155,30 +155,30 @@ ${LIGHT_KEEP_GLSL}
 float line(float d, float w) { return 1.0 - smoothstep(w - 0.65, w + 0.65, d); }
 void main() {
   float kind = vPart.x, s = vPart.y, flash = vLit.x;
+  float a = vPart.z * 16.0;
+  float px = max(fwidth(a), 0.0001), rim = fwidth(s); // (asked for before anything is left out, as they must be)
   float shown = vLit.y * softShare(vLit.w);
   if (kind > 3.5 && kind < 4.5) shown *= smoothstep(0.7, 2.4, vLit.w); // (a thread right before the eye would be a ribbon)
   if (shown <= 0.003) discard;
   float f = min(1.0, abs(dot(vN, vV)) / max(sqrt(dot(vN, vN) * dot(vV, vV)), 1e-9));
   float thin = min(1.0 / max(f, 0.12), 6.0), x = 1.0 - f, edge = x * x * x * smoothstep(0.0, 0.12, f);
-  float a = vPart.z * 16.0;
-  float px = max(fwidth(a), 0.0001);
   float light = 0.0, warm = 0.0, hides = 0.0;
   if (kind < 0.5) { // the clear bell: its edge, and what light there is from over it on its crown
     float grooves = line(abs(fract(a * 4.0) - 0.5) / (px * 4.0), 0.5) * smoothstep(0.55, 0.95, s) * smoothstep(0.5, 0.2, px * 4.0);
-    light = (0.05 * thin + 0.66 * edge + 0.07 * grooves) * (0.62 + 0.95 * flash) + 0.16 * max(0.0, normalize(vN + 1e-6).y) * x;
-    hides = 0.075 * thin;
+    light = (0.085 * thin + 0.66 * edge + 0.08 * grooves) * (0.66 + 0.91 * flash) + 0.2 * max(0.0, normalize(vN + 1e-6).y) * x;
+    hides = 0.1 * thin;
   } else if (kind < 1.5) { // the cup: its ribs, that fork toward the hem, and the canal round that
     float r = abs(fract(a + 0.5) - 0.5);
     r = abs(r - 0.25 * smoothstep(0.4, 0.64, s));
     float many = mix(1.0, 2.0, smoothstep(0.4, 0.64, s));
     float rib = mix(line(r / px, 0.7), min(1.0, 1.4 * px * many), smoothstep(0.2, 0.5, px * many));
-    float off = (s - 0.93) / (fwidth(s) * 0.8 + 0.012), canal = exp(-off * off);
-    light = 0.035 * thin * (0.6 + 1.9 * flash) + rib * smoothstep(0.06, 0.2, s) * (0.2 + 0.85 * flash) * (0.55 + 0.45 * edge) + canal * (0.24 + 0.5 * flash);
+    float off = (s - 0.93) / (rim * 0.8 + 0.012), canal = exp(-off * off);
+    light = 0.035 * thin * (0.6 + 1.9 * flash) + rib * smoothstep(0.06, 0.2, s) * (0.34 + 0.76 * flash) * (0.55 + 0.45 * edge) + canal * (0.24 + 0.5 * flash);
     warm = 0.35 * (1.0 - s) + 0.3 * flash;
     hides = 0.03 * thin;
   } else if (kind < 2.5) { // the heart
     float ff = f * f, core = ff * ff * f, foot = 1.0 - smoothstep(0.55, 1.0, s);
-    light = (0.05 * thin + 0.35 * edge + 0.75 * core * (0.3 + flash)) * (0.7 + 1.1 * flash) * foot;
+    light = (0.05 * thin + 0.35 * edge + 0.75 * core * (0.55 + flash)) * (0.85 + 0.98 * flash) * foot;
     warm = 1.0;
     hides = 0.12 * foot;
   } else if (kind < 3.5) { // an arm of lace

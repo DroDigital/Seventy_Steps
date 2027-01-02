@@ -3,6 +3,7 @@
  * that lies in a direction (`skyCover`), so that a star behind a cloud is hidden by the very cloud that is seen.
  */
 
+import { CLEAR_PANE } from '../../data/skies';
 import { CLOUDS_GLSL } from './clouds';
 import { SKY_DECKS_GLSL } from './skyDecks';
 import { SKY_HEAPS_GLSL } from './skyHeaps';
@@ -24,6 +25,7 @@ uniform float uHaze; // the horizon's moonlit glow
 uniform float uFlash; // a lightning stroke's light on the sky (lightning.ts)
 uniform float uOver; // 0..1: the cloud ceiling a spell of rain or a thunderstorm closes (overcast.ts)
 uniform float uVeil; // 0..1: a bank of cloud across the moon
+uniform vec3 uPlace; // where the sky's great form stands, from the eye (metres)
 uniform vec4 uHour; // the dusk's afterglow and the false dawn (0..1 each), and their bearings (skyHours.ts)
 uniform vec3 uHourGlow; // the afterglow's colour...
 uniform vec3 uHourDawn; // ...and the false dawn's
@@ -35,16 +37,15 @@ float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 45.164))) * 4
 ${CLOUDS_GLSL}
 ${SKY_NOISE_GLSL}
 ${SKY_TONE_GLSL}
+${SKY_WORLDS_GLSL}
 ${SKY_DECKS_GLSL}
 ${SKY_HEAPS_GLSL}
-${SKY_WORLDS_GLSL}
 
 vec4 behind(vec4 front, vec4 back) { return front + back * (1.0 - front.a); }
 // All a realm's own cloud toward d, the nearest first (its light, already times its opacity, and its opacity). tone: the sky's own light there; mc: the moon's; a: how far off the moon.
 vec4 skyCover(vec3 d, vec3 m, vec3 tone, vec3 mc, float a) {
   vec4 c = vec4(0.0);
-  if (uCloudCity.z > 0.001) c = behind(c, galleys(d, m) * uCloudCity.z);
-  if (uCloudCity.x > 0.001) c = behind(c, cloudCity(d, tone, m) * uCloudCity.x);
+  if (uShips > 0.001) c = behind(c, galleys(d, m) * uShips);
   if (uDeckB.w > 0.001) c = behind(c, heaped(d, tone, mc, m, a) * uDeckB.w);
   if (uDeckB.x > 0.001) c = behind(c, lidded(d, tone, mc, m, a) * uDeckB.x);
   if (uDeckB.z > 0.001) c = behind(c, wheeling(d, tone, mc, m, a) * uDeckB.z);
@@ -53,6 +54,7 @@ vec4 skyCover(vec3 d, vec3 m, vec3 tone, vec3 mc, float a) {
   if (uDeckA.w > 0.001) c = behind(c, lensed(d, tone, mc, m, a) * uDeckA.w);
   if (uDeckA.z > 0.001) c = behind(c, scaled(d, tone, mc, m, a) * uDeckA.z);
   if (uDeckA.x > 0.001) c = behind(c, mareTails(d, tone, mc, a) * uDeckA.x);
+  if (uWorldA.w > 0.001) c *= 1.0 - ${(1 - CLEAR_PANE.thins).toFixed(3)} * paneClear(d); // (the clear window in a broken sky)
   return c * (1.0 - 0.6 * step(0.001, uMoon) * exp(-a * a / 0.014)); // she burns through what is high and thin: only the weather's cloud and the bank hide her, and it is by those that the land has its shadows (render/moonOut.ts)
 }
 // and the weather's before it
@@ -63,18 +65,13 @@ vec4 skyWeather(vec3 d, vec3 m, float a, vec3 hours) {
   if (max(ov, bank) <= 0.001) return vec4(0.0);
   return cloudsAlong(d, m, airDistance(rise, baseHeight), ov, bank, exp(-a * 3.3), hours);
 }
-// the direction a thing seen toward d truly lies in, where the sky is broken (d itself where it is whole)
-vec3 trueWay(vec3 d, out float seam, out float tint) {
-  seam = 1.0;
-  tint = 1.0;
+// the direction a thing seen toward d truly lies in, where the sky is broken (d itself where it is whole); how near a cut it is, and in which piece (skyWorlds.ts)
+vec3 trueWay(vec3 d, out vec2 cut, out float pane) {
+  cut = vec2(1.0, 0.0);
+  pane = 0.0;
   if (uWorldA.w <= 0.001 || d.y <= 0.0) return d;
-  float t;
-  vec3 b = broken(d, uTime, seam, t);
-  float k = smoothstep(0.02, 0.16, d.y);
-  b = normalize(mix(d, b, k));
+  vec3 b = normalize(mix(d, broken(d, uTime, cut, pane), smoothstep(0.02, 0.16, d.y)));
   b.y = max(b.y, 0.012);
-  tint = mix(1.0, t, k * min(uWorldA.w, 1.0));
-  seam = mix(1.0, seam, k);
   return b;
 }
 `;

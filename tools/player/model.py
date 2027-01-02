@@ -46,7 +46,7 @@ def parts(holstered):
     add('holstered', 'torso', 'cloth', 'holstered', merge(V.in_holster()), **placed(holstered))
     add('tucked', 'torso', 'cloth', 'tucked', merge(A.cane_sheath()), at=TUCKED[0], turn=TUCKED[1])  # the sheath through the back of his belt while the left hand has something else to do
     add('flame', 'lantern', 'cloth', 'flame', merge(G.flame()), emissive=1.0, at=(0.0, G.FLAME_Y, 0.0))
-    for pid, build in (('flask', G.oil_flask), ('laudanum', G.laudanum_bottle), ('syringe', G.syringe), ('powder', G.powder_packet), ('match', G.match), ('book', G.book), ('sheath', A.cane_sheath)):
+    for pid, build in (('flask', G.oil_flask), ('laudanum', G.laudanum_bottle), ('syringe', G.syringe), ('powder', G.powder_packet), ('oilcloth', G.oilcloth), ('match', G.match), ('book', G.book), ('sheath', A.cane_sheath)):
         add(f'prop_{pid}', 'handL', 'cloth', f'prop:{pid}', merge(build()), emissive=0.6 if pid in ('syringe', 'match') else 0.0, **held(pid))
     add('prop_round', 'handR', 'cloth', 'prop:round', merge(V.cartridge()), **placed(grip.pinched()))  # a round on its way to the revolver, in his right
     return out

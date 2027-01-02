@@ -1,7 +1,7 @@
 /**
  * The ground answers the body (round 80, render/bodyPush.ts, render/trample.ts, the world shader's SWAY block and footRings): the
  * investigator and the nearest three bodies awake part the grass, the unseen too (2026-12-12); the hidden, the unroused, the dead, the hovering and the fx do not; a lane
- * stays laid down and rises again; a boot rings a puddle only in soaked weather. Nothing here writes the simulation.
+ * stays laid down and rises again; a boot rings a puddle wherever one stands. Nothing here writes the simulation.
  */
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
@@ -13,6 +13,9 @@ import { wetness } from '../src/render/wetness';
 import { worldUniforms } from '../src/render/worldMaterial';
 import type { Game } from '../src/systems/components';
 import { createWorldGame } from '../src/systems/game';
+import { REGIONS } from '../src/data/regions';
+import { puddleUnder } from '../src/world/puddles';
+import { regionRect } from '../src/world/worldMap';
 
 const slots = (): Pushed[] => Array.from({ length: BODY_PUSH.slots }, () => ({ x: 0, y: 0, z: 0, r: 0 }));
 
@@ -137,6 +140,33 @@ describe('the uniforms it fills', () => {
     expect(worldUniforms.uStep.value.map((s) => s.z).join()).not.toBe(stamped);
     expect(rings()).toBe(0);
     wetness.value = 0;
+  });
+
+  it('lay one in what still stands as the ground dries, and in R\'lyeh\'s, that no rain left', () => { // (2027-01-02: a puddle that is seen is rung)
+    for (const [region, wet] of [['innsmouth', 0.4], ['rlyeh', 0]] as const) {
+      const g = createWorldGame();
+      const { x0, x1, z0, z1 } = regionRect(REGIONS.find((r) => r.id === region)!);
+      const deep = (x: number, z: number): number => puddleUnder(g, x, g.world.ground(x, z), z, wet);
+      let at: { x: number; z: number } | null = null;
+      for (let x = x0 + 40; x < x1 - 40 && !at; x += 3.1) for (let z = z0 + 40; z < z1 - 40 && !at; z += 3.1) if (deep(x, z) > 0.99 && deep(x + 0.6, z) > 0.99) at = { x, z };
+      expect(at, region).not.toBeNull();
+      const tr = g.ecs.c.transform.get(g.player.id)!;
+      const push = createBodyPush(g);
+      let t = 100;
+      const walk = (x: number, z: number): void => {
+        for (let i = 0; i < 180; i++) {
+          tr.pos = { x: x + 0.4 * Math.sin(i / 12), y: g.world.ground(x, z), z: z + 0.4 * Math.cos(i / 12) };
+          tr.prev = { ...tr.pos };
+          push.update({ x, z }, (t += 1 / 60), false, 1);
+        }
+      };
+      wetness.value = wet;
+      walk(at!.x, at!.z);
+      const laid = worldUniforms.uStep.value.filter((s) => s.w > 0);
+      expect(laid.length, region).toBeGreaterThan(0);
+      if (wet > 0) for (const s of laid) expect(deep(s.x, s.y), `${s.x}, ${s.y}`).toBeGreaterThan(0);
+      wetness.value = 0;
+    }
   });
 });
 
