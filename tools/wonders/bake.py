@@ -403,7 +403,7 @@ STANDS = {
     'leaf_cowl': (1.85, (9500, 3600, 1700), 0.5),
     'vegetable_brain': (1.25, (11000, 4200, 1900), 0),
     'sky_lobelia': (2.7, (11000, 4400, 2000), 0.6),
-    'prism_foot': (1.25, (9000, 3400, 1500), 0),
+    'prism_foot': (1.1, (9000, 3400, 1500), 0),
     'pipe_reeds': (2.1, (12000, 4600, 2000), 0),
     'bat_flower': (1.45, (11000, 4600, 2200), 1),
     'drum_growth': (1.05, (10000, 3800, 1700), 0),
@@ -414,6 +414,10 @@ STANDS = {
 LOOSE = ('leaf_cowl', 'sky_lobelia', 'pipe_reeds', 'bat_flower', 'drum_growth')
 
 
+# what of its height one of them has under the ground: the foot of cork is a low dome, as the elephant's foot of the Cape is that it was sculpted from, and not the egg it came as
+SUNK = {'prism_foot': 0.42}
+
+
 def stand(name):
     high, targets, give = STANDS[name]
     s = Sculpt(name)
@@ -422,14 +426,15 @@ def stand(name):
     if name == 'abyss_garden':
         dulled(s, 0.07, 0.07, 0.62)
     box = np.r_[s.skin.min(0), s.skin.max(0)]
-    size = high / (box[4] - box[1])
+    under = SUNK.get(name, 0) * (box[4] - box[1])
+    size = high / (box[4] - box[1] - under)
     at = s.skin[s.skin[:, 1] < box[1] + 0.1 * (box[4] - box[1])] if give or name in ('calamite', 'cave_grove') else s.skin  # it is turned about its foot, if it stands on one, and about its middle if it lies
     middle = (at.min(0) + at.max(0)) / 2
-    s.skin = (s.skin - [middle[0], box[1], middle[2]]) * size
+    s.skin = (s.skin - [middle[0], box[1] + under, middle[2]]) * size
     s.points = s.skin[s.one]
     own = np.zeros((s.count, 4))
-    own[:, 0] = give * (yields if name == 'croziers' else (s.skin[:, 1] / high) ** 2)
-    write(name, s, np.ones(s.count, bool), own, np.zeros(s.count, int), {}, targets, reach=0.3 * size, loose=name in LOOSE)
+    own[:, 0] = give * (yields if name == 'croziers' else (np.maximum(s.skin[:, 1], 0) / high) ** 2)
+    write(name, s, s.skin[:, 1] > (-0.14 if under else -1), own, np.zeros(s.count, int), {}, targets, reach=0.3 * size, loose=name in LOOSE)
 
 
 MAKERS = {'dream_fungi': dream_fungi, 'foxfire': foxfire, 'lamp_flower': lamp_flower, 'celebrant': celebrant, 'gardens': gardens, **{name: (lambda n: lambda: stand(n))(name) for name in STANDS}}
