@@ -18,6 +18,8 @@ export interface Skin {
   /** How far it swings by itself, from the first of its v to the last, and the phase of it. */
   readonly bough?: readonly [number, number];
   readonly phase?: number;
+  /** How far a point of it flutters by itself; what that is in a strange land is told at the top of shaders/ways.ts (a skin that is struck, a stem that breath goes up). */
+  readonly flutter?: number | ((u: number, v: number) => number);
   /** How far its normals are drawn up, toward the sky's light. */
   readonly up?: number;
   readonly heart?: number;
@@ -45,7 +47,7 @@ export function skinned(b: Sprout, sheet: Sheet, nu: number, nv: number, at: (u:
     b.normal.push(m.x, m.y, m.z);
     b.uv.push((cell.x + inset + cu * (cell.w - 2 * inset)) / sheet.w, (cell.y + inset + cv * (cell.h - 2 * inset)) / sheet.h);
     b.tint.push(c[0] * k, c[1] * k, c[2] * k, o.heart ?? 0);
-    b.wind.push(o.bough ? o.bough[0] + (o.bough[1] - o.bough[0]) * v : 0, 0, o.phase ?? 0, FLEX * (o.flex ?? 1) * Math.abs(p.y) ** 1.35);
+    b.wind.push(o.bough ? o.bough[0] + (o.bough[1] - o.bough[0]) * v : 0, typeof o.flutter === 'function' ? o.flutter(u, v) : (o.flutter ?? 0), o.phase ?? 0, FLEX * (o.flex ?? 1) * Math.abs(p.y) ** 1.35);
   }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
     const a = first + j * (nu + 1) + i;

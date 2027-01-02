@@ -5,6 +5,7 @@
  * from the place itself, never from chance as one comes: a spot grows the same whenever it is looked at, in each of the three drawings and on both sides of a chunk's edge. Pure: no Three.js.
  */
 
+import type { XZ } from '../core/geom';
 import { valueNoise } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { liked, PLANTED, type GladeRing, type Group, type Grown, type Measure, type Place, type Planting } from '../data/plantings';
@@ -72,7 +73,12 @@ function pick(list: readonly Grown[], t: number): number {
 const mound = (u: number): number => smooth(Math.min(u, 1 - u) * 3.4);
 
 /** Where a point at height `y` lies in the bands its drifts follow: each whole number a list run through, there or back again. (A band bends a little of itself, so that no two edges of it run alike.) */
-export const bandAt = ({ bands }: Pick<Planting, 'bands'>, x: number, z: number, y: number): number => valueNoise(x / bands.drift, z / bands.drift, 97) * 2.3 + y * bands.rise + bendAt(x, z);
+export function bandAt({ bands }: Pick<Planting, 'bands'>, x: number, z: number, y: number, heart: XZ | null = null): number {
+  const own = valueNoise(x / bands.drift, z / bands.drift, 97);
+  if (!bands.swirl || !heart) return own * 2.3 + y * bands.rise + bendAt(x, z);
+  const [dx, dz] = [x - heart.x, z - heart.z];
+  return 2 * (Math.hypot(dx, dz) / bands.swirl.apart + (bands.swirl.arms * Math.atan2(dx, dz)) / (Math.PI * 2)) + own * 0.75 + bendAt(x, z); // (a whole list there and back from arm to arm)
+}
 const bendAt = (x: number, z: number): number => valueNoise(x / 9, z / 9, 83) * 0.16;
 
 /** What is worked out of a sheet once: which place has each metre, and where it lies in the bands. */
@@ -98,6 +104,7 @@ export function* planJob(sheet: PlantSheet): Generator<void, Plan> {
   const size = SHEET * SHEET;
   const out: Plan = { sheet, place: new Uint8Array(size), floor: new Float32Array(size), drift: new Float32Array(size) };
   const s = sample();
+  const heart = bands.swirl ? heartOf(planting) : null;
   for (let j = 0; j < SHEET; j++) {
     for (let i = 0; i < SHEET; i++) {
       const k = j * SHEET + i;
@@ -109,7 +116,7 @@ export function* planJob(sheet: PlantSheet): Generator<void, Plan> {
         const v = hold(places[p]!, s) * (0.8 + 0.4 * valueNoise(x / 5.5, z / 5.5, 71 + p));
         if (v > best) [best, out.place[k]] = [v, p];
       }
-      out.drift[k] = bandAt(planting, x, z, s.y);
+      out.drift[k] = bandAt(planting, x, z, s.y, heart);
       out.floor[k] = bands.one ? out.drift[k]! : valueNoise(x / bands.floor, z / bands.floor, 89) * 2.3 + s.y * bands.rise * 0.7 + bendAt(x, z);
     }
     if (j % 12 === 11) yield;

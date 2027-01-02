@@ -17,7 +17,7 @@ export type BushForm = 'round' | 'juniper' | 'thorn' | 'bracken' | 'fungus' | 'c
 export type StumpForm = 'cut' | 'broken' | 'hollow' | 'fungal';
 export type LogForm = 'plain' | 'branched' | 'rotten';
 export type GraveForm = 'round' | 'shoulder' | 'peak' | 'tablet' | 'slab';
-export type PillarForm = 'round' | 'square' | 'drums' | 'twisted';
+export type PillarForm = 'round' | 'square' | 'drums' | 'twisted' | 'pipe'; // (2027-01-02: the Piping Dark's own, render/ownStones.ts)
 export type MonolithForm = 'slab' | 'menhir' | 'skew';
 export type RuinForm = 'wall' | 'gable' | 'chimney' | 'arch' | 'colonnade' | 'slabs'; // round 117
 export type WallForm = 'drystone' | 'tumbled' | 'mortared' | 'slab';
@@ -36,6 +36,7 @@ export interface PropLook {
   ruins: Weights<RuinForm>; // round 117: what a realm's ruins were, its field walls and its fences
   walls: Weights<WallForm>;
   fences: Weights<FenceForm>;
+  landmark?: 'great_pipes'; // 2027-01-02: what its landmarks are drawn as, where they are not another realm's towers (render/ownStones.ts)
   brick?: number; // share of a town's ruined gables and chimneys that are brick
   bark: Rgb; // a hardwood's bark (birch keeps its own pale)
   leaves: readonly Rgb[]; // what is left on the boughs
@@ -96,7 +97,7 @@ export const PROP_LOOKS: Readonly<Record<string, PropLook>> = {
   cloud_summit: look({ trees: { blasted: 1 }, pines: { snag: 1, windswept: 1 }, rocks: { shard: 3, crystal: 2, strata: 1 }, bushes: { crystal: 2, scrub: 1 }, ...ALIEN, bark: [0.44, 0.44, 0.46], leaves: SALT, needles: NEEDLES, top: [0.92, 0.92, 0.94], topShare: 0.75, snow: true, rockMat: 'rock' }), // ice above the storm
   black_wood: look({ ruins: { wall: 2, slabs: 1 }, walls: { tumbled: 2 }, fences: { wattle: 1, broken: 2 }, trees: { sinew: 4, dead: 2, swamp: 1 }, pines: { hemlock: 2, snag: 2 }, rocks: { boulder: 2, cluster: 1 }, bushes: { tendril: 3, thorn: 2, fungus: 1 }, stumps: { hollow: 2, fungal: 1, broken: 1 }, bark: [0.3, 0.22, 0.2], leaves: FLESH, needles: [0.24, 0.24, 0.2], top: [0.3, 0.32, 0.24], topShare: 0.7 }), // a wood that is a body
   pale_lattice: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { crystal: 4, columns: 2 }, bushes: { crystal: 3 }, ...ALIEN, pillars: { square: 2, round: 1 }, monoliths: { slab: 2 }, bark: [0.62, 0.62, 0.6], leaves: PALE, needles: [0.6, 0.62, 0.6], top: [0.8, 0.82, 0.8], topShare: 0.4 }), // prisms in stilled time
-  piping_dark: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { columns: 3, shard: 1 }, bushes: { tube: 3, tendril: 1 }, ...ALIEN, pillars: { round: 2, drums: 1 }, monoliths: { slab: 1, skew: 1 }, bark: [0.3, 0.28, 0.26], leaves: PALE, needles: [0.34, 0.32, 0.3], top: [0.4, 0.38, 0.34], topShare: 0.3 }), // pipes of stone that sound
+  piping_dark: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { columns: 3, shard: 1 }, bushes: { tube: 3, tendril: 1 }, ...ALIEN, pillars: { pipe: 1 }, landmark: 'great_pipes', monoliths: { slab: 1, skew: 1 }, bark: [0.3, 0.28, 0.26], leaves: PALE, needles: [0.34, 0.32, 0.3], top: [0.4, 0.38, 0.34], topShare: 0.3 }), // pipes of stone that sound
   spheres: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { orb: 4, cluster: 1 }, bushes: { crystal: 2, tube: 1 }, ...ALIEN, pillars: { round: 2 }, monoliths: { slab: 2 }, bark: [0.4, 0.42, 0.48], leaves: PALE, needles: [0.4, 0.44, 0.5], top: [0.56, 0.6, 0.66], topShare: 0.35 }), // the iridescent globes
   court_centre: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { shard: 3, columns: 1, orb: 1 }, bushes: { tendril: 2, tube: 1 }, ...ALIEN, pillars: { twisted: 2, square: 1 }, monoliths: { skew: 2, slab: 1 }, bark: [0.24, 0.24, 0.28], leaves: PALE, needles: [0.26, 0.26, 0.3], top: [0.32, 0.32, 0.38], topShare: 0.3 }),
   slumber_stairs: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { boulder: 2, shard: 1 }, bushes: { scrub: 1 }, ...ALIEN, pillars: { square: 2, drums: 1 }, monoliths: { slab: 2, skew: 1 }, bark: [0.22, 0.2, 0.26], leaves: PALE, needles: [0.24, 0.22, 0.28], top: [0.3, 0.28, 0.34], topShare: 0.2 }), // round 123: nothing stands in the stairs' realm but the stairs; were anything to, it would be the dream's bare stone
