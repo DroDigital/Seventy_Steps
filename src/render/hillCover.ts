@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { createRng } from '../core/rng';
 import { REGION_COVER } from '../data/coverKinds';
+import { isPlanted } from '../data/plantings';
 import { CLIMATES } from '../data/foliage';
 import type { RegionDef } from '../data/regions';
 import { WORLD } from '../data/tuning';
@@ -17,7 +18,7 @@ import type { Dungeon } from '../world/placements';
 import { surface } from '../world/terrain';
 import { rectDistance } from '../world/worldMap';
 import { regionPiece } from './coverPieces';
-import { Builder, COVER, plantAt } from './groundCover';
+import { Builder, COVER, LIES, plantAt } from './groundCover';
 import { hillHeight } from './hillMesh';
 import type { PropMat } from './propShapes';
 import { underAt } from './understory';
@@ -54,6 +55,7 @@ export function* hillCover(d: Dungeon, region: RegionDef): Generator<void, Parti
   };
   const [leaf, stone] = [new Builder(true), new Builder()];
   const own = region.id in REGION_COVER;
+  const planted = isPlanted(region.id); // (what grows there is planted: render/planting/hillGrowth.ts)
   const count = Math.round(cover.count * (climate?.cover ?? 1) * share);
   for (let k = 0; k < count; k++) {
     if (k % SLICE === SLICE - 1) yield;
@@ -63,10 +65,11 @@ export function* hillCover(d: Dungeon, region: RegionDef): Generator<void, Parti
     const y = ground(x, z, 0.1);
     if (y === null || y < WORLD.seaLevel) continue;
     if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y - 0.03, z)) continue;
+    if (planted && !LIES.has(kind)) continue;
     plantAt(kind, leaf, stone, rng, x, y - 0.03, z);
   }
   const under = createRng(h.seed * 6007 + 11);
-  const shrubs = climate?.kinds.length ? Math.round(climate.under * share * 1.3) : 0;
+  const shrubs = climate?.kinds.length && !planted ? Math.round(climate.under * share * 1.3) : 0;
   for (let k = 0; k < shrubs; k++) {
     if (k % 8 === 7) yield;
     const [x, z] = [x0 + under() * w, z0 + under() * l];
