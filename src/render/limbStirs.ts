@@ -48,7 +48,7 @@ function strikeWay(x: Stir, m: Mark): Place[] {
   const [left, far] = x.errs ? [m.left + 20 * (b < 0 ? -1 : 1), m.far * 0.82] : [m.left, m.far]; // (it goes by, and that is seen)
   const over = 0.35 + 0.5 * Math.abs(a);
   return [
-    ...begins(84, 0.8), [at - 7, left + 44 * (b < 0 ? 1 : -1), 0.7 + far * 0.3, m.high + over, 1], [at, left, far, m.high + 0.04, 1], [at + 3, left - 9 * (b < 0 ? 1 : -1), far + 0.06, m.high - 0.26, 1],
+    ...begins(84, 0.8), [at - 11, left + 40 * (b < 0 ? 1 : -1), 0.62 + far * 0.12, m.high * 0.8 + 0.2, 0.9], [at - 5, left + 34 * (b < 0 ? 1 : -1), 0.6 + far * 0.3, m.high + over, 1], [at, left, far, m.high + 0.1, 1], [at + 3, left - 9 * (b < 0 ? 1 : -1), far + 0.06, m.high - 0.26, 1],
     [at + 10, left - 20 * (b < 0 ? 1 : -1), Math.max(0.7, far * 0.62), m.high * 0.5, 0.8], [at + 22, 70, 0.8, 0.34, 0.35], [STIR_DEFS.strike.frames, ...HANG, 0],
   ];
 }

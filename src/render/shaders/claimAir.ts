@@ -13,7 +13,7 @@ uniform vec3 uClaimAir; // the light of the air about the point...
 uniform vec3 uClaimOut; // ...and farther out...
 uniform vec4 uClaimHow; // ...how quickly that fails with the distance from it (per radian), how torn it is, where it is in its drift, and how still the stars stand
 uniform vec3 uClaimNight; // what the night is like that one sees inside its limbs, x the sky's own
-uniform vec3 uClaimTurn; // how far the clouds have gone for it, how much of the whole sky is the night inside its limbs, and how many of that one's stars are left
+uniform vec4 uClaimTurn; // how far the clouds have gone for it; how far over the sky, from the point on, its stars have turned to him (1: all of them); how many of those are left; how bright they are
 uniform vec3 uClaimAt; // where the point is in this picture (0..1 both ways), and how much of its light comes in shafts
 
 // how much of the night's own light is left toward d, and how far its clouds have parted
@@ -53,13 +53,14 @@ float claimShafts(vec2 at) {
 // The other night, which is the one inside its limbs: deeper than the one he knows, with a river of light where there is none, and too many stars, which do not
 // twinkle. When the thing has gone back into its stars it is the whole sky, and then they go out, one after another, until those are left that he knows.
 vec3 claimNight(vec3 d, float left) {
-  vec3 cell = floor(d * 230.0 + 57.0);
-  float size = hash(cell + 3.1);
-  float there = step(0.974, hash(cell)) * smoothstep(0.0, 0.06, left * 1.06 - hash(cell + 7.7));
-  vec3 star = mix(vec3(0.72, 0.8, 1.0), vec3(1.0, 0.84, 0.66), step(0.72, hash(cell + 5.3))) * there * (0.1 + 0.95 * pow(size, 5.0));
   float across = dot(d, normalize(vec3(0.42, 0.56, 0.71))) + 0.16;
   float river = exp(-across * across * 16.0);
   float clot = fbm(d.xz * 5.0 + d.y * 3.0);
+  vec3 cell = floor(d * 230.0 + 57.0);
+  float size = hash(cell + 3.1);
+  float crowd = 0.35 + 0.9 * clot * clot + 0.8 * river * clot; // they stand in drifts, and between them it is empty
+  float there = step(1.0 - 0.034 * crowd, hash(cell)) * smoothstep(0.0, 0.06, left * 1.06 - hash(cell + 7.7));
+  vec3 star = mix(vec3(0.72, 0.8, 1.0), vec3(1.0, 0.84, 0.66), step(0.72, hash(cell + 5.3))) * there * (0.07 + 1.05 * pow(size, 7.0)); // a few are bright, and most hardly there
   return uClaimNight * (0.45 + 1.1 * clot) + uClaimNight * river * (0.3 + 1.7 * clot * clot) + star * (0.75 + 0.9 * river);
 }
 
@@ -77,12 +78,12 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   vec4 thing = textureLod(tClaim, here, 0.0) * uClaim.x * clear;
   vec2 kind = textureLod(tClaimKind, here, 0.0).rg * uClaim.x * clear;
   vec3 lit = col * mix(vec3(1.0), uClaimSky, uClaim.x) + (uClaimAir * exp(-a * uClaimHow.x) + uClaimOut * exp(-a * 0.55) * (1.0 - exp(-a * uClaimHow.x))) * uClaim.x * clear * torn * shafts;
-  lit += claimNight(d, uClaimTurn.z) * uClaimTurn.y * uClaim.x * clear;
-  col = lit * (1.0 - min(thing.a, 1.0)) + (col + claimNight(d, 1.0)) * kind.r + thing.rgb;
+  lit += claimNight(d, uClaimTurn.z) * smoothstep(0.0, 0.16, uClaimTurn.y * 1.16 - a / 3.1416) * uClaimTurn.w * uClaim.x * clear; // (they turn one after another, as heads do in a crowd)
+  vec3 behind = lit * (1.0 - min(thing.a, 1.0)) + (col + claimNight(d, 1.0)) * kind.r;
   // the clouds: their own light goes with the sky's; where they are thin the light behind them shines through, their bellies are black
   float cover = clamp(clouds.a, 0.0, 1.0);
   float thin = cover * pow(1.0 - cover, 0.8) * 2.0;
   vec3 cloud = clouds.rgb * mix(vec3(1.0), uClaimSky, uClaim.x) + uClaimLight * uClaim.x * shafts * (thin * exp(-a * 1.5) + cover * 0.12 * exp(-a * 0.8));
-  return mix(claimHeld(col * (1.0 - cover) + cloud), col, min(kind.g, 1.0));
+  return mix(claimHeld(behind * (1.0 - cover) + cloud) + thing.rgb * (1.0 - cover), behind + thing.rgb, min(kind.g, 1.0));
 }
 `;

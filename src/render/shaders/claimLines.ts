@@ -30,8 +30,8 @@ uniform vec3 uRoot; // where the point is
 uniform float uHides; // how much a hair of it hides
 uniform vec2 uNear; // how far off a limb begins to come in front of the clouds, and how far off it is before them all
 uniform float uSolid; // how much of a body a thick one is: 0, and it is all light
-uniform vec2 uFront; // how far from the point, along its own body, it begins to be there: a front of light that runs in from the stars, and out into them; and how bright that is...
-uniform vec3 uSparkHue; // ...and of what colour
+uniform vec3 uFront; // how far from the point, along its own body, it begins to be there: a front of light that runs in from the stars; how bright that is; and how fine the finest of its lines are that are there (0: its great limbs alone, 3: every hair)
+uniform vec3 uSparkHue; // ...and of what colour that front is
 uniform vec4 uBeat; // where the current is in its course, where the heart is in its beat (0..1), how strong either is
 `;
 
@@ -94,11 +94,13 @@ varying vec4 vWhat;
 varying vec2 vLit;
 ${NOISE}
 void main() {
-  float past = vAt.w - uFront.x + 9.0 * (lineNoise(vec2(vAt.w * 0.06, vWhat.w * 31.0)) - 0.5); // how far behind the front this is
-  if (past < 0.0) discard;
-  float spark = (1.1 * exp(-past * 0.28) + 0.42 * exp(-past * 0.022)) * uFront.y; // the front itself, and the light that it leaves behind it for a while
-  float x = vAt.x, px = max(vAt.y * mix(1.0, smoothstep(-4.0, 52.0, past), smoothstep(1.0, 3.0, vAt.y)), 0.06 + 0.5 * min(spark, 1.0)); // (a great one runs out into a point there)
-  float there = clamp(min(x + 0.5, px) - max(x - 0.5, -px), 0.0, 1.0); // the share of this pixel it covers
+  float past = vAt.w - uFront.x + 26.0 * (vWhat.y - 0.5); // how far behind the front this is: no two lines are equally quick
+  float fine = smoothstep(vWhat.x - 1.0, vWhat.x, uFront.z + 0.35 * (vWhat.y - 0.5)); // the finest come last, and go first
+  if (past < 0.0 || fine <= 0.0) discard;
+  float comes = smoothstep(0.0, 34.0, past); // it runs out into nothing there, as a stroke of the pen does
+  float spark = (0.55 * exp(-past * 0.07) + 0.4 * exp(-past * 0.02)) * comes * uFront.y; // the light that runs in along it, and what that leaves behind it for a while
+  float x = vAt.x, px = max(vAt.y * mix(0.16, 1.0, smoothstep(0.0, 70.0, past)), 0.06 + 0.3 * min(spark, 1.0));
+  float there = clamp(min(x + 0.5, px) - max(x - 0.5, -px), 0.0, 1.0) * comes * fine; // the share of this pixel it covers
   if (there <= 0.002) discard;
   float body = smoothstep(1.0, 3.0, px) * uSolid; // 0: a hair; 1: one sees that it is a body
   float q = clamp(x / max(px, 0.5), -1.0, 1.0);
@@ -139,7 +141,7 @@ void main() {
   float smoke = lineNoise(vec2(vAt.w * 0.07 - uBeat.x * 0.6, q * 1.7 + vWhat.y * 23.0)) * 0.6 + lineNoise(vec2(vAt.w * 0.19 - uBeat.x, q * 4.1 - vWhat.y * 23.0)) * 0.4;
   float ends = smoothstep(0.0, 0.18, vAt.z) * (1.0 - smoothstep(0.55, 1.0, vAt.z));
   float light = max(soft, 0.0) * smoothstep(0.25, 0.85, smoke) * ends * exp(-max(vWhat.z - 30.0, 0.0) / 120.0);
-  light *= smoothstep(0.0, 40.0, vAt.w - uFront.x);
+  light *= smoothstep(0.0, 60.0, vAt.w - uFront.x) * smoothstep(vWhat.x - 1.0, vWhat.x, uFront.z);
   if (light <= 0.001) discard;
   outLight = vec4(uVeilHue * light * uHow.z, 0.0);
   outKind = vec4(0.0);
@@ -154,7 +156,7 @@ attribute vec4 aOwn; // its number, its level, how thick its line is, when it st
 ${TOLD}
 uniform float uSpan; // half its square, in pixels
 varying vec2 vOff; // pixels from its middle
-varying vec3 vStar;
+varying vec4 vStar;
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   vec3 v = (uBody * vec4(aTip.xyz, 1.0)).xyz;
@@ -162,17 +164,17 @@ void main() {
   vec2 at = floor(v.xy / -v.z * uLens.x) + 0.5; // on a pixel, as the sky's own are
   vOff = corner * uSpan;
   gl_Position = vec4((at + vOff) / uHalf, 0.0, 1.0);
-  vStar = vec3(smoothstep(-10.0, 10.0, uFront.x - aTip.w), aOwn.x, exp(-max(length(v) / length(uBody[0].xyz) - 40.0, 0.0) / 140.0));
+  vStar = vec4(smoothstep(-10.0, 10.0, uFront.x - aTip.w), aOwn.x, exp(-max(length(v) / length(uBody[0].xyz) - 40.0, 0.0) / 140.0), acos(clamp(dot(normalize(v), normalize((uBody * vec4(uRoot, 1.0)).xyz)), -1.0, 1.0)) / 3.1416);
 }
 `;
 
 export const CLAIM_TIPS_FRAG = /* glsl */ `${LAID}${TOLD}
 uniform vec3 uStarHue; // a star's own colour
-uniform vec3 uFew; // how many of them are left (0..1), the clock they twinkle by, and how much they do
+uniform vec4 uFew; // how many of them are left (0..1), the clock they twinkle by, and how much they do; and how far over the sky, from the point on, they have turned to him
 varying vec2 vOff;
-varying vec3 vStar;
+varying vec4 vStar;
 void main() {
-  float here = smoothstep(0.0, 0.06, uFew.x * 1.06 - fract(vStar.y * 57.31));
+  float here = smoothstep(0.0, 0.06, uFew.x * 1.06 - fract(vStar.y * 57.31)) * smoothstep(0.0, 0.16, uFew.w * 1.16 - vStar.w);
   if (here <= 0.0) discard;
   float r = dot(vOff, vOff);
   float own = pow(fract(vStar.y * 7.31), 4.0); // most are faint

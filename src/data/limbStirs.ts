@@ -24,7 +24,7 @@ export interface StirDef {
 export const STILL = 6;
 
 export const STIR_DEFS: Readonly<Record<StirKind, StirDef>> = {
-  strike: { worth: 'help', frames: 52, does: 17, often: 1, from: 3 }, // one blow at what has come too near on his left or behind him
+  strike: { worth: 'help', frames: 62, does: 24, often: 1, from: 3 }, // one blow at what has come too near on his left or behind him
   snuff: { worth: 'nuisance', frames: 128, does: 34, often: 1, from: 3 }, // its tip over the lantern, and there is no light; and there is again
   topple: { worth: 'nuisance', frames: 74, does: 26, often: 1.6, from: 3, still: true }, // a bottle or a jar he passes is on the floor
   knock: { worth: 'nuisance', frames: 124, does: 34, often: 0.8, from: 3, still: true }, // three raps on a wall, as if somebody were to open
