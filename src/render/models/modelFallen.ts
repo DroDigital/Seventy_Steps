@@ -25,6 +25,7 @@ import { knock, KNOCKS } from '../physics/knocks';
 import type { V } from '../physics/turns';
 import { SKIN_HEADER } from '../shaders/skinRow';
 import type { Posed } from './bodyPoints';
+import { tellFaces } from './fallenFaces';
 import { layGore, type GoreBody } from './goreBody';
 import { writeBone } from './modelBones';
 import { pushOf, type Blow } from './modelBlows';
@@ -113,6 +114,9 @@ export interface ModelFallen {
 
 const [hilt, end, ahead, at] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
 
+/** The marks its maker set where a creature sees from. */
+const EYES = ['brow', 'eyeL', 'eye', 'face'];
+
 interface Way { a: BonePlaces; b: BonePlaces; dt: number; at: number }
 
 const smooth = (t: number): number => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
@@ -137,6 +141,14 @@ function throwOff(limb: Doll, push: number, dir: V, at: V3, out: V3, rng: Rng): 
 export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood: Blood | undefined, gore: ModelGore, rng: Rng = Math.random): ModelFallen {
   const lying = new Map<Entity, Record_>();
   const left: Record_[] = []; // those whose creature the simulation has let go
+  tellFaces(g, (id) => {
+    const r = lying.get(id) ?? left.find((l) => l.id === id);
+    const eyes = r && EYES.map((name) => r.slain.model.anchors.find((a) => a.name === name)).find((a) => a !== undefined);
+    if (!r || !eyes || r.gone > 0 || r.slain.gore.left?.gone?.[eyes.bone]) return null;
+    const face = { x: 0, y: 0, z: 0 };
+    pointOn(r.halves[0].posed.mats, 0, eyes.bone, eyes.at, face);
+    return face;
+  });
   const ways = new Map<Entity, Way>();
   let swings = 0;
   const swinging = new Map<Entity, number>(); // each pilot's swing now

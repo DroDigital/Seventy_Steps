@@ -63,7 +63,7 @@ export const STIRS = {
   wall: 1.15, // metres to his left within which a wall is felt
   thing: [0.5, 1.7] as const, // ...and a jar or a bottle stands in its way
   loot: [1.1, 2.7] as const, // ...and a thing lies that it takes up
-  slain: { near: 2, seconds: 75, tall: [1.3, 2.3] as const }, // somebody with eyes to close
+  slain: { near: 1.9, seconds: 42, tall: [1.3, 2.3] as const }, // somebody with eyes to close: as long as a body lies (data/dollTuning.ts `lie`), less what it takes
   people: 6.5,
   unseen: [5, 17] as const, // metres to what has not seen him
   leaves: 1.1, // metres he may go before it lets go of what it is at

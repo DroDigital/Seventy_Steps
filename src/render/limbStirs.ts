@@ -14,6 +14,7 @@ import type { Game } from '../systems/components';
 import { stirNow, type Stir } from '../systems/limbs';
 import type { Figure } from './figures';
 import { HELD } from './growthLantern';
+import { faceOf } from './models/fallenFaces';
 import type { Growth } from './playerGrowth';
 
 /** One place on a limb's way: the frame it is there, degrees to his left of where he faces, metres out from him and over the ground he stands on, and how much it is held to that (0 to 1). */
@@ -196,8 +197,13 @@ export function createLimbStirs(g: Game): LimbStirs {
       else end.set(from.x, ground + 0.9, from.z);
       return seen(end.x, end.y, end.z);
     }
+    if (x.kind === 'close' && x.target !== null) {
+      const eyes = faceOf(g, x.target);
+      const m = eyes ? seen(eyes.x, eyes.y + 0.05, eyes.z) : null;
+      if (m && m.far < 2.6) return { ...m, far: Math.max(0.5, m.far) };
+    }
     const c = g.ecs.c;
-    const [to, body] = x.target === null || x.kind === 'fetch' ? [] : [c.transform.get(x.target)?.pos, c.body.get(x.target)];
+    const [to, body] = x.target === null || x.kind === 'fetch' || x.kind === 'close' ? [] : [c.transform.get(x.target)?.pos, c.body.get(x.target)];
     if (to && body) {
       const m = seen(to.x, to.y + Math.min(1.45, body.aimHeight), to.z);
       return { ...m, far: Math.min(3.4, Math.max(0.75, m.far - body.radius * 0.7)) };

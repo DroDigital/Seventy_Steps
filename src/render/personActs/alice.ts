@@ -130,6 +130,7 @@ export function alice(f: Figure): PersonAct {
   let was = -1; // the standing she was in
   let faced = 0;
   let begun = false;
+  let free = true;
   let alone = 1; // 0 while she has somebody to attend to; whoever only stands by is not looked at for a quarter of a minute without a blink
 
   /** A place on her lap, `out` ahead of her hips, on the coat as it lies over her thighs. */
@@ -237,9 +238,10 @@ export function alice(f: Figure): PersonAct {
     const turn = Math.floor(life.time / WAITS.every);
     const into = life.time - turn * WAITS.every - 1.9 * hash2(SEED, turn, 70);
     alone += ((m.spoken || m.foe || gives >= 0 || takes >= 0 || (met && seen < 3.5) ? 0 : 1) - alone) * (1 - Math.exp(-dt * 4));
-    const waits = alone * hold(into, 0.3, 3.1 + 1.5 * hash2(SEED, turn, 71), 0.75, 0.95);
+    const waits = alone * (1 - ease(clamp(2 * ringing))) * hold(into, 0.3, 3.1 + 1.5 * hash2(SEED, turn, 71), 0.75, 0.95);
     const where = [2, 1, 4, 3, 1, 4, 2, 3, 4, 1, 3][turn % 11]!; // (and every time between: the rostrum)
-    const [door, chairAgain, lapAgain, along] = [1, 2, 3, 4].map((i) => (where === i ? waits : 0)) as [number, number, number, number];
+    if (into < 0.3) free = ![r.ring, r.bag, r.other].some((x) => t > x - 4.6 && t < x + 4); // (a hand that is wanted elsewhere in a moment does not set out for her collar)
+    const [door, chairAgain, lapAgain, along] = [1, 2, 3, 4].map((i) => ((where === 4 && !free ? 3 : where) === i ? waits : 0)) as [number, number, number, number];
     const tired = life.time % WAITS.back;
     const sunk = alone * (1 - 0.7 * heeds) * (1 - 0.9 * ease(clamp(ringing))) * (1 - atClasp) * ramp(tired, 1.5, WAITS.back - 3) * (1 - ramp(tired, WAITS.back - 2.2, WAITS.back - 0.8));
 
@@ -313,7 +315,7 @@ export function alice(f: Figure): PersonAct {
     const twirl = Math.sin(life.time * 6.4) * turning;
     const ringL: Partial<Hand> & { at: THREE.Vector3 } = { at: ringAt(0.03, 0.07 + b, 0), fingers: dir(-0.75, 0.1, 0.65), palm: dir(-0.25, -0.95, -0.1) };
     goes(L, ringing, ringL);
-    goes(R, ringing, { at: ringAt(-0.055 + 0.008 * twirl, 0.12 + b - 0.012 * stopped, 0.035), fingers: dir(0.8, -0.35, 0.3), palm: dir(0.15 + 0.4 * twirl, -0.85, -0.5), elbow: dir(-0.65, -0.6 + 0.2 * twirl, -0.45) });
+    goes(R, ringing, { at: ringAt(-0.022 + 0.008 * twirl, 0.098 + b - 0.012 * stopped, 0.022), fingers: dir(0.8, -0.35, 0.3), palm: dir(0.15 + 0.4 * twirl, -0.85, -0.5), elbow: dir(-0.65, -0.6 + 0.2 * twirl, -0.45) });
     goes(R, stopped, { at: ringAt(-0.012, 0.055 + b, -0.015), fingers: dir(0.85, -0.2, 0.5), palm: dir(0.05, -1, 0.05), elbow: dir(-0.5, -0.8, -0.5) });
     // On the bag.
     const flat = (1 - Math.max(atClasp, 0)) * (1 - ease(clamp(1.7 * ringing))); // (with the bag on her knees it is done over the bag: until 2027-01-02 it was not seen in the standings where she has it there)
@@ -339,7 +341,7 @@ export function alice(f: Figure): PersonAct {
     }
     // October, and she has sat here since before the lamps were lit: her right hand goes up and draws the collar together at her throat.
     const cold = along * (1 - Math.max(atClasp, holds * (1 - place), ease(clamp(ringing * 2)), thumbs, smooths, clamp(situp * 2)));
-    if (cold > 0) goes(R, ease(clamp(cold)), { at: inFigure(f, f.torso, V(-0.015 + 0.012 * Math.sin(into * 2.1), f.armR.position.y + 0.005, 0.165)), fingers: dir(0.75, 0.6, -0.05), palm: dir(0.2, -0.25, -0.95), elbow: dir(-0.7, -0.75, 0.15) });
+    if (cold > 0) goes(R, ease(clamp(cold)), { at: inFigure(f, f.torso, V(-0.015 + 0.012 * Math.sin(into * 2.1), f.armR.position.y + 0.005, 0.195)), fingers: dir(0.75, 0.6, -0.05), palm: dir(0.2, -0.25, -0.95), elbow: dir(-0.7, -0.75, 0.15) });
     theGlove(m, gives, takes, L, R, onBag, dir);
     open(f, 'L', -1.6 + 1.75 * holds + 0.4 * ringing * (1 - stopped));
     open(f, 'R', -1.6 + 1.1 * ringing * (1 - stopped) + 1.1 * atClasp);

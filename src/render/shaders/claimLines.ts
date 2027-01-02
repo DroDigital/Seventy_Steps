@@ -84,11 +84,12 @@ void main() {
   vec3 across = cross(way, to);
   float end = length(across); // 0: it looks at him
   across = end > 1e-3 ? across / end : vec3(1.0, 0.0, 0.0);
-  float px = uLens.x * mix(aPlace.w, bPlace.w, s) * unit / -v.z;
+  float off = length(v) / unit;
+  float px = uLens.x * mix(aPlace.w, bPlace.w, s) * unit / -v.z * (aKind.y > 0.5 ? smoothstep(11.0, 30.0, off) : 1.0); // (only its great limbs come close: of a finer one he would see a straight bar)
   float wide = uWide > 0.0 ? px * uWide + 2.0 : max(px, 0.35) + 0.8;
   gl_Position = projectionMatrix * vec4(v + across * corner.y * wide / uLens.x * -v.z, 1.0);
   vAt = vec4(corner.y * wide, px, mix(aKind.x, bKind.x, s), mix(aKind.w, bKind.w, s));
-  vWhat = vec4(aKind.y, aKind.z, length(v) / unit, aWay.w);
+  vWhat = vec4(aKind.y, aKind.z, off, aWay.w);
   vec3 point = (uBody * vec4(uRoot, 1.0)).xyz;
   vLit = vec2(dot(across, normalize(point - v)), 1.0 - end);
 }

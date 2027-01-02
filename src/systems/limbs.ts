@@ -46,7 +46,7 @@ export interface Stir {
 /** The clock, as the save has it: seconds since the last, and how far on the next is, of how far it is to come. */
 export interface Stirring { since: number; gone: number; due: number; last: StirKind | null }
 
-interface Slain { at: V3; frame: number; tall: number }
+interface Slain { id: Entity; at: V3; frame: number; tall: number }
 interface State { now: Stir | null; slain: Slain[]; waits: number }
 
 const states = new WeakMap<Game, State>();
@@ -173,8 +173,8 @@ function finds(g: Game, kind: StirKind, me: V3, yaw: number): Found | null {
     case 'point':
       return coveredAt(me.x, me.y + 1, me.z) ? null : {};
     case 'close': {
-      const s = of(g).slain.find((x) => g.frame - x.frame < STIRS.slain.seconds * SIM.hz && g.frame - x.frame > SIM.hz * 2 && distXZ(x.at, me) < STIRS.slain.near);
-      return s ? { spot: { ...s.at } } : null;
+      const s = of(g).slain.find((x) => g.frame - x.frame < STIRS.slain.seconds * SIM.hz && g.frame - x.frame > SIM.hz * 2 && distXZ(x.at, me) < STIRS.slain.near && Math.abs(leftOf(me, yaw, x.at) - 70) < 95);
+      return s ? { target: s.id, spot: { ...s.at } } : null; // (where the face has come to lie only the picture knows: render/models/fallenFaces.ts)
     }
     case 'hide': {
       for (const e of c.npc.keys()) if (!isAbsent(g, e) && distXZ(c.transform.get(e)!.pos, me) < STIRS.people) return {};
@@ -302,7 +302,7 @@ export function registerLimbs(g: Game): void {
     const tall = g.ecs.c.body.get(entity)?.height ?? 0;
     if (tall < STIRS.slain.tall[0] || tall > STIRS.slain.tall[1] || g.ecs.c.fight.has(entity)) return;
     const { slain } = of(g);
-    slain.unshift({ at: { ...at }, frame: g.frame, tall });
+    slain.unshift({ id: entity, at: { ...at }, frame: g.frame, tall });
     slain.length = Math.min(slain.length, 4);
   });
 }
