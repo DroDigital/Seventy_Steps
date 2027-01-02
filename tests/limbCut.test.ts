@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Matter, WeaponPush } from '../src/data/impact';
 import { matterOf } from '../src/data/impact';
-import { fleshOf, RAW_PART } from '../src/render/models/flesh';
+import { flatParting, fleshOf, RAW_PART, trianglesBy, type Limb } from '../src/render/models/flesh';
 import { severing, type Severing } from '../src/render/models/limbCut';
-import { cutThrough, insideOf, lengthsOf, mayCut, severed, wayOut } from '../src/render/models/modelCut';
+import { cutThrough, insideOf, lengthsOf, mayCut, pointAlong, severed, wayOut } from '../src/render/models/modelCut';
 import type { CreatureModel } from '../src/render/models/modelFormat';
 import { pointOn } from '../src/render/models/modelPose';
 import { remnantOf } from '../src/render/models/modelSever';
@@ -172,6 +172,27 @@ describe('a limb cut through', () => {
       const looks = way.reduce((s, v, d) => s + v * cut.out[d], 0) / Math.hypot(...way);
       expect(looks * (n ? -1 : 1), `${nameOf(m, cut)}, ${n ? 'what comes off' : 'the stump'}`).toBeGreaterThan(0.75);
     });
+  });
+
+  it('is looked for about the limb alone, and the ring found there is the one the whole body has (2027-01-02: every place tried went over every triangle of it)', () => {
+    let found = 0;
+    for (const id of ['cthulhu_cultist', 'zoog']) {
+      const m = modelOf(id);
+      const flesh = fleshOf(m);
+      for (const l of lengthsOf(m).filter((x) => mayCut(m)[x.bone] && !x.skull)) {
+        const limb: Limb = { of: () => true, past: (b) => b !== l.bone, r: l.r, reach: 2.5 * l.r, size: m.height / 1.8 };
+        const near = trianglesBy(flesh, [l.a, l.b], limb.reach);
+        for (const share of [0.3, 0.7]) {
+          const whole = flatParting(flesh, pointAlong(l, share), wayOut(l), limb);
+          const about = flatParting(flesh, pointAlong(l, share), wayOut(l), { ...limb, near });
+          expect(about?.rings.map((r) => r.points.length), `${id} ${m.bones[l.bone].name}`).toEqual(whole?.rings.map((r) => r.points.length));
+          expect(about?.far, `${id} ${m.bones[l.bone].name}`).toEqual(whole?.far);
+          if (whole) found++;
+        }
+        expect(near.length, `${id} ${m.bones[l.bone].name}`).toBeLessThan(flesh.index.length / 3);
+      }
+    }
+    expect(found).toBeGreaterThan(20);
   });
 
   it('can be cut again: a shin off a leg whose thigh is parted, and the first cut stays closed', () => {
