@@ -9,7 +9,9 @@
 import * as THREE from 'three';
 import { createRng, type Rng } from '../core/rng';
 import type { PropLook, RockForm } from '../data/propLooks';
+import type { WorkForm } from '../data/works';
 import type { Prop } from '../world/props';
+import { breaks, brokenStone } from './boulder';
 import { tileUv, tint } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { join, lump, scatter, topCoat } from './propKit';
@@ -21,15 +23,11 @@ const prism = (r: number, h: number, sides: number, c: Rgb, top = 1): THREE.Buff
 /** A tone of `c` drawn for one stone of several. */
 const tone = (c: Rgb, rng: Rng, spread = 0.25): Rgb => scaleRgb(c, 1 - spread / 2 + spread * rng());
 
+/** A boulder the frost has opened: one body, and the crack through it, its halves leaned a little apart. */
 function split(p: Prop, rng: Rng, c: Rgb, look: PropLook): THREE.BufferGeometry {
-  const gap = 0.06 + 0.06 * rng();
-  const halves = [-1, 1].map((s) => {
-    const g = lump(p.w * 0.92, p.h, rng, tone(c, rng, 0.15), look.top, look.topShare, { seg: 8, rows: 6 }); // (as coarse as it was: finer, more of the far half's faces fold over as they are pressed flat onto the cut, and are lit from behind)
-    const pos = g.getAttribute('position');
-    for (let i = 0; i < pos.count; i++) pos.setX(i, s * Math.max(gap * p.w, s * pos.getX(i))); // each half cut flat where the frost opened it
-    g.computeVertexNormals();
-    return g;
-  });
+  const one = { planes: breaks(rng), salt: rng() * 90, deep: 0.85 + 0.15 * rng(), fine: 6 };
+  const gap = 0.05 + 0.05 * rng();
+  const halves = [-1, 1].map((s) => brokenStone(p.w, p.h * (s < 0 ? 1 : 0.86 + 0.1 * rng()), rng, tone(c, rng, 0.15), look.top, look.topShare, { ...one, cuts: [[-s, 0, 0, gap]] }).rotateZ(-s * (0.03 + 0.05 * rng())));
   return join(halves).rotateY(rng() * Math.PI);
 }
 
@@ -37,24 +35,26 @@ function cluster(p: Prop, rng: Rng, c: Rgb, look: PropLook): THREE.BufferGeometr
   const n = 3 + Math.floor(rng() * 3);
   const parts: THREE.BufferGeometry[] = [];
   for (let k = 0; k < n; k++) {
-    const r = p.w * (k === 0 ? 0.6 : 0.25 + 0.2 * rng());
+    const r = p.w * (k === 0 ? 0.62 : 0.25 + 0.2 * rng());
     const a = k * 2.4 + rng();
     const d = k === 0 ? 0 : p.w * (0.5 + 0.3 * rng());
-    parts.push(lump(r, r * (0.6 + 0.4 * rng()), rng, tone(c, rng), look.top, look.topShare, { seg: 10, rows: 7 }).translate(Math.sin(a) * d, 0, Math.cos(a) * d));
+    parts.push(brokenStone(r, r * (0.7 + 0.5 * rng()), rng, tone(c, rng), look.top, look.topShare, { fine: k === 0 ? 5 : 3 }).translate(Math.sin(a) * d, 0, Math.cos(a) * d));
   }
   return join(parts);
 }
 
-/** Ledges of sandstone or slate, each course narrower than the one below and turned a little. */
+/** Ledges of sandstone or slate standing out of the slope: each course broken off farther back than the one under it, all on the one side, and turned a little. */
 function strata(p: Prop, rng: Rng, c: Rgb, look: PropLook, courses = 3 + Math.floor(rng() * 2)): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
+  const back = rng() * Math.PI * 2;
   let y = 0;
   for (let k = 0; k < courses; k++) {
-    const h = (p.h / courses) * (0.8 + 0.4 * rng());
-    const r = p.w * (1 - (k / courses) * 0.55) * (0.9 + 0.1 * rng());
-    const course = lump(r, h * 0.62, rng, tone(mixRgb(c, look.top, k % 2 ? 0.15 : 0), rng, 0.2), look.top, look.topShare * 0.6, { rough: 0.22, floor: -0.62, seg: 10, rows: 6 });
-    parts.push(course.scale(1, 1, 0.65 + 0.2 * rng()).rotateY(rng() * 0.8).translate((rng() - 0.5) * 0.15 * r, y + h * 0.38, 0));
-    y += h * 0.92;
+    const h = (p.h / courses) * (0.75 + 0.5 * rng());
+    const r = p.w * (1 - (k / courses) * 0.42) * (0.9 + 0.1 * rng());
+    const course = brokenStone(r, h * 1.1, rng, tone(mixRgb(c, look.top, k % 2 ? 0.15 : 0), rng, 0.24), look.top, look.topShare * 0.6, { ledge: true, seat: 0.5, deep: 0.72 + 0.2 * rng() });
+    const off = (p.w - r) * 0.8;
+    parts.push(course.rotateY(rng() * 0.9).translate(Math.sin(back) * off, y, Math.cos(back) * off));
+    y += h * 0.95;
   }
   return join(parts);
 }
@@ -179,12 +179,12 @@ function orb(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
 }
 
 /** A rock of `form` in the realm's look; `c` the region's stone. */
-export function rockOf(form: RockForm, p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
+export function rockOf(form: Exclude<RockForm, WorkForm | 'drum'>, p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
   const mat = look.rockMat ?? 'stone';
   const geo = ((): THREE.BufferGeometry => {
     switch (form) {
       case 'boulder':
-        return lump(p.w, p.h, rng, c, look.top, look.topShare);
+        return brokenStone(p.w, p.h, rng, c, look.top, look.topShare);
       case 'split':
         return split(p, rng, c, look);
       case 'cluster':

@@ -124,7 +124,7 @@ void main() {
   float tr = vFrom.w + k * ty;
   float pool = ty > 0.0 ? smoothstep(1.0, 0.3, length(tq) / tr) * smoothstep(0.3, 0.8, ty / len) * (1.0 - smoothstep(end - 0.3, end, ty)) : 0.0;
   vec3 air = vTone.rgb * (1.0 - exp(-lit * 0.5)) * uShare;
-  gl_FragColor = vec4(keepWhole(vec3(0.0), air, 0.0), 1.0 + pool * uPool * uShare);
+  gl_FragColor = vec4(keepWhole(vec3(0.0), air, scenePerson()), 1.0 + pool * uPool * uShare);
 }
 `;
 
