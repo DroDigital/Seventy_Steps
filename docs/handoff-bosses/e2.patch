@@ -497,7 +497,7 @@ index 5a7cc1e97..89b2b0b58 100644
    high: 1.5, // how much higher they go than in its creeping: nothing of it is to skim the floor
  } as const;
 diff --git a/src/data/motion/woundTuning.ts b/src/data/motion/woundTuning.ts
-index ecd58d897..46248443f 100644
+index ecd58d897..24af5a44e 100644
 --- a/src/data/motion/woundTuning.ts
 +++ b/src/data/motion/woundTuning.ts
 @@ -19,6 +19,24 @@ export const FORCE = {
@@ -544,7 +544,7 @@ index ecd58d897..46248443f 100644
    after: 0.85, // ...once the last of the blow has struck...
    reels: 0.5, // ...and in a reel, that has its own way of taking it
 +  reeling: 0.4, // (of that, how far its hands go to the place as it reels: its arms are flung out)...
-+  minds: { leaves: 14, reels: 26, before: 5.5 }, // (how quickly a hand that lies on a wound is off it for a blow of its own, radians a second of a man's; for a reel, that throws it up; and so much quicker, of the seconds till it strikes, that it has left it by then)...
++  minds: { leaves: 14, reels: 20, before: 5.5 }, // (how quickly a hand that lies on a wound is off it for a blow of its own, radians a second of a man's; for a reel, that throws it up; and so much quicker, of the seconds till it strikes, that it has left it by then)...
    strikes: 0.12, // and in the frames a blow of its own strikes at, of the throw as well: it lands where it was made to
    over: 0.07, // seconds it takes to go from one of these to another
    bowed: 0.6, // how much less there is of it in one bowed down, its head where it can be struck
@@ -1380,17 +1380,18 @@ index 000000000..d15b7a517
 +  return back - Math.exp(-age / over);
 +}
 diff --git a/src/render/models/life/legs.ts b/src/render/models/life/legs.ts
-index 8b204ae95..956116882 100644
+index 8b204ae95..cf70b26e8 100644
 --- a/src/render/models/life/legs.ts
 +++ b/src/render/models/life/legs.ts
-@@ -300,6 +300,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
-           feet.clear[i] = Math.max(least[i], feet.clear[i] - lowered[i]);
+@@ -347,7 +347,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+           sinks = lowestMay(clip, i) - lowestOf(model, stand, treads[i]);
          }
-         crowds = Math.max(crowds, lifts - lowered[i]);
-+        if (globalThis.DBG) console.log('   leg', i, leg.hand, 'lifts', (lifts*100/model.height).toFixed(1), 'low', (lowered[i]*100/model.height).toFixed(1), 'room', (rooms[i]*100/model.height).toFixed(1), 'hang', (hangs[i]*100/model.height).toFixed(1),'down',feet.down[i],'clear',(feet.clear[i]*100/model.height).toFixed(1),'held',held, 'L', L[0].toFixed(2), L[1].toFixed(2), 'flat', Math.sqrt(flat).toFixed(2), 'an', ankle[1].toFixed(2),'h',p[h+1].toFixed(2), 'hov', hovers[i].toFixed(2));
-         const long = may(FEET.straight[0]);
-         if (!stands || far <= long || feet.stood[i] > FEET.folds) return; // (for one about to go they are not brought down)
-         lacks = Math.max(lacks, Math.min(DROP.most * leg.length, p[h + 1] - ankle[1] - Math.sqrt(Math.max(0, long * long - flat))));
+         hangs[i] = Math.max(0, sinks);
+-        rooms[i] = lowered[i] + feet.clear[i] - least[i] + Math.max(0, -sinks);
++        rooms[i] = Math.max(0, lowered[i] + feet.clear[i] - least[i] - (treads[i].stick ? sinks : Math.min(0, sinks))); // (a stick has no toes to pick up: what of it would be in the ground is no room at all. An arm folded up over one was carried lower by that, and all of him was up by a tenth of his height in one picture as it came down)
+         const stands = !!feet.down[i] && !leg.hand && !feet.loose[i] && feet.deep[i] === 0;
+         const to = stands ? Math.min(FEET.sits.most * leg.length, Math.max(0, sits[i] - sinks)) : 0;
+         sits[i] += (to - sits[i]) * near((to > sits[i] ? FEET.sits.over : FEET.sits.lets) * root, dt);
 diff --git a/src/render/models/life/mass.ts b/src/render/models/life/mass.ts
 index aa731e223..c44b18796 100644
 --- a/src/render/models/life/mass.ts

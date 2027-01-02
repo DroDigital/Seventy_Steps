@@ -7,3 +7,5 @@
 - Brown Jenkin evade/24 +33 pawL 70 %: old, in base too: look.
 - Mended & committed: minding, skims. Film words `:then=<move>/<ticks>` added to rows.mjs (uncommitted). Films in film/round2/join (a1,b_*,c_*,d_*): look fine but for
 - OLD FAULT, bigger now: terrible_old_man cane:front, tick 21: the whole body jumps up 10 % of height in one picture (legs.ts raise?). join2/trace.mjs shows it.
+- Cane fault mended at its cause in legs.ts (rooms of a stick counted the part in the floor). Sweep over all bodies: join2/sweep.mjs -> sw0.txt, sw1.txt (each part: wound / stagger / thenblow / thenstagger / evade12,16,20).
+- Jenkin foreR:front ticks 32-38: foreL flickers 2 cm, old (base too).
