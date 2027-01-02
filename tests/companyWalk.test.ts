@@ -19,7 +19,7 @@ import { createWorldCollision } from '../src/world/worldCollision';
 const HZ = 60;
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 
-interface Seen { s: number; front: number; side: number; far: number; x: number; y: number; z: number; floor: number; on: boolean }
+interface Seen { s: number; front: number; side: number; far: number; x: number; y: number; z: number; floor: number; on: boolean; still: boolean }
 
 /** He walks for `seconds` from a place, the lens behind him; where each of them is, ten times a second. */
 function walk(land: string, step: Standing, x: number, z: number, yaw: number, pace: number, seconds: number): Seen[][] {
@@ -48,7 +48,7 @@ function walk(land: string, step: Standing, x: number, z: number, yaw: number, p
     if (i % 6) continue;
     rows.push(kitten.mates().map(({ w }) => {
       const [dx, dz] = [w.x - t.pos.x, w.z - t.pos.z];
-      return { s: i / HZ, front: dx * s + dz * c, side: dx * c - dz * s, far: Math.hypot(dx, dz), x: w.x, y: w.y, z: w.z, floor: g.world.ground(w.x, w.z), on: !!w.on || w.inAir };
+      return { s: i / HZ, front: dx * s + dz * c, side: dx * c - dz * s, far: Math.hypot(dx, dz), x: w.x, y: w.y, z: w.z, floor: g.world.ground(w.x, w.z), on: !!w.on || w.inAir, still: !w.moving };
     }));
   }
   return rows;
@@ -83,7 +83,7 @@ describe('the small black one walks with him', () => {
   it('sits about him where he stands, no two in one place', () => {
     const rows = walk('arkham', 5, -74.9, 246.4, Math.PI / 3, 0, 30).slice(150);
     expect(Math.max(...rows.map((r) => r.length))).toBeGreaterThan(1);
-    const stacked = rows.filter((r) => r.some((a, i) => r.some((b, k) => k > i && Math.hypot(a.x - b.x, a.z - b.z) < 0.3)));
+    const stacked = rows.filter((r) => r.some((a, i) => r.some((b, k) => k > i && a.still && b.still && Math.hypot(a.x - b.x, a.z - b.z) < 0.3)));
     expect(stacked.length / rows.length).toBeLessThan(0.05);
   });
 

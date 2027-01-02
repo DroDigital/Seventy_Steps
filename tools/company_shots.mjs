@@ -138,6 +138,7 @@ try {
         window.life.company.films(window.cinema);
         const { inTheirMidst, MIDST } = await import('/src/systems/midst.ts');
         if (kind === 'midst') for (const k of [MIDST.key, `${MIDST.key}:trace`]) g.overworld.told.delete(k);
+        else for (const k of [MIDST.key, `${MIDST.key}:trace`]) g.overworld.told.add(k);
         inTheirMidst(g);
         return `in their midst, ${kind === 'midst' ? 'the first time' : 'again'}`;
       }
