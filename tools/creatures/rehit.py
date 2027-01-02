@@ -25,13 +25,15 @@ import hitsay  # noqa: E402
 import reclip  # noqa: E402
 import selfhit  # noqa: E402
 
+SPECK = 2  # points: where no more of one part than this are in another at once nobody sees it (the author, 2026-12-20, on two points of a fin:
+# “this should never be considered a touch, no one on earth would notice this”)
 LOOKS = 5  # frames of a clip gone through for where two parts pass into each other, about the one they do so deepest on
 
 
 class Gate:
     """A model's clips (`only` those named, if any are) held to the self-hit gate on its own skin. `hit`: what each found; `bad`: the pairs of parts that fail
     it, by clip, but for those that failed it in `than` (another Gate, of the skin as it was) too, if they are no deeper now than they were, or than
-    a brief touch may be and hardly longer."""
+    a brief touch may be and hardly longer; and but for a `speck`, a point or two of the one that the other has closed over."""
 
     def __init__(self, name, raw=None, than=None, only=()):
         self.mod, self.sk, self.meta, self.blob, lod = reclip.load(name) if raw is None else _load(name, raw)
@@ -56,10 +58,15 @@ class Gate:
                 worse = r[0] > before[0] and (r[0] > hitsay.BRIEF_DEPTH * least or r[2] > before[2] + hitsay.BRIEF)
                 if not hitsay.said(n) and (before[0] <= least or worse):
                     self.bad.setdefault(n, {})[pair] = r
+        self.specks, self._body = set(), None
+        if than and self.bad:
+            self.specks = {(n, pair) for n, pairs in self.bad.items() for pair in pairs if max((len(a) for a, _ in self._met(n, pair)), default=0) <= SPECK}
+            self.bad = {n: kept for n, pairs in self.bad.items() if (kept := {k: r for k, r in pairs.items() if (n, k) not in self.specks})}
 
     def record(self, was):
         """What the meta keeps of it: what the build found (`was`), with the deepest touches that there are now."""
-        now = hitsay.record(self.hit, bytes(self.blob), self.cloth, self.soft)
+        hit = {n: {k: r for k, r in pairs.items() if (n, k) not in self.specks} for n, pairs in self.hit.items()}
+        now = hitsay.record(hit, bytes(self.blob), self.cloth, self.soft)
         out = {**was, 'digest': now['digest'], 'worst': max(was['worst'], now['worst'])}
         for k in ('cloth', 'soft'):
             if k in was and k in now:
@@ -73,29 +80,31 @@ class Gate:
 
     def places(self):
         """Where on the rest pose the parts that fail the gate pass into each other: the points of the one, and of the other's skin about them."""
-        sk, lod, clips, own = self.sk, self.lod, {c[0]: c for c in self.clips}, selfhit.own_measure(self.mod)
-        if own != 1.0:
-            sk, lod, brought = selfhit.brought_down(sk, lod, self.clips, own)
-            clips = {c[0]: c for c in brought}
-        body = selfhit.Body(sk, lod, list(self.mod.PARTS))
-        out = []
-        for n, pairs in self.bad.items():
-            _, rot, pos, *more = clips[n]
-            for pair, (_, worst, past) in pairs.items():
-                least = selfhit.limit(pair, self.cloth, self.soft)
-                for f in np.unique(np.clip(np.linspace(worst - past / 2, worst + past / 2, LOOKS).round().astype(int), 0, len(rot) - 1)):
-                    morph, scale = (more[k][f] if len(more) > k else None for k in (0, 1))
-                    body.gone = selfhit.hidden(body, morph)
-                    p = selfhit.skin(body, *selfhit.dual_quats(sk, rot[f], pos[f]), morph, scale)
-                    deep, into = selfhit.depths(body, p)
-                    these = np.flatnonzero(deep > 0.6 * least)
-                    these = these[[tuple(sorted((body.parts[body.part[i]], body.parts[into[i]]))) == pair for i in these]]
-                    if len(these):
-                        other = np.flatnonzero(np.isin(body.part, into[these]))
-                        near = np.linalg.norm(p[other][:, None] - p[these][None], axis=2).min(1) < deep[these].max() + selfhit.DEPTH
-                        out.append(body.rest[np.r_[these, other[near]]] * own)
+        out = [self._body.rest[np.r_[a, b]] * self._own for n, pairs in self.bad.items() for pair in pairs for a, b in self._met(n, pair, 0.6)]
         shift = np.asarray(getattr(self.mod, 'SHIFT', (0.0, 0.0, 0.0)), float)
         return np.unique(np.concatenate(out), axis=0) + shift if out else np.zeros((0, 3))
+
+    def _met(self, n, pair, share=1.0):
+        """Of two parts that pass into each other in the clip `n`, for a few frames about the worst: the points of either that are deeper in the other than that
+        `share` of what is let pass, and the points of the other about them."""
+        if self._body is None:
+            self._own, clips, sk, lod = selfhit.own_measure(self.mod), self.clips, self.sk, self.lod
+            if self._own != 1.0:
+                sk, lod, clips = selfhit.brought_down(sk, lod, self.clips, self._own)
+            self._body, self._sk, self._by = selfhit.Body(sk, lod, list(self.mod.PARTS)), sk, {c[0]: c for c in clips}
+        body, (_, rot, pos, *more), (_, worst, past) = self._body, self._by[n], self.hit[n][pair]
+        least = selfhit.limit(pair, self.cloth, self.soft)
+        for f in np.unique(np.clip(np.linspace(worst - past / 2, worst + past / 2, LOOKS).round().astype(int), 0, len(rot) - 1)):
+            morph, scale = (more[k][f] if len(more) > k else None for k in (0, 1))
+            body.gone = selfhit.hidden(body, morph)
+            p = selfhit.skin(body, *selfhit.dual_quats(self._sk, rot[f], pos[f]), morph, scale)
+            deep, into = selfhit.depths(body, p)
+            these = np.flatnonzero(deep > share * least)
+            these = these[[tuple(sorted((body.parts[body.part[i]], body.parts[into[i]]))) == pair for i in these]]
+            if len(these):
+                other = np.flatnonzero(np.isin(body.part, into[these]))
+                near = np.linalg.norm(p[other][:, None] - p[these][None], axis=2).min(1) < deep[these].max() + selfhit.DEPTH
+                yield these, other[near]
 
 
 def _load(name, raw):

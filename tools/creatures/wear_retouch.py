@@ -127,6 +127,20 @@ class Picture:
         fine = self._meaned(fine, much, q, wide)
         return fine / np.median(fine[self.laid])
 
+    def plain(self, wide=0.012):
+        """As `grain`, but from texel to texel, and only between such as lie side by side on the body too: so that a plate of one colour, which the generator laid
+        where it knew of nothing (each an island of its own, no larger than a hand), is told by what is on it and not by the edge about it."""
+        q, much, far = self.at[0], self.laid.astype(np.float32), 3.0 / _density(self.piece, self.L.shape)
+        step, near = np.zeros_like(self.L), np.zeros_like(self.L)
+        for of, to in (((slice(None), slice(1, None)), (slice(None), slice(None, -1))), ((slice(1, None), slice(None)), (slice(None, -1), slice(None)))):
+            both = (np.linalg.norm(q[of] - q[to], axis=-1) < far) * much[of] * much[to]
+            by = both * np.abs(self.L[of] - self.L[to]) / np.maximum(self.L[of] + self.L[to], 0.05)
+            for side in (of, to):
+                step[side] += by
+                near[side] += both
+        step = self._meaned(step / np.maximum(near, 1e-6), np.minimum(near, 1.0) + 1e-5, q, wide)
+        return step / np.median(step[self.laid])
+
     def about(self, of, wide=0.06):
         """The colour of the body about each place (`wide` of its height), of those texels that `of` says (0..1)."""
         q, much = self.at[0], np.asarray(of, np.float32) * self.laid + 1e-4
