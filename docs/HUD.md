@@ -109,12 +109,17 @@ instrument stands there without its eye, painted as the companion's is (`src/ui/
   green and bears the Elder Sign, where it is to be spent.
 
 ### The middle: one column, so that nothing falls on anything
-From the foot up: the horrors' bars; the prompt; the notice; the build-ups; what is overheard. Each moves up for what comes under it.
+From the foot up: the horrors' bars; the prompt, or in its place the sign of a hold; the notice; the gauges of the afflictions; what is overheard. Each moves up for what comes under it.
 - **The prompt**: key, words at 16 px, on a dark with no edge.
 - **A notice** is a small composition and no longer a line of capitals: its mark (the eye, a quill, the Elder Sign, a horror) in its colour, what it says at 17 px, and under it at 14 px what can be done about it.
 - **Nothing is told while it cannot be read.** The clock of the notices and of the list of what was picked up stands behind every screen and under a cutscene, so what a horror leaves is told after the scene of its death (`unseen` in `ui/hud.ts`; `tests/hudAfterScene.test.ts`). What the map or a find's card says of itself is shown after it only if it is put away at once (`createAside`). While that list is up, the quest followed steps back where the two would meet.
 - **What answers a press** is a notice that waits for nothing (`stead` in `ui/noticeFade.ts`): the oil chosen for the lantern, with its mark in the oil's colour and how many flasks there are (`ui/lanternWords.ts`). The next press puts the next in its place with no fade between, and a notice it found standing comes up again after it.
   It is gone in two seconds.
+- **The gauges of the afflictions** (2027-01-02, asked: "a filling gauge, similar to the system in Elden Ring"; `ui/ailSigns.ts`, docs/AFFLICTIONS.md §2): one row for each that has touched him, its sign on dark glass and a gauge beside it, 190 px for an
+  ordinary one and longer as his levels lengthen what it holds. A blow fills it by a piece; between blows it runs off; gone to nothing, its row goes. Full, it flashes, its name stands by it for two and a half seconds, its sign is lit and the gauge burns down as the
+  affliction runs its course. Bleeding's fills anew meanwhile, over what is left of the wound. Several stand one under another. By its sign and its name as well as its hue, so that none is told by colour alone.
+- **The sign of a hold** (2026-12-29; `ui/holdSign.ts`): while something has him, the three buttons that wrench at it, pressed in turn to show how, and a line that is worked loose from its middle outward with each press and jolts as it gives. It takes the prompt's place: there is one thing to do.
+- **The weapon oils** are said as the lantern's are and stand nowhere on the HUD (`ui/coatWords.ts`): the one chosen and how many bottles there are, the next one when the last bottle of a kind has gone on, and why a press did nothing. What is on the blade, and how much of it is left, is seen on the blade.
 - **What a blow did** (parried, riposte, guard broken, interrupted) is said at the foe, the moment it happens, and waits for nothing.
 - **The line a journey leaves standing** (docs/VEIL.md) comes to rest where the notices are, over the prompt. Until it has gone the notices and what is overheard wait for it, and in a narrow picture the first steps' card does (`said` in `ui/hud.ts`). While the world is apart there is no HUD at all: it goes in a fifth of a second.
 - **The gaze and the stone** (what a horror lays on one until it breaks) stand here in the middle, where the eyes are, and no longer in the far corner.
@@ -123,12 +128,13 @@ From the foot up: the horrors' bars; the prompt; the notice; the build-ups; what
 - Its name in the engraved capitals, 26 px, over the middle of a bar half the picture wide, in the colour of its own blood and not everyone's red (`veinOf` in `ui/bossBar.ts`); one whose blood is black, or that has none, has the colour its blows warn in, for a black bar cannot be read. It comes as the fight begins: the hairline is drawn from the middle out, the bar fills, the name comes up like ink.
 - A notch where each later phase begins; passed, it breaks and a light runs down the bar, which is darker from then on.
 - **Its stance**: a brass hairline under the bar that grows from the middle as heavy blows wear it down and meets the ends as it breaks; then it burns while the opening lasts. Unworn, it is not there.
+- **What afflicts it** stands beside its name: each sign, small and bare, filling from its foot, with a line under it that burns down while the affliction holds.
 - Dead, the bar runs dry, frays and is gone in a breath and a half, not between two frames.
 
 ### On the world
 - **The mark on the foe locked on**: four strokes about a point. They close as it takes hold; stand wide when the foe is past the revolver's good reach; the point is hollow while the cylinder is empty. While the foe stands open they
   join into a gold diamond that shrinks with the time left.
-- **A common foe's plate**: name 13 px, bar 5 px, its poise worn under it while it is the one locked on; gold while it stands open.
+- **A common foe's plate**: name 13 px, bar 5 px, its poise worn under it while it is the one locked on; gold while it stands open. Beside its bar the signs of what afflicts it, 17 px, filling from the foot.
 - **A blow from out of sight**: a faint crescent about the middle of the picture, on the side it comes from, from when a foe that is off the picture winds up at the investigator until it falls. Three at most, never for one that can be seen.
 
 - **The corners are kept free** (`CORNERS` in `data/hudTuning.ts`, `underCorners` in `ui/onPicture.ts`): a plate or a word at a foe that would lie over the vitals or the compass is set under them; a plate that would have to go farther than 46 px from its foe is left out, unless that foe is locked on. Words at one foe stand under each other.
