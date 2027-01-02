@@ -30,6 +30,9 @@ const heaved = (x: number, y: number, z: number, more: Partial<MotionStroke> = {
   ];
 };
 
+/** The side of it that was cut comes up. */
+const RISES: MotionStroke = { bones: /^flank[LR]$/, turn: [0, 8, 0], size: [0.36, 0.2, 0.32], to: 0.85, hold: 0.62 };
+
 export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'core', trunk: ['crown'], limbs: /^pod[LR]\d_\d$/, rides: /^eye\d+$/ },
@@ -39,7 +42,7 @@ export const MOTION: Motion = {
     { bones: /^(core|crown)$/, deg: 1.8, every: 6, late: 0.24 },
     { bones: /^pod[LR]\d_\d$/, deg: 4.5, every: 4, late: 0.17, deeper: 1.12 },
   ],
-  swells: [{ bones: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/, much: 0.055, every: 4, late: 0.2 }],
+  swells: [{ bones: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/, much: 0.085, every: 4, late: 0.2 }],
   lean: { start: -0.6, pace: -7, most: 9 }, // (it is not carried by its feet but by its foot: that goes first, and the top of it is dragged after, and rides on over it as it stops)
   slips: 0.5,
   soft: [
@@ -77,7 +80,11 @@ export const MOTION: Motion = {
       planted(0, 26, 7, 12, 0.3, 0.01),
       { from: 46, to: 79, does: [{ bones: /^crown$/, turn: [6, 0, 8], side: 'own', beats: 1.5 }, { bones: /^flank[LR]$/, turn: [0, 0, 8], side: 'pair', beats: 2, from: 0.05 }] }, // (what is left of it quakes, and lies)
     ],
-    shog_slime: [planted(2, 50, 6, 13, 0.5)],
+    shog_slime: [planted(2, 50, 6, 13, 0.5), { from: 30, to: 70, does: [ // (its throat is drawn in as it throws: it stood out through the skin over the open mouth; and all of it goes after what it throws, and slops back)
+      { bones: /^mawThroat$/, turn: [0, 0, 0], size: [-0.75, -0.75, -0.75], side: 'own', hold: 0.6 },
+      ...heaved(-8, 0, 0, { side: 'own', to: 0.36, hold: 0.2 }),
+      ...heaved(13, 0, 0, { side: 'own', from: 0.34, hold: 0.15 }),
+    ] }],
     shog_lash: [{ from: 0, to: 26, does: heaved(-3, -22, 15, { side: 'own', hold: 0.1 }) }],
     shog_lash_2: [{ from: 0, to: 22, does: heaved(-3, 24, -16, { side: 'own', hold: 0 }) }, { from: 22, to: 56, does: heaved(4, -24, 16, { side: 'own', hold: 0 }) }],
   },
@@ -85,14 +92,15 @@ export const MOTION: Motion = {
     guard: 0, give: 1.3, draws: 1.25, pain: 0.6, clip: 0.4,
     knock: { far: 0.03, hz: 1.3, damp: 0.4 },
     dent: { bones: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/, lies: /^skirt[FBLR]$/, push: 0.6, girth: 0.17, ball: 0.62, reach: 0.3, speed: 4, hz: 1.9, damp: 0.16, out: 0.12 },
-    shrinks: [{ bones: /^pod[LR]\d_\d$/, by: 0.55, starts: 0.85 }], // (what was a bud in its side starts out of it as it is cut; a feeler that was out is drawn in)
+    shrinks: [{ bones: /^pod[LR]\d_\d$/, by: 0.55, starts: 0.7 }], // (what was a bud in its side starts out of it as it is cut; a feeler that was out is drawn in)
     shy: [{ bones: /^pod[LR]\d_\d$/, deg: 17, reach: 0.5 }, { bones: /^eye\d+$/, deg: 35, after: 'foe', reach: 0.8 }],
     own: [
       { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.5, does: [ // the side of it that was cut is heaved up over the place, and that lap of its foot drawn in
+        { bones: /^(core|belly|crown)$/, turn: [0, 0, 0], size: [0.14, -0.2, 0.14], side: 'own', to: 0.6, hold: 0.25 }, // (it goes down under that, and out)
         { bones: /^flank[LR]$/, turn: [0, 12, 9], hold: 0.2 },
         { bones: /^flank[LR]$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
         { bones: /^skirt[LR]$/, turn: [0, 22, 0], hold: 0.25, from: 0.04 },
-        shaped({ pustules: 0.6 }, { from: 0.06, to: 0.7, hold: 0.1 }), // (and it boils up)
+        shaped({ pustules: 0.85 }, { from: 0.1, to: 0.9, hold: 0.2 }), // (and it boils up)
       ] },
       { at: /^maw$/, over: 1.6, does: [ // the top of it comes down over the mouth, and the sides are drawn in to it
         { bones: /^core$/, turn: [11, 0, 0], side: 'own', hold: 0.35 },
@@ -109,17 +117,31 @@ export const MOTION: Motion = {
         { bones: /^crown$/, turn: [0, 0, 5], beats: 3, from: 0.15 },
         ...putOut(), // (and the eyes in it go out, and form again)
       ] },
-      { at: /^limb$/, over: 1.6, does: [ // all that side of it is wrung round out of reach, as far as its foot
-        { bones: /^core$/, turn: [0, -11, 4], hold: 0.3 },
-        { bones: /^belly$/, turn: [0, 5, -4], hold: 0.3 },
-        { bones: /^flank[LR]$/, turn: [0, 24, -14], hold: 0.3 },
-        { bones: /^crown$/, turn: [-15, 8, 0], toward: true, hold: 0.25, from: 0.06 }, // (and the top of it leans away from the place, wherever round it that is)
+      // What is cut of its limbs is a bud of it, and there is a whole side of it under that: the side comes up in a boss with the limb at the top of it, and the rest of it goes off from there, by where that is.
+      { at: /^pod[LR]0$/, over: 1.6, does: [ // before: it rears, the whole front of it drawn up and back off the floor of the place, and comes down again
+        RISES,
+        ...heaved(-36, 12, 6, { to: 0.7, hold: 0.45 }),
+        ...heaved(13, 0, 0, { side: 'own', from: 0.6, to: 1, hold: 0.1 }),
+        { bones: /^skirtF$/, turn: [0, 20, 0], from: 0.05, to: 0.7, hold: 0.3 },
+      ] },
+      { at: /^pod[LR]1$/, over: 1.6, does: [ // at its side: it slumps right over the other way, and the far side runs out under that
+        RISES,
+        ...heaved(2, 0, 42, { to: 0.9, hold: 0.45 }),
+        { bones: /^flank[LR]$/, turn: [0, 0, 0], size: [0.2, -0.12, 0.2], side: 'far', from: 0.08, to: 0.9, hold: 0.3 },
+        { bones: /^skirt[LR]$/, turn: [0, 0, 14], side: 'far', from: 0.1, to: 0.9, hold: 0.3 },
+      ] },
+      { at: /^pod[LR]2$/, over: 1.7, does: [ // behind: the top of it is wrung round to the place, eyes and all, and it goes down on its foot over that
+        RISES,
+        ...heaved(8, 46, -20, { to: 0.9, hold: 0.5 }),
+        { bones: /^(core|belly)$/, turn: [0, 0, 0], size: [0.12, -0.14, 0.12], side: 'own', from: 0.1, to: 0.9, hold: 0.4 },
       ] },
     ],
   },
   habits: [ // it is never one shape for long: a side of it swells out and sinks in again, the top of it is heaved up and comes round, a lap of its foot feels its way out over the floor, and the eyes in it roll
-    { every: [2.2, 5], over: 2.6, does: [{ bones: /^flank[LR]$/, turn: [0, 15, 14], hold: 0.2 }, { bones: /^core$/, turn: [0, -5, 4], hold: 0.2, from: 0.05 }, { bones: /^belly$/, turn: [0, 5, -4], hold: 0.2, from: 0.05 }, { bones: /^pod[LR]\d_\d$/, turn: [-9, 0, 9], late: 0.06 }] },
-    { every: [4, 9], over: 3, does: [{ bones: /^crown$/, turn: [-10, 14, 11], hold: 0.15 }, { bones: /^core$/, turn: [-3, 0, 4], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -4], from: 0.05 }] },
+    { every: [1.6, 3.6], over: 2.8, does: [{ bones: /^flank[LR]$/, turn: [0, 17, 16], size: [0.26, 0.16, 0.22], hold: 0.2 }, { bones: /^core$/, turn: [0, -6, 6], hold: 0.2, from: 0.05 }, { bones: /^belly$/, turn: [0, 6, -6], hold: 0.2, from: 0.05 }, { bones: /^pod[LR]\d_\d$/, turn: [-9, 0, 9], late: 0.06 }] },
+    { every: [3.5, 7], over: 3.2, does: [{ bones: /^crown$/, turn: [-10, 20, 17], size: [-0.1, 0.24, -0.1], hold: 0.2 }, { bones: /^core$/, turn: [-3, 0, 6], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -6], from: 0.05 }] },
+    { every: [5, 10], over: 3, does: [{ bones: /^crown$/, turn: [7, 0, -6], size: [0.16, -0.26, 0.16], hold: 0.3 }, { bones: /^(belly|skirt[FB])$/, turn: [0, 0, 0], size: [0.1, -0.06, 0.1], from: 0.12, hold: 0.25 }] }, // (it sags, and is drawn up again)
+    { every: [5, 11], over: 2.6, does: [shaped({ maw: 0.5 }, { hold: 0.15 }), { bones: /^mawLip[LR]$/, turn: [0, 9, 0], beats: 2 }] }, // (and a mouth begins in it, works, and is not wanted)
     { every: [3, 7], over: 2.4, does: [{ bones: /^skirtF$/, turn: [0, 18, 0], beats: 1 }, { bones: /^skirt[LR]$/, turn: [0, 24, 0], from: 0.08, beats: 1 }] },
     { every: [1.8, 4.5], over: 1.1, does: [{ bones: /^eye(0|2|5|7|9|11)$/, turn: [10, 40, 0], hold: 0.55 }, { bones: /^eye(1|3|4|6|8|10)$/, turn: [-14, -34, 0], hold: 0.5, from: 0.1 }] },
     { every: [4, 9], over: 3.6, does: [shaped({ pustules: 0.35 }, { hold: 0.2 })] }, // (it comes up in boils, and they sink in again: no more than as it runs, for full they are a blow of its)
