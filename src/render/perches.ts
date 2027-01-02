@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { CRITTERS } from '../data/fauna';
+import { CRITTERS, perches, ROOM } from '../data/fauna';
 import { PERCH_UP, type Nest } from '../world/haunts';
 import { propDrop } from '../world/propDrop';
 import type { Prop } from '../world/props';
@@ -34,15 +34,14 @@ export const PERCH = {
 interface Seat { x: number; y: number; z: number }
 
 /** A prop as drawn: its faces in world coordinates (nine numbers a face), how far each faces up (-1..1, by its drawn normals), and which are leaves. */
-interface Drawn { pts: Float32Array; up: Float32Array; leaf: Uint8Array; grid: Map<number, number[]> }
+export interface Drawn { pts: Float32Array; up: Float32Array; leaf: Uint8Array; grid: Map<number, number[]> }
 
 /** Metres a side of the cells the faces are filed in by where they lie on the ground, so a look straight up or down reads only those over it. */
 const CELL = 0.5;
 const cellOf = (x: number, z: number): number => (Math.floor(z / CELL) + 32768) * 65536 + Math.floor(x / CELL) + 32768;
 
 /** The faces of a prop's solid pieces as drawn by propMeshes: dropped, turned, set down and settled on the land. */
-function drawnOf(n: Nest, region: string | undefined): Drawn {
-  const p = n.on!;
+function build(p: Prop, region: string | undefined): Drawn {
   const pieces = p.kind === 'house' ? housePieces(p, GREY, region) : propPieces(p, GREY, region);
   const keep = pieces.map((q) => (q.geo && !NO_SEAT.has(q.mat) && !isMoving(q.geo) ? { mat: q.mat, geo: q.geo } : undefined));
   const put = keep.map((q) => q?.geo.rotateY(p.yaw).translate(p.x, p.y - propDrop(p), p.z));
@@ -109,19 +108,31 @@ function heightIn(x: number, z: number): number | null {
 const seatable = (d: Drawn, k: number, leaves: boolean): boolean => d.up[k] >= PERCH.up && (leaves || !d.leaf[k]);
 
 /** The highest seat straight under (x, z) within the band about `y`, or null. */
-function under(d: Drawn, x: number, z: number, y: number, leaves: boolean): number | null {
+export function under(d: Drawn, x: number, z: number, y: number, leaves: boolean, band: { below: number; above: number } = PERCH): number | null {
   let best: number | null = null;
   for (const k of d.grid.get(cellOf(x, z)) ?? []) {
     if (!seatable(d, k, leaves)) continue;
     load(d, k);
     const h = heightIn(x, z);
-    if (h !== null && h >= y - PERCH.below && h <= y + PERCH.above && (best === null || h > best)) best = h;
+    if (h !== null && h >= y - band.below && h <= y + band.above && (best === null || h > best)) best = h;
+  }
+  return best;
+}
+
+/** The highest of it over (x, z) and how far that faces up, leaves and what hangs face down apart; null where there is none of it. */
+export function topsOver(d: Drawn, x: number, z: number): { y: number; up: number } | null {
+  let best: { y: number; up: number } | null = null;
+  for (const k of d.grid.get(cellOf(x, z)) ?? []) {
+    if (d.leaf[k] || d.up[k] < 0.12) continue;
+    load(d, k);
+    const y = heightIn(x, z);
+    if (y !== null && (!best || y > best.y)) best = { y, up: d.up[k] };
   }
   return best;
 }
 
 /** Nothing solid of the prop drawn just over (x, y, z): a seat under a bough, an eave or its own top is no seat. */
-function open(d: Drawn, x: number, y: number, z: number): boolean {
+export function open(d: Drawn, x: number, y: number, z: number): boolean {
   for (const k of d.grid.get(cellOf(x, z)) ?? []) {
     if (d.leaf[k]) continue; // leaves over a bough are where a bird sits
     load(d, k);
@@ -131,14 +142,38 @@ function open(d: Drawn, x: number, y: number, z: number): boolean {
   return true;
 }
 
-/** A seat a critter of its kind may take: a perching bird's up off the ground, as the haunts would have it, and open above. */
-function fits(d: Drawn, n: Nest, s: Seat): boolean {
-  if (CRITTERS[n.critter].habit === 'perch' && s.y - surface(s.x, s.z) < PERCH_UP) return false;
+/** Whether `s` leaves one of `n`'s kind room beside those that sit already (data/fauna.ts ROOM). */
+export const roomFor = (n: Nest, s: Seat, taken: readonly Nest[]): boolean => taken.every((o) => Math.hypot(o.x - s.x, o.y - s.y, o.z - s.z) >= ((ROOM[n.critter] ?? 0) + (ROOM[o.critter] ?? 0)) / 2);
+
+/** A seat a critter of its kind may take: a perching bird's up off the ground, as the haunts would have it, open above, and no other's. */
+function fits(d: Drawn, n: Nest, s: Seat, taken: readonly Nest[]): boolean {
+  if (!roomFor(n, s, taken)) return false;
+  if (perches(CRITTERS[n.critter]) && s.y - surface(s.x, s.z) < PERCH_UP) return false;
   return open(d, s.x, s.y, s.z);
 }
 
 /** The middle of the nearest seatable face within `reach` of the planned perch that fits, nearest first (so few are tried). */
-function nearest(d: Drawn, n: Nest, reach: number, leaves: boolean): Seat | null {
+function nearest(d: Drawn, n: Nest, reach: number, leaves: boolean, taken: readonly Nest[]): Seat | null {
+  const far = taken.length ? seatsNear(d, n, reach, leaves).filter((s) => roomFor(n, s, taken)) : seatsNear(d, n, reach, leaves);
+  return far.slice(0, PERCH_TRIES).find((s) => fits(d, n, s, taken)) ?? null;
+}
+
+const ASIDE = { step: 0.08, far: 1.6, ways: 12 } as const; // metres a bird whose place is another's moves over at a time, and at the most; which ways off a thing that is not long
+
+/** The seat nearest its own for one whose own is another's: along a ridge, a wall or a rail, or any way about on a stone. */
+function beside(d: Drawn, n: Nest, p: Prop, leaves: boolean, taken: readonly Nest[]): Seat | null {
+  const long = p.d < p.w * 0.6 || p.kind === 'house';
+  const ways = long ? [0, Math.PI] : Array.from({ length: ASIDE.ways }, (_, i) => ((i + (n.seed % 7) / 7) * Math.PI * 2) / ASIDE.ways);
+  for (let off: number = ASIDE.step; off <= ASIDE.far; off += ASIDE.step) for (const way of ways) {
+    const [x, z] = [n.x + Math.cos(p.yaw + way) * off, n.z - Math.sin(p.yaw + way) * off];
+    const y = under(d, x, z, n.y, leaves);
+    if (y !== null && fits(d, n, { x, y, z }, taken)) return { x, y, z };
+  }
+  return null;
+}
+
+/** The middles of the faces within `reach` of `n` that may be sat on, nearest first. */
+export function seatsNear(d: Drawn, n: Seat, reach: number, leaves: boolean): Seat[] {
   const near: { d2: number; s: Seat }[] = [];
   for (let k = 0; k < d.up.length; k++) {
     if (!seatable(d, k, leaves)) continue;
@@ -147,33 +182,37 @@ function nearest(d: Drawn, n: Nest, reach: number, leaves: boolean): Seat | null
     const d2 = (s.x - n.x) ** 2 + (s.y - n.y) ** 2 + (s.z - n.z) ** 2;
     if (d2 < reach * reach) near.push({ d2, s });
   }
-  near.sort((p, q) => p.d2 - q.d2);
-  for (let i = 0; i < Math.min(near.length, PERCH_TRIES); i++) if (fits(d, n, near[i].s)) return near[i].s;
-  return null;
+  return near.sort((p, q) => p.d2 - q.d2).map((q) => q.s);
 }
 
 /** The props last drawn here, kept a while: a murder of crows shares one tree, and its pieces are built once for them all. */
-const RECENT = 8;
+const RECENT = 16;
 const recent = new Map<Prop, Drawn>();
+
+/** Prop `p` as it is drawn in `region`'s forms. */
+export function drawnOf(p: Prop, region: string | undefined): Drawn {
+  let d = recent.get(p);
+  if (!d) {
+    recent.set(p, (d = build(p, region)));
+    if (recent.size > RECENT) recent.delete(recent.keys().next().value!);
+  }
+  return d;
+}
 
 /** Seats tried, nearest first, before a pass gives up (each is a scan of the prop's faces). */
 const PERCH_TRIES = 64;
 
 /** Where a nest on a prop truly sits, its prop drawn in `region`'s forms: on the top under it, else the nearest top within reach,
- *  else the nearest anywhere on the prop, else the same among its leaves; one on no prop, or on one with no seat that fits, is as it was. */
-export function perchOf(n: Nest, region: string | undefined): Nest {
+ *  else the nearest anywhere on the prop, else the same among its leaves; one on no prop is as it was, and where nothing of its prop will bear it there is none of it. Where
+ *  others sit there already (`taken`) it moves over, and there is none of it if they leave it no room. */
+export function perchOf(n: Nest, region: string | undefined, taken: readonly Nest[] = []): Nest | null {
   if (!n.on) return n;
-  let d = recent.get(n.on);
-  if (!d) {
-    d = drawnOf(n, region);
-    recent.set(n.on, d);
-    if (recent.size > RECENT) recent.delete(recent.keys().next().value!);
-  }
+  const d = drawnOf(n.on, region);
   for (const leaves of [false, true]) {
     const y = under(d, n.x, n.z, n.y, leaves);
-    if (y !== null && fits(d, n, { x: n.x, y, z: n.z })) return { ...n, y };
-    const seat = nearest(d, n, PERCH.reach, leaves) ?? nearest(d, n, Infinity, leaves);
+    if (y !== null && fits(d, n, { x: n.x, y, z: n.z }, taken)) return { ...n, y };
+    const seat = (taken.length ? beside(d, n, n.on, leaves, taken) : null) ?? nearest(d, n, PERCH.reach, leaves, taken) ?? nearest(d, n, Infinity, leaves, taken);
     if (seat) return { ...n, ...seat };
   }
-  return n;
+  return null;
 }
