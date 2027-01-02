@@ -32,10 +32,10 @@ float claimHush(vec3 d) {
   return mix(hush, 1.6, textureLod(tClaimKind, gl_FragCoord.xy * uClaim.zw, 0.0).r * uClaim.x);
 }
 
-// however much light comes together, it stays a colour: it nears three quarters and never gets there
-vec3 claimHeld(vec3 light) {
-  float most = max(light.r, max(light.g, light.b));
-  return light * (most > 0.4 ? (0.4 + 0.34 * (1.0 - exp((0.4 - most) / 0.34))) / most : 1.0);
+// however much light comes together, it stays a colour: it nears three quarters and never gets there; and of what comes after the change not that much
+vec3 claimHeld(vec3 light, float turned) {
+  float most = max(light.r, max(light.g, light.b)), from = mix(0.4, 0.3, turned), over = mix(0.34, 0.2, turned);
+  return light * (most > from ? (from + over * (1.0 - exp((from - most) / over))) / most : 1.0);
 }
 
 // the light that finds its way between the limbs: how open it is from here to the point
@@ -87,6 +87,7 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   float meet = 1.0 - 2.6 * turned * (1.0 - turned);
   float clots = smoothstep(0.28, 0.76, smoke + 0.22 * (fine - 0.5));
   float gaps = smoothstep(0.38, 0.8, smoke * 0.72 + 0.28 * fbm(q * 1.3 - by * 0.5 + 4.4) + 0.2 * (fine - 0.5));
+  gaps = mix(gaps, 0.35 + 0.65 * gaps, exp(-a * a * 9.0)) * (1.0 - 0.45 * smoothstep(0.5, 1.5, a)); // (most of it about the point, behind the limbs)
   float torn = mix(1.0, mix(0.1 + 1.8 * clots, 0.05 + 1.9 * gaps * gaps, turned), uClaimHow.y); // (what comes is thicker than what was: one sees it only where it is torn open)
   float fades = exp(-a * uClaimHow.x);
   vec3 air = mix(uClaimAir[0], uClaimAir[1], turned) * fades + mix(uClaimOut[0], uClaimOut[1], turned) * exp(-a * 0.55) * (1.0 - fades) + uClaimLow * turned * exp(-max(d.y, 0.0) * 5.5);
@@ -97,6 +98,6 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   float cover = clamp(clouds.a, 0.0, 1.0);
   float thin = cover * pow(1.0 - cover, 0.8) * 2.0;
   vec3 cloud = clouds.rgb * mix(vec3(1.0), uClaimSky, uClaim.x) + mix(uClaimLight[0], uClaimLight[1], turned) * meet * uClaim.x * shafts * (thin * exp(-a * 1.5) + cover * 0.12 * exp(-a * 0.8));
-  return mix(claimHeld(behind * (1.0 - cover) + cloud) + thing.rgb * (1.0 - cover), behind + thing.rgb, min(kind.g, 1.0));
+  return mix(claimHeld(behind * (1.0 - cover) + cloud, turned) + thing.rgb * (1.0 - cover), behind + thing.rgb, min(kind.g, 1.0));
 }
 `;

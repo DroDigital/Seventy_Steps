@@ -8,7 +8,7 @@ import { DUNGEONS } from '../src/data/dungeons';
 import { KEY_DONE, KEY_REACH, KEY_STOPS, courtPlaces } from '../src/data/finale';
 import { deedKey, stepTaken } from '../src/data/outsideKeys';
 import { WANTING } from '../src/data/asks/tall_man_court';
-import { DEEDS } from '../src/data/deeds';
+import { DEEDS, NAMES } from '../src/data/deeds';
 import { OUTSIDE } from '../src/data/outside';
 import { STILL_HUMAN } from '../src/data/tallMan';
 import { ENDING_IDS } from '../src/data/endings';
@@ -399,17 +399,17 @@ describe('the endings are told where they are chosen', () => {
     act?.run();
     return { label: act?.label, ended: endings, said: talks.flatMap((x) => x.lines) };
   };
-  /** Every deed in the book, and no step taken: as full as it can be. */
-  const allDeeds = (g: Game): void => void Object.keys(DEEDS).forEach((id) => g.overworld!.told.add(deedKey(id)));
+  /** Every deed in the book: a page as full as a page can be. */
+  const fillPage = (g: Game): void => void Object.keys(DEEDS).filter((id) => id !== NAMES).forEach((id) => g.overworld!.told.add(deedKey(id)));
 
   it('the tall man at the throne ends nothing for whoever is not far enough along, and it is seen what is wanting', () => {
     for (const stage of [0, 1, 2, 3, 4] as const) {
       for (const full of [false, true]) {
         const g = atHim((x) => {
           setStage(x, stage);
-          if (full) allDeeds(x);
+          if (full) fillPage(x);
         });
-        expect(outsideness(g) >= OUTSIDE.herald, `stage ${stage}, the page ${full ? 'above' : 'below'} the threshold`).toBe(full && stage > 0);
+        expect(outsideness(g) >= OUTSIDE.herald, `stage ${stage}, the page ${full ? 'above' : 'below'} the threshold`).toBe(full && stage === 4); // (a page holds 60, and the steps bring the rest: only with the second can it be above, and then the third is wanting)
         const { label, ended: over, said } = pressed(g);
         expect([label, over], `stage ${stage}, full: ${full}`).toEqual(['speak to the tall man', []]);
         expect(said).toEqual([STILL_HUMAN, stage === 0 ? WANTING.sky : stage === 3 ? WANTING.name : stage === 4 ? WANTING.throne : WANTING.oath]);
