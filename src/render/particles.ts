@@ -170,6 +170,8 @@ void main() {
   vec2 q = (vUv - 0.5) * 2.0;
   int sh = int(vShape.x + 0.5);
   bool blood = sh == SH_GOUT || sh == SH_SHEET || sh == SH_BURST;
+  bool whole = sh == SH_SHARD || sh == SH_PETAL || sh == SH_FEATHER; // 2027-01-02: a leaf, a petal and a plume are things, and no lights: each is there, and goes by growing small (half there, it was a waffle of itself)
+  if (whole) q /= max(smoothstep(0.0, 0.5, vColor.a), 0.02);
   float a = vColor.a * mask(q, sh, vShape.y, vShape.z) * (blood ? 1.0 : softShare(vDepth)); // (round 113: thinning out where it meets the ground or a wall; blood is no cloud)
   vec3 lit = vColor.rgb * vLight;
   if (blood) {
@@ -182,7 +184,7 @@ void main() {
   vec3 col = mix(lit, uFogColor, vFog * uFogAmount);
   // Keep crisp retro dithering on bright sparks/glyphs while softly blending dark smoke/dust/puffs so they never stamp black polka-dots onto the sky.
   bool misty = sh == SH_DISC || sh == SH_WISP || sh == SH_PUFF || sh == SH_BUBBLE || sh == SH_MARK;
-  float alpha = misty ? clamp(a * 0.88, 0.0, 1.0) : (a < bayer4(gl_FragCoord.xy) ? 0.0 : 1.0);
+  float alpha = misty ? clamp(a * 0.88, 0.0, 1.0) : (a < (whole ? 0.5 * vColor.a : bayer4(gl_FragCoord.xy)) ? 0.0 : 1.0);
   if (alpha < 0.02) discard;
 #ifdef MARKS_OWN
   if (alpha < 0.5) discard;

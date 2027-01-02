@@ -24,7 +24,7 @@ const STEP: Put = { tint: [0.5, 0.68, 0.58], keep: 0.6 }; // the titan stair's b
 const DEEP: Put = { tint: [0.22, 0.34, 0.3], keep: 0.4 }; // what stands beyond the walls, darker with the distance
 const MUD: Put = { tint: [0.2, 0.25, 0.22], keep: 0.3 };
 const WEED: Put = { tint: [0.16, 0.3, 0.22], keep: 0.4, walk: true };
-const GLYPH = { glow: [0.17, 0.8, 0.5] } as const; // the monolith's hieroglyphs: the horror's green
+const GLYPH = { glow: [0.07, 0.27, 0.18] } as const; // the monolith's hieroglyphs: the horror's green, as little of it as an ember has (2027-01-02: at three times this they were two ladders of bright dashes in the mist, and nothing told that they were cut in a stone)
 
 // the lagoon at the right-hand corner: an irregular pool about (51, 33), sunk 1.2 m (its bank is clear of the wall, the fight's fog and the stake), and the platform of the Great Door
 const [PA, PC, UP] = [51, 33, 1.4];

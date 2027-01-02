@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MOUNT_QUEST } from '../src/data/mounts';
 import { QUESTS } from '../src/data/quests';
 import { FALL, PLAYER, SIM, WORLD } from '../src/data/tuning';
+import { afflictionSystem, load } from '../src/systems/afflictions';
 import { shove, strike } from '../src/systems/combat';
 import { CLOSES, LAST_FLIGHT } from '../src/data/passage';
 import { fallDark, fallLeaves, fallSystem } from '../src/systems/falls';
@@ -19,6 +20,7 @@ import { worldLayout } from '../src/world/placements';
 import { standable, strandAt } from '../src/world/terrain';
 import { createWorldCollision } from '../src/world/worldCollision';
 import { regionAt } from '../src/world/worldMap';
+import { findGround } from './footHelpers';
 import { scriptedGame } from './helpers';
 
 describe('fatal edges', () => {
@@ -69,6 +71,45 @@ describe('fatal edges', () => {
     expect(g.ecs.c.actor.get(g.player.id)!.move).toBe('death');
     fallSystem(g);
     expect(g.ecs.query('drop')).toHaveLength(1);
+  });
+
+  it('what ails him does not finish him in mid-air, where his Echoes would be out of reach', () => {
+    const g = createWorldGame();
+    const id = g.player.id;
+    const lip = { ...g.ecs.c.transform.get(id)!.pos };
+    g.player.echoes = 40;
+    load(g, id, id, { kind: 'poison', load: 9999 });
+    g.ecs.c.health.get(id)!.hp = 1;
+    g.player.falling = { frame: 0, vy: 0, vx: 0, vz: 0, spin: 1, lip, water: null };
+    for (let i = 0; i < 400 && g.ecs.c.health.get(id)!.hp > 0; i++) {
+      g.frame++;
+      afflictionSystem(g, 1 / SIM.hz);
+      fallSystem(g);
+    }
+    const [drop] = g.ecs.query('drop');
+    expect(g.ecs.c.transform.get(drop)!.pos.y).toBeCloseTo(g.world.ground(lip.x, lip.z));
+    expect(g.player.falling!.frame).toBe(FALL.frames);
+  });
+
+  it('nor does the cold of a realm fill its gauge on the way down', () => {
+    const g = createWorldGame();
+    const id = g.player.id;
+    const lip = findGround(g, 'mountains', 'snow', 6)!;
+    const y = g.world.ground(lip.x, lip.z);
+    Object.assign(g.ecs.c.transform.get(id)!, { pos: { ...lip, y }, prev: { ...lip, y } });
+    const cold = (): number => g.ecs.c.ail.get(id)?.load.frost ?? 0;
+    const pass = (steps: number): void => {
+      for (let i = 0; i < steps; i++) {
+        g.frame++;
+        afflictionSystem(g, 1 / SIM.hz);
+      }
+    };
+    pass(120);
+    const had = cold();
+    expect(had).toBeGreaterThan(0);
+    g.player.falling = { frame: 0, vy: 0, vx: 0, vz: 0, spin: 1, lip: { ...lip, y }, water: null };
+    pass(120);
+    expect(cold()).toBe(had);
   });
 
   it('does not kill an arena fight for standing off the world map', () => {
