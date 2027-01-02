@@ -43,6 +43,11 @@ capsule moves with him, and with every living foe: what is in the way is shoulde
 - A joint's limits and motors are set through the engine's raw joint set, which its JavaScript face offers for hinges only (seen to hold in a test).
 - **A step costs what holds a chain together.** The world gives every body four passes of its solver; a jointed one asks for none over that, and eases out what it pulled at the joints twice more (`DOLL.passes`, `eased`; six and four until 2026-12-30, which was most of what a great fight cost). A light part that bears
   heavier ones is torn about between them and flings them, and a thin one spins at a touch: so every part weighs at least a share of what hangs from it and resists being spun as if it were thicker than it is (`ratio`, `bears`, `slight`, `girth`).
+- **A step is never cut in two, and a limb sees what it will meet** (2027-01-01). A joint draws its two ends together within one step of the solver, however short that is, and Rapier sets no limit to the speed it may take for it (a contact's is 3 m/s). So whatever opens a joint by some centimetres in one step throws a limb in the next, and the more so the shorter that is. Two things did:
+  - *The step cut in two.* `maxCcdSubsteps` stood at 2 from the first day, and nobody had written why. With it, Rapier cuts a step where the first fast thing meets the ground, and what is left after may be a hundredth of it. The hips of a winged hybrid come down on its own foot, press that 5 cm out of its joint, and the joint draws it back in the short piece: 10 m/s. Cut by hand in the same place, every step: half and half, no fall of 150 over the limit; the last twentieth, 51. It is 1 now, which is Rapier's own.
+  - *The limb stopped alone.* What is fast is stopped in the middle of a step where it meets something, so that it cannot go through. But it alone, while the rest of its body goes on: at thirty pictures a second an arm stood 8 cm out of its shoulder for it, and its claws were whipped round at 14 m/s. So each thing now sees what it is about to meet (`FALLEN.sees`, Rapier's soft continuous collision), and the solver brakes it together with its joints. The hard stop stays behind it: without that, limbs went through a wall 10 cm thick.
+  - *Each was needed*: with the first alone 4 winged hybrids of 1000 were still thrown at thirty pictures a second, with the second alone 6 of 400 at sixty. (`setCcdEnabled` changes nothing against the ground and walls: this Rapier sweeps every fast body against what is fixed.)
+- **A fall can be had again** (2027-01-01). What is chance in it (how long each joint's muscles hold, which way it goes if nothing tips it, how a limb springs from its stump) comes from the `rng` handed to `createDoll` and `createModelFallen`. The game hands over `Math.random`, so that no two are alike; a test hands over a seed (`fell` in `tests/dollBench.ts`).
 - **Its filter for contacts is only asked if an event queue is handed to the step.** Without one it is silently never called; for a while none was, limbs of one body pushed at each other at every joint, and it took three times the passes to hold them.
 - What lies still becomes part of the ground, and costs nothing, until a blow, a foot or the loss of what it lay on wakes it. Two bodies that are both still falling pass through each other; one that falls on one that lies comes to rest on it.
 - **A heap must be let lie** (2026-12-30, found by `node tools/fight_bench.mjs`). A blow, a foot or a lump of flesh cleared away woke everything that touched what it met, and so on through the heap; a crowd's feet then kept it awake; and a slow picture asked for up to six steps, which made the next
@@ -255,6 +260,15 @@ The slowest picture in a hundred takes 96 to 132 ms with everything on and 116 t
 That was before the work told under "What a fight costs", which has not been measured on that machine.
 
 **The slain.** Every ordinary foe falls under the heaviest blow he has without being thrown and comes to rest (`tests/ragdoll.test.ts`). 216 fallen onto another that lay already: none of their parts went faster than 6.3 m/s. (That was with six passes over the world's own; with none and by the way each part truly goes from one picture to the next, `pace` in `tests/dollBench.ts`, 48 falls now are as calm as they were then: "What a fight costs".)
+Measured again on 2027-01-01 by many falls, for a rare one shows only there; the limit is the test's, for each creature by its height:
+
+| | before | now |
+|---|---|---|
+| all 39 foes, 300 falls each at 60 pictures a second and 200 at 30 (19,500): thrown, or driven too far aside | 7 | 0 |
+| ...with a part over four fifths of the limit | 35 | 1 |
+| 4000 winged hybrids: a foot thrown | 75 | 0 |
+| ...their quickest part, as a share of the limit: one fall in a hundred; the worst | 1.06; 1.22 | 0.48; 0.78 |
+| on a slope, against a thin wall, onto one that lies (480 at each rate): thrown; through a wall or the ground | not as many tried | 0; 0 |
 
 **The struck.** Ten creatures struck anywhere from four sides: the feet stay within 3 cm of where they stood, no joint goes past what it can do (`tests/modelStruck.test.ts`). Some 0.1 ms a picture for each foe reeling.
 
