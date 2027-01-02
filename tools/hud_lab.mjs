@@ -44,6 +44,11 @@ const PLACES = {
 const TOP_LEFT = [0, 0, 480, 210];
 const MIDDLE = [320, 420, 640, 300];
 const RIGHT = [900, 0, 380, 360];
+const GAUGES = [500, 490, 320, 190];
+const FIVE = ['bleed', 'poison', 'burn', 'frost', 'delirium'];
+/** All five at one level (more of them than ever stand at once), and a strip of one as it takes hold of him. */
+const all = (place, set) => ({ place, run: `async (l) => { const of = (n) => Object.fromEntries(${JSON.stringify(FIVE)}.map((k) => [k, n])); l.body(0.7, 0.8); l.ail(l.g.player.id, ${set}); await l.wait(1400); }` });
+const taking = (kind) => ({ at: [0, 60, 130, 220, 340, 520, 900, 1500], clip: GAUGES, before: `async (l) => { l.body(0.6, 0.8); l.ail(l.g.player.id, { load: { ${kind}: 0.9 } }); await l.wait(900); }`, go: `(l) => l.afflict(l.g.player.id, '${kind}')` });
 const STATES = {
   // the mind, the body and the belt
   rest: { place: 'night', run: (l) => l.wait(300) },
@@ -115,12 +120,20 @@ const STATES = {
   ails_many: { place: 'dream', run: async (l) => { l.body(0.4, 0.5); l.mind(45); l.g.reality.gaze = 0.5; l.ail(l.g.player.id, { load: { bleed: 0.45, delirium: 0.7 }, held: { bleed: 0.8, poison: 0.66, burn: 0.35 } }); await l.wait(900); } },
   ails_grown: { place: 'snow', run: async (l) => { l.grown(40, 40); l.body(0.7, 0.8); l.ail(l.g.player.id, { load: { bleed: 0.5, poison: 0.5, frost: 0.9 }, held: { delirium: 0.5 } }); await l.wait(700); } },
   ails_bleed: { place: 'foe', run: async (l) => { l.body(0.6, 0.8); l.ail(l.g.player.id, { load: { bleed: 0.9 } }); await l.wait(500); l.afflict(l.g.player.id, 'bleed'); await l.wait(420); }, strip: { at: [0, 60, 140, 260, 450, 800, 1500, 2600], clip: MIDDLE, before: async (l) => { l.body(0.6, 0.8); l.ail(l.g.player.id, { load: { bleed: 0.9 } }); await l.wait(500); }, go: (l) => l.afflict(l.g.player.id, 'bleed') } },
-  ails_poison: { place: 'street', run: async (l) => { l.afflict(l.g.player.id, 'poison'); await l.wait(420); } },
-  ails_burn: { place: 'night', run: async (l) => { l.afflict(l.g.player.id, 'burn'); await l.wait(420); } },
-  ails_frost: { place: 'snow', run: async (l) => { l.afflict(l.g.player.id, 'frost'); await l.wait(420); } },
-  ails_delirium: { place: 'dream', run: async (l) => { l.afflict(l.g.player.id, 'delirium'); await l.wait(420); } },
+  ails_poison: { place: 'street', run: async (l) => { l.afflict(l.g.player.id, 'poison'); await l.wait(420); }, strip: taking('poison') },
+  ails_burn: { place: 'night', run: async (l) => { l.afflict(l.g.player.id, 'burn'); await l.wait(420); }, strip: taking('burn') },
+  ails_frost: { place: 'snow', run: async (l) => { l.afflict(l.g.player.id, 'frost'); await l.wait(420); }, strip: taking('frost') },
+  ails_delirium: { place: 'dream', run: async (l) => { l.afflict(l.g.player.id, 'delirium'); await l.wait(420); }, strip: taking('delirium') },
   ails_dose: { place: 'dream', run: async (l) => { const me = l.g.player.id; l.body(0.5, 0.6); l.ail(me, { load: { bleed: 0.7 }, held: { burn: 0.8, poison: 0.6 } }); await l.wait(600); l.g.ecs.c.ail.delete(me); await l.wait(300); }, strip: { at: [0, 120, 300, 500, 700, 900, 1150, 1400], clip: MIDDLE, before: async (l) => { l.body(0.5, 0.6); l.ail(l.g.player.id, { load: { bleed: 0.7, delirium: 0.5 }, held: { burn: 0.8, poison: 0.6 } }); await l.wait(700); }, go: (l) => { const a = l.g.ecs.c.ail.get(l.g.player.id); a.held = {}; a.load = { delirium: a.load.delirium }; } } },
   ails_come: { place: 'street', run: async (l) => { l.ail(l.g.player.id, { load: { frost: 0.06, bleed: 0.15, burn: 0.3 } }); await l.wait(600); }, strip: { at: [0, 120, 300, 500, 700, 900, 1150, 1400], clip: MIDDLE, go: (l) => { l.ail(l.g.player.id, { load: { frost: 0.01 } }); let n = 0.01; l.grows = setInterval(() => { n = Math.min(0.95, n + 0.012); l.ail(l.g.player.id, { load: { frost: n } }); if (n >= 0.95) clearInterval(l.grows); }, 60); } } },
+  ails_low: all('street', '{ load: of(0.12) }'),
+  ails_half: all('foe', '{ load: of(0.5) }'),
+  ails_full: all('street', '{ load: of(0.94) }'),
+  ails_hold: all('foe', '{ held: of(0.72) }'),
+  ails_hold_snow: all('snow', '{ held: of(0.72) }'),
+  ails_hold_dream: all('dream', '{ held: of(0.45) }'),
+  ails_beats: { place: 'foe', run: async (l) => { l.ail(l.g.player.id, { held: { bleed: 0.8, poison: 0.8, burn: 0.8, delirium: 0.8 } }); await l.wait(900); }, strip: { at: [0, 90, 180, 270, 360, 450, 600, 800, 1000], clip: GAUGES, before: async (l) => { l.ail(l.g.player.id, { held: { bleed: 0.8, poison: 0.8, burn: 0.8, delirium: 0.8 } }); await l.wait(900); }, go: () => undefined } },
+  ails_wears: { place: 'foe', run: async (l) => { l.ail(l.g.player.id, { load: { bleed: 0.5, frost: 0.5 } }); await l.wait(900); }, strip: { at: [0, 400, 900, 1500, 2200, 3000, 3800, 4600], clip: GAUGES, rate: 0.5, before: async (l) => { l.ail(l.g.player.id, { load: { bleed: 0.8, burn: 0.8, frost: 0.8, delirium: 0.8 } }); await l.wait(900); }, go: (l) => { let n = 0.8; l.each((g) => { n = Math.max(0, n - 0.003); const a = g.ecs.c.ail.get(g.player.id); for (const k of Object.keys(a.load)) a.load[k] *= n / (n + 0.003); if (n < 0.01) a.load = {}; }); } } },
   ails_cold: { place: 'snow', run: async (l) => { l.ail(l.g.player.id, { load: { frost: 0.42 } }); await l.wait(200); l.emit('Chilled', { entity: l.g.player.id }); await l.wait(420); } },
   ails_rain: { place: 'street', run: async (l) => { Object.assign(l.g.overworld.weather, { kind: 'rain', want: 'rain', amount: 1 }); l.emit('Doused', { entity: l.g.player.id, by: l.g.player.id }); await l.wait(420); } },
   ails_foes: { place: 'foe', run: async (l) => { const [a, b, c] = l.standing(); l.lock(a); for (const e of [a, b, c]) l.hit(l.g.player.id, e, 60); l.ail(a, { load: { bleed: 0.55 } }); l.ail(b, { load: { frost: 0.3 }, held: { poison: 0.7 } }); l.ail(c, { load: { bleed: 0.8, delirium: 0.4 }, held: { burn: 0.5 } }); await l.wait(500); } },

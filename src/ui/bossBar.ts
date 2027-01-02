@@ -115,13 +115,13 @@ export function createHorrorBar(parent: HTMLElement): HorrorBar {
           goes = { at: now, dead };
           if (dead) playOut(letters, inkSeed(shown.name), B.name);
           setStyle(sum, 'opacity', '0');
-          ails.set([]);
           setText(status, (said = ''));
           flag(vein, 'frays', dead);
           setStyle(worn, 'width', '0%');
           if (dead) setStyle(fill, 'width', '0%');
           if (dead) setStyle(ghost, 'width', '0%');
         }
+        ails.set([]); // (they run dry while it goes)
         const k = (now - goes.at) / ((goes.dead ? B.frays : B.leaves) * 1000);
         if (goes.dead && !reducedMotion()) vein.style.setProperty('--fray', Math.min(1, k * 1.1).toFixed(3));
         root.style.opacity = (goes.dead ? 1 - Math.max(0, k - 0.55) / 0.45 : 1 - k).toFixed(3);

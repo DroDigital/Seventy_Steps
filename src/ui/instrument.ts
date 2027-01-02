@@ -7,7 +7,7 @@
 import { LINES } from '../data/hudTuning';
 import { INSTRUMENT } from '../data/instrumentTuning';
 import type { InstrumentFrame } from '../render/instrument/frames';
-import { instrumentStage } from '../render/instrument/stage';
+import { instrumentStage, type InstrumentStage } from '../render/instrument/stage';
 import { reducedMotion } from './menuFx';
 import { createPlainInstrument, type PlainInstrument } from './plainInstrument';
 import { hudSharpness } from './uiScale';
@@ -27,7 +27,7 @@ export function createInstrument(parent: HTMLElement, eyed: boolean, size = 1): 
   parent.append(root);
   const { margin, fps } = INSTRUMENT;
   root.style.cssText = `position:absolute;left:0;top:0;transform-origin:0 0${size === 1 ? '' : `;transform:scale(${size})`}`;
-  const stage = instrumentStage(eyed);
+  let stage: InstrumentStage | null | undefined; // made as it is first drawn: the companion's asks for a context only once there is a companion
   let plain: PlainInstrument | null = null;
   let shown: HTMLCanvasElement | null = null;
   let drawn = -Infinity;
@@ -51,6 +51,7 @@ export function createInstrument(parent: HTMLElement, eyed: boolean, size = 1): 
         key = says;
       }
       drawn = now;
+      if (stage === undefined) stage = instrumentStage(eyed);
       if (stage && !stage.lost) {
         show(stage.canvas);
         stage.draw(f, sharp);
