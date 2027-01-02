@@ -47,9 +47,12 @@ const slopeOf = (x: number, z: number): XZ => ({ x: (surface(x + 1.5, z) - surfa
 function standing(props: readonly Prop[]) {
   const cells = new Map<number, Contact[]>();
   const key = (i: number, j: number): number => i * 65536 + j;
-  const add = (p: Prop): void => {
+  /** `slim`: also where it is too slim to leave a mark on the ground: nothing else may be rooted in it. */
+  const add = (p: Prop, slim = false): void => {
     const fence: readonly Contact[] = p.kind === 'fence' ? [{ x: p.x, z: p.z, hx: p.w, hz: Math.max(p.d, 0.1), yaw: p.yaw, round: false, reach: 0 }] : []; // (it has no contact of its own: grass grows through it, but no trunk)
-    for (const c of [...contactsOf([p]), ...fence]) {
+    const marks = contactsOf([p]);
+    const thin: readonly Contact[] = slim && !marks.length ? [{ x: p.x, z: p.z, hx: p.w, hz: p.w, yaw: 0, round: true, reach: 0 }] : [];
+    for (const c of [...marks, ...fence, ...thin]) {
       const r = c.round ? c.hx : Math.hypot(c.hx, c.hz);
       for (let i = Math.floor((c.x - r) / K.cell); i <= Math.floor((c.x + r) / K.cell); i++) for (let j = Math.floor((c.z - r) / K.cell); j <= Math.floor((c.z + r) / K.cell); j++) {
         const at = cells.get(key(i, j));
@@ -99,9 +102,9 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
     return (water === null || y > water + K.dry) && Math.hypot(slopeOf(x, z).x, slopeOf(x, z).z) < K.steep;
   };
   const range = ([lo, hi]: readonly [number, number], t: number): number => lo + (hi - lo) * t;
-  const put = (p: Prop): void => {
+  const put = (p: Prop, slim = false): void => {
     out.push(p);
-    solid.add(p);
+    solid.add(p, slim);
   };
   const tree = (k: Groves['kinds'][number], x: number, z: number, high: number): void => {
     const h = range(k.tall, Math.min(1, Math.max(0, high * 0.72 + 0.28 * rng())));
@@ -175,7 +178,7 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
   const yawOf = (s: Solid, own: number): number => (s.turn ? s.turn.at + (own - 0.5) * s.turn.wander : own * Math.PI * 2);
   const strew = (s: Solid): void => {
     const def = standDef(s.form).solid!;
-    const set = (px: number, pz: number, tall: number): void => put({ ...makeProp(def.kind, px, pz, rng, yawOf(s, rng()), [def.w * tall, (def.d ?? 0) * tall, def.h * tall]), form: s.form });
+    const set = (px: number, pz: number, tall: number): void => put({ ...makeProp(def.kind, px, pz, rng, yawOf(s, rng()), [def.w * tall, (def.d ?? 0) * tall, def.h * tall]), form: s.form }, !!s.rows);
     if (s.avenue) alongRoads(s.avenue, def.w * s.tall[1], (px, pz) => void (rng() < s.avenue!.left && set(px, pz, range(s.tall, rng()))));
     let left = Math.round(s.per * km2);
     for (let tries = left * 24; tries > 0 && left > 0; tries--) {
