@@ -255,7 +255,7 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
       if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1) continue;
       const open = clamp((t - c.opens) / 0.16) * (Math.sin(t * 1.3 + c.w.body.seed * 50) > 0.985 ? 0.1 : 1);
       const scale = 300 / far; // pixels to a metre, near enough, of the coarse picture
-      eyes.push({ x: at.x / 2 + 0.5, y: 0.5 - at.y / 2, apart: 0.07 * scale * c.w.build.size * Math.max(0.35, turned), size: Math.min(4, 0.022 * scale) * (c.ring < 0 ? 1.5 : 1), bright: open * clamp(turned * 1.9 + 0.3) * Math.min(1, black * 1.5) * (c.ring < 0 ? 1 : 0.82) });
+      eyes.push({ x: at.x / 2 + 0.5, y: 0.5 - at.y / 2, apart: 0.07 * scale * c.w.build.size * Math.max(0.35, turned), size: Math.min(4, 0.022 * scale), bright: open * clamp(turned * 1.9 + 0.3) * Math.min(1, black * 1.5) * (c.ring < 0 ? 1 : 0.82) });
     }
     dark.show(black, eyes);
   };

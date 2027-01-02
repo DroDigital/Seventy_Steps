@@ -40,7 +40,7 @@ export function createMidstDark(): MidstDark {
         if (bright <= 0.02) continue;
         const r = Math.max(1, Math.round(size));
         for (const s of [-1, 1]) {
-          const [px, py] = [Math.round(ex * W + (s * Math.max(r + 1, apart)) / 2), Math.round(ey * H)];
+          const [px, py] = [Math.round(ex * W + (s * Math.max(r * 2 + 1, apart)) / 2), Math.round(ey * H)];
           for (const [w, a] of HALO) { // (in steps, as the picture's own lights fall off)
             x.fillStyle = `rgba(120,190,70,${(a * bright).toFixed(3)})`;
             x.beginPath();

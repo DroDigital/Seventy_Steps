@@ -27,7 +27,7 @@ export const LIES_ON: Partial<Record<GroundKind, { dust: number; stalks: number;
   leaves: { dust: 0.4, stalks: 1.2, leaves: 1.8, plain: 0.9 }, grass: { dust: 0.5, stalks: 0, leaves: 0, plain: 0.6 }, sand: { dust: 1.5, stalks: 0.15, leaves: 0, plain: 0.8 }, snow: { dust: 1.3, stalks: 0, leaves: 0, plain: 0.7 },
 };
 
-const COUNT = { dust: 460, stalks: 120, leaves: 150 } as const; // on a street
+const COUNT = { dust: 1700, stalks: 210, leaves: 300 } as const; // on a street
 const FEET = 0.42; // metres about the middle with nothing in them
 const TURN = 2.399963; // the golden angle: never two in a row on one side, and never in spokes
 
@@ -35,28 +35,31 @@ const TURN = 2.399963; // the golden angle: never two in a row on one side, and 
 export function strewnFor(seed: number, ground: GroundKind, reach: number): StrewnAll {
   const on = LIES_ON[ground] ?? { dust: 0, stalks: 0, leaves: 0 };
   const rng = createRng(Math.floor(seed * 1e6) + 31);
-  /** Where one lies: the farther out the more, and `heaped` of them at the edge itself, where what was driven came to rest. */
-  const far = (heaped: number): number => (rng() < heaped ? reach * (0.86 + 0.14 * Math.sqrt(rng())) : FEET + (reach * 0.97 - FEET) * rng() ** 0.42);
-  const some = (n: number, make: (rng: Rng, far: number) => Omit<Strewn, 'turn' | 'far' | 'tone'>, heaped: number): Strewn[] =>
+  /** Where one lies: the farther out the more (`thin`: the less, the barer it is about his feet), and `heaped` of them at the edge itself, where what was driven came to rest. */
+  const far = (heaped: number, thin: number): number => (rng() < heaped ? reach * (0.87 + 0.13 * Math.sqrt(rng())) : FEET + (reach * 0.97 - FEET) * rng() ** thin);
+  const some = (n: number, make: (rng: Rng, far: number) => Omit<Strewn, 'turn' | 'far' | 'tone'>, heaped: number, thin: number): Strewn[] =>
     Array.from({ length: Math.round(n) }, (_, i) => {
-      const at = far(heaped);
+      const at = far(heaped, thin);
       return { turn: (i * TURN + (rng() - 0.5) * 0.9) % (Math.PI * 2), far: at, ...make(rng, at), tone: rng() };
     }).sort((a, b) => a.far - b.far);
   const miss = (most: number): number => (rng() + rng() - 1) * most;
   return {
-    dust: some(COUNT.dust * on.dust, (r, at) => ({ long: 0.09 + (0.1 + 0.2 * r()) * (at / reach), broad: 0.004 + 0.006 * r() ** 2, lean: miss(0.05) }), 0.24),
-    stalks: some(COUNT.stalks * on.stalks, (r) => ({ long: 0.09 + 0.17 * r() ** 1.5, broad: 0.0035 + 0.0025 * r(), lean: miss(0.11) }), 0.2),
-    leaves: some(COUNT.leaves * on.leaves, (r) => ({ long: 0.065 + 0.06 * r() ** 1.6, broad: 0.55 + 0.35 * r(), lean: miss(0.16) }), 0.36),
+    dust: some(COUNT.dust * on.dust, (r, at) => ({ long: 0.045 + 0.06 * r() + 0.11 * r() ** 3 * (at / reach), broad: 0.0035 + 0.006 * r() ** 2, lean: miss(0.06) }), 0.3, 0.44),
+    stalks: some(COUNT.stalks * on.stalks, (r) => ({ long: 0.11 + 0.2 * r() ** 1.5, broad: 0.0045 + 0.0035 * r(), lean: miss(0.1) }), 0.24, 0.4),
+    leaves: some(COUNT.leaves * on.leaves, (r) => ({ long: 0.075 + 0.07 * r() ** 1.6, broad: 0.55 + 0.35 * r(), lean: miss(0.15) }), 0.46, 0.34),
   };
 }
 
 type Rgb = readonly [number, number, number];
 type Edge = readonly (readonly [along: number, out: number])[]; // one side of a leaf from its stem to its tip: shares of its length, and of half its breadth
 const KINDS: readonly { edge: Edge; broad: number; hues: readonly Rgb[] }[] = [
-  { edge: [[0.16, 0.5], [0.4, 1], [0.68, 0.78], [0.86, 0.36]], broad: 0.56, hues: [[0.47, 0.33, 0.13], [0.36, 0.25, 0.13], [0.53, 0.41, 0.17]] }, // elm
-  { edge: [[0.12, 0.24], [0.27, 0.66], [0.37, 0.4], [0.55, 1], [0.64, 0.52], [0.8, 0.66], [0.9, 0.3]], broad: 0.68, hues: [[0.37, 0.21, 0.1], [0.44, 0.27, 0.13], [0.3, 0.18, 0.1]] }, // oak
-  { edge: [[0.06, 0.4], [0.14, 0.86], [0.3, 0.5], [0.5, 1], [0.58, 0.46], [0.74, 0.44]], broad: 1, hues: [[0.52, 0.2, 0.08], [0.57, 0.33, 0.1], [0.41, 0.15, 0.08]] }, // maple
+  { edge: [[0.16, 0.5], [0.4, 1], [0.68, 0.78], [0.86, 0.36]], broad: 0.56, hues: [[0.42, 0.31, 0.14], [0.33, 0.25, 0.14], [0.47, 0.38, 0.18]] }, // elm
+  { edge: [[0.12, 0.24], [0.27, 0.66], [0.37, 0.4], [0.55, 1], [0.64, 0.52], [0.8, 0.66], [0.9, 0.3]], broad: 0.68, hues: [[0.34, 0.21, 0.11], [0.4, 0.27, 0.14], [0.28, 0.18, 0.11]] }, // oak
+  { edge: [[0.06, 0.4], [0.14, 0.86], [0.3, 0.5], [0.5, 1], [0.58, 0.46], [0.74, 0.44]], broad: 1, hues: [[0.42, 0.2, 0.1], [0.47, 0.3, 0.12], [0.34, 0.15, 0.09]] }, // maple
 ];
+
+const kindOf = (l: Strewn): (typeof KINDS)[number] => KINDS[Math.floor(l.tone * KINDS.length * 0.999)]!;
+const halfOf = (l: Strewn): number => (l.long * kindOf(l).broad * l.broad) / 2; // metres: half its breadth
 
 /** Where the ground is at a point. */
 export type GroundAt = (x: number, z: number) => number;
@@ -66,15 +69,15 @@ export function leavesOf(leaves: readonly Strewn[], ground: GroundAt): { geo: TH
   const [pos, nor, col, uv, index]: [number[], number[], number[], number[], number[]] = [[], [], [], [], []];
   const ends: number[] = [];
   for (const l of leaves) {
-    const kind = KINDS[Math.floor(l.tone * KINDS.length * 0.999)]!;
+    const kind = kindOf(l);
     const own = (l.tone * 7919) % 1;
     const hue = kind.hues[Math.floor(own * kind.hues.length)]!;
     const light = 0.82 + 0.4 * ((own * 97) % 1);
     const [cx, cz] = [Math.sin(l.turn) * l.far, Math.cos(l.turn) * l.far];
     const way = l.turn + l.lean;
     const [ox, oz] = [Math.sin(way), Math.cos(way)]; // its way out, and the way across it
-    const half = (l.long * kind.broad * l.broad) / 2;
-    const y = ground(cx, cz) + 0.005;
+    const half = halfOf(l);
+    const y = ground(cx, cz) + 0.005 + 0.014 * ((own * 71) % 1); // (they lie over one another where they are many)
     const curl = 0.18 + 0.5 * ((own * 31) % 1); // how far its edges have come up, as a share of its breadth there
     const tip = ((own * 53) % 1) * 0.22; // ...and its tip, as a share of its length
     for (const side of [-1, 1]) {
@@ -106,7 +109,8 @@ export function leavesOf(leaves: readonly Strewn[], ground: GroundAt): { geo: TH
 }
 
 /** What a mark does to the light of the ground under it (1: nothing), and what a stalk's own shadow does beside it. */
-const DUST = { dark: 0.5, light: 1.42, darks: 0.62 } as const; // `darks`: the share of them that are bare lines between the dust, and not the dust
+const DUST = { dark: 0.5, light: 1.4, darks: 0.6 } as const; // `darks`: the share of them that are bare lines between the dust, and not the dust
+const UNDER_LEAF = 0.55; // ...and the shadow a leaf lies on
 const STALK: Rgb = [1.78, 1.56, 1.08];
 
 /** The marks: a strip for each, whose shader (`MARKS_FRAG`) thins it toward both ends. */
@@ -131,6 +135,7 @@ export function marksOf(all: StrewnAll, ground: GroundAt, lift: number): THREE.B
     const k = m.tone < DUST.darks ? DUST.dark + (1 - DUST.dark) * 0.45 * (m.tone / DUST.darks) : DUST.light - (DUST.light - 1) * 0.5 * ((m.tone - DUST.darks) / (1 - DUST.darks));
     put(m, [k, k, k], 0);
   }
+  for (const m of all.leaves) put({ ...m, long: m.long * 1.04, broad: halfOf(m) * 1.9 }, [UNDER_LEAF, UNDER_LEAF, UNDER_LEAF], 0);
   for (const m of all.stalks) put(m, STALK.map((v) => v * (0.8 + 0.25 * m.tone)) as unknown as Rgb, 1);
   const geo = new THREE.BufferGeometry();
   for (const [name, list, size] of [['position', pos, 3], ['aStrip', strip, 4], ['aSide', side, 2], ['aHue', hue, 4]] as const) geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(list), size));
