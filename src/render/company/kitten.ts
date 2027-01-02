@@ -240,7 +240,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       [m.ledge, m.next] = [wall, 0];
       return;
     }
-    const wide = 1.35 + 0.5 * mates.filter((o) => o.mind !== 'leaves').indexOf(m); // (each of them in a lane of its own)
+    const wide = 1.6 + 0.45 * mates.filter((o) => o.mind !== 'leaves').indexOf(m); // (each of them in a lane of its own)
     const beside = (s: number, on: number, out: number): V3 => ({ x: me.x + Math.cos(way) * out * s + Math.sin(way) * on, y: me.y, z: me.z - Math.sin(way) * out * s + Math.cos(way) * on });
     const clear = (s: number): boolean => [[0, 1], [0.8, wide], [2, wide]].every(([on, out]) => {
       const q = beside(s, on!, out!);
@@ -259,8 +259,8 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     if (!w.moving && m.next > 0 && !(goes && front < 3)) return;
     if (w.stuck >= 0.5) w.stuck = 0;
     if (goes) {
-      const lead = w.build.size < 0.7 ? 1 + me.pace * 0.2 : 1.5 + me.pace * 0.25; // (so near that the lantern shows it: farther on it is black in the black, and the mist stands over its head)
-      if (front > (w.moving ? lead + 1.2 : lead)) { // far enough: it stands the way they go, and looks round for him
+      const lead = w.build.size < 0.7 ? 0.5 + me.pace * 0.1 : 1.1 + me.pace * 0.2; // (so near that the lantern shows it: farther on it is black in the black, and the mist stands over its head)
+      if (front > (w.moving ? lead + 0.8 : lead)) { // far enough: it stands the way they go, and looks round for him
         m.next = 0.1;
         w.eyes = his();
         return w.stay(front > lead + 6 ? 'sit' : 'stand');
