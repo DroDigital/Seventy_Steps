@@ -6,7 +6,7 @@
 import type { V3 } from '../../core/geom';
 import type { Posed } from './bodyPoints';
 import type { CreatureModel, ModelLod } from './modelFormat';
-import { pointOn } from './modelPose';
+import { hiddenBy, pointOn } from './modelPose';
 
 /** A place on a body's skin: a vertex of its model as drawn near, and of a swarm which of those that bite (0: the one that leads them). */
 export interface Spot { model: CreatureModel; vertex: number; member: number }
@@ -36,7 +36,7 @@ function vertexAt(p: Posed, v: number, member: number): V3 {
 }
 
 /** The bone that carries vertex `v` most. */
-function chiefOf({ bones, weights }: ModelLod, v: number): number {
+export function chiefOf({ bones, weights }: ModelLod, v: number): number {
   let most = v * 4;
   for (let k = most + 1; k < v * 4 + 4; k++) if (weights[k]! > weights[most]!) most = k;
   return bones[most]!;
@@ -55,13 +55,18 @@ function facingAt(p: Posed, v: number, member: number): V3 {
   return { x: way.x / l, y: way.y / l, z: way.z / l };
 }
 
-/** The place on its skin nearest to `to` of a good many, all of them turned to the light at `light`; none, if none is. */
+/**
+ * The place on its skin nearest to `to` of a good many, all of them turned to the light at `light`; none, if none is. What a morph can put away (the moon-beast's javelin, Wilbur's feelers) is
+ * never chosen: it is mostly not there to be seen, and a flame laid on it burned in the empty air beside the body.
+ */
 export function litPlace(p: Posed, to: V3, light: V3): Spot | undefined {
   const verts = p.model.lods[0]?.verts ?? 0;
   const members = 1 + (p.pack?.length ?? 0);
+  const away = hiddenBy(p.model);
   let best: Spot | undefined, least = Infinity;
   for (let n = 0; n < TRIES && verts; n++) {
     const vertex = Math.floor(Math.random() * verts), member = Math.floor(Math.random() * members);
+    if (away[chiefOf(p.model.lods[0]!, vertex)]) continue;
     const at = vertexAt(p, vertex, member), far = Math.hypot(at.x - to.x, at.y - to.y, at.z - to.z);
     if (far >= least) continue;
     const way = facingAt(p, vertex, member), [x, y, z] = [light.x - at.x, light.y - at.y, light.z - at.z];
