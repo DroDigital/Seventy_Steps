@@ -11,6 +11,7 @@ import { zoneShapes, type ZoneShape } from '../data/assemblyShape';
 import { ZONES } from '../data/bossTuning';
 import { moveDef } from './actions';
 import type { Game } from './components';
+import { heldBy } from './grapple';
 
 /** What is struck: its gap to a blade or bullet's line. Every part takes a normal blow. */
 export interface ZoneHit {
@@ -25,12 +26,12 @@ export function stooped(g: Game, e: Entity): boolean {
   return move === 'stagger' || move === 'parried' || (c.fight.get(e)?.stoopUntil ?? 0) > g.frame;
 }
 
-/** Each step: a colossus that has got past its blow's active frames stays stooped until its recovery ends and a little after. */
+/** Each step: a colossus that has got past its blow's active frames stays stooped until its recovery ends and a little after; not while it has hold of somebody (2027-01-02: it bowed, and its hands came away from him). */
 export function refreshStoops(g: Game): void {
   for (const [e, f] of g.ecs.c.fight) {
     const a = g.ecs.c.actor.get(e);
     const open = a ? moveDef(a)?.open : undefined;
-    if (a && open !== undefined && a.frame >= open) f.stoopUntil = g.frame + ZONES.linger;
+    if (a && open !== undefined && a.frame >= open && !heldBy(g, e)) f.stoopUntil = g.frame + ZONES.linger;
   }
 }
 

@@ -1,8 +1,8 @@
 /**
  * The fireflies of Dunwich (2026-12-31; data/wonders.ts SWARMS). The Dunwich Horror: "Across a hollow [...] the fireflies come out in abnormal profusion to dance to the raucous, creepily
- * insistent rhythms of stridently piping bullfrogs." In the hills of that country there is a kind that flashes all together, and it is that one's way they have: a wave runs over the meadow,
- * six times or so, and then for some breaths all of it is dark. Each rises a little as it flashes. Whoever walks among them puts out those about his knees; whoever stands still has them
- * come back. Where they hang is worked out from the land. Render only.
+ * insistent rhythms of stridently piping bullfrogs." In the hills of that country there is a kind that flashes all together, and it is that one's way they have: a few begin, then all, a wave of it
+ * running over the meadows, six times or so, and then for some breaths everything is dark. Each draws a short upward stroke as it flashes, and lights the grass about it. Whoever walks among them
+ * puts out those about his knees; whoever stands still has them come back. In rain and wind they sit in the grass and are dark. Where they hang is worked out from the land. Render only.
  */
 
 import { createRng } from '../../core/rng';
@@ -13,11 +13,12 @@ import { contactsOf, edgeDistance } from '../../world/groundContact';
 import { roadShare } from '../../world/regionPlan';
 import { inDungeon, surface } from '../../world/terrain';
 import { chunkOf, regionAt } from '../../world/worldMap';
+import { chorusAt } from '../chorus';
 import { FLECK, type Flecks } from './flecks';
 import type { GlowLights } from './glowLights';
 import type { Wonder } from './wonder';
 
-interface Fly { x: number; y: number; z: number; seed: number; shy: number }
+interface Fly { x: number; y: number; z: number; up: number; seed: number; shy: number } // (y: the ground under it, and how high over that it keeps)
 interface Swarm { x: number; z: number; y: number; flies: Fly[]; seed: number }
 
 /** The swarm of the square (i, j) of the land, or null where there is none. */
@@ -27,37 +28,48 @@ export function swarmAt(i: number, j: number): Swarm | null {
   rng();
   const [x, z] = [(i + 0.2 + 0.6 * rng()) * S.square, (j + 0.2 + 0.6 * rng()) * S.square];
   if (rng() > S.often || inDungeon(x, z) || regionAt(x, z)?.id !== S.region || surface(x, z) < WORLD.seaLevel + 0.3) return null;
-  const content = chunkContent(chunkOf(x), chunkOf(z));
-  const solid = contactsOf(content.props);
+  const lands = new Map<string, { content: ReturnType<typeof chunkContent>; solid: ReturnType<typeof contactsOf> }>(); // (a swarm may hang over four chunks)
+  const landAt = (px: number, pz: number): NonNullable<ReturnType<typeof lands.get>> => {
+    const [cx, cz] = [chunkOf(px), chunkOf(pz)];
+    const key = `${cx},${cz}`;
+    let l = lands.get(key);
+    if (!l) {
+      const content = chunkContent(cx, cz);
+      lands.set(key, (l = { content, solid: contactsOf(content.props) }));
+    }
+    return l;
+  };
   const flies: Fly[] = [];
   for (let k = 0; k < S.of; k++) {
     const [a, r] = [rng() * Math.PI * 2, S.wide * Math.sqrt(rng())];
     const [fx, fz] = [x + Math.cos(a) * r, z + Math.sin(a) * r];
-    if (roadShare(content.roads, fx, fz) > 0.5 || solid.some((c) => edgeDistance(c, fx, fz) < 0.3)) continue;
-    flies.push({ x: fx, z: fz, y: surface(fx, fz) + S.high[0] + (S.high[1] - S.high[0]) * rng() * rng(), seed: rng(), shy: 0 });
+    const { content, solid } = landAt(fx, fz);
+    if (surface(fx, fz) < WORLD.seaLevel + 0.1 || roadShare(content.roads, fx, fz) > 0.5 || solid.some((c) => edgeDistance(c, fx, fz) < 0.3)) continue;
+    flies.push({ x: fx, z: fz, y: surface(fx, fz), up: S.high[0] + (S.high[1] - S.high[0]) * rng() * rng(), seed: rng(), shy: 0 });
   }
   return flies.length > S.of / 3 ? { x, z, y: surface(x, z), flies, seed: rng() } : null;
 }
 
-/** How bright a firefly is at `time`, `along` metres down the way the wave runs: 0..1; and how far through its flash it is. */
-export function flashAt(time: number, along: number, seed: number): { bright: number; through: number } {
+/** How bright a firefly at (x, z) is at `time`: 0..1; and how far through its flash it is. One wave goes over all the land, whoever's swarm they are of, and the bull-frogs pipe to it (chorus.ts). */
+export function flashAt(time: number, x: number, z: number, seed: number): { bright: number; through: number } {
   const S = SWARMS;
-  const t = time - along / S.runs - 0.22 * (seed - 0.5);
-  const round = S.beat * (S.flashes + S.rests);
-  const at = ((t % round) + round) % round;
-  if (at > S.beat * S.flashes) return { bright: 0, through: 0 };
-  const u = (at % S.beat) / S.beat;
-  const through = Math.min(1, u / 0.42);
-  return { bright: Math.min(1, u / 0.05) * Math.max(0, 1 - through) ** 1.4, through };
+  const beat = chorusAt(time, x, z, seed, S.loose * (seed - 0.5));
+  if (beat.nth >= S.flashes) return { bright: 0, through: 0 };
+  const through = Math.min(1, beat.through / S.lasts);
+  return { bright: beat.on ? smooth(0, 0.16, through) * (1 - smooth(0.35, 1, through)) : 0, through };
 }
+
+const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function createSwarms(flecks: Flecks, lights: GlowLights): Wonder {
   const S = SWARMS;
   const about = new Map<string, Swarm | null>();
+  const near: { x: number; y: number; z: number; b: number; d: number }[] = [];
   let looked = 0;
   return {
     names: ['fireflies'],
     regions: [S.region],
+    reach: S.near,
     places: () => [...about.values()].filter((s): s is Swarm => !!s).map((s) => ({ x: s.x, y: s.y + 1, z: s.z })),
     update(f, here) {
       if (!here) {
@@ -66,40 +78,51 @@ export function createSwarms(flecks: Flecks, lights: GlowLights): Wonder {
         return;
       }
       if ((looked -= f.dt) <= 0) {
-        looked = 0.8;
+        looked = 0.2;
+        let made = 0; // (one to a look: each asks the ground of every fly)
         const keep = new Set<string>();
         const [i0, i1, j0, j1] = [f.eye.x - S.near, f.eye.x + S.near, f.eye.z - S.near, f.eye.z + S.near].map((v) => Math.floor(v / S.square)) as [number, number, number, number];
         for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
           const key = `${i},${j}`;
           keep.add(key);
-          if (!about.has(key)) about.set(key, swarmAt(i, j));
+          if (!about.has(key) && made < 1) made++, about.set(key, swarmAt(i, j));
         }
         for (const key of [...about.keys()]) if (!keep.has(key)) about.delete(key);
       }
-      const strong = S.strong * (0.55 + 0.45 * f.dark);
+      const settled = Math.max(f.rain, f.gale); // in rain and wind they sit in the grass, and are dark
+      const strong = S.strong * (0.6 + 0.4 * f.dark) * (1 - settled) * (0.2 + 0.8 * f.seen.peace);
+      if (strong <= 0.01) return;
       const { me, still } = f.seen;
+      near.length = 0;
       for (const s of about.values()) {
         if (!s) continue;
-        const far = Math.hypot(s.x - f.eye.x, s.z - f.eye.z);
-        const share = Math.min(1, Math.max(0, (S.near - far) / 12));
+        const share = Math.min(1, Math.max(0, (S.near - Math.hypot(s.x - f.eye.x, s.z - f.eye.z)) / 12));
         if (share <= 0) continue;
-        const [wx, wz] = [Math.sin(s.seed * 6.28), Math.cos(s.seed * 6.28)];
-        let lit = 0;
         for (const fly of s.flies) {
-          const [dx, dz] = [fly.x - me.x, fly.z - me.z];
-          const by = Math.hypot(dx, dz);
+          const by = Math.hypot(fly.x - me.x, fly.z - me.z);
           const want = by < S.shy && still < S.still ? 1 : 0;
           fly.shy += Math.max(-f.dt / 3, Math.min(f.dt * 6, want - fly.shy));
-          const { bright, through } = flashAt(f.time, dx * wx + dz * wz + (me.x * wx + me.z * wz) % 1000, fly.seed + s.seed);
-          const b = Math.max(bright, 0.06) * (1 - fly.shy);
+          const { bright, through } = flashAt(f.time, fly.x, fly.z, fly.seed);
+          const b = bright * (1 - fly.shy) * share;
+          if (b <= 0.01) continue;
           const w = f.time * 0.4 + fly.seed * 60;
-          const [x, y, z] = [fly.x + 0.8 * Math.sin(w) + 0.3 * Math.sin(w * 2.7), fly.y + 0.25 * Math.sin(w * 1.3) + 0.3 * through * bright, fly.z + 0.8 * Math.cos(w * 0.83) + 0.3 * Math.sin(w * 2.1)];
-          flecks.put(FLECK.pip, x, y, z, S.size, S.tint, strong * b * share, fly.seed);
-          lit += b;
+          const sink = 1 - 0.8 * settled;
+          // its stroke: down a little and then up, as it is drawn by the one who sees it
+          const stroke = (t: number): readonly [number, number, number] => [
+            fly.x + 0.8 * Math.sin(w) + 0.3 * Math.sin(w * 2.7) + 0.24 * t * Math.sin(fly.seed * 90), fly.y + (fly.up * sink + 0.25 * Math.sin(w * 1.3) + 0.5 * t * t - 0.12 * t), fly.z + 0.8 * Math.cos(w * 0.83) + 0.3 * Math.sin(w * 2.1) + 0.24 * t * Math.cos(fly.seed * 90),
+          ];
+          const [x, y, z] = stroke(through);
+          flecks.put(FLECK.pip, x, y, z, S.size, S.tint, strong * b, fly.seed);
+          const d = Math.hypot(x - f.eye.x, z - f.eye.z);
+          if (d < S.stroke) for (const back of [0.16, 0.3]) if (through > back) { // what the eye keeps of it
+            const [px, py, pz] = stroke(through - back);
+            flecks.put(FLECK.pip, px, py, pz, S.size * 0.62, S.tint, strong * b * (0.5 - back), fly.seed);
+          }
+          if (d < S.lit) near.push({ x, y, z, b, d });
         }
-        const all = lit / s.flies.length;
-        lights.put(s.x, s.y + 1.2, s.z, S.wide * 1.1, S.tint, S.light * all * share);
       }
+      near.sort((p, q) => p.d - q.d);
+      for (const l of near.slice(0, S.lights)) lights.put(l.x, l.y, l.z, S.casts, S.tint, S.light * l.b * Math.min(1, (S.lit - l.d) / 8) * (strong / S.strong));
     },
   };
 }

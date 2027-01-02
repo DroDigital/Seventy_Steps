@@ -12,8 +12,9 @@ import { skinPoint } from '../src/render/figureSkinMath';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { clipOf } from '../src/render/playerClips';
 import { createPoseBlend, POSE_BLEND } from '../src/render/poseBlend';
-import { pose } from '../src/render/poses';
+import { pose, type PoseInput } from '../src/render/poses';
 import { STILL } from './figureSkinPoses';
+import { playedMoves } from './heldPoses';
 
 beforeAll(async () => {
   vi.stubGlobal('fetch', async () => new Response(Uint8Array.from(readFileSync('public/people/investigator.s7m')).buffer));
@@ -28,8 +29,8 @@ const moves = armedMoves('cane');
 const FINGERS = ['index', 'middle', 'ring', 'little'];
 const IDENTITY = new THREE.Quaternion();
 const bone = (f: Figure, name: string) => f.skin!.bones[f.skin!.names.indexOf(name)];
-function action(f: Figure, move: string, frame: number, weapon: WeaponId = 'cane', def = armedMoves(weapon)[move]) {
-  pose(f, { ...STILL, weapon, move, def, frame, fight: 1, draw: 1 });
+function action(f: Figure, move: string, frame: number, weapon: WeaponId = 'cane', def = armedMoves(weapon)[move], more: Partial<PoseInput> = {}) {
+  pose(f, { ...STILL, weapon, move, def, frame, fight: 1, draw: 1, ...more });
   f.skin!.grip!();
 }
 /** How far a joint of a finger is from the middle of what is in his right hand, wherever along it. */
@@ -154,19 +155,19 @@ describe('the investigator’s gloves (render/playerHands.ts)', () => {
     const names = f.skin!.names.filter((n) => /^(palm|thumb|index|middle|ring|little|shoulder|upper|forearm)/.test(n));
     const bones = names.map((n) => bone(f, n));
     for (const weapon of WEAPON_IDS) {
-      for (const [move, def] of Object.entries(armedMoves(weapon))) {
+      for (const { name, move, frames, at: more } of playedMoves(weapon)) {
         const last = bones.map(() => new THREE.Quaternion());
         const palm = new THREE.Vector3();
-        for (let frame = 0; frame < def.frames; frame++) {
-          action(f, move, frame, weapon);
+        for (let frame = 0; frame < frames; frame++) {
+          action(f, move, frame, weapon, undefined, more(frame));
           const at = f.handR.worldToLocal(f.handL.getWorldPosition(new THREE.Vector3()));
           const taking = at.distanceTo(palm) > 0.05; // his left hand has left what both had hold of, or come to it, faster than three metres a second: its fingers go as quickly
           palm.copy(at);
           bones.forEach((b, i) => {
             const most = /^(shoulder|upper)/.test(names[i]) ? 1.35 : taking && /L\d?$/.test(names[i]) ? 1.6 : 0.9; // (an arm swings as its clip has it: tests/playerClips.test.ts)
-            if (frame) expect(b.quaternion.angleTo(last[i]), `${weapon} ${move} @${frame}: ${names[i]}`).toBeLessThan(most);
+            if (frame) expect(b.quaternion.angleTo(last[i]), `${weapon} ${name} @${frame}: ${names[i]}`).toBeLessThan(most);
             last[i].copy(b.quaternion);
-            if (names[i].startsWith('forearm')) expect(b.quaternion.angleTo(IDENTITY), `${weapon} ${move} @${frame}: ${names[i]}`).toBeLessThan(MOST_TURN / 2);
+            if (names[i].startsWith('forearm')) expect(b.quaternion.angleTo(IDENTITY), `${weapon} ${name} @${frame}: ${names[i]}`).toBeLessThan(MOST_TURN / 2);
           });
         }
       }
