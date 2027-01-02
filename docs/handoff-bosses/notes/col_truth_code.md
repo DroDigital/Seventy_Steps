@@ -31,3 +31,5 @@
 - greatones_gown.png: HE IS WHOLLY HIDDEN in her gown, only cane out. fightT (excluding rolls): shoggoth mass 23 of 240 samples with the drawn mass <15cm of his middle and NO capsule there.
 - fightIn: the_unnamable 13.3% (horns, no capsule there, .5 s on end, unnamable_engulf), haunter mass 5.8% (caps?), mother_hydra 12.1% (roots, skirt), zann pages paper.
 - running: press3 s4.json (azathoth_air). then: stop dev server pid(5233), report.
+- probe3.ts (exact faces): azathoth from 2.4 rad: nearest drawn face 3.15 m from his axis at any height (2.75 m thin air); .8: 2.3+; -.8: 2.1+ above .3 m; 3.14: 1.4. martins_beach behind 1.82 (1.4 air).
+- OPEN: pics/azathoth_air.png: in the running game (press3, from 2.4, start 23, 150 steps) he ended 10.8 m from the middle, in node he is stopped at 19.57. Find out why (walked through the rim?).

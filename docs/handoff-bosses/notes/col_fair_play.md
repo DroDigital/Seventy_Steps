@@ -23,3 +23,5 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
   same moment (NTH=2 ONLY=walk|sprint FR=2520 wall.ts): walk 98 frames, sprint 118, roll-mash > 300. CURE tried in tree (press(): a roll counts as pressing, along actor.dir): dunwich roll 149; hastur's hollow 420 > 28-76.
 - soak.ts (51 real places, restless player; within walls / off the floor / falls / fastest step) queued before spots
 - corner.ts (the tightest corner of each real place, the horror on him): dunwich after>before: roll 42>169, walk 114>171. Queued first after wall (q2.sh).
+- FOUND (coop.ts, cp1/cp0.jsonl): co-op: a horror that goes for the host cannot get past a companion who stands in its way: yig in 30 s goes .1 m (before 24 m, reached the host and struck him 13 times), hastur 2.5 m (10.9). stopped() takes back its step at ANY held player's skin. Queued for all (tag coop).
+- the_hound wall T 210: my bot rolled along into the wall: no trap.
