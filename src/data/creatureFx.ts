@@ -121,7 +121,7 @@ export const PICTURE_LIGHT = { vivid: [1.1, 0.24] as readonly [colour: number, l
 /**
  * By model: how much more light its high lights take, where `PICTURE_LIGHT` leaves them duller than they were (2027-01-02). These are the palest bodies:
  * their pictures are near white already, so nothing is left to lift in them, and by lantern the shoulder kept their brightest places one step of the
- * game's palette under the old page's (a face "bleached to a marble-like whiteness" came out a pale grey).
+ * game's palette under the old page's (Charles Le Sorcier, whose face and hands are "of such a deathly, marble-like whiteness", came out a pale grey).
  */
 export const PICTURE_GLEAM: Readonly<Record<string, number>> = {
   charles_le_sorcier: 0.5,
