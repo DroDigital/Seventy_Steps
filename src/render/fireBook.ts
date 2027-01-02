@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { still } from '../core/jobs';
+import { turn } from '../core/jobs';
 import { FIRE_BOOK } from '../data/fireIndex';
 
 export type BookFire = keyof typeof FIRE_BOOK.fires;
@@ -81,7 +81,7 @@ let opened: Promise<void> | null = null;
 export function loadFireBook(): Promise<void> {
   if (!opened) {
     opened = readBook().then(async (raw) => {
-      await still();
+      await turn();
       FIRE_PAGES_UNIFORM.value.dispose();
       FIRE_PAGES_UNIFORM.value = texture(openBook(raw), PAGE.w, PAGE.h, FIRE_BOOK.pages);
     });

@@ -57,10 +57,34 @@ def named(verts):
     return '<u2' if verts < 65536 else '<u4'
 
 
+def faced(nrm, pos, tris):
+    """A level's normals, with one for each point that has none (two sheets back to back, or a triangle with no surface, had added up to nothing): the way the
+    triangles that meet in it face, each by how large it is, or the largest of them where these too are back to back. A light reckoned from nothing draws the
+    whole of a triangle white: one stood in Rhan-Tegoth's eye (2027-01-02)."""
+    nrm = np.array(nrm, float)
+    blind = np.linalg.norm(nrm, axis=1) < 0.5
+    if not blind.any():
+        return nrm
+    tris = np.asarray(tris)
+    of = tris[blind[tris].any(1)]
+    way = np.cross(pos[of[:, 1]] - pos[of[:, 0]], pos[of[:, 2]] - pos[of[:, 0]])
+    large = np.linalg.norm(way, axis=1)
+    for i in np.flatnonzero(blind):
+        mine = np.flatnonzero((of == i).any(1))
+        if not len(mine):
+            nrm[i] = (0.0, 1.0, 0.0)  # (no triangle has it: nothing is drawn of it)
+            continue
+        n = way[mine].sum(0)
+        if np.linalg.norm(n) < 0.2 * large[mine].max() or not np.any(n):
+            n = way[mine[np.argmax(large[mine])]]
+        nrm[i] = n / np.linalg.norm(n) if np.any(n) else (0.0, 1.0, 0.0)
+    return nrm
+
+
 def mesh_block(blob: Blob, lod, box):
     """One level of detail's arrays: positions, normals, uvs, occlusion, bones, weights, parts and triangles; and, of a body with a page of its forms that has a sheet
     besides, where each vertex is on that page (`was`)."""
-    nrm = np.concatenate([np.clip(np.round(lod['nrm'] * 127.0), -127, 127), np.zeros((len(lod['nrm']), 1))], 1).astype(np.int8)
+    nrm = np.concatenate([np.clip(np.round(faced(lod['nrm'], lod['pos'], lod['tris']) * 127.0), -127, 127), np.zeros((len(lod['nrm']), 1))], 1).astype(np.int8)
     return {
         'verts': int(len(lod['pos'])), 'tris': int(len(lod['tris'])),
         'pos': blob.add(quantise_positions(lod['pos'], box)),

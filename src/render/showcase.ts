@@ -312,6 +312,7 @@ function place(x: Exhibit, w: number, h: number, angle: number): void {
   camera.lookAt(0, 0, 0);
 }
 
+const LOOK_MS = 10; // how often it is asked whether a program is there
 const FINE = 2; // it is drawn so many times finer than it is shown...
 const LARGE = 1.4e6; // ...but a picture of more pixels than this: a screen it takes that many of has small ones
 
@@ -319,12 +320,17 @@ const LARGE = 1.4e6; // ...but a picture of more pixels than this: a screen it t
 export const canShow = (): boolean => showRenderer() !== null;
 
 /**
- * Asks for the programs a thing is drawn with, and resolves once they are there. A first drawing that finds them unmade waits for them with the page's own
- * thread, behind everything else the graphics card has been asked for: twenty seconds in one piece where the processor draws (2027-01-02).
+ * Asks for the programs a thing is drawn with, and resolves once they are there, or once the graphics card has let go of this page's menus and there is nothing
+ * to wait for. A first drawing that finds them unmade waits for them with the page's own thread, behind everything else the card has been asked for: twenty
+ * seconds in one piece where the processor draws (2027-01-02). Every program of every material, a liquid's far wall too, whose own it is: three's `compileAsync`
+ * asks only after the last of each.
  */
 export async function paintable(x: Exhibit): Promise<void> {
   const r = showRenderer();
-  if (r) await r.compileAsync(x.scene, x.camera);
+  const gl = r?.getContext();
+  if (!r || !gl || gl.isContextLost()) return;
+  const made = [...r.compile(x.scene, x.camera)].flatMap((m) => [...(r.properties.get(m) as { programs?: Map<string, { isReady(): boolean }> }).programs?.values() ?? []]);
+  while (!gl.isContextLost() && !made.every((program) => program.isReady())) await new Promise((done) => setTimeout(done, LOOK_MS));
 }
 
 /** Draws a thing into a canvas, `w` by `h` of its pixels; false where it cannot be. */

@@ -3,7 +3,7 @@
  * beside theirs (render/assets.ts). One that cannot be read leaves its critter drawn as its sprite was, and a scene's as the shapes they were.
  */
 
-import { still } from '../../core/jobs';
+import { turn } from '../../core/jobs';
 import type { CritterId } from '../../data/fauna';
 import { LIFE_MODELS } from '../../data/lifeModels';
 import { parseModel, type CreatureModel } from './modelFormat';
@@ -34,7 +34,7 @@ export async function loadLifeModels(assets: readonly string[] = lifeAssets()): 
       const response = await fetch(`${import.meta.env.BASE_URL}creatures/life/${asset}.s7m`);
       if (!response.ok) throw new Error(`${response.status}`);
       const bytes = await response.arrayBuffer();
-      await still();
+      await turn();
       loaded.set(asset, parseModel(bytes));
     } catch (error) {
       console.warn(`small life ${asset} could not be read: its sprite is drawn`, error);

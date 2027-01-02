@@ -173,6 +173,7 @@ import { createCoopSession } from './ui/coopSession';
 import { coopPage } from './ui/coopPage';
 import { createCoopHud } from './ui/coopHud';
 
+const WARM_FOR = 4; // seconds the start waits for the menus' first pictures
 const SOFTEN_MS = 260; // how long the picture takes to soften behind a menu, and to come sharp again
 const SOFTENED = 0.0065; // the radius of it, as a share of the picture's height
 const INTERACT_GRACE_MS = 350; // after a talk or a menu closes, E is held back this long
@@ -412,7 +413,13 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   graphicsStage('the shaders compiling');
   void pipeline.compile(scene, camera); // compiling while the chunks are built (in parallel, where the browser can)
   await made(0.55);
-  for (const show of warmArt(game.player.weapon)) (await show(), await nextFrame()); // the first pictures of the menus, or the first Esc would wait for them (2026-12-24)
+  const warmed = (async () => { // the first pictures of the menus, or the first Esc would wait for them (2026-12-24)
+    for (const show of warmArt(game.player.weapon)) {
+      await show();
+      await nextFrame();
+    }
+  })().catch((error) => console.warn('The menus\' first pictures could not be made ahead', error));
+  await Promise.race([warmed, new Promise((done) => setTimeout(done, WARM_FOR * 1000))]); // (nobody has asked for them yet: where the processor draws, they come behind the game)
   keepWarm(game);
 
   let lowRes = state.enabled.pixelate;

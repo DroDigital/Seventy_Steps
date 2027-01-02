@@ -8,6 +8,7 @@
  * thing that is still being made (render/errandCarveAhead.ts), until the thing comes up in its place.
  */
 
+import { turn } from '../core/jobs';
 import type { KeepsakeId } from '../data/keepsakes';
 import type { LanternOilId } from '../data/lanternOils';
 import { KEEPSAKES } from '../data/keepsakes';
@@ -316,6 +317,7 @@ export function warmArt(weapon: WeaponId): readonly (() => Promise<void>)[] {
   if (!ctx) return [];
   const once = async (x: Exhibit, lit?: Parameters<typeof paint>[6]): Promise<void> => {
     await paintable(x);
+    await turn(); // (the menu may be opening meanwhile)
     paint(ctx, x, 16, 16, 0, 0, lit);
   };
   return [

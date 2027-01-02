@@ -14,40 +14,58 @@ import numpy as np
 import s7m
 
 
+NEAR = 0.03  # how much of its weight a corner's point may have on other bones than the corner had (a cut's points are written anew, each weight to a 255th)...
+OFF = 0.001  # ...and how far off a morph may take it, of the body's height
+
+
 def _points(meta, blob, k):
-    """What tells one point of a level from another for a shadow: where it lies, its bones and their weights, its part, and where each morph takes it. (n, bytes)."""
+    """A level's points as a shadow knows them: where each lies (n, 3, as it is written), how much of it goes with each bone (n, bones), its part, and where each
+    morph takes it, in shares of the body's height (n, morphs, 3)."""
     l, b = meta['lods'][k], bytes(blob)
     n = l['verts']
-    own = [np.frombuffer(b, np.uint8, n * wide, l[key]).reshape(n, wide) for key, wide in (('pos', 6), ('bi', 4), ('bw', 4), ('part', 1))]
-    for m in meta.get('morphs', []):
-        at, d = m['lods'][k], np.zeros((n, 3), '<i2')
+    pos = np.frombuffer(b, '<i2', n * 3, l['pos']).reshape(n, 3)
+    bi, bw = (np.frombuffer(b, np.uint8, n * 4, l[key]).reshape(n, 4) for key in ('bi', 'bw'))
+    goes = np.zeros((n, len(meta['bones'])), np.float32)
+    np.add.at(goes, (np.arange(n)[:, None], np.where(bw > 0, bi, 0)), bw / np.float32(255.0))
+    morphs = np.zeros((n, len(meta.get('morphs', [])), 3), np.float32)
+    for m, morph in enumerate(meta.get('morphs', [])):
+        at = morph['lods'][k]
         if at['n']:
-            d[np.frombuffer(b, s7m.named(n), at['n'], at['idx']).astype(int)] = np.frombuffer(b, '<i2', at['n'] * 3, at['d']).reshape(-1, 3)
-        own.append(d.view(np.uint8).reshape(n, 6))
-    return own
+            idx = np.frombuffer(b, s7m.named(n), at['n'], at['idx']).astype(int)
+            morphs[idx, m] = np.frombuffer(b, '<i2', at['n'] * 3, at['d']).reshape(-1, 3) * (at['scale'] / 32767.0 / meta['height'])
+    return pos, goes, np.frombuffer(b, np.uint8, n, l['part']), morphs
 
 
-def _names(*rows):
-    """A number for every row of bytes, the same for the same bytes, for each of the arrays given."""
-    at = np.cumsum([0] + [len(r) for r in rows])
-    _, of = np.unique(np.concatenate(rows), axis=0, return_inverse=True)
-    return [of.ravel()[i:j] for i, j in zip(at, at[1:])]
+def _places(was, now):
+    """A number for every place, the same for the same, for the points before and after."""
+    _, of = np.unique(np.concatenate([was, now]), axis=0, return_inverse=True)
+    return of.ravel()[:len(was)], of.ravel()[len(was):]
 
 
 def outline(before, blob, after, made, k):
-    """The triangles (T, 3) a level had `before` it was cut, by the points it has `after`."""
+    """The triangles (T, 3) a level had `before` it was cut, by the points it has `after`: for each corner, of those that lie where it lay, the one that moves as
+    it moved. (Two sheets can lie in one place and part as the body breathes: a shadow that took either would be torn between them.)"""
     l = before['lods'][k]
     tris = np.frombuffer(bytes(blob), s7m.named(l['verts']), l['tris'] * 3, l['idx']).astype(np.int64)
     was, now = _points(before, blob, k), _points(after, made, k)
-    for alike in (len(was), 4, 1):  # (with its morphs; without them, should they be rounded otherwise; by its place alone)
-        old, new = _names(np.concatenate(was[:alike], 1), np.concatenate(now[:alike], 1))
-        first = np.full(max(old.max(), new.max()) + 1, -1)
-        first[new[::-1]] = np.arange(len(new))[::-1]
-        out = first[old[tris]]
-        if (out >= 0).all():
-            break
-    assert (out >= 0).all(), f'level {k}: {int((out < 0).sum())} corners of the uncut body are not on the cut one'
-    out = out.reshape(-1, 3)
+    old, new = _places(was[0], now[0])
+    order = np.argsort(new, kind='stable')
+    start, end = (np.searchsorted(new[order], old, side) for side in ('left', 'right'))
+    used = np.unique(tris)
+    assert (end > start)[used].all(), f'level {k}: {int((end <= start)[used].sum())} points of the uncut body are not on the cut one'
+    many = (end - start)[used]
+    of = np.repeat(used, many)  # each of them beside each that lies in its place
+    at = order[np.repeat(start[used] - np.cumsum(many) + many, many) + np.arange(many.sum())]
+    weigh = np.abs(was[1][of] - now[1][at]).sum(1) / 2
+    drift = np.linalg.norm(was[3][of] - now[3][at], axis=2).max(1, initial=0.0)
+    wrong = np.round(weigh / NEAR + drift / OFF, 1) + 0.5 * (was[2][of] != now[2][at])
+    best = np.lexsort((at, wrong, of))  # (the first of each: the least wrong, and of those alike the first there is, so that as many as can be are one)
+    first = best[np.r_[True, np.diff(of[best]) > 0]]
+    worst = first[np.argmax(weigh[first] / NEAR + drift[first] / OFF)]
+    assert weigh[worst] <= NEAR and drift[worst] <= OFF, f'level {k}: a point of the uncut body has none on the cut one that moves as it did ({weigh[worst]:.3f} of its weight, {drift[worst]:.4f} of the height)'
+    to = np.full(l['verts'], -1)
+    to[of[first]] = at[first]
+    out = to[tris].reshape(-1, 3)
     return out[(out[:, 0] != out[:, 1]) & (out[:, 1] != out[:, 2]) & (out[:, 2] != out[:, 0])]
 
 

@@ -32,6 +32,13 @@ const limit = Number(flag('--timeout') ?? 240);
 const kept = mkdtempSync(join(tmpdir(), 'smoke-')); // where the last picture of a start that failed is left
 const picture = join(kept, 'last.jpg');
 const child = spawn(arch ? 'arch' : exe, arch ? [`-${arch}`, exe, ...shell] : shell, { env: { ...process.env, SMOKE_REQUIRE: need, SMOKE_UNTIL: String(Date.now() + Math.max(30, limit - 30) * 1000), SMOKE_HOLD: flag('--hold') ?? '', SMOKE_PICTURE: picture, ...(verbose ? { ELECTRON_ENABLE_LOGGING: '1' } : {}) }, stdio: ['ignore', 'pipe', 'pipe'] });
+const ENDING = 75; // seconds a start that says it failed has to end in: on macOS it then tells what its page was doing, which took `sample` up to a minute (desktop/main.js)
+const endIn = (seconds, why) => setTimeout(() => {
+  console.error(`SMOKE FAIL: ${why}`);
+  if (verbose && process.platform === 'darwin') spawnSync('sample', [String(child.pid), '2'], { stdio: 'inherit' }); // where it was stuck
+  child.kill('SIGKILL');
+}, seconds * 1000);
+let timer = endIn(limit, `no answer in ${limit} s`);
 let ok = false;
 let said = ''; // the channel the build reports
 let edition = ''; // and its edition
@@ -40,17 +47,16 @@ for (const [stream, out] of [[child.stdout, process.stdout], [child.stderr, proc
   stream.on('data', (d) => {
     const text = String(d);
     if (text.includes('SMOKE OK')) ok = true;
+    if (text.includes('SMOKE FAIL')) {
+      clearTimeout(timer);
+      timer = endIn(ENDING, `it gave its answer, and had not ended ${ENDING} s later`);
+    }
     said = text.match(/"channel":"(\w+)"/)?.[1] ?? said;
     edition = text.match(/"edition":"(\w+)"/)?.[1] ?? edition;
     bundleEdition = text.match(/"bundleEdition":"(\w+)"/)?.[1] ?? bundleEdition;
     out.write(text);
   });
 }
-const timer = setTimeout(() => {
-  console.error(`SMOKE FAIL: no answer in ${limit} s`);
-  if (verbose && process.platform === 'darwin') spawnSync('sample', [String(child.pid), '2'], { stdio: 'inherit' }); // where it was stuck
-  child.kill('SIGKILL');
-}, limit * 1000);
 child.on('exit', (code, signal) => {
   clearTimeout(timer);
   if (ok && code !== 0) console.error(`SMOKE FAIL: it reached its title, and then ended with ${code === null ? signal : `code ${code} (0x${(code >>> 0).toString(16)})`}`); // (a native fault as it closes says nothing itself: 2026-12-25)

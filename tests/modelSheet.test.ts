@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createModelBatch } from '../src/render/models/modelBatch';
 import { parseModel, type CreatureModel, type ModelLod, type ModelSheet } from '../src/render/models/modelFormat';
+import { morphOffsets } from '../src/render/models/modelMorphs';
 import { glowMap, SHEETS, SheetStore, sheetSkin, sheetsOf, skinsWorn } from '../src/render/models/modelSheet';
 import { castSilhouettes } from '../src/render/silhouetteCasters';
 
@@ -231,6 +232,29 @@ describe('the store of the sheets', () => {
     expect(SHEETS.making).toBe(0);
   });
 
+  it('has both pictures of a body that turns before those of the list, the one it is seen in first', async () => {
+    const store = new SheetStore(card(), SHEETS.menus);
+    const shown = body('shown', [SIDE, SIDE], true);
+    const whole: string[] = [];
+    const look = (): void => {
+      store.outline = true; // (only looked at)
+      for (const [name, model, skin] of [['face0', body('face0'), 'base'], ['face1', body('face1'), 'base'], ['seen', shown, 'base'], ['turned', shown, 'white']] as const)
+        if (store.take(model, skin) && !whole.includes(name)) whole.push(name);
+      store.outline = false;
+    };
+    for (let frame = 0; frame < 200 && whole.length < 4; frame++) {
+      if (frame === 0) for (const face of ['face0', 'face1']) store.take(body(face), 'base');
+      store.first = true;
+      for (const skin of skinsWorn(shown, 'base')) store.take(shown, skin);
+      store.first = false;
+      await pass(0.016);
+      look();
+    }
+    expect(whole.slice(0, 2), 'before either of the list’s, which were asked for first').toEqual(['seen', 'turned']);
+    await pass(1);
+    expect(SHEETS.making).toBe(0);
+  });
+
   it('begins anew when the graphics card has been lost, also in the midst of handing one over', async () => {
     const store = new SheetStore(card(), SHEETS.game);
     store.take(body('whole'), 'base');
@@ -317,6 +341,64 @@ describe('the shadow of a body cut along its pictures’ islands', () => {
         expect(Math.abs(closed - room) / area / model.height, `${at}: the room in it`).toBeLessThan(0.0005);
       }
     }
+  });
+
+  /**
+   * How many corners of a level's shadow go elsewhere than the skin they were cut from, where several points lie in one place and part as the body moves (two
+   * sheets that touch, the root of a fork): each corner's point has to move as a corner of one of the skin's triangles there that lies in the same surface does.
+   */
+  const astray = (model: CreatureModel, level: number): number => {
+    const { pos, bones, weights, index, verts, cast } = model.lods[level];
+    const morphs = morphOffsets(model, level);
+    const [alike, off] = [0.05, 0.002 * model.height]; // of its weight, and metres
+    const apart = (a: number, b: number): boolean => {
+      if (morphs.some((m) => Math.hypot(m[a * 3] - m[b * 3], m[a * 3 + 1] - m[b * 3 + 1], m[a * 3 + 2] - m[b * 3 + 2]) > off)) return true;
+      const goes = new Map<number, number>();
+      for (const [v, sign] of [[a, 1], [b, -1]]) for (let i = v * 4; i < v * 4 + 4; i++) goes.set(bones[i], (goes.get(bones[i]) ?? 0) + sign * weights[i]);
+      return [...goes.values()].reduce((sum, w) => sum + Math.abs(w), 0) / 2 > alike * 255;
+    };
+    const bits = new Int32Array(pos.buffer, pos.byteOffset, pos.length);
+    const numberAt = (v: number): number => Math.imul(bits[v * 3], 73856093) ^ Math.imul(bits[v * 3 + 1], 19349663) ^ Math.imul(bits[v * 3 + 2], 83492791);
+    const near = new Map<number, number[]>([...new Set(cast!)].map((v) => [numberAt(v), []]));
+    for (let v = 0; v < verts; v++) near.get(numberAt(v))?.push(v);
+    const forks = new Map<number, number[]>(); // the points of each place where not all move as one
+    for (const at of near.values()) {
+      const here = at.filter((v) => [0, 1, 2].every((c) => pos[v * 3 + c] === pos[at[0] * 3 + c]));
+      if (here.some((v) => apart(here[0], v))) for (const v of here) forks.set(v, here);
+    }
+    const has = new Map<number, number[]>([...forks.keys()].map((v) => [v, []])); // the skin's triangles that meet there
+    index.forEach((v, i) => has.get(v)?.push(i - (i % 3)));
+    const at = (v: number): THREE.Vector3 => new THREE.Vector3().fromArray(pos, v * 3);
+    const triangle = (list: ArrayLike<number>, i: number): THREE.Triangle => new THREE.Triangle(at(list[i]), at(list[i + 1]), at(list[i + 2]));
+    const [n, m, mid, on] = [0, 1, 2, 3].map(() => new THREE.Vector3());
+    let bad = 0;
+    cast!.forEach((v, i) => {
+      const here = forks.get(v);
+      if (!here) return;
+      const whole = triangle(cast!, i - (i % 3));
+      whole.getNormal(n);
+      const lies = (t: number): boolean => {
+        const part = triangle(index, t);
+        part.getMidpoint(mid);
+        return whole.closestPointToPoint(mid, on).distanceTo(mid) < 1e-4 * model.height && part.getNormal(m).dot(n) > 0.9;
+      };
+      const cut = here.filter((w) => has.get(w)!.some(lies));
+      if (cut.length && cut.every((w) => apart(v, w))) bad++;
+    });
+    return bad;
+  };
+
+  it('moves as the skin does, where two sheets lie in one place and part', () => {
+    const torn: string[] = [];
+    for (const file of files.filter((f) => f.startsWith(FOLDERS[0]))) {
+      const model = read(file);
+      if (!model.sheet) continue;
+      for (const i of model.lods.keys()) {
+        const bad = astray(model, i);
+        if (bad) torn.push(`${file}, level ${i}: ${bad} corners`);
+      }
+    }
+    expect(torn).toEqual([]);
   });
 
   it('has the skin’s own points, is drawn as often as the skin is, and goes with it', () => {

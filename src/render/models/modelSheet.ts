@@ -64,7 +64,8 @@ interface Kept {
   again: number; // and when they are asked for again, if they could not be read
 }
 
-const keyOf = (model: CreatureModel, skin: string): string => `${model.sheet!.from}:${model.id}:${skin}`;
+const bodyOf = (model: CreatureModel): string => `${model.sheet!.from}:${model.id}:`;
+const keyOf = (model: CreatureModel, skin: string): string => bodyOf(model) + skin;
 
 /** The pictures of a sheet, all of them or none: one alone is of no use. */
 async function picturesOf(from: string, pieces: ModelSheet['pieces']): Promise<ImageBitmap[]> {
@@ -127,7 +128,7 @@ export class SheetStore {
   outline = false;
   /** While the one body a page is about is drawn: its sheet need not wait for those of a list, and is handed over before them. */
   first = false;
-  private show = ''; // (whose it is)
+  private show = ''; // (whose it is: how the names of its sheets begin, for a body may wear two, one turning to the other)
   private readonly kept = new Map<string, Kept>();
   private readonly settling: (() => void)[] = [];
   private readonly nexts: (() => void)[] = [];
@@ -179,7 +180,7 @@ export class SheetStore {
     const now = performance.now();
     let k = this.kept.get(key);
     const again = k?.stands === 'none' && now >= k.again;
-    if (this.first) this.show = key;
+    if (this.first) this.show = bodyOf(model);
     if ((!k || again) && this.begun < this.room.atOnce + Number(this.first)) this.kept.set(key, (k = this.begin(model, skin, k?.tries)));
     if (k) k.worn = now;
     return k;
@@ -272,7 +273,7 @@ export class SheetStore {
     const { renderer } = this;
     const [was, face, level] = [renderer.getRenderTarget(), renderer.getActiveCubeFace(), renderer.getActiveMipmapLevel()];
     let left = this.veiled ? Infinity : SHEETS.share;
-    for (const k of [...this.kept].sort((a, b) => Number(b[0] === this.show) - Number(a[0] === this.show)).map(([, k]) => k)) {
+    for (const k of [...this.kept].sort((a, b) => Number(b[0].startsWith(this.show)) - Number(a[0].startsWith(this.show))).map(([, k]) => k)) {
       if (k.stands !== 'handed') continue;
       if (!k.target) this.clear();
       const target = (k.target ??= this.made(k));

@@ -169,6 +169,7 @@ export function createStage(rest: Hearing['rest'], behind: () => boolean): Stage
           pipeline.render(scene, camera, foot);
           await settled(pipeline.renderer, on);
           say((k + 1) / LOOKS);
+          await turn(); // (`settled` asks nobody whether the menu is opening)
         }
         programs?.end();
       },

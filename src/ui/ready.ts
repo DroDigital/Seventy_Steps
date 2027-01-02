@@ -126,7 +126,7 @@ export function prepare(shell: Shell): Promise<void> {
       return stage.work.looks(waking(), say);
     } },
     { name: 'pictures', weight: 3, after: ['people', 'models', 'lantern', 'renderer'], run: async () => {
-      if (!stage.pipeline || unaided(stage.pipeline.renderer.getContext())) return; // (as of every other program: render/stage.ts. This one piece made its own all the same, and held the page for twenty seconds: 2027-01-02)
+      if (!stage.pipeline || unaided(stage.pipeline.renderer.getContext())) return; // (none before the menu, as of every other program: render/stage.ts. This one piece made its own all the same, and held the page for twenty seconds: 2027-01-02)
       const held = kept?.weapon;
       for (const show of warmArt(held !== undefined && isWeapon(held) ? held : 'cane')) {
         await show();
