@@ -90,15 +90,16 @@ BRASS, GLEAM = np.array([0.042, 0.161]), (0.36, 0.80)  # (its tint, and how ligh
 # His scarf's red, as deep as it has always been in the game.
 SCARF = np.array([0.250, 0.165])
 
-# The grey of his coat, the felt of his hat, a quiet brown, its darker band, the khaki of his trousers, the pale laces of his boots, his dark brown hair, and the road's mud, as all of them
-# have always been in the game: as above, the mud as a colour. And how much of the pale and of the dark blots
-# a hand's breadth of his coat has is taken back toward what is about them.
+# The grey of his coat, the felt of his hat, a quiet brown, its darker band, the khaki of his trousers, the pale laces of his boots, his dark brown hair, his skin, and the
+# road's mud, as all of them have always been in the game: as above, the mud as a colour. And how much of the pale and of the dark blots a hand's breadth of his coat has is
+# taken back toward what is about them.
 WOOL = np.array([-0.003, 0.020])
 FELT = np.array([0.024, 0.056])
 BAND = np.array([0.052, 0.046])
 KHAKI = np.array([0.022, 0.074])
 LACE = np.array([0.016, 0.082])
 BROWN = np.array([0.034, 0.056])
+SKIN = np.array([0.094, 0.102])
 MUD = np.array([0.205, 0.158, 0.108]) * 255
 LEGS = 0.059, -0.015, 0.058  # (how far to either side and how far forward the middle of a trouser leg is below the coat, and how far its cloth is from that)
 BLOTS = 0.60, 0.45
@@ -218,7 +219,11 @@ def head(p):
     harder = 0.75 * np.clip(light - about, -0.5, 0.30)
     ok[:, 0] = np.where(ok[:, 0] * np.exp(harder) > 0.80, np.maximum(ok[:, 0], 0.80 + 0.35 * (ok[:, 0] * np.exp(harder) - 0.80)), ok[:, 0] * np.exp(harder)) * skin + ok[:, 0] * (1 - skin)
     ok[:, 0] *= 1 + 0.07 * skin * ramp(0.75, 0.55, ok[:, 0])
-    ok[:, 1:] *= 1 + np.array([0.12, 0.17]) * skin[:, None]  # (weathered: he had come as rosy as a child)
+    # and of one colour on both sides of him: the left had come as grey as ash, the right as an orange
+    brim = ramp(0.896, 0.901, y) * ramp(0.054, 0.060, np.hypot(x, z - 0.006))
+    flesh = ramp(0.008, 0.022, red) * ramp(0.17, 0.14, red) * ramp(0.20, 0.28, L) * ramp(-0.020, 0.0, z) * ramp(0.925, 0.915, y) * (1 - brim)
+    want = np.minimum(ok[:, 0], 0.62 + 0.4 * (ok[:, 0] - 0.62))[:, None] * SKIN
+    ok[:, 1:] += (want - ok[:, 1:]) * (0.60 * flesh)[:, None]
     p.rgb[of] = shown(ok)
 
 
