@@ -69,9 +69,16 @@ export const ES_DEATHS: StoryTable = {
     "The dark below a ledge is deeper than it looks. Walk the stone, and keep your feet on it.": "La oscuridad bajo una cornisa es más profunda de lo que parece. Camina sobre la piedra, y mantén los pies en ella.",
     "A bridge with a gap in it is not a bridge. Look for what opens it before you cross.": "Un puente con un hueco no es un puente. Busca lo que lo abre antes de cruzar.",
     "A well has no bottom a living man has found. Go round it.": "Un pozo no tiene fondo que un vivo haya encontrado. Rodéalo.",
-    "Stone takes eight seconds. Break its sight behind a monolith, and it wears off.": "La piedra tarda ocho segundos. Rompe su línea de visión tras un monolito, y se pasa.",
+    "Stone takes eight seconds. Break its sight behind a monolith and it wears off; a dose of Reagent drives it out at once.": "La piedra tarda ocho segundos. Rompe su línea de visión tras un monolito y se pasa; una dosis de Reactivo la expulsa al instante.",
     "Off the stones the void takes a little of you at every breath. A little insight shows where they stand.": "Fuera de las piedras, el vacío te quita un poco con cada aliento. Un poco de discernimiento muestra dónde están.",
     "It is blind, and struck where it heard you. A shot or a run carries to it; a walk does not.": "Es ciego, y golpeó donde te oyó. Un disparo o una carrera le llegan; un paso tranquilo, no.",
+  },
+  ailings: {
+    "Blood runs faster from a man who runs. Stand still, and let the Reagent close the wound.": "La sangre corre más deprisa en quien corre. Quédate quieto, y deja que el Reactivo cierre la herida.",
+    "Venom goes on with its work when the tooth is gone. A dose of the Reagent burns it out.": "El veneno sigue su trabajo cuando el diente ya se ha ido. Una dosis del Reactivo lo quema.",
+    "Fire is put out on the ground. Roll, and roll again, or go into the water.": "El fuego se apaga en el suelo. Rueda, y vuelve a rodar, o métete en el agua.",
+    "The cold takes the breath first, and then the feet. Any flame undoes it: stand by one.": "El frío se lleva primero el aliento, y luego los pies. Cualquier llama lo deshace: quédate junto a una.",
+    "A mind that has begun to swim goes on sinking. Keep a draught of Laudanum for it.": "Una mente que ha empezado a flotar sigue hundiéndose. Guarda un trago de Láudano para ella.",
   },
   seas: {
     "The sea at the land's edge is not empty. Something waits under the dark water, and it is not shy of the shore.": "El mar al borde de la tierra no está vacío. Algo espera bajo el agua oscura, y no teme a la orilla.",

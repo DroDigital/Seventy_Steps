@@ -12,6 +12,7 @@ import { SAMPLE_LEVELS } from '../src/data/sampleLevels';
 import { LEAF_SOUND } from '../src/data/windTuning';
 import { creaks, leafLevels, rainOf, standAt, type Stand } from '../src/render/audio/leafBed';
 import { chunkContent } from '../src/world/chunks';
+import { isStand } from '../src/data/stands';
 import { WORLD } from '../src/data/tuning';
 
 /** The thickest stand along a region's middle row of chunks (where its woods stand, if it has any). */
@@ -37,6 +38,20 @@ describe('the trees heard (round 126)', () => {
     expect(all(most('dunwich'))).toBeGreaterThan(0.6);
     expect(all(most('mountains'))).toBeLessThan(0.15);
     expect(all(standAt(WORLD.chunk * 1000, WORLD.chunk * 1000))).toBe(0); // (out past the world)
+  });
+
+  it('hears no leaf on what was sculpted: the calamites of Pnakotus are stone', () => {
+    const [tx, tz, w, d] = [...getRegion('pnakotus')!.area, 1, 1];
+    let stone = 0;
+    for (let i = 0; i < w * 8; i++) for (let j = 0; j < d * 8; j++) for (const p of chunkContent(tx * 8 + i, tz * 8 + j).props) {
+      if ((p.kind !== 'tree' && p.kind !== 'pine') || !isStand(p.form)) continue;
+      const grown = [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => chunkContent(tx * 8 + i + a, tz * 8 + j + b).props)).filter((q) => (q.kind === 'tree' || q.kind === 'pine' || q.kind === 'bush') && !isStand(q.form) && Math.hypot(q.x - p.x, q.z - p.z) < LEAF_SOUND.reach + 2);
+      if (grown.length) continue;
+      stone++;
+      expect(all(standAt(p.x + 2, p.z)), `by the ${p.form} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).toBe(0);
+      expect(standAt(p.x + 6, p.z).trunks).toEqual([]);
+    }
+    expect(stone).toBeGreaterThan(0);
   });
 
   it('tells a broadleaf wood from a conifer wood, and knows which side the trees stand on', () => {
