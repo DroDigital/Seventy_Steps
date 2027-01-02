@@ -114,7 +114,7 @@ function feelWay(x: Stir, m: Mark): Place[] {
 function pointWay(x: Stir): Place[] {
   const at = STIR_DEFS.point.does;
   const a = own(x.seed, 1);
-  return [...begins(80, 0.7), [24, 84 + 6 * a, 0.72, 1.1, 0.9], [at - 10, 82, 0.5, 1.85, 1], [at, 80, 0.44, 2.14, 1], [at + 40, 78, 0.42, 2.26, 1], [at + 82, 80, 0.43, 2.22, 1], [at + 104, 84, 0.66, 1.45, 0.7], [at + 126, 74, 0.65, 0.66, 0.35], [STIR_DEFS.point.frames, ...HANG, 0]];
+  return [...begins(80, 0.7), [24, 84 + 6 * a, 0.72, 1.1, 0.9], [at - 12, 86, 0.78, 1.8, 1], [at, 86, 0.74, 2.32, 1], [at + 16, 85, 0.72, 2.56, 1], [at + 50, 84, 0.7, 2.64, 1], [at + 84, 85, 0.71, 2.6, 1], [at + 108, 86, 0.8, 1.6, 0.7], [at + 128, 74, 0.65, 0.66, 0.35], [STIR_DEFS.point.frames, ...HANG, 0]];
 }
 
 /** Down to the face, and over the eyes from the brow, first the one and then the other. */
@@ -160,7 +160,7 @@ export function placeOn(way: readonly Place[], at: number, into: [number, number
 }
 
 /** Metres its end leans to the place among the stars. */
-const LEANS = 0.55;
+const LEANS = 0.3;
 
 /** Metres of the loop in which each goes to what is near. */
 const BOWS: Partial<Record<Stir['kind'], number>> = { snuff: 0.42, topple: 0.34, knock: 0.36, fetch: 0.3, feel: 0.36, close: 0.34, fidget: 0.3 };
@@ -224,7 +224,7 @@ export function createLimbStirs(g: Game): LimbStirs {
     const quick = q.by.length();
     q.by.y += x.kind === 'snuff' || x.kind === 'close' ? 0.25 : 0.1 + 0.2 * Math.max(0, 0.1 - quick); // (down onto a flame, and onto a face)
     if (x.way) q.by.x += 0.1 * x.way.x, q.by.z += 0.1 * x.way.z;
-    if (x.kind === 'point') q.by.set(-Math.sin(CLAIM.bearing) * 0.5, -0.85, -Math.cos(CLAIM.bearing) * 0.5);
+    if (x.kind === 'point') q.by.set(-Math.sin(CLAIM.bearing) * 0.3, -1, -Math.cos(CLAIM.bearing) * 0.3);
     if (x.kind === 'warn') q.by.y = 0;
     q.by.normalize();
     const hard = x.kind === 'strike' || (x.kind === 'topple' && x.at > 20 && x.at < 40) || x.kind === 'fetch' || x.kind === 'knock';

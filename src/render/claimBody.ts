@@ -104,9 +104,9 @@ interface Made extends ClaimBody {
 /**
  * A step's numbers: how far it turns by its line's own bend (1), and by a curl of one (2); by the slow wave, as what multiplies the cosine and the sine of the wave's time
  * (3, 4); by what it strays (5); the cosine and sine of how far it winds about itself (6, 7); how long it is (8). Of the node it leads to: how thick it is, as a share of
- * its line's radius (9), how long its piece is, for the cubic between two nodes (10), and how far it lies from the point (11).
+ * its line's radius (9), how long its piece is, for the cubic between two nodes (10), and how far it lies from the point (11). And of a limb, the share of the drag (12).
  */
-const STEP = 11;
+const STEP = 12;
 
 /** A line's numbers: the cosine and sine of its roll; then, each as sine and cosine of where it begins, how its root sways and how its curl breathes. */
 const OWN = 6;
@@ -182,6 +182,7 @@ export function claimBody(seed = 7): ClaimBody {
         steps[s + 5] = Math.cos(l.twist * du);
         steps[s + 6] = Math.sin(l.twist * du);
         steps[s + 7] = l.length * du;
+        steps[s + 11] = limb ? du : 0;
       }
       steps[s + 8] = (0.16 + 0.84 * (1 - u[i]!) ** 0.75) * (limb ? 0.3 + 0.7 * smooth(u[i]! / 0.3) : 1); // (out of a point that has no breadth)
       steps[s + 9] = l.length * (i + 1 < l.count ? u[i + 1]! - u[i]! : u[i]! - u[i - 1]!); // as long as the piece it begins
@@ -206,6 +207,7 @@ export interface ClaimPose {
   close: number; // 0: its limbs lie spread over the sky; 1: they have bent toward him, and lie round him
   swell: number; // how thick its lines are, × their own
   taut: number; // 0: they lie and curl as they like; 1: drawn straight, every curl out of them, as hair stands on end
+  drag: number; // radians its limbs are bent to the right of the way they go (to the left, below 0), because what carries them turns and they come after
 }
 
 const fract = (x: number): number => x - Math.floor(x);
@@ -314,7 +316,7 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
     for (let i = 0; i < l.count; i++) {
       if (i) {
         const s = (l.first + i) * STEP;
-        const half = (steps[s]! * bow + steps[s + 1]! * curl + (steps[s + 2]! * waveCos - steps[s + 3]! * waveSin + steps[s + 4]!) * loose) / 2;
+        const half = (steps[s]! * bow + steps[s + 1]! * curl + steps[s + 11]! * now.drag + (steps[s + 2]! * waveCos - steps[s + 3]! * waveSin + steps[s + 4]!) * loose) / 2;
         // the sine over its angle, and the cosine, of half the turn (the series are good to a millionth up to three radians)
         const q = half * half;
         const small = q < 9;

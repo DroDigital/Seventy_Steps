@@ -130,6 +130,7 @@ export function alice(f: Figure): PersonAct {
   let was = -1; // the standing she was in
   let faced = 0;
   let begun = false;
+  let alone = 1; // 0 while she has somebody to attend to; whoever only stands by is not looked at for a quarter of a minute without a blink
 
   /** A place on her lap, `out` ahead of her hips, on the coat as it lies over her thighs. */
   function onLap(x: number, out: number): THREE.Vector3 {
@@ -235,11 +236,12 @@ export function alice(f: Figure): PersonAct {
     // as empty as it was; her own two hands. And her back, which has been straight since the lights went down, sinks by a finger's breadth in a third of a minute, and is drawn up.
     const turn = Math.floor(life.time / WAITS.every);
     const into = life.time - turn * WAITS.every - 1.9 * hash2(SEED, turn, 70);
-    const waits = at * (1 - heeds) * hold(into, 0.3, 2.7 + 1.4 * hash2(SEED, turn, 71), 0.75, 0.95);
-    const where = Math.floor(5 * hash2(SEED, turn, 72)); // (one time in five, and every time between: the rostrum)
+    alone += ((m.spoken || m.foe || gives >= 0 || takes >= 0 || (met && seen < 3.5) ? 0 : 1) - alone) * (1 - Math.exp(-dt * 4));
+    const waits = alone * hold(into, 0.3, 3.1 + 1.5 * hash2(SEED, turn, 71), 0.75, 0.95);
+    const where = [2, 1, 4, 3, 1, 4, 2, 3, 4, 1, 3][turn % 11]!; // (and every time between: the rostrum)
     const [door, chairAgain, lapAgain, along] = [1, 2, 3, 4].map((i) => (where === i ? waits : 0)) as [number, number, number, number];
     const tired = life.time % WAITS.back;
-    const sunk = (1 - heeds) * ramp(tired, 1.5, WAITS.back - 3) * (1 - ramp(tired, WAITS.back - 2.2, WAITS.back - 0.8));
+    const sunk = alone * (1 - 0.7 * heeds) * (1 - 0.9 * ease(clamp(ringing))) * (1 - atClasp) * ramp(tired, 1.5, WAITS.back - 3) * (1 - ramp(tired, WAITS.back - 2.2, WAITS.back - 0.8));
 
     // The hips on the chair; the back straight over them. It is the whole of her that reaches: over to the chair at her left, down to the clasp.
     const toChair = Math.max(holds * (1 - ease(place)), 0.75 * squares);
@@ -247,9 +249,9 @@ export function alice(f: Figure): PersonAct {
     const tall = tallWay.step(1 + 0.7 * situp + 0.5 * chin - 0.5 * looksIn - 0.25 * stopped + (m.n === GONE ? -0.35 : 0) - 0.95 * sunk - 0.3 * lapAgain, dt);
     f.body.position.set(0.3 * lh[0] + 0.035 * lean + 0.03 * other0, SEAT + 0.085 + 0.018 * situp * Math.sin(Math.PI * clamp((t - r.other) / 1.6)) + 0.0015 * breath, 0.02 + 0.3 * lh[2]);
     f.body.rotation.set(0.02 - 0.03 * tall + 0.4 * ll[0], legs.yaw + 0.05 * lean, -0.13 * lean + 0.05 * other0 + 0.4 * ll[2], 'YXZ');
-    const shoulders = twistWay.step(clamp(wrapAngle(near - legs.yaw), -0.5, 0.5) * heeds * ramp(seen, 0.5, 1.3) * (1 - 0.7 * holds) + 0.42 * round * (n % 2 ? -1 : 1) + 0.2 * beside + 0.3 * lean - 0.34 * door + 0.16 * chairAgain + 0.14 * along, dt);
+    const shoulders = twistWay.step(clamp(wrapAngle(near - legs.yaw), -0.5, 0.5) * heeds * ramp(seen, 0.5, 1.3) * (1 - 0.7 * holds) + 0.42 * round * (n % 2 ? -1 : 1) + 0.2 * beside + 0.3 * lean - 0.34 * door + 0.16 * chairAgain + 0.2 * along * (hash2(SEED, turn, 73) < 0.5 ? -1 : 1), dt);
     f.torso.rotation.set(
-      0.1 - 0.06 * tall + 0.045 * sunk - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.1 * ringing * (1 - 0.8 * stopped) + 0.1 * lean + 0.13 * smooths + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
+      0.1 - 0.06 * tall + 0.045 * sunk - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.1 * ringing * (1 - 0.8 * stopped) + 0.1 * lean + 0.13 * smooths + 0.05 * along + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
       shoulders + 0.4 * lc[1],
       -0.2 * lean - 0.04 * other0 + 0.5 * lc[2] + 0.012 * w(3, 0.3),
       'YXZ',
@@ -273,7 +275,7 @@ export function alice(f: Figure): PersonAct {
     sees(0.9 * door, eyes.clone().add(V(Math.sin(legs.yaw - 1.75), 0.02, Math.cos(1.75)).multiplyScalar(3))); // (by her right: at her left there is the chair)
     sees(0.85 * chairAgain, V(OTHER.x * k, SEAT + 0.12, 0.05));
     sees(0.9 * lapAgain, mouth);
-    sees(0.8 * along, m.at(4, 2.6 * (hash2(SEED, turn, 73) < 0.5 ? -1 : 1), 1.1)); // the empty rows
+    sees(0.8 * along, m.at(2.4, 3.2 * (hash2(SEED, turn, 73) < 0.5 ? -1 : 1), 0.7)); // the empty rows, and she is cold
     sees(round, eyes.clone().add(V(Math.sin(legs.yaw + 1.5 * spun), 0.03, Math.cos(1.5)).multiplyScalar(3)));
     sees(beside, V(OTHER.x * k, SEAT + 0.1, 0.1));
     sees(0.9 * hold(carried, 0.15, 1.5, 0.4, 0.5) * (moving ? 1 : 0) * (1 - heeds), V(OTHER.x * k, SEAT + 0.15, 0.05).lerp(mouth, ease(place)));
@@ -287,7 +289,7 @@ export function alice(f: Figure): PersonAct {
       // His eyes, his mouth, his hands; and then his eyes.
       const hands = Math.max(hold(seen, 2.0, 3.6, 0.35, 0.4), handsAgain);
       const theirs = m.me.clone().add(V(0, -0.13 * hold(seen, 1.2, 2.0, 0.25) - 0.72 * hands, 0));
-      sees(heeds * (1 - away) * (1 - 0.9 * Math.max(gape, atClasp * 0.7)), theirs);
+      sees(heeds * (1 - away) * (1 - 0.95 * waits) * (1 - 0.9 * Math.max(gape, atClasp * 0.7)), theirs);
     }
     if (gives >= 0) sees(hold(gives, GIVES.lays, GIVES.offers, 0.4, 0.5), mouth);
     gaze.look(f, look, dt, { tilt: 0.1 * chin - 0.07 * talk * (1 - chin) + 0.05 * beside, nod: (line === 2 ? 1.2 * company.nods() : 0) - 0.07 * chin - 0.03 * tall + 0.05 * flinch, quick: heeds && seen < 1 ? 1.35 : 1 });
@@ -335,6 +337,9 @@ export function alice(f: Figure): PersonAct {
       goes(L, situp * (1 - place), { at: own(0.13, 0.1, 0.33), fingers: dir(-0.15, -0.3, 0.95), palm: dir(-0.05, -1, -0.2), elbow: dir(1, -0.1, -0.5) });
       goes(R, situp * (1 - place), { at: own(-0.13, 0.1, 0.33), fingers: dir(0.15, -0.3, 0.95), palm: dir(0.05, -1, -0.2), elbow: dir(-1, -0.1, -0.5) });
     }
+    // October, and she has sat here since before the lamps were lit: her right hand goes up and draws the collar together at her throat.
+    const cold = along * (1 - Math.max(atClasp, holds * (1 - place), ease(clamp(ringing * 2)), thumbs, smooths, clamp(situp * 2)));
+    if (cold > 0) goes(R, ease(clamp(cold)), { at: inFigure(f, f.torso, V(-0.015 + 0.012 * Math.sin(into * 2.1), f.armR.position.y + 0.005, 0.165)), fingers: dir(0.75, 0.6, -0.05), palm: dir(0.2, -0.25, -0.95), elbow: dir(-0.7, -0.75, 0.15) });
     theGlove(m, gives, takes, L, R, onBag, dir);
     open(f, 'L', -1.6 + 1.75 * holds + 0.4 * ringing * (1 - stopped));
     open(f, 'R', -1.6 + 1.1 * ringing * (1 - stopped) + 1.1 * atClasp);
