@@ -7,6 +7,7 @@
  *
  * In the nights after (4.6) a song begins with the same sign, and with no more than that: the crickets draw in, and stop, and one looks up. The wind and his lamp are only less, for it is not for the whole
  * of him this time. When it has been sung it comes back as it did then; but where somebody has made a noise against it (8.5) the night is there again as when a window is thrown open.
+ * At the Court nothing has to stop for the last couplet: everything there has stopped. What there is of wind lets up a little, and it is a good while before there is any music again (`pipes`, `piped`).
  * Pure data and arithmetic; render/claimQuiet.ts has it heard and seen.
  */
 
@@ -106,11 +107,33 @@ const CUT: Parts = {
   calls: [[2, 0], [2.1, 1]],
 };
 
-const COURSES = { comes: COMES, lets: LETS, hush: FALLS, scene: ENDS, song: SINGS, sung: SUNG, cut: CUT } as const;
+/** As it is at the Court while the one flute has the last couplet, by its own seconds... */
+const PIPES: Parts = {
+  insects: [[0, 1]],
+  near: [[0, 0]],
+  calls: [[0, 1], [0.05, 0]],
+  score: [[0, 1], [0.5, 0]],
+  wind: [[0.3, 1], [2.5, 0.35]],
+  far: [[0.3, 1], [2.5, 0.35]],
+  lamp: [[0.3, 1], [2, 0.6]],
+};
+
+/** ...and after it. */
+const PIPED: Parts = {
+  insects: [[0, 1]],
+  near: [[0, 0]],
+  calls: [[6, 0], [6.1, 1]],
+  wind: [[0, 0.35], [8, 1]],
+  far: [[0, 0.35], [8, 1]],
+  lamp: [[0, 0.6], [2, 1]],
+  score: [[12, 0], [26, 1]],
+};
+
+const COURSES = { comes: COMES, lets: LETS, hush: FALLS, scene: ENDS, song: SINGS, sung: SUNG, cut: CUT, pipes: PIPES, piped: PIPED } as const;
 export type Hushed = keyof typeof COURSES;
 
 /** The ways in which it comes back, and the second of each at which all of it is as it was: of the scene's own seconds, or since a song was over, or since it went back. */
-export const QUIET_OVER = { scene: CLAIM.seconds + 38, sung: 28, cut: 18, lets: 3 } as const;
+export const QUIET_OVER = { scene: CLAIM.seconds + 38, sung: 28, cut: 18, lets: 3, piped: 26 } as const;
 /** Seconds in which the crickets that had drawn in are as far off as ever, when it goes back. */
 export const NEAR_LETS = 1.5;
 /** Broken off, it ends as it does when it has been seen: from this second on. */

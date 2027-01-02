@@ -2,7 +2,7 @@
  * What stays of the thing in the night sky (docs/OUTSIDENESS.md 4.4): once it has been seen, it stands in the southeast through the last part of every night, a few hairs of light about
  * its star, larger with each stage of the Tall Man's path, and at the last it is not there any more. At each step on that path, and when a seal breaks, it comes near and sings (`comes`); it
  * closes at once if somebody makes a noise against it (`goes`); and to whoever looks up at it, it answers (`answers`).
- * And all the stars keep time from then on, hardly to be seen, in the measure of its song.
+ * And all the stars keep time from then on, hardly to be seen, in the measure of its song, in whatever land: the thing itself is only in the sky it belongs to (claimLands.ts).
  * All of it is data/claimNights.ts's; this only asks the game how the night and the investigator stand. It keeps out of the way while the scene itself plays. Render only.
  */
 
@@ -10,6 +10,7 @@ import type * as THREE from 'three';
 import type { ClaimNow } from '../data/claimCourse';
 import { ANSWERS, CLAIM_AGAIN, claimAgainAt, claimAnswerAt, claimLeftAt, claimRestAt, GOES_IN, measureAt, measureOf, NOTES_OF, STARS_KEEP, type ClaimAgain } from '../data/claimNights';
 import { CLAIM } from '../data/claimScene';
+import { NIGHT_LANDS } from '../systems/claimLands';
 import { phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { claimed, outsideStage } from '../systems/outsideness';
@@ -32,6 +33,9 @@ export interface ClaimNight {
   ready(pipeline: Preparer, camera: THREE.Camera): Promise<void>;
 }
 
+const COMES_BY = 1.5; // seconds in which it is there, or not, when he goes from one land to another under the open sky...
+const ANEW = 0.5; // ...unless nobody has looked for so long
+
 export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
   let [from, what]: [number, ClaimAgain] = [-Infinity, 'seal']; // when it last came near, and for what
   let stage = 0; // the stage it came at: to the last one it comes as it stood at the one before, and is gone from then on
@@ -50,7 +54,17 @@ export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
     last = time;
     claim.keeps(STARS_KEEP.share + (STARS_KEEP.sings - STARS_KEEP.share) * led, 2 * (measureAt(time) + (sung - measureAt(time)) * led) - 1);
   };
-  const there = (enclosed: boolean): boolean => !!g.overworld && !enclosed && claimed(g);
+  let [land, share, asked]: [string, number, number] = ['', 0, -Infinity]; // the land he is in (at sea the last one), how much of it is there over that, and when that was last asked
+  /** How much of it is in the sky over this land, 0 to 1: a sky of other stars has nothing of it. */
+  const over = (time: number): number => {
+    land = g.overworld?.region ?? land;
+    const to = NIGHT_LANDS.includes(land) ? 1 : 0;
+    const dt = time - asked;
+    asked = time;
+    share = dt < 0 || dt > ANEW ? to : share + Math.max(-dt / COMES_BY, Math.min(dt / COMES_BY, to - share));
+    return share;
+  };
+  const there = (enclosed: boolean): boolean => !!g.overworld && !enclosed && claimed(g) && share > 0;
   /** It as it is now, out of what stands there tonight; null where nothing of it is to be seen. */
   const now = (time: number, rest: ClaimNow | null, still: boolean): ClaimNow | null => {
     if (left) return claimLeftAt(time - left.at, left.was, rest, true);

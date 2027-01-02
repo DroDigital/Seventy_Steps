@@ -2,7 +2,7 @@
  * The silence about the thing in the night sky, as it is heard and seen (data/claimHush.ts has its course; docs/OUTSIDENESS.md 4.3, 4.6): how much there is now of the insects, of the wind, of
  * his lamp's hiss and of everything else, for whoever plays them (audio/ambience.ts, claimCrickets.ts, leafBed.ts, lanternVoice.ts, creatureVoices.ts, atm/, gameAudio.ts) or shows them
  * (weather.ts: the grass and the leaves stand still; fauna.ts, skyLife.ts: so does whatever lives there). The whole of it on its own night, and a part of it whenever it sings in a later one;
- * and before either, its coming. Told once a frame, before all of these. 2027-01-02: and what the tall man's nearness leaves of the night's small voices, beside it (`HIS_QUIET`). Render only.
+ * and before either, its coming; and at the Court, where its tune is piped, what gives way to that. Told once a frame, before all of these. 2027-01-02: and what the tall man's nearness leaves of the night's small voices, beside it (`HIS_QUIET`). Render only.
  */
 
 import { ANY_NIGHT, NEAR_LETS, QUIET_BREAKS, QUIET_OVER, QUIET_PARTS, quietAt, secondsOf, type Hushed, type Quiet } from '../data/claimHush';
@@ -10,6 +10,7 @@ import { claimNears } from '../systems/claim';
 import { lastWordOf, songNears } from '../systems/claimSung';
 import type { Game } from '../systems/components';
 import { hisHush } from '../systems/tallMan';
+import { COURT_PIPES } from './courtPipes';
 import { HELD_BREATH } from './heldBreath';
 import { HIS } from './personActs/hisCue';
 
@@ -64,6 +65,7 @@ export function createClaimQuiet(g: Game): ClaimQuiet {
         Object.assign(kept, CLAIM_QUIET);
         return;
       }
+      if (song?.what === 'court') return goes(time, song, 'pipes', song.t, 'piped', 0);
       if (song) return goes(time, song, 'song', song.t, song.t >= lastWordOf(song.what) ? 'sung' : 'cut', 0);
       const near = ow ? Math.max(claimNears(g), songNears(g)) : -1;
       if (near >= 0) return goes(time, 'comes', 'comes', near, 'lets', 0);
@@ -86,6 +88,7 @@ export function createClaimQuiet(g: Game): ClaimQuiet {
       night.update(time);
       Object.assign(plain, CLAIM_QUIET);
       if (HIS.hush > 0) for (const k of QUIET_PARTS) CLAIM_QUIET[k] *= 1 - HIS.hush;
+      CLAIM_QUIET.score *= 1 - COURT_PIPES.music; // (the land's own music is not in the tune's key: courtPiping.ts)
     },
   };
 }

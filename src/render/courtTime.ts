@@ -6,6 +6,8 @@
  */
 
 import { ATTACKS } from '../data/attacks';
+import { PIPING } from '../data/courtPiping';
+import type { Piper } from './courtPipes';
 
 export type CourtPart = 'dancer' | 'light' | 'flute' | 'drum';
 
@@ -16,6 +18,7 @@ export interface CourtBeat {
   acting: number; // since the change of phase he is in began; below nought: none
   over: number; // since he was put to sleep; below nought: he was not
   moves: readonly { move: string; at: number }[]; // what he has begun in the last few seconds, and how long ago
+  pipes?: readonly Piper[]; // which of the flutes has a tune now, and where in it it is (courtPiping.ts): what is heard of them is seen
 }
 
 /** How a thing of the court stands off where its place set it: metres, radians, times its size. */
@@ -57,6 +60,18 @@ export function noteOf(move: string): number | undefined {
   return move === 'dirge' || move === 'dirge_2' || move === 'dirge_3' ? ATTACKS[move].windup : move === 'crescendo' ? 36 : undefined;
 }
 
+/** How hard flute `n` is blown now, 0 to 1, and how high the note is, -1 to 1: it bends into each, lets up a little while that is held, and goes back from it. */
+export function blown(n: number, pipes: readonly Piper[] = []): { hard: number; high: number } {
+  let [hard, high] = [0, 0];
+  for (const p of pipes) if (p.n === n) for (const { at, held, overtone } of p.notes) {
+    const t = p.t - at;
+    if (t < -0.14 || t > held + 0.5) continue;
+    const now = p.much * ease(-0.14, 0.2, t) * (1 - 0.45 * ease(0.2, Math.max(0.3, held), t)) * (1 - ease(held - 0.05, held + 0.5, t));
+    [hard, high] = [hard + now, high + now * ((overtone - 10.5) / 2.5)];
+  }
+  return { hard: Math.min(1, hard), high: hard > 1 ? high / hard : high };
+}
+
 /** How piece `n` of a kind stands. */
 export function courtPose(part: CourtPart, n: number, b: CourtBeat): CourtPose {
   const p: CourtPose = { up: 0, lean: 0, side: 0, turn: 0, tall: 1, wide: 1, lit: 1, inward: 0 };
@@ -80,6 +95,8 @@ export function courtPose(part: CourtPart, n: number, b: CourtBeat): CourtPose {
       p.lean += 0.085 * ease(-Math.min(0.6, at / HZ), -0.05, t) * (1 - ease(0.05, 0.5, t)) + 0.05 * ring(t - n * 0.03, 0.22, 0.16);
       p.tall += 0.05 * ease(-0.4, 0, t) * (1 - ease(0, 0.4, t));
     }
+    const note = blown(n, b.pipes);
+    [p.lean, p.side, p.tall] = [p.lean + 0.06 * note.hard, p.side + 0.035 * note.high, p.tall + 0.018 * note.hard];
     return p;
   }
   // a dancer, and the light over its head, which goes where it goes
@@ -112,6 +129,7 @@ export function courtPose(part: CourtPart, n: number, b: CourtBeat): CourtPose {
     const e = ease(0.2 + (n % 13) * 0.12, 1.6 + (n % 13) * 0.12, b.over);
     [p.lean, p.tall] = [p.lean + 0.16 * e, p.tall - 0.05 * e];
     p.lit = 1 - ease(0.6 + (n % 13) * 0.18, 1.0 + (n % 13) * 0.18, b.over);
+    if (n === PIPING.light) p.lit = Math.max(p.lit, 0.7 * blown(PIPING.piper, b.pipes).hard); // (and when one of them begins again, the light by its head comes up with every note)
   } else if (b.phase === COURT_DARK.phase && b.acting >= 0) { // one by one, all round; and when they are lit again he lies nearer
     const out = COURT_DARK.from + (n % 13) * COURT_DARK.each;
     p.lit = Math.max(1 - ease(out, out + 0.1, b.acting), ease(COURT_DARK.back + (n % 13) * 0.02, COURT_DARK.back + 0.15 + (n % 13) * 0.02, b.acting));

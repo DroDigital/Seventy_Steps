@@ -20,11 +20,11 @@ export interface ClaimHeard {
   readonly since?: () => number;
 }
 
-/** What is being sung. Called, it lets it go, within so many seconds. */
+/** What is being sung. Called, it lets it go, within so many seconds; and (`to`) it runs down as it does, to that share of its pitch. */
 export interface ClaimSinging {
-  (seconds?: number): void;
-  /** It is heard from there now: its side, and its top, where it was given one. */
-  from(pan: number, lowpass?: number): void;
+  (seconds?: number, to?: number): void;
+  /** It is heard from there now: its side, its top, where it was given one, and how loud. */
+  from(pan: number, lowpass?: number, gain?: number): void;
 }
 
 export interface ClaimVoice {
@@ -56,6 +56,7 @@ interface Sounding {
 const NOTHING = (): void => undefined;
 const BEFORE = 0.3; // seconds before they stop from which the cut is laid, anew with every frame
 const TURNS = 0.06; // seconds in which what is sung is heard from another side, when he turns his head
+const RUNS_DOWN = { at: 0.6, by: 0.75 }; // what runs down keeps most of its loudness for a while: one hears it do so
 
 export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
   const files = CLAIM_PARTS.map((p) => p.file);
@@ -137,20 +138,23 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
     ready: (name) => void sampler.load([CLAIM_PIECES[name].file]),
     sing(name, heard = {}) {
       const { file, gain, loops, lasts } = CLAIM_PIECES[name];
-      let letGo: (seconds: number) => void = NOTHING;
+      let letGo: (seconds: number, to?: number) => void = NOTHING;
       let moved: () => void = NOTHING;
       let wanted = true;
-      let [pan, top] = [heard.pan ?? 0, heard.lowpass];
+      let [pan, top, loud] = [heard.pan ?? 0, heard.lowpass, heard.gain ?? 1];
       const play = (): void => {
         const { ctx, deep } = e;
         const buffer = sampler.buffer(file);
-        const into = Math.max(0, heard.since?.() ?? 0);
-        if (!wanted || !ctx || !deep || !buffer || into >= buffer.duration) return;
+        if (!wanted || !ctx || !deep || !buffer) return;
+        const since = Math.max(0, heard.since?.() ?? 0);
+        const into = loops ? since % Math.min(lasts, buffer.duration) : since;
+        if (into >= buffer.duration) return;
         const src = ctx.createBufferSource();
         const level = ctx.createGain();
         const side = ctx.createStereoPanner();
         const dull = top === undefined ? null : ctx.createBiquadFilter();
-        const full = gain * (heard.gain ?? 1);
+        const full = gain * loud;
+        const mended = ctx.currentTime + (into > CLAIM_JOINS.mends ? CLAIM_JOINS.mends : 0);
         src.buffer = buffer;
         if (loops) Object.assign(src, { loop: true, loopStart: 0, loopEnd: Math.min(lasts, buffer.duration) });
         side.pan.value = Math.max(-1, Math.min(1, pan));
@@ -171,28 +175,35 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
         };
         src.start(ctx.currentTime, into);
         moved = () => {
+          level.gain.setTargetAtTime(gain * loud, Math.max(mended, ctx.currentTime), TURNS);
           side.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), ctx.currentTime, TURNS);
           if (top !== undefined) dull?.frequency.setTargetAtTime(top, ctx.currentTime, TURNS);
         };
-        letGo = (seconds) => {
+        letGo = (seconds, to) => {
           const t = ctx.currentTime;
+          const now = level.gain.value;
           level.gain.cancelScheduledValues(t);
-          level.gain.setValueAtTime(level.gain.value, t);
+          level.gain.setValueAtTime(now, t);
+          if (to !== undefined) {
+            level.gain.linearRampToValueAtTime(now * RUNS_DOWN.by, t + seconds * RUNS_DOWN.at);
+            src.playbackRate.setValueAtTime(1, t);
+            src.playbackRate.linearRampToValueAtTime(to, t + seconds);
+          }
           level.gain.linearRampToValueAtTime(0, t + seconds);
           src.stop(t + seconds + 0.01);
         };
       };
       if (sampler.buffer(file)) play();
       else void sampler.load([file]).then(play);
-      const go = (seconds = 0.4): void => {
+      const go = (seconds = 0.4, to?: number): void => {
         wanted = false;
-        letGo(seconds);
-        letGo = NOTHING;
+        letGo(seconds, to);
+        [letGo, moved] = [NOTHING, NOTHING];
       };
       return Object.assign(go, {
-        from(side: number, lowpass?: number): void {
-          if (Math.abs(side - pan) < 0.004 && (lowpass ?? top) === top) return;
-          [pan, top] = [side, lowpass ?? top];
+        from(side: number, lowpass?: number, gain?: number): void {
+          if (Math.abs(side - pan) < 0.004 && (lowpass ?? top) === top && (gain ?? loud) === loud) return;
+          [pan, top, loud] = [side, lowpass ?? top, gain ?? loud];
           moved();
         },
       });

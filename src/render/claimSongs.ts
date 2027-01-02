@@ -1,11 +1,12 @@
 /**
  * The songs of the nights after (docs/OUTSIDENESS.md 4.4, 4.6; when there is one, and what ends it: systems/claimSung.ts). Here one is heard and seen: the thing comes near for it
  * (claimNight.ts), and two seconds after the crickets have stopped its recording begins (audio/claimVoice.ts), from where the point stands in the sky, to whichever side that is of him, and
- * duller with his back to it; and when it has been sung to its end, there is one cricket, and then there are all of them. Somebody's noise goes over it, and both let go at once. While the game is paused it holds its breath, and goes on from there. And whoever looks up at the
+ * duller with his back to it; and when it has been sung to its end, there is one cricket, and then there are all of them. The last couplet comes from no sky: one of the Court's flutes has it, and it is
+ * heard from there (`piped`; courtPiping.ts), and nothing begins again after it. Somebody's noise goes over it, and both let go at once. While the game is paused it holds its breath, and goes on from there. And whoever looks up at the
  * point is answered: with the first note of its own night, and by a little more of it. Render only.
  */
 
-import { SUNG_AFTER } from '../data/claimNights';
+import { CLAIM_AGAIN } from '../data/claimNights';
 import { CLAIM } from '../data/claimScene';
 import type { ClaimPiece } from '../data/claimSound';
 import { lastWordOf, nextSong, type Singing } from '../systems/claimSung';
@@ -31,7 +32,7 @@ export function heardFrom(yaw: number): { pan: number; lowpass: number } {
   return { pan: SONG_HEARD.aside * Math.sin(off), lowpass: SONG_HEARD.before * (SONG_HEARD.behind / SONG_HEARD.before) ** away };
 }
 
-const pieceOf = ({ what, n }: Pick<Singing, 'what' | 'n'>): ClaimPiece => `${what === 'seal' ? 'couplet' : 'step'}${n}` as ClaimPiece;
+const pieceOf = ({ what, n }: Pick<Singing, 'what' | 'n'>): ClaimPiece => (what === 'court' ? 'fluteLast' : (`${what === 'seal' ? 'couplet' : 'step'}${n}` as ClaimPiece));
 /** Whether it was driven off: a noise over it, or broken off before its last word was out. */
 const driven = (song: Singing): boolean => song.drowned !== null || song.t < lastWordOf(song.what);
 
@@ -45,11 +46,13 @@ export interface ClaimSongs {
 export interface SongParts {
   night: Pick<ClaimNight, 'comes' | 'goes' | 'answers'>;
   voice: Pick<ClaimVoice, 'ready' | 'sing'>;
+  /** From where the flute is heard that has the last couplet; there is none in the demo. */
+  piped?: () => { gain: number; pan: number; lowpass: number };
   /** Seconds of the wall's clock. */
   clock?: () => number;
 }
 
-export function createClaimSongs(g: Game, { night, voice, clock = () => performance.now() / 1000 }: SongParts): ClaimSongs {
+export function createClaimSongs(g: Game, { night, voice, piped, clock = () => performance.now() / 1000 }: SongParts): ClaimSongs {
   let heard: Singing | null = null; // the one that is listened to...
   let sounds: ClaimSinging | null = null; // ...and what sounds of it
   let [told, moved] = [-1, 0]; // its own seconds when last told, and the wall's when they last went on
@@ -80,8 +83,8 @@ export function createClaimSongs(g: Game, { night, voice, clock = () => performa
       const now = g.overworld?.singing ?? null;
       if (now !== heard) {
         if (heard) quiet(SONG_HEARD.broken);
-        over = heard && !driven(heard) ? wall : Infinity;
-        if (now) voice.ready('cricket');
+        over = heard && heard.what !== 'court' && !driven(heard) ? wall : Infinity; // (no cricket at the Court)
+        if (now && now.what !== 'court') voice.ready('cricket');
         [heard, told, moved] = [now, -1, wall];
       }
       if (wall - over >= SONG_HEARD.cricket) {
@@ -92,10 +95,11 @@ export function createClaimSongs(g: Game, { night, voice, clock = () => performa
       if (now.t !== told) [told, moved] = [now.t, wall];
       if (now.drowned !== null) return quiet(SONG_HEARD.drowned);
       if (wall - moved > SONG_HEARD.stands) return quiet(SONG_HEARD.stands);
-      if (now.t < SUNG_AFTER) return;
-      const from = heardFrom(g.camera.yaw);
-      if (sounds) return sounds.from(from.pan, from.lowpass);
-      sounds = voice.sing(pieceOf(now), { ...from, since: () => now.t - SUNG_AFTER });
+      const { after } = CLAIM_AGAIN[now.what];
+      if (now.t < after) return;
+      const from = now.what === 'court' && piped ? piped() : { gain: 1, ...heardFrom(g.camera.yaw) };
+      if (sounds) return sounds.from(from.pan, from.lowpass, from.gain);
+      sounds = voice.sing(pieceOf(now), { ...from, since: () => now.t - after });
       fetched = ''; // (it is let go when it has been heard)
     },
     update(time) {

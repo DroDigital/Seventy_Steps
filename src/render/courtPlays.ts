@@ -15,6 +15,7 @@ import { worldLayout } from '../world/placements';
 import { propDrop } from '../world/propDrop';
 import { regionAt } from '../world/worldMap';
 import type { Prop } from '../world/props';
+import { COURT_PIPES } from './courtPipes';
 import { COURT_TEMPO, beatsBy, courtPose, tempoAt, type CourtBeat, type CourtPart } from './courtTime';
 import { loadedModel } from './models/modelLoad';
 import { showsModel } from './models/modelSwitch';
@@ -91,7 +92,7 @@ export function createCourtPlays(scene: THREE.Scene, g: Game): CourtPlays {
     const struck = beatsBy(c.swing);
     c.swing += dt * tempoAt({ phase, acting, over });
     if (beatsBy(c.swing) > struck) strike(c, beatsBy(c.swing));
-    return { swing: c.swing, phase: Math.min(phase, COURT_TEMPO.length - 1), acting, over, moves: c.moves.map((m) => ({ move: m.move, at: time - m.began })) };
+    return { swing: c.swing, phase: Math.min(phase, COURT_TEMPO.length - 1), acting, over, moves: c.moves.map((m) => ({ move: m.move, at: time - m.began })), pipes: COURT_PIPES.pipers };
   };
   return {
     update(time, eye) {
