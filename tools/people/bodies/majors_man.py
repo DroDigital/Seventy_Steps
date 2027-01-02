@@ -38,10 +38,11 @@ def laid(kit, rig, takes):
         # the coat, and what closes it below between itself and the legs
         u, h, v = out.T
         round_ = np.hypot(u / 0.29, (v - 0.01) / 0.21)
-        coat = ~arm & (h < 1.0) & ((h > 0.43) | ((h > 0.345) & (round_ > 0.84)))
+        coat = ~arm & (h < 1.0) & ((h > 0.47) | ((h > 0.3) & (round_ > 0.83)))  # (within it the legs go up to 0.48 and are closed there)
         # where the one goes over into the other, in the dark of the coat, both are drawn in from its wall: a point that hangs half on a knee is never of what one sees
+        high = h + 0.07 * ((np.abs(u) < 0.06) & (v < -0.1))  # (behind, where the coat is slit, it begins lower)
         far = np.hypot(u / 0.292, (v - 0.022) / 0.222)
-        dark = (~arm & (round_ < 0.87)) * (kit.ramp(0.3, 0.345, h) * kit.ramp(0.7, 0.6, h))
+        dark = (~arm & (round_ < 0.83)) * (kit.ramp(0.36, 0.42, high) * kit.ramp(0.6, 0.53, h))
         near = 1 - dark * (1 - np.minimum(1, 0.69 / np.maximum(far, 1e-6)))
         out[:, 0] *= near
         out[:, 2] = 0.022 + (out[:, 2] - 0.022) * near
@@ -49,7 +50,7 @@ def laid(kit, rig, takes):
         up = ~arm & ~coat & (h < 1.0)
         for side in 'RL':
             knee, leg = number[f'knee{side}'], number[f'leg{side}']
-            goes = shares.w[:, knee] * up * kit.ramp(0.32, 0.37, h)
+            goes = shares.w[:, knee] * up * kit.ramp(0.36, 0.42, high)
             shares.w[:, knee] -= goes
             shares.w[:, leg] += goes
         shares.w[coat] = 0
