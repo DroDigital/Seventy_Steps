@@ -1,2 +1,3 @@
 # round2_4 notes (07:28): my old files copied to /tmp/claude-0/s/943920240105/scratchpad/was_r4 (--was). films: /tmp/claude-0/s/943920240105/scratchpad/film/round2/r4
 - YIG: (engine, Yig only: serpentLine.throwOpen + SERPENT.flung + call in serpent.ts) step aside throws the coil open behind him (yig_2v.png); data: CRAWLS loop, coil clench + tail lash for wounds above, rattle mantles (unlike tail), wings sink in death. films yig_3 (was/now), yig_4 pair. tests bossTrails/Leads/Joins/Solid/Feet -t yig green after the engine step.
+- YEB: wounds set apart (bulb up and back, trunk squats with plates off, plate flung, mass swings, skirt shakes, crest wrenched), veil flung open, death down between its four; films yeb_1 (old) yeb_2/3 (new)
