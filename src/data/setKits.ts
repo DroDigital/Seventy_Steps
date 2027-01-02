@@ -4,6 +4,7 @@
  */
 
 import { LORE_KITS } from './lore/index';
+import { MASS_KITS } from './massKits';
 import { SCENE_KITS } from './sceneKits';
 
 export interface SetKit {
@@ -48,4 +49,4 @@ const OLD_KITS: Readonly<Record<string, SetKit>> = {
 };
 
 /** Every built piece's size: the older ones above, the lore pass's (2026-12-12; data/lore/kits*.ts) and the secrets' scenes' (2026-12-25; data/sceneKits.ts). */
-export const SET_KITS: Readonly<Record<string, SetKit>> = { ...OLD_KITS, ...LORE_KITS, ...SCENE_KITS };
+export const SET_KITS: Readonly<Record<string, SetKit>> = { ...OLD_KITS, ...LORE_KITS, ...SCENE_KITS, ...(__DEMO__ ? {} : MASS_KITS) };

@@ -55,7 +55,7 @@ export function plantDepth(region: string, level: Level | 3): THREE.ShaderMateri
   const u = worldUniforms;
   m = new THREE.ShaderMaterial({
     name: `plants:depth:${key}`,
-    uniforms: { ...plantUniforms, ...wayUniforms(region), uPlantBand: { value: BANDS[level] }, uTime: u.uTime, uWind: u.uWind, uWindDir: u.uWindDir, uMap: { value: sheetOf(region) } },
+    uniforms: { ...plantUniforms, uTime: u.uTime, uWind: u.uWind, uWindDir: u.uWindDir, ...wayUniforms(region), uPlantBand: { value: BANDS[level] }, uMap: { value: sheetOf(region) } },
     vertexShader: /* glsl */ `
 uniform float uTime;
 uniform float uWind;

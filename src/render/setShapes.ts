@@ -24,6 +24,7 @@ import { bier, bier_empty, cleft, dream_sphinx, priest, vent } from './setShapes
 import { towerHorn, towerRound, towerSpire, towerSquare } from './setShapesTower';
 import { paving } from './floors/lay';
 import { LORE_SHAPES } from './lore/index';
+import { MASS_SHAPES } from './masses/index';
 import { SCENE_SHAPES } from './scenes/index';
 import type { Rgb } from './palette';
 import { workGalley, workMole, workPier, workPile, workSkiff } from './pierShapes';
@@ -58,6 +59,7 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   work_pier: workPier, work_pile: workPile, work_mole: workMole, work_skiff: workSkiff, work_galley: workGalley, // the harbours' (world/piers.ts)
   ...LORE_SHAPES, // 2026-12-12: the lore pass's own (render/lore/shapes*.ts)
   ...SCENE_SHAPES, // 2026-12-25: the secrets' scenes' (render/scenes/)
+  ...(__DEMO__ ? {} : MASS_SHAPES), // 2027-01-02: what stands gathered on the lands that are not of the earth (render/masses/)
 };
 
 /** Fit a wall's render geometry to the planes shared with its neighbours. */

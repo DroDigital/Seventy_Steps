@@ -9,6 +9,7 @@ import type { PlantWay } from './plantWays';
 import type { StandId } from './stands';
 import { ARKHAM } from './plantings/arkham';
 import { BLACK_WOOD } from './plantings/black_wood';
+import { CLOUD_SUMMIT } from './plantings/cloud_summit';
 import { DREAMLANDS } from './plantings/dreamlands';
 import { DUNWICH } from './plantings/dunwich';
 import { HUB } from './plantings/hub';
@@ -19,6 +20,7 @@ import { RLYEH } from './plantings/rlyeh';
 import { MOUNTAINS } from './plantings/mountains';
 import { COURT_CENTRE } from './plantings/court_centre';
 import { PIPING_DARK } from './plantings/piping_dark';
+import { PALE_LATTICE } from './plantings/pale_lattice';
 import { PNAKOTUS } from './plantings/pnakotus';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
@@ -181,6 +183,24 @@ export interface Company {
 }
 
 /**
+ * What of the land's own stones stands gathered, as one thing that was whole once or was thrown down together (world/massForms.ts has the plan of each; built by render/masses/): a cliff of columns, a ship's
+ * ribs, a row of pillars caught as it falls. Where a land's own ruins are few and strewn evenly, these are the middle and the back of its picture (docs/FLORA_OUTER.md, "They are empty").
+ */
+export interface Mass {
+  readonly form: string;
+  /** How many to a square kilometre stand where chance sets them; and how large (times the plan's own size). */
+  readonly per: number;
+  readonly size: readonly [number, number];
+  /** And how they stand along the roads, now on one side and now on the other: one to so many metres of it, its middle so far from the road's edge. */
+  readonly road?: { readonly every: number; readonly off: readonly [number, number] };
+  readonly likes?: Readonly<Partial<Record<'slope' | 'high' | 'off', Like>>>;
+  /** Metres from its middle to that of any other. */
+  readonly apart: number;
+  /** The bearing it faces, and how far from that it may (radians): without it each its own. */
+  readonly turn?: { readonly at: number; readonly wander: number };
+}
+
+/**
  * What lies under the land and is told by what grows over it, as a field tells where a wall stood: a town's blocks, square, all turned one way, a street between each two and the next. Of their walls a share is
  * seen, and of each of those not every metre (world/traces.ts).
  */
@@ -234,6 +254,7 @@ export interface Planting {
   readonly companies?: readonly Company[];
   /** The great thing in the sky that nothing of the `companies` may hide from a road, a gate or a sign: its bearing (radians), how far to either side of that, and how high over the eye its lower edge is (metres to one). */
   readonly sight?: { readonly at: number; readonly half: number; readonly low: number };
+  readonly masses?: readonly Mass[];
   readonly climbs?: Climbs;
   /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */
   readonly marsh?: number;
@@ -285,7 +306,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS, piping_dark: PIPING_DARK, court_centre: COURT_CENTRE }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS, piping_dark: PIPING_DARK, court_centre: COURT_CENTRE, cloud_summit: CLOUD_SUMMIT, pale_lattice: PALE_LATTICE }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */
