@@ -41,6 +41,7 @@ const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
   const [worldMaterial, arms, actions, grapple, grips] = await Promise.all(['/src/render/worldMaterial.ts', '/src/systems/arms.ts', '/src/systems/actions.ts', '/src/systems/grapple.ts', '/src/data/grips.ts'].map((f) => import(f)));
   window.__h = { ...arms, ...actions, ...grapple, ...grips };
   window.settings.shake = 0;
+  Object.defineProperty(g, 'cutscene', { configurable: true, get: () => false, set() {} }); // (a horror's arrival is a scene, and a scene lets go of whoever is held)
   const id = [...c.model].find(([, m]) => m.startsWith(`creature:${maker.id}`))?.[0];
   window.__its = id;
   for (const [e, m] of c.model) if (e !== g.player.id && e !== id && m.startsWith('creature:')) g.ecs.despawn(e);

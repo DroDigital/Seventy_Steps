@@ -42,7 +42,7 @@ async function bundle(dir, name) {
   writeFileSync(entry, `export * from '${resolve('tests/bandRuns.ts')}';\nexport * from '${resolve('tests/foeRuns.ts')}';\nexport * from '${resolve('tests/balanceTable.ts')}';\nexport { BOSS_BAND } from '${resolve('src/data/bossPunish.ts')}';\n`);
   const { build } = await import('vite');
   const output = { entryFileNames: `${name}.mjs` };
-  await build({ configFile: false, logLevel: 'error', define: { __DEMO__: 'false' }, build: { ssr: entry, outDir: join(dir, name), minify: false, rollupOptions: { output } } });
+  await build({ configFile: false, logLevel: 'error', define: { __DEMO__: 'false' }, build: { copyPublicDir: false, ssr: entry, outDir: join(dir, name), minify: false, rollupOptions: { output } } });
   return join(dir, name, `${name}.mjs`);
 }
 

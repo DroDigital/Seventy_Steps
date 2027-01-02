@@ -19,6 +19,7 @@ import { startMove } from './actions';
 import { targetsOf } from './combat';
 import type { Actor, Fight, Game } from './components';
 import { creatureOf, spawnCreature } from './creatures';
+import { takesHold } from './grabTurns';
 import { groundNear } from './specials';
 import { allowed, remember } from './attackChoice';
 
@@ -80,7 +81,7 @@ function skipAhead(g: Game, e: Entity, f: Fight): boolean {
   if (costsAnOpening(g, e, a)) return false;
   const br = c.brain.get(e);
   const s = { recent: br?.recent ?? [], usedAt: br?.usedAt ?? {}, now: g.frame, hidden: false, healing: false };
-  const fit = (rested: boolean) => f.script.phases[f.phase].attacks.filter((x) => !SKIPS_PAST.has(ATTACKS[x.id].effect ?? '') && strikeFrame(a.moves[x.id]) !== null && allowed(x.id, s, rested)); // the same `once` and rest rules as a chosen blow (round 107); a summons or a step of its own is no blow to skip to (2026-11-24: by what it does, every horror's step its own)
+  const fit = (rested: boolean) => f.script.phases[f.phase].attacks.filter((x) => !SKIPS_PAST.has(ATTACKS[x.id].effect ?? '') && !takesHold(x.id) && strikeFrame(a.moves[x.id]) !== null && allowed(x.id, s, rested)); // the same `once` and rest rules as a chosen blow (round 107); a summons or a step of its own is no blow to skip to (2026-11-24: by what it does, every horror's step its own), nor a grab (2027-01-02: nobody is seized out of a blow they did not see begin, and grabs are few: grabTurns.ts)
   let options = fit(true);
   if (!options.length) options = fit(false); // every one resting: the rest gives way, never the `once`
   let roll = g.rng() * options.reduce((s, x) => s + x.weight, 0);
