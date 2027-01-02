@@ -97,7 +97,23 @@ interface Made extends ClaimBody {
   us: Float32Array[]; // where the nodes of a line of each level lie along it
   order: Uint16Array;
   far: Float32Array;
+  steps: Float64Array; // of each node, what never changes of the step that leads to it (STEP numbers, below), so that a moment costs no more than it must
+  own: Float64Array; // and of each line (OWN numbers, below)
 }
+
+/**
+ * A step's numbers: how far it turns by its line's own bend (1), and by a curl of one (2); by the slow wave, as what multiplies the cosine and the sine of the wave's time
+ * (3, 4); by what it strays (5); the cosine and sine of how far it winds about itself (6, 7); how long it is (8). Of the node it leads to: how thick it is, as a share of
+ * its line's radius (9), how long its piece is, for the cubic between two nodes (10), and how far it lies from the point (11).
+ */
+const STEP = 11;
+
+/** A line's numbers: the cosine and sine of its roll; then, each as sine and cosine of where it begins, how its root sways and how its curl breathes. */
+const OWN = 6;
+
+const WAVE = { reach: 1.1, per: 0.055, speed: 0.5, later: 0.8 } as const; // the slow wave that runs out through all of them: radians a length, how many to a length, radians a second, and how much later it comes to one than to another
+const SWAYS = { by: 0.06, speed: 0.31, later: 6.3 } as const; // the roots'
+const BREATHES = { by: 0.3, speed: 0.42, per: 0.02, later: 2.1 } as const; // the curls'
 
 export function claimBody(seed = 7): ClaimBody {
   const r = random(seed);
@@ -146,8 +162,37 @@ export function claimBody(seed = 7): ClaimBody {
     });
     grow(limb, l.kin);
   }
+  const steps = new Float64Array(nodes * STEP);
+  const own = new Float64Array(lines.length * OWN);
+  lines.forEach((l, k) => {
+    const u = us[l.level]!;
+    const limb = l.parent < 0;
+    for (let i = 0; i < l.count; i++) {
+      const s = (l.first + i) * STEP;
+      if (i) {
+        const du = u[i]! - u[i - 1]!;
+        const m = u[i - 1]! + du / 2;
+        const wave = WAVE.reach * (limb ? 0.5 + m : 1) * du;
+        const where = (l.from + m * l.length) * WAVE.per + l.seed * WAVE.later;
+        steps[s] = (l.bend * 2 * (1 - m) + l.sweep * 2 * m) * du;
+        steps[s + 1] = 5 * m ** 4 * du;
+        steps[s + 2] = wave * Math.sin(where);
+        steps[s + 3] = wave * Math.cos(where);
+        steps[s + 4] = l.stray * Math.sin(6.28 * (m * l.ways + l.seed * 7)) * du;
+        steps[s + 5] = Math.cos(l.twist * du);
+        steps[s + 6] = Math.sin(l.twist * du);
+        steps[s + 7] = l.length * du;
+      }
+      steps[s + 8] = (0.16 + 0.84 * (1 - u[i]!) ** 0.75) * (limb ? 0.3 + 0.7 * smooth(u[i]! / 0.3) : 1); // (out of a point that has no breadth)
+      steps[s + 9] = l.length * (i + 1 < l.count ? u[i + 1]! - u[i]! : u[i]! - u[i - 1]!); // as long as the piece it begins
+      steps[s + 10] = l.from + u[i]! * l.length;
+    }
+    const sways = l.seed * SWAYS.later;
+    const breathes = l.seed * BREATHES.later - l.from * BREATHES.per;
+    own.set([Math.cos(l.roll), Math.sin(l.roll), Math.sin(sways), Math.cos(sways), Math.sin(breathes), Math.cos(breathes)], k * OWN);
+  });
   const made: Made = {
-    lines, nodes, drawn: new Float32Array((nodes + 1) * NODE), tips: new Float32Array(lines.length * TIP),
+    steps, own, lines, nodes, drawn: new Float32Array((nodes + 1) * NODE), tips: new Float32Array(lines.length * TIP),
     place: new Float32Array(nodes * 3), way: new Float32Array(nodes * 3), side: new Float32Array(nodes * 3),
     us, order: Uint16Array.from(lines, (_, i) => i), far: new Float32Array(lines.length),
   };
@@ -167,22 +212,22 @@ const fract = (x: number): number => x - Math.floor(x);
 const smooth = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const ease = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (x * 6 - 15) + 10));
 
-/** Lays every node for a moment. Parents come before their children in `lines`, so one walk is enough. */
+/** Lays every node for a moment. Parents come before their children in `lines`, so one walk is enough. (20,000 nodes to a picture: so no array is made here, and no sine taken of what can be had from two.) */
 export function pose(of: ClaimBody, now: ClaimPose): void {
-  const { lines, place, way, side, us, order, far, drawn, tips } = of as Made;
+  const { lines, place, way, side, us, steps, own } = of as Made;
   const t = now.time;
-  const gone = now.near * POINT_AT;
-  const ease1 = 1 - now.taut;
-  const bent = 1 - 0.5 * now.taut;
+  const loose = 1 - now.taut;
+  const waveCos = Math.cos(t * WAVE.speed);
+  const waveSin = Math.sin(t * WAVE.speed);
+  const swayCos = Math.cos(t * SWAYS.speed);
+  const swaySin = Math.sin(t * SWAYS.speed);
+  const breathCos = Math.cos(t * BREATHES.speed);
+  const breathSin = Math.sin(t * BREATHES.speed);
   for (let k = 0; k < lines.length; k++) {
     const l = lines[k]!;
+    const o = k * OWN;
     const limb = l.parent < 0;
-    const lean = limb ? l.lean * (1 - 0.3 * now.close) + 0.05 * Math.sin(t * 0.17 + l.seed * 6.3) : l.lean * (1 - 0.35 * now.taut) + 0.06 * Math.sin(t * 0.31 + l.seed * 6.3);
-    const roll = limb ? l.roll + 0.06 * Math.sin(t * 0.13 + l.seed * 11) : l.roll;
-    const c = Math.cos(lean);
-    const s = Math.sin(lean);
-    const cr = Math.cos(roll);
-    const sr = Math.sin(roll);
+    const u = us[l.level]!;
     let px = 0;
     let py = 0;
     let pz = POINT_AT;
@@ -197,17 +242,22 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
     let kz = 0;
     let about = 0;
     if (limb) {
+      const lean = l.lean * (1 - 0.3 * now.close) + 0.05 * Math.sin(t * 0.17 + l.seed * 6.3);
+      const roll = l.roll + 0.06 * Math.sin(t * 0.13 + l.seed * 11);
+      const c = Math.cos(lean);
+      const s = Math.sin(lean);
+      const cr = Math.cos(roll);
+      const sr = Math.sin(roll);
       tx = sr * s;
       ty = cr * s;
       tz = -c;
-      // it bends within the sky's own face: across the way it goes, seen from him
-      nx = cr;
-      ny = -sr;
-      nz = 0;
+      // it bends within the sky's own face: across the way it goes, seen from him...
       const b = 0.55 * Math.sin(l.seed * 40); // ...a little toward him or away
-      nx = nx * Math.cos(b) - sr * c * Math.sin(b);
-      ny = ny * Math.cos(b) - cr * c * Math.sin(b);
-      nz = -s * Math.sin(b);
+      const cb = Math.cos(b);
+      const sb = Math.sin(b);
+      const ax = cr * cb - sr * c * sb;
+      const ay = -sr * cb - cr * c * sb;
+      const az = -s * sb;
       // it begins in its stem's way: turned back out of its own about the axis that leads from the one into the other
       const stem = STEMS[l.stem]!;
       const sl = (stem.tilt * Math.PI) / 180 + 0.16 * (l.seed - 0.5);
@@ -218,22 +268,26 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       kx = oy * tz - oz * ty;
       ky = oz * tx - ox * tz;
       kz = ox * ty - oy * tx;
-      const long = Math.hypot(kx, ky, kz) || 1;
+      const long = Math.sqrt(kx * kx + ky * ky + kz * kz) || 1;
       about = Math.atan2(long, ox * tx + oy * ty + oz * tz);
       kx /= long;
       ky /= long;
       kz /= long;
-      const back = Math.cos(-about);
-      const side_ = Math.sin(-about);
-      const along = (kx * nx + ky * ny + kz * nz) * (1 - back);
-      const [qx, qy, qz] = [nx, ny, nz];
-      nx = qx * back + (ky * qz - kz * qy) * side_ + kx * along;
-      ny = qy * back + (kz * qx - kx * qz) * side_ + ky * along;
-      nz = qz * back + (kx * qy - ky * qx) * side_ + kz * along;
+      const back = Math.cos(about);
+      const off = -Math.sin(about);
+      const along = (kx * ax + ky * ay + kz * az) * (1 - back);
+      nx = ax * back + (ky * az - kz * ay) * off + kx * along;
+      ny = ay * back + (kz * ax - kx * az) * off + ky * along;
+      nz = az * back + (kx * ay - ky * ax) * off + kz * along;
       tx = ox;
       ty = oy;
       tz = oz;
     } else {
+      const lean = l.lean * (1 - 0.35 * now.taut) + SWAYS.by * (own[o + 2]! * swayCos + own[o + 3]! * swaySin);
+      const c = Math.cos(lean);
+      const s = Math.sin(lean);
+      const cr = own[o]!;
+      const sr = own[o + 1]!;
       const j = (lines[l.parent]!.first + l.at) * 3;
       px = place[j]!;
       py = place[j + 1]!;
@@ -255,26 +309,26 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       nz = mz * cr + (tx * my - ty * mx) * sr;
     }
     const opened = ease((now.open * 1.8 - l.late) / 0.8);
-    const curl = (l.curl + Math.sign(l.curl) * l.shut * (1 - opened) + 0.3 * Math.sin(t * 0.42 - l.from * 0.02 + l.seed * 2.1)) * ease1;
-    const u = us[l.level]!;
+    const curl = (l.curl + (l.curl < 0 ? -l.shut : l.shut) * (1 - opened) + BREATHES.by * (own[o + 4]! * breathCos + own[o + 5]! * breathSin)) * loose;
+    const bow = limb ? 1 - 0.3 * now.taut : 1 - 0.5 * now.taut;
     for (let i = 0; i < l.count; i++) {
       if (i) {
-        const du = u[i]! - u[i - 1]!;
-        const m = u[i - 1]! + du / 2;
-        const wave = (1.1 * Math.sin((l.from + m * l.length) * 0.055 - t * 0.5 + l.seed * 0.8) * (limb ? 0.5 + m : 1) + l.stray * Math.sin(6.28 * (m * l.ways + l.seed * 7))) * ease1;
-        const turn = ((l.bend * 2 * (1 - m) + l.sweep * 2 * m) * (limb ? 1 - 0.3 * now.taut : bent) + curl * 5 * m * m * m * m + wave) * du;
-        const wind = l.twist * du;
-        const ca = Math.cos(turn);
-        const sa = Math.sin(turn);
-        const cw = Math.cos(wind);
-        const sw = Math.sin(wind);
+        const s = (l.first + i) * STEP;
+        const half = (steps[s]! * bow + steps[s + 1]! * curl + (steps[s + 2]! * waveCos - steps[s + 3]! * waveSin + steps[s + 4]!) * loose) / 2;
+        // the sine over its angle, and the cosine, of half the turn (the series are good to a millionth up to three radians)
+        const q = half * half;
+        const small = q < 9;
+        const over = small ? 1 - (q / 6) * (1 - (q / 20) * (1 - (q / 42) * (1 - (q / 72) * (1 - (q / 110) * (1 - (q / 156) * (1 - q / 210)))))) : Math.sin(half) / half;
+        const ch = small ? 1 - (q / 2) * (1 - (q / 12) * (1 - (q / 30) * (1 - (q / 56) * (1 - (q / 90) * (1 - (q / 132) * (1 - (q / 182) * (1 - q / 240))))))) : Math.cos(half);
+        const sh = half * over;
+        const ca = 1 - 2 * sh * sh;
+        const sa = 2 * sh * ch;
+        const cw = steps[s + 5]!;
+        const sw = steps[s + 6]!;
+        const chord = steps[s + 7]! * over; // of an arc that turns so far, along the middle of its two ends' ways
         const bx = ty * nz - tz * ny;
         const by = tz * nx - tx * nz;
         const bz = tx * ny - ty * nx;
-        // the chord of an arc that turns so far, along the middle of its two ends' ways
-        const chord = l.length * du * (turn * turn > 1e-6 ? Math.sin(turn / 2) / (turn / 2) : 1);
-        const ch = Math.cos(turn / 2);
-        const sh = Math.sin(turn / 2);
         px += (tx * ch + nx * sh) * chord;
         py += (ty * ch + ny * sh) * chord;
         pz += (tz * ch + nz * sh) * chord;
@@ -288,25 +342,30 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
         ny = (ny * ca - oy * sa) * cw + by * sw;
         nz = (nz * ca - oz * sa) * cw + bz * sw;
         if (about && u[i - 1]! < l.parts) { // out of its stem into its own way
-          const by = about * (smooth(u[i]! / l.parts) - smooth(u[i - 1]! / l.parts));
-          const c1 = Math.cos(by);
-          const s1 = Math.sin(by);
+          const leaves = about * (smooth(u[i]! / l.parts) - smooth(u[i - 1]! / l.parts));
+          const c1 = Math.cos(leaves);
+          const s1 = Math.sin(leaves);
           const dt = (kx * tx + ky * ty + kz * tz) * (1 - c1);
           const dn = (kx * nx + ky * ny + kz * nz) * (1 - c1);
-          const [vx, vy, vz] = [tx, ty, tz];
+          const vx = tx;
+          const vy = ty;
+          const vz = tz;
           tx = vx * c1 + (ky * vz - kz * vy) * s1 + kx * dt;
           ty = vy * c1 + (kz * vx - kx * vz) * s1 + ky * dt;
           tz = vz * c1 + (kx * vy - ky * vx) * s1 + kz * dt;
-          const [mx, my, mz] = [nx, ny, nz];
+          const mx = nx;
+          const my = ny;
+          const mz = nz;
           nx = mx * c1 + (ky * mz - kz * my) * s1 + kx * dn;
           ny = my * c1 + (kz * mx - kx * mz) * s1 + ky * dn;
           nz = mz * c1 + (kx * my - ky * mx) * s1 + kz * dn;
         }
         if (l.falls > 0) { // it hangs, and comes toward him
-          const g = l.falls * now.close * du * 1.6 * m;
+          const du = u[i]! - u[i - 1]!;
+          const g = l.falls * now.close * du * 1.6 * (u[i - 1]! + du / 2);
           ty -= g;
           tz -= g * 0.35;
-          const one = 1 / Math.hypot(tx, ty, tz);
+          const one = 1 / Math.sqrt(tx * tx + ty * ty + tz * tz);
           tx *= one;
           ty *= one;
           tz *= one;
@@ -314,7 +373,7 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
           nx -= tx * off;
           ny -= ty * off;
           nz -= tz * off;
-          const two = 1 / (Math.hypot(nx, ny, nz) || 1);
+          const two = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
           nx *= two;
           ny *= two;
           nz *= two;
@@ -331,27 +390,50 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       side[j + 1] = ny;
       side[j + 2] = nz;
     }
-    const mid = (l.first + (l.count >> 1)) * 3;
-    far[k] = place[mid + 2]! - 0.01 * (place[mid]! * place[mid]! + place[mid + 1]! * place[mid + 1]!) ** 0.5;
   }
-  order.sort((a, b) => far[b]! - far[a]!);
+  sort(of as Made);
+  hand(of as Made, now);
+}
+
+/** The lines from the farthest to the nearest, each by its middle. From one picture to the next hardly any two change places, so each is only let down to where it belongs. */
+function sort(of: Made): void {
+  const { lines, place, far, order } = of;
+  for (let k = 0; k < lines.length; k++) {
+    const l = lines[k]!;
+    const mid = (l.first + (l.count >> 1)) * 3;
+    const x = place[mid]!;
+    const y = place[mid + 1]!;
+    far[k] = place[mid + 2]! - 0.01 * Math.sqrt(x * x + y * y);
+  }
+  for (let n = 1; n < order.length; n++) {
+    const k = order[n]!;
+    const away = far[k]!;
+    let to = n;
+    while (to > 0 && far[order[to - 1]!]! < away) {
+      order[to] = order[to - 1]!;
+      to--;
+    }
+    order[to] = k;
+  }
+}
+
+/** ...and hands them over in that order, as they are drawn. */
+function hand(of: Made, now: ClaimPose): void {
+  const { lines, place, way, us, order, steps, drawn, tips } = of;
+  const gone = now.near * POINT_AT;
   let at = 0;
   for (let n = 0; n < order.length; n++) {
-    const k = order[n]!;
-    const l = lines[k]!;
+    const l = lines[order[n]!]!;
     const u = us[l.level]!;
-    const end = (l.first + l.count - 1) * 3;
-    const ex = place[end]!;
-    const ey = place[end + 1]!;
-    const ez = place[end + 2]! - gone;
     const thick = now.swell * l.radius * (1 + (l.great - 1) * now.close);
     for (let i = 0; i < l.count; i++) {
       const j = (l.first + i) * 3;
+      const s = (l.first + i) * STEP;
+      const reach = steps[s + 9]!;
       drawn[at] = place[j]!;
       drawn[at + 1] = place[j + 1]!;
       drawn[at + 2] = place[j + 2]! - gone;
-      drawn[at + 3] = thick * (0.16 + 0.84 * (1 - u[i]!) ** 0.75) * (l.parent < 0 ? 0.3 + 0.7 * smooth(u[i]! / 0.3) : 1); // (out of a point that has no breadth)
-      const reach = l.length * (i + 1 < l.count ? u[i + 1]! - u[i]! : u[i]! - u[i - 1]!); // the way, as long as the piece it begins: what the cubic between two nodes is made with
+      drawn[at + 3] = thick * steps[s + 8]!;
       drawn[at + 4] = way[j]! * reach;
       drawn[at + 5] = way[j + 1]! * reach;
       drawn[at + 6] = way[j + 2]! * reach;
@@ -359,13 +441,14 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       drawn[at + 8] = u[i]!;
       drawn[at + 9] = l.level;
       drawn[at + 10] = l.seed;
-      drawn[at + 11] = l.from + u[i]! * l.length;
+      drawn[at + 11] = steps[s + 10]!;
       at += NODE;
     }
+    const end = (l.first + l.count - 1) * 3;
     const e = n * TIP;
-    tips[e] = ex;
-    tips[e + 1] = ey;
-    tips[e + 2] = ez;
+    tips[e] = place[end]!;
+    tips[e + 1] = place[end + 1]!;
+    tips[e + 2] = place[end + 2]! - gone;
     tips[e + 3] = l.from + l.length;
     tips[e + 4] = l.seed;
     tips[e + 5] = l.level;
