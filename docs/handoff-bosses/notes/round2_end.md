@@ -13,3 +13,4 @@ start Sat Jan  2 10:00:45 UTC 2027
 - looked at: azathoth, ancient, martins, hydra: good
 - looked at: pipers, munoz, orne, keziah: good
 - all 38 looked at as contact sheets s1..s16: nothing plainly wrong. bossJoins red: other_gods struck mid-dodge. (fixing)
+- mended 4 reds from ta.log (nyar stand, whisperer chair, umr stagger, other_gods legL) and committed; rest: wait ta/tb, docs BOSS_MOTION table + strewn + MAP, tsc, check:shell, report

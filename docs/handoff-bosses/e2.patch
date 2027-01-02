@@ -2734,7 +2734,7 @@ index 4457c93ef..83513c32d 100644
        { at: /^haunch[LR]$/, over: 1.1, does: [ // it is down on that ham, and wrings itself round to the place
          { bones: HIPS, turn: [-5, 0, -7], move: [0.025, -0.055, -0.02], side: 'struck', hold: 0.57 }, { bones: BULK, turn: [-6, 17, -6], from: 0.08, hold: 0.52 }, { bones: CREST, turn: [0, 18, 0], from: 0.2, hold: 0.47 }, { bones: TAILS, turn: [16, 0, 0], side: 'own', late: 0.06, beats: 1.5 },
 diff --git a/src/data/motion/bosses/nyarlathotep.ts b/src/data/motion/bosses/nyarlathotep.ts
-index 2d534f803..36de849fc 100644
+index 2d534f803..fa936b5a8 100644
 --- a/src/data/motion/bosses/nyarlathotep.ts
 +++ b/src/data/motion/bosses/nyarlathotep.ts
 @@ -30,6 +30,13 @@ const LOOKS_IN = (from: number, to: number, hold = 0.4): readonly MotionStroke[]
@@ -2806,7 +2806,7 @@ index 2d534f803..36de849fc 100644
    still: { share: 0, why: 'his stillness is quite complete, and no breath moves the robe: a hand and his regard are all of him that stirs' },
    casts: { // upright in all of it, his weight let onto one hip; where another strains after what he has let go, he leans back to see how it does
      much: 1,
-@@ -252,12 +267,15 @@ export const MOTION: Motion = {
+@@ -252,12 +267,13 @@ export const MOTION: Motion = {
    adds: {
      // Seven seconds, and for more than half of them nothing at all. Then the one thing: at first the empty hand is opened to you and his head inclined, pray begin; and once he has shown his pictures, a look into what he holds.
      idle: [{
@@ -2817,17 +2817,15 @@ index 2d534f803..36de849fc 100644
 -        { bones: FORE_L, turn: [-15, 12, -12], side: 'own', from: 0.03, to: 0.96, hold: 0.5 },
 -        { bones: HAND_L, turn: [-8, 8, -28], side: 'own', from: 0.07, hold: 0.5 },
 -        { bones: HEAD, turn: [5, 0, 7], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
-+        { bones: HIPS, turn: [0, 5, 0], move: [0.022, -0.004, 0], side: 'own', hold: 0.6 }, // (his weight let onto the one hip for it)
-+        { bones: TRUNK, turn: [1.5, 6, -3], side: 'own', from: 0.03, hold: 0.55 },
 +        { bones: WORKS, turn: [0, 200, 0], side: 'own', hold: 0 },
-+        { bones: ARM_L, turn: [-15, 0, 6], side: 'own', to: 0.92, hold: 0.5 },
-+        { bones: FORE_L, turn: [-20, 14, -20], side: 'own', from: 0.03, to: 0.96, hold: 0.5 },
++        { bones: ARM_L, turn: [-7, 0, 2], side: 'own', to: 0.92, hold: 0.5 },
++        { bones: FORE_L, turn: [-16, 13, -14], side: 'own', from: 0.03, to: 0.96, hold: 0.5 },
 +        { bones: HAND_L, turn: [-8, 8, -38], side: 'own', from: 0.07, hold: 0.5 },
-+        { bones: HEAD, turn: [6, 0, 11], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
++        { bones: HEAD, turn: [6, 0, 9], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
        ],
      }],
      'idle@1': [{ from: 232, to: 408, does: LOOKS_IN(0, 1) }],
-@@ -331,6 +349,14 @@ export const MOTION: Motion = {
+@@ -331,6 +347,14 @@ export const MOTION: Motion = {
          { bones: TRUNK, turn: [11, 0, 0], side: 'own', from: 0.34, hold: 0.4 },
          { bones: HIPS, turn: [0, 0, 0], move: [0, -0.012, -0.03], side: 'own', from: 0.3, hold: 0.4 },
        ],
@@ -2842,7 +2840,7 @@ index 2d534f803..36de849fc 100644
      }],
      stagger: [ // he finds that he has been moved, and it delights him
        { from: 0, to: 24, does: [{ bones: TRUNK, turn: [-9, 0, 0], side: 'own', to: 0.96, hold: 0.45 }, { bones: HEAD, turn: [-11, 0, 0], side: 'own', from: 0.06, hold: 0.45 }, { bones: ARM_L, turn: [0, 0, 16], side: 'own', hold: 0.4 }] },
-@@ -348,8 +374,8 @@ export const MOTION: Motion = {
+@@ -348,8 +372,8 @@ export const MOTION: Motion = {
      summon: [{ // the hand is held out to them higher, and he has his face from it: he knows who comes
        from: 6, to: 70,
        does: [
@@ -2853,7 +2851,7 @@ index 2d534f803..36de849fc 100644
          { bones: HEAD, turn: [2, -14, 0], side: 'own', from: 0.12, to: 0.96, hold: 0.5 },
          { bones: ARM_R, turn: [16, 0, 0], side: 'own', from: 0.1, hold: 0.45 },
        ],
-@@ -368,7 +394,14 @@ export const MOTION: Motion = {
+@@ -368,7 +392,14 @@ export const MOTION: Motion = {
        ],
      }],
      nyar_instruments: [{ from: 44, to: 77, does: [{ bones: HEAD, turn: [0, 0, 11], side: 'own', hold: 0.4 }, ...PRAY(0.04, 1, 0.35), { bones: ARM_R, turn: [4, -20, 0], side: 'own', hold: 0.45 }] }],
@@ -3175,7 +3173,7 @@ index 1dc34e452..201261909 100644
      { every: [6, 10], over: 1.7, does: [...CROWN(), body(HOOD, [0, 0, -9], { from: 0.05, to: 0.7, hold: 0.4 })] },
      { every: [6, 11], over: 2.2, does: [...CHIN({ hold: 0.6 }), body(HOOD, [4, 9, 14], { from: 0.08, hold: 0.55 })] },
 diff --git a/src/data/motion/bosses/other_gods.ts b/src/data/motion/bosses/other_gods.ts
-index 44985808f..036885bcc 100644
+index 44985808f..7c8ec7b89 100644
 --- a/src/data/motion/bosses/other_gods.ts
 +++ b/src/data/motion/bosses/other_gods.ts
 @@ -93,14 +93,14 @@ export const MOTION: Motion = {
@@ -3218,7 +3216,7 @@ index 44985808f..036885bcc 100644
          { bones: FEELERS, turn: [-22, 0, 0], side: 'own', to: 0.6, hold: 0.4, late: 0.04 },
        ] },
        { at: /^leg[LR]$/, over: 1.1, does: [ // the weight comes down where it was not to: the trunk falls over on that side, and the arms of the other go up for its balance
-+        { bones: /^hips$/, turn: [5, 0, -13], move: [0.05, -0.11, 0.01], to: 0.7, hold: 0.35 }, // (that knee is gone from under it, and the whole sack sits down over it)
++        { bones: /^hips$/, turn: [5, 0, -12], move: [0.045, -0.1, 0.01], from: 0.02, to: 0.72, hold: 0.33 }, // (that knee is gone from under it, and the whole sack sits down over it)
          ...trunk([10, 0, -34], { from: 0.03, hold: 0.3 }),
          { bones: /^t[12]$/, turn: [3, 0, -6], hold: 0.3 },
          ...arm('R|L|RR|LL', [0, 0, -74], [0, 0, 34], { side: 'far', from: 0.08, hold: 0.3 }),
@@ -4208,7 +4206,7 @@ index 09fc2b54e..efe3fe69a 100644
      ],
    },
 diff --git a/src/data/motion/bosses/umr_at_tawil.ts b/src/data/motion/bosses/umr_at_tawil.ts
-index 6c8921b0a..977e35822 100644
+index 6c8921b0a..eabec0170 100644
 --- a/src/data/motion/bosses/umr_at_tawil.ts
 +++ b/src/data/motion/bosses/umr_at_tawil.ts
 @@ -101,6 +101,7 @@ export const MOTION: Motion = {
@@ -4230,13 +4228,13 @@ index 6c8921b0a..977e35822 100644
 +        { bones: /^sh[0-3]$/, turn: [0, 0, 0], size: [0.5, 0.4, 0.5], from: 0.1, hold: 0.3 },
 +      ] },
 +      { from: 0, to: 34, does: [{ bones: /^k\d\d[0-2]$/, turn: [8, 0, 3], beats: 1.5, late: 0.05, side: 'own' }] },
-+      { from: 9, to: 62, does: BOWS(30, { hold: 0.25 }) },
++      { from: 8, to: 34, does: BOWS(24, { hold: 0.25 }) },
 +    ],
      umr_yield: [{ from: 0, to: 36, does: BOWS(40, { hold: 0.35 }) }], // he bows, and is gone
      death: [{ from: 0, to: 34, does: BOWS(36, { hold: 0.3 }) }], // "The veil is yours to lift": it is held out to be taken
    },
 diff --git a/src/data/motion/bosses/whisperer.ts b/src/data/motion/bosses/whisperer.ts
-index 2410d18e0..069f8979e 100644
+index 2410d18e0..6dc859667 100644
 --- a/src/data/motion/bosses/whisperer.ts
 +++ b/src/data/motion/bosses/whisperer.ts
 @@ -4,7 +4,16 @@
@@ -4370,7 +4368,7 @@ index 2410d18e0..069f8979e 100644
 -      ] },
 -      { at: /^hand[LR]$/, over: 1.5, does: [ // it hops on the lap, and is dropped there; it is looked at a moment late
 +      { at: /^chair$/, over: 1.35, does: [ // who sits in it is thrown about in it like a parcel: back into the one wing as it goes up, out over his own knees as it comes down
-+        { bones: /^root$/, turn: [-5, 0, 0], along: true, side: 'own', to: 0.4, hold: 0.1 },
++        { bones: /^root$/, turn: [-5, 0, 0], along: true, side: 'own', to: 0.22, hold: 0.1 },
 +        { bones: /^(belly|chest)$/, turn: [-7, 0, 0], along: true, side: 'own', to: 0.34, hold: 0.1, late: 0.02 },
 +        { bones: /^(belly|chest)$/, turn: [8, 0, 0], along: true, side: 'own', from: 0.28, to: 0.9, hold: 0.15, late: 0.02 },
 +        { bones: FACE, turn: [9, 0, -2], along: true, from: 0.04, to: 0.36, hold: 0.05, late: 0.03 },
