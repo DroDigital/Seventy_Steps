@@ -16,7 +16,7 @@ import type { Game } from '../systems/components';
 import { ailsOn, ailing } from './ailShown';
 import { GORE_SETTING, type Blood } from './blood';
 import type { Figure } from './figures';
-import { kindle, standFire, throwFire } from './looseFires';
+import { kindle, standFire } from './looseFires';
 import type { BodyPoints } from './models/bodyPoints';
 import { hexToRgb, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
@@ -33,6 +33,7 @@ const COLOUR = Object.fromEntries(Object.entries(AIL_COLOUR).map(([k, v]) => [k,
 const [WHITE, ICE, SMOKE, STEAM]: Rgb[] = [[1, 1, 1], [0.8, 0.92, 1], [0.16, 0.14, 0.13], [0.8, 0.82, 0.84]];
 const [WEAK, TURNED]: Rgb[] = [[1, 0.9, 0.66], [0.46, 0.45, 0.44]];
 const JOINTS = ['head', 'torso', 'armR', 'armL', 'elbowR', 'elbowL', 'legR', 'legL', 'kneeR', 'kneeL', 'body', 'chest'] as const; // of a figure
+const BURNS: readonly (typeof JOINTS)[number][] = ['armL', 'chest', 'armR', 'elbowL', 'legR', 'elbowR', 'torso', 'legL', 'kneeR']; // and where he burns, as they are taken
 
 export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPoints, headOf: (id: Entity) => V3 | undefined): AilFx {
   const c = g.ecs.c;
@@ -41,6 +42,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
   const alight = new Set<Entity>(); // whose flames give a light
   const standsOn = new Map<Entity, number[]>(); // its joints that burn (`rootsOf`)
   const breaths = new Map<Entity, number>(); // when each breathes next
+  const caught = new Map<Entity, number>(); // when each caught fire
   let last = NaN;
   let clock = 0; // the render second of the last picture
   const ground = (x: number, z: number): number => (fx.ground ?? g.world.ground)(x, z);
@@ -73,11 +75,12 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     return p && b ? { x: p.x, y: p.y + b.height * 0.9, z: p.z } : undefined;
   }
 
-  /** Where the flames stand on it: `n` of its joints, most of them its upper ones, for fire climbs. Chosen once, so that none leaps from one to another. */
+  /** Where the flames stand on it: `n` of its joints, more of its upper ones than its lower, for fire climbs, but never its head alone. Chosen once, so that none leaps from one to another. */
   function rootsOf(id: Entity, n: number): number[] {
+    if (drawn.has(id)) return BURNS.slice(0, n).map((j) => (JOINTS.indexOf(j) + 0.5) / JOINTS.length);
     const tried = Array.from({ length: n * 3 }, (_, i) => ({ k: share(id * 0.377 + i * 0.618034), y: 0 }));
     for (const t of tried) t.y = some(id, t.k)?.y ?? 0;
-    return tried.sort((a, b) => b.y - a.y).filter((_, i) => i % 2 === 0).slice(0, n).map((t) => t.k);
+    return tried.sort((a, b) => b.y - a.y).filter((_, i) => i % 2 === 0 || i > n).slice(0, n).map((t) => t.k);
   }
 
   const bleeds = (id: Entity): Rgb | null => {
@@ -115,8 +118,8 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
       for (let i = 0; i < AIL_FX.burst.puffs; i++) cloud({ x: p.x + rand(-0.3, 0.3) * k, y: p.y + rand(-0.4, 0.4) * k, z: p.z + rand(-0.3, 0.3) * k }, COLOUR.poison, 0.3 * k, rand(0.1, 0.5), 0.5, 1.3);
       for (let i = 0; i < AIL_FX.burst.drops; i++) bead(p, COLOUR.poison, rand(0.04, 0.07) * k, [rand(-1.6, 1.6) * k, rand(0.6, 2.6) * k, rand(-1.6, 1.6) * k]);
     },
-    burn(_, p, h) {
-      throwFire(p.x, p.y - h * 0.3, p.z, h * 0.85, { own: Math.random(), gain: 1.1 });
+    burn(id, p, h) {
+      caught.set(id, clock); // (its flames leap up: `surge`)
       for (let i = 0; i < AIL_FX.burst.sparks; i++) spark(p, 2.4 * Math.sqrt(h / 1.8));
     },
     frost(_, p, h) {
@@ -236,16 +239,20 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         }
         if (holds('burn') > 0) {
           burning.add(id);
-          const { flames, tall: [lo, hi], most, light, halo } = AIL_FX.burn;
+          const { flames, tall: [lo, hi], most, before, surge, light, halo } = AIL_FX.burn;
+          const leap = 1 + surge[0] * Math.exp(-Math.max(0, time - (caught.get(id) ?? -9)) / surge[1]);
           let [x, y, z, n] = [0, 0, 0, 0];
           const roots = standsOn.get(id) ?? standsOn.set(id, rootsOf(id, flames)).get(id)!;
           for (let i = 0; i < roots.length; i++) {
             const own = share(id * 0.377 + i * 0.618034);
             const p = some(id, roots[i]);
             if (!p) continue;
-            const full = Math.min(most, h * (lo + (hi - lo) * share(own * 7.7)));
-            const height = full * holds('burn') * (0.88 + 0.12 * Math.sin(time * 11 + i * 2.1));
-            standFire(p.x, p.y - height * 0.1, p.z, height, { own, gain: 1.05, full, wide: 1.25, form: i % 3 === 0 ? 'mantle' : 'lick' }); // (a broad one among the tongues, or it stands there like a chandelier)
+            const front = i % 2 === 1; // (one that stands in the middle of a limb is hidden by it: every other one burns on the side he is seen from, and lower, so that he is still seen)
+            const full = Math.min(most, h * (lo + (hi - lo) * share(own * 7.7))) * (front ? before[1] : 1);
+            const height = full * leap * holds('burn') * (0.88 + 0.12 * Math.sin(time * 11 + i * 2.1));
+            const way = Math.max(0.01, Math.hypot(eye.x - p.x, eye.z - p.z));
+            const out = front ? before[0] * k : 0;
+            standFire(p.x + ((eye.x - p.x) / way) * out, p.y - height * 0.12, p.z + ((eye.z - p.z) / way) * out, height, { own, gain: 1.05, full, wide: 1.25, form: i % 3 === 0 ? 'mantle' : 'lick' }); // (a broad one among the tongues, or it stands there like a chandelier)
             [x, y, z, n] = [x + p.x, y + p.y, z + p.z, n + 1];
           }
           if (n) kindle(`ail:${id}`, { x: x / n, y: y / n + 0.2, z: z / n, kind: 'fire', flame: 0, halo: halo * k, haloGain: 0.35 * holds('burn'), power: light * holds('burn') });
@@ -286,6 +293,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
         if (burning.has(id)) continue;
         kindle(`ail:${id}`, null);
         standsOn.delete(id);
+        caught.delete(id);
         alight.delete(id);
       }
       for (const id of burning) alight.add(id);

@@ -56,7 +56,7 @@ export const AIL_FX = {
   burst: { drops: 16, gush: 1.3, sparks: 18, shards: 16, puffs: 9, motes: 10 },
   bleed: { drips: 2.4, hurried: 5, opens: 9 },
   poison: { beads: 5, vapour: 1.6 },
-  burn: { flames: 7, tall: [0.3, 0.56], most: 2.6, sparks: 9, smoke: 5, light: 0.55, halo: 0.8 }, // `tall`: a flame against the body's height; `most`: metres
+  burn: { flames: 9, tall: [0.22, 0.46], most: 2.4, before: [0.24, 0.7], surge: [0.9, 0.3], sparks: 9, smoke: 5, light: 0.55, halo: 0.8 }, // `tall`: a flame against the body's height; `most`: metres; `before`: how far before it every other one stands, metres for a man's height, and how tall, of its own; `surge`: how much taller they all go up as it catches, and for how many seconds
   frost: { mist: 6, flakes: 4, breath: 2.3 }, // `breath`: seconds between two
   delirium: { motes: 7, eyes: 3 },
   bite: { weak: 9, turned: 5 },
