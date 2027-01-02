@@ -4,3 +4,4 @@
 - candidates in patch1.json; being photographed
 - 09:45 src/data/eyeLights.ts edited: places for the_hound, deep_one, mother_hydra, the_outsider, serpent_man#eldritch, dunwich_horror; serpent_man's places taken out. (Another hand had set right the Hound's quotation at 09:14: kept.) NOT yet seen in the game, test_copy not yet changed.
 --- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
+- 09:58 tests/eyeLights.test.ts passes (71). eye_shots' open world crashes for memory; photographing with arena_eyes.mjs (arena, top row old line, lower row new line)

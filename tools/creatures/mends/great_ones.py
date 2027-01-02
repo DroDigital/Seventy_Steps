@@ -14,6 +14,7 @@ GOLD = (150, 120, 74)  # her girdle's, and the sash's
 THICK = 0.0245  # how high the roll is at the most, where the cloth runs out over it without a crease
 STEP = 3  # degrees
 MIDDLE = -0.0020, 0.0212  # what the gown hangs about (x, z), the body one high
+CLOTH = (186, 178, 162), 0.66  # the gown's, and how light
 STONE, PALE = (176, 167, 150), 0.70  # her skin, and how light it is in the mean (0 black, 1 white)
 HAIRLINE = ((0.746, 0.778, 0.810, 0.826, 0.842, 0.857, 0.873, 0.889, 0.905, 0.921, 0.937, 0.960),
             (-0.023, -0.005, 0.009, 0.015, 0.030, 0.044, 0.062, 0.078, 0.090, 0.100, 0.107, 0.117))  # heights on the head, it being one high, and how far ahead its hair begins there
@@ -66,10 +67,15 @@ def _bare(p):
 
 def _great_one(p):
     """Her gown is "pale grey-white, going to a dusk violet at its hem", as the vapours are they dance in (docs/creature_models/great_ones.md): it came brown
-    there with dust. Its border, "a faint dull gold", was gold before and grey behind: it is gold all round. Her arms and her breast are of the face's stone."""
+    there with dust. Its border, "a faint dull gold", was gold before and grey behind: it is gold all round. Her arms and her breast are of the face's stone.
+    And it was painted lit from her left and ahead: on her right and behind it hung in a brown shade, half as light, and by moon near black beside the white mantle. It is one
+    cloth all round, each pleat as deep as it came."""
     q, _ = p.at
     _, top = rim(q[p.laid], MIDDLE)
     border = ramp(0.0015, -0.0005, q[..., 1] - at_bearing(top, q[..., 0] - MIDDLE[0], q[..., 2] - MIDDLE[1]))
+    cloth = (1.0 - border) * (1.0 - _bare(p)) * ramp(0.085, 0.065, p.strength)
+    was = p.L.copy()
+    p.evened(CLOTH[1], 0.75, cloth, wide=0.05, most=1.9).dye(CLOTH[0], 0.6, cloth * ramp(1.05, 1.35, p.L / np.maximum(was, 1e-3)))
     down = ramp(0.50, 0.02, q[..., 1]) * ramp(0.158, 0.146, np.abs(q[..., 0])) * (1.0 - border)
     p.dye((112, 100, 136), 0.80, down).light(0.90, down)
     p.evened(0.52, 0.50, border, wide=0.03, most=1.5).dye(GOLD, 0.85, border)
