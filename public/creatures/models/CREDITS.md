@@ -506,7 +506,7 @@ model stands in the model's own file and in its sheet (docs/creature_models). Th
 the bodies above. "Repainted", where an entry says it, is what was done to the page it wore before. Not the generator's to the
 byte are:
 
-- **mended, on the generator's own picture** (168 of the 219), only where it went against the tale or where the pieces of one
+- **mended, on the generator's own picture** (170 of the 219), only where it went against the tale or where the pieces of one
   body did not agree, by a script that turns a hue, balances a light or lays the picture's own matter over a place, never by a
   brush (`tools/creatures/mends/`, each with the words it answers to): `ancient_ones`, `ancient_ones_a2`, `ancient_ones_fold`,
   `ancient_ones_mitre2`, `ancient_ones_sceptre`, `azathoth_dome`, `azathoth_mass`, `azathoth_mouth`, `azathoth_rope`,
@@ -530,9 +530,9 @@ byte are:
   `tsathoggua_ear`, `umr_body_a4`, `umr_fold_p1`, `umr_sphere_p1`, `venusian_man_lizard`, `wamp`, `wamp_leg`, `whisperer`,
   `wilbur_whateley`, `wilbur_whateley_leg`, `wilbur_whateley_trunk`, `yeb`, `yeb_tendril`, `yekubian`, `yekubian_arm`,
   `yekubian_box`, `yithian_case`, `yithian_claw`, `yithian_cone`, `yithian_feeler`, `yithian_limb3`, `yithian_mirror`,
-  `yithian_pen`, `yithian_weapon`, `yithian_wheel`, `ym_bhi`, `zann_curtain`, `zann_man`, `zann_sheet`, `zkauba_arm`,
-  `zkauba_clock`, `zkauba_clothes`, `zkauba_head`, `zkauba_hidden`, `zkauba_key`, `zkauba_mitten`, `zkauba_snout`,
-  `zkauba_trunk`, `zoog`;
+  `yithian_pen`, `yithian_weapon`, `yithian_wheel`, `ym_bhi`, `zann_boards`, `zann_curtain`, `zann_frame`, `zann_man`,
+  `zann_sheet`, `zkauba_arm`, `zkauba_clock`, `zkauba_clothes`, `zkauba_head`, `zkauba_hidden`, `zkauba_key`, `zkauba_mitten`,
+  `zkauba_snout`, `zkauba_trunk`, `zoog`;
 - **sampled a second time from the originals' own colours**, for pieces that are laid on a body many times over
   (`<id>_laid.jpg`): `albino_penguin`, `ancient_ones`, `azathoth`, `beast_in_the_cave`, `being_of_ib`, `black_man`, `bokrug`,
   `cat_from_saturn`, `cats_of_ulthar`, `charles_le_sorcier`, `colossus_pyramids`, `cthulhu`, `cthulhu_cultist`,

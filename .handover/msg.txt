@@ -1,14 +1,17 @@
-The investigator without the extra light, Carter's own skin, and a check of every level of a second skin
+Mend what the last judges and the last code review found
 
-His picture carries his brightness itself since its third mending, so the light the shader gave his
-shadows (PLAYER_LIGHT.lift) is gone: he stands as bright beside his old self, and his darks are dark.
-The body he falls back on is coloured by the same dressing as the one he wears (tests/playerLight.test.ts
-found it a round behind).
+The judges held 36 forms against the game as it was. Mended in the
+generator's own pictures and dressed again: Hastur's brow, the serpents of
+Mother Hydra, Tsathoggua's left eye, Shub-Niggurath's ropes, Rhan-Tegoth's
+third eye, the thing in the shunned house, the serpent man's tail, the
+shoulders of the High Priest's second body, Azathoth's domes, Erich Zann
+with his curtains and the wood of his window, and Carter's waistcoat.
 
-Carter's temples, a white glare with no skin in it, are the skin of his own face.
-
-tools/creatures/wear_levels.py holds every farther level of a dressed body against the nearest, in every
-skin it has; wear.py says its result of each body it dresses. None of the 103 has anything to look at.
+The code review: the picture beside the gore setting waits for its
+creature's own picture and is drawn anew; a slow line no longer makes the
+game give a picture up and begin it again for ever; six photographing tools
+no longer lose a creature's lit marks; the dressing tool takes a creature
+that has no hurt shape yet.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX
