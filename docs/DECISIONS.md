@@ -9620,3 +9620,53 @@ The author had seen a picture of the first one (a flower of light that opened, a
 - **Its voice** is made of the voices of this game's people, set to one tone and its overtones ("the hearer began to translate the waves into speech-forms known to him", *Through the Gates of the Silver Key*), and what it is sung to mutters, four times too slow, what it dreams. No demon, no growl, no choir from a church.
 - **Both answers to it are worth the same** (the author's rule of this morning): whoever looks away keeps his mind and his night, whoever stays has seen the end of it; one insight each.
 - One line of somebody else had to change, since it said that the thing made no sound: St. John's friend is told now that it was singing, and says as before that then it is none of his.
+
+### 2027-01-02, the thing in the night sky in the running game
+
+What was composed at a desk was then played in the game, four times from end to end, and each time looked at picture by picture. What that changed, and why:
+
+- **It hangs in the game's own sky**, drawn after the stars and before the clouds by the sky's own shader (`shaders/claimAir.ts`), and is woven of the lattice that the mist is woven of: the sky's own noise rests on a sine, and no two makers of graphics cards have the same, so whatever is composed on it is composed for nobody else's machine. That lattice has its grain upright and level, and a wide blot of red read straight from it came with a straight edge: it is read aslant.
+- **Near an anomaly** its blue limbs turned violet and its red lay flat as a poster, since the picture bends its colours there. While it is over him the picture keeps the sky's own (`uOwnSky`).
+- **What was taken out of it, because it could be named**: a small red flower about the point as the gold went (its light draws in to a single star now), two round dark folds side by side that looked like the eyes of a face (drawn out aslant), a clean edge between gold and red (red soaks through in blots, and the gold hangs on in rags), stars as even as wallpaper in the last part (they stand in drifts). Where the gold is brightest it has folds.
+- **Where it can come.** The lens needs the point and the sky about it free, and stands where nothing else is a sight of its own: 24 m from a horror's court and 26 from a gate (their fog hung before the picture like a curtain), 48 from a place with a light of its own. And clear of roofs: on the campus a chimney stood three degrees under the point, and the whole sky seemed to come out of it. Of 180 places on the roads of the six waking lands 102 will do. Between walls the silence waits up to fourteen seconds for him to come out.
+- **Nothing else speaks into it.** From the moment the crickets stop until nine seconds after they begin again there is no name of a place, no hint, no stranger's word overheard, no leaf let go by a tree. The insects stop at once, as at a word, and the wind dies after them.
+- **The light that falls on him and on nothing else** (64th to 68th second) comes from straight above. It was to come from the thing; but he stands with his back to us, and a light before him cannot be seen.
+- **The ring that stays is made of what lay there anyway**, pushed outward: stems laid down in grass, leaves, stalks and dust on bare ground. Painted light looked like a sunburst, and the first ring of leaves like a wreath on a door; they are fewer, duller and looser now. On bare ground it is drawn closer about him (1.6 m, in grass 2.45), for so much of it does the last picture hold. It lies there for the rest of the journey, and is the only proof he has.
+- **The four songs after it** begin with two seconds of silence, and their words come up on the screen as they are sung: a machine that writes down speech understood three of the four couplets, and a player should not have to do better. The stars keep time to it while it sings.
+- **The notebook's page is read aloud**, once, at the first rest after that night, over the game's own sound, because it holds what the night is for: *I make it twelve.*
+- **Whom one can ask whether they heard it**: nine people, each with an answer that could be nobody else's. The one to look for is the night operator's. She has had breathing on two lines since that night: one is the ward at St. Mary's where the eleven sleepers breathe together. *The other's the library. That's just the one.* The investigator lay down on a bench in the library. She does not know whom she is telling.
+- **Measured** in the street in Arkham, in software: 1,190 draws and 7.5 million triangles with it against 1,045 and 5.3 million without; 2.1 seconds a picture against 1.9.
+- **What fell short.** Nobody has heard it yet: its sound was judged by its spectrogram, by its loudness and by a machine that writes down speech, and the fourth couplet was the one that machine did not understand. The voice that sings alone in the last song is a spoken voice laid on notes. How it runs on a real graphics card is not known.
+
+### 2027-01-02, five steps on the good road
+
+The ground of what the author asked for the same day ("both paths should present balanced advantages and disadvantages, maintaining parity between the two options"; `docs/OUTSIDENESS.md` 8):
+
+- **It is counted in people, not in points.** His road is counted in lines on a page; this one in the names of those one stood by. A name counts once everything between oneself and that person is right, also if it was wrong before: whoever comes back loses nothing but time. The first step is to have told one person the truth about that night, and none of the others stands without it.
+- **Nobody can stand on both.** How far up the one road somebody may go depends on how far up the other they are (at his first three stages no higher than five, five and three); a name that is wronged takes its step with it on the spot, and gives it back as quickly.
+- **Each step is taken at a rest**, one at a time, as his are, and each has a gift and a price of the same size as the one across from it.
+- **Measured**: forty lives of each kind, played through by rule. Both roads' steps fall in the same lands: the Campus, the Campus, Arkham, Dunwich, Providence.
+
+### 2027-01-02, nobody kneels at the throne who has not gone the whole way
+
+The author's words of 28 December: "the current herald/bad ending should only be accessible once the player surpasses a defined corruption threshold", and "The other endings should also be only reached with the right decisions and quests, so the player can’t just simply choose an ending like it currently is."
+
+- **E beside the tall man at the Court ended the dream for whoever came.** It no longer does. He looks at one and says why not (*You are still very nearly human.*), and one sees which of it is wanting, by what he looks at: the sky, one's hand, one's name, one's coat, one's page. He does not say it, for he never explains himself.
+- **Once nothing is wanting it takes three times**: he asks for the names of those who stood by one, has them read to him, and then asks whether they shall go up. The names could be given away by the rules before, and nothing in the game asked for them.
+- **The last page tells the truth about people who were merely met.** It spoke of some as if their favour had been done.
+- **The key is seen**: in his hand at the last sign, turning as far as it will go; and the one dreamt before the Guide is bright enough to be followed through its nine turnings, each of which is told as it is learned, with how many that makes.
+
+### 2027-01-02, the book looked at again, and what a good answer is worth
+
+- **A good answer takes off exactly what the wrong one beside it would have put on** (the author, 29 December: "making good decisions should also lower the state of corruption accordingly"); it had been a little less. The page holds sixty, its oldest lines fade by themselves, and a wrong that is put right takes its whole weight with it.
+- **Four thousand lives lived against it**: whoever answers well has the hand free at the end every time and never the throne; whoever answers ill the other way round; whoever answers by chance has the throne within reach in something over a quarter of the lives, and the free hand in about as many; and of those who turn round in the middle 96 to 100 in a hundred are free again. Nobody was locked out of everything.
+- **One sees it happen**: the line goes pale in the talk itself, and the book, opened afterwards, changes before one's eyes.
+- Nine questions that only ask no longer use up the good answer beside them.
+
+### 2027-01-02, faces by their own lanterns
+
+Whoever waits at a place has a lantern beside them, and it ate their faces: a lamp a step away burnt cloth and skin to one flat colour. Close lamplight falls more softly on everybody now but the investigator. The mist thins between the one who looks and whoever waits, so that a priest by a wall in the rain can be seen from the road at all; and their lantern's glow is broader from far off, which is what one steers by. And a picture in the journal that was taken before somebody's body had been loaded was kept for good (Alice stood there as a figure made of boxes): until the body is there, her place shows the Elder Sign.
+
+### 2027-01-02, forty levels for thirty
+
+With the people who wait at the places and their quests, whoever did all that the world asks had bought the last of the ninety levels before the last lands, and from then on Echoes were worth nothing to them, on that journey or any after. There are forty of each now. A horror's fight hardly knows it: what is past its standing counts for next to nothing there, as it has since the rebalance, so these ten are for the road. The bar of Vigour grows with them and keeps clear of the compass, also in the smallest picture (looked at, 1280 × 720 and 640 × 360).

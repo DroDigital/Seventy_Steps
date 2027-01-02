@@ -15,7 +15,7 @@ import { createWorldMaterial, worldUniforms } from './worldMaterial';
 
 export const CLAIM_RING = {
   reach: 2.45, // metres: how far about him it lies where stems grow...
-  bare: 1.6, // ...and on bare ground, where it has to be seen whole by a lens that stands two metres behind him (data/claimWhen.ts `CLAIM_GRASS`)
+  bare: 1.6, // ...and on bare ground, where it has to be seen whole by a lens that stands two metres behind him (data/claimLens.ts `CLAIM_GRASS`)
   sight: 70, // ...and from how far off it is seen
   lift: 0.03, // what is drawn of it on bare ground, over that
 } as const;

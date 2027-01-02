@@ -102,6 +102,7 @@ try {
         writeFileSync(`${out}/play-${view}-${label.replace(/ /g, '_')}.png`, picture);
         all.push({ label: `${view} ${label}`, url: `data:image/png;base64,${picture.toString('base64')}` });
       });
+      await blind(page, true); // (or the sheet waits for a frame of the game between each two of its pictures)
       save(`play-${view}.png`, await page.evaluate(async ({ all, cols }) => {
         const { sheet } = await import('/tools/claim/sheet.ts');
         const shots = [];
