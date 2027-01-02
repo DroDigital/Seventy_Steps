@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
-import { ailsOn } from './ailShown';
+import { ailsOn, bloodSeen } from './ailShown';
 import type { Figure } from './figures';
 
 /** Lets a material of theirs show them. */
@@ -18,7 +18,7 @@ export function takesAils(m: THREE.ShaderMaterial): void {
 export function layFigureAils(f: Figure, id: Entity, foot: number): void {
   const s = ailsOn(id);
   for (const m of f.materials) {
-    (m.uniforms.uAiled?.value as THREE.Vector4 | undefined)?.set(s?.bleed ?? 0, s?.poison ?? 0, s?.burn ?? 0, s?.frost ?? 0);
+    (m.uniforms.uAiled?.value as THREE.Vector4 | undefined)?.set(bloodSeen(s?.bleed), s?.poison ?? 0, s?.burn ?? 0, s?.frost ?? 0);
     (m.uniforms.uAiledMind?.value as THREE.Vector2 | undefined)?.set(s?.delirium ?? 0, foot);
   }
 }

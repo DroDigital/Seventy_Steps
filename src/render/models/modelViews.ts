@@ -7,7 +7,7 @@
  * its veils are formViews.ts's. Read-only on the simulation.
  */
 
-import { layAils } from '../ailShown';
+import { fadeAils, layAils } from '../ailShown';
 import * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import { bodyOf } from '../../data/bodies';
@@ -33,6 +33,7 @@ import { FAR_READ, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
 import { EYE_LIGHT, eyeLightOf } from '../../data/eyeLights';
 import { SIM } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
+import { SKIN_AIL } from '../shaders/skinRow';
 import { pixelAt } from '../eyeLights';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -254,6 +255,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     const scale = bodyOf(first).height / was.height;
     whole(first, was, x, y, z, scale, d.realm, d.sky, d.weird, d.id);
     batch.rows.set(HEAD, o);
+    batch.rows.fill(0, o + HEAD.length, o + SKIN_HEADER * 4); // (it bears no wound; a row holds what was last written in it)
+    fadeAils(husk.ails, frame, 0); // (a fire that had the body goes out on what it has left)
+    batch.rows.set(husk.ails, o + SKIN_AIL * 4);
     let s = scratch.get(was);
     if (!s) scratch.set(was, (s = createScratch(was.bones.length)));
     if (mats.length < was.bones.length * 12) mats = new Float32Array(was.bones.length * 12);
@@ -504,6 +508,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       body.gaze = gazeOf(model, mats, body.gaze); // where a gaze that is bent on the investigator comes from (render/stoneGaze.ts)
       body.eyes = eyesOf(model, mats, body.eyes);
       body.beam = beamOf(model, mats, body.beam);
+      layAils(d.id, rows, o); // what ails it (ailShown.ts), before a limb that comes off takes it along
       if (struck) {
         const lying = falls && kind === 'death' && !pin ? fallen.take({ id: d.id, key, model, skin: recipe.skin ?? 'base', place, chains: body.chains, gore: struck, carve, s }, time) : undefined;
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: lying ? 0 : d.look.dissolve ?? 0, carve, falls: lying, jolt: plan && !lying ? (blow, bone, x, y, z) => {
@@ -520,7 +525,6 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / bodyShown(unseen, bared)), rows, o, bared);
         if (hasVeils(model)) forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve, gaps: false }); // (veils over a body: their light and mist; its wounds are its own)
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
-      layAils(d.id, rows, o); // what ails it (ailShown.ts)
       fallen.hold(d.id, rows.subarray(o, o + batch.stride));
       const keep = kind === 'death' && struck ? keptParts(model, recipe.keeps) : null; // what its death leaves behind, posed by the death but never gone (modelRemains.ts)
       if (!keep) remains.drop(d.id);

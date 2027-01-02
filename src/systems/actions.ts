@@ -161,6 +161,7 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
     saltFlask(g); // with the salt chosen for it (2026-12-23)
   }
   if (action === 'coat' && readyOil(g) === null) return refuse('bladeOil'); // (the oil is spent only when the cloth has run the blade: bladeOils.ts)
+  if (action === 'coat') g.player.cloth = readyOil(g); // the one chosen now, and no other, whatever is chosen on the way
   if (move === 'pour') takeUpOil(g); // the oil chosen now is the one that is poured (2026-12-29: a choice changed on the way changed the flask in his hand)
   if (st && cost) spend(st, cost * spentShare(g), true);
   startMove(a, move);

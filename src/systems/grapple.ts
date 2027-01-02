@@ -7,7 +7,7 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { yawOf, type XZ } from '../core/geom';
+import { distXZ, yawOf, type XZ } from '../core/geom';
 import type { InputFrame } from '../core/input';
 import { GRIP_PATHS } from '../data/gripPaths';
 import { gripAt } from '../data/gripPath';
@@ -55,7 +55,7 @@ export function seize(g: Game, by: Entity, target: Entity): void {
   Object.assign(p, { buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, listening: null, kneeling: null, knock: null, escape: 0 });
   p.held = {
     pose: { style: GRIPS[move].style, t: 0, wrench: 0, hurt: 0, lift: 0, bow: GRIPS[move].bows },
-    by, move, rank: rankOf(g, by), made: 0, pressed: -Infinity, kept: 0, hurts: 1, worry: 0, from: { ...transform.get(target)!.pos },
+    by, move, rank: rankOf(g, by), made: 0, pressed: -Infinity, kept: 0, hurts: 1, worry: 0, gap: distXZ(transform.get(by)!.pos, transform.get(target)!.pos), from: { ...transform.get(target)!.pos },
   };
   g.events.emit('HeldFast', { entity: target, by, style: GRIPS[move].style });
 }
@@ -213,12 +213,15 @@ function step(g: Game, p: Pilot): void {
     if (aa.worry) aa.worry.was = aa.worry.now;
     return;
   }
+  const between = (): number => distXZ(g.ecs.c.transform.get(h.by)!.pos, g.ecs.c.transform.get(p.id)!.pos);
+  if (between() - h.gap > HOLD.parts) return letGo(g, p, 'freed'); // (a journey, a gate, or the companion set down beside the host: nothing reaches so far)
   const { wrenches, hurts, over } = HOLD.rank[h.rank];
   h.pose.t++;
   h.pose.hurt++;
   h.pose.wrench = Math.max(0, h.pose.wrench - HOLD.ebbs);
   worry(h, p.id, aa);
   place(g, p, h, aa);
+  h.gap = between();
   if (h.made >= wrenches) return letGo(g, p, 'torn');
   if (h.hurts < hurts.length && h.pose.t >= hurts[h.hurts][0]) {
     const hit = aa.moves[h.move].hit!;

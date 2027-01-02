@@ -69,6 +69,19 @@ describe('the weapon oils', () => {
     expect(seen).toEqual(['aconite', 'rime', 'aconite']);
   });
 
+  it('another chosen while the cloth runs is the next, and not the one that is laid', () => {
+    const g = bench();
+    g.player.bladeOil = 'leech';
+    steps(g, 1, press('coat'));
+    steps(g, 10);
+    steps(g, 1, press('nextCoat'));
+    expect(readyOil(g)).toBe('aconite');
+    steps(g, COAT.frames);
+    expect(coatOn(g)?.oil).toBe('leech');
+    expect(g.player.bladeOils).toEqual({ ...noBladeOils(), leech: 1, aconite: 2, phosphorus: 2, rime: 2, moontree: 2 });
+    expect(readyOil(g)).toBe('aconite');
+  });
+
   it('go on as the cloth has run the blade, and are kept when a blow cuts it short', () => {
     const g = bench();
     g.player.bladeOil = 'leech';

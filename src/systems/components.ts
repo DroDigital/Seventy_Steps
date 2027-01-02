@@ -369,6 +369,7 @@ export interface Pilot {
   flask: SaltId | null; // ...and the one in the flask last taken up to throw
   bladeOils: Record<BladeOilId, number>; // the weapon oils carried (2026-12-29: bladeOils.ts)...
   bladeOil: BladeOilId | null; // ...the one chosen as next to hand (null: whichever comes first)...
+  cloth: BladeOilId | null; // ...the one on the cloth last taken to a blade...
   coats: Partial<Record<WeaponId, Coat>>; // ...and what is on each blade, and for how long
   lantern: LanternState; // what burns at their hip, and what may (a companion's holds nothing: the light is the investigator's)
   ammo: number; // rounds in the revolver's cylinder (round 22)...
@@ -407,6 +408,7 @@ export interface Hold {
   kept: number; // frames the dodge has been kept down since
   hurts: number; // hurts of the hold so far
   worry: number; // frames it has worried at them
+  gap: number; // metres between the two as the last step left them
   from: V3; // where they stood when it caught them
 }
 

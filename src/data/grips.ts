@@ -82,6 +82,7 @@ export const HOLD = {
   rises: 26, // frames over which it goes up with him...
   sinks: 0.06, // ...and metres a frame it comes down again without him
   hangs: 0.06, // metres its hands are above where they would hold him standing before his boots leave the ground
+  parts: 3, // metres he is suddenly farther from it than it had him, and it has him no more: something else has moved him
   ledge: 1.2, // metres of a drop or a step that he is never held out over
   ebbs: 0.07, // of a wrench, a frame
   lies: 28, // the frame of `flung` in which he lies on his back (tools/player/clips/held.py): from there he goes on who was pinned and is let go

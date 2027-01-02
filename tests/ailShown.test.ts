@@ -5,8 +5,9 @@ import { AIL_EASE, BLADE_SPAN, COAT_FX, OIL_LOOK } from '../src/data/ailLook';
 import { BLADE_OIL_IDS, COATING } from '../src/data/bladeOils';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { WEAPONS } from '../src/data/weapons';
-import { ailsOn, ailTarget, clearAils, fadeAils, goneOf, layAils, stepAils } from '../src/render/ailShown';
+import { ailsKept, ailsOn, ailTarget, clearAils, fadeAils, goneOf, layAils, stepAils } from '../src/render/ailShown';
 import { clothAt, oilShare } from '../src/render/bladeCoat';
+import { GORE_SETTING } from '../src/render/blood';
 import { SKIN_AIL, SKIN_HEADER } from '../src/render/shaders/skinRow';
 import { cure, fullOf, load } from '../src/systems/afflictions';
 import type { Game } from '../src/systems/components';
@@ -85,6 +86,25 @@ describe('an affliction on a body', () => {
     expect(SKIN_AIL + 2, 'both within the header').toBeLessThanOrEqual(SKIN_HEADER);
     layAils(g.player.id, rows, SKIN_HEADER * 4);
     expect([...rows.subarray(at, at + 8)]).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+  });
+});
+
+describe('with Gore off', () => {
+  it('a wound lays no blood on a body, and everything else shows as it did', () => {
+    clearAils();
+    const g = createGame();
+    const e = spawnCreature(g, 'ghoul', { x: 4, z: 4, yaw: 0 })!;
+    load(g, e, g.player.id, { kind: 'bleed', load: 1e4 });
+    load(g, e, g.player.id, { kind: 'poison', load: 1e4 });
+    watch(g, 0, 4);
+    expect(ailsKept(e)[0]).toBeGreaterThan(0.8);
+    try {
+      GORE_SETTING.on = false;
+      expect(ailsKept(e)[0]).toBe(0);
+      expect(ailsKept(e)[1]).toBeGreaterThan(0.8);
+    } finally {
+      GORE_SETTING.on = true;
+    }
   });
 });
 

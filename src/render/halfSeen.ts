@@ -63,8 +63,11 @@ export function drawnHalf(mesh: THREE.Mesh, geo: THREE.BufferGeometry, m: THREE.
   drawnSoftly(mesh);
 }
 
-/** A half-seen body's veils are drawn when it is, and over it. */
-export function veilsOverHalf(mesh: THREE.Mesh): void {
+/**
+ * Veils, whether worn over a body, half seen or whole, or all there is of one, are drawn when the world is done. They lay no depth as they are drawn, so
+ * that whatever one sees through (a wall of mist, the sea) would else be laid over them by its place in the order, though it stood behind them.
+ */
+export function veilsLast(mesh: THREE.Mesh): void {
   mesh.renderOrder = ORDER.veil;
   drawnSoftly(mesh);
 }

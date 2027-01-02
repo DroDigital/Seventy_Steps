@@ -86,6 +86,7 @@ export function joinCompanion(g: Game): boolean {
     flask: null,
     bladeOils: noBladeOils(), // (the oils are the investigator's)
     bladeOil: null,
+    cloth: null,
     coats: {},
     lantern: plainLantern(), // (its flame lights nothing: the light is the host's, and so are its oils)
     ammo: GUN.chamber,

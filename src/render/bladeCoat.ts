@@ -9,7 +9,6 @@ import * as THREE from 'three';
 import { BLADE_SPAN, COAT_FX, OIL_LOOK } from '../data/ailLook';
 import { COATING, type BladeOilId } from '../data/bladeOils';
 import { moveDef } from '../systems/actions';
-import { readyOil } from '../systems/bladeOils';
 import type { Game, Pilot } from '../systems/components';
 import { LANDS } from './audio/impact';
 import { oilRgb } from './curioOils';
@@ -65,7 +64,7 @@ export function layOil(f: Figure, name: string, pilot: Pilot, move: string | nul
   const uniform = m.uniforms.uOil.value as THREE.Vector4;
   const coat = pilot.coats[pilot.weapon];
   const item = COAT_FX.cloth[COAT_FX.cloth.length - 1][0];
-  const coming = move === 'coat' && frame < item ? readyOil({ player: pilot } as Pick<Game, 'player'>) : null; // (the cloth is on its way with a new one)
+  const coming = move === 'coat' && frame < item ? pilot.cloth : null; // (the cloth is on its way with a new one)
   const oil = coming ?? coat?.oil;
   const [share, ran] = coming ? [1, clothAt(frame)] : [coat ? oilShare(coat.left, time) : 0, 1];
   if (!oil || !weapon.visible) return void uniform.set(0, 0, 0, 0);

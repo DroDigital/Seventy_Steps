@@ -15,6 +15,7 @@ import { parseModel, type CreatureModel } from '../src/render/models/modelFormat
 import { clipFrame } from '../src/render/models/modelPlayer';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
 import { startMove } from '../src/systems/actions';
+import { teleport } from '../src/systems/checkpoints';
 import { strike } from '../src/systems/combat';
 import { joinCompanion } from '../src/systems/coop';
 import { attacksOf, resolveCreature, spawnCreature, toCombatant } from '../src/systems/creatures';
@@ -222,6 +223,37 @@ describe('the hold', () => {
       stepGame(g, emptyInput());
     }
     expect(actor.get(seat.id)!.move).toBe('tear');
+  });
+
+  it('has hands for one: a companion at his side is neither struck nor taken, however it worries at him', () => {
+    for (const grab of ['dunwich_suck', 'jenkin_hands', 'martin_rope', 'gaunt_clutch', 'gug_seize', LESSER]) {
+      const s = caught(grab, (g) => void joinCompanion(g));
+      const { transform } = s.g.ecs.c;
+      const mate = s.g.coop!.seat;
+      const hurts: string[] = [];
+      s.g.events.on('Hit', (e) => void (e.target === mate.id && e.attacker === s.by && hurts.push(e.outcome)));
+      for (let t = 0; t < 400 && s.g.player.held; t++) {
+        const at = transform.get(s.me)!.pos;
+        const tr = transform.get(mate.id)!;
+        tr.pos = { x: at.x + 0.7, y: at.y, z: at.z };
+        tr.prev = { ...tr.pos };
+        stepGame(s.g, emptyInput());
+        expect(mate.held && mate.held.by === s.by && !!s.g.player.held, `${grab}, step ${t}`).toBeFalsy();
+      }
+      expect(hurts, grab).toEqual([]);
+    }
+  });
+
+  it('whoever is set down elsewhere is out of it, and is not dragged back', () => {
+    const s = caught(LESSER);
+    const { transform } = s.g.ecs.c;
+    const from = { ...transform.get(s.by)!.pos };
+    teleport(s.g, { x: from.x + 300, z: from.z, yaw: 0 });
+    stepGame(s.g, emptyInput());
+    expect(s.g.player.held).toBeNull();
+    for (let i = 0; i < 90; i++) stepGame(s.g, emptyInput());
+    expect(transform.get(s.me)!.pos.x - from.x).toBeGreaterThan(295);
+    expect(s.g.ecs.c.actor.get(s.me)!.move).toBeNull();
   });
 
   it('another foe circles while he is held, and does not begin a blow', () => {

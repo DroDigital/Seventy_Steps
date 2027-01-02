@@ -23,7 +23,7 @@ import { furGeometry, type FurState } from './colossusFur';
 import { layNightRead } from '../nightRead';
 import { createWorldMaterial } from '../worldMaterial';
 import { VEIL_SOLID } from '../shaders/formRibbon';
-import { drawnHalf, halfSeen, veilsOverHalf } from '../halfSeen';
+import { drawnHalf, halfSeen, veilsLast } from '../halfSeen';
 import { softenVeils } from '../softVeils';
 import { veilDepth, wholeDepth } from '../veilDepth';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
@@ -236,7 +236,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     scene.add(mesh);
     if (ribbons) mesh.add(veilDepth(geo, m));
     if (ribbons?.form.some((n, k) => k % 3 === 0 && n >= VEIL_SOLID)) mesh.add(wholeDepth(geo, m));
-    if (half && ribbons) veilsOverHalf(mesh);
+    if (ribbons) veilsLast(mesh);
     else if (half) drawnHalf(mesh, geo, m);
     if (!ribbons) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
     return { geo, row, mesh, tris: geo.index!.count / 3 };

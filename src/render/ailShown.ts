@@ -10,6 +10,7 @@ import { AFFLICTION_IDS, type AfflictionId } from '../data/afflictions';
 import { AIL_EASE, AIL_SWELL } from '../data/ailLook';
 import { forceOf, fullOf, type Ailment } from '../systems/afflictions';
 import type { Game } from '../systems/components';
+import { GORE_SETTING } from './blood';
 import { SKIN_AIL } from './shaders/skinRow';
 
 /** What of each is to be seen, and how much of each has gone since it was last asked for (`goneOf`). */
@@ -74,19 +75,29 @@ export function clearAils(): void {
   last = NaN;
 }
 
-/** What ailed a body goes from it as it lies, each at its own pace (a row kept of one that has fallen: models/modelFallen.ts): the fire burns out, the rime thaws. */
-export function fadeAils(row: Float32Array, dt: number): void {
+/** What ailed a body goes from what is left of it, each at its own pace (a row kept of one that has fallen, of a limb that came off: models/modelFallen.ts, modelPieces.ts): the fire burns out, the rime thaws. */
+export function fadeAils(row: Float32Array, dt: number, from = SKIN_AIL * 4): void {
   AFFLICTION_IDS.forEach((kind, i) => {
-    const at = SKIN_AIL * 4 + i;
+    const at = from + i;
     if (row[at]! > 0) row[at] = nearer(row[at]!, 0, kind, dt);
   });
+}
+
+/** How much of a wound's blood is to be seen on skin and cloth: none with Gore off, though the gauge fills all the same. */
+export const bloodSeen = (bleed = 0): number => (GORE_SETTING.on ? bleed : 0);
+
+/** What ails `id` now, kept for a part of it that it leaves behind (models/modelHusk.ts). */
+export function ailsKept(id: Entity): Float32Array {
+  const kept = new Float32Array(8);
+  layAils(id, kept, -SKIN_AIL * 4);
+  return kept;
 }
 
 /** Written into a creature's row, for the skin to draw (shaders/ailed.ts). */
 export function layAils(id: Entity, rows: Float32Array, o: number): void {
   const at = o + SKIN_AIL * 4;
   const s = shown.get(id);
-  rows[at] = s?.bleed ?? 0;
+  rows[at] = bloodSeen(s?.bleed);
   rows[at + 1] = s?.poison ?? 0;
   rows[at + 2] = s?.burn ?? 0;
   rows[at + 3] = s?.frost ?? 0;

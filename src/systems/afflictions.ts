@@ -337,7 +337,7 @@ export function afflictionSystem(g: Game, dt: number): void {
       ail.delete(id);
       continue;
     }
-    if (isAbsent(g, id) || (isPilot(g, id) && isSheltered(g))) continue;
+    if (isAbsent(g, id) || (isPilot(g, id) && isSheltered(g)) || (id === g.player.id && g.player.falling)) continue; // (a fall has its own end, at whose lip what he had is left: falls.ts)
     let left = false;
     for (const kind of AFFLICTION_IDS) {
       const h = a.held[kind];

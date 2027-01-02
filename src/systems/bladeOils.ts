@@ -1,6 +1,6 @@
 /**
  * The weapon oils carried and the one on the blade (2026-12-29; data/bladeOils.ts, docs/AFFLICTIONS.md §4). One key chooses which is next to
- * hand, another takes the cloth to the weapon with it (the move `coat`, which walks on slowly): the oil is spent as the cloth has run the
+ * hand, another takes the cloth to the weapon with it (the move `coat`, which walks on slowly; `cloth` is the oil it began with): the oil is spent as the cloth has run the
  * blade, so a blow that cuts it short keeps it. It stays on the weapon it was laid on, whatever is taken up meanwhile, and another wipes it
  * off. What it does is on every blow of that weapon (`oilOn`, asked by combat.ts). Pure: no Three.js.
  */
@@ -58,10 +58,10 @@ export function bladeOilSystem(g: Game): void {
   }
   const a = g.ecs.c.actor.get(p.id);
   if (!a || a.frozen || a.move !== 'coat' || a.frame !== moveDef(a)?.item) return;
-  const oil = readyOil(g);
-  if (oil === null) return;
+  const oil = p.cloth;
+  if (oil === null || p.bladeOils[oil] <= 0) return;
   p.bladeOils[oil]--;
   p.coats[p.weapon] = { oil, left: COATING.frames };
-  p.bladeOil = p.bladeOils[oil] > 0 ? oil : held(g)[0] ?? null;
+  if (p.bladeOil === null || p.bladeOil === oil) p.bladeOil = p.bladeOils[oil] > 0 ? oil : held(g)[0] ?? null; // (another chosen meanwhile is the next)
   g.events.emit('OilLaid', { entity: p.id, oil, weapon: p.weapon });
 }

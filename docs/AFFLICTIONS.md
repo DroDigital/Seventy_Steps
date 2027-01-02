@@ -71,7 +71,7 @@ nothing, so skill is the first answer to all five. Each has its own gauge, so th
   Ghatanothoa's sight lays on him. Laudanum ends delirium, beside all it did. The rest (a roll, water, a flame, a walk) costs no dose. Before that day a dose cured only the wound and the poison, and healed half as
   much where it had a poison to burn out.
 - Burning and freezing put each other out, on either side. No other two shut each other out.
-- Bleeding, poison and fire can kill, on either side: whoever dealt it has the kill (and the player the Echoes).
+- All but delirium can kill, on either side (of freezing, only what it takes at once): whoever dealt it has the kill (and the player the Echoes).
 - **The gauge on the screen** (`src/ui/ailSigns.ts`). In the middle column over the notices, a row for each that has touched him, faint while there is next to nothing in it: its sign on dark glass and a brass-rimmed gauge beside it, filling
   blow by blow, running off between them. Full, it flashes, its name stands beside it for two seconds and a half, its sign is lit and the gauge burns down as the affliction runs its course. While he
   bleeds the gauge fills anew, bright, over the dark of what is left of the wound. What only a horror lays on him (its gaze, stone) has the same gauge. Beside an enemy's line of life, a horror's name and a

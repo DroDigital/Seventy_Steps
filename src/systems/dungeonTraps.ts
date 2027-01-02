@@ -7,6 +7,7 @@
  */
 
 import type { V3 } from '../core/geom';
+import type { Carried } from '../data/afflictions';
 import { GAS, TRAP_AFFLICTIONS } from '../data/placeAfflictions';
 import { SIM, TRAP } from '../data/tuning';
 import { raycast, type Collider } from '../world/colliders';
@@ -50,6 +51,14 @@ export function trapRun(g: Game): TrapRun | null {
 const onTile = (q: V3, c: V3, half: number, body: number): boolean => Math.abs(q.x - c.x) < half + body * 0.5 && Math.abs(q.z - c.z) < half + body * 0.5;
 const steppedOn = (g: Game, at: V3, inside: (p: V3, radius: number) => boolean): boolean => bodiesIn(g, at, inside, 1).length > 0;
 const onPlate = (p: TrapPiece) => (q: V3, body: number): boolean => Math.hypot(q.x - p.at.x, q.z - p.at.z) <= TRAP.plate + Math.max(0, body - 0.4) * 0.5;
+
+/** A companion who stands in the gas breathes it too (the mind it takes from is the host's, and his own to lose). */
+function breathes(g: Game, at: V3, what: Carried): void {
+  const seat = g.coop?.seat;
+  const body = seat && g.ecs.c.transform.get(seat.id)?.pos;
+  if (!body || (g.ecs.c.health.get(seat.id)?.hp ?? 0) <= 0) return;
+  if (Math.hypot(body.x - at.x, body.z - at.z) < TRAP.gas.r && Math.abs(body.y - at.y) < 2) load(g, seat.id, seat.id, what, 1 / SIM.hz);
+}
 
 function build(g: Game, plan: TrapLayout): TrapRun {
   const live = plan.pieces.map((p): LiveTrap => {
@@ -167,6 +176,7 @@ function step(g: Game, l: LiveTrap, me: V3, inRoom: boolean): void {
         }
         load(g, g.player.id, g.player.id, GAS[p.of === 'sanity' ? 'sanity' : 'stamina'], 1 / SIM.hz);
       }
+      breathes(g, p.at, GAS[p.of === 'sanity' ? 'sanity' : 'stamina']);
       trapStrike(g, p.at, (q, body) => Math.hypot(q.x - p.at.x, q.z - p.at.z) < TRAP.gas.r + body * 0.5, TRAP.gas.damage, { foesOnly: true, lingering: true, poise: 15, carries: GAS[p.of === 'sanity' ? 'sanity' : 'stamina'] });
       break;
     case 'darts':

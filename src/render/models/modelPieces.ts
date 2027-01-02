@@ -8,6 +8,7 @@ import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
 import { DOLL } from '../../data/dollTuning';
 import { CREEPS, GORE_FX, goreOf } from '../../data/gore';
+import { fadeAils } from '../ailShown';
 import type { Blood } from '../blood';
 import { SKIN_HEADER } from '../shaders/skinRow';
 import { layGore, type GoreBody } from './goreBody';
@@ -127,6 +128,7 @@ export function createModelPieces(ground: (x: number, z: number) => number, bloo
         if (p.cord) crawl(p, p.cord, owner, time, dt);
         else if (!p.landed) tumble(p, time, dt);
         const { rows, o } = to; // its bones as they were at the cut, carried as one body about where it was cut, or each by its own joint of the cord
+        fadeAils(p.row, dt); // (what burned as it was cut burns out where it lies)
         rows.set(p.row, o);
         const age = time - p.born;
         rows[o] = Math.max(0, p.row[0] - age * 8); // (the flash of the blow)

@@ -40,7 +40,7 @@ import { beyondReach, live, targetsOf } from './targets';
 import { asSeat, coopTakes, creditOf, isPilot, pilotOf } from './seats';
 import { escaping, ward } from './escape';
 import { NERVE } from '../data/foeNerve';
-import { firstShare, mayHold, seize, shareOf } from './grapple';
+import { firstShare, heldBy, mayHold, seize, shareOf } from './grapple';
 import { awaitsIntroduction } from './npcIntroduction';
 import { walled } from './walled';
 
@@ -291,6 +291,7 @@ export function meleeSystem(g: Game): void {
     const tr = transform.get(id)!;
     const n = hit.window[1] - hit.window[0];
     const k = a.frame - hit.window[0];
+    if (heldBy(g, id)) continue; // (its hands are full: whoever stands beside the one it holds is neither struck nor taken, however often it worries back through its blow)
     if (k === 0) g.events.emit('Swung', { entity: id, at: { ...tr.pos }, yaw: tr.yaw });
     const s0 = hitCentre(tr.pos, tr.yaw, hit, k / n);
     const s1 = hitCentre(tr.pos, tr.yaw, hit, (k + 1) / n);
