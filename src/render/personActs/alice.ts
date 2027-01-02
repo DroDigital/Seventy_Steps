@@ -77,7 +77,7 @@ export function roundOf(c: number): Round {
 }
 
 /** What she does while nothing is done: seconds from one look away to the next, and in which her back sinks and is drawn up. */
-const WAITS = { every: 6.9, back: 21.7 } as const;
+const WAITS = { every: 7.7, back: 23.3 } as const; // (every: longer than the latest begun of them lasts, or she is cut off in it)
 const GRASP = 0.04; // how far below its palm a closed hand has the handle
 const LIES = 0.275; // how far before her the bag stands on her knees, metres of the figure's
 const CARRY = 2.6; // seconds from the hand's going to the bag until it lies on her knees, or stands on the chair
@@ -130,6 +130,7 @@ export function alice(f: Figure): PersonAct {
   let was = -1; // the standing she was in
   let faced = 0;
   let begun = false;
+  const sinks = new Follower(0.7, 1); // (her back alone: her hips and what lies on her knees stay where they are)
   let free = true;
   let alone = 1; // 0 while she has somebody to attend to; whoever only stands by is not looked at for a quarter of a minute without a blink
 
@@ -248,12 +249,12 @@ export function alice(f: Figure): PersonAct {
     // The hips on the chair; the back straight over them. It is the whole of her that reaches: over to the chair at her left, down to the clasp.
     const toChair = Math.max(holds * (1 - ease(place)), 0.75 * squares);
     const lean = leanWay.step(Math.max(toChair, 0.7 * empty) * (1 + clamp(short * 9, 0, 1.6)), dt); // (as far as an arm asks for)
-    const tall = tallWay.step(1 + 0.7 * situp + 0.5 * chin - 0.5 * looksIn - 0.25 * stopped + (m.n === GONE ? -0.35 : 0) - 0.95 * sunk - 0.3 * lapAgain, dt);
+    const tall = tallWay.step(1 + 0.7 * situp + 0.5 * chin - 0.5 * looksIn - 0.25 * stopped + (m.n === GONE ? -0.35 : 0) - 0.3 * lapAgain, dt);
     f.body.position.set(0.3 * lh[0] + 0.035 * lean + 0.03 * other0, SEAT + 0.085 + 0.018 * situp * Math.sin(Math.PI * clamp((t - r.other) / 1.6)) + 0.0015 * breath, 0.02 + 0.3 * lh[2]);
     f.body.rotation.set(0.02 - 0.03 * tall + 0.4 * ll[0], legs.yaw + 0.05 * lean, -0.13 * lean + 0.05 * other0 + 0.4 * ll[2], 'YXZ');
     const shoulders = twistWay.step(clamp(wrapAngle(near - legs.yaw), -0.5, 0.5) * heeds * ramp(seen, 0.5, 1.3) * (1 - 0.7 * holds) + 0.42 * round * (n % 2 ? -1 : 1) + 0.2 * beside + 0.3 * lean - 0.34 * door + 0.16 * chairAgain + 0.2 * along * (hash2(SEED, turn, 73) < 0.5 ? -1 : 1), dt);
     f.torso.rotation.set(
-      0.1 - 0.06 * tall + 0.045 * sunk - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.1 * ringing * (1 - 0.8 * stopped) + 0.1 * lean + 0.13 * smooths + 0.05 * along + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
+      0.1 - 0.06 * tall + 0.1 * sinks.step(sunk, dt) - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.1 * ringing * (1 - 0.8 * stopped) + 0.1 * lean + 0.13 * smooths + 0.05 * along + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
       shoulders + 0.4 * lc[1],
       -0.2 * lean - 0.04 * other0 + 0.5 * lc[2] + 0.012 * w(3, 0.3),
       'YXZ',

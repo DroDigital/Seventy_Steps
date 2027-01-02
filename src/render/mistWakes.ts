@@ -6,8 +6,8 @@
  * a horror not yet roused), what is hidden, dead, a flyer (it is not on the ground) or a spectre leaves none, so the mist tells nothing the picture does not (render/traceless.ts). The Fog setting scales it, as
  * it scales the mist itself.
  *
- * 2027-01-02: and it is thin about somebody who waits by a lantern of their own (data/placePeople `lamp`), on the lens's side of them. They sit or kneel, and the
- * bank is as high as their heads: in the rain a priest four metres off by the church door was a pale spot in it, and whoever ran past had seen nobody.
+ * 2027-01-02: and it is thin about those who wait (data/placePeople), on the lens's side of them. They sit, kneel or lie, each by a light of their own, and the bank is as
+ * high as their heads: a priest four metres off by the church door was a pale spot in it, a thing on a doorstep nothing at all, and whoever ran past had seen nobody.
  */
 
 import type { Entity } from '../core/ecs';
@@ -40,12 +40,11 @@ export function wakeOf(x: number, z: number, dx: number, dz: number, speed: numb
   };
 }
 
-/** Who has a lantern by them that the mist is thin about. */
-const BY_A_LAMP: ReadonlySet<string> = new Set(PLACE_PEOPLE.filter((p) => p.at.some((a) => a.lamp)).map((p) => p.id));
+const WAITING: ReadonlySet<string> = new Set(PLACE_PEOPLE.map((p) => p.id));
 
-/** The thin place in the mist about somebody at (x, z) who waits by their lantern, toward the lens at `at`. */
+/** The thin place in the mist about somebody who waits at (x, z), toward the lens at `at`. */
 export function thinBy(x: number, z: number, at: { x: number; z: number }): Wake {
-  const { ahead, breadth, clears, high } = MIST_WAKES.lamp;
+  const { ahead, breadth, clears, high } = MIST_WAKES.waiting;
   const far = Math.max(0.01, Math.hypot(at.x - x, at.z - z));
   const k = Math.min(ahead, far * 0.6) / far;
   return { seg: [x, z, x + (at.x - x) * k, z + (at.z - z) * k], info: [breadth, clears, high, 0] };
@@ -69,7 +68,7 @@ export function createMistWakes(g: Game): MistWakes {
     if (d > MIST_WAKES.reach) return;
     const [vx, vz] = [(tr.pos.x - tr.prev.x) * SIM.hz, (tr.pos.z - tr.prev.z) * SIM.hz];
     const speed = Math.hypot(vx, vz);
-    const wake = speed > 0 ? wakeOf(x, z, vx / speed, vz / speed, speed, body.radius, body.height) : BY_A_LAMP.has(c.npc.get(id) ?? '') ? thinBy(x, z, at) : null;
+    const wake = speed > 0 ? wakeOf(x, z, vx / speed, vz / speed, speed, body.radius, body.height) : WAITING.has(c.npc.get(id) ?? '') ? thinBy(x, z, at) : null;
     if (wake) found.push({ wake, d, me });
   };
   return {

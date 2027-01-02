@@ -65,26 +65,26 @@ export interface ClaimNow {
   looks: readonly number[]; // how far the picture's own look has gone over to each of CLAIM_LOOKS, one after another, and last of all back to the land's
 }
 
-/** What the whole picture is graded to while it is there, one after another: gold, gold and carmine in one sky, carmine, indigo. */
+/** What the whole picture is graded to while it is there, one after another: gold, gold and carmine in one sky, carmine, indigo. (At full, as every land's look is: the night takes of these what it takes of them, render/realmLook.ts `darkened`.) */
 export const CLAIM_LOOKS: readonly Look[] = [
   look({
     grade: ['#090a18', '#2a2340', '#a8824c', '#ffe9b0'], native: 0.74, accents: ['#8a5a2c', '#4a3c70'], mist: '#4c4560',
-    sky: ['#3a3450', '#0a0a1c'], ambient: ['#5c5878', 0.5], moon: ['#ffd890', 1], far: '#100e1c',
+    sky: ['#9687e0', '#1e1b44'], ambient: ['#5c5878', 0.5], moon: ['#ffd890', 1], far: '#100e1c',
     tones: ['#0a0808', '#110d0e', '#161113', '#1c1618', '#211b1c', '#251f22', '#2a2529', '#2f2a2f', '#31221e', '#353036', '#3d2b24', '#3f3a38', '#493429', '#583b2c', '#5c4635', '#6e4832', '#7a573a', '#8d6843', '#a27a49', '#b98c53', '#d4a45f', '#e6bd7a', '#f3d9a0', '#fff2cf'],
   }),
   look({ // (the tones of both, for a colour that is half of each is neither)
     grade: ['#0c0710', '#33182c', '#a4583e', '#ffd8a2'], native: 0.9, accents: ['#8a5a2c', '#b02434'], mist: '#50323e',
-    sky: ['#42242f', '#0f0812'], ambient: ['#634454', 0.5], moon: ['#ffb074', 1], far: '#120a12',
+    sky: ['#a64a70', '#210f21'], ambient: ['#634454', 0.5], moon: ['#ffb074', 1], far: '#120a12',
     tones: ['#161113', '#251f22', '#31221e', '#3d2b24', '#583b2c', '#6e4832', '#8d6843', '#a27a49', '#b98c53', '#d4a45f', '#e6bd7a', '#f3d9a0', '#140d19', '#241c40', '#230e0f', '#3f0e12', '#521016', '#641218', '#770f1a', '#8a0f1b', '#9e1420', '#b21a26', '#c42e36', '#612e29'],
   }),
   look({
     grade: ['#0e0408', '#3c0e1a', '#a03430', '#ffc896'], native: 0.74, accents: ['#b02434', '#5a1a2c'], mist: '#56202c',
-    sky: ['#4a1420', '#14060c'], ambient: ['#6a3040', 0.5], moon: ['#ff8a5c', 1], far: '#14060a',
+    sky: ['#962133', '#1e090f'], ambient: ['#6a3040', 0.5], moon: ['#ff8a5c', 1], far: '#14060a',
     tones: ['#140607', '#230e0f', '#301014', '#3f0e12', '#521016', '#641218', '#770f1a', '#8a0f1b', '#9e1420', '#b21a26', '#c42e36', '#b94239', '#d17555', '#8a4236', '#9e6350', '#612e29', '#412424', '#301818', '#140d19', '#251d2d', '#241c40', '#392648', '#787088', '#b9abc9'],
   }),
   look({
     grade: ['#06081a', '#1a2050', '#6468ac', '#ffe2c8'], native: 0.74, accents: ['#3c3c90', '#7a3a5a'], mist: '#343a68',
-    sky: ['#2c3060', '#080a20'], ambient: ['#50589a', 0.5], moon: ['#b0b8ff', 1], far: '#0a0c1e',
+    sky: ['#5864cc', '#11143c'], ambient: ['#50589a', 0.5], moon: ['#b0b8ff', 1], far: '#0a0c1e',
     tones: ['#09070d', '#0d0c17', '#0e102b', '#14131a', '#16182a', '#1c1a1f', '#141842', '#1d1e34', '#262021', '#22222c', '#282a3a', '#1f2460', '#2c3278', '#34406a', '#312a2b', '#36343c', '#4a423c', '#414370', '#665251', '#5c5e99', '#847682', '#9e94b1', '#bdb8d4', '#e0dcea'],
   }),
 ];

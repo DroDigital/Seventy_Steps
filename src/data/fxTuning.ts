@@ -287,8 +287,8 @@ export const PLAYER_LIGHT = {
  */
 export const PEOPLE_LIGHT = {
   hue: 0.5, // how much of a lamp's colour they take (all of its brightness): Arkham's lamps are yellow-green, and skin and white linen were that and nothing else
-  shoulder: 0.34, // the brightness (a lit colour's brightest channel) past which they are held back softly...
-  most: 0.66, // ...and what it never passes: at 0.9 a face in two lanterns (its own and the investigator's) still had no features at 640 × 360
+  shoulder: 0.4, // the brightness (a lit colour's brightest channel) past which they are held back softly...
+  most: 0.76, // ...and what it never passes: at 0.9 a face in two lanterns (its own and the investigator's) still had no features at 640 × 360
 };
 
 /** How steeply a texel of a mount's page may lean from its skin (a tangent: tools/mounts/relief.py `STEEPEST` writes the page by the same). */
@@ -439,7 +439,7 @@ export const MIST_WAKES = {
   strength: 0.72, // the share of the mist it clears at its heart, at the most
   turn: 0.9, // how far the mist is turned about its edge: this much of its breadth
   height: 3.2, // the height the mist is parted to
-  lamp: { ahead: 3, breadth: 1.9, clears: 0.66, high: 2.6 }, // 2027-01-02: about somebody who waits by their lantern: metres of it toward the lens, its breadth there, the share of the mist that is gone at its heart, and how high
+  waiting: { ahead: 3, breadth: 2.1, clears: 0.7, high: 2.8 }, // 2027-01-02: about somebody who waits at their place: metres of it toward the lens, its breadth there, the share of the mist that is gone at its heart, and how high
 } as const;
 
 /**

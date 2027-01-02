@@ -36,15 +36,15 @@ describe('a wake', () => {
   });
 });
 
-describe('the thin place about somebody by their lantern', () => {
+describe('the thin place about somebody who waits', () => {
   it('lies from them toward the lens, never as far as the lens, and turns nothing', () => {
     const wide = thinBy(10, 4, { x: 10, z: 24 });
     expect(wide.seg.slice(0, 3)).toEqual([10, 4, 10]);
-    expect(wide.seg[3]).toBeCloseTo(4 + MIST_WAKES.lamp.ahead, 5);
+    expect(wide.seg[3]).toBeCloseTo(4 + MIST_WAKES.waiting.ahead, 5);
     expect(wide.info[3]).toBe(0);
     const close = thinBy(0, 0, { x: 2, z: 0 });
     expect(close.seg[2]).toBeLessThan(2);
-    expect(MIST_WAKES.lamp.clears).toBeLessThan(MIST_WAKES.strength); // (they are still in the mist)
+    expect(MIST_WAKES.waiting.clears).toBeLessThan(MIST_WAKES.strength); // (they are still in the mist)
   });
 });
 
