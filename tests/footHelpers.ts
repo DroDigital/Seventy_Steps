@@ -7,11 +7,11 @@ import { groundAt, type GroundKind } from '../src/world/groundKind';
 import { worldLayout } from '../src/world/placements';
 import { regionRect } from '../src/world/worldMap';
 
-/** A point of `region` whose ground is `kind` for `run` metres along `yaw` too (found on a 4 m grid). */
+/** A point of `region` whose ground is `kind` for `run` metres along `yaw` too (found on a 4 m grid; 2027-01-02: asked at every quarter metre: at every metre and a half it stepped over a strip of Dunwich's bare rock, and a walk "over one ground" was over two). */
 export function findGround(g: Game, region: string, kind: GroundKind, run = 0, yaw = 0): { x: number; z: number } | null {
   const r = regionRect(REGIONS.find((x) => x.id === region)!);
   const whole = (x: number, z: number): boolean => {
-    for (let d = 0; d <= run; d += 1.5) if (groundAt(g, x + Math.sin(yaw) * d, 1, z + Math.cos(yaw) * d) !== kind) return false;
+    for (let d = 0; d <= run; d += 0.25) if (groundAt(g, x + Math.sin(yaw) * d, 1, z + Math.cos(yaw) * d) !== kind) return false;
     return true;
   };
   for (let z = r.z0 + 8; z < r.z1 - 8 - run; z += 4) for (let x = r.x0 + 8; x < r.x1 - 8 - run; x += 4) if (whole(x, z)) return { x, z };
