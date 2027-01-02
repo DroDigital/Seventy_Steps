@@ -21,6 +21,12 @@ laid = sorted({base(n)[:-5] for n in worn if base(n).endswith('_laid')})
 painted = sorted({base(n)[:-8] for n in worn if base(n).endswith('_painted')})
 mended = mends()
 used = {n: mended[n] for n in sorted(mended) if n in plain or any(n in ANEW.get(w, ()) for w in laid)}
+import ast, glob
+COPIES = {}
+for f in glob.glob(R + '/tools/creatures/mends/*.py'):
+    for node in ast.parse(open(f, encoding='utf-8').read()).body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') == 'COPIES': COPIES.update(ast.literal_eval(node.value))
+twice = {c: o for c, o in COPIES.items() if o in used}  # (a piece dyed another colour for some of its places: it is only in the laid picture)
 skins = [n for n in plain if re.search(r'_(eldritch|woken|white|gazing)$', n) and n not in mended and not os.path.isdir(R + '/tools/creatures/build/' + n)]
 lines = [HEAD, '',
     wrap("Since that day a creature with a body made by Tripo AI wears the very picture the generator made with it (2048 px a side), on its own unwrap, not baked and not painted over: `public/creatures/textures/<body>.jpg` is the "
@@ -31,12 +37,13 @@ lines = [HEAD, '',
          "never by a brush (`tools/creatures/mends/`, each with the words it answers to): " + ', '.join(f'`{n}`' for n in used) + ';', '- ', '  '),
     wrap("**sampled a second time from the originals' own colours**, for pieces that are laid on a body many times over (`<id>_laid.jpg`): " + ', '.join(f'`{n}`' for n in laid) + ';', '- ', '  '),
     wrap("**painted by this repository** for the bodies built in code, in matter cut from the pictures of other creatures here (`<id>_painted.jpg`, `tools/creatures/wear_swatch.py`): " + ', '.join(f'`{n}`' for n in painted) + ';', '- ', '  ')]
+if twice: lines.append(wrap("**taken once more in another colour**, for another part of the same cloth, skin or metal: " + ', '.join(f'`{c}` (of `{o}`)' for c, o in sorted(twice.items())) + ';', '- ', '  '))
 if skins: lines.append(wrap("**a second skin** made from the first (`<body>_<skin>.jpg`): " + ', '.join(f'`{n}`' for n in skins) + ';', '- ', '  '))
 lines.append(wrap("**what no generator made of a body** (a knife, a rope, a flute, an eye set in): painted by the creature's own painter, in small patches inside its model file, in the colours of what it joins.", '- ', '  '))
 text = '\n'.join(lines) + '\n'
 print(text)
 print('pictures', len(plain), 'mended', len(used), 'laid', len(laid), 'painted', len(painted), 'second skins', skins)
-print('mends not worn:', [n for n in mended if n not in used])
+print('mends not worn:', [n for n in mended if n not in used and n not in twice])
 if write:
     path = MODELS + 'CREDITS.md'; s = open(path).read()
     if '\n' + HEAD in s:

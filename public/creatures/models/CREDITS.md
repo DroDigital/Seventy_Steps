@@ -548,6 +548,10 @@ byte are:
 - **painted by this repository** for the bodies built in code, in matter cut from the pictures of other creatures here
   (`<id>_painted.jpg`, `tools/creatures/wear_swatch.py`): `being_from_beyond`, `brown_jenkin`, `child_of_yig`, `formless_spawn`,
   `haunter_of_the_dark`, `rat_swarm`, `shunned_house_entity`, `the_unnamable`;
+- **taken once more in another colour**, for another part of the same cloth, skin or metal: `great_ones_sash` (of
+  `great_ones_mantle`), `nyarlathotep_arm_dark` (of `nyarlathotep_arm`), `nyarlathotep_arm_old` (of `nyarlathotep_arm`),
+  `nyarlathotep_arm_young` (of `nyarlathotep_arm`), `yithian_case` (of `yekubian_box`), `yithian_mirror` (of `hastur_clasp`),
+  `yithian_wheel` (of `hastur_clasp`), `zkauba_hidden` (of `zkauba_head`);
 - **a second skin** made from the first (`<body>_<skin>.jpg`): `ephraim_waite_eldritch`, `ephraim_waite_laid_eldritch`,
   `ghoul_eldritch`, `ghoul_laid_eldritch`, `hypnos_head_1408_white`, `hypnos_laid_white`, `innsmouth_hybrid_eldritch`,
   `innsmouth_hybrid_laid_eldritch`, `mi_go_eldritch`, `mi_go_laid_eldritch`, `mi_go_wings_eldritch`, `umr_body_a4_gazing`;
