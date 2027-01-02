@@ -152,6 +152,7 @@ const MADDENS: Loads = {
   valusia_fix: 34, tsathian_thought: 48, tsathian_command: 45, gyaa_alarm: 26, cave_voice: 34, ghast_cough: 30, zoog_flutter: 18, zoog_eyes: 20,
   gaunt_tickle: 34, gaunt_clutch: 30, gaunt_knead: 45, gaunt_blank: 45, // they tickle, and it is worse than any wound
   moonbeast_flute: 50, moonbeast_feelers: 24, saturn_yowl: 20, saturn_stare: 28, wamp_croak: 20, ib_mist: 40, eryx_mirth: 34, young_bleat: 36,
+  being_drift: 42, // it goes through him, and he feels it go: "drifting through my supposedly solid body"
   migo_buzz: 38, elder_pipe: 32, shog_pipe: 40, spawn_dream: 60, yith_probe: 45, polyp_pipe: 36, gug_grimace: 36, shantak_scream: 34, yekub_mirror: 45,
   // The horrors.
   charles_curse: 34, outsider_shriek: 38, ephraim_stare: 45, ephraim_drawn_out: 34, keziah_eye: 34, keziah_croak: 34, hound_bay: 40, unnamable_shriek: 38,

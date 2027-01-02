@@ -64,7 +64,7 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   exham_troglodyte: 3.8, // its bite and grab had 2.3
   rat_swarm: 0.9, // as its bite
   moon_bog_wraith: 1.4, // as its roar and grab
-  being_from_beyond: 2.6, // as its grab and tentacles
+  being_from_beyond: 3.6, // its grab and tentacles had 2.6 (2027-01-02: and it goes through him; its grab comes seldom since, data/grips.ts `GRASP`)
   deep_one: 4, // its sweep and lunge had 2.3 (2026-12-07, Phase 9: its sheet, as the troglodyte's went from 2.3 to 3.8)
   innsmouth_hybrid: 5.5, // as its sweep, grab and chain of three
   dagon_priest: 3.1, // its bolt had 0.9 and a summons: its close blows are new, and light (decided 2026-12-07, §15)

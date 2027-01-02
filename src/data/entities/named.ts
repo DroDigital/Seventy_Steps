@@ -81,7 +81,7 @@ export const NAMED = tier('named', [
   {
     id: 'curwen_pit_thing', name: "Thing in Curwen's Pits", source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: false,
     sprite: { silhouette: 'blob', palette: 'flesh', scale: 2.4, eyes: 3, tentacles: 3 }, model: { asset: 'curwen_pit_thing', approved: true, over: 0.53 }, // crouched in its well's brick lip, three limbs never finished, its mouth gaping up (docs/creature_models/curwen_pit_thing.md)
-    behavior: { archetype: 'stationary_horror', attacks: ['pit_reach', 'pit_thrash'] },
+    behavior: { archetype: 'stationary_horror', attacks: ['pit_reach', 'pit_thrash', 'pit_leap'] },
     stats: st(900, 120, 30, 0, 2.5, 8), drops: { echoes: 900 }, insightOnSight: 1,
   },
   {

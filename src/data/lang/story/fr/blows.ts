@@ -205,6 +205,7 @@ export const FR_BLOWS: StoryTable = {
   curwen_pit_thing: {
     "Something in the pit reaches up a long way. Stand back from the rim.": "Quelque chose dans la fosse se tend très haut. Tenez-vous loin du bord.",
     "It thrashes about the pit's mouth. Be beyond its reach.": "Il se débat autour de l'ouverture de la fosse. Restez hors de sa portée.",
+    "It leaps up its well and falls back across the brick with all its weight. Roll as it comes down, then strike.": "Elle bondit dans son puits et retombe de tout son poids sur la brique. Roulez quand elle s'abat, puis frappez.",
   },
   wilbur_whateley: {
     "Two words of the book, spread apart. Guard them near him; further off they pass on either side.": "Deux mots du livre, écartés. Parez-les près de lui ; plus loin, ils passent de part et d'autre.",

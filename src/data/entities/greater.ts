@@ -91,7 +91,7 @@ export const GREATER = tier('greater', [
     id: 'being_from_beyond', name: 'Being from Beyond', source: 'From Beyond', regions: ['providence', 'hub', 'yuggoth', 'beyond', 'cloud_summit', 'black_wood', 'pale_lattice', 'spheres', 'court_centre'], canonLooks: true,
     sprite: { silhouette: 'orb', palette: 'pallid', scale: 2.8, eyes: 0, tentacles: 6, glow: 'purple' },
     model: { asset: 'being_from_beyond', approved: true }, // a soft body: its mass's morphs and six threads (2026-12-03, docs/creature_models/being_from_beyond.md)
-    behavior: { archetype: 'invisible_stalker', attacks: ['being_devour', 'being_quiver'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesGreater.ts)
+    behavior: { archetype: 'invisible_stalker', attacks: ['being_devour', 'being_quiver', 'being_drift'] }, // its own blows (2026-12-02, Phase 3; 2027-01-02, the third: data/foeMovesGreater.ts)
     stats: st(420, 40, 14, 4, 3, 8), drops: { echoes: 400 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 400 to 520, damage 22 to 16; eased after it was played to 420 and 14)
     hidden: { maxSanity: 15 },
   },

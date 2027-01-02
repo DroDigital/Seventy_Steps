@@ -68,7 +68,7 @@ ANCHORS = {
     'rimR': ('lobeR', (-0.63, 0.96, -0.02)),
 }
 
-STRIKES = {'being_devour': ('maw',), 'being_quiver': ('maw', 'rimB', 'rimL', 'rimR')}
+STRIKES = {'being_devour': ('maw',), 'being_quiver': ('maw', 'rimB', 'rimL', 'rimR'), 'being_drift': ('maw', 'rimB', 'rimL', 'rimR')}
 LOOSES = {}
 BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger'}
 

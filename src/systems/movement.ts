@@ -124,6 +124,12 @@ function makeRoom(from: V3, yaw: number, mate: V3, reach: number): void {
   mate.z += Math.sin(yaw) * step;
 }
 
+/** Whether a body is going through others just now, as the beings from beyond go "through what we know as solids" (`passes`). */
+function passesThrough(g: Game, id: number): boolean {
+  const a = g.ecs.c.actor.get(id);
+  return !!a && inWindow(moveDef(a)?.passes, a.frame);
+}
+
 /** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move. A colossus with a model keeps the other off its legs only (stance.ts). */
 function separate(g: Game): void {
   const { transform, body } = g.ecs.c;
@@ -132,7 +138,7 @@ function separate(g: Game): void {
   const held = new Set((g.coop ? [g.coop.host, g.coop.seat] : [g.player]).flatMap((p) => (p.held ? [p.id, p.held.by] : []))); // one held and what holds them stand where the hold has them
   for (const [id, b] of body) {
     const tr = transform.get(id);
-    if (!tr || isAbsent(g, id)) continue;
+    if (!tr || isAbsent(g, id) || passesThrough(g, id)) continue;
     bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || held.has(id) || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
   }
   const [me, mate] = [g.player.id, g.player.knock && g.coop ? g.coop.seat.id : undefined];
