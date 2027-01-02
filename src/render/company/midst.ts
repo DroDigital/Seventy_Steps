@@ -228,7 +228,7 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
     const [l, r] = [room(1), room(-1)];
     film = { m, t: 0, times, o, yaw: tr.yaw, side: l >= r ? 1 : -1, free: Math.max(1.6, Math.max(l, r) - 0.4) };
     walls.splice(0, walls.length, ...(m.trace ? [] : ledgesNear(g, o, 15)));
-    if (m.trace) traces.lay(m.trace, o, tr.yaw);
+    if (m.trace) traces.lay(m.trace, o, tr.yaw, film.side);
     else gather(o, tr.yaw, times, film.side);
     setLying(0);
     g.player.kneeling = { x: o.x + Math.sin(tr.yaw) * 2, z: o.z + Math.cos(tr.yaw) * 2 };

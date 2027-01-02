@@ -17,6 +17,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { heldClock } from './film_clock.mjs';
 
 const args = process.argv.slice(2);
 const [out, kind] = args;
@@ -37,63 +38,7 @@ page.on('pageerror', (e) => console.log('page error:', String(e).slice(0, 600)))
 page.on('console', (m) => (m.type() === 'error' || /deep is not drawn/i.test(m.text())) && !/ERR_FAILED|Failed to load/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1500)));
 await page.route((url) => /^\/(audio|music|voice)\//.test(url.pathname), (r) => r.abort());
 
-await page.addInitScript(() => {
-  const real = { now: performance.now.bind(performance), raf: requestAnimationFrame.bind(window), wait: setTimeout.bind(window), clear: clearTimeout.bind(window) };
-  let [held, now, id] = [false, 0, 1e6];
-  const [timers, frames, moving] = [new Map(), new Map(), new Map()];
-  const time = () => (held ? now : real.now());
-  performance.now = time;
-  window.setTimeout = (fn, ms = 0, ...a) => {
-    const n = ++id;
-    const t = { at: time() + Math.max(0, ms || 0), fn: () => fn(...a) };
-    timers.set(n, t);
-    if (!held) t.real = real.wait(() => timers.delete(n) && t.fn(), Math.max(0, ms || 0));
-    return n;
-  };
-  window.clearTimeout = (n) => {
-    const t = timers.get(n);
-    if (!t) return real.clear(n);
-    real.clear(t.real);
-    timers.delete(n);
-  };
-  window.requestAnimationFrame = (fn) => {
-    const n = ++id;
-    frames.set(n, fn);
-    if (!held) real.raf(() => !held && frames.delete(n) && fn(time()));
-    return n;
-  };
-  window.cancelAnimationFrame = (n) => void frames.delete(n);
-  const animate = (ms) => { // (the words on the page move by its own transitions)
-    for (const a of document.getAnimations()) {
-      moving.set(a, moving.has(a) ? moving.get(a) + ms : Number(a.currentTime ?? 0));
-      if (moving.get(a) >= a.effect.getComputedTiming().endTime) a.finish();
-      else {
-        a.pause();
-        a.currentTime = moving.get(a);
-      }
-    }
-  };
-  window.noPanel = () => { // (the sliders of ?debug, which come with the game)
-    for (const d of document.querySelectorAll('body > div')) if (/fx cap/.test(d.textContent)) d.remove();
-  };
-  window.filmClock = {
-    hold() {
-      now = time();
-      held = true;
-      for (const t of timers.values()) real.clear(t.real);
-    },
-    async frame(ms) {
-      now += ms;
-      for (const [n, t] of [...timers].sort((a, b) => a[1].at - b[1].at)) if (t.at <= now && timers.delete(n)) t.fn();
-      const due = [...frames.values()];
-      frames.clear();
-      for (const f of due) f(now);
-      animate(ms);
-      await new Promise((done) => real.raf(() => real.wait(done, 0)));
-    },
-    painted: () => new Promise((done) => real.raf(() => real.raf(done))),
-  };
-});
+await page.addInitScript(heldClock);
 
 if (begins) await page.addInitScript(() => void (window.desktop = { quit() {}, setFullscreen() {}, isFullscreen: async () => false })); // (the desktop game's title: it waits for no key)
 

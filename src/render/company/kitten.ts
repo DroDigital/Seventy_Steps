@@ -181,6 +181,13 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       const { pts } = w.on.ledge;
       w.eyes = !w.moving || Math.sin(t * 0.9) > 0.55 ? his() : null;
       const end = Math.hypot(pts.at(-1)!.x - me.x - Math.sin(way) * 9, pts.at(-1)!.z - me.z - Math.cos(way) * 9) < Math.hypot(pts[0]!.x - me.x - Math.sin(way) * 9, pts[0]!.z - me.z - Math.cos(way) * 9) ? pts.length - 1 : 0;
+      if (goes && Math.abs(w.on.at - end) > 1.1 && front > -2.5) { // abreast of him and a little before, at his own pace; too far ahead it stops, and looks round
+        if (m.next > 0) return;
+        [m.done, m.next] = [1, 0.35];
+        if (front > 5) w.stay('stand');
+        else w.walkOn(end, Math.min(run, Math.max(pace, me.pace * (front < 2 ? 1.3 : 1))));
+        return;
+      }
       if (w.moving) return;
       if (Math.abs(w.on.at - end) > 1.1 && (goes || m.done < 1) && m.next <= 0) {
         w.walkOn(end, goes ? Math.min(run * 0.6, Math.max(pace, me.pace * 0.5)) : pace);
@@ -215,13 +222,13 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       return;
     }
     if (goes) {
-      if (front > 7) { // far enough: it sits down and waits for him
+      if (front > 6) { // far enough: it sits down and waits for him
         m.next = 0.5;
         w.eyes = his();
-        return w.stay(front > 9 ? 'sit' : 'stand', w.settled ? null : turnTo(w, me));
+        return w.stay(front > 7 ? 'sit' : 'stand', w.settled ? null : turnTo(w, me));
       }
       const s = (side || 1) > 0 ? 1 : -1;
-      const lead = w.build.size < 0.7 ? 2.6 + me.pace * 0.8 : 3.6 + me.pace * 1.3; // (the smallest nearer, or it is not made out)
+      const lead = w.build.size < 0.7 ? 2.4 + me.pace * 0.7 : 2.8 + me.pace * 0.8; // (near enough to be made out by the lantern, the smallest nearest)
       m.next = 0.6;
       w.eyes = null;
       return w.go(me.x + Math.sin(way) * lead + Math.cos(way) * 1.6 * s, me.z + Math.cos(way) * lead - Math.sin(way) * 1.6 * s, Math.min(run, Math.max(pace * 1.3, me.pace * 1.15)), 0.3);
