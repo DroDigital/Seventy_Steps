@@ -95,7 +95,7 @@ At run time two poses are never blended joint by joint where an arm is concerned
 - `pour` and `hood` (2026-12-28, `items.py`): at the lantern on his left hip (docs/LANTERN.md), and laid over his stride too. In the one a vessel comes out of his belt and his thumb takes the stopper off; he bows over his hip, holds its lip high over the filler of the tank, tips it as it empties and shakes out the last (`item`: the frame the oil catches, and his hand is away);
   in the other he takes the top of it between finger and thumb and gives it a turn. Which vessel he holds, its stopper, the thread of oil and the tank's cap are the picture's (`src/render/lanternPour.ts`);
 - `<weapon>.reload`: done as he walks on too, but with both arms (`both`): see below;
-- `chant`, `helm`: the two rites; `take`: his free hand held out open for the silver key, in the last scene (read by how far it is out: `finalePose.ts`); `turnings`: the nine turnings of the key held up to the Guide, a note to each (read by how much of the hold has run: `turningHand.ts`);
+- `chant`, `helm`: the two rites; `take`: his free hand held out open for the silver key, in the last scene (read by how far it is out: `finalePose.ts`); `turnings`: the nine turnings of the key held up to the Guide, a note to each (read by how much of the hold has run: `turningHand.ts`), and the key tried at the Court's last sign;
 - the loops `<weapon>.idle`, `.ready`, `.guard`, `.walk`, `.run`, `.sprint`, and `cane.wary` (on guard with the sword-cane still whole); `<weapon>.kneel`; `cane.sheathe`.
 
 A clip is a rotation for each joint, and the pelvis's place, on every 60 Hz frame of its move (a loop is kept at a coarser step). Its `marks` name the frames the game acts on: `hit0`, `hit1`, `item`, `shot`, `volley`,

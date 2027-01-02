@@ -132,6 +132,16 @@ To no: *Certainly.* or *Quite.*, and he never asks again. Whoever has thought ab
 
 *Keziah had a very neat hand.* · *Come up to the hill for that. It is a little public here.* (ours). Beside the throne: *You are still very nearly human. Nothing so nearly human goes up to that throne.* (“no beings as nearly human as these would dare approach the ultimate nighted throne of the daemon Azathoth” [dq]) · *You have a list. You need only read it to me.* · *Thank you, sleeper. Shall we go up?* · to the last no, *You had better keep it, then*, or *Very well. I shall not ask you again.* (“but Randolph Carter could turn” [dq]; “archaic Nodens was bellowing his guidance from unhinted deeps” [dq]).
 
+Whoever comes to the throne before his time sees, after that line, which of it is wanting. He does not say it; one sees what he looks at (`WANTING`, ours; 2 January 2027):
+
+- nothing has been seen in the sky yet: *He looks up, and waits. I have seen nothing there yet.*
+- no Oath: *He looks at my hand. It has signed nothing yet.*
+- no other name: *He says my name, and I look up. I still answer to it.*
+- the throne not promised: *He looks at my coat. It is still buttoned. I have not said that I will go with him.*
+- a page that is not full: *He turns my page over. There is still room on it.*
+
+Once nothing is wanting he asks for the list, has it read to him, and then asks whether they shall go up.
+
 ### What comes back
 
 For every land one muttered line of somebody's, some evenings later (`tallManEchoes.ts`). All ours, and each about something small that has begun: a dog that has a friend, a road that has been mended, a hot bowl of soup, a street with elms that Kuranes did not put in Celephaïs. No threat, and nobody in them has done anything wrong.

@@ -149,10 +149,10 @@ export function createWindowLights(scene: THREE.Scene): WindowLights {
       const waver = 0.93 + 0.07 * Math.sin(t * 9 + w.x) * Math.sin(t * 5.3 + w.z);
       const up = -PANE.sill + lift;
       const tall = lamp ? 0.17 : 0.14;
-      pane(w, [0, up + tall / 2], power * waver * (lamp ? 1.5 : 1.15), lamp ? 0.5 : 0.4, [PANE.w / 2, PANE.h / 2], 0);
+      pane(w, [0, up + tall / 2], power * waver * (lamp ? 1.9 : 1.8), lamp ? 0.5 : 0.4, [PANE.w / 2, PANE.h / 2], 0);
       const [x, y, z] = [w.x + s * 0.03, w.y + up, w.z + c * 0.03];
       standFire(x, y, z, tall * Math.min(1, power * 1.4), { form: 'wick', full: tall, own: Math.abs(w.x * 0.137) % 1 });
-      halos.put(x, y + tall * 0.6, z, lamp ? 1 : 0.75, WARM, 0.42 * power * waver);
+      halos.put(x, y + tall * 0.6, z, lamp ? 1.3 : 1.15, WARM, (lamp ? 0.7 : 0.8) * power * waver);
       if (casts) light(key, w.x + s * 0.6, w.y + up, w.z + c * 0.6, (lamp ? 0.5 : 0.42) * power * waver);
     },
     turnedUp(key, w, power) {

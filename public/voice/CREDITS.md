@@ -7,7 +7,7 @@ Every recording in this folder is one line of the game, spoken by a synthetic vo
 [ElevenLabs](https://elevenlabs.io), model **Eleven v4** (`eleven_v4`). The people of the
 realms (`npc:<id>`) and the horrors that speak (`boss:<roster id>`) each have either one of ElevenLabs' own
 premade voices or a voice designed for this game in ElevenLabs' Voice Design, cast in `src/data/speechCast.ts` (by voice id);
-the narrator (`narrator:intro`, `src/data/intro.ts`) is one designed too. One library voice is left, whose author's licence
+the narrator (`narrator:intro`, `src/data/intro.ts`; the page of the notebook, `src/data/claimPage.ts`) is one designed too. One library voice is left, whose author's licence
 cannot be read from here: Dr. Francis Morgan's (*Josef Hammer*). What each says, with its [audio tags]
 (`[weary]`, `[whispers]`, `[pause]`: performed, not read aloud), is in `src/data/speechNpcs.ts`,
 `speechFar.ts`, `speechShutIns.ts`, `speechShutInsFar.ts` and `speechBosses.ts`.

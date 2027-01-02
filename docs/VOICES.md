@@ -1,12 +1,12 @@
 # The voices
 
 Every line the people of the realms and the horrors that speak say is spoken by a recording in
-`public/voice`: 966 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 109 minutes, 104.2 MB. 163 are
+`public/voice`: 967 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 106 minutes, 104.6 MB. 163 are
 the lines of the fifteen people met at the Elder Signs (`npc:<id>`, written in `data/npcs.ts` and
 `npcsFar.ts`); 237 are those of the twenty-one behind the lit doors (`data/shutIns.ts`, 2026-12-28; below), and three more are said in the
 demo only; 313 are those of the thirteen who wait at the places (`data/placePeople/`, 2026-12-28; below); 183 are the tall man's (`data/tallMan.ts`, `data/asks/tall_man*.ts`, 2026-12-29; below); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
-this: no horror spoke before): a line as it arrives and a last as it falls; 14 are the narrator's (`narrator:intro`: the opening's five cards, and the nine lines
-he speaks over the three endings, round 55). The Dunwich Horror (unseen)
+this: no horror spoke before): a line as it arrives and a last as it falls; 15 are the narrator's (`narrator:intro`: the opening's five cards, the nine lines
+he speaks over the three endings, round 55, and since 2027-01-02 the page of the notebook that is read at the first rest after the night of the song, `data/claimPage.ts`). The Dunwich Horror (unseen)
 says only a last, shown as a notice. The Voice in the Tomb has no phase script: its arrival line is a
 spoken notice on first sight, and its last words are a spoken notice when vanquished. (Brown Jenkin
 had a last line too; it was given up in round 46 to free a voice's place in the workspace, and he is wordless now.)
@@ -65,7 +65,7 @@ performance can be tried again over the same file.
 
 ## The cast
 
-The narrator of a new game's opening (`narrator:intro`, `data/intro.ts`) is *The Archivist (Intro Narrator)* (`uqOnApI3a2RVj8rEwlAi`), a voice **designed for the game** in round 46 (Voice Design, so no library licence is in between): a late-fifties English baritone from the north, long settled in the south, a low rounded chest tone with a faint dry rasp, slow, with real pauses, understated, an archivist reading from his own notes. It replaced the library voice Finley - Articulate Anchor, which the author found widely used by other creators and recognised as synthetic. Set in a stone chamber (`room`); his five cards are one take each, made in `eleven_v4` on 6 October 2026 (the design model, `eleven_ttv_v3`, is the only one Voice Design offers; v4 speaks it). He was chosen by the author from six previews of two descriptions (the author's, then a fresh one of Claude's: preview F of the second).
+The narrator of a new game's opening (`narrator:intro`, `data/intro.ts`) is *The Archivist (Intro Narrator)* (`uqOnApI3a2RVj8rEwlAi`), a voice **designed for the game** in round 46 (Voice Design, so no library licence is in between): a late-fifties English baritone from the north, long settled in the south, a low rounded chest tone with a faint dry rasp, slow, with real pauses, understated, an archivist reading from his own notes. It replaced the library voice Finley - Articulate Anchor, which the author found widely used by other creators and recognised as synthetic. Set in a stone chamber (`room`); his five cards are one take each, made in `eleven_v4` on 6 October 2026 (the design model, `eleven_ttv_v3`, is the only one Voice Design offers; v4 speaks it). He was chosen by the author from six previews of two descriptions (the author's, then a fresh one of Claude's: preview F of the second). The page of 2027-01-02 is spoken by his clone in the account of that year, in the same chamber, closer than the cards: it is read over somebody's shoulder (`ui/readEntry.ts`; 22.6 s).
 
 **His lines over the endings (round 55).** The three endings' cutscenes (`data/cutscenesEndings.ts`) are narrated by him, three lines each, written in `data/endingNarration.ts`
 (the second person, as the cards that follow are; performed with the tags the opening's cards use: `[solemnly]`, `[gravely]`, `[calmly]`, `[thoughtfully]`, `[heavily]`, `[ominously]`,

@@ -225,7 +225,11 @@ export function createMidst(scene: THREE.Scene, g: Game, purrs: (seconds: number
     // the side of him on which the lens has the more room
     const from = { x: o.x, y: o.y + 1.3, z: o.z };
     const room = (s: number): number => Math.min(...[1.95, 2.35].map((b) => 7 * raycast(g.world, from, { x: o.x + Math.sin(tr.yaw + s * b) * 7, y: o.y + 2.2, z: o.z + Math.cos(tr.yaw + s * b) * 7 })));
-    const [l, r] = [room(1), room(-1)];
+    const crowd = (s: number): number => [...g.ecs.c.npc.keys()].filter((e) => {
+      const p = g.ecs.c.transform.get(e)!.pos;
+      return Math.hypot(p.x - o.x - Math.sin(tr.yaw + s * 2.1) * 2.6, p.z - o.z - Math.cos(tr.yaw + s * 2.1) * 2.6) < 2.6;
+    }).length * 4; // (somebody who stands there stands before the lens)
+    const [l, r] = [room(1) - crowd(1), room(-1) - crowd(-1)];
     film = { m, t: 0, times, o, yaw: tr.yaw, side: l >= r ? 1 : -1, free: Math.max(1.6, Math.max(l, r) - 0.4) };
     walls.splice(0, walls.length, ...(m.trace ? [] : ledgesNear(g, o, 15)));
     if (m.trace) traces.lay(m.trace, o, tr.yaw, film.side);

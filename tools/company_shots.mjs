@@ -164,7 +164,7 @@ try {
         const g = window.game;
         const p = g.ecs.c.transform.get(g.player.id).pos;
         const k = window.life.company.kitten.now();
-        return { url: c.toDataURL('image/png'), info: `${info.calls} draws ${info.triangles} triangles; him ${p.x.toFixed(1)},${p.z.toFixed(1)}; ${k ? `it ${Math.hypot(k.x - p.x, k.z - p.z).toFixed(1)} m off, ${k.mind} ${k.doing} at height ${(k.y - g.world.ground(k.x, k.z)).toFixed(2)}` : 'none about'}; ${window.life.company.midst?.cats() ?? 0} cats about him` };
+        return { url: c.toDataURL('image/png'), info: `${info.calls} draws ${info.triangles} triangles; him ${p.x.toFixed(1)},${p.z.toFixed(1)}; ${k ? `it ${Math.hypot(k.x - p.x, k.z - p.z).toFixed(1)} m off, ${k.mind} ${k.doing} at height ${(k.y - g.world.ground(k.x, k.z)).toFixed(2)}` : 'none about'}; ${window.life.company.midst?.cats() ?? 0} cats about him, ${window.life.company.windows.lit()} candles` };
       }, { crop: num('--crop', 1), label: `${(from + i * every).toFixed(1)} s` });
       await blind(page, true);
       await page.evaluate(() => { window.__lens = false; });

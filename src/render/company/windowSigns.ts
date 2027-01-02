@@ -43,11 +43,11 @@ export function createWindowSigns(scene: THREE.Scene, g: Game): WindowSigns {
     if (!on && !candles.size) return;
     if (on && time - looked > 0.8) {
       looked = time;
-      houses = housesNear(me, CANDLES.after);
+      houses = housesNear(me, CANDLES.after).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z));
     }
     let fresh = 0;
     if (on) for (const p of houses) {
-      if (gone.has(p) || (!asked(p) && ++fresh > 1)) continue;
+      if (gone.has(p) || (!asked(p) && ++fresh > 2)) continue;
       gone.add(p);
       glassesOf(p, region).slice(0, CANDLES.to).forEach((w, i) => candles.set(w, { first: i === 0, own: hash2(p.seed, i, 0x3d), power: 0, set: false }));
     }
