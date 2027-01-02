@@ -2492,7 +2492,7 @@ index 201261909..2e20e2ed4 100644
      ],
    },
 diff --git a/src/data/motion/bosses/rhan_tegoth.ts b/src/data/motion/bosses/rhan_tegoth.ts
-index e8be57627..88dac402d 100644
+index e8be57627..322f707b9 100644
 --- a/src/data/motion/bosses/rhan_tegoth.ts
 +++ b/src/data/motion/bosses/rhan_tegoth.ts
 @@ -6,6 +6,8 @@
@@ -2567,7 +2567,7 @@ index e8be57627..88dac402d 100644
        { from: 51, to: 90, does: [...swallows(3), { bones: /^head$/, turn: [-7, 0, -5], beats: 1.5, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 11, 0], side: 'pair', beats: 3 }] },
        { from: 24, to: 86, loose: true, does: [{ bones: /^hide\d$/, turn: [-34, 0, 0], side: 'own', hold: 0.6 }, { bones: /^m[LR][0-2]$/, turn: [-5, 0, 0], side: 'pair', hold: 0.6 }] }, // (and what it has in its middle claws is held up to it)
      ],
-@@ -79,24 +100,40 @@ export const MOTION: Motion = {
+@@ -79,24 +100,42 @@ export const MOTION: Motion = {
        { over: 1, does: [{ bones: /^gill0[LR]$/, turn: [0, 18, 0], side: 'pair', beats: 1.5 }, { bones: /^gill1\w*$/, turn: [0, 9, 0], side: 'pair', beats: 1.5 }, shaped({ gill: 0.38 }, { hold: 0.5 })] },
        // the globe: it sags on its ropes and is thrown up by them again, the coat of mouths on end, the snout tucked under
        { at: /^(body|fur)$/, over: 1.25, does: [{ bones: /^root$/, turn: [-9, 0, 0], move: [0, -0.095, -0.03], to: 0.6, hold: 0.3, along: true }, { bones: /^root$/, turn: [4, 0, 0], move: [0, 0.045, 0.015], from: 0.42, along: true }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.07, 0.07, 0.07], hold: 0.5, to: 0.75 }, { bones: /^head$/, turn: [19, 0, 0], hold: 0.55, along: true }, { bones: /^prob[0-4]$/, turn: [12, 0, 0], from: 0.05, hold: 0.55, late: 0.03, along: true }, { bones: /^m[LR][0-2]$/, turn: [-9, 0, 0], side: 'pair', hold: 0.5, late: 0.03 }] },
@@ -2610,7 +2610,9 @@ index e8be57627..88dac402d 100644
      ],
    },
 +  // What it has at its breast is in its middle claws, and hangs between them: that goes where they go, and swings there, the slack of it last.
-+  holds: [{ thing: 'hide0', by: ['pawmL'], near: 0.26 }, { thing: 'hide4', by: ['pawmR'], near: 0.26 }],
++  holds: [ // (and a claw that is cut is snatched away without it: that end of his meal hangs from the other one)
++    { thing: 'hide0', by: ['pawmL'], near: 0.26, slips: { from: 'pawmR', most: 1.12 } }, { thing: 'hide4', by: ['pawmR'], near: 0.26, slips: { from: 'pawmL', most: 1.12 } },
++  ],
    habits: [ // The snout goes out and smells you; the gills flare; the claws of a spare limb open and shut.
      { every: [2.5, 5.5], over: 1.9, does: [{ bones: /^prob[0-4]$/, turn: [-8, 0, 0], hold: 0.4, late: 0.04 }, { bones: /^prob[1-4]$/, turn: [0, 9, 0], beats: 2, from: 0.2 }] },
      { every: [3, 7], over: 1, does: [{ bones: /^gill\d[LR]$/, turn: [0, 21, 0], side: 'pair', beats: 1.5 }] },
@@ -4198,7 +4200,7 @@ index 6af004ccc..93b491e15 100644
        ] },
      ],
 diff --git a/src/data/motion/bosses/yeb.ts b/src/data/motion/bosses/yeb.ts
-index fac7b8f57..79888f914 100644
+index fac7b8f57..1eaccceeb 100644
 --- a/src/data/motion/bosses/yeb.ts
 +++ b/src/data/motion/bosses/yeb.ts
 @@ -7,7 +7,8 @@
@@ -4211,7 +4213,7 @@ index fac7b8f57..79888f914 100644
  
  const POD = /^pod$/;
  const CORE = /^core$/;
-@@ -35,6 +36,19 @@ const lifts = (deg: number, more: More = {}): MotionStroke => ({ bones: LASHES,
+@@ -35,6 +36,21 @@ const lifts = (deg: number, more: More = {}): MotionStroke => ({ bones: LASHES,
  /** What hangs beneath it curls up, or is flung. */
  const curls = (deg: number, more: More = {}): MotionStroke => ({ bones: UNDER, turn: [deg, 0, 0], side: 'own', late: 0.06, ...more });
  
@@ -4221,26 +4223,28 @@ index fac7b8f57..79888f914 100644
 +const DIES = 400; // frames: what it does in its death is done once, and stays done
 +/** In its death: from frame `at` on, within `takes` frames, and so it lies. */
 +const gives = (at: number, takes: number): More => ({ from: at / DIES, hold: 1 - takes / (0.42 * (DIES - at)) });
-+/** One of its four lets go of the ground from frame `at` on: its claw comes up first, and all its joints are drawn in under it after that, as a dead spider's are. */
++/** One of its four is drawn in under it by all its joints, as a dead spider's are: from frame `at` on, within `takes`; its claw first, and from its root last. */
 +const curled = (leg: string, at: number, takes: number): readonly MotionStroke[] => [
 +  { bones: new RegExp(`^${leg}[3-5]$`), turn: [0, 0, -17], side: 'pair', ...gives(at, takes - 6) },
 +  { bones: new RegExp(`^${leg}[12]$`), turn: [0, 0, -12], side: 'pair', ...gives(at + 3, takes - 3) },
 +  { bones: new RegExp(`^${leg}0$`), turn: [0, 0, -44], side: 'pair', ...gives(at + 2, takes) },
 +];
++/** And one that it comes down on gives by all its joints alike, and not at one of them as at a knee. */
++const sags = (leg: string, at: number, deg: number): MotionStroke => ({ bones: new RegExp(`^${leg}[2-5]$`), turn: [0, 0, -deg], side: 'pair', ...gives(at, 20) });
 +
  /** As it goes, its lashes feel the way before it, each at its own time: one goes out and up as the other comes in. */
  const FEELS: readonly MotionStroke[] = [
    { bones: /^lashL[12]$/, turn: [-9, 7, 0], side: 'own', beats: 2, late: 0.05 },
-@@ -46,7 +60,7 @@ export const MOTION: Motion = {
+@@ -46,7 +62,7 @@ export const MOTION: Motion = {
    ...BEAST,
    lies: /^lash[LR]\d$/,
    rig: { hips: 'pod', trunk: ['core'], head: 'crown', legs: [...legs('fore*', 'supF*0', 'supF*6', 'supF*3'), ...legs('foot*', 'supB*0', 'supB*6', 'supB*3')], limbs: /^(lash[LR]\d|trunk\d|whip\d\d)$/ },
 -  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3] },
-+  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3], drops: [{ feet: /^foreL$/, from: 34 }, { feet: /^footL$/, from: 37 }, { feet: /^foreR$/, from: 20 }, { feet: /^footR$/, from: 27 }] },
++  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3], drops: [{ feet: /^foreL$/, from: 34 }, { feet: /^footL$/, from: 37 }, { feet: /^foreR$/, from: 47 }, { feet: /^footR$/, from: 51 }] },
    carriage: { hips: 5, chest: 6, list: 5, sway: 0.028, bob: 0.02, arms: 0, elbow: 0 },
    breath: null,
    shift: { every: [2.6, 5.5], over: 1.5, far: 0.03, list: 3.4, turn: 4 },
-@@ -58,12 +72,14 @@ export const MOTION: Motion = {
+@@ -58,12 +74,14 @@ export const MOTION: Motion = {
      ] }],
      walk: [{ from: 0, to: 96, round: true, does: FEELS }],
      run: [{ from: 0, to: 60, round: true, does: FEELS }],
@@ -4257,7 +4261,7 @@ index fac7b8f57..79888f914 100644
        { from: 58, to: 88, does: [bowed([13, 0, 5], { hold: 0.3 }), nods([12, 0, -9], { from: 0.1, hold: 0.25 }), { bones: HOOKS, turn: [0, -14, 0], side: 'pair', beats: 3 }] },
      ],
      // It has nothing to throw with but itself, and each time it goes about it otherwise, so that it can be told what is coming.
-@@ -100,18 +116,27 @@ export const MOTION: Motion = {
+@@ -100,18 +118,27 @@ export const MOTION: Motion = {
        { from: 66, to: 130, does: [slung([0, 0.055, 0], [-7, 0, 0], { hold: 0.4 }), bowed([-15, 0, 0], { from: 0.03, hold: 0.4 }), nods([-13, 0, 0], { from: 0.08, hold: 0.35 }), opens(1.1, { hold: 0.5 }), horns(30, { hold: 0.5 }), curls(-18, { beats: 1.5 }), lifts(12, { hold: 0.6 })] },
      ],
      stagger: [{ from: 0, to: 34, does: [slung([0.02, -0.045, -0.045], [-10, 9, 6], { hold: 0.4 }), bowed([-15, 0, 9], { from: 0.05, hold: 0.35 }), nods([-13, 0, 10], { from: 0.1, hold: 0.3 }), opens(0.5, { hold: 0.4 }), curls(20, { hold: 0.3 }), lifts(12, { hold: 0.5 })] }],
@@ -4281,9 +4285,9 @@ index fac7b8f57..79888f914 100644
 +    death: [ // it is shaken to the horns; the two that bear it on its right give, the foremost and then the hinder, and it goes over them to that side, the others torn off the ground; and lies there, the upper of its plates fallen open off it, and its four are drawn in to a fist
 +      { from: 0, to: 40, does: [nods([0, 0, 9], { beats: 4, hold: 0.3 }), opens(0.6, { beats: 5, hold: 0.3 }), horns(26, { hold: 0.3 }), lifts(12, { hold: 0.3 }), curls(14, { beats: 2 })] },
 +      { from: 0, to: DIES, does: [
-+        slung([-0.05, -0.07, 0.025], [6, 0, 13], gives(11, 15)), bowed([8, 0, -14], gives(15, 18)), slung([-0.06, -0.04, -0.02], [-4, 0, 15], gives(23, 15)),
-+        slung([-0.33, -0.04, 0], [0, 8, 50], gives(34, 20)), bowed([0, 0, 20], gives(42, 16)), nods([10, 0, 24], gives(48, 18)),
-+        ...curled('supFL', 40, 32), ...curled('supBL', 46, 31), ...curled('supFR', 20, 16), ...curled('supBR', 27, 16),
++        slung([0.02, -0.07, 0.025], [6, 0, 13], gives(11, 15)), bowed([8, 0, -14], gives(15, 18)), slung([0.02, -0.04, -0.02], [-4, 0, 15], gives(23, 15)),
++        slung([-0.02, -0.04, 0], [0, 8, 50], gives(34, 20)), bowed([0, 0, 20], gives(42, 16)), nods([10, 0, 24], gives(48, 18)),
++        sags('supFR', 22, 9), sags('supBR', 26, 9), ...curled('supFL', 40, 32), ...curled('supBL', 46, 31), ...curled('supFR', 47, 26), ...curled('supBR', 51, 26),
 +        { bones: /^plateL$/, turn: [0, 34, 30], side: 'own', ...gives(52, 20) }, { bones: /^hookL$/, turn: [0, 0, 24], side: 'own', ...gives(58, 20) },
 +        horns(-30, gives(46, 26)), curls(-22, gives(40, 26)),
 +        { bones: LASHES, turn: [13, 0, 0], side: 'own', late: 0.006, ...gives(34, 24) }, { bones: ENDS, turn: [-9, 0, 0], side: 'own', late: 0.006, ...gives(40, 26) }, // (they fall, and lie along the ground)
@@ -4293,7 +4297,7 @@ index fac7b8f57..79888f914 100644
      ],
    },
    waves: [
-@@ -127,10 +152,10 @@ export const MOTION: Motion = {
+@@ -127,10 +154,10 @@ export const MOTION: Motion = {
      { bones: /^(crest|crestTip|plate|hook)[LR]$/, hz: 2.8, damp: 0.34, share: 0.35, most: 12 },
    ],
    hurt: { // it hangs, so a blow swings it; and it shuts on the blade, or comes open, as what was struck of it bids
@@ -4306,7 +4310,7 @@ index fac7b8f57..79888f914 100644
        { at: /^(mass|core|cleft)$/, over: 0.75, does: [lifts(12, { to: 0.85, hold: 0.55 })] }, // (it bows over them, and the lashes are held off the ground for as long as it does)
        { at: /^mass$/, over: 1.3, does: [ // the whole pod is swung out by it upon its four as a lamp on its chains, and round, and comes back, and past
          { bones: POD, turn: [-16, 0, 0], move: [0, 0.02, -0.06], along: true, to: 0.6, hold: 0.3 }, { bones: POD, turn: [0, 42, 0], beats: 1.5, from: 0.06 }, { bones: POD, turn: [0, 0, 15], beats: 1.5, from: 0.2 }, bowed([0, 0, -12], { beats: 1.5, from: 0.28 }), nods([0, 0, -10], { beats: 1.5, from: 0.34 }), opens(-0.7, { hold: 0.5 }), curls(-24, { beats: 1.5 }),
-@@ -165,7 +190,7 @@ export const MOTION: Motion = {
+@@ -165,7 +192,7 @@ export const MOTION: Motion = {
        { at: /^skirt$/, over: 0.9, does: [ // the whips about its foot are whirled out, and it is up off them and shakes itself over them as a wet dog does
          { bones: UNDER, turn: [30, 0, 20], side: 'own', beats: 2.5, late: 0.08 }, slung([0, 0.075, 0], [0, 0, 0], { hold: 0.45 }), { bones: POD, turn: [0, 24, 0], beats: 3, from: 0.05 }, bowed([0, -13, 0], { beats: 3, from: 0.12 }), nods([0, -15, 0], { beats: 3, from: 0.18 }), lifts(16, { hold: 0.35 }), { bones: ENDS, turn: [0, 11, 0], side: 'own', beats: 3, from: 0.1, late: 0.04 },
        ] },
@@ -5096,7 +5100,7 @@ index 000000000..5ca6d9940
 +/** All of `does` so. */
 +export const allGathered = (does: readonly MotionStroke[], rises = 0.35, goes = 0.08): readonly MotionStroke[] => does.flatMap((stroke) => gathered(stroke, rises, goes));
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index cbf936faf..20fcbc6e2 100644
+index cbf936faf..a3494994a 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -32,6 +32,7 @@ export const FEET = {
@@ -5115,7 +5119,18 @@ index cbf936faf..20fcbc6e2 100644
    falls: [3, 5] as const, // the frames before its clip throws it on the ground in which it is let come down there (and it lies as long after that), and those in which it is lifted off it again
  } as const;
  
-@@ -505,7 +507,7 @@ export const PLUNGES = {
+@@ -369,6 +371,10 @@ export const BLEND = {
+ export const HELD = {
+   near: 0.025, // of the height: how far off the middle of a palm a thing may be and still lie in it
+   lets: 0.03, // and over how much further than that it is let go of
++  slips: 0.22, // what slips out of a claw (`slips`) is out of it altogether so much further on, of how far it may go...
++  torn: 0.06, // ...if that claw has gone so much further than the other, of the height: it is the one that went that loses it...
++  wrung: [0.6, 1.1] as const, // ...or as that is turned so far from how its clip has it, radians: little by little...
++  drops: 0.07, // ...and that end of it drops so far, of the height
+ } as const;
+ 
+ /** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
+@@ -505,7 +511,7 @@ export const PLUNGES = {
  export const SERPENT = {
    gap: 0.12, // metres between the points of the track he goes
    corner: { rounds: 10, within: [1.0, 1.8] } as const, // how much the bend next to the trunk is let out as he goes off, and how many metres of him that takes in
@@ -5124,7 +5139,7 @@ index cbf936faf..20fcbc6e2 100644
    bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
    flung: { takes: 0.07, bends: 1.1, eases: 1.2 } as const, // how soon the coil he leaps out of is thrown open behind him, seconds; how far round the end of him trails then, radians; and from how many metres behind the trunk on that is all of it
    free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
-@@ -573,6 +575,7 @@ export const STRAY = {
+@@ -573,6 +579,7 @@ export const STRAY = {
    least: 0.1, // how much of it has to hang on the limb it is of for it to be let go at all...
    whole: 0.6, // ...and wholly
    takes: 0.1, // of the height: skin that is far from the bones it strays on is that limb's whose flesh is no further off (`claims`)
@@ -5133,7 +5148,7 @@ index cbf936faf..20fcbc6e2 100644
  } as const;
  
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
-index 4c717b3da..93209812d 100644
+index 4c717b3da..d91205237 100644
 --- a/src/data/motion/motionTypes.ts
 +++ b/src/data/motion/motionTypes.ts
 @@ -72,6 +72,15 @@ export interface MotionSteps {
@@ -5165,7 +5180,16 @@ index 4c717b3da..93209812d 100644
  /** The body behind a blow: gathered before it and carried through after, never in it. */
  export interface MotionDrive {
    back: number; // the hips drawn back (a share of the height)...
-@@ -329,7 +344,8 @@ export interface MotionShy {
+@@ -289,6 +304,8 @@ export interface MotionHold {
+   thing: string; // its bone
+   by: readonly string[]; // the bones that may have hold of it: whichever is at it in the clip carries it
+   near?: number; // of the height: how far off a palm's middle it still lies in it (`HELD.near`)
++  /** What is held out between two claws and does not stretch: where its holder is torn away from `from`, the other one, further than `most` times as far as its clip has them, it is pulled out of that claw, and this end of it drops. */
++  slips?: { from: string; most: number };
+ }
+ 
+ /** Something it does now and then of its own accord, between its blows: as it stands, and as it goes round its quarry. */
+@@ -329,7 +346,8 @@ export interface MotionShy {
  export interface MotionShrinks {
    bones: RegExp;
    by: number; // it is drawn into what bears it, so much shorter, of its length
@@ -5175,7 +5199,7 @@ index 4c717b3da..93209812d 100644
  }
  
  /** What this one alone does about a wound, by the part that was struck. */
-@@ -338,6 +354,8 @@ export interface MotionWince {
+@@ -338,6 +356,8 @@ export interface MotionWince {
    not?: RegExp; // but not there
    over: number; // seconds it takes
    does: readonly MotionStroke[];
@@ -5184,7 +5208,7 @@ index 4c717b3da..93209812d 100644
  }
  
  export type WoundRegion = 'head' | 'trunk' | 'arm' | 'leg' | 'limb' | 'tail' | 'wing' | 'mass';
-@@ -362,11 +380,15 @@ export interface MotionHurt {
+@@ -362,11 +382,15 @@ export interface MotionHurt {
    light?: readonly { at: RegExp; share: number }[]; // parts (a part's name, or its region) by which a blow drives the body little, however far it throws them: cloth, a leaf on a hinge
    draws?: number; // how far a struck limb of `MotionRig.limbs`, or a tail, is drawn back from the blow (1)
    shrinks?: readonly MotionShrinks[]; // a limb with no bone in it that is drawn in as it is struck, or starts out
@@ -5200,7 +5224,7 @@ index 4c717b3da..93209812d 100644
  /** What a body draws after it over the ground (`Motion.trails`). */
  export interface MotionTrail {
    bones: RegExp;
-@@ -385,12 +407,15 @@ export interface MotionSerpent {
+@@ -385,12 +409,15 @@ export interface MotionSerpent {
   * Skin that hangs mostly on the bones `of` is let go by the bones `not`, the further it is from them. `folds`: the two were made as one
   * where they lay against each other, and so many faces about that seam give as a fold of loose skin does (else the raised limb draws a sheet
   * after it). `apart`: the two stand side by side and are one nowhere (a pair of boots): each point of them goes wholly with whichever it
@@ -5219,7 +5243,7 @@ index 4c717b3da..93209812d 100644
  
  /**
   * A long garment that its maker hung on columns of two bones round the legs, as every robe is, but never told the game that it is cloth:
-@@ -503,6 +528,7 @@ export interface Motion {
+@@ -503,6 +530,7 @@ export interface Motion {
    /** The foot of a mass that has none: a ring of lobes that stand where they are set down. */
    sole?: MotionSole | null;
    toes?: SkinToes;
@@ -5820,6 +5844,78 @@ index e6e3672d8..9068689dc 100644
    }
  }
  
+diff --git a/src/render/models/life/held.ts b/src/render/models/life/held.ts
+index 6a8db3766..5387b502a 100644
+--- a/src/render/models/life/held.ts
++++ b/src/render/models/life/held.ts
+@@ -22,6 +22,7 @@ interface Thing {
+   below: readonly number[]; // what hangs from it in its turn
+   volumes: readonly ModelPart['capsules'][number][]; // (one that has none is where its joint is)
+   by: readonly { bone: number; at: Point }[]; // what may have hold of it, and with what of itself: the middle of a palm, or its joint
++  slips: { from: number; most: number } | null; // out of a claw that is torn away from that one it is pulled
+   holder: number; // which of them has it now, or more of it than the others (-1: none)
+ }
+ 
+@@ -34,10 +35,10 @@ export function heldOf(model: CreatureModel, rig: Rig, holds: readonly MotionHol
+     if (!rig.arms.some((a) => a.hand === bone) || !digits.length) return model.bones[bone].at;
+     return [0, 1, 2].map((c) => digits.reduce((sum, d) => sum + d.at[c], 0) / digits.length) as unknown as Point;
+   };
+-  return holds.map(({ thing, by, near = HELD.near }) => {
++  return holds.map(({ thing, by, near = HELD.near, slips }) => {
+     const bone = named(thing);
+     const volumes = model.parts.flatMap((p) => p.capsules).filter((c) => c[0] === bone);
+-    return { bone, near: near * model.height, lets: HELD.lets * model.height, below: underneath(model, bone), volumes, by: by.map(named).map((b) => ({ bone: b, at: gripOf(b) })), holder: -1 };
++    return { bone, near: near * model.height, lets: HELD.lets * model.height, below: underneath(model, bone), volumes, by: by.map(named).map((b) => ({ bone: b, at: gripOf(b) })), slips: slips ? { from: named(slips.from), most: slips.most } : null, holder: -1 };
+   });
+ }
+ 
+@@ -62,25 +63,41 @@ function off(model: CreatureModel, stand: Stand, { bone, volumes }: Thing): numb
+   return least;
+ }
+ 
++/** How far from one another the joints `a` and `b` are in `p`, or the joint `a` in `p` and in `was`. */
++const between = (p: Float32Array, a: number, was: Float32Array, b: number): number => Math.hypot(p[a * 3] - was[b * 3], p[a * 3 + 1] - was[b * 3 + 1], p[a * 3 + 2] - was[b * 3 + 2]);
++
++/** How much of a thing that is held out between two claws has been pulled out of `bone`, the one of them (`MotionHold.slips`). */
++function slipped(model: CreatureModel, was: Stand, stand: Stand, bone: number, { from, most }: { from: number; most: number }): number {
++  const [q, w, r] = [stand.q, was.q, bone * 4];
++  const turned = 2 * Math.acos(Math.min(1, Math.abs(q[r] * w[r] + q[r + 1] * w[r + 1] + q[r + 2] * w[r + 2] + q[r + 3] * w[r + 3])));
++  const wrung = smooth((turned - HELD.wrung[0]) / (HELD.wrung[1] - HELD.wrung[0])); // (a claw that is wrung round does not turn a hide over with it either)
++  const further = between(stand.p, bone, stand.p, from) / (between(was.p, bone, was.p, from) * most || 1) - 1;
++  if (further <= 0) return wrung;
++  const went = between(stand.p, bone, was.p, bone) - between(stand.p, from, was.p, from);
++  return Math.max(wrung, smooth(further / HELD.slips) * smooth(went / (HELD.torn * model.height)));
++}
++
+ /** Every thing put back where what holds it has it: `was` is the body as its clips have it, `stand` as it is posed now, and is left true. */
+ export function layHeld(held: Held, model: CreatureModel, pose: Pose, was: Stand, stand: Stand): void {
+   for (const thing of held) {
+     const { bone, below, by } = thing;
+     const [o, r] = [bone * 3, bone * 4];
+-    let all = 0;
++    let [all, drops] = [0, 0];
+     const much = by.map((h) => {
+       placeOn(model, was, h.bone, h.at, P, 0);
+       const has = 1 - smooth((off(model, was, thing) - thing.near) / thing.lets);
+-      all += has;
+-      return has;
++      const gone = has && thing.slips ? slipped(model, was, stand, h.bone, thing.slips) : 0;
++      drops = Math.max(drops, has * gone);
++      all += has * (1 - gone);
++      return has * (1 - gone);
+     });
+     const most = Math.max(...much);
+     thing.holder = most < 0.5 ? -1 : by[much.indexOf(most)].bone;
+-    if (all < 1e-3) continue;
++    if (all < 1e-3 && !drops) continue;
+     const share = 1 / Math.max(1, all);
+     const rest = 1 - all * share; // (what none of them has of it, what bears it keeps)
+     const { p, q } = stand;
+-    const [x, y, z] = [p[o] * rest, p[o + 1] * rest, p[o + 2] * rest];
++    const [x, y, z] = [p[o] * rest, p[o + 1] * rest - drops * HELD.drops * model.height, p[o + 2] * rest];
+     P.set([x, y, z]);
+     Q.set([q[r] * rest, q[r + 1] * rest, q[r + 2] * rest, q[r + 3] * rest]);
+     by.forEach((h, i) => {
 diff --git a/src/render/models/life/hurt.ts b/src/render/models/life/hurt.ts
 index 90f234c57..8a833331b 100644
 --- a/src/render/models/life/hurt.ts

@@ -37,3 +37,5 @@
 - outsider armR/armL: holds the struck arm at the shoulder (fit r3fit2), film ou/w4; own test run stopped and restarted
 - outsider committed 9c6ec7947 (41 passed); jaw return slower after that, film ou/w5, tests rerunning with the last check over all eight
 - 20:15 FOUND by the player's lens (wh/z3.png): the apart rule leaves holes in the whisperer's lap, seen at rest. Mending: opt-in SkinStray.closes (new src/render/models/skinClose.ts, two lines in skinStray.ts, one in motionTypes.ts), whisperer only
+- outsider jaw committed; 41 passed. Whisperer: lap closed (skinClose.ts + tests/skinClose.test.ts), films wh/z3 (holes) z4 z5 (closed); testing whisperer now
+- 20:22 whisperer lap committed 6c5f725cc (43 passed + skinClose 6). Left: report; engine A/B still uncommitted, its working-tree state is in films */z1.png
