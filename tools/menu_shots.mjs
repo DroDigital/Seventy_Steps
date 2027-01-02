@@ -91,6 +91,7 @@ const STATES = {
   stood_six_top: async (l) => { await l.leaf('stood_six', 'stood.title'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); },
   stood_all: (l) => l.leaf('stood_all', 'stood.title'),
   stood_all_top: async (l) => { await l.leaf('stood_all', 'stood.title'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); },
+  stood_held_top: async (l) => { await l.leaf('stood_held', 'stood.title'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); },
   stood_all_mid: async (l) => { await l.leaf('stood_all', 'stood.title'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = b.scrollHeight * 0.4)); await l.wait(300); },
   stood_held: (l) => l.leaf('stood_held', 'stood.title'),
   stood_journal: (l) => l.leaf('stood_six', 'stood.title', 'journal'),

@@ -48,6 +48,8 @@ export const PEASLEE_TALK: ThreeTongues = {
     "Yes. I expect so.": "Ja. Das wird er wohl.",
     "Sit down, if you like. I've had practice.": "Setzen Sie sich, wenn Sie mögen. Ich habe Übung.",
     "I'll say good night now, if you don't mind. In case anybody can hear.": "Ich sage jetzt gute Nacht, wenn Sie nichts dagegen haben. Falls es jemand hören kann.",
+    "Did you hear it?": "Haben Sie es gehört?",
+    "I've put that to everybody on the grounds. They all say no. And then every one of them has asked me what the words were.": "Das habe ich hier auf dem Gelände jeden gefragt. Alle sagen nein. Und dann hat mich jeder Einzelne gefragt, wie die Worte gingen.",
   },
 
   fr: {
@@ -94,6 +96,8 @@ export const PEASLEE_TALK: ThreeTongues = {
     "Yes. I expect so.": "Oui. Sans doute.",
     "Sit down, if you like. I've had practice.": "Asseyez-vous, si vous voulez. J'ai de l'entraînement.",
     "I'll say good night now, if you don't mind. In case anybody can hear.": "Je vous dis bonne nuit dès maintenant, si vous permettez. Au cas où quelqu'un entendrait.",
+    "Did you hear it?": "Vous l'avez entendu ?",
+    "I've put that to everybody on the grounds. They all say no. And then every one of them has asked me what the words were.": "J'ai posé la question à tout le monde, sur le campus. Tous disent que non. Et puis chacun d'eux m'a demandé quelles étaient les paroles.",
   },
 
   es: {
@@ -140,5 +144,7 @@ export const PEASLEE_TALK: ThreeTongues = {
     "Yes. I expect so.": "Sí. Me lo imagino.",
     "Sit down, if you like. I've had practice.": "Siéntese, si quiere. Tengo práctica.",
     "I'll say good night now, if you don't mind. In case anybody can hear.": "Voy a dar ya las buenas noches, si no le importa. Por si alguien puede oírlo.",
+    "Did you hear it?": "¿Usted lo oyó?",
+    "I've put that to everybody on the grounds. They all say no. And then every one of them has asked me what the words were.": "Se lo he preguntado a todos los del recinto. Todos dicen que no. Y luego cada uno de ellos me ha preguntado cómo era la letra.",
   },
 };

@@ -54,6 +54,8 @@ export const GILMAN_TALK: ThreeTongues = {
     "You stopped just now, and faced that corner. I looked as well. There isn't anything there yet.": "Sie sind eben stehen geblieben, mit dem Gesicht zu der Ecke. Ich habe auch hingesehen. Da ist noch nichts.",
     "You don't walk against it any more, do you? I know. It's downhill.": "Sie gehen nicht mehr dagegen an, oder? Ich weiß. Es geht bergab.",
     "I've counted the corners on you. A person hasn't got any.": "Ich habe die Ecken an Ihnen gezählt. Ein Mensch hat keine.",
+    "Did you hear it?": "Haben Sie es gehört?",
+    "I'd stopped the clock, I couldn't bear the ticking. This went on all the same. Nobody in it takes a breath. I lie there and hold mine, and wait for one of them to.": "Die Uhr hatte ich angehalten, ich ertrug das Ticken nicht. Das hier ging trotzdem weiter. Keiner darin holt Atem. Ich liege da und halte meinen an und warte, dass es einer von denen tut.",
   },
 
   fr: {
@@ -105,6 +107,8 @@ export const GILMAN_TALK: ThreeTongues = {
     "You stopped just now, and faced that corner. I looked as well. There isn't anything there yet.": "Vous venez de vous arrêter, face à ce coin. J'ai regardé, moi aussi. Il n'y a encore rien.",
     "You don't walk against it any more, do you? I know. It's downhill.": "Vous ne marchez plus contre, n'est-ce pas ? Je sais. Ça descend.",
     "I've counted the corners on you. A person hasn't got any.": "J'ai compté les coins, sur vous. Une personne, ça n'en a pas.",
+    "Did you hear it?": "Vous l'avez entendu ?",
+    "I'd stopped the clock, I couldn't bear the ticking. This went on all the same. Nobody in it takes a breath. I lie there and hold mine, and wait for one of them to.": "J'avais arrêté la pendule, je ne supportais plus le tic-tac. Ça, ça a continué quand même. Là-dedans, personne ne reprend son souffle. Je reste couché, je retiens le mien, et j'attends que l'un d'eux respire.",
   },
 
   es: {
@@ -156,5 +160,7 @@ export const GILMAN_TALK: ThreeTongues = {
     "You stopped just now, and faced that corner. I looked as well. There isn't anything there yet.": "Acaba de pararse, de cara a esa esquina. Yo también he mirado. Todavía no hay nada.",
     "You don't walk against it any more, do you? I know. It's downhill.": "Ya no va en contra, ¿verdad? Lo sé. Es cuesta abajo.",
     "I've counted the corners on you. A person hasn't got any.": "Le he contado las esquinas. Una persona no tiene ninguna.",
+    "Did you hear it?": "¿Usted lo oyó?",
+    "I'd stopped the clock, I couldn't bear the ticking. This went on all the same. Nobody in it takes a breath. I lie there and hold mine, and wait for one of them to.": "Había parado el reloj, no aguantaba el tictac. Esto siguió igual. Ahí nadie toma aliento. Yo me quedo tumbado, aguantando el mío, y espero a que alguno lo tome.",
   },
 };

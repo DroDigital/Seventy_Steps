@@ -37,6 +37,10 @@ export const OPERATOR_TALK: ThreeTongues = {
     "It's still on. It doesn't laugh now. It's that tomb, in the swamp. You might hang up for me, going by.": "Es ist noch dran. Lachen tut es nicht mehr. Es ist dieses Grab, im Sumpf. Sie könnten für mich auflegen, im Vorbeigehen.",
     "I've slept the clock round. It lights up, sometimes. It's pretty, from lying down.": "Ich habe einmal rund um die Uhr geschlafen. Manchmal leuchtet es auf. Im Liegen sieht es hübsch aus.",
     "There was something about Mazurewicz, by the Witch House. He rang and rang. You might look in on him.": "Da war noch etwas mit Mazurewicz, beim Hexenhaus. Er hat geläutet und geläutet. Sie könnten mal nach ihm sehen.",
+    "Did you hear it?": "Haben Sie es gehört?",
+    "It's come up on two lines, since that night. One's the ward at St. Mary's, where they've put the sleepers. Nobody talks. They breathe, all eleven of them, and they do it together.": "Seit der Nacht liegt es auf zwei Leitungen. Die eine ist der Saal im St. Mary's, wo die Schläfer liegen. Da spricht keiner. Sie atmen, alle elf, und sie atmen im Takt.",
+    "The other's the library. That's just the one. I know people by their breathing. I didn't like to say.": "Die andere ist die Bibliothek. Da ist es nur einer. Ich kenne die Leute am Atmen. Ich wollte es nur nicht sagen.",
+    "Mm. It's on the board all night. I've left it plugged in. One goes off to it so nicely.": "Mm. Das läuft die ganze Nacht. Ich lasse es eingestöpselt. Man schläft so schön dabei ein.",
   },
   fr: {
     "I brought you that. It was my hand. I did not write it.": "C'est moi qui vous l'ai apportée. C'était mon écriture. Je ne l'ai pas écrite.",
@@ -71,6 +75,10 @@ export const OPERATOR_TALK: ThreeTongues = {
     "It's still on. It doesn't laugh now. It's that tomb, in the swamp. You might hang up for me, going by.": "Il est toujours en ligne. Il ne rit plus. C'est cette tombe, dans le marais. Vous pourriez raccrocher pour moi, en passant.",
     "I've slept the clock round. It lights up, sometimes. It's pretty, from lying down.": "J'ai fait le tour du cadran. Ça s'allume, parfois. C'est joli, quand on est couchée.",
     "There was something about Mazurewicz, by the Witch House. He rang and rang. You might look in on him.": "Il y avait quelque chose, avec Mazurewicz, près de la Maison de la Sorcière. Il appelait, il appelait. Vous pourriez passer le voir.",
+    "Did you hear it?": "Vous l'avez entendu ?",
+    "It's come up on two lines, since that night. One's the ward at St. Mary's, where they've put the sleepers. Nobody talks. They breathe, all eleven of them, and they do it together.": "Depuis cette nuit-là, c'est sur deux lignes. L'une, c'est la salle de St. Mary où l'on a mis les dormeurs. Personne ne parle. Ils respirent, tous les onze, et ils respirent ensemble.",
+    "The other's the library. That's just the one. I know people by their breathing. I didn't like to say.": "L'autre, c'est la bibliothèque. Là, il n'y en a qu'un. Je reconnais les gens à leur souffle. Je n'osais pas vous le dire.",
+    "Mm. It's on the board all night. I've left it plugged in. One goes off to it so nicely.": "Mm. C'est sur le tableau toute la nuit. Je l'ai laissé branché. On s'endort si bien là-dessus.",
   },
   es: {
     "I brought you that. It was my hand. I did not write it.": "Se la traje yo. Era mi letra. No la escribí yo.",
@@ -105,5 +113,9 @@ export const OPERATOR_TALK: ThreeTongues = {
     "It's still on. It doesn't laugh now. It's that tomb, in the swamp. You might hang up for me, going by.": "Sigue en la línea. Ya no se ríe. Es esa tumba, en el pantano. Podría colgar por mí, si pasa por allí.",
     "I've slept the clock round. It lights up, sometimes. It's pretty, from lying down.": "He dormido doce horas de un tirón. A veces se enciende. Es bonito, así, tumbada.",
     "There was something about Mazurewicz, by the Witch House. He rang and rang. You might look in on him.": "Había algo de Mazurewicz, el de junto a la Casa de la Bruja. Llamaba y llamaba. Podría pasarse a verlo.",
+    "Did you hear it?": "¿Usted lo oyó?",
+    "It's come up on two lines, since that night. One's the ward at St. Mary's, where they've put the sleepers. Nobody talks. They breathe, all eleven of them, and they do it together.": "Desde aquella noche sale en dos líneas. Una es la sala de St. Mary donde tienen a los durmientes. No habla nadie. Respiran, los once, y respiran a la vez.",
+    "The other's the library. That's just the one. I know people by their breathing. I didn't like to say.": "La otra es la biblioteca. Ahí hay uno solo. Yo conozco a la gente por la respiración. No sabía cómo decírselo.",
+    "Mm. It's on the board all night. I've left it plugged in. One goes off to it so nicely.": "Mm. Está en la centralita toda la noche. Lo he dejado enchufado. Se duerme una tan bien con eso.",
   },
 };

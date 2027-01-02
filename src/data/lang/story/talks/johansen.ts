@@ -47,6 +47,8 @@ export const JOHANSEN_TALK: ThreeTongues = {
     "You did up your coat just now with one hand. I've sailed with one-handed men. They use their teeth.": "Sie haben sich eben den Mantel mit einer Hand zugeknöpft. Ich bin mit Einhändigen gefahren. Die nehmen die Zähne dazu.",
     "It came out of the door like that. The front of it first, and the rest a little after.": "So kam es aus der Tür. Das Vordere zuerst, und der Rest ein wenig später.",
     "Stop there, please. I have steam up.": "Bleiben Sie da stehen, bitte. Ich habe Dampf auf.",
+    "Did you hear it?": "Haben Sie es gehört?",
+    "We'd fog, the night before the island. One whistles, and counts, and if there's land about it comes back. I whistled five. I got back seven.": "Wir hatten Nebel, in der Nacht vor der Insel. Man pfeift und zählt, und wenn Land da ist, kommt es zurück. Ich habe fünf Töne gepfiffen. Zurück kamen sieben.",
   },
 
   fr: {
@@ -91,6 +93,8 @@ export const JOHANSEN_TALK: ThreeTongues = {
     "You did up your coat just now with one hand. I've sailed with one-handed men. They use their teeth.": "Vous venez de boutonner votre manteau d'une seule main. J'ai navigué avec des manchots. Ils se servent de leurs dents.",
     "It came out of the door like that. The front of it first, and the rest a little after.": "La chose est sortie de la porte comme cela. L'avant d'abord, et le reste un peu après.",
     "Stop there, please. I have steam up.": "Restez là, s'il vous plaît. La machine est sous pression.",
+    "Did you hear it?": "Vous l'avez entendu ?",
+    "We'd fog, the night before the island. One whistles, and counts, and if there's land about it comes back. I whistled five. I got back seven.": "On avait de la brume, la nuit d'avant l'île. On siffle, on compte, et s'il y a de la terre, ça revient. J'ai sifflé cinq notes. Il m'en est revenu sept.",
   },
 
   es: {
@@ -135,5 +139,7 @@ export const JOHANSEN_TALK: ThreeTongues = {
     "You did up your coat just now with one hand. I've sailed with one-handed men. They use their teeth.": "Acaba de abrocharse el abrigo con una mano. Yo he navegado con mancos. Usan los dientes.",
     "It came out of the door like that. The front of it first, and the rest a little after.": "Así salió aquello por la puerta. Primero la parte de delante, y el resto un poco después.",
     "Stop there, please. I have steam up.": "Quédese ahí, por favor. Tengo la caldera a presión.",
+    "Did you hear it?": "¿Usted lo oyó?",
+    "We'd fog, the night before the island. One whistles, and counts, and if there's land about it comes back. I whistled five. I got back seven.": "Teníamos niebla, la noche antes de la isla. Uno silba, y cuenta, y si hay tierra cerca, vuelve. Silbé cinco notas. Me volvieron siete.",
   },
 };

@@ -76,6 +76,9 @@ export const DE_MARIGNY_TALK: ThreeTongues = {
     "It is cut into the tower beside the door, where we should put the number of a house. One short word, hanging from its bar, and worn shallow by a great many sleeves.": "Es ist neben der Tür in den Turm gehauen, wo bei uns die Hausnummer stünde. Ein kurzes Wort, das an seiner Stange hängt, von sehr vielen Ärmeln flach gescheuert.",
     "The word on the signboard is painted, coat over coat, so thick that the wax takes it. The last coat is still wet. All the footprints go the way it points.": "Das Wort auf dem Schild ist gemalt, Schicht über Schicht, so dick, dass das Wachs es annimmt. Die letzte Schicht ist noch nass. Alle Fußspuren gehen in die Richtung, in die es zeigt.",
     "I have the three rubbings, and wax up to the elbows. De Marigny is waiting for them beside his clock.": "Ich habe die drei Blätter, und Wachs bis an die Ellbogen. De Marigny wartet neben seiner Uhr darauf.",
+    "Did you hear it?": "Haben Sie es gehört?",
+    "I had it from the clock. It has never kept time, in all the years that I've had it. Hear it now.": "Ich habe es von der Uhr. In all den Jahren ist sie nie im Takt gegangen. Hören Sie sie jetzt.",
+    "Long and short, long and short, and the seventh held.": "Lang und kurz, lang und kurz, und der siebte Schlag gehalten.",
   },
 
   fr: {
@@ -150,6 +153,9 @@ export const DE_MARIGNY_TALK: ThreeTongues = {
     "It is cut into the tower beside the door, where we should put the number of a house. One short word, hanging from its bar, and worn shallow by a great many sleeves.": "Il est gravé dans la tour, à côté de la porte, là où nous mettrions le numéro de la maison. Un seul mot, court, pendu à sa barre, et presque effacé par le frottement d'un grand nombre de manches.",
     "The word on the signboard is painted, coat over coat, so thick that the wax takes it. The last coat is still wet. All the footprints go the way it points.": "Le mot de l'écriteau est peint, couche sur couche, si épais que la cire le prend. La dernière couche est encore fraîche. Toutes les empreintes vont du côté qu'il indique.",
     "I have the three rubbings, and wax up to the elbows. De Marigny is waiting for them beside his clock.": "J'ai les trois estampages, et de la cire jusqu'aux coudes. De Marigny les attend, près de son horloge.",
+    "Did you hear it?": "Vous l'avez entendu ?",
+    "I had it from the clock. It has never kept time, in all the years that I've had it. Hear it now.": "Je le tiens de l'horloge. Depuis des années que je l'ai, elle n'a jamais battu la mesure. Écoutez-la maintenant.",
+    "Long and short, long and short, and the seventh held.": "Une longue, une brève, une longue, une brève, et la septième tenue.",
   },
 
   es: {
@@ -224,5 +230,8 @@ export const DE_MARIGNY_TALK: ThreeTongues = {
     "It is cut into the tower beside the door, where we should put the number of a house. One short word, hanging from its bar, and worn shallow by a great many sleeves.": "Está tallada en la torre, junto a la puerta, donde nosotros pondríamos el número de la casa. Una sola palabra, corta, colgada de su barra, y desgastada por el roce de muchísimas mangas.",
     "The word on the signboard is painted, coat over coat, so thick that the wax takes it. The last coat is still wet. All the footprints go the way it points.": "La palabra del letrero está pintada, mano sobre mano, tan gruesa que la cera la recoge. La última mano sigue fresca. Todas las huellas van hacia donde señala.",
     "I have the three rubbings, and wax up to the elbows. De Marigny is waiting for them beside his clock.": "Tengo los tres calcos, y cera hasta los codos. De Marigny los espera junto a su reloj.",
+    "Did you hear it?": "¿Usted lo oyó?",
+    "I had it from the clock. It has never kept time, in all the years that I've had it. Hear it now.": "Me lo dijo el reloj. En todos los años que lo tengo, nunca había llevado el compás. Óigalo ahora.",
+    "Long and short, long and short, and the seventh held.": "Larga y breve, larga y breve, y la séptima sostenida.",
   },
 };

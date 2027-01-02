@@ -43,6 +43,8 @@ export const KURANES_TALK: ThreeTongues = {
     "You were tired, when you came, and very careful. You're not tired now.": "Müde waren Sie, als Sie kamen, und sehr vorsichtig. Müde sind Sie jetzt nicht mehr.",
     "The zoogs say that you've a new name. I took one, too. It's very pleasant. Then one wants the old one back, and there's nobody left to ask.": "Die Zoogs sagen, Sie hätten einen neuen Namen. Ich habe mir auch einen genommen. Es ist sehr angenehm. Dann möchte man den alten zurück, und es ist niemand mehr da, den man fragen könnte.",
     "They made me a god here, you know. Quite a small one. It didn't show.": "Man hat mich hier zu einem Gott gemacht, wissen Sie. Zu einem ganz kleinen. Mir hat man es nicht angesehen.",
+    "Did you hear it?": "Haben Sie es gehört?",
+    "My nurse used to sing it to me, at Trevor Towers. I asked her once where she had it from. She said that she had it from me.": "Meine Kinderfrau hat es mir vorgesungen, auf Trevor Towers. Ich fragte sie einmal, woher sie es habe. Von mir, sagte sie.",
   },
 
   fr: {
@@ -84,6 +86,8 @@ export const KURANES_TALK: ThreeTongues = {
     "You were tired, when you came, and very careful. You're not tired now.": "Vous étiez fatigué, en arrivant, et très prudent. Fatigué, vous ne l'êtes plus.",
     "The zoogs say that you've a new name. I took one, too. It's very pleasant. Then one wants the old one back, and there's nobody left to ask.": "Les zoogs disent que vous avez un nouveau nom. J'en ai pris un, moi aussi. C'est très agréable. Et puis on voudrait ravoir l'ancien, et il ne reste personne à qui le demander.",
     "They made me a god here, you know. Quite a small one. It didn't show.": "Ici, on a fait de moi un dieu, vous savez. Un tout petit. Sur moi, cela ne se voyait pas.",
+    "Did you hear it?": "Vous l'avez entendu ?",
+    "My nurse used to sing it to me, at Trevor Towers. I asked her once where she had it from. She said that she had it from me.": "Ma nourrice me le chantait, à Trevor Towers. Je lui ai demandé un jour d'où elle le tenait. Elle m'a dit qu'elle le tenait de moi.",
   },
 
   es: {
@@ -125,5 +129,7 @@ export const KURANES_TALK: ThreeTongues = {
     "You were tired, when you came, and very careful. You're not tired now.": "Llegó usted cansado, y muy cauteloso. Cansado ya no está.",
     "The zoogs say that you've a new name. I took one, too. It's very pleasant. Then one wants the old one back, and there's nobody left to ask.": "Dicen los zoogs que tiene usted un nombre nuevo. Yo también tomé uno. Es muy agradable. Luego uno quiere recuperar el viejo, y ya no queda nadie a quien preguntárselo.",
     "They made me a god here, you know. Quite a small one. It didn't show.": "Aquí me hicieron dios, ¿sabe? Uno muy pequeño. A mí no se me notaba.",
+    "Did you hear it?": "¿Usted lo oyó?",
+    "My nurse used to sing it to me, at Trevor Towers. I asked her once where she had it from. She said that she had it from me.": "Mi niñera me la cantaba, en Trevor Towers. Una vez le pregunté de dónde la había sacado. Me dijo que de mí.",
   },
 };

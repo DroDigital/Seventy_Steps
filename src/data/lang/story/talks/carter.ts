@@ -62,6 +62,10 @@ export const CARTER_TALK: ThreeTongues = {
     "It isn't too late. I know how that sounds. I was nearly at the bottom, myself.": "Es ist nicht zu spät. Ich weiß, wie das klingt. Ich war selbst schon fast ganz unten.",
     "It is closed, then. Or as closed as it ever was.": "Es ist also geschlossen. Oder so geschlossen, wie es je war.",
     "There's only the Court now, and it'll keep. You've no way out of it yet. Ask me what you're short of.": "Jetzt bleibt nur noch der Hof, und der kann warten. Einen Weg hinaus haben Sie noch nicht. Fragen Sie mich, was Ihnen fehlt.",
+    "Did you hear it?": "Haben Sie es gehört?",
+    "I was told to turn at the first note. It may have been the fiftieth. How does the second line go? I was falling by then.": "Mir war gesagt worden, beim ersten Ton solle ich umkehren. Es kann auch der fünfzigste gewesen sein. Wie geht die zweite Zeile? Da fiel ich schon.",
+    "Six and twenty thousand years.": "Sechsundzwanzigtausend Jahre.",
+    "As long as that. I told Parks that he needn't cover the chairs.": "So lange. Ich habe Parks gesagt, er brauche die Stühle nicht zuzudecken.",
   },
 
   fr: {
@@ -121,6 +125,10 @@ export const CARTER_TALK: ThreeTongues = {
     "It isn't too late. I know how that sounds. I was nearly at the bottom, myself.": "Il n'est pas trop tard. Je sais, c'est ce qu'on dit toujours. J'étais presque au fond, moi aussi.",
     "It is closed, then. Or as closed as it ever was.": "C'est donc fermé. Ou aussi fermé que ça l'a jamais été.",
     "There's only the Court now, and it'll keep. You've no way out of it yet. Ask me what you're short of.": "Il ne reste plus que la Cour, et elle attendra. Vous n'avez encore aucun chemin pour en sortir. Demandez-moi ce qui vous manque.",
+    "Did you hear it?": "Vous l'avez entendu ?",
+    "I was told to turn at the first note. It may have been the fiftieth. How does the second line go? I was falling by then.": "On m'avait dit de faire demi-tour à la première note. C'était peut-être la cinquantième. Comment est le deuxième vers ? À ce moment-là, je tombais.",
+    "Six and twenty thousand years.": "Vingt-six mille ans.",
+    "As long as that. I told Parks that he needn't cover the chairs.": "Tant que cela. J'ai dit à Parks que ce n'était pas la peine de mettre les housses.",
   },
 
   es: {
@@ -180,5 +188,9 @@ export const CARTER_TALK: ThreeTongues = {
     "It isn't too late. I know how that sounds. I was nearly at the bottom, myself.": "No es demasiado tarde. Ya sé cómo suena. Yo mismo estuve casi en el fondo.",
     "It is closed, then. Or as closed as it ever was.": "Así que está cerrada. O tan cerrada como lo estuvo nunca.",
     "There's only the Court now, and it'll keep. You've no way out of it yet. Ask me what you're short of.": "Ya solo queda la Corte, y puede esperar. Todavía no tiene camino para salir de ella. Pregúnteme qué le falta.",
+    "Did you hear it?": "¿Usted lo oyó?",
+    "I was told to turn at the first note. It may have been the fiftieth. How does the second line go? I was falling by then.": "Me habían dicho que diera la vuelta a la primera nota. Puede que fuera la quincuagésima. ¿Cómo dice el segundo verso? Yo ya iba cayendo.",
+    "Six and twenty thousand years.": "Veintiséis mil años.",
+    "As long as that. I told Parks that he needn't cover the chairs.": "Tanto. Le dije a Parks que no hacía falta que enfundara las sillas.",
   },
 };

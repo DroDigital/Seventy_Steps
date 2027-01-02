@@ -30,6 +30,9 @@ export const NASHT_TALK: ThreeTongues = {
     "The flame lies flat, and points at me. They look at the flame, and at nothing else.": "Die Flamme liegt flach und zeigt auf mich. Die beiden sehen die Flamme an, und sonst nichts.",
     "The flame has a new name for you. We have asked it not to say it in here.": "Die Flamme hat einen neuen Namen für dich. Wir haben sie gebeten, ihn hier drinnen nicht zu sagen.",
     "We have warned everyone who ever went down these steps. Now we have sent to warn those below.": "Wir haben jeden gewarnt, der je diese Stufen hinabging. Nun haben wir die dort unten warnen lassen.",
+    "Did you hear it?": "Haben Sie es gehört?",
+    "They both lay a finger on their lips. The flame leans over, and is a long while in standing up again.": "Beide legen einen Finger an die Lippen. Die Flamme neigt sich, und es dauert lange, bis sie wieder gerade steht.",
+    "Not on the stair. It carries.": "Nicht auf der Treppe. Man hört es weit.",
   },
 
   fr: {
@@ -58,6 +61,9 @@ export const NASHT_TALK: ThreeTongues = {
     "The flame lies flat, and points at me. They look at the flame, and at nothing else.": "La flamme est couchée, et elle me désigne. Ils regardent la flamme, et rien d'autre.",
     "The flame has a new name for you. We have asked it not to say it in here.": "La flamme a un nouveau nom pour toi. Nous l'avons priée de ne pas le dire ici.",
     "We have warned everyone who ever went down these steps. Now we have sent to warn those below.": "Nous avons prévenu tous ceux qui ont jamais descendu ces marches. À présent, nous avons fait prévenir ceux d'en bas.",
+    "Did you hear it?": "Vous l'avez entendu ?",
+    "They both lay a finger on their lips. The flame leans over, and is a long while in standing up again.": "Ils posent tous deux un doigt sur leurs lèvres. La flamme penche, et met longtemps à se redresser.",
+    "Not on the stair. It carries.": "Pas dans l'escalier. Cela porte loin.",
   },
 
   es: {
@@ -86,5 +92,8 @@ export const NASHT_TALK: ThreeTongues = {
     "The flame lies flat, and points at me. They look at the flame, and at nothing else.": "La llama está tendida, y me señala. Ellos miran la llama, y nada más.",
     "The flame has a new name for you. We have asked it not to say it in here.": "La llama tiene un nombre nuevo para ti. Le hemos pedido que no lo diga aquí dentro.",
     "We have warned everyone who ever went down these steps. Now we have sent to warn those below.": "Hemos avisado a todo el que alguna vez bajó estos escalones. Ahora hemos mandado avisar a los de abajo.",
+    "Did you hear it?": "¿Usted lo oyó?",
+    "They both lay a finger on their lips. The flame leans over, and is a long while in standing up again.": "Los dos se llevan un dedo a los labios. La llama se inclina, y tarda mucho en volver a enderezarse.",
+    "Not on the stair. It carries.": "En la escalera no. Se oye desde muy lejos.",
   },
 };

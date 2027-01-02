@@ -36,6 +36,10 @@ export const NATHANIEL_TALK: ThreeTongues = {
     "You'd put that hand down, and it's gone back to turn over my papers. I don't mind. Mine liked to know things, too.": "Sie hatten die Hand schon hingelegt, und jetzt blättert sie wieder in meinen Papieren. Es stört mich nicht. Meiner wollte auch gern alles wissen.",
     "You needn't look down, you know. I got through two terms without. Have somebody else see to the buttons.": "Sie müssen nicht hinuntersehen, wissen Sie. Ich bin zwei Semester lang ohne ausgekommen. Um die Knöpfe soll sich jemand anders kümmern.",
     "Whoever it was that had that coat. Have you let them have a desk? I was given one. It was a great help.": "Wer es auch war, dem dieser Mantel gehört hat. Haben Sie ihm einen Schreibtisch gegeben? Ich habe einen bekommen. Das hat mir sehr geholfen.",
+    "Did you hear it?": "Haben Sie es gehört?",
+    "No. I've no ear for music.": "Nein. Ich bin ganz unmusikalisch.",
+    "He hums it while he looks for his pen, and he hums it to the end.": "Er summt es, während er seine Feder sucht, und er summt es bis zum Ende.",
+    "Wingate used to knock on the wall, at night. I never found out what he wanted.": "Wingate hat nachts immer an die Wand geklopft. Ich habe nie herausbekommen, was er wollte.",
   },
 
   fr: {
@@ -70,6 +74,10 @@ export const NATHANIEL_TALK: ThreeTongues = {
     "You'd put that hand down, and it's gone back to turn over my papers. I don't mind. Mine liked to know things, too.": "Vous aviez posé cette main, et la voilà revenue feuilleter mes papiers. Cela ne me gêne pas. Le mien aussi aimait savoir les choses.",
     "You needn't look down, you know. I got through two terms without. Have somebody else see to the buttons.": "Rien ne vous oblige à baisser les yeux, vous savez. J'ai tenu deux trimestres sans le faire. Pour les boutons, demandez à quelqu'un.",
     "Whoever it was that had that coat. Have you let them have a desk? I was given one. It was a great help.": "La personne à qui était ce manteau. Lui avez-vous laissé un pupitre ? On m'en a donné un. Cela m'a beaucoup aidé.",
+    "Did you hear it?": "Vous l'avez entendu ?",
+    "No. I've no ear for music.": "Non. Je n'ai aucune oreille.",
+    "He hums it while he looks for his pen, and he hums it to the end.": "Il le fredonne en cherchant sa plume, et il le fredonne jusqu'au bout.",
+    "Wingate used to knock on the wall, at night. I never found out what he wanted.": "La nuit, Wingate frappait au mur. Je n'ai jamais su ce qu'il voulait.",
   },
 
   es: {
@@ -104,5 +112,9 @@ export const NATHANIEL_TALK: ThreeTongues = {
     "You'd put that hand down, and it's gone back to turn over my papers. I don't mind. Mine liked to know things, too.": "Había dejado quieta esa mano, y ha vuelto a hojearme los papeles. No me molesta. Al mío también le gustaba saber cosas.",
     "You needn't look down, you know. I got through two terms without. Have somebody else see to the buttons.": "No hace falta que se mire, ¿sabe? Yo aguanté dos trimestres sin hacerlo. Que otro se ocupe de los botones.",
     "Whoever it was that had that coat. Have you let them have a desk? I was given one. It was a great help.": "Quienquiera que llevase antes ese abrigo. ¿Le ha dejado usted un escritorio? A mí me dieron uno. Me ayudó mucho.",
+    "Did you hear it?": "¿Usted lo oyó?",
+    "No. I've no ear for music.": "No. No tengo oído para la música.",
+    "He hums it while he looks for his pen, and he hums it to the end.": "Lo tararea mientras busca la pluma, y lo tararea hasta el final.",
+    "Wingate used to knock on the wall, at night. I never found out what he wanted.": "Por las noches, Wingate daba golpes en la pared. Nunca llegué a saber qué quería.",
   },
 };
