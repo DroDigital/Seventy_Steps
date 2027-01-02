@@ -539,7 +539,7 @@ index ce3b7feb2..6245a5e24 100644
      idle: hangs(262, 440, 1),
      'idle@1': hangs(246, 460, 1.1),
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 97c32ae04..212c485ee 100644
+index 97c32ae04..3e9d9531f 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -60,6 +60,7 @@ export const FEET = {
@@ -570,9 +570,9 @@ index 97c32ae04..212c485ee 100644
 -  lifts: [2.2, 0.4] as const, // when each foot leaves the ground: the one behind drives it off
 -  lands: [18.6, 15.4] as const, // and when it is set down: not before the ground has stopped going by under it (`carried`), or it slides
 +  steps: [1, 2] as const, // ...and so few of them, or fewer, are one stride, that it takes with a foot always on the ground; so many, or more, a leap
-+  rides: { over: 18, size: 0.4, most: 25 } as const, // the frames a man's body takes to go that way, from a stand and to one (the simulation has it there in `carried`, and cannot be struck the while); the power of its size that a larger one takes longer; and the most
++  rides: { over: 16, size: 0.4, most: 22 } as const, // the frames a man's body takes to go that way, from a stand and to one; the power of its size that a larger one takes longer; and the most (the simulation has it there in `carried`, and it can be struck there from the twelfth on: by then it is to be seen where it is, to a quarter of a metre in a man and a tenth of the height in a giant)
 +  stopped: 0.05, // seconds in which one that is stopped on its way is drawn where the simulation has it
-+  push: 0.5, // of its leg: how far the body goes before the foot behind it is drawn off the ground: that one drives it
++  push: 0.54, // of its leg: how far the body goes before the foot behind it is drawn off the ground: that one drives it
 +  stretch: 0.55, // and how far out it can set down the one in front
 +  lifts: 0.8, // the frame in which that one leaves the ground, at a man's size
 +  swings: 8, // the frames it takes to come down, at the least
@@ -910,7 +910,7 @@ index 618d13efb..1d2c2dd55 100644
          const s = hip * 3;
          goesTo(h, p, Math.hypot(p[m] - p[s], p[m + 1] - p[s + 1], p[m + 2] - p[s + 2]) + Math.hypot(p[e] - p[m], p[e + 1] - p[m + 1], p[e + 2] - p[m + 2]));
 diff --git a/src/render/models/life/heft.ts b/src/render/models/life/heft.ts
-index dd6e62af6..9a5601d49 100644
+index dd6e62af6..8e5351350 100644
 --- a/src/render/models/life/heft.ts
 +++ b/src/render/models/life/heft.ts
 @@ -1,7 +1,8 @@
@@ -968,16 +968,16 @@ index dd6e62af6..9a5601d49 100644
  
 -/** `legs`: how long they are (0: it has none to lean from); `leans`: how much of the lean there is. */
 -export function layHeft(p: Posture, rig: Rig, h: Heft, amount: number, legs: number, leans: number): void {
-+/** `legs`: how long they are (0: it has none to lean from); `leans`: how much of the lean there is; `height`: its own, metres; `hangs`: it goes in the air, and banks. */
-+export function layHeft(p: Posture, rig: Rig, h: Heft, amount: number, legs: number, leans: number, height: number, hangs: boolean): void {
++/** `legs`: how long they are (0: it has none to lean from); `leans`: how much of the lean there is; `height`: its own, metres; `on`: what it goes on. In the air it banks with all of it; what is in a place, and comes round by its hands, does not. */
++export function layHeft(p: Posture, rig: Rig, h: Heft, amount: number, legs: number, leans: number, height: number, on: 'feet' | 'air' | 'place'): void {
    p.move[0] += h.off[0] * amount;
    p.move[2] += h.off[1] * amount;
    add(p.hips, 0, h.turn * amount, 0);
 -  add(p.chest, 0, h.turn * HEFT.chest * amount, 0);
 +  add(p.chest, 0, h.led * amount, 0);
 +  const round = (h.led * amount) / HEFT.led[1];
-+  const banks = HEFT.banks[hangs ? 1 : 0] * round;
-+  add(p.hips, 0, 0, -(hangs ? 1 : 0.4) * banks); // (over to the side it turns to: on its feet from the waist, and in the air all of it)
++  const banks = on === 'place' ? 0 : HEFT.banks[on === 'air' ? 1 : 0] * round;
++  add(p.hips, 0, 0, -(on === 'air' ? 1 : 0.4) * banks); // (over to the side it turns to: on its feet from the waist, and in the air all of it)
 +  add(p.chest, 0, 0, -banks);
 +  add(p.head, 0, 0, -0.3 * banks);
 +  if (legs) p.move[1] -= HEFT.dips * height * Math.abs(round); // (and its knees give, or it could not step round)
@@ -985,7 +985,7 @@ index dd6e62af6..9a5601d49 100644
    const hips = rig.trunk.length || rig.hung ? 0.55 : 1;
    add(p.hips, ahead * hips, 0, -left * hips);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 501b14c52..81948936e 100644
+index 501b14c52..2915b7f2c 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -30,7 +30,7 @@ import { lateness, sampleCurve } from './curve';
@@ -1027,7 +1027,7 @@ index 501b14c52..81948936e 100644
    const onLegs = motion.steps && !motion.serpent && !motion.sole ? createOnLegs(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
    const plunge = motion.plunges ? createPlunge(model, motion.plunges, root) : null; // where it goes down into the ground
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
-+  const flies = !!(motion.borne || (motion.hover && !motion.steps)); // it hangs in the air
++  const goesOn = motion.place ? 'place' : motion.borne || (motion.hover && !motion.steps) ? 'air' : 'feet';
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
    const beside = motion.rig?.beside && rig.hips >= 0 ? besideOf(model, motion.rig.beside, [rig.hips, ...rig.trunk]) : null;
@@ -1103,7 +1103,7 @@ index 501b14c52..81948936e 100644
        slips += ((now.slip !== null ? 1 : 0) - slips) * near((now.slip !== null ? 0.02 : 0.12) * root, dt);
 -      layHeft(posture, rig, heft, free, tall, 1 - slips);
 -      stepSlip(slip, rig, steppedAt, gone, pace, stoodAt, fresh ? 0 : dt, root);
-+      layHeft(posture, rig, heft, free, tall, 1 - slips, height, flies);
++      layHeft(posture, rig, heft, free, tall, 1 - slips, height, goesOn);
 +      const began = now.slip ?? leapt;
 +      if (began !== null) {
 +        if (began < 3 && Math.abs(gone.left) > 1e-4) asideTo = gone.left < 0 ? -1 : 1;
@@ -1480,7 +1480,7 @@ index 58bfd70db..501af2352 100644
            next = from;
 diff --git a/tests/bossLeads.test.ts b/tests/bossLeads.test.ts
 new file mode 100644
-index 000000000..30431b61d
+index 000000000..d548b5ba3
 --- /dev/null
 +++ b/tests/bossLeads.test.ts
 @@ -0,0 +1,106 @@
@@ -1583,7 +1583,7 @@ index 000000000..30431b61d
 +    const left = (t: Tick, i: number): boolean => up(t, i, 0.06) || Math.hypot(t.feet[i][0] - ticks[29].feet[i][0], t.feet[i][2] - ticks[29].feet[i][2]) > 0.08 * long;
 +    const pushes = ticks.slice(30).findIndex((t) => legs.every((_, i) => left(t, i))); // the frame by which none of its feet stands where it stood
 +    const way = ticks.map((t) => (t.place[0] + t.p[hips * 3] - ticks[29].place[0] - ticks[29].p[hips * 3]) / SLIP.far);
-+    const least = legs.some((_, i) => up(ticks[29], i, 0.06)) ? 3 : (l.motion.slips ?? 1) < 1 ? 4 : 5; // (one that stands with a foot up already has only the other to push with; and one that is robed to the floor, or old, goes off a shorter step)
++    const least = legs.some((_, i) => up(ticks[29], i, 0.06)) ? 3 : 4; // (that one foot stood till the third: nothing had gathered, and nothing drove it off. One that stands with a foot up already has only the other to push with)
 +    if (SLIP.far / long < SLIP.strides) expect(pushes).toBeGreaterThanOrEqual(least); // (one that has no legs to speak of is flung there whole)
 +    if (SLIP.far / long < SLIP.steps[0]) expect(ticks.slice(30).filter((t) => legs.every((_, i) => up(t, i, 0.1)))).toEqual([]); // (what is so great that this is one stride of it strides, and is never in the air)
 +    expect(way[32]).toBeLessThan(SLIP.far / long < SLIP.strides ? 0.08 : 0.2); // (three frames on the simulation has it nearly a quarter of the way: that was the snap)
