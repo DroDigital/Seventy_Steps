@@ -8,18 +8,21 @@ import type { V3 } from '../../core/geom';
 import { LAMP_FLOWERS as F } from '../../data/wonders';
 import { FLOWER_PART as PART, LAMP_FLOWER_FRAG, LAMP_FLOWER_VERT } from '../shaders/lampFlower';
 import { worldUniforms } from '../worldMaterial';
+import { bloomBatch, bloomMaterial } from './bloom';
 import { chunksWithin, spotsOf, type Spot } from './beds';
 import type { GlowLights } from './glowLights';
 import type { Seen } from './medusaLife';
+import { sculptGeometry, sculptOf } from './sculpts';
 
 const CAPACITY = 640;
 const PETALS = { outer: 8, inner: 6, along: 7, across: 4 } as const;
-const SALT = 0x666c6f77;
+export const FLOWER_SALT = 0x666c6f77;
+const WHOLE = 9; // metres within which the sculpt's head is drawn whole
 
 interface Flower { spot: Spot; tint: number; open: number; lx: number; lz: number }
 
-/** One flower: which part a vertex is of, and how far along and across it (the shader lays it). */
-export function lampFlowerGeometry(): THREE.InstancedBufferGeometry {
+/** One flower: which part a vertex is of, and how far along and across it (the shader lays it). `head`: its petals and its lamp too, not the stalk and the blades alone. */
+export function lampFlowerGeometry(head = true): THREE.InstancedBufferGeometry {
   const [part, more, index]: number[][] = [[], [], []];
   const sheet = (rows: number, cols: number, kind: number, which: number, own: readonly [number, number, number, number], across: (c: number) => number): void => {
     const first = part.length / 4;
@@ -32,11 +35,11 @@ export function lampFlowerGeometry(): THREE.InstancedBufferGeometry {
   const chance = (k: number): number => (k * 0.6180339 + 0.21) % 1;
   sheet(7, 5, PART.stalk, 0, [0, 0, 0, 0], (c) => c);
   for (let k = 0; k < 3; k++) sheet(5, 2, PART.blade, k, [0.12 + k / 3 + 0.09 * chance(k), 0.62 - 0.13 * k, 0.05, chance(k)], (c) => c * 2 - 1);
-  for (const [ring, n, long, wide] of [[0, PETALS.outer, 0.4, 0.088], [1, PETALS.inner, 0.3, 0.078]] as const) {
+  if (head) for (const [ring, n, long, wide] of [[0, PETALS.outer, 0.4, 0.088], [1, PETALS.inner, 0.3, 0.078]] as const) {
     for (let k = 0; k < n; k++) sheet(PETALS.along, PETALS.across, PART.petal, ring, [(k + 0.5 * ring) / n + 0.02 * (chance(k + 9) - 0.5), long * (0.92 + 0.16 * chance(k + 3)), wide, chance(k + 5 * ring)], (c) => c * 2 - 1);
   }
-  sheet(5, 8, PART.lamp, 0, [0, 0, 0, 0], (c) => c);
-  for (let k = 0; k < 10; k++) sheet(6, 1, PART.thread, 0, [k / 10 + 0.03 * chance(k), 0.115 + 0.03 * chance(k), 0, chance(k)], (c) => c * 2 - 1);
+  if (head) sheet(5, 8, PART.lamp, 0, [0, 0, 0, 0], (c) => c);
+  for (let k = 0; head && k < 10; k++) sheet(6, 1, PART.thread, 0, [k / 10 + 0.03 * chance(k), 0.115 + 0.03 * chance(k), 0, chance(k)], (c) => c * 2 - 1);
   const geo = new THREE.InstancedBufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((part.length / 4) * 3), 3));
   geo.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 4));
@@ -71,20 +74,12 @@ export function stir(f: Flower, dt: number, seen: Seen, over: readonly V3[]): vo
 }
 
 export function createLampFlowers(scene: THREE.Object3D, lights: GlowLights): LampFlowers {
-  const geo = lampFlowerGeometry();
-  const attr = (name: string): THREE.InstancedBufferAttribute => {
-    const a = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 4), 4).setUsage(THREE.DynamicDrawUsage);
-    geo.setAttribute(name, a);
-    return a;
-  };
-  const [at, way, tint] = [attr('aAt'), attr('aWay'), attr('aTint')];
-  geo.instanceCount = 0;
   const uTints = { value: F.tints.flatMap((row) => row.map((c) => new THREE.Vector3(...c))) };
-  const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uTints }, vertexShader: LAMP_FLOWER_VERT, fragmentShader: LAMP_FLOWER_FRAG, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, material);
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  scene.add(mesh);
+  // (made with the world, the sculpts having been read before it: none of its shaders is built as the first of them is seen)
+  const from = sculptOf('lamp_flower');
+  const skin = from && bloomMaterial(from, uTints, { petal: F.petal });
+  const heads = from && skin ? from.lods.map((l) => bloomBatch(scene, sculptGeometry(l, new THREE.InstancedBufferGeometry()) as THREE.InstancedBufferGeometry, skin, CAPACITY)) : []; // the sculpt's: whole, and thinned out
+  const stems = bloomBatch(scene, lampFlowerGeometry(!from), new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uTints }, vertexShader: LAMP_FLOWER_VERT, fragmentShader: LAMP_FLOWER_FRAG, side: THREE.DoubleSide }), CAPACITY);
 
   const about = new Map<string, Flower[]>();
   let looked = 0;
@@ -93,7 +88,7 @@ export function createLampFlowers(scene: THREE.Object3D, lights: GlowLights): La
     for (const [cx, cz] of chunksWithin(eye.x, eye.z, F.near)) {
       const key = `${cx},${cz}`;
       keep.add(key);
-      if (!about.has(key)) about.set(key, spotsOf(F.bed, cx, cz, SALT).map((spot) => ({ spot, tint: (Math.floor(spot.seed * 97) % 5 === 0 ? spot.bed + 1 : spot.bed + cx + cz + 8192) % F.tints.length, open: 0, lx: 0, lz: 0 })));
+      if (!about.has(key)) about.set(key, spotsOf(F.bed, cx, cz, FLOWER_SALT).map((spot) => ({ spot, tint: (Math.floor(spot.seed * 97) % 5 === 0 ? spot.bed + 1 : spot.bed + cx + cz + 8192) % F.tints.length, open: 0, lx: 0, lz: 0 })));
     }
     for (const key of [...about.keys()]) if (!keep.has(key)) about.delete(key);
   };
@@ -109,9 +104,12 @@ export function createLampFlowers(scene: THREE.Object3D, lights: GlowLights): La
     update(eye, dt, seen, over, hidden) {
       if (hidden) {
         about.clear();
-        [mesh.visible, geo.instanceCount, looked] = [false, 0, 0];
+        looked = 0;
+        for (const b of [stems, ...heads]) b.begin(), b.end();
         return;
       }
+      const all_ = [stems, ...heads];
+      for (const b of all_) b.begin();
       if ((looked -= dt) <= 0) gather(eye), (looked = 0.7);
       const near: { f: Flower; d: number }[] = [];
       for (const all of about.values()) for (const f of all) {
@@ -119,22 +117,19 @@ export function createLampFlowers(scene: THREE.Object3D, lights: GlowLights): La
         if (d < F.near) near.push({ f, d });
       }
       near.sort((p, q) => p.d - q.d);
-      let n = 0;
       let lit = 0;
       for (const { f, d } of near.slice(0, CAPACITY)) {
         stir(f, dt, seen, over);
         const up = Math.min(1, (F.near - d) / F.rise);
         const burns = 0.42 + 0.75 * f.open;
         const { spot } = f;
-        at.setXYZW(n, spot.x, spot.y - (1 - up) * 0.3, spot.z, spot.size);
-        way.setXYZW(n, spot.yaw, f.open, f.lx, f.lz);
-        tint.setXYZW(n, f.tint, spot.seed, burns, up);
-        n++;
+        const head = heads[Math.min(heads.length - 1, d < WHOLE ? 0 : 1)];
+        for (const b of head ? [stems, head] : [stems]) {
+          b.put([spot.x, spot.y - (1 - up) * 0.3, spot.z, spot.size], [spot.yaw, f.open, f.lx, f.lz], [f.tint, spot.seed, burns, up]);
+        }
         if (lit < F.light.most && f.open > 0.05 && lights.put(spot.x + f.lx * 0.25, spot.y + spot.size * 1.1, spot.z + f.lz * 0.25, F.light.reach * (0.6 + 0.5 * f.open), F.tints[f.tint]![2], F.light.gain * f.open)) lit++;
       }
-      geo.instanceCount = n;
-      mesh.visible = n > 0;
-      if (n) at.needsUpdate = way.needsUpdate = tint.needsUpdate = true;
+      for (const b of all_) b.end();
     },
   };
 }
