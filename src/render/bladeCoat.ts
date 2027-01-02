@@ -105,10 +105,10 @@ export function createBladeFx(g: Game, fx: Particles): BladeFx {
     const p = on(o, rand(0.05, 1));
     if (o.oil === 'phosphorus') {
       if (Math.random() < 0.3) fx.spawn({ x: p.x, y: p.y, z: p.z, vx: rand(-0.2, 0.2), vy: rand(0.4, 1), vz: rand(-0.2, 0.2), life: rand(0.35, 0.7), size: rand(0.014, 0.026), grow: 0.3, color: [1, 0.8, 0.45], colorEnd: [0.9, 0.3, 0.08], glow: true, shape: 'spark', wander: 3, rot: rand(0, 6) });
-      else fx.spawn({ x: p.x, y: p.y, z: p.z, vx: rand(-0.08, 0.08), vy: rand(0.25, 0.5), vz: rand(-0.08, 0.08), life: rand(0.7, 1.2), size: rand(0.05, 0.09), grow: 3, color: mixRgb(SMOKE, colour, 0.25), colorEnd: SMOKE, alpha: 0.26, shape: 'puff', spin: rand(-1, 1), thick: Math.random() * 0.99, drag: 0.6 });
+      else fx.spawn({ x: p.x, y: p.y, z: p.z, vx: rand(-0.08, 0.08), vy: rand(0.25, 0.5), vz: rand(-0.08, 0.08), life: rand(0.6, 1.1), size: rand(0.022, 0.045), grow: 4, color: mixRgb(SMOKE, colour, 0.3), colorEnd: SMOKE, alpha: 0.2, shape: 'puff', spin: rand(-1, 1), thick: Math.random() * 0.99, drag: 0.6 });
     } else if (o.oil === 'rime') {
       if (Math.random() < 0.25) fx.spawn({ x: p.x, y: p.y, z: p.z, vx: rand(-0.15, 0.15), vy: rand(-0.3, 0), vz: rand(-0.15, 0.15), life: rand(0.4, 0.8), size: rand(0.012, 0.022), color: RIME, glow: true, alpha: 0.9, shape: 'shard', spin: rand(-6, 6), gravity: 1.2 });
-      else fx.spawn({ x: p.x, y: p.y, z: p.z, vx: rand(-0.06, 0.06), vy: rand(-0.42, -0.2), vz: rand(-0.06, 0.06), life: rand(0.6, 1.1), size: rand(0.05, 0.08), grow: 2.8, color: RIME, alpha: 0.2, shape: 'puff', spin: rand(-0.8, 0.8), thick: Math.random() * 0.99, drag: 0.5 });
+      else fx.spawn({ x: p.x, y: p.y, z: p.z, vx: rand(-0.06, 0.06), vy: rand(-0.42, -0.2), vz: rand(-0.06, 0.06), life: rand(0.5, 1), size: rand(0.02, 0.04), grow: 4, color: RIME, alpha: 0.17, shape: 'puff', spin: rand(-0.8, 0.8), thick: Math.random() * 0.99, drag: 0.5 });
     } else if (o.oil === 'moontree') {
       fx.spawn({ x: p.x + rand(-0.04, 0.04), y: p.y, z: p.z + rand(-0.04, 0.04), vx: rand(-0.12, 0.12), vy: rand(0.02, 0.2), vz: rand(-0.12, 0.12), life: rand(0.8, 1.5), size: rand(0.016, 0.03), grow: 0.4, color: mixRgb(colour, [1, 1, 1], 0.35), colorEnd: colour, glow: true, alpha: 0.85, wander: 1.4, rot: rand(0, 6) });
     } else fx.spawn({ x: p.x, y: p.y, z: p.z, vy: rand(0.06, 0.16), life: rand(0.8, 1.3), size: rand(0.04, 0.07), grow: 2.6, color: colour, colorEnd: scaleRgb(colour, 0.6), alpha: 0.16, shape: 'puff', thick: Math.random() * 0.99, drag: 0.6 });

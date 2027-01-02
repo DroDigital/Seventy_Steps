@@ -17,7 +17,7 @@ export const BLADE_SPAN: Readonly<Record<string, readonly [from: number, to: num
 
 /** An oil on a blade: how wet it looks, how it glows, how far it goes white, and what comes off it a second while it is fresh. */
 export interface OilLook {
-  tint: number; // how much of its colour lies on the steel
+  tint: number; // how much of its own colour it has where it stands thick; where it is thin the steel is seen through it
   dark: number; // and how far the steel is darkened under it
   glow: number; // its own light, whatever the night
   rime: boolean; // it stands on the steel in needles
@@ -25,11 +25,11 @@ export interface OilLook {
   breath: number; // smoke, cold mist, motes
 }
 export const OIL_LOOK: Readonly<Record<BladeOilId, OilLook>> = {
-  leech: { tint: 0.86, dark: 0.35, glow: 0.05, rime: false, drips: 2.6, breath: 0 },
-  aconite: { tint: 0.78, dark: 0.3, glow: 0.07, rime: false, drips: 2, breath: 0.6 },
-  phosphorus: { tint: 0.7, dark: 0.1, glow: 0.6, rime: false, drips: 0.8, breath: 9 },
-  rime: { tint: 0.8, dark: 0, glow: 0.1, rime: true, drips: 0, breath: 7 },
-  moontree: { tint: 0.78, dark: 0.25, glow: 0.2, rime: false, drips: 0.9, breath: 3 },
+  leech: { tint: 0.9, dark: 0.35, glow: 0.03, rime: false, drips: 2.6, breath: 0 },
+  aconite: { tint: 0.86, dark: 0.3, glow: 0.05, rime: false, drips: 2, breath: 0.6 },
+  phosphorus: { tint: 0.7, dark: 0.1, glow: 0.45, rime: false, drips: 0.8, breath: 20 },
+  rime: { tint: 0.5, dark: 0, glow: 0.04, rime: true, drips: 0, breath: 17 },
+  moontree: { tint: 0.8, dark: 0.25, glow: 0.16, rime: false, drips: 0.9, breath: 3 },
 };
 
 export const COAT_FX = {

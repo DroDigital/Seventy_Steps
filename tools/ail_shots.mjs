@@ -223,7 +223,7 @@ if (mode === 'foe') {
     if (mode === 'blade') { // guarding, so that the blade is out before him: fresh, half worn, and as it dries
       for (const oil of oils) {
         const row = [];
-        for (const left of [3500, 1400, 300]) row.push(await armed(page, weapon, oil, null, 0, { left, guard: weapon !== 'cane', settle: 0.8, d: 1.7, aim: 1.05, fov: 40 })); // (he blocks with the cane whole)
+        for (const left of [3500, 1400, 300]) row.push(await armed(page, weapon, oil, null, 0, { left, guard: weapon !== 'cane', settle: 0.8, ...(weapon === 'axe' ? { d: 1.5, aim: 1.72, fov: 44 } : { d: 1.7, aim: 1.05, fov: 40 }) })); // (he blocks with the cane whole)
         rows.push(row);
         labels.push([`${weapon}, ${oil}: fresh`, 'half worn', 'drying']);
       }

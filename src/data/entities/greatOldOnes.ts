@@ -85,7 +85,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
     // summoning and no camera warp (the view swaying over its charges). Health, damage and the sanity it drains come down into the band of
     // Rhan-Tegoth and Nug.
     ...scripted('boss', phases(ph(1, { bokrug_jaws: 2, bokrug_lunge: 1, bokrug_mire: 1, bokrug_flood: 1 }), ph(0.5, { bokrug_lunge: 1, bokrug_jaws: 2, bokrug_flood: 1, bokrug_doom: 1 }, { hooks: ['flood'], settles: 120 }))),
-    stats: st(6450, 170, 51, 3, 5, 8), drops: { echoes: 12000 }, insightOnSight: 3, // (2026-12-25, the rebalance: health 4550 to 7600, damage 56 to 57; eased after it was played to 7600 and 51; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 7600 to 6450) (2026-11-29 calibration: damage 73 to 56)
+    stats: st(6450, 170, 54, 3, 5, 8), drops: { echoes: 12000 }, insightOnSight: 3, // (2026-12-25, the rebalance: health 4550 to 7600, damage 56 to 57; eased after it was played to 7600 and 51; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 7600 to 6450, damage 51 to 54) (2026-11-29 calibration: damage 73 to 56)
   },
   {
     id: 'nug', name: 'Nug', source: 'The Mound', regions: ['kn_yan'], canonLooks: false,

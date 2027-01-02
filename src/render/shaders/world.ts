@@ -93,8 +93,8 @@ void gouraud(vec3 wn, vec3 at, vec3 moon, vec3 tint) {
 
 export const WORLD_VERT = /* glsl */ `
 #ifdef BLADE_OIL
-varying vec2 vBlade;
-uniform vec2 uOilSpan; // where its steel begins and ends, in its own frame // where on the weapon, for the oil on its steel (shaders/ailed.ts)
+varying vec3 vBlade; // where on the weapon, for the oil on its steel (shaders/ailed.ts)
+uniform vec2 uOilSpan; // where its steel begins and ends, in its own frame
 #endif
 ${SPACE_GLSL}
 uniform vec3 uLightDir;
@@ -268,7 +268,7 @@ ${MOVE_APPLY_GLSL}
 #endif
   vWorld = wp.xyz;
 #ifdef BLADE_OIL
-  vBlade = vec2((uOilSpan.x - position.y) / max(uOilSpan.x - uOilSpan.y, 0.01), position.z);
+  vBlade = vec3((uOilSpan.x - position.y) / max(uOilSpan.x - uOilSpan.y, 0.01), uOilSpan.x - position.y, position.z);
 #endif
 #ifdef NEAR_CUT
   vNearCut = aNearCut;

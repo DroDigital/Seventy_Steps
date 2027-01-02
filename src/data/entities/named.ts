@@ -70,7 +70,7 @@ export const NAMED = tier('named', [
     id: 'simon_orne', name: 'Simon Orne', source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'charcoal', scale: 2.1, eyes: 2, gear: ['brim', 'coat'] }, model: { asset: 'simon_orne', approved: true }, // pale and shaven under the low brim, the long black coat, the drawn smallsword and the satchel of salts (2026-12-07, docs/creature_models/simon_orne.md)
     ...scripted('caster', phases(ph(1, { orne_salts: 2, orne_thrust: 1, summon: 1, orne_riposte: 1 }, { summons: ['reanimated_corpse'] }), ph(0.4, { orne_fan: 2, orne_thrust: 1, orne_vanish: 1, orne_circle: 1, orne_flasks: 1 }))),
-    stats: st(3100, 150, 57, 3.4, 1.5, 6), drops: { echoes: 1600 }, insightOnSight: 1, // (2026-12-25, the rebalance: health 1700 to 3100, damage 48 to 57) (2026-11-29 calibration: damage 33 to 48)
+    stats: st(3100, 150, 59, 3.4, 1.5, 6), drops: { echoes: 1600 }, insightOnSight: 1, // (2026-12-25, the rebalance: health 1700 to 3100, damage 48 to 57; 2027-01-02, for the blades' bleeding: damage 57 to 59) (2026-11-29 calibration: damage 33 to 48)
   },
   {
     id: 'edward_hutchinson', name: 'Edward Hutchinson', source: 'The Case of Charles Dexter Ward', regions: ['providence'], canonLooks: true,
@@ -170,7 +170,7 @@ export const NAMED = tier('named', [
     id: 'colossus_pyramids', name: 'The Colossus Beneath the Pyramids', source: 'Under the Pyramids', regions: ['pnakotus'], canonLooks: true,
     assembly: { body: 'lathe', palette: 'sand', scale: 14, tentacles: 5, eyes: 10 }, model: { asset: 'colossus_pyramids', approved: true }, // 14 m crouching Sphinx-Colossus with twin 5-headed forepaws and darting rigid tentacles (2026-12-17, Phase 14b: docs/creature_models/colossus_pyramids.md)
     ...scripted('boss', phases(ph(1, { colossus_paw: 2, colossus_grasp: 1, colossus_lumber: 1, colossus_sands: 1, colossus_hammer: 1 }), ph(0.5, { colossus_paw: 2, colossus_jaws: 2, colossus_lumber: 1, colossus_heave: 1, colossus_sands: 2, colossus_dunes: 1, colossus_columns: 1 }, { hooks: ['darkness'] }))),
-    stats: st(4725, 150, 47, 2.4, 4, 10), drops: { echoes: 5000 }, insightOnSight: 2, // (2026-12-25, the rebalance: health 3950 to 5900, damage 54 to 52; eased after it was played to 5900 and 47; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 5900 to 4725) (round 97: health 3300 to 3950, its highest in the tables) (2026-11-29 calibration: damage 51 to 54)
+    stats: st(4725, 150, 49, 2.4, 4, 10), drops: { echoes: 5000 }, insightOnSight: 2, // (2026-12-25, the rebalance: health 3950 to 5900, damage 54 to 52; eased after it was played to 5900 and 47; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 5900 to 4725, damage 47 to 49) (round 97: health 3300 to 3950, its highest in the tables) (2026-11-29 calibration: damage 51 to 54)
   },
   {
     id: 'martins_beach_horror', name: "The Horror at Martin's Beach", source: "The Horror at Martin's Beach", regions: ['innsmouth'], canonLooks: true,
