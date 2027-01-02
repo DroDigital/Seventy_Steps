@@ -21,6 +21,7 @@ import { createLampShadows, type LampShadows } from './lampShadows';
 import type { NearField } from './displaceField';
 import { createMirrorView, type MirrorView } from './mirrorView';
 import { createMoments } from './moments';
+import { drawEyeLights, eyeLightsIn, lightsInMist, sizeEyeLights } from './eyeLights';
 import { createRainPass, type RainPass } from './rainPass';
 import { createReflection, type Reflection } from './reflection';
 import { createMoonShadow, type MoonShadow } from './moonShadow';
@@ -138,6 +139,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const moments = createMoments();
   const rain = createRainPass(target.depthTexture!, post.uniforms, RENDER.width, RENDER.height);
   post.uniforms.tRain.value = rain.texture;
+  lightsInMist(post.uniforms);
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
 
@@ -177,12 +179,16 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       pu.uView.value.copy(camera.matrixWorldInverse);
       near?.draw(renderer, camera, target.width, target.height);
       step?.draw(renderer, camera, target.width, target.height);
+      const eyes = eyeLightsIn(scene); // (2027-01-01: laid over the mist with the rain, not under it with the world)
+      sizeEyeLights(camera, target.height);
+      for (const m of eyes) m.visible = false;
       renderer.setRenderTarget(target);
       drawSoft(renderer, target, softDepth, [...halosIn(scene), ...softenedIn(scene), ...(soft ? [soft] : [])], camera, () => {
         renderer.render(scene, camera);
         grounding.render(renderer, target, camera, !!shadowAt); // (before the halos and the particles, which float before what it darkens; the shadows at things' feet go with the shadows)
       });
-      rain.draw(renderer, camera as THREE.PerspectiveCamera);
+      for (const m of eyes) m.visible = true;
+      rain.draw(renderer, camera as THREE.PerspectiveCamera, eyes.length ? () => drawEyeLights(renderer, eyes, camera) : null);
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }

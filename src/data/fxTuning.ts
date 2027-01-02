@@ -306,6 +306,12 @@ export const MOUNT_MIRROR = {
 export const GLOW_FORM = { rim: 0.4, whole: 0.8, lies: 0.75 };
 
 /**
+ * The fine form of what was sculpted, read out of its own picture (2027-01-02; render/shaders/sculpted.ts): how steep a side its whole lightness is over the distance looked at, never steeper than `steepest`; how far
+ * to each side it looks, in texels; how dark a pit is; and how many texels to a pixel it begins to go at, and is gone.
+ */
+export const SCULPTED = { slope: 1.5, steepest: 1.1, apart: 1.4, deep: 1.5, fade: [5, 14] } as const;
+
+/**
  * How the night shows what the world is made of (2026-12-12; render/shaders/material.ts, docs/DECISIONS.md): the moon's fill on every face, each
  * material's own answer to a light, its weathering, and the roads' wear.
  */
@@ -357,12 +363,33 @@ export const MATERIAL = {
     hub: [0.15, 0.4, 0.2, 0.2], // the college keeps its walks
     arkham: [0.5, 0.6, 0.45, 0.35], // a town in decay
     innsmouth: [0.8, 0.7, 0.9, 0.5], // half its cobbles gone, and the tide in the holes
-    dunwich: [0.6, 0.8, 0.8, 0.6], // ruts
+    dunwich: [0.9, 0.5, 0.8, 0.6], // "the ruts of the dusty, curving road" (`cart`)
     providence: [0.2, 0.4, 0.3, 0.2],
-    vermont: [0.5, 0.7, 0.6, 0.5],
+    vermont: [0.9, 0.5, 0.9, 0.6],
     dreamlands: [0.1, 0.3, 0.1, 0.15], // roads no cart has worn
     rlyeh: [0.3, 0.2, 1, 0.3],
   } as Readonly<Record<string, readonly [number, number, number, number]>>,
+  /**
+   * 2027-01-01: the realms whose roads are of earth, and worn by carts (render/shaders/cartRoad.ts): of such a realm's four numbers above the first is how much of the land's own
+   * growth is left between the ruts, the second how far its earth has crept in from the verges, the third how much water the ruts keep. Metres.
+   */
+  cart: {
+    realms: ['dunwich', 'vermont'] as readonly string[],
+    reach: 3, // how far from its middle the vertices tell of it
+    half: 1.75, // the half of its breadth
+    gauge: 0.74, // from its middle to a wheel's track
+    older: 0.42, // and from that to the older one beside it
+    rut: 0.19, // the half of a rut's breadth at its brink...
+    floor: 0.42, // ...and how much of that is its floor
+    deep: 0.095, // how far it is pressed down
+    lip: 0.22, // what was pushed up beside it, a share of that
+    wander: 0.34, // how far to either side the wheels have strayed, both ways together
+    crown: [0.3, 0.52] as readonly [number, number], // from the middle, where the growth between them thins, and where there is none
+    water: 0.62, // the level of the water in them where it stands highest (1: to the brim)
+    dark: [0.5, 0.47, 0.45] as readonly [number, number, number], // what is left of the light of the earth on a rut's floor: pressed smooth, and never dry
+    light: 0.8, // how far its flanks turn the light, a share of their true slope
+    shut: 0.4, // and how much of the sky's light its floor loses
+  },
   // a realm's standing damp (0..1): its stones wet with no rain
   soak: { rlyeh: 0.7, innsmouth: 0.22 } as Readonly<Record<string, number>>,
 };

@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { LAMP_SHADOWS } from '../src/data/fxTuning';
-import { LADDER, LAMP_RUNGS, lampQuality, MODEL_RUNGS, modelQuality } from '../src/render/autoQuality';
+import { LADDER, LAMP_RUNGS, lampQuality, MODEL_RUNGS, modelQuality, PLANT_RUNGS, plantQuality } from '../src/render/autoQuality';
 import { MODELS, readModelSwitch, showsModel } from '../src/render/models/modelSwitch';
 
 describe('the one switch', () => {
@@ -38,5 +38,13 @@ describe('the one switch', () => {
     expect(lampQuality(2.4)).toEqual(lampQuality(1.6));
     for (let i = 1; i < LAMP_RUNGS.length; i++) for (const k of ['most', 'budget'] as const) expect(LAMP_RUNGS[i][k]).toBeLessThan(LAMP_RUNGS[i - 1][k]);
     expect(lampQuality(0.8).most).toBeGreaterThanOrEqual(3); // no fewer than there were before every light threw them
+  });
+
+  it('and how far the growth of the land is drawn in full (2027-01-02)', () => {
+    expect(PLANT_RUNGS).toHaveLength(LADDER.length);
+    expect(plantQuality(1.6)).toEqual({ reach: 1, shadows: true });
+    expect(plantQuality(2.4)).toEqual(plantQuality(1.6));
+    expect(plantQuality(0.8).shadows).toBe(false);
+    for (let i = 1; i < PLANT_RUNGS.length; i++) expect(PLANT_RUNGS[i].reach).toBeLessThan(PLANT_RUNGS[i - 1].reach);
   });
 });
