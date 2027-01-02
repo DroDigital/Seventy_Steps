@@ -21,12 +21,14 @@ const TIMES = {
   crickets: [0.15, SUNG_AFTER + 0.2], // when it is written that they have stopped
   stays: 1.7, // seconds the words stand after the last note
   fades: 0.9, // in which they go then...
+  turns: 0.45, // ...in which the crickets' line makes room for them...
   driven: 0.5, // ...and when they are driven away
 } as const;
 
 export interface SungRow {
   readonly words: readonly { readonly text: string; readonly at: number }[];
-  readonly until: number; // the song's second at which it has gone
+  readonly until: number; // the song's second at which it has gone...
+  readonly goes: number; // ...and how long it takes to
   readonly line: 0 | 1; // the upper, or the lower
 }
 
@@ -42,9 +44,8 @@ export function sungWords(what: ClaimAgain, n: number): readonly SungRow[] {
   const notes = NOTES_OF[what];
   const last = notes.at(-1)!;
   const until = last.at + last.held + TIMES.stays;
-  const whole = (text: string, at: number, to: number): SungRow => ({ words: [{ text, at }], until: to, line: 0 });
-  const crickets = whole(story(CRICKETS_STOP), TIMES.crickets[0], TIMES.crickets[1]);
-  if (what === 'step') return [crickets, whole(story(SUNG_NEARER[n - 1]!), notes[0]!.at, until)];
+  const crickets: SungRow = { words: [{ text: story(CRICKETS_STOP), at: TIMES.crickets[0] }], until: TIMES.crickets[1], goes: TIMES.turns, line: 0 };
+  if (what === 'step') return [crickets, { words: [{ text: story(SUNG_NEARER[n - 1]!), at: notes[0]!.at }], until, goes: TIMES.fades, line: 0 }];
   return [crickets, ...RHYME[n - 1]!.map((line, row): SungRow => {
     const words = story(line).split(/\s+/); // (a French colon keeps its space: it is a word of its own, and comes with the one before it)
     const counts = words.map((w) => (/\p{L}/u.test(w) ? syllables(w) : 0));
@@ -52,6 +53,7 @@ export function sungWords(what: ClaimAgain, n: number): readonly SungRow[] {
     let sung = 0;
     return {
       until,
+      goes: TIMES.fades,
       line: row as 0 | 1,
       words: words.map((text, i) => {
         const at = (Math.min(sung, all - 0.01) / all) * NOTES;
@@ -68,6 +70,8 @@ const share = (x: number): number => Math.min(1, Math.max(0, x));
 export interface SungLine {
   /** Each drawn frame: `page` the page's milliseconds, `held`: something lies over the picture. */
   update(page: number, now: Singing | undefined, held: boolean): void;
+  /** Words of it stand there, or will in a moment: nothing else is said beside them. */
+  readonly busy: boolean;
 }
 
 export function createSungLine(column: CentreColumn): SungLine {
@@ -95,6 +99,9 @@ export function createSungLine(column: CentreColumn): SungLine {
     it.replaceChildren(...rows.map((r) => r.root));
   };
   return {
+    get busy() {
+      return song !== null;
+    },
     update(page, now, held) {
       const sings = now?.drowned === null ? now : null;
       if (sings && sings !== song) {
@@ -113,7 +120,7 @@ export function createSungLine(column: CentreColumn): SungLine {
       if (driven) return;
       for (const { row, root, words } of rows) {
         const seen = (at: number): number => share((song!.t - at + TIMES.early) / TIMES.comes);
-        setStyle(root, 'opacity', Math.min(seen(row.words[0]!.at), share((row.until - song.t) / (row.until < SUNG_AFTER + 1 ? TIMES.comes : TIMES.fades))).toFixed(2));
+        setStyle(root, 'opacity', Math.min(seen(row.words[0]!.at), share((row.until - song.t) / row.goes)).toFixed(2));
         words.forEach((word, i) => setStyle(word, 'opacity', seen(row.words[i]!.at).toFixed(2)));
       }
     },

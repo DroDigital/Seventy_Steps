@@ -45,6 +45,7 @@ import { createTipCard } from './tipCard';
 import { layerSize } from './onPicture';
 import { PICTURE_LAYER } from './uiScale';
 import { createVitals } from './vitals';
+import { createSungLine } from './sungLine';
 import { createWhispers } from './whispers';
 
 const QUIET_FROM = 0.12; // the quiet walk has set in: the bars slide home, the counts go
@@ -96,7 +97,8 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
   const hints = createHints(g);
 
   const column = createCentreColumn(root); // from the top down
-  const whispers = createWhispers(g, column, { free: () => !notices.up && !dying && !cardsHeld(), wait: () => notices.wait() });
+  const whispers = createWhispers(g, column, { free: () => !sung.busy && !notices.up && !dying && !cardsHeld(), wait: () => notices.wait() });
+  const sung = createSungLine(column); // (what is sung in the sky, in its later nights: the words come as they are sung)
   const builds = column.slot();
   const notices = createNotices(column.slot(), () => dying, () => menuOpen() && !g.sheltered);
   const prompts = createPrompts(g, () => !(tipsOn() && tipWaiting(steps, 'mount')), (what) => whispers.busy || notices.tells(what)); // (the first steps' card teaches the summons first; and where a way leads is not said under what is being read of what was just done)
@@ -224,8 +226,9 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
 
       // the middle
       const said = !!opts.said?.(); // (the line of the dark stands over the prompt, where a notice would: nothing lies on anything)
+      sung.update(now, g.overworld?.singing, unseen || said);
       whispers.update(now, unseen || said);
-      notices.update(now, unseen || said, !dying && !cardsHeld() && !said, whispers.busy);
+      notices.update(now, unseen || said, !dying && !cardsHeld() && !said, whispers.busy || sung.busy);
       promptLine.show(open ? null : prompts.pick(now, true));
       bosses.update(now, !open && !screenHeld);
 
