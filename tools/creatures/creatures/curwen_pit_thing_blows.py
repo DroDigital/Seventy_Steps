@@ -1,11 +1,13 @@
 """
-The Thing in Curwen's Pits: its two blows (their numbers data/bossMovesMiddle.ts; its table docs/CREATURE_REVIEWS.md §21, decided
+The Thing in Curwen's Pits: its three blows (their numbers data/bossMovesMiddle.ts; its table docs/CREATURE_REVIEWS.md §21, decided
 2026-12-07: both kept, numbers kept), each on its move's frames, what strikes inside the game's hit sphere on every frame the simulation
 opens it (check.py). The tale shows neither (invented, fitting: the sheet); it gives the leap ("something dark was leaping clumsily and
 frantically up and down") and the teeth ("the sound of crunching teeth"). The reach: it crouches down into its well with the long limb
 drawn up and back, leaps, and the limb is flung out over the rim and lashed across before it from its right to its left; the teeth
 snap after it as it falls back. The thrash: it heaves itself up in the well's mouth with its limbs raised and flails them round the
 rim from its right, the half-made hand first and the long limb after, its trunk wrung round with them; the stump beats at the air.
+The leap (2027-01-02): it sinks to the bottom of its crouch, leaps the highest it can with its limbs thrown up after it, and falls back
+across its well's lip with its limbs slapped down before it ("slippery thumping"), lifts from the blow, slides and drags itself in.
 """
 
 from __future__ import annotations
@@ -114,5 +116,41 @@ def pit_thrash(sk, mod):
     return c
 
 
+def pit_leap(sk, mod):
+    m = GAME['moves']['pit_leap']
+    F, (h0, h1) = m['frames'], m['hit']['window']
+    b = mod.base(sk)
+    c = Clip('pit_leap', F, base=b)
+    rest = channels(b)
+    c.key(0, **rest)
+    low = pose(rest, hulk=(17, 8, 0), crown=(14, 6, 0), maw=(-5, 0, 0), stump=(12, 0, -6))
+    drawn = mod.lay(sk, dict(low, pith_at=np.array([0.0, -0.3, 0.0])), {
+        'longA': (0.72, 0.2, 0.45), 'longB': (0.5, -0.5, 0.7), 'longC': (0.1, -0.35, 0.95), 'longD': (-0.25, -0.15, 0.95), 'longE': (-0.5, -0.05, 0.85),
+        'handA': (-0.72, 0.1, 0.5), 'handB': (-0.3, -0.6, 0.72), 'handC': (0.1, -0.5, 0.86)})
+    c.key(15, ease='smooth', **dict(low, **drawn, pith_at=np.array([0.0, -0.27, 0.0])))  # down into its well, its limbs drawn in under it
+    c.key(25, ease='smooth', **dict(low, **drawn, hulk=low['hulk'] + [3, -11, 0], pith_at=np.array([0.0, -0.36, -0.03])))  # shifting there, lower yet
+    up = pose(rest, hulk=(-13, -6, 0), crown=(-14, -5, 0), maw=(24, 0, 0), stump=(-32, 0, 16))
+    thrown = mod.lay(sk, dict(up, pith_at=leap(0.5)), {
+        'longA': (0.66, 0.62, 0.1), 'longB': (0.42, 0.85, 0.2), 'longC': (0.18, 0.95, 0.2), 'longD': (0.1, 0.8, -0.5), 'longE': (0.3, 0.2, -0.9),
+        'handA': (-0.74, 0.5, 0.15), 'handB': (-0.45, 0.85, 0.1), 'handC': (-0.3, 0.7, -0.6)})
+    c.key(h0 - 12, ease='out', **dict(up, **thrown, pith_at=leap(0.44)))  # it leaps, its limbs thrown up after it
+    late = mod.lay(sk, dict(up, pith_at=leap(0.5)), {
+        'longA': (0.72, 0.55, 0.3), 'longB': (0.4, 0.7, 0.6), 'longC': (0.2, 0.85, 0.5), 'longD': (0.12, 0.95, 0.15), 'longE': (0.2, 0.9, -0.3),
+        'handA': (-0.76, 0.4, 0.45), 'handB': (-0.42, 0.7, 0.58), 'handC': (-0.2, 0.9, 0.2)})
+    c.key(h0 - 7, ease='smooth', **dict(up, **late, hulk=up['hulk'] + [9, 3, 0], pith_at=leap(0.52)))  # hangs an instant at its height, tipping over
+    fallen = pose(rest, hulk=(42, 4, 0), crown=(20, 3, 0), maw=(2, 0, 0), stump=(6, 0, 4))
+    c.key(h0, ease='in', **dict(fallen, pith_at=np.array([0.0, 0.02, 0.2]), longAim=aim(0.75, [0.95, 0.2, 2.3]), handAim=aim(0.75, [-0.85, 0.2, 1.9])))  # across the lip
+    c.key(h0 + 3, ease='out', **dict(fallen, hulk=fallen['hulk'] + [4, 1, 0], maw=np.array([-5.0, 0.0, 0.0]), pith_at=np.array([0.0, -0.05, 0.26]),
+                                     longAim=aim(0.75, [1.0, 0.12, 2.35]), handAim=aim(0.75, [-0.9, 0.12, 1.9])))  # its weight after it, the teeth shut on it
+    c.key(h0 + 10, ease='smooth', **dict(fallen, hulk=fallen['hulk'] + [-13, -5, 3], crown=fallen['crown'] + [-10, -3, 0], maw=np.array([15.0, 0.0, 0.0]), pith_at=np.array([0.0, 0.06, 0.17]),
+                                         longAim=aim(0.55, [1.0, 0.24, 2.2]), handAim=aim(0.5, [-0.9, 0.24, 1.8])))  # thrown up again a little by it
+    c.key(h0 + 18, ease='in', **dict(fallen, hulk=fallen['hulk'] + [-5, -9, -3], crown=fallen['crown'] + [-4, -4, 0], maw=np.array([5.0, 0.0, 0.0]), pith_at=np.array([0.03, -0.06, 0.18]),
+                                     longAim=aim(0.45, [0.95, 0.16, 2.1]), handAim=aim(0.35, [-0.85, 0.16, 1.7])))  # and down, slithering to one side
+    c.key(h0 + 32, ease='smooth', **pose(rest, hulk=(12, -7, -3), crown=(1, -6, 0), maw=(7, 0, 0), pith_at=(0.02, -0.13, 0.05), longD=(7, 0, 0), handA=(5, 0, 3)))  # dragged in
+    c.key(F, ease='smooth', **rest)
+    c.mark(hit0=h0, hit1=h1, cry=h0 - 13)
+    return c
+
+
 def blows():
-    return (pit_reach, pit_thrash)
+    return (pit_reach, pit_thrash, pit_leap)

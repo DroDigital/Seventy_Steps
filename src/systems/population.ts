@@ -1,7 +1,7 @@
 /**
  * Population (spec §3D): the creatures of the chunks around the investigator. Spawn points in the
- * loaded 5 × 5 chunks get their creature, nearest chunks first and never more than 60 alive (the AI
- * budget; a horror takes a place in a full house, the lesser foe farthest away making room), unless it was killed since the last rest or, for a boss, slain for good. A creature that
+ * loaded 5 × 5 chunks get their creature, nearest chunks first and never more than `WORLD.maxActive` alive (the AI
+ * budget; in a full house the lesser foe farthest away makes room for a horror, and for one that stands a good way nearer), unless it was killed since the last rest or, for a boss, slain for good. A creature that
  * strays beyond the 7 × 7 is let go, remembering its wounds for when it stands again (only resting
  * or dying makes a foe whole), and the dead are cleared away after their death throes. Also announces each region the
  * investigator enters. In the demo, a spawn point beyond its realms' border is never filled (systems/demo.ts). Pure: no Three.js.
@@ -21,6 +21,7 @@ import { voice } from './npcs';
 import { bossAwake } from './sealCount';
 import { lieInWait } from './ambush';
 
+const NEARER = WORLD.chunk / 2; // metres a creature must stand nearer than the farthest of a full house to be let in for it
 const RESCAN = 30; // frames between looks at spawn points when nothing has changed
 
 export function populationSystem(g: Game): void {
@@ -53,9 +54,9 @@ export function populationSystem(g: Game): void {
     if (tr && !c.dead.has(e) && chunkSpan(chunkOf(tr.pos.x), chunkOf(tr.pos.z), pcx, pcz) <= WORLD.keep) continue;
     release(id, e);
   }
-  /** In a full house, lets the lesser foe farthest from the investigator go; false if there is none. */
-  const makeRoom = (): boolean => {
-    let [far, gap] = [null as [string, Entity] | null, -1];
+  /** In a full house, lets the lesser foe farthest from the investigator go, if it is more than `past` metres off; false if there is none. */
+  const makeRoom = (past = -1): boolean => {
+    let [far, gap] = [null as [string, Entity] | null, past];
     for (const [id, e] of ow.alive) {
       const tr = c.transform.get(e);
       const d = id.startsWith('boss:') ? -1 : tr ? Math.hypot(tr.pos.x - pp.x, tr.pos.z - pp.z) : Infinity;
@@ -69,7 +70,6 @@ export function populationSystem(g: Game): void {
   ow.dirty = false;
   for (const ch of chunksAround(pcx, pcz, WORLD.load)) {
     for (const s of chunkContent(ch.cx, ch.cz).spawns) {
-      if (ow.alive.size >= WORLD.maxActive && !s.id.startsWith('boss:')) continue; // a full house keeps out the lesser foes (and the horrors further on are still looked at)
       if (ow.alive.has(s.id) || ow.killed.has(s.id) || ow.slain.has(s.id)) continue;
       if (!demoAllows(g, s.at)) continue; // at the demo's edge the loaded chunks reach beyond its border: what lives there is not brought in (it would see the investigator, and come over)
       const script = getEntity(s.entity)?.bossScript;
@@ -79,7 +79,8 @@ export function populationSystem(g: Game): void {
       }
       if (script?.called && !ow.called.has(s.entity)) continue; // not called yet: its arena waits empty
       if (!bossAwake(g, s.entity)) continue; // the one before it still stands (the Beyond's order): its arena waits empty
-      if (ow.alive.size >= WORLD.maxActive && !makeRoom()) continue; // a horror is not kept from its own arena by a full house (round 61: the world is denser): the lesser foe farthest away makes room
+      const past = s.id.startsWith('boss:') ? undefined : Math.hypot(s.at.x - pp.x, s.at.z - pp.z) + NEARER;
+      if (ow.alive.size >= WORLD.maxActive && !makeRoom(past)) continue; // a full house keeps out the lesser foes, but for one a good way nearer than the farthest it holds (2026-12-29: those left behind on the road kept out those ahead); a horror is not kept from its own arena by a full house (round 61: the world is denser): the lesser foe farthest away makes room
       const e = spawnCreature(g, s.entity, s.at, s.variant, undefined, s.region);
       if (e === undefined) continue;
       const wound = ow.wounds.get(s.id);
@@ -90,6 +91,7 @@ export function populationSystem(g: Game): void {
       }
       if (s.arena) setArena(g, e, s.arena);
       if (s.lurk) lieInWait(g, e); // round 127: hidden until it springs
+      if (s.does) c.brain.get(e)!.does = s.does; // what it is about (data/openGround.ts)
       voice(g, e, s.entity);
       c.origin.set(e, s.id);
       ow.alive.set(s.id, e);
