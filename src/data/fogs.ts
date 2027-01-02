@@ -46,9 +46,9 @@ export const FOGS: Readonly<Record<string, FogDef>> = {
   mountains: fog(0.03, 3, 'mountains', 0.4, { haze: 0.003, moon: 0.9, wind: [2.5, 0.8] }), // blowing snow off the plateau
   pnakotus: fog(0.025, 2, 'pnakotus', 0.35, { haze: 0.0035, moon: 0.6, wind: [0.8, 0.2] }), // desert dust among the basalt
   kn_yan: fog(0.04, 2.2, 'kn_yan', 0.3, { haze: 0.004, moon: 0, wind: [0.1, 0.05] }), // the blue murk under the earth
-  dreamlands: fog(0.045, 1.6, 'dreamlands', 0.6, { haze: 0.0035, moon: 0.9 }), // dream-mist, violet
+  dreamlands: fog(0.045, 1.6, 'dreamlands', 0.6, { haze: 0.0035, moon: 0.9 }), // dream-mist, the blue of dusk
   rlyeh: fog(0.05, 2.2, 'rlyeh', 0.5, { haze: 0.004, moon: 0.6, wind: [0.9, 0.6] }), // green sea-mist over the drowned city
-  yuggoth: fog(0.045, 1.8, 'yuggoth', 0.75, { haze: 0.004, moon: 0, wind: [0.2, 0.3] }), // drifting fungal spores
+  yuggoth: fog(0.03, 1.4, 'yuggoth', 0.85, { haze: 0.0032, moon: 0, wind: [0.2, 0.3] }), // drifting fungal spores (2027-01-02: it was half as thick again, and the gardens drowned in one wine-red haze)
   beyond: fog(0.04, 2.5, 'beyond', 0.55, { haze: 0.004, moon: 0, wind: [0.15, 0.1] }), // the void's own haze
   // The Outer Dark (round 73): the mist is each dimension's matter, low, so that the sky it is under (render/skyCosmos.ts) is clear above it
   cloud_summit: fog(0.06, 1.2, 'cloud_summit', 0.35, { haze: 0.002, moon: 1, wind: [0.9, 0.2] }), // the cloud-sea's edge, curling at the ankle

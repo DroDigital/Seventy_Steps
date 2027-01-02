@@ -43,6 +43,19 @@ export const LAMP_RUNGS: readonly { most: number; budget: number }[] = [
   { most: 4, budget: 4 },
 ];
 
+/**
+ * What each rung asks of the growth of the planted realms (render/planting/field.ts; 2027-01-02): how far its two nearer drawings reach (x PLANTED.near and mid, where most of its points are: the
+ * farthest gives up half as much), and whether the moon throws its shadow. It stands as thick at every rung; what is farther off is drawn in fewer faces sooner.
+ */
+export const PLANT_RUNGS: readonly { reach: number; shadows: boolean }[] = [
+  { reach: 1, shadows: true },
+  { reach: 0.75, shadows: true },
+  { reach: 0.55, shadows: false },
+];
+
+/** How the growth is drawn at a picture of this resolution. */
+export const plantQuality = (resolution: number): { reach: number; shadows: boolean } => PLANT_RUNGS[rungOf({ resolution })];
+
 /** How many lamps throw shadows at a picture of this resolution. */
 export const lampQuality = (resolution: number): { most: number; budget: number } => LAMP_RUNGS[rungOf({ resolution })];
 

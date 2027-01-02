@@ -37,8 +37,8 @@ export const BANKS: Readonly<Record<string, BankDef>> = {
   pnakotus: bank(0.04, 16, 0.32, 95, 0.02, 34, 10, 0.25), // dust walls among the basalt
   kn_yan: bank(0.05, 14, 0.42, 55, 0.05, 13, 10, 0.55), // the blue murk under the earth, the cavern's roof lost in it
   dreamlands: bank(0.05, 18, 0.42, 75, 0.03, 28, 12, 0.35), // dream-mist
-  rlyeh: bank(0.07, 24, 0.5, 80, 0.04, 20, 12, 0.45), // green sea-mist over the drowned city
-  yuggoth: bank(0.05, 16, 0.46, 60, 0.035, 22, 12, 0.4), // spore clouds
+  rlyeh: bank(0.055, 22, 0.34, 80, 0.03, 22, 12, 0.3), // green sea-mist over the drowned city (2026-12-31: it was 0.07 over half the land, and hid the citadel)
+  yuggoth: bank(0.045, 16, 0.34, 60, 0.035, 22, 12, 0.4), // spore clouds
   beyond: bank(0.045, 20, 0.4, 90, 0.02, 32, 12, 0.25), // the void's haze gathered
   cloud_summit: bank(0.07, 10, 0.52, 70), // the cloud-sea rolls over the summit
   black_wood: bank(0.05, 12, 0.45, 55), // a red breath among the trunks

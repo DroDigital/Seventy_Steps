@@ -199,7 +199,7 @@ A new kind of row needs nothing: any focused button, `label` or `[data-row]` get
 | The stage: renderer, land, bodies, programs | `src/render/stage.ts` |
 | Shader programs ahead | `src/render/programsAhead.ts` (how), `src/render/kindsAhead.ts` (which) |
 | Surfaces, leaves, waves and thrown bodies, painted on other threads | `src/render/madeAhead.ts`, `madeWorker.ts`; which surfaces: `src/render/wornSurfaces.ts` |
-| What those threads make last, with nobody waiting for it | the far silhouettes (`src/render/farShapes.ts`), the gates' openings (`src/render/portalOutline.ts`) |
+| What those threads make last, with nobody waiting for it | the far land's bodies as they are fetched (`src/render/far/farWorker.ts`), the gates' openings (`src/render/portalOutline.ts`) |
 | Files read once | `src/render/assets.ts` |
 
 The water is drawn in a worker, on a canvas of its own, so nothing the page is busy with can make it stutter: this is what lets the page work without
@@ -259,7 +259,7 @@ pause before the menu. Where a worker cannot draw, the page does.
   be seen until the last was made. What the page says of itself (`checkVisibility`, a frame drawn) does not show this: photograph the screen.
 - **On a renderer that draws with the processor** (no graphics card) no program is made ahead and nothing is drawn: each costs it a second or more, on the
   threads that everything seen is drawn by too.
-- Behind the menu the land farther off is raised as well, until a choice is made; and the threads draw the sounds, the far silhouettes and the gates'
+- Behind the menu the land farther off is raised as well, until a choice is made; and the threads draw the sounds and the gates'
   openings. Whatever has not come by the time it is wanted is made on the page, as before.
 - **After the choice only what can be seen is waited for.** A figure for everyone within 100 m stands there at once, and the others get theirs as the frames
   have time; an open arena's gate is hung when its court stands; a site more than a chunk away, in the mist, holds the veil 1.8 s at the most.

@@ -22,6 +22,7 @@ export const HAND_FRAMES = {
   drink: { cork: 8, swallow: 23 }, // the item on 26; the bottle set down as the move ends (2026-11-29: the cork on 10, the swallow on 30, before the draught was quickened)
   inject: { needle: 16, plunger: 30 }, // the item on 32 (2026-11-29: 22 and 42, on 44)
   throw: { glug: 2, lob: 6 }, // the volley on 16
+  coat: { stopper: 4, cloth: 17 }, // (2026-12-29) a weapon oil laid on 46: the bottle's stopper, and the cloth down the blade and back
 } as const;
 
 /** The menus: wood, paper and the dark, never a bell or a beep. Each a few milliseconds long and low in level, for they come in runs. */
@@ -66,6 +67,16 @@ export const HANDS = {
   // A salt chosen for the next flask: a folded paper thumbed open, and the crystals run down its crease; and none, the paper folded to again.
   paper: [noise('bandpass', 2500, 0.07, 0.42, { to: 3300, q: 1.6, attack: 0.012 }), noise('bandpass', 3100, 0.05, 0.3, { at: 0.06, q: 2.2 }), ...[0.1, 0.125, 0.145, 0.17, 0.2].map((at, k) => noise('highpass', 4600 + 300 * k, 0.022, 0.2, { at, attack: 0.002 }))],
   fold: [noise('bandpass', 3000, 0.06, 0.36, { to: 2100, q: 1.6, attack: 0.012 }), noise('bandpass', 1800, 0.05, 0.3, { at: 0.07, q: 1.8 })],
+  // A weapon oil (coat, 70 frames, on the blade at 46): a ground stopper drawn, a cloth wetted, then drawn down the steel twice, the steel singing a little under it as it dries.
+  stopper: [noise('bandpass', 3600, 0.05, 0.34, { to: 2700, q: 5, attack: 0.004 }), tone('sine', 2150, 0.12, 0.05, { at: 0.035, to: 2110 }), tone('sine', 260, 0.05, 0.2, { at: 0.03, to: 380, attack: 0.003 })],
+  cloth: [
+    noise('bandpass', 1300, 0.27, 0.62, { to: 2500, q: 1, attack: 0.05 }), noise('lowpass', 520, 0.2, 0.22, { attack: 0.05 }), tone('triangle', 1480, 0.26, 0.03, { at: 0.03, to: 2050, attack: 0.08 }),
+    noise('bandpass', 1500, 0.3, 0.56, { at: 0.33, to: 3000, q: 1, attack: 0.05 }), tone('triangle', 1560, 0.32, 0.034, { at: 0.36, to: 2240, attack: 0.08 }),
+  ],
+  // The next of them to hand: one small bottle turned against another in a pocket.
+  bottles: [noise('bandpass', 4400, 0.025, 0.3, { q: 6 }), tone('sine', 2780, 0.16, 0.055, { to: 2750 }), noise('bandpass', 4900, 0.02, 0.2, { at: 0.07, q: 6 }), tone('sine', 3240, 0.13, 0.04, { at: 0.07, to: 3215 }), noise('lowpass', 700, 0.09, 0.4, { attack: 0.02 })],
+  // It has worn off: the blade is dry steel again, a fingertip drawn along it.
+  dried: [noise('bandpass', 2600, 0.24, 0.42, { to: 1500, q: 1.7, attack: 0.05 }), tone('triangle', 1720, 0.22, 0.04, { at: 0.02, to: 1290, attack: 0.03 })],
   // An oil chosen for the lantern (2026-12-28): its flask found at the belt by touch, glass under leather.
   flask: [noise('bandpass', 1050, 0.1, 0.5, { to: 760, q: 1.1, attack: 0.018 }), noise('bandpass', 2300, 0.03, 0.4, { at: 0.055, q: 3 }), tone('sine', 1180, 0.09, 0.1, { at: 0.055, to: 1168 }), tone('sine', 2210, 0.05, 0.035, { at: 0.055 })],
   // An arm taken up (the weapon in hand changed): leather and cloth, a blade slid in its fitting.

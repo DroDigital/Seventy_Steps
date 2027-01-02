@@ -72,7 +72,7 @@ void main() {
 #endif
 #ifdef LIGHT
   vec3 lit = vCol * glow * ${HDR.emit.halo.toFixed(2)}; // 2026-12-12: a lamp's glow is brighter than what it lights, and keeps its own colour through the realm's grade (shaders/lightKeep.ts)
-  gl_FragColor = vec4(keepWhole(vec3(0.0), lit, 0.0), 1.0);
+  gl_FragColor = vec4(keepWhole(vec3(0.0), lit, scenePerson()), 1.0);
 #else
   gl_FragColor = vec4(vCol * glow, 1.0);
 #endif
