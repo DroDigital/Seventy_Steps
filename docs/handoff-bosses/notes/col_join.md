@@ -11,3 +11,4 @@
 - FOUND: bossSkin audit would fail: azathoth stagger air .915 > .65 (mouth_4/5/6 own capsules, r 3, swell in a stagger; slim rule needs a third of poses). cause tools/creatures/body_fit.mjs step 2; script join/air.ts; harness shapes/fit_try.mjs
 - azathoth herding: joined 22 m is the way out of the body he is put in, ok. Fitter rule trial: WELL (.6 or .9 m) in SELDOM .1 of poses: join/body_fit_new.mjs, stage9.log lists who changes; then rebake those
 - baking azathoth with new rule WELL .9 (bake_aza.log), then cthulhu shub mother_hydra alone each; old shapes saved in join/*.ts
+- v.jsonl (solid measure, joined, before the rebakes) done; jit done (longest run 18); herd/strike ok; fps identical
