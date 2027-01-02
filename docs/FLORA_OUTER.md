@@ -91,3 +91,7 @@ own idea; whoever plants a place does this with it:
 - **Plus what lives there**: the small lives and the air's own motes, where the place has any.
 - Fair still: roads, gates, signs, camps and arenas clear; foes seen; the great thing in the sky seen from the road. What each costs is measured.
 - Count again at the end (props to a hectare, and the same views as before): at least what the other realms have.
+
+**And the realms planted already** (the author, the same day: "and all the other regions?"). Their ground is closed; what is thin in some is the middle and the back of the picture. What stands over two metres, to a hectare, before the plantings' own
+tall growth: Vermont 97, the Dreamlands 61, Dunwich 60, Miskatonic and Arkham 59, K'n-yan and Providence 48, Yuggoth 47, R'lyeh 42, **Innsmouth 20, Pnakotus 20, the Mountains 10**. Those three stay wide, as their tales have them, but get great shapes
+at the edge of sight and lines that lead to them; every realm is judged for its three depths.
