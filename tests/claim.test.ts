@@ -59,6 +59,20 @@ describe('when the thing in the night sky comes', () => {
     expect(coming).toEqual([{ bearing: CLAIM.bearing }]);
   });
 
+  it('and when it is over nothing sets out any more: the night has its own sounds again, and keeps them (heard in the running game, 2027-01-02: the crickets stayed close about him for good)', () => {
+    const g = outside();
+    expect(claimNow(g, true)).toBe(true);
+    until(g, 'hush');
+    until(g, 'scene');
+    g.overworld!.claiming!.t = CLAIM.seconds - 0.5;
+    run(g, 2 * SIM.hz);
+    expect([g.overworld!.claiming, g.overworld!.told.has(SEEN)]).toEqual([undefined, true]);
+    for (let i = 0; i < 20; i++) {
+      run(g, SIM.hz);
+      expect(claimNears(g)).toBe(-1);
+    }
+  });
+
   it('the night runs on in sight, evenly, to the hour at which the point has come up, and then it stands', () => {
     const g = outside();
     expect(claimNow(g)).toBe(true);

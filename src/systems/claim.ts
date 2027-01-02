@@ -80,6 +80,7 @@ function free(g: Game, rides: boolean): boolean {
 /** The silence falls: the night's run is reckoned, and whatever weather there is is sent away. Nothing reaches him from here on, and nothing sets out to (peace.ts, brain.ts). */
 function begin(g: Game): void {
   const ow = g.overworld!;
+  watchOf(g).near = -1; // (it is there: when it is over nothing sets out any more)
   const phase = phaseOf(g.frame / SIM.hz);
   let share = (((W.hour - phase) % 1) + 1) % 1;
   if (share < W.runs) share += 1;

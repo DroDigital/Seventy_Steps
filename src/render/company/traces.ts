@@ -48,7 +48,7 @@ export function createTraces(scene: THREE.Scene, g: Game): Traces {
       const s = i * 0.34;
       wide.forEach((w, k) => {
         const [x, z] = way(o, to, s, side + w);
-        pos.push(x - o.x, ground(x, z) - o.y + (k === 0 || k === 3 ? 0.065 : 0.045), z - o.z);
+        pos.push(x - o.x, ground(x, z) - o.y + (k === 0 || k === 3 ? 0.032 : 0.012), z - o.z);
         col.push(...shade[k]!);
         uv.push(w * 4, s);
         if (i && k) {

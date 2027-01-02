@@ -14,7 +14,7 @@ import { hash2 } from '../core/rng';
 import { COMPANY, COMPANY_DEFS, COMPANY_KINDS, companyKey, keepsAt, type CompanyKind, type CompanyLine, type Keeps } from '../data/companyStirs';
 import { STIRS } from '../data/limbStirs';
 import { SIM } from '../data/tuning';
-import { bareNear } from '../world/bareGround';
+import { bareAt, bareNear } from '../world/bareGround';
 import { chunkContent } from '../world/chunks';
 import { hasLineOfSight, raycast } from '../world/colliders';
 import { coveredAt } from '../world/openings';
@@ -119,6 +119,7 @@ function narrowBefore(g: Game, me: V3, yaw: number): { spot: V3; way: { x: numbe
     const [l, r] = [free(x, z, dz, -dx, 1.6), free(x, z, -dz, dx, 1.6)];
     if (l + r > 2.4 || l < 0.35 || r < 0.35) continue;
     const mid = (l - r) / 2;
+    if (!bareAt(x + dz * mid, z - dx * mid)) continue; // (in the long grass nobody would see what he steps over)
     return { spot: { x: x + dz * mid, y: g.world.ground(x, z), z: z - dx * mid }, way: { x: dx, z: dz } };
   }
   return null;
