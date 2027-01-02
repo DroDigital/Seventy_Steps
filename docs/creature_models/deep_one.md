@@ -250,7 +250,7 @@ the gout and the bay the pouch swells. It dies on its back, the white belly up. 
 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`deep_one`, 2048 px a side), on one sheet of 2048 × 2176: 769 texels
 to the metre where the baked page had 72. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the original's
-own colours (`deep_one_laid.jpg`). Cut along the picture's islands, its three levels have 12,211 / 5,644 / 2,718 triangles (they had 5,000 / 2,500 / 1,150);
+own colours (`deep_one_laid.jpg`). Cut along the picture's islands, its three levels have 12,207 / 5,644 / 2,718 triangles (they had 5,000 / 2,500 / 1,150);
 shape, bones, clips and hurt shapes are as they were. The file is 996 kB (was 436). Put right on the generator's own picture, at its full size and no further
 than this (`tools/creatures/mends/deep_one.py`): “their predominant colour was a greyish-green, though they had white bellies … At the sides of their necks
 were palpitating gills” (The Shadow over Innsmouth). It came slate blue; its gills stay red, and those on its right, which the generator left in the dark, are
@@ -259,7 +259,7 @@ as red as those on its left.
 `deep_one_eldritch` (its eldritch form) wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`deep_one`, 2048 px a side), on
 one sheet of 2696 × 2048: 489 texels to the metre where the baked page had 85. The few triangles that no cut could put right, 14 % of its surface, wear a
 picture sampled anew from the original's own colours (`deep_one_eldritch_laid.jpg`). Cut along the picture's islands, its three levels have 18,907 / 9,061 /
-4,498 triangles (they had 8,359 / 3,959 / 1,860); shape, bones, clips and hurt shapes are as they were. The file is 1,891 kB (was 880). What no generator made
+4,494 triangles (they had 8,359 / 3,959 / 1,860); shape, bones, clips and hurt shapes are as they were. The file is 1,891 kB (was 880). What no generator made
 of it, 3 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its
 full size and no further than this (`tools/creatures/mends/deep_one.py`): “their predominant colour was a greyish-green, though they had white bellies … At
 the sides of their necks were palpitating gills” (The Shadow over Innsmouth). It came slate blue; its gills stay red, and those on its right, which the

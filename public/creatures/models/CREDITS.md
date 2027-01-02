@@ -506,7 +506,7 @@ model stands in the model's own file and in its sheet (docs/creature_models). Th
 the bodies above. "Repainted", where an entry says it, is what was done to the page it wore before. Not the generator's to the
 byte are:
 
-- **mended, on the generator's own picture** (165 of 224), only where it went against the tale or where the pieces of one body
+- **mended, on the generator's own picture** (165 of 225), only where it went against the tale or where the pieces of one body
   did not agree, by a script that turns a hue, balances a light or lays the picture's own matter over a place, never by a brush
   (`tools/creatures/mends/`, each with the words it answers to): `ancient_ones`, `ancient_ones_a2`, `ancient_ones_fold`,
   `ancient_ones_mitre2`, `ancient_ones_sceptre`, `azathoth_dome`, `azathoth_mass`, `azathoth_mouth`, `azathoth_rope`,
@@ -555,7 +555,8 @@ byte are:
   `yekubian_box`), `yithian_mirror` (of `hastur_clasp`), `yithian_wheel` (of `hastur_clasp`), `zkauba_hidden` (of
   `zkauba_head`);
 - **a second skin** made from the first (`<body>_<skin>.jpg`): `ephraim_waite_eldritch`, `ephraim_waite_laid_eldritch`,
-  `ghoul_eldritch`, `ghoul_laid_eldritch`, `hypnos_head_1408_white`, `hypnos_laid_white`, `innsmouth_hybrid_eldritch`,
-  `innsmouth_hybrid_laid_eldritch`, `mi_go_eldritch`, `mi_go_laid_eldritch`, `mi_go_wings_eldritch`, `umr_body_a4_gazing`;
+  `ghoul_eldritch`, `ghoul_laid_eldritch`, `hypnos_head_1408_white`, `hypnos_laid_white`, `hypnos_white`,
+  `innsmouth_hybrid_eldritch`, `innsmouth_hybrid_laid_eldritch`, `mi_go_eldritch`, `mi_go_laid_eldritch`,
+  `mi_go_wings_eldritch`, `umr_body_a4_gazing`;
 - **what no generator made of a body** (a knife, a rope, a flute, an eye set in): painted by the creature's own painter, in
   small patches inside its model file, in the colours of what it joins.

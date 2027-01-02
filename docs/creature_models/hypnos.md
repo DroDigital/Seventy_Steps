@@ -270,9 +270,9 @@ shell now: point by point, the skirt under his fingertips could be taken for the
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`hypnos`, `hypnos_head_1408` (1408 px), `hypnos_poppy_256` (256
 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3456: 842 texels to the metre where the baked page had 297. For his white hair it
-wears `hypnos_head_1408_white` and `hypnos_laid_white` over them. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled
-anew from the originals' own colours (`hypnos_laid.jpg`). Cut along the pictures' islands, its three levels have 35,916 / 12,590 / 5,948 triangles (they had
-13,792 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 3,719 kB (was 3,478).
+wears `hypnos_white` and `hypnos_head_1408_white` and `hypnos_laid_white` over them. The few triangles that no cut could put right, 4 % of its surface, wear a
+picture sampled anew from the originals' own colours (`hypnos_laid.jpg`). Cut along the pictures' islands, its three levels have 35,916 / 12,590 / 5,948
+triangles (they had 13,792 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 3,719 kB (was 3,478).
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

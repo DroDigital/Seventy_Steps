@@ -74,6 +74,7 @@ async function overhead(subject) {
     const eye = [px + 1.5, g.world.ground(px, pz) + 1.7, pz]; // (clear of the brim of their hat)
     window.__cam = { pos: eye, at: [px + 12, g.world.ground(px, pz) + 10, pz], fov };
   }, { region, x, z, what, fov });
+  await page.waitForFunction((r) => window.game.overworld?.region === r, region, { timeout: 120000 }); // (who passes over goes by where the investigator is: a slow computer takes a while to have them there)
   await settle(page, page0.settle);
   await blind(page, true);
   await page.evaluate(({ from }) => { // it sets out, and is hurried on to where the row begins (each step is a tenth of a second at the most)
