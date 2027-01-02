@@ -59,6 +59,7 @@ interface Lying {
   step: Step | null;
   alone: number; // the one joint of it that is down at the ground, which may not lie there alone; nought: there is none
   clear: Float32Array; // ...and how high over it each is carried for that, metres
+  free: Float32Array; // how long each joint has been off the ground: nought as it leaves that, one a little later
   home: number; // how far to its side of where its clip has it it was last laid on purpose, metres
 }
 
@@ -99,7 +100,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number, 
   const most = Math.max(...arms.map((a) => a.bones.length)) + 1;
   const three = (): Float32Array => new Float32Array(most * 3);
   const all = arms.map((arm): Lying => ({
-    arm, down: new Uint8Array(most), at: three(), vel: three(), to: three(), pace: three(), was: three(), goes: three(), turn: new Float32Array(most * 4), heads: new Float32Array(most), lain: false, alone: 0, clear: new Float32Array(most), drawn: 1, sharp: false, step: null, home: 0,
+    arm, down: new Uint8Array(most), at: three(), vel: three(), to: three(), pace: three(), was: three(), goes: three(), turn: new Float32Array(most * 4), heads: new Float32Array(most), lain: false, alone: 0, clear: new Float32Array(most), drawn: 1, sharp: false, step: null, free: new Float32Array(most), home: 0,
   }));
   const ring = arms.map((_, i) => i).sort((a, b) => Math.atan2(...arms[a].way) - Math.atan2(...arms[b].way)); // as they lie round it
   const place = arms.map((_, i) => ring.indexOf(i));
@@ -109,6 +110,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number, 
   const bent = new Float32Array(most); // how far each joint of it may be bent
   const high = new Float32Array(most); // how high its clip has each over its place on the ground
   const over = new Float32Array(most); // how high over the ground each is where it lies
+  const floor = new Float32Array(most); // ...and how high over it each may not be under as it is drawn there
   const lands = new Float32Array(most); // in how many seconds it is due there...
   const due = new Uint8Array(most); // ...and whether it is there now
   const clocks = new Map<string, Clock>();
@@ -117,6 +119,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number, 
   let stepped = 0; // seconds since one last took a step of its own
   let felt = 0; // how many times one has felt about it
   let waits = 1; // seconds until one does
+  let stiff = 0; // how stiff they are: as he goes, and not as he sits
 
   /** How high `stand` has each joint of `arm` over its place on the ground, into `out`. */
   const heights = (arm: Arm, stand: Stand, out: Float32Array): void => {
@@ -262,6 +265,8 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number, 
       let up = 0; // how many of them are off the ground
       let [needy, need] = [-1, 1];
       stepped += dt;
+      const brisk = (Math.hypot(left, ahead) + Math.abs(spin) * 0.5 * height) / height; // heights a second, as its arms go over the ground
+      stiff += ((act ? 0 : smooth(brisk / STREWN.stiff.from)) - stiff) * near(STREWN.stiff.takes * root, dt);
       all.forEach((one, i) => {
         const { arm, down, at, vel, to, pace, was, goes, turn } = one;
         const { bones: list, long, reach } = arm;
@@ -270,7 +275,8 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number, 
         const sunk = Math.min(0, X[1] - STREWN.deep * height); // (a body that goes down into the ground takes them down with it)
         heights(arm, clip, high);
         for (let j = 0; j <= n; j++) {
-          one.clear[j] += ((one.alone === j ? STREWN.alone * height : 0) - one.clear[j]) * near(STREWN.settles * root, dt);
+          const sweeps = !down[j] && Math.hypot(vel[j * 3], vel[j * 3 + 2]) > STREWN.sweeps * height;
+          one.clear[j] += ((one.alone === j || sweeps ? STREWN.alone * height : 0) - one.clear[j]) * near(STREWN.settles * root, dt);
           over[j] = arm.over[j] + sunk;
           high[j] = Math.max(0, high[j] - sunk);
         }
@@ -427,10 +433,23 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number, 
           pulled(at, vel, pace, o, 1, 1, by, lands[j], soon, dt); // (it is picked up, and is let down, whatever way it goes over the ground)
           X[o + 1] = Math.max(X[o + 1], over[j] + one.clear[j]);
         }
+        for (let j = 1; j <= n; j++) one.free[j] = down[j] ? 0 : one.free[j] + (1 - one.free[j]) * near(STREWN.stiff.takes * root, dt);
+        // flesh is stiff: where one joint of it is off its clip's place, those next to it are as well. Each is laid ahead, and pulled there, by itself; without this an arm goes in zigzags (2027-01-02)
+        const much = STREWN.stiff.much * stiff * calm;
+        for (let pass = 0; much > 1e-3 && live && pass < STREWN.stiff.passes; pass++) for (let j = 1; j <= n; j++) {
+          if (down[j]) continue;
+          const o = j * 3;
+          const beyond = j < n ? o + 3 : o - 3; // (its end goes as the joint before it)
+          for (let c = 0; c < 3; c += 2) {
+            const off = 0.5 * (X[o - 3 + c] - T[o - 3 + c] + X[beyond + c] - T[beyond + c]);
+            X[o + c] += (T[o + c] + off - X[o + c]) * much * one.free[j];
+          }
+        }
+        for (let j = 0; j <= n; j++) floor[j] = over[j] + (down[j] ? 0 : one.clear[j]);
         const slack = 1 + (one.drawn - 1) * (1 - near(STREWN.slackens * root, dt));
         one.drawn = slack;
         for (let a = 0, b = 1; b <= last; b++) if (down[b]) {
-          one.drawn = Math.max(one.drawn, bridge(arm, X, a, b, over, null, height, a ? 1 : slack));
+          one.drawn = Math.max(one.drawn, bridge(arm, X, a, b, floor, null, height, a ? 1 : slack));
           a = b;
         }
         for (let j = last + 1; j <= n; j++) follows(X, -1, j - 1, j, long[j - 1] * (count ? 1 : slack), over[j] + one.clear[j], 0);
