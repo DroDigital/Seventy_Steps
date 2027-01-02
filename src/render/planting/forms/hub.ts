@@ -13,7 +13,9 @@ import { along, between, crossed, filled, laid, leafOf, round, UP, type Outline,
 
 const IVY: Tones = [hex('#1a2118'), hex('#455038'), hex('#949c78')];
 const BOX: Tones = [hex('#171e13'), hex('#45502f'), hex('#98a26a')];
-const YEW: Tones = [hex('#141b15'), hex('#37442f'), hex('#8b9466')];
+const YEW: Tones = [hex('#161d16'), hex('#3d4a33'), hex('#a0a87a')];
+/** The golden one, which they planted to be cut into shapes: a dark shape is not seen at night at all. */
+const GILT: Tones = [hex('#37331c'), hex('#a8954f'), hex('#f2e4a8')];
 const LAWN: Tones = [hex('#2c351d'), hex('#6a7040'), hex('#aaa66c')];
 const SEED: Tones = [hex('#403f25'), hex('#857848'), hex('#cdba82')];
 const COPPER: Tones = [hex('#4a2a1b'), hex('#98603c'), hex('#d4a478')];
@@ -30,6 +32,7 @@ const [STEM, TWIG, BARK] = [hex('#8a7a58'), hex('#5d4c3c'), hex('#453a33')];
 const ivyLeaf = leafOf(IVY, 0);
 const boxLeaf = leafOf(BOX, 0);
 const yewLeaf = leafOf(YEW, 0);
+const giltLeaf = leafOf(GILT, 0);
 const lawn = leafOf(LAWN, 0);
 const seed = leafOf(SEED, 0);
 const copper = leafOf(COPPER, 9);
@@ -98,7 +101,7 @@ function mum(p: Pen, r: Rng, c: Point, size: number, body: RGB, heart: RGB, k = 
 
 const SIZES = {
   turf: [256, 128], turftop: [256, 256], seedA: [256, 256], seedB: [256, 256], leafbed: [256, 256], elmleaf: [128, 128], oakleaf: [128, 128], ivymat: [256, 256], ivyleaf: [128, 128],
-  box: [256, 256], boxspray: [128, 128], whip: [64, 256], boxside: [256, 256], yew: [256, 256], yewspray: [128, 256], yewside: [256, 512], cakeside: [256, 512], ballside: [256, 512], beech: [256, 256], beechspray: [128, 128], beechside: [256, 256],
+  box: [256, 256], boxspray: [128, 128], whip: [64, 256], boxside: [256, 256], yew: [256, 256], yewspray: [128, 256], gilt: [256, 256], giltspray: [128, 256], yewside: [256, 512], cakeside: [256, 512], ballside: [256, 512], beech: [256, 256], beechspray: [128, 128], beechside: [256, 256],
   asterwhite: [256, 256], asterblue: [256, 256], daisywhite: [128, 128], daisyblue: [128, 128], tansy: [256, 256], buttons: [128, 128], mums: [256, 256], mumbronze: [128, 128], mumcream: [128, 128],
   hipcane: [128, 512], hips: [128, 128], snow: [256, 256], honesty: [256, 512], penny: [128, 128], funkia: [128, 256], funkiaside: [256, 128], caps: [256, 128], ivy: [256, 512], creeper: [256, 512], stem: [32, 256], bark: [64, 256],
 } as const;
@@ -267,9 +270,9 @@ function paint(b: Brush): void {
     }
   }
   shellSide(b.pen('boxside'), r, PILLOW, 1100, 12, 3.8, boxLeaf, lit(BOX[0], 0.8), 15);
-  { // yew: flat combs of needles, drooping
-    const p = b.pen('yew');
-    filled(p, (t, s) => lit(YEW[0], 0.75 + 0.2 * Math.sin(t * 31 + s * 7)));
+  for (const [cell, needle, dark] of [['yew', yewLeaf, YEW[0]], ['gilt', giltLeaf, GILT[0]]] as const) { // yew: flat combs of needles, drooping
+    const p = b.pen(cell);
+    filled(p, (t, s) => lit(dark, 0.75 + 0.2 * Math.sin(t * 31 + s * 7)));
     for (let k = 0; k < 250; k++) {
       const at: Point = [between(r, -6, 262), between(r, 10, 262)];
       const a = Math.PI + (r() - 0.5) * 1.7;
@@ -277,24 +280,24 @@ function paint(b: Brush): void {
       const m = 0.5 + 0.55 * (k / 250);
       for (let i = 0; i < 9; i++) for (const s of [-1, 1]) {
         const t = i / 9;
-        p.petal([at[0] + Math.sin(a) * long * t, at[1] + Math.cos(a) * long * t], a + s * 0.85, 9.5 * (1 - 0.4 * t), 1.5, yewLeaf(m * (s > 0 ? 1.08 : 0.86), 0.15 + 0.4 * t, 0.55 + 0.45 * t));
+        p.petal([at[0] + Math.sin(a) * long * t, at[1] + Math.cos(a) * long * t], a + s * 0.85, 9.5 * (1 - 0.4 * t), 1.5, needle(m * (s > 0 ? 1.08 : 0.86), 0.15 + 0.4 * t, 0.55 + 0.45 * t));
       }
     }
   }
-  { // and one comb of it, which has grown out
-    const p = b.pen('yewspray');
+  for (const [cell, needle] of [['yewspray', yewLeaf], ['giltspray', giltLeaf]] as const) { // and one comb of it, which has grown out
+    const p = b.pen(cell);
     for (const [a, reach] of [[-0.5, 180], [0.52, 190], [-0.16, 226], [0.13, 246]] as const) {
       const line = bow([64, 0], [64 + Math.sin(a) * reach * 0.62, Math.cos(a) * reach], a * -0.1, 10);
       p.stroke(line, tapered(2, 0.7), () => TWIG);
       for (let i = 1; i < 26; i++) for (const s of [-1, 1]) {
         const { at, way } = along(line, i / 26);
-        p.petal(at, way + s * 0.95, 24 * (1 - 0.45 * (i / 26)) * between(r, 0.86, 1.1), 2.4, yewLeaf(between(r, 0.78, 1.12), 0.2, 0.5 + 0.5 * (i / 26)));
+        p.petal(at, way + s * 0.95, 24 * (1 - 0.45 * (i / 26)) * between(r, 0.86, 1.1), 2.4, needle(between(r, 0.78, 1.12), 0.2, 0.5 + 0.5 * (i / 26)));
       }
     }
   }
   shellSide(b.pen('yewside'), r, (t) => [CONE(t)[0] * 1.02, CONE(t)[1]], 1900, 15, 2.8, yewLeaf, lit(YEW[0], 0.8), 20);
-  shellSide(b.pen('cakeside'), r, PLATES, 1900, 15, 2.8, yewLeaf, lit(YEW[0], 0.8), 26);
-  shellSide(b.pen('ballside'), r, BALLS, 1900, 15, 2.8, yewLeaf, lit(YEW[0], 0.8), 26);
+  shellSide(b.pen('cakeside'), r, PLATES, 1900, 15, 2.8, giltLeaf, lit(GILT[0], 0.8), 26);
+  shellSide(b.pen('ballside'), r, BALLS, 1900, 15, 2.8, giltLeaf, lit(GILT[0], 0.8), 26);
   shell(b.pen('beech'), r, 1250, 17, 5.8, copper, lit(COPPER[0], 0.5), 0.3);
   spray(b.pen('beechspray'), r, 5, 7, 20, 6.4, (k) => copper(k, 0.2, 1), 1);
   shellSide(b.pen('beechside'), r, PILLOW, 1300, 15, 5.2, copper, lit(COPPER[0], 0.55), 12);
@@ -633,7 +636,7 @@ const beechwild: Form = {
 };
 const yew = clipped({ shell: 'yew', spray: 'yewspray', side: 'yewside' }, 0, 0.15, [TIERS, CONE, HIVE], 0.55);
 
-/** Yew that was cut into shapes, and has been growing out of them since: it stands higher than a man, on a stem one can see. */
+/** Golden yew that was cut into shapes, and has been growing out of them since: it stands higher than a man, on a stem one can see. */
 const topiary: Form = {
   variants: [4, 4, 2], casts: true, uneven: 0.13,
   make(b, level, r, n) {
@@ -646,8 +649,8 @@ const topiary: Form = {
     }
     b.tube([plus(v(0, -0.05, 0), lean, -out), v(0, 0.4, 0), plus(v(0, 0.8, 0), lean, out)], (t) => 0.036 - 0.014 * t, level === 0 ? 5 : 3, 'bark', { light: [0.7, 0.9], flex: 0 });
     round(b, r, {
-      line: plates ? PLATES : BALLS, staves: level === 0 ? 10 : 7, steps: 20, cell: 'yew',
-      sprays: { cell: 'yewspray', many: level === 0 ? 46 : 18, size: level === 0 ? 0.12 : 0.17 },
+      line: plates ? PLATES : BALLS, staves: level === 0 ? 10 : 7, steps: 20, cell: 'gilt',
+      sprays: { cell: 'giltspray', many: level === 0 ? 46 : 18, size: level === 0 ? 0.12 : 0.17 },
       ...(level === 0 ? { whips: { cell: 'whip', many: 9, long: [0.12, 0.27] as const, half: 0.03 } } : {}),
     }, { flex: 0.12 });
   },
