@@ -24,7 +24,7 @@ in my words.
 |---|---|---|---|
 | its body | *"artificial union of human trunks and limbs"* wrapped in ancient linen | "a mummy in brown-striped bandages with a dark crocodile-like head" (`humanoid`, `sand`, `scale: 2.2`, `eyes: 2`) | tall gaunt embalmed human trunk & limbs bound in weathered, stained linen mummy wrappings (`1.98 m`) with stiffened dark leather/pitch sutures at neck and shoulders |
 | its animal head (question 2) | *"heads of animals in imitation of the elder gods"* (*"bulls, cats, ibises, crocodiles"*) | *"dark crocodile-like head"* (`057_hybrid_mummy`) | **recommended (question 2)**: desiccated mummified **crocodile head** (as painted in the sprite and named in Lovecraft's list) stitched crudely onto the bandaged human neck with dried asphaltum resin, cracked bronze-ivory teeth, and hinged `jaw`. *Alternative*: sacred black **ibis head** or horned **bull head** |
-| its eyes | artificially mummified animal head, *"not dead, not alive"* | `eyes: 2` | **no eye glow** (`MODEL_EYES.hybrid_mummy = null`): hollow resin-crusted sockets with sunken desiccated ocular spheres catching lantern light only *(alternative: dim amber funerary glint)* |
+| its eyes | artificially mummified animal head, *"not dead, not alive"* | `eyes: 2` | **no eye glow** (`EYE_LIGHTS.hybrid_mummy = null`): hollow resin-crusted sockets with sunken desiccated ocular spheres catching lantern light only *(alternative: dim amber funerary glint)* |
 | its blood / gore | embalmed linen, spices, and desiccated tomb-flesh | `gore.ts:48`: `C('dust')` | tomb dust puffs (`C('dust')`), zero wet red blood |
 | its field note | (the game's words) *"Under the pyramid, in the black chambers: a man's body and a beast's head, wrapped, rising from a niche. Not dead, not alive, and not stopped by a door."* | | captures the composite embalmed tomb horror accurately |
 
@@ -103,7 +103,7 @@ unfair in `tests/foeAfar.test.ts`.
 
 One 256 px page. Tea-and-sand stained dirty linen bandages in banded warm buff, raw umber, and ochre (`MEAN_LUMA ~0.27`, safely below
 bloom), charred bitumen-blackened neck/shoulder seam where head meets trunk, desiccated charcoal-olive crocodile skull scales with cracked
-ivory teeth and faded gold-leaf pectoral fragments, sunken dark pitch sockets (**no glow**, `MODEL_EYES.hybrid_mummy = null`,
+ivory teeth and faded gold-leaf pectoral fragments, sunken dark pitch sockets (**no glow**, `EYE_LIGHTS.hybrid_mummy = null`,
 `MODEL_TONE_SHARE.hybrid_mummy ~0.25`).
 
 ## Tripo
@@ -136,7 +136,7 @@ sci-fi, sword, staff, shield, stone base, pedestal, cartoon, cute`
   launch frame `44`, asymmetric ceiling-facing `mummy_groan`), `0.0–1.4 cm` rigid / `0.0 cm` cloth self-hit (4f brief `armL`/`body` graze on
   `mummy_swipe_2`, `check.py` = `clean`), `29` baked hurt capsules (`22,963` bytes, `src/data/hurt/shapes/hybrid_mummy.ts`).
 - **Gameplay & FX**: wired into `src/data/entities/lesser.ts`; §10 moveset live in `src/data/foeMovesLesser.ts` (`4.10` power, leaves
-  `SHARED_STILL`, new `'canopic'` shot form in `src/data/shotForms.ts` & `src/render/shotShapesCast.ts`, `MODEL_EYES = null`,
+  `SHARED_STILL`, new `'canopic'` shot form in `src/data/shotForms.ts` & `src/render/shotShapesCast.ts`, `EYE_LIGHTS = null`,
   `MODEL_TONE_SHARE.hybrid_mummy = 0.25`); enabled `'chip'` (`C('dust')`) limb-drop parity via `GORE_FX.chipDrop` in
   `src/render/models/modelGore.ts`.
 - **Proof sheets** (moon, lantern, acts, strike with hit volumes):
