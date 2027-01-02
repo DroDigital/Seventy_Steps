@@ -46,6 +46,11 @@ export interface OrientedBoxCollider {
   stands?: boolean;
   fall?: boolean;
   low?: boolean;
+  // Of the chambers (2026-12-31, world/chambers/solids.ts), whose floors lie over floors:
+  sheer?: boolean; // it stops bodies, not eyes, shots or the lens: a rail's balusters, a window's bars
+  edge?: boolean; // the unseen stop of an open edge: it holds a foe that stands at its height, and nothing else; the investigator walks through it and falls to the floor below
+  side?: boolean; // it stops only what comes at it from the front (its own +z): the side of a stair or a deck, which must not hold those who stand on that
+  under?: boolean; // the thickness of a deck or a stair: a ray meets it, and a head that comes under it, but not feet that are climbing on to it (any that are not UNDER beneath it)
 }
 
 export type Collider = BoxCollider | CylinderCollider | OrientedBoxCollider;
@@ -129,6 +134,8 @@ export function pushOutOfRect(pos: V3, r: number, x0: number, z0: number, x1: nu
 const NONE: readonly Collider[] = [];
 
 const GROUND_STEPS = 12;
+const UNDER = 1; // metres: nearer than this under a deck's underside a body is on its way up on to it, and is not held (its low corner is closed: world/chambers/solids.ts)
+const EDGE = 0.5; // metres: feet lower than this under an open edge's stop are not on its floor
 
 function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: number, h: number, openEdge: boolean, over: boolean): void {
   for (const c of list) {
@@ -143,8 +150,10 @@ function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: numbe
       // including any displacement from earlier solids in this same pass.
       const reach = c.hx + c.hz + r;
       if (Math.abs(pos.x - c.x) > reach || Math.abs(pos.z - c.z) > reach) continue;
-      if (w.off.has(c) || (openEdge && c.fall)) continue;
+      if (w.off.has(c) || (openEdge && (c.fall || c.edge))) continue;
+      if ((c.under && pos.y > c.y0 - UNDER) || (c.edge && pos.y < c.y0 - EDGE)) continue;
       const l = toBoxFrame(c, pos.x, pos.z);
+      if (c.side && l.z <= c.hz) continue;
       const q = { x: l.x, y: 0, z: l.z };
       pushOutOfRect(q, r, -c.hx, -c.hz, c.hx, c.hz);
       if (q.x === l.x && q.z === l.z) continue;
@@ -197,6 +206,7 @@ export function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3,
   const z0 = Math.min(from.z, from.z + d.z), z1 = Math.max(from.z, from.z + d.z);
   for (const c of list) {
     if (w.off.has(c) || (accept && !accept(c))) continue;
+    if (c.kind === 'obox' && (c.edge || c.sheer)) continue;
     // In a turned box padding grows both local axes, so allow it twice.
     if (c.kind === 'box') {
       if (x1 < c.min.x - padding || x0 > c.max.x + padding || z1 < c.min.z - padding || z0 > c.max.z + padding) continue;
