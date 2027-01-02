@@ -229,7 +229,7 @@ vec3 lattice(vec3 d, float t, vec3 col) {
         vec3 hue = 0.94 + 0.06 * cos(6.2832 * (h.y + v * 0.35 + vec3(0.0, 0.3, 0.6)));
         vec3 body = vec3(0.17, 0.165, 0.24) + vec3(0.66, 0.67, 0.76) * key + vec3(0.42, 0.41, 0.54) * inner * (0.35 + 0.65 * v) + vec3(0.2, 0.2, 0.26) * flaw * thick;
         body += vec3(0.7, 0.7, 0.84) * (back * 0.55 + 0.55 * pow(max(dot(d, m), 0.0), 5.0) * (0.3 + 0.7 * v)); // and the moon behind it, all through it
-        body = body * hue * (0.66 + 0.85 * v * v) + mix(vec3(0.7, 0.68, 0.8), vec3(0.24, 0.22, 0.34), clamp(r.y, 0.0, 1.0)) * fres;
+        body = body * hue * (0.66 + 0.85 * v * v) * (1.0 - 0.3 * smoothstep(0.55, 0.95, d.y)) + mix(vec3(0.7, 0.68, 0.8), vec3(0.24, 0.22, 0.34), clamp(r.y, 0.0, 1.0)) * fres;
         float ground = 1.0 - smoothstep(0.004 + 0.02 * wide, 0.004 + 0.02 * wide + 1.5 * w, edge); // where two faces meet
         body = mix(body, vec3(0.86, 0.87, 1.0) * (0.5 + 0.5 * v + 0.3 * key), ground * 0.62);
         float a = cover * clamp(0.62 + 0.3 * thick + 0.4 * fres + 0.25 * ground, 0.0, 0.97);
