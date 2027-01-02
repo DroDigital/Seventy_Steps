@@ -24,6 +24,8 @@ import { advance, startMove } from '/src/systems/actions.ts';
 import { loseSanity } from '/src/systems/sanity.ts';
 import { burnsFor, nextLanternOil, pourLantern } from '/src/systems/lanternOil.ts';
 import { LANTERN_OIL_KNOWN } from '/src/data/lanternOils.ts';
+import { nextBladeOil } from '/src/systems/bladeOils.ts';
+import { fullOf, load as loadAil } from '/src/systems/afflictions.ts';
 import { attacksOf, defOf } from '/src/systems/creatures.ts';
 import { speakerPlace } from '/src/systems/npcs.ts';
 import { SHUT_INS } from '/src/data/shutIns.ts';
@@ -66,7 +68,7 @@ export async function startLab() {
     still.src = `/__world/${place}.png`;
     const box = pictureBox(innerWidth, innerHeight);
     Object.assign(view.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
-    const g = (l.g = createWorldGame({ difficulty: 'dream' }));
+    const g = (l.g = createWorldGame({ difficulty: 'deep' }));
     const camera = (l.camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far));
     l.painter = createMapPainter(g);
     l.lit = 0;
@@ -138,6 +140,22 @@ export async function startLab() {
   /** The oil is chosen so many times over, as by its button; a flask of `id` is poured in. */
   l.choose = (times) => { for (let i = 0; i < times; i++) nextLanternOil(l.g); };
   l.pour = (id) => { l.g.player.lantern.pouring = id; pourLantern(l.g); };
+  /** Stands the afflictions on `id` (docs/AFFLICTIONS.md): `load`, how full each gauge is; `held`, how much is left of each that has taken hold. They neither drain nor burn down until asked to. */
+  l.ail = (id, { load = {}, held = {} }) => {
+    const of = (shares, make) => Object.fromEntries(Object.entries(shares).map(([kind, share]) => [kind, make(kind, share)]));
+    l.g.ecs.c.ail.set(id, {
+      load: of(load, (kind, share) => share * fullOf(l.g, id, kind)),
+      touched: of(load, () => l.g.frame),
+      times: {},
+      held: of(held, (_, share) => ({ left: Math.round(share * 1000), total: 1000, by: l.g.player.id, beat: 30, due: 0, strength: 0 })),
+    });
+  };
+  /** One of them takes hold of `id`, as by a blow that fills its gauge. */
+  l.afflict = (id, kind) => loadAil(l.g, id, l.g.player.id, { kind, load: 1000 });
+  /** The weapon oils carried, and the button that turns to the next one pressed so many times. */
+  l.coat = (bottles, times) => { Object.assign(l.g.player.bladeOils, bottles); for (let i = 0; i < times; i++) nextBladeOil(l.g); };
+  /** Something has the investigator, and they have wrenched at it `made` times. */
+  l.seized = (by, made = 0, rank = 'lesser') => { l.g.player.held = { pose: { style: 'clasp', t: 40, wrench: 0.4, hurt: 30, lift: 0 }, by, move: 'corpse_seize', rank, made, pressed: 0, kept: 0, hurts: 0, worry: 0, from: { ...l.me().pos } }; };
   l.mind = (sanity) => Object.assign(l.g.mind, { sanity, band: BANDS.find(([, floor]) => sanity > floor)[0] });
   l.body = (hp, stamina) => { const c = l.g.ecs.c; const [h, s] = [c.health.get(l.g.player.id), c.stamina.get(l.g.player.id)]; h.hp = hp * h.max; if (stamina !== undefined) s.value = stamina * s.max; };
   l.grown = (vigour, endurance) => { const c = l.g.ecs.c; const [h, s] = [c.health.get(l.g.player.id), c.stamina.get(l.g.player.id)]; Object.assign(l.g.player.levels, { vigour, endurance }); h.max = h.hp = 160 + 16 * vigour; s.max = s.value = 100 + 8 * endurance; };

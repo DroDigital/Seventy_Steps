@@ -57,7 +57,7 @@ vec4 shaftAlong(vec3 dir, float len, float jitter, out float full) {
     if (s > 1e-4) {
       float keep = exp(-s * stepLen);
       vec3 litMist = mix(tint, uCryptColor.rgb, under) * body * (1.0 + silver * uFogAir.z * (1.0 - under) * 0.45); // (2026-12-30: a room's mist has no moon in it, and its own dark)
-      litMist += mix(uFogColor, uCryptColor.rgb, under) * vec3(0.10, 0.52, 0.60) * filament;
+      litMist += mix(uFogColor, uCryptColor.rgb, under) * vec3(0.40, 0.45, 0.46) * filament; // (2027-01-02: in the mist's own colour; they were a cyan that lay as mint patches in a khaki air and a russet one)
       vec4 clear = under < 1.0 ? cloudsLeave(p) : vec4(1.0); // (2026-12-31: the clouds' shadows drift through the mist as they do over the land, and an alley's mist is as dark as the alley)
       if (under < 1.0) litMist *= mix(skyKeeps(skySeen(p), ${SKY_REACH.least[1].toFixed(3)}), 1.0, under);
       if (shafts && t < uShaft.z) {

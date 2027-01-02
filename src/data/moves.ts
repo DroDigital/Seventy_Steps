@@ -4,11 +4,17 @@
  * Each combatant owns a MoveSet; poses are derived from these fields, so a move needs no anim code.
  */
 
+import type { Carried } from './afflictions';
 import type { SaltId } from './salts';
 
 export type Window = readonly [from: number, to: number];
 
-export interface HitDef {
+/** (2026-12-29) What any of these may carry besides its hurt: an affliction, and the load one touch of it leaves (data/blowAfflictions.ts). */
+export interface Carrying {
+  carries?: Carried;
+}
+
+export interface HitDef extends Carrying {
   window: Window; // active frames
   damage: number;
   poise: number; // poise damage
@@ -23,7 +29,7 @@ export interface HitDef {
   thrust?: boolean; // a point at the end of a blade: the line from the hand to it wounds too, so what stands close is struck as well as what stands at its reach (round 24)
 }
 
-export interface ShotDef {
+export interface ShotDef extends Carrying {
   frame: number; // the frame the bullet leaves the barrel (hitscan)
   damage: number;
   poise: number;
@@ -32,7 +38,7 @@ export interface ShotDef {
 }
 
 /** A lingering pool (spec §3E): it hurts every hostile standing in it, one tick at a time. */
-export interface PoolDef {
+export interface PoolDef extends Carrying {
   radius: number;
   life: number; // frames
   tick: number; // frames between hurts
@@ -41,7 +47,7 @@ export interface PoolDef {
 }
 
 /** A volley (spec §3E): real bolts that fly (or arc, lobbed) and can be dodged, blocked or outrun. */
-export interface VolleyDef {
+export interface VolleyDef extends Carrying {
   frame: number; // the frame they leave
   count: number;
   spread: number; // degrees across the fan
@@ -72,7 +78,7 @@ export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift' | 'rubble
 export type MarkPattern = 'ring' | 'rain' | 'spokes' | 'seek' | 'beats' | 'spiral' | 'scatter' | 'rows' | 'wedges' | 'rim' | 'pillars'; // round 107: rows marching out with a gap each, the court's floor in quarters, its rim, the feet of its pillars (courtPlans.ts)
 
 /** Marked ground (the eruption): spots about the target that burst in turn once their delay runs out. */
-export interface MarksDef {
+export interface MarksDef extends Carrying {
   frame: number; // the frame they are marked
   count: number;
   ring: readonly [number, number]; // metres from the target the spots after the first lie (the first is under it); for spokes, from the attacker along each line; for rain, the shower's radius
@@ -94,7 +100,7 @@ export interface MarksDef {
 export type LaneLook = 'earth';
 
 /** A ring racing out along the ground from the attacker (the quake): roll through it or guard. */
-export interface WaveDef {
+export interface WaveDef extends Carrying {
   frame: number;
   speed: number; // m/s
   width: number; // metres thick
@@ -108,7 +114,7 @@ export interface WaveDef {
 export type CloudLook = 'miasma' | 'mist';
 
 /** Clouds that rise about the attacker and drift after the target (round 70): a toxic one hurts the body, a dreaming one the mind. */
-export interface CloudDef {
+export interface CloudDef extends Carrying {
   frame: number; // the frame they rise
   count: number;
   radius: number;
@@ -124,7 +130,7 @@ export interface CloudDef {
 }
 
 /** A beam swept across an arc over its window (the sweeping beam): get behind it or roll through it. */
-export interface SweepDef {
+export interface SweepDef extends Carrying {
   window: Window;
   arc: readonly [from: number, to: number]; // degrees, as a hit's
   length: number;
@@ -136,7 +142,7 @@ export interface SweepDef {
 }
 
 /** Bolts loosed every few frames in several directions at once, the pattern turning as it goes (the barrage). */
-export interface BarrageDef {
+export interface BarrageDef extends Carrying {
   window: Window;
   arms: number;
   every: number; // frames between bursts
@@ -152,7 +158,7 @@ export interface BarrageDef {
 export type EffectKind = 'teleport' | 'summon' | 'gaze' | 'darkness';
 
 /** A roar or a gaze (spec §3A): it takes sanity from the investigator in range. */
-export interface SanityDef {
+export interface SanityDef extends Carrying {
   window: Window; // the frames it works on the mind
   amount: number; // sanity taken over the whole window
   range: number; // metres
@@ -177,11 +183,12 @@ export interface MoveDef {
   pool?: PoolDef & { frame: number }; // spreads under the target on this frame
   effect?: { window: Window; kind: EffectKind; range: number; ahead?: boolean }; // range: how far a gaze reaches; ahead: a teleport lands where its target is going (2026-12-05)
   motion?: { window: Window; distance: number; dir: 'facing' | 'input' | 'back'; ease?: readonly [gather: number, settle: number] }; // `ease`: the shares of the window spent coming up to speed and coming to rest (systems/travel.ts); none: one speed throughout
+  passes?: Window; // (2027-01-02) the frames its body goes through other bodies, neither pushing nor pushed (systems/movement.ts)
   track?: { window: Window; rate: number }; // turn toward the target during these frames (rad/s)
   sanity?: SanityDef;
   item?: number; // the frame a consumable takes effect
   raps?: readonly number[]; // the frames knuckles meet a door on (`knock`)
-  use?: 'laudanum' | 'reagent' | 'rounds' | 'lantern' | 'hood'; // which consumable (default Laudanum); rounds: the revolver's cylinder is loaded; lantern, hood: an oil goes into the lantern, or its hood over the flame (lantern.ts)
+  use?: 'laudanum' | 'reagent' | 'rounds' | 'coat' | 'lantern' | 'hood'; // which consumable (default Laudanum); rounds: the revolver's cylinder is loaded; coat (2026-12-29): a weapon oil laid along the blade (bladeOils.ts); lantern, hood: an oil goes into the lantern, or its hood over the flame (lantern.ts)
   anim?: SwingAnim; // how the weapon arm moves (poses.ts); by default it follows the hit arc
   hold?: boolean; // stays on its last frame until the game ends it (death)
   marks?: MarksDef;
@@ -279,7 +286,7 @@ export const PLAYER_MOVES = {
     cancel: 30,
     release: 32,
     track: { window: [0, 12], rate: 10 },
-    volley: { frame: 16, count: 1, spread: 0, speed: 12, radius: 0.25, range: 24, damage: 16, poise: 12, lob: true, pool: { radius: 1.9, life: 300, tick: 20, damage: 9, fire: true } },
+    volley: { frame: 16, count: 1, spread: 0, speed: 12, radius: 0.25, range: 24, damage: 16, poise: 12, lob: true, carries: { kind: 'burn', load: 34 }, pool: { radius: 1.9, life: 300, tick: 20, damage: 9, fire: true, carries: { kind: 'burn', load: 11 } } }, // (2026-12-29: who stands in it takes fire)
   },
   pour: { frames: 78, cancel: 62, release: 58, item: 46, use: 'lantern', walk: 0.4 }, // (2026-12-28) a flask of oil tipped into the lantern at the hip, walking on: a blow that lands before it is in keeps the flask
   hood: { frames: 30, cancel: 20, release: 18, item: 12, use: 'hood', walk: 0.7 }, // ...and the lantern's hood drawn down over its flame, or opened
@@ -289,4 +296,10 @@ export const PLAYER_MOVES = {
   knock: { frames: 62, cancel: 44, walk: 1, raps: [18, 28, 38] }, // at a lit door (2026-12-28; systems/knock.ts): his knuckles meet the wood on these frames
   chant: { frames: 180, iframes: [0, 180] }, // ...and the incantation, which works only if it is chanted to its end: nothing the Horror throws lands on the chanter while it lasts, as at the helm (round 68; it was broken off by the first blow, and the last phase has little else)
   helm: { frames: 600, iframes: [0, 600] }, // at the Alert's helm, riding the deck: the ram ends it
+  coat: { frames: 70, cancel: 56, release: 54, item: 46, use: 'coat', walk: 0.35 }, // (2026-12-29) a weapon oil rubbed along the blade with a cloth, walking on slowly; a blow that lands before the cloth has run it keeps the oil
+  held: { frames: 100000, hold: true }, // (2026-12-29, docs/AFFLICTIONS.md) in a grabber's hold: systems/grapple.ts ends it, by one of the four below
+  tear: { frames: 42, cancel: 32, release: 30, iframes: [0, 32], motion: { window: [5, 20], distance: 1.1, dir: 'back', ease: [0.15, 0.5] } }, // ...torn out of it on his feet, and off it
+  kickoff: { frames: 66, cancel: 56, release: 54, iframes: [0, 58], motion: { window: [8, 34], distance: 1.4, dir: 'back', ease: [0.2, 0.4] } }, // ...from under what had him on his back: both boots into it, and up
+  flung: { frames: 96, cancel: 84, release: 82, iframes: [0, 88], motion: { window: [0, 60], distance: 3.2, dir: 'back', ease: [0, 0.6] } }, // ...thrown from it: he lands on his back, rolls and rises
+  dropped: { frames: 68, cancel: 58, release: 56, iframes: [0, 60], motion: { window: [1, 17], distance: 0.72, dir: 'back', ease: [0.15, 0.35] } }, // ...let fall, back off what held him (2027-01-02: where he hung, his head came down between its feet): to his knees and a hand, and up
 } satisfies MoveSet;
