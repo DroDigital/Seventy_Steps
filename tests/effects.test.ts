@@ -31,6 +31,8 @@ const held = effectIds.filter((id) => 'loop' in EFFECT_SETS[id]);
 const once = effectIds.filter((id) => !held.includes(id));
 /** Heard as recordings since 2026-12-28, by a player of their own (render/audio/gunAudio.ts). */
 const THE_GUN = ['shot', 'reload', 'cylinder', 'dry'];
+/** An Elder Sign's bell: a recording of its own with its recipe beneath, kept as it was at the author's word (2027-01-01: data/recordedAs.ts). */
+const THE_BELL = 'found';
 
 describe('every recipe has a recording (data/recordedAs.ts)', () => {
   it('none is left that would be heard as oscillators and noise', () => {
@@ -38,7 +40,7 @@ describe('every recipe has a recording (data/recordedAs.ts)', () => {
       if (recordedAs(sound)) return false;
       if (key && PLANNED.some((p) => p.for.includes(key) && p.under === 0)) return false; // (a found recording stands alone in front of it)
       const [kind, id] = name.split(':') as [string, string];
-      if (kind === 'stinger') return STINGER_SAMPLES[id as StingerId]?.[1] !== 0 && !THE_GUN.includes(id);
+      if (kind === 'stinger') return STINGER_SAMPLES[id as StingerId]?.[1] !== 0 && !THE_GUN.includes(id) && id !== THE_BELL;
       return !(kind === 'voice' && VOICE_SAMPLES[id as VoiceId]);
     });
     expect(left.map((r) => r.name)).toEqual([]);
@@ -47,7 +49,7 @@ describe('every recipe has a recording (data/recordedAs.ts)', () => {
   it('every recording stands for something, and every tag names one there is', () => {
     const told = new Set(recipes().map((r) => recordedAs(r.sound)?.id).filter((id) => id !== undefined));
     for (const id of told) expect(EFFECT_SETS[id], id).toBeDefined();
-    const elsewhere = /^arms\/|^him\/ring$/; // (the arms' swings, the crack and the sear are sets of data/impactSamples.ts; a daze's ring is made as he is struck, render/audio/struckAudio.ts)
+    const elsewhere = /^arms\/|^him\/ring$/; // (the arms' swings, and the sear are sets of data/impactSamples.ts; a daze's ring is made as he is struck, render/audio/struckAudio.ts)
     expect(once.filter((id) => !told.has(id) && !elsewhere.test(id))).toEqual([]);
   });
 
