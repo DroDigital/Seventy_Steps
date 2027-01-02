@@ -60,6 +60,33 @@ export const COATS: Readonly<Record<string, CoatDef>> = {
   yuggoth: { cap: [0.17, 0.14, 0.15], capShare: 0.8, wind: 0.25 },
 };
 
+/**
+ * What grows where the wet lies, on ledges, steps and the tops of stones, and about the foot of whatever stands in the ground: a stone's own colour so many times (2027-01-02; shaders/material.ts
+ * `grimeOf`, render/propMeshes.ts). New England's is moss. It was every realm's, and stood bright green in the polar snow and among the Lattice's chalk. Unsaid: moss.
+ */
+export const MOSS: Readonly<Record<string, Rgb>> = {
+  hub: [0.62, 0.86, 0.52],
+  arkham: [0.72, 0.78, 0.62], // the heath's, greyed
+  ...(__DEMO__ ? {} : {
+    mountains: [0.84, 0.85, 0.88] as const, // nothing: the stone darker where the wind has scoured it
+    cloud_summit: [0.94, 0.88, 0.7] as const, // the map lichen of high stone, straw
+    pnakotus: [0.94, 0.84, 0.7] as const, // the desert's varnish
+    kn_yan: [0.66, 0.78, 0.84] as const, // what lives on that blue light
+    yuggoth: [0.78, 0.68, 0.72] as const, // the black rivers' scum
+    rlyeh: [0.6, 0.8, 0.66] as const,
+    innsmouth: [0.62, 0.8, 0.62] as const,
+    black_wood: [0.78, 0.6, 0.5] as const, // rot
+    beyond: [0.76, 0.76, 0.84] as const,
+    pale_lattice: [0.86, 0.85, 0.87] as const, // dust that has not fallen
+    piping_dark: [0.84, 0.76, 0.6] as const,
+    spheres: [0.68, 0.78, 0.82] as const,
+    court_centre: [0.8, 0.7, 0.72] as const,
+    slumber_stairs: [0.78, 0.78, 0.82] as const, // nobody has been to sleep here for long enough
+  }),
+};
+const GREEN: Rgb = [0.62, 0.86, 0.52];
+export const mossOf = (region: string | null | undefined): Rgb => (region && MOSS[region]) || GREEN;
+
 /** Nothing lying on the world. */
 export const NO_COAT: CoatLook = { cap: [1, 1, 1], stain: [1, 1, 1], capShare: 0, wind: 0, stainShare: 0, line: -1e3, soft: 1, wobble: 0, crust: 0, amount: 0 };
 
