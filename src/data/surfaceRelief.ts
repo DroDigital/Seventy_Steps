@@ -23,7 +23,7 @@ export interface ReliefTune {
 // 2026-12-31: the photographed grounds (data/groundScans.ts), their form read whole, fine and broad alike
 const scanned = Object.fromEntries(SCAN_KINDS.map((kind) => {
   const [strength, deep, pool] = SCANS[kind].relief;
-  return [kind, { strength, depth: 2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.75, scales: [1, 0.45, 0.3], invert: false, deep, pool }];
+  return [kind, { strength, depth: 2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.5, scales: [1, 0.45, 0.3], invert: false, deep, pool }];
 })) as unknown as Record<ScanKind, ReliefTune>;
 
 export const SURFACE_RELIEF = {

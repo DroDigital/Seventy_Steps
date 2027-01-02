@@ -7,6 +7,7 @@
 
 import { SWARM } from '../../data/swarmTuning';
 import type { Posed } from './bodyPoints';
+import { layAils } from '../ailShown';
 import { SKIN_HEADER } from '../shaders/skin';
 import type { ModelBatch } from './modelBatch';
 import type { CreatureModel } from './modelFormat';
@@ -69,6 +70,7 @@ export function drawSwarm(sb: SwarmBody, model: CreatureModel, spec: SwarmSpec, 
     const place = { x: m.x, y: m.y, z: m.z, yaw: m.yaw, scale: d.scale * SWARM.size }; // (drawn larger than built: its gait steps by the ground covered over its size)
     out[o + 9] = place.y; out[o + 12] = place.x; out[o + 13] = place.y; out[o + 14] = place.z;
     out.fill(0, o + 16, o + SKIN_HEADER * 4); // nothing is cut from a member, and it carries no wound (data/gore.ts: a swarm's is 'none')
+    layAils(d.id, out, o); // what ails the swarm is on every one of it (ailShown.ts)
     boneMatrices(model, pose, place, d.scratch, d.mats, 0, sb.chains[i], d.dt, d.time);
     skinTexels(model, d.scratch, place, out, o + SKIN_HEADER * 4);
     sb.biters.get(i)?.set(d.mats.subarray(0, model.bones.length * 12));

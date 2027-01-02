@@ -117,8 +117,8 @@ describe('the trader as a person', () => {
     }
   });
 
-  it('sells lamp oil, the salts for it, four oils for the lantern (2026-12-28) and cartridges without end, and none of the rare things Morgan keeps', () => {
-    expect(SHOPS.wayside).toEqual(['oil', 'copper', 'verdigris', 'potash', 'petrol', 'olibanum', 'river', 'sanctuary', 'rounds', 'silver']);
+  it('sells lamp oil, the salts for it, four oils for the lantern (2026-12-28), the weapon oils (2026-12-29) and cartridges without end, and none of the rare things Morgan keeps', () => {
+    expect(SHOPS.wayside).toEqual(['oil', 'copper', 'verdigris', 'potash', 'petrol', 'olibanum', 'river', 'sanctuary', 'leech', 'aconite', 'phosphorus', 'rime', 'moontree', 'rounds', 'silver']);
     for (const w of SHOPS.wayside) expect(WARES[w].stock).toBeUndefined();
     const g = createWorldGame();
     g.player.echoes = WARES.oil.price * 2;

@@ -167,8 +167,8 @@ export const LOOKS: Record<string, Look> = {
   }),
   // The Black Wood: oxblood and the dark of a gullet; the light is the colour of the inside of a hand held against a lamp.
   black_wood: look({
-    grade: ['#110202', '#500c0a', '#8b2a2b', '#f88c7e'], native: 0.6, accents: ['#c85a40', '#3a1c14'], mist: '#5c2424',
-    sky: ['#6a3428', '#0c0606'], ambient: ['#a06050', 0.5], moon: ['#c88870', 0.8], far: '#160c0a', glow: 0.8, lens: 0.45, leaf: ['#ff9478', 0.22],
+    grade: ['#190605', '#561210', '#8b2a2b', '#f88c7e'], native: 0.6, accents: ['#c85a40', '#3a1c14'], mist: '#5c2424',
+    sky: ['#6a3428', '#0c0606'], ambient: ['#a06050', 0.5], moon: ['#c88870', 0.8], far: '#160c0a', glow: 0.8, lens: 0.45, fill: 1.5, leaf: ['#ff9478', 0.3],
   }),
   // The Pale Lattice: bleached, lilac-white, no shadow worth the name; time stilled between the prisms.
   pale_lattice: look({
