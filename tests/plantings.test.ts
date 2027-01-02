@@ -17,6 +17,7 @@ import { gladesOver, plantSheetJob } from '../src/world/plantSheet';
 import { basePropsOf, regionPlan } from '../src/world/regionPlan';
 import { segmentDistance } from '../src/world/roads';
 import { padDistance } from '../src/world/sitePads';
+import { beforeDoors, hides } from '../src/world/tidyProps';
 import { surface } from '../src/world/terrain';
 import { chunkOf, regionRect } from '../src/world/worldMap';
 import { FAMILIES } from '../src/render/planting/family';
@@ -177,5 +178,24 @@ describe('a trunk that shines by a road', () => {
       expect(before.length).toBeGreaterThan(5); // (grown over, and not bare)
       expect(Math.max(...before.map((g) => g.tall))).toBeLessThan(0.45);
     }
+  });
+});
+
+/** What grows, falls or lies about on the land. */
+const GROWN: ReadonlySet<string> = new Set(['tree', 'pine', 'bush', 'stump', 'log', 'rock']);
+describe('the ways into the dungeons', () => {
+  it('has nothing that grows or was gathered before any of them', () => { // (2027-01-02: the groves came after the doors had been cleared, and an elm stood before the arch at Red Hook)
+    const before: string[] = [];
+    let doors = 0;
+    for (const d of worldLayout().dungeons) for (const door of d.layout.doors) {
+      if (door.b) continue;
+      doors++;
+      const [cx, cz] = [Math.floor(door.x / WORLD.chunk), Math.floor(door.z / WORLD.chunk)];
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of chunkContent(cx + i, cz + j).props) {
+        if (GROWN.has(p.kind) && beforeDoors([door], p.x, p.z, hides(p))) before.push(`${d.layout.def.id}: ${p.form ?? p.kind} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
+      }
+    }
+    expect(doors).toBeGreaterThan(20);
+    expect(before).toEqual([]);
   });
 });

@@ -24,6 +24,8 @@ import { regionAt, regionRect } from './worldMap';
 import { worldLayout, type SpawnPoint } from './placements';
 import { shutFront } from './shutInHouse';
 import { clearSight } from './shutInSight';
+import { beforeDoors, hides } from './tidyProps';
+import type { DoorLayout } from './dungeonKit';
 import { layWorks } from './works';
 
 /** What of the plan they keep off. */
@@ -35,6 +37,8 @@ export interface GroveGround {
   readonly roads: readonly { readonly pts: readonly XZ[]; readonly width: number; readonly street: boolean }[];
   /** The places that hold what an errand is for: what is set down whole keeps out of the way one comes to it. */
   readonly sites: readonly Sighted[];
+  /** The doors of the realm's dungeons that lead out on to the land. */
+  readonly doors: readonly DoorLayout[];
   /** Clear by `m` metres of every road, way and site. */
   readonly open: (x: number, z: number, m: number) => boolean;
 }
@@ -130,7 +134,7 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
     return (water === null || y > water + K.dry) && Math.hypot(slopeOf(x, z).x, slopeOf(x, z).z) < K.steep;
   };
   /** The same for a piece of what is set down whole: it is never laid where it would have to be taken away again (`keepSights`), for others stand against it or hang over it. */
-  const fitWhole = (x: number, z: number, half: number, apart: number): boolean => !inLane(ground.sites, x, z, half) && fit(x, z, half, apart);
+  const fitWhole = (x: number, z: number, half: number, apart: number): boolean => !inLane(ground.sites, x, z, half) && !beforeDoors(ground.doors, x, z, half) && fit(x, z, half, apart);
   const range = ([lo, hi]: readonly [number, number], t: number): number => lo + (hi - lo) * t;
   const put = (p: Prop, slim = false): void => {
     out.push(p);
@@ -268,13 +272,14 @@ const inLane = (sites: readonly Sighted[], x: number, z: number, half: number): 
 
 /**
  * Takes out of `props`, in place, those of `planted` that stand where something has to be seen (2027-01-02): before the lit door of somebody shut in, whose lantern a grove hid from a third of the
- * land before it, and on the way one comes to what an errand is for. Everything else the land's plan had already made room for; the groves come after it.
+ * land before it; on the way one comes to what an errand is for; and before the way into a dungeon (an elm stood before the arch at Red Hook). Everything else the land's plan had already
+ * made room for; the groves come after it.
  */
-export function keepSights(props: Prop[], planted: readonly Prop[], sites: readonly Sighted[], shutIns: readonly { readonly house: Prop }[]): void {
+export function keepSights(props: Prop[], planted: readonly Prop[], sites: readonly Sighted[], shutIns: readonly { readonly house: Prop }[], doors: readonly DoorLayout[]): void {
   const mine = new Set(planted);
   for (let i = props.length - 1; i >= 0; i--) {
     const p = props[i]!;
-    if (mine.has(p) && inLane(sites, p.x, p.z, Math.max(p.w, p.d) / 2)) props.splice(i, 1);
+    if (mine.has(p) && (inLane(sites, p.x, p.z, Math.max(p.w, p.d) / 2) || beforeDoors(doors, p.x, p.z, hides(p)))) props.splice(i, 1);
   }
   for (const { house } of shutIns) {
     const front = shutFront(house);
