@@ -342,6 +342,8 @@ harm, so the horrors were measured again and held to the same bands ("provided t
 - **The Colour mended itself faster than a slow weapon could wound it.** Its healing is 24 a second and not 30 (`COLOUR.heal`, `src/data/bossTuning.ts`).
 - **A horror's grip was a rest for whoever never dodges**: while it holds him it strikes nobody, and the masher won one fight in six by being caught. It bites harder at once and is sooner broken
   (`HOLD.rank.horror`, `src/data/grips.ts`).
+- **Yig's venom is ended by a dose, and the dose heals in full** (the author's word of 2027-01-02: docs/AFFLICTIONS.md §2), so whoever never dodges won of him once in twelve: his health is 6725
+  (6350) and his damage 53 (51), and they win of him no more.
 - **How often each player wins, by ring** (twelve fights with each horror; the band in brackets):
 
 | At its standing | Masher | Learner | Adept |

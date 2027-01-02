@@ -167,6 +167,23 @@ Taken over all realms, a meeting comes every 64 m where it came every 74, 59 in 
 
 Three things in the table need a word. The university is met at much the same pace whatever its least distance is (tried from 58 to 70 m): most of its meetings are the guards and camps it had, and its longest rest, 200 m, is the lawns between the southern gate and the cellars. Providence's 152 m are the road past Orne's floor and a sign. The pale lattice has fewer meetings on its way than before, for its great ones no longer stand by it.
 
+**What a walk costs** (2027-01-02). The learner of the rebalance walked the roads and a sample of the ways across country for real, 156 walks before and 178 now, a hundred metres and more each, fighting what
+came at them (`node tools/land.mjs --walk`): before any of this, with the enemies as they stood and the blows they had; and now, with the new places, the new blows, what they leave behind and the answers to
+it. A walk cost 0.32 of a bar of health and costs 0.53. The learner died on 4 of the walks before, and on 4 of them now: dearer, and not deadlier. They carried the
+doses a person has halfway through a realm's ring, and drank them when they had to. Nine realms were walked, from the first hours to the last earthly one.
+
+| Realm | Bars of health a walk, before | Now | The middle walk, now | Never more than one at once, before | Now |
+|---|---|---|---|---|---|
+| The university (the first hours) | 0.20 | 0.31 | 0.22 | 21% | 38% |
+| Arkham | 0.11 | 0.16 | 0.14 | 27% | 53% |
+| Dunwich | 0.38 | 0.72 | 0.73 | 5% | 38% |
+| Innsmouth | 0.31 | 0.54 | 0.19 | 13% | 27% |
+| Vermont | 0.19 | 0.41 | 0.35 | 33% | 35% |
+| Pnakotus | 0.24 | 0.36 | 0.22 | 0% | 0% |
+| The mountains | 0.27 | 0.59 | 0.22 | 38% | 36% |
+| K'n-yan | 0.57 | 0.61 | 0.75 | 0% | 9% |
+| R'lyeh | 0.72 | 0.97 | 0.80 | 12% | 19% |
+
 **How many live at once.** The posts in the 5 × 5 chunks about the investigator now come to 87 at the busiest spot, in old Providence, and `WORLD.maxActive` was 60. It is 96. On the machine this was measured on, a step of the simulation there takes 2.5 ms where it took 2.1, of the 16.7 it has. In a full house one that stands half a chunk nearer than the farthest takes its place (`systems/population.ts`): before, those left behind on the road could keep out those ahead.
 
 ## The audits
