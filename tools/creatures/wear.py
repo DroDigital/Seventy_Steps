@@ -40,6 +40,7 @@ import wear_bodies  # noqa: E402
 import wear_paint  # noqa: E402
 import wear_sheet  # noqa: E402
 from wear_anew import Anew  # noqa: E402
+from wear_cast import outlined  # noqa: E402
 from wear_file import morphs_of, written  # noqa: E402
 from wear_fit import Worn, borne, seen_as  # noqa: E402
 from wear_kept import Kept  # noqa: E402
@@ -289,8 +290,10 @@ def grain_of(meta, lod):
 def sheeted(meta, blob, levels, shift, sheet, skins, by, besides=None):
     """The model with its sheet, and the sheet as each skin has it. `by`: how much coarser its page was; what goes texel by texel in the game (a death, the
     grit) keeps that grain. `besides`: pages it had that it keeps under another name ({that: its own})."""
-    whole = {s: sheet.composed(s) for s in skins}
+    whole, before = {s: sheet.composed(s) for s in skins}, (meta, blob)
     meta, blob = written(meta, blob, levels, shift, sheet, {s: stand_in(whole[s]) for s in skins}, besides or {})
+    if meta['clips']:  # (a person casts by the coarsest of its levels: src/render/personCast.ts)
+        meta, blob = outlined(*before, meta, blob)
     meta['sheet']['grain'] = [int(round(v * by)) for v in sheet.size]
     return meta, blob, whole
 
