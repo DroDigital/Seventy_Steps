@@ -497,7 +497,7 @@ index 5a7cc1e97..89b2b0b58 100644
    high: 1.5, // how much higher they go than in its creeping: nothing of it is to skim the floor
  } as const;
 diff --git a/src/data/motion/woundTuning.ts b/src/data/motion/woundTuning.ts
-index ecd58d897..96f947180 100644
+index ecd58d897..46248443f 100644
 --- a/src/data/motion/woundTuning.ts
 +++ b/src/data/motion/woundTuning.ts
 @@ -19,6 +19,24 @@ export const FORCE = {
@@ -544,7 +544,7 @@ index ecd58d897..96f947180 100644
    after: 0.85, // ...once the last of the blow has struck...
    reels: 0.5, // ...and in a reel, that has its own way of taking it
 +  reeling: 0.4, // (of that, how far its hands go to the place as it reels: its arms are flung out)...
-+  minds: 0.12, // ...and the seconds in which they have all of it again after that
++  minds: { leaves: 14, reels: 26, before: 5.5 }, // (how quickly a hand that lies on a wound is off it for a blow of its own, radians a second of a man's; for a reel, that throws it up; and so much quicker, of the seconds till it strikes, that it has left it by then)...
    strikes: 0.12, // and in the frames a blow of its own strikes at, of the throw as well: it lands where it was made to
    over: 0.07, // seconds it takes to go from one of these to another
    bowed: 0.6, // how much less there is of it in one bowed down, its head where it can be struck
@@ -1398,7 +1398,7 @@ index aa731e223..c44b18796 100644
    }
    const out = { under, turns, reach, middle };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 501b14c52..a653bde12 100644
+index 501b14c52..b634461c0 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -30,7 +30,7 @@ import { lateness, sampleCurve } from './curve';
@@ -1468,7 +1468,7 @@ index 501b14c52..a653bde12 100644
    let [stepsFree, standing] = [true, true]; // it is about no blow of its own; it does nothing but stand
    const quickest = walkClip ? Math.max(0.5, (model.clips.get('run') ?? walkClip).stride * 60 / (model.clips.get('run') ?? walkClip).frames) : 1;
 +  let [sought, circles] = [0, 0]; // where its quarry was round it when last drawn, off its facing, and how fast he goes round it, radians a second
-+  let minding = 1; // how much of its hands it has for a wound
++  let [minding, mindingV] = [1, 0]; // how much of its hands it has for a wound, and how fast that changes
 +  let reels = 0; // how far a blow has just put it out: it looks at nobody
    let drawnAt = -Infinity;
    let legsAre = ''; // what its legs were about when last drawn
@@ -1511,7 +1511,7 @@ index 501b14c52..a653bde12 100644
          Object.assign(heft, createHeft());
          if (dart) Object.assign(dart, createDart());
          if (passing) passing.live = false;
-@@ -459,25 +480,41 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -459,25 +480,48 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        taking.spent = cast ? now.frame > cast.to + STRIKE.after : !!blows?.length && now.frame > blows[blows.length - 1][1] + STRIKE.after * 0.5;
        taking.soon = cast ? Math.max(0, cast.from - now.frame) / 60 : soonOf(blows, now.frame);
        taking.reels = !!now.clip && !now.strikes;
@@ -1524,8 +1524,15 @@ index 501b14c52..a653bde12 100644
        const [answer, thrown] = share;
 -      const minds = now.clip ? (now.strikes ? 0 : 0.4 * answer) : answer; // how far its hands go to where it is hurt
 +      const mind = now.clip ? (now.strikes ? 0 : ANSWER.reeling) : 1;
-+      minding = fresh || taking.blow ? mind : minding + (mind - minding) * near(ANSWER.minds * root, dt); // (as it comes out of a reel its hand goes on to the place, and is not there from one picture to the next)
-+      const minds = minding * answer; // how far its hands go to where it is hurt
++      if (fresh) [minding, mindingV] = [mind, 0];
++      else { // (a blow of its own, or a reel, takes its hand off the place, and after a reel it goes there again: as an arm does that, and not from one picture to the next; and it is where the blow has it before that strikes)
++        const w = Math.max((mind < minding && !now.strikes ? ANSWER.minds.reels : ANSWER.minds.leaves) / root, now.strikes ? ANSWER.minds.before / Math.max(0.02, taking.soon) : 0);
++        const e = Math.exp(-w * dt);
++        const off = minding - mind;
++        const k = (mindingV + w * off) * dt;
++        [minding, mindingV] = [mind + (off + k) * e, (mindingV - w * k) * e];
++      }
++      const minds = Math.max(0, minding) * (1 - strike) * answer; // how far its hands go to where it is hurt
  
        // the sum of what is asked of it
        clearPosture(posture);
@@ -1558,7 +1565,7 @@ index 501b14c52..a653bde12 100644
        laySlip(posture, rig, slip, free * (manner.slips ?? 1), height, hurt.level);
        if (steps) {
          posture.hips[1] += pace.hips * living;
-@@ -512,7 +549,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -512,7 +556,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
        const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
@@ -1567,7 +1574,7 @@ index 501b14c52..a653bde12 100644
        let heave = 0;
        if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
        if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
-@@ -529,6 +566,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -529,6 +573,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        setDown?.clear(lay, posture.move, clipStand, rig);
        layThrows(hurt, manner.hurting, lay, posture.move, dt, answer, thrown, root);
        if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root, now.words && wordsOf(now.words.clip));
@@ -1575,7 +1582,7 @@ index 501b14c52..a653bde12 100644
        if (adds) {
          const { act, words } = now;
          const always = strikes ? alive * within * (1 - now.bowed) : able;
-@@ -555,7 +593,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -555,7 +600,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
          const footing: Footing = {
            loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
@@ -1584,7 +1591,7 @@ index 501b14c52..a653bde12 100644
          };
          legsAre = legsDo;
          feet.place(clipStand, footing, pace, gone, dt);
-@@ -567,17 +605,18 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -567,17 +612,18 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        // and the whole laid, from its root down
        place?.rock(lay, posture.move, clipStand);
        place?.haul(lay, now.dying, !!now.clip);
@@ -1605,7 +1612,7 @@ index 501b14c52..a653bde12 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
-@@ -585,7 +624,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -585,7 +631,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        pose.strikes = !!now.clip && now.strikes;
        if (serpent) {
@@ -1614,7 +1621,7 @@ index 501b14c52..a653bde12 100644
        }
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
-@@ -595,11 +634,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -595,11 +641,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        const room = Math.min(onLegs?.(pose, clipStand, stand, alive) ?? Infinity, belly?.room ?? Infinity);
        legs?.lay(pose, clipStand, stand, dt, living, room, hurt.live ? hurt.knees : null, thrown);
        hands?.lay(pose, stand, dt);
@@ -1628,7 +1635,7 @@ index 501b14c52..a653bde12 100644
        }
        if (strewn) {
          const goes = now.gait ? { ...now.gait, rate: pace.back ? -rate : rate } : now.turn && wheel.round ? { ...now.turn, rate: Math.sign(wheel.round) * wheel.rate } : null;
-@@ -621,6 +661,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -621,6 +668,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (now.dying || hurt.live) leant?.lay(pose, stand, now.dying);
        else leant?.forget();
        limp?.lay(pose, stand, now.clip, strike, dt, fresh);
