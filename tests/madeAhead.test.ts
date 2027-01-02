@@ -5,10 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GATE_FRAMES } from '../src/data/gateFrames';
 import { SHOT_FORMS } from '../src/data/shotForms';
-import { SKYLINES } from '../src/data/skylines';
-import { FALSE_CITY, farNumbers, farShape, keepFar } from '../src/render/farShapes';
 import { GATE_OPENING } from '../src/render/gateOpenings';
-import { lampFor } from '../src/render/horizonGlow';
 import { deal, makeAhead } from '../src/render/madeAhead';
 import type { Made, Task } from '../src/render/madeWorker';
 import { everyOpening, keepOpening, openingOf, outlineField } from '../src/render/portalOutline';
@@ -21,9 +18,9 @@ import { createTexture, keepTexture } from '../src/render/worldMaterial';
 import { WORN } from '../src/render/wornSurfaces';
 
 /** The thread itself, told `tasks` here: what it posts. */
-async function posted(tasks: readonly Task[]): Promise<Made[]> {
+async function posted(tasks: unknown): Promise<Made[]> {
   const said: Made[] = [];
-  const port = { onmessage: null as ((e: { data: readonly Task[] }) => void) | null, postMessage: (m: Made) => void said.push(m) };
+  const port = { onmessage: null as ((e: { data: unknown }) => void) | null, postMessage: (m: Made) => void said.push(m) };
   vi.stubGlobal('self', port);
   vi.resetModules();
   await import('../src/render/madeWorker');
@@ -33,6 +30,17 @@ async function posted(tasks: readonly Task[]): Promise<Made[]> {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('what the thread makes', () => {
+  it('skips unknown names and malformed tasks, then finishes the rest of the batch', async () => {
+    const invalid = ['constructor', 'toString', '__proto__', 'unknown', ['shard'], ['hewn']].flatMap((name) => [
+      { body: name }, { surface: name, seeds: [1] },
+    ]);
+    expect(await posted({ body: 'shard' })).toEqual([]);
+    const replies = await posted([
+      ...invalid, null, {}, { surface: 'hewn' }, { surface: 'hewn', seeds: [NaN] }, { body: 'shard' },
+    ]);
+    expect(replies).toEqual([expect.objectContaining({ body: 'shard' }), null]);
+  });
+
   it('is what the page would have made: a surface in every seed it is worn with, its form, a thrown thing, the waves; and it says when it is done', async () => {
     const [surface, body, waves, end, ...more] = await posted([{ surface: 'hewn', seeds: [5, 8] }, { body: SHOT_FORMS[0] }, { waves: true }]);
     if (!surface || !('surface' in surface) || !body || !('body' in body) || !waves || !('waves' in waves)) throw new Error('not in the order they were asked for');
@@ -53,10 +61,9 @@ describe('what the thread makes', () => {
     expect(waves.waves).toEqual(wavesTile());
   }, 60_000);
 
-  it('and so are the far silhouettes and the openings of the gates', async () => {
-    const [far, openings] = await posted([{ far: true }, { openings: true }]);
-    if (!far || !('far' in far) || !openings || !('openings' in openings)) throw new Error('not in the order they were asked for');
-    expect(far.far).toEqual(farNumbers());
+  it('and so are the openings of the gates', async () => {
+    const [openings] = await posted([{ openings: true }]);
+    if (!openings || !('openings' in openings)) throw new Error('not what was asked for');
     expect(openings.openings).toEqual(everyOpening());
   }, 60_000);
 });
@@ -96,21 +103,7 @@ describe('what is kept of it', () => {
     setRelief(false);
   });
 
-  it('every far silhouette of every realm, and the false city, is drawn from what came; and an opening too', () => {
-    const [first, ...rest] = Object.entries(SKYLINES).flatMap(([region, list]) => list.map((def, i) => [region, def, lampFor(region, i)] as const)).concat([[FALSE_CITY.region, FALSE_CITY.def, undefined]]);
-    const own = farShape(...first!); // (wanted before anything came)
-    const numbers = farNumbers();
-    expect(numbers).toHaveLength(rest.length + 1);
-    numbers.forEach(keepFar);
-    expect(farShape(...first!)).toBe(own);
-    for (const [region, def, lamp] of rest) {
-      const { geometry, lampAt } = farShape(region, def, lamp);
-      const came = numbers.find((n) => n.attrs[0]!.array === geometry.getAttribute('position').array)!;
-      expect(came, `${region} ${def.kind}`).toBeDefined();
-      expect(lampAt).toEqual(came.lampAt);
-      expect(geometry.index!.array).toBe(came.index);
-      expect(lamp ? lampAt : null).toEqual(lampAt); // (none has a lamp that has none to its name)
-    }
+  it('an opening is what came, unless it was wanted first', () => {
     const [mine, theirs] = [openingOf('ivory'), outlineField(GATE_OPENING.goat)];
     for (const frame of GATE_FRAMES) keepOpening(frame, theirs);
     expect(openingOf('ivory')).toBe(mine);
@@ -164,7 +157,7 @@ describe('those who wait for it', () => {
     if ('waves' in task) return { waves: wavesTile() };
     if ('surface' in task) return { surface: task.surface, painted: [] };
     if ('body' in task) return { body: task.body, index: new Uint32Array(3), attrs: [] };
-    return 'far' in task ? { far: [] } : { openings: [] };
+    return { openings: [] };
   };
   const settle = async (): Promise<void> => {
     for (let i = 0; i < 6; i++) await Promise.resolve();

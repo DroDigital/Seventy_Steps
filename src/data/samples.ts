@@ -482,7 +482,7 @@ export const STINGER_SAMPLES: Partial<Record<StingerId, readonly [SampleSetId, n
   death: ['dying', 1], // the doom chord stays
   page: ['page', 0],
   lampLit: ['match', 0.4],
-  found: ['bell', 0.5], // a sign found: the bell, the recipe's sub swell and breath beneath
+  found: ['bell', 0.5], // a sign found: the bell, the recipe's own low swell and breath beneath, and no other recording over it (the author's word, 2027-01-01)
   place: ['ghost', 0.5],
   release: ['whisper', 0.5], // a body giving up its Echoes: the dead's breath
 };
