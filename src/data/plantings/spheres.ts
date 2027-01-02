@@ -11,7 +11,7 @@ const g = (form: string, lo: number, hi: number, thin = 1) => (share: number, th
 const open = (share: number): Grown => ({ form: '', share });
 const beads = g('beads', 0.1, 0.24, 0.7);
 const pads = g('pads', 0.1, 0.22, 0.34);
-const tips = g('pins', 0.16, 0.4, 0.8);
+const tips = g('tips', 0.16, 0.4, 0.8);
 const pins = g('pins', 0.5, 1.1, 0.62);
 const sprig = g('sprig', 0.45, 1.15, 0.42);
 const heap = g('heap', 0.26, 0.7, 0.34);
@@ -63,7 +63,7 @@ const WORKS: readonly Work[] = [
 export const SPHERES: Planting = {
   region: 'spheres',
   way: 'counted',
-  bands: { floor: 25, drift: 25, rise: 0.4 },
+  bands: { floor: 19, drift: 25, rise: 0.4 },
   works: WORKS,
   places: [
     {

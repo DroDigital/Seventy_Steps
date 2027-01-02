@@ -363,24 +363,28 @@ const crest: Form = { // a wall of furrows that has wound back on itself, thick 
 };
 
 const DOME: readonly Ring[] = [[1, -0.08], [1.04, 0.2], [0.94, 0.5], [0.72, 0.78], [0.4, 0.95], [0.02, 1]];
+const MID: readonly Ring[] = [[1, -0.08], [1.02, 0.34], [0.8, 0.74], [0.4, 0.95], [0.02, 1]];
 const LOW: readonly Ring[] = [[1, -0.08], [0.98, 0.42], [0.62, 0.86], [0.02, 1]];
-const lobes: Form = { // heads of it, grown against each other
+/** Heads of it, grown against each other: `many` at the least, drawn with so many sides. */
+const heads = (least: number, sides: number, dome: readonly Ring[], variants: Form['variants']): Form => ({
   make(b, level, r, n) {
-    const many = level === 0 ? 3 + (n % 3) : level === 1 ? 2 : 1;
+    const many = level === 0 ? least + (n % 3) : level === 1 ? 2 : 1;
     const turn = r() * TURN;
     for (let k = 0; k < many; k++) {
       const a = turn + k * 2.4;
       const s = k === 0 ? 1 : between(r, 0.45, 0.72);
       const d = k === 0 ? 0 : 0.85 * (0.62 + s * 0.42);
       const own = r() * 6;
-      const rings = level === 0 ? DOME : LOW;
-      turned(b, SHEET, v(Math.sin(a) * d, 0, Math.cos(a) * d), rings.map(([o, y]) => [o * 0.82 * s, y * s * (k === 0 ? 0.98 : 0.86)] as const), level === 0 ? 11 : level === 1 ? 7 : 5, {
+      const rings = level === 0 ? dome : LOW;
+      turned(b, SHEET, v(Math.sin(a) * d, 0, Math.cos(a) * d), rings.map(([o, y]) => [o * 0.82 * s, y * s * (k === 0 ? 0.98 : 0.86)] as const), level === 0 ? sides : level === 1 ? 7 : 5, {
         cell: 'lobes', disc: 'along', light: (_, t) => 0.36 + 0.66 * t, flex: 0, up: 0.3, wave: (q) => 1 + 0.08 * Math.cos(q * TURN * 2 + own) + 0.05 * Math.cos(q * TURN * 5 - own),
       });
     }
   },
-  variants: [5, 3, 1], uneven: 0.2,
-};
+  variants, uneven: 0.2,
+});
+const mound = heads(3, 11, DOME, [5, 3, 1]);
+const lobes = heads(2, 8, MID, [6, 3, 1]); // (the same underfoot, where there are a hundred of them)
 
 const nerves: Form = { // flat on the ground, and up over what lies in its way
   make(b, level, r, n) {
@@ -443,6 +447,6 @@ export const BEYOND_FORMS: Family = {
   region: 'beyond',
   sheet: SHEET,
   paint,
-  forms: { hood, child, husk, spathe, bract, crest, lobes, nerves, scales, lap, cups },
+  forms: { hood, child, husk, spathe, bract, crest, mound, lobes, nerves, scales, lap, cups },
   tones: [[0.94, 0.98, 1.06], [1.08, 1.03, 0.94]],
 };

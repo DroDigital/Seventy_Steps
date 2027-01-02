@@ -57,7 +57,7 @@ function shape(r: number, h: number, rng: Rng, c: Rgb): THREE.BufferGeometry {
 function pedestal(p: Prop, rng: Rng, c: Rgb, seated: boolean): Piece[] {
   const [r, h] = [p.w, p.h];
   const broken = !seated && rng() < 0.36;
-  const tone = scaleRgb(mixRgb(c, PALE, 0.14), 0.94 + 0.14 * rng());
+  const tone = scaleRgb(mixRgb(c, PALE, 0.34), 1.1 + 0.14 * rng());
   const top = broken ? h * (0.5 + 0.3 * rng()) : h;
   const parts = [hexagon(r * 1.5, r * 1.44, 0, 0.3, scaleRgb(tone, 0.8)), hexagon(r * 1.24, r * 1.2, 0.3, 0.28, scaleRgb(tone, 0.9))];
   const shaft = hexagon(r * 0.98, r * 0.86, 0.58, top - 0.58 - (broken ? 0 : 0.56), tone, 4);
@@ -75,7 +75,7 @@ function pedestal(p: Prop, rng: Rng, c: Rgb, seated: boolean): Piece[] {
     parts.push(hexagon(r * 0.88, r * 1.14, top - 0.56, 0.3, scaleRgb(tone, 0.72)), hexagon(r * 1.16, r * 1.13, top - 0.26, 0.26, scaleRgb(tone, 1.3)));
     if (seated) {
       const tall = r * 2.5;
-      parts.push(shape(r * 0.86, tall, rng, scaleRgb(mixRgb(c, PALE, 0.42), 1.02)).translate(0, top, 0));
+      parts.push(shape(r * 0.86, tall, rng, scaleRgb(mixRgb(c, PALE, 0.72), 1.3)).translate(0, top, 0));
       if (rng() < 0.55) parts.push(tint(new THREE.CylinderGeometry(0.045, 0.055, tall * 1.02, 6).translate(r * 0.72, top + tall * 0.5, r * 0.74), scaleRgb(tone, 1.2)), tint(new THREE.SphereGeometry(0.17, 10, 7).translate(r * 0.72, top + tall * 1.06, r * 0.74), scaleRgb(PALE, 1)));
     }
   }
@@ -99,7 +99,7 @@ function stele(p: Prop, rng: Rng, c: Rgb): Piece[] {
     pos.setZ(i, pos.getZ(i) * (1 - 0.3 * (y / h)));
   }
   g.computeVertexNormals();
-  const tone = scaleRgb(mixRgb(c, PALE, 0.1), 0.86 + 0.16 * rng());
+  const tone = scaleRgb(mixRgb(c, PALE, 0.28), 1.02 + 0.16 * rng());
   const geo = shadeBelow(tint(tileUv(g, 1, 1), tone), 0.5);
   return [{ mat: 'stone', geo: geo.rotateZ((rng() - 0.5) * 0.11) }];
 }
@@ -121,7 +121,7 @@ function wedge(a0: number, a1: number, r0: number, r1: number, d: number, c: Rgb
 function arch(p: Prop, rng: Rng, c: Rgb): Piece[] {
   const half = ARCH_HALF * p.h;
   const springs = p.h - half - p.w;
-  const tone = scaleRgb(mixRgb(c, PALE, 0.16), 0.96);
+  const tone = scaleRgb(mixRgb(c, PALE, 0.36), 1.12);
   const parts: THREE.BufferGeometry[] = [];
   for (const x of [0, half * 2]) {
     parts.push(box(p.w * 2.7, 0.5, p.d * 2.9, x, 0.25, 0, scaleRgb(tone, 0.74)));
@@ -146,7 +146,7 @@ function arch(p: Prop, rng: Rng, c: Rgb): Piece[] {
 
 /** Wedges that have come down, one half in the ground, one on another. */
 function fallen(p: Prop, rng: Rng, c: Rgb): Piece[] {
-  const tone = scaleRgb(mixRgb(c, PALE, 0.16), 0.95);
+  const tone = scaleRgb(mixRgb(c, PALE, 0.36), 1.1);
   const parts = [0, 1, 2].map((k) => {
     const s = p.w * (k ? 0.52 + 0.2 * rng() : 0.8);
     const a = (k / 3) * Math.PI * 2 + rng();

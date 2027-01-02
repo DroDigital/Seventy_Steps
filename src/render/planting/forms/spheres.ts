@@ -191,7 +191,7 @@ interface Look {
 /** One globe in the round. */
 function globe(b: Sprout, p: V3, r: number, rng: Rng, o: Look): void {
   const turn = rng();
-  turned(b, SHEET, p, side(r, o.fine < 7 ? 3 : o.fine < 10 ? 5 : 6, o.sunk), o.fine, {
+  turned(b, SHEET, p, side(r, o.fine < 5 ? 2 : o.fine < 7 ? 3 : o.fine < 10 ? 5 : 6, o.sunk), o.fine, {
     cell: o.cell ?? 'skin', map: o.cell === 'lens' ? (u, t) => [0.5 + (Math.abs(((u * 2 + 0.5) % 2) - 1) - 0.5) * 0.98 * (1 - Math.abs(t * 2 - 1) ** 2) ** 0.5, 0.5 + (t - 0.5) * 0.98] : (u, t) => [(u + turn) % 1 || (u > 0 ? 1 : 0), t * 0.98],
     light: (_, t) => (o.light ?? 1) * (0.66 + 0.5 * t), up: 0.2, flex: o.flex ?? 1, bough: [o.bob ?? 0, o.bob ?? 0], phase: Math.min(0.996, o.at ?? 0), heart: o.heart ?? 0,
   });
@@ -238,7 +238,7 @@ const sprig: Form = { // knee high: three or four short ones from a foot
       b.strip([v(0, -0.02, 0), v(0, 1, 0)], () => 0.56, bearing(n), 'pins', { light: [0.8, 1.05], heart: [0.02, 0.05], phase: 0.5 });
       return;
     }
-    const many = 3 + (n % 3);
+    const many = 3 + (n % 2);
     const turn = r() * TURN;
     for (let q = 0; q < many; q++) {
       const yaw = turn + (q / many) * TURN + between(r, -0.3, 0.3);
@@ -246,7 +246,7 @@ const sprig: Form = { // knee high: three or four short ones from a foot
       const [c, d] = [Math.cos(yaw), Math.sin(yaw)];
       for (const e of stringOf(level === 0 ? 7 : 5, level === 0 ? 1.27 : 1.42, between(r, 1.5, 2.3), 0.1, r() * 6)) {
         const p = v((e.p.x * c + e.p.z * d) * s + d * 0.05, e.p.y * s, (e.p.z * c - e.p.x * d) * s + c * 0.05);
-        if (level === 0) globe(b, p, e.r * s, r, { fine: e.r * s > 0.06 ? 8 : 5, at: e.at, heart: LIT, bob: 0.3 * e.at, light: 0.84 + 0.2 * e.at });
+        if (level === 0) globe(b, p, e.r * s, r, { fine: e.r * s > 0.1 ? 8 : e.r * s > 0.06 ? 6 : 4, at: e.at, heart: LIT, bob: 0.3 * e.at, light: 0.84 + 0.2 * e.at });
         else shown(b, p, e.r * s, yaw + 1, { phase: Math.min(0.996, e.at), heart: [LIT, LIT] });
       }
     }
@@ -279,7 +279,7 @@ const heap: Form = { // spawn
       const a = turn + k * 2.4;
       const d = k === 0 ? 0 : between(r, 0.5, 0.64) + 0.42 * Math.sqrt(k / many);
       const on = k > 6 ? 0.34 : 0; // (some on the others' shoulders)
-      globe(b, v(Math.sin(a) * d * (on ? 0.55 : 1), s * 0.62 + on + (k === 0 ? 0.14 : 0), Math.cos(a) * d * (on ? 0.55 : 1)), s, r, { fine: level === 0 ? (s > 0.3 ? 12 : 8) : 6, at: k / many, heart: 0.16, light: 0.78 + 0.3 * (s / 0.5), sunk: 0.3, flex: 0.1 });
+      globe(b, v(Math.sin(a) * d * (on ? 0.55 : 1), s * 0.62 + on + (k === 0 ? 0.14 : 0), Math.cos(a) * d * (on ? 0.55 : 1)), s, r, { fine: level === 0 ? (s > 0.4 ? 11 : s > 0.24 ? 8 : 6) : 6, at: k / many, heart: 0.16, light: 0.78 + 0.3 * (s / 0.5), sunk: 0.3, flex: 0.1 });
     }
   },
   variants: [5, 3, 2], uneven: 0.16,
@@ -329,6 +329,26 @@ const pins: Form = { // hair, with a drop at the end of each
   variants: [6, 3, 2], uneven: 0.16,
 };
 
+const tips: Form = { // and the shortest of it, no higher than the ankle
+  make(b, level, r, n) {
+    if (level > 0) {
+      b.card(v(0, -0.03, 0), n, 1.02, 0.08, level === 1 ? 0.8 : 1, 'pins', 1, { light: [0.55, 1.1], heart: [0, 0.06], phase: 0.5 });
+      return;
+    }
+    const many = 5 + (n % 3);
+    const turn = r() * TURN;
+    for (let k = 0; k < many; k++) {
+      const a = turn + k * 2.4;
+      const [h, d] = [k === 0 ? 1 : between(r, 0.45, 0.95), 0.1 + 0.8 * Math.sqrt(k / many)];
+      const e = between(r, 0.07, 0.12);
+      const top = v(Math.sin(a) * d * 1.2, h - e, Math.cos(a) * d * 1.2);
+      b.strip([v(Math.sin(a) * d, -0.02, Math.cos(a) * d), top], () => 0.02, bearing(a + 1.2), 'stalk', { light: [0.5, 1.1], phase: h, heart: [0, 0.05] });
+      globe(b, top, e, r, { fine: 4, at: (k + 1) / (many + 1), heart: LIT, bob: 0.25 });
+    }
+  },
+  variants: [6, 2, 2], uneven: 0.18,
+};
+
 const pads: Form = { // leaves on black water, a bead on each
   make(b, level, r, n) {
     const many = level === 0 ? 3 + (n % 3) : level === 1 ? 2 : 1;
@@ -339,7 +359,7 @@ const pads: Form = { // leaves on black water, a bead on each
       const d = k === 0 ? 0 : (1.5 + s) * between(r, 0.86, 1.02);
       const at = v(Math.sin(a) * d, 0.2 + 0.2 * (k % 2), Math.cos(a) * d);
       b.face(at, v(0.06 * Math.sin(a * 3), 1, 0.06 * Math.cos(a * 3)), s * (level === 2 ? 1.5 : 1), 'pad', { normal: v(0, 1, 0), flex: 0 }, a * 2);
-      if (level === 0) globe(b, plus(at, v(0.3 * s * Math.sin(a * 5), s * 0.14, 0.3 * s * Math.cos(a * 5))), s * 0.24, r, { fine: 8, at: k / many, heart: 0.24, flex: 0 });
+      if (level === 0) globe(b, plus(at, v(0.3 * s * Math.sin(a * 5), s * 0.14, 0.3 * s * Math.cos(a * 5))), s * 0.24, r, { fine: 6, at: k / many, heart: 0.24, flex: 0 });
     }
   },
   variants: [4, 2, 1], uneven: 0.14,
@@ -350,11 +370,11 @@ const beads: Form = { // what closes the ground
     const a = r() * TURN;
     b.face(v(0, 0.16, 0), v(0.08 * Math.sin(a), 1, 0.08 * Math.cos(a)), 1.7, 'beads', { normal: v(0, 1, 0), flex: 0, light: [0.94, 1] }, a);
     if (level > 0) return;
-    const many = 5 + (n % 3);
+    const many = 4 + (n % 3);
     for (let k = 0; k < many; k++) {
       const [w, d] = [a + k * 2.4, 1.3 * Math.sqrt((k + 0.4) / many)];
       const s = between(r, 0.18, 0.44) * (k === 0 ? 1.2 : 0.7);
-      globe(b, v(Math.sin(w) * d, 0.16 + s * 0.3, Math.cos(w) * d), s, r, { fine: 7, at: k / many, heart: 0.2, sunk: 0.5, flex: 0 });
+      globe(b, v(Math.sin(w) * d, 0.16 + s * 0.3, Math.cos(w) * d), s, r, { fine: s > 0.3 ? 6 : 5, at: k / many, heart: 0.2, sunk: 0.5, flex: 0 });
     }
   },
   variants: [6, 2, 2], uneven: 0.18,
@@ -372,6 +392,6 @@ export const SPHERES_FORMS: Family = {
   region: 'spheres',
   sheet: SHEET,
   paint,
-  forms: { string, tower, sprig, whorl, heap, lens, pins, pads, beads, pool },
+  forms: { string, tower, sprig, whorl, heap, lens, pins, tips, pads, beads, pool },
   tones: [[0.94, 1, 1.02], [1.05, 1.01, 0.97]],
 };
