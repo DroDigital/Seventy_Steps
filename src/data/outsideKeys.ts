@@ -13,6 +13,12 @@ export const LOOKED_AWAY = 'claim.away';
 /** Somebody has been told the truth of that night: from then on a sign mends the mind whole again (docs/OUTSIDENESS.md 7.2, 8). Nobody else asks. */
 export const CONFIDED = 'claim.told';
 
+/** The night after that one: at the first rest since he has tried to wake, and written of it (data/claimPage.ts; docs/OUTSIDENESS.md 4.6). */
+export const CLAIM_PAGE = 'claim.page';
+/** Two lines of what is sung there were heard, and understood: the couplets by their number, 1 to 5 (data/claimSong.ts `RHYME`); and in which land, for whoever reads afterwards where that was. */
+export const sungKey = (n: number | ''): string => `sung:${n}`;
+export const sungAtKey = (n: number, realm = ''): string => `sung.at:${n}.${realm}`;
+
 /** The tall man has spoken with the investigator, once at the least (systems/tallMan.ts). */
 export const HE_SPOKE = 'he.spoke';
 /** One of the nine turnings of the silver key is known, by whose piece of it it is (data/turnings.ts; docs/OUTSIDENESS.md 9.3). */
@@ -43,6 +49,8 @@ export const deedKey = (id: string): string => `deed:${id}`;
 export const turnedKey = (id: string): string => `turned:${id}`;
 /** Somebody was stood by. */
 export const stoodKey = (who: string): string => `stood:${who}`;
+/** ...and it has been said, once, that there is a page of them (systems/stoodPage.ts). */
+export const STOOD_TOLD = 'stood.page';
 /** A step of the road that is counted in those was taken on at a rest (data/standing.ts; systems/standing.ts). */
 export const standingKey = (n: number): string => `standing:${n}`;
 /** One of the three steps is taken; or was, and was undone. */
