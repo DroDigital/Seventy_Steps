@@ -9,6 +9,7 @@ import { getRegion } from '../../../data/regions';
 import { phaseOf } from '../../../systems/clock';
 import { engagedFights } from '../../../systems/bossFight';
 import { roofedAt } from '../../../world/terrain';
+import { CLAIM_QUIET } from '../../claimQuiet';
 import type { AtmAudioContext, AtmAudioPart } from '../atmosphereAudio';
 import { PLACED, createExposure } from '../exposure';
 import { createPlaceVoices, type Scene } from '../placeVoices';

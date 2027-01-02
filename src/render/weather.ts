@@ -20,6 +20,7 @@ import type { Particles } from './particles';
 import { groundAt, type GroundKind } from '../world/groundKind';
 import { coveredAt } from '../world/openings';
 import { holdOf, puddleUnder, uprightAt } from '../world/puddles';
+import { CLAIM_QUIET } from './claimQuiet';
 import { rainState } from './rainState';
 import { wetness } from './wetness';
 import { worldUniforms } from './worldMaterial';

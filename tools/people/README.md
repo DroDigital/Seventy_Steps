@@ -71,7 +71,7 @@ was nearly. The light table shows the first six in half a minute; the last four 
    Tripo's: `PEOPLE_LIGHT` in `src/data/fxTuning.ts`, and the power in the act.
 8. **Four metres off in the rain, and eleven on a dry night.** Whoever sits, kneels or lies is in the mist to the eyes (`src/render/mistWakes.ts` thins it about them). Is there somebody? Is it this one, and no other?
 9. **In the talk, over his shoulder and from the front, a row of six.** Head, chest and hands all have a part, they get up or turn for him, and the camera of the talk shows it: a gesture below a wall or behind the investigator is none.
-10. **Beside Gilman, Morgan, Peaslee and Zadok** (`beside.py`, and in the journal, where they are pictured by the same light): one height of head, one grain of cloth, one depth of colour. Who does not belong? Then the tale's own words
+10. **Beside Gilman, Morgan, Peaslee and Zadok** (`beside.py`, and in the journal, where they are pictured by the same light): one height of head, one grain of cloth, one depth of colour. Who does not belong? (In the row: `node tools/player_shots.mjs <out> npcs --npcs iwanicki,alice,ed,gilman,peaslee,morgan,zadok`.) Then the tale's own words
     beside the picture, one by one.
 
 ## Whoever speaks

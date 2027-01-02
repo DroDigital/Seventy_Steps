@@ -23,6 +23,7 @@ export interface RealmState {
   track: RealmTrackId | null; // the realm's, or null (in the arena, at sea)
   fight: boolean; // a boss's score sounds
   hush: number; // 0..1: the ground has gone quiet before a horror
+  share?: number; // what is left of it in a silence that is whole (claimQuiet.ts): at 0 there is none
   paused: boolean;
 }
 
@@ -49,11 +50,11 @@ interface Voice {
 }
 
 /** The level the music holds, 0..1: given way under a score, and in the hush, and breathing. */
-export function realmLevel(state: Pick<RealmState, 'fight' | 'hush'>, seconds: number): number {
+export function realmLevel(state: Pick<RealmState, 'fight' | 'hush' | 'share'>, seconds: number): number {
   const { swell, hushTo } = REALM_MUSIC;
   const breath = 1 - swell.depth * (0.5 - 0.5 * Math.cos((2 * Math.PI * seconds) / swell.period));
   const quiet = 1 - (1 - hushTo) * Math.min(1, Math.max(0, state.hush));
-  return (state.fight ? 0 : 1) * quiet * breath * REALM_MUSIC.level;
+  return (state.fight ? 0 : 1) * (state.share ?? 1) * quiet * breath * REALM_MUSIC.level;
 }
 
 export function createRealmMusic(e: AudioEngine): RealmMusic {

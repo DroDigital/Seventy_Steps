@@ -27,6 +27,7 @@ import { AUDIO } from '../../data/tuning';
 import { shapeBed, spotPlace, type BedWorld } from './bedShape';
 import { effectsOf } from './effects';
 import type { AudioEngine } from './engine';
+import { CLAIM_QUIET } from '../claimQuiet';
 import { PLACED } from './exposure';
 import type { Sampler } from './sampler';
 import { playSound } from './synth';
@@ -50,6 +51,8 @@ interface Reader {
   side: number;
   base: number | undefined; // its own cutoff (BED_MANNER)
   hour: GainNode;
+  there: GainNode; // what a silence leaves of it...
+  left: number; // ...as it was last told
   soft: BiquadFilterNode | null;
   pan: StereoPannerNode;
   lean: number; // how far toward the water it was last drawn
@@ -60,6 +63,12 @@ interface Playing {
   readers: Reader[];
   stop(): void;
 }
+
+/** Which part of a night's sound a bed is, for the silence about the thing in the night sky (data/claimHush.ts): whatever is not named is far off. */
+const PART: Readonly<Record<string, 'insects' | 'wind'>> = { crickets: 'insects', frogs: 'insects', wind: 'wind', wind_cold: 'wind', wind_ghost: 'wind', leaves: 'wind' };
+const partOf = (file: string): 'insects' | 'wind' | 'far' => PART[file] ?? 'far';
+/** How quickly each is heard to follow it: the insects stop as if at a word. */
+const PART_TAU = { insects: 0.02, wind: 0.25, far: 0.25 } as const;
 
 const SHAPE_EVERY = 0.5; // seconds between the hour and the place being told to the beds...
 const SHAPE_TAU = 3; // ...which follow them over this long
@@ -105,6 +114,12 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
     const { ctx } = e;
     if (!ctx || !playing) return;
     const t = ctx.currentTime;
+    for (const r of playing.readers) {
+      const part = partOf(r.file);
+      const left = CLAIM_QUIET[part];
+      if (left === r.left) continue;
+      r.there.gain.setTargetAtTime((r.left = left), t, PART_TAU[part]);
+    }
     if (seconds - shaped >= SHAPE_EVERY || seconds < shaped) {
       shaped = seconds;
       const world = worldOf(playing.a, seconds);
@@ -168,10 +183,13 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
           soft.frequency.value = shaped.cutoff ?? manner.lowpass;
           chain = chain.connect(soft);
         }
-        chain.connect(hour).connect(pan).connect(level);
+        const there = ctx.createGain();
+        const left = CLAIM_QUIET[partOf(name)];
+        there.gain.value = left;
+        chain.connect(hour).connect(there).connect(pan).connect(level);
         src.start(now, side < 0 ? from : (from + to) / 2);
         sources.push(src);
-        readers.push({ file: name, side, base: manner.lowpass, hour, soft, pan, lean: shaped.lean });
+        readers.push({ file: name, side, base: manner.lowpass, hour, there, left, soft, pan, lean: shaped.lean });
       }
     }
     return {
@@ -259,6 +277,10 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
       shape(seconds);
       for (const s of spots) {
         if (seconds < s.next || !playing) continue;
+        if (CLAIM_QUIET.calls < 1) { // (nothing calls in that silence, nor for some while after it)
+          s.next = seconds + 6 + s.spot.every[0] * Math.random();
+          continue;
+        }
         const world = worldOf(playing.a, seconds);
         if (world.hourly && stillOf(world.phase) > 0.2) { // the world holds its breath: the spots hold with it
           s.next = seconds + stillLeft(world.phase) + 4 + s.spot.every[0] * Math.random() * 0.5; // (not all at once as it ends)

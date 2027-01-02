@@ -16,24 +16,26 @@ export interface ClaimQuiet {
 }
 
 export function createClaimQuiet(g: Game): ClaimQuiet {
-  let over = Infinity; // when it will have been over, by the world's seconds (-Infinity: it has been)
-  let was = Infinity; // the world's seconds when it was last there...
-  let at = 0; // ...and the scene's
-  let there = false;
+  const kept: Quiet = { ...CLAIM_QUIET }; // what there was of each when it was last there: it does not go again before it comes
+  let was = -Infinity; // the world's seconds then...
+  let at = QUIET_OVER; // ...and the scene's
+  const keep = (time: number, scene: number): void => {
+    [was, at] = [time, scene];
+    Object.assign(kept, CLAIM_QUIET);
+  };
   return {
     update(time) {
       const now = g.overworld?.claiming;
       if (now) {
-        there = true;
-        over = Infinity;
-        [was, at] = [time, now.stage === 'hush' ? QUIET_BREAKS : secondsOf(now.t, now.away)];
-        quietAt(now.stage, now.stage === 'hush' ? now.t : at, CLAIM_QUIET);
-        return;
+        const scene = secondsOf(now.t, now.away);
+        quietAt(now.stage, now.stage === 'hush' ? now.t : scene, CLAIM_QUIET);
+        return keep(time, now.stage === 'hush' ? QUIET_BREAKS : scene);
       }
-      if (!there) return;
-      if (over === Infinity) over = was + QUIET_OVER - at;
-      there = time < over && time >= was; // (another game has been loaded: as on every other night)
-      quietAt('scene', there ? at + time - was : QUIET_OVER, CLAIM_QUIET);
+      if (at >= QUIET_OVER) return;
+      const scene = time >= was ? at + time - was : QUIET_OVER; // (another game has been loaded: as on every other night)
+      quietAt('scene', scene, CLAIM_QUIET);
+      if (scene >= QUIET_OVER) return keep(time, scene);
+      for (const k of Object.keys(kept) as (keyof Quiet)[]) CLAIM_QUIET[k] = Math.max(CLAIM_QUIET[k], kept[k]);
     },
   };
 }

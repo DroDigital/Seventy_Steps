@@ -51,6 +51,7 @@ import type { Drones } from './drones';
 import { effectsOf } from './effects';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
+import { createClaimVoice, type ClaimVoice } from './claimVoice';
 import { createGrowthFoley } from './growthFoley';
 import { createLimbAudio } from './limbAudio';
 import { createHeldAudio } from './heldAudio';
@@ -82,6 +83,7 @@ import { createSampler, setFiles } from './sampler';
 import { loudCurve, voicedCurve } from '../../core/pace';
 import { createSpeech } from './speech';
 import { HEART } from '../feel';
+import { CLAIM_QUIET } from '../claimQuiet';
 import { DREAD_AIR } from '../shock';
 import { playSound } from './synth';
 import { createAtmosphereAudio, type RecordedOptions } from './atmosphereAudio';
@@ -117,6 +119,8 @@ export interface GameAudio {
   holdVoice(on: boolean): void;
   /** What a journey sounds of: the veil tells it (2026-12-30: ui/veil.ts `hears`). */
   readonly journey: JourneyEar;
+  /** What is sung in the night sky (2027-01-02: claimScene.ts tells it its seconds, and claimSongs.ts sings the rest). */
+  readonly claim: ClaimVoice;
 }
 
 const HURT: ReadonlySet<string> = new Set(['hit', 'stagger', 'guardBreak', 'riposte', 'interrupted']);
@@ -180,6 +184,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
   const atmosphere = createAtmosphereAudio({ e, g, sampler, recipe, recorded, listener, right, yieldBeds: ambience.yield, leap: () => leaps(journey) }); // round 80: the places heard, the night's voices, the ground underfoot
   const throats = createCreatureVoices({ e, g, sampler, place, recorded, recipe, busy }); // 2026-12-25: the creatures' calls, cries and bodies
   const journey = createJourneyAudio(e, sampler, g); // 2026-12-30: the way between two places
+  const claim = createClaimVoice(e, sampler); // 2027-01-02: what is sung in the night sky
   let lastSeconds: number | null = null;
   const play = (cue: Cue): void => {
     const { gain, pan, lowpass, occ } = place(cue.at, AUDIO.eventRange);
@@ -311,6 +316,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
   }
   return {
     journey,
+    claim,
     warm() {
       realm.warm(trackHere(g.ecs.c.transform.get(g.player.id)?.pos));
     },
@@ -355,12 +361,12 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
       const roofed = (g.overworld && at && inside(at)) || null;
       ambience.set(roofed || (AMBIENCE[soundscapeAt(region, at) ?? ''] ?? null), leap);
       weatherBed.set(bedKind(g.overworld?.region, g.overworld?.weather.kind ?? 'clear'), g.overworld?.weather.amount ?? 0, !!roofed); // round 26 (round 80: on snow and sand a storm is the wind alone, not the wash of rain)
-      if (at) leafBed.set(at.x, at.z, worldUniforms.uTime.value, worldUniforms.uWind.value, rainOf(g.overworld?.weather), !!roofed || !g.overworld);
+      if (at) leafBed.set(at.x, at.z, worldUniforms.uTime.value, worldUniforms.uWind.value, rainOf(g.overworld?.weather), !!roofed || !g.overworld, CLAIM_QUIET.wind);
       ambience.update(seconds);
       music.update({ ...scene, scene: cinematic });
-      realm.update(seconds, { track: trackHere(at), fight: scene.fights.length > 0, hush: Math.max(e.hushed, musicUnder(journey)), paused });
+      realm.update(seconds, { track: trackHere(at), fight: scene.fights.length > 0, hush: Math.max(e.hushed, musicUnder(journey)), share: Math.min(CLAIM_QUIET.score, 1 - claim.under), paused });
       dread.update(seconds, paused);
-      drones.update(fx, seconds);
+      drones.update(fx, seconds, CLAIM_QUIET.score);
       atmosphere.update(fx, seconds, camera, paused);
       if (paused) {
         ship?.pause();

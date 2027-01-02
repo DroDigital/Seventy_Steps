@@ -17,12 +17,14 @@ export interface Drones {
   /** Holds `bed` (a region id, 'arena', 'title', or null for silence), with a boss fight's bed beneath it or not. `leap` (2026-12-30): what changes does so out of hearing, under a journey, in so many seconds. */
   set(bed: string | null, boss: boolean, leap?: number): void;
   /** Follows the sanity FX (none on the title screen). */
-  update(fx: FxParams | null, seconds: number): void;
+  update(fx: FxParams | null, seconds: number, share?: number): void;
 }
 
 interface Bed {
   level: GainNode; // fades in and out
   held: Held;
+  /** So much of it is left (a silence: claimQuiet.ts). */
+  leaves(share: number): void;
   /** It goes, in `seconds` (else as it came). */
   stop(seconds?: number): void;
 }
@@ -45,6 +47,10 @@ function startBed(e: AudioEngine, ctx: AudioContext, out: AudioNode, id: DroneId
   return {
     level,
     held,
+    leaves(share) {
+      swell.gain.setTargetAtTime(share, ctx.currentTime, 0.35);
+      depth.gain.setTargetAtTime(AUDIO.swell * share, ctx.currentTime, 0.35);
+    },
     stop(seconds = fade) {
       const t = ctx.currentTime;
       level.gain.cancelScheduledValues(t);
@@ -64,6 +70,7 @@ export function createDrones(e: AudioEngine): Drones {
   let bed: Bed | null = null;
   let boss: Bed | null = null;
   let swells = 0;
+  let left = 1; // what there is of them in a silence
   const nextSwell = (): number => AUDIO.swellHz * (1 + 0.37 * (swells++ % 3));
 
   function reconcile(ctx: AudioContext, out: AudioNode): void {
@@ -85,10 +92,13 @@ export function createDrones(e: AudioEngine): Drones {
       wantBoss = b;
       leaps = leap;
     },
-    update(fx, seconds) {
+    update(fx, seconds, share = 1) {
       const { ctx, bed: out } = e;
       if (!ctx || !out) return;
+      const had = [bed, boss];
       reconcile(ctx, out);
+      for (const b of [bed, boss]) if (b && (share !== left || (share < 1 && !had.includes(b)))) b.leaves(share);
+      left = share;
       const detune = fx?.detune ?? 0;
       const wobble = fx?.wobble ?? 0;
       let i = 0;

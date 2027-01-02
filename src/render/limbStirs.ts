@@ -128,11 +128,11 @@ function closeWay(x: Stir, m: Mark): Place[] {
   ];
 }
 
-/** Both their ends behind his left side, clear of the lantern, where whoever walks behind him sees it, round each other; the one stops, and is nudged. */
+/** Both their ends beside his shoulder, over the lantern and against the sky, where whoever walks behind him sees it, round each other; the one stops, and is nudged. */
 function fidgetWay(x: Stir, k: number): Place[] {
   const long = STIR_DEFS.fidget.frames;
-  const [left, far, high] = [150, 0.62, 1.0];
-  const way: Place[] = k ? [[0, 140, 0.5, 1.3, 0], [STILL, 140, 0.5, 1.3, 0]] : begins(104, 0.7);
+  const [left, far, high] = [116, 0.72, 1.56];
+  const way: Place[] = k ? [[0, 120, 0.5, 1.3, 0], [STILL, 120, 0.5, 1.3, 0]] : begins(104, 0.8);
   let turn = k ? Math.PI : 0;
   for (let t = 24; t < long - 36; t += 11) {
     const stops = hash2(x.seed, Math.floor(t / 33), 41) < 0.33;
@@ -140,7 +140,7 @@ function fidgetWay(x: Stir, k: number): Place[] {
     const r = stops && k ? 0.08 : 0.15;
     way.push([t, left + (r / far) * 57 * Math.cos(turn), far + 0.05 * Math.sin(turn * 0.6), high + r * Math.sin(turn), 1]);
   }
-  return [...way, [long - 14, k ? 142 : 104, 0.6, k ? 1.15 : 0.75, 0.4], k ? [long, 140, 0.5, 1.3, 0] : [long, ...HANG, 0]];
+  return [...way, [long - 14, k ? 118 : 104, 0.6, k ? 1.25 : 0.95, 0.4], k ? [long, 120, 0.5, 1.3, 0] : [long, ...HANG, 0]];
 }
 
 /** Where a way is at the frame `at`: [left, out, high, hold], past each place at speed. */
