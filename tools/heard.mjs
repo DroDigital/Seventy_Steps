@@ -27,11 +27,19 @@ export function listen() {
   async function write(ctx) {
     heard.ctx = ctx;
     const code = `registerProcessor('heard', class extends AudioWorkletProcessor {
-      constructor() { super(); this.block = new Float32Array(8192); this.at = 0; }
+      constructor() { super(); this.block = new Int16Array(8192); this.at = 0; }
+      put(v) { this.block[this.at++] = Math.max(-1, Math.min(1, v)) * 32767; }
       process([from]) {
         if (this.at === 0) this.began = currentFrame;
-        for (let i = 0; i < 128; i++) { this.block[this.at++] = from[0]?.[i] ?? 0; this.block[this.at++] = (from[1] ?? from[0])?.[i] ?? 0; }
-        if (this.at === this.block.length) { this.port.postMessage({ began: this.began, block: this.block }, [this.block.buffer]); this.block = new Float32Array(8192); this.at = 0; }
+        for (let i = 0; i < 128; i++) {
+          this.put(from[0]?.[i] ?? 0);
+          this.put((from[1] ?? from[0])?.[i] ?? 0);
+        }
+        if (this.at === this.block.length) {
+          this.port.postMessage({ began: this.began, block: this.block }, [this.block.buffer]);
+          this.block = new Int16Array(8192);
+          this.at = 0;
+        }
         return true;
       }
     })`;
@@ -72,13 +80,13 @@ export function listen() {
     for (const { began, block } of heard.blocks) {
       for (let i = 0; i < block.length; i++) {
         const k = (began - a) * 2 + i;
-        if (k >= 0 && k < pcm.length) pcm[k] = Math.max(-1, Math.min(1, block[i])) * 32767;
+        if (k >= 0 && k < pcm.length) pcm[k] = block[i];
       }
     }
     const bytes = new Uint8Array(pcm.buffer);
     let text = '';
     for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
-    return { rate, pcm: btoa(text) };
+    return btoa(text);
   };
   heard.forget = () => {
     heard.blocks.length = 0;
@@ -117,14 +125,18 @@ export function listen() {
 }
 
 const decibels = (v) => 20 * Math.log10(Math.max(v, 1e-5));
+const CUT = 10; // seconds handed over at a time (a recording of two minutes in one piece was more than the page had room for: it died with all of it, 2027-01-02)
+
 /** What was heard from `before` the first mark to `after` the last, as `<name>.wav` and `<name>.png` in `out`, and what was played in it and how loud it was, told line by line. */
 export async function keep(page, name, { out, before, after, say = console.log }) {
-  const { marks, frames, played, places, rate, pcm, from } = await page.evaluate(([b, a]) => {
+  const { marks, frames, played, places, rate, from, to } = await page.evaluate(([b, a]) => {
     const marks = window.heard.marks.map((m) => ({ ...m }));
     const from = Math.max(0, marks[0].at - b);
-    return { marks, from, played: [...window.heard.played], places: [...window.heard.places], frames: [...window.heard.frames].sort((p, q) => p - q), ...window.heard.cut(from, marks.at(-1).at + a) };
+    return { marks, from, to: marks.at(-1).at + a, rate: window.heard.ctx.sampleRate, played: [...window.heard.played], places: [...window.heard.places], frames: [...window.heard.frames].sort((p, q) => p - q) };
   }, [before, after]);
-  const bytes = Buffer.from(pcm, 'base64');
+  const cuts = [];
+  for (let at = from; at < to; at += CUT) cuts.push(Buffer.from(await page.evaluate(([a, b]) => window.heard.cut(a, b), [at, Math.min(to, at + CUT)]), 'base64'));
+  const bytes = Buffer.concat(cuts);
   const head = Buffer.alloc(44);
   head.write('RIFF', 0);
   head.writeUInt32LE(36 + bytes.length, 4);
