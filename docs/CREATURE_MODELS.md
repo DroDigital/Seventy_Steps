@@ -357,7 +357,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   are with the author. All eleven still use their existing sprites and moves.
 - **Phase 14b is built, and Phase 14 (Pnakotus adversaries) with it** (2026-12-17; `yithian_archivist` held for allies last per §15):
   - `flying_polyp` (`2.520 m` / `2.44 m` built, `5,000 / 2,498 / 1,150` tris, `73` bones, `256 px` body + `256 px` subdued `formveil` page, `17`
-    clips, eyeless/wingless half-polypous core + 5 circular basal suction pads + 8 `SCALES`-extruded tendrils + `unseen` shimmer, `MODEL_EYES = null`,
+    clips, eyeless/wingless half-polypous core + 5 circular basal suction pads + 8 `SCALES`-extruded tendrils + `unseen` shimmer, `EYE_LIGHTS = null`,
     `footless`, §10 moveset of 6 attacks at `3.70` physical power in `src/data/foeMovesGreater.ts`, leaves `SHARED_STILL`, hurt shape `39` solid
     capsules with `0` veil capsules, `idleMaxXZ = 0.711 m`, `check.py` = `clean`) and **`flying_polyp_boss`** via §13 `bossVariant.model.asset`
     (`5.840 m` / `5.66 m` built `<= 5.84 m` vault ceiling, `14,000 / 6,800 / 3,000` tris, `101` bones, `1024 px` body at `70` px/m + `256 px`
@@ -367,7 +367,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   - `colossus_pyramids` (`14.000 m` / `13.68 m` built, `14,600 / 7,200 / 3,400` tris, `65` bones, `1024 px` page `33` px/m, `22` clips incl.
     `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows; archaic crouching sandstone/haired Sphinx torso/head with smooth sunken eye/mouth
     shading + twin custom graduated 5-headed hippo-sized forepaws (`0.62 / 0.84 / 1.04 / 1.04 / 0.74` digit ratio, 60 ivory fangs, 20 twin
-    parallel `SCALES` tentacles omitted from hurt capsules) grounded inward at `X = ±2.28 m, Z = +3.30 m`, `MODEL_EYES = null`,
+    parallel `SCALES` tentacles omitted from hurt capsules) grounded inward at `X = ±2.28 m, Z = +3.30 m`, `EYE_LIGHTS = null`,
     `MODEL_TONE_SHARE = 0.25`, `LEG = /^(shin|foot|paw)/` in `src/systems/stance.ts`, §9 `tight: true` reshapes + `colossus_dunes` `ring: [0, 9]`
     in `src/data/bossMovesDream.ts`, `RECALIBRATED`, `40` hurt capsules with `footL`/`footR` last, `check.py` = `clean` / `0.0 cm` self-hit,
     `colossusStance.test.ts` `27/27`, `bossBot` + `balance` `82.26 s` / `0.634` lives; sheet `docs/creature_models/colossus_pyramids.md`).
@@ -376,18 +376,18 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   `flying_polyp_boss`, `colossus_pyramids` built in Phase 14b above, `yithian_archivist` held for allies last per §15):
   - `nameless_city_reptile` (0.990 m height / 0.540 m radius, `43` bones, `CADENCE = 2.8`, towering horned brow + hinged alligator jaw,
     delicate 5-fingered forehands with `SCALES` sandstone `shard` prop in `handR`, surface-contoured cream/plum royal strips under `CLOTH`
-    draping flush + gold/lapis medallions, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.26`, §10 moveset of 8 attacks at 5.35 power in
+    draping flush + gold/lapis medallions, `EYE_LIGHTS = null`, `MODEL_TONE_SHARE = 0.26`, §10 moveset of 8 attacks at 5.35 power in
     `src/data/foeMovesLesser.ts` with new `'sandstone'` shot form, leaves `SHARED_STILL`, sheet
     `docs/creature_models/nameless_city_reptile.md`).
   - `hybrid_mummy` (1.980 m, `39` bones, broadened wrapped human brute trunk + pitch-stitched crocodile skull & hinged jaw, `SCALES` clay
-    canopic `urn` prop in `handR`, 4 gravity-hung vertical linen strips under `CLOTH`, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.25`,
+    canopic `urn` prop in `handR`, 4 gravity-hung vertical linen strips under `CLOTH`, `EYE_LIGHTS = null`, `MODEL_TONE_SHARE = 0.25`,
     `C('dust')` chip dismemberment enabled via `GORE_FX.chipDrop` in `src/render/models/modelPieces.ts`, §10 moveset of 7 attacks at 4.10 power
     in `src/data/foeMovesLesser.ts` with new `'canopic'` shot form, leaves `SHARED_STILL`, sheet `docs/creature_models/hybrid_mummy.md`).
   - `yithian` (3.230 m, `57` bones, `soft` with `FEET.cone = null` and 5 elastic morphs incl. quadrature `ripple`/`ripple2` & slumped `deflate`,
     broad `1.72 m` ringed cone enriched from Tripo HD donor + flared wet grey base + strictly all 4 canonical apex members [2 foot-thick
     S-curved claw stalks with heavy crab pincers, 4 recessed manifold dull-crimson trumpets, irregular 3-eyed parchment-ochre cranium with 4
     fluted blossom cups & 8 heavier sea-green tendrils] + enlarged brass/iron camera weapon in `clawR`, `CLOSED = ()` preserving all 9 parts
-    across LOD 0/1/2, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.24`, §10 moveset of 7 attacks at 4.10 power in
+    across LOD 0/1/2, `EYE_LIGHTS = null`, `MODEL_TONE_SHARE = 0.24`, §10 moveset of 7 attacks at 4.10 power in
     `src/data/foeMovesGreater.ts` keeping `'helix'`, leaves `SHARED_STILL`, sheet `docs/creature_models/yithian.md`).
 - **Phase 14 is decided** (2026-12-17): Pnakotus reviewed (`docs/CREATURE_REVIEWS.md`, "Phase 14 on paper: Pnakotus", §§34–38 and "Decided
   (2026-12-17, Phase 14)") with `"go as recommended"` adopting all 10 proposals (`14a` standard trio first, then `14b` horrors & colossus;
@@ -406,11 +406,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 13a is built** (2026-12-16): Mountains of Madness, part 1 — the Albino Penguin, the Gnoph-keh, and the Elder Thing (all three
   standard-enemy 5,000 / 2,500 / 1,150 triangles, 256 px page, unrigged Tripo HD + skeletons of our own; Phase 13b `shoggoth` /
   `shoggoth_boss` not yet started):
-  - `albino_penguin` (1.805 m, 24 bones, `attacks: []` kept, atrophied pale eye-slits with `MODEL_EYES.albino_penguin = null`,
+  - `albino_penguin` (1.805 m, 24 bones, `attacks: []` kept, atrophied pale eye-slits with `EYE_LIGHTS.albino_penguin = null`,
     `MODEL_TONE_SHARE = 0.22`, `OWN_STEP` webbed footfalls in `src/data/creatureSteps.ts`, sheet `docs/creature_models/albino_penguin.md`).
   - `gnoph_keh` (1.955 m, `over: 0.15`, 44 bones, six-limbed with code-grafted single curved snout horn and muscular shaggy middle
     rib-limbs, shifting 4/6/2-limb gaits across `walk`/`run`/`gnoph_rush`/`gnoph_sweep`/`gnoph_howl`, weathered hoar-grey fur with
-    `MODEL_EYES.gnoph_keh = null` and `MODEL_TONE_SHARE = 0.24`, §10 moveset of 8 attacks at 5.35 power in `src/data/foeMovesLesser.ts`
+    `EYE_LIGHTS.gnoph_keh = null` and `MODEL_TONE_SHARE = 0.24`, §10 moveset of 8 attacks at 5.35 power in `src/data/foeMovesLesser.ts`
     with new `'ice'` shard shot form, leaves `SHARED_STILL`, sheet `docs/creature_models/gnoph_keh.md`).
   - `elder_thing` (2.38 m, `over: 0.25`, 78 bones, strict 72° 5-fold symmetry over Tripo HD organic leather texture donor, five folding
     serrated wings of 5 bones each = 25 wing bones, five branching crinoid arms, horizontal ochre starfish crown with desaturated prismatic
@@ -961,8 +961,12 @@ How each plan uses it:
   stoop a clip; its shadow is drawn from its lightest level of detail.
 - **Bodiless** (the wraith, the Colour, the Haunter): `form`. Made in Phase 3 with the moon-bog wraith (2026-12-03): its
   ribbons are skinned as a mesh is, by the same row of bones, through `CREATURE_FORM` in the model's shader
-  (`render/shaders/formRibbon.ts`), drawn double-sided and dithered by their veil; `render/models/formViews.ts` keeps its
-  light, its mist and its parted veils. Nothing through itself is `formhit.py`'s (every pair of ribbon triangles on every
+  (`render/shaders/formRibbon.ts`), drawn double-sided; `render/models/formViews.ts` keeps its
+  light, its mist and its parted veils. Until 2027-01-02 its veil was sieved by the 4 x 4 dither, and the Colour was a net of bright dots. Now each ribbon is made
+  soft (`render/softVeils.ts`: cut finer, bent about the body, thinned toward its sides; a gown, wisps of gas and a cloud each in their own way) and laid
+  over what is behind it by as much as it is there (`render/blend.ts` `VEILED`). Once the world is drawn it tells the mist how far off it stands
+  (`render/veilDepth.ts`): a depth between its own and that of what is behind it. Without that the mist hid it before the open sky and cut it in two at
+  the horizon. What is wholly there (the slabs of a tomb) lays its own depth first, as a body does. A page's portrait keeps the dither, drawn many times finer. Nothing through itself is `formhit.py`'s (every pair of ribbon triangles on every
   frame, its chains swung as the game swings them), as `selfhit.py` is a mesh's.
 
 Drawing, for all of them: every creature of a model is one instance of one batch (an instanced mesh for each level of
@@ -1074,7 +1078,7 @@ a phase's number says when it is due, because nothing made yet needs it.
 | the realm's matter on what faces up (snow, sand, soot) | **Carried** (the world's coat on a character). |
 | the eldritch variant | **Carried**: a skin of the same mesh and clips; a cold rim at its edges by the way they turn from the eye (none on a body whose own colour it would falsify: `MODEL_RIM`, `data/creatureFx.ts`; 2026-12-22, the High Priest's greyish-white hide); the tier's wrongness through the world's own `writhe`. |
 | the hallucination's glitch (a phantom, a decoy) | **Carried**: bands of the body slip aside and snap back, at the picture's cadence, in the vertex stage. A failing mind's small slips of a real creature (`uMind`): **carried (Phase 3)**, by the picture's own numbers (`MIND_SLIP` in data/creatureFx.ts): eight bands of its height, each now and then slid a texel or two of its drawn art (3.4 cm for the ghoul) across the lens, in the vertex stage (`creature_models/p3_treat_mind.png`: two beats, and what slipped). |
-| the hidden layer's fade, the stalker's shimmer | **Carried** as an ordered dither of the whole body. The dissolve between a sprite's views is **retired**: a body turns. On a `form` the fade thins the same dither its veils are drawn by, and the phantom's slips move its ribbons as they move a mesh. |
+| the hidden layer's fade, the stalker's shimmer | **Carried** as an ordered dither of the whole body. Since 2027-01-02 a body that stays half seen (`HALF_SEEN`, data/creatureFx.ts: the polyps, the Unnamable, what swims about us From Beyond), and the after-images of one that is whole (Yog-Sothoth's), is laid softly over the land instead (`render/halfSeen.ts`): at the game's resolution the dither was a screen of dots. One that only comes or goes keeps it, for the moment it lasts. The dissolve between a sprite's views is **retired**: a body turns. On a `form`, and on the veils any body wears, the fade thins how much of them is laid, with no dither either, and the phantom's slips move its ribbons as they move a mesh. |
 | a boss's arrival | **Carried (Phase 4)**: its coming into view is the same dither, and its scene may bid its body act (`does`, told by `BodyAct`: the Hound throws its head back for its howl; render/cinema.ts). Rising out of the ground is for the great bodies (a lathe, a mound), none of them a model yet: **Phase 8**. |
 | death: its texels go in the style of its matter | **Carried**: it falls (its clip), then goes texel by texel in its page's own space, a rim of light about what is going; its shadow loses the same texels. The sprite's sinking is **retired**. Each horror's own death: **carried (Phase 4)**: its order, motion, tint and rim, read from the picture's own tables by where a texel lies in the rest pose, its motion moving the vertices and the whole body drifting as the picture did (shaders/deathModel.ts); its shadow loses the same texels. The picture's squash (`sx`, `sy`) is not carried: a body has its own fall. |
 | a blow's flash | **Carried**. |
@@ -1090,7 +1094,7 @@ a phase's number says when it is due, because nothing made yet needs it.
 > **Amended 2026-12-04 (nothing invented, §3).** Where the painted frames and the tale part, the tale wins: the ghoul is "roughly
 > bipedal, ... a forward slumping": it walks and runs on its half-hooved feet, slumped, its long arms hanging with the claws just off
 > the ground (a fall and a pounce still put its hands down); its eyes are the tale's "glaring red eyes", painted red, and their glint in
-> the dark is red (data/creatureFx.ts `MODEL_EYES`), with no light of their own. The rags (no tale gives it cloth), the bitten and
+> the dark is red (data/creatureFx.ts `EYE_LIGHTS`), with no light of their own. The rags (no tale gives it cloth), the bitten and
 > notched ear and the growth on the hump (the build's) are gone. What follows is the sheet and the passes as they were; where they
 > name those, this note stands over them.
 

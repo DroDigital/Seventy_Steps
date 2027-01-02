@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type * as THREE from 'three';
 import { GROUND_CONTACT } from '../src/data/fxTuning';
+import { getRegion } from '../src/data/regions';
+import { STAND_IDS, standDef } from '../src/data/stands';
 import { baseCoverJob } from '../src/render/baseCover';
 import type { PropMat } from '../src/render/propShapes';
 import { chunkContent } from '../src/world/chunks';
 import { contactsOf, edgeDistance } from '../src/world/groundContact';
+import { propAt, type Prop } from '../src/world/props';
+import { inDungeon, lieAt } from '../src/world/terrain';
+import { regionRect } from '../src/world/worldMap';
 
 type Cover = Partial<Record<PropMat, THREE.BufferGeometry>>;
 const build = (cx: number, cz: number): Cover => {
@@ -50,6 +55,28 @@ describe('the plants and roots where things meet the ground (round 54)', () => {
       if (d > GROUND_CONTACT.reachMax + 1.6) far++; // (a tall stem leans out a little; a prop of another chunk may be the one it stands by)
     }
     expect(far / (pos.count / 3)).toBeLessThan(0.1);
+  });
+
+  it('leaves a sculpted thing without a tree\'s roots, whatever the land\'s plan takes it for', () => { // (2027-01-02: bark grew from petrified trunks, a sheaf of flutes and a drum)
+    const made = STAND_IDS.filter((id) => ['tree', 'pine', 'stump'].includes(standDef(id).solid?.kind ?? ''));
+    expect(made.length).toBeGreaterThan(4);
+    for (const id of made) {
+      const { solid, high, realm } = standDef(id);
+      const r = getRegion(realm)!;
+      const rect = regionRect(r);
+      const dry = Array.from({ length: 400 }, (_, k) => [rect.x0 + 60 + (k % 20) * 20, rect.z0 + 60 + Math.floor(k / 20) * 20] as const).filter(([x, z]) => !inDungeon(x, z) && (lieAt(x, z)?.strand ?? 1) === 0).slice(0, 12);
+      const tall = high * 1.6;
+      const stood = dry.map(([x, z]): Prop => propAt(solid!.kind, x, lieAt(x, z)!.y, z, () => 0.37, 0, [solid!.w * tall, solid!.w * tall, solid!.h * tall]));
+      const coverOf = (props: readonly Prop[]): Cover => {
+        let out: Cover = {};
+        const job = baseCoverJob(props, r, [], (v) => (out = v));
+        while (!job.next().done);
+        return out;
+      };
+      const [grew, cut] = [coverOf(stood), coverOf(stood.map((p) => ({ ...p, form: id })))];
+      expect(grew.bark, `${id}: one that grew has them`).toBeDefined();
+      expect(cut.bark, id).toBeUndefined();
+    }
   });
 
   it('is the same each time it is made', () => {

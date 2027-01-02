@@ -20,6 +20,7 @@ export interface AirLayer {
   /** Specks born a second at their fullest, before the hour, the mist, the wind and the rain have their say. */
   rate: number;
   size?: number; // metres across: the kind's own where left out
+  clear?: number; // metres about the lens within which none of it is born, where that is more than its size asks for
   pale?: number; // 0..1: how far the tone is turned toward white (keeps a green mist from reading as the Void's green)
   /** What the rate follows: `wood` (the leaves fall where trees stand), `mist` (the thickness of the realm's mist, and the Fog setting), `gust` (the wind's rolling gusts), `dark` (the deeper the night, the more). */
   by?: 'wood' | 'mist' | 'gust' | 'dark';
@@ -111,8 +112,8 @@ export const AIR_FIELDS: Readonly<Record<string, readonly AirLayer[]>> = {
   ],
   // The Outer Dark: each dimension its own matter
   cloud_summit: [
-    { kind: 'drift', tone: 'accent0', rate: 0.2, pale: 0.35, by: 'mist' },
-    { kind: 'mote', tone: 'accent0', rate: 2, glow: true, pale: 0.2 },
+    { kind: 'drift', tone: 'mist', rate: 0.2, by: 'mist' }, // (2027-01-02: of its mist's own colour; in the accent they stood as pale balls before the dark of what grows there now)
+    { kind: 'flake', tone: [0.85, 0.83, 0.77], rate: 4, size: 0.02, clear: 4.5 }, // ice dust: as fine as a point, and no light of its own (2027-01-02: glowing motes of gold stood before the lens as orange balls)
   ],
   black_wood: [
     { kind: 'ash', tone: 'accent0', rate: 3, pale: 0.1 },
