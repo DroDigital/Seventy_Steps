@@ -8,6 +8,7 @@
  *     --frames 0,8,30,60,100    frames since he was caught
  *     --after 4,16,40           frames since it let him go: at the hold's own end, or where he tore free (`--torn 70`: he wrenches at it from there on)
  *     --wrench                  he fights it all the while (the grip does not break)
+ *     --revealed                the Dunwich Horror as the powder shows it
  *     --gaps                    prints beside each moment how far each of its hands, as drawn, is from the place on him where it is to lie (metres)
  *     --weapon axe   --bright 0.16   --zoom 1.2   --far 1   --tag name   --url http://127.0.0.1:5173
  */
@@ -23,7 +24,7 @@ const views = flag('--views', 'left,right').split(',');
 const numbers = (name, fallback) => flag(name, fallback).split(',').filter(Boolean).map(Number);
 const shots = { frames: numbers('--frames', '0,8,30,60,100'), after: numbers('--after', '4,16,40'), torn: Number(flag('--torn', '-1')), wrench: args.includes('--wrench') };
 const gaps = args.includes('--gaps');
-const look = { bright: Number(flag('--bright', '0.16')), zoom: Number(flag('--zoom', '1.2')), far: Number(flag('--far', '1')), weapon: flag('--weapon', 'cane') };
+const look = { bright: Number(flag('--bright', '0.16')), zoom: Number(flag('--zoom', '1.2')), far: Number(flag('--far', '1')), revealed: args.includes('--revealed'), weapon: flag('--weapon', 'cane') };
 const base = flag('--url', 'http://127.0.0.1:5173');
 mkdirSync(out, { recursive: true });
 
@@ -97,6 +98,7 @@ const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
     };
   }
   window.__bright = look.bright;
+  if (look.revealed && c.unseen?.has(id)) c.unseen.set(id, { revealed: 1e6 });
   /** `n` frames on, stepped two at a time with a drawing between, so that what goes by the clock of the picture goes too. */
   window.__on = async (n, each = () => {}) => {
     for (let left = n; left > 0; left -= 2) {

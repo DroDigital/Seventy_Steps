@@ -40,20 +40,39 @@ describe('the camera while he is held', () => {
     }
   });
 
-  it('is the hand\'s to turn within that, and stays as it was for one of a man\'s height', () => {
+  it('is the hand\'s to turn within that', () => {
     const big = caught('cthulhu_seize');
     setCameraMode(big.g.camera, 'shoulder');
     big.g.camera.yaw = big.g.camera.prevYaw = toward(big);
     stepGame(big.g, { ...emptyInput(), lookX: -0.5 });
     expect(wrapAngle(big.g.camera.yaw - toward(big))).toBeCloseTo(0.5, 1);
+  });
 
-    const s = caught('deep_drag');
+  it('steps to the side of the two of them, locked on or not, where one of his own height has him: its hands are seen on him, and not his back', () => {
+    for (const grab of ['deep_drag', 'blackman_choke', 'corpse_seize']) for (const locked of [true, false]) {
+      const s = caught(grab);
+      const rig = s.g.camera;
+      setCameraMode(rig, 'shoulder');
+      rig.yaw = rig.prevYaw = toward(s);
+      s.g.lock.target = locked ? s.by : null;
+      for (let i = 0; i < 45; i++) stepGame(s.g, emptyInput());
+      expect(s.g.player.held).toBeTruthy();
+      expect(wrapAngle(rig.yaw - toward(s)), `${grab} ${locked}`).toBeGreaterThan(HOLD.view.beside[0] - 0.1);
+      expect(wrapAngle(rig.yaw - toward(s)), `${grab} ${locked}`).toBeLessThan(HOLD.view.beside[0] + 0.25);
+      expect(rig.dist, grab).toBeLessThan(BASE + 0.05);
+      if (!locked) continue;
+      through(s);
+      for (let i = 0; i < 45; i++) stepGame(s.g, emptyInput());
+      expect(Math.abs(wrapAngle(rig.yaw - toward(s))), `${grab}: and back onto it`).toBeLessThan(0.15);
+    }
+    const s = caught('deep_drag'); // from behind what has him, where its back or its wings hide him, it comes round as well; and between the two it is left alone
     setCameraMode(s.g.camera, 'shoulder');
-    const yaw = (s.g.camera.yaw = s.g.camera.prevYaw = wrapAngle(toward(s) + 2.9));
-    for (let i = 0; i < 40; i++) stepGame(s.g, emptyInput());
-    expect(s.g.player.held).toBeTruthy();
-    expect(s.g.camera.yaw).toBeCloseTo(yaw, 5);
-    expect(s.g.camera.dist).toBeLessThan(BASE + 0.05);
+    s.g.camera.yaw = s.g.camera.prevYaw = wrapAngle(toward(s) + 2.9);
+    for (let i = 0; i < 45; i++) stepGame(s.g, emptyInput());
+    expect(Math.abs(wrapAngle(s.g.camera.yaw - toward(s)))).toBeLessThan(HOLD.view.beside[1] + 0.1);
+    const yaw = (s.g.camera.yaw = s.g.camera.prevYaw = wrapAngle(toward(s) + 1.5));
+    for (let i = 0; i < 20; i++) stepGame(s.g, emptyInput());
+    expect(wrapAngle(s.g.camera.yaw - yaw)).toBeCloseTo(0, 1);
   });
 
   it('keeps the lens out of a flood it would look up through', () => {
