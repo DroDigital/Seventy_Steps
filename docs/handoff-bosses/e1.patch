@@ -3247,7 +3247,7 @@ index 000000000..66280754b
 +  });
 +});
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
-index 3439f0097..3735d818c 100644
+index 3439f0097..429a282fd 100644
 --- a/tests/bossSolid.test.ts
 +++ b/tests/bossSolid.test.ts
 @@ -29,7 +29,7 @@ const me = (g: Game) => g.ecs.c.transform.get(g.player.id)!;
@@ -3292,7 +3292,20 @@ index 3439f0097..3735d818c 100644
      stand(g, boss);
      for (let f = 0; f < 31; f++) {
        hush(g, boss);
-@@ -397,6 +402,7 @@ describe('and his fight stays fair', () => {
+@@ -247,9 +252,10 @@ describe('and his fight stays fair', () => {
+     for (const key of ['yig', 'shub_niggurath', 'rhan_tegoth']) {
+       const crosses = (roll: boolean): { past: number; deep: number } => {
+         const { g, boss } = at(key);
+-        for (let f = 0; f < 31; f++) {
++        for (let [f, free] = [0, false]; f < 240 && !free; f++) { // (till one of its limbs lies so that he can come at it: it stirs as it stands)
+           hush(g, boss);
+-          if (f === 30) freeze(g, boss);
++          free = f >= 30 && !!limbOf(g, boss);
++          if (free) freeze(g, boss);
+           stepGame(g, emptyInput());
+         }
+         const limb = limbOf(g, boss)!;
+@@ -397,6 +403,7 @@ describe('and his fight stays fair', () => {
      for (const key of ['azathoth', 'cthulhu', 'shub_niggurath', 'ghatanothoa', 'tsathoggua', 'father_dagon']) {
        const { g, boss } = at(key);
        g.ecs.c.brain.delete(boss);
@@ -3302,10 +3315,10 @@ index 3439f0097..3735d818c 100644
        stepGame(g, emptyInput());
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 new file mode 100644
-index 000000000..95089963d
+index 000000000..e7be64b54
 --- /dev/null
 +++ b/tests/bossSolidFair.test.ts
-@@ -0,0 +1,321 @@
+@@ -0,0 +1,309 @@
 +/**
 + * What is solid in a horror holds the investigator off; it does not hold him fast, drive him about or carry him away, and it does not keep the horror from whom it is after
 + * (docs/BOSS_SOLID.md, "nobody is trapped or shoved unfairly"; 2027-01-02, after two who set out to break it). Every one of these failed on the day it was written.
@@ -3566,24 +3579,12 @@ index 000000000..95089963d
 +  });
 +
 +  it('what goes out from it over the ground does not set out beyond one who stands in a hollow within its rim', () => {
-+    // a hollow in which nothing moves him, wherever his parts leave one: fitted to his skin they leave two of some nine hundred places looked at
-+    const stays = (k: number, back: number): ReturnType<typeof at> | undefined => {
-+      const now = at('azathoth');
-+      const { g, boss } = now;
-+      put(g, boss, (k / 48) * Math.PI * 2, g.ecs.c.body.get(boss)!.radius - back);
-+      const was = { ...me(g).pos };
-+      for (let f = 0; f < 20; f++) {
-+        hush(g, boss);
-+        stepGame(g, emptyInput());
-+      }
-+      return gone(me(g).pos, was) < 0.1 ? now : undefined;
-+    };
-+    const hollows = [2, 2.5, 3, 3.5].flatMap((back) => Array.from({ length: 48 }, (_, k) => [k, back] as const)).filter(([k, back]) => stays(k, back));
-+    expect(hollows.length).toBeGreaterThan(0);
-+    for (const act of ['dirge', 'drumbeat']) for (const [k, back] of hollows) {
-+      const { g, boss } = stays(k, back)!;
++    for (const act of ['dirge', 'drumbeat']) {
++      const { g, boss } = at('azathoth');
 +      const rim = g.ecs.c.body.get(boss)!.radius;
 +      const far = (to: { x: number; z: number }): number => gone(to, g.ecs.c.transform.get(boss)!.pos);
++      const hollow = fence(g, boss, rim - 5, 2.5, 0, Math.PI * 2 * (11 / 12), 12); // (made, and not looked for: fitted to his skin his own parts leave few, and close them as he strikes)
++      Object.assign(me(g), { pos: { ...hollow, y: 0 }, prev: { ...hollow, y: 0 } });
 +      let [hit, nearest] = [false, Infinity];
 +      g.events.on('Hit', (e) => void (e.attacker === boss && e.target === g.player.id && (hit = true)));
 +      startMove(g.ecs.c.actor.get(boss)!, act);
