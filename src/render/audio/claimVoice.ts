@@ -6,9 +6,8 @@
  * its name (`sing`).
  */
 
-import { CLAIM_GOES, CLAIM_JOINS, CLAIM_PARTS, CLAIM_PIECES, LAST_STAR, partAt, underAt, type ClaimPart, type ClaimPiece } from '../../data/claimSound';
 import { STOPS } from '../../data/claimSong';
-import { AUDIO } from '../../data/tuning';
+import { CLAIM_GOES, CLAIM_JOINS, CLAIM_PARTS, CLAIM_PIECES, LAST_STAR, partAt, underAt, type ClaimPart, type ClaimPiece } from '../../data/claimSound';
 import type { AudioEngine } from './engine';
 import type { Sampler } from './sampler';
 
@@ -44,8 +43,6 @@ interface Sounding {
 }
 
 const NOTHING = (): void => undefined;
-/** Where a flute begins in its round: not always with its first note. */
-const LATE = 0.03; // seconds from now a part is set to begin, so that its first samples are not missed
 const BEFORE = 0.3; // seconds before they stop from which the cut is laid, anew with every frame
 
 export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
@@ -74,7 +71,7 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
     const last = now;
     const at = ctx.currentTime;
     const into = Math.max(0, seconds - part.from);
-    const rises = last ? (last.part === part ? CLAIM_JOINS.mends : CLAIM_JOINS.over) : into > 0.1 ? CLAIM_JOINS.mends : 0;
+    const rises = last ? (last.part === part ? CLAIM_JOINS.mends : CLAIM_JOINS.over) : into > 0.1 ? CLAIM_JOINS.mends : into > 0.004 ? CLAIM_JOINS.starts : 0;
     const src = ctx.createBufferSource();
     const level = ctx.createGain();
     src.buffer = buffer;
@@ -112,7 +109,7 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
       const part = partAt(seconds);
       if (!part) return quiet(seconds >= LAST_STAR ? CLAIM_GOES.away : CLAIM_GOES.stops);
       const off = now?.part === part ? seconds - (now.scene + t - now.began) : 0;
-      if (now?.part !== part || Math.abs(off) > CLAIM_JOINS.adrift) begin(ctx, deep.node, part, seconds);
+      if (now?.part !== part || Math.abs(off) > (part.to === STOPS ? CLAIM_JOINS.close : CLAIM_JOINS.adrift)) begin(ctx, deep.node, part, seconds);
       if (now && part.to === STOPS && STOPS - seconds < BEFORE) {
         const stops = t + STOPS - seconds;
         end(now, CLAIM_GOES.stops, Math.max(t, stops - CLAIM_GOES.stops));
@@ -125,7 +122,7 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
     },
     sing(name, heard = {}) {
       const { file, gain, loops, lasts } = CLAIM_PIECES[name];
-      let let_go: (seconds: number) => void = NOTHING;
+      let letGo: (seconds: number) => void = NOTHING;
       let wanted = true;
       const play = (): void => {
         const { ctx, deep } = e;
@@ -152,7 +149,7 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
           if (!loops) sampler.forget([file]);
         };
         src.start(ctx.currentTime);
-        let_go = (seconds) => {
+        letGo = (seconds) => {
           const t = ctx.currentTime;
           level.gain.setValueAtTime(level.gain.value, t);
           level.gain.linearRampToValueAtTime(0, t + seconds);
@@ -163,8 +160,8 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
       else void sampler.load([file]).then(play);
       return (seconds = 0.4) => {
         wanted = false;
-        let_go(seconds);
-        let_go = NOTHING;
+        letGo(seconds);
+        letGo = NOTHING;
       };
     },
   };

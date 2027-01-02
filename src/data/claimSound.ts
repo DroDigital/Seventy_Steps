@@ -37,8 +37,8 @@ export const CLAIM_PARTS: readonly ClaimPart[] = [
   part('hush', BREATH, LAST_STAR),
 ];
 
-/** How long one part takes to rise over the one before it; how far (seconds) a part may be out of step before it is set right within itself, and how quickly that is done. */
-export const CLAIM_JOINS = { over: 0.25, adrift: 0.4, mends: 0.06 } as const;
+/** How long one part takes to rise over the one before it, and one that begins a frame late; how far (seconds) a part may be out of step before it is set right within itself (less in the last before the silence, for the cut is seen), and how quickly that is done. */
+export const CLAIM_JOINS = { over: 0.25, starts: 0.012, adrift: 0.4, close: 0.12, mends: 0.06 } as const;
 /** How quickly all of it goes when he looks away; when they stop; and when the clock itself stands (the game is paused). */
 export const CLAIM_GOES = { away: 0.35, stops: 0.008, stands: 0.12 } as const;
 

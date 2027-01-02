@@ -1361,3 +1361,31 @@ Computed by a tool of this repository from nothing but numbers: no recording is 
 
 | File | Made with | What it is | Date |
 | --- | --- | --- | --- |
+
+## The voice in the night sky (2027-01-02)
+
+Made of the voices of the people of this game (docs/SOUND.md, "The voice in the night sky"): of speech by Eleven v4 in eight of its voices, of three songs by one voice alone by Eleven Music
+v2.5, of the five cards of the opening (`public/voice`), of the game's own heartbeat (`made/him`) and of four held notes of a flute by Eleven text to sound v3; taken apart, laid on the tune
+(`src/data/claimSong.ts`) and put together again by a program. The words are H. P. Lovecraft's (*Polaris*, 1920), in the public domain, but for the page's, which are the game's. 44.1 kHz, 128 to
+192 kbps; in stereo where there are many.
+
+| File | Made with | What it is | Date |
+| --- | --- | --- | --- |
+| `claim/stars.mp3` | ElevenLabs on the author's own account, put together by a program | The scene in the night sky, seconds 6.5 to 19.5: the stars, seventy single voices, and the first note | 2027-01-02 |
+| `claim/far.mp3` | ElevenLabs on the author's own account, put together by a program | The scene, 18 to 35.5: the first two lines of the rhyme from *Polaris*, far off | 2027-01-02 |
+| `claim/nearer.mp3` | ElevenLabs on the author's own account, put together by a program | The scene, 34 to 43.5: the third line, and the fourth begins | 2027-01-02 |
+| `claim/stirs.mp3` | ElevenLabs on the author's own account, put together by a program | The scene, 42 to 50.35: it turns over, and mutters: the five cards of the opening, four times slower | 2027-01-02 |
+| `claim/hurried.mp3` | ElevenLabs on the author's own account, put together by a program | The scene, 48.85 to 54: the fifth line, cut off | 2027-01-02 |
+| `claim/hush.mp3` | ElevenLabs on the author's own account, put together by a program | The scene, 59 to 72.2: one breath, the hush, and the last star | 2027-01-02 |
+| `claim/couplet1.mp3` | ElevenLabs on the author's own account, put together by a program | The first couplet of the rhyme, for a seal: five clear voices before the many | 2027-01-02 |
+| `claim/couplet2.mp3` | ElevenLabs on the author's own account, put together by a program | The second couplet of the rhyme, for a seal: five clear voices before the many | 2027-01-02 |
+| `claim/couplet3.mp3` | ElevenLabs on the author's own account, put together by a program | The third couplet of the rhyme, for a seal: five clear voices before the many | 2027-01-02 |
+| `claim/couplet4.mp3` | ElevenLabs on the author's own account, put together by a program | The fourth couplet of the rhyme, for a seal: five clear voices before the many | 2027-01-02 |
+| `claim/step1.mp3` | ElevenLabs on the author's own account, put together by a program | The first line by a hundred voices, for the first of the tall man's steps | 2027-01-02 |
+| `claim/step2.mp3` | ElevenLabs on the author's own account, put together by a program | The first line by twelve voices, for the second | 2027-01-02 |
+| `claim/step3.mp3` | ElevenLabs on the author's own account, put together by a program | The first line by three voices, for the third | 2027-01-02 |
+| `claim/step4.mp3` | ElevenLabs on the author's own account, put together by a program | The first line by one voice, the narrator's, for the fourth | 2027-01-02 |
+| `claim/flute1.mp3` | ElevenLabs on the author's own account, put together by a program | A cracked flute of bone at the Court, one: a loop of the tune's first couplet | 2027-01-02 |
+| `claim/flute3.mp3` | ElevenLabs on the author's own account, put together by a program | The same by three that do not agree: a loop | 2027-01-02 |
+| `claim/flute_last.mp3` | ElevenLabs on the author's own account, put together by a program | The same flute's last couplet, that comes home | 2027-01-02 |
+| `claim/page.mp3` | ElevenLabs on the author's own account, put together by a program | The notebook's page, in the narrator's voice (Eleven v4) | 2027-01-02 |
