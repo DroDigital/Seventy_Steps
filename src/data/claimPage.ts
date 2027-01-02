@@ -1,7 +1,7 @@
 /**
  * What stays of the thing in the night sky in the investigator's own notebook (2027-01-02; docs/OUTSIDENESS.md 4.6): the entry he makes at the first
- * rest after it, when he has tried to wake, which the narrator reads aloud as he read the five of the opening (data/intro.ts; its recording is the piece
- * `page` of data/claimSound.ts); and what he goes about with from then on until the Court. He has lost count of the days by then, and his heading says so.
+ * rest after it, when he has tried to wake, which the narrator reads aloud as he read the five of the opening (data/intro.ts, ui/intro.ts); and what
+ * he goes about with from then on until the Court. He has lost count of the days by then, and his heading says so.
  * The words of what is sung are data/claimSong.ts's. Data only.
  */
 

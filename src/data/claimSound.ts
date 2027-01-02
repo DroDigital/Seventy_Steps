@@ -70,7 +70,7 @@ export function swellAt(of: ClaimSwell, seconds: number): number {
 }
 
 /** What is sung outside the scene, and what is piped: each a recording of its own. */
-export type ClaimPiece = 'couplet1' | 'couplet2' | 'couplet3' | 'couplet4' | 'step1' | 'step2' | 'step3' | 'step4' | 'fluteOne' | 'fluteThree' | 'fluteLast' | 'page';
+export type ClaimPiece = 'couplet1' | 'couplet2' | 'couplet3' | 'couplet4' | 'step1' | 'step2' | 'step3' | 'step4' | 'answer' | 'fluteOne' | 'fluteThree' | 'fluteLast';
 export interface ClaimRecording {
   readonly file: string;
   readonly lasts: number; // seconds; of a loop, its length
@@ -87,8 +87,8 @@ export const CLAIM_PIECES: Readonly<Record<ClaimPiece, ClaimRecording>> = {
   step2: piece('step2'),
   step3: piece('step3'),
   step4: piece('step4'),
+  answer: piece('answer'), // the first note of its scene again, once: to whoever looks up at it
   fluteOne: piece('flute1', true), // at the Court: the first couplet without end...
   fluteThree: piece('flute3', true), // ...by three that do not agree...
   fluteLast: piece('flute_last'), // ...and once, the last couplet, that comes home
-  page: piece('page'), // the notebook's page, as the narrator says it: a voice's, and so heard at the speech setting
 };

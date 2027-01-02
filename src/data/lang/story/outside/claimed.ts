@@ -16,6 +16,10 @@ export const CLAIMED_LINES: ThreeTongues = {
     "The crickets.": "Die Grillen.",
     "The crickets have stopped.": "Die Grillen sind verstummt.",
     "I looked away. It went on without me, and I can hear how.": "Ich habe weggesehen. Es ging ohne mich weiter, und ich höre, wie.",
+    "They are singing. It is the same as that night.": "Sie singen. Es ist dasselbe wie in jener Nacht.",
+    "There are fewer of them, and they are nearer.": "Es sind weniger geworden, und sie sind näher.",
+    "Three of them. I could say where each one is standing.": "Drei sind es noch. Ich könnte sagen, wo jeder von ihnen steht.",
+    "One. It is close by me, and it has my voice.": "Einer. Er ist dicht bei mir, und er hat meine Stimme.",
   },
   fr: {
     "There is somebody singing. It is a long way off.": "Quelqu’un chante. C’est très loin.",
@@ -28,6 +32,10 @@ export const CLAIMED_LINES: ThreeTongues = {
     "The crickets.": "Les grillons.",
     "The crickets have stopped.": "Les grillons se sont tus.",
     "I looked away. It went on without me, and I can hear how.": "J’ai détourné les yeux. Cela a continué sans moi, et j’entends comment.",
+    "They are singing. It is the same as that night.": "Elles chantent. C’est comme cette nuit-là.",
+    "There are fewer of them, and they are nearer.": "Elles sont moins nombreuses, et plus proches.",
+    "Three of them. I could say where each one is standing.": "Elles ne sont plus que trois. Je pourrais dire où se tient chacune.",
+    "One. It is close by me, and it has my voice.": "Une seule. Elle est tout près de moi, et elle a ma voix.",
   },
   es: {
     "There is somebody singing. It is a long way off.": "Alguien canta. Está muy lejos.",
@@ -40,5 +48,9 @@ export const CLAIMED_LINES: ThreeTongues = {
     "The crickets.": "Los grillos.",
     "The crickets have stopped.": "Los grillos han callado.",
     "I looked away. It went on without me, and I can hear how.": "Aparté la vista. Siguió sin mí, y oigo cómo.",
+    "They are singing. It is the same as that night.": "Cantan. Es lo mismo que aquella noche.",
+    "There are fewer of them, and they are nearer.": "Son menos, y están más cerca.",
+    "Three of them. I could say where each one is standing.": "Quedan tres. Podría decir dónde está cada una.",
+    "One. It is close by me, and it has my voice.": "Una sola. Está muy cerca de mí, y tiene mi voz.",
   },
 };

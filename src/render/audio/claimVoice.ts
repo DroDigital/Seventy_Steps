@@ -3,20 +3,28 @@
  * due is heard: each part once, and from its midst if the clock has leapt into it, was held up, or the recording came late. At the moment they stop it is cut off by the scene's
  * clock to the thousandth, not by the frame. Whoever looks away (`away`) hears it go within a third of a second, and no more of it until the scene begins again. The world's own sound goes
  * under for it the way it does for a journey, and what is heard here joins past that, at the effects' level (deepBus.ts). Outside the scene it sings a couplet, a step's line or a flute's tune by
- * its name (`sing`).
+ * its name (`sing`): who has it sung, and from where it is heard in the later nights, is render/claimSongs.ts.
  */
 
 import { STOPS } from '../../data/claimSong';
 import { CLAIM_GOES, CLAIM_JOINS, CLAIM_PARTS, CLAIM_PIECES, LAST_STAR, partAt, underAt, type ClaimPart, type ClaimPiece } from '../../data/claimSound';
 import type { AudioEngine } from './engine';
 import type { Sampler } from './sampler';
-import { CHAMBER, roomBetween } from './voiceRoom';
 
 /** Where and how loud a piece is heard: its level, its side (-1..1), and its top (Hz) if the air between has taken some of it. */
 export interface ClaimHeard {
   readonly gain?: number;
   readonly pan?: number;
   readonly lowpass?: number;
+  /** How many seconds of it are over already, asked as it begins: a recording that comes late is heard from where the song is by then. */
+  readonly since?: () => number;
+}
+
+/** What is being sung. Called, it lets it go, within so many seconds. */
+export interface ClaimSinging {
+  (seconds?: number): void;
+  /** It is heard from there now: its side, and its top, where it was given one. */
+  from(pan: number, lowpass?: number): void;
 }
 
 export interface ClaimVoice {
@@ -28,8 +36,10 @@ export interface ClaimVoice {
   away(): void;
   /** Lets the scene's recordings go: it comes once in a journey. */
   forget(): void;
-  /** Sings (or pipes) one of the others; a flute's tune goes round until it is let go. Gives back what lets it go, within so many seconds. */
-  sing(piece: ClaimPiece, heard?: ClaimHeard): (seconds?: number) => void;
+  /** Fetches one of the others, so that it is there when it is its turn. */
+  ready(piece: ClaimPiece): void;
+  /** Sings (or pipes) it; a flute's tune goes round until it is let go. */
+  sing(piece: ClaimPiece, heard?: ClaimHeard): ClaimSinging;
   /** How far the world is under for it, 0..1: whatever does not run through the world's bus (the realm's music) is to give way by the same. */
   readonly under: number;
 }
@@ -45,6 +55,7 @@ interface Sounding {
 
 const NOTHING = (): void => undefined;
 const BEFORE = 0.3; // seconds before they stop from which the cut is laid, anew with every frame
+const TURNS = 0.06; // seconds in which what is sung is heard from another side, when he turns his head
 
 export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
   const files = CLAIM_PARTS.map((p) => p.file);
@@ -123,40 +134,49 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
       quiet(CLAIM_GOES.away);
       sink(0);
     },
+    ready: (name) => void sampler.load([CLAIM_PIECES[name].file]),
     sing(name, heard = {}) {
       const { file, gain, loops, lasts } = CLAIM_PIECES[name];
       let letGo: (seconds: number) => void = NOTHING;
+      let moved: () => void = NOTHING;
       let wanted = true;
+      let [pan, top] = [heard.pan ?? 0, heard.lowpass];
       const play = (): void => {
         const { ctx, deep } = e;
         const buffer = sampler.buffer(file);
-        const out = name === 'page' ? e.speech : deep?.node;
-        if (!wanted || !ctx || !out || !buffer) return;
+        const into = Math.max(0, heard.since?.() ?? 0);
+        if (!wanted || !ctx || !deep || !buffer || into >= buffer.duration) return;
         const src = ctx.createBufferSource();
         const level = ctx.createGain();
         const side = ctx.createStereoPanner();
+        const dull = top === undefined ? null : ctx.createBiquadFilter();
+        const full = gain * (heard.gain ?? 1);
         src.buffer = buffer;
         if (loops) Object.assign(src, { loop: true, loopStart: 0, loopEnd: Math.min(lasts, buffer.duration) });
-        side.pan.value = Math.max(-1, Math.min(1, heard.pan ?? 0));
-        level.gain.value = gain * (heard.gain ?? 1);
-        let from: AudioNode = src;
-        if (heard.lowpass && heard.lowpass < 18000) {
-          const dull = ctx.createBiquadFilter();
-          dull.type = 'lowpass';
-          dull.frequency.value = heard.lowpass;
-          from = src.connect(dull);
+        side.pan.value = Math.max(-1, Math.min(1, pan));
+        level.gain.value = full;
+        if (into > CLAIM_JOINS.mends) { // (in its midst: not with a click)
+          level.gain.setValueAtTime(0, ctx.currentTime);
+          level.gain.linearRampToValueAtTime(full, ctx.currentTime + CLAIM_JOINS.mends);
         }
-        from.connect(level).connect(side);
-        const room = name === 'page' ? roomBetween(ctx, side, out) : []; // (the narrator is heard in the chamber of the opening)
-        if (!room.length) side.connect(out);
+        if (dull) {
+          dull.type = 'lowpass';
+          dull.frequency.value = top!;
+          src.connect(dull).connect(level);
+        } else src.connect(level);
+        level.connect(side).connect(deep.node);
         src.onended = () => {
           side.disconnect();
-          setTimeout(() => room.forEach((n) => n.disconnect()), (CHAMBER.decay + CHAMBER.predelay) * 1000);
           if (!loops) sampler.forget([file]);
         };
-        src.start(ctx.currentTime);
+        src.start(ctx.currentTime, into);
+        moved = () => {
+          side.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), ctx.currentTime, TURNS);
+          if (top !== undefined) dull?.frequency.setTargetAtTime(top, ctx.currentTime, TURNS);
+        };
         letGo = (seconds) => {
           const t = ctx.currentTime;
+          level.gain.cancelScheduledValues(t);
           level.gain.setValueAtTime(level.gain.value, t);
           level.gain.linearRampToValueAtTime(0, t + seconds);
           src.stop(t + seconds + 0.01);
@@ -164,11 +184,18 @@ export function createClaimVoice(e: AudioEngine, sampler: Sampler): ClaimVoice {
       };
       if (sampler.buffer(file)) play();
       else void sampler.load([file]).then(play);
-      return (seconds = 0.4) => {
+      const go = (seconds = 0.4): void => {
         wanted = false;
         letGo(seconds);
         letGo = NOTHING;
       };
+      return Object.assign(go, {
+        from(side: number, lowpass?: number): void {
+          if (Math.abs(side - pan) < 0.004 && (lowpass ?? top) === top) return;
+          [pan, top] = [side, lowpass ?? top];
+          moved();
+        },
+      });
     },
   };
 }

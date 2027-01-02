@@ -15,6 +15,7 @@ import { ID as GUIDE, TO_THE_TURNINGS } from './asks/umr_at_tawil';
 import type { Asks } from './asks/types';
 import { CARES } from './careFolk';
 import { endingLines } from './endingNarration';
+import { CLAIM_ENTRY } from './claimPage';
 import { INTRO, introText, NARRATOR } from './intro';
 import { linesOf } from './npcs';
 import { SHUT_IN_SAID } from './shutIns';
@@ -91,8 +92,8 @@ export function bossLine(id: string, moment: Moment): Line | undefined {
 /** Every line the horrors say. */
 export const bossLines = (): Line[] => Object.keys(BOSS_SAY).flatMap((id) => (['arrive', 'fall'] as const).map((m) => bossLine(id, m)).filter((l): l is Line => !!l));
 
-/** What the narrator reads at a new game's opening. */
-export const introLines = (): Line[] => INTRO.map((c): Line => ({ speaker: NARRATOR, text: introText(c), say: c.say }));
+/** What the narrator reads out of the notebook: at a new game's opening, and once more after the night of the thing in the sky. */
+export const introLines = (): Line[] => [...INTRO, CLAIM_ENTRY].map((c): Line => ({ speaker: NARRATOR, text: introText(c), say: c.say }));
 
 /** All of them. */
 export const speechLines = (): Line[] => [...npcLines(), ...askLines(), ...bossLines(), ...introLines(), ...endingLines()];

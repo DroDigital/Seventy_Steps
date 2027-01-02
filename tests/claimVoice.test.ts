@@ -26,6 +26,9 @@ class Param {
   linearRampToValueAtTime(v: number, at: number): void {
     Object.assign(this, { to: v, by: at });
   }
+  setTargetAtTime(v: number): void {
+    this.value = v;
+  }
 }
 class Node {
   gain = new Param();
@@ -66,8 +69,7 @@ function sky(o: { loaded?: () => boolean } = {}) {
   const ctx = { currentTime: 100, createGain: node, createBiquadFilter: node, createBufferSource: node, createStereoPanner: node, createDynamicsCompressor: node, createDelay: node, createConvolver: node, sampleRate: 200, createBuffer: (_sides: number, length: number) => ({ getChannelData: () => new Float32Array(length) }) };
   const sunk: number[] = [];
   const deep = { node: new Node(), sink: (k: number) => void sunk.push(k) };
-  const speech = new Node();
-  const e = { ctx, deep, speech } as unknown as AudioEngine;
+  const e = { ctx, deep } as unknown as AudioEngine;
   const sampler = { load: vi.fn(async () => undefined), forget: vi.fn(), buffer: (file: string) => (o.loaded?.() ?? true ? { file, duration: 60 } : null) };
   const voice = createClaimVoice(e, sampler as unknown as Sampler);
   const played = (): Node[] => made.filter((n) => n.began !== null);
@@ -80,7 +82,7 @@ function sky(o: { loaded?: () => boolean } = {}) {
   };
   /** What still sounds after so many seconds. */
   const sounding = (after = 0): Node[] => played().filter((n) => n.ends > ctx.currentTime + after);
-  return { ctx, made, deep, speech, sunk, voice, sampler, played, run, sounding };
+  return { ctx, made, deep, sunk, voice, sampler, played, run, sounding };
 }
 
 describe('the recordings', () => {
@@ -216,21 +218,41 @@ describe('the scene is heard by its own clock', () => {
 });
 
 describe('what is sung outside the scene', () => {
-  it('is heard once by its name, past the world that is under; the page as a voice is; a flute goes round until it is let go', () => {
-    const { ctx, deep, speech, voice, played, made } = sky();
+  it('is heard once by its name, past the world that is under; a flute goes round until it is let go', () => {
+    const { ctx, deep, voice, played } = sky();
     voice.sing('couplet3', { gain: 0.5, pan: -2 });
-    voice.sing('page');
     const still = voice.sing('fluteOne', { lowpass: 2000 });
-    const [couplet, page, flute] = played();
+    const [couplet, flute] = played();
     expect([couplet!.buffer!.file, couplet!.loop]).toEqual(['claim/couplet3', false]);
     expect(couplet!.out!.gain.value).toBeCloseTo(CLAIM_PIECES.couplet3.gain / 2);
     expect(couplet!.out!.out!.pan.value).toBe(-1);
     expect(couplet!.out!.out!.out).toBe(deep.node);
-    expect(page!.out!.out!.out).not.toBe(deep.node);
-    expect(made.some((n) => n.out === speech)).toBe(true); // through the chamber, and on to where the voices are heard
     expect([flute!.loop, flute!.ends]).toEqual([true, Infinity]);
     still(1);
     expect(flute!.ends).toBeCloseTo(ctx.currentTime + 1, 1);
+  });
+
+  it('is heard from where it stands now, and duller from behind him', () => {
+    const { voice, played } = sky();
+    const song = voice.sing('couplet1', { pan: 0.5, lowpass: 18000 });
+    const dull = played()[0]!.out!;
+    const side = dull.out!.out!;
+    expect([side.pan.value, dull.frequency.value]).toEqual([0.5, 18000]);
+    song.from(-0.25, 5000);
+    expect([side.pan.value, dull.frequency.value]).toEqual([-0.25, 5000]);
+  });
+
+  it('goes on from where the song is by then, if its recording comes late; and is not heard at all once that is over', async () => {
+    let there = false;
+    let since = 0;
+    const { voice, played } = sky({ loaded: () => there });
+    voice.sing('couplet2', { since: () => since });
+    [there, since] = [true, 1.5];
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(played().map((n) => n.from)).toEqual([1.5]);
+    voice.sing('couplet2', { since: () => 61 });
+    expect(played()).toHaveLength(1);
   });
 
   it('is fetched first if it is not there yet, and not heard at all if it was let go meanwhile', async () => {

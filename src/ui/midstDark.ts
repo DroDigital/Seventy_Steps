@@ -49,7 +49,9 @@ export function createMidstDark(): MidstDark {
           }
           x.fillStyle = `rgba(206,250,132,${bright.toFixed(3)})`;
           x.fillRect(px, py, r, r);
-          if (r > 2) x.clearRect(px + Math.floor(r / 2), py, 1, r); // (near, there is a slit in it)
+          if (r < 3) continue;
+          x.fillStyle = `rgba(8,20,6,${bright.toFixed(3)})`; // (near, there is a slit in it)
+          x.fillRect(px + Math.floor(r / 2), py, 1, r);
         }
       }
     },

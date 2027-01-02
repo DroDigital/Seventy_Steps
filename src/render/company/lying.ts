@@ -18,7 +18,7 @@ type Stand = Readonly<Record<Joint, Turn>>;
 
 const LOW = 0.17; // metres his hips are off the ground, lying and sitting
 const FLAT: Stand = {
-  body: [-1.5, 0, 0.05], torso: [0.03, 0.05, 0], head: [0.12, 0.34, 0], armR: [0.12, 0, -0.62], armL: [-0.25, 0, 0.42], elbowR: [-0.35, 0, 0], elbowL: [-1.25, 0, 0], handR: [-0.1, 0, 0], handL: [0.15, 0, 0],
+  body: [-1.5, 0, 0.05], torso: [0.03, 0.05, 0], head: [0.12, 0.34, 0], armR: [0.12, 0, -0.62], armL: [0.08, 0, 0.46], elbowR: [-0.3, 0, 0], elbowL: [-0.2, 0, 0], handR: [-0.1, 0, 0], handL: [0.15, 0, 0],
   legR: [-0.62, 0, -0.06], legL: [-0.05, 0, 0.12], kneeR: [1.12, 0, 0], kneeL: [0.12, 0, 0], footR: [-0.35, 0, 0], footL: [0.35, 0, 0],
 };
 /** On an elbow, on the way. */

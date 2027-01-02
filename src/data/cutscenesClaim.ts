@@ -34,3 +34,11 @@ export const CLAIM_SCENE: Scene = {
 /** What is read at the foot of the screen before it, as they stop; and after it, by whoever looked away. */
 export const CRICKETS_STOP = 'The crickets have stopped.';
 export const WENT_ON = 'I looked away. It went on without me, and I can hear how.';
+
+/** What he hears in a later night at each of the first four steps of the Tall Man's path: the same line, by fewer of them every time, and from nearer by (docs/OUTSIDENESS.md 4.6). */
+export const SUNG_NEARER: readonly string[] = [
+  'They are singing. It is the same as that night.',
+  'There are fewer of them, and they are nearer.',
+  'Three of them. I could say where each one is standing.',
+  'One. It is close by me, and it has my voice.',
+];

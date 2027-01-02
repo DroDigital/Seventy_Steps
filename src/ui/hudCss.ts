@@ -102,6 +102,7 @@ const MIDDLE = `
 [data-hud] .prompt .waits{color:${LILAC};font-size:14px;text-shadow:0 0 3px #000,0 0 9px rgba(176,144,232,.8)}
 
 [data-hud] .heard{padding:0 6% 8px;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption,1)*15px);color:${INK};text-wrap:balance}
+[data-hud] .heard.sung{display:grid;justify-items:center;font-size:calc(var(--caption,1)*16.5px);letter-spacing:.015em}
 [data-hud] .heard .who{font-style:normal;color:${BRASS};margin-right:9px;${STRONG}}
 
 [data-hud] .builds{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 0 10px}

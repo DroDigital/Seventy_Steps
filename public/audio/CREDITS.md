@@ -1366,7 +1366,7 @@ Computed by a tool of this repository from nothing but numbers: no recording is 
 
 Made of the voices of the people of this game (docs/SOUND.md, "The voice in the night sky"): of speech by Eleven v4 in eight of its voices, of three songs by one voice alone by Eleven Music
 v2.5, of the five cards of the opening (`public/voice`), of the game's own heartbeat (`made/him`) and of four held notes of a flute by Eleven text to sound v3; taken apart, laid on the tune
-(`src/data/claimSong.ts`) and put together again by a program. The words are H. P. Lovecraft's (*Polaris*, 1920), in the public domain, but for the page's, which are the game's. 44.1 kHz, 128 to
+(`src/data/claimSong.ts`) and put together again by a program. The words are H. P. Lovecraft's (*Polaris*, 1920), in the public domain. 44.1 kHz, 128 to
 192 kbps; in stereo where there are many.
 
 | File | Made with | What it is | Date |
@@ -1385,7 +1385,7 @@ v2.5, of the five cards of the opening (`public/voice`), of the game's own heart
 | `claim/step2.mp3` | ElevenLabs on the author's own account, put together by a program | The first line by twelve voices, for the second | 2027-01-02 |
 | `claim/step3.mp3` | ElevenLabs on the author's own account, put together by a program | The first line by three voices, for the third | 2027-01-02 |
 | `claim/step4.mp3` | ElevenLabs on the author's own account, put together by a program | The first line by one voice, the narrator's, for the fourth | 2027-01-02 |
+| `claim/answer.mp3` | ElevenLabs on the author's own account, put together by a program | The first note of the scene again, hummed by thirty voices, once: to whoever looks up at it in a later night | 2027-01-02 |
 | `claim/flute1.mp3` | ElevenLabs on the author's own account, put together by a program | A cracked flute of bone at the Court, one: a loop of the tune's first couplet | 2027-01-02 |
 | `claim/flute3.mp3` | ElevenLabs on the author's own account, put together by a program | The same by three that do not agree: a loop | 2027-01-02 |
 | `claim/flute_last.mp3` | ElevenLabs on the author's own account, put together by a program | The same flute's last couplet, that comes home | 2027-01-02 |
-| `claim/page.mp3` | ElevenLabs on the author's own account, put together by a program | The notebook's page, in the narrator's voice (Eleven v4) | 2027-01-02 |
