@@ -16,7 +16,7 @@ const paper = (share: number, thick = 0.9): Grown => g('everlasting', share, [0.
 const stones = (share: number, thick = 0.3): Grown => g('gibbers', share, [0.05, 0.08], thick);
 
 const RINGS: Group = { form: 'rings', share: 1, tall: [0.42, 0.72], many: [1], spread: 1 };
-const GRASSTREES: Group = { form: 'grasstree', share: 1, tall: [1.5, 2.9], many: [1, 3, 3, 5], spread: 1.5 };
+const GRASSTREES: Group = { form: 'grasstree', share: 1, tall: [1.6, 3.4], many: [1, 3, 5, 6], spread: 1.6 };
 const POLES: Group = { form: 'oakpole', share: 1, tall: [1.9, 4.2], many: [2, 3, 5], spread: 1.1 };
 const MULGA: Group = { form: 'mulga', share: 1, tall: [1.5, 2.9], many: [1, 1, 3], spread: 2.2 };
 
@@ -30,15 +30,15 @@ export const PNAKOTUS: Planting = {
       id: 'sands', weight: 0.5, likes: {}, floor: [],
       beds: [
         {
-          floor: [sand(0.16), wisps(0.5, 0.6), paper(0.1, 0.8), sand(0.24)],
+          floor: [sand(0.16), wisps(0.56, 0.7), paper(0.04, 0.8), sand(0.24)],
           stand: [hummocks(0.34, 0.6, 0.5), hay(0.3, 0.66), salt(0.22, 0.8, 0.5), sand(0.14)],
         },
         {
-          floor: [wisps(0.36, 0.7), paper(0.07, 0.8), sand(0.3), wisps(0.27, 0.5)],
+          floor: [wisps(0.4, 0.8), paper(0.03, 0.8), sand(0.3), wisps(0.27, 0.5)],
           stand: [hay(0.3, 0.8), salt(0.24, 0.95, 0.6), sand(0.1), hummocks(0.36, 0.62, 0.5)],
         },
         {
-          floor: [sand(0.36), wisps(0.24, 0.3), sand(0.4)],
+          floor: [sand(0.3), wisps(0.34, 0.4), sand(0.36)],
           stand: [hummocks(0.34, 0.5, 0.46), sand(0.07), hummocks(0.44, 0.7, 0.54), sand(0.15)],
         },
         {
@@ -46,7 +46,7 @@ export const PNAKOTUS: Planting = {
           stand: [sand(0.4), hummocks(0.3, 0.42, 0.4), sand(0.14), salt(0.16, 0.5, 0.4)],
         },
       ],
-      tall: { share: 0.72, of: [{ ...RINGS, share: 0.3 }, { ...GRASSTREES, share: 0.42 }, { ...MULGA, share: 0.13 }, { ...POLES, share: 0.15 }] },
+      tall: { share: 0.86, of: [{ ...RINGS, share: 0.28 }, { ...GRASSTREES, share: 0.44 }, { ...MULGA, share: 0.13 }, { ...POLES, share: 0.15 }] },
     },
     { // the sides of the dunes: rings and crescents, one over the other, with the ribbed sand about them
       id: 'flanks', weight: 0.95, likes: { slope: [0.1, 0.2] },
@@ -62,17 +62,17 @@ export const PNAKOTUS: Planting = {
     },
     { // where the last rain stood
       id: 'pans', weight: 0.9, likes: { hollow: [0.14, 0.3] },
-      floor: [paper(0.3, 0.8), sand(0.16), paper(0.18, 0.6), wisps(0.36, 0.6)],
+      floor: [wisps(0.34, 0.7), paper(0.12, 0.8), sand(0.16), wisps(0.38, 0.6)],
       drifts: [salt(0.34, 0.95, 0.6), sand(0.22), hay(0.28, 0.85), sand(0.16)],
       tall: { share: 0.3, of: [{ ...POLES, share: 0.6 }, { ...GRASSTREES, share: 0.4 }] },
     },
     { // the city under it all: over every buried wall the flower of paper, in a line that no dune bends
-      id: 'walls_under', weight: 3.6, likes: { trace: [1.05, 0.7], slope: [0.42, 0.24] },
+      id: 'walls_under', weight: 3.6, likes: { trace: [1.2, 0.84], slope: [0.42, 0.24] },
       floor: [paper(1, 0.95)],
       drifts: [sand(0.5), g('drums', 0.5, [0.22, 0.5], 0.08)],
     },
     { // and on both sides of it the stones that lay upon the wall, black with their own varnish, so that the line is seen from the far end of it
-      id: 'margins', weight: 1.55, likes: { trace: [2.6, 1.9], slope: [0.42, 0.24] },
+      id: 'margins', weight: 1.55, likes: { trace: [3.1, 2.3], slope: [0.42, 0.24] },
       floor: [stones(0.7, 0.34), sand(0.3)],
     },
     { // under the oaks: nothing but what they let fall, and a few bushes that can bear it
