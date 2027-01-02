@@ -141,10 +141,10 @@ def track_block(blob: Blob, bone: int, kind: str, times, values):
     return {'bone': bone, 'kind': kind, 'keys': int(len(times)), 'scale': scale, 'times': blob.add(times), 'values': blob.add(np.round(v / scale * 32767.0).astype('<i2'))}
 
 
-def pack(meta: dict, blob: Blob) -> bytes:
+def pack(meta: dict, blob: Blob | bytes | memoryview) -> bytes:
     text = json.dumps(meta, separators=(',', ':')).encode('utf-8')
     text += b' ' * ((-len(text)) % 4)
-    return MAGIC + struct.pack('<II', VERSION, len(text)) + text + blob.bytes()
+    return MAGIC + struct.pack('<II', VERSION, len(text)) + text + (blob.bytes() if isinstance(blob, Blob) else bytes(blob))
 
 
 def unpack(data: bytes):

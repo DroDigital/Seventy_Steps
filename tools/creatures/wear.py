@@ -378,7 +378,7 @@ def wear(name, source=None, out=None, clips=False):
     meta['matter'] = matter(made[0][0], whole[skins[0]])
     said += f'; {told([m for m, _ in made], whole)}'
     meta['selfHit'] = {**meta['selfHit'], 'digest': hashlib.sha256(blob.bytes()).hexdigest()[:16]}
-    now, eased = wear_ease.ease(s7m.pack(meta, blob))
+    now, eased = wear_ease.ease(name, s7m.pack(meta, blob))
     said += f'; {eased}'
     os.makedirs(out or repaint.MODELS, exist_ok=True)
     with open(os.path.join(out or repaint.MODELS, f'{name}.s7m'), 'wb') as f:

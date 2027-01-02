@@ -17,9 +17,7 @@ other clips (reclip.py), for what those draw out.
 from __future__ import annotations
 
 import hashlib
-import json
 import os
-import struct
 import sys
 import time
 
@@ -55,6 +53,7 @@ LOST = 0.002  # of the whole skin: so much less than that a body may keep
 KEEPS, ENDS = 0.5, 0.9  # how much of the skin that was a bone's own stays its own; and of a limb's end: a hand goes where it is sent
 LEAST = 0.012  # the least share of a bone that is kept
 FIRM, ABOUT = 300.0, 0.03  # how much more a place is held to its own weights where the skin must stay as it was, and how far about it, of the height
+TRIES, WIDER = 6, 1.5  # how often a skin whose parts pass into each other is eased anew, and how much further about those places it then stays
 NEAR = 6  # places of the nearest level a place of a further one goes by
 
 
@@ -304,9 +303,7 @@ class Easing:
             for of, new, was in zip(('bi', 'bw'), (bi.astype(np.uint8), s7m.quantise_weights(bw)), old):
                 b[at[of]:at[of] + at['verts'] * 4] = np.where(changed[:, None], new, was).tobytes()
         meta = {**self.meta, 'eased': 1, 'selfHit': {**self.meta['selfHit'], 'digest': hashlib.sha256(bytes(b)).hexdigest()[:16]}}
-        text = json.dumps(meta, separators=(',', ':')).encode('utf-8')
-        text += b' ' * (-len(text) % 4)
-        return s7m.MAGIC + struct.pack('<II', s7m.VERSION, len(text)) + text + bytes(b)
+        return s7m.pack(meta, b)
 
     def said(self):
         long = self.skin.long
@@ -321,12 +318,24 @@ def may(raw, again=False):
     return bool((again or not meta.get('eased')) and meta['clips'] and meta['lods'] and 'globes' not in meta)
 
 
-def ease(raw, again=False):
-    """A model's bytes with its skin eased, and what there is to say of it; not held to the self-hit gate (rehit.py does that)."""
+def ease(name, raw, again=False):
+    """A model's bytes with its skin eased, and what there is to say of it. The bulge of a thigh that gives more softly may come to lie in the arm that swings
+    past it: so what is eased is held to the self-hit gate (rehit.py), and where two parts pass into each other the skin keeps the weights it had, a little
+    further about each time, until none does."""
     if not may(raw, again):
         return raw, 'as it was'
-    e = Easing(raw)
-    return e.done(), e.said()
+    e, stay, wide = Easing(raw), np.zeros((0, 3)), 1.0
+    now = e.done()
+    for turn in range(TRIES + 1):
+        gate = rehit.Gate(name, now)
+        if not gate.bad:
+            kept = f'; kept as it was about {len(stay)} places, where parts met' if len(stay) else ''
+            return s7m.pack({**gate.meta, 'selfHit': gate.record}, gate.blob), e.said() + kept
+        if turn < TRIES:
+            stay = np.unique(np.concatenate([stay, gate.places()]), axis=0)
+            now, wide = e.done(stay, wide), wide * WIDER
+    print('\n'.join('  FAIL ' + line for line in gate.said()), flush=True)
+    return raw, 'LEFT AS IT WAS: eased, its parts pass into each other (above)'
 
 
 def main():
@@ -336,13 +345,13 @@ def main():
             i = args.index(flag)
             places[flag] = args[i + 1]
             del args[i:i + 2]
-    again, bare = '--again' in args, '--no-hit' in args
-    args = [a for a in args if a not in ('--again', '--no-hit')]
+    again = '--again' in args
+    args = [a for a in args if a != '--again']
     source = places.get('--from', repaint.MODELS)
     for name in args:
         began, path = time.time(), os.path.join(source, f'{name}.s7m')
         was = open(path, 'rb').read()
-        now, said = ease(was, again) if bare else rehit.eased(name, was, again)
+        now, said = ease(name, was, again)
         out = os.path.join(places.get('--out', source), f'{name}.s7m')
         with open(out + '.new', 'wb') as f:
             f.write(now)
