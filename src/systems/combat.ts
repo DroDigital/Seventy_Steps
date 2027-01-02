@@ -33,6 +33,7 @@ import { beyondReach, live, targetsOf } from './targets';
 import { asSeat, coopTakes, creditOf, isPilot, pilotOf } from './seats';
 import { escaping, ward } from './escape';
 import { awaitsIntroduction } from './npcIntroduction';
+import { strikeAt } from './stance';
 import { walled } from './walled';
 
 /** What a blow carries into resolution; melee hits and revolver shots both fit. */
@@ -171,6 +172,13 @@ export function capsuleGap2(g: Game, target: Entity, a: V3, b: V3, reach = 0): {
   return { gap2: segSegDist2(a, b, bottom, top), radius, edge: radius, damage: 1 };
 }
 
+/** Whether he faces the part of it that is nearest to him: a guard held up against the leg of a colossus he stands under holds, whichever way its middle lies over his head. */
+function facesPart(g: Game, attacker: Entity, target: Entity, { pos, yaw }: { pos: V3; yaw: number }): boolean {
+  if (!isPilot(g, target) || !g.ecs.c.body.get(attacker)) return false;
+  const part = strikeAt(g, attacker, pos, target, true);
+  return !!part && isFrontal(pos, yaw, { x: part.x, y: pos.y, z: part.z });
+}
+
 /**
  * Applies a blow from `attacker` to `target`: resolution, parry recoil, hitstop, events. `from` is
  * where it comes from, for the guard arc (a bolt or a pool; else the attacker, who may be gone).
@@ -185,7 +193,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const aa = actor.get(attacker);
   const ta = actor.get(target)!;
   const tt = transform.get(target)!;
-  const frontal = isFrontal(tt.pos, tt.yaw, from ?? transform.get(attacker)?.pos ?? tt.pos);
+  const frontal = isFrontal(tt.pos, tt.yaw, from ?? transform.get(attacker)?.pos ?? tt.pos) || (!from && facesPart(g, attacker, target, tt));
   const h = health.get(target)!;
   const fight = g.ecs.c.fight.get(target);
   const heavy = !blow.ranged && !!aa?.move?.startsWith('heavy');
