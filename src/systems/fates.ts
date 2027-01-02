@@ -14,9 +14,8 @@ import { QUESTS } from '../data/quests';
 import { SHUT_INS } from '../data/shutIns';
 import { careFate } from './careLedger';
 import type { Game } from './components';
-import { stoodBy } from './outsideness';
 import { isDone, stageOf, UNSTARTED } from './quests';
-import { favoursOf, voiceOf, wrongsTo } from './roads';
+import { favoursOf, namesStoodBy, voiceOf, wrongsTo } from './roads';
 
 export type FateKind = 'helped' | 'left' | 'wronged';
 export interface ToldFate {
@@ -53,16 +52,16 @@ function fate(g: Game, who: string, ending: EndingId, stood: ReadonlySet<string>
   const wrongs = wrongsTo(g, who);
   if (wrongs.length) return tell('wronged', Math.max(...wrongs.map((id) => DEEDS[id]?.weight ?? 0)), f.wronged ?? f.care?.gave ?? usual);
   const done = favoursOf(who).filter((id) => isDone(g, id)).length;
-  if (open || (!done && !stood.has(who))) return tell('left', open ? (stageOf(g, quest) > UNSTARTED ? 2 : 1) : 0);
+  if (open || (!done && !stood.has(voiceOf(who)))) return tell('left', open ? (stageOf(g, quest) > UNSTARTED ? 2 : 1) : 0);
   const how = f.by?.find(([key]) => g.overworld!.told.has(key))?.[1];
-  return tell('helped', done + (stood.has(who) ? 2 : 0) + (how ? 1 : 0), how ?? usual);
+  return tell('helped', done + (stood.has(voiceOf(who)) ? 2 : 0) + (how ? 1 : 0), how ?? usual);
 }
 
 /** The people the last page tells of under `ending`, the weightiest first, each with their line. */
 export function toldFates(g: Game, ending: EndingId): ToldFate[] {
   const w = g.overworld;
   if (!w) return [];
-  const stood = new Set(stoodBy(g));
+  const stood = new Set(namesStoodBy(g).map(voiceOf));
   const people = [...NPCS, ...SHUT_INS, ...PLACE_PEOPLE].map((p) => p.id);
   // (Derby at his door in Innsmouth and Derby at the end of a telephone wire are one man: he is told of where more was done)
   const each = new Map<string, ToldFate>();

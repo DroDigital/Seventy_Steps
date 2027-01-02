@@ -48,7 +48,7 @@ export function standingDue(g: Game): Standing | null {
   return due > now ? ((now + 1) as Standing) : null;
 }
 
-/** Takes it on. At a rest (`initStanding`), and by hand from the developer's console. */
+/** Takes it on. At a rest (`registerStanding`), and by hand from the developer's console. */
 export function takeOn(g: Game): Standing | null {
   const step = standingDue(g);
   if (!step) return null;
@@ -60,7 +60,7 @@ export function takeOn(g: Game): Standing | null {
 }
 
 /** At every rest the step that is due is taken on. */
-export function initStanding(g: Game): void {
+export function registerStanding(g: Game): void {
   if (!g.overworld) return;
   g.events.on('Rested', () => void takeOn(g));
 }

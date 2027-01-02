@@ -32,11 +32,11 @@ const tried = new WeakMap<Game, number>();
 export const keyTriedAt = (g: Game): number | undefined => tried.get(g);
 
 /** Whether a hand is held out to it now, and whether the player's own has turned the camera since it was tried or reached for. */
-const seen = new WeakMap<Game, { reaching: boolean; from: number; let: boolean }>();
+const seen = new WeakMap<Game, { reaching: boolean; from: number; let: boolean; him?: true }>();
 
 /**
- * Where the camera looks while the key is tried or reached for: beside it, so that it is seen past the investigator's shoulder (game.ts, as for
- * whoever talks). Null: it is the player's, as ever. It goes by itself, and only until a hand is on it.
+ * Where the camera looks while the key is tried or reached for, and while the tall man is spoken to: beside it, or him, so that they are seen past the
+ * investigator's shoulder (game.ts, as for whoever talks). Null: it is the player's, as ever. It goes by itself, and only until a hand is on it.
  */
 export function keyFocus(g: Game, pivot: V3): V3 | null {
   const view = seen.get(g);
@@ -48,10 +48,11 @@ export function keyFocus(g: Game, pivot: V3): V3 | null {
     seen.delete(g);
     return null;
   }
-  const { key } = courtPlaces(sign);
-  const yaw = yawOf(key.x - pivot.x, key.z - pivot.z) + KEY_VIEW.turn;
-  const far = Math.max(1, Math.hypot(key.x - pivot.x, key.z - pivot.z));
-  return { x: pivot.x + Math.sin(yaw) * far, y: key.y, z: pivot.z + Math.cos(yaw) * far };
+  const { key, man } = courtPlaces(sign);
+  const at = view.him ? { x: man.x, y: man.y + KEY_VIEW.face, z: man.z } : key;
+  const yaw = yawOf(at.x - pivot.x, at.z - pivot.z) + KEY_VIEW.turn;
+  const far = Math.max(1, Math.hypot(at.x - pivot.x, at.z - pivot.z));
+  return { x: pivot.x + Math.sin(yaw) * far, y: at.y, z: pivot.z + Math.cos(yaw) * far };
 }
 
 /** The one line that says why it does not turn: what stands first of what is wanting. */
@@ -101,6 +102,7 @@ function wantingLine(g: Game, need: Need): string {
 
 /** He is spoken to while something is wanting: he says that there is, or asks for the names, or hears them. None of it ends anything. */
 function speakToHim(g: Game, need: Need): void {
+  seen.set(g, { reaching: true, from: g.frame, let: false, him: true });
   if (need.kind !== 'names') return says(g, [STILL_HUMAN, wantingLine(g, need)]);
   if (!askedNames.has(g)) {
     askedNames.set(g, true);

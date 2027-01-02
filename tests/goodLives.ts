@@ -19,7 +19,9 @@ import { shutIn } from '../src/data/shutIns';
 import { burnLeaf, northLine, sayName } from '../src/systems/byHand';
 import type { Game } from '../src/systems/components';
 import { copyDue, goBy } from '../src/systems/fairCopy';
-import { canTurn, deed, keepGood, outsideness, outsideStage, standBy, stoodBy, takeStep, turn } from '../src/systems/outsideness';
+import { canTurn, deed, keepGood, outsideness, outsideStage, standBy, takeStep, turn } from '../src/systems/outsideness';
+import { namesStoodBy } from '../src/systems/roads';
+import { standingAt } from '../src/systems/standing';
 import { stepDue } from '../src/systems/steps';
 import { worldLayout } from '../src/world/placements';
 
@@ -167,6 +169,7 @@ export interface Leg {
   stage: number;
   sum: number;
   names: number; // on the page "Those I stood by", by the end of this land: what the good road's own steps are counted in (docs/OUTSIDENESS.md 8)
+  stands: number; // and the step of that road he is on
   his: number; // things done his way in this land
   good: number; // and well
 }
@@ -181,7 +184,7 @@ export function byLand(g: Game, manner: Manner, more: { signs?: boolean; right?:
   const alone = [...ALONE];
   let i = 0;
   for (const [n, { id: land }] of REGIONS.entries()) {
-    const leg: Leg = { land, stage: 0, sum: 0, names: 0, his: 0, good: 0 };
+    const leg: Leg = { land, stage: 0, sum: 0, names: 0, stands: 0, his: 0, good: 0 };
     const doIt = (c: Choice): void => {
       const his = c.ways.find((w) => w.side === 'his');
       const good = c.ways.find((w) => w.side === 'good');
@@ -204,7 +207,7 @@ export function byLand(g: Game, manner: Manner, more: { signs?: boolean; right?:
       if (last && turn(g, last)) leg.good++;
     }
     g.events.emit('Rested', {} as never);
-    legs.push({ ...leg, stage: outsideStage(g), sum: outsideness(g), names: stoodBy(g).length });
+    legs.push({ ...leg, stage: outsideStage(g), sum: outsideness(g), names: namesStoodBy(g).length, stands: standingAt(g) });
   }
   return legs;
 }

@@ -10,6 +10,7 @@ import type { Variant } from '../data/registry';
 import type { LanternOilId } from '../data/lanternOils';
 import type { SaltId } from '../data/salts';
 import type { SampleSetId } from '../data/samples';
+import type { Standing } from '../data/standing';
 import type { LevelId } from '../data/tuning';
 
 export type HitOutcome =
@@ -165,6 +166,7 @@ export interface GameEvents {
   Copied: { whose: 'his' | 'mine' }; // the tall man's fair copy of the page counts from now on, or the page as it is (fairCopy.ts)
   HandOpened: { stage: Stage }; // the hand was opened at the foot of the throne: all three steps are struck (outsideness.ts), and the stage after it
   StoodBy: { who: string }; // somebody was stood by
+  Stands: { step: Standing; first: boolean }; // a step of the road that is counted in those was taken on at a rest (standing.ts): for the `first` time, or again after it had been lost
   Claiming: { bearing: number }; // the thing in the night sky begins to come up, over this bearing (claim.ts)
   Claimed: { away: boolean }; // ...and has been seen; `away`: he looked away from it
   Whispered: { id: string; text: string; where: 'low' | 'margin' }; // a line of the voice (influence.ts)

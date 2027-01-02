@@ -10,6 +10,7 @@ import { DEEDS, NAMES } from '../data/deeds';
 import { isTreasure, LOOT_IDS, type LootId } from '../data/foeLoot';
 import { ENTITIES, getEntity, variantOf, type Variant } from '../data/registry';
 import { ROAD_IDS } from '../data/roads';
+import type { Standing } from '../data/standing';
 import { resolveCapsule } from '../world/colliders';
 import { gatePlan } from '../world/gatePlan';
 import { worldLayout } from '../world/placements';
@@ -23,6 +24,7 @@ import { leaveLoot, lootName } from './foeLoot';
 import { setLock } from './lockOn';
 import { offered } from './offers';
 import { lastStage, setStage, sleepwalk, stepNow, told } from './outsideLever';
+import { lastStanding, setStanding, standsNow } from './standingLever';
 import { claim, deed, openHand, turn, type Step } from './outsideness';
 import { makeReady, roadsStand } from './roadLever';
 
@@ -36,7 +38,7 @@ export interface DeveloperCommands {
 }
 
 const LIMIT = 20;
-const PATH: ReadonlySet<string> = new Set(['claim', 'outside', 'step', 'deed', 'turn', 'offers', 'sleepwalk', 'roads', 'road', 'open']);
+const PATH: ReadonlySet<string> = new Set(['claim', 'outside', 'step', 'deed', 'turn', 'offers', 'sleepwalk', 'stands', 'roads', 'road', 'open']);
 const foes = ENTITIES.filter((d) => d.tier !== 'ally');
 const boss = (id: string): boolean => !!(getEntity(id)?.bossScript || getEntity(id)?.bossVariant?.bossScript);
 
@@ -110,6 +112,8 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
       ...Array.from({ length: lastStage(g) + 1 }, (_, n) => ({ command: `outside ${n}`, description: `Put the investigator at stage ${n} of the path` })),
       ...Array.from({ length: Math.max(0, lastStage(g) - 2) }, (_, i) => ({ command: `step ${i + 1}`, description: `Take step ${i + 1} of the path now` })),
       { command: 'offers', description: 'What can be done on the path now' },
+      { command: 'stands', description: 'How far along the other road: whom he stood by' },
+      ...Array.from({ length: lastStanding(g) + 1 }, (_, n) => ({ command: `stands ${n}`, description: `Put the investigator on step ${n} of the other road` })),
       { command: 'sleepwalk', description: 'The next rest is one he walks from in his sleep' },
       { command: 'care', description: 'How it stands with those who can be in your care' },
       ...CARES.map((c) => ({ command: `care ${c.id}`, description: 'Go to where they are' })),
@@ -158,6 +162,11 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
       if (arg !== undefined) setStage(g, n as Stage);
       return told(g);
     }
+    if (cmd === 'stands') {
+      if (arg !== undefined && (n < 0 || n > lastStanding(g))) return `Usage: stands [0-${lastStanding(g)}]`;
+      if (arg !== undefined) setStanding(g, n as Standing);
+      return standsNow(g);
+    }
     if (cmd === 'step') {
       if (n < 1 || n > lastStage(g) - 2) return `Usage: step <1-${lastStage(g) - 2}>`;
       stepNow(g, n as Step);
@@ -188,7 +197,7 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
   const execute = (line: string): string => {
     const [cmd, ...args] = line.trim().toLowerCase().split(/\s+/);
     if (!cmd) return 'Enter a command, or type help.';
-    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. The Tall Man\'s path: claim; outside [0-5]; step <1-3>; deed <id>; turn <id>; offers; sleepwalk; roads; road <ending>; open hand (these change the save). In your care: care [id]. Showcase creatures grant no rewards or progression.';
+    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. The Tall Man\'s path: claim; outside [0-5]; step <1-3>; deed <id>; turn <id>; offers; sleepwalk; roads; road <ending>; open hand. The other road: stands [0-5] (these change the save). In your care: care [id]. Showcase creatures grant no rewards or progression.';
     if (cmd === 'where' && !args.length) {
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
       return `Player: ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}.`;

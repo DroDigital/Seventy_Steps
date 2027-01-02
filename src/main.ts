@@ -17,6 +17,7 @@ import { waterAbout } from './render/reflection';
 import { brightnessGamma, CLOCK, LIGHT, RENDER, SIM, type DifficultyId } from './data/tuning';
 import type { Variant } from './data/registry';
 import type { Stage } from './data/asks/types';
+import type { Standing } from './data/standing';
 import { EDITION } from './data/edition';
 import { cameraModeOf } from './data/cameraModes';
 import { setCameraMode } from './systems/camera';
@@ -174,6 +175,7 @@ import { createDeveloperConsole } from './ui/developerConsole';
 import { devConsoleOn } from './ui/devReveal';
 import { createDeveloperCommands } from './systems/developerCommands';
 import { setStage, stageOf } from './systems/outsideLever';
+import { setStanding, standsIn } from './systems/standingLever';
 import { createCoopSession } from './ui/coopSession';
 import { coopPage } from './ui/coopPage';
 import { createCareHud } from './ui/careHud';
@@ -199,6 +201,7 @@ interface StartOptions {
   hold?: number; // with the trailer: stay at this place
   edit?: boolean; // the world editor open from the start (a development build only: src/editor, round 110)
   outside?: Stage; // how far along the Tall Man's path to begin (2026-12-28: systems/outsideLever.ts)
+  stands?: Standing; // ...or along the other road, that is counted in whom he stood by (2027-01-02: systems/standingLever.ts)
 }
 
 async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
@@ -224,6 +227,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const saved = store && !opts.fresh ? loadSave(store) : null;
   const game = !__DEMO__ && opts.arena ? createGame({ creature, variant, bare: true }) : createWorldGame({ save: saved ?? undefined, carry: carry ?? undefined, difficulty: opts.difficulty, demo: EDITION === 'demo' });
   if (opts.outside !== undefined) setStage(game, opts.outside);
+  if (opts.stands !== undefined) setStanding(game, opts.stands);
   void refreshMountEntitlement(game);
   addEventListener('focus', () => void refreshMountEntitlement(game));
   if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared'), mark: 'quill', must: true }), 6000);
@@ -702,6 +706,7 @@ else {
     hold: params.has('hold') ? Number(params.get('hold')) : undefined,
     edit: params.has('edit'),
     outside: stageOf(params.get('outside')) ?? undefined,
+    stands: standsIn(params.get('stands')) ?? undefined,
   };
   const shell = createShell();
   if (entry === 'world') { // (a developer's flag; the world editor's reload goes straight back to the world)

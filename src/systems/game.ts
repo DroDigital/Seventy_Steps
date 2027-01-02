@@ -97,6 +97,7 @@ import { shutInSpot } from '../world/shutInAt';
 import { hookSystem } from './hook';
 import { registerRoads } from './roads';
 import { registerBook } from './book';
+import { registerStanding } from './standing';
 import { registerSurvey } from './survey';
 import { wanderSystem } from './wanderers';
 import { easeSeaChop } from './seaChop';
@@ -209,6 +210,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerCareScenes(g); // their trouble, and whoever comes for them (careScenes.ts)
   registerCareLedger(g); // the truce that a rest ends (2026-12-29: docs/IN_YOUR_CARE.md)
   registerBook(g); // what the page does by itself: a step it does not hold any more lets go at a rest (2026-12-29)
+  registerStanding(g); // ...and a step of the other road, that is counted in whom he stood by, is taken on at one (2027-01-02)
   registerRoads(g); // what is wanting for each way out of the dream (2026-12-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
   furnishWorld(g);
