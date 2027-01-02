@@ -85,6 +85,12 @@ vec3 wayMove(vec3 at, vec3 root, float sway, vec4 w, vec3 n) {
   }
   return off;
 }
+// How pale a plant is now, of its own colour: a breath over the beds is seen from afar, where how far a stem swells is not.
+float wayPale(vec4 w, vec3 root) {
+  if (!(${is('breathed')})) return 1.0;
+  float b = 0.5 + 0.5 * sin(uTime * ${f(breathed.pace)} - dot(root.xz, vec2(${f(breathed.over[0])}, ${f(breathed.over[1])})) - ${f(breathed.up)} + w.x * 0.75);
+  return mix(${f(breathed.pale[0])}, ${f(breathed.pale[1])}, pow(b, ${f(breathed.sharp)}));
+}
 // How much of its light a point of it has now.
 float wayLight(vec4 w, vec3 root) {
   if (${is('counted')}) {
