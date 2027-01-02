@@ -47,3 +47,10 @@ wounds 1 left flank/left shoulder4 2 left front tentacle(leg)4 3 neck 5 4 chest5
 marks life5.5 weight5.5 acts6.5 wounds5 blows7
 faults: wound6 14-58 head folded clean into chest, looks headless 4; change 2a/2b and death 3: extra heads gone between 130 and 146 / there between 9 and 18 (3b at 29.->9) 3; death 3b 85-104 dead heads rise and stand up 3; skirt flare 5a 4-17 3; tentacles never answer wounds (all rows, feet same) 3; wounds: poses 31-75 held, like statues, first sign f10-14 2
 good: blows 3-7
+## nug
+L1 b2 L2 a3 L3 a3 L4 same1 . A1 b2 A2 b4 (crouch, then rears) A3 b3 A4 b4 (collapses to one side)
+wounds 1 head5 2 left upper arm/shoulder6 3 right shoulder6 4 belly3 5 left hand3 6 left forearm5 7 right side of head5 8 mouth5 9 no wound (walk strip 90.-189.) 1 10 jaw/mouth tendrils5 11 chest4 12 right thigh4 13 right forearm4 14 left thigh5 15 left shin4 16 left foot4 17 right shin?4 18 right hand3 19 belly/hips4
+marks life6 weight5.5 acts6.5 wounds4.5 blows5.5
+faults: blow2 17-50 left arm raised tears a flat skin sheet to hind foot 5; wounds alike (1/11/12/13/19, 2/6/14) 4; row 9 is a walk 3; blows 6, 8 hardly differ from waiting 3; eye stalks/horns; death 4a/4b ends half-standing, arms planted, horns up 2; arrival 133 twist? skip; blow5 f9-35 right arm dark underside sheet, mitten 3
+good: blow 3,4,7 ; arrival from the ground
+ALL DONE, now answer

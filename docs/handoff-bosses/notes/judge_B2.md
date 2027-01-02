@@ -48,3 +48,10 @@ wounds: 1 crown/top mass5|2 ct3|3 ct3|4 ct3|5 right front tentacle5|6 front tent
 marks life6 weight6 acts6 wounds3 blows4
 faults: wounds ~14 rows alike no visible answer(4); blows1,2,4,6,8,10 no gather/strike readable(4); dark square block of haze with hard edges left of horns all sheets (3); first answer at 28-41(3); turn 3b late(2); heads (faces) never open mouth/turn (3)
 good: arrival 2b, step trailing tentacle, death collapse in hoop of vapour
+## shunned_house_entity (done)
+life: 1 speech b4 | 2 turn b3 | 3 wait b4 | 4 walk same2 | 5 step b4
+acts: 1 arrival a3 | 2 death same1 | 3 hurt b4 | 4 phase a4
+wounds: 1 upper column/chest7|2 left veil6|3 belly (column parts from base)5|4 skull/plume7|5 middle/chest6|6 roots/fungi at foot7. alike 1/5
+marks life6 weight3 acts7 wounds6 blows5
+faults: all sheets veil is flat cards: square flag at right side, dark seam down the middle(4); walk 90-145 slides as on a tray, base never stirs(4); blown white base(3); wounds3, acts2 14-35 column hangs with gap over base(2); blows1,2,3,5 hardly differ(3); blows4 elbow smooth white plaster beside grain of the vapour(2)
+ALL BODIES NOTED. next: structured output

@@ -45,3 +45,8 @@ wounds zkauba: 1 belly6|2 right thigh6|3 right hand7|4 hips/belly6|5 neck7|6 che
 marks life6 weight6.5 acts6.5 wounds7 blows7
 faults: life3 wait: right arm held out from body w/ fist at waist 12s, both ways bad3; wounds all f0-6 body still, answer begins at f9 bad3; acts1 f139 coat heap then f199 stands whole between two frames (20f) bad2; acts3 clock appears edge on, f6 a thin slab bad2; blows1 f17-60 hand out barely any body, bad3; blows4 f27-32 cloth poking thru clock door (white scrap) bad2; walk coat black gaps at hem (1a 130,135;1b115-120) bad2
 good clock blows 2/4, disrobing death
+## zkauba_eldritch
+life 1 b3;2 b2;3 a2;4 a2. acts 1 b2;2 same1.
+wounds 1 chest6|2 ct4|3 left foot6|4 left upper arm5|5 left thigh7|6 neck5|7 right upper hand6|8 left upper hand5|9 belly5|10 right lower hand6|11 right upper forearm5|12 head7|13 left shin7|14 hips right5|15 left hip/thigh6|16 belly7|17 right foot/shin5|18 right shoulder/face5
+marks life6 weight7 acts7 wounds6 blows7.5
+ALL SEEN; only the structured answer left.
