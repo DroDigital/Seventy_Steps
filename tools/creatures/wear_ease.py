@@ -53,7 +53,7 @@ LOST = 0.002  # of the whole skin: so much less than that a body may keep
 KEEPS, ENDS = 0.5, 0.9  # how much of the skin that was a bone's own stays its own; and of a limb's end: a hand goes where it is sent
 LEAST = 0.012  # the least share of a bone that is kept
 FIRM, ABOUT = 1e5, 0.03  # how much more a place is held to its own weights where the skin must stay as it was, and how far about it, of the height
-TRIES, WIDER = 6, 1.5  # how often a skin whose parts pass into each other is eased anew, and how much further about those places it then stays
+TRIES, WIDER = 12, 1.5  # how often a skin whose parts pass into each other is eased anew, and how much further about those places it then stays
 NEAR = 6  # places of the nearest level a place of a further one goes by
 
 
@@ -288,12 +288,12 @@ class Easing:
         self.skin = Skin(self.lods[0], self.meta['height'], bones, offsets(self.meta, self.blob))
         self.looks, self.end, self.hold = poses(self.meta, self.blob), ends(self.meta, self.skin.was, self.skin.area), None
 
-    def done(self, stay=(), wide=1.0):
-        """The model's bytes with its skin eased. `stay`: places of the rest pose (N, 3) about which, `wide` times ABOUT far, it keeps the weights it had."""
+    def done(self, stay=None):
+        """The model's bytes with its skin eased. `stay` (N, 4): places of the rest pose about which, so many metres far, it keeps the weights it had."""
         skin, firm = self.skin, None
-        if len(stay):
-            far = cKDTree(np.asarray(stay, float)).query(skin.p)[0] / (ABOUT * wide * self.meta['height'])
-            firm = 1.0 + FIRM * np.exp(-np.maximum(far - 1.0, 0.0) ** 2)
+        for reach in np.unique(stay[:, 3]) if stay is not None else ():
+            far = cKDTree(stay[stay[:, 3] == reach, :3]).query(skin.p)[0] / reach
+            firm = np.maximum(1.0 if firm is None else firm, 1.0 + FIRM * np.exp(-4.0 * np.maximum(far - 1.0, 0.0) ** 2))
         self.weights, self.before, self.after, self.hold = skin.eased(self.looks, self.end, firm, self.hold, ROUNDS if self.hold is None else ROUNDS // 2)
         b, bones = bytearray(bytes(self.blob)), len(self.meta['bones'])
         for k, (at, lod) in enumerate(zip(self.meta['lods'], self.lods)):
@@ -318,22 +318,33 @@ def may(raw, again=False):
     return bool((again or not meta.get('eased')) and meta['clips'] and meta['lods'] and 'globes' not in meta)
 
 
+def farther(stay, places, about):
+    """The places a skin stays as it was about (N, 4: a place, and how far about it), with those added where parts still meet: `about` far, and where one was
+    held already WIDER times further than it was."""
+    reach = np.full(len(places), about)
+    if len(stay) and len(places):
+        far, which = cKDTree(stay[:, :3]).query(places, k=min(16, len(stay)))
+        far, which = far.reshape(len(places), -1), which.reshape(len(places), -1)
+        reach = np.maximum(reach, np.where(far <= np.maximum(stay[which, 3], about), stay[which, 3] * WIDER, 0.0).max(1))
+    return np.concatenate([stay, np.c_[places, reach]])
+
+
 def ease(name, raw, again=False):
     """A model's bytes with its skin eased, and what there is to say of it. The bulge of a thigh that gives more softly may come to lie in the arm that swings
     past it: so what is eased is held to the self-hit gate (rehit.py), and where two parts pass into each other the skin keeps the weights it had, a little
     further about each time, until none does."""
     if not may(raw, again):
         return raw, 'as it was'
-    e, stay, wide = Easing(raw), np.zeros((0, 3)), 1.0
-    now = e.done()
+    e, stay = Easing(raw), np.zeros((0, 4))
+    about, now = ABOUT * e.meta['height'], e.done()
     for turn in range(TRIES + 1):
         gate = rehit.Gate(name, now)
         if not gate.bad:
             kept = f'; kept as it was about {len(stay)} places, where parts met' if len(stay) else ''
             return s7m.pack({**gate.meta, 'selfHit': gate.record}, gate.blob), e.said() + kept
         if turn < TRIES:
-            stay = np.unique(np.concatenate([stay, gate.places()]), axis=0)
-            now, wide = e.done(stay, wide), wide * WIDER
+            stay = farther(stay, gate.places(), about)
+            now = e.done(stay)
     print('\n'.join('  FAIL ' + line for line in gate.said()), flush=True)
     return raw, 'LEFT AS IT WAS: eased, its parts pass into each other (above)'
 
