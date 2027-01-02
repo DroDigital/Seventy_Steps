@@ -9,7 +9,7 @@ import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey, turningKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
-import { ASK_HORROR, ASK_KEY, ASK_LIKE_THIS, ASK_SKY, TAKE_BACK_NOTHING } from './common';
+import { ASK_HORROR, ASK_KEY, ASK_LIKE_THIS, ASK_SKY, ASK_SONG, TAKE_BACK_NOTHING } from './common';
 import type { Asks, Inquiry } from './types';
 
 const ID = 'gilman';
@@ -41,6 +41,8 @@ export const GILMAN: Asks = {
       first: true, claimed: true,
     },
     { ...ask('sky', ASK_SKY, "[not looking up] I needn't look. It's THERE.", seen('He points, with his head down. It is where I was facing already.'), '[quietly] Which side of your face does it warm? Mine was the left. It peeled.'), claimed: true },
+    // ("he had long ago stopped the cheap mantel clock whose ticking had come to seem like a thunder of artillery". And nobody in it draws breath: data/claimSound.ts)
+    { ...ask('song', ASK_SONG, "[quickly] I'd stopped the clock, I couldn't bear the ticking. This went on all the same. [pause] Nobody in it takes a BREATH. [lower] I lie there and hold mine, and wait for one of them to."), claimed: true },
     { ...ask('the_book', 'Did you ever go with the tall man?', "[uneasily] I dreamt that I did. A loft with a slanting floor, and a big book lying open. Keziah put a quill in my hand, and he only pointed. Then a rat bit my wrist, and I woke up. [pause] So I CAN'T have signed."), met: 'peaslee' }, // (who has said that he talked with the man more than anybody)
     { ...ask('frank', 'Do you know Frank Elwood?', "[warmly] He sat up with me once, so that I shouldn't walk. He fell asleep. I could hear him snoring, for quite some way. It was a great comfort."), met: 'elwood' },
   ],

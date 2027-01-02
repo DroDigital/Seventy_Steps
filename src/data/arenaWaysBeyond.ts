@@ -45,14 +45,14 @@ export const BEYOND_WAYS: Readonly<Record<string, Way>> = {
       { at: 56, words: 'The stars are coming down to look.', sound: 'thunder', shake: 0.06, pitch: 0.5 },
     ],
   },
-  // The road to the Court: pipes set along it, cones of the void, a piping with no tune.
+  // The road to the Court: pipes set along it, cones of the void, and the tune that has been sung since that night (docs/OUTSIDENESS.md 4.6).
   azathoth: {
     marks: [
       mark(piece('pipes', { size: 0.85 }), 12, 160, 17, 6, { mirror: true }),
       mark(piece('prop:cone', { size: 0.9 }), 18, 160, 34, 13, { mirror: true }),
     ],
     omens: [
-      { at: 130, words: 'A thin piping. It has no tune.', sound: 'choral', pitch: 0.5 },
+      { at: 130, words: 'A thin piping. You know the tune.', sound: 'choral', pitch: 0.5 },
       { at: 90, words: 'The road ends where the floor does.', sound: 'whisper', pitch: 0.55 },
       { at: 50, words: 'The dancers do not turn to look. They have nothing to look with.', sound: 'wail', shake: 0.06, pitch: 0.45 },
     ],

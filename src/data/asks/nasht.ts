@@ -8,7 +8,7 @@
 import { turningKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask } from '../topics';
-import { ASK_KEY } from './common';
+import { ASK_KEY, ASK_SONG } from './common';
 import type { Asks } from './types';
 
 const ID = 'nasht';
@@ -27,6 +27,7 @@ export const NASHT: Asks = {
     ask('how_many', 'How many have gone down?', "[wearily] It is easier to count those who come up. They are quicker on the stair, and they do not like to be asked."),
     { ...ask('flame', 'What does the flame know?', "[quietly] Who has passed it. It leans, when one of them is thought of. [pause] It is leaning now. We were not thinking of you."), upto: 3 }, // (after that it lies flat, and they do not speak of it: `the_name`)
     ask('yourselves', 'Do you never go down yourselves?', "[pause] One of us did, as far as the tenth step. The other held the lamp. [gravely] We do not say which."),
+    { ...ask('song', ASK_SONG, seen('They both lay a finger on their lips. The flame leans over, and is a long while in standing up again.'), '[whispers] Not on the stair. [pause] It carries.'), claimed: true },
   ],
 
   questions: [

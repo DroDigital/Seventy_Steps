@@ -8,7 +8,7 @@ import { GOOD } from '../outside';
 import { heardKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask } from '../topics';
-import { ASK_HORROR, ASK_SKY } from './common';
+import { ASK_HORROR, ASK_SKY, ASK_SONG } from './common';
 import type { Asks } from './types';
 
 const [ID, LENT] = ['johansen', 'paper_given'];
@@ -34,6 +34,7 @@ export const JOHANSEN: Asks = {
     ask('turned', 'Why did you turn the ship round?', "[evenly] It was gaining, and she hadn't the steam up to run from it. I set the engine full ahead, with nobody to mind it, and went up and put the wheel over. [pause] One asks the captain, for a thing like that. I'd only Briden."),
     ask('hear', 'Do you hear it still?', "[evenly] It's Briden I hear. He looked back at it once, from the deck, and he began to laugh. He was ten days about it."),
     { ...ask('sky', ASK_SKY, "[firmly] I could find Canopus blind. There's no star where you're pointing. [pause] There was a DOOR there. I couldn't tell you if it was standing up or lying down."), claimed: true },
+    { ...ask('song', ASK_SONG, "[evenly] We'd fog, the night before the island. One whistles, and counts, and if there's land about it comes back. [pause] I whistled five. I got back SEVEN."), claimed: true }, // (seven notes to a line)
     { ...ask('english', 'Why did you write it down in English?', "[stiffly] So that my wife can't read it. She has only the English for the shops. [pause] She asked what I shout about, in the night. I told her, bad weather."), again: true },
     { ...ask('landing', 'What sort of ship was the Emma?', "[warming] Two masts, and very wet. She'd do eleven knots, if nobody told the captain. [pause] [quietly] Her rail came up with the island, and her log. They're in the weed, by the shore. Green was writing it when they opened fire, and he stopped in the middle of a word. [pause] I've tried all the words it could be."), marks: 'rlyeh_landing' },
   ],

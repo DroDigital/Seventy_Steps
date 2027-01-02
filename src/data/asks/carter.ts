@@ -7,12 +7,12 @@
  */
 
 import { GOOD } from '../outside';
-import { askedKey, courtesyKey, deedKey, HE_SPOKE, replyKey, stepStruck, stepTaken, turnedKey, turningKey } from '../outsideKeys';
+import { askedKey, courtesyKey, deedKey, HE_SPOKE, replyKey, stepStruck, stepTaken, sungKey, turnedKey, turningKey } from '../outsideKeys';
 import { REGIONS } from '../regions';
 import { CARTER_SAYS } from '../roads';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
-import { ASK_HORROR, ASK_KEY, ASK_LIKE_THIS } from './common';
+import { ASK_HORROR, ASK_KEY, ASK_LIKE_THIS, ASK_SONG } from './common';
 import type { Asks } from './types';
 
 const [ID, ONLY] = ['carter', 'only_offered'];
@@ -47,6 +47,9 @@ export const CARTER: Asks = {
     { ...ask('like', ASK_LIKE_THIS, "[quietly] He told me where to find a city I'd lost, and had something saddled to take me there. [pause] It was all quite true. I only noticed how fast we were going."), first: true, claimed: true },
     ask('who_is_he', 'Who is the tall man?', "[low voice] Nyarlathotep. He came down a long hall to trumpets, and then he talked to me about Boston. [pause] He told me how to steer, and when to turn back. [dryly] He had told the bird something else."),
     ask('away', 'How did you get away from him?', "[plainly] I remembered that I could turn. I let go, and it was a long drop. [pause] Then I was in Boston, and the cat got up off the hearth and yawned at me."),
+    // ("rein your shantak when the first note lures"; and he was told it "only to taunt", and turned too late)
+    { ...ask('song', ASK_SONG, "[quietly] I was told to turn at the first note. [dryly] It may have been the fiftieth. [pause] How does the second line go? I was falling by then."), claimed: true },
+    { ...ask('second_line', 'Six and twenty thousand years.', "[after a while] As long as that. [pause] I told Parks that he needn't cover the chairs."), told: [askedKey(ID, 'song'), sungKey(1)] },
     { ...ask('who_else', 'Who else is in there with you?', "[quietly] Zkauba. He's a wizard, from Yaddith, and I was some thousands of years in him. He still drops in. [buzzing] It shivers. It is repellent. [pause] [quietly] I beg your pardon. Was that me?"), alive: WIZARD },
     // (data/bossMovesLast.ts: zkauba_clock and zkauba_hands, "his claws come round out of it": a roll as they come, or going back, is clear at every distance)
     { ...ask('wizard', 'Where is he now, your wizard?', "[dryly] On the terraces here. He goes through his clock, and it opens beside you, and his own hands come round out of it. Roll when you see them."), told: askedKey(ID, 'who_else'), alive: WIZARD },

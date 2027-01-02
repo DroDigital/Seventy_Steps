@@ -10,7 +10,7 @@ import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask } from '../topics';
-import { ASK_HORROR, ASK_SKY, TAKE_BACK_NOTHING } from './common';
+import { ASK_HORROR, ASK_SKY, ASK_SONG, TAKE_BACK_NOTHING } from './common';
 import type { Asks, Question, Remark } from './types';
 
 const ID = 'peaslee';
@@ -51,6 +51,7 @@ export const PEASLEE: Asks = {
       ),
       claimed: true,
     },
+    { ...ask('song', ASK_SONG, "[dryly] I've put that to everybody on the grounds. They all say no. [pause] [slowly] And then every one of them has asked me what the words were."), claimed: true },
     {
       ...ask(
         'breakfast', 'What made you a psychologist?',

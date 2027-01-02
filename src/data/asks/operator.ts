@@ -10,7 +10,7 @@ import { GOOD } from '../outside';
 import { CONFIDED, deedKey, keptKey, lostKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
-import { ASK_AFRAID, TAKE_BACK_NOTHING } from './common';
+import { ASK_AFRAID, ASK_SONG, TAKE_BACK_NOTHING } from './common';
 import type { Topic } from '../npcs';
 import type { Asks } from './types';
 
@@ -37,6 +37,17 @@ export const OPERATOR: Asks = {
     // (data/entities/named.ts: it never leaves its place. data/bossMovesFirst.ts: tomb_voice takes the mind of whoever is within ten metres; tomb_gases come up over the opening within four)
     { ...ask('afraid', ASK_AFRAID, "[briskly] Being hung up on. [pause] It can't come after you, so it has to keep you TALKING. Don't stay on the line with it. Go in, hit it, and get well away again. And when the ground breathes out, don't be over it."), ...AWAKE, first: true, alive: HELD, when: [at(QUEST, 3)] },
     { ...ask('afraid_rested', ASK_AFRAID, "[drowsily] Of my ringing off, I suppose. [pause] It can't get out, you know. You go in, and hit it, and come away. [yawning] Only don't stop to chat."), ...RESTED, first: true, alive: HELD, when: [at(QUEST, 3)] },
+    // (the eleven of the telegram lie at St. Mary's, and the investigator lay down on a bench in the reading room: data/intro.ts. She knows people by their breath, and is the only one who can hear
+    // that side from this one. Before her own line is hung up every other is dead)
+    {
+      ...ask(
+        'song', ASK_SONG,
+        "[low] It's come up on two lines, since that night. [pause] One's the ward at St. Mary's, where they've put the sleepers. Nobody talks. They breathe, all eleven of them, and they do it TOGETHER.",
+        "[quietly] The other's the library. That's just the one. [pause] I know people by their breathing. [gently] I didn't like to say.",
+      ),
+      ...AWAKE, claimed: true, when: [at(QUEST, 'done')],
+    },
+    { ...ask('song_rested', ASK_SONG, "[drowsily] Mm. It's on the board all night. I've left it plugged in. [pause] [yawning] One goes off to it so nicely."), ...RESTED, claimed: true },
     { ...ask('the_couple', BEST, `${COUPLE} I've still got their plug in.`), untold: RESTED.told },
     { ...ask('the_couple_rested', BEST, "[drowsily] There was a couple who never could hang up. 'No, you first.' [yawning] I took their plug out, I think. It was in the way."), ...RESTED },
     { ...ask('the_couple_since', BEST, `${COUPLE} I've put their plug in again.`), told: RESTED.untold },

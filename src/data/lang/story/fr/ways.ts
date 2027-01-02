@@ -81,7 +81,7 @@ export const FR_WAYS: StoryTable = {
     "The stars are coming down to look.": "Les étoiles descendent pour regarder.",
   },
   azathoth: {
-    "A thin piping. It has no tune.": "Un sifflement grêle. Il n'a pas d'air.",
+    "A thin piping. You know the tune.": "Un sifflement grêle. Vous connaissez l'air.",
     "The road ends where the floor does.": "La route s'arrête là où s'arrête le sol.",
     "The dancers do not turn to look. They have nothing to look with.": "Les danseurs ne se retournent pas pour regarder. Ils n'ont rien pour regarder.",
   },

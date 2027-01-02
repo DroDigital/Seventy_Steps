@@ -7,8 +7,9 @@
  */
 
 import { replyKey, turningKey } from '../outsideKeys';
+import { seen } from '../speech';
 import { ask } from '../topics';
-import { ASK_HORROR, ASK_KEY, ASK_LIKE_THIS, ASK_SKY } from './common';
+import { ASK_HORROR, ASK_KEY, ASK_LIKE_THIS, ASK_SKY, ASK_SONG } from './common';
 import type { Asks } from './types';
 
 const ID = 'nathaniel';
@@ -35,6 +36,7 @@ export const NATHANIEL: Asks = {
     ask('margins', 'What did it leave behind, when it went?', "[uneasy] Notes. It went round the libraries, and corrected the books in ink. Pages of it, over my name, in three languages that I can't read. [dryly] I've had to pay for the books."),
     ask('after', 'What comes after men?', "[mildly] Beetles. Five of them had desks near mine. They were hard workers, and I liked them. I asked what had become of us, and they all began to talk about something else."),
     { ...ask('sky', ASK_SKY, "[slowly] It was my class. The whole room of them, up there, with their pens ready, and it was still that Thursday. They were waiting for me to go on. [pause] I'd opened my mouth."), claimed: true },
+    { ...ask('song', ASK_SONG, "[dryly] No. I've no ear for music.", seen('He hums it while he looks for his pen, and he hums it to the end.'), "[absently] Wingate used to knock on the wall, at night. [pause] I never found out what he wanted."), claimed: true },
     ask('jevons', 'What was the lecture about?', "[warming] Jevons. He held that trade goes bad when there are spots on the sun. It's a lovely piece of work, and quite wrong. [ruefully] I was told that I came round explaining it, to a doctor and a housemaid. Neither of them had a question."),
   ],
 

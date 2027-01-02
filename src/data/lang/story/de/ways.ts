@@ -81,7 +81,7 @@ export const DE_WAYS: StoryTable = {
     "The stars are coming down to look.": "Die Sterne kommen herab, um zu schauen.",
   },
   azathoth: {
-    "A thin piping. It has no tune.": "Ein dünnes Pfeifen. Es hat keine Weise.",
+    "A thin piping. You know the tune.": "Ein dünnes Pfeifen. Die Melodie kennt ihr.",
     "The road ends where the floor does.": "Die Straße endet, wo der Boden endet.",
     "The dancers do not turn to look. They have nothing to look with.": "Die Tänzer wenden sich nicht um. Sie haben nichts, womit sie schauen könnten.",
   },

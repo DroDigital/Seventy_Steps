@@ -8,7 +8,7 @@
 import { GOOD } from '../outside';
 import { deedKey, replyKey, turnedKey, turningKey } from '../outsideKeys';
 import { ask } from '../topics';
-import { ASK_HORROR, ASK_KEY } from './common';
+import { ASK_HORROR, ASK_KEY, ASK_SONG } from './common';
 import type { Asks } from './types';
 
 const ID = 'kuranes';
@@ -45,6 +45,7 @@ export const KURANES: Asks = {
       marks: 'dream_onyx_stair',
     },
     { ...ask('sky', 'What does the sky look like from here?', "[lightly] One sees it from behind, as one does a carpet. It's all knots. [pause] There's a small light on the far side that goes along by itself, and stops, and looks up. [gently] I expect that's you."), claimed: true },
+    { ...ask('song', ASK_SONG, "[lightly] My nurse used to sing it to me, at Trevor Towers. I asked her once where she had it from. [pause] [puzzled] She said that she had it from me."), claimed: true },
     ask('fishermen', 'What does one do here, for ever?', "[brightly] I'm teaching some fishermen to talk Cornish. They're very willing. [pause] [ruefully] But I can only do the vicar, so that's how they all talk."),
   ],
 

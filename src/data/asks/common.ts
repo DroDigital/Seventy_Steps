@@ -10,6 +10,8 @@ export const ASK_HORROR = 'What do you know of the horror here?';
 export const ASK_AFRAID = 'What is it afraid of?';
 /** Of the thing in the night sky, from those who were under it. No two saw the same. */
 export const ASK_SKY = 'Did you see it?';
+/** Of what is sung there, from those who have something to say of it (docs/OUTSIDENESS.md 4.6). */
+export const ASK_SONG = 'Did you hear it?';
 /** Of those who have been claimed before: what they say to it is always plain. */
 export const ASK_LIKE_THIS = 'Was it like this for you?';
 /** Of whoever knows one of the nine turnings, once Kuranes has said what they are. */

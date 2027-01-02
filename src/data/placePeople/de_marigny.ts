@@ -6,7 +6,7 @@
  * answers is a deed, and none of them has a say in how the dream ends: the key and the nine turnings are all that the gate asks for.
  */
 
-import { ASK_HORROR, ASK_KEY } from '../asks/common';
+import { ASK_HORROR, ASK_KEY, ASK_SONG } from '../asks/common';
 import { GOOD } from '../outside';
 import { askedKey, heardKey, replyKey, turningKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
@@ -156,6 +156,7 @@ export const DE_MARIGNY: PlacePerson = {
       { ...ask('horror', ASK_HORROR, "[lowering his voice] The Guide. I've a page on him, by a man who stood there. A light comes out of his sphere, and swings across from his right hand. [pause] Don't run ahead of it. ROLL through, to where it began."), first: true, alive: 'umr_at_tawil' },
       ask('legion', 'What was Carter like, in the Legion?', "[amused] He marched very well, and he was never there. [pause] [softly] I took him down under Bayonne, on a furlough, to see something. He took his cap off to it."),
       ask('the_clock', 'Who made your clock?', "[warmly] It came in a crate, from a man who had been to Yian-Ho. Nobody else ever has, so I've had nobody to ask. [pause] There's a small door in the foot of it. I lose things in there."),
+      { ...ask('song', ASK_SONG, "[listening] I had it from the clock. [pause] It has never kept time, in all the years that I've had it. [softly] Hear it now.", seen('Long and short, long and short, and the seventh held.')), claimed: true },
     ],
     questions: [
       {
