@@ -53,6 +53,7 @@ import { SHELTER_GLSL } from './shelter';
 import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
+import { LANTERN } from '../../data/tuning';
 import { LANTERN_CAST } from '../../data/lanternLook';
 import { SCULPTED_FRAG } from './sculpted';
 import { LANTERN_PAINT_GLSL } from './lanternCast';
@@ -418,8 +419,8 @@ uniform float uCharacter;
 uniform float uMarkCharacters; // 1: a character's pixels carry alpha 0.75, which the post pass keeps the colour of (round 34)
 uniform float uOpacity;
 uniform float uCharacterLight;
-uniform float uLanternSelf; // the investigator's share of their own lantern
-uniform float uSelfMax; // the brightest anything lights the investigator
+#define uLanternSelf ${LANTERN.self.toFixed(3)} // the investigator's share of their own lantern (two numbers that never change: the land has no vector over for them)
+#define uSelfMax ${LANTERN.selfMax.toFixed(3)} // the brightest anything lights the investigator
 uniform float uLanternFacing;
 uniform float uWakeGlow;
 #ifdef CREATURE_MODEL

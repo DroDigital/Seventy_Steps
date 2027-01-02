@@ -17,7 +17,11 @@
 export const MATERIAL_UNIFORMS = /* glsl */ `
 uniform vec3 uFill; // the moon's fill: its share of the moon's light, how much of that a face turned down keeps, how far it is cooled
 uniform vec3 uGloss; // this material's highlight: strength, tightness, the share of its own colour the highlight keeps (metal)
+#ifdef FIGURE_LIT
+#define uMoss vec3(1.0) // (nobody has moss on them: a person's material has no room for what it never asks)
+#else
 uniform vec3 uMoss; // what grows where the wet lies: what the stone's colour is multiplied by, the realm's own
+#endif
 uniform vec2 uGrime; // this material's weathering: streaks down what stands upright, moss on its ledges
 uniform vec4 uRoad; // a road's wear: cobbles gone, dirt drifted in, standing water, how ragged its edge is
 uniform vec3 uLeafGlow; // the light the realm's leaves give of themselves (a dreaming realm's luminous growth)

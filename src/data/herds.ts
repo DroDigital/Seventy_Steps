@@ -93,7 +93,7 @@ export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
     { critter: 'fish', count: [1, 1], every: 64, share: 0.2, spread: 9, ground: { pool: true, depth: [0.025, 0.085], slope: 1 } }, // (left there by the sea as the city rose: the water does not cover it)
     { critter: 'crab_pale', count: [2, 6], every: 52, share: 0.5, spread: 4, ground: { wall: [0.6, 7], slope: 0.4 } },
   ],
-  mountains: [{ critter: 'seal', count: [2, 6], every: 64, share: 0.62, spread: 15, apart: 2.5, ground: { pool: true, depth: [-0.55, -0.1], slope: 0.4 } }], // by the black water in the ice
+  mountains: [{ critter: 'seal', count: [2, 6], every: 64, share: 0.62, spread: 11, apart: 2.5, ground: { pool: true, depth: [-0.55, -0.1], slope: 0.4 } }], // by the black water in the ice
   arkham: [{ critter: 'rabbit_far', count: [1, 4], every: 64, share: 0.7, spread: 7, bitten: 0.12, ground: { road: [3, 20], slope: 0.22 } }],
   providence: [{ critter: 'pigeon', count: [5, 11], every: 52, share: 0.8, spread: 3.4, bitten: 0.05, ground: { road: [-6, 0.6], wall: [1.2, 13], slope: 0.16 } }], // on the stones of the street, before the houses
   vermont: [{
