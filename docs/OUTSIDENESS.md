@@ -10,12 +10,13 @@ And later the same day, while it was being built: "Side note: The other endings 
 
 The design was written the same day, then tried by three critics (the tales, six kinds of player, the code) and mended by what they found. Words in quotation marks with a tag are the tale's own, checked letter by letter: `[dwh]` *The Dreams in the Witch
 House*, `[dq]` *The Dream-Quest of Unknown Kadath*, `[dh]` *The Dunwich Horror*, `[n]` *Nyarlathotep*, `[wid]` *The Whisperer in Darkness*, `[hd]` *The Haunter of the Dark*, `[soi]` *The Shadow over Innsmouth*, `[b]` *The Book*, `[az]` *Azathoth*,
-`[cdw]` *Charles Dexter Ward*, `[td]` *The Thing on the Doorstep*, `[tgsk]` *Through the Gates of the Silver Key*, `[p122]` *Astrophobos*, `[p289]` *Fungi from Yuggoth*, `[cu]` *The Cats of Ulthar*, `[cc]` *The Call of Cthulhu*. *Italics* are the game's words or proposed ones.
+`[cdw]` *Charles Dexter Ward*, `[td]` *The Thing on the Doorstep*, `[tgsk]` *Through the Gates of the Silver Key*, `[p122]` *Astrophobos*, `[p289]` *Fungi from Yuggoth*, `[cu]` *The Cats of Ulthar*, `[cc]` *The Call of Cthulhu*, `[p]` *Polaris*, `[mez]` *The Music of Erich Zann*. *Italics* are the game's words or proposed ones.
 
 ## 1. In one page
 
-One night early on the crickets stop, and the investigator finds that he is looking up. Between Hydra and Argo Navis, where there is no star, something opens, and it is the loveliest thing he has ever seen, and it does not stop opening. When the crickets begin
-again some time is gone and one side of his face is a little burnt.
+One night early on the crickets stop, and the investigator finds that he is looking up. All the stars are singing to one place, between Hydra and Argo Navis, where there is no star, and what lies there is asleep. It is the loveliest thing he has ever heard or seen. Then it turns over, and they stop; and then they turn to him. When the crickets begin again some time is gone and one side of his face is a little burnt, and when he tries to wake, he cannot. There were eleven sleepers in Arkham when he came; he makes it twelve.
+
+What is sung there, to whom, and how one makes it stop: that is what the long road to the Court is about from this night on (§4), and the three endings are three answers to it.
 
 Nothing is said about it. But the next person he speaks to asks whether he was out in it, and from then on there is a thought now and then that he agrees with. People ask him things, and he can answer; often one of his answers is a little better put than the
 others, and kind, and does harm. And when the first horror of a land falls, a tall man in a good coat is standing there. He says thank you. He would only like one small thing.
@@ -223,7 +224,7 @@ Written out of the data by `tests/goodTable.ts`, and held to it by a test: when 
 | Wingate Peaslee | *I saw something. I have lost the time between.* | 3 | *Nothing worth your worrying over.* |
 | Wingate Peaslee | *Yes. I was asked not to say whom.* | 3 | – |
 | St. John's Friend | *I have it here.* | 5 | *It was not there.* |
-| St. John's Friend | *It was in the sky, and it made no sound at all.* | 3 | *It was only a bat.* |
+| St. John's Friend | *It was in the sky. It was singing.* | 3 | *It was only a bat.* |
 | Dr. Marinus Willett | *He said that he was dust before I was born.* | 3 | *He had nothing to say.* |
 | Albert Wilmarth | *Keep them. Whoever wrote the note did not write those.* | 5 | *They are his. I will take them up to him.* |
 | Albert Wilmarth | *Write back, and ask him about his dogs.* | 5 | *They are his. I will take them up to him.* |
@@ -282,15 +283,24 @@ Written out of the data by `tests/goodTable.ts`, and held to it by a test: when 
 
 Some answers look kind and are not: to burn what Khephnes has written (5) and to give Mr. Ward one's blood (5) are wrongs, and what each of them has said just before warns of it. Some look hard and are only true. And some keep faith and take nothing off, because nobody's trouble ends by them: *Nobody.* to Professor Peaslee, whom one has seen and promised not to name, is the plainest.
 
-## 4. The Claim: what is seen in the sky
+## 4. The Claim: what is sung in the sky
+
+The author's words of 2 January 2027, after a picture of its first version, by which everything here is held: "The aerial encounter should evoke profound terror while maintaining an eerie, cinematic beauty and dramatic intensity. The composition and design must embody incomprehensible Lovecraftian cosmic horror, ensuring the aesthetic never appears cartoonish, ridiculous, or underdeveloped." · "It should also be integrated in the sky extremely well so it doesn't look out of place and has smooth transitions and animations." · "consider voicing the godly encounter in the audibly best and most lore accurate way possible" · "also make sure the encounter stays meaningful/impactful to the games story, etc. and is not just eye/ear candy".
 
 ### 4.1 What it is
 
-"It was in the sky. A definite point among the stars had a claim on him and was calling him. Apparently it was a point somewhere between Hydra and Argo Navis" `[dwh]`: the only thing in the skies of the tales that belongs to the Black Man's own story, that claims *one* person, that has a bearing one can find again, and that Lovecraft does not describe by a single word. So it may be dressed, and every
-garment is his: its beauty from *Azathoth* ("And one night a mighty gulf was bridged, and the dream-haunted skies swelled down to the lonely watcher's window to merge with the close air of his room"; "Noiseless infinity eddied around the dreamer"), its turn from *Astrophobos* ("Crept a red delirious change"), its three colours from the witch house's "blaze of unknown, alien light in which yellow, carmine, and
-indigo were madly and inextricably blended". That they come one after another, the lovely one first, is ours.
+**The sleepers of Arkham cannot be woken because something is being sung to sleep, and whoever can hear it sleeps too. On this night he hears it, and is the twelfth.**
 
-It has **no name on the screen and no title card.** The journal, afterwards: *Between Hydra and Argo Navis. There is no star there.* Nobody in the game explains it, the tall man least of all: he never says that he sent it.
+That is the question the game opens with (the telegram: *Peaslee found asleep in the library Monday, and cannot be woken*), and it is what its three endings speak of already, each in the words it has always had: *The piping has stopped. [...] Sleepers... breathing. Wake.* (the seal); *Somewhere the blind god turns in its sleep, and the flutes begin again, far off... and you, who silenced them, are the one they play for now.* (the herald). Between the two stood nothing until now. This is where it stands.
+
+**What the tales have.** At the centre of everything something sleeps and is sung to: "the blind idiot god Azathoth, Lord of All Things, encircled by his flopping horde of mindless and amorphous dancers, and lulled by the thin monotonous piping of a daemoniac flute held in nameless paws" `[hd]`. A star sings a watcher to sleep, "soothing me to traitorous somnolence with a damnable rhythmical promise which it repeated over and over" `[p]`, and the man in that tale has not woken since: "And I am still dreaming." `[p]` That singing can be heard from the sky, and leads there: Carter was told of "a far-off singing in the high aether" `[dq]` and "turn when the singing sounds" `[dq]`, and where "the siren song of night and the spheres" `[dq]` would have taken him was the throne. Erich Zann played so as not to hear it, "an exquisitely low and infinitely distant musical note" `[mez]`. And the place in the sky is the Black Man's own: "It was in the sky. A definite point among the stars had a claim on him and was calling him. Apparently it was a point somewhere between Hydra and Argo Navis" `[dwh]`, the one thing in the skies of the tales that claims *one* person, has a bearing one can find again, and is not described by a single word.
+
+**What is not in them is never said:** that the world would end if it woke. Nobody knows what would happen if they stopped. (*I never heard of anybody who tried,* says Carter.) No name is given, no title card, and nobody explains it outright. The tall man never says that he sent it. Of himself he says what he has always said: *I am the one of us who can go out. The others have to be sung to.*
+
+**What one sees.** The stars are the tips of it. From each of them a line no thicker than a hair runs inward, a light going along it, over the whole of the sky, and hundreds of them plait into cords, and the cords into three great ones that come together in a point where there is no star. What he took for the sky is its body, and what he took for its body is the night behind. It is built as some things in the sea are that nobody thinks beautiful until he has seen one open (a basket star), and as the men of that time drew who drew with hairs (Harry Clarke, for Poe). Its colours are the three that were "madly and inextricably blended" `[dwh]`, one after another, the lovely one first: gold, carmine, indigo. That order is ours; the turn is *Astrophobos*' "Crept a red delirious change" `[p122]`.
+It is never drawn over the sky but into it: behind the clouds, lit by it from above; its own light on the land and the shadows turning to it; the night's own grain, palette and haze on it as on everything. What has an outline of its own, petals, fingers, a figure, a face, an eye, it has not.
+
+**Afterwards one may understand**, and nobody says so: those who sing and what they sing to are one. Its voices are the overtones of one voice, as the stars are the tips of one body.
 
 ### 4.2 When
 
@@ -301,31 +311,61 @@ the roofs if there are roofs. `systems/hook.ts`' first omen stays and is what is
 
 ### 4.3 The scene (75 s)
 
-| | Time | Seen | Heard, and written for whoever does not hear |
-|---|---|---|---|
-| 1 | in play | his shadow has turned a little, though the moon has not | the crickets stop, the wind stops, last the lamp's hiss. *The crickets have stopped.* |
-| 2 | 0 to 6 s | the lens is already leaning southeast, slowly; it is not the player who turns it. It goes into his eyes. The night runs | his own breath |
-| 3 | 6 to 14 | a dark place between the stars. Dust of gold in it | nothing at all |
-| 4 | 14 to 34 | it swells down: folds in folds, petals of light upon petals, each opening on another sky; slow, noiseless. It turns as he turns his head, a beat late. This half is long on purpose. **From here he can look away** | one low, distant note. *A single note, very low.* |
-| 5 | 34 to 42 | it is nearer than the chimney it was behind | the note is nearer |
-| 6 | 42 to 54 | the change creeps in at the edges, gold to carmine; for one breath all three colours are blended. In the folds, small and moving, what he has just walked past: his own last minutes. Then **the petals close**, one after another from the rim inward, each a little late after the last, as fingers do. There are twenty | *A second note. It does not belong.* |
-| 7 | 54 to 64 | it settles: a small figure with a lamp, seen from behind, looking up. The figure lifts its head when he does | the heart |
-| 8 | 64 to 68 | a shaft, red-gold, on his head and hands and nothing else; the figure in the sky is lit at the same instant | the note stops |
-| 9 | 68 to 75 | indigo; then the stars. The picture begins at the grass, which lies outward from his feet in a ring, and rises. He is standing where he stood | *The crickets.* |
+It can be followed without a word: all the stars sing to one place; what lies there is asleep; he looks, and it turns over; they stop; and then every one of them turns to him and hushes him, as one does a child.
+
+| | Time | Seen | Heard | Written, for whoever does not hear |
+|---|---|---|---|---|
+| 1 | in play | his shadow has turned a little, though the moon has not | the crickets stop, the wind stops, last the lamp's hiss | *The crickets have stopped.* |
+| 2 | 0 to 6 s | the lens sinks behind him and looks up past him to the southeast, slowly; it is not the player who turns it. The stars flicker low, as in a wind | his own breath | |
+| 3 | 6 to 14 | from the stars, one after another, light runs inward along lines that were always there. The great ones come last and meet in the point | with each star one thin voice, hardly there, from where that star stands | *There is somebody singing. It is a long way off.* |
+| 4 | 14 to 34 | the whole of it, gold, over clouds that it lights from above; it opens, without haste, and the light goes along it with every note. **This half is long on purpose. From here he can look away** | at 14 one low note, infinitely distant. From 18 the song, two lines of seven notes; no word of it can be made out, and nobody draws breath. It is the loveliest thing in the game | *A single note, very low.* · *Something is being sung to sleep.* |
+| 5 | 34 to 42 | it comes down. What was behind the chimney is before it, before the clouds, before the hills; it is all round him | the next two lines, nearer; more voices than a choir has | |
+| 6 | 42 to 54 | the change creeps in from the rim, gold to carmine; the lines are vessels now, dark against a light behind them, and in the great ones one looks as through a window into another night, with other stars. At 45 all three colours stand in one sky. It tightens about him | a note that does not belong; and under the song, so low that one feels it first, somebody turns over, and mutters. His own heart | *A second note. It does not belong.* · *Something has turned over.* |
+| 7 | 54 to 59.6 | everything stands still. Every line of it slowly draws straight, as hair stands on end. The point goes dark | **nothing at all.** Not his own breath. At 59 all of them draw breath, once | *They have stopped.* |
+| 8 | 59.6 to 64 | the light lets go of the point and runs outward along every line, into the stars; and where the lines were there are only stars, many more than before. A line that points at you is seen as a star | *shhh*: close by, from all round, sung under the breath: the song's first words | *Somebody is being hushed. There is nobody else here.* |
+| 9 | 64 to 68 | a light on his head and hands and on nothing else | it grows dull, as it does for one who falls asleep | |
+| 10 | 68 to 75 | indigo; the stars go out, one after another, the last of them over the point. The picture begins again at the grass, which lies outward from his feet in a ring, and rises. He is standing where he stood | one cricket; the others; the wind | *The crickets.* |
 
 Afterwards he has the control back and nothing is said. The ring lies there for the whole journey, a long way round it nothing else is changed, and it is the only proof.
 
-**Looking away is the first answer of the game.** The first 14 seconds are firm. From beat 4 on the bar says *[E] look away*: held for 0.7 s it tears his head down, and the crickets are there. The first thing in the journal is then a refusal, *I looked away.*, and it weighs nothing. He is claimed all the same. Esc and Start pause it like any scene of its length.
+**To look away is the first answer of the game.** The first 14 seconds are firm. From beat 4 on the bar says *[E] look away*: held for 0.7 s it tears his head down, and the crickets are there. Neither answer is the better one (§2, 9): both are worth one insight. Whoever looks away knows that one can (*I looked away. It went on without me, and I can hear how.*), keeps his mind whole and the hours of the night, and has not seen the end of it; whoever stays has seen it, and has lost a fifth of his mind and the rest of the night. He is claimed all the same. It weighs nothing on the page. Esc and Start pause it like any scene of its length.
 
-**For every eye.** The lens never opens while it moves in: it is the thing that comes nearer. Never more than three changes of brightness in a second, the red held under the share at which it counts as a flash (carmine is (176, 36, 52)) and taken over three seconds at least; it is the hue that turns, not the light. With motion reduced: no roll, a cut instead of the lean, a third of the pace.
+**For every eye and ear.** The lens never opens while it moves in: it is the thing that comes nearer. Never more than three changes of brightness in a second, the red held under the share at which it counts as a flash (carmine is (176, 36, 52)) and taken over three seconds at least; it is the hue that turns, not the light. With motion reduced: no roll, a cut instead of the lean, a third of the pace. Nothing in it is loud all at once: it is the silence that frightens.
 
-### 4.4 Afterwards
+### 4.4 Afterwards, in the sky
 
-It stays for the rest of that night, closed, about as large as the moon. From then on it is there **in the last part of every night** and nowhere else: *It's under us just now,* says Gilman. *It comes up before morning. I used to look forward to morning.* It **grows with him**: some 2 degrees across at I, 4 at II, 7 at III, 12 at IV; at V it is not there any more, there is no need. At each step, and when each of the four seals
-is broken, it opens for six seconds. Looked at for three seconds, the first time in a night, it answers with the note and a mind made a little calmer. Left standing idle he turns to it: up in the last part of the night, and otherwise to the ground, "staring at a certain vacant spot on the floor" `[dwh]`.
+From then on it is there **in the last part of every night** and nowhere else: a small figure of hairs between the stars about the point. *It's under us just now,* says Gilman. *It comes up before morning. I used to look forward to morning.* It **grows with him**: some 2 degrees across at I, 4 at II, 7 at III, 12 at IV, and pales again with what he does well; at V it is not there any more, there is no need. At each step, and after each of the four seals it opens for some seconds and is heard (§4.6). Looked at for three seconds, the first time in a night, it answers with the low note and a mind made a little calmer. Left standing idle he turns to it: up in the last part of the night, and otherwise to the ground, "staring at a certain vacant spot on the floor" `[dwh]`.
 
-*Did you see it?* can be asked of those who were under the same sky, and no two saw the same: Peaslee, Morgan, Gilman, Curtis, Zadok, Wilmarth, Willett, Merluzzo, Dyer; and Johansen, a seaman, who steers by Argo: *I could find Canopus blind. There is no star where you're pointing. There was a door there, that night.* Zamacona, with a mile of rock over him: *There is no sky here, señor. I saw the sun over Luarca all the same.* Akeley: *They
-don't let me look up.* Gilman says where it is without raising his head, and asks which side of the face.
+**And the stars keep time.** From that night on all the stars of the game grow a little brighter and a little darker together, hardly to be seen, in the measure of the song. Nobody mentions it. In the nights before it they twinkle each as it likes.
+
+*Did you see it?* can be asked of those who were under the same sky, and no two saw the same: Peaslee, Morgan, Gilman, Curtis, Zadok, Wilmarth, Willett, Merluzzo, Dyer; and Johansen, a seaman, who steers by Argo: *I could find Canopus blind. There's no star where you're pointing. There was a DOOR there.* Zamacona, with a mile of rock over him: *There is no sky here. There's a mile of rock. I saw the sun over Luarca all the same.* Akeley: *They
+wouldn't let me look up.* Gilman says where it is without raising his head, and asks which side of the face.
+
+### 4.5 Its voice
+
+**The words** are those of the star in *Polaris*, which Lovecraft wrote for exactly this, ten lines, five couplets: they begin "Slumber, watcher, till the spheres" `[p]` and end "Shall the past disturb thy door" `[p]`. They and the tune stand in `src/data/claimSong.ts`; picture and sound are both made from it, so that with every note a light runs in along the lines and the stars that sing it grow bright together ("synchronous with vague visual changes" `[dwh]`).
+
+**The tune.** Seven notes to a line, long and short by turns, as one rocks. Everything in it is an overtone of one tone, 36.7 hertz, which is not heard until the thing stirs. The call in it, twelve to ten, is the falling third with which a child is called in everywhere on earth. Twelve to eleven is a step no piano has: *it does not belong*. Every couplet ends on a note that wants to go on; only the fifth comes home, and that one is piped at the Court and nowhere else.
+
+**Who sings.** The people of this game. "After a time the hearer began to translate the waves into speech-forms known to him" `[tgsk]`: each of some two dozen of them has said the rhyme once, and is set to the notes, a hundred and more voices out of theirs, men and women, old and young. Nobody draws breath, nobody's voice trembles. That he half knows them is the whole of it, and nobody in the game says it.
+
+**Who is sung to.** "the vast Lord of All in darkness muttered / Things he had dreamed but could not understand" `[p289]`. Under the song, from 42 s, lies a voice that is hardly one: "so much of their ghastly, infra-bass timbre spoke to dim seats of consciousness and terror far subtler than the ear" `[dh]`, and "vaguely that of half-articulate" `[dh]` words. They are the investigator's own: the five pages of his notebook with which the game begins, as the narrator read them, four times slower and two octaves down. What it mutters in its sleep is his life. Nobody is ever told. Whoever plays it four times as fast will find it.
+
+**No** demon's voice, no growl, no stroke of the whole orchestra, no whisper that says something dreadful, no church organ; and no sweet choir either. How it was made, what was asked for and measured: [SOUND.md](SOUND.md).
+
+### 4.6 What it does to the story
+
+1. **He tries to wake.** At the first rest after it, whatever he answered, the notebook is read aloud, for the first time since the opening, in the same voice. Until this night it was a journey he had gone on; from now on he is one of those it is about:
+   > *There is a tune in my head that was not there yesterday. · I tried to wake. I have had the trick of it since I was a boy: one holds one's breath, and opens one's eyes. · I opened them. It was all still there. · Eleven, Armitage said. I make it twelve.*
+   The journal's lead is *Between Hydra and Argo Navis*, and says what there is to find out, no more: *who sings, and how one makes them stop.* It closes at the Court.
+2. **The song gets its words.** The main road asks for four seals, and the song has four couplets and one. When a seal has been broken, and he stands under an open sky again and out of any fight, the point opens for nine seconds and two lines are sung, and now one understands them. A page of the journal, *What is sung*, has ten lines, and those he has not heard are blank. Who has all eight knows what it promises: *Stars that soothe and stars that bless With a sweet forgetfulness.* The last two, *Only when my round is o'er Shall the past disturb thy door*, he reads at the Court, as the flutes play them. Each seal therefore brings him nearer to the door and deeper into the sleep: that is the tale's own bargain.
+3. **Others have heard it.** *Did you hear it?* stands beside *Did you see it?* for those who have something to say of it: the elder Peaslee, who hums it, asleep and awake; Gilman; Carter, who was told when to turn, and turned, and asks what the second line was; Kuranes, whose nurse sang it to him (*She said she had it from me.*); Johansen, of the whistles in the fog; the two priests, who lay a finger on their lips; Zann, who is dumb, and plays over it, and writes *One has to be louder.* And Mazurewicz has heard it from himself: *What is it that you say out there? The same words, over and over. I know the prayers. That's not one.* (He has asked that since the day his talk was written.)
+4. **The two roads are two answers to it.** *With the tall man* one need not be sung to, one belongs to those who sing: at each of his steps it is heard again, the first line, each time by fewer and from nearer by, a hundred, twelve, three, one; the one is his own voice. At V there is nothing to hear any more. *Among those one stood by* somebody makes a noise against it: the kitten comes in and knocks something over, Mazurewicz says his prayer and the whole house is awake, somebody sings at the top of his voice and badly, and at the last rest before the Court a street of people calls one in, on the same two notes: twelve, ten. It is how one is called in to supper. (What comes of itself on that road: §8.5.)
+5. **At the Court the flutes play it.** On the last road, where a board says today that the piping has no tune: *A thin piping. You know the tune.* In the hall it is under everything that happens.
+6. **The three endings answer it**, each in the words it has. *The seal*: seven voices, louder than it, and it stops; that is why the sleepers breathe and wake, all twelve. *The key*: he goes where it is not sung, behind those who sing ("You were never meant to stay."). *The herald*: it is he whom they play for now.
+7. **The tall man has heard it all along.** His recorded line in the Piping Dark, *You had a tune in your head as you came in. What was it?*, has had its answer from this night on.
+
+**Never:** that the world ends; that a voice says who it is; that one of the two children is heard or named in it; that it is used to startle.
 
 ## 5. Talking
 
@@ -581,6 +621,8 @@ The same clock as the limbs' (§7.3; `data/limbStirs.ts` and the rule beside it)
 
 Half of it is of no use, a third a small help, the rest a small nuisance; taken together it gives nothing, and a test holds it against the limbs' list, weight by weight.
 
+**Against the song.** When he is sung to out of the night sky (§4.6, 2), somebody here makes a noise before the second line is through. At II the kitten comes in by some way or other and knocks something over. At III whoever lives nearest says a prayer, and loud. At IV somebody sings who knows one hymn, and not all of it. And on the last night it is a street of people, calling one of theirs in on two notes. It is the only thing in the game that is louder than the stars, and it is why §9.2 asks for voices.
+
 **Not everywhere.** At Innsmouth there are none: "I wondered at the complete absense of cats and dogs from Innsmouth" `[soi]`. *Something is missing here. It was some time before I knew what.* In Dunwich and Vermont the whippoorwills do its warning: they stop, all at once. Under the Mountains it is a penguin, which is going the same way and takes no notice of him. In the desert, under the earth, on R'lyeh, on Yuggoth and beyond the Gate nothing alive would come, and there it is what he carries. In the Dreamlands there are more of them than anywhere.
 
 ### 8.6 What hangs on his strap
@@ -770,7 +812,8 @@ other players; Chinese and Russian.
 | `systems/fairCopy.ts` | the tall man's fair copy: when he speaks of it, and which page counts |
 | `systems/answers.ts` | `openAsks`, `answer` |
 | `systems/steps.ts` | which step is due, and taking it: key, event and save first, the scene after |
-| `systems/claim.ts`, `render/claimSky.ts` | the sky: when; and the thing itself, marched into a square of the sky by direction, so that the dome, the water and the hall's mirrors all read it |
+| `data/claimSong.ts`, `data/claimSound.ts`, `render/audio/claimVoice.ts` | the words, the tune and its times, by which both the picture and the sound are made; the parts of the recording and how loud each is; what plays them by the scene's clock |
+| `systems/claim.ts`, `data/claimScene.ts`, `render/claimBody.ts`, `render/claimSky.ts` | the sky: when; the scene second by second; the thing itself, some two thousand lines posed each frame; and how it is laid between the stars and the clouds, for the dome, the water and the hall's mirrors alike |
 | `systems/tallMan.ts` | he comes, stands, speaks, goes; Meadow Hill, the corner, the Court |
 | `systems/influence.ts`, `data/whispers.ts`, `data/wrongs.ts` | the voice; what is a little wrong; `asSeen` |
 | `systems/bargains.ts`, `data/bargains.ts` | the white stones |
@@ -833,11 +876,14 @@ What it must not do: draw from `g.rng` (chance is `hash2` of the seed and a coun
 - **Truth**: every line of his that names a thing has a condition, and a test holds it to the world.
 - **How often**: a journey simulated at three paces keeps to §6.4.
 - **Parity** (§8.8): nobody's man, the one with the limbs at III, IV and V and the one in their midst at III, IV and V fight the same horrors, walk the same roads and keep the same purse. The corrupted one lies between equal and a little below nobody's man, so does the other, and the two are within 5 in 100 of each other. Azathoth stays the hardest fight of the game for all of them. If V loses more than IV, the tenth goes before the quarter.
+- **The song** (`tests/claimSong.test.ts`): every note is a whole overtone of the one tone and lies in its part of the recording; each couplet but the last ends on nine, the last on eight; the words are *Polaris*' own, letter by letter; nothing sounds from 54 to 59 s; whoever plays the game from the first night to the Court hears each of the ten lines once, in order, whichever horrors he puts down first; and looking away stops all of it.
 - **Picture**: the sky in ten frames before and after each round of work, its brightness and its red counted frame by frame; the body at each stage from behind, beside, in the hall's mirror, in water, in the saddle, on a stair, turned to stone; each blow as a row of frames.
 - **A new journey** begins clean. **Two at one screen**: the deeds are the host's, the companion's body does not change, and nothing false is shown. **The demo** has the sky, the first three stages whole, and names nobody who is not in it.
 - **Languages**: all of it in four. In German *das Draußen*, in French *le Dehors*, in Spanish *el Afuera* (as the translators settled it: something that can be let in). He says *Sie*, *vous*, *usted* from III on; the investigator's own thoughts and his friends do not.
 
 ## 13. Voices
+
+**The song in the sky** is made of the people's own voices, and what is sung to mutters in the narrator's (§4.5). The page of §4.6, 1 is the narrator's too.
 
 An answer that is spoken is recorded, or it is not spoken: unrecorded words are never shown as speech. In this order: what the three roads need said (§9); each one's own question and what they say to its answers; *Was it like this for you?*; what the horror is afraid of; the rest.
 
@@ -853,3 +899,4 @@ The work goes on without waiting for these; what is taken meanwhile stands first
 3. The notice THE CRAWLING CHAOS WATCHES, which names him in the first hours (taken: the same notice says *something tall is watching* until he has been named).
 4. How much of the answers is spoken. *Answered the same day: all of it; the account has the credits.*
 5. The numbers of the three roads (taken: seven voices, nine turnings of which the ninth is Carter's, seventy; `data/roads.ts` and `data/outside.ts` have them).
+6. Whether the films of the three endings use the song (§4). They say already that the piping stops or begins again; the tune, its flute and the voices lie ready as recordings (`public/audio/claim/`), and the last couplet is the only one that comes home. Nothing is changed in the films without them.

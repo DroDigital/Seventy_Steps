@@ -11,6 +11,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { SIM } from '../src/data/tuning';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import { emptyInput, type InputFrame } from '../src/core/input';
+import { createRng } from '../src/core/rng';
 import { createActorViews } from '../src/render/actorViews';
 import { bonesNow } from '../src/render/figureBones';
 import { loadFigureModels } from '../src/render/figureModels';
@@ -140,6 +141,7 @@ function through(f: Figure, growth: Growth, k: number): () => number {
 
 /** Him in the game, `at` this stage of the way, stepped as it steps. */
 async function stage(at: Stage, settle = 200) {
+  vi.spyOn(Math, 'random').mockImplementation(createRng(Number(process.env.SEED ?? 1))); // (a struck man is shaken by chance, and his coat with him: the same way every time. SEED=2 is another)
   const { g, player } = scriptedGame();
   for (const id of [...g.ecs.c.combatant.keys()]) if (id !== player) for (const c of [g.ecs.c.brain, g.ecs.c.combatant, g.ecs.c.actor, g.ecs.c.model]) c.delete(id);
   g.overworld ??= createOverworld('arkham');

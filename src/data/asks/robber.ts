@@ -52,7 +52,7 @@ export const ROBBER: Asks = {
       asks: ["[softly] You stopped twice on the path, to listen. I know that walk. [pause] There wasn't anything, I was listening too. What was it?"],
       replies: [
         { id: 'nothing', say: 'It was only a bat.', deed: 'nothing_seen', then: ['[after a pause] Yes. [lightly] We said bats.'] },
-        { id: 'told', good: GOOD.silence, say: 'It was in the sky, and it made no sound at all.', keeps: CONFIDED, stood: true, then: ["[thoughtfully] No sound. Then it's none of mine.", WATCHES, CORNER] },
+        { id: 'told', good: GOOD.silence, say: 'It was in the sky. It was singing.', keeps: CONFIDED, stood: true, then: ["[thoughtfully] Singing. [pause] Then it's none of mine.", WATCHES, CORNER] },
       ],
     },
   ],

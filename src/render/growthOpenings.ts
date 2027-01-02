@@ -200,7 +200,7 @@ export function clothOver(skin: FigureSkin, path: readonly THREE.Vector3[], side
 /** The flesh is not round, and its thickness is told as the mean of it: how much thicker it is at the most; how softly the cloth about it is asked for; how often it is looked at
  * in a frame; and from how far a push to how far it goes thin, and how thin (where a skirt is drawn over a bent knee there is no room behind it). `behind`: a point this far
  * behind the flesh is of another fold, and `most` is as far as it is ever pushed: or it came out on his other side. Metres. */
-const KEPT = { thick: 1.45, soft: 0.04, looks: 4, behind: 0.05, most: 0.09, tight: [0.01, 0.04, 0.2] } as const;
+const KEPT = { thick: 1.3, soft: 0.03, looks: 2, behind: 0.05, most: 0.07, tight: [0.02, 0.06, 0.3] } as const;
 const [inward, shove] = [new Float32Array(16 * 3), new Float32Array(16)];
 
 /**
