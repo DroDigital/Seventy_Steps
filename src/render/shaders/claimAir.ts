@@ -77,14 +77,16 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   vec2 q = at.xy / (1.15 + at.z);
   vec2 by = vec2(fbm(q * 2.3 + uClaimHow.z), fbm(q * 2.3 + vec2(5.2, 1.3) - uClaimHow.z * 0.7));
   float smoke = fbm(q * 3.4 + by * 2.2 + vec2(1.7, 9.2) + uClaimHow.z * 0.5);
-  float torn = mix(1.0, smoothstep(0.22, 0.8, smoke) * 1.9, uClaimHow.y);
+  float fine = fbm(q * 9.0 + by * 3.0 - uClaimHow.z * 0.8);
   float shafts = uClaimAt.z > 0.0 ? mix(1.0, pow(claimShafts(here), 2.2) * 1.7, uClaimAt.z) : 1.0;
   vec4 thing = textureLod(tClaim, here, 0.0) * uClaim.x * clear;
   vec2 kind = textureLod(tClaimKind, here, 0.0).rg * uClaim.x * clear;
-  // the change: it comes up over the land and in from the rim, in rags, and where it meets what was there both are dark
-  float rim = max(smoothstep(0.1, 1.9, a), 0.9 * (1.0 - smoothstep(-0.02, 0.5, d.y)));
-  float turned = smoothstep(0.0, 0.3, uClaimChange * 1.7 - (1.0 - rim) + 0.5 * (smoke - 0.5) - 0.25);
+  // the change: it comes up over the edge of the land and soaks through the sky in blots, which run together; and where it meets what was there both are dark
+  float soaks = 0.75 * (1.0 - smoothstep(-0.02, 0.85, d.y)) + 0.3 * smoothstep(0.1, 1.6, a) + 1.5 * (fbm(q * 1.9 + by * 0.8 + 11.3) - 0.48) + 0.5 * (smoke - 0.48) + 0.3 * (fine - 0.48);
+  float turned = smoothstep(0.0, 0.34, uClaimChange * 2.9 - 1.75 + soaks);
   float meet = 1.0 - 2.6 * turned * (1.0 - turned);
+  float clots = smoothstep(0.28, 0.76, smoke + 0.22 * (fine - 0.5));
+  float torn = mix(1.0, mix(0.1 + 1.8 * clots, 0.06 + 1.7 * clots * clots, turned), uClaimHow.y); // (what comes is thicker than what was)
   float fades = exp(-a * uClaimHow.x);
   vec3 air = mix(uClaimAir[0], uClaimAir[1], turned) * fades + mix(uClaimOut[0], uClaimOut[1], turned) * exp(-a * 0.55) * (1.0 - fades) + uClaimLow * turned * exp(-max(d.y, 0.0) * 5.5);
   vec3 lit = col * mix(vec3(1.0), uClaimSky, uClaim.x) + air * meet * uClaim.x * clear * torn * shafts;

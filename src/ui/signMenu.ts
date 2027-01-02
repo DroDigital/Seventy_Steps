@@ -268,7 +268,8 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       igniteRow(hit, pulseKey.startsWith('arm:') ? 'gold' : 'violet');
       pulseKey = '';
     }
-    const next = currentLead(g)?.text; // what the story asks next: a resting place is where it is thought of (round 38)
+    const said = g.overworld?.sign === COURT_SIGN && !ended(g) && courtEndings(g, COURT_SIGN).length > 0; // (the Court's own line over the tabs says it already, and the two together left no room for the list between them in a small window)
+    const next = said ? '' : currentLead(g)?.text; // what the story asks next: a resting place is where it is thought of (round 38)
     footer(panel, next ? t('menu.next', { what: next }) : '', close);
   }
 

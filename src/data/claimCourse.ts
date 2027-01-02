@@ -3,9 +3,13 @@
  * does to the night about it. The scene plays it, render/claimSky.ts draws it, and a photograph asks for any second it likes. Pure data and arithmetic.
  */
 import { course, type Key } from './claimScene';
+import { NOTES } from './claimSong';
 import { look, type Look } from './looks';
 
 type Rgb = readonly [number, number, number];
+
+/** A note that has been sung, as its light goes: how far from the point that has come, which of the lines sing it (0..5), how bright it is, and how bright their stars are. */
+export type Sung = readonly [far: number, voice: number, light: number, stars: number];
 
 /** Everything it is drawn by at one moment. Shares go from 0 to 1, colours are display values. */
 export interface ClaimNow {
@@ -28,8 +32,8 @@ export interface ClaimNow {
   veil: number; // ...how strong the glow about them is...
   tips: number; // ...and the stars at their ends
   few: number; // how many of those are there, 0..1
-  run: number; // where the current is that runs out along them, in its own rounds, and how strong it is
-  running: number;
+  drift: number; // how far the smoke about its great ones has drifted
+  sung: readonly Sung[]; // the last four notes
   heart: number; // where the heart is in its beats, and how hard it beats
   beating: number;
   far: Rgb; // the light of its lines near the point...
@@ -42,8 +46,10 @@ export interface ClaimNow {
   point: Rgb; // the light of the point, and how wide it glows (pixels of a picture 360 high)
   wide: number;
   behind: Rgb; // what is left of the sky's own colour behind it
-  air: Rgb; // the light of the air about the point, and farther out; how quickly the first fails (per radian), and how torn both are
-  wider: Rgb;
+  change: number; // how far the change has crept in, from the rim of the sky to the point: what follows in pairs is so before it, and so after
+  air: readonly [Rgb, Rgb]; // the light of the air about the point, and farther out; how quickly the first fails (per radian), and how torn both are
+  wider: readonly [Rgb, Rgb];
+  low: Rgb; // what comes up over the edge of the land with it
   fails: number;
   torn: number;
   shafts: number; // how much of that light comes in shafts between its limbs
@@ -51,17 +57,23 @@ export interface ClaimNow {
   clears: number; // how far the clouds have gone for it
   other: number; // how far over the sky, from the point on, the stars of the night inside its limbs have turned to him
   gaze: number; // how bright those are
-  night: Rgb; // what the night one sees inside its limbs has over the sky's own
-  cloud: Rgb; // what it gives the clouds
-  looks: readonly [number, number, number]; // how far the picture's own look has gone over to each of CLAIM_LOOKS
+  night: Rgb; // what the night one sees inside its limbs has over the sky's own...
+  river: Rgb; // ...and the light of its river of suns
+  cloud: readonly [Rgb, Rgb]; // what it gives the clouds
+  looks: readonly number[]; // how far the picture's own look has gone over to each of CLAIM_LOOKS, one after another, and last of all back to the land's
 }
 
-/** What the whole picture is graded to while it is there: gold, carmine, indigo. */
+/** What the whole picture is graded to while it is there, one after another: gold, gold and carmine in one sky, carmine, indigo. */
 export const CLAIM_LOOKS: readonly Look[] = [
   look({
     grade: ['#090a18', '#2a2340', '#a8824c', '#ffe9b0'], native: 0.74, accents: ['#8a5a2c', '#4a3c70'], mist: '#4c4560',
     sky: ['#3a3450', '#0a0a1c'], ambient: ['#5c5878', 0.5], moon: ['#ffd890', 1], far: '#100e1c',
     tones: ['#0a0808', '#110d0e', '#161113', '#1c1618', '#211b1c', '#251f22', '#2a2529', '#2f2a2f', '#31221e', '#353036', '#3d2b24', '#3f3a38', '#493429', '#583b2c', '#5c4635', '#6e4832', '#7a573a', '#8d6843', '#a27a49', '#b98c53', '#d4a45f', '#e6bd7a', '#f3d9a0', '#fff2cf'],
+  }),
+  look({ // (the tones of both, for a colour that is half of each is neither)
+    grade: ['#0c0710', '#33182c', '#a4583e', '#ffd8a2'], native: 0.9, accents: ['#8a5a2c', '#b02434'], mist: '#50323e',
+    sky: ['#42242f', '#0f0812'], ambient: ['#634454', 0.5], moon: ['#ffb074', 1], far: '#120a12',
+    tones: ['#161113', '#251f22', '#31221e', '#3d2b24', '#583b2c', '#6e4832', '#8d6843', '#a27a49', '#b98c53', '#d4a45f', '#e6bd7a', '#f3d9a0', '#140d19', '#241c40', '#230e0f', '#3f0e12', '#521016', '#641218', '#770f1a', '#8a0f1b', '#9e1420', '#b21a26', '#c42e36', '#612e29'],
   }),
   look({
     grade: ['#0e0408', '#3c0e1a', '#a03430', '#ffc896'], native: 0.74, accents: ['#b02434', '#5a1a2c'], mist: '#56202c',
@@ -91,13 +103,15 @@ function tint(keys: readonly (readonly [number, Rgb])[], t: number): Rgb {
   return keys[keys.length - 1]![1];
 }
 
+const lit = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
+
 const GOLD: Rgb = [1.0, 0.78, 0.4];
 const PALE: Rgb = [0.86, 0.87, 0.85];
 const CARMINE: Rgb = [0.69, 0.141, 0.204];
 const EMBER: Rgb = [0.95, 0.4, 0.2];
 const NONE: Rgb = [0, 0, 0];
 
-type Led = 'shown' | 'hush' | 'front' | 'spark' | 'taut' | 'fine' | 'gaze' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'clears' | 'other' | 'zone' | 'gold' | 'carmine' | 'indigo';
+type Led = 'shown' | 'hush' | 'front' | 'spark' | 'taut' | 'fine' | 'gaze' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'beating' | 'wide' | 'fails' | 'torn' | 'shafts' | 'still' | 'clears' | 'other' | 'zone' | 'change' | 'gold' | 'both' | 'carmine' | 'indigo' | 'back';
 const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   shown: [[1, 0], [6, 1], [70, 1], [75, 0]],
   hush: [[2, 0], [7, 0.9], [60, 1], [61, 0.4], [66, 0.2], [75, 0]],
@@ -115,8 +129,7 @@ const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   thread: [[38, 0.25], [47, 0.8]],
   veil: [[10, 0], [24, 0.35], [38, 0.7], [54, 0.7], [58, 0.3], [60.5, 0]],
   tips: [[0, 1], [57, 1], [59.2, 0], [59.5, 0], [59.6, 1.4], [75, 1]],
-  few: [[3, 0.3], [9, 1], [75, 1]],
-  running: [[9, 0], [18, 1], [52, 1], [54.6, 0]],
+  few: [[3, 0.3], [9, 1], [66.5, 1], [74.6, 0]],
   beating: [[42, 0], [46, 1], [53.6, 1], [54.6, 0]],
   wide: [[9, 1], [16, 9], [34, 20], [46, 30], [54, 26], [56.4, 2], [57.6, 2], [60, 12], [68, 9], [75, 3]],
   fails: [[10, 3.2], [34, 1.7], [46, 1.15], [54, 1.0], [60, 0.7]],
@@ -127,10 +140,29 @@ const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   clears: [[56, 0], [59.2, 1], [71, 1], [75, 0]],
   other: [[59.6, 0], [61.4, 1]],
   gaze: [[59.6, 1.5], [62, 1.25], [66, 1], [75, 0.9]],
+  change: [[41.6, 0], [49.6, 1]],
   gold: [[7, 0], [20, 1]],
-  carmine: [[41, 0], [49, 1]],
+  both: [[40.5, 0], [42.5, 1]],
+  carmine: [[48.5, 0], [51, 1]],
   indigo: [[64.5, 0], [68, 1]],
+  back: [[71.5, 0], [75, 1]],
 };
+
+/** How long a note's light is on its way from the stars to the point (seconds), and from how far off it starts. */
+const WAY = 2.5;
+const FROM = 330;
+
+/** The last four notes at `t`: each is kindled in the stars that sing it, runs in along the lines, and is gone soon after it has come to the point. */
+function sungAt(t: number): Sung[] {
+  const last = NOTES.filter((n) => n.at <= t).slice(-4).map((n): Sung => {
+    const ago = t - n.at;
+    const stays = 1 - Math.min(1, Math.max(0, (ago - WAY) / 0.6));
+    const rings = Math.min(1, ago / 0.18) * (1 - Math.min(1, Math.max(0, (ago - n.held * 0.7) / 0.9)));
+    return [FROM * (1 - ago / WAY), n.overtone - 8, Math.min(1, ago / 0.18) * stays, rings];
+  });
+  while (last.length < 4) last.push([FROM, 9, 0, 0]);
+  return last;
+}
 
 /** It at `t` seconds of its scene. */
 export function claimNow(t: number, still = false): ClaimNow {
@@ -138,12 +170,15 @@ export function claimNow(t: number, still = false): ClaimNow {
   const pace = still ? 1 / 3 : 1;
   const moves = t < 54 ? t : 54 + course([[54, 0], [56, 0.8], [60, 0.9], [62, 1.4], [75, 7]], t); // everything stops, and goes on
   const clock = moves * pace;
+  const sung = sungAt(t);
+  const arrives = sung.reduce((sum, [far, , light]) => sum + light * Math.exp(-Math.abs(far) / 30), 0);
   return {
     clock,
     shown: at('shown'), hush: at('hush'), front: at('front'), fine: at('fine'), gaze: at('gaze'), spark: at('spark'), taut: at('taut'), open: at('open'), near: at('near'), close: at('close'), swell: at('swell'), solid: at('solid'), roll: still ? 0 : 0.004 * clock,
     lines: at('lines'), hides: at('hides'), thread: at('thread'), veil: at('veil'), tips: at('tips'), few: at('few'),
-    run: clock * 0.085, running: at('running'), heart: clock * 1.05, beating: at('beating'), wide: at('wide'), fails: at('fails'), torn: at('torn'), shafts: at('shafts'), still: at('still'), clears: at('clears'), other: at('other'),
-    night: tint([[30, [0.02, 0.024, 0.07]], [44, [0.008, 0.022, 0.07]], [57, [0.007, 0.017, 0.056]], [61, [0.03, 0.006, 0.014]], [64.5, [0.02, 0.006, 0.014]], [69, [0.02, 0.028, 0.12]], [75, [0.01, 0.014, 0.05]]], t),
+    drift: clock * 0.085, sung, heart: clock * 1.05, beating: at('beating'), wide: at('wide'), fails: at('fails'), torn: at('torn'), shafts: at('shafts'), still: at('still'), clears: at('clears'), other: at('other'),
+    night: tint([[30, [0.02, 0.024, 0.07]], [44, [0.008, 0.022, 0.07]], [57, [0.007, 0.017, 0.056]], [61, [0.03, 0.006, 0.014]], [64.5, [0.02, 0.006, 0.014]], [69, [0.011, 0.017, 0.056]], [75, [0.008, 0.011, 0.034]]], t),
+    river: tint([[44, [0.05, 0.055, 0.075]], [57, [0.05, 0.055, 0.075]], [61, [0.09, 0.034, 0.03]], [64.5, [0.06, 0.03, 0.034]], [69, [0.075, 0.074, 0.09]], [75, [0.04, 0.04, 0.045]]], t),
     far: tint([[6, PALE], [13, GOLD], [45, GOLD], [49, EMBER], [56, CARMINE]], t),
     out: tint([[6, PALE], [14, [0.74, 0.62, 0.56]], [34, [0.66, 0.5, 0.56]], [41.5, [0.66, 0.5, 0.56]], [43, EMBER], [48, [0.42, 0.07, 0.1]], [56, [0.3, 0.05, 0.08]]], t),
     zone: at('zone'),
@@ -151,11 +186,22 @@ export function claimNow(t: number, still = false): ClaimNow {
     vein: tint([[30, [0.85, 0.5, 0.3]], [44, [0.85, 0.3, 0.1]]], t),
     glow: tint([[14, [0.26, 0.2, 0.28]], [34, [0.34, 0.22, 0.36]], [46, [0.5, 0.12, 0.17]], [54, [0.42, 0.08, 0.12]]], t),
     star: tint([[59, PALE], [61, [1, 0.72, 0.5]], [68, [0.95, 0.6, 0.5]], [71, [0.66, 0.68, 1]], [75, PALE]], t),
-    point: tint([[8.5, NONE], [13, [1, 0.86, 0.5]], [42, [1.1, 0.9, 0.55]], [50, [1.1, 0.5, 0.26]], [54, [1, 0.4, 0.22]], [55.6, NONE], [57.8, NONE], [60, [0.9, 0.5, 0.3]], [68, [0.8, 0.5, 0.34]], [74, NONE]], t),
+    point: lit(tint([[8.5, NONE], [13, [1, 0.86, 0.5]], [42, [1.1, 0.9, 0.55]], [50, [1.1, 0.5, 0.26]], [54, [1, 0.4, 0.22]], [55.6, NONE], [57.8, NONE], [60, [0.9, 0.5, 0.3]], [68, [0.8, 0.5, 0.34]], [74, NONE]], t), 1 + 0.4 * arrives),
     behind: tint([[5, [1, 1, 1]], [14, [0.6, 0.58, 0.66]], [34, [0.45, 0.4, 0.5]], [46, [0.7, 0.3, 0.34]], [60, [0.6, 0.22, 0.26]], [65.5, [0.3, 0.14, 0.18]], [69, [0.5, 0.56, 0.9]], [75, [1, 1, 1]]], t),
-    air: tint([[9, NONE], [16, [0.2, 0.14, 0.07]], [26, [0.5, 0.34, 0.15]], [36, [0.72, 0.48, 0.2]], [44, [0.7, 0.24, 0.15]], [49, [0.64, 0.1, 0.165]], [54, [0.58, 0.07, 0.14]], [56, [0.1, 0.014, 0.024]], [58.8, [0.014, 0.002, 0.004]], [59.7, [0.014, 0.002, 0.004]], [61.6, [0.17, 0.024, 0.034]], [65.5, [0.03, 0.005, 0.007]], [66.5, [0.01, 0.01, 0.03]], [70, [0.05, 0.06, 0.16]], [75, NONE]], t),
-    wider: tint([[9, NONE], [18, [0.06, 0.05, 0.13]], [34, [0.12, 0.085, 0.22]], [41, [0.17, 0.08, 0.24]], [48, [0.4, 0.04, 0.1]], [54, [0.36, 0.03, 0.09]], [56, [0.07, 0.009, 0.02]], [58.8, [0.012, 0.002, 0.004]], [59.7, [0.012, 0.002, 0.004]], [61.6, [0.13, 0.016, 0.026]], [65.5, [0.03, 0.005, 0.007]], [66.5, [0.01, 0.01, 0.03]], [70, [0.03, 0.04, 0.12]], [75, NONE]], t),
-    cloud: tint([[9, NONE], [18, [0.5, 0.38, 0.16]], [34, [0.9, 0.64, 0.3]], [48, [0.6, 0.1, 0.15]], [54, [0.52, 0.06, 0.125]], [56, [0.08, 0.02, 0.02]], [61, [0.3, 0.05, 0.05]], [66, NONE], [75, NONE]], t),
-    looks: [at('gold') * (1 - at('carmine')), at('carmine') * (1 - at('indigo')), at('indigo') * (1 - course([[72, 0], [75, 1]], t))],
+    change: at('change'),
+    air: [
+      tint([[9, NONE], [16, [0.2, 0.14, 0.07]], [26, [0.5, 0.34, 0.15]], [36, [0.72, 0.48, 0.2]], [41, [0.72, 0.48, 0.2]], [48, [0.5, 0.3, 0.1]]], t),
+      tint([[49, [0.5, 0.078, 0.126]], [54, [0.47, 0.058, 0.112]], [56, [0.1, 0.014, 0.024]], [58.8, [0.014, 0.002, 0.004]], [59.7, [0.014, 0.002, 0.004]], [61.6, [0.17, 0.024, 0.034]], [65.5, [0.03, 0.005, 0.007]], [66.5, [0.01, 0.01, 0.03]], [70, [0.018, 0.024, 0.066]], [75, NONE]], t),
+    ],
+    wider: [
+      tint([[9, NONE], [18, [0.06, 0.05, 0.13]], [34, [0.12, 0.085, 0.22]], [40, [0.13, 0.085, 0.22]], [44, [0.05, 0.034, 0.075]]], t),
+      tint([[42, [0.2, 0.02, 0.05]], [48, [0.27, 0.027, 0.07]], [54, [0.25, 0.021, 0.063]], [56, [0.07, 0.009, 0.02]], [58.8, [0.012, 0.002, 0.004]], [59.7, [0.012, 0.002, 0.004]], [61.6, [0.13, 0.016, 0.026]], [65.5, [0.03, 0.005, 0.007]], [66.5, [0.01, 0.01, 0.03]], [70, [0.012, 0.016, 0.046]], [75, NONE]], t),
+    ],
+    low: tint([[42, [0.14, 0.014, 0.022]], [47, [0.25, 0.03, 0.036]], [54, [0.2, 0.02, 0.03]], [56, [0.05, 0.006, 0.01]], [58.8, NONE], [59.7, NONE], [61.6, [0.1, 0.012, 0.018]], [65.5, NONE]], t),
+    cloud: [
+      tint([[9, NONE], [18, [0.5, 0.38, 0.16]], [34, [0.9, 0.64, 0.3]], [41, [0.9, 0.64, 0.3]], [48, [0.6, 0.4, 0.16]]], t),
+      tint([[42, [0.5, 0.08, 0.12]], [48, [0.6, 0.1, 0.15]], [54, [0.52, 0.06, 0.125]], [56, [0.08, 0.02, 0.02]], [59.5, NONE], [61, [0.3, 0.05, 0.05]], [66, NONE], [75, NONE]], t),
+    ],
+    looks: [at('gold'), at('both'), at('carmine'), at('indigo'), at('back')],
   };
 }
