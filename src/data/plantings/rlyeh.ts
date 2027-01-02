@@ -26,7 +26,7 @@ export const RLYEH: Planting = {
   region: 'rlyeh',
   heart: { boss: 'cthulhu', uneven: 16 },
   falls: true,
-  bands: { floor: 32, drift: 32, rise: 0.34, one: true },
+  bands: { floor: 44, drift: 44, rise: 0.3, one: true },
   places: [
     { // the slabs: bare stone, a crust with the pens in it, bare stone; then the black edge of mussels, the lilies standing out of the weed's rim, and the weed in heaps
       id: 'slabs', weight: 0.5, likes: {},
@@ -37,13 +37,13 @@ export const RLYEH: Planting = {
     { // every slope is combed with it
       id: 'slope', weight: 0.9, likes: { slope: [0.12, 0.22] },
       floor: [kelp(0.5, 0.11, 0.21), open(0.07), kelp(0.3, 0.1, 0.2), mussels(0.13)],
-      drifts: [oarweed(0.36, 1), open(0.3), lilies(0.2, 0.5, 1.1), open(0.14)],
+      drifts: [oarweed(0.42, 1), open(0.58)],
       tall: { share: 0.4, of: [{ ...HOOPS, share: 0.66 }, { ...FANS, share: 0.34 }] },
     },
     { // on the heads of it, against the sky: what stood across the stream
       id: 'heads', weight: 1, likes: { high: [6.6, 8] },
       floor: [barnacles(0.24), open(0.2), mussels(0.16), kelp(0.4)],
-      drifts: [pens(0.3, 1), open(0.3), lilies(0.24, 0.7, 1.5), open(0.16)],
+      drifts: [pens(0.42, 1), open(0.58)],
       tall: { share: 0.6, of: [{ ...FANS, share: 0.66 }, { ...HOOPS, share: 0.34 }] },
     },
     { // the hollows that kept the sea longest
@@ -53,13 +53,12 @@ export const RLYEH: Planting = {
       tall: { share: 0.44, of: [{ ...VASES, share: 0.5 }, { ...SEA_LILIES, share: 0.28 }, { ...HOOPS, share: 0.22 }] },
     },
     { // "weedy Cyclopean masonry": in every angle of it
-      id: 'foot', weight: 1.4, likes: { wall: [0.5, 0.72] },
-      floor: [kelp(0.34, 0.11, 0.21), mussels(0.2), anemones(0.1), barnacles(0.1), kelp(0.26)],
-      by: { of: 'wall', from: 1, to: 0.5 },
+      id: 'foot', weight: 1.4, likes: { wall: [0.62, 0.84] },
+      floor: [kelp(0.44, 0.11, 0.21), mussels(0.2), anemones(0.1), kelp(0.26)],
+      by: { of: 'wall', from: 1, to: 0.62 },
       runs: [
         [oarweed(0.6, 1), open(0.4)],
         [worms(0.55, 1.05, 0.75), open(0.45)],
-        [open(0.3), lilies(0.7, 0.6, 1.3)],
         [oarweed(0.34), anemones(0.2, 0.34), open(0.46)],
       ],
       tall: { share: 0.24, of: [{ ...VASES, share: 0.5 }, { ...FANS, share: 0.5 }] },
