@@ -172,6 +172,10 @@ export const SAMPLE_SETS = {
   ancientsStone: set(takes('ancients_stone', 2), 0.75, [0.72, 0.84]),
   // Yog-Sothoth's and Azathoth's (2026-12-24, Phase 20d; ElevenLabs sound effects): one globe's note, glass rubbed wet; a globe set down on stone; the whippoorwills, all in time; the light swelling in a globe and gone. Then tar bubbling, gnawing, much muttering, a slack drum, a breath drawn by many mouths and shut; and the Pipers' flute again, much larger
   yogGlass: set(takes('yog_glass', 3), 0.4, [0.8, 1.06]),
+  // 2026-12-31, the Dreamlands' medusae (render/wonders/medusaRing.ts): one take of a rubbed glass, one of a struck bowl and the lowest of the glasses, each at the very pitch it was recorded in, so that it can be tuned
+  medusaGlass: set(['yog_glass2'], 0.4, [1, 1]),
+  medusaBowl: set(['made/far/temple_bell1'], 0.4, [1, 1]),
+  medusaDeep: set(['yog_glass1'], 0.4, [1, 1]),
   yogKnock: set(takes('yog_knock', 2), 0.6, [0.86, 1.04]),
   yogBirds: set(takes('yog_birds', 2), 0.32, [0.97, 1.03]),
   // the weight pass (2026-12-24, docs/BOSS_WEIGHT.md; ElevenLabs sound effects, public/audio/CREDITS.md): what every great body shares, tons coming down, a
@@ -482,7 +486,7 @@ export const STINGER_SAMPLES: Partial<Record<StingerId, readonly [SampleSetId, n
   death: ['dying', 1], // the doom chord stays
   page: ['page', 0],
   lampLit: ['match', 0.4],
-  found: ['bell', 0.5], // a sign found: the bell, the recipe's sub swell and breath beneath
+  found: ['bell', 0.5], // a sign found: the bell, the recipe's own low swell and breath beneath, and no other recording over it (the author's word, 2027-01-01)
   place: ['ghost', 0.5],
   release: ['whisper', 0.5], // a body giving up its Echoes: the dead's breath
 };
