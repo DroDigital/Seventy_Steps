@@ -93,6 +93,7 @@ export function discover(g: Game, id: string): boolean {
 
 /** Whether a foe is hunting the investigator close by (no resting then). */
 export function hunted(g: Game): boolean {
+  if (g.player.held) return true; // (and nobody travels out of something's hands, whomever it was after)
   const pp = g.ecs.c.transform.get(g.player.id)!.pos;
   for (const [id, br] of g.ecs.c.brain) {
     if (br.target !== g.player.id || br.state !== 'engage' || isAbsent(g, id)) continue;

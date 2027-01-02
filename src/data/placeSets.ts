@@ -421,6 +421,11 @@ export const PLACE_SETS = {
     sleeper: { takes: 2, gain: 0.80 },
     gaunt: { takes: 1, gain: 0.80 },
     far_thing: { takes: 2, gain: 0.80 },
+    gulf: { takes: 1, gain: 0.30, loop: [0.15, 18.9495] },
+    rift: { takes: 1, gain: 0.60, loop: [0.15, 13.8482] },
+    stones: { takes: 3, gain: 0.80 },
+    laughter: { takes: 3, gain: 0.80 },
+    sphere: { takes: 2, gain: 0.80 },
   },
   ulthar_kadath: {
     ulthar: { takes: 1, gain: 0.30, loop: [0.15, 18.9495] },

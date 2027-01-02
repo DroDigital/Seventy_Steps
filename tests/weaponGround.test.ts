@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { PLAYER_WEAPON_ENDS } from '../src/data/player/playerIndex';
-import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
+import { WEAPON_IDS } from '../src/data/weapons';
 import { buildFigure, type Figure } from '../src/render/figures';
 import type { Ground } from '../src/render/gait';
 import { newSwing, swingLantern } from '../src/render/lanternSwing';
@@ -9,6 +9,7 @@ import type { PlayerInput } from '../src/render/playerPose';
 import { pose } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
 import { STILL } from './figureSkinPoses';
+import { playedMoves } from './heldPoses';
 
 /** The lowest of a weapon's far corners over the ground beneath it, as the figure holds it. */
 function clearance(f: Figure, weapon: string, ground?: Ground): number {
@@ -46,15 +47,15 @@ describe('what he holds and the ground (render/weaponGround.ts)', () => {
   it('lays all he has in his hands, and the lantern at his belt, on the ground and not in it, as he rolls, kneels and falls dead', () => {
     const f = buildFigure('player');
     for (const weapon of WEAPON_IDS) {
-      for (const [move, def] of Object.entries(armedMoves(weapon))) {
+      for (const { name: played, move, def, frames, at } of playedMoves(weapon)) {
         const swing = newSwing();
-        for (let frame = 0; frame < def.frames; frame++) {
+        for (let frame = 0; frame < frames; frame++) {
           const time = 1 + frame / 60;
-          pose(f, { ...STILL, weapon, move, def, frame, time, fight: 1, draw: 1 });
+          pose(f, { ...STILL, weapon, move, def, frame, time, fight: 1, draw: 1, ...at(frame) });
           swingLantern(f, swing, time, false, 0);
           f.root.updateMatrixWorld(true);
           const has: [string, THREE.Object3D | null | undefined][] = [['lantern', f.lantern], ['weapon', f.held?.bare ? null : f.arms?.[weapon === 'cane' && f.held?.drawn ? 'cane_drawn' : weapon]], ...Object.entries(f.props ?? {}).filter(([name]) => f.held?.props.includes(name))];
-          for (const [name, thing] of has) if (thing) expect(lowest(thing), `${weapon} ${move} @${frame}: ${name}`).toBeGreaterThan(-0.02);
+          for (const [name, thing] of has) if (thing) expect(lowest(thing), `${weapon} ${played} @${frame}: ${name}`).toBeGreaterThan(-0.02);
         }
       }
     }
@@ -63,12 +64,12 @@ describe('what he holds and the ground (render/weaponGround.ts)', () => {
   it('puts no end of a weapon into the floor, whatever he does with it', () => {
     const f = buildFigure('player');
     for (const weapon of WEAPON_IDS) {
-      for (const [move, def] of Object.entries(armedMoves(weapon))) {
+      for (const { name: played, move, def, frames, at } of playedMoves(weapon)) {
         for (const fight of [0, 1]) {
-          for (let frame = 0; frame < def.frames; frame++) {
-            pose(f, { ...STILL, weapon, move, def, frame, fight, draw: fight });
+          for (let frame = 0; frame < frames; frame++) {
+            pose(f, { ...STILL, weapon, move, def, frame, fight, draw: fight, ...at(frame) });
             if (f.held?.bare) continue; // (his hands are full of something else)
-            expect(clearance(f, weapon), `${weapon} ${move} @${frame}, fight ${fight}`).toBeGreaterThan(-0.004);
+            expect(clearance(f, weapon), `${weapon} ${played} @${frame}, fight ${fight}`).toBeGreaterThan(-0.004);
           }
         }
       }
