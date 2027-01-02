@@ -113,8 +113,18 @@ def crowd(raw, seconds: float, many: int, seed: int) -> np.ndarray:
     return eased(out[:, 0], 0.05, 0.4)[:, None] * [1, 0] + eased(out[:, 1], 0.05, 0.4)[:, None] * [0, 1]
 
 
+VOICE = -14  # dBFS: a voice that is raised
 # What a shut door lets through, dB at Hz: the boards take the top, and the cracks give a little of it back.
 DOOR = [(20, -40), (70, -18), (110, -3), (180, 0), (420, 0), (650, -4), (1000, -11), (1600, -17), (2600, -20), (4200, -27), (7000, -42), (20000, -80)]
+
+
+def held(y: np.ndarray, how: float = 0.55) -> np.ndarray:
+    """The loud of it and the soft drawn together by `how`: whoever wants to drown something does not let their voice sink."""
+    n = int(0.3 * RATE)
+    w = np.hanning(n) / np.hanning(n).sum()
+    env = np.sqrt(np.maximum(fftconvolve(y**2, w, 'same'), 1e-10))
+    loud = np.percentile(env, 85)
+    return y * np.clip(loud / np.maximum(env, loud * 0.02), 0.4, 6) ** how
 
 
 def behind(y: np.ndarray, size: float = 0.42, wet: float = 0.5, seed: int = 1) -> np.ndarray:
@@ -132,10 +142,60 @@ def behind(y: np.ndarray, size: float = 0.42, wet: float = 0.5, seed: int = 1) -
     return np.fft.irfft(np.fft.rfft(y) * 10 ** (gain / 20), len(y))
 
 
-# Somebody at their prayers, by heart and louder than anybody needs: (take, from s, to s), one after another; it goes round, as a rosary does, so the second begins where the first has not ended.
-PRAYERS = {}
-# the hymn: each syllable of what was sung, from s to s in the take; the tune's note for it (semitones over the one it stands on) and its beats
-HYMN = {}
+# Somebody at their prayers, by heart and louder than anybody needs: (take, from s, to s), one after another. It goes round, as a rosary does, so the second begins where the first has not ended.
+PRAYERS = {
+    'company_prayer_pl': [[('pl_c', 0.0, 7.95), ('pl_c', 8.40, 12.10)], [('pl_c', 8.40, 15.0), ('pl_c', 0.0, 5.10)]],  # the Hail Mary in Polish: whom the witch-house keeps awake has prayed it all night
+    'company_prayer_es': [[('es_c', 0.0, 8.97), ('es_c', 9.31, 11.08)], [('es_c', 9.31, 15.66), ('es_c', 0.0, 3.98)]],  # and in Spanish
+    'company_prayer': [[('psalm_a', 0.0, 11.9)], [('psalm_c', 3.74, 13.2), ('psalm_c', 0.0, 3.4)]],  # "Thou shalt not be afraid for the terror by night": two men
+}
+
+# The hymn. Each syllable of what was sung: its seconds in the take; and the note the tune has for it, semitones over the one it stands on, and its beats.
+LINES = (
+    [(0.62, 1.28, 4, 2), (1.32, 3.21, 4, 1), (3.22, 3.88, 2, 1), (3.92, 5.42, 0, 2), (5.80, 6.53, 7, 2), (6.54, 7.22, 9, 1), (7.25, 7.55, 7, 1), (7.55, 8.48, 7, 1), (8.48, 9.05, 5, 1), (9.05, 10.42, 4, 3.4)],  # A-bide with me; fast falls the e-ven-tide;
+    [(11.05, 11.67, 4, 2), (11.68, 13.64, 5, 1), (13.65, 14.30, 7, 1), (14.31, 15.74, 9, 2), (16.20, 16.88, 7, 2), (16.90, 17.53, 5, 1), (17.53, 18.16, 2, 1), (18.20, 18.90, 4, 1), (18.90, 19.46, 6, 1), (19.47, 21.60, 7, 3.6)],  # the dark-ness deep-ens; Lord, with me a-bide
+)
+STANDS = 277.2  # Hz, the note it stands on: a fifth and a half under the highest she reached
+BEAT = 0.5  # s: she takes it faster than it is meant to be taken
+HYMNS = [(0, 1), (1, 0)]  # both lines; and the second, and round again
+
+
+def hymn(x: np.ndarray, lines, seed: int = 3) -> np.ndarray:
+    import pyworld as pw
+
+    r = np.random.default_rng(seed)
+    step = 0.005
+    x = np.ascontiguousarray(band(x, 90, 15000))
+    f0, t = pw.harvest(x, RATE, f0_floor=120, f0_ceil=700, frame_period=step * 1000)
+    sp, ap = pw.cheaptrick(x, f0, t, RATE), pw.d4c(x, f0, t, RATE)
+    at, hz = [], []  # which frame of the take each frame of the hymn is, and the pitch it gets
+    before = 0.0
+    for line in lines:
+        for k, (a, b, note, beats) in enumerate(LINES[line]):
+            n, have = int(beats * BEAT / step), (b - a) / step
+            on, off = min(0.14 / step, have * 0.35), min(0.09 / step, have * 0.2)  # (what it begins and ends with is as long as it was: only the vowel is held)
+            i = np.arange(n)
+            where = a / step + np.where(i < on, i, np.where(i > n - off, have - (n - i), on + (i - on) * (have - on - off) / max(1, n - on - off)))
+            src = np.clip(where.round().astype(int), 0, len(f0) - 1)
+            own = f0[src]
+            voiced = own > 0
+            mid = np.median(own[voiced]) if voiced.any() else STANDS
+            shake = np.zeros(n)
+            shake[voiced] = np.clip(12 * np.log2(own[voiced] / mid), -0.7, 0.7)
+            smooth = np.convolve(np.pad(shake, 4, mode='edge'), np.ones(9) / 9, 'valid')
+            semi = note + 0.75 * smooth + r.normal(-0.06, 0.1)
+            if k == len(LINES[line]) - 1:
+                semi = semi - 0.3 * np.clip((i / n - 0.5) * 2, 0, 1) ** 2  # (the last one sinks: there is not breath enough)
+            glide = np.clip(i * step / 0.085, 0, 1)
+            semi = semi + (before - semi) * (1 - glide) ** 2 * (k > 0)
+            before = note
+            at.append(src)
+            hz.append(np.where(voiced, STANDS * 2 ** (semi / 12), 0.0))
+        rest = int(0.34 / step)  # she fetches breath
+        at.append(np.full(rest, int(5.58 / step)))
+        hz.append(np.zeros(rest))
+    at, hz = np.concatenate(at), np.concatenate(hz)
+    y = pw.synthesize(hz, sp[at].copy(order='C'), ap[at].copy(order='C'), RATE, step * 1000)
+    return eased(y, 0.01, 0.12)
 
 
 def write_mp3(x: np.ndarray, path: str) -> None:
@@ -179,6 +239,12 @@ def main() -> None:
     for name, takes in CROWDS.items():
         for k, (seconds, many, seed) in enumerate(takes if wanted(name) else ()):
             done(f'{name}{k + 1}', levelled(crowd(raw, seconds, many, seed), -19))
+    for name, takes in PRAYERS.items():
+        for k, parts in enumerate(takes if wanted(name) else ()):
+            y = np.concatenate([eased(part(band(raw(take), 60, 15000), a, b, 0.02), 0.01, 0.06) for take, a, b in parts])
+            done(f'{name}{k + 1}', levelled(eased(behind(held(y), seed=k + 1), 0.005, 0.5), VOICE))
+    for k, lines in enumerate(HYMNS if wanted('company_hymn') else ()):
+        done(f'company_hymn{k + 1}', levelled(eased(behind(held(hymn(raw('hymn_a'), lines, 3 + k)), seed=9 + k), 0.005, 0.7), VOICE))
 
 
 if __name__ == '__main__':
