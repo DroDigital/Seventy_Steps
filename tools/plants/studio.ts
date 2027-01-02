@@ -50,6 +50,8 @@ import type { Level } from '../../src/world/planting';
 import { strandAt, surface } from '../../src/world/terrain';
 import { chunkOf, realmAt, regionRect } from '../../src/world/worldMap';
 import { SCAN_KINDS } from '../../src/data/groundScans';
+import { standDef, type StandId } from '../../src/data/stands';
+import { loadSculpts } from '../../src/render/wonders/sculpts';
 import { readScan } from '../../src/render/groundScans';
 
 await Promise.all((['flora', 'people', 'models'] as const).map((a) => asset(a).catch((e: unknown) => console.warn(String(e)))));
@@ -100,6 +102,8 @@ export interface PlantShot {
   near: number;
   /** Whether to measure how long a frame takes. */
   timed?: boolean;
+  /** What was sculpted (data/stands.ts), set before him side by side, and each again farther off. */
+  stands?: readonly StandId[];
 }
 
 const D = Math.PI / 180;
@@ -174,6 +178,13 @@ async function shoot(s: PlantShot, each?: (frame: number, v: Seen) => void): Pro
   snowAbout(x, z, region === 'mountains' || region === 'cloud_summit', 0, 1);
   snowTick(Infinity);
   snowSend(pipeline.renderer);
+  await loadSculpts(s.stands ?? []);
+  const across = (s.stands?.length ?? 0) - 1;
+  world.stands.set('studio', (s.stands ?? []).flatMap((id, i) => [[3.4, 2], [11, 3.4], [26, 7]].map(([ahead, apart], k) => {
+    const aside = (i - across / 2) * apart! + (k % 2) * 0.8;
+    const [px, pz] = [x + Math.sin(yaw) * ahead! - Math.cos(yaw) * aside, z + Math.cos(yaw) * ahead! + Math.sin(yaw) * aside];
+    return { id, x: px, y: ground(px, pz) - 0.03, z: pz, tall: standDef(id).high, yaw: yaw + Math.PI + k * 0.9, seed: (0.13 + i * 0.37 + k * 0.21) % 1 };
+  })));
   await near.finish(camera.position, camera, performance.now() / 1000);
   const shots: { png: string; mean: number }[] = [];
   const lens = s.back < 12 ? [x, z, camera.position.x, camera.position.z] as const : [x, z, x, z] as const;

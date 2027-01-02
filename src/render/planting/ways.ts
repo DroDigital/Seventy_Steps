@@ -9,7 +9,7 @@ import { hash2 } from '../../core/rng';
 import { PLANTINGS } from '../../data/plantings';
 import { PLANT_WAYS, WAY, type PlantWay } from '../../data/plantWays';
 import { heartOf } from '../../world/landHeart';
-import { beatsBy, COURT_TEMPO } from '../courtTime';
+import { beatsBy, COURT_CLOCK, COURT_TEMPO } from '../courtTime';
 import { worldUniforms } from '../worldMaterial';
 
 const wayOf = (region: string): PlantWay | undefined => PLANTINGS[region]?.way;
@@ -17,8 +17,6 @@ const wayOf = (region: string): PlantWay | undefined => PLANTINGS[region]?.way;
 interface Worn { readonly region: string; readonly uWay: THREE.Vector4; readonly uWayAt: THREE.Vector4 }
 const worn: Worn[] = [];
 const who = new THREE.Vector4(1e6, 0, 1e6, 0);
-/** How far the dance has gone, in steps: the court's own while it is drawn (render/courtPlays.ts), which begins where this is. */
-export const DANCE = { swing: 0, told: false };
 
 /** What a realm's plants wear of it: one to a material, for each of its drawings may be told another hour. */
 export function wayUniforms(region: string): Record<'uWay' | 'uWayAt' | 'uWayWho', THREE.IUniform<THREE.Vector4>> {
@@ -36,11 +34,11 @@ export function moveWays(dt: number, x: number, z: number): void {
     who.setComponent(i, ox + (x - ox) * k);
     who.setComponent(j, oz + (z - oz) * k);
   }
-  if (!DANCE.told) DANCE.swing += dt * COURT_TEMPO[0]!;
-  DANCE.told = false;
+  if (!COURT_CLOCK.told) COURT_CLOCK.swing += dt * COURT_TEMPO[0]!;
+  COURT_CLOCK.told = false;
   for (const w of worn) {
     if (w.uWay.x !== PLANT_WAYS.danced) continue;
-    w.uWay.z = DANCE.swing * 2; // (two beats to a step: courtTime.ts)
+    w.uWay.z = COURT_CLOCK.swing * 2; // (two beats to a step: courtTime.ts)
     const at = heartOf(PLANTINGS[w.region]!);
     if (at) w.uWayAt.set(at.x, at.z, 0, 0);
   }
@@ -108,7 +106,7 @@ export function wayPose(realm: string, x: number, z: number, yaw: number, seed: 
   if (!at) return null;
   const [dx, dz] = [x - at.x, z - at.z];
   const r = Math.max(0.1, Math.hypot(dx, dz));
-  const s = DANCE.swing * 2 - r / WAY.danced.apart;
+  const s = COURT_CLOCK.swing * 2 - r / WAY.danced.apart;
   const q = fract(s);
   const hit = Math.exp(-q * 5) * (1 - Math.exp(-q * 40));
   const foot = beatsBy(s / 2) % 2 ? 1 : -1;

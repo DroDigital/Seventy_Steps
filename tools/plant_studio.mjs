@@ -5,6 +5,7 @@
  *
  *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--unplanted] [--timed] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
+ *        (a place may end in `/stands=<id>+<id>`: what was sculpted, data/stands.ts, set before him side by side, and each again farther off)
  *   node tools/plant_studio.mjs <out.png> --life [--from 12] [--away 5] [--round 0] [--fright -1] [--frames 1 --gap 300] ... <region>:<critter>:<n> ...
  *   node tools/plant_studio.mjs <out.png> --wonder [--away 5] [--over 1.2] [--look 0] [--round 0] [--run 3] [--frames 1 --gap 300] ... <name>@<x>,<z>[:<n>] ...
  *        [--does <clip> | comes | goes | peers | kneels | drinks | rises] [--along 8]   (one that keeps a round or comes to drink: what it is at as the first is taken, and how far from the water)
@@ -72,7 +73,7 @@ if (args.includes('--alone')) {
   }, {
     name: want.split('@')[0], which: Number(want.split(':')[1] ?? 0), away: num('--away', 5), over: num('--over', 1.2), look: num('--look', 0), bear: num('--round', 0), run: num('--run', 3), comes: num('--comes', 0), by: own.by?.split(':').map(Number),
   }]) : await page.evaluate((s) => window.plants.shoot(s).catch((e) => ({ error: String(e.stack) })), {
-    ...common, at: where.split(',').map(Number), back: Number(back || 5.4), up: Number(up || 3.1), down: Number(down || 14), fov: Number(fov || 66),
+    ...common, stands: own.stands?.split('+'), at: where.split(',').map(Number), back: Number(back || 5.4), up: Number(up || 3.1), down: Number(down || 14), fov: Number(fov || 66),
   });
   lap(want);
   if (got.error) { console.log(got.error); continue; }

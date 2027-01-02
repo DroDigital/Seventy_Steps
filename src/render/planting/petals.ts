@@ -21,6 +21,22 @@ const GUST = 0.5; // from this much of a gust they let go
 export function createPetals(g: Game, particles: Particles): { update(time: number): void } {
   let last = -1;
   const owed = new WeakMap<Crown, number>();
+
+  /** Where what is let go goes up (2027-01-02): with no gust, slowly at first and then faster, turning as it goes, till it is lost to sight. */
+  function rise(c: Crown, pace: number, due: number, colours: readonly (readonly [number, number, number])[]): void {
+    let n = (owed.get(c) ?? Math.random()) + due;
+    for (; n >= 1; n--) {
+      const b = KINDS.petal(Math.random, { x: 0, z: 0, gust: 0 }, 0.1);
+      const [a, r] = [Math.random() * Math.PI * 2, c.tall * 0.3 * Math.sqrt(Math.random())];
+      const up = pace * (0.5 + 0.5 * Math.random());
+      const life = 5 + 4 * Math.random();
+      particles.spawn({
+        ...b.spec, x: c.x + Math.sin(a) * r, y: c.y + c.tall * (0.5 + 0.5 * Math.random()), z: c.z + Math.cos(a) * r, color: colours[Math.floor(Math.random() * colours.length)]!,
+        vx: 0.12 * Math.sin(a), vy: up * 0.35, vz: 0.12 * Math.cos(a), gravity: (-up * 0.9) / life, drag: 0, life, drift: 0.3, own: true,
+      });
+    }
+    owed.set(c, n);
+  }
   return {
     update(time) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
@@ -32,6 +48,10 @@ export function createPetals(g: Game, particles: Particles): { update(time: numb
       const blow = worldUniforms.uWind.value;
       for (const crowns of CROWNS.values()) for (const c of crowns) {
         if (Math.hypot(c.x - me.x, c.z - me.z) > WITHIN) continue;
+        if (sheds.up) {
+          rise(c, sheds.up, sheds.rate * dt, sheds.colours);
+          continue;
+        }
         const gust = gustAt(worldUniforms.uTime.value, c.x, c.z);
         if (gust < GUST) continue;
         let due = (owed.get(c) ?? Math.random()) + sheds.rate * dt * ((gust - GUST) / (1 - GUST)) ** 2 * Math.min(2, blow);
