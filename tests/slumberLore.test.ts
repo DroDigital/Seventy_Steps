@@ -4,11 +4,16 @@
  * the Gate of Deeper Slumber, which opens on the enchanted wood of groping oaks and phosphorescent fungi.
  */
 
+import { GULF } from '../src/data/gulf';
 import { describe, expect, it } from 'vitest';
 import { lookOf } from '../src/data/dungeonLooks';
 import { KITS } from '../src/data/kits';
 import { DUNGEON } from '../src/data/tuning';
+import { galleryPlans } from '../src/render/gulf/galleryPlan';
+import { gulfPlan } from '../src/render/gulf/places';
+import { statuesPlan } from '../src/render/gulf/statuesPlan';
 import { setPieces } from '../src/render/setShapes';
+import { shapeOf, vaultOf } from '../src/render/vaults/vaultPieces';
 import { roomPoint } from '../src/world/dungeonKit';
 import { roomSetProps } from '../src/world/hallSet';
 import { worldLayout } from '../src/world/placements';
@@ -53,25 +58,29 @@ describe('the Stairs of Slumber as the tale has them (round 122)', () => {
     }
   });
 
-  it("the priests' effigies are seated, crowned with the pshent, and stand under the cavern's roof", () => {
-    const priests = roomSetProps('slumber/cavern', room('cavern'), d.parts).filter((p) => p.set?.id === 'priest');
+  it("the priests' effigies are colossi either side of the way on, under the cavern's roof, and the way between them is wide", () => { // (2027-01-02: sculptures, twelve metres tall; they were built of boxes, four and a half)
+    const cavern = room('cavern');
+    const shape = shapeOf(cavern, vaultOf(d.layout, cavern)!);
+    const priests = roomSetProps('slumber/cavern', cavern, d.parts).filter((p) => p.set?.id === 'priest');
+    const made = statuesPlan(d.layout, gulfPlan(d.layout), galleryPlans(d.layout)).filter((s) => s.id.startsWith('slumber_priest'));
+    expect(made.map((s) => s.id).sort()).toEqual(['slumber_priest_kaman', 'slumber_priest_nasht']);
     for (const p of priests) {
-      const geo = setPieces(p, [0.6, 0.6, 0.6])[0].geo!;
-      geo.computeBoundingBox();
-      const top = geo.boundingBox!.max.y;
-      expect(top).toBeGreaterThan(3.5); // a colossus
-      expect(top).toBeLessThanOrEqual(p.h + 0.05); // its crown's knob is its height...
-      expect(top).toBeLessThan(DUNGEON.height - 0.5); // ...under the vault
+      const [u, v] = [p.x - cavern.x, p.z - cavern.z];
+      expect(p.h).toBeGreaterThan(10);
+      expect(shape.heightAt(u, v)).toBeGreaterThan(p.h + 1.5);
+      expect(Math.abs(u) - Math.hypot(p.w, p.d)).toBeGreaterThan(DUNGEON.stairLane / 2); // none of it in the way
+      const s = made.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.01)!;
+      expect(s.y - cavern.level + 14 * s.size[1]).toBeCloseTo(p.h, 1); // as tall as what holds a body off
     }
   });
 
   it('the light slumber is the priests\' Egyptian temple, the deeper slumber bare, and its last reach overgrown by the enchanted wood', () => {
     expect(lookOf('slumber', 'dream', 'dream')).toMatchObject({ pillar: 'lotus', frieze: 'none', roof: 'coffers' });
-    expect(roomSetProps('slumber/threshold', room('threshold'), d.parts).filter((p) => p.set?.id === 'sphinx')).toHaveLength(2);
+    expect(roomSetProps('slumber/threshold', room('threshold'), d.parts).filter((p) => p.set?.id === 'dream_sphinx')).toHaveLength(2);
     expect(lookOf('slumber', 'dreamdeep', 'dream')).toMatchObject({ frieze: 'none' });
     const wood = lookOf('slumber', 'dreamabyss', 'dream');
-    expect(wood.roof).toBe('roots');
-    expect(wood.items).toContain('roots');
     expect(wood.items).toContain('growth');
+    expect(wood.items, 'roots come down a wall, and there is none out there: the wood\'s own stand about the last flights (render/gulf/roots.ts)').not.toContain('roots');
+    expect(GULF.roots.of).toBeGreaterThan(10);
   });
 });

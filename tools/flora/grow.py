@@ -200,7 +200,7 @@ def _children(parent, levels, depth, rng, h, wild=None, scale=1.0, start=None, p
     if start is not None:
         lv = dict(lv, start=start)
     n = lv['count']
-    n = count if count is not None else max(0, int(round(n * scale * rng.uniform(0.85, 1.15))))
+    n = count if count is not None else max(0, int(round(n * scale * (1.0 if lv.get('exact') else rng.uniform(0.85, 1.15)))))  # (`exact`: every whorl whole)
     whorl = lv.get('whorl', 0)  # children in whorls of this many (a conifer's), else one at a time in a spiral
     angle = rng.uniform(0, math.tau)
     lee = getattr(parent, 'lee', None) if lv.get('lee') else None  # a wind-bent tree's limbs all to its lee side
@@ -210,7 +210,9 @@ def _children(parent, levels, depth, rng, h, wild=None, scale=1.0, start=None, p
         if whorl:
             ring = k // whorl
             rings = max(1, math.ceil(n / whorl))
-            t = lv['start'] + (1 - lv['start']) * (ring + rng.uniform(0.0, 0.25)) / rings
+            t = lv['start'] + (1 - lv['start']) * (ring + rng.uniform(0.0, lv.get('ragged', 0.25))) / rings  # (`ragged`: how far the boughs of one whorl leave the trunk apart, in shares of the way to the next)
+            if 'top' in lv:  # its last whorl leaves the trunk there
+                t = lv['start'] + (lv['top'] - lv['start']) * (ring + rng.uniform(0.0, lv.get('ragged', 0.25))) / max(1, rings - 1)
             around = angle + (k % whorl) * math.tau / whorl + ring * 0.7 + rng.gauss(0, 0.2)
         else:
             t = lv['start'] + (1 - lv['start']) * (k + rng.uniform(0.2, 0.8)) / max(n, 1)

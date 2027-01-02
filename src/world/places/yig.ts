@@ -80,7 +80,9 @@ export const yig: PlaceFn = (c: Court, h: House) => {
     c.add('px_fang_big', G + 0.2, side * (gate + 2.1), { tint: [0.85, 0.82, 0.7], keep: 0.9, face: 'front', turn: side * 90, s: 1.15 });
     const top = column(c, G, side * (h.gate.width / 2 + 1.15), 2, { ...SAND, s: 1.05 });
     c.add('px_brazier', G, side * (h.gate.width / 2 + 1.15), { y: top, s: 1.1, tint: [0.4, 0.34, 0.28], keep: 0.5, lit: 'fire', walk: true });
-    c.add('px_sphere', G + 13.5, side * (gate + 10.2), { tint: [0.8, 0.9, 0.3], keep: 0.4, s: 0.9, y: 2.3, round: true, walk: true });
+    // its two eyes, each with a serpent's pupil to it (2027-01-02: a ball that only shone was a flat pale disc in the dark from anywhere)
+    c.add('px_sphere', G + 13.5, side * (gate + 10.2), { tint: [0.62, 0.56, 0.12], keep: 0.8, s: 0.9, y: 2.3, round: true, walk: true });
+    c.add('px_sphere', G + 13.5, side * (gate + 10.2), { tint: [0.02, 0.02, 0.01], keep: 1, s: 0.9, stretch: [0.3, 1, 1.12], face: 'front', y: 2.3, round: true, walk: true });
   }
 
   // the shrine in the coil: a raised floor, stairs from the court, four columns and a beam, a totem of masks, bones and a brazier

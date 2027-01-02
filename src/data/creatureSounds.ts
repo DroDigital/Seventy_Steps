@@ -264,7 +264,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { yekub_spark: 'rattle', yekub_mirror: 'click' }),
   // jellies out of another plane
   being_from_beyond: own('being_from_beyond', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 1.1, 1.3,
-    { being_devour: '.devour', being_quiver: ['.quiver', 'whip'] }),
+    { being_devour: '.devour', being_quiver: ['.quiver', 'whip'], being_drift: '.drift' }),
   // hooves, ropes and mouths, and the Goat's bleat: a wet heave before the ichor, a growl drawn in before the bleat
   thousand_young: own('thousand_young', { call: '.call', alert: '.alert', hurt: ['.hurt', 'squeal'], die: '.die' }, 0.75, 0.85,
     { young_snap: '.bite', young_lash: ['.lash', 'whip'], young_trample: ['.hoof', 'thud'], young_charge: ['.hoof', 'charge'], young_ichor: '.ichor', young_bleat: '.bleat', young_trample_2: ['.hoof', 'boom'] },
