@@ -78,6 +78,8 @@ describe('the small black one walks with him', () => {
     expect(Math.max(...rows.map((r) => r.length))).toBeGreaterThan(1);
     const stacked = rows.filter((r) => r.some((a, i) => r.some((b, k) => k > i && Math.hypot(a.x - b.x, a.z - b.z) < 0.25)));
     expect(stacked.length / rows.length).toBeLessThan(0.05);
+    const under = rows.flat().filter((r) => !r.on && r.far < 0.45);
+    expect(under.length / rows.flat().length, 'under his boots').toBeLessThan(0.02);
   });
 
   it('sits about him where he stands, no two in one place', () => {
