@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
-index 74f3d3f5a..0ae0e2e69 100644
+index 74f3d3f5a..89ed9fa09 100644
 --- a/docs/BOSS_SOLID.md
 +++ b/docs/BOSS_SOLID.md
 @@ -43,8 +43,9 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The
@@ -73,7 +73,26 @@ index 74f3d3f5a..0ae0e2e69 100644
  What it costs: nothing is posed twice. In a fight the body is posed sixty times a second with the simulation, and a picture only lays its bones between two of those. Measured in processor time of
  the simulation and of posing together, for each picture, without the rule and with it (2027-01-01, a busy machine: the shares count, not the milliseconds):
  
-@@ -92,9 +145,22 @@ machine's own unrest. Further off than `SOLID.sees` metres past its reach, or wh
+@@ -89,12 +142,41 @@ the simulation and of posing together, for each picture, without the rule and wi
+ So at sixty it is what it was, on a quicker screen less, and on one that shows thirty half a millisecond to a millisecond more. Looking for a way out of a pocket (`press`) cannot be told from the
+ machine's own unrest. Further off than `SOLID.sees` metres past its reach, or while a scene holds the world still, the picture takes the body on by itself.
+ 
++And for the parts that were filled in (2027-01-02, the same measure at 60 pictures a second, the mean of two runs each, the skin as it was and as it is fitted):
++
++| | a picture, before | after |
++|---|---|---|
++| Yig | 0.59 ms | 0.64 |
++| The Haunter of the Dark | 0.46 | 0.57 |
++| The Great Ones | 1.42 | 1.42 |
++| Azathoth | 0.93 | 1.07 |
++| Shub-Niggurath | 1.17 | 1.39 |
++| Hastur | 1.10 | 1.33 |
++| Cthulhu | 1.97 | 1.89 |
++
++About two tenths of a millisecond at the most. It was up to seven (Azathoth, Cthulhu) until the capsules were laid from plain rows of numbers (`render/models/bodyCapsules.ts` `rowsOf`): written as lists of bones within lists of ends they
++were slow to walk through sixty times a second. To load: the shapes of all creatures together are 15.4 MB and not 11.3 (7.8 and not 5.8 packed); the engine reads them in 59 ms and not 35, once, and unpacks each body's as it is
++first met, the largest (Cthulhu) in 22 ms and not 20, Shub-Niggurath in 13 and not 6.
++
  Where a body is drawn as its sprite (`?models=off`), or nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over
  into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
  
