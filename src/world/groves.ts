@@ -33,6 +33,8 @@ export interface GroveGround {
   /** What is to be found, read or fought over there, and how far about it they keep off: towns, camps, secrets, monuments, a trader, a shut-in's front. */
   readonly found: readonly { readonly x: number; readonly z: number; readonly r: number }[];
   readonly roads: readonly { readonly pts: readonly XZ[]; readonly width: number; readonly street: boolean }[];
+  /** The places that hold what an errand is for: what is set down whole keeps out of the way one comes to it. */
+  readonly sites: readonly Sighted[];
   /** Clear by `m` metres of every road, way and site. */
   readonly open: (x: number, z: number, m: number) => boolean;
 }
@@ -127,6 +129,8 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
     const water = inlandWater(x, z);
     return (water === null || y > water + K.dry) && Math.hypot(slopeOf(x, z).x, slopeOf(x, z).z) < K.steep;
   };
+  /** The same for a piece of what is set down whole: it is never laid where it would have to be taken away again (`keepSights`), for others stand against it or hang over it. */
+  const fitWhole = (x: number, z: number, half: number, apart: number): boolean => !inLane(ground.sites, x, z, half) && fit(x, z, half, apart);
   const range = ([lo, hi]: readonly [number, number], t: number): number => lo + (hi - lo) * t;
   const put = (p: Prop, slim = false): void => {
     out.push(p);
@@ -162,15 +166,15 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
     }
   };
 
-  if (planting.companies) layCompanies(planting, rect, { fit, put, roads: ground.roads, eyes: eyesOf(region.id) });
+  if (planting.companies) layCompanies(planting, rect, { fit: fitWhole, put, roads: ground.roads, eyes: eyesOf(region.id) });
   // What stands gathered is laid first: it is the greatest, and the trees find their places about it.
   if (planting.masses) {
-    layMasses(planting.masses, { rect, rng, roads: ground.roads, fit, put, wants: (l, x, z) => {
+    layMasses(planting.masses, { rect, rng, roads: ground.roads, fit: fitWhole, put, wants: (l, x, z) => {
       const fall = slopeOf(x, z);
       return (l.slope ? liked(l.slope, Math.hypot(fall.x, fall.z)) : 1) * (l.high ? liked(l.high, surface(x, z) - WORLD.seaLevel) : 1) * (l.off ? liked(l.off, offHeart(planting, x, z)) : 1);
     } });
   }
-  if (planting.works) layWorks(planting.works, { rect, rng, roads: ground.roads, fit, put });
+  if (planting.works) layWorks(planting.works, { rect, rng, roads: ground.roads, fit: fitWhole, put });
   for (const g of grovesOf(planting)) {
     /** Whether a tree of these stands so far from the realm's heart. */
     const so = (x: number, z: number): boolean => !g.off || rng() < liked(g.off, offHeart(planting, x, z));
@@ -251,22 +255,26 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
 /** Metres before a thing somebody sends one for that stay open, and how wide: it is looked for from the way one comes (errandSpots.ts). */
 const LANE = { long: 16, half: 2.2, more: 0.22 } as const;
 
+/** A place, and where in it lies what an errand is for. */
+export type Sighted = { readonly errand: XZ | null; readonly yaw: number };
+
+/** Whether something of `half` metres at (x, z) would stand on the way one comes to what an errand is for. */
+const inLane = (sites: readonly Sighted[], x: number, z: number, half: number): boolean => sites.some(({ errand, yaw }) => {
+  if (!errand) return false;
+  const [dx, dz, sin, cos] = [x - errand.x, z - errand.z, Math.sin(yaw), Math.cos(yaw)];
+  const along = dx * sin + dz * cos;
+  return along > -1 && along < LANE.long && Math.abs(dx * cos - dz * sin) < LANE.half + LANE.more * Math.max(0, along) + half;
+});
+
 /**
  * Takes out of `props`, in place, those of `planted` that stand where something has to be seen (2027-01-02): before the lit door of somebody shut in, whose lantern a grove hid from a third of the
  * land before it, and on the way one comes to what an errand is for. Everything else the land's plan had already made room for; the groves come after it.
  */
-export function keepSights(props: Prop[], planted: readonly Prop[], sites: readonly { readonly errand: XZ | null; readonly yaw: number }[], shutIns: readonly { readonly house: Prop }[]): void {
+export function keepSights(props: Prop[], planted: readonly Prop[], sites: readonly Sighted[], shutIns: readonly { readonly house: Prop }[]): void {
   const mine = new Set(planted);
-  const lanes = sites.flatMap((s) => (s.errand ? [{ ...s.errand, sin: Math.sin(s.yaw), cos: Math.cos(s.yaw) }] : []));
   for (let i = props.length - 1; i >= 0; i--) {
     const p = props[i]!;
-    if (!mine.has(p)) continue;
-    const before = lanes.some((l) => {
-      const [dx, dz] = [p.x - l.x, p.z - l.z];
-      const along = dx * l.sin + dz * l.cos;
-      return along > -1 && along < LANE.long && Math.abs(dx * l.cos - dz * l.sin) < LANE.half + LANE.more * Math.max(0, along) + Math.max(p.w, p.d) / 2;
-    });
-    if (before) props.splice(i, 1);
+    if (mine.has(p) && inLane(sites, p.x, p.z, Math.max(p.w, p.d) / 2)) props.splice(i, 1);
   }
   for (const { house } of shutIns) {
     const front = shutFront(house);

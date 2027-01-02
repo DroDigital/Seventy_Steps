@@ -1,7 +1,7 @@
 # What grows where nothing should: the Beyond and the Outer Dark
 
-Asked 2027-01-02: "yes, add strange flora to the Beyond and Outer Dark too", "you can use tripo for them", "you can go over 50 its ok", "for all only 1 retry". **State: the engine's ways and the seven sculpts are in;
-the plantings are made place by place (data/plantings/<realm>.ts, render/planting/forms/<realm>.ts): the Cloud Summit and the Pale Lattice stand.** The Black Wood is planted with the others (docs/FLORA.md).
+Asked 2027-01-02: "yes, add strange flora to the Beyond and Outer Dark too", "you can use tripo for them", "you can go over 50 its ok", "for all only 1 retry". **State: all six are planted
+(data/plantings/<realm>.ts, render/planting/forms/<realm>.ts), with the seven sculpts among them and what they are built up of.** The Black Wood is planted with the others (docs/FLORA.md).
 
 Each place has one idea out of its tale, and a way of moving that no wind has (data/plantWays.ts, shaders/ways.ts, render/planting/ways.ts):
 
@@ -16,8 +16,6 @@ Each place has one idea out of its tale, and a way of moving that no wind has (d
 
 What a form's wind channels mean in each way is told at the top of shaders/ways.ts. No colour near an anomaly's hue (.909, .757, .426). No two realms share a family of plants.
 
-Next: look at the seven sculpts in the studio and in the land; write the six plantings and families and register them (data/plantings.ts, render/planting/family.ts); take the cover that is strewn there now away; three rounds
-of pictures each; a critic who did not plant them; tests (plantings, plantForms, the demo's leak check, one for the ways); the numbers of it in DECISIONS.
 
 ## The direction for whoever plants each (better it where the tale, the place or your pictures say so)
 
@@ -109,7 +107,7 @@ own idea; whoever plants a place does this with it:
 - **The place's own things**, from its tale and its secrets, not the common stones again: the Beyond's pedestals of the Ancient Shapes and arches that lead nowhere; the Summit's cairns, broken cloud-ships' ribs, the giants' steps; the
   Lattice's prisms in ranks, stones stopped as they fell, hung in the air; the Piping Dark's organ cliffs, hollow stones, flute-bones in drifts; the Spheres' globes by size in arcs, half sunk, and pools; the Court's stepped
   rings broken by the beat, drums, pillars leaning to the middle.
-- **How a company is laid** (`data/works.ts`, `world/groves.ts` `compose`): a planting names its `works`: pieces with their places about a middle, how many to a square kilometre, and how often along a road, on both sides of it and with
+- **How a company is laid** (`data/works.ts`, `world/works.ts`): a planting names its `works`: pieces with their places about a middle, how many to a square kilometre, and how often along a road, on both sides of it and with
   their fronts to it. They are laid before the groves and after everything else, so nothing that stood there moves; one is laid whole enough (`least`) or not at all, and an arch on both its piers or not at all. Their shapes are in
   `render/outerForms.ts`; a place's strewn stones can have them too (`data/propLooks.ts`). `tests/works.test.ts` holds that they stand clear of roads and posts, and that no stretch of a road has fewer than two things over four metres
   within forty.
@@ -117,6 +115,19 @@ own idea; whoever plants a place does this with it:
 - **Plus what lives there**: the small lives and the air's own motes, where the place has any.
 - Fair still: roads, gates, signs, camps and arenas clear; foes seen; the great thing in the sky seen from the road. What each costs is measured.
 - Count again at the end (props to a hectare, and the same views as before): at least what the other realms have.
+
+### Which of the three is for what
+
+Three workers built six places at the same time, and each found its own way to set great things down together. All three stay, for each says something the others cannot; a new place takes the one that fits its idea:
+
+| A planting's | Is | Take it when | Code |
+|---|---|---|---|
+| `masses` | one thing that was whole once, by a plan of pieces about a middle, some of them hanging over others | the thing is broken, loose or caught as it falls (the Summit, the Lattice) | `world/massForms.ts` (the plans), `data/massKits.ts`, `world/masses.ts`, `render/masses/` |
+| `companies` | many of one kind, by a rule: a rank by height, a bow, a heap, a raft; or on rounds about the realm's `heart` | what stands there is an order of like things (the Piping Dark's organ, the Court's seats). It knows of `sight`: nothing of it hides the great thing in the sky | `data/plantings.ts` `Company`, `world/companies.ts`, `render/ownStones.ts` |
+| `works` | a picture of different things, each piece with its place, its front to the road | it is a scene: a way between two rows to an arch, a spiral that is counted (the Beyond, the Spheres) | `data/works.ts`, `world/works.ts`, `render/outerForms.ts` |
+
+All three are laid last, before the realm's own groves and sculpts; each piece only where something may be rooted, and never on the way one comes to what an errand is for (`world/groves.ts` `fitWhole`), so that nothing has to
+be taken out of one afterwards: a stone less, and another would hang over nothing.
 
 **Built since** (2 January 2027, `companies`): the Piping Dark holds 126 things to a hectare where it held 68, the Court at the Centre 94 where it held 46, most of them three metres high or more and none standing alone.
 

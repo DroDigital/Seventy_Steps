@@ -6,7 +6,8 @@
 
 import * as THREE from 'three';
 import type { V3 } from '../../core/geom';
-import { isStand, STANDING, standDef, type StandId } from '../../data/stands';
+import { isStand, STANDING, standDef, type StandDef, type StandId } from '../../data/stands';
+import { MATERIAL } from '../../data/fxTuning';
 import type { Prop } from '../../world/props';
 import { casting } from '../moonShadow';
 import { createWorldMaterial } from '../worldMaterial';
@@ -89,7 +90,7 @@ interface Kind {
 }
 
 /** What they wear, those that yield to the wind and those that stand: two programs in all (render/kindsAhead.ts asks for them before the menu). */
-export const standMaterial = (sway: boolean, coat = 0.35): THREE.ShaderMaterial => createWorldMaterial({ texture: 'cloth', neutralCloth: true, instanced: true, vertexColors: true, sway, coat, nearFade: true });
+export const standMaterial = (sway: boolean, coat = 0.35, sheen: NonNullable<StandDef['sheen']> = 'bark'): THREE.ShaderMaterial => createWorldMaterial({ texture: 'cloth', neutralCloth: true, gloss: MATERIAL.gloss[sheen] ?? [0, 1, 0], instanced: true, vertexColors: true, sway, coat, nearFade: true });
 
 const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), lie = new THREE.Quaternion(), where = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color(), face = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
@@ -123,7 +124,7 @@ export function createStands(scene: THREE.Object3D, read: (ids: readonly StandId
     const sculpt = k.meshes ? null : sculptOf(id);
     if (!sculpt) return k.meshes;
     const def = standDef(id);
-    const material = standMaterial(!!def.sway, def.coat);
+    const material = standMaterial(!!def.sway, def.coat, def.sheen);
     material.uniforms.uMap!.value = sculpt.skin;
     (material.uniforms.uUvScale!.value as THREE.Vector2).set(1, 1);
     material.name = `stand:${id}`;
