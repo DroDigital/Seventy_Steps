@@ -38,6 +38,7 @@ class Page:
         self.tri, share = raster(np.stack([UV[..., 0] * w, (1 - UV[..., 1]) * h], -1), (w, h))
         self.body = self.tri >= 0
         P = P / P[:, 1].max()
+        P = P - (P.min(0) + P.max(0)) / 2 * (1, 0, 1)  # (the investigator's maker stands him a little to one side of where he was generated)
         corners = P[T]
         n = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
         self.at = np.full((h, w, 3), np.nan, np.float32)

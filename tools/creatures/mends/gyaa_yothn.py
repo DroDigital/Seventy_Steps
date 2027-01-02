@@ -20,10 +20,10 @@ def _nap(q, n):
     return np.stack([0.7 * side, np.full(len(q), -1.0), np.full(len(q), -0.45)], 1).astype(np.float32)
 
 
-def _points(x, down, z, behind):
+def _points(x, down, z):
     """How far under its edge the pelt hangs (`down` is how far a place lies under it): locks that taper to a point, broad and narrow, each of its own length
     and each a little back, along either flank and round over the rump."""
-    along = z - (0.42 - np.abs(x)) * ramp(-0.5, -0.85, behind) + 0.45 * np.clip(down, 0.0, 0.2)
+    along = z - (0.42 - np.abs(x)) * ramp(-0.70, -0.92, z) + 0.45 * np.clip(down, 0.0, 0.2)
     far = np.zeros_like(x)
     for wide, least, most in LOCKS:
         which = np.floor(along / wide).astype(int)
@@ -39,7 +39,7 @@ def _gyaa(p):
     white of its legs is grown over, greyed toward the ground."""
     x, y, z = (p.at[0][..., k] * 1.65 for k in range(3))  # (metres on the creature)
     white = ramp(0.45, 0.55, np.maximum(p.L, gaussian_filter(p.L, 12.0)))  # (what is not its own black already, and no speck of that left out)
-    back = ramp(-1.05, -0.95, z) * ramp(0.72, 0.6, z) * ramp(0.45, 0.33, np.abs(x)) * white
+    back = ramp(-1.05, -0.95, z) * ramp(0.72, 0.6, z) * ramp(0.62, 0.55, np.abs(x)) * white
     low = 1.17 + 0.08 * ramp(0.1, -0.6, z) + 0.04 * np.sin(z * 23.0 + 1.3) * np.sin(x * 17.0 + z * 7.0)
     light, colour = p.covered((back > 0.0) & (y > low - 0.16), MANE, _nap, seed=3, wide=0.075, even=0.5)
     for seed in (11, 23):  # (where white showed between its mane's locks, another lap of it)
@@ -49,7 +49,7 @@ def _gyaa(p):
     light = np.minimum(light, 0.42 + 0.1 * (light - 0.42))  # (nothing of the white that shows between its mane's locks)
     hair = gaussian_filter(light, 1.5) - gaussian_filter(light, 8.0)
     hair = np.clip(hair / max(float(hair[back > 0.0].std()), 1e-6), -2.0, 2.0)
-    low = low + 0.02 - _points(x, low - y, z, p.at[1][..., 2])
+    low = low + 0.02 - _points(x, low - y, z)
     p.over(0.88 * light, colour, back * ramp(low - 0.008, low + 0.008, y + 0.006 * hair))
     _feet(p)
 

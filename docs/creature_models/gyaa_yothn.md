@@ -126,5 +126,5 @@ and straight down over the rump. Face, flanks and legs are the generator's white
 `src/data/eyeLights.ts`.
 
 The mesh has round pads, and the generator's picture said hoof on them, dark grey with a cleft in front. The white of the legs is grown down over that and goes
-a soft grey toward the ground (`_feet`). Where the white between the locks of its mane showed over the shoulders, more laps of the mane lie, and no fleck of
-black is left loose under the pelt's edge (`LOOSE`).
+a soft grey toward the ground (`_feet`). Where the white between the locks of its mane showed over the shoulders, more laps of the mane lie.
+The pelt ends in locks that hang to a point, broad and narrow, along either flank and round over the rump (`_points`, `LOCKS`).
