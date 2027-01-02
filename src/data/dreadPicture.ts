@@ -74,6 +74,8 @@ export const EYES = {
   radius: 0.05, // metres, of each eye's halo, and...
   grow: 0.0035, // ...this much more for each metre off (a halo as wide as an eye is under a pixel at thirty metres: it stays a point of light, as a distant lamp does)
   gain: 0.7,
+  eye: 0.035, // metres: the eye itself in the middle of that glow (2027-01-01: they are lights laid over the mist, render/eyeLights.ts)...
+  power: 1.7, // ...and how bright it is, in whites
   arc: 1.9, // radians either side of the heading they may be put (ahead and the sides, not behind)
   /** Regions they are out in (the heath and the woods), their colour (display sRGB), whether they blink. Not the towns, the mountains, the cities of the dream or the Outer Dark, but for the Black Wood. */
   regions: {
