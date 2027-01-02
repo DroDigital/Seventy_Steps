@@ -39,7 +39,7 @@ const own = (seed: number, k: number): number => hash2(seed, k, 73) * 2 - 1;
 export interface Mark { left: number; far: number; high: number }
 
 const HANG: readonly [number, number, number] = [72, 0.5, 0.62]; // where it hangs, by his left hand
-const begins = (left = 78, high = 0.68): Place[] => [[0, ...HANG, 0], [STILL, left, 0.5, high, 0.15]];
+const begins = (left = 78, high = 0.68): Place[] => [[0, ...HANG, 0], [STILL, left, 0.5, high, 0]];
 
 /** Up from his side and onto it, now from high above and now flat; and off it again, dragged. */
 function strikeWay(x: Stir, m: Mark): Place[] {
@@ -130,7 +130,7 @@ function closeWay(x: Stir, m: Mark): Place[] {
 /** Both their ends before his breast, round each other; the one stops, and is nudged. */
 function fidgetWay(x: Stir, k: number): Place[] {
   const long = STIR_DEFS.fidget.frames;
-  const way: Place[] = k ? [[0, 40, 0.34, 1.2, 0], [STILL, 40, 0.34, 1.2, 0.1]] : begins(70, 0.8);
+  const way: Place[] = k ? [[0, 40, 0.34, 1.2, 0], [STILL, 40, 0.34, 1.2, 0]] : begins(70, 0.8);
   let turn = k ? Math.PI : 0;
   for (let t = 24; t < long - 36; t += 11) {
     const stops = hash2(x.seed, Math.floor(t / 33), 41) < 0.33;
@@ -222,7 +222,8 @@ export function createLimbStirs(g: Game): LimbStirs {
     q.by.normalize();
     const hard = x.kind === 'strike' || (x.kind === 'topple' && x.at > 20 && x.at < 40) || x.kind === 'fetch' || x.kind === 'knock';
     [q.hold, q.round, q.reach] = [hold, 0, x.kind === 'strike' ? LEAD.reach : LEAD.reach * 0.7];
-    q.still = x.at < STILL ? 1 : x.kind === 'point' || x.kind === 'warn' ? 0.8 * hold : 0;
+    q.calm = x.at < STILL ? 1 : 0;
+    q.still = x.kind === 'point' || x.kind === 'warn' ? 0.8 * hold : 0;
     q.sudden = hard ? LEAD.sudden : LEAD.soft;
     q.bow = BOWS[x.kind] ?? 0;
     if (x.kind === 'snuff') q.round = 0.045; // (its end lies down about the top of it)
@@ -258,7 +259,7 @@ export function createLimbStirs(g: Game): LimbStirs {
       }
       noticed.pull += (pull - noticed.pull) * Math.min(1, LEAD.ease * dt);
       noticed.look += (look - noticed.look) * Math.min(1, LEAD.ease * dt);
-      for (const k of led) if (!mine.includes(k) && k !== HELD.limb) Object.assign(growth.asks[k]!, { hold: 0, still: 0, round: 0, reach: 1, sudden: 1, bow: 0, girth: 1 }); // (it is nobody's again)
+      for (const k of led) if (!mine.includes(k) && k !== HELD.limb) Object.assign(growth.asks[k]!, { hold: 0, still: 0, calm: 0, round: 0, reach: 1, sudden: 1, bow: 0, girth: 1 }); // (it is nobody's again)
       led = mine;
     },
   };

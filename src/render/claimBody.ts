@@ -24,7 +24,9 @@ interface Line {
   side: number; // 1: on the outer side of its parent's bend, and bending the other way; -1: on the inner side
   lean: number; // the angle at which it leaves, in radians (of a limb: away from the way to him)
   roll: number; // how far it is turned out of its parent's plane (of a limb: about the way to him, clockwise from straight up)
-  knot: number; // radians it winds about the point before it leaves
+  falls: number; // how heavily it hangs when it has come down
+  stray: number; // how far it strays from a clean curve, as roots and veins do...
+  ways: number; // ...and how often along its length
   bend: number; // radians it turns along its first half...
   sweep: number; // ...along its second...
   curl: number; // ...and at its end when it lies open
@@ -35,24 +37,29 @@ interface Line {
   late: number; // 0..1: when it stirs
 }
 
-/** What leaves the knot: in which direction (degrees from straight up, clockwise), how steeply away from the way to him, how long, how it bends. Written by hand: this is the composition. */
-interface Limb { az: number; tilt: number; length: number; knot: number; bend: number; sweep: number; curl: number; twist: number; radius: number; late: number; kin: number }
+/**
+ * What leaves the point: in which direction (degrees from straight up, clockwise), how steeply away from the way to him, how long, how it bends (to the right of
+ * the way it goes, as he sees it, is more than 0), and how heavily it hangs when it has come down. Written by hand: this is the composition. No two are alike, and no
+ * two that lie opposite each other: one goes right round the sky, some over his head, some down behind the land.
+ */
+interface Limb { az: number; tilt: number; length: number; bend: number; sweep: number; curl: number; twist: number; radius: number; late: number; kin: number; falls: number }
 const LIMBS: readonly Limb[] = [
-  { az: -98, tilt: 76, length: 172, knot: 1, bend: 1.5, sweep: 0.5, curl: 3.4, twist: 1.1, radius: 1.0, late: 0.04, kin: 11 }, // the long one: out to the left, and up over the whole of the sky
-  { az: 52, tilt: 70, length: 150, knot: -1, bend: -1.25, sweep: 1.3, curl: 4.2, twist: -0.9, radius: 0.92, late: 0.14, kin: 10 },
-  { az: -44, tilt: 62, length: 140, knot: -1, bend: -1.4, sweep: -0.6, curl: -3.6, twist: 0.7, radius: 0.9, late: 0.1, kin: 9 }, // over one's head
-  { az: 12, tilt: 74, length: 118, knot: 1, bend: 1.6, sweep: 0.7, curl: 3.8, twist: -0.7, radius: 0.78, late: 0.24, kin: 8 },
-  { az: 112, tilt: 80, length: 138, knot: 1, bend: -1.1, sweep: -0.9, curl: -4.0, twist: 1.2, radius: 0.84, late: 0.18, kin: 9 },
-  { az: -142, tilt: 72, length: 108, knot: -1, bend: 1.7, sweep: 0.9, curl: 4.4, twist: -1.1, radius: 0.72, late: 0.28, kin: 8 },
-  { az: 168, tilt: 46, length: 104, knot: 1, bend: 0.7, sweep: -0.8, curl: -3.0, twist: 0.5, radius: 0.5, late: 0.4, kin: 6 }, // the one that comes down for him
-  { az: 78, tilt: 58, length: 92, knot: -1, bend: 1.5, sweep: 1.0, curl: 4.6, twist: 0.8, radius: 0.5, late: 0.46, kin: 6 },
-  { az: -70, tilt: 84, length: 96, knot: 1, bend: -1.8, sweep: 0.6, curl: -4.2, twist: -0.6, radius: 0.5, late: 0.42, kin: 6 },
+  { az: -128, tilt: 74, length: 205, bend: 1.9, sweep: 0.5, curl: 2.0, twist: 0.9, radius: 1.1, late: 0.04, kin: 14, falls: 0 }, // the long one: out to the left, and up and round over the whole of the sky
+  { az: 40, tilt: 62, length: 160, bend: 1.0, sweep: 0.9, curl: 2.6, twist: -0.8, radius: 1.0, late: 0.14, kin: 12, falls: 1.5 }, // up to the right, and down behind the land there
+  { az: -20, tilt: 50, length: 150, bend: -1.1, sweep: -0.3, curl: -2.4, twist: 0.6, radius: 1.0, late: 0.1, kin: 11, falls: 0 }, // over one's head
+  { az: -86, tilt: 84, length: 140, bend: -1.2, sweep: 0.9, curl: 3.0, twist: -0.7, radius: 0.72, late: 0.24, kin: 10, falls: 1.9 }, // to the left, and down there
+  { az: 82, tilt: 80, length: 170, bend: -0.9, sweep: -0.5, curl: -2.6, twist: 1.0, radius: 0.85, late: 0.18, kin: 12, falls: 0.5 }, // the far one on the right
+  { az: 146, tilt: 66, length: 104, bend: 0.8, sweep: -1.1, curl: 2.4, twist: -1.1, radius: 0.6, late: 0.3, kin: 8, falls: 1.0 },
+  { az: -172, tilt: 42, length: 112, bend: -0.5, sweep: 0.7, curl: -2.0, twist: 0.5, radius: 0.5, late: 0.4, kin: 7, falls: 0.6 }, // the one that comes down for him
+  { az: -46, tilt: 88, length: 120, bend: 1.3, sweep: -0.9, curl: -3.2, twist: -0.6, radius: 0.5, late: 0.42, kin: 8, falls: 0 },
+  { az: 16, tilt: 84, length: 96, bend: -1.4, sweep: 1.0, curl: 3.4, twist: 0.8, radius: 0.42, late: 0.46, kin: 6, falls: 0 },
 ];
 
 const NODES = [26, 16, 11, 9] as const; // along a line of each level
 const KIN = [0, 6, 3, 0] as const; // how many a line of a level carries (the limbs' own number stands above)
+const ASLANT = -0.5; // radians by which a limb leaves the point beside its way, against its own bend...
+const INTO = 0.13; // ...and the share of its length within which it has bent into it: so they do not stand round the point like the spokes of a wheel
 const DENSER = 1.4; // how much closer together a line's nodes lie toward its end, where it curls
-const KNOT = 0.13; // the share of a limb's length that lies in the knot
 
 /** Floats to a node, as it is handed over: where (3), how thick; which way it runs there (3), how far its line has opened; how far along its line (0..1), its level, a number of its line's own, how far from the point along all that carry it. */
 export const NODE = 12;
@@ -104,13 +111,13 @@ export function claimBody(seed = 7): ClaimBody {
   const grow = (parent: number, kin: number): void => {
     const p = lines[parent]!;
     if (p.level >= NODES.length - 1) return;
-    const start = p.level === 0 ? KNOT + 0.02 : 0.12;
+    const start = p.level === 0 ? 0.07 : 0.12;
     for (let k = 0; k < kin; k++) {
       const u = start + ((0.94 - start) * (k + spread(0.15, 0.85))) / kin;
       const at = Math.min(p.count - 2, Math.max(1, Math.round((1 - (1 - u) ** (1 / DENSER)) * (p.count - 1))));
       const level = p.level + 1;
       const child = add({
-        parent, at, level, knot: 0,
+        parent, at, level, falls: 0, stray: spread(0.7, 2.2), ways: spread(1.1, 2.6),
         side: k % 2 === 0 ? 1 : -1,
         length: p.length * (level === 1 ? spread(0.36, 0.72) : spread(0.34, 0.62)) * (1.12 - 0.55 * u),
         from: p.from + p.length * us[p.level]![at]!,
@@ -118,7 +125,7 @@ export function claimBody(seed = 7): ClaimBody {
         roll: spread(-0.9, 0.9),
         bend: spread(0.5, 1.5),
         sweep: spread(0.5, 1.6),
-        curl: spread(2.6, 6.2),
+        curl: spread(0.6, 2.2) + 4.4 * spread(0, 1) ** 2,
         shut: spread(6, 11),
         twist: spread(-1, 1),
         radius: p.radius * spread(0.46, 0.66) * (1 - 0.4 * u),
@@ -131,7 +138,7 @@ export function claimBody(seed = 7): ClaimBody {
   for (const l of LIMBS) {
     const limb = add({
       parent: -1, at: 0, level: 0, side: 1, from: 0, length: l.length, lean: (l.tilt * Math.PI) / 180, roll: (l.az * Math.PI) / 180,
-      knot: l.knot * Math.PI * 2, bend: l.bend, sweep: l.sweep, curl: l.curl, shut: 5, twist: l.twist, radius: l.radius, seed: r(), late: l.late,
+      falls: l.falls, stray: 0.9, ways: 2.6, bend: l.bend, sweep: l.sweep, curl: l.curl, shut: 5, twist: l.twist, radius: l.radius, seed: r(), late: l.late,
     });
     grow(limb, l.kin);
   }
@@ -162,7 +169,7 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
   for (let k = 0; k < lines.length; k++) {
     const l = lines[k]!;
     const limb = l.parent < 0;
-    const lean = limb ? l.lean * (1 - 0.42 * now.close) + 0.05 * Math.sin(t * 0.17 + l.seed * 6.3) : l.lean + 0.06 * Math.sin(t * 0.31 + l.seed * 6.3);
+    const lean = limb ? l.lean * (1 - 0.3 * now.close) + 0.05 * Math.sin(t * 0.17 + l.seed * 6.3) : l.lean + 0.06 * Math.sin(t * 0.31 + l.seed * 6.3);
     const roll = limb ? l.roll + 0.06 * Math.sin(t * 0.13 + l.seed * 11) : l.roll;
     const c = Math.cos(lean);
     const s = Math.sin(lean);
@@ -189,6 +196,16 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       nx = nx * Math.cos(b) - sr * c * Math.sin(b);
       ny = ny * Math.cos(b) - cr * c * Math.sin(b);
       nz = -s * Math.sin(b);
+      const aslant = Math.sign(l.bend) * ASLANT * (0.7 + 0.6 * l.seed);
+      const ca = Math.cos(aslant);
+      const sa = Math.sin(aslant);
+      const [ax, ay, az] = [tx, ty, tz];
+      tx = ax * ca - nx * sa;
+      ty = ay * ca - ny * sa;
+      tz = az * ca - nz * sa;
+      nx = nx * ca + ax * sa;
+      ny = ny * ca + ay * sa;
+      nz = nz * ca + az * sa;
     } else {
       const j = (lines[l.parent]!.first + l.at) * 3;
       px = place[j]!;
@@ -217,13 +234,9 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       if (i) {
         const du = u[i]! - u[i - 1]!;
         const m = u[i - 1]! + du / 2;
-        const wave = 1.1 * Math.sin((l.from + m * l.length) * 0.055 - t * 0.5 + l.seed * 0.8) * (limb ? 0.5 + m : 1);
-        let turn = l.bend * 2 * (1 - m) + l.sweep * 2 * m + curl * 5 * m * m * m * m + wave;
-        if (limb) {
-          const r0 = (u[i - 1]! < KNOT ? Math.min(u[i]!, KNOT) - u[i - 1]! : 0) / du; // the share of this step that lies in the knot
-          turn = turn * (1 - r0) + (l.knot / KNOT) * r0;
-        }
-        turn *= du;
+        const wave = 1.1 * Math.sin((l.from + m * l.length) * 0.055 - t * 0.5 + l.seed * 0.8) * (limb ? 0.5 + m : 1) + l.stray * Math.sin(6.28 * (m * l.ways + l.seed * 7));
+        let turn = (l.bend * 2 * (1 - m) + l.sweep * 2 * m + curl * 5 * m * m * m * m + wave) * du;
+        if (limb && u[i - 1]! < INTO) turn += (Math.sign(l.bend) * ASLANT * (0.7 + 0.6 * l.seed) * (Math.min(u[i]!, INTO) - u[i - 1]!)) / INTO;
         const wind = l.twist * du;
         const ca = Math.cos(turn);
         const sa = Math.sin(turn);
@@ -248,6 +261,23 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
         nx = (nx * ca - ox * sa) * cw + bx * sw;
         ny = (ny * ca - oy * sa) * cw + by * sw;
         nz = (nz * ca - oz * sa) * cw + bz * sw;
+        if (l.falls > 0) { // it hangs, and comes toward him
+          const g = l.falls * now.close * du * 1.6 * m;
+          ty -= g;
+          tz -= g * 0.35;
+          const one = 1 / Math.hypot(tx, ty, tz);
+          tx *= one;
+          ty *= one;
+          tz *= one;
+          const off = nx * tx + ny * ty + nz * tz;
+          nx -= tx * off;
+          ny -= ty * off;
+          nz -= tz * off;
+          const two = 1 / (Math.hypot(nx, ny, nz) || 1);
+          nx *= two;
+          ny *= two;
+          nz *= two;
+        }
       }
       const j = (l.first + i) * 3;
       place[j] = px;

@@ -20,7 +20,8 @@ export interface ClaimNow {
   solid: number; // how much of a body it is where it is thick: 0, and all of it is light
   roll: number; // radians it has turned about its point
   lines: number; // how bright its lines are...
-  hides: number; // ...how much of the sky they hide...
+  hides: number; // ...how much of the sky they hide, a body...
+  thread: number; // ...and a hair...
   veil: number; // ...how strong the glow about them is...
   tips: number; // ...and the stars at their ends
   few: number; // how many of those are there, 0..1
@@ -28,7 +29,9 @@ export interface ClaimNow {
   running: number;
   heart: number; // where the heart is in its beats, and how hard it beats
   beating: number;
-  far: Rgb;
+  far: Rgb; // the light of its lines near the point...
+  out: Rgb; // ...and at their farther reaches...
+  zone: number; // ...and how far along them that begins (the body's own measure; what is between lies within forty of it)
   rim: Rgb;
   vein: Rgb;
   glow: Rgb;
@@ -36,7 +39,8 @@ export interface ClaimNow {
   point: Rgb; // the light of the point, and how wide it glows (pixels of a picture 360 high)
   wide: number;
   behind: Rgb; // what is left of the sky's own colour behind it
-  air: Rgb; // the light of the air about the point, how quickly it fails (per radian), and how torn it is
+  air: Rgb; // the light of the air about the point, and farther out; how quickly the first fails (per radian), and how torn both are
+  wider: Rgb;
   fails: number;
   torn: number;
   cloud: Rgb; // what it gives the clouds
@@ -84,7 +88,7 @@ const CARMINE: Rgb = [0.69, 0.141, 0.204];
 const EMBER: Rgb = [0.95, 0.4, 0.2];
 const NONE: Rgb = [0, 0, 0];
 
-type Led = 'shown' | 'hush' | 'turned' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'gold' | 'carmine' | 'indigo';
+type Led = 'shown' | 'hush' | 'turned' | 'open' | 'near' | 'close' | 'swell' | 'solid' | 'lines' | 'hides' | 'thread' | 'veil' | 'tips' | 'few' | 'running' | 'beating' | 'wide' | 'fails' | 'torn' | 'zone' | 'gold' | 'carmine' | 'indigo';
 const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   shown: [[1, 0], [6, 1], [70, 1], [75, 0]],
   hush: [[2, 0], [7, 0.9], [60, 1], [68, 0.9], [75, 0]],
@@ -96,6 +100,7 @@ const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   solid: [[22, 0], [36, 1]],
   lines: [[5, 0.3], [14, 0.8], [30, 1], [54, 1], [57, 0.8]],
   hides: [[6, 0], [16, 0.7], [30, 1]],
+  thread: [[38, 0.25], [47, 0.8]],
   veil: [[10, 0], [24, 0.35], [38, 0.7], [54, 0.7], [58, 0.3], [60.5, 0]],
   tips: [[0, 1], [60, 1], [62, 1.35], [75, 1]],
   few: [[68, 1], [75, 0]],
@@ -103,6 +108,7 @@ const COURSE: Readonly<Record<Led, readonly Key[]>> = {
   beating: [[42, 0], [46, 1], [53.6, 1], [54.6, 0]],
   wide: [[9, 1], [16, 9], [34, 20], [46, 30], [54, 26], [56.4, 2], [57.6, 2], [60, 12], [68, 9], [75, 3]],
   fails: [[10, 3.2], [34, 1.7], [46, 0.9], [60, 0.7]],
+  zone: [[16, 90], [40, 110], [42.5, 190], [49, -40]],
   torn: [[10, 1], [40, 1], [48, 0.45], [60, 0.7]],
   gold: [[7, 0], [20, 1]],
   carmine: [[41, 0], [49, 1]],
@@ -118,16 +124,19 @@ export function claimNow(t: number, still = false): ClaimNow {
   return {
     clock,
     shown: at('shown'), hush: at('hush'), turned: at('turned'), open: at('open'), near: at('near'), close: at('close'), swell: at('swell'), solid: at('solid'), roll: still ? 0 : 0.004 * clock,
-    lines: at('lines'), hides: at('hides'), veil: at('veil'), tips: at('tips'), few: at('few'),
+    lines: at('lines'), hides: at('hides'), thread: at('thread'), veil: at('veil'), tips: at('tips'), few: at('few'),
     run: clock * 0.085, running: at('running'), heart: clock * 1.05, beating: at('beating'), wide: at('wide'), fails: at('fails'), torn: at('torn'),
-    far: tint([[6, PALE], [13, GOLD], [42, GOLD], [49, EMBER], [56, CARMINE]], t),
+    far: tint([[6, PALE], [13, GOLD], [45, GOLD], [49, EMBER], [56, CARMINE]], t),
+    out: tint([[6, PALE], [14, [0.74, 0.62, 0.56]], [34, [0.66, 0.5, 0.56]], [41.5, [0.66, 0.5, 0.56]], [43, EMBER], [48, [0.42, 0.07, 0.1]], [56, [0.3, 0.05, 0.08]]], t),
+    zone: at('zone'),
     rim: tint([[30, GOLD], [42, [1, 0.72, 0.36]], [48, EMBER], [54, [0.85, 0.3, 0.2]]], t),
     vein: tint([[30, [0.85, 0.5, 0.3]], [44, CARMINE]], t),
     glow: tint([[14, [0.26, 0.2, 0.28]], [34, [0.34, 0.22, 0.36]], [46, [0.5, 0.12, 0.17]], [54, [0.42, 0.08, 0.12]]], t),
     star: tint([[59, PALE], [61, [1, 0.72, 0.5]], [68, [0.95, 0.6, 0.5]], [71, [0.66, 0.68, 1]], [75, PALE]], t),
     point: tint([[8.5, NONE], [13, [1, 0.86, 0.5]], [42, [1.1, 0.9, 0.55]], [50, [1.1, 0.5, 0.26]], [54, [1, 0.4, 0.22]], [55.6, NONE], [57.8, NONE], [60, [0.9, 0.5, 0.3]], [68, [0.8, 0.5, 0.34]], [74, NONE]], t),
     behind: tint([[5, [1, 1, 1]], [14, [0.6, 0.58, 0.66]], [34, [0.45, 0.4, 0.5]], [46, [0.7, 0.3, 0.34]], [60, [0.6, 0.22, 0.26]], [68, [0.5, 0.3, 0.5]], [75, [1, 1, 1]]], t),
-    air: tint([[9, NONE], [16, [0.16, 0.12, 0.09]], [26, [0.34, 0.24, 0.2]], [36, [0.44, 0.29, 0.25]], [46, [0.52, 0.13, 0.15]], [54, [0.5, 0.1, 0.13]], [56, [0.1, 0.02, 0.03]], [60, [0.16, 0.035, 0.045]], [68, [0.14, 0.04, 0.08]], [75, NONE]], t),
+    air: tint([[9, NONE], [16, [0.2, 0.14, 0.07]], [26, [0.5, 0.34, 0.15]], [36, [0.72, 0.48, 0.2]], [46, [0.85, 0.36, 0.16]], [54, [0.74, 0.18, 0.13]], [56, [0.1, 0.02, 0.03]], [60, [0.16, 0.035, 0.045]], [68, [0.14, 0.04, 0.08]], [75, NONE]], t),
+    wider: tint([[9, NONE], [18, [0.06, 0.05, 0.13]], [34, [0.12, 0.085, 0.22]], [42, [0.16, 0.08, 0.24]], [49, [0.5, 0.09, 0.13]], [54, [0.46, 0.08, 0.12]], [56, [0.08, 0.016, 0.024]], [60, [0.13, 0.025, 0.035]], [68, [0.1, 0.04, 0.1]], [75, NONE]], t),
     cloud: tint([[9, NONE], [18, [0.5, 0.38, 0.16]], [34, [0.9, 0.64, 0.3]], [48, [0.9, 0.22, 0.18]], [54, [0.8, 0.16, 0.16]], [56, [0.08, 0.02, 0.02]], [61, [0.34, 0.08, 0.08]], [68, [0.25, 0.1, 0.2]], [75, NONE]], t),
     looks: [at('gold') * (1 - at('carmine')), at('carmine') * (1 - at('indigo')), at('indigo') * (1 - course([[72, 0], [75, 1]], t))],
   };

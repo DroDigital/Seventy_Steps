@@ -9,6 +9,7 @@ uniform mat3 uClaimTo; // from the world to its own axes: right, up, toward the 
 uniform vec3 uClaimLight; // the light it gives the clouds
 uniform vec3 uClaimSky; // what it leaves of the sky's own colour behind it
 uniform vec3 uClaimAir; // the light of the air about the point...
+uniform vec3 uClaimOut; // ...and farther out...
 uniform vec3 uClaimHow; // ...how quickly that fails with the distance from it (per radian), how torn it is, and where it is in its drift
 
 // how much of a star's light is left toward d
@@ -23,14 +24,15 @@ vec3 claimBehind(vec3 col, vec3 d, float clear) {
   float smoke = fbm(q * 3.4 + by * 2.2 + vec2(1.7, 9.2) + uClaimHow.z * 0.5);
   float torn = mix(1.0, smoothstep(0.22, 0.8, smoke) * 1.9, uClaimHow.y);
   col *= mix(vec3(1.0), uClaimSky, uClaim.x);
-  col += uClaimAir * uClaim.x * clear * exp(-a * uClaimHow.x) * torn;
+  col += (uClaimAir * exp(-a * uClaimHow.x) + uClaimOut * exp(-a * 0.55) * (1.0 - exp(-a * uClaimHow.x))) * uClaim.x * clear * torn;
   vec4 thing = textureLod(tClaim, gl_FragCoord.xy * uClaim.zw, 0.0) * uClaim.x * clear;
   return col * (1.0 - min(thing.a, 1.0)) + thing.rgb;
 }
 
 vec3 claimOnCloud(vec4 clouds, vec3 d) {
+  if (uClaim.x <= 0.0) return clouds.rgb;
   float a = acos(clamp(dot(d, vec3(uClaimTo[0].z, uClaimTo[1].z, uClaimTo[2].z)), -1.0, 1.0));
-  float thin = clouds.a * (1.0 - 0.72 * clouds.a); // the thin edge of a cloud shines through, its belly does not
-  return clouds.rgb * mix(vec3(1.0), uClaimSky, uClaim.x) + uClaimLight * uClaim.x * (thin * 1.5 * exp(-a * 2.4) + clouds.a * 0.2 * exp(-a * 1.1));
+  float thin = clouds.a * pow(1.0 - clouds.a, 0.8) * 2.0; // the thin edge of a cloud shines through, its belly does not
+  return clouds.rgb * mix(vec3(1.0), uClaimSky, uClaim.x) + uClaimLight * uClaim.x * (thin * exp(-a * 1.5) + clouds.a * 0.12 * exp(-a * 0.8));
 }
 `;
